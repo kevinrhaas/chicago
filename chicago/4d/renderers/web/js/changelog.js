@@ -1,4 +1,69 @@
 export const CHANGELOG = [ // newest first
+  { v: 4414, ts: '2026-12-30T01:06:23.347Z', date: 'Dec 29, 2026, 7:06 PM CT', title: 'Wind and wet streets', kind: 'improvement',
+    items: [
+      'A gust that moves the trees now catches flags and lifts loose hems nearby.',
+      'On Ultra, puddles pick up light from lamps and shop windows as people pass.',
+    ] },
+  { v: 4413, ts: '2026-12-30T01:06:23.347Z', date: 'Dec 29, 2026, 7:06 PM CT', title: 'Prairie flowers, street elms and fair gardens', kind: 'improvement',
+    items: [
+      'Prairie wildflowers in 1812 and 1835 have folded petals around raised centres.',
+      'Look for ridges in the bark of street elms in 1871 and 1904.',
+      'Iron hoops hug the wooden tubs at the 1893 fair. Fluted pots catch the light at the 1933 fair.',
+    ] },
+  { v: 4412, ts: '2026-12-30T01:06:23.347Z', date: 'Dec 29, 2026, 7:06 PM CT', title: 'Freight and transit', kind: 'improvement',
+    items: [
+      'Early packing cases show individual boards and clear the factory chimney. Timber follows each 1871 dock stack.',
+      'Wear follows the smaller front wheels and larger rear wheels of Prairie Avenue carriages.',
+      'Look for curved headlamp glass on the Intramural train and Greyhound bus at the two fairs.',
+    ] },
+  { v: 4411, ts: '2026-12-30T01:06:23.347Z', date: 'Dec 29, 2026, 7:06 PM CT', title: 'Turning bridges and distant landmarks', kind: 'improvement',
+    items: [
+      'Boats keep clear of the deck corners as Chicago’s swing bridges turn in 1871.',
+      'Model checks now flag exposed seams for closer inspection.',
+      'Fine weathering fades on distant landmarks while broad dirt and streaks remain.',
+    ] },
+  { v: 4410, ts: '2026-12-30T01:06:23.347Z', date: 'Dec 29, 2026, 7:06 PM CT', title: 'Windows and doorways at walking height', kind: 'improvement',
+    items: [
+      'Look for shaped sills and deeper window edges.',
+      'Panes catch the sky and hint at rooms behind them.',
+      'Shadows anchor walls where they meet the ground.',
+      'Timber and brick show flecks of wear near the street.',
+      'Look closely for square nails, shop pulls and fairground door handles.',
+    ] },
+  { v: 4409, ts: '2026-12-30T01:06:23.347Z', date: 'Dec 29, 2026, 7:06 PM CT', title: 'Casks, sidewalks and fairground gardens', kind: 'improvement',
+    items: [
+      'Raised hoops and jointed lids give the casks of 1812 and 1835 a more convincing shape.',
+      'Look down at the worn plank edges in 1871 and the rounded sandstone curbs in 1904.',
+      'Shrubs spread in uneven fans at the 1893 fair and taper to clipped peaks in 1933.',
+    ] },
+  { v: 4408, ts: '2026-12-30T01:06:23.347Z', date: 'Dec 29, 2026, 7:06 PM CT', title: 'Follow the 1933 fair crowds through nine new lines', kind: 'feature',
+    items: [
+      'Look for ropes and dime turnstiles at Soldier Field’s two Greyhound stops.',
+      'Watch visitors pay at the North and 31st Street entrances and file through the admission lanes.',
+      'See visitors gather for Adler lectures, GE’s House of Magic and evening performances of Wings of a Century.',
+    ] },
+  { v: 4407, ts: '2026-12-30T01:06:23.347Z', date: 'Dec 29, 2026, 7:06 PM CT', title: 'Faces up close', kind: 'improvement',
+    items: [
+      'Skin tones blend more evenly from cheek to chin, neck and shoulder.',
+      'Pale dots along the hairline are less visible up close.',
+      'We also checked how light catches the edge of an ear from behind.',
+    ] },
+  { v: 4406, ts: '2026-12-30T01:06:23.347Z', date: 'Dec 29, 2026, 7:06 PM CT', title: 'Smoother first shadows on low-power PCs', kind: 'improvement',
+    items: [
+      'The city prepares new shadows between frames and gives background work on people and trees more time when the graphics chip is busy.',
+    ] },
+  { v: 4405, ts: '2026-12-30T01:06:23.347Z', date: 'Dec 29, 2026, 7:06 PM CT', title: 'Plan a Trek and explore the original sources', kind: 'feature',
+    items: [
+      'Highlights shows where each Trek begins, which rides you need and when to see the shows at the 1893 fair.',
+      'Meet fair workers and visitors, read illustrated pages and compare the early town with maps and drawings.',
+      'Five more Jaunts have voice scripts. Listen for conversations at the fort, by the river and on downtown cable cars.',
+    ] },
+  { v: 4404, ts: '2026-12-30T01:06:23.347Z', date: 'Dec 29, 2026, 7:06 PM CT', title: 'Walk the fairs and compare historic views', kind: 'feature',
+    items: [
+      'Follow new Jaunts on the Midway, downtown and along the 1933 lakefront. Listen with an available device voice.',
+      'Try Photo Hunts at both fairs or find historic views in Source Images.',
+      'Open Highlights in the Guide to compare pictures and save your own observations.',
+    ] },
   { v: 4403, ts: '2026-12-29T21:22:18.228Z', date: 'Dec 29, 2026, 3:22 PM CT', title: 'Rooflines and glass', kind: 'improvement',
     items: [
       'Shingles in 1812 and 1835 show worn edges. Overlapping boards now clad the 1871 bridge houses.',

@@ -1,7 +1,0 @@
-{
-  "title": "Smoother first shadows on low-power PCs",
-  "kind": "improvement",
-  "items": [
-    "The city prepares new shadows between frames and gives background work on people and trees more time when the graphics chip is busy."
-  ]
-}
