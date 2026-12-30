@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4426, ts: '2026-12-30T19:35:22.096Z', date: 'Dec 30, 2026, 1:35 PM CT', title: 'Lighter phone arrivals and clearer trek views', kind: 'fix',
+    items: [
+      'Phones load the town in smaller batches, leaving more room while the scene opens.',
+      'Sending a question ends editing before the answer scrolls into view.',
+      'The yellow goal arrow steps aside with the trek card when you open Navigator.',
+    ] },
   { v: 4425, ts: '2026-12-30T18:20:55.547Z', date: 'Dec 30, 2026, 12:20 PM CT', title: 'See what’s loading on your phone', kind: 'fix',
     items: [
       'Arrivals show elapsed time, downloaded bytes and the current task. Some room and street files load together.',
