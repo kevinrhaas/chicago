@@ -1021,7 +1021,13 @@ async function roadContrast(page, station) {
     // links (program-warm.js). The still camera then holds a markerless
     // frame, even though the next pass with the very same markers draws.
     // Link the test materials against the town's lights before that draw.
-    if (a.programWarm?.active) await a.renderer.compileAsync(a.streets.group, a.camera, a.scene3d);
+    if (a.programWarm?.active) {
+      await a.renderer.compileAsync(a.streets.group, a.camera, a.scene3d);
+      // The first draw can still queue the material version or its first
+      // uniform read. Give that work a frame before capturing the test pass.
+      a.step();
+      await new Promise(requestAnimationFrame);
+    }
     a.step();
   });
   const shotM = await stillShot(page);
@@ -1070,7 +1076,13 @@ async function roadContrast(page, station) {
       o.material.needsUpdate = true;
     });
     // The change to opaque selects another shader variant.
-    if (a.programWarm?.active) await a.renderer.compileAsync(a.streets.group, a.camera, a.scene3d);
+    if (a.programWarm?.active) {
+      await a.renderer.compileAsync(a.streets.group, a.camera, a.scene3d);
+      // The first draw can still queue the material version or its first
+      // uniform read. Give that work a frame before capturing the test pass.
+      a.step();
+      await new Promise(requestAnimationFrame);
+    }
     a.step();
   });
   const shotOP = await stillShot(page);
@@ -11082,8 +11094,8 @@ for (const [label, viewport, touch] of [
       return out;
     });
     check(`${label}: Inspect's four simple tabs, eight in Expert mode, ride one row of icons and open over the card's content, People lists the household and a held record's note (T-2639, T-3435, T-3897)`,
-      JSON.stringify(inspectTabs1835.simpleTabs) === JSON.stringify(['Overview', 'People', 'Photos', 'Sources'])
-      && JSON.stringify(inspectTabs1835.tabs) === JSON.stringify(['Overview', 'People', 'Design', 'Timeline', 'Photos', 'Details', 'Sources', 'Research'])
+      JSON.stringify(inspectTabs1835.simpleTabs) === JSON.stringify(['Overview', 'People', 'Photos & illustrations', 'Sources'])
+      && JSON.stringify(inspectTabs1835.tabs) === JSON.stringify(['Overview', 'People', 'Design', 'Timeline', 'Photos & illustrations', 'Details', 'Sources', 'Research'])
       && inspectTabs1835.oneRow && inspectTabs1835.icons
       && Object.values(inspectTabs1835.panes).every((p) => p.shown && p.filled === 'yes' && p.selected === 'true' && p.len > 0)
       && inspectTabs1835.people.households > 0 && inspectTabs1835.people.hogan && inspectTabs1835.people.link
