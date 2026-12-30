@@ -3532,10 +3532,17 @@ async function boot() {
     interiorsWake = {};   // where the visitor stands once the page is ready (frame loop)
   }
   walker.resettle();
+  // In October 1871 the date changes the crowns. Loading the undated
+  // forest here built and discarded a whole sheet before applySeason
+  // immediately built the dated one. Keep the shared materials available
+  // for front yards and let the dated pass grow the trees once.
+  const seasonAtBoot = seasonPref.season !== 'summer'
+    || seasonDate(seasonPref.season, loaded.scene.target_date) !== loaded.scene.target_date;
+  const waitForTreeDate = paceGpu && YEAR === '1871' && seasonAtBoot;
   const streetTrees = await createStreetTrees({
     dataBase: layerBase('street_trees'), sceneId: loaded.scene.id ?? YEAR, terrain, confidence, footprints,
     problems: layerProblems('street_trees'), lowSpec: lowMem,
-    mode: streetTreeMode(seasonPref.season, seasonPref.treesShown),
+    mode: waitForTreeDate ? 'hidden' : streetTreeMode(seasonPref.season, seasonPref.treesShown),
     checkpoint: bootCheckpoint, levelAt: streetGrid.offsetAt ?? null, ...detailOpts(),
     trackTreeShadows: lighting !== 'original' ? world.trackTreeShadows : null,
     contextTrees: (level) => contextCity.treeStems?.(level) ?? [],
@@ -4000,9 +4007,7 @@ async function boot() {
     await frontYards.setSeason?.(SEASON_TREE_MODE[s] ?? 'summer', { date: day, checkpoint });
     return streetTrees.setMode(streetTreeMode(s, seasonState.treesShown), { date: day, checkpoint });
   };
-  if (seasonPref.season !== 'summer'
-    || seasonDate(seasonPref.season, loaded.scene.target_date) !== loaded.scene.target_date)
-    await applySeason(seasonPref.season, null, { checkpoint: bootCheckpoint });
+  if (seasonAtBoot) await applySeason(seasonPref.season, null, { checkpoint: bootCheckpoint });
   else applySeasonLook('summer', seasonState.date);
   api.season = {
     get date() { return seasonState.date; },
