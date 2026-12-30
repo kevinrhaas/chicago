@@ -11490,6 +11490,9 @@ step "1871 hanging shop boards meet their brackets across detail levels (T-4761,
 selftest "The geometry audit detects an unsupported case and an obstruction mid-swing (T-4759, T-4760)" node tools/audit_geometry.mjs --self-test
 step "Door approaches, waiting points, freight and fair benches across six years (T-4759, T-4760)" node tools/audit_geometry.mjs --check
 
+step "The Windows release check handles slow starts and only stops its own Chrome (T-4828)" \
+  node --test tools/test_pc_32bit_check.mjs
+
 check_summary
 exit $CHECK_FAILED
 
