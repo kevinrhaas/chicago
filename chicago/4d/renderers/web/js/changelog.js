@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4427, ts: '2026-12-30T23:10:12.238Z', date: 'Dec 30, 2026, 5:10 PM CT', title: 'Music follows your walk and each jaunt stop', kind: 'feature',
+    items: [
+      'Scores published from FM1 Ambient Studio fade in as you move through town, follow a jaunt or reach a trek goal.',
+      'The usual score plays when a published score is unavailable. Music and ambience still follow your volume settings.',
+    ] },
   { v: 4426, ts: '2026-12-30T19:35:22.096Z', date: 'Dec 30, 2026, 1:35 PM CT', title: 'Lighter phone arrivals and clearer trek views', kind: 'fix',
     items: [
       'Phones load the town in smaller batches, leaving more room while the scene opens.',
