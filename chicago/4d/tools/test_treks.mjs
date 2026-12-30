@@ -23,6 +23,18 @@ const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 let checks = 0;
 const ok = (cond, msg) => { assert.ok(cond, msg); checks++; };
 
+// T-4825. The route around the gate can begin west of the straight line
+// to Living Wonders. Only the live directions should supply a bearing.
+{
+  const trek = JSON.parse(read('data/treks/1933.json')).treks.find(t => t.goals[0].id === 'living-wonders');
+  const [e, n] = trek.start.at;
+  const way = [[e, n], [e - 21, n - 21], [e + 30, n - 72]];
+  const d = directions(way, []);
+  ok(d.head.cardinal === 'south-west' && d.turn.side === 'left', 'opening route turns left');
+  const hint = trek.goals[0].how;
+  ok(/ticket windows/i.test(hint) && !/north|east|south|west/i.test(hint), 'landmark without a competing bearing');
+}
+
 // ---- arithmetic ------------------------------------------------------------------------------
 ok(bearingOf([0, 0], [0, 10]) === 0 && bearingOf([0, 0], [10, 0]) === 90 && bearingOf({ e: 0, n: 0 }, { e: 0, n: -1 }) === 180, 'bearings');
 ok(turnOf(350, 10) === 20 && turnOf(10, 350) === -20 && Math.abs(turnOf(0, 180)) === 180, 'signed turns');
