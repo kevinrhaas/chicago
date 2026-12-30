@@ -279,11 +279,15 @@ export function createForecast({ boot, meter, bytes = {}, now = () => performanc
       // Keep projecting the ticker, but show elapsed time while a short
       // estimate still depends on unstarted work, an overdue phase or a
       // silent transfer. Only a rendered frame warrants "Almost there".
-      const uncertain = (seconds < 10 && boot.renderedAt == null)
+      // Phone arrivals can spend minutes building a layer between bursts
+      // of requests. Neither the eventual total nor an ETA is known then.
+      const mobile = device === 'mobile';
+      const uncertain = mobile || (seconds < 10 && boot.renderedAt == null)
         || (pending.length > 0 && (at - lastProgress >= 5000
         || pending.some(p => p.startedAt != null && at - p.startedAt > 1000 * forecastFor(p))
         || (seconds < 60 && pending.some(p => p.startedAt == null))));
-      return { bytes: bytesNow, total: Math.max(bytesNow, shownTotal), kept: meter?.kept || 0,
+      const phase = pending.find(p => p.startedAt != null);
+      return { mobile, phase: phase?.id, bytes: bytesNow, total: Math.max(bytesNow, shownTotal), kept: meter?.kept || 0,
         rate: meter ? meter.rate() : null, eta: seconds, uncertain, pace };
     },
     /** On ready: remember this build's bytes per phase for the next visit. */
