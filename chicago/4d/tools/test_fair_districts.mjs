@@ -302,6 +302,30 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
     const walker = createWalker({camera,terrain,spawn:scene.spawn,decks:city.decks ?? []});
     walker.setContextFootprints((e,n)=>city.footprintsNear(e,n));
     if (sceneId === "1893") {
+      // T-4812. Follow the north aisle past the hall and the Persian
+      // concession, stop in the street and turn toward Cairo.
+      const { goalMet } = await import('../renderers/web/js/trek.js');
+      const treks = JSON.parse(await readFile(new URL('treks/1893.json',dataBase)));
+      const cairo = treks.treks.find(t => t.id === 'up-the-ferris-wheel').goals[2];
+      const move = { forward:1, strafe:0, flying:false, yawDelta:0, pitchDelta:0, clearLook(){} };
+      const walk = (e,n,yaw,steps) => {
+        walker.teleport({local_e:e,local_n:n,yaw_deg:yaw,pitch_deg:0});
+        for(let j=0;j<steps;j++) walker.update(.05,move);
+        return walker.state;
+      };
+      const ramp = walk(3384,-11088,270,160);
+      assert.ok(ramp.e > 3376.4 && ramp.e < 3378, 'view beside the viaduct: '+ramp.e);
+      const back = ramp.e;
+      for(let j=0;j<40;j++) walker.update(.05,{...move,forward:-1});
+      assert.ok(ramp.e > back+1, 'can back away');
+      const tower = walk(3261,-11102,0,130);
+      assert.ok(tower.n < -11097 && tower.n > -11098, 'clear of the model tower: '+tower.n);
+      const [e,n] = cairo.at;
+      const at = walk(3302,n,270,0);
+      for(let j=0;j<2000 && at.e > e+.1;j++) walker.update(.05,move);
+      assert.ok(Math.hypot(at.e-e,at.n-n) < .2, 'open route to Cairo: '+[at.e,at.n]);
+      assert.ok(!goalMet(cairo,{...at,bearingDeg:270}) && goalMet(cairo,{...at,bearingDeg:0}),
+        'Goal 3 needs the turn north toward Cairo');
       const { checkFairPeople } = await import("./test_fair_people_1893.mjs");
       await checkFairPeople({walker,terrain,dry,detail,city});
     }

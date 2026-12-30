@@ -89,7 +89,7 @@
           "kind": "look",
           "at": [
             3264.0,
-            -11090.0
+            -11072.0
           ],
           "r": 18,
           "look_at": [
@@ -99,6 +99,7 @@
           "within_deg": 40,
           "label": "The Street in Cairo",
           "task": "Find the Street in Cairo",
+          "how": "Pass under the viaduct to the left. Take the north aisle beside the model tower and face north.",
           "moment": {
             "kind": "learn",
             "text": "The Egyptian temple opens right off the street. Another dime shows the tombs behind it.",

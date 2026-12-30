@@ -1146,6 +1146,25 @@ for (const fail of [false, true]) {
     }
     ok(frames.size > 3 && [...frames.values()].every((n) => n <= Math.ceil(crowd.FADE_S / .1)), `the ring passing over them, each dissolves in over FADE_S (${frames.size} people, ${Math.max(0, ...frames.values())} frames of 0.1 s at most)`);
     ok(part().length === 0 && drawn() > before, `and then stands whole (${before} -> ${drawn()})`);
+    // T-4811: approach a packed Midway crowd on a phone. Keep each visible
+    // visitor until a whole figure takes over, even with no free rigs.
+    const view = new THREE.PerspectiveCamera(62, .5, .1, 1000);
+    view.position.set(0, 1.6, -4);
+    view.lookAt(0, 1.6, 25);
+    const watched = () => fair.sample(80).filter(p => p.key.startsWith('ring-') && (p.walker || p.wm + p.wf > .99));
+    const ids = new Set(watched().map(p => p.key));
+    ok(ids.size > 10, 'the approach starts with a visible crowd');
+    for (let i = 0; i < 90; i++) {
+      view.position.z += .1;
+      view.updateMatrixWorld();
+      fair.update(.1, view, { e: 0, n: -view.position.z });
+    }
+    const kept = watched().filter(p => ids.has(p.key)).length;
+    ok(kept === ids.size, `walking toward the crowd keeps ${kept} of ${ids.size} in view`);
+    view.lookAt(0, 1.6, -30);
+    view.updateMatrixWorld();
+    for (let i = 0; i < 20; i++) fair.update(.1, view, { e: 0, n: -view.position.z });
+    ok(watched().length < kept, 'thinning resumes behind the camera');
     camera.position.z += 4;
     fair.dispose();
 
