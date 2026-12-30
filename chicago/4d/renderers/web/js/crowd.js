@@ -2884,9 +2884,13 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           const dy = visitor?.flying ? eye.y - (p.y ?? heightAt(p.e, p.n) ?? eye.y) : 0;
           const distance = Math.sqrt((p.e - eye.x) ** 2 + (p.n + eye.z) ** 2 + dy ** 2);
           const near = (tier === 'full' ? 14 : tier === 'balanced' ? 16 : 18) + 9 * p.phase;
-          const to = coarseGoal(distance - near, p.coarseTo);
+          const target = coarseGoal(distance - near, p.coarseTo);
           // Not weighed last frame (new here, or back from a whole figure): as they are to be.
           const fresh = p.coarseWeight == null || still || !(clock - (p.coarseAt ?? -Infinity) < 0.5);
+          // T-4811: with every rig busy, crossing the ring on approach
+          // used to erase visible people. Defer thinning until out of view.
+          // A whole figure still replaces its shared body above.
+          const to = !target && !fresh && p.coarseTo === 1 && inSight(p) ? 1 : target;
           p.coarseTo = to; p.coarseAt = clock;
           p.coarseWeight = fresh ? to : to ? Math.min(1, p.coarseWeight + step / FADE_S) : Math.max(0, p.coarseWeight - step / FADE_S);
           p.wm *= p.coarseWeight;
