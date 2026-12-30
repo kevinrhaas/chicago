@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4416, ts: '2026-12-30T02:17:26.496Z', date: 'Dec 29, 2026, 8:17 PM CT', title: 'Chicago after dusk', kind: 'improvement',
+    items: [
+      'Candlelight falls unevenly across the windows of Fort Dearborn and the town of 1835.',
+      'Gas lanterns in 1871 and 1904 glow brightest near the burner and dim toward the iron frame.',
+      'At both fairs, the height of each lamp shapes the pool of light on the walk below.',
+    ] },
   { v: 4415, ts: '2026-12-30T01:08:39.099Z', date: 'Dec 29, 2026, 7:08 PM CT', title: 'Six voices along the walk', kind: 'feature',
     items: [
       'With Effects on, pause by the fort wharf, the Sauganash, State Street, the Grand Basin, Glessner House or the Hall of Science.',
