@@ -13326,6 +13326,312 @@
       "gain_applied": 0.6980631810157963,
       "processing": "Mono 48 kHz MP3 128 kbps; 60 Hz high-pass; 2-second crossfade seam.",
       "provenance": "Freesound HQ MP3 preview; not a lossless master. The last minute of each show: the reports of the fair's fireworks from the platform in the lake east of Manufactures, heard late by the sound's travel. A modern display stands in for Pain's."
+    },
+    {
+      "id": "overheard-fort-boatman",
+      "kind": "candidate",
+      "category": "voices",
+      "title": "Fort boatman (1812)",
+      "creator": "Chicago 4D",
+      "source_url": "https://github.com/kevinrhaas/chicago-tickets/blob/main/T-4750-4999/T-4805-audition-voxcpm2-supplemental-character-voices-a.md",
+      "license": "Project-authorized synthetic speech",
+      "license_url": "https://github.com/kevinrhaas/chicago-tickets/blob/main/T-4750-4999/T-4805-audition-voxcpm2-supplemental-character-voices-a.md#owner-authorization-and-mac-handoff--2026-12-29",
+      "acquired": "2026-12-29",
+      "original": "assets/audio/originals/intake/overheard-fort-boatman.wav",
+      "evidence": "assets/audio/evidence/overheard-fort-boatman.json",
+      "source_duration_s": 3.84,
+      "excerpt_start_s": 0,
+      "excerpt_duration_s": 3.84,
+      "source_format": "Original synthetic speech, 48 kHz mono PCM",
+      "status": "reconstructed-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1812"
+      ],
+      "approved_eras": [
+        "1812"
+      ],
+      "placement_note": "Fictional adult speech near The fort's wharf. Liberty L-overheard-4806. \u201cMind the rope; the boat is moving away from the bank.\u201d",
+      "scene_placement": {
+        "mode": "overheard",
+        "scene": "1812",
+        "anchor": "first_fort_wharf",
+        "gain": 0.38,
+        "max_distance_m": 16,
+        "hours": [
+          9,
+          18
+        ]
+      },
+      "original_integrity": {
+        "bytes": 553062,
+        "sha256": "9bd43a3af0c6125250e9f8df49aaa6df59db1fc013879708e461afa6e9cd9314"
+      },
+      "duration_s": 3.84,
+      "url": "candidates/overheard-fort-boatman.mp3",
+      "delivery": {
+        "bytes": 62253,
+        "sha256": "8227a1b664d85abb19efda84c71a1215241a3a7df66198e73dac32de1f33eb2e"
+      },
+      "loop": false,
+      "gain_applied": 1,
+      "processing": "Mono 48 kHz MP3 128 kbps; 10 ms edge fades; excerpt requires event editing.",
+      "provenance": "Original synthetic speech, 48 kHz mono PCM. Fictional adult speech near The fort's wharf. Liberty L-overheard-4806. \u201cMind the rope; the boat is moving away from the bank.\u201d"
+    },
+    {
+      "id": "overheard-tavern-keeper",
+      "kind": "candidate",
+      "category": "voices",
+      "title": "Tavern keeper (1835)",
+      "creator": "Chicago 4D",
+      "source_url": "https://github.com/kevinrhaas/chicago-tickets/blob/main/T-4750-4999/T-4805-audition-voxcpm2-supplemental-character-voices-a.md",
+      "license": "Project-authorized synthetic speech",
+      "license_url": "https://github.com/kevinrhaas/chicago-tickets/blob/main/T-4750-4999/T-4805-audition-voxcpm2-supplemental-character-voices-a.md#owner-authorization-and-mac-handoff--2026-12-29",
+      "acquired": "2026-12-29",
+      "original": "assets/audio/originals/intake/overheard-tavern-keeper.wav",
+      "evidence": "assets/audio/evidence/overheard-tavern-keeper.json",
+      "source_duration_s": 3.2,
+      "excerpt_start_s": 0,
+      "excerpt_duration_s": 3.2,
+      "source_format": "Original synthetic speech, 48 kHz mono PCM",
+      "status": "reconstructed-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1835"
+      ],
+      "approved_eras": [
+        "1835"
+      ],
+      "placement_note": "Fictional adult speech near Sauganash Hotel. Liberty L-overheard-4806. \u201cThe kettle is on, and there's a place at the table.\u201d",
+      "scene_placement": {
+        "mode": "overheard",
+        "scene": "1835",
+        "anchor": "sauganash",
+        "gain": 0.38,
+        "max_distance_m": 16,
+        "hours": [
+          9,
+          18
+        ]
+      },
+      "original_integrity": {
+        "bytes": 460902,
+        "sha256": "647ee382c8ed6327d73f5d95e854a4771f71044d4420851b31bd9baa4d06ca89"
+      },
+      "duration_s": 3.2,
+      "url": "candidates/overheard-tavern-keeper.mp3",
+      "delivery": {
+        "bytes": 52269,
+        "sha256": "655e199b41d7019095a871084f8484dae2fe1b26d017795a4fa3c8df144113bf"
+      },
+      "loop": false,
+      "gain_applied": 1,
+      "processing": "Mono 48 kHz MP3 128 kbps; 10 ms edge fades; excerpt requires event editing.",
+      "provenance": "Original synthetic speech, 48 kHz mono PCM. Fictional adult speech near Sauganash Hotel. Liberty L-overheard-4806. \u201cThe kettle is on, and there's a place at the table.\u201d"
+    },
+    {
+      "id": "overheard-newspaper-vendor",
+      "kind": "candidate",
+      "category": "voices",
+      "title": "Newspaper vendor (1871)",
+      "creator": "Chicago 4D",
+      "source_url": "https://github.com/kevinrhaas/chicago-tickets/blob/main/T-4750-4999/T-4805-audition-voxcpm2-supplemental-character-voices-a.md",
+      "license": "Project-authorized synthetic speech",
+      "license_url": "https://github.com/kevinrhaas/chicago-tickets/blob/main/T-4750-4999/T-4805-audition-voxcpm2-supplemental-character-voices-a.md#owner-authorization-and-mac-handoff--2026-12-29",
+      "acquired": "2026-12-29",
+      "original": "assets/audio/originals/intake/overheard-newspaper-vendor.wav",
+      "evidence": "assets/audio/evidence/overheard-newspaper-vendor.json",
+      "source_duration_s": 2.88,
+      "excerpt_start_s": 0,
+      "excerpt_duration_s": 2.88,
+      "source_format": "Original synthetic speech, 48 kHz mono PCM",
+      "status": "reconstructed-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1871"
+      ],
+      "approved_eras": [
+        "1871"
+      ],
+      "placement_note": "Fictional adult speech near State Street. Liberty L-overheard-4806. \u201cThe morning paper! Come and have a look at the news.\u201d",
+      "scene_placement": {
+        "mode": "overheard",
+        "scene": "1871",
+        "anchor": "start_state_street",
+        "gain": 0.38,
+        "max_distance_m": 16,
+        "hours": [
+          7,
+          18
+        ]
+      },
+      "original_integrity": {
+        "bytes": 414822,
+        "sha256": "b859dc074418dd673673b87d1fcdb1009af31f7ff77031679cb5776e7f587a82"
+      },
+      "duration_s": 2.88,
+      "url": "candidates/overheard-newspaper-vendor.mp3",
+      "delivery": {
+        "bytes": 46893,
+        "sha256": "45adc570de93c1d16da0efbeddf05583f0f915ef96440373415808dceab5a515"
+      },
+      "loop": false,
+      "gain_applied": 1,
+      "processing": "Mono 48 kHz MP3 128 kbps; 10 ms edge fades; excerpt requires event editing.",
+      "provenance": "Original synthetic speech, 48 kHz mono PCM. Fictional adult speech near State Street. Liberty L-overheard-4806. \u201cThe morning paper! Come and have a look at the news.\u201d"
+    },
+    {
+      "id": "overheard-exposition-guide",
+      "kind": "candidate",
+      "category": "voices",
+      "title": "Exposition guide (1893)",
+      "creator": "Chicago 4D",
+      "source_url": "https://github.com/kevinrhaas/chicago-tickets/blob/main/T-4750-4999/T-4805-audition-voxcpm2-supplemental-character-voices-a.md",
+      "license": "Project-authorized synthetic speech",
+      "license_url": "https://github.com/kevinrhaas/chicago-tickets/blob/main/T-4750-4999/T-4805-audition-voxcpm2-supplemental-character-voices-a.md#owner-authorization-and-mac-handoff--2026-12-29",
+      "acquired": "2026-12-29",
+      "original": "assets/audio/originals/intake/overheard-exposition-guide.wav",
+      "evidence": "assets/audio/evidence/overheard-exposition-guide.json",
+      "source_duration_s": 3.68,
+      "excerpt_start_s": 0,
+      "excerpt_duration_s": 3.68,
+      "source_format": "Original synthetic speech, 48 kHz mono PCM",
+      "status": "reconstructed-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1893"
+      ],
+      "approved_eras": [
+        "1893"
+      ],
+      "placement_note": "Fictional adult speech near Grand Basin. Liberty L-overheard-4806. \u201cThis way, please. There is more to see beyond the next court.\u201d",
+      "scene_placement": {
+        "mode": "overheard",
+        "scene": "1893",
+        "anchor": "grand_basin_west_bank",
+        "gain": 0.38,
+        "max_distance_m": 16,
+        "hours": [
+          9,
+          18
+        ]
+      },
+      "original_integrity": {
+        "bytes": 530022,
+        "sha256": "881a2f538928625c9b307a6deee7e0b43128c70027678b53134726728a287432"
+      },
+      "duration_s": 3.68,
+      "url": "candidates/overheard-exposition-guide.mp3",
+      "delivery": {
+        "bytes": 59949,
+        "sha256": "797a0ded160a96c9199ef4d8d20b4c65704901f16d114d35bfb16af663f72c6d"
+      },
+      "loop": false,
+      "gain_applied": 1,
+      "processing": "Mono 48 kHz MP3 128 kbps; 10 ms edge fades; excerpt requires event editing.",
+      "provenance": "Original synthetic speech, 48 kHz mono PCM. Fictional adult speech near Grand Basin. Liberty L-overheard-4806. \u201cThis way, please. There is more to see beyond the next court.\u201d"
+    },
+    {
+      "id": "overheard-prairie-driver",
+      "kind": "candidate",
+      "category": "voices",
+      "title": "Prairie driver (1904)",
+      "creator": "Chicago 4D",
+      "source_url": "https://github.com/kevinrhaas/chicago-tickets/blob/main/T-4750-4999/T-4805-audition-voxcpm2-supplemental-character-voices-a.md",
+      "license": "Project-authorized synthetic speech",
+      "license_url": "https://github.com/kevinrhaas/chicago-tickets/blob/main/T-4750-4999/T-4805-audition-voxcpm2-supplemental-character-voices-a.md#owner-authorization-and-mac-handoff--2026-12-29",
+      "acquired": "2026-12-29",
+      "original": "assets/audio/originals/intake/overheard-prairie-driver.wav",
+      "evidence": "assets/audio/evidence/overheard-prairie-driver.json",
+      "source_duration_s": 2.56,
+      "excerpt_start_s": 0,
+      "excerpt_duration_s": 2.56,
+      "source_format": "Original synthetic speech, 48 kHz mono PCM",
+      "status": "reconstructed-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1904"
+      ],
+      "approved_eras": [
+        "1904"
+      ],
+      "placement_note": "Fictional adult speech near Glessner House. Liberty L-overheard-4806. \u201cShall I bring the carriage round to the front?\u201d",
+      "scene_placement": {
+        "mode": "overheard",
+        "scene": "1904",
+        "anchor": "glessner_house",
+        "gain": 0.38,
+        "max_distance_m": 16,
+        "hours": [
+          9,
+          18
+        ]
+      },
+      "original_integrity": {
+        "bytes": 368742,
+        "sha256": "eec4f6b7c4692eb02db3077bc73fc5fdd53141b1d99b1ad401b2bb2cbd5084c4"
+      },
+      "duration_s": 2.56,
+      "url": "candidates/overheard-prairie-driver.mp3",
+      "delivery": {
+        "bytes": 41901,
+        "sha256": "3c4ac84babf47d9ba1850d7fa2d12a665fc3dea022e881bad85231133e50b78e"
+      },
+      "loop": false,
+      "gain_applied": 1,
+      "processing": "Mono 48 kHz MP3 128 kbps; 10 ms edge fades; excerpt requires event editing.",
+      "provenance": "Original synthetic speech, 48 kHz mono PCM. Fictional adult speech near Glessner House. Liberty L-overheard-4806. \u201cShall I bring the carriage round to the front?\u201d"
+    },
+    {
+      "id": "overheard-fair-demonstrator",
+      "kind": "candidate",
+      "category": "voices",
+      "title": "Fair demonstrator (1933)",
+      "creator": "Chicago 4D",
+      "source_url": "https://github.com/kevinrhaas/chicago-tickets/blob/main/T-4750-4999/T-4805-audition-voxcpm2-supplemental-character-voices-a.md",
+      "license": "Project-authorized synthetic speech",
+      "license_url": "https://github.com/kevinrhaas/chicago-tickets/blob/main/T-4750-4999/T-4805-audition-voxcpm2-supplemental-character-voices-a.md#owner-authorization-and-mac-handoff--2026-12-29",
+      "acquired": "2026-12-29",
+      "original": "assets/audio/originals/intake/overheard-fair-demonstrator.wav",
+      "evidence": "assets/audio/evidence/overheard-fair-demonstrator.json",
+      "source_duration_s": 2.72,
+      "excerpt_start_s": 0,
+      "excerpt_duration_s": 2.72,
+      "source_format": "Original synthetic speech, 48 kHz mono PCM",
+      "status": "reconstructed-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1933"
+      ],
+      "approved_eras": [
+        "1933"
+      ],
+      "placement_note": "Fictional adult speech near Hall of Science. Liberty L-overheard-4806. \u201cNow watch closely as I switch the current on.\u201d",
+      "scene_placement": {
+        "mode": "overheard",
+        "scene": "1933",
+        "anchor": "jaunt_hall_of_science_court",
+        "gain": 0.38,
+        "max_distance_m": 16,
+        "hours": [
+          9,
+          18
+        ]
+      },
+      "original_integrity": {
+        "bytes": 391782,
+        "sha256": "7742b49227a840a159d786d595a0b38e143a2f4160cc4531ba91873a2deabd72"
+      },
+      "duration_s": 2.72,
+      "url": "candidates/overheard-fair-demonstrator.mp3",
+      "delivery": {
+        "bytes": 44589,
+        "sha256": "e5d4a2adcbd2cf51aed3de03a8a5255e7171a11d1bedea12ad56a29f72117d40"
+      },
+      "loop": false,
+      "gain_applied": 1,
+      "processing": "Mono 48 kHz MP3 128 kbps; 10 ms edge fades; excerpt requires event editing.",
+      "provenance": "Original synthetic speech, 48 kHz mono PCM. Fictional adult speech near Hall of Science. Liberty L-overheard-4806. \u201cNow watch closely as I switch the current on.\u201d"
     }
   ],
   "jaunt_score": {

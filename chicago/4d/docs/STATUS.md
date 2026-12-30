@@ -1,3 +1,7 @@
+## Overheard voices (T-4805, T-4806)
+
+Six fictional voices are attached to outdoor free-roam starts, one per year. In local Chromium, all six recordings produced a signal through Effects at 1280 and 390 px. The largest decoded clip used 737,280 bytes. The phone check uses emulation. Physical handset listening and full-scene timing remain unverified.
+
 ## Fair cards and trailer captions (T-4784)
 
 The six launch cards show Open. Jump shows Open on destinations and Here on the current year. The fair cards keep their single local launch action. Their previous development label no longer appears in the teacher handout.

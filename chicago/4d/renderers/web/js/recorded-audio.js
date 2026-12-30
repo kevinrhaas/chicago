@@ -3,6 +3,7 @@
 import { roomToneFor, monthOf } from './room-tone.js';
 import { createHabitatAudio } from './habitat-audio.js';
 import { createTransportAudio } from './transport-audio.js';
+import { createOverheard } from './overheard.js';
 import { createWorkAudio } from './work-audio.js';
 import { createCityAudio } from './city-audio.js';
 import { createFairAudio } from './fair-audio-1893.js';
@@ -225,6 +226,8 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
     fetcher, base, now, decodeAudio: decode, onError: message => report(message) });
   const transport = createTransportAudio({ ctx, output: effects, catalog: () => catalog, environment, walls,
     fetcher, base, now, decodeAudio: decode, onError: message => report(message) });
+  const overheard = createOverheard({ ctx, output: effects, catalog: () => catalog, walls,
+    fetcher, base, now, decodeAudio: decode, onError: message => report(message) });
   const work = createWorkAudio({ ctx, output: effects, catalog: () => catalog, walls,
     fetcher, base, decodeAudio: decode, onError: message => report(message) });
   // T-3865: 1871's fire, crowd and Court House bell, on the ambience bus.
@@ -234,9 +237,9 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
   const fair = createFairAudio({ ctx, output: ambience, catalog: () => catalog, environment, walls,
     fetcher, base, decodeAudio: decode, onError: message => report(message) });
   function report(message) { if (message) errors.add(message); onStatus(state()); }
-  function state() { return { year, voices: [...voices.keys(), ...habitat.state.voices, ...transport.state.voices, ...work.state.voices, ...city.state.voices, ...fair.state.voices], decodedBytes: [...buffers.values()].reduce((n, b) => n + b.length * b.numberOfChannels * 4, 0) + habitat.state.decodedBytes + transport.state.decodedBytes + work.state.decodedBytes + city.state.decodedBytes + fair.state.decodedBytes
+  function state() { return { year, voices: [...voices.keys(), ...habitat.state.voices, ...transport.state.voices, ...work.state.voices, ...overheard.state.voices, ...city.state.voices, ...fair.state.voices], decodedBytes: [...buffers.values()].reduce((n, b) => n + b.length * b.numberOfChannels * 4, 0) + habitat.state.decodedBytes + transport.state.decodedBytes + work.state.decodedBytes + overheard.state.decodedBytes + city.state.decodedBytes + fair.state.decodedBytes
       + [...claps.values()].reduce((n, b) => n + b.length * 4, 0), claps: [...claps.keys()],
-    track: track?.title ?? null, playing: !!player && !player.paused, blocked, score: current?.kind === 'cue' ? current.asset.id : null, statement: statement?.asset.id ?? null, statementSounding: !!statement?.source, statementUnder: !!statement?.under, errors: [...errors], loading: loads.size + (pending ? 1 : 0) + habitat.state.loading + transport.state.loading + work.state.loading + city.state.loading + fair.state.loading, habitat: habitat.state, transport: transport.state, work: work.state, city: city.state, fair: fair.state, walls: wallsOf()?.state ?? null,
+    track: track?.title ?? null, playing: !!player && !player.paused, blocked, score: current?.kind === 'cue' ? current.asset.id : null, statement: statement?.asset.id ?? null, statementSounding: !!statement?.source, statementUnder: !!statement?.under, errors: [...errors], loading: loads.size + (pending ? 1 : 0) + habitat.state.loading + transport.state.loading + work.state.loading + overheard.state.loading + city.state.loading + fair.state.loading, habitat: habitat.state, transport: transport.state, work: work.state, overheard: overheard.state, city: city.state, fair: fair.state, walls: wallsOf()?.state ?? null,
     // T-4037: the beds' levels and tops as they stand now (the walls ease them).
     beds: Object.fromEntries([...voices].map(([k, v]) => [k, { gain: +(v.gain.gain.value ?? 0).toFixed(3), hz: v.filter ? Math.round(v.filter.frequency.value) : null }])) }; }
   function wallsOf() { try { return typeof walls === 'function' ? walls() : walls; } catch { return null; } }
@@ -319,7 +322,7 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
     later(free, fade_s * 1000);
   }
   function reset() {
-    habitat.reset(); transport.reset(); work.reset(); city.reset(); fair.reset();
+    habitat.reset(); transport.reset(); work.reset(); overheard.reset(); city.reset(); fair.reset();
     generation++; controller?.abort(); controller = null; pending = null;
     loads.clear(); targets.clear(); failed.clear(); buffers.clear(); claps.clear(); clapLoads.clear();
     decoder = null;
@@ -609,6 +612,7 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
       || (current?.kind === 'cue' && player?.paused === false && !blocked && !musicFailed));
     fair.sync({ enabled, year, duck, scorePlaying });
     transport.sync({ enabled: effectsOn, year, duck });
+    overheard.sync(effectsOn && duck === 1 && !jaunt && (!roam || roam.kind === 'city'), year, env);
     playMusic();
   }
   return {
@@ -641,7 +645,7 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
       work.frame({ ...workEnvironment(), enabled: true });
     },
     // Future narration can duck both buses without coupling to a voice provider.
-    setSpeechActive(on) { duck = on ? .3 : 1; habitat.setDuck(duck); transport.setDuck(duck); work.setDuck(duck); city.setDuck(duck); fair.setDuck(duck); fade(music.gain, musicLevel ** 2 * .5 * duck); for (const id of voices.keys()) applyVoice(id); },
+    setSpeechActive(on) { if (on) overheard.reset(); duck = on ? .3 : 1; habitat.setDuck(duck); transport.setDuck(duck); work.setDuck(duck); city.setDuck(duck); fair.setDuck(duck); fade(music.gain, musicLevel ** 2 * .5 * duck); for (const id of voices.keys()) applyVoice(id); },
     /** T-3922: inside a tap, music a refused play left waiting starts again. */
     unblock() { if (!blocked || disposed) return; blocked = false; steer(); },
     get state() { return state(); },

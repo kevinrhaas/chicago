@@ -4730,3 +4730,16 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+### Fictional speech (T-4805, T-4806)
+
+Chicago 4D commissioned these original fictional lines and authorized their use in the project in the [audition ticket](https://github.com/kevinrhaas/chicago-tickets/blob/main/T-4750-4999/T-4805-audition-voxcpm2-supplemental-character-voices-a.md#owner-authorization-and-mac-handoff--2026-12-29). Text-directed synthetic adults, no reference speaker. The engine and weights use Apache-2.0 and stay outside the project. The permission for the recordings comes from the project owner. No existing narration or comparator audio is included.
+
+Each row lists the 48 kHz PCM master, its script, creation settings and hashes, and the mono MP3 derivative. The catalogues give the delivery hashes and the single approved year for each.
+
+- 1812 — `audio/originals/intake/overheard-fort-boatman.wav`, `audio/evidence/overheard-fort-boatman.json` and `renderers/web/audio/candidates/overheard-fort-boatman.mp3`
+- 1835 — `audio/originals/intake/overheard-tavern-keeper.wav`, `audio/evidence/overheard-tavern-keeper.json` and `renderers/web/audio/candidates/overheard-tavern-keeper.mp3`
+- 1871 — `audio/originals/intake/overheard-newspaper-vendor.wav`, `audio/evidence/overheard-newspaper-vendor.json` and `renderers/web/audio/candidates/overheard-newspaper-vendor.mp3`
+- 1893 — `audio/originals/intake/overheard-exposition-guide.wav`, `audio/evidence/overheard-exposition-guide.json` and `renderers/web/audio/candidates/overheard-exposition-guide.mp3`
+- 1904 — `audio/originals/intake/overheard-prairie-driver.wav`, `audio/evidence/overheard-prairie-driver.json` and `renderers/web/audio/candidates/overheard-prairie-driver.mp3`
+- 1933 — `audio/originals/intake/overheard-fair-demonstrator.wav`, `audio/evidence/overheard-fair-demonstrator.json` and `renderers/web/audio/candidates/overheard-fair-demonstrator.mp3`

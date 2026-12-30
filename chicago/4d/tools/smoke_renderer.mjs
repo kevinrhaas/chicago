@@ -11082,8 +11082,8 @@ for (const [label, viewport, touch] of [
       return out;
     });
     check(`${label}: Inspect's four simple tabs, eight in Expert mode, ride one row of icons and open over the card's content, People lists the household and a held record's note (T-2639, T-3435, T-3897)`,
-      JSON.stringify(inspectTabs1835.simpleTabs) === JSON.stringify(['Overview', 'People', 'Photos', 'Sources'])
-      && JSON.stringify(inspectTabs1835.tabs) === JSON.stringify(['Overview', 'People', 'Design', 'Timeline', 'Photos', 'Details', 'Sources', 'Research'])
+      JSON.stringify(inspectTabs1835.simpleTabs) === JSON.stringify(['Overview', 'People', 'Photos & illustrations', 'Sources'])
+      && JSON.stringify(inspectTabs1835.tabs) === JSON.stringify(['Overview', 'People', 'Design', 'Timeline', 'Photos & illustrations', 'Details', 'Sources', 'Research'])
       && inspectTabs1835.oneRow && inspectTabs1835.icons
       && Object.values(inspectTabs1835.panes).every((p) => p.shown && p.filled === 'yes' && p.selected === 'true' && p.len > 0)
       && inspectTabs1835.people.households > 0 && inspectTabs1835.people.hogan && inspectTabs1835.people.link

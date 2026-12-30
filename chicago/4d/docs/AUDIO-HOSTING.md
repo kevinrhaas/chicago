@@ -147,3 +147,5 @@ under its site address. `docs/SITE-BUDGET.md` § 32 has the whole arrangement, i
 visitor gets when the host refuses. The address is still this file's `public_base` setting in
 `tools/audio-hosting.json`; the custom-domain note above still stands, and the owner chose on
 2026-12-25 to keep the present address and leave `polecat.live`'s DNS at GoDaddy.
+
+On 29 December 2026 the [host-only media request](https://github.com/kevinrhaas/chicago/actions/runs/52628737465) uploaded six fictional street recordings (T-4805, T-4806). No generation service ran. Read-back of all six MP3s from both site origins passed SHA-256, size, MIME type, CORS and byte-range checks. Each has a one-year immutable cache header. The receipt in `tools/audio-host-verification.json` binds the sources to the published URLs.
