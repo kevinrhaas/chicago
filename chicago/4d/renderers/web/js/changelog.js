@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4415, ts: '2026-12-30T01:08:39.099Z', date: 'Dec 29, 2026, 7:08 PM CT', title: 'Six voices along the walk', kind: 'feature',
+    items: [
+      'With Effects on, pause by the fort wharf, the Sauganash, State Street, the Grand Basin, Glessner House or the Hall of Science.',
+      'Each place has a short fictional remark. Hear the six recordings in audio credits under Fictional street voices.',
+    ] },
   { v: 4414, ts: '2026-12-30T01:06:23.347Z', date: 'Dec 29, 2026, 7:06 PM CT', title: 'Wind and wet streets', kind: 'improvement',
     items: [
       'A gust that moves the trees now catches flags and lifts loose hems nearby.',
