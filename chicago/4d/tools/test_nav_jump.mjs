@@ -265,7 +265,6 @@ for (const [from, to, label, anchor] of [
   assert.match(main, /nearestOpen\(sharedMoment\.e, sharedMoment\.n, ground\)/, 'a Jump moves to the nearest open ground, a shared link never');
 }
 
-console.log('NAV JUMP PASS — six era cards, HERE on yours; same spot in the far year (T-3669); a pick runs the ring and the transfer stamp, then the page; Escape aborts; RECALL the one red key');
 
 // An empty downtown catalog (or its 404 equivalent) offers actual ways onward.
 // A future walk, a loading catalog or another year keeps its normal Jaunts UI.
@@ -290,3 +289,52 @@ console.log('NAV JUMP PASS — six era cards, HERE on yours; same spot in the fa
   assert.equal(calls[2].district, true);
   assert.equal(calls[2].date, scene.target_date);
 }
+
+// T-4813. Run the real pre-paint handoff on both observed routes, including
+// a departure document reopened before the destination took over.
+{
+  const { runInNewContext } = await import('node:vm');
+  const html = readFileSync(new URL('../renderers/web/index.html', import.meta.url), 'utf8');
+  const script = html.match(/<script id="resume-departure">([\s\S]*?)<\/script>/)[1];
+  assert.ok(html.indexOf('resume-departure') < html.indexOf('id="arrival-destination"'));
+  for (const [from, year] of [['1893', '1871'], ['1871', '1904']]) {
+    const src = 'https://example.org/4d/dev/' + from + '/?year=' + from;
+    const baseURI = 'https://example.org/4d/dev/walk/';
+    const target = '../' + year + '/?year=' + year + '&moment=1&e=3&n=4&from=' + from;
+    const dest = new URL(target, baseURI).href;
+    const store = new Map();
+    const storage = { setItem: (k,v) => store.set(k,v), getItem: k => store.get(k), removeItem: k => store.delete(k) };
+    const key = 'chicago4d.departure';
+    const read = (href, type = 'reload') => {
+      let result = href;
+      runInNewContext(script, { URL, location: new URL(href), document: { baseURI }, sessionStorage: storage,
+        performance: { getEntriesByType: () => [{ type }] },
+        history: { replaceState: (_, __, next) => { result = next; } } });
+      return result;
+    };
+    const doc = Object.assign(fakeDoc(), { location: new URL(src), baseURI });
+    let fire;
+    jumpTo({ year, href: target }, { doc, storage, reduced: false, wait: () => 1, cancel: () => {} });
+    assert.ok(store.has(key));
+    doc.key('Escape');
+    assert.ok(!store.has(key), 'Abort cancels the trip');
+    jumpTo({ year, href: target }, { doc, storage, reduced: false, go: h => assert.equal(h, target),
+      wait: fn => { fire = fn; return 1; }, cancel: () => {} });
+    const request = store.get(key);
+    assert.equal(JSON.parse(request).to, dest);
+    fire();
+    assert.equal(read(src), dest, 'a reopened source takes the confirmed destination and pose');
+    assert.equal(read(src), src, 'consume once');
+    for (const [href, type] of [[src, 'back_forward'], [dest, 'navigate'], [baseURI, 'navigate']]) {
+      store.set(key, request);
+      assert.equal(read(href, type), href);
+      assert.ok(!store.has(key));
+    }
+    for (const change of [{ at: Date.now() - 60000 }, { to: 'https://other.example/4d/dev/1812/' },
+      { to: dest.replace('year=' + year, 'year=' + from) }]) {
+      store.set(key, JSON.stringify({ ...JSON.parse(request), ...change }));
+      assert.equal(read(src), src);
+    }
+  }
+}
+console.log('NAV JUMP PASS — six era cards, HERE on yours; same spot in the far year (T-3669); a pick runs the ring and the transfer stamp, then the page; Escape aborts; RECALL the one red key');
