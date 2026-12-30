@@ -75,6 +75,60 @@ try {
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(origin);
+    // T-4814: Inspect raises the phone sheet over the active trek.
+    // The same Goal 2 must still be there after Inspect closes.
+    if (phone) {
+      const views = await page.evaluate(async () => {
+        const { mountTrekBanner } = await import('/js/trek-view.js');
+        const banner = mountTrekBanner({ doc: document, parent: document.body });
+        banner.paint({ title: 'Rocket Car Over the Lagoon', n: 'Goal 2', index: 1, count: 3, goal: 'Cross the lagoon' });
+        const css = document.querySelector('link[href*="trek.css"]');
+        if (!css.sheet) await new Promise((resolve, reject) => { css.onload = resolve; css.onerror = reject; });
+        const results = ['dock', 'half', 'full', 'dock'].map(detent => {
+          document.documentElement.dataset.sheet = detent;
+          return [banner.el.getClientRects().length > 0, banner.el.querySelector('.tb-n').textContent];
+        });
+        banner.el.querySelector('.tb-toggle').click();
+        for (const nearby of [true, false]) {
+          document.documentElement.toggleAttribute('data-nearby', nearby);
+          results.push([banner.el.getClientRects().length > 0, banner.el.querySelector('.tb-toggle').ariaExpanded]);
+        }
+        // Three Towers: a long checklist must leave Interact clear. Even
+        // when collapsed, it used to cover the driver's controls.
+        const source = new DOMParser().parseFromString(await (await fetch('/index.html')).text(), 'text/html');
+        const hud = source.querySelector('#hud');
+        hud.replaceChildren(source.querySelector('#quick-column'), source.querySelector('#hud-bottom'));
+        document.body.classList.add('has-navigator');
+        hud.hidden = false;
+        document.body.append(hud);
+        const interact = hud.querySelector('#btn-interact');
+        interact.hidden = false;
+        const ride = hud.querySelector('#travel-banner');
+        const clear = el => {
+          const b = banner.el.getBoundingClientRect(), r = el.getBoundingClientRect();
+          return b.height > 0 && r.height > 0 && (b.bottom <= r.top || r.bottom <= b.top);
+        };
+        banner.paint({ title: 'Three Towers', n: 'Goal 2', index: 1, count: 4,
+          goal: 'Wait and board the bus', goalsDone: [{task: 'Find the first tower'}], more: 2,
+          pack: ['A ticket'], how: 'Select the auto-liner from Nearby.' });
+        results.push(clear(interact));
+        banner.el.querySelector('.tb-toggle').click();
+        ride.dataset.kind = 'ride';
+        ride.hidden = false;
+        ride.style.height = '164px';
+        hud.querySelector('#travel-stop').textContent = 'Take the wheel';
+        results.push(clear(ride));
+        hud.remove();
+        document.body.classList.remove('has-navigator');
+        delete document.documentElement.dataset.sheet;
+        banner.el.remove();
+        return results;
+      });
+      same(views.slice(0, 4), [true, false, false, true].map(show => [show, 'Goal 2']), 'goal yields to Inspect then resumes');
+      same(views.slice(4, 6), [[false, 'true'], [true, 'true']], 'Nearby yields the screen back to the expanded checklist');
+      same(views.slice(6), [true, true], 'the checklist clears Interact and the folded goal clears the ride');
+      checks += 3;
+    }
     // T-4809. Chromium doesn't reproduce iPhone keyboard zoom. Check both real
     // controls before focus as well as during editing, without restricting pinch zoom.
     if (phone) {

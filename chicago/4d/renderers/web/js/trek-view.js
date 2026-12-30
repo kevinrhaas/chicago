@@ -134,7 +134,7 @@ export function mountTrekBanner({ doc = globalThis.document, parent = null, onEn
   yes.addEventListener('click', () => { closeAsk(); onEnd(); });
   // While the question is up it owns Enter and Escape: the walk never sees them.
   doc.defaultView?.addEventListener?.('keydown', (e) => {
-    if (!asking || el.hidden) return;
+    if (!asking || el.hidden || !el.getClientRects().length) return;
     if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); closeAsk(); }
     else if (e.key === 'Enter' && !typing(e.target)) { e.preventDefault(); e.stopImmediatePropagation(); closeAsk(); onEnd(); }
   }, { capture: true });

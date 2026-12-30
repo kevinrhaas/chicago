@@ -16,6 +16,10 @@
   font-size: 13px; line-height: 1.3;
   pointer-events: none;
 }
+/* T-4814: the phone's Navigator sheet covers the goal's spot. Leave the
+   trek running and reveal its current card when the sheet docks. */
+html[data-sheet="half"] .trek-banner,
+html[data-sheet="full"] .trek-banner,
 .trek-banner[hidden] { display: none; }
 .tb-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .tb-row[hidden] { display: none; }
@@ -256,6 +260,22 @@
 .ti-rec .trek-stars svg { width: 15px; height: 15px; }
 
 @media (max-width: 620px) {
+  html[data-nearby] .trek-banner,
+  body:has(.time-nav.tn-dock:not([hidden]):not([data-parked="yes"]):not([data-folded="yes"])) .trek-banner { display: none; }
+  /* The checklist can grow up past Interact, and even a folded card can
+     cover the ride keys. Keep both above the middle controls. */
+  .trek-banner.listing,
+  body:has(.travel-banner[data-kind="ride"]:not([hidden])) .trek-banner {
+    bottom: calc(50% + 64px);
+    max-height: max(124px, calc(50% - 130px - env(safe-area-inset-top, 0px)));
+    overflow-y: auto;
+    pointer-events: auto;
+    touch-action: pan-y pinch-zoom;
+  }
+  .trek-banner.listing > *, body:has(.travel-banner[data-kind="ride"]:not([hidden])) .trek-banner > * {
+    flex-shrink: 0;
+  }
+  .trek-banner.listing .tb-done { max-height: none; overflow: visible; }
   .trek-banner { top: auto; bottom: calc(150px + env(safe-area-inset-bottom, 0px)); font-size: 12.5px; }
   .tb-word { display: none; }
   .tb-goal { font-size: 14.5px; }
