@@ -177,7 +177,10 @@ export function mount(el, ctx = {}, opts = {}) {
   const list = doc.createElement('div');
   list.className = 'nav-jump-list';
   for (const choice of DESTINATIONS) {
-    const d = choice.year === 1893 ? { ...choice, date: visit } : choice;
+    // The fair uses its selected visit day. Other years can reopen in
+    // a saved viewing season, even before a chapter has been chosen.
+    const date = choice.year === 1893 ? visit : ctx.actions?.jumpDate?.(choice.date) ?? choice.date;
+    const d = { ...choice, date };
     const isHere = d.year === here;
     const p = scenePresentation(isHere ? sceneId : d.year, d.date);
     const card = doc.createElement(isHere ? 'div' : 'a');

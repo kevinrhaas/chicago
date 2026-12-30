@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4425, ts: '2026-12-30T18:20:55.547Z', date: 'Dec 30, 2026, 12:20 PM CT', title: 'See what’s loading on your phone', kind: 'fix',
+    items: [
+      'Arrivals show elapsed time, downloaded bytes and the current task. Some room and street files load together.',
+      'Jump previews reflect your saved season. The 1933 sideshow walk gives one direction through the ticket windows.',
+      'A tip explains how to try tapping people directly or find them through Nearby.',
+    ] },
   { v: 4424, ts: '2026-12-30T09:07:55.277Z', date: 'Dec 30, 2026, 3:07 AM CT', title: 'Remember jumps and fair visits', kind: 'fix',
     items: [
       'If the departure page immediately reopens during a jump, it can resume your trip to the chosen year.',

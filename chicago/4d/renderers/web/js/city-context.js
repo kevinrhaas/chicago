@@ -776,27 +776,18 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     // beyond, a front keeps its instanced stand-in, the same silhouette and colour. 203 -> 160 MB.
     if (rings?.radius_m) rings={...rings,radius_m:{...rings.radius_m,light:Math.min(rings.radius_m.light ?? 100,LIGHT_RING_M)}};
   }
-  // T-3804: the street walls round the stops, matched to the period street views: each
-  // shop front on the stops' block faces restyled to its street, new attached fronts where
-  // a face had only side walls and gaps, and the named buildings the stops look at.
-  let walls=null;
-  if (rings?.street_walls) {
-    try { walls=await json(new URL(rings.street_walls,new URL(doc.detail_rings,dataBase))); }
-    catch (error) { problems.push(`1871 street walls: ${error.message}`); }
-  }
-  // T-3947: the river front's lots on the free ground by the water, and the docks' goods and gear
-  // (tools/build_river_front_1871.py; river-front-1871.js draws the goods).
-  let riverDoc=null;
-  if (doc.detail_rings && doc.scene==='1871') {
-    try { riverDoc=await json(new URL('river_front_1871.json',new URL(doc.detail_rings,dataBase))); }
-    catch (error) { problems.push(`1871 river front data: ${error.message}`); }
-  }
-  // T-3869: the State Street viaduct and the track under it (viaduct-1871.js).
-  let viaducts=null;
-  if (rings?.viaducts) {
-    try { viaducts=await json(new URL(rings.viaducts,new URL(doc.detail_rings,dataBase))); }
-    catch (error) { problems.push(`1871 viaducts: ${error.message}`); }
-  }
+  // T-4807: the walls, river lots and viaducts are independent after
+  // the rings arrive. A missing optional table must not drop its siblings.
+  const optionalTable = async (name, label) => {
+    if (!name) return null;
+    try { return await json(new URL(name, new URL(doc.detail_rings, dataBase))); }
+    catch (error) { problems.push(`1871 ${label}: ${error.message}`); return null; }
+  };
+  const [walls, riverDoc, viaducts] = await Promise.all([
+    optionalTable(rings?.street_walls, 'street walls'),
+    optionalTable(doc.detail_rings && doc.scene === '1871' && 'river_front_1871.json', 'river front data'),
+    optionalTable(rings?.viaducts, 'viaducts'),
+  ]);
   const geometries = new Set(), materials = new Set(), textures = new Set();
   // T-4107 (the low-end PC, 2026-12-11): building the city stood the page still twice for 5-8 s
   // (the streets' surfaces and the rows, then the fronts, the river front and the signs). The

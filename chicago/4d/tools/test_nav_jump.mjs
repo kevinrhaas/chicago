@@ -55,6 +55,24 @@ const walk = (el, out = []) => { for (const c of el.children) { out.push(c); wal
 // a card whose words touch ("1835Here") reads as it would in a page (T-2655 mobile smoke).
 const text = (el) => [el.textContent, ...el.children.map(text)].join('');
 
+// T-4824: a saved summer view changes both the card and the confirmation,
+// without changing the scene's target date or the fair's own day.
+{
+  const doc = fakeDoc(), panel = doc.createElement('div');
+  let asked;
+  mount(panel, { scene: { id: '1893' }, actions: {
+    jumpDate: date => date === '1871-10-08' ? '1871-07-15' : date,
+    confirmJump: to => { asked = to; },
+  } }, { doc });
+  const fire = walk(panel).find(el => el.dataset.year === '1871');
+  assert.match(text(fire), /15 July 1871/);
+  fire.click();
+  assert.equal(asked.when, '15 July 1871');
+  assert.equal(asked.date, '1871-07-15');
+  assert.equal(DESTINATIONS.find(d => d.year === 1871).date, '1871-10-08');
+  unmount(panel);
+}
+
 // ---- the cards ---------------------------------------------------------------------
 {
   const doc = fakeDoc();

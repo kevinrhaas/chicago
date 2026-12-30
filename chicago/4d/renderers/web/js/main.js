@@ -12447,6 +12447,8 @@ async function boot() {
         // T-2735: Recall asks first; the journey moves only as the page leaves.
         recall: (href) => recallHome?.ask(href),
         confirmJump,
+        // T-4824: preview the same viewing day the destination will use.
+        jumpDate: date => seasonDate(readSeasonPreference(seasonForDate(date)).season, date),
         // T-3669: where you stand, for Jump to land on the same ground in the far year.
         jumpPose: () => {
           if (!api.ready || gateOpen) return null;

@@ -191,7 +191,7 @@
           "within_deg": 40,
           "label": "Duke Mills' sideshow",
           "task": "Find the Living Wonders sideshow",
-          "how": "Face south-southeast and walk through the opening between the ticket windows.",
+          "how": "Follow the route arrow through the opening between the ticket windows.",
           "moment": {
             "kind": "learn",
             "text": "The guide promised \"living wonders,\" the Siamese Twins and giant people. Duke Mills ran this show and another beside it.",
