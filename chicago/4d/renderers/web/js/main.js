@@ -8970,6 +8970,9 @@ async function boot() {
     if (resolved.directory) return travel.go({ ...resolved, kind: 'place' }, { onArrive: () => inspectBusiness(resolved.id) });
     if (resolved.kind === 'place' && resolved.from?.startsWith('fair:')) {
       return travel.go(resolved, { onArrive: () => {
+        // T-4815: this callback replaces the usual structure arrival.
+        // Record the trip even if Inspect never finishes opening.
+        notePlace('arrived', resolved.id);
         hud.setPanel(false);
         // Instant travel arrives before the Go to picker docks. Open
         // Inspect once that click has finished, so it stays visible.
@@ -9986,6 +9989,7 @@ async function boot() {
     // A Go to selection from Home skips the travel callback. Show the
     // same fair card here, with the chosen picture only for a Photos row.
     if (destination?.kind === 'place' && destination.from?.startsWith('fair:')) {
+      notePlace('arrived', destination.id);
       openBuilding(destination.id);
     } else if (destination?.kind === 'photo' && destination.picture &&
         (destination.picture.spot?.frame === 'scene' || contextCity?.exhibitRecord?.(destination.of))) {
@@ -12429,7 +12433,11 @@ async function boot() {
         map: () => navigation.setFullVisible(true),
         // T-2654: the Map app's Go (the getting-there style decides how), the active
         // Jaunt's stops for its dotted route, and a ride's remaining waypoints.
-        goTo: (id) => goToTarget({ kind: 'structure', id }),
+        goTo: (id) => {
+          // The Logbook also lists fair exhibits outside the registry.
+          const place = !loaded.registry.has(id) && destinations.byId('place', id);
+          return goToTarget(place?.from?.startsWith('fair:') ? place : { kind: 'structure', id });
+        },
         inspectBusiness,
         goToBusiness: id => goToTarget({ kind: 'business', id }, { keepJaunt: true }),
         jauntRoute: () => mapJauntRoute(),
