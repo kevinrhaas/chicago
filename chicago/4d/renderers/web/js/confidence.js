@@ -796,6 +796,11 @@ export function createConfidenceView({
     };
   }
   const twinOf = (m) => (ghostable(m) ? ghostTwin(m) : m);
+  function preparePlan(scene) {
+    if (builtFor !== scene || builtAtPatch !== patchCount || framesSinceBuild >= REBUILD_FRAMES) collectGhostTargets(scene);
+    const key = JSON.stringify([GRADE_NAMES.map(l => lookOf(l).mode), hidden]);
+    if (key !== planKey) { buildPlan(); planKey = key; }
+  }
 
   function lookOf(level) {
     return {
@@ -891,6 +896,24 @@ export function createConfidenceView({
     },
     /** What the ghost pass drew last: objects it can draw, passes run, draw calls of the last. */
     get ghostStats() { return { ...ghostStats }; },
+
+    // T-4816. Prepare the very same materials used by renderGhost, without
+    // swapping any live material or camera mask across an asynchronous link.
+    ghostLayer(scene, camera) {
+      if (!this.ghosting) return null;
+      preparePlan(scene);
+      const cam = camera.clone(false);
+      cam.layers.set(GHOST_LAYER);
+      const layer = { traverse(visit) {
+        scene.traverseVisible(o => {
+          if (!o.material || !o.layers.test(cam.layers)) return;
+          const proxy = Object.create(o);
+          proxy.material = Array.isArray(o.material) ? o.material.map(twinOf) : twinOf(o.material);
+          visit(proxy);
+        });
+      }, traverseVisible() {} };
+      return { layer, camera: cam };
+    },
     /**
      * T-4128: whether a DoubleSide ghost is drawn once (true, the default) or, as
      * three draws a transparent DoubleSide material unless told otherwise, as a back
@@ -958,9 +981,7 @@ export function createConfidenceView({
         return 0;
       }
       framesSinceBuild += 1;
-      if (builtFor !== scene || builtAtPatch !== patchCount || framesSinceBuild >= REBUILD_FRAMES) collectGhostTargets(scene);
-      const key = JSON.stringify([this.modes, hidden]);
-      if (key !== planKey) { buildPlan(); planKey = key; }
+      preparePlan(scene);
       const putBack = leaveOut(plan.opaqueObjects, plan.opaqueInstances);
       try { renderer.render(scene, camera); } finally { putBack(); }
       return this.renderGhost(renderer, scene, camera);
