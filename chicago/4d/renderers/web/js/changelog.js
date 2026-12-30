@@ -1,4 +1,12 @@
 export const CHANGELOG = [ // newest first
+  { v: 4422, ts: '2026-12-30T08:26:12.790Z', date: 'Dec 30, 2026, 2:26 AM CT', title: 'Search on phones and find the fort gates', kind: 'fix',
+    items: [
+      'People search, questions and bug reports use larger text on touchscreens to avoid unexpected zoom.',
+      'The wharf and Rocket Car treks point out the openings and leave more room beside the walls.',
+      'Phone trek cards leave Navigator, Nearby, Interact and ride controls clear.',
+      'Stalled arrivals make room for readable error details and retry controls.',
+      'Arrival gives the display a moment to recover if it cannot report shader precision.',
+    ] },
   { v: 4421, ts: '2026-12-30T08:07:24.037Z', date: 'Dec 30, 2026, 2:07 AM CT', title: 'Smoother edges and street signs on low-power computers', kind: 'improvement',
     items: [
       '1871 skips growing a second set of street trees on 32-bit desktops.',
