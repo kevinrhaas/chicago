@@ -3,11 +3,32 @@
 // drives the same module in the real app: a stale marker, and two lost contexts.
 import assert from 'node:assert/strict';
 import {
-  createCrashGuard, stepDown, MARKER_KEY, STEPDOWN_KEY, RELOADS_KEY, BEAT_STALE_MS, BOOT_RESTORE_MS, NOTICE,
+  createCrashGuard, releaseOnDeparture, stepDown, MARKER_KEY, STEPDOWN_KEY, RELOADS_KEY, BEAT_STALE_MS, BOOT_RESTORE_MS, NOTICE,
 } from '../renderers/web/js/crash-guard.js';
 import { readFileSync, readdirSync } from 'node:fs';
 import { releaseShadersOnDelete } from '../renderers/web/js/shader-release.js';
 import { useFirstVertex } from '../renderers/web/js/provoking-vertex.js';
+
+// An abandoned loading page and a finished visit share this lifecycle.
+// Simulate capture before the app's normal loss and recovery handlers.
+for (const state of ['live', 'lost', 'unsupported']) {
+  const win = new EventTarget(), calls = [];
+  const canvas = new EventTarget();
+  const gl = {
+    isContextLost: () => state === 'lost',
+    getExtension: name => name === 'WEBGL_lose_context' && state !== 'unsupported' && {
+      loseContext() { calls.push('release'); canvas.dispatchEvent(new Event('webglcontextlost')); },
+    },
+  };
+  releaseOnDeparture(win, { domElement: canvas, getContext: () => gl,
+    setAnimationLoop: v => calls.push(v), dispose: () => calls.push('dispose') });
+  canvas.addEventListener('webglcontextlost', () => calls.push('recover'));
+  win.dispatchEvent(Object.assign(new Event('pagehide'), { persisted: true }));
+  assert.deepEqual(calls, [], 'Back can resume a cached walk');
+  win.dispatchEvent(new Event('pagehide'));
+  win.dispatchEvent(new Event('pagehide'));
+  assert.deepEqual(calls, state === 'live' ? [null, 'dispose', 'release'] : [null, 'dispose']);
+}
 
 const ORDER = ['full', 'balanced', 'light'];
 const store = () => {
@@ -218,6 +239,34 @@ for (const outcome of ['timeout', 'restore', 'second loss', 'pagehide', 'live', 
   const deny = { getItem() { throw Error('denied'); }, setItem() { throw Error('denied'); }, removeItem() { throw Error('denied'); } };
   const t = { session: deny, local: deny, win: new EventTarget() };
   assert.equal(guard(t).boot({ detail: 'full', quality: 1.5 }).detail, 'full');
+  hide(t);
+}
+
+// T-4820: a display interruption in a live trek can outlast the walk.
+// The visitor can restart, or wait for a restore without losing the page.
+for (const chooseReload of [false, true]) {
+  const t = tab(), canvas = new EventTarget(), parts = new Map();
+  const card = { setAttribute() {}, querySelector(key) {
+    if (!parts.has(key)) parts.set(key, Object.assign(new EventTarget(), { dataset: {} }));
+    return parts.get(key);
+  } };
+  let reloads = 0;
+  const g = guard(t, { doc: { body: { append() {} }, createElement: () => card }, reload: () => reloads++ });
+  g.boot({ detail: 'light', quality: 1 });
+  g.watchContext(canvas, { needsReload: () => chooseReload });
+  g.live();
+  canvas.dispatchEvent(new Event('webglcontextlost', { cancelable: true }));
+  const button = card.querySelector('.crash-notice-reload');
+  assert.equal(button.hidden, false);
+  assert.equal(g.state.notice, NOTICE.contextWaiting);
+  assert.equal(reloads, 0, 'let the visitor decide while a walk is waiting');
+  if (chooseReload) {
+    button.dispatchEvent(new Event('click'));
+    button.dispatchEvent(new Event('click'));
+  }
+  canvas.dispatchEvent(new Event('webglcontextrestored'));
+  assert.equal(reloads, chooseReload ? 1 : 0, 'a late restore cannot restart twice');
+  if (!chooseReload) assert.equal(card.hidden, true);
   hide(t);
 }
 

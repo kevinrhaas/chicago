@@ -453,6 +453,9 @@ button.nav-tile:focus-visible { outline: 2px solid var(--accent); outline-offset
   .nav-grip i { display: block; width: 40px; height: 4px; margin: 7px auto 0; border-radius: 2px; background: var(--edge-strong, var(--edge)); }
   .nav-grip:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .nav-head { min-height: 38px; gap: 8px; padding: 0 16px; letter-spacing: .1em; border-bottom-color: transparent; touch-action: none; cursor: grab; }
+  /* T-4819: dragging the sheet across its date shouldn't start a selection.
+     Keep text selection and touch callouts in the reading area. */
+  .nav-head, .nav-grip, .insp-bar { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   .navigator:not([data-detent="dock"]) .nav-head { border-bottom-color: var(--edge); }
   /* T-3571: the mute keys take the screen code's room; the open screen names its app. */
   .nav-head:has(.nav-mute) .nav-code { flex: 1 1 0; visibility: hidden; }

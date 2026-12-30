@@ -48,6 +48,7 @@ function fairVisit(scene) {
   return FAIR_1893.visit;
 }
 export const RING_MS = 1200;
+const DEPARTURE_KEY = 'chicago4d.departure';
 const TRANSFER_KEY = 'chicago4d.transfer';
 const JUMPED_KEY = 'chicago4d.jumped'; // T-2664, js/tour-offer.js
 
@@ -66,6 +67,16 @@ export function jumpTo(d, {
   storage = (() => { try { return globalThis.sessionStorage; } catch { return null; } })(),
 } = {}) {
   if (pending) return false;
+  // T-4813: a page may reopen on the departure URL before the next
+  // document takes over. Keep the confirmed trip in this tab through the
+  // ring, separate from the short-lived visual transfer stamp.
+  if (!d.sceneId && doc.location?.href) {
+    try {
+      storage?.setItem(DEPARTURE_KEY, JSON.stringify({
+        from: doc.location.href, to: new URL(d.href, doc.baseURI).href, at: Date.now(),
+      }));
+    } catch { /* ordinary navigation still works without session storage */ }
+  }
   const overlay = doc.createElement('div');
   overlay.className = 'nav-jump-ring';
   overlay.setAttribute('role', 'status');
@@ -83,6 +94,7 @@ export function jumpTo(d, {
   const stop = () => {
     if (!pending) return;
     cancel(pending.timer);
+    try { storage?.removeItem(DEPARTURE_KEY); } catch { /* optional */ }
     doc.removeEventListener?.('keydown', pending.onKey, true);
     pending.overlay.remove?.();
     pending = null;

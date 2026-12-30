@@ -175,6 +175,12 @@ html[data-sheet="half"] .time-nav.tn-dock, html[data-sheet="full"] .time-nav.tn-
    it is a chip at the left that holds the hour and its keys; the day line waits for the open bar
    (the year chip says the day). A wider screen keeps the bar as it was. */
 @media (max-width: 560px) {
+  /* T-4818: the folded clock is up to 66px tall. Keep the ride controls
+     above it while it is visible, without moving them when Navigator opens. */
+  html[data-sheet="dock"] body.has-navigator:has(.time-nav.tn-dock[data-folded="yes"]:not([hidden]):not([data-parked="yes"]))
+    .hud-bottom:has(.travel-banner[data-kind="ride"]:not([hidden])) {
+    bottom: calc(80px + 66px + 8px + env(safe-area-inset-bottom, 0px));
+  }
   .time-nav.tn-dock[data-folded="yes"] { right: auto; max-width: calc(100vw - 32px); padding: 4px 6px 4px 10px; }
   .time-nav[data-folded="yes"].tn-dock .tn-mini-led span { display: none; }
   .time-nav[data-folded="yes"].tn-dock .tn-mini-led b { font-size: 16px; }
@@ -200,6 +206,12 @@ html[data-sheet="half"] .time-nav.tn-dock, html[data-sheet="full"] .time-nav.tn-
 .time-nav .tn-mini-led b small { font-size: 11px; margin-left: 3px; }
 .time-nav .tn-mini-led span { max-width: 100%; font: 10px var(--font-label, var(--font-mono)); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .time-nav .tn-mini .tn-mini-play { width: 40px; height: 40px; min-width: 40px; }
+/* T-4818: give the folded clock the full panel's play target on touchscreens. */
+@media (pointer: coarse) {
+  .time-nav .tn-mini .tn-mini-play { width: 48px; min-width: 48px; height: 48px; }
+  .time-nav .tn-play { touch-action: manipulation; }
+  .time-nav .tn-play .tn-icon { pointer-events: none; }
+}
 .time-nav .tn-mini .tn-mini-play[hidden] { display: none; }
 /* A fire roam's bar, hosted in the window: its line, places and moments, not its own clock. */
 .time-nav .tn-slot[hidden] { display: none; }

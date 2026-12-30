@@ -199,9 +199,31 @@ export function placeTitle(title) {
 }
 
 /** A structure's visitor title off the scene registry (what the Map's preview names it). */
-export function sceneTitle(registry, id) {
-  const sidecar = registry?.get?.(id)?.sidecar;
+export function sceneTitle(registry, id, context = null) {
+  // T-4815: fair exhibits are named buildings in the context mesh,
+  // absent from the structure registry. Camera anchors are not exhibits.
+  const sidecar = (registry?.get?.(id) ?? context?.fairRecord?.(id))?.sidecar;
   return sidecar ? displayName(sidecar, id ?? '').title : null;   // nothing on record is not a place
+}
+
+// T-4815: the Map outlines come from the structure registry. Fair halls
+// also have ground-level walls in the context layer. Index their parts by
+// exhibit id, leaving raised roofs and walkable surfaces out. Keep the Map
+// and the collision polygons unchanged.
+export function scenePlaceIndex(outlines, registry, context) {
+  const rings = [...outlines];
+  const add = (site, parts) => {
+    for (const part of parts ?? []) {
+      if (part.base_m || part.walkable || !part.pts?.length) continue;
+      rings.push(Object.assign(part.pts.slice(), { id: site.id }));
+    }
+  };
+  for (const district of context?.doc?.fair_districts ?? []) {
+    for (const site of district.buildings) add(site, site.parts);
+  }
+  const landmark = context?.doc?.fair_landmark;
+  if (landmark) add(landmark, landmark.footprints);
+  return placeIndex(rings, id => sceneTitle(registry, id, context));
 }
 
 /**

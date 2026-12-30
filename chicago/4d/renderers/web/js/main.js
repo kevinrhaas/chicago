@@ -138,7 +138,7 @@ import { releaseAfterUpload, uploadLayerNow, uploadLayerSliced, uploadSceneSlice
 import { useFirstVertex } from './provoking-vertex.js';
 import { compactStreams } from './compact-streams.js';
 import { createTextureResidency, hasReleasedTextureLevels, hasRequiredSourceTextures } from './texture-residency.js';
-import { createCrashGuard } from './crash-guard.js';
+import { createCrashGuard, releaseOnDeparture } from './crash-guard.js';
 import { countDriverDraws } from './driver-draws.js';
 import { rendererStartup } from './renderer-start.js';
 import { releaseShadersOnDelete } from './shader-release.js';
@@ -179,7 +179,7 @@ import { createHouseBarriers, BARRIER_STAND_M } from './house-barriers.js';
 import { createInteractions, createInteractKey, actionStyle, isDoorAction } from './interact.js';
 import { createUseOutline, personOutlined, createDoorGlow, glowDoors } from './use-outline.js';
 import { createFrameFaults } from './frame-faults.js'; // T-4052
-import { createMetFoundWatch, placeIndex, sceneTitle, metFound, placeTitle } from './met-found.js';
+import { createMetFoundWatch, scenePlaceIndex, sceneTitle, metFound, placeTitle } from './met-found.js';
 import { logbook } from './logbook.js'; // T-4118: the Log book (local only)
 import { pack as packItems, offersAt as packOffers, itemWords as packWords } from './pack-items.js'; // T-4118: the Pack
 import { setDriveWall } from './drive-view.js'; // T-4170: a ride's view from behind kept out of walls
@@ -2316,6 +2316,17 @@ api.timeStream = createTimeStream({ boot: bootController, forecast: bootForecast
 if (!isFairScene(YEAR)) void api.timeStream.load(new URL(`timestream/${YEAR}.json`, resolveBases().dataBase));
 bootController.on('ready', () => { try { sessionStorage.setItem(`c4d.loading.build.${YEAR}`, VERSION); } catch { /* optional */ } });
 bootController.on('ready', () => crashGuard.live());
+// A reset during download used to leave only graphics setup in the record.
+// Sample the scene at most once per interval, never once per building.
+let lastSceneStep = -Infinity;
+bootController.on('phaseprogress', ({ phase, at }) => {
+  if (phase.id !== 'scene' || document.hidden || at - lastSceneStep < BLACKBOX_SAMPLE_MS) return;
+  lastSceneStep = at;
+  blackbox.log('scene', { to: `${phase.unitsDone}/${phase.units}` });
+});
+bootController.on('phasestart', ({ phase }) => {
+  if (phase.essential && !document.hidden) blackbox.log('phase', { to: phase.id });
+});
 bootController.on('ready', () => blackbox.log('ready'));
 const bootCheckpoint = createCheckpoint();
 // T-3867: A SEASON CHOSEN IN TOWN re-grows its trees on the Scene detail switch's
@@ -2563,6 +2574,7 @@ async function boot() {
   if (startup === 'precision') throw new Error(t('arrival.fail.precision'));
   const renderer = new THREE.WebGLRenderer(rendererOptions);
   installDisposalSafeCompilation(renderer);
+  if (lowMem) releaseOnDeparture(window, renderer);
   const paceGpu = browser32 && !coarse;
   if (paceGpu) {
     // Seed three's unpack cache on the new context. Otherwise the first card or
@@ -5310,13 +5322,21 @@ async function boot() {
   /** T-3642: the Interact key used (the smoke fires it too, where nothing may be in reach). */
   const tourInteracted = () => { tourCounts.acts++; };
   api.tourInteracted = tourInteracted;
+  // All three routes to the same named place use the same scene id and
+  // the same title lookup, including the fairs' context-built exhibits.
+  function notePlace(kind, id) {
+    try {
+      const named = placeTitle(sceneTitle(loaded.registry, id, contextCity));
+      if (named) logbook.note(String(loaded.scene.id ?? YEAR).slice(0, 4), kind, id, named);
+    } catch { /* a convenience */ }
+  }
   const popup = createPopup(popupRoot, {
     onBusiness: (id) => openBusiness(id),
     onShow: (record) => {
       tourCounts.opens++;
       countField('inspect'); // T-2660: the first since landing is the field log's
       // T-4118: the Log book's places, a named building's card opened.
-      try { const named = placeTitle(sceneTitle(loaded.registry, record?.id)); if (named) logbook.note(String(loaded.scene.id ?? YEAR).slice(0, 4), 'inspected', record.id, named); } catch { /* a convenience */ }
+      notePlace('inspected', record?.id);
       // T-2664: the first Reconstructed building's card says, once, what the word means.
       if (isReconstructed(record?.sidecar)) api.hints?.show('reconstructed');
       void ensureLiberties(); void ensureHouseholdNotes(record); void ensurePictures(); void ensureReaderText();
@@ -7618,7 +7638,7 @@ async function boot() {
     onArrive: (id) => {
       hud.setPanel(false); openBuilding(id); lastArrival = { id, e: walker.state.e, n: walker.state.n };
       // T-4118: the Log book's places, a Go to that arrived.
-      try { const named = placeTitle(sceneTitle(loaded.registry, id)); if (named) logbook.note(String(loaded.scene.id ?? YEAR).slice(0, 4), 'arrived', id, named); } catch { /* a convenience */ }
+      notePlace('arrived', id);
     },
     // T-4031: Guide me draws the way to the place's walking stand; the visitor walks it.
     guideTo: (target, to, callbacks) => guideMe.start({ ...to, label: guideLabel(target) }, callbacks),
@@ -8458,6 +8478,10 @@ async function boot() {
       : photo ? { app: 'inspect', id, tab: 'photos', photo } : { app: 'inspect', id };
     void Promise.resolve(navigatorUi.openLink(link)).finally(() => {
       hand.opening = false;
+      // Navigator Inspect bypasses the popup's onShow callback.
+      if (!hand.released && handInspect === hand && navigatorUi.level > 0 && navigatorUi.app === 'inspect') {
+        notePlace('inspected', id);
+      }
       if (!quiet && !hand.released && handInspect === hand && navigatorUi.level > 0 && navigatorUi.app === 'inspect'
           && !document.activeElement?.closest?.('#nav-app-inspect')) {
         document.getElementById('nav-app-inspect')?.focus?.({ preventScroll: true });
@@ -9670,6 +9694,7 @@ async function boot() {
     return null;
   }
   const timeNavCtx = {
+    onClockKey: (id, rate) => blackbox.log('clock', { id, to: rate }),
     mode: () => { const m = timeNavMode(); return (m === 'fire' || m === 'after') && !sequence() ? 'town' : m; },
     chip: chipEl,
     dateLine: () => {
@@ -11350,7 +11375,9 @@ async function boot() {
     if (thing) rows.push(...nearbyActions(thing));
     return rows;
   }
-  const placeTitle = (place) => splitTitle(place.found ? tagName(place.found.hit) : sceneTitle(loaded.registry, place.id) ?? 'A building')[0];
+  // This takes a Nearby row. Keep it distinct from the title filter
+  // imported from met-found.js, which receives a string.
+  const nearbyPlaceTitle = (place) => splitTitle(place.found ? tagName(place.found.hit) : sceneTitle(loaded.registry, place.id, contextCity) ?? 'A building')[0];
   const examinePlace = (place) => place.found ? inspectHit(place.found, 'hand') : openBuilding(place.id);
   function placeRows(place) {
     const rows = [examineRow(() => examinePlace(place))];
@@ -11594,7 +11621,7 @@ async function boot() {
     for (const { place, leaves } of entrances.values()) {
       if (place) {
         places.delete(place.id);
-        const title = placeTitle(place);
+        const title = nearbyPlaceTitle(place);
         place.d = Math.min(place.d, leaves[0].d);
         rows.push({ id: `b:${place.id}`, title, detail: `Examine · ${where(place)}`, icon: 'Architecture',
           aim: () => aimThing(leaves[0].thing), read: () => examinePlace(place) });
@@ -11616,7 +11643,7 @@ async function boot() {
         aim: () => aimPerson(who.actor ?? who.thing?.actor, who.thing, who.found), rows: () => personRows(who) }));
     }
     for (const place of [...places.values()].sort(order)) {
-      const title = placeTitle(place);
+      const title = nearbyPlaceTitle(place);
       // Faced at its door where it has one in reach, else where the look met its front.
       const aim = () => aimThing(place.things.find((t) => interactions.get(t.id) === t && t.at)) ?? aimLevel(place.found?.at);
       rows.push(oneChoice({ id: `b:${place.id}`, title, detail: where(place), icon: 'Architecture', aim, rows: () => placeRows(place) }));
@@ -11881,11 +11908,11 @@ async function boot() {
   api.metFound = createMetFoundWatch({ year: String(loaded.scene.id ?? YEAR).slice(0, 4),
     walker: () => {
       const pose = metFoundPose, ws = walker.state;
-      pose.e = ws.e; pose.n = ws.n; pose.flying = !!ws.flying; pose.aboard = !!api.townTransport?.ride?.aboard || !!api.trainRide?.active;
+      pose.e = ws.e; pose.n = ws.n; pose.flying = !!ws.flying; pose.aboard = !!api.townTransport?.ride?.aboard || !!api.trainRide?.active || !!api.transitRide?.aboard;
       pose.riding = !!api.riding?.active; pose.piloting = !!api.pilot?.active; pose.inspecting = inspectingByHand(); pose.gate = gateOpen;
       return pose;
     },
-    places: () => (metFoundPlaces ??= navigation.outlines ? placeIndex(navigation.outlines, (id) => sceneTitle(loaded.registry, id)) : null) });
+    places: () => (metFoundPlaces ??= navigation.outlines ? scenePlaceIndex(navigation.outlines, loaded.registry, contextCity) : null) });
   interactions.on((thing, event) => { if (event === 'done') try { api.metFound.talked(thing, thing.last?.id); } catch { /* nor a talk */ } });
   // ---- T-4118: the Log book and the Pack (js/logbook.js, js/pack-items.js) ---------------- //
   // Kevin, 2026-12-09: "Add log book and pack as main menu items and then you can review the log
@@ -11895,7 +11922,7 @@ async function boot() {
   // 'chicago4d:logbook' event whose detail is { award: { … } }.
   api.logbook = { award: (a) => logbook.award(a), awards: () => logbook.awards(), year: (y = logYear) => logbook.year(y), store: logbook };
   logbook.listen(globalThis);
-  api.logbookPlace = (id) => placeTitle(sceneTitle(loaded.registry, id));
+  api.logbookPlace = (id) => placeTitle(sceneTitle(loaded.registry, id, contextCity));
   interactions.on((thing, event) => {
     if (event !== 'done') return;
     try {
@@ -13185,6 +13212,7 @@ async function boot() {
   // the helm, a saddle): the frame governor then keeps every frame's shadow fresh, because the
   // horses, the teamster and the wagon beside the eye move with it (frame-governor.js).
   let visitorCarried = false;
+  let pendingPreset = null;
   function tick(floraBudget = FLORA_SLICE_MS, force = false) {
     // Keep visual simulation stable, but do not make a visitor crawl in direct
     // proportion to a slow renderer. At 2 fps the former 0.05 s clamp advanced
@@ -13572,6 +13600,11 @@ async function boot() {
         const restoreCity = !confidence.enabled && !confidence.ghosting && !renderer.xr.isPresenting
           ? contextCity.prepareDraw?.(scene3d) : null;
         try { confidence.render(renderer, scene3d, camera); } finally { restoreCity?.(); }
+        // A returned render call doesn't establish GPU completion or presentation.
+        if (pendingPreset) {
+          blackbox.log('confidence-render-returned', { to: pendingPreset });
+          pendingPreset = null;
+        }
         if (!visualHeld && !force && detailLevel === 'full') {
           api.crowd?.observeFrame(rawElapsed, renderer.info.render.triangles, driverDraws.draws, currentBudget(),
             !lowMem && !coarse && !headset && !governor.fast && governor.scale === 1 && governor.pace === 1 && !renderer.xr.isPresenting, !!ultraFrame);
@@ -13775,6 +13808,25 @@ async function boot() {
     stuck: () => hud.say(t('frame-faults.stuck')),
   });
   api.frameFaults = frameFaults;
+  // T-4816: give the pressed control one paint opportunity before
+  // rendering a changed preset (X-ray can need a second scene pass).
+  // A burst of taps still applies synchronously and yields only once.
+  let paintConfidence = false;
+  let ghostJob = null;
+  // The first X-ray draw can link dozens of programs on the UI thread.
+  // Leave the last complete frame on screen while the driver prepares them.
+  // Never hold a return to Normal, or wait indefinitely on a faulty driver.
+  async function prepareXray(job) {
+    const cancelled = () => ghostJob !== job || !confidence.ghosting || contextPaused
+      || renderer.xr.isPresenting || performance.now() > job.until;
+    try {
+      const ghost = confidence.ghostLayer(scene3d, camera);
+      if (ghost) await compileInTurn(renderer, ghost.layer, ghost.camera, scene3d, {
+        width: 2, pause: createCheckpoint(), cancelled,
+      });
+    } catch { /* The normal draw links any missing programs. */ }
+    finally { if (ghostJob === job) ghostJob = null; }
+  }
   frameLoop = (t) => {
     if (contextPaused) return;
     try {
@@ -13784,8 +13836,13 @@ async function boot() {
       // and are drawn exactly as they were before the governor existed.
       // T-3575: a headset is drawn every frame it asks for — a skipped XR frame is a
       // stale or black eye — and at its own framebuffer scale, never the governor's.
+      const showSelection = paintConfidence;
+      paintConfidence = false;
       if (pendingCapture || pendingPhoto || pendingBugShot || gateOpen || animationHold || renderer.xr.isPresenting) governor.rest();
-      else if (!governor.shouldDraw(t)) return;
+      else {
+        if (ghostJob && (!confidence.ghosting || performance.now() > ghostJob.until)) ghostJob = null;
+        if (showSelection || ghostJob || !governor.shouldDraw(t)) return;
+      }
       applyGovernor();
       tick();
       // Include the shadow and material compiles queued by this draw.
@@ -13831,6 +13888,19 @@ async function boot() {
     // could not fail. The rule was written down; it had simply not been applied
     // to this one.
     setDetail(level) { return applyDetail(level); },
+    confidenceStep(step, id) {
+      blackbox.log('confidence-' + step, { to: id });
+      if (step !== 'selected') return;
+      pendingPreset = id;
+      if (!coarse) return;
+      paintConfidence = true;
+      ghostJob = null;
+      if (!contextPaused && !renderer.xr.isPresenting && confidence.ghosting
+        && renderer.extensions.has('KHR_parallel_shader_compile')) {
+        ghostJob = { until: performance.now() + 5000 };
+        void prepareXray(ghostJob);
+      }
+    },
     setConfidenceView(on) { return hud.setConfidence(!!on, { announce: false }); },
     // R-A1. The gates measure the DEFAULT, so they need to be able to read this
     // back as well as set it: "the aid is off unless a visitor moved it" is an
