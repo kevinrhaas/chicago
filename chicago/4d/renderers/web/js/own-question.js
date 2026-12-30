@@ -216,6 +216,7 @@ export function ownQuestionBox(doc, { model, dot = null, cls = '', heading = 'h3
   const how = make('p', 'own-question-how', t('own-question.how'));
   const form = make('form', 'own-question-form');
   form.setAttribute('novalidate', '');
+  form.setAttribute('autocomplete', 'off');
   const id = `own-question-${++seq}`;
   const label = make('label', 'visually-hidden', t('own-question.label'));
   label.htmlFor = id;
@@ -293,10 +294,16 @@ export function ownQuestionBox(doc, { model, dot = null, cls = '', heading = 'h3
     out.replaceChildren(...parts);
     try { out.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }); } catch { /* a document without layout */ }
   }
+  // A tap on a button need not move focus in WebKit. End the edit before
+  // scrolling the answer into view. Keep empty submissions ready to type.
+  function submitQuestion(text) {
+    if (text.trim() && doc.activeElement === input) input.blur();
+    void ask(text);
+  }
   form.addEventListener('submit', (e) => {
     e?.preventDefault?.();
     e?.stopPropagation?.();
-    void ask(input.value);
+    submitQuestion(input.value);
   });
   // Typing in the box is typing, not walking: keys stay in the field.
   input.addEventListener('keydown', (e) => { if (e.key !== 'Escape') e.stopPropagation?.(); });
@@ -311,7 +318,7 @@ export function ownQuestionBox(doc, { model, dot = null, cls = '', heading = 'h3
     for (const s of sug) {
       const b = make('button', 'own-question-try', s);
       b.type = 'button';
-      b.addEventListener('click', (e) => { e?.stopPropagation?.(); input.value = s; void ask(s); });
+      b.addEventListener('click', (e) => { e?.stopPropagation?.(); input.value = s; submitQuestion(s); });
       tries.append(b);
     }
   }).catch(() => {});

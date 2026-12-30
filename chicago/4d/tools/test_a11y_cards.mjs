@@ -176,6 +176,14 @@ try {
           field.blur();
           sizes[field.id].push(size());
         }
+        // Submit without moving focus to the button, as can happen on iOS.
+        const field = question.ownQuestion.input;
+        field.focus();
+        field.value = 'What was your work?';
+        field.form.requestSubmit();
+        if (document.activeElement === field || field.form.autocomplete !== 'off') throw Error('Question field still editing');
+        await Promise.resolve();
+        if (!question.querySelector('.own-question-answer').textContent.includes(field.value)) throw Error('Question lost');
         const { mountBugKey } = await import('/js/bug-report.js');
         host.insertAdjacentHTML('beforeend', '<div class="hud-instrument"><div class="instrument-keys"></div></div>');
         const bug = mountBugKey({ reports: { live: false } });
