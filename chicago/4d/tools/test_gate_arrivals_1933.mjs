@@ -36,6 +36,37 @@ try{
   city=await createContext({sceneId:'1933',dataBase,terrain,detail:'light'});
 }finally{globalThis.fetch=original;}
 
+// T-4810: from the Rocket Car start, the 75° approach should stop
+// outside the booth. Turning toward the opening still lets us through.
+{
+  const THREE=await import('three');
+  const {createWalker}=await import('../renderers/web/js/walker.js');
+  const camera=new THREE.PerspectiveCamera(62,.5,.1,5000);
+  const visitor=createWalker({camera,terrain,spawn:scene.spawn,decks:city.decks??[]});
+  visitor.setContextFootprints((e,n)=>city.footprintsNear(e,n));
+  const move={forward:1,strafe:0,flying:false,yawDelta:0,pitchDelta:0,clearLook(){}};
+  function approach(yaw){
+    visitor.teleport({local_e:2040,local_n:-3808,yaw_deg:yaw,pitch_deg:0});
+    for(let i=0;i<310;i++)visitor.update(.05,move);
+    return visitor.state.e;
+  }
+  const stop=approach(75);
+  assert.ok(stop>2060&&stop<2065.5,'leave room before the booth, stopped at '+stop);
+  assert.ok(approach(95)>2085,'the open path through the gate stays walkable');
+  assert.ok(approach(160)>2055 && visitor.state.n < -3850,'Believe It or Not leaves through the southeast opening');
+  // From the thermometer, keep left of Time-Fortune, then pass around
+  // the east end of the Hall of Science to enter the court.
+  visitor.teleport({local_e:2098,local_n:-3778,yaw_deg:0,pitch_deg:0});
+  for(const [x,y,reach] of [[1985,-3170,6],[2105,-3140,6],[2105,-3033,6],[2006,-3033,30]]){
+    const distance=()=>Math.hypot(x-visitor.state.e,y-visitor.state.n);
+    for(let i=0;i<4000 && distance()>=reach;i++){
+      visitor.state.yaw=-Math.atan2(x-visitor.state.e,y-visitor.state.n);
+      visitor.update(.05,move);
+    }
+    assert.ok(distance()<reach,'walk to the court through '+[x,y]);
+  }
+}
+
 function inside(e,n,pts){
   let yes=false;
   for(let i=0;i<pts.length;i++){

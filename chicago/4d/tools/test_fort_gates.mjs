@@ -228,6 +228,23 @@ try {
     const fpIn = footprints.find((f) => f.id === 'first_fort_dearborn_pickets_inner');
     const fpOut = footprints.find((f) => f.id === 'first_fort_dearborn_pickets_outer');
 
+    // T-4810: S 181° from the wharf trek points at the west barracks.
+    // Stop outside the 2.1 m gallery, still free to turn and reach the gate.
+    const trek = JSON.parse(fs.readFileSync(new URL('data/treks/1812.json', ROOT))).treks
+      .find(t => t.id === 'a-note-for-the-wharf');
+    const [east, north] = trek.start.at;
+    const front = Math.max(...sw.map(p => p[1]));
+    for (const from of [[east, north], [east, north + 5.5]]) {
+      const approach = walkFrom(footprints, from, 181, 15);
+      const [e, n] = approach.end;
+      ok(n < front + 4 && approach.path.every(p => p[1] >= front + 2.1 + WALK.radius - 0.01),
+        `1812: the gallery stays in view from ${from} (ended at ${e}, ${n})`);
+      const across = walkFrom(footprints, [e, n], 90, (gapMid - e) / WALK.speed);
+      const toGate = walkFrom(footprints, across.end, 180, 8);
+      ok(Math.abs(toGate.end[0] - gapMid) < 0.1 && Math.abs(toGate.end[1] - inner.at[1]) < 1,
+        '1812: the gap between barracks still leads to the shut inner gate');
+    }
+
     const shut = walkFrom(footprints, start, 0, 6);
     ok(shut.end[1] < outer.at[1] - WALK.radius + 0.01, `both shut: stopped outside the outer row (${(shut.end[1] - outer.at[1]).toFixed(2)})`);
     openAll(ix, [outer.id]);

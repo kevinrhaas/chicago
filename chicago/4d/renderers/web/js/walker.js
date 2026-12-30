@@ -617,7 +617,8 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
       // T-4445: a tall façade holds the eye `standoff` further off its wall than the shoulders,
       // when the eye faces it (within about 35°): walking past it, or along a walk that runs
       // close by, keeps the shoulders' clearance alone.
-      const off = fp.standoff > 0 && pts === fp.pts && facing(near, e, n) ? fp.standoff : 0;
+      const off = fp.standoff > 0 && pts === fp.pts && facing(near, e, n)
+        && (!fp.standoffAt || fp.standoffAt(e, n)) ? fp.standoff : 0;
       if (!within && near.d >= WALK.radius + off) continue;
 
       let dx = e - near.e;
@@ -696,7 +697,8 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
           || overhead(fp.guardDeck, te, tn) || skipFootprint?.(fp.id, te, tn)) continue;
       const near = nearestOnBoundary(te, tn, fp.pts);
       // A walk between two tall walls keeps only the shoulders' clearance.
-      if (near && (near.d < WALK.radius + (fp.standoff || 0) || inside(te, tn, fp.pts))) return false;
+      const other = fp.standoffAt && !fp.standoffAt(te, tn) ? 0 : (fp.standoff || 0);
+      if (near && (near.d < WALK.radius + other || inside(te, tn, fp.pts))) return false;
     }
     return true;
   }
