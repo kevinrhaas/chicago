@@ -37,7 +37,7 @@ const server = http.createServer((req, res) => {
     res.end(`<!doctype html><html lang="en" data-theme="dark"><head>${meta}${imports}
       <link rel="stylesheet" href="/css/walk.css"><link rel="stylesheet" href="/css/drawer.css">
       <link rel="stylesheet" href="/css/navigator.css"><link rel="stylesheet" href="/css/inspect.css">
-      <link rel="stylesheet" href="/css/card.css"><link rel="stylesheet" href="/css/field-notebook.css"><link rel="stylesheet" href="/css/skins.css">
+      <link rel="stylesheet" href="/css/people.css"><link rel="stylesheet" href="/css/card.css"><link rel="stylesheet" href="/css/field-notebook.css"><link rel="stylesheet" href="/css/skins.css">
       <style>body{margin:0;background:#1d3a40} #view{position:fixed;inset:0;width:100%;height:100%;background:#28626b}
       #openers{position:fixed;left:8px;top:8px;display:flex;gap:6px;flex-wrap:wrap;z-index:1;max-width:60%}
       #insp,#nb{display:none} body.show-insp #insp, body.show-nb #nb{display:block;position:fixed;inset:0;overflow:auto;background:var(--panel-solid,#13262b);color:var(--ink,#fff);padding:12px;z-index:5}</style>
@@ -75,6 +75,47 @@ try {
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(origin);
+    // T-4809. Chromium doesn't reproduce iPhone keyboard zoom. Check both real
+    // controls before focus as well as during editing, without restricting pinch zoom.
+    if (phone) {
+      const sizes = await page.evaluate(async () => {
+        const { mountPeople } = await import('/js/people.js');
+        const { ownQuestionBox } = await import('/js/own-question.js');
+        const host = document.createElement('div');
+        document.body.prepend(host);
+        await mountPeople({ mount: host, people: { people: [], counts: {} }, sceneId: '1835' });
+        const question = ownQuestionBox(document, { model: () => null });
+        host.prepend(question);
+        const sizes = {};
+        for (const field of [host.querySelector('#people-search'), question.ownQuestion.input]) {
+          const size = () => parseFloat(getComputedStyle(field).fontSize);
+          const before = size();
+          field.focus();
+          sizes[field.id] = [before, size()];
+          field.blur();
+          sizes[field.id].push(size());
+        }
+        const { mountBugKey } = await import('/js/bug-report.js');
+        host.insertAdjacentHTML('beforeend', '<div class="hud-instrument"><div class="instrument-keys"></div></div>');
+        const bug = mountBugKey({ reports: { live: false } });
+        await bug.open();
+        const comment = bug.sheet.querySelector('#bug-comment');
+        const px = () => parseFloat(getComputedStyle(comment).fontSize);
+        sizes[comment.id] = [px()];
+        const css = document.getElementById('bug-report-style');
+        if (!css.sheet) await new Promise((resolve, reject) => { css.onload = resolve; css.onerror = reject; });
+        sizes[comment.id].push(px());
+        comment.blur();
+        sizes[comment.id].push(px());
+        bug.close();
+        bug.sheet.remove();
+        host.remove();
+        return sizes;
+      });
+      check(Object.values(sizes).flat().every(px => px >= 16), 'Touch field font sizes ' + JSON.stringify(sizes));
+      checks++;
+    }
+
     await page.evaluate(async () => {
       const { createPopup } = await import('/js/popup.js');
       const record = { id: 'fixture_house', sidecar: {
