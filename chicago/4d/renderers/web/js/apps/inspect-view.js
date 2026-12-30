@@ -38,6 +38,8 @@ import { builtPhrase } from '../range-words.js';
 import { hydratePictures } from '../pictures.js';
 // T-3671: the tab strip's arrow keys, and each "why" saying what it opens.
 import { rovingTabs, wireToggles, flipToggle } from '../card-a11y.js';
+import { t } from '../strings/index.js';
+import '../strings/guide-about.js';
 import { renderPhotos } from '../photos-tab.js';
 import { cameraOf } from '../show-me.js';
 import { buildingFacts, factCounts, sourcesPaneHtml, detailsPaneHtml, sourceTitle } from '../inspect-sources.js';
@@ -290,6 +292,15 @@ function render(root, ctx) {
 
   // 5. Who lives here.
   const scene = String(ctx.scene?.id ?? ctx.scene?.scene_id ?? '');
+  // A question about an anonymous visitor is a reading of the exhibit,
+  // separate from the named residents and their biographies below.
+  if (id === { '1893': 'agriculture_hall', '1893_downtown': 'glessner_house', '1933': 'hall_of_science_1933' }[scene]) {
+    const visitor = el(doc, 'details', 'insp-sec nav-faq-item');
+    const read = key => t('guide-about.visit.' + scene + '.' + key);
+    visitor.append(el(doc, 'summary', null, read('study')), el(doc, 'p', null, read('role')),
+      el(doc, 'p', 'nav-sub', read('read')), el(doc, 'p', 'nav-sub', t('guide-about.visit.compare')));
+    page.append(visitor);
+  }
   const people = sum ? (sum.residents ?? []).map((r) => ({ name: r.name, role: r.role, grade: r.grade }))
     : fallbackResidents(s);
   if (people.length) {
@@ -430,7 +441,7 @@ function render(root, ctx) {
     const b = el(doc, 'button', 'insp-tab');
     b.type = 'button';
     b.innerHTML = `<svg class="insp-tab-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TAB_ICON[key] ?? ''}</svg>`;
-    b.append(el(doc, 'span', 'insp-tab-label', label));
+    b.append(el(doc, 'span', 'insp-tab-label', key === 'photos' ? t('photos.title') : label));
     b.dataset.inspTab = key;
     b.setAttribute('role', 'tab');
     b.id = `insp-tab-${key}`;

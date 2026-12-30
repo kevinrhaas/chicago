@@ -20,6 +20,21 @@ import { creditOf, yearLabel } from './photos-tab.js';
  */
 const PRINTS = Object.freeze(['ENGRAVING', 'LITHO', 'PLATE', 'ILLUSTRATION', 'PHOTO']);
 export const HUNT_SETS = Object.freeze({
+  // The survey fits 1893 to measured points. The 1933 guide gives approximate walking views.
+  1893: Object.freeze({ year: '1893', version: 1, storageKey: 'chicago4d.photoHunt.1893.v1', seed: 'photo-hunt:1893',
+    noun: 'photos', wording: 'fair', kinds: Object.freeze(['PHOTO']), latest: 1893,
+    pictures: Object.freeze({
+      'fair-1893-java': 'midway_24',
+      'fair-1893-german': 'midway_21',
+      'fair-1893-woman': 'womans_building',
+    }) }),
+  1933: Object.freeze({ year: '1933', version: 1, storageKey: 'chicago4d.photoHunt.1933.v1', seed: 'photo-hunt:1933',
+    noun: 'photos', wording: 'fair', kinds: Object.freeze(['PHOTO']), latest: 1933,
+    pictures: Object.freeze({
+      'guide-adler-planetarium': 'adler_planetarium',
+      'guide-hall-of-science-1933': 'hall_of_science_1933',
+      'guide-fort-dearborn-1933': 'fort_dearborn_1933',
+    }) }),
   1904: Object.freeze({ year: '1904', version: 1, storageKey: 'chicago4d.photoHunt.v1', seed: 'photo-hunt',
     noun: 'photo', kinds: Object.freeze(['PHOTO']), latest: 1904,
     pictures: Object.freeze({

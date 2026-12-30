@@ -33,6 +33,60 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
   assert.equal(await textKey('x', null), null, 'no Web Crypto: no key, no narration');
 }
 
+// A local voice may read the five single-edition fair walks when they
+// don't have a clip. Nothing is sent to a voice provider or the clip host.
+{
+  const fair = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1933/jaunts/century-of-progress-fairgrounds.json')));
+  const spoken = [], ducks = [], local = { lang: 'en-US', localService: true };
+  const doc = new EventTarget(); doc.hidden = false;
+  let audible = true, requests = 0;
+  const player = createNarration({ doc, voiced: () => false, fetcher: () => { requests++; },
+    speech: () => ({ audible, volume: .4 }), duck: value => ducks.push(value) });
+  globalThis.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+  globalThis.speechSynthesis = { speak: u => spoken.push(u), cancel() {},
+    getVoices: () => [{ lang: 'es-MX', localService: false }, local] };
+  try {
+    for (const [id, scene] of [['columbian-exposition-fairgrounds', '1893'], ['midway-meeting', '1893'],
+      ['congress-to-state', '1893_downtown'], ['flags-to-the-lagoon', '1933'], [fair.id, '1933']]) {
+      const j = { ...fair, id, scene };
+      await player.prepare(j);
+      for (const s of narrationScripts(j)) assert.equal(player.clip(j, s.part, s.id).text, s.text);
+    }
+    await player.prepare(jaunt);
+    assert.equal(player.clip(jaunt, 'opening', 'opening'), null, 'no new voices for other walks');
+    const stop = fair.stops[0].id;
+    player.at(fair, 'stop', stop);
+    assert.equal(spoken[0].voice, local); assert.equal(spoken[0].volume, .4);
+    assert.equal(ducks.at(-1), true); assert.equal(player.buffering, false);
+    player.pause(); assert.equal(ducks.at(-1), false);
+    player.setRate(1.25); player.resume();
+    assert.equal(spoken[1].rate, 1.25); assert.equal(spoken[1].text, spoken[0].text);
+    spoken[0].onend(); assert.equal(spoken.length, 2, 'canceled speech cannot start another sentence');
+    doc.hidden = true; doc.dispatchEvent(new Event('visibilitychange'));
+    assert(player.paused); assert.equal(ducks.at(-1), false);
+    doc.hidden = false; doc.dispatchEvent(new Event('visibilitychange'));
+    assert.equal(spoken.length, 3); assert(!player.paused);
+    audible = false;
+    await new Promise(resolve => setTimeout(resolve, 180));
+    assert.equal(player.state.playing, null); assert.equal(ducks.at(-1), false);
+    audible = true;
+    const ending = fair.endings[0].id;
+    player.at(fair, 'ending', ending);
+    let words = '';
+    while (player.state.playing && spoken.length < 100) {
+      const u = spoken.at(-1); words += u.text; u.onend();
+    }
+    assert.equal(words, player.clip(fair, 'ending', ending).text);
+    assert(player.ended(fair, 'ending', ending)); assert.equal(ducks.at(-1), false);
+    await player.prepare({ ...fair, lang: 'es' });
+    assert.equal(player.clip(fair, 'stop', stop), null, 'a remote or wrong-language voice is never used');
+    assert.equal(requests, 0);
+  } finally {
+    player.end();
+    delete globalThis.speechSynthesis; delete globalThis.SpeechSynthesisUtterance;
+  }
+}
+
 // ---- T-3755: every stop closes with a varied line sending you on -------------------------
 {
   const { onwardLines, sendsOn, ONWARD_LINES, DIRECT_LINES, INVITE_LINES, EXPLORE_SPOTS, INVITING_STOPS, inviteLine } = await import('../renderers/web/js/narration.js');

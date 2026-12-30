@@ -1177,7 +1177,8 @@ body:has(#hud[hidden]) .skip-link, body:has(#hud[inert]) .skip-link { display: n
 /* Guide: browse the same credited pictures as Inspect without losing the current visit. */
 .source-browser { margin-top: 12px; }
 .source-controls, .source-entry, .source-list { display: grid; gap: 8px; min-width: 0; }
-.source-controls { margin: 10px 0; }
+.source-controls { margin: 10px 0; grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr)); }
+.source-controls input { grid-column: 1 / -1; }
 .source-controls > * { width: 100%; min-width: 0; min-height: 44px; color: var(--ink);
   font: inherit; background: var(--panel, Canvas); border: 1px solid var(--edge); border-radius: 6px; padding: 6px; }
 .source-entry { grid-template-columns: minmax(0, 1fr); padding: 12px 0; border-top: 1px solid var(--edge); overflow-wrap: anywhere; }
@@ -1186,3 +1187,16 @@ body:has(#hud[hidden]) .skip-link, body:has(#hud[inert]) .skip-link { display: n
 .source-thumb img { display: block; width: 100%; height: 142px; object-fit: contain; }
 .source-browser [hidden] { display: none; }
 .source-browser :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Guide highlights and side-by-side source reading within a narrow rail. */
+.visit-guide { overflow-wrap: anywhere; }
+.visit-actions, .visit-plates, .visit-plate { display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; }
+.visit-plate { padding-block: 10px; border-block-end: 1px solid var(--edge); }
+.visit-plate img { display: block; width: 100%; max-height: 170px; object-fit: contain; margin-bottom: 6px; }
+.visit-guide .setting-button { white-space: normal; min-height: 44px; height: auto; }
+.visit-guide fieldset { margin: 12px 0; min-width: 0; border: 1px solid var(--edge); }
+.visit-guide label { display: flex; gap: 8px; align-items: center; min-height: 44px; }
+.visit-guide textarea { width: 100%; box-sizing: border-box; font: inherit; color: inherit; background: transparent; padding: 8px; }
+.visit-guide [hidden] { display: none; }
+.visit-guide a { display: flex; min-height: 44px; align-items: center; color: inherit; }
+.visit-intro { margin: 8px 14px; }

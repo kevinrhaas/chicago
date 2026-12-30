@@ -115,15 +115,41 @@ export function fairFlowers(kind,tint,light,close) {
         quad(face(u,y,z),face(u,h,z),face(v,h,z),face(v,y,z),col,.69,.98,.98,.69);
       };
       band(-1,1,0,.61,0x43271b);
-      const boards=close?7:3;
-      for(let k=0;k<boards;k++) {
-        band(2*k/boards-.99,2*(k+1)/boards-1.009,.008,.609,k%2?0x865433:0x926342,.002);
-      }
-      for (const d of [-1,1]) band(d*.84,d,0,.61,0x754329,.01);
-      for (const y of [.062,.493,.578]) {
-        band(-1,1,y,y+.037,0x2c2925,.013);
-        band(-1,1,y+.033,y+.038,0x65563d,.014);
-        if (close) for(const t of [-.924,.924]) band(t-.017,t+.017,y+.011,y+.023,0xcd9753,.016);
+      if (close) {
+        // Fit seven bevelled boards between the stiles. The dark back
+        // shows through their joints. Leave the planting seed untouched.
+        const edge=(u,z,v,w,col,k,l)=>quad(face(u,0,z),face(u,.615,z),face(v,.615,w),face(v,0,w),
+          col,.62*k,.96*k,.96*l,.62*l);
+        for(let k=0;k<7;k++) {
+          const u=.24*k-.84, col=[0x95603d,0xaa7348,0x8b5530][(k+i)%3];
+          const z=.006+.001*sin(5*k+i);
+          edge(u+.004,0,u+.023,z,col,.56,1.24);
+          edge(u+.023,z,u+.217,z,col,1.08,.89);
+          edge(u+.217,z,u+.236,0,col,.91,.47);
+        }
+        for(const d of [-1,1]) {
+          edge(.84*d,0,.84*d,.01,0x68381f,.4,.82);
+          edge(.84*d,.01,d,.01,0x79482c,1.16,.8);
+        }
+        // Return both hoop edges into the wood. The rolled top catches
+        // a thin line of sky even on the shaded face of the tub.
+        for(const y of [.062,.493,.578]) {
+          const lip=(h,z,b,w,col)=>quad(face(-1,h,z),face(-1,b,w),face(1,b,w),face(1,h,z),col);
+          lip(y,0,y+.004,.014,0x211b16);
+          lip(y+.004,.014,y+.032,.014,0x38332c);
+          lip(y+.032,.014,y+.037,0,0x887352);
+          for(const t of [-.924,.924]) {
+            const a=face(t-.025,y+.018,.014), b=face(t+.025,y+.018,.014);
+            quad(face(t,y+.027,.016),b,face(t,y+.009,.016),a,0xd29648,1.36,.86,.51,.79);
+          }
+        }
+      } else {
+        for(let k=0;k<3;k++) band(2*k/3-.99,2*(k+1)/3-1.009,.008,.609,k%2?0x865433:0x926342,.002);
+        for (const d of [-1,1]) band(d*.84,d,0,.61,0x754329,.01);
+        for (const y of [.062,.493,.578]) {
+          band(-1,1,y,y+.037,0x2c2925,.013);
+          band(-1,1,y+.033,y+.038,0x65563d,.014);
+        }
       }
       quad(face(-1,.615,.013),face(-1,.615,-.023),face(1,.615,-.023),face(1,.615,.013),0xa9794e);
       tri(face(-1,.614),[0,.585,0],face(1,.614),0x41271d);
@@ -411,18 +437,24 @@ export function fairFlowers(kind,tint,light,close) {
 
   // Dark foliage under an irregular fringe, as in Official Views 34 and
   // 57. Interpret the leaf shape without assigning a particular species.
+  // T-4775. Let the lagoon shrubs spread in unequal fans from the
+  // stool. The same shoulder and low trailing arms shape both the
+  // rooted mass and the sprays, including the distant leaders.
+  function bank(a) {
+    return .54*cos(3*a+.32)+.29*sin(5*a)+.17*cos(a);
+  }
   function bushes() {
     const n=hedge?9:6, knots=[];
     for(let i=0;i<n;i++) {
       const a=i*2.4;
       const x=hedge?(i-4)*.56:.199*cos(a), z=hedge?.033*sin(a):.182*sin(a);
-      const h=hedge?.865+.025*cos(7*i):.579+.141*rand();
+      const h=hedge?.865+.025*cos(7*i):.555+.126*rand()+.116*bank(a);
       core(x,z,hedge?.50:.41,hedge?.495:.406,h,a,pick(greens));
       knots.push([x,h,z]);
     }
     if (!hedge) {
-      core(0,0,.523,.472,.872,0,0x3d6128);
-      knots.push([0,.872,0]);
+      core(.09,0,.476,.413,.881,0,0x3d6128);
+      knots.push([.09,.881,0]);
     }
     const shoots=close?(hedge?(light?358:558):(light?181:306)):14;
     const shaded=[0x274932,0x36542a,0x3b5e37];
@@ -436,11 +468,14 @@ export function fairFlowers(kind,tint,light,close) {
       const spray=close && i>=14;
       // Two incommensurate strides distribute height and azimuth.
       const a=spray?turn*i*.754877666:i*2.4;
-      const t=(.971+i*(spray?.569840291:Math.SQRT2))%1, r=.515+.033*sin(3*a)-.465*t**5;
+      const t=(.971+i*(spray?.569840291:Math.SQRT2))%1;
+      const arm=hedge?0:bank(a);
+      const r=(.478+.104*arm+.026*cos(9*a))*(1-.94*t**4);
       const end=hedge&&i%8===0;
       const z=hedge?(end||t>.703?(rand()-.5)*.884:(i%2?.458:-.458)):r*sin(a);
-      const x=hedge?(end?(i%16?-2.527:2.527):((spray?a/turn%1:rand())-.5)*5.05):r*cos(a);
-      const y=hedge?Math.min(.82+.052*rand(),.127+t*1.039):.134+t*.745+.038*sin(3*a);
+      const x=hedge?(end?(i%16?-2.527:2.527):((spray?a/turn%1:rand())-.5)*5.05):r*cos(a)+.091*t*t;
+      const y=hedge?Math.min(.82+.052*rand(),.127+t*1.039):.138+t*.738
+        +(.052+.129*t)*arm*(1-t**7)+.028*sin(9*a);
       const out=end?(i%16?PI:0):hedge?(i%2?1.54:-1.54):a;
       const twig=at([x,y,z],out,.026+.042*rand(),.029*rand());
       // Grow each shoot from inside the closest rooted clump. Keep this
@@ -452,7 +487,7 @@ export function fairFlowers(kind,tint,light,close) {
       // projecting above and hanging below the denser inner branches.
       // Bow the outer sprays through a fork. Keep the first fourteen
       // leaders across both distance levels and the clipped hedge ends.
-      const rise=.03*(t-.5)+.048*cos(4*a);
+      const rise=.03*(t-.5)+.048*cos(4*a)+.043*arm;
       const tip=spray?at(twig,out,-.019+.028*sin(9*a),rise,.066*sin(7*a)):twig;
       if (spray) tip[1]=Math.max(.064,tip[1]);
       const fork=spray?at(twig,out,-.063,.018,.081*cos(3*a)):root;
@@ -463,11 +498,12 @@ export function fairFlowers(kind,tint,light,close) {
         const side=j===0?0:(j%2?1:-1)*(.72+.19*j);
         const b=spray?out+side+.46*sin(13*a+j):out+j*2.39+.55*sin(13*a+j);
         const v=tip.map((k,d)=>k+(fork[d]-k)*j*(spray?.216:.062));
-        const color=pick(rand()<.18+.69*t?sunlit:shaded);
+        const color=pick(rand()<.18+.69*t+.19*arm?sunlit:shaded);
         const len=(.107+rand()*.059)*(close?(spray&&light?1.08:1):1.36);
         const lift=spray?(rand()-.5)*.112+.11*(t-.36)-.009*j:(rand()-.61)*.122+.07*t-.016*(1-t);
         const width=len*((spray?.37:.305)+.085*rand()), twist=(spray?.89:.51)*sin(b*11+i);
-        const shade=spray?.52+t*.5+.10*cos(3*a)-.031*j:.56+t*.48;
+        const shade=(spray?.52+t*.5+.10*cos(3*a)-.031*j:.56+t*.48)
+          *(1+.18*arm);
         // The garden shader serrates the margins and shades the veins
         // from these blade coordinates in the existing foliage batch.
         // Trade the last folded pair of faces for the curved stem.

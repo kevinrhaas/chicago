@@ -623,6 +623,12 @@ step "From the air: sooted tin roofs, closed crowns, the haze as the sky shows i
   node tools/test_air_view_4613.mjs
 step "Petal anatomy, overlapping flowers and fair planting budgets (T-4286)" \
   node tools/test_flower_forms_t4286.mjs
+step "Prairie flower heads keep their rays and raised centres (T-4793)" \
+  node tools/test_prairie_ray_heads.mjs
+step "Street elms keep their root and crown joins (T-4794)" \
+  node tools/test_elm_fluting.mjs
+step "Fair planter bands follow the container profiles (T-4795)" \
+  node tools/test_fair_planter_profiles.mjs
 step "Dated litter, damp shade and folded ground debris (T-4286)" \
   node tools/test_understory_t4286.mjs
 step "Nearby plant visitors, seed drift and release on season change (T-4286)" \
@@ -6235,6 +6241,18 @@ step "year packs: every file a pack lists ships at the hash it lists (T-2561)" \
 step "publication aliases retain exact bytes, logical LOD identities, year membership and strict source integrity (T-2795)" \
   node tools/test_published_assets.mjs --check
 
+step "shingle edges follow the existing roof courses (T-4785)" \
+  node tools/test_early_roof_finish.mjs
+
+step "bridge house boarding and glass fit behind the sash (T-4786)" \
+  node tools/test_bridge_house_finish.mjs
+
+step "conservatory finishes stay on the kit and preserve views through the panes (T-4787)" \
+  node tools/test_glasshouse_finish.mjs
+
+step "gilded ribs meet the dome and fanlight rails fit their openings (T-4788)" \
+  node tools/test_fair_landmark_profiles.mjs
+
 # T-4640: a model the media host serves instead of the site (the Glessner house's full
 # model, 34 MiB of an 815 MiB ceiling). The self-tests hold the rules: a model enters the
 # catalogue only at its stamped bytes and with its fallback on the site, a deploy removes
@@ -11016,6 +11034,11 @@ step "1933 paving decodes to its source geometry (T-4637)" \
   node tools/test_paving_data_1933.mjs
 step "1933 on a phone lets its page arrays go and still taps, walks and maps (T-4637)" \
   node tools/test_phone_memory_1933.mjs
+step "Turning bridge spans stay inside the vessel exclusion (T-4780)" node tools/test_moving_clearance.mjs
+step "Inspect separate meshes and distinguish open surfaces from multiply used edges (T-4781)" node tools/audit_mesh_edges.mjs --samples
+selftest "The edge report identifies an open sheet, a solid and a shared edge (T-4781)" node tools/audit_mesh_edges.mjs --self-test
+step "Landmarks retain broad weathering while distant fine wear fades (T-4783)" node tools/test_structure_distance.mjs
+
 # T-4629 (the owner's audit of 1871, 2026-12-24: the works were "plain two-storey brick sheds with one
 # or two stacks"; the ticket asks for "their yards, stacks and smoke"): every stack the 1871 landmarks
 # list as smoking is a tower its structure's record marks so, where the record puts it; the reaper
@@ -11055,6 +11078,10 @@ step "1871's walls close to wear the shared strip at its real size, no map in st
 # (Node, about 2 s). Added at the end to keep earlier steps in their --part k/N slots.
 step "The ground behind the 1871 business blocks is worn and stood on, clear of every building and street, and cheap on Light (T-4643)" \
   node tools/test_rear_yards_1871.mjs
+step "Casks carry fitted hoops and jointed heads within the existing yard footprints (T-4773)" node tools/test_yard_cooperage.mjs
+step "Plank walks and stone curbs keep their street grades and continuous edge profiles (T-4774)" node tools/test_walk_edge_profiles.mjs
+step "Fair shrubs keep their planting positions and varied silhouettes at both detail levels (T-4775)" node tools/test_fair_shrub_forms.mjs
+
 # T-4633: the Wild West's Lakota riders (the owner, 2026-12-25: "depict natives in the show as they
 # are depicted in photos and videos and images of the show"). Each rider's regalia is put on the
 # rider's own body with no GL context (about 3 s): bonnet, roach or feathers over the head, the
@@ -11410,6 +11437,10 @@ step "The fair boats keep continuous hulls and fittings at both detail levels (T
 # at the end to keep earlier steps in their --part k/N slots.
 step "Seated on a bench in a skirt, no knee comes through the cloth and the hands rest on the lap, at every level; standing unchanged (T-4718)" \
   node tools/test_seated_skirt_breakthrough_t4718.mjs
+
+step "Fort Dearborn gate hardware follows the swinging leaves in 1812 and 1835 (T-4766)" node tools/test_fort_gate_hardware.mjs
+step "Near rails retain the recorded dimensions and meet the ties in 1871 and 1904 (T-4767)" node tools/test_rail_profile.mjs
+step "Bench frames and lamps fit both fairs on Full and Light (T-4768)" node tools/test_fair_fittings.mjs
 
 # T-4719 (the owner, on an iPad, 1933 dev, 2026-12-27: "a second walk surface shows through the paving as
 # we walk", on Leif Eriksen Drive by Chrysler Motors and at the Burlington locomotive). Two flat layers a

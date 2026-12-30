@@ -260,6 +260,7 @@ function model(kind, tint, light, {historic, serving=false, close=true, tagFairC
   let part=0, root=0;
   const tags=[], leafUv=[];
   const points=[], colors=[], palette=new Map();
+  const turnedNormals=[];
   const accent = tint ?? '#b14830';
   const iron = tint ?? steel;
   const sides = light ? 5 : 9;
@@ -297,9 +298,10 @@ function model(kind, tint, light, {historic, serving=false, close=true, tagFairC
     taper(x,z,y,h,r,r,scale,color,n);
   }
   function globe(x,y,z,r,color) {
-    if (historic) {
-      // T-4576 (1893 only): a ball turned in bands of latitude, where two
-      // cones met in a diamond. Light: three bands, fewer triangles than before.
+    if (historic || kind==='globe') {
+      // T-4768: share the 1893 bands of latitude with the single-globe
+      // 1933 lights. Three bands on Light cost less than the old pair of cones.
+      const start=points.length;
       const n=light?5:10, bands=light?3:6;
       let lo=null;
       for(let j=1;j<=bands;j++) {
@@ -313,6 +315,7 @@ function model(kind, tint, light, {historic, serving=false, close=true, tagFairC
         }
         lo=hi;
       }
+      if (!historic) turnedNormals.push({start,end:points.length,centre:y});
       return;
     }
     const n=light?5:8;
@@ -370,7 +373,9 @@ function model(kind, tint, light, {historic, serving=false, close=true, tagFairC
       for(let i=1;i<profile.length;i++) {
         const [y,r]=profile[i-1], [end,top]=profile[i];
         // T-4576: twelve sides on the posts within walking range (`fine`).
+        const start=points.length;
         taper(0,0,y,end-y,r,r,top/r,paint,fine?12:light?5:7,0,0,false);
+        if(top) turnedNormals.push({start,end:points.length,slope:(r-top)/(end-y)});
       }
     };
     turning(light ?
@@ -380,7 +385,10 @@ function model(kind, tint, light, {historic, serving=false, close=true, tagFairC
     turning([[.827,.014],[.845,.027],[.868,.029],[.884,.018]],'#f5f1e1');
     // Forked supports and a flared hood above the arc mechanism.
     for(const s of [-1,1]) {
-      taper(.024*s,0,.8,.146,.005,.006,1,iron,4,.012*s,0,false);
+      // Clear the bowl and meet the hood. On Light the right fork seats
+      // against a flat on the five-sided turning, the left against a corner.
+      const flat=light && s>0;
+      taper((flat?.024:.0256)*s,0,.799,.161,.005,.006,1,iron,4,(flat?.015:.0174)*s,0,false);
     }
     turning(light ?
       [[.88,.023],[.933,.023],[.96,.046],[1,0]] :
@@ -525,12 +533,42 @@ function model(kind, tint, light, {historic, serving=false, close=true, tagFairC
   } else if (island) {
     drawIslandFurniture(kind,light,{box,taper,quad});
   } else if (kind==='bench') {
+    // T-4768. Reconstructed splayed iron frames. The 1933 Guide, p.145,
+    // describes coloured benches (see fair-sitters-1933). Teal follows the Lido palette.
+    // Keep the seat height, the four slats and the three back boards.
+    const paint=historic?walnut:'#26746d';
+    const rake=.12, rear=y=>.236+(y-.48)*rake;
     for(const x of [-.76,.76]) {
-      box(x,0,0,.09,.48,.48,steel);
-      box(x,.44,.21,.067,.52,.065,steel,1,0,.09);
+      for(const s of [-1,1]) {
+        if (light) {
+          // Folded angles on Light. Open the channel toward the seat centre.
+          const a=x+Math.sign(x)*.025, b=2*x-a;
+          quad([a,0,s*.235],[b,0,s*.235],[b,.42,s*.18],[a,.42,s*.18],steel);
+          quad([a,0,s*.235],[a,0,s*.175],[a,.42,s*.12],[a,.42,s*.18],steel);
+        } else {
+          taper(x,s*.205,0,.42,.04,.046,.82,steel,4,0,-s*.055,false);
+        }
+      }
+      if(light) {
+        // Three sides per rail and upright, sharing the 110-triangle budget.
+        for(const a of [x-.032,x+.032]) {
+          quad([a,.42,-.24],[a,.48,-.24],[a,.48,.24],[a,.42,.24],steel);
+          quad([a,.42,rear(.42)],[a,.42,rear(.42)+.038],
+            [a,.966,rear(.966)+.038],[a,.966,rear(.966)],steel);
+        }
+        quad([x-.032,.42,-.24],[x+.032,.42,-.24],[x+.032,.42,.24],[x-.032,.42,.24],steel);
+        quad([x-.032,.42,rear(.42)+.038],[x+.032,.42,rear(.42)+.038],
+          [x+.032,.966,rear(.966)+.038],[x-.032,.966,rear(.966)+.038],steel);
+      } else {
+        box(x,.42,0,.072,.06,.48,steel);
+        box(x,.42,rear(.42)+.019,.062,.546,.038,steel,1,0,.546*rake);
+      }
     }
-    for(let i=0;i<4;i++) box(0,.48,-.215+i*.131,1.9,.054,.116,walnut);
-    for(let i=0;i<3;i++) box(0,.61+i*.125,.235+i*.02,1.9,.106,.045,walnut);
+    for(let i=0;i<4;i++) box(0,.48,-.215+i*.131,1.9,.054,.116,paint);
+    for(let i=0;i<3;i++) {
+      const y=.61+i*.125;
+      box(0,y,rear(y)-.0225,1.9,.106,.045,paint,1,0,.106*rake);
+    }
   } else if (gate) {
     drawMidwayBooth(gate,accent,light,{box,pole,taper,tri});
   } else if (booths.has(kind)) {
@@ -853,6 +891,16 @@ function model(kind, tint, light, {historic, serving=false, close=true, tagFairC
   if(leafUv.length) g.setAttribute('gardenLeaf',new THREE.Float32BufferAttribute(leafUv,2));
   if(tags.length) g.setAttribute('fairPlant',new THREE.Float32BufferAttribute(tags,2));
   g.computeVertexNormals();
+  // T-4768: smooth around a turning but keep the steps between courses.
+  // Sphere normals use the globe centre. Both lamp types turn about Y.
+  for(const {start,end,centre,slope} of turnedNormals) {
+    for(let i=start;i<end;i+=3) {
+      const x=points[i], z=points[i+2];
+      const y=centre==null?slope*Math.hypot(x,z):points[i+1]-centre;
+      const len=Math.hypot(x,y,z);
+      g.attributes.normal.setXYZ(i/3,x/len,y/len,z/len);
+    }
+  }
   if (cloth) tagFairCloth(g,cloth);
   return g;
 }

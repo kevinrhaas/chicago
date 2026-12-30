@@ -1,0 +1,76 @@
+== title @5dc7c0c7
+¿Quién provocó el incendio?
+
+== premise @389d9cee
+La noche del domingo 8 de octubre de 1871 se incendió el establo de los O’Leary. Culparon a la vaca. En ocho paradas podrás comparar lo que cuentan los O’Leary, los vecinos, el vigía, la comisión investigadora, un periodista fanfarrón y los investigadores que vinieron después. Tú decides quién provocó el incendio.
+
+== opening @840e29e3
+PASEO: ¿QUIÉN PROVOCÓ EL INCENDIO? Es la noche del domingo 8 de octubre de 1871. Estamos en DeKoven Street, en una cuadra del West Side llena de casitas de madera, cobertizos y virutas. Antes de que se apague el incendio ya habrán culpado a una mujer irlandesa de pocos recursos y a su vaca. La investigación no encontró pruebas de esa acusación. Un periodista se jactó más tarde de haberse inventado la historia. En 1997 el Concejo Municipal la exoneró, demasiado tarde para que le sirviera de algo.
+
+¿Quién fue entonces? En ocho paradas veremos el establo, el patio, la fiesta, el vigía, la investigación, la leyenda, los demás sospechosos y el veredicto de 1997. Oirás a los testigos en sus propias palabras. Todos tienen algún interés en el asunto. Empezamos frente al establo, al otro lado de la calle, justo cuando se descubre el incendio.
+
+== stop the-barn @6fd9f387
+DeKoven Street, hacia las nueve y media de la noche del domingo. Arde el heno en el altillo del establo detrás del número 137, la casa de los O’Leary. Daniel Sullivan es un carretero de la acera de enfrente. Tiene una pierna de madera y más tarde lo apodarán «Pata de Palo». Ha cruzado la calle gritando «¡Fuego, fuego!» y al entrar ha encontrado «el heno del altillo en llamas». Intentó soltar a los animales cortando las cuerdas y salió con «un ternero medio quemado». Fíjate en quién llegó primero. Ese detalle importará. Mientras la ciudad aún ardía, alguien dijo que la señora O’Leary estaba ordeñando cuando su vaca «tiró de una patada una lámpara encendida». Nunca se supo quién lo dijo primero. Poco importó. La historia era demasiado buena y resultaba demasiado fácil culparla. Empecemos por ella.
+
+== stop catherine @bb4904f9
+El patio detrás de la casa. Catherine O’Leary ordeña cinco vacas y vende la leche de puerta en puerta. Las vacas, el caballo, la carreta y dos toneladas de heno son todo el capital de la familia. Nada está asegurado. Catherine declaró ante la comisión «Cuando empezó este incendio, mi esposo, mis cinco hijos y yo estábamos en cama». Patrick volvió corriendo al dormitorio y dijo «Kate, el establo está ardiendo». Un vecino, Dennis Rogan, los había encontrado en cama a las ocho y media. Catherine le dijo que «le dolía un pie». Una semana después los O’Leary declararon bajo juramento que ella había ordeñado a las cuatro y media, que había dado de comer al caballo hacia las siete y que «esa noche no tenía ninguna lámpara encendida en la casa ni en el establo». Claro que diría eso. Cualquiera lo diría, fuera culpable o inocente. Pero había una fiesta en la parte delantera de la casa.
+
+== stop the-party @95f8be34
+La fachada del número 137. Los O’Leary alquilan las dos habitaciones del frente a los McLaughlin. Esta noche hay bebida, un violín y jóvenes que celebran «la llegada de un primo de Irlanda». Catherine O’Leary lo oyó a través de la pared. «Había un poco de música». Después, la señora White, que vivía enfrente, le contó que alguien de la fiesta había ido al establo a ordeñar sus vacas. ¿Para qué? «Algunos decían que era para las ostras». Catharine McLaughlin juró que nadie había salido de sus habitaciones a buscar leche para el ponche y que todos estaban dentro cuando empezó el incendio. Andreas anotó que bebieron cerveza, «pero no había whisky ni ponche de leche». Los vecinos no siempre dicen la verdad sobre otros vecinos, y los inquilinos tampoco sobre sus caseros. En lo alto de la torre del Palacio de Justicia, el vigía ha visto un resplandor.
+
+== stop the-alarm @06a3d5e4
+La cúpula del Palacio de Justicia. Son las 9:28, según el propio vigía. Mathias Schaffer, que está de guardia, ve fuego al suroeste. Con el catalejo lo sitúa cerca de Canalport y Halsted y pide al operador, William J. Brown, que dé la señal de la caja 342. Era «un punto en dirección al incendio, pero una milla más allá». Pronto se da cuenta del error. Nadie corrige la alarma y las bombas que habrían salido con la señal correcta se quedan en sus cuarteles. Andreas lo llamó «un error fatal». La comisión observó otro detalle. Nadie cerca del establo activó una caja de alarma. «Si alguien provocó el incendio, por accidente o a propósito, tuvo buen cuidado de no dar la alarma».
+
+== stop the-inquiry @c9f33fc3
+Volvemos a DeKoven Street unas semanas después. El 23 de noviembre de 1871, la Comisión de Policía y Bomberos abrió una investigación. Declararon unos cincuenta testigos durante varios días. Gran parte del testimonio tenía poco que ver con el caso. Catherine O’Leary, la testigo principal, quería sobre todo que entendieran lo que había perdido. «Nunca tuve ni cinco centavos de seguro» […] «y les doy mi palabra de que trabajé muchísimo para tener esos animales». La comisión concluyó que el fuego empezó en su establo. Hasta ahí llegó. «No hay prueba alguna de que alguien hubiera estado en el establo esa noche después de oscurecer». ¿Una chispa o una persona? «No podemos determinarlo». El informe recibió críticas porque se consideraba que encubría al departamento de bomberos. La exoneración de Catherine no fue el motivo de las críticas. Para Andreas, el informe era «poco más que un intento de acallar» a los críticos. En el papel, Catherine quedó libre de culpa. En la calle, donde eso importaba, la historia era otra.
+
+== stop the-cow @c7594c5c
+El callejón detrás del establo. Mientras ardía la ciudad, «una voz hoy olvidada» metió la lámpara y la vaca en la historia. Luego llegaron las caricaturas y más tarde le pusieron Daisy a la vaca. El Museo de Historia de Chicago explica sin rodeos por qué perduró la historia. «Como irlandesa pobre y torpe, ajena a toda enemistad declarada con el orden social, encarnaba un estereotipo cómico sin poder para defenderse». La convirtieron en símbolo de «la construcción descuidada, la conducta negligente y una clase baja de inmigrantes holgazanes». Culparla alimentaba prejuicios «contra los católicos, los inmigrantes y posiblemente las mujeres». Años después, Michael Ahern, un reportero que cubrió el incendio, presumió en el Tribune de que él y dos compinches se habían inventado lo de la vaca. El museo sitúa esa declaración en el cuadragésimo aniversario del incendio. Otras versiones la sitúan en 1893. Un colega dijo que él mismo había escrito el artículo que firmó Ahern y añadió «La bebida acabó con él hace muchos años y desde entonces no ha podido hacer ningún trabajo periodístico».
+
+== stop other-suspects @3d2b3a56
+Unos terrenos más al este, al otro lado de DeKoven Street, donde Daniel Sullivan dijo que estaba sentado. En 1997, el abogado Richard Bales comparó su testimonio con los registros de propiedad. Otra casa le habría tapado la vista y un hombre con una pierna de madera no habría podido recorrer los 193 pies hasta el establo tan rápido como afirmó. Bales concluyó que el propio Sullivan inició el fuego, quizá mientras daba de comer a su vaca con el heno de los O’Leary, y que mintió. También está Louis M. Cohn. Dejó 35 000 dólares a la Universidad Northwestern y una historia que salió a la luz en 1944. Unos muchachos «jugaban a los dados en el altillo del establo», se cayó un farol y Cohn «nunca negó que, cuando huyeron los demás, él se detuvo lo suficiente para recoger el dinero». Y queda la teoría del meteoro, que carece de respaldo científico. Carl Smith resumió así el valor de cada explicación. «Una teoría interesante, pero en definitiva imposible de demostrar».
+
+== stop the-council @ce77b186
+Jefferson y DeKoven, hoy. En la década de 1880 ya había desaparecido la casita. Desde 1961 ocupa el terreno la Academia de Bomberos de Chicago, donde la ciudad forma a sus bomberos. Junto a la puerta hay una escultura en forma de llama. En 1971 la asociación empresarial de la ciudad exoneró a la señora O’Leary y culpó a Sullivan. En octubre de 1997 un comité del Concejo Municipal celebró aquí una audiencia, en parte investigación seria y en parte espectáculo público. Los concejales William Beavers y Edward Burke concluyeron que ella y su vaca «habían sido difamadas injustamente». El pleno del Concejo las eximió de «toda culpa». Su tataranieta Nancy Knight Connolly dijo «Siempre supimos que era inocente». Un periodista del Tribune observó que el indulto solo serviría para «trasladar el peso de la culpa de una mujer irlandesa, pobre e inmigrante, a un hombre irlandés, pobre, inmigrante y además con discapacidad». La ciudad tenía un veredicto. Seguía sin tener pruebas nuevas.
+
+== leg 0 @d1d17d45
+Cruzamos DeKoven Street y pasamos junto a la casa hasta el patio.
+
+== leg 1 @c9a35ba9
+Rodeamos de nuevo la casa hasta la puerta principal en DeKoven Street.
+
+== note 2 @ef0b4977
+Subimos a la cúpula del Palacio de Justicia, a más de una milla al noreste. Este tramo se recorre al instante.
+
+== note 3 @6c267b77
+Volvemos a DeKoven Street y avanzamos hasta noviembre. Este tramo se recorre al instante.
+
+== leg 4 @4ac029e3
+Damos la vuelta hasta el callejón detrás de la casa, donde estaba el establo.
+
+== leg 5 @44f2a588
+Salimos a DeKoven Street, cruzamos y avanzamos unos terrenos hacia el este.
+
+== leg 6 @0225137f
+Al oeste por DeKoven Street hasta la esquina de Jefferson.
+
+== ending your-verdict @b6e7737d
+Entonces, ¿quién provocó el incendio? Esto es lo que sabemos.
+
+Catherine O’Leary juró que estaba en cama. Un vecino la encontró allí a las ocho y media y la comisión le creyó.
+
+Quizá alguien de la fiesta de los McLaughlin salió a buscar leche. Catharine McLaughlin juró que nadie lo hizo.
+
+Daniel Sullivan fue el primero en entrar al establo. Bales dice que su relato no encaja con la disposición del terreno. Sullivan juró que vio el incendio desde la acera de enfrente y corrió a salvar a los animales.
+
+La historia de la partida de dados de Louis Cohn salió a la luz después de su muerte y su testamento no la menciona.
+
+Todavía pudo ser una chispa de una chimenea en «aquella noche de viento». También pudo ser un muchacho descuidado, un ladrón o nadie en absoluto.
+
+La comisión no pudo decidirlo. Andreas tampoco. «Es muy poco probable que algún día lleguemos a conocer con certeza la causa del incendio». ¿Quién crees que fue y qué te convence de ello?
+
+== keepsake title @2db21e25
+Conclusión de la comisión, 1871
+
+== keepsake text @5722c472
+«No podemos determinar si se originó por una chispa que el viento arrastró desde una chimenea aquella noche ventosa o si lo provocó una persona».

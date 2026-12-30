@@ -57,6 +57,26 @@ export const STREET_CHASE_UP_M = 4.2;
 export const BOARD_REACH_M = 6;
 /** A train faster than this cannot be boarded or left (m/s): a walking-pace crawl through the streets is fine. */
 export const BOARD_MAX_M_S = 6;
+
+/** Does the visitor's ray in car-local metres hit the moving car? Keep a
+ * little slack for a moving target, but never let that padding swallow a
+ * person's name, a figure or a document. An actual car in front still wins. */
+export function boardUnderAim(car, origin, direction, found) {
+  if (found?.kind === 'name') return false;
+  const precise = ['figure', 'staged', 'extra', 'readable'].includes(found?.kind);
+  const x = car.width / 2 + (precise ? 0 : 1.2);
+  const z = car.length / 2 + (precise ? 0 : 1.5);
+  let enter = 0, exit = precise ? Math.min(60, found.hit.distance) : 60;
+  for (const [axis, min, max] of [['x', -x, x], ['y', precise ? 0 : -0.5, car.height + (precise ? 0 : 1)], ['z', -z, z]]) {
+    const o = origin[axis], d = direction[axis];
+    if (Math.abs(d) < 1e-9) { if (o < min || o > max) return false; continue; }
+    let a = (min - o) / d, b = (max - o) / d;
+    if (a > b) [a, b] = [b, a];
+    enter = Math.max(enter, a); exit = Math.min(exit, b);
+    if (enter > exit) return false;
+  }
+  return true;
+}
 /** Where the visitor is set down beside the car: this far out from its side (m). */
 const STEP_OFF_M = 1.4;
 /** Farther off or lower down than this (m) there is no step to walk: the visitor is put down there. */

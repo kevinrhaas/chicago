@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1990,
+  "count": 1992,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -21943,6 +21943,10 @@
           "text": "the shingle exposure is committed at **0.14 m**, and with it the 4.48 m roof tile (32 exposures to the tile, holding 228.6 px per m at 1024²). Taken on the owner's ruling of 2026-09-20, which is the authority the research notes on materials §2.2 asks for by name. **What is and is not being claimed, because they are easy to run together.** The COVERING is not this liberty. the project's notes on materials §2.2 records the one direct attestation in the repository — the North Side school of 1833, *\"a frame building twenty-six by thirty-eight feet; twelve-foot posts; sheeted and shingled roof\"* (the research notes on north side school) — and grades a shingled covering **attested** for that building and **inferred** as the ordinary covering of a framed building here. The board roof is separately argued: the outbuilding tool says in terms that *\"a shingle field on an outbuilding would be claiming a finish\"*, and §2.2 grades roof board inferred and well argued. What has never had a source is the **exposure** — how much of each shingle the weather sees — and therefore the roof's tiling rate. §2.2 states the open question and the two ways out: *\"Pick the exposure from a source or record a liberty — do not pick it to make the arithmetic land.\"* This is the second of those, taken deliberately. **Why 0.14 m and not another number.** It is a period stock for riven shingles, and it is the same 0.14 m this project already committed as the clapboard exposure since earlier work — so the town's two lapped surfaces are dealt from one number rather than two guesses. It is also the figure the project's notes on materials itself works the arithmetic against, which means this entry commits the number the research already reasoned with instead of introducing a third. The supplied library's own note concedes the point without being asked: the exposure is *\"a declared reconstruction outside the attested North Side school.\"*"
         },
         {
+          "label": "Rooflines and glass",
+          "text": "The depth of shadow below each overlapping shingle and the light on its worn edge are estimates. The exposed length stays at 14 cm."
+        },
+        {
           "label": "What would discharge it",
           "text": "a source giving a shingle exposure, a shingle length, or a course count on any Chicago roof of the period. The number is one constant in one substrate row; nothing else has to move when it arrives. **Count restated 2026-09-28**, and nothing else here moved. Later work raised the two buildings Andreas records at the Beaubien homestead and this project had not built — a new residence and a small trading post, both log dwelling phases that state a roof type — so the population reached by this exposure is 405 rather than 403. The figure is measured over the data by the liberties compiler --check; the exposure, the argument for it and its discharge condition are untouched."
         },
@@ -24867,6 +24871,10 @@
         {
           "label": "Consequence",
           "text": "a visitor at the /1904/ door stands on a cement walk beside a sandstone curb and a lawn, none of which any source places on this corner in 1904. The likeliest alternatives are limestone flags for the walk (an avenue walked since the 1870s), a concrete or white-oak curb, and, on the cross streets' older macadam, a plank curb."
+        },
+        {
+          "label": "Walk edges",
+          "text": "The exposed profile of a curb, the rounding at its edge and the shading of the face are interpretations of how the walk meets the roadway. The alignment follows the existing street grid."
         },
         {
           "label": "How to resolve",
@@ -31827,6 +31835,10 @@
           "text": "no source gives the colour, wood, hoop or paint of any cask, case or vehicle in this town. Wood-hooped slack barrels and iron-hooped tight casks were both in use in the 1830s; the blue body and red gear is the remembered freight-wagon livery of the period. The tones are bounded by values this project already ships (the fences' 0x8d8272, the old goods tone 0x8a7a5f, the board face's own mean), and every share, width and dimension above is ours. The record's own sizes (`barrel_*`, crate size (m), wagon body (m), cart (m)) are unchanged."
         },
         {
+          "label": "Cooperage",
+          "text": "The seams between head boards, the shape of the stave edges and how far the hoops stand above the wood are estimates. The existing cask dimensions bound the fittings."
+        },
+        {
           "label": "How to resolve",
           "text": "any inventory, advertisement or view that names a shop's casks or a wagon's colour in 1835 Chicago replaces the deal for that object."
         },
@@ -35177,6 +35189,10 @@
         {
           "label": "Decision",
           "text": "the 1904 Prairie programme's conservatories and greenhouses (package K13) are five parametric houses built by the k13 conservatories generator from the k13 conservatories data: a single-pitch lean-to, a free-standing span-roofed house with a louvred ridge ventilator, a span house with a raised lantern, a curvilinear lean-to on curved ribs, and a canted conservatory bay against a house wall. Each is a three-grade frame (posts, rafters, ribs, corner posts, hips and jambs; the sill, eave, ridge, verge and wall plates; glazing bars running one way) carrying one convex envelope of single-sided glass, on a brick plinth under a stone coping, with a half-glazed door, K04's half-round gutters, downpipes, shoes and splash stones, and a staging bench of low pot-plant masses inside. **What is invented.** Every dimension: the members' faces and how far each stands proud of and runs behind the glass, the 1 in glazing bar, the 8-16 in panes, the bay spacing, the eave heights, pitches, the lantern's size and the curvilinear roof's quarter-ellipse; the two-foot brick plinth and its coping; the door's width, height, panel and lock rail; the ridge ventilator's louvres; the staging's height and depth and every plant mass's seeded size; the white-painted frame, the glass's tint and transparency, the opaque glass substitute on the lantern, the brick, stone, tile floor and foliage colours. The rainwater sizes, fall, bracket spacing and shoe are K04's (“The 1904 roof coverings and flashings: every slate, tile, seam and sheet, and how each looks”), themselves reconstructed. Three choices are made for the renderer rather than from any source: the glass is drawn single-sided as one convex envelope so no line of sight crosses two transparent panes; a lantern is glazed with an opaque substitute because it stands outside that envelope; and the ridge is ventilated by louvres rather than by top-hung lights in the glazing. Glazing laps, horticultural glass's green tint, heating pipes, blinds and shading are not modelled. The choice of forms reads the study's building register (\"dated conservatory/palm-house complex\", \"conservatory bay\", \"greenhouse complex behind adjacent lots\"), which is the study's reading of its images and not a source record here. **What is not.** Nothing in the kit is attested; no house in the scene has a conservatory from it yet (builds the first, a Pullman service-garden bay)."
+        },
+        {
+          "label": "Rooflines and glass",
+          "text": "The width of the putty bed, ripples in the glass, shaded edges of the glazing bars and shadows at the brick plinth and plant bases are illustrative."
         },
         {
           "label": "How to resolve",
@@ -80956,6 +80972,10 @@
           "text": "the report does not list by street the 37 miles of wood block laid before April 1870, so the rest of each division's wood block is drawn on its principal thoroughfares, the widest named streets first and nearest the Court House among equals, until that division's figure is reached (principal thoroughfare); its boulder pavement is drawn on the named streets within 45 m of the river, nearest the water first, up to each division's figure (river street); every other street is dirt (`unpaved`), as the report's own count implies: about 87 of the city's 534 miles of streets were improved (p. 22, and the totals beside the lineal feet: 87.72 of 533.99 miles). The fill follows the Board's own rule, \"to recommend only the pavement of the main or principal thoroughfares\" (p. 22). Stretches whose ends are lots, railways or parks, or lie off the drawn network, are listed in `paving.unlocated` and not drawn. The walks are raised plank walks a step (15 cm) above the roadway with a kerb board along the street and risers at their ends, and where a walk is cut by a dirt street in the town, planks are laid across that street on the walk's line. The textures (end-grain blocks in courses with tar joints, rounded boulders, packed earth with wheel ruts, boards laid across the walk) are painted in the browser from a seeded generator, bounded by period photographs of Lake and La Salle streets (late 1860s) and the Court House cupola views (about 1858), not copied from them; their tones, the kerb and step heights, the plank widths and which corners have crossings are reconstructed."
         },
         {
+          "label": "Plank edges",
+          "text": "Where the raised walks meet the street, the construction and finish of the visible edges are inferred from the height and width of the existing walks."
+        },
+        {
           "label": "How to resolve",
           "text": "a street-by-street list of pre-1870 paving (the Board's earlier annual reports) would replace the principal-thoroughfare fill; the boulder and block-stone streets, and the macadam, gravel and cinder streets the report counts by division, could then be placed from the same reports."
         },
@@ -85710,6 +85730,10 @@
         {
           "label": "Evidence",
           "text": "this refines the same elm, oak and willow models and existing bark/leaf atlases under “Every tree is grown from its species' habit, with painted bark and leaves”. Fixed seeds, cameras and light permit a direct model comparison; the gallery is a diagnostic fixture, not a historical picture or hardware performance reading."
+        },
+        {
+          "label": "Elm trunks",
+          "text": "The ridges and shaded furrows on the lower trunks of vase-shaped elms are inferred from the form of the tree. They do not identify a particular street tree."
         },
         {
           "label": "How to resolve",
@@ -96930,6 +96954,10 @@
           "text": "The window subdivisions, plaster tones, drum panels and rib profile follow the proportions in the drawing. Each elevation repeats the visible bays. The crests and pennants are schematic reconstructions from the plates. The bronze groups and interiors remain open work. The thickness, hidden ends and repetition of the sash bars across the arch are estimates."
         },
         {
+          "label": "Rooflines and glass",
+          "text": "The bevel on each rib and the way the gilded surface spans between the recorded levels of the dome are inferred."
+        },
+        {
           "label": "How to resolve",
           "text": "A measured elevation and detailed finish schedule would refine the openings, ornament and surface treatment."
         },
@@ -98010,12 +98038,20 @@
           "text": "Keep the recorded planting locations and seasonal recipes. Model nearby leaf folds, clusters of petals, woody root flares, fallen leaves and the way shoots bend in a gust. Let trees without a recorded bearing turn toward gaps between their neighbours and nearby roof edges."
         },
         {
+          "label": "Fair planters",
+          "text": "The way the boards meet the iron hoops on the 1893 tubs and the shape of the bands and flutes on the 1933 pots are visual estimates. The containers retain their recorded positions."
+        },
+        {
           "label": "Evidence",
           "text": "The existing plant lists, planting plans, dated tree and garden recipes and fair furnishings supply the locations, species where identified, heights, colours and seasons. No new planting records were added."
         },
         {
           "label": "What is reconstructed",
           "text": "Individual petal counts, opening stages, veins, surface sheen, root shapes and scatter under plants are illustrative. A local estimate of open sky guides the crown. Fair beds share a flower form where no species is identified. Seasonal views outside fair dates are exploratory."
+        },
+        {
+          "label": "Fairground shrubs",
+          "text": "The shape of each clump, the arrangement of leaves and the growth near the ground are reconstructed within the existing planting areas. These details do not identify individual specimens in the 1893 or 1933 gardens."
         },
         {
           "label": "How to resolve",
@@ -98080,6 +98116,10 @@
         {
           "label": "What is reconstructed",
           "text": "The shared branch forms, direction, twig density, root spread, light transmission, distribution of fine blades within a clump, individual flower stages and the motion of drips and leaves are visual estimates. The model adds no planting records. Modern botanical photographs inform shape only. They give no evidence that a plant occupied a particular place or survived a particular year."
+        },
+        {
+          "label": "Prairie flowers",
+          "text": "The folds and the spread of the individual rays and the height of each central disc are estimates. They illustrate how the flower head opens and droops within its existing season."
         },
         {
           "label": "How to resolve",
@@ -98795,6 +98835,10 @@
         {
           "label": "What is reconstructed",
           "text": "The choice between open piles and cribs, distribution of goods, joinery, colors and exact dimensions are estimates. These types do not identify individual structures or occupants. The pond boundaries follow the existing plans. The water appearance is illustrative and the extent of completed work at Jefferson Park remains uncertain."
+        },
+        {
+          "label": "Rooflines and glass",
+          "text": "The slope and weathering of the overlapping boards on the bridge houses and the light reflected in the sash are estimates. The pane and platform locations follow the existing bridge model."
         },
         {
           "label": "How to resolve",
@@ -113329,6 +113373,10 @@
           "text": "The exact shades, which come from the 1934 plate because the 1933 guide gives names only and much of the fair was repainted for 1934; the depth of the folds between the measured ridges; that the south and east fronts repeat the north one; the cables' number and thickness; the base's 8.3 m parapet, which is read from the photographs and is higher than the plan's 15 feet. The pool, hedges and umbrella tables of the 1934 plate are not shown in July 1933."
         },
         {
+          "label": "Rooflines and glass",
+          "text": "The section of the fanlight rails, their junctions with the stepped sill and the depth of the blade trim are reconstructed."
+        },
+        {
           "label": "How to resolve",
           "text": "Bennett, Burnham and Holabird's drawings, the engineering articles on the suspended roof, or a dated 1933 colour view."
         },
@@ -114944,6 +114992,75 @@
         }
       ],
       "work_refs": []
+    },
+    {
+      "id": "L-1893-downtown-trek-a-nickel-for-the-train",
+      "title": "A Nickel for the Train",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Meet a passenger on State Street and return together to the Congress Street station approach."
+        },
+        {
+          "label": "Evidence",
+          "text": "Rand McNally’s 1893 guide, pages 44–45, describes the State Street cable route and the elevated train’s five-cent fare to Jackson Park. The stops use the same anchors as Five Cents to the Fair."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The passenger, errand, walking line, time and keepsake are for play."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Check the route again if the State Street tracks or the station approach move."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-29."
+        }
+      ],
+      "work_refs": []
+    },
+    {
+      "id": "L-six-year-street-details-4766",
+      "title": "Gate hardware, rail profiles, benches and distant shadows",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Give the Fort Dearborn gates iron straps and square fasteners, round the running edges of the 1871 and 1904 rails, open the bench frames at both fairs and give distant pedestrians a standing shadow."
+        },
+        {
+          "label": "Evidence",
+          "text": "Currey’s retrospective view of the first fort and the second fort’s p4 0 plate locate the gates but do not resolve the joinery. The railway records set the gauges and rail dimensions. The 1933 Guide (p. 145) describes coloured seating. The 1893 lanterns follow the existing single-light interpretation of Anthropology photograph 2160."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The straps, their fasteners, the brace between the ledges, board grain and wear are illustrative. The precise crown, shoulder radius and sheen on the rail heads are estimates. The angle of the bench backs, splayed supports, exact teal hue in 1933, lamp forks and globe curves are interpretations. Where figures have no detailed cast shadow, a soft outline approximates the legs, shoulders and head without following each pose. Very short projections still use the oval in “Every person stands on the ground: a contact shade at the feet, and a shadow of their own”."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare measured ironwork and rail sections with period drawings and the fair furniture with dated photographs or paint records. Compare the distant shadows with full figure shadows under matched lighting."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-29."
+        }
+      ],
+      "work_refs": [
+        "T-4766",
+        "T-4767",
+        "T-4768",
+        "T-4769"
+      ]
     },
     {
       "id": "L-kinzie-house-1812-2497",

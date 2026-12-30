@@ -1605,6 +1605,24 @@
       "closing": "finale-1904"
     },
     {
+      "id": "midway-meeting",
+      "opening": "overture-1904",
+      "bed": "bed-1904-places",
+      "closing": "finale-1904"
+    },
+    {
+      "id": "congress-to-state",
+      "opening": "overture-1904",
+      "bed": "bed-1904-places",
+      "closing": "finale-1904"
+    },
+    {
+      "id": "flags-to-the-lagoon",
+      "opening": "overture-1904",
+      "bed": "bed-1904-architecture",
+      "closing": "finale-1904"
+    },
+    {
       "id": "columbian-exposition-fairgrounds",
       "opening": "overture-1904",
       "bed": "bed-1904-places",

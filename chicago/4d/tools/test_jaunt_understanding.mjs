@@ -6,7 +6,7 @@ import { CHECK_BANDS, checkBand, understandingQuestions, sourceURL, createUnders
 const root = process.env.C4D_TEST_ROOT || path.resolve(import.meta.dirname, '..');
 let count = 0, heardCount = 0; const silent = [];
 const bands = new Set(), kinds = { where: 0, who: 0, sure: 0 };
-for (const year of ['1812', '1835', '1871', '1893', '1904', '1933']) {
+for (const year of ['1812', '1835', '1871', '1893', '1893_downtown', '1904', '1933']) {
   const dir = path.join(root, 'data/sidecars', year, 'jaunts');
   const catalog = JSON.parse(fs.readFileSync(path.join(dir, 'catalog.json')));
   // Name stops roughly as the page's destinations do: a viewpoint's short name, a
