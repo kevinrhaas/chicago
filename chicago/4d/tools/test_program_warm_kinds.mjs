@@ -40,8 +40,6 @@ const ok = (cond, msg) => { assert(cond, msg); checks += 1; console.log('ok   ' 
   markFrameEnd(gl);
   ok(retired.join() === '1' && due(), 'the next frame supersedes the first');
   ok(!deferGpuRead(gl, performance.now() - 500), 'continuously busy frames cannot starve a read');
-  ok(deferGpuRead(gl, performance.now() - 600, 1500), 'background samples give queued frames more time');
-  ok(!deferGpuRead(gl, performance.now() - 1600, 1500), 'even background samples have a deadline');
   status = 3;
   ok(!due() && !due() && retired.join() === '1,2', 'completion frees the fence once');
   markFrameEnd(gl);
@@ -510,25 +508,29 @@ performance.now = realNow; r.ready = true;
     const caster = new THREE.SkinnedMesh(plain.geometry, shared);
     const shadow = () => r2.renderBufferDirect(cam, null, caster.geometry, depth, caster);
     r2.compile = root => root.traverse(o => programOf.set(depth, programFor(o.material)));
-    let drains = 0, release;
-    const pacedShadow = warmBeforeDraw(r2, { scene: scene2, camera: cam, beforePrime: () => {
-      drains++;
-      return new Promise(resolve => { release = resolve; });
-    } });
+    let drains = 0;
+    const pacedShadow = warmBeforeDraw(r2, { scene: scene2, camera: cam, beforePrime: async () => { drains++; } });
     pacedShadow.afterBoot();
     shadow(); await settle();
     const linked = programOf.get(depth);
     ok(linked?.isReady(), 'the shadow stand-in linked');
-    shadow(); await new Promise(resolve => setTimeout(resolve, 10));
-    shadow(); await new Promise(resolve => setTimeout(resolve, 10));
-    ok(drains === 1 && !reads.includes(linked) && !drawn2.includes(caster),
-      'successive shadow refreshes share one pending fence and never read in the draw');
+    shadow(); shadow();
+    ok(!reads.includes(linked) && !drawn2.includes(caster),
+      'successive skinned shadow refreshes never query uniforms in the draw');
     if (cancel) pacedShadow.dispose();
-    release(); await Promise.resolve();
+    await new Promise(resolve => setTimeout(resolve, 10));
+    ok(drains === 0 && (pacedShadow.counters.readHeld ?? 0) === (cancel ? 0 : 1),
+      'refreshes coalesce into one task without another GPU fence');
     ok(reads.includes(linked) === !cancel, 'only a live renderer reads the linked depth shader');
     if (!cancel) {
       shadow();
       ok(drawn2.includes(caster), 'the prepared shadow draws on the next refresh');
+      const building = new THREE.Mesh(plain.geometry, shared);
+      const roof = new THREE.MeshDepthMaterial();
+      r2.compile = root => root.traverse(o => programOf.set(roof, programFor(o.material)));
+      const refresh = () => r2.renderBufferDirect(cam, null, building.geometry, roof, building);
+      refresh(); await settle(); refresh();
+      ok(drawn2.includes(building), 'a linked static shadow draws on the next refresh without waiting for another task');
       pacedShadow.dispose();
     }
   }

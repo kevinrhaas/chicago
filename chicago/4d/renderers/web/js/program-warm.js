@@ -68,11 +68,10 @@ export function markFrameEnd(gl) {
   if (fence) frameEnds.set(gl, fence);
   else frameEnds.delete(gl);
 }
-// Vegetation samples can wait longer than a pick.
-export function deferGpuRead(gl, since, budgetMs = 450) {
+export function deferGpuRead(gl, since) {
   if (firstDraws.has(gl)) return performance.now() - since < 1500;
   const fence = frameEnds.get(gl);
-  if (!fence || performance.now() - since >= budgetMs) return false;
+  if (!fence || performance.now() - since >= 450) return false;
   if (gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED) return true;
   gl.deleteSync(fence);
   frameEnds.delete(gl);
@@ -349,18 +348,10 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
   const toRead = new Set();
   const unreadFrom = new WeakMap(); // material -> the frame its unread program first held it
   const UNREAD_FRAMES = 12;
-  let readTimer = null, draining = false;
-  async function readNext() {
+  let readTimer = null;
+  function readNext() {
     readTimer = null;
     if (primeStop) return;
-    // Like the background primer, wait for queued draws before asking the
-    // driver for uniforms. Keep requests coalesced while the fence is pending.
-    if (beforePrime) {
-      draining = true;
-      try { await beforePrime(); } catch { /* fall back to the ordinary read */ }
-      draining = false;
-      if (primeStop) return;
-    }
     for (const program of toRead) {
       toRead.delete(program);
       if (used.has(program) || retired(program)) continue;
@@ -376,7 +367,7 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
   }
   const readSoon = (program) => {
     toRead.add(program);
-    if (!draining && readTimer === null) readTimer = setTimeout(readNext, 0);
+    if (readTimer === null) readTimer = setTimeout(readNext, 0);
   };
   const waiting = new Map();      // material -> first time it was held back
   const drawAnyway = new WeakSet(); // materials whose compile failed or took too long
@@ -631,7 +622,7 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
       const linked = !gone && check.program.isReady();
       // The first depth draw also queries uniforms. On a busy Intel GPU
       // that can block a whole frame even though linking has completed.
-      if (linked && !expired && paced && beforePrime && !used.has(check.program)) {
+      if (linked && !expired && paced && beforePrime && object.isSkinnedMesh && !used.has(check.program)) {
         readSoon(check.program);
       } else if (gone || linked || expired) {
         settle(check);

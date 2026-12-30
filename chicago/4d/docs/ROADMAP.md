@@ -36,7 +36,7 @@ Recheck straight walks and turns on Prairie Avenue with the same sun. In 1871 ti
 
 ## First shadows and background graphics reads
 
-Walk past pedestrians and the carriage in 1904, then cross the trees in 1835. Check first shadows, crowd detail and tree coverage while moving. Compare time spent in uniform queries and pixel buffer reads with walking pauses and the time to enter the scene.
+Walk past pedestrians and the carriage in 1904, then cross the trees in 1835. Check first shadows, crowd detail and tree coverage while moving. Repeat the 1904 route in both orders. Count walking gaps over 250 ms separately from the longest shader query. Record the build, startup time and GPU resets.
 
 ## Walking on low-power PCs
 
