@@ -733,7 +733,7 @@ const STANDS = [
 
 const STRUCTURE_BATCHES = STRUCTURE_BATCH_KEYS.length;
 /**
- * Seven groups are the two roof coverings, two wall substrates, the one brick
+ * Eight groups are the two roof coverings, three wall finishes, the one brick
  * panel (T-3411), and T-3341's early brick and clay reliefs. The
  * total alone could pass after losing a relief map and splitting an unrelated
  * surface instead; this holds the mapped groups, while the live glass predicate
@@ -13206,10 +13206,13 @@ for (const [label, viewport, touch] of [
       return {
         groups: bs.map((b) => {
           const m = b.material, u = m.userData;
-          const key = m.transparent ? 'lantern-glass' : u.chiRoofRelief ? `roof:${u.chiRoofRelief}`
+          const baseKey = m.transparent ? 'lantern-glass' : u.chiRoofRelief ? `roof:${u.chiRoofRelief}`
             : u.chiWallRelief ? `wall:${u.chiWallRelief}` : u.chiBrickBond ? `brick:${u.chiBrickBond}`
             : u.chiMasonrySurface ? `masonry:${u.chiMasonrySurface}`
             : u.nightWindows ?? 'opaque';
+          // T-4823: read both finish bindings used by the renderer's batch key.
+          const key = baseKey + (u.earlyOpening ? '|opening:' + u.earlyOpening : '')
+            + (u.earlySplash ? '|splash' : '');
           const mapped = Boolean(m.normalMap);
           // T-3411: a K03 brick panel carries its own base colour and normal (the
           // bricks are in the picture) and no ao/roughness map: its roughness stays
@@ -13236,7 +13239,7 @@ for (const [label, viewport, touch] of [
         })),
       };
     });
-    check(`${label}: the opaque town stays merged beside its seven relief groups and separate lantern glass`,
+    check(`${label}: the opaque town stays merged beside its eight relief groups and separate lantern glass`,
       structureBatchContract(batchCensus.groups)
         && batchCensus.textured === TEXTURED_STRUCTURE_BATCHES,
       `${batchCensus.batches} structure batch(es), want ${STRUCTURE_BATCHES}, of which `

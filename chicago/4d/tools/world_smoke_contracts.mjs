@@ -4,12 +4,16 @@
  * Lake House wear (T-3387), every brick wall and stack in the town in one batch.
  */
 export const STRUCTURE_BATCH_KEYS = Object.freeze([
-  'opaque', 'night-windows-v3', 'roof:roof_board', 'roof:roof_shingle',
-  'wall:clapboard', 'wall:hewn_log', 'brick:common_buff_common_6', 'lantern-glass',
+  // T-4823: buildings.js groups by earlyOpening and earlySplash as well
+  // as the base material. The palisade and bridges keep plain hewn logs.
+  'opaque', 'opaque|opening:wood', 'night-windows-v3|opening:glass', 'lantern-glass',
+  'roof:roof_board', 'roof:roof_shingle',
+  'wall:clapboard|splash', 'wall:hewn_log', 'wall:hewn_log|splash',
+  'brick:common_buff_common_6',
   'masonry:brick', 'masonry:clay',
 ].sort());
 
-/** T-3341 adds the early brick and clay reliefs beside the five existing mapped groups. */
+/** Roof, wall, brick and early masonry groups each carry a relief map. */
 export const MAPPED_BATCH = /^(roof|wall|brick|masonry):/;
 
 export function structureBatchContract(batches) {
