@@ -1,0 +1,7 @@
+{
+  "title": "Arrival can continue when animation frames pause",
+  "kind": "fix",
+  "items": [
+    "The graphics test stops waiting for a frame when its time runs out."
+  ]
+}

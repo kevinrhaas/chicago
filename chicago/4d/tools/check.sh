@@ -11482,6 +11482,9 @@ step "Bench frames and lamps fit both fairs on Full and Light (T-4768)" node too
 step "1933 ground layers keep their height order at every distance: the Greyhound lanes and the Burlington apron (T-4719)" \
   node tools/test_fair_walk_showthrough_t4719.mjs
 
+step "GPU timing during arrival releases queries if the browser suspends animation frames (T-4830)" \
+  node --test tools/test_device_profile_deadline.mjs
+
 step "Street fittings meet their supports on both street grids (T-4762, T-4765)" node tools/test_cast_fittings.mjs
 step "1871 hanging shop boards meet their brackets across detail levels (T-4761, T-4763)" node tools/test_hanging_signs_1871.mjs
 selftest "The geometry audit detects an unsupported case and an obstruction mid-swing (T-4759, T-4760)" node tools/audit_geometry.mjs --self-test
