@@ -299,6 +299,8 @@ export default {
   "fail.plain": "No se pudo terminar la reconstrucción.",
   "fail.phase": "{phase} falló — {error}",
   "fail.unbuilt": "{year} aún no está construido — 1835 es el año para el que se construye este pueblo.",
+  "fail.webgl": "WebGL 2 no pudo iniciarse. Inténtalo de nuevo o vuelve al Observatorio.",
+  "fail.precision": "WebGL 2 no indicó la precisión de los sombreadores. Inténtalo de nuevo o vuelve al Observatorio.",
   "fail.scene": "No se pudo cargar la escena — {error}",
   "retry": "Intentar de nuevo",
   "observatory": "Volver al Observatorio",

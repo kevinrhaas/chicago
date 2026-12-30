@@ -140,6 +140,7 @@ import { compactStreams } from './compact-streams.js';
 import { createTextureResidency, hasReleasedTextureLevels, hasRequiredSourceTextures } from './texture-residency.js';
 import { createCrashGuard } from './crash-guard.js';
 import { countDriverDraws } from './driver-draws.js';
+import { rendererStartup } from './renderer-start.js';
 import { releaseShadersOnDelete } from './shader-release.js';
 import { createBlackbox, wasCut, summary as blackboxSummary, report as blackboxReport, SAMPLE_MS as BLACKBOX_SAMPLE_MS } from './blackbox.js';
 import { createBugReports, mountBugKey, frameJpeg } from './bug-report.js';
@@ -2550,12 +2551,16 @@ async function boot() {
   const weakDesktop = isWeakDesktop(device, { coarse, headset });
   device.weakDesktop = weakDesktop;
   const multisample = resolveAntialias(readStoredSettings(), weakDesktop, params);
-  const renderer = new THREE.WebGLRenderer({
+  const rendererOptions = {
     canvas,
     antialias: multisample,
     powerPreference: 'high-performance',
     stencil: false,
-  });
+  };
+  const startup = await rendererStartup(rendererOptions);
+  if (startup === 'unavailable') throw new Error(t('arrival.fail.webgl'));
+  if (startup === 'precision') throw new Error(t('arrival.fail.precision'));
+  const renderer = new THREE.WebGLRenderer(rendererOptions);
   installDisposalSafeCompilation(renderer);
   const paceGpu = browser32 && !coarse;
   if (paceGpu) {

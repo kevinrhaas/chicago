@@ -318,6 +318,8 @@ step "Boot phase readiness, failure and history contract (T-1246)" \
   node tools/test_boot_phases.mjs
 step "Crash-aware boot: a dead session steps down once, a lost context reloads at most once (T-2547)" \
   node tools/test_crash_guard.mjs
+step "Renderer startup waits briefly for shader precision on the scene canvas (T-4821)" \
+  node tools/test_renderer_start.mjs
 step "The sign-in gate asks only where it is switched on, never locks a visitor out, and writes only what its Firestore rules allow (T-3576)" \
   node tools/test_sign_in.mjs
 step "Archive and reports: the nightly backup is locked, lists itself and restores only what is missing; the weekly report counts what the console counts; an import asks first and never takes a right away" \

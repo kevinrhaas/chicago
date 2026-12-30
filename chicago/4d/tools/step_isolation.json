@@ -8954,6 +8954,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_renderer_start.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_repo_file.mjs": {
       "wrote": [],
       "wrote_ignored": []

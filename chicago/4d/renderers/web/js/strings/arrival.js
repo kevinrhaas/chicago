@@ -80,6 +80,8 @@ export default register('arrival', {
   'fail.plain': 'Could not finish the reconstruction.',
   'fail.phase': '{phase} failed — {error}',
   'fail.unbuilt': '{year} has not been built yet — 1835 is the year this town is built for.',
+  'fail.webgl': 'WebGL 2 could not start. Try again or return to the Observatory.',
+  'fail.precision': 'WebGL 2 did not report shader precision. Try again or return to the Observatory.',
   'fail.scene': 'Could not load the scene — {error}',
   retry: 'Try again',
   observatory: 'Back to the Observatory',
