@@ -94,12 +94,20 @@ export function jumpTo(d, {
   const stop = () => {
     if (!pending) return;
     cancel(pending.timer);
+    doc.defaultView?.removeEventListener('pagehide', leave);
     try { storage?.removeItem(DEPARTURE_KEY); } catch { /* optional */ }
     doc.removeEventListener?.('keydown', pending.onKey, true);
     pending.overlay.remove?.();
     pending = null;
   };
   const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation?.(); stop(); } };
+  // T-4827. A cached document comes back with the same DOM. Once we
+  // leave, the old ring and its key handler must not cover a restored visit.
+  const leave = () => {
+    if (pending?.overlay === overlay) stop();
+    else overlay.remove();
+  };
+  doc.defaultView?.addEventListener('pagehide', leave, { once: true });
   abort.addEventListener('click', stop);
   doc.addEventListener?.('keydown', onKey, true);
   // The transfer stamp is written as the page goes, not when the ring starts: the far page
@@ -109,6 +117,7 @@ export function jumpTo(d, {
   // An aborted jump writes none, so a later visit is never mistaken for its far end.
   const timer = wait(() => {
     pending = null;
+    doc.removeEventListener?.('keydown', onKey, true);
     try { storage?.setItem(TRANSFER_KEY, String(Date.now())); } catch { /* the ring's tail is decoration */ }
     // T-2664: and that this arrival is a Jump, for the far year's one-time Jump hint
     // (js/tour-offer.js reads and clears it); the Observatory writes none.

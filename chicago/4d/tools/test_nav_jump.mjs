@@ -42,7 +42,7 @@ function fakeDoc() {
   };
   const doc = {
     createElement: make,
-    body: null,
+    body: null, defaultView: new EventTarget(),
     addEventListener(type, fn) { (docFns[type] ??= []).push(fn); },
     removeEventListener(type, fn) { docFns[type] = (docFns[type] ?? []).filter((f) => f !== fn); },
     key(key) { const e = { key, preventDefault() {}, stopPropagation() {} }; for (const fn of docFns.keydown ?? []) fn(e); },
@@ -229,6 +229,14 @@ for (const [from, to, label, anchor] of [
   assert.equal(timers[2].ms, 0, 'reduced motion: no ring time, the page goes at once');
   timers[2].fn();
   assert.deepEqual(gone, ['../1904/']);
+  assert.equal(doc.body.children.length, 1, 'keep the ring through navigation');
+  doc.defaultView.dispatchEvent(Object.assign(new Event('pagehide'), { persisted: true }));
+  assert.equal(doc.body.children.length, 0, 'Back cannot restore the finished ring');
+  jumpTo(DESTINATIONS[0], { doc, wait: () => 42, cancel: id => gone.push(id) });
+  doc.defaultView.dispatchEvent(Object.assign(new Event('pagehide'), { persisted: true }));
+  assert.equal(gone.at(-1), 42, 'leaving during the ring cancels the pending timer');
+  assert.equal(doc.body.children.length, 0);
+
 }
 
 // The plates exist, the stylesheet has the ring, its reduced-motion rule and the red key.
