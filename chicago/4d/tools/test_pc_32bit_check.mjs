@@ -3,7 +3,16 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
-import { closeChrome, launchChrome, observedBuilds, readArrival, watchPreviewBuild } from './pc_32bit_check.mjs';
+import { closeChrome, launchChrome, observedBuilds, postEntryReading, readArrival, watchPreviewBuild } from './pc_32bit_check.mjs';
+
+test('post-entry probes distinguish a stalled tab from an evaluation error', async () => {
+  const app = { scene: '1871', contextLost: false };
+  assert.deepEqual(await postEntryReading(async () => app), { app });
+  assert.deepEqual(await postEntryReading(() => new Promise(() => {}), 5),
+    { app: null, postEntryFailure: 'timeout' });
+  assert.deepEqual(await postEntryReading(async () => { throw Error('target closed'); }),
+    { app: null, postEntryFailure: 'evaluation failed', postEntryError: 'Error: target closed' });
+});
 
 test('each cold visit reads its own preview stamp before the app is ready', () => {
   function visit(banner, gate, { nested = false, loaded = false } = {}) {

@@ -283,6 +283,41 @@ for (const mode of ['busy', 'failed', 'lost', 'missing', 'expired', 'throw']) {
   checks += 4;
 }
 
+// T-4833: the selected city view can be much bigger than one upload.
+{
+  const scene = new THREE.Scene(), city = new THREE.Group(), other = new THREE.Group();
+  const rig = new THREE.Group(), light = new THREE.PointLight();
+  rig.userData.uploadLightRig = true; rig.add(light);
+  const mesh = (n = 3) => new THREE.Mesh(soup(n), new THREE.MeshBasicMaterial());
+  const near = mesh(), sign = mesh(3000), last = mesh(), far = mesh(), hidden = mesh(), elsewhere = mesh();
+  near.add(sign); near.layers.enable(30);
+  far.visible = false; hidden.layers.set(4);
+  city.add(near, last, far, hidden); other.add(elsewhere); scene.add(city, rig, other);
+  const masks = [near, sign, last, far, hidden, light, camera].map(o => [o, o.layers.mask]);
+  const parts = [], renderer = stubRenderer(scene, parts);
+  renderer.shadowMap.needsUpdate = true;
+  let pauses = 0;
+  function restored() {
+    for (const [o, mask] of masks) assert.equal(o.layers.mask, mask);
+    assert.ok(!far.visible && city.visible && other.visible && near.visible);
+    assert.ok(renderer.shadowMap.autoUpdate && renderer.shadowMap.needsUpdate);
+    assert.equal(renderer.getScissorTest(), false);
+    assert.deepEqual(renderer.getScissor(new THREE.Vector4()).toArray(), [0, 0, 640, 480]);
+  }
+  const opts = { slicedLayer: city, maxPieceBytes: 8192, pause() { restored(); pauses++; } };
+  await uploadSceneSliced(renderer, scene, camera, opts);
+  assert.deepEqual(parts.map(p => p.drawn), [[near], [sign], [last], [elsewhere]]);
+  assert.ok(parts.every(p => p.culled === 1 && p.lit.includes(light)));
+  assert.equal(pauses, 4);
+  parts.length = 0;
+  await uploadSceneSliced(renderer, scene, camera);
+  assert.deepEqual(parts.map(p => p.drawn), [[near, sign, last], [elsewhere]]);
+  renderer.render = () => { throw Error('draw interrupted'); };
+  await assert.rejects(uploadSceneSliced(renderer, scene, camera, opts), /draw interrupted/);
+  restored();
+  checks += 6;
+}
+
 // A layer hidden meanwhile is left alone.
 const three = town();
 three.layer.visible = false;
