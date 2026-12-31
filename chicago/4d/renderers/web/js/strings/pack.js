@@ -1,7 +1,7 @@
 import { register } from './index.js';
 export default register('pack', {
   intro: 'Things you have picked up in {year}. Walk up to a seller and open Nearby to take one.',
-  none: 'Nothing to collect in {year} yet.',
+  none: 'Talk to people in {year} to discover clues and objects.',
   empty: 'Your pack is empty for {year}.',
   still: 'Still to find',
   got: 'Got {day} · {from}',
@@ -22,6 +22,8 @@ export default register('pack', {
   privacy: 'Kept in this browser only. Nothing is sent anywhere.',
   'error.storage': 'This browser is not saving your pack. It lasts until you leave the page.',
   'error.damaged': 'Your saved pack could not be read. Its stored copy has been left unchanged.',
+  'journal.storage': 'This browser cannot save new clues and objects from conversations. They last until you leave this page.',
+  'journal.damaged': 'Your saved conversation journal could not be read. Its stored copy has been left unchanged.',
 
   'item.paperamerican1835.title': 'The Chicago American, 27 June 1835',
   'item.paperamerican1835.about': 'A copy of this week’s paper, from the office that printed it. Only the lines the project holds can be read.',

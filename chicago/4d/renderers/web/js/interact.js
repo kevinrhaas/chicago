@@ -70,6 +70,7 @@ export function actionStyle(action) {
   if (action.id === 'greet') return { icon: 'greet', tone: 'social', order: 0 };
   if (action.id === 'life') return { icon: 'People', tone: 'social', order: 0 };
   if (action.id === 'tale') return { icon: 'story', tone: 'social', order: 0 };
+  if (action.id === 'converse') return { icon: 'chat', tone: 'social', order: -1 };
   if (action.id === 'ask') return { icon: 'chat', tone: 'social', order: 0 };
   // Kevin 2026-12-07: the Walk boot (a travel mode's) read as a lab flask here; an errand has a
   // market basket, a courtyard shown its gates swung open, an arch its arch, any other walk footprints

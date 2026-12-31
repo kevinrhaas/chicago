@@ -577,6 +577,8 @@ for own in data/residents_*/; do
   cp -a "$own/households" "$SITE/data/$name/households"
   # T-3521: each person's story as written for a reader, which the card reads beside them.
   [ -f "$own/stories.json" ] && cp -a "$own/stories.json" "$SITE/data/$name/stories.json"
+  # First-person versions are separate from the stories written for a reader.
+  [ -f "$own/own_words.json" ] && cp -a "$own/own_words.json" "$SITE/data/$name/own_words.json"
 done
 
 # The business layer. 196 firms compiled from the register — and 166 of them

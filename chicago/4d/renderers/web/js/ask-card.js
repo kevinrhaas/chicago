@@ -31,7 +31,7 @@ import { ownQuestionBox } from './own-question.js';
  *   for Ask your own question; null (no record names them) shows no box
  */
 export function createAskCard({ doc = globalThis.document, parent = null, canFind = () => true,
-  find = () => {}, answered = () => {}, closed = () => {}, record = null, said = () => {} } = {}) {
+  find = () => {}, answered = () => {}, closed = () => {}, record = null, quiet = () => {}, said = () => {} } = {}) {
   const make = (tag, cls, text) => { const n = doc.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const button = (cls, html) => { const b = make('button', cls); b.type = 'button'; if (html != null) b.innerHTML = html; return b; };
   const card = make('section', 'tale-card ask-card');
@@ -79,6 +79,7 @@ export function createAskCard({ doc = globalThis.document, parent = null, canFin
   shut.addEventListener('click', close);
   backKey.addEventListener('click', () => {
     if (!showing) return;
+    quiet();
     const was = showing.ask?.id;
     const ol = list();
     // Focus back on the question just answered (2.4.3).
@@ -191,7 +192,12 @@ export function createAskCard({ doc = globalThis.document, parent = null, canFin
         const was = showing;
         Promise.resolve(record(personId)).then((m) => {
           if (showing !== was || !m?.read) return;
-          was.own = ownQuestionBox(doc, { model: () => m, cls: 'ask-own', heading: 'h4', key: personId });
+          was.own = ownQuestionBox(doc, { model: () => m, cls: 'ask-own', heading: 'h4', key: personId,
+            onAnswer: a => {
+              if (showing !== was || was.ask) return;
+              quiet();
+              if (a.kind === 'answer') said(personId, a.lines.map(line => line.text), { readFull: true });
+            } });
           note.textContent = NOTE_OWN;
           if (!was.ask) body.append(was.own);
         }).catch(() => {});

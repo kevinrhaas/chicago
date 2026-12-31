@@ -318,6 +318,10 @@ function* prepareSteps(mesh, root, f, teeth, pending, names = EXPRESSION_TARGETS
   const nextNames = {};
   for (const [name, i] of Object.entries(dictionary)) nextNames[name] = i < at ? i : i + K;
   for (let k = 0; k < K; k++) nextNames[names[k]] = at + k;
+  // The renderer may still be linking this larger morph set. Keep the
+  // mapping outside serializable userData so a held draw can use the
+  // original skin and the live blink / smile weights on these same bones.
+  g.chiExpressionBase = { source: src, at, added: K };
   expressionSources.set(g, src);
   binding.nextNames = nextNames; binding.slots = names.map(name => nextNames[name]);
   return binding;

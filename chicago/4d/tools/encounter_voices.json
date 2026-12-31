@@ -1,0 +1,4003 @@
+{
+  "signature": "There is a path along the bank. I can show you where it begins.",
+  "profiles": {
+    "f1": {
+      "seed": 73501,
+      "voice": "Young adult woman, clear light alto, warm and lively delivery"
+    },
+    "f2": {
+      "seed": 87352,
+      "voice": "Older adult woman, deep and rich contralto, strong and mature, measured natural speech"
+    },
+    "m1": {
+      "seed": 87353,
+      "voice": "Adult man, clear and bright tenor voice, warm and easy natural speech"
+    },
+    "m2": {
+      "seed": 73504,
+      "voice": "Mature man, low resonant baritone, slightly rough, gentle pace"
+    },
+    "c1": {
+      "seed": 98471,
+      "voice": "Young girl, high light voice, playful and bright, lively curious natural speech"
+    },
+    "c2": {
+      "seed": 98475,
+      "voice": "Young boy, bright treble voice, cheerful and clear, lively natural speech"
+    }
+  },
+  "lines": [
+    {
+      "id": "day",
+      "text": "Good day to you.",
+      "delivery": "talk",
+      "direction": "Friendly greeting, warm smile, normal speaking volume"
+    },
+    {
+      "id": "closer",
+      "text": "A little closer, if you please.",
+      "delivery": "whisper",
+      "direction": "Whispering a secret very softly, breathy unvoiced whisper, close to the ear",
+      "retakes": {
+        "m2": 1
+      }
+    },
+    {
+      "id": "here",
+      "text": "Over here!",
+      "delivery": "shout",
+      "direction": "Shout out loudly to a friend across the street, strong and cheerful"
+    },
+    {
+      "id": "warning",
+      "text": "Look out!",
+      "delivery": "yell",
+      "direction": "Screaming VERY LOUDLY and urgently, yelling out in sudden alarm and fear",
+      "retakes": {
+        "m1": 1,
+        "m2": 2,
+        "f1": 1,
+        "f2": 2
+      }
+    },
+    {
+      "id": "little-day",
+      "text": "Hello!",
+      "delivery": "talk",
+      "direction": "Happy greeting, bright and friendly, normal speaking volume",
+      "profiles": [
+        "c1",
+        "c2"
+      ]
+    },
+    {
+      "id": "little-closer",
+      "text": "Shh.",
+      "delivery": "whisper",
+      "direction": "Very short secret whisper, softly hushing, completely unvoiced",
+      "profiles": [
+        "c1",
+        "c2"
+      ]
+    },
+    {
+      "id": "little-here",
+      "text": "Here!",
+      "delivery": "shout",
+      "direction": "A merry loud shout across the street",
+      "profiles": [
+        "c1",
+        "c2"
+      ]
+    },
+    {
+      "id": "little-warning",
+      "text": "Look!",
+      "delivery": "yell",
+      "direction": "A brief loud yell of surprise",
+      "profiles": [
+        "c1",
+        "c2"
+      ]
+    },
+    {
+      "id": "1835-fullerton-intro",
+      "text": "Good afternoon. I’m Alexander N. Fullerton.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1"
+      ],
+      "unseeded": true
+    },
+    {
+      "id": "1835-fullerton-arrival",
+      "text": "I came to Chicago in 1833.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1"
+      ],
+      "unseeded": true
+    },
+    {
+      "id": "1835-fullerton-ink",
+      "text": "I found two spots of ink on this paper. One is pale and one is dark. How do you account for that?",
+      "delivery": "whisper",
+      "emotion": "concentration",
+      "direction": "Very quiet breathy whisper, thoughtful, American English",
+      "profiles": [
+        "m1"
+      ],
+      "unseeded": true
+    },
+    {
+      "id": "1835-fullerton-paper",
+      "text": "Here it is. Try folding it along the crease.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1"
+      ],
+      "unseeded": true
+    },
+    {
+      "id": "1835-fullerton-forks",
+      "text": "The forks at Wolf Point? It’s north-west of here.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1"
+      ],
+      "unseeded": true
+    },
+    {
+      "id": "1835-fullerton-back",
+      "text": "Back already? Well, what did you find out?",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1"
+      ],
+      "unseeded": true
+    },
+    {
+      "id": "1835-fullerton-solved",
+      "text": "Folded while it was wet. Of course! You’ve saved me a good deal of puzzling over that.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1"
+      ],
+      "unseeded": true
+    },
+    {
+      "id": "1835-fullerton-carry",
+      "text": "I can do that. Shall I start now?",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1"
+      ],
+      "unseeded": true
+    },
+    {
+      "id": "1835-sheldon-intro",
+      "text": "Good afternoon.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1"
+      ],
+      "unseeded": true
+    },
+    {
+      "id": "1835-sheldon-witness",
+      "text": "The two spots meet when you fold it. The paper was shut while the ink was still wet.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1"
+      ],
+      "unseeded": true
+    },
+    {
+      "id": "i-can-do-that-shall-i-smile-talk",
+      "text": "I can do that. Shall I start now?",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "f1",
+        "m2",
+        "f2",
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-was-getting-bored-could-we-smile-talk",
+      "text": "I was getting bored. Could we play a guessing game?",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "good-afternoon-smile-talk",
+      "text": "Good afternoon.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "f1",
+        "m2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-cant-do-that-just-now-indifferent-talk",
+      "text": "I can’t do that just now. Is there something else you need?",
+      "delivery": "talk",
+      "emotion": "indifferent",
+      "direction": "Conversational, matter of fact, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "f2",
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "youre-welcome-smile-talk",
+      "text": "You’re welcome.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "f2",
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "good-morning-smile-talk",
+      "text": "Good morning.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "im-fine-laugh-talk",
+      "text": "I’m fine!",
+      "delivery": "talk",
+      "emotion": "laugh",
+      "direction": "Conversational, amused, American English",
+      "profiles": [
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "do-you-have-a-moment-to-smile-talk",
+      "text": "Do you have a moment to spare?",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "good-evening-smile-talk",
+      "text": "Good evening.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "back-already-well-what-did-you-smile-talk",
+      "text": "Back already? Well, what did you find out?",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "f1",
+        "m2",
+        "f2",
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "ah-smile-talk",
+      "text": "Ah!",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "hi-smile-talk",
+      "text": "Hi!",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "oh-hello-smile-talk",
+      "text": "Oh! Hello!",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "look-here-smile-talk",
+      "text": "Look here!",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "hello-do-you-like-riddles-smile-talk",
+      "text": "Hello! Do you like riddles?",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "what-are-you-looking-for-smile-talk",
+      "text": "What are you looking for?",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "do-you-want-to-see-what-smile-talk",
+      "text": "Do you want to see what I found?",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "are-you-looking-for-someone-too-scared-talk",
+      "text": "Are you looking for someone, too?",
+      "delivery": "talk",
+      "emotion": "scared",
+      "direction": "Conversational, frightened, American English",
+      "profiles": [
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "are-you-all-together-have-you-scared-talk",
+      "text": "Are you all together? Have you found everyone?",
+      "delivery": "talk",
+      "emotion": "scared",
+      "direction": "Conversational, frightened, American English",
+      "profiles": [
+        "m1",
+        "m2",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "do-you-need-a-hand-finding-smile-talk",
+      "text": "Do you need a hand finding your way?",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "m2",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "have-we-met-before-you-look-smile-talk",
+      "text": "Have we met before? You look familiar.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "m2",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "ive-a-minute-to-spare-whats-smile-talk",
+      "text": "I’ve a minute to spare. What’s on your mind?",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "m2",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "good-afternoon-concentration-talk",
+      "text": "Good afternoon.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "m2",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "good-morning-concentration-talk",
+      "text": "Good morning.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "m2",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "good-evening-concentration-talk",
+      "text": "Good evening.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "m2",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "well-met-i-could-use-a-smile-talk",
+      "text": "Well met! I could use a little company.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "m2",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "good-day-i-hope-the-day-smile-talk",
+      "text": "Good day. I hope the day has been kind to you.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "m2",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "oh-i-was-miles-away-what-smile-talk",
+      "text": "Oh! I was miles away. What did you want to ask me?",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "m2",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "good-day-what-can-i-do-smile-talk",
+      "text": "Good day. What can I do for you?",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "m2",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "speak-up-then-what-is-it-smile-talk",
+      "text": "Speak up, then. What is it?",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "m2",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-could-do-with-a-word-smile-talk",
+      "text": "I could do with a word. Have you a moment?",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "m2",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "good-day-you-look-as-though-smile-talk",
+      "text": "Good day. You look as though you have a question.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "m2",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "what-brings-you-this-way-if-smile-talk",
+      "text": "What brings you this way, if I may ask?",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "m2",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "were-you-speaking-to-me-go-smile-talk",
+      "text": "Were you speaking to me? Go on, I’m listening.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "m2",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-was-hoping-somebody-would-stop-smile-talk",
+      "text": "I was hoping somebody would stop for a word.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "m2",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "yes-i-can-spare-a-moment-concentration-talk",
+      "text": "Yes? I can spare a moment.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "m2",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "a-question-lets-hope-i-know-smile-talk",
+      "text": "A question? Let’s hope I know the answer.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "m2",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "see-a-white-line-concentration-whisper",
+      "text": "See? A white line!",
+      "delivery": "whisper",
+      "emotion": "concentration",
+      "direction": "Very quiet breathy whisper, thoughtful, American English",
+      "profiles": [
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "ah-surprise-shout",
+      "text": "Ah!",
+      "delivery": "shout",
+      "emotion": "surprise",
+      "direction": "Loud clear call across a street, surprised, American English",
+      "profiles": [
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "ah-scared-yell",
+      "text": "Ah!",
+      "delivery": "yell",
+      "emotion": "scared",
+      "direction": "Urgent warning yell, frightened, American English",
+      "profiles": [
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "mm-concentration-whisper",
+      "text": "Mm.",
+      "delivery": "whisper",
+      "emotion": "concentration",
+      "direction": "Very quiet breathy whisper, thoughtful, American English",
+      "profiles": [
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "do-you-need-a-hand-finding-concentration-talk",
+      "text": "Do you need a hand finding your way?",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "f2",
+        "m2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "ive-a-minute-to-spare-whats-concentration-talk",
+      "text": "I’ve a minute to spare. What’s on your mind?",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "have-we-met-before-you-look-concentration-talk",
+      "text": "Have we met before? You look familiar.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "f1",
+        "m1",
+        "m2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "hello-do-you-like-riddles-concentration-talk",
+      "text": "Hello! Do you like riddles?",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "do-you-want-to-see-what-concentration-talk",
+      "text": "Do you want to see what I found?",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "ah-scared-talk",
+      "text": "Ah!",
+      "delivery": "talk",
+      "emotion": "scared",
+      "direction": "Conversational, frightened, American English",
+      "profiles": [
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "look-here-scared-talk",
+      "text": "Look here!",
+      "delivery": "talk",
+      "emotion": "scared",
+      "direction": "Conversational, frightened, American English",
+      "profiles": [
+        "c2",
+        "c1"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "oh-hello-scared-talk",
+      "text": "Oh! Hello!",
+      "delivery": "talk",
+      "emotion": "scared",
+      "direction": "Conversational, frightened, American English",
+      "profiles": [
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "hi-scared-talk",
+      "text": "Hi!",
+      "delivery": "talk",
+      "emotion": "scared",
+      "direction": "Conversational, frightened, American English",
+      "profiles": [
+        "c2",
+        "c1"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "what-are-you-looking-for-concentration-talk",
+      "text": "What are you looking for?",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "c1"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "count-the-cuts-on-this-stick-concentration-whisper",
+      "text": "Count the cuts on this stick. Three, with the middle one cut deep. Can you tell what made it?",
+      "delivery": "whisper",
+      "emotion": "concentration",
+      "direction": "Very quiet breathy whisper, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "m2",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "here-run-a-thumb-across-the-smile-talk",
+      "text": "Here. Run a thumb across the cuts and see what you make of them.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "m2",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "see-the-white-line-on-this-concentration-whisper",
+      "text": "See the white line on this little stone? Turn it over and look where the line goes.",
+      "delivery": "whisper",
+      "emotion": "concentration",
+      "direction": "Very quiet breathy whisper, thoughtful, American English",
+      "profiles": [
+        "c1",
+        "c2",
+        "m1",
+        "m2",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "this-cord-looks-as-if-it-concentration-whisper",
+      "text": "This cord looks as if it has a knot at either end. Feel the thicker one. How many do you suppose there are?",
+      "delivery": "whisper",
+      "emotion": "concentration",
+      "direction": "Very quiet breathy whisper, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "you-can-have-it-turn-the-smile-talk",
+      "text": "You can have it. Turn the pale side up.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "c1",
+        "c2",
+        "m1",
+        "m2",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "take-the-cord-mind-you-leave-smile-talk",
+      "text": "Take the cord. Mind you leave the knots as they are.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-found-two-spots-of-ink-concentration-whisper",
+      "text": "I found two spots of ink on this paper. One is pale and one is dark. How do you account for that?",
+      "delivery": "whisper",
+      "emotion": "concentration",
+      "direction": "Very quiet breathy whisper, thoughtful, American English",
+      "profiles": [
+        "f1",
+        "f2",
+        "m2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "this-bit-of-cloth-looks-quite-concentration-whisper",
+      "text": "This bit of cloth looks quite plain until you hold it up to the light. What ran along that edge?",
+      "delivery": "whisper",
+      "emotion": "concentration",
+      "direction": "Very quiet breathy whisper, thoughtful, American English",
+      "profiles": [
+        "f1",
+        "f2",
+        "m1",
+        "m2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "have-a-look-at-the-edge-concentration-whisper",
+      "text": "Have a look at the edge of this ticket. What do you suppose made that little half circle?",
+      "delivery": "whisper",
+      "emotion": "concentration",
+      "direction": "Very quiet breathy whisper, thoughtful, American English",
+      "profiles": [
+        "f1",
+        "m2",
+        "m1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "here-it-is-try-folding-it-smile-talk",
+      "text": "Here it is. Try folding it along the crease.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "f1",
+        "f2",
+        "m2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "you-may-have-the-sample-look-smile-talk",
+      "text": "You may have the sample. Look at the edge where the thread is gone.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "f1",
+        "f2",
+        "m1",
+        "m2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "here-is-the-stub-you-can-smile-talk",
+      "text": "Here is the stub. You can see the mark more easily against the light.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "f1",
+        "m2",
+        "m1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "see-the-cross-on-this-little-concentration-whisper",
+      "text": "See the cross on this little plan of the fair? Somebody has marked a second place as well. I nearly missed it.",
+      "delivery": "whisper",
+      "emotion": "concentration",
+      "direction": "Very quiet breathy whisper, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "f2",
+        "f1",
+        "m2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "im-keeping-it-indifferent-talk",
+      "text": "I’m keeping it!",
+      "delivery": "talk",
+      "emotion": "indifferent",
+      "direction": "Conversational, matter of fact, American English",
+      "profiles": [
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "take-the-plan-open-out-that-smile-talk",
+      "text": "Take the plan. Open out that last fold carefully.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "f2",
+        "f1",
+        "m2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "there-is-a-line-under-the-concentration-whisper",
+      "text": "There is a line under the name on this calling card. You have to hold it sideways to see it.",
+      "delivery": "whisper",
+      "emotion": "concentration",
+      "direction": "Very quiet breathy whisper, thoughtful, American English",
+      "profiles": [
+        "f1",
+        "m2",
+        "m1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "this-ribbon-used-to-be-a-concentration-whisper",
+      "text": "This ribbon used to be a different shade of blue. Can you tell where I saw the old color?",
+      "delivery": "whisper",
+      "emotion": "concentration",
+      "direction": "Very quiet breathy whisper, thoughtful, American English",
+      "profiles": [
+        "m2",
+        "m1",
+        "f2",
+        "f1"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "here-hold-the-card-by-the-smile-talk",
+      "text": "Here, hold the card by the edges. The marks take a good eye.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "f1",
+        "m2",
+        "m1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "take-the-ribbon-and-smooth-it-smile-talk",
+      "text": "Take the ribbon and smooth it out. Have a look inside the fold.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m2",
+        "m1",
+        "f2",
+        "f1"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "this-figure-looks-like-a-three-concentration-whisper",
+      "text": "This figure looks like a three. See that bit of chalk dust on the left?",
+      "delivery": "whisper",
+      "emotion": "concentration",
+      "direction": "Very quiet breathy whisper, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "m2",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "ah-indifferent-talk",
+      "text": "Ah!",
+      "delivery": "talk",
+      "emotion": "indifferent",
+      "direction": "Conversational, matter of fact, American English",
+      "profiles": [
+        "c2",
+        "c1"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "here-keep-your-fingers-off-the-smile-talk",
+      "text": "Here, keep your fingers off the chalk. It rubs away so easily.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "m2",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "a-little-homesick-sometimes-its-a-sad-whisper",
+      "text": "A little homesick. Sometimes it’s a voice in the street that sets me thinking.",
+      "delivery": "whisper",
+      "emotion": "sad",
+      "direction": "Very quiet breathy whisper, sorrowful, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "better-for-the-company-ive-had-smile-talk",
+      "text": "Better for the company. I’ve had a good deal of time alone with my thoughts.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "cross-with-myself-i-promised-to-mad-talk",
+      "text": "Cross with myself. I promised to remember a name, and it’s gone clean out of my head.",
+      "delivery": "talk",
+      "emotion": "mad",
+      "direction": "Conversational, angry, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-was-in-a-hurry-a-laugh-talk",
+      "text": "I was in a hurry a moment ago. Now I can’t for the life of me remember why.",
+      "delivery": "talk",
+      "emotion": "laugh",
+      "direction": "Conversational, amused, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "glad-to-be-of-service-smile-talk",
+      "text": "Glad to be of service.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "f2",
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-thought-i-knew-you-for-surprise-talk",
+      "text": "I thought I knew you for a moment. Isn’t it strange how a face can bring somebody back?",
+      "delivery": "talk",
+      "emotion": "surprise",
+      "direction": "Conversational, surprised, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "good-luck-to-you-smile-talk",
+      "text": "Good luck to you.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "c2",
+        "c1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "im-turning-a-little-puzzle-over-concentration-talk",
+      "text": "I’m turning a little puzzle over in my mind. Perhaps you can help me with it.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-start-at-every-noise-when-scared-whisper",
+      "text": "I start at every noise when I’m uneasy. It helps to have someone near.",
+      "delivery": "whisper",
+      "emotion": "scared",
+      "direction": "Very quiet breathy whisper, frightened, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "frightened-its-a-comfort-to-hear-scared-whisper",
+      "text": "Frightened. It’s a comfort to hear a friendly voice.",
+      "delivery": "whisper",
+      "emotion": "scared",
+      "direction": "Very quiet breathy whisper, frightened, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "c1",
+        "c2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "bye-smile-talk",
+      "text": "Bye!",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "ah-laugh-talk",
+      "text": "Ah!",
+      "delivery": "talk",
+      "emotion": "laugh",
+      "direction": "Conversational, amused, American English",
+      "profiles": [
+        "c2",
+        "c1"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "watch-the-horse-cars-i-look-smile-talk",
+      "text": "Watch the horse cars. I look for the tracks first and ask the conductor where the car goes before I get aboard.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "c1",
+        "c2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "the-two-branches-of-the-river-smile-talk",
+      "text": "The two branches of the river come together there. Say which bank you mean when you arrange to meet somebody!",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "c2",
+        "c1",
+        "m2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "watch-a-bit-of-wood-drift-smile-talk",
+      "text": "Watch a bit of wood drift past you. The wind on the lake and the water in the river may have quite different ideas.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "m2",
+        "c1",
+        "f1",
+        "c2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "look-at-the-glessner-house-from-smile-talk",
+      "text": "Look at the Glessner house from Prairie Avenue, then turn the corner. See how many doors you can find on Eighteenth.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "f1",
+        "m1",
+        "f2",
+        "m2",
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "look-around-you-is-there-anyone-scared-talk",
+      "text": "Look around you. Is there anyone here who has been separated from their family?",
+      "delivery": "talk",
+      "emotion": "scared",
+      "direction": "Conversational, frightened, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "c1",
+        "m2",
+        "c2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "look-for-the-two-tall-towers-smile-talk",
+      "text": "Look for the two tall towers of the Sky Ride. You can go across in a rocket car, or walk over by the Venetian Bridge at the south end.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m2",
+        "m1",
+        "f1",
+        "f2",
+        "c2",
+        "c1"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "you-can-hire-a-rolling-chair-smile-talk",
+      "text": "You can hire a rolling chair. A guide will push it for you if you pay a little more. I would ask the price first.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m2",
+        "c2",
+        "c1",
+        "m1",
+        "f2",
+        "f1"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "look-for-the-elevated-train-at-smile-talk",
+      "text": "Look for the elevated train at Congress Street. It goes down to Jackson Park. Have a nickel ready.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m2",
+        "c2",
+        "c1",
+        "f2",
+        "f1",
+        "m1"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "look-smile-talk",
+      "text": "Look!",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "a-knife-cut-then-i-thought-smile-talk",
+      "text": "A knife cut, then! I thought the wood had split. Thank you for settling it.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "m2",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "the-stripe-comes-all-the-way-concentration-talk",
+      "text": "The stripe comes all the way around. Both ends meet right here.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "c1",
+        "c2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "three-knots-the-big-one-has-concentration-talk",
+      "text": "Three knots. The big one has a little one tucked inside it. Feel there, under my finger.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "c1",
+        "c2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "a-whole-ring-of-white-i-smile-talk",
+      "text": "A whole ring of white! I never saw where the ends came together. Thank you.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "c1",
+        "c2",
+        "m1",
+        "m2",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "a-seam-went-along-here-the-concentration-talk",
+      "text": "A seam went along here. The stitches are out, but the holes are as regular as teeth.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "f2",
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "there-the-middle-cut-goes-right-concentration-talk",
+      "text": "There! The middle cut goes right across the grain. Somebody made that with a knife.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "c1",
+        "c2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "three-knots-after-all-ill-remember-smile-talk",
+      "text": "Three knots after all. I’ll remember that little trick. Much obliged.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "youve-shown-it-to-somebody-tell-concentration-talk",
+      "text": "You’ve shown it to somebody? Tell me what they said.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "c1",
+        "c2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "good-to-see-you-again-im-smile-talk",
+      "text": "Good to see you again. I’m glad we settled that little puzzle.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "c1",
+        "c2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "that-was-an-eight-before-it-concentration-talk",
+      "text": "That was an eight before it got rubbed. You can still see the left half.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "c2",
+        "c1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "a-ticket-punch-the-hole-went-concentration-talk",
+      "text": "A ticket punch! The hole went across the place where they tore off the stub.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "c1",
+        "c2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "the-two-spots-meet-when-you-concentration-talk",
+      "text": "The two spots meet when you fold it. The paper was shut while the ink was still wet.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "f1",
+        "m2",
+        "c1",
+        "c2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "folded-while-it-was-wet-of-smile-talk",
+      "text": "Folded while it was wet. Of course! You’ve saved me a good deal of puzzling over that.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "f1",
+        "f2",
+        "m2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "the-marks-of-an-old-seam-smile-talk",
+      "text": "The marks of an old seam! That explains why the edge was so straight. Much obliged.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "f1",
+        "f2",
+        "m1",
+        "m2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "a-punch-through-both-halves-id-smile-talk",
+      "text": "A punch through both halves! I’d been looking at the wrong edge. Thank you.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "f1",
+        "m2",
+        "m1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "there-is-a-second-cross-under-concentration-talk",
+      "text": "There is a second cross under the fold. See the faint line joining the two?",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m2",
+        "f1",
+        "f2",
+        "c2",
+        "c1",
+        "m1"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "that-line-is-writing-somebody-wrote-concentration-talk",
+      "text": "That line is writing. Somebody wrote on a sheet of paper with this card underneath.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "f1",
+        "m2",
+        "m1",
+        "f2",
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "a-line-between-the-crosses-now-smile-talk",
+      "text": "A line between the crosses! Now I can see which two places went together. Thank you.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "f2",
+        "f1",
+        "m2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "the-fold-kept-the-sun-off-concentration-talk",
+      "text": "The fold kept the sun off this bit. What a deep blue it was!",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "f1",
+        "m2",
+        "m1",
+        "f2",
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "someone-must-have-used-the-card-smile-talk",
+      "text": "Someone must have used the card as a writing board. Well spotted, and thank you.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "f1",
+        "m2",
+        "m1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "so-the-sun-did-it-ill-smile-talk",
+      "text": "So the sun did it. I’ll put the rest of the ribbon away in a drawer. Thank you.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m2",
+        "m1",
+        "f2",
+        "f1"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "back-already-well-what-did-you-concentration-talk",
+      "text": "Back already? Well, what did you find out?",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "f2",
+        "m2",
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "good-to-see-you-again-im-concentration-talk",
+      "text": "Good to see you again. I’m glad we settled that little puzzle.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "f2",
+        "m2",
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "an-eight-after-all-imagine-what-smile-talk",
+      "text": "An eight after all. Imagine what a difference that would make in a bill! Thank you.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "m2",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-remember-you-what-else-did-smile-talk",
+      "text": "I remember you. What else did you want to ask?",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "c2",
+        "c1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "good-to-see-you-back-smile-talk",
+      "text": "Good to see you back.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "c1",
+        "c2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "there-you-are-again-smile-talk",
+      "text": "There you are again!",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "c2",
+        "c1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "im-afraid-i-cant-answer-that-indifferent-talk",
+      "text": "I’m afraid I can’t answer that one.",
+      "delivery": "talk",
+      "emotion": "indifferent",
+      "direction": "Conversational, matter of fact, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "c1",
+        "c2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "that-i-cant-tell-you-what-indifferent-talk",
+      "text": "That I can’t tell you. What else would you like to know?",
+      "delivery": "talk",
+      "emotion": "indifferent",
+      "direction": "Conversational, matter of fact, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "c1",
+        "c2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "id-only-be-guessing-is-there-indifferent-talk",
+      "text": "I’d only be guessing. Is there something else I can help you with?",
+      "delivery": "talk",
+      "emotion": "indifferent",
+      "direction": "Conversational, matter of fact, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "c2",
+        "c1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "show-the-wooden-tally-to-someone-smile-talk",
+      "text": "Show the wooden tally to someone else. I’d like to hear what they make of it.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "m2",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "good-to-see-you-again-did-smile-talk",
+      "text": "Good to see you again. Did you work out the puzzle?",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "c1",
+        "c2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "show-the-striped-pebble-to-someone-smile-talk",
+      "text": "Show the striped pebble to someone else. I’d like to hear what they make of it.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "c1",
+        "c2",
+        "m1",
+        "m2",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "look-at-wooden-tally-smile-talk",
+      "text": "Back to have another look at the wooden tally?",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "m2",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "of-course-we-can-leave-it-neutral-talk",
+      "text": "Of course. We can leave it there.",
+      "delivery": "talk",
+      "emotion": "neutral",
+      "direction": "Conversational, relaxed, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "c1",
+        "c2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "theres-a-little-puzzle-to-it-indifferent-talk",
+      "text": "There’s a little puzzle to it. Let me show you what to look for first.",
+      "delivery": "talk",
+      "emotion": "indifferent",
+      "direction": "Conversational, matter of fact, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "c1",
+        "c2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "wait-just-a-moment-let-me-indifferent-talk",
+      "text": "Wait just a moment. Let me tell you my story first.",
+      "delivery": "talk",
+      "emotion": "indifferent",
+      "direction": "Conversational, matter of fact, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "c1",
+        "c2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "show-the-knotted-cord-to-someone-smile-talk",
+      "text": "Show the knotted cord to someone else. I’d like to hear what they make of it.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "look-at-striped-pebble-smile-talk",
+      "text": "Back to have another look at the striped pebble?",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "c1",
+        "c2",
+        "m1",
+        "m2",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-had-just-the-one-you-surprise-talk",
+      "text": "I had just the one. You took it, remember?",
+      "delivery": "talk",
+      "emotion": "surprise",
+      "direction": "Conversational, surprised, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "c1",
+        "c2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "im-not-sure-which-way-you-indifferent-talk",
+      "text": "I’m not sure which way you mean. I’d hate to send you astray.",
+      "delivery": "talk",
+      "emotion": "indifferent",
+      "direction": "Conversational, matter of fact, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "c1",
+        "c2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "look-at-knotted-cord-smile-talk",
+      "text": "Back to have another look at the knotted cord?",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "m2",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "show-the-folded-paper-to-someone-smile-talk",
+      "text": "Show the folded paper to someone else. I’d like to hear what they make of it.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "f1",
+        "m1",
+        "f2",
+        "m2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "show-the-cloth-sample-to-someone-smile-talk",
+      "text": "Show the cloth sample to someone else. I’d like to hear what they make of it.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "f1",
+        "f2",
+        "m1",
+        "m2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "show-the-ticket-stub-to-someone-smile-talk",
+      "text": "Show the ticket stub to someone else. I’d like to hear what they make of it.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "f1",
+        "m2",
+        "m1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "good-to-see-you-back-concentration-talk",
+      "text": "Good to see you back.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "f2",
+        "m2",
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "there-you-are-again-concentration-talk",
+      "text": "There you are again!",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "f2",
+        "m2",
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-remember-you-what-else-did-concentration-talk",
+      "text": "I remember you. What else did you want to ask?",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "f2",
+        "m2",
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "look-at-cloth-sample-smile-talk",
+      "text": "Back to have another look at the cloth sample?",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "f1",
+        "f2",
+        "m1",
+        "m2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "look-at-folded-paper-smile-talk",
+      "text": "Back to have another look at the folded paper?",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "f1",
+        "m1",
+        "m2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-dont-know-indifferent-talk",
+      "text": "I don’t know.",
+      "delivery": "talk",
+      "emotion": "indifferent",
+      "direction": "Conversational, matter of fact, American English",
+      "profiles": [
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "look-at-ticket-stub-smile-talk",
+      "text": "Back to have another look at the ticket stub?",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "f1",
+        "m2",
+        "m1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "show-the-page-from-a-guide-smile-talk",
+      "text": "Show the page from a guide to someone else. I’d like to hear what they make of it.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "f2",
+        "f1",
+        "m2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "show-the-calling-card-to-someone-smile-talk",
+      "text": "Show the calling card to someone else. I’d like to hear what they make of it.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "f1",
+        "m2",
+        "m1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "show-the-blue-ribbon-to-someone-smile-talk",
+      "text": "Show the blue ribbon to someone else. I’d like to hear what they make of it.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m2",
+        "m1",
+        "f2",
+        "f1"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "look-at-page-from-a-guide-smile-talk",
+      "text": "Back to have another look at the page from a guide?",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "f2",
+        "f1",
+        "m2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "look-at-calling-card-smile-talk",
+      "text": "Back to have another look at the calling card?",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "f1",
+        "m2",
+        "m1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "good-to-see-you-again-did-concentration-talk",
+      "text": "Good to see you again. Did you work out the puzzle?",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "f2",
+        "m2",
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "look-at-blue-ribbon-smile-talk",
+      "text": "Back to have another look at the blue ribbon?",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m2",
+        "m1",
+        "f2",
+        "f1"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "look-at-wooden-tally-concentration-talk",
+      "text": "Back to have another look at the wooden tally?",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "m2",
+        "f1"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "all-right-neutral-talk",
+      "text": "All right.",
+      "delivery": "talk",
+      "emotion": "neutral",
+      "direction": "Conversational, relaxed, American English",
+      "profiles": [
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "show-the-chalked-scrap-to-someone-smile-talk",
+      "text": "Show the chalked scrap to someone else. I’d like to hear what they make of it.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "m2",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "look-at-knotted-cord-concentration-talk",
+      "text": "Back to have another look at the knotted cord?",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "look-at-striped-pebble-concentration-talk",
+      "text": "Back to have another look at the striped pebble?",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "c1",
+        "f1",
+        "c2",
+        "m2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "look-at-chalked-scrap-smile-talk",
+      "text": "Back to have another look at the chalked scrap?",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "m1",
+        "m2",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "look-at-ticket-stub-concentration-talk",
+      "text": "Back to have another look at the ticket stub?",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "f1",
+        "f2",
+        "m1",
+        "m2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "look-at-folded-paper-concentration-talk",
+      "text": "Back to have another look at the folded paper?",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "f1",
+        "f2",
+        "m1",
+        "m2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "ah-neutral-talk",
+      "text": "Ah!",
+      "delivery": "talk",
+      "emotion": "neutral",
+      "direction": "Conversational, relaxed, American English",
+      "profiles": [
+        "c2",
+        "c1"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "look-at-cloth-sample-concentration-talk",
+      "text": "Back to have another look at the cloth sample?",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "f1",
+        "f2",
+        "m2",
+        "m1"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "look-at-chalked-scrap-concentration-talk",
+      "text": "Back to have another look at the chalked scrap?",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-keep-thinking-of-the-people-sad-talk",
+      "text": "I keep thinking of the people I saw before the fire. I’d give a good deal to know they were all together.",
+      "delivery": "talk",
+      "emotion": "sad",
+      "direction": "Conversational, sorrowful, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "two-people-can-lift-a-good-concentration-talk",
+      "text": "Two people can lift a good deal if they lift together. I always ask which one is going to give the word.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "m2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "the-other-day-i-made-a-concentration-talk",
+      "text": "The other day I made a race of it with a horse car. I was ahead for half a block. Then I had to stop to let a wagon pass.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-thought-i-knew-every-sound-concentration-talk",
+      "text": "I thought I knew every sound on State Street. Yesterday I heard a bird above the wheels and bells and had to stop to listen.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-had-a-parcel-to-fetch-concentration-talk",
+      "text": "I had a parcel to fetch on Lake Street. I came home with a book as well. I ought to know better than to pass the booksellers with money in my pocket.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-used-to-judge-a-load-concentration-talk",
+      "text": "I used to judge a load by the creak of the wagon. Then I heard an empty one squeal all the way up from the river.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-tried-to-cross-a-muddy-concentration-talk",
+      "text": "I tried to cross a muddy street on a loose board. Got across dry enough. My shoe went home with the board.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-once-stood-on-one-bank-concentration-talk",
+      "text": "I once stood on one bank at the Forks, waving my hat. The person I wanted was on another bank doing just the same. Neither of us had thought to say which side.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "f1",
+        "m2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "a-wet-rope-will-tell-you-concentration-talk",
+      "text": "A wet rope will tell you at once if you tied a poor knot. Getting a good one undone with cold hands is the real trick.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "m2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "look-for-roosevelt-road-thats-what-concentration-talk",
+      "text": "Look for Roosevelt Road. That’s what they call Twelfth Street now.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m2",
+        "m1",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "look-for-the-white-signs-along-concentration-talk",
+      "text": "Look for the white signs along the main streets. They’ll point you the right way.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m2",
+        "m1",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "the-field-museum-is-just-west-concentration-talk",
+      "text": "The Field Museum is just west of it. The Shedd Aquarium is close by, too.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m2",
+        "m1",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "try-inside-one-of-the-big-concentration-talk",
+      "text": "Try inside one of the big buildings. Nearly all of them have drinking fountains.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m2",
+        "m1",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-count-the-horses-on-the-smile-talk",
+      "text": "I count the horses on the street. If I see two white ones together I get to start all over again.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "im-keeping-close-to-the-others-sad-talk",
+      "text": "I’m keeping close to the others. I don’t want to lose sight of anyone.",
+      "delivery": "talk",
+      "emotion": "sad",
+      "direction": "Conversational, sorrowful, American English",
+      "profiles": [
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-once-made-a-little-boat-concentration-talk",
+      "text": "I once made a little boat of bark and set it in the river. The wind caught it and brought it back to the very spot where I stood.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "m2",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-can-tell-the-lake-is-concentration-talk",
+      "text": "I can tell the lake is near with my eyes shut. Even when the water lies still you hear the little stones draw back down the shore.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "m2",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "there-was-a-long-silence-on-concentration-talk",
+      "text": "There was a long silence on the river once. Then somebody dipped a paddle on the far bank and I could hear every drop come off it.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "m2",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "about-twenty-five-minutes-fifty-cents-concentration-talk",
+      "text": "About twenty-five minutes. Fifty cents buys you two turns.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m2",
+        "m1",
+        "f2",
+        "f1"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "at-eight-in-the-morning-concentration-talk",
+      "text": "At eight in the morning.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m2",
+        "m1",
+        "f2",
+        "f1"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "at-the-booth-on-the-north-concentration-talk",
+      "text": "At the booth on the north side of the wheel. The south side is for coming out.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m2",
+        "m1",
+        "f2",
+        "f1"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "forty-cents-an-hour-if-someone-concentration-talk",
+      "text": "Forty cents an hour if someone in your party does the pushing.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m2",
+        "m1",
+        "f2",
+        "f1"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "seventy-five-cents-an-hour-with-concentration-talk",
+      "text": "Seventy-five cents an hour with a guide to push you.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m2",
+        "m1",
+        "f2",
+        "f1"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "you-may-stay-on-the-grounds-concentration-talk",
+      "text": "You may stay on the grounds until eleven tonight.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m2",
+        "m1",
+        "f2",
+        "f1"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-tried-to-draw-the-fair-smile-talk",
+      "text": "I tried to draw the fair. I ran out of paper before I got halfway down the Midway.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "c2",
+        "c1"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-like-the-rumble-of-a-smile-talk",
+      "text": "I like the rumble of a train going over my head. You can feel it right down to your toes.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "c2",
+        "c1"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "a-room-can-look-quite-clean-concentration-talk",
+      "text": "A room can look quite clean until the sun comes in low. Then every speck of dust puts on a little show.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "f1",
+        "f2",
+        "m1",
+        "m2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-had-a-letter-for-a-concentration-talk",
+      "text": "I had a letter for a house on Prairie Avenue. I walked the length of the front admiring the stone and went straight past the door.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "f1",
+        "m1",
+        "f2",
+        "m2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "an-extra-stroke-of-the-pen-concentration-talk",
+      "text": "An extra stroke of the pen can make a one into a seven. I like to read a figure back aloud before I put the book away.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "m2",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-tried-to-follow-a-wagon-smile-talk",
+      "text": "I tried to follow a wagon without stepping in the mud. I got three steps. On the fourth I lost a shoe.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "c2",
+        "c1"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-turned-it-over-theres-a-smile-talk",
+      "text": "I turned it over. There’s a line!",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "stand-still-long-enough-on-watch-concentration-talk",
+      "text": "Stand still long enough on watch and you learn to tell one footfall from another. I can hear a loose sole a good way off.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "m2",
+        "f1"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-tried-to-follow-a-wagon-sad-talk",
+      "text": "I tried to follow a wagon without stepping in the mud. I got three steps. On the fourth I lost a shoe.",
+      "delivery": "talk",
+      "emotion": "sad",
+      "direction": "Conversational, sorrowful, American English",
+      "profiles": [
+        "c2",
+        "c1"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "there-is-a-stretch-of-eighteenth-concentration-talk",
+      "text": "There is a stretch of Eighteenth Street where I always slow down. I like to see how a carriage gets through a doorway with inches to spare.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "f1",
+        "m1",
+        "f2",
+        "m2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "all-the-way-to-twenty-second-concentration-talk",
+      "text": "All the way to Twenty-second Street.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m2",
+        "f1",
+        "m1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "five-cents-on-the-elevated-that-concentration-talk",
+      "text": "Five cents on the elevated. That takes you from Congress Street to Jackson Park.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m2",
+        "f1",
+        "m1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "id-take-a-look-at-the-concentration-talk",
+      "text": "I’d take a look at the Pullman house. You can find it in the guidebook.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m2",
+        "f1",
+        "m1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "one-south-side-line-runs-along-concentration-talk",
+      "text": "One South Side line runs along both State Street and Wabash Avenue here in town.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m2",
+        "f1",
+        "m1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "watch-the-mouth-of-the-river-concentration-talk",
+      "text": "Watch the mouth of the river. Look for the little tug first, then see what she’s towing.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m2",
+        "f1",
+        "m1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-play-smile-talk",
+      "text": "I play!",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "a-customer-laid-down-a-nickel-laugh-talk",
+      "text": "A customer laid down a nickel and a button. I asked which one I ought to put in the till. She laughed and showed me the hole in her pocket.",
+      "delivery": "talk",
+      "emotion": "laugh",
+      "direction": "Conversational, amused, American English",
+      "profiles": [
+        "m2",
+        "f1",
+        "f2",
+        "m1"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-tend-a-stand-here-i-concentration-talk",
+      "text": "I tend a stand here. I like to call out the change as I count it.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m2",
+        "f1",
+        "f2",
+        "m1"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-go-over-the-harness-with-concentration-talk",
+      "text": "I go over the harness with my fingers. You can feel a weak place in a strap long before you can see it.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "m2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "when-i-have-two-bits-of-concentration-talk",
+      "text": "When I have two bits of cloth to match, I take them to the window. A poor light can make the worst match look perfect.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "f1",
+        "m1",
+        "f2",
+        "m2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-once-gave-directions-by-the-concentration-talk",
+      "text": "I once gave directions by the sound of a piano coming through a window. Of course the playing stopped the minute I pointed.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "f1",
+        "m1",
+        "m2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "somebody-asked-me-to-describe-the-concentration-talk",
+      "text": "Somebody asked me to describe the fair in a letter. So far I have filled one whole page with the colors.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m2",
+        "f1",
+        "m1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "the-moment-you-set-a-plate-concentration-talk",
+      "text": "The moment you set a plate down, somebody wants a different one. I like the quiet after the last dish is put away.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "f1",
+        "f2",
+        "m1",
+        "m2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-folded-my-plan-of-the-concentration-talk",
+      "text": "I folded my plan of the grounds so the place I meant to visit was on top. Now I need someone to tell me which way to hold it.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m2",
+        "f2",
+        "f1"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "when-the-sun-catches-the-white-concentration-talk",
+      "text": "When the sun catches the white buildings, I look down at their reflections in the water. There is a whole second fair in the basin.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m2",
+        "m1",
+        "f1"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-found-a-piece-of-driftwood-smile-talk",
+      "text": "I found a piece of driftwood shaped like a little canoe. I gave it a sail made of a leaf.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-meant-to-walk-across-to-concentration-talk",
+      "text": "I meant to walk across to the island. Then a rocket car went sailing over my head and I spent ten minutes wondering how the view looked from up there.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m2",
+        "m1",
+        "f2",
+        "f1"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-was-counting-the-cars-on-laugh-talk",
+      "text": "I was counting the cars on the elevated when a stranger asked for the way to the fair. I pointed straight up. We both laughed.",
+      "delivery": "talk",
+      "emotion": "laugh",
+      "direction": "Conversational, amused, American English",
+      "profiles": [
+        "m2",
+        "f2",
+        "m1"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-went-down-state-street-looking-concentration-talk",
+      "text": "I went down State Street looking for a friend in a straw hat. Every second person seemed to be wearing one.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "f1",
+        "m1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "there-is-a-great-deal-to-concentration-talk",
+      "text": "There is a great deal to see just standing by the river. I spent so long watching a little tug that I quite forgot the time.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m2",
+        "f1"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-tried-to-make-myself-heard-concentration-talk",
+      "text": "I tried to make myself heard above the men calling out on the Midway. In the end I waved a folded program and my friends spotted me right away.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m2",
+        "f2",
+        "f1",
+        "m1"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-made-a-game-of-finding-smile-talk",
+      "text": "I made a game of finding the biggest door on the street. The horses have us all beaten.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "a-man-asked-me-to-find-laugh-talk",
+      "text": "A man asked me to find his party. “A lady in a white dress,” he said. We looked out over the court together. He began to laugh.",
+      "delivery": "talk",
+      "emotion": "laugh",
+      "direction": "Conversational, amused, American English",
+      "profiles": [
+        "m2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-push-a-rolling-chair-and-concentration-talk",
+      "text": "I push a rolling chair and guide the passenger round the grounds. Which sights did you come to see?",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-thought-the-fair-would-fit-concentration-talk",
+      "text": "I thought the fair would fit into a day. I spent half an hour just watching the other visitors by the Grand Basin.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "f2",
+        "m2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "im-with-the-columbian-guard-youll-concentration-talk",
+      "text": "I’m with the Columbian Guard. You’ll know us by the light blue.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "one-lady-asked-me-to-turn-concentration-talk",
+      "text": "One lady asked me to turn her chair round by the water. I was halfway through naming the buildings before I saw what she wanted. A minute to sit and watch the ripples.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-save-the-little-offcuts-a-concentration-talk",
+      "text": "I save the little offcuts. A scrap of wood under a short leg can make a whole table sit still.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "m2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "a-little-fellow-counted-out-the-concentration-talk",
+      "text": "A little fellow counted out the change for his whole family. He had to start twice, but he got it right to the penny.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "f1",
+        "f2",
+        "m1",
+        "m2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-sell-tickets-have-your-money-concentration-talk",
+      "text": "I sell tickets. Have your money ready, please, so the next party can get through.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "f1",
+        "f2",
+        "m1",
+        "m2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "the-smell-of-fresh-ink-clings-concentration-talk",
+      "text": "The smell of fresh ink clings to everything. I found the print of my thumb on a clean collar once.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "m2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "ive-got-a-stone-want-to-smile-talk",
+      "text": "I’ve got a stone. Want to see?",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-found-it-a-little-stone-smile-talk",
+      "text": "I found it! A little stone!",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "this-is-my-best-stone-smile-talk",
+      "text": "This is my best stone.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-found-a-stone-look-smile-talk",
+      "text": "I found a stone. Look!",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-once-called-out-this-way-concentration-talk",
+      "text": "I once called out “This way!” and a whole party turned round. One fellow walked backwards so he could finish looking at the Sky Ride.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "m2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-wanted-to-ride-in-a-smile-talk",
+      "text": "I wanted to ride in a rocket car. Then I saw how high up the cables were. I think I want to watch one go across first.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "c2",
+        "c1"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "im-an-usher-i-try-to-concentration-talk",
+      "text": "I’m an usher. I try to keep a clear way for the people coming out.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "m2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-play-concentration-talk",
+      "text": "I play!",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "c2",
+        "c1"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-like-to-watch-the-faces-concentration-talk",
+      "text": "I like to watch the faces coming off a ride. The ones who looked the most doubtful at the start are often the first to ask for another turn.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m2",
+        "m1"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-wait-on-tables-you-learn-concentration-talk",
+      "text": "I wait on tables. You learn to keep one eye on the door and one on the coffee cups.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "m2",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-work-on-one-of-the-concentration-talk",
+      "text": "I work on one of the rides. Watch for the signal before you step up.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m2",
+        "m1"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "im-one-of-the-fair-police-concentration-talk",
+      "text": "I’m one of the fair police. If you get separated, it helps to have a meeting place picked out.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "three-friends-promised-to-meet-at-concentration-talk",
+      "text": "Three friends promised to meet at the Sky Ride. One waited on the mainland, the others on the island. Always say which tower!",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "two-parties-sat-down-at-once-concentration-talk",
+      "text": "Two parties sat down at once and every last one of them wanted a glass of water. I could have used a third arm.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "m2",
+        "f1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-like-a-tool-with-a-concentration-talk",
+      "text": "I like a tool with a worn handle. Pick it up and your hand falls just where the last fellow kept his.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "m2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "ah-concentration-talk",
+      "text": "Ah!",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "ah-sad-talk",
+      "text": "Ah!",
+      "delivery": "talk",
+      "emotion": "sad",
+      "direction": "Conversational, sorrowful, American English",
+      "profiles": [
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "ive-got-a-stone-want-to-sad-talk",
+      "text": "I’ve got a stone. Want to see?",
+      "delivery": "talk",
+      "emotion": "sad",
+      "direction": "Conversational, sorrowful, American English",
+      "profiles": [
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-found-a-stone-look-sad-talk",
+      "text": "I found a stone. Look!",
+      "delivery": "talk",
+      "emotion": "sad",
+      "direction": "Conversational, sorrowful, American English",
+      "profiles": [
+        "c2",
+        "c1"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-found-it-a-little-stone-sad-talk",
+      "text": "I found it! A little stone!",
+      "delivery": "talk",
+      "emotion": "sad",
+      "direction": "Conversational, sorrowful, American English",
+      "profiles": [
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "this-is-my-best-stone-sad-talk",
+      "text": "This is my best stone.",
+      "delivery": "talk",
+      "emotion": "sad",
+      "direction": "Conversational, sorrowful, American English",
+      "profiles": [
+        "c2",
+        "c1"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "i-gave-a-visitor-directions-to-concentration-talk",
+      "text": "I gave a visitor directions to the island. Before I finished, he had turned his map a full circle. We started over, facing the water.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "im-a-guide-pick-a-place-concentration-talk",
+      "text": "I’m a guide. Pick a place you want to see first and we’ll find it on the plan.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "a-pupil-once-asked-me-how-concentration-talk",
+      "text": "A pupil once asked me how many grains of chalk it took to write a word. That kept us both thinking.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "f1",
+        "m1",
+        "m2",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "people-ask-the-way-most-often-concentration-talk",
+      "text": "People ask the way most often just as they come in sight of the place. It is a pleasure to turn them round and point.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "m2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "people-have-a-habit-of-putting-concentration-talk",
+      "text": "People have a habit of putting tickets in the safest possible pocket. Then they have to remember which pocket that was.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "profiles": [
+        "m1",
+        "m2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "just-someone-passing-through-what-can-smile-talk",
+      "text": "Just someone passing through. What can I do for you?",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "c1",
+        "c2",
+        "m2",
+        "f1",
+        "m1",
+        "f2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    },
+    {
+      "id": "me-smile-talk",
+      "text": "Me!",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "profiles": [
+        "c1",
+        "c2"
+      ],
+      "unseeded": true,
+      "kbps": 64
+    }
+  ]
+}

@@ -71,11 +71,11 @@ export function createNearbyMenu({ targets, show, leave, origin, attend = () => 
     },
     /** A role card (an unnamed figure's) is read as a page of the menu; `actor`, the figure it
      *  is for, so a click on them again puts it away (Kevin 2026-12-11). */
-    role(card, actor = null) {
+    role(card, actor = null, rows = () => []) {
       if (!card) return;
       if (!pages.length) start();
       push({ id: 'role', actor, title: card.title, paragraphs: [card.description, card.basis, card.fallbackBasis, card.wardrobeBasis].filter(Boolean),
-        note: [card.scene, 'Reconstructed role'].filter(Boolean).join(' · '), rows: () => [] });
+        note: [card.scene, 'Reconstructed role'].filter(Boolean).join(' · '), rows });
     },
     choose(row, { turn = true } = {}) {
       const page = pages.at(-1);

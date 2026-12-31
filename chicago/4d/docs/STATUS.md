@@ -1,3 +1,11 @@
+## Talking with people in the street
+
+Talk now opens a live exchange in all seven scenes. The Pack keeps clues, witnesses and returns by district. The Sauganash Hotel example exercises directions to the Forks, a folded-paper puzzle and a request to carry goods. [Street conversations](PEOPLE-ENCOUNTERS.md) describes the library, the optional local speech service and the tests.
+
+Local Chromium on a Mac completed the 1835 exchange and accepted the job at 1280 and 390 px. The smaller run emulated touch. All 1,004 clips played with measurable audio and mouth animation at both widths. The static survey exercises 8,966 speaker cases across the seven scenes. A separate test assigns a playback path to 8,678 speaker rows, including 349 without a street mapping. These are assignments to shared voices. The tests do not establish the historical sound or identity of any speaker.
+
+Verification still needed includes physical phones, the production media origin, language and cultural review, sustained crowd performance and every individual transition between work and conversation. The dialogue is scripted. Typed questions use local rules and the game records. See L-people-encounters for the reconstruction limits.
+
 ## Overheard voices (T-4805, T-4806)
 
 Six fictional voices are attached to outdoor free-roam starts, one per year. In local Chromium, all six recordings produced a signal through Effects at 1280 and 390 px. The largest decoded clip used 737,280 bytes. The phone check uses emulation. Physical handset listening and full-scene timing remain unverified.

@@ -13,6 +13,7 @@
 import { t } from '../strings/index.js';
 import '../strings/pack.js';
 import { pack as pagePack, ITEMS, itemsOf, itemWords } from '../pack-items.js';
+import { journalFor, nextStep } from '../encounter-journal.js';
 import { dayWords } from '../met-found-view.js';
 
 const sceneId = (ctx) => String(ctx?.scene?.id ?? ctx?.scene?.target_date?.slice(0, 4) ?? '');
@@ -92,6 +93,7 @@ export function createPackView(el, ctx = {}, { store = pagePack } = {}) {
     const y = sceneId(context);
     const ids = itemsOf(y);
     const held = store.held(y);
+    const encounters = journal.people().filter(p => p.clue || p.item).reverse();
     intro.textContent = ids.length ? t('pack.intro', { year: y }) : t('pack.none', { year: y.slice(0, 4) });
     list.replaceChildren(...held.map(({ id, d, from }) => {
       const words = itemWords(id);
@@ -119,7 +121,23 @@ export function createPackView(el, ctx = {}, { store = pagePack } = {}) {
       }
       return card;
     }));
-    if (ids.length && !held.length) list.append(make(doc, 'p', 'nav-sub pk-empty', t('pack.empty', { year: y })));
+    if (encounters.length) {
+      intro.textContent = 'Objects and clues from conversations · ' + y.slice(0, 4) + ' · Reconstructed';
+      for (const p of encounters) {
+        const card = make(doc, 'article', 'pk-item');
+        card.dataset.item = (p.item ?? p.clue).id;
+        card.append(make(doc, 'h3', 'nav-label pk-title', p.item?.label ?? 'Clue'),
+          make(doc, 'p', 'nav-sub pk-about', p.name + ' · ' + (p.clue ?? p.item).label),
+          make(doc, 'p', 'nav-sub pk-got', nextStep(p)));
+        if (p.witness) card.append(make(doc, 'p', 'nav-sub', '“' + p.item.reply + '” — ' + p.witness.name));
+        const api = context.api;
+        if (!p.complete && api?.placedInTown?.(p.id) && api?.findPerson) {
+          card.append(key('Find ' + p.name, 'pk-use', () => { void api.findPerson(p.id); }));
+        }
+        list.append(card);
+      }
+    }
+    if (ids.length && !held.length && !encounters.length) list.append(make(doc, 'p', 'nav-sub pk-empty', t('pack.empty', { year: y })));
     const left = ids.filter((id) => !held.some((h) => h.id === id));
     still.replaceChildren();
     still.hidden = !left.length;
@@ -134,16 +152,29 @@ export function createPackView(el, ctx = {}, { store = pagePack } = {}) {
       }
       still.append(ul);
     }
-    const error = store.error;
-    status.textContent = said || (error ? t(`pack.error.${error}`) : t('pack.privacy'));
+    const messages = [said];
+    if (store.error) messages.push(t(`pack.error.${store.error}`));
+    if (journal.error) messages.push(t(`pack.journal.${journal.error}`));
+    status.textContent = messages.filter(Boolean).join(' ') || t('pack.privacy');
   }
 
+  let journal = journalFor(sceneId(context));
+  let offJournal = journal.subscribe(paint);
   const off = store.subscribe?.(() => paint());
   paint();
   return {
     el, paint,
-    refresh(c) { context = c ?? context; paint(); },
-    destroy() { off?.(); },
+    refresh(c) {
+      context = c ?? context;
+      const next = journalFor(sceneId(context));
+      if (next !== journal) {
+        offJournal();
+        journal = next;
+        offJournal = journal.subscribe(paint);
+      }
+      paint();
+    },
+    destroy() { offJournal(); off?.(); },
   };
 }
 

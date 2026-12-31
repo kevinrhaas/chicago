@@ -576,6 +576,9 @@ export const TASK_EASE_S = 0.7;
 const TASK_Q = new THREE.Quaternion(), TASK_A = new THREE.Vector3(), TASK_P = new THREE.Vector3(), TASK_F = new THREE.Vector3();
 // T-3553: how far the pail's bail lies under its origin (task-props.js pail), so a hanging pail's bail goes through the fist.
 const PAIL_BAIL = 0.02;
+// A child's errand uses a smaller basket. The GLB has its own limb
+// lengths before an instance scales it. Measure that rig as taskPose does.
+const basketFit = actor => Math.min(1, (actor.life?.dims?.hipY ?? 0.94) / 0.94);
 // T-3553: how far down a haul's stoop (haulDepth) a pail is on the ground rather than in the fist.
 const PAIL_DOWN = 0.97;
 const TASK_V = new THREE.Vector3(), TASK_V2 = new THREE.Vector3(), TASK_V3 = new THREE.Vector3(), TASK_Q2 = new THREE.Quaternion(), TASK_M1 = new THREE.Matrix4();
@@ -1433,7 +1436,7 @@ export class HumanActor {
     if (!s) return;
     for (const g of [...Object.values(s.tools), ...s.props, s.item, s.rope]) g?.removeFromParent();
     for (const p of s.piles ?? []) p.pile.group.removeFromParent();
-    s.rope = null;
+    s.rope = null; s.basketPush = null;
     s.tools = {}; s.props = []; s.piles = []; s.item = null; s.haul = null; s.propAt = null; s.lastHead = null;
     if (s.posed) { this.actions?.hold?.(null); s.posed = false; }
   }
@@ -1732,6 +1735,7 @@ export class HumanActor {
     // T-4307: each hand's handle as drawn, so its fist closes on it (human-actions.js `girth`).
     const kit = (this.dressed && T.skirt?.tool) || T.tool || {};
     const girth = { r: TOOL_GIRTH[kit.r] ?? null, l: TOOL_GIRTH[kit.l] ?? null };
+    if (kit.r === 'basket') girth.r *= basketFit(this);
     if (keys?.line) {
       // Taken up from the carry: the head brought from beside the foot to where the work puts it and
       // the upper hand from the carry to its place, both hands on the handle all the while.
@@ -1765,13 +1769,17 @@ export class HumanActor {
     }
     // The hold a tool is carried in, where the work is not being done.
     let carry = walkHands(s.kind, { skirt: !!this.dressed });
-    // A pail held out from the skirt as far as it has to be (placeTaskThings).
-    const pp = T.haul === 'pail' ? s.pailPush : null;
+    // A plumb pail or basket held clear of the skirt (placeTaskThings).
+    const pp = T.haul === 'pail' ? s.pailPush : s.kind === 'basket' ? s.basketPush : null;
     if (carry?.r && pp?.m > 0) {
       // The arm swung out from the shoulder like a pendulum, its length kept: the fist rises as it goes out.
-      const [ax, ay, az] = carry.r.at, x = ax + pp.x * pp.m, z = az + pp.z * pp.m;
-      const y = -Math.sqrt(Math.max(0.04, ax * ax + ay * ay + az * az - x * x - z * z));
-      carry = { ...carry, r: { ...carry.r, at: [x, y, z] } };
+      const clear = key => {
+        const [ax, ay, az] = key.at, x = ax + pp.x * pp.m, z = az + pp.z * pp.m;
+        const y = -Math.sqrt(Math.max(0.04, ax * ax + ay * ay + az * az - x * x - z * z));
+        return { ...key, at: [x, y, z] };
+      };
+      carry = { ...carry, r: clear(carry.r) };
+      if (s.kind === 'basket' && out.r) out.r = clear(out.r);
     }
     if (carry && !T.haul) { out.hold = { ...carry, girth }; out.holdW = 1 - (keys?.line ? out.w : at); }
     // T-4317 (H32): the hand that carries a long tool much as it lies at the work (upright at a
@@ -2129,13 +2137,19 @@ export class HumanActor {
     let need = -Infinity;
     const any = this.clothDepths(g, kind, (p, d, out) => { if (d > need) { need = d; CLOTH_DIR.copy(out); } });
     if (!any) need = -Infinity;
+    // Reserve one frame of travel for the hand as it brings the basket in.
+    if (kind === 'basket') need += SKIRT_KEEP_M;
     if (need > 0) {
       const [x, z] = this.figureDir(CLOTH_DIR);
       // The way out eased round, so a box held before the body is not thrown from side to side.
       const w = st.m > 0 ? 0.3 : 1, nx = st.x + (x - st.x) * w, nz = st.z + (z - st.z) * w, m = Math.hypot(nx, nz) || 1;
       st.x = nx / m; st.z = nz / m;
     }
-    st.m = easePush(st.m, need, dt, max);
+    // A plumb basket rises as the arm swings out. Especially at 15 Hz,
+    // releasing more than the cloth margin in one frame makes the rim
+    // bounce back into the skirt and out again on alternate frames.
+    const relax = kind === 'basket' ? Math.min(dt, SKIRT_KEEP_M / SKIRT_LET_GO) : dt;
+    st.m = easePush(st.m, need, relax, max);
   }
 
   /**
@@ -2367,19 +2381,20 @@ export class HumanActor {
         this.flexBroom(g, null, dt);
         continue;
       }
-      if (kind === 'pail') {
-        // A pail hangs plumb from the fist by its bail, whatever the wrist does; set down, it stands.
-        if (!s.pailAt) s.pailHang = f.pos.clone();
+      if (kind === 'pail' || kind === 'basket') {
+        // Both hang plumb by their bails. Only a pail can be set down.
+        const pail = kind === 'pail';
+        if (pail && !s.pailAt) s.pailHang = f.pos.clone();
         const o = this.spotPoint(0, 0, 0);
         // T-3553: its bail along the fist's own grip, level (it hung fore and aft across a fist that held
         // it another way, the bail outside the fingers), and up through the fist's middle, not under it.
         const bail = TASK_F.copy(f.a).setY(0);
         if (bail.lengthSq() < 0.04) bail.copy(this.spotPoint(0, 0, 1)).sub(o).setY(0);
         bail.normalize();
-        placeTool(g, { pos: s.pailAt && s.pailDown ? s.pailAt : TASK_V.copy(f.pos).addScaledVector(TASK_A.set(0, 1, 0), PAIL_BAIL * k), a: TASK_A.set(0, 1, 0), f: bail,
-          p: TASK_P.copy(TASK_A).cross(bail), scale: k });
-        // Held out from the skirt: the arm goes out as far as the pail has to (taskHands).
-        this.keepThingOut(g, kind, 'pailPush', SKIRT_MAX.pail, dt);
+        const up = TASK_A.set(0, 1, 0);
+        const pos = !pail ? f.pos : s.pailAt && s.pailDown ? s.pailAt : TASK_V.copy(f.pos).addScaledVector(up, PAIL_BAIL * k);
+        placeTool(g, { pos, a: up, f: bail, p: TASK_P.copy(up).cross(bail), scale: pail ? k : k * basketFit(this) });
+        this.keepThingOut(g, kind, pail ? 'pailPush' : 'basketPush', SKIRT_MAX.pail, dt);
         continue;
       }
       const grip = this.taskGrip(f, side, hands);
@@ -3503,7 +3518,7 @@ export class HumanActor {
   /** T-3443: in the house (not drawn, picked or met) or back out on its step. */
   setIndoors(on) {
     this.indoors = !!on;
-    if (this.indoors) { this.root.visible = false; this.inRange = false; }
+    if (this.indoors) { this.conversation?.end(); this.conversation = null; this.root.visible = false; this.inRange = false; }
     else this.recheck = 0;
     return this.indoors;
   }
@@ -3888,14 +3903,18 @@ export class HumanActor {
         gait.apply(clipDt, g); this.carried = null; g.carried = null;
       }
       this.animTurned = 0;
+      // Only the person being addressed has a performance. Read it once
+      // before the gaze, the face and the hands to keep all on the same beat.
+      const reply = this.conversation?.advance(clipDt) ?? null;
       // Life rides the clip's own clock, so a held clip holds it too.
       if (this.life?.bound && !b.oneShot) {
         const l = P.life; l.state = this.state; l.root = this.root; l.viewer = cameraPosition; l.gait = gait; l.posture = this.posture;
         // T-4560. An authored idle has motion of its own. Leave room for
         // fixed grips and planted wrists when adding shoulder movement.
         l.naturalStanding = naturalStanding;
+        l.reply = reply;
         l.basket = !!this.actions?.basket;
-        l.busy = !!(this.taskState?.kind || (this.actions?.carrying && !l.basket) || this.actions?.held || this.posture?.w || this.posture?.frame?.w);
+        l.busy = !!((reply && this.handsOn) || this.taskState?.kind || (this.actions?.carrying && !l.basket) || this.actions?.held || this.posture?.w || this.posture?.frame?.w);
         l.lead = this.path ? this.turnLead ?? 0 : 0;
         // T-4314: how fast it is turning (turnStep), for the lean into a corner.
         l.turnRate = this.turnAt != null && this.clock - this.turnAt < 0.1 ? this.turnV ?? 0 : 0;
@@ -3920,6 +3939,7 @@ export class HumanActor {
         // T-3553: kneeling or seated, the hands reach from where the body is, and leave their standing poses.
         const posed = this.posture ? (this.posture.frame ? this.posture.frame.w : this.posture.w) : 0;
         const h = P.hands; h.state = this.state; h.root = this.root; h.viewer = cameraPosition; h.gait = gait; h.sink = this.life?.sink ?? 0; h.posed = posed;
+        h.reply = reply;
         h.plant = this.planted(); h.task = this.taskHands();
         h.cloth = this.skirt?.bound && this.distance < CLOTH_HANDS_M * pixelScale ? this.skirt.depth : null; h.grasp = this.distance < CLOTH_HANDS_M * pixelScale;
         // T-4718: sat on a seat in a skirt, the free hands rest on the lap (human-actions.js LAP_HANDS).
@@ -3983,6 +4003,7 @@ export class HumanActor {
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
+    this.conversation?.end(); this.conversation = null;
     this.emotion.dispose();
     this.dropTaskThings();
     this.hairBudget?.unregister(this);

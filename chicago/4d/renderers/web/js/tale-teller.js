@@ -72,7 +72,7 @@ export function createTaleTeller({ interactions, scene, base, date = () => null,
     find: (id) => { card.close(); find(id); },
     another: () => { if (asked) void tell(asked); },
     closed: hush,
-    readFull: String(scene) === '1904',
+    readFull: true,
     said,
   });
   const asks = createAsks({ scene, load: () => tales.load(), date, ...(storage !== undefined ? { storage } : {}) });
@@ -81,6 +81,7 @@ export function createTaleTeller({ interactions, scene, base, date = () => null,
     answered: (pid, askId) => asks.asked(pid, askId),
     closed: hush,
     record,
+    quiet: () => voice()?.stop?.(),
     said,
   });
   async function tell(thing) {

@@ -207,24 +207,8 @@ export const TASKS = Object.freeze({
   split: {
     cycle: 2.6, label: 'splitting wood', tool: { r: 'axe' }, props: [['block', 0.95, 0, 0]],
     body: (u, d) => standing(d, { tip: 6 + 16 * pulse(u, 0.5, 0.2), stance: 0.34, look: -20 }),
-    hands: (u) => keyed(u, [
-      [0, R([0.14, -0.58, 0.34], [0, -0.52, 0.85], [1, 0, 0], [-0.9, -0.4, 0.1]), { fore: -0.1 }],
-      [0.3, R([0.16, 0.18, -0.02], [0, 0.55, -0.84], [1, 0, 0], [-0.7, 0.4, -0.3]), { fore: -0.1 }],
-      [0.4, R([0.16, 0.26, 0.04], [0, 0.85, -0.5], [1, 0, 0], [-0.7, 0.5, -0.2]), { fore: -0.1 }],
-      [0.5, R([0.14, -0.5, 0.42], [0, -0.6, 0.8], [1, 0, 0], [-0.9, -0.3, 0.2]), { fore: -0.1 }],
-      [1, R([0.14, -0.58, 0.34], [0, -0.52, 0.85], [1, 0, 0], [-0.9, -0.4, 0.1]), { fore: -0.1 }],
-    ]),
-    // T-3553: in a full skirt the axe rests on the block and comes down to it with the hands further
-    // out before her, so its handle stays clear of the skirt.
-    skirt: {
-      hands: (u) => keyed(u, [
-        [0, R([0.14, -0.5, 0.46], [0, -0.52, 0.85], [1, 0, 0], [-0.9, -0.4, 0.1]), { fore: -0.1 }],
-        [0.3, R([0.16, 0.18, -0.02], [0, 0.55, -0.84], [1, 0, 0], [-0.7, 0.4, -0.3]), { fore: -0.1 }],
-        [0.4, R([0.16, 0.26, 0.04], [0, 0.85, -0.5], [1, 0, 0], [-0.7, 0.5, -0.2]), { fore: -0.1 }],
-        [0.5, R([0.14, -0.44, 0.52], [0, -0.6, 0.8], [1, 0, 0], [-0.9, -0.3, 0.2]), { fore: -0.1 }],
-        [1, R([0.14, -0.5, 0.46], [0, -0.52, 0.85], [1, 0, 0], [-0.9, -0.4, 0.1]), { fore: -0.1 }],
-      ]),
-    },
+    hands: (u, own, site, d) => axeStroke(u, own, d, false),
+    skirt: { hands: (u, own, site, d) => axeStroke(u, own, d, true) },
   },
   // T-4317 (H32): a smith before his shop "cooling a piece in the trough" (Mirandeau, 1812): the
   // piece held in the tongs before him and looked at, plunged into the slack trough at his side and
@@ -664,13 +648,14 @@ export const TASKS = Object.freeze({
         r: R([0.06 + 0.04 * k, 0.12 + 0.03 * Math.abs(k), 0.3], [0.1, 0.98, 0.1], [0, 0, 1], [-0.9, -0.2, -0.3]) };
     },
   },
-  // A pedlar with his basket on his arm, holding out his wares to a customer.
+  // Carry at the right side, then hold the wares out to a customer.
+  // Counter the 6 degree forward lean at work so the grip stays level.
   basket: {
     cycle: 4.0, label: 'peddling', tool: { r: 'basket' }, carry: true,
     body: (u, d) => standing(d, { tip: 6, stance: 0.2, look: -10 }),
     hands: (u) => {
       const k = pulse(u, 0.5, 0.35);
-      return { r: R(mix([0.06, -0.52, 0.2], [0.1, -0.4, 0.38], k), [0, 0.15, 1], [1, 0, 0], [-0.7, -0.3, -0.6]) };
+      return { r: R(mix([-0.187, -0.52, 0.2], [-0.084, -0.4, 0.45], k), [0, 0.105, 1], [1, 0, 0], [-0.7, -0.3, -0.6]) };
     },
   },
   // Beating a rug hung over a trestle in the yard: the beater swung up over the shoulder and down
@@ -810,6 +795,26 @@ function pull(u, off, ground, up) {
   const k = pulse(u, (0.55 + off) % 1, 0.28);
   return H(mix(ground, up, k));
 }
+// An axe travels an arc in front of the worker. Mixing near-opposed
+// shaft vectors took the handle through the face in a single frame.
+// Ease the inclination instead. Keep both fists ahead of the hat brim
+// as the shaft goes upright, with extra room below for a full skirt.
+function axeStroke(u, own, d, skirt) {
+  const rise = smooth(u / .28) - smooth((u - .33) / .17);
+  const down = pulse(u, .5, .2);
+  // The block has a fixed height. Pitch a shorter worker's stroke up
+  // by the hip-height difference over the axe's 0.8 m length. Counter
+  // the individual's extra forward tip applied by taskPose below.
+  const hip = skirt ? .85 : .93;
+  const contact = (skirt ? -2 : -1) + Math.atan2(hip - (d?.hipY ?? hip), .8) * 180 / Math.PI;
+  const angle = (lerp(lerp(-17, contact, down), 114, rise) + (own?.tip ?? 0) * .5) * Math.PI / 180;
+  const at = [.14, lerp(skirt ? -.44 : -.5, .32, rise),
+    lerp(skirt ? .48 : .44, .36, rise) + .22 * rise * (1 - rise)];
+  const right = R(at, [0, Math.sin(angle), Math.cos(angle)], [1, 0, 0],
+    [-.88, lerp(-.4, .08, rise), lerp(-.14, -.35, rise)]);
+  return { r: right, l: { fore: -.1 } };
+}
+
 /** The hands between keys [u, r, l], eased. */
 function keyed(u, keys) {
   let i = 0;
@@ -883,7 +888,7 @@ export const CARRY_HOLDS = Object.freeze({
   shovel: { r: R([0.02, -0.56, 0.1], [0.05, 0.96, -0.26], [1, 0, 0], [-0.9, -0.3, -0.3]), slide: 0.55 },
   handsaw: { r: R([0.02, -0.6, 0.06], [0, -0.3, 0.95], [1, 0, 0], [-0.9, -0.3, -0.3]), slide: 0 },
   hammer: { r: R([0.02, -0.6, 0.06], [0, -0.96, 0.26], [1, 0, 0], [-0.9, -0.3, -0.3]), slide: 0 },
-  basket: { r: R([0.04, -0.52, 0.18], [0, 0.15, 1], [1, 0, 0], [-0.7, -0.3, -0.6]), slide: 0 },
+  basket: { r: R([-0.187, -0.52, 0.18], [0, 0, 1], [1, 0, 0], [-0.7, -0.3, -0.6]), slide: 0 },
   beater: { r: R([0.02, -0.6, 0.06], [0, -0.96, 0.26], [1, 0, 0], [-0.9, -0.3, -0.3]), slide: 0 },
   // T-4023: the hod stays on the shoulder between the pile and the wall, the hand on its pole.
   hod: { r: R([0.0, -0.12, 0.3], [0, 0.83, -0.555], [1, 0, 0], [-0.5, -0.8, -0.2]), slide: 0 },
@@ -1059,7 +1064,7 @@ export function taskPose(kind, time, own = taskOwn('human'), dims = DIMS, { u: a
   let body = T.body ? T.body(u, d, own, low, site) : null;
   if (body) body = { side: 'r', spread: 0, lean: 0, look: 0, ...body, tip: (body.tip ?? 0) + own.tip * 0.5, w: 1,
     hands: { a: body.hands?.a ?? null, b: body.hands?.b ?? null } };
-  return { u, body, hands: T.hands ? T.hands(u, own, site) : null };
+  return { u, body, hands: T.hands ? T.hands(u, own, site, d) : null };
 }
 
 /** T-4390: whether the tool in hand `side` is there at `u` of the cycle (a ticket until the buyer has it). */

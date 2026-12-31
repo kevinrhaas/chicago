@@ -23,4 +23,6 @@ export const APPS = [home, jaunts, goto, roam, inspect, people, map, logbook, pa
 
 // The arrival and in-town rails show the same choices, even before the visitor
 // picks up anything. A spent fare still belongs on the fair’s Still to find list.
-export const appsForScene = scene => itemsOf(scene).length ? APPS : APPS.filter(app => app.id !== 'pack');
+// These districts have conversation clues even though they have no catalogue sellers.
+export const appsForScene = scene => (itemsOf(scene).length || ['1812', '1893_downtown', '1933'].includes(String(scene)))
+  ? APPS : APPS.filter(app => app.id !== 'pack');

@@ -1031,7 +1031,7 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
      * naturalStanding identifies idle_natural_v1. busy keeps the shoulders
      * steady for a task, a grasp or a planted hand.
      */
-    apply(dt, { state = 'standing', root = null, viewer = null, gait = null, posture = null, lead = 0, turnRate = 0, naturalStanding = false, busy = false, basket = false } = {}) {
+    apply(dt, { state = 'standing', root = null, viewer = null, gait = null, posture = null, lead = 0, turnRate = 0, naturalStanding = false, busy = false, basket = false, reply = null } = {}) {
       if (!bound) return;
       // T-3553: a held posture ({ kind, w }), and how much of a lifeless stillness it asks.
       const pose = posture?.frame && posture.frame.w > 0 ? { def: { frame: posture.frame }, w: clamp(posture.frame.w, 0, 1) }
@@ -1062,13 +1062,19 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
       lookedAtVisitor += dt;
       rebase();
 
-      // Where the visitor (or the thing attended to) is, in the figure's frame: the root
-      // turns only about up, so undo its yaw instead of inverting a matrix.
+      // Upright work leaves room for a glance. Keep the eyes on the job
+      // when bent to lift, swinging a tool or rising through a motion.
+      const work = posture?.task && pose?.def.frame;
+      const lookUp = reply?.look && work && Math.abs(work.tip) <= 12 && Math.abs(work.look) <= 15;
+      // An upright task can still tip the root slightly. Undo that tip
+      // as well as heading when looking up from a load.
       const drop = pose?.def.planted ? Math.max(0, hipY0 - hipIn(pose.def)) * pose.w : 0;
       lastRoot = root; lastDrop = drop;
       const toFigure = (p) => {
         if (!root || !p) return null;
-        v.copy(p).sub(root.position).applyAxisAngle(THREE.Object3D.DEFAULT_UP, -root.rotation.y);
+        v.copy(p).sub(root.position);
+        if (lookUp) v.applyQuaternion(qa.copy(root.quaternion).invert());
+        else v.applyAxisAngle(THREE.Object3D.DEFAULT_UP, -root.rotation.y);
         v.sub(gazeOrigin);
         v.y += drop;
         const dist = v.length();
@@ -1079,7 +1085,15 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
       lookAge += dt;
       if (pending !== undefined && lookAge >= GAZE.dwell_s) life.attend(pending?.point ?? null, pending?.left ?? 0, pending?.of);
       if (attention?.of && attention.of !== life) attention.of.eyePoint(attention.point);
-      const attended = attention ? toFigure(attention.point) : null;
+      // The eye already follows the moving viewer. Give it precedence
+      // during a direct exchange, with deliberate breaks on phrase edges.
+      // Keep other attention requests intact while their timers run down.
+      const direct = reply?.look && seen && !walking && !pose?.def.root && (!pose?.def.frame || lookUp);
+      const attended = direct ? seen : attention ? toFigure(attention.point) : null;
+      if (direct && Math.abs(seen.yaw) < 105 * DEG) {
+        attended.yaw = seen.yaw * (1 - reply.indicate) + reply.yaw * DEG;
+        attended.pitch += reply.pitch * DEG;
+      }
       if (attended) { lastSeen.yaw = clamp(attended.yaw, -85 * DEG, 85 * DEG); lastSeen.pitch = clamp(attended.pitch, -30 * DEG, GAZE.up_deg * DEG); }
 
       // Gaze: a hold, then somewhere new to look.
@@ -1134,12 +1148,13 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
         eyeYaw = gaze.eyeYaw.x = ey0 + (eyeYaw - ey0) * k; eyePitch = gaze.eyePitch.x = ep0 + (eyePitch - ep0) * k;
         gaze.eyeYaw.v = (eyeYaw - ey0) / dt; gaze.eyePitch.v = (eyePitch - ep0) / dt;
       }
-      const tracking = follow && Math.abs(follow.yaw) <= 85 * DEG && !pose?.def.root && !pose?.def.frame;
+      const tracking = follow && Math.abs(follow.yaw) <= 85 * DEG && !pose?.def.root && (!pose?.def.frame || direct);
       const blend = spring(gaze.tracking, tracking ? 1 : 0, 20, dt);
       const inverseRange = spring(gaze.inverseRange, tracking ? 1 / Math.max(.35, follow.dist) : 0, 20, dt);
       // Turn the chin up from a seated or kneeling lean when attending to
       // someone. Otherwise the eyes can hit their upper stop during a nod.
-      const posturePitch = pose?.def.planted ? (pose.def.lean + pose.def.look) * DEG * pose.w * blend : 0;
+      const posturePitch = pose?.def.planted ? (pose.def.lean + pose.def.look) * DEG * pose.w * blend
+        : work && reply ? ((work.lean ?? 0) + (work.look ?? 0)) * DEG * pose.w * blend : 0;
       // The neck follows a glance without turning the nose all the way to
       // the target. Small shifts stay mostly in the eyes as the head catches up.
       // T-4298, round 9: the eyes' share of a turn is at most half their own range that way (an
@@ -1149,7 +1164,8 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
       const headYaw = spring(gaze.yaw, ty - share, (walking ? 5 : 4.2) * (1 + Math.min(HEAD_CATCH.most, eyeShort / HEAD_CATCH.per)), dt);
       // T-4298, round 11: looking down, the eyes take most of it (EYE_DOWN).
       const headPitch = spring(gaze.pitch, tp - eyeShareOf(tp), walking ? 5 : 4.2, dt);
-      const wide = walking ? 45 : 30;
+      // Point with the chin. Turning the chest would pull a load sideways.
+      const wide = work && direct ? 90 : walking ? 45 : 30;
       const torso = spring(gaze.torso, Math.abs(ty) > wide * DEG ? (ty - Math.sign(ty) * wide * DEG) * 0.5 : 0, 2.4, dt);
 
       const shifting = mode.weight && !busy;
@@ -1272,8 +1288,11 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
       const bank = Math.atan2(vNow * fin(turnRate) * DEG, 9.81) / DEG * MOMENTUM.roll;
       const mRoll = spring(momRoll, gw * clamp(bank, -MOMENTUM.roll_max, MOMENTUM.roll_max) * DEG * unladen, MOMENTUM.omega, dt);
       // T-4316: and forward up a slope, a little back down one (the gait's grade, SLOPE_LEAN).
+      // Let the chest lean into a soft voice. Do this before the head
+      // compensation and eye solve, without moving feet or loaded grips.
+      const spokenLean = reply && !walking && !contact && !load.kg ? reply.lean * DEG * free : 0;
       const lRoll = spring(loadLean.roll, load.roll * DEG * free, 3, dt) + mRoll, lPitch = spring(loadLean.pitch, load.pitch * DEG * free, 3, dt)
-        + spring(loadLean.slope, gw * slopeLean(gait ? fin(gait.grade, 0) : 0) * DEG * free, 3, dt) + mPitch;
+        + spring(loadLean.slope, gw * slopeLean(gait ? fin(gait.grade, 0) : 0) * DEG * free, 3, dt) + mPitch + spokenLean;
       // Standing at ease, the upper back rounds slightly above a supported
       // lower back. Leave the clip in charge of the shape under a load,
       // when sitting, or when the hands must reach a particular spot.
@@ -1302,9 +1321,10 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
       // T-4316: each person holds the head their own share steady in space (a young child less:
       // the head rides the trunk), over what the pelvis and the walk leave.
       const hs = bearing?.headSteady ?? 1;
-      const steadyRoll = -swayRoll * 0.6 - (pRoll + rollBack) * hs - lRoll;
-      const steadyPitch = -(lower + middle + upper + swayPitch) - posturePitch + trunkLean + lPitch - Math.atan2(bob, TRUNK.fixation_m) * hs;
-      const headTurn = (headYaw - torso - (twist + pYaw) * hs + leadNow * (LEAD.head - LEAD.chest)) * calm;
+      const acting = reply && !walking && !pose?.def.root && !pose?.def.frame ? DEG : 0;
+      const steadyRoll = -swayRoll * 0.6 - (pRoll + rollBack) * hs - lRoll + (acting ? reply.tilt * acting : 0);
+      const steadyPitch = -(lower + middle + upper + swayPitch) - posturePitch + trunkLean + lPitch - Math.atan2(bob, TRUNK.fixation_m) * hs + (acting ? reply.chin * acting : 0);
+      const headTurn = (headYaw - torso - (twist + pYaw) * hs + leadNow * (LEAD.head - LEAD.chest) + (acting ? reply.turn * acting : 0)) * calm;
       turn('neck_01', headTurn * 0.4, (headPitch * 0.35 + steadyPitch * 0.5 - neckDip) * calm, steadyRoll * 0.5 * calm);
       turn('head', headTurn * 0.6, (headPitch * 0.65 + steadyPitch * 0.5 - headDip) * calm, (steadyRoll * 0.5 + headTurn * -0.05) * calm);
       // The collarbones hang forward and down, then draw back and up

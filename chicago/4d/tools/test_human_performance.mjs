@@ -1,0 +1,438 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Real portable people, CPU poses with no browser or audio device.
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import { registerHooks } from 'node:module';
+import { OFFER_MARKS, offerProp } from '../renderers/web/js/human-offer.js';
+import { geometryOnly, gltfLoader } from './horse_walk_v2.mjs';
+import { beginPerformance, canPerform, performanceScore, GESTURES, DELIVERIES } from '../renderers/web/js/human-performance.js';
+
+const root = new URL('../', import.meta.url);
+const three = new URL('renderers/web/vendor/three-0.185.1/', root);
+const hooks = registerHooks({ resolve(spec, ctx, next) {
+  if (spec === 'three') return { url: new URL('three.module.js', three).href, shortCircuit: true };
+  if (spec.startsWith('three/addons/')) return { url: new URL(spec.slice(6), three).href, shortCircuit: true };
+  return next(spec, ctx);
+} });
+const THREE = await import(new URL('three.module.js', three));
+const { HumanActor, SKIRT_CLEAR_M } = await import('../renderers/web/js/humans.js');
+const { createDowntownEncounters } = await import('../renderers/web/js/downtown-encounters.js');
+const { createCrowd } = await import('../renderers/web/js/crowd.js');
+const { warmBeforeDraw } = await import('../renderers/web/js/program-warm.js');
+const { pointInPolygon } = await import('../renderers/web/js/back-yards.js');
+hooks.deregister();
+const loader = await gltfLoader();
+const V = THREE.Vector3;
+const text = 'Mind the step. There now, follow the road to the river.';
+const model = performanceScore({ text });
+assert.equal(model.track.reviewed, false);
+assert(model.track.closures.length && model.beats.length > 1);
+assert.equal(performanceScore({ text, voiced: true }).track, null);
+assert.deepEqual(performanceScore({ text, delivery: 'constructor', gesture: '__proto__' }), model);
+for (const who of [null, { disposed: true }, { indoors: true }, { jauntHost: true }, { posture: { kind: 'fallen' } }, { posture: { kind: 'lie' } }]) {
+  assert(!canPerform(who));
+  const idle = beginPerformance(who);
+  idle.listen(); idle.speak({ text }); idle.sync({ time: .35 }); idle.end();
+  assert(!idle.active);
+}
+
+async function rig(asset, scene, { tier = 'full', lod = 0 } = {}) {
+  const instance = { id: 'testing', scene, appearance: { asset_id: asset }, lod: { policy: 'fixed', fixed: 0 },
+    placement: { local_e: 0, local_n: 0, heading_deg: 0, anchor: 'terrain' }, animation: { clip: 'idle', loop: true, phase: 0 },
+    behaviour: { state: 'standing' }, display: 'shown' };
+  const actor = new HumanActor({ instance, tier, assets: { release() {} } });
+  const world = new THREE.Group(), camera = new V(.3, 1.6, -2.4);
+  world.add(actor.root);
+  const show = async lod => {
+    const bytes = await fs.readFile(new URL('assets/humans/web/' + asset + '.lod' + lod + '.glb', root));
+    instance.lod.fixed = lod;
+    actor.show(actor.build(await loader.parseAsync(geometryOnly(bytes), ''), lod));
+  };
+  const tick = (dt = 1/30) => { actor.update(dt, camera); world.updateMatrixWorld(true); };
+  const bones = () => actor.body.meshes.find(m => m.skeleton?.bones?.length).skeleton.bones;
+  const bone = name => bones().find(b => b.name === name);
+  const at = name => bone(name).getWorldPosition(new V());
+  await show(lod);
+  return { actor, tick, at, bone, bones, show, camera };
+}
+
+async function gestures(asset, scene, hz, behind = false) {
+  const { actor, tick, at, bones } = await rig(asset, scene);
+  const performance = beginPerformance(actor);
+  if (behind) actor.actions.setPose('behind');
+  for (let i = 0; i < hz; i++) tick(1 / hz);
+  const joints = bones().filter(b => /^(hand|upperarm|lowerarm)_[lr]$/.test(b.name));
+  const prev = joints.map(b => b.quaternion.clone());
+  let max = 0, where = '', jaw = 0;
+  const offers = {};
+  for (const [i, gesture] of Object.keys(GESTURES).entries()) {
+    const delivery = Object.keys(DELIVERIES)[i % 4];
+    performance.speak({ text, gesture, delivery, emotion: 'sad', duration: 2.5, target: { e: -8, n: 3 } });
+    assert.equal(actor.emotion.snapshot().expression, 'sad');
+    let ahead = 0;
+    for (let frame = 1; frame <= 3 * hz; frame++) {
+      tick(1 / hz);
+      const p = performance.pose;
+      const hand = at('hand_' + p.side), sh = at('upperarm_' + p.side);
+      ahead = Math.max(ahead, sh.z - hand.z);
+      jaw = Math.max(jaw, actor.actions.mouth.snapshot().jaw_deg);
+      joints.forEach((b, j) => {
+        const d = prev[j].angleTo(b.quaternion) * 180 / Math.PI;
+        if (d > max) { max = d; where = gesture + ' ' + b.name + ' f' + frame; }
+        prev[j].copy(b.quaternion);
+      });
+      assert(bones().every(b => b.quaternion.toArray().every(Number.isFinite)));
+      if (frame === hz) {
+        const held = JSON.stringify(p);
+        tick(0);
+        assert.equal(JSON.stringify(p), held, 'a held frame freezes pose');
+      }
+    }
+    offers[gesture] = Math.round(ahead * 100);
+    assert(!performance.pose.speaking && !actor.actions.mouth.state().said, 'caption releases mouth');
+  }
+  console.log(asset, hz, 'Hz, largest arm step', max.toFixed(1), where, 'reach (cm)', JSON.stringify(offers), 'jaw', jaw);
+  assert(jaw > 5 && jaw <= 12);
+  assert(!(actor.actions.mended + (actor.counters.mended ?? 0)));
+  assert(max < 20, 'no abrupt arm changes at 30 Hz: ' + where);
+  assert(offers.offer > offers.explain + 3);
+  assert(offers.point > offers.nod + 8);
+  performance.end();
+  for (let i = 0; i < 1.4 * hz; i++) tick(1 / hz);
+  assert.equal(actor.conversation, null);
+  actor.dispose();
+}
+await gestures('bardwell_otis_1835', '1835', 30);
+await gestures('glessner_frances_m_1904', '1904', 30, true);
+await gestures('child_boy_1812', '1812', 30);
+
+// A gift stays in the free palm through a level change. A new reply or
+// dismissal must not leave it on the old body or keep its draw alive.
+{
+  assert.equal(offerProp('constructor'), null);
+  const { actor, tick, bone, show } = await rig('bardwell_otis_1835', '1835');
+  const advance = (n = 30) => { for (let i = 0; i < n; i++) tick(); };
+  const gift = { text, gesture: 'offer', intent: 'collect', state: { mark: 'guide' }, duration: 3 };
+  const p = beginPerformance(actor);
+  for (const mark of OFFER_MARKS) {
+    p.speak({ ...gift, state: { mark } });
+    advance();
+    const prop = actor.root.getObjectByName('offered-' + mark);
+    assert(prop?.visible, mark);
+    assert.equal(prop.parent, bone('hand_' + p.pose.side));
+    assert(prop.geometry.attributes.position.count > 0 && prop.material.opacity > .99);
+    let freed = 0;
+    for (const x of [prop.geometry, prop.material]) x.addEventListener('dispose', () => freed++);
+    if (mark === 'guide') {
+      const old = prop.parent;
+      await show(1); tick();
+      assert.notEqual(old, prop.parent);
+      assert.equal(prop.parent, bone('hand_' + p.pose.side));
+      assert(prop.visible);
+      await show(0); tick();
+    }
+    advance(39);
+    assert(!prop.visible);
+    p.listen();
+    assert(!prop.parent && freed === 2);
+  }
+  p.speak({ ...gift, intent: 'help' });
+  advance();
+  assert(!p.pose.offer);
+  p.speak({ text, voiced: true, delivery: 'whisper', duration: 4 });
+  actor.actions.mouth.say(.5, { exact: true });
+  p.sync({ time: .7, duration: 4.1, level: .86 });
+  tick();
+  assert.equal(actor.actions.mouth.state().said, .5, 'the recording owns its mouth');
+  assert(p.pose.chin < 0, 'softly, chin down');
+  actor.actions.mouth.hush();
+  p.speak(gift); advance();
+  const m = actor.root.getObjectByName('offered-guide');
+  const next = beginPerformance(actor);
+  assert(!m.parent && !p.active && next.active);
+  p.speak(gift); p.sync({ time: 1 }); p.listen(); p.end();
+  advance();
+  assert(!next.pose.speaking && !next.pose.offer);
+  next.speak(gift); advance();
+  actor.setIndoors(true);
+  assert(!next.active && !actor.conversation && !actor.root.getObjectByName('offered-guide'));
+  actor.setIndoors(false);
+  const last = beginPerformance(actor);
+  last.speak(gift); advance();
+  const held = actor.root.getObjectByName('offered-guide');
+  actor.dispose();
+  assert(!held.parent && !last.active);
+}
+
+// Answer without abandoning a grip or moving seated or busy hands.
+for (const mode of ['reduced', 'fixed', 'work', 'seat', 'grip']) {
+  const { actor, tick } = await rig('bardwell_otis_1835', '1835');
+  if (mode === 'fixed') actor.actions.hold('rest');
+  if (mode === 'work') { actor.setState('working'); actor.setTask('inspect'); }
+  if (mode === 'seat') actor.setState('seated');
+  if (mode === 'grip') actor.handsOn = { r: [-.23, 1.1, .32], l: [.23, 1.1, .32], axis: [1, 0, 0] };
+  const p = beginPerformance(actor, { reducedMotion: mode === 'reduced' });
+  p.speak({ text, intent: 'collect', gesture: 'offer', state: { mark: 'wood' }, duration: 4 });
+  for (let i = 0; i < 36; i++) tick();
+  assert(p.pose.speaking && !p.pose.hand && !actor.root.getObjectByName('offered-wood'), mode);
+  if (mode === 'reduced') assert(!p.pose.lean && !p.pose.turn && !p.pose.tilt);
+  actor.dispose();
+}
+
+// Switching arms can consume a whole short gift line. The visitor should
+// see one continuous offer, even just after a point with the other hand.
+// Check the direction and the *real* wrist in a fixed carry on all tiers.
+for (const [tier, lod, hz] of [['full', 0, 60], ['balanced', 1, 24], ['light', 2, 15], ['light', 3, 15]]) {
+  const { actor, tick, at, bone } = await rig('bardwell_otis_1835', '1835', { tier, lod });
+  const p = beginPerformance(actor);
+  const step = seconds => { for (let i = 0; i < Math.round(seconds * hz); i++) tick(1 / hz); };
+  const point = e => p.speak({ text, gesture: 'point', duration: 2, target: { e, n: 1.5 } });
+  const gift = { text, gesture: 'offer', intent: 'collect', state: { mark: 'card' }, duration: 1.4 };
+  step(.5);
+  p.speak(gift); step(.85);
+  const preferred = p.pose.side;
+  p.listen(); step(1);
+  point(preferred === 'r' ? -6 : 6); step(1);
+  const raised = p.pose.side;
+  assert.notEqual(raised, preferred);
+  p.speak(gift);
+  let frames = 0, last = -1;
+  for (let i = 0; i < 1.6 * hz; i++) {
+    tick(1 / hz);
+    const prop = actor.root.getObjectByName('offered-card');
+    if (!prop?.visible) continue;
+    assert(!frames || i === last + 1, 'one unbroken handoff');
+    assert.equal(prop.parent, bone('hand_' + raised));
+    last = i; frames++;
+  }
+  assert(frames > .4 * hz, tier + ' short offer');
+  if (tier === 'light') assert(!actor.emotion.admitted);
+  for (const side of ['l', 'r']) {
+    const x = side === 'l' ? 1 : -1;
+    actor.actions.setCarry({ side, wrist_from_shoulder: [.045*x, -.45, .17], elbow_pole: [.7*x, -.1, -.7],
+      fingers: [0, -.1, 1], palm: [-x, 0, 0], curl: .72 });
+    p.listen(); step(.8);
+    const held = at('hand_' + side);
+    point(-x*6); step(1);
+    assert(p.pose.hand < .01 && p.pose.yaw * x > 35, 'look without indicating the wrong way');
+    assert(held.distanceTo(at('hand_' + side)) < .001);
+    point(x*6); step(1);
+    const arm = p.pose.side;
+    assert(arm !== side && (at('hand_' + arm).x - at('upperarm_' + arm).x) * x > .15);
+    p.speak(gift); step(.8);
+    assert.equal(actor.root.getObjectByName('offered-card')?.parent, bone('hand_' + arm));
+    assert(held.distanceTo(at('hand_' + side)) < .001);
+    actor.actions.setCarry(null);
+  }
+  actor.dispose();
+}
+console.log('Human performance, interrupts, lips, keepsakes and protected poses: PASS');
+
+// A pedlar answering a question keeps the basket on its actual bail.
+// Check the geometry in the fist and the rim against the animated cloth
+// during a full work cycle, including at a phone's frame rate.
+for (const [asset, tier, lod, hz] of [
+  ['reynolds_mary_1904_maid', 'full', 0, 60],
+  ['glessner_john_j_1904', 'light', 2, 15],
+  ['glessner_frances_m_1904', 'light', 3, 15],
+  ['child_girl_1904', 'light', 3, 15],
+]) {
+  const { actor, tick, at } = await rig(asset, '1904', { tier, lod });
+  actor.setState('working');
+  actor.setTask('basket');
+  const p = beginPerformance(actor);
+  p.speak({ text, gesture: 'point', target: { e: 6, n: 1 }, duration: 6 });
+  let basket, high = -Infinity, low = Infinity;
+  for (let i = 0; i < 5 * hz; i++) {
+    tick(1 / hz);
+    if (i < hz) continue;
+    const f = actor.actions.gripFrame('r');
+    basket = actor.taskState.tools.r;
+    assert(basket?.visible && !p.pose.hand);
+    if (i === Math.round(1.25 * hz)) {
+      assert(actor.life.snapshot().yaw_deg < -28, 'show the way with a glance while carrying');
+    }
+    const bar = basket.children.find(o => o.geometry?.type === 'CylinderGeometry' && o.position.lengthSq() < 1e-9);
+    const wall = basket.children.find(o => o.geometry?.parameters?.openEnded);
+    assert(bar && wall);
+    const grip = bar.getWorldPosition(new V()), centre = wall.getWorldPosition(new V());
+    assert(grip.distanceTo(f.pos) < .001, 'the bail stays inside the fist');
+    assert(Math.abs(new V().setFromMatrixColumn(bar.matrixWorld, 1).normalize().dot(f.a)) > .99);
+    assert(new V().setFromMatrixColumn(wall.matrixWorld, 1).normalize().y > .999);
+    const drop = grip.y - centre.y;
+    assert(asset === 'child_girl_1904' ? drop > .14 && drop < .18 : drop > .18, 'size the basket to the carrier');
+    const leg = at('thigh_r');
+    assert(Math.hypot(leg.x - centre.x, leg.z - centre.z) > .24);
+    actor.clothDepths(basket, 'basket', (_, d) => assert(d < SKIRT_CLEAR_M, 'basket clears the cloth'));
+    high = Math.max(high, grip.y);
+    low = Math.min(low, grip.y);
+  }
+  assert(high - low > .02, 'the hand still lifts the basket');
+  actor.setTask(null);
+  actor.dispose();
+  assert(!basket.parent && !actor.taskState.basketPush);
+}
+// Bench guests are ordinary standing-state actors in a seated posture.
+// Both they and workers holding a load can look either way without
+// gesturing with their hands or turning the shoulders under the load.
+for (const mode of ['bench', 'wood']) {
+  const { actor, tick, bone } = await rig('glessner_john_j_1904', '1904');
+  if (mode === 'bench') actor.setPosture('bench', { seconds: 0 });
+  else { actor.setState('working'); actor.setTask('wood'); }
+  for (let i = 0; i < 60; i++) tick();
+  const p = beginPerformance(actor);
+  const spine = bone('spine_03');
+  const q = spine.quaternion.clone();
+  for (const sign of [1, -1]) {
+    p.speak({ text, gesture: 'point', target: { e: 6 * sign, n: 1 }, duration: 4 });
+    for (let i = 0; i < 39; i++) {
+      tick();
+      assert(!p.pose.hand);
+    }
+    assert(actor.life.snapshot().yaw_deg * sign < -28, mode);
+    if (mode === 'wood') assert(q.angleTo(spine.quaternion) < 3 * Math.PI / 180);
+  }
+  p.listen();
+  for (let i = 0; i < 42; i++) tick();
+  assert(Math.abs(actor.life.snapshot().yaw_deg) < 12, 'look back at the visitor');
+  actor.dispose();
+}
+console.log('Seated and carrying directions, pedlar grip and cloth clearance: PASS');
+
+// An active stroke still has both hands on the haft while answering.
+// The old lift took the axe through the face in one 60 Hz frame.
+for (const [asset, tier, lod, hz] of [
+  ['reynolds_mary_1904_maid', 'full', 0, 60],
+  ['glessner_john_j_1904', 'light', 2, 15],
+]) {
+  const { actor, tick, at } = await rig(asset, '1904', { tier, lod });
+  actor.setState('working');
+  actor.setTask('split');
+  const task = actor.taskState;
+  Object.assign(task.own, { tip: 0, tempo: 1, off: .6 });
+  const p = beginPerformance(actor);
+  p.speak({ text, gesture: 'point', target: { e: 6, n: 1 }, duration: 5 });
+  let last, impact = Infinity, raised = false;
+  for (let i = 0; i < 4 * hz; i++) {
+    tick(1 / hz);
+    if (i < hz) continue;
+    assert(!p.pose.hand);
+    const axe = task.tools.r, haft = axe.children.find(m => m.material.name === 'task_handle');
+    const line = new THREE.Line3(haft.localToWorld(new V(0, -.5, 0)), haft.localToWorld(new V(0, .5, 0)));
+    const gap = v => v.distanceTo(line.closestPointToPoint(v, true, new V()));
+    const axis = line.delta(new V()).normalize();
+    if (last) assert(axis.angleTo(last) * hz < 8, 'the axe travels an arc');
+    last = axis;
+    assert(gap(at('head').lerp(at('eye_r'), .65)) > .2, 'the shaft clears the face');
+    for (const side of ['r', 'l']) assert(gap(actor.actions.gripFrame(side).pos) < .01);
+    const blade = axe.children.find(m => m.material.name === 'task_edge');
+    const edge = new THREE.Box3().setFromObject(blade);
+    const top = new THREE.Box3().setFromObject(task.props[0]).max.y;
+    raised ||= edge.min.y > 2;
+    impact = Math.min(impact, edge.min.y - top);
+  }
+  assert(raised && Math.abs(impact) < .02, 'the blade rises and comes down to the block');
+  actor.dispose();
+}
+console.log('Two-handed axe arc and block contact during a reply: PASS');
+
+// A greeting changes the number of morph targets. While the graphics
+// driver links that program, the ordinary head, neck and hands must still
+// be drawn with the same skeleton, blinking, without disrupting the link.
+{
+  const { actor, tick } = await rig('bardwell_otis_1835', '1835');
+  actor.actions.setCompany(true);
+  tick();
+  const mesh = actor.body.faces.find(o => o.material.name === 'skin');
+  const material = mesh.material, plain = mesh.geometry;
+  const oldNames = mesh.morphTargetDictionary;
+  const plainProgram = { isReady: () => true }, nextProgram = { isReady: () => true };
+  const cache = new WeakMap(), drawn = [];
+  const props = m => {
+    if (!cache.has(m)) cache.set(m, {});
+    return cache.get(m);
+  };
+  Object.assign(props(material), { currentProgram: plainProgram, programs: new Map(), __version: material.version });
+  const renderer = {
+    properties: { get: props }, extensions: { has: () => true }, compileAsync: async () => {},
+    renderBufferDirect(cam, scene, geometry, material, mesh) {
+      drawn.push({ mesh, geometry, program: props(material).currentProgram });
+    },
+  };
+  const camera = {}, scene = {};
+  const warm = warmBeforeDraw(renderer, { scene, camera });
+  const draw = () => renderer.renderBufferDirect(camera, scene, mesh.geometry, material, mesh);
+  draw();
+  actor.setEmotion('sad'); tick();
+  for (let i = 0; i < 400 && !actor.emotion.admitted; i++) await new Promise(resolve => setTimeout(resolve, 5));
+  assert(mesh.geometry.userData.chiExpressionOwned);
+  props(material).currentProgram = nextProgram;
+  mesh.morphTargetInfluences[mesh.morphTargetDictionary.eyeBlinkLeft] = .62;
+  draw();
+  assert.equal(warm.counters.continuedFaces, 1);
+  assert.equal(drawn.length, 2);
+  const held = drawn[1];
+  assert(held.geometry === plain && held.mesh.geometry === plain && held.mesh.skeleton === mesh.skeleton);
+  assert.equal(held.mesh.morphTargetInfluences.length, plain.morphAttributes.position.length);
+  assert.equal(held.mesh.morphTargetInfluences[oldNames.eyeBlinkLeft], .62);
+  assert(held.program === plainProgram && props(material).currentProgram === nextProgram);
+  await new Promise(resolve => setImmediate(resolve));
+  draw();
+  assert(drawn.length === 3 && drawn[2].geometry === mesh.geometry && drawn[2].program === nextProgram);
+  warm.dispose(); actor.dispose();
+}
+console.log('The skin stays visible as the expression program changes: PASS');
+
+// The 1893 approach anchor is IN Congress Street. Keep people on the
+// walks. Check the source against the local scene, then run actual crowd
+// promotion, guest registration and retirement without streaming the town.
+{
+  const read = async file => JSON.parse(await fs.readFile(new URL(file, root)));
+  const { spawn } = await read('data/scenes/1893_downtown.json');
+  const doc = await read('data/context/1893_downtown.json');
+  const v = { e: spawn.local_e, n: spawn.local_n };
+  let h = 10.5;
+  const source = createDowntownEncounters(() => h);
+  const rows = source.outdoors(v, 50, 20);
+  assert.equal(rows.length, 4);
+  assert.equal(source.outdoors(v, 15, 1)[0].person, 'downtown1893-congress-approach');
+  assert.equal(new Set(rows.map(r => r.person)).size, rows.length);
+  for (const row of rows) {
+    const { e, n } = row.at;
+    assert(source.assetIds.includes(row.asset_id));
+    for (const { rows: ways, width_m } of doc.batches) for (const [x, y, a, b] of ways) {
+      const segment = new THREE.Line3(new V(x, y), new V(a, b));
+      const point = new V(e, n);
+      assert(segment.closestPointToPoint(point, true, new V()).distanceTo(point) > width_m / 2 + 1);
+    }
+    assert(![...doc.downtown_fronts, ...doc.south_fronts].some(b => pointInPolygon(e, n, b.pts)));
+    assert(rows.every(r => r === row || Math.hypot(e - r.at.e, n - r.at.n) > 1.2));
+  }
+  h = 23;
+  assert.equal(source.outdoors(v, 50, 20).length, 0);
+  h = 10.5;
+  const guests = new Set();
+  const humans = {
+    shown: true, actors: [], assets: { acquire: () => new Promise(() => {}), release() {} },
+    createActor: (instance, { identity }) => ({
+      instance, id: instance.id, identity, root: new THREE.Group(), body: {}, update() {},
+      dispose() { this.disposed = true; this.root.removeFromParent(); },
+    }),
+    guest: a => guests.add(a), unguest: a => guests.delete(a),
+  };
+  const crowd = createCrowd({ humans, scene: '1893_downtown', assetIds: source.assetIds, heightAt: () => .8 });
+  crowd.addSource(source);
+  const camera = { position: new V() };
+  for (const row of rows) {
+    camera.position.set(row.at.e - 1, 2.4, -row.at.n);
+    for (let i = 0; i < 40; i++) crowd.update(.1, camera);
+    const guest = [...guests].find(a => a.id === 'stander:' + row.person);
+    assert(guest?.root.parent.parent === crowd.group && guest.standY === .8);
+    assert(guest.identity.kind === 'extra' && /^extra:[fm]:downtown1893-congress-/.test(guest.extraId));
+    assert.equal(new Set([...guests].map(a => a.extraId)).size, guests.size);
+  }
+  crowd.dispose();
+  assert.equal(guests.size, 0);
+}
+console.log('Congress Street passengers, approach clearances and crowd interaction: PASS');

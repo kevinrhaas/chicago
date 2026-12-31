@@ -55189,3 +55189,11 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **How to resolve:** A documented quotation or a particular person's voice would need its own evidence and review. Keep these performances separate.
 **Ticket:** T-4805, T-4806.
 **Recorded:** 2026-12-29.
+
+### L-people-encounters — A conversation in the street
+
+**Decision:** Let a visitor speak with people at close range, learn about their lives, request directions or a task, and carry a small marked object between two people.
+**Evidence:** The walk supplies the dated people, household cards, trades, street roles, available actions and story entries. Its scene anchors and trek stops supply the destinations. The downtown street model supplies the Congress Street carriageway and the existing riders supply the costume choices.
+**What is reconstructed:** All exchanges, moods, timing, gestures, voices, personal recollections written for these exchanges and inferred answers are interpretations. None is a verbatim historical quotation or an authenticated voice. The four people waiting on Congress Street, their hours, the ten marked objects and their errands are invented. The same few synthetic voices and motion patterns serve many people. The spoken language does not establish a person's language or accent.
+**How to resolve:** Compare each telling with the dated evidence on the person's card and review dialogue, language, costume and gesture with subject specialists and represented communities. Keep the invented errands and synthetic performances identified as such.
+**Recorded:** 2026-12-31.

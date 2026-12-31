@@ -162,13 +162,30 @@ assert.equal(useItem('paper-american-1835', 'read', { api: { readables: { list: 
 assert.equal(useItem('paper-american-1835', 'read', { api: { readables: { list: [{ id: 'american_1835_06_27' }], open: (r) => calls.push(['read', r.id]) } } }), true);
 assert.deepEqual(calls.splice(0), [['read', 'american_1835_06_27']]);
 const v1812 = createPackView(doc.createElement('section'), { scene: { id: '1812' } }, { store: s35 });
-assert.ok(v1812.el.text().includes('Nothing to collect in 1812 yet.'), '1812 says so');
+assert.ok(v1812.el.text().includes('Talk to people in 1812'), 'the pack explains how to get a clue without a seller');
+const { journalFor } = await import('../renderers/web/js/encounter-journal.js');
+const visitor = { name: 'A boatman', personId: 'test-boatman' };
+const clue = { id: 'test-clue', label: 'A loop', reply: 'Pull on the end.' };
+const item = { id: 'test-cord', label: 'A bit of cord', reply: 'Pull on the end.' };
+journalFor('1812').record(visitor, { state: { story: true, collected: true }, clue, item,
+  effects: [{ type: 'clue' }, { type: 'collect' }] });
+assert.ok(v1812.el.text().includes(item.label), 'real conversation items appear in an open Pack');
+assert.ok(!el.text().includes(item.label), 'another year receives no item');
+v1812.refresh({ scene: { id: '1933' } });
+assert.ok(!v1812.el.text().includes(item.label), 'refresh changes the active journal');
+journalFor('1933').record(visitor, { state: { story: true }, clue, effects: [{ type: 'clue' }] });
+assert.ok(v1812.el.text().includes(clue.label), 'the open Pack follows new clues in its current scene');
+const brokenKey = 'chicago4d.encounters.v1.1904';
+globalThis.localStorage.setItem(brokenKey, '{');
+v1812.refresh({ scene: { id: '1904' } });
+assert.ok(v1812.el.text().includes(t('pack.journal.damaged')), 'an unreadable journal is visible in Pack');
+assert.equal(globalThis.localStorage.getItem(brokenKey), '{');
 view.destroy(); v1812.destroy();
 
 const { APPS, appsForScene } = await import('../renderers/web/js/apps/index.js');
 for (const id of ['1812', '1893_downtown', '1933']) {
   assert.deepEqual(P.itemsOf(id), []);
-  assert.deepEqual(appsForScene(id), APPS.filter(a => a.id !== 'pack'));
+  assert.deepEqual(appsForScene(id), APPS, 'clues and keepsakes make the Pack available in ' + id);
 }
 for (const id of ['1835', '1871', '1893', '1904']) assert.deepEqual(appsForScene(id), APPS);
 const fair = P.createPack({ storage });

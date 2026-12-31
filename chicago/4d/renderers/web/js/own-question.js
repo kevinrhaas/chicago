@@ -208,7 +208,7 @@ const GRADE_WORD = { attested: 'Attested', inferred: 'Inferred', reconstructed: 
  * @param {(doc: Document, grade: string) => Node} [o.dot]      a grade's dot, as the card draws it
  * @param {string} [o.cls]                                     extra class for where it sits
  */
-export function ownQuestionBox(doc, { model, dot = null, cls = '', heading = 'h3', key = null } = {}) {
+export function ownQuestionBox(doc, { model, dot = null, cls = '', heading = 'h3', key = null, onAnswer = null } = {}) {
   const make = (tag, c, text) => { const n = doc.createElement(tag); if (c) n.className = c; if (text != null) n.textContent = text; return n; };
   const box = make('section', `own-question${cls ? ` ${cls}` : ''}`);
   box.dataset.ownQuestion = '';
@@ -251,6 +251,7 @@ export function ownQuestionBox(doc, { model, dot = null, cls = '', heading = 'h3
     if (key) { kept.delete(key); kept.set(key, String(text ?? '')); while (kept.size > 20) kept.delete(kept.keys().next().value); }
     const m = await model();
     const a = answerOwn(text, m);
+    onAnswer?.(a);
     const parts = [];
     if (a.kind === 'empty') { shown(make('p', 'own-question-none', t('own-question.empty'))); return a; }
     if (a.kind === 'long') { shown(make('p', 'own-question-none', t('own-question.long', { n: QUESTION_MAX }))); return a; }
