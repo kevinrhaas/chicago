@@ -72,6 +72,11 @@ v = verdictFor({ ...poor, mbps: CLOUD_MIN_MBPS - 1 }, cloudOn);
 assert.equal(v.kind, 'lower', 'a slow link is never sent to the cloud'); assert.equal(v.cloud, false);
 v = verdictFor({ ...strong, mbps: 2 }, noCloud);
 assert.match(v.advice, /connection is slow/);
+// T-4821. Four cores can score 40 without a working display.
+const missingPrecision = verdictFor({ ...strong, score: 40, grade: 'fair', precision: false }, noCloud);
+assert.equal(missingPrecision.kind, 'blocked');
+assert.equal(missingPrecision.title, 'Graphics not ready');
+assert.match(checkRows({ signals: { webgl2: false, precision: false } }).gpu, /precision unavailable/);
 v = verdictFor({ ...strong, webgl2: false }, noCloud);
 assert.equal(v.kind, 'blocked'); assert.match(v.advice, /Chrome, Edge, Firefox or Safari/);
 v = verdictFor({ ...strong, webgl2: false }, cloudOn);

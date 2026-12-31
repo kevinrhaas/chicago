@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 4435, ts: '2026-12-31T04:29:17.762Z', date: 'Dec 30, 2026, 10:29 PM CT', title: 'A second chance to start the display', kind: 'fix',
+    items: [
+      'If the first graphics context cannot report shader precision, the town tries once with a fresh canvas and lighter settings. System Check flags missing precision before you play.',
+    ] },
   { v: 4434, ts: '2026-12-31T01:46:10.617Z', date: 'Dec 30, 2026, 7:46 PM CT', title: 'A gentler start in 1871 on older PCs', kind: 'fix',
     items: [
       'On 32-bit desktop browsers the city prepares the buildings in your first view in smaller groups, so less work falls on the first steps into town.',

@@ -140,7 +140,7 @@ import { compactStreams } from './compact-streams.js';
 import { createTextureResidency, hasReleasedTextureLevels, hasRequiredSourceTextures } from './texture-residency.js';
 import { createCrashGuard, markVisitTransfer, releaseOnDeparture } from './crash-guard.js';
 import { countDriverDraws } from './driver-draws.js';
-import { rendererStartup } from './renderer-start.js';
+import { prepareRenderer } from './renderer-start.js';
 import { releaseShadersOnDelete } from './shader-release.js';
 import { createBlackbox, wasCut, summary as blackboxSummary, report as blackboxReport, SAMPLE_MS as BLACKBOX_SAMPLE_MS } from './blackbox.js';
 import { createBugReports, mountBugKey, frameJpeg } from './bug-report.js';
@@ -287,7 +287,7 @@ import { announce } from './a11y-announce.js'; // T-3671: the screen reader's st
 import { isExtra, extraLabel } from './stand-ins.js';
 import { withStory } from './tale-actions.js'; // T-3627: the teller itself (tale-teller.js) loads when first asked
 import { reducedMotion, motionQuery } from './motion.js'; // T-3671: the one motion choice
-import { installDisposalSafeCompilation, warmBeforeDraw, compileInTurn, createXrayWarmup, compileFirstView, createFigurePrimer, markFrameEnd, clearFrameEnd, deferGpuRead } from './program-warm.js';
+import { installDisposalSafeCompilation, warmBeforeDraw, compileInTurn, createXrayWarmup, compileFirstView, desktopBootPacing, createFigurePrimer, markFrameEnd, clearFrameEnd, deferGpuRead } from './program-warm.js';
 import { createFreezeSpinner } from './freeze-spinner.js'; // a ring under the crosshair while a frame runs long
 import { createTransitRide, boardUnderAim } from './transit-ride.js'; // T-3978: board the 1871 trains, horse cars and omnibuses
 import { createBoardWay, eyeTo, eyeOf } from './board-way.js'; // T-3553: the eye's own way on and off what it rides
@@ -1876,7 +1876,6 @@ const GLASS_REQUEST = readGlassRequest(params);
  *  for comparing competing builds side by side. Null when the address asks for none. */
 const VERSION_REQUEST = readVersionRequest(location.search);
 
-const canvas = document.getElementById('view');
 const gate = document.getElementById('gate');
 const gateBtn = document.getElementById('gate-btn');
 const gateSub = document.getElementById('gate-sub');
@@ -2438,8 +2437,11 @@ async function boot() {
    * houses' textures were transcoded on four threads beside four job threads. A memory-saving
    * device runs two of each: the same work, a little slower, eight engines' room handed back.
    */
-  const browser32 = (await readBitness()).bitness === '32';
-  const lowMemWorkers = browser32 ? 1 : lowMem ? LOW_MEMORY_WORKERS : null;
+  const { bitness } = await readBitness();
+  const browser32 = bitness === '32';
+  const weakDesktop = isWeakDesktop(device, { coarse, headset });
+  const { singleWorker, paceGpu } = desktopBootPacing({ year: YEAR, weakDesktop, bitness, coarse });
+  const lowMemWorkers = singleWorker ? 1 : lowMem ? LOW_MEMORY_WORKERS : null;
   if (lowMemWorkers) limitJobWorkers(lowMemWorkers);
   // T-4009: and lets an idle one go (`?rest=0` keeps them, the before).
   const workerRest = lowMemWorkers && params.get('rest') !== '0' ? WORKER_REST_MS : null;
@@ -2569,16 +2571,14 @@ async function boot() {
    * context is made once, so a change takes effect on the next load and the Drawing now line
    * says so. `weakDesktop` is also what Auto's Fast pacing reads (T-3728).
    */
-  const weakDesktop = isWeakDesktop(device, { coarse, headset });
   device.weakDesktop = weakDesktop;
-  const multisample = resolveAntialias(readStoredSettings(), weakDesktop, params);
-  const rendererOptions = {
-    canvas,
-    antialias: multisample,
+  const { status: startup, options: rendererOptions } = await prepareRenderer({
+    canvas: document.getElementById('view'),
+    antialias: resolveAntialias(readStoredSettings(), weakDesktop, params),
     powerPreference: 'high-performance',
     stencil: false,
-  };
-  const startup = await rendererStartup(rendererOptions);
+  });
+  const { canvas, antialias: multisample } = rendererOptions;
   if (startup === 'unavailable') throw new Error(t('arrival.fail.webgl'));
   if (startup === 'precision') throw new Error(t('arrival.fail.precision'));
   const renderer = new THREE.WebGLRenderer(rendererOptions);
@@ -2587,7 +2587,6 @@ async function boot() {
     releaseOnDeparture(window, renderer);
     recallHome?.onReturn(() => markVisitTransfer(window));
   }
-  const paceGpu = browser32 && !coarse;
   if (paceGpu) {
     // Seed three's unpack cache on the new context. Otherwise the first card or
     // sign copy asks the driver for all five defaults mid-walk (2.36 s on UHD 630).

@@ -221,6 +221,26 @@ check('the cache is keyed by renderer and build, and a stale key is a miss', () 
   storage.setItem(dp.PROFILE_KEY, '{not json');
   assert.equal(dp.readCached(storage, key), null);
 });
+await checkAsync('T-4821: a returned context alone cannot pass the picker check', async () => {
+  let lost = true, released = 0;
+  const gl = {
+    getShaderPrecisionFormat: () => lost ? null : { precision: 23 },
+    isContextLost: () => false,
+    getExtension: name => name === 'WEBGL_lose_context' ? { loseContext: () => released++ } : null,
+    getSupportedExtensions: () => [], RENDERER: 1, getParameter: k => k === 1 ? 'SwiftShader' : null,
+  };
+  const opts = { verifyDrawing: true, doc: { createElement: () => ({ getContext: () => gl }) },
+    nav: { hardwareConcurrency: 4 }, win: {}, storage: null };
+  const failed = await dp.profileDevice(opts);
+  assert.equal(failed.signals.precision, false);
+  assert.equal(failed.signals.webgl2, false);
+  assert.equal(failed.bench, null);
+  lost = false;
+  const recovered = await dp.profileDevice(opts);
+  assert.equal(recovered.signals.webgl2, true);
+  assert.equal(recovered.cached, false);
+  assert.equal(released, 2);
+});
 await checkAsync('only a repeat in the same document and build can skip opening a WebGL context', async () => {
   const store = new Map();
   const storage = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };

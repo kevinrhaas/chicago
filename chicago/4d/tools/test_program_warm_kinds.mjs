@@ -15,7 +15,7 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s, 
   return next(s, c);
 }`)}`, import.meta.url);
 const THREE = await import('three');
-const { warmBeforeDraw, compileInTurn, createXrayWarmup, compileFirstView, installDisposalSafeCompilation, createFigurePrimer, markFrameEnd, clearFrameEnd, deferGpuRead } = await import('../renderers/web/js/program-warm.js');
+const { warmBeforeDraw, compileInTurn, createXrayWarmup, compileFirstView, desktopBootPacing, installDisposalSafeCompilation, createFigurePrimer, markFrameEnd, clearFrameEnd, deferGpuRead } = await import('../renderers/web/js/program-warm.js');
 
 let checks = 0;
 const ok = (cond, msg) => { assert(cond, msg); checks += 1; console.log('ok   ' + msg); };
@@ -78,6 +78,19 @@ const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera();
   };
   await compileInTurn(gpu, figure, cam, scene, { width: 2 });
   ok(peak === 2 && completed === fabrics.length && !live, 'a new figure finishes all materials two links at a time');
+}
+// T-4834: the 64-bit change is confined to 1871 on weak desktops.
+// Keep the existing 32-bit worker limit even on touch devices.
+for (const year of ['1871', '1904']) {
+  for (const bitness of ['32', '64', '']) {
+    for (const [weakDesktop, coarse] of [[true, false], [false, false], [false, true]]) {
+      const options = { year, bitness, weakDesktop, coarse };
+      const policy = desktopBootPacing(options);
+      const limited = bitness === '32' || (bitness === '64' && year === '1871' && weakDesktop);
+      ok(policy.singleWorker === limited && policy.paceGpu === (limited && !coarse),
+        'arrival worker count and GPU pacing for ' + JSON.stringify(options));
+    }
+  }
 }
 // T-4807. A live scene has a link budget, even when every material
 // sits in a different layer. Check the final drain and the light source.

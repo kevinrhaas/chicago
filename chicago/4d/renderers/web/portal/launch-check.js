@@ -54,6 +54,11 @@ export function verdictFor(reading = {}, cloud = {}, chosen = '', { places = fal
   const pick = chosen && DETAIL_WORD[chosen] ? ` You chose ${level} detail in Settings.` : '';
   const scene = places ? 'Places' : 'the town';
   const atDetail = (detail) => places ? `Explore here · ${detail} detail` : `Playable at ${detail} detail`;
+  if (reading.precision === false) {
+    return { kind: 'blocked', detail: '', cloud: canStream, title: 'Graphics not ready',
+      advice: 'WebGL 2 did not report shader precision. Wait a moment, then select Check again.'
+        + (canStream && cloud.ready ? ' Or play from the cloud.' : '') };
+  }
   if (!webgl2) {
     return { kind: 'blocked', detail: '', cloud: canStream, title: `This browser cannot draw ${scene}`,
       advice: canStream ? `${streamWord} instead, or open this page in an up-to-date Chrome, Edge, Firefox or Safari.`
@@ -88,7 +93,7 @@ export function checkRows(profile = {}, { mbps = NaN, shared = false } = {}) {
   const s = profile.signals || {};
   const software = /software rasteriser/.test(profile.why || '');
   return {
-    gpu: !s.webgl2 && !s.renderer ? 'no 3D drawing in this browser' : software ? 'software drawing (no graphics chip in use)' : gpuWords(s.renderer)
+    gpu: s.precision === false ? 'shader precision unavailable' : !s.webgl2 && !s.renderer ? 'no 3D drawing in this browser' : software ? 'software drawing (no graphics chip in use)' : gpuWords(s.renderer)
       + (shared ? ' · shares system memory' : ''),
     cpu: s.cores ? `${s.cores} cores` : 'not reported',
     memory: s.memoryGB ? `${s.memoryGB >= 8 ? '8+' : s.memoryGB} GB` : 'not reported by this browser',
