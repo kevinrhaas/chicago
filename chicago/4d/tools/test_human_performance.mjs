@@ -57,6 +57,48 @@ async function rig(asset, scene, { tier = 'full', lod = 0 } = {}) {
   return { actor, tick, at, bone, bones, show, camera };
 }
 
+// A 1933 visitor stood facing 176 degrees with the player due north. Use
+// the animated rig so an instant snap or a turn discarded on update fails.
+{
+  const { actor, tick } = await rig('bardwell_otis_1835', '1835');
+  actor.extraId = 'extra:m:fair1933-stand_1933_121';
+  actor.heading = 176;
+  actor.place();
+  tick();
+  const visitor = { e: 0, n: 2.45 };
+  const meet = () => beginPerformance(actor, { visitor });
+  const error = (from, to) => Math.abs(((to - from + 540) % 360) - 180);
+  const step = frames => {
+    for (let i = 0; i < frames; i++) {
+      const from = actor.heading;
+      tick();
+      assert(error(from, actor.heading) < 8);
+      assert.deepEqual([actor.e, actor.n], [0, 0]);
+    }
+  };
+  const first = meet();
+  assert.equal(actor.heading, 176);
+  step(60);
+  assert(error(actor.heading, 0) < .5);
+  first.end();
+  step(9);
+  assert(error(actor.heading, 0) > 1 && error(actor.heading, 176) > 1);
+  const again = meet();
+  step(60);
+  assert(error(actor.heading, 0) < .5);
+  again.end();
+  step(60);
+  assert(error(actor.heading, 176) < .5 && !actor.path);
+  const interrupted = meet();
+  actor.turnTo(270);
+  const order = actor.path;
+  interrupted.end();
+  meet().end();
+  assert.equal(actor.path, order);
+  actor.dispose();
+}
+console.log('Standing guest faces the visitor, returns and yields to a new order: PASS');
+
 async function gestures(asset, scene, hz, behind = false) {
   const { actor, tick, at, bones } = await rig(asset, scene);
   const performance = beginPerformance(actor);
@@ -281,7 +323,9 @@ for (const mode of ['bench', 'wood']) {
   if (mode === 'bench') actor.setPosture('bench', { seconds: 0 });
   else { actor.setState('working'); actor.setTask('wood'); }
   for (let i = 0; i < 60; i++) tick();
-  const p = beginPerformance(actor);
+  actor.extraId = 'extra:m:guest';
+  const p = beginPerformance(actor, { visitor: { e: -2, n: 0 } });
+  assert(!actor.path);
   const spine = bone('spine_03');
   const q = spine.quaternion.clone();
   for (const sign of [1, -1]) {

@@ -11,7 +11,7 @@ import { speakerContext, turnPlayer } from '../renderers/web/js/encounter.js';
 import { dialogueTurn } from '../renderers/web/js/encounter-dialogue.js';
 import { personModel } from '../renderers/web/js/person-card.js';
 import { readTeller } from '../renderers/web/js/tales.js';
-import { chooseReader, encounterVoice, packClip, speechPieces } from '../renderers/web/js/encounter-voices.js';
+import { chooseReader, deviceReader, encounterVoice, packClip, speechPieces } from '../renderers/web/js/encounter-voices.js';
 
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 const root = new URL('../', import.meta.url);
@@ -367,6 +367,39 @@ const utterances = [];
 let cancelled = 0;
 globalThis.document = new EventTarget();
 globalThis.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+// Some browsers report online voices first, then several partial lists.
+// Cancelling a turn must leave the next turn free to discover a local reader.
+{
+  const casting = encounterVoice('a', { sex: 'm' });
+  const synth = globalThis.speechSynthesis = new EventTarget();
+  let installed = voices.slice(0, 1);
+  synth.getVoices = () => installed;
+  const cancel = new AbortController(), { signal } = new AbortController();
+  const stopped = deviceReader(casting, cancel.signal);
+  cancel.abort();
+  assert.equal(await stopped, null);
+  const delayed = deviceReader(casting, signal);
+  installed = voices.slice(0, 2);
+  synth.dispatchEvent(new Event('voiceschanged'));
+  await Promise.resolve();
+  installed = voices;
+  synth.dispatchEvent(new Event('voiceschanged'));
+  assert.equal(await delayed, voices[2]);
+
+  // A permanently remote list costs one bounded wait. A later install
+  // must still be picked up. Advance the timer without delaying the gate.
+  globalThis.speechSynthesis = Object.assign(new EventTarget(), { getVoices: synth.getVoices });
+  installed = voices.slice(0, 1);
+  const timer = globalThis.setTimeout, waits = [];
+  try {
+    globalThis.setTimeout = (done, ms) => { waits.push(ms); queueMicrotask(done); };
+    assert.equal(await deviceReader(casting, signal), null);
+    assert.equal(await deviceReader(casting, signal), null);
+    installed = voices;
+    assert.equal(await deviceReader(casting, signal), voices[2]);
+    assert.deepEqual(waits, [1500]);
+  } finally { globalThis.setTimeout = timer; }
+}
 globalThis.speechSynthesis = { getVoices: () => voices, speak(u) { utterances.push(u); u.onstart(); }, cancel() { cancelled++; } };
 try {
   const { talk, events, poses, starts, ends, mix } = player();

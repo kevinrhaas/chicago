@@ -87,6 +87,27 @@ function direction(actor, target) {
   return ((angle % 360 + 540) % 360) - 180;
 }
 
+// Stationary crowd guests have no resident day or route to face a caller
+// for them. Turn on the actor's usual footwork and leave the crowd's own
+// resting heading intact, even if greeted again halfway through the return.
+const returning = new WeakMap();
+function faceVisitor(actor, visitor) {
+  if (!actor.extraId || actor.routeWalker || !actor.turnTo || !visitor) return;
+  const free = () => canPerform(actor) && actor.state === 'standing' &&
+    !actor.route && !actor.tow && !actor.task && !actor.taskSite && !actor.posture;
+  if (!free() || (actor.path && !returning.has(actor.path))) return;
+  const offset = direction(actor, visitor);
+  if (offset === null) return;
+  const rest = returning.get(actor.path) ?? actor.heading;
+  if (!actor.turnTo((actor.heading - offset + 360) % 360)) return;
+  const turn = actor.path;
+  return () => {
+    // Never displace new work or a walk requested during the exchange.
+    if (!free() || (actor.path && actor.path !== turn)) return;
+    if (actor.turnTo(rest) && actor.path) returning.set(actor.path, rest);
+  };
+}
+
 const inert = Object.freeze({ listen() {}, speak() {}, sync() {}, end() {}, active: false });
 const EXACT = Object.freeze({ exact: true });
 // At five per cent the smoothed IK weight is below one per cent.
@@ -101,10 +122,11 @@ const rest = () => ({ speaking: false, look: true, yaw: 0, pitch: 0, indicate: 0
  * A silent turn returns to listening itself. end() releases on dismissal,
  * replacement, interruption or disposal. Stale audio callbacks are inert.
  */
-export function beginPerformance(actor, { reducedMotion = false } = {}) {
+export function beginPerformance(actor, { reducedMotion = false, visitor } = {}) {
   if (!canPerform(actor)) return inert;
   const previous = actor.conversation;
   previous?.end();
+  const faceBack = faceVisitor(actor, visitor);
   const pose = previous?.pose ?? rest(), aim = rest();
   const random = seeded('conversation:' + (actor.personId ?? actor.id));
   const side = random() < .8 ? 'r' : 'l', sign = random() < .5 ? 1 : -1;
@@ -171,6 +193,7 @@ export function beginPerformance(actor, { reducedMotion = false } = {}) {
   function end() {
     if (closed) return;
     closed = true;
+    faceBack?.();
     hush();
     if (actor.emotion?.snapshot?.().expression === owned && !actor.disposed) {
       if (original?.manual) express(original.expression, original.intensity, .45);

@@ -61,24 +61,32 @@ export function chooseReader(voices, casting) {
   return sorted[(casting.seed >>> 3) % sorted.length];
 }
 
+// A browser can announce remote voices before installed ones. Wait once for a
+// usable list, then recheck it immediately on every turn, even after a timeout.
+const readerProbed = new WeakSet();
 export async function deviceReader(casting, signal) {
   try {
     const synth = globalThis.speechSynthesis;
     if (!synth?.getVoices || !globalThis.SpeechSynthesisUtterance || signal.aborted) return null;
-    if (!synth.getVoices().length && synth.addEventListener) {
-      await new Promise(resolve => {
-        const done = () => {
-          clearTimeout(timeout);
-          synth.removeEventListener('voiceschanged', done);
-          signal.removeEventListener('abort', done);
-          resolve();
-        };
-        const timeout = setTimeout(done, 1500);
-        synth.addEventListener('voiceschanged', done);
-        signal.addEventListener('abort', done);
-      });
-    }
-    return signal.aborted ? null : chooseReader(synth.getVoices(), casting);
+    const read = () => chooseReader(synth.getVoices(), casting);
+    const current = read();
+    if (current || readerProbed.has(synth) || !synth.addEventListener) return current;
+    await new Promise(resolve => {
+      const done = () => {
+        clearTimeout(timeout);
+        synth.removeEventListener('voiceschanged', changed);
+        signal.removeEventListener('abort', done);
+        if (!signal.aborted) readerProbed.add(synth);
+        resolve();
+      };
+      const changed = () => {
+        try { if (read()) done(); } catch { done(); }
+      };
+      const timeout = setTimeout(done, 1500);
+      synth.addEventListener('voiceschanged', changed);
+      signal.addEventListener('abort', done);
+    });
+    return signal.aborted ? null : read();
   } catch { return null; }
 }
 

@@ -50,8 +50,8 @@ export function speakerContext({ thing, scene, model, lib, date, hour, fire, des
 
 // The mouth driver for a spoken line is the audio clock. A silent reading has
 // its own score. Neither a late clip nor a cancellation may restart an old reply.
-export function turnPlayer(actor, speech, who, reducedMotion) {
-  const performance = beginPerformance(actor, { reducedMotion });
+export function turnPlayer(actor, speech, who, reducedMotion, visitor) {
+  const performance = beginPerformance(actor, { reducedMotion, visitor });
   let version = 0;
   function stop() {
     version++;
@@ -116,7 +116,7 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
   const who = speakerContext({ thing, scene: scene.id, model, lib, date, hour, fire, routine,
     destination: destinationFor(treks, scene, where()) });
   const { personId, name } = who;
-  const player = turnPlayer(actor, speech, who, reducedMotion);
+  const player = turnPlayer(actor, speech, who, reducedMotion, where());
   let current = null, choices = [], young = false, closed = false, audioState = '', sequence = 0;
   const make = (tag, cls, text) => {
     const el = doc.createElement(tag);
