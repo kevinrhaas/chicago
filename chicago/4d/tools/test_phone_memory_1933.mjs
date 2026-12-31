@@ -21,7 +21,18 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c
 // and the 1933 city's layer is the one named.
 const main = (await readFile(new URL('js/main.js', web), 'utf8')).replace(/^\s*\/\/.*$/gm, '');
 const handed = main.search(/if \(lowMem && params\.get\('readback'\) !== '0'\) setReadBackContext\(renderer\.getContext\(\), \{ signBytes \}\);/);
-assert.match(main, /const paceGpu = browser32 && !coarse;/, 'phone input cannot select desktop pacing');
+// T-4834: check the boot call and exercise its actual policy for touch input.
+assert.match(main, /const \{ singleWorker, paceGpu \} = desktopBootPacing\(\{ year: YEAR, weakDesktop, bitness, coarse \}\);/,
+  'main passes the input mode and browser word size to the pacing policy');
+const { desktopBootPacing } = await import('../renderers/web/js/program-warm.js');
+for (const year of ['1933', '1871']) {
+  for (const bitness of ['32', '64', '']) {
+    for (const weakDesktop of [false, true]) {
+      const policy = desktopBootPacing({ year, weakDesktop, bitness, coarse: true });
+      assert.equal(policy.paceGpu, false, 'phone input cannot select desktop pacing');
+    }
+  }
+}
 assert.match(main, /const signBytes = paceGpu && YEAR === '1871' \? 4 << 20 : 0;/, 'no sign reservation for a phone or for 1933');
 const marked = main.search(/if \(lowMem && String\(YEAR\) === '1933'\) readBackAfterUpload\(scene3d, \['context'\]\);/);
 assert.ok(handed > 0, 'main.js hands a phone its context to read back from');

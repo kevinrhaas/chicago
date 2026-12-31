@@ -73,6 +73,7 @@ body[data-selected=""] .hero-year{font-size:calc(var(--hy) * .6);letter-spacing:
 .check-log span{color:color-mix(in srgb,var(--screen-ink) 65%,transparent);letter-spacing:.08em;font-size:11px;padding-top:1px}
 .check-log b{font-weight:400;overflow-wrap:anywhere}
 .check-log li.warn b{color:var(--lamp)}
+.check-meter[hidden]{display:none}
 .check-meter{display:grid;grid-template-columns:repeat(20,1fr);gap:3px;margin:12px 0 4px;height:12px}
 .check-meter i{background:color-mix(in srgb,var(--screen-ink) 14%,transparent);border-radius:1px;transition:background .2s}
 .check-meter i.on{background:var(--screen-ink);box-shadow:0 0 6px color-mix(in srgb,var(--screen-ink) 60%,transparent)}

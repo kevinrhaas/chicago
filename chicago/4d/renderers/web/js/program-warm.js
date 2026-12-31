@@ -290,6 +290,15 @@ async function compileLayers(renderer, layers, camera, scene, { width, pause, ca
   await below(0);
 }
 
+// T-4834: 1871 on a low-power 64-bit desktop can exhaust system memory
+// before the first view finishes linking. Use the same worker counts and
+// upload pacing as the smaller browser, without changing its heap limits.
+// readBitness accounts for 32-bit Chrome on 64-bit Windows (WOW64).
+export function desktopBootPacing({ year, weakDesktop, bitness, coarse }) {
+  const singleWorker = bitness === '32' || (bitness === '64' && weakDesktop && year === '1871');
+  return { singleWorker, paceGpu: singleWorker && !coarse };
+}
+
 // Keep the two link slots busy across layer boundaries on touch devices.
 // Preserve the desktop, synchronous driver and linkwidth=0 pacing.
 export async function compileFirstView(renderer, camera, scene, { touch, width, pause }) {

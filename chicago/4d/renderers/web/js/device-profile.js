@@ -48,6 +48,7 @@
  * and pays no benchmark. `?device=weak` is the visitor's way down.
  */
 
+import { precisionAvailable } from './renderer-start.js';
 import { readBitness, heapLimitMB, shortOfRoom } from './browser-room.js';
 
 /** The classes, weakest first. */
@@ -414,7 +415,7 @@ export function readCached(storage, key) {
 
 // ---- reading the platform ---------------------------------------------------
 
-function readGl(doc) {
+function readGl(doc, verifyDrawing) {
   const out = { webgl2: false, renderer: '', vendor: '', maxTexture: null, formats: [], timer: false };
   let canvas;
   let gl;
@@ -425,6 +426,12 @@ function readGl(doc) {
       preserveDrawingBuffer: false, powerPreference: 'high-performance' });
   } catch { gl = null; }
   if (!gl) return { signals: out, gl: null };
+  // A context object can exist while shader queries return null (T-4821).
+  // The picker must not turn an estimate from core count into a passing draw test.
+  if (verifyDrawing && !precisionAvailable(gl)) {
+    out.precision = false;
+    return { signals: out, gl };
+  }
   out.webgl2 = true;
   const dbg = gl.getExtension('WEBGL_debug_renderer_info');
   out.renderer = String((dbg && gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) || gl.getParameter(gl.RENDERER) || '');
@@ -613,13 +620,13 @@ const measuredRenderer = new WeakMap();
 export async function profileDevice({
   touch = false, build = '', storage = null, search = '', stepDown = 0,
   doc = globalThis.document, nav = globalThis.navigator, win = globalThis.window,
-  now = () => performance.now(), forceBench = false,
+  now = () => performance.now(), forceBench = false, verifyDrawing = false,
 } = {}) {
   const t0 = now();
   const forced = forcedClass(search);
   let gl = null;
   try {
-    const allowCache = !forced && !forceBench && !stepDown;
+    const allowCache = !verifyDrawing && !forced && !forceBench && !stepDown;
     const chromeos = isChromeOS(nav?.userAgent, nav?.userAgentData?.platform);
     if (chromeos) touch = false;
     const cores = Number(nav?.hardwareConcurrency) || null;
@@ -632,7 +639,7 @@ export async function profileDevice({
       const hit = readCached(storage, cacheKey(prior.renderer, build));
       if (hit) return cachedProfile(hit);
     }
-    const read = readGl(doc);
+    const read = readGl(doc, verifyDrawing);
     gl = read.gl;
     if (gl && read.signals.renderer) measuredRenderer.set(doc, { build, renderer: read.signals.renderer });
     else measuredRenderer.delete(doc);
@@ -655,7 +662,7 @@ export async function profileDevice({
     const gpu = await readWebGpu(nav);
     signals.webgpu = gpu;
     const software = isSoftwareRenderer(signals.renderer);
-    const bench = gl && !forced && (!software || forceBench) ? await benchmark(gl, { now }) : null;
+    const bench = gl && signals.webgl2 && !forced && (!software || forceBench) ? await benchmark(gl, { now }) : null;
     const { cls, why } = classify(signals, bench, { forced, stepDown, touch });
     const profile = {
       key, cls, why, touch,
@@ -663,7 +670,7 @@ export async function profileDevice({
       signals, bench, cached: false, forced, costMs: now() - t0,
     };
     // A forced or crash-stepped profile is a one-off; only a measured one is kept.
-    if (!forced && !stepDown) {
+    if (!verifyDrawing && !forced && !stepDown) {
       try { storage?.setItem(PROFILE_KEY, JSON.stringify({ key, cls, why, signals, bench, choice: profile.choice })); } catch { /* full or private */ }
     }
     return profile;
