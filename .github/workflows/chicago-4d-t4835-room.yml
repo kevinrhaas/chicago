@@ -1,0 +1,67 @@
+name: Chicago 4D — T-4835 six-year release check
+on:
+  push:
+    branches: [qa/t4835-browser-room-6296a4ab2]
+permissions:
+  contents: read
+jobs:
+  browser-room:
+    name: 32-bit browser room ${{ matrix.year }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        year: ['1812', '1835', '1871', '1893', '1904', '1933']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 6296a4ab29faf3253df06645effa719cf12abe72
+          filter: blob:none
+          sparse-checkout: |
+            .github
+            chicago/4d/tools
+
+      - name: Materialize the complete native publication inputs
+        run: |
+          set -euo pipefail
+          python3 - <<'PYTHON'
+          import os, subprocess
+          names = subprocess.check_output([
+              'git', 'ls-tree', '-z', '-d', '--name-only', 'HEAD:chicago/4d'
+          ]).split(b'\0')
+          directories = {name for name in names if name}
+          if not {b'assets', b'data', b'generators', b'tools', b'renderers'} <= directories:
+              raise SystemExit('Native publication directories cannot be established')
+          paths = ['.github', 'chicago/4d/docs/RESEARCH/glessner-v4-recovery',
+                   'chicago/pre_fire_v1', 'chicago/prairie_1904_v1', 'site']
+          paths += ['chicago/4d/' + os.fsdecode(name)
+                    for name in sorted(directories) if name != b'docs']
+          subprocess.run(['git', 'sparse-checkout', 'set', '--cone', *paths], check=True)
+          PYTHON
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Playwright
+        run: |
+          set -e
+          npm install -g playwright@1.56.1
+          node "$(npm root -g)/playwright/cli.js" install --with-deps chromium
+
+      - name: Publish the mirror of what would ship
+        working-directory: chicago/4d
+        run: bash tools/publish.sh
+
+      - name: Load ${{ matrix.year }} as the 32-bit edition of Chrome
+        working-directory: chicago/4d
+        run: node tools/measure_browser_room.mjs --gate --year ${{ matrix.year }} --json browser-room-${{ matrix.year }}.json
+
+      - name: Keep the reading
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-room-${{ matrix.year }}
+          path: chicago/4d/browser-room-${{ matrix.year }}.json
+          if-no-files-found: ignore
