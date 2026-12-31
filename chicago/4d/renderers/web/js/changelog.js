@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4438, ts: '2026-12-31T07:33:36.461Z', date: 'Dec 31, 2026, 1:33 AM CT', title: 'Fewer waits on the way to Fort Dearborn', kind: 'improvement',
+    items: [
+      'The 1812 town loads its people together, saving hundreds of separate requests before your first view.',
+      'Phones can prepare the ground while buildings load. Light detail also reuses more of that work when the scene appears.',
+    ] },
   { v: 4437, ts: '2026-12-31T06:17:04.525Z', date: 'Dec 31, 2026, 12:17 AM CT', title: 'Less memory needed during arrival', kind: 'improvement',
     items: [
       'Preparing the fenced yards and fair buildings uses less temporary memory. On phones, the loading screen can update between yards.',
