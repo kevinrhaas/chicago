@@ -42,6 +42,7 @@
  */
 
 import * as THREE from 'three';
+import { canoeWake } from './canoe-wake.js';
 import { inertCrossings } from './inert-layers.js';
 import { enuToWorld } from './terrain.js';
 import { bearingToYaw } from './angles.js';
@@ -1081,6 +1082,7 @@ export async function createCrossings({
   /** Lay the paddle or oars for stroke phase `ph` (0..1), working on `side` (+1 starboard). */
   function workTools(entry, tools, ph, side, working, held = false) {
     const { kind } = entry.boat;
+    if (kind !== 'skiff' && tools[0]) tools[0].userData.pulling = working && ph < .55;
     if (held && kind !== 'skiff') { holdPaddle(entry, tools[0], ph, side, working); return; }
     const L = entry.boat.hull.length_m;
     const seat = entry.built.seat;
@@ -1181,6 +1183,7 @@ export async function createCrossings({
   function finish() {
     if (!ride) return;
     const { entry, to, g } = ride;
+    ride.wake?.dispose();
     entry.bank = to;
     entry.facing[to] = 'in';
     entry.pose = entry.rest[to];
@@ -1536,6 +1539,7 @@ export async function createCrossings({
   }
   function dropCarry(c) {
     if (!c.g) return;
+    c.wake?.dispose();
     group.remove(c.g);
     c.g.children.forEach((m) => m.geometry?.dispose());
     c.g = null;
@@ -1619,12 +1623,25 @@ export async function createCrossings({
     if (turned) rebuildClusters();
   }
 
+  // T-4838. The same water response for Cross, a visitor at the helm
+  // and the crossing used by a jaunt. The skiff has oars, not a paddle.
+  function tracePaddle(c, dt, camera) {
+    const {kind, hull} = c.entry.boat;
+    if (kind === 'skiff') return;
+    const paddle = c.tools[0];
+    c.wake ??= canoeWake(group, terrain, hull, paddle,
+      new THREE.Vector3(0, kind === 'dugout' ? -1.65 : -1.55, 0), coarse || detail === 'light');
+    c.wake.update(dt, camera, c.pose, paddle.userData.pulling);
+  }
+
   out.update = (dt, camera) => {
     for (const c of [...carries]) stepCarry(c, Math.min(Math.max(dt, 0), 0.25));
     if (!camera) return;
     const ce = camera.position.x, cn = -camera.position.z;
     // T-3612: a boat the visitor left afloat is drawn up on its own bank again once they are away.
     if (leftAt && ride && Math.hypot(ride.pose.e - ce, ride.pose.n - cn) > 150) settleLeft();
+    if (ride) tracePaddle(ride, dt, camera);
+    for (const c of carries) tracePaddle(c, dt, camera);
     turnUnseen(camera);
     for (const c of clusters) c.group.visible = Math.hypot(c.e - ce, c.n - cn) < drawM + CLUSTER_M;
     for (const entry of out.boats) {
@@ -1698,6 +1715,8 @@ export async function createCrossings({
   };
 
   out.dispose = () => {
+    ride?.wake?.dispose();
+    for (const c of carries) c.wake?.dispose();
     for (const c of clusters) {
       c.meshes.forEach((m) => m.geometry.dispose());
       c.lid?.geometry.dispose();

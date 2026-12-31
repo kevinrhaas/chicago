@@ -983,6 +983,16 @@ starts_first step "The 1871 port's vessels are what their layer writes: at the q
   python3 tools/lay_fleet_1871.py --check
 step "Every 1871 vessel template builds near and far within budget; the fleet moves by day, rests at night, lies up in winter, burns its named losses and tows off the rest on the fire clock (T-3877)" \
   node tools/test_fleet_1871.mjs
+step "The 1812 and 1835 canoes leave wakes and rings at blade contact, clear of dry ground (T-4838)" \
+  node tools/test_canoe_wake.mjs
+step "The 1871 tug reflects on its own wake, leaving other vessel kinds unchanged (T-4839)" \
+  node tools/test_tug_reflection.mjs
+step "Oar ripples stay in the 1893 lagoon as a moving gondola passes (T-4840)" \
+  node tools/test_gondola_water_1893.mjs
+step "In 1904, passing carriage wheels throw spray in puddles and teams leave wet hoofprints (T-4841)" \
+  node tools/test_wet_carriage_1904.mjs
+step "The 1933 lagoon launches throw spray while moving under the reflected lights (T-4842)" \
+  node tools/test_launch_water_1933.mjs
 step "The 1871 river front is what its tool writes from the laid-out city: South Water Street's commission houses, the bank warehouses on dry ground clear of streets, quays, bridges and track, their hoist doors, derricks and freight, and the work places along the quays (T-3947)" \
   python3 tools/build_river_front_1871.py --check
 step "A seated driver breathes, looks round and holds his reins, bounded and deterministic, on the real 1904 driver (T-1790)" \

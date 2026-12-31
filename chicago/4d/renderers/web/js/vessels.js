@@ -29,6 +29,7 @@
  * even where the vessel's presence is documented.
  */
 import * as THREE from 'three';
+import { canoeWake } from './canoe-wake.js';
 import { buildVessel, vesselLight } from './vessel-model.js';
 import { resolveHumanIdentity } from './human-identity.js';
 import { createPierGang, handInstance, rayMeets } from './pier-gang.js';
@@ -562,6 +563,7 @@ export async function createVessels({
       }
       const here = present(v, sea);
       if (here !== v.present) {
+        if (!here) { v.wake?.dispose(); v.wake = null; }
         v.present = here; v.model.group.visible = here;
         if (!here) { dropCrew(v); v.state = 'absent'; v.speed = 0; } else if (v.state === 'absent') { v.state = v.rec.mode; homePose(v); v.sails = null; }
       }
@@ -687,8 +689,20 @@ export async function createVessels({
       const near = ropeFade(Math.hypot(v.pose.e - ce, v.pose.n - cn));
       if (near !== v.detailNear) { v.detailNear = near; v.model.setDetail(near); }
       ride(v, trim ?? (v.sails?.startsWith('set') ? trimFor(v.pose.bearing, windFrom) : null));
-      if (v.model.stroke) v.model.stroke((clock * 0.55) % 1, v.state === 'piloted' && Math.abs(v.speed) > 0.1);
+      const strokePhase = (clock * 0.55) % 1;
+      const rowing = v.state === 'piloted' && Math.abs(v.speed) > 0.1;
+      if (v.model.stroke) v.model.stroke(strokePhase, rowing);
       placeGroup(v.model.group, v.pose);
+      // T-4838. Carry the last rings through the stop and leave the
+      // beached hulls out of the draw list entirely.
+      if (v.kind === 'bark_canoe' && v.state === 'piloted' && !v.wake) {
+        v.wake = canoeWake(group, terrain, v.rec.hull, v.model.group.getObjectByName('paddle'),
+          new THREE.Vector3(0,0,.95), tier === 'light');
+      }
+      if (v.wake) {
+        if (v.state !== 'piloted' && v.state !== 'left') { v.wake.dispose(); v.wake = null; }
+        else v.wake.update(dt, camera, v.pose, rowing && strokePhase < .5);
+      }
       v.thing.at = [v.pose.e, v.pose.n];
       v.thing.state = pilotNow?.id === v.id ? 'aboard' : 'here';
       for (const c of v.crew) { stepCrew(c, dt); c.actor.update(dt, camera.position); }
@@ -816,7 +830,7 @@ export async function createVessels({
 
   out.dispose = () => {
     gang?.dispose();
-    for (const v of out.vessels) { dropCrew(v); v.model.dispose(); }
+    for (const v of out.vessels) { dropCrew(v); v.wake?.dispose(); v.model.dispose(); }
   };
   group.userData.census = out.census;
   return out;

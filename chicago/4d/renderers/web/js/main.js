@@ -13451,7 +13451,7 @@ async function boot() {
     // ground's reach holds back is a function of where the eye ended up this
     // frame (T-1154).
     terrain.updateGroundReach(camera.position);
-    contextCity.update?.(dt, camera, fairWindMps);
+    contextCity.update?.(dt, camera, fairWindMps, visualDt);
     api.floridaShow?.update(visualDt, camera);
     api.boatCrew?.update(visualDt, camera); // T-4420: the boats' men, where their boats are now
     api.fairSitters?.update(visualDt, camera); // T-4419: visitors resting on the fair's seats
