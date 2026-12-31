@@ -2,6 +2,7 @@
  * ground tile, with a range per building so a visitor can still pick one
  * pavilion. The same plan drives both detail levels and the walking map. */
 import * as THREE from 'three';
+import { FloatPages } from './compact-streams.js';
 import { applyFairFinish } from './fair-materials-1933.js';
 import { smoothRuns } from './smooth-normals.js';
 import { STAFF_HALLS_1893 } from './staff-halls-1893.js';
@@ -294,7 +295,8 @@ function coverSlots(light) {
 }
 
 function batch(light, modern, material, decks, halls, flags, walkEdges, topiary, tagFairCloth, services, glazing) {
-  const vertices = [], colors = [], ranges = [], uv = [], cloth = [];
+  const vertices = new FloatPages(), colors = new FloatPages(), uv = new FloatPages();
+  const ranges = [], cloth = [];
   // T-4446: a facade may mark a run of its triangles as a finish region (a lit
   // showroom); picking still answers with the record.
   let region = null;
@@ -734,14 +736,15 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
     },
     finish(key) {
       const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
-      geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
-      geo.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(vertices.length / 3).fill(1),1));
-      geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+      const count = vertices.length / 3;
+      geo.setAttribute('position',new THREE.BufferAttribute(vertices.take(),3));
+      geo.setAttribute('color',new THREE.BufferAttribute(colors.take(),3));
+      geo.setAttribute('_confidence',new THREE.BufferAttribute(new Float32Array(count).fill(1),1));
+      geo.setAttribute('uv',new THREE.BufferAttribute(uv.take(),2));
       geo.computeVertexNormals();
       // T-4447: every twelve-sided or finer surface in the tile shades round;
       // the parts marked round() turn up to forty degrees a facet.
-      if (modern) smoothRuns(geo, [[0, vertices.length / 3, 32], ...rounds]);
+      if (modern) smoothRuns(geo, [[0, count, 32], ...rounds]);
       if (modern) applyFairFinish(geo,material,ranges);
       if (modern && ranges.some(r=>r.record.id==='time_fortune_1933')) {
         const slots=coverSlots(light), coords=geo.getAttribute('uv');

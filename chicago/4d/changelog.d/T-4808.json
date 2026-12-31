@@ -1,0 +1,7 @@
+{
+  "title": "Less memory needed during arrival",
+  "kind": "improvement",
+  "items": [
+    "Preparing the fenced yards and fair buildings uses less temporary memory. On phones, the loading screen can update between yards."
+  ]
+}
