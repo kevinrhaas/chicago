@@ -1204,9 +1204,9 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     const {fairWater1893} = await import('./fair-water-1893.js');
     const mirror = fairWater1893(water, out.doc, smallCraft, out.group, detail, ground);
     const before = out.update;
-    out.update = (dt, camera, windMps) => {
+    out.update = (dt, camera, windMps, transitDt) => {
       before?.(dt, camera, windMps);
-      mirror(dt, camera);
+      mirror(dt, camera, transitDt);
     };
   }
   // A stair can be entered at its foot and left at any level landing.
@@ -1249,7 +1249,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     out.fairEdges=edges;
     if (edges.update) {
       const before=out.update;
-      out.update=(dt,camera,windMps)=>{ before?.(dt,camera,windMps); edges.update(dt); };
+      out.update=(dt,camera,windMps,transitDt)=>{ before?.(dt,camera,windMps,transitDt); edges.update(dt); };
     }
     // T-4433: the peoples' villages on the grounds and the whaler Progress.
     const {peoplesVillages1893}=await import('./peoples-villages-1893.js');

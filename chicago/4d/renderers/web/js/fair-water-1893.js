@@ -54,7 +54,13 @@ const mirror = /* glsl */`
       float palN = sin(palW.x + 1.7 * sin(palW.y * 0.61)) * sin(palW.y * 0.83 - 0.4 * uPalTime);
       vec3 palR = chiRd;
       palR.y *= 1.0 + 0.2 * palCalm * palN;
-      palR.x += 0.006 * palCalm * sin(palW.y * 1.9 + palW.x * 0.3);
+      // T-4840. Short crossing wavelets break the image of the cornice
+      // into bands. Tilt the ray across the line of sight, so both banks
+      // show the effect. Filter these finer waves first as the eye recedes.
+      float palFine = 1.0 - smoothstep(0.12, 0.64, chiPx);
+      float palChop = sin(dot(palW, vec2(1.14, 2.23)) + 2.2 * palN);
+      palR.xz += vec2(-chiRd.z, chiRd.x) * (0.011 * palCalm * palN + 0.024 * palFine * palChop);
+      palR.y *= 1.0 + 0.095 * palFine * palChop;
       float palT = 1.0e9;
       vec3 palWall = vec3(0.0);
 #if NUM_DIR_LIGHTS > 0
@@ -141,6 +147,21 @@ const wake = /* glsl */`
         float s = b.x - dot(dl, a.zw);                 // metres astern of the stem
         float q = abs(dot(dl, vec2(-a.w, a.z)));       // metres off her line
         if (s < 0.0 || s > 90.0 || q > 34.0) continue;
+        // The blade leaves a ring behind in the water, not on the hull.
+        // Work only within the metre or so that the last stroke can reach.
+        vec4 dip = uOarDip[i];
+        if (dip.w > 0.0 && chiPx < 0.22) {
+          vec2 off = vChiWorld.xz - dip.xy;
+          if (dot(off, off) < 2.56) {
+            float r = length(off) - 0.49 * dip.z;
+            float band = 0.043 + min(0.10, chiPx);
+            float lip = exp(-r * r / (band * band));
+            float inner = (r + 0.135) / band;
+            float strength = dip.w * (1.0 - smoothstep(0.05, 0.22, chiPx));
+            outgoingLight *= 1.0 - 0.52 * strength * exp(-inner * inner);
+            outgoingLight = mix(outgoingLight, chiSky * 1.42 + 0.06, 0.67 * strength * lip);
+          }
+        }
         float astern = max(s - 2.0 * b.x, 0.0);        // metres astern of the sternpost
         // The bow wave opens at the angle a ship's wake keeps (about nineteen degrees a side).
         float arm = 0.34 * s;
@@ -166,7 +187,7 @@ function uniforms(water) {
   const data = {
     uPalA: vectors(LIMIT), uPalB: vectors(LIMIT), uPalC: vectors(LIMIT), uPalCount: { value: 0 },
     uPalTime: { value: 0 }, uPalFloor: { value: 0 },
-    uWakeA: vectors(WAKES), uWakeB: vectors(WAKES), uWakeCount: { value: 0 },
+    uOarDip: vectors(WAKES), uWakeA: vectors(WAKES), uWakeB: vectors(WAKES), uWakeCount: { value: 0 },
     uShoalBed: { value: null }, uShoalBox: { value: new Vector4(0, 0, 0, 0) },
   };
   const prior = water.onBeforeCompile, key = water.customProgramCacheKey();
@@ -178,7 +199,7 @@ function uniforms(water) {
 uniform int uPalCount, uWakeCount;
 uniform float uPalTime, uPalFloor;
 uniform vec4 uPalA[${LIMIT}], uPalB[${LIMIT}], uPalC[${LIMIT}];
-uniform vec4 uWakeA[${WAKES}], uWakeB[${WAKES}];
+uniform vec4 uWakeA[${WAKES}], uWakeB[${WAKES}], uOarDip[${WAKES}];
 uniform sampler2D uShoalBed;
 uniform vec4 uShoalBox;
 ` + shader.fragmentShader.replace(hook, mirror + hook + shoal + wake);
@@ -322,20 +343,21 @@ export function fairWater1893(water, doc, pieces, group, detail, ground = null) 
     // The shader's wake stands in for the dashes; the mesh's own `visible` stays the service's
     // word on whether she has way on.
     if (p.wake?.mesh?.material) p.wake.mesh.material.visible = false;
-    return { mesh: p.mesh, half: p.site.length_m / 2, beam: p.site.width_m / 2, launch: p.site.kind === 'launch',
+    return { mesh: p.mesh, rowed: p.site.kind === 'gondola', stroke: 0, age: 3, dipX: 0, dipZ: 0,
+      half: p.site.length_m / 2, beam: p.site.width_m / 2, launch: p.site.kind === 'launch',
       x: p.mesh.position.x, z: p.mesh.position.z, dx: 0, dz: -1, speed: 0, phase: boxes.length + p.site.e % 6.283 };
   });
   let clock = 0, sinceSort = 1e9, sortX = Infinity, sortZ = Infinity;
   const near = [];
   u.uPalFloor.value = SKY_FROM_ABOVE;
-  return (dt, camera) => {
+  return (dt, camera, transitDt = dt) => {
     u.uPalCount.value = 0; u.uWakeCount.value = 0;
     if (!camera?.position || !group.visible) { u.uPalFloor.value = 0; return; }
     u.uPalFloor.value = SKY_FROM_ABOVE;
-    const step = dt > 0 ? Math.min(dt, 0.25) : 0;
-    clock += step; u.uPalTime.value = clock % 3600;
+    const waveStep = dt > 0 ? Math.min(dt, 0.25) : 0;
+    clock += waveStep; u.uPalTime.value = clock % 3600;
     const eye = camera.position;
-    sinceSort += step;
+    sinceSort += waveStep;
     if (sinceSort > 0.4 || (eye.x - sortX) ** 2 + (eye.z - sortZ) ** 2 > 400) {
       sinceSort = 0; sortX = eye.x; sortZ = eye.z;
       for (const b of boxes) {
@@ -362,6 +384,9 @@ export function fairWater1893(water, doc, pieces, group, detail, ground = null) 
     }
     u.uPalCount.value = used;
 
+    // Fair transit advances the boats by up to one visible second.
+    // Use that interval for measured speed and oar age on slow frames.
+    const step = transitDt > 0 && Number.isFinite(transitDt) ? Math.min(transitDt, 1) : 0;
     near.length = 0;
     for (const c of craft) {
       const { mesh } = c;
@@ -370,7 +395,23 @@ export function fairWater1893(water, doc, pieces, group, detail, ground = null) 
         const vx = (mx - c.x) / step, vz = (mz - c.z) / step, v = Math.hypot(vx, vz);
         // A craft set down somewhere new (a ride begun, a launch sent home) has not sailed there.
         const sailed = v < 12 ? v : 0;
+        if (v >= 12 || !mesh.visible) { c.speed = 0; c.age = 3; c.stroke = 0; }
         c.speed += (sailed - c.speed) * Math.min(1, step * 2.5);
+        if (c.rowed) {
+          c.age += step;
+          // The after oar in marine-landing-1893 reaches out on the right.
+          // A stroke every 2.6 m at rowing pace is an estimate. A berth,
+          // reset or teleport must not start a new stroke.
+          if (sailed <= 0.15 || !mesh.visible) c.stroke = 0;
+          else if ((c.stroke -= sailed * step) <= 0) {
+            c.stroke += 2.6;
+            const yaw = mesh.rotation.y, cos = Math.cos(yaw), sin = Math.sin(yaw);
+            const aft = c.half * 0.58 + 1.94, side = c.beam * 0.71 + 1.56;
+            c.dipX = mx + cos * side + sin * aft;
+            c.dipZ = mz - sin * side + cos * aft;
+            c.age = 0;
+          }
+        }
         if (sailed > 0.15) { c.dx = vx / v; c.dz = vz / v; }
       }
       c.x = mx; c.z = mz;
@@ -382,6 +423,8 @@ export function fairWater1893(water, doc, pieces, group, detail, ground = null) 
     const wakes = Math.min(near.length, WAKES);
     for (let i = 0; i < wakes; i++) {
       const c = near[i];
+      const fade = Math.min(1, c.age * 6) * Math.max(0, 1 - c.age / 2.35);
+      u.uOarDip.value[i].set(c.dipX, c.dipZ, c.age, fade * Math.min(1, c.speed / 0.75));
       u.uWakeA.value[i].set(c.x, c.z, c.dx, c.dz);
       // A launch at her five miles an hour throws the full wake; a gondola under one oar, less.
       u.uWakeB.value[i].set(c.half, c.beam, Math.min(1, c.speed / 2.2) * (c.launch ? 1 : 0.7), c.phase);
