@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 4434, ts: '2026-12-31T01:46:10.617Z', date: 'Dec 30, 2026, 7:46 PM CT', title: 'A gentler start in 1871 on older PCs', kind: 'fix',
+    items: [
+      'On 32-bit desktop browsers the city prepares the buildings in your first view in smaller groups, so less work falls on the first steps into town.',
+    ] },
   { v: 4433, ts: '2026-12-31T01:29:49.850Z', date: 'Dec 30, 2026, 7:29 PM CT', title: 'Less waiting while preparing the first view', kind: 'improvement',
     items: [
       'Phones can start preparing the next layer of the scene while the last one finishes.',
