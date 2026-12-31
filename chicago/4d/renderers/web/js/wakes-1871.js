@@ -51,7 +51,9 @@ const STILL = 0.25;
 const LIFE_S = 75;
 const FAR_M = { full: 4200, balanced: 3200, light: 2000 }, FAR_BAND = 0.3;
 /** How white each kind's water is astern: screws and paddles churn it, a sailing hull only parts it. */
-const CHURN = { tug: 1, propeller: 0.95, sidewheeler: 1.15, schooner: 0.38, schooner3: 0.4, bark: 0.4, canal_boat: 0.25 };
+// The sign flags a tug on its entire ribbon. Its magnitude is still
+// the churn coefficient. No new vertex attribute or second pass.
+const CHURN = { tug: -1, propeller: 0.95, sidewheeler: 1.15, schooner: 0.38, schooner3: 0.4, bark: 0.4, canal_boat: 0.25 };
 
 /** How strong a wake `u` m/s raises for a hull `L` m long: 1 at a working tug's way, more when driven. */
 export function wakeStrength(u, L) {
@@ -97,7 +99,7 @@ vec2 wakeTrain(float phase, float t, float k0, float amp, float L, float side, f
 }
 ` + shader.fragmentShader.replace('#include <opaque_fragment>', `
   {
-    float L = vHull.x, B = vHull.y, made = vHull.z, churn = vHull.w, age = vWake.w;
+    float L = vHull.x, B = vHull.y, made = vHull.z, churn = abs(vHull.w), age = vWake.w;
     float px = max(length(fwidth(vWakeAt.xz)) * 0.7, 1e-3);
     vec2 at = vWakeAt.xz;
     // no line of it is ruled: the water it runs through is uneven
@@ -146,6 +148,46 @@ vec2 wakeTrain(float phase, float t, float k0, float amp, float L, float side, f
     float hull = B * 0.5 * smoothstep(-0.08, 0.26, x / L);
     float off = max(y - hull - 0.25, 0.0) / (0.3 + 0.6 * made + 0.06 * x);
     float bow = made * exp(-off * off) * exp(-x / (0.6 * L)) * smoothstep(0.0, 1.0, vWake.x + 0.2) * 1.05 * (1.0 - smoothstep(0.7, 1.0, x / L));
+    // T-4839. Reflect the tug on the same ribbon as its wake. Project
+    // from the water toward the hull along the reflected view ray. The
+    // dark planking meets a pale deckhouse, broken by the passing crests.
+    // Only the near flank is visible. Look end-on or down and it recedes.
+    float reflected = 0.0;
+    vec3 paint = vec3(0.0);
+    if (vHull.w < 0.0 && vWake.x < L && made > 0.001 && px < 0.42) {
+      float t = vWake.x / L;
+      // steamerLines in fleet-model.js, with the tug's shoulder at
+      // .30 and the round stern beginning at .72 of the length.
+      float nose = max(0.0, 1.0 - t / 0.30);
+      float tail = max(0.0, (t - 0.72) / 0.28);
+      float halfBeam = 0.5 * B * pow(max(0.0, 1.0 - nose * nose), 0.62)
+                     * sqrt(max(0.0, 1.0 - pow(tail, 2.6)));
+      float gap = abs(vWake.y) - halfBeam;
+      float resolved = 1.0 - smoothstep(0.12, 0.42, px);
+      float crossView = side * dot(eye.xz, star);
+      float face = smoothstep(0.06, 0.5, crossView);
+      float angle = max(eye.y, 0.0) / max(crossView, 0.12);
+      // Keep the distortion anchored to the moving water, not the hull.
+      float chop = (fine + 0.4 * rough + 0.35 * sl.y) * resolved;
+      float runToSide = max(0.0, gap + 0.42 * chop) / max(crossView, 0.12);
+      float h = runToSide * max(eye.y, 0.0);
+      float along = t + runToSide * dot(ahead, eye.xz) / L;
+      float cabin = smoothstep(0.22, 0.28, along) * (1.0 - smoothstep(0.68, 0.74, along));
+      float panel = smoothstep(1.15, 1.7, h + 0.85 * chop) * cabin;
+      float house = h + 0.17 * B * angle;
+      float shade = max(1.0 - smoothstep(1.1, 1.95, h),
+          cabin * (1.0 - smoothstep(2.4, 3.35, house + chop)));
+      paint = mix(vec3(0.009, 0.017, 0.014), vec3(0.48, 0.42, 0.31), panel)
+            * mix(0.14, 1.0, uWakeDay);
+      reflected = shade * face * resolved * smoothstep(0.0, 0.4, made)
+                * smoothstep(0.0, 0.09, t) * (1.0 - smoothstep(0.85, 1.0, t))
+                * clamp(0.76 - 0.13 * h + chop * 0.54, 0.0, 0.9);
+      // Curl a broken lip around the actual entry of the bow, then
+      // let it peel away into the existing diverging wave train.
+      float ridge = (gap - (0.13 + 0.84 * t) * made - 0.38 * chop) / (0.14 + 0.32 * t + px);
+      bow += 0.8 * min(1.0, made) * resolved * exp(-ridge * ridge)
+           * smoothstep(0.01, 0.065, t) * (1.0 - smoothstep(0.24, 0.59, t));
+    }
     // and the first of the wedge's crests, breaking
     float crest = smoothstep(0.22, 0.5, length(sl)) * step(0.0, sl.x) * smoothstep(0.6, 1.3, made) * exp(-x / (2.5 * L));
     float white = clamp(astern + bow + crest * 0.5, 0.0, 1.0);
@@ -161,13 +203,16 @@ vec2 wakeTrain(float phase, float t, float k0, float amp, float L, float side, f
     // (the haze is dark by night already, so its light is only halved)
     vec3 waveCol = sheen > 0.0 ? skyOn * mix(0.5, 0.85, uWakeDay)
       : vec3(0.018, 0.022, 0.017) * mix(0.2, 1.0, uWakeDay);
-    diffuseColor.a = foam + wave;
+    // Foam and reflected sky cover the hull image. Respect the
+    // ribbon's distance and edge fades, including on a tight turn.
+    reflected *= left * max(0.0, 1.0 - foam - wave);
+    diffuseColor.a = foam + wave + reflected;
     if (diffuseColor.a < 0.004) discard;
-    outgoingLight = (outgoingLight * foam + waveCol * wave) / diffuseColor.a;
+    outgoingLight = (outgoingLight * foam + waveCol * wave + paint * reflected) / diffuseColor.a;
   }
   #include <opaque_fragment>`);
   };
-  mat.customProgramCacheKey = () => 'wakes-1871-v1';
+  mat.customProgramCacheKey = () => 'wakes-1871-v2';
   return mat;
 }
 
