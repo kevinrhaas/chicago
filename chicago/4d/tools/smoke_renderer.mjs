@@ -733,7 +733,7 @@ const STANDS = [
 
 const STRUCTURE_BATCHES = STRUCTURE_BATCH_KEYS.length;
 /**
- * Seven groups are the two roof coverings, two wall substrates, the one brick
+ * Eight groups are the two roof coverings, three wall finishes, the one brick
  * panel (T-3411), and T-3341's early brick and clay reliefs. The
  * total alone could pass after losing a relief map and splitting an unrelated
  * surface instead; this holds the mapped groups, while the live glass predicate
@@ -1021,7 +1021,13 @@ async function roadContrast(page, station) {
     // links (program-warm.js). The still camera then holds a markerless
     // frame, even though the next pass with the very same markers draws.
     // Link the test materials against the town's lights before that draw.
-    if (a.programWarm?.active) await a.renderer.compileAsync(a.streets.group, a.camera, a.scene3d);
+    if (a.programWarm?.active) {
+      await a.renderer.compileAsync(a.streets.group, a.camera, a.scene3d);
+      // The first draw can still queue the material version or its first
+      // uniform read. Give that work a frame before capturing the test pass.
+      a.step();
+      await new Promise(requestAnimationFrame);
+    }
     a.step();
   });
   const shotM = await stillShot(page);
@@ -1070,7 +1076,13 @@ async function roadContrast(page, station) {
       o.material.needsUpdate = true;
     });
     // The change to opaque selects another shader variant.
-    if (a.programWarm?.active) await a.renderer.compileAsync(a.streets.group, a.camera, a.scene3d);
+    if (a.programWarm?.active) {
+      await a.renderer.compileAsync(a.streets.group, a.camera, a.scene3d);
+      // The first draw can still queue the material version or its first
+      // uniform read. Give that work a frame before capturing the test pass.
+      a.step();
+      await new Promise(requestAnimationFrame);
+    }
     a.step();
   });
   const shotOP = await stillShot(page);
@@ -1563,10 +1575,10 @@ function signatureDistance(a, b) {
 /** Diagnostic bracket around the SAME capture, not another rendered frame.
  * Read before the baseline and after restoration; counters can identify a changed
  * scene, but a changed bracket alone does not attribute a pixel residual. */
-async function captureWithRestoreState(page, grid, when, settleMs = 60_000, fence = false) {
+async function captureWithRestoreState(page, grid, when, settleMs = 60_000, comparison = null) {
   // T-3630: the pair's baseline holds the people out of frame (holdPairPeople).
   if (when === 'before') await holdPairPeople(page);
-  return page.evaluate(async ({ grid, when, settleMs, fence }) => {
+  return page.evaluate(async ({ grid, when, settleMs, comparison }) => {
     const a = window.__chicago4d;
     // SPDX-License-Identifier: GPL-3.0-or-later
     function sceneCaptureReady(state){
@@ -1652,15 +1664,43 @@ async function captureWithRestoreState(page, grid, when, settleMs = 60_000, fenc
       } finally {cancelled = true;clearTimeout(timeout);}
     }
     const before = when === 'before' ? fingerprint() : null;
-    if (fence) {
+    if (comparison) {
       // A held clock still lets streamed models arrive between Playwright calls.
       // Once settled, draw all three frames in this turn. Each step fulfils
       // the one pending capture through the renderer's ordinary pixel readback.
-      const draw = () => {
-        const frame = a.capture(grid);
+      const draw = (size = grid) => {
+        const frame = a.capture(size);
         a.step();
         return frame;
       };
+      if (comparison === 'road' || comparison === 'brightness') {
+        // Compare the same street before, during and after the setting change.
+        // A late asset can otherwise change even a settled view between reads.
+        const road = comparison === 'road';
+        const off = draw();
+        const off12 = road ? draw(12) : null;
+        let setting, live, on, on12, exposure, clamped;
+        try {
+          setting = road ? a.setRoadAid(1) : a.setBrightness(2);
+          if (road) live = a.roadAid; // Check the live uniform as well as the setter.
+          on = draw();
+          if (road) on12 = draw(12);
+          else {
+            exposure = a.exposure;
+            clamped = a.setBrightness(9); // Deliberately beyond the two-stop ceiling.
+          }
+        } finally {
+          if (road) a.setRoadAid(0);
+          else a.setBrightness(0);
+        }
+        const back = draw();
+        const restored = road ? a.roadAid : a.brightness;
+        const exposureRestored = a.exposure;
+        const after = fingerprint();
+        const images = await Promise.all([off, on, back, off12, on12]);
+        return { images, setting, live, exposure, clamped, restored, exposureRestored, before, after };
+      }
+      if (comparison !== 'fence') throw Error('Unknown capture comparison ' + comparison);
       const { group } = a.enclosures;
       const visible = group.visible;
       const shown = draw();
@@ -1678,7 +1718,7 @@ async function captureWithRestoreState(page, grid, when, settleMs = 60_000, fenc
     }
     const image = await a.capture(grid);
     return { image, state: when === 'before' ? before : fingerprint(), settle: settleReceipt };
-  }, { grid, when, settleMs, fence });
+  }, { grid, when, settleMs, comparison });
 }
 
 /** T-3630. THE PEOPLE ARE HELD OUT OF A HELD PAIR, NOT WAITED ON — the T-3613 rule.
@@ -1741,7 +1781,7 @@ async function checkFenceVisibility(page, name, settleMs) {
   await page.evaluate(() => window.__chicago4d.setAnimationHold(true));
   try {
     const { images: [shown, hidden, restoredImage], before, after } =
-      await captureWithRestoreState(page, grid, 'before', settleMs, true);
+      await captureWithRestoreState(page, grid, 'before', settleMs, 'fence');
     const delta = signatureDistance(shown, hidden);
     const restored = signatureDistance(shown, restoredImage);
     check(name,
@@ -1750,6 +1790,16 @@ async function checkFenceVisibility(page, name, settleMs) {
       `${grid}x${grid} cell delta mean ${delta.mean?.toFixed(3)}, worst ${delta.worst} `
       + `(need mean>=0.3, worst>=6); restored mean ${restored.mean?.toFixed(3)}, `
       + `worst ${restored.worst}; restore states ${JSON.stringify({ before, after })}`);
+  } finally {
+    await page.evaluate(() => window.__chicago4d.setAnimationHold(false));
+    await letGoPairPeople(page);
+  }
+}
+
+async function captureAid(page, grid, comparison) {
+  await page.evaluate(() => window.__chicago4d.setAnimationHold(true));
+  try {
+    return await captureWithRestoreState(page, grid, 'before', 60_000, comparison);
   } finally {
     await page.evaluate(() => window.__chicago4d.setAnimationHold(false));
     await letGoPairPeople(page);
@@ -2402,13 +2452,17 @@ for (const [label, viewport, touch] of [
     if (!/^[0-9]{4}$/.test(humanScene)) throw Error('unsafe human scene id');
     const humanSceneRecord = JSON.parse(fs.readFileSync(path.join(ROOT, `data/scenes/${humanScene}.json`), 'utf8'));
     const humanDeclared = humanSceneRecord.layers.includes('humans');
-    let humanExpectedRecords = [], humanL1 = true;
+    let humanExpectedRecords = [], humanL1 = true, humanGroup = null;
     if (humanDeclared) {
       const index = JSON.parse(fs.readFileSync(path.join(ROOT, `data/humans/instances/${humanScene}/index.json`), 'utf8'));
       if (index.scene !== humanScene || !Array.isArray(index.instances)
           || new Set(index.instances).size !== index.instances.length
           || index.instances.some(id => typeof id !== 'string' || !/^hi_[a-z0-9_]+$/.test(id))) {
         throw Error('invalid human browser manifest');
+      }
+      if (wantPublished && humanScene === '1812') {
+        if (!/^boot-[a-f0-9]{16}\.bin$/.test(index.grouped)) throw Error('missing 1812 instance group');
+        humanGroup = index.grouped;
       }
       humanExpectedRecords = index.instances.map(id => {
         const record = JSON.parse(fs.readFileSync(path.join(ROOT, `data/humans/instances/${humanScene}/${id}.json`), 'utf8'));
@@ -2446,7 +2500,10 @@ for (const [label, viewport, touch] of [
       !humanDeclared ? humanRequestPaths.length === 0
         : humanRequestPaths.some(p => p.endsWith(`/humans/instances/${humanScene}/index.json`))
           && humanRequestPaths.some(p => p.endsWith('/humans/contract.json'))
-          && humanExpectedRecords.every(r => humanRequestPaths.some(p => p.endsWith(`/humans/instances/${humanScene}/${r.id}.json`)))
+          && (humanGroup
+            ? humanRequestPaths.filter(p => p.endsWith(`/humans/instances/${humanScene}/${humanGroup}`)).length === 1
+              && !humanRequestPaths.some(p => p.includes(`/humans/instances/${humanScene}/hi_`))
+            : humanExpectedRecords.every(r => humanRequestPaths.some(p => p.endsWith(`/humans/instances/${humanScene}/${r.id}.json`))))
           && humanRequestPaths.every(p => !/\/humans\/instances\/([0-9]{4})\//.test(p)
             || p.includes(`/humans/instances/${humanScene}/`)),
       JSON.stringify(humanRequestPaths));
@@ -7062,7 +7119,11 @@ for (const [label, viewport, touch] of [
           // T-3360 — the walks that ran up to St. Mary's, Chappel's school, the Tremont,
           // Bates's, the Exchange and First Presbyterian now run past them, St. Mary's
           // front takes its Lake run and six corners their crossings: 113850, read.
-          && m.candidates === 113850
+          // T-4752 — the two crossings now meet the relocated Dearborn walk.
+          // The grade-following cuts at Lake change 300 to 324 top triangles,
+          // and those across Dearborn change 228 to 216. The independent
+          // check_plank_ground.mjs count includes the same 12 extra triangles.
+          && m.candidates === 113862
           && m.drawn === frontage.farWalkState?.triangles),
       JSON.stringify({ meshes: frontage.farWalkTops, state: frontage.farWalkState }));
     // THE NAME IS DRAWN, AND IT IS THE RECORD'S. This is the only lettering in the
@@ -8507,6 +8568,21 @@ for (const [label, viewport, touch] of [
       flotilla.census?.sailing === 2, `${flotilla.census?.sailing} sailing`);
     check(`${label}: the crews can come aboard`,
       flotilla.crew && flotilla.crew.kit !== 'none', `crew kit ${flotilla.crew?.kit}`);
+
+    // T-1407: the crews of 1 July 1835 and the harbour works' gang are men with cards: every row
+    // names one, nobody twice, and Find knows where a hand of the Hiram and a man of the pier are.
+    const hands = await page.evaluate(async () => {
+      const api = window.__chicago4d, v = api.vessels;
+      const ids = [...v.doc.vessels, ...v.doc.works].flatMap((x) => (x.hands ?? []).map((h) => h.person));
+      const dir = await (await fetch(new URL('sidecars/1835/people.json', api.dataBase))).json();
+      const known = new Set(dir.people.map((p) => p.id));
+      const hiram = v.doc.vessels.find((x) => x.id === 'vessel_schr_hiram').hands[0].person;
+      return { n: ids.length, once: new Set(ids).size, unknown: ids.filter((id) => !known.has(id)),
+        aboard: v.placeOf(hiram)?.aboard ?? null, pier: !!v.placeOf(v.doc.works[0].hands[0].person) };
+    });
+    check(`${label}: the 1835 hands and the harbour gang are men with cards, and can be found (T-1407)`,
+      hands.n === 53 && hands.once === 53 && !hands.unknown.length && /Hiram/.test(hands.aboard ?? '') && hands.pier,
+      JSON.stringify(hands));
 
     // AND THE REACH READS AS A HARBOUR, which is what the owner asked for.
     // Stand on the south bank looking down the reach at the moored schooners
@@ -11025,8 +11101,8 @@ for (const [label, viewport, touch] of [
       return out;
     });
     check(`${label}: Inspect's four simple tabs, eight in Expert mode, ride one row of icons and open over the card's content, People lists the household and a held record's note (T-2639, T-3435, T-3897)`,
-      JSON.stringify(inspectTabs1835.simpleTabs) === JSON.stringify(['Overview', 'People', 'Photos', 'Sources'])
-      && JSON.stringify(inspectTabs1835.tabs) === JSON.stringify(['Overview', 'People', 'Design', 'Timeline', 'Photos', 'Details', 'Sources', 'Research'])
+      JSON.stringify(inspectTabs1835.simpleTabs) === JSON.stringify(['Overview', 'People', 'Photos & illustrations', 'Sources'])
+      && JSON.stringify(inspectTabs1835.tabs) === JSON.stringify(['Overview', 'People', 'Design', 'Timeline', 'Photos & illustrations', 'Details', 'Sources', 'Research'])
       && inspectTabs1835.oneRow && inspectTabs1835.icons
       && Object.values(inspectTabs1835.panes).every((p) => p.shown && p.filled === 'yes' && p.selected === 'true' && p.len > 0)
       && inspectTabs1835.people.households > 0 && inspectTabs1835.people.hogan && inspectTabs1835.people.link
@@ -13083,29 +13159,16 @@ for (const [label, viewport, touch] of [
     check(`${label}: the road-legibility aid is off unless a visitor moves it`,
       aidAtBoot === 0, `uRoadAid ${aidAtBoot} with no stored preference`);
 
-    await page.evaluate(() => window.__chicago4d.setAnimationHold(true));
     // T-0690. ROAD_AID_REACH_GRID, not the 48² the three assertions further down
     // share: at 390×780 a 48² cell dilutes the roadway until the aid's worst cell
     // reads 3 against a floor of 4, and the same frame at 96² reads 7. Its box
     // carries the sweep both readings come from.
-    const aidOff = await settledBaseline(page, ROAD_AID_REACH_GRID, 'road aid');
-    const aidOff12 = await page.evaluate(() => window.__chicago4d.capture());
-    const aidSet = await page.evaluate(() => window.__chicago4d.setRoadAid(1));
-    // K24. The raised READING, which until now this suite never took: both of
-    // the assertions around this one expect 0, so a frozen readback satisfied
-    // them and only a value that is meant to MOVE can find that out. See
-    // main.js § Live getters.
-    const aidLive = await page.evaluate(() => window.__chicago4d.roadAid);
-    const aidOn = await page.evaluate((g) => window.__chicago4d.capture(g), ROAD_AID_REACH_GRID);
-    const aidOn12 = await page.evaluate(() => window.__chicago4d.capture());
+    const { images: [aidOff, aidOn, aidBack, aidOff12, aidOn12], setting: aidSet,
+      live: aidLive, restored: aidRestored, before: roadBefore, after: roadAfter } =
+      await captureAid(page, ROAD_AID_REACH_GRID, 'road');
     const dAid = signatureDistance(aidOff, aidOn);
     const dAid12 = signatureDistance(aidOff12, aidOn12);
-    await page.evaluate(() => window.__chicago4d.setRoadAid(0));
-    const aidBack = await page.evaluate((g) => window.__chicago4d.capture(g), ROAD_AID_REACH_GRID);
     const dAidBack = signatureDistance(aidOff, aidBack);
-    const aidRestored = await page.evaluate(() => window.__chicago4d.roadAid);
-    await page.evaluate(() => window.__chicago4d.setAnimationHold(false));
-    await letGoPairPeople(page);
 
     check(`${label}: raising the road-legibility aid reaches the render`,
       aidSet === 1 && aidLive === 1
@@ -13120,7 +13183,7 @@ for (const [label, viewport, touch] of [
     check(`${label}: dropping the road-legibility aid restores the default frame`,
       aidRestored === 0 && dAidBack.mean <= 0.1 && dAidBack.worst <= 3,
       `uRoadAid ${aidRestored}, residual mean ${dAidBack.mean?.toFixed(2)}, `
-      + `worst-cell delta ${dAidBack.worst}`);
+      + `worst-cell delta ${dAidBack.worst}, states ${JSON.stringify([roadBefore, roadAfter])}`);
     console.log(`        road aid: full-on delta mean ${dAid.mean?.toFixed(2)} / worst `
       + `${dAid.worst} at ${ROAD_AID_REACH_GRID}², ${dAid12.mean?.toFixed(2)} / ${dAid12.worst} `
       + `at 12²; restored residual mean ${dAidBack.mean?.toFixed(2)} / worst `
@@ -13162,10 +13225,13 @@ for (const [label, viewport, touch] of [
       return {
         groups: bs.map((b) => {
           const m = b.material, u = m.userData;
-          const key = m.transparent ? 'lantern-glass' : u.chiRoofRelief ? `roof:${u.chiRoofRelief}`
+          const baseKey = m.transparent ? 'lantern-glass' : u.chiRoofRelief ? `roof:${u.chiRoofRelief}`
             : u.chiWallRelief ? `wall:${u.chiWallRelief}` : u.chiBrickBond ? `brick:${u.chiBrickBond}`
             : u.chiMasonrySurface ? `masonry:${u.chiMasonrySurface}`
             : u.nightWindows ?? 'opaque';
+          // T-4823: read both finish bindings used by the renderer's batch key.
+          const key = baseKey + (u.earlyOpening ? '|opening:' + u.earlyOpening : '')
+            + (u.earlySplash ? '|splash' : '');
           const mapped = Boolean(m.normalMap);
           // T-3411: a K03 brick panel carries its own base colour and normal (the
           // bricks are in the picture) and no ao/roughness map: its roughness stays
@@ -13192,7 +13258,7 @@ for (const [label, viewport, touch] of [
         })),
       };
     });
-    check(`${label}: the opaque town stays merged beside its seven relief groups and separate lantern glass`,
+    check(`${label}: the opaque town stays merged beside its eight relief groups and separate lantern glass`,
       structureBatchContract(batchCensus.groups)
         && batchCensus.textured === TEXTURED_STRUCTURE_BATCHES,
       `${batchCensus.batches} structure batch(es), want ${STRUCTURE_BATCHES}, of which `
@@ -13593,23 +13659,11 @@ for (const [label, viewport, touch] of [
       `brightness ${brightAtBoot} stops, exposure ${exposureAtBoot} `
       + `(calibrated ${BASE_EXPOSURE}) with no stored preference`);
 
-    await page.evaluate(() => window.__chicago4d.setAnimationHold(true));
-    const brightOff = await settledBaseline(page, BRIGHT_AID_GRID, 'brightness aid');
-    const brightSet = await page.evaluate(() => window.__chicago4d.setBrightness(2));
-    const brightOn = await page.evaluate((g) => window.__chicago4d.capture(g), BRIGHT_AID_GRID);
-    const exposureOn = await page.evaluate(() => window.__chicago4d.exposure);
+    const { images: [brightOff, brightOn, brightBack], setting: brightSet, clamped: brightClamped,
+      exposure: exposureOn, restored: brightRestored, exposureRestored, before: lightBefore, after: lightAfter } =
+      await captureAid(page, BRIGHT_AID_GRID, 'brightness');
     const dBright = signatureDistance(brightOff, brightOn);
-    // Past the ceiling on purpose: the clamp is what keeps "one stop" a bound
-    // rather than a suggestion, and an unclamped slider is a way to reach an
-    // exposure no gate has ever read.
-    const brightClamped = await page.evaluate(() => window.__chicago4d.setBrightness(9));
-    await page.evaluate(() => window.__chicago4d.setBrightness(0));
-    const brightBack = await page.evaluate((g) => window.__chicago4d.capture(g), BRIGHT_AID_GRID);
     const dBrightBack = signatureDistance(brightOff, brightBack);
-    const brightRestored = await page.evaluate(() => window.__chicago4d.brightness);
-    const exposureRestored = await page.evaluate(() => window.__chicago4d.exposure);
-    await page.evaluate(() => window.__chicago4d.setAnimationHold(false));
-    await letGoPairPeople(page);
 
     // T-3428: the top is two stops, of which the exposure takes half (world.js
     // § BASE_EXPOSURE) — so the exposure at the top is still the old one-stop 2x.
@@ -13625,7 +13679,7 @@ for (const [label, viewport, touch] of [
       && dBrightBack.mean <= 0.1 && dBrightBack.worst <= 3,
       `brightness ${brightRestored} stops, exposure ${exposureRestored}, `
       + `residual mean ${dBrightBack.mean?.toFixed(2)}, worst-cell delta `
-      + `${dBrightBack.worst}`);
+      + `${dBrightBack.worst}, states ${JSON.stringify([lightBefore, lightAfter])}`);
     console.log(`        brightness aid: 4x delta mean ${dBright.mean?.toFixed(2)} / worst `
       + `${dBright.worst} at ${BRIGHT_AID_GRID}²; restored residual mean `
       + `${dBrightBack.mean?.toFixed(2)} / worst ${dBrightBack.worst}`);
@@ -15457,16 +15511,15 @@ for (const [label, viewport, touch] of [
     const pdfUnsupported = Object.values(sheets).every((s) => s.pages === null && /not supported|headless/i.test(s.error ?? ''));
     check(`${label}: Guide › For teachers prints the eleven tour steps and every destination's available Jaunts on one page at Letter and A4 (T-2666)`,
       handoutRead.teachers && handoutRead.print === 'Print the handout' && handoutRead.stepsFromTour
-      && handoutRead.dests.map((d) => d.name).join('|') === '1835 · Chicago|1904 · Prairie Avenue|1812 · Fort Dearborn|1871 · The Great Fire'
-      // 1871 has its own Jaunts since The Last Sunday (T-3692): one to three suggested; the
-      // three earlier destinations keep three each.
-      && handoutRead.dests.every((d) => d.name.startsWith('1871')
+      && handoutRead.dests.map((d) => d.name).join('|') === '1812 · Fort Dearborn|1835 · Chicago|1871 · The Great Fire|1893 · Jackson Park Fairgrounds|1904 · Prairie Avenue|1933 · A Century of Progress'
+      // The two fair previews have one outing each so far.
+      && handoutRead.dests.every((d) => ['1893', '1933'].includes(d.year)
         ? d.jaunts >= 1 && d.jaunts <= 3 && d.empty === null : d.jaunts === 3 && d.empty === null)
       && !handoutRead.snake && !handoutRead.lore
       && printedLayout.shown.join() === 'handout-print'
       // As many printed steps as js/tour.js STEPS holds: eleven since Report a bug (T-3743).
       && Object.values(sheets).every((s) => s.printed === 1 && s.copy && s.steps === 11
-        && s.jaunts === 9 + (handoutRead.dests.find((d) => d.name.startsWith('1871'))?.jaunts ?? 0))
+        && s.jaunts === handoutRead.dests.reduce((sum, d) => sum + d.jaunts, 0))
       && (pdfUnsupported || Object.values(sheets).every((s) => s.pages === 1 && s.after)),
       JSON.stringify({ handoutRead, printedLayout, sheets }));
     // <<< T-2666
@@ -18660,8 +18713,8 @@ for (const [label, viewport, touch] of [
     await page.waitForTimeout(1300);
     const stayed = await page.evaluate(() => location.href);
     await page.evaluate(() => window.__chicago4d.navigator.dock());
-    check(`${label}: the year chip opens Jump — four era cards, HERE on this one, RECALL the one signal-red key; a pick asks DEPART / CANCEL first (T-3390), runs the ring on DEPART, and Escape aborts it, leaving no transfer stamp (T-2655)`,
-      jumpScreen.app === 'jump' && jumpScreen.years.join() === '1835,1904,1812,1871' && jumpScreen.here.join() === String(YEAR)
+    check(`${label}: the year chip opens Jump — six era cards, HERE on this one, RECALL the one signal-red key; a pick asks DEPART / CANCEL first (T-3390), runs the ring on DEPART, and Escape aborts it, leaving no transfer stamp (T-2655)`,
+      jumpScreen.app === 'jump' && jumpScreen.years.join() === '1812,1835,1871,1893,1904,1933' && jumpScreen.here.join() === String(YEAR).slice(0, 4)
       && jumpScreen.hereWord === 1 && jumpScreen.keys === 1 && jumpScreen.recall === '../' && jumpScreen.red && !jumpScreen.snake
       // The stamp is written as the page leaves, not as the ring starts (44450de1), so a
       // ring that is aborted leaves none: part 15's real jump reads it on arrival.
@@ -22470,7 +22523,7 @@ for (const [label, viewport, touch] of [
     // is CORS-refused at localhost; the same empty stand-in the main context has.
     if (wantPublished) {
       await standInNarrationIndex(ctx14, { origin: `http://127.0.0.1:${PORT}` });
-      await standInFurnitureMedia(ctx14);
+      await standInFurnitureMedia(ctx14, { site: ROOT }); // sparse bake: the catalog is in the mirror
     }
     // Every change of the arrival's year, with whether the scene was ready when it
     // showed. Recorded from the first byte, before any page script can run.

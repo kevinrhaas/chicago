@@ -3,7 +3,7 @@
 // Each lot stays in the town's collision and picking index. Only its facing
 // is temporary. The fences, paths and planting already belong to lots-1871.
 import { Group } from 'three';
-import { buildFronts, outlyingHouse } from './city-fronts.js';
+import { buildFronts, levelFronts, outlyingHouse } from './city-fronts.js';
 
 const CELL = 25; // divides a front batch's 100 m cell
 const LIMITS = {
@@ -27,14 +27,13 @@ export function neighbourhoodFronts({ group, collisions, collisionCellM, rings, 
       mesh.geometry.dispose();
     }
     census.houses -= batch.census.houses;
-    census.triangles -= batch.census.triangles;
     active.delete(key);
   }
 
   function clear() {
     for (const [key, batch] of active) remove(key, batch);
     queue.length = 0;
-    census.pending = 0;
+    census.pending = census.triangles = 0;
     lastE = Infinity;
   }
 
@@ -91,12 +90,16 @@ export function neighbourhoodFronts({ group, collisions, collisionCellM, rings, 
           layer.add(mesh);
         }
         census.houses += batch.census.houses;
-        census.triangles += batch.census.triangles;
         active.set(cell.key, batch);
       }
     }
     census.pending = queue.length;
     let triangles = 0, draws = 0;
+    census.triangles = 0;
+    levelFronts([...active.values()].flatMap(batch => batch.cells), camera, level);
+    for (const batch of active.values()) {
+      for (const mesh of batch.meshes) census.triangles += mesh.userData.triangles;
+    }
     for (const mesh of layer.children) if (frustum.intersectsObject(mesh)) {
       triangles += mesh.userData.triangles;
       draws++;

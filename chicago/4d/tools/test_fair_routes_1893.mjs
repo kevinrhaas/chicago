@@ -135,7 +135,30 @@ function checkVerges(city) {
   // T-4503. Test the signs on the actual verges, including both faces.
   const buildings=city.doc.fair_districts.flatMap(d=>d.buildings);
   const hosts=buildings.filter(b=>city.fairRecord(b.id).sidecar.research_note!==b.note);
-  assert.equal(hosts.length,79);
+  assert.equal(hosts.length,82);
+  const serviceNote = id => city.fairRecord(id).sidecar.research_note;
+  for (const [id, count] of Object.entries({
+    palace_fine_arts: 12, manufactures_liberal_arts: 8, electricity_building: 4,
+    fair_railway_terminal: 4, agriculture_hall: 2, fisheries: 2,
+  })) {
+    assert.ok(serviceNote(id).includes(`lists ${count} parcel checkrooms here`), id);
+    assert.match(serviceNote(id), /ten cents.*at pickup/);
+  }
+  assert.match(serviceNote('service_building'), /Emergency Hospital.*four wards.*slept upstairs.*overnight.*ambulances.*telephone/);
+  assert.match(serviceNote('transportation_building'), /Golden Door.*north end.*chair or litter.*17 stretchers/);
+  assert.match(serviceNote('machinery_hall'), /ambulance.*Midway.*Flinn.*two land stations.*medical launch.*Western Union/);
+  for (const id of ['army_hospital','ducker_hospital','terminal_fire_guard'])
+    assert.doesNotMatch(serviceNote(id), /Emergency Hospital/);
+  assert.match(serviceNote('forestry_building'), /railway station.*colored transfer check/);
+  assert.match(serviceNote('comfort_bicycle'), /home and temporary addresses for free/);
+  assert.doesNotMatch(serviceNote('exposition_casino'), /\d+ parcel checkrooms/);
+  assert.match(serviceNote('administration_building_1893'), /southeast pavilion.*four counters.*72 operators.*Postal Telegraph/);
+  assert.match(serviceNote('manufactures_liberal_arts'), /lunch counters.*two branch offices/);
+  for (const id of ['electricity_building','machinery_hall','agriculture_hall','exposition_casino',
+    'fair_railway_terminal','ferris_wheel']) assert.match(serviceNote(id), /Western Union branch/);
+  assert.doesNotMatch(serviceNote('ferris_power_house'), /Western Union/);
+  assert.match(city.fairRecord('hygeia_cooling_plant').sidecar.research_note,
+    /167 booths.*372 taps.*100 Pasteur-Chamberland filters/);
   assert.match(city.fairRecord('womans_building').sidecar.research_note,/Free toilets.*southeast stairs/);
   assert.match(city.fairRecord('comfort_bicycle').sidecar.research_note,/likely but unconfirmed/);
   assert.doesNotMatch(city.fairRecord('state_utah').sidecar.research_note,/free toilets/i);
@@ -164,6 +187,9 @@ function checkVerges(city) {
   }
   assert.equal(visitorBoards.length,22);
   verify('popcorn_lemonade_1893',4526,-11977,'popcorn_lemonade_1893',23,3.85,true);
+  const ciderId='orange_cider_1893';
+  verify(ciderId,4647.1,-11217.9,ciderId,-102.5,.6,true);
+  assert.equal(city.footprintsNear(4647.1,-11217.9).find(f=>f.id===ciderId).pts.length,8);
   // T-4505. Only the lawn dividers stand off the paved counter approach.
   verify('terminal_bench_1893',4523.784,-11984.372,'terminal_bench_1893',102,.72,true);
   verify('terminal_box_1893',4528.858,-11991.539,'terminal_box_1893',12,.66,true);
@@ -232,6 +258,17 @@ for(const detail of ['full','light']){
   assert.equal(walk(approach),null,detail+' west approach');
   assert.equal(walk([...approach].reverse()),null,detail+' return from the counter');
   assert.equal(walk([[4526.98,-11983.55],window])?.reason,'stalled',detail+' south lawn cord');
+
+  // Approach each angled counter from the North Lagoon promenade, then
+  // check that walking further would hit the wall below the serving bay.
+  for(const angle of [-102.5,-57.5]){
+    const a=angle*Math.PI/180;
+    const at=r=>[4647.1+r*Math.sin(a),-11217.9-r*Math.cos(a)];
+    const window=at(2.1),start=at(6);
+    assert.equal(walk([start,window]),null,detail+' cider approach');
+    assert.equal(walk([window,start]),null,detail+' cider return');
+    assert.equal(walk([window,at(0)])?.reason,'stalled',detail+' cider counter');
+  }
 
   // Keep the visitor at the named facade. Moving an endpoint far down
   // the walk could make a round trip pass while losing the approach.

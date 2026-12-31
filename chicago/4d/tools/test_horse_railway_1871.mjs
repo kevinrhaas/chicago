@@ -472,8 +472,38 @@ assert.equal(tm.stops.length, doc.departures.length);
 assert.ok(tm.key.some((k) => k.dash) && tm.key.filter((k) => !k.stop).length === Object.keys(doc.companies).length + 1, 'the key names every company and the omnibuses');
 const omni = await R.mountHorseRailway1871({ dataBase: here, doc, height: () => 3.23, hour: () => 15, date: () => '1871-10-08' });
 omni.update(.016, new THREE.Vector3(-6000, 0, 6000));
-assert.ok(omni.snapshot().lines.length === doc.services.length + bus.runs.length + (doc.hacks?.runs?.length ?? 0), 'every omnibus run, and every hack and carriage round (T-4141), is a line of the layer');
+assert.ok(omni.snapshot().lines.length === doc.services.length + bus.runs.length + (doc.hacks?.runs?.length ?? 0) + (doc.stands?.length ?? 0), 'every omnibus run, every hack and carriage round (T-4141) and every depot stand (T-4531) is a line of the layer');
 omni.dispose();
+
+// T-4531 (the 2026-12-22 photo review: "boxy cabs and an omnibus outside the Great Central"): the depot's
+// waiting omnibus and hacks are the town's own vehicles, standing in the carriage way, clear of its doors.
+{
+  const st = doc.stands ?? [];
+  assert.equal(st.filter((s) => s.vehicle === 'omnibus').length, 1, 'one omnibus waits at the depot');
+  assert.equal(st.filter((s) => s.vehicle === 'hack').length, 3, 'three hacks wait at the depot');
+  for (const s of st) {
+    assert.ok(s.standing && s.grade === 'reconstructed' && s.liberty === 'L-1871-depot-stands-4531' && s.sources.length, `${s.id}: graded, sourced, labelled`);
+    assert.ok(Math.hypot(s.at[0] - 1251, s.at[1] - 100) < 60 || Math.hypot(s.at[0] - 1251, s.at[1] + 100) < 80, `${s.id}: at the depot`);
+  }
+  const ats = st.map((s) => s.at);
+  for (let i = 0; i < ats.length; i++) for (let j = i + 1; j < ats.length; j++)
+    assert.ok(Math.hypot(ats[i][0] - ats[j][0], ats[i][1] - ats[j][1]) > 7, `${st[i].id} and ${st[j].id}: never two vehicles in one spot`);
+  const eye = st[0].at;
+  // (Built near the eye, with its pair and driver, is read in the browser: tools/photo_review_shots_1871.mjs
+  // depot-frontage and depot-lane; node has no canvas for the boards or fetch for the horses.)
+  const layer = await R.mountHorseRailway1871({ dataBase: here, doc, height: () => 3.23, hour: () => 10.5, date: () => '1871-10-08' });
+  const at = () => layer.places().filter((p) => p.id.startsWith('stand_central_depot'));
+  const far = new THREE.Vector3(-6000, 0, 6000);
+  layer.update(.25, far);
+  const a = at();
+  assert.equal(a.length, st.length, 'each stand has its vehicle at half past ten');
+  assert.ok(a.every((p, i) => p.speed === 0 && Math.hypot(p.e - st[i].at[0], p.n - st[i].at[1]) < .05), 'standing on its stand');
+  layer.setClock(3600 * 5);
+  layer.update(.25, far);
+  const b = at();
+  assert.ok(a.every((p, i) => Math.hypot(p.e - b[i].e, p.n - b[i].n) < 1e-6), 'and they stay where they stand');
+  layer.dispose();
+}
 
 // T-4141 (the owner's walkthrough, 2026-12-11: downtown on the Sunday afternoon "nearly empty of people,
 // horses and carriages"): hacks and private carriages ply the downtown streets, each a closed carriage with

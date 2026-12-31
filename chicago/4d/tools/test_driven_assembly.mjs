@@ -358,7 +358,7 @@ const fixtureBytes = readFileSync(path);
 const fixtureHash = [...new Uint8Array(await webcrypto.subtle.digest('SHA-256', fixtureBytes))].map(n => n.toString(16).padStart(2, '0')).join('');
 let fixtureNumber = 0;
 const deferredAsset = () => { let resolve, reject; const promise = new Promise((yes, no) => { resolve = yes; reject = no; }); return { promise, resolve, reject }; };
-async function controlledFactory(code, { syncFailure = null, wrongMetadata = false, wrongHash = false } = {}) {
+async function controlledFactory(code, { prepareFigure = null, syncFailure = null, wrongMetadata = false, wrongHash = false } = {}) {
   const io = { vehicle: deferredAsset(), human: deferredAsset(), horse: deferredAsset() };
   const sourceHashesHorse = code.includes('actual horse differs from model/support binding') || code.includes('acquireDraftHorse');
   const events = [], stats = { vehicleDisposed: 0, horseDisposed: 0, humanRefs: 0, humanReleases: 0,
@@ -415,7 +415,7 @@ async function controlledFactory(code, { syncFailure = null, wrongMetadata = fal
   }
   const dependencyKey = `__controlledDriverFactory${fixtureNumber++}`;
   globalThis[dependencyKey] = { THREE, GLTFLoader: FixtureLoader, cloneSkinned: root => root.clone(true),
-    HumanActor: FixtureActor, prepareHorseTemplate, applyHorseAppearance, resolveHumanIdentity, createDrivenAssembly, createTeamsterAssembly, MeshoptDecoder: {}, createDriverLife: () => null, clothHuman: () => [],
+    HumanActor: FixtureActor, prepareHorseTemplate, applyHorseAppearance, resolveHumanIdentity, createDrivenAssembly, createTeamsterAssembly, MeshoptDecoder: {}, createDriverLife: () => null, clothHuman: () => [], weatherGarments: () => null,
     fitHorseSupport: () => ({ height_m: 0, normal_local_xyz: [0, 1, 0] }), crypto: webcrypto,
     createHorseGait, attachHorseLods, loadGaitClip, plainTransmissiveGlass: root => root, lightFigure: () => 0,
     disposeLoadedAsset(value) {
@@ -425,13 +425,13 @@ async function controlledFactory(code, { syncFailure = null, wrongMetadata = fal
     },
     fetch(url) { const kind = String(url).includes('/horse/') ? 'horse' : 'vehicle'; events.push(kind + '-start'); if (syncFailure === kind) throw failure; return io[kind].promise; },
   };
-  const injected = `const { THREE, GLTFLoader, cloneSkinned, HumanActor, resolveHumanIdentity, disposeLoadedAsset, createDrivenAssembly, createTeamsterAssembly, MeshoptDecoder, createDriverLife, clothHuman, fitHorseSupport, prepareHorseTemplate, applyHorseAppearance, crypto, fetch, createHorseGait, attachHorseLods, loadGaitClip, plainTransmissiveGlass, lightFigure } = globalThis[${JSON.stringify(dependencyKey)}];\n`
+  const injected = `const { THREE, GLTFLoader, cloneSkinned, HumanActor, resolveHumanIdentity, disposeLoadedAsset, createDrivenAssembly, createTeamsterAssembly, MeshoptDecoder, createDriverLife, clothHuman, weatherGarments, fitHorseSupport, prepareHorseTemplate, applyHorseAppearance, crypto, fetch, createHorseGait, attachHorseLods, loadGaitClip, plainTransmissiveGlass, lightFigure } = globalThis[${JSON.stringify(dependencyKey)}];\n`
     + horsePoolCode.replace(/^import .*;\n/gm, '').replace(/^export /gm, '')
     + code.replace(/^import .*;\n/gm, '');
   const module = await import('data:text/javascript;base64,' + Buffer.from(injected).toString('base64'));
   delete globalThis[dependencyKey];
   const factory = module.createDrivenAssemblyLoader({ sceneId: '1835', people: [{ id: 'control_person' }],
-    humanAssets: assets, heightAt: () => 0, moduleBase: new URL('https://controlled.example/'),
+    humanAssets: assets, prepareFigure, heightAt: () => 0, moduleBase: new URL('https://controlled.example/'),
     horseSpec: { file: 'horse/horse.glb', sha256: fixtureHash, stride_m: 1.5, walk_clip: 'fixture_walk', material_variant: 'source_native' },
     makeHitch() { events.push('hitch'); return { root: new THREE.Group(), update: () => ({ valid: true }), dispose() {} }; },
     adoptPerson(instance, actor) {
@@ -454,6 +454,19 @@ async function successfulFactorySnapshot(code) {
   assert.equal(f.stats.humanRefs, 0); assert.equal(f.stats.humanReleases, 2);
   assert.equal(f.stats.actorDisposed, 1); assert.equal(f.stats.adopted, 1); assert.equal(f.stats.restored, 1);
   return source;
+}
+// The driver stays with the pedestrian layer until his seated materials are ready.
+{
+  const gate = deferredAsset(), started = deferredAsset();
+  const f = await controlledFactory(factoryCode, { prepareFigure(scene) { started.resolve(scene); return gate.promise; } });
+  const pending = f.factory(f.row); f.resolveAll();
+  const prepared = await Promise.race([started.promise, pending]);
+  assert(prepared?.children[0].geometry.hasAttribute('_confidence'));
+  assert.equal(f.stats.adopted, 0);
+  gate.reject(new Error('optional GPU preparation unavailable'));
+  const assembly = await pending;
+  assert.equal(f.stats.ownership.body.scene, prepared);
+  assembly.dispose(); assert.equal(f.stats.humanRefs, 0); assert.equal(f.stats.restored, 1);
 }
 // ACTUAL-CONCURRENCY-CASES-BEGIN
 for (const failedDependency of ['vehicle', 'human', 'horse']) {
@@ -530,14 +543,15 @@ function actualAssemblyCallback(code, catalog = null) {
   const begin = code.indexOf('async makeAssembly(row) {'), end = code.indexOf('\n    onActorsChanged', begin);
   assert(begin >= 0 && end > begin); const method = code.slice(begin, end).trim().replace(/,$/, '').replace('async makeAssembly(row)', 'async function(row)');
   let gets = 0, nativeLoaderCalls = 0;
-  const nativeLoader = options => { nativeLoaderCalls++; return async row => resolveHumanIdentity({ ...row.driver_instance, scene: row.scene }, { sceneId: '1904', people: options.people }); };
+  const prime = async () => {};
+  const nativeLoader = options => { assert.equal(options.prepareFigure, prime); nativeLoaderCalls++; return async row => resolveHumanIdentity({ ...row.driver_instance, scene: row.scene }, { sceneId: '1904', people: options.people }); };
   const nativeHitch = () => {};
-  const make = new Function('modelFor', 'people', 'getPeople', 'makeByHorse', 'createDrivenAssemblyLoader', 'sceneId', 'config', 'humans', 'confidence', 'heightAt', 'supportByHorse', 'makeHitch', 'coarse', 'getAssemblyTools', 'pathHeightAt', 'groundOf', `return (${method});`)(
+  const make = new Function('modelFor', 'people', 'getPeople', 'makeByHorse', 'createDrivenAssemblyLoader', 'sceneId', 'config', 'humans', 'confidence', 'heightAt', 'supportByHorse', 'makeHitch', 'coarse', 'getAssemblyTools', 'pathHeightAt', 'groundOf', 'prepareFigure', `return (${method});`)(
     row => row.horse_model, catalog, async () => { gets++; return actualPeople1904; }, new Map(), nativeLoader,
     '1904', actualRoutes, { assets: {} }, null, () => 0, new Map(), nativeHitch, false,
     async () => ({ createDrivenAssemblyLoader: nativeLoader, makeHitch: nativeHitch, coatRecipe: null }), null,
     // T-3887: a row's own ground (a tunnel team's roadway), the scene's otherwise.
-    () => () => 0);
+    () => () => 0, prime);
   return { make, get gets() { return gets; }, get nativeLoaderCalls() { return nativeLoaderCalls; } };
 }
 const lazy = actualAssemblyCallback(sceneBindingSource);

@@ -236,7 +236,7 @@ export function addIslandRailway(api) {
       if(key!==car.id||!driven)return null;
       driven.d+=speedStep(driven,ctl,PACES.miniature,dt);
       pose();
-      return {speed:driven.speed,held:null};
+      return {speed:driven.speed,held:null,over:driven.over};
     },
     give(key) {
       if(key!==car.id||!driven)return;

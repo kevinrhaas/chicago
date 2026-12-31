@@ -374,7 +374,9 @@ The arrival models are the [Administration Building](1893/ADMINISTRATION-BUILDIN
 | Restaurant at Carlson’s Amusements | 1 | Reconstructed massing |
 | Washrooms at Carlson’s Amusements | 1 | Reconstructed massing |
 | Kiosk at Carlson’s Amusements | 1 | Reconstructed massing |
-| Oriental Village | 24 | [Exterior study](1933/VILLAGE.md) |
+| Oriental Village | 17 | [Exterior study](1933/VILLAGE.md) |
+| Panthéon de la Guerre | 4 | [Exterior study](1933/ROTUNDAS.md) |
+| Battle of Gettysburg | 3 | [Exterior study](1933/ROTUNDAS.md) |
 | Duke Mills attraction | 1 | [Exterior study](1933/RIDES.md) |
 | Edwards’ Rancho | 1 | Reconstructed massing |
 | Flying Turns entrance | 1 | [Exterior study](1933/RIDES.md) |

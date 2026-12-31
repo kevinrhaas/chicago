@@ -124,6 +124,53 @@ const cyl = (rt, rb, h, seg = 16) => new THREE.CylinderGeometry(rt, rb, h, seg);
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 const tube = (pts, r, seg = 24, rad = 6) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(([x, y, z]) => new THREE.Vector3(x, y, z))), seg, r, rad, false);
 
+/** A plate `t` thick and `w` wide, bent along `line` ([y, z], ...): a spring's leaf, a dash. Lit as the curve, its edges hard. */
+function bent(line, t, w) {
+  const n = line.length, off = line.map(([y, z], i) => {
+    const [a, b] = [line[Math.max(0, i - 1)], line[Math.min(n - 1, i + 1)]], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    return [y + t * (b[1] - a[1]) / L, z - t * (b[0] - a[0]) / L];
+  });
+  const sheet = (rows) => {
+    const g = new THREE.BufferGeometry(), idx = [];
+    g.setAttribute('position', new THREE.Float32BufferAttribute(rows.flat(2), 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(rows.length * 4), 2));
+    for (let a = 0; a < 2 * rows.length - 2; a += 2) idx.push(a, a + 2, a + 3, a, a + 3, a + 1);
+    g.setIndex(idx); g.computeVertexNormals();
+    return g;
+  };
+  const x = w / 2, at = (l, X) => l.map(([y, z]) => [X, y, z]), zip = (p, q) => p.map((v, i) => [v, q[i]]);
+  return mergeGeometries([sheet(zip(at(line, x), at(line, -x))), sheet(zip(at(off, -x), at(off, x))), sheet(zip(at(off, x), at(line, x))), sheet(zip(at(line, -x), at(off, -x))),
+    sheet(zip([[x, ...line[0]], [x, ...off[0]]], [[-x, ...line[0]], [-x, ...off[0]]]).reverse()), sheet(zip([[x, ...line[n - 1]], [x, ...off[n - 1]]], [[-x, ...line[n - 1]], [-x, ...off[n - 1]]]))]);
+}
+/** An elliptic spring `len` long about (y, z): two leaves bowed apart, the pair the period hung its carriages on (Light: a bar). */
+function spring(P, x, y, z, len, w, lod) {
+  if (lod) { P.add('iron', box(w, 0.05, len), [x, y, z]); return; }
+  const bow = (s) => Array.from({ length: 9 }, (_, i) => { const u = -1 + i / 4; return [s * (0.012 + 0.05 * (1 - u * u)), u * len / 2]; });
+  P.add('iron', bent(bow(1), 0.014, w), [x, y, z]);
+  P.add('iron', bent(bow(-1).reverse(), 0.014, w), [x, y, z]);
+  P.add('iron', box(w + 0.02, 0.05, 0.07), [x, y + 0.06, z]);                       // the clips that hold it to the frame
+  for (const e of [1, -1]) P.add('iron', cyl(0.02, 0.02, w + 0.02, 10), [x, y, z + e * len / 2], [0, 0, Math.PI / 2]);
+}
+/** The leather dash before the driver's feet, rolled over at its head (Light: a flat board). */
+function dashOf(P, y, z, tilt, w, h, lod) {
+  if (lod) { P.add('leather', box(w, h, 0.02), [0, y, z], [tilt, 0, 0]); return; }
+  P.add('leather', bent([[-0.5, -0.006], [-0.42, 0.002], [-0.25, 0.012], [0, 0.02], [0.25, 0.012], [0.42, 0.02], [0.5, 0.055]].map(([v, d]) => [v * h, d]), 0.018, w), [0, y, z], [tilt, 0, 0]);
+}
+/** The driver's cushion, its edges rolled (Light: a slab). */
+function cushion(P, y, z, w, d, lod) {
+  if (lod) { P.add('leather', box(w, 0.06, d), [0, y, z]); return; }
+  P.add('leather', bent([[-0.03, -d / 2], [0.02, -d / 2 + 0.008], [0.036, -d / 2 + 0.03], [0.043, -d / 4], [0.046, 0], [0.043, d / 4], [0.036, d / 2 - 0.03], [0.02, d / 2 - 0.008], [-0.03, d / 2]].reverse(), -0.02, w), [0, y, z]);
+  P.add('leather', box(w - 0.02, 0.06, d - 0.05), [0, y, z]);
+}
+/** A carriage lamp: its brass body, its glass, its peaked top (Light: ten sides and a square pane). */
+function lamp(P, x, y, z, r, lod) {
+  const q = lod ? 10 : 18;
+  P.add('brass', cyl(r, r + 0.01, 0.16 * r / 0.06, q), [x, y, z]);
+  P.add('lamp', lod ? box(r * 4 / 3, r * 4 / 3, 0.02) : cyl(r * 0.72, r * 0.72, 0.02, 16), [x, y + 0.01, z + 0.06], lod ? [0, 0, 0] : [Math.PI / 2, 0, 0]);
+  if (!lod) P.add('brass', new THREE.TorusGeometry(r * 0.74, 0.007, 6, 18), [x, y + 0.01, z + 0.07]);
+  P.add('brass', new THREE.ConeGeometry(r + 0.015, 0.09 * r / 0.06, q), [x, y + 0.13 * r / 0.06, z]);
+}
+
 /** A spoked carriage wheel of radius `r`, its axle along x, centred on its node: [wood/paint, iron tyre]. */
 function wheelParts(r, spokes, lod) {
   const P = parts();
@@ -185,25 +232,21 @@ function steamerBody(lod) {
   P.add('nickel', cyl(0.06, 0.06, 0.7, lod ? 10 : 14), [0, 0.78, -0.45], [0, 0, Math.PI / 2]);
   // The driver's box: the coal box under it, the cushion, the footboard and its dash.
   P.add('red', box(0.86, 0.26, 0.46), [0, 1.3, 1.16]);
-  P.add('leather', box(0.84, 0.06, 0.42), [0, 1.46, 1.15]);
+  cushion(P, 1.46, 1.15, 0.84, 0.42, lod);
   P.add('nickel', cyl(0.018, 0.018, 0.84, 6), [0, 1.62, 0.96], [0, 0, Math.PI / 2]);
   for (const x of [0.42, -0.42]) P.add('nickel', cyl(0.016, 0.016, 0.2, 6), [x, 1.53, 0.96]);
   P.add('iron', box(0.7, 0.28, 0.4), [0, 1.04, 1.12]);
   P.add('wood', box(0.86, 0.03, 0.34), [0, 1.0, 1.55], [-0.25, 0, 0]);
-  P.add('leather', box(0.86, 0.26, 0.02), [0, 1.14, 1.72], [0.15, 0, 0]);
+  dashOf(P, 1.14, 1.72, 0.15, 0.86, 0.26, lod);
   // The lamps on the box's corners.
-  for (const x of [0.47, -0.47]) {
-    P.add('brass', cyl(0.06, 0.07, 0.16, 10), [x, 1.52, 1.34]);
-    P.add('lamp', box(0.08, 0.08, 0.02), [x, 1.53, 1.4]);
-    P.add('brass', new THREE.ConeGeometry(0.075, 0.09, 10), [x, 1.65, 1.34]);
-  }
+  for (const x of [0.47, -0.47]) lamp(P, x, 1.52, 1.34, 0.06, lod);
   // The stoker's step behind, and its rails.
   P.add('wood', box(0.92, 0.04, 0.36), [0, 0.5, -1.66]);
   for (const x of [0.44, -0.44]) P.add('nickel', cyl(0.018, 0.018, 0.9, 6), [x, 0.95, -1.62]);
   P.add('nickel', cyl(0.018, 0.018, 0.88, 6), [0, 1.4, -1.62], [0, 0, Math.PI / 2]);
   // The rear axle and its springs (the front's are on the fore-carriage).
   P.add('iron', box(1.32, 0.07, 0.08), [0, 0.685, -1.175]);
-  for (const x of [0.5, -0.5]) P.add('iron', box(0.08, 0.05, 0.7), [x, 0.8, -1.175]);
+  for (const x of [0.5, -0.5]) spring(P, x, 0.8, -1.175, 0.7, 0.08, lod);
   return P.build('fire-engine:steamer');
 }
 
@@ -214,7 +257,11 @@ function hoseCarriageBody(lod) {
   const RY = 1.12, RZ = -0.45;
   // The reel: the hose wound on its drum, two spoked flanges, the axle through.
   P.add('hose', cyl(0.42, 0.42, 0.82, s), [0, RY, RZ], [0, 0, Math.PI / 2]);
-  for (let i = 0; i < 7; i++) P.add('hose', new THREE.TorusGeometry(0.42, 0.018, 4, s), [-0.36 + i * 0.12, RY, RZ], [0, Math.PI / 2, 0]);
+  if (!lod) {
+    // the hose itself, turn beside turn at its own thickness (HOSE_R): twelve across the drum, each half round
+    const turn = Array.from({ length: 5 }, (_, i) => new THREE.Vector2(0.42 + HOSE_R * Math.sin(i * Math.PI / 4), -HOSE_R * Math.cos(i * Math.PI / 4)));
+    for (let i = 0; i < 12; i++) P.add('hose', new THREE.LatheGeometry(turn, s), [(i - 5.5) * 0.068, RY, RZ], [0, 0, Math.PI / 2]);
+  } else for (let i = 0; i < 7; i++) P.add('hose', new THREE.TorusGeometry(0.42, 0.018, 4, s), [-0.36 + i * 0.12, RY, RZ], [0, Math.PI / 2, 0]);
   for (const x of [0.45, -0.45]) {
     P.add('red', new THREE.TorusGeometry(0.6, 0.03, lod ? 5 : 6, lod ? 16 : 40), [x, RY, RZ], [0, Math.PI / 2, 0]);
     P.add('nickel', new THREE.TorusGeometry(0.62, 0.012, lod ? 4 : 6, lod ? 16 : 40), [x, RY, RZ], [0, Math.PI / 2, 0]);
@@ -230,30 +277,26 @@ function hoseCarriageBody(lod) {
   P.add('nickel', cyl(0.028, 0.028, 0.84, 8), [0, 0.8, 0.1], [0, 0, Math.PI / 2]);
   // The driver's seat, high before the reel, its footboard and dash; a lamp; the rear step.
   P.add('red', box(0.8, 0.22, 0.42), [0, 1.42, 1.05]);
-  P.add('leather', box(0.78, 0.06, 0.4), [0, 1.56, 1.04]);
+  cushion(P, 1.56, 1.04, 0.78, 0.4, lod);
   P.add('wood', box(0.8, 0.03, 0.32), [0, 1.02, 1.48], [-0.3, 0, 0]);
-  P.add('leather', box(0.8, 0.24, 0.02), [0, 1.16, 1.64], [0.18, 0, 0]);
+  dashOf(P, 1.16, 1.64, 0.18, 0.8, 0.24, lod);
   P.add('nickel', cyl(0.016, 0.016, 0.8, 6), [0, 1.74, 0.86], [0, 0, Math.PI / 2]);
-  for (const x of [0.43, -0.43]) {
-    P.add('brass', cyl(0.055, 0.065, 0.15, 10), [x, 1.58, 1.24]);
-    P.add('lamp', box(0.075, 0.075, 0.02), [x, 1.59, 1.3]);
-    P.add('brass', new THREE.ConeGeometry(0.07, 0.08, 10), [x, 1.7, 1.24]);
-  }
+  for (const x of [0.43, -0.43]) lamp(P, x, 1.58, 1.24, 0.055, lod);
   P.add('wood', box(0.86, 0.04, 0.3), [0, 0.48, -1.64]);
   for (const x of [0.42, -0.42]) P.add('nickel', cyl(0.016, 0.016, 0.8, 6), [x, 0.9, -1.58]);
   P.add('iron', box(1.32, 0.07, 0.08), [0, 0.685, -1.175]);
-  for (const x of [0.5, -0.5]) P.add('iron', box(0.08, 0.05, 0.7), [x, 0.8, -1.175]);
+  for (const x of [0.5, -0.5]) spring(P, x, 0.8, -1.175, 0.7, 0.08, lod);
   // A pipe and a coil of short hose over the reel (the branch pipes ride with the hose).
   P.add('brass', cyl(0.025, 0.045, 0.9, 8), [0.2, RY + 0.5, RZ], [Math.PI / 2, 0, 0]);
   return P.build('fire-engine:hose_carriage');
 }
 
 /** The fore-carriage under the steering node: the axle, the fifth wheel and its springs. */
-function foreCarriage() {
+function foreCarriage(lod) {
   const P = parts();
   P.add('iron', box(1.32, 0.07, 0.08), [0, 0, 0]);
-  P.add('iron', new THREE.TorusGeometry(0.3, 0.025, 4, 20), [0, 0.16, 0], [Math.PI / 2, 0, 0]);
-  for (const x of [0.36, -0.36]) P.add('iron', box(0.07, 0.05, 0.6), [x, 0.11, 0]);
+  P.add('iron', new THREE.TorusGeometry(0.3, 0.025, lod ? 4 : 6, lod ? 20 : 36), [0, 0.16, 0], [Math.PI / 2, 0, 0]);
+  for (const x of [0.36, -0.36]) spring(P, x, 0.11, 0, 0.6, 0.07, lod);
   return P.build('fire-engine:fore-carriage');
 }
 
@@ -366,7 +409,7 @@ function dressTeam(actor, kind, { parent, light = false } = {}) {
   const added = [];
   const put = (at, obj) => { at.add(obj); added.push(obj); return obj; };
   const shell = put(bodyNode, kind === 'steamer' ? steamerBody(lod) : hoseCarriageBody(lod));
-  put(steer, foreCarriage());
+  put(steer, foreCarriage(lod));
   for (const [name, r] of Object.entries(WHEELS)) put(node(name), wheelParts(r, r > 0.6 ? 14 : 12, lod));
   // The teamster leads no fire engine: indoors while it is dressed (the stage's crew drive it).
   const walker = actor.assembly.walker ?? null;
@@ -475,6 +518,18 @@ function createHose(parent, { path = [], groundAt, radius = HOSE_R, light = fals
   }
   const up = segmentMesh(m.hose, radius), free = segmentMesh(m.hose, radius), sag = segmentMesh(m.hose, radius);
   g.add(up, free, sag);
+  // The suction hose, one bend from the inlet down through its sag (Light: the two straight pieces); built again when an end moves.
+  let bend = null, bendAt = '';
+  const suction = (a, m0, b) => {
+    const at = [a, b].map((p) => `${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}`).join();
+    if (at !== bendAt) {
+      bendAt = at;
+      const V = (p) => new THREE.Vector3(p.x, p.y, p.z), mid = V(m0).multiplyScalar(2).addScaledVector(V(a).add(V(b)), -0.5);
+      const geo = new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(V(a), mid, V(b)), 16, radius, 10, false);
+      if (bend) { bend.geometry.dispose(); bend.geometry = geo; } else { bend = new THREE.Mesh(geo, m.hose); bend.name = 'fire-engine:suction'; bend.castShadow = true; bend.frustumCulled = false; g.add(bend); }
+    }
+    bend.visible = true;
+  };
   // The free end's way through the hands of the men holding the line, a piece to each.
   const vias = [];
   const viaMesh = (i) => { while (vias.length <= i) { const s2 = segmentMesh(m.hose, radius); g.add(s2); vias.push(s2); } return vias[i]; };
@@ -515,10 +570,11 @@ function createHose(parent, { path = [], groundAt, radius = HOSE_R, light = fals
       } else if (from && to) {
         // Suction: down from the inlet and along to the plug or the water, through a sag.
         const mid = { x: (from.x + to.x) / 2, y: Math.min(from.y, to.y) - 0.15, z: (from.z + to.z) / 2 };
-        span(up, from, mid); span(sag, mid, to); free.visible = false;
-      } else { up.visible = false; free.visible = false; sag.visible = false; }
+        free.visible = false;
+        if (light) { span(up, from, mid); span(sag, mid, to); } else { up.visible = sag.visible = false; suction(from, mid, to); }
+      } else { up.visible = free.visible = sag.visible = false; if (bend) bend.visible = false; }
     },
-    dispose() { g.removeFromParent(); laidMesh?.geometry.dispose(); },
+    dispose() { g.removeFromParent(); laidMesh?.geometry.dispose(); bend?.geometry.dispose(); },
   };
 }
 

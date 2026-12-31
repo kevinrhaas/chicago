@@ -236,13 +236,18 @@ async function walk(H, { tier = 'full', route = false, laps = 2 } = {}) {
   for (const g of gltfs.values()) g.scene.traverse((o) => { if (o.geometry) sourceGeoms.add(o.geometry); });
   const store = modelStore(gltfs);
   const layer = street(H, store, tier);
-  // Each build step costs its level's time on the queue's clock.
+  // Each build step costs its level's time on the queue's clock; a step that yields a number costs
+  // that share of it (human-build-steps.js: a slice of a step a later step finishes costs nothing).
   const proto = H.HumanActor.prototype, original = proto.buildSteps;
   const builds = [0, 0, 0, 0], steps = [0, 0, 0, 0];
   proto.buildSteps = function* (gltf, lod, variation) {
     const it = original.call(this, gltf, lod, variation);
     builds[lod]++;
-    for (;;) { clock += BUILD_STEP_MS[lod] ?? 1; steps[lod]++; const r = it.next(); if (r.done) return r.value; yield; }
+    for (;;) {
+      const r = it.next(), share = !r.done && typeof r.value === 'number' ? r.value : 1;
+      clock += (BUILD_STEP_MS[lod] ?? 1) * share; steps[lod] += share;
+      if (r.done) return r.value; yield;
+    }
   };
   performance.now = () => clock;
   H.buildTurnStats?.(true);

@@ -2,14 +2,18 @@
  * ground tile, with a range per building so a visitor can still pick one
  * pavilion. The same plan drives both detail levels and the walking map. */
 import * as THREE from 'three';
+import { FloatPages } from './compact-streams.js';
 import { applyFairFinish } from './fair-materials-1933.js';
 import { smoothRuns } from './smooth-normals.js';
+import { STAFF_HALLS_1893 } from './staff-halls-1893.js';
 import { drawTerminal } from './terminal-station-1893.js';
 import { drawMoorish } from './moorish-palace-1893.js';
 import { drawFisheries } from './fisheries-1893.js';
-import { drawSears, drawFederal, drawMaya, drawAdministration, drawGeneralMotors,
-  drawHavoline, drawElectrical, drawAirShow } from './exhibition-facades-1933.js';
+import { drawSears, drawFederal, drawMaya, drawGeneralMotors,
+  drawHavoline, drawElectrical } from './exhibition-facades-1933.js';
+import { drawAirShow } from './air-show-1933.js';
 import { drawChrysler } from './chrysler-motors-1933.js';
+import { drawChryslerPool } from './chrysler-pool-1933.js';
 import { drawMuseum } from './museum-campus-1933.js';
 import { drawIslandExhibit } from './island-exhibits-1933.js';
 import { drawTemple } from './lagoon-temples-1933.js';
@@ -31,7 +35,8 @@ import { drawLincolnCabins } from './lincoln-cabins-1933.js';
 import { drawShows } from './show-fronts-1933.js';
 import { drawCarter } from './carter-1933.js';
 import { comfortSigns, drawEntrance } from './entrances-1933.js';
-import { drawVillage } from './village-1933.js';
+import { drawOrientalVillage } from './oriental-village-1933.js';
+import { drawCircleSwing, drawMidwayRing, drawMidwaySheds, drawMidwayStands, drawShowAnnex } from './midway-south-1933.js';
 import { drawLincoln } from './lincoln-1933.js';
 import { drawSinclair } from './sinclair-1933.js';
 import { drawMiniature } from './miniature-1933.js';
@@ -40,10 +45,17 @@ import { drawCareBuildings } from './care-1933.js';
 import { drawIndiana } from "./indiana-1933.js";
 import { urbanColours } from './fair-colours-1933.js';
 import { drawPabst } from './island-south-1933.js';
-import { drawHollywoodStudios, drawEgyptian, drawPabstGarden, drawScoutCamp, drawHollywoodBeach, drawHollywoodShops } from './island-three-1933.js';
+import { drawViennaGarden } from './vienna-garden-1933.js';
+import { drawHollywoodStudios, drawPabstGarden, drawScoutCamp, drawHollywoodBeach, drawHollywoodShops } from './island-three-1933.js';
 import { drawHeydey, drawRapids, drawSeminoleGrounds } from './midway-three-1933.js';
 import { drawPergola } from './cactus-pergola-1933.js';
+import { drawEgyptian, drawEdison } from './egypt-edison-1933.js';
 import { drawSeminole } from './seminole-village-1933.js';
+import { drawBelgian } from './belgian-village-1933.js';
+import { drawMoroccan } from './moroccan-village-1933.js';
+import { drawGettysburg, drawPantheon } from './midway-rotundas-1933.js';
+import { drawLunchRoom } from './lunch-rooms-1933.js';
+import { drawAdministrationFront } from './administration-1933.js';
 
 // Keep these distinctive elevations in the same pickable tile as their neighbours.
 const facades = new Map([
@@ -78,7 +90,12 @@ const facades = new Map([
   ['south_guard_room', drawEntrance],
   ['south_gate_stand', drawEntrance],
   ['south_entrance', drawEntrance],
-  ['oriental_village_1933', drawVillage],
+  ['oriental_village_1933', drawOrientalVillage],
+  ['midway_sheds_1933', drawMidwaySheds],
+  ['midway_ring_1933', drawMidwayRing],
+  ['midway_show_annex_1933', drawShowAnnex],
+  ['circle_swing_1933', drawCircleSwing],
+  ['midway_drive_stands_1933', drawMidwayStands],
   ['rutledge_tavern_1933', drawLincoln],
   ['wigwam_1933', drawLincoln],
   ['sinclair_exhibit', drawSinclair],
@@ -122,7 +139,7 @@ const facades = new Map([
   ['fair_railway_terminal', drawTerminal],
   ['midway_19', drawMoorish],
   ['fisheries', drawFisheries],
-  ['administration_1933', drawAdministration],
+  ['administration_1933', drawAdministrationFront],
   ['general_motors', drawGeneralMotors],
   ['havoline_thermometer', drawHavoline],
   ['electrical_radio', drawElectrical],
@@ -131,12 +148,15 @@ const facades = new Map([
   ['federal_building', drawFederal],
   ['maya_temple', drawMaya],
   ['chrysler_motors', drawChrysler],
+  ['chrysler_pool_1933', drawChryslerPool],
   ['air_show', drawAirShow],
   ['pabst_casino_1933', drawPabst],
+  ['vienna_garden_cafe', drawViennaGarden],
   ['hollywood_1933', drawHollywoodStudios],
   ['hollywood_beach_1933', drawHollywoodBeach],
   ['hollywood_shops_1933', drawHollywoodShops],
   ['egyptian_temple_1933', drawEgyptian],
+  ['edison_memorial', drawEdison],
   ['pabst_garden_1933', drawPabstGarden],
   ['scout_camp_1933', drawScoutCamp],
   ['leif_eriksen_concession', drawPergola],
@@ -144,6 +164,12 @@ const facades = new Map([
   ['heydey_1933', drawHeydey],
   ['rapids_1933', drawRapids],
   ['seminole_grounds_1933', drawSeminoleGrounds],
+  ['belgian_village_1933', drawBelgian],
+  ['moroccan_village_1933', drawMoroccan],
+  ['pantheon_guerre_1933', drawPantheon],
+  ['battle_gettysburg_1933', drawGettysburg],
+  ['walgreen_luncheonette', drawLunchRoom],
+  ['lagoon_lunch_room', drawLunchRoom],
 ]);
 
 const TILE = 300;
@@ -185,9 +211,9 @@ function periodDoor(u,y,pane) {
 
 // A shared strip of sash, glazing bars and paneled doors. The module spacing
 // and colours are reconstructions, not a measured schedule for each facade.
-async function openingAtlas(modern,portrait,covers,light) {
+async function openingAtlas(modern,portrait,covers,light,postal) {
   const dim=covers ? (light ? 1024 : 2048) : 256;
-  const w=covers ? dim : portrait ? 512 : 256, h=dim, bytes=new Uint8Array(w*h*4);
+  const w=postal ? 768 : covers ? dim : portrait ? 512 : 256, h=postal ? 512 : dim, bytes=new Uint8Array(w*h*4);
   const put=(x,y,v)=>{
     const k=(y*w+x)*4;
     bytes[k]=bytes[k+1]=bytes[k+2]=Math.max(0,Math.min(255,Math.floor(v)));
@@ -251,6 +277,7 @@ async function openingAtlas(modern,portrait,covers,light) {
     }
     await Promise.all(jobs);
   }
+  if(postal) (await import('./postal-atlas-1893.js')).paintPostalAtlas(bytes,w);
   const texture=new THREE.DataTexture(bytes,w,h);
   texture.repeat.set(256/w,256/h);
   texture.minFilter=THREE.LinearMipmapLinearFilter;
@@ -268,7 +295,8 @@ function coverSlots(light) {
 }
 
 function batch(light, modern, material, decks, halls, flags, walkEdges, topiary, tagFairCloth, services, glazing) {
-  const vertices = [], colors = [], ranges = [], uv = [], cloth = [];
+  const vertices = new FloatPages(), colors = new FloatPages(), uv = new FloatPages();
+  const ranges = [], cloth = [];
   // T-4446: a facade may mark a run of its triangles as a finish region (a lit
   // showroom); picking still answers with the record.
   let region = null;
@@ -509,8 +537,16 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
       };
       const plinth = (l,r) => {
         const stone = modern ? lowRoof : limestone;
-        rib(l,r,base,base+sill,0,.045,stone);
-        ledge(l,r,base+sill,.045,0,stone);
+        // T-4778, T-4779. The apron takes the dust off the walk. Let the
+        // colour return to the clean stone by its coping. Keep a contact
+        // gradient even in Light on the existing faces below the windows.
+        const toe = modern ? '#49493f' : '#897a65';
+        const a=xy(l,.045), b=xy(r,.045), top=base+sill;
+        strip(xy(l,0),a,base,top,stone);
+        vertex(a,base,toe); vertex(b,base,toe); vertex(b,top,stone);
+        vertex(a,base,toe); vertex(b,top,stone); vertex(a,top,stone);
+        strip(b,xy(r,0),base,top,stone);
+        ledge(l,r,top,.045,0,stone);
       };
       const bays = Math.min(light ? 9 : 32, Math.max(1, Math.round(len/(kind==='hall' ? 6 : 4.5))));
       const bay = len/bays;
@@ -543,17 +579,35 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
         const back = open ? -.27 : modern ? -.12 : -.2;
         const left=xy(l,back), right=xy(r,back);
         panel(pier,l,foot,cornice,wall);
-        panel(l,r,foot,y,wall);
+        if (light && !open && !part.base_m && y-base<2) {
+          // No extruded plinth on Light, reuse the spandrel's two triangles.
+          const a=xy(l,0), b=xy(r,0), toe=modern?'#a39b86':'#aea087';
+          vertex(a,foot,toe); vertex(b,foot,toe); vertex(b,y,wall);
+          vertex(a,foot,toe); vertex(b,y,wall); vertex(a,y,wall);
+        } else panel(l,r,foot,y,wall);
         pier=r;
         strip(xy(l,0),left,y,upper,wall);
         strip(right,xy(r,0),y,upper,wall);
         const nose = light || open ? 0 : modern ? .055 : .105;
         ledge(l,r,y,nose,back,trim);
-        if (nose) {
-          const low=y-(modern ? .045 : .105);
+        if (nose && part.simpleFittings) {
+          const low=y-.045;
           strip(xy(l,0),xy(r,0),low,y,trim,xy(r,nose),xy(l,nose));
           vertex(xy(l,0),low,trim); vertex(xy(l,nose),y,trim); vertex(xy(l,0),y,trim);
           vertex(xy(r,0),low,trim); vertex(xy(r,0),y,trim); vertex(xy(r,nose),y,trim);
+        } else if (nose) {
+          // T-4776. A vertical lip beyond the sloping bed casts a fine
+          // line beneath the sill. Fold its ends back into the jamb.
+          const low=y-(modern ? .045 : .105), edge=y-(modern ? .025 : .052);
+          strip(xy(l,0),xy(r,0),low,edge,trim,xy(r,nose),xy(l,nose));
+          panel(l,r,edge,y,frame,nose);
+          const end=(x,reverse)=>{
+            const a=xy(x,0), b=xy(x,nose);
+            const side=[[a,low],[b,edge],[b,y],[a,y]];
+            if (reverse) side.reverse();
+            for(const k of [0,1,2,0,2,3]) vertex(...side[k],trim);
+          };
+          end(l,false); end(r,true);
         }
 
         // Preserve the original door and glass atlas slots. A tall opening
@@ -614,11 +668,31 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
             panel(l,r,upper-.075,upper,frame,back+.045);
             panel(x-.025,x+.025,leaf,upper-.075,frame,back+.035);
           }
+          // T-4782. A grip stands off the wood on two short returns.
+          // One folded strap, no change to the picked opening or threshold.
           for (const hand of [x-.13,x+.13]) {
-            const lo=y+(modern ? .87 : .96), hi=y+(modern ? 1.28 : 1.11);
-            rib(hand-.022,hand+.022,lo,hi,back,back+.085,metal);
-            ledge(hand-.022,hand+.022,hi,back+.085,back,metal);
-            ledge(hand-.022,hand+.022,lo,back,back+.085,metal);
+            const lo=y+(modern ? .87 : .96), hi=y+(modern ? 1.28 : 1.17);
+            if (part.simpleFittings) {
+              rib(hand-.022,hand+.022,lo,hi,back,back+.085,metal);
+              ledge(hand-.022,hand+.022,hi,back+.085,back,metal);
+              ledge(hand-.022,hand+.022,lo,back,back+.085,metal);
+              continue;
+            }
+            const a=hand-.019, b=hand+.019, tip=back+.085, inside=tip-.033;
+            // A narrow highlight on a triangular grip profile. Three
+            // faces rather than four save twelve triangles per doorway.
+            const fold=(outer,inner,f,g)=>[
+              [xy(a,outer),f], [xy(b,outer),f], [xy(hand,inner),g],
+            ];
+            const section=[fold(back,back,lo,lo+.033), fold(tip,inside,lo,lo+.033),
+              fold(tip,inside,hi,hi-.033), fold(back,back,hi,hi-.033)];
+            for (let k=1;k<section.length;k++) {
+              const start=section[k-1], end=section[k];
+              for (let j=0;j<3;j++) {
+                const next=(j+1)%3;
+                for(const p of [start[j],start[next],end[next],start[j],end[next],end[j]]) vertex(...p,metal);
+              }
+            }
           }
           // Stop the base course at the jambs, leaving the threshold free.
           plinth(0,l); plinth(r,len);
@@ -650,6 +724,8 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
       region = null;
       if (facade) facade(record, datum, bottom, {light, draw, strip, vertex, slab, peak, round, decks, flags, walkEdges, topiary, stair, ground,
         addService: (service, meshes) => services.push({service, meshes, record}),
+        // T-4616: a piece that is no building (the Cliff Dwellers' rock) is its own mesh, picked as the record.
+        piece: mesh => services.push({service: null, meshes: [mesh], record}),
         glazing: glazing?.writer(record), region(id) { cut(); region = id ?? null; }});
       else for (const part of record.parts) {
         draw(modern && record.comfort_front!=null ? {...part,washroom:true} : part,datum,bottom);
@@ -660,14 +736,15 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
     },
     finish(key) {
       const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
-      geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
-      geo.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(vertices.length / 3).fill(1),1));
-      geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+      const count = vertices.length / 3;
+      geo.setAttribute('position',new THREE.BufferAttribute(vertices.take(),3));
+      geo.setAttribute('color',new THREE.BufferAttribute(colors.take(),3));
+      geo.setAttribute('_confidence',new THREE.BufferAttribute(new Float32Array(count).fill(1),1));
+      geo.setAttribute('uv',new THREE.BufferAttribute(uv.take(),2));
       geo.computeVertexNormals();
       // T-4447: every twelve-sided or finer surface in the tile shades round;
       // the parts marked round() turn up to forty degrees a facet.
-      if (modern) smoothRuns(geo, [[0, vertices.length / 3, 32], ...rounds]);
+      if (modern) smoothRuns(geo, [[0, count, 32], ...rounds]);
       if (modern) applyFairFinish(geo,material,ranges);
       if (modern && ranges.some(r=>r.record.id==='time_fortune_1933')) {
         const slots=coverSlots(light), coords=geo.getAttribute('uv');
@@ -682,6 +759,16 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
         }
       }
       geo.computeBoundingSphere();
+      // T-4615: which triangles belong to a hall faced in staff (fair-materials-1893.js).
+      if (halls) {
+        const runs = [];
+        let start = 0;
+        for (const r of ranges) {
+          if (STAFF_HALLS_1893.has(r.record.id) && r.end > start) runs.push([start, r.end]);
+          start = r.end;
+        }
+        if (runs.length) geo.userData.staffRuns1893 = runs;
+      }
       if (cloth.length) tagFairCloth(geo, cloth);
       const piece = new THREE.Mesh(geo,material);
       piece.name = 'context:fair:district:' + key;
@@ -704,6 +791,7 @@ const specialists = {
   sky_ride: () => import('./sky-ride-1933.js'),
   southern_landmark: () => import('./southern-landmarks-1933.js'),
   south_side_landmark: () => import('./south-landmarks-1933.js'),
+  south_side_hospital: () => import('./south-hospitals-1933.js'),
 };
 
 export async function createFairDistricts(districts, ground, confidence, detail, flags, topiary) {
@@ -727,9 +815,13 @@ export async function createFairDistricts(districts, ground, confidence, detail,
   const register = halls && (await import('./fair-stairs-1893.js')).exteriorStairs;
   const portrait=modern && districts.some(d=>d.buildings.some(b=>b.id==='carters_mystery_show'));
   const covers=modern && districts.some(d=>d.buildings.some(b=>b.id==='time_fortune_1933'));
-  const map=await openingAtlas(modern,portrait,covers,detail==='light');
+  const postal=!modern && districts.some(d=>d.buildings.some(b=>b.id==='us_government'));
+  const map=await openingAtlas(modern,portrait,covers,detail==='light',postal);
   // T-4445: the eye held off a tall 1933 front (fair-doors-1933.js).
-  const {facadeStandoff:standoff,holdsOff}=modern ? await import('./fair-doors-1933.js') : {};
+  const {facadeStandoff:standoff,holdsOff}=await import('./fair-doors-1933.js');
+  // T-4812: the two long halls along the aisle and the solid base of
+  // the model tower opposite Cairo. Do not pad the wheel's boarding gates.
+  const midwayFronts = new Set(['midway_38','midway_39','eiffel_model']);
   const material=new THREE.MeshStandardMaterial({map,vertexColors:true,roughness:.88});
   // T-4446: every showroom pane of the fair in one transparent mesh.
   const glazing=modern ? (await import('./showrooms-1933.js')).showroomGlazing() : null;
@@ -744,7 +836,7 @@ export async function createFairDistricts(districts, ground, confidence, detail,
       for (const [i,part] of record.parts.entries()) {
         if (!part.base_m && part.walkable !== true) {
           const fp = {id: record.id + ':' + (i + 1), pts:part.pts, top:datum + part.height_m};
-          if (standoff?.(part.height_m) && holdsOff(record)) fp.standoff = standoff(part.height_m);
+          if (modern ? holdsOff(record) : midwayFronts.has(record.id)) fp.standoff = standoff(part.height_m);
           footprints.push(fp);
           byPart.set(part,fp);
         }
@@ -771,6 +863,9 @@ export async function createFairDistricts(districts, ground, confidence, detail,
   // The route planner indexes nearby walls by bbox for capsule checks.
   // Keep the traced outline for the map and include the walls in that index.
   if (modern) for (const fp of footprints) {
+    // T-4810: the low, curved ticket windows are below the tall-wall
+    // threshold but fill a phone screen on the Rocket Car approach.
+    if (fp.id.startsWith('gate_23rd_1933:')) fp.standoff = 2;
     if (!fp.walls?.length) continue;
     const pts = fp.pts.concat(fp.walls.flatMap(({a,b}) => [a,b]));
     const es = pts.map(p => p[0]), ns = pts.map(p => p[1]);

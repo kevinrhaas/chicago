@@ -154,8 +154,16 @@ export function createForecast({ boot, meter, bytes = {}, now = () => performanc
     for (const p of essential()) if (p.startedAt != null && p.startedAt <= at && (p.endedAt == null || p.endedAt >= at)) owner = p;
     return owner;
   };
+  // T-4807: Resource Timing sees a request only when it completes.
+  // A quiet stretch can mean a long transfer or scene assembly. Neither
+  // the last burst's rate nor the byte fraction bounds that wait.
+  let lastProgress = now();
+  for (const event of ['phasestart', 'phaseprogress', 'phaseend']) {
+    boot.on(event, ({ at, phase }) => { if (phase?.essential) lastProgress = Math.max(lastProgress, at); });
+  }
   let preBytes = 0;
   const take = ({ bytes: size, at }) => {
+    if (size > 0) lastProgress = Math.max(lastProgress, at);
     const p = phaseAt(at);
     if (p) phaseBytes[p.id] += size; else preBytes += size;
   };
@@ -266,8 +274,21 @@ export function createForecast({ boot, meter, bytes = {}, now = () => performanc
       if (shownTotal == null) shownTotal = forecastTotal;
       else if (bytesNow > shownTotal) shownTotal = Math.max(forecastTotal, bytesNow * 1.05);
       if (essential().every(p => p.endedAt != null || p.error)) shownTotal = bytesNow;
-      return { bytes: bytesNow, total: Math.max(bytesNow, shownTotal), kept: meter?.kept || 0,
-        rate: meter ? meter.rate() : null, eta: eta(at), pace };
+      const seconds = eta(at);
+      const pending = essential().filter(p => p.endedAt == null && !p.error);
+      // Keep projecting the ticker, but show elapsed time while a short
+      // estimate still depends on unstarted work, an overdue phase or a
+      // silent transfer. Only a rendered frame warrants "Almost there".
+      // Phone arrivals can spend minutes building a layer between bursts
+      // of requests. Neither the eventual total nor an ETA is known then.
+      const mobile = device === 'mobile';
+      const uncertain = mobile || (seconds < 10 && boot.renderedAt == null)
+        || (pending.length > 0 && (at - lastProgress >= 5000
+        || pending.some(p => p.startedAt != null && at - p.startedAt > 1000 * forecastFor(p))
+        || (seconds < 60 && pending.some(p => p.startedAt == null))));
+      const phase = pending.find(p => p.startedAt != null);
+      return { mobile, phase: phase?.id, bytes: bytesNow, total: Math.max(bytesNow, shownTotal), kept: meter?.kept || 0,
+        rate: meter ? meter.rate() : null, eta: seconds, uncertain, pace };
     },
     /** On ready: remember this build's bytes per phase for the next visit. */
     record() {

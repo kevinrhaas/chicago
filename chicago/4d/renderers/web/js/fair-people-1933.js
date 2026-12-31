@@ -4,11 +4,15 @@
 import * as T from 'three';
 import {reducedMotion} from './motion.js';
 import {appearance,readStride,wardrobe,studyLook} from './fair-wardrobe-1933.js';
+import {fairOutings1933} from './fair-parties-1933.js';
+import {VISITOR_SHARE} from './fair-parties.js';
 import {fairStrollers1933} from './fair-strollers-1933.js';
 import {fairExtras1933} from './fair-circuits-1933.js'; // T-4435: bridges, play pieces, scouts
 import {fairUshers1933} from './fair-ushers-1933.js';
+import {gameStations1933,gameOperatorGesture1933,gameOperatorsOpen1933} from './game-stations-1933.js';
 import {fairVendors1933} from './fair-vendors-1933.js';
-import {gateArrivals1933} from './gate-arrivals-1933.js'; // T-4442: at the 23rd Street fence gate
+import {gateArrivals1933,gateQueues1933,queuePlace1933} from './gate-arrivals-1933.js'; // T-4442: at the 23rd Street fence gate; T-4575: its ticket queues (T-4322: moving)
+import {fairLines1933} from './fair-lines-1933.js';
 
 const radians=Math.PI/180;
 const retainDistance=195;
@@ -28,11 +32,11 @@ const sights = [
   ['Sky Ride east', 2421, -2902, 54], ['Jehol', 1855, -2975, 12],
   ['Electrical', 2359, -3035, 19], ['Carillon', 1952, -3088, 36],
   ['Sinclair', 1951, -3641, 8], ['Havoline', 2142, -3753, 37],
-  ['Cyclone', 2114, -4087, 9], ['Bozo', 2195, -4373, 5],
+  ['Cyclone', 2116, -4118, 9], ['Bozo', 2195, -4373, 5],
   ['Flying Turns entrance', 2220, -4379, 6], ['Odditorium', 2232, -4527, 7],
   ['Flying Turns', 2266, -4361, 10], ['House of Tomorrow', 2364, -4851, 7],
   ['Maya Temple', 2344, -5297, 9], ['General Motors', 2507, -5343, 29],
-  ['Travel and Transport', 2516, -5731, 20],
+  ['Travel and Transport', 2515, -5735, 20],
 ].map(([front,e,n,height]) => ({ front,e,n,height }));
 
 const smooth=T.MathUtils.smoothstep;
@@ -120,7 +124,9 @@ function itinerary(person){
 }
 
 function present(person,minutes){
+  if(person.open && !person.open(minutes))return false;
   const {role}=person;
+  if(person.gesture)return gameOperatorsOpen1933(minutes/60);
   // Lohr describes overnight litter collection as well as daylight
   // garden work. A smaller crew follows the closing Midway visitors.
   if(role==='grounds')return (minutes>=360 && minutes<870) ||
@@ -220,12 +226,14 @@ export async function mountFairPeople1933({humans,ground,detail}){
 // felts and boaters, the women's own colours and small hats: human-hem.js,
 // human-menswear.js, human-wear-1933.js); no resident's name or story travels
 // with a dress. LIBERTIES.md L-1933-fair-people-dress.
-const suit1933='glessner_john_j_1904', day1933='glessner_frances_m_1904';
+const suit1933='glessner_john_j_1904', frock1933='ryan_kate_1904_cook';
 const blouse1933='nelson_christine_1904_errand', worker1933='anonymous_working_driver_1904';
 const men1933=[[suit1933,'corwith_charles_r'],[suit1933,'jones_fernando'],[suit1933,'mcbean_a_j_f'],
   [suit1933,'meyer_carl'],[suit1933,'bellas_t_h'],[suit1933,'borland_bruce'],[worker1933]];
-const women1933=[[day1933,'bellas_emeline_c'],[blouse1933,'rothschild_mrs_m_m_c1900_may_dick'],
-  [day1933,'bellas_mrs_t_h'],[blouse1933,'shortall_john_l_c1900_ellen_downey'],[day1933,'armour_mrs_philip_d']];
+// T-4607: a woman's body follows her hat in the study, because the crowd's shared body cannot change
+// a hat's shape: a straw on the body that has one; a cloche or none on the body whose head is close.
+// The 1904 lady's body (a short jacket, a wide picture hat) is no visitor's now.
+const straws1933=[[blouse1933,'rothschild_mrs_m_m_c1900_may_dick'],[blouse1933,'shortall_john_l_c1900_ellen_downey']];
 const aprons1933=[['ryan_kate_1904_cook','mcbirney_hugh_j_c1900_mary_cainey'],
   ['reynolds_mary_1904_maid','buckingham_e_c1900_anna_anderson']];
 // Kevin 2026-12-18 ("there was a whole clothing study"): the body follows the clothing study (fair-wardrobe-1933.js studyLook): a
@@ -235,7 +243,7 @@ function outfit1933(r,seed,look){
   if(r.child)return r.sex==='f'?['child_girl_1904','glessner_elizabeth']:['child_boy_1904','field_henry'];
   if(r.sex==='f'){
     if(r.role==='vendor'||r.role==='waiter')return aprons1933[seed%2];
-    if(r.role==='visitor')return women1933[(seed>>>7)%women1933.length];
+    if(r.role==='visitor')return look.cap==='straw'?straws1933[(seed>>>7)%2]:[frock1933];
     return [blouse1933,'nelson_christine'];
   }
   if(!look.jacket)return [worker1933];
@@ -250,7 +258,47 @@ export function visitorDress1933(id,sex,child=false){
   return {asset_id,...(dress?{dress_of:'pa1904_'+dress}:{}),look1933};
 }
 
-export function createFairPeople1933(hour,records=[...fairStrollers1933(),...fairExtras1933(),...fairUshers1933,...fairVendors1933,...gateArrivals1933()]){
+// T-4390: what each post does with the hands (human-tasks.js), and the counter it is done at. A
+// cleaner has a cloth on the worktop, a sweeper the broom; tickets go through a booth's window and
+// a stand's packet over its counter to the customer opposite (both on one beat, `pair`); an
+// operator sends off the cars, an usher or a guide shows visitors in, an officer stands his post.
+export function staffTask1933(r,selling=new Map()){
+  const counter=Number.isFinite(r.counter)?{counter:r.counter}:null;
+  if(r.action==='sweep')return {task:'sweep'};
+  if(r.action==='wipe')return {task:'wipe',site:counter};
+  if(r.action==='sell')return r.role==='ticket'?{task:'sell_ticket',site:{...counter,window:true}}:
+    {task:'serve',site:{...counter,...(selling.has(r.id)?{pair:r.id}:{})}};
+  if(r.action==='guide')return {task:r.role==='operator'?'dispatch':r.role==='police'?'patrol':'usher'};
+  const seller=r.role==='visitor'&&r.id.endsWith('_buyer')?selling.get(r.id.slice(0,-6)):null;
+  return seller?{task:'buy',site:{counter:seller.counter+seller.dy-r.dy,pair:seller.id}}:null;
+}
+
+// T-4667. These are illustrative concession staff, not the uniformed
+// dispatchers on the rides. Stand on the boards between the two shelves,
+// turned towards the playing position in front of each counter.
+function operators(games,ground) {
+  if(!games)return [];
+  const floor=ground && Math.max(...games.parts.flatMap(p=>p.pts.map(q=>ground(...q))))+.025;
+  return gameStations1933(games).map(({id,xy})=>{
+    const [e,n]=xy(-.715,-.974), [a,b]=xy(0,2.05);
+    return {id,site:'Midway games',role:'vendor',sex:hash(id)%2?'m':'f',e,n,
+      yaw:Math.atan2(a-e,b-n)/radians,action:'guide',floor,
+      gesture:gameOperatorGesture1933(games,id)};
+  });
+}
+
+// T-4322 (People H37, round 11): seconds since the first reading, the clock a ticket queue moves by
+// (gate-arrivals-1933.js queuePlace1933): real time, as the crowd walks, whatever the scene's hour does.
+function watchClock(){
+  let t0=null;
+  return ()=>{const s=(globalThis.performance?.now?.()??Date.now())/1000;t0??=s;return s-t0;};
+}
+export function createFairPeople1933(hour,records,ground=null,{now=watchClock(),games=null}={}){
+  // The South Side and explicitly supplied casts have their own numbers.
+  const fair=records===undefined;
+  if(fair)records=fairOutings1933([...fairStrollers1933(),...fairExtras1933(),...fairUshers1933,...fairVendors1933,...gateArrivals1933(),...gateQueues1933(),...fairLines1933()]);
+  if(games)records=records.concat(operators(games,ground));
+  const selling=new Map(records.filter(r=>r.action==='sell'&&r.role==='vendor').map(r=>[r.id,r]));
   const people=records.map(r=>{
     const seed=hash(r.id);
     const look1933=studyLook(r,seed);
@@ -264,11 +312,17 @@ export function createFairPeople1933(hour,records=[...fairStrollers1933(),...fai
       // start, dissolving in and out over `ends` metres at either end (crowd.js).
       Object.assign(row,{activity:'walk',kind:'stroll',path:r.path,
         returnPath:r.oneWay?null:r.circuit?r.path:[...r.path].reverse(),pace:r.speed??1,phase:r.phase,
-        ...(r.oneWay?{ends_m:r.ends}:{})});
+        ...(r.walkingParty?{party:r.walkingParty}:{}),...(r.oneWay?{ends_m:r.ends}:{})});
       const es=r.path.map(p=>p[0]),ns=r.path.map(p=>p[1]);
       row.box=[Math.min(...es),Math.min(...ns),Math.max(...es),Math.max(...ns)];
     }else{
-      row.task=r.action==='wipe'?'sweep':r.action==='guide'||r.action==='sell'?'inspect':null;
+      const work=staffTask1933(r,selling);
+      row.task=work?.task??null;
+      if(work?.site)row.taskSite=work.site;
+      if(r.gesture){row.taskSite={gesture:r.gesture};row.floor=r.floor;}
+      // T-4390: one on a ride's stage stands on its boards, which the ground's reading leaves out
+      // (the Flying Turns dispatcher stood in his platform to the knee).
+      if(ground && r.dy>.15){let y;Object.defineProperty(row,'floor',{enumerable:true,get:()=>y??=ground(r.e,r.n)+r.dy});}
     }
     return row;
   });
@@ -296,13 +350,40 @@ export function createFairPeople1933(hour,records=[...fairStrollers1933(),...fai
     outdoors(v,within,limit){
       const h=hour()??9.25, minutes=Math.round(h*60)%1440;
       const found=[];
-      for(const p of people){
+      let t=null;
+      for(let p of people){
         if(p.box && (p.box[0]-v.e>within||v.e-p.box[2]>within||p.box[1]-v.n>within||v.n-p.box[3]>within))continue;
         if(!present(p.record,minutes))continue;
+        // T-4322: one of a ticket queue stands where its turn has them now, or is away.
+        if(p.record.line){
+          const q=queuePlace1933(p.record.line,t??=now());
+          if(!q.shown)continue;
+          p={...p,at:{e:q.e,n:q.n,heading_deg:q.yaw},slot:q.slot};
+        }
         const d=near(p,v);
         if(d<=within)found.push({...p,d,minute:minutes});
       }
-      return found.sort((a,b)=>a.d-b.d).slice(0,limit);
+      found.sort((a,b)=>a.d-b.d);
+      // At the device ceiling leave the spare visitor slots free. Keep
+      // each worker within the original reach and preserve nearest order.
+      // Small nearest-person queries are already bounded.
+      if(!fair || !(limit>=32))return found.slice(0,limit);
+      let visitors=Math.floor(limit*VISITOR_SHARE);
+      const out=[], omitted=new Set();
+      for(let i=0;i<Math.min(limit,found.length);i++){
+        const p=found[i];
+        if(p.role==='visitor'){
+          if(!visitors){
+            if(p.party)omitted.add(p.party.id);
+            continue;
+          }
+          visitors--;
+        }
+        out.push(p);
+      }
+      // A bent inside line can put one member a little further from
+      // the eye. Drop the entire walking party at the visitor cutoff.
+      return omitted.size ? out.filter(p=>!p.party || !omitted.has(p.party.id)) : out;
     },
   };
 }

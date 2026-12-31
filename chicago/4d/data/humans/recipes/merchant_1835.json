@@ -55,7 +55,7 @@
     "met_durand_1835_luman_reed",
     "met_hornor_1836_broadway_new_york"
   ],
-  "basis": "Original shirt, waistcoat and tailcoat shells offset from the cleared adult body's own surface, tailcoat tails lofted round its sections, a stock lofted round its neck, trousers on the shared workwear shell, collar points laid on the jaw, a top hat seated round the skull and closed boots round the feet, cut after the day dress the reference pictures show (T-3449). Seams, ease, lengths and colours are reconstructed. Complete source anatomy remains unchanged beneath clothing.",
+  "basis": "Original shirt, waistcoat and tailcoat shells offset from the cleared adult body's own surface, tailcoat tails lofted round its sections, a stock lofted round its neck, trousers cut to a pattern (T-3553), collar points laid on the jaw, a top hat seated round the skull and closed boots round the feet, cut after the day dress the reference pictures show (T-3449). Seams, ease, lengths and colours are reconstructed. Complete source anatomy remains unchanged beneath clothing.",
   "source_scope": "A British coat and trousers of about 1833 dressed with a waistcoat and stock in the Met (open access, in colour) give the cut of the tailcoat, waistcoat and trousers; Asher B. Durand's 1835 portrait of the New York merchant Luman Reed (Met) gives the stock, collar points and coat collar of a merchant in the scene year; Thomas Hornor's 1836 print of Broadway (Met) shows men in tailcoats and top hats at street distance. None is of Chicago or of Peck; no pixels or traced shapes enter the asset.",
   "colors_linear_rgba": {
     "skin": [
@@ -223,11 +223,26 @@
         "sides": 10
       },
       "trousers": {
+        "waist_height_fraction": 0.6,
+        "waist_ease": 0.006,
+        "seam_dip": 0.03,
+        "settle": 0.17,
+        "hem_forward": 0.012,
+        "columns": 22,
+        "inseam": 7,
+        "rise_rows": 11,
+        "leg_rows": 30,
+        "relax": 12,
+        "skin_smooth": 6,
+        "clear": 0.008,
         "ease": 0.011,
-        "waist_height_fraction": 0.585,
-        "cuff_radius_ratio": 0.92,
-        "added_section_ease": 0.012,
-        "thigh_transition_fraction": 0.65,
+        "fork_drop": 0.04,
+        "full": 0.04,
+        "full_from": 0.092,
+        "full_by": 0.13,
+        "hem_radius": 0.06,
+        "follow": 0.0,
+        "shoe": 0.02,
         "hem_front_y": 0.062,
         "hem_back_y": 0.03
       },

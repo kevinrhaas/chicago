@@ -33,10 +33,52 @@ for(const tier of ['full','light']){
   assert.equal(pieces.length,3);
   assert.equal(decks.filter(d=>d.kind==='step').length,30);
   const walker=createWalker({camera:new T.PerspectiveCamera(),terrain,decks});
+  // Probe the upper surface even where a ground-level pedestrian can pass beneath it.
+  const probe=createWalker({camera:new T.PerspectiveCamera(),terrain,decks});
+  probe.state.groundY=Math.max(...decks.map(d=>d.y));
   const walls=[...rails,...lots,...booths];
   walker.setContextFootprints(()=>walls);
   let triangles=0;
   const s=walker.state;
+  function traverse(path,label,atGrade=false){
+    for(const line of [path,[...path].reverse()])for(const sprint of [false,true]){
+      walker.teleport({local_e:line[0][0],local_n:line[0][1],yaw_deg:0,
+        platformY:atGrade?field.sample(...line[0]):undefined});
+      for(const [e,n] of line.slice(1)){
+        const distance=()=>Math.hypot(e-s.e,n-s.n);
+        while(distance()>.03){
+          const before=distance(),y=s.groundY;
+          s.yaw=Math.atan2(s.e-e,n-s.n);
+          walker.update(Math.min(.05,before/(sprint?10.192:4.47)),{...move,sprint});
+          if(atGrade)assert.ok(Math.abs(s.groundY-field.sample(s.e,s.n))<.03,label+' jumped levels');
+          assert.ok(distance()<before-.001&&Math.abs(y-s.groundY)<.36,
+            label+' blocked '+[s.e,s.n,before,y,s.groundY]);
+        }
+      }
+    }
+  }
+  // Follow both sidewalks at ground level as 31st Street crosses Lake Park Avenue.
+  const [a,b,c,d]=doc.batches.find(b=>b.id==='streets').rows.find(r=>
+    r[at.name]==='South Lake Park Avenue'&&r[at.e1]===2135.3);
+  const len=Math.hypot(c-a,d-b),u=(c-a)/len,v=(d-b)/len;
+  for(const side of [-1,1]){
+    const line=[-17,0].map(t=>[c+t*u-side*6.2*v,d+t*v+side*6.2*u]);
+    traverse(line,'Lake Park sidewalk '+side,true);
+  }
+  // On the upper walk these same four guards must still stop a visitor.
+  const guards=rails.filter(r=>r.guardDeck?.allowUnder);
+  assert.equal(guards.length,4);
+  for(const {pts,guardDeck,id} of guards){
+    const [e,n]=pts.reduce(([x,y],[a,b])=>[x+a/4,y+b/4],[0,0]);
+    const [x,y]=guardDeck.pts.reduce(([x,y],[a,b])=>[x+a/3,y+b/3],[0,0]);
+    walker.teleport({local_e:x,local_n:y,platformY:guardDeck.heightAt(x,y)});
+    for(let i=0;i<40;i++){
+      s.yaw=Math.atan2(s.e-e,n-s.n);
+      walker.update(.05,move);
+    }
+    const distance=Math.hypot(s.e-e,s.n-n);
+    assert.ok(distance>.40&&distance<.55&&s.groundY>field.sample(e,n)+4,id+' deck guard '+distance);
+  }
   for(const {mesh,record} of pieces){
     const {position,normal,aFairFinish}=mesh.geometry.attributes;
     assert.equal(position.count,aFairFinish.count);
@@ -51,23 +93,11 @@ for(const tier of ['full','light']){
     if(record.id.endsWith('park'))path.unshift([2880,-6406],[2886.883,-6418.289]);
     for(const d of decks.filter(d=>d.id.startsWith(record.id))){
       const [e,n]=d.pts.reduce(([x,y],[a,b])=>[x+a/d.pts.length,y+b/d.pts.length],[0,0]);
-      const y=walker.surfaceAt(e,n);
+      const y=probe.surfaceAt(e,n);
       const hit=new T.Raycaster(new T.Vector3(e,y+.06,-n),new T.Vector3(0,-1,0),0,.1).intersectObject(mesh)[0];
       assert.ok(hit&&Math.abs(hit.point.y-y)<.002,d.id+' deck surface');
     }
-    for(const line of [path,[...path].reverse()])for(const sprint of [false,true]){
-      walker.teleport({local_e:line[0][0],local_n:line[0][1],yaw_deg:0});
-      for(const [e,n] of line.slice(1)){
-        const distance=()=>Math.hypot(e-s.e,n-s.n);
-        while(distance()>.03){
-          const before=distance(),y=s.groundY;
-          s.yaw=Math.atan2(s.e-e,n-s.n);
-          walker.update(Math.min(.05,before/(sprint?10.192:4.47)),{...move,sprint});
-          assert.ok(distance()<before-.001&&Math.abs(y-s.groundY)<.36,
-            record.id+' blocked '+[s.e,s.n,before,y,s.groundY]);
-        }
-      }
-    }
+    traverse(path,record.id);
     mesh.geometry.dispose();
   }
   // Sample across the real ties and overhead supports at both viaducts.
@@ -96,7 +126,7 @@ for(const tier of ['full','light']){
   for(let i=0;i<p.count;i+=3){
     const e=p.getX(i),n=-p.getZ(i);
     if((n<-5290&&n>-5400)||(n<-6850&&n>-6920)){
-      const y=walker.surfaceAt(e,n);
+      const y=probe.surfaceAt(e,n);
       if(y>5)assert.ok(y-p.getY(i)>1,'catenary clearance');
     }
   }

@@ -123,28 +123,109 @@ function inside(parts, skip, x, y, z) {
 
 /** A thin piece on a face: `a` along it from its centre line, `y` its foot, w x h its size.
  *  `shape` is 'box', or an arch's head over its springing line: 'arch' (round, `h` its rise)
- *  or 'parch' (pointed); landmarks.js draws an arch as the curve's two faces. */
+ *  or 'parch' (pointed). An arch's record ends with the way out of its wall along its thin axis
+ *  (+1 or -1): landmarks.js draws the curve's outward face alone, in ARCH_FINE's chords. A box's
+ *  ends with +-1 out along x or +-2 along z where its wall is proved behind it (wayOut). */
 function piece(out, f, a, y, w, h, off, mat, shape = 'box') {
   if (w <= 0.01 || h <= 0.01) return;
   const n = f.plane + f.sign * off;
   const r = (v) => Math.round(v * 1000) / 1000;
-  if (f.axis === 'x') out.push([shape, r(n), r(f.c + a), r(y), T, r(h), r(w), mat]);
-  else out.push([shape, r(f.c + a), r(n), r(y), r(w), r(h), T, mat]);
+  const rec = f.axis === 'x' ? [shape, r(n), r(f.c + a), r(y), T, r(h), r(w), mat] : [shape, r(f.c + a), r(n), r(y), r(w), r(h), T, mat];
+  rec.push(shape !== 'box' || f.axis === 'x' ? f.sign : 2 * f.sign);   // a box's is kept only where wayOut proves it
+  out.push(rec);
 }
 
+/**
+ * The chords of an arch head: `round` across the whole half circle, `pointed` up each of the two
+ * arcs. ARCH_PLAIN is the outline both of a head's faces were drawn in (a round head on five
+ * chords, 36 degrees a chord). The owner, 2026-12-20: "anything that's supposed to be rounded and
+ * is faceted blocky, please improve the fidelity of it": a head's back face lies against its wall,
+ * a few centimetres off it and never seen, so landmarks.js draws the outward face alone and the
+ * triangles the back took go to the curve. ARCH_FINE is that outline: a round head's one face on
+ * nine chords is the eight triangles its two faces on five were; a pointed head's on five chords a
+ * side is nine where its two on three were ten. No triangle more at any tier.
+ */
+export const ARCH_PLAIN = Object.freeze({ round: 5, pointed: 3 });
+export const ARCH_FINE = Object.freeze({ round: 9, pointed: 5 });
+
+/** An ARCH_FINE head's triangles, its far form's (every second chord) first, `far` of them; the rest
+ *  fill in the curve and are drawn near alone (landmarks.js OPENING_NEAR_M). */
+const FAR_HEAD = Object.fromEntries([['arch', [0, 2, 4, 5, 7, 9]], ['parch', [0, 2, 4, 5, 6, 8, 10]]].map(([shape, keep]) => [shape, {
+  far: keep.length - 2,
+  tris: [...keep.slice(2).map((k, i) => [0, keep[i + 1], k]), ...keep.slice(1).flatMap((k, i) => (k - keep[i] > 1 ? [[keep[i], keep[i] + 1, k]] : []))],
+}]));
+export const farHead = (shape) => FAR_HEAD[shape];
+
+/**
+ * The 1871 smooth sweep, round 3: WHAT IS NEVER SEEN IS NOT DRAWN. An opening's flat piece was drawn
+ * by both broad faces, the back one centimetres off its wall and turned to it. Its back is left off
+ * where one wall box is proved behind the whole of it: the wall's face within BACK_GAP_M of the
+ * piece's back, and the wall running on BACK_MARGIN_M past the piece on every side (but the ground),
+ * so no eye outside the wall looks in behind it. A piece the proof fails (one past its wall's edge)
+ * loses its way out here and keeps both faces.
+ */
+export const BACK_GAP_M = 0.1;
+export const BACK_MARGIN_M = 0.3;
+export function wayOut(parts, q) {
+  const [, x, z, y, w, h, d, , way] = q; const alongX = Math.abs(way) === 1; const sign = Math.sign(way);
+  const [c, a, len] = alongX ? [x, z, d] : [z, x, w];
+  return near(gridOf(parts).boxes, x - 0.3, x + 0.3, z - 0.3, z + 0.3).some((i) => {
+    const b = parts[i]; if (!WALL_MATS.has(b[7])) return false;
+    const [bc, bh, ba, bl] = alongX ? [b[1], b[4] / 2, b[2], b[6] / 2] : [b[2], b[6] / 2, b[1], b[4] / 2];
+    return bh > 0.1 && Math.abs(c - sign * T / 2 - (bc + sign * bh)) <= BACK_GAP_M + 1e-6
+      && Math.abs(a - ba) + len / 2 + BACK_MARGIN_M <= bl && y + h + BACK_MARGIN_M <= b[3] + b[5]
+      && (b[3] < 0.5 || y - BACK_MARGIN_M >= b[3]);
+  });
+}
+
+/**
+ * The faces of a landmark's own boxes that no eye can see, a bit mask a part (1 top, 2 foot, 4 -z,
+ * 8 +z, 16 -x, 32 +x): a face lying wholly inside, or flat against, one other solid box (a rail's end
+ * in its post, a window slot's back in its wall), and the lid under a gable of its own size. Never a
+ * stone or brick mass's walls: after the fire a ruin's are broken off, and one stands open to another.
+ */
+export function hiddenFaces(parts) {
+  const g = gridOf(parts).boxes; const E = 0.001;
+  const gables = parts.filter((q) => q[0] === 'gable');
+  return parts.map((p) => {
+    if (p[0] !== 'box') return 0;
+    const [, x, z, y, w, h, d, mat] = p;
+    let out = gables.some((q) => Math.abs(q[1] - x) < E && Math.abs(q[2] - z) < E && Math.abs(q[3] - y - h) < E && q[4] >= w - E && q[6] >= d - E
+      && q[4] / 2 > 0.55 * Math.hypot(q[4] / 2, q[5])) ? 1 : 0;
+    if (/^(brick|stone)/.test(mat) || /^(lumber_pile|stock_goods)/.test(mat)) return out;
+    const X = [x - w / 2, x + w / 2]; const Y = [y, y + h]; const Z = [z - d / 2, z + d / 2];
+    const beside = near(g, X[0] - E, X[1] + E, Z[0] - E, Z[1] + E).map((i) => parts[i]).filter((b) => b !== p && !NOT_A_BOX.test(b[7]));
+    const inOne = (x0, x1, y0, y1, z0, z1) => beside.some((b) => x0 >= b[1] - b[4] / 2 - 1e-6 && x1 <= b[1] + b[4] / 2 + 1e-6
+      && z0 >= b[2] - b[6] / 2 - 1e-6 && z1 <= b[2] + b[6] / 2 + 1e-6 && y0 >= b[3] - 1e-6 && y1 <= b[3] + b[5] + 1e-6);
+    if (inOne(...X, Y[1], Y[1] + E, ...Z)) out |= 1;
+    if (inOne(...X, Y[0] - E, Y[0], ...Z)) out |= 2;
+    if (inOne(...X, ...Y, Z[0] - E, Z[0])) out |= 4;
+    if (inOne(...X, ...Y, Z[1], Z[1] + E)) out |= 8;
+    if (inOne(X[0] - E, X[0], ...Y, ...Z)) out |= 16;
+    if (inOne(X[1], X[1] + E, ...Y, ...Z)) out |= 32;
+    return out;
+  });
+}
+/** Parts that hide nothing: landmarks.js sets them out as something other than their own box, leaves them off at Light (the stock), or a fire empties them. */
+const NOT_A_BOX = /^(lumber_pile|stock_|glass_|timber_slide|iron_slide_track)/;
+
 /** An arch head's outline across its width (s, -w/2..w/2) and up its rise (t, 0..h), as a convex
- *  polygon from one springing point over the crown to the other: a round head on five chords, a
- *  pointed one as two arcs struck from the opposite springing points. */
-export function archOutline(shape, w, h) {
+ *  polygon from one springing point over the crown to the other: a round head on `chords.round`
+ *  chords, a pointed one as two arcs struck from the opposite springing points, `chords.pointed`
+ *  chords each. */
+export function archOutline(shape, w, h, chords = ARCH_PLAIN) {
   const half = w / 2; const pts = [];
   if (shape === 'parch') {
     // each side an arc of radius w about the opposite springing point, scaled to the rise
-    for (const k of [0, 1, 2]) { const t = (Math.PI / 3) * (k / 3); pts.push([half - w * (1 - Math.cos(t)), (Math.sin(t) / Math.sin(Math.PI / 3)) * h]); }
+    const n = chords.pointed;
+    const at = (k) => { const t = (Math.PI / 3) * (k / n); return [w * (1 - Math.cos(t)), (Math.sin(t) / Math.sin(Math.PI / 3)) * h]; };
+    for (let k = 0; k < n; k++) { const [x, y] = at(k); pts.push([half - x, y]); }
     pts.push([0, h]);
-    for (const k of [2, 1, 0]) { const t = (Math.PI / 3) * (k / 3); pts.push([-half + w * (1 - Math.cos(t)), (Math.sin(t) / Math.sin(Math.PI / 3)) * h]); }
+    for (let k = n - 1; k >= 0; k--) { const [x, y] = at(k); pts.push([-half + x, y]); }
     return pts;
   }
-  for (let k = 0; k <= 5; k++) { const t = (Math.PI * k) / 5; pts.push([half * Math.cos(t), h * Math.sin(t)]); }
+  const n = chords.round;
+  for (let k = 0; k <= n; k++) { const t = (Math.PI * k) / n; pts.push([half * Math.cos(t), h * Math.sin(t)]); }
   return pts;
 }
 
@@ -522,6 +603,7 @@ export function openingParts(L, { light = false } = {}) {
       opening(out, f, 0, 0.1, Math.min(1.8, fm[4] * 0.4), dh, 'door', trimOf(fm[7]), light);
     }
   }
+  for (const q of out) if (q[0] === 'box' && !wayOut(parts, q)) q.length = 8;
   return out;
 }
 

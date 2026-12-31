@@ -12,7 +12,9 @@ The [1933 Official Guide](https://archive.org/details/officialguideboo00centu) l
 
 The oval has two 10 m straights and two 6 m radius turns. It is centered at 2360 m east and −3277 m north. A low platform faces the promenade at 2364.98 m east and −3283.64 m north. The sign uses the guide’s description. No photograph confirms its design. The 45 cm rail spacing, steam locomotive silhouette, three open coaches, paint colors and 29 second circuit with 10 seconds at the platform are illustrative. A dated train photograph or operating plan would help resolve these details.
 
-Run `node tools/test_island_railway_1933.mjs` to exercise both detail levels. It checks the boarding surface, the seat against the moving coach, the wheel heights, separation from rendered walking paths, a full circuit, the return and a second boarding.
+Since T-4592 the bed is drawn as stone ballast, the sleepers and coach seats as timber and the rails, locomotive, coaches and platform posts as painted steel (a paint-keyed rule in fair-materials-1933.js); until then the whole railway took the fair's painted-wallboard finish, sheet joints included. The materials are as illustrative as the train (L-1933-island-railway-finish-4592).
+
+Run `node tools/test_island_railway_1933.mjs` to exercise both detail levels. It also holds the finishes: no wallboard on the train, and ballast, sleepers and rails on the oval. It checks the boarding surface, the seat against the moving coach, the wheel heights, separation from rendered walking paths, a full circuit, the return and a second boarding.
 
 
 ## The playground beside the railway (T-4435)

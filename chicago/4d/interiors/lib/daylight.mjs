@@ -260,3 +260,147 @@ export function patchBuffers(patches) {
     return buffers;
   });
 }
+
+/**
+ * The air the sun crosses on its way in (Kevin 2026-12-24: the rooms' daylight read flat). Each
+ * sunlit window's glass (the rectangle its panes span) is swept along the sun until each corner
+ * reaches its room's floor or leaves through a wall, capped at `max_m`. Where the sun leaves the
+ * room by a wide opening (a plan portal `open`, or a gallery's `void` over its `rail_m` front) the
+ * band of the glass that clears it carries on to the next room's floor or outline: a gallery
+ * window's light crosses the church. Answers one buffer a level (the window's own), { level,
+ * position, normal, along, across, gain, index }, in the plan frame: each prism's four sides,
+ * `along` 0 at the glass and 1 where the light lands, `across` 0 and 1 on a side's two long edges,
+ * `gain` a side's share of the shaft's brightness (1, less on the upright sides of a row of
+ * windows), for lit.mjs to draw as faint additive air.
+ */
+export const SHAFT = { max_m: 24, rail_m: 1.0, band_m: 0.1 };
+export function sunShafts(daylight, dir, plan) {
+  const work = projectingShafts(daylight, dir, plan);
+  let step;
+  do step = work.next(); while (!step.done);
+  return step.value;
+}
+
+/** sunShafts a window at a time (a yield between them), for the page's sliced relight. */
+export function* projectingShafts(daylight, dir, plan) {
+  const out = new Map();
+  if (!daylight?.panes?.length || !plan) return [];
+  const L = Math.hypot(dir[0], dir[1], dir[2]);
+  if (!(L > 0)) return [];
+  const s = [dir[0] / L, dir[1] / L, dir[2] / L];
+  if (s[1] >= -1e-4) return [];
+  const rooms = new Map(plan.rooms.map((r) => [r.id, r]));
+  const floorOf = new Map();
+  const windows = new Map();
+  let scanned = 0;
+  for (const r of daylight.receivers) if (r.floor && !floorOf.has(r.room)) floorOf.set(r.room, r.y0);
+  for (const p of daylight.panes) {
+    if (++scanned % 64 === 0) yield;
+    if (s[0] * p.n[0] + s[2] * p.n[1] <= 1e-4) continue;
+    const key = `${p.room}|${p.window}`;
+    if (!windows.has(key)) windows.set(key, { room: p.room, level: p.level, n: p.n, pts: [] });
+    windows.get(key).pts.push(...p.pts);
+  }
+  // the wide openings a shaft may leave its room by, a room at a time
+  const ways = new Map();
+  for (const q of plan.portals ?? []) {
+    if ((q.kind !== 'open' && q.kind !== 'void') || q.rooms?.length !== 2 || q.rooms.includes('outside')) continue;
+    for (const id of q.rooms) {
+      if (!ways.has(id)) ways.set(id, []);
+      ways.get(id).push({ to: q.rooms.find((r) => r !== id) ?? id, edge: q.edge,
+        lo: (q.sill_m ?? 0) + (q.kind === 'void' ? SHAFT.rail_m : 0), hi: q.head_m ?? 0 });
+    }
+  }
+  // the first crossing of an outline by the ray from (x, z) along the sun, past the start
+  const exit = (poly, x, z) => {
+    let best = Infinity;
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i], b = poly[(i + 1) % poly.length], ex = b[0] - a[0], ez = b[1] - a[1];
+      const den = s[0] * ez - s[2] * ex;
+      if (Math.abs(den) < 1e-12) continue;
+      const t = ((a[0] - x) * ez - (a[1] - z) * ex) / den, u = ((a[0] - x) * s[2] - (a[1] - z) * s[0]) / den;
+      if (t > 0.05 && u >= -1e-6 && u <= 1 + 1e-6 && t < best) best = t;
+    }
+    return best;
+  };
+  // the opening of room `id` the point (x, z) lies in, if any
+  const wayAt = (id, x, z) => {
+    for (const w of ways.get(id) ?? []) {
+      const [a, b] = w.edge, ex = b[0] - a[0], ez = b[1] - a[1], l2 = ex * ex + ez * ez;
+      if (!(l2 > 0)) continue;
+      const u = ((x - a[0]) * ex + (z - a[1]) * ez) / l2;
+      if (u < -1e-6 || u > 1 + 1e-6) continue;
+      if (Math.hypot(a[0] + ex * u - x, a[1] + ez * u - z) < 0.02) return w;
+    }
+    return null;
+  };
+  // a row of windows seen along the row stacks its shafts' upright sides: each is dimmed by the
+  // root of the row's count, so the row's sum grows as that root and never burns out
+  const rows = new Map();
+  for (const w of windows.values()) { const k = `${w.room}|${w.n[0].toFixed(3)}|${w.n[1].toFixed(3)}`; rows.set(k, (rows.get(k) ?? 0) + 1); }
+  const prism = (level, glass, ends, side) => {
+    if (!out.has(level)) out.set(level, { level, pos: [], nor: [], along: [], across: [], gain: [], idx: [] });
+    const g = out.get(level);
+    for (let i = 0; i < 4; i++) {
+      const a = glass[i], b = glass[(i + 1) % 4], B = ends[(i + 1) % 4], A = ends[i];
+      const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], e2 = [A[0] - a[0], A[1] - a[1], A[2] - a[2]];
+      const n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+      const nl = Math.hypot(...n);
+      if (!(nl > 1e-9)) continue;
+      const base = g.pos.length / 3;
+      for (const [p, t, c] of [[a, 0, 0], [b, 0, 1], [B, 1, 1], [A, 1, 0]]) {
+        g.pos.push(...p); g.nor.push(n[0] / nl, n[1] / nl, n[2] / nl); g.along.push(t); g.across.push(c); g.gain.push(i % 2 ? side : 1);
+      }
+      g.idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    }
+  };
+  const at = ([x, y, z], t) => [x + s[0] * t, y + s[1] * t, z + s[2] * t];
+  for (const w of windows.values()) {
+    yield;
+    const room = rooms.get(w.room), y0 = floorOf.get(w.room);
+    if (!room || y0 === undefined) continue;
+    const ux = -w.n[1], uz = w.n[0];
+    let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity, c = 0;
+    for (const [x, y, z] of w.pts) {
+      const u = x * ux + z * uz;
+      u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, y); v1 = Math.max(v1, y);
+      c += x * w.n[0] + z * w.n[1];
+    }
+    c /= w.pts.length;
+    if (!(u1 - u0 > 0.05 && v1 - v0 > 0.05)) continue;
+    const corner = (u, y) => [ux * u + w.n[0] * c, y, uz * u + w.n[1] * c];
+    const rect = (a, b) => [corner(u0, a), corner(u1, a), corner(u1, b), corner(u0, b)];
+    const side = 1 / Math.sqrt(rows.get(`${w.room}|${w.n[0].toFixed(3)}|${w.n[1].toFixed(3)}`) ?? 1);
+    // a band of the glass whose light stays in its own room
+    const stays = (a, b) => {
+      if (!(b - a > 1e-3)) return;
+      const glass = rect(a, b);
+      prism(w.level, glass, glass.map((p) => at(p, Math.min(SHAFT.max_m, (y0 - p[1]) / s[1], exit(room.polygon, p[0], p[2])))), side);
+    };
+    // the band that clears the opening the window's middle looks at, carried into the next room
+    const mid = corner((u0 + u1) / 2, v0), tc = exit(room.polygon, mid[0], mid[2]);
+    const way = Number.isFinite(tc) ? wayAt(w.room, mid[0] + s[0] * tc, mid[2] + s[2] * tc) : null;
+    // (a room with no window of its own has no receiver: its floor is its level's)
+    const next = way ? rooms.get(way.to) : null;
+    const yn = next ? floorOf.get(next.id) ?? plan.levels?.find((l) => l.index === next.level)?.floor_m : undefined;
+    let pa = 0, pb = 0, far = null;
+    if (next && yn !== undefined) {
+      pa = Math.max(v0, y0 + way.lo - s[1] * tc); pb = Math.min(v1, y0 + way.hi - s[1] * tc);
+      if (pb - pa > SHAFT.band_m) {
+        far = rect(pa, pb).map((p) => {
+          const t1 = exit(room.polygon, p[0], p[2]);
+          if (!Number.isFinite(t1) || wayAt(w.room, p[0] + s[0] * t1, p[2] + s[2] * t1) !== way) return null;
+          const q = at(p, t1);
+          return at(p, Math.min(SHAFT.max_m, (yn - p[1]) / s[1], t1 + exit(next.polygon, q[0], q[2])));
+        });
+        if (far.some((p) => !p)) far = null;
+      }
+    }
+    if (!far) { stays(v0, v1); continue; }
+    stays(v0, pa);
+    prism(w.level, rect(pa, pb), far, side);
+    stays(pb, v1);
+  }
+  return [...out.values()].map((g) => ({ level: g.level, position: new Float32Array(g.pos), normal: new Float32Array(g.nor),
+    along: new Float32Array(g.along), across: new Float32Array(g.across), gain: new Float32Array(g.gain), index: new Uint32Array(g.idx) }));
+}

@@ -51,8 +51,8 @@ export function createBier() {
  * cages", "on his back was a huge feather bed" (p. 746); "a sick man or women ... half concealed
  * in a mattress doubled up and borne by two men" (p. 734); men "carrying goods out of the lower
  * floor into wagons" at Field, Leiter and Co.'s (Colbert and Chamberlin). Their make is
- * reconstructed (L-1871-fire-night-3814): the period's ordinary kinds, in plain boxes and
- * cylinders, shared across every copy.
+ * reconstructed (L-1871-fire-night-3814): the period's ordinary kinds, in plain boxes,
+ * cylinders and rounded cloth shapes, shared across every copy.
  *
  * Each kind says how it is carried (`mode`): `hand` hangs from the grip of the held hand,
  * `shoulder` lies over the shoulder with that hand up holding it, `back` rides across the
@@ -77,6 +77,45 @@ const GOODS_RGB = {
  */
 const GOODS_SIDES = Object.freeze({ fine: 20, light: 10 });
 const GOODS_BALL = Object.freeze({ fine: 3, light: 1 });
+/**
+ * The second round (2026-12-24): the soft things that were still boxes. A bolt of cloth is wound on
+ * its board, its long edges rolled (`roll`: a prism along z, 16 sides round a rounded oblong); a
+ * mattress or a folded tick is stuffed, its edges rolled (`pad`: a box, its corners turned in a
+ * quarter of its height); a market basket is an oval of splints (`cyl`, as task-props.js draws
+ * one). Light keeps the box for `roll` and `pad`, so a phone draws what it drew.
+ */
+const ROLL_SIDES = 16;
+/** A unit prism along z, its section a rounded oblong (a superellipse of the fourth power). */
+function rollGeometry() {
+  const g = new THREE.CylinderGeometry(0.5, 0.5, 1, ROLL_SIDES).rotateX(Math.PI / 2);
+  const P = g.getAttribute('position'), N = g.getAttribute('normal');
+  for (let i = 0; i < P.count; i++) {
+    const x = P.getX(i), y = P.getY(i), l = Math.hypot(x, y);
+    if (l < 1e-6) continue;                      // a cap's centre
+    const c = x / l, s = y / l, k = 0.5 / (c ** 4 + s ** 4) ** 0.25;
+    P.setXY(i, c * k, s * k);
+    if (Math.abs(N.getZ(i)) < 0.5) { const nl = Math.hypot(c ** 3, s ** 3); N.setXYZ(i, c ** 3 / nl, s ** 3 / nl, 0); }
+  }
+  return g;
+}
+/** A unit box, its edges rolled: a quarter of its height in y, a twelfth of its width and length. */
+function padGeometry() {
+  const g = new THREE.BoxGeometry(1, 1, 1, 3, 2, 3), r = [1 / 12, 0.5, 1 / 12];
+  const P = g.getAttribute('position'), N = g.getAttribute('normal'), p = [0, 0, 0], c = [0, 0, 0], q = [0, 0, 0];
+  for (let i = 0; i < P.count; i++) {
+    p[0] = P.getX(i); p[1] = P.getY(i); p[2] = P.getZ(i);
+    for (let a = 0; a < 3; a++) {
+      const inner = 0.5 - r[a];
+      if (Math.abs(p[a]) < 0.5 - 1e-6 && Math.abs(p[a]) > 1e-6) p[a] = Math.sign(p[a]) * inner;
+      c[a] = Math.max(-inner, Math.min(inner, p[a])); q[a] = (p[a] - c[a]) / r[a];
+    }
+    const l = Math.hypot(q[0], q[1], q[2]) || 1;
+    P.setXYZ(i, c[0] + r[0] * q[0] / l, c[1] + r[1] * q[1] / l, c[2] + r[2] * q[2] / l);
+    const n = [q[0] / l / r[0], q[1] / l / r[1], q[2] / l / r[2]], nl = Math.hypot(n[0], n[1], n[2]) || 1;
+    N.setXYZ(i, n[0] / nl, n[1] / nl, n[2] / nl);
+  }
+  return g;
+}
 let goodsShared = null, goodsLight = false;
 function goodsParts(light = goodsLight) {
   if (!goodsShared) {
@@ -85,12 +124,14 @@ function goodsParts(light = goodsLight) {
     const set = (t) => ({ mat, box: new THREE.BoxGeometry(1, 1, 1), cyl: new THREE.CylinderGeometry(0.5, 0.5, 1, GOODS_SIDES[t]),
       ball: new THREE.IcosahedronGeometry(0.5, GOODS_BALL[t]), bar: new THREE.CylinderGeometry(0.5, 0.5, 1, 4) });
     goodsShared = { fine: set('fine'), light: set('light') };
+    goodsShared.fine.roll = rollGeometry(); goodsShared.fine.pad = padGeometry();
+    goodsShared.light.roll = goodsShared.light.pad = goodsShared.light.box;
     // A heap of coal is lumpy, not round: the coarse ball at every tier.
     goodsShared.fine.lump = goodsShared.light.lump = goodsShared.light.ball;
   }
   return light ? goodsShared.light : goodsShared.fine;
 }
-/** A part: `geo` box|cyl|ball|lump|bar, scaled to (w, h, d), its centre at (x, y, z), turned (rx, ry, rz). */
+/** A part: `geo` box|cyl|ball|lump|bar|roll|pad, scaled to (w, h, d), its centre at (x, y, z), turned (rx, ry, rz). */
 function gp(g, geo, mat, [w, h, d], [x, y, z], [rx, ry, rz] = [0, 0, 0]) {
   const p = goodsParts(), m = new THREE.Mesh(p[geo], p.mat[mat]);
   m.scale.set(w, h, d); m.position.set(x, y, z); m.rotation.set(rx, ry, rz);
@@ -138,8 +179,8 @@ export const GOODS = Object.freeze({
     gp(g, 'ball', 'paper', [0.05, 0.05, 0.07], [0, -0.28, 0.02]);        // the canary
   } },
   basket: { mode: 'hand', hold: HAND_L, make(g) {
-    gp(g, 'box', 'wicker', [0.4, 0.2, 0.28], [0, -0.3, 0]);
-    gp(g, 'box', 'linen', [0.36, 0.05, 0.24], [0, -0.18, 0]);
+    gp(g, 'cyl', 'wicker', [0.4, 0.2, 0.28], [0, -0.3, 0]);            // an oval of splints
+    gp(g, 'cyl', 'linen', [0.36, 0.05, 0.24], [0, -0.18, 0]);
     gp(g, 'cyl', 'wicker', [0.02, 0.18, 0.02], [0.17, -0.1, 0], [0, 0, 0.5]);
     gp(g, 'cyl', 'wicker', [0.02, 0.18, 0.02], [-0.17, -0.1, 0], [0, 0, -0.5]);
   } },
@@ -149,10 +190,10 @@ export const GOODS = Object.freeze({
     gp(g, 'box', 'twine', [0.13, 0.43, 0.012], [0, -0.24, 0]);
   } },
   bolt: { mode: 'shoulder', hold: SHOULDER_R, make(g) {
-    gp(g, 'box', 'cloth1', [0.34, 0.16, 1.05], [0, 0.05, -0.2], [0.18, 0, 0]);
+    gp(g, 'roll', 'cloth1', [0.34, 0.16, 1.05], [0, 0.05, -0.2], [0.18, 0, 0]);
   } },
   bolt_blue: { mode: 'shoulder', hold: SHOULDER_R, make(g) {
-    gp(g, 'box', 'cloth2', [0.34, 0.16, 1.05], [0, 0.05, -0.2], [0.18, 0, 0]);
+    gp(g, 'roll', 'cloth2', [0.34, 0.16, 1.05], [0, 0.05, -0.2], [0.18, 0, 0]);
   } },
   // T-3830: boards torn off the sidewalk and fences for the No. 5's fire (Andreas II, p. 711).
   boards: { mode: 'shoulder', hold: SHOULDER_R, make(g) {
@@ -215,8 +256,8 @@ const STILL = Object.freeze({
     gp(g, 'box', 'blanket', [0.46, 0.26, 0.64], [0, 0.13, 0]);
     for (const z of [-0.2, 0.2]) gp(g, 'box', 'stroud', [0.47, 0.27, 0.05], [0, 0.13, z]);
   },
-  bolt: (g) => { gp(g, 'box', 'cloth1', [0.34, 0.16, 1.05], [0, 0.08, 0]); },
-  bolt_blue: (g) => { gp(g, 'box', 'cloth2', [0.34, 0.16, 1.05], [0, 0.08, 0]); },
+  bolt: (g) => { gp(g, 'roll', 'cloth1', [0.34, 0.16, 1.05], [0, 0.08, 0]); },
+  bolt_blue: (g) => { gp(g, 'roll', 'cloth2', [0.34, 0.16, 1.05], [0, 0.08, 0]); },
   well: (g) => {
     for (let i = 0; i < 10; i++) {
       const a = (i / 10) * Math.PI * 2;
@@ -257,9 +298,9 @@ const STILL = Object.freeze({
     gp(g, 'box', 'wood', [0.8, 0.45, 0.6], [0, 0.75, 0.62]);
     gp(g, 'box', 'wood', [0.62, 0.36, 0.5], [0.08, 1.15, 0.6]);
     const rolls = ['cloth1', 'cloth2', 'cloth3', 'linen', 'cloth2', 'cloth1'];
-    rolls.forEach((k, i) => gp(g, 'box', k, [0.3, 0.15, 1.0], [(i % 3 - 1) * 0.3, 0.6 + Math.floor(i / 3) * 0.16, -0.5]));
-    gp(g, 'box', 'cloth3', [0.3, 0.15, 1.0], [0.15, 0.92, -0.45]);
-    gp(g, 'box', 'cloth1', [0.3, 0.15, 1.0], [-0.16, 0.92, -0.55], [0, 0.08, 0]);
+    rolls.forEach((k, i) => gp(g, 'roll', k, [0.3, 0.15, 1.0], [(i % 3 - 1) * 0.3, 0.6 + Math.floor(i / 3) * 0.16, -0.5]));
+    gp(g, 'roll', 'cloth3', [0.3, 0.15, 1.0], [0.15, 0.92, -0.45]);
+    gp(g, 'roll', 'cloth1', [0.3, 0.15, 1.0], [-0.16, 0.92, -0.55], [0, 0.08, 0]);
   },
   /** T-3917: a powder wagon's load: kegs of gunpowder on the bed, two tiers (Andreas II p. 739:
    *  "several hundred pounds of powder" in "a square box-wagon"). */
@@ -277,7 +318,7 @@ const STILL = Object.freeze({
     gp(g, 'box', 'trunkPaint', [0.5, 0.42, 0.78], [-0.2, 0.55, 0.6]);
     gp(g, 'box', 'leather', [0.42, 0.38, 0.7], [0.24, 0.53, 0.5]);
     gp(g, 'box', 'walnut', [0.85, 0.75, 0.45], [0, 0.375, -0.3]);
-    gp(g, 'box', 'ticking', [0.9, 0.12, 1.8], [0, 0.86, 0.05], [0.03, 0, 0]);
+    gp(g, 'pad', 'ticking', [0.9, 0.12, 1.8], [0, 0.86, 0.05], [0.03, 0, 0]);
     gp(g, 'ball', 'calico', [0.45, 0.3, 0.4], [-0.2, 1.06, 0.5]);
     gp(g, 'ball', 'shawl', [0.42, 0.28, 0.36], [0.22, 1.05, -0.2]);
     gp(g, 'ball', 'calico', [0.5, 0.3, 0.42], [-0.05, 0.42, -1.05]);

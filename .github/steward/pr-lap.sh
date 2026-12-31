@@ -211,10 +211,12 @@ print("\n".join(r.targets()))' 2>/dev/null ) | while IFS= read -r rel; do
 # The newest `gate` check run on a head, as `status:conclusion`, or nothing when
 # the head carries none (T-1362). NEWEST BY `started_at`, not array order — a
 # re-gated head carries several, and pr-stuck.sh's `gate_verdict` reads it the
-# same way for the same reason.
+# same way for the same reason. A `skipped` gate is passed over, as it is there:
+# since 2026-12-25 a run that was never asked the question leaves one, and it must
+# not hide the red verdict under it.
 lap_gate_verdict() {
   gh api "repos/$REPO/commits/$1/check-runs?per_page=100" \
-    --jq '[.check_runs[]? | select(.name=="gate")]
+    --jq '[.check_runs[]? | select(.name=="gate" and .conclusion != "skipped")]
           | sort_by(.started_at // "") | last
           | if . == null then empty else "\(.status):\(.conclusion // "none")" end' \
     2>/dev/null

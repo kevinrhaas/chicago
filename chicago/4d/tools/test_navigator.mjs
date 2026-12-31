@@ -73,6 +73,37 @@ const json = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
   assert.equal(broken.current(), null, 'a failing pick is nothing in front of you, not a crash');
 }
 
+// A moving preview on a 32-bit desktop keeps the GPU out of the background
+// probe. A stop must refine even when the pose has not changed since the tick.
+{
+  let e = 0, reads = 0, boxes = 0;
+  const t = createTarget({
+    pose: () => ({ e, n: 0, bearingDeg: 0 }),
+    pickMoving: () => { boxes++; return { id: 'box', distance: 10 }; },
+    pick: () => ({ id: 'explicit', distance: 9 }),
+    pickAsync: async () => { reads++; return { id: 'exact', distance: 9 }; },
+  });
+  const heard = [];
+  t.on(next => heard.push(next?.id));
+  t.tick(0, true);
+  e = 2;
+  t.tick(500, true);
+  assert.equal(boxes, 2);
+  assert.equal(t.current(40, { allowPreview: true }).id, 'box', 'dwell keeps the preview');
+  assert.equal(t.current(5, { allowPreview: true }), null, 'the preview respects reach');
+  assert.equal(reads, 0);
+  t.tick(1000, false);
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.deepEqual(heard, ['box', 'exact']);
+  t.tick(1500, false);
+  assert.equal(reads, 1);
+  e = 4;
+  t.tick(2000, true);
+  assert.equal(t.current().id, 'explicit');
+  t.tick(2500, false);
+  assert.equal(reads, 1);
+}
+
 // T-2723: with pickAsync, a moving eye's look is heard when its answer lands, never waited for.
 {
   let pose = { e: 0, n: 0, bearingDeg: 0, pitchDeg: 0 };
@@ -397,11 +428,24 @@ const fakeStorage = () => { const m = new Map(); return { getItem: (k) => m.get(
   assert.equal(insp.hidden, false, '…for 300 ms');
   t = 1600; rail.evaluate(t);
   assert(insp.classList.contains('is-leaving'), 'then it slides out');
-  t = 1840; run();
-  assert.equal(insp.hidden, true, 'and is gone 240 ms later');
+  t = 1759; run();
+  assert.equal(insp.hidden, false, 'the key keeps its place through its exit');
+  t = 1760; run();
+  assert.equal(insp.hidden, true, 'the exit takes 160 ms');
+  // A key with no linger can leave and return inside its first entrance.
+  rail.register({ id: 'near', label: 'Nearby', when: c => !!c.near, launch: () => {} });
+  const nearKey = button(dom, 'near');
+  ctxv.near = true; t = 1770; rail.evaluate(t);
+  ctxv.near = false; t = 1820; rail.evaluate(t);
+  ctxv.near = true; t = 1870; rail.evaluate(t);
+  t = 2010; run();
+  assert(!nearKey.hidden && nearKey.classList.contains('is-entering'), 'old timers leave the new entrance alone');
+  t = 2110; run();
+  assert(!nearKey.classList.contains('is-entering'), 'the new entrance ends on its own timer');
+  rail.unregister('near');
   // Selected, it stays with no target at all.
   ctxv = { ...ctxv, selected: 'glessner_house' };
-  t = 2000; rail.evaluate(t); ctxv = { ...ctxv, target: null };
+  t = 2200; rail.evaluate(t); ctxv = { ...ctxv, target: null };
   t = 5000; rail.evaluate(t);
   assert.equal(insp.hidden, false, 'a selected building keeps Inspect with no target');
   await rail.select('inspect', { by: 'hand' });
@@ -436,7 +480,15 @@ const fakeStorage = () => { const m = new Map(); return { getItem: (k) => m.get(
   assert.equal(jumpPanel.hidden, false); assert.equal(dom.byId.get('nav-home').hidden, true, 'one screen at a time');
   assert.equal(dom.byId.get('nav-code').textContent, 'SCR 08 · JUMP', 'the header reads the open app’s screen code');
   assert(jumpPanel.classList.contains('is-warming') && dom.byId.get('nav-code').classList.contains('is-warming'), 'the tube warm-up runs on a switch');
-  t += 160; run();
+  t += 60; run();
+  await rail.select('home');
+  assert(!jumpPanel.classList.contains('is-warming'), 'the hidden screen retires immediately');
+  t += 40; run();
+  await rail.select('jump');
+  t += 60; run();
+  assert(jumpPanel.classList.contains('is-warming') && dom.byId.get('nav-code').classList.contains('is-warming'),
+    'the first switch cannot end the return trip or clear its shared header');
+  t += 100; run();
   assert(!jumpPanel.classList.contains('is-warming'), 'for 160 ms');
   reduced = true;
   await rail.select('home', { by: 'hand' });
@@ -774,12 +826,11 @@ for (const phone of [true, false]) {
   assert(jump && !jump.hidden, 'Jump opens in its own screen');
   assert.equal(dom.byId.get('nav-code').textContent, 'SCR 08 · JUMP');
   const cards = jump.children[0].children;
-  // All four built destinations, in the Observatory's order; HERE is not a link.
-  assert.deepEqual(cards.map((c) => c.tagName), ['A', 'DIV', 'A', 'A'], '1835, 1812 and 1871 are links, 1904 (here) is not');
-  assert.equal(cards[1].getAttribute('aria-current'), 'page');
-  assert.equal(cards[0].href, '../1835/');
-  assert.equal(cards[2].href, '../1812/');
-  assert.equal(cards[3].href, '../1871/');
+  // All years in launch order, with 1904 marked as the current page.
+  assert.deepEqual(cards.map((c) => c.tagName), ['A', 'A', 'A', 'A', 'DIV', 'A']);
+  assert.equal(cards[4].getAttribute('aria-current'), 'page');
+  assert.deepEqual(cards.filter(c => c.tagName === 'A').map(c => c.href),
+    ['../1812/', '../1835/', '../1871/', '../1893/', '../1933/']);
   assert.equal(jump.children[1].href, '../', 'Recall goes back to the Observatory');
   await nav.select('home');
   assert.equal(dom.byId.get('nav-code').textContent, 'SCR 01 · HOME');
@@ -1545,7 +1596,7 @@ function delayedTagScene() {
   assert.match(row, /<button type="button" id="btn-fly" class="fly-key" aria-pressed="false"/, 'T-2977: Walk/Fly is the heading row\'s round key');
   assert.match(row, /id="fly-label">Fly</, 'T-2977: the key keeps its Walk/Fly name for a screen reader');
   const walkCss = fs.readFileSync(new URL('../renderers/web/css/walk.css', import.meta.url), 'utf8');
-  assert.match(walkCss, /\.quick-column > \.quick-interact\[hidden\] \{[^}]*opacity: 0; visibility: hidden;[^}]*visibility 0s linear \.25s/,
+  assert.match(walkCss, /\.quick-column > \.quick-interact\[hidden\] \{[^}]*opacity: 0; visibility: hidden;[^}]*visibility 0s linear var\(--key-exit\)/,
     'T-2977: the Interact key fades out, and leaves the pointer and the tab order once the fade is done');
   assert.match(walkCss, /@media \(max-height: 500px\) and \(orientation: landscape\) \{\s*\.quick-column \{ top: auto;/,
     'T-2977: a phone on its side puts the Inspect key in the lower corner, clear of the instrument');

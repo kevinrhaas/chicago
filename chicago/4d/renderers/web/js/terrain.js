@@ -3131,7 +3131,15 @@ ${WATER_CLOUD_GLSL}
     // prairie river in the mix all the way to the far shore.
     vec3 chiV = normalize(cameraPosition - vChiWorld);
     float chiF = pow(1.0 - clamp(dot(chiV, vec3(0.0, 1.0, 0.0)), 0.0, 1.0), 4.0);
-    float chiRip = sin(vChiWorld.x * 0.42 + vChiWorld.z * 0.31) * 0.5 + 0.5;
+    // T-4613 (the walkthrough audit, 2026-12-24: from 200 m the lake "shows a regular checker
+    // ripple pattern"): every wave here was one sine along one bearing, so the two that tilt the
+    // mirrored sky crossed in a lattice 48 m by 37 m, as regular as a tiled floor from the air.
+    // Each wave's phase is now bent by two slow swells (wavelengths 300 to 570 m, far too long
+    // to alias), and its height comes and goes in patches as wind does on open water, so no
+    // bearing or spacing repeats. Same cost class: four more sines a fragment, no texture.
+    vec2 chiSw = vec2(sin(vChiWorld.x * 0.021 + vChiWorld.z * 0.013), sin(vChiWorld.z * 0.017 - vChiWorld.x * 0.011 + 1.3));
+    float chiGust = 0.62 + 0.38 * sin(vChiWorld.x * 0.0093 - vChiWorld.z * 0.0141 + 2.1 * chiSw.x);
+    float chiRip = sin(vChiWorld.x * 0.42 + vChiWorld.z * 0.31 + 2.6 * chiSw.y + 1.4 * chiSw.x) * 0.5 + 0.5;
     // Calmed the same way as the waves below, where a pixel spans a third of it.
     float chiRipPx = length(fwidth(vChiWorld.xz));
     chiRip = mix(chiRip, 0.5, smoothstep(1.3, 4.0, chiRipPx));
@@ -3147,8 +3155,10 @@ ${WATER_CLOUD_GLSL}
     // pixel covers tens of metres, and a 40 m wave sampled that coarsely swam
     // into a different pattern every frame (a 13 m one long before it).
     float chiPx = length(fwidth(vChiWorld.xz));
-    vec2 chiWv = (0.020 * (1.0 - smoothstep(4.0, 12.0, chiPx))) * vec2(sin(vChiWorld.x * 0.13 + vChiWorld.z * 0.07), sin(vChiWorld.z * 0.17 - vChiWorld.x * 0.05))
-      + (0.010 * (1.0 - smoothstep(150.0, 600.0, chiDist)) * (1.0 - smoothstep(1.3, 4.0, chiPx))) * vec2(sin(vChiWorld.x * 0.41 - vChiWorld.z * 0.23), sin(vChiWorld.z * 0.37 + vChiWorld.x * 0.29));
+    vec2 chiWv = (0.020 * chiGust * (1.0 - smoothstep(4.0, 12.0, chiPx))) * vec2(
+        0.62 * sin(vChiWorld.x * 0.13 + vChiWorld.z * 0.07 + 2.4 * chiSw.y) + 0.38 * sin(vChiWorld.x * 0.083 - vChiWorld.z * 0.151 + 1.9 * chiSw.x),
+        0.62 * sin(vChiWorld.z * 0.17 - vChiWorld.x * 0.05 + 2.4 * chiSw.x) + 0.38 * sin(vChiWorld.z * 0.097 + vChiWorld.x * 0.139 - 1.9 * chiSw.y))
+      + (0.010 * (1.0 - smoothstep(150.0, 600.0, chiDist)) * (1.0 - smoothstep(1.3, 4.0, chiPx))) * vec2(sin(vChiWorld.x * 0.41 - vChiWorld.z * 0.23 + 1.7 * chiSw.y), sin(vChiWorld.z * 0.37 + vChiWorld.x * 0.29 - 1.7 * chiSw.x));
     chiWv *= 1.0 - 0.7 * smoothstep(600.0, 2500.0, chiDist);
     chiWv += (0.10 * (1.0 - smoothstep(20.0, 120.0, chiDist))) * inverseTransformDirection(normal, viewMatrix).xz;
     vec3 chiNw = normalize(vec3(chiWv.x, 1.0, chiWv.y));

@@ -27,6 +27,7 @@
  * garment is. Reconstructed tailoring (liberty L-separate-garments-3553).
  */
 import * as THREE from 'three';
+import { patternCut } from './human-pattern.js';
 
 /** The bodies eased, by asset id: their trousers and their (boys') jackets, by piece name. */
 export const EASE = Object.freeze({
@@ -303,6 +304,7 @@ export function easeCloth(root) {
   root.traverse((o) => { if (o.isSkinnedMesh && o.skeleton && o.geometry?.attributes?.position) meshes.push(o); });
   for (const mesh of meshes) {
     const piece = pieceOf(mesh, assetId);
+    if (patternCut(mesh)) continue;   // cut full in the export
     const kind = piece === spec.trousers ? 'trousers' : piece === spec.jacket ? 'jacket' : null;
     if (!kind) continue;
     const frame = frameOf(mesh);

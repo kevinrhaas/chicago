@@ -1,5 +1,6 @@
 import { applyFairFinish } from './fair-materials-1933.js';
 import { smoothRuns } from './smooth-normals.js';
+import { drawTravelDome } from './travel-dome-1933.js';
 /** Southern fair exteriors. All coordinates use the registered Sanborn parts.
  * The guide shows the steel masts over the Travel and Transport drum on
  * printed p. 45 and the House of Tomorrow's terrace and solarium on p. 72.
@@ -83,6 +84,47 @@ export function createCustom(building, ground, confidence, detail, access) {
       band(x-.06,x+.06,d-.06,.12,y+.07,y+.62,metal);
       band(x-.38,x+.38,d-.3,.6,y+.62,y+.68,stone);
     }
+    function porch(band,w,a) {
+      const high=a-.43, back=-1.02, split=w*.64;
+      // Boarded wall in warm grey with shadow joints, and a skirting.
+      band(.22,w-.2,back,.05,.07,high,0xb9ac94);
+      for(let y=.55,j=0;y<high-.1;y+=light ? .52 : .26,j++) band(.22,split,back+.05,.006,y,y+.022,0x7d725f);
+      band(.22,w-.2,back+.05,.03,.07,.2,trim);
+      // The glazed garden door into the house, its room seen lamplit behind the glass.
+      band(split+.06,w-.24,back+.05,.05,.07,high-.08,cream);
+      band(split+.13,w-.31,back+.1,.012,.24,high-.17,0x8a6a48);
+      band(split+.13,w-.31,back+.11,.01,1.35,high-.17,0xd9b981);
+      for(const y of [.86,1.33,1.8]) band(split+.1,w-.28,back+.11,.03,y,y+.035,cream);
+      band(split+.17,split+.2,back+.14,.04,1.0,1.25,metal);
+      // Square tiles in two tones over the slab.
+      const n=light ? 5 : 9;
+      for(let i=0;i<n;i++) for(let j=0;j<(light ? 2 : 3);j++) {
+        const m=light ? 2 : 3, x=.16+(w-.32)*i/n, d=-.98+.96*j/m;
+        band(x,x+(w-.32)/n-.012,d,.96/m-.012,.07,.082,(i+j)%2 ? 0xc9714f : 0xe5d6b8);
+      }
+      // The pale ceiling and its flush fitting.
+      band(.2,w-.16,-1.0,.98,high-.05,high-.012,0xe9dfc8);
+      band(w/2-.42,w/2+.42,-.62,.26,high-.13,high-.05,0xfaedcf);
+      band(w/2-.46,w/2+.46,-.66,.34,high-.075,high-.045,metal);
+      // Tubular armchairs either side of a round-cornered table.
+      const tube=(x,face)=>{
+        const f=face, s=.027, y=.082, box=(l,r,d,q,lo,hi,t)=>band(Math.min(l,r),Math.max(l,r),d,q,lo,hi,t);
+        for(const d of [-.66,-.16]) {
+          box(x-f*.26,x-f*.26+s,d,s,y,y+.80,cream);            // rear upright
+          box(x+f*.26,x+f*.26+s,d,s,y,y+.60,cream);            // front leg
+          box(x-f*.26,x+f*.26,d,s,y+.585,y+.61,cream);         // the arm
+          box(x-f*.26,x+f*.26,d,s,y,y+.025,cream);             // the runner
+        }
+        box(x-f*.24,x+f*.25,-.64,.48,y+.36,y+.44,0xc65b3f);
+        box(x-f*.27,x-f*.21,-.64,.48,y+.46,y+.82,0xb04a33);
+      };
+      const mid=w*.40;
+      tube(mid-.78,1); tube(mid+.78,-1);
+      band(mid-.32,mid+.32,-.66,.5,.72,.755,cream);
+      for(const x of [mid-.28,mid+.255]) for(const d of [-.64,-.2]) band(x,x+.025,d,.025,.08,.72,cream);
+      band(mid-.07,mid+.07,-.47,.14,.755,.90,0x5d8a8e);       // a jug on the table
+      if(!light) { band(mid+.14,mid+.2,-.4,.06,.755,.85,0xd8e4e0); band(mid-.2,mid-.14,-.52,.06,.755,.85,0xd8e4e0); }
+    }
     prism(hangar.pts, -.6, a, stone, metal);
     sides(hangar.pts, (w, band) => {
       if (w < 3) return;
@@ -116,15 +158,19 @@ export function createCustom(building, ground, confidence, detail, access) {
             for (const y of [.90,1.24]) band(x-.017,x+.017,-.63,.11,y,y+.03,metal);
           }
         } else {
-          // Light furniture is visible against the dark braced bay.
-          chair(band,1.06,-.5,.07);
-          table(band,2.05,-.46,.07);
+          // T-4624. The guide photograph's sitting porch: a pair of white tubular armchairs
+          // at a white table under the overhang. The wall behind is drawn as a finished one,
+          // boarded, with a glazed door beside it, a tiled floor and a lit ceiling fitting.
+          porch(band,w,a);
           // The fine cross braces sit against the dark rear of the bay.
-          for (const [start, end] of [[.18, a - .49], [a - .49, .18]]) {
-            const l = xy(.4, -.91), r = xy(w - .4, -.91);
-            vertex(l, start, metal); vertex(r, end, metal); vertex(r, end + .11, metal);
-            vertex(l, start, metal); vertex(r, end + .11, metal); vertex(l, start + .11, metal);
+          // They cross the boarded half of the bay only, as slim white rods, and meet at a boss.
+          const rod=.045, reach=w*.6;
+          for (const [start, end] of [[.3, a - .56], [a - .56, .3]]) {
+            const l = xy(.3, -.80), r = xy(reach, -.80);
+            vertex(l, start, cream); vertex(r, end, cream); vertex(r, end + rod, cream);
+            vertex(l, start, cream); vertex(r, end + rod, cream); vertex(l, start + rod, cream);
           }
+          band((.3+reach)/2-.07,(.3+reach)/2+.07,-.82,.05,(a-.26)/2-.05,(a-.26)/2+.09,cream);
         }
       } else if (i>=2 && i<=5) {
         // Behind the hangar wall.
@@ -261,10 +307,10 @@ export function createCustom(building, ground, confidence, detail, access) {
       band(0, w, -.11, .05, b + .45, b + .5, metal);
     });
   } else if (building.id === 'travel_and_transport') {
-    const [drum, north, south, high, link] = parts;
+    const [, north, south, high, link] = parts;
     // The color schedule on p. 221 of the 1933 guide gives the families.
     // Hues and the division of red and blue between panels are estimates.
-    const green=0x76a69a, gold=0xd2a65a, silver=0xd4d6d2, blue=0x466983;
+    const silver=0xd4d6d2, blue=0x466983;
     // T-4420. The guide's material line (p. 221: "Transite with steel frame") and the
     // Agricultural Building's (p. 209: "plaster board walls") make the fair's blank walls
     // jointed sheets. The joints, the courses carried round the wing ends and the Great
@@ -401,187 +447,7 @@ export function createCustom(building, ground, confidence, detail, access) {
     for (const [u, v, r] of [[b, c, ridge[1]], [d, a, ridge[0]]]) {
       vertex(u, eaves, red); vertex(v, eaves, red); vertex(r, top, red);
     }
-    // Twelve double-fin supports and cables frame the suspended, shallow roof.
-    const h = drum.height_m;
-    const ring = r => drum.pts.map(p => scale(p, r));
-    // T-4447: the thirty-six traced sides shade as one round drum.
-    round(() => {
-      prism(drum.pts, -1, h * .15, gold, silver);
-      prism(ring(.93), h * .14, h * .82, green, silver);
-      prism(ring(.92), h * .81, h * .87, glass, silver);
-      prism(ring(.91), h * .865, h * .89, green, silver);
-    });
-    round(() => {
-      for (let i = 0; i < drum.pts.length; i++) {
-        vertex(scale(drum.pts[i], .91), h * .89, silver);
-        vertex(scale(drum.pts[(i + 1) % drum.pts.length], .91), h * .89, silver);
-        vertex(center, h, silver);
-      }
-    }, 20);
-    // T-4447: round steel rods (six sides, shaded smooth), no longer square bars.
-    const rod = 6;
-    function cable(p, y, q, z, radius=.13, tint=trim) {
-      const start = new THREE.Vector3(p[0], y, -p[1]), end = new THREE.Vector3(q[0], z, -q[1]);
-      const direction = end.clone().sub(start).normalize();
-      const u = new THREE.Vector3(-direction.z, 0, direction.x).normalize();
-      const v = new THREE.Vector3().crossVectors(direction, u);
-      function endpoint(point, i) {
-        const a = i * 2 * Math.PI / rod;
-        const s = point.clone().addScaledVector(u, radius * Math.cos(a)).addScaledVector(v, radius * Math.sin(a));
-        vertex([s.x, -s.z], s.y, tint);
-      }
-      round(() => {
-        for (let i = 0; i < rod; i++) {
-          endpoint(start, i); endpoint(start, i + 1); endpoint(end, i + 1);
-          endpoint(start, i); endpoint(end, i + 1); endpoint(end, i);
-        }
-      }, 70, 180);
-    }
-    sides(drum.pts, (w, band, i, xy) => {
-      if (i % 3 !== 0) {
-        band(.2, w - .2, 0, .08, .15, 4.9, glass);
-        band(0, w, -.05, .45, 4.9, 5.12, red);
-        const bays = light ? 3 : 5;
-        for (let j = 0; j < bays; j++) {
-          const t = .24 + j * (w - .3) / bays;
-          band(t - .07, t + .07, .07, .12, 0, 4.9, metal);
-        }
-        band(.08, w - .08, .04, .17, 3.18, 3.38, stone);
-        if (i % 9 === 7 || i % 9 === 8 || i % 9 === 1 || i % 9 === 2) {
-          band(-.03, w + .03, -.02, 1.24, 4.1, 4.47, cream);
-          band(-.03, w + .03, 1.15, .08, 4.21, 4.32, ochre);
-          band(.02, w - .02, -4.65, 3.96, 5.51, 8.22, trim);
-          band(.02, w - .02, -4.48, 4.4, 8.22, 8.63, stone);
-        }
-        return;
-      }
-      const entry = i % 9 === 0 && i !== 27;
-      band(.5, w - .5, -5, 4.7, h * .12, h * .79, entry ? trim : green);
-      if (entry) {
-        // Official Guide pp. 45 and 47. The outer blades meet the jambs.
-        // The old grille ran every blade straight to the head of the window.
-        const ray=(x,y,z,tint)=>vertex(xy(x,z),y,tint);
-        const cx=w/2, bottom=10.1, head=h*.69, span=cx-1.55;
-        band(1.47,w-1.47,-.35,.12,bottom,head,0x86adbc);
-        const ends=[[0,head],[span*.68,head],[span,20.4],[span,16],[span,13.6],[span,11.95]];
-        for(let k=-5;k<=5;k++){
-          const [x,y]=ends[Math.abs(k)], tip=cx+Math.sign(k)*x;
-          // Folded metal blades. The semicircular plate hides their roots.
-          for(const side of [-1,1]){
-            const l=side<0 ? -1 : 0, r=l+1, tint=side<0 ? 0x4c5657 : silver;
-            const foot=t=>ray(cx+t*.052,bottom,t ? -.217 : -.04,tint);
-            const end=t=>ray(tip+t*.14,y,t ? -.217 : -.04,tint);
-            foot(l); foot(r); end(r);
-            foot(l); end(r); end(l);
-          }
-        }
-        const arc=(angle,r,tint)=>ray(cx+r*Math.cos(angle),bottom+r*Math.sin(angle),.015,tint);
-        for(let k=0;k<16;k++){
-          const l=k*Math.PI/16, r=(k+1)*Math.PI/16;
-          ray(cx,bottom,.08,gold); arc(l,1.17,gold); arc(r,1.17,gold);
-          arc(l,1.17,trim); arc(l,1.31,trim); arc(r,1.31,trim);
-          arc(l,1.17,trim); arc(r,1.31,trim); arc(r,1.17,trim);
-        }
-        band(1.49,w-1.49,-.37,.17,head,h*.72,trim);
-        for(const y of [head,h*.72]) band(1.47,w-1.47,-.23,.2,y-.065,y+.065,silver);
-        for(let k=0;k<4;k++){
-          const a=cx-span+k*span/2, b=a+span/2;
-          cable(xy(a,-.13),head,xy(b,-.13),h*.72,.073,silver);
-          cable(xy(b,-.13),head,xy(a,-.13),h*.72,.073,silver);
-        }
-        band(1.21,w-1.21,1.18,.16,4.07,4.53,gold);
-        band(1.21,w-1.21,1.33,.06,4.34,4.47,metal);
-        for(const [x,d] of [[1.39,.08],[w-1.39,.08],[w-1.39,1.19],
-                             [1.39,.08],[w-1.39,1.19],[1.39,1.19]]) ray(x,4.08,d,trim);
-        if(!light){
-          for(let k=1;k<12;k++){
-            const x=1.4+k*(w-2.8)/12;
-            band(x-.028,x+.028,-.23,.13,5.52,8.41,metal);
-            band(x-.036,x+.036,-.20,.15,h*.72,h*.775,metal);
-          }
-          for (let k=0;k<6;k++) {
-            const x=w/2+(k-2.5)*.76;
-            band(x-.047,x+.047,.12,1.05,3.94,4.09,trim);
-          }
-        }
-        band(1.39, w - 1.39, 0, .08, .08, 5.52, glass);
-        band(1.39, w - 1.39, -.09, 1.33, 4.08, 4.49, cream);
-        band(1.43, w - 1.43, -.44, .22, 5.49, 8.5, glass);
-        // Interpret the existing four door bays below a common transom.
-        // Keep the rails clear of the walking capsule at the threshold.
-        band(1.43,w-1.43,.06,.13,2.37,2.53,gold);
-        band(1.43,w-1.43,.05,.1,.065,.3,trim);
-        for(let k=1;k<4;k++){
-          const t=1.39+k*(w-2.78)/4;
-          band(t-.075,t+.075,.04,.13,.1,4.14,gold);
-          if(!light && k!==2) for(const dx of [-.125,.125]){
-            const x=t+dx;
-            band(x-.024,x+.024,.13,.052,.85,1.28,silver);
-            for(const y of [.85,1.24]) band(x-.024,x+.024,.07,.085,y,y+.04,silver);
-          }
-        }
-        // The dark band below the fan carries pale vertical bars and
-        // a stepped crown. A pair of striped fins flank the projection.
-        band(1.43,w-1.43,-.47,.8,8.41,9.5,blue);
-        band(1.46,w-1.46,-.47,.66,9.5,bottom,cream);
-        for(let k=1;k<14;k++){
-          const x=1.48+k*(w-2.96)/14;
-          band(x-.034,x+.034,.29,.097,8.44,9.47,silver);
-        }
-        for(const side of [-1,1]){
-          const x=cx+side*(cx-.96);
-          // Two nested pale stripes, as in the low-angle guide photograph.
-          const profile=[[.25,12.2],[.88,11.2],[1.29,8],[1.29,4.07]];
-          for(let j=1;j<profile.length;j++){
-            const [d,y]=profile[j-1], [e,z]=profile[j];
-            const at=(u,t,v,tint)=>ray(x+u,v,t,tint);
-            for(const [l,r,tint] of [[-.51,-.30,blue],[-.30,-.22,cream],
-                                      [-.22,.22,blue],[.22,.30,cream],[.30,.51,blue]]){
-              at(l,e,z,tint); at(r,e,z,tint); at(r,d,y,tint);
-              at(l,e,z,tint); at(r,d,y,tint); at(l,d,y,tint);
-            }
-            for(const sign of [-1,1]){
-              const u=sign*.51, a=sign<0 ? 0 : e, b=sign<0 ? e : 0;
-              const c=sign<0 ? d : 0, f=sign<0 ? 0 : d;
-              at(u,a,z,green); at(u,b,z,green); at(u,c,y,green);
-              at(u,a,z,green); at(u,c,y,green); at(u,f,y,green);
-            }
-          }
-          // Close the upper face and the underside without duplicating the cheeks.
-          const l=x-.51, r=x+.51;
-          for(const [u,d] of [[l,0],[l,.25],[r,.25],[l,0],[r,.25],[r,0]]) ray(u,12.2,d,green);
-          for(const [u,d] of [[l,0],[r,0],[r,1.29],[l,0],[r,1.29],[l,1.29]]) ray(u,4.07,d,trim);
-        }
-        band(1.43, w - 1.43, -.4, .21, h * .72, h * .775, glass);
-      }
-      for (const t of [1, w - 1]) {
-        band(t - .56, t + .56, -5.2, 5.235, .02, h * .83, cream);
-        if (!light) band(t - .18, t + .18, -.01, .14, 1, h * .82, ochre);
-      }
-      const here = mid(drum.pts[i], drum.pts[i + 1]);
-      const apex = scale(here, .964);
-      // The silhouette has open, tapered frames at the twelve saddles.
-      // The top chord meets the suspension lines at one shared node.
-      const base=h*.79, top=h*1.16;
-      for(const side of [-1,1]){
-        const foot=xy(w/2+side*(w/2-.98),-1.76);
-        cable(foot,base,apex,top,.235);
-        if(!light){
-          const knee=mid(foot,apex);
-          cable(knee,(base+top)/2,xy(w/2,-1.76),base,.116,metal);
-          cable(knee,(base+top)/2,scale(here,.964),(base+top)/2,.103);
-        }
-      }
-      band(w/2-.22,w/2+.22,-1.94,.38,base,top,trim);
-      band(w/2-.36,w/2+.36,-2.09,.68,top-.41,top+.14,metal);
-      for (const t of [i - 1, i + 2]) {
-        cable(apex, h * 1.16, scale(drum.pts[(t + drum.pts.length) % drum.pts.length], .91), h * .88);
-      }
-      for (const t of (light?[.5]:[.1,.5,.9])) {
-        const tie=scale(xy(t*w,0),.52);
-        cable(apex,h*1.16,tie,h*.937,.094);
-      }
-    });
+    drawTravelDome({ vertex, prism, round, parts, light });
   } else throw new Error('Unexpected southern fair building ' + building.id);
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));

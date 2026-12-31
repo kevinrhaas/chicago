@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // T-3532. Small decoded environmental loops; one streamed music cue at a time.
 import { roomToneFor, monthOf } from './room-tone.js';
+import { createStudioScore } from './studio-score.js';
 import { createHabitatAudio } from './habitat-audio.js';
 import { createTransportAudio } from './transport-audio.js';
+import { createOverheard } from './overheard.js';
 import { createWorkAudio } from './work-audio.js';
 import { createCityAudio } from './city-audio.js';
 import { createFairAudio } from './fair-audio-1893.js';
@@ -211,6 +213,8 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
   // the fader it plays through (a cue change dips it rather than cutting), and the jaunt.
   let current = null, fader = null, switching = false, attemptId = 0;
   let jaunt = null, session = null, played = new Set(), roam = null;
+  const studio = createStudioScore({ ctx, music, ambience });
+  let inTown = false, studioPlaying = false, lastEye = null, movingUntil = 0;
   // The owner, 2026-11-30: "opening and closing music that is more engaging and cross fades into
   // background jaunt music". A statement (an opening or closing cue marked score_statement: an era
   // overture's head or finale, Remembrance) plays from a decoded buffer on the music bus beside
@@ -225,18 +229,20 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
     fetcher, base, now, decodeAudio: decode, onError: message => report(message) });
   const transport = createTransportAudio({ ctx, output: effects, catalog: () => catalog, environment, walls,
     fetcher, base, now, decodeAudio: decode, onError: message => report(message) });
+  const overheard = createOverheard({ ctx, output: effects, catalog: () => catalog, walls,
+    fetcher, base, now, decodeAudio: decode, onError: message => report(message) });
   const work = createWorkAudio({ ctx, output: effects, catalog: () => catalog, walls,
     fetcher, base, decodeAudio: decode, onError: message => report(message) });
   // T-3865: 1871's fire, crowd and Court House bell, on the ambience bus.
   const city = createCityAudio({ ctx, output: ambience, catalog: () => catalog, environment, walls,
     fetcher, base, decodeAudio: decode, onError: message => report(message) });
-  // T-4416: the 1893 fair's crowd, footsteps, launches, Midway and band concerts, on the ambience bus.
+  // T-4416: both fairs' visitors and the 1893 launches, Midway and bands, on the ambience bus.
   const fair = createFairAudio({ ctx, output: ambience, catalog: () => catalog, environment, walls,
     fetcher, base, decodeAudio: decode, onError: message => report(message) });
   function report(message) { if (message) errors.add(message); onStatus(state()); }
-  function state() { return { year, voices: [...voices.keys(), ...habitat.state.voices, ...transport.state.voices, ...work.state.voices, ...city.state.voices, ...fair.state.voices], decodedBytes: [...buffers.values()].reduce((n, b) => n + b.length * b.numberOfChannels * 4, 0) + habitat.state.decodedBytes + transport.state.decodedBytes + work.state.decodedBytes + city.state.decodedBytes + fair.state.decodedBytes
+  function state() { return { year, studioScore: studio.state ?? null, voices: [...voices.keys(), ...habitat.state.voices, ...transport.state.voices, ...work.state.voices, ...overheard.state.voices, ...city.state.voices, ...fair.state.voices], decodedBytes: [...buffers.values()].reduce((n, b) => n + b.length * b.numberOfChannels * 4, 0) + habitat.state.decodedBytes + transport.state.decodedBytes + work.state.decodedBytes + overheard.state.decodedBytes + city.state.decodedBytes + fair.state.decodedBytes
       + [...claps.values()].reduce((n, b) => n + b.length * 4, 0), claps: [...claps.keys()],
-    track: track?.title ?? null, playing: !!player && !player.paused, blocked, score: current?.kind === 'cue' ? current.asset.id : null, statement: statement?.asset.id ?? null, statementSounding: !!statement?.source, statementUnder: !!statement?.under, errors: [...errors], loading: loads.size + (pending ? 1 : 0) + habitat.state.loading + transport.state.loading + work.state.loading + city.state.loading + fair.state.loading, habitat: habitat.state, transport: transport.state, work: work.state, city: city.state, fair: fair.state, walls: wallsOf()?.state ?? null,
+    track: track?.title ?? null, playing: !!player && !player.paused, blocked, score: current?.kind === 'cue' ? current.asset.id : null, statement: statement?.asset.id ?? null, statementSounding: !!statement?.source, statementUnder: !!statement?.under, errors: [...errors], loading: loads.size + (pending ? 1 : 0) + habitat.state.loading + transport.state.loading + work.state.loading + overheard.state.loading + city.state.loading + fair.state.loading, habitat: habitat.state, transport: transport.state, work: work.state, overheard: overheard.state, city: city.state, fair: fair.state, walls: wallsOf()?.state ?? null,
     // T-4037: the beds' levels and tops as they stand now (the walls ease them).
     beds: Object.fromEntries([...voices].map(([k, v]) => [k, { gain: +(v.gain.gain.value ?? 0).toFixed(3), hz: v.filter ? Math.round(v.filter.frequency.value) : null }])) }; }
   function wallsOf() { try { return typeof walls === 'function' ? walls() : walls; } catch { return null; } }
@@ -319,7 +325,8 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
     later(free, fade_s * 1000);
   }
   function reset() {
-    habitat.reset(); transport.reset(); work.reset(); city.reset(); fair.reset();
+    studio.reset(); studioPlaying = false; lastEye = null; movingUntil = 0;
+    habitat.reset(); transport.reset(); work.reset(); overheard.reset(); city.reset(); fair.reset();
     generation++; controller?.abort(); controller = null; pending = null;
     loads.clear(); targets.clear(); failed.clear(); buffers.clear(); claps.clear(); clapLoads.clear();
     decoder = null;
@@ -520,7 +527,7 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
    * a second and starts the next one rising, never a cut; a closing cue is never cut short, so
    * its cadence lands even when the visitor closes the card. */
   function steer() {
-    if (disposed || !musicOn || !catalog) return;
+    if (disposed || !musicOn || !catalog || studioPlaying) return;
     // A statement the jaunt wants now begins (an opening at the start, a closing on Outing
     // complete); an opening still sounding ends with its outing, a closing never is cut.
     const cue = scoreCueFor(catalog, jaunt, played);
@@ -553,6 +560,27 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
     }, out_s * 1000);
   }
   function playMusic() { steer(); }
+
+  // Keep the ordinary score sounding through any network or decode delay. Only
+  // yield the music bus once the replacement is ready. Existing local sounds,
+  // the visitor's mixer and the narrator's ducking all remain in the graph.
+  function syncStudio(env, water, distance) {
+    const eye = env.camera?.position, t = ctx.currentTime;
+    if (eye && (!lastEye || Math.hypot(eye.x - lastEye.x, eye.z - lastEye.z) >= .25)) {
+      if (lastEye) movingUntil = t + 1.8;
+      lastEye = { x: eye.x, z: eye.z };
+    }
+    const active = inTown && (musicOn || enabled);
+    const playing = studio.sync({ year, jaunt, trek: env.trek ?? null, roam, water, distance,
+      rain: env.weather?.rain ?? 0, room: !!env.room, night: env.sunElevation < 0,
+      moving: t < movingUntil, crowd: active ? env.crowd ?? 0 : 0, duck,
+      active, musicOn: active && musicOn, fxOn: active && enabled });
+    if (playing && !studioPlaying) {
+      stopStatement(MUSIC_FADE.out_s);
+      stopMusic(MUSIC_FADE.out_s);
+    }
+    studioPlaying = !!playing;
+  }
   function update() {
     if (disposed || (!enabled && !musicOn && !effectsOn)) {
       habitat.sync({ enabled: false, year, duck }); transport.sync({ enabled: false, year, duck }); city.sync({ enabled: false, year, duck }); fair.sync({ enabled: false, year, duck }); return;
@@ -574,11 +602,13 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
         }
       }
     }
+    // Music can respond to the shoreline even with the ambience slider down.
+    const wet = enabled || musicOn ? nearbyWater(env.terrain, camera?.position) : null;
+    const kind = waterKind(wet, env.terrain, catalog.water_zones?.[year]);
+    syncStudio(env, kind, wet?.distance ?? Infinity);
     if (enabled && camera) {
       const eye = camera.position;
       targets = new Map();
-      const wet = nearbyWater(env.terrain, eye);
-      const kind = waterKind(wet, env.terrain, catalog.water_zones?.[year]);
       // T-3586: the leaf rustle swells with the gust where the listener stands, the
       // same gust that bends the crowns and grass round them; never above its old level.
       const wind = windGain(year, env.season, kind, wet?.distance) * windGustGain(gustAtScene(eye.x, eye.z));
@@ -603,14 +633,20 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
     }
     habitat.sync({ enabled, year, duck });
     city.sync({ enabled, year, duck });
-    fair.sync({ enabled, year, duck });
+    // The Midway and concert stands yield only to audible music. A muted,
+    // blocked or unavailable score should not take away the fair's own sound.
+    const scorePlaying = musicOn && musicLevel > 0 && (studioPlaying || !!statement?.source
+      || (current?.kind === 'cue' && player?.paused === false && !blocked && !musicFailed));
+    fair.sync({ enabled, year, duck, scorePlaying });
     transport.sync({ enabled: effectsOn, year, duck });
+    overheard.sync(effectsOn && duck === 1 && !jaunt && (!roam || roam.kind === 'city'), year, env);
     playMusic();
   }
   return {
-    sync({ active, ambienceOn, effectsOn: wantsEffects, musicOn: wantsMusic, year: nextYear, musicLevel: level = .4, jaunt: nextJaunt = null, roam: nextRoam = null } = {}) {
+    sync({ active, inTown: visiting = true, ambienceOn, effectsOn: wantsEffects, musicOn: wantsMusic, year: nextYear, musicLevel: level = .4, jaunt: nextJaunt = null, roam: nextRoam = null } = {}) {
       if (disposed) return;
       // T-3865: the roam under way ({ kind, at }), for its bed when no jaunt plays.
+      inTown = !!active && !!visiting;
       roam = nextRoam?.kind ? nextRoam : null;
       // T-3710: the jaunt under way, if any ({ id, version_of, phase, stop, session }).
       jaunt = nextJaunt?.id ? nextJaunt : null;
@@ -637,10 +673,10 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
       work.frame({ ...workEnvironment(), enabled: true });
     },
     // Future narration can duck both buses without coupling to a voice provider.
-    setSpeechActive(on) { duck = on ? .3 : 1; habitat.setDuck(duck); transport.setDuck(duck); work.setDuck(duck); city.setDuck(duck); fair.setDuck(duck); fade(music.gain, musicLevel ** 2 * .5 * duck); for (const id of voices.keys()) applyVoice(id); },
+    setSpeechActive(on) { if (on) overheard.reset(); duck = on ? .3 : 1; habitat.setDuck(duck); transport.setDuck(duck); work.setDuck(duck); city.setDuck(duck); fair.setDuck(duck); fade(music.gain, musicLevel ** 2 * .5 * duck); for (const id of voices.keys()) applyVoice(id); },
     /** T-3922: inside a tap, music a refused play left waiting starts again. */
     unblock() { if (!blocked || disposed) return; blocked = false; steer(); },
     get state() { return state(); },
-    dispose() { disposed = true; enabled = false; musicOn = false; effectsOn = false; reset(); habitat.dispose(); transport.dispose(); work.dispose(); city.dispose(); fair.dispose(); },
+    dispose() { disposed = true; enabled = false; musicOn = false; effectsOn = false; reset(); studio.dispose(); habitat.dispose(); transport.dispose(); work.dispose(); city.dispose(); fair.dispose(); },
   };
 }

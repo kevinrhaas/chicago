@@ -69,7 +69,11 @@ ANCHORS = [
     # T-3917: on the sand at the foot of Erie Street, looking north-east over the water's edge where
     # the people stand in it (scenes_3917.py reads the edge).
     (F17.SANDS, "The lake shore at the foot of Erie Street, looking north-east over the water", 'The sands', F17.SANDS_STAND, F17.SANDS_TARGET),
-    ('fire_tribune', 'Dearborn and Madison, looking at the Tribune building on its corner', 'Tribune building', (683.0, -497.0), (718.0, -540.0)),
+    # T-4629 (the owner's audit, 2026-12-24: the Tribune start point "drops you in a two-metre alley facing a brick wall, with
+    # one view inside the wall"): the stand was 30 m north-west of the crossing, inside the block. It is now on the walk at
+    # the crossing's north-west corner, looking across Dearborn and Madison streets at the Tribune's corner (the building
+    # stands at 716-750 E, -540..-560 N).
+    ('fire_tribune', 'Dearborn and Madison, looking at the Tribune building on its corner', 'Tribune building', (700.5, -523.5), (731.0, -552.0)),
     ('fire_field_leiter', "State and Washington, looking at Field, Leiter and Co.'s marble store", 'Field, Leiter & Co.', (832.0, -402.0), (856.0, -372.0)),
     # T-3917: on Harrison Street's south walk east of State Street, looking north-east along the north side of Harrison to the small
     # frame house and the Wabash Avenue Methodist Church beyond it (the church is built at 939-969 E, -1365..-1345 N).
@@ -78,7 +82,8 @@ ANCHORS = [
     # stand is at the south side of Washington Square (the square is 570-671 E, 1391-1437 N), so the whole burnt
     # park, its families' goods and the house beyond (T-3689 builds it at 612-628 E, 1475-1487 N) are in the view.
     ('fire_ogden_house', 'Washington Square, looking at the house of Mahlon D. Ogden', 'Ogden house', (616.0, 1400.0), (620.0, 1481.0)),
-    ('fire_old_cemetery', 'The old City Cemetery in Lincoln Park, looking south over the burning North Side', 'Old cemetery', (470.0, 2870.0), (420.0, 2420.0)),
+    # 2026-12-26: moved 82 m east with the graves, when North Clark Street went back to its own line.
+    ('fire_old_cemetery', 'The old City Cemetery in Lincoln Park, looking south over the burning North Side', 'Old cemetery', (552.0, 2870.0), (502.0, 2420.0)),
 ]
 ANCHOR = {a[0]: a for a in ANCHORS}
 

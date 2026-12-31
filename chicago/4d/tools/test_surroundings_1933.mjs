@@ -186,13 +186,30 @@ for(const detail of ['full','light']) {
   const PT=S.PARK.tracks;
   const ic=doc.batches.find(b=>b.id==='illinois_central').rows.reduce((a,r)=>r[1]>a[1]?r:a);
   assert.ok(Math.abs(Math.max(ic[1],ic[3])-PT.n[0])<10,'the tracks carry on past the terrain edge');
-  const crowns=out.pieces.find(p=>p.mesh.name.endsWith('grant-park-trees')).mesh,mat=new THREE.Matrix4(),pos=new THREE.Vector3();
-  for(let i=0;i<crowns.count;i++) {
+  // T-4590: the trees by the station are a second batch with fuller crowns.
+  const groves=out.pieces.filter(p=>/grant-park-trees(-near)?$/.test(p.mesh.name)).map(p=>p.mesh),mat=new THREE.Matrix4(),pos=new THREE.Vector3();
+  assert.equal(groves.length,2);
+  for(const crowns of groves) for(let i=0;i<crowns.count;i++) {
     crowns.getMatrixAt(i,mat); pos.setFromMatrixPosition(mat);
     const e=pos.x,n=-pos.z;
     assert.ok(S.trackDistance(allSegs,e,n)>4,`a tree on a track at ${e.toFixed(1)},${n.toFixed(1)}`);
     const C=S.PARK.columbus.line;
     assert.ok(Math.min(...C.slice(1).map((b,k)=>segDist(e,n,[...C[k],...b])))>S.PARK.columbus.width/2+3,`a tree on Columbus Drive at ${e.toFixed(1)},${n.toFixed(1)}`);
+  }
+  // T-4610: the Outer Drive, the half-moon and the Inner Drive under the viaduct are clear of
+  // trees and of the viaduct's bents, with 4.5 m under its girders.
+  {
+    const L=await import('../renderers/web/js/lake-shore-drive-1933.js');
+    for(const id of ['east','east_west_leg','east_east_leg','inner_north']) {
+      const d=L.drive(id);
+      for(const crowns of groves) for(let i=0;i<crowns.count;i++) {
+        crowns.getMatrixAt(i,mat); pos.setFromMatrixPosition(mat);
+        assert.ok(L.lineDist(pos.x,-pos.z,d.axis)>d.width_m/2+1.5,`a tree on ${id}`);
+      }
+      for(const f of bridge.footprints) for(const [e,n] of f.pts) assert.ok(L.lineDist(e,n,d.axis)>d.width_m/2+.2,`${f.id} on ${id}`);
+    }
+    for(const [e,n] of L.stations(L.drive('inner_north').axis,1).map(q=>[q.e,q.n])) for(const o of [-6.8,6.8])
+      if(n>-2167&&n<-2146) assert.ok(roosevelt.height(roosevelt.project(e+o,n))-1.25-field.sample(e+o,n)>=4.5,`low over the Inner Drive at ${e+o}`);
   }
   // T-4424: the steel walk over the Inner Drive at 23rd Street: over the
   // drive and the fence with 4.6 m beneath, posts off the roadway, each stair
@@ -221,8 +238,14 @@ for(const detail of ['full','light']) {
   const skirt=field.sample(1568,-1962.5),fb=fountain.geometry.boundingBox;
   assert.ok(skirt>2 && Math.abs(fb.min.y-skirt)<.01,'the fountain stands on the skirt, not below it');
   assert.ok(fb.max.x-fb.min.x>100,'the pool and its plaza, about 85 m and 105 m across');
-  const trees=out.pieces.find(p=>p.mesh.name.endsWith('grant-park-trees')).mesh;
-  assert.equal(trees.count,out.trees);
+  assert.equal(groves[0].count+groves[1].count,out.trees);
+  if(process.env.TREES) console.log(detail,'trees',out.trees,'near',out.nearTrees);
+  assert.ok(out.nearTrees>=20 && out.nearTrees<out.trees/3,`${out.nearTrees} trees by the station`);
+  for(const crowns of groves) {
+    const g=crowns.geometry;
+    assert.ok(g.attributes.color && g.attributes.normal,'crowns are shaded, not flat');
+    assert.ok(crowns.name.endsWith('near') ? g.attributes.position.count/3>=240 : true,'a near crown is several masses');
+  }
   if(detail==='full') census=out.pieces.reduce((t,p)=>t+(p.mesh.geometry.index??p.mesh.geometry.attributes.position).count*(p.instances??1)/3,0);
   else {
     const light=out.pieces.reduce((t,p)=>t+(p.mesh.geometry.index??p.mesh.geometry.attributes.position).count*(p.instances??1)/3,0);

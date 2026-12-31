@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { controlScheme } from '../renderers/web/js/controls/intent.js';
 import { CONTROL_SHEETS, SCHEMES } from '../renderers/web/js/controls/sheet.js';
 import { mount, shown, unmount } from '../renderers/web/js/apps/guide-view.js';
+import { activityPlan, fairHours } from '../renderers/web/js/activity-plan.js';
 import GUIDE from '../renderers/web/js/apps/guide.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -36,6 +37,7 @@ function fakeDoc() {
       },
       replaceChildren(...cs) { el.children = []; el.append(...cs); },
       addEventListener(type, fn) { (fns[type] ??= []).push(fn); },
+      emit(event) { for (const fn of fns[event] ?? []) fn(); },
       click() { for (const fn of fns.click ?? []) fn({ preventDefault() {} }); },
       get ownerDocument() { return doc; },
     };
@@ -154,3 +156,48 @@ const view = await GUIDE.load();
 assert.equal(typeof view.mount, 'function');
 
 console.log('test_nav_guide: touch on a phone, keyboard on a laptop, following the live controls; every drawer key listed; the popover gone');
+
+// Highlights reads each route from the actual scene, including both halves of 1893.
+{
+  assert.equal(fairHours('1893-10-09', 8.99).tickets, false);
+  assert.equal(fairHours('1893-10-09', 9).tickets, true);
+  assert.equal(fairHours('1893-10-09', 18).tickets, false);
+  assert.equal(fairHours('1893-10-09', 15).performing, true);
+  assert.equal(fairHours('1893-10-09', 17.25).performing, false);
+  assert.deepEqual(fairHours('1893-10-09', 20).fireworks, ['19:30', '20:30']);
+  assert.deepEqual(fairHours('1893-08-01', 20).fireworks, ['21:00', '22:00']);
+  assert.equal(fairHours('1893-08-02', 20).fireworks, null);
+  assert.deepEqual(fairHours('1893-11-01', 20).shows, []);
+  for (const scene of ['1812', '1835', '1871', '1893', '1893_downtown', '1904', '1933']) {
+    const list = JSON.parse(read('data/treks/' + scene + '.json')).treks;
+    const anchors = JSON.parse(read('data/scenes/' + scene + '.json')).anchors;
+    const selected = [], targets = [];
+    const fold = activityPlan(fakeDoc(), {
+      visitState: () => ({ date: '1893-10-09', hour: 15 }),
+      visitAnchor: id => targets.push(id),
+      treks: () => ({ list }),
+      startVisitTrek: id => selected.push(id),
+    }, scene);
+    fold.open = true;
+    fold.emit('toggle');
+    const [menu] = find(fold, el => el.tagName === 'SELECT');
+    assert.equal(menu.children.length, list.length);
+    for (const trek of list) {
+      menu.value = trek.id;
+      menu.emit('change');
+      const [preview] = find(fold, el => el.className === 'visit-preview');
+      assert.ok(preview.textContent.includes(trek.start.label));
+      assert.ok(preview.textContent.includes(trek.start.how));
+      assert.doesNotMatch(preview.textContent, /undefined|board the \.|\{\w+\}/);
+      assert.equal(preview.textContent.includes('board the '), trek.goals.some(g => g.kind === 'board'));
+      find(preview, el => el.tagName === 'BUTTON')[0].click();
+    }
+    assert.deepEqual(selected, list.map(k => k.id));
+    if (scene === '1893') {
+      for (const b of find(fold, el => el.tagName === 'BUTTON').slice(0, 3)) b.click();
+      assert.equal(targets.length, 3);
+      assert.ok(targets.every(id => anchors.some(a => a.id === id)));
+      assert.match(fold.textContent, /19:30–20:30/);
+    }
+  }
+}

@@ -94,7 +94,8 @@
    "landmark": "stomion",
    "x": 327,
    "y": 566,
-   "sigma_px": 22.3
+   "sigma_px": 22.3,
+   "hidden_by": "a moustache covers the lips: the mark is the lower edge of the moustache over the lower lip, an estimate of the hidden mouth line"
   },
   {
    "landmark": "menton",
@@ -141,5 +142,16 @@
   "aim_above_head_m": 0.0,
   "dress": true,
   "hide": "^headwear"
+ },
+ "read_by_eye": {
+  "ticket": "T-4295",
+  "values": {
+   "cheek_volume": 0.35,
+   "cheek_inner": 0.15,
+   "jowls": 0.25,
+   "jaw": 0.3,
+   "chin_width": 0.15
+  },
+  "basis": "A broad, fleshy face: full cheeks, a heavy wide jaw with the start of jowls, a broad chin. Read by eye from the same portrait (T-4295), on axes its marks cannot measure from one view; each value replaces the body's own lean as the prior on that axis, and the marks still move it where they can. Visual reconstruction, not measured dimensions."
  }
 }

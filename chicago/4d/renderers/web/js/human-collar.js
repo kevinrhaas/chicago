@@ -61,6 +61,11 @@ export const LAYERS = Object.freeze([
   // collar and not a sliver at the stand's top edge)
   Object.freeze({ over: /^(white_collar|standing_collar)$/, under: /^(maid_bodice|plain_closed_bodice)$/, cover: true, follow: true, poke: 0.015, max: 0.015, gap: 0.006 }),
   Object.freeze({ over: /^(apron_bib|apron_straps)$/, under: /^(maid_bodice|plain_closed_bodice)$/, near: true }),
+  // People H22 (T-4308, round 8): the maid's bib is sewn at its foot to the apron's waistband
+  // (the top of the apron skirt), but was skinned to neither, so on a turn or a deep breath its
+  // foot slid off the waistband's edge and stood off (a quarter of its seated edge at LOD2). It
+  // takes the apron skirt's weights where it lies on it, at every level; nothing moves.
+  Object.freeze({ over: /^apron_bib$/, under: /^maid_apron_skirt$/, follow: true, tuck: false }),
   // the broad frills lie on the shoulder seam, where the dress's shoulder rises through them
   // (and are skinned as the dress beneath them, so they move with it on the walk)
   Object.freeze({ over: /^apron_strap_frills$/, under: /^maid_bodice$/, poke: 0.012, max: 0.012, gap: 0.008, follow: true, near: true }),
@@ -122,17 +127,24 @@ function indexOf(mesh) {
 
 /** Triangles of several meshes at bind, in a grid, for rays. */
 function triGrid(meshes) {
-  const P = [], T = [];
-  let base = 0;
-  for (const m of meshes) {
-    const p = bindPositions(m), idx = indexOf(m);
-    for (let i = 0; i < p.length; i++) P.push(p[i]);
-    for (let i = 0; i < idx.length; i++) T.push(idx[i] + base);
-    base += p.length / 3;
+  // Keep the common one-body grid in its typed arrays. The ray tests
+  // only read those points and indices, and visit triangles in input order.
+  const P = meshes.length === 1 ? bindPositions(meshes[0]) : [];
+  const T = meshes.length === 1 ? indexOf(meshes[0]) : [];
+  if (meshes.length > 1) {
+    for (const m of meshes) {
+      const p = bindPositions(m), idx = indexOf(m), base = P.length / 3;
+      for (let i = 0; i < p.length; i++) P.push(p[i]);
+      for (let i = 0; i < idx.length; i++) T.push(idx[i] + base);
+    }
   }
-  const map = new Map(), key = (a, b, c) => `${a},${b},${c}`;
+  // Ten bits per axis cover a figure in bind space. Outlying cells
+  // retain their full coordinates so a distant ray never wraps around.
+  const key = (a, b, c) => a >= -512 && a < 512 && b >= -512 && b < 512 && c >= -512 && c < 512
+    ? ((a + 512) * 1024 + b + 512) * 1024 + c + 512 : `${a},${b},${c}`;
+  const map = new Map(), lo = [0, 0, 0], hi = [0, 0, 0];
   for (let t = 0; t < T.length / 3; t++) {
-    const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+    lo.fill(Infinity); hi.fill(-Infinity);
     for (let c = 0; c < 3; c++) for (let k = 0; k < 3; k++) { const x = P[T[t * 3 + c] * 3 + k]; lo[k] = Math.min(lo[k], x); hi[k] = Math.max(hi[k], x); }
     for (let a = Math.floor(lo[0] / CELL); a <= Math.floor(hi[0] / CELL); a++)
       for (let b = Math.floor(lo[1] / CELL); b <= Math.floor(hi[1] / CELL); b++)
@@ -616,6 +628,154 @@ export function hangFromNeck(mesh) {
     const top = [];
     for (let k = 0; k < 4; k++) { const b = si.getComponent(i, k), w = sw.getComponent(i, k); if (w > 0 && !arm[b]) top.push([b, w / keep]); }
     for (let k = 0; k < 4; k++) { si.setComponent(i, k, top[k]?.[0] ?? 0); sw.setComponent(i, k, top[k]?.[1] ?? 0); }
+    moved++;
+  }
+  if (moved) { si.needsUpdate = true; sw.needsUpdate = true; }
+  return { moved, max_m: 0 };
+}
+
+/** People H22 (T-4308, 2026-12-24): a standing collar clears the jaw. John Glessner's high
+ * shirt collar was cut taller than the underside of his jaw at the sides and front, so at bind
+ * (and so on the walk and at rest) the jaw ran into the collar and the line where the two met
+ * was the saw of the jaw's and the collar's triangles crossing: a torn white edge under the chin
+ * at 1.5 m. Here every column of the collar (by angle round the neck) whose top runs into the
+ * skin above it is drawn down, between its own lower edge and the underside of the jaw less
+ * JAW.gap, so its top edge follows the jaw's line and the jaw lies over it, as a chin over a
+ * collar does. Only height is changed; a column keeps at least 1 - JAW.most of its height and
+ * its top moves about JAW.max_m at most (a column eased with a taller neighbour a little more:
+ * 21 mm on John at LOD0 until round 10, when the cuffs cut in the same mesh were left out and
+ * each point read against the jaw over it: John's collar, 5 mm or more under his jaw as cut, is
+ * no longer drawn down at bind). Only John wears this collar (tools/test_human_collar.mjs). The front of the collar, within
+ * JAW.frontDeg of the throat (easing in over JAW.easeDeg), is left as cut: it stands under the
+ * chin round the tie's knot, and drawn down it bared the knot and crumpled the collar's ends. */
+export const JAW = Object.freeze({ gap: 0.003, look: 0.05, most: 0.45, max_m: 0.02, frontDeg: 30, easeDeg: 20, near_m: 0.12 });
+/** The collars drawn under the jaw (round 7). */
+export const JAW_COLLARS = /^(shirt_standing_collar)$/;
+/** Nearest hit along d within L, signed: [t, n·d] (the face's own winding), or null. */
+function castSigned(g, o, d, L) {
+  let best = null;
+  for (const [t] of cast(g, o, d, L)) if (t > 1e-6 && (!best || t < best[0])) best = [t];
+  if (!best) return null;
+  // the sign of the nearest face, found again (cast gives |cos| only)
+  const seen = new Set();
+  for (let s = 0; s <= Math.ceil(L / (CELL * 0.5)); s++) {
+    const tt = (L * s) / Math.ceil(L / (CELL * 0.5));
+    const l = g.map.get(g.key(Math.floor((o[0] + d[0] * tt) / CELL), Math.floor((o[1] + d[1] * tt) / CELL), Math.floor((o[2] + d[2] * tt) / CELL)));
+    if (!l) continue;
+    for (const tri of l) {
+      if (seen.has(tri)) continue; seen.add(tri);
+      const r = rayTri(g.P, g.T, tri, o, d);
+      if (!r || Math.abs(r[0] - best[0]) > 1e-7) continue;
+      const P = g.P, T = g.T, a = T[tri * 3] * 3, b = T[tri * 3 + 1] * 3, c = T[tri * 3 + 2] * 3;
+      const e1 = [P[b] - P[a], P[b + 1] - P[a + 1], P[b + 2] - P[a + 2]], e2 = [P[c] - P[a], P[c + 1] - P[a + 1], P[c + 2] - P[a + 2]];
+      const n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+      return [best[0], n[0] * d[0] + n[1] * d[1] + n[2] * d[2]];
+    }
+  }
+  return null;
+}
+/** Draw a standing collar down under the jaw (JAW). Returns { moved, max_m, columns } or null. */
+export function clearJaw(collar, skin) {
+  if (!collar?.isSkinnedMesh || !skin?.isSkinnedMesh) return null;
+  const neck = neckOf(collar);
+  if (!neck) return null;
+  const W = weld(collar), share = edgeShare(W);
+  if (!share) return null;
+  const S = triGrid([skin]), P = W.P, ax = neckAxis(W, neck.at) ?? { x: neck.at.x, z: neck.at.z };
+  // People H22 round 10: only the collar's own points, round the neck. The shirt's cuffs are cut
+  // in the same mesh, out at the wrists (0.7 m off the neck at bind, at +-90 degrees round it),
+  // and were read with the collar column by column: their lower edges and the hands over them
+  // (5 mm up) stood for the jaw, so the collar's sides, 14 to 69 mm under the jaw as cut, were
+  // drawn down by up to 27 mm, to below its front, and its top edge ran up and down round the
+  // neck (4.1 mm off its own smoothed line, 0.7 as cut: the wavy, jagged edge of round 9's review,
+  // john-turn f02, f04). A point further than JAW.near_m from the neck is left out.
+  const near = new Uint8Array(W.G);
+  for (let g = 0; g < W.G; g++) near[g] = Math.hypot(P[g * 3] - neck.at.x, P[g * 3 + 1] - neck.at.y, P[g * 3 + 2] - neck.at.z) < JAW.near_m ? 1 : 0;
+  // the underside of the jaw over each point: going down from a point inside the head, the
+  // first face is left (its face turned down the way the ray goes); going up from a point under
+  // it, the first face is met (turned against the ray)
+  const jaw = new Float64Array(W.G).fill(NaN);
+  for (let g = 0; g < W.G; g++) {
+    if (!near[g]) continue;
+    const o = [P[g * 3], P[g * 3 + 1], P[g * 3 + 2]];
+    const down = castSigned(S, o, [0, -1, 0], JAW.look);
+    if (down && down[1] > 0) { jaw[g] = o[1] - down[0]; continue; }
+    const up = castSigned(S, o, [0, 1, 0], JAW.look);
+    if (up && up[1] < 0) jaw[g] = o[1] + up[0];
+  }
+  // per column: its lower edge and its top
+  const lo = new Float64Array(BINS).fill(NaN), hi = new Float64Array(BINS).fill(NaN);
+  for (let g = 0; g < W.G; g++) {
+    if (!near[g]) continue;
+    const b = Math.floor(binAt(angleOf(P[g * 3], P[g * 3 + 2], ax))) % BINS, y = P[g * 3 + 1];
+    if (share[g] >= 0.999) lo[b] = Number.isNaN(lo[b]) ? y : Math.min(lo[b], y);
+    if (share[g] <= 0.001) hi[b] = Number.isNaN(hi[b]) ? y : Math.max(hi[b], y);
+  }
+  fillBins(lo); fillBins(hi);
+  if (lo.some((x) => !Number.isFinite(x)) || hi.some((x) => !Number.isFinite(x))) return null;
+  // Round 10: how far each column must come down is read point by point, each point against the
+  // jaw over its own place: a column's top (at the outside of the collar) was held under the
+  // lowest jaw read from any of its points (the inside of the collar, nearer the neck, where the
+  // jaw meets the neck lower), so a top edge 8 mm under the chin was drawn down 7 mm more, at
+  // 20 to 40 degrees off the throat only, a notch in its line. Drawn down as below (from the
+  // column's lower edge), a point at y keeps (jaw - gap - lo) / (y - lo) of its height at most.
+  const fit = new Float64Array(BINS).fill(1);
+  for (let g = 0; g < W.G; g++) {
+    if (!near[g] || !Number.isFinite(jaw[g])) continue;
+    const b = Math.floor(binAt(angleOf(P[g * 3], P[g * 3 + 2], ax))) % BINS, up = P[g * 3 + 1] - lo[b];
+    if (up > 0.002) fit[b] = Math.min(fit[b], (jaw[g] - JAW.gap - lo[b]) / up);
+  }
+  // how much of its height each column keeps: the jaw's line, eased round the neck (a column
+  // next to a shortened one is eased down a little too, so the top edge has no step)
+  const keep = new Float64Array(BINS).fill(1);
+  for (let b = 0; b < BINS; b++) {
+    const h = hi[b] - lo[b];
+    if (!(h > 0.005) || !(fit[b] < 1)) continue;
+    keep[b] = Math.max(1 - JAW.most, Math.max(fit[b], 1 - JAW.max_m / h));
+  }
+  const eased = new Float64Array(BINS);
+  for (let b = 0; b < BINS; b++) { let m = 1; for (let k = -2; k <= 2; k++) m = Math.min(m, keep[(b + k + BINS) % BINS]); eased[b] = m; }
+  const k2 = smoothBins(eased, 1.2);
+  for (let b = 0; b < BINS; b++) k2[b] = Math.min(k2[b], keep[b]);
+  // the front, round the knot, as cut
+  for (let b = 0; b < BINS; b++) {
+    const deg = Math.abs(((b + 0.5) / BINS) * 360 - 180), f = smooth((deg - JAW.frontDeg) / JAW.easeDeg);
+    k2[b] = 1 - (1 - k2[b]) * f;
+  }
+  const loS = smoothBins(lo, 1);
+  const shift = new Float64Array(W.G * 3);
+  let moved = 0, far = 0, columns = 0;
+  for (let b = 0; b < BINS; b++) if (k2[b] < 0.999) columns++;
+  if (!columns) return { moved: 0, max_m: 0, columns: 0 };
+  for (let g = 0; g < W.G; g++) {
+    if (!near[g]) continue;
+    const fb = binAt(angleOf(P[g * 3], P[g * 3 + 2], ax)), k = atBin(k2, fb);
+    if (k >= 0.999) continue;
+    const base = Math.min(atBin(loS, fb), P[g * 3 + 1]), y = P[g * 3 + 1], ny = base + (y - base) * k;
+    if (y - ny < 1e-5) continue;
+    shift[g * 3 + 1] = ny - y; moved++; far = Math.max(far, y - ny);
+  }
+  if (moved) apply(collar, W, shift);
+  return { moved, max_m: far, columns };
+}
+
+/** …and it is held by the neck, not the head. The export weighted the collar's top a little to
+ * the head, so on a wide look (the head turning 30 degrees on the neck) its top edge twisted
+ * against its foot. A starched collar stands on the neckband and the head turns inside it: the
+ * head's weight goes to the neck (new creases on a turn 45 -> 43 with the collar drawn down). */
+export function offHead(mesh) {
+  const si = mesh?.geometry?.attributes?.skinIndex, sw = mesh?.geometry?.attributes?.skinWeight, bones = mesh?.skeleton?.bones;
+  if (!si || !sw || !bones) return null;
+  const head = bones.findIndex((b) => b?.name === 'head'), neck = bones.findIndex((b) => b?.name === 'neck_01');
+  if (head < 0 || neck < 0) return null;
+  let moved = 0;
+  for (let i = 0; i < si.count; i++) {
+    let hk = -1, nk = -1;
+    for (let k = 0; k < 4; k++) { const b = si.getComponent(i, k), w = sw.getComponent(i, k); if (b === head && w > 0) hk = k; else if (b === neck && w > 0) nk = k; }
+    if (hk < 0) continue;
+    const w = sw.getComponent(i, hk);
+    if (nk >= 0) { sw.setComponent(i, nk, sw.getComponent(i, nk) + w); sw.setComponent(i, hk, 0); si.setComponent(i, hk, 0); }
+    else si.setComponent(i, hk, neck);
     moved++;
   }
   if (moved) { si.needsUpdate = true; sw.needsUpdate = true; }
@@ -1144,6 +1304,13 @@ export function dressCollars(root) {
         const q = liftFrill(f, straps, skin);
         if (q) report.push({ mesh: f.name, lift: 'apron_strap_frills', ...q });
       }
+    }
+    // A standing collar is drawn under the jaw (round 7), before anything is tucked under it.
+    if (skin) for (const m of at) if (JAW_COLLARS.test(pieceName(m, id))) {
+      const q = clearJaw(m, skin);
+      if (q) report.push({ mesh: m.name, jaw: pieceName(m, id), ...q });
+      const h = offHead(m);
+      if (h?.moved) report.push({ mesh: m.name, offHead: pieceName(m, id), ...h });
     }
     // A tie hangs from the neck, not the arm (round 6).
     for (const m of at) if (HANG.test(pieceName(m, id))) {

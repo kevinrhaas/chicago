@@ -10,15 +10,16 @@ import { kit } from './human-drape.js';
 import { frameOf } from './human-frockcoat.js';
 import { garmentCut, freedom } from './human-garment-cuts.js';
 import { createFabricSolver } from './human-fabric-solver.js';
+import { overRank } from './human-layover.js';
 
 const ARM = /^(upperarm|lowerarm|hand|clavicle)/;
 const v = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3();
-const bone = new THREE.Matrix4(), skin = new THREE.Matrix4();
+const bone = new THREE.Matrix4(), skin = new THREE.Matrix4(), identity = new THREE.Matrix4();
 
 // Lend all immutable attributes to the moving skin, as human-skirt does for
 // its weight binding. A neighbour may be wearing precisely the same asset.
 function surface(mesh) {
-  let source = mesh.geometry;
+  const source = mesh.geometry;
   const g = new THREE.BufferGeometry();
   g.name = source.name;
   g.userData = { ...source.userData };
@@ -43,38 +44,68 @@ function surface(mesh) {
   // their influence rows, even if the pose changes during preparation.
   function bind() {
     const next = mesh.geometry;
-    if (next === g || next === source) return true;
-    if (next.attributes.position !== source.attributes.position || next.index !== source.index) return false;
-    source = next;
-    g.setAttribute('skinIndex', source.attributes.skinIndex);
-    g.setAttribute('skinWeight', source.attributes.skinWeight);
+    if (next === g || next === s.source) return true;
+    if (next.attributes.position !== s.source.attributes.position || next.index !== s.source.index) return false;
+    s.source = next;
+    g.setAttribute('skinIndex', next.attributes.skinIndex);
+    g.setAttribute('skinWeight', next.attributes.skinWeight);
     return true;
   }
   function dispose() {
-    if (mesh.geometry === g) mesh.geometry = source;
+    if (mesh.geometry === g) mesh.geometry = s.source;
     for (const k of Object.keys(g.attributes)) if (!base[k]) g.deleteAttribute(k);
     g.setIndex(null);
     g.morphAttributes = {};
     g.dispose();
   }
-  return { mesh, get source() { return source; }, g, base, links, blend, bind, dispose };
+  // Keep the same record shape across all surfaces in the particle loop.
+  const s = { mesh, source, g, base, links, blend, bind, dispose, palette: [], frame: 0, identityBind: false };
+  return s;
+}
+
+// T-4308 (People H22). A strap worn over the cloth (crossbelts, a belt, a
+// sling: human-layover.js riders) stays on the skeleton and lies only
+// GAP_M over the cloth it rides. Free cloth under it rose through it. The
+// coat's back bellied 3.7 mm under the crossing of the 1812 crossbelts at
+// idle, and the belts' edges tore in a ragged line. Hold cloth within
+// RIDER_HOLD_M of a strap to its skinned place, easing to full freedom over
+// RIDER_EASE_M. Reference metres, like the cut's spacing and travel.
+export const RIDER_HOLD_M = .012, RIDER_EASE_M = .03;
+function riders(scene) {
+  const points = [];
+  scene.traverse(o => {
+    if (!o.isSkinnedMesh || !o.visible || overRank(o) !== 5 || garmentCut(o)) return;
+    const position = o.geometry.attributes.position;
+    for (let i = 0; i < position?.count; i++) v.fromBufferAttribute(position, i).applyMatrix4(o.bindMatrix).toArray(points, points.length);
+  });
+  if (!points.length) return null;
+  const P = Float64Array.from(points), near = kit.pointGrid(P, RIDER_EASE_M / 2);
+  // Pass the bind position and the frame's scale; 1 well clear of every strap.
+  return (p, scale) => {
+    const j = 3 * near(p.x, p.y, p.z, 3);
+    if (j < 0) return 1;
+    const d = Math.hypot(P[j] - p.x, P[j + 1] - p.y, P[j + 2] - p.z) / scale;
+    return THREE.MathUtils.smoothstep(d, RIDER_HOLD_M, RIDER_HOLD_M + RIDER_EASE_M);
+  };
 }
 
 // Group by piece, not draw call. Border strips and the two sides of a UV
 // seam find the same particles. Do not weld across legs or under an arm.
-function* sample(s, cut, cells, nodes) {
+function* sample(s, cut, cells, nodes, held) {
   const { mesh, source } = s, sk = mesh.skeleton, f = frameOf(sk);
   const { skinIndex, skinWeight, position } = source.attributes;
   const armBones = sk.bones.map(o => ARM.test(o.name));
   const xyz = new Float32Array(position.count * 3);
   for (let i = 0; i < position.count; i++) {
     if ((i & 255) === 255) yield;
-    v.fromBufferAttribute(position, i).applyMatrix4(mesh.bindMatrix).sub(f.O).divideScalar(f.scale);
+    v.fromBufferAttribute(position, i).applyMatrix4(mesh.bindMatrix);
+    const hold = held ? held(v, f.scale) : 1;
+    v.sub(f.O).divideScalar(f.scale);
     const x = v.dot(f.L), y = v.dot(f.U), z = v.dot(f.F);
     v.set(x, y, z).toArray(xyz, i * 3);
     let arm = 0;
     for (let j = 0; j < 4; j++) if (armBones[skinIndex.getComponent(i, j)]) arm += skinWeight.getComponent(i, j);
-    const free = freedom(cut, x, y, z, arm);
+    const free = freedom(cut, x, y, z, arm) * hold;
     s.blend[4 * i] = free;
     const h = cut.spacing, X = Math.round(x / h), Y = Math.round(y / h), Z = Math.round(z / h);
     const side = cut.kind === 'trousers' || arm > .5 ? (x < 0 ? -1 : 1) : 0;
@@ -165,6 +196,12 @@ function* interpolate(s, xyz, nodes, h) {
   }
 }
 
+// T-4325: direct writes keep this loop on packed Float32 triples. The shared
+// Vector3.toArray call also writes into ordinary arrays across the renderer.
+function writePoint(xyz, j, p) {
+  xyz[j] = p.x; xyz[j + 1] = p.y; xyz[j + 2] = p.z;
+}
+
 // The weighted bone transform is also the map back from world motion to
 // the original skin. Attached skins cancel their own world transform.
 function pose(p, origin, target) {
@@ -181,19 +218,46 @@ function pose(p, origin, target) {
       row[j + 4] = skinIndex.getComponent(i, j);
     }
   }
-  const e = skin.elements;
-  e.fill(0);
+  // T-4325. Accumulate the four rows in doubles. This is the same
+  // channel order as summing into a Matrix4, without a fill and sixteen
+  // array reads and writes for each influence on each particle.
+  let xx = 0, xy = 0, xz = 0, xw = 0;
+  let yx = 0, yy = 0, yz = 0, yw = 0;
+  let zx = 0, zy = 0, zz = 0, zw = 0;
+  let wx = 0, wy = 0, wz = 0, ww = 0;
   for (let j = 0; j < 4; j++) {
     const w = row[j];
     if (!w) continue;
     const k = row[j + 4];
-    bone.multiplyMatrices(sk.bones[k].matrixWorld, sk.boneInverses[k]);
-    for (let l = 0; l < 16; l++) e[l] += w * bone.elements[l];
+    // One product per bone per surface per pose. Keep the full precision
+    // of Matrix4 here rather than reading the GPU's Float32 palette.
+    const slot = p.surface.palette[k] ??= { frame: -1, matrix: new THREE.Matrix4() };
+    if (slot.frame !== p.surface.frame) {
+      slot.matrix.multiplyMatrices(sk.bones[k].matrixWorld, sk.boneInverses[k]);
+      slot.frame = p.surface.frame;
+    }
+    const m = slot.matrix.elements;
+    xx += w * m[0]; xy += w * m[4]; xz += w * m[8]; xw += w * m[12];
+    yx += w * m[1]; yy += w * m[5]; yz += w * m[9]; yw += w * m[13];
+    zx += w * m[2]; zy += w * m[6]; zz += w * m[10]; zw += w * m[14];
+    wx += w * m[3]; wy += w * m[7]; wz += w * m[11]; ww += w * m[15];
   }
-  skin.multiply(mesh.bindMatrix);
+  const pos = p.surface.base.position, j = i * 3;
+  if (p.surface.identityBind) {
+    // Street clothes are bound directly in the pose frame. Keep even
+    // the homogeneous division, with the same unit bottom-right entry.
+    const x = pos[j], y = pos[j + 1], z = pos[j + 2], h = 1 / (wx * x + wy * y + wz * z + 1);
+    const k = 3 * p.index;
+    target[k] = (xx * x + xy * y + xz * z + xw) * h - origin.x;
+    target[k + 1] = (yx * x + yy * y + yz * z + yw) * h - origin.y;
+    target[k + 2] = (zx * x + zy * y + zz * z + zw) * h - origin.z;
+    p.inverse.set(xx, xy, xz, yx, yy, yz, zx, zy, zz).invert();
+    return;
+  }
+  skin.set(xx, xy, xz, xw, yx, yy, yz, yw, zx, zy, zz, zw, wx, wy, wz, ww).multiply(mesh.bindMatrix);
   if (mesh.bindMode !== THREE.AttachedBindMode) skin.premultiply(mesh.bindMatrixInverse).premultiply(mesh.matrixWorld);
-  e[15] = 1;
-  v.fromArray(p.surface.base.position, i * 3).applyMatrix4(skin).sub(origin).toArray(target, 3 * p.index);
+  skin.elements[15] = 1;
+  writePoint(target, 3 * p.index, v.fromArray(pos, j).applyMatrix4(skin).sub(origin));
   p.inverse.setFromMatrix4(skin).invert();
 }
 
@@ -364,13 +428,13 @@ function* kneeBreaks(s, xyz, axes, align) {
   }
 }
 
-function* sheet(cut, meshes, inner) {
+function* sheet(cut, meshes, inner, held) {
   const nodes = [], cells = new Map(), surfaces = [], coords = [];
   for (const mesh of meshes) {
     const s = surface(mesh);
     surfaces.push(s);
     yield;
-    coords.push(yield* sample(s, cut, cells, nodes));
+    coords.push(yield* sample(s, cut, cells, nodes, held));
   }
   const { edges, bends } = yield* network(surfaces, nodes);
   for (let i = 0; i < surfaces.length; i++) yield* interpolate(surfaces[i], coords[i], nodes, cut.spacing);
@@ -460,6 +524,10 @@ function* sheet(cut, meshes, inner) {
   function step(dt, origin, floor, fade) {
     ground = floor;
     previous.set(target);
+    for (const s of surfaces) {
+      s.frame++;
+      s.identityBind = s.mesh.bindMode === THREE.AttachedBindMode && s.mesh.bindMatrix.equals(identity);
+    }
     for (let h = 0; h < nodes.length; h++) {
       const p = nodes[h];
       pose(p, origin, target);
@@ -477,12 +545,12 @@ function* sheet(cut, meshes, inner) {
     for (let h = 0; h < nodes.length; h++) {
       const p = nodes[h];
       const j = p.index * 3;
-      v.fromArray(solver.positions, j).sub(a.fromArray(target, j)).multiplyScalar(fade).toArray(world, j);
+      writePoint(world, j, v.fromArray(solver.positions, j).sub(a.fromArray(target, j)).multiplyScalar(fade));
       // A tightly folded elbow can make a weighted inverse nearly singular.
       v.applyMatrix3(p.inverse);
       const cap = limits[p.index] * 1.6, d2 = v.lengthSq();
       if (d2 > cap * cap) v.multiplyScalar(cap / Math.sqrt(d2));
-      v.toArray(local, j);
+      writePoint(local, j, v);
     }
     // Turn the normals with the changing slopes of the coarse surface.
     // Retain the fine shading across split vertices and embroidered edges.
@@ -561,8 +629,10 @@ export function createHumanGarments(scene) {
   // No private geometry is attached or uploaded while this iterator is live.
   function* prepare() {
     const ordered = [...groups.values()].sort((a, b) => a.cut.layer - b.cut.layer);
+    const held = ordered.length ? riders(scene) : null;
+    yield;
     for (const { cut, meshes } of ordered) {
-      sheets.push(yield* sheet(cut, meshes, sheets));
+      sheets.push(yield* sheet(cut, meshes, sheets, held));
       yield;
     }
   }

@@ -13,6 +13,11 @@ SOURCES = ['rand_mcnally_1893_downtown_views', 'rm_1892_chicago_ne']
 ATLAS = 'greeley_carlson_1891_92_volume_1'
 BLUE_BOOK = 'blue_book_1893_downtown_addresses'
 PHONE = 'chicago_telephone_1892_downtown'
+EVIDENCE = {
+    'blue_book': BLUE_BOOK, 'telephone': PHONE,
+    'hill': 'hill_1892_chicago_hotels', 'flinn': 'flinn_chicago_1893_city',
+    'industrial': 'industrial_chicago_1891_rebuilding',
+}
 FT = .3048
 
 
@@ -89,6 +94,12 @@ def compile_fronts(streets, land_box, water, road_bands):
              for f in streets['features'] if f['properties']['street'] in CROSS}
     walls = {(-1 if r['west']=='Dearborn west' else STREETS.index(r['west']), CROSS.index(r['north'])): r for r in _read('street_walls.csv')}
     entries = {row['key']: row for row in _read('directory.csv')}
+    survey = {}
+    for row in _read('survey.csv'):
+        key = row['front']
+        if key in survey or not row['label'] or not row['profile']:
+            raise ValueError(f'Bad survey entry {key}')
+        survey[key] = row
     blocks = {k: [] for k in walls}
     for row in _read('frontages.csv'):
         col = STREETS.index(row['street']) - int('W' in row['corner'])
@@ -169,7 +180,6 @@ def compile_fronts(streets, land_box, water, road_bands):
             vertical = edge in 'WE'
             side = 22 if vertical else 20
             span = depth if vertical else width
-            street = STREETS[col+(edge=='E')] if vertical else CROSS[band+(edge=='S')]
 
             def strip(start, stop):
                 if edge == 'W':
@@ -210,17 +220,27 @@ def compile_fronts(streets, land_box, water, road_bands):
                     style = ('brick','stone','brick','stone','mansard')[(col+band+i+j)%5]
                     if stories < 4:
                         style = 'brick'
-                    entry = entries[key] if tenant else {}
+                    entry = entries[key] if tenant else survey.pop(key)
+                    if not tenant:
+                        style = entry['style'] or style
                     sources = []
                     lines = [locator]
-                    for evidence, source in [('blue_book', BLUE_BOOK), ('telephone', PHONE)]:
+                    if entry.get('note'):
+                        lines.append(entry['note']+'.')
+                    for evidence, source in EVIDENCE.items():
                         if entry.get(evidence):
                             lines.append(entry[evidence]+'.')
                             sources.append(source)
                     lines.append('Street position, height and facade are approximate. July occupancy is uncertain.')
-                    label = entry.get('label',street+' commercial frontage')
-                    add(key, strip(lo,hi), label, stories, stories*3.73+1, style, ' '.join(lines),
+                    # Rand McNally pp. 22 and 30.
+                    feet = {'pettibone': 140, 'front_0_6_n_4_1': 60, 'stevens': 75}.get(key)
+                    height = feet*FT if feet else stories*3.73+1
+                    add(key, strip(lo,hi), entry['label'], stories, height, style, ' '.join(lines),
                         entry.get('guide',''), False, sources)
+                    if not tenant:
+                        out[-1]['profile'] = entry['profile']
+    if survey:
+        raise ValueError(f'Unplaced survey entries: {sorted(survey)}')
     used = {r['id'].removeprefix('downtown_1893_') for r in out}
     if len(used)!=len(out) or entries.keys()-used:
         raise ValueError(f'Missing or duplicated frontage readings: {entries.keys()-used}')

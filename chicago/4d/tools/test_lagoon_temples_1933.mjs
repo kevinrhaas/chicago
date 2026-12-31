@@ -13,7 +13,9 @@ export function resolve(s,c,next) {
   if (s.startsWith('three/addons/')) return {url:'${vendor}addons/'+s.slice(13),shortCircuit:true};
   return next(s,c);
 }`),import.meta.url);
-const {Vector3,Raycaster}=await import('three');
+const {createWalker}=await import('../renderers/web/js/walker.js');
+const {WALK}=await import('../renderers/web/js/travel-settings.js');
+const {Vector3,Raycaster,PerspectiveCamera}=await import('three');
 const {createFairDistricts}=await import('../renderers/web/js/fair-districts.js');
 const read=async file=>JSON.parse(await readFile(new URL('../data/'+file+'.json',import.meta.url)));
 const field=await loadHeightfield((await read('scenes/1933')).terrain_epoch);
@@ -51,13 +53,75 @@ for (const tier of ['light','full']) {
       check(gate,x*side,z-.08,-.82);
     }
   }
-  check(garden,.32,1.2,tier==='light'?-.38:-.35);
+  check(garden,.32,1.55+1.2,tier==='light'?-.38:-.35);
   check(garden,.32,5.19,0);
   check(tower,.24,2.2,0);
   check(tower,.24,3.8,.055);
   check(tower,.24,5,.23);
+  const {decks,footprints}=layer;
+  const wing=frame(hall.parts[0].pts[3],hall.parts[0].pts[2]);
+  const p=(u,v)=>wing.xy(wing.w-u,v);
+  const dry=(e,n)=>field.sample(e,n)>field.meta.water_surface_m;
+  const terrain={surfaceHeight:field.sample,walkHeight:field.sample,isWater:(e,n)=>!dry(e,n)};
+  const walker=createWalker({camera:new PerspectiveCamera(),terrain,decks});
+  walker.setContextFootprints(()=>footprints);
+  const {state}=walker;
+  const move={forward:1,strafe:0,flying:false,pitchDelta:0,clearLook(){}};
+  const terrace=decks.find(d=>d.id==='hall_of_religion:garden:terrace');
+  assert.equal(terrace.y,base+1.55);
+  const down=new Vector3(0,-1,0);
+  // Stand a probe on either side of the central handrail, directly over
+  // each tread, including the intermediate landing.
+  for(const flight of ['wing','tower']) {
+    for(let j=0;j<9;j++) {
+      const tread=decks.find(d=>d.id==='hall_of_religion:garden:'+flight+':'+j);
+      assert(Math.abs(tread.y-(base+.155*(9-j)))<.001);
+      for(const side of [0,1]) {
+        const half=tread.pts.slice(2*side,2*side+2);
+        const [e,n]=[0,1].map(k=>tread.pts.reduce((s,q)=>s+q[k]/8,0)+(half[0][k]+half[1][k])/4);
+        const ray=new Raycaster(new Vector3(e,tread.y+.32,-n),down);
+        assert(Math.abs(ray.intersectObject(piece)[0].point.y-tread.y)<.003,flight+' tread '+j);
+      }
+    }
+  }
+  // Test both lanes in both directions. Follow the continuous gallery
+  // around the bend, without teleporting between the two stairs.
+  for(const side of [-.78,.78]) for(const sprint of [false,true]) {
+    const u=wing.w*.38+side,v=7.1+side;
+    const path=[p(6.5,v),p(1.2,v),p(1.2,1.25),p(u,1.25),p(u,6.32)];
+    if(sprint)path.reverse();
+    const [local_e,local_n]=path[0];
+    walker.teleport({local_e,local_n});
+    for(const [e,n] of path.slice(1)) {
+      let left=Math.hypot(e-state.e,n-state.n);
+      while(left>.002) {
+        const yawDelta=-Math.atan2(e-state.e,n-state.n)-state.yaw;
+        const speed=sprint?WALK.sprintSpeed:WALK.speed;
+        walker.update(Math.min(.05,left/speed),{...move,sprint,yawDelta});
+        const next=Math.hypot(e-state.e,n-state.n);
+        assert(next<left-.001&&!state.blocked&&dry(state.e,state.n),
+          'blocked at '+[state.e,state.n]+' approaching '+[e,n]);
+        left=next;
+      }
+      const end=path.at(-1);
+      const y=e===end[0]?field.sample(e,n):terrace.y;
+      assert(Math.abs(state.groundY-y)<.003,'landing at '+[e,n]);
+    }
+  }
+  // The guard and the center rail are barriers even when a long
+  // sprinting stride could otherwise skip straight across the tubing.
+  function blocked(from,to) {
+    walker.teleport({local_e:from[0],local_n:from[1]});
+    const yaw=-Math.atan2(to[0]-from[0],to[1]-from[1]);
+    for(let j=0;j<8;j++)walker.update(.05,{...move,sprint:true,yawDelta:yaw-state.yaw});
+    const travel=Math.hypot(state.e-from[0],state.n-from[1]);
+    assert(travel>.1&&travel<.8,'walk through railing at '+from+' distance '+travel);
+  }
+  blocked(p(10,1.75),p(10,3.1));
+  blocked(p(3.86,6.3),p(3.86,7.8));
+  blocked(p(wing.w*.38-.8,4.1),p(wing.w*.38+.9,4.1));
   const count=piece.geometry.attributes.position.count/3;
   piece.geometry.dispose();
   piece.material.dispose();
-  console.log(tier,'Hall of Religion stepped arch, east glazing and shade passed,',count,'triangles');
+  console.log(tier,'Hall of Religion stepped arch, glazing, both terrace stairways and guards passed,',count,'triangles');
 }

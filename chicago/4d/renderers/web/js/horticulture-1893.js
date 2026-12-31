@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { roofFlag } from './roof-cloth-1893.js';
+import { ballRows, drapedRows, limbForm, smoothProfile, turnedForm } from './round-profile-1893.js';
 // W. L. B. Jenney's Horticultural Building. Official Views 43 and 57,
 // Jackson's East Entrance, the Brooklyn Museum panorama, and Flinn pp. 79–84.
 // Build directly into the district's pickable, vertex-coloured tile.
@@ -74,8 +75,9 @@ export function drawHorticulture(record,datum,bottom,{light,strip,vertex,slab,pe
   }
 
   function crest(f,x,y,z,r) {
-    const {face}=f, p=(i,t)=>[x+t*cos(i*PI/4),y+t*sin(i*PI/4),z];
-    for (let i=0;i<8;i++) face(pale,p(i,r*.642),p(i,r),p(i+1,r),p(i+1,r*.642));
+    // T-4576: the big wreaths were octagons; twenty sides in Full, the chain links stay cheap.
+    const n=light||r<.25?8:r<.5?12:20, {face}=f, p=(i,t)=>[x+t*cos(i*2*PI/n),y+t*sin(i*2*PI/n),z];
+    for (let i=0;i<n;i++) face(pale,p(i,r*.642),p(i,r),p(i+1,r),p(i+1,r*.642));
   }
 
   // Plate 43. The lagoon side has paired lights below a continuous
@@ -340,10 +342,19 @@ export function drawHorticulture(record,datum,bottom,{light,strip,vertex,slab,pe
     const courses=light?7:8;
     const panes=light?3:8;
     const glints=['#879f9c','#c1d4ce','#8ba7a7','#dce6db'];
-    const at=(i,t,r)=>mix(center,mix(pts[i],pts[(i+1)%count],t),r);
+    // T-4576. Between two ribs the glass, its bars and the curbs ran straight, so the
+    // dome was a 24-sided pyramid of flat gores, each lit as one plane. In Full every point
+    // between ribs now sits on the circle through them, and each gore turns in four.
+    const reach=pts.map(p=>len(center,p)), turn=light?1:4;
+    const at=(i,t,r)=>{
+      const q=mix(pts[i],pts[(i+1)%count],t);
+      if (light) return mix(center,q,r);
+      return mix(center,q,r*(reach[i]+(reach[(i+1)%count]-reach[i])*t)/len(center,q));
+    };
     function ring(y,h,r,s,color) {
-      for (let i=0;i<count;i++) {
-        strip(at(i,0,r),at(i,1,r),datum+y,datum+h,color,at(i,1,s),at(i,0,s));
+      for (let i=0;i<count;i++) for (let k=0;k<turn;k++) {
+        const u=k/turn, v=(k+1)/turn;
+        strip(at(i,u,r),at(i,v,r),datum+y,datum+h,color,at(i,v,s),at(i,u,s));
       }
     }
     // A broad circular curb carries the glass above the lower hall roof.
@@ -364,17 +375,29 @@ export function drawHorticulture(record,datum,bottom,{light,strip,vertex,slab,pe
       const tie0=arc(j,.28), tie1=arc(j+1,.28);
       for (let i=0;i<count;i++) {
         const shoulder=j===courses-1;
-        if (shoulder) strip(at(i,0,lo),at(i,1,lo),datum+a,datum+b,zinc,at(i,1,hi),at(i,0,hi));
-        else {
+        if (shoulder) for (let k=0;k<turn;k++) {
+          strip(at(i,k/turn,lo),at(i,(k+1)/turn,lo),datum+a,datum+b,zinc,at(i,(k+1)/turn,hi),at(i,k/turn,hi));
+        } else {
           const base=glass[(3*i+j)%4], head=glints[(i+2*j)%4];
-          const p=at(i,0,pane0.r), q=at(i,1,pane0.r), s=at(i,0,pane1.r), t=at(i,1,pane1.r);
-          vertex(p,datum+pane0.y,base); vertex(q,datum+pane0.y,base); vertex(t,datum+pane1.y,head);
-          vertex(p,datum+pane0.y,base); vertex(t,datum+pane1.y,head); vertex(s,datum+pane1.y,head);
+          for (let k=0;k<turn;k++) {
+            const u=k/turn, v=(k+1)/turn;
+            const p=at(i,u,pane0.r), q=at(i,v,pane0.r), s=at(i,u,pane1.r), t=at(i,v,pane1.r);
+            vertex(p,datum+pane0.y,base); vertex(q,datum+pane0.y,base); vertex(t,datum+pane1.y,head);
+            vertex(p,datum+pane0.y,base); vertex(t,datum+pane1.y,head); vertex(s,datum+pane1.y,head);
+          }
           // Plate 43 shows a vertical tie and crossing stays behind
           // the fine bars. Keep each stay on the inner chord, offset
           // from the sash, so their overlap changes along the bank.
-          const tie=(u,v,width,color)=>strip(at(i,u-width,tie0.r),at(i,u+width,tie0.r),
-            datum+tie0.y,datum+tie1.y,color,at(i,v+width,tie1.r),at(i,v-width,tie1.r));
+          // (A stay that crosses the gore bends round with it, in as many steps.)
+          const tie=(u,v,width,color)=>{
+            const n=u===v?1:turn;
+            for (let k=0;k<n;k++) {
+              const e=k/n, g=(k+1)/n, m=u+(v-u)*e, o=u+(v-u)*g;
+              const r0=tie0.r+(tie1.r-tie0.r)*e, r1=tie0.r+(tie1.r-tie0.r)*g;
+              strip(at(i,m-width,r0),at(i,m+width,r0),datum+tie0.y+(tie1.y-tie0.y)*e,
+                datum+tie0.y+(tie1.y-tie0.y)*g,color,at(i,o+width,r1),at(i,o-width,r1));
+            }
+          };
           tie(.528,.528,.011,dark);
           if (!light && j<5) {
             tie(.042,.986,.005,zinc);
@@ -422,8 +445,10 @@ export function drawHorticulture(record,datum,bottom,{light,strip,vertex,slab,pe
           }
         }
         const edge=lo+.003+(hi-lo)*.058;
-        strip(at(i,0,lo+.003),at(i,1,lo+.003),datum+a+.046,datum+a+.046+(b-a)*.058,
-          dark,at(i,1,edge),at(i,0,edge));
+        for (let k=0;k<turn;k++) {
+          strip(at(i,k/turn,lo+.003),at(i,(k+1)/turn,lo+.003),datum+a+.046,datum+a+.046+(b-a)*.058,
+            dark,at(i,(k+1)/turn,edge),at(i,k/turn,edge));
+        }
       }
     }
     const r=.899*cos(1.288);
@@ -453,17 +478,25 @@ export function drawHorticulture(record,datum,bottom,{light,strip,vertex,slab,pe
   function cupola(f,x,z) {
     const n=12;
     const at=(i,r)=>f.xy(x+r*cos(i*2*PI/n),z+r*sin(i*2*PI/n));
-    const steps=[[10.655,8.676],[12.807,8.676],[13.106,8.892],[15.506,8.158],[17.36,6.41],[18.712,3.3]];
+    // T-4576. Twelve flat sides and three straight slopes drew these small domes as cut
+    // gems against the sky. The twelve ribs stay; the shell between two ribs now turns in
+    // three (Light two) steps, and the zinc follows a curve through its four measured points.
+    const turn=light?2:3;
+    const steps=[[10.655,8.676,stone],[12.807,8.676,stone],[13.106,8.892,white],
+      ...smoothProfile([[13.106,8.892],[15.506,8.158,zinc],[17.36,6.41,zinc],[18.712,3.3,zinc]],light?2:4).slice(1)];
     for (let j=1;j<steps.length;j++) {
-      const [a,r]=steps[j-1], [b,s]=steps[j];
+      const [a,r]=steps[j-1], [b,s,color]=steps[j];
       for (let i=0;i<n;i++) {
-        strip(at(i,r),at(i+1,r),datum+a,datum+b,j===1?stone:j===2?white:zinc,at(i+1,s),at(i,s));
+        for (let k=0;k<turn;k++) {
+          const u=i+k/turn, v=i+(k+1)/turn;
+          strip(at(u,r),at(v,r),datum+a,datum+b,color,at(v,s),at(u,s));
+        }
         if (!light || j>=3) {
           strip(at(i,r+.047),at(i+.054,r+.047),datum+a,datum+b,pale,at(i+.054,s+.047),at(i,s+.047));
         }
       }
     }
-    peak(Array.from({length:n},(_,i)=>at(i,3.3)),datum+18.712,f.xy(x,z),datum+19.2,zinc);
+    peak(Array.from({length:n*turn},(_,i)=>at(i/turn,3.3)),datum+18.712,f.xy(x,z),datum+19.2,zinc);
     for (let i=0;i<n;i++) {
       strip(at(i,3.3),at(i+.267,3.3),datum+18.691,datum+19.704,pale);
       strip(at(i,3.33),at(i+1,3.33),datum+19.427,datum+19.612,white);
@@ -523,41 +556,37 @@ export function drawHorticulture(record,datum,bottom,{light,strip,vertex,slab,pe
       block(x-.859,x+.859,.032,.196,.429,2.413,pale);
       block(x-.747,x+.747,.014,.189,.516,2.305,wall);
     }
+    // T-4576. Each figure was a stack of six-sided posts with stick arms. Turn it as one
+    // draped body instead: oval in plan, gathered at the waist, the skirt falling in folds
+    // that die out toward the girdle, a head and knot of hair, arms bent at the elbow and
+    // flowers in the hands. Places, heights and gestures are the earlier ones; a statue is
+    // still a liberty of pose (the plates give the groups, not the modelling).
+    const turned=(rows,n,color)=>turnedForm(face,rows,n,color);
+    const ball=(center,radii,n,stacks,color)=>turned(ballRows(center,radii,stacks),n,color);
+    const sleeve=(joints,radii,n,color)=>limbForm(face,joints,radii,n,color);
     for (let j=-1;j<=1;j++) {
       const u=x+j*.619, z=j===0 ? .938 : .663, k=j===0?1.038:.676;
-      const h=2.87+k*2.559;
-      post(u,z,2.866,h-.89*k,.417*k,.226*k,pale,6);
-      post(u,z,h-.893*k,h,.216*k,.309*k,white,6);
-      post(u,z,h,h+.318*k,.121*k,.192*k,pale,5);
-      post(u,z,h+.318*k,h+.468*k,.192*k,.043*k,white,5);
-      if (!light) {
-        for (let i=0;i<7;i++) {
-          const a=PI*(i+1)/8;
-          limb([u-.385*cos(a)*k,2.888,z-.386*sin(a)*k],[u-.244*cos(a+.347)*k,h-.803*k,z-.21*sin(a)*k],.084*k,.026*k);
-        }
-        const side=j || d;
-        post(u-.067*side,z+.012,h+.189*k,h+.411*k,.221*k,.134*k,stone,8);
-        post(u-.084*side,z+.039,h+.382*k,h+.53*k,.137*k,.035*k,white,7);
-        for (const s of sides) {
-          const raised=side===s;
-          const elbow=[u+s*.441*k,h+(raised ? .073 : -.533)*k,z-.182*k];
-          const hand=[u+s*(raised ? .355 : .507)*k,h+(raised ? .457 : -.283)*k,z-.416*k];
-          limb([u+s*.195*k,h-.14*k,z],elbow,.146*k,.108*k);
-          limb(elbow,hand,.108*k,.066*k);
-          const [xx,yy,zz]=hand;
-          for (let i=0;i<5;i++) {
-            const a=i*PI*.4;
-            post(xx+cos(a)*.108*k,zz+sin(a)*.108*k,yy-.078*k,yy+.141*k,.135*k,.038*k,i%2?white:pale,5);
-          }
-        }
-        continue;
-      }
+      const y0=2.866, h=y0+2.42*k, side=j || d, n=light?8:24;
+      // The weight rests on one hip: the upper rows lean a little toward the raised arm.
+      turned(drapedRows([u,y0,z],k,side*.035,light),n,white);
+      const head=[u+side*.05*k,y0+2.83*k,z-.02*k];
+      ball(head,[.15*k,.2*k,.165*k],light?6:10,light?3:6,white);
+      if (!light) ball([head[0],head[1]+.06*k,head[2]+.15*k],[.1*k,.095*k,.09*k],6,4,pale);
       for (const s of sides) {
-        const end=h+(s===d ? .303 : -.504)*k, reach=u+s*.579*k;
-        const a=[u-.105,h-.312*k,z-.217],b=[u+.095,h-.067*k,z-.217];
-        const c=[reach,end,z-.339],e=[reach,end+.148*k,z-.339];
-        if (s>0) face(white,a,c,e,b);
-        else face(white,b,e,c,a);
+        const raised=side===s;
+        const shoulder=[u+s*.29*k,h-.07*k,z];
+        const elbow=[u+s*.5*k,h+(raised ? .17 : -.45)*k,z-.182*k];
+        const hand=[u+s*(raised ? .4 : .54)*k,h+(raised ? .6 : -.2)*k,z-.416*k];
+        sleeve([shoulder,elbow,hand],[.11*k,.085*k,.055*k],light?4:8,white);
+        if (light) continue;
+        ball(hand,[.07*k,.08*k,.07*k],6,4,white);
+        const [xx,yy,zz]=hand;
+        for (let i=0;i<5;i++) {
+          const a=i*PI*.4;
+          ball([xx+cos(a)*.11*k,yy+.13*k+(i%2)*.04*k,zz+sin(a)*.11*k],
+            [.085*k,.07*k,.085*k],5,3,i%2?white:pale);
+        }
+        ball([xx,yy+.24*k,zz],[.09*k,.075*k,.09*k],5,3,pale);
       }
     }
   }

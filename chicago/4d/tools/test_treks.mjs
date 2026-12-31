@@ -23,6 +23,18 @@ const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 let checks = 0;
 const ok = (cond, msg) => { assert.ok(cond, msg); checks++; };
 
+// T-4825. The route around the gate can begin west of the straight line
+// to Living Wonders. Only the live directions should supply a bearing.
+{
+  const trek = JSON.parse(read('data/treks/1933.json')).treks.find(t => t.goals[0].id === 'living-wonders');
+  const [e, n] = trek.start.at;
+  const way = [[e, n], [e - 21, n - 21], [e + 30, n - 72]];
+  const d = directions(way, []);
+  ok(d.head.cardinal === 'south-west' && d.turn.side === 'left', 'opening route turns left');
+  const hint = trek.goals[0].how;
+  ok(/ticket windows/i.test(hint) && !/north|east|south|west/i.test(hint), 'landmark without a competing bearing');
+}
+
 // ---- arithmetic ------------------------------------------------------------------------------
 ok(bearingOf([0, 0], [0, 10]) === 0 && bearingOf([0, 0], [10, 0]) === 90 && bearingOf({ e: 0, n: 0 }, { e: 0, n: -1 }) === 180, 'bearings');
 ok(turnOf(350, 10) === 20 && turnOf(10, 350) === -20 && Math.abs(turnOf(0, 180)) === 180, 'signed turns');
@@ -129,6 +141,41 @@ const TREK = { id: 'x', title: 'X', par_s: 100, start: { at: [0, 0] }, goals: [
   ok(run.learned.includes('b'), 'a fact learned');
   clock = 60; const e3 = run.sense({ e: 200, n: 0 });
   ok(e3.type === 'complete' && e3.moment.lost === 'Paper' && run.pack.length === 0 && Math.round(e3.result.elapsed_s) === 65, 'the paper handed over at the end, the clock kept');
+}
+
+// Downtown uses the named road batches and anchors in the separate 1893 scene.
+{
+  const trek = JSON.parse(read('data/treks/1893_downtown.json')).treks.find(k => k.id === 'a-nickel-for-the-train');
+  const scene = JSON.parse(read('data/scenes/1893_downtown.json'));
+  const context = JSON.parse(read('data/context/1893_downtown.json'));
+  const roads = context.batches.filter(b => b.map_street).flatMap(b => b.rows)
+    .map(([e0, n0, e1, n1, , name]) => ({ e0, n0, e1, n1, name }));
+  for (const stop of [trek.start, ...trek.goals]) {
+    const place = scene.anchors.find(a => a.id === stop.anchor);
+    assert.deepEqual(stop.at, [place.local_e, place.local_n]);
+  }
+  const [out, back] = trek.goals;
+  assert.deepEqual(out.way[0], trek.start.at);
+  assert.deepEqual(out.way.at(-1), out.at);
+  assert.deepEqual(back.way, [...out.way].reverse());
+  assert.deepEqual(back.at, trek.start.at);
+  const first = directions(out.way, roads), last = directions(back.way, roads);
+  ok(first.head.street === 'Congress Street' && first.turn.street === 'State Street' && first.turn.side === 'right', 'go north on State');
+  ok(last.head.street === 'State Street' && last.turn.street === 'Congress Street' && last.turn.side === 'left', 'return east on Congress');
+  let now = 0;
+  const run = createTrekRun(trek, { from: { e: trek.start.at[0], n: trek.start.at[1] }, now: () => now });
+  for (const goal of trek.goals) {
+    for (const [i, p] of goal.way.entries()) {
+      if (!i) continue;
+      const prev = goal.way[i - 1];
+      ok(streetAlong(prev, p, roads, { reach: 5.25 }), 'stay on the mapped streets');
+      now += Math.hypot(p[0] - prev[0], p[1] - prev[1]) / 4.47;
+      const event = run.sense({ e: p[0], n: p[1] });
+      if (i < goal.way.length - 1) assert.equal(event, null);
+      else assert.equal(event.goal.id, goal.id);
+    }
+  }
+  ok(run.phase === 'complete' && !run.result.pack.length && run.result.stars === 3, 'the passenger receives the nickel within par');
 }
 
 // ---- the data ------------------------------------------------------------------------------

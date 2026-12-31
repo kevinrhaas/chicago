@@ -21,6 +21,7 @@ import {
   julianDay, moonAt, starOfDate, horizontal, gmstDeg,
   skyDirection, moonShare, limitingMagnitude, airmass, EXTINCTION_K, moonLibration, planetsAt,
 } from './sky-ephemeris.js';
+import { clockAheadHours } from './time-of-day.js';
 
 const DEG = Math.PI / 180;
 const smoothstep = (a, b, x) => {
@@ -555,7 +556,8 @@ export function createNightSky({ renderer, scene, lat, lon, dataBase = null, pro
    */
   function setTime({ date, time, sunAzimuthDeg, sunElevationDeg }) {
     lastArgs = { date, time, sunAzimuthDeg, sunElevationDeg };
-    const jd = julianDay(date, time, lon);
+    // T-4595: 1933 only keeps a clock ahead of the sun (time-of-day.js); 0 for every other year.
+    const jd = julianDay(date, time, lon) - clockAheadHours(date) / 24;
     const moon = moonAt(jd, lat, lon);
     const { share, up } = moonShare(moon);
     state.date = date; state.time = time; state.moon = moon; state.share = share; state.up = up;

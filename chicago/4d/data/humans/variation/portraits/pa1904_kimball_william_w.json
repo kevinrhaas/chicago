@@ -90,20 +90,21 @@
   },
   {
    "landmark": "subnasale",
-   "x": 512,
-   "y": 454,
+   "x": 552,
+   "y": 425,
    "sigma_px": 13.3
   },
   {
    "landmark": "stomion",
    "x": 505,
    "y": 516,
-   "sigma_px": 22.2
+   "sigma_px": 22.2,
+   "hidden_by": "a moustache covers the lips: the mark is the lower edge of the moustache over the lower lip, an estimate of the hidden mouth line"
   },
   {
    "landmark": "menton",
-   "x": 478,
-   "y": 632,
+   "x": 532,
+   "y": 616,
    "sigma_px": 17.8
   },
   {
@@ -145,5 +146,33 @@
   "aim_above_head_m": 0.0,
   "dress": true,
   "hide": "^headwear"
+ },
+ "reread": {
+  "ticket": "T-4295",
+  "landmarks": [
+   "subnasale",
+   "menton"
+  ],
+  "was": {
+   "menton": [
+    478,
+    632
+   ],
+   "subnasale": [
+    512,
+    454
+   ]
+  },
+  "basis": "Re-read 2026-12-24 (T-4295) at 3x zoom beside MediaPipe Face Landmarker's reading of the same card crop (face_landmarker.task float16 v1, Apache-2.0): a three-quarter profile: the earlier subnasale sat in the moustache, about 2 cm below and behind the foot of the nose, and the earlier menton under the jaw, about 3 cm behind the chin. The corrected subnasale is where the underside of the nose meets the lip, MediaPipe's point, rounded, which the zoomed picture agrees with; the corrected menton is where the chin's outline turns under, read off the zoomed picture (MediaPipe's chin point sits on the front of the chin and was not used)."
+ },
+ "read_by_eye": {
+  "ticket": "T-4295",
+  "values": {
+   "cheek_volume": 0.15,
+   "jowls": 0.25,
+   "nose_hump": 0.2,
+   "brow_ridge": 0.2
+  },
+  "basis": "Seen in three-quarter profile: a high-bridged nose, a heavy brow, and a full lower face with a jowl along the jaw. Read by eye from the same portrait (T-4295), on axes its marks cannot measure from one view; each value replaces the body's own lean as the prior on that axis, and the marks still move it where they can. Visual reconstruction, not measured dimensions."
  }
 }

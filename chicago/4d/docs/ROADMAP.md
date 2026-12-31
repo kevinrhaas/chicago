@@ -1,3 +1,103 @@
+## Overheard voices (T-4805, T-4806)
+
+Keep the six ambient lines separate from named narration. Review future additions on their scene line, a common neutral line and a level-matched existing script. Check the voice in the local wind mix before choosing it.
+
+## Identifying a film view (T-4784)
+
+Keep the subject list in `tools/site_films/trailer-2026-12/subjects.json` aligned to the actual view when a take changes. Check the building sign and the ride being filmed, since a camera job can retain the name of an earlier location.
+
+## Trailer pickups (T-4756)
+
+Use the camera jobs and frame lists in `tools/site_films/trailer-2026-12/ultra-1229/` to compare later scenery changes at the same positions. Check the Peristyle from the shore and the Grand Basin at night. For any future replacement, keep a frame-level comparison against the approved reel and check the media host before merging.
+
+## First visits and repeat walks (T-4325)
+
+Time the first six seconds of walking separately from the return on Lake Street and Prairie Avenue. Track arrival of each close model, the wait after its source becomes ready, and the first use of large colour maps. Keep the full crowd and drawing buffer. Compare view and shadow draw counts and matched pixels, including a turn back toward a person whose shadow remained in sight. The outstanding targets include a 3 ms people p95 and full-detail frame pacing on a 120 Hz Mac.
+
+## First texture uploads and steady walking (T-4325)
+
+Measure the first upload of each distinct sheet separately from the work of dressing an approaching person. Check how many people reach full detail while still ahead of the walker. Trace the main view and the shadow pass again on repeat walks along Lake Street, where the sheets are already resident. Keep the same pedestrians and full detail on Prairie Avenue and at the Tremont comparison stop.
+
+## When close models appear (T-4325)
+
+Record when each walker requests a model, when the data arrives, when fitting starts and when the walker appears at full detail. Measure the wait inside four metres and count who finishes before passing the eye. In an initial 1871 trial, asking for more sources while the build queue was busy shortened the wait for data but lengthened the wait for a turn. Keep the 8.33 ms frame target open and compare the camera and shadow passes separately.
+
+## Busy streets and tree shadows (T-4325, T-4668)
+
+Keep measuring the cold approach and the return separately on 1871 Lake Street and 1904 Prairie Avenue. Compare time to full detail for the same people and the cost of the view and sun passes. The next target is sustained pacing at full resolution, including first shader use. Check canopy returns on Wooded Island and at the Glessner arch with identical sun and wind. The broader tree detail options remain separate.
+
+## Holding the iPhone steady in Window mode (T-4751)
+
+On an iPhone near the Shedd Aquarium and Field Museum, face one building and gently tip the screen through level in each landscape orientation. Check that the bearing holds, then deliberately pan between buildings, line up by dragging and try Recenter. Compare the initial alignment with the alignment after a long walk.
+
+## Street draw order and the Great Fire
+
+Recheck straight walks and turns on Prairie Avenue with the same sun. In 1871 time the first jump to 01:45 on October 9 and the return to daylight. Keep cold startup time separate from the switch and check for repeated sidecar requests.
+
+## Walking on low-power desktops
+
+Start in 1904 on the UHD 630 with 32-bit Chrome. Walk past nearby people and the curb at East Eighteenth, then turn toward the roofs. Check Windows for a display timeout even if the page recovers. In 1871 approach shop signs, start the Great Fire and return to daylight. Record cold loads, walking gaps above 250 ms and the active graphics setting separately. Compare all seven routes on the deployed build and repeat physical phone checks before release.
+
+## First shadows and background graphics reads
+
+Walk past pedestrians and the carriage in 1904, then cross the trees in 1835. Check first shadows, crowd detail and tree coverage while moving. Repeat the 1904 route in both orders. Count walking gaps over 250 ms separately from the longest shader query. Record the build, startup time and GPU resets.
+
+## Walking on low-power PCs
+
+In 1904, visit the north loop brougham after a cold start. Measure the pause as the driver appears and check the seat, reins and person card on a return visit.
+
+On 32-bit Chrome, check the first sight of a group in 1835 and the 1893 fair, then walk back after they change detail. Measure the longest gap, the number of shorter gaps and the time until nearby clothing appears. In 1871 compare cold loads across several launches and inspect the spacing of brick and clapboard courses after changing seasons.
+
+On the UHD 630, compare a first walk with the return route in 1812, 1835, both 1893 scenes and 1933. Include pauses between turns and check how quickly a person close to the camera gains detail. In 1871 record startup time and the program count separately so a warm driver cache cannot hide a second set of lighting shaders.
+
+Retest 1871 by entering the fire immediately and after a daylight walk. Check both the first view and the next street turn. Compare the time spent setting the fire clock with the time to draw the changed buildings.
+
+Compare repeated cold starts on 32-bit Chrome against the ten-minute gate. Time both Great Fire ignition and the first walk after it. Watch for Windows graphics timeouts even when the page recovers. Keep route comparisons across cell edges and a gate that changes while the crowd is present.
+
+Keep timing vegetation readbacks separately from building selection. Recheck the label after stopping beside a fence or a shop front and verify the object selected by a click.
+
+Repeat cold starts of 1904 on 32-bit Chrome. Count display resets before the first frame as failures even if the town comes back at a lower detail level.
+
+On Prairie, check the Pullman carriage both before and after its coachman steps outside. Follow the resident card through the transfer and the return.
+
+Measure the first walk separately from a return along the same route. Check nearby people before and after their clothing finishes loading, the curb at Prairie and East Eighteenth, and oblique views of windows. Track frame gaps alongside load time and the peak virtual memory of 32-bit Chrome.
+
+## Walking in company at the fairs (T-4721)
+
+Compare party sizes and gaps on the two Midways with dated views. Keep the visible sample separate from the historical attendance tables. Watch a whole turn on a narrow passage before widening a party there.
+
+## Admission and boarding at the 1933 fair (T-4755)
+
+Seek a July 1 Adler programme, an Electrical Building plan showing the GE auditorium entrance and a promenade photograph of pageant admission. Check the four inferred gate lanes and Soldier Field boarding positions against ground-level photographs before extending the fences. See [the five sites and their sources](RESEARCH/worlds-fairs/1933/FAIR-LINES.md).
+
+## Sidewalks and fences in 1933 (T-4750)
+
+Compare the Soldier Field express lane, the North and 31st Street admission lanes and the Adler waiting area with dated views. Locate the GE auditorium door and the Wings of a Century box office before staging their queues. Keep exits and through walks clear. See [the clearance checks and queue evidence](RESEARCH/worlds-fairs/1933/SIDEWALK-CLEARANCE.md).
+
+## Walks at the 1933 fair (T-4720)
+
+Check the remaining threshold and shoreline contacts from more angles, including a tablet in motion. See [the walking review](RESEARCH/worlds-fairs/1933/WALK-EDGES.md).
+
+## Postal service and places to rest at the fairs (T-4716, T-4717)
+
+For 1893, look for a plan of the southwest Post Office exhibit, a Bureau of Public Comfort equipment list and a close view of Machinery Hall’s gallery water supply. For 1933, check a concession lease for the library’s bay, a room schedule for the bank and a photograph taken on the picnic lawn for the canvas pattern and suspended fittings.
+
+## Soldier Field at the 1933 fair (T-4707)
+
+A dated athletic layout or construction section could settle the row count, aisle breaks, light banks and track dimensions. Check the July 1 programme and field photographs before adding temporary seating, tents or markings. A section through the lower gates would establish how they connected to the street. See [the reconstruction](RESEARCH/worlds-fairs/1933/SOLDIER-FIELD.md).
+
+## Visitor equipment at the fairs (T-4711, T-4712)
+
+Seek the 1893 Terminal and Administration partitions, the medical boat register, and a plan of the southeast emergency station mentioned by Flinn. For 1933, check utility records for fire boxes, hydrants and telephone service at the 23rd Street gate. The July chair tariff, kiddy cab design and vehicle staging still need dated evidence.
+
+## Visitor services at the two fairs (T-4684, T-4685)
+
+Look for station returns to locate the rolling chair company’s 22 offices. Check the 1893 gate positions against a staffing plan and compare the Libbey displays with a floor plan. For 1933, compare the fountain count with plumbing schedules. Seek dated views of the Soldier Field stop and the canopy at Enchanted Island.
+
+## Navigator and guided turns (T-4683)
+
+Keep the Navigator readable during a switch and let visitors interrupt guided turns. Use the same walker pivot for Nearby and the Field Check. Check both rail positions, rapid selections and the Motion setting in Display when changing these controls.
+
 ## Furnishing a Place
 
 The Places library starts with twelve floor-standing pieces from Interiors alongside the five original models. Check new additions against the gallery thumbnail, floor contact and walking clearance before expanding the selection. See [Furnish a Place](../README.md#furnish-a-place).

@@ -98,7 +98,21 @@ for (const detail of ['full', 'light']) {
   for(const [e] of path.line.slice(i-1,i+1)) assert(Math.abs(e-path.width_m/2-foot)<.01,'east stair meets the Midway walk');
   for(const n of [W.n-.6,W.n+.6]) walks.push({name:'23rd Street steel walk',bridge:true,
     line:[[W.west-10,n],[W.west+1,n],[W.east-1,n],[foot+path.width_m/2,n]]});
-  for(const {name,line,ramp,bridge} of walks) {
+  // Approach by the first court, then turn north over the Avenue.
+  // A second line checks both directions across the newly accessible roof.
+  const arcade=[1907.45,-3182.06], landing=[1928.6,-3113.45];
+  walks.push({name:'First court to Science',upper:true,line:[
+    [1925,-3181.84],arcade,[1906.25,-3145.15],[1907.58,-3136.59],
+    [1911.58,-3128.91],[1917.8,-3122.87],[1928.6,-3118.6],landing
+  ]});
+  walks.push({name:'First terrace',upper:true,line:[
+    [1925,-3181.84],arcade,[1908,-3193],[1947,-3193]
+  ]});
+  const avenue=routes.find(r=>r.name==='Avenue at the Sky Ride');
+  const cross=avenue.line.findIndex(([e,n])=>e===1910.42&&n===-3126.15);
+  assert(cross>0 && cross<avenue.line.length-1);
+  walks.push({name:'Avenue beneath the viaduct',below:true,line:avenue.line.slice(cross-1,cross+2)});
+  for(const {name,line,ramp,bridge,upper,below} of walks) {
     assert(line?.length>1,name);
     // Reverse the walk and change pace. Turn at the corners, without
     // teleporting to the other side of a wall or stepping over a pool.
@@ -117,6 +131,10 @@ for (const detail of ['full', 'light']) {
           assert(dry(state.e,state.n)&&!state.blocked&&after<left-.001&&Math.abs(after-(left-Math.min(.05*speed,left)))<.001,
             name+' blocked at '+state.e+', '+state.n+' approaching '+[e,n]);
           left=after;
+        }
+        if(upper || below) {
+          const expected=upper && point!==line[0] ? roof : field.sample(e,n);
+          assert(Math.abs(state.groundY-expected)<.002,name+' height at '+[e,n]+' is '+state.groundY);
         }
         if(ramp) {
           const expected=line.indexOf(point)>=2 ? roof : field.sample(e,n);
@@ -144,6 +162,11 @@ for (const detail of ['full', 'light']) {
       'edge at '+[e,n]+' ended at '+[state.e,state.n]);
     assert(Math.abs(state.groundY-y)<.07,'walked off upper approach');
   };
+  stopAt(1928.6,-3114.5,1,-3112.1);
+  walker.teleport({local_e:1906.2,local_n:-3146,yaw_deg:90,platformY:roof});
+  for(let i=0;i<20;i++)walker.update(.05,{...move,sprint:true});
+  assert(state.e>1908 && state.e<1910.1 && Math.abs(state.groundY-roof)<.002,
+    'viaduct guard failed at '+[state.e,state.n,state.groundY]);
   stopAt(1930,-3224.8,-1,-3227);
   stopAt(1910.45,-3225.29,1,-3223);
   stopAt(1941,-3262.85,1,-3258.9);

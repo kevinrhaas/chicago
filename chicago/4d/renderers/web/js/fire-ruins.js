@@ -35,6 +35,7 @@ import * as THREE from 'three';
 import { hash01, minutesOf } from './fire-map.js';
 import { kerfootUp } from './after-fire.js';
 import { coalMound, HEAP, patchHeapSurface } from './heap-surfaces-1871.js';
+import { glowTexture } from './night-lights.js';
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 /** Rubble tones (linear), the two the downtown was built of: red brick, and buff limestone ("Athens marble"). */
@@ -44,6 +45,26 @@ const SAFE = [0.06, 0.058, 0.055];
 /** The places are placed again when the eye has moved this far (m), or the clock an hour. */
 export const REPLACE_M = 50;
 export const CAP = Object.freeze({ rubble: 700, safes: 260, coal: 24, ground: 900, timbers: 1200 });
+/**
+ * T-4631: the fire night's own ruins (createFireRuins `night`), by detail: how far about the
+ * visitor they are laid and how many of each. Seen from over the roofs the burnt ground is wide,
+ * so the reach is farther than the days after's; a phone keeps the street's own.
+ * Reconstructed (L-1871-fire-look-4631).
+ */
+export const NIGHT_RUINS = Object.freeze({ radius_m: Object.freeze({ full: 460, balanced: 340, light: 190 }), safes_per_ruin: 0.5 });
+export const NIGHT_CAP = Object.freeze({
+  full: Object.freeze({ rubble: 1500, safes: 200, coal: 1, ground: 1, timbers: 3600, walls: 700, embers: 2400 }),
+  balanced: Object.freeze({ rubble: 900, safes: 120, coal: 1, ground: 1, timbers: 2000, walls: 400, embers: 1400 }),
+  light: Object.freeze({ rubble: 240, safes: 30, coal: 1, ground: 1, timbers: 500, walls: 100, embers: 300 }),
+});
+/** T-4631: a bed of embers in a night's heap, linear, at its brightest (each its own share of it). */
+const EMBER = [1.0, 0.3, 0.06];
+/** T-4631: a bed's glow in the air over it: a sprite `size` m across (never over `maxPx` pixels: some
+ *  phones stop a point there, and it would jump as you walked up), `lift` m over the bed, at `share` of the bed's own light, in a
+ *  redder `tint` than the bed (at the bed's orange a field of them read as lit lamps). */
+export const EMBER_GLOW = Object.freeze({ size: 7, lift: 0.5, share: 0.5, tint: Object.freeze([1.0, 0.2, 0.03]), maxPx: 220 });
+/** T-4631: a burnt frame house's heap, linear: char and ash with the chimney's brick in it. */
+const FRAME_HEAP = [0.085, 0.07, 0.062];
 /** T-4150: charred timber, linear: the beams and joists lying burnt across the heaps (the photographs of the days after). */
 const TIMBER = [0.028, 0.024, 0.021];
 /** The share of a ruin's own colour its smoked rubble keeps, least to most (the rest is soot). T-4150: the
@@ -221,18 +242,24 @@ function sashTexture() {
  * `rows()` the context's street rows (for which way a standing ruin spills), `groundAt(e, n)`,
  * `tier()` the detail ('full'|'balanced'|'light').
  */
-export function createFireRuins({ parent, engine, doc, rows = () => [], groundAt = () => 0, tier = () => 'full' } = {}) {
-  const group = new THREE.Group(); group.name = 'fire-ruins'; group.visible = false; parent?.add?.(group);
-  const R = doc?.ruins ?? {}, COALD = doc?.coal_heaps ?? {}, K = doc?.kerfoot ?? null;
+export function createFireRuins({ parent, engine, doc, rows = () => [], groundAt = () => 0, tier = () => 'full', night = false } = {}) {
+  const group = new THREE.Group(); group.name = night ? 'fire-ruins:night' : 'fire-ruins'; group.visible = false; parent?.add?.(group);
+  // T-4631: on the fire night (`night`) the ground burnt behind the front has its heaps too, as the
+  // days after have: no ground of its own (fire-front.js lays it, with its embers), no coal heaps
+  // (they are still fuel), no shanty; a frame house's ash keeps a low charred heap, its timbers and
+  // a few posts still standing, and where stone or brick walls came down their corners stand.
+  const R = night ? NIGHT_RUINS : doc?.ruins ?? {}, COALD = night ? {} : doc?.coal_heaps ?? {}, K = night ? null : doc?.kerfoot ?? null;
+  const caps = night ? NIGHT_CAP[tier()] ?? NIGHT_CAP.full : CAP;
   const rubbleMap = rubbleTexture();
   // A brick's size, not a heap's: the chunks repeat round the heap (its UVs span it once).
   rubbleMap.repeat.set(10, 5);
   const rubbleMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: rubbleMap, roughness: 0.97, metalness: 0 });
-  const rubble = new THREE.InstancedMesh(heapGeometry('rubble', 2), rubbleMat, CAP.rubble);
-  rubble.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(CAP.rubble * 3), 3);
+  // A phone's night heaps are many and small in the frame: a coarser mound (80 triangles, not 320).
+  const rubble = new THREE.InstancedMesh(heapGeometry('rubble', night && tier() === 'light' ? 1 : 2), rubbleMat, caps.rubble);
+  rubble.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(caps.rubble * 3), 3);
   rubble.name = 'fire-ruins:rubble'; rubble.count = 0; rubble.frustumCulled = false;
   const safeGeo = new THREE.BoxGeometry(0.85, 1.15, 0.75); safeGeo.translate(0, 0.575, 0);
-  const safes = new THREE.InstancedMesh(safeGeo, new THREE.MeshStandardMaterial({ color: new THREE.Color(...SAFE), roughness: 0.6, metalness: 0.55 }), CAP.safes);
+  const safes = new THREE.InstancedMesh(safeGeo, new THREE.MeshStandardMaterial({ color: new THREE.Color(...SAFE), roughness: 0.6, metalness: 0.55 }), caps.safes);
   safes.name = 'fire-ruins:safes'; safes.count = 0; safes.frustumCulled = false;
   // T-4136 (the owner's walkthrough, 2026-12-11: "faceted low-poly mound with flame cards on top"):
   // each heap a smooth lumpy mound with its spill (heap-surfaces-1871.js), its lumps grey with ash
@@ -240,7 +267,7 @@ export function createFireRuins({ parent, engine, doc, rows = () => [], groundAt
   const coalGlow = { value: 0 }, coalTime = { value: 0 };
   const coalMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(...COAL), roughness: 0.88, metalness: 0.05 });
   patchHeapSurface(coalMat, { bump: tier() !== 'light', glow: coalGlow, time: coalTime });
-  const coal = new THREE.InstancedMesh(coalHeapGeometry(COALD.height_m ?? 3.2, tier() === 'light'), coalMat, CAP.coal);
+  const coal = new THREE.InstancedMesh(coalHeapGeometry(COALD.height_m ?? 3.2, tier() === 'light'), coalMat, caps.coal);
   coal.name = 'fire-ruins:coal'; coal.count = 0; coal.frustumCulled = false;
   // The burnt lots' ground (the owner, 2026-11-29): black under every ruin, frame or stone, so no
   // lawn or yard shows green in the burnt district.
@@ -256,16 +283,57 @@ export function createFireRuins({ parent, engine, doc, rows = () => [], groundAt
       #endif`);
   };
   groundMat.customProgramCacheKey = () => 'fire-ruins-ground-world-v1';
-  const ground = new THREE.InstancedMesh(groundGeo, groundMat, CAP.ground);
+  const ground = new THREE.InstancedMesh(groundGeo, groundMat, caps.ground);
   ground.name = 'fire-ruins:ground'; ground.count = 0; ground.frustumCulled = false; ground.renderOrder = 1; ground.receiveShadow = false;
   // T-4150: charred joists and beams lying across the heaps and the ash, as in every photograph of
   // the ruins (loc_cph_3b04890_court_house_ruins, loc_cph_3b04887_field_leiter_ruins). One draw.
   const timberGeo = new THREE.BoxGeometry(1, 1, 1);
   const timberMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(...TIMBER), roughness: 0.95, metalness: 0 });
   timberMat.name = 'fire-ruins:timbers';
-  const timbers = new THREE.InstancedMesh(timberGeo, timberMat, CAP.timbers);
+  const timbers = new THREE.InstancedMesh(timberGeo, timberMat, caps.timbers);
   timbers.name = 'fire-ruins:timbers'; timbers.count = 0; timbers.frustumCulled = false;
   group.add(ground, rubble, safes, coal, timbers);
+  // T-4631: what still stands of a wall that came down, on the fire night: a length of it at a
+  // corner, broken off in steps, in the ruin's own smoked brick or stone (one draw).
+  let walls = null;
+  if (night) {
+    const wallGeo = new THREE.BoxGeometry(1, 1, 1); wallGeo.translate(0, 0.5, 0);
+    const wallMap = rubbleMap.clone(); wallMap.repeat.set(3, 3); wallMap.needsUpdate = true;
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: wallMap, roughness: 0.96, metalness: 0 });
+    wallMat.name = 'fire-ruins:walls';
+    walls = new THREE.InstancedMesh(wallGeo, wallMat, caps.walls);
+    walls.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(caps.walls * 3), 3);
+    walls.name = 'fire-ruins:walls'; walls.count = 0; walls.frustumCulled = false;
+    group.add(walls);
+  }
+  // T-4631: and what still glows in a heap while its ruin smokes: low beds of embers among the
+  // rubble and char, unlit (they are their own light), each its own brightness (one draw).
+  let embers = null, emberGlow = null;
+  if (night) {
+    const emberGeo = new THREE.IcosahedronGeometry(1, 0); emberGeo.scale(1, 0.22, 1);
+    const emberMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    emberMat.name = 'fire-ruins:embers';
+    embers = new THREE.InstancedMesh(emberGeo, emberMat, caps.embers);
+    embers.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(caps.embers * 3), 3);
+    embers.name = 'fire-ruins:embers'; embers.count = 0; embers.frustumCulled = false;
+    group.add(embers);
+    // A bed lies flat: from the street it is a sliver, and the heap it lies on is black on black.
+    // Each has its glow in the air over it as a lamp has its halo, seen from any side (one draw).
+    const glowGeo = new THREE.BufferGeometry();
+    glowGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(caps.embers * 3), 3));
+    glowGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(caps.embers * 3), 3));
+    glowGeo.setDrawRange(0, 0);
+    const glowMat = new THREE.PointsMaterial({ map: glowTexture(64), size: EMBER_GLOW.size, sizeAttenuation: true, vertexColors: true,
+      blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false });
+    glowMat.name = 'fire-ruins:ember-glow';
+    glowMat.onBeforeCompile = (shader) => {
+      shader.vertexShader = shader.vertexShader.replace('#include <fog_vertex>', `gl_PointSize = min( gl_PointSize, ${EMBER_GLOW.maxPx.toFixed(1)} );\n#include <fog_vertex>`);
+    };
+    glowMat.customProgramCacheKey = () => 'fire_ruins_ember_glow_v1';
+    emberGlow = new THREE.Points(glowGeo, glowMat);
+    emberGlow.name = 'fire-ruins:ember-glow'; emberGlow.frustumCulled = false; emberGlow.renderOrder = 3;
+    group.add(emberGlow);
+  }
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), pos = new THREE.Vector3(), scl = new THREE.Vector3();
 
   // The South Branch's east bank, read off the coal heaps' line (each 16 m east of it): a ruin east
@@ -298,21 +366,51 @@ export function createFireRuins({ parent, engine, doc, rows = () => [], groundAt
   }
 
   let placedAt = null, placedMin = null, on = false;
-  const stats = { rubble: 0, safes: 0, coal: 0, ground: 0, ruins: 0, timbers: 0 };
+  const stats = { rubble: 0, safes: 0, coal: 0, ground: 0, ruins: 0, timbers: 0, walls: 0, embers: 0 };
   function place(v) {
     const radius = (R.radius_m ?? {})[tier()] ?? (R.radius_m?.full ?? 320);
     const list = engine.ruins?.(v.e, v.n, radius) ?? [];
-    let nr = 0, ns = 0, ng = 0, nt = 0;
+    let nr = 0, ns = 0, ng = 0, nt = 0, nw = 0, ne = 0;
     const eu = new THREE.Euler();
     /** A charred timber `len` m long lying on (e, n) at height y, turned `yaw`, tipped `tip` off level. */
     const beam = (e, n, y, len, thick, yaw, tip) => {
-      if (nt >= CAP.timbers) return;
+      if (nt >= caps.timbers) return;
       pos.set(e, y, -n); q.setFromEuler(eu.set(0, yaw, tip, 'YXZ')); scl.set(len, thick, thick * 1.3);
       m4.compose(pos, q, scl); timbers.setMatrixAt(nt++, m4);
     };
     const col = new THREE.Color();
+    /** T-4631: a length of wall left standing from (e, n) along `yaw`, `len` m long and `h` m high, `thick` m through. */
+    const stub = (e, n, y, len, h, thick, yaw, tone, j) => {
+      if (!walls || nw >= caps.walls) return;
+      pos.set(e, y, -n); q.setFromAxisAngle(up, yaw); scl.set(len, h, thick);
+      m4.compose(pos, q, scl); walls.setMatrixAt(nw, m4);
+      col.setRGB(tone[0] * j, tone[1] * j, tone[2] * j); walls.setColorAt(nw, col); nw++;
+    };
+    /** T-4631: beds of embers on the heap of ruin `r`: the heap at (e, n), its foot at y, `hh` m high,
+     *  `a` by `b` m in half-extent, turned `yaw`. They lie on its flanks and on the ash about its foot. */
+    const glow = (r, e, n, y, hh, a, b, yaw) => {
+      if (!embers) return;
+      const hot = Math.max(r.embers ?? 0, 0.6 * clamp(((r.smoke ?? 0) - 0.3) / 0.5, 0, 1));
+      const want = Math.round(hot * (tier() === 'light' ? 2 : 4));
+      const c = Math.cos(yaw), s = Math.sin(yaw);
+      for (let k = 0; k < want && ne < caps.embers; k++) {
+        const g = (t) => hash01(`ember:${r.key}:${k}:${t}`), pu = (g('u') - 0.5) * 2.5, pw = (g('w') - 0.5) * 2.5;
+        const u = pu * a, w = pw * b, rise = hh * 0.9 * Math.sqrt(Math.max(0, 1 - pu * pu - pw * pw));
+        // on the flank, or on the ash at its foot
+        pos.set(e + u * c - w * s, Math.max(y + rise, y + 0.14) + 0.03, -(n + u * s + w * c));
+        q.setFromAxisAngle(up, g('a') * Math.PI);
+        scl.set(0.35 + 0.9 * g('sx'), 0.5 + 0.8 * g('sy'), 0.3 + 0.6 * g('sz'));
+        m4.compose(pos, q, scl); embers.setMatrixAt(ne, m4);
+        const j = hot * (0.45 + 1.1 * g('j'));
+        col.setRGB(EMBER[0] * j, EMBER[1] * j, EMBER[2] * j); embers.setColorAt(ne, col);
+        const gp = emberGlow.geometry.attributes.position.array, gc = emberGlow.geometry.attributes.color.array, gj = j * EMBER_GLOW.share;
+        gp[ne * 3] = pos.x; gp[ne * 3 + 1] = pos.y + EMBER_GLOW.lift; gp[ne * 3 + 2] = pos.z;
+        gc[ne * 3] = EMBER_GLOW.tint[0] * gj; gc[ne * 3 + 1] = EMBER_GLOW.tint[1] * gj; gc[ne * 3 + 2] = EMBER_GLOW.tint[2] * gj;
+        ne++;
+      }
+    };
     for (const r of list) {
-      if (ng < CAP.ground && Array.isArray(r.pts) && r.pts.length >= 4) {
+      if (!night && ng < CAP.ground && Array.isArray(r.pts) && r.pts.length >= 4) {
         const P = r.pts, gl1 = Math.hypot(P[1][0] - P[0][0], P[1][1] - P[0][1]), gl2 = Math.hypot(P[2][0] - P[1][0], P[2][1] - P[1][1]);
         const ga = Math.atan2(P[1][1] - P[0][1], P[1][0] - P[0][0]);
         const gb = Number.isFinite(r.base) ? r.base : groundAt(r.e, r.n);
@@ -320,6 +418,41 @@ export function createFireRuins({ parent, engine, doc, rows = () => [], groundAt
         m4.compose(pos, q, scl); ground.setMatrixAt(ng++, m4);
       }
       const rt = (k) => hash01(`timber:${r.key}:${k}`);
+      if (r.kind !== 'masonry' && night) {
+        // T-4631: a frame house on the night it burnt: a low heap of char and ash where it stood
+        // (its chimney's brick in it), its sills and joists lying across it, and a few of its
+        // posts still on end, burnt to points (the photographs of the West Side's burnt ground).
+        if (!Array.isArray(r.pts) || r.pts.length < 4) continue;
+        const gbase = Number.isFinite(r.base) ? r.base : groundAt(r.e, r.n);
+        const P = r.pts, a0 = Math.atan2(P[1][1] - P[0][1], P[1][0] - P[0][0]);
+        const l1 = Math.hypot(P[1][0] - P[0][0], P[1][1] - P[0][1]), l2 = Math.hypot(P[2][0] - P[1][0], P[2][1] - P[1][1]);
+        const fh = 0.35 + 0.5 * rt('hh');
+        if (nr < caps.rubble) {
+          pos.set(r.e, gbase - 0.1, -r.n); q.setFromAxisAngle(up, a0); scl.set(l1 * 0.4, fh, l2 * 0.4);
+          m4.compose(pos, q, scl); rubble.setMatrixAt(nr, m4);
+          const j = 0.7 + 0.6 * rt('hj');
+          col.setRGB(FRAME_HEAP[0] * j, FRAME_HEAP[1] * j, FRAME_HEAP[2] * j); rubble.setColorAt(nr, col); nr++;
+        }
+        glow(r, r.e, r.n, gbase - 0.1, fh, l1 * 0.4, l2 * 0.4, a0);
+        const at = (u, w) => [r.e + (P[1][0] - P[0][0]) * u + (P[3][0] - P[0][0]) * w, r.n + (P[1][1] - P[0][1]) * u + (P[3][1] - P[0][1]) * w];
+        const lying = tier() === 'light' ? 2 : 4;
+        for (let k = 0; k < lying; k++) {
+          const [e, n] = at((rt(`fu${k}`) - 0.5) * 0.7, (rt(`fw${k}`) - 0.5) * 0.7);
+          beam(e, n, gbase + 0.2 + 0.45 * rt(`fy${k}`), Math.min(l1, l2) * (0.45 + 0.45 * rt(`fl${k}`)), 0.16 + 0.06 * rt(`ft${k}`),
+            a0 + (rt(`fa${k}`) < 0.5 ? 0 : Math.PI / 2) + (rt(`fb${k}`) - 0.5) * 0.7, (rt(`fp${k}`) - 0.5) * 0.5);
+        }
+        // Posts on end at its corners and along its walls, a few to a house, none to some.
+        const posts = Math.floor(rt('posts') * (tier() === 'light' ? 2.2 : 3.6));
+        for (let k = 0; k < posts; k++) {
+          const side = Math.floor(rt(`ps${k}`) * 4), f = rt(`pf${k}`) < 0.45 ? (rt(`pe${k}`) < 0.5 ? -0.48 : 0.48) : (rt(`pe${k}`) - 0.5) * 0.9;
+          const [e, n] = side === 0 ? at(f, -0.48) : side === 1 ? at(0.48, f) : side === 2 ? at(f, 0.48) : at(-0.48, f);
+          const h = 0.9 + 2.1 * rt(`ph${k}`);
+          if (nt >= caps.timbers) break;
+          pos.set(e, gbase + h / 2 - 0.05, -n); q.setFromEuler(eu.set((rt(`px${k}`) - 0.5) * 0.24, rt(`pa${k}`) * Math.PI, (rt(`pz${k}`) - 0.5) * 0.24, 'YXZ'));
+          scl.set(0.13 + 0.05 * rt(`pt${k}`), h, 0.1); m4.compose(pos, q, scl); timbers.setMatrixAt(nt++, m4);
+        }
+        continue;
+      }
       if (r.kind !== 'masonry') {
         // A frame house burnt to the ground: a few of its sills and joists charred on the ash.
         const gbase = Number.isFinite(r.base) ? r.base : groundAt(r.e, r.n);
@@ -329,7 +462,7 @@ export function createFireRuins({ parent, engine, doc, rows = () => [], groundAt
         }
         continue;
       }
-      if (nr >= CAP.rubble - 2) break;
+      if (nr >= caps.rubble - 2) break;
       const rr = (k) => hash01(`ruin:${r.key}:${k}`);
       const tone = rr('tone') < 0.62 ? BRICK : STONE;
       const pts = r.pts, ang = Math.atan2(pts[1][1] - pts[0][1], pts[1][0] - pts[0][0]);
@@ -344,7 +477,26 @@ export function createFireRuins({ parent, engine, doc, rows = () => [], groundAt
       if (r.wallsFall) {
         // The walls down: the building in a heap over its cellar, highest in the middle.
         // The heap's outline swells to 1.22 of its radius: 0.42 keeps it on the lot, off the walk and the alley.
-        put(r.e, r.n, L1 * 0.42, 1.2 + 1.8 * rr('h') * Math.min(1, (r.top - r.base) / 14), L2 * 0.42, ang, 'all');
+        const hh = 1.2 + 1.8 * rr('h') * Math.min(1, (r.top - r.base) / 14);
+        put(r.e, r.n, L1 * 0.42, hh, L2 * 0.42, ang, 'all');
+        // T-4631: and on the fire night two or three of its corners still stand, a storey or two
+        // of wall each way from them, broken off in steps.
+        if (night) glow(r, r.e, r.n, base - 0.15, hh, L1 * 0.42, L2 * 0.42, ang);
+        if (night) {
+          const tall = Math.max(3, r.top - r.base), corners = 1 + Math.floor(rr('corners') * 2.6);
+          const c0 = Math.floor(rr('c0') * 4);
+          for (let c = 0; c < corners; c++) {
+            const i = (c0 + c * (rr('skip') < 0.5 ? 1 : 2)) % 4, a = pts[i], b = pts[(i + 1) % 4], z = pts[(i + 3) % 4];
+            for (const [to, key] of [[b, 'a'], [z, 'b']]) {
+              const de = to[0] - a[0], dn = to[1] - a[1], len = Math.hypot(de, dn) || 1, yaw = Math.atan2(dn, de);
+              const run = Math.min(len * 0.45, 2.5 + 4.5 * rr(`run${key}${c}`)), h = Math.min(tall, 2.2 + rr(`wh${key}${c}`) * Math.min(9, tall * 0.7));
+              const j = RUBBLE_SOOT[0] * 0.8 + (RUBBLE_SOOT[1] - RUBBLE_SOOT[0]) * rr(`wj${key}${c}`);
+              // its tall end at the corner, a lower step beyond it
+              stub(a[0] + de / len * run * 0.3, a[1] + dn / len * run * 0.3, base - 0.1, run * 0.6, h, 0.45, yaw, tone, j);
+              stub(a[0] + de / len * run * 0.8, a[1] + dn / len * run * 0.8, base - 0.1, run * 0.45, h * (0.35 + 0.3 * rr(`ws${key}${c}`)), 0.45, yaw, tone, j);
+            }
+          }
+        }
       } else {
         // The walls standing: what fell outward lies along the street side, from the wall into the walk.
         const s = streetSide(pts);
@@ -353,7 +505,7 @@ export function createFireRuins({ parent, engine, doc, rows = () => [], groundAt
           const ox = dn / len, oy = -de / len;        // outward normal (the corners run counter-clockwise)
           const sgn = (s.me + ox - r.e) ** 2 + (s.mn + oy - r.n) ** 2 > (s.me - r.e) ** 2 + (s.mn - r.n) ** 2 ? 1 : -1;
           const pieces = len > 18 ? 2 : 1;
-          for (let p = 0; p < pieces && nr < CAP.rubble - 1; p++) {
+          for (let p = 0; p < pieces && nr < caps.rubble - 1; p++) {
             const f = pieces === 1 ? 0.5 : 0.28 + 0.44 * p + (rr(`f${p}`) - 0.5) * 0.1;
             const e = s.a[0] + de * f + sgn * ox * 0.9, n = s.a[1] + dn * f + sgn * oy * 0.9;
             put(e, n, (len / pieces) * (0.32 + 0.12 * rr(`w${p}`)), 0.7 + 0.9 * rr(`hh${p}`), 2.2 + 1.2 * rr(`d${p}`), Math.atan2(dn, de), `s${p}`);
@@ -361,7 +513,7 @@ export function createFireRuins({ parent, engine, doc, rows = () => [], groundAt
         }
         // And inside, the floors and roof fallen into the cellar, seen through the openings.
         // T-4150: high enough to show through the openings and over the broken tops (the Court House's photograph).
-        if (nr < CAP.rubble - 1) put(r.e, r.n, L1 * 0.4, 1.4 + rr('in') * 1.6, L2 * 0.4, ang, 'in');
+        if (nr < caps.rubble - 1) put(r.e, r.n, L1 * 0.4, 1.4 + rr('in') * 1.6, L2 * 0.4, ang, 'in');
       }
       // T-4150: the floors' joists and beams, charred, lying across the heap at all angles.
       {
@@ -376,7 +528,7 @@ export function createFireRuins({ parent, engine, doc, rows = () => [], groundAt
       // Safes among the South Division's ruins.
       if (inSouth(r.e, r.n)) {
         const want = (R.safes_per_ruin ?? 0.9), count = Math.floor(want) + (rr('safes') < want % 1 ? 1 : 0);
-        for (let k = 0; k < count && ns < CAP.safes; k++) {
+        for (let k = 0; k < count && ns < caps.safes; k++) {
           const u = 0.2 + 0.6 * rr(`su${k}`), w = 0.2 + 0.6 * rr(`sv${k}`);
           const e = pts[0][0] + (pts[1][0] - pts[0][0]) * u + (pts[3][0] - pts[0][0]) * w;
           const n = pts[0][1] + (pts[1][1] - pts[0][1]) * u + (pts[3][1] - pts[0][1]) * w;
@@ -388,6 +540,12 @@ export function createFireRuins({ parent, engine, doc, rows = () => [], groundAt
         }
       }
     }
+    if (embers) {
+      embers.count = ne; embers.instanceMatrix.needsUpdate = true; embers.instanceColor.needsUpdate = true; stats.embers = ne;
+      emberGlow.geometry.setDrawRange(0, ne);
+      emberGlow.geometry.attributes.position.needsUpdate = true; emberGlow.geometry.attributes.color.needsUpdate = true;
+    }
+    if (walls) { walls.count = nw; walls.instanceMatrix.needsUpdate = true; if (walls.instanceColor) walls.instanceColor.needsUpdate = true; stats.walls = nw; }
     rubble.count = nr; safes.count = ns; ground.count = ng; ground.instanceMatrix.needsUpdate = true;
     timbers.count = nt; timbers.instanceMatrix.needsUpdate = true; stats.timbers = nt;
     rubble.instanceMatrix.needsUpdate = true; if (rubble.instanceColor) rubble.instanceColor.needsUpdate = true;
@@ -398,7 +556,7 @@ export function createFireRuins({ parent, engine, doc, rows = () => [], groundAt
   // The coal heaps: each its mound, and its fire through the engine's `alight`.
   const coalUntil = typeof COALD.burn_until === 'string' ? minutesOf(COALD.burn_until) : Infinity;
   const coalR = COALD.radius_m ?? 9, coalH = COALD.height_m ?? 3.2;
-  const coalHeaps = heaps.slice(0, CAP.coal).map(([e, n], i) => {
+  const coalHeaps = heaps.slice(0, caps.coal).map(([e, n], i) => {
     const rr = (k) => hash01(`coal:${i}:${k}`);
     return { e, n, base: groundAt(e, n), r: coalR * (0.8 + 0.4 * rr('r')), h: coalH * (0.75 + 0.5 * rr('h')), yaw: rr('a') * Math.PI * 2, rr };
   });
@@ -440,7 +598,8 @@ export function createFireRuins({ parent, engine, doc, rows = () => [], groundAt
       if (shanty) shanty.visible = Number.isFinite(m) && kerfootUp(K, m);
       coalGlow.value = burning() ? clamp((coalUntil - m) / (4 * 1440), 0.35, 1) : 0;
       coalTime.value = (performance.now() / 1000) % 3600;
-      if (!placedAt || Math.hypot(v.e - placedAt.e, v.n - placedAt.n) > REPLACE_M || placedMin === null || Math.abs((m ?? 0) - placedMin) >= 60) {
+      // T-4631: on the fire night ruins are being made by the minute; the days after, by the hour.
+      if (!placedAt || Math.hypot(v.e - placedAt.e, v.n - placedAt.n) > REPLACE_M || placedMin === null || Math.abs((m ?? 0) - placedMin) >= (night ? 6 : 60)) {
         placedAt = { e: v.e, n: v.n }; placedMin = m ?? 0;
         place(v);
       }

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_lake_street_032",
  "scene": "1871",
- "name": "Charles B. Dalv's lodging at 1 State",
+ "name": "Frederick Sass's lodging at 82 Lake",
  "head": "hh_1871_lake_street_032_1",
  "division": "lake_street",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0191_011_s_r00",
+   "place_or_structure_id": "context1871_core_0108_006_n_r02",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles B. Dalv at 1 State (p. 245); the drawn home there: On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Frederick Sass at 82 Lake (p. 784); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 245",
-   "claim": "The head of the household as the alphabetical directory prints them: Dalv Charles B., civil engineer, L. S. & M. S. R. R, r. 1 State. The rest of the household is reconstructed."
+   "locator": "p. 784",
+   "claim": "The head of the household as the alphabetical directory prints them: Sass Frederick, soda water n:kr, r. 82 Lake. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_lake_street_032_1",
-   "name": "Charles B. Dalv",
+   "name": "Frederick Sass",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 245: printed 'Dalv Charles B.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 784: printed 'Sass Frederick', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 245)",
+     "value": "As Edwards' 1871 directory prints it (p. 784)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "1 State",
+     "value": "82 Lake",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 245",
-     "claim": "Dalv Charles B., civil engineer, L. S. & M. S. R. R, r. 1 State"
+     "locator": "p. 784",
+     "claim": "Sass Frederick, soda water n:kr, r. 82 Lake"
     }
    ],
    "history": {
@@ -122,7 +122,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles B. Dalv living at 1 State (p. 245). He was born about 1840 in County Galway, Ireland and came to Chicago about 1864. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Frederick Sass living at 82 Lake (p. 784). He was born about 1840 in County Galway, Ireland and came to Chicago about 1864. The family's church is Holy Family."
     ]
    }
   }

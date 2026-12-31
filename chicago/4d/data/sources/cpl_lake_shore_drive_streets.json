@@ -1,0 +1,20 @@
+{
+  "id": "cpl_lake_shore_drive_streets",
+  "type": "article",
+  "citation": "Chicago Public Library. \"Lake Shore Drive: Streets of Chicago.\"",
+  "describes_date": "1937",
+  "repository": "Chicago Public Library",
+  "url": "https://www.chipublib.org/blogs/post/lake-shore-drive/",
+  "locator": "The Outer Drive Bridge and the renamings.",
+  "tier": 3,
+  "rights_status": "check_required",
+  "rights_note": "Read for facts only.",
+  "asset_use": "text_only",
+  "verified": true,
+  "what_it_supplies": [
+    "The Outer Drive Bridge opened in 1937 and closed the gap to the north; the south side's drives became Lake Shore Drive in 1946."
+  ],
+  "what_it_does_not_supply": [
+    "The drives as they stood in 1933."
+  ]
+}

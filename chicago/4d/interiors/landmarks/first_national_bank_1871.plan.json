@@ -1685,19 +1685,19 @@
    "id": "great_safe",
    "room": "vault",
    "group": "authored",
-   "piece": "safe",
+   "piece": "stair_rail",
    "anchor": "centre",
    "at": [
     -0.1,
-    11.535
+    11.56
    ],
    "floor_m": 2.6,
-   "facing_deg": 270,
+   "facing_deg": 0,
    "footprint": [
-    1.6,
-    1.1
+    1.25,
+    1.6
    ],
-   "height_m": 1.9,
+   "height_m": 0.02,
    "blocks": true,
    "tags": [
     "safe"
@@ -1706,6 +1706,31 @@
    "sources": [
     "chicago_tribune_1868_08_18_first_national_bank"
    ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "vault_door",
+   "room": "banking_room",
+   "group": "authored",
+   "piece": "stair_rail",
+   "anchor": "centre",
+   "at": [
+    0.62,
+    7.3
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 0,
+   "footprint": [
+    1.1,
+    0.26
+   ],
+   "height_m": 0.02,
+   "blocks": true,
+   "tags": [
+    "door"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
    "basis": "reconstructed"
   },
   {
@@ -1815,11 +1840,11 @@
    "piece": "strongbox",
    "anchor": "centre",
    "at": [
-    0,
-    10.25
+    0.65,
+    9.05
    ],
    "floor_m": 2.6,
-   "facing_deg": 90,
+   "facing_deg": 180,
    "footprint": [
     0.6,
     0.45
@@ -1844,7 +1869,7 @@
     9.7
    ],
    "floor_m": 2.6,
-   "facing_deg": 0,
+   "facing_deg": 90,
    "footprint": [
     4.2,
     3.4
@@ -2078,6 +2103,56 @@
    "blocks": true,
    "tags": [
     "case"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "cashier_clerk_desk",
+   "room": "cashier",
+   "group": "authored",
+   "piece": "standing_desk",
+   "anchor": "centre",
+   "at": [
+    2.2,
+    11.75
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 270,
+   "footprint": [
+    1.2,
+    0.7
+   ],
+   "height_m": 1.2,
+   "blocks": true,
+   "tags": [
+    "desk"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "cashier_clerk_stool",
+   "room": "cashier",
+   "group": "authored",
+   "piece": "high_stool",
+   "anchor": "centre",
+   "at": [
+    2.2,
+    11
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 270,
+   "footprint": [
+    0.4,
+    0.4
+   ],
+   "height_m": 0.75,
+   "blocks": true,
+   "tags": [
+    "stool"
    ],
    "grade": "reconstructed",
    "sources": [],
@@ -2475,6 +2550,31 @@
     0.3
    ],
    "height_m": 0.35,
+   "blocks": false,
+   "tags": [
+    "hung"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "cashier_clerk_ledger",
+   "room": "cashier",
+   "group": "authored",
+   "piece": "ledger",
+   "anchor": "centre",
+   "at": [
+    2.2,
+    11.75
+   ],
+   "floor_m": 3.8,
+   "facing_deg": 270,
+   "footprint": [
+    0.45,
+    0.35
+   ],
+   "height_m": 0.08,
    "blocks": false,
    "tags": [
     "hung"
@@ -3172,5 +3272,68 @@
    3.35,
    6.05
   ]
- }
+ },
+ "safe": {
+  "x": -0.1,
+  "w": 1.5,
+  "h": 2.1,
+  "zb": 12.135,
+  "zf": 10.985
+ },
+ "vault_door": {
+  "x": 0.52,
+  "z": 7.85,
+  "w": 1,
+  "h": 2.15
+ },
+ "desks": [
+  {
+   "room": "president",
+   "at": [
+    -4.6,
+    10.65
+   ],
+   "top": 0.76,
+   "facing": 270
+  },
+  {
+   "room": "cashier",
+   "at": [
+    4.6,
+    10.55
+   ],
+   "top": 0.76,
+   "facing": 270
+  },
+  {
+   "room": "banking_room",
+   "at": [
+    -3.4,
+    2.55
+   ],
+   "top": 0.76,
+   "facing": 90,
+   "bare": false
+  },
+  {
+   "room": "banking_room",
+   "at": [
+    -0.4,
+    2.55
+   ],
+   "top": 0.76,
+   "facing": 90,
+   "bare": true
+  },
+  {
+   "room": "banking_room",
+   "at": [
+    2.6,
+    2.55
+   ],
+   "top": 0.76,
+   "facing": 90,
+   "bare": false
+  }
+ ]
 }

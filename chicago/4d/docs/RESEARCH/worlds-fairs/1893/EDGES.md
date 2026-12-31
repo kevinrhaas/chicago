@@ -128,9 +128,10 @@ type and recorded as a liberty:
 - Back lots are filled on a 15 m grid, thickest within 60 m of Stony Island and near the
   gates, thinning out to nothing 200 m back.
 - Kinds: candy, lunch, souvenir, peanut and counter stands, sideshows, billboards, tents,
-  frame shops and shanties. 624 in the current build.
+  frame shops and shanties. 463 in the current build.
 - None stand on a street (5.25 m from its line), the Illinois Central, the Raymond
-  branch, a track (2.5 m), water, the Wild West grounds or a drawn building.
+  branch, a track (2.5 m), water, the Wild West grounds or a drawn building,
+  or in the 5 m before a house's front.
 
 Two named places are drawn from the Directory's list of outside attractions: the
 Chattanooga battle panorama near 57th Street and the observation tower at 64th Street.

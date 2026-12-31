@@ -160,12 +160,16 @@ function release(attr, drop = dropArray) {
  * Readers that only ask how big an array is go through `heldArray()`, which never reads back.
  */
 let readBackGl = null;
+let signBudget = 0;
+let heldSigns = new WeakSet();
 const readBackDebug = (() => {
   try { return new URLSearchParams(window.location.search).get('readback-debug') === '1'; } catch { return false; }
 })();
 
 /** The WebGL2 context the layers upload to; read-back is off without one. */
-export function setReadBackContext(gl) {
+export function setReadBackContext(gl, { signBytes = 0 } = {}) {
+  signBudget = signBytes;
+  heldSigns = new WeakSet();
   readBackGl = gl && typeof gl.getBufferSubData === 'function' && typeof gl.COPY_READ_BUFFER === 'number' ? gl : null;
 }
 
@@ -198,7 +202,7 @@ function readBackNow(lazy) {
 }
 
 function readBackLater(attr, isIndex) {
-  if (!attr || !attr.array || attr.userData?.uploadReleased) return false;
+  if (!attr || attr.userData?.uploadReleased || !attr.array) return false;
   if (!readBackGl || KEEP_ARRAYS) return false;
   if (attr.usage !== THREE.StaticDrawUsage) return false;
   if (attr.isInterleavedBufferAttribute || attr.isInstancedBufferAttribute) return false;
@@ -336,7 +340,21 @@ function markObject(o, layerKeep, lazyKeep = false) {
   if (o.isBatchedMesh) batchBounds(o);
   census.geometries += 1;
   if (!geo.userData.confidenceRange) readConfidenceRange(geo, keep === KEEP_ALL ? [] : keep);
-  const later = lazyKeep;
+  // Close-up signs are read as the walker turns, even before the fire.
+  // Getting their arrays back from a busy Intel GPU blocked whole frames.
+  // Charge each source once, across all passes. Other geometry stays lazy.
+  if (lazyKeep && signBudget > 0 && signMesh(o) && !heldSigns.has(geo)) {
+    const arrays = new Set();
+    for (const [name, attr] of [...Object.entries(geo.attributes), ['index', geo.index]]) {
+      if (attr && keep.includes(name)) arrays.add(heldArray(attr.isInterleavedBufferAttribute ? attr.data : attr));
+    }
+    const bytes = [...arrays].reduce((n, a) => n + (a?.byteLength ?? 0), 0);
+    if (bytes && bytes <= signBudget) {
+      heldSigns.add(geo);
+      signBudget -= bytes;
+    }
+  }
+  const later = lazyKeep && !heldSigns.has(geo);
   for (const [attrName, attr] of Object.entries(geo.attributes)) {
     if (!keep.includes(attrName)) release(attr);
     else if (later) readBackLater(attr, false);
@@ -580,10 +598,10 @@ function holdDraws(gl) {
  * town had settled (docs/measurements/t-2824-boot-upload-pass.json). So the draw
  * calls are held for the length of the pass: the same uploads as before, no errors.
  */
-export function uploadLayerNow(renderer, scene, camera, layer, { hide = () => false, only = null, lights = null } = {}) {
+export function uploadLayerNow(renderer, scene, camera, layer, { hide = () => false, only = null, lights = null, marked = false } = {}) {
   const keep = RELEASE_KEEP[layer?.name];
   if (!keep || !layer.visible) return;
-  markLayer(layer, keep);
+  if (!marked) markLayer(layer, keep);
   const restore = [];
   // T-3728: a piece of the layer only (`uploadLayerSliced`), picked by a layer bit the
   // camera alone tests for this pass; the lights take the bit too, so the programs are
@@ -597,7 +615,7 @@ export function uploadLayerNow(renderer, scene, camera, layer, { hide = () => fa
     camera.layers.set(PIECE_LAYER);
   }
   for (const c of scene.children) {
-    if (c !== layer && !c.isLight && c.visible) { restore.push([c, 'visible', true]); c.visible = false; }
+    if (c !== layer && !c.isLight && !c.userData?.uploadLightRig && c.visible) { restore.push([c, 'visible', true]); c.visible = false; }
   }
   layer.traverse((o) => {
     if (o !== layer && o.visible && hide(o)) { restore.push([o, 'visible', true]); o.visible = false; }
@@ -648,6 +666,7 @@ export function uploadLayerNow(renderer, scene, camera, layer, { hide = () => fa
  */
 export async function uploadLayerSliced(renderer, scene, camera, layer, {
   hide = () => false, pause = () => null, pieceBytes = 4 << 20, pieceMs = 40,
+  maxPieceBytes = 64 << 20, afterPiece = pause,
 } = {}) {
   const keep = RELEASE_KEEP[layer?.name];
   if (!keep || !layer.visible) return;
@@ -673,21 +692,31 @@ export async function uploadLayerSliced(renderer, scene, camera, layer, {
   walk(layer);
   const lights = [];
   scene.traverse((o) => { if (o.isLight) lights.push(o); });
-  let budget = pieceBytes;
+  // A single mesh is indivisible, so this caps the target, not the mesh.
+  let budget = Math.min(maxPieceBytes, pieceBytes);
+  // The Intel driver also receives instance buffers and pictures. Count
+  // shared maps once for the layer, including any mesh carried to the next
+  // piece. A single large mesh must still be admitted on its own.
+  const maps = new Set();
+  let pendingBytes = 0;
   for (let i = 0; i < pieces.length;) {
     const only = [];
     let bytes = 0;
     while (i < pieces.length && (only.length === 0 || bytes < budget)) {
-      bytes += pageBytes(pieces[i].geometry);
+      if (!pendingBytes) pendingBytes = pageBytes(pieces[i], maps);
+      if (only.length && bytes + pendingBytes > maxPieceBytes) break;
+      bytes += pendingBytes;
+      pendingBytes = 0;
       only.push(pieces[i]);
       i += 1;
     }
     if (!layer.visible) return;
     const t0 = performance.now();
-    uploadLayerNow(renderer, scene, camera, layer, { hide, only, lights });
+    // The full layer was marked once above, before its first piece.
+    uploadLayerNow(renderer, scene, camera, layer, { hide, only, lights, marked: true });
     const ms = performance.now() - t0;
-    if (bytes > 0 && ms > 0) budget = Math.min(64 << 20, Math.max(Math.min(1 << 20, pieceBytes), bytes * pieceMs / ms));
-    if (i < pieces.length) await wait();
+    if (bytes > 0 && ms > 0) budget = Math.min(maxPieceBytes, Math.max(Math.min(1 << 20, pieceBytes), bytes * pieceMs / ms));
+    if (i < pieces.length) await afterPiece();
   }
 }
 
@@ -701,29 +730,106 @@ export async function uploadLayerSliced(renderer, scene, camera, layer, {
  * must be built already (main.js compiles them just before); nothing is let go here that
  * the settle passes did not already mark.
  */
-export async function uploadSceneSliced(renderer, scene, camera, { pause = () => null } = {}) {
+export async function uploadSceneSliced(renderer, scene, camera, {
+  pause = () => null, slicedLayer = null, maxPieceBytes = Infinity,
+} = {}) {
   const gl = renderer.getContext();
   for (const layer of [...scene.children]) {
-    if (layer.isLight || !layer.visible) continue;
-    const restore = [];
-    for (const c of scene.children) {
-      if (c !== layer && !c.isLight && c.visible) { restore.push(c); c.visible = false; }
+    // A dark fire rig still contributes to the shader key. Hiding it while
+    // staging another layer built a second set of programs (1871, UHD 630).
+    if (layer.isLight || layer.userData?.uploadLightRig || !layer.visible) continue;
+    const pieces = layer === slicedLayer && maxPieceBytes > 0 && Number.isFinite(maxPieceBytes)
+      ? viewPieces(layer, camera, maxPieceBytes) : null;
+    for (let i = 0; i < (pieces?.length ?? 1); i++) {
+      if (!layer.visible) break;
+      uploadView(renderer, scene, camera, gl, layer, pieces, i);
+      const p = pause(); if (p) await p;
     }
-    const shadow = renderer.shadowMap;
-    const auto = shadow.autoUpdate, needs = shadow.needsUpdate, scissorTest = renderer.getScissorTest();
-    renderer.getScissor(_scissor);
+  }
+}
+
+// T-4833: the whole city is one layer. Price each shared picture once and
+// let an indivisible mesh through on its own. Keep three's frustum tests,
+// including per-instance culling, exactly as in the ordinary first frame.
+function viewPieces(layer, camera, limit) {
+  const maps = new Set(), pieces = [];
+  let bytes = 0;
+  layer.traverseVisible(o => {
+    if (!(o.isMesh || o.isLine || o.isPoints || o.isSprite) || !o.geometry || !o.layers.test(camera.layers)) return;
+    const size = pageBytes(o, maps);
+    if (!pieces.length || bytes + size > limit) {
+      pieces.push([]);
+      bytes = 0;
+    }
+    pieces.at(-1).push({ object: o, mask: 0 });
+    bytes += size;
+  });
+  return pieces;
+}
+
+function uploadView(renderer, scene, camera, gl, layer, pieces, index) {
+  const restore = [], masked = [];
+  const shadow = renderer.shadowMap;
+  const auto = shadow.autoUpdate, needs = shadow.needsUpdate, scissorTest = renderer.getScissorTest();
+  renderer.getScissor(_scissor);
+  let lift;
+  try {
+    for (const c of scene.children) {
+      if (c !== layer && !c.isLight && !c.userData?.uploadLightRig && c.visible) { restore.push(c); c.visible = false; }
+    }
+    // A mesh can parent another mesh. Mask only its own draw, never its
+    // children, the camera, or the lights that determine the shader key.
+    if (pieces) for (const piece of pieces) {
+      if (piece === pieces[index]) continue;
+      for (const entry of piece) {
+        entry.mask = entry.object.layers.mask;
+        masked.push(entry);
+        entry.object.layers.mask = 0;
+      }
+    }
     shadow.autoUpdate = false; shadow.needsUpdate = false;
     renderer.setScissorTest(true); renderer.setScissor(0, 0, 1, 1);
-    const lift = holdDraws(gl);
-    try {
-      renderer.render(scene, camera);
-    } finally {
-      lift();
-      renderer.setScissor(_scissor); renderer.setScissorTest(scissorTest);
-      shadow.autoUpdate = auto; shadow.needsUpdate = needs;
-      for (const c of restore) c.visible = true;
+    lift = holdDraws(gl);
+    renderer.render(scene, camera);
+  } finally {
+    lift?.();
+    for (const { object, mask } of masked) object.layers.mask = mask;
+    for (const c of restore) c.visible = true;
+    shadow.autoUpdate = auto; shadow.needsUpdate = needs;
+    renderer.setScissor(_scissor); renderer.setScissorTest(scissorTest);
+  }
+}
+
+// T-4808. The ordinary checkpoint can skip a paint when a submission
+// returns quickly. On the River Settlement and fair arrivals that left
+// several pieces in flight together, then a whole first view on one frame.
+// Use a short, bounded GPU wait per piece. One mesh can exceed the target.
+export function touchArrivalUploads(year, coarse, gl, paint) {
+  if (!coarse || (year !== '1835' && year !== '1933')) return null;
+  return {
+    maxPieceBytes: 4 << 20,
+    afterPiece: () => waitForGpu(gl, paint, 100),
+  };
+}
+
+/**
+ * Give uploads a chance to finish without blocking the page. A zero-timeout
+ * probe after the paint usually suffices. Bound the wait if the driver stops
+ * signalling, and always allow the paint even on a lost context.
+ */
+export async function waitForGpu(gl, paint, limitMs = 1500) {
+  const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  if (!fence) return paint();
+  const deadline = performance.now() + limitMs;
+  try {
+    gl.flush();
+    await paint();
+    while (performance.now() < deadline && !gl.isContextLost()
+        && gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED) {
+      await new Promise(resolve => setTimeout(resolve, 8));
     }
-    const p = pause(); if (p) await p;
+  } finally {
+    gl.deleteSync(fence);
   }
 }
 
@@ -731,12 +837,26 @@ export async function uploadSceneSliced(renderer, scene, camera, { pause = () =>
 const PIECE_LAYER = 30;
 
 /** What a drawable still holds in the page, priced for a piece; a small floor for each. */
-function pageBytes(geo) {
+function pageBytes(object, maps) {
+  const geo = object.geometry;
   let bytes = 4096;
   const seen = new Set();
-  for (const attr of [...Object.values(geo.attributes), geo.index]) {
-    const array = attr?.isInterleavedBufferAttribute ? attr.data.array : attr?.array;
+  for (const attr of [...Object.values(geo.attributes), geo.index, object.instanceMatrix, object.instanceColor]) {
+    const array = heldArray(attr?.isInterleavedBufferAttribute ? attr.data : attr);
     if (array && !seen.has(array)) { seen.add(array); bytes += array.byteLength; }
+  }
+  for (const material of [].concat(object.material)) {
+    if (!material) continue;
+    for (const map of [material.map, material.normalMap, material.roughnessMap, material.alphaMap]) {
+      if (!map || maps.has(map)) continue;
+      maps.add(map);
+      const image = map.image;
+      if (map.isCompressedTexture) {
+        for (const level of map.mipmaps ?? []) bytes += level.data?.byteLength ?? 0;
+      } else if (image?.width && image.height) {
+        bytes += image.data?.byteLength ?? image.width * image.height * 4;
+      }
+    }
   }
   return bytes;
 }

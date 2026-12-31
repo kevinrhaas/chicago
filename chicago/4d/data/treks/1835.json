@@ -1,0 +1,175 @@
+{
+ "schema_version": 1,
+ "scene": "1835",
+ "liberty": "L-1835-trek-parcel-at-the-forks",
+ "doc": "Self-guided walk. Each stand matches a scene anchor. Look targets follow the anchor sight lines. Tasks, props and times are invented for play. Allow short paths off the street network to reach the raft bridge on both banks.",
+ "treks": [
+  {
+   "id": "parcel-at-the-forks",
+   "kind": "trek",
+   "length": "short",
+   "minutes": 5,
+   "par_s": 255,
+   "title": "A Parcel at the Forks",
+   "premise": "Take a parcel from the Sauganash to the Green Tree. Find the place where the branches meet, then bring word back to the hotel.",
+   "start": {
+    "anchor": "sauganash",
+    "at": [
+     107.0,
+     -103.0
+    ],
+    "yaw_deg": 180.0,
+    "label": "The Sauganash, from Lake Street",
+    "how": "Walk to Lake and Market on the east side of the South Branch. Stand on Lake facing the Sauganash.",
+    "evidence": [
+     "sauganash-place"
+    ],
+    "r": 6,
+    "allow_offstreet": true
+   },
+   "goals": [
+    {
+     "anchor": "green_tree",
+     "at": [
+      -49.91,
+      -121.52
+     ],
+     "kind": "reach",
+     "r": 6,
+     "id": "deliver",
+     "label": "Green Tree Tavern",
+     "task": "Carry the parcel across to the Green Tree",
+     "how": "Go south to the bridge between Lake and Randolph. Cross west, then turn northwest toward Lake Street.",
+     "text": "The parcel has reached the west bank.",
+     "moment": {
+      "kind": "give",
+      "item": "Parcel",
+      "text": "Parcel delivered at the Green Tree. Now find the forks.",
+      "without": "You found the Green Tree Tavern."
+     },
+     "evidence": [
+      "bridge-place",
+      "green-tree"
+     ],
+     "allow_offstreet": true
+    },
+    {
+     "anchor": "forks",
+     "at": [
+      -100.0,
+      -28.0
+     ],
+     "kind": "look",
+     "r": 4,
+     "id": "forks",
+     "label": "Wolf Point",
+     "task": "Face downriver from Wolf Point",
+     "how": "Follow the west bank northwest. At the point, turn east toward the single channel.",
+     "text": "Two river branches meet here.",
+     "moment": {
+      "kind": "learn",
+      "text": "From here the North and South Branches run together toward the lake.",
+      "evidence": [
+       "forks"
+      ]
+     },
+     "evidence": [
+      "forks"
+     ],
+     "look_at": [
+      -37.21,
+      -11.18
+     ],
+     "within_deg": 25,
+     "allow_offstreet": true
+    },
+    {
+     "anchor": "sauganash",
+     "at": [
+      107.0,
+      -103.0
+     ],
+     "kind": "reach",
+     "r": 6,
+     "id": "report",
+     "label": "The Sauganash",
+     "task": "Report back to the Sauganash",
+     "how": "Retrace the west bank south to the same bridge. Cross east and walk north to Lake.",
+     "text": "You’re back on Lake Street.",
+     "moment": {
+      "kind": "learn",
+      "text": "Old settlers remembered the first branch bridges as roughly ten feet wide.",
+      "evidence": [
+       "bridge-build"
+      ]
+     },
+     "evidence": [
+      "bridge-build",
+      "sauganash-place"
+     ],
+     "allow_offstreet": true
+    }
+   ],
+   "complete": "Your parcel crossed the South Branch. You crossed it twice.",
+   "keepsake": {
+    "id": "parcel-at-the-forks-keepsake",
+    "title": "A parcel wrapper",
+    "text": "From the Sauganash to the Green Tree, up to the forks and home again.",
+    "family": "Wayfinding"
+   },
+   "evidence": [
+    {
+     "id": "sauganash-place",
+     "text": "The Sauganash stood at the south-east corner of Lake and Market Streets, on the east bank of the South Branch.",
+     "confidence": "inferred",
+     "sources": [
+      "drloih_hotels",
+      "chicago_landmark_sauganash"
+     ],
+     "reasoning": "The corner is given by the hotel chronology and the Chicago Landmark designation; the building's coordinate in the scene is the structure record's platted-corner derivation and carries the georeference's uncertainty of about 20 m."
+    },
+    {
+     "id": "bridge-place",
+     "text": "The bridge crossed the South Branch between Lake and Randolph Streets, its west landing on West Water Street; the exact station along that reach is placed at the midpoint because the accounts pull opposite ways.",
+     "confidence": "inferred",
+     "sources": [
+      "wright_1834",
+      "osm_streets_2026"
+     ],
+     "reasoning": "The structure record places the deck at the midpoint of the 69 m reach between Lake and Randolph, between the traced 1834 waterlines; its documented range runs from 1833 to an attestation of 18 August 1835, so it stands on the scene date."
+    },
+    {
+     "id": "green-tree",
+     "text": "The Green Tree was a public house at Lake and West Water; the old settlers' account gives Chester Ingersoll as its landlord from 1834 to 1837.",
+     "confidence": "attested",
+     "sources": [
+      "chicagology_prefire127"
+     ],
+     "locator": "Inter Ocean, 1 July 1883, 'Old Chicago' early-hotels feature as transcribed by Chicagology; landlord chronology (Ingersoll, 1834–1837)."
+    },
+    {
+     "id": "forks",
+     "text": "The tavern stood on the west bank at the forks, where the North and South Branches meet and run east to the lake as one river.",
+     "confidence": "inferred",
+     "sources": [
+      "drloih_wolf_point",
+      "kinzie_waubun_1856"
+     ],
+     "reasoning": "DRLOIH puts the tavern 'on the west bank of the river at Wolf Point' and Wau-Bun's 1831 sequence has it 'facing down the river from the west'. That Wolf Point is the confluence is read from the project's committed river trace (the datum origin is the forks), not stated in either sentence. The building's exact distance north of Lake Street is not fixed by any source."
+    },
+    {
+     "id": "bridge-build",
+     "text": "Old settlers' statement on the first bridges over the branches: both were built on log abutments and two bents, about ten feet wide, and about six feet above the water, so that teams passed under them on the ice.",
+     "confidence": "attested",
+     "sources": [
+      "old_settlers_bridges_1883"
+     ],
+     "locator": "Andreas, History of Chicago vol. 1, footnote across pp. 631–632, signed J. D. Caton, John Bates, Charles Cleaver and John Noble (1883)."
+    }
+   ],
+   "pack": [
+    "Parcel"
+   ]
+  }
+ ]
+}

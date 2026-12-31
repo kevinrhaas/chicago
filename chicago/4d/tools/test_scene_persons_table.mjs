@@ -11,6 +11,7 @@
 //      and falls back to it only when the scene's own table cannot be read.
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
+import { createGeometryShare, variedCopiesOf, forgetVariedCopies } from '../renderers/web/js/human-shared-geometry.js';
 
 const here = new URL('../', import.meta.url);
 const read = async (p) => JSON.parse(await fs.readFile(new URL(p, here), 'utf8'));
@@ -39,6 +40,7 @@ const code = humans.slice(begin, end).replace(/^export /gm, '');
 const deps = {
   SCENE_PERSONS, THREE: {}, GLTFLoader: class {}, registerKTX2: (l) => l, globalThis: {},
   loadVariationKit: async () => ({ kit: true }),
+  createGeometryShare, variedCopiesOf, forgetVariedCopies,
 };
 const make = new Function(...Object.keys(deps), `${code}\nreturn createHumanAssets;`)(...Object.values(deps));
 const tables = {

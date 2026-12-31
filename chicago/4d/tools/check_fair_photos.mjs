@@ -16,6 +16,8 @@ const THREE = await import('three');
 const { createContext } = await import('../renderers/web/js/context.js');
 // T-4228. Run after compile_pictures.py. --json writes the complete site and camera inventory.
 const { photosTab, spotTarget } = await import('../renderers/web/js/photos-tab.js');
+const { createDestinations } = await import('../renderers/web/js/destinations.js');
+const { huntRounds, huntLink, parseHuntLink, createHuntSession } = await import('../renderers/web/js/photo-hunt.js');
 const { inside } = await import('../renderers/web/js/show-me.js');
 const dataBase = new URL('../data/', import.meta.url);
 const read = async name => JSON.parse(await readFile(new URL(name + '.json', dataBase)));
@@ -71,9 +73,9 @@ for (const sceneId of ['1893','1933']) {
       const link=new URL(ref.url);
       assert.equal(link.protocol,'https:');
       assert.ok(['www.loc.gov','www.gutenberg.org','archive.org','collections.carli.illinois.edu',
-        'upload.wikimedia.org','chicagology.com','calisphere.org','neonatology.net'].includes(link.hostname));
+        'upload.wikimedia.org','chicagology.com','calisphere.org','neonatology.net','www.nps.gov'].includes(link.hostname));
       if (link.hostname==='collections.carli.illinois.edu') {
-        const year = /\/(416852|417028|417071|415152)$/.test(link.pathname) ? [1933,1933] :
+        const year = /\/(416852|417065|417028|417071|415152)$/.test(link.pathname) ? [1933,1933] :
           /\/(1131|1133)$/.test(link.pathname) ? [1932,1932] : [1933,1934];
         assert.deepEqual(ref.years,year,ref.id);
       }
@@ -96,6 +98,7 @@ for (const sceneId of ['1893','1933']) {
     for(const id of ['north_bridge_1933','science_bridge_1933','venetian_bridge_1933'])
       assert.ok(records.get(id).references.length,id+' has no linked view');
     assert.deepEqual(pictures.fairReferences.pageant_grandstand.find(x=>x.id.endsWith('keystone-pageant')).years,[1930,1940]);
+    assert.deepEqual(pictures.fairReferences.soldier_field.find(x=>x.id.endsWith('nps-soldier')).years,[1932,1932]);
   }
   const gapCount=rows.filter(r=>r.kind==='gap').length;
   const linkCount=rows.filter(r=>r.kind==='external').length;
@@ -112,8 +115,24 @@ for (const sceneId of ['1893','1933']) {
     e,n, dry:dry(e,n), grade_m:field.sample(e,n),
     occupied:city.footprintsNear(e,n).filter(f=>!f.ground && !f.walls && inside([e,n],f.pts)).map(f=>f.id)
   });
+  // Exercise the same photo ownership and coordinates the game uses, in each built fair.
+  const directory = createDestinations({scene, registry:new Map(), exhibitRecord: city.exhibitRecord});
+  directory.addPhotos(pictures);
+  const day = '2026-11-18';
+  const rounds = huntRounds(pictures, directory, day, sceneId);
+  assert.equal(rounds.length, 3, sceneId+' fair hunt requires three eligible photographs');
+  assert.equal(new Set(rounds.map(r=>r.structure)).size, 3);
+  const link = new URL(huntLink(day, 'https://example.test/walk/', sceneId));
+  assert.deepEqual(parseHuntLink(link.search), {year:sceneId, version:1, day});
+  const session = createHuntSession({day, rounds, year:sceneId, storage:null});
+  for (const round of rounds) {
+    const {dry,occupied} = ground(round.target.e, round.target.n);
+    assert.ok(dry && !occupied.length && !round.afloat, round.id+' needs open, dry ground');
+    assert.ok(session.guess(round.target) && session.next(), round.id);
+  }
+  assert.ok(session.state.complete && session.state.score === 3000);
   let destinations = 0;
-  for (const {id,sites:subjects,control,spot} of links) {
+  for (const {id,sites:subjects,control,spot,walk_views} of links) {
     const info = {subjects};
     assert(!cameras.has(id),id);
     cameras.set(id,info);
@@ -133,32 +152,43 @@ for (const sceneId of ['1893','1933']) {
       records.get(sid).views.push(id);
       info.source = picture.url;
       info.kind = picture.kind;
-      const pose = spotTarget(picture, record.sidecar.placement);
-      if (!picture.spot) {
+      const historical = spotTarget(picture, record.sidecar.placement);
+      assert.deepEqual(picture.walk_view,walk_views?.[sid],id+' / '+sid);
+      if (picture.walk_view) {
+        assert(!historical && !picture.spot && picture.view_note,id);
+        const {e,n} = picture.walk_view;
+        const stand = {...picture.walk_view,...ground(e,n)};
+        (info.comparisons ??= {})[sid] = stand;
+        if (!stand.dry || stand.occupied.length) issues.push([id,sid,stand]);
+      }
+      const pose = historical ?? picture.walk_view;
+      if (!picture.spot && !picture.walk_view) {
         assert(!spot || sid !== subjects[0],id);
         continue;
       }
       // Some cards link a neighbouring subject's photograph. E.g. the
       // Travel and Transport card includes the view of the two trains.
       // Check the named primary subject once per unique camera.
-      if (sid !== subjects[0]) continue;
+      if (sid !== subjects[0] && !picture.walk_view) continue;
       assert(pose,id);
-      destinations++;
-      info.stand = {...pose,...ground(pose.e,pose.n)};
-      if (spot) {
-        assert.equal(picture.spot.fov,spot.fov,id+' estimated vertical field of view');
-        assert(Math.hypot(pose.e-spot.u,pose.n-spot.v)<.001,id+' estimate moved');
+      if (historical) {
+        destinations++;
+        info.stand = {...pose,...ground(pose.e,pose.n)};
+        if (spot) {
+          assert.equal(picture.spot.fov,spot.fov,id+' estimated vertical field of view');
+          assert(Math.hypot(pose.e-spot.u,pose.n-spot.v)<.001,id+' estimate moved');
+        }
+        if (info.fit) {
+          const advance=picture.spot.closer_m ?? 0;
+          const yaw=pose.yaw*Math.PI/180;
+          assert(Math.hypot(pose.e-info.fit.e-advance*Math.sin(yaw),
+            pose.n-info.fit.n-advance*Math.cos(yaw))<.001,id+' comparison offset');
+          if (advance) info.stand.closer_m=advance;
+        }
+        if (!info.stand.dry || info.stand.occupied.length) issues.push([id,info.stand]);
       }
-      if (info.fit) {
-        const advance=picture.spot.closer_m ?? 0;
-        const yaw=pose.yaw*Math.PI/180;
-        assert(Math.hypot(pose.e-info.fit.e-advance*Math.sin(yaw),
-          pose.n-info.fit.n-advance*Math.cos(yaw))<.001,id+' comparison offset');
-        if (advance) info.stand.closer_m=advance;
-      }
-      if (!info.stand.dry || info.stand.occupied.length) issues.push([id,info.stand]);
       const camera = new THREE.PerspectiveCamera(65,1,.1,5000);
-      camera.position.set(pose.e,info.stand.grade_m+1.65,-pose.n);
+      camera.position.set(pose.e,field.sample(pose.e,pose.n)+1.65,-pose.n);
       camera.rotation.set(pose.pitch*Math.PI/180,-pose.yaw*Math.PI/180,0,'YXZ');
       camera.updateMatrixWorld();
       const hits = new Set();

@@ -67,11 +67,12 @@ for (const [year, lod] of [[1893, 0], [1904, 1], [1933, 1]]) {
 for (const lod of [0, 1]) {
   const { scene, part } = await load('glessner_frances_m_1904', lod);
   const skin = part('body_0'), skirt = part('gored_skirt');
+  // T-4390: from the body as it was drawn, for the hem's own cut of the hidden leg as well.
+  const before = skin.geometry.index.array;
   hemSkirts(scene, { sceneId: '1933' });
   const P = kit.bindPositions(skin), S = kit.bindPositions(skirt);
   let hem = Infinity;
   for (const i of skirt.geometry.index.array) hem = Math.min(hem, S[i * 3 + 1]);
-  const before = skin.geometry.index.array;
   cullHidden(scene);
   // Every vertex across the exposed band must still be drawn, including the
   // skin just inside the opening. The covered thigh must still be trimmed.
@@ -84,6 +85,30 @@ for (const lod of [0, 1]) {
   assert.equal(calves.size, 2);
   assert(before.some(i => P[i * 3 + 1] < -0.29 && P[i * 3 + 1] > -0.41 && !kept.has(i)), 'hidden thigh trimmed');
 }
+
+// T-4390: no leg skin is left well up inside any 1933 skirt, whatever pose folds the cloth at the hip
+// (a visitor seated on Time-Fortune's terrace showed a thigh); hands hanging beside it stay whole.
+for (const [asset, piece] of [['nelson_christine_1904_errand', 'walking_skirt'], ['ryan_kate_1904_cook', 'cook_skirt'], ['reynolds_mary_1904_maid', 'maid_skirt'], ['teen_girl_1904', 'child_frock_skirt']])
+  for (const lod of [0, 1, 2, 3]) {   // the farther levels' few long triangles run past the line
+    const { scene, part } = await load(asset, lod);
+    const skin = part('body_0'), skirt = part(piece);
+    const bones = skin.skeleton.bones.map((b) => b.name), si = skin.geometry.attributes.skinIndex, sw = skin.geometry.attributes.skinWeight;
+    const main = (i) => { let k = 0; for (let q = 1; q < 4; q++) if (sw.getComponent(i, q) > sw.getComponent(i, k)) k = q; return bones[si.getComponent(i, k)]; };
+    const was = new Set(skin.geometry.index.array);
+    hemSkirts(scene, { sceneId: '1933' });
+    const now = new Set(skin.geometry.index.array), { O, U, scale } = frameOf(skin.skeleton), P = kit.bindPositions(skin), S = kit.bindPositions(skirt), p = new THREE.Vector3();
+    const up = (A, i) => p.fromArray(A, i * 3).sub(O).dot(U);
+    let hem = Infinity;
+    for (const i of skirt.geometry.index.array) hem = Math.min(hem, up(S, i));
+    let hidden = 0;
+    for (const i of was) {
+      const y = up(P, i), bone = main(i);
+      if (/^(hand|lowerarm|index|thumb|middle|ring|pinky)/.test(bone)) assert(now.has(i), `${asset} lod${lod}: a hand is whole`);
+      if (/^(thigh|calf)/.test(bone) && y < hem + .1 * scale) assert(now.has(i), `${asset} lod${lod}: the leg below the hem is whole`);
+      if (/^thigh/.test(bone) && y < 0 && y > hem + .24 * scale) { hidden++; if (lod < 2) assert(!now.has(i), `${asset} lod${lod}: thigh left inside the skirt`); }
+    }
+    assert(hidden > 3 || !lod, `${asset} lod${lod}: a thigh to hide`);
+  }
 
 for (const [asset, key] of [['glessner_frances_m_1904', 'gored_skirt'], ['nelson_christine_1904_errand', 'walking_skirt']]) {
   const { scene, part } = await load(asset);
@@ -160,5 +185,25 @@ for (const [asset, key] of [['reynolds_mary_1904_maid', 'maid_skirt'], ['william
     };
     assert(Math.min(...back(part('apron_straps'))) < Math.max(...back(part(key))), 'straps reach the back waist');
   }
+}
+// T-4390: bent to a low table, a waiter showed the skin of his hips through his trousers. No skin is left
+// under them from the seat to over the knee in a scene of 1933, while 1904 keeps the body as it was.
+for (const asset of ['glessner_john_j_1904', 'anonymous_working_driver_1904']) for (const lod of [0, 1, 2, 3]) {
+  const left = {};
+  for (const year of [1904, 1933]) {
+    const { scene, part } = await load(asset, lod), skin = part('body_0');
+    hemSkirts(scene, { sceneId: year });
+    const { O, U, scale, knee } = frameOf(skin.skeleton), g = skin.geometry, p = new THREE.Vector3();
+    left[year] = 0;
+    for (let t = 0; t < g.index.count; t += 3) {
+      const inside = [0, 1, 2].every((k) => {
+        const i = g.index.getX(t + k), y = p.fromBufferAttribute(g.attributes.position, i).applyMatrix4(skin.bindMatrix).sub(O).dot(U);
+        const bone = skin.skeleton.bones[g.attributes.skinIndex.getX(i)].name;
+        return y < 0 && y > knee + .2 * scale && /^(pelvis|thigh)/.test(bone) && g.attributes.skinWeight.getX(i) > .7;
+      });
+      if (inside) left[year]++;
+    }
+  }
+  assert(left[1904] > 20 && left[1933] === 0, `${asset} lod${lod}: hip skin under trousers ${JSON.stringify(left)}`);
 }
 console.log('Wardrobe OK: calf coverage, print projection, straps and apron clearance during idle and walk.');

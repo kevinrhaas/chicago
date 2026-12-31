@@ -1,27 +1,338 @@
 {
   "version": 1,
   "scene": "1835",
-  "about": "T-3553: who tells 1835's stories and answers aloud, in which voice, written by tools/build_street_talk.mjs (no street lines: this scene's people are cast for their stories only). T-3812: street talk, written by tools/build_street_talk.mjs from docs/RESEARCH/street-talk-3812/1835.txt. Each line is voiced once in its voice (data/narration/voices.json `street:<voice>`); `people` says which voice (and origin, and the variant of it: an accent or a second voice, `voice/origin/variant`) each person speaks in; `conversations` are two people talking, their turns naming lines. `own`: the people who speak in a voice of their own (voices.json `voices`), by id; `own_greet`: the kind whose greetings each of them says, in their own voice. `stand_ins`: for a figure of the crowd no record names, the voice of the teller standing in for it, by class (m, f, mc, fc), in the order of data/tales `stand_ins`. Reconstructed speech, not quotation (L-street-talk-3812).",
+  "about": "T-3812: street talk, written by tools/build_street_talk.mjs from docs/RESEARCH/street-talk-3812/1835.txt. Each line is voiced once in its voice (data/narration/voices.json `street:<voice>`); `people` says which voice (and origin, and the variant of it: an accent or a second voice, `voice/origin/variant`) each person speaks in; `conversations` are two people talking, their turns naming lines. `own`: the people who speak in a voice of their own (voices.json `voices`), by id; `own_greet`: the kind whose greetings each of them says, in their own voice. `stand_ins`: for a figure of the crowd no record names, the voice of the teller standing in for it, by class (m, f, mc, fc), in the order of data/tales `stand_ins`. Reconstructed speech, not quotation (L-street-talk-3812).",
   "liberty": "L-street-talk-3812",
   "voices": [
-    "mannered_boy",
-    "mannered_girl",
+    "townsman",
+    "townswoman",
     "irish_man",
     "irish_woman",
-    "canadien_man",
-    "canadien_woman",
-    "native_man",
-    "native_woman",
-    "soldier",
-    "young_man",
-    "young_lady",
     "gent",
-    "lady",
-    "townswoman",
-    "townsman"
+    "soldier"
   ],
-  "lines": [],
-  "conversations": [],
+  "lines": [
+    {
+      "voice": "townsman",
+      "kind": "greet",
+      "id": "townsman-greet-94ae5c",
+      "text": "Good day. How do you do?"
+    },
+    {
+      "voice": "townswoman",
+      "kind": "greet",
+      "id": "townswoman-greet-44afab",
+      "text": "Good day to you."
+    },
+    {
+      "voice": "irish_man",
+      "kind": "greet",
+      "id": "irish_man-greet-985957",
+      "text": "Good day. Fine to see you."
+    },
+    {
+      "voice": "irish_woman",
+      "kind": "greet",
+      "id": "irish_woman-greet-1173c9",
+      "text": "Good day. Have you far to go?"
+    },
+    {
+      "voice": "gent",
+      "kind": "greet",
+      "id": "gent-greet-f6b1b6",
+      "text": "Good day. I hope I haven't kept you."
+    },
+    {
+      "voice": "soldier",
+      "kind": "greet",
+      "id": "soldier-greet-a9d241",
+      "text": "Good day. Mind the team there."
+    },
+    {
+      "voice": "townsman",
+      "kind": "talk",
+      "id": "townsman-talk-f057ce",
+      "text": "Is it the Green Tree with the blue shutters?"
+    },
+    {
+      "voice": "townswoman",
+      "kind": "talk",
+      "id": "townswoman-talk-880d5d",
+      "text": "That's the Sauganash. Which one are you after?"
+    },
+    {
+      "voice": "townsman",
+      "kind": "talk",
+      "id": "townsman-talk-5b4254",
+      "text": "The Green Tree. I've a parcel for the kitchen."
+    },
+    {
+      "voice": "townswoman",
+      "kind": "talk",
+      "id": "townswoman-talk-d91f34",
+      "text": "Then go over the bridge at Lake Street."
+    },
+    {
+      "voice": "townsman",
+      "kind": "talk",
+      "id": "townsman-talk-af9210",
+      "text": "Did you get across at Dearborn?"
+    },
+    {
+      "voice": "townsman@b",
+      "kind": "talk",
+      "id": "townsman@b-talk-fba78f",
+      "text": "Had to wait for the draw."
+    },
+    {
+      "voice": "townsman",
+      "kind": "talk",
+      "id": "townsman-talk-ab5d6d",
+      "text": "A vessel coming in?"
+    },
+    {
+      "voice": "townsman@b",
+      "kind": "talk",
+      "id": "townsman@b-talk-b40c72",
+      "text": "Going out. I could have walked around by then."
+    },
+    {
+      "voice": "townswoman",
+      "kind": "talk",
+      "id": "townswoman-talk-083622",
+      "text": "I said I'd meet her at Wolf Point."
+    },
+    {
+      "voice": "townswoman@b",
+      "kind": "talk",
+      "id": "townswoman@b-talk-39547b",
+      "text": "Which bank are you on?"
+    },
+    {
+      "voice": "townswoman",
+      "kind": "talk",
+      "id": "townswoman-talk-6cb272",
+      "text": "The west bank, where the branches meet."
+    },
+    {
+      "voice": "townswoman@b",
+      "kind": "talk",
+      "id": "townswoman@b-talk-8bff91",
+      "text": "Then you want the bridge at Lake Street."
+    },
+    {
+      "voice": "soldier",
+      "kind": "talk",
+      "id": "soldier-talk-98d4e0",
+      "text": "Is that your wagon by the bridge?"
+    },
+    {
+      "voice": "townsman",
+      "kind": "talk",
+      "id": "townsman-talk-00c2ae",
+      "text": "It is. Do you need it moved?"
+    },
+    {
+      "voice": "soldier",
+      "kind": "talk",
+      "id": "soldier-talk-95ce51",
+      "text": "Just a little, to let the team by."
+    },
+    {
+      "voice": "townsman",
+      "kind": "talk",
+      "id": "townsman-talk-6bc22f",
+      "text": "Give me a moment to take up the reins."
+    },
+    {
+      "voice": "irish_woman",
+      "kind": "talk",
+      "id": "irish_woman-talk-a7ccd4",
+      "text": "Did he say Lake Street or the lake?"
+    },
+    {
+      "voice": "irish_man",
+      "kind": "talk",
+      "id": "irish_man-talk-347775",
+      "text": "Lake Street. Look for the Green Tree."
+    },
+    {
+      "voice": "irish_woman",
+      "kind": "talk",
+      "id": "irish_woman-talk-059a7b",
+      "text": "Will I know the place?"
+    },
+    {
+      "voice": "irish_man",
+      "kind": "talk",
+      "id": "irish_man-talk-b8430b",
+      "text": "There's a great oak beside it."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-abbe4a",
+      "text": "Have you a bit of string to spare?"
+    },
+    {
+      "voice": "townsman",
+      "kind": "talk",
+      "id": "townsman-talk-011dcb",
+      "text": "Enough to tie up a parcel, perhaps."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-8e78fb",
+      "text": "Just the thing. Mine came loose on the bridge."
+    },
+    {
+      "voice": "townsman",
+      "kind": "talk",
+      "id": "townsman-talk-1bead3",
+      "text": "Here, take the lot."
+    }
+  ],
+  "conversations": [
+    {
+      "id": "shutters",
+      "a": "townsman",
+      "b": "townswoman",
+      "turns": [
+        {
+          "who": "a",
+          "line": "townsman-talk-f057ce"
+        },
+        {
+          "who": "b",
+          "line": "townswoman-talk-880d5d"
+        },
+        {
+          "who": "a",
+          "line": "townsman-talk-5b4254"
+        },
+        {
+          "who": "b",
+          "line": "townswoman-talk-d91f34"
+        }
+      ]
+    },
+    {
+      "id": "draw",
+      "a": "townsman",
+      "b": "townsman",
+      "turns": [
+        {
+          "who": "a",
+          "line": "townsman-talk-af9210"
+        },
+        {
+          "who": "b",
+          "line": "townsman@b-talk-fba78f"
+        },
+        {
+          "who": "a",
+          "line": "townsman-talk-ab5d6d"
+        },
+        {
+          "who": "b",
+          "line": "townsman@b-talk-b40c72"
+        }
+      ]
+    },
+    {
+      "id": "point",
+      "a": "townswoman",
+      "b": "townswoman",
+      "turns": [
+        {
+          "who": "a",
+          "line": "townswoman-talk-083622"
+        },
+        {
+          "who": "b",
+          "line": "townswoman@b-talk-39547b"
+        },
+        {
+          "who": "a",
+          "line": "townswoman-talk-6cb272"
+        },
+        {
+          "who": "b",
+          "line": "townswoman@b-talk-8bff91"
+        }
+      ]
+    },
+    {
+      "id": "team",
+      "a": "soldier",
+      "b": "townsman",
+      "turns": [
+        {
+          "who": "a",
+          "line": "soldier-talk-98d4e0"
+        },
+        {
+          "who": "b",
+          "line": "townsman-talk-00c2ae"
+        },
+        {
+          "who": "a",
+          "line": "soldier-talk-95ce51"
+        },
+        {
+          "who": "b",
+          "line": "townsman-talk-6bc22f"
+        }
+      ]
+    },
+    {
+      "id": "address",
+      "a": "irish_woman",
+      "b": "irish_man",
+      "turns": [
+        {
+          "who": "a",
+          "line": "irish_woman-talk-a7ccd4"
+        },
+        {
+          "who": "b",
+          "line": "irish_man-talk-347775"
+        },
+        {
+          "who": "a",
+          "line": "irish_woman-talk-059a7b"
+        },
+        {
+          "who": "b",
+          "line": "irish_man-talk-b8430b"
+        }
+      ]
+    },
+    {
+      "id": "string",
+      "a": "gent",
+      "b": "townsman",
+      "turns": [
+        {
+          "who": "a",
+          "line": "gent-talk-abbe4a"
+        },
+        {
+          "who": "b",
+          "line": "townsman-talk-011dcb"
+        },
+        {
+          "who": "a",
+          "line": "gent-talk-8e78fb"
+        },
+        {
+          "who": "b",
+          "line": "townsman-talk-1bead3"
+        }
+      ]
+    }
+  ],
   "people": {
     "a_l_osborn": "townsman",
     "abbot_8_g": "townsman//b",

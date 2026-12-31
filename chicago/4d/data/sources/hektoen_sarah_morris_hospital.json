@@ -1,0 +1,20 @@
+{
+  "id": "hektoen_sarah_morris_hospital",
+  "type": "photograph",
+  "citation": "Hektoen International, 'Michael Reese Hospital: Pediatrics', excerpts from Sarah Gordon, ed., All Our Lives: A Centennial History of Michael Reese Hospital and Medical Center, 1881-1981.",
+  "date": "1981",
+  "describes_date": "about 1913",
+  "url": "https://hekint.org/michael-reese-hospital-pediatrics/",
+  "locator": "The photograph reproduced from the book's p. 90 (Image-pg90): the hospital from its street corner.",
+  "tier": 4,
+  "rights_status": "check_required",
+  "asset_use": "cross_check",
+  "verified": true,
+  "note": "Read 2026-12-25 at 520 px. Rough pale brick on a stone base; the door and name on a cut corner; single sash; half-round iron balconies on the top floor and corner; a dentilled cornice under a high brick parapet. The text says it opened in 1913.",
+  "what_it_supplies": [
+    "The Sarah Morris Hospital's two street fronts."
+  ],
+  "what_it_does_not_supply": [
+    "The sides and rear, or the brick's colour."
+  ]
+}

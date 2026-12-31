@@ -1094,8 +1094,8 @@
           -5417.432
         ],
         [
-          2412.56,
-          -5434.085
+          2427.5,
+          -5428.56
         ]
       ],
       "width_m": 5.5
@@ -1344,8 +1344,8 @@
           -5479.615
         ],
         [
-          2431.77,
-          -5481.77
+          2431.546,
+          -5481.399
         ]
       ],
       "width_m": 8
@@ -1522,6 +1522,7 @@
         ]
       ]
     },
+    {"name": "Chrysler fountain court", "kind": "court", "polygon": [[2426.054, -5495.481], [2460.587, -5484.621], [2436.587, -5408.306], [2421.986, -5383.546], [2411.382, -5374.825], [2390.204, -5381.485]]},
     {
       "name": "Chrysler west gallery to Travel hall",
       "kind": "path",
@@ -1751,12 +1752,12 @@
       "kind": "promenade",
       "line": [
         [
-          2474.539,
-          -5695.555
+          2474.019,
+          -5695.043
         ],
         [
-          2479.133,
-          -5690.839
+          2478.938,
+          -5690.596
         ],
         [
           2484.264,
@@ -1819,84 +1820,84 @@
           -5705.446
         ],
         [
-          2566.38,
-          -5711.431
+          2566.5,
+          -5711.376
         ],
         [
-          2568.381,
-          -5717.703
+          2568.89,
+          -5717.539
         ],
         [
-          2569.609,
-          -5724.171
+          2570.559,
+          -5723.983
         ],
         [
-          2570.046,
-          -5730.74
+          2571.47,
+          -5730.63
         ],
         [
-          2569.685,
-          -5737.313
+          2571.591,
+          -5737.392
         ],
         [
-          2568.532,
-          -5743.795
+          2570.901,
+          -5744.18
         ],
         [
-          2566.604,
-          -5750.09
+          2569.387,
+          -5750.897
         ],
         [
-          2563.929,
-          -5756.106
+          2567.05,
+          -5757.44
         ],
         [
-          2560.546,
-          -5761.754
+          2563.901,
+          -5763.707
         ],
         [
-          2556.506,
-          -5766.951
+          2559.968,
+          -5769.59
         ],
         [
-          2551.866,
-          -5771.622
+          2555.29,
+          -5774.987
         ],
         [
-          2546.696,
-          -5775.698
+          2549.926,
+          -5779.795
         ],
         [
-          2541.071,
-          -5779.118
+          2543.948,
+          -5783.918
         ],
         [
-          2535.073,
-          -5781.834
+          2537.446,
+          -5787.269
         ],
         [
-          2528.791,
-          -5783.804
+          2530.523,
+          -5789.772
         ],
         [
-          2522.318,
-          -5785.001
+          2523.296,
+          -5791.369
         ],
         [
-          2515.747,
-          -5785.405
+          2515.892,
+          -5792.016
         ],
         [
-          2509.175,
-          -5785.013
+          2508.445,
+          -5791.692
         ],
         [
-          2502.699,
-          -5783.829
+          2501.092,
+          -5790.397
         ],
         [
-          2496.413,
-          -5781.87
+          2493.969,
+          -5788.15
         ]
       ],
       "width_m": 10,
@@ -2029,8 +2030,8 @@
       "kind": "promenade",
       "line": [
         [
-          2423.03,
-          -5556.46
+          2423.588,
+          -5556.279
         ],
         [
           2434.924,
@@ -2159,12 +2160,8 @@
       "kind": "terrace",
       "line": [
         [
-          2498.236,
-          -5780.02
-        ],
-        [
-          2495.558,
-          -5790.131
+          2497.0,
+          -5789.2
         ],
         [
           2505.908,
@@ -2214,8 +2211,8 @@
           -5995.03
         ],
         [
-          2575.935,
-          -5997.707
+          2571.23,
+          -5996.53
         ]
       ],
       "width_m": 5.5,
@@ -2976,6 +2973,7 @@
     "At the lane and the loop, pedestrian paths pass outside the stopped auto-liners and the loading rails. The 1933 guide establishes the service, but the parked vehicle positions and individual bends in the footways are inferred.",
     "On selected shore walks, garden paths and turning loops the lines record the survey tangents. The rounded joins use inferred radii capped by the available length and path width. The map does not fix exact curb radii.",
     "On images 4 and 5 the reconstructed paths to the exhibition houses, Maya Temple, motor exhibits and track displays use inferred curves between fixed endpoints. The exhibition terraces, viewing steps and Pageant audience aisles retain their surveyed corners.",
-    "The visitor stops at Home Planning Hall, General Motors, the Air Show and Travel and Transport leave 2.75 m to the facing wall. The visitor positions are inferred. The rounded paving at each end meets the terrace or the apron at the wall."
+    "The visitor stops at Home Planning Hall, General Motors, the Air Show, Chrysler and Travel and Transport leave 2.75 m to the facing wall. The visitor positions are inferred. The rounded paving at each end meets the terrace or the apron at the wall.",
+    "The paved court round the Chrysler fountain pool runs from the viewing terrace to the parasols on the east side, as the prints elmhurst_century_progress_prints_1933 (M79.11.66, M79.11.93, M79.11.64) show it. Its east and north edges are inferred."
   ]
 }

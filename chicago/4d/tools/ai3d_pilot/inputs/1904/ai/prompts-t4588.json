@@ -1,0 +1,18 @@
+{
+ "note": "T-4588 (stream 6, Kevin's 'Run all ten' card 2026-12-24): 1904 Prairie Avenue house pieces, new kinds for its rooms and redraws of the four that failed in T-4449 (umbrella stand drawn as a coat stand, washstand drawn as a vanity with taps, water closet faceted, wine bin out of memory). Reconstructed, not evidence. The washstand is drawn bare: the rooms set their own pitcher and basin on it.",
+ "template": "A single {what}, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+ "pieces": {
+  "center_table_d1904": "round quartersawn golden oak parlour centre table with a round top, a round lower shelf and four curved legs ending in brass claw-and-glass-ball feet",
+  "loveseat_d1904": "small two-seat parlour love seat, overstuffed and deep-buttoned, upholstered in rose-coloured velvet with a fringed skirt, short turned mahogany legs",
+  "footstool_d1904": "small low upholstered footstool, a square padded top in floral tapestry on four short turned mahogany legs",
+  "settee_d1904": "carved mahogany settee three seats wide, an open carved wooden back with a pierced splat, upholstered seat in dark red velvet, curved arms, short cabriole legs",
+  "hat_stand_d1904": "tall freestanding bentwood hat and coat stand, a single dark-stained central post with eight curved hooks branching at the top and four curved splayed feet at the bottom",
+  "rocking_chair_d1904": "golden oak pressed-back rocking chair, a tall spindle back with a carved crest rail, curved arms, a cane seat, on long curved wooden rockers",
+  "high_chair_d1904": "child's golden oak high chair with a spindle back, a wooden tray across the front, tall splayed legs joined by stretchers and a footrest",
+  "cradle_d1904": "wooden baby cradle painted white, a deep box with turned spindle sides and solid curved head and foot boards, on two curved rockers",
+  "umbrella_stand_d1904": "knee-high square oak umbrella stand, an open-topped box of four slatted oak sides on short feet with a metal drip pan inside, holding two black folded umbrellas and a walking stick",
+  "washstand_d1904": "quartersawn golden oak bedroom commode chest, a low cabinet with one long drawer over two panelled doors, brass pulls, a plain white marble slab top with a low white marble backsplash along the back edge, the top bare and empty",
+  "water_closet_d1904": "white glazed earthenware pedestal toilet with a plain rounded bowl and an oak seat with its lid raised, standing on the floor",
+  "wine_bin_d1904": "plain wooden cellar wine bin, an open-fronted pine case divided into nine large square compartments in three rows, each with a few dark wine bottles lying on their sides"
+ }
+}

@@ -1,0 +1,98 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Parkway elm and smoke studies</title>
+<style>body{background:#152932;color:white;font:16px system-ui;margin:20px}canvas{width:min(46vw,540px);display:block}section{display:flex;gap:12px}h2{font-size:17px}p{max-width:90vw}</style>
+<script type="importmap">{"imports":{"three":"../renderers/web/vendor/three-0.185.1/three.module.js"}}</script>
+<h1>Close elm and roof smoke</h1>
+<p>Existing on the left, trial on the right. Fixed seed, camera and lighting within each pair. The roof is a test wedge.</p>
+<script type="module">
+import * as T from 'three';
+import { buildTreeTemplate } from '../renderers/web/js/tree-model.js';
+import { createFireFx } from '../renderers/web/js/fort-fire.js';
+import { createUltra } from '../renderers/web/js/ultra.js';
+
+const renderer = new T.WebGLRenderer({ antialias:true, preserveDrawingBuffer:true });
+const camera = new T.PerspectiveCamera(40, 1.5, .05, 800);
+const gl = renderer.getContext();
+const results = [];
+const panel = (title) => {
+  const h = document.createElement('h2'), row = document.createElement('section');
+  h.textContent = title;
+  document.body.append(h,row);
+  return row;
+};
+const capture = (row, stats) => {
+  const out = document.createElement('canvas');
+  out.width = renderer.domElement.width;
+  out.height = renderer.domElement.height;
+  out.getContext('2d').drawImage(renderer.domElement,0,0);
+  row.append(out);
+  const error = gl.getError();
+  if (error) throw new Error('GL error ' + error);
+  results.push(stats);
+};
+function setup() {
+  const scene = new T.Scene();
+  scene.background = new T.Color(0xcad3db);
+  const key = new T.DirectionalLight(0xffefca, 2.5);
+  key.position.set(-7,5,2);
+  scene.add(key, new T.HemisphereLight(0xe3f5ff,0xffe0b0,1.15));
+  return scene;
+}
+renderer.setSize(720,480);
+const root = panel('01   American elm at the soil line');
+const loader = new T.TextureLoader();
+const [map,normalMap] = await Promise.all(['basecolor','normal'].map(kind =>
+  loader.loadAsync('../assets/textures/trees/bark_' + kind + '.webp')));
+map.colorSpace = T.SRGBColorSpace;
+const spec = {speciesId:'ulmus_americana', arch:'ulmus_americana_vase', form:'gallery', bark:0x4e4638,
+  h:[17,23], dbh:[.45,.70], spreadK:.85, boleK:.48, puffs:8, lean:.05};
+for (const roundedRoots of [false,true]) {
+  const scene = setup();
+  const { wood, leaves } = buildTreeTemplate(spec, 22, 'near',
+    {fullSprays:true, rootLimit:.39, roundedRoots});
+  const tree = new T.Mesh(wood, new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,map,normalMap,roughness:.94}));
+  tree.position.y = -.2;
+  const soil = new T.Mesh(new T.PlaneGeometry(90,90),new T.MeshStandardMaterial({color:0x847661}));
+  soil.rotation.x = -Math.PI/2;
+  scene.add(tree,soil);
+  camera.position.set(.72,.69,1.28);
+  camera.lookAt(0,.31,0);
+  renderer.render(scene,camera);
+  capture(root,{roundedRoots, faces:wood.index.count/3});
+  wood.dispose(); leaves.dispose(); tree.material.dispose(); soil.material.dispose(); soil.geometry.dispose();
+}
+for (const multisample of [false,true]) {
+  const row = panel('02   Smoke on a roof  /  '+(multisample?'4× MSAA':'single sample'));
+  for (const softSmoke of [false,true]) {
+    const scene = setup();
+    const roof = new T.Mesh(new T.BoxGeometry(15,.25,8),new T.MeshStandardMaterial({color:0x946752}));
+    roof.rotation.x = .42;
+    scene.add(roof);
+    camera.position.set(0,1.4,6);
+    camera.lookAt(0,.3,0);
+    const fx = createFireFx(scene, {softSmoke,windMps:0});
+    fx.smoke({x:0,y:-.45,z:0},{n:5, dark:.96,spread:.7,glow:.1,up:.1,size:2.8});
+    const ultra = createUltra(renderer,{multisample});
+    for (let i=0;i<5;i++) {
+      renderer.setSize(i<2?360:720,i<2?240:480);
+      fx.update(.2,camera);
+      ultra.begin();
+      renderer.render(scene,camera);
+      const calls = renderer.info.render.calls;
+      ultra.end(camera,0);
+      if (i===4) capture(row,{softSmoke,multisample,calls,smoke:fx.counts.smoke});
+    }
+    ultra.release(); fx.dispose(); roof.geometry.dispose(); roof.material.dispose();
+  }
+}
+for (const row of document.querySelectorAll('section')) {
+  const [a,b] = row.querySelectorAll('canvas');
+  if (a.toDataURL() === b.toDataURL()) throw new Error('Trial made no visible change');
+}
+for (const i of [2,4]) {
+  if (results[i].calls !== results[i+1].calls || results[i].smoke !== results[i+1].smoke)
+    throw new Error('Smoke changed the scene draw count or particle count');
+}
+window.study = results;
+</script>

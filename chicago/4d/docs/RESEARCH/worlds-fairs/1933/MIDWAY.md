@@ -2,11 +2,11 @@
 
 The [1933 Official Guide, p. 185](https://archive.org/details/officialguideboo00centu/page/n196/mode/1up) lists Charles J. Carter’s magic show. Its itinerary on [p. 218](https://archive.org/details/officialguideboo00centu/page/n231/mode/1up) gives the name Temple of Mystery. The [April Sanborn drawing, image 3](https://www.loc.gov/resource/g4104cm.g017901933/?sp=3) places Carter on Leif Eriksen Drive. Inspect the area around pixel 4478, 6292 on the original scan. The front is marked 18 feet and the back 24 feet. The model uses the traced perimeter with the change of roof height 6.2 m behind the frontage. The depth is an estimate.
 
-Compare [The Midway, first photograph](https://chicagology.com/centuryprogress/1933fair13/) with the view from 2234 m east, 4483 m south, facing 228° with a 10° upward tilt. For an isolated comparison use a 1.65 m eye and a 41° vertical field of view. In the picture, two standing figures flank the posters. Small masks sit just above the posters. A larger striped headdress divides the upper lettering and rises above the ribbed top of the wall. The two rows of signs, pointed trim, ticket window and projecting booth follow those relationships.
+Compare [The Midway, first photograph](https://chicagology.com/centuryprogress/1933fair13/) with the view from 2234 m east, 4483 m south, facing 228° with a 10° upward tilt. For an isolated comparison use a 1.65 m eye and a 41° vertical field of view. In the picture, two standing figures flank the posters. A dark winged emblem is painted on the wall just above each poster case, under a loose line drawing (until T-4593 the model had pale relief masks there; see [the street photograph again](#the-street-photograph-again-t-4593)). A larger striped headdress divides the upper lettering and rises above the ribbed top of the wall. The two rows of signs, pointed trim, ticket window and projecting booth follow those relationships.
 
 The camera distance, the 8.94 m scenic front, the 9.77 m crown and relief depths are estimates. The photograph does not establish colors or the date of exposure. Letter forms, the poster art and the sculpted faces are simplified. The entrance is a dark recess on a closed exterior. No interior or stage has been reconstructed.
 
-See also the [Dance Ship](DANCE-SHIP.md), the [village court](VILLAGE.md) and the [Lincoln Group](LINCOLN.md) along the drive.
+See also the [Dance Ship](DANCE-SHIP.md), the [miniature village court](VILLAGE.md), the [Belgian and Moroccan Villages](VILLAGES.md) and the [Lincoln Group](LINCOLN.md) along the drive.
 
 ## The show fronts at street level
 
@@ -33,6 +33,48 @@ For a close look at the windows, stand at E 2228.19 m, N −4493.18 m for Carter
 ### The backs of the shows (T-4436)
 
 No picture shows the service side of the Midway, so the backs and sides of the show buildings and of Carter's are framed out by inference (`dressBack` in `show-fronts-1933.js`). Vertical battens stand every 1.2 m (2.4 m on Light), with a girt at the plate and one at 2.6 m. Long, tall walls get a raking brace. Each back wall has a pair of stage doors with casings, a hood and a step, and two or three louvred vents high up. The stage doors use the district door atlas. These are reconstructions (liberty L-1933-show-backs-4436).
+
+**T-4624.** The Midway's west side does appear, small, in the [Koss panorama](https://www.loc.gov/pictures/item/2007663371/) (Library of Congress master, x 17,700–18,250, y 1,690–1,880). The camera fitted for the villages puts the comfort station's west wall at x 17,897 and it is seen at 17,919. The sheds beside the drive are painted pale on the side toward it and a middle tone at the ends, and have flat walls, small square windows and thin projecting eaves. Which roofs are Carter's and Ripley's cannot be settled at that size. The four shows' backs and sides now follow that general treatment: pale toward the drive, darker at the ends, a dark base, an eave and small square windows. A dressing-room lean-to stands behind Carter's, with packing cases and ash cans there and behind the Snake Show. The windows' number, the lean-to and the goods are reconstructed (L-1933-show-backs-4624).
+
+### The street photograph again (T-4593)
+
+A second pass over the [934 × 557 street photograph](https://kevinrhaas.github.io/chicago-images/fair-1933/files/midway.jpg) from the [fitted camera](#repeat-the-camera-comparison) found five things the model did not have, or had differently.
+
+| In the print | Pixels (from the top left) | In the walk now |
+| --- | --- | --- |
+| A dark winged emblem painted on Carter’s wall over the north poster case, and its pair over the south case behind the figure’s arm | x 821–866, y 197–220 | A flat painted emblem over each case: two pairs of wings about 1.3 m across, an upright body and a small disc. The pale relief masks that stood here are withdrawn; the print shows no relief. |
+| A loose line drawing between the emblem and THE GREAT | x 823–870, y 152–195 | Pen strokes in the places of the dark curves: an upright with two bars, a ring and two long curls. The subject cannot be read and none is claimed. |
+| Two framed boards at the right, one a head-and-shoulders portrait of a bald man | x 817–859 and 905–934, y 335–417 | Two boards on trestles, 0.76 by 1.44 m. Their feet fall about 41 px under the foot of Carter’s wall. At the fitted camera that puts them about 11 m out on the drive and 3 to 4.5 m beyond Carter’s north end, facing visitors coming from the north. |
+| A pale umbrella on a pole before the Snake Show, a pale box under it | canopy x 212–253, peak y 297; box x 219–227, y 340–357 | An umbrella 1.7 m across, peak 2.2 m, 3.7 m out from Wilson’s front toward its north end, with a box 1 m high. It appears under 30 FT in the print only because it stands out from the wall. |
+| White globes: one on Carter’s standard, two on Ripley’s piers | (785, 235); the piers | The same three globes, now drawn with 14 sides on Light and 20 on Full and shaded as round. |
+
+The emblem’s outline and colours, the boards’ distance (the crowd hides their feet in part), the sitter’s features, the second board beyond its pale ground and dark masses, the umbrella’s gores and what its stand sold are estimates (liberties L-1933-carter-emblems-4593 and L-1933-snake-show-umbrella-4593). Nothing new stands between the fitted camera and the points `node tools/test_show_detail_1933.mjs` samples. The boards and the umbrella are not walking limits.
+
+Still different from the print: the poster cases on Carter’s wall are about 1.2 m wide in the model and nearer 1.6 m in the print; the canes of the Snake Show are thinner and more ragged in the print; the print’s crowd is far denser than the walk’s.
+
+### Which signs light after dark (T-4593)
+
+No photograph of the Midway at night has been found ([NIGHT](NIGHT.md)), so each sign was read on the daylight prints for tubes, sockets or reflectors.
+
+| Sign | What the prints show | After dark |
+| --- | --- | --- |
+| BELIEVE IT OR NOT | Pale letters on a dark raised cabinet. No tubes resolved. | Lit since T-4444, as an estimate. Unchanged. |
+| ODDITORIUM | A row of about ten small dark fittings on the ledge just over the fascia (x 72–129, y 238–242), spaced like a marquee’s sign lamps. | The letters take a strong even light from above (L-1933-odditorium-sign-light-4593). The fittings stay dark. |
+| TEMPLE OF MYSTERY | White letters with regular dark marks. They may be lamp sockets or stencil breaks; the print cannot settle it. | Painted letters under the general wash. |
+| CARTER THE GREAT, A REAL TWO-HEADED BABY, GIANT 30 FT MONSTERS ALIVE | Painted or raised letters. No fittings. | Painted letters under the general wash. |
+| LINDY LOOP, BOZO | Painted boards in the [elevated view](https://kevinrhaas.github.io/chicago-images/fair-1933/files/midwaysouth.jpg). No bulbs can be made out on the boards at its scale. | Unchanged: only the bulbs already drawn on the two rides light. |
+| FLYING TURNS, the Cyclone | Not re-examined this round: the Library of Congress scans could not be opened. [CYCLONE](CYCLONE.md) records only rails and an open frame in the Koss panorama. | Unchanged: no bulb outline is drawn. |
+
+## The Hey Dey from the drive (T-4593)
+
+The April plan and the aerial card give the Hey Dey’s oval, its pale skirt, a dark ring of cars, a pale centre and two poles ([liberty L-1933-midway-rides-4423](../../../LIBERTIES.md)). No picture shows it from the ground. From the drive the first build read as a blank wall round a box. It is now drawn as a ride:
+
+- the skirt keeps its height and pale panels, framed with a red base board, a pale capping and a red bead, as the fence round Lindy Loop is framed in the [elevated Midway view](https://kevinrhaas.github.io/chicago-images/fair-1933/files/midwaysouth.jpg), with a hand rail on red posts;
+- it opens toward the drive for five steps that rise inside the oval, between two posts carrying a board lettered HEY DEY (the guide’s spelling, p. 218);
+- the centre is a low island with an eight-sided operator’s kiosk under a striped pointed roof;
+- the cars are round tubs with high backs.
+
+All of it is reconstructed (L-1933-heydey-front-4593). The entrance is in the middle of the long east side, straight ahead from the Go to stand (E 2221.25, N −4414.69, facing 254°). `node tools/test_midway_three_1933.mjs` now allows the ride 1,300 triangles on Light and 2,700 on Full (it uses 1,148 and 2,564; before, 414 and 690).
 
 ## Clif Wilson’s Snake Show
 

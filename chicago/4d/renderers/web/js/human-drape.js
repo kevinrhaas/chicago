@@ -28,6 +28,7 @@
  * not a measurement (liberty L-drape-3553).
  */
 import * as THREE from 'three';
+import { patternCut } from './human-pattern.js';
 
 /** Draped kinds, by material name. `ease` is the stand-off (metres) where nothing gathers or
  * covers it (`easeArm` over the arms, for full sleeves); `gather` names the openings drawn snug (collar, cuff, waist, knee); `ramp` is how
@@ -74,7 +75,12 @@ function bindPositions(mesh) {
 const indexOf = (g) => g.index ? g.index.array : Uint32Array.from({ length: g.attributes.position.count }, (_, i) => i);
 
 /** Weld several meshes into one graph of points (UV seams and pieces that meet become one point). */
-function weldMeshes(meshes) {
+// The body field and skin coverage use the first source vertex at each weld
+// and its neighbours, but never trace openings. Triangle casts need neither.
+// Keep the full graph for tailoring, including its exact edge insertion order.
+function weldMeshes(meshes, mode = 'full') {
+  const full = mode === 'full', field = mode === 'field';
+  const first = field ? [] : null;
   const parts = meshes.map((mesh) => ({ mesh, P: bindPositions(mesh), idx: indexOf(mesh.geometry) }));
   const keys = new Map(), P = [], members = [];
   for (const part of parts) {
@@ -83,20 +89,43 @@ function weldMeshes(meshes) {
       // Exact weld key: positions to 0.05 mm, packed into one number (51 bits).
       const k = ((Math.round(part.P[i * 3] * 2e4) + 65536) * 131072 + (Math.round(part.P[i * 3 + 1] * 2e4) + 65536)) * 131072 + (Math.round(part.P[i * 3 + 2] * 2e4) + 65536);
       let g = keys.get(k);
-      if (g === undefined) { g = P.length / 3; keys.set(k, g); P.push(part.P[i * 3], part.P[i * 3 + 1], part.P[i * 3 + 2]); members.push([]); }
-      part.group[i] = g; members[g].push([part, i]);
+      if (g === undefined) {
+        g = P.length / 3;
+        keys.set(k, g);
+        P.push(part.P[i * 3], part.P[i * 3 + 1], part.P[i * 3 + 2]);
+        if (full) members.push([]);
+        if (field) first.push(i);
+      }
+      part.group[i] = g;
+      if (full) members[g].push([part, i]);
     }
   }
-  const G = P.length / 3, nb = Array.from({ length: G }, () => new Set()), edgeCount = new Map(), tris = [];
+  const G = P.length / 3;
+  const points = { parts, P: Float64Array.from(P), G };
+  if (mode === 'points') return points;
+  const nb = full || field ? Array.from({ length: G }, () => new Set()) : null;
+  const edgeCount = full ? new Map() : null;
+  function link(x, y) {
+    nb[x].add(y); nb[y].add(x);
+    if (edgeCount) {
+      const k = x < y ? x * G + y : y * G + x;
+      edgeCount.set(k, (edgeCount.get(k) ?? 0) + 1);
+    }
+  }
+  const tris = [];
   for (const part of parts) for (let t = 0; t < part.idx.length; t += 3) {
     const a = part.group[part.idx[t]], b = part.group[part.idx[t + 1]], c = part.group[part.idx[t + 2]];
     if (a === b || b === c || a === c) continue;
     tris.push(a, b, c);
-    for (const [x, y] of [[a, b], [b, c], [c, a]]) { nb[x].add(y); nb[y].add(x); const k = x < y ? x * G + y : y * G + x; edgeCount.set(k, (edgeCount.get(k) ?? 0) + 1); }
+    if (nb) { link(a, b); link(b, c); link(c, a); }
   }
+  points.tris = Int32Array.from(tris);
+  if (!nb) return points;
+  points.nb = nb.map((s) => Int32Array.from(s));
+  if (field) return { ...points, first };
   const edgeNb = Array.from({ length: G }, () => []);
   for (const [k, c] of edgeCount) if (c === 1) { const x = Math.floor(k / G), y = k % G; edgeNb[x].push(y); edgeNb[y].push(x); }
-  return { parts, P: Float64Array.from(P), G, nb: nb.map((s) => Int32Array.from(s)), edgeNb, tris: Int32Array.from(tris), members };
+  return { ...points, edgeNb, members };
 }
 
 /** A dense box of cells over points (padded by `pad` cells), with items listed per cell (CSR). */
@@ -230,11 +259,11 @@ function graphNormals(P, tris, G) {
 const fields = new WeakMap();
 function* bodyFieldSteps(body) {
   const known = fields.get(body); if (known) return known;
-  const W = weldMeshes([body]), N = graphNormals(W.P, W.tris, W.G);
+  const W = weldMeshes([body], 'field'), N = graphNormals(W.P, W.tris, W.G);
   yield;
   const bone = new Int32Array(W.G), si = body.geometry.attributes.skinIndex, sw = body.geometry.attributes.skinWeight;
   for (let g = 0; g < W.G; g++) {
-    const [part, i] = W.members[g][0]; let best = -1, bw = -1;
+    const i = W.first[g]; let best = -1, bw = -1;
     for (let k = 0; k < 4; k++) { const w = sw.getComponent(i, k); if (w > bw) { bw = w; best = si.getComponent(i, k); } }
     bone[g] = best;
   }
@@ -526,7 +555,7 @@ export function* drapeGarmentsSteps(root) {
   // higher rank (a coat over a shirt) a ceiling; pieces of the same rank are left to each other.
   // A piece some people leave off is never a ceiling (the cloth under it must stand alone).
   const fixed = skinned.filter((m) => m !== body && !kindOf(m) && /^(garment|accessory)/.test(m.material?.name ?? '') && layerRank(m) > 0);
-  const fixedCasts = [1, 2, 3, 4].map((r) => { const ms = fixed.filter((m) => layerRank(m) === r && (r < 3 || !HIDEABLE.test(m.name))); if (!ms.length) return null; const W = weldMeshes(ms); return triangleGrid(W.P, W.tris, 0.03); });
+  const fixedCasts = [1, 2, 3, 4].map((r) => { const ms = fixed.filter((m) => layerRank(m) === r && (r < 3 || !HIDEABLE.test(m.name))); if (!ms.length) return null; const W = weldMeshes(ms, 'surface'); return triangleGrid(W.P, W.tris, 0.03); });
   const doneCasts = [];
   // Under layers: the outermost one met (the floor is over all of them); over layers: the nearest.
   const outermost = (casts) => casts.length ? (ox, oy, oz, dx, dy, dz, far) => { let best = -Infinity; for (const c of casts) { const d = c(ox, oy, oz, dx, dy, dz, far); if (Number.isFinite(d) && d > best) best = d; } return best > -Infinity ? best : Infinity; } : null;
@@ -549,13 +578,55 @@ export function* drapeGarmentsSteps(root) {
         over: nearest([...laterCasts.filter((o) => o.layer > 2).map((o) => o.cast), ...fixedCasts.filter((c, k) => c && k + 1 > 2)]),
       };
     }
-    yield* drapeOne(grp.W, grp.kind, B, underCast, overCast, outside);
-    writeBack(grp.W, graphNormals(grp.W.shadeP ?? grp.W.P, grp.W.tris, grp.W.G));
+    // T-3553: cloth cut to a pattern hangs already. It keeps its place among the layers (the passes
+    // after this one go by what is draped) and its shape.
+    if (!grp.meshes.every(patternCut)) {
+      yield* drapeOne(grp.W, grp.kind, B, underCast, overCast, outside);
+      writeBack(grp.W, graphNormals(grp.W.shadeP ?? grp.W.P, grp.W.tris, grp.W.G));
+    }
     doneCasts.push(triangleGrid(grp.W.P, grp.W.tris, 0.03));
     report.draped.push({ kind: grp.kind.kind, material: grp.meshes[0].material.name, meshes: grp.meshes.map((m) => m.name), points: grp.W.G });
   }
   root.userData.chicagoDrape = report;
   return report;
+}
+
+/**
+ * T-4633: a body some wear without its shirt (the Wild West's bare-chested Lakota racers,
+ * wild-west-show-1893.js). The shirt stays cover for everyone who wears it; the skin only it
+ * covered is kept beside the body (cullHiddenSteps) and drawn on the few who leave it off
+ * (bareSkin), so a shirt taken off does not leave a hole where the chest and arms were.
+ */
+export const BARE = Object.freeze({ body: /^potawatomi_man_1812_body_0_lod\d+$/, piece: /_(trade_shirt|trade_shirt_skirt)_lod\d+$/,
+  pieces: Object.freeze(['trade_shirt', 'trade_shirt_skirt']) });
+const bared = new WeakMap();
+/** Draw the skin under a shirt this person leaves off: each skin mesh of `scene` whose source
+ * (`sources.get(mesh)`, else its own geometry) keeps such skin, where `hide` names every piece
+ * that covered it. The body's attributes are shared, only the index is its own. Returns the count. */
+export function bareSkin(scene, sources, hide) {
+  if (!scene || !Array.isArray(hide) || !hide.length) return 0;
+  let n = 0;
+  scene.traverse((m) => {
+    if (!m.isSkinnedMesh || m.material?.name !== 'skin' || !m.geometry?.index) return;
+    const bare = sources?.get(m)?.userData?.chicagoBare ?? m.geometry.userData?.chicagoBare;
+    if (!bare?.index?.length || !bare.pieces.every((p) => hide.includes(p))) return;
+    const old = m.geometry;
+    let g = bared.get(old);
+    if (!g) {
+      g = new THREE.BufferGeometry();
+      for (const [name, a] of Object.entries(old.attributes)) g.setAttribute(name, a);
+      g.morphAttributes = old.morphAttributes; g.morphTargetsRelative = old.morphTargetsRelative;
+      const was = old.index.array, Arr = was.constructor, index = new Arr(was.length + bare.index.length);
+      index.set(was); index.set(bare.index, was.length);
+      g.setIndex(new THREE.BufferAttribute(index, 1));
+      g.boundingBox = old.boundingBox; g.boundingSphere = old.boundingSphere;
+      g.userData = { ...old.userData, chicagoBareWorn: true };
+      bared.set(old, g);
+      old.addEventListener('dispose', () => { bared.delete(old); g.dispose(); });
+    }
+    m.geometry = g; n++;
+  });
+  return n;
 }
 
 /** Pieces some people leave off (the `hide` lists of data/humans/variation and the looks):
@@ -583,6 +654,44 @@ export const COVERED_M = 0.08, LIFT_M = 0.0006, CONE_DEG = 50, CONE_N = 6, MARGI
  * skin kept there came through it as the arms swung (T-3553, 2026-11-29: once laid flat, a
  * working man's braces no longer hid it). */
 export const TIGHT_M = 0.03, TIGHT_CONE_DEG = 20;
+/** People H25 (T-4310): the skin of the arm, and of the body round the pit, under a sleeve. A
+ * coat stands 4 to 8 cm off the body's shoulder and upper arm (its own shoulder, cut and padded),
+ * further than COVERED_M and far wider than the cone; where a sleeve joins the body the cone's
+ * rays leave into the garment's own hollow; and the skin of the pit's hollow faces along the
+ * sleeve, so its normal runs down the inside of it and meets nothing. All of that skin was kept,
+ * and it is weighted to the arm alone where the cloth over it shares the chest, so as an arm
+ * swung forward or lifted it came out through the cloth behind the pit and on the shoulder (Philip
+ * Peck's tailcoat at a walk, the 1904 boys' jackets, Mattie Williamson's bodice standing still;
+ * tools/qa_human_underarm_raise.mjs). So a point of the skin from the shoulder joint to `past`
+ * beyond the elbow, and no nearer than `cuff` to the sleeve's end, that has `arm` or more of its
+ * weight on the arm, or lies within `pit` of the joint at its height or under it, is also covered
+ * when its normal alone meets that sleeve's piece within `cover`, or when the piece shuts it in:
+ * `shut` or more of the fourteen directions AROUND meet it within `across`. Lengths are scaled by
+ * the shoulders' width; a sleeve is a piece's points weighted `sleeve` or more to the arm, and its
+ * end the furthest of them from the shoulder joint. The neck and the chest in an open front are
+ * neither on the arm nor shut in, a short sleeve's arm and every cuff are past its reach, and all
+ * keep the rule above; the margin still keeps a band under every edge. Looking straight down a
+ * loose sleeve from the hand, the forearm now ends inside it and the sleeve's own inside shows. */
+export const SHOULDER = Object.freeze({ past: 0.08, cuff: 0.08, arm: 0.1, pit: 0.2, cover: 0.25, across: 0.6, shut: 12, sleeve: 0.5 });
+/** The six axes and eight diagonals: the directions a point is tried in to see whether cloth shuts it in. */
+const AROUND = Object.freeze([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1],
+  ...[-1, 1].flatMap((x) => [-1, 1].flatMap((y) => [-1, 1].map((z) => [x / Math.sqrt(3), y / Math.sqrt(3), z / Math.sqrt(3)])))]);
+const ARM_BONE = /^(upperarm|lowerarm|hand)_[lr]$/;
+const ADULT_SHOULDERS_M = 0.4;
+/** How far a piece's sleeves reach from each shoulder joint at bind: [left, right] (0: no sleeve). */
+function sleeveEnds(mesh, P, JL, JR) {
+  const si = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.skinWeight, bones = mesh.skeleton?.bones;
+  if (!si || !sw || !bones) return [0, 0];
+  const arm = bones.map((b) => ARM_BONE.test(b.name)); let l = 0, r = 0;
+  for (let i = 0; i < sw.count; i++) {
+    let w = 0; for (let q = 0; q < 4; q++) if (arm[si.getComponent(i, q)]) w += sw.getComponent(i, q);
+    if (w < SHOULDER.sleeve) continue;
+    const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2];
+    const dl = (x - JL.x) ** 2 + (y - JL.y) ** 2 + (z - JL.z) ** 2, dr = (x - JR.x) ** 2 + (y - JR.y) ** 2 + (z - JR.z) ** 2;
+    if (dl < dr) l = Math.max(l, dl); else r = Math.max(r, dr);
+  }
+  return [Math.sqrt(l), Math.sqrt(r)];
+}
 /** Which pieces may cover which: a mesh is covered only by a piece of a higher rank (skin under
  * shirts, shirts under trousers and braces, those under waistcoats, waistcoats under coats,
  * aprons, belts and wraps). Read from the piece's own name first (an 1812 coat is cut from a
@@ -642,10 +751,12 @@ export function* cullHiddenSteps(root) {
       for (const i of goredSkirt.geometry.index.array) hem = Math.min(hem, cloth[i * 3 + 1]);
       kneeCut = Math.max(kneeCut, hem + 0.05);
     }
+    // What of this mesh lies under `others` (T-4633: asked twice of a body some wear bare, BARE).
+    const coverOf = function* (others) {
     for (const c of others) if (!casts.has(c)) casts.set(c, castOf(c));
     const hit = (x, y, z, dx, dy, dz, reach) => { for (const c of others) if (Number.isFinite(casts.get(c)(x, y, z, dx, dy, dz, reach))) return true; return false; };
     yield;
-    const W = weldMeshes([mesh]), N = graphNormals(W.P, W.tris, W.G), covered = new Uint8Array(W.G);
+    const W = weldMeshes([mesh], 'field'), N = graphNormals(W.P, W.tris, W.G), covered = new Uint8Array(W.G);
     yield;
     for (let g = 0; g < W.G; g++) {
       if ((g & 511) === 511) yield;
@@ -671,8 +782,41 @@ export function* cullHiddenSteps(root) {
       }
       covered[g] = all ? 1 : 0;
     }
+    // The skin of each arm under a sleeve (SHOULDER).
+    const sk = mesh.skeleton, jointAt = (n) => { const k = sk?.bones.findIndex((b) => b.name === n) ?? -1; return k < 0 ? null : new THREE.Vector3().setFromMatrixPosition(sk.boneInverses[k].clone().invert()); };
+    const JL = skin ? jointAt('upperarm_l') : null, JR = JL && jointAt('upperarm_r'), EL = JR && jointAt('lowerarm_l'), ER = EL && jointAt('lowerarm_r');
+    if (ER) {
+      yield;
+      const scale = JL.distanceTo(JR) / ADULT_SHOULDERS_M, cover = SHOULDER.cover * scale, pit = SHOULDER.pit * scale, across = SHOULDER.across * scale;
+      const elbow = [JL.distanceTo(EL) + SHOULDER.past * scale, JR.distanceTo(ER) + SHOULDER.past * scale];
+      // Each piece's reach down either arm: to past the elbow, or short of its own sleeve's end.
+      const sleeves = others.map((c) => { const ends = sleeveEnds(c, bind.get(c), JL, JR); return { cast: casts.get(c), reach: [0, 1].map((k) => Math.min(elbow[k], ends[k] - SHOULDER.cuff * scale)) }; })
+        .filter((c) => c.reach[0] > 0 || c.reach[1] > 0);
+      const si = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.skinWeight, armBone = sk.bones.map((b) => ARM_BONE.test(b.name));
+      const p = new THREE.Vector3();
+      if (sleeves.length) for (let g = 0; g < W.G; g++) {
+        if (covered[g]) continue;
+        p.fromArray(W.P, g * 3);
+        const dl = p.distanceTo(JL), dr = p.distanceTo(JR), k = dl < dr ? 0 : 1, far = k ? dr : dl;
+        if (far > elbow[k]) continue;
+        const i = W.first[g];
+        let arm = 0; for (let q = 0; q < 4; q++) if (armBone[si.getComponent(i, q)]) arm += sw.getComponent(i, q);
+        // The arm itself, or the body's side, back and chest round the pit (at the joint's height or under it).
+        if (arm < SHOULDER.arm && !(far <= pit && p.y <= (k ? JR.y : JL.y))) continue;
+        const mine = sleeves.filter((c) => far <= c.reach[k]);
+        if (!mine.length) continue;
+        const meets = (dx, dy, dz, reach) => mine.some((c) => Number.isFinite(c.cast(p.x + dx * LIFT_M, p.y + dy * LIFT_M, p.z + dz * LIFT_M, dx, dy, dz, reach)));
+        // Under the sleeve's piece along its own normal, or shut in by it: the pit's hollow faces along
+        // the sleeve, and its normal runs down the inside of it and meets nothing.
+        if (meets(N[g * 3], N[g * 3 + 1], N[g * 3 + 2], cover)) { covered[g] = 1; continue; }
+        let n = 0; for (const d of AROUND) if (meets(d[0], d[1], d[2], across)) n++;
+        if (n >= SHOULDER.shut) covered[g] = 1;
+      }
+    }
     const seeds = []; for (let g = 0; g < W.G; g++) if (!covered[g]) seeds.push(g);
-    const D = distanceFrom(W, seeds);
+    return { W, covered, D: distanceFrom(W, seeds) };
+    };
+    const { W, covered, D } = yield* coverOf(others);
     const part = W.parts[0], idx = mesh.geometry.index.array, out = [];
     // a waistcoat under a coat at the far levels keeps no margin: its coarse faces, kept in a
     // band under the coat's edge, came through the coat as patches (T-3553 round 7)
@@ -694,6 +838,19 @@ export function* cullHiddenSteps(root) {
       out.push(idx[t], idx[t + 1], idx[t + 2]);
     }
     if (out.length === idx.length) continue;
+    // T-4633: the skin this body keeps when its shirt is left off (BARE): what only the shirt
+    // covered, as plain numbers so the cloth worker's delta carries them (bareSkin lays them on).
+    const off = skin && BARE.body.test(mesh.name) ? others.filter((c) => BARE.piece.test(c.name)) : [];
+    if (off.length) {
+      const B = yield* coverOf(others.filter((c) => !off.includes(c)));
+      const group = B.W.parts[0].group, goneBare = (g) => B.covered[g] && B.D[g] > margin, extra = [];
+      for (let t = 0; t < idx.length; t += 3) {
+        const a = idx[t], b = idx[t + 1], c = idx[t + 2];
+        if (!(gone(part.group[a]) && gone(part.group[b]) && gone(part.group[c]))) continue;
+        if (!(goneBare(group[a]) && goneBare(group[b]) && goneBare(group[c]))) extra.push(a, b, c);
+      }
+      if (extra.length) mesh.geometry.userData.chicagoBare = { pieces: BARE.pieces.slice(), index: extra };
+    }
     const Arr = idx.constructor; mesh.geometry.setIndex(new THREE.BufferAttribute(new Arr(out), 1));
     casts.delete(mesh);   // cover from here on counts only its kept triangles
     report.culled.push({ mesh: mesh.name, before: idx.length / 3, after: out.length / 3 });
@@ -717,7 +874,7 @@ export function* settleOnBodySteps(root) {
   const B = bodyField(body), W0 = B, N0 = B.N, near = B.near;
   for (const mesh of draped) {
     yield;
-    const W = weldMeshes([mesh]); let moved = 0;
+    const W = weldMeshes([mesh], 'points'); let moved = 0;
     for (let g = 0; g < W.G; g++) {
       const a = Math.max(0, near(W.P[g * 3], W.P[g * 3 + 1], W.P[g * 3 + 2])) * 3;
       const off = (W.P[g * 3] - W0.P[a]) * N0[a] + (W.P[g * 3 + 1] - W0.P[a + 1]) * N0[a + 1] + (W.P[g * 3 + 2] - W0.P[a + 2]) * N0[a + 2];
@@ -754,6 +911,7 @@ export const SEWN_M = 0.015, SEWN_FADE_M = 0.03, SEWN_SPREAD_M = 0.025;
 const bindsUnder = (m) => {
   const r = layerRank(m);
   if (!(r >= 1 && r < 4)) return false;
+  if (patternCut(m) && r === 2) return false;   // T-3553: a cut pair's seat goes with the legs, not with a coat's tails (seated, it was pulled down with them)
   if (kindOf(m)) return true;
   if (!/^(garment_(upper|lower|outer)|accessory)__/.test(m.material?.name ?? '')) return false;
   return +(/_lod(\d+)$/.exec(m.name ?? '')?.[1] ?? 0) >= BIND_ALL_LOD;

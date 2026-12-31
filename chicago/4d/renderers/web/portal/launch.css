@@ -73,6 +73,7 @@ body[data-selected=""] .hero-year{font-size:calc(var(--hy) * .6);letter-spacing:
 .check-log span{color:color-mix(in srgb,var(--screen-ink) 65%,transparent);letter-spacing:.08em;font-size:11px;padding-top:1px}
 .check-log b{font-weight:400;overflow-wrap:anywhere}
 .check-log li.warn b{color:var(--lamp)}
+.check-meter[hidden]{display:none}
 .check-meter{display:grid;grid-template-columns:repeat(20,1fr);gap:3px;margin:12px 0 4px;height:12px}
 .check-meter i{background:color-mix(in srgb,var(--screen-ink) 14%,transparent);border-radius:1px;transition:background .2s}
 .check-meter i.on{background:var(--screen-ink);box-shadow:0 0 6px color-mix(in srgb,var(--screen-ink) 60%,transparent)}
@@ -150,8 +151,8 @@ body[data-selected=""] .hero-year{font-size:calc(var(--hy) * .6);letter-spacing:
 :is(.year-tile.is-selected,.year-tile:has(:focus-visible)) .tile-depart{opacity:1;visibility:visible;transform:none;transition:opacity .3s ease .05s,transform .35s var(--ease-machine),visibility 0s}
 :is(.year-tile.is-selected,.year-tile:has(:focus-visible)) .tile-body{transform:translateY(calc(-1 * var(--depart-h, 104px)))}
 :is(.year-tile.is-selected,.year-tile:has(:focus-visible)) .tile-marker{opacity:0}
-.year-tile[data-state="IN DEVELOPMENT"]{--depart-h:54px}
-.year-tile[data-state="IN DEVELOPMENT"] .tile-marker{opacity:1}
+/* The fair tiles have just one action and need one row of space. */
+.year-tile[data-local-only]{--depart-h:54px}
 :is(.year-tile.is-selected,.year-tile:has(:focus-visible)) .tile-plate::before{opacity:1}
 :is(.year-tile.is-selected,.year-tile:has(:focus-visible)) .tile-plate img{transform:scale(1.04)}
 @media (hover:hover){.year-tile:hover{transform:translateY(-3px);border-color:var(--ink-dim)}.year-tile.is-selected:hover{border-color:var(--accent)}}
@@ -254,7 +255,7 @@ body[data-selected=""] .hero-year{font-size:calc(var(--hy) * .6);letter-spacing:
 .preview-btn:disabled{cursor:default;opacity:.6}
 .preview-acts .depart{width:auto;min-width:220px}
 .early-cloud{display:contents}
-.preview-acts .depart[hidden]{display:none}
+.preview-acts .depart[hidden]{display:none!important}
 .preview-strip[data-mode="waiting"] #preview-ask{cursor:default;opacity:.85}
 .preview-note{grid-column:1/-1;margin:0;font:400 12px/1.4 var(--font-body);color:var(--screen-ink)}
 .preview-note:empty{display:none}

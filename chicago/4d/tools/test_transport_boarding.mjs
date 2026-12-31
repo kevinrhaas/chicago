@@ -339,6 +339,11 @@ console.log('transport boarding: all six driven rows carry a measured passenger 
   const house = (e, n) => e < -1 && e > -20;   // a wall along the west side of the road
   const stand = boardStand({ actor, row: brougham, blockedAt: house });
   assert(stand && stand.e > 0, 'the visitor gets down on the open side');
+  // Kevin, 2026-12-25: "you should always be able to exit": nowhere beside the team, the nearest ground there is
+  {
+    const seat = actor.seat(), far = boardStand({ actor, row: brougham, blockedAt: e => e < seat.e + 90 });
+    assert.ok(far?.far && far.e >= seat.e + 90 && Math.hypot(far.e - seat.e, far.n - seat.n) < 100, 'the nearest ground, 90 m off');
+  }
   assert.equal(boardStand({ actor, row: brougham, blockedAt: () => true }), null, 'nowhere to stand: null, never a stand in a wall');
   console.log('transport boarding: get down from a round resumes it, the stand clears its road and is never in a building PASS');
 }

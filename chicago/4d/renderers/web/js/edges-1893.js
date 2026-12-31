@@ -7,6 +7,7 @@
  * docs/RESEARCH/worlds-fairs/1893/EDGES.md. */
 import * as THREE from 'three';
 import {paintedOnce} from './canvas-release.js';
+import {collectionPost,ticketHouse} from './street-admissions-1893.js';
 import {EDGES_1893 as EDGES} from './edges-1893-data.js';
 
 const directory='official_directory_columbian_1893', report='higinbotham_1898_fair_report',
@@ -365,7 +366,10 @@ export async function edges1893(ground,confidence,detail,taken=[]) {
     const a=on,b=-oe,W=(x,y)=>[ge+x*a-y*b,gn+x*b+y*a];
     const h=ground(ge,gn), K=kit();
     K.frame(ge,gn,h,a,b); SS.frame(ge,gn,h,a,b);
-    const span=gate.span, D=3.2, eave=3.0, cream=0xe7dcc2, glaze=0x46525a, roof=0x4c5249, wood=0x6b5844;
+    // The slide shows the sheds and booths painted light throughout, roofs
+    // included: broad low hips with wide eaves and a small monitor, a base
+    // of sunk panels, and a glazed band cut into lights by slim posts.
+    const span=gate.span, D=3.2, eave=3.0, cream=0xe7dcc2, glaze=0x56646a, roof=0xd3ccb9, wood=0x6b5844;
     const box=(x,y,w,d)=>[W(x-w/2,y-d/2),W(x+w/2,y-d/2),W(x+w/2,y+d/2),W(x-w/2,y+d/2)];
     // Paneled end walls with a glazed band.
     for(const s of [-1,1]) {
@@ -373,6 +377,9 @@ export async function edges1893(ground,confidence,detail,taken=[]) {
       K.block(x,0,0,.3,D,1.1,cream);
       K.block(x,0,1.1,.26,D-.1,1.6,glaze);
       K.block(x,0,2.7,.3,D,.3,cream);
+      // The band is lights between posts, as the booths' are.
+      for(const t of light?[-1.52,0,1.52]:[-1.52,-.76,0,.76,1.52]) K.block(x,t,1.1,.32,Math.abs(t)>1?.16:.07,1.6,cream);
+      if(!light) K.block(x,0,2.12,.32,D,.06,cream);
       footprints.push({id:gate.id+':end:'+s,pts:box(x,0,.4,D),top:h+eave});
     }
     // Roof, fascia and lantern.
@@ -390,14 +397,7 @@ export async function edges1893(ground,confidence,detail,taken=[]) {
       // Reconstructed open position. Mount the ticket slot and released
       // arm on the divider, leaving the 80 cm lane clear in both tiers.
       if(!exit) {
-        const iron=0x3d3d3a, brass=0xa5844c;
-        K.block(x,0,0,.1,.16,1.16,iron);
-        K.block(x,-.35,1.03,.045,.7,.045,brass);
-        if(!light) {
-          K.block(x,0,1.16,.105,.17,.025,brass);
-          K.block(x,0,1.185,.018,.11,.003,0x1f2428);
-          K.block(x,-.69,1.02,.065,.04,.065,iron);
-        }
+        collectionPost(K,x,gate.id==='gate_60th'&&i===gate.turnstiles-1,light);
       } else if(!light) {
         // Exit leaf swung back against its own rail.
         for(const z of [.15,1]) K.bar([x+.07,-.2,z],[x+.07,-1.2,z],.05,wood);
@@ -413,19 +413,11 @@ export async function edges1893(ground,confidence,detail,taken=[]) {
     for(let b=0;b<gate.booths;b++) {
       // Booths stand either side of a clear way in to the lanes.
       const side=b%2?1:-1, k=Math.floor(b/2), bx=side*(2.9+1.25+k*3.0), by=D/2+1.7;
-      K.block(bx,by,0,2.4,2.4,1.1,cream);
-      K.block(bx,by,1.1,2.3,2.3,1.2,glaze);
-      K.block(bx,by,2.3,2.5,2.5,.25,cream);
-      K.hip(bx,by,2.55,2.5,2.5,.85,roof,.2);
-      if(!light) {
-        K.block(bx,by+1.21,1.15,1.1,.02,.6,0x1f2428);   // the window
-        K.block(bx,by+1.3,1.0,1.3,.25,.06,cream);        // the sill
-        K.block(bx,by,3.35,.32,.32,.32,cream); K.block(bx,by,3.67,.05,.05,.4,0x3a3a36);
-      }
-      sign(SS,'TICKETS',bx,by+1.27,2.3-.02,1.6,.22);
+      ticketHouse(K,bx,by,b<gate.windows-gate.booths,light);
+      sign(SS,'TICKETS',bx,by+1.227,2.304,1.4,.176);
       footprints.push({id:gate.id+':booth:'+b,pts:box(bx,by,2.5,2.5),top:h+3.4});
     }
-    const note=`${gate.label}: ${gate.turnstiles} turnstile${gate.turnstiles>1?'s':''}, ${gate.booths} ticket booth${gate.booths>1?'s':''}, ${gate.windows} ticket window${gate.windows>1?'s':''} and ${gate.exits} exit gate${gate.exits>1?'s':''}, as the Official Directory tabulates the ${gate.group} entrances. The Report of the President places it. The turnstiles were released by a ticket dropped into a slot. The open arms and exit leaves along the lane dividers are reconstructed. The shed, booths and lettering follow a lantern slide of the 60th Street entrance; their sizes, colours and exact place along the fence are estimates.`;
+    const note=`${gate.label}: ${gate.turnstiles} turnstile${gate.turnstiles>1?'s':''}, ${gate.booths} ticket booth${gate.booths>1?'s':''}, ${gate.windows} ticket window${gate.windows>1?'s':''} and ${gate.exits} exit gate${gate.exits>1?'s':''}, as the Official Directory tabulates the ${gate.group} entrances. The Report of the President places it. Sellers received boxes of day tickets and books for recording their numbers. Takers collected tickets at the turnstiles, which counted admissions. ${gate.id==='gate_60th'?'Look for an open pass book at the last turnstile before the exits. The holder kept the photograph and gave up a dated coupon. Its placement here is illustrative. ':''}A lantern slide shows the booths at 60th Street. Their use elsewhere, the colours, lettering, equipment, lane arrangements and open exits are estimates.`;
     add(K.geometry(),material(confidence,{roughness:.75}),'gate:'+gate.id,record(gate.id,gate.label,note,[directory,report,gatePhoto,rand]));
   }
   // The Terminal yard's tracks pass the south fence through a wide gate.

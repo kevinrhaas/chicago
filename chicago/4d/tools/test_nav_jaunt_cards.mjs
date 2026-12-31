@@ -129,7 +129,7 @@ assert(/Prairie Walk/.test(text) && /Walk the avenue\./.test(text) && /3 stops/.
   const groot = document.createElement('div');
   createJauntMenu({ root: groot, estimate: () => ({ seconds: 600 }), onStart: () => true, onPreview: () => {}, choice }).show(graded);
   const row = groot.querySelectorAll('.jaunt-grades')[0];
-  assert(row && !row.hidden, 'a grade row when the jaunts have more than one band');
+  assert(row?.hidden, 'no grade row in the default Jaunts list');
   const pills = row.querySelectorAll('.jaunt-grade-pill');
   // T-3629: Any, then the bands present, youngest first; one card per jaunt. The owner,
   // 2026-11-17: the row is "Your age", each pill the age band its grade band stands for.
@@ -140,8 +140,10 @@ assert(/Prairie Walk/.test(text) && /Walk the avenue\./.test(text) && /3 stops/.
   const shown = () => groot.querySelectorAll('.jaunt-card').map((c) => c.dataset.jaunt);
   assert.deepEqual(shown(), ['tour', 'style'], 'no grade picked: each jaunt once, as first told');
   const tags = (id) => groot.querySelectorAll('.jaunt-card').find((c) => c.dataset.jaunt === id).querySelectorAll('.jaunt-grade').map((t) => t.textContent);
-  assert.deepEqual(tags('tour'), ['Grades 6–8', 'Ages 11–13'], 'each card: its age band next to its grade level');
-  pills[1].click();
+  assert.deepEqual(tags('tour'), [], 'a single-edition outing stays free of school labels');
+  assert.equal(groot.querySelectorAll('.jaunt-tellings').length, 0);
+  choice.set(['8-10']);
+  assert.ok(!row.hidden, 'the optional editions remain available through Settings');
   assert.deepEqual(shown(), ['tour-young', 'style'], 'Ages 8–10: the 3–5 telling, and a jaunt with no 3–5 telling stays');
   assert.equal(pills[1].getAttribute('aria-pressed'), 'true');
   assert.deepEqual(choice.get(), ['8-10'], 'the pill is the reader\'s age: Settings sees it');
@@ -189,9 +191,10 @@ assert(/Prairie Walk/.test(text) && /Walk the avenue\./.test(text) && /3 stops/.
   // graphic content"): with no age picked, each jaunt is listed in its full (M) telling.
   assert.deepEqual(ashown(), ['tour-adults', 'style'], 'one card per jaunt: no age picked lists the full (M) telling');
   assert.equal(aroot.querySelectorAll('.jaunt-adults')[0].textContent, 'Adult', 'marked Adult, not 18+');
-  apills[2].click();
+  achoice.set(['11-13']);
   assert.deepEqual(ashown(), ['tour', 'style'], 'an age pill leaves the full telling out');
-  apills[2].click(); apills[4].click();
+  achoice.set(['18+']);
+  assert.ok(aroot.querySelectorAll('.jaunt-grades')[0].hidden);
   assert.deepEqual(ashown(), ['tour-adults', 'style'], 'the 18+ pill plays each jaunt\'s 18+ telling where it has one, the rest as first told');
   const gcard = aroot.querySelectorAll('.jaunt-card').find((c) => c.dataset.jaunt === 'tour-adults');
   assert.equal(gcard.querySelectorAll('.jaunt-adults').length, 1, 'its M tag');
@@ -332,7 +335,7 @@ console.log('test_nav_jaunt_cards: credited plates of the stops or none, keepsak
   const voiced = listed('../data/narration/voices.json'), scored = listed('../data/music/jaunts.json');
   assert.deepEqual(LISTENS.map((l) => l.id), ['narrated', 'music']);
   let narrated = 0;
-  for (const y of ['1812', '1835', '1871', '1904']) {
+  for (const y of ['1812', '1835', '1871', '1893', '1893_downtown', '1904', '1933']) {
     const all = JSON.parse(readFileSync(new URL(`../data/sidecars/${y}/jaunts/catalog.json`, import.meta.url), 'utf8')).jaunts;
     for (const r of all) {
       assert.equal(r.narrated === true, voiced.has(r.id), `${y}: ${r.id} is narrated exactly when voices.json lists it`);
@@ -420,4 +423,10 @@ console.log('test_nav_jaunt_cards: credited plates of the stops or none, keepsak
     assert(picks.has(list[0].id), `${y}: the list's first row is a Start here pick`);
   }
   console.log('test_nav_jaunt_cards: Start here leads each year, from the ranking it already has');
+}
+
+for (const rights of ['pending — permission requested', 'unknown', 'copyright — link only']) {
+  const copy = { ...doc.by_structure.glessner_house[0], rights, reference_copy: true };
+  assert.equal(plateFor({ ...doc, by_structure: { test: [copy] } }, ['test']), null,
+    'A credited display copy cannot be promoted to a cover');
 }

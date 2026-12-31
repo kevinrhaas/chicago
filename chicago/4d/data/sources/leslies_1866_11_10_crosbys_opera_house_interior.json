@@ -13,10 +13,11 @@
   "rights_note": "Published 1866 in the United States; public domain. The scan is Dickinson College's and is not committed; nothing traced or sampled.",
   "asset_use": "cross_check",
   "verified": true,
-  "access_notes": "Read 2026-12-08 (T-4058): the House Divided catalogue page for the scan, which gives the paper, date, page and original caption quoted here. The engraving was not measured.",
+  "access_notes": "Read 2026-12-08 (T-4058): the House Divided catalogue page for the scan, which gives the paper, date, page and original caption quoted here. The engraving was not measured. Looked at again 2026-12-24 (T-4086): the page offers the scan (1199 by 1171 pixels) through its 'Download image' link; it was viewed beside the model's views, not traced or committed. It shows the viewer in the parquet with the stage to the right: the two circles stop short of the proscenium, the upper shorter than the lower, with tall round-headed panels on the wall between; a stack of three boxes between paired columns, curtains looped in each; swags and fringed drapery across the proscenium; a curved orchestra rail.",
   "note": "An artist's engraving of the house five years before the fire, so it is read for what furnished the auditorium (boxes, tiers, gas light, the stage) and checked against Andreas vol. 2's description, not measured.",
   "what_it_supplies": [
-    "the opera house auditorium as an engraver drew it in September 1866: the stage, boxes and tiers, and the audience"
+    "the opera house auditorium as an engraver drew it in September 1866: the stage, boxes and tiers, and the audience",
+    "the arrangement read for T-4086: circles ending short of the boxes (the upper the shorter), panelled wall between, curtains in the boxes, paired columns either side of the box stack"
   ],
   "what_it_does_not_supply": [
     "measured proportions (it is a drawing)",

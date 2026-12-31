@@ -748,6 +748,17 @@ straight to production.* The fleet pilot is `kevinrhaas/jobtracker.polecat.live`
 - **Branch `steward/<topic>` off `dev`. PR into `dev`. Merge when the dev gate is green.**
   Never push to `dev` or `main` directly. Unfinished work stays an open PR labelled
   `resume`, with its reason in a line a machine can read (§ the two labels).
+- **A DRAFT GETS A QUICK CHECK; THE FULL GATE STARTS WHEN IT IS MARKED READY** (owner,
+  2026-12-25: "check batches, not every PR"). Push finished work and open its PR as a
+  draft, however many are waiting: a draft, and a PR on `hold`, runs one short
+  `quick check` job (changelog entry, changed scripts parse) and no runner-hours. The
+  eight parts and the 32-bit browser room start when the PR is marked ready for review
+  or `hold` comes off, and always run on a batch PR (branch `steward/batch-*` or a title
+  starting `Batch:`). So mark a PR ready when it is its turn to merge, not when it is
+  written; merge-ready merges it once all nine are green on its head. The still-frame
+  and memory ceilings (`chicago-4d-frame-time.yml`) are read on `dev`, nightly and by
+  hand, never on a branch push: a PR that moves a ceiling dispatches that workflow on
+  its own branch to read its number before it lands.
 - <a id="the-two-labels"></a>**THE TWO LABELS, AND THEY MEAN DIFFERENT THINGS** (T-1573;
   owner, 2026-09-25, on finding three PRs parked on `hold` whose reasons he had not seen:
   *"that seems like a bad move because i am not aware of why they are held"*).

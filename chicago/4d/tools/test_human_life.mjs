@@ -555,6 +555,60 @@ async function gaitRun({ speed = 1.25, move = true, pass = true, weight = 1, fra
   assert(!M.chooseMotion('sit', 'stand', { id: 'x', spring: true }) && !M.chooseMotion('kneel', 'stand', { id: 'x', spring: false }), 'a calm rise off a kneel, and a rise off a seat, stay the plain blend');
   console.log(`motions vary: ${names.size} ways, both sides, ${Math.min(...ends).toFixed(2)}..${Math.max(...ends).toFixed(2)} s: PASS`);
 }
+// The Bank, 1812. Run the whole actor, including the held recoil and hand targets.
+// Check the visible bones relative to the bank before, during and after the fall.
+{
+  const hooks = registerHooks({ resolve(s, ctx, next) {
+    if (s === 'three') return { url: new URL('three.module.js', vendor).href, shortCircuit: true };
+    if (s.startsWith('three/addons/')) return { url: new URL(s.slice(6), vendor).href, shortCircuit: true };
+    return next(s, ctx);
+  } });
+  const { HumanActor } = await import('../renderers/web/js/humans.js');
+  hooks.deregister();
+  for (const [asset, id, from, grade, seconds] of [
+    ['potawatomi_man_1812', 'naunongee', 'stand', 0.04, 0.9],
+    ['private_first_infantry_1812', 'hays_otho', 'kneel2', -0.04, 0.7],
+    ['private_first_infantry_1812', 'kneeling', 'kneel', 0, 0.7],
+  ]) {
+    const instance = { id, person_id: id, scene: '1812', appearance: { asset_id: asset },
+      placement: { local_e: 0, local_n: 0, heading_deg: 180 }, lod: { policy: 'fixed', fixed: 1 },
+      behaviour: { state: 'standing' }, animation: { clip: 'idle', loop: true, phase: 0 } };
+    const heightAt = (e, n) => -grade * n;
+    const actor = new HumanActor({ instance, heightAt, assets: { release() {} } });
+    new THREE.Group().add(actor.root);
+    const bytes = await fs.readFile(new URL(`assets/humans/web/${asset}.lod1.glb`, here));
+    const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(geometryOnly(bytes), '');
+    actor.show(actor.build(gltf, 1));
+    const eye = new THREE.Vector3(4, 2, 0), tick = () => actor.update(1 / 60, eye);
+    const point = (name) => world(actor.body.scene.getObjectByName(name));
+    const y = (name) => { const p = point(name); return p.y - heightAt(p.x, -p.z); };
+    actor.setPosture(from, { seconds: 0 });
+    for (let i = 0; i < 30; i++) tick();
+    actor.actions.act('struck');
+    for (let i = 0; i < 21; i++) tick();
+    const start = point('pelvis');
+    actor.setPosture('fallen', { seconds });
+    let bent = false, braced = false, rest = null;
+    for (let i = 0; i < 80; i++) {
+      tick();
+      const hip = point('pelvis'), head = point('head');
+      if (!i) assert(hip.distanceTo(start) < 0.045, `${from} starts at its own hip height`);
+      const knees = Math.min(y('calf_l'), y('calf_r'));
+      assert(Math.min(knees, y('foot_l'), y('foot_r'), y('head'), y('hand_l'), y('hand_r')) > -0.01, `${from} above ground at ${i}`);
+      bent ||= knees < 0.16 && y('pelvis') > 0.31 && y('head') > 0.6;
+      braced ||= Math.max(y('hand_l'), y('hand_r')) < 0.11 && y('head') > 0.21;
+      if (!actor.posture.motion) {
+        rest ??= head;
+        assert(head.distanceTo(rest) < 0.02, `${from} settles without a rebound`);
+      }
+    }
+    assert(bent && braced, `${from} buckles and catches the fall with the hands`);
+    assert(rest && actor.posture.kind === 'fallen' && y('head') < 0.15 && y('pelvis') < 0.18, `${from} ends down`);
+    assert(Math.abs(rest.x) > 0.4 && rest.z < 0.6, `${from} lands clear of the opponent a metre ahead`);
+    actor.dispose();
+    console.log(`1812 fall from ${from} on ${grade * 100}% grade: PASS`);
+  }
+}
 // T-3754 (owner, 2026-11-26: "people appear to be missing from boats"): a castmate walks down
 // to a boat and sits in it. The gait layer writes the pelvis too; humans.js takes back life's
 // last frame first (`unwind`), or the gait took the seated pelvis for the clip's and the seat's

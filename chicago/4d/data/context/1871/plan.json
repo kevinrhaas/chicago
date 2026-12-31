@@ -7263,6 +7263,56 @@
       "name": "Old City Cemetery parcels",
       "polygon": [
         [
+          295.71,
+          3297.95
+        ],
+        [
+          671.22,
+          3298.09
+        ],
+        [
+          845.06,
+          2703.29
+        ],
+        [
+          554.36,
+          2703.17
+        ],
+        [
+          553.72,
+          2713.64
+        ],
+        [
+          550.88,
+          2728.18
+        ],
+        [
+          538.17,
+          2758.74
+        ],
+        [
+          460.2,
+          2932.11
+        ],
+        [
+          427.49,
+          3005.02
+        ],
+        [
+          374.09,
+          3123.32
+        ],
+        [
+          335.0,
+          3210.41
+        ],
+        [
+          295.71,
+          3297.95
+        ]
+      ],
+      "first_polygon": [
+        [
           284.28,
           3297.95
         ],
@@ -7300,8 +7350,8 @@
       "liberties": "The period map labels cemetery parcels. Individual graves, retained lots and trees are unresolved; do not render the complete modern Lincoln Park landscape here.",
       "source_pixels": [
         [
-          1280,
-          553
+          1282.806,
+          553.002
         ],
         [
           1375,
@@ -7312,24 +7362,44 @@
           698
         ],
         [
-          1335,
-          698
+          1345.628,
+          698.003
         ],
         [
-          1310,
-          635
+          1345.483,
+          695.451
         ],
         [
-          1294,
-          590
+          1344.802,
+          691.907
         ],
         [
-          1280,
-          553
+          1341.717,
+          684.456
+        ],
+        [
+          1322.772,
+          642.19
+        ],
+        [
+          1314.825,
+          624.416
+        ],
+        [
+          1301.85,
+          595.575
+        ],
+        [
+          1292.353,
+          574.343
+        ],
+        [
+          1282.806,
+          553.002
         ]
       ],
       "projection": "mitchell_1870_affine_28fit_8check",
-      "raster_reading_note": "Independent review kept the cemetery envelope east of the actual North Clark alignment and below the northern street row at approximately y553. The old west boundary crossed ordinary street blocks; internal parcels and grave survival remain unresolved."
+      "raster_reading_note": "Independent review kept the cemetery envelope east of North Clark Street and below the northern street row at approximately y553; internal parcels and grave survival remain unresolved. The west side was first picked about 40 m too far west at North Avenue, running to nothing at Wisconsin Street, and it took in North Clark Street itself (the owner, 2026-12-25). It now follows the east walk of the street: the city's own centreline of North Clark Street (modern_clip.json), 13.7 m east of it, and those pixels are the points carried back through the map fit, not a new reading; the first reading is kept as first_polygon, for the generator's draws alone (L-1871-north-clark-cemetery-front-4168)."
     },
     {
       "id": "union_park",

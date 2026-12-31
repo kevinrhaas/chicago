@@ -1,0 +1,22 @@
+{
+  "id": "wild_west_vaqueros_poster_1893",
+  "type": "illustration",
+  "citation": "A Colony of Genuine Mexican Vaqueros, colour lithograph poster for Buffalo Bill's Wild West. A. Hoen & Co., Baltimore, 1893-1894. Buffalo Bill Center of the West, 1.69.441b.",
+  "author": "A. Hoen & Co.",
+  "date": "1893/1894",
+  "describes_date": "1893/1894",
+  "repository": "The William F. Cody Archive; Buffalo Bill Center of the West, Cody, Wyoming",
+  "url": "https://codyarchive.org/item/wfc.img.pst.00122",
+  "locator": "1.69.441b; archive image wfc.img.pst.00122.",
+  "tier": 2,
+  "rights_status": "check_required",
+  "rights_note": "Read for dress and equipment only. The image is not reproduced.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "what_it_supplies": [
+    "How the show's Mexican vaqueros were drawn for the season (T-4633): wide sombreros in grey and buff with a band, short dark jackets trimmed in gold over light shirts, red sashes, dark trousers buttoned down the seam, moustaches, a striped serape rolled behind the saddle and a coiled reata at the horn."
+  ],
+  "what_it_does_not_supply": [
+    "A photograph of the men at Chicago, their number or their names. A poster is the show's own picture of itself. The archive dates it 1893-1894."
+  ]
+}

@@ -104,6 +104,39 @@ check('an image the module never shared may always be closed', releaseSharedImag
   check('a texture with no source is shared, not a TypeError', threw === null, String(threw));
 }
 
+// T-4325. Exercise the pinned Texture.copy, including its Source version
+// side effect. Each wearer owns the sampler but shares immutable GLB pixels.
+{
+  const THREE = await import('../renderers/web/vendor/three-0.185.1/three.module.js');
+  const shirt = new THREE.Texture({ width: 2048, height: 2048 });
+  shirt.needsUpdate = true;
+  const loader = new FakeLoader();
+  shareImageSources(loader, { staticTexture: THREE.Texture });
+  const acquire = async () => {
+    const parser = new FakeParser(['shared shirt']);
+    parser.loadImageSource = async () => shirt;
+    for (const plugin of loader.plugins) plugin(parser);
+    return parser.loadImageSource(0);
+  };
+  const initial = shirt.source.version;
+  const first = await acquire();
+  first.wrapS = THREE.RepeatWrapping;
+  first.offset.set(0.5, 0.7);
+  const [second, third] = await Promise.all([acquire(), acquire()]);
+  check('new samplers do not dirty a resident shirt atlas',
+    first.version > 0 && second.version > 0 && first.source === second.source &&
+    second.source === shirt.source && shirt.source.version === initial);
+  check('independent wraps and transforms survive the shared upload',
+    second !== third && second.wrapS === THREE.ClampToEdgeWrapping && second.offset.x === 0);
+  second.needsUpdate = true;
+  const next = await acquire();
+  check('a real pixel change is still pending on every sampler',
+    next.source.version === initial + 1 && first.source.version === initial + 1);
+  check('only the last sampler releases the bitmap',
+    !releaseSharedImage(first.image) && !releaseSharedImage(second.image) &&
+    !releaseSharedImage(third.image) && releaseSharedImage(next.image));
+}
+
 // The same embedded-image owner also holds light mip policy and uploaded-level recovery.
 await import('./test_texture_residency.mjs');
 

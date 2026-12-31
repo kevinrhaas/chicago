@@ -77,6 +77,7 @@ from scipy import ndimage
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+from occupied_footprints import world_polygons  # noqa: E402
 import plant_prairie_1904_front_yards as F  # noqa: E402
 
 GRID = ROOT / "data" / "street_grid" / "1904.json"
@@ -223,6 +224,7 @@ class District:
         wing_floor = min([w["floor_m"] for w in wings if isinstance(w.get("floor_m"), (int, float))] or [None]) \
             if any(isinstance(w.get("floor_m"), (int, float)) for w in wings) else None
         return {"archetype": arch, "kind": kind, "frame": bool(frame), "stone": bool(stone),
+                "frame_house": arch == "k16_timber" and "frame_house" in form,
                 "wing_floor_m": wing_floor, "principal_floor_m": de.get("principal_floor_m")}
 
     def _lay(self, k, place, prims):
@@ -373,6 +375,15 @@ class Lot:
                                  & ~ndimage.binary_dilation(self.C, iterations=1))
         keep = np.unique(comp[own & (comp > 0)])
         self.H = np.isin(comp, keep[keep > 0]) | (own & self.inlot)
+        # On a stepped frame-house plan the tall-triangle raster can miss
+        # an entire return built of short clapboards over a low foundation.
+        # Include the walker's outline, or the kitchen steps at 1721 Prairie
+        # start at the inside face of its east pavilion.
+        if self.meta[self.main]["frame_house"]:
+            sc = json.loads((SIDECARS / f"{self.main}.json").read_text())
+            for polygon in world_polygons(sc):
+                if len(polygon) > 4:  # a return beyond the main rectangle
+                    self.H |= F.inside(E, N, np.asarray(polygon)) & self.inlot
         if self.H.sum() < 20:
             return
         # walls: every structure's cells, this lot's or a neighbour's, and the traced houses

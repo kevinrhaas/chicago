@@ -37,8 +37,8 @@ const PORTAL = path.join(WEB, 'portal');
 const STILL_CAP_KB = 90;
 // Teen playtest, 2026-12-05: in year order (the old 1835, 1904, 1812, 1871 read as a jumble).
 const YEARS = ['1812', '1835', '1871', '1904'];
-const PREVIEW_YEARS = ['1893', '1933'].filter((year) => fs.existsSync(path.join(APP, 'data/scenes', `${year}.json`)));
-const ALL_YEARS = [...YEARS, ...PREVIEW_YEARS].sort(); // the owner, 2026-12-17: 1893 before 1904, all in date order
+const FAIR_YEARS = ['1893', '1933'].filter((year) => fs.existsSync(path.join(APP, 'data/scenes', `${year}.json`)));
+const ALL_YEARS = [...YEARS, ...FAIR_YEARS].sort(); // the owner, 2026-12-17: 1893 before 1904, all in date order
 const fail = (m) => { console.error(`FAIL launch page: ${m}`); process.exit(1); };
 const check = (ok, m) => { if (!ok) fail(m); };
 
@@ -72,6 +72,11 @@ v = verdictFor({ ...poor, mbps: CLOUD_MIN_MBPS - 1 }, cloudOn);
 assert.equal(v.kind, 'lower', 'a slow link is never sent to the cloud'); assert.equal(v.cloud, false);
 v = verdictFor({ ...strong, mbps: 2 }, noCloud);
 assert.match(v.advice, /connection is slow/);
+// T-4821. Four cores can score 40 without a working display.
+const missingPrecision = verdictFor({ ...strong, score: 40, grade: 'fair', precision: false }, noCloud);
+assert.equal(missingPrecision.kind, 'blocked');
+assert.equal(missingPrecision.title, 'Graphics not ready');
+assert.match(checkRows({ signals: { webgl2: false, precision: false } }).gpu, /precision unavailable/);
 v = verdictFor({ ...strong, webgl2: false }, noCloud);
 assert.equal(v.kind, 'blocked'); assert.match(v.advice, /Chrome, Edge, Firefox or Safari/);
 v = verdictFor({ ...strong, webgl2: false }, cloudOn);
@@ -165,7 +170,7 @@ check(!/year-tile is-selected/.test(html) && /<body[^>]*data-selected=""/.test(h
 check(!/LOCK NOMINAL|CALIBRATING|STANDING BY|LOCK CONFIRMED/.test(html + fs.readFileSync(path.join(PORTAL, 'launch.js'), 'utf8')), 'a control-room status word is back on the launch page');
 for (const [tile, , year, body] of tiles) {
   const m = body.match(/<span class="tile-marker( nominal)?"><i aria-hidden="true"><\/i>([A-Z ]+)<\/span>/);
-  const status = PREVIEW_YEARS.includes(year) ? 'IN DEVELOPMENT' : 'OPEN';
+  const status = 'OPEN';
   const position = String(ALL_YEARS.indexOf(year) + 1).padStart(2, '0');
   check(m?.[2] === status && tile.includes(`data-index="${position}"`) && tile.includes(`data-state="${status}"`), `${year}'s tile has the wrong status badge or position`);
 }
@@ -378,21 +383,22 @@ if (process.argv.includes('--browser')) {
       if (phone) await page.locator('.year-tile[data-year="1835"] .depart-here').tap(); else await press('1835');
       await page.waitForURL(`${base}1835/`, { timeout: 10000 });
       check(!errors.length, `${name}: page errors: ${errors.join(' | ')}`);
-      for (const year of PREVIEW_YEARS) {
+      for (const year of FAIR_YEARS) {
         await page.goto(base);
         await press(year);
         await page.waitForFunction((value) => document.body.dataset.selected === value, year);
-        assert.deepEqual(await hero(), { year, state: 'IN DEVELOPMENT', selected: 1, open: year }, `${name}: selecting ${year}`);
+        assert.deepEqual(await hero(), { year, state: 'OPEN', selected: 1, open: year }, `${name}: selecting ${year}`);
         const card = page.locator(`.year-tile[data-year="${year}"]`);
+        await page.waitForFunction(y => getComputedStyle(document.querySelector('.year-tile[data-year="' + y + '"] .tile-marker')).opacity === '0', year);
         const marker = await card.locator('.tile-marker').evaluate((element) => ({ text: element.textContent.trim(), opacity: getComputedStyle(element).opacity }));
-        assert.deepEqual(marker, { text: 'IN DEVELOPMENT', opacity: '1' }, `${name}: ${year} keeps its visible status when selected`);
+        assert.deepEqual(marker, { text: 'OPEN', opacity: '0' }, `${name}: ${year} moves its status to the hero when selected`);
         check(await card.evaluate((tile) => getComputedStyle(tile).getPropertyValue('--depart-h').trim()) === '54px', `${name}: ${year} lost its single-action spacing`);
         if (phone) await card.locator('.depart-here').tap();
         else await card.locator('.depart-here').click();
         await page.waitForURL(new URL(`${year}/`, base).href);
         check((await page.locator('#arrived').textContent()) === year, `${name}: ${year} did not open its own door`);
       }
-      console.log(`PASS launch page in the browser, ${name}: check ${read.phase.toLowerCase()} (${read.verdict}), launch actions, preview status and links, settings, music, account`);
+      console.log(`PASS launch page in the browser, ${name}: check ${read.phase.toLowerCase()} (${read.verdict}), launch actions, fair status and links, settings, music, account`);
       await ctx.close();
     }
     // Teen playtest, 2026-12-05: on a phone (360 and 390 px) the header fits — Sign in was cut off

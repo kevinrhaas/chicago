@@ -106,7 +106,7 @@ export function drawParis(record,datum,bottom,api) {
       // The entrance print shows two rows of portholes flanking the gangway.
       if (Math.abs(p-mid)<2.1) continue;
       for(const y of [.82,2.1]) {
-        const count=light ? 8 : 14;
+        const count=light ? 12 : 16;   // T-4572: was 8 and 14
         const ring=(r,z)=>Array.from({length:count},(_,i)=>{
           const a=i*2*Math.PI/count;
           return [xy(p+r*Math.cos(a),z),at(y+r*Math.sin(a))];
@@ -382,6 +382,90 @@ export function drawParis(record,datum,bottom,api) {
     panel(mid-.22,mid+.22,h+.1,h+.57*rise,navy,.132);
   }
 
+  // T-4624. The three long outer walls: along the walk north of the concession, toward the
+  // drive at the north-west and toward the lagoon. No picture shows them from outside. The
+  // View Book plate (leaf 35) and the night photograph give the houses their steep slate
+  // roofs, gables, stacks, shutters and timber framing. The same scenic houses are turned
+  // outward here, shut up and without canopies, signs or tables, with the kitchens' and
+  // shops' service doors at the ground (LIBERTIES).
+  function backs(face,h,i) {
+    const {w,xy,panel,ledge}=face, tall=h>4;
+    const n=Math.max(1,Math.round(w/6.2)), widths=Array.from({length:n},(_,k)=>1+.17*Math.sin(2.4*k+i));
+    const total=widths.reduce((a,b)=>a+b,0), timber='#5b4433', rear='#8d7c64';
+    const tri=(p,q,r,color)=>{ for(const [v,y] of [p,q,r]) vertex(v,at(y),color); };
+    function shutters(x,r,lo,hi,trim) {
+      panel(x-r*2.02,x-r,lo-.03,hi+.03,trim,.05);
+      panel(x+r,x+r*2.02,lo-.03,hi+.03,trim,.05);
+      panel(x-r,x+r,lo,hi,glass,.036);
+      panel(x-.03,x+.03,lo,hi,chalk,.052);
+      panel(x-r,x+r,hi-.35*(hi-lo),hi-.35*(hi-lo)+.045,chalk,.052);
+      ledge(x-r-.07,x+r+.07,lo-.09,lo,chalk,.12);
+      if(!light) for(const s of [-1,1]) for(let y=lo+.12;y<hi-.05;y+=.17) {
+        const m=x+s*r*1.51;
+        panel(m-r*.38,m+r*.38,y,y+.028,shadow,.056);
+      }
+    }
+    let a=0;
+    for(let k=0;k<n;k++) {
+      const b=k===n-1?w:a+w*widths[k]/total, m=(a+b)/2, u=b-a;
+      const wall=fronts[(k*5+i)%6], trim=paint[(k*2+i)%6], framed=k%3===1, gable=k%3===(i?0:2);
+      panel(a,b,0,h,wall,.014);
+      panel(a,b,0,.58,'#a3947d',.03);
+      ledge(a,b,h-.16,h,timber,.2,shadow);
+      for(const x of [a,b-.16]) panel(x,x+.16,.58,h-.16,framed?timber:chalk,.034);
+      // Ground floor: a service door to one side, one shut window beside it.
+      const left=k%2, door=left?a+.55:b-1.75, win=left?b-1.55:a+1.55;
+      panel(door-.1,door+1.3,0,2.36,timber,.04);
+      panel(door,door+1.2,.1,2.26,trim,.052);
+      ledge(door-.14,door+1.34,0,.1,'#a3947d',.42);
+      if(!light) {
+        panel(door+.58,door+.62,.1,2.26,shadow,.06);
+        for(const [x,X] of [[.1,.5],[.7,1.1]]) panel(door+x,door+X,.3,1.02,shadow,.058);
+        panel(door+.68,door+.72,1.08,1.24,brass,.07);
+      }
+      ledge(door-.2,door+1.4,2.42,2.5,timber,.5,shadow);
+      shutters(win,.42,1.12,2.32,paint[(k+2*i+3)%6]);
+      if(tall) {
+        ledge(a,b,3.02,3.16,framed?timber:chalk,.1);
+        const count=u>6?3:2;
+        for(let j=0;j<count;j++) shutters(a+(j+.5)*u/count,.4,3.8,5.35,trim);
+      }
+      if(framed) {
+        // Exposed framing: a sill, posts beside the openings and two raking struts.
+        const lo=tall?3.16:2.62, hi=h-.16;
+        if(!tall) panel(a,b,2.54,2.66,timber,.034);
+        const struts=tall?[[a+.16,a+1.0],[b-.16,b-1.0]]:[[a+.2,a+.95],[m-.4,m+.35],[b-.2,b-.95]];
+        for(const [p,q] of struts) {
+          const s=q>p?.13:-.13;
+          const v=[xy(p,.036),xy(p+s,.036),xy(q+s,.036),xy(q,.036)];
+          if(s>0) strip(v[0],v[1],at(lo),at(hi),timber,v[2],v[3]);
+          else strip(v[1],v[0],at(lo),at(hi),timber,v[3],v[2]);
+        }
+      }
+      // Roofline: a steep slate slope, or a gable end with a loft window.
+      if(gable) {
+        const rise=Math.min(2.1,u*.34), p=xy(a,.05), q=xy(b,.05), r=xy(m,.05);
+        const P=xy(a,-1.3), Q=xy(b,-1.3), R=xy(m,-1.3);
+        tri([p,h],[q,h],[r,h+rise],wall); tri([Q,h],[P,h],[R,h+rise],rear);
+        strip(P,p,at(h),at(h+rise),slate,r,R); strip(q,Q,at(h),at(h+rise),slate,R,r);
+        panel(m-.3,m+.3,h+.24,h+.95,navy,.07);
+        panel(m-.03,m+.03,h+.24,h+.95,chalk,.082);
+        ledge(m-.36,m+.36,h+.17,h+.24,chalk,.1);
+      } else {
+        const rise=1.18+.22*((k*7+i)%3), d=-.95, p=xy(a,.16), q=xy(b,.16), P=xy(a,d), Q=xy(b,d);
+        strip(p,q,at(h),at(h+rise),slate,Q,P);
+        strip(Q,P,at(h),at(h+rise),rear);
+        tri([P,h],[p,h],[P,h+rise],wall); tri([q,h],[Q,h],[Q,h+rise],wall);
+        const x=k%2?a+.75:b-1.45, stack=frame(xy(x,-.62),xy(x+.72,-.62));
+        const e=[stack.xy(0),stack.xy(.72),stack.xy(.72,-.5),stack.xy(0,-.5)], cap=h+rise+.85;
+        e.forEach((v,j)=>strip(v,e[(j+1)%4],at(h+.3),at(cap),'#9a5b45'));
+        slab(e,at(cap),shadow);
+        if(!light) for(const t of [.2,.52]) stack.ledge(t-.09,t+.09,cap,cap+.3,'#b9724f',-.16);
+      }
+      a=b;
+    }
+  }
+
   // On the inner street a pale Dubonnet sheet occupies the broad
   // return of a gable. Its exact corner and the ink colors are inferred.
   function posterWall(f) {
@@ -571,7 +655,8 @@ export function drawParis(record,datum,bottom,api) {
       const label=labels.get(i+'/'+j), ship=i===3 && j===3;
       strip(a,b,bottom,ship || label ? datum:at(eave),fronts[i%6]);
       if (ship) return liner(face,h);
-      if (w<3.7 || (i===0 && j===5) || (i===8 && j===2) || (i===2 && j===0)) return;
+      if ((i===0 && j===5) || (i===8 && j===2) || (i===2 && j===0)) return backs(face,h,i);
+      if (w<3.7) return;
       if(i===2 && j===5)return posterWall(face);
       const count=Math.max(1,Math.round(w/6.3));
       for (let k=0;k<count;k++) {

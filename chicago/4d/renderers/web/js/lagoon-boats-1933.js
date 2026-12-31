@@ -6,6 +6,7 @@ import { signWriter } from './exhibition-signs-1933.js';
 import { applyFairFinish } from './fair-materials-1933.js';
 import { launchService } from './launch-service-1933.js';
 import { reducedMotion } from './motion.js';
+import { lagoonShore } from './shore-1933.js';
 
 const level=-.589, cream=0xf2e6c5, red=0xb7462b, iron=0x453a31, brass=0xb7924e;
 const wood=0x8b5a38, oak=0xbd9261, dark=0x202c30, white=0xf9f5e6, teal=0x206066;
@@ -76,6 +77,7 @@ export function lagoonBoats(ground,confidence,detail,flags) {
     mesh.castShadow=mesh.receiveShadow=true;
     const record={id,label,note,confidence:'reconstructed',
       source_ids:['century_of_progress_1933_official_guide','sanborn_1933_century_progress']};
+    if(id==='lagoon_landing_enchanted')record.source_ids.push('century_of_progress_1933_official_view_book');
     pieces.push({mesh,record,hulls});
     return mesh;
   }
@@ -83,11 +85,36 @@ export function lagoonBoats(ground,confidence,detail,flags) {
   // Loft the waterline, flared sides and sheer together. The last
   // stations gather at the bow. A continuous rail follows the gunwale.
   const along=(a,b,t)=>a.map((v,i)=>v+t*(b[i]-v));
+  // T-4772. Fair the small craft between their existing sections.
+  // Use a monotone Hermite midpoint, keeping the old stations and the flat
+  // boarding run. A zero slope at an extremum prevents any extra beam.
+  function fairSections(rows,ferry){
+    const out=[rows[0]];
+    for(let i=1;i<rows.length;i++){
+      const a=rows[i-1],b=rows[i];
+      if(a[1]!==b[1] && (full || (!ferry && i===1) || i===4 || i===5)){
+        const mid=[(a[0]+b[0])/2];
+        for(const k of [1,2]){
+          const slope=(p,q)=>(q[k]-p[k])/(q[0]-p[0]);
+          const tangent=j=>{
+            if(!j||j===rows.length-1)return slope(a,b);
+            const l=slope(rows[j-1],rows[j]),r=slope(rows[j],rows[j+1]);
+            return l*r>0 ? 2*l*r/(l+r) : 0;
+          };
+          mid.push((a[k]+b[k])/2+(b[0]-a[0])*(tangent(i-1)-tangent(i))/8);
+        }
+        out.push(mid);
+      }
+      out.push(b);
+    }
+    return out;
+  }
   function hull(z,l,w,h,c,deck,profile='launch',stripe){
     const ferry=profile==='launch', ship=profile==='barque';
     const boards=ship?[deck]:ferry?[0xb38859,oak,0xc69c6c,oak,0xb38859,oak,0xc69c6c]:
       [wood,0x784d32,0x936544,wood,0x784d32];
-    const rows=[[-1,profile==='gondola' ? .04 : .6,1.18],[-.79,.92,1.02],[-.48,1,1],[.39,1,1],[.7,.83,1.06],[.91,.37,1.21],[1,.026,1.34]];
+    const stations=[[-1,profile==='gondola' ? .04 : .6,1.18],[-.79,.92,1.02],[-.48,1,1],[.39,1,1],[.7,.83,1.06],[.91,.37,1.21],[1,.026,1.34]];
+    const rows=ship?stations:fairSections(stations,ferry);
     const pt=([x,r,t],s,low)=>[x*l*(low ? .93 : 1),low?-.24:t*h,z+s*r*w*(low ? .73 : 1)];
     for(let i=1;i<rows.length;i++){
       const a=rows[i-1], b=rows[i];
@@ -113,7 +140,22 @@ export function lagoonBoats(ground,confidence,detail,flags) {
           face(d,e,g,f,c);
           face(f,g,r0,l0,ferry?0x203944:0x131b20);
         }
-        spar(left,right,.065*h+.025,wood);
+        if(ship)spar(left,right,.065*h+.025,wood);
+        else{
+          // A fitted cap in place of separate box spars. The joins follow
+          // the curve without square ends poking out or gaps between them.
+          const half=(.065*h+.025)/2;
+          const edge=(p,side,rise)=>[p[0],p[1]+half*rise,p[2]+s*side*Math.min(half,.8*Math.abs(p[2]-z))];
+          const band=(u,v,r,t,color)=>face(edge(left,u,v),edge(right,u,v),
+            edge(right,r,t),edge(left,r,t),color);
+          band(0,0,-1,1,wood);
+          band(-1,1,1,1,oak);
+          band(1,1,0,0,wood);
+          if(i===1||i===rows.length-1){
+            const p=i===1?left:right;
+            for(const corner of [p,edge(p,-1,1),edge(p,1,1)])put(corner,wood);
+          }
+        }
         if(profile==='barque'){
           // The barque's sheer rises at both ends. Carry the bright
           // rail and hull rubbing strip round the bow with the deck.
@@ -156,7 +198,16 @@ export function lagoonBoats(ground,confidence,detail,flags) {
       for(const t of sides){
         // Leave the central boarding aisle open. Tuck the last seat
         // under the canopy post where the bow begins to narrow.
-        box(s*2.45,.72,z+t*.86,2.6,.27,.23,wood);
+        // Two trestles instead of the solid block below each seat.
+        // Their ends are buried in the deck and seat. Inset the outside
+        // one so its foot stays on the planks as the bow narrows.
+        for(const x of [1.38,3.53]){
+          const post=(dx,dz,top)=>[s*x+dx*.054,top ? .81 : .59,z+t*.86+dz*(top ? .18 : .13)];
+          for(const side of sides){
+            face(post(side,-1,0),post(side,1,0),post(side,1,1),post(side,-1,1),wood);
+            face(post(-1,side,0),post(1,side,0),post(1,side,1),post(-1,side,1),wood);
+          }
+        }
         box(s*2.45,.85,z+t*.86,2.7,.1,.46,oak);
         box(s*2.45,1.07,z+t*1.06,2.7,.43,.083,c);
         if(full)box(s*2.45,1.29,z+t*1.06,2.74,.065,.098,wood);
@@ -321,7 +372,36 @@ export function lagoonBoats(ground,confidence,detail,flags) {
     return {ring,guard,floor,point};
   }
 
-  function boardingBoard(gate){
+  // T-4685. The Official View Book, scan n54, depicts a low striped
+  // shelter on the Enchanted Island float. Keep the estimated framing
+  // on the existing rail and bollard lines and leave the aisle open.
+  function islandShade(guard){
+    const width=14.4, edge=2.99, ridge=3.43, center=8.4;
+    for(const side of sides){
+      const z=center+side*2.16;
+      for(let j=0;j<28;j++){
+        const x=width*(j/28-.5), b=x+width/28, color=j%2?red:cream;
+        face([x,ridge,center],[b,ridge,center],[b,edge,z],[x,edge,z],color);
+        face([x,edge,z],[b,edge,z],[b,edge-.14,z],[x,edge-.14,z],color);
+      }
+      const post=center+side*1.67;
+      box(0,edge+.05,post,width,.09,.08,teal);
+      for(const x of [-6.66,-1.29,1.29,6.66]){
+        box(x,1.81,post,.085,2.46,.085,teal);
+        if(side>0)guard(x-.044,x+.044,post-.044,post+.044,edge+.05);
+        spar([x,edge-.042,z],[x,ridge-.042,center],.084,teal);
+      }
+      // A red fascia along the outer edge, broken at the boarding brow.
+      box(4*side,.33,10.409,6.28,.44,.025,red);
+    }
+    box(0,ridge-.04,center,width,.08,.08,teal);
+    box(0,3.91,center,.048,1.08,.048,wood);
+    put([0,4.42,center],red);
+    put([.98,4.19,center+.12],red);
+    put([0,4.04,center],red);
+  }
+
+  function boardingBoard(gate,name){
     // Guide p. 195 quotes 15 cents per stop. The Water Gate appears
     // separately on p. 53 and is not named in that five-stop tariff.
     // Wording, sign shape, position and the evening lamps are estimates.
@@ -331,13 +411,23 @@ export function lagoonBoats(ground,confidence,detail,flags) {
     box(-2.8,1.68,6.72,2.57,.055,.136,cream);
     const front={xy:(u,d)=>[-2.8-u,6.67-d]};
     const paint={inlay:true,depth:.008,gap:.056,width:1.78};
-    word(front,'BOATS',-.89,2.21,.344,cream,paint);
+    word(front,gate?'BOATS':'SHUTTLE',-.89,2.21,.344,cream,paint);
     const glyphs={
       '5':[[[.78,.95],[.15,.95],[.11,.54],[.43,.63],[.64,.59],[.79,.43],[.77,.21],[.6,.06],[.31,.03],[.1,.16]]],
       '¢':[[[.75,.75],[.51,.85],[.26,.79],[.12,.59],[.12,.38],[.26,.2],[.51,.14],[.75,.25]],[[.53,1],[.38,0]]],
     };
     word(front,gate?'GONDOLAS':'15¢ PER STOP',-1.07,1.84,.22,white,
       {...paint,width:2.14,gap:.036,space:.094,glyphs});
+    if(gate)return;
+    // Read the landing name from an arriving launch. The two faces
+    // share the same board. No sign projects into the queue.
+    const back={xy:(u,d)=>[-2.8+u,6.77+d]};
+    const rows=name==='Hall of Science'?['HALL OF','SCIENCE']:
+      name==='Venetian Bridge, west end'?['VENETIAN','BRIDGE WEST']:name.toUpperCase().split(' ');
+    rows.forEach((line,i)=>{
+      const width=Math.min(2.16,line.length*.305);
+      word(back,line,-width/2,2.26-i*.44,.30,cream,{...paint,width,gap:.046,space:.11});
+    });
   }
 
   const boats=[];
@@ -392,15 +482,21 @@ export function lagoonBoats(ground,confidence,detail,flags) {
       guard(s*2.8-1.8,s*2.8+1.8,10.4,13.4);
       for(const z of [6.63,10.21])guard(s*7-.22,s*7+.22,z-.28,z+.28);
     }
-    boardingBoard(gate);
+    boardingBoard(gate,name);
+    if(key==='enchanted')islandShade(guard);
     // A locker for the mooring gear against the shoreward rail.
     box(-3,.92,7.14,2.13,.68,.74,teal);
     box(-3,1.26,7.14,2.21,.09,.8,cream);
     box(-3,1.12,7.53,.29,.09,.07,brass);
     guard(-4.08,-1.92,6.75,7.55);
-    box(0,.22,8.4,14.36,.714,3.96,wood);
     const count=full?48:24;
-    for(let j=0;j<count;j++)box(-7.2+(j+.5)*14.4/count,.53,8.4,14.4/count-.008,.1,4,j%4?oak:0xb08457);
+    // Continuous edge and dark reveals. Drawing just the top of each
+    // board avoids hidden faces inside the float and pays for the signs.
+    box(0,.22,8.4,14.4,.712,4,wood);
+    for(let j=0;j<count;j++){
+      const x=-7.2+j*14.4/count+.004, b=x+14.4/count-.008;
+      face([x,.58,6.4],[x,.58,10.4],[b,.58,10.4],[b,.58,6.4],j%4?oak:0xb08457);
+    }
     floor(ring(-7.2,7.2,6.4,10.4),.58);
     // The upper boarding point remains part of the float while a
     // shuttle is away. A short distance above the boards, the brow
@@ -420,11 +516,15 @@ export function lagoonBoats(ground,confidence,detail,flags) {
       for(const sign of sides){
         box(sign*.99,.78,11.9,.06,.36,3.04,cream);
         box(sign*.99,.98,11.9,.09,.05,3.04,brass);
+        for(const z of [10.44,13.36])box(sign*.99,1.23,z,.068,.52,.068,teal);
+        box(sign*.99,1.51,11.9,.084,.067,3.04,cream);
       }
     }
     place(id,gate ? name : name+' boat landing',gate ?
       'The guide describes motor launches and gondolas at the red pylons. The craft, sign and berth are estimates.' :
-      'The 1933 guide lists this shuttle stop at 15 cents per stop. The sign, berth and boarding float are estimates.',
+      'The shuttle cost 15 cents per stop. Separate round trips cost 35 cents in the afternoon and 50 cents in the evening. Children paid 15 and 25 cents respectively. '+
+      (key==='enchanted'?'The View Book illustrates a striped shelter. Its size and July 1 presence are uncertain. ':'')+
+      'The sign, berth and boarding float are estimates.',
       e,n,a,geometry(),hulls);
 
     const [east,north]=point(0,15.22), [footE,footN]=point(0,12.48);
@@ -548,10 +648,39 @@ export function lagoonBoats(ground,confidence,detail,flags) {
       0,0,0,moving,[cruising]);
     boats.push(vessel(id,name,mesh,cruising));
   }
+  // T-4575 (round-7 audit: "the lagoon is nearly empty"): five of the hired gondolas (guide
+  // p. 195: $2 a person an hour) out on the water, three in the South Lagoon and two in the
+  // north, each on a closed round between the launches' lines (launch-service-1933.js
+  // gondolaRounds). How many gondolas the fair had is not recorded; the number and the
+  // rounds are illustrative (L-1933-lagoon-gondolas-4575).
+  const first=boats.find(b=>b.car.word==='gondola');
+  if(first){
+    const skiff=gondola(0), rowed=geometry();
+    for(const [i,key] of ['south','south','south','north','north'].entries()){
+      const id='lagoon_gondola_'+i, name='Hired gondola';
+      const mesh=place(id,name,
+        'Gondola hire cost $2 per person per hour, with a 50-cent minimum for 15 minutes. This boat is out on a round of the lagoon. The number of gondolas and their rounds are illustrative.',
+        0,0,0,rowed,[skiff]);
+      const boat={round:key,...vessel(id,name,mesh,skiff,true)};
+      boat.oar=new T.Mesh(first.oar.geometry,material);
+      boat.oar.position.copy(first.oar.position);
+      mesh.add(boat.oar);
+      boats.push(boat);
+    }
+  }
   unit.dispose(); pipe.dispose();
   confidence?.patch(material);
+  // T-4598: the lagoon's banks (the island's low wall, the mainland's fringe of tall grass) and
+  // the lamps' streaks on its water, drawn by shore-1933.js along the terrain's own waterline.
+  // The landings' corner lamps (above, 1.83 m over the water at x ±7, z 6.74) lie on it too.
+  const lamps=sites.flatMap(([, ,e,n,deg])=>sides.map(s=>{
+    const co=Math.cos(deg*rad), si=Math.sin(deg*rad);
+    return {e:e-7*s*co+6.74*si,n:n+7*s*si+6.74*co,h:1.9,w:.26,rgb:[.7,.6,.42]};
+  }));
+  const shore=lagoonShore(ground,confidence,detail,lamps);
+  pieces.push(...shore.pieces);
   const fairService=launchService(boats);
   const update=(dt=0)=>{if(!dt||!reducedMotion())fairService.update(dt);};
   // T-4413 boats: lagoon-helm-1933.js takes these at the helm.
-  return {pieces,rails,decks,update,fairService,boats};
+  return {pieces,rails,decks,update,fairService,boats,shore};
 }

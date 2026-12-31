@@ -87,6 +87,12 @@ still requires both viewports and every smoke stage.
 
 ## Narration (T-3578)
 
+**Current production rule.** Record one edition of each Jaunt. Use the full adult
+story with grades 6–8 language, or the single existing story when it has no
+adult companion. Existing school recordings remain available for playback.
+The command-line production plan skips alternate editions even for an explicit
+`--jaunt`. The older batch order below applies only to eligible scripts.
+
 The owner, 2026-11-13, asked for the jaunt scripts (first *The Glessner Household*) to be read
 aloud in his ElevenLabs voices, made automatically rather than by copying text out of the app.
 
@@ -298,7 +304,47 @@ still walking its last steps is not listed; and a talk stops the moment either s
 
 ### The 1893 fair heard — T-4416 (2026-12-18)
 
-The owner, 2026-12-18: "No sound and no night lighting for 1893 at all." `renderers/web/js/fair-audio-1893.js`, on the ambience bus beside the 1871 city, plays only in the fair scene (`?year=1893`), each sound owned by something the scene draws: visitors' talk and feet from the people within 40 m and 15 m (silent for a pair, full in a throng); the electric launches' motor from a launch under way (a moored launch is silent, so the launches stay quiet until they move); the Street in Cairo's, Algeria and Tunis's and the Javanese village's music from their buildings and the barkers at the nearest show front on the Midway's walk, 09:00-23:00; and band concerts, one number at a time with a rest between, at the Court of Honor's two stands in turn (14:00-17:00, and 19:30-22:00 from June) and at the lake shore's stand east of Manufactures (evenings). Nine recordings: seven CC0 Freesound previews (the crowd reuses the 1871 walla's hosted bytes) and two Sousa marches of 1892 by the United States Marine Band (public domain, a US Government work, Internet Archive's Public Jukebox). Budget: seven loops, two band numbers, 18 MiB decoded, recordings no longer wanted let go past 9 MiB. Sources and the table of what plays where: [RESEARCH/worlds-fairs/1893/NIGHT.md](RESEARCH/worlds-fairs/1893/NIGHT.md). Liberty L-1893-sound-4416; test `node --test tools/test_fair_audio_1893.mjs`.
+The owner, 2026-12-18: "No sound and no night lighting for 1893 at all." `renderers/web/js/fair-audio-1893.js`, on the ambience bus beside the 1871 city, plays the following in the fair scene (`?year=1893`), each sound owned by something the scene draws: visitors' talk and feet from the people within 40 m and 15 m (silent for a pair, full in a throng); the electric launches' motor from a launch under way (a moored launch is silent, so the launches stay quiet until they move); the Street in Cairo's, Algeria and Tunis's and the Javanese village's music from their buildings and the barkers at the nearest show front on the Midway's walk, 09:00-23:00; and band concerts, one number at a time with a rest between, at the Court of Honor's two stands in turn (14:00-17:00, and 19:30-22:00 from June) and at the lake shore's stand east of Manufactures (evenings). Nine recordings: seven CC0 Freesound previews (the crowd reuses the 1871 walla's hosted bytes) and two Sousa marches of 1892 by the United States Marine Band (public domain, a US Government work, Internet Archive's Public Jukebox). Budget: seven loops, two band numbers, 18 MiB decoded, recordings no longer wanted let go past 9 MiB. Sources and the table of what plays where: [RESEARCH/worlds-fairs/1893/NIGHT.md](RESEARCH/worlds-fairs/1893/NIGHT.md). Liberty L-1893-sound-4416; test `node --test tools/test_fair_audio_1893.mjs`.
+
+### Shared fair sounds and guided tours
+
+The 1933 fair uses the same two CC0 recordings of visitors as 1893.
+`crowd-walla-1893` and `fair-footsteps-1893` are modern reconstructions.
+Their original IDs preserve the hosted files and evidence. Each recording
+must list the year in both `approved_eras` and `scene_placement.scenes`.
+The crowd and footsteps fade as the listener rises above the walks, including
+on the Sky Ride. Downtown in 1893, the same crowd and footsteps accompany
+the moving cable cars. In 1812 and 1835, the crowd alone fades in above four
+distance-weighted people outdoors. It stays silent during 1812 outings.
+
+At the 1933 fair, the electric ferry motor stands in for moving launches,
+and the electric trolley for moving streetcars and electric local trains.
+The scene supplies positions and speed. Moored launches, gondolas and
+parked vehicles are quiet. The Midway music, calls, bands and fireworks
+stay at the 1893 exposition. All of these layers quiet down under speech.
+
+All five fair and downtown Jaunts use the project's 1904 overture and closing cue.
+The 1893 walks use the Places bed and the 1933 walks use Architecture. These cues
+play only during a tour. In 1893 the Midway music and the bands pause their
+programme while a tour score sounds. All five walks use smooth Essayist
+directions in `data/narration/direction/`. The English scripts join the normal
+recording queue in `voices.json`. On opening the Jaunts menu, the app checks
+these walks against the hosted index in the background. A walk gets its
+Narrated badge and filter entry once every part matches the current words.
+
+In 1812 and 1835, nearby adults can exchange a few words about the river and
+their errands. Downtown in 1893, the voices move with seated cable riders.
+The lines in `docs/RESEARCH/street-talk-3812/` are reconstructions under
+L-street-talk-3812. Run `node tools/build_street_talk.mjs` after an edit.
+A pair speaks only when every turn has a recording and speech is audible.
+
+For the five fair and downtown walks, Listen can use an installed device
+voice in the text's language when a matching recording is missing. The
+player labels these readings “Device voice”. It skips remote voices and
+offers text alone where a local voice is unavailable. The same narration
+and master levels, speed controls, pause and ducking apply. Device reading
+resumes at the current sentence after a pause or a change of speed.
+A local reading does not qualify a walk for the Narrated filter.
 
 ### The 1893 bands' programmes and the fireworks — T-4428 (2026-12-19)
 
@@ -653,3 +699,22 @@ hotlinking the free library's preview servers at runtime. Explicit optional audi
 downloads should be sized per era and codec; they must not silently cache both
 music formats or every era. Safari/iOS gesture and background/resume behavior
 still require device verification before release.
+
+### Overheard voices (T-4805, T-4806)
+
+Six synthetic, fictional adults speak a single line each. Their words, delivery and placement are liberty L-overheard-4806. The [audition record](https://github.com/kevinrhaas/chicago-tickets/blob/main/T-4750-4999/T-4805-audition-voxcpm2-supplemental-character-voices-a.md#local-audition-29-december-2026) covers all 20 candidates. Only the six chosen scene takes enter the recorded catalogue. The audio credits filter “Fictional street voices” plays each on request.
+
+| Year | Free roam start | Speaker |
+|---|---|---|
+| 1812 | The fort's wharf | Boatman |
+| 1835 | Sauganash Hotel | Tavern keeper |
+| 1871 | State Street, ordinary city | Newspaper vendor |
+| 1893 | Grand Basin | Exposition guide |
+| 1904 | Glessner House | Carriage driver |
+| 1933 | Hall of Science | Demonstrator |
+
+For a listening check, turn on sound and Effects, choose noon and stay outdoors at the start for a few seconds. The source is 3 m ahead and 2 m right of the start, 1.6 m above terrain. At 16 m it falls silent. Daytime hours are 09–18, with the paper call from 07. The listener must stay nearby for 1.5 seconds. One voice at a time, at least 150 seconds between starts of the same line. No speech during a jaunt, another reading, the fire or the aftermath.
+
+The Effects layer uses the existing listener, walls, decoder and visibility controls. Only the active area's clip can load. Encoded limit 96,000 bytes, decoded limit 960,000 bytes (five seconds of mono 48 kHz), no idle cache. Audio publication replaces local paths with verified media URLs and removes the MP3s from the web mirror. Rebuild a delivery with `python3 tools/prepare_audio.py --candidates overheard-fort-boatman` or another stem from the intake, then verify its exact bytes before use.
+
+Run `node tools/test_overheard.mjs` and `node tools/test_overheard_browser.mjs`. Add `--hosted` to the latter for live media. It uses real scene coordinates and the sound graph on a test page at desktop and phone widths.

@@ -1,0 +1,12 @@
+[
+  {
+    "name": "letter_press_stand",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a98e-5e01-7193-8ca5-9ebea66a8cac",
+    "seed": 1871,
+    "prompt": "A single cast-iron office letter copying press standing on its own waist-high cast-iron stand with four curved legs and a small shelf below: a flat rectangular iron bed, an arched iron frame over it carrying a vertical screw topped by a straight iron bar handle with a heavy iron ball at each end, painted black with gilt lines, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 436240,
+    "list_usd": 0.025
+  }
+]

@@ -59,7 +59,12 @@ export function mount(el, ctx = {}) {
   for (const p of PRESETS) {
     const b = make('button', { type: 'button', className: 'nav-preset', dataset: { preset: p.id }, title: p.note }, p.label);
     b.setAttribute('aria-pressed', 'false');
-    b.addEventListener('click', () => { applyPreset(p.id, d); countField('confidencePreset'); paint(); });
+    b.addEventListener('click', () => {
+      d.api.confidenceStep?.('request', p.id);
+      const picked = applyPreset(p.id, d); countField('confidencePreset');
+      paint();
+      if (picked) d.api.confidenceStep?.('selected', picked);
+    });
     presets.append(b);
   }
 

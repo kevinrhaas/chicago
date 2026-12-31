@@ -37,7 +37,12 @@ The [1863 Corlies image](../../../data/sources/loc_stereo_1s01449_corlies_ic_dep
 
 The passenger house begins 22 m north of the front and runs 88 m. Its southwest corner is 30 m west of the shed. With the house 14 m deep this leaves a 16 m carriage way between the main wall planes. The east front faces the shed, with three round-headed doors in a 22-bay wall. The four storeys and the sign above those doors are the model’s interpretation of [Davis’s pre-fire city view](../../../data/sources/davis_harpers_1871_birds_eye_view.json), key 2. The [engraving captioned 1868](../../../data/sources/assets/landmarks_1871_t4166/andreas_1885_v2_p128_great_central_depot_1868.jpg), published by Andreas in 1885, shows a spired tower behind the west pavilion. These distant drawings support the arrangement. Neither gives a reliable camera or survey for a separate passenger elevation, window count, precise tower height or sign colours.
 
-The frontage and lettering views show a square tower, peaked roof, arched upper opening and the full GREAT CENTRAL DEPOT sign on the east façade. The omnibus and cabs stand clear of the doors but read as undetailed boxes. Their geometry remains a visible gap.
+The frontage and lettering views show a square tower, peaked roof, arched upper opening and the full GREAT CENTRAL DEPOT sign on the east façade. The omnibus and cabs stand clear of the doors. Since T-4531 they are the town's own vehicles, not boxes: a Parmelee omnibus and three hacks from the horse-railway layer (`stands` in `data/transport/horse_railways_1871.json`, written by `tools/lay_horse_railways_1871.py`), each with spoked wheels, its cabin and windows, a pair in harness and a driver's box. They stand 3 m out from the passenger house's east wall, between its doors at y = 18.3, 46.0 and 69.7 m, and leave the lane from about 18 m out to the shed wall at 30 m open. Their place, number and order are reconstructed (L-1871-depot-stands-4531).
+
+| View | Desktop before | Desktop after | Phone before | Phone after |
+|---|---|---|---|---|
+| Carriage way, looking north | ![lane full before](views/stands-lane-full-before.jpg) | ![lane full after](views/stands-lane-full-after.jpg) | ![lane light before](views/stands-lane-light-before.jpg) | ![lane light after](views/stands-lane-light-after.jpg) |
+| The recorded frontage | ![frontage full before](views/stands-frontage-full-before.jpg) | ![frontage full after](views/stands-frontage-full-after.jpg) | ![frontage light before](views/stands-frontage-light-before.jpg) | ![frontage light after](views/stands-frontage-light-after.jpg) |
 
 ## Shore and approach
 

@@ -46,6 +46,7 @@ const { COMPLEXION_TINT } = await import(new URL('js/human-looks.js', web));
 const { HAIR_COLOURS } = await import(new URL('js/human-hair-styles.js', web));
 const { HumanActor } = await import(new URL('js/humans.js', web));
 const { parseVariationKit } = await import(new URL('js/human-variation.js', web));
+const GW = await import(new URL('js/garment-weather.js', web));  // T-4328
 hooks.deregister();
 
 let checks = 0;
@@ -197,7 +198,11 @@ async function walk(who, i) {
       // can alias; the crowd draws that mean): the ground mixed toward the figure's colour.
       const f = o.material.userData?.chiFinery, c = o.material.color.toArray();
       const k = f?.pat?.[0] > 0 ? FABRIC_MEAN[f.pat[0] - 1] * f.pat[2] : 0;
-      out.set(o.material.name, c.map((x, i) => x + (f?.patRgb?.[i] - x) * k || x));
+      const drawn = c.map((x, i) => x + (f?.patRgb?.[i] - x) * k || x);
+      // T-4328: and as the person's weather leaves it, on average (garment-weather.js), which the
+      // middle body and the card draw from the same state.
+      const g = actor.garmentWeather?.garment(o.material.name);
+      out.set(o.material.name, g ? GW.weatheredColour(g, drawn) : drawn);
     });
     return out;
   }
@@ -275,6 +280,24 @@ async function walk(who, i) {
   frame(45, 1 / 60, false);
   await new Promise((r) => setImmediate(r));
   for (let k = 0; k < 24; k++) frame(45, 1 / 60, false);
+  // T-4325: the feet still move at 120 Hz. The same person's unchanging
+  // colours do not need another upload. A weather change does, even
+  // though the colour sampler reuses its own array in place.
+  const mesh = layer.group.getObjectByName('crowd_mid'), dress = dressTexture(mesh);
+  const { iSkin, iHair, iA, iStep } = mesh.geometry.attributes;
+  const uploads = () => [dress.version, iSkin.version, iHair.version, iStep.version];
+  frame(45, 1 / 120, false);
+  const dry = dress.image.data.slice(), held = uploads(), phase = iA.version;
+  frame(45, 1 / 120, false);
+  assert.deepEqual(uploads(), held);
+  ok(mesh.count === 1 && iA.version > phase, 'the walker advances with the same looks');
+  GW.stepGarmentWeather(0, { falling: true, precip: 'rain', intensity: 1, wet: 1 }, { snap: true });
+  frame(45, 1 / 120, false);
+  ok(dress.version > held[0], 'a weather change uploads the new dress');
+  assert.notDeepEqual(dress.image.data, dry);
+  GW.stepGarmentWeather(0, null, { snap: true });
+  frame(45, 1 / 120, false);
+  assert.deepEqual(dress.image.data, dry);
   const repeats = 20;
   for (let r = 0; r < repeats; r++) {
     const dt = [1 / 30, 1 / 60, 1 / 120, 0.05][r % 4];

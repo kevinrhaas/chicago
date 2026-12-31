@@ -18,6 +18,18 @@ function oval([e,n],a,b,count) {
     return [e+a*Math.cos(angle),n+b*Math.sin(angle)];
   });
 }
+// T-4576: a dome's courses sprung through its measured [scale, level]
+// stations (Catmull-Rom, ends held), `cut` courses to each interval, so
+// the cap curves where it was two or three flat cones. Returns loft rows.
+export function sprung(stations,cut,tint) {
+  const rows=[], at=k=>stations[Math.max(0,Math.min(stations.length-1,k))];
+  for(let i=1;i<stations.length;i++) for(let j=1;j<=cut;j++) {
+    const t=j/cut, [a,b,c,d]=[at(i-2),at(i-1),at(i),at(i+1)];
+    const mix=k=>.5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+(3*b[k]-3*c[k]+d[k]-a[k])*t**3);
+    rows.push(j===cut?[c[0],c[1],tint(i)]:[mix(0),mix(1),tint(i)]); // a station exactly, so a crown closes at 0
+  }
+  return rows;
+}
 
 // The wall ends at the reveal. Leave the registered stair and collision
 // boundary at the outer plane. All five doorways have a closed back and
@@ -387,13 +399,16 @@ function drawColombia(...args) {
     const x=s*4.24;
     // High ribs carried over the end bays with a squared lantern on each.
     const bay=rect(x-1.93,x+1.93,.43,depth-.43);
-    loft(bay,[1,11.33],[.91,12.96,lead],[.62,14.47,lead],[.31,15.14,lead],[.31,15.52,stone]);
+    // T-4576: the Field Museum views show curved roofs; these were three
+    // flat courses. Full springs nine through the same heights, ribs too.
+    const stations=[[1,11.33],[.91,12.96],[.62,14.47],[.31,15.14]];
+    const curve=[stations[0],...sprung(stations,light?1:3,()=>lead)];
+    loft(bay,...curve,[.31,15.52,stone]);
     if(!light) for(const i of [1,3]) {
       const {w,face}=frame(i,bay);
       for(const t of row(5,w)) {
-        const curve=[[1,11.33],[.91,12.96],[.62,14.47],[.31,15.14]];
         const at=(j,d)=>[(t+d)*curve[j][0],curve[j][1],(1-curve[j][0])*1.93-.03];
-        for(let j=0;j<3;j++) face(iron,at(j,-.04),at(j,.04),at(j+1,.04),at(j+1,-.04));
+        for(let j=0;j<curve.length-1;j++) face(iron,at(j,-.04),at(j,.04),at(j+1,.04),at(j+1,-.04));
       }
     }
     for(const dx of [-1.38,1.38]) finial(xy(x+dx,.28),11.65,.23);
@@ -752,17 +767,28 @@ function drawGuatemala(...args) {
       ledge(-3.97,3.97,-.493,12.47,12.655,white,-.31);
     }
     const p=middle(tower);
+    // T-4576: plate 78 shows each cap with hip ridges running up to the finial,
+    // a bell of flat facets, so it keeps its eight sides; only its profile
+    // curves now (Full springs nine courses through the three heights read
+    // from the plate, where there were three flat ones).
     const dome=oval(p,3.93,3.93,8);
-    loft(dome,[1,12.64],[.82,13.55,green],[.85,13.78,brass],
-      [.68,14.88,cap],[.43,15.66,cap],[.17,16.04,brass]);
+    const crown=[[.85,13.78],[.68,14.88],[.43,15.66],[.17,16.04]];
+    const rows=sprung(crown,light?1:3,i=>i===3?brass:cap);
+    loft(dome,[1,12.64],[.82,13.55,green],[.85,13.78,brass],...rows);
     // The two falling swags follow each sloping roof facet, visible
     // as nested rings in plate 78 even at the far end of the pond.
+    const course=[[.85,13.78],...rows];
+    const scale=y=>{
+      let i=1;
+      while(i<course.length-1&&course[i][1]<y) i++;
+      const [k0,y0]=course[i-1],[k1,y1]=course[i];
+      return k0+(k1-k0)*(y-y0)/(y1-y0);
+    };
     for(let k=0;k<8;k++) {
       const {w,face}=frame(k,dome);
       const at=(t,h)=>{
-        const y=14.755-1.72*t*(1-t)+h;
-        const scale=y<14.88?.85-.17*(y-13.78)/1.1:.68-.25*(y-14.88)/.78;
-        return [(t-.5)*w*scale,y,3.93*Math.cos(pi/8)*(1-scale)-.055];
+        const y=14.755-1.72*t*(1-t)+h, k=scale(y);
+        return [(t-.5)*w*k,y,3.93*Math.cos(pi/8)*(1-k)-.055];
       };
       const n=light?3:6;
       for(let j=0;j<n;j++) {
@@ -979,7 +1005,8 @@ function drawBrazil(...args) {
     const [e,n]=pts[i], p=[.78*e+.22*centre[0],.78*n+.22*centre[1]];
     const base=oval(p,1.92,1.92,8),top=oval(p,1.53,1.53,8);
     loft(base,[1,12.75],[1,14.52,stone],[.88,15.12,white],[.88,15.42,stone]);
-    for(const point of top) walls(oval(point,.121,.121,4),15.42,17.9,white);
+    // T-4576: the eight posts are turned shafts, not square sticks.
+    for(const point of top) walls(oval(point,light?.121:.108,light?.121:.108,light?4:8),15.42,17.9,white);
     for(let k=0;k<8;k++) {
       const {w,face,panel}=frame(k,top);
       // Two small lobes per open bay, springing from a pendant at
@@ -1009,8 +1036,16 @@ function drawBrazil(...args) {
         }
       }
     }
-    loft(top,[1.11,17.86],[1.16,18.23,stone],[1,18.38,white],[.82,19.16,lead],
-      [.49,19.77,lead],[.16,19.94,lead]);
+    // T-4576: the lead cap is a dome. Light keeps the octagon of three
+    // courses; Full turns it on sixteen sides, sprung through the same
+    // heights, over the eight-sided cornice the posts carry.
+    const leads=[[1,18.38],[.82,19.16],[.49,19.77],[.16,19.94]];
+    if(light) loft(top,[1.11,17.86],[1.16,18.23,stone],[1,18.38,white],
+      ...leads.slice(1).map(([k,y])=>[k,y,lead]));
+    else {
+      loft(top,[1.11,17.86],[1.16,18.23,stone],[1,18.38,white]);
+      loft(oval(p,1.47,1.47,16),leads[0],...sprung(leads,3,()=>lead));
+    }
     finial(p,19.94,.22);
     flag(p,20.42,1.41,['#315940'],{tip:0});
   }

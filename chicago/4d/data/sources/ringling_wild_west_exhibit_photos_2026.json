@@ -1,0 +1,25 @@
+{
+  "id": "ringling_wild_west_exhibit_photos_2026",
+  "type": "photograph",
+  "citation": "The owner's thirteen photographs (2026) of a museum display on Buffalo Bill's Wild West (Tibbals Circus Collection, Ringling Museum).",
+  "author": "The owner (photographs); the makers named on each item",
+  "date": "2026",
+  "describes_date": "1888/1907",
+  "repository": "Project uploads, thread \"Make 1893 Wild West show accurate\"",
+  "url": "https://www.ringling.org/",
+  "locator": "IMG_8936, IMG_8943, IMG_8955, IMG_8963, IMG_8976 (film frames); IMG_8998 (1894 poster); IMG_8999 (about 1898 poster); IMG_9001 (poster with tipis); IMG_9002, IMG_9003, IMG_9004 (photographs); IMG_9007 (1907 poster); IMG_9008 (1888 programme).",
+  "tier": 3,
+  "rights_status": "check_required",
+  "rights_note": "The owner's own photographs of museum objects. Read for what they show. None is reproduced in the app.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "what_it_supplies": [
+    "IMG_9004 (undated photograph): painted canvas tipis with discs and crosses, men in eagle-feather bonnets, feather bustles and breechcloths with lances, before a scalloped canvas canopy. Used for the canvas tipis and their painting, flagged as not dated to 1893.",
+    "IMG_9003 (undated photograph): an elderly Cody on a white horse greeting a man in a trailer bonnet and beaded leggings. Later than 1893 by Cody's age; agrees with the trailer bonnet of the 1893 group photograph.",
+    "The film frames: mounted riders in feathers before a canopy on poles with arc lamps and a United States flag.",
+    "The 1894 poster's inset places the 1893 season beside the White City. The about-1898 poster shows a covered grandstand with pennants and lamps."
+  ],
+  "what_it_does_not_supply": [
+    "Anything dated to the 1893 Chicago season except the 1894 poster's backward look. The 1888 programme, the 1898 and 1907 posters and the canvas canopy belong to other seasons and are not followed."
+  ]
+}

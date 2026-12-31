@@ -345,6 +345,7 @@ def compile_mainland(context, water, raster, registration):
     # grid still agrees. Material and scale are proxies, not a tree census.
     plans = [rotate(box(m["e"]-m["w"]/2, m["n"]-m["d"]/2,
                         m["e"]+m["w"]/2, m["n"]+m["d"]/2), -m["bearing_deg"]) for m in masses]
+    elm_site = fabric.keep_walks_clear(context, city_fabric, plans)
     buildings = STRtree(plans)
     if len(buildings.query(plans, predicate="intersects")[0]) != len(plans):
         raise ValueError("Overlapping South Side masses")
@@ -359,6 +360,10 @@ def compile_mainland(context, water, raster, registration):
         road = street_grid.nearest(point)
         if not 7.7 < street_grid.geometries[road].distance(point) < 12.5 or protected.intersects(point):
             continue
+        point = elm_site(point)
+        if point is None:
+            continue
+        e, n = round(point.x, 2), round(point.y, 2)
         if len(buildings.query(point,predicate="dwithin",distance=r*.77)):
             continue
         if any((x-e)**2+(y-n)**2<45 for x,y in trees):
@@ -368,9 +373,14 @@ def compile_mainland(context, water, raster, registration):
     import parkway_1933
     parkway_1933.plant(context, read(ROOT / "street_trees/1904.json"), protected, buildings, trees)
     # T-4400 parkway elms on the residential frontages, clear of every house.
-    for (e, n), height_m in fabric_trees:
-        point = Point(e, n)
-        if protected.intersects(point) or len(buildings.query(point, predicate="dwithin", distance=1.6)):
+    # T-4596: one in a grass plat stands inside the street's own reserve, so the point
+    # checked against reserved ground is the one behind the walk.
+    for (e, n), height_m, behind in fabric_trees:
+        point = elm_site(Point(e, n))
+        if point is None:
+            continue
+        e, n = point.x, point.y
+        if protected.intersects(Point(behind)) or len(buildings.query(point, predicate="dwithin", distance=1.6)):
             continue
         if any((x-e)**2+(y-n)**2 < 64 for x, y in trees[-40:]):
             continue

@@ -35,6 +35,7 @@
  */
 import { t } from './strings/index.js';
 import './strings/photos.js';
+import { readingPanel } from './source-reading.js';
 
 export const BEST = 12;
 
@@ -76,12 +77,29 @@ function sortYear(p) {
   return lo ?? hi;
 }
 
+export function mediumOf(p) {
+  if (p.kind === 'MAP' || p.kind === 'DOCUMENT') return t('photos.archive.' + p.kind.toLowerCase());
+  return t(`photos.kind.${KIND_KEY[p?.kind] ?? 'other'}`);
+}
+
+/** Reference copies are for credited display. Never infer reuse rights from possession. */
+export function referenceOnly(p) {
+  return !!p.held && !/^(public domain|no known restrictions|cleared)\b/i.test(p.rights ?? '');
+}
+
+function displayCredit(p) {
+  const credit = creditOf(p);
+  const parts = [credit];
+  if (referenceOnly(p)) parts.push(p.holder, t('photos.archive.reference'));
+  return [...new Set(parts.filter(Boolean))].join(' · ');
+}
+
 /** A visitor caption, never the catalogue title. */
 export function captionOf(p) {
   if (p?.exhibit_caption) return p.exhibit_caption;
   if (typeof p?.caption === 'string' && p.caption.trim()) return p.caption.trim();
   const subject = t(`photos.view.${VIEW_KEY[p?.view] ?? 'other'}`);
-  const noun = t(`photos.kind.${KIND_KEY[p?.kind] ?? 'other'}`);
+  const noun = mediumOf(p);
   return t('photos.cap', { subject, noun });
 }
 
@@ -164,11 +182,21 @@ export function chooseBest(list, sceneYear, n = BEST) {
   return picked;
 }
 
-const storeUrl = (doc, file) => {
+export function storeUrl(doc, file) {
   const base = doc?.image_store?.base_url;
-  if (!base || !file) return null;
-  try { return new URL(file, base).href; } catch { return null; }
-};
+  if (!file) return null;
+  // Local scans travel with the scene in source and in the published walk.
+  if (/^(1812|1835|1871)-plates\//.test(file)) {
+    if (!file.startsWith(doc.scene + '-plates/') ||
+        !/^(?:(?:1812|1835)-plates\/[a-z0-9_-]+\.svg|(?:1835|1871)-plates\/[a-z0-9_-]+\.jpg)$/.test(file)) return null;
+    const prefix = import.meta.url.includes('/renderers/web/js/') ? '../../../' : '../../';
+    return new URL(prefix + 'data/pictures/' + file, import.meta.url).href;
+  }
+  try {
+    const url = new URL(file, base);
+    return /^https?:$/.test(url.protocol) ? url.href : null;
+  } catch { return null; }
+}
 
 /**
  * One building's Photos tab, as data: `all` (every shown picture by date), `best` (up to
@@ -185,7 +213,7 @@ export function photosTab(doc, id, sceneYear) {
   const shown = [], links = [...(doc.fairReferences?.[id] ?? [])];
   held.forEach((p, at) => { if (creditOf(p)) shown.push({ ...p, at }); else links.push(p); });
   for (const p of list) if (!held.includes(p)) links.push(p);
-  const best = chooseBest(shown, Number(sceneYear)).sort(byDate);
+  const best = chooseBest(shown, parseInt(sceneYear, 10)).sort(byDate);
   return { count: shown.length, all: [...shown].sort(byDate), best, links: links.sort(byDate) };
 }
 
@@ -213,7 +241,8 @@ function tile(doc, pics, p, { onSpot }) {
   const badge = el(doc, 'span', 'ph-year', year);
   if (sortYear(p) == null) { badge.dataset.undated = ''; badge.title = t('photos.year.none'); }
   open.append(img, badge);
-  li.append(open, el(doc, 'p', 'ph-cap', caption), el(doc, 'p', 'ph-credit', creditOf(p)));
+  li.append(open, el(doc, 'p', 'ph-cap', caption), el(doc, 'p', 'ph-credit', displayCredit(p)));
+  if (p.years?.[0] > Number(pics.scene) && p.date) li.append(el(doc, 'p', 'ph-credit', p.date));
   if (spotOf(p) && onSpot) {
     const estimate = p.spot.frame === 'scene';
     const note = comparisonNote(p);
@@ -227,6 +256,14 @@ function tile(doc, pics, p, { onSpot }) {
     li.append(b);
   } else if (p.view_note) {
     li.append(el(doc, 'p', 'ph-credit', p.view_note));
+    // A ground comparison never qualifies a photograph for From this spot.
+    if (p.walk_view && onSpot) {
+      const b = el(doc, 'button', 'ph-spot', t('photos.ground'));
+      b.type = 'button';
+      b.setAttribute('aria-label', t('photos.ground.label', { caption }));
+      b.addEventListener('click', () => onSpot(p));
+      li.append(b);
+    }
   }
   return li;
 }
@@ -257,8 +294,8 @@ function hero(doc, pics, p) {
   }
   open.append(img, el(doc, 'span', 'ph-year', year));
   const cap = el(doc, 'figcaption', 'ph-hero-cap');
-  const where = comparisonNote(p) || (p.spot?.frame === 'scene' ? t('photos.estimate') : t('photos.here'));
-  cap.append(el(doc, 'span', 'ph-hero-k', where), el(doc, 'p', 'ph-cap', caption), el(doc, 'p', 'ph-credit', creditOf(p)));
+  const where = (p.walk_view && t('photos.ground')) || (!spotOf(p) && mediumOf(p)) || comparisonNote(p) || (p.spot?.frame === 'scene' ? t('photos.estimate') : t('photos.here'));
+  cap.append(el(doc, 'span', 'ph-hero-k', where), el(doc, 'p', 'ph-cap', caption), el(doc, 'p', 'ph-credit', displayCredit(p)));
   const a = el(doc, 'a', 'ph-hero-full', t('photos.full'));
   a.href = full;
   a.target = '_blank';
@@ -278,7 +315,7 @@ function hero(doc, pics, p) {
  * @param {object|null} o.doc  the scene's pictures file
  * @param {string} o.id  the structure
  * @param {number|string} o.sceneYear
- * @param {(p: object) => void} [o.onSpot]  From this spot, for a picture with a spot
+ * @param {(p: object) => void} [o.onSpot]  Historical viewpoint or visitor comparison
  * @param {string|null} [o.featured]  a picture's id to show large at the head (T-3436)
  */
 export function renderPhotos(pane, { doc: pics, id, sceneYear, onSpot = null, featured = null }) {
@@ -288,6 +325,8 @@ export function renderPhotos(pane, { doc: pics, id, sceneYear, onSpot = null, fe
   const sec = el(doc, 'section', 'insp-sec ph-sec');
   sec.dataset.photos = String(tab.count);
   sec.append(el(doc, 'h3', 'insp-h', t('photos.title')));
+  const reading = readingPanel(doc, pics, pics.scene, id);
+  if (reading) sec.append(reading);
   if (!tab.count && !tab.links.length) {
     sec.append(el(doc, 'p', 'nav-sub', t('photos.none')));
     pane.append(sec);

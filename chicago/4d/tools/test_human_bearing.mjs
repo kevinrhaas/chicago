@@ -268,13 +268,15 @@ async function tenWalkers(stagger, list = WALKERS) {
 {
   const staggered = await tenWalkers(true);
   for (const b of staggered.beats) assert(b.same_beat_share < 0.5, `${b.pair} step on the same beat ${b.same_beat_share} of the time`);
-  // Reported, not gated: all ten set off on the same frame, and a crowd of forty grown walkers (the
-  // seven adults above under several ids). Neighbours of near-equal cadence stay in step: a step of
-  // each person's own would take most out of step, but is not in (human-gait.js CARRIED's note).
+  // All ten set off on the same frame, and a crowd of forty grown walkers (the seven adults above
+  // under several ids). Neighbours of near-equal cadence stay in step; each person's own step
+  // (human-gait.js CARRIED.step) takes most out of it: before it 1 of the ten pairs and 5 of the 39
+  // stayed in step, with it none and 2.
   const together = await tenWalkers(false);
   const locked = together.beats.filter((b) => b.same_beat_share >= 0.5);
   const adults = WALKERS.filter((w) => !w.child), crowd = await tenWalkers(false, Array.from({ length: 40 }, (_, i) => adults[i % adults.length]));
   const crowdLocked = crowd.beats.filter((b) => b.same_beat_share >= 0.5);
+  assert(locked.length === 0 && crowdLocked.length <= 3, `set off together: ${locked.length} of the ten pairs and ${crowdLocked.length} of the crowd of 40 stay in step`);
   pass('ten walkers', staggered.rows.map((r) => `${r.asset} ${r.cadence}/min ${r.pelvis_travel_mm} mm thx/pel ${r.thorax_over_pelvis_yaw}`).join('; ') + `; neighbours on the same beat ${staggered.beats.map((b) => b.same_beat_share).join(' ')} of the time (set off together: ${locked.length} pair(s) in step: ${locked.map((b) => b.pair).join(', ') || 'none'}; a crowd of 40 grown walkers set off together: ${crowdLocked.length} of ${crowd.beats.length} neighbour pairs in step)`,
     { seconds: staggered.span, walkers: staggered.rows, neighbours: staggered.beats, set_off_together: { neighbours: together.beats, in_step: locked.map((b) => b.pair), crowd_of_40_in_step: crowdLocked.map((b) => b.pair) } });
 }

@@ -741,6 +741,45 @@ for (const [asset, lod] of [['potawatomi_man_1812', 2], ['flynn_mary_1835_dress_
   ga.forEach((g, i) => { for (const att of ['position', 'normal']) assert.deepEqual(g.attributes[att].array, gb[i].attributes[att].array, `${asset} lod${lod}: ${att} of mesh ${i} as a first fit gives`); });
   assert.equal(again.scale.x, fresh.scale.x);
 }
+// T-4325. The same point on opposite sides of a seam must end up at the
+// same fitted position without sharing the UV or the authored normal.
+{
+  const assetId = 'bardwell_otis_1835', source = await figure(assetId, 0);
+  const shirt = [...snapshot(source).values()].find(m => m.slot === 'garment_upper').mesh;
+  const pos = shirt.geometry.attributes.position, index = shirt.geometry.index;
+  const point = new THREE.Vector3(), raw = new Float32Array(18);
+  for (let i = 0; i < 3; i++) point.fromBufferAttribute(pos, index?.getX(i) ?? i).toArray(raw, i * 3);
+  raw.set(raw.subarray(0, 9), 9);
+  const uv = new THREE.BufferAttribute(Float32Array.of(0, 0, 1, 0, 1, 1, 1, 1, 0, 1, 0, 0), 2);
+  const normal = new Float32Array(18);
+  for (let i = 0; i < 6; i++) normal[3 * i] = i < 3 ? 1 : -1;
+  shirt.geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(raw, 3))
+    .setAttribute('normal', new THREE.BufferAttribute(normal, 3)).setAttribute('uv', uv);
+  for (const key of ['first_seam', 'second_seam']) {
+    const scene = SK.clone(source);
+    V.applyVariation(scene, kit, V.personVariation({ kit, key, assetId }));
+    const a = scene.getObjectByName(shirt.name).geometry.attributes;
+    assert.notDeepEqual(a.position.array, raw, 'the seam actually moved');
+    assert.deepEqual(a.position.array.slice(0, 9), a.position.array.slice(9), 'both copies of the seam moved together');
+    assert.equal(a.uv, uv, 'split texture coordinates are kept');
+    for (let i = 0; i < 9; i++) assert.equal(a.normal.array[i] + a.normal.array[i + 9], 0, 'the two normals stay opposed');
+  }
+}
+
+// T-4325. Same body asset, same vertex count, but a different last patch
+// of UVs: the kit match of the first wearer cannot vouch for this one.
+{
+  const assetId = 'bardwell_otis_1835';
+  const first = await figure(assetId, 2), second = await figure(assetId, 2);
+  const p = V.personVariation({ kit, key: 't4325_uv', assetId });
+  assert(V.applyVariation(first, kit, p));
+  second.traverse(o => {
+    if (!o.isSkinnedMesh || o.material?.name.split('__')[0] !== 'skin') return;
+    const uv = o.geometry.attributes.uv;
+    for (let i = Math.floor(uv.count * 0.98); i < uv.count; i++) uv.setY(i, 0);
+  });
+  assert.equal(V.applyVariation(second, kit, p), null, 'a different body UV layout is checked against the kit again');
+}
 // ...and nearestBounded is nearest, ties included, on a lattice with doubled points.
 { const rand = V.seededRandom('t3572'), lattice = () => Math.round((rand() - 0.5) * 60) * 0.004;
   const pts = new Float32Array(3000 * 3);
@@ -761,6 +800,55 @@ for (const [asset, lod] of [['potawatomi_man_1812', 2], ['flynn_mary_1835_dress_
   assert.deepEqual(whole, V.nearest(grid, q), 'nearest in steps is nearest');
   const [bounded] = drain(V.nearestSteps(grid, q, bound2));
   assert.deepEqual(bounded, V.nearestBounded(grid, q, bound2), 'nearestBounded in steps is nearestBounded');
+  // T-4325: the compact linked cells used for body and garment fitting.
+  // Compare to the original shell traversal including queries outside the box.
+  const dense = V.surfaceGrid(pts, 0.03);
+  assert(dense.next instanceof Uint16Array, 'a body-sized box has compact links');
+  assert.deepEqual(V.nearestBounded(dense, q, bound2), whole, 'same answer with supplied and prior-query bounds');
+  assert.deepEqual(drain(V.nearestSteps(dense, q))[0], whole, 'chunk boundaries leave the nearest result unchanged');
+  const flat = new Float32Array(kit.N * 3);
+  for (let i = 0; i < kit.N; i++) flat.set(kit.uvs.subarray(i * 2, i * 2 + 2), i * 3);
+  assert.deepEqual(V.nearestBounded(V.surfaceGrid(flat, 0.01), flat), V.nearest(V.pointGrid(kit.uvs, 2, 0.01), kit.uvs),
+    'the kit on the zero plane keeps the 2D UV tie order');
+  const ordered = V.surfaceGrid([-.03125, 0, 0, .09375, 0, 0, .09375, 0, 0], .125);
+  assert.equal(V.nearestBounded(ordered, [.03125, 0, 0])[0], 1, 'earlier shell wins even when visited later, then first seam twin');
+  const many = new Float32Array(65536 * 3);
+  many[many.length - 3] = 1;
+  assert.equal(V.nearestBounded(V.surfaceGrid(many), [1, 0, 0])[0], 65535, 'one-based link 65536 does not wrap to zero');
+  // The signed high bit of a full 32-bit column must still emit the last
+  // cell. At 33 cells the dense table uses the unmasked path instead.
+  for (const depth of [31, 32, 33, 64]) {
+    const line = Float32Array.from([0, 0, -16, 0, 0, depth - 17, 0, 0, depth - 17, 0, 0, depth - 20]);
+    const probe = Float32Array.from([0, 0, depth - 17, 0, 0, depth - 18.5, 0, 0, depth - 12, 0, 0, -23]);
+    const compact = V.surfaceGrid(line, 1);
+    assert.equal(!!compact.masks, depth <= 32);
+    assert.deepEqual(V.nearestBounded(compact, probe), V.nearest(V.pointGrid(line, 3, 1), probe),
+      `same ties, clipped depth range and outside scan in a column of depth ${depth}`);
+  }
+  // A miss beyond six shells uses source order for ties across cells.
+  // The prior query picks the later vertex, which lies in the earlier cell.
+  const remote = new Float32Array(300 * 3).fill(2);
+  remote.set([1, 0, 0, -1, 0, 0]);
+  const probes = [-1, 0, 0, 0, 0, -10, 3, 3, 10];
+  assert.deepEqual([...V.nearestBounded(V.surfaceGrid(remote, .125), probes)], [1, 0, 2],
+    'an outside query keeps input order even when the previous match and cell order disagree');
+  const wide = V.surfaceGrid([-100, -100, -100, 100, 100, 100]);
+  assert(wide.map instanceof Map, 'a large extent retains sparse storage');
+  assert.deepEqual([...V.nearestBounded(wide, [100, 100, 100, 0, 0, 0])], [1, 0], 'sparse links and full scan on a miss');
+  // Equal distances on opposite faces of a shell, and a duplicated
+  // vertex. Shell order beats input order, then the first duplicate wins.
+  const ties = V.pointGrid([.125, 0, 0, -.125, 0, 0, -.125, 0, 0], 3, .125);
+  const query = [0, 0, 0, 2, 0, 0];
+  assert.deepEqual([...drain(V.nearestSteps(ties, query))[0]], [1, 0], 'ties and the beyond-six-shell fallback');
+  assert.deepEqual(drain(V.nearestSteps(ties, query, [.125 ** 2, Infinity]))[0], V.nearest(ties, query));
+  // The initial fit has no supplied bound. A hit at the centre of the
+  // first cell excludes the entire next shell without any cell reads.
+  const centre = [.0625, .0625, .0625], single = V.pointGrid(centre, 3, .125);
+  let reads = 0;
+  const cells = single.map;
+  single.map = { get(k) { reads++; return cells.get(k); } };
+  assert.equal(drain(V.nearestSteps(single, centre))[0][0], 0);
+  assert.equal(reads, 1, 'the first hit bounds subsequent cell visits');
   const plain = Array.from(q);   // a plain array query is cut by slice, not subarray
   assert.deepEqual(drain(V.nearestSteps(grid, plain))[0], V.nearest(grid, q), 'a plain array query too'); }
 

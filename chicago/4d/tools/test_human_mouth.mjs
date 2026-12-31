@@ -22,7 +22,8 @@ const here = new URL('../', import.meta.url);
 const threeURL = new URL('renderers/web/vendor/three-0.185.1/three.module.js', here).href;
 registerHooks({ resolve: (specifier, context, next) => (specifier === 'three' ? { url: threeURL, shortCircuit: true } : next(specifier, context)) });
 const THREE = await import(threeURL);
-const { teethStrip, teethGeometry, teethOf, createMouth, MOUTH, LIP_RIM, LIP_ARCS, TEETH_DRAWN, lipRim, drawnLook, drawnTeeth } = await import(new URL('renderers/web/js/human-mouth.js', here));
+const { teethStrip, teethGeometry, teethOf, createMouth, MOUTH, LIP_RIM, LIP_ARCS, TEETH_DRAWN, lipRim, drawnLook, drawnTeeth, lipsFromPose, LIP_TALK } = await import(new URL('renderers/web/js/human-mouth.js', here));
+const { VISEME_POSES, POSE_KEYS } = await import(new URL('renderers/web/js/human-visemes.js', here));
 const { SMILE } = await import(new URL('renderers/web/js/human-variation.js', here));
 
 // A strip of 3 across by 2 down, 1 cm a step, standing 2 cm in front of the origin; its colour
@@ -624,5 +625,39 @@ const run = (m, seconds, state, each) => { for (let t = 0; t < seconds; t += 1 /
   assert.equal(drawnTeeth(ball(), { metres, look: drawnLook({}) }), null, 'a ball has no lips');
   assert.equal(drawnTeeth(null, { metres, look: drawnLook({}) }), null);
   assert.equal(lipRim(null).length, 0); }
+
+// T-4300 (H14): the lips while talking. A sound's pose (human-visemes.js) as lips: shut for a
+// closure, open and dropped for an open vowel, rounded for u, spread for i, the lower lip held
+// on the teeth for f; and the talk's own lips follow its jaw and change from syllable to syllable.
+{ assert.deepEqual(POSE_KEYS.slice(0, 6), ['jaw_deg', 'seal', 'round', 'spread', 'tuck', 'teeth'], 'the pose keys lipsFromPose reads');
+  const L = k => lipsFromPose(VISEME_POSES[k]);
+  for (const k of ['sil', 'PP']) { const l = L(k); assert(l.upper === 0 && l.lower === 0 && l.spread === 0, `${k}: the lips stay together (${JSON.stringify(l)})`); }
+  assert(L('aa').lower > .5 && L('aa').lower > L('I').lower, 'an open vowel drops the lower lip furthest');
+  assert(L('U').round === 1 && L('U').spread === 0 && L('I').spread === 1 && L('I').round === 0, 'u rounds, i spreads');
+  assert.equal(L('FF').lower, 0, 'f keeps the lower lip on the upper teeth');
+  assert(L('I').upper > L('U').upper, 'the upper lip lifts off teeth that show');
+  const named = Object.fromEntries(POSE_KEYS.map((k, i) => [k, VISEME_POSES.aa[i]]));
+  assert.deepEqual(lipsFromPose(named), L('aa'), 'a pose by name reads as the same lips');
+  for (const k of Object.keys(VISEME_POSES)) for (const [n, v] of Object.entries(L(k))) assert(v >= 0 && v <= 1, `${k}.${n} in 0..1`);
+  assert(LIP_TALK.talk_lower <= .75 && LIP_TALK.talk_upper <= .35, 'the talk\u2019s lips stay modest');
+
+  const f = face(), m = createMouth({ id: 'pa1904_grey_w_l', scene: f.scene });
+  assert.equal(m.lips, null, 'nobody talking: no lips');
+  const shapes = new Set();
+  let lower = 0;
+  run(m, 10, { talk: 1 }, () => { const l = m.lips; assert(l, 'a talker has lips'); lower = Math.max(lower, l.lower); if (l.lower > .1) shapes.add(l.round > l.spread ? 'round' : 'spread'); });
+  assert(lower > .2 && lower <= LIP_TALK.talk_lower, `the lower lip follows the jaw (${lower})`);
+  assert(shapes.has('round') && shapes.has('spread'), 'syllables round and spread in turn');
+  m.say(.5); run(m, .3, { talk: 1 });
+  assert(Math.abs(m.lips.lower - LIP_TALK.talk_lower * Math.min(1, f.deg() / MOUTH.jaw_deg)) < .02, 'a voice\u2019s level opens the lips with the jaw');
+  m.say(.4, { exact: true }).articulate(VISEME_POSES.U); run(m, .1, { talk: 1 });
+  assert.deepEqual({ ...m.lips }, { ...L('U') }, 'a timed pose holds the lips over the talk\u2019s own');
+  assert.equal(m.snapshot().lips.timed, true);
+  m.say(.4); run(m, .1, { talk: 1 });
+  assert(m.lips.lower > 0 && m.lips.round !== 1, 'a level that is not exact gives the lips back to the talk');
+  m.say(.4, { exact: true }).articulate(VISEME_POSES.aa); m.hush();
+  assert.equal(m.lips, null, 'a hush ends the lips at once');
+  m.say(null); run(m, 1, { talk: 0 });
+  assert.equal(m.lips, null, 'talk over: no lips'); assert.equal(m.snapshot().lips, undefined); }
 
 console.log('human mouth OK: pictured teeth are a strip behind the lips and a face with a smile gives it; everyone else has drawn teeth behind their own lips and talks with their jaw');

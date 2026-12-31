@@ -27,7 +27,7 @@ import { t } from './strings/index.js';
 import './strings/inspect-design.js';
 import { claimValueText } from './claim-value.js';
 import { cameraOf } from './show-me.js';
-import { yearLabel, creditOf } from './photos-tab.js';
+import { yearLabel, creditOf, storeUrl } from './photos-tab.js';
 import { styleGuide } from './style-guide.js';
 
 const GRADES = ['attested', 'inferred', 'reconstructed'];
@@ -70,8 +70,8 @@ export function plateOf(plate, pictures, sceneId) {
   const base = pictures?.image_store?.base_url;
   const p = (pictures?.by_structure?.[plate.structure] ?? []).find((x) => x.id === plate.picture);
   if (!base || !p?.held?.f || !SHOWN_RIGHTS.test(String(p.rights ?? ''))) return null;
-  let src;
-  try { src = new URL(p.held.f, base).href; } catch { return null; }
+  const src = storeUrl(pictures, p.held.f);
+  if (!src) return null;
   const year = yearLabel(p);
   return { src, caption: plate.caption, credit: [creditOf(p), year === 'Undated' ? '' : year].filter(Boolean).join(' · '), grade: graded(plate.grade) };
 }

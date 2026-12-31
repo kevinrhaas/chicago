@@ -48,8 +48,9 @@ for (const light of [false, true]) {
   });
   assert.equal(tyres, 4);
   // T-4509 adds a station and five hydrants and moves the Lake Street hydrant.
+  // 2026-12-25: the hydrant at Sherman and Harrison stood on the freight track, so the ids after it step down one.
   const ids = [49, 51, 156, 173, 182, 327, 272].map(n => 'firebox.' + String(n).padStart(3, '0'));
-  for (const id of [...ids, ...[49,71,72,73,74,75].map(n => 'hydrant.' + String(n).padStart(4,'0'))]) {
+  for (const id of [...ids, ...[49,70,71,72,73,74].map(n => 'hydrant.' + String(n).padStart(4,'0'))]) {
     const post = furniture.items.find(i => i.id === id);
     assert.ok(post, 'missing post ' + id);
     const walk = walks.get(post.face);

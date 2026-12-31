@@ -125,7 +125,13 @@ USES = ('scene', 'other_scene', 'exclusion', 'research', 'unused')
 # The 1871 leftovers rounds 2-4 (#3059: directory pages, Carbutt's stereographs, Ogden's
 # Grove notices) on top of that batch read 487,762 bytes (109,528 gzipped): raised to 490 KB
 # by the owner's choice (2026-12-20), the 120 KB compressed first-open limit unchanged.
-INDEX_BUDGET = 490_000
+# 1933 round 9 (T-4600..T-4610: the two Midway villages, Soldier Field, the lakefront drive)
+# needs sources past the last kilobyte: raised to 500 KB by the owner's choice (2026-12-24),
+# the 120 KB compressed first-open limit unchanged.
+# T-1407 (2026-12-26: the Comet's crew, Blois's steamboats and the Engineer Department's two
+# papers behind the 1835 crews and harbour gang) reads 500,594 bytes: raised to 510 KB by the
+# owner's choice (2026-12-26), the 120 KB compressed first-open limit unchanged, every citation kept.
+INDEX_BUDGET = 510_000
 GRADES = {'attested', 'inferred', 'reconstructed'}
 GRADE_ALIASES = {'documented': 'attested', 'conjectural': 'reconstructed',
                  'unknown': 'reconstructed', 'not_1835_resident': 'reconstructed'}

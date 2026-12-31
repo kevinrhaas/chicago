@@ -1,3 +1,4 @@
+import { fetchPublishedAssetBytes } from './published-assets.js'; // T-4640: the full model may be on the media host
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -43,7 +44,7 @@ function select(id){
  $('landmarks').replaceChildren();result.landmarks.forEach((p,i)=>{const row=el('tr');row.className=p.target_met?'pass':'exception';[`${i+1}. ${p.id}`,p.role,p.residual_px.toFixed(1),(100*p.fraction_projected_width).toFixed(2)+'%',(100*p.fraction_observed_span).toFixed(2)+'%',p.sensitivity_px.toFixed(1),p.association_distance_m.toFixed(3)+(p.association_warning?' — review':''),view.landmarks[i].tier_1904].forEach(x=>row.append(el('td',x)));$('landmarks').append(row)});
  overlay($('photo-overlay'),result.landmarks);overlay($('model-overlay'),result.landmarks,true);draw();window.__glessnerBaseline.active=view.id;window.__glessnerBaseline.report=report;showAssetStatus();
 }
-async function loadModel(detail){const my=++serial;$('loading').textContent=`Loading ${detail} model…`;const name=`glessner_house__as_built_1887${detail==='light'?'.light':''}.glb`,url=new URL(`data/gltf/${name}`,base);const r=await fetch(url);if(!r.ok)throw Error(`Model: HTTP ${r.status}`);const bytes=await r.arrayBuffer(),digest=[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function loadModel(detail){const my=++serial;$('loading').textContent=`Loading ${detail} model…`;const name=`glessner_house__as_built_1887${detail==='light'?'.light':''}.glb`,url=new URL(`data/gltf/${name}`,base);const bytes=await fetchPublishedAssetBytes(url).catch(e=>{throw Error(`Model: ${e.message}`)}),digest=[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(x=>x.toString(16).padStart(2,'0')).join('');
  const gltf=await loader.parseAsync(bytes,new URL('data/gltf/',base).href);if(my!==serial){dispose(gltf.scene);return}if(object){scene.remove(object);dispose(object)}object=gltf.scene;object.traverse(o=>{if(o.material)o.material=Array.isArray(o.material)?o.material.map(m=>cheapenGlass(m,'dark')):cheapenGlass(o.material,'dark')});scene.add(object);draw();
  loadedDigest=digest;loadedName=name;loadedDetail=detail;window.__glessnerBaseline.ready=true;window.__glessnerBaseline.detail=detail;showAssetStatus();
 }

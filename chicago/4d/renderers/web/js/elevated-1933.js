@@ -2,7 +2,7 @@
  * July equipment limits and estimated station arrangements in RAIL-SERVICE.md.
  * X is east. Z increases south, i.e. minus project northing. */
 import {shop,trip} from './rail-kit-1933.js';
-import {PACES,speedStep,controlWords} from './land-drive-1933.js';
+import {PACES,speedStep,runTo,controlWords} from './land-drive-1933.js';
 
 const stations=[
   [923,2137,'12th','Roosevelt Road','ROOSEVELT ROAD'],
@@ -440,7 +440,7 @@ export function buildElevated1933(ground,confidence,detail){
         id:'crt_local_'+i,name:'South Side Elevated',word:'elevated train',speed,
         stop:slide===1?stop:null,nextStop:driven.nextLeg.stop??leg.next,halfWidth:half,seated:false,
         e:road(zc,s),n:-zc,y:base+platform,heading:heading2,travel:heading2,
-        body:{e:(x+trailer.position.x)/2,n:-z+length/2,y:base+rail,length:length*2},height:roof-floor
+        side:s,body:{e:(x+trailer.position.x)/2,n:-z+length/2,y:base+rail,length:length*2},height:roof-floor
       };
     }
     return {
@@ -448,7 +448,8 @@ export function buildElevated1933(ground,confidence,detail){
       stop:slide===1?stop:null,nextStop:leg.next,halfWidth:half,seated:false,
       e:x+c*lateral+sine*gate,n:-z-c*gate+sine*lateral,y:base+platform,
       heading,travel:s<0?heading:(heading+180)%360,
-      body:{e:(x+trailer.position.x)/2,n:-z+length/2,y:base+rail,length:length*2},height:roof-floor
+      side:s,body:{e:(x+trailer.position.x)/2,n:-z+length/2,y:base+rail,length:length*2},height:roof-floor,
+      floor:{plan:'crt',e:x,n:-z,y:base+platform,heading}
     };
   }
   function update(dt=0){
@@ -456,8 +457,8 @@ export function buildElevated1933(ground,confidence,detail){
     current=trains.map(pose);
   }
   // T-4413 land: the controller of a South Side local. She runs on the way her run is headed, to
-  // its next call at most; standing there, at a station the doors open, and opened up again she
-  // goes on into the next run (at the end pockets, back the other way). Handed back, her place on
+  // the pocket at the line's end at most; standing at a station the doors open, and opened up again
+  // she goes on into the next run (at the end pockets, back the other way). Handed back, her place on
   // the line's clock is moved to where she stands, so the time-table goes on from there.
   const nextOf=leg=>legs[(legs.indexOf(leg)+1)%legs.length];
   const wayOf=leg=>Math.sign(nextOf(leg).z-leg.z)||1;
@@ -476,17 +477,32 @@ export function buildElevated1933(ground,confidence,detail){
     },
     drive(id,ctl,dt){
       if(!driven||current[driven.i]?.id!==id)return null;
-      let room=Math.abs(driven.nextLeg.z-driven.z);
+      // Kevin, 2026-12-25 (five times the old top): the controller held open she runs through the
+      // stations, to the pocket where the line turns back; let go, she stops at the next she can
+      const other=current[1-driven.i],calls=[];
+      for(let leg=driven.nextLeg;;leg=nextOf(leg)){
+        calls.push((leg.z-driven.z)*driven.way);
+        if(wayOf(leg)!==driven.way)break;
+      }
+      let room=calls[0];
       if(room<.05&&Math.abs(driven.speed)<.05&&ctl?.throttle>.12){
         // on into the next run (a reversal at the pockets)
         driven.leg=driven.nextLeg;driven.nextLeg=nextOf(driven.leg);driven.way=wayOf(driven.leg);driven.z=driven.leg.z;
-        room=Math.abs(driven.nextLeg.z-driven.z);
+        calls.length=0;
+        for(let leg=driven.nextLeg;;leg=nextOf(leg)){calls.push((leg.z-driven.z)*driven.way);if(wayOf(leg)!==driven.way)break;}
       }
-      const ds=speedStep(driven,ctl,PACES.electric,dt,room,0);
-      driven.z+=ds*driven.way;
+      room=runTo(calls,ctl,driven,PACES.electric);
+      // never into the other local ahead on her track
+      const gap=(length/2-other.body.n-driven.z)*driven.way-2*length-4;
+      const behind=other.side===driven.leg.side&&gap>-2*length-4&&gap<room;
+      if(behind)room=Math.max(0,gap);
+      driven.z+=speedStep(driven,ctl,PACES.electric,dt,room,0)*driven.way;
+      while((driven.nextLeg.z-driven.z)*driven.way<-.05&&wayOf(driven.nextLeg)===driven.way){
+        driven.leg=driven.nextLeg;driven.nextLeg=nextOf(driven.leg);
+      }
       update();
-      const call=driven.nextLeg.stop?'the station':'the end of the line';
-      return {speed:driven.speed,held:ctl?.throttle>.12&&room<1?call:null};
+      const call=behind?'a train ahead':'the end of the line';
+      return {speed:driven.speed,over:driven.over,held:ctl?.throttle>.12&&room<1?call:null};
     },
     give(id){
       if(!driven||current[driven.i]?.id!==id)return;

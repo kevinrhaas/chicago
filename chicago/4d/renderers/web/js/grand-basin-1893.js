@@ -7,6 +7,7 @@ import { drawColumbia } from './columbian-fountain-1893.js';
 import { drawElectric } from './electric-fountain-1893.js';
 import { drawLionFountain } from './lion-fountain-1893.js';
 import { illuminatedAt } from './fair-lighting-1893.js';
+import { FAMILY } from './fair-photo-1893.js';
 
 const builders = { republic:drawRepublic, columbia:drawColumbia, electric:drawElectric, obelisk:drawLionFountain };
 
@@ -111,7 +112,15 @@ export function grandBasin(plan,detail,confidence) {
     if (!models.has(site.model)) {
       const g=sculpture();
       builders[site.model](g,light);
-      models.set(site.model,{body:g.geometry(),water:g.jets.length?streams(g.jets,light):null});
+      const body=g.geometry();
+      if (g.carvedFrom!=null) {
+        // T-4570: modelled figures take a carved grain, the basin and columns their stone
+        // (fair-photo-1893.js reads this byte in place of the mesh name's family).
+        const family=new Uint8Array(body.attributes.position.count).fill(FAMILY.staff);
+        family.fill(FAMILY.carved,g.carvedFrom);
+        body.setAttribute('aFairFamily',new THREE.BufferAttribute(family,1));
+      }
+      models.set(site.model,{body,water:g.jets.length?streams(g.jets,light):null});
     }
     const {body,water}=models.get(site.model);
     function place(geo,mat) {

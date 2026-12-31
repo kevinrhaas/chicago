@@ -377,6 +377,12 @@ def in_scope(person: dict) -> bool:
     return not person.get("workplaces")
 
 
+#: T-1407. The transient cards that say who employs the man on them: the hand of a vessel in
+#: port works aboard her and a man of the harbour works on the piers, so neither is a hand
+#: some house of the town took on. tools/employment_coverage_1835.py gives their answer.
+HANDS_OF_THEIR_OWN = ("crew", "works_gang")
+
+
 #: Trades the count-met rule (T-1995) leaves to another ticket's answer, and which one.
 RULED_ELSEWHERE = {"domestic": "T-1993"}
 
@@ -801,6 +807,8 @@ def derive(data: dict) -> dict:
     occupations = set(data["occupations"])
     people = []
     for path, record in data["records"]:
+        if (record.get("transient") or {}).get("household_kind") in HANDS_OF_THEIR_OWN:
+            continue
         for person in record.get("persons") or []:
             if in_scope(person):
                 people.append((person.get("id"), path.name, record, person))

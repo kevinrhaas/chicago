@@ -15,7 +15,8 @@
  * go (setTask(null)) and 1.2 s more. Every frame the hands' skin is skinned on the CPU (three's
  * SkinnedMesh.getVertexPosition) and measured against the drawn tool's handle (task-props.js: each
  * handle a round stick along its part's +Y, its own radius; the basket's where its two arms meet,
- * at the fist). Held frames: the work's weight over a half.
+ * at the fist). Held frames: the work's weight over a half (a long tool's, from the end of its
+ * swing to the work, humans.js LINE_SWING).
  *
  * Gated:
  *   - no missed handoff: a hand the work puts on a tool (and both on a long tool's line) has a
@@ -229,8 +230,13 @@ async function runOne(layer, fig, kind) {
       else { row.joint.work = Math.max(row.joint.work, dq); if ((s?.w ?? 0) < 1) W.take = Math.max(W.take, dw); else W.work = Math.max(W.work, dw); }
     }
     lastQ = q; lastW = wr;
-    if (letting || !s?.kind || (s.w ?? 0) < 0.5) continue;
-    const handles = handlesOf(a), line = a.actions?.taskLine;
+    // T-4317 (H32): a long tool is brought from its carry to the work over LINE_SWING of the ease
+    // (off a skirted figure's shoulder, a half turn), the second hand closing on it as it comes:
+    // its hands are held to the handle from the swing's end (test_human_task_interrupts.mjs holds
+    // the carrying hand to it through the swing).
+    const line = a.actions?.taskLine;
+    if (letting || !s?.kind || (s.w ?? 0) < (line ? Math.max(0.5, H.LINE_SWING) : 0.5)) continue;
+    const handles = handlesOf(a);
     for (const side of ['l', 'r']) {
       // The hand the work puts on a tool, and on a long tool's handle both (human-actions.js taskLine).
       const on = toolSides.includes(side) || (line && (line.top === side || line.low === side));

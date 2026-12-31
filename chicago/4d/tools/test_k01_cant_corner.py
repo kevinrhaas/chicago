@@ -129,7 +129,15 @@ cc5 = p5.cant_corner
 # 2.15 m each way (it was 3.2 m, the 1893 plate's camera's reading with its heights held)
 check(cc5.get("corner") == "north" and cc5.get("cut_m") == 2.15 and cc5.get("blank") is True,
       f"1905's record cuts K01's north corner 2.15 m each way, the face blank ({cc5})")
-check(not [o for o in p5.openings if o.wall == KP.CANT_WALL], "1905's canted face carries no window column")
+# T-4754: the brick stays blank above the water table. The plate and Daily News
+# photograph each show a basement light centered below it and one on the flank.
+cant_lights = [o for o in p5.openings if o.wall == KP.CANT_WALL]
+check(len(cant_lights) == 1 and cant_lights[0].component == KP.ROUND_PLAIN
+      and abs(cant_lights[0].s_m - cc5["face_m"] / 2) < 1e-3
+      and (cant_lights[0].sill_m, cant_lights[0].head_m) == (0.5, 1.5),
+      "1905's blank corner has one centered round light in the stone basement")
+check([(o.s_m, o.component) for o in p5.openings if o.wall == "k01.wall.side.north" and o.sill_m < 2.0]
+      == [(3.1, KP.ROUND_PLAIN)], "a separate round light stands under the first flank window")
 a5 = K1.build(p5, SID5)
 w5 = a5.components.get(KP.CANT_WALL)
 face5 = KP.cant_corner_plan(cc5, p5.depth_m, p5.width_m)
@@ -171,6 +179,23 @@ def variant5(edit):
 def refused5(rec, why, needle):
     refused(rec, why, needle)
 
+
+# The 30 mm limestone facing once ran unbroken across the opening. Check the
+# actual front faces of the stone directly above and below the center instead.
+stone5 = a5.prims["limestone_trim"]
+center_x = (fu + gu) / 2 + 0.03 * n5u
+spans = []
+for j in range(0, len(stone5.idx), 3):
+    tri = [stone5.pos[k] for k in stone5.idx[j:j+3]]
+    if all(abs(past5(q) - 0.03) < 1e-5 for q in tri) and min(q[0] for q in tri) < center_x < max(q[0] for q in tri):
+        spans.append((min(q[1] for q in tri), max(q[1] for q in tri)))
+check((0.0, 0.5) in spans and (1.5, 2.0) in spans and not any(lo < 1.0 < hi for lo, hi in spans),
+      "the limestone facing stops at the sill and resumes above the head")
+refused5(variant5(lambda f: f["cant_corner"]["value"].update(basement_light=False)),
+         "an invalid basement light request", "cant_corner.basement_light")
+old5 = variant5(lambda f: f["cant_corner"]["value"].pop("basement_light"))
+check(not any(o.wall == KP.CANT_WALL for o in KP.from_phase(old5["phases"][0], old5).openings),
+      "without a basement light request a blank corner remains unpierced")
 
 cut_s5 = face5["walls"]["k01.wall.street_front"][0]   # where the front's cut begins (14.65 m)
 front_bal5 = max(j for j, b in enumerate(st5["phases"][0]["form"]["street_front_iron"]["value"]["balconettes"])

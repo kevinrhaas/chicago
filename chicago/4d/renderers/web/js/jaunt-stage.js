@@ -1210,6 +1210,8 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
         if (at) m.actor.update(step, at, step);
         // T-4321: waiting behind a door, built but not drawn (nor picked) till it opens.
         if (m.behind) m.actor.root.visible = false;
+        // T-4323: the ground under one on their feet (figure-contact.js); a rider's or a boat's seat is not it.
+        else if (!m.ride && !m.boat && !m.borne) humans?.ground?.(m.actor);
         wieldFrame(m);
         goodsFrame(m);
         if (m.pendingWounds && m.actor.body && m.actor.root.visible) { const due = m.pendingWounds; m.pendingWounds = null; for (const k of due) wound(m, k); }

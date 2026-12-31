@@ -50,7 +50,25 @@ for(const tier of ['full','light']) {
     const attrs=mesh.geometry.attributes;
     assert.equal(attrs.position.count,attrs.aFairFinish.count);
     assert.equal(attrs.position.count,attrs._confidence.count);
+    // T-4592: the train is painted steel on timber, never the wallboard default.
+    const layers=new Set();
+    for(let i=0;i<attrs.aFairFinish.count;i++)layers.add(attrs.aFairFinish.array[2*i]&15);
+    for(const layer of layers)assert([3,7].includes(layer),mesh.name+' carries finish '+layer);
   }
+  // The oval's bed is stone ballast under timber sleepers and steel rails.
+  const bed={4:0,3:0,7:0};
+  for(const {piece} of pieces) {
+    const {position:xyz,aFairFinish:f}=piece.geometry.attributes;
+    if(!f)continue;
+    for(let i=0;i<xyz.count;i+=3) {
+      if(Math.hypot(xyz.getX(i)-2360,xyz.getZ(i)-3277)>13)continue;
+      const layer=f.array[2*i]&15;
+      if(layer in bed)bed[layer]++;
+    }
+  }
+  assert(bed[4]>=2*(tier==='light'?96:144),'ballast '+bed[4]);
+  assert(bed[3]>=8*(tier==='light'?96:144),'sleepers '+bed[3]);
+  assert(bed[7]>=10*(tier==='light'?96:144),'rails '+bed[7]);
   const walker=createWalker({camera:new THREE.PerspectiveCamera(),terrain,decks,spawn:scene.spawn});
   walker.setContextFootprints(()=>footprints);
   const [stop]=service.stops;

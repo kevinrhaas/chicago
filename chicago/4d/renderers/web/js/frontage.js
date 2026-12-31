@@ -78,10 +78,12 @@ import * as THREE from 'three';
 import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { resolveBases } from './scene-loader.js';
 import { gateBoxes } from './gates.js';
-import { packGrain } from './relief-pack.js';
+import { wearPlanks, packGrain } from './relief-pack.js';
 import { ktx2State, loadSheet } from './ktx2.js';
 import { layerPick } from './gpu-pick.js';
 import { compactStreams, COLOR_LANE_CONFIDENCE } from './compact-streams.js';
+
+const plankWear = new URLSearchParams(globalThis.location?.search ?? '').get('plankWear') === '1';
 
 const {
   compactNormals, setColorsAndConfidence, quantizeMeshPositions, createBoxTable, packPositionBoxes,
@@ -572,11 +574,11 @@ function plankGapAttribute(seams) {
  *
  * At a grazing distance the 20 mm gaps become a subpixel comb: moving the eye
  * alternately samples timber and the ground between boards. Each deck-board
- * vertex carries at most half a gap, directed along the run. Only when that
- * gap is smaller than a framebuffer pixel does the existing box expand into
- * it, smoothly meeting its neighbour. Y, the walk's width and its endpoints
- * stay put; the kerbs already reach each segment's full length. Close boards,
- * posts, fences, crossings and lettering keep their original geometry.
+ * vertex carries at most half a gap, directed along a walk or across a
+ * crossing. Only when that gap is smaller than a framebuffer pixel does
+ * the existing box expand into it, smoothly meeting its neighbour. Kerbs
+ * and the outward faces of a crossing stay put. Close boards, posts,
+ * fences and lettering keep their original geometry.
  *
  * No new faces, material or render pass; no depth bias. Ground and buildings
  * still occlude the filtered walk. Far merging copies this attribute with the
@@ -584,7 +586,7 @@ function plankGapAttribute(seams) {
  * (a quantized chunk's matrix applied, T-2687). Reach culling remains a
  * separate policy.
  */
-function filterPlankGaps(material) {
+function filterPlankGaps(material, graded, wear) {
   const viewport = new THREE.Vector4();
   const uniforms = {
     uChiPlankGapViewport: { value: new THREE.Vector2(1, 1) },
@@ -631,6 +633,7 @@ if (uChiPlankGapEnabled > 0.0 && dot(aChiPlankGap, aChiPlankGap) > 0.0) {
   }
 }
 `);
+    if (wear) wearPlanks(shader, graded);
   };
 }
 /** A crossing is subdivided this often ALONG its run so it follows the ground. */
@@ -684,7 +687,7 @@ const KERB_STOCK_M = 0.09;
  * layers drawing small timber the same way is one thing to reason about.
  */
 function pushBox(buf, cx, cy, cz, ux, uz, halfLen, halfW, halfH, level,
-                 skipUnderside = false, seamHalfM = 0) {
+                 skipUnderside = false, seamMinusM = 0, seamPlusM = seamMinusM) {
   const vx = -uz;
   const vz = ux;
   const p = boxCorners(BOX_P, cx, cy, cz, ux, uz, vx, vz, halfLen, halfW, halfH);
@@ -725,8 +728,8 @@ function pushBox(buf, cx, cy, cz, ux, uz, halfLen, halfW, halfH, level,
       buf.pos.push(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]);
       buf.nrm.push(n0, n1, n2);
       buf.conf.push(level);
-      buf.seam.push(vx * CORNER[i][1] * seamHalfM, 0,
-        vz * CORNER[i][1] * seamHalfM);
+      const seam = CORNER[i][1] < 0 ? -seamMinusM : seamPlusM;
+      buf.seam.push(vx * seam, 0, vz * seam);
       buf.uv?.push(CORNER[i][ua] * half[ua] + ou, CORNER[i][va] * half[va] + ov);
       const k = kFace * (ax < 2 && CORNER[i][2] < 0 ? contact : 1);
       buf.col?.push(c[0] * k, c[1] * k, c[2] * k);
@@ -966,6 +969,9 @@ function buildCrossing(buf, walk, terrain, level, problems) {
   const width = walk.width_m ?? 1.22;
   const boards = Math.max(1, walk.plank_count ?? 4);
   const bw = width / boards;
+  // Close only the gap to a neighbouring plank. The two outside edges
+  // define the silhouette and a missing board is not a subpixel seam.
+  const halfGap = Math.min(PLANK_GAP_M / 2, Math.max(0, bw / 2 - 0.02));
   const rise = walk.rise_m ?? 0.06;
   const thick = walk.plank_thickness_m ?? 0.055;
   // How often the crossing is cut along its run so it follows the camber. The
@@ -1023,7 +1029,7 @@ function buildCrossing(buf, walk, terrain, level, problems) {
       const off = (j + 0.5) * bw - width / 2;
       pushBox(buf, cx + wx * off, f[j].hi + rise - thick / 2, cz + wz * off, rx, rz,
         (t1 - t0) / 2, Math.max(0.02, (bw - PLANK_GAP_M) / 2), thick / 2, level,
-        walk.plank_underside === false);
+        walk.plank_underside === false, f[j - 1] ? halfGap : 0, f[j + 1] ? halfGap : 0);
     }
     drawn += 1;
   }
@@ -2206,7 +2212,8 @@ export async function createFrontage({
   if (grain.problem) problems.push(`frontage: ${grain.problem}`);
   else grain.apply(mat);
   out.census.relief = grain.problem ? null : grain.id;
-  filterPlankGaps(mat);
+  const wear = globalThis.__chicago4d?.streetRealism?.plankWear ?? plankWear;
+  filterPlankGaps(mat, Boolean(confidence), wear);
   // The grade is read from the tone's fourth lane, not a float stream (T-2689).
   confidence?.patch(mat, { packed: COLOR_LANE_CONFIDENCE });
   /**
@@ -2217,7 +2224,7 @@ export async function createFrontage({
    * whole layer in another layer's shader once already; ticket T-0053 is the
    * general fix and this is the local guard every derived layer carries.
    */
-  mat.customProgramCacheKey = () => 'chicago4d-frontage-timber-subpixel-gaps';
+  mat.customProgramCacheKey = () => 'chicago4d-frontage-timber-subpixel-gaps' + (wear ? '|wear' : '');
   /**
    * THE BOX TABLE (T-2700, compact-streams.js). The shared mesh spans the town,
    * far wider than one box keeps to the millimetre, so it is boxed piece by

@@ -1,0 +1,23 @@
+{
+ "note": "1871 house pieces no museum photograph covers (stream 2, T-4578; owner 2026-12-24 'Run all ten'). Drawn once each as a catalogue-style photograph of one object, then made 3D like the museum pieces. Reconstructed, not evidence: descriptions follow the period kit's references (Downing 1850, Beecher and Stowe 1869, trade catalogues of the 1860s-70s) in general terms; no picture claims to be a real object.",
+ "template": "A single {what}, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+ "pieces": {
+  "bedstead": "tall walnut double bedstead in the Renaissance Revival style, a high panelled headboard with a carved crest, a low panelled footboard, plain side rails, bare wooden frame with no mattress and no bedding",
+  "bureau": "walnut bureau with a white marble top, three long drawers with carved wooden pulls, on a low plinth base, no mirror",
+  "chest_of_drawers": "plain cherry-wood chest of four graduated drawers with turned wooden knobs, on short turned feet",
+  "wardrobe": "walnut wardrobe with two tall panelled wooden doors, a moulded cornice on top and one long drawer in the base, no mirror",
+  "table": "walnut drop-leaf table with both leaves raised, a rectangular top, one drawer at the end, on four turned legs with small casters",
+  "deal_table": "long plain scrubbed pine kitchen work table, a thick unpainted board top, square legs joined by low stretchers",
+  "cabinet": "walnut parlour cabinet in the Renaissance Revival style, two panelled wooden doors above and two below, a carved cornice, no glass",
+  "leather_chair": "walnut library armchair upholstered in buttoned dark brown leather, padded arms, on short turned legs with casters",
+  "nurse_chair": "low armless walnut nursing chair with an upholstered seat and a tall upholstered back in figured red wool, short turned front legs",
+  "settle": "plain pine settle, a long plank bench with a high boarded back and solid board ends forming arms, painted dull brown",
+  "whatnot": "small rectangular walnut whatnot, four tiered open shelves on turned spindle posts, about five feet high",
+  "shelf_clock": "mahogany steeple shelf clock, a sharp gothic-arched wooden case with two turned finials, a white painted dial above and a painted tablet below",
+  "coal_range": "black cast-iron kitchen coal range on short legs, six round stove lids on a flat top, two oven doors on the front, a high warming shelf and a stove pipe collar at the back",
+  "kitchen_sink": "kitchen sink of black cast iron, a shallow rectangular basin set on a plain pine wooden frame with four legs, a small brass tap at the back",
+  "bath": "bath tub of tinned copper encased in a panelled walnut wooden box with a broad flat wooden rim, the metal lining showing inside, a brass tap at one end",
+  "pitcher_basin": "plain white ironstone wash pitcher standing in its matching wide round white wash basin",
+  "strongbox": "small oak strongbox chest bound with iron straps and iron corners, a hinged lid and a hasp lock"
+ }
+}

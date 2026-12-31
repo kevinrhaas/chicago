@@ -32,7 +32,7 @@ register('data:text/javascript,' + encodeURIComponent(`
   }
 `), import.meta.url);
 const THREE = await import(threeURL);
-const { uploadLayerNow, uploadLayerSliced } = await import(pathToFileURL(path.join(web, 'js/upload-release.js')));
+const { uploadLayerNow, uploadLayerSliced, uploadSceneSliced, waitForGpu, touchArrivalUploads, releaseAfterUpload, setReadBackContext } = await import(pathToFileURL(path.join(web, 'js/upload-release.js')));
 
 let seed = 7;
 const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 200 - 100;
@@ -171,6 +171,186 @@ for (let id = 0; id < 150; id += 1) {
 assert.deepEqual(two.batch.geometry.boundingSphere.center.toArray(), one.batch.geometry.boundingSphere.center.toArray());
 assert.equal(two.batch.geometry.boundingSphere.radius, one.batch.geometry.boundingSphere.radius);
 checks += 2;
+
+// Repeated marking must keep one sign within the CPU budget, leave the
+// next on the read-back path, and never pin unrelated geometry or phones.
+for (const signBytes of [0, 36]) {
+  setReadBackContext({ getBufferSubData() {}, COPY_READ_BUFFER: 1 }, { signBytes });
+  const scene = new THREE.Scene(), layer = new THREE.Group();
+  layer.name = 'context:1871'; scene.add(layer);
+  const boards = [0, 1, 2].map(() => new THREE.Mesh(soup(3)));
+  for (const o of boards.slice(1)) o.userData.signRanges = [{}];
+  layer.add(...boards);
+  releaseAfterUpload(scene);
+  releaseAfterUpload(scene);
+  assert.deepEqual(boards.map(o => !!o.geometry.attributes.position.userData?.uploadReleased),
+    [true, !signBytes, true], 'only a sign that fits avoids GPU read-back');
+  checks++;
+}
+setReadBackContext(null);
+
+// Two nominally tiny meshes can exceed the budget through texture or
+// instance data alone. A map shared with the next mesh costs just once.
+for (const kind of ['map', 'compressed', 'instance']) {
+  const scene = new THREE.Scene();
+  const layer = new THREE.Group(); layer.name = 'trees'; scene.add(layer);
+  const mesh = () => {
+    const mat = new THREE.MeshStandardMaterial();
+    if (kind === 'instance') return new THREE.InstancedMesh(soup(3), mat, 256);
+    const data = new Uint8Array(64 * 64 * 4);
+    mat.map = kind === 'compressed'
+      ? new THREE.CompressedTexture([{ data, width: 128, height: 128 }], 128, 128)
+      : new THREE.DataTexture(data, 64, 64);
+    return new THREE.Mesh(soup(3), mat);
+  };
+  const a = mesh(), b = mesh(), c = new THREE.Mesh(soup(3), b.material);
+  layer.add(a, b, c);
+  const parts = [];
+  await uploadLayerSliced(stubRenderer(scene, parts), scene, camera, layer, {
+    maxPieceBytes: 32 << 10, pieceMs: 100000, pause: () => {},
+  });
+  assert.deepEqual(parts.map((p) => p.drawn), [[a], [b, c]], kind);
+  checks++;
+}
+
+// Fast submissions cannot combine the remaining pieces into one big draw on
+// the 32-bit path. Even a mesh larger than the target goes through once.
+{
+  const small = town(), parts = [];
+  let paints = 0;
+  await uploadLayerSliced(stubRenderer(small.scene, parts), small.scene, camera, small.layer, {
+    hide, pieceMs: 100000, maxPieceBytes: 256 << 10,
+    afterPiece: async () => { paints++; },
+  });
+  assert.ok(parts.length > 3);
+  assert.equal(paints, parts.length - 1);
+  assert.deepEqual(parts.flatMap(p => p.drawn.map(o => o.name)).sort(), reference);
+  checks += 3;
+}
+
+// T-4808. Fast CPU submissions still yield on a phone. Price the actual
+// maps, keep an oversize mesh intact and check the visible first view too.
+for (const year of ['1812', '1835', '1871', '1893', '1904', '1933']) {
+  assert.equal(touchArrivalUploads(year, false), null);
+  const calls = [];
+  const gl = {
+    fenceSync: () => ({}), flush: () => calls.push('flush'),
+    isContextLost: () => false, clientWaitSync: () => 1,
+    deleteSync: () => calls.push('delete'),
+  };
+  const policy = touchArrivalUploads(year, true, gl, async () => calls.push('paint'));
+  if (year !== '1835' && year !== '1933') {
+    assert.equal(policy, null);
+    continue;
+  }
+  const scene = new THREE.Scene(), layer = new THREE.Group(), parts = [];
+  layer.name = 'streets';
+  scene.add(layer);
+  const meshes = [768, 768, 1280].map(n => new THREE.Mesh(soup(3),
+    new THREE.MeshBasicMaterial({ map: new THREE.DataTexture(null, n, n) })));
+  layer.add(...meshes);
+  const renderer = stubRenderer(scene, parts);
+  await uploadLayerSliced(renderer, scene, camera, layer, { ...policy, pieceMs: 100000, pause: () => {} });
+  assert.deepEqual(parts.map(p => p.drawn), meshes.map(m => [m]));
+  assert.deepEqual(calls, Array(2).fill(['flush', 'paint', 'delete']).flat());
+  calls.length = parts.length = 0;
+  await uploadSceneSliced(renderer, scene, camera, {
+    slicedLayer: layer, maxPieceBytes: policy.maxPieceBytes, pause: policy.afterPiece,
+  });
+  assert.deepEqual(parts.map(p => p.drawn), meshes.map(m => [m]));
+  assert.deepEqual(calls, Array(3).fill(['flush', 'paint', 'delete']).flat());
+  checks += 4;
+}
+
+// An upload waits off the page thread. Even a failed fence leaves the next
+// paint and layer free to run. No polling once the deadline or a loss intervenes.
+for (const mode of ['busy', 'failed', 'lost', 'missing', 'expired', 'throw']) {
+  const calls = [], handle = {};
+  let polls = 0;
+  const gl = {
+    SYNC_GPU_COMMANDS_COMPLETE: 1, TIMEOUT_EXPIRED: 2,
+    fenceSync: () => mode === 'missing' ? null : handle,
+    flush: () => calls.push('flush'),
+    isContextLost: () => mode === 'lost',
+    clientWaitSync(fence, flags, timeout) {
+      assert.equal(fence, handle);
+      assert.deepEqual([flags, timeout], [0, 0]);
+      calls.push('probe');
+      if (mode === 'failed') return 3;
+      return polls++ === 0 ? 2 : 4;
+    },
+    deleteSync(fence) { assert.equal(fence, handle); calls.push('delete'); },
+  };
+  const run = () => waitForGpu(gl, async () => {
+    calls.push('paint');
+    if (mode === 'throw') throw Error('interrupted');
+  }, mode === 'expired' ? 0 : 3000);
+  if (mode === 'throw') await assert.rejects(run, /interrupted/);
+  else await run();
+  const probes = mode === 'busy' ? ['probe', 'probe'] : mode === 'failed' ? ['probe'] : [];
+  assert.deepEqual(calls, mode === 'missing' ? ['paint'] : ['flush', 'paint', ...probes, 'delete']);
+  checks++;
+}
+
+// A resting Great Fire rig is a group, not itself a light. Its four dark
+// lights are part of the normal program key even before the fire starts.
+{
+  const { createFireLights } = await import(pathToFileURL(path.join(web, 'js/fire-lights.js')));
+  const { scene, layer } = town();
+  const { rig, points, glow, fill } = createFireLights();
+  scene.add(rig);
+  const uploads = [], renderer = stubRenderer(scene, uploads);
+  uploadLayerNow(renderer, scene, camera, layer, { hide });
+  await uploadLayerSliced(renderer, scene, camera, layer, { hide, pieceBytes: 256 << 10, pieceMs: 0 });
+  const before = uploads.length;
+  const layers = scene.children.filter(c => c !== rig && !c.isLight && c.visible);
+  await uploadSceneSliced(renderer, scene, camera);
+  assert.equal(uploads.length - before, layers.length, 'the rig needs no upload of its own');
+  assert.ok(before > 2);
+  for (const { lit } of uploads) {
+    for (const light of [...points, glow, fill]) assert.ok(lit.includes(light), 'every upload keeps the dark rig');
+  }
+  rig.visible = false;
+  uploads.length = 0;
+  await uploadSceneSliced(renderer, scene, camera);
+  assert.ok(uploads.every(p => !p.lit.includes(glow)), 'a hidden rig stays hidden');
+  checks += 4;
+}
+
+// T-4833: the selected city view can be much bigger than one upload.
+{
+  const scene = new THREE.Scene(), city = new THREE.Group(), other = new THREE.Group();
+  const rig = new THREE.Group(), light = new THREE.PointLight();
+  rig.userData.uploadLightRig = true; rig.add(light);
+  const mesh = (n = 3) => new THREE.Mesh(soup(n), new THREE.MeshBasicMaterial());
+  const near = mesh(), sign = mesh(3000), last = mesh(), far = mesh(), hidden = mesh(), elsewhere = mesh();
+  near.add(sign); near.layers.enable(30);
+  far.visible = false; hidden.layers.set(4);
+  city.add(near, last, far, hidden); other.add(elsewhere); scene.add(city, rig, other);
+  const masks = [near, sign, last, far, hidden, light, camera].map(o => [o, o.layers.mask]);
+  const parts = [], renderer = stubRenderer(scene, parts);
+  renderer.shadowMap.needsUpdate = true;
+  let pauses = 0;
+  function restored() {
+    for (const [o, mask] of masks) assert.equal(o.layers.mask, mask);
+    assert.ok(!far.visible && city.visible && other.visible && near.visible);
+    assert.ok(renderer.shadowMap.autoUpdate && renderer.shadowMap.needsUpdate);
+    assert.equal(renderer.getScissorTest(), false);
+    assert.deepEqual(renderer.getScissor(new THREE.Vector4()).toArray(), [0, 0, 640, 480]);
+  }
+  const opts = { slicedLayer: city, maxPieceBytes: 8192, pause() { restored(); pauses++; } };
+  await uploadSceneSliced(renderer, scene, camera, opts);
+  assert.deepEqual(parts.map(p => p.drawn), [[near], [sign], [last], [elsewhere]]);
+  assert.ok(parts.every(p => p.culled === 1 && p.lit.includes(light)));
+  assert.equal(pauses, 4);
+  parts.length = 0;
+  await uploadSceneSliced(renderer, scene, camera);
+  assert.deepEqual(parts.map(p => p.drawn), [[near, sign, last], [elsewhere]]);
+  renderer.render = () => { throw Error('draw interrupted'); };
+  await assert.rejects(uploadSceneSliced(renderer, scene, camera, opts), /draw interrupted/);
+  restored();
+  checks += 6;
+}
 
 // A layer hidden meanwhile is left alone.
 const three = town();

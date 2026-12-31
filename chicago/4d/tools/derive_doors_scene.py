@@ -380,13 +380,14 @@ FRAME_LEAF_MAT = 'k16_stained'   # a frame house's door leaf: k16_timber.py ROLE
 FRAME_LEAF_DEPTH_M = 0.2         # the leaf stands within this of the wall's face (its casing's reveal, 0.075 m)
 
 
-def frame_house_leaf(parts, u: float, v: float, width: float):
+def frame_house_leaf(parts, u: float, v: float, width: float, height: float | None = None):
     """T-3773: a frame house's door leaf, the triangles of its stained wood wholly within the
     door's opening (between its jambs, behind the wall's face and no deeper than the reveal and
     the panels' sink), from a hair over the threshold to the leaf's head. The porch's floor,
     ceiling and stair share the material and stand outside that box; a transom's light over the
     leaves stands in it only from the transom bar up, so the leaf's head is the lowest gap in
-    height. None when nothing is there."""
+    height, or `height` over its foot where the record gives it (a transom whose bar sits on the
+    leaves leaves no gap). None when nothing is there."""
     tris = [t for name, t in parts if name.lower() == FRAME_LEAF_MAT]
     if not tris:
         return None
@@ -398,6 +399,9 @@ def frame_house_leaf(parts, u: float, v: float, width: float):
     if not box.any():
         return None
     T, Y = T[box], Y[box]
+    if height is not None:
+        below = Y.max(1) <= float(Y.min()) + height + 0.005
+        T, Y = T[below], Y[below]
     # The leaf runs up from its threshold without a gap; a transom's painted fill starts higher.
     order = np.argsort(Y.min(1), kind='stable')
     top = float(Y[order[0]].max())
@@ -411,6 +415,26 @@ def frame_house_leaf(parts, u: float, v: float, width: float):
     if np.ptp(-leaf[:, :, 2]) < 0.5 or np.ptp(leaf[:, :, 1]) < 1.5:
         return None
     return leaf
+
+
+GLAZED_LEAF_MATS = ('k16_glass', 'k16_backing')   # a glazed leaf's lights, and the dark hall behind each (dropped once hung)
+GLAZED_HALL_M = 0.15             # how deep that dark stands behind the glass (k16_timber.py GLAZED_HALL_M)
+
+
+def gothic_front_door(sc: dict):
+    """T-4321: the front door of a K16 gabled front (k16_timber.py `gable` + `wing_wall` + `porch`:
+    the Shortall-Gregory house, 1638 Prairie), hung on its wing wall under the porch, up the stoop,
+    as the photograph of the house shows it (data/reference_views/). (u, v, clear width, clear
+    height, a pair of leaves?, glazed?) in the model's plan, or None. The front runs from the
+    gable's south end toward +v, the wing wall after it, and the door's `centre_m` along that."""
+    at = lambda name: (((sc.get('attributes') or {}).get(name) or {}).get('value') or {})
+    gable, wing = at('gable'), at('wing_wall')
+    if not gable or not wing.get('doors') or not at('porch'):
+        return None
+    d = wing['doors'][0]
+    v = float(gable['width_m']) + float(at('layout').get('join_gap_m') or 0) + float(d['centre_m'])
+    # `panels` is [columns, rows]: two tall lights side by side are the two leaves the print shows.
+    return 0.0, v, float(d['clear_width_m']), float(d['clear_height_m']), d.get('panels') == [2, 1], bool(d.get('glazed'))
 
 
 def frame_house_front_door(sc: dict):
@@ -483,6 +507,29 @@ def prairie_doors(sc: dict, glb: Path, parts=None, got=None) -> tuple[list[dict]
                  'the answering place is on open ground before the front. Walking and doorstep use are reconstructed.')
     elif candidates:
         basis = 'Front leaf read from the built door material; the answering place is beyond its stoop. Walking and doorstep use are reconstructed.'
+    elif (gothic := gothic_front_door(sc)) is not None:
+        # T-4321: entered by the door its photograph shows, up the porch's steps, not through the bay.
+        u, v, width, height, pair, glazed = gothic
+        leaf = frame_house_leaf(parts, u, v, width, height)
+        plan, why = (None, 'no leaf is built in its doorway') if leaf is None else passage_plan(
+            sc['id'], leaf, parts, {FRAME_LEAF_MAT, *(GLAZED_LEAF_MATS if glazed else ())}, free)
+        if plan is None:
+            raise SystemExit(f"{sc['id']}: its porch door cannot be hung ({why})")
+        plan['pair'] = pair
+        if glazed:
+            plan['leafBoxBack'] = round(plan['leaf']['back'] - GLAZED_HALL_M - 0.03, 3)
+        if plan['way'][-1][2] is not None:
+            plan['sill'] = min(plan['sill'], plan['way'][-1][2])
+        foot = plan['way'][0]
+        door.update({'leaf': world(u, v), 'step': world(foot[0], foot[1]), 'outward_deg': round(angle, 1),
+                     'width_m': round(float(width), 2), 'passage': True,
+                     'plan': {'name': 'Front door', **plan},
+                     'reconstructed': 'The double door under the corner porch, where the photograph of the house shows it '
+                                      '(wing_wall doors): its two leaves are read off the model, and the way up to them off '
+                                      "the porch's steps (derive_doors_scene.py stoop_way); one answering stands at their "
+                                      'foot. The leaves open and shut as they pass (house-doors.js passages, T-4321); their '
+                                      'hinge sides and swing are reconstructed.'})
+        return [door], problems
     elif (hung := frame_house_front_door(sc)) is not None:
         u, v, width = hung
         # T-3773 (owner, 2026-11-26: "any door that a person can come in and out of should swing
@@ -702,7 +749,7 @@ FLOORS = "prairie_floors/5"       # bump when prairie_barriers.floor reads a mod
 # 1835's floors are read as a top more than one step (prairie_barriers.FLOOR_STEP_M) up; and a
 # roofed porch's shed roof hangs 2.1-2.4 m up, under the 1904 cap on tops (FLOOR_CAP_M, 2.6 m),
 # where it read as the top and hid the landing under it, so 1835's tops are read below 2 m.
-# Only the house models that build one (`_porch`); a camp's or the fort's ground is not a stoop.
+# Only models that build a stoop (see floor_of); a camp or fort floor is not one.
 FLOOR_READ = {"1835": {"min_top": 0.3, "cap": 2.0, "archetypes": ("frame_dwelling",)}}
 
 _MANIFEST: dict | None = None
@@ -759,6 +806,11 @@ def floor_of(sc: dict, glb: Path, h: str, cache: dict, parts=None, scene: str = 
     of the house's stoops and porches the visitor climbs (prairie_barriers.floor), cached like
     its barrier."""
     read = FLOOR_READ.get(scene)
+    # frame_tavern._fenestration_corner_gable adds a flight to each raised
+    # entry. Read those treads too, without invalidating the dwelling cache.
+    if (scene == "1835" and sc.get("archetype") == "frame_tavern"
+            and val(sc, "elevation_scheme") == "corner_gable" and (val(sc, "entry_raise_m") or 0) > 0):
+        read = {**read, "archetypes": ("frame_tavern",)}
     if read and sc.get("archetype") not in read["archetypes"]:
         return None
     key = hashlib.sha256(json.dumps([FLOORS, h, sc["footprint"]["polygon"]] + ([read] if read else []), sort_keys=True).encode()).hexdigest()[:16]
@@ -906,8 +958,8 @@ def derive(scene: str) -> tuple[dict, list[str]]:
     if scene == "1835":
         out["floors_by"] = FLOORS
         out["floors_note"] = ("The owner, 2026-11-16 (\"he is walking through stairs that block the door\"): a "
-                              "`floor` is the stoop a house model builds at its door (generators/frame_dwelling.py "
-                              "`_porch`), read off the model as 1904's are (tools/prairie_barriers.py floor, a top "
+                              "`floor` is the stoop a building model builds at its door (frame_dwelling._porch or "
+                              "frame_tavern._corner_landing), read off the model as 1904's are (tools/prairie_barriers.py floor, a top "
                               f"{FLOOR_READ['1835']['min_top']} m up or more, tops below {FLOOR_READ['1835']['cap']} m): `rects` plan rectangles of one height, five "
                               "integers each (i0 i1 j0 j1 half-open, then the top in centimetres over the model's "
                               "ground), `walls` the same for what stands beside them. house-floors.js lays them as "

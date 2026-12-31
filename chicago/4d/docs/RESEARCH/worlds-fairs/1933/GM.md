@@ -17,6 +17,24 @@ Albert Kahn’s showroom curved along Leif Eriksen Drive. The long assembly plan
 
 [Official Guide, printed p. 223](https://archive.org/details/officialguideboo00centu/page/n236/mode/1up) gives a height of 36 feet with a 140-foot tower. The reconstruction puts the top of the showroom screens about 36 feet above grade, 12 feet above the low roof. The guide names gold, red, silver and black. The placement of these colors on ribs, edges and signs is an interpretation. The south photograph supplies letter proportions for GM, GENERAL MOTORS, BUICK and FRIGIDAIRE. The northern inscriptions use estimated proportions. Relief, rails, window frames, door hardware and the repetition of GM on the other faces of the crown are inferred.
 
+## The tower (T-4634)
+
+Two Keystone stereographs show the tower whole: [General Motors Building and Assembly Plant](https://calisphere.org/item/ark:/13030/kt18701232/) and [The General Motors Building](https://calisphere.org/item/ark:/13030/kt967nc4nf/). Neither is dated to a day. Read with the guide's page 51 they agree on these points.
+
+- A lower block carries a tall core. Shoulders stand at the core's ends to about three quarters of its height (near 41 m by proportion).
+- Pale ribs run up the core. On the broad faces a middle panel stands forward and stops near 45.6 m, below the head.
+- The initials are nearly as wide as the core and stand on its edges.
+
+The walls photograph much darker than the pale showroom screens beside them, so the earlier cream cannot be right. The Official View Book paints the shaft blue-green with lighter strips. The model follows that colour and tone. The View Book is a painting, so the exact shade is not settled.
+
+## The main entrance (T-4634)
+
+The same two stereographs show a large entrance under the tower that the model lacked. Six pale round-headed fins stand before tall dark glass, under a pale head and the words GENERAL MOTORS in one line. A canopy crosses below. The 57-foot lobby on the April 1933 Sanborn sheet ends exactly here, at the showroom front, and it had been hidden behind the CHEVROLET bay. Its west end now stands through that front.
+
+The first view also gives the names beside it: PONTIAC on the left; on the right CHEVROLET, a tall pier and a name beginning with O. The model had no PONTIAC and set CHEVROLET where the entrance is. PONTIAC now follows LA SALLE, and CHEVROLET and OLDSMOBILE share the bay south of the entrance. Their letters are narrower than before.
+
+The doors under the canopy, the canopy's depth, the fins' section and the glazing bars are estimates; trees and traffic hide the ground floor in both views. The entrance bay has no display cars. The liberty is L-1933-gm-tower-4634.
+
 ## Letter spacing along the curve
 
 [Look across the BUICK bay from the street](details/buick.jpg). The photograph looks along the curve at an angle, so its letter spacing varies across a single word. Applying those gaps directly to the wall exaggerated the effect when the visitor looked south. Each name now sits midway between the inside edges of its piers. The gaps are equal within a word, measured between the visible edges of the raised letters. The narrow I keeps its own width. WINTON ENGINES and LA SALLE get an extra half letter height between words.

@@ -2,56 +2,33 @@
 // Flinn pp. 40–42 and Official Views plate 13. Positive Z faces the Basin.
 // The four abreast draw the car. The two riders behind them hold standards.
 import * as THREE from 'three';
+import { skin, limb } from './peristyle-figures-1893.js';
 
 export function addQuadriga(add, cap, light) {
   const staff = 0xf4ebd9, fold = 0xd1c0a7, relief = 0xb7a68e;
-  const sides = light ? 4 : 8;
+  const sides = light ? 6 : 16;
   let x, z, scale;
   function place(g, a = 0, b = 0, d = 0, tint = staff) {
     add(g.scale(scale,scale,scale), x+a*scale, cap+b*scale, z+d*scale, tint);
   }
   // Sections [height, forward, half width, half depth, lateral shift].
   // The barrel uses upright sections running from the croup to the chest.
-  function form(rows, tint = staff, n = sides, barrel = false) {
+  // T-4576: every mass is one splined, round skin (peristyle-figures-1893.js) where it
+  // was an eight-sided loft with straight runs between sections, so a flank swells, a
+  // leg bends through its joints and the ends close in domes. `folds` pleats drapery.
+  function form(rows, tint = staff, n = sides, barrel = false, folds = 0) {
     if (light && rows.length>4) rows=[rows[0],rows[Math.floor(rows.length/2)],rows.at(-2),rows.at(-1)];
-    const p = [], ix = [], last = (rows.length-1)*n;
-    for (const [h,d,w,r=w,a=0] of rows) {
-      const start = p.length/3;
-      for (let i=0; i<n; i++) {
-        const t = 2*Math.PI*i/n;
-        const pleat = n>8 ? (i%2 ? .8 : 1.08) : 1;
-        const u = r*Math.sin(t)*pleat;
-        p.push(a+w*Math.cos(t)*pleat, h+(barrel ? u : 0), d-(barrel ? 0 : u));
-        const j=start+i, k=start+(i+1)%n;
-        if (start) ix.push(j-n,k-n,j, j,k-n,k);
-
-      }
-    }
-    // Separate caps from the shaft to leave the edges crisp.
-    for (const base of [0,last]) {
-      const c=p.length/3, [h,d,,,a=0]=rows[base/n];
-      p.push(a,h,d,...p.slice(base*3,(base+n)*3));
-      for (let i=0; i<n; i++) {
-        const l=c+1+i, r=c+1+(i+1)%n;
-        if (base) ix.push(c,l,r);
-        else ix.push(c,r,l);
-      }
-    }
-    const g = new THREE.BufferGeometry();
-    g.setIndex(ix);
-    g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
-    g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(p.length/3*2),2));
-    g.computeVertexNormals();
-    const normals = g.attributes.normal;
-    for (let i=0; i<last+n; i++) {
-      const t=2*Math.PI*i/n;
-      const a=Math.cos(t), b=Math.sin(t);
-      normals.setXYZ(i,a,barrel ? b : normals.getY(i)*.26,barrel ? normals.getZ(i)*.26 : -b);
-    }
-    g.normalizeNormals();
-    place(g,0,0,0,tint);
+    const rings = rows.map(([h,d,w,r=w,a=0]) => [[a,h,d],[w,0,0],barrel ? [0,r,0] : [0,0,-r]]);
+    place(skin(rings,n,light ? {dome:.2,poles:1}
+      : folds ? {sub:3,dome:.12,poles:1,folds,depth:.15} : {sub:3,dome:.5}),0,0,0,tint);
   }
+  // Thin rods (reins, poles, the standards whose tips fix the 150 ft summit) stay the
+  // plain four-sided rods they were; anything with girth is a round, domed member.
   function link(a,b,r,tint=staff,end=r) {
+    if (!light && Math.max(r,end) >= .07) {
+      place(limb([a,b],[r,end],r >= .15 ? 10 : 8,{dome:.7}),0,0,0,tint);
+      return;
+    }
     const v=new THREE.Vector3().subVectors(new THREE.Vector3(...b),new THREE.Vector3(...a));
     const g=new THREE.CylinderGeometry(end,r,v.length(),light ? 3 : 4,1,true);
     g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize()));
@@ -76,7 +53,7 @@ export function addQuadriga(add, cap, light) {
         form([[lift,hoof,.204,.24,a],[lift+.21,hoof-.07,.17,.19,a],
           [lift+.46,hoof-.15,.113,.14,a],[1.25+lift*.7,knee,.164,lift ? .34 : .22,a],
           [2.36,front ? 1.26 : -1.08,.26,.38,a],[3.08,front ? 1.03 : -1.31,.347,.53,a]],
-          staff,light ? 3 : 6);
+          staff,light ? 4 : 10);
       }
       if (!light) {
         place(new THREE.OctahedronGeometry(.066),turn*.74+k*.361,5.18-bow,2.46,relief);
@@ -87,9 +64,9 @@ export function addQuadriga(add, cap, light) {
       }
     }
     form([[.55,-2.65,.1,.13,-.56*s],[1.4,-2.44,.29,.34,-.38*s],
-      [2.7,-2.27,.26,.27,-.15*s],[3.44,-1.65,.23]],fold,light ? 3 : 5);
+      [2.7,-2.27,.26,.27,-.15*s],[3.44,-1.65,.23]],fold,light ? 3 : 8);
     if (!light) form([[3.6,.23,.18,.28],[4.47-bow*.4,.65,.28,.28,turn*.25],
-      [5.2-bow,1.24,.23,.41,turn*.55],[5.54-bow,1.87,.16,.26,turn*.65]],fold,6);
+      [5.2-bow,1.24,.23,.41,turn*.55],[5.54-bow,1.87,.16,.26,turn*.65]],fold,8);
   }
   // High waist and folded skirts on the guides. Shorter cloaks clear
   // the wheels and the riders' knees.
@@ -98,7 +75,7 @@ export function addQuadriga(add, cap, light) {
     const lean=guide ? -s*.23 : 0;
     const h=foot+3.35;
     if (guide) form([[0,0,.71,.64],[.46,-.2,.8,.88,-s*.14],[1.6,-.09,.62,.58],
-      [2.49,0,.42,.31,lean]],staff,light ? 5 : 16);
+      [2.49,0,.42,.31,lean]],staff,light ? 5 : 24,false,8);
     else for (const k of [-1,1]) {
       const a=k*(rider ? .79 : .29);
       link([a,foot,0],[a,foot+1,.38],.16);
@@ -116,10 +93,10 @@ export function addQuadriga(add, cap, light) {
         place(new THREE.OctahedronGeometry(.045).scale(1.45,.61,.84),lean+k*.12,h+.561,.312,relief);
         link([lean+k*.34,h-.09,.21],[lean,h-.65,.39],.058,fold);
       }
-      place(new THREE.CylinderGeometry(.401,.43,.106,8,1,true).scale(1,.99,.88),lean,h-.99,0,fold);
+      place(new THREE.CylinderGeometry(.401,.43,.106,16,1,true).scale(1,.99,.88),lean,h-.99,0,fold);
     }
     if (!guide) form([[foot+1,-.62,.86,.38],[h-1.42,-.45,.72,.38],
-      [h-.2,-.2,.74,.29],[h,-.08,.36,.19]],fold,light ? 4 : 12);
+      [h-.2,-.2,.74,.29],[h,-.08,.36,.19]],fold,light ? 4 : 18,false,6);
     for (const k of [-1,1]) {
       const high=s && k!==s;
       const elbow=[lean+k*.91,h-(high ? .04 : .56),.25];
@@ -127,8 +104,8 @@ export function addQuadriga(add, cap, light) {
       link([lean+k*.43,h-.22,0],elbow,.22,staff,.16);
       link(elbow,hand,.16,staff,.105);
       if (!light) {
-        place(new THREE.IcosahedronGeometry(.162),...hand);
-        place(new THREE.IcosahedronGeometry(.18),...elbow);
+        place(new THREE.SphereGeometry(.162,10,7),...hand);
+        place(new THREE.SphereGeometry(.18,10,7),...elbow);
         if (guide) link(hand,[k*(high ? 1.89 : 2.2),high ? 4.56 : 3.61,.63],.042,relief);
         if (rider && !high) link(hand,[.27*k,4.54,2.91],.04,relief);
       }
@@ -153,24 +130,37 @@ export function addQuadriga(add, cap, light) {
   }
   x=0; z=-2.85; scale=1;
   figure(0,false);
-  place(new THREE.BoxGeometry(3.43,.28,3.25),0,3.06,0,fold);
-  place(new THREE.BoxGeometry(3.43,1.1,.3),0,3.62,1.51);
+  // T-4576: the car was a box. In Full its front sweeps round in one curve from side
+  // to side, to the same width, length and height, over a deck cut to the same plan.
+  const sweep=(r,d,back,from=Math.PI)=>Array.from({length:17},(_,i)=>{
+    const t=from+(Math.PI-2*from)*i/16;
+    return new THREE.Vector2(-r*Math.cos(t),-.35-d*Math.sin(t));
+  }).concat(back);
+  if (light) {
+    place(new THREE.BoxGeometry(3.43,.28,3.25),0,3.06,0,fold);
+    place(new THREE.BoxGeometry(3.43,1.1,.3),0,3.62,1.51);
+  } else {
+    const deck=new THREE.Shape([new THREE.Vector2(-1.71,1.625),...sweep(1.71,1.31,[new THREE.Vector2(1.71,1.625)],0)]);
+    place(new THREE.ExtrudeGeometry(deck,{depth:.28,bevelEnabled:false}).rotateX(-Math.PI/2),0,2.92,0,fold);
+    const wall=new THREE.Shape([new THREE.Vector2(-1.71,.95),...sweep(1.71,1.31,[new THREE.Vector2(1.71,.95)],0),
+      new THREE.Vector2(1.44,.95),...sweep(1.44,1.04,[new THREE.Vector2(-1.44,.95)],0).reverse().slice(1)]);
+    place(new THREE.ExtrudeGeometry(wall,{depth:1.1,bevelEnabled:false}).rotateX(-Math.PI/2),0,3.07,0);
+  }
   if (!light) {
-    place(new THREE.TorusGeometry(.57,.128,5,14),0,3.27,1.71,fold);
+    place(new THREE.TorusGeometry(.57,.128,8,24),0,3.27,1.71,fold);
     place(new THREE.OctahedronGeometry(.25),0,3.84,1.88);
   }
   link([-2.32,1.85,0],[2.32,1.85,0],.23,fold);
   for (const s of [-1,1]) {
     const a=s*2;
-    place(new THREE.TorusGeometry(1.7,.15,light ? 3 : 5,light ? 12 : 16).rotateY(Math.PI/2),a,1.85,0);
+    place(new THREE.TorusGeometry(1.7,.15,light ? 3 : 8,light ? 12 : 40).rotateY(Math.PI/2),a,1.85,0);
     for (let j=0; j<8; j++) {
       const t=j*Math.PI/4;
       link([a,1.85,0],[a,1.85+1.69*Math.sin(t),1.69*Math.cos(t)],.11,fold);
     }
     link([s*1.15,1.85,0],[s*1.15,3,0],.19);
-    link([s*1.3,3.71,1.46],[s*1.2,3.57,5.5],.091,fold);
+    link([s*1.3,3.71,light ? 1.46 : 1.15],[s*1.2,3.57,5.5],.091,fold);
     if (!light) {
-      place(new THREE.BoxGeometry(.27,1.1,2.42),s*1.56,3.61,.26);
       link([s*1.13,6.02,1],[s*1.17,4.52,7.96],.044,fold);
     }
   }

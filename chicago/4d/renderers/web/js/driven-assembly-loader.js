@@ -10,14 +10,15 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { fitHorseSupport, roughHorseSupport } from './transport-support.js';
 import { createDriverLife } from './driver-life.js';
 import { clothHuman } from './fabric.js';
+import { weatherGarments } from './garment-weather.js';
 import { loadLivery, dressInLivery } from './driver-livery.js';
 import { acquireDraftHorse, draftHorseTextureCap } from './draft-horse-assets.js';
-import { createHorseGait, attachHorseLods, loadGaitClip } from './horse-rig.js';
+import { createHorseGait, attachHorseLods, loadGaitClip, LEGS_M_S } from './horse-rig.js';
 import { applyHorseAppearance } from './horse-appearance.js';
 import { applyCoachwork } from './coachwork.js';
 import { lightFigure } from './figure-light.js';
-import { createCabDoor } from './cab-door.js';
-import { seatInCab, passengerRoot } from './cab-passenger.js';
+import { createCabDoor, showCabInside } from './cab-door.js';
+import { seatInCab, passengerRoot, pressOnCushion } from './cab-passenger.js';
 import { plainTransmissiveGlass } from './glass.js';
 import { createCheckpoint } from './boot-phases.js';
 
@@ -45,7 +46,7 @@ let nextHoofAssembly = 0;
 /** Actual portable assets, never an identity/wardrobe or idle-only fallback. */
 export function createDrivenAssemblyLoader({ sceneId, people, profiles = [], humanAssets,
   confidence, heightAt, horseSpec, horseSupportDomain, coatRecipe = null, makeHitch, adoptPerson = () => () => {},
-  moduleBase = new URL('../', import.meta.url), driverLod = 0, createWalker = null, rampHeightAt = null }) {
+  moduleBase = new URL('../', import.meta.url), driverLod = 0, prepareFigure = null, createWalker = null, rampHeightAt = null }) {
   if (!humanAssets || typeof makeHitch !== 'function') throw Error('driven assembly: portable humans and actual visible hitch loader required');
   const horseSpecCopy = { ...horseSpec };
   if (!Number.isFinite(horseSpecCopy.stride_m) || horseSpecCopy.stride_m <= 0 || !horseSpecCopy.walk_clip) throw Error('driven assembly: explicit in-place WALK travel contract required');
@@ -214,7 +215,8 @@ export function createDrivenAssemblyLoader({ sceneId, people, profiles = [], hum
           // T-3557: a team backed under the visitor's reins steps backwards. The heard hoof
           // distance only grows (audio reads it as metres walked); the gait's own phase is signed.
           const step = horse.prior ? current.distanceTo(horse.prior) : 0;
-          horse.distance += step;
+          // no quicker than a hard gallop's beat, however fast the visitor drives it (horse-rig.js)
+          horse.distance += step * Math.min(1, LEGS_M_S / Math.max(Math.abs(pose.speed_m_s) || 0, 1e-6));
           const signed = pose.reversing ? -step : step;
           horse.gait = (horse.gait ?? horse.distance) + signed;
           horse.prior = current;
@@ -399,6 +401,8 @@ export function createDrivenAssemblyLoader({ sceneId, people, profiles = [], hum
     const identity = resolveHumanIdentity(instance, { sceneId, people, profiles });
     const rider = new HumanActor({ instance, identity, person: identity.person, assets: humanAssets, heightAt: () => 0,
       tier: 'full', variation: 'face', clipLibrary: [clip] });
+    // T-4328: inside the closed cab, out of the rain (garment-weather.js keeps their clothes dry).
+    rider.sheltered = true;
     try {
       await rider.setLod(riderLod);
       if (!rider.body || !rider.play(clipName, { fade: 0, time: 0 })) throw Error('driven assembly: the passenger cannot take the seated clip');
@@ -412,6 +416,9 @@ export function createDrivenAssemblyLoader({ sceneId, people, profiles = [], hum
       rider.proxy.scale.set(size.x / .6, size.y, size.z / .45);
       rider.proxy.position.set(centre.x - rider.root.position.x, bounds.min.y - rider.root.position.y, centre.z - rider.root.position.z);
       clothHuman(rider.body.scene);
+      // T-4311: his underside and the cloth under him lie on the cushion, not in it (cab-passenger.js).
+      const cushion = pressOnCushion({ meshes: rider.body.meshes, frame: () => rider.root.parent, cushion: row.cab_cushion, root: rider.body.scene });
+      cushion?.update();
       const life = createDriverLife({ root: rider.root, scene: rider.body.scene, id: spec.person_id,
         faces: rider.body.faces ?? [], gaitCycle_m: horseSpecCopy.stride_m });
       return { root: rider.root, actor: rider, instance, seat,
@@ -419,8 +426,9 @@ export function createDrivenAssemblyLoader({ sceneId, people, profiles = [], hum
           if (rider.disposed || !rider.body) return;
           seat.restore(); rider.body.mixer.update(dt); seat.apply();
           life?.apply(dt, { distance_m: pose?.totalDistance ?? null, curvature: pose?.curvature ?? 0, moving: !!moving }, viewer);
+          cushion?.update();
         },
-        dispose() { rider.dispose(); } };
+        dispose() { cushion?.dispose(); rider.dispose(); } };
     } catch (error) { rider.dispose(); throw error; }
   };
   return async row => {
@@ -436,7 +444,7 @@ export function createDrivenAssemblyLoader({ sceneId, people, profiles = [], hum
       animation: { clip: driverClip, loop: true, phase: 0 }, lod: { policy: 'fixed', fixed: driverLod },
     };
     const identity = resolveHumanIdentity(instance, { sceneId, people, profiles });
-    let vehicle = null, actor = null, template = null, team = null, hitch = null, restore = null, inspectionLease = false, coachwork = null, undress = null;
+    let vehicle = null, actor = null, template = null, team = null, hitch = null, restore = null, inspectionLease = false, coachwork = null, undress = null, inside = null;
     let door = null; const riders = [], restores = [];
     try {
       const binding = row.driver_binding;
@@ -516,6 +524,9 @@ export function createDrivenAssemblyLoader({ sceneId, people, profiles = [], hum
       if (livery && (livery.asset_id !== row.driver_asset || livery.body_master_sha256 !== row.driver_livery_body_sha256)) throw Error('driven assembly: livery was draped on another body');
       undress = livery && actor.body ? dressInLivery(actor.body, livery, { colours: row.driver_livery_colours ?? null }) : null;
       if (undress?.prepareHands) await undress.prepareHands(createCheckpoint({ budgetMs: 6 }));
+      // T-4328 (People H43): the livery's coat and hat, and his own dyed copies of the body's
+      // garments, take his own weather as the rest of his clothes do (no more the town's one wet).
+      if (actor.body?.scene) weatherGarments(actor.body.scene, actor.body.looked ??= [], actor);
       // T-1790: breathing, the ride, weight shifts, looking around and hands on the
       // reins, layered over the seated clip each frame (driver-life.js). Bound to the
       // clip's first pose; a rig that is not the contract skeleton is left as it was.
@@ -562,7 +573,14 @@ export function createDrivenAssemblyLoader({ sceneId, people, profiles = [], hum
       hitch.update = pose => { updatePalms(); return updateHitch(pose); };
       // Kevin, 2026-11-13: each carriage its own paint, wear and marks (coachwork.js), on this
       // assembly's own parse of the vehicle, before the hitch joins it.
-      coachwork = row.vehicle_finish ? applyCoachwork(vehicle.scene, row.vehicle_finish, { wheelRadius_m: row.wheel_radii_m[0] }) : null;
+      coachwork = row.vehicle_finish ? applyCoachwork(vehicle.scene, row.vehicle_finish, {
+        wheelRadii_m: row.wheel_radii_m,
+        // town-transport-scene selects the lighter vehicle on phones. Keep its shader unchanged.
+        weatherClearcoat: row.vehicle_file !== row.vehicle_file_light,
+      }) : null;
+      // T-4311: from inside a cab, its shell is seen from within, lined, and its quarters glazed so
+      // a passenger is seen from the walk (cab-door.js showCabInside, the row's cab_inside).
+      if (row.cab_door) inside = showCabInside(vehicle.scene, row.cab_inside ?? null);
       vehicle.scene.add(hitch.root);
       // T-4030: the vehicle, its harness and team catch the night's lamp, window and fire light.
       lightFigure(vehicle.scene); lightFigure(team.root);
@@ -586,8 +604,15 @@ export function createDrivenAssemblyLoader({ sceneId, people, profiles = [], hum
       });
       const assembly = createDrivenAssembly({ vehicle: vehicle.scene, driver, horse: team, hitch,
         confidence, driverSeat_m: row.driver_seat_node_m, driverRootOffset_m: [0, 0, 0],
-        horseOffset_m: row.horse_offset_m, disposeVehicle: () => { coachwork?.dispose(); disposeLoadedAsset(vehicle); },
+        horseOffset_m: row.horse_offset_m, disposeVehicle: () => { inside?.dispose(); coachwork?.dispose(); disposeLoadedAsset(vehicle); },
         passengers: riders, door });
+      // Seated figures bypass the pedestrian loader. Prepare their final cloth and
+      // confidence materials before the carriage takes their place on the street.
+      if (prepareFigure) {
+        for (const occupant of [actor, ...riders.map(rider => rider.actor)]) {
+          try { await prepareFigure(occupant.body.scene); } catch { /* fall back to first visible draw */ }
+        }
+      }
       restore = adoptPerson(instance, actor);
       for (const rider of riders) restores.push(adoptPerson(rider.instance, rider.actor));
       const dispose = assembly.dispose;
@@ -617,6 +642,7 @@ export function createDrivenAssemblyLoader({ sceneId, people, profiles = [], hum
       door?.dispose();
       for (const r of restores.splice(0)) r?.();
       if (inspectionLease) humanAssets.release(row.driver_asset, driverLod);
+      inside?.dispose();
       coachwork?.dispose();
       undress?.();
       hitch?.dispose(); team?.dispose(); actor?.dispose();

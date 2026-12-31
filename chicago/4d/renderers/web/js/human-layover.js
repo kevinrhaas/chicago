@@ -26,6 +26,7 @@
  * root.userData.chicagoLayover.
  */
 import { kit, layerRank, OUTSIDE, LAMBDA, MU } from './human-drape.js';
+import { shapedAsWorn } from './human-pattern.js';
 
 const { weldMeshes, triangleGrid, graphNormals, writeBack, pointGrid } = kit;
 
@@ -152,7 +153,7 @@ function seatNeckband(mesh, under, scarf) {
 
 export function* layOverSteps(root) {
   const skinned = []; root.updateMatrixWorld(true);
-  root.traverse((o) => { if (o.isSkinnedMesh && o.geometry?.attributes?.position && o.geometry.index && o.visible !== false && overRank(o) >= 0 && opaque(o)) skinned.push(o); });
+  root.traverse((o) => { if (o.isSkinnedMesh && !shapedAsWorn(o) && o.geometry?.attributes?.position && o.geometry.index && o.visible !== false && overRank(o) >= 0 && opaque(o)) skinned.push(o); });
   const report = { laid: [], evened: [] };
   root.userData.chicagoLayover = report;
   if (skinned.length < 2) return report;

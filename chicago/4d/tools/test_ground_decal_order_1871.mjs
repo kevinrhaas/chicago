@@ -61,7 +61,7 @@ function check({ landmarks, surfaces, terrain }) {
 function overlaps(surfaces) {
   const boxes = [...surfaces.matchAll(/\{ id: '([a-z_]+)', e: \[(-?\d+), (-?\d+)\], n: \[(-?\d+), (-?\d+)\],/g)]
     .map((m) => ({ id: m[1], e0: +m[2], e1: +m[3], n0: +m[4], n1: +m[5] }))
-    .filter((b) => ['south_division', 'north_river_blocks', 'north_east_of_state', 'west_division'].includes(b.id));
+    .filter((b) => ['south_division', 'south_of_van_buren', 'north_river_blocks', 'north_east_of_state', 'west_division'].includes(b.id));
   const doc = JSON.parse(readFileSync(join(ROOT, 'data/landmarks/1871.json'), 'utf8'));
   const drawn = new Set(Object.entries(doc.ground_kinds ?? {}).filter(([, k]) => k.draw !== false).map(([k]) => k));
   const hits = {};
@@ -95,7 +95,7 @@ if (SELF_TEST) {
 const { fails, orders } = check(real);
 const ov = overlaps(real.surfaces);
 console.log(`orders ${JSON.stringify(orders)}; yard boxes ${ov.boxes}, working-ground polys meeting them ${JSON.stringify(ov.hits)}`);
-if (ov.boxes !== 4) fails.push(`drift: expected the four YARD_GROUND boxes, read ${ov.boxes}`);
+if (ov.boxes !== 5) fails.push(`drift: expected the five YARD_GROUND boxes (T-4627 added south_of_van_buren), read ${ov.boxes}`);
 if (!Object.keys(ov.hits).length) console.log('note: no working ground meets a yard box any more; the order rule still holds');
 for (const f of fails) console.log(`FAIL — ${f}`);
 if (fails.length) process.exit(1);

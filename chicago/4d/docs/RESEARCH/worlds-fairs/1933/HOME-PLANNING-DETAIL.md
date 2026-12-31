@@ -23,3 +23,7 @@ The Glass Block Building was the landscape pavilion of the James W. Owen Nurseri
 The existing exterior walking limits and registered footprints remain in place. The middle lights give a clear sightline to actual geometry. Only selected upper panes use the fair’s reflective glass finish. These are partial interiors, with no indoor route. The guide and illustrations leave the July 1 arrangement of equipment uncertain.
 
 From `chicago/4d`, run `node tools/test_model_homes_1933.mjs` for Full and Light. The test checks the exterior photograph controls, recessed exhibits, picking, hardware and clearance at the hedge. Oblique rays check both sides of the Florida room so the lagoon cannot show through a reversed wall. Run `node tools/test_island_stairs_1933.mjs` for the portico, loggia and hall steps.
+
+## The walls no picture shows (T-4603)
+
+The sides and rear of Home Planning Hall were bare stucco. The guide's page 67 photograph shows only the entrance. The other walls now repeat that front: pilasters like its shoulders, orange slots between slim white fins, and an exit under a small bowed marquee facing the court. White and orange are the guide's colours for the building (p. 224). Johns-Manville's rear repeats its front's gridded lights in red frames, its blue doors and its red and white checks. All of this is reconstructed (L-1933-home-rears-4603).

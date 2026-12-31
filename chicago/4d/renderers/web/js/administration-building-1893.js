@@ -3,6 +3,8 @@
 // plates 23 and 25 show the arched sashes, rounded corner bays and panelled dome.
 // Repeat those exterior motifs on the unseen sides. The depth of the staff mouldings is inferred.
 import * as THREE from 'three';
+import { telegraphOffice } from './telegraph-office-1893.js';
+import { skin, limb } from './peristyle-figures-1893.js';
 import { flagPanels } from './roof-cloth-1893.js';
 import { tagFairCloth } from './fair-wind-1893.js';
 
@@ -36,7 +38,8 @@ export function administrationLampLines(spec) {
   return lines;
 }
 
-export function createAdministrationBuilding(spec, ground, confidence, detail) {
+export function createAdministrationBuilding(spec, ground, confidence, detail, walk) {
+  const groundLevel = Math.min(...spec.footprints[0].pts.map(([e, n]) => ground(e, n)));
   const light = detail === 'light';
   const dimensions = spec.dimensions_m;
   const half = spec.span_m / 2;
@@ -193,7 +196,7 @@ export function createAdministrationBuilding(spec, ground, confidence, detail) {
       }
     }
   }
-  function arch(x, base, z, w, height, entry = false) {
+  function arch(x, base, z, w, height, entry = false, office = false) {
     const r = w/2, h = height - r, y = base + h, frame = entry ? .78 : .38;
     const divisions = light ? 8 : 12;
     // Plate 23. The sash sits behind the moulded arch. Turn the
@@ -319,6 +322,11 @@ export function createAdministrationBuilding(spec, ground, confidence, detail) {
       else block(x, base - .12, z + .215, w + .85, .45, .52, trim, true);
       // The sill of each tall sash spans two narrow basement lights
       // flanking a broad one (plate 23, right pavilion).
+      if (office) {
+        telegraphOffice(spec, walk, groundLevel - .04, x, z - .08,
+          {block, panel, facet, course, light, cornice, plaster, recess});
+        return;
+      }
       panel(x, 1.49, z + .18, w, 1.91, recess);
       for (const k of [-1, 1]) panel(x + k*w*.24, 1.49, z + .22, .34, 1.91, plaster);
     }
@@ -341,9 +349,50 @@ export function createAdministrationBuilding(spec, ground, confidence, detail) {
       : {colors:[0x374f69, highlight, 0x374f69], tip:.107});
   }
 
-  // Abbreviated raised crests stand in for the sculptural groups. Wing
-  // profiles and stepped bases remain distinct against the sky at a distance.
+  // T-4576: a turned skin (peristyle-figures-1893.js) enters this building's one indexed
+  // mesh in the current face's frame. Its vertices stay shared, so it lights round.
+  function carve(geo, color, x, y, z, size) {
+    const p = geo.getAttribute('position'), start = vertices.length/3;
+    for (let i = 0; i < p.count; i++) pointIndex(color, [x + p.getX(i)*size, y + p.getY(i)*size, z + p.getZ(i)*size]);
+    for (const i of geo.index.array) indices.push(start + i);
+    geo.dispose();
+  }
+  // The sculptural groups on the pavilion corners and round the base of the dome
+  // (plates 23 and 25): a winged figure standing over two seated ones. They remain
+  // stand-ins for Bitter's groups, to the same outline as before: wing tips, stepped
+  // heights and bases are unchanged. T-4576 models them in the round in Full (a gowned
+  // figure, feathered wings, two seated figures) where they were two flat shards over
+  // five-sided cones; Light keeps the abbreviated crest.
+  function group(x, y, z, size) {
+    const put = (geo, color) => carve(geo, color, x, y, z, size);
+    const mass = (rows, n, options) => skin(rows.map(([h, a, b, r, d = r]) => [[a, h, b], [r, 0, 0], [0, 0, d]]), n, options);
+    put(mass([[0, 0, .02, .33, .3], [.28, 0, .03, .25, .23], [.5, 0, .01, .2, .17], [.62, 0, 0, .19, .15]],
+      16, { sub: 2, dome: .1, poles: 1, folds: 8, depth: .14 }), plaster);
+    put(mass([[.53, 0, 0, .22, .185], [.67, 0, .01, .2, .15], [.79, 0, 0, .23, .14], [.85, 0, 0, .09, .085],
+      [.9, 0, .01, .065, .07], [.95, 0, .02, .075, .09], [1.02, 0, .02, .085, .095], [1.07, 0, .01, .07, .08]],
+      10, { sub: 2, dome: .6 }), trim);
+    const tips = [[.8, 1.3, -.07], [1.02, 1.27, -.05], [1.19, 1.13, -.02], [1.2, .9, .03], [1.08, .7, .08], [.86, .54, .12]];
+    for (const k of [-1, 1]) {
+      put(limb([[k*.23, .79, 0], [k*.36, .62, .07], [k*.33, .47, .17]], [.065, .05, .04], 6, { dome: .8 }), plaster);
+      // Each wing: the bone along its leading edge, the coverts, and six flat quills
+      // fanned from the old tip (.76, 1.32) round to the old lower edge (.83, .54).
+      put(limb([[k*.12, .8, -.1], [k*.45, 1.02, -.12], [k*.76, 1.32, -.08]], [.07, .06, .03], 6, { dome: .6 }), cornice);
+      put(limb([[k*.14, .74, -.1], [k*.66, .9, -.05]], [.15, .11], 8, { dome: .8, flat: .35 }), cornice);
+      for (const [i, [u, v, w]] of tips.entries()) {
+        const t = .95 - i*.14;
+        put(limb([[k*(.12 + .64*t), .8 + .52*t - i*.03, -.09], [k*u, v, w]], [.125, .05], 8,
+          { dome: .9, poles: 1, flat: .2 }), i%2 ? plaster : trim);
+      }
+      put(mass([[0, k*.45, .06, .21, .27], [.16, k*.45, .08, .2, .25], [.3, k*.44, 0, .15]],
+        12, { sub: 2, dome: .1, poles: 1, folds: 6, depth: .08 }), plaster);
+      put(mass([[.24, k*.44, 0, .15, .13], [.4, k*.42, 0, .16, .11], [.455, k*.41, 0, .06], [.5, k*.4, .01, .064, .07],
+        [.55, k*.4, .01, .056, .062]], 8, { sub: 2, dome: .7 }), trim);
+    }
+  }
+  // Light: abbreviated raised crests stand in for the groups. Wing profiles
+  // and stepped bases remain distinct against the sky at a distance.
   function crest(x, y, z, size) {
+    if (!light) return group(x, y, z, size);
     const p = (a, b, d) => [x + a*size, y + b*size, z + d*size];
     for (const k of [-1, 1]) {
       const a = p(0, .1, 0), b = p(k*.83, .54, .13), q = p(k*1.19, 1.19, 0), d = p(0, .52, .34);
@@ -407,8 +456,10 @@ export function createAdministrationBuilding(spec, ground, confidence, detail) {
   for (let face = 0; face < 4; face++) {
     turn(face*quarter);
     const center = half - wing/2;
-    block(center, parapet/2, center, wing, parapet, wing, plaster);
-    block(center, 1.4, center, wing + .4, 2.8, wing + .4, cornice);
+    // Omit the north return of the southeast pavilion here. Its doorway
+    // and remaining wall are built together under the return arch.
+    block(center, parapet/2, center, wing, parapet, wing, plaster, face === 0);
+    block(center, 1.4, center, wing + .4, 2.8, wing + .4, cornice, face === 0);
     block(center, parapet - 1.1, center, wing + 1.2, .7, wing + 1.2, trim);
     block(center, parapet - 1.75, center, wing + .8, .6, wing + .8, cornice);
     block(center, parapet - 2.39, center, wing + .34, .23, wing + .34, shade);
@@ -466,7 +517,7 @@ export function createAdministrationBuilding(spec, ground, confidence, detail) {
       for (let j = 0; j < 16; j += light ? 2 : 1) {
         panel(side*(half - 1.12), 3.8 + j*.86, wing - half + .028, 2.24, .096, shade);
       }
-      arch(side*(half + core)/2, 3.1, -(half - wing) + .08, 7.32, 13.4);
+      arch(side*(half + core)/2, 3.1, -(half - wing) + .08, 7.32, 13.4, false, face === 1 && side === -1);
       turn(face*quarter);
     }
     arch(0, .28, core + .08, dimensions.entrance, dimensions.entrance, true);
@@ -608,21 +659,42 @@ export function createAdministrationBuilding(spec, ground, confidence, detail) {
       const arris = Math.abs(u) === 1 ? delta*sn/cs : 0;
       return [u*(sn*r*radius + arris), bottom + t*rise, cs*r*radius + delta];
     }
-    function ribbon(i, left, right, delta, color, end = delta) {
-      const a = profile[i - 1], b = profile[i];
-      facet(color, shell(a, left, delta), shell(a, right, end), shell(b, right, end), shell(b, left, delta));
+    // Share each course vertically for a continuous gilded curve. Alternate
+    // diagonals so the two ends of a course receive the same balance of
+    // adjacent normals. Keep the octagon arrises and rib bevels sharp.
+    function ribbon(left, right, delta, end, color, first, last) {
+      let l, r;
+      for (let i = first; i <= last; i++) {
+        const a = pointIndex(color, shell(profile[i], left, delta));
+        const b = pointIndex(color, shell(profile[i], right, end));
+        if (i > first) {
+          if (i % 2) indices.push(l, r, b, l, b, a);
+          else indices.push(l, r, a, r, b, a);
+        }
+        l = a; r = b;
+      }
     }
-    for (let i = 1; i < profile.length; i++) {
-      ribbon(i, -1, 1, 0, i === profile.length - 1 ? highlight : gilt);
-      const neck = profile[i][0] > railEnd;
-      for (let j = 0; j <= fields; j++) {
-        const seam = j === 0 || j === fields;
-        if (neck && !seam) continue;
-        const u = j*pitch - 1, w = seam ? .077 : .045;
-        const l = Math.max(-1, u - w), r = Math.min(1, u + w);
-        ribbon(i, l, r, .26, highlight);
-        if (j < fields) ribbon(i, r, r + .037, .26, bronze, 0);
-        if (!light && j > 0) ribbon(i, l - .037, l, 0, gilt, .26);
+    const top = profile.length - 1, rail = profile.findIndex(([t]) => t === railEnd);
+    ribbon(-1, 1, 0, 0, gilt, 0, top - 1);
+    ribbon(-1, 1, 0, 0, highlight, top - 1, top);
+    for (let j = 0; j <= fields; j++) {
+      const seam = j === 0 || j === fields, last = seam ? top : rail;
+      const u = j*pitch - 1, w = seam ? .077 : .045;
+      // Run each foot back to the shell, even on Light. The crest retains
+      // its old clearance under the studs and the corner lamp strings.
+      if (j > 0) {
+        if (light) ribbon(u - w - .037, u, 0, .26, highlight, 0, last);
+        else {
+          ribbon(u - w - .037, u - w, 0, .18, gilt, 0, last);
+          ribbon(u - w, u, .18, .26, highlight, 0, last);
+        }
+      }
+      if (j < fields) {
+        if (light) ribbon(u, u + w + .037, .26, 0, bronze, 0, last);
+        else {
+          ribbon(u, u + w, .26, .18, highlight, 0, last);
+          ribbon(u + w, u + w + .037, .18, 0, bronze, 0, last);
+        }
       }
     }
     // Raised bottom border and the shadow beneath the upper rail.
@@ -644,11 +716,8 @@ export function createAdministrationBuilding(spec, ground, confidence, detail) {
       // Run its edges along the same profile breaks as the neck.
       border(railEnd, railEnd + .022, .08, bronze);
       border(.958, .977, .11, highlight);
-      for (let i = 1; i < profile.length; i++) {
-        if (profile[i - 1][0] < railEnd) continue;
-        ribbon(i, -.84, -.78, .09, highlight);
-        ribbon(i, .78, .84, .09, bronze);
-      }
+      ribbon(-.84, -.78, .09, .09, highlight, rail, top);
+      ribbon(.78, .84, .09, .09, bronze, rail, top);
       // Bands of alternating light and shade along the studded ribs.
       for (let j = 0; j < fields; j++) {
         const u = j === 0 ? -.976 : j*pitch - 1;
@@ -772,7 +841,6 @@ export function createAdministrationBuilding(spec, ground, confidence, detail) {
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = 'context:fair:administration-building-1893';
   mesh.rotation.y = -THREE.MathUtils.degToRad(spec.bearing_deg);
-  const groundLevel = Math.min(...spec.footprints[0].pts.map(([e, n]) => ground(e, n)));
   mesh.position.set(spec.e, groundLevel - 0.04, -spec.n);
   mesh.receiveShadow = true;
   return [mesh];

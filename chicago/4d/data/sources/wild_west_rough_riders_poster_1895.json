@@ -1,0 +1,23 @@
+{
+  "id": "wild_west_rough_riders_poster_1895",
+  "type": "illustration",
+  "citation": "Buffalo Bill's Wild West and Congress of Rough Riders of the World, colour lithograph poster. A. Hoen & Co., Baltimore, 1895. Buffalo Bill Center of the West, 1.69.170.",
+  "author": "A. Hoen & Co.",
+  "date": "1895",
+  "describes_date": "1895",
+  "repository": "The William F. Cody Archive; Buffalo Bill Center of the West, Cody, Wyoming",
+  "url": "https://codyarchive.org/item/wfc.img.pst.00096",
+  "locator": "1.69.170; archive image wfc.img.pst.00096. The vignettes \"Cavalry of all Nations\" and \"Cow-boys & Indians\".",
+  "tier": 2,
+  "rights_status": "check_required",
+  "rights_note": "Read for dress and equipment only. The image is not reproduced. Two seasons after Chicago.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "what_it_supplies": [
+    "The show's cavalry two seasons after Chicago (T-4633): United States troopers at the head of the \"Cavalry of all Nations\" on grey horses, in dark blue coats, light blue trousers and black dress helmets with yellow plumes, under the Stars and Stripes.",
+    "Mounted men riding beside a running bull in the \"Cow-boys & Indians\" vignette; Cossacks standing in the saddle; vaqueros lassoing horses."
+  ],
+  "what_it_does_not_supply": [
+    "The 1893 season: it is dated 1895. How the buffalo hunt was staged at Chicago."
+  ]
+}

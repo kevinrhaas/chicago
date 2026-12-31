@@ -1,0 +1,30 @@
+{
+  "id": "land_owner_1873_09_cathedral_ss_peter_paul_plate",
+  "type": "illustration",
+  "citation": "\"Cathedral of Sts. Peter and Paul, cor. W. Washington and Peoria Sts. Rt. Rev. Henry J. Whitehouse, D.D., LL.D. and Rev. J. H. Knowles.\" Wood engraving signed Wallis, on a plate of churches in The Land Owner (Chicago: J. M. Wing), September 1873. Reproduced on Chicagology, \"Rebuilding Chicago\" (rebuilding189).",
+  "author": "Wallis, engraver, for The Land Owner (J. M. Wing, publisher)",
+  "date": "1873-09",
+  "describes_date": "1873",
+  "repository": "chicagology.com (secondary reproduction); the plate's left half is committed, reduced, at data/sources/assets/landmarks_1871_t4629/land_owner_1873_09_cathedral_ss_peter_paul.jpg",
+  "url": "https://chicagology.com/wp-content/themes/revolution-20/postfire2/landownergraphic1873septemberchurches02.jpg",
+  "locator": "The left half of the plate: the cathedral from the street corner, its Washington Street front and its right-hand (Peoria Street) side. A rough stone church with a very steep slate roof and no tower; a gabled stone bell-cote with one pointed opening stands on the front gable's apex; a centre bay between stepped buttresses holds a pointed window of two lights under a round light; a pale gabled porch with a broad pointed doorway stands before the front, left of its middle; a small pointed window to its left; a tall vent on the roof; a willow and other trees along the side.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "A US periodical illustration published in 1873, in the public domain.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-12-25 (T-4629) from Chicagology's 2398 x 1576 px reproduction of the plate (sha256 d087e3fdb32a44ac9a179f314f2ca32995092e3035e92aa6e191e1732927f6b8); the cathedral's half was cropped, made grey and reduced to 1000 x 1314 px. The Land Owner's own page was not seen.",
+  "note": "Engraved two years after the 1871 scene. The cathedral stood on the West Side, outside the burnt district, and no rebuilding between 1871 and 1873 is recorded in Andreas, so the engraving is taken to show it as it stood in October 1871.",
+  "what_it_supplies": [
+    "that the cathedral had no tower, and the bell-cote on its front gable",
+    "the front's composition: centre bay, buttresses, window, porch",
+    "the roof's pitch and the proportions of the front",
+    "rough stone walls and a slate roof"
+  ],
+  "what_it_does_not_supply": [
+    "any measured size",
+    "the Peoria Street side behind its trees, and the south end",
+    "colour",
+    "whether anything changed between October 1871 and 1873"
+  ]
+}

@@ -118,7 +118,8 @@ def adams_house():
              "The corner section in pale brick: four bays to Lake Street and seven to Michigan Avenue, five "
              "storeys under the bracketed cornice, shop fronts in the ground storey and segment-headed "
              "windows over them, as Andreas's engraving draws it: built in a pale painted or stone face, as the "
-             "engraving draws it light and the rest of the front dark; the material is reconstructed.",
+             "engraving draws it light and the rest of the front a shade darker; the material is reconstructed, its "
+             "tone warmed toward the cream brick beside it (T-4626).",
              name="the corner section", box=[0.0, 0.0, split, D], storeys=storeys, wall="limestone_pale",
              belts=[1], water_table=0.3, cornice=cornice, roof=roof,
              faces={
@@ -128,10 +129,11 @@ def adams_house():
                            awnings=[0, 1, 2, 4, 5, 6]),
                  "N": "blank", "E": "none"}),
         part("attested", src,
-             "The longer section east along Lake Street, ten bays in darker brick, round-arched windows "
-             "and the hotel's doors in its ground storey behind the columned porch, as the engraving "
-             "draws it; the colour is reconstructed.",
-             name="the hotel's Lake Street front", box=[split, 0.0, W, D], storeys=storeys, wall="brick_red",
+             "The longer section east along Lake Street, ten bays drawn a shade darker than the corner, round-arched "
+             "windows and the hotel's doors in its ground storey behind the columned porch, as the engraving "
+             "draws it; the colour is reconstructed: the city's cream common brick (T-4626), so that the house reads "
+             "as the one building the engraving draws under one cornice, where a red front read as a second building.",
+             name="the hotel's Lake Street front", box=[split, 0.0, W, D], storeys=storeys, wall="brick_cream",
              belts=[1], water_table=0.3, cornice=cornice, roof=roof,
              faces={
                  "S": face({"at": even(10, W - split, 1.45)},
@@ -146,6 +148,7 @@ def adams_house():
                  "note": "Kept by Pearce & Benjamin 'until destroyed in October, 1871' (Andreas vol. 2, p. 503); "
                          "that its brick walls stood is reconstructed."},
         "blocks": blocks,
+        "tint": {"marble_wall": [1.0, 0.92, 0.78]},   # T-4626: the pale corner warmed toward the cream brick
         "porches": [part("attested", src,
                          "The columned porch along the hotel's doors on Lake Street, an iron railing round its "
                          "top, as the engraving draws it.",
@@ -156,15 +159,15 @@ def adams_house():
         "sheet": "adams_house_1871",
         "lettered": [
             part("attested", src, "'ADA', the first of 'ADAMS' (one letter over each bay), lettered on the wall between the second and third storeys of the "
-                 "Lake Street front, as Andreas's engraving draws it; the letters' face and colours are "
-                 f"reconstructed ({LIBERTY}).",
-                 board="adams_s", block=0, face="S", s0=3.3, s1=13.0, z=[8.0, 9.0], d=0.04),
+                 "Lake Street front, as Andreas's engraving draws it; the letters' face and colour are "
+                 f"reconstructed, dark on both sections as the engraving draws them ({LIBERTY}).",
+                 board="adams_s", block=0, face="S", s0=3.3, s1=13.0, z=[8.15, 9.3], d=0.04),
             part("attested", src, "'MS' and 'HOUSE' on, one letter over each bay along the same front, as the engraving draws it; "
-                 f"face and colours reconstructed ({LIBERTY}).",
-                 board="house_s", block=1, face="S", s0=0.0, s1=23.2, z=[8.0, 9.0], d=0.04),
+                 f"face and colour reconstructed, dark as the engraving draws them ({LIBERTY}).",
+                 board="house_s", block=1, face="S", s0=0.0, s1=23.2, z=[8.15, 9.3], d=0.04),
             part("attested", src, "'ADAMS HOUSE' across the Michigan Avenue front between the same storeys, as "
-                 f"the engraving draws it; face and colours reconstructed ({LIBERTY}).",
-                 board="adams_house_w", block=0, face="W", s0=1.0, s1=15.0, z=[8.0, 9.0], d=0.04),
+                 f"the engraving draws it; face and colour reconstructed, dark as the engraving draws them ({LIBERTY}).",
+                 board="adams_house_w", block=0, face="W", s0=1.0, s1=15.0, z=[8.15, 9.3], d=0.04),
             part("attested", src, "'GENERAL RAIL ROAD TICKET OFFICE' over the corner shop on Lake Street: the "
                  "engraving letters it on the shop's awning; it is painted here on a board over the shop "
                  f"windows ({LIBERTY}).",

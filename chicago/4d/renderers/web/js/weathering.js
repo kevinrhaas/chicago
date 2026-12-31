@@ -122,11 +122,28 @@ export const PRESETS = Object.freeze({
   heap: { big: 0.22, fine: 1.2, fade: 0.12, chip: 2.0, rust: 0.0, grime: 0.2, streak: 0.0, soot: 0.12, low: null },
   // depots, freight houses, elevators, sheds drawn as flat colour, laid in world coordinates
   structure: { big: 0.07, fine: 0.45, fade: 0.3, chip: 0.9, rust: 0.5, grime: 0.22, streak: 0.38, soot: 0.28, low: null },
+  // the same in 1871, whose massings wear their own runs one by one (photo-surfaces-1871.js): the
+  // owner, 2026-12-25, found the tile's regular streaks on wall after wall what made the city look fake
+  structure1871: { big: 0.07, fine: 0.45, fade: 0.25, chip: 0.9, rust: 0.5, grime: 0.16, streak: 0.08, soot: 0.28, low: null },
 });
 
 const f = (x) => (Number.isInteger(x) ? `${x}.0` : String(x));
 
+// T-4783. The broad dirt and streaks remain. On structures only, fade the
+// small chip pattern into its tile average as the projected detail vanishes.
+// Take gradients before the varying branch so mip selection stays defined.
+export const STRUCTURE_FADE_M = Object.freeze([48, 84]);
 function fragmentWear(p) {
+  const structure = p === PRESETS.structure || p === PRESETS.structure1871;
+  const fine = structure ? `
+    vec2 wxFineUV = wxPlane(vWxP, wn) * ${f(p.fine)};
+    vec2 wxDx = dFdx(wxFineUV), wxDy = dFdy(wxFineUV);
+    float wxRange = length(vViewPosition);
+    vec4 wF = vec4(0.4663, 0.5195, 0.5057, 0.5141);
+    if (wxRange < ${f(STRUCTURE_FADE_M[1])}) {
+      float keep = 1.0 - smoothstep(${f(STRUCTURE_FADE_M[0])}, ${f(STRUCTURE_FADE_M[1])}, wxRange);
+      wF = mix(wF, textureGrad(uWxGrime, wxFineUV, wxDx, wxDy), keep);
+    }` : `vec4 wF = wxTap(vWxP, wn, ${f(p.fine)});`;
   const low = p.low
     ? `float wxLow = 1.0 - smoothstep(${f(p.low[0])}, ${f(p.low[1])}, vWxP.y);`
     : 'float wxLow = 0.0;';
@@ -135,7 +152,7 @@ function fragmentWear(p) {
   {
     vec3 wn = normalize(vWxN);
     vec4 wB = wxTap(vWxP, wn, ${f(p.big)});
-    vec4 wF = wxTap(vWxP, wn, ${f(p.fine)});
+    ${fine}
     vec3 c = diffuseColor.rgb;
     float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b));
     float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
@@ -185,10 +202,12 @@ const FRAG_DECL = `
 uniform sampler2D uWxGrime;
 varying vec3 vWxP;
 varying vec3 vWxN;
-vec4 wxTap(vec3 p, vec3 n, float k) {
+vec2 wxPlane(vec3 p, vec3 n) {
   vec3 a = abs(n);
-  vec2 uv = (a.y > a.x && a.y > a.z) ? p.xz : ((a.x > a.z) ? p.zy : p.xy);
-  return texture2D(uWxGrime, uv * k);
+  return (a.y > a.x && a.y > a.z) ? p.xz : ((a.x > a.z) ? p.zy : p.xy);
+}
+vec4 wxTap(vec3 p, vec3 n, float k) {
+  return texture2D(uWxGrime, wxPlane(p, n) * k);
 }
 `;
 

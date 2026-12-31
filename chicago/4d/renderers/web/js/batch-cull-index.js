@@ -194,18 +194,56 @@ function workFor(n) {
 const _f64 = new Float64Array(1);
 const _u32 = new Uint32Array(_f64.buffer);
 const _bucket = new Int32Array(257);
-/** Below this many entries an insertion sort; above, a radix sort. */
-const INSERTION_MAX = 48;
+// For street batches containing tens to hundreds of pieces, clearing and
+// scanning 256 bins eleven times costs more than the sort. Sort small runs
+// directly and merge them in the two existing index buffers.
+function mergeByDepth(w, k, descending) {
+  const { kept, z } = w;
+  let out = w.order, tmp = w.spare;
+  const run = 16;
+  for (let start = 0; start < k; start += run) {
+    const end = Math.min(k, start + run);
+    for (let p = start; p < end; p++) {
+      let j = p;
+      while (j > start) {
+        const q = out[j - 1];
+        if (z[q] === z[p] ? kept[q] <= kept[p] : descending ? z[q] > z[p] : z[q] < z[p]) break;
+        out[j] = q;
+        j--;
+      }
+      out[j] = p;
+    }
+  }
+  for (let size = run; size < k; size *= 2) {
+    for (let start = 0; start < k; start += 2 * size) {
+      const mid = Math.min(start + size, k), end = Math.min(mid + size, k);
+      let l = start, r = mid, j = start;
+      while (l < mid && r < end) {
+        const a = out[l], b = out[r];
+        if (z[a] === z[b] ? kept[a] <= kept[b] : descending ? z[a] > z[b] : z[a] < z[b]) {
+          tmp[j++] = a; l++;
+        } else {
+          tmp[j++] = b; r++;
+        }
+      }
+      while (l < mid) tmp[j++] = out[l++];
+      while (r < end) tmp[j++] = out[r++];
+    }
+    const swap = tmp; tmp = out; out = swap;
+  }
+  return out.subarray(0, k);
+}
 
 /**
  * The positions 0..k-1 of `w.kept` / `w.z` in three's draw order: by depth (front to back,
  * or back to front for a blended batch), equal depths in instance order. three sorts a
  * list it pushed in instance order with a stable sort on `a.z - b.z`, which is exactly
  * that order; this is the same total order, made without a comparator call per pair:
- * an insertion sort for a short list, a stable least-significant-digit radix sort of
+ * a direct merge sort for shorter lists, a stable least-significant-digit radix sort of
  * (depth's IEEE bits made monotone, then instance) for a long one.
  */
 export function sortByDepth(w, k, descending) {
+  if (k <= 1024) return mergeByDepth(w, k, descending);
   const { kept, z, hi, lo } = w;
   let order = w.order, spare = w.spare;
   for (let j = 0; j < k; j += 1) {
@@ -215,19 +253,6 @@ export function sortByDepth(w, k, descending) {
     if (h & 0x80000000) { h = ~h >>> 0; l = ~l >>> 0; } else h = (h | 0x80000000) >>> 0;
     hi[j] = h; lo[j] = l;
     order[j] = j;
-  }
-  if (k <= INSERTION_MAX) {
-    for (let a = 1; a < k; a += 1) {
-      const p = order[a], ph = hi[p], pl = lo[p], pi = kept[p];
-      let b = a - 1;
-      while (b >= 0) {
-        const q = order[b];
-        if (hi[q] < ph || (hi[q] === ph && (lo[q] < pl || (lo[q] === pl && kept[q] < pi)))) break;
-        order[b + 1] = q; b -= 1;
-      }
-      order[b + 1] = p;
-    }
-    return order.subarray(0, k);
   }
   // least significant first: the instance's three low bytes, then the depth's eight
   for (let pass = 0; pass < 11; pass += 1) {

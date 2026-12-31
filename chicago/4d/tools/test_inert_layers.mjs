@@ -80,6 +80,7 @@ const entries = [...loader[1].matchAll(/(\w+): \(\) => import\('\.\/([\w-]+\.js)
 assert.deepEqual(entries.map(([, f]) => f).sort(), LAYERS.map(([f]) => f).sort(), 'LAYER_MODULES loads exactly these eight layers');
 for (const [file, factory, , , layer] of LAYERS) {
   assert.ok(entries.some(([l, f]) => l === layer && f === file), `LAYER_MODULES loads ${file} for '${layer}'`);
+  assert.equal(layer.replaceAll('_', '-') + '.js', file, 'retry imports the same layer');
   // Every call site asks layerBase for the same scene layer the loader is keyed by.
   const calls = [...main.matchAll(new RegExp(`await ${factory}\\(\\{\\s*dataBase: layerBase\\('(\\w+)'\\)`, 'g'))].map((m) => m[1]);
   assert.ok(calls.length >= 1, `main.js calls ${factory} with a layerBase`);
@@ -96,3 +97,27 @@ assert.equal(createCoachHouse({ registry: new Map([['glessner_house', { id: 'gle
 assert.ok(/if \(loaded\.registry\?\.get\?\.\('glessner_house'\)\?\.sidecar\) try \{\s*const \{ createCoachHouse \} = await import\('\.\/coach-house\.js'\);/.test(main),
   "main.js imports coach-house.js only where glessner_house has a sidecar");
 console.log('ok - the coach house loads only where Glessner\'s record stands');
+
+// T-4826. A speculative load can reject first. The actual consumer joins
+// its retry, even when the retry fails, without running the factory twice.
+for (const message of ['Importing a module script failed.', 'Failed to fetch dynamically imported module: test',
+  'error loading dynamically imported module: test']) {
+  let requests = 0;
+  const first = async () => { ++requests; throw new TypeError(message); };
+  const paths = [];
+  const load = inert.layerLoader({ street_trees: first }, async path => { paths.push(path); return 17; });
+  const prefetch = load('street_trees');
+  assert.equal(await load('street_trees'), 17);
+  assert.equal(await prefetch, 17);
+  assert.equal(requests, 1);
+  assert.deepEqual(paths, ['./street-trees.js?retry=1']);
+  let retries = 0;
+  const down = inert.layerLoader({ context: first }, async () => { ++retries; throw new TypeError(message); });
+  await assert.rejects(down('context'), { message });
+  await assert.rejects(down('context'), { message });
+  assert.equal(retries, 1);
+}
+const bug = new TypeError('a programming error');
+const once = inert.layerLoader({ context: async () => { throw bug; } }, () => assert.fail('unexpected retry'));
+await assert.rejects(once('context'), err => err === bug);
+console.log('ok - one retry per unavailable layer module');

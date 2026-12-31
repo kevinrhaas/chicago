@@ -40,6 +40,16 @@ The 24-second demonstration shows a handler grappling with one animal in the wat
 
 `tools/test_island_south_1933.mjs` loads the booth, village and high dive together. It checks the sign from the drive, walks up and down all three banks, tests the view into the tank and checks the spectator barrier in both detail settings.
 
+## The Walgreen store and the restaurant near the diorama (T-4635)
+
+The [Kaufmann & Fabry view of the Walgreen Building](https://www.bridgemanimages.com/it/noartistknown/walgreen-building-at-the-century-of-progress/nomedium/asset/871476) (`kf_walgreen_1933`), dated 1933, shows a pale drum of twelve flat faces over an open shop front. The word WALGREEN stands on the edge of a deep round canopy. Two slim posts, each with a squat dark pylon, frame the entrance. A tall round shaft carries a dark band of pale letters, of which EEN DRU can be read. Darker blocks stand behind at the left, and a lower round-ended sign at the right carries letters too indistinct to read in full.
+
+The April Sanborn plan has the same twelve-sided drum, marked 22 feet, joined to a wing of 18 feet on its south side. The wing lies behind and left in the picture, so the camera stood to the north-east, on the concourse. Scaled by eye against the drum's traced width of 13.9 m, the shaft is about 4.5 m across and its top about 15 m above the ground. The picture has no color. The earlier model had the drum red and the wing cream, the reverse of its tones. The two paints have changed places. The steps, hedge and café tables beside the store are left out.
+
+No photograph of the restaurant between the diorama and the Havoline tower is on file. The plan gives a one-story dining building 16 feet high with a rounded end. Its open counter, eighteen stools, menu, awning, glazed bay and sign are reconstructed.
+
+`renderers/web/js/lunch-rooms-1933.js` draws both. `node tools/test_lunch_rooms_1933.mjs` checks the glass, the lit rooms, the shaft and the edge that holds a walker outside the stools.
+
 ## Review views
 
 Positions are metres east and north of the model origin. Use a 1.65 m eye above the district datum and an aspect ratio of 1.6. Angles are degrees, with positive pitch upward.

@@ -25,7 +25,7 @@ const BAG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke=
   + 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>';
 const CARET = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" '
   + 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
-const FLAG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" '
+export const FLAG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" '
   + 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>';
 
 function sheet(doc) {
@@ -90,6 +90,7 @@ export function mountTrekBanner({ doc = globalThis.document, parent = null, onEn
     + '<span class="tb-n"></span><span class="tb-pips" aria-hidden="true"></span><span class="tb-new" hidden></span>'
     + '<i class="tb-caret" aria-hidden="true">' + CARET + '</i></button>'
     + '<strong class="tb-goal"></strong><span class="tb-how" hidden></span></div>'
+    + '<figure class="tb-picture" hidden><img alt=""><figcaption></figcaption></figure>'
     + '<ol class="tb-done" hidden></ol>'
     + '<div class="tb-row tb-way"><i class="tb-arrow">' + ARROW + '</i><span class="tb-dir"></span><span class="tb-left"></span></div>'
     + '<div class="tb-ask" hidden><span class="tb-ask-q"></span><button type="button" class="tb-yes"></button>'
@@ -133,7 +134,7 @@ export function mountTrekBanner({ doc = globalThis.document, parent = null, onEn
   yes.addEventListener('click', () => { closeAsk(); onEnd(); });
   // While the question is up it owns Enter and Escape: the walk never sees them.
   doc.defaultView?.addEventListener?.('keydown', (e) => {
-    if (!asking || el.hidden) return;
+    if (!asking || el.hidden || !el.getClientRects().length) return;
     if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); closeAsk(); }
     else if (e.key === 'Enter' && !typing(e.target)) { e.preventDefault(); e.stopImmediatePropagation(); closeAsk(); onEnd(); }
   }, { capture: true });
@@ -160,6 +161,18 @@ export function mountTrekBanner({ doc = globalThis.document, parent = null, onEn
     // T-4153: how to get there, where a ride is the way ("Take a State Street horse car ...").
     set('.tb-how', v.how ?? '');
     q('.tb-how').hidden = !v.how;
+    if (last.picture !== v.picture) {
+      const fig = q('.tb-picture'), p = v.picture;
+      last.picture = p;
+      fig.hidden = !p;
+      if (p) {
+        const img = fig.querySelector('img');
+        img.alt = p.title;
+        img.onerror = () => { fig.hidden = true; };
+        img.src = p.image;
+        fig.querySelector('figcaption').textContent = [p.credit, p.date || p.years].filter(Boolean).join(' · ');
+      }
+    }
     set('.tb-dir', v.direction ?? '');
     set('.tb-left', v.left ?? '');
     set('.tb-clock', v.clock ?? '');

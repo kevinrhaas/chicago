@@ -144,6 +144,28 @@
       ]
     }
   ],
+  "named_palettes": [
+    {
+      "id": "dun",
+      "linear_rgb": [
+        0.4,
+        0.25,
+        0.085
+      ],
+      "mane_linear_rgb": [
+        0.02,
+        0.014,
+        0.01
+      ],
+      "dapple_strength": 0.01,
+      "points_linear_rgb": [
+        0.02,
+        0.013,
+        0.009
+      ],
+      "basis": "T-4633: the Cossacks of the 1893 Wild West rode \"yellow ponies\" (Chicago Tribune, 8 May 1893). A yellow dun with a dark mane and points; the shade is ours (L-1893-wild-west-company-4633). Worn only by a group that names it."
+    }
+  ],
   "group_palettes": {
     "1812:fort_wagon_loop_1812": "bay",
     "1812:shore_road_wagon_haul_1812": "chestnut",
@@ -161,7 +183,23 @@
     "1904:prairie_driven_brougham_loop_1904": "iron_grey",
     "1904:prairie_driven_brougham_north_loop_1904": "dark_bay",
     "1904:prairie_driven_brougham_south_loop_1904": "chestnut",
-    "1904:prairie_parked_studebaker_brougham": "bay"
+    "1904:prairie_parked_studebaker_brougham": "bay",
+    "1893:wild-west-cossack-0": "dun",
+    "1893:wild-west-cossack-1": "dun",
+    "1893:wild-west-cossack-2": "dun",
+    "1893:wild-west-cossack-3": "dun",
+    "1893:wild-west-cossack-4": "dun",
+    "1893:wild-west-cossack-5": "dun",
+    "1893:wild-west-cossack-6": "dun",
+    "1893:wild-west-cossack-7": "dun",
+    "1893:wild-west-cossack-8": "dun",
+    "1893:wild-west-cossack-9": "dun",
+    "1893:wild-west-cossack-10": "dun",
+    "1893:wild-west-cossack-11": "dun",
+    "1893:wild-west-cavalry-0": "iron_grey",
+    "1893:wild-west-cavalry-1": "iron_grey",
+    "1893:wild-west-cavalry-2": "iron_grey",
+    "1893:wild-west-cavalry-3": "iron_grey"
   },
   "individual_policy": "Palette keyed by scene/team row; blaze, four sock tops and dapple phase keyed by scene/row/individual side. Stable across reload and visibility/LOD reacquisition. No time, camera or random seed.",
   "photographic_acceptance": false,

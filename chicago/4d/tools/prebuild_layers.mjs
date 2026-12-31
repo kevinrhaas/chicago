@@ -390,7 +390,7 @@ function packGround(year, built, inputs, buildId, gzip = false) {
   // index came to 9.5 MB, so a tile states its attributes ONCE and each piece is
   // only where its arrays lie: [[offset, byteLength] per attribute, index]. The
   // buffer's own sha256 covers every array in it.
-  const tiles = packTiles(built.tiles, place);
+  const tiles = packTiles(built.tiles, place, { byAttribute: true });
   const bin = concat();
   const index = {
     layer: 'ground', year, format: GROUND_FORMAT, ticket: 'T-2692', build: buildId,
@@ -403,14 +403,27 @@ function packGround(year, built, inputs, buildId, gzip = false) {
 /** Each tile's pieces laid into the buffer: the attributes once, then where each piece's arrays lie.
  *  `counts` (T-2709): write a tile's pieces as their counts and let the reader
  *  derive where they lie (terrain.js prebuiltPieceSpans), held here to the spans. */
-function packTiles(builtTiles, place, { counts = false } = {}) {
+function packTiles(builtTiles, place, { counts = false, byAttribute = false } = {}) {
+  assert(!(counts && byAttribute), 'a counts-only layout requires consecutive arrays per piece');
   const at = (bytes) => { const { offset, byteLength } = place(bytes); return [offset, byteLength]; };
   return builtTiles.map((t) => {
     const pieces = t.thin ? [t] : t.pieces;
     const schema = ({ attributes }) => attributes.map(({ name, type, itemSize, normalized }) => ({ name, type, itemSize, normalized }));
     const attributes = schema(pieces[0]);
     for (const p of pieces) assert.deepStrictEqual(schema(p), attributes, `${t.name}: its pieces disagree on their attributes`);
-    const spans = pieces.map((p) => [p.attributes.map((x) => at(x.bytes)), p.index ? [p.index.type, ...at(p.index.bytes)] : null]);
+    // The ground stores explicit offsets. Group like arrays within each tile so
+    // gzip can find repeated normals and indices within its 32 KiB window.
+    // Keep the same piece and attribute order in the index the page reads.
+    const indexSpan = (p) => p.index ? [p.index.type, ...at(p.index.bytes)] : null;
+    let spans;
+    if (byAttribute) {
+      spans = pieces.map((p) => [[], indexSpan(p)]);
+      for (let i = 0; i < attributes.length; i++) {
+        pieces.forEach((p, j) => spans[j][0].push(at(p.attributes[i].bytes)));
+      }
+    } else {
+      spans = pieces.map((p) => [p.attributes.map((x) => at(x.bytes)), indexSpan(p)]);
+    }
     const head = { name: t.name, ...(t.thin ? { thin: true } : {}), ...('ridged' in t ? { ridged: t.ridged } : {}), attributes };
     if (!counts) return { ...head, pieces: spans };
     const compact = { ...head, at: spans[0][0][0][0], counts: pieces.flatMap((p) => [

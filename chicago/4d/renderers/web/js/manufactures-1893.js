@@ -416,7 +416,15 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab}) 
     if (!side) {
       innerBays(f,l,t,back,y,corner);
     } else {
-      window(l+.349,t-.349,back-.078,.185,5.442,true,'#947658');
+      // T-4615: two pairs of doors of a person's height under a transom light. One pair of
+      // leaves was stretched over the whole 4.3 by 5.3 m opening (audit finding 93-23). The
+      // division is ours (L-1893-court-staff-and-doors-4615); plate 5 does not resolve it.
+      const a=l+.349,b=t-.349,m=(a+b)/2,doorHead=3.08;
+      window(a,m-.07,back-.078,.185,doorHead,true,'#947658');
+      window(m+.07,b,back-.078,.185,doorHead,true,'#947658');
+      window(a,b,back-.078,doorHead+.16,5.442,false,'#4b5452');
+      panel(a,b,back-.14,doorHead,doorHead+.16,stone);
+      panel(m-.07,m+.07,back-.14,.185,doorHead,stone);
       window(l+.349,t-.349,back-.078,5.963,h-.27,false,'#4b5452');
       panel(l,t,back-.14,y-.132,y+.041,stone);
       if (!light) panel(x-.085,x+.085,back-.153,5.78,h-.27,stone);

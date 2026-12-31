@@ -9,6 +9,8 @@
  * +x is the team's LEFT, so a positive steering angle and a positive curvature turn left. The
  * visitor's `steer` is +1 = right, the other way round, and is turned into an angle here.
  */
+import { TOP_SCALE, brakes } from './drive-speed.js';
+
 export const DRIVE_SPEED_CAP_M_S = 1.5;
 /**
  * T-3560 (Kevin, 2026-11-17: "Allow the driver of a horse or wagon or carriage to be able to
@@ -16,6 +18,14 @@ export const DRIVE_SPEED_CAP_M_S = 1.5;
  * trot, canter, gallop. A farm wagon's team gallops too: he asked for it, and a runaway did.
  */
 export const DRIVE_GEARS_M_S = Object.freeze([DRIVE_SPEED_CAP_M_S, 3, 5, 7.5]);
+/**
+ * Kevin, 2026-12-25 ("i would like your top speed to be 5x the current top speed"): under the
+ * visitor's own reins there is one pace more, urged to past the gallop and gathered no quicker
+ * (drive-speed.js). A driver on his round never goes faster than the gallop.
+ */
+export const REINS_GEARS_M_S = Object.freeze([...DRIVE_GEARS_M_S, DRIVE_GEARS_M_S[3] * TOP_SCALE]);
+/** Under the reins past the gallop, no step of the road is longer than this (m), so nothing is driven through. */
+export const REINS_STEP_M = .6;
 /** Backing: at most this pace, after the reins are held pulled this long at a stand. */
 export const REVERSE_CAP_M_S = .4, BACK_HOLD_S = .4;
 const DEG = Math.PI / 180;
@@ -40,9 +50,9 @@ export function driveLimits({ speed_m_s, steering_limit_deg, wheelbase_m }) {
   const min_radius_m = wheelbase_m / Math.tan(steer_max_rad);
   return Object.freeze({
     max_m_s: Math.min(DRIVE_SPEED_CAP_M_S, Math.max(speed_m_s, DRIVE_SPEED_CAP_M_S)),
-    // Urged on (gear 1..3): the trot, canter and gallop; reached more slowly, and steered with
+    // Urged on (gear 1..4): the trot, canter, gallop and flat out; reached more slowly, and steered with
     // a lock that narrows as the pace rises, so a galloping team cannot turn on a sixpence.
-    gears_m_s: DRIVE_GEARS_M_S, fast_accel_m_s2: .9,
+    gears_m_s: REINS_GEARS_M_S, fast_accel_m_s2: .9,
     route_m_s: Math.min(speed_m_s, DRIVE_SPEED_CAP_M_S),
     accel_m_s2: .5, ease_m_s2: .6, brake_m_s2: 1.5,
     // Backing a few steps (a teamster backs his team off a wall): slow, eased, and only after
@@ -70,7 +80,9 @@ export function easeControls({ speed, steering }, { throttle = 0, steer = 0, gea
   const g = clamp(Number.isFinite(gear) ? Math.round(gear) : 0, 0, gears.length - 1);
   const top = g > 0 ? gears[g] : limits.max_m_s;
   const target = g > 0 ? (t > 0 ? top : 0) : Math.max(0, t) * limits.max_m_s;
-  const rate = t < 0 ? limits.brake_m_s2 : target > speed ? (speed >= limits.max_m_s ? limits.fast_accel_m_s2 ?? limits.accel_m_s2 : limits.accel_m_s2) : limits.ease_m_s2;
+  // past the gallop it is pulled up harder, let go or not (it is then the driver's or the visitor's to slow)
+  const hard = speed > DRIVE_GEARS_M_S[3] ? brakes(limits.brake_m_s2, DRIVE_GEARS_M_S[3]).at(speed) : 0;
+  const rate = t < 0 ? Math.max(limits.brake_m_s2, hard) : target > speed ? (speed >= limits.max_m_s ? limits.fast_accel_m_s2 ?? limits.accel_m_s2 : limits.accel_m_s2) : Math.max(limits.ease_m_s2, hard);
   const lock = limits.steer_max_rad * fastLock(speed, limits);
   return {
     speed: clamp(easeToward(speed, target, rate, dt), 0, Math.max(top, limits.max_m_s, speed)),
@@ -78,10 +90,10 @@ export function easeControls({ speed, steering }, { throttle = 0, steer = 0, gea
   };
 }
 
-/** Of the full lock, what a team at this pace is steered with: all of it at a walk, a third at a gallop. */
+/** Of the full lock, what a team at this pace is steered with: all of it at a walk, a third at a gallop, less and less past it. */
 export function fastLock(speed, limits) {
   const over = Math.max(0, speed - limits.max_m_s), span = DRIVE_GEARS_M_S[3] - limits.max_m_s;
-  return 1 - (2 / 3) * Math.min(1, over / span);
+  return (1 - (2 / 3) * Math.min(1, over / span)) * Math.min(1, (DRIVE_GEARS_M_S[3] / Math.max(speed, 1e-6)) ** 1.5);
 }
 
 /**

@@ -3,8 +3,89 @@
 // drives the same module in the real app: a stale marker, and two lost contexts.
 import assert from 'node:assert/strict';
 import {
-  createCrashGuard, stepDown, MARKER_KEY, STEPDOWN_KEY, RELOADS_KEY, BEAT_STALE_MS, BOOT_RESTORE_MS, NOTICE,
+  createCrashGuard, markVisitTransfer, releaseOnDeparture, retireSceneBuffers, stepDown, MARKER_KEY, STEPDOWN_KEY, RELOADS_KEY, BEAT_STALE_MS, BOOT_RESTORE_MS, NOTICE,
 } from '../renderers/web/js/crash-guard.js';
+import { readFileSync, readdirSync } from 'node:fs';
+import { releaseShadersOnDelete } from '../renderers/web/js/shader-release.js';
+import { useFirstVertex } from '../renderers/web/js/provoking-vertex.js';
+
+// An abandoned loading page and a finished visit share this lifecycle.
+// Simulate capture before the app's normal loss and recovery handlers.
+for (const state of ['live', 'lost', 'unsupported']) {
+  const win = new EventTarget(), calls = [];
+  const canvas = new EventTarget();
+  const gl = {
+    isContextLost: () => state === 'lost',
+    getExtension: name => name === 'WEBGL_lose_context' && state !== 'unsupported' && {
+      loseContext() { calls.push('release'); canvas.dispatchEvent(new Event('webglcontextlost')); },
+    },
+  };
+  releaseOnDeparture(win, { domElement: canvas, getContext: () => gl,
+    setAnimationLoop: v => calls.push(v), dispose: () => calls.push('dispose') });
+  canvas.addEventListener('webglcontextlost', () => calls.push('recover'));
+  win.dispatchEvent(Object.assign(new Event('pagehide'), { persisted: true }));
+  assert.deepEqual(calls, [], 'Back can resume a cached walk');
+  win.dispatchEvent(new Event('pagehide'));
+  win.dispatchEvent(new Event('pagehide'));
+  assert.deepEqual(calls, state === 'live' ? [null, 'dispose', 'release'] : [null, 'dispose']);
+}
+
+// T-4808. A cached return after a completed jump needs a fresh renderer.
+// Simply hiding the app, or restoring a different tab, must not retire it.
+{
+  const win = new EventTarget(), canvas = new EventTarget(), calls = [];
+  win.location = { reload: () => calls.push('back') };
+  const gl = { isContextLost: () => false, getExtension: () => ({
+    loseContext() { calls.push('release'); canvas.dispatchEvent(new Event('webglcontextlost')); },
+  }) };
+  releaseOnDeparture(win, { domElement: canvas, getContext: () => gl,
+    setAnimationLoop: v => calls.push(v), dispose: () => calls.push('dispose') }, () => calls.push('retire'));
+  canvas.addEventListener('webglcontextlost', () => calls.push('recover'));
+  const cached = type => win.dispatchEvent(Object.assign(new Event(type), { persisted: true }));
+  markVisitTransfer(new EventTarget());
+  cached('pagehide');
+  cached('pageshow');
+  markVisitTransfer(win);
+  win.dispatchEvent(new Event('visibilitychange'));
+  assert.deepEqual(calls, []);
+  cached('pagehide');
+  assert.deepEqual(calls, [null, 'dispose', 'release', 'retire']);
+  cached('pageshow');
+  cached('pageshow');
+  assert.deepEqual(calls, [null, 'dispose', 'release', 'retire', 'back']);
+}
+
+// A normal (uncached) departure also retires the confirmed source, once,
+// even when there is no working GL context left. A plain exit does not.
+for (const confirmed of [false, true]) {
+  const win = new EventTarget(), retired = [];
+  releaseOnDeparture(win, { domElement: new EventTarget(), setAnimationLoop() {},
+    dispose() {}, getContext: () => ({ isContextLost: () => true }) }, () => retired.push(1));
+  if (confirmed) markVisitTransfer(win);
+  win.dispatchEvent(new Event('pagehide'));
+  win.dispatchEvent(new Event('pagehide'));
+  assert.equal(retired.length, Number(confirmed));
+}
+
+{
+  const [position, index, interleaved, instance, image, mip] =
+    Array.from({ length: 6 }, () => new Uint8Array(8192));
+  const small = new Uint8Array(16);
+  const pinned = new Uint8Array(new WebAssembly.Memory({ initial: 1 }).buffer);
+  const material = { map: { isTexture: true, image: { data: image }, mipmaps: [{ data: mip }] } };
+  const mesh = { geometry: { index: { array: index }, attributes: {
+    position: { array: position }, shared: { array: position.subarray(8) },
+    colour: { isInterleavedBufferAttribute: true, data: { array: interleaved } },
+    small: { array: small }, pinned: { array: pinned } } },
+    instanceMatrix: { array: instance }, material: [material, material] };
+  retireSceneBuffers(undefined);
+  retireSceneBuffers({ traverse(visit) { visit({}); visit(mesh); visit(mesh); } });
+  for (const view of [position, index, interleaved, instance, image, mip]) {
+    assert.equal(view.byteLength, ArrayBuffer.prototype.transfer ? 0 : 8192);
+  }
+  assert.equal(small.byteLength, 16);
+  assert.equal(pinned.byteLength, 65536);
+}
 
 const ORDER = ['full', 'balanced', 'light'];
 const store = () => {
@@ -216,6 +297,142 @@ for (const outcome of ['timeout', 'restore', 'second loss', 'pagehide', 'live', 
   const t = { session: deny, local: deny, win: new EventTarget() };
   assert.equal(guard(t).boot({ detail: 'full', quality: 1.5 }).detail, 'full');
   hide(t);
+}
+
+// T-4820: a display interruption in a live trek can outlast the walk.
+// The visitor can restart, or wait for a restore without losing the page.
+for (const chooseReload of [false, true]) {
+  const t = tab(), canvas = new EventTarget(), parts = new Map();
+  const card = { setAttribute() {}, querySelector(key) {
+    if (!parts.has(key)) parts.set(key, Object.assign(new EventTarget(), { dataset: {} }));
+    return parts.get(key);
+  } };
+  let reloads = 0;
+  const g = guard(t, { doc: { body: { append() {} }, createElement: () => card }, reload: () => reloads++ });
+  g.boot({ detail: 'light', quality: 1 });
+  g.watchContext(canvas, { needsReload: () => chooseReload });
+  g.live();
+  canvas.dispatchEvent(new Event('webglcontextlost', { cancelable: true }));
+  const button = card.querySelector('.crash-notice-reload');
+  assert.equal(button.hidden, false);
+  assert.equal(g.state.notice, NOTICE.contextWaiting);
+  assert.equal(reloads, 0, 'let the visitor decide while a walk is waiting');
+  if (chooseReload) {
+    button.dispatchEvent(new Event('click'));
+    button.dispatchEvent(new Event('click'));
+  }
+  canvas.dispatchEvent(new Event('webglcontextrestored'));
+  assert.equal(reloads, chooseReload ? 1 : 0, 'a late restore cannot restart twice');
+  if (!chooseReload) assert.equal(card.hidden, true);
+  hide(t);
+}
+
+// T-4009: `flat` varyings are read from a triangle's first corner, where the context can be asked,
+// so an iPhone does not rewrite the index list of every such draw (WebKit bug 268071).
+{
+  const asked = [];
+  const ext = { FIRST_VERTEX_CONVENTION_WEBGL: 0x8E4D, provokingVertexWEBGL: (mode) => asked.push(mode) };
+  assert.equal(useFirstVertex({ getExtension: (name) => (name === 'WEBGL_provoking_vertex' ? ext : null) }), 'first');
+  assert.deepEqual(asked, [0x8E4D]);
+  assert.equal(useFirstVertex({ getExtension: () => null }), 'last');
+  const js = new URL('../renderers/web/js/', import.meta.url);
+  const main = readFileSync(new URL('main.js', js), 'utf8');
+  assert.equal((main.match(/useFirstVertex\(renderer\.getContext\(\)\)/g) ?? []).length, 2, 'asked at boot and after a restore');
+  // The files whose `flat` values are known to be the same at all three corners. A new one is added
+  // here only once its value is an instance's or a whole draw's, never a vertex's.
+  const known = ['brick-bond.js', 'context.js', 'crowd.js', 'flora-gpu-carry.js', 'flora-gpu-far.js', 'flora-gpu-farshrub.js',
+    'flora-gpu-forb.js', 'flora-gpu-mid.js', 'flora-gpu-near.js', 'gpu-pick.js', 'masonry-surfaces.js', 'night-lights.js', 'tree-cards.js'];
+  const found = readdirSync(js).filter((f) => f.endsWith('.js')
+    && /\bflat (?:varying|out|in) (?:(?:high|medium|low)p )?(?:u|i)?(?:vec[234]|int|float)\b/.test(readFileSync(new URL(f, js), 'utf8'))).sort();
+  assert.deepEqual(found, known, 'files with a flat varying');
+}
+
+// T-4009: a phone's 1871 builds one set of drawing programs. The fire's lights stand in its scene,
+// dark, from before the first compile, and the second set a computer links ahead is never asked for.
+{
+  const js = new URL('../renderers/web/js/', import.meta.url);
+  const main = readFileSync(new URL('main.js', js), 'utf8'), fire = readFileSync(new URL('city-fire.js', js), 'utf8');
+  const add = main.indexOf('scene3d.add(restingFireLights.rig)');
+  assert.ok(add > 0 && add < main.indexOf('await compileInTurn('), 'in the scene before the boot compiles');
+  assert.match(main, /if \(YEAR === '1871' && lowMem && params\.get\('firelights'\) !== '0'\) \{\n\s+restingFireLights = /, 'one rig on phones and low-memory desktops in 1871');
+  assert.match(main, /if \(YEAR === '1871' && api\.programWarm\.active && !lowMem\) \{/, 'no second set on a phone');
+  assert.match(main, /resting: restingFireLights \}\)/, 'the fire is handed the same lights');
+  assert.doesNotMatch(fire, /new THREE\.(?:Point|Directional|Hemisphere)Light/, 'and makes none of its own beside them');
+}
+
+// T-4807: the phone's prelink overlaps building work, never the next
+// layer's links. Only the later upload can read the walker's real position.
+{
+  const main = readFileSync(new URL('../renderers/web/js/main.js', import.meta.url), 'utf8');
+  const order = [
+    "roughSurfaceLighting.set(detailLevel === 'light')",
+    'createConfidenceView({ prepareMaterial: roughSurfaceLighting.prepare })',
+    'linkLayer(terrain.group)', 'await createBuildings(', 'await terrainLinks',
+    'await settleOnGpu(buildings.group)', 'await settleOnGpu(terrain.group, terrainLinks)',
+  ].map(x => main.indexOf(x));
+  assert.ok(order.every((n, i) => n >= 0 && (!i || n > order[i - 1])), 'tier, link, batch, join, upload');
+  assert.match(main, /terrainLinks = coarse && linkWidth > 0 && renderer.extensions.has\('KHR_parallel_shader_compile'\)/);
+  assert.ok(main.includes('await (linked ?? linkLayer(layer))'), 'reuse the earlier links');
+}
+
+// T-4009: a phone's program lets go of its two shaders' source at the point three deletes them, and
+// only then: emptied, detached, deleted, in that order. A shader never attached is only deleted.
+{
+  const calls = [];
+  class GL { attachShader(p, s) { calls.push(['attach', p.id, s.id]); } deleteShader(s) { calls.push(['delete', s?.id]); }
+    shaderSource(s, t) { calls.push(['source', s.id, t]); } detachShader(p, s) { calls.push(['detach', p.id, s.id]); } }
+  const gl = new GL(), census = releaseShadersOnDelete(gl);
+  const program = { id: 'p' }, v = { id: 'v' }, f = { id: 'f' }, loose = { id: 'loose' };
+  gl.attachShader(program, v); gl.attachShader(program, f);
+  assert.deepEqual(calls.splice(0), [['attach', 'p', 'v'], ['attach', 'p', 'f']]);
+  gl.deleteShader(v); gl.deleteShader(f); gl.deleteShader(loose); gl.deleteShader(null);
+  assert.deepEqual(calls, [['source', 'v', ''], ['detach', 'p', 'v'], ['delete', 'v'], ['source', 'f', ''], ['detach', 'p', 'f'],
+    ['delete', 'f'], ['delete', 'loose'], ['delete', undefined]]);
+  assert.equal(census.shaders, 2);
+}
+
+// T-4009: on a phone an idle worker is ended and the next job starts it again; one with a job in
+// hand, or holding ground, is kept. Three pools: the jobs', the doors', the pictures'.
+{
+  const made = [];
+  globalThis.Worker = class { constructor(url, o) { this.name = o?.name; this.live = true; made.push(this); }
+    postMessage(m) { this.sent = m; } terminate() { this.live = false; }
+    answer() { this.onmessage({ data: { id: this.sent.id, result: { ok: this.name } } }); } };
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const live = () => made.filter((w) => w.live).length;
+  const pool = await import('../renderers/web/js/jobs/pool.js');
+  pool.limitJobWorkers(2); pool.restJobWorkers(20);
+  const a = pool.runJob('any', {}), b = pool.runJob('any', {});
+  assert.equal(live(), 2);
+  made[0].answer(); await a; await wait(60);
+  assert.deepEqual(made.map((w) => w.live), [false, true], 'the idle one ends, the busy one stays');
+  made[1].answer(); await b; await wait(60);
+  assert.equal(live(), 0); assert.equal(pool.jobsState.rested, 2);
+  const c = pool.runJob('any', {}); assert.equal(live(), 1, 'one job starts one worker again');
+  made.at(-1).answer(); assert.ok((await c).ok);
+  const at = pool.holdOnWorker('holdGround', { key: 'g' }); made.at(-1).answer(); await wait(60);
+  assert.equal(live(), 1, 'the one holding ground is kept');
+  const d = pool.runJob('dropGround', { key: 'g' }, { worker: at }); made.at(-1).answer(); await d; await wait(60);
+  assert.equal(live(), 0, 'until its ground is dropped');
+
+  const doors = await import('../interiors/lib/entry-job.mjs');
+  doors.restEntryWorker(20);
+  const e = doors.prepareOffThread({}); made.at(-1).answer(); await e; await wait(60);
+  assert.equal(live(), 0); assert.equal(doors.entryJobState.rested, 1);
+  const f = doors.prepareOffThread({}); assert.equal(live(), 1); made.at(-1).answer(); await f; await wait(60);
+  assert.equal(live(), 0);
+  const last = pool.holdOnWorker('holdGround', { key: 'leaving' });
+  made.at(-1).answer(); await wait(60);
+  assert.ok(last != null && live() > 0);
+  pool.retireJobWorkers();
+  assert.equal(live(), 0, 'departure also stops a worker holding ground');
+  delete globalThis.Worker;
+
+  const js = new URL('../renderers/web/js/', import.meta.url);
+  const main = readFileSync(new URL('main.js', js), 'utf8');
+  assert.match(main, /const workerRest = lowMemWorkers && params\.get\('rest'\) !== '0' \? WORKER_REST_MS : null;/, 'phones only');
+  assert.match(main, /restJobWorkers\(workerRest\)/); assert.match(main, /restAfter: workerRest/);
+  assert.match(main, /restEntryWorker\?\.\(workerRest\);\s+api\.interiorEntry = /);
 }
 
 console.log('crash guard: marker, step-down, floor, sibling tab, context reloads once — ok');

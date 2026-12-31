@@ -16,7 +16,15 @@
 // turn at the brake or the winch are reconstructed: docs/LIBERTIES.md
 // L-1893-midway-rides-4412.
 import * as THREE from 'three';
+import { TOP_SCALE, brakes } from './drive-speed.js';
+import { lettering } from './fair-signs-1893.js';
 
+// T-4576: these pieces are timber, and the fair's photographed surfaces are chosen here by
+// colour alone (fair-photo-1893.js, a district batch has no family): the first tints, redder
+// or paler, drew the trestle and the platform as brick and the decks, sheds and fences as
+// ashlar. Each is now a weathered brown that reads as sawn boards, and FLUE as black iron.
+const WALL='#978467', TRIM='#e6dcc6', FENCE='#8a8172', RAIL='#6f675b', FLUE='#1f1c1a';
+const DECK='#927e62', SKIRT='#857560', CHEEK='#5c4f43';
 const mod=(s,l)=>((s%l)+l)%l;
 const ease=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
 const MPH=2.23694, G=9.81;
@@ -54,7 +62,123 @@ function kit(api,base) {
       for(const [p,q] of [[a,b],[b,a]]){vertex(p,eave,gableTint);vertex(q,eave,gableTint);vertex(r,ridge,gableTint);}
     }
   }
-  return {vertex,wall,flat,block,gable,base};
+  // T-4576: turned and framed pieces, so that a stack is a round flue, a fence a run of
+  // posts under a cap, a shed a framed house and a trestle squared timbers, none a bare box.
+  // A quad of [e, n, y] corners, wound to face along `out` (this batch draws one face).
+  function quad3(p,out,tint) {
+    const t=q=>[q[0],q[2],-q[1]], [A,B,C]=p.map(t), o=t(out);
+    const x=[(B[1]-A[1])*(C[2]-A[2])-(B[2]-A[2])*(C[1]-A[1]),(B[2]-A[2])*(C[0]-A[0])-(B[0]-A[0])*(C[2]-A[2]),
+      (B[0]-A[0])*(C[1]-A[1])-(B[1]-A[1])*(C[0]-A[0])];
+    const q=x[0]*o[0]+x[1]*o[1]+x[2]*o[2]>=0 ? p : [...p].reverse();
+    for(const j of p.length>3 ? [0,1,2,0,2,3] : [0,1,2])vertex([q[j][0],q[j][1]],q[j][2],tint);
+  }
+  // A squared timber of side s between two [e, n, y] points: its four faces.
+  function timber(a,b,s,tint) {
+    const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]], len=Math.hypot(...d), h=Math.hypot(d[0],d[1]);
+    const u=h>1e-6 ? [-d[1]/h,d[0]/h,0] : [1,0,0];
+    const w=[(d[1]*u[2]-d[2]*u[1])/len,(d[2]*u[0]-d[0]*u[2])/len,(d[0]*u[1]-d[1]*u[0])/len];
+    const c=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>[0,1,2].map(k=>(u[k]*i+w[k]*j)*s/2));
+    const add=(o,k)=>[o[0]+k[0],o[1]+k[1],o[2]+k[2]];
+    for(let i=0;i<4;i++){
+      const g=c[i], q=c[(i+1)%4];
+      quad3([add(a,g),add(a,q),add(b,q),add(b,g)],[g[0]+q[0],g[1]+q[1],g[2]+q[2]],tint);
+    }
+  }
+  // A round tube from r0 at y0 to r1 at y1 (a ring walked counter-clockwise faces out).
+  function tube(e,n,r0,r1,y0,y1,tint,sides,cap=null) {
+    const ring=r=>Array.from({length:sides},(_,i)=>{const a=2*Math.PI*i/sides;return [e+r*Math.cos(a),n+r*Math.sin(a)];});
+    const lo=ring(r0), hi=ring(r1);
+    for(let i=0;i<sides;i++){const j=(i+1)%sides;strip(lo[i],lo[j],y0,y1,tint,hi[j],hi[i]);}
+    if(cap)flat(hi,y1,cap);
+  }
+  // An iron stack: a base collar, the flue tapering a little, a rolled band and the dark mouth.
+  function stack(e,n,r,y0,y1,tint,light) {
+    const sides=light?8:14;
+    if(!light)tube(e,n,r*1.5,r*1.18,y0,y0+.3,tint,sides);
+    tube(e,n,r,r*.9,y0,y1-.22,tint,sides);
+    if(!light)tube(e,n,r*.9,r*1.08,y1-.3,y1-.22,tint,sides);
+    tube(e,n,r*1.08,r*1.08,y1-.22,y1,tint,sides,'#141211');
+  }
+  // A wheel on a level axle: `u` its plane's bearing, r its radius, w its width.
+  function wheel(e,n,y,r,w,tint,sides,u=[1,0]) {
+    const v=[-u[1],u[0]];
+    const at=(i,side,k=1)=>{const a=2*Math.PI*i/sides;return [e+u[0]*r*k*Math.cos(a)+v[0]*side*w/2,n+u[1]*r*k*Math.cos(a)+v[1]*side*w/2,y+r*k*Math.sin(a)];};
+    for(let i=0;i<sides;i++){
+      const m=2*Math.PI*(i+.5)/sides;
+      for(const side of [-1,1])quad3([at(i,side),at(i+1,side),at(i,side,0)],[v[0]*side,v[1]*side,0],tint);   // a fan from the axle
+      quad3([at(i,-1),at(i+1,-1),at(i+1,1),at(i,1)],[u[0]*Math.cos(m),u[1]*Math.cos(m),Math.sin(m)],tint);
+    }
+  }
+  // A board fence from a to b: the boards, and on Full a post every eight feet and a cap board.
+  function fence(a,b,h,tint,postTint,light) {
+    const len=Math.hypot(b[0]-a[0],b[1]-a[1]), u=[(b[0]-a[0])/len,(b[1]-a[1])/len];
+    wall(a,b,base(...a),base(...a)+h,tint);
+    if(light)return;
+    const bays=Math.max(1,Math.round(len/2.44));
+    for(let i=0;i<=bays;i++){
+      const e=a[0]+u[0]*len*i/bays, n=a[1]+u[1]*len*i/bays;
+      block(e,n,.055,.055,base(e,n),base(e,n)+h+.09,postTint,u);
+    }
+    const o=[-u[1]*.05,u[0]*.05], y=base(...a)+h;
+    flat([[a[0]-o[0],a[1]-o[1]],[b[0]-o[0],b[1]-o[1]],[b[0]+o[0],b[1]+o[1]],[a[0]+o[0],a[1]+o[1]]],y+.012,postTint);
+    for(const s of [-1,1])wall([a[0]+s*o[0],a[1]+s*o[1]],[b[0]+s*o[0],b[1]+s*o[1]],y-.035,y+.012,postTint);
+  }
+  // An open roof on posts: the gable roof, and on Full a fascia under each eave and a rake
+  // board up each gable, so that the roof has an edge and is not a folded sheet.
+  function canopy(e,n,hl,hw,eave,ridge,tint,trim,gableTint,light,u=[1,0]) {
+    gable(e,n,hl,hw,eave,ridge,tint,u,gableTint);
+    if(light)return;
+    const v=[-u[1],u[0]], at=(a,b,y)=>[e+u[0]*a+v[0]*b,n+u[1]*a+v[1]*b,y];
+    for(const side of [-1,1]){
+      const b=side*hw;
+      for(const out of [-1,1])quad3([at(-hl,b,eave-.17),at(hl,b,eave-.17),at(hl,b,eave),at(-hl,b,eave)],[v[0]*side*out,v[1]*side*out,0],trim);
+      for(const end of [-1,1])for(const out of [-1,1]){
+        const a=end*(hl+.02);
+        quad3([at(a,b,eave-.17),at(a,0,ridge-.17),at(a,0,ridge),at(a,b,eave)],[u[0]*out,u[1]*out,0],trim);
+      }
+    }
+  }
+  // A framed shed: boarded walls on a sill with corner boards, a roof that oversails the walls
+  // (soffit, fascia and rake boards), a plank door in the +v long side and a sash either side.
+  function shed(e,n,hl,hw,y0,eave,ridge,tint,roofTint,trim,light,u=[1,0]) {
+    const v=[-u[1],u[0]], at=(a,b,y)=>[e+u[0]*a+v[0]*b,n+u[1]*a+v[1]*b,y];
+    const o=.32, low=eave-(ridge-eave)*o/hw, up=[0,0,1];
+    block(e,n,hl,hw,y0,eave,tint,u);
+    for(const end of [-1,1])for(const out of [-1,1])
+      quad3([at(end*hl,-hw,eave),at(end*hl,hw,eave),at(end*hl,0,ridge)],[u[0]*out,u[1]*out,0],tint);
+    for(const side of [-1,1]){
+      const b=side*(hw+o), slope=[at(-hl-o,b,low),at(hl+o,b,low),at(hl+o,0,ridge),at(-hl-o,0,ridge)];
+      quad3(slope,up,roofTint);
+      quad3(slope,[0,0,-1],trim);
+      if(light)continue;
+      for(const out of [-1,1])quad3([at(-hl-o,b,low-.13),at(hl+o,b,low-.13),at(hl+o,b,low),at(-hl-o,b,low)],[v[0]*side*out,v[1]*side*out,0],trim);
+      for(const end of [-1,1])for(const out of [-1,1])
+        quad3([at(end*(hl+o),b,low-.13),at(end*(hl+o),0,ridge-.13),at(end*(hl+o),0,ridge),at(end*(hl+o),b,low)],[u[0]*out,u[1]*out,0],trim);
+    }
+    if(light)return;
+    block(e,n,hl+.03,hw+.03,y0,y0+.22,trim,u);
+    for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]])block(...at(a*hl,b*hw).slice(0,2),.07,.07,y0+.22,eave,trim,u);
+    const f=hw+.03, door='#4d4338', pane='#2f3d44';
+    const panel=(a0,a1,h0,h1,t,d=0)=>quad3([at(a0,f+d,h0),at(a1,f+d,h0),at(a1,f+d,h1),at(a0,f+d,h1)],[v[0],v[1],0],t);
+    panel(-.62,.62,y0+.22,y0+2.32,trim);
+    panel(-.52,.52,y0+.22,y0+2.22,door,.012);
+    panel(-.012,.012,y0+.22,y0+2.22,trim,.02);
+    for(const c of [-hl*.55,hl*.55]){
+      panel(c-.5,c+.5,y0+1.02,y0+2.3,trim);
+      panel(c-.42,c+.42,y0+1.1,y0+2.22,pane,.012);
+      panel(c-.42,c+.42,y0+1.64,y0+1.68,trim,.02);
+      panel(c-.016,c+.016,y0+1.1,y0+2.22,trim,.02);
+    }
+  }
+  return {vertex,wall,flat,block,gable,base,quad3,timber,tube,stack,wheel,fence,canopy,shed};
+}
+// T-4576: the ride's name on its gate board, on the Midway face (`out` -1: the board
+// faces north, 1: south), just proud of it.
+function nameBoard(k,text,e,n,y,width,height,out,tint) {
+  lettering((t,...quad)=>{
+    const q=quad.map(([x,h])=>[[e+out*x,n-out*.02],h]);
+    for(const i of [0,1,2,0,2,3])k.vertex(q[i][0],q[i][1],t);
+  },text,0,y,0,width,height,tint,'block');
 }
 function geometry(p,c) {
   const g=new THREE.BufferGeometry();
@@ -85,6 +209,9 @@ function builder() {
   };
   return {tri,quad,cord,done:()=>geometry(p,c)};
 }
+
+// T-4619: the tints of the ice between the runners' lanes: clear, frosted and scraped.
+const FROST=['#dbe8ee','#e6f0f3','#d2e2e9','#e0ecf0','#eaf2f4'];
 
 // ---------------------------------------------------------------- Ice Railway
 // The loop behind St. Peter's model: two straights and two turns, run
@@ -119,13 +246,23 @@ function sledGeometry(light) {
   const body='#8c2f24', trim='#e6d9bb', seat='#7a5236', steel='#6a6763';
   const L=ICE.sled/2, w=.44;
   // Runners, the floor, the sides and a curled prow.
-  for(const x of [-.36,.36])b.quad(at(x,-L,.02),at(x,L-.1,.02),at(x,L+.05,.16),at(x,-L,.16),steel);
+  // T-4576: the runners turn up and the prow curls over in an arc, where each was one flat cut.
+  const curl=(f0,u0,rho,sweep,n)=>Array.from({length:n+1},(_,i)=>{const a=sweep*i/n;return [f0+rho*Math.sin(a),u0+rho*(1-Math.cos(a))];});
+  for(const x of [-.36,.36]){
+    b.quad(at(x,-L,.02),at(x,L-.34,.02),at(x,L-.34,.16),at(x,-L,.16),steel);
+    const shoe=curl(L-.34,.02,.34,1.1,light?2:5);
+    const top=curl(L-.34,.16,.2,1.1,light?2:5);   // the same centre, the shoe's own depth inside
+    for(let i=1;i<shoe.length;i++)b.quad(at(x,...shoe[i-1]),at(x,...shoe[i]),at(x,...top[i]),at(x,...top[i-1]),steel);
+  }
   b.quad(at(-w,-L,.16),at(w,-L,.16),at(w,L-.2,.16),at(-w,L-.2,.16),body);
   for(const x of [-w,w])b.quad(at(x,-L,.16),at(x,L-.2,.16),at(x,L-.2,.52),at(x,-L,.52),body);
   b.quad(at(-w,-L,.16),at(w,-L,.16),at(w,-L,.6),at(-w,-L,.6),body);
-  b.quad(at(-w,L-.2,.16),at(w,L-.2,.16),at(w*.8,L+.1,.62),at(-w*.8,L+.1,.62),body);
+  const prow=curl(L-.2,.16,.34,2.25,light?3:8);
+  for(let i=1;i<prow.length;i++){
+    const t0=(i-1)/(prow.length-1), t1=i/(prow.length-1), w0=w*(1-.3*t0), w1=w*(1-.3*t1);
+    b.quad(at(-w0,...prow[i-1]),at(w0,...prow[i-1]),at(w1,...prow[i]),at(-w1,...prow[i]),!light && t1>.8 ? trim : body);
+  }
   if(!light){
-    b.quad(at(-w*.8,L+.1,.62),at(w*.8,L+.1,.62),at(w*.6,L+.02,.8),at(-w*.6,L+.02,.8),trim);
     for(const x of [-w,w])b.quad(at(x,-L,.52),at(x,L-.2,.52),at(x*.94,L-.2,.56),at(x*.94,-L,.56),trim);
   }
   // Three benches of two: a cushion and a back each.
@@ -141,18 +278,27 @@ export function iceRailway(record,datum,api) {
   const {light,decks,ground,addService}=api;
   const base=(e,n)=>(ground?.(e,n) ?? datum);
   const k=kit(api,base);
-  const timber='#7c5f43', board='#8f7556', ice='#e9f1f3', snow='#f7f8f6', roof='#6d5845', post='#5d4838';
+  const timber='#786754', board='#8b7960', snow='#f7f8f6', roof='#6b5b4b', post='#5f5144';
   const half=ICE.gauge/2, p={}, q={};
   const side=(o,l)=>[o.e+o.r[0]*l,o.n+o.r[1]*l];
   // The trough: an ice floor between two boards capped with snow, and its
   // timber underside, in steps of a metre (two on the light tier).
   const step=light?2:1, count=Math.ceil(loop/step);
+  const sheet=builder(), drift=builder();
   for(let i=0;i<count;i++){
     iceAt(i*loop/count,p);iceAt((i+1)*loop/count,q);
     const yp=base(p.e,p.n)+p.h, yq=base(q.e,q.n)+q.h;
-    const [lp,lq,rq,rp]=[side(p,-half),side(q,-half),side(q,half),side(p,half)];
-    k.vertex(lp,yp,ice);k.vertex(rp,yp,ice);k.vertex(rq,yq,ice);
-    k.vertex(lp,yp,ice);k.vertex(rq,yq,ice);k.vertex(lq,yq,ice);
+    // T-4619: the ice is a sheet of its own (below), not a face of the halls' batch, where a
+    // pale top face took coursed stone and the trough read as a blue stone ramp.
+    {
+      const lanes=[-half,-.42,-.3,.3,.42,half];
+      for(let j=0;j<5;j++){
+        const [a,b,c,d]=[side(p,lanes[j]),side(p,lanes[j+1]),side(q,lanes[j+1]),side(q,lanes[j])];
+        // the sleds' runners (.36 m either side) polish two darker lanes; frost lies between
+        const tint=j%2 ? '#b9d0da' : FROST[(i*7+j*3)%FROST.length];
+        sheet.quad([a[0],yp,-a[1]],[b[0],yp,-b[1]],[c[0],yq,-c[1]],[d[0],yq,-d[1]],tint,false);
+      }
+    }
     for(const l of [-half-.05,half+.05]){
       const a=side(p,l),c=side(q,l);
       k.vertex(a,yp-.15,board);k.vertex(c,yq-.15,board);k.vertex(c,yq+.3,board);
@@ -161,10 +307,10 @@ export function iceRailway(record,datum,api) {
       k.vertex(a,yp-.15,board);k.vertex(a,yp+.3,board);k.vertex(c,yq+.3,board);
       if(!light){
         const a2=side(p,l*1.12),c2=side(q,l*1.12);
-        k.vertex(a,yp+.3,snow);k.vertex(c2,yq+.34,snow);k.vertex(c,yq+.3,snow);
-        k.vertex(a,yp+.3,snow);k.vertex(a2,yp+.34,snow);k.vertex(c2,yq+.34,snow);
-        k.vertex(a,yp+.3,snow);k.vertex(c,yq+.3,snow);k.vertex(c2,yq+.34,snow);
-        k.vertex(a,yp+.3,snow);k.vertex(c2,yq+.34,snow);k.vertex(a2,yp+.34,snow);
+        drift.quad([a[0],yp+.3,-a[1]],[c[0],yq+.3,-c[1]],[c2[0],yq+.34,-c2[1]],[a2[0],yp+.34,-a2[1]],snow);
+        // and a bank of snow thrown against the board's inner face
+        const a3=side(p,l*.88),c3=side(q,l*.88);
+        drift.quad([a3[0],yp+.004,-a3[1]],[c3[0],yq+.004,-c3[1]],[c[0],yq+.16,-c[1]],[a[0],yp+.16,-a[1]],snow);
       }
     }
     const [ul,ur,vl,vr]=[side(p,-half-.05),side(p,half+.05),side(q,-half-.05),side(q,half+.05)];
@@ -172,43 +318,58 @@ export function iceRailway(record,datum,api) {
     k.vertex(ul,yp-.15,timber);k.vertex(vr,yq-.15,timber);k.vertex(ur,yp-.15,timber);
   }
   // Trestle bents: two posts and a cap under the trough every 3 m.
+  // T-4576: a tall bent is framed in squared timber: eight-inch posts under a cap, sway braces
+  // crossed from foot to head, and a girt along each side to the next bent, where two bare
+  // sticks carried a paper-thin cap and one flat brace.
+  let last=null;
   for(let s=0;s<loop;s+=light?6:3){
     iceAt(s,p);
-    const top=base(p.e,p.n)+p.h-.15;
-    for(const l of [-.7,.7]){const [e,n]=side(p,l);k.block(e,n,.08,.08,base(e,n),top,post,p.t);}
-    if(p.h>1.6 && !light){
-      const a=side(p,-.78),b=side(p,.78);
-      k.wall(a,b,top-.22,top,timber);
-      const [e1,n1]=side(p,-.7),[e2,n2]=side(p,.7);
-      // A brace across the bent, from one post's foot to the other's head.
-      k.vertex([e1,n1],base(e1,n1)+.2,post);k.vertex([e2,n2],top-.3,post);k.vertex([e2,n2],top-.5,post);
-      k.vertex([e1,n1],base(e1,n1)+.2,post);k.vertex([e2,n2],top-.5,post);k.vertex([e2,n2],top-.3,post);
+    const top=base(p.e,p.n)+p.h-.15, tall=p.h>1.6 && !light;
+    const feet=[-.7,.7].map(l=>side(p,l));
+    for(const [e,n] of feet)k.block(e,n,tall?.1:.08,tall?.1:.08,base(e,n),tall?top-.2:top,post,p.t);
+    if(!tall){last=null;continue;}
+    const a=side(p,-.86),b=side(p,.86);
+    k.timber([...a,top-.1],[...b,top-.1],.2,timber);
+    const [[e1,n1],[e2,n2]]=feet;
+    k.timber([e1,n1,base(e1,n1)+.25],[e2,n2,top-.45],.1,post);
+    if(p.h>3)k.timber([e2,n2,base(e2,n2)+.25],[e1,n1,top-.45],.1,post);
+    if(last && p.h>3 && last.h>3)for(const i of [0,1]){
+      const y=Math.min(top,last.top)*.5+base(...feet[i])*.5;
+      k.timber([...last.feet[i],y],[...feet[i],y],.12,timber);
     }
+    last={feet,top,h:p.h};
   }
   // The haul cable down the middle of the climb.
-  for(let s=ICE.haulFrom;s<run;s+=4){
-    iceAt(s,p);iceAt(Math.min(run,s+4),q);
-    const a=[p.e,p.n],b=[q.e,q.n];
-    k.wall(a,b,base(p.e,p.n)+p.h+.02,base(p.e,p.n)+p.h+.06,'#3b3936');
+  // T-4619: it lies on the ice all the way up; drawn level in four-metre lengths it sank into
+  // the climb and showed as a row of dashes.
+  for(let s=ICE.haulFrom;s<run;s+=2){
+    iceAt(s,p);iceAt(Math.min(run,s+2),q);
+    k.timber([p.e,p.n,base(p.e,p.n)+p.h+.03],[q.e,q.n,base(q.e,q.n)+q.h+.03],.035,'#3b3936');
   }
   // The platform on the north straight, its roof and its counter; a ramp
   // up from the Midway between the cider press and St. Peter's.
   const nTrack=ICE.W[1]+ICE.r, y0=base(3141,-11167);
   const pf=[[3131,-11166],[3131,nTrack+.75],[3151,nTrack+.75],[3151,-11166]];
   const deckY=y0+1.2;
-  k.flat(pf,deckY,'#a48b6a');
+  k.flat(pf,deckY,DECK);
   for(let i=0;i<4;i++)k.wall(pf[i],pf[(i+1)%4],y0,deckY,board);
-  for(const e of [3131.3,3136,3141,3146,3150.7])for(const n of [-11166.25,nTrack-1.2])k.block(e,n,.09,.09,n<nTrack?y0:deckY,deckY+3.4,post);
-  const roofN=(-11166.25+nTrack-1.2)/2, roofHalf=(-11166.25-(nTrack-1.2))/2+.4;
-  k.gable(3141,roofN,10.4,roofHalf,deckY+3.3,deckY+4.6,roof,[1,0],'#d8ccb2');
+  const bays=[3131.3,3136,3141,3146,3150.7], rows=[-11166.25,nTrack-1.2];
+  for(const e of bays)for(const n of rows)k.block(e,n,.09,.09,n<nTrack?y0:deckY,deckY+3.4,post);
+  const roofN=(rows[0]+rows[1])/2, roofHalf=(rows[0]-rows[1])/2+.4;
+  k.canopy(3141,roofN,10.4,roofHalf,deckY+3.3,deckY+4.6,roof,TRIM,'#d8ccb2',light);
   if(!light){
-    k.block(3133.6,-11166.9,1.4,.35,deckY,deckY+1.05,'#6f5139');
+    // T-4576: the roof sits on a plate along each row of posts and a tie across each pair.
+    for(const n of rows)k.timber([bays[0]-.2,n,deckY+3.42],[bays[4]+.2,n,deckY+3.42],.16,timber);
+    for(const e of bays)k.timber([e,rows[0],deckY+3.42],[e,rows[1],deckY+3.42],.13,timber);
+  }
+  if(!light){
+    k.block(3133.6,-11166.9,1.4,.35,deckY,deckY+1.05,'#6e5f50');
     k.flat([[3132.1,-11166.4],[3132.1,-11167.4],[3135.1,-11167.4],[3135.1,-11166.4]],deckY+1.07,'#e3dccb');
   }
   const ramp=[[3141.5,-11158],[3141.5,-11166],[3146.5,-11166],[3146.5,-11158]];
   const rampY=n=>y0+1.2*Math.max(0,Math.min(1,(-11158-n)/8));
-  k.vertex(ramp[0],rampY(-11158),'#a48b6a');k.vertex(ramp[1],rampY(-11166),'#a48b6a');k.vertex(ramp[2],rampY(-11166),'#a48b6a');
-  k.vertex(ramp[0],rampY(-11158),'#a48b6a');k.vertex(ramp[2],rampY(-11166),'#a48b6a');k.vertex(ramp[3],rampY(-11158),'#a48b6a');
+  k.vertex(ramp[0],rampY(-11158),DECK);k.vertex(ramp[1],rampY(-11166),DECK);k.vertex(ramp[2],rampY(-11166),DECK);
+  k.vertex(ramp[0],rampY(-11158),DECK);k.vertex(ramp[2],rampY(-11166),DECK);k.vertex(ramp[3],rampY(-11158),DECK);
   for(const e of [3141.5,3146.5]){
     const a=[e,-11158],b=[e,-11166];
     k.vertex(a,y0,board);k.vertex(b,y0,board);k.vertex(b,deckY,board);
@@ -221,21 +382,33 @@ export function iceRailway(record,datum,api) {
   // The gate at the ramp's foot, with its name board.
   for(const e of [3141.3,3146.7])k.block(e,-11157.8,.12,.12,y0,y0+4.2,'#efe6d2');
   k.wall([3141.1,-11157.8],[3146.9,-11157.8],y0+3.3,y0+4.1,'#25466b');
+  nameBoard(k,'ICE RAILWAY',3144,-11157.8,y0+3.5,4.7,.4,-1,TRIM);
+  // T-4618: the board read blank from the platform side. It carries the name on both faces.
+  nameBoard(k,'ICE RAILWAY',3144,-11157.8,y0+3.5,4.7,.4,1,TRIM);
   // The refrigerating plant in the loop's east end, with its stack.
-  k.block(3207,-11176.5,7,4.2,base(3207,-11176.5),base(3207,-11176.5)+4,'#b9a57f');
-  k.gable(3207,-11176.5,7.3,4.5,base(3207,-11176.5)+4,base(3207,-11176.5)+5.6,roof,[1,0],'#b9a57f');
-  k.block(3212,-11176.5,.35,.35,base(3212,-11176.5)+4,base(3212,-11176.5)+10,'#4a3a32');
+  // T-4576: a framed shed and a round iron flue, where a box carried a square post.
+  const py=base(3207,-11176.5);
+  k.shed(3207,-11176.5,7,4.2,py,py+4,py+5.6,WALL,roof,TRIM,light);
+  k.stack(3212,-11176.5,.34,py+4.6,py+10,FLUE,light);
   // A board fence round the tract's other three sides.
   const fence=[[3115.5,-11164.5],[3115.5,-11186.2],[3242.8,-11186.2],[3242.8,-11164.5]];
-  for(let i=0;i<3;i++){
-    const [a,b]=[fence[i],fence[i+1]];
-    k.wall(a,b,base(...a),base(...a)+2.1,'#9b8a6e');
-  }
+  for(let i=0;i<3;i++)k.fence(fence[i],fence[i+1],2.1,FENCE,RAIL,light);
   if(decks){
     decks.push({id:record.id+':ice-railway:platform',kind:'step',noFall:true,pts:pf,y:deckY});
     decks.push({id:record.id+':ice-railway:ramp',kind:'step',noFall:true,pts:ramp,y:deckY-.6,heightAt:(e,n)=>rampY(n)});
   }
   const {service,meshes}=iceTrains(record,base,light,{e:3144,n:-11167.6,y:deckY});
+  // T-4619: wet ice takes the sky; the snow on the boards does not.
+  const iceFloor=new THREE.Mesh(sheet.done(),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.2,metalness:0}));
+  iceFloor.name='context:fair:ice-railway:ice-floor';
+  iceFloor.receiveShadow=true;
+  meshes.push(iceFloor);
+  if(!light){
+    const snowBank=new THREE.Mesh(drift.done(),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.96,metalness:0}));
+    snowBank.name='context:fair:ice-railway:ice-floor:snow';
+    snowBank.receiveShadow=true;
+    meshes.push(snowBank);
+  }
   addService(service,meshes);
   return {service,meshes};
 }
@@ -401,6 +574,7 @@ function iceTrains(record,base,light,at) {
 // ---------------------------------------------------------- Captive Balloon
 const BALLOON={C:[2922.5,-11062],ring:8,deck:.9,radius:10,lines:4,ring_r:1.6,car_r:1.6,car_h:1.1,
   top_m:455,up_m_s:3,dwell_s:60,top_s:45};
+const winchTop=BALLOON.up_m_s*1.3, winch=brakes(.6,winchTop);   // under the visitor's hand (drive-speed.js)
 export const CAPTIVE_BALLOON=Object.freeze({car_r:BALLOON.car_r,top_m:BALLOON.top_m,up_m_s:BALLOON.up_m_s,dwell_s:BALLOON.dwell_s,top_s:BALLOON.top_s});
 
 // The balloon, its net, lines, load ring and car, in a frame whose origin
@@ -470,44 +644,105 @@ export function captiveBalloon(record,datum,api) {
   const base=(e,n)=>(ground?.(e,n) ?? datum);
   const k=kit(api,base);
   const [ce,cn]=BALLOON.C, y0=base(ce,cn), deckY=y0+BALLOON.deck;
-  const roof='#7d6a55', post='#e9dfcb', plank='#a48b6a', fence='#9b8a6e';
+  const roof='#7d6a55', post='#e9dfcb', plank=DECK, fence=FENCE;
   // The winding platform: a low round deck, two steps on the gate side.
   const sides=light?16:28;
   const ring=Array.from({length:sides},(_,i)=>{const a=2*Math.PI*i/sides;return [ce+BALLOON.ring*Math.cos(a),cn+BALLOON.ring*Math.sin(a)];});
   k.flat(ring,deckY,plank);
-  for(let i=0;i<sides;i++)k.wall(ring[i],ring[(i+1)%sides],y0,deckY,'#8a7155');
+  for(let i=0;i<sides;i++)k.wall(ring[i],ring[(i+1)%sides],y0,deckY,SKIRT);
   const stepAt=(n0,n1,y)=>{const pts=[[ce-2.5,n0],[ce-2.5,n1],[ce+2.5,n1],[ce+2.5,n0]];
-    k.flat(pts,y,plank);for(let i=0;i<4;i++)k.wall(pts[i],pts[(i+1)%4],y0,y,'#8a7155');return pts;};
+    k.flat(pts,y,plank);for(let i=0;i<4;i++)k.wall(pts[i],pts[(i+1)%4],y0,y,SKIRT);return pts;};
   const s1=stepAt(cn-BALLOON.ring+.3,cn-BALLOON.ring-.5,y0+.6), s2=stepAt(cn-BALLOON.ring-.5,cn-BALLOON.ring-1.3,y0+.3);
   // The sheave in the middle, the winding house to the east and its stack.
-  k.block(ce,cn,.5,.5,deckY,deckY+.55,'#4e4a45');
-  k.block(ce+13,cn+12,4.5,3.5,base(ce+13,cn+12),base(ce+13,cn+12)+3.6,'#b9a57f');
-  k.gable(ce+13,cn+12,4.8,3.8,base(ce+13,cn+12)+3.6,base(ce+13,cn+12)+5,roof);
-  k.block(ce+16,cn+12,.3,.3,base(ce+16,cn+12)+3.6,base(ce+16,cn+12)+9,'#4a3a32');
+  // T-4576: the sheave is a grooved wheel between two timber cheeks, turned toward the
+  // winding house; the house is a framed shed and its stack a round flue.
+  const toHouse=[13/Math.hypot(13,12),12/Math.hypot(13,12)], across=[-toHouse[1],toHouse[0]];
+  for(const s of [-1,1])k.block(ce+across[0]*s*.16,cn+across[1]*s*.16,.34,.045,deckY,deckY+.4,CHEEK,toHouse);
+  k.wheel(ce,cn,deckY+.3,.25,.1,FLUE,light?10:18,toHouse);
+  if(!light)k.wheel(ce,cn,deckY+.3,.06,.42,FLUE,8,toHouse);
+  const hy=base(ce+13,cn+12);
+  k.shed(ce+13,cn+12,4.5,3.5,hy,hy+3.6,hy+5,WALL,roof,TRIM,light,[-1,0]);   // its door to the platform
+  k.stack(ce+16,cn+12,.29,hy+4.1,hy+9,FLUE,light);
   // The park restaurant along the back: an open hall on posts.
   const [r0,r1,rn0,rn1]=[2893,2952,-11034,-11014], ry=base((r0+r1)/2,(rn0+rn1)/2);
   for(let e=r0;e<=r1+.01;e+=light?(r1-r0)/4:(r1-r0)/8)for(const n of [rn0,rn1])k.block(e,n,.15,.15,ry,ry+4.6,post);
   if(!light)for(let e=r0+(r1-r0)/8;e<r1;e+=(r1-r0)/8)k.block(e,(rn0+rn1)/2,.15,.15,ry,ry+4.6,post);
-  k.gable((r0+r1)/2,(rn0+rn1)/2,(r1-r0)/2+.6,(rn1-rn0)/2+.8,ry+4.5,ry+7.5,roof,[1,0],'#efe6d2');
-  k.flat([[r0,rn0],[r1,rn0],[r1,rn1],[r0,rn1]],ry+.05,'#b49d7c');
+  k.canopy((r0+r1)/2,(rn0+rn1)/2,(r1-r0)/2+.6,(rn1-rn0)/2+.8,ry+4.5,ry+7.5,roof,TRIM,'#efe6d2',light);
+  if(!light){
+    // T-4576: the hall is framed: a plate along each outer row, and at each bent a tie from
+    // row to row over the middle post, with a king post up to the ridge.
+    const rm=(rn0+rn1)/2;
+    for(const n of [rn0,rn1])k.timber([r0-.3,n,ry+4.64],[r1+.3,n,ry+4.64],.2,RAIL);
+    for(let i=0;i<=8;i++){
+      const e=r0+(r1-r0)*i/8;
+      k.timber([e,rn0,ry+4.64],[e,rn1,ry+4.64],.18,RAIL);
+      k.timber([e,rm,ry+4.73],[e,rm,ry+7.42],.15,RAIL);
+    }
+  }
+  k.flat([[r0,rn0],[r1,rn0],[r1,rn1],[r0,rn1]],ry+.05,DECK);
+  // T-4619: the hall stood bare. Wade's handbook has a restaurant in the park, so it is laid
+  // with trestle tables and benches (their number and places are ours).
+  for(const [e,n] of restaurantTables(light)){
+    const f=ry+.05, top=f+REST.table;
+    k.block(e,n,.4,REST.half,top-.045,top,'#9a8260');
+    for(const dn of [-REST.half+.55,REST.half-.55])k.block(e,n+dn,.33,.035,f,top-.045,SKIRT);
+    if(!light)k.block(e,n,.03,REST.half-.6,f+.2,f+.28,SKIRT);          // the stretcher between the trestles
+    for(const de of [-REST.bench,REST.bench]){
+      k.block(e+de,n,.14,REST.half,f+REST.seat-.04,f+REST.seat,'#9a8260');
+      for(const dn of [-REST.half+.45,0,REST.half-.45])k.block(e+de,n+dn,.12,.03,f,f+REST.seat-.04,SKIRT);
+    }
+  }
   // The front fence on the Midway, with its gate, and the side fences.
   const front=-11093.5;
   for(const [a,b] of [[[2889,front],[2918.5,front]],[[2926.5,front],[2956,front]],[[2889,front],[2889,-11012]],[[2956,front],[2956,-11012]]])
-    k.wall(a,b,base(...a),base(...a)+1.4,fence);
+    k.fence(a,b,1.4,fence,RAIL,light);
   for(const e of [2918.3,2926.7])k.block(e,front,.15,.15,base(e,front),base(e,front)+4.4,'#efe6d2');
-  k.wall([2918.1,front],[2926.9,front],base(2922.5,front)+3.6,base(2922.5,front)+4.3,'#7b2a24');
+  // T-4576: the board's red read as a brick slab; a painted blue takes no masonry.
+  k.wall([2918.1,front],[2926.9,front],base(2922.5,front)+3.6,base(2922.5,front)+4.3,'#25466b');
+  nameBoard(k,'CAPTIVE BALLOON',2922.5,front,base(2922.5,front)+3.77,7.2,.36,1,TRIM);
   if(decks){
     decks.push({id:record.id+':balloon:platform',kind:'step',noFall:true,pts:ring,y:deckY});
     decks.push({id:record.id+':balloon:step1',kind:'step',noFall:true,pts:s1,y:y0+.6});
     decks.push({id:record.id+':balloon:step2',kind:'step',noFall:true,pts:s2,y:y0+.3});
   }
-  const {service,meshes}=balloonFlight(record,light,{e:ce,n:cn-BALLOON.ring+.9,y:deckY},deckY);
+  const {service,meshes}=balloonFlight(record,light,{e:ce,n:cn-BALLOON.ring+.9,y:deckY},deckY,ry+.05);
   addService(service,meshes);
   return {service,meshes};
 }
 
-function balloonFlight(record,light,at,deckY) {
+/** T-4619: the park restaurant's furniture. `box` the hall's floor [e0, e1, n0, n1]; a table
+ *  top .76 m up and `half` long each way (north-south), a bench either side `bench` out, its
+ *  seat .45 m up. Eight bays, two tables a bay, in two bands either side of the middle posts. */
+const REST=Object.freeze({box:[2893,2952,-11034,-11014],table:.76,seat:.45,half:2.6,bench:.62});
+export function restaurantTables(light=false) {
+  const [e0,e1,n0,n1]=REST.box, bay=(e1-e0)/8, out=[];
+  for(let b=0;b<8;b++)for(const side of [-1,1])for(const [band,n] of [[0,n0+5.2],[1,n1-5.2]]){
+    if(light && (b+band+(side>0))%2)continue;
+    out.push([e0+bay*(b+.5)+side*bay*.25,n]);
+  }
+  return out;
+}
+/** Who sits where: about one place in five, by a fixed hash; `face` the turn of a figure that
+ *  looks along +z so that it faces its table. */
+export function restaurantDiners(light=false) {
+  const out=[];
+  restaurantTables(light).forEach(([e,n],t)=>{
+    for(const side of [-1,1])for(let j=0;j<6;j++){
+      let h=Math.imul(4619+t*53+j*17+(side>0 ? 9 : 0),2654435761)>>>0;
+      h=Math.imul(h^(h>>>15),2246822519)>>>0;
+      if((h>>>8)%100>=(light ? 12 : 20))continue;
+      out.push({e:e+side*(REST.bench+.14),n:n+(j-2.5)*.82,face:-side*Math.PI/2,i:(h>>>16)%64});
+    }
+  });
+  return out;
+}
+
+function balloonFlight(record,light,at,deckY,floor) {
   const [ce,cn]=BALLOON.C;
+  // T-4619: the diners at the restaurant's tables, fixed for the day.
+  const diners=restaurantDiners(light).map(({e,n,face,i})=>({i,kind:'seated',
+    m:new THREE.Matrix4().makeRotationY(face).setPosition(e,floor+REST.seat,-n)}));
+  const [de,dn]=[(REST.box[0]+REST.box[1])/2,(REST.box[2]+REST.box[3])/2];
   const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7,metalness:0});
   const {geometry,ringY}=balloonGeometry(light);
   const balloon=new THREE.Mesh(geometry,material);
@@ -544,13 +779,18 @@ function balloonFlight(record,light,at,deckY) {
     car.body.e=e;car.body.n=n;car.body.y=deckY+lift;
     car.stop=phase==='dwell' && lift<.01 ? stop : null;
     car.driven=driven;car.altitude_m=lift;
+    car.floor=driven?null:{plan:'balloon',e,n,y:car.y,heading:0};
   }
   function tick(dt) {
     t+=dt;
     if(held)return;
     if(driven){
-      const want=input*BALLOON.up_m_s*1.3;
-      v+=Math.max(-.6*dt,Math.min(.6*dt,want-v));
+      // Kevin, 2026-12-25: five times the winch's old top, let out no quicker, and eased off short of
+      // the cable's end and of the platform
+      const left=v>0 ? BALLOON.top_m-lift : lift;
+      const want=Math.max(-winch.speedFor(lift*.85)-.1,Math.min(winch.speedFor((BALLOON.top_m-lift)*.85)+.1,input*winchTop*TOP_SCALE));
+      const rate=want*v>=0 && Math.abs(want)>Math.abs(v) ? .6 : winch.at(v)*(left<winch.distance(v)*1.1 ? 1.4 : 1);
+      v+=Math.max(-rate*dt,Math.min(rate*dt,want-v));
       lift=Math.max(0,Math.min(BALLOON.top_m,lift+v*dt));
       if(lift<=0 || lift>=BALLOON.top_m)v=0;
       return;
@@ -581,8 +821,10 @@ function balloonFlight(record,light,at,deckY) {
      *  the gate side (+z), is left clear. */
     crews(eye,reach){return near(eye,reach) ? [{m:standAt(-Math.PI/2,.55,0),i:0,kind:'standing'}] : [];},
     riders(eye,reach){
-      if(!near(eye,reach))return [];
-      return [[Math.PI*.12,1],[Math.PI*.88,2],[Math.PI*1.2,3],[Math.PI*1.78,4]].map(([a,i])=>({m:standAt(a,.5,1),i,kind:'standing'}));
+      const out=!eye || Math.hypot(de-eye.e,dn-eye.n)<reach+30 ? [...diners] : [];
+      if(near(eye,reach))for(const [a,i] of [[Math.PI*.12,1],[Math.PI*.88,2],[Math.PI*1.2,3],[Math.PI*1.78,4]])
+        out.push({m:standAt(a,.5,1),i,kind:'standing'});
+      return out;
     },
     routes:[],
     waitFor(id){
@@ -613,7 +855,7 @@ function balloonFlight(record,light,at,deckY) {
         if(id!==car.id || !driven)return null;
         input=Number.isFinite(ctl?.throttle) ? Math.max(-1,Math.min(1,ctl.throttle)) : 0;
         if(ctl?.noBack && lift>.01){input=0;return {speed:0,held:null};}
-        return {speed:Math.abs(v),held:null,feet:Math.round(lift*3.28084)};
+        return {speed:Math.abs(v),held:null,over:Math.abs(v)>winchTop*1.05,feet:Math.round(lift*3.28084)};
       },
     },
     update(dt){

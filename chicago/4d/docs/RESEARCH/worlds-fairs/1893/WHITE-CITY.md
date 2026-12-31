@@ -178,7 +178,7 @@ The two groups share a modeled silhouette. The drapery, medallions, poses, door 
 
 ## Checking the view
 
-The raised letters, quadriga, capitals and figures share the Peristyle geometry. Including the two spans, quays and lettering, the Peristyle draws 51,576 triangles in Full and 9,232 in Light. The standards reach 45.913 m in the scene datum, 150 feet above the lake. The heights between grade and the top of the standards are interpreted from the plates. The lower two corners of the inner foundations follow the banks below the level cornice. The new channel and arch share a center. A visitor can cross between the banks on the raised promenade.
+The raised letters, quadriga, capitals and figures share the Peristyle geometry. Including the two spans, quays and lettering, the Peristyle drew 51,576 triangles in Full and 9,232 in Light; since T-4576 modelled the statues, Quadriga, columns and balusters round it draws 135,308 and 11,720, and the per-figure counts above are those of the earlier stick figures. The standards reach 45.913 m in the scene datum, 150 feet above the lake. The heights between grade and the top of the standards are interpreted from the plates. The lower two corners of the inner foundations follow the banks below the level cornice. The new channel and arch share a center. A visitor can cross between the banks on the raised promenade.
 
 From `chicago/4d`, run these checks after generating the picture index.
 

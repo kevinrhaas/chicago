@@ -4,9 +4,10 @@
  * Face indices refer to that survey order. See ISLAND-EXHIBITS.md. */
 import { facadeFrame } from './exhibition-facades-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
+import { hostWall, hostClerestory, hostPier, hostCheeks } from './host-house-1933.js';
 
 const milk='#faf6e8', silver='#d2d5ce', pewter='#959f9d', ochre='#ba8a3b';
-const scarlet='#c7472e', lagoon='#215b77', saffron='#edc84e';
+const scarlet='#dd5334', lagoon='#2f7399', saffron='#edc84e';
 const dark='#26343b', glazing='#45606a', warm='#f5ebd3';
 
 const mix=(p,q,t)=>[p[0]+t*(q[0]-p[0]), p[1]+t*(q[1]-p[1])];
@@ -139,6 +140,140 @@ function relief(api,datum,face,h) {
   band([[248,267,251,262],[257,268,258,264],[261,272,263,271]],pewter,.58,.554);
 }
 
+// T-4601. The ground floor under the red fascia. The guide's photograph (p. 75) shows a run
+// of tall lights on a low sill, set back in shade behind the slim posts; View Book leaf 65
+// paints the same band dark with small bright lights in it. What stands in the windows is
+// reconstructed from the exhibits the guide lists inside, pp. 73-77 and 208-209
+// (L-1933-foods-windows-4601). No maker's name is lettered.
+function foodsBay({panel,ledge,xy},datum,api,l,r,kind,entry) {
+  const {light}=api, w=r-l, c=(l+r)/2, ground='#20282b', frame='#d8dad2';
+  ledge(l,r,.06,.46,entry ? ground : '#2b617f',.1,'#1d4459');
+  panel(l,r,.46,2.16,ground,.075);
+  panel(l,r,1.86,2.12,'#d8b46c',.09);
+  if (entry) {
+    // Two pairs of white leaves with a dark light in each and a warm transom.
+    for (const k of [-1,1]) {
+      const d=c+k*w*.2;
+      for (const m of [-1,1]) {
+        const e=d+m*w*.088;
+        panel(e-w*.082,e+w*.082,.08,1.82,'#e9e6da',.115);
+        panel(e-w*.056,e+w*.056,.62,1.68,'#2d3b42',.13);
+        panel(e-m*w*.06-.022,e-m*w*.06+.022,.86,1.2,'#b98a3c',.15);
+      }
+    }
+    for (const x of [l+.02,c-.05,r-.12]) ledge(x,x+.1,.06,2.16,frame,.16,pewter);
+    return;
+  }
+  ledge(l,r,.46,.53,frame,.17,pewter);
+  const dot=(x,y,a,b,t,d=.13)=>{ // a diamond: fruit, a tin's end, a loaf
+    const v=[[x-a,y],[x,y-b],[x+a,y],[x,y+b]].map(([u,h])=>[xy(u,d),datum+h]);
+    for (const i of [0,1,2,0,2,3]) api.vertex(...v[i],t);
+  };
+  if (kind===0) for (let row=0;row<4;row++) for (let i=0;i<6-row;i++) {
+    // Tins built up in a pyramid.
+    const x=c+(i-(5-row)/2)*.36;
+    panel(x-.155,x+.155,.55+row*.29,.81+row*.29,(i+row)%2 ? '#c8402c' : '#e8dcb8',.12);
+    if (!light) panel(x-.155,x+.155,.64+row*.29,.72+row*.29,'#f2c04c',.128);
+  } else if (kind===1) for (const k of [-1,0,1]) {
+    // Sheaves of wheat, tied at the waist.
+    const x=c+k*w*.27, n=light ? 5 : 9;
+    for (let i=0;i<n;i++) {
+      const t=(i/(n-1)-.5)*2, q=(u,h)=>api.vertex(xy(x+u,.12+.002*i),datum+h,i%2 ? '#e2b04a' : '#c58f33');
+      q(t*.1-.05,1); q(t*.1+.05,1); q(t*.42,1.72-.12*t*t);
+      q(t*.26-.05,.55); q(t*.26+.05,.55); q(t*.08,1.02);
+    }
+    panel(x-.14,x+.14,.97,1.05,'#9c3b26',.14);
+  } else if (kind===2) for (const k of [-1,0,1]) {
+    // Sloped crates of fruit.
+    const x=c+k*w*.29, tint=['#e08a2c','#d9c23a','#b5352b'][k+1];
+    ledge(x-.5,x+.5,.54,.86,'#a9814c',.14,'#7d5c33');
+    for (let row=0;row<3;row++) for (let i=0;i<5-(row%2);i++)
+      dot(x+(i-(4-(row%2))/2)*.2,.95+row*.16,.105,.105,row%2 ? tint : i%2 ? tint : '#f0b451');
+  } else {
+    // Shelves of jars and packets.
+    for (const y of [.55,1.12]) {
+      panel(l+.2,r-.2,y,y+.05,'#c7c1ae',.14);
+      const n=light ? 8 : 13;
+      for (let i=0;i<n;i++) {
+        const x=l+.3+(w-.6)*(i+.5)/n, h=.3+.12*((i*7)%3);
+        panel(x-.1,x+.1,y+.05,y+.05+h,['#e7e0c8','#5e8f7a','#d0a13f','#b9492f'][(i*5)%4],.125);
+      }
+    }
+  }
+  for (const t of light ? [0,.5,1] : [0,.25,.5,.75,1]) {
+    const x=l+(w-.07)*t;
+    panel(x,x+.07,.53,2.16,frame,.17);
+  }
+  panel(l,r,1.82,1.88,frame,.172);
+}
+
+// The two stairs that climb to the roof terrace beside the round frames (guide p. 75; the
+// striped flights on View Book leaf 64), solid parapets either side and a curved tube rail.
+// Twenty risers to the 12-foot terrace. The run and width are estimates.
+export const foodsStairs={13:[28.6,31.7],18:[14.4,17.3]};
+function foodsStair(api,datum,bottom,face,id,h) {
+  const {xy}=face, [l,r]=foodsStairs[id], steps=20, rise=h/steps, run=.265, top=1.62;
+  const foot=top+(steps-1)*run;
+  for (let i=0;i<steps;i++) {
+    const last=i===steps-1, front=last ? top : foot-i*run, back=last ? .92 : front-run;
+    const pts=[xy(l,front),xy(r,front),xy(r,back),xy(l,back)], y=datum+rise*(i+1);
+    api.strip(pts[0],pts[1],i ? y-rise : bottom,y-.04,'#b9b09a');
+    api.strip(pts[0],pts[1],y-.04,y,'#f2ead4');
+    api.slab(pts,y,'#d6cdb6');
+    api.decks.push({id:'foods_agriculture:stair:'+id+':'+i,kind:'step',pts,y});
+  }
+  const slope=[[foot+.25,.95],[foot,1.05],[top,h+.95],[.92,h+.95]];
+  for (const [a,b,out] of [[l-.2,l,-1],[r,r+.2,1]]) {
+    const wall=(x,tint,right)=>{
+      for (let i=1;i<slope.length;i++) {
+        const [d0,y0]=slope[i-1],[d1,y1]=slope[i], p=xy(x,d0), q=xy(x,d1);
+        const v=right ? [[p,bottom],[q,bottom],[q,datum+y1],[p,datum+y0]] : [[q,bottom],[p,bottom],[p,datum+y0],[q,datum+y1]];
+        for (const k of [0,1,2,0,2,3]) api.vertex(...v[k],tint);
+      }
+    };
+    wall(b,out>0 ? scarlet : '#a63a27',true);
+    wall(a,out>0 ? '#a63a27' : scarlet,false);
+    const end=slope[0];
+    api.strip(xy(a,end[0]),xy(b,end[0]),bottom,datum+end[1],scarlet);
+    for (let i=1;i<slope.length;i++) {
+      const [d0,y0]=slope[i-1],[d1,y1]=slope[i];
+      const v=[[xy(a-.03,d0),y0+.01],[xy(b+.03,d0),y0+.01],[xy(b+.03,d1),y1+.01],[xy(a-.03,d1),y1+.01]];
+      for (const k of [0,1,2,0,2,3]) api.vertex(v[k][0],datum+v[k][1],milk);
+    }
+  }
+}
+
+// Canvas parasols on the roof terrace, "fitted up as outdoor lounges" (guide p. 73). The
+// photograph was taken before the terrace was furnished; their number and colours are ours.
+function parasol(api,datum,c,y,r,tint) {
+  const n=8, at=(i,q)=>[c[0]+q*Math.cos(i*Math.PI*2/n),c[1]+q*Math.sin(i*Math.PI*2/n)];
+  for (let i=0;i<n;i++) {
+    const a=at(i,r), b=at(i+1,r), t=i%2 ? milk : tint;
+    api.vertex(a,datum+y+2.12,t); api.vertex(b,datum+y+2.12,t); api.vertex(c,datum+y+2.72,t);
+    api.vertex(b,datum+y+2.12,ochre); api.vertex(a,datum+y+2.12,ochre); api.vertex(c,datum+y+2.62,ochre);
+    api.strip(a,b,datum+y+1.95,datum+y+2.12,t);
+    api.strip(b,a,datum+y+1.95,datum+y+2.12,t);
+  }
+  for (let i=0;i<4;i++) {
+    const q=k=>[c[0]+.04*Math.cos(k*Math.PI/2),c[1]+.04*Math.sin(k*Math.PI/2)];
+    api.strip(q(i),q(i+1),datum+y,datum+y+2.7,silver);
+  }
+}
+
+// A square-section tube through stations [x, height] on a plane parallel to the face.
+function pipe(api,datum,xy,row,r,out,tint,side) {
+  for (let i=1;i<row.length;i++) {
+    const [x0,y0]=row[i-1],[x1,y1]=row[i], L=Math.hypot(x1-x0,y1-y0);
+    const nx=-(y1-y0)/L*r, ny=(x1-x0)/L*r;
+    const ring=([x,y])=>[[x+nx,y+ny,out+r],[x-nx,y-ny,out+r],[x-nx,y-ny,out-r],[x+nx,y+ny,out-r]];
+    const a=ring(row[i-1]), b=ring(row[i]);
+    for (let k=0;k<4;k++) {
+      const j=(k+1)%4, q=[a[k],a[j],b[j],b[k]];
+      for (const m of [0,1,2,0,2,3]) api.vertex(xy(q[m][0],q[m][2]),datum+q[m][1],k%2 ? side : tint);
+    }
+  }
+}
+
 function pennant({strip,flags},datum,xy,x,top,row=false) {
   if(flags) return flags.fly(row?xy(x+.04,.045):xy(x,.16),datum+top,2.04,.67,saffron);
   // Folded cloth. The gold is taken from View Book leaf 65.
@@ -175,7 +310,8 @@ function agriculture({parts},datum,bottom,api) {
       panel(.08,w-.08,.19,2.22,dark,.04);
       for (let j=0;j<bays;j++) {
         const x=j*w/bays;
-        panel(x+.16,x+w/bays-.16,.31,2.14,glazing,.075);
+        if (j*w/bays<(foodsStairs[i]?.[0] ?? Infinity)-.3)
+          foodsBay(face,datum,api,x+.16,x+w/bays-.04,(i+j)%4,j%4===2);
         if (i<30) {
           const post=frame(face.xy(x,.58),face.xy(x+.13,.58));
           post.ledge(0,.13,0,2.23,pewter,.16,dark);
@@ -184,25 +320,24 @@ function agriculture({parts},datum,bottom,api) {
             post.ledge(-.04,.17,2.11,2.23,silver,.203,pewter);
           }
         }
-        if (!api.light) {
-          panel(x+.08,x+.18,.09,2.34,silver,.11);
-          const center=x+w/bays/2;
-          panel(center-.024,center+.024,.31,1.69,pewter,.104);
-          panel(x+.11,x+w/bays-.09,1.67,1.77,pewter,.095);
-        }
       }
       ledge(0,w,2.23,h,i<30?scarlet:warm,i<30 ? .85 : .42,silver);
       if (i<30) {
         ledge(0,w,2.23,2.31,ochre,.91,pewter);
-        if (!api.light) {
-          panel(0,w,2.38,2.416,warm,.866);
-          for (let x=.23;x<w;x+=2.68) panel(x,x+.017,2.41,h,'#9e3625',.868);
-        }
+        // The sheet joints on the fascia carry in both settings (guide p. 75).
+        for (let x=.23;x<w;x+=2.68) panel(x,x+(api.light ? .05 : .03),2.41,h,'#8a2a1d',.868);
+        panel(0,w,2.38,2.44,warm,.866);
+        panel(0,w,h-.34,h-.26,'#e8826a',.868);
       }
-    } else if (!api.light) {
-      for (const y of [1.06,2.05,3.04]) panel(0,w,y,y+.04,pewter,.028);
-      for (let x=.25;x<w;x+=3.8) panel(x,x+.04,.02,h,pewter,.03);
+    } else {
+      const j=api.light ? .06 : .04;
+      for (const y of [1.06,2.05,3.04]) panel(0,w,y,y+j,pewter,.028);
+      for (let x=.25;x<w;x+=3.8) panel(x,x+j,.02,h,pewter,.03);
     }
+    if (foodsStairs[i]) foodsStair(api,datum,bottom,face,i,h);
+    // Lounges on the terrace, set back from the parapet.
+    if ([13,16,20,26].includes(i)) for (let x=3.2,k=0;x<w-2;x+=6.4,k++)
+      parasol(api,datum,face.xy(x,-2.7-.7*(k%2)),h,1.3,[scarlet,'#2f7f86',saffron][(i+k)%3]);
     if (i>=7 && i<12 && !api.light) {
       for (let x=.82;x<w-.52;x+=1.92) {
         panel(x-.37,x+.37,3.17,3.48,dark,.05);
@@ -317,11 +452,26 @@ function agriculture({parts},datum,bottom,api) {
         for (let y=h+.84;y<top-.91;y+=.86) f.panel(0,f.w,y,y+.025,ochre,.022);
         f.panel(0,.022,h+.05,top-.84,ochre,.026);
       });
-    for (let j=0;j<5;j++) {
-      const x=1+j*2.75;
-      ledge(x,x+.08,top,top+3.7,pewter,.09);
-      pennant(api,datum,face.xy,x,top+3.7,true);
-    }
+    // T-4601. Guide p. 75 and View Book leaf 64: not flags but five bright tubes stand over
+    // the north end, stepping down to the south, each bent over to the north and tipped with
+    // a finial; the tallest curls under a round boss where the three roof mouldings end.
+    const heights=[5.1,4.35,3.7,3.05,2.4], n=api.light ? 3 : 6;
+    heights.forEach((height,j)=>{
+      const x=.62+j*.5, bend=.55, row=[[x,top-.35]];
+      if (!j) row.unshift([x+1,top-1.42],[x+.3,top-1.2]);
+      for (let k=0;k<=n;k++) {
+        const t=k/n*Math.PI/2;
+        row.push([x-bend*(1-Math.cos(t)),top+height-bend+bend*Math.sin(t)]);
+      }
+      row.push([x-bend-.3,top+height]);
+      pipe(api,datum,face.xy,row,.085,.3,'#eef0ea',pewter);
+      const f=x-bend-.3, y=top+height;
+      for (const [r,a,b] of [[.13,0,.16],[.2,.16,.24],[.09,.24,.5]])
+        ledge(f-r,f+r,y+a,y+b,milk,.3+r,silver);
+    });
+    roundel(api,datum,face,1.75,top-.45,1.02,silver,.24);
+    roundel(api,datum,face,1.75,top-.45,.72,pewter,.27,.5);
+    roundel(api,datum,face,1.75,top-.45,.3,milk,.29);
   });
   // The three stepped hoods run along, rather than across, the
   // lagoon front. The aerial drawing on View Book leaf 64 resolves them.
@@ -506,9 +656,12 @@ function dairyEast({w,ledge,panel},light) {
   }
   if (!light) {
     ledge(start,end,.06,.21,pewter,.08,silver);
-    for (let y=1.45;y<5;y+=1.25) panel(start,end,y,y+.019,silver,.023);
-    for (let i=0;i<3;i++) panel(.05,start,4.91+1.32*i,4.94+1.32*i,silver,.035);
   }
+  // T-4601: the sheet joints show on the phone too, a little heavier there.
+  const j=light ? .045 : .022;
+  for (let y=1.45;y<5;y+=1.25) panel(start,end,y,y+j,pewter,.023);
+  for (let y=1.45;y<8.6;y+=1.25) panel(.05,start,y,y+j,pewter,.035);
+  for (const x of [start*.36,start*.7]) panel(x,x+j,.1,8.75,pewter,.035);
 }
 
 function dairy({parts},datum,bottom,api) {
@@ -729,9 +882,17 @@ function host({parts},datum,bottom,api) {
   const [base,north,south,drum,shaft]=parts;
   const frame=facadeFrame(datum,api);
   const word=signWriter(datum,api);
-  shell(api,datum,{...base,wall:silver},bottom,(a,b,i)=>{
+  // T-4602: the low walls and the tower's piers are drawn in host-house-1933.js.
+  api.slab(base.pts,datum+base.height_m,base.roof);
+  base.pts.forEach((a,i)=>{
+    if (i===12 || i===13) return; // inside the south wing
+    const b=base.pts[(i+1)%base.pts.length];
     const face=frame(a,b), {w,ledge}=face;
+    hostWall(face,datum,bottom,base.height_m,api,i===8 ? {windows:[2.5,w-2.5],door:w/2} :
+      {windows:i===3 ? [w*.18,w*.5,w*.82] : [0,5,10].includes(i) && w>4.6 ? [w/2] :
+        i===15 ? [2.4,w-2.4] : i===19 ? [3,w-3] : []});
     if (i===15 || i===19) {
+      hostCheeks(face,api.light);
       doors(face,w/2,3,2.61);
       ledge(0,w,2.62,2.98,warm,1.53,pewter);
       for (const k of [-1,1]) {
@@ -745,9 +906,18 @@ function host({parts},datum,bottom,api) {
     }
   });
   for (const part of [north,south]) {
-    shell(api,datum,{...part,wall:silver},bottom,(a,b,i)=>{
-      const {w,panel,ledge}=frame(a,b);
+    api.slab(part.pts,datum+part.height_m,part.roof);
+    part.pts.forEach((a,i)=>{
+      const face=frame(a,part.pts[(i+1)%4]), {w,panel,ledge}=face;
       const h=part.height_m;
+      // T-4602: windows and battens on the sides without a portico.
+      // The north wing's west wall stands behind the lower one up to its roof.
+      if (i<2) hostWall(face,datum,part===north && i===1 ? datum+3.3 : bottom,h,api,{lo:h-1.65,hi:h-.8,
+        windows:part===south && i===0 ? [] : i===1 ? [w*.18,w*.5,w*.82] : [w*.25,w*.75]});
+      else {
+        api.strip(a,part.pts[(i+1)%4],bottom,datum+h,silver);
+        hostClerestory(face,datum,h,api,i===3 || part===south ? [w*.2,w*.5,w*.8] : []);
+      }
       const bays=Math.round(w/4.3);
       if (i===3 || i===2) {
         // The deep portico casts shade across the transoms. Three closely
@@ -780,10 +950,8 @@ function host({parts},datum,bottom,api) {
           for (let x=.23;x<w;x+=.42) panel(x,x+.017,3.37,3.73,silver,1.29);
         }
       }
-      panel(0,w,h-.12,h,pewter,.03);
-      if (!api.light) {
-        for (let x=.14;x<w;x+=1.4) panel(x,x+.045,3.68,h,pewter,.052);
-      }
+      // The battens run on over the canopy, one to each side of every window.
+      if (i>1) for (let x=.14;x<w;x+=api.light ? 2.8 : 1.4) panel(x,x+.045,3.68,h-1.5,pewter,.052);
     });
   }
   // Gold panels, rectangular metal-framed glazing and rooftop letters
@@ -791,7 +959,7 @@ function host({parts},datum,bottom,api) {
   shell(api,datum,drum,bottom,(a,b,i)=>{
     const face=frame(a,b), {w,panel,ledge}=face;
     const h=drum.height_m, u=w/2;
-    if (i===1 || i===3) return;
+    if (i===1 || i===3) return hostPier(face,3.69,h,api.light);
     for (let j=0;j<=6;j++) {
       const x=j*(w-.12)/6;
       ledge(x,x+.12,3.69,h,silver,.13);

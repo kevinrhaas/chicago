@@ -136,8 +136,14 @@ function arena(record,datum,bottom,args) {
         }
       }
     }
-    turn(u,v,n,[[12.18,2.48],[12.56,2.58,wall],[12.72,2.94,pale],[12.88,2.94,shade],
-      [13.65,2.48,copper],[14.39,1.75,copper],[14.62,.74,roof],[14.8,.38,base],
+    // T-4576: the metal cap is a dome, so its swell is drawn as a curve
+    // (eight courses through the same four heights, on a third more
+    // sides) instead of three straight cones.
+    const swell=light?[[13.65,2.48,copper],[14.39,1.75,copper],[14.62,.74,roof]]:
+      [[13.29,2.76,copper],[13.65,2.48,copper],[14.04,2.15,copper],[14.39,1.75,copper],
+       [14.52,1.5,roof],[14.6,1.16,roof],[14.65,.74,roof]];
+    turn(u,v,light?n:32,[[12.18,2.48],[12.56,2.58,wall],[12.72,2.94,pale],[12.88,2.94,shade],
+      ...swell,[14.8,.38,base],
       [16.08,.12,brass],[16.14,.2,brass],[16.29,.045,brass]].map(([y,r,t])=>[y+.7,r,t]),brass);
     for(let j=0;j<3;j++) {
       const c=s*(7.67+j*5.33),l=c-1.86,r=c+1.86;

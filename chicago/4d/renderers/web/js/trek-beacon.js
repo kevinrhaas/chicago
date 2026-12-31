@@ -8,6 +8,7 @@
  * dozen triangles, nothing every frame but its place and a gentle pulse.
  */
 import * as THREE from 'three';
+import { FLAG } from './trek-view.js';
 
 const ARROW = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" '
   + 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5"/><path d="M6 11l6-6 6 6"/></svg>';
@@ -34,7 +35,7 @@ export function createTrekBeacon({ scene, groundAt = () => 0, doc = globalThis.d
   mesh.raycast = () => {};
   scene?.add(mesh);
 
-  let edge = null;
+  let edge = null, showingFlag = false;
   if (doc?.createElement) {
     edge = doc.createElement('div');
     edge.className = 'trek-edge';
@@ -44,6 +45,22 @@ export function createTrekBeacon({ scene, groundAt = () => 0, doc = globalThis.d
   }
   let at = null, lightOn = true, time = 0;
   const v = new THREE.Vector3();
+  // T-4814. The map's keys orbit outside its own box. Keep the entire
+  // heading row clear, including the safe area above it. The street
+  // readout hangs below the row and changes size independently.
+  const quick = doc?.getElementById?.('quick-column');
+  let headerBottom = 0, controls = [], sizes = null;
+  if (quick) {
+    const header = quick.parentElement.querySelector('.hud-top');
+    const keys = [quick, doc.getElementById('instrument-below'), doc.getElementById('trek-banner'),
+      doc.getElementById('hud-bottom')].filter(Boolean);
+    // Only measure layout on a resize, never in the frame loop.
+    sizes = new ResizeObserver(() => {
+      headerBottom = header?.getBoundingClientRect().bottom ?? 0;
+      controls = keys.map(el => el.getBoundingClientRect()).filter(r => r.width && r.height).sort((a, b) => a.top - b.top);
+    });
+    for (const el of [...keys, header, quick.parentElement]) if (el) sizes.observe(el);
+  }
 
   return {
     mesh,
@@ -57,7 +74,7 @@ export function createTrekBeacon({ scene, groundAt = () => 0, doc = globalThis.d
     setLight(on) { lightOn = !!on; mesh.visible = !!at && lightOn; },
     get light() { return lightOn; },
     /** Each frame: the pulse, and the edge mark when the goal is off the screen. */
-    update(dt, camera, { width = globalThis.innerWidth, height: h = globalThis.innerHeight, hideEdge = false } = {}) {
+    update(dt, camera, { width = globalThis.innerWidth, height: h = globalThis.innerHeight, hideEdge = false, routed = false } = {}) {
       if (!at) return;
       time += dt;
       mat.uniforms.uPulse.value = 0.85 + 0.15 * Math.sin(time * 2.4);
@@ -74,12 +91,34 @@ export function createTrekBeacon({ scene, groundAt = () => 0, doc = globalThis.d
       if (behind && Math.abs(x) < 0.01 && Math.abs(y) < 0.01) y = -1;
       const k = 1 / Math.max(Math.abs(x) / 0.9, Math.abs(y) / 0.82, 1e-6);
       x *= k; y *= k;
-      const px = (x + 1) / 2 * width, py = (1 - y) / 2 * h;
+      const radius = 17; // half the marker in trek.css
+      const px = Math.max(radius, Math.min(width - radius, (x + 1) / 2 * width));
+      const gap = radius + 7;
+      // The ring's 26 px keys have 44 px touch targets.
+      let minY = headerBottom ? headerBottom + radius + 12 : gap;
+      let py = Math.max(minY, (1 - y) / 2 * h);
+      // Stay just above Interact when possible. If the compass or a
+      // readout already occupies that space, try the next clear gap.
+      for (const box of controls) {
+        if (px <= box.left - gap || px >= box.right + gap) continue;
+        const above = box.top - gap;
+        if (py <= above) break;
+        if (py < box.bottom + gap && above >= minY) { py = above; break; }
+        minY = Math.max(minY, box.bottom + gap);
+        py = Math.max(minY, py);
+      }
+      if (py > h - gap) { edge.hidden = true; return; }
       edge.style.left = `${px.toFixed(0)}px`;
       edge.style.top = `${py.toFixed(0)}px`;
-      edge.style.setProperty('--turn', `${(Math.atan2(x, y) * 180 / Math.PI).toFixed(0)}deg`);
+      // T-4825. The next turn can lead away from the goal. Keep the
+      // destination marked, leaving the route arrow on the card.
+      if (showingFlag !== routed) {
+        edge.innerHTML = routed ? FLAG : `<i>${ARROW}</i>`;
+        showingFlag = routed;
+      }
+      if (!routed) edge.style.setProperty('--turn', `${(Math.atan2(x, y) * 180 / Math.PI).toFixed(0)}deg`);
       edge.hidden = false;
     },
-    dispose() { scene?.remove(mesh); geo.dispose(); mat.dispose(); edge?.remove(); },
+    dispose() { sizes?.disconnect(); scene?.remove(mesh); geo.dispose(); mat.dispose(); edge?.remove(); },
   };
 }

@@ -45,6 +45,8 @@ const STEP = 0.2;            // candidate spacing along a wall or over a floor
 const WINDOW_M = 0.3;        // no piece taller than a window's sill stands nearer it than this
 const SURFACE = 'surface';   // a piece a lamp may stand on
 const HEARTH_TAGS = new Set(['hearth', 'fireplace', 'stove', 'forge', 'copper']);
+const STOVEPIPE_M = 2.2;     // where a stove's pipe enters the wall, over the floor (models.json `pipe`, `elbow`)
+const PIPE_CLEAR_M = 0.25;   // and how far to the side of a window it is kept
 const r3 = (v) => Math.round(v * 1000) / 1000 + 0;
 
 /** The groups of a room kind, read through the kit's year and kind overrides. */
@@ -397,6 +399,12 @@ export function furnishPlan(plan, opts) {
   function blindsWindow(r, piece, c) {
     const v = [-c.u[1], c.u[0]];
     for (const p of portals) {
+      // T-4529: a stove's pipe turns back into the wall behind it (models.json `elbow`), never into a window
+      if (p.kind === 'window' && piece.offset_m > 0 && piece.tags?.includes('stove') && p.rooms.includes(r.id) && (p.sill_m ?? 0) < STOVEPIPE_M) {
+        const [s0, s1] = p.edge.map((q) => (q[0] - c.at[0]) * c.u[0] + (q[1] - c.at[1]) * c.u[1]).sort((x, y) => x - y);
+        const back = -((p.edge[0][0] - c.at[0]) * c.n[0] + (p.edge[0][1] - c.at[1]) * c.n[1]);
+        if (s0 < PIPE_CLEAR_M && s1 > -PIPE_CLEAR_M && back > 0 && back < c.d / 2 + piece.offset_m + 0.1) return true;
+      }
       if (p.kind !== 'window' || piece.window_ok || !p.rooms.includes(r.id) || !(piece.height > (p.sill_m ?? 0) - 0.02)) continue;
       for (let k = 0; k <= 4; k++) {
         const q = [p.edge[0][0] + (p.edge[1][0] - p.edge[0][0]) * k / 4, p.edge[0][1] + (p.edge[1][1] - p.edge[0][1]) * k / 4];
@@ -465,7 +473,9 @@ export function furnishPlan(plan, opts) {
     }
     for (const x of axes[0]) for (const z of axes[1]) {
       if (!put('dining_table', table, { at: [x, z], u, n, w, d, score: 0 })) continue;
-      for (let i = 0; i < chair.n; i++) if (!put('dining_chairs', chair)) break;
+      // T-4529: three to a side, each at its cover (hotel-public-decor.mjs laidTables), where they
+      // were drawn from all round the table and two could crowd one end
+      for (const c of aroundCandidates(r, pieces.get(chair.piece)).slice(0, chair.n)) put('dining_chairs', chair, c);
     }
   }
 
@@ -569,6 +579,7 @@ function edgeOf(r, e) {
  * along its walls, a hearth fire at its hearth, a standing lamp on a table, desk, counter or
  * chest. Each lamp keeps its id, kind, tags and height.
  */
+export const LAMP_SPAN_M = 0.6;
 export function spreadLamps(plan, slots, ctx) {
   const out = [];
   const byRoom = new Map();
@@ -591,16 +602,26 @@ export function spreadLamps(plan, slots, ctx) {
     }
     // along the walls, clear of every opening
     const wallLamps = [...groups.wall];
-    const surfaces = mine.filter((s) => s.tags.includes(SURFACE) && s.blocks);
+    // T-4578: a washstand takes the lamp last, after the room's other tops (the bureau, a table),
+    // so its own top is left for the pitcher and basin
+    const wash = (s) => (s.tags.includes('washstand') ? 1 : 0);
+    const surfaces = mine.filter((s) => s.tags.includes(SURFACE) && s.blocks).sort((x, y) => wash(x) - wash(y));
     // standing lamps share the room's surfaces, spread along each
     const on = new Map();
-    groups.stand.forEach((l, i) => { if (surfaces.length) { const s = surfaces[i % surfaces.length]; (on.get(s) ?? on.set(s, []).get(s)).push(l); } else wallLamps.push(l); });
+    // T-4586: a surface holds a lamp to every LAMP_SPAN_M of its length (one at least); the rest go to the walls,
+    // as a room with no surface sends them all (four lamps stood in a row on one attic chest)
+    const room = (s) => Math.max(1, Math.floor(s.footprint[0] / LAMP_SPAN_M));
+    groups.stand.forEach((l, i) => {
+      const s = surfaces.length ? surfaces.slice(i % surfaces.length).concat(surfaces.slice(0, i % surfaces.length)).find((q) => (on.get(q)?.length ?? 0) < room(q)) : null;
+      if (s) (on.get(s) ?? on.set(s, []).get(s)).push(l); else wallLamps.push(l);
+    });
     for (const [s, ls2] of on) {
       const a = s.facing_deg * Math.PI / 180, u = [Math.sin(a), -Math.cos(a)], m = ls2.length;
       ls2.forEach((l, k) => {
         const t = ((k + 0.5) / m - 0.5) * s.footprint[0] * 0.8;
         placed.set(l, [s.at[0] + u[0] * t, s.at[1] + u[1] * t]);
         l._y = s.floor_m + s.height_m;
+        l._on = s.id;   // T-4586: the surface it stands on
       });
     }
     const hearths = mine.filter((s) => s.tags.some((t) => HEARTH_TAGS.has(t)));
@@ -629,9 +650,9 @@ export function spreadLamps(plan, slots, ctx) {
     }
     for (const l of ls) {
       const p = placed.get(l);
-      const y = l._y !== undefined ? l._y : l.at[1];
-      delete l._y;
-      out.push(p ? { ...l, at: [r3(p[0]), r3(y), r3(p[1])] } : { ...l });
+      const y = l._y !== undefined ? l._y : l.at[1], on = l._on;
+      delete l._y; delete l._on;
+      out.push(p ? { ...l, at: [r3(p[0]), r3(y), r3(p[1])], ...(on ? { on } : {}) } : { ...l });
     }
   }
   return out;

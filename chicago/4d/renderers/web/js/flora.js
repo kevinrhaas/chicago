@@ -47,6 +47,7 @@
  */
 
 import * as THREE from 'three';
+import { deferGpuRead } from './program-warm.js';
 import { WET_UNIFORMS } from './rain-wet.js';
 import { onDaylight } from './time-of-day.js';
 import { GUST_GLSL, uGustClock, uTownWind, townWindScene } from './wind-gust.js';
@@ -2307,7 +2308,7 @@ export async function createFlora({
           if (this.landed) return true;
           if (carryJob !== this || !this.fence) return false; // `take` deals it again
           const got = gl.clientWaitSync(this.fence, 0, 0);
-          if (got === gl.TIMEOUT_EXPIRED) return false;
+          if (got === gl.TIMEOUT_EXPIRED || (got !== gl.WAIT_FAILED && deferGpuRead(gl, t0))) return false;
           gl.deleteSync(this.fence);
           this.fence = null;
           if (got === gl.WAIT_FAILED) { this.take(); return true; }
@@ -2850,7 +2851,9 @@ export async function createFlora({
       const collect = () => {
         if (ticket !== reading) { gl.deleteSync(fence); stats.stale++; return; }
         const got = gl.clientWaitSync(fence, 0, 0);
-        if (got === gl.TIMEOUT_EXPIRED) { setTimeout(collect, 4); return; }
+        if (got === gl.TIMEOUT_EXPIRED || (got !== gl.WAIT_FAILED && deferGpuRead(gl, t0))) {
+          setTimeout(collect, 4); return;
+        }
         gl.deleteSync(fence);
         waiting = false;
         if (got === gl.WAIT_FAILED) { stats.failed++; return; }
@@ -8346,39 +8349,44 @@ function panicleGeometry() {
  * A composite head. `droop` swings the rays DOWN around a raised central cone
  * — Ratibida and Echinacea — while the flat form is Rudbeckia, Heliopsis and
  * the Silphiums. Two shapes, one builder, because the difference between them
- * is exactly one sign and the vocabulary distinguishes them.
+ * is in their inclination and the height of the cone.
  */
 function rayGeometry(droop) {
   const g = emptyGeo();
-  // Nine broad folded rays keep the toothed rim within the original 28
-  // triangles, with slightly different reach and droop around the head.
+  // T-4793. The centre shares the stalk's tip at local y=0. Build the
+  // cone down from there so even a tilted flower meets its peduncle.
   const rays = 9;
-  const coneY = droop ? 0.20 : 0.09;
-  const tipY = droop ? -0.24 : 0.015;
+  const rim = .22;
+  const rimY = droop ? -.15 : -.065;
+  const tipY = droop ? -.365 : -.028;
   const disc = [];
-  const rim = droop ? 0.30 : 0.34;
-  const c0 = vert(g, 0, coneY, 0, 0, 1, 0, 0.69, 0.36, 0.13, 0, 0);
+  const c0 = vert(g, 0, 0, 0, 0, 1, 0, .69, .36, .13, 0, 0);
   for (let i = 0; i < rays; i++) {
     const a = (i / rays) * Math.PI * 2;
-    disc.push(vert(g, Math.sin(a) * rim, coneY * 0.35, Math.cos(a) * rim,
-      Math.sin(a) * 0.5, 0.86, Math.cos(a) * 0.5, 0.74, 0.74, 0.74, 0, 0));
+    const dx = Math.sin(a), dz = Math.cos(a);
+    disc.push(vert(g, dx * rim, rimY, dz * rim,
+      -dx * rimY, rim, -dz * rimY, .86, .77, .64, 0, 0));
   }
   for (let i = 0; i < rays; i++) g.idx.push(c0, disc[i], disc[(i + 1) % rays]);
   for (let i = 0; i < rays; i++) {
-    // Each ray is a broad petal spanning two rim points and reaching past its
-    // neighbours, so the outline closes.
-    const a = ((i + 0.5) / rays) * Math.PI * 2;
-    const dx = Math.sin(a);
-    const dz = Math.cos(a);
-    const nx = droop ? dx * 0.45 : dx * 0.16;
-    const nz = droop ? dz * 0.45 : dz * 0.16;
-    const b = disc[i];
-    const c = disc[(i + 1) % rays];
-    const radius = .484 + .016*Math.sin(4.9*i);
-    const y = tipY+.04*Math.cos(2.4*i);
-    const d = vert(g, dx*radius-dz*.086, y, dz*radius+dx*.086, nx, .9,nz, 1.15,1.1,1.08,0,0);
-    const e = vert(g, dx*radius+dz*.084, y+.037, dz*radius-dx*.084, nx,.87,nz, 1.21,1.18,1.16,0,0);
-    g.idx.push(b,d,c,c,d,e);
+    // Each pair of triangles opens out from one edge of the cone.
+    // Twist their outer corners in opposite directions around the ray,
+    // varying the crease and width as we go around the flower.
+    const a = ((i + .5) / rays) * Math.PI * 2;
+    const dx = Math.sin(a), dz = Math.cos(a);
+    const radius = .463 + .014 * Math.sin(4.9 * i);
+    const width = (droop ? .102 : .135) + .007 * Math.cos(4.3 * i);
+    const y = tipY + .03 * Math.cos(2.4 * i);
+    const twist = .026 * Math.sin(2.1 * i + .8);
+    const slope = (rimY - y) / (radius - rim);
+    const [left, right] = [-1, 1].map(side => {
+      const offset = side * width;
+      const curl = .29 * side + twist / width;
+      return vert(g, dx * radius + dz * offset, y + side * twist, dz * radius - dx * offset,
+        dx * slope - dz * curl, 1, dz * slope + dx * curl, 1.16, 1.13, 1.08, 0, 0);
+    });
+    const next = disc[(i + 1) % rays];
+    g.idx.push(disc[i], left, next, next, left, right);
   }
   // Local coordinates survive yaw and cupping. Never fold the stalk.
   for (let i=0; i<g.n; i++) botany(g,i,g.pos[3*i],g.pos[3*i+2],9);

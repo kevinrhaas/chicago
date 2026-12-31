@@ -604,6 +604,28 @@ for (const fail of [false, true]) {
   ok(crowd.createWarmer(null, {}).warm(mesh(mat('x'))) instanceof Promise, 'without a renderer the warm settles at once');
 }
 
+// T-4721: unequal legs must use the reversed distances after a turn.
+// Sample the walker through a whole lap in each direction.
+{
+  const humans = { actors: [], assets: { acquire: () => new Promise(() => {}), release() {} }, shown: true };
+  const layer = crowd.createCrowd({ humans, scene: '1893', tier: 'full' });
+  const path = [[0,0],[2,.6],[7,1],[10,0]];
+  const row = {person:'bend', asset_id:'glessner_frances_m_1904', at:{e:0,n:0,heading_deg:70},
+    path, returnPath:[...path].reverse(), phase:0, pace:1, d:2, minute:600, far:true};
+  layer.addSource({ outdoors: () => [row] });
+  const camera = { position:new THREE.Vector3(5,1.6,6) };
+  let prev, returned=false;
+  for(let i=0; i<30*25; i++){
+    layer.update(1/30,camera);
+    const [p]=layer.near(5,0,40);
+    if(prev) ok(Math.hypot(p.e-prev.e,p.n-prev.n)<=1/30+.001,'steady through unequal return legs');
+    if(i>30*18 && p.e<.04) returned=true;
+    prev=p;
+  }
+  ok(returned,'returned along the bent promenade');
+  layer.dispose();
+}
+
 // ── T-3553 (owner, 2026-11-29): the near figures, as the crowd draws them while they wait ──
 {
   const acquired = [], released = [];
@@ -647,7 +669,7 @@ for (const fail of [false, true]) {
 // Follow a real fair visitor through both turns and repeated source reads.
 {
   const { createFairPeople } = await import('../renderers/web/js/fair-people-1893.js');
-  const fair = createFairPeople(() => 9.25);
+  const fair = createFairPeople(() => 9.25, {survey:true});
   const walks = fair.outdoors({ e: 3199, n: -11086 }, 10000, 1000).filter(o => o.path);
   const length = o => Math.hypot(o.path[1][0] - o.path[0][0], o.path[1][1] - o.path[0][1]);
   const woman = walks.filter(o => o.asset_id === 'glessner_frances_m_1904').sort((a, b) => length(a) - length(b))[0];
@@ -1037,6 +1059,142 @@ for (const fail of [false, true]) {
     ok(fair.spacingActors().length === CAP[tier], tier + ' no invisible walkers pushing the crowd');
     fair.dispose();
   }
+
+  // A 1933 fair outing or South Side stroll doubles back without leaving the
+  // pavement. The same actor walks through the turn even when first seen near
+  // the endpoint. A later handoff must use the reversed segment lengths.
+  for (const scene of ['1933', '1893']) for (const tier of ['full', 'balanced', 'light']) {
+    const fair = crowd.createCrowd({ humans, days, tier, scene });
+    const path = [[-5, -4], [2, -4], [5, -4]];
+    const row = { person: 'fair' + scene + '-stroll', wholeNear: scene === '1893', asset_id: 'dress_0', kind: 'stroll', far: true,
+      d: 4, minute: 600, phase: .9, pace: 1, path, returnPath: [...path].reverse() };
+    fair.addSource({ outdoors: () => [row] });
+    const start = made.length;
+    for (let i = 0; i < 57; i++) {
+      if (made[start]?.path?.arrived) made[start].path = null;
+      fair.update(.1, camera, { e: 0, n: 0 });
+      if (i === 9) ok(made[start]?.body && made[start].e > 4, tier + ' whole figure on the last metre');
+    }
+    const a = made[start];
+    ok(made.length === start + 1 && !a.disposed && a.e < 1, tier + ' same whole figure on the return');
+    const before = a.e;
+    camera.position.set(50, 1.6, 0);
+    for (let i = 0; i < 4; i++) fair.update(.1, camera, { e: 50, n: 0 });
+    const returned = fair.sample().find(p => p.key === row.person);
+    ok(a.disposed && returned && Math.abs(returned.e - before) < .7, tier + ' handoff after the turn stays on the same step');
+    camera.position.set(0, 1.6, 0);
+    fair.dispose();
+  }
+
+  // T-4614 (the owner's walkthrough audit, 2026-12-24: "people fade in as checkerboard ghost
+  // figures at mid-distance, in every 1893 crowd"; "crowd clones stand side by side").
+  {
+    // The thinning ring is crossed in time: whoever stands in it is whole or gone, never between.
+    ok(crowd.coarseGoal(-0.1) === 0 && crowd.coarseGoal(3.1) === 1, 'gone inside the ring, whole beyond it');
+    ok(crowd.coarseGoal(1.6, 0) === 0 && crowd.coarseGoal(1.4, 1) === 1, 'in the ring, as they were');
+    ok(!/float\[16\]/.test(crowd.DITHER_GLSL) && /0\.1031/.test(crowd.DITHER_GLSL) && /33\.33/.test(crowd.DITHER_GLSL) && /uCrowdGrain/.test(crowd.DITHER_GLSL),
+      'the fades\' threshold is a hash of the pixel, dealt by the frame\'s grain, not a 4x4 matrix');
+    {
+      // At half weight the pixels kept must show no cell and no line: a pixel and its neighbour
+      // (across, down, both diagonals, and two away) are kept together about as often as chance.
+      const N = 96, kept = (x, y, g = 0) => (crowd.crowdGrainAt(x + 300, y + 200, g) < 0.5 ? 1 : 0);
+      let sum = 0;
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) sum += kept(x, y);
+      const mean = sum / (N * N);
+      ok(Math.abs(mean - 0.5) < 0.03, `half the pixels kept at half weight (${mean.toFixed(3)})`);
+      for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [1, -1], [2, 0], [0, 2], [2, 2], [4, 0], [0, 4]]) {
+        let both = 0, n = 0;
+        for (let y = 4; y < N - 4; y++) for (let x = 4; x < N - 4; x++) { both += kept(x, y) === kept(x + dx, y + dy) ? 1 : 0; n++; }
+        ok(Math.abs(both / n - 0.5) < 0.05, `no pattern ${dx},${dy} pixels apart (${(both / n).toFixed(3)} alike)`);
+      }
+      // The matrix it replaced, and interleaved gradient noise, both fail that: across, a pixel
+      // and its neighbour are hardly ever alike (a check).
+      const ign = (x, y) => { const f = (v) => v - Math.floor(v); return f(52.9829189 * f(0.06711056 * x + 0.00583715 * y)) < 0.5 ? 1 : 0; };
+      let alike = 0, n = 0;
+      for (let y = 0; y < N; y++) for (let x = 0; x < N - 1; x++) { alike += ign(x, y) === ign(x + 1, y) ? 1 : 0; n++; }
+      ok(alike / n < 0.2, `interleaved gradient noise is a check across (${(alike / n).toFixed(3)} alike), so it is not used`);
+      // And the next frame's grain is another deal of it.
+      let moved = 0;
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) moved += kept(x, y, 0) !== kept(x, y, 1) ? 1 : 0;
+      ok(Math.abs(moved / (N * N) - 0.5) < 0.05, `a frame on, half the pixels have changed (${(moved / (N * N)).toFixed(3)})`);
+    }
+    const fair = crowd.createCrowd({ humans, days, tier: 'light', scene: '1893' });
+    // A phone: the ring begins 18 + 9 * phase m out. Thirty standing across it, a quarter metre apart
+    // in distance (the nearest few are made whole figures, CAP.light; the rest are the shared bodies).
+    const ring = Array.from({ length: 30 }, (_, i) => ({ person: 'ring-' + i, asset_id: 'dress_0', wholeNear: true, far: true, phase: .5,
+      d: 20 + i / 4, at: { e: (i % 5) - 2, n: -Math.sqrt((20 + i / 4) ** 2 - ((i % 5) - 2) ** 2), heading_deg: 0 } }));
+    fair.addSource({ outdoors: () => ring });
+    let between = 0, seen = 0;
+    const part = () => fair.sample(80).filter((p) => !p.walker && p.key.startsWith('ring-') && p.wm + p.wf > 0.01 && p.wm + p.wf < 0.99).map((p) => p.key);
+    for (let i = 0; i < 60; i++) {
+      fair.update(.1, camera, { e: 0, n: 0 });
+      if (i < 12) continue;
+      seen += fair.sample(80).filter((p) => !p.walker && p.key.startsWith('ring-')).length; between += part().length;
+    }
+    ok(seen > 500 && between === 0, `standing in the ring, nobody is half dissolved (${between} of ${seen} samples)`);
+    const drawn = () => fair.sample(80).filter((p) => !p.walker && p.key.startsWith('ring-') && p.wm + p.wf > 0.99).length;
+    const gone = () => fair.sample(80).filter((p) => !p.walker && p.key.startsWith('ring-') && p.wm + p.wf === 0).length;
+    ok(drawn() > 3 && gone() > 3, `whole past the ring (${drawn()}), gone inside it (${gone()})`);
+    // The visitor steps four metres back: those the ring has passed over dissolve in, in FADE_S and
+    // no longer, though nobody moves again.
+    const before = drawn();
+    camera.position.z -= 4;
+    const frames = new Map();
+    for (let i = 0; i < 20; i++) {
+      fair.update(.1, camera, { e: 0, n: 4 });
+      for (const k of part()) frames.set(k, (frames.get(k) ?? 0) + 1);
+    }
+    ok(frames.size > 3 && [...frames.values()].every((n) => n <= Math.ceil(crowd.FADE_S / .1)), `the ring passing over them, each dissolves in over FADE_S (${frames.size} people, ${Math.max(0, ...frames.values())} frames of 0.1 s at most)`);
+    ok(part().length === 0 && drawn() > before, `and then stands whole (${before} -> ${drawn()})`);
+    // T-4811: approach a packed Midway crowd on a phone. Keep each visible
+    // visitor until a whole figure takes over, even with no free rigs.
+    const view = new THREE.PerspectiveCamera(62, .5, .1, 1000);
+    view.position.set(0, 1.6, -4);
+    view.lookAt(0, 1.6, 25);
+    const watched = () => fair.sample(80).filter(p => p.key.startsWith('ring-') && (p.walker || p.wm + p.wf > .99));
+    const ids = new Set(watched().map(p => p.key));
+    ok(ids.size > 10, 'the approach starts with a visible crowd');
+    for (let i = 0; i < 90; i++) {
+      view.position.z += .1;
+      view.updateMatrixWorld();
+      fair.update(.1, view, { e: 0, n: -view.position.z });
+    }
+    const kept = watched().filter(p => ids.has(p.key)).length;
+    ok(kept === ids.size, `walking toward the crowd keeps ${kept} of ${ids.size} in view`);
+    view.lookAt(0, 1.6, -30);
+    view.updateMatrixWorld();
+    for (let i = 0; i < 20; i++) fair.update(.1, view, { e: 0, n: -view.position.z });
+    ok(watched().length < kept, 'thinning resumes behind the camera');
+    camera.position.z += 4;
+    fair.dispose();
+
+    // Of those alike at a glance, one is a whole figure at a time; the next nearest is made instead.
+    const twins = crowd.createCrowd({ humans, days, tier: 'full', scene: '1893' });
+    const mk = (i, alike) => ({ person: 'alike-' + i, asset_id: 'dress_0', wholeNear: true, far: true, phase: .5, pace: 1.2, minute: 600, alike,
+      d: 4 + i * 0.6, path: [[-4, -4 - i * 0.6], [4, -4 - i * 0.6]], returnPath: [[4, -4 - i * 0.6], [-4, -4 - i * 0.6]] });
+    const rows = [mk(0, 'white waist and sailor'), mk(1, 'white waist and sailor'), mk(2, 'white waist and sailor'), mk(3, 'pink waist'), mk(4, 'a brown derby'), mk(5, null), mk(6, null)];
+    twins.addSource({ outdoors: () => rows });
+    const start = made.length;
+    let most = 0;
+    const wholeNow = () => made.slice(start).filter((a) => !a.disposed).map((a) => String(a.instance?.id ?? a.id).replace(/^walker:/, ''));
+    for (let i = 0; i < 80; i++) {
+      for (const a of made.slice(start)) if (a.path?.arrived) a.path = null;
+      twins.update(.1, camera, { e: 0, n: 0 });
+      most = Math.max(most, wholeNow().filter((k) => ['alike-0', 'alike-1', 'alike-2'].includes(k)).length);
+    }
+    const whole = wholeNow();
+    ok(most === 1, `of three alike side by side, one is a whole figure (${most})`);
+    ok(['alike-3', 'alike-4', 'alike-5', 'alike-6'].every((k) => whole.includes(k)), `everyone else near is whole (${whole.join(' ')})`);
+    // Alone on a quiet walk with a rig to spare, and well apart from their double, one alike is made after all.
+    rows.push({ ...mk(0, 'white waist and sailor'), person: 'alike-far', d: 16, path: [[-4, -16], [4, -16]], returnPath: [[4, -16], [-4, -16]] });
+    for (let i = 0; i < 60; i++) {
+      for (const a of made.slice(start)) if (a.path?.arrived) a.path = null;
+      twins.update(.1, camera, { e: 0, n: 0 });
+    }
+    ok(wholeNow().includes('alike-far') && wholeNow().filter((k) => ['alike-0', 'alike-1', 'alike-2'].includes(k)).length === 1,
+      `one alike but ${crowd.ALIKE_APART_M} m and more from their double is made, the two beside them still not (${wholeNow().join(' ')})`);
+    twins.dispose();
+  }
 }
 
 // ── T-4185 (Kevin 2026-12-13: "Crowd extras still can't tell stories"): a source's standing people
@@ -1170,6 +1328,106 @@ for (const fail of [false, true]) {
   at(again, first);
   ok(JSON.stringify(at(again, second)) === JSON.stringify(two), 'and the same street, the same way, every time');
   held.dispose(); again.dispose();
+}
+
+// ── T-3553 (Kevin, 2026-12-25, South Water Street of 1871: "people in my view generate spawn in
+// front of my eyes like fade in from nowehere"): on open ground nobody comes or goes in sight ──
+{
+  const ring = [[-4, 20], [-4, 60], [4, 60], [4, 20], [-4, 20]], line = [[-2, 20], [-2, 40]], house = [[6, 30], [6, 45]];
+  const row = (person, path, more = {}) => ({ person, asset_id: `dress_${person}`, d: 20, activity: 'walk', far: true, phase: 0.1,
+    at: { e: path[0][0], n: path[0][1], heading_deg: 0 }, path, minute: 600, pace: 2, ends_m: 1.2, ...more });
+  let rows = [row('town', house, { housed: true })];
+  const layer = crowd.createCrowd({ humans: { actors: [], shown: true }, days: { outdoors: () => [] }, tier: 'full', scene: '1871' });
+  layer.addSource({ outdoors: () => rows });
+  const camera = new THREE.PerspectiveCamera(60, 1.6, 0.1, 2000);
+  const look = (north) => { camera.position.set(0, 1.7, 0); camera.lookAt(0, 1.7, north ? -10 : 10); camera.updateMatrixWorld(true); };
+  const run = (s) => { for (let k = 0; k < s * 10; k++) layer.update(0.1, camera, { e: 0, n: 0 }); };
+  const drawn = (key) => layer.sample(50).find((p) => p.key === key && p.fade > 0) ?? null;
+  look(true); run(1);
+  rows = [rows[0], row('round', ring, { returnPath: ring, circuit: true }), row('stay', line, { open: [true, true] })];
+  run(6);
+  ok(!drawn('round') && !drawn('stay'), 'one listed anew with no door to come out of is not drawn while the visitor looks');
+  look(false); run(1);
+  ok(drawn('round') && drawn('stay'), 'they are there once the visitor looks away');
+  look(true);
+  const round = [];
+  for (let k = 0; k < 40; k++) { run(1.5); round.push(drawn('round')); }
+  ok(round.every(Boolean), 'one going round has no end to go at');
+  const steps = round.map((p, i) => (i ? Math.hypot(p.e - round[i - 1].e, p.n - round[i - 1].n) : 0));
+  ok(Math.max(...steps) <= 3.2, `and never jumps (${Math.max(...steps).toFixed(2)} m in 1.5 s at 2 m/s)`);
+  const stood = drawn('stay');
+  ok(stood && Math.hypot(stood.e + 2, stood.n - 40) < 0.1, 'one whose way ends in the open stands at its end while looked at');
+  rows = [rows[0]];
+  run(6);
+  ok(drawn('round') && drawn('stay'), 'no longer listed, they stay while they are looked at');
+  look(false); run(6);
+  ok(!drawn('round') && !drawn('stay'), 'and are gone once they are not');
+  layer.dispose();
+}
+
+// T-4322: and so for one walking as their whole figure: made behind the visitor and now walking in
+// front of them, they are looked for where the figure is, not where it was made.
+{
+  let actor = null;
+  const createActor = (instance) => (actor = { id: instance.id, instance, e: instance.placement.local_e, n: instance.placement.local_n, heading: 0, body: {}, disposed: false,
+    root: new THREE.Object3D(), path: null, place() {}, walkPath(pts, { speed }) { this.path = { pts, speed, leg: 0, arrived: false }; return true; },
+    update(dt) { const b = this.path.pts.at(-1); this.n = Math.min(b.n, this.n + this.path.speed * dt); this.path.arrived = this.n >= b.n; },
+    dispose() { this.disposed = true; this.root.removeFromParent(); } });
+  let rows = [{ person: 'by', asset_id: 'dress_by', d: 14, activity: 'walk', far: true, phase: 0, at: { e: 2, n: -14, heading_deg: 0 }, path: [[2, -14], [2, 40]], open: [true, true], minute: 600, pace: 2, ends_m: 1.2 }];
+  const layer = crowd.createCrowd({ humans: { actors: [], shown: true, assets: { acquire() { return new Promise(() => {}); }, release() {} }, createActor }, days: { outdoors: () => [] }, tier: 'full', scene: '1871' });
+  layer.addSource({ outdoors: () => rows });
+  const camera = new THREE.PerspectiveCamera(60, 1.6, 0.1, 2000);
+  const look = (north) => { camera.position.set(0, 1.7, 0); camera.lookAt(0, 1.7, north ? -10 : 10); camera.updateMatrixWorld(true); };
+  const run = (s) => { for (let k = 0; k < s * 10; k++) layer.update(0.1, camera, { e: 0, n: 0 }); };
+  look(true);
+  for (let k = 0; k < 200 && !(actor?.n > 8); k++) run(0.1);
+  const made = actor;
+  ok(made && made.instance.placement.local_n < 0 && made.n > 8 && !made.disposed, `made whole behind the visitor, they walk by into view (${made?.instance.placement.local_n.toFixed(1)} to ${made?.n.toFixed(1)} m)`);
+  rows = [];
+  run(4);
+  ok(!made.disposed, 'no longer listed, their whole figure stays while it is looked at');
+  look(false); run(4);
+  ok(made.disposed, 'and goes once it is not');
+  layer.dispose();
+}
+
+// And out of a door close by, handed to their whole figure while its body still loads, they are
+// drawn whole from the doorway on, never left a ghost of themselves along the walk.
+{
+  const door = [[0, 12], [0, 9.8], [3, 9], [40, 9]];
+  let actor = null, body = null;
+  const createActor = (instance) => (actor = { id: instance.id, instance, e: instance.placement.local_e, n: instance.placement.local_n, heading: 0, body: null, disposed: false,
+    root: new THREE.Object3D(), path: null, place() {}, walkPath(pts, { speed }) { this.path = { pts, speed, leg: 0, arrived: false }; return true; },
+    update(dt) {
+      this.body = body;
+      let left = this.path.speed * dt;
+      while (left > 0 && this.path.leg < this.path.pts.length - 1) {
+        const b = this.path.pts[this.path.leg + 1], d = Math.hypot(b.e - this.e, b.n - this.n);
+        if (d <= left) { this.e = b.e; this.n = b.n; left -= d; this.path.leg++; } else { this.e += (b.e - this.e) * left / d; this.n += (b.n - this.n) * left / d; left = 0; }
+      }
+      this.path.arrived = this.path.leg >= this.path.pts.length - 1;
+    },
+    dispose() { this.disposed = true; this.root.removeFromParent(); } });
+  let rows = [];
+  const layer = crowd.createCrowd({ humans: { actors: [], shown: true, assets: { acquire() { return new Promise(() => {}); }, release() {} }, createActor }, days: { outdoors: () => [] }, tier: 'full', scene: '1871' });
+  layer.addSource({ outdoors: () => [...rows, { person: 'far', asset_id: 'dress_far', d: 300, activity: 'walk', far: true, at: { e: 0, n: 300, heading_deg: 0 }, path: [[0, 300], [90, 300]], minute: 600, pace: 1 }] });
+  const camera = new THREE.PerspectiveCamera(60, 1.6, 0.1, 2000);
+  camera.position.set(0, 1.7, 0); camera.lookAt(0, 1.7, -10); camera.updateMatrixWorld(true);
+  const step = () => layer.update(0.1, camera, { e: 0, n: 0 });
+  for (let k = 0; k < 10; k++) step();
+  rows = [{ person: 'out', asset_id: 'dress_out', d: 10, activity: 'walk', far: true, at: { e: 0, n: 12, heading_deg: 180 }, path: door, housed: true, ends_m: 0.6, minute: 600, pace: 1.4 }];
+  let ghost = 0, seen = 0, waited = 0;
+  for (let k = 0; k < 120; k++) {
+    if (k === 80) body = {};
+    step();
+    const p = layer.sample(10).find((x) => x.key === 'out');
+    if (!p || p.walker === 'shown') continue;
+    if (p.walker === 'waiting') waited++;
+    if (p.n < 9.8) { seen++; if (!(p.fade >= 1)) ghost++; }
+  }
+  ok(waited > 10 && seen > 10 && ghost === 0, `out of a door they are whole while their figure loads (${ghost} of ${seen} frames faint, ${waited} waiting)`);
+  ok(actor && !actor.disposed && actor.body, 'and their figure takes over once it stands');
+  layer.dispose();
 }
 
 console.log(`test_crowd: PASS (${checks} checks)`);

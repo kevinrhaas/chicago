@@ -104,7 +104,7 @@
   "split": {
    "residents": 2736,
    "garrison": 127,
-   "transients_apart": 307,
+   "transients_apart": 379,
    "garrison_division": "fort",
    "basis": "The population above, split by the household's `division`: the Fort Dearborn garrison — officers, companies and their families — is every household the layer seats in the fort, and the residents are everyone else. The summer's visitors are counted apart and are in neither figure (see `transients`)."
   }
@@ -165,11 +165,13 @@
   ]
  },
  "transients": {
-  "persons": 307,
-  "households": 83,
+  "persons": 379,
+  "households": 155,
   "by_household_kind": {
    "camp": 51,
-   "party": 256
+   "crew": 44,
+   "party": 256,
+   "works_gang": 28
   },
   "point_adopted": 384,
   "point_reading": "twice the 1843 rate",

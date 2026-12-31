@@ -181,12 +181,12 @@ function setup({ record, sidecar, plan, startX = 0, start = null, prepare }) {
   const interactions = createInteractions();
   const kits = { period: read('interiors/furniture/period-kit.json'), dressing: read('interiors/furniture/dressing-kit.json'),
     models: read('interiors/furniture/models.json') };
-  const shells = [], problems = [];
+  const shells = [], grounds = [], problems = [];
   const lamps = read('interiors/light/lamps.json');
   const world = { interiorDaylight: () => ({ key: [3, 3, 3], keyDir: [0.4, 0.6, -0.7],
     fillUp: [0.8, 0.9, 1.1], ground: [0.3, 0.28, 0.25], exposure: 1, sunK: 1, nightK: 0 }) };
   const entry = createInteriorEntry({ THREE, world, scene: new THREE.Scene(), walker, interactions, prepare, problems,
-    landmarks: [{ id, record, plan }], shellCut: (cuts) => shells.push(cuts),
+    landmarks: [{ id, record, plan }], shellCut: (cuts) => shells.push(cuts), groundCut: (cuts) => grounds.push(cuts),
     libs: { door, job, batched, kit: { templates: [] }, library, cells, kits, furniture, light, lit, daylight, lampDraw, lamps } });
   entry.scan();
   const advance = (px, pz) => {
@@ -203,7 +203,7 @@ function setup({ record, sidecar, plan, startX = 0, start = null, prepare }) {
     return door.toPlan(frame, s.e, s.n)[1];
   };
   const at = () => door.toPlan(frame, walker.state.e, walker.state.n);
-  return { camera, walker, interactions, entry, shells, problems, advance, at };
+  return { camera, walker, interactions, entry, shells, grounds, problems, advance, at };
 }
 
 function checkPatterns(x, finishes) {
@@ -565,7 +565,10 @@ for (const [name, face] of [['Palmer', 'E'], ['Sherman', 'E'], ['Tremont', 'W']]
       stocked('writing_room', 'library_table', 'ledger');
       stocked('business_office', 'shop_counter', 'ledger');
     } else if (name === 'Tremont') {
-      stocked('emerson', 'show_case', 'sewing_basket', 'hat_stand');
+      stocked('emerson', 'show_case', 'shop_counter', 'ledger', 'hat_stand');
+      // T-4529: hats and caps, not a milliner's workroom
+      const emerson = props.kind.filter((k, j) => plan.rooms[props.room[j]].id === 'emerson');
+      for (const piece of ['sewing_basket', 'cloth_bolts', 'work_table']) assert.ok(!emerson.includes(piece), 'emerson holds ' + piece);
       stocked('beers', 'show_case', 'coat_on_peg', 'cloth_bolts');
       stocked('north_store', 'show_case', 'hardware');
       stocked('south_store', 'show_case', 'cloth_bolts');
@@ -648,7 +651,7 @@ for (const [name, id, hall, must, corner = false] of [
   ['Field, Leiter & Co.', 'field_leiter_1871', 'sales_floor', ['sales_floor', 'cloak_room', 'elevator_engines', 'stair_hall', 'second_floor', 'private_office']],
   // T-4092: the Second Presbyterian's body under its galleries, up the stairs to the galleries
   // and the lecture room; St. Michael's nave, its aisles, the sanctuary and the sacristies
-  ['Second Presbyterian', 'second_presbyterian_church_1871', 'church', ['vestibule', 'church', 'under_west', 'under_south', 'under_north', 'session_room', 'gallery_west', 'gallery_south', 'gallery_north', 'lecture_room']],
+  ['Second Presbyterian', 'second_presbyterian_church_1871', 'church', ['vestibule', 'church', 'under_west', 'under_south', 'under_north', 'session_room', 'gallery_west', 'gallery_south', 'gallery_north', 'lecture_lobby_south', 'lecture_lobby_north', 'lecture_room']],
   ["St. Michael's", 'st_michaels_church_1871', 'nave', ['vestibule', 'nave', 'west_aisle', 'east_aisle', 'sanctuary', 'sacristy_west', 'sacristy_east', 'tower_base']],
 ]) {
   test(`walk into the ${name}, climb to its great room and draw each room`, async (t) => {
@@ -675,19 +678,73 @@ for (const [name, id, hall, must, corner = false] of [
     let n = [-dz / L, dx / L];
     if (!inPoly([m[0] + n[0] * 0.5, m[1] + n[1] * 0.5], own.polygon)) n = [-n[0], -n[1]];
     const pt = (d) => [m[0] + n[0] * d, m[1] + n[1] * d];
-    const { camera, interactions, entry, walker, problems, advance, at } = setup({ record, sidecar, plan, start: pt(-(4 + (plan.stoop?.length ?? 0) * 0.3)) });
+    const { camera, interactions, entry, walker, problems, advance, at, grounds, shells } = setup({ record, sidecar, plan, start: pt(-(4 + (plan.stoop?.length ?? 0) * 0.3)) });
+    // T-4628: a stoop whose flight runs down along the wall (the O'Leary cottages', as the 1871
+    // photograph shows it) is climbed by its flight: from the ground past its lowest tread, up the
+    // treads' middles to the landing. A stoop that comes straight out is walked square, as before.
+    const decks = plan.stoop ?? [], mid2 = (t) => [0, 1].map(k => t.pts.reduce((a, q) => a + q[k], 0) / t.pts.length);
+    const li = decks.findIndex(t => t.kind === 'landing' && inPoly(pt(-0.3), t.pts));
+    let flight = [];
+    if (li >= 0) {
+      let e = li + 1;
+      while (e < decks.length && decks[e].kind !== 'landing') e++;
+      const low = decks[e - 1], along = (q) => (q[0] - m[0]) * -n[1] + (q[1] - m[1]) * n[0];
+      if (e - li > 1 && Math.abs(along(mid2(low))) > 0.6) {
+        const [a, c] = [mid2(decks[e - 2] ?? decks[li]), mid2(low)];
+        const foot = [c[0] * 2.5 - a[0] * 1.5, c[1] * 2.5 - a[1] * 1.5];
+        // back off the landing's edge, along the walk to before the flight's foot, in to it, up
+        flight = [pt(-2.4), [foot[0] - n[0] * 1.4, foot[1] - n[1] * 1.4], foot, ...decks.slice(li, e).reverse().map(mid2)];
+      }
+    }
+    const climb = () => { for (const q of flight) advance(...q); };
     const depth = (px, pz) => { advance(px, pz); const [qx, qz] = at(); return (qx - m[0]) * n[0] + (qz - m[1]) * n[1]; };
     t.after(() => entry.dispose());
     await entry.pending;
     assert.deepEqual(problems, []);
     const x = entry.entries.get(id);
     assert.ok(x?.graph);
+    const cuts = grounds.at(-1);
+    if (id === 'oleary_cottage_1871') {
+      assert.deepEqual(cuts.map(c => c.id), [id + ':front', id + ':rear']);
+      assert.deepEqual(shells.at(-1).map(c => c.id), [id], 'the shell still opens as one');
+      const local = cuts.map(c => c.pts.map(([e, n]) => door.toPlan(x.frame, e, n)));
+      assert.ok(!local.some(poly => inPoly([-2.45, -2], poly)), 'no hole in the yard beside the front cottage');
+      assert.ok(!local.some(poly => inPoly([0, 0.5], poly)), 'ground remains between cottages');
+      assert.ok(inPoly([0, -2], local[0]) && inPoly([-2.45, 2], local[1]), 'both cottages keep their own cut');
+      for (const c of cuts) {
+        close(c.floor_y, x.frame.y + plan.levels[0].floor_m);
+        close(c.top_y, x.frame.y + plan.footprint.eave_m);
+      }
+    } else {
+      assert.deepEqual(cuts.map(c => c.id), [id], 'joined and nonrectangular plans keep their original cut');
+    }
+    if (flight.length) {
+      // square from the street the landing's edge stands over the visitor's head: no way up it
+      assert.ok(depth(...pt(1)) < -0.9, 'the landing is not climbed from the street');
+      assert.ok(Math.abs(walker.state.groundY - entry.entries.get(id).frame.y) < 0.3, 'still on the walk');
+      climb();
+      assert.ok(Math.abs(walker.state.groundY - entry.entries.get(id).frame.y - plan.levels[0].floor_m) < 0.05, 'up the flight to the landing');
+    }
+    if (id === 'oleary_cottage_1871') {
+      // T-4752: sidestepping away from the flight once on the landing
+      // dropped the visitor straight to the street (1.02 m on DeKoven).
+      const [lx, lz] = mid2(decks[li]);
+      advance(lx, lz);
+      advance(lx, lz - 2);
+      close(walker.state.groundY, x.frame.y + decks[li].y);
+      assert.ok(inPoly(at(), decks[li].pts), 'the landing holds at the open side');
+      advance(lx, lz);
+    }
     assert.ok(depth(...pt(1)) < 0, 'closed door blocks passage');
     assert.ok(interactions.act(entry.doors().find(d => d.portal === main.id).id).ok);
     for (let k = 0; k < 120; k++) interactions.update(dt);
     assert.ok(depth(...pt(2.5)) > 1.5, 'walk in from the street');
     assert.ok(cells.roomIds(x.graph, x.view.rooms).has(main.rooms.find(r => r !== 'outside')));
-    assert.ok(depth(...pt(-6)) < -5, 'walk back out');
+    if (flight.length) {
+      for (const q of flight.slice().reverse()) advance(...q);
+      assert.ok(Math.abs(walker.state.groundY - entry.entries.get(id).frame.y) < 0.3, 'back down the flight');
+      assert.ok(depth(...pt(-6)) < -1.2, 'and out to the street');
+    } else assert.ok(depth(...pt(-6)) < -5, 'walk back out');
 
     checkLighting(x, entry, plan);
     const { bake, furniture } = x.res;

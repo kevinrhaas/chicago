@@ -171,3 +171,25 @@ function frames(planner, figures, n, { speed = 2.6, tier = 'full', yaw = 0, from
   assert.equal(spk3.asked.length, 0, 'but prepares nothing ahead');
 }
 console.log('human approach (T-4293): velocity, teleport, view, route, host, speaker; planner limit, order, turn away, tiers, busy queue, standing, host, off, speaker: PASS');
+
+// T-4325: a closing crossing inside the bare LOD0 band can use the
+// hysteresis interval. Other predictions still wait for a quiet queue.
+{
+  const p = createApproachPlanner({ choose, busy: () => true, max: 2 });
+  const figures = [0,1,2].map(i => figure('near'+i, 1, -13-.1*i, 1));
+  figures.push(figure('far', 1, -16, 1));
+  frames(p, figures, 12, { speed: 5 });
+  assert(figures.every(f => !f.asked.length), 'still outside the near band');
+  frames(p, figures, 12, { from: -5*12*DT, speed: 5 });
+  assert.deepEqual(figures.map(f => f.asked.length), [1,1,0,0], 'bounded first crossings only');
+  assert(figures[0].approach.crossing);
+  frames(p, figures, 1, { from: -5*24*DT, speed: 5, yaw: Math.PI });
+  assert(!figures[0].approach.crossing, 'turning away demotes the prediction');
+}
+{
+  const p = createApproachPlanner({ choose, busy: () => true });
+  const rider = figure('at-speed', 1, -22, 1);
+  frames(p, [rider], 65, { speed: 11.18 });
+  assert(rider.approach.inView && rider.approach.closing && rider.approach.now < 12);
+  assert(!rider.approach.crossing && !rider.asked.length, 'at horse speed queued builds retain priority');
+}

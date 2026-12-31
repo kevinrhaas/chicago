@@ -8,19 +8,19 @@
  ],
  "grade": "attested",
  "liberty": "L-1871-missing-buildings-4166",
- "note": "The hotel's name lettered on the wall of both fronts as Andreas's engraving draws it (History of Chicago, vol. 2, p. 504): one letter over each bay along Lake Street, 'ADAMS' over the corner section's bays and the first two of the longer front, a bay left empty, then 'HOUSE'; 'ADAMS HOUSE' in a line along Michigan Avenue; and 'GENERAL RAIL ROAD TICKET OFFICE', which the engraving letters on the corner shop's awning. The words and their places are read from the engraving; the letters' face and colours are reconstructed, the grounds matched to the walls.",
+ "note": "The hotel's name lettered on the wall of both fronts as Andreas's engraving draws it (History of Chicago, vol. 2, p. 504): one letter over each bay along Lake Street, 'ADAMS' over the corner section's bays and the first two of the longer front, a bay left empty, then 'HOUSE'; 'ADAMS HOUSE' in a line along Michigan Avenue; and 'GENERAL RAIL ROAD TICKET OFFICE', which the engraving letters on the corner shop's awning. The words and their places are read from the engraving; the letters' face and colour are reconstructed: one dark paint on both sections, as the engraving draws them, on grounds matched to each wall so that the name reads as one sign painted on the house (T-4626).",
  "boards": {
   "adams_s": {
    "w_m": 9.7,
-   "h_m": 1.0,
-   "ground": "#d9d2c0",
+   "h_m": 1.15,
+   "ground": "#c0b190",
    "letter": "#2b221a",
    "seams_m": 0,
    "margin_m": 0.02,
    "lines": [
     {
      "text": "A           D           A",
-     "face": "roman",
+     "face": "egyptian",
      "size": 1.0
     }
    ],
@@ -28,31 +28,37 @@
   },
   "house_s": {
    "w_m": 23.2,
-   "h_m": 1.0,
-   "ground": "#7e4636",
-   "letter": "#efe4cc",
+   "h_m": 1.15,
+   "ground": "#ab8966",
+   "letter": "#2b221a",
    "seams_m": 0,
    "margin_m": 0.02,
    "lines": [
     {
      "text": "M        S                  H        O        U        S        E",
-     "face": "roman",
+     "face": "egyptian",
      "size": 1.0
     }
    ],
-   "border": false
+   "border": false,
+   "brick": {
+    "course_m": 0.075,
+    "mortar": "#d8ccb4",
+    "show": 0.35,
+    "bleed": "#8c6a48"
+   }
   },
   "adams_house_w": {
    "w_m": 14.0,
-   "h_m": 1.0,
-   "ground": "#d9d2c0",
+   "h_m": 1.15,
+   "ground": "#c0b190",
    "letter": "#2b221a",
    "seams_m": 0,
    "margin_m": 0.02,
    "lines": [
     {
      "text": "A D A M S    H O U S E",
-     "face": "roman",
+     "face": "egyptian",
      "size": 1.0
     }
    ],

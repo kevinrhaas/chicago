@@ -7,6 +7,7 @@ from shapely.ops import unary_union
 from shapely.prepared import prep
 from fair_districts import DIRECTORIES, ROOT, read
 
+TREES = {'elm', 'deciduous', 'poplar', 'conifer', 'cypress', 'palm', 'shrub', 'hedge', 'flowerbed'}
 KINDS = set('elm deciduous poplar conifer cypress palm shrub hedge flowerbed planter urn globe cluster lantern '
             'standard flag us_flag avenue_flag banner bench kiosk awning parasol pool speaker balustrade rope bandstand lido lido_floor lido_wall '
             'umbrella chair table drinking can'.split())
@@ -32,7 +33,7 @@ def outline(kind, e, n, height, yaw, width, depth):
     return rotate(box(e-width/2, n-depth/2, e+width/2, n+depth/2), -yaw)
 
 
-def compile_planting(year, context, water):
+def compile_planting(year, context, water, cleared=None, bare=None):
     source = ROOT / 'data/traces/fairgrounds' / year
     scene = read(ROOT / 'data/scenes' / (year + '.json'))
     stops = [Point(a['local_e'], a['local_n']) for a in [scene['spawn'], *scene['anchors']]]
@@ -67,6 +68,12 @@ def compile_planting(year, context, water):
                 raise ValueError(f'Invalid planting or furnishing at {key}')
             seen.add(key)
             foot = outline(kind,e,n,h,yaw,w,d)
+            # T-4600: seats and shrubs set out on a plot that now has its buildings.
+            # The street lamps and signs along its edge stay.
+            if cleared is not None and kind != 'standard' and cleared.contains(foot):
+                continue
+            if bare is not None and kind in TREES and bare.intersects(foot):
+                continue
             if kind == 'lido_floor':
                 terraces.append(foot)
             elif kind == 'lido':

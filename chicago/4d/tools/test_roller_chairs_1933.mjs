@@ -47,11 +47,82 @@ for(const tier of ['full','light']){
   const result={pieces:[]};
   const records=addChairService(result,field.sample,null,tier);
   assert.equal(records.length,2);
+  // T-4712. The waiting chairs stay separate from the occupied tours
+  // and the boardable hires. Check the wheels against the drive itself.
+  const rank=result.pieces.find(p=>p.piece.name==='daggett_chair_rank_1933');
+  assert.ok(rank && !rank.piece.fairService);
+  assert.match(rank.pick().note,/75 cents a day/);
+  assert.match(rank.pick().note,/operator or pickup point/);
+  assert.equal(result.footprints.length,3);
+  for(const fp of result.footprints) {
+    for(const [e,n] of fp.pts)paved(e,n);
+    const [[e0,n0],[e1],[,n1]]=fp.pts;
+    const g=rank.piece.geometry.attributes.position;
+    let top=-Infinity,low=Infinity;
+    for(let i=0;i<g.count;i++) {
+      if(g.getX(i)<e0||g.getX(i)>e1||-g.getZ(i)<n0||-g.getZ(i)>n1)continue;
+      low=Math.min(low,g.getY(i));
+      top=Math.max(top,g.getY(i));
+    }
+    assert.ok(Math.abs(field.sample(e0,n0)+drive.lift_m-low)<.004,'tyres on paving');
+    assert.ok(top<=fp.top+.002 && top-low>1.5,'shade within footprint height');
+  }
+  // T-4597: the chairs in use. Each tours with a seated rider in the seat and
+  // a student one push-bar's length behind, and both move with it.
+  {
+    const tour=result.pieces.map(p=>p.piece).find(p=>p.name==='daggett_chair_tours_1933');
+    assert.ok(tour?.isInstancedMesh,'chairs on tour');
+    const service=tour.fairService, chairs=service.chairs;
+    assert.ok(chairs.length>=8,'chairs on tour '+chairs.length);
+    assert.equal(result.chairHires.filter(h=>h.tour).length,chairs.length);
+    assert.equal(result.pieces.filter(p=>p.piece===tour)[0].pick().confidence,'reconstructed');
+    for(const attr of Object.values(tour.geometry.attributes))assert.ok(attr.array.every(Number.isFinite));
+    const was=chairs.map(c=>[c.e,c.n]);
+    for(let k=0;k<240;k++){
+      service.update(.5);
+      for(const c of chairs){
+        // (tools/test_fair_strollers_1933.mjs holds each tour to the rendered paving)
+        assert.ok(field.sample(c.e,c.n)>field.meta.water_surface_m,c.site+' on dry ground');
+        const back=Math.hypot(c.crew.e-c.e,c.crew.n-c.n);
+        assert.ok(Math.abs(back-Math.abs(CREW.chair.at))<.02,c.site+' student '+back.toFixed(2)+' m from the chair');
+        assert.ok(c.crew.step>=0&&c.crew.step<CREW.steps);
+        const seat=new THREE.Vector3().setFromMatrixPosition(c.rider.m), body=new THREE.Vector3().setFromMatrixPosition(c.m);
+        assert.ok(Math.hypot(seat.x-body.x,seat.z-body.z)<.2&&seat.y-body.y>.4&&seat.y-body.y<.7,c.site+' rider in the seat');
+      }
+    }
+    assert.ok(chairs.every((c,i)=>Math.hypot(c.e-was[i][0],c.n-was[i][1])>1||c.length<130),'chairs move');
+    const at={e:chairs[0].e,n:chairs[0].n};
+    assert.ok(service.riders(at,30).length>=1&&service.riders(at,30).length<chairs.length,'only riders in reach');
+    service.update(.5);
+    assert.ok(tour.count>=1&&tour.count<chairs.length,'only chairs in reach are drawn: '+tour.count);
+    assert.equal(result.chairHires.filter(h=>h.tour&&h.attendant(at,30)).length,service.riders(at,30).length);
+    console.log(tier,chairs.length,'chairs on tour for two minutes, each with its rider and student;',tour.geometry.index.count/3,'triangles each');
+  }
   for(const record of records){
     const meshes=result.pieces.filter(p=>p.pick()===record).map(p=>p.piece);
     const [body,...wheels]=meshes,service=body.fairService,[car]=service.cars();
     assert.equal(wheels.length,car.word==='rickshaw'?2:4);
     assert.equal(car.seated,true);
+    assert.match(record.note,/\$1\.40/);
+    if(car.word==='rickshaw'){
+      // Arched and raised toward the leading bow. The moving sightline
+      // probe below also checks the passenger can see out under it.
+      body.updateMatrixWorld();
+      const roof=(x,z)=>{
+        const ray=new THREE.Raycaster(body.localToWorld(new THREE.Vector3(x,1.28,z)),new THREE.Vector3(0,1,0));
+        const hit=ray.intersectObject(body)[0];
+        assert.ok(hit,'canopy overhead');
+        return hit.point.y-body.position.y;
+      };
+      const crown=roof(0,-.49);
+      assert.ok(crown>1.75 && crown<=car.height);
+      assert.ok(crown-roof(0,.31)>.11 && crown-roof(.44,-.49)>.08);
+    }else{
+      assert.match(record.note,/\$1 per hour/);
+      const stop=service.stops[0];
+      for(const {pts} of result.footprints)
+        for(const [e,n] of pts)assert.ok(e<stop.e-.8 && Math.hypot(e-stop.e,n-stop.n)>1.6,'north halt clear');
+    }
     for(const mesh of meshes)
       for(const [key,attr] of Object.entries(mesh.geometry.attributes))
         assert.ok(attr.array.every(Number.isFinite),mesh.name+' '+key);
@@ -127,6 +198,15 @@ for(const tier of ['full','light']){
       const side=Math.hypot(ce-body.position.x,cn+body.position.z);
       assert.ok(side>.6&&side<1.2,`beside the chair: ${side.toFixed(2)} m`);
       service.driver.give(car.id);
+      // Mid-route release hands the hire back to its attendant, who
+      // completes the outing and then waits instead of setting out empty.
+      service.riding(car.id,false);
+      assert.ok(service.attendant().bar);
+      service.update(200);
+      assert.equal(car.stop,a);
+      service.update(200);
+      assert.equal(car.stop,a);
+      assert.equal(car.speed,0);
       assert.equal(service.attendant(null,0)===null || service.attendant({e:1e6,n:1e6},10)===null,true,'out of reach: none');
       console.log(tier,car.word,'has its',car.word==='rickshaw'?'runner':'student','walking beside',side.toFixed(2),'m while the visitor pushes');
     }

@@ -2607,16 +2607,122 @@
           "style": "flat",
           "wall": "#e4bc54",
           "roof": "#345388"
+        },
+        {
+          "basis": "T-4606. The round loudspeaker stand in the middle of the plaza (Official View Book, PDF p. 10; guide p. 195), as T-4590 drew it: the ring is the outer face of its hedge, and the walker is held off it. Reconstructed; the April plan marks no stand.",
+          "pts": [
+            [
+              1965.0,
+              -2286.0
+            ],
+            [
+              1966.035,
+              -2286.136
+            ],
+            [
+              1967.0,
+              -2286.536
+            ],
+            [
+              1967.828,
+              -2287.172
+            ],
+            [
+              1968.464,
+              -2288.0
+            ],
+            [
+              1968.864,
+              -2288.965
+            ],
+            [
+              1969.0,
+              -2290.0
+            ],
+            [
+              1968.864,
+              -2291.035
+            ],
+            [
+              1968.464,
+              -2292.0
+            ],
+            [
+              1967.828,
+              -2292.828
+            ],
+            [
+              1967.0,
+              -2293.464
+            ],
+            [
+              1966.035,
+              -2293.864
+            ],
+            [
+              1965.0,
+              -2294.0
+            ],
+            [
+              1963.965,
+              -2293.864
+            ],
+            [
+              1963.0,
+              -2293.464
+            ],
+            [
+              1962.172,
+              -2292.828
+            ],
+            [
+              1961.536,
+              -2292.0
+            ],
+            [
+              1961.136,
+              -2291.035
+            ],
+            [
+              1961.0,
+              -2290.0
+            ],
+            [
+              1961.136,
+              -2288.965
+            ],
+            [
+              1961.536,
+              -2288.0
+            ],
+            [
+              1962.172,
+              -2287.172
+            ],
+            [
+              1963.0,
+              -2286.536
+            ],
+            [
+              1963.965,
+              -2286.136
+            ]
+          ],
+          "height_m": 4.1,
+          "style": "flat",
+          "wall": "#a3cdd0",
+          "roof": "#f1e6cc"
         }
       ]
     },
     {
       "id": "administration_1933",
       "label": "Administration Building",
-      "note": "The fair’s organizers used their headquarters to try out lighting and color effects. Just inside the north gate, a silver entrance broke up the ultramarine and yellow front of this E-shaped building. The guide shows the entrance by day and night. The lamp heights and exact paint colors are estimates.",
+      "note": "The fair’s organizers used their headquarters to try out lighting and color effects. Just inside the north gate, a silver entrance broke up the ultramarine and yellow front of this E-shaped building. The guide shows the entrance by day and night. The lamp heights and exact paint colors are estimates. Entry required special permission. The fair kept its main bank here. The counting room behind the two windows left of the doors is a reconstruction.",
       "source_ids": [
         "sanborn_1933_century_progress",
-        "century_of_progress_1933_official_guide"
+        "century_of_progress_1933_official_guide",
+        "newberry_administration_1933"
       ],
       "parts": [
         {
@@ -3000,11 +3106,12 @@
     {
       "id": "sears_roebuck",
       "label": "Sears, Roebuck Building",
-      "note": "Fairgoers could check parcels, get help finding a hotel or eat on the roof at Sears. A large ventilation plant circulated air through the windowless building. Photographs show the company name on two sides of the square tower beneath a shallow dome. The sign mounts and ramp slope are estimates.",
+      "note": "Fairgoers could check parcels, get help finding a hotel or eat on the roof at Sears. The Official Guide also lists an emergency hospital here. The June visitor guide places the fair’s receiving service in the Hall of Science. How the two services were related is unclear. A large ventilation plant circulated air through the windowless building. Photographs show the company name on two sides of the square tower beneath a shallow dome. The sign mounts and ramp slope are estimates.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
-        "chicagology_sears_1933"
+        "chicagology_sears_1933",
+        "century_progress_visitor_guide_june_1933"
       ],
       "parts": [
         {

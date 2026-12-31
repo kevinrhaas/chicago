@@ -22,7 +22,7 @@ import { importApprovals } from './places-invitations.js';
  */
 import { RIGHT_WORD, emailOk, emailId, myRights as readRights, cloudState, listPeople, grant, revoke, joinWaitlist as join, listWaitlist, letIn, leaveWaitlist, inviteStatus,
   listTeachAsks, approveTeacher, dropTeachAsk, myTeaching, askToTeach, TEACH_LIMITS } from '../js/launch-rights.js';
-import { askPreview as ask, listBuilds, latestBuilds, downloadLink, deviceWords, platformOf } from '../js/preview-data.js';
+import { askPreview as ask, listBuilds, yearBuilds, downloadLink, deviceWords, platformOf } from '../js/preview-data.js';
 
 const projectOf = (config) => config?.firebase?.projectId || '';
 let last = { cloudReady: false, note: '' };
@@ -42,14 +42,14 @@ const siteOf = () => (/^dev\./.test(globalThis.location?.hostname || '') ? 'dev'
 export async function askPreview({ account, config }) {
   return ask({ projectId: projectOf(config), account, platform: platformOf(nav()) || 'both', device: deviceWords(nav()), site: siteOf() });
 }
-/** Someone with the preview: the newest build for each platform → { ok, latest: { mac, pc } }. */
+/** Someone with the preview: the newest build of each year → { ok, builds: { mac: [], pc: [] } }. */
 export async function previewBuilds({ account, config }) {
   const r = await listBuilds({ projectId: projectOf(config), account });
-  return r.ok ? { ok: true, latest: latestBuilds(r.builds) } : r;
+  return r.ok ? { ok: true, builds: yearBuilds(r.builds) } : r;
 }
-/** An hour-long link to the newest build for a platform, from the download function. */
-export async function previewLink({ account, config, platform }) {
-  return downloadLink({ fn: config?.preview?.function || '', account, platform });
+/** An hour-long link to one build, by its id, from the download function. */
+export async function previewLink({ account, config, build }) {
+  return downloadLink({ fn: config?.preview?.function || '', account, build });
 }
 
 export async function joinWaitlist({ account, config, year = '', check = '' }) {

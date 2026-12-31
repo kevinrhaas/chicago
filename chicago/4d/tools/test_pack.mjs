@@ -61,6 +61,10 @@ assert.deepEqual(P.itemsOf('1871'), ['paper-1871', 'directory-1871', 'map-1871',
 assert.equal(P.ITEMS['fare-1871'].spent, 'horse-car');
 assert.match(fs.readFileSync(path.join(DATA, 'sources', 'blair_v_chicago_1906_horse_railway_fares.json'), 'utf8'), /shall not exceed five cents/, 'the fare\'s ordinance words are held');
 assert.equal(t('pack.use.stops'), 'Find a car stop');
+// T-4407: five cents for the 1893 Moving Sidewalk (Flinn's guide), spent once a boarding.
+assert.deepEqual(P.itemsOf('1893'), ['fare-1893']);
+assert.equal(P.ITEMS['fare-1893'].spent, 'moving-sidewalk');
+assert.match(t('pack.spent.sidewalk'), /five cents/);
 assert.match(P.itemWords('paper-1871').reading, /none of this issue/, 'the 1871 paper says it holds none of the issue\'s words');
 assert.ok(catalog.some((f) => /^news depots?$/i.test(f.trade ?? '')), 'a news depot is in the 1871 directory');
 
@@ -161,7 +165,29 @@ const v1812 = createPackView(doc.createElement('section'), { scene: { id: '1812'
 assert.ok(v1812.el.text().includes('Nothing to collect in 1812 yet.'), '1812 says so');
 view.destroy(); v1812.destroy();
 
-const { APPS } = await import('../renderers/web/js/apps/index.js');
+const { APPS, appsForScene } = await import('../renderers/web/js/apps/index.js');
+for (const id of ['1812', '1893_downtown', '1933']) {
+  assert.deepEqual(P.itemsOf(id), []);
+  assert.deepEqual(appsForScene(id), APPS.filter(a => a.id !== 'pack'));
+}
+for (const id of ['1835', '1871', '1893', '1904']) assert.deepEqual(appsForScene(id), APPS);
+const fair = P.createPack({ storage });
+assert.deepEqual(fair.arrive('1893_downtown'), []);
+assert(!fair.has('fare-1893'));
+assert.deepEqual(fair.arrive('1893'), ['fare-1893']);
+const saved = storage.getItem(P.PACK_KEY);
+const downtown = P.createPack({ storage });
+const downtownCtx = { scene: { id: '1893_downtown', target_date: '1893-08-01' }, navigator: { select: () => assert.fail('wrong district') } };
+assert.deepEqual(downtown.arrive('1893_downtown'), []);
+assert.deepEqual(downtown.held('1893_downtown'), []);
+assert.equal(useItem('fare-1893', 'stops', downtownCtx), false);
+const hidden = createPackView(doc.createElement('section'), downtownCtx, { store: downtown });
+assert.ok(!hidden.el.text().includes(P.itemWords('fare-1893').title));
+hidden.destroy();
+assert.equal(storage.getItem(P.PACK_KEY), saved, 'visiting downtown preserves the entire stored Pack');
+assert.deepEqual(P.createPack({ storage }).held('1893').map(h => h.id), ['fare-1893']);
+assert.equal(downtown.drop('fare-1893'), true);
+assert.deepEqual(downtown.arrive('1893_downtown'), [], 'downtown cannot replace a spent fair fare');
 const app = APPS.find((a) => a.id === 'pack');
 assert.deepEqual([app.label, app.code, app.order], ['Pack', 'SCR 47 · PACK', 47]);
 assert.equal(typeof (await app.load()).mount, 'function', 'loaded the first time it opens');

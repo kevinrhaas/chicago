@@ -2,6 +2,8 @@
 import { t } from '../strings/index.js';
 import '../strings/teachers.js';
 import '../strings/guide-about.js';
+import { visitGuide } from '../visit-guide.js';
+import { sourceBrowser } from '../source-browser.js';
 import { CARDS } from '../evidence.js';
 import { STEPS } from '../tour.js';
 import { DESTINATIONS } from './jump-view.js';
@@ -35,6 +37,7 @@ function about(doc, ctx) {
   }
   block.append(node('span', 'nav-k', t('guide-about.k')), ' ', asHeading(node('strong', 'nav-place', t('guide-about.title'))), ' ',
     node('p', 'nav-sub', t('guide-about.intro')), ' ', list);
+  if (ctx.actions?.sourcePictures) block.append(sourceBrowser(doc, ctx));
   return block;
 }
 
@@ -75,5 +78,7 @@ function teachers(doc, ctx) {
 
 export function appendDetails(el, ctx) {
   const doc = el.ownerDocument;
+  const highlights = visitGuide(doc, ctx);
+  if (highlights) el.insertBefore(highlights, el.firstChild);
   el.append(about(doc, ctx), teachers(doc, ctx));
 }

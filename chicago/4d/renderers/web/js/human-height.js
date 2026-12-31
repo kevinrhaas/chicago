@@ -16,6 +16,7 @@
  * slice ends changes nothing. tools/test_human_stalls.mjs checks it against Box3.setFromObject.
  */
 import * as THREE from 'three';
+import { SLICE } from './human-build-steps.js';
 
 export const HEIGHT_SLICE = 4096;   // vertices a step (about 2 ms for a near body on a cloud machine)
 
@@ -23,10 +24,40 @@ const meshVertex = THREE.Mesh.prototype.getVertexPosition;
 const v = new THREE.Vector3(), base = new THREE.Vector4(), out = new THREE.Vector4();
 const skinIndex = new THREE.Vector4(), skinWeight = new THREE.Vector4(), box = new THREE.Box3();
 
-/** SkinnedMesh.computeBoundingBox, over vertices [from, to), into `target` (left as it was before `from`). */
-function skinnedBox(mesh, target, from, to, bones) {
+// T-4325. The portable rigs carry four byte bone indices and four byte
+// weights per vertex. Read only the indices with nonzero weight. Keep the
+// generic readers for interleaved, custom and non-byte attributes.
+const buffer = THREE.BufferAttribute.prototype;
+function packedByte(a, normalized) {
+  return a && Object.getPrototypeOf(a) === buffer && a.itemSize === 4 && a.array?.constructor === Uint8Array &&
+    a.normalized === normalized && a.getX === buffer.getX && a.getY === buffer.getY && a.getZ === buffer.getZ && a.getW === buffer.getW;
+}
+
+/** SkinnedMesh box or sphere over vertices [from, to), into `target` (left as it was before `from`). */
+function skinnedBound(mesh, target, from, to, bones) {
   const g = mesh.geometry, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
   const bind = mesh.bindMatrix, unbind = mesh.bindMatrixInverse;
+  if (packedByte(si, false) && packedByte(sw, true) && si.array.length >= 4 * to && sw.array.length >= 4 * to) {
+    const indices = si.array, weights = sw.array;
+    for (let i = from; i < to; i++) {
+      meshVertex.call(mesh, i, v);
+      base.set(v.x, v.y, v.z, 1).applyMatrix4(bind);
+      // Vector4.applyMatrix4 and Vector3.addScaledVector in the same
+      // component order. Only xyz are accumulated. Keep the bind transform
+      // and divide each byte as BufferAttribute does.
+      const { x, y, z, w } = base;
+      let vx = 0, vy = 0, vz = 0;
+      for (let k = i * 4, end = k + 4; k < end; k++) {
+        if (weights[k] === 0) continue;
+        const m = bones(indices[k]).elements, weight = weights[k] / 255;
+        vx += (m[0] * x + m[4] * y + m[8] * z + m[12] * w) * weight;
+        vy += (m[1] * x + m[5] * y + m[9] * z + m[13] * w) * weight;
+        vz += (m[2] * x + m[6] * y + m[10] * z + m[14] * w) * weight;
+      }
+      target.expandByPoint(v.set(vx, vy, vz).applyMatrix4(unbind));
+    }
+    return;
+  }
   for (let i = from; i < to; i++) {
     meshVertex.call(mesh, i, v);   // position and any morph, as Mesh.getVertexPosition
     // SkinnedMesh.applyBoneTransform, with each bone's matrix made once for the mesh.
@@ -46,6 +77,54 @@ function skinnedBox(mesh, target, from, to, bones) {
 function boneMatrices(mesh) {
   const { bones, boneInverses } = mesh.skeleton, made = new Array(bones.length);
   return (i) => made[i] ?? (made[i] = new THREE.Matrix4().multiplyMatrices(bones[i].matrixWorld, boneInverses[i]));
+}
+
+// T-4325. The renderer sorts even unculled skinned pieces by the centre of their
+// bounding sphere. This first draw can arrive long after the height measurement,
+// with different bones, morphs and cloth. Keep Three's timing, vertex order and
+// Sphere.expandByPoint exactly. Share only the arithmetic, never an old pose.
+const skinned = THREE.SkinnedMesh.prototype;
+// T-4325. The street layer used to submit every resident to both passes,
+// including entire households behind the camera. Keep the original sort
+// centre. Enlarge the radius to include a generous moving envelope in
+// actor metres (the route walkers use 2.2 m). The view and the light test
+// it separately. Never reuse a view-camera decision for the sun.
+const streetBounds = new WeakMap();
+function includeStreetBounds(mesh) {
+  const area = streetBounds.get(mesh), sphere = mesh.boundingSphere;
+  if (area && sphere) sphere.radius = Math.max(sphere.radius, sphere.center.distanceTo(area.center) + area.radius);
+}
+
+function figureSphere() {
+  if (this.getVertexPosition !== skinned.getVertexPosition || this.applyBoneTransform !== skinned.applyBoneTransform) {
+    skinned.computeBoundingSphere.call(this);
+    includeStreetBounds(this);
+    return;
+  }
+  if (this.boundingSphere === null) this.boundingSphere = new THREE.Sphere();
+  this.boundingSphere.makeEmpty();
+  skinnedBound(this, this.boundingSphere, 0, this.geometry.getAttribute('position').count, boneMatrices(this));
+  includeStreetBounds(this);
+}
+
+/** Install on the dressed clone only. Leave custom bounds and the shared source untouched. */
+export function useFigureSpheres(scene, street = false) {
+  // The clone is still in actor coordinates. Imported positions may be
+  // quantised, so convert the walking envelope to each mesh's own frame.
+  const local = street && !scene.parent ? new THREE.Matrix4() : null;
+  if (local) scene.updateMatrixWorld(true);
+  scene.traverse((o) => {
+    if (!o.isSkinnedMesh || o.computeBoundingSphere !== skinned.computeBoundingSphere) return;
+    o.computeBoundingSphere = figureSphere;
+    if (!local || o.frustumCulled || o.bindMode !== THREE.AttachedBindMode || !o.matrixWorld.determinant()) return;
+    if (o.getVertexPosition !== skinned.getVertexPosition || o.applyBoneTransform !== skinned.applyBoneTransform) return;
+    for (let parent = o.parent; parent; parent = parent.parent) if (parent.isBone) return;
+    const area = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 3.5).applyMatrix4(local.copy(o.matrixWorld).invert());
+    if (!Number.isFinite(area.radius) || area.radius <= 0) return;
+    streetBounds.set(o, area);
+    includeStreetBounds(o);
+    o.frustumCulled = true;
+  });
 }
 
 /**
@@ -68,10 +147,10 @@ export function* boxSteps(root, slice = HEIGHT_SLICE) {
           const target = new THREE.Box3().makeEmpty(), count = geometry.getAttribute('position').count, bones = boneMatrices(object);
           for (let from = 0; from < count;) {
             const to = Math.min(count, from + Math.max(1, slice - spent));
-            skinnedBox(object, target, from, to, bones);
+            skinnedBound(object, target, from, to, bones);
             spent += to - from;
             from = to;
-            if (spent >= slice) { spent = 0; yield; }
+            if (spent >= slice) { spent = 0; yield SLICE; }
           }
           object.boundingBox = target;
         } else object.computeBoundingBox();

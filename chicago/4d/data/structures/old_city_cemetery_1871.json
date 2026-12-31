@@ -32,7 +32,7 @@
     "note": "Half cleared after 1866, the rest of the graves still there in October 1871 (Colbert and Chamberlin, pp. 140, 265-266); the scene's phase begins in 1860."
    },
    "position": {
-    "utm_e": 447518.7,
+    "utm_e": 447600.7,
     "utm_n": 4640183.8,
     "rotation_deg": 359.29,
     "symbolic_location": "The old City Cemetery, east of North Clark Street and north of North Avenue, at the south end of Lincoln Park.",
@@ -41,7 +41,7 @@
      "colbert_chamberlin_1871_great_conflagration",
      "mitchell_1870_chicago_map"
     ],
-    "note": "Inside the 1871 plan's 'Old City Cemetery parcels' (data/context/1871/plan.json, from Mitchell's 1870 map), at its west side by North Clark Street, where the jaunt's families sit. The footprint's origin is local E 446.0 N 2788.0.",
+    "note": "Inside the 1871 plan's 'Old City Cemetery parcels' (data/context/1871/plan.json, from Mitchell's 1870 map), at its west side by North Clark Street, where the jaunt's families sit. The footprint's origin is local E 528.0 N 2788.0.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Placed within the plan's cemetery envelope round the jaunt's stop; no survey of the 1871 graves exists to recompute it from."

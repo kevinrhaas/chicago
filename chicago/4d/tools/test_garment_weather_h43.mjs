@@ -334,4 +334,118 @@ function drawn(p, taps, q, up) {
   ok(/stepGarmentWeather\(dt, current, \{ snap: clothesSnap \}\)/.test(view), 'weather-view.js steps it once a frame');
 }
 
+
+// ── the crowd: one person's clothes in every tier (T-4328 second pass) ────────────────────────
+{
+  GW.resetGarmentWeather();
+  const rainW = { precip: 'rain', intensity: .7, falling: true, wet: .865, puddles: .745, tempF: 60, windMps: 2 };
+  const dryAfter = { precip: 'none', intensity: 0, falling: false, wet: .3, puddles: .1, tempF: 60, windMps: 2 };
+  const lin2srgb = (x) => { const c = Math.max(0, Math.min(1, x)); return c <= .0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - .055; };
+  const gap = (a, b) => Math.max(...[0, 1, 2].map((i) => Math.abs(lin2srgb(a[i]) - lin2srgb(b[i])))) * 255;
+  // A crowd person, as crowd.js holds them: their body's slots, their own coat colour.
+  const slots = [
+    { material: 'garment_outer__sack_coat_wool', base: [.09, .08, .07] },
+    { material: 'garment_lower__trousers_brown_1835', base: [.12, .09, .06] },
+    { material: 'footwear__closed_leather_shoes', base: [.03, .025, .02] },
+    { material: 'headwear__derby_felt', base: [.05, .04, .04] },
+    { material: 'carried_basket', base: [.4, .3, .2] },
+  ];
+  const own = new Float32Array(12 * 4); own.set([.1, .1, .13, 1], 0); own.set([.5, .4, .3, 2], 16);
+  let crowdHere = true;
+  const crowd = GW.personWeather('p1871_0042', { token: 'crowd', alive: () => crowdHere, where: () => ({ indoors: false, moving: 1 }), job: 'labour' });
+  const cache = {};
+  const colours = () => GW.crowdSlotColours(crowd, slots, own, { cloth: .95, cardSlots: 4, width: 12, cache });
+  let c0 = colours();
+  ok(c0.slots.length === 48 && c0.slots[3] === GW.WEATHERED && c0.slots[7] === GW.WEATHERED && c0.slots[19] === 2 && c0.slots[4 * 4 + 3] === 2, 'every garment slot coloured, a set-down piece left set down');
+  ok(colours() === c0 && c0.version === crowd.version, 'a still person\'s colours are cached');
+  GW.stepGarmentWeather(0, rainW, { snap: true });
+  // The crowd-only person is stepped every CROWD_EVERY frames with the time since: the same numbers.
+  const ref = GW.createFigureWeather({ key: 'p1871_0042', job: 'labour', garments: slots.map((s) => s.material), where: () => ({ indoors: false, moving: 1 }) }).settle(GW.weatherEnv(rainW));
+  let worstPop = 0, prev = Float32Array.from(colours().slots);
+  for (let f = 0; f < 60 * 120; f++) {
+    const w = f < 60 * 60 ? rainW : dryAfter;
+    GW.stepGarmentWeather(1 / 60, w); ref.step(1 / 60, GW.weatherEnv(w));
+    const now = colours().slots;
+    for (let k = 0; k < 4; k++) worstPop = Math.max(worstPop, gap(prev.subarray(k * 4, k * 4 + 3), now.subarray(k * 4, k * 4 + 3)));
+    prev = Float32Array.from(now);
+  }
+  let lagDiff = 0;
+  for (const [n, g] of ref.garments) { const h = crowd.garment(n); if (h) lagDiff = Math.max(lagDiff, Math.abs(h.damp - g.damp), Math.abs(h.mud - g.mud), Math.abs(h.dust - g.dust)); }
+  say(`crowd person stepped every ${GW.CROWD_EVERY} frames vs every frame through 60 s rain and 60 s drying: largest difference ${lagDiff.toExponential(2)}; largest colour change a crowd step ${worstPop.toFixed(2)}/255`);
+  ok(lagDiff < .01, 'a crowd person stepped in slices keeps the numbers a frame-by-frame step gives');
+  ok(worstPop < 2.5, 'a crowd person\'s colours never jump (no pop)');
+
+  // Handed over to a whole figure: the same state; the figure drawn as the crowd drew them.
+  GW.stepGarmentWeather(0, rainW, { snap: true });
+  for (let i = 0; i < 600; i++) GW.stepGarmentWeather(1 / 60, rainW);
+  const coatCrowd = { ...crowd.garment('garment_outer__sack_coat_wool') };
+  const geo = new THREE.BoxGeometry(.4, 1, .3);
+  const root = new THREE.Group();
+  for (const sl of slots.slice(0, 4)) root.add(new THREE.Mesh(geo, Object.assign(new THREE.MeshStandardMaterial(), { name: sl.material })));
+  root.add(new THREE.Mesh(geo, Object.assign(new THREE.MeshStandardMaterial(), { name: 'garment_upper__shirt_linen' })));
+  const walker = { id: 'walker:p1871_0042', personId: null, state: 'walking', instance: { appearance: { asset_id: 'anonymous_working_driver_1904' } } };
+  ok(GW.weatherKey(walker) === 'p1871_0042' && GW.weatherKey({ id: 'stander:x' }) === 'x' && GW.weatherKey({ personId: 'q', id: 'z' }) === 'q', 'a walker or stander built whole is the crowd\'s person');
+  const fig = GW.weatherGarments(root, [], walker);
+  ok(fig === crowd && walker.garmentWeather === crowd, 'the whole figure keeps the crowd\'s state, not a fresh day\'s');
+  const u = GW.weatherMaterial(root.children[0].material);
+  ok(Math.abs(u.chiGw.value.x - coatCrowd.damp) < 1e-9 && Math.abs(u.chiGw.value.z - coatCrowd.mud) < 1e-9, 'the coat\'s uniforms are the crowd\'s numbers at the hand-over');
+  const shirt = crowd.garment('garment_upper__shirt_linen');
+  ok(shirt && shirt.damp > 0, 'a piece the middle body did not keep starts damp as its fellows are, not dry');
+  // What the eye averages over the whole figure's coat at the hand-over vs the middle body's colour.
+  const meanShader = (g, rgb) => {
+    const st = GW.garmentParams(g), acc = [0, 0, 0]; let n = 0;
+    for (let k = 0; k < 6; k++) {
+      const seed = GW.figureSeed(`other-${k}`).offset;
+      for (let i = 0; i < 12; i++) for (let j = 0; j < 24; j++) {
+        const a = i / 12 * 2 * Math.PI, q = [.18 * Math.cos(a), (j + .5) / 24, .14 * Math.sin(a)];
+        const c = GW.gwCover(st.state, st.look, seed, q, j === 23 ? .8 : .1);
+        let col = [...rgb];
+        const lum = (.3 * col[0] + .59 * col[1] + .11 * col[2]) * 1.08; col = col.map((x) => x + (lum - x) * c.wear * .22);
+        const d = Math.min(c.dust * .35, .35); col = col.map((x, t) => x + (GW.GW_COLOURS.dust[t] - x) * d);
+        col = col.map((x) => x * c.dim);
+        const mw = st.look[3], mud = GW.GW_COLOURS.mudDry.map((x, t) => x + (GW.GW_COLOURS.mudWet[t] - x) * mw);
+        col = col.map((x, t) => x + (mud[t] - x) * c.mud * .85);
+        for (let t = 0; t < 3; t++) acc[t] += col[t]; n++;
+      }
+    }
+    return acc.map((x) => x / n);
+  };
+  let worstAfter = 0, worstBefore = 0;
+  const townWetMid = (rgb, wet) => { const chiW = wet * .3, por = .87; return rgb.map((x) => x * (1 - chiW * (.1 + .32 * por))); };
+  for (const [w, wet] of [[rainW, .865], [dryAfter, .3], [null, 0]]) {
+    GW.stepGarmentWeather(0, w, { snap: true });
+    const cs = GW.crowdSlotColours(crowd, slots, own, { cloth: .95, cardSlots: 4, width: 12, cache: {} }).slots;
+    for (let k = 0; k < 4; k++) {
+      const g = crowd.garment(slots[k].material), base = k === 0 ? [own[0], own[1], own[2]] : slots[k].base.map((x) => x * .95);
+      const whole = meanShader(g, base);
+      worstAfter = Math.max(worstAfter, gap(whole, cs.subarray(k * 4, k * 4 + 3)));
+      worstBefore = Math.max(worstBefore, gap(whole, townWetMid(base, wet)));
+    }
+  }
+  say(`hand-over at 28 m, whole figure's averaged garment vs the middle body's colour: before (the town's one wet) ${worstBefore.toFixed(1)}/255, after ${worstAfter.toFixed(1)}/255 (sRGB)`);
+  ok(worstAfter < 4 && worstAfter < worstBefore, 'the middle body\'s garment colour is the whole figure\'s average, through dry, wet and drying');
+  // The card: the weathered colour less the body's, own and plain slots alike.
+  const cc = GW.crowdSlotColours(crowd, slots, own, { cloth: .95, cardSlots: 4, width: 12, cache: {} });
+  const plain = GW.weatheredColour(crowd.garment(slots[1].material), slots[1].base.map((x) => x * .95));
+  ok(Math.abs(cc.card[3] - (plain[0] - slots[1].base[0])) < 1e-6 && Math.abs(cc.card[0] - (cc.slots[0] - slots[0].base[0])) < 1e-6, 'the card carries the same weather as the middle body');
+  // Let go by both tiers: forgotten; held again later: settled afresh.
+  walker.disposed = true; crowdHere = false;
+  GW.stepGarmentWeather(1 / 60, null);
+  ok(GW.garmentWeatherCount() === 0, 'a person no tier draws is forgotten');
+  // A cab passenger rides sheltered: dry in the rain.
+  const cab = new THREE.Group(); cab.add(new THREE.Mesh(geo, Object.assign(new THREE.MeshStandardMaterial(), { name: 'garment_outer__frock_coat_wool' })));
+  const rider = { personId: 'glessner_john_j', sheltered: true, state: 'seated', instance: { appearance: { asset_id: 'glessner_john_j_1904' } } };
+  GW.weatherGarments(cab, [], rider);
+  GW.stepGarmentWeather(0, rainW, { snap: true });
+  ok(GW.weatherMaterial(cab.children[0].material).chiGw.value.x === 0, 'a passenger inside a closed cab stays dry in the rain');
+  GW.resetGarmentWeather();
+
+  const crowdSrc = read('crowd.js'), driven = read('driven-assembly-loader.js');
+  ok(/if \( vCrowdCloth < 0\.5 \) \{\\n#include <chi_wet_fragment>\\n\}/.test(crowdSrc) && /own.a > 1\.1 && own.a < 1\.5\) vCrowdCloth = 1\.0/.test(crowdSrc),
+    'the middle body keeps the town\'s wet off its slotted cloth only (skin and hair still wet)');
+  ok(/if \(ws\) row\.set\(ws\.slots, o\)/.test(crowdSrc) && /const dc = ws \? ws\.card : p\.look\.card/.test(crowdSrc), 'crowd.js draws middle bodies and cards in the person\'s weather');
+  const iw = driven.indexOf('weatherGarments(actor.body.scene'), ic = driven.indexOf('clothHuman(actor.body.scene)', iw);
+  ok(iw > 0 && ic > iw && driven.indexOf('dressInLivery(actor.body') < iw && /rider\.sheltered = true/.test(driven), 'a coachman\'s livery takes his weather; cab passengers ride sheltered');
+}
+
 console.log(`garment weather (T-4328): ${checks} checks passed`);

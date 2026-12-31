@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "_doc": "MEASURED by tools/measure_step_isolation.mjs --build (T-1339). One row per tool the gate ran, listing every file it opened for writing INSIDE the repo. A row with an empty `wrote` was measured and wrote nothing here; a tool absent from this file was never measured, which is what the coverage half of tools/audit_step_isolation.mjs refuses. Writes to a tempdir are not recorded and are not findings — that is the distinction the measurement turns on. Each in-repo write is then CLASSIFIED by `git check-ignore` at measure time (T-2075): an ignored path is a build product and is listed under `wrote_ignored`; any other path is a tree mutation and is listed under `wrote`, which the audit refuses. A tracked path is never ignored, so no write to one is excused. An ignored build product is still SHARED STATE a concurrent step can read mid-write, and its regeneration is idempotent rather than atomic: classifying it says which question the gate may ask, not that it is safe. Regenerate when a tool changes; this is too slow for a per-commit gate and does not belong in one, the same call T-1302 made for writer_inventory.json. WHAT THIS DOES NOT PROVE: it is one tree state, so a CONDITIONAL writer is invisible to it. ticket.mjs check was one — it wrote nothing on a consistent tree and REPAIRED tickets.json on a stale one — until T-1341 made it compare instead of write (probed both ways: wrote [] on each). So this file says no tool wrote on the tree it was measured on, which is weaker than saying no tool writes, and the difference is the conditional case.",
-  "measured": "2026-12-24",
+  "measured": "2026-12-30",
   "gate_verdict": "CHECK FAIL",
   "declared_steps": 861,
   "tools": {
@@ -2532,6 +2532,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "renderers/unreal/streaming/test_frame_faults.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/adjudicate_wright_na_fit.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -2572,6 +2576,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/audit_geometry.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/audit_jaunt_refusals.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -2585,6 +2593,10 @@
       "wrote_ignored": []
     },
     "tools/audit_manifest_coverage.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/audit_mesh_edges.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -2613,6 +2625,10 @@
       "wrote_ignored": []
     },
     "tools/bake_content_changed.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/bake_cow_model.py": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -2696,11 +2712,19 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/build_landmark_interiors_1904.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/build_landmarks.py": {
       "wrote": [],
       "wrote_ignored": []
     },
     "tools/build_life_said.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/build_lip_timings.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -2813,6 +2837,10 @@
       "wrote_ignored": []
     },
     "tools/check_1871_filler_overlaps.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/check_1871_lines_clear.py": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -3193,6 +3221,10 @@
       "wrote_ignored": []
     },
     "tools/check_unique_ids.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/check_unreal_ground_contact.py": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -4243,6 +4275,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/fair_woods_1893.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/fergus_1839_street_faces.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -4472,6 +4508,14 @@
       "wrote_ignored": []
     },
     "tools/horse_walk_v2.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/hosted_assets.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/hosted_models.py": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -5186,6 +5230,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/photo_face_brows.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/photo_face_library.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -5378,11 +5426,27 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/qa_fire_look_t4631.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/qa_human_cloth_weight.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/qa_human_heel_hems.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/qa_human_landing.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/qa_human_seated_skirts.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/qa_human_underarm_raise.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -5868,6 +5932,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/shore_fronts_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/site_films_ingest.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6090,6 +6158,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_air_view_4613.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_americas_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6130,6 +6202,14 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_bank_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_basin_sculpture_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_batch_coalesce.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6166,6 +6246,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_bodies_round_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_boot_forecast.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6178,7 +6262,43 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_bridge_curves_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_bridge_house_finish.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_bridge_piers_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_bridge_rails_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_brougham_cab_clear_glass.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_brougham_cab_glass.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_brougham_cab_lining.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_brougham_card.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_brougham_passenger_sides.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_brougham_use_outline_seat.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6190,11 +6310,23 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_bus_service_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_cab_passenger_skin.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_cairo_detail_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
     "tools/test_canada_views_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_candle_windows.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6218,7 +6350,19 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_carriage_detail.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_cast_fittings.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_central_elevators_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_chair_dispatch_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6234,6 +6378,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_childrens_building_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_choral_hall_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6242,7 +6390,15 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_chrysler_pool_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_chrysler_views_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_city_architecture.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6251,6 +6407,10 @@
       "wrote_ignored": []
     },
     "tools/test_city_context_kit_names.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_city_doors_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6287,6 +6447,14 @@
       "wrote_ignored": []
     },
     "tools/test_cold_views_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_comfort_check_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_comfort_phone_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6346,7 +6514,15 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_court_4615.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_crash_guard.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_crib_earth_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6378,11 +6554,19 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_crowd_parties.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_crowd_seated.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
     "tools/test_crowd_stride.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_curve_lines_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6407,6 +6591,14 @@
       "wrote_ignored": []
     },
     "tools/test_dev_smoke_state.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_dock_heaps_round_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_dock_timber_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6446,11 +6638,27 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_early_architecture.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_early_freight.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_early_roof_finish.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_edges_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
     "tools/test_edges_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_elm_fluting.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6470,7 +6678,23 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_fabric_band_limit.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fabric_r12_facing_silk.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fabric_r13_silk_brass_stripes.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_fabric_swatches.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fabric_weave_lay.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6478,7 +6702,19 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_factory_freight_clearance.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fair_architecture.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_fair_attractions_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fair_boat_details.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6494,7 +6730,27 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_fair_districts.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fair_fittings.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fair_grounds_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_fair_illumination_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fair_lamp_pools.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fair_landmark_profiles.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6510,6 +6766,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_fair_planter_profiles.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_fair_rail_runs_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6522,6 +6782,14 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_fair_sculpture_skin_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fair_shrub_forms.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_fair_strollers_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6530,7 +6798,19 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_fair_transit_detail.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_fair_walk_ends_1893.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fair_walk_showthrough_t4719.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fair_water_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6554,6 +6834,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_figure_contact_h38.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_figure_glow_h38.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6570,6 +6854,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_figure_shadow_acne.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_fire_clock.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6583,6 +6871,14 @@
       "wrote_ignored": []
     },
     "tools/test_fire_ground.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fire_look_t4631.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fire_protection_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6618,6 +6914,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_fleet_rounds_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_flight_clearance.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6635,6 +6935,10 @@
       "wrote_ignored": []
     },
     "tools/test_forestry_views_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fort_gate_hardware.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6658,11 +6962,23 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_front_levels_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_frontage_faces.py": {
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_fronts_round_shading_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_gallery_walks_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_game_operators_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6690,6 +7006,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_gate_tickets_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_getting_there.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6699,6 +7019,10 @@
       "wrote_ignored": []
     },
     "tools/test_glass_views_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_glasshouse_finish.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6802,6 +7126,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_ground_edges_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_ground_layers_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6810,7 +7138,23 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_group_encounter.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_group_glance_step.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_group_keep_behind.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_group_pace_knots.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_group_room.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6850,6 +7194,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_hanging_signs_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_haven_school_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6863,6 +7211,10 @@
       "wrote_ignored": []
     },
     "tools/test_historical_photo_faces.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_history_group_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6882,6 +7234,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_horse_car_hand_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_horse_railway_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6891,6 +7247,14 @@
       "wrote_ignored": []
     },
     "tools/test_horticulture_views_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_hose_reel_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_hosted_assets.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6946,6 +7310,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_human_bib_collar_turn.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_human_body_ray_grid.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6971,6 +7339,10 @@
       "wrote_ignored": []
     },
     "tools/test_human_child_1812.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_human_closeup.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7030,6 +7402,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_human_eye_limits.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_human_eye_seat.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7062,6 +7438,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_human_fit_layers.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_human_fixture_scope.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7083,6 +7463,10 @@
       "wrote_ignored": []
     },
     "tools/test_human_garment_retention.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_human_garment_riders.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7111,6 +7495,22 @@
       "wrote_ignored": []
     },
     "tools/test_human_grounded_gait.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_human_h22_edges.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_human_h22_round11.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_human_h22_round12.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_human_h22_round13.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7278,6 +7678,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_human_shells.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_human_skin.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7382,7 +7786,15 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_incubator_gallery_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_inert_layers.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_information_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7391,6 +7803,10 @@
       "wrote_ignored": []
     },
     "tools/test_interior_materials.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_interiors_soft_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7778,6 +8194,30 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_landmark_hidden_faces_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_landmark_round_walls.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_landmark_rounds_1871.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_lantern_glow.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_lantern_light_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_lapland_chairs_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_launch_circuit_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7798,7 +8238,27 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_libbey_vestibule_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_library_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_license.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_lifeboat_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_lip_alignment.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_lip_timings.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7842,7 +8302,15 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_lots_round_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_lowney_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_lunch_rooms_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7858,7 +8326,15 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_marine_service_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_masonry_surfaces.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_medical_landing_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7878,11 +8354,19 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_midway_4618.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_midway_counters_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
     "tools/test_midway_fronts_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_midway_games_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7918,11 +8402,19 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_moving_clearance.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_name_cards.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
     "tools/test_narration.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_nash_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7990,11 +8482,23 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_north_4617.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_north_inlet_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
     "tools/test_north_walk_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_one_storey_shops_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_open_hulls.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8007,6 +8511,10 @@
       "wrote_ignored": []
     },
     "tools/test_outbuilding_forge.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_overheard.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8054,6 +8562,14 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_paving_data_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_pay_telephones_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_pedestrian_ground.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8066,6 +8582,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_people_broom_grip.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_people_directory.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8074,7 +8594,19 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_people_finger_grip.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_people_fort_skeleton.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_people_match.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_people_motion_lockstep.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8083,6 +8615,10 @@
       "wrote_ignored": []
     },
     "tools/test_people_scene.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_people_stride_parcel.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8118,11 +8654,27 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_phone_memory_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_photo_appearance.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
     "tools/test_photo_bridge_houses_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_photo_face_brows.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_photo_face_closeups.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_photo_face_crowd.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8214,6 +8766,18 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_picnic_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_pier_detail_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_pile_close_level_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_places.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8230,11 +8794,19 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_pole_fittings.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_pond_entrances_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
     "tools/test_portal_clips.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_postal_gallery_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8294,6 +8866,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_prairie_ray_heads.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_prairie_streets_1893.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -8326,11 +8902,23 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_quay_near_level_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_rail_geometry_lifecycle.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_rail_profile.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_ramp_heads.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_reach_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8343,6 +8931,10 @@
       "wrote_ignored": []
     },
     "tools/test_reading_level.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_rear_yards_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8362,6 +8954,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_renderer_start.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_repo_file.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8375,6 +8971,10 @@
       "wrote_ignored": []
     },
     "tools/test_restamp_inputs.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_rides_4619.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8394,7 +8994,15 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_roller_chairs_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_rolling_chairs_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_roof_covering_shader.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8403,6 +9011,10 @@
       "wrote_ignored": []
     },
     "tools/test_round_normals_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_round_profile_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8422,6 +9034,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_saturday_fire.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_scene_persons_table.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8438,6 +9054,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_sears_services_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_season_regrow_budget.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8447,6 +9067,10 @@
       "wrote_ignored": []
     },
     "tools/test_seated_fit.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_seated_skirt_breakthrough_t4718.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8526,7 +9150,35 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_skin_calibration.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_skin_eye_hair_r11.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_skin_eye_hair_r12.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_skin_eye_hair_r13.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_skin_light_edges.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_sky_ephemeris.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_small_pavilions_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_soldier_steps_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8546,7 +9198,15 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_south_4616.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_south_additions_1893.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_south_churches_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8559,6 +9219,18 @@
       "wrote_ignored": []
     },
     "tools/test_south_fronts_1893.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_south_fronts_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_south_halls_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_south_hospitals_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8575,6 +9247,14 @@
       "wrote_ignored": []
     },
     "tools/test_south_walks_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_stack_smoke_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_stadium_pavilions_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8614,6 +9294,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_state_turned_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_states_views_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8639,6 +9323,10 @@
       "wrote_ignored": []
     },
     "tools/test_stream_starter.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_street_admissions_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8678,6 +9366,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_structure_distance.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_structure_registry.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -8695,6 +9387,10 @@
       "wrote_ignored": []
     },
     "tools/test_sub_pixel.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_surfaces_4621.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8719,6 +9415,14 @@
       "wrote_ignored": []
     },
     "tools/test_team_drive.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_telegraph_office_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_terminal_room_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8930,6 +9634,14 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_unreal_cloud.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_unreal_slice.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_upload_sliced.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8954,11 +9666,19 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_vienna_garden_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_viewport_accessibility.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
     "tools/test_village_arcade_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_villages_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8974,6 +9694,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_walk_edge_profiles.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_walker_bodies.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8986,7 +9710,15 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_walkers_ready_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_walkup_card.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_wall_close_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -9003,6 +9735,10 @@
       "wrote_ignored": []
     },
     "tools/test_west_fork_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_wild_west_lakota_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -9039,6 +9775,10 @@
       "wrote_ignored": []
     },
     "tools/test_world_smoke_contracts.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_yard_cooperage.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

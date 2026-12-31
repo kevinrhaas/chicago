@@ -56,7 +56,10 @@ const {background_massing:background}=JSON.parse(fs.readFileSync(path.join(root,
             style.needsUpdate=true;
             const tone = new T.Color(); blocks.getColorAt(index,tone); blocks.setColorAt(0,tone);
             blocks.instanceColor.needsUpdate=true;
-            blocks.setMatrixAt(0,new T.Matrix4().makeScale(15.2,kind===3?15.85:10.4,9).setPosition(0,0,-4.5));
+            // T-4596: a store's front is its own +x face, so that one is turned to the camera.
+            blocks.setMatrixAt(0,kind===2
+              ? new T.Matrix4().compose(new T.Vector3(0,0,-4.5),new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),-Math.PI/2),new T.Vector3(9,10.4,15.2))
+              : new T.Matrix4().makeScale(15.2,kind===3?15.85:10.4,9).setPosition(0,0,-4.5));
             blocks.instanceMatrix.needsUpdate=true;
             for(const [view,a,b,c,y] of [['wall',0,4.2,13,4.2],['side',9,1.68,6.5,3],['near',0,2,4,2.25],['far',0,1.7,610,3]]) {
               camera.position.set(a,b,c); camera.lookAt(0,y,0); camera.updateMatrixWorld();

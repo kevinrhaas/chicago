@@ -1,0 +1,172 @@
+[
+  {
+    "name": "bedstead",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a95f-c42f-7d80-af6d-650290582263",
+    "seed": 1871,
+    "prompt": "A single tall walnut double bedstead in the Renaissance Revival style, a high panelled headboard with a carved crest, a low panelled footboard, plain side rails, bare wooden frame with no mattress and no bedding, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 521506,
+    "list_usd": 0.025
+  },
+  {
+    "name": "bureau",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a95f-c430-78b1-80e3-343d4edacdd9",
+    "seed": 1871,
+    "prompt": "A single walnut bureau with a white marble top, three long drawers with carved wooden pulls, on a low plinth base, no mirror, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 553415,
+    "list_usd": 0.025
+  },
+  {
+    "name": "wardrobe",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a95f-c432-7590-b3d7-a4503ca284f4",
+    "seed": 1871,
+    "prompt": "A single walnut wardrobe with two tall panelled wooden doors, a moulded cornice on top and one long drawer in the base, no mirror, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 566303,
+    "list_usd": 0.025
+  },
+  {
+    "name": "chest_of_drawers",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a95f-c431-7a51-bf6e-d441de5fad72",
+    "seed": 1871,
+    "prompt": "A single plain cherry-wood chest of four graduated drawers with turned wooden knobs, on short turned feet, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 555117,
+    "list_usd": 0.025
+  },
+  {
+    "name": "cabinet",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a95f-c4d0-7712-a962-5d6b0e966161",
+    "seed": 1871,
+    "prompt": "A single walnut parlour cabinet in the Renaissance Revival style, two panelled wooden doors above and two below, a carved cornice, no glass, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 11,
+    "bytes": 581212,
+    "list_usd": 0.025
+  },
+  {
+    "name": "leather_chair",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a95f-c4ce-7ec3-a192-02ea06715553",
+    "seed": 1871,
+    "prompt": "A single walnut library armchair upholstered in buttoned dark brown leather, padded arms, on short turned legs with casters, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 11,
+    "bytes": 510089,
+    "list_usd": 0.025
+  },
+  {
+    "name": "deal_table",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a95f-c4b0-7ee0-a6c7-4561b66161dd",
+    "seed": 1871,
+    "prompt": "A single long plain scrubbed pine kitchen work table, a thick unpainted board top, square legs joined by low stretchers, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 11,
+    "bytes": 418421,
+    "list_usd": 0.025
+  },
+  {
+    "name": "table",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a95f-c4ae-79f3-8c42-40e8f8db2c15",
+    "seed": 1871,
+    "prompt": "A single walnut drop-leaf table with both leaves raised, a rectangular top, one drawer at the end, on four turned legs with small casters, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 11,
+    "bytes": 478971,
+    "list_usd": 0.025
+  },
+  {
+    "name": "kitchen_sink",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a95f-eec4-7bc2-b0d5-684abab2566c",
+    "seed": 1871,
+    "prompt": "A single kitchen sink of black cast iron, a shallow rectangular basin set on a plain pine wooden frame with four legs, a small brass tap at the back, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 5,
+    "bytes": 417373,
+    "list_usd": 0.025
+  },
+  {
+    "name": "settle",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a95f-da6a-7e01-be45-b84ea73d2d24",
+    "seed": 1871,
+    "prompt": "A single plain pine settle, a long plank bench with a high boarded back and solid board ends forming arms, painted dull brown, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 10,
+    "bytes": 456956,
+    "list_usd": 0.025
+  },
+  {
+    "name": "nurse_chair",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a95f-da43-79a2-9657-fe4c58b56807",
+    "seed": 1871,
+    "prompt": "A single low armless walnut nursing chair with an upholstered seat and a tall upholstered back in figured red wool, short turned front legs, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 11,
+    "bytes": 479550,
+    "list_usd": 0.025
+  },
+  {
+    "name": "bath",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a95f-ef72-7ac1-bf16-fd6dd05accab",
+    "seed": 1871,
+    "prompt": "A single bath tub of tinned copper encased in a panelled walnut wooden box with a broad flat wooden rim, the metal lining showing inside, a brass tap at one end, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 5,
+    "bytes": 547818,
+    "list_usd": 0.025
+  },
+  {
+    "name": "shelf_clock",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a95f-dbb5-72e1-8ef3-4b65662c14de",
+    "seed": 1871,
+    "prompt": "A single mahogany steeple shelf clock, a sharp gothic-arched wooden case with two turned finials, a white painted dial above and a painted tablet below, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 10,
+    "bytes": 517692,
+    "list_usd": 0.025
+  },
+  {
+    "name": "coal_range",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a95f-ede0-7eb3-af46-49334189b16d",
+    "seed": 1871,
+    "prompt": "A single black cast-iron kitchen coal range on short legs, six round stove lids on a flat top, two oven doors on the front, a high warming shelf and a stove pipe collar at the back, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 517480,
+    "list_usd": 0.025
+  },
+  {
+    "name": "whatnot",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a95f-da9f-7422-bc4e-4cbf8a50f628",
+    "seed": 1871,
+    "prompt": "A single small rectangular walnut whatnot, four tiered open shelves on turned spindle posts, about five feet high, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 11,
+    "bytes": 493969,
+    "list_usd": 0.025
+  },
+  {
+    "name": "pitcher_basin",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a95f-f027-7141-99a0-d3260e9bfb37",
+    "seed": 1871,
+    "prompt": "A single plain white ironstone wash pitcher standing in its matching wide round white wash basin, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 5,
+    "bytes": 359173,
+    "list_usd": 0.025
+  },
+  {
+    "name": "strongbox",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a960-030b-7e40-a74f-a66935323040",
+    "seed": 1871,
+    "prompt": "A single small oak strongbox chest bound with iron straps and iron corners, a hinged lid and a hasp lock, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 11,
+    "bytes": 567407,
+    "list_usd": 0.025
+  }
+]

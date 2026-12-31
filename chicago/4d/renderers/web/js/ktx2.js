@@ -120,15 +120,57 @@ function newKTX2Loader() {
   };
   return l;
 }
+/**
+ * T-4009: how long the transcoder threads are kept with no picture to read (null: for the visit),
+ * set by main.js on a memory-saving device. Each is a script engine and a WebAssembly heap that
+ * keep the size of the largest picture they read. Ended when idle, started again by the next one.
+ */
+let restAfterMs = null;
+function restWhenIdle(pool) {
+  if (!restAfterMs || pool.restWatch) return;
+  pool.restWatch = setInterval(() => {
+    if (pool.workerStatus || pool.queue.length) { pool.idleSince = 0; return; }
+    const now = performance.now();
+    pool.idleSince ||= now;
+    if (now - pool.idleSince < restAfterMs) return;
+    clearInterval(pool.restWatch);
+    pool.restWatch = 0;
+    pool.idleSince = 0;
+    if (pool.workers.length) ktx2State.rested++;
+    pool.dispose();
+  }, 1000);
+}
+/** Watch a loader's pool from each picture it is handed. */
+function restingPool(l) {
+  if (!restAfterMs || !l.workerPool) return l;
+  const send = l.workerPool.postMessage.bind(l.workerPool);
+  l.workerPool.postMessage = (msg, transfer) => {
+    l.workerPool.idleSince = 0;
+    restWhenIdle(l.workerPool);
+    return send(msg, transfer);
+  };
+  return l;
+}
 let rendererRef = null;
 let glbLoader = null;
+
+// T-4808. A cached page can suspend the idle timer. Return both sets of
+// transcoder heaps before the next year asks for its own.
+export function retireTextureWorkers() {
+  for (const l of [loader, glbLoader]) {
+    if (!l) continue;
+    clearInterval(l.workerPool.restWatch);
+    l.dispose();
+  }
+}
+
 /** T-4132: transcoder threads asked for by initKTX2 (null = three's own default, 4). */
 let workerLimit = null;
 const lightGlbVariants = new WeakMap();
 const pendingAliasTextures = new WeakMap();
 /** What the boot found, for `__chicago4d.ktx2` and the memory meter's report. */
 export const ktx2State = { enabled: false, reason: 'not initialised', dropTopMip: false, glb: 'shared',
-  formats: null, sheets: { ktx2: 0, fallback: 0, gpuBytes: 0, failed: [] } };
+  formats: null, rested: 0, sheets: { ktx2: 0, fallback: 0, gpuBytes: 0, failed: [] } };
 
 /**
  * What a sheet holds on the GPU: a KTX2's transcoded blocks, every level it keeps; an
@@ -151,7 +193,7 @@ function anyTarget(cfg) {
  * Called once from main.js with the live renderer. `textures` is the device profile's
  * texture tier; `disabled` is the `?ktx2=0` kill switch.
  */
-export function initKTX2(renderer, { textures = 'full', disabled = false, workers = null, browser32 = false } = {}) {
+export function initKTX2(renderer, { textures = 'full', disabled = false, workers = null, browser32 = false, restAfter = null } = {}) {
   heapMaxMB = browser32 ? TRANSCODER_HEAP_32_MB : TRANSCODER_HEAP_MAX_MB;
   dropTopMip = textures === 'light';
   // T-4132: transcoder threads, each a script engine and a WebAssembly heap of its own in
@@ -159,10 +201,11 @@ export function initKTX2(renderer, { textures = 'full', disabled = false, worker
   workerLimit = Number.isFinite(workers) && workers >= 1 ? Math.floor(workers) : null;
   ktx2State.workers = workerLimit ?? 4;
   ktx2State.dropTopMip = dropTopMip;
+  restAfterMs = restAfter > 0 ? restAfter : null;
   rendererRef = renderer;
   if (disabled) { ktx2State.reason = 'off (?ktx2=0)'; return null; }
   try {
-    const l = newKTX2Loader();
+    const l = restingPool(newKTX2Loader());
     if (workerLimit) l.setWorkerLimit(workerLimit);
     l.detectSupport(renderer);
     const cfg = l.workerConfig;
@@ -261,7 +304,7 @@ function glbTextureLoader(source, reduce) {
 function rgbaGlbLoader() {
   if (glbLoader || !rendererRef) return glbLoader;
   try {
-    const l = newKTX2Loader();
+    const l = restingPool(newKTX2Loader());
     if (workerLimit) l.setWorkerLimit(workerLimit);
     l.detectSupport(rendererRef);
     // No block format: the transcoder falls through to RGBA32 for every texture.

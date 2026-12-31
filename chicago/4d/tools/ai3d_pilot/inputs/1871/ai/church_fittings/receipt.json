@@ -1,0 +1,122 @@
+[
+  {
+    "name": "side_altar-s1",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2ac08-f18b-7602-948b-9ce97f1dc638",
+    "seed": 1,
+    "prompt": "A single small Gothic Revival side altar of white painted and gilded carved wood: a panelled altar table with one gilded quatrefoil panel on its front, a low shelf behind it, and above it a small reredos with one empty pointed-arched niche under a crocketed gable between two slender pinnacles; the niche empty, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no statues, no figures, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 446539,
+    "list_usd": 0.025
+  },
+  {
+    "name": "high_altar-s1",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2ac08-f192-7960-be09-d469d2a72c4b",
+    "seed": 1,
+    "prompt": "A single Gothic Revival high altar of white painted and gilded carved wood: a panelled altar table with three gilded quatrefoil panels on its front, a stepped shelf behind it with a small gilded tabernacle with a pointed door in the middle, and above it a tall reredos of three empty pointed-arched niches under crocketed gables, the middle one tallest, slender pinnacles between them and a tall central spire topped by a plain cross; every niche empty, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no statues, no figures, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 538830,
+    "list_usd": 0.025
+  },
+  {
+    "name": "font-s1",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2ac08-f2f4-7be2-8509-3239bec6bdfd",
+    "seed": 1,
+    "prompt": "A single baptismal font of white marble: an octagonal bowl with a plain moulded rim carved with a quatrefoil on each face, on a slender octagonal stem and a stepped octagonal base, with a flat dark walnut lid topped by a small gilded cross, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no statues, no figures, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 394572,
+    "list_usd": 0.025
+  },
+  {
+    "name": "gothic_pulpit-s1",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2ac08-f2f1-7d82-abba-7c14cf1aa3e6",
+    "seed": 1,
+    "prompt": "A single tall Gothic Revival church pulpit of varnished oak standing on a single slender column: an octagonal panelled tub with pointed-arch tracery panels and a moulded rim, a short curved stair with a handrail at one side, and a flat octagonal sounding board with a carved pinnacle held above it on a panelled back post, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no statues, no figures, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 472916,
+    "list_usd": 0.025
+  },
+  {
+    "name": "side_altar-s2",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2ac08-f361-7202-bf8f-c72009b53283",
+    "seed": 2,
+    "prompt": "A single small Gothic Revival side altar of white painted and gilded carved wood: a panelled altar table with one gilded quatrefoil panel on its front, a low shelf behind it, and above it a small reredos with one empty pointed-arched niche under a crocketed gable between two slender pinnacles; the niche empty, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no statues, no figures, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 455098,
+    "list_usd": 0.025
+  },
+  {
+    "name": "organ_case-s1",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2ac08-f365-7a81-b49e-fa5580c52dbe",
+    "seed": 1,
+    "prompt": "A single one tall narrow tower of a church pipe organ case of dark black walnut: a panelled base about seven feet high, above it a flat of nine gilded front pipes, the longest in the middle, between two square stiles under a heavy moulded cornice with a carved cresting, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no statues, no figures, no text, realistic photograph, sharp focus.",
+    "seconds": 11,
+    "bytes": 538941,
+    "list_usd": 0.025
+  },
+  {
+    "name": "gothic_pulpit-s2",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2ac09-0769-7fa2-8989-c297324648c0",
+    "seed": 2,
+    "prompt": "A single tall Gothic Revival church pulpit of varnished oak standing on a single slender column: an octagonal panelled tub with pointed-arch tracery panels and a moulded rim, a short curved stair with a handrail at one side, and a flat octagonal sounding board with a carved pinnacle held above it on a panelled back post, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no statues, no figures, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 453566,
+    "list_usd": 0.025
+  },
+  {
+    "name": "altar_rail-s1",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2ac08-f35e-7b43-8277-bda9e500ae26",
+    "seed": 1,
+    "prompt": "A single short straight section of a church communion rail, about five feet long, of white marble: a moulded top rail on a row of ten turned balusters standing on a low plinth, a square panelled post at each end, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no statues, no figures, no text, realistic photograph, sharp focus.",
+    "seconds": 12,
+    "bytes": 442460,
+    "list_usd": 0.025
+  },
+  {
+    "name": "altar_rail-s2",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2ac09-0868-75b1-ab69-11e9460d922a",
+    "seed": 2,
+    "prompt": "A single short straight section of a church communion rail, about five feet long, of white marble: a moulded top rail on a row of ten turned balusters standing on a low plinth, a square panelled post at each end, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no statues, no figures, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 386687,
+    "list_usd": 0.025
+  },
+  {
+    "name": "font-s2",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2ac09-0819-7091-bdc4-6116e0050e86",
+    "seed": 2,
+    "prompt": "A single baptismal font of white marble: an octagonal bowl with a plain moulded rim carved with a quatrefoil on each face, on a slender octagonal stem and a stepped octagonal base, with a flat dark walnut lid topped by a small gilded cross, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no statues, no figures, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 339509,
+    "list_usd": 0.025
+  },
+  {
+    "name": "high_altar-s2",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2ac08-f370-7073-9b18-f4a08e755207",
+    "seed": 2,
+    "prompt": "A single Gothic Revival high altar of white painted and gilded carved wood: a panelled altar table with three gilded quatrefoil panels on its front, a stepped shelf behind it with a small gilded tabernacle with a pointed door in the middle, and above it a tall reredos of three empty pointed-arched niches under crocketed gables, the middle one tallest, slender pinnacles between them and a tall central spire topped by a plain cross; every niche empty, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no statues, no figures, no text, realistic photograph, sharp focus.",
+    "seconds": 12,
+    "bytes": 544568,
+    "list_usd": 0.025
+  },
+  {
+    "name": "organ_case-s2",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2ac09-0873-7dd2-881a-19874d797c6c",
+    "seed": 2,
+    "prompt": "A single one tall narrow tower of a church pipe organ case of dark black walnut: a panelled base about seven feet high, above it a flat of nine gilded front pipes, the longest in the middle, between two square stiles under a heavy moulded cornice with a carved cresting, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no statues, no figures, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 562908,
+    "list_usd": 0.025
+  }
+]

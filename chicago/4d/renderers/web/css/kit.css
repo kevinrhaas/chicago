@@ -44,6 +44,8 @@ html .travel-banner strong { font-size: 13.5px; }
 html .travel-banner[data-kind="ride"] .tb-dist { display: inline-flex; align-items: center; flex-wrap: nowrap; gap: 4px; color: var(--ink-dim); }
 /* A phone's bar is one line: the note runs out in an ellipsis, as it did before the caps. */
 @media (max-width: 620px) { html .travel-banner[data-kind="ride"] .tb-dist { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
+/* Kevin, 2026-12-25: on a phone the pace is what the pilot reads, so the bar's "At the helm of" gives its room up to it (the dot stays) */
+@media (max-width: 620px) { html .travel-banner[data-kind="ride"] .tb-verb { font-size: 0; letter-spacing: 0; gap: 0; } }
 .tb-sep { display: inline-block; width: 0; overflow: hidden; color: transparent; }
 .tb-seg { white-space: nowrap; }
 .tb-seg + .tb-sep + .tb-seg { margin-left: 10px; }

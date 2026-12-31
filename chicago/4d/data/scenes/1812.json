@@ -13,6 +13,18 @@
     "local_n": 180.0,
     "yaw_deg": 45.0
   },
+  "roam_starts": {
+    "default": "first_fort_dearborn",
+    "ids": [
+      "first_fort_dearborn",
+      "first_fort_gate",
+      "first_fort_parade",
+      "first_fort_wharf",
+      "kinzie_house_across_river",
+      "lees_place_cabin",
+      "river_mouth_1812"
+    ]
+  },
   "anchors": [
     {
       "id": "first_fort_dearborn",

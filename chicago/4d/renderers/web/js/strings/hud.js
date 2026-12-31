@@ -102,12 +102,15 @@ export default register('hud', {
   // T-3978: aboard a train, a horse car or an omnibus (transit-ride.js), on the travel bar.
   'transit.riding': 'Riding',
   'transit.getOff': 'Get off',
+  'transit.offNow': 'Get off now',
+  'ride.walkKeys': 'W A S D walk about it',
+  'ride.walkStick': 'Stick: walk about it',
   // T-4413 land: at the wheel, the controller or the handle of a 1933 vehicle (transit-ride.js).
   'transit.speed': '{mph} mph',
   'transit.held': 'held: {why}',
-  'transit.keys': 'W go · S brake, hold to back · A/D steer',
+  'transit.keys': 'W go · hold Shift faster · S brake, hold to back · A/D steer',
   'transit.stick': 'Stick: up go · down brake, hold to back · sideways steer',
-  'transit.keysTrack': 'W go · S brake, hold to back',
+  'transit.keysTrack': 'W go · hold Shift faster · S brake, hold to back',
   'transit.stickTrack': 'Stick: up go · down brake, hold to back',
   'drive.view.wheel': 'From the wheel',
   'drive.key.wheel': 'Wheel',

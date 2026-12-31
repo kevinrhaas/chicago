@@ -1,6 +1,8 @@
 import { register } from './index.js';
 export default register('moment', {
   title: 'Photo and share',
+  downtown: '1893 · Downtown Chicago',
+  chapterMissing: 'You reached the shared spot. The fire chapter could not load.',
   note: 'Save your view or share a link to this spot. Photos show the town without menus.',
   capture: 'Take photo',
   retake: 'Retake photo',
@@ -21,6 +23,6 @@ export default register('moment', {
   arrived: 'You have arrived at the shared spot.',
   jumpSame: 'Same ground, {year}.',
   jumpNear: 'Same ground, {year}. Something stands where you were, so you are {m} m from it.',
-  jumpOutside: 'The town of {year} does not reach the ground you stood on in {from}. You have arrived at its usual starting place.',
+  jumpOutside: 'Your spot in {from} is outside the area or blocked in {year}. You are at the usual starting place.',
   thatYear: 'the other year',
 });

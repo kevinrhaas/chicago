@@ -1,0 +1,205 @@
+{
+ "schema_version": 1,
+ "scene": "1812",
+ "liberty": "L-1812-trek-a-note-for-the-wharf",
+ "doc": "Self-guided walk. Each stand matches a scene anchor. Look targets follow the anchor sight lines. Tasks, props and times are invented for play.",
+ "treks": [
+  {
+   "id": "a-note-for-the-wharf",
+   "kind": "trek",
+   "length": "short",
+   "minutes": 5,
+   "par_s": 220,
+   "title": "A Note for the Wharf",
+   "premise": "Try an imaginary errand around Fort Dearborn. Carry a note from the parade to the riverbank and report back at the gates.",
+   "start": {
+    "anchor": "first_fort_parade",
+    "at": [
+     1146.0,
+     225.0
+    ],
+    "yaw_deg": 100.0,
+    "label": "On the parade of the first fort, facing the commanding officer's barracks",
+    "how": "Walk through both south gates to the parade inside the fort. Use Interact at each closed gate.",
+    "evidence": [
+     "plan"
+    ],
+    "r": 6
+   },
+   "goals": [
+    {
+     "anchor": "first_fort_gate",
+     "at": [
+      1148.5,
+      190.0
+     ],
+     "kind": "reach",
+     "r": 6,
+     "id": "out",
+     "label": "South gates",
+     "task": "Pass through both south gates",
+     "how": "Aim just east of south for the gap between the barracks. Use Interact at each gate.",
+     "text": "Both rows of pickets are behind you.",
+     "moment": {
+      "kind": "learn",
+      "text": "Two rows of pickets enclosed the fort. The barracks faced inward toward the parade.",
+      "evidence": [
+       "plan"
+      ]
+     },
+     "evidence": [
+      "plan"
+     ]
+    },
+    {
+     "anchor": "first_fort_gardens",
+     "at": [
+      1148.7,
+      146.5
+     ],
+     "kind": "look",
+     "r": 4,
+     "id": "garden",
+     "label": "The garden gate",
+     "task": "Look south down the garden walk",
+     "how": "Continue south to the garden fence. Stay outside and face the path beyond the gate.",
+     "text": "The middle walk runs away from the fort.",
+     "moment": {
+      "kind": "learn",
+      "text": "During Cooper’s time here, the commanding officer’s gardens grew melons, other small fruit and vegetables.",
+      "evidence": [
+       "gardens"
+      ]
+     },
+     "evidence": [
+      "gardens"
+     ],
+     "look_at": [
+      1148.7,
+      129.5
+     ],
+     "within_deg": 25
+    },
+    {
+     "anchor": "first_fort_dearborn",
+     "at": [
+      1112.0,
+      180.0
+     ],
+     "kind": "look",
+     "r": 4,
+     "id": "corner",
+     "label": "Southwest of the fort",
+     "task": "Turn back to face the fort",
+     "how": "Walk northwest, then face northeast to see the outer pickets.",
+     "text": "You can see the fort from outside the pickets.",
+     "moment": {
+      "kind": "learn",
+      "text": "The two blockhouses stood at opposite corners, one northwest and one southeast.",
+      "evidence": [
+       "plan"
+      ]
+     },
+     "evidence": [
+      "plan"
+     ],
+     "look_at": [
+      1138.87,
+      206.87
+     ],
+     "within_deg": 25
+    },
+    {
+     "anchor": "first_fort_wharf",
+     "at": [
+      1090.0,
+      232.0
+     ],
+     "kind": "reach",
+     "r": 6,
+     "id": "wharf",
+     "label": "Bank above the wharf",
+     "task": "Deliver the note above the wharf",
+     "how": "Continue northwest outside the pickets. Stop on the bank above the landing.",
+     "text": "You made it to the riverbank.",
+     "moment": {
+      "kind": "give",
+      "item": "Note",
+      "text": "The note is delivered. Report back at the south gates.",
+      "without": "You reached the landing."
+     },
+     "evidence": [
+      "secure"
+     ]
+    },
+    {
+     "anchor": "first_fort_gate",
+     "at": [
+      1148.5,
+      190.0
+     ],
+     "kind": "reach",
+     "r": 6,
+     "id": "return",
+     "label": "South gates",
+     "task": "Report back to the gates",
+     "how": "Head southeast along the outside of the fort. Stop short of the gates.",
+     "text": "You’ve come full circle.",
+     "moment": {
+      "kind": "learn",
+      "text": "Whistler marked the river wharf on his 1808 plan of the fort.",
+      "evidence": [
+       "secure"
+      ]
+     },
+     "evidence": [
+      "plan",
+      "secure"
+     ]
+    }
+   ],
+   "complete": "The note made it to the river. You found your way back to the gates.",
+   "keepsake": {
+    "id": "a-note-for-the-wharf-keepsake",
+    "title": "A folded note",
+    "text": "Two gates, a garden and a landing. I carried a note around Fort Dearborn.",
+    "family": "Wayfinding"
+   },
+   "evidence": [
+    {
+     "id": "plan",
+     "text": "Quaife (1913), from Cooper and Whistler's draught: 'The barracks and other structures for the accommodation of the garrison were built around the four sides of a quadrangle, facing inward toward the center. Two blockhouses, one containing two small cannon, the other containing one, stood at the northwestern and southeastern corners of the quadrangle, and the whole was inclosed within a double row of palisades'. 'Thus if an enemy should scale the first row he would only find himself within a narrow inclosure between that and the second which was swept at every point by the fire from the blockhouses.'",
+     "confidence": "attested",
+     "sources": [
+      "quaife_1913",
+      "whistler_1808_fort_dearborn_draught"
+     ],
+     "locator": "Quaife, ch. VI, the description of the fort (Project Gutenberg eBook #69274 plain text, the paragraphs beginning 'There exist two contemporary pictures' and 'Within the stockaded inclosure')"
+    },
+    {
+     "id": "gardens",
+     "text": "Quaife (1913): 'To the south of the fort were the commanding officer's gardens in which, in Cooper's time, melons and other small fruit and vegetables were raised.' Whistler, 1808: on the north and west 'there has been a quantity of underwood and shruby Bushes such as prickly Ash &c. they are now cut down and cleared off, all within one Fourth of a Mile of the Garrison.' To the south and south-west 'is a large parraria'.",
+     "confidence": "attested",
+     "sources": [
+      "quaife_1913",
+      "whistler_1808_fort_dearborn_draught"
+     ],
+     "locator": "Quaife, ch. VI, the description of the fort (Project Gutenberg eBook #69274 plain text, the paragraphs beginning 'There exist two contemporary pictures' and 'Within the stockaded inclosure'); Quaife, ch. VI, footnote 413, 'Index annexed to the draught of Fort Dearborn &c.', Whistler, 20 February 1808 (Gutenberg #69274 plain text), Whistler's note"
+    },
+    {
+     "id": "secure",
+     "text": "Whistler, 20 February 1808, closing his note to the draught: 'At this time the Garrison (except the Houses on the Opisite side of the river being somewhat in the way) is perfectly secure from any ambuscade or Barrier.' His index numbers the 'Wharf of said River' and 'John Kinzie Esq. House on the opisite side River'. He had already had a picket fence across the river taken up, since it 'might serve as a Barrier against the Garrison', and 'replaced with a common rail fence.'",
+     "confidence": "attested",
+     "sources": [
+      "whistler_1808_fort_dearborn_draught",
+      "quaife_1913"
+     ],
+     "locator": "Quaife, ch. VI, footnote 413, 'Index annexed to the draught of Fort Dearborn &c.', Whistler, 20 February 1808 (Gutenberg #69274 plain text), Whistler's note"
+    }
+   ],
+   "pack": [
+    "Note"
+   ]
+  }
+ ]
+}

@@ -94,8 +94,9 @@ function sled(light) {
   // Four small wheels sit below the floor. The hubs and rubber tyres are
   // concentric to avoid a sliding spoke when seen from the Midway.
   for(const sign of [-1,1])for(const z of [-.61,.61]){
-    const ring=(x,r)=>Array.from({length:light?8:14},(_,i)=>{
-      const a=i*Math.PI*2/(light?8:14);
+    // T-4589: 12 sides on Light (8 turned 45 degrees a side, past the 32 the smoothing joins).
+    const ring=(x,r)=>Array.from({length:light?12:14},(_,i)=>{
+      const a=i*Math.PI*2/(light?12:14);
       return [sign*x,.113+r*Math.cos(a),z+r*Math.sin(a)];
     });
     const rim=ring(.322,.109);

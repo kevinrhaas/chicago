@@ -29,7 +29,8 @@ const { GLTFLoader } = await import(data(loaderSource));
 const { MeshoptDecoder } = await import(new URL('addons/libs/meshopt_decoder.module.js', vendor));
 await MeshoptDecoder.ready;
 globalThis.self ??= globalThis;
-const js = async (name) => (await fs.readFile(new URL(`renderers/web/js/${name}`, here), 'utf8')).replace("from 'three'", `from '${three}'`);
+const js = async (name) => (await fs.readFile(new URL(`renderers/web/js/${name}`, here), 'utf8')).replace("from 'three'", `from '${three}'`)
+  .replace("from './human-pattern.js'", `from '${new URL('renderers/web/js/human-pattern.js', here).href}'`);
 const { easeSeats, isSeat, MAX_M, COVER_GAP_M } = await import(data(await js('human-seat.js')));
 
 function geometryOnly(bytes) {

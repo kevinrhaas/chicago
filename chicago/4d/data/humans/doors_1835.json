@@ -11720,7 +11720,19 @@
      "reconstructed": "the model draws no door leaf on its edge; a reconstructed entrance at the middle of the side nearest a street"
     }
    ],
-   "model_inputs_sha256": "eb15c354b3d27f51cdec72d4112dd5af26c9c13ff620ecebb25ca9d32b76ad6c"
+   "model_inputs_sha256": "eb15c354b3d27f51cdec72d4112dd5af26c9c13ff620ecebb25ca9d32b76ad6c",
+   "floor": {
+    "key": "3dcb68f2e70b0409",
+    "cell": 0.1,
+    "u0": -2.3,
+    "v0": -2.3,
+    "ni": 199,
+    "nj": 138,
+    "count": 28,
+    "rects": "0 3 62 76 15 3 6 62 76 30 6 9 62 76 45 9 11 62 76 60 11 22 60 79 60 22 23 64 75 60 90 93 11 22 60 90 93 117 127 60 93 94 9 22 60 93 94 117 130 60 93 107 0 3 15 93 107 3 6 30 93 107 6 9 45 93 107 130 132 45 93 107 132 135 30 93 107 135 138 15 94 105 9 23 60 94 105 116 130 60 105 107 9 22 60 105 107 117 130 60 107 109 11 22 60 107 109 117 127 60 177 178 64 75 60 178 188 60 79 60 188 191 62 76 60 191 194 62 76 45 194 196 62 76 30 196 199 62 76 15",
+    "wall_count": 32,
+    "walls": "5 8 76 77 145 8 11 76 77 160 11 22 59 60 160 11 22 79 80 160 22 23 59 64 160 22 23 75 80 160 23 24 63 76 160 89 90 11 23 160 89 90 116 127 160 90 93 22 23 160 90 93 116 117 160 92 93 5 8 145 92 93 8 11 160 92 93 127 131 160 92 93 131 133 145 93 94 22 24 160 93 94 115 117 160 94 105 23 24 160 94 105 115 116 160 105 106 22 24 160 105 106 115 117 160 106 109 22 23 160 106 109 116 117 160 109 110 11 23 160 109 110 116 127 160 176 177 63 76 160 177 178 59 64 160 177 178 75 80 160 178 188 59 60 160 178 188 79 80 160 188 192 76 77 160 192 194 76 77 145"
+   }
   },
   {
    "structure": "watkins_school_house",
@@ -11825,7 +11837,7 @@
   }
  ],
  "floors_by": "prairie_floors/5",
- "floors_note": "The owner, 2026-11-16 (\"he is walking through stairs that block the door\"): a `floor` is the stoop a house model builds at its door (generators/frame_dwelling.py `_porch`), read off the model as 1904's are (tools/prairie_barriers.py floor, a top 0.3 m up or more, tops below 2.0 m): `rects` plan rectangles of one height, five integers each (i0 i1 j0 j1 half-open, then the top in centimetres over the model's ground), `walls` the same for what stands beside them. house-floors.js lays them as the decks a figure walking in at the door, and the visitor, climb. `barriers` carries the floors of the houses no day goes into.",
+ "floors_note": "The owner, 2026-11-16 (\"he is walking through stairs that block the door\"): a `floor` is the stoop a building model builds at its door (frame_dwelling._porch or frame_tavern._corner_landing), read off the model as 1904's are (tools/prairie_barriers.py floor, a top 0.3 m up or more, tops below 2.0 m): `rects` plan rectangles of one height, five integers each (i0 i1 j0 j1 half-open, then the top in centimetres over the model's ground), `walls` the same for what stands beside them. house-floors.js lays them as the decks a figure walking in at the door, and the visitor, climb. `barriers` carries the floors of the houses no day goes into.",
  "barriers": [
   {
    "structure": "recon_1835_blk_randolph_clark_d6_04",

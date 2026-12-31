@@ -49,6 +49,7 @@
           "within_deg": 35,
           "label": "The Havoline Thermometer",
           "task": "Find the giant thermometer and look up at it",
+          "how": "Keep right of the ticket windows. Pass through the gap, then turn left toward the thermometer.",
           "moment": {
             "kind": "learn",
             "text": "Two hundred feet tall, just north of the gate. Its makers called it a \"Monument to Chicago's Climate.\"",
@@ -71,6 +72,7 @@
           "r": 30,
           "label": "The court of the Hall of Science",
           "task": "Walk up the lagoon to the Hall of Science",
+          "how": "Keep left of the Time-Fortune Building. Turn right before the Hall of Science, round its east end and turn left into the court.",
           "moment": {
             "kind": "learn",
             "text": "The fair's theme, printed in its guide: \"Science Finds, Industry Applies, Man Conforms.\"",
@@ -189,6 +191,7 @@
           "within_deg": 40,
           "label": "Duke Mills' sideshow",
           "task": "Find the Living Wonders sideshow",
+          "how": "Follow the route arrow through the opening between the ticket windows.",
           "moment": {
             "kind": "learn",
             "text": "The guide promised \"living wonders,\" the Siamese Twins and giant people. Duke Mills ran this show and another beside it.",

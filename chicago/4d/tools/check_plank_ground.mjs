@@ -228,7 +228,7 @@ await check('batching and repeated crossing protection preserve placement and re
 let fixtureProtection;
 const savedFetch=globalThis.fetch;
 globalThis.fetch=async url=>{
- const file=fileURLToPath(url);
+ const file=fileURLToPath(url).split(path.sep).join('/');
  if(file.endsWith('/frontage/index.json'))return{ok:true,json:async()=>({frontage:[{id:'fixture',file:'fixture.json'}]})};
  if(file.endsWith('/frontage/fixture.json'))return{ok:true,json:async()=>({id:'fixture',walks:[
   {id:'accepted',kind:'board_crossing',centreline_local_enu_m:[[0,0],[6,0]]},

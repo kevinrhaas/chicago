@@ -23,7 +23,7 @@
 import { KERNELS } from './kernels.js';
 
 export const jobsState = { mode: 'not started', reason: '', workers: 0,
-  ran: { worker: 0, sync: 0 }, failed: [] };
+  ran: { worker: 0, sync: 0 }, rested: 0, failed: [] };
 
 let pool = null;
 /**
@@ -35,6 +35,28 @@ let pool = null;
 let workerLimit = Infinity;
 export function limitJobWorkers(n) {
   if (Number.isFinite(n) && n >= 1) workerLimit = Math.floor(n);
+}
+/**
+ * T-4009: how long a worker with nothing to do is kept, set by main.js on a memory-saving
+ * device. A script engine frees what its last jobs left only while more jobs come, so an idle
+ * worker sits on it for the visit (measured in Safari's engine, 1871 on a phone: about 200 MB
+ * over four idle workers). Past this it is ended, and the next job starts it again. A worker
+ * holding ground (`holdOnWorker`) is kept. Unset: every worker is kept.
+ */
+let restAfterMs = Infinity;
+export function restJobWorkers(ms) {
+  if (ms > 0) restAfterMs = ms;
+}
+function restWhenIdle(slot) {
+  if (slot.timer) { clearTimeout(slot.timer); slot.timer = 0; }
+  if (!Number.isFinite(restAfterMs) || !slot.worker || slot.pending.size || slot.held.size) return;
+  slot.timer = setTimeout(() => {
+    slot.timer = 0;
+    if (!slot.worker || slot.pending.size || slot.held.size) return;
+    slot.worker.terminate();
+    slot.worker = null;
+    jobsState.rested++;
+  }, restAfterMs);
 }
 let nextId = 1;
 
@@ -52,10 +74,39 @@ function synchronous(reason) {
 /** Stop using workers; every job still pending on one is rejected. */
 function fail(reason) {
   const pending = pool ? pool.workers.flatMap((w) => [...w.pending.values()]) : [];
-  if (pool) for (const w of pool.workers) w.worker.terminate();
+  if (pool) endAll();
   synchronous(reason);
   jobsState.failed.push(reason);
   for (const job of pending) job.reject(new Error(reason));
+}
+
+// A completed jump will never ask the workers holding this town's
+// ground for another job. Do not wait for their idle timers in a cached tab.
+export function retireJobWorkers() {
+  if (pool) endAll();
+}
+
+function endAll() {
+  for (const slot of pool.workers) { clearTimeout(slot.timer); slot.worker?.terminate(); slot.worker = null; }
+}
+
+/** Start the thread of one slot: at the pool's start, and again for a slot that was rested. */
+function wake(slot) {
+  const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module', name: `chicago4d-jobs-${slot.index}` });
+  slot.worker = worker;
+  worker.onmessage = ({ data: { id, result, error } }) => {
+    const job = slot.pending.get(id);
+    if (!job) return;
+    slot.pending.delete(id);
+    restWhenIdle(slot);
+    if (error) job.reject(new Error(error));
+    else { jobsState.ran.worker++; job.resolve(result); }
+  };
+  // A module worker that cannot load (no module workers, a 404) reports here.
+  worker.onerror = (event) => {
+    event.preventDefault?.();
+    fail(`worker ${slot.index} failed: ${event.message || 'did not start'}`);
+  };
 }
 
 function start() {
@@ -64,28 +115,15 @@ function start() {
   if (killSwitch()) { synchronous('?jobs=0'); return pool; }
   const cores = Number(globalThis.navigator?.hardwareConcurrency) || 2;
   const size = Math.max(1, Math.min(cores - 1, 4, workerLimit));
-  const url = new URL('./worker.js', import.meta.url);
   try {
     pool = { workers: [] };
-    for (let i = 0; i < size; i++) {
-      const worker = new Worker(url, { type: 'module', name: `chicago4d-jobs-${i}` });
-      const slot = { worker, pending: new Map() };
-      worker.onmessage = ({ data: { id, result, error } }) => {
-        const job = slot.pending.get(id);
-        if (!job) return;
-        slot.pending.delete(id);
-        if (error) job.reject(new Error(error));
-        else { jobsState.ran.worker++; job.resolve(result); }
-      };
-      // A module worker that cannot load (no module workers, a 404) reports here.
-      worker.onerror = (event) => {
-        event.preventDefault?.();
-        fail(`worker ${i} failed: ${event.message || 'did not start'}`);
-      };
+    for (let index = 0; index < size; index++) {
+      const slot = { index, worker: null, pending: new Map(), held: new Set(), timer: 0 };
       pool.workers.push(slot);
+      wake(slot);
     }
   } catch (err) {
-    if (pool) for (const w of pool.workers) w.worker.terminate();
+    if (pool) endAll();
     synchronous(`workers would not start: ${err?.message ?? err}`);
     return pool;
   }
@@ -122,7 +160,9 @@ function post(slot, kind, payload, transfer = []) {
   const id = nextId++;
   return new Promise((resolve, reject) => {
     slot.pending.set(id, { resolve, reject });
+    if (kind === 'dropGround') slot.held.delete(payload.key);
     try {
+      if (!slot.worker) wake(slot);
       slot.worker.postMessage({ id, kind, payload }, transfer);
     } catch (err) {
       slot.pending.delete(id);
@@ -146,6 +186,7 @@ export function holdOnWorker(kind, payload) {
   const p = start();
   if (!p) { runSync(kind, payload); return null; }
   const at = p.workers.length - 1;
+  p.workers[at].held.add(payload.key);
   post(p.workers[at], kind, payload).catch(() => {});
   return at;
 }

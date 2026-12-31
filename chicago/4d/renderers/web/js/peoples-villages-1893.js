@@ -96,12 +96,43 @@ const signUv=(i)=>{ const v0=1-(i+1)/SIGNS.length+.004,v1=1-i/SIGNS.length-.004;
 /* -------------------------------------------------------------------------- */
 
 /** A ring-built solid of revolution about the local z axis at (x,y): rings [[z,r,tint],...]. */
-function lathe(K,x,y,z0,rings,sides=8,phase=0) {
+function lathe(K,x,y,z0,rings,sides=8,phase=0,uv=null) {
   const at=(z,r,i)=>{ const a=phase+i/sides*Math.PI*2; return K.pos(x+Math.cos(a)*r,y+Math.sin(a)*r,z0+z); };
   for(let k=0;k+1<rings.length;k++) {
     const [za,ra,ta]=rings[k],[zb,rb]=rings[k+1];
-    for(let i=0;i<sides;i++) K.quad(at(za,ra,i),at(za,ra,i+1),at(zb,rb,i+1),at(zb,rb,i),tint(ta,.92+.12*hash(k,i,x)));
+    for(let i=0;i<sides;i++) K.quad(at(za,ra,i),at(za,ra,i+1),at(zb,rb,i+1),at(zb,rb,i),tint(ta,.92+.12*hash(k,i,x)),
+      uv?[uv(i/sides,za),uv((i+1)/sides,za),uv((i+1)/sides,zb),uv(i/sides,zb)]:undefined);
   }
+}
+
+/** Birch bark, for the wigwams (T-4576): the pale sheet with its dark lenticels lying across it,
+ * the peeled and weathered patches, and here and there a seam sewn down a sheet's edge. It tiles;
+ * the sheets' own tones and their laps stay the builder's (wigwam). The wigwams were coursed as
+ * shingles by the photographed surfaces, which read as stone; a mapped piece is left alone. */
+function barkSkin(light) {
+  if(typeof document==='undefined') return null;
+  const S=light?256:512, u=S/512, cv=document.createElement('canvas'); cv.width=cv.height=S;
+  const g=cv.getContext('2d');
+  g.fillStyle='#f1ece2'; g.fillRect(0,0,S,S);
+  for(let j=0;j<46;j++) { // peeled and weathered patches
+    const x=hash(j,1)*S, y=hash(j,2)*S, w=(20+90*hash(j,3))*u, h=(8+34*hash(j,4))*u;
+    g.fillStyle=hash(j,5)<.5?`rgba(255,252,244,${.25+.3*hash(j,6)})`:`rgba(150,128,100,${.1+.16*hash(j,6)})`;
+    for(const dx of [-S,0,S]) for(const dy of [-S,0,S]) { g.beginPath(); g.ellipse(x+dx,y+dy,w,h,0,0,Math.PI*2); g.fill(); }
+  }
+  for(let j=0;j<(light?260:520);j++) { // lenticels
+    const x=hash(j,11)*S, y=hash(j,12)*S, len=(5+34*hash(j,13)*hash(j,14))*u, w=(1+1.5*hash(j,15))*u;
+    g.fillStyle=`rgba(58,42,28,${.25+.45*hash(j,16)})`;
+    for(const dx of [-S,0]) g.fillRect(x+dx,y,len,w);
+  }
+  for(let j=0;j<3;j++) { // a sewn edge
+    const x=(60+hash(j,21)*392)*u, y0=hash(j,22)*S, len=(120+160*hash(j,23))*u;
+    g.fillStyle='rgba(70,52,36,.55)'; g.fillRect(x,y0,1.5*u,len);
+    g.fillStyle='rgba(40,30,22,.7)';
+    for(let y=y0;y<y0+len;y+=9*u) g.fillRect(x-3*u,y,7.5*u,1.5*u);
+  }
+  const map=paintedOnce(new THREE.CanvasTexture(cv));
+  map.colorSpace=THREE.SRGBColorSpace; map.anisotropy=4; map.wrapS=map.wrapT=THREE.RepeatWrapping;
+  return map;
 }
 
 /** A Penobscot wigwam: a cone of birch-bark sheets on poles that stand out above it. */
@@ -109,7 +140,7 @@ function wigwam(K,r,h,v) {
   const sides=14, bark=[0xb3a48a,0xa39377,0xbfb197], band=0x4a3d30;
   const rings=[];
   for(let k=0;k<=6;k++) { const z=h*k/6, rr=r*(1-k/6*.94); rings.push([z,rr,k%2?bark[(v+k)%3]:bark[(v+k+1)%3]]); }
-  lathe(K,0,0,0,rings,sides,hash(v)*.4);
+  lathe(K,0,0,0,rings,sides,hash(v)*.4,(a,z)=>[a*5+v*.37,z/1.4+v*.23]);
   // The dark seams where the sheets lap.
   for(const k of [1,2,3,4]) { const z=h*k/6+.03, rr=r*(1-k/6*.94)+.02;
     for(let i=0;i<sides;i++) { const a0=i/sides*Math.PI*2+hash(v)*.4,a1=(i+1)/sides*Math.PI*2+hash(v)*.4;
@@ -122,45 +153,183 @@ function wigwam(K,r,h,v) {
     K.bar([Math.cos(a)*r*.1,Math.sin(a)*r*.1,h*.92],[-Math.cos(a)*.55,-Math.sin(a)*.55,h+.95],.07,0x5b4632); }
 }
 
-/** A canoe: a hull from stem to stern, sheer swept up at the ends. */
-function canoe(K,len,beam,depth,hullTint,insideTint,ends=.5) {
-  const n=10, sec=[];
+/** A canoe: a hull from stem to stern, sheer swept up at the ends.
+ * T-4576: the hull was a V of one flat board a side on a flat floor; its section is now the
+ * round of a hollowed log or a bark skin on ribs (five strakes a side, two on phones), with a
+ * gunwale's thickness between the outside and the inside. The same length, beam, depth and sheer. */
+function canoe(K,len,beam,depth,hullTint,insideTint,ends=.5,light=false) {
+  const n=light?10:18, m=light?2:5, sec=[];
   for(let i=0;i<=n;i++) {
     const t=i/n, x=(t-.5)*len, w=beam/2*Math.pow(Math.sin(Math.PI*t),.7), lift=ends*Math.pow(Math.abs(2*t-1),3);
     sec.push({x,w,top:depth+lift,bot:.04+lift*.6});
   }
+  // The half-section, gunwale (j=0) to keel (j=m): full in the bilge, fair into the keel.
+  const half=(q,j,s,inset=0)=>{ const u=j/m, y=q.w*Math.pow(1-Math.pow(u,2.2),1/2.2);
+    return K.pos(q.x,s*Math.max(0,y-inset*(1-u)),q.top-(q.top-q.bot)*Math.pow(u,1.25)+inset*u*1.4); };
   for(let i=0;i<n;i++) {
     const a=sec[i],b=sec[i+1];
     for(const s of [1,-1]) {
-      K.quad(K.pos(a.x,s*a.w,a.top),K.pos(b.x,s*b.w,b.top),K.pos(b.x,s*b.w*.55,b.bot),K.pos(a.x,s*a.w*.55,a.bot),hullTint);
-      K.quad(K.pos(a.x,s*a.w*.94,a.top-.02),K.pos(b.x,s*b.w*.94,b.top-.02),K.pos(b.x,0,b.bot+.06),K.pos(a.x,0,a.bot+.06),insideTint);
+      for(let j=0;j<m;j++) {
+        const out=tint(hullTint,(j===m-1?.82:1)*(.95+.1*hash(i,j,len))), ins=tint(insideTint,.9+.14*hash(j,i,beam));
+        const q=[half(a,j,s),half(b,j,s),half(b,j+1,s),half(a,j+1,s)], r=[half(a,j,s,.045),half(b,j,s,.045),half(b,j+1,s,.045),half(a,j+1,s,.045)];
+        if(s>0) { K.quad(q[0],q[1],q[2],q[3],out); K.quad(r[1],r[0],r[3],r[2],ins); }
+        else { K.quad(q[1],q[0],q[3],q[2],out); K.quad(r[0],r[1],r[2],r[3],ins); }
+      }
+      K.quad(half(a,0,s),half(b,0,s),half(b,0,s,.045),half(a,0,s,.045),tint(insideTint,1.12)); // the gunwale
     }
-    K.quad(K.pos(a.x,a.w*.55,a.bot),K.pos(b.x,b.w*.55,b.bot),K.pos(b.x,-b.w*.55,b.bot),K.pos(a.x,-a.w*.55,a.bot),tint(hullTint,.8));
   }
 }
 
+/** A hull is one smooth skin (a hollowed log, a sheet of bark): the photographed surfaces
+ * (fair-photo-1893.js) take it as their carved family, a faint wander and no courses, where the
+ * wood family laid shingle courses on every face that looks up (T-4576). */
+function smoothHull(g) {
+  g.setAttribute('aFairFamily',new THREE.BufferAttribute(new Uint8Array(g.attributes.position.count).fill(11),1));
+  return g;
+}
+
 /** A carved pole: stacked figures as swellings of the trunk in weathered cedar and paint; the
- * carving itself is not drawn (see the card). Two poles carry spread wings at the top. */
+ * carving itself is not drawn (see the card). Two poles carry spread wings at the top.
+ *
+ * T-4576: each was eight flat sides of beads in solid bands. It is now one tapering cedar log,
+ * turned round (20 sides, 10 on phones), the figures soft swellings of it and its top a worn
+ * end, wearing a painted skin (poleSkin): straight grain, the long checks a cedar log opens as
+ * it dries, the grey of weather at the top and the damp at the foot, and the same bands of paint
+ * in the same places, now worn off along the grain. Form and surface only: no crest is drawn. */
 const POLE_PAINT=[0x1d1916,0x8b2c20,0x2f5f5b,0xd8cfbc];
-function pole(K,h,r,v,wings) {
-  const cedar=0x8a6f55, rings=[[0,r*1.05,cedar]];
+const POLE_CEDAR=0x8a6f55, POLE_COLS=8, POLE_SPAN=14.4, POLE_BARE=5, POLE_PALE=6;
+/** The stacked figures of pole `v`, foot to top: where each stands, how far it swells and what
+ * paint its middle carries (null: bare cedar). The same numbers the 2026-12 poles drew. */
+export function poleFigures(h,r,v) {
+  const out=[];
   let z=0, k=0;
   while(z<h-.3) {
-    const seg=Math.min(h-z,1.3+hash(v,k)*1.1), bulge=r*(1.08+.28*hash(k,v,3)), waist=r*(.86+.08*hash(v,k,5));
-    const paint=hash(v,k,7)<.55?cedar:POLE_PAINT[Math.floor(hash(k,v,9)*POLE_PAINT.length)];
-    rings.push([z+seg*.25,bulge,paint],[z+seg*.7,bulge*.97,cedar],[z+seg,waist,cedar]);
+    const seg=Math.min(h-z,1.3+hash(v,k)*1.1);
+    out.push({z,seg,swell:.03+.07*hash(k,v,3),
+      paint:hash(v,k,7)<.55?null:POLE_PAINT[Math.floor(hash(k,v,9)*POLE_PAINT.length)]});
     z+=seg; k++;
   }
-  rings.push([h,r*.7,cedar],[h+.12,r*.3,cedar]);
-  lathe(K,0,0,0,rings,8,hash(v)*.5);
+  return out;
+}
+const smooth=(a,b,t)=>{ const u=Math.max(0,Math.min(1,(t-a)/(b-a))); return u*u*(3-2*u); };
+/** The log's radius at height z: a butt that tapers to the top, each figure a soft swelling
+ * between two shallow waists, the top end worn round. */
+export function poleRadius(h,r,figures,z) {
+  const f=figures.find(q=>z<q.z+q.seg)??figures.at(-1), t=Math.max(0,Math.min(1,(z-f.z)/f.seg));
+  const body=r*(1.07-.2*z/h)*(.965+f.swell*smooth(0,.25,t)*(1-smooth(.7,1,t)));
+  const worn=Math.max(0,(z-(h-.16))/.16);
+  return body*Math.sqrt(Math.max(.2,1-.62*worn*worn));
+}
+/** The poles' skin: one column of the sheet for each pole (its foot at the bottom, POLE_SPAN m
+ * to the sheet's height), one of bare cedar and one of pale grain for the painted wings. `bump`
+ * is the same grain and checks as heights, for the light to catch (full detail only). */
+function poleSkin(poles,light) {
+  if(typeof document==='undefined') return null;
+  // 256 px round a log and 1024 up the sheet at full detail: about a centimetre a pixel.
+  const H=light?512:1024, Wd=H*2, cw=Wd/POLE_COLS, ux=cw/256, uy=H/1024;
+  const mk=(w,h)=>{ const cv=document.createElement('canvas'); cv.width=w; cv.height=h; return cv; };
+  const cv=mk(Wd,H), g=cv.getContext('2d'), bv=light?null:mk(Wd/2,H/2), b=bv?.getContext('2d');
+  const mixHex=(c,d,t,k=1)=>'#'+new THREE.Color(c).lerp(new THREE.Color(d),t).multiplyScalar(k).getHexString();
+  if(b) { b.scale(.5,.5); b.fillStyle='rgb(150,150,150)'; b.fillRect(0,0,Wd,H); }
+  const silver=0xa39c90;
+  for(let c=0;c<POLE_COLS;c++) {
+    const x0=c*cw, P=poles[c], pale=c===POLE_PALE, base=pale?0xd9d2c4:POLE_CEDAR;
+    const rnd=(...v)=>hash(c+1,...v);
+    // The wood itself: narrow strips of a slightly different tone each, some gone grey.
+    const strip=3*ux, strips=Math.ceil(cw/strip);
+    for(let i=0;i<strips;i++) {
+      g.fillStyle=mixHex(base,silver,pale?0:.4*rnd(i,1)*rnd(i,5),.9+.2*rnd(i,2));
+      g.fillRect(x0+i*strip,0,strip+.5,H);
+    }
+    // The bands of paint, ragged at their edges and worn off along the grain.
+    if(P) for(const [k,f] of poleFigures(P.h,P.r,P.v).entries()) {
+      if(f.paint==null) continue;
+      const yb=H-(f.z+f.seg*.25)/POLE_SPAN*H, yt=H-(f.z+f.seg*.7)/POLE_SPAN*H;
+      // the band's own ragged outline first, then the tone of each strip inside it
+      g.fillStyle=mixHex(f.paint,POLE_CEDAR,.16);
+      g.beginPath(); g.moveTo(x0,yt);
+      for(let i=0;i<=strips;i++) g.lineTo(x0+i*strip,yt+(rnd(k,i%strips,3)-.5)*9*uy);
+      for(let i=strips;i>=0;i--) g.lineTo(x0+i*strip,yb+(rnd(k,i%strips,4)-.5)*11*uy);
+      g.closePath(); g.fill();
+      for(let i=0;i<strips;i++) {
+        g.fillStyle=mixHex(f.paint,POLE_CEDAR,.1+.12*rnd(k,i,6),.95+.1*rnd(k,i,8));
+        g.fillRect(x0+i*strip,yt+5*uy,strip+.5,yb-yt-11*uy);
+      }
+      const flakes=Math.round((yb-yt)/uy*256/150);
+      for(let j=0;j<flakes;j++) {
+        // slivers gone along the grain, more toward the band's edges where the weather gets under it
+        const e=rnd(k,j,11), edge=rnd(k,j,12)<.5?e*e*.5:1-e*e*.5, len=(8+62*rnd(k,j,13)*rnd(k,j,14))*uy;
+        const x=x0+(3+rnd(k,j,18)*250)*ux, y=yt+(yb-yt)*edge, w=(1.2+2.6*rnd(k,j,19))*ux;
+        g.fillStyle=mixHex(POLE_CEDAR,silver,.3*rnd(k,j,15),.85+.3*rnd(k,j,16));
+        g.globalAlpha=.55+.4*rnd(k,j,17);
+        g.beginPath(); g.moveTo(x,y-len/2); g.quadraticCurveTo(x+w,y,x,y+len/2); g.quadraticCurveTo(x-w,y,x,y-len/2); g.fill();
+      }
+      g.globalAlpha=1;
+    }
+    // Straight grain, dark and light.
+    for(let j=0;j<(light?260:520);j++) {
+      const x=x0+rnd(j,21)*(cw-2*ux), y=rnd(j,22)*H, len=(30+280*rnd(j,23))*uy, w=ux*(1+rnd(j,26)), dark=rnd(j,24)<.62, a=dark?.06+.15*rnd(j,25):.05+.1*rnd(j,25);
+      g.fillStyle=dark?`rgba(38,26,17,${a})`:`rgba(238,224,198,${a})`;
+      g.fillRect(x,y-len/2,w,len);
+      if(b) { b.fillStyle=dark?`rgba(70,70,70,${a*1.6})`:`rgba(225,225,225,${a*1.6})`; b.fillRect(x,y-len/2,w,len); }
+    }
+    // The checks: long cracks down the grain, each a dark line with a lit lip.
+    if(!pale) for(let j=0;j<(light?8:15);j++) {
+      let x=x0+(6+rnd(j,31)*244)*ux, y=rnd(j,32)*H;
+      const n=Math.round(3+16*rnd(j,33)*rnd(j,34)), w=(1.6+1.6*rnd(j,35))*ux, step=18*uy;
+      for(let i=0;i<n;i++) {
+        const taper=Math.sin(Math.PI*(i+.5)/n);
+        g.fillStyle=`rgba(24,16,11,${.3+.5*taper})`; g.fillRect(x,y,w*(.5+.6*taper),step+uy);
+        g.fillStyle='rgba(250,236,210,.14)'; g.fillRect(x+w*(.5+.6*taper),y,ux,step+uy);
+        if(b) { b.fillStyle=`rgba(20,20,20,${.4+.55*taper})`; b.fillRect(x,y,w*(.5+.6*taper)+ux,step+uy); }
+        y+=step; x+=(rnd(j,i,36)-.5)*2.4*ux;
+      }
+    }
+    // Weather: grey toward the top of the log, dark and damp at its foot.
+    if(P) {
+      const top=H-P.h/POLE_SPAN*H, wash=g.createLinearGradient(0,top,0,top+H*.3);
+      wash.addColorStop(0,'rgba(176,170,158,.42)'); wash.addColorStop(1,'rgba(176,170,158,0)');
+      g.fillStyle=wash; g.fillRect(x0,0,cw,top+H*.3);
+      const damp=g.createLinearGradient(0,H,0,H-70*uy);
+      damp.addColorStop(0,'rgba(30,24,18,.6)'); damp.addColorStop(1,'rgba(30,24,18,0)');
+      g.fillStyle=damp; g.fillRect(x0,H-70*uy,cw,70*uy);
+    }
+  }
+  const tex=(canvas,srgb)=>{ const t=paintedOnce(new THREE.CanvasTexture(canvas)); if(srgb) t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; return t; };
+  return {map:tex(cv,true),bump:bv?tex(bv,false):null};
+}
+const poleUv=(col,u,z)=>[(col+.02+.96*u)/POLE_COLS,z/POLE_SPAN];
+function pole(K,h,r,v,wings,col,light) {
+  const figures=poleFigures(h,r,v), sides=light?10:20, step=light?.5:.2, n=Math.ceil((h-.16)/step);
+  const zs=[]; for(let k=0;k<=n;k++) zs.push((h-.16)*k/n);
+  zs.push(...(light?[h]:[h-.11,h-.06,h-.025,h]));
+  // The seam of the skin is at the back, away from the pond.
+  const at=(z,i)=>{ const a=-Math.PI/2+i/sides*Math.PI*2, rr=poleRadius(h,r,figures,z); return K.pos(Math.cos(a)*rr,Math.sin(a)*rr,z); };
+  for(let k=0;k+1<zs.length;k++) {
+    const za=zs[k], zb=zs[k+1];
+    for(let i=0;i<sides;i++) K.quad(at(za,i),at(za,i+1),at(zb,i+1),at(zb,i),0xffffff,
+      [poleUv(col,i/sides,za),poleUv(col,(i+1)/sides,za),poleUv(col,(i+1)/sides,zb),poleUv(col,i/sides,zb)]);
+  }
+  // The log's worn end, closed.
+  { const tip=K.pos(0,0,h+.03), uv=poleUv(col,.5,h-.05);
+    for(let i=0;i<sides;i++) K.quad(at(h,i),at(h,i+1),tip,tip,0xd8d2c8,[uv,uv,uv,uv]); }
   if(wings) { const span=r*6.5, zz=h-.9;
-    // Each wing: weathered cedar tapering from the body to a raised tip, a painted bar along it
-    // and a dark tip; drawn from both sides.
-    for(const s of [-1,1]) for(const y of [.05,-.05]) {
-      const q=(a,b,c,d,t)=>y>0?K.quad(a,b,c,d,t):K.quad(d,c,b,a,t);
-      q(K.pos(0,y,zz-.2),K.pos(s*span*.82,y,zz+.25),K.pos(s*span*.82,y,zz+.6),K.pos(0,y,zz+.85),cedar);
-      q(K.pos(s*span*.82,y,zz+.25),K.pos(s*span,y,zz+.5),K.pos(s*span,y,zz+.66),K.pos(s*span*.82,y,zz+.6),POLE_PAINT[0]);
-      q(K.pos(s*span*.12,y*1.4,zz+.1),K.pos(s*span*.72,y*1.4,zz+.36),K.pos(s*span*.72,y*1.4,zz+.48),K.pos(s*span*.12,y*1.4,zz+.42),POLE_PAINT[1]);
+    // Each wing: a weathered cedar board tapering from the body to a raised tip, a painted bar
+    // along it and a dark tip; drawn from both sides and closed along its edges.
+    // the boards' grain runs along them
+    const grain=(c,x,z)=>[(c+.1+.5*(z-zz+.3)/1.3)/POLE_COLS,.2+(x+span)/POLE_SPAN];
+    for(const s of [-1,1]) {
+      const face=(y,p,tint,c)=>{ const q=p.map(([x,z])=>K.pos(s*x,y,z)), uv=p.map(([x,z])=>grain(c,s*x,z));
+        if(y>0) K.quad(q[0],q[1],q[2],q[3],tint,uv); else K.quad(q[3],q[2],q[1],q[0],tint,[uv[3],uv[2],uv[1],uv[0]]); };
+      const board=[[0,zz-.2],[span*.82,zz+.25],[span*.82,zz+.6],[0,zz+.85]], tip=[[span*.82,zz+.25],[span,zz+.5],[span,zz+.66],[span*.82,zz+.6]];
+      const bar=[[span*.12,zz+.1],[span*.72,zz+.36],[span*.72,zz+.48],[span*.12,zz+.42]];
+      for(const y of [.05,-.05]) {
+        face(y,board,0xffffff,POLE_BARE); face(y,tip,POLE_PAINT[0],POLE_PALE); face(y*1.4,bar,POLE_PAINT[1],POLE_PALE);
+      }
+      const rim=[board[0],board[1],tip[1],tip[2],board[2],board[3]];
+      for(let i=0;i+1<rim.length;i++) { const [xa,za]=rim[i],[xb,zb]=rim[i+1], dark=i===1||i===2||i===3;
+        K.quad(K.pos(s*xa,.05,za),K.pos(s*xb,.05,zb),K.pos(s*xb,-.05,zb),K.pos(s*xa,-.05,za),dark?POLE_PAINT[0]:0xe6e0d6,
+          [grain(dark?POLE_PALE:POLE_BARE,s*xa,za),grain(dark?POLE_PALE:POLE_BARE,s*xb,zb),grain(dark?POLE_PALE:POLE_BARE,s*xb,zb),grain(dark?POLE_PALE:POLE_BARE,s*xa,za)]); }
     }
   }
 }
@@ -171,14 +340,15 @@ function planks(K,x0,y0,x1,y1,z0,top,w,base,v,skip) {
   for(let i=0;i<n;i++) {
     const t0=i/n,t1=(i+1)/n, xa=x0+(x1-x0)*t0,ya=y0+(y1-y0)*t0,xb=x0+(x1-x0)*t1,yb=y0+(y1-y0)*t1;
     if(skip?.((t0+t1)/2)) continue;
-    K.wall(xa,ya,xb,yb,z0,Math.min(top((t0+t1)/2)),tint(base,.84+.24*hash(v,i)));
+    // T-4576: a plank's top is cut to the rake it meets (it was square, a saw-tooth under the roof)
+    K.quad(K.pos(xa,ya,z0),K.pos(xb,yb,z0),K.pos(xb,yb,top(t1)),K.pos(xa,ya,top(t0)),tint(base,.84+.24*hash(v,i)));
   }
 }
 
 /** The Kwakwaka'wakw house: a big cedar-plank house under a low gabled roof of wide boards, its
  * gable end the front, an oval doorway at the middle and the smoke-hole boards on the ridge. */
 function bigHouse(K,w,d,v) {
-  const eave=3.1, rise=1.9, cedar=0xa39582, roof=0x7d766a, dark=0x1c1712;
+  const eave=HOUSE_EAVE, rise=HOUSE_RISE, cedar=0xa39582, roof=0x7d766a, dark=0x1c1712;
   const front=d/2;
   const gableTop=(t)=>eave+rise*(1-Math.abs(2*t-1));
   const door=(t)=>Math.abs(t-.5)<.06;
@@ -191,10 +361,28 @@ function bigHouse(K,w,d,v) {
   planks(K,w/2,-front,w/2,front,0,()=>eave,.55,cedar,v+9);
   // The corner and ridge posts that carry the frame.
   for(const [x,y] of [[-w/2,front],[w/2,front],[-w/2,-front],[w/2,-front]]) K.block(x*.99,y*.99,0,.45,.45,eave+.15,tint(cedar,.78));
-  K.gable(0,0,eave,w,d,rise,roof,.35);
   // The movable roof boards over the smoke hole.
-  K.block(0,0,eave+rise-.02,2.6,3.2,.14,tint(roof,.85));
+  K.block(0,0,eave+rise+.03,2.6,3.2,.14,tint(roof,.85));
   K.block(0,front+.35,0,w+.4,.7,.18,tint(cedar,.7)); // the plank platform before the front
+}
+
+/** The big house's roof (T-4576): the wide boards the header names, laid from the ridge down to
+ * the eaves, every other one a cover board lying on its neighbours' edges. It was two flat grey
+ * slopes, which the photographed surfaces (fair-photo-1893.js) coursed as shingles; as its own
+ * piece it is marked boards on every face. The same planes, overhang and colour as before. */
+const HOUSE_EAVE=3.1, HOUSE_RISE=1.9;
+function plankRoof(K,w,d,v,light) {
+  const over=.35, Wd=w/2+over, D=d/2+over, roof=0x7d766a, n=Math.round(2*D/.44), bw=2*D/n;
+  for(const s of [-1,1]) for(let j=0;j<n;j++) {
+    const y0=-D+j*bw, y1=y0+bw, up=j%2?.04:0, lap=j%2?.05:0, c=tint(roof,.84+.26*hash(v,j,s));
+    const P=(y,x,lift)=>K.pos(s*x,y,HOUSE_EAVE+HOUSE_RISE*(1-x/Wd)+lift);
+    const q=[P(y0-lap,Wd,up),P(y1+lap,Wd,up),P(y1+lap,0,up),P(y0-lap,0,up)];
+    if(s>0) K.quad(q[0],q[1],q[2],q[3],c); else K.quad(q[1],q[0],q[3],q[2],c);
+    if(!up||light) continue;
+    // a cover board's two edges and its butt at the eave
+    for(const y of [y0-lap,y1+lap]) K.quad(P(y,Wd,0),P(y,Wd,up),P(y,0,up),P(y,0,0),tint(c,.6));
+    K.quad(P(y0-lap,Wd,0),P(y1+lap,Wd,0),P(y1+lap,Wd,up),P(y0-lap,Wd,up),tint(c,.7));
+  }
 }
 
 /** A bark house: low walls of large bark sheets on a pole frame, a gabled bark roof. */
@@ -281,19 +469,27 @@ export async function peoplesVillages1893(ground,confidence,detail,{level=0.193}
     const K=kit(), S=SITES.house, [w,d]=S.foot, foot=box(S.at,S.face,w,d), h=lowest(foot);
     frameAt(K,S.at,S.face,h);
     bigHouse(K,w,d,3);
+    // T-4576: the poles share one painted skin of weathered cedar (poleSkin), a column each.
+    const skin=poleSkin(SITES.poles.map(([,,ph,r],i)=>({h:ph,r,v:i+11})),light);
+    const poleMat=material(confidence,{roughness:.94,...(skin?{map:skin.map}:{}),...(skin?.bump?{bumpMap:skin.bump,bumpScale:.012}:{})});
     for(const [i,[x,y,ph,r]] of SITES.poles.entries()) {
       const [e,n]=[S.at[0]+S.face[1]*x+S.face[0]*(d/2+y),S.at[1]-S.face[0]*x+S.face[1]*(d/2+y)];
       const P=kit(); frameAt(P,[e,n],S.face,ground(e,n)-.15);
-      pole(P,ph,r,i+11,i===1||i===2);
-      add(P.geometry(),material(confidence,{roughness:.92}),'pole:'+i,kwakRecord);
+      pole(P,ph,r,i+11,i===1||i===2,i,light);
+      add(P.geometry(true),poleMat,'pole:'+i,kwakRecord);
       footprints.push({id:'kwakwakawakw_village_1893:pole:'+i,pts:box([e,n],S.face,r*2.4,r*2.4),top:ground(e,n)+ph});
     }
     add(K.geometry(),material(confidence,{roughness:.93}),'kwakwakawakw-house',kwakRecord);
+    { const R=kit(); frameAt(R,S.at,S.face,h); plankRoof(R,w,d,3,light);
+      const g=R.geometry();
+      // boards on every face, slopes included (fair-photo-1893.js FAMILY.vehicle: its rule for a coach body)
+      g.setAttribute('aFairFamily',new THREE.BufferAttribute(new Uint8Array(g.attributes.position.count).fill(6),1));
+      add(g,material(confidence,{roughness:.95}),'kwakwakawakw-roof',kwakRecord); }
     footprints.push({id:'kwakwakawakw_village_1893:house',pts:foot,top:h+5});
     const C=kit(), c=SITES.dugout;
     C.frame(c.at[0],c.at[1],ground(...c.at)+.02,U[0],U[1]);
-    canoe(C,c.len,1.25,.62,0x1f1b18,0x7a4a30,.75);
-    add(C.geometry(),material(confidence),'dugout',kwakRecord);
+    canoe(C,c.len,1.25,.62,0x1f1b18,0x7a4a30,.75,light);
+    add(smoothHull(C.geometry()),material(confidence),'dugout',kwakRecord);
   }
 
   // --- The Penobscot wigwams and canoes, the Iroquois bark house.
@@ -311,11 +507,14 @@ export async function peoplesVillages1893(ground,confidence,detail,{level=0.193}
       wigwam(K,r,r*2.15,i);
       footprints.push({id:'penobscot_camp_1893:wigwam:'+i,pts:box(at,W,r*1.9,r*1.9),top:h+r*2.2});
     }
-    for(const [i,c] of SITES.birchCanoes.entries()) {
-      K.frame(c.at[0],c.at[1],ground(...c.at)+.02,U[0],U[1]);
-      canoe(K,c.len,.85,.34,0xd6c8a9,0xb99b72,.45);
+    // T-4576: the wigwams wear birch bark (barkSkin); the canoes are their own smooth piece.
+    const bark=barkSkin(light), B=kit();
+    for(const c of SITES.birchCanoes) {
+      B.frame(c.at[0],c.at[1],ground(...c.at)+.02,U[0],U[1]);
+      canoe(B,c.len,.85,.34,0xd6c8a9,0xb99b72,.45,light);
     }
-    add(K.geometry(),material(confidence,{roughness:.9}),'penobscot',penobscotRecord);
+    add(K.geometry(true),material(confidence,{roughness:.9,...(bark?{map:bark}:{})}),'penobscot',penobscotRecord);
+    add(smoothHull(B.geometry()),material(confidence,{roughness:.9}),'birch-canoes',penobscotRecord);
     // The Iroquois came at the end of June (fair-calendar-1893.js ON_VIEW).
     if(onView('iroquois_bark_house_1893')) {
       const B=kit(), S=SITES.iroquois, [w,d]=S.foot, foot=box(S.at,S.face,w,d), h=lowest(foot);

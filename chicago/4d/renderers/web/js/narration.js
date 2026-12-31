@@ -394,12 +394,44 @@ export const RESCUE_MS = 800;
  * voiced, or one whose answer cannot be had, offers no Listen key and plays nothing; its words
  * and its music go on as before.
  */
+// The five single-edition fair walks can be read on the visitor's device.
+// This never puts an unrecorded Jaunt in the recorded catalogue. Match the
+// exact text in the current language, never another tour or a school version.
+const FAIR_READINGS = new Map([
+  ['columbian-exposition-fairgrounds', '1893'], ['midway-meeting', '1893'],
+  ['congress-to-state', '1893_downtown'], ['century-of-progress-fairgrounds', '1933'],
+  ['flags-to-the-lagoon', '1933'],
+]);
+export function supportsDeviceReading(jaunt) {
+  return FAIR_READINGS.get(jaunt?.id) === String(jaunt?.scene);
+}
+async function installedReader(jaunt) {
+  if (!supportsDeviceReading(jaunt)) return null;
+  try {
+    const synth = globalThis.speechSynthesis;
+    if (!synth?.getVoices || !globalThis.SpeechSynthesisUtterance) return null;
+    if (!synth.getVoices().length && synth.addEventListener) {
+      await new Promise(resolve => {
+        const done = () => { clearTimeout(timer); synth.removeEventListener('voiceschanged', done); resolve(); };
+        const timer = setTimeout(done, 1200);
+        synth.addEventListener('voiceschanged', done);
+      });
+    }
+    const lang = (jaunt.lang || 'en').split('-')[0];
+    const voices = synth.getVoices().filter(v => v.localService === true && v.lang?.split(/[-_]/)[0].toLowerCase() === lang);
+    const voice = voices.find(v => v.default) ?? voices.find(v => v.lang === 'en-US') ?? voices[0];
+    return voice ? { synth, voice } : null;
+  } catch { return null; }
+}
+
 export function createNarration({ fetcher = globalThis.fetch?.bind(globalThis), base = AUDIO_BASE,
   speech = () => null, wake = async () => {}, duck = () => {}, media = () => new Audio(), narrator = () => DEFAULT_NARRATOR,
   subtle = globalThis.crypto?.subtle, onChange = () => {}, location = null, voiced = () => true,
-  doc = globalThis.document ?? null } = {}) {
+  deviceRetry = () => 'Tap Listen to retry device speech.', doc = globalThis.document ?? null } = {}) {
   let index = null, indexUrl = null, loading = null, failed = false;
   let el = null, routed = null, primed = false, playing = null, queued = null, at = null, error = null, starved = false;
+  let rate = 1, reading = null;
+  const device = new Map();
   let heard = false;               // the part `at` names has been played or queued once
   let paused = false;              // T-3671: the visitor paused the voice speaking (WCAG 1.4.2); it keeps its place
   let held = false;                // T-3922: the page went out of sight mid-voice; it keeps its place and goes on on return
@@ -437,7 +469,7 @@ export function createNarration({ fetcher = globalThis.fetch?.bind(globalThis), 
    *  for the same lookup (the flight to the start waits on it to know the opening's length). */
   function prepare(jaunt) {
     if (!jaunt?.id) return Promise.resolve();
-    const content = `${jaunt.content_version ?? ''}:${jaunt.stops?.length ?? 0}`;
+    const content = `${jaunt.content_version ?? ''}:${jaunt.stops?.length ?? 0}:${jaunt.lang ?? 'en'}`;
     const had = prepared.get(jaunt.id);
     if (had?.content === content) return had.done;
     const done = lookUp(jaunt);
@@ -445,11 +477,19 @@ export function createNarration({ fetcher = globalThis.fetch?.bind(globalThis), 
     return done;
   }
   async function lookUp(jaunt) {
-    const found = await readIndex();
-    if (!found) return;
     let own = false;
     try { own = (await voiced(jaunt)) === true; } catch { own = false; }
-    if (!own) return;   // T-3735: never another telling's voice
+    const found = own ? await readIndex() : null;
+    if (FAIR_READINGS.has(jaunt.id)) {
+      const local = await installedReader(jaunt);
+      for (const script of narrationScripts(jaunt)) {
+        const key = slot(jaunt, script.part, script.id);
+        keys.delete(key); device.delete(key);
+        if (local) device.set(key, { ...local, device: true, text: script.text, chars: script.text.length });
+      }
+      if (local && !found) changed();
+    }
+    if (!found) return;
     let any = false;
     for (const script of narrationScripts(jaunt)) {
       const words = { sha: await textKey(script.text, subtle), speaker: script.speaker };
@@ -457,9 +497,14 @@ export function createNarration({ fetcher = globalThis.fetch?.bind(globalThis), 
       keys.set(slot(jaunt, script.part, script.id), words);
       any ||= !!clipFor(found, words.sha, words.speaker, narrator());
     }
-    if (any) changed();
+    if (any || FAIR_READINGS.has(jaunt.id)) changed();
   }
-  const clipAt = key => { if (pending.has(key)) return null; const w = keys.get(key); return w ? clipFor(index, w.sha, w.speaker, narrator()) : null; };
+  const clipAt = key => {
+    if (pending.has(key)) return null;
+    const w = keys.get(key);
+    const clip = w && clipFor(index, w.sha, w.speaker, narrator());
+    return clip || (!retold.has(key) && device.get(key)) || null;
+  };
   /**
    * T-3735 (the owner, 2026-11-23: "when you switch tabs to an age that has its own recording,
    * it should start playing that recording"): a part of the jaunt being walked now shows the
@@ -481,7 +526,7 @@ export function createNarration({ fetcher = globalThis.fetch?.bind(globalThis), 
       let words = null;
       try {
         const source = from === false ? null : from?.jaunt?.id ? from : { jaunt, part, id };
-        if (source && await readIndex() && (await voiced(source.jaunt)) === true) {
+        if (source && (await voiced(source.jaunt)) === true && await readIndex()) {
           const script = narrationScripts(source.jaunt).find(s => s.part === source.part && s.id === source.id);
           if (script) words = { sha: await textKey(script.text, subtle), speaker: script.speaker };
         }
@@ -490,7 +535,7 @@ export function createNarration({ fetcher = globalThis.fetch?.bind(globalThis), 
       pending.delete(key);
       const before = keys.get(key)?.sha ?? null;
       if (words) keys.set(key, words); else keys.delete(key);
-      if ((words?.sha ?? null) !== before) {
+      if ((words?.sha ?? null) !== before || device.has(key)) {
         if (queued === key) queued = null;
         if (playing === key) stop();
         if (at === key) heard = false;
@@ -509,7 +554,7 @@ export function createNarration({ fetcher = globalThis.fetch?.bind(globalThis), 
     if (el) return el;
     const a = el = media(); a.preload = 'auto'; a.crossOrigin = 'anonymous';
     // T-3922: an element left behind on an old context (`route`) says nothing more.
-    const mine = fn => (...args) => { if (a === el) fn(...args); };
+    const mine = fn => (...args) => { if (a === el && !reading) fn(...args); };
     // T-3755: a stop's closing line ending leaves the stop's own voice the one heard to its end (the meter).
     a.addEventListener?.('ended', mine(() => { const was = playing; if (!follows(was)) ended = was; finish(true, was); }));
     a.addEventListener?.('error', mine(() => { if (playing) { error = 'Narration could not play.'; finish(false); } }));
@@ -568,12 +613,71 @@ export function createNarration({ fetcher = globalThis.fetch?.bind(globalThis), 
     }
     return true;
   }
+  // Device speech bypasses Web Audio. Use short sections to avoid long
+  // utterance stalls and resume at the current sentence on phones which
+  // cannot pause the native reader. A stale callback cannot start another.
+  function cancelReading() {
+    const r = reading; reading = null;
+    if (!r) return;
+    clearInterval(r.watch);
+    if (r.u) { r.u = null; try { r.c.synth.cancel(); } catch {} }
+  }
+  function readSentence(r) {
+    if (reading !== r || held || paused) return;
+    if (!speech()?.audible || hidden()) { stop(); return; }
+    if (r.offset >= r.c.text.length) {
+      const was = playing;
+      if (!follows(was)) ended = was;
+      cancelReading(); finish(true, was); return;
+    }
+    const rest = r.c.text.slice(r.offset);
+    const piece = rest.match(/^[\s\S]{1,210}?[.!?](?:\s+|$)/u)?.[0]
+      ?? (rest.length > 210 ? rest.match(/^[\s\S]{1,210}\s/u)?.[0] ?? rest.slice(0, 210) : rest);
+    try {
+      const u = r.u = new globalThis.SpeechSynthesisUtterance(piece);
+      u.voice = r.c.voice; u.lang = r.c.voice.lang;
+      u.volume = Math.min(1, Math.max(0, speech()?.volume ?? 1)); u.rate = rate;
+      u.onend = () => {
+        if (reading !== r || r.u !== u) return;
+        r.u = null; r.offset += piece.length;
+        readSentence(r);
+      };
+      u.onerror = () => {
+        if (reading !== r || r.u !== u) return;
+        r.u = null; error = deviceRetry();
+        cancelReading(); finish(false);
+      };
+      r.c.synth.speak(u);
+    } catch { cancelReading(); finish(false); }
+  }
+  function readLocally(key, c, offset = 0) {
+    if (!speech()?.audible || hidden()) return false;
+    if (key === opening) opening = null;
+    playing = key; queued = null; paused = held = false; error = null;
+    if (ended === key) ended = null;
+    const r = reading = { c, offset, u: null };
+    r.watch = setInterval(() => {
+      if (reading !== r || held || paused) return;
+      if (hidden()) hold();
+      else if (!speech()?.audible) stop();
+    }, 120);
+    duck(true); changed(); readSentence(r);
+    return reading === r;
+  }
+  function suspendReading() {
+    if (!reading?.u) return;
+    reading.u = null;
+    try { reading.c.synth.cancel(); } catch {}
+  }
   function start(key) {
-    const c = clipAt(key); if (!c || !route()) return false;
+    const c = clipAt(key); if (!c) return false;
+    if (c.device) return readLocally(key, c);
+    if (!route()) return false;
     if (key === opening) opening = null;
     const a = element(); queued = null; error = null;
     // A clip's file is named from the host's root, as the index's own path is (INDEX_PATH).
     a.src = new URL(c.file, new URL('../', indexUrl)).href;
+    a.playbackRate = rate;
     playing = key; paused = false; if (ended === key) ended = null; duck(true); changed();
     routed.heard = false;   // the ear has heard nothing of this clip yet (`voice()`)
     starved = false;
@@ -598,6 +702,7 @@ export function createNarration({ fetcher = globalThis.fetch?.bind(globalThis), 
     queued = null;
     if (!playing) return;
     playing = null; paused = false; held = false;
+    cancelReading();
     try { el.pause(); el.removeAttribute('src'); el.load?.(); } catch {}
     duck(false); changed();
   }
@@ -606,6 +711,7 @@ export function createNarration({ fetcher = globalThis.fetch?.bind(globalThis), 
   function hold() {
     if (!playing || paused || held) return;
     held = true;
+    suspendReading();
     try { el.pause(); } catch {}
     duck(false); changed();
   }
@@ -616,6 +722,12 @@ export function createNarration({ fetcher = globalThis.fetch?.bind(globalThis), 
    */
   function revive() {
     if (!playing) return false;
+    if (reading) {
+      if (hidden() || !speech()?.audible) return false;
+      paused = held = false;
+      if (!reading.u) { duck(true); readSentence(reading); changed(); }
+      return true;
+    }
     const key = playing, c = clipAt(key);
     const t = Number.isFinite(el?.currentTime) ? el.currentTime : 0;
     const swapped = moved();
@@ -630,6 +742,7 @@ export function createNarration({ fetcher = globalThis.fetch?.bind(globalThis), 
       }
       routed.heard = false;
     }
+    a.playbackRate = rate;
     paused = false; held = false; error = null; duck(true); changed();
     try {
       a.play()?.catch?.(e => {
@@ -643,6 +756,7 @@ export function createNarration({ fetcher = globalThis.fetch?.bind(globalThis), 
   }
   /** The voice is really being heard: playing, not held or paused, on the running context sound uses. */
   function sounding() {
+    if (reading) return !!reading.u && !held && !paused;
     if (!playing || paused || held || !el || el.paused || moved()) return false;
     const state = routed?.ctx?.state;
     return !state || state === 'running';
@@ -661,6 +775,7 @@ export function createNarration({ fetcher = globalThis.fetch?.bind(globalThis), 
    *  mouth moves (`voice()` reads a paused element as silence). */
   function pause() {
     if (!playing || paused || justRescued()) return false;
+    suspendReading();
     try { el.pause(); } catch {}
     paused = true; duck(false); changed(); return true;
   }
@@ -670,6 +785,23 @@ export function createNarration({ fetcher = globalThis.fetch?.bind(globalThis), 
   }
   return {
     prepare, clip, prime, retell,
+    // A queued fair walk may have only some recordings. Check every part against the
+    // index used for playback, without starting playback or asking for a device voice.
+    async recorded(jaunt) {
+      if (!supportsDeviceReading(jaunt) || !(await voiced(jaunt))) return false;
+      const found = await readIndex();
+      if (!found) return false;
+      const clips = await Promise.all(narrationScripts(jaunt).map(async s =>
+        clipFor(found, await textKey(s.text, subtle), s.speaker, narrator())));
+      return clips.length > 0 && clips.every(Boolean);
+    },
+    get rate() { return rate; },
+    setRate(value) {
+      if (![.75, 1, 1.25, 1.5].includes(value) || rate === value) return;
+      rate = value;
+      if (reading?.u) { suspendReading(); readSentence(reading); }
+      else if (el) el.playbackRate = rate;
+    },
     get state() { return { index: index ? Object.keys(index.clips).length : failed ? 'unavailable' : 'pending', playing, paused, held, sounding: sounding(), queued, at, error, primed }; },
     pause, resume,
     /** T-3922: sound moved to a new context inside a tap (gesture-gate.js `onRenew`): a voice
@@ -679,13 +811,14 @@ export function createNarration({ fetcher = globalThis.fetch?.bind(globalThis), 
     speaking: jaunt => !!playing && !!jaunt?.id && playing.startsWith(`${jaunt.id}:`),
     get paused() { return !!playing && (paused || held); },
     /** T-3753: a voice started and not yet sounding (its file still arriving, or stalled): Listen spins. */
-    get buffering() { return !!playing && !paused && !!el && (starved || (Number.isFinite(el.readyState) && el.readyState < 3)); },
+    get buffering() { return !reading && !!playing && !paused && !!el && (starved || (Number.isFinite(el.readyState) && el.readyState < 3)); },
     on(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     isPlaying: (jaunt, part, id) => playing === slot(jaunt, part, id),
     /** The owner, 2026-11-16: how far this part's voice has spoken, for the stop's meter:
      *  { t, d } seconds while it plays, { done: true } once it has played to its end, else null. */
     position(jaunt, part, id) {
       const key = slot(jaunt, part, id);
+      if (playing === key && reading) return { t: reading.offset / (15 * rate), d: reading.c.chars / (15 * rate) };
       if (playing === key && el) {
         const d = Number.isFinite(el.duration) && el.duration > 0 ? el.duration : clipSeconds(clipAt(key));
         return { t: el.currentTime || 0, d };
@@ -698,7 +831,8 @@ export function createNarration({ fetcher = globalThis.fetch?.bind(globalThis), 
      *  for its words), in seconds; null when nothing would be heard. */
     seconds(jaunt, part, id) {
       const c = clip(jaunt, part, id);
-      return c && speech()?.audible ? clipSeconds(c) : null;
+      const seconds = c && speech()?.audible ? clipSeconds(c) : null;
+      return seconds == null ? null : seconds / rate;
     },
     /**
      * T-3553: who is speaking now, and how loud: { speaker, level } while a clip sounds, else
@@ -710,7 +844,7 @@ export function createNarration({ fetcher = globalThis.fetch?.bind(globalThis), 
      * nobody's voice until it sounds again.
      */
     voice() {
-      if (!playing || el?.paused || starved) return null;
+      if (reading || !playing || el?.paused || starved) return null;
       const speaker = keys.get(playing)?.speaker ?? NARRATOR;
       if (!routed?.ear) return { speaker, level: null };
       try {
@@ -728,7 +862,7 @@ export function createNarration({ fetcher = globalThis.fetch?.bind(globalThis), 
      * (Web Audio's output and base latency), where the page says.
      */
     cue() {
-      if (!playing || el?.paused || starved || !el) return null;
+      if (reading || !playing || el?.paused || starved || !el) return null;
       const clip = clipAt(playing), t = Number(el.currentTime);
       if (!clip || !Number.isFinite(t)) return null;
       const ctx = routed?.ctx, latency = (Number(ctx?.outputLatency) || 0) + (Number(ctx?.baseLatency) || 0);

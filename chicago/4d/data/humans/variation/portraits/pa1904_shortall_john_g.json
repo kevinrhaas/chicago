@@ -94,12 +94,13 @@
    "landmark": "stomion",
    "x": 474,
    "y": 584,
-   "sigma_px": 22.3
+   "sigma_px": 22.3,
+   "hidden_by": "a moustache covers the lips: the mark is the lower edge of the moustache over the lower lip, an estimate of the hidden mouth line"
   },
   {
    "landmark": "menton",
-   "x": 447,
-   "y": 673,
+   "x": 485,
+   "y": 660,
    "sigma_px": 29.8
   },
   {
@@ -141,5 +142,26 @@
   "aim_above_head_m": 0.0,
   "dress": true,
   "hide": "^headwear"
+ },
+ "reread": {
+  "ticket": "T-4295",
+  "landmarks": [
+   "menton"
+  ],
+  "was": {
+   "menton": [
+    447,
+    673
+   ]
+  },
+  "basis": "Re-read 2026-12-24 (T-4295) at 3x zoom beside MediaPipe Face Landmarker's reading of the same card crop (face_landmarker.task float16 v1, Apache-2.0): the head is turned about 40 degrees and the earlier menton sat under the nasion, in the shadow below the jaw on the near side, about 3 cm from the chin; the corrected point is the bottom of the chin above the collar's wing, read off the zoomed picture (MediaPipe's chin point sits 3 cm too high here and was not used)."
+ },
+ "read_by_eye": {
+  "ticket": "T-4295",
+  "values": {
+   "cheek_volume": 0.25,
+   "jowls": 0.25
+  },
+  "basis": "A full face: full cheeks and a soft jowl along the jaw. Read by eye from the same portrait (T-4295), on axes its marks cannot measure from one view; each value replaces the body's own lean as the prior on that axis, and the marks still move it where they can. Visual reconstruction, not measured dimensions."
  }
 }

@@ -1,0 +1,1369 @@
+{
+ "id": "north_chicago_rolling_mill_1871",
+ "name": "North Chicago Rolling Mill, North Branch at Wabansia Avenue",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "mill",
+  "confidence": "attested",
+  "sources": [
+   "andreas_1885_v2",
+   "edwards_chicago_directory_1871"
+  ],
+  "note": "The North Chicago Rolling-Mill Company (chartered 1869; O. W. Potter president from 1871): iron rails, and pig iron from its own blast furnaces of 1870 (Andreas vol. 2, pp. 674-675)."
+ },
+ "built": {
+  "value": 1857,
+  "confidence": "attested",
+  "sources": [
+   "andreas_1885_v2"
+  ],
+  "note": "'Established in 1857, as a private enterprise of Captain Eber B. Ward, of Detroit' (Andreas vol. 2, p. 674); rebuilt after the fire of 1866."
+ },
+ "research_note": "NORTH CHICAGO ROLLING MILL, built by T-4629 for the 1871 scene in place of the T-3859 massing, which stood on the canal's island at Goose Island among house lots ('its spot by the canal's island is this project's choice'). The owner's audit of 2026-12-24: 'The rolling mill stands among leafy house lots.' The sources put the mills further up the North Branch: Andreas places Clybourn's slaughter-house 'south of the Bloomingdale Road and opposite the North Chicago Rolling Mills' (vol. 2), and the 1871 directory's Rolling Mill Primary School stood at Ashland and Wabansia avenues. The works are moved to the west bank at Wabansia Avenue, on open ground in the 1871 plan. No plan or picture of the works before the fire was found; the form is reconstructed. See docs/RESEARCH/landmarks-1871-4629/README.md.",
+ "phases": [
+  {
+   "id": "rolling_mill_1870_1871",
+   "documented_range": {
+    "from": "1870-12-31",
+    "to": "1871-12-31",
+    "confidence": "inferred",
+    "sources": [
+     "andreas_1885_v2"
+    ],
+    "note": "The works with the two blast furnaces of 1870 (Andreas vol. 2, p. 674), before the Bessemer plant of 1872; the range ends with the year the 1871 scene covers."
+   },
+   "build_note": "Built T-4629 (2026-12-25) on the landmark_1871 archetype; no plan or picture, the form reconstructed.",
+   "history": "Captain Eber Ward of Detroit built a mill here in 1857 to re-roll worn iron rails. In 1865 it rolled the first steel rail made in America. By 1871 the company had two mills and two new blast furnaces, and the fire did not reach it.",
+   "position": {
+    "utm_e": 445284.7,
+    "utm_n": 4640177.8,
+    "rotation_deg": 0.0,
+    "symbolic_location": "West bank of the North Branch at Wabansia Avenue, east of Ashland Avenue, north of North Avenue.",
+    "confidence": "inferred",
+    "sources": [
+     "andreas_1885_v2",
+     "edwards_chicago_directory_1871",
+     "mitchell_1870_chicago_map"
+    ],
+    "note": "Andreas: Clybourn's slaughter-house stood on the North Branch's other bank 'south of the Bloomingdale Road and opposite the North Chicago Rolling Mills'; Edwards 1871 lists the Rolling Mill Primary School at 'Ashland av. cor. Wabansia av.' (built in the scene at local E -2433 N 2935). The works are set on the open ground the 1871 plan leaves on the west bank between North Avenue and Clybourn Place, Wabansia Avenue's line through their middle, their dock on the river; the exact ground is reconstructed. The footprint's origin is local E -1788.0 N 2782.0.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set on the 1871 plan's street lines (traced from Mitchell's 1870 map) at the place the sources name; no platted lot or traced frontage for the 1871 city is in data/traces/street_control.json to recompute it from."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      8.0,
+      6.0
+     ],
+     [
+      20.0,
+      6.0
+     ],
+     [
+      20.0,
+      16.0
+     ],
+     [
+      22.0,
+      16.0
+     ],
+     [
+      22.0,
+      20.0
+     ],
+     [
+      112.0,
+      20.0
+     ],
+     [
+      112.0,
+      108.0
+     ],
+     [
+      150.0,
+      108.0
+     ],
+     [
+      150.0,
+      142.0
+     ],
+     [
+      141.0,
+      142.0
+     ],
+     [
+      141.0,
+      196.0
+     ],
+     [
+      114.0,
+      196.0
+     ],
+     [
+      114.0,
+      168.0
+     ],
+     [
+      76.0,
+      168.0
+     ],
+     [
+      76.0,
+      128.0
+     ],
+     [
+      58.0,
+      128.0
+     ],
+     [
+      58.0,
+      122.0
+     ],
+     [
+      22.0,
+      122.0
+     ],
+     [
+      22.0,
+      20.0
+     ],
+     [
+      8.0,
+      20.0
+     ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+     "andreas_1885_v2"
+    ],
+    "note": "The yard's buildings, reconstructed: two mill sheds, the puddling department, the blast furnaces' houses and the office."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "confidence": "reconstructed",
+      "fire": {
+       "fate": "survived",
+       "left": "whole",
+       "sources": [
+        "andreas_1885_v2"
+       ],
+       "note": "Two miles north-west of the Court House on the North Branch's west bank; the fire of October 1871 did not cross the North Branch, and the company added a Bessemer plant here in 1872 (Andreas vol. 2, p. 674)."
+      },
+      "finish": "plain_trim",
+      "tint": {
+       "rubble_stone": [
+        0.42,
+        0.38,
+        0.33
+       ]
+      },
+      "blocks": [
+       {
+        "name": "the rail mill of 1857, rebuilt after the fire of 1866",
+        "box": [
+         72.0,
+         20.0,
+         112.0,
+         128.0
+        ],
+        "storeys": [
+         5.2,
+         2.6
+        ],
+        "wall": "boards",
+        "roof": {
+         "kind": "gable",
+         "h": 4.2,
+         "eave": 0.3,
+         "covering": "tin_dark",
+         "ridge": "y"
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "n": 11,
+           "margin": 1.6
+          },
+          "storeys": [
+           {
+            "kind": "door_flat",
+            "w": 2.8,
+            "h": 3.2,
+            "sill": 0.0,
+            "hood": "none"
+           },
+           {
+            "kind": "flat",
+            "w": 1.4,
+            "h": 0.9,
+            "sill": 1.2,
+            "hood": "none"
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "n": 11,
+           "margin": 1.6
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 1.4,
+            "h": 2.0,
+            "sill": 1.2,
+            "hood": "none"
+           },
+           {
+            "kind": "flat",
+            "w": 1.4,
+            "h": 0.9,
+            "sill": 1.2,
+            "hood": "none"
+           }
+          ]
+         },
+         "E": {
+          "bays": {
+           "n": 32,
+           "margin": 1.6
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 1.4,
+            "h": 2.0,
+            "sill": 1.2,
+            "hood": "none"
+           },
+           {
+            "kind": "flat",
+            "w": 1.4,
+            "h": 0.9,
+            "sill": 1.2,
+            "hood": "none"
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "n": 32,
+           "margin": 1.6
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 1.4,
+            "h": 2.0,
+            "sill": 1.2,
+            "hood": "none"
+           },
+           {
+            "kind": "flat",
+            "w": 1.4,
+            "h": 0.9,
+            "sill": 1.2,
+            "hood": "none"
+           }
+          ]
+         }
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "andreas_1885_v2"
+        ],
+        "note": "'Captain Eber B. Ward ... built the Chicago Rolling-Mill on the North Branch' in 1857 to re-roll rails; 'during 1866, the mill was destroyed by fire, but was at once re-built' larger (Andreas vol. 2, p. 674). A long frame mill shed of a storey and a half, the type Sanborn's 1868-9 inset draws for the Union Rolling Mill; its size is reconstructed.",
+        "trim": "wood_trim"
+       },
+       {
+        "name": "the second mill of 1864",
+        "box": [
+         22.0,
+         32.0,
+         58.0,
+         122.0
+        ],
+        "storeys": [
+         5.2,
+         2.6
+        ],
+        "wall": "boards",
+        "roof": {
+         "kind": "gable",
+         "h": 4.2,
+         "eave": 0.3,
+         "covering": "tin_dark",
+         "ridge": "y"
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "n": 10,
+           "margin": 1.6
+          },
+          "storeys": [
+           {
+            "kind": "door_flat",
+            "w": 2.8,
+            "h": 3.2,
+            "sill": 0.0,
+            "hood": "none"
+           },
+           {
+            "kind": "flat",
+            "w": 1.4,
+            "h": 0.9,
+            "sill": 1.2,
+            "hood": "none"
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "n": 10,
+           "margin": 1.6
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 1.4,
+            "h": 2.0,
+            "sill": 1.2,
+            "hood": "none"
+           },
+           {
+            "kind": "flat",
+            "w": 1.4,
+            "h": 0.9,
+            "sill": 1.2,
+            "hood": "none"
+           }
+          ]
+         },
+         "E": {
+          "bays": {
+           "n": 27,
+           "margin": 1.6
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 1.4,
+            "h": 2.0,
+            "sill": 1.2,
+            "hood": "none"
+           },
+           {
+            "kind": "flat",
+            "w": 1.4,
+            "h": 0.9,
+            "sill": 1.2,
+            "hood": "none"
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "n": 27,
+           "margin": 1.6
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 1.4,
+            "h": 2.0,
+            "sill": 1.2,
+            "hood": "none"
+           },
+           {
+            "kind": "flat",
+            "w": 1.4,
+            "h": 0.9,
+            "sill": 1.2,
+            "hood": "none"
+           }
+          ]
+         }
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "andreas_1885_v2"
+        ],
+        "note": "'In 1864, an additional mill was built, practically doubling the capacity of the works' (Andreas vol. 2, p. 674); its size and place are reconstructed.",
+        "trim": "wood_trim"
+       },
+       {
+        "name": "the puddling department",
+        "box": [
+         76.0,
+         128.0,
+         108.0,
+         168.0
+        ],
+        "storeys": [
+         5.2,
+         2.6
+        ],
+        "wall": "boards",
+        "roof": {
+         "kind": "gable",
+         "h": 4.2,
+         "eave": 0.3,
+         "covering": "tin_dark",
+         "ridge": "y"
+        },
+        "faces": {
+         "S": "blank",
+         "N": {
+          "bays": {
+           "n": 9,
+           "margin": 1.6
+          },
+          "storeys": [
+           {
+            "kind": "door_flat",
+            "w": 2.8,
+            "h": 3.2,
+            "sill": 0.0,
+            "hood": "none"
+           },
+           {
+            "kind": "flat",
+            "w": 1.4,
+            "h": 0.9,
+            "sill": 1.2,
+            "hood": "none"
+           }
+          ]
+         },
+         "E": {
+          "bays": {
+           "n": 11,
+           "margin": 1.6
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 1.4,
+            "h": 2.0,
+            "sill": 1.2,
+            "hood": "none"
+           },
+           {
+            "kind": "flat",
+            "w": 1.4,
+            "h": 0.9,
+            "sill": 1.2,
+            "hood": "none"
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "n": 11,
+           "margin": 1.6
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 1.4,
+            "h": 2.0,
+            "sill": 1.2,
+            "hood": "none"
+           },
+           {
+            "kind": "flat",
+            "w": 1.4,
+            "h": 0.9,
+            "sill": 1.2,
+            "hood": "none"
+           }
+          ]
+         }
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "andreas_1885_v2"
+        ],
+        "note": "'A puddling department had also been added to the original mill' (Andreas vol. 2, p. 674); reconstructed at the mill's north end.",
+        "trim": "wood_trim"
+       },
+       {
+        "name": "a blast furnace's cast house",
+        "box": [
+         114.0,
+         150.0,
+         128.0,
+         170.0
+        ],
+        "storeys": [
+         6.0
+        ],
+        "wall": "brick_red",
+        "roof": {
+         "kind": "gable",
+         "h": 2.4,
+         "eave": 0.3,
+         "covering": "tin_dark",
+         "ridge": "x"
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "n": 3,
+           "margin": 1.6
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.2,
+            "sill": 0.9,
+            "hood": "none"
+           }
+          ]
+         },
+         "N": "blank",
+         "E": "blank",
+         "W": {
+          "bays": {
+           "n": 5,
+           "margin": 1.6
+          },
+          "storeys": [
+           {
+            "kind": "door_flat",
+            "w": 2.8,
+            "h": 3.2,
+            "sill": 0.0,
+            "hood": "none"
+           }
+          ]
+         }
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "andreas_1885_v2"
+        ],
+        "note": "The cast house before a blast furnace; reconstructed.",
+        "water_table": 0.4,
+        "cornice": {
+         "kind": "light",
+         "proj": 0.25,
+         "material": "brick_wall"
+        }
+       },
+       {
+        "name": "the second blast furnace's cast house",
+        "box": [
+         114.0,
+         176.0,
+         128.0,
+         196.0
+        ],
+        "storeys": [
+         6.0
+        ],
+        "wall": "brick_red",
+        "roof": {
+         "kind": "gable",
+         "h": 2.4,
+         "eave": 0.3,
+         "covering": "tin_dark",
+         "ridge": "x"
+        },
+        "faces": {
+         "S": "blank",
+         "N": {
+          "bays": {
+           "n": 3,
+           "margin": 1.6
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.2,
+            "sill": 0.9,
+            "hood": "none"
+           }
+          ]
+         },
+         "E": "blank",
+         "W": {
+          "bays": {
+           "n": 5,
+           "margin": 1.6
+          },
+          "storeys": [
+           {
+            "kind": "door_flat",
+            "w": 2.8,
+            "h": 3.2,
+            "sill": 0.0,
+            "hood": "none"
+           }
+          ]
+         }
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "andreas_1885_v2"
+        ],
+        "note": "The cast house before the second blast furnace; reconstructed.",
+        "water_table": 0.4,
+        "cornice": {
+         "kind": "light",
+         "proj": 0.25,
+         "material": "brick_wall"
+        }
+       },
+       {
+        "name": "the blowing-engine and boiler house",
+        "box": [
+         134.0,
+         108.0,
+         150.0,
+         142.0
+        ],
+        "storeys": [
+         7.0
+        ],
+        "wall": "brick_red",
+        "roof": {
+         "kind": "gable",
+         "h": 2.6,
+         "eave": 0.3,
+         "covering": "tin_dark",
+         "ridge": "y"
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "n": 4,
+           "margin": 1.6
+          },
+          "storeys": [
+           {
+            "kind": "door_flat",
+            "w": 2.8,
+            "h": 3.2,
+            "sill": 0.0,
+            "hood": "none"
+           }
+          ]
+         },
+         "N": "blank",
+         "E": {
+          "bays": {
+           "n": 9,
+           "margin": 1.6
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.2,
+            "sill": 0.9,
+            "hood": "none"
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "n": 9,
+           "margin": 1.6
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.2,
+            "sill": 0.9,
+            "hood": "none"
+           }
+          ]
+         }
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "andreas_1885_v2"
+        ],
+        "note": "The house of the blast furnaces' blowing engines and boilers; reconstructed.",
+        "water_table": 0.4,
+        "cornice": {
+         "kind": "light",
+         "proj": 0.25,
+         "material": "brick_wall"
+        }
+       },
+       {
+        "name": "the office",
+        "box": [
+         8.0,
+         6.0,
+         20.0,
+         16.0
+        ],
+        "storeys": [
+         3.8,
+         3.4
+        ],
+        "wall": "brick_red",
+        "roof": {
+         "kind": "flat",
+         "covering": "tin_dark"
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "n": 2,
+           "margin": 1.6
+          },
+          "storeys": [
+           {
+            "kind": "door_flat",
+            "w": 2.8,
+            "h": 3.2,
+            "sill": 0.0,
+            "hood": "none"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.0,
+            "sill": 0.9,
+            "hood": "none"
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "n": 2,
+           "margin": 1.6
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.2,
+            "sill": 0.9,
+            "hood": "none"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.0,
+            "sill": 0.9,
+            "hood": "none"
+           }
+          ]
+         },
+         "E": {
+          "bays": {
+           "n": 2,
+           "margin": 1.6
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.2,
+            "sill": 0.9,
+            "hood": "none"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.0,
+            "sill": 0.9,
+            "hood": "none"
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "n": 2,
+           "margin": 1.6
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.2,
+            "sill": 0.9,
+            "hood": "none"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.0,
+            "sill": 0.9,
+            "hood": "none"
+           }
+          ]
+         }
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "andreas_1885_v2"
+        ],
+        "note": "The company's office at the yard's gate; reconstructed.",
+        "water_table": 0.4,
+        "cornice": {
+         "kind": "light",
+         "proj": 0.25,
+         "material": "brick_wall"
+        }
+       }
+      ],
+      "towers": [
+       {
+        "name": "a heating furnace's stack",
+        "at": [
+         69.0,
+         34.0
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "brick_red",
+        "stages": [
+         {
+          "w": 1.62,
+          "h": 3.4,
+          "cornice_proj": 0.1
+         },
+         {
+          "w": 1.3,
+          "h": 13.6,
+          "cornice_proj": 0.15
+         }
+        ],
+        "cap": {
+         "kind": "flat"
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "andreas_1885_v2"
+        ],
+        "note": "The stack of one of the rail mill's heating furnaces, along its west side; number, place and height are reconstructed.",
+        "smoke": {
+         "kind": "coal",
+         "rate": 0.25
+        }
+       },
+       {
+        "name": "a heating furnace's stack",
+        "at": [
+         69.0,
+         50.0
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "brick_red",
+        "stages": [
+         {
+          "w": 1.62,
+          "h": 3.4,
+          "cornice_proj": 0.1
+         },
+         {
+          "w": 1.3,
+          "h": 13.6,
+          "cornice_proj": 0.15
+         }
+        ],
+        "cap": {
+         "kind": "flat"
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "andreas_1885_v2"
+        ],
+        "note": "The stack of one of the rail mill's heating furnaces, along its west side; number, place and height are reconstructed."
+       },
+       {
+        "name": "a heating furnace's stack",
+        "at": [
+         69.0,
+         66.0
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "brick_red",
+        "stages": [
+         {
+          "w": 1.62,
+          "h": 3.4,
+          "cornice_proj": 0.1
+         },
+         {
+          "w": 1.3,
+          "h": 13.6,
+          "cornice_proj": 0.15
+         }
+        ],
+        "cap": {
+         "kind": "flat"
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "andreas_1885_v2"
+        ],
+        "note": "The stack of one of the rail mill's heating furnaces, along its west side; number, place and height are reconstructed.",
+        "smoke": {
+         "kind": "coal",
+         "rate": 0.25
+        }
+       },
+       {
+        "name": "a heating furnace's stack",
+        "at": [
+         69.0,
+         82.0
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "brick_red",
+        "stages": [
+         {
+          "w": 1.62,
+          "h": 3.4,
+          "cornice_proj": 0.1
+         },
+         {
+          "w": 1.3,
+          "h": 13.6,
+          "cornice_proj": 0.15
+         }
+        ],
+        "cap": {
+         "kind": "flat"
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "andreas_1885_v2"
+        ],
+        "note": "The stack of one of the rail mill's heating furnaces, along its west side; number, place and height are reconstructed."
+       },
+       {
+        "name": "a heating furnace's stack",
+        "at": [
+         69.0,
+         98.0
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "brick_red",
+        "stages": [
+         {
+          "w": 1.62,
+          "h": 3.4,
+          "cornice_proj": 0.1
+         },
+         {
+          "w": 1.3,
+          "h": 13.6,
+          "cornice_proj": 0.15
+         }
+        ],
+        "cap": {
+         "kind": "flat"
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "andreas_1885_v2"
+        ],
+        "note": "The stack of one of the rail mill's heating furnaces, along its west side; number, place and height are reconstructed.",
+        "smoke": {
+         "kind": "coal",
+         "rate": 0.25
+        }
+       },
+       {
+        "name": "a heating furnace's stack",
+        "at": [
+         69.0,
+         114.0
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "brick_red",
+        "stages": [
+         {
+          "w": 1.62,
+          "h": 3.4,
+          "cornice_proj": 0.1
+         },
+         {
+          "w": 1.3,
+          "h": 13.6,
+          "cornice_proj": 0.15
+         }
+        ],
+        "cap": {
+         "kind": "flat"
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "andreas_1885_v2"
+        ],
+        "note": "The stack of one of the rail mill's heating furnaces, along its west side; number, place and height are reconstructed."
+       },
+       {
+        "name": "a heating furnace's stack",
+        "at": [
+         60.5,
+         46.0
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "brick_red",
+        "stages": [
+         {
+          "w": 1.62,
+          "h": 3.2,
+          "cornice_proj": 0.1
+         },
+         {
+          "w": 1.3,
+          "h": 12.8,
+          "cornice_proj": 0.15
+         }
+        ],
+        "cap": {
+         "kind": "flat"
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "andreas_1885_v2"
+        ],
+        "note": "The stack of one of the second mill's furnaces, along its east side; reconstructed."
+       },
+       {
+        "name": "a heating furnace's stack",
+        "at": [
+         60.5,
+         66.0
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "brick_red",
+        "stages": [
+         {
+          "w": 1.62,
+          "h": 3.2,
+          "cornice_proj": 0.1
+         },
+         {
+          "w": 1.3,
+          "h": 12.8,
+          "cornice_proj": 0.15
+         }
+        ],
+        "cap": {
+         "kind": "flat"
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "andreas_1885_v2"
+        ],
+        "note": "The stack of one of the second mill's furnaces, along its east side; reconstructed.",
+        "smoke": {
+         "kind": "coal",
+         "rate": 0.25
+        }
+       },
+       {
+        "name": "a heating furnace's stack",
+        "at": [
+         60.5,
+         86.0
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "brick_red",
+        "stages": [
+         {
+          "w": 1.62,
+          "h": 3.2,
+          "cornice_proj": 0.1
+         },
+         {
+          "w": 1.3,
+          "h": 12.8,
+          "cornice_proj": 0.15
+         }
+        ],
+        "cap": {
+         "kind": "flat"
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "andreas_1885_v2"
+        ],
+        "note": "The stack of one of the second mill's furnaces, along its east side; reconstructed."
+       },
+       {
+        "name": "a heating furnace's stack",
+        "at": [
+         60.5,
+         106.0
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "brick_red",
+        "stages": [
+         {
+          "w": 1.62,
+          "h": 3.2,
+          "cornice_proj": 0.1
+         },
+         {
+          "w": 1.3,
+          "h": 12.8,
+          "cornice_proj": 0.15
+         }
+        ],
+        "cap": {
+         "kind": "flat"
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "andreas_1885_v2"
+        ],
+        "note": "The stack of one of the second mill's furnaces, along its east side; reconstructed.",
+        "smoke": {
+         "kind": "coal",
+         "rate": 0.25
+        }
+       },
+       {
+        "name": "a puddling furnace's stack",
+        "at": [
+         73.0,
+         138.0
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "brick_red",
+        "stages": [
+         {
+          "w": 1.5,
+          "h": 3.0,
+          "cornice_proj": 0.1
+         },
+         {
+          "w": 1.2,
+          "h": 12.0,
+          "cornice_proj": 0.15
+         }
+        ],
+        "cap": {
+         "kind": "flat"
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "andreas_1885_v2"
+        ],
+        "note": "The stack of a puddling furnace; reconstructed."
+       },
+       {
+        "name": "a puddling furnace's stack",
+        "at": [
+         73.0,
+         150.0
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "brick_red",
+        "stages": [
+         {
+          "w": 1.5,
+          "h": 3.0,
+          "cornice_proj": 0.1
+         },
+         {
+          "w": 1.2,
+          "h": 12.0,
+          "cornice_proj": 0.15
+         }
+        ],
+        "cap": {
+         "kind": "flat"
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "andreas_1885_v2"
+        ],
+        "note": "The stack of a puddling furnace; reconstructed.",
+        "smoke": {
+         "kind": "coal",
+         "rate": 0.25
+        }
+       },
+       {
+        "name": "a puddling furnace's stack",
+        "at": [
+         73.0,
+         162.0
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "brick_red",
+        "stages": [
+         {
+          "w": 1.5,
+          "h": 3.0,
+          "cornice_proj": 0.1
+         },
+         {
+          "w": 1.2,
+          "h": 12.0,
+          "cornice_proj": 0.15
+         }
+        ],
+        "cap": {
+         "kind": "flat"
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "andreas_1885_v2"
+        ],
+        "note": "The stack of a puddling furnace; reconstructed."
+       },
+       {
+        "name": "a blast furnace",
+        "at": [
+         136.0,
+         160.0
+        ],
+        "z0": 0.0,
+        "plan": "round",
+        "wall": "limestone_rubble",
+        "stages": [
+         {
+          "w": 8.6,
+          "h": 6.5,
+          "cornice_proj": 0.2
+         },
+         {
+          "w": 7.0,
+          "h": 8.5,
+          "cornice_proj": 0.2
+         },
+         {
+          "w": 4.4,
+          "h": 3.4,
+          "cornice_proj": 0.25
+         }
+        ],
+        "cap": {
+         "kind": "flat"
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "andreas_1885_v2"
+        ],
+        "smoke": {
+         "kind": "coal",
+         "rate": 1.0
+        },
+        "note": "'In 1870, two blast furnaces were added, at a cost of $250,000, for the purpose of supplying the works with pig metal' (Andreas vol. 2, p. 674). A blast furnace is never let go out, Sunday or not, so both smoke. A masonry stack of the period's size, about 60 ft; reconstructed."
+       },
+       {
+        "name": "a blast furnace",
+        "at": [
+         136.0,
+         186.0
+        ],
+        "z0": 0.0,
+        "plan": "round",
+        "wall": "limestone_rubble",
+        "stages": [
+         {
+          "w": 8.6,
+          "h": 6.5,
+          "cornice_proj": 0.2
+         },
+         {
+          "w": 7.0,
+          "h": 8.5,
+          "cornice_proj": 0.2
+         },
+         {
+          "w": 4.4,
+          "h": 3.4,
+          "cornice_proj": 0.25
+         }
+        ],
+        "cap": {
+         "kind": "flat"
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "andreas_1885_v2"
+        ],
+        "smoke": {
+         "kind": "coal",
+         "rate": 1.0
+        },
+        "note": "'In 1870, two blast furnaces were added, at a cost of $250,000, for the purpose of supplying the works with pig metal' (Andreas vol. 2, p. 674). A blast furnace is never let go out, Sunday or not, so both smoke. A masonry stack of the period's size, about 60 ft; reconstructed."
+       },
+       {
+        "name": "the blast furnaces' chimney",
+        "at": [
+         142.0,
+         146.0
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "brick_red",
+        "stages": [
+         {
+          "w": 3.0,
+          "h": 4.0,
+          "cornice_proj": 0.1
+         },
+         {
+          "w": 2.4,
+          "h": 30.0,
+          "cornice_proj": 0.15
+         }
+        ],
+        "cap": {
+         "kind": "flat"
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "andreas_1885_v2"
+        ],
+        "note": "The tall draught chimney of the blast furnaces' boilers and hot-blast stoves; reconstructed.",
+        "smoke": {
+         "kind": "coal",
+         "rate": 0.8
+        }
+       }
+      ],
+      "note": "The North Chicago Rolling Mill as Andreas (vol. 2, pp. 674-675) describes its growth: Captain Ward's rail mill of 1857, a second mill in 1864, a puddling department, the mill rebuilt larger after the fire of 1866, and two blast furnaces added in 1870. No plan or view of the works before the fire was found, so every building's form, size and place in the yard is the period's type, reconstructed (L-1871-landmarks-4629): long frame mill sheds with their furnaces' brick stacks beside them, as Sanborn's 1868-9 inset draws the Union Rolling Mill, and two masonry blast furnaces by the dock.",
+      "sources": [
+       "andreas_1885_v2",
+       "edwards_chicago_directory_1871",
+       "mitchell_1870_chicago_map"
+      ]
+     },
+     "confidence": "reconstructed",
+     "sources": [
+      "andreas_1885_v2",
+      "edwards_chicago_directory_1871",
+      "mitchell_1870_chicago_map"
+     ],
+     "note": "The North Chicago Rolling Mill as Andreas (vol. 2, pp. 674-675) describes its growth: Captain Ward's rail mill of 1857, a second mill in 1864, a puddling department, the mill rebuilt larger after the fire of 1866, and two blast furnaces added in 1870. No plan or view of the works before the fire was found, so every building's form, size and place in the yard is the period's type, reconstructed (L-1871-landmarks-4629): long frame mill sheds with their furnaces' brick stacks beside them, as Sanborn's 1868-9 inset draws the Union Rolling Mill, and two masonry blast furnaces by the dock."
+    }
+   }
+  }
+ ]
+}

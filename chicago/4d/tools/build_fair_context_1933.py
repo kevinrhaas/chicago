@@ -95,6 +95,32 @@ def projected_features(inputs, registration):
     return {"type": "FeatureCollection", "coordinate_system": LOCAL_FRAME, "features": features}
 
 
+def lakefront_drives(runtime):
+    """T-4610: the public lakefront drives as named streets on the map and underfoot, on the lines
+    edges_1933.py last wrote (it reads this file's yards and walks, so run it after they change).
+
+    Laid last: the few borders and shrubs that fell on the roadway give way to it. The asphalt
+    itself is drawn by edges-1933.js and surroundings-1933.js; this band lies beneath it."""
+    drives = json.loads((ROOT / 'renderers/web/js/edges-1933-data.js').read_text().split('EDGES=')[1].rstrip(';\n'))
+    ways = [('inner_drive', 'Inner Drive', drives['drive']['axis'])]
+    ways += [(d['id'], d['name'], d['axis']) for d in drives['drives']]
+    rows = []
+    for route, name, axis in ways:
+        line = LineString(axis).intersection(box(805, -7137, 3615, -1965))
+        points = list(line.simplify(.6).coords)
+        rows += [[round(v, 3) for v in (*a, *b)] + [route, name] for a, b in zip(points, points[1:])]
+    band = unary_union([LineString((r[:2], r[2:4])).buffer(7.4) for r in rows])
+    runtime['fair_furnishings'] = [f for f in runtime['fair_furnishings'] if not band.contains(Point(f[1], f[2]))]
+    runtime['batches'].append({
+        'id': 'park_drives', 'width_m': 13.6, 'lift_m': 0.02, 'color': '#5f5c58', 'map_street': True,
+        'width_note': 'The Inner Drive\'s band; the East Drive in Grant Park is drawn 30.5 m wide.',
+        'width_confidence': 'reconstructed', 'rows': rows})
+    runtime['source_ids'] = sorted(set(runtime['source_ids']) | {
+        'us_lake_survey_chicago_harbor_july_1933', 'rand_mcnally_century_progress_road_map_1933',
+        'chicago_plan_commission_outer_drive_1929', 'chicago_century_of_progress_events_1933',
+        'chicagology_getting_to_the_fair_1933', 'leif_ericson_drive_tribune_1927', 'cpl_lake_shore_drive_streets'})
+
+
 def replace_oakwood_approaches(readings, chart_routes):
     """Replace the early approach readings with the registered July chart."""
     if chart_routes["coordinate_system"] != LOCAL_FRAME:
@@ -327,11 +353,16 @@ def hall_of_science(inputs, registration, water):
     return {
         "id": "hall_of_science_1933", "label": "Hall of Science", "confidence": "reconstructed",
         "source_ids": [inputs["source_id"], inputs["guide_id"],
-                       "uic_hall_of_science_north_1933", "newberry_hall_of_science_north_1933"],
+                       "uic_hall_of_science_north_1933", "newberry_hall_of_science_north_1933",
+                       "century_progress_visitor_guide_june_1933", "lohr_fair_management_sky_ride"],
         "liberty": "L-1933-hall-of-science",
         "note": ("Paul Cret’s Hall of Science framed a three-acre court. The April Sanborn plan "
                  "locates the wings. The 1933 fair guide describes a 176-foot carillon tower. "
-                 "The colors, relief and terrace details are approximate. Exterior only."),
+                 "The fair’s emergency hospital was here, according to the June visitor guide. "
+                 "Lohr describes three ambulances, one here and one each on the Midway and "
+                 "Northerly Island. The two outlying crews had direct telephone lines to the hospital. "
+                 "Patients needing further care went to city hospitals. The room and vehicle positions "
+                 "are unknown. The colors, relief and terrace details are approximate. Exterior only."),
         "footprints": footprints,
         "terrace_height_m": round(terrace["height_ft"] * 0.3048, 3),
     }
@@ -414,6 +445,10 @@ def wayfinding(runtime):
     for e, n in survey["cans"]:
         runtime["fair_furnishings"].append(["can", e, n, .8, 0, None, 0, 0])
 
+    # T-4712. Physical street boxes and water outlets, never district numbers.
+    for kind, e, n, height, bearing in survey["fire_equipment"]:
+        runtime["fair_furnishings"].append([kind, e, n, height, bearing, None, 0, 0])
+
     def board(key):
         target = targets[key]
         caption = {"label": target["label"]}
@@ -467,15 +502,22 @@ def main():
         read(TRACE / "lagoon_bridges.json"), registration, water, runtime["fair_landmark"])
     from fair_districts import compile_districts
     runtime["fair_districts"] = compile_districts("1933", runtime, water)
+    # T-4600: the Belgian and Moroccan villages. The lawn furniture laid on their
+    # plots while they stood bare gives way to them (compile_planting reads this).
+    from fair_villages_1933 import add_villages, bare_ground, village_courts, village_trees
+    village_ground = add_villages(runtime, water)
     from fair_walks import compile_walks, drive_curbs
     drive = next(b for b in runtime["batches"] if b["id"] == "leif_eriksen")
     drive["curbs_cm"] = drive_curbs(drive["rows"], drive["width_m"])
-    runtime["fair_walks"] = compile_walks("1933", runtime, water)
+    runtime["fair_walks"] = compile_walks("1933", runtime, water, courts=village_courts())
     from fair_planting import compile_planting
-    runtime["fair_furnishings"] = compile_planting("1933", runtime, water)
+    runtime["fair_furnishings"] = compile_planting("1933", runtime, water, cleared=village_ground, bare=bare_ground()) + village_trees()
     wayfinding(runtime)
+    from fair_grounds_1933 import compile_grounds  # T-4608: borders, hedges and groups between the halls
+    compile_grounds(runtime, water)
     if not args.no_prairie_reuse:
         fair_mainland_1933.compile_mainland(runtime, water, inputs["usgs_raster"], registration)
+    lakefront_drives(runtime)
     for path, document in ((args.readings, readings), (args.output, runtime)):
         text = json.dumps(document, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
         if args.check:

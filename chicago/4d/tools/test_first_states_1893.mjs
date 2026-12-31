@@ -55,7 +55,9 @@ for(const detail of ['full','light']) {
     } else if(id==='state_new_york') {
       expect(at(.315,3.5),11.055,'door behind vault');
       expect(at(0,9.7),10.55,'vault clearance');
-      expect(at(.03,13.11),5.895,'keystone portrait');
+      // T-4576: on Full the portrait is a turned mass, 1.5 cm fuller at this ray than
+      // the four straight sections Light keeps (measured 5.8795).
+      expect(at(.03,13.11),detail==='light'?5.895:5.88,'keystone portrait');
       for(const s of [-1,1]) {
         for(const x of [13,19]) {
           expect(at(s*x,9.6),5.44,'balcony cornice');

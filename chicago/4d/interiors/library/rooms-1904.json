@@ -30,6 +30,7 @@
     "hall_settle",
     "hall_table",
     "umbrella_stand",
+    "hat_stand",
     "fireplace"
    ],
    "lamps": [
@@ -99,6 +100,9 @@
     "parlor_suite",
     "piano",
     "cabinet",
+    "center_table",
+    "loveseat",
+    "footstool",
     "fireplace"
    ],
    "lamps": [
@@ -143,6 +147,7 @@
     "bookcases",
     "library_table",
     "leather_chairs",
+    "settee",
     "fireplace"
    ],
    "lamps": [
@@ -185,6 +190,7 @@
    "furnishing": [
     "easy_chairs",
     "writing_desk",
+    "rocking_chair",
     "fireplace"
    ],
    "lamps": [
@@ -402,7 +408,9 @@
     "crib",
     "nurse_chair",
     "toy_cupboard",
-    "fire_guard"
+    "fire_guard",
+    "high_chair",
+    "cradle"
    ],
    "lamps": [
     {

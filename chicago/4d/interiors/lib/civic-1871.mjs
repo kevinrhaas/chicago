@@ -15,7 +15,7 @@
 // the north end, the gallery across the south end, the offices 35 feet deep across the south end,
 // the frescoes of industry and the ten reflectors. Positions and sizes not given are reconstructed.
 import { segmentOnEdge } from './geometry.mjs';
-import { COURT_DOME } from './civic-decor.mjs';
+import { COURT_DOME, courtFittings, exchangeDais } from './civic-decor.mjs';
 
 const TRIB_1853 = 'chicago_tribune_1853_01_25_court_house';
 const TRIB_1870 = 'chicago_tribune_1870_02_24_court_house_wings';
@@ -223,10 +223,11 @@ export function courtHouse({ sidecarOf, library, WALL_M, SCHEMA }) {
     { sources: [TRIB_1853, TRIB_1870], grade: 'inferred', spans_levels: 1, lampsEvery: 0,
       ceiling: { form: 'void', height_m: courtH },
       note: 'The 1853 court room of 56 by 70 feet is fitted to the old building between the hall and the county wing (42 by 70 feet); its 40-foot dome on eight iron columns, 78 stucco panels and 10-foot light are drawn as described.' });
-  room('judges_chamber', 1, 'judges_room', "Judges' chamber", rect(-8.5, -B, -H, C.z0), { sources: [TRIB_1853] });
+  // the judges' chamber behind the bench at the north end, so the judge comes onto it by his own door
+  room('judges_chamber', 1, 'judges_room', "Judges' chamber", rect(-8.5, C.z1, -H, B), { sources: [TRIB_1853] });
   room('jury_south', 1, 'jury_room', 'Petit jury room', rect(-X, -B, -8.5, C.z0), { sources: [TRIB_1853] });
   room('jury_north', 1, 'jury_room', 'Petit jury room', rect(-X, C.z1, -8.5, B), { sources: [TRIB_1853] });
-  room('superintendent', 1, 'office', 'County Superintendent', rect(-8.5, C.z1, -H, B), { sources: [TRIB_1870] });
+  room('superintendent', 1, 'office', 'County Superintendent', rect(-8.5, -B, -H, C.z0), { sources: [TRIB_1870] });
   room('grand_jury', 1, 'jury_room', 'Grand jury room', rect(-PX, F, 1.42, -B), { sources: [TRIB_1853] });
   room('works_front', 1, 'office', 'Board of Public Works', rect(1.42, F, PX, -B), { sources: [TRIB_1870] });
   room('public_works', 1, 'public_office', 'Board of Public Works', rect(H, -B, X, -W), { sources: [TRIB_1870] });
@@ -235,12 +236,12 @@ export function courtHouse({ sidecarOf, library, WALL_M, SCHEMA }) {
   room('education', 1, 'public_office', 'Board of Education', rect(H, W, X, B), { sources: [TRIB_1870] });
   room('north_stair', 1, 'public_corridor', 'North stair hall', rect(-PX, B, PX, Z));
   join('upper_hall', 'circuit_court', [[-H, -8.6], [-H, -6.8]], 'doorway', 3.0);
-  join('upper_hall', 'judges_chamber', [[-H, -13.6], [-H, -12.4]]);
-  join('judges_chamber', 'circuit_court', [[-7.4, C.z0], [-6.2, C.z0]]);
+  join('upper_hall', 'judges_chamber', [[-H, 12.4], [-H, 13.6]]);
+  join('judges_chamber', 'circuit_court', [[-4.6, C.z1], [-3.4, C.z1]]);   // beside the bench's dais
   join('jury_south', 'circuit_court', [[-12.6, C.z0], [-11.4, C.z0]]);
-  join('jury_north', 'circuit_court', [[-12.6, C.z1], [-11.4, C.z1]]);
-  join('superintendent', 'upper_hall', [[-H, 12.4], [-H, 13.6]]);
-  join('superintendent', 'jury_north', [[-8.5, 12.4], [-8.5, 13.6]]);
+  join('jury_north', 'circuit_court', [[-12.6, C.z1], [-11.4, C.z1]]);    // beside the jury box
+  join('superintendent', 'upper_hall', [[-H, -13.6], [-H, -12.4]]);
+  join('superintendent', 'jury_south', [[-8.5, -13.6], [-8.5, -12.4]]);
   join('upper_hall', 'grand_jury', [[-1.8, -B], [-0.6, -B]]);
   join('public_works', 'works_front', [[4, -B], [5.2, -B]]);
   join('upper_hall', 'public_works', [[H, -9.6], [H, -8.2]]);
@@ -280,23 +281,43 @@ export function courtHouse({ sidecarOf, library, WALL_M, SCHEMA }) {
   st('main_stair', 'main_hall', 'upper_hall', rect(2.6, -5.6, 5.6, 3.4), 3.0, levels[1].floor_m - levels[0].floor_m);
   st('north_stair', 'north_stair', 'north_landing', rect(-5.1, B + 1.6, 5.1, B + 3.6), 2.0, levels[2].floor_m - levels[1].floor_m, []);
 
-  // the court's own furniture: the judge's bench at the north end, the clerk below it, the jury
-  // box on the east wall, counsel's tables inside the bar and the spectators' benches, "seats
-  // for eighty-four", as the Recorder's Court was given in 1870 (none is described for this room)
-  const cx = (C.x0 + C.x1) / 2;
-  seat('bench', 'circuit_court', 1, 'master_desk', [cx, 9.2], 270, [3.6, 0.95], 1.15, ['desk', 'bench'], [TRIB_1853]);
-  seat('judge_chair', 'circuit_court', 1, 'office_chair', [cx, 10.0], 270, [0.6, 0.6], 1.2, ['chair']);
-  seat('clerk_desk', 'circuit_court', 1, 'desk', [cx, 7.4], 270, [2.2, 0.8], 0.95, ['desk']);
-  seat('witness', 'circuit_court', 1, 'office_chair', [cx - 3.2, 8.2], 0, [0.6, 0.6], 1.0, ['chair']);
+  // The court's own fittings. None is described for this room; the Tribune of 1870 gives the
+  // Recorder's Court fitted in the same building "besides the raised platform for the Judge,
+  // enclosure for the Clerk, jurors, attorneys, witnesses, etc., seats for eighty-four
+  // spectators", and the Circuit Court is given those here: the judge's bench on its dais at the
+  // north end before his chamber's door, the clerk's enclosure below it, the witness stand, the
+  // jury box on the east wall by its jury room's door, counsel's tables inside the bar and the
+  // spectators' benches behind it. civic-decor.mjs draws the dais, bench, enclosures and the bar
+  // rail; the plan holds their floor with low blockers (as St. Michael's pulpit) and raises the
+  // chairs that stand on them. Positions, sizes and the walnut are reconstructed.
+  const cx = (C.x0 + C.x1) / 2, K = courtFittings([C.x0, C.z0, C.x1, C.z1]), F8 = levels[1].floor_m;
+  // (a footprint's width runs across its facing: facing 90, along x)
+  const block = (sid, b, tags) => seat(sid, 'circuit_court', 1, 'stair_rail', [(b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2], 90,
+    [b.x1 - b.x0, b.z1 - b.z0], 0.02, tags, [TRIB_1870]);
+  const raised = (sid, piece, at, facing, fp, h, y, tags) => {
+    seat(sid, 'circuit_court', 1, piece, at, facing, fp, h, tags, [TRIB_1870]);
+    Object.assign(P.seats.at(-1), { floor_m: r3(F8 + y), blocks: false });
+  };
+  block('bench_dais', { x0: K.dais.x0, x1: K.step.x1, z0: K.dais.z0, z1: K.dais.z1 }, ['bench', 'dais']);
+  raised('judge_chair', 'office_chair', [cx, r3(K.dais.z1 - 0.95)], 270, [0.6, 0.6], 1.2, K.dais.h, ['chair']);
+  block('clerk_enclosure', K.clerk, ['enclosure', 'clerk']);
+  raised('clerk_desk', 'desk', [cx, r3((K.clerk.z0 + K.clerk.z1) / 2 + 0.15)], 270, [2.2, 0.7], 0.95, 0, ['desk']);
+  block('witness_stand', K.witness, ['enclosure', 'witness']);
+  raised('witness', 'office_chair', [r3((K.witness.x0 + K.witness.x1) / 2), r3((K.witness.z0 + K.witness.z1) / 2 + 0.15)], 180, [0.6, 0.6], 1.0, K.witness.h, ['chair']);
+  block('jury_box', K.jury, ['enclosure', 'jury']);
   for (let row = 0; row < 2; row++) for (let k = 0; k < 6; k++) {
-    seat(`juror_${row}_${k}`, 'circuit_court', 1, 'office_chair', [C.x0 + 0.7 + row * 0.85, 0.8 + k * 0.85], 0, [0.6, 0.6], 1.0, ['chair', 'jury']);
+    raised(`juror_${row}_${k}`, 'office_chair', [r3(row ? (K.jury.x0 + K.jury.rear) / 2 : K.jury.rear + 0.5), r3(K.jury.z0 + 0.5 + k * 0.85)], 0,
+      [0.6, 0.6], 1.0, row ? K.jury.step : 0, ['chair', 'jury']);
+  }
+  for (const [k, [a, b]] of [[0, [C.x0, K.bar.gate[0]]], [1, [K.bar.gate[1], C.x1]]]) {
+    block(`bar_rail_${k}`, { x0: a, x1: b, z0: K.bar.z - 0.14, z1: K.bar.z + 0.14 }, ['bar', 'rail']);
   }
   for (const [i, x] of [[0, cx - 2.0], [1, cx + 2.0]]) {
     seat(`counsel_table_${i}`, 'circuit_court', 1, 'long_table', [x, 3.6], 90, [2.4, 0.9], 0.76, ['table']);
     for (const dx of [-0.7, 0.7]) seat(`counsel_chair_${i}_${dx > 0 ? 1 : 0}`, 'circuit_court', 1, 'office_chair', [x + dx, 2.7], 90, [0.55, 0.55], 1.0, ['chair']);
   }
   for (let row = 0; row < 6; row++) for (const [side, x] of [[0, C.x0 + 3.05], [1, C.x1 - 3.3]]) {
-    seat(`spectators_${row}_${side}`, 'circuit_court', 1, 'pew', [x, -9.9 + row * 1.0], 90, [4.4, 0.5], 0.88, ['bench', 'seating']);
+    seat(`spectators_${row}_${side}`, 'circuit_court', 1, 'walnut_pew', [x, -9.9 + row * 1.0], 90, [4.4, 0.5], 0.88, ['bench', 'seating'], [TRIB_1870]);
   }
   // each jury room's table with its chairs down both sides and one at each end (12 a petit jury,
   // 23 the grand jury); the tables' size and the chairs are reconstructed
@@ -305,16 +326,16 @@ export function courtHouse({ sidecarOf, library, WALL_M, SCHEMA }) {
     const cxr = (x0 + x1) / 2, czr = (z0 + z1) / 2, alongX = x1 - x0 >= z1 - z0;
     const side = Math.ceil((n - 2) / 2), len = Math.min(side * 0.62 + 0.4, (alongX ? x1 - x0 : z1 - z0) - 2.4);
     const step = len / side;
-    seat(`${rid}_table`, rid, level, 'long_table', [cxr, czr], alongX ? 0 : 90, [len, 1.0], 0.76, ['table', 'jury']);
+    seat(`${rid}_table`, rid, level, 'long_table', [cxr, czr], alongX ? 90 : 0, [len, 1.0], 0.76, ['table', 'jury']);
     let k = 0;
     for (const sgn of [-1, 1]) for (let i = 0; i < side && k < n - 2; i++, k++) {
       const u = -len / 2 + step * (i + 0.5), w = sgn * 0.82;
       seat(`${rid}_chair_${k}`, rid, level, 'office_chair', alongX ? [cxr + u, czr + w] : [cxr + w, czr + u],
-        alongX ? (sgn < 0 ? 0 : 180) : (sgn < 0 ? 90 : 270), [0.5, 0.5], 1.0, ['chair', 'jury']);
+        alongX ? (sgn < 0 ? 90 : 270) : (sgn < 0 ? 0 : 180), [0.5, 0.5], 1.0, ['chair', 'jury']);
     }
     for (const sgn of [-1, 1]) seat(`${rid}_chair_end_${sgn > 0 ? 1 : 0}`, rid, level, 'office_chair',
       alongX ? [cxr + sgn * (len / 2 + 0.5), czr] : [cxr, czr + sgn * (len / 2 + 0.5)],
-      alongX ? (sgn < 0 ? 90 : 270) : (sgn < 0 ? 0 : 180), [0.5, 0.5], 1.0, ['chair', 'jury']);
+      alongX ? (sgn < 0 ? 0 : 180) : (sgn < 0 ? 90 : 270), [0.5, 0.5], 1.0, ['chair', 'jury']);
   }
   // a gas pendant to each quarter of the room and one under the dome's light
   for (const [x, z] of [[cx, 0], [cx - 3.5, -7.5], [cx + 3.5, -7.5], [cx - 3.5, 7.5], [cx + 3.5, 7.5]]) {
@@ -432,10 +453,15 @@ export function chamberOfCommerce({ sidecarOf, library, WALL_M, SCHEMA }) {
   P.portals.push({ id: 'p' + (P.portals.length + 1), kind: 'void', rooms: ['gallery', 'exchange'], edge: [[-X + 0.4, SOUTH], [X - 0.4, SOUTH]].map((p) => p.map(r3)),
     sill_m: 1.0, head_m: r3(levels[2].height_m - 0.6), state: 'fixed', grade: 'inferred', sources: [ANDREAS] });
 
+  // Andreas gives the stairways as iron: their cast risers, strings, newels and balusters are
+  // drawn dark, the treads worn paler where they are walked (tints reconstructed), under the kit's
+  // wooden handrail
+  const IRON_STAIR = { cls: 'lime_plaster', riser: [62, 60, 58], tread: [96, 92, 86], lip: [128, 122, 112], string: [54, 52, 50], baluster: [44, 42, 40] };
   const flight = (sid, from, to, polygon, width_m, rise) => {
     const risers = Math.round(rise / 0.171), tread_m = 0.28;
     P.stairs.push({ id: sid, from: { level: P.rooms.find((r) => r.id === from).level, room: from },
-      to: { level: P.rooms.find((r) => r.id === to).level, room: to }, polygon, width_m, risers, tread_m, ...REC, sources: [ANDREAS] });
+      to: { level: P.rooms.find((r) => r.id === to).level, room: to }, polygon, width_m, risers, tread_m, ...REC, sources: [ANDREAS],
+      finish: IRON_STAIR });
   };
   // two iron stairways, five feet wide, at the north end; one seven feet wide at the south
   const run = (rise) => r3((Math.round(rise / 0.171) - 1) * 0.28 + 0.2);
@@ -445,10 +471,17 @@ export function chamberOfCommerce({ sidecarOf, library, WALL_M, SCHEMA }) {
   flight('south_stair', 'south_hall', 'south_landing', rect(-up0 / 2, Z - 2.43, up0 / 2, Z - 0.3), 2.13, levels[1].floor_m - levels[0].floor_m);
   flight('gallery_stair', 'south_landing', 'gallery', rect(-up1 / 2, SOUTH + 0.4, up1 / 2, SOUTH + 2.4), 2.0, levels[2].floor_m - levels[1].floor_m);
 
-  // the president's desk at the middle of the north end (Andreas: on a dais), the sample
-  // tables down the floor, settees along the walls (reconstructed), and the ten reflectors
-  seat('president', 'exchange', 1, 'master_desk', [0, FB + 2.4], 90, [3.2, 1.0], 1.1, ['desk'], [ANDREAS]);
-  for (const [k, dx] of [-1.1, 0, 1.1].entries()) seat(`officer_${k}`, 'exchange', 1, 'office_chair', [dx, FB + 1.5], 90, [0.6, 0.6], 1.1, ['chair']);
+  // the president's desk at the middle of the north end on its dais (Andreas; civic-decor.mjs
+  // draws the dais, the plan holds its floor), the sample tables down the floor, settees along the
+  // walls (reconstructed), and the ten reflectors
+  const dais = exchangeDais([-X, FB, X]), FL = levels[1].floor_m;
+  seat('president_dais', 'exchange', 1, 'stair_rail', [0, r3((dais.z0 + dais.step.z1) / 2)], 90, [r3(dais.x1 - dais.x0), r3(dais.step.z1 - dais.z0)], 0.02, ['dais'], [ANDREAS]);
+  seat('president', 'exchange', 1, 'master_desk', [0, r3(FB + 2.6)], 90, [3.2, 1.0], 1.1, ['desk'], [ANDREAS]);
+  Object.assign(P.seats.at(-1), { floor_m: r3(FL + dais.h), blocks: false });
+  for (const [k, dx] of [-1.1, 0, 1.1].entries()) {
+    seat(`officer_${k}`, 'exchange', 1, 'office_chair', [dx, r3(FB + 1.6)], 90, [0.6, 0.6], 1.1, ['chair']);
+    Object.assign(P.seats.at(-1), { floor_m: r3(FL + dais.h), blocks: false });
+  }
   let t = 0;
   for (let z = FB + 9; z < SOUTH - 4; z += 4.6) for (const x of [-9.4, -5, 5, 9.4]) {
     seat(`sample_table_${++t}`, 'exchange', 1, 'long_table', [x, z], 0, [2.6, 1.0], 0.86, ['table', 'samples']);

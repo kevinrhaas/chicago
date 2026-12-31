@@ -1,0 +1,22 @@
+{
+  "id": "wild_west_cossacks_poster_1893",
+  "type": "illustration",
+  "citation": "Russian Cossacks, for the first time in America, by permission of the Czar, colour lithograph poster for Buffalo Bill's Wild West. A. Hoen & Co., Baltimore, 1893. Buffalo Bill Center of the West, 1.69.123.",
+  "author": "A. Hoen & Co.",
+  "date": "1893",
+  "describes_date": "1893",
+  "repository": "The William F. Cody Archive; Buffalo Bill Center of the West, Cody, Wyoming",
+  "url": "https://codyarchive.org/item/wfc.img.pst.00079",
+  "locator": "1.69.123; archive image wfc.img.pst.00079.",
+  "tier": 2,
+  "rights_status": "check_required",
+  "rights_note": "Read for dress and equipment only. The image is not reproduced.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "what_it_supplies": [
+    "How the show's Cossacks were drawn in 1893 (T-4633): a long dark coat with rows of cartridge tubes on the breast, a fur cap, a black beard, a sabre in a white scabbard at the left side; behind, riders standing in the saddle with sabres raised."
+  ],
+  "what_it_does_not_supply": [
+    "The red coats the Chicago Tribune saw on 8 May 1893: the poster's foremost rider wears a dark one. Their number, or a photograph of them at Chicago."
+  ]
+}

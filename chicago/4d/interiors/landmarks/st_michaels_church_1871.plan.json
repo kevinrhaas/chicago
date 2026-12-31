@@ -5,7 +5,7 @@
  "kit": "landmark",
  "library": "rooms-1871",
  "label": "St. Michael's Church",
- "note": "Entered up the steps to the middle door of the Linden Street front. Andreas (vol. 2, p. 405) gives the brick church of 200 by 80 feet, finished just before the fire; the National Register nomination for the Old Town Triangle (item 8) gives the three doors of its front, the 190-foot nave restored to its original form after the fire, the columns and ribbed vaulting, and the choir and organ loft over the entrance. Its 1871 altars, pulpit, pews and colours are not known and are reconstructed (the decoration and altars the nomination describes are of 1881 and 1902). See L-1871-church-naves-interiors-4092.",
+ "note": "Entered up the steps to the middle door of the Linden Street front. Andreas (vol. 2, p. 405) gives the brick church of 200 by 80 feet, finished just before the fire; the National Register nomination for the Old Town Triangle (item 8) gives the three doors of its front, the 190-foot nave restored to its original form after the fire, the columns and ribbed vaulting, and the choir and organ loft over the entrance. Its 1871 altars, pulpit, pews and colours are not known and are reconstructed (the decoration and altars the nomination describes are of 1881 and 1902). See L-1871-church-naves-interiors-4092 and L-1871-churches-interiors.",
  "grade": "reconstructed",
  "sources": [
   "andreas_1885_v2",
@@ -844,11 +844,11 @@
    ],
    "edge": [
     [
-     -9.755,
+     -11.555,
      23.88
     ],
     [
-     -8.755,
+     -10.555,
      23.88
     ]
    ],
@@ -867,11 +867,11 @@
    ],
    "edge": [
     [
-     8.755,
+     10.555,
      23.88
     ],
     [
-     9.755,
+     11.555,
      23.88
     ]
    ],
@@ -6309,7 +6309,7 @@
     24.78
    ],
    "floor_m": 1,
-   "facing_deg": 0,
+   "facing_deg": 90,
    "footprint": [
     4.425,
     0.3
@@ -6334,7 +6334,7 @@
     24.78
    ],
    "floor_m": 1,
-   "facing_deg": 0,
+   "facing_deg": 90,
    "footprint": [
     4.425,
     0.3
@@ -6359,7 +6359,7 @@
     28.58
    ],
    "floor_m": 1,
-   "facing_deg": 0,
+   "facing_deg": 90,
    "footprint": [
     6,
     3
@@ -6384,7 +6384,7 @@
     23.18
    ],
    "floor_m": 1,
-   "facing_deg": 0,
+   "facing_deg": 90,
    "footprint": [
     2.6,
     1.2
@@ -6409,7 +6409,7 @@
     23.18
    ],
    "floor_m": 1,
-   "facing_deg": 0,
+   "facing_deg": 90,
    "footprint": [
     2.6,
     1.2
@@ -6430,19 +6430,44 @@
    "piece": "stair_rail",
    "anchor": "centre",
    "at": [
-    -4.925,
-    -2.564
+    -4.625,
+    22.58
    ],
    "floor_m": 1,
    "facing_deg": 0,
    "footprint": [
-    1.3,
-    1.3
+    1.4,
+    1.4
    ],
    "height_m": 0.02,
    "blocks": true,
    "tags": [
     "pulpit"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "pulpit_stair",
+   "room": "west_aisle",
+   "group": "authored",
+   "piece": "stair_rail",
+   "anchor": "centre",
+   "at": [
+    -6.225,
+    22.58
+   ],
+   "floor_m": 1,
+   "facing_deg": 90,
+   "footprint": [
+    1.2,
+    0.8
+   ],
+   "height_m": 0.02,
+   "blocks": true,
+   "tags": [
+    "stair"
    ],
    "grade": "reconstructed",
    "sources": [],
@@ -6534,7 +6559,7 @@
     26.88
    ],
    "floor_m": 1,
-   "facing_deg": 0,
+   "facing_deg": 90,
    "footprint": [
     1.4,
     0.8
@@ -6634,7 +6659,7 @@
     26.88
    ],
    "floor_m": 1,
-   "facing_deg": 0,
+   "facing_deg": 90,
    "footprint": [
     1.4,
     0.8
@@ -7152,14 +7177,326 @@
    ]
   ],
   "pulpit": [
-   -4.925,
-   -2.564
+   -4.625,
+   22.58
   ],
   "font": [
    -10.355,
    -26.2
   ],
   "pews": 184,
+  "drawn": [
+   {
+    "id": "high_altar_drawn",
+    "room": "sanctuary",
+    "group": "authored",
+    "piece": "high_altar",
+    "anchor": "centre",
+    "at": [
+     0,
+     28.95
+    ],
+    "floor_m": 1.54,
+    "facing_deg": 270,
+    "footprint": [
+     4.4,
+     2.1
+    ],
+    "height_m": 8.4,
+    "blocks": false,
+    "tags": [
+     "fitting"
+    ],
+    "grade": "reconstructed",
+    "sources": [],
+    "basis": "reconstructed",
+    "replaces": "high_altar",
+    "drops": [
+     "altar_candle_0",
+     "altar_candle_1",
+     "altar_candle_2",
+     "altar_candle_3",
+     "altar_candle_4",
+     "altar_candle_5"
+    ]
+   },
+   {
+    "id": "side_altar_0_drawn",
+    "room": "west_aisle",
+    "group": "authored",
+    "piece": "side_altar",
+    "anchor": "centre",
+    "at": [
+     -8.79,
+     23.205
+    ],
+    "floor_m": 1.14,
+    "facing_deg": 270,
+    "footprint": [
+     2.1,
+     0.99
+    ],
+    "height_m": 4.26,
+    "blocks": false,
+    "tags": [
+     "fitting"
+    ],
+    "grade": "reconstructed",
+    "sources": [],
+    "basis": "reconstructed",
+    "replaces": "side_altars",
+    "drops": [
+     "side_candle_0_0",
+     "side_candle_0_1"
+    ]
+   },
+   {
+    "id": "side_altar_1_drawn",
+    "room": "east_aisle",
+    "group": "authored",
+    "piece": "side_altar",
+    "anchor": "centre",
+    "at": [
+     8.79,
+     23.205
+    ],
+    "floor_m": 1.14,
+    "facing_deg": 270,
+    "footprint": [
+     2.1,
+     0.99
+    ],
+    "height_m": 4.26,
+    "blocks": false,
+    "tags": [
+     "fitting"
+    ],
+    "grade": "reconstructed",
+    "sources": [],
+    "basis": "reconstructed",
+    "replaces": "side_altars",
+    "drops": [
+     "side_candle_1_0",
+     "side_candle_1_1"
+    ]
+   },
+   {
+    "id": "pulpit_drawn",
+    "room": "nave",
+    "group": "authored",
+    "piece": "gothic_pulpit",
+    "anchor": "centre",
+    "at": [
+     -4.625,
+     22.58
+    ],
+    "floor_m": 1,
+    "facing_deg": 270,
+    "footprint": [
+     1.5,
+     1.5
+    ],
+    "height_m": 2.7,
+    "blocks": false,
+    "tags": [
+     "fitting"
+    ],
+    "grade": "reconstructed",
+    "sources": [],
+    "basis": "reconstructed",
+    "replaces": "pulpit",
+    "drops": []
+   },
+   {
+    "id": "font_drawn",
+    "room": "vestibule",
+    "group": "authored",
+    "piece": "font",
+    "anchor": "centre",
+    "at": [
+     -10.355,
+     -26.2
+    ],
+    "floor_m": 1,
+    "facing_deg": 90,
+    "footprint": [
+     0.9,
+     0.9
+    ],
+    "height_m": 1.5,
+    "blocks": false,
+    "tags": [
+     "fitting"
+    ],
+    "grade": "reconstructed",
+    "sources": [],
+    "basis": "reconstructed",
+    "replaces": "font",
+    "drops": []
+   },
+   {
+    "id": "altar_rail_w_0_drawn",
+    "room": "sanctuary",
+    "group": "authored",
+    "piece": "altar_rail",
+    "anchor": "centre",
+    "at": [
+     -4.487,
+     24.78
+    ],
+    "floor_m": 1,
+    "facing_deg": 270,
+    "footprint": [
+     1.475,
+     0.5
+    ],
+    "height_m": 0.84,
+    "blocks": false,
+    "tags": [
+     "fitting"
+    ],
+    "grade": "reconstructed",
+    "sources": [],
+    "basis": "reconstructed",
+    "replaces": "altar_rail",
+    "drops": []
+   },
+   {
+    "id": "altar_rail_w_1_drawn",
+    "room": "sanctuary",
+    "group": "authored",
+    "piece": "altar_rail",
+    "anchor": "centre",
+    "at": [
+     -3.012,
+     24.78
+    ],
+    "floor_m": 1,
+    "facing_deg": 270,
+    "footprint": [
+     1.475,
+     0.5
+    ],
+    "height_m": 0.84,
+    "blocks": false,
+    "tags": [
+     "fitting"
+    ],
+    "grade": "reconstructed",
+    "sources": [],
+    "basis": "reconstructed",
+    "replaces": "altar_rail",
+    "drops": []
+   },
+   {
+    "id": "altar_rail_w_2_drawn",
+    "room": "sanctuary",
+    "group": "authored",
+    "piece": "altar_rail",
+    "anchor": "centre",
+    "at": [
+     -1.537,
+     24.78
+    ],
+    "floor_m": 1,
+    "facing_deg": 270,
+    "footprint": [
+     1.475,
+     0.5
+    ],
+    "height_m": 0.84,
+    "blocks": false,
+    "tags": [
+     "fitting"
+    ],
+    "grade": "reconstructed",
+    "sources": [],
+    "basis": "reconstructed",
+    "replaces": "altar_rail",
+    "drops": []
+   },
+   {
+    "id": "altar_rail_e_0_drawn",
+    "room": "sanctuary",
+    "group": "authored",
+    "piece": "altar_rail",
+    "anchor": "centre",
+    "at": [
+     1.538,
+     24.78
+    ],
+    "floor_m": 1,
+    "facing_deg": 270,
+    "footprint": [
+     1.475,
+     0.5
+    ],
+    "height_m": 0.84,
+    "blocks": false,
+    "tags": [
+     "fitting"
+    ],
+    "grade": "reconstructed",
+    "sources": [],
+    "basis": "reconstructed",
+    "replaces": "altar_rail",
+    "drops": []
+   },
+   {
+    "id": "altar_rail_e_1_drawn",
+    "room": "sanctuary",
+    "group": "authored",
+    "piece": "altar_rail",
+    "anchor": "centre",
+    "at": [
+     3.013,
+     24.78
+    ],
+    "floor_m": 1,
+    "facing_deg": 270,
+    "footprint": [
+     1.475,
+     0.5
+    ],
+    "height_m": 0.84,
+    "blocks": false,
+    "tags": [
+     "fitting"
+    ],
+    "grade": "reconstructed",
+    "sources": [],
+    "basis": "reconstructed",
+    "replaces": "altar_rail",
+    "drops": []
+   },
+   {
+    "id": "altar_rail_e_2_drawn",
+    "room": "sanctuary",
+    "group": "authored",
+    "piece": "altar_rail",
+    "anchor": "centre",
+    "at": [
+     4.488,
+     24.78
+    ],
+    "floor_m": 1,
+    "facing_deg": 270,
+    "footprint": [
+     1.475,
+     0.5
+    ],
+    "height_m": 0.84,
+    "blocks": false,
+    "tags": [
+     "fitting"
+    ],
+    "grade": "reconstructed",
+    "sources": [],
+    "basis": "reconstructed",
+    "replaces": "altar_rail",
+    "drops": []
+   }
+  ],
   "loft": {
    "x0": -11.955,
    "x1": 5.525,

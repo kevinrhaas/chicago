@@ -10,7 +10,11 @@ import { createCrowdWalkers } from '../renderers/web/js/crowd-walkers.js';
 
 export async function checkFairPeople({ walker, terrain, dry, detail, city }) {
   let hour = 9.25;
-  const source = createFairPeople(() => hour);
+  // Ground clearance still covers the entire lane register.
+  const source = createFairPeople(() => hour, {survey:true});
+  const live = createFairPeople(() => hour).outdoors({e:3199,n:-11086},10000,1000);
+  assert.equal(live.filter(p=>p.role!=='visitor').length,22);
+  assert.ok(Math.abs(live.filter(p=>p.path).length/237-.5)<.06);
   const eye = {e:3199, n:-11086};
   const all = () => source.outdoors(eye, 10000, 1000);
   const people = all();
@@ -110,8 +114,10 @@ export async function checkFairPeople({ walker, terrain, dry, detail, city }) {
       const e=a[0]+(b[0]-a[0])*j/steps, n=a[1]+(b[1]-a[1])*j/steps;
       walker.teleport({local_e:e,local_n:n,yaw_deg:0,pitch_deg:0});
       walker.update(.025,idle);
+      // T-4612: on the Grand Basin's terrace a fairgoer walks its paving, over the bank beneath.
+      const quay = city.decks.find(d=>d.kind==='terrace' && String(d.id).startsWith('basin-quay') && insideDeck(e,n,d.pts));
       assert.ok(dry(e,n) && Math.hypot(walker.state.e-e,walker.state.n-n)<.01 &&
-        Math.abs(walker.state.groundY-terrain.walkHeight(e,n))<.14, p.person+' at '+e+','+n);
+        Math.abs(walker.state.groundY-(quay ? quay.y : terrain.walkHeight(e,n)))<.14, p.person+' at '+e+','+n);
       samples++;
     }
   }

@@ -95,10 +95,10 @@ function inside(e, n, pts) {
 
 /** Nearest point on a polygon's boundary. */
 function nearestOnBoundary(e, n, pts) {
-  let best = null;
+  // T-4009: read by index, one object made at the end: the walker asks this of every wall near, every frame
+  let be = 0, bn = 0, bd = Infinity;
   for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-    const [ax, ay] = pts[j];
-    const [bx, by] = pts[i];
+    const ax = pts[j][0], ay = pts[j][1], bx = pts[i][0], by = pts[i][1];
     const dx = bx - ax;
     const dy = by - ay;
     const len2 = dx * dx + dy * dy || 1e-9;
@@ -106,9 +106,9 @@ function nearestOnBoundary(e, n, pts) {
     const px = ax + dx * t;
     const py = ay + dy * t;
     const d = Math.hypot(e - px, n - py);
-    if (!best || d < best.d) best = { e: px, n: py, d };
+    if (d < bd) { be = px; bn = py; bd = d; }
   }
-  return best;
+  return pts.length ? { e: be, n: bn, d: bd } : null;
 }
 
 /**
@@ -591,6 +591,9 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
     try { list = bodiesNear(e, n, state.groundY, state.groundY + WALK.eyeHeight); } catch { list = null; }
     const out = clearOfBodies(e, n, e0, n0, list, WALK.radius);
     state.bumped = out.hit;
+    // Body separation comes after the walking step. A passer-by can push
+    // the visitor onto a tread, but cannot lift them onto a stair rail.
+    if (out.hit && !canStep(e, n, out, surfaceAt(e, n))) return { e: e0, n: n0 };
     return out;
   }
 
@@ -614,7 +617,8 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
       // T-4445: a tall façade holds the eye `standoff` further off its wall than the shoulders,
       // when the eye faces it (within about 35°): walking past it, or along a walk that runs
       // close by, keeps the shoulders' clearance alone.
-      const off = fp.standoff > 0 && pts === fp.pts && facing(near, e, n) ? fp.standoff : 0;
+      const off = fp.standoff > 0 && pts === fp.pts && facing(near, e, n)
+        && (!fp.standoffAt || fp.standoffAt(e, n)) ? fp.standoff : 0;
       if (!within && near.d >= WALK.radius + off) continue;
 
       let dx = e - near.e;
@@ -693,7 +697,8 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
           || overhead(fp.guardDeck, te, tn) || skipFootprint?.(fp.id, te, tn)) continue;
       const near = nearestOnBoundary(te, tn, fp.pts);
       // A walk between two tall walls keeps only the shoulders' clearance.
-      if (near && (near.d < WALK.radius + (fp.standoff || 0) || inside(te, tn, fp.pts))) return false;
+      const other = fp.standoffAt && !fp.standoffAt(te, tn) ? 0 : (fp.standoff || 0);
+      if (near && (near.d < WALK.radius + other || inside(te, tn, fp.pts))) return false;
     }
     return true;
   }
@@ -703,8 +708,9 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
   function canStep(e, n, to, here) {
     const rise = surfaceAt(to.e, to.n) - here;
     if (rise > WALK.stepUp) return false;
-    if (guardedSteps && rise < -WALK.stepUp) {
-      for (const d of decksNear(e, n)) if (d.noFall && inside(e, n, d.pts) && !overhead(d,e,n)) return false;
+    if (rise < -WALK.stepUp) {
+      if (subsurface?.noFallAt?.(e, n, here)) return false;
+      if (guardedSteps) for (const d of decksNear(e, n)) if (d.noFall && inside(e, n, d.pts) && !overhead(d,e,n)) return false;
     }
     return true;
   }
@@ -724,7 +730,7 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
       const walls = contextFootprints(e, n).filter(fp => !fp.ground && fp.walls && !overhead(fp.guardDeck,e,n));
       if (walls.length) barriers = barriers.concat(walls);
     }
-    if (stairs && length > .10) {
+    if (length > .10 && (stairs || subsurface?.noFallAt?.(e, n, state.groundY))) {
       const count = Math.ceil(length / .10);
       let ok = true;
       for (let i=0;i<count;i++) {
@@ -851,9 +857,10 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
      * thing you are clicking on?"): turn where the visitor stands to face a world point, over
      * `seconds` (0: at once), the yaw the short way round and the pitch only gently (never past
      * `pitchMaxDeg` up or down). Nothing moves the visitor; a look of their own ends it.
+     * A guided turn can also end when its step is no longer active.
      * Returns the turn's size in degrees (0 when there is nothing to turn).
      */
-    faceToward(target, { seconds = 0.4, pitchMaxDeg = 20 } = {}) {
+    faceToward(target, { seconds = 0.4, pitchMaxDeg = 20, active = null } = {}) {
       if (!target || !Number.isFinite(target.x) || !Number.isFinite(target.z)) return 0;
       const de = target.x - state.e, dn = -target.z - state.n, flat = Math.hypot(de, dn);
       if (flat < 0.3) return 0;
@@ -868,7 +875,7 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
         turn = null;
         state.yaw += dYaw; state.pitch = pitch;
         this.apply();
-      } else turn = { yaw: state.yaw, pitch: state.pitch, dYaw, dPitch, t: 0, seconds };
+      } else turn = { yaw: state.yaw, pitch: state.pitch, dYaw, dPitch, t: 0, seconds, active };
       return Math.max(Math.abs(dYaw), Math.abs(dPitch)) / DEG;
     },
     /** Whether a faceToward turn is still under way. */
@@ -989,7 +996,7 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
     update(dt, intent) {
       // A turn to face something eases on unless the visitor takes the look themselves.
       if (turn) {
-        if (intent.yawDelta || intent.pitchDelta) turn = null;
+        if (intent.yawDelta || intent.pitchDelta || (turn.active && !turn.active())) turn = null;
         else {
           turn.t = Math.min(1, turn.t + (dt > 0 ? dt / turn.seconds : 0));
           const k = turn.t * turn.t * (3 - 2 * turn.t);
@@ -1069,9 +1076,15 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
       const ramp = along ? rampAt(state.e, state.n, state.groundY) : state.groundY;
       const jump = ramp - state.rampY;
       let lag = 0;
-      if (Number.isFinite(jump) && Math.abs(jump) <= WALK.stepUp + 0.05) {
+      // T-4752. The raised sidewalks at Sherman House and Lake Street
+      // stand about half a metre over the road. The ramp deliberately
+      // ignores the lower street. Ease the eye down on leaving the curb,
+      // with no change to the floor, permitted ascent or large relocations.
+      const curbDown = along && jump < -(WALK.stepUp + 0.05)
+        && jump >= -2 * WALK.stepUp && wasGround - state.groundY > WALK.stepUp;
+      if (curbDown || (Number.isFinite(jump) && Math.abs(jump) <= WALK.stepUp + 0.05)) {
         // the ramp itself is the glide along a walk; anything else eases over STEP_EASE_S
-        lag = Math.abs(jump) > STEP_EASE_MIN_M && !along ? eased - ramp : eased + jump - ramp;
+        lag = curbDown || (Math.abs(jump) > STEP_EASE_MIN_M && !along) ? eased - ramp : eased + jump - ramp;
         lag = Math.abs(lag) < 1e-4 ? 0
           : Math.max(-0.5, Math.min(0.5, lag * Math.exp(-Math.max(0, dt) / STEP_EASE_S)));
       }

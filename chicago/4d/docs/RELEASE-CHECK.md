@@ -55,7 +55,11 @@ node chicago/4d/tools/pc_32bit_check.mjs --runs 1904x3,1871x2
 ```
 
 It starts that Chrome on a free CDP port (default 9223), refusing an existing browser or a
-non-i386 executable. Chrome's `--enable-automation` selects the site's robot mode so that
+non-i386 executable. A first launch has up to 120 seconds to answer before the scene timer
+starts. The check verifies the browser process ID before clearing storage. If startup or
+connection fails, it stops only the Chrome process it started. Run the startup tests with
+`node --test tools/test_pc_32bit_check.mjs` from `chicago/4d`.
+Chrome's `--enable-automation` selects the site's robot mode so that
 clearing storage does not leave the check waiting for sign-in. This does not test account features.
 It cold-loads each year from `dev.chicago.polecat.live/4d/dev/`, enters at spawn,
 settles 30 s, and samples the renderer's VIRTUAL size (the 32-bit tab's whole address space,
@@ -63,7 +67,17 @@ which is what ran out). A run fails on a crash, an unresponsive tab, no ready in
 page error, a missing renderer memory sample, a missing or lost WebGL context, the wrong scene,
 failure to enter and remain in the world, or a page that did not read 32-bit; it is marked THIN above 3,450 MB virtual (tabs
 died at 3.42-3.61 GB; dev passed at 3.28-3.44 on 2026-12-11, first run of this tool 3/3 PASS). Results go to
-`Documents\release-check-<date>\pc-32bit-*.json`.
+`Documents\release-check-<date>\pc-32bit-*.json`. The sampler must report on the blank
+page before the first navigation. Only samples from the visit count toward the peak.
+Each completed run writes its results immediately. Compare the result count with
+`planned` for interrupted sessions. The last readiness probe records the arrival
+headline and page visibility. Two consecutive 20 s probe timeouts still fail a run,
+with `unresponsive` recorded separately from an observed renderer crash.
+
+The preview can change between visits. Each result records the `build` stamp
+from its own page, or `null` if the stamp was unavailable. The report lists
+distinct observed revisions in `builds`. A warning about multiple revisions
+leaves the verdicts unchanged. Compare repeat timings within each build.
 
 Then, as on 2026-11-30, the same years in 64-bit Edge for load time and freezes.
 

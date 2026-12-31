@@ -1,0 +1,54 @@
+{
+ "id": "1893-fireworks-court",
+ "year": 1893,
+ "seconds": 9,
+ "fps": 24,
+ "settle": 20,
+ "path": "spline",
+ "ease_ends": 0.08,
+ "what": "Fourth of July 1893, 21:03 (fire balloon and the flag in flame over the lake): slow rise along the Grand Basin over the lit Court of Honor, the Republic and the Peristyle, bursts over the lake beyond.",
+ "setup": "if (!api.walker.__absWrapped) { const orig = api.walker.teleport.bind(api.walker); api.walker.teleport = (p = {}) => { const r = orig(p); if (window.__absBase != null && p.altitude_m != null) { const s = api.walker.state; s.eyeY = window.__absBase + p.altitude_m; s.altitude = s.eyeY - s.groundY; api.walker.apply(); } return r; }; api.walker.__absWrapped = true; } window.__absBase=null; api.walker.teleport({local_e:4760,local_n:-11880,altitude_m:30}); const g0=api.walker.state.groundY; window.__absBase=g0; await api.timeOfDay.set('21:03',{date:'1893-07-04'}); Object.assign(api.hud.settings,{weather:'manual',weatherCloud:'clear',weatherPrecip:'none',weatherWind:2,weatherWindFrom:225}); api.weather.refresh(); api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.step(); return {g0, t: api.timeOfDay.current, ultra: api.ultraState.drawn, shadowMap: api.ultraState.shadowMap};",
+ "keys": [
+  {
+   "e": 5048.4,
+   "n": -11919.4,
+   "alt": 10,
+   "look": [
+    5430.0,
+    -11600.0,
+    95
+   ]
+  },
+  {
+   "e": 5075.2,
+   "n": -11906.0,
+   "alt": 21,
+   "look": [
+    5430.0,
+    -11600.0,
+    100
+   ]
+  },
+  {
+   "e": 5102.1,
+   "n": -11892.6,
+   "alt": 34,
+   "look": [
+    5430.0,
+    -11600.0,
+    105
+   ]
+  },
+  {
+   "e": 5128.0,
+   "n": -11879.6,
+   "alt": 48,
+   "look": [
+    5430.0,
+    -11600.0,
+    110
+   ]
+  }
+ ],
+ "start": "for (let i = 0; i < 24; i++) { window.__film.advance(1000 / 24); api.step(); } return 'warm 1 s';"
+}

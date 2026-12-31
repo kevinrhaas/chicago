@@ -114,11 +114,11 @@ if (label === 'after') {
   weather(mat, 'rolling');
   const L = K.LOCO.length, Tl = 6.8;
   const zTender = -(L / 2 + Tl / 2), zCoach = zTender - Tl / 2 - 16.4 / 2, zBox = zCoach - 16.4 / 2 - 9.6 / 2, zFlat = zBox - 9.6;
-  const loco = K.locoGeometry({ fuel: FUEL });
+  const loco = K.locoGeometry({ fuel: FUEL, round: K.ROUND.near });
   one(loco, mat, T(0, 0, 0), IC.loco);
-  const tender = K.tenderGeometry({ fuel: FUEL });
+  const tender = K.tenderGeometry({ fuel: FUEL, round: K.ROUND.near });
   one(tender, mat, T(0, 0, zTender), IC.loco);
-  const coach = K.coachGeometry({ length: 16.4 }), box = K.boxGeometry(), flat = K.flatGeometry('lumber');
+  const coach = K.coachGeometry({ length: 16.4, round: K.ROUND.near }), box = K.boxGeometry({ round: K.ROUND.near }), flat = K.flatGeometry('lumber', { round: K.ROUND.near });
   one(coach, mat, T(0, 0, zCoach), IC.coach); one(box, mat, T(0, 0, zBox), IC.freight); one(flat, mat, T(0, 0, zFlat), IC.freight);
   const ws = K.wheelsetGeometry();
   for (const [g, z0] of [[loco, 0], [tender, zTender], [coach, zCoach], [box, zBox], [flat, zFlat]]) {

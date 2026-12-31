@@ -81,6 +81,17 @@ for (const name of ['moustache','beard_short','side_whiskers_short']) {
   style.cut=Object.keys(HAIR_CUTS)[0];
   const grown=growHair({hair:cap,skin,root,style,lod:0,seed:'paired-'+name});
   assert(grown?.cards,`${name}: facial geometry exists`);
+  // T-4325: spacing and the mirrored root of a pair can span a build turn.
+  // Their choices and every ribbon vertex stay in the same order.
+  if (name === 'side_whiskers_short') {
+    const steps = growHairSteps({ hair: cap, skin, root, style, lod: 0, seed: 'paired-' + name });
+    let result = steps.next(), slices = 0;
+    while (!result.done) { if (result.value === 0) slices++; result = steps.next(); }
+    assert(slices > 2, 'a long facial piece is divisible within its build');
+    for (const attr of ['position', 'normal', 'strand', 'card', 'index', 'skinIndex', 'skinWeight']) {
+      assert.deepEqual(result.value[attr], grown[attr], `same facial ${attr} across slices`);
+    }
+  }
   const f=headFrame(cap,root),roots=grown.cards.map(c=>c.root);
   assert(roots.length>10,`${name}: enough roots to inspect`);
   let near=0,left=0;
@@ -182,7 +193,38 @@ for (const name of ['moustache','beard_short','side_whiskers_short']) {
   const {root,cap,skin,skeleton}=makeChild(),source=cap.geometry,skinBytes=skin.geometry.attributes.position.array.slice(),capBytes=source.attributes.position.array.slice();
   const eyes=skeleton.boneInverses.slice(3).map(m=>m.toArray());
   const photo={id:'child-cap-clearance',population:'child',sex:'female'};
+  const before = metricSurface(cap, root), head = metricSurface(skin, root), frame = headFrame(skin, root);
+  assert(Array.isArray(before.index));
+  assert.deepEqual(before.index, Array.from(source.index.array), 'the sampled cap keeps the original winding');
   const result=fitChildHairCap(root,photo);assert(result);assert.equal(result.addedTriangles,0);
+  // T-4325. Independently exhaust the head points in source order over
+  // two clearance passes. The accelerated search must land on exactly
+  // the same floats, including duplicate vertices at the sphere seam.
+  const eligible = [], sample = new THREE.Vector3(), normal = new THREE.Vector3();
+  for (let j = 0; j < head.count; j++) {
+    sample.fromArray(head.P, 3 * j).sub(frame.o);
+    if (sample.dot(frame.y) > 0 && sample.lengthSq() < .2 ** 2) eligible.push(j);
+  }
+  const expected = capBytes.slice(), inv = before.R.clone().invert();
+  for (const i of new Set(before.index)) {
+    sample.fromArray(before.P, 3 * i).sub(frame.o);
+    if (sample.dot(frame.y) < .025 || sample.lengthSq() > .2 ** 2) continue;
+    sample.fromArray(before.P, 3 * i);
+    const at = new THREE.Vector3();
+    let moved = false;
+    for (let pass = 0; pass < 2; pass++) {
+      let nearest = -1, distance = Infinity;
+      for (const j of eligible) {
+        const d = sample.distanceToSquared(at.fromArray(head.P, 3 * j));
+        if (d < distance) { nearest = j; distance = d; }
+      }
+      normal.fromArray(head.N, 3 * nearest);
+      const gap = at.fromArray(head.P, 3 * nearest).subVectors(sample, at).dot(normal);
+      if (gap < .0025) { sample.addScaledVector(normal, .0025 - gap); moved = true; }
+    }
+    if (moved) sample.applyMatrix4(inv).toArray(expected, 3 * i);
+  }
+  assert.deepEqual(cap.geometry.attributes.position.array, expected, 'child cap matches an exhaustive skull scan');
   assert.equal(cap.geometry.index.count,source.index.count);assert.equal(cap.geometry.attributes.position.count,source.attributes.position.count);
   assert.deepEqual(source.attributes.position.array,capBytes,'the shared cap remains untouched');
   assert.deepEqual(skin.geometry.attributes.position.array,skinBytes,'the child head is unchanged');
@@ -354,8 +396,9 @@ for (const name of ['moustache','beard_short','side_whiskers_short']) {
     'subpixel strands average both taper and pigment');
   assert(fragment.includes('chiCards.z - vChiSkinP.y'), 'shade follows the active hat band');
   assert(shader.vertexShader.includes('attribute vec3 chiStrandT;') && shader.vertexShader.includes('tObj = ( skinMatrix * vec4( tObj, 0.0 ) ).xyz;'));
-  assert.deepEqual(Object.keys(shader.uniforms).sort(), ['chiCards', 'chiHair', 'chiHairMotion', 'chiHairRoot', 'chiSkinRest']);
-  assert.equal(mesh.material.customProgramCacheKey(), '|chicago-strands-v3-motion');
+  // T-4324 round 3: the filtered strand edge (human-strand-edge.js) is on by default, so its samples uniform and key ride along.
+  assert.deepEqual(Object.keys(shader.uniforms).sort(), ['chiCards', 'chiHair', 'chiHairMotion', 'chiHairRoot', 'chiSkinRest', 'chiStrandSamples']);
+  assert.equal(mesh.material.customProgramCacheKey(), '|chicago-strands-v3-motion|strand-edge-h39-v1');
   assert(shader.uniforms.chiHairMotion, 'the near scalp has its own motion uniform');
   // A hat put on later: strands above its band are cut; taken off, none are.
   skeleton.bones[1].rotation.set(0, 0, 0); root.updateMatrixWorld(true);

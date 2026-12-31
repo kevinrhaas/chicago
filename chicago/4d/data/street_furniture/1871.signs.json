@@ -62,20 +62,22 @@
    "repository": "Internet Archive, digitized by Google from a library copy",
    "url": "https://archive.org/details/lawsandordinanc00illgoog",
    "archived_url": "https://archive.org/download/lawsandordinanc00illgoog/lawsandordinanc00illgoog_djvu.txt",
-   "locator": "Revised Ordinances, ch. 54 'Streets', sec. 9 'Street signs', printed p. 182 (T-3906); the chapter's contents list it as 'Street signs, how placed', and the index as 'Street signs to be erected' and, under Street Lamps, 'Street signs placed on'.",
+   "locator": "Revised Ordinances, ch. 54 'Streets', sec. 9 'Street signs', printed p. 182 (T-3906); the chapter's contents list it as 'Street signs, how placed', and the index as 'Street signs to be erected' and, under Street Lamps, 'Street signs placed on'. Also (T-4581): 'Tariff of Fares', sec. 7, printed pp. 139-140; the fire department chapter's secs. 13 'Carrying Fire' and 14 'Deposit of Ashes', printed p. 22; the gunpowder chapter's first sections; and ch. 28 'Misdemeanors', sec. 7 'Cruelty to Animals', printed p. 76.",
    "tier": 1,
    "rights_status": "public_domain",
    "rights_note": "A municipal publication of 1873; public domain in the United States.",
    "asset_use": "text_only",
    "verified": true,
-   "access_notes": "Read 2026-11-30 (T-3906) in the Internet Archive's OCR text of the Google scan (the djvu.txt at archived_url, 2,768,910 bytes), quoted as the OCR gives it with the scanning errors corrected. The page images were not opened.",
-   "note": "Ch. 54 sec. 9, 'Ord. Oct. 15, 1865': 'The board of public works are hereby authorized to erect signs designating the names of the streets in the city of Chicago at all street corners; such signs in the lamp districts to be painted on the corner street lamps, and to pay for said signs out of the money appropriated for street work in the city.' In force on the 1871 scene date (8 October 1871): the ordinance dates from 1865 and stands in the 1873 compilation unrepealed.",
+   "access_notes": "Read 2026-11-30 (T-3906) in the Internet Archive's OCR text of the Google scan (the djvu.txt at archived_url, 2,768,910 bytes), quoted as the OCR gives it with the scanning errors corrected. The page images were not opened. The sections on fares, fire, ashes, gunpowder and cruelty were read the same way on 2026-12-25 (T-4581).",
+   "note": "Ch. 54 sec. 9, 'Ord. Oct. 15, 1865': 'The board of public works are hereby authorized to erect signs designating the names of the streets in the city of Chicago at all street corners; such signs in the lamp districts to be painted on the corner street lamps, and to pay for said signs out of the money appropriated for street work in the city.' In force on the 1871 scene date (8 October 1871): the ordinance dates from 1865 and stands in the 1873 compilation unrepealed. The fares are dated 'Rev. Ord. 1866; amends. Ord. Feb. 25, 1867; Apr. 22, 1867'. The sections on carrying fire, ashes and cruelty print no date of their own, so that they stood in October 1871 is an inference from their place in the revision of 1866.",
    "what_it_supplies": [
-    "That Chicago's street names were to be shown at the street corners, and in the lamp districts painted on the corner street lamps (from 1865)"
+    "That Chicago's street names were to be shown at the street corners, and in the lamp districts painted on the corner street lamps (from 1865)",
+    "The wording of the city's rules on hackney fares, carrying fire, keeping ashes, gunpowder and cruelty to animals, quoted on the notices inside 1871's shops"
    ],
    "what_it_does_not_supply": [
     "How the names were lettered: the letter, its colour, its size, or which pane of the lantern carried which name",
-    "How far the work had gone by 1871 (the Board's report of that year says so)"
+    "How far the work had gone by 1871 (the Board's report of that year says so)",
+    "Whether any of these rules was printed as a wall notice, how it looked, or where one hung"
    ]
   }
  },

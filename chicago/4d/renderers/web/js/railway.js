@@ -59,11 +59,13 @@
  */
 
 import * as THREE from 'three';
+import { fixedStreetMatrices, StreetInstances } from './fixed-street-matrices.js';
 import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { inertRailway } from './inert-layers.js';
 import { createCheckpoint } from './boot-phases.js';
 import { spatialBatchAsync } from './spatial-batch.js';
 import { compactStreams, constantConfidence } from './compact-streams.js';
+import { roundBends, railStations } from './curve-line-1871.js';
 import { buildDecks, buildCribs, buildEnds } from './railway-decks.js';
 const { compactNormals, uniformGrade } = compactStreams(THREE);
 
@@ -153,7 +155,13 @@ function rng(seed) {
  * every few-centimetre wobble of a 2.5 m grid, and the ties must sit on the same
  * line the rails do.
  */
-function trackPath(line, terrain, bed = null) {
+function trackPath(line, terrain, bed = null, bends = false) {
+  if (bends) {
+    // each recorded point's elbow turned as a curve, its bed's height with it
+    const high = bed?.length === line.length;
+    line = roundBends(line.map(([e, n], i) => (high ? [e, n, bed[i]] : [e, n])), { step: 1, least: 1 });
+    bed = high ? line.map((p) => p[2]) : null;
+  }
   const pts = line.map(([e, n]) => ({ e, n }));
   const cum = [0];
   for (let i = 1; i < pts.length; i += 1) cum.push(cum[i - 1] + Math.hypot(pts[i].e - pts[i - 1].e, pts[i].n - pts[i - 1].n));
@@ -201,7 +209,7 @@ function trackPath(line, terrain, bed = null) {
     const L = Math.hypot(b.e - a.e, b.n - a.n) || 1;
     return { e: p.e, n: p.n, te: (b.e - a.e) / L, tn: (b.n - a.n) / L, y: gradeAt(s) };
   };
-  return { length, at };
+  return { length, at, bends };
 }
 
 /* -------------------------------------------------------------------------- */
@@ -359,22 +367,65 @@ function railProfile(r, full) {
   const b = r.base_m / 2; const bd = r.base_depth_m; const w = r.web_m / 2;
   const hw = r.head_width_m / 2; const H = r.height_m; const hd = r.head_depth_m;
   if (!full) return [[-b, 0, 'rust'], [-hw, H, 'top'], [hw, H, 'top'], [b, 0, 'rust']];
-  return [
-    [-b, 0, 'rust'], [-b, bd, 'rust'], [-w, bd + 0.014, 'rust'], [-w, H - hd - 0.006, 'rust'],
-    [-hw, H - hd, 'side'], [-hw, H - 0.004, 'side'], [-hw + 0.004, H, 'top'], [hw - 0.004, H, 'top'],
-    [hw, H - 0.004, 'side'], [hw, H - hd, 'side'], [w, H - hd - 0.006, 'rust'], [w, bd + 0.014, 'rust'],
-    [b, bd, 'rust'], [b, 0, 'rust'],
+  // T-4767: model the roll of the head without changing the recorded height,
+  // gauge or width. Crown and wear are reconstructed, not additional measurements.
+  // Each row gives x, y, the outward normal, metal and local light factor. Coincident
+  // rows split the normals at the foot and the underside of the head.
+  const shoulder = hw * 0.20;
+  const rise = hw * 0.04;
+  const flank = [
+    [-b, 0, -1, 0, RUST, 0.52],
+    [-b, bd, -1, 0, RUST, 0.88],
+    [-b, bd, -0.32, 0.95, RUST, 1.22],
+    [-w, bd + 0.014, -0.52, 0.85, RUST, 0.84],
+    [-w, bd + 0.014, -0.98, 0.20, RUST, 0.84],
+    [-w, H - hd - 0.006, -0.94, -0.34, RUST, 0.46],
+    [-hw, H - hd, -0.28, -0.96, RUST, 0.64],
+    [-hw, H - hd, -1, 0, HEAD_SIDE, 0.78],
+    [-hw, H - shoulder - rise, -1, 0, HEAD_SIDE, 1],
+    [-hw + shoulder * 0.293, H - rise - shoulder * 0.293, -0.707, 0.707, HEAD_SIDE, 1.34],
+    [-hw + shoulder, H - rise, -0.10, 0.995, STEEL, 0.87],
   ];
+  return [...flank, [0, H, 0, 1, STEEL, 1.15],
+    ...flank.slice().reverse().map(([x, y, nx, ny, tone, f]) => [-x, y, -nx, ny, tone, f])];
 }
+
+/** One indexed cross-section per station. Share it between consecutive spans:
+ * the rounded running surface takes fewer vertices than the old flat strips. */
+function layRolledRail(ring, offset, seat, prof, out) {
+  for (let i = 0; i < ring.length; i += 1) {
+    const p = ring[i];
+    const base = out.pos.length / 3;
+    for (let j = 0; j < prof.length; j += 1) {
+      const [x, y, nx, ny, tone, f] = prof[j];
+      const ox = offset + x;
+      out.pos.push(wx(p.e + p.tn * ox), p.y + seat + y, wz(p.n - p.te * ox));
+      out.nrm.push(p.tn * nx, ny, p.te * nx);
+      out.col.push(tone.r * f, tone.g * f, tone.b * f);
+      if (!i || !j || (prof[j - 1][0] === x && prof[j - 1][1] === y)) continue;
+      const b = base + j;
+      const a = b - prof.length;
+      out.idx.push(a - 1, b, b - 1, a - 1, a, b);
+    }
+  }
+}
+
+/** 1871's rails: how far a straight piece may leave the track (m) and turn (degrees), near and far. */
+const RAIL_BENDS = { near: { off: 0.008, turn: 2 }, far: { off: 0.025, turn: 4 } };
 
 /** Both rails of one track, from s0 to s1, into the arrays given. */
 function laySection(path, s0, s1, prof, spec, out) {
+  const bends = path.bends ? (prof.length > 4 ? RAIL_BENDS.near : RAIL_BENDS.far) : null;
   const half = spec.gauge_m / 2 + spec.rail.head_width_m / 2;
   const seat = spec.ties.exposed_m + GROUND.bed.lift;
-  const steps = Math.max(1, Math.ceil((s1 - s0) / 5));
-  const ring = [];
-  for (let i = 0; i <= steps; i += 1) ring.push(path.at(s0 + ((s1 - s0) * i) / steps));
+  const ring = bends ? railStations(path.at, s0, s1, bends) : [];
+  const steps = bends ? ring.length - 1 : Math.max(1, Math.ceil((s1 - s0) / 5));
+  for (let i = 0; !bends && i <= steps; i += 1) ring.push(path.at(s0 + ((s1 - s0) * i) / steps));
   for (const side of [-1, 1]) {
+    if (prof.length > 4) {
+      layRolledRail(ring, side * half, seat, prof, out);
+      continue;
+    }
     for (let i = 0; i < steps; i += 1) {
       const A = ring[i]; const B = ring[i + 1];
       // across the track, to its right looking along it: (tn, -te) in plan
@@ -404,7 +455,9 @@ function laySection(path, s0, s1, prof, spec, out) {
         const base = out.pos.length / 3;
         for (const p of [a0, b0, b1, a1]) {
           out.pos.push(wx(p[0]), p[1], wz(p[2]));
-          out.nrm.push(nrm[0], nrm[1], nrm[2]);
+          // round a bend each end is lit the way the track lies there, so the rail's side turns smoothly
+          if (bends) { const E = p === a0 || p === a1 ? A : B; out.nrm.push(E.tn * lx, ly, E.te * lx); }
+          else out.nrm.push(nrm[0], nrm[1], nrm[2]);
           out.col.push(tone.r, tone.g, tone.b);
         }
         const order = gx * nrm[0] + gy * nrm[1] + gz * nrm[2] >= 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2];
@@ -981,7 +1034,7 @@ export async function createRailway({
   }
 
   const tracks = (data.tracks ?? []).filter((t) => (t.centreline_local_m ?? []).length >= 2);
-  const paths = tracks.map((t) => trackPath(t.centreline_local_m, terrain, t.bed_m ?? null));
+  const paths = tracks.map((t) => trackPath(t.centreline_local_m, terrain, t.bed_m ?? null, sceneId === '1871'));
   out.census.tracks = tracks.length;
   out.census.track_m = Math.round(paths.reduce((a, p) => a + p.length, 0));
 
@@ -1403,8 +1456,8 @@ export async function createRailway({
     if (z.ties.length) {
       // Reserve the original Object3D ids, names and child order, not every
       // zone's 76-byte instance payload. Unreached count-zero shells draw nothing.
-      const near = new THREE.InstancedMesh(tieGeoNear, tieMat, 0);
-      const far = new THREE.InstancedMesh(tieGeoFar, tieMat, 0);
+      const near = new StreetInstances(tieGeoNear, tieMat, 0);
+      const far = new StreetInstances(tieGeoFar, tieMat, 0);
       near.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(0), 3);
       const final = new Float32Array(z.ties.length * 19);
       z.ties.forEach((t, k) => {
@@ -1427,7 +1480,7 @@ export async function createRailway({
     z.ties = null;
     if (tuftGeo && z.tufts.length) {
       z.tufts.sort((a, b) => a.keep - b.keep);
-      const mesh = new THREE.InstancedMesh(tuftGeo, tuftMat, 0);
+      const mesh = new StreetInstances(tuftGeo, tuftMat, 0);
       mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(0), 3);
       const final = new Float32Array(z.tufts.length * 19);
       z.tufts.forEach((t, k) => {
@@ -1450,7 +1503,7 @@ export async function createRailway({
       z.rocks.sort((a, b) => a.keep - b.keep);
       z.rockMeshes = rockGeos.map((g, vi) => {
         const list = z.rocks.filter((r) => r.variant === vi);
-        const mesh = new THREE.InstancedMesh(g, rockMat, Math.max(1, list.length));
+        const mesh = new StreetInstances(g, rockMat, Math.max(1, list.length));
         list.forEach((r, k) => {
           q.fromArray(r.quat);
           m4.compose(v3.set(wx(r.e), r.y, wz(r.n)), q, s3.set(r.size, r.size, r.size));
@@ -1521,7 +1574,7 @@ export async function createRailway({
         }
         run += seg;
       }
-      capPile = new THREE.InstancedMesh(geo, pmat, Math.max(1, spots.length));
+      capPile = new StreetInstances(geo, pmat, Math.max(1, spots.length));
       spots.forEach((sp, k) => {
         const len = sp.top + 0.8;    // down into the stone and the lake bed
         q.setFromAxisAngle(up, (k * 2.399) % (2 * Math.PI));
@@ -1833,10 +1886,13 @@ export async function createRailway({
     const was = out.dispose; out.dispose = () => { ends.dispose(); was(); };
   }
   if ((data.crib_edge?.runs ?? []).length) {
-    const cribs = buildCribs({ edge: data.crib_edge, maps, confidence });
+    // the made land's tops wear the depot grounds' own fill (landmarks.js, which 1871 has open already)
+    const { cribEarth } = await import('./landmarks.js');
+    const cribs = buildCribs({ edge: data.crib_edge, maps, confidence, earth: cribEarth(confidence, detail) });
     group.add(cribs.group); Object.assign(out.census, { cribs: cribs.census }); cellLayers.push(cribs);
     const was = out.dispose; out.dispose = () => { cribs.dispose(); was(); };
   }
+  fixedStreetMatrices(group);
   return out;
 }
 

@@ -1,0 +1,55 @@
+{
+ "id": "1893-balloon",
+ "year": 1893,
+ "seconds": 9,
+ "fps": 24,
+ "settle": 20,
+ "path": "spline",
+ "ease_ends": 0.08,
+ "what": "Captive balloon letting go beside the Chinese Village pagoda: from the Midway crowd, tilt up with it as it rises.",
+ "setup": "if (!api.walker.__absWrapped) { const orig = api.walker.teleport.bind(api.walker); api.walker.teleport = (p = {}) => { const r = orig(p); if (window.__absBase != null && p.altitude_m != null) { const s = api.walker.state; s.eyeY = window.__absBase + p.altitude_m; s.altitude = s.eyeY - s.groundY; api.walker.apply(); } return r; }; api.walker.__absWrapped = true; } window.__absBase=null; api.walker.teleport({local_e:2922,local_n:-11062,altitude_m:30}); const g0=api.walker.state.groundY; window.__absBase=g0; await api.timeOfDay.set('15:10',{date:'1893-07-08'}); Object.assign(api.hud.settings,{weather:'manual',weatherCloud:'fair',weatherPrecip:'none',weatherWind:3,weatherWindFrom:225}); api.weather.refresh(); api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.step(); return {g0, t: api.timeOfDay.current, ultra: api.ultraState.drawn, shadowMap: api.ultraState.shadowMap};",
+ "keys": [
+  {
+   "e": 2882.0,
+   "n": -11113.0,
+   "alt": 1.8,
+   "look": [
+    2922.5,
+    -11062.0,
+    16.0
+   ]
+  },
+  {
+   "e": 2885.0,
+   "n": -11110.0,
+   "alt": 1.9,
+   "look": [
+    2922.5,
+    -11062.0,
+    22.0
+   ]
+  },
+  {
+   "e": 2888.0,
+   "n": -11107.0,
+   "alt": 2.0,
+   "look": [
+    2922.5,
+    -11062.0,
+    31.0
+   ]
+  },
+  {
+   "e": 2891.0,
+   "n": -11104.0,
+   "alt": 2.1,
+   "look": [
+    2922.5,
+    -11062.0,
+    42.0
+   ]
+  }
+ ],
+ "note": "start cues the balloon's cycle (dwell 60 s, up 3 m/s to 455 m, 45 s at the top, down): steps at 0.25 s until it has landed, then through the dwell, so it lets go 1 s into the film.",
+ "start": "window.__balloonLead=1.0;\nconst __lead = window.__balloonLead ?? 1.0;\nlet __b = null; api.scene3d.traverse(o => { if (o.name === 'context:fair:captive-balloon') __b = o; });\nif (!__b) throw Error('no balloon');\nlet __prev = __b.position.y, __still = 0, __n = 0;\nwhile (__n < 4000) { window.__film.advance(250); api.step(); __n++; const y = __b.position.y; if (Math.abs(y - __prev) < 1e-4 && y < 10) { if (++__still >= 3) break; } else __still = 0; __prev = y; if (__n % 40 === 0) await new Promise(r => setTimeout(r, 0)); }\nconst __landed = __n, __y0 = __b.position.y;\nconst __m = Math.round((60 - 3 * 0.25 - __lead) / 0.25); for (let i = 0; i < __m; i++) { window.__film.advance(250); api.step(); if (i % 40 === 0) await new Promise(r => setTimeout(r, 0)); }\nfor (let i = 0; i < 12; i++) { window.__film.advance(0); api.step(); }\nreturn { landedAfter: __landed, deckY: +__y0.toFixed(2), y: +__b.position.y.toFixed(2) };"
+}

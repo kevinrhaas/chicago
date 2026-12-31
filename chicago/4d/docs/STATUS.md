@@ -1,3 +1,163 @@
+## Overheard voices (T-4805, T-4806)
+
+Six fictional voices are attached to outdoor free-roam starts, one per year. In local Chromium, all six recordings produced a signal through Effects at 1280 and 390 px. The largest decoded clip used 737,280 bytes. The phone check uses emulation. Physical handset listening and full-scene timing remain unverified.
+
+## Fair cards and trailer captions (T-4784)
+
+The six launch cards show Open. Jump shows Open on destinations and Here on the current year. The fair cards keep their single local launch action. Their previous development label no longer appears in the teacher handout.
+
+The main trailer has 31 date and subject captions, including separate labels for the 1890s photograph and the 1904 view of George Pullman’s house. The caption pass re-encodes the picture while preserving all 2,337 frame times and 4,564 audio packets. The fast montage keeps its existing list of subjects. Website film tags pair dates with buildings, places and events.
+
+## Trailers and Peristyle lighting (T-4756)
+
+The 1893 Peristyle used one rectangle of lights at the height of the central attic. Both wings now use the cornice below the parapet, just over eight metres lower. The gate and wing lights share their datum and plan axes with the masonry. The illumination test checks each bulb against the trim in both detail modes. The fireworks cameras were re-filmed after the fix.
+
+The approved 2,337-frame reel is the comparison master. The pickups cover 15 fair shots. All other decoded frames and video packets, all presentation times and the entire audio stream are checked against it. The six captioned year trailers use the Portage recording and play on request. The 1812 film carries a warning about its staged adult battle and waits for Play. Its battle footage is absent from the automatic loops.
+
+At the fort wharf the planting mask now clears the skiff’s turning circle and tapers to a narrow lane across the reeds. The evacuation wagons carry seated figures without starting a walking stride. On the sand bank, a fall can begin on one knee, on both knees or standing. The knees fold, the hands brace and the body settles into the held position. The fall test follows the actual 1812 figures on level and sloping ground. The adult battle now gives the fighters separate approaches around the fallen figures. A stage test checks their reach and clearance through the exchange.
+
+## Approaching a crowd (T-4325)
+
+The first walk on Prairie Avenue used to submit whole figures behind the eye, even when none of their parts could reach the picture. The street layer now checks a generous moving volume separately for the eye and the sun. The first pose still supplies the original sorting centre. A fixed-camera Metal comparison with those checks enabled and disabled produced identical pixels at five stops. Route checks for horse teams use the same ground samples, with time left for the browser to draw between groups of readings.
+
+Close bodies reuse garment searches, eye calculations and per-pose skinning work. A temporary body arriving near the close-up threshold no longer restarts a pending close build. If the close source is ready before work on the temporary body starts, the queue goes straight to the close body. Calling the Glessner carriage while the street loads shares the same route checks and builds each team once. The fire-light rehearsal avoids encoding texture images while copying material metadata. The initial Lake Street tests still left some close models waiting. Full detail on the Mac still exceeds 8.33 ms per frame. The crowd limits, detail bands and drawing resolution are unchanged.
+
+## Shared crowd textures on Lake Street (T-4325)
+
+The first 1871 walk showed new people sending the same 2048-pixel sheets to Metal again. Each repeat cost 30–67 ms in the trace. A new sampler now keeps the pixel version of an unchanged sheet. The confirming walk still paid for the first upload of each sheet. Fitting clothes and hair, finding the limits of posed bodies and updating moving cloth also take less work. The figures, seams, pedestrian limits and walking detail settings are unchanged. The Mac still misses the 8.33 ms frame budget.
+
+## Clothing seams and Lake Street shadows (T-4325)
+
+At Full detail and walking speeds up to six metres per second, a pedestrian approaching within five metres can start preparing the close model as soon as they reach the usual close range. The current model stays on screen until the handoff. This uses the existing three preparation slots and frame budget. Scripted speakers keep their priority.
+
+In the 1871 city the renderer now checks a shorter list of buildings on each frame. It retains objects that can cast shadows, including those behind the walker. A Mac comparison at five Lake Street stops produced identical pixels and draw counts. Across 34 clothing sources at four levels, the fitting pass shared work for exact seam duplicates. All 21,744 sampled position and normal buffers matched, including the separate normals along the seams. The nearest level used 25.8% less memory for the tables that fit clothes to the body. Skin creases also take less time to measure. The population, clothing detail and viewing distances stay the same.
+
+## Busy streets and tree shadows (T-4325, T-4668)
+
+Nearby people use a compact index for fitting clothes and hair. The spacing pass skips losing choices, and moving clothes reuse each bone transform within a pose. The crowd resends changed colours and heel lifts while continuing to update positions and poses each frame. Fixed street meshes reuse their transforms. The view and sun skip repeated setup for empty, warmed batches. No frame cap, detail band, resolution or crowd limit changed.
+
+At Wooded Island and the Glessner arch the tree selection used to depend on the last four-metre sample. At rest the street canopy now settles to the rings at the eye. A held clock resolves the transition immediately. On a Metal replay with the same sun and camera, no pixels in the lower 35% changed by more than 24 levels on return at either stop. Wind and changing daylight can still move shadows.
+
+In a Mac CPU comparison, 7,248 fitted body and clothing buffers and 714 hair buffers matched the prior build. The 120 Hz crossing fixture preserved the walkers' paths. These checks do not establish a sustained 8.33 ms frame in the browser. Full detail on Lake Street and Prairie Avenue still misses that budget and some newly approached pedestrians show an interim body while loading.
+
+## Holding the iPhone steady in Window mode (T-4751)
+
+A slight tilt across level in landscape could turn the view almost halfway around. Window now uses the first reliable iPhone compass reading on entry and after Recenter to line up the motion sensors with grid north. A sideways drag still adjusts the alignment. An inaccurate first reading or gradual sensor drift can leave the view misaligned.
+
+A simulated two-degree tilt reproduced the flip in WebKit and Chromium. Both landscape orientations kept their direction after the change and followed a full turn. These checks used the camera and walker with synthetic sensor and location events. Physical testing at the 1933 fairgrounds remains open.
+
+## Street draw order and the Great Fire
+
+Street batches with up to 1,024 visible pieces now merge short sorted runs in the existing buffers. On 32-bit Chrome in 1904, the two sorts agreed in 91,327 live comparisons. Sorting batches of 49 to 1,024 pieces took 129 ms in total against 395 ms with the previous sort.
+
+The Great Fire indexes nearby timed buildings for trees and reuses the original building records loaded with the scene. A missing or versioned entry still uses the scene file. The tree test preserves distance to the footprint, the 14 m limit and tie order.
+
+## Walking on low-power desktops
+
+On 32-bit desktop Chrome, the upload budget includes instance buffers and shared textures. An indivisible mesh can still exceed it. The uploader checks a layer once before splitting it into pieces. In 1904 the driver gets time to finish each tree’s 32 views before the next tree starts. In 1871, the dated street trees grow once on these desktops. Their shared materials are available earlier for the front yards. Up to 4 MiB of sign geometry stays available to the CPU so a nearby board can sharpen without a synchronous graphics read.
+
+On a 32-bit desktop, a change between two reduced resolutions can wait briefly for the previous frame. A full-size capture takes effect immediately. With multisampling enabled on Intel UHD 630 under Direct3D 11, bare and burnt tree pictures block less sky to match their near meshes. The reduced-resolution desktop pass softens more diagonal corners with the same five samples. Fitting a collar uses the original triangle order and fewer temporary allocations. These changes leave the scene, the cast, shadow settings and the resolution floor intact.
+
+## First shadows and background graphics reads
+
+A face can gain expression targets after its first shadow. In 1904 one face went from three targets to nine. The shadow check now follows the shape of the mesh, and changes to a garment’s targets in place also invalidate the visible draw check.
+
+On a busy Intel UHD 630 a pedestrian's first shadow draw in 1904 took 314 ms even after the shader linked. After startup, desktops with GPU pacing read skinned depth shader uniforms between frames. Repeated requests share one task. Static shadows draw as soon as linking finishes. On-demand reads use the existing task queue without adding a GPU fence to every task.
+
+Two pieces of clothing can also share a material but use different shaders. While the previous figure is still visible the renderer prepares the other shaders of a shared skinned material. The first visible draw checks for any remaining work.
+
+Small birds and insects have their normal buffer from the start, so the first wing movement uses the shader the loader prepared.
+
+Vegetation uses the same ordinary 450 ms budget as other frame reads. The existing 1.5 second allowance during a first figure draw remains.
+
+## Walking on low-power PCs
+
+Carriage drivers and passengers now use the pedestrian first-draw queue on 32-bit desktops. Their fitted clothing is ready before ownership transfers to the carriage. A failed preparation still allows the ordinary draw.
+
+A linked shader can still take hundreds of milliseconds to draw for the first time on Intel UHD 630. Several garments arriving together held the 1835 walk for over two seconds. On 32-bit desktops, incoming figures now share a queue for those first draws. Each new skinned program draws once outside the visible canvas before the figure switches detail. A background read can wait up to 1.5 seconds from its request while that draw drains.
+
+In 1871, brick, painted and clapboard fronts share a program. The textures, spacing, tint and wear still belong to each material. Stone and the facade sheet keep their separate close-up lighting.
+
+In 1871 the upload passes now keep the Great Fire's four dark lights with the other lights. Hiding their group made the loader build shaders the street could never use. On the UHD 630 this reduced the number of programs read during startup from 227 to 137.
+
+On a desktop running 32-bit Chrome, arriving figures use the same shader link budget as the town. Each shadow refresh admits at most two new skinned variants per batch. A background read for vegetation, crowds or hover picking can wait for the latest frame to finish on the GPU, up to 450 ms from the original request. A tap still reads immediately. The first walk can still pause while the driver finishes a new shader.
+
+The Great Fire changes existing building depth materials in place. Shadow preparation now checks their program keys again after a material update. On a 32-bit desktop, 1871 also prepares the street and landmark fire shaders on copies after arrival. In a UHD 630 test the longest individual draw fell from 4.0 seconds to 760 ms. The switch itself still took about eight seconds.
+
+The first 1871 frame spent about 51 seconds in pedestrian route clearance on the UHD 630 PC. Short legs and standing places now share the same clearance rules with a smaller list of nearby fixed building polygons. Long legs still use the whole list. Low-memory desktops now keep the same four fire lights dark during the day as phones do. Adding them on demand stalled a shadow draw for 16 seconds even with background preparation. On the UHD 630 one timed switch to 01:45 took 9.5 seconds with one rig, down from 43 seconds on demand. The 1871 load took 361 seconds in that run. Later draws can still stall.
+
+In 1835 on the 32-bit desktop, collecting a background building pick took over 700 ms on two walks. During movement the target label now previews the nearest building or room object using the touch lookup. At rest the regular probe checks the exact surface, including fences and frontage. An explicit lookup checks immediately. Direct taps keep their existing path.
+
+A 32-bit Chrome visit to 1904 on an Intel UHD 630 recovered at lower detail after a display reset during startup. Windows logged a driver timeout. The exact trigger is unknown. Across years, 32-bit desktop uploads now target at most 4 MiB of geometry per piece. The page paints and polls a GPU fence between pieces and before background shader reads. The renderer also starts with the default texture unpack settings cached so the first name card avoids a driver query. A single larger mesh still travels whole. The Windows release check remembers a lost world canvas across an automatic reload.
+
+In 1904 the Pullman brougham could fail to appear if Henry Windish stepped outside before his carriage loaded. A generated seat may now take over the matching household resident. The original actor returns when the carriage releases him. Other identity mismatches still fail.
+
+The people renderer selects the adjacent detail level when a quick approach crosses several thresholds. Clothing and skin preparation build only the mesh data each step needs. Street labels change without repeatedly laying out the map controls.
+
+On weak desktop profiles without multisampling, the reduced-resolution sharpening pass smooths high-contrast diagonal steps. It reuses the five existing samples. The source geometry, full-resolution captures and scene population stay intact.
+
+## Walking in company at the fairs (T-4721)
+
+In 1893 and 1933, the renderer samples about half the visitors while keeping the staff roster. In 1893 the day and hour still set the relative attendance indoors and out. In 1933, the complete promenade survey remains available for clearance checks. The display samples standing groups together, staggers parties around the circuits and keeps the narrowest turns on their surveyed lines. Visitors share a pace with their companions and keep individual strides.
+
+The party assignments and bends are illustrative. Individual visitors can still travel alone. Queues, ride passengers, workers and special demonstrations retain their own arrangements. The visible numbers cannot be read as attendance estimates. A reduction in listed people measures work avoided in the crowd layer. Frame time also depends on the device and the scenery.
+
+## Admission and boarding at the 1933 fair (T-4755)
+
+Visitors step through four new collection lanes at the North and 31st Street gates and queue beside the Greyhound express lane at Soldier Field. Lines form before Adler lectures and the evening pageant. Visitors also wait at the Electrical court for GE’s House of Magic. See [the five sites and their sources](RESEARCH/worlds-fairs/1933/FAIR-LINES.md).
+
+## Sidewalks and fences in 1933 (T-4750)
+
+The South Side lot builder now fits yard fences, outbuildings, porches and trees around public walks. Both sidewalks pass under the 31st Street viaduct. The Northern States kiosk and the Hollywood canopy supports leave the walking line open. See [the clearance checks and queue evidence](RESEARCH/worlds-fairs/1933/SIDEWALK-CLEARANCE.md).
+
+## Walks at the 1933 fair (T-4720)
+
+The three bridge approaches, flowerbeds and street edges keep their paving order at walking height. The Burlington apron ends inside its brick edge and the Lakeside walk continues through two gaps. See [the walking review](RESEARCH/worlds-fairs/1933/WALK-EDGES.md).
+
+## Postal service and places to rest at the fairs (T-4716, T-4717)
+
+In 1893, enter the Government Building from the south. Turn left to compare the [post office](RESEARCH/worlds-fairs/1893/POST-OFFICE.md) windows and the framed stamp collection. Look between the wicker chairs at Terminal Station for the [telephone](RESEARCH/worlds-fairs/1893/COMFORT-PHONE.md). From the Machinery Hall north portico, follow the [standpipe](RESEARCH/worlds-fairs/1893/HOSE-REEL.md) from floor to gallery.
+
+In 1933, search for **library** and follow the striped arcade south of Magic Mountain to the [children’s reading room](RESEARCH/worlds-fairs/1933/LIBRARY.md). Search for **fair bank** and look through the two windows left of the three closed doors at [Administration](RESEARCH/worlds-fairs/1933/BANK.md). Visit the [free picnic grounds](RESEARCH/worlds-fairs/1933/PICNIC.md) to see the pipe rings supporting the canvas above groups of eight benches.
+
+## Soldier Field at the 1933 fair (T-4707)
+
+Both tiers now show the stadium’s open colonnades under complete pitched roofs, individual benches, stair aisles, the track and its grass infield. Visitors can walk from the field to either gallery. The adjacent Swedish and Czechoslovak roofs and the westward view over the rail yard have more detail. See [the comparison and evidence](RESEARCH/worlds-fairs/1933/SOLDIER-FIELD.md) for measured heights, estimates and the limits of the walking tests.
+
+## Visitor equipment at the fairs (T-4711, T-4712)
+
+In 1893, enter under [PUBLIC at Terminal Station](RESEARCH/worlds-fairs/1893/TERMINAL-ROOM.md) or walk up to any of the four [Western Union counters](RESEARCH/worlds-fairs/1893/TELEGRAPH-OFFICE.md) at Administration. A [medical landing](RESEARCH/worlds-fairs/1893/MEDICAL-LANDING.md) connects to the east walk of the [Service Building](RESEARCH/worlds-fairs/1893/EMERGENCY-CARE.md). The receiving door and the layout of both public rooms remain uncertain.
+
+In 1933, search for [public telephones](RESEARCH/worlds-fairs/1933/PAY-TELEPHONES.md) at 23rd Street. Look for the [fire alarm boxes and hydrants](RESEARCH/worlds-fairs/1933/FIRE-PROTECTION.md) near the Midway. The arrows establish directions only. The [rickshaw](RESEARCH/worlds-fairs/1933/CHAIR-HIRE.md) now carries a scalloped hood and three spare roller chairs stand near the Avenue of Flags. The phones, alarms and telegraph equipment are static.
+
+## Visitor services at the two fairs (T-4684, T-4685)
+
+In 1893, look through the three bays of a [60th Street booth](RESEARCH/worlds-fairs/1893/STREET-ADMISSIONS.md). Five [chair stands](RESEARCH/worlds-fairs/1893/CHAIR-DISPATCH.md) display the July rates and a dispatch telephone. The [Libbey vestibule](RESEARCH/worlds-fairs/1893/LIBBEY-VESTIBULE.md) opens a view of glassware and the furnace. Its counters and short aisle are estimates. The transactions are static.
+
+In 1933, the [drinking fountains](RESEARCH/worlds-fairs/1933/DRINKING-FITTINGS.md) have paired outlets and cross handles based on a period catalogue. The [Greyhound queues](RESEARCH/worlds-fairs/1933/BUS-BOARDING.md) face the boarding openings at five stops. From a [lagoon shuttle](RESEARCH/worlds-fairs/1933/SHUTTLE-FLOATS.md), read the landing names and look for the illustrated canopy at Enchanted Island. Its presence on July 1 remains uncertain.
+
+## Navigator and guided turns (T-4683)
+
+The Navigator keeps its text visible through a short sweep. Contextual keys enter from the rail and leave in 160 ms. The nearby menu moves once when it opens, even if its rows change. The Field Check uses the walker's interruptible pivot, taking 0.28–0.96 seconds according to the angle or turning immediately with Motion set to Reduce. The [LottieFiles motion guide](https://github.com/LottieFiles/motion-design-skill) informed the timing and easing.
+
+Checked with the Navigator, tour, walker and person interaction tests and the colour and motion browser fixture at 390 and 1280 pixels. The full release gate and a physical phone remain unverified.
+
+## Far street trees are the near ones, softer
+
+Past the mesh ring (44 m in Full, 32 m in Light) a street tree in 1871, 1893, 1904 and 1933 is a picture of its own mesh: `renderers/web/js/tree-cards.js` photographs each grown tree from sixteen bearings and from above with the tree's own materials when the wood is built, and draws every tree past the ring as two triangles reading the two nearest bearings. The old far crown, distant crown and blob are no longer built for these trees, so no trunk, limb or leaf mass changes place on the way in. The outer trees of 1871 (`street-canopy.js`) use the same pictures. The pictures are retaken when the season's look moves and hold bare wood too once a fire has reached a street. They are approximate from steeply above and halfway between two bearings. The 1812 and 1835 woods and the front yards keep their far meshes. Check with `tools/test_tree_cards_browser.mjs` and `tools/qa_tree_cards.mjs`, both by hand (they need a browser). Unverified: frame time on a real GPU and a physical phone.
+
+## The Great Fire's night (T-4631)
+
+At any fire hour the sky is night under a pall of smoke lit from below, and the clouds no longer stand white in moonlight over it. Smoke goes up in broad banks that lean down the gale, walls near the fire take its light on every side, burnt lots keep embers, heaps, lying timbers and corner stubs of wall, and the lamps the fire has reached are out. 1871's gaslight is yellow on every night. Checked in the cloud on a software renderer at Full and at Light on a 390x780 phone (`node tools/qa_fire_look_t4631.mjs`); not yet seen on a real phone or a real graphics card. The pall, the light and every heap are reconstructed (L-1871-fire-look-4631).
+
+## Boats in the Great Fire (T-4644)
+
+The nine vessels Andreas lists as lost now burn on the river, and the other hulls at burnt quays are gone before the fire is on both banks. Until this change no hull burned or left in the running app: the boats were never handed the fire's clock, and their test supplied its own. Go to the Great Fire at 1:58 am on the main river by Rush Street. Unverified: frame time on a real GPU and a physical phone (the pictures are SwiftShader). The saved hulls fade out at their quays; no tug is drawn taking them.
+
+## Clothes in the rain, near and far (T-4328)
+
+People down the street wear the same damp, mud, dust and wear as their whole figure up close: the middle bodies and the cards take each person's own garment state (garment-weather.js `personWeather`, `crowdSlotColours`), so walking up to someone in the rain changes no shade. A coachman's livery coat and hat soak and dry like the rest of his clothes, and passengers inside a closed cab stay dry. Unverified: frame time and memory on a real GPU (the pictures are SwiftShader), and shelter under awnings is not modelled; the distant teams' cards (traffic-cards.js) still take no weather.
+
 ## Inside the Intramural cars (T-4566)
 
 The nearest riders use articulated seated figures. Their hands rest over their clothes and their feet stay near the floor. The errand basket stays off the bench. Full detail can show up to eight of these riders and Light up to four. More distant passengers still share poses. Close seats can be empty while figures load.

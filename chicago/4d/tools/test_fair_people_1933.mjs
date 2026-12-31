@@ -14,6 +14,7 @@ const THREE=await import(new URL('three.module.js',vendor));
 const {GLTFLoader}=await import(new URL('addons/loaders/GLTFLoader.js',vendor));
 const {MeshoptDecoder}=await import(new URL('addons/libs/meshopt_decoder.module.js',vendor));
 const {fairPeople1933,createFairPeople1933}=await import(new URL('renderers/web/js/fair-people-1933.js',here));
+const {placeLoops1933}=await import(new URL('renderers/web/js/fair-crowd-1933.js',here));
 globalThis.self??=globalThis;
 function geometryOnly(bytes) {
   const n = bytes.readUInt32LE(12), doc = JSON.parse(bytes.subarray(20, 20 + n));
@@ -41,6 +42,10 @@ function checkOutings(states){
   for(const [path,group] of groups){
     const length=path.slice(1).reduce((sum,[x,y],i)=>sum+Math.hypot(x-path[i][0],y-path[i][1]),0);
     const duration=length/group[0].person.speed+10;
+    // T-4636: through a village gate and on the North Bridge's 3 m foot strips the two lanes of a
+    // walk are 1 to 1.1 m apart, so people pass at arm's length there and nowhere else.
+    const id=group[0].person.id,tight=id.startsWith('place_1933_')&&placeLoops1933[+id.split('_')[2]][6]<.85;
+    const apart=tight?.95:1.7;
     let paused=false,resumed=false;
     for(let t=0;t<duration;t+=.2){
       for(const [i,a] of group.entries()){
@@ -55,7 +60,7 @@ function checkOutings(states){
         if(i===0 && paused && a.walking && !a.pitch)resumed=true;
         for(let j=0;j<i;j++){
           const b=group[j];
-          assert.ok(Math.hypot(a.e-b.e,a.n-b.n)>1.7,person.id+' circuit spacing');
+          assert.ok(Math.hypot(a.e-b.e,a.n-b.n)>apart,person.id+' circuit spacing');
         }
       }
     }
@@ -189,9 +194,53 @@ for(const detail of ['full','light']){
 // Kevin 2026-12-17: the same outings and posts on the shared people, walked by crowd.js.
 {
   let hour=12;
-  const source=createFairPeople1933(()=>hour);
+  let seconds=0;
+  const source=createFairPeople1933(()=>hour,undefined,null,{now:()=>seconds});
+  // T-4755. Read through the same moving source as crowd.js. The clock
+  // selects an admission period, while real seconds advance the file.
+  const lineAt=(booth,minute,t=0)=>{
+    hour=minute/60; seconds=t;
+    const line=source.people.find(p=>p.record.queue===booth)?.record.line;
+    assert.ok(line,booth);
+    const [e,n]=line.slots[0];
+    return source.outdoors({e,n},15,200).filter(p=>p.record.queue===booth);
+  };
+  for(const [booth,start,end] of [
+    ['adler_show',570,603], ['wings_show',1115,1143], ['ge_magic',540,1320],
+    ['stadium',540,1320], ['stadium_back',540,1320],
+  ]) {
+    assert.equal(lineAt(booth,start-1).length,0,booth);
+    assert.equal(lineAt(booth,end).length,0,booth);
+    const heads=new Set();
+    for(let t=0;t<64;t+=2.5){
+      const file=lineAt(booth,start,t);
+      assert.ok(file.length>=2,booth);
+      for(const [i,p] of file.entries()){
+        if(p.slot===0)heads.add(p.person);
+        for(const q of file.slice(i+1))
+          assert.ok(Math.hypot(p.at.e-q.at.e,p.at.n-q.at.n)>.75,booth+' spacing');
+      }
+    }
+    assert.ok(heads.size>=3,booth+' advances');
+  }
+  for(const h of [19,20,21]){
+    assert.ok(lineAt('wings_show',h*60-10).length>=5);
+    assert.equal(lineAt('wings_show',h*60+10).length,0);
+  }
+  assert.ok(lineAt('adler_show',630).length>=6);
+  assert.equal(lineAt('adler_show',1110).length,0);
+  hour=12; seconds=0;
   assert.equal(source.people.length,new Set(source.people.map(p=>p.person)).size);
   for(const asset of source.assetIds)assert.match(asset,/_1904(_|$)/,'a portable person, not the primitive wardrobe');
+  const visitors=source.people.filter(p=>p.role==='visitor');
+  assert.ok(visitors.length>4500 && visitors.length<5300,'about half of the July visitor register');
+  const busiest=source.outdoors({e:2200,n:-4400},600,1560);
+  const publicRows=busiest.filter(p=>p.role==='visitor');
+  assert.ok(publicRows.length>=770 && publicRows.length<=780,'leave the saved visitor slots free');
+  const partyIds=new Set(busiest.filter(p=>p.party).map(p=>p.party.id));
+  assert.ok(partyIds.size>75);
+  const visibleIds=new Set(busiest.map(p=>p.person));
+  for(const p of visitors)if(p.party && partyIds.has(p.party.id))assert.ok(visibleIds.has(p.person),'keep party at visitor cutoff');
   const walks=source.people.filter(p=>p.path);
   assert.ok(walks.length>500,'the outings walk');
   for(const p of walks){
@@ -209,4 +258,40 @@ for(const detail of ['full','light']){
   assert.ok(source.outdoors(eye,10000,2000).every(p=>p.role!=='visitor'||/Midway|Carter|Paris|Heidelberg|Odditorium|Cyclone|Bozo|Lindy|Flying Turns/i.test(p.site)),
     'visitors gone at 3 a.m. but the Midway stragglers');
   console.log('1933 crowd source',source.people.length,'people,',walks.length,'walking');
+}
+// T-4390: every man of the fair's staff wears what the clothing study gives his work (the peaked cap, the
+// police helmet), never the 1904 body's own derby; every task they have is one a figure can do; and
+// one posted on a ride's stage stands on its boards.
+{
+  const {wornDress}=await import(new URL('renderers/web/js/human-wear.js',here));
+  const {TASKS}=await import(new URL('renderers/web/js/human-tasks.js',here));
+  const {people:staff}=createFairPeople1933(()=>14,undefined,()=>2);
+  const uniform=new Set(['usher','ticket','operator','police','guide']);
+  let men=0,tasks=new Set();
+  for(const p of staff){
+    if(p.task){tasks.add(p.task);assert.ok(TASKS[p.task],p.person+': '+p.task);}
+    if(p.path||!uniform.has(p.role)||p.record.sex!=='m')continue;
+    const d=wornDress(null,{id:p.person,personId:null,instance:{scene:'1933',appearance:{asset_id:p.asset_id,dress_key:p.person,look1933:p.look1933}}});
+    men++;assert.ok(d?.hat && d.hide.some(h=>h.startsWith('headwear_derby')),p.person+' in a derby');
+  }
+  assert.ok(men>30,'the staff in uniform');
+  for(const t of ['sell_ticket','serve','buy','wipe','sweep','dispatch','usher'])assert.ok(tasks.has(t),t+' at work');
+  const stage=staff.find(p=>p.record.id==='post_turns_platform');
+  assert.ok(Math.abs(stage.floor-2.69)<1e-9,'the dispatcher on his platform');
+}
+
+// T-4390: a driver's hands stay on the rim as the coach's wheel turns under them, the riders differ
+// from one another, and Light seats fewer whole figures than Full but never none.
+{
+  const R=await import(new URL('renderers/web/js/fair-riders-1933.js',here));
+  const {BUS_WHEEL}=await import(new URL('renderers/web/js/bus-wheel-1933.js',here));
+  const [sx,sy,sz]=BUS_WHEEL.seat,hub=[BUS_WHEEL.hub[1]-sy,BUS_WHEEL.hub[2]-(sz-R.SPOT_UNDER_SEAT),BUS_WHEEL.hub[0]-sx];
+  for(const steer of [-.6,0,.6]) {
+    const {l,r}=R.driverGrip(steer);
+    for(const h of [l,r])assert.ok(Math.abs(Math.hypot(...h.at.map((v,i)=>v-hub[i]))-BUS_WHEEL.r)<1e-3,'a fist on the rim at '+steer);
+    assert.ok(Math.hypot(...l.at.map((v,i)=>v-r.at[i]))>.2,'one hand to each side of the wheel');
+  }
+  const riders=[...R.RIDER_LOOKS.m,...R.RIDER_LOOKS.f];
+  assert.equal(new Set(riders.map(x=>JSON.stringify([x.look1933,x.complexion,x.asset_id]))).size,riders.length,'six different riders');
+  assert.ok(R.RIDER_CAP.full>R.RIDER_CAP.light&&R.RIDER_CAP.light>=2,'whole riders at every detail');
 }

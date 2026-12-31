@@ -29,7 +29,7 @@
  */
 import * as THREE from 'three';
 import { onesAttribute } from './shared-ones.js';
-import { weather } from './weathering.js';
+import { spokedWheelGeometry, weather } from './weathering.js';
 import { WATER_Y } from './terrain.js';
 import { compactStreams } from './compact-streams.js';
 
@@ -38,6 +38,25 @@ const { compactNormals } = compactStreams(THREE);
 
 const CELL_M = 250;
 const SHOW_M = { full: 760, balanced: 560, light: 340 };
+/**
+ * The 1871 smooth sweep, third round (2026-12-24, the owner: "anything that's supposed to be rounded
+ * and is faceted blocky, please improve the fidelity of it"): the docks' round and soft things at
+ * three levels on Full and Balanced. `far` is what the merged cells draw out to SHOW_M, plain, its
+ * facets about a pixel past the ring; `mid` and `close` are drawn again round the eye alone, out to
+ * NEAR_M metres, nearest first and within NEAR_CAP triangles (nearLevel, below). The snubbing posts
+ * and fender piles have one near level. Light (a phone's) has no near level and draws what it drew.
+ */
+const SIDES = Object.freeze({
+  far: Object.freeze({ caskSides: 6, rimSides: 8, sparSides: 6, sack: 'pillow' }),
+  mid: Object.freeze({ caskSides: 12, rimSides: 14, sparSides: 10, sack: 'loaf' }),
+  close: Object.freeze({ caskSides: 16, rimSides: 28, sparSides: 16, sack: 'full', close: true }),
+});
+const DOCK_SIDES = Object.freeze({ far: 5, near: 12 });
+export const NEAR_M = Object.freeze({
+  full: Object.freeze({ close: 14, mid: 36, dock: 34 }),
+  balanced: Object.freeze({ close: 8, mid: 22, dock: 24 }),
+});
+export const NEAR_CAP = Object.freeze({ full: 26000, balanced: 13000 });
 
 // The palette is written as display (sRGB) values, as one reads them off a photograph; a vertex
 // colour is linear, so each is converted once here (lin below) or the docks render washed out.
@@ -142,6 +161,138 @@ class Buf {
     }
   }
   /**
+   * The 1871 smooth sweep, second round (2026-12-24, the owner: "anything that's supposed to be
+   * rounded and is faceted blocky"): the docks' round timbers and soft goods were boxes. An upright
+   * round timber (a snubbing post, a fender pile, a winch's drum): foot centre o, radius r, height
+   * h, `sides` round it, shaded round, its sawn top flat. Its side normals are level.
+   */
+  round(o, r, h, sides, col, top = col) {
+    const v0 = this.vertices;
+    for (let j = 0; j < 2; j++) for (let k = 0; k < sides; k++) {
+      const a = (k / sides) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+      this.p.push(o[0] + ca * r, o[1] + j * h, o[2] + sa * r); this.n.push(ca, 0, sa); this.c.push(col[0], col[1], col[2]);
+      this.g.push(0, 0, 1, 0);
+    }
+    for (let k = 0; k < sides; k++) { const a = v0 + k, b = v0 + (k + 1) % sides; this.i.push(a, a + sides, b + sides, a, b + sides, b); }
+    const was = this.kind; this.kind = 0;
+    const P = (k) => { const a = (k / sides) * Math.PI * 2; return [o[0] + Math.cos(a) * r, o[1] + h, o[2] + Math.sin(a) * r]; };
+    for (let k = 1; k < sides - 1; k++) this.tri(P(0), P(k), P(k + 1), [0, 1, 0], top);
+    this.kind = was;
+  }
+  /** A round spar from a to b (a derrick's mast or boom), radius ra at a and rb at b, shaded round. */
+  spar(a, b, ra, rb, sides, col) {
+    const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], L = Math.hypot(...d) || 1, A = d.map((x) => x / L);
+    const ref = Math.abs(A[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0];
+    let U = [A[1] * ref[2] - A[2] * ref[1], A[2] * ref[0] - A[0] * ref[2], A[0] * ref[1] - A[1] * ref[0]];
+    const ul = Math.hypot(...U); U = U.map((x) => x / ul);
+    const V = [A[1] * U[2] - A[2] * U[1], A[2] * U[0] - A[0] * U[2], A[0] * U[1] - A[1] * U[0]];
+    const v0 = this.vertices;
+    for (const [q, r] of [[a, ra], [b, rb]]) for (let k = 0; k < sides; k++) {
+      const t = (k / sides) * Math.PI * 2, ct = Math.cos(t), st = Math.sin(t);
+      const rd = [U[0] * ct + V[0] * st, U[1] * ct + V[1] * st, U[2] * ct + V[2] * st];
+      this.p.push(q[0] + rd[0] * r, q[1] + rd[1] * r, q[2] + rd[2] * r); this.n.push(rd[0], rd[1], rd[2]); this.c.push(col[0], col[1], col[2]);
+      this.g.push(0, 0, 1, 0);
+    }
+    for (let k = 0; k < sides; k++) { const i = v0 + k, j = v0 + (k + 1) % sides; this.i.push(i, j, j + sides, i, j + sides, i + sides); }
+  }
+  /**
+   * A soft or round piece, shaded round: its points, its faces (threes of points, wound either way:
+   * each is turned to look away from `inside`, a point within the piece), and G(q) the goods
+   * pattern's [along, up, width, kind * 16 + height] at point q.
+   */
+  soft(pts, faces, { inside, col, G = null }) {
+    const v0 = this.vertices, nrm = pts.map(() => [0, 0, 0]);
+    for (let f = 0; f < faces.length; f += 3) {
+      const a = faces[f], b = faces[f + 1], c = faces[f + 2], A = pts[a], B = pts[b], C = pts[c];
+      const e1 = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], e2 = [C[0] - A[0], C[1] - A[1], C[2] - A[2]];
+      let n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+      const m = [(A[0] + B[0] + C[0]) / 3 - inside[0], (A[1] + B[1] + C[1]) / 3 - inside[1], (A[2] + B[2] + C[2]) / 3 - inside[2]];
+      if (n[0] * m[0] + n[1] * m[1] + n[2] * m[2] < 0) { n = n.map((x) => -x); this.i.push(v0 + a, v0 + c, v0 + b); } else this.i.push(v0 + a, v0 + b, v0 + c);
+      for (const q of [a, b, c]) { nrm[q][0] += n[0]; nrm[q][1] += n[1]; nrm[q][2] += n[2]; }
+    }
+    pts.forEach((pt, q) => {
+      const n = nrm[q], l = Math.hypot(...n) || 1;
+      this.p.push(pt[0], pt[1], pt[2]); this.n.push(n[0] / l, n[1] / l, n[2] / l); this.c.push(col[0], col[1], col[2]);
+      const g = G ? G(q) : [0, 0, 1, 0];
+      this.g.push(g[0], g[1], g[2], g[3]);
+    });
+  }
+  /** A sheet of rows by cols points P(i, j) as a soft piece; `wrap` closes it round its columns. */
+  sheet(rows, cols, P, { wrap = false, inside, col, G = null }) {
+    const pts = [], faces = [];
+    for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) pts.push(P(i, j));
+    const span = wrap ? cols : cols - 1;
+    for (let i = 0; i < rows - 1; i++) for (let j = 0; j < span; j++) {
+      const a = i * cols + j, b = i * cols + (j + 1) % cols, c = a + cols, d = b + cols;
+      faces.push(a, b, d, a, d, c);
+    }
+    this.soft(pts, faces, { inside, col, G: G ? (q) => G(Math.floor(q / cols), q % cols) : null });
+  }
+  /** A stuffed sack lying on its side (Full): its foot's centre o, w along u, d across s, h high;
+   *  its flanks bellied, its top rounded over, its two ends drawn in to their sewn seams. 22 triangles. */
+  sack(o, u, s, w, h, d, col) {
+    // across (of its half depth) and up (of its height), flank to flank over the top
+    const SEC = [[-0.85, 0], [-1, 0.45], [-0.6, 1], [0.6, 1], [1, 0.45], [0.85, 0]], N = SEC.length;
+    const at = (a, b, y) => [o[0] + u[0] * a * w / 2 + s[0] * b * d / 2, o[1] + y * h, o[2] + u[1] * a * w / 2 + s[1] * b * d / 2];
+    const pts = [], g = [], k = PAT.sack * 16 + Math.min(15.9, h);
+    for (const a of [-0.78, 0.78]) SEC.forEach(([b, y], j) => { pts.push(at(a, b, y)); g.push([(a + 1) * w / 2, (j / (N - 1)) * h, w, k]); });
+    // the seams: a line across each end at the sack's middle height
+    for (const a of [-1, 1]) for (const b of [-0.7, 0.7]) { pts.push(at(a, b, 0.45)); g.push([(a + 1) * w / 2, (b < 0 ? 0.2 : 0.8) * h, w, k]); }
+    const faces = [];
+    for (let j = 0; j < N - 1; j++) faces.push(j, j + 1, N + j + 1, j, N + j + 1, N + j);
+    [0, 1].forEach((e) => {
+      const r = e * N, E0 = 2 * N + 2 * e, E1 = E0 + 1;
+      faces.push(E0, r, r + 1, E0, r + 1, r + 2, E0, r + 2, r + 3, E0, r + 3, E1, E1, r + 3, r + 4, E1, r + 4, r + 5);
+    });
+    this.soft(pts, faces, { inside: [o[0], o[1] + h * 0.45, o[2]], col, G: (q) => g[q] });
+  }
+  /** The same sack in a box's ten triangles (Balanced): its top drawn in an eighth all round and
+   *  every corner's normal turned outward, so its faces shade as a stuffed thing's do. */
+  pillow(o, u, s, w, h, d, col) {
+    const P = (a, y, b) => { const k = y ? 0.875 : 1; return [o[0] + u[0] * a * k + s[0] * b * k, o[1] + y, o[2] + u[1] * a * k + s[1] * b * k]; };
+    const x = w / 2, z = d / 2, U = [u[0], 0, u[1]], S = [s[0], 0, s[1]];
+    const face = (corners, n) => {
+      const v = this.vertices;
+      this.quad(...corners.map(([a, y, b]) => P(a, y, b)), n, col, n[1] > 0.5 ? this.kind + 8 : this.kind);
+      corners.forEach(([a, y, b], q) => {
+        const c = [Math.sign(a) * U[0] + Math.sign(b) * S[0], y ? 0.7 : -0.25, Math.sign(a) * U[2] + Math.sign(b) * S[2]];
+        const m = [n[0] + 0.55 * c[0], n[1] + 0.55 * c[1], n[2] + 0.55 * c[2]], l = Math.hypot(...m);
+        this.n[(v + q) * 3] = m[0] / l; this.n[(v + q) * 3 + 1] = m[1] / l; this.n[(v + q) * 3 + 2] = m[2] / l;
+      });
+    };
+    face([[-x, h, -z], [x, h, -z], [x, h, z], [-x, h, z]], [0, 1, 0]);
+    face([[-x, 0, z], [x, 0, z], [x, h, z], [-x, h, z]], S);
+    face([[-x, 0, -z], [x, 0, -z], [x, h, -z], [-x, h, -z]], S.map((q) => -q));
+    face([[x, 0, -z], [x, 0, z], [x, h, z], [x, h, -z]], U);
+    face([[-x, 0, -z], [-x, 0, z], [-x, h, z], [-x, h, -z]], U.map((q) => -q));
+  }
+  /** A splint basket: round, a little wider at its rim than its foot, full to the rim. */
+  basket(o, r, h, sides, col) {
+    const W = 2 * Math.PI * r, k = PAT.basket * 16 + Math.min(15.9, h);
+    // near the eye its side swells, and a border is rolled round its rim
+    const up = this.close ? [[0, 0.8], [0.3, 0.92], [0.65, 0.99], [0.9, 1], [0.94, 1.04], [1, 1.02], [1, 0.95]] : [[0, 0.8], [1, 1]];
+    this.sheet(up.length, sides + 1, (i, j) => {
+      const a = (j / sides) * Math.PI * 2, R = r * up[i][1];
+      return [o[0] + Math.cos(a) * R, o[1] + up[i][0] * h, o[2] + Math.sin(a) * R];
+    }, { inside: [o[0], o[1] + h / 2, o[2]], col, G: (i, j) => [(j / sides) * W, up[i][0] * h, W, k] });
+    const was = this.kind; this.kind = 0;
+    const P = (j) => { const a = (j / sides) * Math.PI * 2; return [o[0] + Math.cos(a) * r, o[1] + h, o[2] + Math.sin(a) * r]; };
+    for (let j = 1; j < sides - 1; j++) this.tri(P(0), P(j), P(j + 1), [0, 1, 0], col);
+    this.kind = was;
+  }
+  /** A wagon's tilt: canvas over bows, its sides upright to the bows' spring and arched over; its
+   *  foot's centre o, w across u, d along s, h to the crown; closed at both ends. */
+  tilt(o, u, s, w, h, d, col) {
+    const SEC = [[-1, 0], [-1, 0.45], [-0.87, 0.72], [-0.5, 0.93], [0, 1], [0.5, 0.93], [0.87, 0.72], [1, 0.45], [1, 0]];
+    // near the eye the same arch on fourteen chords
+    if (this.close) SEC.splice(1, 7, ...Array.from({ length: 15 }, (_, k) => { const t = Math.PI * (1 - k / 14); return [Math.cos(t), 0.45 + 0.55 * Math.sin(t)]; }));
+    const at = (j, b) => [o[0] + u[0] * SEC[j][0] * w / 2 + s[0] * b, o[1] + SEC[j][1] * h, o[2] + u[1] * SEC[j][0] * w / 2 + s[1] * b];
+    this.sheet(2, SEC.length, (i, j) => at(j, (i ? 1 : -1) * d / 2), { inside: [o[0], o[1] + h * 0.4, o[2]], col });
+    const was = this.kind; this.kind = 0;
+    for (const e of [-1, 1]) for (let j = 1; j < SEC.length - 1; j++) this.tri(at(0, e * d / 2), at(j, e * d / 2), at(j + 1, e * d / 2), [s[0] * e, 0, s[1] * e], col);
+    this.kind = was;
+  }
+  /**
    * T-4145 (Kevin's walk, 2026-12-11: "barrels are octagons"): a cask, its staves bellied out to the
    * bilge and drawn in to the heads, smooth-shaded so it reads round. o is its foot's centre (an
    * upright cask) or its centre (one on its side, `axis` horizontal); `sides` round it and `segs`
@@ -176,6 +327,19 @@ class Buf {
       const a = v0 + j * w + k, b = a + 1, c = a + w, d = c + 1;
       // counter-clockwise seen from outside: around +A by (U, V), up the axis
       this.i.push(a, b, d, a, d, c);
+    }
+    if (this.close) {
+      for (const end of heads > 1 ? [0, 1] : [1]) {
+        const at = 3 * (v0 + end * segs * w), rim = Array.from({ length: sides }, (_, k) => this.p.slice(at + 3 * k, at + 3 * k + 3));
+        this.flip = !end;
+        this.head(rim, [0, 1, 2].map((k) => base[k] + A[k] * end * len), end ? A : A.map((x) => -x), col);
+      }
+      // the iron hoops stand off the staves, over the ones the shader draws (PAT.barrel)
+      for (const v of [0.09, 0.26, 0.74, 0.91]) {
+        const q = [v - 0.024, v + 0.024].map((t) => base.map((x, k) => x + A[k] * t * len));
+        this.spar(q[0], q[1], rad(v - 0.024) + 0.006, rad(v + 0.024) + 0.006, sides, C.hoop);
+      }
+      return;
     }
     const was = this.kind;
     this.kind = PAT.barrel;
@@ -224,6 +388,89 @@ class Buf {
     }
     for (const [off, n] of [[h * 0.8, A], [-h * 0.8, nA]]) this.quad(P(rh, 0, off), P(rh, Math.PI / 2, off), P(rh, Math.PI, off), P(rh, Math.PI * 1.5, off), n, col);
   }
+  /** A round bar with flat ends from a to b (a winch's drum, a tackle block), shaded round. */
+  puck(a, b, r, sides, col) {
+    this.spar(a, b, r, r, sides, col);
+    const start = this.p.length - sides * 6, L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) || 1;
+    const was = this.kind; this.kind = 0;
+    for (const e of [0, 1]) {
+      const n = [0, 1, 2].map((q) => (e ? 1 : -1) * (b[q] - a[q]) / L);
+      const P = (k) => { const at = start + (e * sides + k) * 3; return this.p.slice(at, at + 3); };
+      for (let k = 1; k < sides - 1; k++) this.tri(P(0), P(k), P(k + 1), n, col);
+    }
+    this.kind = was;
+  }
+  /** A near snubbing post or pile over its plain far one: `round`, outside its corners and a little
+   *  over its head, its sawn edge worn off. */
+  worn(o, r, h, sides, col, top) {
+    const R = r / Math.cos(Math.PI / sides) + 0.002, H = h + 0.005, k = 0.011;
+    this.sheet(3, sides, (i, j) => {
+      const a = (j / sides) * Math.PI * 2, q = R - (i === 2 ? k : 0);
+      return [o[0] + Math.cos(a) * q, o[1] + (i === 0 ? 0 : i === 1 ? H - k : H), o[2] + Math.sin(a) * q];
+    }, { wrap: true, inside: [o[0], o[1] + h / 2, o[2]], col });
+    const at = this.p.length - sides * 3, P = (j) => this.p.slice(at + j * 3, at + j * 3 + 3);
+    const rim = Array.from({ length: sides }, (_, j) => P(j));
+    for (let j = 1; j < sides - 1; j++) this.tri(rim[0], rim[j], rim[j + 1], [0, 1, 0], top);
+  }
+  /**
+   * A stuffed thing near the eye, its foot's centre o, w along u, d across s, h high, as rings of
+   * `n` points [t (its length, -1..1), its half width, its height, its middle's height] from end to
+   * end, each a rounded rectangle (`square`: 1 round, less squarer). `pinch` gathers a sack's ends to
+   * their seams with a tied ear at each corner. Its wrinkles come of its place, not of the seed the
+   * piles are laid by.
+   */
+  stuffed(o, u, s, w, h, d, col, { rings, n, square, pinch = 0 }) {
+    const ph = o[0] * 7.3 + o[2] * 3.1 + o[1] * 5.7, k = this.kind * 16 + Math.min(15.9, h), M = n + 1;
+    const pow = (x) => Math.sign(x) * Math.abs(x) ** square, pts = [], g = [], faces = [];
+    rings.forEach(([t, wide, tall, mid], i) => {
+      const end = i === 0 || i === rings.length - 1;
+      for (let j = 0; j < M; j++) {
+        const a = -Math.PI / 2 + ((j % n) / n) * Math.PI * 2, c = pow(Math.cos(a)), y = pow(Math.sin(a));
+        const wr = 1 + pinch * (0.05 * Math.sin(3 * a + ph + t * 2) * t * t + 0.06 * Math.sin(5 * a + ph * 1.7) * t ** 6);
+        const ear = pinch && end && Math.abs(c) > 0.8 ? 1 : 0;
+        const b = c * wide * wr * (1 + 0.12 * ear) * d / 2, al = t * w / 2 + Math.sign(t) * ear * 0.05;
+        const up = Math.max(0, (mid + y * tall * (y > 0 ? 1 : wr) / 2) * h);
+        pts.push([o[0] + u[0] * al + s[0] * b, o[1] + up, o[2] + u[1] * al + s[1] * b]);
+        g.push([(t + 1) * w / 2, (j / n) * h, w, k]);
+      }
+    });
+    for (let i = 0; i < rings.length - 1; i++) for (let j = 0; j < n; j++) { const a = i * M + j, c = a + M; faces.push(a, a + 1, c + 1, a, c + 1, c); }
+    const inside = [o[0], o[1] + h * 0.45, o[2]];
+    this.soft(pts, faces, { inside, col, G: (q) => g[q] });
+    for (const e of [0, rings.length - 1]) {
+      const sg = e ? 1 : -1;
+      for (let j = 1; j < n - 1; j++) this.tri(pts[e * M], pts[e * M + j], pts[e * M + j + 1], [u[0] * sg, 0, u[1] * sg], col);
+    }
+  }
+  /** A spoked wheel near the eye: weathering.js's, its tread, felloes and hub lit round. */
+  wheel(c, ax, r, w, seg, spokes, col) {
+    const g = spokedWheelGeometry(r, w, { spokes, seg, rim: 0.16, hub: 0.17, hubSides: 12 }), P = g.attributes.position, N = g.attributes.normal;
+    const v0 = this.vertices;
+    const put = (A, i, at) => [at[0] + ax[0] * A.getX(i) - ax[1] * A.getZ(i), at[1] + A.getY(i), at[2] + ax[1] * A.getX(i) + ax[0] * A.getZ(i)];
+    for (let i = 0; i < P.count; i++) {
+      this.p.push(...put(P, i, c)); this.n.push(...put(N, i, [0, 0, 0])); this.c.push(col[0], col[1], col[2]); this.g.push(0, 0, 1, 0); this.i.push(v0 + i);
+    }
+    g.dispose();
+  }
+  /** A cask's head near the eye, set in from its chime: the staves' cut ends, the chime's inner
+   *  face, and the head's boards behind it. `rim` the staves' last ring, `n` the way it looks. */
+  head(rim, centre, n, col) {
+    const ring = (q, back) => rim.map((p) => [0, 1, 2].map((k) => centre[k] + (p[k] - centre[k]) * q - n[k] * back));
+    const lip = ring(0.94, 0), deep = ring(0.93, 0.035), N = rim.length, was = this.kind;
+    this.kind = 0;
+    const face = (A, B, nrm, c) => {
+      const v = this.vertices;
+      for (const R of [A, B]) R.forEach((p, j) => { this.p.push(...p); this.n.push(...nrm(j)); this.c.push(...c); this.g.push(0, 0, 1, 0); });
+      for (let j = 0; j < N; j++) { const k = (j + 1) % N; this.i.push(v + j, v + k, v + N + k, v + j, v + N + k, v + N + j); }
+    };
+    // around (U, V) by the +axis: wound to look out at the +axis end, turned about at the other
+    if (this.flip) { rim = rim.slice().reverse(); lip.reverse(); deep.reverse(); }
+    face(rim, lip, () => n, col);
+    face(lip, deep, (j) => { const q = [0, 1, 2].map((k) => centre[k] - lip[j][k]), l = Math.hypot(...q) || 1; return q.map((x) => x / l); }, col.map((x) => x * 0.45));
+    this.kind = PAT.barrel;
+    for (let k = 1; k < N - 1; k++) this.tri(deep[0], deep[k], deep[k + 1], n, col);
+    this.kind = was;
+  }
   geometry() {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
@@ -239,6 +486,11 @@ class Buf {
 
 /** A compass heading (clockwise from north) as a unit in world xz (x east, z south). */
 const dirOf = (deg) => { const a = deg * Math.PI / 180; return [Math.sin(a), -Math.cos(a)]; };
+// a filled sack and a pressed bale as `stuffed` rings; the bale is drawn in where its two bands go round it
+const SACK = Object.freeze({ n: 14, square: 0.72, pinch: 1, rings: [[-1, 0.8, 0.12, 0.4], [-0.94, 0.86, 0.36, 0.42], [-0.8, 0.94, 0.68, 0.44], [-0.5, 1, 0.92, 0.48], [0, 1, 1, 0.5],
+  [0.5, 1, 0.92, 0.48], [0.8, 0.94, 0.68, 0.44], [0.94, 0.86, 0.36, 0.42], [1, 0.8, 0.12, 0.4]] });
+const BALE = Object.freeze({ n: 16, square: 0.34, rings: [[-1, 0.88, 0.86, 0.48], [-0.94, 0.97, 0.96, 0.49], [-0.75, 1, 1, 0.5], [-0.52, 0.965, 0.965, 0.488], [-0.25, 1, 1, 0.5],
+  [0.25, 1, 1, 0.5], [0.52, 0.965, 0.965, 0.488], [0.75, 1, 1, 0.5], [0.94, 0.97, 0.96, 0.49], [1, 0.88, 0.86, 0.48]] });
 const pick = (list, r) => list[Math.floor(r() * list.length) % list.length];
 
 /** Goods piled at (x, y, z) in a frame u (along) / s (across): crates, barrels, sacks, bales or baskets.
@@ -269,7 +521,7 @@ function goodsPile(buf, x, y, z, u, s, kind, r, size, sides) {
           if (tier === 1 && r() < 0.25) continue;
           const a = (i - (n - 1) / 2) * pitch;
           const c = [x + u[0] * a, y + bottom + tier * rise, z + u[1] * a];
-          buf.cask(c, [ax[0], 0, ax[1]], rr, Math.min(D, 0.86), buf.caskSides, 2, pick(C.barrel, r), 2);
+          buf.cask(c, [ax[0], 0, ax[1]], rr, Math.min(D, 0.86), buf.caskSides, buf.caskSegs, pick(C.barrel, r), 2);
         }
       }
     } else {
@@ -281,7 +533,7 @@ function goodsPile(buf, x, y, z, u, s, kind, r, size, sides) {
         if (buf.light) { buf.cask([x + u[0] * a + s[0] * b, y, z + u[1] * a + s[1] * b], [0, 1, 0], rr, 0.86 * tiers, buf.caskSides, 1, pick(C.barrel, r)); continue; }
         for (let tier = 0; tier < tiers; tier++) {
           const o = [x + u[0] * a + s[0] * b + (r() - 0.5) * 0.05, y + tier * 0.86, z + u[1] * a + s[1] * b + (r() - 0.5) * 0.05];
-          buf.cask(o, [0, 1, 0], rr, 0.86, buf.caskSides, 2, pick(C.barrel, r));
+          buf.cask(o, [0, 1, 0], rr, 0.86, buf.caskSides, buf.caskSegs, pick(C.barrel, r));
         }
       }
     }
@@ -314,7 +566,13 @@ function goodsPile(buf, x, y, z, u, s, kind, r, size, sides) {
         const dw = (cross ? dims[1] * 1.6 : dims[0]) * (0.96 + r() * 0.06), dd = (cross ? dims[0] * 0.6 : dims[1]) * (0.96 + r() * 0.06);
         const h = dims[2]; // each piece supports the next one at exactly its top
         const o = [x + u[0] * a + s[0] * b + (r() - 0.5) * 0.06, y + tier * dims[2], z + u[1] * a + s[1] * b + (r() - 0.5) * 0.06];
-        buf.box(o, fu, fs, dw, h, dd, tier ? pick(palette, r) : colour, false);
+        const tone = tier ? pick(palette, r) : colour;
+        // the sweep's second round: a sack is stuffed and a basket round (Full and Balanced)
+        if (kind === 'sacks') {
+          if (buf.close) buf.stuffed(o, fu, fs, dw, h, dd, tone, SACK); else if (buf.sackShape === 'loaf') buf.sack(o, fu, fs, dw, h, dd, tone); else buf.pillow(o, fu, fs, dw, h, dd, tone);
+        } else if (kind === 'bales' && buf.close) buf.stuffed(o, fu, fs, dw, h, dd, tone, BALE);
+        else if (kind === 'baskets') buf.basket(o, Math.min(dw, dd) / 2, h, buf.caskSides, tone);
+        else buf.box(o, fu, fs, dw, h, dd, tone, false);
       }
     }
     buf.kind = was;
@@ -342,17 +600,19 @@ function dray(buf, x, y, z, f, r, sides, loaded, spoked = true) {
   for (const [a, rad] of [[-1.15, 0.62], [1.2, 0.52]]) {
     for (const sg of [-1, 1]) {
       const c = [x + f[0] * a + side[0] * 0.82 * sg, y + rad, z + f[1] * a + side[1] * 0.82 * sg];
-      if (spoked) buf.spoked(c, side, rad, 0.1, sides + 2, 8, C.wheel); else buf.disc(c, side, rad, 0.1, sides, C.wheel);
+      if (buf.close) buf.wheel(c, side, rad, 0.1, buf.rimSides, 8, C.wheel); else if (spoked) buf.spoked(c, side, rad, 0.1, buf.rimSides, 8, C.wheel); else buf.disc(c, side, rad, 0.1, sides, C.wheel);
     }
     buf.beam([x + f[0] * a - side[0] * 0.8, y + rad, z + f[1] * a - side[1] * 0.8], [x + f[0] * a + side[0] * 0.8, y + rad, z + f[1] * a + side[1] * 0.8], 0.1, C.wheel);
   }
   for (const sg of [-1, 1]) {
     const a0 = [x + f[0] * 1.6 + side[0] * 0.5 * sg, bedY - 0.05, z + f[1] * 1.6 + side[1] * 0.5 * sg];
     const a1 = [x + f[0] * 4.2 + side[0] * 0.42 * sg, y + 0.08, z + f[1] * 4.2 + side[1] * 0.42 * sg];
-    buf.beam(a0, a1, 0.08, C.wagon);
+    if (buf.near) buf.spar(a0, a1, 0.04, 0.04, 8, C.wagon); else buf.beam(a0, a1, 0.08, C.wagon);
   }
   if (loaded === 'tilt') {
-    buf.box([x, bedY + 0.5, z], side, f, 1.3, 1.0, 2.6, C.tilt, false);
+    // canvas over bows (the sweep's second round); the light tier keeps its box
+    if (buf.light) buf.box([x, bedY + 0.5, z], side, f, 1.3, 1.0, 2.6, C.tilt, false);
+    else buf.tilt([x, bedY + 0.5, z], side, f, 1.3, 1.0, 2.6, C.tilt);
   } else if (loaded) {
     goodsPile(buf, x, bedY + 0.14, z, side, f, loaded, r, [1.2, 3.0], sides);
   }
@@ -366,16 +626,32 @@ function derrick(buf, d, sides) {
   // sills crossed on the deck, the mast, two back stays to the sills' ends
   buf.box([x, y, z], f, side, 4.2, 0.28, 0.32, C.sill, false);
   buf.box([x, y, z], side, f, 4.2, 0.28, 0.32, C.sill, false);
-  buf.beam([x, y, z], [x, y + H, z], 0.32, C.mast);
+  // the mast and the boom are sticks of round timber (the sweep's second round); the light tier keeps them square
+  const stick = (a, b, t) => (buf.light ? buf.beam(a, b, t, C.mast) : buf.spar(a, b, t / 2, t / 2, buf.sparSides, C.mast));
+  stick([x, y, z], [x, y + H, z], 0.32);
   for (const sg of [-1, 1]) buf.beam([x - f[0] * 2.0 + side[0] * 1.6 * sg, y + 0.2, z - f[1] * 2.0 + side[1] * 1.6 * sg], [x, y + H - 0.4, z], 0.16, C.mast);
   // the boom, from low on the mast out over the water, its topping lift and fall
   const foot = [x, y + 1.6, z], tip = [x + b[0] * B * 0.86, y + 1.6 + B * 0.5, z + b[1] * B * 0.86];
-  buf.beam(foot, tip, 0.24, C.mast);
-  buf.beam([x, y + H, z], tip, 0.05, C.rope);
+  stick(foot, tip, 0.24);
+  const line = (a, b, t) => (buf.near ? buf.spar(a, b, t / 2, t / 2, 6, C.rope) : buf.beam(a, b, t, C.rope));
+  line([x, y + H, z], tip, 0.05);
   const hang = [tip[0], y + 1.6 + B * 0.5 - Math.min(B * 0.5 + 0.8, 5.5), tip[2]];
-  buf.beam(tip, hang, 0.04, C.rope);
-  buf.box([hang[0], hang[1] - 0.3, hang[2]], f, side, 0.26, 0.3, 0.18, C.iron, false);
-  buf.drum([x - f[0] * 0.7, y + 0.6, z - f[1] * 0.7], 0.22, 0.5, sides, C.iron);   // the crab winch's drum, upright for cost
+  line(tip, hang, 0.04);
+  // the fall's block: round-cheeked near the eye
+  if (buf.near) buf.puck([hang[0] - side[0] * 0.09, hang[1] - 0.15, hang[2] - side[1] * 0.09], [hang[0] + side[0] * 0.09, hang[1] - 0.15, hang[2] + side[1] * 0.09], 0.15, buf.sparSides, C.iron);
+  else buf.box([hang[0], hang[1] - 0.3, hang[2]], f, side, 0.26, 0.3, 0.18, C.iron, false);
+  // The crab winch's drum. Light draws it on end, for cost. The third sweep round lays it across the
+  // sill as a winch's drum lies, between two cheeks standing on the deck; it hung in the air.
+  const wx = x - f[0] * 0.7, wz = z - f[1] * 0.7;
+  if (buf.light) buf.drum([wx, y + 0.6, wz], 0.22, 0.5, sides, C.iron);
+  else {
+    const at = (t) => [wx + side[0] * t, y + 0.72, wz + side[1] * t];
+    buf.puck(at(-0.25), at(0.25), 0.22, buf.sparSides + 2, C.iron);
+    for (const sg of [-1, 1]) {
+      buf.box([wx + side[0] * 0.33 * sg, y, wz + side[1] * 0.33 * sg], f, [side[0] * sg, side[1] * sg], 0.34, 0.98, 0.08, C.sill, false);
+      if (buf.near) buf.puck(at(0.21 * sg), at(0.26 * sg), 0.29, buf.sparSides + 2, C.iron);
+    }
+  }
 }
 
 /** T-4025: the goods' boards, battens, staves, hoops, bands and burlap, drawn from `aGoods` (the
@@ -465,20 +741,156 @@ float goodsLine(float t, float pitch, float hw) {
   return material;
 }
 
+/** Set a goods buffer to a level's shapes (SIDES). */
+function levelled(buf, level) {
+  const q = SIDES[level];
+  buf.caskSides = q.caskSides; buf.caskSegs = q.close ? 4 : 2; buf.rimSides = q.rimSides; buf.sparSides = q.sparSides;
+  buf.sackShape = q.sack; buf.close = !!q.close; buf.near = level !== 'far';
+  return buf;
+}
+
+/**
+ * The near level: the pieces round the eye drawn again, rounder, from the same seeds at the same
+ * places, in one mesh of goods and one of posts and piles. A goods piece drawn here is folded flat in
+ * its cell's index while it is (its far shape would stand inside it); a post or pile only covers its
+ * plain one, which stands wholly within it. A piece the fire has touched is left to its cell, whose
+ * vertices city-fire.js chars and brings down.
+ */
+function nearLevel({ cells, materials, detail, near }) {
+  const cap = NEAR_CAP[detail] ?? NEAR_CAP.full, GOODS = 0, DOCK = 1;
+  const meshes = materials.map((material, which) => {
+    const mesh = new THREE.Mesh(new Buf().geometry(), material);
+    mesh.name = `context:1871:river-front:near:${which === GOODS ? 'goods' : 'docks'}`;
+    mesh.receiveShadow = true; mesh.castShadow = which === GOODS && detail === 'full'; mesh.visible = false; mesh.frustumCulled = false;
+    mesh.userData = { nearLevel: true, layer: which === GOODS ? 'river-goods' : 'docks', triangles: 0, confidence: 'reconstructed', liberty: 'L-1871-river-front-3947' };
+    mesh.geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 0);
+    mesh.geometry.boundingBox = new THREE.Box3();
+    return mesh;
+  });
+  const made = new Map();     // pieces built, newest last
+  const build = (item, level) => {
+    const key = `${item.id}:${level}`;
+    let part = made.get(key);
+    if (part) { made.delete(key); made.set(key, part); return part; }
+    const buf = levelled(new Buf(), level);
+    item.draw(buf);
+    part = { p: Float32Array.from(buf.p), n: compactNormals(buf.n).array, c: Float32Array.from(buf.c), g: Float32Array.from(buf.g), i: Uint32Array.from(buf.i), vertices: buf.vertices, triangles: buf.i.length / 3 };
+    made.set(key, part);
+    return part;
+  };
+  const caps = [0, 0].map(() => ({ v: 0, i: 0 }));
+  const dynamic = (attr) => attr.setUsage(THREE.DynamicDrawUsage);
+  function fill(which, parts) {
+    const mesh = meshes[which], geo = mesh.geometry, room = caps[which];
+    let nv = 0, ni = 0;
+    for (const part of parts) { nv += part.vertices; ni += part.i.length; }
+    mesh.userData.triangles = ni / 3; mesh.visible = ni > 0;
+    if (!ni) return;
+    if (nv > room.v || ni > room.i) {
+      geo.dispose();
+      room.v = Math.ceil(Math.max(nv, room.v) * 1.3); room.i = Math.ceil(Math.max(ni, room.i) * 1.3);
+      geo.setAttribute('position', dynamic(new THREE.BufferAttribute(new Float32Array(room.v * 3), 3)));
+      geo.setAttribute('normal', dynamic(new THREE.BufferAttribute(new Int8Array(room.v * 4), 4, true)));
+      geo.setAttribute('color', dynamic(new THREE.BufferAttribute(new Float32Array(room.v * 3), 3)));
+      geo.setAttribute('_confidence', onesAttribute(room.v));
+      if (which === GOODS) geo.setAttribute('aGoods', dynamic(new THREE.BufferAttribute(new Float32Array(room.v * 4), 4)));
+      geo.setIndex(dynamic(new THREE.BufferAttribute(new Uint32Array(room.i), 1)));
+    }
+    const A = geo.attributes, lanes = [[A.position, 'p', 3], [A.normal, 'n', 4], [A.color, 'c', 3]];
+    if (which === GOODS) lanes.push([A.aGoods, 'g', 4]);
+    let v = 0, k = 0;
+    for (const part of parts) {
+      for (const [attr, key, size] of lanes) attr.array.set(part[key], v * size);
+      for (let q = 0; q < part.i.length; q++) geo.index.array[k + q] = part.i[q] + v;
+      v += part.vertices; k += part.i.length;
+    }
+    for (const [attr, , size] of lanes) { attr.clearUpdateRanges(); attr.addUpdateRange(0, nv * size); attr.needsUpdate = true; }
+    geo.index.clearUpdateRanges(); geo.index.addUpdateRange(0, ni); geo.index.needsUpdate = true;
+    geo.setDrawRange(0, ni);
+  }
+  /** A goods piece's far shape folded away (or put back) in its cell's index. */
+  function fold(item, away) {
+    if (item.away === away) return;
+    item.away = away;
+    const index = item.mesh.geometry.index, a = index.array;
+    if (away) { item.kept = a.slice(item.i0, item.i1); a.fill(a[item.i0], item.i0, item.i1); } else { a.set(item.kept, item.i0); item.kept = null; }
+    index.addUpdateRange(item.i0, item.i1 - item.i0); index.needsUpdate = true;
+  }
+  /** Whether the fire has been at a piece: its cell's own colour and height are not what was laid. */
+  function touched(item, fire) {
+    const { position, color } = item.mesh.geometry.attributes;
+    // a phone lets go of its page copies (upload-release.js); with a fire lit they aren't read back to ask
+    if (position.userData?.readBack || color.userData?.readBack || !position.array || !color.array) return fire;
+    return color.array[item.v0 * 3] !== item.colour || position.array[item.v0 * 3 + 1] !== item.height;
+  }
+  let shown = [], at = null, lit = false;
+  const chosen = [];
+  function choose(x, y, z, fire) {
+    chosen.length = 0;
+    for (const cell of cells) {
+      if (Math.hypot(cell.e - x, -cell.n - z) > near.dock + 20 + CELL_M * 0.71) continue;
+      for (const item of cell.items) {
+        const d = Math.hypot(Math.max(0, Math.hypot(item.x - x, item.z - z) - item.r), Math.max(0, y - item.y - 4));
+        const reach = item.dock ? near.dock : near.mid;
+        // a piece already near keeps its level a tenth farther out, so a step back and forth swaps nothing
+        if (d > reach * (item.level ? 1.1 : 1) || (!item.dock && touched(item, fire))) continue;
+        chosen.push({ item, d, level: 'close' });
+      }
+    }
+    chosen.sort((a, b) => a.d - b.d);
+    // the nearest first: every piece its mid shape while the cap lasts, then the close ones their finest
+    let sum = 0;
+    const kept = chosen.filter((c) => {
+      const t = build(c.item, c.item.dock ? 'close' : 'mid').triangles;
+      if (sum + t > cap) return false;
+      sum += t; c.level = c.item.dock ? 'close' : 'mid';
+      return true;
+    });
+    for (const c of kept) {
+      if (c.item.dock) continue;
+      if (c.d > near.close * (c.item.level === 'close' ? 1.1 : 1)) break;
+      const more = build(c.item, 'close').triangles - build(c.item, 'mid').triangles;
+      if (sum + more > cap) break;
+      sum += more; c.level = 'close';
+    }
+    return kept;
+  }
+  return {
+    meshes,
+    update(camera, fire = false) {
+      const { x, y, z } = camera.position;
+      const moved = !at || Math.hypot(x - at[0], y - at[1], z - at[2]) > 0.75;
+      if (!moved && fire === lit && !shown.some((c) => !c.item.dock && touched(c.item, fire))) return;
+      at = [x, y, z]; lit = fire;
+      const next = choose(x, y, z, fire);
+      if (next.length === shown.length && next.every((c) => c.item.level === c.level)) return;
+      const keep = new Set(next.map((c) => c.item));
+      for (const { item } of shown) if (!keep.has(item)) { item.level = null; if (!item.dock) fold(item, false); }
+      for (const { item, level } of next) { item.level = level; if (!item.dock) fold(item, true); }
+      shown = next;
+      for (const which of [GOODS, DOCK]) fill(which, next.filter((c) => !!c.item.dock === (which === DOCK)).map((c) => build(c.item, c.level)));
+      for (const mesh of meshes) mesh.geometry.boundingSphere.set(camera.position, near.dock + 60);
+      for (const key of made.keys()) { if (made.size <= 160) break; made.delete(key); }
+    },
+    get shown() { return shown.map(({ item, level }) => ({ id: item.id, dock: !!item.dock, level })); },
+  };
+}
+
 export function buildRiverFront({ terrain, decks = [], props = null, detail = 'full', confidence = null } = {}) {
+  const light = detail === 'light', sides = detail === 'full' ? 6 : 5, near = light ? null : NEAR_M[detail] ?? NEAR_M.full;
   const cells = new Map();
   const cellOf = (e, n) => {
     const key = `${Math.floor(e / CELL_M)},${Math.floor(n / CELL_M)}`;
-    if (!cells.has(key)) cells.set(key, { e: (Math.floor(e / CELL_M) + 0.5) * CELL_M, n: (Math.floor(n / CELL_M) + 0.5) * CELL_M, goods: new Buf(), docks: new Buf(), ranges: [], meshes: [] });
+    if (!cells.has(key)) cells.set(key, { e: (Math.floor(e / CELL_M) + 0.5) * CELL_M, n: (Math.floor(n / CELL_M) + 0.5) * CELL_M, goods: new Buf(), docks: new Buf(), ranges: [], meshes: [], items: [] });
     const cell = cells.get(key);
-    cell.goods.light = detail === 'light';
-    // T-4145: a cask's sides round it at each tier (the light tier keeps a plain drum, smooth-shaded)
-    cell.goods.caskSides = detail === 'full' ? 10 : detail === 'balanced' ? 8 : 6;
+    cell.goods.light = light;
+    levelled(cell.goods, 'far');
     return cell;
   };
   const census = { quays: 0, posts: 0, piles: 0, derricks: 0, goods: 0, yard: 0, triangles: 0 };
-  const light = detail === 'light', sides = detail === 'full' ? 6 : 5;
   const quays = decks.filter((q) => q.kind === 'quay' && Array.isArray(q.pts) && q.pts.length === 4);
+  let nextId = 0;
+  const dockNear = (cell, foot, draw) => cell.items.push({ id: nextId++, dock: true, x: foot[0], y: foot[1], z: foot[2], r: 0, level: null, draw });
   // the docks: open or crib faces below capping logs, snubbing posts and fender piles
   const deckY = (q) => Number(q.y) || 3.32;
   for (const q of quays) {
@@ -494,7 +906,7 @@ export function buildRiverFront({ terrain, decks = [], props = null, detail = 'f
     const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], land = reversed ? p3 : p0;
     let s = [-u[1], u[0]];
     if (s[0] * (mid[0] - land[0]) - s[1] * (mid[1] - land[1]) < 0) s = [-s[0], -s[1]];
-    const buf = cellOf(mid[0], mid[1]).docks;
+    const cell = cellOf(mid[0], mid[1]), buf = cell.docks;
     const o = [mid[0], 0, -mid[1]];
     const bottom = WATER_Y - 0.6;
     // Carbutt 53 and Copelin & Melander 71 show daylight between piles,
@@ -529,7 +941,12 @@ export function buildRiverFront({ terrain, decks = [], props = null, detail = 'f
     const posts = len >= 2 ? Math.max(1, Math.round(len / 10)) : 0;
     for (let k = 0; k < posts; k++) {
       const t = -len / 2 + (k + .5) * len / posts;
-      buf.box(at(t, y, -.55), u, s, .34, .65 + .35 * r(), .34, C.post, false, C.cap);
+      const ph = .65 + .35 * r();
+      if (near) {
+        const foot = at(t, y, -.55);
+        buf.round(foot, .17, ph, DOCK_SIDES.far, C.post, C.cap);
+        dockNear(cell, foot, (b) => b.worn(foot, .17, ph, DOCK_SIDES.near, C.post, C.cap));
+      } else buf.box(at(t, y, -.55), u, s, .34, ph, .34, C.post, false, C.cap);
       census.posts++;
     }
     if (!light && len >= 2) {
@@ -540,7 +957,9 @@ export function buildRiverFront({ terrain, decks = [], props = null, detail = 'f
       for (let k = 0; k < piles; k++) {
         const t = -len / 2 + (k + .5) * step;
         const top = y + .18 + r() * .3;
-        buf.box(at(t, bottom, .18), u, s, .3, top - bottom, .3, tone(C.pile, .8 + r() * .6), false, C.cap);
+        const foot = at(t, bottom, .18), col = tone(C.pile, .8 + r() * .6);
+        buf.round(foot, .15, top - bottom, DOCK_SIDES.far, col, C.cap);
+        dockNear(cell, foot, (b) => b.worn(foot, .15, top - bottom, DOCK_SIDES.near, col, C.cap));
         if (open && k % 2 === 0 && k + 1 < piles) {
           const low = reverse ? t + step : t, high = reverse ? t : t + step;
           // The bank can rise above the water between the piles. Seat the
@@ -579,19 +998,29 @@ export function buildRiverFront({ terrain, decks = [], props = null, detail = 'f
     let ext = 2;
     for (const { kind, d } of items) {
       ext = Math.max(ext, Math.hypot(d.e - ce, d.n - cn) + 3);
-      const r = rnd(d.seed ?? Math.floor(d.e * 131 + d.n * 17));
       const x = d.e, z = -d.n, y = d.y ?? 3.3, f = dirOf(d.heading_deg ?? 0), side = [-f[1], f[0]];
-      if (kind === 'derrick') { derrick(buf, d, sides); census.derricks++; continue; }
-      if (kind === 'freight') { goodsPile(buf, x, y, z, side, f, d.goods, r, [2.4 + r() * 2.2, 1.6 + r() * 1.4], sides); census.goods++; continue; }
-      if (kind === 'walk') { goodsPile(buf, x, y, z, side, f, d.goods, r, [1.8 + r() * 1.2, 0.9 + r() * 0.5], sides); census.goods++; continue; }
-      // the dock yards: u along the yard piece's heading
-      const w = d.w ?? 3, dd = d.d ?? 2;
-      // the light tier (phones, the weakest computers) keeps the plain discs: 300 drays' spoked wheels are ~90k triangles
-      if (d.kind === 'wagon') dray(buf, x, y, z, side, r, sides, r() < 0.45 ? null : r() < 0.3 ? 'tilt' : pick(['crates', 'barrels', 'sacks'], r), !light);
-      else if (d.kind === 'lumber') lumberPile(buf, x, y, z, f, side, w, dd, r, light);
-      else if (d.kind === 'barrels') goodsPile(buf, x, y, z, f, side, 'barrels', r, [w, dd], sides);
-      else goodsPile(buf, x, y, z, f, side, d.goods ?? 'crates', r, [w, dd], sides);
-      census.yard++;
+      // one piece, laid by its own seed: the same at every level
+      const draw = (b) => {
+        const r = rnd(d.seed ?? Math.floor(d.e * 131 + d.n * 17));
+        if (kind === 'derrick') { derrick(b, d, sides); return; }
+        if (kind === 'freight') { goodsPile(b, x, y, z, side, f, d.goods, r, [2.4 + r() * 2.2, 1.6 + r() * 1.4], sides); return; }
+        if (kind === 'walk') { goodsPile(b, x, y, z, side, f, d.goods, r, [1.8 + r() * 1.2, 0.9 + r() * 0.5], sides); return; }
+        // the dock yards: u along the yard piece's heading
+        const w = d.w ?? 3, dd = d.d ?? 2;
+        // the light tier (phones, the weakest computers) keeps the plain discs: 300 drays' spoked wheels are ~90k triangles
+        if (d.kind === 'wagon') dray(b, x, y, z, side, r, sides, r() < 0.45 ? null : r() < 0.3 ? 'tilt' : pick(['crates', 'barrels', 'sacks'], r), !light);
+        else if (d.kind === 'lumber') lumberPile(b, x, y, z, f, side, w, dd, r, light);
+        else if (d.kind === 'barrels') goodsPile(b, x, y, z, f, side, 'barrels', r, [w, dd], sides);
+        else goodsPile(b, x, y, z, f, side, d.goods ?? 'crates', r, [w, dd], sides);
+      };
+      const i0 = buf.i.length, at = buf.vertices;
+      draw(buf);
+      if (kind === 'derrick') census.derricks++; else if (kind === 'yard') census.yard++; else census.goods++;
+      // lumber and crates are square in life: they have no near shape
+      if (near && buf.i.length > i0 && d.kind !== 'lumber' && !(d.kind !== 'wagon' && kind !== 'derrick' && (d.goods ?? (d.kind === 'barrels' ? 'barrels' : 'crates')) === 'crates')) {
+        cell.items.push({ id: nextId++, x, y, z, r: kind === 'derrick' ? 1 : 1.2, level: null, draw, i0, i1: buf.i.length, v0: at,
+          colour: Math.fround(buf.c[at * 3]), height: Math.fround(buf.p[at * 3 + 1]), away: false });
+      }
     }
     if (buf.vertices > v0) {
       // a record for the fire: the goods' place and size, frame (they burn and fall to a heap)
@@ -620,17 +1049,29 @@ export function buildRiverFront({ terrain, decks = [], props = null, detail = 'f
       // the goods do, as a detail tier), so a phone lets their page copies go once uploaded.
       if (name === 'docks') mesh.geometry.userData.releaseKeep = [];
       census.triangles += triangles;
+      if (near && name === 'goods') {
+        // folded and unfolded as the eye comes and goes, so a phone keeps this index's page copy
+        mesh.geometry.index.setUsage(THREE.DynamicDrawUsage);
+        for (const item of cell.items) if (!item.dock) item.mesh = mesh;
+      }
       cell.meshes.push(mesh); meshes.push(mesh);
     }
     delete cell.goods; delete cell.docks;
   }
   const list = [...cells.values()].filter((c) => c.meshes.length);
   const showM = SHOW_M[detail] ?? SHOW_M.full;
+  const round = near ? nearLevel({ cells: list, materials: [goodsMaterial, dockMaterial], detail, near }) : null;
+  if (round) meshes.push(...round.meshes);
   return {
-    meshes, census, materials: [goodsMaterial, dockMaterial],
-    /** Show the cells near the eye; returns the triangles and draws in view. */
-    update(camera, frustum) {
+    meshes, census, near: round, materials: [goodsMaterial, dockMaterial],
+    /** Show the cells near the eye, and the pieces round it at their near level (`fire`: the 1871 fire
+     *  is lit); returns the triangles and draws in view. */
+    update(camera, frustum, fire = false) {
       let triangles = 0, draws = 0;
+      if (round) {
+        round.update(camera, fire);
+        for (const mesh of round.meshes) if (mesh.visible) { triangles += mesh.userData.triangles; draws++; }
+      }
       for (const cell of list) {
         const show = Math.hypot(cell.e - camera.position.x, -cell.n - camera.position.z) < showM + CELL_M * 0.71 && camera.position.y < showM;
         for (const mesh of cell.meshes) {

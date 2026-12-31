@@ -27,6 +27,8 @@
 //     rounded tone could, at a weight's edge, hand somebody another face. Every other float
 //     to 6 significant figures (a colour or a UV to one part in a million; an iris to a
 //     ten-thousandth of a millimetre), which is below what a float32 GPU attribute holds of it.
+//   * brows (T-4302): each face's 60 characters from the library's brows.json, verbatim: where its own
+//     eyebrows lie on its sheet (tools/photo_face_brows.py), which human-hair.js grows hairs over.
 //   * review_sha256: the bytes of the review.json it was read from, so a rebuilt library with
 //     a stale runtime file is caught here and not on the street.
 // review.json stays the record (photo_face_library.py --check, tools/photo_face_review.html).
@@ -64,13 +66,15 @@ const round = (v) => typeof v === 'number' ? (Number.isInteger(v) ? v : Number(v
   : Array.isArray(v) ? v.map(round)
   : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, round(x)])) : v;
 
-export function runtimeOf(review, reviewBytes) {
+export function runtimeOf(review, reviewBytes, brows = null) {
   const lib = pick(review, LIBRARY_KEYS);
   lib.review_sha256 = crypto.createHash('sha256').update(reviewBytes).digest('hex');
   lib.textures = { light: sheet(review.textures.light) };
   lib.pages = review.pages.map((p) => ({ cols: p.cols, size_px: p.size_px, textures: { full: sheet(p.textures.full) } }));
   lib.faces = review.faces.map((f) => {
     const face = pick(f, f.historical ? [...FACE_KEYS, ...PORTRAIT_KEYS] : FACE_KEYS);
+    // T-4302: where the face's own eyebrows lie on its sheet (tools/photo_face_brows.py), for the hairs grown over them.
+    if (brows?.faces?.[f.id]) face.brows = brows.faces[f.id];
     if (f.historical) {
       face.historical = pick(f.historical, HISTORICAL_KEYS);
       if (face.historical.stand_in) face.historical.stand_in = pick(face.historical.stand_in, ['label']);
@@ -135,10 +139,12 @@ const check = process.argv.includes('--check');
 let bad = 0;
 for (const dir of LIBRARIES) {
   const reviewBytes = fs.readFileSync(path.join(ROOT, dir, 'review.json'));
-  const review = JSON.parse(reviewBytes), text = runtimeOf(review, reviewBytes), file = path.join(ROOT, dir, 'runtime.json');
+  const browsFile = path.join(ROOT, dir, 'brows.json');
+  const brows = fs.existsSync(browsFile) ? JSON.parse(fs.readFileSync(browsFile, 'utf8')) : null;
+  const review = JSON.parse(reviewBytes), text = runtimeOf(review, reviewBytes, brows), file = path.join(ROOT, dir, 'runtime.json');
   if (!check) { fs.writeFileSync(file, text); console.log(`wrote ${dir}/runtime.json (${text.length} bytes from ${reviewBytes.length})`); continue; }
   const held = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
-  if (held !== text) { console.error(`STALE: ${dir}/runtime.json is not what its review.json gives; run node tools/photo_face_runtime.mjs`); bad++; continue; }
+  if (held !== text) { console.error(`STALE: ${dir}/runtime.json is not what its review.json and brows.json give; run node tools/photo_face_runtime.mjs`); bad++; continue; }
   const draws = await sameDraws(dir, review, JSON.parse(held));
   console.log(`PASS: ${dir}/runtime.json is its review.json's runtime part (${held.length} of ${reviewBytes.length} bytes); ${draws} ${dir.endsWith('historical') ? 'portrait bindings find' : 'drawn people get'} the same face from either`);
 }

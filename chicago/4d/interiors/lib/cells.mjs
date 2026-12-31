@@ -233,7 +233,9 @@ const covered = (a, b) => b.lo <= a.lo + 1e-9 && b.hi >= a.hi - 1e-9 && b.near <
  */
 export function visibleRooms(graph, { x, y, z }, opts = {}) {
   const all = () => ({ rooms: new Set(graph.rooms.map((r) => r.index)), start: [], all: true, steps: 0 });
-  if (graph.whole) return all();
+  // a plan of several parts (compound.mjs) draws every room, but the eye's room is still named:
+  // the exposure, the lamps and the room's own space are read from it (T-4579)
+  if (graph.whole) return { ...all(), start: roomsAt(graph, x, y, z) };
   const shut = opts.shut ?? (() => false);
   const eye = [x, z];
   const seen = new Set();

@@ -112,7 +112,10 @@ export function createLogbookView(el, ctx = {}, { log = pageLog, metFound = page
     // Places: named where the record kept a name or (this year) the town names it.
     const named = [], unnamed = [];
     for (const p of g.places) {
-      const title = p.title || (now ? placeName(p.id) : null);
+      // T-4815: older Go To records sometimes saved the Nearby fallback.
+      // Resolve that id in its own year. Leave stored notes and actions intact.
+      const lookup = now && (!p.title || p.title === 'A building');
+      const title = (lookup && placeName(p.id)) || p.title;
       if (!title) { unnamed.push(p); continue; }
       named.push({ id: p.id, title, detail: [dayWords(p.day), how(p.how)].filter(Boolean).join(' · '),
         act: now && actions().goTo ? () => { actions().goTo(p.id); dock(); } : null, actLabel: t('logbook.go') });

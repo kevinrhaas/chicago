@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { circleRoute, createTransportLoop, routeDistanceNear, routeFor } from '../renderers/web/js/transport-loop.js';
-import { DRIVE_GEARS_M_S, fastLock, driveLimits, easeControls, easeReverse, bicycleStep, sampleOf, pursuitSteering, refineRouteDistance,
+import { DRIVE_GEARS_M_S, REINS_GEARS_M_S, fastLock, driveLimits, easeControls, easeReverse, bicycleStep, sampleOf, pursuitSteering, refineRouteDistance,
   wheelArcRatios, footprintOfPose, teamGroundPoints, createCarriagewayReader, KERB_ROOM_M } from '../renderers/web/js/team-drive.js';
 import { overlaps, createCrossings } from '../renderers/web/js/transport-crossings.js';
 import { createTownTransport } from '../renderers/web/js/town-transport.js';
@@ -570,7 +570,9 @@ const teamRow = { wheelbase_m: 2, root_ahead_of_rear_axle_m: 1, track_m: 1.2, te
 // gallop, run"): urged on, a team trots, canters and gallops; it turns wider the faster it goes.
 {
   const L = driveLimits({ speed_m_s: 1.3, steering_limit_deg: 35, wheelbase_m: 2 });
-  ok(L.max_m_s === 1.5 && L.gears_m_s[0] === 1.5 && L.gears_m_s.at(-1) === DRIVE_GEARS_M_S[3], 'its walk is still capped at 1.5 m/s; its gears go to the gallop');
+  ok(L.max_m_s === 1.5 && L.gears_m_s[0] === 1.5 && L.gears_m_s[3] === DRIVE_GEARS_M_S[3], 'its walk is still capped at 1.5 m/s; its gears go to the gallop');
+  // Kevin, 2026-12-25: "i would like your top speed to be 5x the current top speed", "keep it about the same throttle"
+  ok(L.gears_m_s.length === 5 && L.gears_m_s[4] === 5 * DRIVE_GEARS_M_S[3], 'and, under the reins, one more, five times the gallop');
   for (const [gear, pace] of [[1, 3], [2, 5], [3, 7.5]]) {
     let st = { speed: 0, steering: 0 }, t = 0;
     for (; t < 40 && st.speed < pace - 1e-9; t += .05) st = easeControls(st, { throttle: 1, steer: 0, gear }, L, .05);
@@ -586,6 +588,14 @@ const teamRow = { wheelbase_m: 2, root_ahead_of_rear_axle_m: 1, track_m: 1.2, te
   for (; st.speed > 0 && stopped < 400; stopped++) st = easeControls(st, { throttle: -1, steer: 0, gear: 0 }, L, .05);
   ok(stopped * .05 <= 5.1, `pulled up from a gallop in ${(stopped * .05).toFixed(1)} s`);
   ok(fastLock(1.5, L) === 1 && Math.abs(fastLock(7.5, L) - 1 / 3) < 1e-12 && fastLock(4, L) < 1 && fastLock(4, L) > 1 / 3, 'the full lock at a walk, a third at a gallop');
+  {
+    let fast = { speed: 7.5, steering: 0 }, t = 0, m = 0;
+    for (; fast.speed < 37.5 - 1e-9 && t < 120; t += .05) fast = easeControls(fast, { throttle: 1, steer: 0, gear: 4 }, L, .05);
+    ok(Math.abs(t - 30 / L.fast_accel_m_s2) < .2, `flat out is gathered no quicker than the gallop was (${t.toFixed(0)} s from it)`);
+    for (t = 0; fast.speed > 0 && t < 60; t += .05) { fast = easeControls(fast, { throttle: -1, steer: 0, gear: 0 }, L, .05); m += fast.speed * .05; }
+    ok(t < 13 && m < 150, `and pulled up from it in ${t.toFixed(1)} s and ${m.toFixed(0)} m`);
+    ok(fastLock(37.5, L) < .05 && fastLock(37.5, L) > 0, 'steered with a touch of the lock');
+  }
   st = { speed: 7.5, steering: 0 };
   for (let i = 0; i < 60; i++) st = easeControls({ speed: 7.5, steering: st.steering }, { throttle: 1, steer: 1, gear: 3 }, L, .05);
   near(st.steering, -L.steer_max_rad / 3, 1e-9, 'steered hard at a gallop: a third of the lock');
@@ -601,6 +611,7 @@ const teamRow = { wheelbase_m: 2, root_ahead_of_rear_axle_m: 1, track_m: 1.2, te
   ok(team.speed_m_s > 1.3 && team.speed_m_s < 7.5, 'it eases up, never a jump');
   for (let i = 0; i < 300; i++) team.update(1 / 30);
   ok(Math.abs(team.speed_m_s - DRIVE_GEARS_M_S[3]) < 1e-9, 'and gallops its round');
+  ok(team.setPace(9) && team.pace === 3, 'a driver on his round is never asked for more than a gallop');
   team.setPace(0);
   for (let i = 0; i < 300; i++) team.update(1 / 30);
   ok(Math.abs(team.speed_m_s - 1.3) < 1e-9, 'asked for a walk, back to its own pace');

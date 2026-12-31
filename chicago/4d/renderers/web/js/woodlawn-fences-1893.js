@@ -57,7 +57,7 @@ function bayTexture(style) {
 
 /** Instanced bays along each run, on the ground at the bay's centre. */
 export function woodlawnFences(fences,ground,light,pieces,confidence) {
-  if (!fences?.length) return [];
+  if (!fences?.length) return {meshes:[],update:()=>{}};
   const runs={picket:[],iron:[],board:[]};
   for (const row of fences) {
     const [e0,n0,e1,n1,style]=row;
@@ -103,5 +103,41 @@ export function woodlawnFences(fences,ground,light,pieces,confidence) {
     pieces.push({mesh,owner:()=>record});
     meshes.push(mesh);
   }
-  return meshes;
+  return {meshes,update:light ? fencesInReach(meshes) : ()=>{}};
+}
+
+/** T-4620: on Light a fence bay is drawn within FENCE_REACH_M of the eye (a four-foot picket
+ * fence past it is under three pixels on a phone), dealt again when the eye has moved FENCE_STEP_M. */
+const FENCE_REACH_M=320, FENCE_CELL_M=160, FENCE_STEP_M=24;
+function fencesInReach(meshes) {
+  const sets=meshes.map((mesh)=>{
+    const matrix=mesh.instanceMatrix.array.slice(), color=mesh.instanceColor.array.slice(), cells=new Map();
+    for (let i=0;i<mesh.count;i++) {
+      const key=Math.floor(matrix[i*16+12]/FENCE_CELL_M)+','+Math.floor(matrix[i*16+14]/FENCE_CELL_M);
+      if (!cells.has(key)) cells.set(key,[]);
+      cells.get(key).push(i);
+    }
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
+    return {mesh,matrix,color,cells};
+  });
+  const last=new THREE.Vector3(Infinity,Infinity,Infinity);
+  return (eye)=>{
+    if (Math.hypot(last.x-eye.x,last.z-eye.z)<FENCE_STEP_M) return;
+    last.copy(eye);
+    const x0=Math.floor((eye.x-FENCE_REACH_M)/FENCE_CELL_M), x1=Math.floor((eye.x+FENCE_REACH_M)/FENCE_CELL_M);
+    const z0=Math.floor((eye.z-FENCE_REACH_M)/FENCE_CELL_M), z1=Math.floor((eye.z+FENCE_REACH_M)/FENCE_CELL_M);
+    for (const {mesh,matrix,color,cells} of sets) {
+      const to=mesh.instanceMatrix.array, paint=mesh.instanceColor.array;
+      let count=0;
+      for (let x=x0;x<=x1;x++) for (let z=z0;z<=z1;z++) for (const i of cells.get(x+','+z) ?? []) {
+        for (let k=0;k<16;k++) to[count*16+k]=matrix[i*16+k];
+        for (let k=0;k<3;k++) paint[count*3+k]=color[i*3+k];
+        count++;
+      }
+      mesh.count=count;
+      mesh.visible=count>0;
+      mesh.instanceMatrix.needsUpdate=mesh.instanceColor.needsUpdate=true;
+    }
+  };
 }

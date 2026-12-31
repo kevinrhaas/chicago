@@ -25,7 +25,7 @@
  *
  * Shape is geometry (a few hundred triangles a heap, merged or instanced as before); surface is a
  * fragment pattern with no texture, drawn from a per-vertex code (`aHeap`: kind, and for a skirt
- * how far out it is or for a mound how far up). Every pattern fades to its own mean where it is
+ * how far out it is, for a mound how far up, for timber tops the course coordinate). Every pattern fades to its own mean where it is
  * finer than a pixel, so a far heap is its colour, not shimmer; `light` keeps the colour and
  * leaves out the relief. The heaps' sizes, the lifts, the ricks and the embers are ours
  * (L-1871-heaps-4136).
@@ -125,7 +125,8 @@ export function coalMound({ R, H, ridge = 0.4, seed = 'coal', rings = 7, segs = 
     const along = Math.abs(Math.cos(t));
     const s2 = Math.min(1, s * (1 - ridge * along * along * (1 - s)));
     const body = Math.pow(Math.max(0, 1 - s2 * s2), 0.85) * (1 - 0.12 * s2);
-    const bumps = 1 + 0.07 * lump(t * 1.7 + s * 5.1) * Math.sin(Math.PI * s) + 0.05 * lump2(t + s * 9.3) * s;
+    // (whole turns of t: at 1.7 the lumps did not meet where the ring closes, a crease up the heap)
+    const bumps = 1 + 0.07 * lump(t * 2 + s * 5.1) * Math.sin(Math.PI * s) + 0.05 * lump2(t + s * 9.3) * s;
     return Math.max(0, H * body * bumps * (1 + 0.06 * tip(t) * (1 - s)));
   };
   return moundGrid({ edge: R, height, rings, segs, skirt, skirtRings });
@@ -252,6 +253,7 @@ vec3 heapEmit = vec3(0.0);
     vec2 hpw = fwidth(hp);
     vec2 hxz = vHeapW.xz;
     vec3 c = diffuseColor.rgb;
+    float timberPixel = fwidth(vHeap.y);
     if (hk == 1 || hk == 2) {
       // coal: lumps at three sizes on the ground's plan (a flank stretches them a little downhill,
       // a warp breaks their outlines), each lump a facet at its own tilt and its own shade, darker
@@ -362,7 +364,11 @@ vec3 heapEmit = vec3(0.0);
       float inLog = (1.0 - smoothstep(0.95, 1.05, d)) * (1.0 - max(split, quarter));
       float bark = smoothstep(0.8, 0.92, d) * inLog * (1.0 - step(0.4, id) * 0.6);
       float grain = (1.7 + 0.6 * id) * (0.9 + 0.1 * sin(d * 26.0 + id * 9.0)) * (0.85 + 0.15 * heapNoise(f * 7.0 + cell));
-      float t = mix(0.2, mix(grain, 0.45, bark), inLog);
+      // End grain catches a little light at the cut. Keep the recessed
+      // bark and shade where split faces meet inside each rick.
+      float rim = smoothstep(0.58, 0.8, d);
+      float t = mix(0.14, mix(grain * (1.15 - 0.32 * rim), 0.39, bark), inLog);
+      heapH = .026 * lod * inLog * (1.0 - .28 * rim);
       c *= mix(1.05, t, lod) * (0.9 + 0.2 * heapNoise(hp * 0.7));
     } else if (hk == 7) {
       // a rick's end: the barked sides of its end logs, round, course on course
@@ -376,6 +382,25 @@ vec3 heapEmit = vec3(0.0);
       // a rick's top: barked logs
       c *= 0.7 + 0.45 * heapNoise(hxz * 6.0) * heapNoise(hxz * 1.3 + 4.0);
     }
+    // The top follows the pile's local frame, including both slopes of
+    // the lumber covers. Other landmark surfaces carry zero here.
+    if ((hk == 5 || hk == 8) && vHeap.y >= .5 && timberPixel < .48) {
+      float lod = 1.0 - smoothstep(.12, .48, timberPixel);
+      // A split stick has a ragged edge and a flatter light face.
+      float rough = hk == 8 ? heapNoise(hxz*4.5) : .5;
+      float f = fract(vHeap.y + (hk == 8 ? (rough - .5)*.17 : 0.0));
+      float edge = min(f, 1.0-f);
+      float tone = heapHash(vec2(floor(vHeap.y), floor(vHeapW.y)));
+      float seam = smoothstep(.015, .055 + .5*timberPixel, edge);
+      float shape = hk == 8 ? sqrt(max(0.0, 4.0*f*(1.0-f))) : seam;
+      float tint = hk == 8 ? .48 + 1.08*tone : .81 + .38*tone;
+      if (hk == 8 && tone > .72) shape = min(1.0, 1.45*shape) * (.86 + .24*f);
+      float grain = heapNoise(vec2(vHeap.y*11.0, rough + vHeapW.y));
+      tint *= mix(1.0, .68 + .64*grain, 1.0 - smoothstep(.01,.08,timberPixel));
+      float lip = hk == 5 ? .18 * (1.0 - smoothstep(.05, .15, f)) : 0.0;
+      c *= mix(1.0, mix(.24, tint + lip, shape) * (.5 + .5*seam), lod);
+      heapH = lod * shape * (hk == 8 ? .075 : .012);
+    }
     diffuseColor.rgb = c;
   }`)
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
@@ -388,7 +413,8 @@ vec3 heapEmit = vec3(0.0);
     // the lumps' own relief bends the light (as photo-surfaces-1871.js does with its photograph)
     vec2 hDh = vec2(dFdx(heapH), dFdy(heapH));
     vec3 hSx = dFdx(-vViewPosition), hSy = dFdy(-vViewPosition);
-    if (vHeap.x > 0.5 && vHeap.x < 2.5) {
+    bool timber = (vHeap.x > 4.5 && vHeap.x < 6.5) || vHeap.x > 7.5;
+    if ((vHeap.x > 0.5 && vHeap.x < 2.5) || (timber && heapH > 0.0)) {
       vec2 hD = hDh * 0.5;
       vec3 hR1 = cross(hSy, normal), hR2 = cross(normal, hSx);
       float hDet = dot(hSx, hR1) * faceDirection;
@@ -398,7 +424,7 @@ vec3 heapEmit = vec3(0.0);
   }`);
     }
   };
-  material.customProgramCacheKey = () => `${priorKey}|chicago4d-heap-4136:${bump ? 1 : 0}:${fromPhoto ? 1 : 0}:${embers ? 1 : 0}`;
+  material.customProgramCacheKey = () => `${priorKey}|chicago4d-heap-4136:timber1:${bump ? 1 : 0}:${fromPhoto ? 1 : 0}:${embers ? 1 : 0}`;
   material.needsUpdate = true;
   return material;
 }

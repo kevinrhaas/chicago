@@ -48,6 +48,7 @@
  * and pays no benchmark. `?device=weak` is the visitor's way down.
  */
 
+import { precisionAvailable } from './renderer-start.js';
 import { readBitness, heapLimitMB, shortOfRoom } from './browser-room.js';
 
 /** The classes, weakest first. */
@@ -256,6 +257,18 @@ export function decide(cls, { touch = false, cores = null, webgpu = false } = {}
   return { detail, sharpness, textures, workers, webgpu: !!webgpu, lowMemory };
 }
 
+// T-4835. On the UHD 630 under D3D11, Balanced in 1871 repeatedly
+// stalled during the last uploads in both browser word sizes. Light kept
+// people and teams nearer and saved over 300 MB on the 8 GB PC.
+// Apply only to this visit, after caching the general profile. The saved
+// Scene detail and crash recovery still take precedence in main.js.
+export function arrivalChoice(profile, year, weakDesktop) {
+  const { choice, signals, forced } = profile;
+  if (year !== '1871' || !weakDesktop || forced || choice.detail !== 'balanced') return choice;
+  if (!/\bIntel\b.*\bUHD Graphics 630\b.*\b(?:Direct3D11|D3D11)\b/i.test(signals?.renderer ?? '')) return choice;
+  return { ...choice, detail: 'light' };
+}
+
 /** The words Settings shows. */
 export const CLASS_LABEL = Object.freeze({ weak: 'modest', standard: 'standard', strong: 'strong' });
 const DETAIL_LABEL = { full: 'Full', balanced: 'Balanced', light: 'Light' };
@@ -304,6 +317,12 @@ export const PEOPLE_ULTRA = Object.freeze({
   strideM: Object.freeze([Object.freeze([45, 2]), Object.freeze([75, 3])]),
   /** The groomed heads (human-hair-dynamics.js HAIR_QUALITY; Full: 16 heads, 220k, 24 m). */
   hair: Object.freeze({ heads: 24, triangles: 330000, distance: 36, motion_m: 0.008 }),
+  /**
+   * T-4300: near faces with their own lips, brows, cheeks and lids (human-expression.js). Full's
+   * 32 MiB holds two such heads; four lod0 heads measured 73 to 91 MiB with Three's morph
+   * textures, so Ultra holds four in 96 MiB (Full: 4 heads, 32 MiB, two articulated).
+   */
+  expressions: Object.freeze({ heads: 4, bytes: 96 * 1024 ** 2 }),
 });
 
 /** Whether this device's people may take Ultra's budget: a strong computer offered Ultra, never touch. */
@@ -408,7 +427,7 @@ export function readCached(storage, key) {
 
 // ---- reading the platform ---------------------------------------------------
 
-function readGl(doc) {
+function readGl(doc, verifyDrawing) {
   const out = { webgl2: false, renderer: '', vendor: '', maxTexture: null, formats: [], timer: false };
   let canvas;
   let gl;
@@ -419,6 +438,12 @@ function readGl(doc) {
       preserveDrawingBuffer: false, powerPreference: 'high-performance' });
   } catch { gl = null; }
   if (!gl) return { signals: out, gl: null };
+  // A context object can exist while shader queries return null (T-4821).
+  // The picker must not turn an estimate from core count into a passing draw test.
+  if (verifyDrawing && !precisionAvailable(gl)) {
+    out.precision = false;
+    return { signals: out, gl };
+  }
   out.webgl2 = true;
   const dbg = gl.getExtension('WEBGL_debug_renderer_info');
   out.renderer = String((dbg && gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) || gl.getParameter(gl.RENDERER) || '');
@@ -476,8 +501,24 @@ function program(gl) {
   return gl.getProgramParameter(p, gl.LINK_STATUS) ? p : null;
 }
 
-const frame = () => new Promise((r) => (typeof requestAnimationFrame === 'function'
-  ? requestAnimationFrame(() => r()) : setTimeout(r, 16)));
+// An occluded window can stop receiving animation frames. Release the query
+// at the pass deadline even when the browser never delivers the next frame.
+function frame(remainingMs) {
+  return new Promise(resolve => {
+    if (typeof requestAnimationFrame !== 'function') {
+      setTimeout(() => resolve(true), Math.min(16, remainingMs));
+      return;
+    }
+    const timer = setTimeout(() => {
+      if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(id);
+      resolve(false);
+    }, remainingMs);
+    const id = requestAnimationFrame(() => {
+      clearTimeout(timer);
+      resolve(true);
+    });
+  });
+}
 
 /**
  * Time `draw` on the GPU: the timer query where there is one (polled over the
@@ -493,7 +534,7 @@ async function timeDraw(gl, timerExt, draw, now, deadline) {
     draw();
     gl.endQuery(timerExt.TIME_ELAPSED_EXT);
     while (now() < deadline) {
-      await frame();
+      if (!await frame(deadline - now()) || now() >= deadline) break;
       if (gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) {
         const disjoint = gl.getParameter(timerExt.GPU_DISJOINT_EXT);
         const ns = gl.getQueryParameter(q, gl.QUERY_RESULT);
@@ -591,13 +632,13 @@ const measuredRenderer = new WeakMap();
 export async function profileDevice({
   touch = false, build = '', storage = null, search = '', stepDown = 0,
   doc = globalThis.document, nav = globalThis.navigator, win = globalThis.window,
-  now = () => performance.now(), forceBench = false,
+  now = () => performance.now(), forceBench = false, verifyDrawing = false,
 } = {}) {
   const t0 = now();
   const forced = forcedClass(search);
   let gl = null;
   try {
-    const allowCache = !forced && !forceBench && !stepDown;
+    const allowCache = !verifyDrawing && !forced && !forceBench && !stepDown;
     const chromeos = isChromeOS(nav?.userAgent, nav?.userAgentData?.platform);
     if (chromeos) touch = false;
     const cores = Number(nav?.hardwareConcurrency) || null;
@@ -610,7 +651,7 @@ export async function profileDevice({
       const hit = readCached(storage, cacheKey(prior.renderer, build));
       if (hit) return cachedProfile(hit);
     }
-    const read = readGl(doc);
+    const read = readGl(doc, verifyDrawing);
     gl = read.gl;
     if (gl && read.signals.renderer) measuredRenderer.set(doc, { build, renderer: read.signals.renderer });
     else measuredRenderer.delete(doc);
@@ -633,7 +674,7 @@ export async function profileDevice({
     const gpu = await readWebGpu(nav);
     signals.webgpu = gpu;
     const software = isSoftwareRenderer(signals.renderer);
-    const bench = gl && !forced && (!software || forceBench) ? await benchmark(gl, { now }) : null;
+    const bench = gl && signals.webgl2 && !forced && (!software || forceBench) ? await benchmark(gl, { now }) : null;
     const { cls, why } = classify(signals, bench, { forced, stepDown, touch });
     const profile = {
       key, cls, why, touch,
@@ -641,7 +682,7 @@ export async function profileDevice({
       signals, bench, cached: false, forced, costMs: now() - t0,
     };
     // A forced or crash-stepped profile is a one-off; only a measured one is kept.
-    if (!forced && !stepDown) {
+    if (!verifyDrawing && !forced && !stepDown) {
       try { storage?.setItem(PROFILE_KEY, JSON.stringify({ key, cls, why, signals, bench, choice: profile.choice })); } catch { /* full or private */ }
     }
     return profile;

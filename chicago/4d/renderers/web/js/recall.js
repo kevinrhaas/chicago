@@ -22,6 +22,7 @@
  * Loaded by index.html as its own module ahead of main.js, so the arrival card's link asks
  * even before the town's modules have arrived; main.js imports the same instance.
  */
+import { navigateVisit, watchVisitHistory } from './visit-navigation.js';
 import { t } from './strings/index.js';
 import './strings/recall.js';
 import { reducedMotion } from './motion.js';
@@ -48,7 +49,7 @@ export function createRecall({
   win = doc?.defaultView ?? globalThis,
   year = pageYear(),
   reduced = () => reducedMotion(), // T-3671: Settings › Look › Motion (js/motion.js)
-  go = (href) => globalThis.location?.assign(href),
+  go = navigateVisit,
   wait = (fn, ms) => setTimeout(fn, ms),
   cancel = (id) => clearTimeout(id),
   storage = (() => { try { return globalThis.sessionStorage; } catch { return null; } })(),
@@ -60,9 +61,10 @@ export function createRecall({
   // The teen playtest, 2026-12-05: the jaunt under way ({ title }), if any (main.js
   // `outing`), so leaving for the Observatory or another year says the jaunt ends.
   let outingOf = () => null;
-  const jauntNote = () => {
+  const jauntNote = (district = false) => {
     let o = null; try { o = outingOf(); } catch { o = null; }
     if (!o) return '';
+    if (district) return ` ${t('recall.jaunt.district')}`;
     const title = String(o.title ?? '').trim();
     return ` ${title ? t('recall.jaunt', { title }) : t('recall.jaunt.plain')}`;
   };
@@ -161,7 +163,7 @@ export function createRecall({
       eyebrow: t('recall.jump.eyebrow'),
       code: from ? t('recall.jump.code', { from, to: dest }) : t('recall.jump.code.plain', { to: dest }),
       title: from ? t('recall.jump.title', { from, to: dest }) : t('recall.jump.title.plain', { to: dest }),
-      body: `${from ? t('recall.jump.body', { from, when }) : t('recall.jump.body.plain', { when })}${jauntNote()}`,
+      body: `${from ? t('recall.jump.body', { from, when }) : t('recall.jump.body.plain', { when })}${jauntNote(to?.district)}`,
       confirm: t('recall.jump.confirm'),
       onYes: () => go?.(),
     });
@@ -262,6 +264,7 @@ export function createRecall({
 export const recall = globalThis.document ? createRecall() : null;
 
 if (recall) {
+  watchVisitHistory();
   globalThis.document.addEventListener('click', (e) => {
     const a = e.target?.closest?.('.gate-card .skin-tools a, #gate-observatory');
     if (!a || !plainClick(e)) return;

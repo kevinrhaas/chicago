@@ -7,7 +7,7 @@
     },
     {
       "path": "/4d/",
-      "must_contain": "id=\"destination-heading\""
+      "must_contain": "id=\"years-title\""
     },
     {
       "path": "/4d/1835/",

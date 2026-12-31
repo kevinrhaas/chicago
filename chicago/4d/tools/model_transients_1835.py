@@ -55,6 +55,7 @@ NORRIS_1844 = ROOT / "data" / "research" / "directories" / "claims" / "norris_18
 PAPERS = ROOT / "data" / "research" / "newspapers" / "extracted"
 BROWN = ROOT / "data" / "residents" / "households" / "hh_brown_rufus.json"
 BUSINESS_INDEX = ROOT / "data" / "businesses" / "index.json"
+SOURCES = ROOT / "data" / "sources"
 
 SCENE_DATE = "1835-07-01"
 SALE_DAYS = ("1835-06-26", "1835-06-27")
@@ -244,6 +245,70 @@ def port_on_the_scene_date(vessels: dict) -> dict:
 # comment promised and never had
 
 
+def cited(what: str, row: dict) -> None:
+    """A number of men stands on a source this project holds, or it is refused.
+
+    T-1352, T-1353 and T-1372 left the hulls and the works empty because nothing
+    committed gave either a number. T-1407 read three documents that do; this is the
+    guard that keeps the next number to the same bar.
+    """
+    ids = row.get("sources") or []
+    if not ids:
+        raise Fault(f"{what} is given a number of men and cites no source — a hull or a "
+                    f"works multiplied by a guess is an invention")
+    for sid in ids:
+        if not (SOURCES / f"{sid}.json").exists():
+            raise Fault(f"{what} cites '{sid}', which data/sources/ does not hold")
+    if row.get("confidence") != "reconstructed":
+        raise Fault(f"{what} is graded '{row.get('confidence')}'. No source counts the men "
+                    f"at Chicago in 1835; a figure carried from elsewhere is reconstructed")
+
+
+def check_complements(vessels: dict) -> dict:
+    """The complement of each rig in port, each on the source's own words."""
+    by_rig = (vessels.get("the_complement_this_file_adopts") or {}).get("by_rig") or {}
+    for rig, row in by_rig.items():
+        cited(f"the {rig}'s complement", row)
+        if not isinstance(row.get("hands"), int) or row["hands"] < 2:
+            raise Fault(f"the {rig}'s complement is {row.get('hands')!r}, not a crew")
+        if not (row.get("verbatim") or "").strip():
+            raise Fault(f"the {rig}'s complement quotes no sentence of its source")
+    return by_rig
+
+
+def check_crew(v: dict, by_rig: dict, counted: bool) -> None:
+    """A hull's crew is her rig's cited complement, less the place her master holds."""
+    vid, crew = v["id"], v.get("crew")
+    if crew is None:
+        return
+    if not counted:
+        raise Fault(f"vessel '{vid}' was not in port on the scene date and carries a crew")
+    rig = by_rig.get(v.get("rig"))
+    if not isinstance(crew, dict) or rig is None:
+        raise Fault(f"vessel '{vid}' carries a crew that stands on no cited complement for "
+                    f"her rig")
+    cited(f"the crew of vessel '{vid}'", crew)
+    if crew.get("complement") != rig["hands"] or crew.get("sources") != rig["sources"]:
+        raise Fault(f"vessel '{vid}' carries {crew.get('complement')} men and her rig's "
+                    f"cited complement is {rig['hands']}")
+    if crew.get("hands_drawn") != rig["hands"] - 1:
+        raise Fault(f"vessel '{vid}' draws {crew.get('hands_drawn')} hands. Her master is "
+                    f"one of the {rig['hands']}, and a drawn man may not stand in his place")
+
+
+def check_gang(vessels: dict) -> None:
+    """The works' strength, held to its source, its own trades and its own bracket."""
+    gang = vessels.get("the_gang_on_the_harbour_works")
+    if gang is None:
+        return
+    cited("the harbour-works gang", gang)
+    if sum(row["men"] for row in gang["composition"]) != gang["strength"]:
+        raise Fault("the harbour-works gang's trades do not add up to its strength")
+    low, high = gang["the_bracket"]
+    if not low <= gang["strength"] <= high:
+        raise Fault("the harbour-works gang stands outside the bracket printed for it")
+
+
 def check_vessels(vessels: dict, journal: str, corroborant: str) -> dict:
     """Hold every hull to the shipping column's own words, and to the refusals."""
     rows = vessels.get("vessels") or []
@@ -260,10 +325,8 @@ def check_vessels(vessels: dict, journal: str, corroborant: str) -> dict:
     for ref in refs:
         if not (ROOT / ref).exists():
             raise Fault(f"the reach resolves from '{ref}', which is not in the tree")
-    if (vessels.get("the_crew_this_file_refuses") or {}).get("complement") is not None:
-        raise Fault("the vessels file has acquired a crew complement — no committed source "
-                    "in this corpus gives one, and a hull multiplied by a guess is an "
-                    "invention. Cite the source in the file before the refusal is lifted")
+    by_rig = check_complements(vessels)
+    check_gang(vessels)
 
     seen = set()
     for v in rows + (vessels.get("entered_but_outside_the_window") or []):
@@ -279,9 +342,7 @@ def check_vessels(vessels: dict, journal: str, corroborant: str) -> dict:
             raise Fault(f"vessel '{vid}' claims a berth. No committed source gives one of "
                         f"these hulls a landing; a berth read off a cargo is a mooring "
                         f"invented whole")
-        if v.get("crew") is not None:
-            raise Fault(f"vessel '{vid}' carries a crew. T-1352 priced this row 'hulls "
-                        f"only' and no source has changed that")
+        check_crew(v, by_rig, counted=v in rows)
 
     documented = 0
     for v in rows:
@@ -636,9 +697,13 @@ def build_size(town, entries, crosswalk, fergus, norris, amer_0613, dem_0701) ->
                    questions, tables)
 
 
-def build_composition(sale: dict, port: dict, vessel_stats: dict) -> dict:
+def build_composition(sale: dict, port: dict, vessel_stats: dict, vessels: dict) -> dict:
     in_port = port["in_port"]
     at_nightfall = port["still_at_nightfall"]
+    by_rig = vessels["the_complement_this_file_adopts"]["by_rig"]
+    men_low, men_high = (sum(by_rig[row[2]]["hands"] for row in hulls)
+                         for hulls in (at_nightfall, in_port))
+    gang = vessels["the_gang_on_the_harbour_works"]
     figures = [
         figure("vessels_lying_at_chicago_on_1_july_1835", len(at_nightfall), len(in_port),
                "The Marine Journal of the Chicago American, 4 July 1835, three days after "
@@ -649,18 +714,37 @@ def build_composition(sale: dict, port: dict, vessel_stats: dict) -> dict:
                f"{vessel_stats['hulls']} records in "
                "data/reconstruction/1835_vessels_in_port.json, each with the master, last "
                "port and cargo the column prints and a mooring that resolves to the reach "
-               "and never to a deck — and this figure is re-derived from them. THE MODEL "
-               "COUNTS VESSELS AND NOT MEN: no committed source gives the crew of a Great "
-               "Lakes schooner of 1835, and multiplying a hull by a guessed complement "
-               "would turn a reading into an invention.",
+               "and never to a deck — and this figure is re-derived from them. THE FIGURE "
+               "COUNTS VESSELS AND NOT MEN; the men are the figure below.",
                ["chicago_american_1835_07_04"],
                ["data/reconstruction/1835_vessels_in_port.json",
                 "data/research/newspapers/extracted/chicago_american_1835_07_04.json"]),
+        figure("men_of_the_vessels_in_port", men_low, men_high,
+               "RECONSTRUCTED FROM TWO CITED COMPLEMENTS (T-1407). Mansfield's History of "
+               "the Great Lakes prints the crew of a lake schooner lost in November 1835: "
+               "'The crew consisted of six sailors'. Blois's Gazetteer of Michigan gives a "
+               "steamboat running through the lakes 'from 20 to 30' hands. Five schooners "
+               "at six and one steamboat at the floor of twenty, masters counted among "
+               "them. The low end is the hulls still here at nightfall. No source counts "
+               "the men of any vessel at Chicago.",
+               ["mansfield_1899_great_lakes_v1", "blois_1839_gazetteer_michigan"],
+               ["data/reconstruction/1835_vessels_in_port.json"]),
+        figure("men_on_the_harbour_works", *gang["the_bracket"],
+               "RECONSTRUCTED, AND THE REPORT THAT WAS WANTED IS SILENT (T-1407). The Chief "
+               "Engineer's annual report for 1835 is read: it gives the piers' lengths, the "
+               "money and 'the difficulties attendant upon procuring supplies of materials "
+               "and workmen', and no number of men. The low end is the gang the same "
+               "department priced for one lake crib pier at Dunkirk in October 1836, "
+               "twenty-nine men under a superintendent; the high end is that gang scaled "
+               "by the money each work took. T-1407 seats the low end.",
+               ["asp_military_affairs_v_chief_engineer_1835",
+                "asp_military_affairs_vi_dunkirk_estimate_1836"],
+               ["data/reconstruction/1835_vessels_in_port.json"]),
         figure("named_land_sale_purchasers_still_owed_a_bed",
                sale["sale_day_not_in_the_layer"], sale["june_not_in_the_layer"],
                "The same measurement as the size section's floor, carried here as the one "
-               "row of the composition that has a number at all. Every other row below is "
-               "bounded by nothing committed and says so.",
+               "row of the composition whose people a source names. The families awaiting "
+               "lots and the travellers below are bounded by nothing committed and say so.",
                ["illinois_state_archives_land_tract_sales"],
                ["data/research/land_sales/entries.json",
                 "data/research/land_sales/resident_crosswalk.json"]),
@@ -679,18 +763,20 @@ def build_composition(sale: dict, port: dict, vessel_stats: dict) -> dict:
                              "landed from the vessels', 'the unsheltered emigrants'",
                  "at the scene date": "still landing — vessels in with passengers 28, 29 June, 2, 3 July"},
                 {"row": "the harbour-works gang",
-                 "bounded": "no",
-                 "evidence": "the federal harbour improvement was at work through 1835; no "
-                             "committed source gives its strength in any month",
-                 "at the scene date": "at work"},
+                 "bounded": "reconstructed",
+                 "evidence": "the Chief Engineer's annual report for 1835, which gives no "
+                             "strength; the gang priced for one pier of the same kind at "
+                             "Dunkirk, October 1836",
+                 "at the scene date": f"at work; {gang['strength']} men seated"},
                 {"row": "crews ashore",
-                 "bounded": "hulls only",
+                 "bounded": "hulls read, men reconstructed",
                  "evidence": "the Marine Journal of 4 July 1835, seated hull by hull in "
                              "data/reconstruction/1835_vessels_in_port.json, and joined to "
                              "the two packets the newspaper register already carried as "
                              "houses of trade (T-1425)",
                  "at the scene date": f"{len(at_nightfall)} to {len(in_port)} vessels in "
-                                      f"port, named and mastered; nobody aboard"},
+                                      f"port, named and mastered; {men_low} to {men_high} "
+                                      f"men aboard by the cited complements"},
                 {"row": "travellers of business and of state",
                  "bounded": "no",
                  "evidence": "the Democrat of 1 July 1835 names Lewis Cass, Secretary of "
@@ -716,17 +802,14 @@ def build_composition(sale: dict, port: dict, vessel_stats: dict) -> dict:
         },
     }
     questions = [
-        "Four of the five rows have no size and this model does not give them one. The "
-        "harbour works were the largest employer in the town and their 1835 strength is not "
-        "in any file this project holds; the Chief Engineer's annual report for 1835 would "
-        "settle it and is named in docs/research/01-terrain-hydrology as the thing to find.",
-        "A crew complement for an 1830s lake schooner would turn the port reading into a "
-        "number of men. This model refuses to supply one from general knowledge; T-1353 "
-        "seated no crews, and T-1372 seated the hulls and left them empty. Everything but "
-        "the number is now in place — the vessels file names the hulls and the transient "
-        "cards carry a `lodged_at` rung of kind `vessel` — so an enrolment return, a "
-        "shipping article or a marine list that prints hands as well as hulls would finish "
-        "it without anything being unpicked.",
+        "Two of the five rows still have no size and this model does not give them one.",
+        "The harbour works' strength is reconstructed, not read. The Chief Engineer's "
+        "annual report for 1835, long named as the document that would settle it, has been "
+        "found and gives none; a payroll, a return of hands or the superintendent's own "
+        "letters would.",
+        "The crews stand on complements printed for other vessels of the same lakes and "
+        "years. An enrolment return, a shipping article or a marine list that prints hands "
+        "as well as hulls would replace them hull by hull.",
         "The steamboat that arrived on 29 June is unnamed in the extraction; the Democrat "
         "of 1 July has Lewis Cass arriving that day in the steamer Michigan, and the "
         "American has the Michigan clearing on the 26th. The likeliest reading is that the "
@@ -828,7 +911,7 @@ def build(town, entries, crosswalk, fergus, norris, amer_0613, dem_0617, dem_070
     sale = sale_crowd(entries, crosswalk)
     sections = [
         build_size(town, entries, crosswalk, fergus, norris, amer_0613, dem_0701),
-        build_composition(sale, port_on_the_scene_date(vessels), vessel_stats),
+        build_composition(sale, port_on_the_scene_date(vessels), vessel_stats, vessels),
         build_sleeping(camps, camp_stats, brown_text),
     ]
     return {
@@ -932,8 +1015,9 @@ def report_text(doc: dict) -> str:
             "town census must go on reporting the two apart;",
             "- **place a camp.** The candidate grounds are offered to T-1214, which may "
             "refuse every one of them;",
-            "- **man a hull.** The vessels file seats the hulls and `--self-test` refuses "
-            "one that acquires a crew or a berth;",
+            "- **man a hull from general knowledge.** The vessels file seats the hulls and "
+            "`--self-test` refuses a crew or a gang that cites no committed source, and any "
+            "berth;",
             "- **pick the point reading for T-1353.** Two candidates are printed with their "
             "arguments and neither is adopted here.",
             "", "## Inputs", ""]
@@ -1046,14 +1130,26 @@ def cmd_self_test() -> int:
     a = list(copy.deepcopy(args)); a[10]["candidates"] = []
     _fires(a, "a camp grounds file that offers no candidate")
 
-    # THE HULLS ARE SEATED AND EMPTY. The port reading is a count of vessels, and the two
-    # ways it could quietly become a count of men — a complement on the file, a crew on a
-    # hull — are the first two guards here. The rest hold the reading to the column.
-    a = list(copy.deepcopy(args))
-    a[12]["the_crew_this_file_refuses"]["complement"] = 7
-    _fires(a, "a vessels file that has acquired a crew complement")
+    # A NUMBER OF MEN CITES ITS SOURCE. The port reading is a count of vessels, and the
+    # ways it could become a count of men on nobody's word are the first guards here. The
+    # rest hold the reading to the column.
+    adopt = lambda x: x[12]["the_complement_this_file_adopts"]["by_rig"]["schooner"]
+    a = list(copy.deepcopy(args)); adopt(a)["sources"] = []
+    _fires(a, "a crew complement that cites no source")
+    a = list(copy.deepcopy(args)); adopt(a)["sources"] = ["no_such_source"]
+    _fires(a, "a crew complement citing a source the tree does not hold")
+    a = list(copy.deepcopy(args)); adopt(a)["confidence"] = "documented"
+    _fires(a, "a complement carried from another vessel and graded documented")
     a = list(copy.deepcopy(args)); a[12]["vessels"][0]["crew"] = 7
-    _fires(a, "a hull that carries a crew")
+    _fires(a, "a hull that carries a bare number of men")
+    a = list(copy.deepcopy(args)); a[12]["vessels"][0]["crew"]["complement"] = 7
+    _fires(a, "a hull manned past her rig's cited complement")
+    a = list(copy.deepcopy(args)); a[12]["vessels"][0]["crew"]["hands_drawn"] = 6
+    _fires(a, "a drawn hand in a named master's place")
+    a = list(copy.deepcopy(args)); a[12]["the_gang_on_the_harbour_works"]["sources"] = []
+    _fires(a, "a harbour gang whose strength cites no source")
+    a = list(copy.deepcopy(args)); a[12]["the_gang_on_the_harbour_works"]["strength"] = 40
+    _fires(a, "a harbour gang whose trades do not add up to its strength")
     a = list(copy.deepcopy(args)); a[12]["vessels"][0]["berth"] = "newberry_dole_landing"
     _fires(a, "a hull moored to a landing no source gives it")
     a = list(copy.deepcopy(args))

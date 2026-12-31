@@ -39,11 +39,16 @@ const stubGarrisonCarry = () => null;
 // T-4455: teardown lets go of moved eyes shared between figures; the stand-in bodies have none.
 const stubReleaseSeatedEyes = () => {};
 // T-4306: the wrist-share layer (human-joints.js); these stand-in bodies have no arms.
+// T-4325: the kept world matrices (human-world-matrices.js); the stand-in bodies keep none.
+const stubKeepWorld = () => 0;
 const stubJoints = () => ({ bound: false, bind() { return false; }, apply() { return 0; }, unwind() {} });
 const [HumanActor, buildTurnStats] = new Function('THREE', 'createHumanLife', 'createHumanActions', 'createHumanGait', 'createHumanSkirt', 'enuToWorld', 'restingLid', 'garrisonCarry', 'fightMotions', 'createHumanExpression', 'createExpressionPool', 'releaseSeatedEyes', 'figureTakesShade', 'shadeFigure', 'createHumanJoints',
+  'rememberWorldMatrices', 'rememberWorldMatrix', 'keepJointVolume',
   `${constants}\n${actorSource}\nreturn [HumanActor, buildTurnStats];`)(THREE, stubLife, stubActions, stubGait, stubSkirt,
   (e, n, h, out) => out.set(e, h, -n), restingLid, stubGarrisonCarry, null, createHumanExpression, createExpressionPool, stubReleaseSeatedEyes,
-  figureTakesShade, shadeFigure, stubJoints);
+  figureTakesShade, shadeFigure, stubJoints, stubKeepWorld, stubKeepWorld,
+  // T-4306: what a bent joint keeps of its thickness (human-joint-volume.js); no skin here to keep it for.
+  () => {});
 
 // The asset store, counting what is parsed and let go.
 const acquired = [], released = [];
@@ -183,9 +188,10 @@ class LayerActor {
 }
 // T-4293: the layer reads the camera's track (human-approach.js) and may prepare levels ahead.
 const createLayer = new Function('THREE', 'HumanActor', 'createHumanAssets', 'humanRoleCard', 'HUMAN_TIERS', 'DRAW_M', 'HairBudget', 'createExpressionPool', 'humanHoldsEye',
-  'createApproachPlanner', 'PREFETCH_TIERS', 'PREFETCH_MAX', 'chooseHumanLod',
+  'createApproachPlanner', 'PREFETCH_TIERS', 'PREFETCH_MAX', 'chooseHumanLod', /* T-3553 */ 'releaseSkinLight', /* T-4323 */ 'layFigure', /* T-4325 */ 'createUnseen',
   `${layerSource}\nreturn createHumanLayer;`)(THREE, LayerActor, () => ({}), () => null, { full: [0] }, 140, HairBudget, createExpressionPool, humanHoldsEye,
-  createApproachPlanner, ['full', 'balanced'], 3, () => -1);
+  // T-4323: no contact layer here (figure-contact.js); laying a figure on the ground does nothing.
+  createApproachPlanner, ['full', 'balanced'], 3, () => -1, () => {}, () => false, () => ({ aim() {}, unseen: () => false }));
 const layer = createLayer({ assets: {} });
 const standing = layer.add({ id: 'hi_a', person_id: 'p_a', interaction: { selectable: true } }, { person: { id: 'p_a' } });
 standing.root.position.set(0, 0, -5);
@@ -270,6 +276,9 @@ layer.update(.05, camera); assert.equal(updates, 2);
   for (let i = 0; i < 20 && !a.body; i++) await new Promise((r) => setTimeout(r, 20));
   assert.equal(a.body?.lod, 3, 'drawn at once at the ready level, not left to the crowd');
   a.update(.05, new THREE.Vector3(0, 0, 4));
+  a.update(.05, new THREE.Vector3(0, 0, 11.9));
+  assert.equal(a.wanted, 0, 'an interim inside the close band cannot demote an active full request');
+  a.update(.05, new THREE.Vector3(0, 0, 9));
   assert.deepEqual(got, [0, 3], 'asked once each, however many frames pass');
   finish({ lod: 0 });
   for (let i = 0; i < 20 && a.body.lod !== 0; i++) await new Promise((r) => setTimeout(r, 20));
@@ -281,6 +290,27 @@ layer.update(.05, camera); assert.equal(updates, 2);
   assert.equal(b.interim, undefined, 'no interim when the wanted level is ready');
   a.dispose(); b.dispose();
   assert.deepEqual(gone.slice().sort(), [0, 3], 'both levels are let go on dispose');
+}
+// T-4325. The close source becomes ready before the queue gets to
+// the temporary body. Only build the requested body, release both inputs.
+{
+  const released = [], fitted = [];
+  let ready = false;
+  const store = {
+    ready: (id, lod) => ready || lod === 3,
+    acquire: (id, lod) => Promise.resolve({ lod }),
+    release: (id, lod) => released.push(lod),
+  };
+  const a = new TestActor({ instance, assets: store });
+  a.build = (gltf, lod) => { fitted.push(lod); return TestActor.prototype.build.call(a, gltf, lod); };
+  a.update(.05, new THREE.Vector3(0, 0, 4));
+  assert.equal(a.interim, 3);
+  ready = true;
+  await a.pending;
+  assert.equal(a.body?.lod, 0);
+  assert.deepEqual(fitted, [0]);
+  a.dispose();
+  assert.deepEqual(released.slice().sort(), [0, 3]);
 }
 // T-4293 (H07): the order is the figure's rank (nearest VISIBLE first, sooner for one the camera is
 // about to meet), a build nobody wants is let go before its first step, a stale build under way
@@ -377,5 +407,31 @@ layer.update(.05, camera); assert.equal(updates, 2);
   assert.equal(far.body, null, 'the stale level is not drawn');
   assert.equal(near.body?.lod, 3);
   for (const a of [far, near]) a.dispose();
+}
+
+// Turn back while the distant model is still being acquired. Its completion
+// must not replace the close-up that the camera needs again.
+{
+  let finish;
+  const releases = [];
+  const delayed = new TestActor({ instance, assets: {
+    acquire(id, lod) {
+      if (lod === 0) return Promise.resolve({ lod });
+      return new Promise(resolve => { finish = () => resolve({ lod }); });
+    },
+    release(id, lod) { releases.push(lod); },
+  } });
+  await delayed.setLod(0);
+  const close = delayed.body;
+  delayed.update(.05, new THREE.Vector3(0, 0, 20));
+  const pending = delayed.pending;
+  assert.equal(delayed.wanted, 1);
+  delayed.update(.05, new THREE.Vector3(0, 0, 3));
+  finish();
+  await pending;
+  assert.equal(delayed.lod, 0, 'a late distant model never interrupts the close-up');
+  assert.equal(delayed.body, close);
+  assert.deepEqual(releases, [1]);
+  delayed.dispose();
 }
 console.log('PASS: distance levels are parked and reused, let go outside the tier, after PARK_S, out of range and on dispose; built in turn, nearest first; People hidden hides, stops and unpicks every figure and driver; the pieces of a figure share their skeletons, and a build is taken in steps across frames (T-3639); built by rank, stale builds let go or preempted, levels prepared ahead parked, taken over or let go (T-4293)');

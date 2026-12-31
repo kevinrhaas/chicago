@@ -134,6 +134,36 @@ console.log('model-bound complete1196vertex/2048face native1154 domain, original
   assert(depthOkay(upper.material)); upper.material.polygonOffsetFactor = -8;
   assert(!depthOkay(upper.material), 'Historical grazing-wall slope bias rejected structurally; GPU pixel regression remains separate');
   upper.material.polygonOffsetFactor = 0;
+  // Compare the actual unindexed street layout to the indexed, transformed
+  // reader at interior samples, bucket edges, seams and outside the paving.
+  const road = (lift, indexed) => {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute([
+      1300, 3 + lift, 3200, 1308, 3.02 + lift, 3200, 1308, 3.01 + lift, 3208,
+      1300, 3 + lift, 3200, 1308, 3.01 + lift, 3208, 1300, 3.02 + lift, 3208,
+    ], 3));
+    if (indexed) geo.setIndex([0, 1, 2, 3, 4, 5]);
+    return new THREE.Mesh(geo, lower.material);
+  };
+  const raw = [road(0, false), road(.002, false)], numbered = [road(0, true), road(.002, true)];
+  const packed = createRoadTriangleHeight(raw), general = createRoadTriangleHeight(numbered);
+  assert.equal(packed.reading().owned_buffer_bytes, general.reading().owned_buffer_bytes);
+  for (let i = -1; i < 34; i++) for (let j = -1; j < 34; j++) {
+    const x = 1300 + i / 4, y = -3200 - j / 4;
+    assert.equal(packed.heightAt(x, y), general.heightAt(x, y));
+  }
+  // The last packed source and the first unpacked one must never alias.
+  for (const size of [256, 257]) {
+    const many = createRoadTriangleHeight([...Array(size - 1).fill(raw[0]), raw[1]]);
+    assert.equal(many.heightAt(1301, -3207), general.heightAt(1301, -3207));
+    many.dispose();
+  }
+  const attribute = raw[0].geometry.attributes.position;
+  attribute.getY = i => attribute.array[3 * i + 1] + 1;
+  const custom = createRoadTriangleHeight([raw[0]]);
+  assert.equal(custom.heightAt(1300, -3200), 4, 'custom accessors keep their own values');
+  custom.dispose(); packed.dispose(); general.dispose();
+  for (const mesh of [...raw, ...numbered]) mesh.geometry.dispose();
   provider.dispose(); assert.equal(provider.heightAt(1300, -3200), null);
   assert.equal(provider.reading().owned_buffer_bytes, 0);
   for (const mesh of [lower, upper]) { mesh.geometry.dispose(); mesh.material.dispose(); }

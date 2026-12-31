@@ -22,6 +22,17 @@ PLACED_1893 = {
     "eiffel_model": ("rand_mcnally_1893_exposition_handbook", "flinn_1893_official_guide"),
     "ferris_power_house": ("barrett_1894_electricity", "tribune_ferris_wheel_1893"),
 }
+# T-4661. Small Midway buildings and stands that the April 1933 plan ("From Plans")
+# does not draw and the 1933 pictures of the finished fair do. Each is placed and
+# measured through a solved camera in SOUTH-MIDWAY.md and needs the picture it is in.
+PLACED_1933 = {
+    "midway_sheds_1933": ("loc_midway_amusement_1933", "koss_century_progress_panorama_1933"),
+    "midway_ring_1933": ("loc_midway_amusement_1933",),
+    "midway_show_annex_1933": ("loc_midway_amusement_1933",),
+    "circle_swing_1933": ("koss_century_progress_panorama_1933",),
+    "midway_drive_stands_1933": ("koss_century_progress_panorama_1933",),
+}
+PLACED = {"1893": PLACED_1893, "1933": PLACED_1933}
 
 
 # These buildings lie outside the exposition plan. Require the reviewed
@@ -48,6 +59,7 @@ OFFSITE_1933 = {
         "sanborn_1911_chicago_v3_sheet_87": "1911",
         "sanborn_1950_chicago_v3_sheet_87": "1950",
         "chicagology_mercy_hospital": None,
+        "glessner_house_mercy_postcard_c1910": "c. 1910",
         "loc_chicago_white_pages_1932_m_z": "1932",
         "loc_chicago_white_pages_1933_09_lyngd_z": "1933-09",
     },
@@ -114,8 +126,8 @@ def check_site(year, site, target):
             if record["id"] != source or not record.get("verified") or record.get("date") != edition:
                 raise ValueError(f"{key}: review changed evidence for {source}")
     else:
-        if year == "1893" and key in PLACED_1893:
-            require(site, *PLACED_1893[key])
+        if key in PLACED[year]:
+            require(site, *PLACED[year][key])
         elif PLANS[year][0] not in site["source_ids"]:
             raise ValueError(f"{key}: review footprint against the {year} plan")
         for source in site["source_ids"]:
@@ -151,10 +163,32 @@ def check_site(year, site, target):
                     # Engineering account for the cars and return track only. See SKY-SERVICE.md.
                     require(site, GUIDES[year])
                     require(site, "kaufmann_fabry_century_progress_panorama_1933")
+                elif (year, key, source, when) == ("1933", "hall_of_science_1933", "lohr_fair_management_sky_ride", "1952"):
+                    # T-4673. Lohr pp. 189–190 covers ambulance operations across
+                    # both seasons. Bartley p. 8 places the hospital here in June
+                    # 1933. Neither fixes an entrance or parking bay. See EMERGENCY-CARE.md.
+                    require(site, PLANS[year][0], GUIDES[year], "century_progress_visitor_guide_june_1933")
+                elif (year, key, source, when) == ("1933", "gate_23rd_1933", "lohr_fair_management_sky_ride", "1952"):
+                    # T-4712. Lohr pp. 167 and 246 describes pay stations across
+                    # both seasons. The photographed arrow suggests a direction
+                    # only. Keep the gate on 1933 evidence. See PAY-TELEPHONES.md.
+                    require(site, PLANS[year][0], GUIDES[year], "kaufmann_fabry_century_progress_panorama_1933")
+                    if site["confidence"] != "reconstructed":
+                        raise ValueError(f"{key}: the pay booths have no confirmed July 1 location")
+                elif (year, key, source, when) == ("1933", "general_exhibits", "lohr_fair_management_sky_ride", "1952"):
+                    # T-4665. Lohr p. 191 identifies the receiving office and
+                    # triplicate ticket only. The 1933 guide p. 145 corroborates
+                    # booth intake. Keep the building on the April plan.
+                    require(site, PLANS[year][0], GUIDES[year])
                 elif (year, key, source, when) == ("1933", "leif_eriksen_concession", "lohr_fair_management_sky_ride", "1952"):
                     # Lohr names and describes the Cactus Pergola only; the footprint
                     # and its 50 ft height stay with the April 1933 plan. See LAWNS.md.
                     require(site, PLANS[year][0])
+                elif (year, key, source, when) == (
+                        "1933", "travel_and_transport", "popular_mechanics_1934_06_travel_transport", "1934"):
+                    # T-4661. A second-season colour plate, for the dome's heights, towers and
+                    # shades only. The footprint and the design stay with the plan and the guide.
+                    require(site, PLANS[year][0], GUIDES[year])
                 elif (year, key, source, when) != ("1933", "time_fortune_1933", "kf_time_fortune_1933", "1934"):
                     raise ValueError(f"{key}: review {source} ({when}) as later evidence for {target}")
     if year == "1933":

@@ -23,7 +23,7 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s, 
   return next(s, c);
 }`)}`, import.meta.url);
 const THREE = await import('three');
-const { createWalker, footprintsFrom, passageLane, WALK, HEADROOM_MARGIN_M, LANE_REACH_M } = await import('../renderers/web/js/walker.js');
+const { createWalker, footprintsFrom, footprintToWorld, passageLane, WALK, HEADROOM_MARGIN_M, LANE_REACH_M } = await import('../renderers/web/js/walker.js');
 const { createIntent } = await import('../renderers/web/js/controls/intent.js');
 const { Heightfield, distantBaseGeometry } = await import('../renderers/web/js/terrain.js');
 const { passageGroundFrom, passageDepth } = await import('../renderers/web/js/passage-ground.js');
@@ -166,6 +166,32 @@ try {
   assert.deepEqual(structureOutlines(turned)[1].map(p => [...p]), turnedFeet);
   assert.throws(() => footprintsFrom(reg({ polygon: box,
     additional_polygons: [{ polygon: [[0, 0], [1, NaN], [2, 0]] }] })), /occupied polygon/);
+
+  // 213–217 E. 18th: the alley camera used to see the basement course
+  // from inside the eastern range. Test both arrival and normal approach.
+  {
+    const sidecar = JSON.parse(fs.readFileSync(new URL('../data/sidecars/1904/house_213_e18th.json', import.meta.url)));
+    const registry = new Map([[sidecar.id, { id: sidecar.id, sidecar }]]);
+    const feet = footprintsFrom(registry);
+    const extras = sidecar.footprint.additional_polygons ?? [];
+    assert.deepEqual(extras.map(p => p.id), ['r4', 'r5', 'r6'], 'close the three ranges, without blocking the porch');
+    assert.deepEqual(structureOutlines(registry).map(p => [...p]), feet.map(f => f.pts));
+    const camera = new THREE.PerspectiveCamera();
+    const visitor = createWalker({ camera, terrain: flat, footprints: feet });
+    visitor.teleport({ local_e: 1329.221, local_n: -3229.471, yaw_deg: 100, pitch_deg: -9 });
+    visitor.update(1 / 120, createIntent());
+    const world = footprintToWorld(sidecar.placement);
+    const wall = world([7, -13.5]);
+    const outside = world([7, -14.5]);
+    const clearance = ([e, n]) => (e - wall[0]) * (outside[0] - wall[0]) + (n - wall[1]) * (outside[1] - wall[1]);
+    assert.ok(Math.abs(clearance([camera.position.x, -camera.position.z]) - WALK.radius) < 1e-6,
+      'arrival clears the east wall by the walker radius');
+    const approach = walk(feet, world([7, -15.5]), sidecar.placement.rotation_deg, 3);
+    assert.ok(approach.path.every(p => clearance(p) >= WALK.radius - 1e-6), 'no step enters the range');
+    assert.ok(clearance(approach.end) < WALK.radius + 1e-6, 'the alley stays walkable up to the wall');
+    const gap = walk(feet, world([6, -7]), sidecar.placement.rotation_deg + 90, 4);
+    assert.ok(gap.end[1] > world([11, -7])[1], 'the 1.5 m yard between r4 and r5 remains open');
+  }
 
   // ---- the lane: open ends reach past the walls; the side walls are the other edges
   const lane = passageLane(passage);

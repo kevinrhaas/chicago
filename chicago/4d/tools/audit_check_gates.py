@@ -177,8 +177,9 @@ def steps(text: str | None = None) -> list[tuple[str, str]]:
     lines = text.splitlines()
     out: list[tuple[str, str]] = []
     for i, line in enumerate(lines):
-        # `starts_first` (2026-12-19) only changes when the pool launches the step; it is still a step
-        m = re.match(r'\s*(?:starts_first\s+)?(?:step|selftest)\s+"((?:[^"\\]|\\.)*)"\s*(.*)$', line)
+        # `starts_first` (2026-12-19) and `spans_barriers` (2026-12-26) only change when the pool
+        # launches the step; it is still a step
+        m = re.match(r'\s*(?:(?:starts_first|spans_barriers)\s+)?(?:step|selftest)\s+"((?:[^"\\]|\\.)*)"\s*(.*)$', line)
         if not m:
             continue
         label, rest = m.group(1), m.group(2).strip()
@@ -388,6 +389,9 @@ def self_test() -> int:
            [("a label", "python3 tools/x.py --check")])
     expect("a step the pool starts first is read too",
            steps('starts_first step "a label" \\\n  python3 tools/x.py --check\n'),
+           [("a label", "python3 tools/x.py --check")])
+    expect("a step that runs across the publish is read too",
+           steps('spans_barriers step "a label" \\\n  python3 tools/x.py --check\n'),
            [("a label", "python3 tools/x.py --check")])
     expect("a step written on one line is read too",
            steps('step "data JSON parses" check_json\n'),

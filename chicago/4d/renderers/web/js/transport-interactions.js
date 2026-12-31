@@ -22,6 +22,7 @@ import { bearingToYaw } from './angles.js';
 import { giveRoomStand } from './transport-clearance.js';
 import { DRIVE_SPEED_CAP_M_S } from './team-drive.js';
 import { createDriveView } from './drive-view.js';
+import { nearestStand } from './nearest-stand.js';
 
 const retired = new WeakSet();
 const smooth = t => t * t * (3 - 2 * t);
@@ -34,7 +35,7 @@ export const canBoard = actor => typeof actor?.seat === 'function' && typeof act
   && typeof actor.handBack === 'function' && typeof actor.drive === 'function';
 
 /** Seconds of the climb up, the climb down, and the longest wait for a driven team to pull up. */
-export const RIDE_S = Object.freeze({ climb: 1.1, alight: 0.9, pullUp: 4, board: 2.4, unboard: 2, door: 3 });
+export const RIDE_S = Object.freeze({ climb: 1.1, alight: 0.9, pullUp: 16, board: 2.4, unboard: 2, door: 3 });
 
 /** T-3557: an eye's way along keyframes (world { e, n, y, bearing }), eased, at t in 0..1. */
 export function alongKeys(keys, t) {
@@ -86,10 +87,10 @@ export function createTeamRide({ visitor = () => null, standFor = () => null, gr
   // team on its round lets it walk on as it was rather than ease to a stand.
   let cruise = null;
   // T-3560: urged on (Shift, or the stick pushed right out), a team goes up a pace at once and
-  // another each URGE_S held: trot, canter, gallop (team-drive.js DRIVE_GEARS_M_S). Let go, it
+  // another each URGE_S held: trot, canter, gallop, flat out (team-drive.js REINS_GEARS_M_S). Let go, it
   // keeps its pace, as its walk is kept; a pull back pulls it up and it walks on next time.
   let gear = 0, urging = false, urgedAt = 0;
-  const URGE_S = 1, GEAR_WORDS = ['Walk', 'Trot', 'Canter', 'Gallop'];
+  const URGE_S = 1, GEAR_WORDS = ['Walk', 'Trot', 'Canter', 'Gallop', 'Flat out'];
   let from = null, lastHeading = null, still = 0, lastAt = null;
   // T-4118: on the seat, the camera from the box (or the cab), from behind and above, or from
   // overhead (drive-view.js); V steps through them, with the reins or without (Kevin, 2026-12-09:
@@ -118,8 +119,11 @@ export function createTeamRide({ visitor = () => null, standFor = () => null, gr
   const standOf = a => {
     let s = null;
     try { s = standFor(a); } catch { s = null; }
-    if (Number.isFinite(s?.e) && Number.isFinite(s?.n)) return { e: s.e, n: s.n };
-    return from ? { e: from.e, n: from.n } : null;
+    if (Number.isFinite(s?.e) && Number.isFinite(s?.n)) return s.far ? { e: s.e, n: s.n, far: true } : { e: s.e, n: s.n };
+    // Kevin, 2026-12-25: "you should always be able to exit": never refused for want of a place
+    if (from && Number.isFinite(from.e)) return { e: from.e, n: from.n, far: true };
+    const seat = seatOf(a);
+    return seat ? { e: seat.e, n: seat.n } : null;
   };
   const end = (why, land) => {
     const a = actor;
@@ -278,7 +282,7 @@ export function createTeamRide({ visitor = () => null, standFor = () => null, gr
         const start = s ?? (from && Number.isFinite(from.y) ? from : { e: to.e, n: to.n, y: eyeOn(to.e, to.n) });
         from = { e: start.e, n: start.n, y: start.y, bearing: from?.bearing ?? 0, stand: to };
         undraw();
-        if (s) plan = drawn(a, { mode: 'down', seat: s, land: to });
+        if (s && !to.far) plan = drawn(a, { mode: 'down', seat: s, land: to });
       }
       if (plan?.mode === 'down') {
         eye = drawAt(plan, a, Math.max(0, Math.min(1, t)));
@@ -291,7 +295,8 @@ export function createTeamRide({ visitor = () => null, standFor = () => null, gr
         }
         return true;
       }
-      const s = from, to = from.stand, f = smooth(Math.max(0, Math.min(1, t)));
+      // ground a way off is not climbed down to: the eye is on the seat, and then there
+      const s = from, to = from.stand, f = to.far ? (t >= 1 ? 1 : 0) : smooth(Math.max(0, Math.min(1, t)));
       eye = { e: lerp(s.e, to.e, f), n: lerp(s.n, to.n, f), y: lerp(s.y, eyeOn(to.e, to.n), f) + Math.sin(f * Math.PI) * 0.15, bearing: null };
       if (t >= 1) {
         landing = { e: to.e, n: to.n }; actor = null; phase = null; eye = null; from = null; lastHeading = null;
@@ -347,7 +352,7 @@ export function createTeamRide({ visitor = () => null, standFor = () => null, gr
         else if (ahead) cruise = push;
         if (ahead && intent.sprint && !pulling) {
           const now = (globalThis.performance?.now?.() ?? Date.now()) / 1000, was = gear;
-          if (!urging || now - urgedAt >= URGE_S - 1e-9) { gear = Math.min(3, gear + 1); urgedAt = now; }
+          if (!urging || now - urgedAt >= URGE_S - 1e-9) { gear = Math.min(GEAR_WORDS.length - 1, gear + 1); urgedAt = now; }
           urging = true;
           if (gear !== was) say?.(GEAR_WORDS[gear]);
         } else urging = false;
@@ -458,7 +463,14 @@ export function boardStand({ actor, row, blockedAt = () => false, ahead_m = 12 }
     const stand = giveRoomStand({ poses, envelope_local_xz_m: row.envelope_local_xz_m, at, blockedAt, reach_m });
     if (stand && stand.moved_m > 0) return stand;
   }
-  return null;
+  // Kevin, 2026-12-25: nowhere beside it, the nearest ground there is (nearest-stand.js)
+  const env = row.envelope_local_xz_m, rc = Math.cos(root.yaw), rs = Math.sin(root.yaw);
+  const inTeam = (e, n) => {
+    const x = rc * (e - root.e) + rs * (n - root.n), z = rs * (e - root.e) - rc * (n - root.n);
+    return x > env[0] - .5 && x < env[2] + .5 && z > env[1] - .5 && z < env[3] + .5;
+  };
+  const near = nearestStand(seat.e, seat.n, (e, n) => !inTeam(e, n) && !blockedAt(e, n), { from: 1 });
+  return near ? { e: near.e, n: near.n, moved_m: near.d, far: near.d > 6 } : null;
 }
 
 export function registerTransportInteraction(interactions, actor, { reach = 6, giveRoom = null, vehicle = 'wagon',

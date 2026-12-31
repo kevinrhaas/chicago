@@ -8,6 +8,12 @@ import { sculpture } from './basin-mesh.js';
 const landing=.64;
 
 
+// Projection plans run from the viewer's left to right along each wall.
+// On the south side of 2120 that means from the rear toward Prairie.
+function projectionPoint(depth,kind,v,u,y) {
+  return kind==='side' ? [v,y,u] : [depth+u,y,-v];
+}
+
 function exterior(house, full) {
   const {box,quad,tri,rod,geometry}=sculpture();
   const {depth:d,width:w,base,storeys,roof,rise}=house;
@@ -26,6 +32,14 @@ function exterior(house, full) {
   box([d, (h+base)/2,-w/2],[.08,h-base,w],wall);
   box([d/2,h,-w/2],[d+.32,.28,w+.12],shadow);
   box([d+.09,h-.31,-w/2],[.29,.21,w],trim);
+  if(house.plinth) {
+    const at=([x,v],y)=>[x,y,-v];
+    for(let i=1;i<house.plinth.length;i++) {
+      const a=house.plinth[i-1], b=house.plinth[i];
+      quad(at(b,-.18),at(a,-.18),at(a,base),at(b,base),stone);
+      tri(at(house.plinth[0],base),at(b,base),at(a,base),stone);
+    }
+  }
   // Four slopes share the same upper rectangle. For gables the two
   // long planes meet in a ridge. The end walls close the triangles.
   if (roof==='flat') {
@@ -50,7 +64,7 @@ function exterior(house, full) {
 
   const door=house.door;
   const bays=house.bays.filter(x=>x>.58 && x<w-.58);
-  const projected=(v,y)=>house.projections.some(p=>y>=p.sill &&
+  const projected=(v,y,side=false)=>house.projections.some(p=>(p.kind==='side')===side && y>=p.sill &&
     v>p.points[0][0]-.53 && v<p.points.at(-1)[0]+.53);
   if(!bays.length) {
     const count=Math.max(2,Math.round(w/2.62));
@@ -65,12 +79,12 @@ function exterior(house, full) {
       const [s,t]=points[i-1], [v,u]=points[i];
       const len=Math.hypot(v-s,u-t);
       if(len<.005) continue;
-      const at=(r,y,p=0)=>[d+t+(u-t)*r+(v-s)*p/len,y,-s-(v-s)*r+(u-t)*p/len];
+      const at=(r,y,p=0)=>projectionPoint(d,kind,s+(v-s)*r-(u-t)*p/len,t+(u-t)*r+(v-s)*p/len,y);
       const panel=(y,z,p,color,l=0,r=1)=>quad(at(l,y,p),at(r,y,p),at(r,z,p),at(l,z,p),color);
       const foot=sill||-.18;
       panel(foot,h,0,wall);
       if(!sill) panel(foot,base,.012,'#857568');
-      tri(at(0,h),at(1,h),[d,peak,-mid],slate);
+      tri(at(0,h),at(1,h),projectionPoint(d,kind,mid,0,peak),slate);
       if(sill) tri(at(1,sill),at(0,sill),[d,sill,-mid],shadow);
       panel(h-.35,h-.14,.035,trim);
       if(v-s<.1) continue;
@@ -115,7 +129,8 @@ function exterior(house, full) {
     const width=doorway?1.48:1;
     box([d+.08,y,-v],[.14,height+.2,width+.24],trim);
     box([d+.16,y,-v],[.06,height,width],doorway?'#523422':glass);
-    if(house.round_heads) {
+    const curved=house.round_heads || (doorway && house.arch);
+    if(curved) {
       const arch=(r,i)=>[d+.21,y+height/2+r*Math.sin(i*Math.PI/10),-v+r*Math.cos(i*Math.PI/10)];
       for(let j=0;j<10;j++) {
         const r=width*.5;
@@ -124,7 +139,7 @@ function exterior(house, full) {
       }
     }
     if (full) {
-      if(!house.round_heads) box([d+.19,y+height/2+.13,-v],[.34,.17,width+.44],trim);
+      if(!curved) box([d+.19,y+height/2+.13,-v],[.34,.17,width+.44],trim);
       if (!doorway) {
         box([d+.2,y-height/2,-v],[.3,.12,width+.32],trim);
         box([d+.2,y,-v],[.05,.07,width],shadow);
@@ -150,15 +165,47 @@ function exterior(house, full) {
     if (full) {
       for(let u=1.55;u<d-1;u+=3.3)
         for (const edge of [0,-w]) {
+          if(!edge && projected(u,y+height*.5,true)) continue;
           box([u,y+height*.48,edge],[.91,pane,.06],glass);
           box([u,y+height*.48,edge],[.95,.064,.096],shadow);
           box([u,y+height*.48-pane/2,edge],[1.12,.14,.24],trim);
         }
     }
     y+=height;
+    if(house.stone_bands) box([d+.1,y-.16,-w/2],[.2,.26,w],trim);
+  }
+  if(house.veranda) {
+    const posts=house.veranda, span=posts.at(-1)-posts[0]+.58;
+    const mid=(posts[0]+posts.at(-1))/2, cap=base+storeys[0]-.62;
+    for(const v of posts) {
+      box([d+.85,base/2-.11,-v],[.35,base+.22,.35],stone);
+      rod([d+.85,base,-v],[d+.85,cap,-v],.125,.092,trim,full?12:6);
+      for(const y of [base,cap-.12]) box([d+.85,y,-v],[.41,.22,.41],trim);
+    }
+    box([d+.59,cap,-mid],[1.32,.23,span],trim);
+    box([d+.59,cap+.19,-mid],[1.48,.15,span+.16],slate);
+    if(full) for(let v=mid-span/2+.12;v<mid+span/2;v+=.27)
+      box([d+1.17,cap-.17,-v],[.15,.14,.1],trim);
+  }
+  if(house.gable_center) {
+    // A raised wall gable interrupts the sloping roof at 1815 and 1919.
+    const v=house.gable_center;
+    const a=[d+.27,h-.12,2-v], b=[d+.27,h-.12,-2-v], c=[d+.27,h+3.44,-v];
+    tri(a,b,c,wall);
+    for(const p of [a,b]) {
+      const back=q=>[d-1.15,q[1],q[2]];
+      const panel=[p,c,back(c),back(p)];
+      quad(...(p===a?panel:panel.reverse()),slate);
+      rod(p,c,.108,.108,trim,5);
+    }
+    box([d+.3,h+.83,-v],[.15,1.46,1.42],trim);
+    box([d+.41,h+.83,-v],[.09,1.24,1.16],glass);
+    box([d+.48,h+.83,-v],[.05,1.27,.065],shadow);
   }
   if (roof==='mansard') {
     for (const v of bays) {
+      if(house.gable_center && Math.abs(v-house.gable_center)<2.56) continue;
+      if(house.veranda && projected(v,h)) continue;
       box([d-.42,h+1,-v],[1.16,1.72,1.04],stone);
       box([d+.17,h+1,-v],[.09,1.12,.65],glass);
       box([d-.42,h+1.89,-v],[1.39,.18,1.19],slate);
@@ -189,7 +236,18 @@ function exterior(house, full) {
       if(full || end) box([d+nose(i)-tread/2,level(i)+.43,-v],[end ? .12 : .04,.91,end ? .12 : .04],shadow);
     }
   }
-  return {geo:geometry(), door, run, steps, tread, level, height:Math.max(h+rise+.75,house.gable+.14)};
+  const rails=[];
+  if(house.fence) {
+    const x=d+run+.7;
+    for(const [a,b] of [[.1,door-1.27],[door+1.27,w-.1]]) {
+      for(const v of [a,b]) box([x,.57,-v],[.13,1.28,.13],shadow);
+      for(const y of [.15,.96,1.08]) box([x,y,-(a+b)/2],[.065,.06,b-a],shadow);
+      for(let v=a+.16;v<b-.06;v+=full?.16:.28)
+        box([x,.67,-v],[.035,1.12,.035],shadow);
+      rails.push([[x-.07,a],[x+.07,a],[x+.07,b],[x-.07,b]]);
+    }
+  }
+  return {geo:geometry(), door, run, steps, tread, level, rails, height:Math.max(h+rise+.75,house.gable+.14)};
 }
 
 export function createPrairieHouses(houses,ground,confidence,detail) {
@@ -197,7 +255,7 @@ export function createPrairieHouses(houses,ground,confidence,detail) {
   const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.94});
   confidence?.patch(material);
   for(const house of houses) {
-    const {geo,door,run,steps,tread,level,height}=exterior(house,detail!=='light');
+    const {geo,door,run,steps,tread,level,rails,height}=exterior(house,detail!=='light');
     const bottom=Math.min(...house.pts.map(([e,n])=>ground(e,n)));
     const piece=new THREE.Mesh(geo,material);
     piece.name='prairie-1893:'+house.id;
@@ -207,18 +265,24 @@ export function createPrairieHouses(houses,ground,confidence,detail) {
     piece.updateMatrix();
     pieces.push({piece,pick:()=>house});
     footprints.push({id:house.id,pts:house.pts,top:bottom+height});
+    const world=xyz=>{
+      const point=new THREE.Vector3(...xyz).applyMatrix4(piece.matrix);
+      return [point.x,-point.z];
+    };
+    if(house.plinth) {
+      const pts=house.plinth.map(([x,v])=>world([x,0,-v]));
+      footprints.push({id:house.id+':plinth',pts,top:bottom+house.base});
+    }
+    for(const [i,strip] of rails.entries()) {
+      const pts=strip.map(([u,v])=>world([u,0,-v]));
+      footprints.push({id:house.id+':rail:'+i,pts,top:bottom+1.23});
+    }
     for(const [i,projection] of house.projections.entries()) {
       if(projection.sill) continue;
-      const pts=projection.points.map(([v,u])=>{
-        const point=new THREE.Vector3(house.depth+u,0,-v).applyMatrix4(piece.matrix);
-        return [point.x,-point.z];
-      });
+      const pts=projection.points.map(([v,u])=>world(projectionPoint(house.depth,projection.kind,v,u,0)));
       footprints.push({id:house.id+':projection:'+i,pts,top:bottom+height});
     }
-    const pts=[[0,-.94],[run,-.94],[run,.94],[0,.94]].map(([u,v])=>{
-      const point=new THREE.Vector3(house.depth+u,0,-door-v).applyMatrix4(piece.matrix);
-      return [point.x,-point.z];
-    });
+    const pts=[[0,-.94],[run,-.94],[run,.94],[0,.94]].map(([u,v])=>world([house.depth+u,0,-door-v]));
     // Keep the stoop on the map. The handrails block the sides,
     // leaving the low end open. Project onto the same measured nosings.
     const id=house.id+':stoop', y=bottom+house.base;

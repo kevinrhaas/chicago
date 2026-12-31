@@ -33,6 +33,7 @@
  */
 
 import * as THREE from 'three';
+import { finishGlasshouseGeometry, patchGlasshouse } from './glasshouse-finish.js';
 import { spatialPiecesAsync } from './spatial-batch.js';
 import { castOnlyTowardView } from './shadow-casters.js';
 import { installFastCull } from './batch-cull-index.js';
@@ -58,6 +59,7 @@ import { loadRoofRelief } from './roof-relief.js';
 import { filterGlessnerRoof } from './glessner-roof-filter.js';
 import { tintGlessnerGranite } from './glessner-stone.js';
 import {tintKeithStone} from './keith-stone.js';
+import { tintTinRoof1871 } from './tin-roofs-1871.js';
 import { loadWallRelief } from './wall-relief.js';
 import { loadMasonrySurfaces, masonryMeshes, masonrySubstrate } from './masonry-surfaces.js';
 import { loadCampSurfaces } from './camp-surfaces.js';
@@ -67,7 +69,9 @@ import { buildUnderpinnings, groundInFrame, underpinnedHeight } from './underpin
 import { buildingBodyBounds } from './building-body-bounds.js';
 import { drawsLeaves as leavesHungElsewhere, standsOpen, paradeLaidAsGround, paradeGroundOwner } from './fort-gates.js';
 import { takeDoorLeaf, doorLeafMaterial } from './house-doors.js';
+import { joineryCoordinates, openingFinish, patchOpening } from './early-architecture.js';
 import { cheapenGlass, DEFAULT_GLASS, writePaneAttributes } from './glass.js';
+import { finishAlley, alleyRole } from './alley-finish-1904.js';
 import { prairieLighting } from './prairie-light.js';
 import { patchNightWindows } from './night-lights.js';
 import { layerPick } from './gpu-pick.js';
@@ -245,6 +249,7 @@ function normalizeGeometry(src, matrix, material, confidence, label, tone) {
   if (!src.getAttribute('normal')) geo.computeVertexNormals();
   // T-2213: the dark pane's panes and windows, read in the structure's own frame.
   if (material.userData.glassPanes) writePaneAttributes(geo);
+  if (material.userData.earlyOpening) joineryCoordinates(geo, material.userData.earlyOpening);
 
   const warning = confidence.ensureAttribute(geo, label);
   return { geo, warning, base, factors };
@@ -396,11 +401,16 @@ function perVertexScalars(material) {
  * it (up to five parts), so up to eight boxes; only those round the camera cut anything. A house's
  * rooms fill its walls to their outer face, so from within it the house's own walls give way to
  * the rooms' (which draw their own windows), as a landmark's glass does to its rooms'.
+ * T-4583: boxes that share a `group` (the Glessner House's range, wing, bow and bay) are cut
+ * together: from inside any of them, every one gives way, so the bow's windows seen from the hall
+ * show the rooms', not the exterior's dark backing. Each box carries the bits of the boxes it
+ * cuts (its own alone when it has no group).
  */
 const SHELL_CUT = { max: 8, grow_m: 0.12 };
 function createShellCut() {
   const boxes = { value: Array.from({ length: SHELL_CUT.max * 2 }, () => new THREE.Vector4()) };
   const count = { value: 0 };
+  const masks = { value: Array.from({ length: SHELL_CUT.max }, (_, i) => 1 << i) };
   function set(cuts = []) {
     count.value = Math.min(cuts.length, SHELL_CUT.max);
     for (let i = 0; i < count.value; ++i) {
@@ -408,6 +418,9 @@ function createShellCut() {
       // World x is east and z is south. Turn the plan's across-front axis with them.
       boxes.value[2 * i].set(c.e, -c.n, c.axis[0], -c.axis[1]);
       boxes.value[2 * i + 1].set(c.hw, c.hd, c.y0, c.y1);
+      let m = 1 << i;
+      if (c.group != null) for (let j = 0; j < count.value; ++j) if (cuts[j].group === c.group) m |= 1 << j;
+      masks.value[i] = m;
     }
   }
   function patch(material) {
@@ -416,9 +429,10 @@ function createShellCut() {
       prior?.call(material, shader, renderer);
       shader.uniforms.uLmCut = boxes;
       shader.uniforms.uLmCutN = count;
+      shader.uniforms.uLmCutM = masks;
       shader.vertexShader = 'varying vec3 vLmW;\n' + shader.vertexShader
         .replace('#include <project_vertex>', `#include <project_vertex>${SHELL_CUT_VERTEX}`);
-      shader.fragmentShader = `varying vec3 vLmW;\nuniform vec4 uLmCut[${SHELL_CUT.max * 2}];\nuniform int uLmCutN;\n`
+      shader.fragmentShader = `varying vec3 vLmW;\nuniform vec4 uLmCut[${SHELL_CUT.max * 2}];\nuniform int uLmCutN;\nuniform int uLmCutM[${SHELL_CUT.max}];\n`
         + shader.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>${SHELL_CUT_FRAGMENT}`);
     };
     material.customProgramCacheKey = () => `chicago4d-landmarks|${key}`;
@@ -435,12 +449,19 @@ const SHELL_CUT_VERTEX = `
 #endif
   vLmW = ( modelMatrix * lmW ).xyz;`;
 const SHELL_CUT_FRAGMENT = `
+  int lmOn = 0;
   for ( int i = 0; i < ${SHELL_CUT.max}; i ++ ) {
     if ( i >= uLmCutN ) break;
     vec4 lmA = uLmCut[ 2 * i ], lmB = uLmCut[ 2 * i + 1 ];
-    vec2 lmV = vec2( - lmA.w, lmA.z );
     vec2 lmC = cameraPosition.xz - lmA.xy;
-    if ( abs( dot( lmC, lmA.zw ) ) > lmB.x || abs( dot( lmC, lmV ) ) > lmB.y || cameraPosition.y < lmB.z || cameraPosition.y > lmB.w ) continue;
+    if ( abs( dot( lmC, lmA.zw ) ) > lmB.x || abs( dot( lmC, vec2( - lmA.w, lmA.z ) ) ) > lmB.y || cameraPosition.y < lmB.z || cameraPosition.y > lmB.w ) continue;
+    lmOn |= uLmCutM[ i ];
+  }
+  for ( int i = 0; i < ${SHELL_CUT.max}; i ++ ) {
+    if ( i >= uLmCutN || lmOn == 0 ) break;
+    if ( ( ( lmOn >> i ) & 1 ) == 0 ) continue;
+    vec4 lmA = uLmCut[ 2 * i ], lmB = uLmCut[ 2 * i + 1 ];
+    vec2 lmV = vec2( - lmA.w, lmA.z );
     vec2 lmP = vLmW.xz - lmA.xy;
     if ( abs( dot( lmP, lmA.zw ) ) < lmB.x + ${SHELL_CUT.grow_m.toFixed(2)} && abs( dot( lmP, lmV ) ) < lmB.y + ${SHELL_CUT.grow_m.toFixed(2)}
       && vLmW.y > lmB.z && vLmW.y < lmB.w ) discard;
@@ -551,6 +572,9 @@ function materialKey(m) {
     mapKey(m.roughnessMap),
     m.userData.roofFilter ?? '-',
     m.userData.glassPanes ?? '-',
+    m.userData.alleyFinish ?? '-',
+    m.userData.earlyOpening ?? '-',
+    m.userData.earlySplash ?? '-',
     m.userData.nightWindows ?? '-', // T-3332: a pane that glows by night is its own batch
     m.userData.seasonExposure ?? '-', // sheltered foliage cannot share an outdoor snow material
     m.side, m.transparent ? 't' : 'o', m.alphaTest ?? 0, m.flatShading ? 'f' : 's', offset,
@@ -592,12 +616,13 @@ export function seatJointFloor(material) {
  * @param {Map<string,object>} o.registry   from scene-loader
  * @param {object} o.confidence             from createConfidenceView
  * @param {object} o.terrain                from createTerrain (for ground height)
+ * @param {Function} [o.wear]               a year's wear, patched on each batch's material as it is made
  */
 export async function createBuildings({ registry, confidence, terrain, checkpoint = () => null,
   onProgress = () => {}, preserveMaterials = false, lowSpec = false, glass = DEFAULT_GLASS,
   spatialCells = null, collectViewBackings = false, shadowCasters = null,
   colourTwins = false, coarseTwins = false, farColourTier = null, farColourMaxPixels = FAR_COLOUR_MAX_PIXELS,
-  releaseSource = null, landmarkInteriors = false }) {
+  releaseSource = null, landmarkInteriors = false, wear = null }) {
   const shellCut = landmarkInteriors ? createShellCut() : null;
   const group = new THREE.Group();
   group.name = 'structures';
@@ -882,7 +907,9 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
       // fronds. Preserve that precise meaning before batching renames it; floors,
       // outdoor planting and an unrelated asset with the same paint stay outdoors.
       const shelteredFoliage = record.sidecar?.archetype === 'k13_conservatories' && bodyRole === 'k13_foliage';
-      const ownMaterial = preserveMaterials || vineLeaves || shelteredFoliage || (!masonry.off && masonrySubstrate(bodyRole,
+      const finish = openingFinish(record.sidecar, bodyRole);
+      const alley = record.sidecar?.archetype === 'k12_coach_house' ? alleyRole(bodyRole) : 0;
+      const ownMaterial = !!alley || preserveMaterials || !!finish || vineLeaves || shelteredFoliage || (!masonry.off && masonrySubstrate(bodyRole,
         record.sidecar, !!sourceMaterial.map, sourceMaterial.userData?.chiMasonryFabric) !== null);
       let material = preserveMaterials ? sourceMaterial.clone() : sourceMaterial;
       if (ownMaterial && !preserveMaterials) material = sourceMaterial.clone();
@@ -897,6 +924,7 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
       }
       // T-3332: a window pane glows by night (night-lights.js); 0 by day, to the bit.
       if (bodyRole === 'glass') { patchNightWindows(material); glazedIds.add(record.id); }
+      patchOpening(material, finish);
       if (vineLeaves) patchVineLeafLight(material, { lowSpec });
       // Before the key is taken, and only ever by name — T-1488 and
       // docs/GLB-CONTRACT.md § Roof coverings.
@@ -917,6 +945,8 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
       // T-2446/T-2469: Glessner's granite to grey-greige; it rides the albedo multiply.
       tintGlessnerGranite(material, record);
       tintKeithStone(material, record);
+      // T-4613: an 1871 landmark's painted tin, sooted and dealt one of three paints.
+      tintTinRoof1871(material, record);
       seatJointFloor(material);
       let prepared;
       try {
@@ -924,13 +954,22 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
         // After the channel exists and is float — see existenceFloor for why the
         // building's own existence grade governs what its parts may claim.
         applyExistence(prepared.geo, existenceFloor(record));
+        if (alley) finishAlley(material, prepared.geo, alley);
         // Only on a bound wall's geometry, and so only in a wall batch: a batch
         // takes its attribute set from its first geometry, and every geometry
         // in one shares a material key, so the set is uniform by construction.
         if (grain !== null) {
           const count = prepared.geo.getAttribute('position').count;
-          prepared.geo.setAttribute('_grain',
-            new THREE.BufferAttribute(new Float32Array(count).fill(grain), 1));
+          const values = new Float32Array(count).fill(grain);
+          if (bodyRole === 'deck') {
+            // Split logs lie across the span. Only their horizontal faces
+            // need the quarter turn. The sides already run along the grain.
+            const normal = prepared.geo.getAttribute('normal');
+            for (let i = 0; i < count; i++) {
+              if (Math.abs(normal.getY(i)) < 0.5) values[i] = Math.abs(grain);
+            }
+          }
+          prepared.geo.setAttribute('_grain', new THREE.BufferAttribute(values, 1));
         }
       } catch (err) {
         if (ownMaterial) material.dispose();
@@ -944,9 +983,15 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
       const stableSurface = [THREE.MeshStandardMaterial, THREE.MeshPhysicalMaterial].includes(material.constructor)
         && !JSON.stringify(captureHooks(material)).includes('opaque-hooks');
       const boundsRigid = preserveMaterials && spatialCells === null && rigidBoundsMaterial(material, captureHooks(material));
+      const pane = finishGlasshouseGeometry(record.sidecar, bodyRole, material, prepared.geo);
       const key = preserveMaterials ? inspectionMaterialKey(material) : materialKey(material);
-      let bucket = groups.get(key);
+      const batchKey = pane ? key + '|k13-panes' : key;
+      let bucket = groups.get(batchKey);
       if (!bucket) {
+        if (pane) {
+          if (!ownMaterial) material = material.clone();
+          patchGlasshouse(material);
+        }
         material.side = material.side ?? THREE.FrontSide;
         // The batch's own colour is now the identity, and every instance
         // carries its building's paint. Whitening the shared material is what
@@ -959,11 +1004,12 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
         // value is left where it is rather than whitened the way colour is:
         // it is a straight substitution, not a multiply, so the uniform is
         // simply never read once the patch is installed.
+        wear?.(material);
         shellCut?.patch(material);
         perVertexScalars(material);
         confidence.patch(material, { packed: PACKED_CONFIDENCE });
         bucket = { material, entries: [], boundsRigid };
-        groups.set(key, bucket);
+        groups.set(batchKey, bucket);
       } else {
         bucket.boundsRigid = bucket.boundsRigid && boundsRigid;
         if (ownMaterial) material.dispose();
@@ -1230,6 +1276,15 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
   // says why it is uniform and why the offset is the structure's own origin.
   // So everything that reads batch positions reads them through the instance
   // matrix (backingTriangles, picking, the census), never through `placements`.
+  // T-4692. Read the opposite fronts while their geometry is still in metres,
+  // before quantization and release. Only for this frontage on an enabled visit.
+  let paneStudy = null;
+  if (!lowSpec && registry.has('glessner_house') &&
+      (globalThis.__chicago4d?.streetRealism?.paneRefl ??
+      (new URLSearchParams(globalThis.location?.search).get('paneRefl') === '1'))) {
+    const { reflectPrairie } = await import('./prairie-reflection.js');
+    paneStudy = reflectPrairie(groups, placements, confidence);
+  }
   const geometriesOf = new Map();
   for (const [, bucket] of groups) {
     for (const { record, geo } of bucket.entries) {
@@ -2171,6 +2226,7 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
     },
 
     dispose() {
+      paneStudy?.dispose();
       for (const b of batches) {
         b.dispose?.();
         b.geometry.dispose();

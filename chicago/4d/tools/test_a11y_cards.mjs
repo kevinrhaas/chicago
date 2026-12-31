@@ -37,7 +37,7 @@ const server = http.createServer((req, res) => {
     res.end(`<!doctype html><html lang="en" data-theme="dark"><head>${meta}${imports}
       <link rel="stylesheet" href="/css/walk.css"><link rel="stylesheet" href="/css/drawer.css">
       <link rel="stylesheet" href="/css/navigator.css"><link rel="stylesheet" href="/css/inspect.css">
-      <link rel="stylesheet" href="/css/card.css"><link rel="stylesheet" href="/css/field-notebook.css"><link rel="stylesheet" href="/css/skins.css">
+      <link rel="stylesheet" href="/css/people.css"><link rel="stylesheet" href="/css/card.css"><link rel="stylesheet" href="/css/field-notebook.css"><link rel="stylesheet" href="/css/skins.css">
       <style>body{margin:0;background:#1d3a40} #view{position:fixed;inset:0;width:100%;height:100%;background:#28626b}
       #openers{position:fixed;left:8px;top:8px;display:flex;gap:6px;flex-wrap:wrap;z-index:1;max-width:60%}
       #insp,#nb{display:none} body.show-insp #insp, body.show-nb #nb{display:block;position:fixed;inset:0;overflow:auto;background:var(--panel-solid,#13262b);color:var(--ink,#fff);padding:12px;z-index:5}</style>
@@ -75,6 +75,248 @@ try {
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(origin);
+    // T-4814: Inspect raises the phone sheet over the active trek.
+    // The same Goal 2 must still be there after Inspect closes.
+    if (phone) {
+      const views = await page.evaluate(async () => {
+        const { mountTrekBanner } = await import('/js/trek-view.js');
+        const banner = mountTrekBanner({ doc: document, parent: document.body });
+        banner.paint({ title: 'Rocket Car Over the Lagoon', n: 'Goal 2', index: 1, count: 3, goal: 'Cross the lagoon' });
+        const css = document.querySelector('link[href*="trek.css"]');
+        if (!css.sheet) await new Promise((resolve, reject) => { css.onload = resolve; css.onerror = reject; });
+        const edge = document.createElement('div');
+        edge.className = 'trek-edge';
+        document.body.append(edge);
+        const edgeVisible = () => edge.getClientRects().length > 0;
+        const results = ['dock', 'half', 'full', 'dock'].map(detent => {
+          document.documentElement.dataset.sheet = detent;
+          return [banner.el.getClientRects().length > 0, edgeVisible(), banner.el.querySelector('.tb-n').textContent];
+        });
+        banner.el.querySelector('.tb-toggle').click();
+        for (const nearby of [true, false]) {
+          document.documentElement.toggleAttribute('data-nearby', nearby);
+          results.push([banner.el.getClientRects().length > 0, edgeVisible(), banner.el.querySelector('.tb-toggle').ariaExpanded]);
+        }
+        edge.remove();
+        // Three Towers: a long checklist must leave Interact clear. Even
+        // when collapsed, it used to cover the driver's controls.
+        const source = new DOMParser().parseFromString(await (await fetch('/index.html')).text(), 'text/html');
+        const hud = source.querySelector('#hud');
+        hud.replaceChildren(source.querySelector('.hud-top'), source.querySelector('#quick-column'), source.querySelector('#hud-bottom'));
+        document.body.classList.add('has-navigator');
+        hud.hidden = false;
+        document.body.append(hud);
+        const { mountRing } = await import('/js/instrument-ring.js');
+        const inset = hud.querySelector('#overview-map-canvas');
+        inset.width = inset.height = 92; // navigation.js, narrow
+        mountRing({ doc: document, cameraAvailable: true });
+        const interact = hud.querySelector('#btn-interact');
+        interact.hidden = false;
+        // T-4814. With Navigator docked, an off-screen goal directly to
+        // the right used to put its marker on the end of the Interact key.
+        const { createTrekBeacon } = await import('/js/trek-beacon.js');
+        const { PerspectiveCamera } = await import('three');
+        const camera = new PerspectiveCamera(65, innerWidth / innerHeight, 0.1, 1000);
+        camera.position.y = 2;
+        camera.updateMatrixWorld();
+        const beacon = createTrekBeacon();
+        const marker = document.querySelector('.trek-edge');
+        const column = hud.querySelector('#quick-column');
+        const follow = hud.querySelector('#btn-follow');
+        banner.el.querySelector('.tb-toggle').click(); // folded, as during the walk
+        beacon.set([100, 1]);
+        for (const stacked of [false, true]) {
+          follow.hidden = !stacked;
+          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          beacon.update(0, camera);
+          const b = marker.getBoundingClientRect(), c = column.getBoundingClientRect();
+          results.push(b.width > 0 && b.right <= innerWidth && b.left > c.left && b.top >= 0 && b.bottom < c.top);
+        }
+        beacon.set([-100, 1]);
+        beacon.update(0, camera);
+        const left = marker.getBoundingClientRect();
+        results.push(left.left >= 0 && left.right < innerWidth / 2 && left.top + left.height / 2 === innerHeight / 2);
+        // T-4814. Looking up NNE from the Havoline Go To stand, with the
+        // first Living Wonders goal behind us. Repeat after the readout grows.
+        camera.position.set(2137.92, 2, 3768.17);
+        beacon.set([2172, -4350]);
+        const readout = hud.querySelector('#street-readout');
+        for (const show of [false, true, false]) {
+          readout.hidden = !show;
+          readout.querySelector('#street-historic').textContent = 'Northerly Island';
+          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          const top = hud.querySelector('.hud-top');
+          const limit = Math.max(top.getBoundingClientRect().bottom, readout.getBoundingClientRect().bottom);
+          const keys = column.getBoundingClientRect();
+          const clear = [40, 60, 85].every(pitch => {
+            camera.rotation.set(pitch * Math.PI / 180, -16 * Math.PI / 180, 0, 'YXZ');
+            camera.updateMatrixWorld();
+            beacon.update(0, camera, { routed: true });
+            const r = marker.getBoundingClientRect();
+            return r.width > 0 && r.left > innerWidth / 2 && r.right <= innerWidth
+              && r.top > limit && r.bottom < keys.top && !marker.querySelector('i');
+          });
+          results.push(clear);
+        }
+        banner.el.querySelector('.tb-toggle').click();
+        // When there isn't a marker-sized gap between the expanded card
+        // and Interact, it must clear both instead of covering either.
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        camera.position.set(0, 2, 0);
+        camera.rotation.set(0, 0, 0);
+        camera.updateMatrixWorld();
+        beacon.set([100, 1]);
+        beacon.update(0, camera, { routed: true });
+        const b = marker.getBoundingClientRect();
+        results.push(b.width > 0 && b.bottom <= innerHeight && [column, banner.el].every(el => {
+          const c = el.getBoundingClientRect();
+          return b.bottom < c.top || b.top > c.bottom;
+        }));
+        beacon.dispose();
+        follow.hidden = true;
+        const ride = hud.querySelector('#travel-banner');
+        const clear = el => {
+          const b = banner.el.getBoundingClientRect(), r = el.getBoundingClientRect();
+          return b.height > 0 && r.height > 0 && (b.bottom <= r.top || r.bottom <= b.top);
+        };
+        banner.paint({ title: 'Three Towers', n: 'Goal 2', index: 1, count: 4,
+          goal: 'Wait and board the bus', goalsDone: [{task: 'Find the first tower'}], more: 2,
+          pack: ['A ticket'], how: 'Select the auto-liner from Nearby.' });
+        results.push(clear(interact));
+        banner.el.querySelector('.tb-toggle').click();
+        ride.dataset.kind = 'ride';
+        ride.hidden = false;
+        ride.style.height = '164px';
+        hud.querySelector('#travel-stop').textContent = 'Take the wheel';
+        results.push(clear(ride));
+        hud.remove();
+        document.body.classList.remove('has-navigator');
+        delete document.documentElement.dataset.sheet;
+        banner.el.remove();
+        return results;
+      });
+      same(views.slice(0, 4), [true, false, false, true].map(show => [show, show, 'Goal 2']), 'goal yields to Inspect then resumes');
+      same(views.slice(4, 6), [[false, false, 'true'], [true, true, 'true']], 'Nearby yields the screen back to the expanded checklist');
+      same(views.slice(6, 9), [true, true, true], 'the right marker clears Interact and stacked controls, the left marker stays level');
+      same(views.slice(9, 12), [true, true, true], 'the flag clears the compass, its keys and changing street readout at steep pitches');
+      check(views[12], 'the right marker clears the expanded card and Interact together');
+      same(views.slice(13), [true, true], 'the checklist clears Interact and the folded goal clears the ride');
+      checks += 6;
+      // T-4825. Point the camera along the first routed leg at the 1933
+      // gate. Living Wonders itself is off to the left beyond the turn.
+      const fair = JSON.parse(fs.readFileSync(path.resolve(web, '../../data/treks/1933.json'), 'utf8'));
+      const guidance = await page.evaluate(async trek => {
+        const { mountTreks } = await import('/js/treks-host.js');
+        const { PerspectiveCamera } = await import('three');
+        const [e, n] = trek.start.at;
+        const walker = { state: { e, n }, bearingDeg: 223 };
+        const router = { plan: () => ({ points: [[e, n], [e - 21, n - 21], trek.goals[0].at] }) };
+        const host = await mountTreks({ walker, router, year: 1933, dataBase: location.href,
+          fetcher: async () => Response.json({ treks: [trek] }) });
+        const camera = new PerspectiveCamera(65, innerWidth / innerHeight, 0.1, 1000);
+        camera.rotation.y = -walker.bearingDeg * Math.PI / 180;
+        const read = () => {
+          camera.position.set(walker.state.e, 2, -walker.state.n);
+          camera.updateMatrixWorld();
+          host.update(0.25, camera);
+          const marker = document.querySelector('.trek-edge');
+          const b = marker.getBoundingClientRect();
+          return { flag: marker.firstElementChild.isEqualNode(document.querySelector('.tb-tag svg')),
+            left: b.width > 0 && b.right < innerWidth / 2, turn: document.querySelector('.tb-arrow').style.getPropertyValue('--turn'),
+            direction: document.querySelector('.tb-dir').textContent };
+        };
+        await host.start(trek.id);
+        const first = read();
+        walker.state = { e: e - 12, n: n - 12 };
+        const next = read();
+        router.plan = () => null;
+        await host.start(trek.id);
+        const direct = read();
+        await host.end({ quiet: true });
+        return { first, next, direct };
+      }, fair.treks.find(t => t.id === 'believe-it-or-not'));
+      const { first, next, direct } = guidance;
+      check(first.left && first.flag && first.turn === '2deg', 'the goal flag stays left while the route arrow points ahead');
+      check(next.flag && next.direction !== first.direction && /left/.test(next.direction), 'the turn countdown updates');
+      check(direct.left && !direct.flag, 'direct guidance retains the goal arrow');
+      checks += 3;
+    }
+    // T-4822. Expand a stalled arrival on the phone using the actual gate
+    // markup. The message and recovery actions must fit together.
+    if (phone) {
+      await page.evaluate(async () => {
+        const source = new DOMParser().parseFromString(await (await fetch('/index.html')).text(), 'text/html');
+        const gate = source.querySelector('#gate');
+        gate.querySelectorAll('script').forEach(el => el.remove());
+        gate.querySelector('#gate-details').hidden = false;
+        gate.querySelector('#gate-detail').textContent = 'Could not load the scene — ' + 'long-path/'.repeat(6);
+        gate.querySelector('#gate-observatory').hidden = false;
+        gate.querySelector('#gate-btn').disabled = false;
+        gate.querySelector('#gate-btn').dataset.arrivalRetry = 'true';
+        document.body.append(gate);
+      });
+      await page.locator('#gate-details summary').tap();
+      const visible = await page.evaluate(() => {
+        const fits = id => {
+          const el = document.querySelector(id), r = el.getBoundingClientRect();
+          return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight &&
+            el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+        };
+        return ['#gate-detail', '#gate-btn', '#gate-observatory'].map(fits);
+      });
+      same(visible, [true, true, true], 'stalled arrival shows the expanded detail and both recovery actions');
+      await page.locator('#gate').evaluate(el => el.remove());
+      checks++;
+    }
+    // T-4809. Chromium doesn't reproduce iPhone keyboard zoom. Check both real
+    // controls before focus as well as during editing, without restricting pinch zoom.
+    if (phone) {
+      const sizes = await page.evaluate(async () => {
+        const { mountPeople } = await import('/js/people.js');
+        const { ownQuestionBox } = await import('/js/own-question.js');
+        const host = document.createElement('div');
+        document.body.prepend(host);
+        await mountPeople({ mount: host, people: { people: [], counts: {} }, sceneId: '1835' });
+        const question = ownQuestionBox(document, { model: () => null });
+        host.prepend(question);
+        const sizes = {};
+        for (const field of [host.querySelector('#people-search'), question.ownQuestion.input]) {
+          const size = () => parseFloat(getComputedStyle(field).fontSize);
+          const before = size();
+          field.focus();
+          sizes[field.id] = [before, size()];
+          field.blur();
+          sizes[field.id].push(size());
+        }
+        // Submit without moving focus to the button, as can happen on iOS.
+        const field = question.ownQuestion.input;
+        field.focus();
+        field.value = 'What was your work?';
+        field.form.requestSubmit();
+        if (document.activeElement === field || field.form.autocomplete !== 'off') throw Error('Question field still editing');
+        await Promise.resolve();
+        if (!question.querySelector('.own-question-answer').textContent.includes(field.value)) throw Error('Question lost');
+        const { mountBugKey } = await import('/js/bug-report.js');
+        host.insertAdjacentHTML('beforeend', '<div class="hud-instrument"><div class="instrument-keys"></div></div>');
+        const bug = mountBugKey({ reports: { live: false } });
+        await bug.open();
+        const comment = bug.sheet.querySelector('#bug-comment');
+        const px = () => parseFloat(getComputedStyle(comment).fontSize);
+        sizes[comment.id] = [px()];
+        const css = document.getElementById('bug-report-style');
+        if (!css.sheet) await new Promise((resolve, reject) => { css.onload = resolve; css.onerror = reject; });
+        sizes[comment.id].push(px());
+        comment.blur();
+        sizes[comment.id].push(px());
+        bug.close();
+        bug.sheet.remove();
+        host.remove();
+        return sizes;
+      });
+      check(Object.values(sizes).flat().every(px => px >= 16), 'Touch field font sizes ' + JSON.stringify(sizes));
+      checks++;
+    }
+
     await page.evaluate(async () => {
       const { createPopup } = await import('/js/popup.js');
       const record = { id: 'fixture_house', sidecar: {

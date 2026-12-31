@@ -1,0 +1,85 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Chicago 4D • Bark in raking light</title>
+<style>body{margin:0;background:#e6e4d8;font:16px system-ui}canvas{width:min(100%,1120px);display:block}button{padding:9px;margin:9px}</style>
+<script type="importmap">{"imports":{"three":"../renderers/web/vendor/three-0.185.1/three.module.js"}}</script>
+<button id="before">Original</button><button id="after">Relief</button><button id="view">Change view</button>
+<script type="module">
+import * as T from 'three';
+import {buildTreeTemplate} from '../renderers/web/js/tree-model.js';
+import {patchBark} from '../renderers/web/js/bark-detail.js';
+import {patchTreeWind} from '../renderers/web/js/tree-surface.js';
+import {createConfidenceView} from '../renderers/web/js/confidence.js';
+import {WET_UNIFORMS} from '../renderers/web/js/rain-wet.js';
+
+const renderer = new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setSize(1120,700,false);
+document.body.append(renderer.domElement);
+renderer.toneMapping=T.ACESFilmicToneMapping;
+const scene = new T.Scene();
+scene.background=new T.Color(0xd8e4e5);
+scene.fog=new T.FogExp2(0xd8e4e5,.060);
+const camera = new T.PerspectiveCamera(36,1.6,.05,90);
+const sun = new T.DirectionalLight(0xffebcb,3.8);
+const sky = new T.HemisphereLight(0xddefff,0xecc194,1.8);
+scene.add(sun,sky);
+const loader=new T.TextureLoader();
+const [bark,barkN,grain]=await Promise.all(['bark_basecolor','bark_normal','bark_grain'].map(n=>loader.loadAsync('../assets/textures/trees/'+n+'.webp')));
+bark.colorSpace=T.SRGBColorSpace;
+for(const t of [bark,barkN,grain]) t.anisotropy=8;
+grain.wrapS=grain.wrapT=T.RepeatWrapping;
+const confidence=createConfidenceView(), clock={value:0};
+// Existing parkway elm, fixed study placement. No historical setting is implied.
+const spec={speciesId:'ulmus_americana',arch:'ulmus_americana_vase',form:'gallery',conf:.5,
+  h:[17,23],dbh:[.45,.70],spreadK:.85,boleK:.48,puffs:8,lean:.05,
+  dark:0x34502b,light:0x6f8b46,bark:0x4e4638};
+const tree=buildTreeTemplate(spec,22,'near',{fullSprays:true,rootLimit:.39,roundedRoots:true});
+function wood(barkRelief,low=false){
+  const m=new T.MeshStandardMaterial({vertexColors:true,map:bark,normalMap:low?null:barkN,roughness:.94});
+  patchTreeWind(m,clock);
+  patchBark(m,low?null:grain,{barkRelief,confidence});
+  confidence.patch(m);
+  return m;
+}
+const mats=[wood(false),wood(true),wood(false,true),wood(true,true)];
+const bole=new T.BatchedMesh(10,tree.wood.attributes.position.count,tree.wood.index.count,mats[0]);
+const elm=bole.addGeometry(tree.wood);
+bole.addInstance(elm);
+// Set a receding row behind the study elm. A fixed layout, not a claim
+// about planting positions. Reuse the same template and material.
+for(const [i,x] of [-11,-8,-5,-2,1,4,7,10,13].entries()) {
+  const m=new T.Matrix4().makeRotationY(i*.76);
+  m.setPosition(x,0,-6-2*(i%3));
+  bole.setMatrixAt(bole.addInstance(elm),m);
+}
+scene.add(bole);
+const ground = new T.Mesh(new T.PlaneGeometry(110,110),new T.MeshStandardMaterial({color:0x646342}));
+ground.rotation.x=-Math.PI/2;
+ground.position.y=.18;
+scene.add(ground);
+function draw(on,{low=false,grade=false,close=false,far=false,reverse=false,wet=false}={}){
+  confidence.set(grade);
+  WET_UNIFORMS.chiWetP.value.x=wet?1:0;
+  bole.material=mats[Number(on)+2*Number(low)];
+  sun.position.set(reverse?13:-13,9,6);
+  if (far) {
+    camera.position.set(0,5,27);camera.lookAt(0,6,0);
+  } else if (close) {
+    camera.position.set(-.32,1.57,.79);camera.lookAt(.0,1.48,0);
+  } else {
+    camera.position.set(.42,1.14,1.13);camera.lookAt(.01,.88,0);
+  }
+  renderer.render(scene,camera);
+  const error=renderer.getContext().getError();
+  if(error)throw Error('WebGL '+error);
+  const {calls,triangles}=renderer.info.render;
+  return {calls,triangles,textures:renderer.info.memory.textures};
+}
+let close=false,on=true;
+for(const id of ['before','after','view'])document.getElementById(id).onclick=()=>{
+  if(id==='view') close=!close;else on=id==='after';
+  draw(on,{close,reverse:close});
+};
+window.draw=draw;
+window.study=draw(true);
+</script>

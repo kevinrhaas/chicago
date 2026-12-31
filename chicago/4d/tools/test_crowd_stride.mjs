@@ -134,7 +134,7 @@ async function descent(gltf, body) {
   step();
   await new Promise(resolve => setImmediate(resolve));
   const matrix = new THREE.Matrix4();
-  let supported = 0, level = 0;
+  let supported = 0, level = 0, previous = null;
   for (let i = 0; i < 360; i++) {
     step();
     const mesh = layer.group.getObjectByName('crowd_mid');
@@ -144,6 +144,11 @@ async function descent(gltf, body) {
     const { iA, iStep } = mesh.geometry.attributes;
     const x = matrix.elements[12], y = matrix.elements[13], scale = new THREE.Vector3().setFromMatrixScale(matrix).y;
     const lift = [iStep.getX(0), iStep.getY(0)];
+    // T-4325: a change includes putting the heel back on level ground.
+    if (previous && lift.some((x, j) => x !== previous.lift[j])) {
+      assert(iStep.version > previous.version, 'each changed heel lift reaches the instance buffer');
+    }
+    previous = { lift, version: iStep.version };
     if (x < 1.2 || x > 2.6) { assert.deepEqual(lift, [0, 0]); level++; }
     for (let side = 0; side < 2; side++) {
       const f = iA.getX(0), ft = iA.getZ(0);

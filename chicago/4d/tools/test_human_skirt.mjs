@@ -469,6 +469,31 @@ for (const asset of WOMEN) for (const lod of [0, 1, 2, 3]) {
   console.log(`${asset} LOD${lod} [${names.join(', ')}]: standing ${(dev * 1000).toFixed(3)} mm; ${lines.join('; ')}: PASS`);
 }
 
+// T-4796. The wind can move a loose hem without moving the legs, even
+// when the figure faces across the wind and the leading foot changes.
+{
+  const asset = 'reynolds_mary_1904_maid', r = await rig(asset, 2, 'idle', 0.7);
+  const skirt = skirtMeshes(r.scene).skirt, sk = createHumanSkirt({ id: asset, scene: r.scene });
+  const rest = restOf(r, skirt), windX = 0.017;
+  for (const legs of [[], STRIDE, SWING, MIRROR]) {
+    const state = legs.length ? 'walking' : 'standing';
+    setLegs(r, legs);
+    r.root.updateMatrixWorld(true);
+    const legsAtRest = r.legRest.map(([bone]) => bone.matrixWorld.clone());
+    for (let i = 0; i < 48; i++) step(r, sk, 1 / 30, { state, windX }, legs);
+    assert.deepEqual(r.legRest.map(([bone]) => bone.matrixWorld), legsAtRest, 'wind leaves the legs in place');
+    if (!legs.length) {
+      const lift = sk.snapshot().hem_open_m;
+      assert(lift > 0.005 && lift < 0.02, 'wind opens the downwind hem by less than two centimetres');
+      step(r, sk, 0, { state, windX: -windX }, legs);
+      assert.equal(sk.snapshot().hem_open_m, lift, 'held cloth keeps its pose');
+    }
+    const c = containment(r, skirt), ring = hemRing(r, skirt, rest);
+    assert(c.n > 50 && c.worst > 0, 'wind leaves both legs inside');
+    assert(ring.crossed === 0 && ring.worstEdge <= 0, 'wind leaves the hem intact');
+  }
+}
+
 // 2b. An apron moves with the skirt under it: at the stride it lies on the skirt as it did standing.
 function apronOver(r, skirt, apron, tol = [0.06, 0.03, 0.1]) {
   const hips = figure(r, world(r.bone('thigh_l')).add(world(r.bone('thigh_r'))).multiplyScalar(0.5));
@@ -550,7 +575,7 @@ for (const [asset] of HANGING) {
     const twinOf = (m) => meshNamed(twin, new RegExp(`^${m.name}$`));
     const gap = (meshes) => { let d = 0; for (const m of meshes) { const a = skinned(m), b = skinned(twinOf(m)); for (let i = 0; i < a.length; i++) d = Math.max(d, Math.abs(a[i] - b[i])); } return d; };
     for (let i = 0; i < 30; i++) { step(r, sk, 1 / 30, { state: 'standing' }); twin.mixer.update(1 / 30); twin.root.updateMatrixWorld(true); }
-    const dev = gap(found.driven);
+    const dev = gap(found.driven); if (process.env.WHERE) console.log(asset, lod, found.driven.map((m) => [m.name, (gap([m])*1000).toFixed(2)].join(' ')).join('; '));
     assert(dev < 0.001, `${asset} LOD${lod}: standing, the asset (${(dev * 1000).toFixed(3)} mm)`);
     const rests = new Map(found.hanging.map(h => [h, restOf(r, h)]));
     let least = Infinity, asIs = Infinity, tubes = 0;
@@ -758,7 +783,10 @@ const TOUCH_M = 0.005, FLAP_M = 0.035;
   const shared = ownMeshes.map(m => m.geometry.attributes.position);
   assert(ownMeshes.every((m, i) => m.geometry !== src[i][1] && shared[i] === src[i][1].attributes.position), 'a driven garment shares positions but has its own weights');
   const bones = []; a.scene.traverse(o => { if (o.isBone && /^skirt_/.test(o.name)) bones.push(o); });
-  assert.equal(bones.length, 1 + 2 * N_PANELS, 'one hang bone and two bones a panel');
+  // T-3553 round 10: and the seat's root with two more a panel (lay on the seat, drop behind it);
+  // round 11: and the lap's four (each thigh and shin, lowering the cloth onto them); T-4718: and each
+  // knee's two (its half-bend, lowered and as drawn): the lap's eight.
+  assert.equal(bones.length, 2 + 4 * N_PANELS + 8, 'one hang bone and two bones a panel, a seat root and two more a panel, and the lap\'s eight');
   // humans.js teardown disposes each mesh's skeleton: that frees the weights we made, only those.
   const ours = ownMeshes.map(m => m.geometry);
   for (const m of ownMeshes) m.skeleton.dispose();
@@ -789,7 +817,7 @@ const TOUCH_M = 0.005, FLAP_M = 0.035;
       r.root.remove(next.scene); r.root.add(r.scene);
       assert(sk.bind(r.scene), 'binds back to the parked level');
       const bones = []; r.scene.traverse(o => { if (o.isBone && /^skirt_/.test(o.name)) bones.push(o); });
-      assert.equal(bones.length, 1 + 2 * N_PANELS, 'a swap back reuses its panels');
+      assert.equal(bones.length, 2 + 4 * N_PANELS + 8, 'a swap back reuses its panels');
       console.log(`LOD1 → LOD2 → LOD1: state kept, legs inside after the swap (${(c.worst * 100).toFixed(1)} cm), panels reused: PASS`);
     }
   }
@@ -812,6 +840,6 @@ const TOUCH_M = 0.005, FLAP_M = 0.035;
   let ns = 0n;
   for (let i = 0; i < 4600; i++) { s.mixer.update(1 / 60); const t = process.hrtime.bigint(); ks.apply(1 / 60, { state: 'standing', root: s.root }); if (i >= 600) ns += process.hrtime.bigint() - t; }
   const found = skirtMeshes(r.scene), verts = found.driven.reduce((n, m) => n + m.geometry.attributes.position.count, 0);
-  console.log(`cost: ${walking.toFixed(1)} µs walking, ${(Number(ns) / 4000 / 1000).toFixed(1)} µs standing, a figure a frame on the CPU (node); GPU: +${2 * N_PANELS} bones in each of ${found.driven.length} garments' skeletons, ${verts} vertices, 4 influences as before`);
+  console.log(`cost: ${walking.toFixed(1)} µs walking, ${(Number(ns) / 4000 / 1000).toFixed(1)} µs standing, a figure a frame on the CPU (node); GPU: +${4 * N_PANELS + 8} bones in each of ${found.driven.length} garments' skeletons, ${verts} vertices, 4 influences as before`);
 }
 console.log('human skirt: PASS');

@@ -24,12 +24,14 @@ from shapely.prepared import prep
 ROOT = Path(__file__).resolve().parent.parent
 TRACE = ROOT / 'data/traces/century_progress_1933'
 OUT = ROOT / 'renderers/web/js/edges-1933-data.js'
+DRIVES = TRACE / 'drives_1933.json'  # T-4610: the drives the April plan does not carry
 
 DRIVE_GAP_M, DRIVE_WIDTH_M, LOT_VERGE_M, BALLAST_CLEAR_M = 3.0, 14.0, 3.0, 4.0
 TRACK_CLEAR_M = 5.5  # from any track centre: half a car, the step and a walk
 ROW_PITCH_M, CAR_PITCH_M = 15.6, 2.65
 DECK_HALF_M, LEG_CLEAR_M = 1.8, 1.75
 # Image 3 ends the INNER DRIVE label near 27th Street; image 4 puts the fence beside the tracks.
+POST_PITCH_M = 3.6  # the white guard posts of the Koss panorama, about ten to each lamp interval
 DRIVE_END_N = -4800
 FENCE_END_N = -5290
 # T-4436: the 23rd Street entrance's opening in the fence, opposite the gate's ticket
@@ -112,6 +114,77 @@ def r(v, k=2):
     return round(v, k)
 
 
+def rounded(line, passes=3):
+    """Chaikin's corner cutting: a drive's bends rounded off, its ends kept."""
+    for _ in range(passes):
+        out = [line[0]]
+        for a, b in zip(line, line[1:]):
+            out += [(a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25),
+                    (a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75)]
+        line = out + [line[-1]]
+    return [[r(x), r(y)] for x, y in LineString(line).simplify(.08).coords]
+
+
+def drives(axis):
+    """T-4610: the lakefront drives of drives_1933.json, those of the Inner Drive joined to the plan's."""
+    out = []
+    for item in json.loads(DRIVES.read_text())['lines']:
+        line = [tuple(p) for p in item['line']]
+        if item.get('joins') == 'axis_start':
+            line.append(tuple(axis[0]))
+        if item.get('joins') == 'axis_end':
+            line.insert(0, tuple(axis[-1]))
+        out.append({'id': item['id'], 'name': item['name'], 'width_m': item['width_m'],
+                    'axis': rounded(line) if len(line) > 2 else [[r(x), r(y)] for x, y in line]})
+    return out
+
+
+def traffic():
+    """T-4610: the ring the East Drive's cars go round, bends rounded, and the approach the drive joins."""
+    spec = json.loads(DRIVES.read_text())['traffic']
+    ring = [tuple(p) for p in spec['ring']]
+    return {'ring': [list(ring[0])] + rounded(ring[1:-1]) + [list(ring[-1])],
+            'approach': spec['approach'], 'approach_datum': spec['approach_datum_en']}
+
+
+def photographed(traced, spec):
+    """The plan's fence with the stretch the Koss panorama shows elsewhere put where the photograph has it."""
+    before = [p for p in traced if p[1] > spec['n_from']]
+    after = [p for p in traced if p[1] < spec['n_to']]
+    return before + [tuple(p) for p in spec['line']] + after
+
+
+def west_road(spec, axis, drive_half):
+    """The second roadway west of the Inner Drive, its fork into the drive, and the guard posts of both."""
+    main = rounded([tuple(p) for p in spec['line']] + [LineString(axis).interpolate(
+        LineString(axis).project(Point(spec['line'][-1]))).coords[0]])
+    link = rounded([tuple(p) for p in spec['link']])
+    half = spec['width_m'] / 2
+    roads = unary_union([LineString(axis).buffer(drive_half + 8), LineString(main).buffer(half),
+                         LineString(link).buffer(spec['link_width_m'] / 2)])
+    posts = []
+    verge = [p for p in offset_west(axis, drive_half + 9.5) if spec['grass_until_n'] < p[1] < spec['n_from'] - 95]
+    for side in (LineString(main).offset_curve(half + 1), LineString(main).offset_curve(-half - 1), LineString(verge)):
+        for i in range(int(side.length // POST_PITCH_M)):
+            p = side.interpolate(i * POST_PITCH_M)
+            if roads.distance(p) > .6:
+                posts.append([r(p.x), r(p.y)])
+    return {'axis': main, 'width_m': spec['width_m'], 'link': link, 'link_width_m': spec['link_width_m'],
+            'posts': posts, 'wide': [spec['n_from'] - 95, spec['grass_until_n']]}
+
+
+def drive_problems(data, rails, ballast):
+    """Each added drive clear of the railway's tracks and ballast and of the fence."""
+    problems, fence = [], LineString(data['fence'])
+    for item in data['drives']:
+        line, half = LineString(item['axis']), item['width_m'] / 2
+        for what, shape, room in (('a track', rails, 4), ('the ballast', ballast, 1), ('the fence', fence, 1.5)):
+            gap = line.distance(shape) - half
+            if gap < room:
+                problems.append(f"{item['id']} runs {gap:.1f} m from {what}")
+    return problems
+
+
 def build():
     doc = json.loads((ROOT / 'data/context/1933.json').read_text())
     inputs = json.loads((TRACE / 'edges_inputs.json').read_text())
@@ -121,6 +194,7 @@ def build():
     ballast = Polygon(doc['rail_yards']['ballast'][0])
 
     traced = [local(run['image'], x, y) for run in inputs['fence'] for x, y in run['px']]
+    traced = photographed(traced, inputs['photo_fence'])
     # Stop short of the 31st Street ticket booths and the viaduct's stair (south-access-1933.js).
     traced = [p for p in traced if p[1] >= FENCE_END_N]
     smooth = LineString(traced).simplify(1.0)
@@ -170,11 +244,16 @@ def build():
 
     walks_near = walks.buffer(2)
     rail_clear = rails.buffer(TRACK_CLEAR_M)
+    second = west_road(inputs['west_road'], drive_axis, DRIVE_WIDTH_M / 2)
+    reach = inputs['west_road']['width_m'] / 2 + inputs['west_road']['verge_m']
+    # No cars stand between the two roadways in the photograph: the lot begins west of the second.
+    meadow = Polygon(offset_west(second['axis'], reach) + [(2600, second['axis'][-1][1]), (2600, second['axis'][0][1])]).buffer(0)
     lots = []
     for spec in inputs['lots']:
         n0, n1 = spec['n_from'], spec['n_to']
         region = box(1300, n1, 2600, n0).difference(ballast.buffer(BALLAST_CLEAR_M))
         region = region.difference(east_of_drive).difference(drive_band).difference(walks_near).difference(rail_clear)
+        region = region.difference(meadow)
         parts = list(region.geoms) if isinstance(region, MultiPolygon) else [region]
         beside = drive_band.buffer(1.5)
         lot = max(parts, key=lambda g: g.intersection(beside).area).simplify(0.5)
@@ -227,6 +306,8 @@ def build():
     return {
         'fence': [[r(x), r(y)] for x, y in nudged], 'fence_gaps': gaps, 'gates': gates,
         'drive': {'axis': [[r(x), r(y)] for x, y in drive_axis], 'width_m': DRIVE_WIDTH_M},
+        'west_road': second,
+        'drives': drives(drive_axis), 'traffic': traffic(),
         'entrances': entrances, 'lots': lots,
         'bridge': {'west': [we, wn], 'east': [ee, en], 'deck_m': bridge['deck_m'],
                    'half_m': DECK_HALF_M, 'bents': [r(t) for t in bents], 'valid': len(valid), 'longest_span_m': r(max(spans))},
@@ -252,6 +333,8 @@ def main():
     for lot in data['lots']:
         if len(lot['rows']) < 10:
             problems.append(f"{lot['id']} has only {len(lot['rows'])} rows")
+    doc = json.loads((ROOT / 'data/context/1933.json').read_text())
+    problems += drive_problems(data, tracks(doc), Polygon(doc['rail_yards']['ballast'][0]))
     if args.check:
         if not OUT.exists() or OUT.read_text() != text:
             problems.append(f'{OUT.relative_to(ROOT)} is stale; run python3 tools/edges_1933.py')

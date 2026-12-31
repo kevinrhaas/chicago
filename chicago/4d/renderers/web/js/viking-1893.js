@@ -67,8 +67,10 @@ export function vikingGeometry(light = false) {
   const count = light ? 12 : 16;
   for (const z of signs) for (let i = 0; i < count; i++) {
     const t = -0.55 + 1.1 * (i + 0.5) / count, x = t * L, w = half(t) + 0.06;
-    s.oval([x, sheer(t) - 0.28, z * w], [0.46, 0.46, 0.05], i % 2 ? ink : cream, light ? 8 : 12, light ? 3 : 4);
-    if (!light) s.oval([x, sheer(t) - 0.28, z * (w + 0.05)], [0.09, 0.09, 0.05], gold, 6, 3);   // the boss
+    // T-4576: a shield's rim is the oval's stacks, and four of them drew it as an octagon; ten turn
+    // it into a circle from the landing stage (eight sides round its thin axis are plenty)
+    s.oval([x, sheer(t) - 0.28, z * w], [0.46, 0.46, 0.05], i % 2 ? ink : cream, 8, light ? 4 : 10);
+    if (!light) s.oval([x, sheer(t) - 0.28, z * (w + 0.05)], [0.09, 0.09, 0.05], gold, 6, 6);   // the boss
   }
   // Mast, yard and the striped square sail, bellied a little forward.
   const mx = 0.6, top = 12.4, yard = 10.6, foot = 3.6, width = 10.2;
@@ -115,15 +117,36 @@ export function vikingGeometry(light = false) {
     for (let k = 0; k < 6; k++) q(0, 1, (k * 2 + 1) / 13, (k * 2 + 2) / 13, cream);
     q(0, 0.4, 0, 7 / 13, blue, 0.01);
   });
-  // The steering oar on the starboard quarter.
-  s.box([-L * 0.78, 0.2, half(-0.78) + 0.2], [0.35, 2.6, 0.12], oak);
-  // Two rowing boats alongside, as on the plate.
+  // The steering oar on the starboard quarter. T-4576: a round loom and a blade broadening to
+  // its foot, where one plank-shaped box stood; the same place and reach.
+  { const ox = -L * 0.78, oz = half(-0.78) + 0.2;
+    s.rod([ox, 1.5, oz], [ox, 0.25, oz], 0.055, 0.07, oak, light ? 5 : 8);
+    s.oval([ox - 0.03, -0.3, oz], [0.2, 0.82, 0.05], oak, light ? 6 : 10, light ? 4 : 6); }
+  // Two rowing boats alongside, as on the plate. T-4576: each was a six-sided trough; they are
+  // boats now, on a round bilge with a sharp stem, a transom, a floor, three thwarts and a capped
+  // gunwale, the same 4.6 m by 1.2 m and lying where they lay.
+  const form = [[1, 0.5], [0.97, 0.3], [0.82, 0.1], [0.45, -0.04], [0, -0.1]];
+  const m = light ? 5 : 10;
   for (const [x, z] of [[-3.5, -B - 2.2], [-9.5, -B - 2.6]]) {
-    const r = [[-2.2, 0.35, 0], [-1.6, 0.45, -0.6], [1.6, 0.45, -0.6], [2.4, 0.5, 0], [1.6, 0.45, 0.6], [-1.6, 0.45, 0.6]];
-    const lift = (p, dy, k = 1) => [x + p[0], p[1] + dy, z + p[2] * k];
-    for (let i = 0; i < r.length; i++) {
-      const p = r[i], q = r[(i + 1) % r.length];
-      s.quad(lift(p, 0), lift(q, 0), lift(q, -0.45, 0.5), lift(p, -0.45, 0.5), i < 3 ? oak : strake);
+    const wide = (t) => 0.6 * (t < -0.2 ? 1 - 0.3 * Math.pow((-0.2 - t) / 0.8, 2) : Math.pow(Math.max(0, 1 - Math.pow((t + 0.2) / 1.2, 2.2)), 0.7)) + 0.015;
+    const frames = [];
+    for (let i = 0; i <= m; i++) {
+      const t = -1 + 2 * i / m, w = wide(t), up = 0.12 * t * t + (t > 0.5 ? 0.5 * Math.pow(t - 0.5, 2) : 0);
+      const half = form.map(([a, b]) => [x + 0.1 + t * 2.3, b + up * (1.3 - b), a * w]);
+      frames.push([...half, ...half.slice(0, -1).reverse().map(([px, py, pz]) => [px, py, -pz])].map(([px, py, pz]) => [px, py, z + pz]));
+    }
+    for (let i = 0; i < m; i++) {
+      const p = frames[i], q = frames[i + 1];
+      for (let j = 0; j + 1 < p.length; j++) s.quad(p[j], q[j], q[j + 1], p[j + 1], [strake, oak, oak, tar, tar, oak, oak, strake][j]);
+      s.quad([p[6][0], p[6][1] + 0.05, p[6][2]], [q[6][0], q[6][1] + 0.05, q[6][2]], [q[2][0], q[2][1] + 0.05, q[2][2]], [p[2][0], p[2][1] + 0.05, p[2][2]], deck);
+      for (const j of [0, 8]) { const k = j ? 1 : -1;
+        s.quad(p[j], q[j], [q[j][0], q[j][1], q[j][2] + k * 0.06], [p[j][0], p[j][1], p[j][2] + k * 0.06], strake); }
+    }
+    const stern = frames[0];
+    for (let j = 0; j < 4; j++) s.quad(stern[j], stern[j + 1], stern[7 - j], stern[8 - j], oak);   // the transom
+    for (const t of [-0.55, -0.05, 0.42]) {
+      const w = wide(t) * 0.95, tx = x + 0.1 + t * 2.3, y = 0.36 + 0.12 * t * t;
+      s.quad([tx - 0.11, y, z - w], [tx + 0.11, y, z - w], [tx + 0.11, y, z + w], [tx - 0.11, y, z + w], deck);
     }
   }
   return s.geometry();

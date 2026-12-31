@@ -3,7 +3,7 @@
  "ticket": "T-3413",
  "generated_by": "tools/portrait_still.mjs",
  "fit": "data/humans/variation/fits/pa1904_otis_f_r.json",
- "fit_sha256": "d840361934d0a14706a5dfa7f1f6080cbabd70ec354455d4ec15e2c92d0f404b",
+ "fit_sha256": "4a0d59667ff6e1184339e44c92469b360cb54e7e4232c95fc8ea086252915550",
  "body": "glessner_john_j_1904",
- "yaw_deg": -24.5
+ "yaw_deg": -24.6
 }

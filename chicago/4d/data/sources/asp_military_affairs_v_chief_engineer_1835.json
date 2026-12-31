@@ -1,0 +1,27 @@
+{
+  "id": "asp_military_affairs_v_chief_engineer_1835",
+  "type": "book",
+  "citation": "American State Papers, Class V, Military Affairs, Volume V. Washington: Gales & Seaton, 1860. No. 613, Report of the Secretary of War, 1835: annual report of the Chief Engineer, 'Harbors and Rivers', p. 657.",
+  "author": "Brevet Brig. Gen. Charles Gratiot, Chief Engineer",
+  "date": "1835-11-15",
+  "describes_date": "1834-10/1835-09-30",
+  "repository": "Internet Archive",
+  "url": "https://archive.org/details/americanstatepap_p05unit",
+  "locator": "Printed p. 657, 'Chicago harbor, Illinois'; printed p. 662, statement A, 'Improving the harbor of Chicago'.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "A publication of the United States government, printed 1860; public domain.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Printed pp. 657 and 662 read on the page images (Internet Archive leaves n688 and n693) on 2026-12-26.",
+  "what_it_supplies": [
+    "The Chief Engineer's annual report for 1835, which docs/RESEARCH/north_pier.md named as the document wanted: 'Notwithstanding the difficulties attendant upon procuring supplies of materials and workmen in a country whose whole energies are necessarily exerted for the accommodation of a numerous and rapidly-growing population, the works at this place have been successfully prosecuted, and to an extent commensurate with the available means.'",
+    "Pier lengths at 30 September 1835: 'The north pier now extends into the lake 1,260 feet, and to twelve feet water; the south seven hundred feet, and to seven feet water.' 'The piers forming the artificial harbor have been extended about five hundred feet, and enclose a channel of two hundred feet breadth, varying from three to seven feet deep.'",
+    "'As many as five schooners have at one time discharged their cargoes under their shelter. Since the opening of navigation to the 30th of September upwards of two hundred vessels have arrived at this port.'",
+    "The money: $32,800 appropriated for 1835, $59,320.35 available with the balances of 1834, and $36,995.80 applied in the year to 30 September 1835; $68,276.45 expended on the work from its beginning to that day."
+  ],
+  "what_it_does_not_supply": [
+    "THE STRENGTH OF THE WORKS. It says workmen were hard to procure and never says how many there were, in any month, nor who was their foreman or contractor."
+  ],
+  "note": "The report T-1407 waited for. Read, and silent on the one figure wanted."
+}

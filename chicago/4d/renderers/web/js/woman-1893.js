@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { ballRows, drapedRows, featherWing, limbForm, turnedForm } from './round-profile-1893.js';
 // Sophia Hayden's Woman's Building. Plate 45 is the view across the lagoon.
 // The shaded first-floor walks, hanging gardens and central clerestory
 // are open geometry in the existing district batch.
@@ -546,20 +547,33 @@ export function drawWoman(record,datum,bottom,{light,strip,vertex,stair}) {
   function group(x,z) {
     // A small silhouette in the round at each end of the garden railing.
     box(x-.83,x+.83,z-.7,z+.7,rail-.16,rail+.39,wall);
-    const y=rail+.39;
-    stem(x,z,y,y+1.46,.56,.25,wall,light?4:6);
-    stem(x,z,y+1.46,y+2.15,.25,.39,trim,5);
-    stem(x,z,y+2.15,y+2.44,.38,.14,wall,5);
-    stem(x,z,y+2.44,y+2.85,.22,.17,wall,5);
-    if (!light) stem(x,z,y+2.85,y+2.99,.17,.025,sill,5);
+    const y=rail+.39, k=.96, n=light?6:12;
+    // T-4576. The winged figure was four stacked posts between two flat boards, its
+    // companions a post and a ball each. Turn the three as draped bodies with heads, give
+    // the tall one arms and wings of lapping feathers hung from an arm; the places, heights
+    // and the wings' reach are the earlier ones, the modelling a liberty of the same kind.
+    const carve=(tint,...ps)=>face(tint,...ps);
+    const turned=(rows,sides,tint)=>turnedForm(carve,rows,sides,tint);
+    turned(drapedRows([x,y,z],k,0,light),n,wall);
+    turned(ballRows([x,y+2.8*k,z-.02],[.15*k,.2*k,.165*k],light?3:5),light?6:8,trim);
     for (const s of [-1,1]) {
       const u=x+s*1.16;
-      const wing=[[x,y+1.67,z],[u,y+2.53,z-.19],[u+s*.25,y+3.49,z+.16],[x,y+2.17,z]];
-      face(trim,...wing); face(trim,...wing.reverse());
-      if (!light) {
-        stem(x+s*.55,z-.29,y,y+.93,.37,.21,sill,5);
-        oval(x+s*.55,y+1.09,z-.45,.196,.247,trim);
+      if (light) {
+        const wing=[[x,y+1.67,z],[u,y+2.53,z-.19],[u+s*.25,y+3.49,z+.16],[x,y+2.17,z]];
+        face(trim,...wing); face(trim,...wing.reverse());
+        continue;
       }
+      const bone=[[x+s*.22,y+2.2,z+.16],[x+s*.8,y+2.62,z+.2],[u+s*.25,y+3.49,z+.16]];
+      limbForm(carve,bone,[.11,.08,.025],6,trim);
+      featherWing(carve,bone,[[x+s*.12,y+1.25,z+.24],[u,y+2.3,z+.12],[u+s*.25,y+3.49,z+.16]],
+        7,[trim,wall],sill,s<0);
+      // Arms held a little out from the sides, hands forward.
+      limbForm(carve,[[x+s*.28*k,y+2.33*k,z],[x+s*.47*k,y+1.9*k,z-.12],[x+s*.42*k,y+1.55*k,z-.36],
+        [x+s*.41*k,y+1.45*k,z-.43]],[.11*k,.085*k,.055*k,.02*k],6,wall);
+      // The two companions at her knees.
+      const c=[x+s*.55,y,z-.33], m=.47;
+      turned(drapedRows(c,m,s*-.05,true),8,sill);
+      turned(ballRows([c[0]-s*.02,y+2.8*m,c[2]-.01],[.16*m,.2*m,.17*m],3),6,trim);
     }
   }
   // Arnold's East Loggia shows a glazed panel door at the end of the

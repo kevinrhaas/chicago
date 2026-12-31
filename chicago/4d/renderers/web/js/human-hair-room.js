@@ -18,6 +18,7 @@
  */
 import * as THREE from 'three';
 import { restMatrix } from './human-skin.js';
+import { SLICE } from './human-build-steps.js';
 
 export const HAIR_ROOM = Object.freeze({ margin_m: .001, cell_m: .02 });
 // T-4325 (H40): hairRoomSteps yields after about this many body triangles read, and after this
@@ -70,7 +71,7 @@ export function* hairRoomSteps(root, { position, normal, card, free, from = 0, t
     const at = new Float32Array(p.count * 3);
     for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(R); v.toArray(at, 3 * i); }
     for (let t = 0; t + 2 < n; t += 3) {
-      if (++read >= slice.triangles) { read = 0; yield; }
+      if (++read >= slice.triangles) { read = 0; yield SLICE; }
       const ia = 3 * (index ? index.getX(t) : t), ib = 3 * (index ? index.getX(t + 1) : t + 1), ic = 3 * (index ? index.getX(t + 2) : t + 2);
       let out = false;
       for (let k = 0; k < 3 && !out; k++) {
@@ -88,7 +89,7 @@ export function* hairRoomSteps(root, { position, normal, card, free, from = 0, t
     }
   }
   if (!tris.length) return 0;
-  yield;
+  yield SLICE;
   const B = Float64Array.from(boxes);
   const q = new THREE.Vector3(), n = new THREE.Vector3(), stamp = new Int32Array(tris.length).fill(-1);
   let held = 0, placed = 0;
@@ -96,7 +97,7 @@ export function* hairRoomSteps(root, { position, normal, card, free, from = 0, t
     const j = i - from, along = card[4 * i + 1], most = reach * along * along * free[j];
     // A vertex that can move no more than half the margin cannot reach a surface a margin away.
     if (!(most > margin / 2)) continue;
-    if (++placed >= slice.vertices) { placed = 0; yield; }
+    if (++placed >= slice.vertices) { placed = 0; yield SLICE; }
     q.set(position[3 * i], position[3 * i + 1], position[3 * i + 2]);
     if (normal) n.set(normal[3 * i], normal[3 * i + 1], normal[3 * i + 2]).normalize(); else n.set(0, 0, 0);
     // Only a surface nearer than this vertex can move matters: anything else leaves it free.

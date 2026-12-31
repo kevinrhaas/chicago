@@ -11,7 +11,7 @@
 // 2.2.2 / 2.3.3   one motion choice (js/motion.js): stored at chicago4d.motion, System by
 //                 default and following the device, html[data-motion] set, every transition
 //                 and animation ~0 under Reduce, the telemetry strip standing still, and the
-//                 Settings › Look › Motion row a keyboard-operable radio group.
+//                 Settings › Display › Motion row a keyboard-operable radio group.
 //
 // Real markup, CSS and modules in Playwright chromium at 390x780 and 1280x800; no town load.
 import assert from 'node:assert/strict';
@@ -19,8 +19,9 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 const { chromium } = createRequire(import.meta.url)('playwright');
-const web = path.resolve(new URL('../renderers/web', import.meta.url).pathname);
+const web = fileURLToPath(new URL('../renderers/web', import.meta.url));
 const index = fs.readFileSync(path.join(web, 'index.html'), 'utf8');
 const meta = index.match(/<meta name="viewport"[^>]+>/)[0];
 const imports = index.match(/<script type="importmap">[\s\S]*?<\/script>/)[0];
@@ -80,7 +81,7 @@ const contrast = (a, b) => { const [x, y] = [relLum(a), relLum(b)].sort((p, q) =
 
 // ---- 2. the name cards: an edge and a light per grade (node, a recording 2D context) ---- //
 {
-  const nc = await import(path.join(web, 'js/name-cards.js'));
+  const nc = await import(pathToFileURL(path.join(web, 'js/name-cards.js')));
   const cues = LEVELS.map((l) => nc.GRADE_CUE[l]);
   ok(new Set(cues.map((c) => c.edge)).size === 3 && new Set(cues.map((c) => c.light)).size === 3, 'name-card cues not distinct');
   const draw = (level) => {
@@ -115,7 +116,7 @@ const server = http.createServer((req, res) => {
       <body><div id="moving">moving</div><div id="board"></div></body></html>`); return;
   }
   const file = path.resolve(web, `.${url.pathname}`);
-  if (!file.startsWith(`${web}/`)) { res.writeHead(403); res.end(); return; }
+  if (!file.startsWith(web + path.sep)) { res.writeHead(403); res.end(); return; }
   fs.readFile(file, (err, bytes) => {
     res.writeHead(err ? 404 : 200, { 'Content-Type': file.endsWith('.js') ? 'text/javascript'
       : file.endsWith('.html') ? 'text/html' : 'text/css' }); res.end(err ? '' : bytes);
@@ -219,7 +220,7 @@ try {
         const src = new DOMParser().parseFromString(await (await fetch('/index.html')).text(), 'text/html');
         const panel = src.querySelector('[data-panel="settings"]');
         panel.hidden = false;
-        for (const g of panel.querySelectorAll('.settings-group')) g.hidden = g.dataset.setPane !== 'look';
+        for (const g of panel.querySelectorAll('.settings-group')) g.hidden = g.dataset.setPane !== 'display';
         const nav = document.createElement('section'); nav.className = 'navigator'; nav.id = 'navigator';
         nav.append(panel); document.getElementById('board').append(nav);
         const s = await import('/js/settings-app.js');
@@ -230,10 +231,10 @@ try {
         window.fixtureMotion = m;
         window.fixtureStrip = t.mountTelemetry({ host: document.getElementById('board'), visible: () => true });
         const radios = [...seg.querySelectorAll('[role="radio"]')];
-        return { inLook: !!seg.closest('#s-look'), role: seg.getAttribute('role'), name: document.getElementById(seg.getAttribute('aria-labelledby'))?.textContent,
+        return { inDisplay: !!seg.closest('#s-display'), role: seg.getAttribute('role'), name: document.getElementById(seg.getAttribute('aria-labelledby'))?.textContent,
           radios: radios.map((r) => [r.textContent, r.getAttribute('aria-checked'), r.tabIndex]), motion: document.documentElement.dataset.motion };
       });
-      ok(setup.inLook && setup.role === 'radiogroup' && setup.name === 'Motion', `${tag}: Motion row not a labelled radio group in Look`);
+      ok(setup.inDisplay && setup.role === 'radiogroup' && setup.name === 'Motion', `${tag}: Motion row not a labelled radio group in Display`);
       ok(setup.radios.map((r) => r[0]).join() === 'System,Reduce,Full', `${tag}: ${setup.radios}`);
       ok(setup.radios[0][1] === 'true' && setup.radios[0][2] === 0 && setup.radios[1][2] === -1, `${tag}: System is not the default, or not the Tab stop`);
       ok(setup.motion === (device === 'reduce' ? 'reduce' : 'full'), `${tag}: System did not follow the device (${setup.motion})`);
@@ -267,7 +268,7 @@ try {
         const s = await import('/js/settings-app.js');
         const src = new DOMParser().parseFromString(await (await fetch('/index.html')).text(), 'text/html');
         const panel = src.querySelector('[data-panel="settings"]'); panel.hidden = false;
-        for (const g of panel.querySelectorAll('.settings-group')) g.hidden = g.dataset.setPane !== 'look';
+        for (const g of panel.querySelectorAll('.settings-group')) g.hidden = g.dataset.setPane !== 'display';
         document.getElementById('board').append(panel);
         s.wireMotion(s.motionGroup(document));
         window.fixtureMotion = await import('/js/motion.js');
@@ -282,6 +283,40 @@ try {
         return { h: b.height, overflow: document.documentElement.scrollWidth - window.innerWidth };
       });
       ok(box.h >= (phone ? 36 : 28) && box.overflow <= 0, `${tag}: Motion keys ${JSON.stringify(box)}`);
+      // Sample actual CSS animations in the same task, before the first frame.
+      // A refresh replaces action rows while their menu stays open.
+      const cues = await page.evaluate(async (phone) => {
+        const src = new DOMParser().parseFromString(await (await fetch('/index.html')).text(), 'text/html');
+        const nav = src.getElementById('navigator'), menu = src.getElementById('interact-more');
+        document.getElementById('board').replaceChildren(nav, menu);
+        nav.dataset.detent = phone ? 'half' : 'open';
+        const screen = nav.querySelector('#nav-home'), key = document.createElement('button');
+        key.className = 'nav-app';
+        nav.querySelector('.nav-rail').prepend(key);
+        screen.classList.add('is-warming');
+        key.classList.add('is-entering');
+        menu.hidden = false;
+        const row = document.createElement('button');
+        row.className = 'quick-interact';
+        menu.replaceChildren(row);
+        const cue = (el) => el.getAnimations().find(a => a.animationName && a.effect.getTiming().duration > 1);
+        const panel = cue(screen), opening = cue(menu);
+        const offset = new DOMMatrix(getComputedStyle(screen).transform);
+        const enter = cue(key)?.effect.getTiming().duration;
+        key.classList.replace('is-entering', 'is-leaving');
+        const exit = cue(key)?.effect.getTiming().duration;
+        menu.replaceChildren(row.cloneNode());
+        return { enter, exit, x: offset.e, y: offset.f, filter: getComputedStyle(screen).filter,
+          panel: !!panel, menu: !!opening, stable: opening === cue(menu) && !cue(menu.firstElementChild) };
+      }, phone);
+      ok(cues.stable && cues.filter === 'none', `${tag}: refresh or brightness flash ${JSON.stringify(cues)}`);
+      if (device === 'reduce') {
+        ok(!cues.panel && !cues.menu && !cues.enter && !cues.exit, `${tag}: motion under Reduce ${JSON.stringify(cues)}`);
+      } else {
+        ok(cues.panel && cues.menu && (phone ? cues.y > 0 && !cues.x : cues.x < 0 && !cues.y),
+          `${tag}: screen enters from the rail ${JSON.stringify(cues)}`);
+        ok(cues.enter === 240 && cues.exit === 160, `${tag}: rail timing ${JSON.stringify(cues)}`);
+      }
       ok(!errors.length, `${tag}: page errors ${errors.join('; ')}`);
       await context.close();
     }

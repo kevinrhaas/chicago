@@ -35,7 +35,7 @@ for(const tier of ['light','full']){
   const find=id=>pieces.find(p=>p.record.id===id).mesh;
   const piers=stops.map(s=>find(s.id));
   const hulls=cars.map(c=>find(c.id));
-  assert.equal(cars.length,9);
+  assert.equal(cars.length,14);   // T-4575: five hired gondolas out on their rounds
   assert.equal(stops.length,6);
   assert.deepEqual(line.routes.map(r=>r.word),['launch','gondola']);
   for(const {pts} of line.routes){
@@ -95,7 +95,7 @@ for(const tier of ['light','full']){
         assert.ok(near(Math.hypot(c.stop.e-c.e,c.stop.n-c.n),2.74));
         visits[k].add(c.stop);
       }
-      if(k!==5){
+      if(c.word!=='gondola'){
         if(c.stop)assert.ok(!mesh.children[0].visible);
         if(c.speed>.4)assert.ok(mesh.children[0].visible);
       }
@@ -106,7 +106,7 @@ for(const tier of ['light','full']){
       // Test the complete hull envelope, covering the gunwales, fenders,
       // bridge piles, boarding fingers and both sides of the lagoon.
       for(const x of [-5.7,-3,0,3,5.7])for(const z of [-1.5,1.5]){
-        mesh.localToWorld(point.set(x,0,k===5?z*.5:z));
+        mesh.localToWorld(point.set(x,0,c.word==='gondola'?z*.5:z));
         const e=point.x,n=-point.z;
         assert.ok(isWater(e,n),c.id+' aground');
         for(const b of bridges)if(insideDeck(e,n,b.deck.pts)){
@@ -124,8 +124,8 @@ for(const tier of ['light','full']){
       }
     }
   }
-  assert.deepEqual(visits.map(s=>s.size),[5,5,5,5,5,1,5,5,5]);
-  assert.deepEqual(crossings.map(s=>s.size),[2,2,2,2,2,0,2,2,2]);
+  assert.deepEqual(visits.map(s=>s.size),[5,5,5,5,5,1,5,5,5,0,0,0,0,0]);
+  assert.deepEqual(crossings.map(s=>s.size),[2,2,2,2,2,0,2,2,2,0,0,0,0,0]);
   assert.ok(visits[5].oarMoved);
   // Ask for a boat while it is away, hold it during the step, then
   // ride to its next dock and disembark at that stop, even in Reduce.
@@ -146,5 +146,5 @@ for(const tier of ['light','full']){
     transit.release(car.id);
     assert.equal(transit.seat(car.id),null);
   }
-  console.log(tier,'eight launches and one gondola, six transfers, bridge and hull clearances passed');
+  console.log(tier,'eight launches and six gondolas, six transfers, bridge and hull clearances passed');
 }

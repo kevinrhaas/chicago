@@ -7,6 +7,7 @@
 import { prepareEntry, transferablesOf, contextFrame } from './door.mjs';
 import * as LI from './light.mjs';
 import * as DL from './daylight.mjs';
+import { clothPatterns } from './cloth-patterns.mjs';
 
 // Compute the first hour alongside the walk and mesh. The synchronous
 // fallback in entry-job.mjs calls door.mjs directly and stays sliced.
@@ -31,7 +32,8 @@ function prepareWithLight(payload) {
   return result;
 }
 
-export const KERNELS = { prepareEntry: prepareWithLight };
+// T-4581: the cloth's pattern array, drawn once a page (about half a second at full size)
+export const KERNELS = { prepareEntry: prepareWithLight, clothPatterns: ({ size }) => clothPatterns(size) };
 
 const port = typeof self !== 'undefined' && typeof self.postMessage === 'function'
   ? null : (await import('node:worker_threads')).parentPort;

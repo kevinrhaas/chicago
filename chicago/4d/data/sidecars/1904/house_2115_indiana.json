@@ -63,7 +63,35 @@
     "sources": [
       "sanborn_1911_chicago_v3_sheet_35"
     ],
-    "note": "The main body: the largest rectangle that fits inside the traced main part (u toward the street, v along the front). The building's other rectangles are in draft_plan."
+    "note": "The main body: the largest rectangle that fits inside the traced main part (u toward the street, v along the front). The building's other rectangles are in draft_plan.",
+    "additional_polygons": [
+      {
+        "id": "r2",
+        "polygon": [
+          [
+            9.0,
+            8.25
+          ],
+          [
+            19.75,
+            8.25
+          ],
+          [
+            19.75,
+            13.25
+          ],
+          [
+            9.0,
+            13.25
+          ]
+        ],
+        "confidence": "inferred",
+        "sources": [
+          "sanborn_1911_chicago_v3_sheet_35"
+        ],
+        "note": "Closed range in the draft plan. s35wfp-indiana_2115-b1 p3 (range, brick), rectangle 1 of that part; the part's rectangles cover 82% of its fill; it stands clear of the house and is narrower than a house, so it stands one storey (T-3388)"
+      }
+    ]
   },
   "attributes": {
     "stories": {

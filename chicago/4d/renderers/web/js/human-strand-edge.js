@@ -10,10 +10,13 @@
  *
  * `?hairedge=filtered` sends the shader's own coverage to alpha-to-coverage unsharpened where the
  * strands resolve, on the page's multisampled canvas only; strands under a pixel keep today's edge. A non-multisampled draw (antialiasing off, a crowd or carriage
- * card atlas, a portrait target) keeps three's chunk exactly, so phones, weak computers and every
- * atlas are drawn as before. The default is unchanged (`sharpened`): this is the switch for the
- * matched 1440p/4K pans the ticket asks for on real hardware. tools/measure_strand_edge_flicker.mjs
- * is the deterministic model of both paths; it is not a hardware reading.
+ * card atlas, a portrait target) keeps three's chunk exactly, so weak computers and every atlas are
+ * drawn as before. tools/measure_strand_edge_flicker.mjs is the deterministic model of both paths.
+ *
+ * ON BY DEFAULT since the rendered pans (T-4324 round 3, tools/pan_edge_flicker.mjs): drawn through
+ * the real renderer on a 4x canvas, the filtered edge took 8 to 10 % off the hair's excess flicker
+ * at 1440p, 4K and on a phone and made no pan or still worse. `?hairedge=sharpened` draws today's
+ * edge, for comparison.
  *
  * No temporal history is kept: a frame never reads the previous one, so it cannot double an image.
  */
@@ -22,12 +25,12 @@ export const STRAND_EDGE_KEY = 'strand-edge-h39-v1';
 
 let chosen = null;
 
-/** The mode a page asks for: `filtered` only by `?hairedge=filtered`, otherwise `sharpened`. */
+/** The mode a page asks for: `sharpened` only by `?hairedge=sharpened`, otherwise `filtered`. */
 export function resolveStrandEdgeMode(search) {
   try {
     const params = search instanceof URLSearchParams ? search : new URLSearchParams(search ?? '');
-    return params.get('hairedge') === 'filtered' ? 'filtered' : 'sharpened';
-  } catch { return 'sharpened'; }
+    return params.get('hairedge') === 'sharpened' ? 'sharpened' : 'filtered';
+  } catch { return 'filtered'; }
 }
 
 /** The page's mode, read once from its address. */

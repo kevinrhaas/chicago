@@ -204,7 +204,37 @@ export function gradeAt(el) {
   // How far the sky model's own sunset term reads the sun's air path rather than the
   // view's (world.js lowSunSky): 0 from 14° up, whole by 6°.
   const lowSunSky = 1 - smoothstep(6, 14, el);
-  return { sunK, warm, nightK, fillK, adapt, glow, night, dusk, envBoost, skyFloor, lowSunSky };
+  const g = { sunK, warm, nightK, fillK, adapt, glow, night, dusk, envBoost, skyFloor, lowSunSky };
+  // T-4595: 1933 only. No other year hands in a light of its own, and `g` goes back as it was.
+  return yearLight?.grade ? yearLight.grade(g, el) : g;
+}
+
+// ---- T-4595: a year's own light (1933 only) -----------------------------------
+//
+// One page draws one year. A year may hand in a look of its own: so far only 1933
+// does (fair-air-1933.js, handed in by fair-lighting-1933.js nightSurfaces, which
+// context.js calls for that year alone). With none, which is every other year,
+// gradeAt and moonlitGrade return the objects they always built, untouched.
+let yearLight = null;
+/** `look`: `{ grade?(g, el), moonlit?(m, share) }`, each returning the grade to use; or null. */
+export function setYearLight(look) {
+  yearLight = look || null;
+}
+
+// T-4595 (1933 only): THE CLOCK A YEAR KEEPS. Every hour here is local mean solar
+// time (the header says why), which is right for a town with no railway time and
+// wrong for a year that kept a zone and daylight saving: the 1933 fair's watches ran
+// about fifty minutes ahead of the sun. A year may say how far its clock is ahead on
+// a date; the sun and the Moon are then computed for clock minus that. Only world.js
+// sets it, for 1933 alone, so every other year subtracts exactly 0.
+let yearClock = null;
+/** `aheadMin(date)`: minutes the year's clock runs ahead of local mean time; or null. */
+export function setYearClock(aheadMin) {
+  yearClock = typeof aheadMin === 'function' ? aheadMin : null;
+}
+/** Hours the clock in force runs ahead of local mean solar time on `date` ('YYYY-MM-DD'). */
+export function clockAheadHours(date) {
+  return yearClock ? (Number(yearClock(date)) || 0) / 60 : 0;
 }
 /** The sky's many-times-scattered light at full share (T-3921), in the sky's own
  *  exposed units, linear: the horizon and the zenith opposite the sun. Chosen so the
@@ -238,24 +268,68 @@ export const NIGHT_FILL_MOONLESS = 0.9;
 export const NIGHT_FILL_FULL = 1.35;
 /** How much a full Moon brightens the night sky's own colour (moonlight scattered). */
 export const NIGHT_SKY_MOON = 1.8;
+/**
+ * T-4639 — THE NIGHT AS DRAWN. The limits above were set so an unlit prairie could be
+ * walked, and they lit every year like a dim blue day: at the 1893 fair pale staff
+ * fronts stood near daylight white and the ground lay an even blue between the lamps
+ * (the audit of 2026-12-24, pictures 93-92 and 93-93), and a full Moon drew hard
+ * noon shadows under a day-bright sky. The owner, 2026-12-25, asked whether the
+ * shared night should fall darker in every year: "Sure if you think it will look
+ * better". So the key that is drawn is a share of the walkable one: about a third
+ * of it on a moonless night and at the full Moon, and the Moon brightens the sky by
+ * under half as much.
+ *
+ * Cutting the key alone left a town with no lamps too dark: the moonless ground of
+ * 1812 fell from faint to black, with the buildings as bare outlines. A moonless
+ * night's light is the whole sky's and casts no shadow, so part of what the key
+ * gave is handed back as the sky's own fill (NIGHT_FILL_DRAWN on the baked
+ * environment), once the sun is deep enough that every lamp and window is lit
+ * (night-lights.js windowGlowFor reads the fill's share, which is not touched). It
+ * is the same under any Moon, so more Moon is never a darker ground. The
+ * 1812 prairie's ground is about as bright as it was, log walls show their courses,
+ * and pale fronts and paving are a third darker and shadowless. The exposure is not
+ * touched, so every lamp, fire, lit window and star is as bright as before and
+ * stands out of a darker town.
+ *
+ * Still a liberty (L-night-grade-3331, revised): how dark the unlit town falls is
+ * chosen, not measured. A year with a look of its own (1933, setYearLight) is handed
+ * the walkable night above, as before, and draws its own.
+ */
+export const NIGHT_KEY_DRAWN_MOONLESS = 0.25;
+export const NIGHT_KEY_DRAWN_FULL = 0.55;
+export const NIGHT_SKY_MOON_DRAWN = 0.8;
+/** What the baked sky fill is multiplied by at full night, in the drawn night. */
+export const NIGHT_FILL_DRAWN = 1.6;
 
 /**
  * The grade at an hour with the Moon in it. By day (`grade.night` 0) every number is
  * exactly gradeAt's, so the scenes' own hours draw the shipped frame to the bit.
  * Adds `moonKey` (the night key's factor), `moonSky` (the night sky's factor) and
- * `moonShare`.
+ * `moonShare`. T-4639: the key, the sky's factor and the baked fill are the drawn
+ * night's, except for a year with a look of its own, which is handed the walkable
+ * night and returns its own.
  */
 export function moonlitGrade(grade, share = 0) {
   const s = Math.min(1, Math.max(0, Number(share) || 0));
   const fill = NIGHT_FILL_MOONLESS + (NIGHT_FILL_FULL - NIGHT_FILL_MOONLESS) * s;
   const fillMul = grade.night > 0 ? 1 + grade.night * (fill - 1) : 1;
-  return {
+  const m = {
     ...grade,
     fillK: grade.fillK * fillMul,
     moonKey: NIGHT_KEY_MOONLESS + (NIGHT_KEY_FULL - NIGHT_KEY_MOONLESS) * s,
     moonSky: 1 + NIGHT_SKY_MOON * s,
     moonShare: s,
   };
+  // T-4595: 1933 only (see setYearLight), from the walkable night as it always was.
+  if (yearLight?.moonlit) return yearLight.moonlit(m, s);
+  // T-4639: every other year draws the darker night. The key lights nothing by day
+  // (world.js takes the sun's), and the fill's lift is exactly 1 until the sun is about
+  // 7° under (`dusk` 0.35, by when the fill's share has every lamp lit) and whole from
+  // 11° under, so the day's frame and the lamps' hour are the ones they were.
+  m.moonKey = NIGHT_KEY_DRAWN_MOONLESS + (NIGHT_KEY_DRAWN_FULL - NIGHT_KEY_DRAWN_MOONLESS) * s;
+  m.moonSky = 1 + NIGHT_SKY_MOON_DRAWN * s;
+  m.envBoost = grade.envBoost * (1 + (NIGHT_FILL_DRAWN - 1) * (1 - smoothstep(0, 0.35, grade.dusk)));
+  return m;
 }
 /** The low sun's colour, which the noon colour moves toward under 14°. */
 export const LOW_SUN_COLOR = 0xffa463;

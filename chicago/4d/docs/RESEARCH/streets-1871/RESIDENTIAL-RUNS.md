@@ -52,9 +52,25 @@ selects 1,809 changes across 40,318 input house rows, excluding attached rows
 and street-wall overrides. The roofs, sashes, porches, stacks and setbacks stay
 in their original positions. The photographs cannot resolve the repeated
 chimney offsets or the near-identical porch projections at the Seminary.
-The bare tract at the Seminary still meets the walk abruptly, and the tree
-crowns beyond it repeat. The address and house evidence give no reliable
-planting plan for that edge.
+The address and house evidence give no reliable planting plan for the
+Seminary's edge. Since T-4533 the open ground about the Seminary (Andreas: Philo
+Carpenter's gift on the north-west corner of Ashland and Warren) stays open, but
+a strip of weeds and rank grass four to eight metres wide runs along the backs
+of the Washington Street and Reuben Street walks and fades over 3.5 m into the
+bare earth (`chicago_theological_seminary_verge_1871` in
+`data/landmarks/research.json`, L-1871-seminary-verge-4533). The crowns no longer
+repeat side by side: each street and yard tree is dealt one of the wood's three
+drawn crowns so that no tree within 14 m of it shares it where another is free
+(`spreadVariants` in `renderers/web/js/tree-instances.js`). Measured over the
+88,360 outer trees, a tree's nearest neighbour drew the same crown about one time
+in three; now it does in none of them (`tools/test_street_canopy_t3885.mjs`).
+Their places, kinds, sizes and dated plantings are unchanged.
+
+| View | Desktop before | Desktop after | Phone before | Phone after |
+|---|---|---|---|---|
+| Approach along Washington Street | ![approach full before](residential-runs/t4533/approach-full-before.jpg) | ![approach full after](residential-runs/t4533/approach-full-after.jpg) | ![approach light before](residential-runs/t4533/approach-light-before.jpg) | ![approach light after](residential-runs/t4533/approach-light-after.jpg) |
+| Reverse, across Washington Street | ![reverse full before](residential-runs/t4533/reverse-full-before.jpg) | ![reverse full after](residential-runs/t4533/reverse-full-after.jpg) | ![reverse light before](residential-runs/t4533/reverse-light-before.jpg) | ![reverse light after](residential-runs/t4533/reverse-light-after.jpg) |
+| From above | ![top full before](residential-runs/t4533/top-full-before.jpg) | ![top full after](residential-runs/t4533/top-full-after.jpg) | | |
 
 [Greene's 1871 Rumsey residence](../../../data/sources/greene_1871_george_f_rumsey_house_stereo.json)
 informs the close picket runs. [Mountford's post-fire photograph](../../../data/sources/loc_cph_3b04891_oleary_cottage.json)

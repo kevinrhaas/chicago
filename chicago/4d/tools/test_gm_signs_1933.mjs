@@ -9,14 +9,19 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c
   if(s.startsWith('three/addons/'))return {url:'${vendor}addons/'+s.slice(13),shortCircuit:true};
   return next(s,c);
 }`)}`,import.meta.url);
-const {drawGeneralMotors}=await import('../renderers/web/js/exhibition-facades-1933.js');
+const {drawGeneralMotors,GM_BAYS}=await import('../renderers/web/js/exhibition-facades-1933.js');
 const doc=JSON.parse(await readFile(new URL('../data/context/1933.json',import.meta.url)));
 const gm=doc.fair_districts.flatMap(d=>d.buildings).find(b=>b.id==='general_motors');
 const hall=gm.parts[0].pts;
 const signs=[
   [12,'WINTON ENGINES'], [13,'TRUCKS'], [14,'CADILLAC'], [14,'LA SALLE'],
-  [15,'CHEVROLET'], [16,'OLDSMOBILE'], [17,'BUICK'], [18,'FRIGIDAIRE']
+  [14,'PONTIAC'], [16,'CHEVROLET'], [16,'OLDSMOBILE'], [17,'BUICK'], [18,'FRIGIDAIRE']
 ];
+// T-4634: chords that carry more than one name, as [start, end] of the clear panel.
+const shared=w=>{
+  const [p,q]=GM_BAYS.north, [s,m]=GM_BAYS.south;
+  return {CADILLAC:[.97,p-.45],'LA SALLE':[p+.45,q-.45],PONTIAC:[q+.45,w],CHEVROLET:[s,m-.45],OLDSMOBILE:[m+.45,w]};
+};
 const eps=1e-6;
 
 // Each triangle on the sign face covers an interval along its own chord.
@@ -49,9 +54,7 @@ for(const light of [false,true]) {
   assert.equal(vertices.length%3,0);
   for(const [j,name] of signs) {
     const {boxes,w}=lettering(vertices,j);
-    // The two middle names share one chord, separated by a 90 cm pier.
-    const start=name==='LA SALLE' ? w*.52+.45 : .97;
-    const end=name==='CADILLAC' ? w*.52-.45 : w;
+    const [start,end]=shared(w)[name] ?? [.97,w];
     const glyphs=boxes.filter(([a,b])=>a>=start && b<=end);
     const indices=[...name.matchAll(/\S/g)].map(m=>m.index);
     assert.equal(glyphs.length,indices.length,name+' visible letters');
@@ -65,4 +68,4 @@ for(const light of [false,true]) {
     }
   }
 }
-console.log('1933 GM showroom: all eight names centred and evenly spaced in full and light detail.');
+console.log('1933 GM showroom: all nine names centred and evenly spaced in full and light detail.');

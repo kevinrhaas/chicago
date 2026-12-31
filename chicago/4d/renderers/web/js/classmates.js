@@ -117,7 +117,8 @@ export function createClassmates({ humans, parent, year, catalog, eye }) {
       if (!figs.size) return;
       const at = eye?.();
       if (!at) return;
-      for (const fig of figs.values()) if (fig.actor && !fig.actor.disposed) fig.actor.update(dt, at, dt);
+      // T-4323: and the ground under each (figure-contact.js).
+      for (const fig of figs.values()) if (fig.actor && !fig.actor.disposed) { fig.actor.update(dt, at, dt); humans.ground?.(fig.actor); }
     },
     clear() {
       gen++;

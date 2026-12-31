@@ -81,11 +81,10 @@ const enuOf = (pl, u, v) => {
 }
 
 /** A walker on flat ground at 0, the house's footprint kept, these decks. */
-function walkerFor(record, decks) {
+function walkerFor(registry, decks) {
   const camera = new THREE.PerspectiveCamera();
   const terrain = { surfaceHeight: () => 0, walkHeight: () => 0, isWater: () => false, height: () => 0 };
-  const registry = new Map(record ? [[record.id, record]] : []);
-  return createWalker({ camera, terrain, footprints: footprintsFrom(registry), decks, spawn: {} });
+  return createWalker({ camera, terrain, footprints: footprintsFrom(registry ?? new Map()), decks, spawn: {} });
 }
 /** Walk from `from` toward `to` ({e, n}, or a list of them in turn) for up to `seconds`; the
  *  heights stood on, in order. */
@@ -187,7 +186,11 @@ let backs = 0;
   const stoops = decks.filter((d) => d.id.endsWith(':stoop'));
   ok(stoops.length >= 100, `the back yards' stoops are decks (${stoops.length})`);
   const surface = stairSurface(decks);
-  const w = walkerFor(null, surface);
+  // Keep the real house walls. A clear flight on an empty lot can be
+  // completely inside its house, as at Dexter's east pavilion in 1904.
+  const registry = new Map(read('../data/sidecars/1904/index.json').structures.map(({ id, sidecar }) =>
+    [id, { id, sidecar: read(`../data/${sidecar}`) }]));
+  const w = walkerFor(registry, surface);
   const doors = doc.lots.flatMap((l) => l.doors ?? []).filter((d) => d.stoop && Number.isFinite(d.e));
   for (const d of doors) {
     const deck = stoops.find((x) => x.id === `${d.id}:stoop`);
@@ -231,6 +234,12 @@ let stoops1835 = 0;
   let stooped = 0;
   for (const f of fs.readdirSync(new URL('../data/sidecars/1835/', import.meta.url)).filter((x) => x.endsWith('.json'))) {
     const sc = read(`../data/sidecars/1835/${f}`);
+    if (sc?.archetype === 'frame_tavern' && sc.attributes?.elevation_scheme?.value === 'corner_gable'
+        && sc.attributes?.entry_raise_m?.value > 0) {
+      stooped++;
+      ok(floors.has(sc.id), `${sc.id}: the raised tavern entrances have floors`);
+      continue;
+    }
     if (sc?.archetype !== 'frame_dwelling' || !['stoop', 'roofed'].includes(sc.attributes?.porch?.value)) continue;
     stooped++;
     ok(floors.has(sc.id), `${sc.id}: its front stoop (${sc.attributes.porch.value}) is a floor`);
@@ -247,6 +256,9 @@ let stoops1835 = 0;
       const along = (t) => ({ e: step.local_e + (leaf.local_e - step.local_e) * t, n: step.local_n + (leaf.local_n - step.local_n) * t });
       if (feet(along(0)) < 0.12 && feet(along(0.5)) < 0.12) continue;   // a side door with no stoop
       stoops1835++;
+      if (row.structure === 'tremont_house_1') {
+        ok(Math.abs(feet(along(0)) - 0.60) < 1e-5, `${door.id}: the figure stands on the raised landing`);
+      }
       ok(feet(along(0)) >= 0.15, `${door.id}: a figure at the door's step stands on the stoop's tread (${feet(along(0)).toFixed(2)})`);
       ok(feet(along(0.5)) >= 0.33, `${door.id}: ... and on its landing walking in (${feet(along(0.5)).toFixed(2)})`);
       const th = (door.outward_deg ?? 0) * Math.PI / 180;

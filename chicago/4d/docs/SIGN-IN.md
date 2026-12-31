@@ -163,10 +163,11 @@ handed out to people let in from a waitlist, never from the public site.
   token, the right and any block, and answers with a V4 signed link to the build's zip in the
   private bucket `chicago-4d-preview` that works for one hour (at most ten links a person a
   day), writing one `downloads/<id>` row. The page never holds a file's address.
-- **Builds.** `tools/publish_preview.mjs` zips a packaged app (`ditto` for a Mac .app), takes its
+- **Builds.** `tools/publish_preview.mjs` zips a packaged app (`ditto` for a Mac .app), or takes a
+  tested ZIP as it is (`--zip` with its `--zip-sha256`), takes its
   SHA-256, uploads it to `gs://chicago-4d-preview/<platform>/<version>/` and lists it as
   `builds/<platform>-<version>`, run as the owner's own gcloud account; `--withdraw <id>` hides
-  one. Signing a Mac build is T-3957 (the owner's Apple Developer ID); PC builds are T-3958.
+  one. Each build names the year it shows (`--year`); the page offers the newest build of every year. Signing a Mac build is T-3957 (the owner's Apple Developer ID); PC builds are T-3958.
 - **One-time setup (owner's gcloud, project chicago-61643):** the bucket, private with uniform
   access (`gcloud storage buckets create gs://chicago-4d-preview --location=us-central1
   --uniform-bucket-level-access --public-access-prevention`); the functions' service account
@@ -471,7 +472,7 @@ service cloud.firestore {
         allow get, list: if teaches(classId) || inClass(classId);
         allow create, update: if realSignIn() && teaches(classId)
           && request.resource.data.keys().hasOnly(['title', 'year', 'v', 'teacherName', 'at'])
-          && words(request.resource.data.title, 80) && request.resource.data.year in ['1812', '1835', '1871', '1904']
+          && words(request.resource.data.title, 80) && request.resource.data.year in ['1812', '1835', '1871', '1893', '1893_downtown', '1904', '1933']
           && words(request.resource.data.v, 8000) && words(request.resource.data.teacherName, 80)
           && request.resource.data.at == request.time;
         allow delete: if request.auth != null && teaches(classId);
@@ -483,7 +484,7 @@ service cloud.firestore {
         allow create, update: if realSignIn() && doc == 'lead' && teaches(classId)
           && request.resource.data.keys().hasOnly(['on', 'year', 'v', 'at'])
           && request.resource.data.on is bool
-          && request.resource.data.year in ['', '1812', '1835', '1871', '1904']
+          && request.resource.data.year in ['', '1812', '1835', '1871', '1893', '1893_downtown', '1904', '1933']
           && words(request.resource.data.v, 400) && request.resource.data.at == request.time;
         allow delete: if request.auth != null && teaches(classId);
       }

@@ -12,6 +12,7 @@
 // placeRoute). Who, how many, their pace and every line are reconstructed
 // (liberty L-1933-gate-arrivals-4442); the guide gives the entrance, the
 // viaduct and the transfer bus (cermak-transfer-1933.js, surroundings-1933.js).
+import {fairUshers1933} from './fair-ushers-1933.js';
 import {EDGES} from './edges-1933-data.js';
 
 const r2=v=>Math.round(v*100)/100;
@@ -62,7 +63,8 @@ export function gateStretches1933(){
   const stretches=[];
   // Arrivals take the turnstile lanes nearest the walk inside; those leaving
   // the exit gate at the fence opening's north end (x 0.45 to x0).
-  for(const k of [1,3,5]){
+  // T-4575: four lanes in use (were three).
+  for(const k of [1,3,5,7]){
     const x=g.lane(k);
     const cross=[g.at(x,-5.5),g.at(x,-2.2),g.at(x,2.2),g.at(x,3.6)];
     stretches.push({id:'in_'+k,way:'in',path:[...BUS_IN,...DECK_IN,...COURT_IN,...cross,...FAIR_IN]});
@@ -74,12 +76,13 @@ export function gateStretches1933(){
   return stretches;
 }
 
-// A small stream: about one arrival every 11 s through the three lanes
-// together and one leaving every 17 s, at a stroll of 1.15 to 1.4 m/s.
+// T-4575 (round-7 audit: "the 23rd St entrance has no arrival"): a steady
+// stream, about one arrival every 5 s through the four lanes together and one
+// leaving every 10 s, at a stroll of 1.15 to 1.4 m/s (was one every 11 s and 17 s).
 export function gateArrivals1933(){
   const people=[];
   for(const s of gateStretches1933()){
-    const every=s.way==='in'?33:17, count=Math.max(1,Math.round(s.length/(1.25*every)));
+    const every=s.way==='in'?20:10, count=Math.max(1,Math.round(s.length/(1.25*every)));
     for(let j=0;j<count;j++){
       const id='gate_1933_'+s.id+'_'+j, speed=1.15+((j*7+s.id.length*3)%11)*.025;
       people.push({id,site:'Twenty-third Street entrance',role:'visitor',action:'walk',oneWay:true,
@@ -89,4 +92,126 @@ export function gateArrivals1933(){
     }
   }
   return people;
+}
+
+// T-4575: the forecourt's two ticket booths (edges-1933.js, their windows on
+// the east face) each have a file of buyers, the first at the window and the
+// rest trailing north clear of the arrivals' lines; and four knots of people
+// wait on the crushed stone for the rest of their party. Each is [east, north,
+// yaw] with yaw clockwise from north. Reconstructed (L-1933-gate-queues-4575).
+//
+// T-4322 (People H37, round 11; the Mac check of 2026-12-27: "in 60 s nobody is
+// served, steps up, leaves or joins"): the files move. The one at the window is
+// served for a while (SERVE_S, a sale and the change counted out), turns away
+// and goes off toward the turnstiles (`leave`, where they pass out of the
+// picture into the arrivals' stream); the rest step up one place each, the
+// nearest the window first and each a moment after the one ahead (STEP_S); and
+// one more comes up from the forecourt (`come`, then `near`) to the tail. Each
+// file has one buyer more than it has places, who is the one going off or
+// coming up. queuePlace1933 says where each stands at a moment (seconds), as a
+// place for the crowd to walk them to (crowd.js walks a stander from the place
+// they had to the new one). Who, how long and every place are reconstructed
+// (L-1933-gate-queues-4575); nothing is said.
+const QUEUES=[
+  ['west',[[1976.15,-3845.1],[1976.55,-3844.25],[1976.85,-3843.4],[1977.05,-3842.55],[1977.15,-3841.7],[1977.15,-3840.85],[1977.05,-3840.0]],
+    {leave:[1978.9,-3846.6],near:[1976.55,-3838.95],come:[1974.6,-3838.6]}],
+  ['east',[[1980.15,-3862.7],[1980.55,-3861.85],[1980.85,-3861.0],[1981.05,-3860.15],[1981.15,-3859.3]],
+    {leave:[1982.6,-3861.9],near:[1981.25,-3858.2],come:[1979.65,-3856.8]}],
+];
+const WAITING=[[1957.2,-3858.4,3],[1972.6,-3871.6,2],[1958.4,-3877.2,4],[1973.6,-3831.6,3]];
+export const GATE_BOOTHS_1933={west:[1974.18,-3845.25],east:[1978.2,-3862.8]};
+/** T-4322: seconds at the window, in turn (each booth starts at its own place in the list). */
+export const SERVE_S=Object.freeze([18,24,15,27,20,22,16,25]);
+/** T-4322: one stepping up waits STEP_S.first_s, and each further back STEP_S.each_s more. */
+export const STEP_S=Object.freeze({first_s:.6,each_s:.55});
+/** T-4322: the one served is at `leave` for leave_s, then gone; the one coming is at `come` for
+ *  come_s, then at `near`, and takes the tail once the one there has stepped up (tail_s after). */
+export const QUEUE_MOVES=Object.freeze({leave_s:5,come_s:2.5,tail_s:2.2,min_tail_s:5.5});
+const face=(e,n,x,y)=>Math.round(Math.atan2(x-e,y-n)*180/Math.PI+360)%360;
+// T-4755. Use the staffed sashes themselves as the control points. x is
+// along the booth towards the paid side, y outward into the forecourt.
+// Sanborn images 1 and 4 locate the booths, not the rail ends or queues.
+// Keep the North approach and the middle of the viaduct passage for
+// through traffic. The other three North windows stay open to walk-ups.
+export function admissionLanes1933(){
+  return [
+    ['north_arc','north_entrance_booths_cash_1',1,4,1],
+    ['north_drive','north_entrance_booths_cash_2',1,3,2],
+    ['31st_north','entrance_31st_north_cash_0',1,3,4],
+    ['31st_south','entrance_31st_south_cash_0',-1,4,6],
+  ].map(([booth,key,side,size,offset])=>{
+    const seller=fairUshers1933.find(p=>p.id==='post_'+key);
+    const {e,n,yaw,site}=seller, a=yaw*Math.PI/180;
+    const u=-side*Math.cos(a), v=side*Math.sin(a);
+    const at=(x,y)=>[r2(e+x*u+y*Math.sin(a)),r2(n+x*v+y*Math.cos(a))];
+    // At 31st Street the buyers wait alongside the booths instead of
+    // trailing across the public walk. The two North files trail outward.
+    const beside=booth.startsWith('31st');
+    const place=i=>beside?at(-.93*i,1.25+.13*i):at(-.15*i,1.25+.93*i);
+    const slots=Array.from({length:size},(_,i)=>place(i));
+    const come=beside?at(-.93*size-.95,2.45):at(-1.55,1.25+.93*size+.5);
+    return {booth,site,window:[e,n],offset,slots,leave:at(4.3,1.32),near:place(size),come,
+      dy:.082,stile:at(2.48,1.29),u,v,side};
+  });
+}
+
+/** A staffed window's file and the next buyer approaching its tail.
+ * T-4755. Shared by the admission gates and the shorter show queues. */
+export function queueVisitors1933({site,booth,window,slots,come,near,leave,offset=0,dy=.05}){
+  const people=[], queue={booth,window,slots,come,near,leave,offset};
+  for(let i=0;i<=slots.length;i++){
+    // The one more than the places is away at first: listed where they come from.
+    const [e,n]=i<slots.length?slots[i]:come;
+    const [x,y]=i<slots.length?(i?slots[i-1]:window):slots.at(-1);
+    people.push({id:'gate_1933_queue_'+booth+'_'+i,site,role:'visitor',action:'idle',queue:booth,
+      sex:(i+booth.length)%3?'m':'f',dy,e,n,yaw:face(e,n,x,y),line:{...queue,index:i}});
+  }
+  return people;
+}
+
+export function gateQueues1933(){
+  const people=[], site='Twenty-third Street entrance';
+  for(const [b,[booth,slots,moves]] of QUEUES.entries()){
+    people.push(...queueVisitors1933({site,booth,window:GATE_BOOTHS_1933[booth],slots,...moves,offset:b*3}));
+  }
+  for(const [k,[e,n,size]] of WAITING.entries())for(let i=0;i<size;i++){
+    const t=k*1.3+i*2*Math.PI/size, x=r2(e+.66*Math.cos(t)), y=r2(n+.66*Math.sin(t));
+    people.push({id:'gate_1933_wait_'+k+'_'+i,site,role:'visitor',action:'idle',waiting:k,
+      sex:(i+k)%2?'f':'m',dy:.05,e:x,n:y,yaw:face(x,y,e,n)});
+  }
+  for(const lane of admissionLanes1933())people.push(...queueVisitors1933(lane));
+  return people;
+}
+
+/**
+ * T-4322: where one of a ticket queue (gateQueues1933's `line`) stands `t` seconds into the
+ * watch: { e, n, yaw, shown, slot } (slot: their place in the file, 0 at the window; -1 going
+ * off, -2 coming up; shown false while away). At t = 0 each stands where gateQueues1933 lists
+ * them. Seeded by the booth only: the same on every load.
+ */
+export function queuePlace1933(line,t){
+  const N=line.slots.length, M=N+1;
+  const serve=k=>SERVE_S[((k+line.offset)%SERVE_S.length+SERVE_S.length)%SERVE_S.length];
+  const tail=Math.max(QUEUE_MOVES.min_tail_s,STEP_S.first_s+STEP_S.each_s*(N-2)+QUEUE_MOVES.tail_s);
+  // The watch starts with everyone in place: past the steps and the coming up of the turn under way.
+  let u=Math.max(0,t)+tail+.1, k=0;
+  const cycle=SERVE_S.reduce((a,b)=>a+b,0);
+  k=Math.floor(u/cycle)*SERVE_S.length; u-=Math.floor(u/cycle)*cycle;
+  while(u>=serve(k)){u-=serve(k);k++;}
+  const c=((k+(N-line.index))%M+M)%M;
+  const place=(q,yaw,slot,shown=true)=>({e:q[0],n:q[1],yaw,shown,slot});
+  if(c===0){
+    // Served: off toward the turnstiles, then out of the picture.
+    const from=line.slots[0];
+    return place(line.leave,face(from[0],from[1],line.leave[0],line.leave[1]),-1,u<QUEUE_MOVES.leave_s);
+  }
+  if(c===1&&u<tail){
+    const q=u<QUEUE_MOVES.come_s?line.come:line.near, to=line.slots[N-1];
+    return place(q,face(q[0],q[1],to[0],to[1]),-2);
+  }
+  // In the file: at slot s, come up from s + 1 once their moment in this turn has come.
+  const s=N-c, moved=c===1||u>=STEP_S.first_s+STEP_S.each_s*s;
+  const slot=moved?s:s+1, [e,n]=line.slots[slot];
+  const [x,y]=slot?line.slots[slot-1]:line.window;
+  return place([e,n],face(e,n,x,y),slot);
 }

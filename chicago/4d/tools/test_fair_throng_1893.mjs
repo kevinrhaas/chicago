@@ -16,6 +16,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const A = await import('../renderers/web/js/fair-attendance-1893.js');
+const { VISITOR_SHARE } = await import('../renderers/web/js/fair-parties.js');
+assert.equal(VISITOR_SHARE,.5);
 const T = await import('../renderers/web/js/fair-throng-1893.js');
 const { wornDress } = await import('../renderers/web/js/human-wear.js');
 let checks = 0;
@@ -79,15 +81,21 @@ for (const day of ['1893-07-08', '1893-07-04', '1893-10-09']) {
     for (const [tier, limit] of Object.entries(LIMITS)) {
       const rows = s.outdoors(v, 600, limit);
       ok(rows.length <= limit, `${day} ${name} ${tier}: ${rows.length} within the limit ${limit}`);
-      ok(rows.length > limit * 0.4, `${day} ${name} ${tier}: a crowd (${rows.length} of ${limit})`);
+      ok(rows.length > limit * VISITOR_SHARE * 0.4, `${day} ${name} ${tier}: a crowd (${rows.length} of ${limit})`);
       if (tier === 'full') counts[day][name] = near(rows, 60);
       for (const o of rows) {
-        const pts = o.path ? [o.path[0], o.path[1]] : [[o.at.e, o.at.n]];
+        const pts = o.path ?? [[o.at.e, o.at.n]];
         if (o.path) {
           // Along the walk (checked a step apart, so a crack narrower than a step between two
           // walks' triangles may fall between: at most one in a hundred such points).
-          for (let k = 1; k < 8; k++) { mids++; const e = o.path[0][0] + (o.path[1][0] - o.path[0][0]) * k / 8, n = o.path[0][1] + (o.path[1][1] - o.path[0][1]) * k / 8;
-            if (!on(e, n)) offMid++; }
+          for (let i = 1; i < pts.length; i++) {
+            const [x,y] = pts[i-1], [u,v] = pts[i];
+            const steps = Math.max(2,Math.ceil(Math.hypot(u-x,v-y)/.6));
+            for (let k=1; k<steps; k++) {
+              mids++;
+              if (!on(x+(u-x)*k/steps, y+(v-y)*k/steps)) offMid++;
+            }
+          }
         }
         for (const [e, n] of pts) {
           ok(on(e, n), `${o.person} on the paving, inside the fence, clear of furnishings at ${e.toFixed(1)},${n.toFixed(1)}`);
@@ -108,6 +116,16 @@ ok(throngOf('1893-07-23').outdoors(STANDS.basin, 600, 1560).filter((o) => o.role
 ok(throngOf('1893-07-08', 5).outdoors(STANDS.basin, 600, 1560).filter((o) => o.role === 'visitor').length === 0, 'no visitors at five in the morning');
 
 // The same crowd every time, and a person near stays put as the visitor walks on.
+// Compare the July display with the original renderer at noon.
+const july = throngOf('1893-07-01',12);
+const foot = Object.values(STANDS).flatMap(v => july.outdoors(v,600,1560).filter(o=>o.role==='visitor'));
+ok(foot.length>1250 && foot.length<1750,'about half of the former roughly 3,000 listed day visitors across three views: '+foot.length);
+const walking = foot.filter(o=>o.path);
+ok(walking.filter(o=>o.party).length > .55*walking.length, 'most visitors travel together');
+ok(walking.filter(o=>o.path.length>2).length > .65*walking.length, 'most walks can bend');
+for(const p of walking) assert.deepEqual(p.returnPath,[...p.path].reverse());
+const farJuly = july.specks(160000);
+ok(farJuly.count>14000 && farJuly.count<16000,'July 1 formerly had 29,875 distant places');
 const a = throngOf('1893-07-08'), b = throngOf('1893-07-08');
 const ra = a.outdoors(STANDS.basin, 600, 1560), rb = b.outdoors(STANDS.basin, 600, 1560);
 ok(JSON.stringify(ra.slice(0, 200)) === JSON.stringify(rb.slice(0, 200)), 'the same crowd for the same day and hour');
@@ -119,6 +137,41 @@ ok(ra.filter(o => o.path && byId.has(o.person)).every(o => o.path === byId.get(o
 const kept = ra.filter((o) => o.d < 15);
 ok(kept.length > 5 && kept.every((o) => byId.has(o.person) && JSON.stringify(byId.get(o.person).path ?? byId.get(o.person).at) === JSON.stringify(o.path ?? o.at)),
   `everyone within 15 m is still listed, at the same place, 9 m on (${kept.length})`);
+
+// T-4614 (the owner's walkthrough audit, 2026-12-24: "crowd clones stand side by side: identical
+// men in bowlers, near-identical women in white blouses and boaters"): nobody is dealt alike at a
+// glance to someone already dealt within ALIKE_M of their place in their cell, nor to their own
+// companion; and every visitor's row says what a glance takes in of them (crowd.js makes one of
+// those alike a whole figure at a time).
+{
+  ok(T.glance('nelson_christine_1904_errand', 'x', 'k1') !== T.glance('glessner_frances_m_1904', 'x', 'k1'), 'a glance tells a shirtwaist from a jacket');
+  ok(T.glance('glessner_john_j_1904', 'corwith_charles_r', 'k1') !== T.glance('glessner_john_j_1904', 'jones_fernando', 'k1'), 'and one man\'s face from another\'s');
+  ok(T.glance('glessner_john_j_1904', 'meyer_carl', 'k7') === T.glance('glessner_john_j_1904', 'meyer_carl', 'k7'), 'the same every time');
+  let people = 0, alike = 0, again = 0, parties = 0;
+  for (const stand of Object.values(STANDS)) {
+    a.outdoors(stand, 600, 1560);
+    const dealt = a.dealt(stand, 120);
+    const cells = new Map();
+    for (const p of dealt) (cells.get(p.cell) ?? cells.set(p.cell, []).get(p.cell)).push(p);
+    for (const list of cells.values()) for (let i = 0; i < list.length; i++) {
+      const p = list[i];
+      people++;
+      if (/\.\d+\.\d+$/.test(p.id.replace(/^fair1893-crowd--?\d+\.-?\d+/, ''))) again++;
+      if (p.looks.length > 1) { parties++; ok(p.looks[0] !== p.looks[1], `${p.id} and their companion are not alike`); }
+      for (let j = 0; j < i; j++) {
+        const q = list[j];
+        if (Math.hypot(p.e - q.e, p.n - q.n) < T.ALIKE_M && q.looks.some((x) => p.looks.includes(x))) alike++;
+      }
+    }
+  }
+  ok(people > 800 && parties > 100, `people dealt about the three stands (${people}, ${parties} with a companion)`);
+  ok(alike <= people * 0.002, `nobody alike at a glance within ${T.ALIKE_M} m of another's place (${alike} pairs of ${people} people; ${again} dealt again for it)`);
+  ok(again > 0 && again < people * 0.35, `some are dealt again for it, most are not (${again} of ${people})`);
+  const rows = ra.filter((o) => o.role === 'visitor');
+  ok(rows.length > 100 && rows.every((o) => typeof o.alike === 'string' && o.alike.length > 0), 'every visitor\'s row says what a glance takes in');
+  ok(guards0().every((o) => o.alike === undefined), 'a Columbian Guard is alike to every other, and says nothing');
+  function guards0() { return ra.filter((o) => o.role === 'guard'); }
+}
 
 // 3. The Guard and the dress.
 const guards = ra.filter((o) => o.role === 'guard');

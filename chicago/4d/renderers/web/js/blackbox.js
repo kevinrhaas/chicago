@@ -111,7 +111,9 @@ export function summary(record) {
   if (!record?.entries?.length) return '';
   const cut = record.entries.findIndex((e) => e.k === 'lost');
   const end = cut >= 0 ? cut : record.entries.length;
-  const at = cut >= 0 ? record.entries[cut].t : record.entries.at(-1).t;
+  // T-4808: on an interrupted page only the time of the last saved
+  // event or sample is known. It can be many seconds before the stop.
+  const at = cut >= 0 ? record.entries[cut].t : Math.max(record.entries.at(-1).t, record.last?.t ?? 0);
   const steps = record.entries.slice(Math.max(0, end - 4), end)
     .filter((e) => e.k !== 'lost')
     .map((e) => `${words(e)} (${ago(at - e.t)} before)`);
@@ -120,9 +122,12 @@ export function summary(record) {
   const mb = (v) => (Number.isFinite(v) ? ` (${v} MB)` : '');
   // T-2970: `draws` is what the driver received; a record written before it has only `calls`.
   const gpu = s ? ` Last read: ${s.draws ?? s.calls ?? '?'} draws, ${k(s.tris ?? 0)} triangles, ${s.tex ?? '?'} textures${mb(s.texMB)}, `
-    + `${s.geo ?? '?'} geometries${mb(s.geoMB)}, ${s.w ?? '?'}×${s.h ?? '?'} at ${s.ratio ?? '?'}×.` : '';
-  const how = cut >= 0 ? 'Display reset' : 'Page stopped';
-  return `${how} ${ago(at)} into the visit. Just before: ${steps.join('; ') || 'nothing logged'}.${gpu}`;
+    + `${s.geo ?? '?'} geometries${mb(s.geoMB)}, ${Number.isFinite(s.progs) ? `${s.progs} programs, ` : ''}${s.w ?? '?'}×${s.h ?? '?'} at ${s.ratio ?? '?'}×.` : '';
+  const how = cut >= 0 ? 'Display reset' : 'Page stopped. Last record';
+  // A fresh arrival may already be serving a different revision. Read only
+  // the stopped page's short build tag, never the current footer.
+  const tag = String(record.build ?? '').match(/\b(?:dev|main)@[0-9a-f]{7,40}\b/i)?.[0];
+  return `${how} ${ago(at)} into the visit. Just before: ${steps.join('; ') || 'nothing logged'}.${tag ? ' Build ' + tag + '.' : ''}${gpu}`;
 }
 
 /** The whole record as text, for the card's Copy button. */

@@ -71,12 +71,37 @@ for (const detail of ['full', 'light']) {
   const batch = furnishFair(lamps, ground, null, detail, '1893').meshes
     .filter(m => m.name === 'context:fair:furnishing:lantern');
   assert.equal(batch.reduce((count, m) => count + m.count, 0), lamps.length);
+  assert.equal(batch.length, detail === 'full' ? 6 : 3, 'a near and a far model for each paint on Full');
   for (const mesh of batch) {
     const pos = mesh.geometry.attributes.position;
     assert.ok(pos.array.every(Number.isFinite));
     mesh.geometry.computeBoundingBox();
     assert.equal(mesh.geometry.boundingBox.max.y, 1);
-    assert.ok(pos.count / 3 <= (detail === 'full' ? 330 : 140));
+    // T-4576: on Full each batch is two models under one name: the posts within walking range
+    // turned on twelve sides (532 triangles, drawn first), the rest the seven-sided 327 as before.
+    const near = detail === 'full' && mesh.count > 0;
+    assert.ok(pos.count / 3 <= (near ? 540 : detail === 'full' ? 330 : 140));
+  }
+  // T-4576: the same swap for the balustrades. A run within walking range drops its square
+  // stand-ins for fifteen turned balusters, each scaled evenly (round in a run of any length);
+  // beyond it the run is the model it was. Light keeps the one model.
+  const runs = doc.fair_furnishings.filter(([kind]) => kind === 'balustrade');
+  const fair = furnishFair(runs, ground, null, detail, '1893');
+  const rails = fair.meshes.filter(m => m.name === 'context:fair:furnishing:balustrade');
+  assert.equal(rails.length, detail === 'full' ? 3 : 1);
+  if (detail === 'full') {
+    const [near, far, turned] = rails, [, e, n] = runs[0], tris = m => m.geometry.attributes.position.count / 3;
+    assert.deepEqual([tris(near), tris(far), tris(turned)], [40, 340, 128]);
+    fair.update(0, { position: { x: e, z: -n } });
+    assert.ok(near.count > 0 && near.count < 20 && far.count > 0, 'only the runs at hand are turned');
+    assert.ok(near.count + far.count <= runs.length, 'a run is drawn once, near or far');
+    assert.equal(turned.count, near.count * 15);
+    const at = new THREE.Matrix4();
+    turned.getMatrixAt(0, at);
+    const scale = new THREE.Vector3().setFromMatrixScale(at);
+    assert.ok(Math.abs(scale.x - scale.z) < 1e-5 && Math.abs(scale.x - scale.y) < 1e-5 && scale.y > 1, 'a baluster is scaled evenly');
+    fair.update(0, { position: { x: e + 60, z: -n + 5000 } });
+    assert.deepEqual([near.count, far.count, turned.count], [0, 0, 0], 'out of reach');
   }
   console.log(detail, positions.size, 'supply poles,', triangles, 'triangles,', lamps.length,
     'walk lamps in', batch.length, 'batches,', batch[0].geometry.attributes.position.count / 3, 'triangles each');

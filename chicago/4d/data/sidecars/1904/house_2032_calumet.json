@@ -63,7 +63,165 @@
     "sources": [
       "sanborn_1911_chicago_v3_sheet_35"
     ],
-    "note": "The main body: the largest rectangle that fits inside the traced main part (u toward the street, v along the front). The building's other rectangles are in draft_plan."
+    "note": "The main body: the largest rectangle that fits inside the traced main part (u toward the street, v along the front). The building's other rectangles are in draft_plan.",
+    "additional_polygons": [
+      {
+        "id": "r4",
+        "polygon": [
+          [
+            -10.25,
+            1.25
+          ],
+          [
+            0.0,
+            1.25
+          ],
+          [
+            0.0,
+            9.25
+          ],
+          [
+            -10.25,
+            9.25
+          ]
+        ],
+        "confidence": "inferred",
+        "sources": [
+          "sanborn_1911_chicago_v3_sheet_35"
+        ],
+        "note": "Closed range in the draft plan. s35efp-calumet_2032-b1 p8 (range, brick), rectangle 1 of that part; the part's rectangles cover 89% of its fill"
+      },
+      {
+        "id": "r5",
+        "polygon": [
+          [
+            -1.25,
+            -2.5
+          ],
+          [
+            0.0,
+            -2.5
+          ],
+          [
+            0.0,
+            1.25
+          ],
+          [
+            -1.25,
+            1.25
+          ]
+        ],
+        "confidence": "inferred",
+        "sources": [
+          "sanborn_1911_chicago_v3_sheet_35"
+        ],
+        "note": "Closed range in the draft plan. s35efp-calumet_2032-b1 p8 (range, brick), rectangle 2 of that part; the part's rectangles cover 89% of its fill"
+      },
+      {
+        "id": "r6",
+        "polygon": [
+          [
+            -10.5,
+            9.5
+          ],
+          [
+            -1.5,
+            9.5
+          ],
+          [
+            -1.5,
+            15.25
+          ],
+          [
+            -10.5,
+            15.25
+          ]
+        ],
+        "confidence": "inferred",
+        "sources": [
+          "sanborn_1911_chicago_v3_sheet_35"
+        ],
+        "note": "Closed range in the draft plan. s35efp-calumet_2032-b1 p9 (range, brick), rectangle 1 of that part; the part's rectangles cover 87% of its fill"
+      },
+      {
+        "id": "r7",
+        "polygon": [
+          [
+            -12.0,
+            3.25
+          ],
+          [
+            -10.25,
+            3.25
+          ],
+          [
+            -10.25,
+            8.25
+          ],
+          [
+            -12.0,
+            8.25
+          ]
+        ],
+        "confidence": "inferred",
+        "sources": [
+          "sanborn_1911_chicago_v3_sheet_35"
+        ],
+        "note": "Closed range in the draft plan. s35efp-calumet_2032-b1 p13 (range, brick), rectangle 1 of that part; the part's rectangles cover 60% of its fill"
+      },
+      {
+        "id": "r8",
+        "polygon": [
+          [
+            -10.0,
+            0.0
+          ],
+          [
+            -3.25,
+            0.0
+          ],
+          [
+            -3.25,
+            1.25
+          ],
+          [
+            -10.0,
+            1.25
+          ]
+        ],
+        "confidence": "inferred",
+        "sources": [
+          "sanborn_1911_chicago_v3_sheet_35"
+        ],
+        "note": "Closed range in the draft plan. s35efp-calumet_2032-b1 p10 (range, brick), rectangle 1 of that part; the part's rectangles cover 79% of its fill"
+      },
+      {
+        "id": "r10",
+        "polygon": [
+          [
+            6.5,
+            12.0
+          ],
+          [
+            12.5,
+            12.0
+          ],
+          [
+            12.5,
+            13.25
+          ],
+          [
+            6.5,
+            13.25
+          ]
+        ],
+        "confidence": "inferred",
+        "sources": [
+          "sanborn_1911_chicago_v3_sheet_35"
+        ],
+        "note": "Closed range in the draft plan. s35efp-calumet_2032-b1 p2 (range, brick), rectangle 1 of that part; the part's rectangles cover 90% of its fill"
+      }
+    ]
   },
   "attributes": {
     "stories": {

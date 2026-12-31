@@ -5,7 +5,7 @@ const mainland=[
   [1888,2410],[1886,2428],[1884,2441],[1884,2464],[1880,2483],[1870,2495],[1874.8,2517],
   [1879.35,2542],[1883.7,2701.9],[1881.2,2841],[1881,2886],[1834,2886],[1832,3004],
   [1806,3024],[1806,3111],[1822,3171],[1843,3290],[1876,3446],[1890,3570],
-  [1952,3730],[1997,3844],[2047,3990],[2060,4210],[2080,4340],[2160,4500],
+  [1952,3730],[1997,3844],[2047,3990],[2051,4028],[2077,4093],[2079,4130],[2075,4215],[2091,4345],[2160,4500],
   [2200,4670],[2245,4840],[2268,4920],[2316,5040],[2378,5124],[2402,5144],
   [2395,5197],[2403,5250],[2425,5291],[2455,5311],[2471.3,5360],[2492.6,5435],
   [2506,5478],[2529,5551],[2549,5609],[2579.7,5702.1],[2623.5,5836.6],[2641.6,5890.9],
@@ -20,6 +20,7 @@ const island=[
   [2434,3196],[2426,3308],[2432,3380],[2450,3413],[2452,3455],[2442,3490],
   [2460,3638],[2462,3684],[2432,3697],[2360,3697],[2352,3677],[2354,3647]
 ];
+import { BUS_HITCH, BUS_WHEEL, busSteer } from './bus-wheel-1933.js';
 import { PACES, speedStep, laneStep, laneHome, controlWords, standHere } from './land-drive-1933.js';
 
 const gap=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
@@ -155,7 +156,8 @@ export function busService(ground){
     const ahead=route.pose(s+5).heading;
     const turn=((heading-ahead+540)%360-180)*Math.PI/180;
     // Limit hitch swing within the headroom of the narrow transit lanes.
-    mesh.roll(bus.metres,Math.max(-.11,Math.min(.11,turn)));
+    bus.hitch=Math.max(-.11,Math.min(.11,turn));
+    mesh.roll(bus.metres,bus.hitch);
     mesh.position.set(e,base,-n);
     mesh.rotation.y=(90-heading)*Math.PI/180;
     footprint.top=base+2.68;
@@ -169,12 +171,13 @@ export function busService(ground){
       // T-4413 land: the visitor at the wheel, in the driver's own place in the tractor's cab
       // (fair-buses-1933.js driver(): 5.1 m ahead, 0.4 m left), the eye just before his face.
       car.e=e+5.3*u+.405*v;car.n=n-5.3*v+.405*u;
-      car.y=base+.58;car.heading=heading;
+      car.y=base+.58;car.heading=heading;car.floor=null;
       return;
     }
     // The rider sits facing the open side, not the tractor.
     car.e=e+.49*u-.36*v;car.n=n-.49*v-.36*u;
     car.y=base+.6;car.heading=(heading+90)%360;
+    car.floor={plan:'greyhound',e,n,y:car.y,heading};
   }
   function step(dt){
     for(const bus of fleet){
@@ -267,7 +270,7 @@ export function busService(ground){
         car.stop=at??standHere(car.id,p.e+.49*p.u+lat*p.v,p.n-.49*p.v+lat*p.u);
       }
       move(bus);
-      return {speed:st.speed,held};
+      return {speed:st.speed,held,over:st.over};
     },
     give(id){
       const bus=find(id);
@@ -307,7 +310,18 @@ export function busService(ground){
       }
     }
   }
-  return {stops,add,pave,routes:mapRoutes,driver,
+  // T-4390: each coach's driver in the tractor's cab as it lies at the hitch (fair-riders-1933.js),
+  // his wheel turned as she steers; nobody there while the visitor drives.
+  function seated(){
+    const [x,y,z]=BUS_WHEEL.seat;
+    return fleet.map((bus,i)=>{
+      const {body,travel}=bus.car,turn=bus.hitch??0,h=travel*Math.PI/180,c=Math.cos(turn),s=Math.sin(turn);
+      const u=Math.sin(h),v=-Math.cos(h),dx=x-BUS_HITCH,a=BUS_HITCH+dx*c-y*s,b=dx*s+y*c;
+      return {key:bus.car.id,kind:'driver',sex:'m',look:i,e:body.e+a*u+b*v,n:body.n-a*v+b*u,y:body.y+z,
+        heading:(travel-turn*180/Math.PI+360)%360,steer:busSteer(turn),hidden:!!bus.driven};
+    });
+  }
+  return {stops,add,pave,routes:mapRoutes,driver,seated,
     cars:()=>fleet.map(b=>b.car),
     hold(id,on){const b=fleet.find(b=>b.car.id===id);if(b)b.held=on&&!!b.car.stop&&!b.driven;},
     update(dt){

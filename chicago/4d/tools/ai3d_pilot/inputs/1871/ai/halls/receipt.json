@@ -1,0 +1,122 @@
+[
+  {
+    "name": "long_table-s1",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a95f-fd19-7c32-a579-562088f9b950",
+    "seed": 1,
+    "prompt": "A single long plain rectangular board table of dark walnut, about ten feet long and three feet wide, a thin moulded top, four square tapered legs only at the four corners, a plain apron, no drawers, no stretchers, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 355754,
+    "list_usd": 0.025
+  },
+  {
+    "name": "master_desk-s1",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a95f-fd27-7e43-be8c-d79c62fbe08a",
+    "seed": 1,
+    "prompt": "A single long courtroom judge's bench of dark walnut, a tall solid panelled front about eight feet long with raised rectangular panels and a heavy moulded desk top, a closed front like a counter, from a county court house about 1855, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 484518,
+    "list_usd": 0.025
+  },
+  {
+    "name": "walnut_pew-s1",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a95f-fc9d-7150-a850-3a4eb89fe648",
+    "seed": 1,
+    "prompt": "A single long straight church pew of dark polished black walnut, about ten feet long, a solid panelled back with a moulded top rail, a plain board seat, and a curved scroll-topped end panel at each end, from a city Presbyterian church of the 1850s, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 426532,
+    "list_usd": 0.025
+  },
+  {
+    "name": "pulpit-s1",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a95f-fce0-78c1-9ac2-5923c3846938",
+    "seed": 1,
+    "prompt": "A single tall church pulpit of dark black walnut, a square panelled box front with rounded front corners, a sloping reading desk on top with a moulded ledge, from a city Presbyterian church of the 1850s, standing alone without steps, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 459099,
+    "list_usd": 0.025
+  },
+  {
+    "name": "school_bench-s1",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a95f-fceb-7122-848b-849e41860981",
+    "seed": 1,
+    "prompt": "A single long plain wooden bench about ten feet long, pine stained brown, a flat plank seat on three pairs of square legs with a low open back rail on two posts, for a Sunday school lecture room, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 411377,
+    "list_usd": 0.025
+  },
+  {
+    "name": "oak_pew-s1",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a95f-fc9b-7223-965a-8893f888579d",
+    "seed": 1,
+    "prompt": "A single long straight Gothic Revival church pew of varnished golden oak, about ten feet long, a plain sloping back with a moulded top rail, a plain board seat, a kneeler rail low at the back, and a tall pointed end panel at each end carved with a trefoil, from a Catholic parish church, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 542817,
+    "list_usd": 0.025
+  },
+  {
+    "name": "walnut_pew-s2",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a95f-fd55-7f10-b768-737318a1fc19",
+    "seed": 2,
+    "prompt": "A single long straight church pew of dark polished black walnut, about ten feet long, a solid panelled back with a moulded top rail, a plain board seat, and a curved scroll-topped end panel at each end, from a city Presbyterian church of the 1850s, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 11,
+    "bytes": 441868,
+    "list_usd": 0.025
+  },
+  {
+    "name": "oak_pew-s2",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a95f-fd54-76a3-a92c-11db7d868cfb",
+    "seed": 2,
+    "prompt": "A single long straight Gothic Revival church pew of varnished golden oak, about ten feet long, a plain sloping back with a moulded top rail, a plain board seat, a kneeler rail low at the back, and a tall pointed end panel at each end carved with a trefoil, from a Catholic parish church, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 11,
+    "bytes": 537667,
+    "list_usd": 0.025
+  },
+  {
+    "name": "pulpit-s2",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a960-13b0-7c53-9665-2131392b3417",
+    "seed": 2,
+    "prompt": "A single tall church pulpit of dark black walnut, a square panelled box front with rounded front corners, a sloping reading desk on top with a moulded ledge, from a city Presbyterian church of the 1850s, standing alone without steps, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 485238,
+    "list_usd": 0.025
+  },
+  {
+    "name": "master_desk-s2",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a960-13ee-7b11-95d5-8c0c90b0fd45",
+    "seed": 2,
+    "prompt": "A single long courtroom judge's bench of dark walnut, a tall solid panelled front about eight feet long with raised rectangular panels and a heavy moulded desk top, a closed front like a counter, from a county court house about 1855, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 506547,
+    "list_usd": 0.025
+  },
+  {
+    "name": "long_table-s2",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a960-13fb-7db3-9188-72ef4bf26085",
+    "seed": 2,
+    "prompt": "A single long plain rectangular board table of dark walnut, about ten feet long and three feet wide, a thin moulded top, four square tapered legs only at the four corners, a plain apron, no drawers, no stretchers, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 11,
+    "bytes": 413852,
+    "list_usd": 0.025
+  },
+  {
+    "name": "school_bench-s2",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a960-13e8-7023-8c51-c19899cdc266",
+    "seed": 2,
+    "prompt": "A single long plain wooden bench about ten feet long, pine stained brown, a flat plank seat on three pairs of square legs with a low open back rail on two posts, for a Sunday school lecture room, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 11,
+    "bytes": 425361,
+    "list_usd": 0.025
+  }
+]

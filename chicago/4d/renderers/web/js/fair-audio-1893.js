@@ -46,14 +46,25 @@ const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 const point = (p) => !!p && [p.x, p.y, p.z].every(finite);
 
-/** The scene's own placements: only runtime-enabled, 1893-approved, hosted recordings. Midway music and
- *  band pieces may be several; the rest one each. */
+// Only these recorded proxies travel between districts or dates. The
+// Midway, band concerts and fireworks stay at the 1893 exposition.
+const gatherings = { 'crowd-walla-1893': 'fair-crowd' };
+const visitors = { ...gatherings, 'fair-footsteps-1893': 'fair-footsteps' };
+const district = {
+  '1812': gatherings, '1835': gatherings,
+  '1893_downtown': { ...visitors, 'train-cable-1893': 'train-run' },
+  '1933': { ...visitors, 'launch-hum-1893': 'launch-hum', 'train-intramural-1893': 'train-run' },
+};
 export function fairPlacements(catalog, year) {
   const out = { music: [], bands: [], fireworks: {}, trains: [] };
-  if (String(year) !== '1893') return out;
+  const scene = year === '1893_downtown' ? '1893' : String(year);
+  if (scene !== '1893' && !Object.hasOwn(district, year)) return out;
+  const shared = district[year];
   for (const a of catalog?.assets ?? []) {
     const p = a.scene_placement;
-    if (a.runtime_enabled !== true || !a.approved_eras?.includes('1893') || p?.scene !== '1893' || !FAIR_MODES.includes(p.mode)
+    if (shared && (shared[a.id] !== p?.mode || a.license !== 'CC0-1.0')) continue;
+    if (a.runtime_enabled !== true || !a.approved_eras?.includes(scene) || !FAIR_MODES.includes(p?.mode)
+      || !(p.scene === scene || (Array.isArray(p.scenes) && p.scenes.includes(scene)))
       || typeof a.url !== 'string' || !a.delivery?.sha256 || !finite(p.gain) || p.gain <= 0 || p.gain > .4) continue;
     const placed = { asset: a, ...p };
     if (p.mode === 'midway-music') out.music.push(placed);
@@ -149,6 +160,26 @@ export function fairSites(doc, groundAt = () => 0) {
   return { buildings, court, lake: lake ? { id: 'lakefront', ...lake } : null };
 }
 
+/** Read the positions of actual 1933 services. Only moving launches and
+ * electric rail vehicles have a corresponding recording. */
+export function transport1933(services) {
+  const launches = [], trains = [];
+  for (const service of services ?? []) {
+    let cars;
+    try { cars = service.cars?.() ?? []; } catch { continue; }
+    for (const car of cars) {
+      if (!car || car.still || !finite(car.speed) || !car.speed) continue;
+      const b = car.body ?? car;
+      const at = { x: b.e ?? car.e, y: (b.y ?? car.y ?? 0) + 1.5, z: -(b.n ?? car.n), speed: Math.abs(car.speed) };
+      if (!point(at)) continue;
+      if (car.word === 'launch') launches.push(at);
+      else if (car.word === 'streetcar' || car.id === 'ic_suburban_local' || /^crt_local_\d+$/.test(car.id))
+        trains.push({ kind: 'electric', ...at });
+    }
+  }
+  return { launches, trains };
+}
+
 /** The nearest launch under way (`launches`: { x, y, z, speed }), heard. A moored launch is silent. */
 export function launchHeard(p, launches, eye) {
   if (!p || !point(eye)) return null;
@@ -226,7 +257,7 @@ export function createFairAudio({ ctx, output, catalog, environment, decodeAudio
     generation++; active = false; controller?.abort(); controller = null;
     for (const key of [...voices.keys()]) stop(key, true);
     for (const n of numbers) { try { n.source.stop(); } catch { /* ended */ } }
-    numbers.clear(); programmes.clear(); buffers.clear(); failed.clear();
+    numbers.clear(); programmes.clear(); buffers.clear(); loads.clear(); failed.clear();
   }
   async function load(asset) {
     if (buffers.has(asset.id) || loads.has(asset.id) || failed.has(asset.id) || !fetcher || !decodeAudio) return;
@@ -346,30 +377,39 @@ export function createFairAudio({ ctx, output, catalog, environment, decodeAudio
     }
   }
   return {
-    sync({ enabled, year: nextYear, duck: nextDuck = 1 } = {}) {
+    sync({ enabled, year: nextYear, duck: nextDuck = 1, scorePlaying = false } = {}) {
       if (disposed) return;
       const y = String(nextYear ?? '');
       if (y !== year) { reset(); year = y; }
       duck = nextDuck;
-      if (!enabled || year !== '1893') { if (active) reset(); return; }
+      if (!enabled || (year !== '1893' && !Object.hasOwn(district, year))) { if (active) reset(); return; }
+      const env = environment() ?? {}, eye = env.camera?.position;
+      const fair = year === '1893' ? env.fair1893 : year === '1933' ? env.fair1933
+        : year === '1893_downtown' ? env.fairDowntown : env.settlementCrowd;
+      if (!point(eye) || !fair) { if (active) reset(); return; }
       active = true;
-      const placements = fairPlacements(catalog(), year), env = environment() ?? {}, eye = env.camera?.position;
-      const fair = env.fair1893;
-      if (!point(eye) || !fair) return;
+      const placements = fairPlacements(catalog(), year), wanted = new Set();
+      // The crowd counts use horizontal distance. Fade the walks away under
+      // an elevated listener, particularly aboard the 1933 Sky Ride.
+      const ground = env.groundAt?.(eye.x, -eye.z);
+      const height = finite(ground) ? Math.max(0, eye.y - ground - 2) : 0;
+      for (const [key, people] of [['fair-crowd', fair.people], ['fair-footsteps', fair.near]]) {
+        const p = placements[key];
+        const gain = p?.radius_m > 0 ? p.gain * crowdShare(p, people) * (1 - smooth(height / p.radius_m)) : 0;
+        loop(key, p, { gain }, wanted);
+      }
+      const transport = year === '1933' ? transport1933(fair.services) : fair;
+      const hum = placements['launch-hum'];
+      if (hum) loop('launch-hum', hum, launchHeard(hum, transport.launches, eye), wanted);
+      // T-4441: each recording from the nearest of its own runs' cars under way.
+      for (const p of placements.trains) loop(`train:${p.asset.id}`, p, trainHeard(p, transport.trains, eye), wanted);
+      if (year !== '1893') return;
       if (fair.doc && fair.doc !== sitesDoc) { sitesDoc = fair.doc; sites = fairSites(fair.doc, env.groundAt ?? (() => 0)); }
       if (!sites) return;
-      const time = env.time ?? {}, wanted = new Set();
-      const crowd = placements['fair-crowd'];
-      loop('fair-crowd', crowd, crowd && { gain: crowd.gain * crowdShare(crowd, fair.people) }, wanted);
-      const steps = placements['fair-footsteps'];
-      loop('fair-footsteps', steps, steps && { gain: steps.gain * crowdShare(steps, fair.near) }, wanted);
-      const hum = placements['launch-hum'];
-      loop('launch-hum', hum, launchHeard(hum, fair.launches, eye), wanted);
-      // T-4441: the fair's trains, each recording from the nearest of its own runs' cars under way.
-      for (const p of placements.trains) loop(`train:${p.asset.id}`, p, trainHeard(p, fair.trains, eye), wanted);
+      const time = env.time ?? {};
       for (const p of placements.music) {
         const s = sites.buildings.get(p.building);
-        const heard = s && within(time.hhmm, p.hours) ? heardAt(p, Math.hypot(s.x - eye.x, s.y - eye.y, s.z - eye.z)) : null;
+        const heard = !scorePlaying && s && within(time.hhmm, p.hours) ? heardAt(p, Math.hypot(s.x - eye.x, s.y - eye.y, s.z - eye.z)) : null;
         loop(p.asset.id, p, heard && { ...heard, at: s }, wanted);
       }
       const calls = placements['midway-calls'];
@@ -387,7 +427,9 @@ export function createFairAudio({ ctx, output, catalog, environment, decodeAudio
         loop('midway-calls', calls, heard && { ...heard, at: best.s }, wanted);
       }
       fireworks(placements.fireworks, fair.fireworks, eye, wanted);
-      if (placements.bands.length) concerts(placements.bands, eye, time, wanted);
+      // While the Jaunt score sounds, fade existing numbers and wait to start
+      // another. Crowds, calls and transport remain part of the visit.
+      if (!scorePlaying && placements.bands.length) concerts(placements.bands, eye, time, wanted);
       else for (const n of numbers) ease(n, { gain: 0, at: n.stand });
       // Decoded recordings no longer wanted are let go once the set grows large (the Midway's three
       // villages and a band's whole programme never all sound at once).

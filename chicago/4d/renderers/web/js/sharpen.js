@@ -79,22 +79,37 @@ void main() {
   vec3 hitMax = (1.0 - max(mx4, e)) / min(4.0 * mn4 - 4.0, vec3(-1.0 / 1024.0));
   vec3 lobe3 = max(-hitMin, hitMax);
   float lobe = max(-RCAS_LIMIT, min(max(lobe3.r, max(lobe3.g, lobe3.b)), 0.0)) * uAmount * nz;
-  outColor = vec4(((b + d + f + h) * lobe + e) / (4.0 * lobe + 1.0), 1.0);
+  vec3 sum = b + d + f + h;
+  vec3 color = (sum * lobe + e) / (4.0 * lobe + 1.0);
+#ifdef SMOOTH_EDGES
+  // A one-pixel stair on a diagonal has a jump across BOTH axes. At its
+  // corner the centre also differs from the mean. Leave straight edges,
+  // gradual ramps and low-contrast detail to RCAS. Reuse the five taps.
+  float corner = min(abs(fL - dL), abs(bL - hL));
+  float bend = abs(0.25 * (bL + dL + fL + hL) - eL);
+  // Even muted stone and cloth show a staircase against a shaded background.
+  // A straight edge or a thin stripe has little contrast on at least one axis.
+  float coverage = smoothstep(0.055, 0.24, corner) * smoothstep(0.025, 0.12, bend);
+  color = mix(color, mix(e, sum * 0.25, 0.68), coverage);
+#endif
+  outColor = vec4(color, 1.0);
 }
 `;
 
 /**
  * @param {THREE.WebGLRenderer} renderer
  * @param {object} [o]
+ * @param {boolean} [o.smoothEdges] Soften stair steps on reduced, non-MSAA desktop frames.
  * @param {number} [o.stops]  RCAS strength (SHARPEN.stops)
  */
-export function createSharpen(renderer, { stops = SHARPEN.stops } = {}) {
+export function createSharpen(renderer, { stops = SHARPEN.stops, smoothEdges = false } = {}) {
   // The renderer's own `render`, taken at boot: a harness that times or counts frames by
   // replacing `renderer.render` (pacing-read.js, the smoke) reads the pass as part of the
   // frame it finishes, never as a second frame (main.js `placementRender`, T-2716).
   const draw = renderer.render.bind(renderer);
   const uniforms = { tFrame: { value: null }, uAmount: { value: rcasAmount(stops) } };
   const material = new THREE.RawShaderMaterial({
+    defines: smoothEdges ? { SMOOTH_EDGES: 1 } : {},
     name: 'sharpen-rcas', glslVersion: THREE.GLSL3, uniforms, vertexShader: VERTEX, fragmentShader: FRAGMENT,
     depthTest: false, depthWrite: false, blending: THREE.NoBlending, toneMapped: false,
   });

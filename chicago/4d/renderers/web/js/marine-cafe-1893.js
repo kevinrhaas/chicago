@@ -151,7 +151,51 @@ export function drawMarineCafe(record,datum,bottom,{light,strip,vertex,stair,dec
 
   // Plain service range behind the gallery. Its hidden side and rear
   // openings are estimates. The chimney rises at left in plate 46.
-  box(-half,half,core,end,base,5.67,plaster);
+  // Keep the back range solid except for the recessed kitchen pass.
+  // Separate collection and return at the end table, clear of both
+  // entrances. The arrangement is illustrative (MARINE-SERVICE.md).
+  function serviceBay() {
+    const l=7.16, r=10.55, sill=1.43, head=2.91, back=9.21;
+    panel(-half,l,core,base,5.67,plaster);
+    panel(r,half,core,base,5.67,plaster);
+    panel(l,r,core,base,sill,plaster);
+    panel(l,r,core,head,5.67,plaster);
+    panel(half,-half,end,base,5.67,plaster);
+    for(const s of signs) {
+      const x=s*half;
+      strip(xy(x,s<0?end:core),xy(x,s<0?core:end),bottom,datum+5.67,plaster);
+    }
+    face(plaster,[-half,core,5.67],[half,core,5.67],[half,end,5.67],[-half,end,5.67]);
+    // The floor behind the counter is not a public deck.
+    face(timber,[l,core,floor],[r,core,floor],[r,back,floor],[l,back,floor]);
+    face(dark,[l,core,head],[l,back,head],[r,back,head],[r,core,head]);
+    strip(xy(l,core),xy(l,back),datum+floor,datum+head,shadow);
+    strip(xy(r,back),xy(r,core),datum+floor,datum+head,shadow);
+    panel(l,r,back,floor,head,'#634b3d');
+    for(const x of [l,8.99,r]) box(x-.061,x+.061,core-.032,core+.14,sill,head,oak);
+    box(l-.09,r+.09,core-.048,core+.14,head,head+.105,timber,true);
+    box(l-.08,r+.08,core-.045,core+.58,sill-.086,sill,bone,true);
+    box(l,r,core+.04,core+.52,floor,sill-.086,oak);
+    // Back worktop, shelf and folded cloths. Keep a standing aisle
+    // between the back worktop and the handoff ledge.
+    box(l,r,8.58,back,floor,1.34,timber);
+    box(l,r,8.51,back,1.34,1.41,shadow,true);
+    box(l,r,8.88,back,2.21,2.27,oak,true);
+    if(!light) for(const x of [7.65,8.19,9.88]) for(let i=0;i<3;i++) {
+      const a=x+.018*i;
+      box(a-.22,a+.22,8.91,9.18,2.27+i*.068,2.338+i*.068,i%2?bone:ivory);
+    }
+    // Covered tray and a separate open box for crockery coming back.
+    const metal='#8b918b',rim='#d3d4c6';
+    box(8.2,8.74,6.69,7.05,sill,sill+.032,metal);
+    ring(8.47,6.87,light?8:16,[[sill+.032,.165],[1.501,.165,rim],
+      [1.57,.138,metal],[1.61,.044,rim],[1.61,.018,metal],
+      [1.66,.026,dark],[1.67,0,oak]]);
+    box(9.18,9.77,6.69,7.13,sill,1.46,timber);
+    for(const x of [9.18,9.74]) box(x,x+.03,6.69,7.13,1.46,1.64,oak);
+    for(const z of [6.69,7.1]) box(9.21,9.74,z,z+.03,1.46,1.64,shadow);
+  }
+  serviceBay();
   box(-half-.12,half+.12,core,end+.16,5.67,5.92,oak,true);
   hip(-half-.32,half+.32,core-.28,end+.33,5.92,8.09,6.26,slate);
   box(-10.72,-9.88,6.92,7.94,5.73,12.04,plaster);
@@ -621,22 +665,33 @@ export function drawMarineCafe(record,datum,bottom,{light,strip,vertex,stair,dec
     // The lagoon corner in plate 52 has a canvas peak over the rail,
     // with a low scalloped valance and stripes meeting at the hips.
     if(x>0) {
-      const width=1.83, count=light?12:44;
+      const width=1.83, count=light?12:44, apex=4.1;
+      const hem=k=>[width*(2*k/count-1),-width,2.84-.21*Math.sin(pi*k/count)];
+      const sag=([u,v,h])=>[u/2,v/2,(h+apex)/2-.1];
       for(let i=0;i<4;i++) {
         turn(i*pi/2,x,z);
         const post=width-.056;
-        box(post-.043,post+.043,-post-.043,-post+.043,floor,2.81,timber);
+        // Plate 52: the scallops sag between slim corner posts.
+        // At the corner the pale rail rises into a capped square pier.
+        box(post-.043,post+.043,-post-.043,-post+.043,floor,2.88,bone);
+        box(post-.08,post+.08,-post-.08,-post+.08,floor,1.55,ivory);
+        box(post-.094,post+.094,-post-.094,-post+.094,1.55,1.61,bone,true);
+        ring(post,-post,4,[[1.61,.084],[1.705,.045,ivory]]);
         wall([post-.05,-post],[post+.05,-post]);
         for(let j=0;j<count;j++) {
-          const u=width*(2*j/count-1), v=u+2*width/count;
-          const a=[u,-width,2.84], b=[v,-width,2.84], tip=[0,0,3.68];
+          const a=hem(j), b=hem(j+1), tip=[0,0,apex];
           const tint=j%2?ivory:stripe;
-          face(tint,a,b,tip);
-          face(bone,b,a,tip);
-          face(tint,a,[(u+v)/2,-width,2.73],b);
+          const drop=[(a[0]+b[0])/2,-width,(a[2]+b[2])/2-.105];
+          const c=sag(b),d=sag(a);
+          face(tint,a,b,c,d);
+          face(tint,d,c,b,a);
+          face(tint,d,c,tip);
+          face(tint,c,d,tip);
+          face(tint,a,drop,b);
+          face(tint,b,drop,a);
         }
       }
-      ring(0,0,6,[[3.65,.05],[3.81,.07,oak],[3.92,0,gold]]);
+      ring(0,0,6,[[apex-.05,.039],[apex+.05,.044,oak],[apex+.11,0,bone]]);
       return;
     }
     ring(0,0,6,[[1.23,.033],[3.68,.033,oak],[3.85,0,gold]]);
@@ -664,6 +719,17 @@ export function drawMarineCafe(record,datum,bottom,{light,strip,vertex,stair,dec
     // collision boundary of the terrace.
     setting(2.89,s*2.27,0,{inside:true});
     for(const x of [-3.16,.24,3.64]) setting(x,s*4.68,0,{inside:true});
+  }
+  // The pair under the last turret is set for service. Plain settings
+  // only. The guides describe fish dinners but disagree about the menu.
+  turn();
+  for(const s of signs) {
+    const x=8.87,z=4.51+s*.292;
+    ring(x,z,light?8:14,[[1.23,.086],[1.255,.132,bone],[1.268,.129,ivory],
+      [1.268,.109,bone],[1.248,.084,ivory],[1.248,0,ivory]]);
+    const u=x-s*.203;
+    box(u-.047,u+.047,z-.09,z+.09,1.23,1.248,'#eedac5');
+    if(!light) box(u-.021,u+.021,z-.092,z+.092,1.248,1.254,ivory);
   }
   setting(-8.88,-8.91,0,{shade:true});
   setting(8.96,-8.87,pi/2,{shade:true});

@@ -137,3 +137,33 @@ test('the directory\'s trades dress every kind of window, few of them generic', 
   for (const k of W.SHOW_KINDS) assert.ok(kinds.get(k) > 0, `the directory's trades dress a window as ${k}`);
   assert.ok((kinds.get('general') ?? 0) < trades.length * 0.25, `most trades have their own show (${kinds.get('general')} of ${trades.length} general)`);
 });
+
+test('a corner front far from a stop still turns windows to its side street (T-4626)', async () => {
+  const THREE = await import('three');
+  const { templates, fronts } = read('data/context/1871/kit.json');
+  const materials = new Map(Object.keys(fronts.materials).map((k) => [k, new THREE.MeshStandardMaterial()]));
+  const b = read('data/context/1871.json').buildings.find((x) => x.kit === 'commercial_5' && x.row === 'attached' && x.district === 'central_business');
+  const t = templates.find((x) => x.id === b.kit);
+  const build = (e) => {
+    const r = { id: b.id, t, row: b, e, n: 0, base: 0, w: b.width_m, d: b.depth_m, h: b.eave_m, cos: 1, sin: 0 };
+    const { meshes, census } = F.buildFronts({ rows: [r], rings: { radius_m: { full: 200 }, rings: [{ points: [[0, 0]] }] },
+      fronts, materials, detail: 'full', value: (row, key, fallback) => row[key] ?? fallback });
+    // sash quads that face along the front (a side wall's windows), read off the parts buffer
+    const g = meshes.find((m) => m.userData.part === 'parts').geometry.attributes;
+    const [col, rowOf] = fronts.cells.sash;
+    let sideSash = 0;
+    for (let i = 0; i < g.uv.count; i++) {
+      if (Math.floor(g.uv.getX(i) * 4) === col && Math.floor(g.uv.getY(i) * 4) === rowOf && Math.abs(g.normal.getX(i)) > 0.9) sideSash++;
+    }
+    return { census, sideWindows: sideSash / 4 };
+  };
+  const near = build(20), far = build(F.SIDE_RECESS_M + 50);
+  // standing alone, both of its sides are open
+  assert.equal(near.census.cornerSides, 2);
+  assert.equal(near.census.flatSides, 0, 'near a stop the side windows are recessed openings');
+  assert.equal(far.census.cornerSides, 2);
+  assert.equal(far.census.flatSides, 2, 'past the recess distance both open sides carry windows on the face');
+  assert.ok(far.sideWindows >= 2 * (t.storeys ?? 4), `windows on every storey of both sides (${far.sideWindows})`);
+  assert.ok(far.census.triangles < near.census.triangles * 0.6, `and far cheaper than the recessed openings (${far.census.triangles} against ${near.census.triangles})`);
+  assert.ok(far.census.triangles < 2600, `a far corner front stays light (${far.census.triangles} triangles)`);
+});

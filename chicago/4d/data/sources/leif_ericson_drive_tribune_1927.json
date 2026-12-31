@@ -1,0 +1,21 @@
+{
+  "id": "leif_ericson_drive_tribune_1927",
+  "type": "newspaper",
+  "citation": "Chicago Tribune, 2 February 1927, transcribed in \"The History of Chicago's Famous Lake Shore Drive\", Digital Research Library of Illinois History, 2017.",
+  "date": "1927-02-02",
+  "describes_date": "1927",
+  "repository": "Digital Research Library of Illinois History Journal",
+  "url": "https://drloihjournal.blogspot.com/2017/10/the-history-of-chicagos-famous-lake.html",
+  "locator": "\"Leif Ericson Drive 'It Stays,' Official Says.\"",
+  "tier": 2,
+  "rights_status": "check_required",
+  "rights_note": "Transcription; read for facts only.",
+  "asset_use": "text_only",
+  "verified": true,
+  "what_it_supplies": [
+    "The South Park board named the outer drive from 23rd Street to Jackson Park for Leif Ericson; its superintendent expected it to go on being called the Outer Drive."
+  ],
+  "what_it_does_not_supply": [
+    "When each stretch opened; the article's own later history is secondary."
+  ]
+}

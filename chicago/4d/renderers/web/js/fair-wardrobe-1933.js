@@ -7,8 +7,10 @@ import {summerFace,capOf} from './summer-faces-1933.js';
 
 const tau=Math.PI*2;
 const complexions=[0xc38660,0xe3ac81,0x935736,0xdb9670,0xc98b64,0xf2c8a1,0x73452f,0xe5ab8d,0xb87549,0xd59971];
-const suits=[0x433f39,0xb4a17d,0x343951,0x968578,0x55493d,0x827e71,0x373c40,0x484a50,0x754c3e];
-const dresses=[0x355079,0x9f5147,0x346661,0xe3c595,0x554858,0xa55b69,0x71826c,0x353851,0x7698b2,0x663d31,0xb48841];
+// T-4607: four dark suits, two mid greys and browns, three light summer cloths; the dresses gain the
+// white and the black of the Midway street photograph for a brown and an ochre (VISITORS.md).
+const suits=[0x433f39,0xb4a17d,0x343951,0x968578,0x55493d,0x9a9a94,0x373c40,0x82807a,0xcfc4a8];
+const dresses=[0x355079,0x9f5147,0x346661,0xe3c595,0x554858,0xa55b69,0x71826c,0x353851,0x7698b2,0xf0eadc,0x2b2b30];
 const trims=[0x903330,0xe6cda7,0x394659,0x327573,0x9c6f38,0x6e3147];
 const uniforms={vendor:0xece6d7,waiter:0xfff5df,grounds:0xb4a184,ticket:0x334568,
   operator:0x334564,guide:0xb23a2a,police:0xad3225,usher:0x525e64};
@@ -35,10 +37,13 @@ export function studyLook(record,seed){
   const formal=police||guide||role==='usher'||role==='operator'||role==='ticket';
   const jacket=(!female||police||guide)&&!child&&(formal||role==='waiter'||(visitor&&[0,1,3,5,6,8,10].includes(v)));
   const print=female&&visitor&&v%3===1;
-  const trousers=police||guide||role==='waiter'?coal:role==='vendor'?0x3a4149:cloth;
+  const trousers=police||guide||role==='waiter'?coal:role==='vendor'?0x3a4149:
+    visitor&&jacket&&v===6?0xe7ddd0:cloth; // T-4607: white trousers under a dark jacket
+  // T-4607: the shoes summerClothes cuts, and a woman's tan where it has only near-black.
+  const shoes=role==='grounds'||formal?coal:v%3===0?0x502c26:v%3===1&&visitor?0xe7ddd0:female&&visitor?0x9a7350:0x302829;
   const shirt=role==='grounds'?new T.Color(cloth).lerp(new T.Color(ivory),.32).getHex():
     !female&&visitor&&!jacket?[ivory,0xc8d4dd,bone][v%3]:police?0xc8d4dd:cloth;
-  return {role,sex,child,variant:v,cloth,accent,trousers,shirt,jacket,print,cap:capOf(a)};
+  return {role,sex,child,variant:v,cloth,accent,trousers,shirt,shoes,jacket,print,cap:capOf(a)};
 }
 
 // Retarget the shared anonymous portable actor's actual walk. A dress or

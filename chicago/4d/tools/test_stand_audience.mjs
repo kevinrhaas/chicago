@@ -51,7 +51,7 @@ assert.equal(performanceAt('florida','1933-03-01','13:00'),null);
 const stands=[await wildStand(ground),ballStand(doc,ground),floridaStand(178),wingsStand(wings,ground)];
 const api=standRenderer(pack,stands,ball);
 const dates=['1893-05-07',date,'1933-07-04','1933-07-04'];
-const testTimes=[['14:15','17:00'],['14:37','17:20'],['09:19','21:28'],['10:34','21:40']];
+const testTimes=[['14:45','17:30'],['14:37','17:20'],['09:19','21:28'],['10:34','21:40']];
 for(const [i,s] of api.sections.entries()) {
   const {seats,name}=s.stand;
   const day=dates[i];

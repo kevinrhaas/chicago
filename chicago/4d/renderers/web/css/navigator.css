@@ -192,16 +192,21 @@ html[data-theme="light"] .nav-rail, html[data-skin="worlds-fair"]:not([data-them
 .nav-head:has(.nav-mute) { gap: 8px; padding-right: 14px; }
 .nav-date { flex: none; }
 
-/* ---- the contextual rail (T-2618): slide + glint in, slide out, both 240 ms ---- */
-.nav-app.is-entering { animation: nav-app-in .24s var(--ease-machine, ease) both; }
+/* Keep these times in step with nav-rail.js. A new key comes from the edge
+   that holds the rail. On a phone the rail runs along the bottom. */
+.navigator { --rail-offset: translateX(-8px); --screen-offset: translateX(-4px); }
+@media (max-width: 620px) {
+  .navigator { --rail-offset: translateY(5px); --screen-offset: translateY(3px); }
+}
+.nav-app.is-entering { animation: nav-app-in .24s var(--key-in) both; }
 .nav-app.is-entering::before {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
   background: linear-gradient(115deg, transparent 30%, color-mix(in srgb, var(--accent) 55%, transparent) 50%, transparent 70%);
-  background-size: 260% 100%; animation: nav-glint .24s linear both;
+  background-size: 260% 100%; animation: nav-glint .2s .04s var(--key-in) both;
 }
-.nav-app.is-leaving { animation: nav-app-out .24s var(--ease-machine, ease) both; pointer-events: none; }
-@keyframes nav-app-in { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
-@keyframes nav-app-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(-12px); } }
+.nav-app.is-leaving { animation: nav-app-out var(--key-exit) var(--key-out) both; pointer-events: none; }
+@keyframes nav-app-in { from { opacity: 0; transform: var(--rail-offset); } }
+@keyframes nav-app-out { to { opacity: 0; transform: var(--rail-offset); } }
 @keyframes nav-glint { from { background-position: 100% 0; } to { background-position: 0 0; } }
 /* A lamp-amber dot: an app's own badge (What's new unread on Settings). T-3629: a contextual
    app's first appearance keeps its slide and glint but no dot, so a first visit does not open
@@ -213,27 +218,30 @@ html[data-theme="light"] .nav-rail, html[data-skin="worlds-fair"]:not([data-them
 /* The Confidence view's icon glows while the view is on. */
 .nav-app.is-glowing { color: var(--lamp, #F3A43B); box-shadow: 0 0 12px color-mix(in srgb, var(--lamp, #F3A43B) 45%, transparent); }
 
-/* ---- switching apps: the 160 ms tube warm-up, or a crossfade with reduced motion ---- */
+/* Keep the tube's sweep near the head. The text stays legible and the
+   highlight never travels past the scrollport or changes its scroll height. */
 .nav-screen { position: relative; }
 .nav-screen[hidden] { display: none; }
-.nav-screen.is-warming { animation: nav-warm .16s steps(4, end) both; }
+.nav-screen.is-warming { animation: nav-warm .16s var(--key-in) both; }
 .nav-screen.is-warming::before {
-  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 30%; pointer-events: none;
-  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--accent) 22%, transparent) 60%, transparent);
-  animation: nav-sweep .16s linear both;
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: min(12%, 36px); pointer-events: none;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--accent) 12%, transparent) 60%, transparent);
+  animation: nav-sweep .16s var(--key-in) both;
 }
-.nav-code.is-warming { animation: nav-flicker .16s steps(2, end) both; }
+.nav-code.is-warming { animation: nav-code-in .16s var(--key-in) both; }
 .nav-screen.is-fading { animation: nav-fade .16s ease both; }
-@keyframes nav-warm { 0% { opacity: .2; filter: brightness(1.8); } 60% { opacity: .85; } 100% { opacity: 1; filter: none; } }
-@keyframes nav-sweep { from { transform: translateY(-100%); } to { transform: translateY(340%); } }
-@keyframes nav-flicker { 0%, 50% { opacity: .35; } 100% { opacity: 1; } }
+@keyframes nav-warm { from { opacity: .72; transform: var(--screen-offset); } }
+@keyframes nav-sweep { from { transform: translateY(-50%); } to { transform: translateY(130%); opacity: 0; } }
+@keyframes nav-code-in { from { opacity: .7; } }
 @keyframes nav-fade { from { opacity: 0; } to { opacity: 1; } }
 
 /* Jump (SCR 08). */
 .nav-jump-list { display: grid; gap: 10px; }
+.nav-district { display: flex; flex-direction: column; min-height: 44px; margin-bottom: 10px; color: var(--accent); text-decoration: none; }
+.nav-district span { color: var(--ink-dim); font-size: 14px; }
 a.nav-jump { color: inherit; text-decoration: none; }
-a.nav-jump:hover { border-color: var(--accent); }
-a.nav-jump:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+a.nav-jump:hover, .nav-district:hover { border-color: var(--accent); }
+a.nav-jump:focus-visible, .nav-district:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .nav-recall { display: inline-flex; align-items: center; text-decoration: none; }
 /* T-2655: the era mini-cards — the Observatory's plate, the year, HERE on the one you are
    in — and RECALL, the screen's one signal-red key (it is the only .nav-key here). */
@@ -374,6 +382,9 @@ button.nav-tile:focus-visible { outline: 2px solid var(--accent); outline-offset
     max-width: calc(100vw - 20px);
     transition: width .28s var(--ease-detent, ease);
   }
+  /* Reveal the screen at its reading width so lines don't wrap and unwrap
+     while the 58px rail is expanding. The case clips the unrevealed part. */
+  .navigator[data-detent="open"] .nav-body { width: 398px; }
   .navigator[data-detent="rail"] { width: 58px; }
   .navigator[data-detent="rail"] .nav-head > :not(.nav-lamp):not(.nav-label):not(.nav-dock-year),
   .navigator[data-detent="rail"] .nav-screen { display: none; }
@@ -442,6 +453,9 @@ button.nav-tile:focus-visible { outline: 2px solid var(--accent); outline-offset
   .nav-grip i { display: block; width: 40px; height: 4px; margin: 7px auto 0; border-radius: 2px; background: var(--edge-strong, var(--edge)); }
   .nav-grip:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .nav-head { min-height: 38px; gap: 8px; padding: 0 16px; letter-spacing: .1em; border-bottom-color: transparent; touch-action: none; cursor: grab; }
+  /* T-4819: dragging the sheet across its date shouldn't start a selection.
+     Keep text selection and touch callouts in the reading area. */
+  .nav-head, .nav-grip, .insp-bar { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   .navigator:not([data-detent="dock"]) .nav-head { border-bottom-color: var(--edge); }
   /* T-3571: the mute keys take the screen code's room; the open screen names its app. */
   .nav-head:has(.nav-mute) .nav-code { flex: 1 1 0; visibility: hidden; }
@@ -1162,3 +1176,42 @@ body:has(#hud[hidden]) .skip-link, body:has(#hud[inert]) .skip-link { display: n
    sits above each roam's name on the landing card, Home and Roam. */
 .roam-chapter { display: block; font: var(--label-weight, 400) 10px/1.4 var(--font-label, var(--font-mono, ui-monospace, monospace));
   letter-spacing: .16em; text-transform: uppercase; color: var(--accent); margin-bottom: 2px; }
+
+/* Guide: browse the same credited pictures as Inspect without losing the current visit. */
+.source-browser { margin-top: 12px; }
+.source-controls, .source-entry, .source-list { display: grid; gap: 8px; min-width: 0; }
+.source-controls { margin: 10px 0; grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr)); }
+.source-controls input { grid-column: 1 / -1; }
+.source-controls > * { width: 100%; min-width: 0; min-height: 44px; color: var(--ink);
+  font: inherit; background: var(--panel, Canvas); border: 1px solid var(--edge); border-radius: 6px; padding: 6px; }
+.source-entry { grid-template-columns: minmax(0, 1fr); padding: 12px 0; border-top: 1px solid var(--edge); overflow-wrap: anywhere; }
+.source-entry a { color: inherit; display: flex; align-items: center; min-height: 44px; }
+.source-thumb { background: transparent; color: inherit; cursor: zoom-in; padding: 0; border: 0; min-height: 44px; }
+.source-thumb img { display: block; width: 100%; height: 142px; object-fit: contain; }
+.source-browser [hidden] { display: none; }
+.source-browser :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Guide highlights and side-by-side source reading within a narrow rail. */
+.visit-guide { overflow-wrap: anywhere; }
+.visit-actions, .visit-plates, .visit-plate { display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; }
+.visit-plate { padding-block: 10px; border-block-end: 1px solid var(--edge); }
+.visit-plate img { display: block; width: 100%; max-height: 170px; object-fit: contain; margin-bottom: 6px; }
+.visit-guide .setting-button { white-space: normal; min-height: 44px; height: auto; }
+.visit-guide fieldset { margin: 12px 0; min-width: 0; border: 1px solid var(--edge); }
+.visit-guide label { display: flex; gap: 8px; align-items: center; min-height: 44px; }
+.visit-guide textarea { width: 100%; box-sizing: border-box; font: inherit; color: inherit; background: transparent; padding: 8px; }
+.visit-guide [hidden] { display: none; }
+.visit-guide a { display: flex; min-height: 44px; align-items: center; color: inherit; }
+.visit-intro { margin: 8px 14px; }
+
+.visit-plan-body, .visit-preview, .visit-guide .visit-plan label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  margin: 6px 0;
+}
+.visit-plan summary { padding-block: 12px; }
+.visit-plan select { min-height: 44px; width: 100%; font: inherit; }
+.visit-plan [aria-current="true"] { font-weight: bold; text-decoration: underline; }
+.visit-plan-body p { margin: 0 0 6px; }
+.visit-plan-body p:empty { display: none; }

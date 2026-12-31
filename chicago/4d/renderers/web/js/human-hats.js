@@ -11,6 +11,8 @@
  *   round   a felt round hat: crown height, taper, brim width, the brim's roll at the sides and
  *           its droop before and behind are his own (a tall-crowned town hat, a low-crowned
  *           wide-brimmed country one, an old soft one gone down at the front);
+ *   sombrero  the round hat with a brim up to 24 cm: the vaquero's felt hat of the 1893 Wild
+ *           West (T-4633);
  *   straw   the same lathe, low in the crown and wide, in straw with a dark band (Lambert's
  *           summer straw of Lower Canada, Wau-Bun's mitiff of 1830, the settler reading's
  *           "wide-brimmed felt or straw hat");
@@ -111,7 +113,8 @@ export function hatSpec(hat) {
   if (!hat || typeof hat !== 'object') return null;
   // T-3830: `fire`, a fireman's leather helmet: a high rounded crown, a short brim before and a
   // long one falling behind over the neck (the "eagle" helmet of the American departments).
-  const kind = ['round', 'straw', 'knit', 'cap', 'fire', ...LADY_HATS].includes(hat.kind) ? hat.kind : null;
+  // T-4633: `sombrero`, the vaquero's felt hat: a round hat with a brim up to twice as wide.
+  const kind = ['round', 'straw', 'knit', 'cap', 'fire', 'sombrero', ...LADY_HATS].includes(hat.kind) ? hat.kind : null;
   if (!kind || !Array.isArray(hat.rgb) || hat.rgb.length !== 3) return null;
   const clamp = (v, lo, hi, d) => (Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d);
   const lady = LADY_HATS.includes(kind);
@@ -119,7 +122,7 @@ export function hatSpec(hat) {
     kind, rgb: hat.rgb, band: Array.isArray(hat.band) && hat.band.length === 3 ? hat.band : null,
     crown: lady ? clamp(hat.crown_m, .03, .12, { picture: .065, sailor: .07, toque: .085 }[kind]) : kind === 'cap' ? clamp(hat.crown_m, .03, .08, .042) : clamp(hat.crown_m, .04, .19, kind === 'straw' ? .085 : kind === 'fire' ? .12 : .13),
     // A fire helmet's `brim` is its tail, the longest of it, behind (FIRE_FRONT of it before).
-    brim: kind === 'toque' ? 0 : lady ? clamp(hat.brim_m, .03, .17, kind === 'sailor' ? .065 : .12) : kind === 'cap' ? clamp(hat.brim_m, .03, .07, .05) : kind === 'fire' ? clamp(hat.brim_m, .08, .2, .15) : clamp(hat.brim_m, 0, .13, kind === 'straw' ? .085 : .06),
+    brim: kind === 'toque' ? 0 : lady ? clamp(hat.brim_m, .03, .17, kind === 'sailor' ? .065 : .12) : kind === 'cap' ? clamp(hat.brim_m, .03, .07, .05) : kind === 'fire' ? clamp(hat.brim_m, .08, .2, .15) : kind === 'sombrero' ? clamp(hat.brim_m, .14, .24, .19) : clamp(hat.brim_m, 0, .13, kind === 'straw' ? .085 : .06),
     taper: clamp(hat.taper, .78, 1.12, kind === 'sailor' ? 1 : kind === 'fire' ? .92 : .94),
     // A flat cap's crown: how far its top is drawn forward over the peak, and how full it is.
     pull: kind === 'cap' ? clamp(hat.pull_m, 0, .05, .035) : 0,
@@ -421,7 +424,7 @@ function trimming(spec, { ring0, bandY, cz, H, f, seg }) {
 }
 
 /** The finish of each kind's material: felt is matte, straw a little glossier. */
-const FINISH = { round: .9, straw: .72, knit: .97, cap: .95, fire: .42, picture: .8, sailor: .7, toque: .55 };
+const FINISH = { round: .9, sombrero: .9, straw: .72, knit: .97, cap: .95, fire: .42, picture: .8, sailor: .7, toque: .55 };
 
 /**
  * Put `hat` (a dress record's spec) on the figure at `root`. Returns { mesh, materials } or null

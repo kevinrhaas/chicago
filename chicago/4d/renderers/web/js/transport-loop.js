@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 /** A rear-axle circle, measured in local ENU metres. No renderer or input ownership. */
 import { driveLimits, easeControls, easeReverse, bicycleStep, sampleOf, wheelArcRatios, pursuitSteering,
-  trackingSteering, routeError, refineRouteDistance, refusalWord, bestRejoinDistance, rejoinCost, easeToward, DRIVE_GEARS_M_S } from './team-drive.js';
+  trackingSteering, routeError, refineRouteDistance, refusalWord, bestRejoinDistance, rejoinCost, easeToward, DRIVE_GEARS_M_S, REINS_GEARS_M_S, REINS_STEP_M } from './team-drive.js';
 // (routeDistanceNear is defined below and used by branchAt.)
 const TAU = 2 * Math.PI;
 /** T-3557: the most an admitted carriage drive's kerb ramp may tip the coach's wheels apart, metres. */
@@ -572,6 +572,8 @@ export function createTransportLoop({
     if (path) path.done = true;
     try { done?.(); } catch { /* the caller's own */ }
   };
+  /** Steering tried when the way ahead is refused at more than a walk (rad): the least turn off it first. */
+  const ALONG_RAD = [2, -2, 6, -6, 14, -14, 26, -26].map(d => d * DEG);
   const driveFrame = dt => {
     if (mode === 'parked') return 0;
     // The input given before this frame drives this frame, however long it is: aged first, a
@@ -581,7 +583,7 @@ export function createTransportLoop({
     if (mode === 'returning' && !visible && rejoin(true)) return 0;
     let remaining = Math.min(dt, .25), travelled = 0;
     while (remaining > 1e-10 && mode !== 'route' && mode !== 'parked') {
-      const tick = Math.min(remaining, .05); remaining -= tick;
+      const tick = Math.min(remaining, .05, REINS_STEP_M / Math.max(Math.abs(speed), 1e-6)); remaining -= tick;
       if (mode === 'backing') {
         const moved = backTick(tick);
         travelled += moved;
@@ -628,7 +630,20 @@ export function createTransportLoop({
       }
       speed = eased.speed;
       if (mode === 'reins' && speed === 0 && !reversing && !(input.throttle > 0)) blocked = null;
-      const moved = driveTick(tick, eased.steering, speed * tick);
+      const pace = speed;
+      let moved = driveTick(tick, eased.steering, speed * tick);
+      // Kevin, 2026-12-25: urged past a walk and brushing a kerb or a wall, the team is turned along it,
+      // a little slowed, not stopped dead ("is there something wyou can add to help avoid getting stuck")
+      if (moved === 0 && mode === 'reins' && pace > limits.max_m_s && blocked !== 'someone in the way') {
+        const why = blocked;
+        for (const off of ALONG_RAD) {
+          const turned = Math.max(-limits.steer_max_rad, Math.min(limits.steer_max_rad, off));
+          speed = pace * .97;
+          moved = driveTick(tick, turned, speed * tick);
+          if (moved) break;
+        }
+        if (!moved) blocked = why;
+      }
       travelled += Math.abs(moved);
       if (mode === 'path' && moved !== 0) trace.push({ rear: { ...rear }, steering });
       if (mode === 'returning') {
@@ -789,7 +804,7 @@ export function createTransportLoop({
       if (disposed || mode !== 'reins') return false;
       control = { throttle: Number.isFinite(throttle) ? Math.max(-1, Math.min(1, throttle)) : 0,
         steer: Number.isFinite(steer) ? Math.max(-1, Math.min(1, steer)) : 0,
-        gear: Number.isFinite(gear) ? Math.max(0, Math.min(3, Math.round(gear))) : 0 };
+        gear: Number.isFinite(gear) ? Math.max(0, Math.min(REINS_GEARS_M_S.length - 1, Math.round(gear))) : 0 };
       inputAge = 0;
       return true;
     },
@@ -1051,6 +1066,33 @@ function yieldRouteTask() {
   return typeof scheduler?.yield === 'function'
     ? scheduler.yield()
     : new Promise(resolve => setTimeout(resolve, 0));
+}
+
+/**
+ * T-4325. On Prairie Avenue many 128-sample checks can chain through
+ * scheduler.yield() before a single paint. Keep that yield and its initial
+ * deferral, but let a frame through after two milliseconds across chunks.
+ * A tab hidden while waiting must still be able to cancel or finish.
+ */
+export function pacedRouteYield() {
+  if (typeof requestAnimationFrame !== 'function' || typeof document === 'undefined') return undefined;
+  let deadline;
+  return async () => {
+    if (deadline !== undefined && performance.now() >= deadline) {
+      if (!document.hidden) await new Promise(resolve => {
+        const frame = requestAnimationFrame(resume);
+        function resume() {
+          cancelAnimationFrame(frame);
+          document.removeEventListener('visibilitychange', resume);
+          resolve();
+        }
+        document.addEventListener('visibilitychange', resume);
+      });
+      deadline = undefined;
+    }
+    await yieldRouteTask();
+    deadline ??= performance.now() + 2;
+  };
 }
 
 /** Cooperative version for an already entered town. It yields BEFORE the first

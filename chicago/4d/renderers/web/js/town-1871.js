@@ -133,17 +133,25 @@ function pointsAt(h, key) {
     return [r2(row.a[0] + row.ue * q + ne * across), r2(row.a[1] + row.un * q + nn * across)];
   };
   const width = row.half * 2;
+  // T-4322 (People H37, round 13): a walk `want` m on from `t` that would run past the walk's end
+  // ends somewhere in the room there is (`k`: its own draw, over the further half of that room),
+  // not at the very end: clamped to the end, everyone whose walk ran past it ended at one spot by
+  // the corner (two at one newspaper corner 0.73 m apart; 338 work walks' ends within 0.6 m).
+  const reach = (t, dir, want, k) => {
+    const room = dir > 0 ? row.length - .5 - t : t - .5;
+    return t + dir * (want <= room ? want : Math.max(0, room) * (.5 + .5 * u(k)));
+  };
   // Before the door: within a few steps of it, on the house half of the walk.
   const f = along + (u('f') - .5) * 5;
   const front = [...at(f, row.half * (.15 + .5 * u('fx'))), outward];
   const dir = u('fd') < .5 ? -1 : 1;
-  const frontEnd = at(f + dir * (6 + 12 * u('fe')), row.half * (.1 + .5 * u('fy')));
+  const frontEnd = at(reach(f, dir, 6 + 12 * u('fe'), 'fr'), row.half * (.1 + .5 * u('fy')));
   // A stretch of the walk to stroll, on either half of it, either way.
   const sAt = along + (u('s') - .5) * 40;
   const sDir = (sAt + 60 > row.length) ? -1 : (sAt - 60 < 0) ? 1 : (u('sd') < .5 ? -1 : 1);
   const sx = (u('sx') - .5) * Math.max(.2, width - .9);
   const stroll = [...at(sAt, sx), r2(bearing(row.ue * sDir, row.un * sDir))];
-  const strollEnd = at(sAt + sDir * (35 + 70 * u('se')), sx + (u('sy') - .5) * .4);
+  const strollEnd = at(reach(sAt, sDir, 35 + 70 * u('se'), 'sr'), sx + (u('sy') - .5) * .4);
   return { front, front_end: frontEnd, stroll, stroll_end: strollEnd };
 }
 

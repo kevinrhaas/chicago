@@ -200,6 +200,17 @@ every_part() { local _CHECK_EVERY_PART=1; "$@"; }
 # Started first, it runs beside the rest of the pool instead of after most of it.
 starts_first() { local _CHECK_STARTS_FIRST=1; "$@"; }
 
+# Declared through this, a step does not hold up a barrier. It starts first in the pool it
+# is declared in, keeps one of the CHECK_JOBS places for as long as it runs, and is waited
+# for, printed and judged in the last pool, ahead of that pool's own steps. It is for a
+# step longer than everything that follows the publish in its part, and ONLY for one that
+# neither reads what a later barrier waits for nor writes anything a step reads: at the
+# publish barrier that means it opens nothing under site/, and the publish writes nothing
+# it opens. (2026-12-26: a part paid for its first pool, then the publish, then the 1871
+# town re-derive, one after another, and passed 1200 s with nothing red.) With CHECK_JOBS=1
+# it runs where it is declared, like any other step.
+spans_barriers() { local _CHECK_SPANS=1; "$@"; }
+
 # Called once for every step and self-test DECLARED, whichever part runs it, so the
 # ordinals (and therefore the partition) do not depend on which part is asking.
 _check_in_part() {
@@ -220,6 +231,10 @@ _CHECK_Q_KIND=()
 _CHECK_Q_LABEL=()
 _CHECK_Q_CMD=()
 _CHECK_Q_FIRST=()
+_CHECK_Q_SPANS=()
+_CHECK_Q_BASE=()   # where a started step's files are, as "<dir>/<n>"; empty until it starts
+_CHECK_Q_PID=()
+_CHECK_Q_DONE=()   # printed and judged
 
 # A queued step is stored as a %q-quoted string and re-run with `eval`. The quoting is
 # produced here rather than parsed from anywhere, so it round-trips whatever a caller
@@ -230,48 +245,75 @@ _check_enqueue() {
   _CHECK_Q_LABEL+=("$label")
   _CHECK_Q_CMD+=("$(printf '%q ' "$@")")
   _CHECK_Q_FIRST+=("${_CHECK_STARTS_FIRST:-0}")
+  _CHECK_Q_SPANS+=("${_CHECK_SPANS:-0}")
+  _CHECK_Q_BASE+=(""); _CHECK_Q_PID+=(""); _CHECK_Q_DONE+=(0)
 }
 
 # One queued step, in its own process: everything it prints goes to its own file, and
 # its status to another. A self-test's transcript is tagged here, exactly as the
 # serial path tags it, so the two produce the same bytes.
 _check_worker() {
-  local i="$1" dir="$2"
+  local i="$1" base="$2"
   local kind="${_CHECK_Q_KIND[$i]}" cmd="${_CHECK_Q_CMD[$i]}"
   local t0; t0=$(_check_now)
+  printf '%s' "$t0" > "$base.start"
   if [ "$kind" = selftest ]; then
-    eval "$cmd" > "$dir/$i.raw" 2>&1
+    eval "$cmd" > "$base.raw" 2>&1
     local rc=$?
-    sed "s@^@${CHECK_SELFTEST_TAG}@" < "$dir/$i.raw" > "$dir/$i.out"
-    rm -f "$dir/$i.raw"
+    sed "s@^@${CHECK_SELFTEST_TAG}@" < "$base.raw" > "$base.out"
+    rm -f "$base.raw"
   else
-    eval "$cmd" > "$dir/$i.out" 2>&1
+    eval "$cmd" > "$base.out" 2>&1
     local rc=$?
   fi
-  printf '%s' "$rc" > "$dir/$i.rc"
-  _check_time "$t0" "$(_check_now)" "$kind" "${_CHECK_Q_LABEL[$i]}" "$cmd"
+  local t1; t1=$(_check_now)
+  printf '%s\n' "$(( (t1 - t0) / 1000000000 ))" > "$base.sec"
+  printf '%s' "$rc" > "$base.rc"
+  _check_time "$t0" "$t1" "$kind" "${_CHECK_Q_LABEL[$i]}" "$cmd"
 }
 
 # Run everything queued, then print it in declaration order. Called at a barrier and
 # by check_summary; queueing nothing makes it a no-op, so the serial path never
-# reaches the pool at all.
-check_flush() {
-  local n="${#_CHECK_Q_LABEL[@]}"
+# reaches the pool at all. Only check_summary's call is `last`: at any other, a step
+# declared through `spans_barriers` is started and then carried, still running, to the
+# head of the next pool.
+check_flush() { # [last]
+  local n="${#_CHECK_Q_LABEL[@]}" last="${1:-}"
   [ "$n" -eq 0 ] && return 0
-  local dir; dir="$(mktemp -d)"
-  local i running=0 order=()
+  [ -n "$_CHECK_DIR" ] || _CHECK_DIR="$(mktemp -d)"
+  local i base first live order=() pids=()
+  for ((i = 0; i < n; i++)); do
+    # One with a PID was carried here, running, and needs no second start.
+    [ -z "${_CHECK_Q_PID[$i]}" ] && [ "${_CHECK_Q_SPANS[$i]}" = 1 ] && order+=("$i")
+  done
   # `starts_first` steps are launched ahead of the rest; the print loop below still
   # walks 0..n-1, so the transcript is in declared order whatever the launch order.
-  for ((i = 0; i < n; i++)); do [ "${_CHECK_Q_FIRST[$i]:-0}" = 1 ] && order+=("$i"); done
-  for ((i = 0; i < n; i++)); do [ "${_CHECK_Q_FIRST[$i]:-0}" = 1 ] || order+=("$i"); done
-  for i in "${order[@]}"; do
-    _check_worker "$i" "$dir" &
-    running=$((running + 1))
-    if [ "$running" -ge "$CHECK_JOBS" ]; then wait -n 2>/dev/null || wait; running=$((running - 1)); fi
+  for first in 1 0; do
+    for ((i = 0; i < n; i++)); do
+      [ "${_CHECK_Q_SPANS[$i]}" = 1 ] || [ "${_CHECK_Q_FIRST[$i]}" != "$first" ] || order+=("$i")
+    done
   done
-  wait
+  for i in "${order[@]}"; do
+    _CHECK_SERIAL=$((_CHECK_SERIAL + 1))
+    _CHECK_Q_BASE[$i]="$_CHECK_DIR/$_CHECK_SERIAL"
+    _check_worker "$i" "${_CHECK_Q_BASE[$i]}" &
+    _CHECK_Q_PID[$i]=$!
+    [ "${_CHECK_Q_SPANS[$i]}" = 1 ] || pids+=("$!")
+    # The places in use are COUNTED each time, never kept as a tally. `wait -n` passes over
+    # a step that ended before it was called, so when two ended together a tally went one
+    # too high for good, and the pool ran on with a place short (seen 2026-12-26 on a busy
+    # machine: two steps meant to run side by side ran one after the other).
+    while live=($(jobs -rp)); [ "${#live[@]}" -ge "$CHECK_JOBS" ]; do
+      wait -n 2>/dev/null || wait "${live[0]}" 2>/dev/null
+    done
+  done
+  if [ "$last" = last ]; then wait
+  elif [ "${#pids[@]}" -gt 0 ]; then wait "${pids[@]}" 2>/dev/null; fi
+  local carry=()
   for ((i = 0; i < n; i++)); do
+    if [ "$last" != last ] && [ "${_CHECK_Q_SPANS[$i]}" = 1 ]; then carry+=("$i"); continue; fi
     local label="${_CHECK_Q_LABEL[$i]}" kind="${_CHECK_Q_KIND[$i]}"
+    base="${_CHECK_Q_BASE[$i]}"
     CHECK_STEPS=$((CHECK_STEPS + 1))
     if [ "$kind" = selftest ]; then
       CHECK_SELFTESTS=$((CHECK_SELFTESTS + 1))
@@ -279,7 +321,9 @@ check_flush() {
     else
       printf '\n\033[1m== %s\033[0m\n' "$label"
     fi
-    if [ "$(cat "$dir/$i.rc" 2>/dev/null || echo 1)" -ne 0 ]; then
+    local sec=0; read -r sec 2>/dev/null < "$base.sec" || sec=0
+    [ "$sec" -ge "$CHECK_SLOW_S" ] && CHECK_SLOW+=("$sec	$label")
+    if [ "$(cat "$base.rc" 2>/dev/null || echo 1)" -ne 0 ]; then
       # A POOLED FAILURE IS NOT YET A FAILURE. T-1336: some steps mutate the working
       # tree and put it back — a self-test that breaks a live file to prove a check
       # fires is the whole pattern, and read_census_1830.py's is the one that caught
@@ -297,15 +341,18 @@ check_flush() {
       # into folklore about a flaky gate; this makes it a line of output with the
       # step's name in it, so the offender can be found and marked.
       local _rr_out _rr_rc
-      _rr_out="$dir/$i.retry"
+      # Run as the pool runs it, in a process of its own that this shell waits on: a
+      # TERM is then answered at once, and into the log rather than this step's file.
+      _rr_out="$base.retry"
+      _check_now > "$base.again"
       if [ "$kind" = selftest ]; then
-        eval "${_CHECK_Q_CMD[$i]}" > "$_rr_out.raw" 2>&1
-        _rr_rc=$?
+        eval "${_CHECK_Q_CMD[$i]}" > "$_rr_out.raw" 2>&1 &
+        wait $!; _rr_rc=$?
         sed "s@^@${CHECK_SELFTEST_TAG}@" < "$_rr_out.raw" > "$_rr_out"
         rm -f "$_rr_out.raw"
       else
-        eval "${_CHECK_Q_CMD[$i]}" > "$_rr_out" 2>&1
-        _rr_rc=$?
+        eval "${_CHECK_Q_CMD[$i]}" > "$_rr_out" 2>&1 &
+        wait $!; _rr_rc=$?
       fi
       if [ "$_rr_rc" -eq 0 ]; then
         CHECK_RACED_LABELS+=("$label")
@@ -317,13 +364,83 @@ check_flush() {
       fi
       rm -f "$_rr_out"
     else
-      [ -s "$dir/$i.out" ] && cat "$dir/$i.out"
+      [ -s "$base.out" ] && cat "$base.out"
     fi
+    _CHECK_Q_DONE[$i]=1
   done
-  rm -rf "$dir"
-  _CHECK_Q_KIND=(); _CHECK_Q_LABEL=(); _CHECK_Q_CMD=(); _CHECK_Q_FIRST=()
+  # What is left is the carried steps, in the order they were declared.
+  local kinds=() labels=() cmds=() firsts=() spans=() bases=() procs=() dones=()
+  for i in "${carry[@]}"; do
+    kinds+=("${_CHECK_Q_KIND[$i]}"); labels+=("${_CHECK_Q_LABEL[$i]}"); cmds+=("${_CHECK_Q_CMD[$i]}")
+    firsts+=(0); spans+=(1); bases+=("${_CHECK_Q_BASE[$i]}"); procs+=("${_CHECK_Q_PID[$i]}"); dones+=(0)
+  done
+  _CHECK_Q_KIND=("${kinds[@]}"); _CHECK_Q_LABEL=("${labels[@]}"); _CHECK_Q_CMD=("${cmds[@]}")
+  _CHECK_Q_FIRST=("${firsts[@]}"); _CHECK_Q_SPANS=("${spans[@]}")
+  _CHECK_Q_BASE=("${bases[@]}"); _CHECK_Q_PID=("${procs[@]}"); _CHECK_Q_DONE=("${dones[@]}")
+  if [ "${#carry[@]}" -eq 0 ]; then rm -rf "$_CHECK_DIR"; _CHECK_DIR=""; fi
   return 0
 }
+
+# ---------------------------------------------------------------------------
+# A STOPPED GATE SAYS WHAT IT WAS DOING. The pool prints in declared order, after every
+# step in it has finished, so a gate stopped by its time limit printed nothing at all
+# about the pool it was stopped in: on 2026-12-25 two batches' parts ended on exit 124
+# after fifteen silent minutes. One of them was a stale 1871 input, already red, whose
+# slow check was being run a second time alone (T-1336, above) when the limit came. It
+# read as a slow runner and cost hours.
+#
+# So `timeout`'s TERM (and a Ctrl-C) prints, from the files the workers leave behind:
+# what had already failed, with the end of what it said; what was still running and for
+# how long; and how many steps had not started. It is never a pass: the exit is 143, and
+# `timeout` reports its own 124 as before. It must be quick, because a KILL follows five
+# seconds after the TERM in CI, so it only reads those files.
+_CHECK_DIR=""
+_CHECK_SERIAL=0
+
+_check_stopped() {
+  # Ignored, not reset: `timeout` signals its child and then the whole group, so a second
+  # TERM is on its way, and it must not end this report or the commands it reads with.
+  trap '' TERM INT
+  local now; now=$(_check_now)
+  local part=""; [ "$_CHECK_PART_N" -gt 1 ] && part="part $_CHECK_PART_K/$_CHECK_PART_N: "
+  local label i rc base waiting=0 red=() running=()
+  for ((i = 0; i < ${#_CHECK_Q_LABEL[@]}; i++)); do
+    [ "${_CHECK_Q_DONE[$i]}" = 1 ] && continue
+    base="${_CHECK_Q_BASE[$i]}"
+    if [ -z "$base" ] || [ ! -e "$base.start" ]; then waiting=$((waiting + 1)); continue; fi
+    rc="$(cat "$base.rc" 2>/dev/null)"
+    # A step the same signal killed is one that was running, not one that failed.
+    case "$rc" in ''|130|143) running+=("$i") ;; 0) ;; *) red+=("$i") ;; esac
+  done
+  printf '\n\033[31mCHECK STOPPED\033[0m — %sstopped before its verdict, by a time limit or by hand.\n' "$part"
+  if [ "$((${#CHECK_FAILED_LABELS[@]} + ${#red[@]}))" -gt 0 ]; then
+    printf '  ALREADY RED, so this is a failure to fix and not only a slow run:\n'
+    for label in "${CHECK_FAILED_LABELS[@]}"; do printf '  \033[31m*\033[0m %s\n' "$label"; done
+    for i in "${red[@]}"; do
+      base="${_CHECK_Q_BASE[$i]}"
+      if [ -e "$base.again" ]; then
+        printf '  \033[31m*\033[0m %s\n      (failed in the pool; %d s into its second run, alone)\n' \
+          "${_CHECK_Q_LABEL[$i]}" "$(( (now - $(cat "$base.again")) / 1000000000 ))"
+      else
+        printf '  \033[31m*\033[0m %s\n      (failed in the pool; not yet run again alone)\n' "${_CHECK_Q_LABEL[$i]}"
+      fi
+      tail -n 12 "$base.out" 2>/dev/null | cut -c1-400 | sed 's@^@        @'
+    done
+  fi
+  if [ "${#running[@]}" -gt 0 ]; then
+    printf '  STILL RUNNING:\n'
+    for i in "${running[@]}"; do
+      printf '  \033[33m~\033[0m %s\n      (for %d s: %s)\n' "${_CHECK_Q_LABEL[$i]}" \
+        "$(( (now - $(cat "${_CHECK_Q_BASE[$i]}.start")) / 1000000000 ))" "${_CHECK_Q_CMD[$i]}"
+    done
+  elif [ "$CHECK_JOBS" -le 1 ]; then
+    printf '  The step named last above was running.\n'
+  fi
+  printf '  %d more step(s) of this pool had not started. Nothing here is a pass.\n' "$waiting"
+  [ -n "$_CHECK_DIR" ] && rm -rf "$_CHECK_DIR"
+  exit 143
+}
+trap _check_stopped TERM INT
 
 CHECK_FAILED=0
 CHECK_STEPS=0
@@ -332,6 +449,20 @@ CHECK_FAILED_LABELS=()
 # Steps that went red in the pool and green alone (T-1336). Not failures, and not
 # nothing: each one is a step that shares state with a neighbour.
 CHECK_RACED_LABELS=()
+
+# The pooled steps that took CHECK_SLOW_S seconds or more, as "<seconds><tab><label>". A
+# part's wall time is set by its few longest steps far more than by how many it has, so
+# the summary names them, on a pass too: the next one to outgrow the limit is then read
+# off any log instead of measured again.
+CHECK_SLOW_S="${CHECK_SLOW_S:-60}"
+CHECK_SLOW=()
+
+_check_report_slow() {
+  [ "${#CHECK_SLOW[@]}" -eq 0 ] && return 0
+  printf 'Slowest steps (%s s or more, run beside others):\n' "$CHECK_SLOW_S"
+  printf '%s\n' "${CHECK_SLOW[@]}" | sort -rn | sed -n '1,10p' | awk -F'\t' '{ printf "  %5d s  %s\n", $1, $2 }'
+  printf '\n'
+}
 
 step() {
   local label="$1"; shift
@@ -405,9 +536,10 @@ _check_report_races() {
 # still above it; on a failure it lists the steps that failed and nothing else, so
 # the answer to "what is red?" is at the bottom of the log where the reader already is.
 check_summary() {
-  check_flush
+  check_flush last
   printf '\n'
   _check_report_races
+  _check_report_slow
   if [ "$CHECK_FAILED" -eq 0 ]; then
     if [ "$_CHECK_PART_N" -gt 1 ]; then
       printf '\033[32mCHECK PASS\033[0m — part %d/%d: %d steps, none red.\n' \

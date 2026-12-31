@@ -458,6 +458,11 @@ def deal_place(sid: str, refused: list) -> dict | None:
                 if s < 0.4:
                     break
                 off = 0.45 + col * 0.62 if kind == "barrel" else 0.5
+                # T-4789. The factory stack's fieldstone pier stands 0.78 m
+                # beyond this wall. Keep the whole row straight, with 0.16 m
+                # clear behind each 0.72 m deep case (L-t3458-yard-goods-1812).
+                if kind == "crate" and sid == "first_fort_outer_factory":
+                    off = 1.30
                 c = fr.enu(u + au * s + ou * off, v + av * s + ov * off)
                 pts = box(c, along, out, half, 0.3 if kind == "barrel" else 0.38)
                 if refusal(pts, sid, placed) is not None:

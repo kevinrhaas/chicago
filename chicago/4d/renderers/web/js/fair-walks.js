@@ -4,6 +4,7 @@ import { pavingData } from './paving-data.js';
 import { finish1893 } from './fair-paving-1893.js';
 import { closeWalkEdge } from './fair-curbs.js';
 import * as THREE from 'three';
+import {nearRange} from './reach-1933.js';
 import { applySurface1933, ASPHALT, CONCRETE, GRAVEL, CLAY } from './ground-materials-1933.js';
 
 const palette = {
@@ -81,6 +82,11 @@ function finish1933(finish, light, material) {
 
 /** How far the fair's walks are laid above the ground they follow (their top, where feet and wheels go). */
 export const WALK_LIFT = 0.082;
+/** How hard the walks are pulled toward the eye in the depth buffer (T-4719). A layer laid ON a walk, or
+ *  on a band the walks also cover, takes at least this: two layers a centimetre apart are drawn in height
+ *  order only near the eye, and from about 8 m on (a centimetre and a factor of 2, on an iPad) the one
+ *  pulled forward harder wins, so a weaker upper layer shows only in a band at the walker's feet. */
+export const WALK_DEPTH_OFFSET = Object.freeze({ factor: -2, units: -2 });
 
 export function fairWalks(doc, ground, confidence, detail) {
   const year = doc.date.slice(0,4);
@@ -110,7 +116,7 @@ export function fairWalks(doc, ground, confidence, detail) {
     geometry.setIndex(indices);
     const material = new THREE.MeshStandardMaterial({
       color:palette[year][finish], roughness:1, vertexColors:finish==='edging',
-      polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2
+      polygonOffset:true, polygonOffsetFactor:WALK_DEPTH_OFFSET.factor, polygonOffsetUnits:WALK_DEPTH_OFFSET.units
     });
     if (year === '1893') finish1893(finish, detail === 'light', material);
     else finish1933(finish, detail === 'light', material);
@@ -120,6 +126,8 @@ export function fairWalks(doc, ground, confidence, detail) {
     const mesh = new THREE.Mesh(geometry, material);
     mesh.receiveShadow = true;
     mesh.name = 'context:fair:walk:' + finish;
+    // T-4609: the brick edging, 30 cm wide, in 60,000 triangles from Adler to 39th Street.
+    if (year === '1933' && finish === 'edging') nearRange(mesh, detail === 'light' ? 300 : 520, { perAltitude: 6 });
     return mesh;
   });
 }

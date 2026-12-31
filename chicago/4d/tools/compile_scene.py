@@ -1597,6 +1597,9 @@ def compile_people(scene_id: str, outdir: Path) -> int:
                 "cohort_row": tr.get("cohort_row"),
                 "sleeping_class": tr.get("sleeping_class"),
                 "sleeping_place": tr.get("sleeping_place"),
+                # T-1407: a hand's vessel or works, by id and as the card says it.
+                **({"belongs_to": tr["belongs_to"], "belongs_to_name": tr["belongs_to_name"],
+                    "post": tr["post"]} if tr.get("belongs_to") else {}),
                 "point_adopted": tr.get("point_adopted"),
                 "point_reading": tr.get("point_reading"),
                 "lodged_at_kind": lodged.get("kind"),
@@ -1920,7 +1923,7 @@ def compile_people(scene_id: str, outdir: Path) -> int:
                 for k in sorted({r["transient"]["household_kind"] for r in transients})},
             "transient_by_sleeping_class": {
                 c: sum(1 for r in transients if r["transient"]["sleeping_class"] == c)
-                for c in sorted({r["transient"]["sleeping_class"] for r in transients})},
+                for c in sorted({r["transient"]["sleeping_class"] for r in transients} - {None})},
         },
         "vocabulary": {
             "occupations": [{"value": k, "count": v} for k, v in occupations.items()],

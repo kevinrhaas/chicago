@@ -26,10 +26,16 @@
 //     it has one (no empty fist); the carrier's basket handle stays in the hand (within
 //     HAND_REACH_M of the hand bone) and the basket above the ground in every frame it is whole.
 //
-// What this cannot show: pixels. The middle body's discard (vCrowdGone) is read from the shader
-// source, not drawn; the far card is one picture per body and still shows the basket for every
-// errand figure past MID's far edge (about three pixels at 110 m on a 1280-pixel screen); and how
-// the maid's arm hangs without the basket is the walk clip's (baked into the asset), not checked.
+//  D. The far card (T-4317 H32 review 2026-12-24, "the far card still shows the basket"): a card
+//     was one picture a body, so past MID's far edge every errand figure carried the basket. A
+//     dress that leaves slots out now draws its card from a row of its own, baked with exactly
+//     those slots discarded (bake material uGone): the maid's card row is baked with the basket
+//     and cloth gone and never without; the carrier's is the body's own row, baked with nothing
+//     gone; neither card is drawn before its row is whole.
+//
+// What this cannot show: pixels. The discards (vCrowdGone, in the middle body and in the bake)
+// are read from the shader source, not drawn here (tools/qa_crowd_card_basket.mjs draws them);
+// and how the maid's arm hangs without the basket is the walk clip's (baked into the asset).
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { registerHooks } from 'node:module';
@@ -164,7 +170,22 @@ ok(carriedSlots.every((k) => !(kept?.[k * 4 + 3] > 1.5)), 'a dress that keeps th
 const { buffer, byteOffset, byteLength } = await load('hm08_variation_kit.bin');
 const kit = parseVariationKit(JSON.parse(await load('hm08_variation_kit.json')), buffer.slice(byteOffset, byteOffset + byteLength));
 const variation = { kit, persons };
-const renderer = { getRenderTarget: () => null, getClearColor: (c) => c, getClearAlpha: () => 0, setRenderTarget() {}, setClearColor() {}, render() {} };
+// D: every atlas picture the bake draws, by row, with the slots its bake left out.
+let target = null, baking = null;
+const renderer = { getRenderTarget: () => null, getClearColor: (c) => c, getClearAlpha: () => 0, setRenderTarget(t) { target = t; }, setClearColor() {},
+  render(scene) {
+    if (target?.texture?.name !== 'crowd_atlas' || !baking) return;
+    const mesh = scene.children[0];
+    if (!baking.gone) {
+      const sh = { uniforms: {}, vertexShader: THREE.ShaderLib.basic.vertexShader, fragmentShader: THREE.ShaderLib.basic.fragmentShader };
+      mesh.material.onBeforeCompile(sh, null);
+      baking.gone = sh.uniforms.uGone ?? { value: new THREE.Vector4(-1, -1, -1, -1) };  // dev before T-4317's card: none
+      baking.shader = sh;
+    }
+    const row = target.viewport.y / 64, gone = baking.gone.value.toArray().filter((k) => k >= 0).sort((a, b) => a - b).join();
+    const at = baking.rows.get(row) ?? new Set();
+    at.add(gone); baking.rows.set(row, at);
+  } };
 // The middle body's material as the GPU gets it (crowd.js midMaterial's onBeforeCompile).
 function compiled(mesh) {
   const s = { uniforms: {}, vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: THREE.ShaderLib.standard.fragmentShader };
@@ -192,6 +213,8 @@ async function walk(label, who, i) {
     },
   };
   const layer = createCrowd({ humans, problems, renderer, tier: 'full', scene: '1904' });
+  baking = { rows: new Map(), gone: null, shader: null };
+  const cardRows = new Set();
   layer.addSource({ outdoors: () => list });
   const camera = new THREE.PerspectiveCamera(62, 16 / 9, 0.1, 3000);
   let e = 0;
@@ -215,6 +238,12 @@ async function walk(label, who, i) {
     const mid = (mesh?.count || 0) > 0, card = (cards?.geometry.instanceCount || 0) > 0 && cards.visible !== false;
     if (!measure) return;
     if (!whole && !mid && !card) { seen.missing++; return; }
+    if (card) {
+      const sc = compiled(cards);
+      const row = cards.geometry.attributes.iCell.getY(0) / sc.uniforms.uGrid.value.x;
+      cardRows.add(row);
+      if (!baking.rows.has(row)) seen.cardUnbaked = (seen.cardUnbaked ?? 0) + 1;
+    }
     seen.whole += whole; seen.mid += mid; seen.card += card;
     if (mid) {
       const m = new THREE.Matrix4();
@@ -282,7 +311,9 @@ async function walk(label, who, i) {
     for (let k = 0; k < Math.ceil(1.2 / dt); k++) frame(45, dt);
   }
   layer.dispose();
-  const result = { label, who, ...seen, maxGap: +maxGap.toFixed(4), minY: Number.isFinite(minY) ? +minY.toFixed(4) : null, wholeBasket, midBasket };
+  const bakes = Object.fromEntries([...cardRows].map((r) => [r, [...(baking.rows.get(r) ?? [])]]));
+  const bakeSrc = baking.shader;
+  const result = { label, who, ...seen, cardRows: bakes, maxGap: +maxGap.toFixed(4), minY: Number.isFinite(minY) ? +minY.toFixed(4) : null, wholeBasket, midBasket };
   log.push(result);
   console.log(JSON.stringify(result));
   ok(seen.missing === 0, `${label}: drawn in some tier every frame (${seen.missing} missing)`);
@@ -291,12 +322,21 @@ async function walk(label, who, i) {
   ok(seen.compared > 500, `${label}: the figure's basket compared with the middle body's (${seen.compared} frames)`);
   ok(seen.pop === 0, `${label}: the same basket on both sides of every hand-over (${seen.pop} frames differ)`);
   ok(seen.emptyFist === 0, `${label}: the whole figure holds a basket exactly when it has one (${seen.emptyFist} frames differ)`);
+  ok(cardRows.size === 1, `${label}: one card row through every far crossing (${[...cardRows].join(', ')})`);
+  ok(!seen.cardUnbaked, `${label}: no card drawn from a row not yet baked (${seen.cardUnbaked ?? 0} frames)`);
+  ok(bakeSrc && /uniform vec4 uGone/.test(bakeSrc.vertexShader) && /if \(vCrowdGone > 0\.5\) discard;/.test(bakeSrc.fragmentShader),
+    `${label}: the bake's shader leaves out the slots in uGone (vertex reads them, fragment discards)`);
   return result;
 }
 const maid = await walk('maid', maids[0], 0);
 ok(maid.wholeBaskets === 0 && maid.midBaskets === 0, `the maid shows no basket as whole figure or middle body (${maid.wholeBaskets}, ${maid.midBaskets} frames)`);
+const want = [...carriedSlots].sort((a, b) => a - b).join();
+ok(Object.values(maid.cardRows).every((g) => g.length === 1 && g[0] === want),
+  `the maid's far card row is baked only with the basket and cloth left out (${JSON.stringify(maid.cardRows)}, want slots ${want})`);
 const carrier = await walk('carrier', null, 1);
 ok(carrier.wholeBaskets === carrier.whole && carrier.midBaskets === carrier.mid, `the carrier shows hers in every frame of both (${carrier.wholeBaskets}/${carrier.whole}, ${carrier.midBaskets}/${carrier.mid})`);
+ok(Object.values(carrier.cardRows).every((g) => g.length === 1 && g[0] === ''),
+  `the carrier's far card is the body's own row, baked with nothing left out (${JSON.stringify(carrier.cardRows)})`);
 ok(carrier.handGap === 0, `and its handle stays in her hand in every whole frame (at most ${carrier.maxGap} m from the hand bone, < ${HAND_REACH_M})`);
 ok(carrier.minY > GROUND_M, `and above the ground (lowest ${carrier.minY} m)`);
 body.geometry.dispose(); body.vat.dispose(); old.geometry.dispose(); old.vat.dispose();

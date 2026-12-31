@@ -16,6 +16,7 @@ export function resolve(s,c,next){
 const THREE=await import('three');
 const {WALK}=await import('../renderers/web/js/travel-settings.js');
 const {createCustom}=await import('../renderers/web/js/sky-ride-1933.js');
+const {WALK_LIFT}=await import('../renderers/web/js/fair-walks.js');
 const data=f=>JSON.parse(readFileSync(new URL('../data/'+f+'.json',import.meta.url)));
 const scene=data('scenes/1933'),field=await loadHeightfield(scene.terrain_epoch);
 const doc=data('context/1933');
@@ -61,20 +62,42 @@ for(const tier of ['full','light']) {
     for(const [,x,y] of doc.fair_furnishings)assert.ok(Math.hypot(x-e,y-n)>1.5);
     assert.equal(cars.filter(c=>c.stop===stop).length,1);
   }
+  // The queue's floor stands clear of the lawn it is laid on and under the walk beside it. Its top was
+  // once at the lawn's own height, and on a phone the two showed through each other in patches.
+  const [west,east]=centres, de=(east[0]-west[0])/span, dn=(east[1]-west[1])/span;
+  towers.updateMatrixWorld(true);
+  for(const [i,[x,y]] of centres.entries()) for(const u of [-7,-2.3,2.4,7]) for(const v of [3.7,6.1,8.7,11]) {
+    const d=i?-1:1, e=x+d*(u*de-v*dn), n=y+d*(u*dn+v*de), ground=field.sample(e,n);
+    const hit=new THREE.Raycaster(new THREE.Vector3(e,ground+.5,-n),new THREE.Vector3(0,-1,0),0,2).intersectObject(towers)[0];
+    assert.ok(hit,'a floor under the canopy');
+    const lift=hit.point.y-ground;
+    assert.ok(lift>.04 && lift<WALK_LIFT,'the floor stands '+lift.toFixed(3)+' m over the lawn');
+  }
   // Check both decks from inside the real car. A solid end plate behind
   // painted glass used to obscure the view along the ropes.
   near(service.upperDeck,2.395);
   assert.match(cars[0].name,/Brother Crawford/);
-  // Every seat group travels with its own shell, clear of both reserved seats.
+  // T-4390: the riders are people of the shared layer in seats the service names, each on a cushion
+  // of their own car, facing out, clear of the visitor's reserved bench on either deck.
   for (const mesh of rockets) {
-    const {aFairFinish:finish,position}=mesh.geometry.attributes;
-    let people=0;
-    for(let i=0;i<finish.count;i++) {
-      if (finish.getX(i)!==9) continue;
-      people++;
-      assert.ok(position.getX(i)<0 || position.getZ(i)<0,'empty outboard bench');
+    const finish=mesh.geometry.attributes.aFairFinish;
+    for(let i=0;i<finish.count;i++) assert.notEqual(finish.getX(i),9,'nobody is drawn into the coachwork');
+  }
+  const seated=service.seated();
+  assert.equal(new Set(seated.map(s=>s.key)).size,seated.length);
+  for(const [i,car] of cars.entries()) {
+    const aboard=seated.filter(s=>s.key.startsWith(car.id+':'));
+    assert.ok(aboard.length>=2 && aboard.length<=4,'passengers per car');
+    rockets[i].updateMatrixWorld(true);
+    for(const s of aboard) {
+      const at=rockets[i].worldToLocal(new THREE.Vector3(s.e,s.y,-s.n)), side=Math.sign(-at.z);
+      assert.ok(Math.abs(at.x)<2.9 && Math.abs(at.z)>.2 && Math.abs(at.z)<.45,'on the long seats');
+      assert.ok([-5.58,-3.185].some(floor=>Math.abs(at.y-floor-.4975)<.001),'on the cushion of a deck');
+      assert.ok(at.x<0 || at.z<0,'empty outboard bench');
+      const out=new THREE.Vector3(Math.sin(s.heading*Math.PI/180),0,-Math.cos(s.heading*Math.PI/180)).transformDirection(rockets[i].matrixWorld.clone().invert());
+      near(out.z,-side);
     }
-    assert.ok(people>0 && people<=3*(tier==='light'?1500:3400),'passengers per car');
+    for(const s of aboard) for(const o of aboard) if(s!==o) assert.ok(Math.hypot(s.e-o.e,s.y-o.y,s.n-o.n)>.6,'a place each');
   }
   const cab=rockets[0];
   cab.updateMatrixWorld(true);

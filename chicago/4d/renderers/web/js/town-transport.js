@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import { routeFor, createTransportLoop, preflightTransportRouteAsync, TransportSpawnObstructedError } from './transport-loop.js';
+import { routeFor, createTransportLoop, preflightTransportRouteAsync, pacedRouteYield, TransportSpawnObstructedError } from './transport-loop.js';
 import { createCrossings, overlaps, footprintAt } from './transport-crossings.js';
 import { footprintOfPose } from './team-drive.js';
 
@@ -333,7 +333,7 @@ export function createTownTransport({ rows, sceneId, makeAssembly, prepareAssemb
   if (admit !== null && typeof admit !== 'function') throw Error('town transport: optional admission reader must be a function');
   // T-3557: a row `on_call` (the Glessner brougham, waiting at its door as a parked carriage)
   // is not loaded with the others: `summon(id)` brings it, `putAway(id)` lets it go again.
-  const summoned = new Set();
+  const summoned = new Map();
   // T-3814: streamed rows a jaunt's stage has asked for, built wherever the visitor is and at any
   // hour (a stage takes them; a staged team keeps no hours), until the stage lets them go.
   const staging = new Set();
@@ -522,7 +522,8 @@ export function createTownTransport({ rows, sceneId, makeAssembly, prepareAssemb
         for (const row of order) {
           if (disposed || ownGeneration !== generation) break;
           if (row.scene !== sceneId || failed.has(row.id) || actors.some(actor => actor.id === row.id)) continue;
-          if (row.on_call && !summoned.has(row.id)) continue;
+          const call = row.on_call && summoned.get(row.id);
+          if (row.on_call && !call) continue;
           // A streamed team is built when chosen, or when someone is on the way to its man.
           if (row.streamed && !staging.has(row.id) && ((!wanted.has(row.id) && pendingApproaches.get(row.person_id)?.rowId !== row.id)
             || building.get(row.id) === ownGeneration || !ghostClear(row.id))) continue;
@@ -551,12 +552,16 @@ export function createTownTransport({ rows, sceneId, makeAssembly, prepareAssemb
             }
             if (!routeReading) routeReading = await preflightTransportRouteAsync({ row, route, heightAt: groundOf(row),
               clear: (from, to) => routeClear(row, from, to), support: routeSupport ? pose => routeSupport(row, pose) : null },
-              { yieldEvery: 128, cancelled: () => disposed || ownGeneration !== generation || !draws(tier) });
+              { yieldEvery: 128, yieldControl: sceneId === '1904' ? pacedRouteYield() : undefined,
+                cancelled: () => disposed || ownGeneration !== generation || !draws(tier)
+                  || (call && summoned.get(row.id) !== call) });
+            if (call && summoned.get(row.id) !== call) continue;
             if (routeReading.status === 'CANCELED_ROUTE_READING_NOT_PASS'
               || disposed || ownGeneration !== generation || !draws(tier)) break;
             routeReadings.set(row.id, routeReading);
             assembly = await makeAssembly(liveRow);
             if (disposed || ownGeneration !== generation || !draws(tier)) { assembly.dispose(); break; }
+            if (call && summoned.get(row.id) !== call) { assembly.dispose(); continue; }
             const reading = liveClear(row);
             const actor = createTransportLoop({ ...liveRow, route, assembly, heightAt: groundOf(row),
               clear: reading.check, why: reading.why, gate: crossingsFor().gateFor(row.id),
@@ -579,6 +584,7 @@ export function createTownTransport({ rows, sceneId, makeAssembly, prepareAssemb
           } catch (error) {
             assembly?.dispose();
             if (disposed || ownGeneration !== generation || !draws(tier)) break;
+            if (call && summoned.get(row.id) !== call) continue;
             // A typed spawn error from the static preflight is still fatal: only
             // the post-asset live visitor check may defer an otherwise qualified row.
             if (assembly && error instanceof TransportSpawnObstructedError) deferred.set(row.id, error.pose);
@@ -760,10 +766,21 @@ export function createTownTransport({ rows, sceneId, makeAssembly, prepareAssemb
       if (disposed || !row?.on_call || failed.has(id) || !draws(tier)) return null;
       const live = out.actorById(id);
       if (live) return live;
-      summoned.add(id);
-      load = null;
+      // T-4325. A call during a paced route check can still be served by
+      // that pass. Share it before starting another, even for two callers.
+      // A withdrawal invalidates this request independently of a later call.
+      const call = summoned.get(id) ?? {};
+      summoned.set(id, call);
+      const pending = load;
+      if (pending && loadGeneration === generation) {
+        await pending;
+        if (disposed || summoned.get(id) !== call || failed.has(id)) return null;
+        const actor = out.actorById(id);
+        if (actor || deferred.has(id)) return actor;
+        if (load === pending) load = null;
+      }
       await out.ready();
-      return out.actorById(id);
+      return summoned.get(id) === call ? out.actorById(id) : null;
     },
     /** T-3557: let an on-call team go (it is disposed; its parked carriage shows again). */
     putAway(id) {

@@ -1,0 +1,63 @@
+{
+ "id": "1812-the-bank",
+ "seconds": 8,
+ "settle": 18,
+ "path": "spline",
+ "ease_ends": 0.13,
+ "what": "Track Hays and Nau-non-gee in the actual staged adult battle at the bank. Log pelvis, head, knee, ankle and hand positions during rehearsal to check where the figures come closest.",
+ "setup": "const stopInfo=await(async()=>{const sleep = ms => new Promise(r => setTimeout(r, ms));\nconst pump = async (n=10) => { for (let i=0;i<n;i++){ api.step(); await sleep(0);} };\nconst sidOf = s => s.jaunt?.stops?.[s.stopIndex]?.id;\nif (api.jaunts.state?.jaunt?.id !== 'battle-of-fort-dearborn-adults') { try{api.jaunts.end()}catch{}; await pump(5); await api.jaunts.start('battle-of-fort-dearborn-adults'); await pump(20); }\nconst log=[];\nfor (let k=0;k<80;k++){\n  const s=api.jaunts.state; const sid=sidOf(s); log.push(s.phase+' '+sid);\n  if (s.phase==='atStop' && sid==='the-bank') break;\n  if (s.phase==='opening') api.jaunts.skip();\n  else if (s.phase==='travelling' || s.phase==='paused') api.jaunts.straight();\n  else if (s.phase==='atStop') api.jaunts.next();\n  else break;\n  await pump(30);\n}\nreturn [api.jaunts.state.jaunt?.id, log.join(' | '), api.timeOfDay.current.hhmm];\n})(); if(api.jaunts.state.jaunt.stops[api.jaunts.state.stopIndex].id!==\"the-bank\" || stopInfo[0]!==\"battle-of-fort-dearborn-adults\")throw Error(\"Wrong stop\"); api.setFly(true);",
+ "keys": [
+  {
+   "e": 1520.6,
+   "n": -3256.6,
+   "alt": 2.8,
+   "look": [
+    1523.5,
+    -3250,
+    1.18
+   ]
+  },
+  {
+   "e": 1522.5,
+   "n": -3255.9,
+   "alt": 2.6,
+   "look": [
+    1523.87,
+    -3250,
+    1.05
+   ]
+  },
+  {
+   "e": 1524.1,
+   "n": -3256.05,
+   "alt": 2.48,
+   "look": [
+    1524.12,
+    -3250,
+    0.93
+   ]
+  },
+  {
+   "e": 1525.3,
+   "n": -3256.65,
+   "alt": 2.43,
+   "look": [
+    1524.15,
+    -3250,
+    0.7
+   ]
+  }
+ ],
+ "start": "\nif(!api.jaunts.replay())throw Error('Battle not active');\nfor(let i=0;i<1100 && api.jauntStage.snapshot().clock<57.90;i++){\n window.__film.advance(1000/12);api.step();\n if(i%40===0)await new Promise(r=>setTimeout(r,0));\n}\nconst v=api.jauntStage.snapshot();\nif(Math.abs(v.clock-57.94)>0.15||!['hays_otho','naunongee'].every(id=>v.cast.some(x=>x.person===id)))throw Error('Check adult stage clock or cast');\nreturn v.clock;\n",
+ "type": "film",
+ "fps": 24,
+ "crf": 12,
+ "fall_fix": {
+  "human-actions.js": "57184e9d88585b45fdb79db4fa1804efa5bfb398dae8dafd46b35e7780e75e98",
+  "human-life.js": "32138483387f60dc728808a3ab567e14c5e71ce65fb8f5d61ecbde7bcb206a02",
+  "human-motions.js": "02de9637ecd8b440982404b51a268679154dbacd097c7be8dfa997a1e787f03d",
+  "humans.js": "b0f3338307c39f7974befcb7c35f718ad3a07ce7fff02cabacc723fe1e82e390"
+ },
+ "each": "\nconst trace=(window.battleTrace??=[]);\nconst cast=api.jauntStage.cast.filter(a=>!a.indoors && Math.hypot(a.e-1524.3,a.n+3250)<8);\ntrace.push([api.jauntStage.snapshot().clock,cast.map(a=>{\n const pos=a.root.position.clone();\n const joints={};\n a.root.traverse(b=>{\n if(b.isBone && /^(pelvis|neck_01|head|spine_02|(?:foot|hand|calf|thigh|lowerarm|upperarm|ball)_[lr])$/.test(b.name)){\n  b.getWorldPosition(pos); joints[b.name]=[pos.x,pos.y,-pos.z].map(v=>+v.toFixed(3));\n }\n });\n return [a.personId,a.e+(a.spaceE??0),a.n+(a.spaceN??0),a.heading,a.posture?.kind,a.posture?.motion?.name,joints];\n})]);\n",
+ "blocking_sha256": "967188ad0388eae89a637a0d6db600e3953fb7884a0079e70663ed6a54dc9ec1"
+}

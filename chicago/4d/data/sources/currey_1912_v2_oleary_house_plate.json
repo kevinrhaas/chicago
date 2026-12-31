@@ -1,0 +1,29 @@
+{
+ "id": "currey_1912_v2_oleary_house_plate",
+ "type": "photograph",
+ "citation": "'The O'Leary House, back of which the Great Fire is said to have started.' Halftone plate in J. Seymour Currey, Chicago: its history and its builders, a century of marvelous growth (Chicago: S. J. Clarke Publishing Co., 1912), vol. 2, at p. 208. From a photograph of 1871; the same view as J. H. Abbott's stereograph 'O'Leary's Cottage / Beginning of Fire' (Chicago History Museum, ICHi-02741).",
+ "author": "photographer not named on the plate (the same view as J. H. Abbott's stereograph of 1871)",
+ "date": "1912 (published); the photograph [late 1871] (bare trees, snow on the ground, the cottage standing)",
+ "describes_date": "1871, in the weeks after the fire of 8-9 October",
+ "repository": "University of Illinois Library, Digital Collections, 'Picture Chicago' (digitized through the Open Content Alliance from the Internet Archive's copy, chicagoitshistor02curr). Committed, scaled, at data/sources/assets/oleary_1871_t4628/currey_1912_v2_oleary_house.jpg.",
+ "url": "https://digital.library.illinois.edu/items/edec1790-1a05-0134-1d6d-0050569601ca-0",
+ "locator": "The whole plate: the two cottages from across DeKoven Street to the south-east, the front cottage's street gable at left with its window, door and stoop, its east side and roof, the rear cottage beyond at right, the picket fence and gate on the raised plank walk, bare street trees, geese in the yard at right. The book's page: https://archive.org/stream/chicagoitshistor02curr#page/208/mode/2up.",
+ "tier": 1,
+ "rights_status": "public_domain",
+ "rights_note": "A photograph of 1871 published in the United States in 1912. The University of Illinois: 'No Copyright - United States ... may be used freely. Attribution to the University of Illinois is appreciated.'",
+ "asset_use": "cross_check",
+ "verified": true,
+ "access_notes": "Fetched 2026-12-25 (T-4628) from the University's IIIF service (images.digital.library.illinois.edu/iiif/2/c92c73a0-1a05-0134-1d6d-0050569601ca-7/full/full/0/default.jpg, 3000 x 2581 px, sha256 6dd4ef00a081f39ac9bd02bdaf05e0e2d162649bf63fdd2a7160c565f61aaa22); committed scaled to 1500 x 1290 px, greyscale, sha256 b7216c487f8fbd26ed69853dc9bcd9a296f78ce4ab58b67fdac3b03426fe7af3. Read as a picture at full size. The Chicago History Museum's stereograph of the same view was seen on greatchicagofire.org (item ichi-02741) to name its photographer; nothing is derived from that copy.",
+ "note": "The view that shows what Mountford's stereograph (loc_cph_3b04891_oleary_cottage) does not: the front cottage's street gable and the east side of both. Read off it: the front cottage gable-end to the street, its street front pale (painted or whitewashed) and its east side dark bare weatherboards; its floor well above the plank walk, the wall boarded down to the ground under it; a six-over-six window at the west of the front and the door at the east, the door on a plank landing on posts with a hand rail, and a flight running down along the front wall toward the west behind a pale skirt board; plain rake boards, shingles in courses, a brick chimney with a cap on the ridge about three-fifths of the way back; a six-over-six window on the east side near the back of the front cottage; the rear cottage lower in the ridge and standing farther east than the front one, so that its corner juts into the yard, with a chimney near where the two meet and a window on its east side; along the walk east of the front corner a picket fence between heavy square capped posts, with a gate. A halftone of a photograph: soft, monochrome.",
+ "what_it_supplies": [
+  "the front cottage's street front: pale, a window at the west, the door at the east, the stoop's landing and its flight along the wall",
+  "the raised floor, the east side's bare weatherboards, six-over-six sashes, rake boards, shingle roofs, the two chimneys",
+  "the rear cottage's lower ridge and its east wall standing out past the front cottage's",
+  "the picket fence, its square capped posts and gate on the plank walk"
+ ],
+ "what_it_does_not_supply": [
+  "the barn (burned) and the west sides",
+  "a dimension: sizes are read against Andreas's 36 feet and a man's height, by eye",
+  "colour"
+ ]
+}

@@ -22,7 +22,9 @@ export function validateHorseRecipe(recipe) {
     && recipe.source_contract.every(s => /^[a-f0-9]{64}$/.test(s.sha256) && s.body_vertices === 5595
       && recipe.sources?.some(input => input.file === s.file && input.sha256 === s.sha256)
       && s.joint_names?.length === 26 && new Set(s.joint_names).size === 26), 'two immutable canonical26 sources required');
-  need(recipe.palettes?.length >= 3 && recipe.palettes.every(p => rgb(p.linear_rgb)
+  // T-4633: `named_palettes` are coats no horse draws by chance: only a group that names one
+  // wears it (the Wild West's Cossacks rode "yellow ponies"), so adding one moves no other horse.
+  need(recipe.palettes?.length >= 3 && Array.isArray(recipe.named_palettes ?? []) && [...recipe.palettes, ...(recipe.named_palettes ?? [])].every(p => rgb(p.linear_rgb)
     && (p.mane_linear_rgb === null || rgb(p.mane_linear_rgb)) && p.dapple_strength >= 0 && p.dapple_strength <= .1
     && (p.points_linear_rgb == null || rgb(p.points_linear_rgb))), 'bounded natural palette required');
   need(recipe.mask_choices && Array.isArray(recipe.scenes) && recipe.group_palettes, 'mask and stable group definitions required');
@@ -42,8 +44,9 @@ export function validateHorseRecipe(recipe) {
     && m.sock_top_range_m[1] <= .65 && m.sock_radius_m > 0 && m.sock_radius_m < .25
     && m.sock_transition_m > 0 && m.dapple_pitch_m >= .03 && m.dapple_pitch_m <= .2
     && [m.brown_reference_luminance, m.white_reference_luminance, m.hair_reference_luminance].every(x => x > 0 && x <= 1), 'bounded metric painting parameters required');
-  need(new Set(recipe.palettes.map(p => p.id)).size === recipe.palettes.length
-    && Object.values(recipe.group_palettes).every(id => recipe.palettes.some(p => p.id === id)), 'distinct declared palettes required');
+  const declared = [...recipe.palettes, ...(recipe.named_palettes ?? [])];
+  need(new Set(declared.map(p => p.id)).size === declared.length
+    && Object.values(recipe.group_palettes).every(id => declared.some(p => p.id === id)), 'distinct declared palettes required');
   const seed = recipe.seed_contract, choices = recipe.individual_choices;
   need(seed?.algorithm === 'fnv1a32_murmur3_avalanche_v1' && seed.encoding === 'ASCII'
     && seed.uint32_divisor === 4294967296 && seed.channel_separator === '|'
@@ -67,7 +70,7 @@ export function horseIdentity(recipe, { scene, row, individual, team = row }) {
   const sample = channel => hashHorse(key+seed.channel_separator+channel)/seed.uint32_divisor;
   const range = (values, channel) => values[0]+(values[1]-values[0])*sample(channel);
   const named = recipe.group_palettes[group];
-  const palette = named ? recipe.palettes.find(p => p.id === named) : recipe.palettes[hashHorse(group)%recipe.palettes.length];
+  const palette = named ? [...recipe.palettes, ...(recipe.named_palettes ?? [])].find(p => p.id === named) : recipe.palettes[hashHorse(group)%recipe.palettes.length];
   need(palette, 'unknown declared group palette');
   const [lo, hi] = recipe.mask_choices.sock_top_range_m;
   return { key, palette: palette.id, linear_rgb: [...palette.linear_rgb],

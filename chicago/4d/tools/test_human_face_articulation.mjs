@@ -19,7 +19,9 @@ const { GLTFLoader } = await import(new URL('addons/loaders/GLTFLoader.js', vend
 const { MeshoptDecoder } = await import(new URL('addons/libs/meshopt_decoder.module.js', vendor));
 const { surfaceFor, restMatrix, headFrame, shapeBlink, lidEdges } = await import(new URL('renderers/web/js/human-skin.js', here));
 const { createMouth, lipRim, LIP_RIM, LIP_ARCS, drawnTeeth, drawnLook, teethGeometry } = await import(new URL('renderers/web/js/human-mouth.js', here));
-const { createExpressionPool, createHumanExpression, expressionCost, EXPRESSION_TARGETS, EXPRESSION_LIMITS } = await import(new URL('renderers/web/js/human-expression.js', here));
+const { createExpressionPool, createHumanExpression, expressionCost, EXPRESSION_TARGETS, EXPRESSION_LIMITS, setUltraExpressionBudget } = await import(new URL('renderers/web/js/human-expression.js', here));
+const { createLipDriver } = await import(new URL('renderers/web/js/human-visemes.js', here));
+const { PEOPLE_ULTRA } = await import(new URL('renderers/web/js/device-profile.js', here));
 const { ARTICULATION_TARGETS, ARTICULATION_LIMITS } = await import(new URL('renderers/web/js/human-face-articulation.js', here));
 const { dressHair, metricSurface } = await import(new URL('renderers/web/js/human-hair.js', here));
 await MeshoptDecoder.ready;
@@ -373,9 +375,94 @@ for (const detail of ['full', 'balanced', 'light']) {
   report.pools[detail] = { ...s, admitted, articulated: rich, six_fields_only_would_admit: plainOnly };
   xs.forEach(x => x.dispose());
 }
+// 6. The talk's own lips (human-mouth.js `lips`), with no speak(): the mouth's syllables, a
+// voice's level, and a reviewed timed line (human-visemes.js, through mouth.articulate) each move
+// a Full face's own lip fields; the teeth stay on their bones behind lips that never cross; the
+// face is let go, exactly, when the talk ends. Talk alone never takes the six fields (Balanced,
+// or Full with no room to articulate), and speak() wins over the talk's lips.
+const LINE = { timing: { lang: 'en', reviewed: true, phones: [[.1, .2, 'M'], [.2, .35, 'AA1'], [.35, .43, 'P'], [.43, .6, 'IY1'], [.6, .7, 'F'], [.7, .9, 'UW1'], [.9, 1, 'S'], [1, 1.25, 'AA1']] } };
+report.talk = {};
+for (const h of heads) {
+  const saved = snapshotOriginal(meshesOf(h)), bones0 = teethInBones(h);
+  const pool = big(), x = createHumanExpression({ id: h.asset, scene: h.root, pool }), driver = createLipDriver(), seen = {};
+  for (const mode of ['beat', 'level', 'timed']) {
+    const most = { upper: 0, lower: 0, round: 0, spread: 0 };
+    // (The talk's own syllables pause for breath between phrases: long enough to take in a phrase.)
+    for (let frame = 0; frame < HZ * (mode === 'beat' ? 4 : 1.5); frame++) {
+      const t = frame / HZ;
+      if (mode === 'level') h.mouth.say(.5 + .5 * Math.sin(t * 9));
+      if (mode === 'timed') assert.equal(driver.drive(h.mouth, { voice: { level: .5 }, cue: { clip: LINE, t }, now: t }), 'timed');
+      x.apply(1 / HZ, { near: true, distance: 1 });
+      h.mouth.apply(1 / HZ, { talk: 1 });
+      const w = h.skin.morphTargetInfluences, k = h.skin.morphTargetDictionary, width = k.chiExprWidth === undefined ? 0 : w[k.chiExprWidth];
+      if (k.chiExprUpperLip === undefined) continue;
+      most.upper = Math.max(most.upper, w[k.chiExprUpperLip]); most.lower = Math.max(most.lower, w[k.chiExprLowerLip]);
+      most.round = Math.max(most.round, -width); most.spread = Math.max(most.spread, width);
+      if (frame % 3 === 0) {
+        h.root.updateMatrixWorld(true);
+        const m = mouthNow(h), c = report.clearance;
+        c.gum_mm = Math.min(c.gum_mm, m.gum * MM); c.front_mm = Math.min(c.front_mm, m.front * MM); c.between_mm = Math.min(c.between_mm, m.between * MM);
+        assert(m.gum >= FLOOR.gum_m && m.front >= FLOOR.front_m && m.between >= FLOOR.lips_m, `${h.asset} ${mode}: teeth hidden, lips in front and apart (${JSON.stringify(m)})`);
+        const bones = teethInBones(h);
+        for (let i = 0; i < bones.length; i++) c.teeth_drift_m = Math.max(c.teeth_drift_m, Math.hypot(bones[i][0] - bones0[i][0], bones[i][1] - bones0[i][1], bones[i][2] - bones0[i][2]));
+      }
+    }
+    const s = x.snapshot();
+    assert(s.admitted && s.articulated && s.voiced, `${h.asset} ${mode}: talk alone articulates the face`);
+    assert(most.upper > .03 && most.lower > .08 && most.round > .03 && most.spread > .03, `${h.asset} ${mode}: both lips move and the mouth rounds and spreads (${JSON.stringify(most)})`);
+    for (const key of Object.keys(most)) most[key] = +most[key].toFixed(3);
+    seen[mode] = most;
+    if (mode === 'level') h.mouth.say(null);
+  }
+  // Talk over: the voice stops, the jaw comes to rest, the face goes back exactly.
+  driver.reset(); h.mouth.hush(); h.mouth.say(null);
+  for (let i = 0; i < HZ; i++) { h.mouth.apply(1 / HZ, { talk: 0 }); x.apply(1 / HZ, { near: true, distance: 1 }); }
+  assert(!x.admitted && pool.snapshot().bytes === 0, `${h.asset}: talk over, the face is let go`);
+  h.root.updateMatrixWorld(true); exactOriginal(saved, `${h.asset} after talk`);
+  report.talk[h.asset] = seen;
+  x.dispose();
+}
+assert(report.clearance.teeth_drift_m < FLOOR.attached_m, 'the teeth stay on their bones while talking');
+{
+  const h = heads[0], saved = snapshotOriginal(meshesOf(h));
+  assert(h.rich.bytes > h.plain.bytes + 1, 'an articulated face costs more than the six fields');
+  for (const [why, pool] of [['Balanced', createExpressionPool({ detail: 'balanced' })], ['Full with no room to articulate', createExpressionPool({ detail: 'full', maxBytes: h.plain.bytes + 1 })]]) {
+    const x = createHumanExpression({ id: h.asset, scene: h.root, pool });
+    for (let i = 0; i < 30; i++) { x.apply(1 / HZ, { near: true, distance: 1 }); h.mouth.apply(1 / HZ, { talk: 1 }); }
+    assert(!x.admitted && pool.snapshot().bytes === 0, `${why}: talk alone takes no face`);
+    exactOriginal(saved, `${h.asset} talking at ${why}`); x.dispose();
+  }
+  const x = createHumanExpression({ id: h.asset, scene: h.root, pool: big() });
+  for (let i = 0; i < 10; i++) { x.speak({ upper: 1 }); x.apply(1 / HZ, { near: true, distance: 1 }); h.mouth.apply(1 / HZ, { talk: 1 }); }
+  assert.equal(x.snapshot().voiced, null, 'speak() wins over the talk\u2019s lips');
+  assert.equal(h.skin.morphTargetInfluences[h.skin.morphTargetDictionary.chiExprUpperLip], 1);
+  x.speak(null); x.dispose(); h.mouth.say(null);
+  for (let i = 0; i < HZ; i++) h.mouth.apply(1 / HZ, { talk: 0 });
+  exactOriginal(saved, `${h.asset} after speak`);
+}
+
+// 7. Ultra (a strong computer that chose it) holds four articulated heads; Full keeps 32 MiB
+// (two articulated, the rest the six fields). A layer's own cap (hidden: 0 heads) stands.
+{
+  const U = PEOPLE_ULTRA.expressions, pool = createExpressionPool({ detail: 'full' }), hidden = createExpressionPool({ detail: 'full', maxHeads: 0 }), balanced = createExpressionPool({ detail: 'balanced' });
+  assert(U.heads === 4 && U.bytes >= 4 * most, `Ultra's allowance holds four articulated lod0 heads (${U.bytes} >= ${4 * most})`);
+  assert.equal(pool.snapshot().max_bytes, EXPRESSION_LIMITS.full_bytes);
+  assert.equal(setUltraExpressionBudget(U), true);
+  assert(pool.snapshot().max_bytes === U.bytes && pool.snapshot().ultra && hidden.snapshot().max_heads === 0 && balanced.snapshot().max_bytes === EXPRESSION_LIMITS.balanced_bytes, 'Ultra re-caps Full pools only');
+  const saved = heads.map(h => snapshotOriginal(meshesOf(h))), xs = heads.map(h => createHumanExpression({ id: h.asset, scene: h.root, pool }));
+  xs.forEach(x => x.set('smile', { intensity: .8, transition_s: 0 }));
+  for (let frame = 0; frame < 3; frame++) xs.forEach((x, i) => x.apply(1 / HZ, { near: true, distance: 1 + i }));
+  const ultra = pool.snapshot(), rich = xs.map(x => x.snapshot().articulated);
+  assert.deepEqual(rich, [true, true, true, true, false, false], `Ultra: the four nearest are articulated (${rich})`);
+  setUltraExpressionBudget(null);
+  const back = pool.snapshot();
+  assert(back.max_bytes === EXPRESSION_LIMITS.full_bytes && back.bytes <= back.max_bytes && !back.ultra, 'Ultra off: Full\u2019s own cap, the farthest let go');
+  xs.forEach(x => x.dispose()); heads.forEach((h, i) => exactOriginal(saved[i], `${h.asset} after Ultra`));
+  report.pools.ultra = { ...ultra, articulated: rich }; report.pools.ultra_off = back;
+}
 report.budget = { four_articulated_lod0_mib: +(4 * most / 1024 ** 2).toFixed(1), four_plain_lod0_mib: +(4 * Math.max(...heads.map(h => h.plain.bytes)) / 1024 ** 2).toFixed(1),
   full_default_mib: EXPRESSION_LIMITS.full_bytes / 1024 ** 2, balanced_default_mib: EXPRESSION_LIMITS.balanced_bytes / 1024 ** 2 };
 report.floors_mm = { gum: FLOOR.gum_m * MM, front: FLOOR.front_m * MM, lips: FLOOR.lips_m * MM, margin: FLOOR.margin_m * MM };
 report.limits_mm = Object.fromEntries(Object.entries(ARTICULATION_LIMITS).map(([k, val]) => [k, val * MM]));
 console.log(JSON.stringify(report, null, 1));
-console.log('PASS human face articulation (T-4300): six heads speaking and blinking reach neutral, greeting, smile, concentration and surprise; exact neutral; teeth attached and clear; lips independent and never crossing; lid margins still; four-head Full fallback');
+console.log('PASS human face articulation (T-4300): six heads speaking and blinking reach neutral, greeting, smile, concentration and surprise; exact neutral; teeth attached and clear; lips independent and never crossing; lid margins still; four-head Full fallback; the talk\u2019s own lips (syllables, level, timed line) articulate Full faces and let go exactly; Ultra holds four articulated heads');

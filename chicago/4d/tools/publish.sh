@@ -137,9 +137,10 @@ fi
 # page fetches go to interiors/ and the materials library's textures to data/textures/, where the
 # asset base finds them in this layout. Only what interior-entry.js loads ships: the modules, the
 # room library, the lamps and the furniture kits (the generators' shells and exteriors stay home,
-# but T-4440: 1904's house shells ship, since its Prairie Avenue houses are planned in the page).
+# but T-4440: 1904's house shells ship, since its Prairie Avenue houses are planned in the page,
+# and T-4579: so do the 1835 and 1812 exteriors, since those towns' buildings are planned there too).
 rm -rf "$SITE/interiors"
-for part in lib library light furniture landmarks shells; do
+for part in lib library light furniture landmarks shells exteriors; do
   if [ -d "interiors/$part" ]; then
     mkdir -p "$SITE/interiors/$part"
     cp -a "interiors/$part/." "$SITE/interiors/$part/"
@@ -233,6 +234,10 @@ fi
 # external buffer. Only the published copies change; check.sh's
 # `share_glb_sheets.mjs --check` reads every rewrite back to its assets/web source.
 node tools/share_glb_sheets.mjs "$SITE"
+# T-4640: which of these models the media host serves, written after the sheets are
+# shared because the hosted object is the model as it is published. The files stay in
+# this mirror; a deploy leaves them out (tools/hosted_assets.mjs, docs/SITE-BUDGET.md § 32).
+node tools/hosted_assets.mjs --publish "$SITE"
 
 # EVERY MAP BELOW SHIPS AS ITS LOSSLESS WEBP (T-1973), not its PNG master: the same
 # pixels in about a third fewer bytes, held pixel-identical to the master by
@@ -398,6 +403,10 @@ cp -f data/modern/streets.json "$SITE/data/modern/"
 # T-3674: the on-site tour (js/onsite.js), fetched only when Window mode starts in its year.
 mkdir -p "$SITE/data/onsite"
 cp -f data/onsite/*.json "$SITE/data/onsite/"
+# T-4301: the timed sounds of people's recorded lines (js/human-lip-timings.js), one file a set of
+# recordings, fetched when the first of them is about to be heard.
+mkdir -p "$SITE/data/lips"
+cp -f data/lips/*.json "$SITE/data/lips/"
 # T-2200 frozen metric/photo comparison, consumed by the isolated review page.
 mkdir -p "$SITE/data/comparisons/glessner"
 cp -f data/comparisons/glessner/*.json "$SITE/data/comparisons/glessner/"
@@ -428,6 +437,8 @@ cp -f data/reader/*.json "$SITE/data/reader/"
 python3 tools/compile_pictures.py >/dev/null
 mkdir -p "$SITE/data/pictures"
 cp -f data/pictures/*.json "$SITE/data/pictures/"
+cp -a data/pictures/1871-plates "$SITE/data/pictures/"
+cp -a data/pictures/1812-plates data/pictures/1835-plates "$SITE/data/pictures/"
 # The building summaries the Inspect app reads (T-2635): one file per scene, compiled from
 # the authored data/summaries/ records by the same gate check.sh runs, so a record the gate
 # refuses stops the publish rather than reaching a visitor. DERIVED HERE, not committed
@@ -976,12 +987,41 @@ const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) =>
 for (const f of fs.existsSync(process.argv[1]) ? walk(process.argv[1]) : [])
   fs.writeFileSync(f, JSON.stringify(JSON.parse(fs.readFileSync(f, "utf8"))));
 ' "$SITE/data/humans/instances"
+# T-4807: 1812's 284 people cost 284 requests during First View. Send
+# the same records together, compressed across the whole town. Keep each
+# original URL for older clients, individual readers and the fallback.
+node -e '
+const fs = require("node:fs"), path = require("node:path");
+const dir = process.argv[1], indexFile = path.join(dir, "index.json");
+if (!fs.existsSync(indexFile)) process.exit(0);
+const index = JSON.parse(fs.readFileSync(indexFile, "utf8"));
+const records = index.instances.map(id => {
+  if (!/^hi_[a-z0-9_]+$/.test(id)) throw Error("Invalid instance id " + id);
+  const row = JSON.parse(fs.readFileSync(path.join(dir, id + ".json"), "utf8"));
+  if (row.id !== id || row.scene !== index.scene) throw Error("Wrong instance " + id);
+  return row;
+});
+const packed = require("node:zlib").gzipSync(JSON.stringify(records), { level: 9 });
+const tag = require("node:crypto").createHash("sha256").update(packed).digest("hex").slice(0, 16);
+index.grouped = "boot-" + tag + ".bin";
+fs.writeFileSync(path.join(dir, index.grouped), packed);
+fs.writeFileSync(indexFile, JSON.stringify(index));
+' "$SITE/data/humans/instances/1812"
 if [ -d assets/humans/web ]; then
   cp -a assets/humans/web/. "$SITE/data/humans/web/"
   # T-4377: the walk reads all three runtime catalogues and uses the historical
   # review for the reference cards. Keep only these five workshop files off-site.
   faces="$SITE/data/humans/web/photo_faces"
   rm -f "$faces"/{pilot,children,historical}/recipe.json "$faces"/{pilot,children}/review.json
+  # T-4296: nor the workshop pictures no page asks for. The walk draws a photographed face from
+  # its library's crowd sheet (faces_light.jpg), its page (page_NN_face_full.jpg, named by
+  # runtime.json) and its close-up; the creator from thumbs.jpg; a stand-in's card from its
+  # _reference.jpg. Each face's source portrait (_source.jpg), the half-size face pages
+  # (page_NN_face_light.jpg) and the isolated hair pages (page_NN_hair_{full,light}.png) are the
+  # bake's inputs and review outputs: nothing published names them but the historical review
+  # table's own records, and they were 48.9 MiB of the site and of each year pack. They stay
+  # in the repository; tools/check_published.mjs holds both lists (docs/SITE-BUDGET.md §31).
+  rm -f "$faces"/*/*_source.jpg "$faces"/*/page_*_face_light.jpg "$faces"/*/page_*_hair_full.png "$faces"/*/page_*_hair_light.png
   # T-3451: a figure that nothing in the town draws (no instance, pose binding,
   # animation or renderer line names its asset) stays in the repository; a record
   # that places it publishes it. The wardrobe catalogue was built before any of its
@@ -1169,7 +1209,9 @@ echo "   build $BUILD_VERSION  $BUILD_CT"
 # T-2561: the per-year packs a visitor can keep on the device, the home-screen
 # manifests and the service worker that serves a kept year. LAST, because a pack
 # lists every file it holds with its hash, build.json included.
-node tools/write_year_packs.mjs "$SITE"
+# T-4640: --mirror keeps the models the media host also serves. The bare form is a deploy's
+# last listing, which leaves them out of the tree it uploads (tools/hosted_assets.mjs).
+node tools/write_year_packs.mjs --mirror "$SITE"
 
 # The Python runtime is already required above. Read file sizes without
 # depending on platform-specific du options, find batches, or bc.

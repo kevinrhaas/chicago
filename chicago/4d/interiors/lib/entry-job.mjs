@@ -8,12 +8,31 @@
 // `entryJobState` is what the page found, and how many ran where.
 
 import { prepareEntry } from './door.mjs';
+import { clothPatterns } from './cloth-patterns.mjs';
 
-export const entryJobState = { mode: 'not started', reason: '', ran: { worker: 0, sync: 0 }, failed: [] };
+export const entryJobState = { mode: 'not started', reason: '', ran: { worker: 0, sync: 0 }, rested: 0, failed: [] };
 
 let worker = null;          // null: not started; false: the main thread; else a Worker
 let nextId = 1;
 const pending = new Map();
+
+// T-4009: a memory-saving device ends the worker once it has had nothing to do this long (an
+// idle engine never frees what its last jobs left), and the next door starts it again. Unset: kept.
+let restAfterMs = Infinity;
+let restTimer = 0;
+export function restEntryWorker(ms) {
+  if (ms > 0) restAfterMs = ms;
+}
+function restWhenIdle() {
+  clearTimeout(restTimer);
+  if (!Number.isFinite(restAfterMs) || !worker || pending.size) return;
+  restTimer = setTimeout(() => {
+    if (!worker || pending.size) return;
+    worker.terminate?.();
+    worker = null;
+    entryJobState.rested++;
+  }, restAfterMs);
+}
 
 function killSwitch() {
   try { return new URLSearchParams(globalThis.location?.search ?? '').get('jobs') === '0'; } catch { return false; }
@@ -23,9 +42,10 @@ function synchronous(reason) {
   entryJobState.mode = 'main thread';
   entryJobState.reason = reason;
 }
-function runSync(payload) {
+const RUN = { prepareEntry, clothPatterns: ({ size }) => clothPatterns(size) };
+function runSync(payload, kind = 'prepareEntry') {
   entryJobState.ran.sync++;
-  return prepareEntry(payload);
+  return RUN[kind](payload);
 }
 function fail(reason) {
   if (worker) worker.terminate?.();
@@ -34,7 +54,7 @@ function fail(reason) {
   const jobs = [...pending.values()];
   pending.clear();
   for (const job of jobs) {
-    try { job.resolve(runSync(job.payload)); } catch (err) { job.reject(err); }
+    try { job.resolve(runSync(job.payload, job.kind)); } catch (err) { job.reject(err); }
   }
 }
 
@@ -53,6 +73,7 @@ export function useEntryWorker(w, reason = 'no worker given') {
     const job = pending.get(id);
     if (!job) return;
     pending.delete(id);
+    restWhenIdle();
     if (error) job.reject(new Error(error));
     else { entryJobState.ran.worker++; job.resolve(result); }
   };
@@ -74,18 +95,28 @@ function start() {
   return worker;
 }
 
-/** Prepare one entry (door.mjs prepareEntry's payload) on the worker, or here when there is none. */
-export function prepareOffThread(payload) {
+/** Run one job of the entry worker's (`kind`, KERNELS in entry-worker.mjs) there, or here when there is none. */
+function offThread(kind, payload) {
   const w = start();
-  if (!w) return new Promise((resolve) => resolve(runSync(payload)));
+  if (!w) return new Promise((resolve) => resolve(runSync(payload, kind)));
   const id = nextId++;
   return new Promise((resolve, reject) => {
-    pending.set(id, { resolve, reject, payload });
+    pending.set(id, { resolve, reject, payload, kind });
     try {
-      w.postMessage({ id, kind: 'prepareEntry', payload });
+      w.postMessage({ id, kind, payload });
     } catch {
       pending.delete(id);
-      try { resolve(runSync(payload)); } catch (e) { reject(e); }
+      try { resolve(runSync(payload, kind)); } catch (e) { reject(e); }
     }
   });
+}
+
+/** Prepare one entry (door.mjs prepareEntry's payload) on the worker, or here when there is none. */
+export function prepareOffThread(payload) {
+  return offThread('prepareEntry', payload);
+}
+
+/** T-4581: the cloth's pattern array (cloth-patterns.mjs clothPatterns) at `size` texels, drawn off the main thread. */
+export function clothOffThread(size) {
+  return offThread('clothPatterns', { size });
 }

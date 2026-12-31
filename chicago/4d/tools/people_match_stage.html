@@ -12,7 +12,8 @@
      still shows this tree's figure (the garment layers as they are on disk) in a stage light.
        ?asset=<id>&lod=0&instance=<hi_...>&year=1904&w=1280&h=800
      window.__stage = { ready, pose({pose, at_s}), shoot({distance_m, bearing_off_heading_deg,
-       eye_m, aim_below_head_m}), step(seconds), head(), box(up, down), heading() }. -->
+       eye_m, aim_below_head_m, sun_follow_deg}), step(seconds), head(), box(up, down), heading(),
+       light(sun|shade), fov(deg), speak(lips), closeup() }. -->
 <style>html,body{margin:0;height:100%;background:#c3c8cc;overflow:hidden}canvas{display:block}</style>
 <script type="importmap">{"imports":{
   "three":"../renderers/web/vendor/three-0.185.1/three.module.js",
@@ -21,6 +22,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { createHumanLayer } from '../renderers/web/js/humans.js';
+import { calibrateFigureShadow } from '../renderers/web/js/figure-shade.js';
 
 const q = new URLSearchParams(location.search);
 const asset = q.get('asset');
@@ -52,6 +54,10 @@ try {
   sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: 0.5, far: 30 });
   sun.shadow.bias = -0.0005;
+  // T-4297/T-4309 (round 9): a normal bias of two of its 2.9 mm texels (figure-shade.js
+  // FIGURE_SHADOW); with the depth bias alone a double-sided figure striped itself where the
+  // sun fell on it at a slant (a backlit cheek, a sleeve's flank).
+  calibrateFigureShadow(sun);
   scene.add(sun, sun.target);
   // Level ground of packed earth, with a faint metre grid for scale.
   const c = document.createElement('canvas'); c.width = c.height = 256;
@@ -97,6 +103,19 @@ try {
   if (!actor.body) throw new Error(`${asset}.lod${lod} drew no body`);
   renderer.render(scene, camera);
 
+  // T-4297/T-4309 (round 9): every draw keeps each shadow-casting lamp put on this stage (a
+  // review's lamp is added to `scene` by its caller) at the normal bias the figure needs at its
+  // distance (figure-shade.js FIGURE_SHADOW: 2.5 texels of a cube face at the head). A lamp with
+  // none striped the face, hat and coat in its light. Only ever raised.
+  const lampAt = new THREE.Vector3();
+  const draw = () => {
+    const h = stage.head?.();
+    if (h) {
+      lampAt.set(h[0], h[1], h[2]);
+      for (const o of scene.children) if (o.isPointLight && o.castShadow) calibrateFigureShadow(o, lampAt);
+    }
+    renderer.render(scene, camera);
+  };
   const bone = (name) => { let o = null; actor.body.scene.traverse((n) => { if (!o && n.isBone && n.name === name) o = n; }); return o; };
   const v = new THREE.Vector3();
   stage.head = (name = 'head') => { actor.root.updateMatrixWorld(true); const b = bone(name); return b ? b.getWorldPosition(v).toArray() : null; };
@@ -106,7 +125,7 @@ try {
     const f = new THREE.Vector3(0, 0, 1).transformDirection(actor.root.matrixWorld);
     return ((Math.atan2(f.x, -f.z) * 180 / Math.PI) + 360) % 360;
   };
-  stage.step = (seconds) => { let left = seconds; while (left > 1e-9) { const dt = Math.min(SUB, left); tick(dt); left -= dt; } renderer.render(scene, camera); return +clock.toFixed(3); };
+  stage.step = (seconds) => { let left = seconds; while (left > 1e-9) { const dt = Math.min(SUB, left); tick(dt); left -= dt; } draw(); return +clock.toFixed(3); };
   /** Stand (the record's clip) or walk (walkPath along +x, as house errands send a person),
    *  advanced at_s seconds of the figure's own time from a fresh start. */
   let posed = null;
@@ -121,7 +140,7 @@ try {
   /** Place the camera as the rig's still says: on the ground at eye_m, distance_m from the head
    *  over the ground, at a bearing clockwise from the way the figure faces, aimed at a point
    *  aim_below_head_m under the head bone. Returns the camera, as people_match.mjs records it. */
-  stage.shoot = ({ distance_m, bearing_off_heading_deg, eye_m, aim_below_head_m }) => {
+  stage.shoot = ({ distance_m, bearing_off_heading_deg, eye_m, aim_below_head_m, sun_follow_deg = null }) => {
     const [hx, hy, hz] = stage.head(), heading = stage.heading();
     const b = (heading + bearing_off_heading_deg) * Math.PI / 180;
     const he = hx, hn = -hz;
@@ -130,8 +149,12 @@ try {
     camera.up.set(0, 1, 0);
     camera.lookAt(hx, hy - aim_below_head_m, hz);
     camera.updateMatrixWorld(true);
-    sun.position.set(hx + 3, 9, hz + 5); sun.target.position.set(hx, 0, hz); sun.target.updateMatrixWorld();
-    renderer.render(scene, camera);
+    // T-4294: a turntable's light keeps its place by the camera (sun_follow_deg off the camera's
+    // bearing from the figure); otherwise the stage's fixed sun.
+    if (sun_follow_deg === null) sun.position.set(hx + 3, 9, hz + 5);
+    else { const sb = b + sun_follow_deg * Math.PI / 180; sun.position.set(hx + Math.sin(sb) * 5.8, 6.5, hz - Math.cos(sb) * 5.8); }
+    sun.target.position.set(hx, 0, hz); sun.target.updateMatrixWorld();
+    draw();
     const look = ((Math.atan2(he - e, hn - n) * 180 / Math.PI) + 360) % 360;
     const pitch = Math.atan2(hy - aim_below_head_m - eye_m, distance_m) * 180 / Math.PI;
     return { e: +e.toFixed(3), n: +n.toFixed(3), eye_y: eye_m, yaw_deg: +look.toFixed(2), pitch_deg: +pitch.toFixed(2), fov_deg: FOV,
@@ -144,7 +167,15 @@ try {
     const top = px(hy + up), bottom = px(hy - down), h = bottom[1] - top[1], w = h * 0.62;
     return [Math.round(top[0] - w / 2), Math.round(top[1] - 0.06 * h), Math.round(w), Math.round(h * 1.12)];
   };
-  stage.render = () => renderer.render(scene, camera);
+  stage.render = () => draw();
+  // T-4324 (People H39): the parts tools/pan_edge_flicker.mjs drives (a screen-space pan by view offset).
+  Object.assign(stage, { THREE, renderer, scene, camera, layer, sun, W, H });
+  // T-4294 (tools/closeup_pair_h08.mjs): sun or shade (the sky alone, as under an awning or a
+  // building's shadow), the lens, and speech's lip shapes (HumanActor.setSpeech).
+  stage.light = (kind = 'sun') => { sun.intensity = kind === 'shade' ? 0 : 2.4; sun.castShadow = kind !== 'shade'; draw(); return kind; };
+  stage.fov = (deg) => { camera.fov = deg; camera.updateProjectionMatrix(); draw(); return deg; };
+  stage.speak = (lips) => actor.setSpeech(lips);
+  stage.closeup = () => actor.body?.scene?.userData?.chiCloseup ?? null;
   resolveReady({ asset, lod, instance: record?.id ?? null, person: record?.person_id ?? null, year: Number(year), clips: actor.clips ?? null });
 } catch (err) {
   rejectReady(err);

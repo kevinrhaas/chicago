@@ -120,7 +120,8 @@
    "landmark": "stomion",
    "x": 200,
    "y": 206,
-   "sigma_px": 10
+   "sigma_px": 10,
+   "hidden_by": "a moustache covers the lips: the mark is the lower edge of the moustache over the lower lip, an estimate of the hidden mouth line"
   },
   {
    "landmark": "menton",

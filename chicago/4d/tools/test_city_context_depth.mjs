@@ -50,7 +50,7 @@ const doc={kit_definition:'kit.json',kit_glb:'kit.glb',infrastructure_glbs:['inf
   trees:[{id:'tree',e:90,n:20,height_m:6,crown_m:2,base_m:0}]};
 const confidence=createConfidenceView();
 const originalFetch=globalThis.fetch, originalLoad=GLTFLoader.prototype.loadAsync;
-let city;
+let city, phone, phoneDoc;
 try {
   globalThis.fetch=async url=>{
     assert.equal(new URL(url).pathname,'/kit.json');
@@ -63,8 +63,40 @@ try {
   };
   city=await createCityContext({doc,dataBase:new URL('https://fixture.invalid/'),
     terrain:{surfaceHeight:()=>0},confidence,detail:'full'});
+  phoneDoc={...doc};
+  phone=await createCityContext({doc:phoneDoc,
+    dataBase:new URL('https://fixture.invalid/'),terrain:{surfaceHeight:()=>0},confidence:null,detail:'light'});
 } finally {
   globalThis.fetch=originalFetch; GLTFLoader.prototype.loadAsync=originalLoad;
+}
+// T-4009: a phone makes a tile's near houses when it first comes near, the first of each kit form at
+// boot; the counts, the picture near the eye and what the fire binds are the whole city's still.
+{
+  const near=()=>{const l=[];phone.group.traverse(o=>{if(o.userData.contextTier==='near')l.push(o);});return l;};
+  const ids=()=>near().flatMap(o=>o.userData.rows.map(r=>r.id)).sort();
+  assert.equal(phone.nearGroupsWaiting(),1,'the second tile\'s house waits');
+  assert.deepEqual(ids(),['a','c','d'],'one group of each kit form stands from boot');
+  assert.equal(phone.census.meshes,city.census.meshes);
+  assert.equal(phone.census.triangles,city.census.triangles);
+  const eye=new THREE.PerspectiveCamera(62,1,.1,28000);
+  eye.position.set(-150,2,-20);eye.lookAt(0,2,-20);phone.update(0,eye);
+  assert.equal(phone.nearGroupsWaiting(),1,'a tile out of reach is not made');
+  eye.position.set(740,2,-20);eye.lookAt(520,2,-20);phone.update(0,eye);
+  assert.equal(phone.nearGroupsWaiting(),0,'its tile near, the house is made');
+  const b=near().find(o=>o.userData.rows.some(r=>r.id==='b'));
+  assert(b.visible && b.castShadow===false,'and shown in the same frame');
+  const full=[];city.group.traverse(o=>{if(o.userData.contextTier==='near'&&o.userData.rows.some(r=>r.id==='b'))full.push(o);});
+  const at=(o,id)=>{const m=new THREE.Matrix4();o.getMatrixAt(o.userData.rows.findIndex(r=>r.id===id),m);return m.elements;};
+  assert.deepEqual(at(b,'b'),at(full[0],'b'),'standing where the whole city stands it');
+  phone.makeNearGroups();assert.equal(near().length,4);
+  // the walks a planned route keeps to, the same once the records are packed
+  phoneDoc.walk_surfaces=[
+    {id:'w0',kind:'walk',a:[-5,2],b:[5,2],width_m:1.5,y:.2},{id:'c0',kind:'crossing',a:[5,2],b:[5,9],width_m:2,y:.1},
+    {id:'r0',kind:'road',a:[-5,8],b:[5,8],width_m:9,y:0},{id:'w1',kind:'walk',a:[900,2],b:[950,2],width_m:1.5,y:.2}];
+  const box={e0:-50,e1:50,n0:-50,n1:50},before=phone.routeFeatures(box);
+  assert.equal(before.walks.length,2);
+  phone.packWalks();assert.deepEqual(phone.routeFeatures(box),before,'packed walks route as the records did');
+  phone.dispose();
 }
 const camera=new THREE.PerspectiveCamera(62,1,.1,28000);
 camera.position.set(300,20,0);camera.lookAt(300,0,-100);city.update(0,camera);
@@ -79,6 +111,135 @@ city.group.traverse(o=>{
 assert.equal(near.length,4,'all building instance batches are tested');
 assert.equal(bridges.length,1,'the two portable bridge primitives form one material batch');
 assert(near.every(o=>o.userData.treeCount===0),'no portable tree crown remains');
+// T-4325. The city reuses static transforms, but a nested overlay,
+// reparenting and calls through either Three update path must still work.
+{
+  const group = city.group, block = near[0], sign = new THREE.Object3D();
+  assert.equal(block.matrixAutoUpdate, false);
+  group.updateMatrixWorld(true);
+  const at = block.matrixWorld.clone();
+  group.position.x = 7;
+  group.updateWorldMatrix(false, true, true);
+  assert.notDeepEqual(block.matrixWorld, at);
+  group.position.x = 0;
+  group.updateMatrixWorld(true);
+  assert.deepEqual(block.matrixWorld, at);
+  block.add(sign);
+  sign.position.y = 3;
+  group.updateMatrixWorld(true);
+  assert.deepEqual(sign.matrixWorld, at.clone().multiply(sign.matrix));
+  sign.position.y = 4;
+  group.updateMatrixWorld(true);
+  assert.deepEqual(sign.matrixWorld, at.clone().multiply(sign.matrix));
+  sign.matrixAutoUpdate = false;
+  group.add(sign);
+  sign.matrixWorld.makeTranslation(72, 0, 0);
+  group.updateMatrixWorld(true);
+  assert.deepEqual(sign.matrixWorld, sign.matrix);
+  group.remove(sign);
+}
+// A skipped leaf must rejoin on every supported invalidation path. Exercise
+// ordinary mesh and instanced mesh paths, including a live callback that
+// changes a later sibling in the middle of a cached pass.
+{
+  const { fixedStreetMatrices, StreetMesh, StreetInstances } = await import('../renderers/web/js/fixed-street-matrices.js');
+  assert(near.every(m => m instanceof StreetInstances) && far.every(m => m instanceof StreetMesh));
+  const group = new THREE.Group(), trigger = new THREE.Object3D();
+  const mesh = new StreetMesh(box(), plain), instances = new StreetInstances(box(), plain, 1);
+  let touch = false, calls = 0, ordinary = 0;
+  trigger.updateMatrixWorld = function (force) {
+    ordinary++;
+    if (touch) { instances.position.y = 16; instances.updateMatrix(); touch = false; }
+    THREE.Object3D.prototype.updateMatrixWorld.call(this, force);
+  };
+  group.add(trigger, mesh, instances);
+  fixedStreetMatrices(group);
+  group.updateMatrixWorld(true);
+  touch = true;
+  group.updateMatrixWorld(true);
+  assert.equal(instances.matrixWorld.elements[13], 16, 'an earlier live sibling invalidates the rest of this pass');
+  group.updateMatrixWorld(true);
+  assert.equal(ordinary, 3, 'a custom callback runs on every pass');
+  mesh.matrix.makeTranslation(3, 0, 0);
+  mesh.matrixWorldNeedsUpdate = true;
+  group.updateMatrixWorld(false);
+  assert.equal(mesh.matrixWorld.elements[12], 3, 'an explicit matrix edit reaches a clean leaf');
+  mesh.matrixAutoUpdate = true;
+  for (const x of [4, 5]) {
+    mesh.position.x = x;
+    group.updateMatrixWorld(true);
+    assert.equal(mesh.matrixWorld.elements[12], x, 'an automatic local transform stays live');
+  }
+  const original = instances.updateMatrixWorld;
+  instances.updateMatrixWorld = original;
+  group.updateMatrixWorld(true);
+  instances.updateMatrixWorld = function (force) { calls++; original.call(this, force); };
+  group.updateMatrixWorld(true);
+  group.updateMatrixWorld(true);
+  assert.equal(calls, 2, 'a late override runs even when the old method had been assigned back');
+  const before = mesh.matrixWorld.clone();
+  group.remove(mesh);
+  const replacement = new THREE.Object3D();
+  replacement.position.x = 21;
+  group.add(replacement);
+  mesh.position.x = 22;
+  group.updateMatrixWorld(true);
+  assert.equal(replacement.matrixWorld.elements[12], 21);
+  assert.deepEqual(mesh.matrixWorld, before, 'a same-size replacement drops the detached mesh');
+}
+// The renderer sees an ordered subset for just this camera's draw. Keep
+// off-screen casters, VSM receivers, sign parents and uncullable uploaders.
+{
+  const { StreetMesh } = await import('../renderers/web/js/fixed-street-matrices.js');
+  const scene = new THREE.Scene(), eye = new THREE.PerspectiveCamera(60, 1, .1, 100);
+  const group = city.group, all = group.children, original = scene.onBeforeRender;
+  const extras = Array.from({length:7}, () => new StreetMesh(box(), road));
+  const [behind, caster, ahead, hidden, receiver, parent, always] = extras;
+  for (const mesh of extras) mesh.position.z = 8;
+  ahead.position.z = hidden.position.z = -8;
+  caster.castShadow = true; hidden.visible = false; receiver.receiveShadow = true;
+  parent.add(new THREE.Object3D()); always.frustumCulled = false;
+  scene.add(new THREE.Group(), group, new THREE.Group());
+  group.add(...extras);
+  const canonical = all.slice(), renderer = {shadowMap:{type:THREE.PCFShadowMap}};
+  const draw = action => {
+    const finish = city.prepareDraw(scene);
+    try {
+      scene.updateMatrixWorld();
+      eye.updateMatrixWorld();
+      scene.onBeforeRender(renderer, scene, eye);
+      const branch = scene.children[1];
+      assert.notEqual(branch, group);
+      assert.equal(group.children, all);
+      assert.deepEqual(group.children, canonical);
+      assert(branch.children.every(m => m.parent === group));
+      action(branch.children.filter(m => extras.includes(m)));
+    } finally {
+      finish();
+      assert.equal(scene.children[1], group);
+      assert.equal(scene.onBeforeRender, original);
+    }
+  };
+  draw(selected => assert.deepEqual(selected, [caster, ahead, parent, always]));
+  renderer.shadowMap.type = THREE.VSMShadowMap;
+  draw(selected => assert.deepEqual(selected, [caster, ahead, receiver, parent, always]));
+  eye.lookAt(0, 0, 8);
+  draw(selected => {
+    assert.deepEqual(selected, [behind, caster, receiver, parent, always], 'camera moved since the last census');
+    scene.updateMatrixWorld();
+    assert.equal(scene.children[1], group, 'a nested pass starts from the complete group');
+  });
+  assert.throws(() => draw(() => { throw Error('interrupted draw'); }), /interrupted draw/);
+  const finish = city.prepareDraw(scene);
+  scene.onBeforeRender(renderer, scene, new THREE.ArrayCamera());
+  assert.equal(scene.children[1], group, 'headset views keep the full group');
+  finish();
+  scene.onBeforeRender = () => {};
+  assert.equal(city.prepareDraw(scene), undefined, 'an existing hook keeps control');
+  group.remove(...extras);
+  scene.remove(group);
+  for (const mesh of extras) mesh.geometry.dispose();
+}
 const [stem]=city.treeStems();
 assert.equal(city.treeStems().length,1,'the tree has exactly one renderer handoff');
 assert.deepEqual([stem.id,stem.e,stem.n,stem.y,stem.h,stem.crownW],['context:1871:tree',90,20,0,6,4]);

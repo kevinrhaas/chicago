@@ -2586,6 +2586,7 @@ def _placed_footprints() -> list[dict]:
         fn = (sc.get("attributes") or {}).get("function") or {}
         out.append({"id": sc.get("id") or path.stem, "pts": pts,
                     **({"occupied_parts": occupied} if extras else {}),
+                    **({"tavern": sc} if sc.get("archetype") == "frame_tavern" else {}),
                     "e": ce, "n": cn, "r": r,
                     "name": sc.get("name") or "",
                     "trade": fn.get("value"),
@@ -3868,6 +3869,26 @@ def _edge_fittings(entry, laid, chunks, buildings, hf, streets, refused, decked=
     return out
 
 
+def _walk_offset(entry, stairs):
+    """Keep the full width of a cross-street walk past a projecting flight.
+    These faces carry no lot-front fences, posts or fittings. Use the same
+    modelled landings, steps and rails the fence rule clears, not the wall
+    polygon or a previously baked door file. The track and ground tests still
+    apply to the entire new line, and both crossings follow it.
+    """
+    if entry["axis"] != 1 or entry.get("fronts_only"):
+        return EDGE_OFFSET_M
+    frame = entry["frame"]
+    projection = 0.0
+    for ring in stairs:
+        along, outward = zip(*(project(frame, pt) for pt in ring))
+        if max(along) < 0 or min(along) > frame["length"]:
+            continue
+        if min(outward) <= EDGE_OFFSET_M + WALK_W_M / 2:
+            projection = max(projection, max(outward))
+    return EDGE_OFFSET_M + projection
+
+
 def build_street_edge() -> tuple[list, list, list, list, list, dict]:
     """The town's street edge: the walks, the corner crossings, the street-lining
     fences, the hitching posts at its trading frontages, and every refusal that
@@ -3876,6 +3897,8 @@ def build_street_edge() -> tuple[list, list, list, list, list, dict]:
     streets = _streets()
     lots_doc = _lots()
     buildings = _placed_footprints()
+    from generate_lot_line_fences import raised_tavern_clearance
+    stairs = list(raised_tavern_clearance({b["id"]: b["tavern"] for b in buildings if "tavern" in b}))
     faces = _edge_faces(lots_doc)
     covered = {(f["block"]["id"], f["face"]) for f in faces}
     faces += _front_faces(lots_doc, buildings, streets, covered)
@@ -3899,7 +3922,9 @@ def build_street_edge() -> tuple[list, list, list, list, list, dict]:
         street = entry["street"]
         name = streets[street]["name"]
         key = f"{block['id']}_{face}"
-        verge = _track_verge(frame, EDGE_OFFSET_M, half_w, streets, street)
+        offset = _walk_offset(entry, stairs)
+        boundary = "the projecting tavern stairs" if offset > EDGE_OFFSET_M else "the fence line"
+        verge = _track_verge(frame, offset, half_w, streets, street)
         if verge < EDGE_TRACK_MARGIN_M:
             refused.append({"structure_id": key, "wall": f"{block['id']} {face} face", "why": (
                 f"a walk at this face's lot line would leave {verge:.2f} m between its "
@@ -3937,7 +3962,7 @@ def build_street_edge() -> tuple[list, list, list, list, list, dict]:
                 "block is open prairie and takes no plank walk, by the same clause the "
                 "street fence and the hitching post are already refused under.")})
             continue
-        spans = _march(frame, EDGE_OFFSET_M, half_w, hf, buildings)
+        spans = _march(frame, offset, half_w, hf, buildings)
         bare_fronts = _bare_cut(entry, spans, buildings, refused)
         _church_front_cut(entry, spans, buildings)
         if entry.get("fronts_only"):
@@ -3971,9 +3996,9 @@ def build_street_edge() -> tuple[list, list, list, list, list, dict]:
             # renderer: "which timber shares a bounding sphere" is a property of
             # the ground it stands on, and the record is what holds the ground.
             chunk = f"{key}_{k}"
-            start = _point_on(frame, lo, EDGE_OFFSET_M)
-            end = _point_on(frame, hi, EDGE_OFFSET_M)
-            decks = _decks(spans, a, b, frame, EDGE_OFFSET_M, half_w, WALK_RISE_M)
+            start = _point_on(frame, lo, offset)
+            end = _point_on(frame, hi, offset)
+            decks = _decks(spans, a, b, frame, offset, half_w, WALK_RISE_M)
             census["runs"] += 1
             census["walk_m"] += hi - lo
             if entry.get("fronts_only"):
@@ -3997,7 +4022,7 @@ def build_street_edge() -> tuple[list, list, list, list, list, dict]:
                 "plank_thickness_m": PLANK_T_M,
                 "plank_underside": EDGE_PLANK_UNDERSIDE,
                 "stringer_pitch_m": EDGE_STRINGER_PITCH_M,
-                "lot_line_offset_m": _round(EDGE_OFFSET_M),
+                "lot_line_offset_m": _round(offset),
                 "verge_to_track_m": _round(verge),
                 "footway_decks": decks,
                 "note": (
@@ -4007,8 +4032,8 @@ def build_street_edge() -> tuple[list, list, list, list, list, dict]:
                     "offset by half the committed 80 ft corridor "
                     "(data/traces/vectors/thompson_lots.json, re-derived by "
                     "tools/generate_plat_lots.py), and the walk's centre lies "
-                    f"{EDGE_OFFSET_M:.3f} m outward of it — {EDGE_FENCE_CLEAR_M} m of "
-                    "daylight off the fence line and half a walk's width — leaving "
+                    f"{offset:.3f} m outward of it — {EDGE_FENCE_CLEAR_M} m of "
+                    f"daylight off {boundary} and half a walk's width — leaving "
                     f"{verge:.2f} m of verge between its outer edge and the {name} track. "
                     f"This run is the stretch from {lo:.1f} m to {hi:.1f} m along the "
                     "face that passed the march: dry committed ground, flat enough for "
@@ -4021,7 +4046,7 @@ def build_street_edge() -> tuple[list, list, list, list, list, dict]:
             })
         face_chunks = [f"{key}_{k}" for k in range(1, len(runs) + 1)]
         laid_by_face[key] = {"entry": entry, "laid": laid, "verge": verge,
-                             "chunks": face_chunks}
+                             "chunks": face_chunks, "offset": offset}
         # A CROSS STREET'S FRONTAGE CARRIES NO FENCE AND NO HITCHING POST, and
         # that is the plat's answer rather than this generator's. Both rules are
         # per-LOT — a fence stands on an improved lot set back from its own
@@ -4282,8 +4307,8 @@ def build_street_edge() -> tuple[list, list, list, list, list, dict]:
         for (ka, ra), (kb, rb) in zip(members, members[1:]):
             fa = ra["entry"]["frame"]
             fb = rb["entry"]["frame"]
-            end = _point_on(fa, ra["laid"][-1][1], EDGE_OFFSET_M)
-            start = _point_on(fb, rb["laid"][0][0], EDGE_OFFSET_M)
+            end = _point_on(fa, ra["laid"][-1][1], ra["offset"])
+            start = _point_on(fb, rb["laid"][0][0], rb["offset"])
             gap = math.hypot(start[0] - end[0], start[1] - end[1])
             cid = f"{ka}_crossing_{kb}"
             if gap > 34.0:
@@ -4322,8 +4347,8 @@ def build_street_edge() -> tuple[list, list, list, list, list, dict]:
                     continue
                 if not any(lo <= ts <= hi for lo, hi in rs["laid"]):
                     continue
-                a_pt = _point_on(fn, tn, EDGE_OFFSET_M)
-                b_pt = _point_on(fs, ts, EDGE_OFFSET_M)
+                a_pt = _point_on(fn, tn, rn["offset"])
+                b_pt = _point_on(fs, ts, rs["offset"])
                 crossing(f"{kn}_crossing_over_{street}", a_pt, b_pt, street,
                          rn["chunks"][0],
                          "The Petford watercolour and the Braunhold engraving of the "

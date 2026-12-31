@@ -12,6 +12,8 @@ const unit = v => {
 };
 const cross = ([a,b,c],[x,y,z]) => [b*z-c*y,c*x-a*z,a*y-b*x];
 const clay=['#684434','#86563d','#a06c4b','#b78664','#95674d'];
+// Eight steps of the same reddish stone, crevice to shoulder.
+const rock=['#573a2e','#6a4636','#7f5642','#94674d','#a5775a','#b58869','#c39a7b','#cfaa8c'];
 const horn='#e1c291', dark='#302920', sage='#777659';
 
 export function drawSinclair(record,datum,bottom,api) {
@@ -25,11 +27,38 @@ export function drawSinclair(record,datum,bottom,api) {
   const tri=(a,b,c,t)=>{v(a,t);v(b,t);v(c,t);};
   const quad=(a,b,c,d,t)=>{tri(a,b,c,t);tri(c,d,a,t);};
   const word=signWriter(datum,api);
+  const round=api.round ?? (fn=>fn());
+  const cell=(x,y,z)=>{const n=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return n-Math.floor(n);};
+  function noise(x,y,z) {
+    const [i,j,k]=[x,y,z].map(Math.floor), f=[x-i,y-j,z-k].map(t=>t*t*(3-2*t));
+    let sum=0;
+    for (let c=0;c<8;c++) {
+      const a=c&1,b=c>>1&1,d=c>>2;
+      sum+=cell(i+a,j+b,k+d)*(a?f[0]:1-f[0])*(b?f[1]:1-f[1])*(d?f[2]:1-f[2]);
+    }
+    return sum;
+  }
   // Each cross section is [x, height, depth, radius in profile, half breadth].
   // Optional fields set the crease shade and the local direction to the crest.
   // Keep shoulder, hock and jaw changes explicit even in the light mesh.
-  function sweep(rows,tint,sides=light?7:11,belly=tint,place=p=>p,finish) {
+  function sweep(...args) {
+    let sections;
+    round(()=>{sections=tube(...args);},66,180);
+    return sections;
+  }
+  function tube(rows,tint,sides=light?7:11,belly=tint,place=p=>p,finish) {
     const sections=finish==='back'?[]:null;
+    // The hide on both photographs hangs in long folds and pits. Halve the
+    // spacing of the rings so they can follow it; the marked rows keep their
+    // own numbers for the eyes and the mouth.
+    const marked=new Set(rows);
+    if (finish && !light) rows=rows.flatMap((row,i)=>{
+      if (!i) return [row];
+      const p=rows[i-1], mid=Array.from({length:5},(_,k)=>((p[k]??p[3])+(row[k]??row[3]))/2);
+      mid.push(0);
+      if (p[6]&&row[6]) mid.push(unit(add(p[6],row[6])));
+      return [mid,row];
+    });
     let prev;
     const join=(a,b)=>a.forEach((p,i)=>{
       const k=(i+1)%sides;
@@ -46,16 +75,24 @@ export function drawSinclair(record,datum,bottom,api) {
       const up=rib??(spine?cross(unit([-axis[2],0,axis[0]]),axis):unit([-axis[1],axis[0],0]));
       const side=rib?[0,0,1]:cross(axis,up);
       const surface=(a,d=0)=>add(add(p,up,(r+d)*Math.cos(a)),side,(w+d)*Math.sin(a));
-      sections?.push(surface);
+      if (marked.has(rows[j])) sections?.push(surface);
       const ring=Array.from({length:sides},(_,i)=>{
         const a=tau*i/sides;
-        const q=place(surface(a));
+        let fold=0;
+        if (finish) {
+          const [u,y,v]=surface(a), size=Math.min(1,r/.8);
+          // Folds run down the flanks and round the limbs, so the field is
+          // stretched along the fall of the skin.
+          fold=(1-Math.abs(2*noise(u*1.7+5,y*.75,v*1.7)-1))**5*.8+(1-Math.abs(2*noise(u*3.6,y*1.6+3,v*3.6)-1))**4*.5;
+          fold*=size*(j&&j<rows.length-1 ? 1 : 0);
+        }
+        const q=place(surface(a,finish ? .022*Math.min(1,r)-.062*fold : 0));
         if (finish) {
           // Modulate paint at shared ring vertices to keep the folds continuous.
           const grain=6*Math.cos(a*4+j*2.1)+7*Math.sin(a*3-j*3.9);
           const shade=spine ? 33*Math.cos(a) : 9*Math.cos(a)+Math.min(0,(h-3.2)*31);
           const shadow=spine?Math.max(0,(4.28-q[1])*15):18*Math.max(0,1-Math.abs(q[2]));
-          const tone=Math.max(-85,Math.round(grain+shade-shadow+crease));
+          const tone=Math.max(-85,Math.round((grain+shade-shadow+crease-30*fold)/3)*3);
           q.push(0x77785e+tone*0x010101);
         }
         return q;
@@ -68,7 +105,7 @@ export function drawSinclair(record,datum,bottom,api) {
           const a=tau*i/sides, f=.48+.19*Math.sin(2*a+j);
           const q=[x1,y1,z1];
           const lip=add(q,add(q,prev[i],-1),-f);
-          const rise=.024+.012*Math.cos(3*a);
+          const rise=.03*noise(x1*2.3,y1*2.3+j,z1*2.3);
           return [...add(lip,unit(add(q,p,-1)),rise),color+16*0x010101];
         });
         join(prev,fold);
@@ -83,41 +120,118 @@ export function drawSinclair(record,datum,bottom,api) {
     sweep([[-1,.1],[-.68,.77],[0,1],[.68,.77],[1,.1]].map(([a,b])=>
       [x+a*rx,h,z,b*ry,b*rz]),t,light?5:8);
   }
-  function crag(x,y,z,rx,ry,rz,seed) {
-    const count=light?6:8;
-    const ring=(h,r)=>Array.from({length:count},(_,i)=>{
-      const u=i*tau/count+seed*.71, a=r*(.88+.09*Math.sin(seed+i*3.1+h));
-      return [x+rx*a*Math.cos(u),y+ry*(h+.14*Math.sin(u*5+seed)),z+rz*a*Math.sin(u)];
+  // T-4604. The rock on both photographs is sprayed plaster over mesh: broad
+  // rounded swells, creases where two lumps meet, overhung ledges and no flat
+  // facet anywhere. Lay it as finely divided lumps, shaded as one surface.
+  // The tones step from the damp crevices up to the sunlit shoulders.
+  // How far a point is worn back into the rock, 0 to 1, in local metres.
+  const wear=(x,y,z,seed)=>{
+    const swell=noise(x*.55+seed,y*.7,z*.55), lump=noise(x*1.5,y*1.7+seed,z*1.5);
+    const crease=Math.abs(2*noise(x*.95+9,y*1.15+4,z*.95+seed)-1);
+    const shelf=Math.abs(((y+.5*swell)/.92%1+1)%1-.5)*2;    // a bed about every metre
+    return Math.min(1,Math.max(0,.4*swell+.24*lump+.42*Math.max(0,1-crease*4)+.2*Math.max(0,1-shelf*4)));
+  };
+  // The walker's walls are the two outlines, so no lump may swell past them:
+  // a point that would is laid back on the nearest edge.
+  const outlines=[cliff,bed].map(p=>p.pts.map(local));
+  const keep=q=>{
+    const [x,,z]=q, pts=outlines[z<-15 ? 0 : 1];
+    let within=false, best=Infinity, spot;
+    pts.forEach(([a,b],i)=>{
+      const [c,d]=pts[(i+1)%pts.length];
+      if (b>z!==d>z && x<(c-a)*(z-b)/(d-b)+a) within=!within;
+      const t=Math.max(0,Math.min(1,((x-a)*(c-a)+(z-b)*(d-b))/((c-a)**2+(d-b)**2)));
+      const u=a+(c-a)*t, v=b+(d-b)*t, r=Math.hypot(x-u,z-v);
+      if (r<best) {best=r;spot=[u,v];}
     });
-    const lo=ring(-.82,.9),mid=ring(.12,1),hi=ring(.79,.69);
-    for (let i=0;i<count;i++) {
-      const j=(i+1)%count;
-      quad(lo[i],mid[i],mid[j],lo[j],clay[seed%3]);
-      quad(mid[i],hi[i],hi[j],mid[j],clay[(i+seed)%4]);
-      tri(hi[j],hi[i],[x,y+ry,z],clay[2+(seed+i)%3]);
-    }
+    if (!within) [q[0],q[2]]=spot;
+    return q;
+  };
+  const stoneAt=(x,y,z,w,up)=>{
+    const band=noise(3,y*1.9+.3*noise(x*.4,0,z*.4),7);
+    const t=.55+.32*up-.62*w+.42*(band-.5)+.3*(noise(x*1.9,y*2.3,z*1.9)-.5);
+    return rock[Math.max(0,Math.min(rock.length-1,Math.floor(t*rock.length)))];
+  };
+  function crag(x,y,z,rx,ry,rz,seed) {
+    const big=Math.max(rx,rz)*Math.sqrt(Math.max(1,ry/2));
+    const count=light ? big>1.9 ? 11 : 8 : big>1.9 ? 20 : 14;
+    const levels=[[-.95,.86],[-.7,.95],[-.35,.99],[0,1],[.32,.97],[.58,.88],[.78,.71],[.92,.47]];
+    const rings=(light ? levels.filter((_,i)=>[0,2,4,6].includes(i)) : levels).map(([h,r],l)=>
+      Array.from({length:count},(_,i)=>{
+        const u=(i+.5*(l%2))*tau/count+seed*.71;
+        // Blocky in plan, as the lumps on the entrance view are.
+        const box=1/Math.pow(Math.abs(Math.cos(u+seed))**3.2+Math.abs(Math.sin(u+seed))**3.2,1/3.2);
+        const px=x+rx*r*Math.cos(u), py=y+ry*h, pz=z+rz*r*Math.sin(u);
+        const w=wear(px,py,pz,seed), k=r*Math.min(1.04,.86+.14*box)*(.955-.27*w);
+        const q=[x+rx*k*Math.cos(u),py+ry*.09*(noise(px*.8,seed,pz*.8)-.5),z+rz*k*Math.sin(u)];
+        keep(q);
+        q.push(stoneAt(...q,w,h));
+        return q;
+      }));
+    const lift=noise(seed*1.7,1,2)-.5;
+    const crown=[x+rx*.18*lift,y+ry,z-rz*.15*lift,rock[5]];
+    round(()=>{
+      for (let l=1;l<rings.length;l++) {
+        const lo=rings[l-1], hi=rings[l], odd=(l-1)%2;
+        for (let i=0;i<count;i++) {
+          const j=(i+1)%count;
+          // Alternate rings sit half a step round, so split each band into
+          // even triangles in place of long diagonals.
+          if (odd) {tri(lo[i],hi[(i+1)%count],lo[j]);tri(lo[i],hi[i],hi[(i+1)%count]);}
+          else {tri(lo[i],hi[i],lo[j]);tri(lo[j],hi[i],hi[j]);}
+        }
+      }
+      const top=rings.at(-1);
+      top.forEach((p,i)=>tri(top[(i+1)%count],p,crown));
+    },72,180);
   }
   // The rockwork follows both polygons to grade, including the bend in
-  // Sanborn's timber frame. Fractured courses taper toward the flat ledges.
+  // Sanborn's timber frame. It only ever wears inward from the outline.
   function hill(part,center,levels) {
-    const rim=part.pts.map(local);
+    const pts=part.pts.map(local), gap=light ? 1.9 : 1.05, rim=[];
+    pts.forEach(([x,z],i)=>{
+      const [u,v]=pts[(i+1)%pts.length], n=Math.max(1,Math.round(Math.hypot(u-x,v-z)/gap));
+      for (let j=0;j<n;j++) rim.push([x+(u-x)*j/n,z+(v-z)*j/n]);
+    });
+    const tall=levels.at(-1)[0]>1;
+    // Subdivide each course so the face can swell and overhang.
+    const rows=[];
+    levels.forEach((l,i)=>{
+      if (!i) return rows.push(l);
+      const p=levels[i-1], n=tall ? Math.max(1,Math.round((l[0]-p[0])/(light ? 1.6 : .85))) : 1;
+      for (let j=1;j<=n;j++) rows.push(l.map((v,c)=>p[c]+(v-p[c])*j/n));
+    });
     let prev;
-    levels.forEach(([height,k,rough],i)=>{
-      const row=rim.map(([x,z],j)=>[center[0]+(x-center[0])*k,
-        height+Math.sin(5*j+i)*rough,center[1]+(z-center[1])*k]);
+    round(()=>rows.forEach(([height,k,rough],i)=>{
+      const last=i===rows.length-1;
+      const row=rim.map(([x,z],j)=>{
+        const a=center[0]+(x-center[0])*k, b=center[1]+(z-center[1])*k;
+        const w=i&&!last&&tall ? wear(a,height,b,3) : 0, s=1-.13*w;
+        const h=last ? height : height+rough*(noise(x*.45,i*.6,z*.45)*2-1);
+        const q=[center[0]+(a-center[0])*s,h,center[1]+(b-center[1])*s];
+        keep(q);
+        q.push(stoneAt(...q,tall ? w : .35,tall ? 0 : .2));
+        return q;
+      });
       if (prev) row.forEach((p,j)=>{
         const n=(j+1)%row.length;
-        quad(prev[j],p,row[n],prev[n],clay[(j*3+i)%4]);
+        tri(prev[j],p,row[n]);tri(row[n],prev[n],prev[j]);
       });
       prev=row;
+    }),72,180);
+    // T-4637: only the corners; three points along one edge made a face of no area.
+    const corners=prev.filter(([x,,z],i)=>{
+      const [a,,b]=prev.at(i-1), [c,,d]=prev[(i+1)%prev.length];
+      return Math.abs((x-a)*(d-b)-(z-b)*(c-a))>1e-6;
     });
-    slab(prev.map(([x,,z])=>en(x,z)),datum+prev[0][1],clay[2]);
+    slab(corners.map(([x,,z])=>en(x,z)),datum+prev[0][1],rock[4]);
   }
   hill(cliff,[-7,-26],[[bottom-datum,1,0],[3.1,.96,1.1],[6.3,.76,1.4],
     [7.3,.62,.63],[8.29,.41,0]]);
   for (let i=0;i<10;i++) {
     const x=-14+1.68*i;
-    crag(x,4.1+1.25*Math.cos(i*4),-25.18+.016*(x+8)**2,2.13,4.68,1.7,i);
+    crag(x,3.5+1.5*Math.cos(i*4),-25.3+.016*(x+8)**2+.4*Math.sin(i*2.3),
+      2.55+.45*Math.sin(i*3.1),4.3+.55*Math.sin(i*5.7),1.85,i);
   }
   crag(-11.45,8.6,-26.85,3.41,cliff.height_m-8.6,2.25,3);
   crag(-8.65,8.31,-26.3,2.16,3.92,1.86,8);
@@ -217,16 +331,26 @@ export function drawSinclair(record,datum,bottom,api) {
     [-1.49,2.2,2.52],[-1.19,2.32,2.7],[-.91,2.31,2.61],[-.53,2.24,2.59],
     [-.16,2.31,2.62],[.27,2.32,2.57],[.63,2.26,2.51],[.85,2.31,2.41],
     [1.09,2.18,2.62],[1.33,2.11,2.47],[1.49,1.92,2.32]];
-  let prior;
-  shelf.forEach(([x,y,z],i)=>{
-    const fold=Math.cos(i*5)*.11, step=Math.cos(i*2.19)*.17;
-    const row=[[x,Math.min(2.31,y),.84,clay[3]],[x,y,z-.38,clay[3]],
-      [x+fold,y-.07+fold,z,clay[4]],[x+step,y*.83+fold,z+.12,clay[i%3+1]],
-      [x-step,y*.47+step,z+.16+fold,clay[i%3]],
-      [x+fold,.52+fold,z+step,clay[1]],[x,.12,z+.23,clay[0]]];
-    if (prior) for (let k=1;k<row.length;k++) quad(prior[k-1],prior[k],row[k],row[k-1]);
-    prior=row;
+  // Two stations are put between each pair and the face is worn like the rest,
+  // so the bank the visitor stands against shades as one swelling mass.
+  const bank=shelf.map(([x,y,z],i)=>{
+    const fold=Math.cos(i*5)*.07, step=Math.cos(i*2.19)*.13;
+    return [[x,Math.min(2.31,y),.84],[x,y,z-.38],[x+fold,y-.07+fold,z-.06],[x+step*.5,y*.9+fold,z+.09],[x+step,y*.74,z+.14],
+      [x-step*.3,y*.58,z+.13+fold],[x-step,y*.4+step,z+.15+fold],[x+fold,.45+fold,z+.12+step*.6],[x,.12,z+.23]];
   });
+  const fine=bank.flatMap((row,i)=>i ? (light ? [1/2,1] : [1/3,2/3,1]).map(t=>row.map((q,k)=>
+    q.map((v,c)=>bank[i-1][k][c]+(v-bank[i-1][k][c])*t))) : [row]);
+  round(()=>{
+    let prior;
+    fine.forEach((raw,i)=>{
+      const row=raw.map(([x,y,z],k)=>{
+        const w=k<2||k===raw.length-1 ? .1 : wear(x*1.3,y*1.2,z,2);
+        return [x,y,z-.26*w,stoneAt(x,y,z,w,k<3 ? .7 : .35-.09*k)];
+      });
+      if (prior) for (let k=1;k<row.length;k++) quad(prior[k-1],prior[k],row[k],row[k-1]);
+      prior=row;
+    });
+  },74,180);
   plaque(-1.21,-.43,3.09,.78,1.31,'#fbe8c2');
   const face={xy:(x,d)=>en(-1.144+x*.754,3.09+d*.06)};
   for (const x of [-1.14,-.552]) plaque(x,x+.057,3.07,.12,.86,'#4a3c30');

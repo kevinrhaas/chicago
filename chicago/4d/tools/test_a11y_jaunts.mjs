@@ -165,6 +165,13 @@ try {
       return { role: m.getAttribute('role'), text: m.getAttribute('aria-valuetext'), now: m.getAttribute('aria-valuenow') };
     });
     assert.deepEqual(seen, { role: 'progressbar', text: 'Stop 1 of 2, 25 percent of the jaunt', now: '25' });
+    assert.equal(await page.locator('#jaunt-panel .reading-tab').count(), 0, 'a fresh visit has a single edition');
+    // Keep testing the older, explicitly enabled accessibility controls.
+    await rig(async () => {
+      const R = await import('/js/reading-level.js');
+      R.readingChoice().set(['8-10', '11-13', '14-15']);
+      window.__rig.panel.render(window.__rig.state);
+    });
     // A reading-age tab swaps the card's words in place (reading-level.js sayAt) and names the age
     // on the panel's body. T-3735 (the owner, 2026-11-23): the words of a telling with its own
     // recording are read in that recording, at once; words no voiced telling says have no voice.
@@ -173,7 +180,7 @@ try {
     await tab('8-10');
     await page.waitForFunction(() => /a11y-walk-grades-3-5-stop-one\.mp3$/.test(window.__media.src) && !window.__media.paused);
     seen = await rig(() => ({ playing: window.__rig.narration.state.playing, fold: document.querySelector('[data-transcript="stop:one"]')?.hidden,
-      listen: (l => l?.dataset.action === 'listen' && !l.hidden)(document.querySelector('[data-transcript="stop:one"]')?.previousElementSibling), words: document.querySelector('#jaunt-panel [data-voiced="stop"]')?.textContent }));
+      listen: (l => l?.dataset.action === 'listen' && !l.hidden)(document.querySelector('[data-transcript="stop:one"]')?.previousElementSibling?.closest('.jaunt-speed')?.previousElementSibling), words: document.querySelector('#jaunt-panel [data-voiced="stop"]')?.textContent }));
     assert.deepEqual(seen, { playing: 'a11y-walk:stop:one', fold: true, listen: true, words: 'Start at the hotel. It is white with blue shutters.' },
       'an age with its own recording: that recording plays at once, its card its transcript');
     if (out) await page.screenshot({ path: path.join(out, `jaunts-other-age-${width}-after.png`) });

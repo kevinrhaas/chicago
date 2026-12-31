@@ -11,7 +11,7 @@
  *   api: { list, start(id, { jump }), end({ quiet }), update(dt, camera), mountList(host),
  *          records(), get state, get active, setLight(on) }
  */
-import { createTrekRun, directions, bearingOf, turnOf, cardinalWord, clockText, atLookGoal, NEAR_START_M,
+import { createTrekRun, planTrekWalk, directions, bearingOf, turnOf, cardinalWord, clockText, atLookGoal, NEAR_START_M,
   readRecords, recordFinish } from './trek.js';
 import { createGuide, GUIDE, project } from './guide-me.js';
 import { mountTrekBanner, askTrekStart, showTrekResult, mountTrekList, directionLine } from './trek-view.js';
@@ -26,7 +26,7 @@ export async function mountTreks({
   dataBase, year, walker, router, say = () => {}, units = () => 'imperial', scene = null,
   groundAt = () => 0, streetLines = [], vehicles = () => ({}), vehicleAt = () => null, busy = () => false,
   othersOpen = () => false, beforeStart = () => {}, award = null, setRoute = () => {}, storage = globalThis.localStorage,
-  doc = globalThis.document, fetcher = globalThis.fetch, chime = null,
+  doc = globalThis.document, fetcher = globalThis.fetch, chime = null, pictureFor = null,
 } = {}) {
   let data = null;
   try {
@@ -49,8 +49,6 @@ export async function mountTreks({
   let lightOn = true;
   try { lightOn = storage?.getItem?.(LIGHT_KEY) !== 'off'; } catch { /* default on */ }
 
-  const beacon = createTrekBeacon({ scene, groundAt, doc });
-  beacon.setLight(lightOn);
   function setLight(on) {
     lightOn = !!on; beacon.setLight(lightOn);
     try { storage?.setItem?.(LIGHT_KEY, lightOn ? 'on' : 'off'); } catch { /* not kept */ }
@@ -58,6 +56,9 @@ export async function mountTreks({
   const banner = mountTrekBanner({ doc, parent: doc?.getElementById?.('tracker') ?? doc?.body, onEnd: () => end(), onLight: setLight, light: () => lightOn,
     // T-4153: a choice at a goal, picked on the card: its outcome moves the pack and the clock.
     onChoose: (goalId, choiceId) => { const out = run?.choose?.(goalId, choiceId) ?? null; if (out) paint(); return out; } });
+  // Mount after the card so the edge marker can observe its size.
+  const beacon = createTrekBeacon({ scene, groundAt, doc });
+  beacon.setLight(lightOn);
 
   // The trek's own Guide me: a leg with a `way` (the tunnel) follows it; any other leg is planned
   // on the walking router, as Guide me plans it.
@@ -72,8 +73,7 @@ export async function mountTreks({
         const lead = router?.plan?.(from, head, { mode: 'walk' })?.points ?? [[from.e, from.n]];
         return { points: [...lead, ...g.way, [to.e, to.n]] };
       }
-      router?.prepare?.(from, to);
-      return router?.plan?.(from, to, { mode: 'walk' }) ?? null;
+      return planTrekWalk(router, from, to, g);
     },
     where,
     say: () => {},
@@ -98,9 +98,16 @@ export async function mountTreks({
     if (b?.kind !== 'board' || !b.ride_to?.at || !vehicles()[b.vehicle]) return null;
     return b.ride_to;
   }
-  let riding = null;
+  let riding = null, picture = null;
   function aim() {
     const g = run?.goal;
+    picture = null;
+    if (g?.picture && pictureFor) {
+      const current = run;
+      pictureFor(g.picture).then((p) => {
+        if (run === current && run.goal === g && p?.id === g.picture) picture = p;
+      }).catch(() => { /* The written clue stands on its own. */ });
+    }
     riding = ride();
     if (riding) { beacon.set(riding.at); guide.cancel('replaced'); setRoute(null); return; }
     if (!g) { beacon.set(null); guide.cancel('replaced'); return; }
@@ -147,7 +154,7 @@ export async function mountTreks({
     const leftS = run.timeLeft();
     const clock = leftS == null ? clockText(run.elapsed)
       : leftS >= 0 ? t('trek.clock.left', { time: clockText(leftS) }) : t('trek.clock.late');
-    banner.paint({ n, goal: task, title: run.trek.title, count: there ? 0 : run.count, index: run.index, goalsDone, how: there ? (run.trek.start?.how ?? '') : (g?.how ?? ''), pack: there ? [] : run.pack, more: there ? 0 : run.count - run.index - 1,
+    banner.paint({ n, picture, goal: task, title: run.trek.title, count: there ? 0 : run.count, index: run.index, goalsDone, how: there ? (run.trek.start?.how ?? '') : (g?.how ?? ''), pack: there ? [] : run.pack, more: there ? 0 : run.count - run.index - 1,
       direction, turn, left, clock, timed: leftS != null, late: leftS != null && leftS < 0, done: arrived });
   }
 
@@ -218,7 +225,7 @@ export async function mountTreks({
     beforeStart();
     const p = where();
     const s = trek.start?.at ?? trek.goals[0].at;
-    const far = Math.hypot(s[0] - p.e, s[1] - p.n) > NEAR_START_M;
+    const far = Math.hypot(s[0] - p.e, s[1] - p.n) > (trek.start?.r ?? NEAR_START_M);
     let walkThere = false;
     if (far) {
       const pick = jump ? 'jump' : await askTrekStart({ doc, trek, distance: dist(Math.hypot(s[0] - p.e, s[1] - p.n)) });
@@ -273,7 +280,7 @@ export async function mountTreks({
       gameT += Math.min(Math.max(Number(dt) || 0, 0), 0.25);
       const paused = busy();
       if (!paused && !riding) guide.update(dt);
-      beacon.update(dt, camera, { hideEdge });
+      beacon.update(dt, camera, { hideEdge, routed: guide.view?.straight === false });
       tick += dt;
       if (tick < TICK_S) return;
       tick = 0;

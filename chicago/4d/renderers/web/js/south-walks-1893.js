@@ -2,6 +2,7 @@
 // T-4279. Rand McNally's southward view, p. 89, shows regular tree files
 // flanking walks near Twelfth. See SOUTH-WALKS.md for the inferred sections.
 import * as THREE from 'three';
+import { walkMaterial, projectWalk } from './prairie-walks-1893.js';
 import { sculpture } from './basin-mesh.js';
 import {indianaDoor} from './south-fronts-1893.js';
 
@@ -252,8 +253,7 @@ function westReturns(out,g,ground,full,row,id,doc,deck) {
 
 export function createSouthWalks(doc,ground,confidence,detail) {
   const out = {pieces:[],footprints:[],decks:[],treeStems:[],buildings:0};
-  const material = new THREE.MeshStandardMaterial({vertexColors:true,roughness:.93});
-  confidence?.patch(material);
+  const material = walkMaterial(detail,confidence);
   for (const [i,row] of blocks(doc.batches).entries()) {
     const [e,n,u,v,key,name] = row;
     const id = key+':walk:'+i;
@@ -264,7 +264,7 @@ export function createSouthWalks(doc,ground,confidence,detail) {
       const deck=out.decks.at(-1);
       westReturns(out,g,ground,detail==='full',row,id,doc,deck);
     } else edge(out,g,ground,detail==='full',row,1,id+':east',doc.batches);
-    const piece = new THREE.Mesh(g.geometry(),material);
+    const piece = new THREE.Mesh(projectWalk(g.geometry()),material);
     piece.name = 'context:'+id;
     piece.castShadow = piece.receiveShadow = true;
     const site = {

@@ -57,7 +57,7 @@ export function markOf(host) {
 /** The person ids a stop's `hosts` name. */
 export const hostIds = (stop) => (Array.isArray(stop?.hosts) ? stop.hosts : []).map((h) => h?.person).filter((id) => typeof id === 'string' && id);
 
-export function createJauntHosts({ humans, days = null, router = null, visitor = () => null, eye = () => null, cue: cueNow = () => null } = {}) {
+export function createJauntHosts({ humans, days = null, router = null, visitor = () => null, eye = () => null, cue: cueNow = () => null, lips = null } = {}) {
   /** person id -> { actor, mark, via: 'days'|'self', back, route, arrived, greeted } */
   const held = new Map();
   // Released dayless figures keep their original place until a safe return succeeds.
@@ -251,19 +251,20 @@ export function createJauntHosts({ humans, days = null, router = null, visitor =
      * syllables where the level is not known (null). Nobody else is touched, and a host is
      * hushed the frame the voice stops, passes to another, or they are let go.
      * T-4301: `cue`, narration.js `cue()` ({ clip, t, latency }; by default the `cue` option's):
-     * where the clip carries reviewed timings of its sounds, the lips, jaw, teeth and tongue
-     * follow them instead.
+     * where the clip has timings of its sounds (`lips`, human-lip-timings.js; without it, only
+     * where the index has reviewed ones), the lips, jaw, teeth and tongue follow them instead.
      */
     speak(voice = null, cue = voice ? cueNow() : null) {
       const who = typeof voice?.speaker === 'string' ? voice.speaker : null;
+      if (cue && !held.has(who)) lips?.prepare?.(cue.clip);   // the narrator opens: the timings are in before a host speaks
       for (const [person, h] of held) {
         const a = h.actor;
         if (person !== who || !h.arrived || !a || a.disposed) { hush(h); continue; }
         h.speaking = true;
         a.actions?.setTalk?.(true);
-        // T-4301: a clip with reviewed timings shapes the lips sound by sound (human-visemes.js);
+        // T-4301: a clip with timed sounds shapes the lips sound by sound (human-visemes.js);
         // without them, the jaw goes by the voice's level as before.
-        if (cue && a.actions?.mouth) (h.lips ??= createLipDriver()).drive(a.actions.mouth, { voice, cue, now: clock });
+        if (cue && a.actions?.mouth) (h.lips ??= createLipDriver(lips ? { track: lips.track } : {})).drive(a.actions.mouth, { voice, cue, now: clock });
         else a.actions?.mouth?.say?.(Number.isFinite(voice.level) ? voice.level : null);
       }
     },

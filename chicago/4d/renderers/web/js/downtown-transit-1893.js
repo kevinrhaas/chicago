@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Rand McNally (1893), pp. 44–45, 107, 158–159. Positions are in local EN metres.
 import * as THREE from 'three';
+import { walkMaterial, projectWalk } from './prairie-walks-1893.js';
 import { lettering } from './fair-signs-1893.js';
 import { sculpture } from './basin-mesh.js';
 import { cableRuns } from './cable-run-1893.js';
@@ -330,23 +331,40 @@ export function walkAxes(s,transit=[s]) {
     .map(([a,b])=>({a,b,width:10.87,inset:13.5}));
   return [...own,...more,...cross];
 }
-function sidewalks(g,s,ground,full,transit) {
-  for(const {a,b,width,inset=6.5} of walkAxes(s,transit)) {
+function sidewalks(g,s,ground,full,out) {
+  const lift=.085;
+  const heightAt=(e,n)=>ground(e,n)+lift;
+  for(const [run,{a,b,width,inset=6.5}] of walkAxes(s,out.transit).entries()) {
     const length=len(a,b);
     const count=Math.ceil((length-2*inset)/(full?2.1:7));
     const tangent=[(b[0]-a[0])/length,(b[1]-a[1])/length];
-    function point(t,d,h=.085) {
+    function point(t,d,h=lift) {
       const e=a[0]+t*tangent[0]+d*tangent[1];
       const n=a[1]+t*tangent[1]-d*tangent[0];
       return [e,ground(e,n)+h,-n];
     }
+    if(count<=0)continue;
+    // T-4752: one walkable strip per side of the block. Preserve the
+    // existing cutbacks at intersections and the gap across the tracks.
+    for(const sign of [-1,1]) {
+      const plan=(t,d)=>{ const [x,,z]=point(t,sign*d); return [x,-z]; };
+      const stop=length-inset;
+      const pts=[plan(inset,6),plan(stop,6),plan(stop,width),plan(inset,width)];
+      out.decks.push({id:s.id+':flags:'+run+':'+sign,pts,y:heightAt(...pts[0]),heightAt});
+    }
     for(let j=0;j<count;j++)for(const sign of [-1,1]) {
       const start=inset+j*(length-2*inset)/count, end=inset+(j+1)*(length-2*inset)/count;
       const p=(t,d,h)=>point(t,sign*d,h);
-      g.quad(p(start,6.34),p(end,6.34),p(end,width),p(start,width),[0xb1a695,0xb5ab98,0xada393][j%3]);
-      g.quad(p(start,6),p(end,6),p(end,6.34),p(start,6.34),0x948a79);
+      // Lay the joint within the panel instead of floating it above the flags.
+      const flag=full?Math.min(start+.03,end):start;
+      if(full) {
+        // Split at the curb too, so all three pieces share exact corners.
+        g.quad(p(start,6),p(flag,6),p(flag,6.34),p(start,6.34),0x807868);
+        g.quad(p(start,6.34),p(flag,6.34),p(flag,width),p(start,width),0x807868);
+      }
+      g.quad(p(flag,6.34),p(end,6.34),p(end,width),p(flag,width),[0xb1a695,0xb5ab98,0xada393][j%3]);
+      g.quad(p(flag,6),p(end,6),p(end,6.34),p(flag,6.34),0x948a79);
       g.quad(p(start,6,-.03),p(end,6,-.03),p(end,6),p(start,6),0x615745);
-      if(full)g.quad(p(start,6,.09),p(start+.03,6,.09),p(start+.03,width,.09),p(start,width,.09),0x807868);
     }
   }
 }
@@ -359,7 +377,7 @@ function tracks(g,s,ground,out,full) {
     let path=offset(s.path,shift);
     if(cable) {
       // (a line laid where the scene draws its own walks, or none, draws none: `walks: false`)
-      if(s.walks!==false) sidewalks(g,s,ground,full,out.transit);
+      if(s.walks!==false) sidewalks(g,s,ground,full,out);
       // T-4414: the trains run now (cable-run-1893.js), so none stands parked on the return track.
       path=turnout(path);
     }
@@ -405,11 +423,17 @@ export function createDowntownTransit(transit,ground,confidence,detail,streets=[
     const site=transit.find(s=>s.kind==='cable');
     for(const piece of out.cable.meshes) out.pieces.push({piece,pick:()=>transit.find(s=>piece.name.startsWith(s.id)) ?? site});
   }
+  let streetMaterial;
   for(const site of transit ?? []) {
     const g=sculpture();
     const draw=site.kind==='bridge'?bridge:site.kind==='quay'?market:tracks;
     draw(g,site,ground,out,detail==='full');
-    const piece=new THREE.Mesh(g.geometry(),material);
+    // The embedded rails and flags share one street mesh. The vehicles,
+    // bridge and market keep their own materials.
+    const paved=site.kind==='cable' && site.walks!==false;
+    const piece=paved
+      ? new THREE.Mesh(projectWalk(g.geometry()),streetMaterial ??= walkMaterial(detail,confidence,THREE.DoubleSide))
+      : new THREE.Mesh(g.geometry(),material);
     piece.name=site.id;
     piece.castShadow=piece.receiveShadow=true;
     out.pieces.push({piece,pick:()=>site});

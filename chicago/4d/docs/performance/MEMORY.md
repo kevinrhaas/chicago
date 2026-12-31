@@ -28,8 +28,10 @@ ceiling and the first reading.
 - `--gate` holds the ceilings; `--self-test` boots `/1835/` on the phone with
   `?keep-geometry=1` (every page array kept, as before T-2158) and must read over the ceiling.
   Both run in `.github/workflows/chicago-4d-frame-time.yml`, one job per year × viewport plus
-  the self-test, nightly and on any push that touches the tool or its ceilings. Never in
-  `check.sh`, never in the smoke.
+  the self-test, nightly and on a push to `dev` that touches the tool or its ceilings
+  (2026-12-25: no longer on a push to any other branch, where merging `dev` in started it).
+  A PR that moves a ceiling reads its number by dispatching the workflow on its own branch.
+  Never in `check.sh`, never in the smoke.
 - Two further rows are read only when named in `--only`: `shared` (T-3537/T-3552, a desktop on
   integrated graphics, `?device=weak` at 1920×1080) and `chromebook` (T-3675, a classroom
   set's low-end Chromebook at 1366×768, EMULATED by `tools/chromebook_emulation.mjs`: the

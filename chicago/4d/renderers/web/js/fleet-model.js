@@ -24,7 +24,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { SURF, hullKit } from './vessel-model.js';
 
-const { Parts, lin, schoonerLines, sectionPoint, plankHull, furl } = hullKit;
+const { Parts, lin, schoonerLines, sectionPoint, plankHull } = hullKit;
 const DEG = Math.PI / 180;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -57,7 +57,7 @@ export const FLEET_KINDS = Object.freeze({
 export const ROLE = Object.freeze({ band: 1, house: 2 });
 const roleKind = (kind, role) => kind + 0.08 * role;
 /** The 1871 smooth sweep (2026-12-20): a near hull's stack (a metre and more across) round in 20 sides, not 12. */
-const STACK_SIDES = 20;
+const STACK_SIDES = 24;
 
 /* -------------------------------------------------------------------------- */
 /* the lines over a template                                                   */
@@ -121,11 +121,34 @@ const C = {
 /* hull lines                                                                  */
 /* -------------------------------------------------------------------------- */
 
-/** A steamer's or tug's lines: a sharper bow, a long parallel body, a round fantail stern. */
-function steamerLines({ L, B, T, F, bow = 0.22, stern = 0.78, sheerFore = 0.9, sheerAft = 0.35, tail = 0.32 }) {
+/**
+ * The 1871 smooth sweep, third round (2026-12-24): where a hull's stations lie. Evenly spaced, the
+ * first chord cut the bow off square and the last the stern, while half of them lay on a straight
+ * side. `n` stations put about two fifths in the bow (as far as t = ln.ends[0]), two fifths in the
+ * stern (from ln.ends[1]) and the few that are left between, closing up on the stem and, where the
+ * stern is round (`ln.round`), on the sternpost. Hull, deck, rail, band and wale take the same
+ * list, so the same chords, and nothing pokes through anything.
+ */
+export function stationsOf(ln, n) {
+  const [tb, ts] = ln.ends, nb = Math.round(n * 0.42), ns = Math.round(n * (ln.round ? 0.42 : 0.3));
+  return Array.from({ length: n + 1 }, (_, i) => {
+    if (i <= nb) return tb * (i / nb) ** 2;
+    if (i >= n - ns) return ln.round ? 1 - (1 - ts) * ((n - i) / ns) ** 2 : 1 - (1 - ts) * (n - i) / ns;
+    return lerp(tb, ts, (i - nb) / (n - ns - nb));
+  });
+}
+/** ti (0..1 over a grid's rows) → t, off a station list. */
+const onList = (list) => (ti) => list[Math.round(ti * (list.length - 1))];
+/** The stations between t0 and t1, those two among them. */
+const between = (list, t0, t1) => [t0, ...list.filter((t) => t > t0 + 1e-3 && t < t1 - 1e-3), t1];
+/** A bow or stern closing round on the centreline: 1 at u = 0, 0 at u = 1, bluffer as `p` rises. */
+const roundEnd = (u, p) => Math.sqrt(Math.max(0, 1 - Math.pow(clamp(u, 0, 1), p)));
+
+/** A steamer's or tug's lines: a sharper bow, a long parallel body, a round fantail stern (`tail`: how full, 2 an ellipse). */
+function steamerLines({ L, B, T, F, bow = 0.22, stern = 0.78, sheerFore = 0.9, sheerAft = 0.35, tail = 2.6 }) {
   const half = (t) => {
     if (t < bow) return (B / 2) * Math.pow(1 - Math.pow(1 - t / bow, 2.0), 0.62);
-    if (t > stern) { const u = (t - stern) / (1 - stern); return (B / 2) * (tail + (1 - tail) * Math.sqrt(Math.max(0, 1 - u * u))); }
+    if (t > stern) return (B / 2) * roundEnd((t - stern) / (1 - stern), tail);
     return B / 2;
   };
   const sheer = (t) => F + sheerFore * Math.pow(1 - t, 2.6) + sheerAft * Math.pow(t, 5);
@@ -136,49 +159,73 @@ function steamerLines({ L, B, T, F, bow = 0.22, stern = 0.78, sheerFore = 0.9, s
   };
   const full = (t) => 2.4 + 2.2 * Math.sin(Math.PI * clamp((t - 0.03) / 0.92, 0, 1)) ** 1.2;
   const x = (t) => L / 2 - t * L;
-  return { half, sheer, keel, full, x, L, B, T, F };
+  return { half, sheer, keel, full, x, L, B, T, F, ends: [bow, stern], round: true };
 }
 
-/** A canal boat: square-sectioned, nearly parallel, the ends rounded in a short run. */
+/** A lake schooner's or bark's lines (vessel-model.js), with where they curve. */
+const sailerLines = (h) => ({ ...schoonerLines(h), ends: [0.42, 0.62], round: false });
+
+/** Each kind's lines: one source for the template and for where a person stands aboard. */
+export function linesOf(kind) {
+  const h = FLEET_KINDS[kind].hull;
+  if (kind === 'propeller') return steamerLines({ ...h, bow: 0.24, stern: 0.82, tail: 3, sheerFore: 1.1, sheerAft: 0.3 });
+  if (kind === 'tug') return steamerLines({ ...h, bow: 0.3, stern: 0.72, sheerFore: 0.85, sheerAft: 0.15 });
+  if (kind === 'sidewheeler') return steamerLines({ ...h, bow: 0.2, stern: 0.86, sheerFore: 0.95, sheerAft: 0.35 });
+  return kind === 'canal_boat' ? canalLines(h) : sailerLines(h);
+}
+
+/** A canal boat: square-sectioned, nearly parallel, the ends square with their corners rounded in a short run. */
 function canalLines({ L, B, T, F }) {
   const half = (t) => {
-    if (t < 0.07) return (B / 2) * (0.55 + 0.45 * Math.sqrt(t / 0.07));
-    if (t > 0.94) return (B / 2) * (0.62 + 0.38 * Math.sqrt((1 - t) / 0.06));
+    if (t < 0.07) return (B / 2) * roundEnd(1 - t / 0.07, 3.2);
+    if (t > 0.94) return (B / 2) * roundEnd((t - 0.94) / 0.06, 4);
     return B / 2;
   };
   const sheer = (t) => F + 0.18 * Math.pow(1 - t, 6) + 0.1 * Math.pow(t, 6);
   const keel = (t) => (t < 0.05 ? -T + (T * 0.7) * Math.pow(1 - t / 0.05, 2) : -T);
   const full = () => 6.5;
   const x = (t) => L / 2 - t * L;
-  return { half, sheer, keel, full, x, L, B, T, F };
+  return { half, sheer, keel, full, x, L, B, T, F, ends: [0.07, 0.94], round: true };
 }
 
 /* -------------------------------------------------------------------------- */
 /* pieces                                                                      */
 /* -------------------------------------------------------------------------- */
 
-function deckGrid(p, ln, color, rows, cols, inset = 0.12, t0 = 0.02, t1 = 0.99) {
-  p.grid(rows, cols, (ti, sj) => {
-    const t = lerp(t0, t1, ti);
+function deckGrid(p, ln, color, list, inset = 0.12) {
+  const at = onList(list);
+  p.grid(list.length - 1, 1, (ti, sj) => {   // flat from side to side
+    const t = at(ti);
     const hb = Math.max(0, ln.half(t) - inset);
     return [ln.x(t), ln.sheer(t) - 0.06, lerp(-hb, hb, sj)];
   }, { kind: SURF.deckPlank, color, surf: (q) => [q[0], q[2] + 4] });
 }
 
-function rail(p, ln, hgt, rows, { inner = true, t0 = 0.015, t1 = 0.995 } = {}) {
+function rail(p, ln, hgt, list, { inner = true } = {}) {
+  const rows = list.length - 1, tt = onList(list);
   for (const side of [1, -1]) {
-    const at = (t, up, inward = 0) => [ln.x(t), ln.sheer(t) + up, side * Math.max(0.02, ln.half(t) - inward)];
-    p.grid(rows, 1, (ti, sj) => at(lerp(t0, t1, ti), sj * hgt), { kind: SURF.hullPlank, color: C.topsides, surf: (q) => [q[0], q[1] + 9], flip: side < 0 });
-    if (inner) p.grid(rows, 1, (ti, sj) => at(lerp(t0, t1, ti), sj * hgt, 0.07), { kind: SURF.paint, color: C.bulwarkIn, surf: (q) => [q[0], q[1]], flip: side > 0 });
-    p.grid(rows, 1, (ti, sj) => at(lerp(t0, t1, ti), hgt + 0.02, lerp(-0.03, 0.12, sj)), { kind: SURF.spar, color: C.spar, surf: (q) => [q[0], q[2] * 3] });
+    // (inward of the planking at the ends too, or the inside would show through on the centreline)
+    const at = (t, up, inward = 0) => [clamp(ln.x(t), ln.x(1) + inward, ln.x(0) - inward), ln.sheer(t) + up, side * Math.max(0, ln.half(t) - inward)];
+    p.grid(rows, 1, (ti, sj) => at(tt(ti), sj * hgt), { kind: SURF.hullPlank, color: C.topsides, surf: (q) => [q[0], q[1] + 9], flip: side < 0 });
+    if (inner) p.grid(rows, 1, (ti, sj) => at(tt(ti), sj * hgt, 0.07), { kind: SURF.paint, color: C.bulwarkIn, surf: (q) => [q[0], q[1]], flip: side > 0 });
+    p.grid(rows, 1, (ti, sj) => at(tt(ti), hgt + 0.02, lerp(-0.03, 0.12, sj)), { kind: SURF.spar, color: C.spar, surf: (q) => [q[0], q[2] * 3] });
+  }
+  // Across a transom the bulwark runs on from quarter to quarter.
+  if (inner && !ln.round && list.at(-1) === 1) {
+    const x = ln.x(1), y = ln.sheer(1), hb = ln.half(1);
+    for (const [o, color, kind] of [[-0.01, C.topsides, SURF.hullPlank], [0.07, C.bulwarkIn, SURF.paint]]) {
+      p.grid(1, 1, (i, j) => [x + o, y + i * hgt, lerp(-hb, hb, o < 0 ? j : 1 - j)], { kind, color, surf: (q) => [q[2], q[1] + 9] });
+    }
+    p.grid(1, 1, (i, j) => [x + lerp(-0.03, 0.12, i), y + hgt + 0.02, lerp(-hb, hb, 1 - j)], { kind: SURF.spar, color: C.spar, surf: (q) => [q[2], q[0] * 3] });
   }
 }
 
 /** A painted band along the topsides (the sheer strake or the guard). */
-function band(p, ln, below, h, color, rows) {
+function band(p, ln, below, h, color, list) {
+  const at = onList(list);
   for (const side of [1, -1]) {
-    p.grid(rows, 1, (ti, sj) => {
-      const t = lerp(0.012, 0.99, ti);
+    p.grid(list.length - 1, 1, (ti, sj) => {
+      const t = at(ti);
       const y = ln.sheer(t) - below + sj * h;
       return [ln.x(t), y, side * (hullKit.halfAtY(ln, t, y) + 0.015)];
     }, { kind: roleKind(SURF.paint, ROLE.band), color, surf: (q) => [q[0], q[1]], flip: side < 0 });
@@ -199,6 +246,20 @@ function sail(p, tack, throat, peak, clew, depth, nrm, rows, cols) {
     kind: SURF.canvas, color: C.canvas,
     surf: (q, i, j) => [j * Math.hypot(clew[0] - tack[0], clew[1] - tack[1], clew[2] - tack[2]), i * Math.hypot(throat[1] - tack[1], throat[0] - tack[0])],
   });
+}
+
+/**
+ * A furled sail along a spar from a to b, r thick at its fullest: a soft roll, full where the bunt
+ * is and drawn down to nothing at its ends, nipped in where a gasket holds it.
+ */
+function furl(p, a, b, r, color, coarse = false) {
+  const n = coarse ? 5 : 10, pts = [], rs = [];
+  for (let i = 0; i <= n; i++) {
+    const end = i === 0 || i === n, t = 0.5 - 0.5 * Math.cos(Math.PI * i / n);
+    pts.push([lerp(a[0], b[0], t), lerp(a[1], b[1], t) + r * 0.6, lerp(a[2], b[2], t)]);
+    rs.push(end ? r * 0.02 : r * (0.62 + 0.42 * Math.sin(Math.PI * t)) * (coarse || i % 2 ? 1 : 0.82));
+  }
+  p.tube(pts, rs, { kind: SURF.canvas, color, sides: coarse ? 5 : 8 });
 }
 
 /**
@@ -312,25 +373,27 @@ function pilotHouse(p, x, y0, hl, hw, h, coarse, rail = null) {
 
 /**
  * The guard (T-4145): the heavy wale a lake steamer carried round her at the main deck, standing
- * `out` metres off her side, `h` deep, its top just under the deck's edge. Painted as the sheer band.
+ * `out` metres off her side, `h` deep, its top just under the deck's edge, from the stem round the stern,
+ * faired into her side at both. Painted as the sheer band.
  */
-function guardWale(p, ln, rows, out = 0.32, h = 0.34, t0 = 0.03, t1 = 0.97) {
+function guardWale(p, ln, out, h) {
+  const list = stationsOf(ln, STATIONS), rows = list.length - 1, tt = onList(list);
   for (const side of [1, -1]) {
     const at = (t, dy, o) => { const y = ln.sheer(t) - 0.08 + dy; return [ln.x(t), y, side * (hullKit.halfAtY(ln, t, y) + o)]; };
-    const taper = (t) => out * Math.min(1, Math.min(t - t0, t1 - t) / 0.05);
-    p.grid(rows, 1, (ti, sj) => { const t = lerp(t0, t1, ti); return at(t, -sj * h, taper(t)); }, { kind: roleKind(SURF.paint, ROLE.band), color: C.black, surf: (q) => [q[0], q[1]], flip: side > 0 });
-    p.grid(rows, 1, (ti, sj) => { const t = lerp(t0, t1, ti); return at(t, 0, sj * taper(t)); }, { kind: SURF.spar, color: C.spar, surf: (q) => [q[0], q[2] * 3], flip: side < 0 });
-    p.grid(rows, 1, (ti, sj) => { const t = lerp(t0, t1, ti); return at(t, -h, sj * taper(t)); }, { kind: SURF.paint, color: C.tar, surf: (q) => [q[0], q[2] * 3], flip: side > 0 });
+    const taper = (t) => out * Math.min(1, Math.min(t, 1 - t) / 0.05);
+    p.grid(rows, 1, (ti, sj) => { const t = tt(ti); return at(t, -sj * h, taper(t)); }, { kind: roleKind(SURF.paint, ROLE.band), color: C.black, surf: (q) => [q[0], q[1]], flip: side > 0 });
+    p.grid(rows, 1, (ti, sj) => { const t = tt(ti); return at(t, 0, sj * taper(t)); }, { kind: SURF.spar, color: C.spar, surf: (q) => [q[0], q[2] * 3], flip: side < 0 });
+    p.grid(rows, 1, (ti, sj) => { const t = tt(ti); return at(t, -h, sj * taper(t)); }, { kind: SURF.paint, color: C.tar, surf: (q) => [q[0], q[2] * 3], flip: side > 0 });
   }
 }
 
 /** The ship's own boat, upside down on a roof or in davits. */
 function smallBoat(p, x, y, z, len, flip = false) {
   const b = len * 0.3;
-  const yln = { half: (t) => (b / 2) * Math.sin(Math.PI * clamp(0.06 + 0.9 * t, 0, 1)) ** 0.8, keel: (t) => -0.25 + 0.2 * Math.pow(1 - t, 4),
-    sheer: (t) => 0.32 + 0.12 * Math.pow(1 - t, 2), full: () => 3, x: (t) => len / 2 - t * len };
+  const yln = { half: (t) => (b / 2) * Math.sin(Math.PI * clamp(0.96 * t, 0, 1)) ** 0.7, keel: (t) => -0.25 + 0.2 * Math.pow(1 - t, 4),
+    sheer: (t) => 0.32 + 0.12 * Math.pow(1 - t, 2), full: () => 2.6, x: (t) => len / 2 - t * len, ends: [0.4, 0.6], round: true };
   const yp = new Parts();
-  plankHull(yp, yln, () => lin([196, 192, 180]), { stations: 8, girth: 4 });
+  plankHull(yp, yln, () => lin([196, 192, 180]), { stations: 12, girth: 5, at: stationsOf(yln, 12), transom: 'section' });
   for (const g of yp.geos) {
     if (flip) g.rotateX(Math.PI);
     g.translate(x, y + (flip ? 0.3 : 0), z);
@@ -343,16 +406,30 @@ function smallBoat(p, x, y, z, len, flip = false) {
 /* the hull every kind shares                                                  */
 /* -------------------------------------------------------------------------- */
 
+/** How many stations a hull is drawn with, near and far. */
+const STATIONS = 24, STATIONS_FAR = 12;
+
 function hullOf(p, ln, coarse, { bulwark = 0.9, stripe = true, rudder = true } = {}) {
-  plankHull(p, ln, () => C.topsides, { stations: coarse ? 12 : 26, girth: coarse ? 5 : 10 });
-  deckGrid(p, ln, C.deck, coarse ? 6 : 20, coarse ? 2 : 6);
-  if (bulwark > 0) rail(p, ln, bulwark, coarse ? 8 : 24, { inner: !coarse });
-  if (stripe && !coarse) band(p, ln, 0.38, 0.13, C.stripe, 26);
+  const n = coarse ? STATIONS_FAR : STATIONS, list = stationsOf(ln, n);
+  plankHull(p, ln, () => C.topsides, { stations: n, girth: coarse ? 5 : 10, at: list, transom: ln.round ? 'none' : 'section' });
+  deckGrid(p, ln, C.deck, list);
+  if (bulwark > 0) rail(p, ln, bulwark, list, { inner: !coarse });
+  if (stripe && !coarse) band(p, ln, 0.38, 0.13, C.stripe, list);
   // The keel and stem, sided down the centreline.
-  p.grid(coarse ? 8 : 24, 1, (ti, sj) => {
-    const t = lerp(0, 0.98, ti);
+  p.grid(n, 1, (ti, sj) => {
+    const t = list[Math.round(ti * n)];
     return [ln.x(t), ln.keel(t) - sj * 0.22, 0];
   }, { kind: SURF.paint, color: C.tar, surf: (q) => [q[0], q[1]] });
+  // The stem: that timber's own thickness where it shows, from under the water up the bow to the rail.
+  if (!coarse) {
+    const pts = list.filter((t) => t <= ln.ends[0] && ln.keel(t) > -0.7).reverse().map((t) => [ln.x(t), ln.keel(t)]);
+    pts.push([ln.x(0), ln.sheer(0) + bulwark + 0.04]);
+    p.grid(pts.length - 1, 3, (i, j) => {
+      const k = Math.round(i * (pts.length - 1)), a = pts[Math.max(0, k - 1)], b = pts[Math.min(pts.length - 1, k + 1)];
+      const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, m = Math.round(j * 3), o = m === 1 || m === 2 ? 0.13 : -0.12;
+      return [pts[k][0] + (b[1] - a[1]) / l * o, pts[k][1] - (b[0] - a[0]) / l * o, m < 2 ? -0.09 : 0.09];
+    }, { kind: SURF.hullPlank, color: C.topsides, surf: (q) => [q[1], q[2]] });
+  }
   if (rudder) {
     const xs = ln.x(0.985);
     p.box([xs - 0.5, -ln.T * 0.45, 0], [0.5, ln.T * 0.5, 0.08], { kind: SURF.paint, color: C.tar });
@@ -370,13 +447,13 @@ function hullOf(p, ln, coarse, { bulwark = 0.9, stripe = true, rudder = true } =
 function buildSailer(kind, { coarse, rig, side }, p, ropes) {
   const k = FLEET_KINDS[kind];
   const { L, B, T, F } = k.hull;
-  const ln = schoonerLines({ L, B, T, F });
+  const ln = linesOf(kind);
   hullOf(p, ln, coarse, { bulwark: 0.95 });
   const deckAt = (x) => ln.sheer(clamp((L / 2 - x) / L, 0, 1)) - 0.06;
-  const sides = coarse ? 4 : 7;
+  const sides = coarse ? 4 : 10, caps = coarse ? '' : 'ab';
   const sp = (a, b, ra, rb, { line = true, ...o } = {}) => {
     if (line) ropes?.spar(a, b, ra, rb, o.color ?? C.spar);
-    return p.spar(a, b, ra, rb, { sides, color: C.spar, ...o });
+    return p.spar(a, b, ra, rb, { sides, caps, color: C.spar, ...o });
   };
   // Hatches, the cabin trunk aft, the windlass.
   if (!coarse) {
@@ -385,7 +462,9 @@ function buildSailer(kind, { coarse, rig, side }, p, ropes) {
       p.box([x, deckAt(x) + 0.25, 0], [len / 2, 0.25, 1.15], { kind: SURF.paint, color: C.hatch });
     }
     const wx = L * 0.42;
-    sp([wx, deckAt(wx) + 0.5, -B * 0.3], [wx, deckAt(wx) + 0.5, B * 0.3], 0.22, 0.22, { line: false });
+    // The windlass barrel, from bulwark to bulwark's inside (at B * 0.3 its ends stood out through the bow).
+    const wz = Math.min(B * 0.3, ln.half((L / 2 - wx - 0.25) / L) - 0.45);
+    sp([wx, deckAt(wx) + 0.5, -wz], [wx, deckAt(wx) + 0.5, wz], 0.22, 0.22, { line: false, sides: 14 });
   }
   const cabX0 = -L * 0.27, cabX1 = -L * 0.44;
   house(p, cabX0, cabX1, deckAt(-L * 0.35) - 0.02, 1.15, B * 0.55, { coarse, color: C.white, win: 1.8 });
@@ -400,7 +479,7 @@ function buildSailer(kind, { coarse, rig, side }, p, ropes) {
   const mastAt = (m, h) => [m.x - Math.sin(m.rake) * h, deckAt(m.x) + Math.cos(m.rake) * h, 0];
   for (const m of masts) {
     const foot = mastAt(m, -0.1), head = mastAt(m, m.h);
-    sp(foot, head, m.r, m.r * 0.72, { sides: coarse ? 4 : 12 });   // the 1871 smooth sweep (2026-12-20): the lower mast round in 12 near, not 7
+    sp(foot, head, m.r, m.r * 0.72, { sides: coarse ? 4 : 16, caps: '' });   // the 1871 smooth sweep: the lower mast round in 16 near
     const tr = mastAt(m, m.h - 2.4);
     p.box(tr, [0.5, 0.08, 1.0], { kind: SURF.spar, color: C.spar });
     const tFoot = [tr[0] + 0.45, tr[1] - 0.1, 0];
@@ -443,7 +522,7 @@ function buildSailer(kind, { coarse, rig, side }, p, ropes) {
         [peak[0] + 0.3, peak[1] - 0.2, peak[2]], 0.05, [0, 0, s], coarse ? 2 : 5, coarse ? 2 : 5);
     } else {
       sp([throat[0] - 0.1, jaw[1] + 1.4, 0], [jaw[0] - gaffLen * 0.95, jaw[1] + 1.25, 0], 0.13, 0.09);
-      furl(p, [jaw[0] - 0.4, jaw[1] + 1.1, 0], [boomEnd[0] + 0.6, boomEnd[1] + 0.12, 0], 0.3, C.canvas);
+      furl(p, [jaw[0] - 0.4, jaw[1] + 1.1, 0], [boomEnd[0] + 0.6, boomEnd[1] + 0.12, 0], 0.3, C.canvas, coarse);
     }
     if (ropes) {
       const run = { w: ROPE_W.running, fine: 1 };
@@ -472,7 +551,7 @@ function buildSailer(kind, { coarse, rig, side }, p, ropes) {
           0.08, [Math.cos(brace), 0, -Math.sin(brace)], coarse ? 2 : 6, coarse ? 2 : 6);
       }
     } else {
-      for (const yd of yards) furl(p, yardAt(yd.y + 0.12, yd.w * 0.95, -1), yardAt(yd.y + 0.12, yd.w * 0.95, 1), 0.2, C.canvas);
+      for (const yd of yards) furl(p, yardAt(yd.y + 0.12, yd.w * 0.95, -1), yardAt(yd.y + 0.12, yd.w * 0.95, 1), 0.2, C.canvas, coarse);
     }
   }
   // Headsails.
@@ -484,7 +563,7 @@ function buildSailer(kind, { coarse, rig, side }, p, ropes) {
     sail(p, jt, [lerp(jt[0], fore.tHead[0], 0.85), lerp(jt[1], fore.tHead[1] - 1, 0.85), 0], [lerp(jt[0], fore.tHead[0], 0.85), lerp(jt[1], fore.tHead[1] - 1, 0.85), 0],
       [ln.x(0.04) + 0.8, ln.sheer(0.04) + 1.8, s * 1.8], 0.08, [0, 0, s], coarse ? 2 : 6, coarse ? 2 : 5);
   } else {
-    furl(p, [bsEnd[0] - 0.4, bsEnd[1] + 0.25, 0], [jbEnd[0] - 0.8, jbEnd[1] + 0.12, 0], 0.16, C.canvas);
+    furl(p, [bsEnd[0] - 0.4, bsEnd[1] + 0.25, 0], [jbEnd[0] - 0.8, jbEnd[1] + 0.12, 0], 0.16, C.canvas, coarse);
   }
   if (!coarse) smallBoat(p, ln.x(1) - 1.4, ln.sheer(1) + 0.5, 0, 5.2);
   // Standing rigging.
@@ -531,11 +610,11 @@ function buildSailer(kind, { coarse, rig, side }, p, ropes) {
 
 function buildPropeller({ coarse }, p, ropes) {
   const { L, B, T, F } = FLEET_KINDS.propeller.hull;
-  const ln = steamerLines({ L, B, T, F, bow: 0.24, stern: 0.82, tail: 0.42, sheerFore: 1.1, sheerAft: 0.3 });
-  hullOf(p, ln, coarse, { bulwark: 0.0 });
+  const ln = linesOf('propeller');
+  hullOf(p, ln, coarse, { bulwark: 0, stripe: false });
   const deckAt = (x) => ln.sheer(clamp((L / 2 - x) / L, 0, 1)) - 0.06;
   // The rail round the main deck: stanchions and a cap (a guard of bulwark forward).
-  rail(p, ln, 1.0, coarse ? 8 : 24, { inner: !coarse, t0: 0.01, t1: 0.2 });
+  rail(p, ln, 1.0, between(stationsOf(ln, coarse ? STATIONS_FAR : STATIONS), 0, 0.2), { inner: !coarse });
   // Freight gangways in the topsides, each side.
   if (!coarse) {
     for (const side of [-1, 1]) for (const fx of [0.32, 0.12, -0.08]) {
@@ -548,7 +627,7 @@ function buildPropeller({ coarse }, p, ropes) {
   const y0 = deckAt(L * 0.1);
   const hw = B * 0.9;
   // T-4145: the guard, the wale round her at the main deck.
-  if (!coarse) guardWale(p, ln, 26, 0.3, 0.32, 0.04, 0.96);
+  if (!coarse) guardWale(p, ln, 0.3, 0.32);
   house(p, hx0, hx1, y0, 2.6, hw, { coarse, win: 1.6, overhang: 0.35, doors: 5, rail: ropes });
   // The upper (hurricane) deck's own cabin aft, for the passengers.
   house(p, ln.x(0.5), ln.x(0.88), y0 + 2.72, 2.1, hw * 0.62, { coarse, win: 1.2, overhang: 0.2, doors: 4 });
@@ -566,13 +645,13 @@ function buildPropeller({ coarse }, p, ropes) {
   const fm = { x: ln.x(0.1), h: 17 }, mm = { x: ln.x(0.48), h: 15 };
   for (const m of [fm, mm]) {
     const base = m === fm ? deckAt(m.x) : y0 + 2.72;
-    p.spar([m.x, base - 0.1, 0], [m.x - 0.6, base + m.h, 0], 0.24, 0.12, { color: C.spar, sides: coarse ? 4 : 12 });
+    p.spar([m.x, base - 0.1, 0], [m.x - 0.6, base + m.h, 0], 0.24, 0.12, { color: C.spar, sides: coarse ? 4 : 14 });
     ropes?.spar([m.x, base - 0.1, 0], [m.x - 0.6, base + m.h, 0], 0.24, 0.12);
     m.top = [m.x - 0.6, base + m.h, 0]; m.base = base;
   }
-  p.spar([fm.x - 0.1, fm.base + 1.6, 0], [fm.x - 7.5, fm.base + 2.2, 0], 0.12, 0.09, { color: C.spar, sides: coarse ? 4 : 6 });
+  p.spar([fm.x - 0.1, fm.base + 1.6, 0], [fm.x - 7.5, fm.base + 2.2, 0], 0.12, 0.09, { color: C.spar, sides: coarse ? 4 : 10, caps: coarse ? '' : 'ab' });
   ropes?.spar([fm.x - 0.1, fm.base + 1.6, 0], [fm.x - 7.5, fm.base + 2.2, 0], 0.12, 0.09);
-  furl(p, [fm.x - 0.5, fm.base + 2.3, 0], [fm.x - 7.2, fm.base + 2.5, 0], 0.26, C.canvas);
+  furl(p, [fm.x - 0.5, fm.base + 2.3, 0], [fm.x - 7.2, fm.base + 2.5, 0], 0.26, C.canvas, coarse);
   // Lifeboats on the upper deck aft.
   if (!coarse) for (const side of [-1, 1]) smallBoat(p, ln.x(0.9) + 2.4, y0 + 2.72 + 0.1, side * (hw / 2 - 1.0), 6.2, true);
   if (ropes) {
@@ -590,13 +669,13 @@ function buildPropeller({ coarse }, p, ropes) {
 
 function buildTug({ coarse }, p, ropes) {
   const { L, B, T, F } = FLEET_KINDS.tug.hull;
-  const ln = steamerLines({ L, B, T, F, bow: 0.3, stern: 0.72, tail: 0.3, sheerFore: 0.85, sheerAft: 0.15 });
-  hullOf(p, ln, coarse, { bulwark: 0.7 });
+  const ln = linesOf('tug');
+  hullOf(p, ln, coarse, { bulwark: 0.7, stripe: false });
   const deckAt = (x) => ln.sheer(clamp((L / 2 - x) / L, 0, 1)) - 0.06;
   const y0 = deckAt(0);
   // The deckhouse over the engine, the pilot house on its forward end.
   const hx0 = ln.x(0.24), hx1 = ln.x(0.72), hw = B * 0.66;
-  if (!coarse) guardWale(p, ln, 20, 0.22, 0.26, 0.05, 0.95);
+  if (!coarse) guardWale(p, ln, 0.22, 0.26);
   house(p, hx0, hx1, y0, 2.0, hw, { coarse, win: 1.5, overhang: 0.18, doors: 3 });
   const px = hx0 - 1.3;
   pilotHouse(p, px, y0 + 2.1, 1.25, hw * 0.47, 2.0, coarse);
@@ -607,12 +686,15 @@ function buildTug({ coarse }, p, ropes) {
   // The towing bitts aft and the steam whistle; a light pole mast forward.
   p.box([ln.x(0.82), y0 + 0.5, 0], [0.25, 0.5, 0.25], { kind: SURF.spar, color: C.spar });
   if (!coarse) p.box([ln.x(0.82), y0 + 0.85, 0], [0.12, 0.08, 0.6], { kind: SURF.spar, color: C.spar });
-  p.spar([ln.x(0.08), y0 + 0.4, 0], [ln.x(0.08) - 0.3, y0 + 7.5, 0], 0.13, 0.08, { color: C.spar, sides: coarse ? 4 : 6 });
+  p.spar([ln.x(0.08), y0 + 0.4, 0], [ln.x(0.08) - 0.3, y0 + 7.5, 0], 0.13, 0.08, { color: C.spar, sides: coarse ? 4 : 10, caps: coarse ? '' : 'ab' });
   ropes?.spar([ln.x(0.08), y0 + 0.4, 0], [ln.x(0.08) - 0.3, y0 + 7.5, 0], 0.13, 0.08);
   // Rope fenders along the sides.
   if (!coarse) for (const side of [-1, 1]) for (const fx of [0.15, 0.35, 0.55, 0.75]) {
     const t = fx;
-    p.box([ln.x(t), ln.sheer(t) - 0.55, side * (ln.half(t) + 0.1)], [0.22, 0.32, 0.12], { kind: SURF.cordage, color: lin([96, 80, 60]) });
+    // a fender is a fat sausage of old rope, not a block
+    const y = ln.sheer(t) - 0.55, z = side * (ln.half(t) + 0.12);
+    p.tube([0.36, 0.24, -0.24, -0.36].map((h) => [ln.x(t), y + h, z]), [0.05, 0.17, 0.17, 0.05],
+      { kind: SURF.cordage, color: lin([96, 80, 60]), sides: 8 });
   }
   if (ropes) {
     for (const sd of [-1, 1]) ropes.line([sx - 0.3, top - 1.2, 0], [sx - 0.3, y0 + 2.2, sd * hw * 0.48]);
@@ -637,7 +719,7 @@ function gridFacing(p, rows, cols, P, n, opts) {
 function sidewheelerFrame() {
   const k = FLEET_KINDS.sidewheeler;
   const { L, B, T, F } = k.hull, G = k.guard;
-  const ln = steamerLines({ L, B, T, F, bow: 0.2, stern: 0.86, tail: 0.38, sheerFore: 0.95, sheerAft: 0.35 });
+  const ln = linesOf('sidewheeler');
   // The guards swell out from near the stem to their full reach along the wheels and back in near the stern.
   const guardOut = (t) => {
     const u = clamp((t - 0.05) / 0.9, 0, 1);
@@ -656,22 +738,27 @@ function sidewheelerFrame() {
 function buildSidewheeler({ coarse }, p, ropes) {
   const S = sidewheelerFrame();
   const { L, B, G, ln, guardOut, deckAt, xw, R, yc, y0, y1, y2, hw } = S;
-  hullOf(p, ln, coarse, { bulwark: 0 });
-  if (!coarse) guardWale(p, ln, 26, 0.12, 0.2, 0.02, 0.98);
+  hullOf(p, ln, coarse, { bulwark: 0, stripe: false });
+  if (!coarse) guardWale(p, ln, 0.12, 0.2);
   // The guards: the main deck carried out over the water, a heavy rim round their edge, dark beneath.
-  const rows = coarse ? 10 : 28, t0 = 0.05, t1 = 0.95;
+  // Their stations close up at both ends, where the guards come round to her side.
+  const list = Array.from({ length: (coarse ? 10 : 28) + 1 }, (_, i, n = coarse ? 10 : 28) => 0.5 - 0.45 * Math.cos(Math.PI * i / n));
+  const rows = list.length - 1;
+  // the rim's depth, down to her wale's where it meets it at either end
+  const rim = (t) => lerp(0.22, 0.5, clamp(Math.min(t - 0.05, 0.95 - t) / 0.07, 0, 1));
   for (const side of [1, -1]) {
     const zo = (t) => ln.half(t) + guardOut(t);
-    gridFacing(p, rows, 1, (ti, sj) => { const t = lerp(t0, t1, ti); return [ln.x(t), ln.sheer(t) - 0.06, side * lerp(ln.half(t) - 0.1, zo(t), sj)]; },
+    const tt = onList(list);
+    gridFacing(p, rows, 1, (ti, sj) => { const t = tt(ti); return [ln.x(t), ln.sheer(t) - 0.06, side * lerp(ln.half(t) - 0.1, zo(t), sj)]; },
       [0, 1, 0], { kind: SURF.deckPlank, color: C.deck, surf: (q) => [q[0], q[2] + 4] });
-    gridFacing(p, rows, 1, (ti, sj) => { const t = lerp(t0, t1, ti); return [ln.x(t), ln.sheer(t) - 0.02 - sj * 0.5, side * zo(t)]; },
+    gridFacing(p, rows, 1, (ti, sj) => { const t = tt(ti); return [ln.x(t), ln.sheer(t) - 0.02 - sj * rim(t), side * zo(t)]; },
       [0, 0, side], { kind: roleKind(SURF.paint, ROLE.band), color: C.white, surf: (q) => [q[0], q[1]] });
-    if (!coarse) gridFacing(p, rows, 1, (ti, sj) => { const t = lerp(t0, t1, ti); return [ln.x(t), ln.sheer(t) - 0.52, side * lerp(ln.half(t), zo(t), sj)]; },
+    if (!coarse) gridFacing(p, rows, 1, (ti, sj) => { const t = tt(ti); return [ln.x(t), ln.sheer(t) - 0.02 - rim(t), side * lerp(ln.half(t), zo(t), sj)]; },
       [0, -1, 0], { kind: SURF.paint, color: C.tar, surf: (q) => [q[0], q[2]] });
   }
   // The paddle boxes: a half drum over each wheel from her side to the guard's edge, the fan of
   // vents and the name arch on its face, a hub at the shaft.
-  const steps = coarse ? 6 : 16;
+  const steps = coarse ? 8 : 28;
   const box = { kind: roleKind(SURF.paint, ROLE.house), color: C.wheelBox };
   const tw = clamp((L / 2 - xw) / L, 0, 1);
   const zi = ln.half(tw) + 0.04, zb = ln.half(tw) + G - 0.12;
@@ -718,20 +805,20 @@ function buildSidewheeler({ coarse }, p, ropes) {
   const gx = xw, apex = y2 + 6.8, beamL = 4.8, beamH = 1.0;
   for (const sd of [-1, 1]) for (const fx of [-1, 1]) {
     const a = [gx + fx * 3.0, y2 - 0.1, sd * 0.85], b = [gx, apex, sd * 0.55];
-    p.spar(a, b, 0.14, 0.12, { color: C.spar, sides: coarse ? 4 : 6 });
+    p.spar(a, b, 0.14, 0.12, { color: C.spar, sides: coarse ? 4 : 10, caps: coarse ? '' : 'ab' });
     if (fx > 0) ropes?.spar(a, b, 0.14, 0.12);
   }
   const lz = [[gx + beamL, apex + 0.4], [gx, apex + 0.4 + beamH], [gx - beamL, apex + 0.4], [gx, apex + 0.4 - beamH]];
   for (let i = 0; i < 4; i++) {
     const a = lz[i], b = lz[(i + 1) % 4];
-    p.spar([a[0], a[1], 0], [b[0], b[1], 0], 0.12, 0.12, { kind: SURF.iron, color: C.iron, sides: coarse ? 4 : 6 });
+    p.spar([a[0], a[1], 0], [b[0], b[1], 0], 0.12, 0.12, { kind: SURF.iron, color: C.iron, sides: coarse ? 4 : 10, caps: coarse ? '' : 'ab' });
   }
-  p.spar([gx - beamL, apex + 0.4, 0], [gx + beamL, apex + 0.4, 0], 0.1, 0.1, { kind: SURF.iron, color: C.iron, sides: 4 });
+  p.spar([gx - beamL, apex + 0.4, 0], [gx + beamL, apex + 0.4, 0], 0.1, 0.1, { kind: SURF.iron, color: C.iron, sides: coarse ? 4 : 8 });
   ropes?.spar([gx - beamL, apex + 0.4, 0], [gx + beamL, apex + 0.4, 0], 0.16, 0.16, C.iron);
-  p.spar([gx + beamL - 0.1, apex + 0.3, 0], [gx + beamL - 0.4, y2 + 0.2, 0], 0.1, 0.1, { kind: SURF.iron, color: C.iron, sides: 4 });
+  p.spar([gx + beamL - 0.1, apex + 0.3, 0], [gx + beamL - 0.4, y2 + 0.2, 0], 0.1, 0.1, { kind: SURF.iron, color: C.iron, sides: coarse ? 4 : 8 });
   // A pole foremast with its stays, the jack staff at the stem and the ensign staff at the stern.
   const fm = ln.x(0.1), fmBase = deckAt(fm), fmTop = fmBase + 15;
-  p.spar([fm, fmBase, 0], [fm - 0.5, fmTop, 0], 0.22, 0.1, { color: C.spar, sides: coarse ? 4 : 12 });
+  p.spar([fm, fmBase, 0], [fm - 0.5, fmTop, 0], 0.22, 0.1, { color: C.spar, sides: coarse ? 4 : 14 });
   ropes?.spar([fm, fmBase, 0], [fm - 0.5, fmTop, 0], 0.22, 0.1);
   const js = [ln.x(0.012), ln.sheer(0.012)], es = [ln.x(0.975), y2];
   p.spar([js[0], js[1], 0], [js[0] + 0.3, js[1] + 4.2, 0], 0.07, 0.04, { color: C.spar, sides: 4 });
@@ -756,7 +843,7 @@ function buildSidewheeler({ coarse }, p, ropes) {
 
 function buildCanalBoat({ coarse }, p) {
   const { L, B, T, F } = FLEET_KINDS.canal_boat.hull;
-  const ln = canalLines({ L, B, T, F });
+  const ln = linesOf('canal_boat');
   hullOf(p, ln, coarse, { bulwark: 0.25, stripe: false, rudder: false });
   const deckAt = (x) => ln.sheer(clamp((L / 2 - x) / L, 0, 1)) - 0.06;
   // The hold hatched over its length, in boards; the cabin aft; a great rudder and its tiller.
@@ -770,7 +857,7 @@ function buildCanalBoat({ coarse }, p) {
   if (!coarse) p.spar([ln.x(0.88), deckAt(-L * 0.4) + 1.5, 0.8], [ln.x(0.88), deckAt(-L * 0.4) + 2.4, 0.8], 0.08, 0.08, { kind: SURF.iron, color: C.iron, sides: 6 });
   const xs = ln.x(1);
   p.box([xs - 0.8, -T * 0.3, 0], [0.9, T * 0.75, 0.1], { kind: SURF.paint, color: C.tar });
-  p.spar([xs - 0.1, F + 0.3, 0], [xs + 3.4, F + 0.75, 0], 0.09, 0.07, { color: C.spar, sides: coarse ? 4 : 6 });
+  p.spar([xs - 0.1, F + 0.3, 0], [xs + 3.4, F + 0.75, 0], 0.09, 0.07, { color: C.spar, sides: coarse ? 4 : 10, caps: coarse ? '' : 'ab' });
   return { ln, air: deckAt(-L * 0.4) + 2.5 };
 }
 
@@ -795,6 +882,7 @@ export function buildFleetTemplate(key, { coarse = false } = {}) {
   const [kind, state] = key.split(':');
   if (!FLEET_KINDS[kind]) throw new Error(`fleet: unknown kind '${kind}'`);
   const p = new Parts();
+  p.sparSteps = 1;      // a straight taper is the same picture in one length as in four
   p.weldSeams = true;   // the 1871 smooth sweep (2026-12-20): a spar or stack shades round all the way, no crease down its seam
   const ropes = new Rigging();
   let r;
@@ -806,6 +894,15 @@ export function buildFleetTemplate(key, { coarse = false } = {}) {
   const geometry = mergeGeometries(p.geos, false);
   for (const g of p.geos) g.dispose();
   p.geos = [];
+  if (r.ln.round) {
+    // Port and starboard meet on the centreline of a round stern: one normal there, so no crease.
+    const q = geometry.getAttribute('position'), n = geometry.getAttribute('normal'), xs = r.ln.x(1) + 1e-3;
+    for (let i = 0; i < q.count; i++) {
+      if (q.getX(i) > xs || Math.abs(q.getZ(i)) > 1e-4 || Math.abs(n.getX(i)) < 0.2) continue;
+      const l = Math.hypot(n.getX(i), n.getY(i));
+      n.setXYZ(i, n.getX(i) / l, n.getY(i) / l, 0);
+    }
+  }
   geometry.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(geometry.getAttribute('position').count).fill(1), 1));
   geometry.computeBoundingSphere();
   let lines = null;
@@ -863,7 +960,7 @@ export function fleetDeckPlan(kind) {
     door = { x: -L * 0.18, z: S.hw / 2 + 0.05, face: 'in' };
     gang = -L * 0.2;
   } else if (kind === 'propeller') {
-    ln = steamerLines({ L, B, T, F, bow: 0.24, stern: 0.82, tail: 0.42, sheerFore: 1.1, sheerAft: 0.3 });
+    ln = linesOf('propeller');
     const deckAt = (x) => ln.sheer(clamp((L / 2 - x) / L, 0, 1)) - 0.06;
     const y0 = deckAt(L * 0.1), hw = B * 0.9;
     // The long deckhouse's roof (the hurricane deck); the aft cabin and the pilot house over it.
@@ -875,7 +972,7 @@ export function fleetDeckPlan(kind) {
     door = { x: L * 0.12, z: B / 2 - 0.3, face: 'in' };
     gang = L * 0.12;
   } else if (kind === 'tug') {
-    ln = steamerLines({ L, B, T, F, bow: 0.3, stern: 0.72, tail: 0.3, sheerFore: 0.85, sheerAft: 0.15 });
+    ln = linesOf('tug');
     const hw = B * 0.66, px = ln.x(0.24) - 1.3;
     roofs = [{ x0: ln.x(0.72), x1: ln.x(0.24), hz: hw / 2 + 0.18, y: null }, { x0: px - 1.4, x1: px + 1.4, hz: hw * 0.52, y: null }];
     places = { deck: [-L * 0.33, B * 0.15, 'aft'], deck_end: [-L * 0.33, -B * 0.15, 'in'], bow: [L * 0.38, 0, 'fore'],
@@ -883,7 +980,7 @@ export function fleetDeckPlan(kind) {
     door = { x: -L * 0.05, z: hw / 2 + 0.08, face: 'in' };
     gang = -L * 0.3;
   } else if (kind === 'canal_boat') {
-    ln = canalLines({ L, B, T, F });
+    ln = linesOf('canal_boat');
     const deckAt = (x) => ln.sheer(clamp((L / 2 - x) / L, 0, 1)) - 0.06;
     roofs = [{ x0: ln.x(0.8), x1: ln.x(0.1), hz: B * 0.42, y: deckAt(0) + 0.64 },
       { x0: ln.x(0.97), x1: ln.x(0.83), hz: B * 0.39 + 0.12, y: null }];
@@ -892,7 +989,7 @@ export function fleetDeckPlan(kind) {
     door = { x: ln.x(0.83) + 0.08, z: 0, face: 'fore' };
     gang = L * 0.43;
   } else {
-    ln = schoonerLines({ L, B, T, F });
+    ln = linesOf(kind);
     // The cabin trunk aft; the hatches (fore, main, after) at the heights a man does not stand on.
     roofs = [{ x0: -L * 0.44, x1: -L * 0.27, hz: B * 0.275 + 0.25, y: null },
       ...[[0.28, 2.6], [0.06, 3.2], [-0.16, 2.6]].map(([fx, len]) => ({ x0: L * fx - len / 2, x1: L * fx + len / 2, hz: 1.15, y: null }))];

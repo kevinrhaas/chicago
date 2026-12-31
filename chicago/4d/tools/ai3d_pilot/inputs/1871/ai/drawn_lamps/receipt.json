@@ -1,0 +1,32 @@
+[
+  {
+    "name": "table_lamp",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a9ab-1d4c-78e2-ac33-8195f1985fa4",
+    "seed": 11,
+    "prompt": "A single table kerosene lamp with a round opaque white milk-glass oil font on a turned brass stem and a round black cast-iron foot, a brass burner with a wick knob, and a tall frosted white glass chimney, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 333101,
+    "list_usd": 0.025
+  },
+  {
+    "name": "library_lamp",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a9ab-1d71-7b53-8abe-f7aa5d184284",
+    "seed": 11,
+    "prompt": "A single hanging library kerosene lamp, a brass ring frame hung on three brass chains from a small brass ceiling canopy, with a wide opaque white milk-glass dome shade over a white milk-glass oil font and a frosted white glass chimney, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 360536,
+    "list_usd": 0.025
+  },
+  {
+    "name": "gas_bracket",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a9ab-1d4e-70c1-9b7f-763062d86e57",
+    "seed": 11,
+    "prompt": "A single brass gas wall bracket light, a round brass wall plate with one scrolled swinging brass arm and a gas cock, carrying an upturned frosted white etched glass shade, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 375299,
+    "list_usd": 0.025
+  }
+]

@@ -162,10 +162,10 @@ class StructureRegistryTests(unittest.TestCase):
         july = query("1893-07-01")
         self.assertEqual(len(july), len({r["id"] for r in self.rows}))
         placements = [p for r in july.values() for p in r["placements"]]
-        self.assertEqual(len(placements), 140)
+        self.assertEqual(len(placements), 142)
         loans = [p for p in placements if p["kind"] == "borrowed_exterior"]
-        self.assertEqual(len(loans), 133)
-        self.assertEqual(len({p["fallback"] for p in loans if p["fallback"]}), 52)
+        self.assertEqual(len(loans), 135)
+        self.assertEqual(len({p["fallback"] for p in loans if p["fallback"]}), 53)
         for p in loans:
             self.assertTrue(any(r["asset"] == p["asset"] and r["phase"] == p["model_reuse"]["phase"]
                                 for r in july[p["id"]]["phases"]))

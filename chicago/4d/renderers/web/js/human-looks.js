@@ -347,7 +347,7 @@ export function dressCloth(root, dress) {
  * season it does not name wears the record as it stands. Returns the record itself where
  * nothing changes, so a figure without seasons is dressed exactly as before.
  */
-export const DRESS_SEASON_KEYS = Object.freeze(['colours', 'hide', 'pieces', 'hat', 'finery', 'worn']);
+export const DRESS_SEASON_KEYS = Object.freeze(['colours', 'hide', 'pieces', 'hat', 'finery', 'worn', 'facing']);
 export function dressInSeason(dress, season) {
   const over = dress?.seasons?.[season];
   if (!over || typeof over !== 'object') return dress;
@@ -365,5 +365,7 @@ export function looksHairStyle(looks, base = null) {
   const h = looks?.hair;
   if (!h?.drawn) return null;
   return { ...(base ?? {}), cut: h.cut ?? base?.cut, facial: [...(h.facial ?? []), ...((base?.facial ?? []).filter((f) => /^(brows|lashes)/.test(f)))],
-    colour: h.drawn, grade: looks.grade ?? 'reconstructed', basis: looks.basis ?? '' };
+    colour: h.drawn, grade: looks.grade ?? 'reconstructed', basis: looks.basis ?? '',
+    // T-4633: whiskers the record asks to keep over a stand-in photograph's shaven face.
+    ...(h.keep_facial === true && h.facial?.length ? { keep_facial: true } : {}) };
 }

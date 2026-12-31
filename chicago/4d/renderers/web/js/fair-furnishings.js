@@ -1,5 +1,6 @@
 /** Period planting and street furniture. Broadleaf trees use the same
  * grown, seasonal crowns and distance levels as the other Chicago years. */
+import { lawnShade, lunchBasket } from './picnic-1933.js';
 import { flagPanels } from './roof-cloth-1893.js';
 import { drawMidwayBooth, midwayGate } from './midway-booths-1893.js';
 import { bandstand1893, bandstandWalk } from './bandstand-1893.js';
@@ -12,6 +13,7 @@ import { planted as planted1893, fairFlowers } from './fair-flowers-1893.js';
 import { blossom } from './blossom.js';
 import { adlerBasin, adlerLamp, terrazzoWater } from './esplanade-1933.js';
 import { fairPlantSeason } from './fair-plant-season.js';
+import { streetAlarm, hydrant } from './fire-protection-1933.js';
 import { lidoDeck, lidoPlaces } from './lido-1933.js';
 
 const shoreline = new Set(['willow','rush']);
@@ -31,7 +33,7 @@ const PI = Math.PI, TAU = 2*PI;
 const limestone = '#ddd3ba', lightStone = '#f7edd2', brass = '#bb9051';
 const steel = '#313938', canvas = '#faedcf', walnut = '#75513a', leaf = '#547437';
 const treeKinds = new Set(['elm','deciduous','poplar']);
-const wide = new Set(['flowerbed','hedge','pool','balustrade','rope','lido','lido_floor','lido_wall']);
+const wide = new Set(['flowerbed','hedge','border','pool','balustrade','rope','lido','lido_floor','lido_wall']);
 const booths = new Set(['kiosk','awning']);
 const lidoTop = .309; // Fraction of the height of the parasol.
 const snackBand = '#a4422e';
@@ -41,10 +43,10 @@ const clamp = (x,a,b) => Math.max(a,Math.min(x,b));
 // guide's gaily coloured chairs, picnic tables, fountains and waste cans.
 const lawnKinds = new Set(['umbrella','chair','table','drinking','can']);
 // Contact shade at each foot, in metres across. The umbrella's own shadow does the rest.
-const lawnSpan = {umbrella:()=>1.1, chair:()=>.95, table:h=>h*3.1, drinking:h=>h*2.3, can:()=>.85};
+const lawnSpan = {street_alarm:()=>.82, hydrant:()=>.84, umbrella:()=>1.1, chair:()=>.95, table:h=>h*3.1, drinking:h=>h*2.3, can:()=>.85};
 
 // Unit models, scaled uniformly by the surveyed height and facing local -Z.
-// Lohr, Fair Management p. 94: a pipe ring hung from a centre column and
+// Lohr, Fair Management p. 95: a pipe ring hung from a centre column and
 // guyed, under a gay canvas top wide enough for eight benches. p. 249: round
 // drinking fountains with fifteen fixtures each. Proportions are estimates.
 function lawnFurniture(kind,{accent,light,box,pole,taper,tri,quad,ring,lunch}) {
@@ -65,21 +67,7 @@ function lawnFurniture(kind,{accent,light,box,pole,taper,tri,quad,ring,lunch}) {
     };
   }
   if (kind==='umbrella') {
-    pole(0,0,0,.97,.021,white,.75,light?5:8);
-    const gores=light?10:16, rim=ring(0,.6,0,.92,.92,gores,0);
-    for (let i=0;i<gores;i++) {
-      const a=rim[i],b=rim[(i+1)%gores],color=i%2?canvas:accent;
-      tri(a,b,[0,.93,0],color);
-      if (!light) {
-        const m=[(a[0]+b[0])/2*1.003,.565,(a[2]+b[2])/2*1.003];
-        tri(a,b,m,color);
-      }
-    }
-    pole(0,0,.92,.06,.03,white,.4,light?4:6);
-    if (!light) for (let i=0;i<4;i++) {
-      const t=i*PI/2+PI/4, x=.9*Math.cos(t), z=.9*Math.sin(t);
-      taper(x*1.42,z*1.42,0,.6,.004,.004,1,steel,3,-x*.42,-z*.42,false);
-    }
+    lawnShade({accent,light,pole,taper,ring,quad});
   } else if (kind==='chair') {
     // Folding chair: 0.45 m seat on an 0.84 m frame.
     for (const x of [-.27,.27]) {
@@ -130,7 +118,7 @@ function lawnFurniture(kind,{accent,light,box,pole,taper,tri,quad,ring,lunch}) {
         box(0,1,0,.22,.26,.158,'#bb8d57');
         box(0,1.26,0,.22,.062,.158,'#d6aa6e',.56,.02,0);
         box(.02,1.322,0,.15,.032,.09,'#b78b53');
-      }
+      } else lunchBasket({box,light,quad});
       for (const side of [-1,1]) {
         const x=.55*side, z=-lunch*side*.236;
         box(x,1,z,.245,.067,.175,canvas,.89);
@@ -173,21 +161,61 @@ function lawnFurniture(kind,{accent,light,box,pole,taper,tri,quad,ring,lunch}) {
       for (let i=0;i<40;i+=2) quad(outer[i],inner[i],inner[i+1],outer[i+1],nickel);
       pole(0,0,.663,.012,.046,satin,1,12);
     }
+    // T-4685. The 1928 Taylor No. 704 is a comparison for the fittings only.
+    // Carry the exposed supply around Lohr's round form. Set each valve
+    // below the apron and leave the rim clear. See DRINKING-FITTINGS.md.
+    const pipeRadius=.765, supplyY=.605, valveY=.567;
+    const metal=light?4:6;
+    const section=Array.from({length:metal},(_,j)=>{
+      const a=j*TAU/metal;
+      return [pipeRadius+.012*Math.cos(a),supplyY+.012*Math.sin(a)];
+    });
     for (let i=0;i<count;i++) {
       const t=i*TAU/count, c=Math.cos(t), s=Math.sin(t);
-      // Run the spout inward over the bowl, with a thumb button on
-      // the visitor's side and two raised cheeks guarding the mouth.
-      const n=light?4:7;
-      if (!light) pole(.80*c,.80*s,.846,.018,.052,trim,.81,8);
-      taper(.80*c,.80*s,.846,.079,.032,.032,.75,satin,n,-.03*c,-.03*s,false);
-      taper(.77*c,.77*s,.925,.038,.024,.024,1.35,nickel,n,-.043*c,-.043*s);
-      if (!light) {
-        pole(.727*c,.727*s,.963,.003,.013,steel,1,6);
-        pole(.838*c,.838*s,.846,.035,.019,nickel,.9,6);
-        pole(.838*c,.838*s,.881,.011,.023,trim,.85,6);
-        for (const side of [-.025,.025]) {
-          taper(.764*c-side*s,.764*s+side*c,.931,.06,.011,.011,.8,
-            nickel,5,-.042*c,-.042*s);
+      const at=(r,h,side=0)=>[r*c-side*s,h,r*s+side*c];
+      // Supply pipe and valve body. Each joint seats in the riser.
+      const turn=t+TAU/count;
+      const joint=(x,y)=>[x*Math.cos(turn),y,x*Math.sin(turn)];
+      for(let k=0;k<metal;k++) {
+        const a=section[k],b=section[(k+1)%metal];
+        quad(at(...a),at(...b),joint(...b),joint(...a),k<metal/2?nickel:satin);
+      }
+      pole(pipeRadius*c,pipeRadius*s,valveY-.021,.15,.021,satin,1,metal);
+      // A radial stem with a four-arm handle at the visitor's fingertips.
+      const disk=(r,size)=>Array.from({length:metal},(_,k)=>
+        at(r,valveY+size*Math.cos(k*TAU/metal),size*Math.sin(k*TAU/metal)));
+      const stem=disk(pipeRadius,.016),hub=disk(.857,.019);
+      for(let k=0;k<metal;k++) {
+        const j=(k+1)%metal;
+        quad(stem[k],stem[j],hub[j],hub[k],nickel);
+        tri(hub[k],hub[j],at(.865,valveY),satin);
+      }
+      for(let k=0;k<4;k++) {
+        const a=(k+.5)*PI/2;
+        const grip=(d,w,r)=>at(r,valveY+d*Math.cos(a)-w*Math.sin(a),d*Math.sin(a)+w*Math.cos(a));
+        if(!light) {
+          const tip=grip(.053,0,.845);
+          const edge=ring(tip[0],tip[1],tip[2],.012,.012,5,0);
+          for(let j=0;j<5;j++) {
+            const p=edge[j],q=edge[(j+1)%5];
+            tri(p,[tip[0],tip[1]+.013,tip[2]],q,nickel);
+            tri(q,[tip[0],tip[1]-.013,tip[2]],p,satin);
+          }
+        }
+        for(const sign of [-1,1]) {
+          quad(grip(.01,0,.853),grip(.01,sign*.007,.845),
+            grip(.053,sign*.01,.845),grip(.053,0,.855),sign===1?white:satin);
+        }
+      }
+      // Paired projectors on a common saddle. Both mouths point toward
+      // one drinking position. Closed valves have no continuous stream.
+      taper(.77*c,.77*s,.804,.085,.065,.065,.82,white,metal);
+      for(const dir of [-1,1]) {
+        const r=.77+dir*.045, end=r-dir*.008;
+        taper(r*c,r*s,.866,.071,.022,.022,.8,nickel,metal,(end-r)*c,(end-r)*s);
+        if (!light) {
+          pole(end*c,end*s,.937,.01,.019,satin,.81,6);
+          pole(end*c,end*s,.947,.002,.009,steel,1,6);
         }
       }
     }
@@ -227,11 +255,12 @@ function lawnFurniture(kind,{accent,light,box,pole,taper,tri,quad,ring,lunch}) {
 
 // The models face local -Z. Heights are fractions of the surveyed height.
 // Scale across the front and along the sides independently for beds and rails.
-function model(kind, tint, light, {historic, serving=false, close=true, tagFairCloth, flying, tubHeight, esplanade=false, avenue=false, aspect=1, gate, island, lunch}) {
+function model(kind, tint, light, {historic, serving=false, close=true, tagFairCloth, flying, tubHeight, esplanade=false, avenue=false, aspect=1, gate, island, lunch, fine=false}) {
   const cloth=historic&&tagFairCloth&&banners.has(kind)?[]:null;
   let part=0, root=0;
   const tags=[], leafUv=[];
   const points=[], colors=[], palette=new Map();
+  const turnedNormals=[];
   const accent = tint ?? '#b14830';
   const iron = tint ?? steel;
   const sides = light ? 5 : 9;
@@ -269,6 +298,26 @@ function model(kind, tint, light, {historic, serving=false, close=true, tagFairC
     taper(x,z,y,h,r,r,scale,color,n);
   }
   function globe(x,y,z,r,color) {
+    if (historic || kind==='globe') {
+      // T-4768: share the 1893 bands of latitude with the single-globe
+      // 1933 lights. Three bands on Light cost less than the old pair of cones.
+      const start=points.length;
+      const n=light?5:10, bands=light?3:6;
+      let lo=null;
+      for(let j=1;j<=bands;j++) {
+        const a=PI*(j/bands-.5), w=r*Math.cos(a);
+        const hi=j<bands?ring(x,y+r*Math.sin(a),z,w,w,n,PI/n):null;
+        for(let i=0;i<n;i++) {
+          const k=(i+1)%n;
+          if(!lo) tri([x,y-r,z],hi[i],hi[k],color);
+          else if(!hi) tri(lo[i],[x,y+r,z],lo[k],color);
+          else quad(lo[i],hi[i],hi[k],lo[k],color);
+        }
+        lo=hi;
+      }
+      if (!historic) turnedNormals.push({start,end:points.length,centre:y});
+      return;
+    }
     const n=light?5:8;
     taper(x,z,y-r,r,r*.3,r*.3,3.33,color,n,0,0,false);
     taper(x,z,y,r,r,r,.3,color,n);
@@ -323,7 +372,10 @@ function model(kind, tint, light, {historic, serving=false, close=true, tagFairC
     const turning=(profile,paint=iron)=>{
       for(let i=1;i<profile.length;i++) {
         const [y,r]=profile[i-1], [end,top]=profile[i];
-        taper(0,0,y,end-y,r,r,top/r,paint,light?5:7,0,0,false);
+        // T-4576: twelve sides on the posts within walking range (`fine`).
+        const start=points.length;
+        taper(0,0,y,end-y,r,r,top/r,paint,fine?12:light?5:7,0,0,false);
+        if(top) turnedNormals.push({start,end:points.length,slope:(r-top)/(end-y)});
       }
     };
     turning(light ?
@@ -333,7 +385,10 @@ function model(kind, tint, light, {historic, serving=false, close=true, tagFairC
     turning([[.827,.014],[.845,.027],[.868,.029],[.884,.018]],'#f5f1e1');
     // Forked supports and a flared hood above the arc mechanism.
     for(const s of [-1,1]) {
-      taper(.024*s,0,.8,.146,.005,.006,1,iron,4,.012*s,0,false);
+      // Clear the bowl and meet the hood. On Light the right fork seats
+      // against a flat on the five-sided turning, the left against a corner.
+      const flat=light && s>0;
+      taper((flat?.024:.0256)*s,0,.799,.161,.005,.006,1,iron,4,(flat?.015:.0174)*s,0,false);
     }
     turning(light ?
       [[.88,.023],[.933,.023],[.96,.046],[1,0]] :
@@ -478,12 +533,42 @@ function model(kind, tint, light, {historic, serving=false, close=true, tagFairC
   } else if (island) {
     drawIslandFurniture(kind,light,{box,taper,quad});
   } else if (kind==='bench') {
+    // T-4768. Reconstructed splayed iron frames. The 1933 Guide, p.145,
+    // describes coloured benches (see fair-sitters-1933). Teal follows the Lido palette.
+    // Keep the seat height, the four slats and the three back boards.
+    const paint=historic?walnut:'#26746d';
+    const rake=.12, rear=y=>.236+(y-.48)*rake;
     for(const x of [-.76,.76]) {
-      box(x,0,0,.09,.48,.48,steel);
-      box(x,.44,.21,.067,.52,.065,steel,1,0,.09);
+      for(const s of [-1,1]) {
+        if (light) {
+          // Folded angles on Light. Open the channel toward the seat centre.
+          const a=x+Math.sign(x)*.025, b=2*x-a;
+          quad([a,0,s*.235],[b,0,s*.235],[b,.42,s*.18],[a,.42,s*.18],steel);
+          quad([a,0,s*.235],[a,0,s*.175],[a,.42,s*.12],[a,.42,s*.18],steel);
+        } else {
+          taper(x,s*.205,0,.42,.04,.046,.82,steel,4,0,-s*.055,false);
+        }
+      }
+      if(light) {
+        // Three sides per rail and upright, sharing the 110-triangle budget.
+        for(const a of [x-.032,x+.032]) {
+          quad([a,.42,-.24],[a,.48,-.24],[a,.48,.24],[a,.42,.24],steel);
+          quad([a,.42,rear(.42)],[a,.42,rear(.42)+.038],
+            [a,.966,rear(.966)+.038],[a,.966,rear(.966)],steel);
+        }
+        quad([x-.032,.42,-.24],[x+.032,.42,-.24],[x+.032,.42,.24],[x-.032,.42,.24],steel);
+        quad([x-.032,.42,rear(.42)+.038],[x+.032,.42,rear(.42)+.038],
+          [x+.032,.966,rear(.966)+.038],[x-.032,.966,rear(.966)+.038],steel);
+      } else {
+        box(x,.42,0,.072,.06,.48,steel);
+        box(x,.42,rear(.42)+.019,.062,.546,.038,steel,1,0,.546*rake);
+      }
     }
-    for(let i=0;i<4;i++) box(0,.48,-.215+i*.131,1.9,.054,.116,walnut);
-    for(let i=0;i<3;i++) box(0,.61+i*.125,.235+i*.02,1.9,.106,.045,walnut);
+    for(let i=0;i<4;i++) box(0,.48,-.215+i*.131,1.9,.054,.116,paint);
+    for(let i=0;i<3;i++) {
+      const y=.61+i*.125;
+      box(0,y,rear(y)-.0225,1.9,.106,.045,paint,1,0,.106*rake);
+    }
   } else if (gate) {
     drawMidwayBooth(gate,accent,light,{box,pole,taper,tri});
   } else if (booths.has(kind)) {
@@ -664,11 +749,21 @@ function model(kind, tint, light, {historic, serving=false, close=true, tagFairC
     pole(0,0,.894,.052,.113,roof,.27,8);
     globe(0,.973,0,.027,brass);
 
+  } else if (kind==='baluster') {
+    // T-4576 (1893): one turned baluster, in fractions of the run's height:
+    // foot, belly, long neck and cap, where a run had two square tapers.
+    // furnishFair sets fifteen to a run, each scaled evenly so it stays round.
+    const turn=[[.18,.104],[.21,.104],[.23,.07],[.3,.115],[.4,.104],[.56,.049],[.7,.052],[.76,.098],[.82,.098]];
+    for(let i=1;i<turn.length;i++) {
+      const [y,r]=turn[i-1], [end,top]=turn[i];
+      taper(0,0,y,end-y,r,r,top/r,i<5?limestone:lightStone,8,0,0,false);
+    }
   } else if (kind==='balustrade') {
     box(0,0,0,1,.18,.93,limestone);
     box(0,.82,0,1,.18,1,lightStone);
     for (const x of [-.475,.475]) box(x,.18,0,.05,.64,.94,limestone);
-    for (let i=0;i<15;i++) {
+    // `fine` (1893, near): the balusters are separate turned pieces (above).
+    if (!fine) for (let i=0;i<15;i++) {
       const x=(i-7)*.059;
       box(x,.18,0,.031,.33,.57,limestone,.63);
       box(x,.51,0,.0195,.31,.36,lightStone,1.59);
@@ -782,6 +877,10 @@ function model(kind, tint, light, {historic, serving=false, close=true, tagFairC
       const d=.291*Math.sqrt(i/count);
       shoot(d*Math.cos(i*2.4),root,d*Math.sin(i*2.4),.129+(i%5)*.018,i);
     }
+  } else if (kind==='street_alarm') {
+    streetAlarm({box,pole,light});
+  } else if (kind==='hydrant') {
+    hydrant({pole,tri,quad,light});
   } else if (lawnKinds.has(kind)) {
     lawnFurniture(kind,{accent,light,box,pole,taper,tri,quad,ring,lunch});
   } else throw new Error('Unknown fair furnishing: '+kind);
@@ -792,6 +891,16 @@ function model(kind, tint, light, {historic, serving=false, close=true, tagFairC
   if(leafUv.length) g.setAttribute('gardenLeaf',new THREE.Float32BufferAttribute(leafUv,2));
   if(tags.length) g.setAttribute('fairPlant',new THREE.Float32BufferAttribute(tags,2));
   g.computeVertexNormals();
+  // T-4768: smooth around a turning but keep the steps between courses.
+  // Sphere normals use the globe centre. Both lamp types turn about Y.
+  for(const {start,end,centre,slope} of turnedNormals) {
+    for(let i=start;i<end;i+=3) {
+      const x=points[i], z=points[i+2];
+      const y=centre==null?slope*Math.hypot(x,z):points[i+1]-centre;
+      const len=Math.hypot(x,y,z);
+      g.attributes.normal.setXYZ(i/3,x/len,y/len,z/len);
+    }
+  }
   if (cloth) tagFairCloth(g,cloth);
   return g;
 }
@@ -893,7 +1002,7 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
     plantings.createFairFlowers(rows,ground,confidence,detail,plantings.topiary),
     plantings.createHedges(rows,ground,confidence,detail,plantings.topiary)
   ] : [];
-  const planted=new Set(['shrub','hedge','planter','urn','flowerbed']);
+  const planted=new Set(['shrub','hedge','border','planter','urn','flowerbed']);
   const light=detail==='light', groups=new Map(), stems=[], footprints=[], pieces=[];
   const up=new THREE.Vector3(0,1,0), mat=new THREE.Matrix4(), scale=new THREE.Vector3();
   const q=new THREE.Quaternion(), pos=new THREE.Vector3();
@@ -962,8 +1071,18 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
     }
     const range=flying && banners.has(kind) ? flags.street(kind,e,n,h,angle,floor,tint??'#b14830') : null;
     const xform=mat.compose(pos.set(e,floor,-n),q.setFromAxisAngle(up,-angle),scale.set(w,h,d)).clone();
-    groups.get(key).instances.push({e,n,xform,range,closeM:34+.5*Math.hypot(w,d),petals:bed?new THREE.Color(tint):null,
+    const closeM=34+.5*Math.hypot(w,d);
+    groups.get(key).instances.push({e,n,xform,range,closeM,petals:bed?new THREE.Color(tint):null,
       reach:esplanade ? (light?230:300) : kind.startsWith('lido')?(light?180:255):clamp(h*(light?57:85),light?115:175,light?650:980)});
+    if (historic && !light && kind==='balustrade') {
+      // T-4576: the run's fifteen balusters as turned pieces of their own, shown while
+      // the run is within walking range (the same closeM as its near model below).
+      if (!groups.has('baluster')) groups.set('baluster',{kind:'baluster',instances:[]});
+      for (let j=0;j<15;j++) {
+        pos.set((j-7)*.059,0,0).applyMatrix4(xform);
+        groups.get('baluster').instances.push({e,n,xform:mat.compose(pos,q,scale.set(h,h,h)).clone(),reach:closeM});
+      }
+    }
     if (flying && kind==='avenue_flag') {
       for(const [z,w,d] of [[0,.015,.015],[-.167,.025,.032]]) {
         const pts=[[-w,-d],[w,-d],[w,d],[-w,d]].map(([a,b])=>{
@@ -984,6 +1103,21 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
       });
       if (kind==='lido_floor') decks.push({id:'furnishing:'+i,pts,y:floor+h,kind:'terrace'});
       else footprints.push({id:'furnishing:'+i,pts,top:(kind==='lido'?floor:y)+h});
+    }
+    else if (kind==='umbrella'&&year==='1933') {
+      // Only the centre mast reaches the ground. Keep the shade walkable.
+      const r=h*.038;
+      footprints.push({id:'furnishing:'+i,pts:[[e-r,n-r],[e+r,n-r],[e+r,n+r],[e-r,n+r]],top:y+h});
+    }
+    else if (kind==='street_alarm'||kind==='hydrant') {
+      // The pumper and hose caps project past the hydrant's base.
+      const outline=kind==='street_alarm' ? [[-.127,-.135],[.127,-.135],[.127,.10],[-.127,.10]] :
+        [[-.29,-.10],[-.09,-.29],[.09,-.29],[.29,-.10],[.29,.10],[.12,.19],[-.12,.19],[-.29,.10]];
+      const pts=outline.map(([a,b])=>{
+        const v=new THREE.Vector3(a,0,b).applyMatrix4(xform);
+        return [v.x,-v.z];
+      });
+      footprints.push({id:'furnishing:'+i,pts,top:y+h});
     }
     else if (kind==='drinking'||kind==='table'||kind==='can') {
       // Solid to the visitor: the fountain's drum, the table with its seats and the waste can.
@@ -1025,9 +1159,12 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
     }
     // Keep the same pots and seasonal shader at both distances. Switch
     // planting and the 1933 furnishings to compact geometry beyond walking range.
-    const split = !light && ['flowerbed', 'urn', 'planter', 'can', 'drinking', 'table'].includes(kind);
+    // T-4576 (1893 only): lamp posts and balustrades within walking range take a finer
+    // model (`fine`); beyond it they keep the one they had, under the same mesh name.
+    const turned = historic && !light && !island && (kind === 'lantern' || kind === 'balustrade');
+    const split = turned || (!light && ['flowerbed', 'urn', 'planter', 'can', 'drinking', 'table'].includes(kind));
     for (const distant of split ? [false, true] : [false]) {
-      const geo = model(kind, tint, light || distant, {historic, serving:year==='1933', tagFairCloth, flying, tubHeight:plantings?.TUB_HEIGHT, esplanade, avenue, aspect, gate, island, lunch});
+      const geo = model(kind, tint, light || (distant && !turned), {historic, serving:year==='1933', tagFairCloth, flying, tubHeight:plantings?.TUB_HEIGHT, esplanade, avenue, aspect, gate, island, lunch, fine:turned && !distant});
       const living = plants.has(kind) && !(plantings && kind === 'cypress');
       let surface = esplanade && kind==='pool' ? terrazzoWater(confidence) :
         year === '1933' && kind === 'pool' && tint ? readingPool(confidence) : living ? foliage : material;
@@ -1037,9 +1174,9 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
       }
       if (plantings && surface === material) plantings.applyFairFinish(geo,material,kind);
       const mesh = new THREE.InstancedMesh(geo, surface, instances.length);
-      mesh.name = plantings && kind === 'cypress' ? 'context:fair:tree-tub' : 'context:fair:furnishing:' + kind + (distant ? ':distant' : '');
+      mesh.name = plantings && kind === 'cypress' ? 'context:fair:tree-tub' : 'context:fair:furnishing:' + (kind === 'baluster' ? 'balustrade' : kind) + (distant && !turned ? ':distant' : '');
       mesh.receiveShadow = true;
-      mesh.castShadow = !light && (avenue || (flying && kind==='avenue_flag') || booths.has(kind) || kind === 'umbrella' || kind === 'can' || kind === 'drinking' || kind === 'table' || kind === 'bandstand' || kind === 'cypress' || kind === 'lido' || kind === 'lido_wall');
+      mesh.castShadow = !light && (avenue || (flying && kind==='avenue_flag') || booths.has(kind) || kind === 'street_alarm' || kind === 'hydrant' || kind === 'umbrella' || kind === 'can' || kind === 'drinking' || kind === 'table' || kind === 'bandstand' || kind === 'cypress' || kind === 'lido' || kind === 'lido_wall');
       if (living && mesh.castShadow) plantShadows(mesh);
       for (const [i,t] of instances.entries()) mesh.setMatrixAt(i,t.xform);
       mesh.computeBoundingSphere();

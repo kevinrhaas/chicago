@@ -12,6 +12,25 @@ for (const [date, time] of [
 const batches = STRUCTURE_BATCH_KEYS.map((key) => ({ key, owners: ['source-owner'],
   mapped: MAPPED_BATCH.test(key), validMaterial: true }));
 assert.ok(structureBatchContract(batches));
+// T-4823: a duplicate of the old substrate cannot stand in for a finish,
+// even if the total number of batches and relief maps stays the same.
+assert.equal(batches.length, 12);
+assert.equal(batches.filter(b => b.mapped).length, 8);
+for (const [key, substitute] of [
+  ['opaque|opening:wood', 'opaque'],
+  ['night-windows-v3|opening:glass', 'night-windows-v3'],
+  ['wall:clapboard|splash', 'wall:clapboard'],
+  ['wall:hewn_log|splash', 'wall:hewn_log'],
+  ['wall:hewn_log', 'wall:hewn_log|splash'],
+]) {
+  const finish = batches.find(b => b.key === key);
+  assert.ok(finish, key);
+  assert.equal(structureBatchContract(batches.filter(b => b !== finish)), false);
+  assert.equal(structureBatchContract([...batches, finish]), false);
+  for (const change of [{ key: substitute }, { mapped: !finish.mapped }, { owners: [] }, { validMaterial: false }]) {
+    assert.equal(structureBatchContract(batches.map(b => b === finish ? { ...b, ...change } : b)), false);
+  }
+}
 // T-3411: the town's brick is ONE batch. Seven brick batches (one per GLB, as T-3387
 // shipped) or a brick group drawn without its relief both refute the contract.
 const brick = batches.find((b) => b.key.startsWith('brick:'));

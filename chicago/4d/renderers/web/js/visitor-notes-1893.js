@@ -12,10 +12,15 @@ function add(id, text, ...sources) {
   notes.set(id, { text, sources });
 }
 
+// T-4659. Flinn p. 170, Higinbotham pp. 45–46 and 190. Only the plant
+// has a mapped position. The report counts sales booths, private taps
+// and filters separately. See WATER-COUNTERS.md.
+add('hygeia_cooling_plant', 'A pipeline carried spring water from southern Wisconsin to this plant. Hygeia sold the chilled water for one cent a glass. The fair president counted 167 booths for sales and 372 taps for private delivery. Visitors could also drink water free. The fair arranged for 100 Pasteur-Chamberland filters across the grounds. Individual outlet locations on July 1 remain uncertain.', guide, report);
+
 // Flinn pp. 19–22, 103 and 165. The star and dagger distinguish free and
 // five-cent facilities. Leave the price out where the guide gives no symbol.
 add('womans_building', 'Free toilets were under the southeast stairs for women and the southwest stairs for men. The garden café was on the third floor at the south end.', guide);
-add('us_government', 'Visitors found free toilets at both the east and west entrances.', guide);
+add('us_government', 'Visitors found free toilets at both the east and west entrances. The southwest corner held a working post office. Enter through the south doors and turn left for stamps, registry and money orders. The aisle and window arrangement are estimates.', guide, directory);
 add('agriculture_hall', 'Five-cent toilets flanked the north door, women’s to the east and men’s to the west. The annex also offered free toilets. The lunch counter was in the southeast corner of the main hall.', guide);
 add('agricultural_implements', 'Both north corners of the Agriculture Annex had free and five-cent toilets.', guide);
 for (const id of ['anthropology', 'forestry_building']) {
@@ -60,9 +65,9 @@ for (const [id, location] of [
 // Public Comfort. Directory pp. 183–184, Week pp. 120 and 210, report
 // pp. 97–98 and 469. The 56th Street bicycle gate is a different place.
 add('north_entrance', 'Cyclists arriving at 56th Street had checkrooms and toilets for women and men. Their exact location at the gate is uncertain.', week, plan);
-add('comfort_bicycle', 'This triangular Public Comfort station north of the Woman’s Building had a restaurant. The bureau offered lunch counters and tables for visitors who brought their own food. Visitors could check parcels and umbrellas. The exact layout is inferred. Toilets here are likely but unconfirmed.', report, directory, week);
-add('fair_railway_terminal', 'The station had free and five-cent toilets. The Public Comfort rooms held wicker chairs and a piano. The bureau provided tables for visitors bringing lunch.', guide, report, directory);
-add('exposition_casino', 'The Public Comfort station downstairs had toilets. The bureau also offered lunch tables. The upstairs restaurant went into receivership early in the fair. Service on July 1 is uncertain.', week, directory, report);
+add('comfort_bicycle', 'This triangular Public Comfort station north of the Woman’s Building had a restaurant. The bureau offered lunch counters and tables for visitors who brought their own food. Visitors could check parcels, coats and umbrellas. Reception staff answered questions and visitors could record their names and home and temporary addresses for free. The exact layout is inferred. Toilets here are likely but unconfirmed.', report, directory, week);
+add('fair_railway_terminal', 'The station had free and five-cent toilets. The Public Comfort rooms held wicker chairs and a piano. The bureau provided tables for visitors bringing lunch. Walk in under PUBLIC to see the register and piano. The bureau offered telephone service. The instrument’s location here and the room layout are estimates.', guide, report, directory);
+add('exposition_casino', 'The Public Comfort station downstairs had toilets. Visitors could check parcels at the Casino. The bureau also offered lunch tables. The upstairs restaurant went into receivership early in the fair. Service on July 1 is uncertain.', week, directory, report);
 
 // Flinn pp. 19–20, 66 and 163, Week pp. 104 and 168, report pp. 92–93.
 // Preserve conflicting accounts rather than turning a listing into an opening date.
@@ -89,6 +94,42 @@ add('midway_14', 'The Orpheum combined a restaurant with a concert hall. Flinn l
 add('midway_19', 'The restaurant had free entry. Visitors paid separately to see the museum and theater.', guide);
 add('midway_20', 'The guide lists free admission to the concert café. The theater charged separately.', guide);
 add('midway_23', 'Flinn lists free entry to the restaurant. The swimming pool advertised with it never opened.', guide, report);
+
+// T-4664. Official Directory pp. 183–184 gives counts by host. The
+// Forestry example describes transfer to the station on a colored check.
+function addDirectoryNote(id, text) {
+  const entry = notes.get(id);
+  add(id, entry.text + ' ' + text, ...entry.sources, directory);
+}
+
+for (const [id, count] of [
+  ['palace_fine_arts', 12], ['manufactures_liberal_arts', 8],
+  ['electricity_building', 4], ['fair_railway_terminal', 4],
+  ['agriculture_hall', 2], ['fisheries', 2],
+]) {
+  addDirectoryNote(id, `The directory lists ${count} parcel checkrooms here. Visitors paid ten cents per day or part of a day at pickup.`);
+}
+addDirectoryNote('forestry_building', 'Visitors could leave a parcel here and collect it at the railway station with a colored transfer check.');
+
+// T-4711, A43, A59–60. Directory pp. 175–176, Flinn p. 165 and the
+// president's report p. 197. The two accounts of a third station differ.
+// Do not equate the fire and guard stations or Army exhibit with a ward.
+add('service_building', 'The free Emergency Hospital took up a quarter of the Service Building. Downstairs were four wards, two waiting rooms, a drug room and a diet kitchen. Nurses and physicians slept upstairs. Patients could not stay overnight. Two ambulances waited nearby. The hospital, aid stations and medical boat could reach one another by telephone.', directory, report);
+addDirectoryNote('transportation_building', 'The Medical Bureau launch used the north end of this building as its main landing. Attendants carried patients to the Emergency Hospital in the Service Building by chair or litter. The Directory assigns 17 stretchers to Transportation.');
+addDirectoryNote('machinery_hall', 'An emergency station with an ambulance stood between this hall and Terminal Station. Another served the east end of the Midway. Flinn lists a third near the southeast lagoon. The Directory instead describes two land stations and a medical launch.');
+
+// T-4662. Official Directory pp. 193 and 204. Of the eighteen branches
+// only these eight are located by host. A branch at the Wheel is not
+// evidence for a counter in the power house or a particular ticket booth.
+add('administration_building_1893', 'Visitors could file a telegram on the ground floor of the southeast pavilion. Western Union had four counters in an oak room with desks for 72 operators. Postal Telegraph also had space on this floor. Walk toward the Grand Basin and look right for the reconstructed Western Union entrance.', directory, guide);
+add('ferris_wheel', 'Visitors could send a telegram from a Western Union branch at the Ferris Wheel. The directory does not specify which side of the wheel.', directory);
+for (const id of ['manufactures_liberal_arts', 'electricity_building', 'machinery_hall',
+  'exposition_casino', 'agriculture_hall', 'fair_railway_terminal']) {
+  const telegram = id === 'manufactures_liberal_arts'
+    ? 'Western Union had two branch offices here for sending telegrams.'
+    : 'Visitors could send a telegram from a Western Union branch here.';
+  addDirectoryNote(id, telegram);
+}
 
 /** Leave the original building description and the shared survey record intact. */
 export function withVisitorNotes(site) {

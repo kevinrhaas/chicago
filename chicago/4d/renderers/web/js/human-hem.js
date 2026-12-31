@@ -34,6 +34,7 @@ import { SACK } from './human-menswear.js';
 import { drapeFolds } from './human-ease.js';
 import { fitBodices } from './human-bodice-fit.js';
 import { fitTrouserPanels } from './human-trouser-panels.js';
+import { bridgeFronts } from './human-seat.js';
 import { shape1893, shapePeriod } from './human-shape-1893.js';
 
 export { compactGeometry };
@@ -50,6 +51,46 @@ const PLUMES = /(^|_)lady_hat_plumes$/;
 export const PLUMES_ONLY = Object.freeze([1893]);
 const ADULT_LEG_M = 0.85;
 const pieceOf = (o) => String(o.name ?? '').replace(/_lod\d*$/, '');
+
+/** T-4390: the legs' skin inside a skirt is not drawn from `top` over the hips down to `keep` over the
+ * hem (metres per 0.85 m of leg). Nobody sees it, and at the crease of a seated hip, where the cloth
+ * shares the pelvis and the thigh, it came out through the skirt (a visitor on Time-Fortune's terrace). */
+export const UNDER = Object.freeze({ top: 0.08, keep: 0.16 });
+const LEG_BONES = /^(pelvis|thigh|calf)/;
+/** T-4718: on the coarse levels (from `from`) a skirt's leg skin is not drawn where a triangle of it reaches
+ * higher than `keep` over the hem and lies wholly above `floor` (metres per 0.85 m of leg). */
+export const UNDER_SEATED = Object.freeze({ from: 2, keep: 0.1, floor: 0.05 });
+/** The same under a man's trousers, seat to over the knee: a waiter bent to a low table showed the skin of his hips through them. */
+const TROUSERS = /(^|_)trousers(_\d+)?$/;
+
+/** Leave the leg skin a skirt (or trousers, to the knee) with its hem at `hem` hides out of `mesh`'s triangles (only the index
+ * is cut: the leg's girth is still measured from its points, human-skirt.js). Returns the count. */
+function dropLegSkin(mesh, hem, coarse = false) {
+  const fr = frameOf(mesh.skeleton), g = mesh.geometry;
+  if (!fr) return 0;
+  const pos = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, v = new THREE.Vector3();
+  const leg = mesh.skeleton.bones.map((b) => LEG_BONES.test(b.name)), under = new Uint8Array(pos.count);
+  const Y = coarse ? new Float32Array(pos.count).fill(-Infinity) : null;
+  for (let i = 0; i < pos.count; i++) {
+    let w = 0, all = 0;
+    for (let k = 0; k < 4; k++) { const x = sw.getComponent(i, k); all += x; if (leg[si.getComponent(i, k)]) w += x; }
+    if (w < 0.6 * all) continue;   // a hand hanging by the hip is not under the skirt
+    const y = v.fromBufferAttribute(pos, i).applyMatrix4(mesh.bindMatrix).sub(fr.O).dot(fr.U);
+    under[i] = y < UNDER.top * fr.scale && y > hem + UNDER.keep * fr.scale ? 1 : 0;
+    if (Y && y < UNDER.top * fr.scale) Y[i] = (y - hem) / fr.scale;
+  }
+  // T-4718 (UNDER_SEATED): on a coarse level a skirt's leg triangles are few and long, and one reaching
+  // from the shin to over the knee was kept (not all of it over UNDER.keep): seated, it came out through
+  // the skirt over the knee. There a leg triangle goes once it reaches over UNDER_SEATED.keep and lies
+  // wholly over UNDER_SEATED.floor (the hem's own triangles, near it, are kept).
+  const C = UNDER_SEATED;
+  const gone3 = (a, b, c) => (under[a] && under[b] && under[c]) || (Y && Math.max(Y[a], Y[b], Y[c]) > C.keep && Math.min(Y[a], Y[b], Y[c]) > C.floor);
+  const old = g.index.array, out = [];
+  for (let t = 0; t < old.length; t += 3) if (!gone3(old[t], old[t + 1], old[t + 2])) out.push(old[t], old[t + 1], old[t + 2]);
+  const gone = (old.length - out.length) / 3;
+  if (gone) g.setIndex(new THREE.BufferAttribute(new old.constructor(out), 1));
+  return gone;
+}
 
 /** The hem's height above the hips (negative: below them), in the body frame, for a piece. */
 export function hemHeight(fr, piece) {
@@ -69,6 +110,7 @@ export function hemSkirts(root, { sceneId = null } = {}) {
     drapeFolds(root, year);
     fitBodices(root);
     fitTrouserPanels(root);
+    bridgeFronts(root);
     shapePeriod(root, { sceneId });
   }
   // T-4415: at the 1893 fair the 1904 picture hat's ostrich plumes are put away too (a woman of
@@ -81,7 +123,7 @@ export function hemSkirts(root, { sceneId = null } = {}) {
     const piece = pieceOf(o);
     if (SKIRTS.test(piece) || APRONS.test(piece)) meshes.push(o);
   });
-  const report = {};
+  const report = {}, hems = new Map(), skirtHems = new Set();
   const v = new THREE.Vector3();
   root.traverse((o) => {
     if (!o.isMesh || !PLUMES.test(pieceOf(o)) || Array.isArray(o.material) || !o.material || o.material.visible === false) return;
@@ -108,6 +150,7 @@ export function hemSkirts(root, { sceneId = null } = {}) {
     const fr = frameOf(mesh.skeleton);
     if (!fr) continue;
     const piece = pieceOf(mesh), hem = hemHeight(fr, piece);
+    if (SKIRTS.test(piece)) { hems.set(/_lod(\d+)$/.exec(mesh.name)?.[1] ?? '', hem); skirtHems.add(/_lod(\d+)$/.exec(mesh.name)?.[1] ?? ''); }
     const pos = mesh.geometry.attributes.position, Y = new Float64Array(pos.count);
     let low = Infinity;
     for (let i = 0; i < pos.count; i++) {
@@ -122,5 +165,16 @@ export function hemSkirts(root, { sceneId = null } = {}) {
     mesh.userData.hem = { year, above_hips_m: Math.round(hem * 1000) / 1000 };
     report[piece] = cut.added;
   }
+  if (!hems.size) root.traverse((o) => {
+    if (!o.isSkinnedMesh || !TROUSERS.test(pieceOf(o))) return;
+    const fr = frameOf(o.skeleton);
+    if (fr) hems.set(/_lod(\d+)$/.exec(o.name)?.[1] ?? '', fr.knee);
+  });
+  if (hems.size) root.traverse((o) => {
+    if (!o.isSkinnedMesh || !o.skeleton || o.material?.name !== 'skin' || !o.geometry?.index) return;
+    const hem = hems.get(/_lod(\d+)$/.exec(o.name)?.[1] ?? '') ?? (hems.size === 1 ? [...hems.values()][0] : null);
+    const lod = Number(/_lod(\d+)$/.exec(o.name)?.[1] ?? 0), skirt = skirtHems.has(/_lod(\d+)$/.exec(o.name)?.[1] ?? '');
+    if (hem !== null && dropLegSkin(o, hem, skirt && lod >= UNDER_SEATED.from)) o.userData.hem = { year, under: true };
+  });
   return Object.keys(report).length ? report : null;
 }

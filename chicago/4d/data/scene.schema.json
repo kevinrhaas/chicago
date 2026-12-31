@@ -65,6 +65,12 @@
           "type": "number",
           "exclusiveMinimum": 0,
           "description": "Optional declared presentation calibration for the analytic daylight sky, its environment fill and sampled haze. Defaults to 1; changes no solar position or material albedo. Explain the reconstruction grade in lighting.note."
+        },
+        "skylight_cct_k": {
+          "type": "number",
+          "minimum": 4000,
+          "maximum": 25000,
+          "description": "T-4611. Optional: the correlated colour temperature, in kelvin, the scene's skylight fill is drawn at. The environment is baked with the analytic sky scaled to that point on the CIE daylight locus at unchanged luminance; the backdrop sky, the sun and every albedo are untouched. Omitted is the analytic sky's own colour. A reconstruction, recorded in docs/LIBERTIES.md."
         }
       }
     },

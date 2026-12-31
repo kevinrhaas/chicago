@@ -181,6 +181,24 @@ On the simplified phone kits the tops of the name boards still approach
 or cross the upper window sills at 107 and 167–169. The photographs do
 not resolve their precise mounting.
 
+**T-4530 (2026-12-24).** On phones the clamped 60 m Light ring leaves 107 and
+167–169 Lake outside it, so the app draws them as far fronts, whose atlas board
+hung from 0.06 m to 0.67 m above the shop's door head whatever the storey above.
+A far board now runs from that foot to 3 cm under the first upper sills
+(`firstSillOf` in `city-fronts.js`, `farBoardSpan` in `city-signs-1871.js`),
+shrinking where the band is narrow (107: 0.61 m to 0.44 m; 167–169: 0.57 m) and
+never under 0.40 m, its lettering fitted to it. The mounting height is
+reconstructed (L-1871-far-sign-height-4530). 118 and 123, near fronts in both
+tiers, and every Full front are unchanged. The crops below are from the app at
+390 × 780 on Light, eye on the walk across Lake Street, 10:30.
+
+| Address | Phone before | Phone after |
+|---|---|---|
+| 107 Lake | ![107 light before](lake/t4530/107-light-before.jpg) | ![107 light after](lake/t4530/107-light-after.jpg) |
+| 167 and 169 Lake | ![167 light before](lake/t4530/167-light-before.jpg) | ![167 light after](lake/t4530/167-light-after.jpg) |
+| 118 Lake (control) | ![118 light before](lake/t4530/118-light-before.jpg) | ![118 light after](lake/t4530/118-light-after.jpg) |
+| 123 Lake (control) | ![123 light before](lake/t4530/123-light-before.jpg) | ![123 light after](lake/t4530/123-light-after.jpg) |
+
 | Address | Desktop before | Desktop after | Phone before | Phone after |
 |---|---|---|---|---|
 | 107 Lake | ![east full before](lake/east-full-before.jpg) | ![east full after](lake/east-full-after.jpg) | ![east light before](lake/east-light-before.jpg) | ![east light after](lake/east-light-after.jpg) |

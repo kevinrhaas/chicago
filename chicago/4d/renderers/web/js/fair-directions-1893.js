@@ -14,6 +14,7 @@ import { visitorBoard } from './visitor-board-1893.js';
 import { visitorBoards, withVisitorNotes } from './visitor-notes-1893.js';
 import { terminalBench1893 } from './terminal-bench-1893.js';
 import { lawnCord1893 } from './terminal-cord-1893.js';
+import { orangeCiderStand } from './orange-cider-1893.js';
 import { lemonadeStand } from './lemonade-1893.js';
 import { wasteBin1893 } from './fair-bins-1893.js';
 
@@ -96,10 +97,12 @@ export function createFairDirections({ground, confidence, detail, furnishings=[]
     mesh.receiveShadow=true;
     pieces.push({mesh,site});
   }
-  function place(id,e,n,angle,w,d,height,lift=0) {
+  function place(id,e,n,angle,w,d,height,lift=0,corner=0) {
     const y=ground(e,n)+lift, a=angle*Math.PI/180, c=Math.cos(a), s=Math.sin(a);
     const point=([x,h,z])=>[e+x*c+z*s,y+h,-n-x*s+z*c];
-    const pts=[[-w,d],[w,d],[w,-d],[-w,-d]].map(([x,z])=>{
+    const outline=corner ? [[-w+corner,d],[w-corner,d],[w,d-corner],[w,-d+corner],
+      [w-corner,-d],[-w+corner,-d],[-w,-d+corner],[-w,d-corner]] : [[-w,d],[w,d],[w,-d],[-w,-d]];
+    const pts=outline.map(([x,z])=>{
       const [u,,v]=point([x,0,z]);
       return [u,-v];
     });
@@ -118,8 +121,8 @@ export function createFairDirections({ground, confidence, detail, furnishings=[]
     fingerboard({quad,light},side===1?back:onward,side===1?onward:back,midway);
   }
   for(const [district,g] of groups) add(new THREE.Mesh(g.geometry(),timber),directions,':'+district);
-  function fixture([site,draw,e,n,angle,scale,w,d,h],suffix='',lift=0) {
-    const g=sculpture(), p=place(site.id+suffix,e,n,angle,w,d,h,lift);
+  function fixture([site,draw,e,n,angle,scale,w,d,h],suffix='',lift=0,corner=0) {
+    const g=sculpture(), p=place(site.id+suffix,e,n,angle,w,d,h,lift,corner);
     if(lift) feet.push([e,n,ground(e,n)+lift,scale*1.5]);
     const point=v=>p(v.map(x=>x*scale));
     draw({light,quad:(a,b,c,d,t)=>g.quad(point(a),point(b),point(c),point(d),t),
@@ -133,8 +136,16 @@ export function createFairDirections({ground, confidence, detail, furnishings=[]
       target.note+' The board and its placement are inferred.', ...target.source_ids, photographs);
     fixture([site, args=>visitorBoard(args,title,sub,side), e,n,angle,1,.80,.06,1.82]);
   }
+  // T-4659. Give the two angled serving faces their own walkable edges.
+  // The canopy is overhead. Only the projecting counter stops the walker.
+  const cider = record('orange_cider_1893','Orange cider and lemonade',
+    'A photograph shows the two drinks on adjoining panels under a flared roof. The dome and paired eagles behind the stand suggest the Government Building. This position beside the North Lagoon promenade, the octagonal plan, colors and July 1 presence are conjectural.',
+    views,'higinbotham_1898_fair_report');
+  const counter=1.56;
+  fixture([cider,orangeCiderStand,4647.1,-11217.9,-102.5,1,counter,counter,4.1],
+    '',WALK_LIFT,counter*(1-Math.tan(Math.PI/8)));
   const stand = record('popcorn_lemonade_1893','Popcorn and lemonade',
-    'Looking north from the Terminal, a photograph shows the popcorn window open. A shade covers the middle bay and the lemonade window is shuttered. The position, colors, stock and attendant are reconstructed.', views);
+    'Looking north from the Terminal, a photograph shows the popcorn window open. A shade covers the middle bay and the lemonade shutter is down. The photograph leaves the prices and the July 1 hours uncertain. The position, colors and attendant are reconstructed.', views);
   // T-4505. In plate 38 a path crosses between the kiosk and the low
   // cord. The box belongs to the foreground lamp, well short of the booth.
   const kioskE=4526, kioskN=-11977, yaw=23, theta=yaw*Math.PI/180;

@@ -25,7 +25,10 @@ for(const tier of ['light','full']) {
     .map(id=>sites.find(r=>r.id===id));
   const buildings=records.concat(indiana);
   const {pieces,footprints,decks}=await createFairDistricts([{year:'1933',buildings}],terrain.sample,null,tier);
-  assert.deepEqual(footprints.map(f=>f.pts),buildings.flatMap(r=>r.parts.map(p=>p.pts)));
+  // T-4623: Mercy's front steps are ground a visitor walks round, beside the wards' own outlines.
+  const steps=footprints.filter(f=>f.id==='mercy_hospital_1933:porch');
+  assert.equal(steps.length,1,'the porch on Calumet Avenue');
+  assert.deepEqual(footprints.filter(f=>!steps.includes(f)).map(f=>f.pts),buildings.flatMap(r=>r.parts.map(p=>p.pts)));
   const meshes=pieces.map(p=>p.piece);
   function roofAt([x,n],record) {
     const ray=new THREE.Raycaster(new THREE.Vector3(x,200,-n),new THREE.Vector3(0,-1,0));
@@ -52,7 +55,7 @@ for(const tier of ['light','full']) {
     const center=pts.reduce(([e,n],[x,y])=>[e+x/4,n+y/4],[0,0]);
     const ground=Math.max(...r.parts.flatMap(p=>p.pts.map(([x,y])=>terrain.sample(x,y))));
     assert(ground>terrain.meta.water_surface_m);
-    assert(Math.abs(roofAt(center,r)-ground-[19.59,22.55,33.53,30.48][i])<.05,r.id);
+    assert(Math.abs(roofAt(center,r)-ground-[19.59,19.5,33.53,30.48][i])<.05,r.id);
     if(i<2) continue;
     const north=i===2 ? r.parts[1].pts : pts;
     const left=north[0], right=north.at(-1);
@@ -92,8 +95,8 @@ for(const tier of ['light','full']) {
   }
   // Adjacent factories share a tile, and must remain independently pickable.
   for(const {piece} of pieces) {
-    const {position,normal,aFairFinish}=piece.geometry.attributes;
-    assert.equal(aFairFinish.count,position.count);
+    const {position,normal,aFairFinish,aHosp}=piece.geometry.attributes;
+    assert.equal((aFairFinish ?? aHosp).count,position.count);
     assert(position.array.every(Number.isFinite) && normal.array.every(Number.isFinite));
     console.log(tier,piece.name,position.count/3,'triangles');
     piece.geometry.dispose();

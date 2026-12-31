@@ -221,8 +221,8 @@ rm -f "$_first_log"
 scan_check() { # <file> -> offending "line: reason" rows on stdout
   awk '
     BEGIN { selftest_commands["  node tools/test_batch_shadow_cull.mjs"] = 1 }
-    /^((every_part|starts_first) )*(step|selftest) "/ {
-      n = NR; kind = ($0 ~ /^((every_part|starts_first) )*selftest "/) ? "selftest" : "step"
+    /^((every_part|starts_first|spans_barriers) )*(step|selftest) "/ {
+      n = NR; kind = ($0 ~ /^((every_part|starts_first|spans_barriers) )*selftest "/) ? "selftest" : "step"
       if ($0 ~ /\\$/) { getline cmd } else { cmd = $0 }
       looks = (cmd ~ /self-?test/ || cmd in selftest_commands)
       if (kind == "step" && looks)
@@ -276,7 +276,7 @@ fi
 # is the fix, and it is how a label names a verb without running it.
 scan_labels() { # <file> -> offending "line: reason" rows on stdout
   awk '
-    /^((every_part|starts_first) )*(step|selftest) "/ {
+    /^((every_part|starts_first|spans_barriers) )*(step|selftest) "/ {
       for (i = 1; i <= length($0); i++) {
         c = substr($0, i, 1)
         if (c == "\\") { i++; continue }
@@ -324,6 +324,62 @@ else
   bad "only $selftests self-test steps are tagged — check.sh had 114 when T-0763 landed"
 fi
 
+# NO PLACE IS LOST (2026-12-26). Steps that end together must each give their place back.
+# "left" and "right" each wait for the other, so they pass only side by side.
+_pair="$(mktemp -d)"
+paired="$(CHECK_JOBS=2 _PAIR="$_pair" bash -c '
+  source tools/check_harness.sh
+  meet() { touch "$_PAIR/$1"; local i; for ((i = 0; i < 100; i++)); do [ -e "$_PAIR/$2" ] && return 0; sleep 0.1; done; return 1; }
+  export -f meet
+  for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do step "short $i" true; done
+  step "left" meet left right; step "right" meet right left
+  check_summary; echo "raced ${#CHECK_RACED_LABELS[@]} EXIT $CHECK_FAILED"' 2>&1 | tail -1)"
+want "$paired" "raced 0 EXIT 0" "after steps that end together, the pool still runs CHECK_JOBS steps at once"
+rm -rf "$_pair"
+
+# SPANS BARRIERS (2026-12-26). `spans_barriers` lets one long step run beside a barrier's
+# own step and the pool after it. What must hold: it starts before the barrier and does not
+# delay it, it is counted and judged once, red is red, it stays in the part it was dealt
+# to, and it takes one of the CHECK_JOBS places rather than one more.
+_span_run() { # <jobs> <the long step's last word: true|false> <how many of the last pool's
+             # steps the long one outlasts> -> transcript; the order things happened in $_span_log
+  : > "$_span_log"
+  CHECK_JOBS="$1" bash -c '
+    set -uo pipefail
+    log() { echo "$1" >> "'"$_span_log"'"; }; export -f log
+    outlast() { # ends when they have, or after 20 s if the barrier is holding them back
+      local i; for ((i = 0; i < 200; i++)); do
+        [ "$(grep -c "^down$" "'"$_span_log"'")" -ge "$1" ] && return; sleep 0.1; done; }; export -f outlast
+    source tools/check_harness.sh
+    spans_barriers step "long" bash -c "log long-starts; outlast '"$3"'; log long-ends; '"$2"'"
+    step "before" bash -c "log before"
+    check_flush
+    step "publish" bash -c "log publish"
+    check_flush
+    for i in 1 2 3; do step "after $i" bash -c "log up; sleep 0.5; log down"; done
+    check_summary; echo "EXIT $?"' 2>&1 | sed 's/\x1b\[[0-9;]*m//g'
+}
+_span_log="$(mktemp)"
+spanned="$(_span_run 2 true 2)"
+want "$(grep '^long\|^publish$' "$_span_log" | tr '\n' ' ')" "long-starts publish long-ends " \
+     "a spans_barriers step starts in its own pool and the barrier after it does not wait"
+want "$(awk '/^long-ends$/ { exit } /^up$/ { n++; if (n > most) most = n } /^down$/ { n-- } END { print most + 0 }' "$_span_log")" \
+     "1" "…it takes one of the CHECK_JOBS places while it runs"
+want "$(printf '%s\n' "$spanned" | sed -n 's/^== //p' | tr '\n' ',')" "before,publish,long,after 1,after 2,after 3," \
+     "…it is printed once, at the head of the last pool"
+case "$spanned" in *"CHECK PASS — 6 steps"*"EXIT 0"*) ok "…and counted like any other step" ;;
+  *) bad "…and counted like any other step — got: $(printf '%s' "$spanned" | tail -c 300)" ;; esac
+for jobs in 1 2; do
+  spanned="$(_span_run "$jobs" false 0)"
+  case "$spanned" in *"1 of 6 steps failed"*"* long"*"EXIT 1"*) ok "a red spans_barriers step fails the gate by name (CHECK_JOBS=$jobs)" ;;
+    *) bad "a red spans_barriers step fails the gate by name (CHECK_JOBS=$jobs) — got: $(printf '%s' "$spanned" | tail -c 300)" ;; esac
+done
+want "$(for k in 1 2; do CHECK_PART=$k/2 CHECK_JOBS=2 bash -c '
+  source tools/check_harness.sh
+  step "one" true; spans_barriers step "two" bash -c "echo ran two in $1"; check_flush; step "three" true
+  check_summary' _ "$k" 2>&1; done | sed -n 's/^ran //p')" "two in 2" "…and runs in the one part it was dealt to"
+rm -f "$_span_log"
+
 # T-1289. THE POOL MUST REACH THE SAME VERDICT AS THE SERIAL PATH, and print the same
 # thing in the same order. A gate that is faster and differently right is not faster.
 #
@@ -369,6 +425,59 @@ if [ -n "$slow_at" ] && [ -n "$fast_at" ] && [ "$slow_at" -lt "$fast_at" ]; then
 else
   bad "the pool printed in completion order, not declaration order"
 fi
+
+# A STOPPED GATE SAYS WHAT IT WAS DOING (2026-12-25). `timeout`'s TERM used to end a pool
+# with nothing printed about it, so a part that was already red read as a slow runner.
+# The fixture is stopped exactly as CI stops it: one step red, one still running, one
+# waiting behind them, and one that passed and must not be named.
+_stop_dir="$(mktemp -d)"
+_stop_run() { # <name> <the marks its steps must leave before it is stopped> <fixture>
+  # ALRM is what timeout's own timer sends it, so this is its time limit, arriving when the
+  # fixture is where the test wants it however loaded the machine is.
+  local out="$_stop_dir/$1" mark i pid
+  _STOP="$_stop_dir/$1" timeout --kill-after=5s 60 bash -c '
+    set -uo pipefail
+    source tools/check_harness.sh
+    '"$3"'
+    check_summary' > "$out" 2>&1 &
+  pid=$!
+  for mark in $2; do for ((i = 0; i < 300; i++)); do [ -e "$out.$mark" ] && break; sleep 0.1; done; done
+  sleep 0.3
+  kill -ALRM "$pid"; wait "$pid"
+  printf 'EXIT %s\n' "$?" >> "$out"
+}
+CHECK_JOBS=2 _stop_run early "going too" '
+  step "red early" sh -c "echo THE STALE INPUT; exit 1"
+  step "green early" true
+  step "still going" sh -c "touch \$_STOP.going; exec sleep 30"
+  step "going too" sh -c "touch \$_STOP.too; exec sleep 31"
+  step "never started" true' &
+# Red, and stopped inside the second, quiet run a pooled failure is given (T-1336).
+CHECK_JOBS=2 _stop_run again "once twice" '
+  step "slow and red" sh -c "echo WHY IT IS RED; if [ -e \$_STOP.once ]; then touch \$_STOP.twice; sleep 30; fi; touch \$_STOP.once; exit 1"
+  step "green beside it" true' &
+wait
+stopped="$(sed 's/\x1b\[[0-9;]*m//g' "$_stop_dir/early")"; again="$(sed 's/\x1b\[[0-9;]*m//g' "$_stop_dir/again")"
+rm -rf "$_stop_dir"
+_says() { case "$1" in *"$2"*) ok "$3" ;; *) bad "$3 — got: $(printf '%s' "$1" | tail -c 600)" ;; esac; }
+_says "$stopped" "CHECK STOPPED" "a gate stopped by its time limit says it was stopped"
+_says "$stopped" "EXIT 124" "…and is still a failure to whoever ran it"
+_says "$stopped" "ALREADY RED" "…and says a step had already failed"
+_says "$stopped" "* red early" "…and names it"
+_says "$stopped" "THE STALE INPUT" "…with the end of what it printed"
+_says "$stopped" "~ still going" "…and names a step it was still running"
+_says "$stopped" "1 more step(s) of this pool had not started" "…and counts the steps it never reached"
+_says "$again" "WHY IT IS RED" "stopped in the second run of a failure, it still says what failed"
+_says "$again" "s into its second run, alone" "…and that the time went on running it again"
+case "$stopped" in
+  *"green early"*|*"CHECK PASS"*) bad "…and names no step that passed, and never says PASS" ;;
+  *) ok "…and names no step that passed, and never says PASS" ;;
+esac
+
+slowest="$(CHECK_JOBS=2 CHECK_SLOW_S=2 harness_run '
+  step "quick one" true; step "slow one" sleep 2.2; step "slower one" sleep 3.2; check_summary')"
+want "$(printf '%s\n' "$slowest" | sed -n 's/^ *[0-9]* s  //p' | tr '\n' ',')" "slower one,slow one," \
+     "a pass names its slowest steps, slowest first, and leaves the quick ones out"
 
 # T-1336: A STEP THAT FAILS BESIDE A NEIGHBOUR AND PASSES ALONE.
 #
@@ -490,15 +599,25 @@ want "$(CHECK_JOBS=1 bash -c 'source tools/check_harness.sh; printf "%s" "$CHECK
      "…and an explicit CHECK_JOBS still wins, which is the escape hatch"
 
 # The CI partition keeps the same required gate and refuses incomplete verdicts.
-# T-3656: the owner-authorized CI completion allowance was 900s, 1200s since 2026-12-19
+# T-3656: the owner-authorized CI completion allowance was 900s, 1200s since 2026-12-19, 1800s since 2026-12-26 (owner's card)
 # (PR 3074, the 1871 town re-derive is 8-10 minutes alone on a runner); the matrix and
 # assertions remain mandatory, and the timeout itself may not be removed.
 # T-4151 (owner, 2026-12-11): the 32-bit browser room is a third job the required gate
 # needs; it may not be skipped, conditioned away or left out of the gate's verdict.
+# 2026-12-25 (owner: "check batches, not every PR"): a draft or a held pull request gets
+# the `quick check` job instead of the nine. The nine and `gate` carry ONE condition,
+# FULL below, spelled the same on each; any other condition on them, or a quick check
+# that the gate needs or that wears a gate check's name, is refused. What FULL answers
+# for each kind of pull request is tools/test_pr_stuck.mjs's question. `gate` adds
+# !cancelled() to it and nothing else: it must answer when a part fails, and it must
+# not run on a cancelled run, where it would hold the run open waiting for a runner.
 if python3 - ../../.github/workflows/chicago-4d-check.yml <<'PY_GATE_PARTITION'
 from pathlib import Path
 import json, re, sys
 source = Path(sys.argv[1]).read_text()
+FULL = "github.event_name != 'pull_request' || (github.event.action != 'unlabeled' && (startsWith(github.event.pull_request.head.ref, 'steward/batch-') || startsWith(github.event.pull_request.title, 'Batch:'))) || (!startsWith(github.event.pull_request.head.ref, 'steward/batch-') && !startsWith(github.event.pull_request.title, 'Batch:') && !github.event.pull_request.draft && !contains(github.event.pull_request.labels.*.name, 'hold') && (github.event.action != 'unlabeled' || github.event.label.name == 'hold'))"
+QUICK = "github.event_name == 'pull_request' && github.event.action != 'unlabeled' && !startsWith(github.event.pull_request.head.ref, 'steward/batch-') && !startsWith(github.event.pull_request.title, 'Batch:') && (github.event.pull_request.draft || contains(github.event.pull_request.labels.*.name, 'hold'))"
+GATE_IF = '${{ !cancelled() && (' + FULL + ') }}'
 def valid(text):
     text = '\n'.join(line for line in text.splitlines() if not line.lstrip().startswith('#'))
     if '\njobs:\n' not in text: return False
@@ -507,23 +626,28 @@ def valid(text):
     for match in re.finditer(r'^  ([a-z][a-z0-9-]*):\s*$', text, re.M):
         start = match.end(); following = re.search(r'^  [a-z][a-z0-9-]*:\s*$', text[start:], re.M)
         jobs[match.group(1)] = text[start:start + following.start()] if following else text[start:]
-    if set(jobs) != {'check-part', 'browser-room', 'gate'}: return False
-    part, gate, room = jobs['check-part'], jobs['gate'], jobs['browser-room']
-    if re.search(r'^    if:', room, re.M) or re.search(r'^\s+(?:include|exclude|matrix):', room, re.M): return False
-    if re.findall(r'^\s+if:\s*(.+)$', room, re.M) != ['always()']: return False
+    if set(jobs) != {'check-part', 'browser-room', 'quick', 'gate'}: return False
+    part, gate, room, quick = jobs['check-part'], jobs['gate'], jobs['browser-room'], jobs['quick']
+    if re.search(r'^\s+(?:include|exclude|matrix):', room, re.M): return False
+    if re.findall(r'^    if:\s*(.+)$', room, re.M) != [FULL]: return False
+    if re.findall(r'^\s+if:\s*(.+)$', room, re.M) != [FULL, 'always()']: return False
+    if re.findall(r'^    if:\s*(.+)$', part, re.M) != [FULL]: return False
+    if re.findall(r'^\s+if:\s*(.+)$', quick, re.M) != [QUICK]: return False
+    if re.findall(r'^    name:\s*(.+)$', quick, re.M) != ['quick check']: return False
+    if re.search(r'^\s+(?:needs|strategy|matrix):', quick, re.M): return False
     for line in ['    name: 32-bit browser room',
                  '        run: node tools/measure_browser_room.mjs --self-test --json browser-room-self-test.json',
                  '        run: node tools/measure_browser_room.mjs --gate --year 1904,1871 --json browser-room.json']:
         if line not in room.splitlines(): return False
     if re.search(r'^\s+(?:include|exclude):', part, re.M): return False
-    if re.findall(r'^\s+if:\s*(.+)$', gate, re.M) != ['${{ always() }}']: return False
+    if re.findall(r'^\s+if:\s*(.+)$', gate, re.M) != [GATE_IF]: return False
     required = [
         '    name: gate part ${{ matrix.part }}/8',
         '    runs-on: ubuntu-latest', '      fail-fast: false', '      max-parallel: 8',
         '          fetch-depth: 0', '          filter: blob:none',
         "          C4D_GATE_REQUIRE_READERS: '1'", "          C4D_GATE_REQUIRE_BASE: '1'",
         '          CHECK_JOBS: ${{ steps.jobs.outputs.n }}',
-        '        run: timeout --kill-after=5s 1200s ./tools/check.sh --part "${{ matrix.part }}/8"',
+        '        run: timeout --kill-after=5s 1800s ./tools/check.sh --part "${{ matrix.part }}/8"',
         '          node chicago/4d/tools/check-changelog-entry.mjs',
         '          "${{ github.event.pull_request.base.sha }}"',
         '          "${{ github.event.pull_request.head.sha }}"',
@@ -531,9 +655,9 @@ def valid(text):
     if any(line not in part.splitlines() for line in required): return False
     matrix = re.search(r'^        part: (\[[^\n]+\])$', part, re.M)
     if not matrix or json.loads(matrix.group(1)) != list(range(1, 9)): return False
-    if re.findall(r'^\s+if:\s*(.+)$', part, re.M) != ["github.event_name == 'pull_request'"]: return False
+    if re.findall(r'^\s+if:\s*(.+)$', part, re.M) != [FULL, "github.event_name == 'pull_request'"]: return False
     if 'continue-on-error:' in text: return False
-    for line in ['    name: gate', '    needs: [check-part, browser-room]', '    if: ${{ always() }}',
+    for line in ['    name: gate', '    needs: [check-part, browser-room]', '    if: ' + GATE_IF,
                  '    runs-on: ubuntu-latest', '          PARTS_RESULT: ${{ needs.check-part.result }}',
                  '          ROOM_RESULT: ${{ needs.browser-room.result }}',
                  '        run: test "$PARTS_RESULT" = success && test "$ROOM_RESULT" = success']:
@@ -541,30 +665,56 @@ def valid(text):
     if len(re.findall(r'^\s+run:', gate, re.M)) != 1: return False
     return True
 assert valid(source), 'native CI partition or final required gate changed'
+def second(text, old, new):
+    # The second place `old` stands: the browser room's condition, after the parts'.
+    head, sep, tail = text.partition(old)
+    return head + sep + tail.replace(old, new, 1)
 controls = [
     source.replace('part: [1, 2, 3, 4, 5, 6, 7, 8]', 'part: [1, 2, 3, 4, 5, 6, 7]'),
-    source.replace('1200s ./tools/check.sh', '1201s ./tools/check.sh'),
+    source.replace('1800s ./tools/check.sh', '1801s ./tools/check.sh'),
     source.replace('/8"', '/4"'),
-    source.replace('timeout --kill-after=5s 1200s ./tools/check.sh --part "${{ matrix.part }}/8"', 'true'),
+    source.replace('timeout --kill-after=5s 1800s ./tools/check.sh --part "${{ matrix.part }}/8"', 'true'),
     source.replace("C4D_GATE_REQUIRE_READERS: '1'", "C4D_GATE_REQUIRE_READERS: '0'"),
     source.replace("C4D_GATE_REQUIRE_BASE: '1'", "C4D_GATE_REQUIRE_BASE: '0'"),
     source.replace('fetch-depth: 0', 'fetch-depth: 1'),
     source.replace('    steps:\n', '    if: false\n    steps:\n', 1),
-    source.replace('    if: ${{ always() }}\n', ''),
+    source.replace('    if: ' + GATE_IF + '\n', ''),
     source.replace('test "$PARTS_RESULT" = success', 'test "$PARTS_RESULT" != failure'),
     source.replace('    name: gate\n', '    name: different-check\n'),
     source.replace('        part: [1, 2, 3, 4, 5, 6, 7, 8]', '        part: [1, 2, 3, 4, 5, 6, 7, 8]\n        exclude:\n          - part: 8'),
     source.replace('        part: [1, 2, 3, 4, 5, 6, 7, 8]', '        part: [1, 2, 3, 4, 5, 6, 7, 8]\n        include:\n          - part: 1'),
-    source.replace('    if: ${{ always() }}\n', '    if: ${{ always() }}\n    if: false\n'),
+    source.replace('    if: ' + GATE_IF + '\n', '    if: ' + GATE_IF + '\n    if: false\n'),
     source.replace('needs: [check-part, browser-room]', 'needs: check-part'),
     source.replace(' && test "$ROOM_RESULT" = success', ''),
     source.replace('    name: 32-bit browser room\n', '    name: 32-bit browser room\n    if: false\n'),
     source.replace('--gate --year 1904,1871', '--year 1904,1871'),
+    # 2026-12-25. The nine and `gate` run on one condition, and it is FULL.
+    source.replace('    if: ' + FULL + '\n', '    if: false\n', 1),
+    second(source, '    if: ' + FULL + '\n', ''),
+    second(source, '    if: ' + FULL + '\n', "    if: github.event_name != 'pull_request'\n"),
+    source.replace('    if: ' + GATE_IF + '\n', '    if: ${{ always() }}\n'),
+    # `gate` under always() runs on a cancelled run too, and holds that run open for
+    # a runner while the next head's run waits behind it; under no status function
+    # at all it is skipped when a part fails, which reads as mergeable.
+    source.replace('    if: ' + GATE_IF + '\n', '    if: ${{ always() && (' + FULL + ') }}\n'),
+    source.replace('    if: ' + GATE_IF + '\n', '    if: ${{ ' + FULL + ' }}\n'),
+    source.replace('    if: ' + GATE_IF + '\n', '    if: ' + FULL + '\n'),
+    source.replace('!github.event.pull_request.draft && ', ''),
+    source.replace(" && !contains(github.event.pull_request.labels.*.name, 'hold')", ''),
+    source.replace("startsWith(github.event.pull_request.title, 'Batch:')", "startsWith(github.event.pull_request.title, 'B')"),
+    # …and the quick check is not a gate check, is not needed by the gate, and is
+    # only ever for a draft or a held pull request.
+    source.replace('    name: quick check\n', '    name: gate part 1/8\n'),
+    source.replace('    name: quick check\n', '    name: gate\n'),
+    source.replace('    if: ' + QUICK + '\n', ''),
+    source.replace('    if: ' + QUICK + '\n', '    if: ' + QUICK + '\n    needs: [check-part]\n'),
+    source.replace('needs: [check-part, browser-room]', 'needs: [check-part, browser-room, quick]'),
+    source.replace('  quick:\n', '  quick-check:\n'),
 ]
 for i, broken in enumerate(controls, 1):
     assert broken != source, f'CI shape control {i} did not alter the workflow'
     assert not valid(broken), f'unsafe CI shape control {i} passed'
-print(f'CI partition: required gate and all eight native parts; {len(controls)} refusal controls pass')
+print(f'CI partition: required gate, all eight native parts and the one full-gate condition; {len(controls)} refusal controls pass')
 PY_GATE_PARTITION
 then
   ok "CI requires every native part before the required gate can pass"

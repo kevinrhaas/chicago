@@ -13,15 +13,15 @@
   "grade": "reconstructed"
  },
  "hair": {
-  "value": "grey brown",
-  "drawn": "grey_brown",
+  "value": "white grey",
+  "drawn": "white_grey",
   "cut": "short_side_part_1904",
   "facial": [
    "moustache_full",
    "brows_full"
   ],
   "grade": "inferred",
-  "basis": "Brown-grey is a reconstructed rendering of the halftone tone; exact colour cannot be read."
+  "basis": "The 1896 halftone prints his hair and moustache as light as his lit skin, far paler than a brown: drawn grey (T-4302, re-read 2026-12-25). Exact colour cannot be read."
  },
  "eyes": {
   "value": "grey",

@@ -223,6 +223,22 @@ class Compiler:
         html = (self.root / 'renderers/web/index.html').read_text()
         self.refs['topic'] = {key: {} for key in re.findall(r'data-topic="([a-z-]+)"', html)}
 
+    def fair_plates(self):
+        # Both the loading-evidence gate and the Jaunt compiler run on clean
+        # checkouts, before publish generates data/pictures. Build from the same
+        # authored records as the viewer. Never trust a stale gallery on disk.
+        if self.scene_id not in ('1893', '1933'):
+            return {}
+        if not hasattr(self, '_fair_plates'):
+            from compile_pictures import add_exposition, add_fair_pictures
+            doc = {'by_structure': {}, 'names': {}}
+            if self.scene_id == '1893':
+                images = read(self.root.parent / 'prairie_1904_v1/data/images.json')
+                add_exposition(doc, images, self.refs['source'], root=self.root)
+            add_fair_pictures({self.scene_id: doc}, self.scene_id, root=self.root)
+            self._fair_plates = doc['by_structure']
+        return self._fair_plates
+
     def figures(self):
         if not hasattr(self, '_figures'): self._figures = figure_ids(self.root)
         return self._figures
@@ -276,7 +292,14 @@ class Compiler:
         require(not errors, 'schema: ' + (errors[0].message if errors else ''))
         require(doc['scene'] == self.scene_id, 'jaunt belongs to another scene')
         require(doc['default_mode'] in doc['allowed_modes'], 'default mode not allowed')
-        require(not doc.get('plate') or doc['plate']['structure'] in self.refs['structure'], f"plate names an unknown structure {doc.get('plate', {}).get('structure')}")
+        plate = doc.get('plate')
+        if plate and plate['structure'] not in self.refs['structure']:
+            # The fair exhibits live in the district layer, outside the structure index.
+            # Accept a specific credited, held picture of that exhibit in this scene only.
+            held = self.fair_plates().get(plate['structure'], [])
+            require(any(p.get('id') == plate.get('picture') and p.get('holder') and p.get('rights')
+                        and (p.get('held') or {}).get('t') for p in held),
+                    f"plate names an unknown structure or missing fair picture: {plate['structure']}")
         # T-3590: the grade band is measured from the jaunt's own words (tools/jaunt_reading_level.py).
         level = jaunt_reading_level.problem(doc)
         require(not level, level)

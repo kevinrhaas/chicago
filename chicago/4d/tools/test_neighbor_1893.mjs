@@ -13,7 +13,7 @@ register('data:text/javascript,'+encodeURIComponent(`export function resolve(s,c
 }`),import.meta.url);
 const THREE=await import('three');
 const {drawNeighbor,neighborStairs}=await import('../renderers/web/js/neighbor-1893.js');
-const {streetFronts}=await import('../renderers/web/js/streets-1893.js');
+const {streetFronts,MASS_REACH_M}=await import('../renderers/web/js/streets-1893.js');
 const {sculpture}=await import('../renderers/web/js/basin-mesh.js');
 const mat=new THREE.MeshBasicMaterial({side:THREE.DoubleSide});
 const bands=[
@@ -120,6 +120,12 @@ const lots=new Map(doc.neighborhood.rows.map(row=>{
   return ['neighbor_1893_'+Math.round(e*100)+'_'+Math.round(-n*100),row];
 }));
 assert.equal(lots.size,doc.neighborhood.rows.length);
+// The houses beyond the terrain box (T-4620) share the models and stand without stairs.
+const far=new Map(doc.neighborhood.outskirts.rows.map(row=>{
+  const [e,n]=row;
+  return ['outskirts_1893_'+Math.round(e*100)+'_'+Math.round(-n*100),row];
+}));
+assert.equal(far.size,doc.neighborhood.outskirts.rows.length);
 const anchor=doc.neighborhood.rows.find(row=>row[9]==='6403' &&
   doc.neighborhood.faces[row[8]].street==='Oglesby Avenue' && row[11]==='frame-bay');
 assert.ok(anchor,'6403 Oglesby');
@@ -133,7 +139,7 @@ for (const detail of ['full','light']) {
     const seen=new Set();
     for (const {mesh,owner} of batches) for (let i=0;i<mesh.count;i++) {
       const {id}=owner(null,i);
-      const [e,n,,kind,v,,,,,,levels,profile]=lots.get(id);
+      const [e,n,,kind,v,,,,,,levels,profile]=lots.get(id) ?? far.get(id);
       seen.add(id);
       mesh.getMatrixAt(i,matrix);
       close(matrix.elements[12],e,id);
@@ -145,7 +151,11 @@ for (const detail of ['full','light']) {
         models.set(id,model);
       }
     }
-    assert.equal(seen.size,lots.size);
+    // On Light a building past MASS_REACH_M of the eye is not drawn (T-4620).
+    const inReach=(e,y,n)=>detail!=='light' || !position || Math.hypot(e-position.x,y-position.y,-n-position.z)<=MASS_REACH_M;
+    const due=[...lots.values()].filter(([e,n])=>inReach(e,0,n)).length
+      +[...far.values()].filter(([e,n])=>inReach(e,doc.neighborhood.outskirts.ground_m,n)).length;
+    assert.equal(seen.size,due,detail+' buildings drawn');
   }
   const steps=new Map();
   for (const deck of decks) {

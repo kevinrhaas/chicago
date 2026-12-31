@@ -20,11 +20,14 @@
  * Settings write the keys the town already reads: the skin (skin.js), the language
  * (chicago.lang), and Scene detail and town sound inside chicago4d.settings.
  */
+import { watchVisitHistory } from '../js/visit-navigation.js';
 import { createGamepadBackend } from '../js/controls/gamepad.js';
 import { controller } from '../js/controls/controller-profile.js';
 import { mountControllerSetup } from '../js/controls/controller-ui.js';
 import { verdictFor, checkRows, DETAIL_WORD } from './launch-check.js';
 import { askCloud, hereNote, langHere } from './cloud-ask.js';
+
+watchVisitHistory();
 
 const $ = (s) => document.querySelector(s);
 const placesCatalog = document.documentElement.dataset.places === 'catalog';
@@ -40,7 +43,7 @@ export const MUSIC_ASSET = 'score-bed-1904-places';
 const SETTINGS_KEY = 'chicago4d.settings';
 const LANG_KEY = 'chicago.lang';
 
-const state = { year: '', reading: null, device: null, verdict: null, failed: false, cloud: { offered: false, ready: false }, waiting: false, account: null, rights: [], preview: { waiting: false, latest: null } };
+const state = { year: '', reading: null, device: null, verdict: null, failed: false, cloud: { offered: false, ready: false }, waiting: false, account: null, rights: [], preview: { waiting: false, builds: null } };
 
 // ---- Years ---------------------------------------------------------------------------------
 // The page opens on Chicago 4D itself, with no year chosen (owner, 2026-11-27: the page should
@@ -414,17 +417,20 @@ async function runCheck() {
   await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 250)));
   row('draw', 'running…');
   const [profile, mbps] = await Promise.all([
-    dp.profileDevice({ touch, storage: null, search: location.search }),
+    dp.profileDevice({ touch, storage: null, search: location.search, verifyDrawing: true }),
     measureDownload(),
   ]);
   const { score, grade } = dp.scoreProfile(profile);
   const shared = !touch && dp.sharesSystemMemory(profile.signals?.renderer);
   const rows = checkRows(profile, { mbps, shared });
   const pace = reduced.matches ? 0 : 260;
-  const steps = [['gpu', rows.gpu, shared], ['cpu', rows.cpu], ['memory', rows.memory], ['draw', `${score} / 100 · ${grade.label}`, score < 40], ['network', rows.network, Number.isFinite(mbps) && mbps < 5]];
+  const precision = profile.signals?.precision;
+  const draw = precision === false ? 'unavailable' : `${score} / 100 · ${grade.label}`;
+  const steps = [['gpu', rows.gpu, shared || precision === false], ['cpu', rows.cpu], ['memory', rows.memory], ['draw', draw, precision === false || score < 40], ['network', rows.network, Number.isFinite(mbps) && mbps < 5]];
   for (const [name, words, warn] of steps) { row(name, words, !!warn); await new Promise((r) => setTimeout(r, pace)); }
-  paintMeter(score, grade.id);
-  state.reading = { score, grade: grade.id, detail: profile.choice?.detail || 'full', webgl2: !!profile.signals?.webgl2, software: /software rasteriser/.test(profile.why || ''), touch, mbps };
+  $('#check-meter').hidden = precision === false;
+  if (precision !== false) paintMeter(score, grade.id);
+  state.reading = { precision, score, grade: grade.id, detail: profile.choice?.detail || 'full', webgl2: !!profile.signals?.webgl2, software: /software rasteriser/.test(profile.why || ''), touch, mbps };
   state.device = { score, grade: grade.label, gpu: rows.gpu };
   check.dataset.state = 'done';
   $('#check-phase').textContent = 'COMPLETE';
@@ -536,7 +542,7 @@ paintCloud();
 
 // ---- T-3956: the Mac and PC preview --------------------------------------------------------
 // Without the preview right: one Ask button (signing in first), then "asked". With it (or as an
-// admin): a Download button for each platform with a published build. A download is an
+// admin): a Download button for each year published for a platform, or one that says there is none. A download is an
 // hour-long link from the download function; the page never has a file's address.
 const PREVIEW_PLATFORMS = { mac: 'Mac', pc: 'PC' };
 const previewWords = (b) => (b ? [b.version && `Version ${b.version}`, b.bytes ? `${b.bytes >= 1024 ** 3 ? (b.bytes / 1024 ** 3).toFixed(1) + ' GB' : Math.round(b.bytes / 1024 ** 2) + ' MB'}` : '', b.signed ? '' : 'early test build'].filter(Boolean).join(' · ') : 'Not published yet');
@@ -553,19 +559,25 @@ function paintPreview() {
   askBtn.querySelector('b').textContent = mode === 'waiting' ? 'On the preview waitlist' : 'Join the preview waitlist';
   askBtn.querySelector('small').textContent = mode === 'waiting' ? 'You get an email when you are let in' : 'The town as an app for Mac and PC';
   for (const [p, word] of Object.entries(PREVIEW_PLATFORMS)) {
-    const b = $(`#preview-${p}`);
-    const build = state.preview.latest?.[p] || null;
-    b.hidden = !has;
-    b.disabled = has && !build;
-    b.querySelector('b').textContent = `Download for ${word}`;
-    b.querySelector('small').textContent = state.preview.latest ? previewWords(build) : 'Reading…';
+    const first = $(`#preview-${p}`);
+    for (const more of document.querySelectorAll(`.preview-btn[data-more="${p}"]`)) more.remove();
+    let after = first;
+    for (const [i, build] of (state.preview.builds?.[p]?.length ? state.preview.builds[p] : [null]).entries()) {
+      const b = i ? first.cloneNode(true) : first;
+      if (i) { b.id = `preview-${p}-${build.year}`; b.dataset.more = p; after.after(b); after = b; }
+      b.hidden = !has;
+      b.disabled = has && !build;
+      b.dataset.build = build?.id || '';
+      b.querySelector('b').textContent = build ? `Download ${build.year} for ${word}` : `Download for ${word}`;
+      b.querySelector('small').textContent = state.preview.builds ? previewWords(build) : 'Reading…';
+    }
   }
 }
 async function loadPreviewBuilds() {
   if (!$('#preview') || !(state.rights.includes('preview') || state.rights.includes('admin'))) return;
   const access = await loadAccess();
   const r = access?.previewBuilds ? await access.previewBuilds({ account: state.account, config }).catch(() => null) : null;
-  state.preview.latest = r?.ok ? r.latest : { mac: null, pc: null };
+  state.preview.builds = r?.ok ? r.builds : { mac: [], pc: [] };
   paintPreview();
 }
 async function askForPreview() {
@@ -582,11 +594,11 @@ const PREVIEW_WHY = {
   'too many': 'Ten downloads today is the most. Try again tomorrow.', offline: 'Could not reach the download service. Try again.',
   'not set': 'Downloads are not switched on on this copy of the site.',
 };
-async function downloadPreview(platform) {
+async function downloadPreview(build) {
   const note = $('#preview-note');
   note.textContent = 'Getting your download link…';
   const access = await loadAccess();
-  const r = access?.previewLink ? await access.previewLink({ account: state.account, config, platform }).catch(() => null) : null;
+  const r = access?.previewLink ? await access.previewLink({ account: state.account, config, build }).catch(() => null) : null;
   if (!r?.ok) { note.textContent = PREVIEW_WHY[r?.why] || 'The download did not start. Try again.'; return; }
   note.textContent = `Downloading ${r.name || 'the preview'}. The link works for one hour.${r.sha256 ? ` SHA-256 ${r.sha256.slice(0, 16)}…` : ''}`;
   location.assign(r.url);
@@ -604,7 +616,7 @@ if (['#early-access', '#preview', '#cloud'].includes(location.hash)) {
   try { history.replaceState(history.state, '', location.pathname + location.search); } catch { /* sandboxed */ }
   requestAnimationFrame(() => $('#preview')?.scrollIntoView({ block: 'center' }));
 }
-for (const p of Object.keys(PREVIEW_PLATFORMS)) $(`#preview-${p}`)?.addEventListener('click', () => void downloadPreview(p));
+$('#preview')?.addEventListener('click', (e) => { const id = e.target.closest?.('.preview-btn')?.dataset.build; if (id) void downloadPreview(id); });
 paintPreview();
 
 // ---- Account -------------------------------------------------------------------------------

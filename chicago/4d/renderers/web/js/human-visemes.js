@@ -39,8 +39,10 @@
  * track is taken to be out of step with the recording and the jaw is let fall shut.
  *
  * What is reconstructed: the poses in VISEME_POSES are general articulation (the Preston Blair /
- * MPEG-4 viseme families), not measured on any person here. No recorded line in this repository
- * carries timings yet: aligning the hosts' real recordings and reviewing them is open (T-4301).
+ * MPEG-4 viseme families), not measured on any person here. A line's timings are found from its
+ * recording and words by tools/align_line.mjs (written into the index unreviewed; a person marks
+ * them reviewed after listening), held to the closure bar on real speech by
+ * tools/test_lip_alignment.mjs.
  */
 
 /** The pose of a mouth, in this order: jaw degrees open, then 0..1 fields. */

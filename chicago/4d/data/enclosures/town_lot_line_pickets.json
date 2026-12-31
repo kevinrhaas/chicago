@@ -28,7 +28,7 @@
     ],
     "confidence": "derived",
     "counts": {
-      "runs_joined_to_a_household": 84,
+      "runs_joined_to_a_household": 85,
       "runs_bounding_structures_only": 634,
       "households_that_gained_a_fence": 30,
       "lots_named": 257,

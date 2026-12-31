@@ -80,13 +80,13 @@ for (const phase of [0, 0.24, 0.51, 0.93]) {
 }
 
 /** Walk `asset` for `seconds` along a path (a straight line, or an arc of `turn` deg/s), then stop. */
-async function walk(asset, { profile, seconds = 6, turn = 0, lod = 0, swapAt = null, scale = 1, speed = null, accel = 0, contactGeometry = false, hz = 60 } = {}) {
+async function walk(asset, { id = asset, profile, seconds = 6, turn = 0, lod = 0, swapAt = null, scale = 1, speed = null, accel = 0, contactGeometry = false, hz = 60 } = {}) {
   let gltf = await load(asset, lod);
   const root = new THREE.Group(); root.position.set(3, 0.2, -2); root.rotation.y = 0.4; root.add(gltf.scene);
   gltf.scene.scale.setScalar(scale);
   let mixer = new THREE.AnimationMixer(gltf.scene);
   mixer.clipAction(gltf.animations.find(a => a.name === 'walk')).play(); mixer.update(0); root.updateMatrixWorld(true);
-  const gait = createHumanGait({ id: asset, scene: gltf.scene, profile });
+  const gait = createHumanGait({ id, scene: gltf.scene, profile });
   assert.ok(gait?.bound, `${asset} binds`);
   const bones = () => { const B = {}; gltf.scene.traverse(o => { if (o.isBone) B[o.name] = o; }); return B; };
   let B = bones();
@@ -272,6 +272,20 @@ judge('Otis, 1.08 tall, across a LOD swap', await walk('bardwell_otis_1835', { p
     assert.ok(allKnee < 72, `${asset}: a knee folds to ${allKnee.toFixed(0)} deg in a step (kneeling)`);
     assert.ok(run.gait.stride < 1.0 * (legs / 0.45), `${asset}: stride ${run.gait.stride.toFixed(2)} on hips ${legs.toFixed(2)} m high`);
   }
+  // T-4316 (H31): where a first step from standing falls in the cycle differs from person to person
+  // (their own pace and step). The first swing lifts a foot that is under the hip; it folded a
+  // child's knee to 71-76 deg by where it fell (69-74 for a boy of eight; these eight ids on dev).
+  // Eight people on each child's body: no first step folds the knee past the cycle's own swing.
+  const worst = {};
+  for (const [asset, age] of [['child_toddler_1812', 3], ['child_girl_1812', 8], ['child_boy_1812', 8]]) {
+    for (let i = 0; i < 8; i++) {
+      const run = await walk(asset, { id: `${asset}#${i}`, seconds: 1.5, profile: { sex: asset.includes('girl') ? 'female' : 'male', age } });
+      const knee = Math.max(...run.log.filter(r => r.state === 'walking' || r.mode === 'close').map(r => Math.max(r.knee.l, r.knee.r)));
+      worst[asset] = Math.max(worst[asset] ?? 0, knee);
+      assert.ok(knee < 70, `${asset} as ${asset}#${i} (stride ${run.gait.stride.toFixed(3)} m): a knee folds to ${knee.toFixed(0)} deg in its first steps`);
+    }
+  }
+  console.log(`children's first steps, 8 people each: knee at most ${Object.entries(worst).map(([a, k]) => `${a} ${k.toFixed(1)}`).join(', ')} deg: PASS`);
 }
 
 // T-3904: a turn plants the whole shoe, including its heading, until toe-off. The ankle

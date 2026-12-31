@@ -53,13 +53,13 @@ export const bearingFor = (bow, yawDeg) => ((((bow === '+z' ? 180 - yawDeg : 270
 export function createFairBoatsHelm1893({ boats = [], terrain, water = 0.193, decks = () => [], pilot = () => null, busy = () => null } = {}) {
   const ground = (e, n) => (terrain?.surfaceHeight?.(e, n) ?? 0) - water;
   const isWater = (e, n) => ground(e, n) < -0.1;
-  let held = null, obstacles = null, source = null, list = [];
+  let held = null, obstacles = null, source = null, list = [], moored = null;
   /** The boats as the city stands (a change of detail builds them again). */
   function sync() {
     const now = typeof boats === 'function' ? boats() : boats;
     if (now === source) return;
     if (held && pilot()?.craft?.layer === 'fair1893') pilot()?.leave?.();
-    source = now; held = null; obstacles = null;
+    source = now; held = null; obstacles = null; moored = null;
     list = (now ?? []).filter((b) => b?.mesh && FAIR_KINDS_1893[b.kind]).map((b) => {
       const k = FAIR_KINDS_1893[b.kind];
       const home = { e: b.e, n: b.n, bearing: bearingFor(k.bow, b.yaw) };
@@ -80,7 +80,8 @@ export function createFairBoatsHelm1893({ boats = [], terrain, water = 0.193, de
     return nav;
   };
   const hullOf = (b) => ({ id: b.id, e: b.pose.e, n: b.pose.n, bearing: b.pose.bearing, length: b.k.length, beam: b.k.beam });
-  const hulls = () => list.filter((b) => b !== held).map(hullOf);
+  const hulls = () => list.filter((b) => b !== held).map(hullOf).concat(
+    moored ??= decks().filter(d => d.moored).map(d => d.moored));
   const rules = { nav: navNow, ground, hulls };
 
   function draw(b) {

@@ -58,6 +58,8 @@ jobs:
             echo "::error::start deploy.yml, and the entry waits for the next push to dev."
             exit 1; }
 
+      # Jaunt validation in compile_source_use also reads the Prairie image
+      # catalog for 1893 plates, including the Midway minaret.
       # A SHALLOW, SPARSE CHECKOUT OF chicago/4d WITHOUT ITS PICTURES (T-3237). A full
       # clone is a 3.5 GB working tree (png, jpg and glb are 2.6 GB of it) on top of the
       # whole history, and on 2026-10-28 five of the last ten folds burned their
@@ -78,6 +80,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /chicago/4d/
+            /chicago/prairie_1904_v1/data/images.json
             !*.png
             !*.jpg
             !*.jpeg

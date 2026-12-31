@@ -31,6 +31,7 @@
 import { visitorDress1933 } from './fair-people-1933.js';
 import { lidoDeck, lidoPlaces } from './lido-1933.js';
 import { pergolaSeats } from './cactus-pergola-1933.js';
+import { layFigure } from './figure-contact.js';
 
 export const SIT_NEAR_M = Object.freeze({ full: 70, balanced: 55, light: 40 });
 export const SIT_CAP = Object.freeze({ full: 14, balanced: 8, light: 4 });
@@ -88,6 +89,15 @@ export function seatsOf(rows = [], records = [], tier = 'full') {
       put(id, e, n, yaw, 0, 0.04, 0.575 * h);
     }
   }
+  // T-4636: the chairs round the Belgian Village's café tables (villageTables1933).
+  if (records.length) for (const [i, [e, n, spin]] of villageTables1933.entries()) {
+    const chairs = tier === 'light' ? 3 : 4;
+    for (let k = 0; k < chairs; k++) {
+      const a = spin + 2 * Math.PI * k / chairs;
+      out.push({ key: `village:${i}:${k}`, e: e + 0.88 * Math.cos(a), n: n + 0.88 * Math.sin(a), seat: 0.47 + 0.012,
+        heading: ((-90 - a / DEG) % 360 + 360) % 360, at: [e, n], occupied: (i * 5 + k * 3) % 7 < 4 });
+    }
+  }
   for (const record of records) {
     for (const [i, s] of pergolaSeats(record).entries()) {
       const heading = (Math.atan2(s.toward[0], s.toward[1]) / DEG + 360) % 360;
@@ -96,6 +106,21 @@ export function seatsOf(rows = [], records = [], tier = 'full') {
   }
   return out;
 }
+
+/**
+ * T-4636. The café tables in the Belgian Village's square, as belgian-village-1933.js draws them:
+ * east, north and the first chair's angle (radians, from east), its chairs 0.92 m from the middle,
+ * three on Light and four on Full, their seats 0.47 m over the setts.
+ */
+export const villageTables1933 = Object.freeze([
+  [2075.83, -3942.53, 0],
+  [2076.82, -3945.59, 0.6],
+  [2078.48, -3952.60, 0.3],
+  [2078.97, -3956.59, 1],
+  [2066.72, -3943.95, 0.2],
+  [2059.21, -3958.95, 0.8],
+  [2060.32, -3961.16, 0.1],
+]);
 
 /** About half the table seats, two in five bench places and a third of the chairs are taken. */
 const SHARE = { table: 55, bench: 40, chair: 33, pergola: 50 };
@@ -215,7 +240,8 @@ export function createFairSitters({ humans, tier = 'full', rows = [], records = 
     const ce = camera.position.x, cn = -camera.position.z;
     if ((ce - lastE) ** 2 + (cn - lastN) ** 2 > 9) { lastE = ce; lastN = cn; choose(ce, cn); }
     census.shown = 0;
-    for (const actor of held.values()) { actor.update(dt, camera.position); census.shown++; }
+    // T-4323: and the ground under each sitter's feet (figure-contact.js).
+    for (const actor of held.values()) { actor.update(dt, camera.position); layFigure(actor); census.shown++; }
   }
   return {
     group, census, update, outdoors,

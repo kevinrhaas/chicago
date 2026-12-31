@@ -16,6 +16,10 @@
   font-size: 13px; line-height: 1.3;
   pointer-events: none;
 }
+/* T-4814: the phone's Navigator sheet covers the goal's spot. Leave the
+   trek running and reveal its current card when the sheet docks. */
+html[data-sheet="half"] :is(.trek-banner, .trek-edge),
+html[data-sheet="full"] :is(.trek-banner, .trek-edge),
 .trek-banner[hidden] { display: none; }
 .tb-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .tb-row[hidden] { display: none; }
@@ -60,7 +64,10 @@
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 .tb-how { display: block; font-size: 12.5px; line-height: 1.3; color: var(--ink-dim, #B9B2A4); }
-.tb-how[hidden] { display: none; }
+.tb-how[hidden], .tb-picture[hidden] { display: none; }
+.tb-picture { margin: 3px 0; display: flex; align-items: center; gap: 8px; }
+.tb-picture img { width: 48%; max-height: min(120px, 15vh); object-fit: contain; }
+.tb-picture figcaption { font-size: 12px; line-height: 1.3; overflow-wrap: anywhere; }
 .tb-done {
   pointer-events: auto; list-style: none; margin: 0; padding: 4px 0 2px; display: flex; flex-direction: column; gap: 3px;
   border-top: 1px dashed var(--edge, #2A3F63); font-size: 12.5px; max-height: 40vh; overflow: auto;
@@ -253,6 +260,22 @@
 .ti-rec .trek-stars svg { width: 15px; height: 15px; }
 
 @media (max-width: 620px) {
+  html[data-nearby] :is(.trek-banner, .trek-edge),
+  body:has(.time-nav.tn-dock:not([hidden]):not([data-parked="yes"]):not([data-folded="yes"])) :is(.trek-banner, .trek-edge) { display: none; }
+  /* The checklist can grow up past Interact, and even a folded card can
+     cover the ride keys. Keep both above the middle controls. */
+  .trek-banner.listing,
+  body:has(.travel-banner[data-kind="ride"]:not([hidden])) .trek-banner {
+    bottom: calc(50% + 64px);
+    max-height: max(124px, calc(50% - 130px - env(safe-area-inset-top, 0px)));
+    overflow-y: auto;
+    pointer-events: auto;
+    touch-action: pan-y pinch-zoom;
+  }
+  .trek-banner.listing > *, body:has(.travel-banner[data-kind="ride"]:not([hidden])) .trek-banner > * {
+    flex-shrink: 0;
+  }
+  .trek-banner.listing .tb-done { max-height: none; overflow: visible; }
   .trek-banner { top: auto; bottom: calc(150px + env(safe-area-inset-bottom, 0px)); font-size: 12.5px; }
   .tb-word { display: none; }
   .tb-goal { font-size: 14.5px; }

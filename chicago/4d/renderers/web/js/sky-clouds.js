@@ -143,6 +143,11 @@ export const PANO_GLSL = /* glsl */`
   // Height over the curved earth of a point within a few hundred km of the town.
   float chiHeight(vec3 p) { return p.y + dot(p.xz, p.xz) / (2.0 * ${R_GLSL}); }`;
 
+/** T-4621: the clear gap round the sun. How far the finer noise moves its edge (as a share
+ *  of the radius either way), the share of the radius that stays clear whatever the noise, and
+ *  the furthest the edge may start, in radii. */
+export const SUN_GAP = Object.freeze({ ragged: 0.9, clear: 0.6, far: 2.9 });
+
 // The march. One texel = one ray from uEye.
 const MARCH_FS = /* glsl */`
   precision highp float;
@@ -164,6 +169,9 @@ const MARCH_FS = /* glsl */`
   uniform float uAmbientK;
   uniform float uSunK;
   uniform float uDebug;
+  #ifdef CHI_CLOUD_RIMS
+    uniform float uCloudRims;
+  #endif
   uniform float uLightK;        // the sun's path is thinner than the view's (multiple scattering)
   uniform float uDetailK, uDetailScale, uShapeScale, uWeatherK, uMsK, uEdgeK;
   ${PANO_GLSL}
@@ -178,7 +186,19 @@ const MARCH_FS = /* glsl */`
     float c = a * 0.65 + b * 0.35;
     // The sun is kept clear: no cloud stands between it and the eye. The gap's edge
     // is the field's own noise, so it reads as a break in the cloud, not a circle.
-    float hole = mix(1.0, smoothstep(uHoleR, uHoleR * 2.0, length(xz - uHoleXZ) * (0.75 + 0.5 * b)), uHoleK);
+    // T-4621: that noise is 17 km across, so over a gap of a few hundred metres it was
+    // one value and the edge a circle ("the sun's glow punches a hard round hole in the
+    // clouds", audit 93-15). A finer field (features of some hundreds of metres) now
+    // pushes the edge in and out by more than the gap's own width: tongues of cloud reach
+    // toward the sun and bays open away from it. The disc keeps SUN_GAP.clear of the
+    // radius clear whatever the noise. Read only near the gap: one fetch there, none elsewhere.
+    float hole = 1.0;
+    float gap = length(xz - uHoleXZ);
+    if (uHoleK > 0.0 && gap < uHoleR * 6.0) {
+      float f = texture(uNoise, vec3(q / 2900.0 + uSeed * 2.3, 0.19)).r;
+      float reach = clamp(0.75 + 0.5 * b + ${SUN_GAP.ragged.toFixed(2)} * (f - 0.5), ${(1 / SUN_GAP.far).toFixed(4)}, ${(1 / SUN_GAP.clear).toFixed(4)});
+      hole = mix(1.0, smoothstep(uHoleR, uHoleR * 2.0, gap * reach), uHoleK);
+    }
     return sat(remap(c, 1.0 - uCoverage * 1.25, 1.0, 0.0, uWeatherK)) * hole;
   }
 
@@ -291,11 +311,22 @@ const MARCH_FS = /* glsl */`
         // Single scattering, then the light a thick cloud diffuses through itself: a
         // nearly white body reflects most of what falls on it, which a single bounce
         // would leave four or five times too dark.
-        vec3 sun = uSunRad * sv * (exp(-tau) * ph1 + 0.5 * exp(-tau * 0.5) * ph2
+        float through = exp(-tau * 0.5);
+        vec3 sun = uSunRad * sv * (exp(-tau) * ph1 + 0.5 * through * ph2
           + uMsK * mix(0.45, 1.0, hf) * (0.12 + 0.88 * exp(-tau * 0.12)) * (1.0 / (4.0 * CHI_PI)));
         // Powder: the sunward skin of a thick cloud is darker than its depth suggests.
         sun *= mix(1.0, 1.0 - exp(-sigma * 140.0), 0.5 * sat(1.0 - cosT));
         vec3 amb = mix(ambLow, ambTop, pow(hf, 0.6)) * uAmbientK;
+        #ifdef CHI_CLOUD_RIMS
+          // T-4710. The sun can reach a thin shoulder much more easily than a
+          // dense base. Reuse the optical depth along the six light samples.
+          // At low sun the long air path preferentially removes short wavelengths.
+          // Leave the dome's blue fill in the shade and let the exposed shoulder
+          // take the warm light. These are display estimates (L-sky-clouds-3900).
+          vec3 direct = mix(vec3(0.28), vec3(1.75, 1.09, 0.54), through);
+          sun *= mix(vec3(1.0), direct, uCloudRims);
+          amb *= 1.0 - uCloudRims * (0.38 - 0.21 * hf);
+        #endif
         vec3 S = (sun * uSunK + amb) * sigma;
         float a = exp(-sigma * ds);
         vec3 Sint = (S - S * a) / sigma;
@@ -337,6 +368,14 @@ const SHADOW_FS = MARCH_FS.slice(0, MARCH_FS.indexOf('  void main() {')) + /* gl
     gl_FragColor = vec4(T, T, T, 1.0);
   }`;
 
+// T-4631: how much of their own (the Moon's, the sun's) light the clouds lose under a burning
+// city, from the fire's strength under them (city-fire.js skyFire.k: about a third with one
+// district alight by night, 1 with the city; never over 0.15 by day). All of CHI_FIRE_DIM of it
+// from a strength of 0.6 up. Reconstructed (L-1871-fire-look-4631).
+const FIRE_PALL_GLSL = /* glsl */`
+  const float CHI_FIRE_DIM = 0.93;
+  float chiFirePall(float k) { return smoothstep(0.0, 0.6, k); }`;
+
 // What the sky shader adds. `direction` is the sky's own view ray.
 export const SKY_UNIFORMS_GLSL = /* glsl */`
   uniform sampler2D uCloudA;
@@ -359,6 +398,7 @@ export const SKY_UNIFORMS_GLSL = /* glsl */`
   // The fire's light on a cloud base straight over its heat at full strength, in the
   // sky's exposed units: about the burning district's own sky glow (city-fire.js).
   const float CHI_FIRE_K = 0.45;
+  ${FIRE_PALL_GLSL}
   ${PANO_GLSL}
   vec4 chiCubicW(float v) {
     vec4 n = vec4(1.0, 2.0, 3.0, 4.0) - v;
@@ -412,6 +452,11 @@ export const SKY_COMPOSITE_GLSL = /* glsl */`
 					vec3 chiF = cameraPosition + direction * chiT;
 					float chiR = distance( chiF.xz, uCloudFire.xy );
 					float chiLit = uCloudFire.z * ( exp( -chiR * chiR / 4.5e6 ) * 0.8 + exp( -chiR / 5000.0 ) * 0.2 );
+					// T-4631 (the walkthrough of 2026-12-24: "the sky still holds bright white daytime
+					// clouds" at 1:30 and 3:30 on the fire night): under a city alight the Moon's light on
+					// a cloud is nothing to an eye full of the fire, so the clouds keep only a little of
+					// their own light and stand dark against the glow, lit from below by the fire.
+					chiC.rgb *= 1.0 - CHI_FIRE_DIM * chiFirePall( uCloudFire.z );
 					chiC.rgb += vec3( 1.0, 0.36, 0.09 ) * ( CHI_FIRE_K * chiLit * ( 1.0 - chiC.a ) );
 				}
 				// And whatever drifts toward the disc between two pictures thins away
@@ -503,6 +548,8 @@ export const WATER_CLOUD_GLSL = /* glsl */`
   uniform vec3 uMoonDir;        // T-4162: the Moon (night-sky.js), for its picture in the water
   uniform vec3 uMoonCol;        //   its disc's mean light, 0 while it is not drawn
   uniform vec2 uMoonSize;       //   its drawn angular radius, and the spread the water gives it (radians)
+  uniform vec3 uCloudFire;      // T-4631: the fire under the clouds (x, z, strength), as the sky has it
+  ${FIRE_PALL_GLSL}
   ${PANO_GLSL}
   // T-4162: the Moon mirrored. Its disc's light spread over a little more sky than the disc
   // (the water's own unevenness), its energy kept: what each pixel's reflected ray sees.
@@ -533,6 +580,8 @@ export const WATER_CLOUD_GLSL = /* glsl */`
       if (uCloudMix > 0.0) a = mix(a, texture2D(uCloudB, chiPanoUV(normalize(vec3(y.x - uCloudShiftB.x, y.y, y.z - uCloudShiftB.y) - uCloudEyeB))), uCloudMix);
       c += a * 0.25;
     }
+    // T-4631: the clouds the water mirrors are the sky's: dark under a city alight.
+    c.rgb *= 1.0 - CHI_FIRE_DIM * chiFirePall(uCloudFire.z);
     return mix(vec4(0.0, 0.0, 0.0, 1.0), c, uCloudOn);
   }`;
 
@@ -606,7 +655,7 @@ function seedOf(s) {
 /**
  * @param {object} o
  * @param {THREE.WebGLRenderer} o.renderer
- * @param {THREE.Mesh} o.sky           the Sky mesh; its shader carries SKY_*_GLSL
+ * @param {THREE.Mesh} o.sky           the offscreen sky mesh with the live SKY_*_GLSL uniforms
  * @param {string} o.seed              the scene: the same sky every visit to a year
  * @param {boolean} [o.lowSpec]        a phone or a weak computer: a smaller picture
  * @param {string[]} [o.problems]
@@ -664,10 +713,13 @@ export function createSkyClouds({ renderer, sky, seed = '', lowSpec = false, pro
     wrapS: THREE.RepeatWrapping, wrapT: THREE.ClampToEdgeWrapping, generateMipmaps: false,
   };
   const panos = [0, 1].map(() => new THREE.WebGLRenderTarget(quality.w, quality.h, panoOpts));
+  const rims = !lowSpec && !!globalThis.__chicago4d?.streetRealism?.cloudRims;
   const marchMat = new THREE.ShaderMaterial({
+    defines: rims ? { CHI_CLOUD_RIMS: 1 } : {},
     name: 'sky_clouds_march', vertexShader: FULLSCREEN_VS, fragmentShader: MARCH_FS,
     depthTest: false, depthWrite: false,
     uniforms: {
+      uCloudRims: { value: 0 },
       uNoise: { value: nt }, uSkyCube: { value: cubeRT.texture },
       uEye: { value: new THREE.Vector3() }, uField: { value: new THREE.Vector2() },
       uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSunRad: { value: new THREE.Vector3(1, 1, 1) },
@@ -778,14 +830,15 @@ export function createSkyClouds({ renderer, sky, seed = '', lowSpec = false, pro
     U.uCloudOn.value = 0;
     U.showSunDisc.value = 0;
     if (exp !== undefined) U.skyExposure.value = sun.exposure;
-    const parent = sky.parent;
     cubeScene.add(sky);
-    cubeCam.position.set(0, 0, 0);
-    cubeCam.update(renderer, cubeScene);
-    if (parent) parent.add(sky); else cubeScene.remove(sky);
-    U.showSunDisc.value = disc;
-    U.uCloudOn.value = on;
-    if (exp !== undefined) U.skyExposure.value = exp;
+    try {
+      cubeCam.update(renderer, cubeScene);
+    } finally {
+      cubeScene.remove(sky);
+      U.showSunDisc.value = disc;
+      U.uCloudOn.value = on;
+      if (exp !== undefined) U.skyExposure.value = exp;
+    }
   }
 
   /** Which light the clouds are lit by: the sun, or (T-4162) the Moon once the sun's
@@ -799,6 +852,11 @@ export function createSkyClouds({ renderer, sky, seed = '', lowSpec = false, pro
   function lightUniforms(eye) {
     const m = marchMat.uniforms;
     lit = lightNow();
+    // Fade in with the slant of sunlight. No change to moonlit or
+    // overcast skies, or the calibrated midday sky. The shadow pass
+    // and the transmittance used for the disc and stars stay intact.
+    m.uCloudRims.value = rims && lit === 'sun' && holeBase
+      ? smoothstep(-1, 3, sun.elevDeg) * (1 - smoothstep(7, 24, sun.elevDeg)) : 0;
     if (lit === 'moon') {
       // The Moon lights them as it lights the town: the night key's own colour and
       // strength (world.js applyGrade) against the noon sun's, in the sky's units. It

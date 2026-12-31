@@ -812,8 +812,10 @@ TABLE_CLOSE = "<!-- end T-0252 layer export table -->"
 # one 1871 landmark with its phone twin.
 # 1723 -> 1725 on 2026-12-19 (T-4194 round 4): Ogden's Grove hall on Clybourn Avenue, one
 # 1871 landmark with its phone twin.
+# 1725 -> 1731 on 2026-12-25 (T-4629): the Cathedral of SS. Peter and Paul, the McCormick reaper
+# works and the North Chicago Rolling Mill, three 1871 landmarks with their phone twins.
 STATED = {
-    "assets": 1725,
+    "assets": 1731,
     "restales": {
         "generators/common/*.py": 820,
         "generators/common/__init__.py": 0,

@@ -3,7 +3,7 @@
  "ticket": "T-3413",
  "generated_by": "tools/portrait_still.mjs",
  "fit": "data/humans/variation/fits/pa1904_mckinlock_george_a.json",
- "fit_sha256": "4716ed917fb42e30bfcd2f9abaad552948a3255e63464e8ad49007d1566787f6",
+ "fit_sha256": "e2c39cd15fa27d96492f11b5072025ba0a2dfe9af1f6f278dc837ef3f2f795fd",
  "body": "glessner_john_j_1904",
- "yaw_deg": 31.6
+ "yaw_deg": 31.7
 }

@@ -1,5 +1,6 @@
 // July 1933. Stops have fixed public access points. The passenger eye and
 // the vehicle mesh use the same moving frame supplied by each renderer.
+import { roomOf } from './ride-floors.js';
 import { reducedMotion } from './motion.js';
 
 const parked = (car,stop) => car.stop?.id === stop.id && Math.abs(car.speed) < .01;
@@ -19,7 +20,7 @@ export function fairTransit1933(services, reduce = reducedMotion, { year = '1933
       const yaw = parked(car,stop) ? Math.atan2(car.e-stop.e,car.n-stop.n)*degrees : 0;
       stations.push({id,line,stop,word:car.word});
       places.push({id,platformY:car.word==='elevated train'||stop.raised?stop.y:undefined,e:stop.e,n:stop.n,yaw_deg:stop.yaw_deg ?? yaw,label:stop.name,
-        sub:car.word+' · Interact to board',from:'transit:'+year});
+        sub:car.word+(line.closed?.() ? ' · Not running on this day' : ' · Interact to board'),from:'transit:'+year});
     }
   }
 
@@ -38,7 +39,7 @@ export function fairTransit1933(services, reduce = reducedMotion, { year = '1933
       const car=at(point);
       // Offer the fixed stop even when the car is away. The ray for a
       // click can also hit the actual car alongside it.
-      offers.push({id,kind:'fair',word:car?.word ?? word,name:stop.name,station:point,waiting:!car,upperDeck:!!point.line.upperDeck,
+      offers.push({id,kind:'fair',word:car?.word ?? word,name:stop.name,station:point,waiting:!car,closed:point.line.closed?.() ?? null,upperDeck:!!point.line.upperDeck,
         e:access.e,n:access.n,boardFrom:access.from,y:stop.y ?? car?.y ?? 0,length:1,width:0,height:2,yaw:0,speed:0,
         hit:car && (access.hit ?? {e:car.body?.e ?? car.e,n:car.body?.n ?? car.n,y:car.y,
           yaw:Math.PI-(car.travel ?? car.heading)/degrees, height:car.height ?? 3,
@@ -49,6 +50,7 @@ export function fairTransit1933(services, reduce = reducedMotion, { year = '1933
 
   function prepare(offer,{upper=false}={}) {
     const {line,stop} = offer.station;
+    if (line.closed?.()) return null;
     let car=at(offer.station);
     if (!car) {
       // "Wait and board" skips the wait on this line only. Keep the other
@@ -66,6 +68,7 @@ export function fairTransit1933(services, reduce = reducedMotion, { year = '1933
     const name=line.upperDeck ? car.name+(active.rise?' · Upper deck':' · Lower deck') : car.name;
     // Transfer from the visitor's actual position. A long walk down the
     // platform must not be animated diagonally through several carriages.
+    // (T-4407: a ship's gangway is walked first, and her inside stair passed in a fade: transit-ride.js)
     return {...car,name,kind:'fair',transfer:transfer(car,offer.boardFrom ?? stop)};
   }
   function seat(id) {
@@ -77,6 +80,12 @@ export function fairTransit1933(services, reduce = reducedMotion, { year = '1933
     return {...car,stop,y:car.y+(active.driven?0:active.rise),transfer:!active.driven && stop && transfer(car,stop),
       body:car.body ?? {e:car.e,n:car.n,y:car.y,length:5}};
   }
+  // Kevin, 2026-12-25: the floor of the car the passenger rides, to walk about (ride-walk.js)
+  function room(id) {
+    if (id !== active?.id || active.driven) return null;
+    const floor = roomOf(active.line.cars().find((c) => c.id === id));
+    return floor && active.rise ? { ...floor, y: floor.y + active.rise } : floor;
+  }
   // T-4407: a passenger where they stand: the visitor handed a launch's wheel back to her pilot.
   function seatAboard(car) {
     const line = services.find(l => l.owns ? l.owns(car.id) : l.cars().some(c => c.id === car.id));
@@ -84,6 +93,18 @@ export function fairTransit1933(services, reduce = reducedMotion, { year = '1933
     active = {line,id:car.id,rise:0};
     line.riding?.(car.id,true);
     return {...car,kind:'fair',transfer:false};
+  }
+  // T-4407: a ride of two moving strips (the Moving Sidewalk): the step between them, on foot over
+  // the joint, and back to the slow one before getting off. Still the one boarding.
+  const strips = id => id === active?.id ? active.line : null;
+  const across = id => strips(id)?.across?.(id) ?? null;
+  const cross = id => strips(id)?.cross?.(id) ?? false;
+  const toAlight = (id,on) => strips(id)?.toAlight?.(id,on) ?? false;
+  function walkOver(id,at) {
+    const line=strips(id);
+    if (!line?.walkOver) return null;
+    const from=room(id);
+    return line.walkOver(id,at) ? {from,to:room(id)} : null;
   }
   // T-4413 land: a line with a driver's place (`line.driver`, land-drive-1933.js) can be driven
   // by its passenger: handed over at the passenger's ask, taken back on getting off.
@@ -118,7 +139,7 @@ export function fairTransit1933(services, reduce = reducedMotion, { year = '1933
       e:c.body?.e ?? c.e,n:c.body?.n ?? c.n,heading:c.travel ?? c.heading,colour:linesByMode[c.word][1],
     }));
   }
-  return {services,places,boardable,prepare,seat,seatAboard,release,update,movers,controls,take,give,
+  return {services,places,boardable,prepare,seat,room,seatAboard,release,update,movers,controls,take,give,across,cross,toAlight,walkOver,
     drive(id,ctl,dt) { return driverOf(id)?.drive?.(id,ctl,dt) ?? null; },
     get map() { return map ??= transitMap(services,stations,typeof base==='function' ? base() : base); },
     hold(id,on) { if (id===active?.id) active.line.hold(id,on); }};

@@ -28045,6 +28045,24 @@
      "wall": "k01.wall.side.north"
     },
     {
+     "component": "k01.opening.sash_round_plain",
+     "edge": [
+      [
+       8.4,
+       -7.9
+      ],
+      [
+       8.4,
+       -6.9
+      ]
+     ],
+     "head_m": 1.5,
+     "part": "main",
+     "portal": "window",
+     "sill_m": 0.5,
+     "wall": "k01.wall.side.north"
+    },
+    {
      "component": "k01.opening.sash_flat",
      "edge": [
       [
@@ -28151,6 +28169,24 @@
      "portal": "window",
      "sill_m": 0.5,
      "wall": "k01.wall.street_front"
+    },
+    {
+     "component": "k01.opening.sash_round_plain",
+     "edge": [
+      [
+       6.9715,
+       -9.7785
+      ],
+      [
+       7.6786,
+       -9.0714
+      ]
+     ],
+     "head_m": 1.5,
+     "part": "main",
+     "portal": "window",
+     "sill_m": 0.5,
+     "wall": "k01.wall.cant"
     },
     {
      "component": "k01.opening.sash_flat",

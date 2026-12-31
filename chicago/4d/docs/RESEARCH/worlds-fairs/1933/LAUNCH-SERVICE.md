@@ -25,7 +25,7 @@ In the reconstruction, launches take turns through the centre bay of the bridge.
 | Venetian Bridge, west end | North Entrance | 419 seconds |
 | Electrical Building Water Gate | Water Gate by gondola | 84 seconds |
 
-The fleet size, call order, 16-second dwell and running times are illustrative. The guide supplies no July 1 timetable. The short gondola circuit compresses the hire for the walk. The map samples the same curves that carry the boats. Each shuttle approaches parallel to its float, eases sideways against it and sheds its wake. Holding a launch for boarding holds its circuit together so another boat cannot arrive at an occupied berth or meet it in the channel.
+The fleet size, call order, 16-second dwell and running times are illustrative. The guide supplies no July 1 timetable. The short gondola circuit compresses the hire for the walk. Since T-4575 five more hired gondolas are out on the water, three in the South Lagoon and two in the north, each rowed round a closed loop in the open middle of its lagoon between the launches' two lines (`gondolaRounds`, at about 1 m/s). They do not call at a landing and cannot be boarded. The guide (p. 195) gives the hire at $2 a person an hour and says nothing of how many gondolas there were or where they went; the number and the loops are illustrative (L-1933-lagoon-gondolas-4575). The service test keeps every hull in the water and more than 12.5 m from every other boat at every step. The map samples the same curves that carry the boats. Each shuttle approaches parallel to its float, eases sideways against it and sheds its wake. Holding a launch for boarding holds its circuit together so another boat cannot arrive at an occupied berth or meet it in the channel.
 
 ## Checks
 

@@ -1,0 +1,174 @@
+== title @0b396084
+El gran incendio de Chicago
+
+== premise @46261ae2
+Desde la noche del domingo 8 de octubre de 1871 hasta la lluvia del lunes por la noche. En catorce paradas, a la hora de cada suceso, veremos el establo de los O’Leary, la campana del Palacio de Justicia, la Ópera de Crosby, el salto del fuego al otro lado del río, la estación de bombeo, la gente en el lago, la pólvora en Harrison Street y el North Side.
+
+== opening @5f7352ad
+PASEO: EL GRAN INCENDIO DE CHICAGO. Es la noche del domingo 8 de octubre de 1871, al final de una sequía. Desde el 3 de julio apenas han caído dos pulgadas y media de lluvia en Chicago. El West Side es una ciudad de casitas de madera, cobertizos y depósitos de madera. Del suroeste sopla un viento fuerte y constante. Los bomberos están agotados. Anoche combatieron un gran incendio cerca del río y algunos siguieron trabajando hasta esta tarde.
+
+En catorce paradas seguiremos el avance del fuego hora a hora, desde un establo de vacas en el West Side hasta el extremo del North Side, al otro lado de dos brazos del río. Pasaremos la noche y el día que siguió, envuelto en humo. En los trayectos largos irás al instante sin perderte ninguna parada.
+
+Todo empieza en un establo de DeKoven Street, hacia las nueve de la noche.
+
+== stop oleary-barn @9a49bc25
+Domingo 8 de octubre de 1871, cerca de las nueve de la noche, en DeKoven Street. Detrás de la casita del número 137 está el establo de Patrick y Catherine O’Leary, que tienen vacas y venden leche a las familias del barrio. «Hacía poco que habían llenado de heno» el altillo. Según la leyenda, la señora O’Leary estaba ordeñando cuando su vaca tiró una lámpara de una patada. Sin embargo, la investigación determinó que los O’Leary ya se habían acostado y que «no había prueba alguna de que alguien hubiera estado en el establo esa noche después de oscurecer». Daniel Sullivan, un carretero de la acera de enfrente, vio las llamas. Aunque «tiene una pierna de madera», corrió al establo y sacó a rastras a un ternero. William Lee, que vive dos puertas más allá, corre a la farmacia a pedir la llave de la caja de alarma. El farmacéutico se la niega. «El reloj dio las nueve». Al otro lado del río, el vigía de la torre del Palacio de Justicia aún no ha visto el resplandor.
+
+== caption oleary-barn @19b1b506
+Los vecinos ven arder el establo y sacan lo que pueden. Los caballos llegan al galope con la bomba Little Giant. Musham y Campion tienden dos mangueras por el terreno y los vecinos ayudan a sujetarlas.
+
+== stop st-pauls @7adf2053
+Las diez y media, en Clinton y Mather. La alarma llegó tarde y señaló el lugar equivocado. A las 9:28, Mathias Schaffer, el vigía de la torre del Palacio de Justicia, localizó el resplandor con su catalejo y dio la señal de la caja 342, «a casi una milla del incendio». La primera bomba en llegar fue la Little Giant. «Durante más de treinta minutos, esta bomba luchó sola». Entonces el vendaval elevó el fuego por encima de los bomberos. Desde una pila de madera, Richard Riley, contratista ferroviario, vio «una gran masa de fuego» que salió «dando vueltas por el aire a lo largo de más de tres cuadras» y cayó sobre la cúpula de esta iglesia, la de San Pablo. La iglesia se ha derrumbado. Detrás arden también los aserraderos de William B. Bateham, con mil cuerdas de leña menuda. Bateham, que es concejal, se vuelve y dice «Los materiales de este aserradero prenderán fuego al South Side y ya nada podrá impedirlo».
+
+== caption st-pauls @4e333ba4
+Las familias de las cuadras que rodean la iglesia se apresuran hacia el norte con bultos y un colchón. Unos hombres se detienen en la esquina a ver cómo se consumen los aserraderos.
+
+== stop parmelee @edf5151b
+Las once y media, en Jackson y Franklin, al otro lado del brazo sur del río. Desde las nueve y media llueven tizones de este lado y uno acaba de prender. Estas son las nuevas caballerizas de la Parmelee Omnibus and Stage Company, «las mejores del país en su género». Costaron 80 000 dólares y estaba previsto que «se usaran por primera vez el miércoles». J. W. Parmelee y J. E. Sullivan están aquí cuando el fuego «se abatió sobre ellos con tal rapidez y fuerza que tuvieron que huir para salvar la vida». A medianoche ya arde la fábrica de gas de Adams Street. Más allá se alzan los edificios de piedra y mármol de LaSalle Street, una doble fila de construcciones «a prueba de incendios». Un cronista se preguntó «¿Sucumbirían a la lluvia de tizones y al horno que los envolvía con un calor tres veces más intenso?».
+
+== caption parmelee @b1f502c8
+J. W. Parmelee y J. E. Sullivan observan el techo desde la puerta de las caballerizas y luego corren por Franklin Street para salvar la vida. Los hombres de la esquina retroceden. Las caballerizas son nuevas y están vacías, sin caballos ni ómnibus.
+
+== stop court-house @6048b304
+La una y media de la madrugada del lunes, en la plaza del Palacio de Justicia, en pleno centro. Mathias Schaffer, el vigía cuya alarma equivocada desvió a los bomberos, sigue en su puesto en la torre. Desde las diez caen chispas sobre el techo. Ha prendido «cinco o seis veces» y cada vez Schaffer ha sofocado el fuego con dos extintores Babcock. Desde medianoche, en el sótano, el alcalde Roswell B. Mason da órdenes de conseguir pólvora para volar edificios y de evacuar la cárcel. El capitán Hickey ha mandado abrir las celdas. Los presos, «todos con la cabeza descubierta y muchos descalzos, se lanzaron a la calle gritando como demonios». En un instante vacían un carro cargado de ropa que pasa por allí. Ahora arde la propia torre. Schaffer y su relevo, Dennis Denene, ponen en movimiento la gran campana y corren hacia las escaleras. La campana pesa 10 849 libras y sigue sonando.
+
+== caption court-house @adacd919
+Los presos, sin sombrero, corren por Clark Street y vacían un carro cargado de ropa. Unos hombres observan la torre. Un tiro de caballos desbocados se precipita por Washington Street y pasa una carreta con la carga en llamas.
+
+== stop sherman-house @f63e3733
+Las dos y cinco, en Clark y Randolph. A tus espaldas, la campana del Palacio de Justicia cae «con estrépito y repiques». El alcalde Mason, que se quedó hasta verla caer, sale y encuentra LaSalle Street «como un horno, toda en llamas». Al otro lado de Clark Street se alza el hotel Sherman House, de siete pisos, con más de trescientos huéspedes. Hace horas que unos hombres arrancaban los toldos para salvarlo. Un reportero del Post vio lo que pasó. «Durante casi una hora, el edificio resistió. De pronto, una lengua de fuego salió por una ventana del tercer piso de la fachada sur». Solo quedan el recepcionista de noche y un ayudante para despertar a los huéspedes de todas las habitaciones. Cinco mujeres están enfermas en cama. Al norte del hotel corre el cauce principal del río, la última barrera natural entre el incendio y el North Side. El viento ya lleva las llamas a la otra orilla.
+
+== caption sherman-house @00c6e43f
+Los huéspedes salen con el equipaje que pueden cargar y se alejan deprisa hacia el norte y el este. Algunos se detienen en la esquina y vuelven la vista al hotel. Una carreta avanza por Clark Street con la carga en llamas.
+
+== stop crosbys @8595398f
+Las dos y veinte, en Washington Street, entre Dearborn y State. Desde el Palacio de Justicia, el fuego ha girado hacia el este. Esta es la Ópera de Crosby, inaugurada en 1865, con 2500 butacas. Cerró todo el verano para gastar 80 000 dólares en adornos, tapicería y frescos. Iba a reabrir mañana por la noche con Theodore Thomas y su orquesta. Esta noche, «apenas una o dos horas antes del incendio, se iluminó por primera vez para apreciar el efecto de la luz de gas». Ahora prende el techo. «Casi en el tiempo que lleva escribir estas líneas», escribieron James Sheahan y George Upton, dos periodistas de Chicago, queda destruido el auditorio más elegante del país. El hotel St. James, justo al lado, que «ya había resistido la prueba del fuego dos o tres veces», se derrumba con él. Y al otro lado del cauce principal del río ya arde el North Side.
+
+== caption crosbys @98412431
+La gente sale de los hoteles y las tiendas de Washington Street y se apresura hacia el este, rumbo al lago. Dos hombres se detienen en la calzada a mirar el techo de la ópera.
+
+== stop north-side @e1f7417e
+Las dos y media, al norte del cauce principal del río, donde el viaducto de State Street baja a Kinzie Street. El río no detuvo el incendio. «Más o menos cuando ardía el Sherman House», el viento llevó el fuego al otro lado del agua y «brotaron llamas justo al norte del puente, en State Street». Ahora arden las caballerizas de Wright, en esta esquina. Hace una hora el juez Lambert Tree cruzó el puente cuando «ya ardía en algunos puntos». El alcalde Mason y su hijo, aislados en el South Side, dan un rodeo por el puente de Wells Street con la esperanza de adelantarse al fuego. Aquí descubrirán que les ganó la carrera. Al norte de esta esquina duermen casi todas las familias. Muchas despertarán «rodeadas de fuego». A media milla de aquí, junto al lago, está el único edificio desde el que se bombea agua para toda la ciudad.
+
+== caption north-side @7838cd61
+El resplandor despierta a los vecinos del North Side, que salen a medio vestir. Los primeros se dirigen al norte por State Street con lo que pueden cargar.
+
+== stop water-works @3944572f
+Las tres y veinte, en Chicago Avenue, junto al lago. Estas son las instalaciones de abastecimiento de agua. Aquí está la casa de máquinas y 150 pies al oeste se alza la torre de agua, una cubierta de piedra que rodea una columna de hierro de 130 pies de altura. Por ella las bombas impulsan el agua para toda la ciudad. El maquinista Frank Trautman mantiene las máquinas a un ritmo de treinta millones de galones al día. En el techo de la casa de máquinas hay hombres con cubos de agua. D. W. Fuller ve «un tizón que parecía medir doce pies de largo» girar por el aire hacia la torre hasta chocar con la esquina de la casa de máquinas. «En un instante, el techo estaba en llamas». Fuller mira su reloj. Son «exactamente las tres y veinte». Pocos minutos antes de las cuatro, el calor obliga a los hombres a salir. La torre sobrevivirá. Las máquinas quedarán destruidas. Desde ahora los bomberos solo podrán combatir el fuego donde consigan sacar agua del río.
+
+== caption water-works @61c230d0
+Unos hombres trabajan con cubos de agua en el techo de la casa de máquinas. Desde Chicago Avenue observan los empleados de la estación y de las cervecerías de la orilla. Pasan familias rumbo al lago.
+
+== stop the-sands @e7f68ddb
+Las siete de la mañana del lunes, al final de Erie Street. El juez Lambert Tree llegó a estos terrenos abiertos junto al lago entre las tres y las cuatro y encontró a «miles de hombres, mujeres y niños». Por toda la arena, «a corta distancia unos de otros, había montones de baúles, sillas, mesas, camas» y otros muebles. Poco después del amanecer prendieron los montones y luego los depósitos de madera del sur. «Personas y animales por igual corrieron a la orilla y se metieron en el agua». Algunos llevaron sus caballos al lago y la gente «trepó a las carretas». Ahora «a lo largo de la orilla se veía gente de pie en el agua, a distintas profundidades, desde las rodillas hasta la cintura, todos de espaldas a la tormenta de fuego». Una niña junto al juez protege bajo el chal una jaula con un canario. De vez en cuando mira si el pájaro sigue vivo.
+
+== caption the-sands @1831d42f
+La gente está de pie en el lago, con el agua hasta las rodillas o la cintura y de espaldas al fuego. Un tiro de caballos permanece en el agua con gente subida a la carreta. En la arena arden las pertenencias.
+
+== stop tribune @548c8fdd
+Las siete y media de la mañana del lunes, en Dearborn y Madison. El humo empaña la luz del día. En esta esquina se alza el edificio del Tribune, que sus dueños creen a prueba de incendios. Al amanecer llegó a caballo William Bross, ex vicegobernador de Illinois y copropietario del diario, y «encontró todo a salvo». Cuando el fuego se coló bajo la acera hasta la barbería del sótano, Bross y sus socios Joseph Medill, uno de los principales accionistas, y Horace White, el director, lo apagaron «con agua y uno de los extintores de Babcock». Bajaron las formas de imprenta para la edición de la mañana. Entonces el fuego volvió desde el sur, pasó junto al enorme hotel Palmer House y llegó al teatro McVicker, al otro lado de un callejón estrecho. «Las contraventanas de hierro del lado del callejón, deformadas por el fuego, se salieron de su sitio». El Tribune está perdido. Sin la estación de bombeo, nada puede frenar lo que viene.
+
+== caption tribune @f7e9c49f
+Impresores y empleados salen del Tribune con los brazos llenos de papeles y se alejan deprisa por Dearborn Street. Unos hombres permanecen en la esquina de enfrente, ya quemada.
+
+== stop state-street @62468d30
+Las ocho, en State y Washington. Esta tienda de mármol blanco de Massachusetts pertenece a Potter Palmer, el empresario que construyó el hotel Palmer House unas cuadras al sur. Por 52 000 dólares al año la alquila a Field, Leiter y Compañía, importadores de tejidos. Con las primeras luces del día, los propios empleados «rociaban aquella mole de mármol puro y hierro con agua de sus propias bombas». Ahora los chorros «habían dejado de correr» porque la estación de bombeo ha fallado. Los hombres llevan la mercancía de la planta baja a las carretas que esperan afuera. El fuego ataca «desde el norte y por detrás, desde el este, y el edificio pronto cedió». Más al sur, en State Street, el Palmer House ya está en ruinas. En el North Side el fuego avanza desde las dos y media sin que nada lo detenga.
+
+== caption state-street @4752741e
+Las carretas esperan junto a la acera mientras unos hombres sacan rollos de tela de la tienda. Los carruajes de los clientes y los cargadores se llevan la mercancía a toda prisa por State Street.
+
+== stop harrison-street @6e983a7b
+Las diez de la mañana del lunes, en Harrison Street, al este de State. Desde las siete el incendio ha avanzado hacia el sur por State Street y Wabash Avenue hasta Congress Street. «Solo había dos bombas en ese sector de la ciudad y nada podían hacer por falta de agua». Así que en la acera norte de Harrison se prepara una línea de defensa con pólvora. Una carreta de caja cuadrada ha traído «varios cientos de libras de pólvora». La casa de madera de la esquina de State «quedó arrasada por dos cargas de pólvora» y la casa doble de ladrillo de al lado «corrió la misma suerte». Ahora arde la pequeña casa de madera junto a la iglesia metodista de Wabash Avenue y han colocado los barriles contra la pared. Desde Michigan Avenue, Horace White oyó las «fuertes detonaciones». Dijo que «a todos nos devolvieron el ánimo», aunque «bien podía caerles una lluvia de ladrillos sobre la cabeza». Este es «el verdadero punto de inflexión del desastre».
+
+== caption harrison-street @acb4305b
+Dos hombres se agachan junto a los barriles apoyados contra la casa de madera en llamas y vuelven corriendo. Se llevan la carreta de la pólvora, la multitud retrocede y la casa salta por los aires. La iglesia de atrás sigue en pie. Dos bombas están paradas, sin agua.
+
+== stop ogden-house @b22eac18
+Mediodía del lunes, en el North Side, frente a la casa de Mahlon D. Ogden, hermano de William B. Ogden, primer alcalde de Chicago. Es de madera y sigue en pie. Delante está Washington Park, que durante la noche se llenó de refugiados y muebles hasta que el fuego arrasó el parque y consumió «los muebles acumulados de cincuenta familias». Los hombres que estaban dentro de la casa la defendieron. Arrancaron las alfombras, cubrieron con ellas las paredes y las mantuvieron empapadas. Cuando dejó de salir agua del hidrante, «se usaron varios barriles de sidra para empapar las alfombras». A su alrededor ya no queda «más que este edificio solitario en una extensión de 2600 acres». Una milla al norte el fuego se acerca a San Miguel, la gran iglesia de ladrillo de la parroquia alemana. Su campanario arderá. Los vecinos del North Side huyen hacia el lago y el antiguo cementerio.
+
+== caption ogden-house @0037ae25
+Los hombres que salvaron la casa la contemplan desde el parque quemado. Una familia rebusca entre lo que queda de sus muebles.
+
+== stop old-cemetery @eb0f33fd
+Cae la noche del lunes en el antiguo cementerio municipal, en el extremo sur de Lincoln Park. «Al anochecer del lunes debía de haber por lo menos treinta mil hombres, mujeres y niños apiñados en este recinto fantasmal». No todos llegaron hasta aquí. Esa noche, en la playa, «atrapados entre el muelle y el depósito de madera, había muchos fugitivos, hombres, mujeres y niños. Se sabe que muchos murieron y se teme que su número sea muy elevado». «La ropa de las mujeres se prendía una y otra vez». En las calles pobres del oeste, «aquí y allá se hundían las aceras y todos los que estaban encima caían a los sótanos». Aquí los sobrevivientes están «cegados por el humo, debilitados por el hambre y ahogados de sed». Nadie sabe dónde se detendrá el fuego.
+
+== caption old-cemetery @4ab1b5fa
+Las familias se sientan entre las tumbas antiguas con sus bultos y sillas. Miran hacia el sur, hacia el resplandor. Otros siguen llegando de las calles en llamas.
+
+== leg 0 @24e2a630
+Al noreste, cruzando Taylor Street entre las casitas de madera, por donde el viento lleva el fuego.
+
+== note 0 @61dcfc9b
+Al noreste desde el establo, en la dirección del viento. Este tramo se recorre al instante.
+
+== leg 1 @db2b8e04
+Cruzamos el brazo sur del río mientras caen tizones en el South Side.
+
+== note 1 @3fbb3458
+Cruzamos el brazo sur hasta Jackson Street. Este tramo se recorre al instante.
+
+== leg 2 @64f2b674
+Dos horas después seguimos al norte y al este, entre el resplandor de la fábrica de gas, hacia el corazón de la ciudad.
+
+== note 2 @7d67793d
+Al norte por el distrito comercial, hasta la plaza del Palacio de Justicia. Este tramo se recorre al instante.
+
+== leg 3 @be27e04a
+Cruzamos la plaza hasta la esquina de Clark y Randolph.
+
+== leg 4 @2d3f9d34
+Al este por Randolph y luego hacia el sur hasta Washington Street, siguiendo el giro del incendio.
+
+== leg 5 @6b840951
+Cruzamos el cauce principal del río, donde el puente de State Street arde en algunos puntos.
+
+== note 5 @be8d77a0
+Al norte por el puente de State Street sobre el cauce principal del río. Este tramo se recorre al instante.
+
+== leg 6 @eadfbcfe
+Al noreste por el North Side hasta la orilla del lago, a la altura de Chicago Avenue.
+
+== note 6 @aa1d7519
+Media milla al noreste hasta la orilla del lago. Este tramo se recorre al instante.
+
+== leg 7 @5f2abaff
+Al sur por la orilla del lago hasta el final de Erie Street, mientras amanece sobre el agua.
+
+== note 7 @d44e8a62
+Horas después seguimos al sur por la orilla del lago hasta el final de Erie Street. Este tramo se recorre al instante.
+
+== leg 8 @410b9e15
+Volvemos a cruzar el río hacia el South Side. El sol ya se alza detrás del humo.
+
+== note 8 @92ceb3a7
+Volvemos a cruzar el río hacia el South Side. Este tramo se recorre al instante.
+
+== leg 9 @455888b1
+Al este por Madison y luego al norte por State Street hasta Washington.
+
+== leg 10 @da01804f
+Dos horas después seguimos hacia el sur por State Street hasta donde el fuego ha llegado a Congress Street.
+
+== note 10 @89304092
+Dos horas después seguimos al sur por State Street hasta Harrison Street. Este tramo se recorre al instante.
+
+== leg 11 @5d1b3b5b
+Cruzamos de nuevo el río hacia el North Side, donde el fuego lleva toda la mañana avanzando hacia el norte.
+
+== note 11 @0675258c
+Cruzamos de nuevo el río hacia el North Side. Este tramo se recorre al instante.
+
+== leg 12 @7493f01c
+Al norte con la multitud, hacia el antiguo cementerio en el límite de Lincoln Park.
+
+== note 12 @bfc7fab0
+Al norte con la multitud hasta Lincoln Park. Este tramo se recorre al instante.
+
+== ending the-rain @8e1a9c99
+Noche del lunes 9 de octubre de 1871. Hacia las diez y media el incendio llega al extremo norte de Lincoln Park y quema la casa del doctor John H. Foster en Fullerton Avenue, «justo veinticinco horas después de iniciarse el incendio y a unas cuatro millas de su punto de origen». Allí por fin «agotó sus fuerzas». Luego, «hacia las once de la noche del lunes, el cielo, como si lamentara lo que había hecho el fuego, descargó una lluvia torrencial». En la pradera los refugiados la soportan de pie, «hambrientos, fatigados, con el cuerpo exhausto y el ánimo desfallecido». Esa semana Sheahan y Upton temían que «muchos cientos hubieran perecido» en la huida y que el número de muertos, «familias enteras», «nunca se llegara a saber». El recuento posterior registró 2124 acres quemados, 17 450 edificios destruidos y 98 500 personas sin hogar. Entre los afectados, «más de 250 pagaron la última deuda con la naturaleza». La primera proclama del alcalde terminaba así. «Se cree que el incendio ha agotado sus fuerzas y que pronto todo irá bien».
+
+== keepsake title @5948f1b1
+Proclama del alcalde Mason, octubre de 1871
+
+== keepsake text @6df96cfa
+«Se mantendrá el orden público». La primera proclama del alcalde después del incendio, tal como la publicaron Sheahan y Upton ese otoño.

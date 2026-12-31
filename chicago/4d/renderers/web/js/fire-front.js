@@ -81,7 +81,14 @@ const COLUMN_NORMAL_V = /* glsl */`
   cP += cSide * (aSide * cW * 0.5 + (aLayer > 0.5 ? 0.12 * cW : 0.0)) + cFace * (aLayer > 0.5 ? 0.2 : -0.1) * cW;
   // Lit as a round column is: the sun and the fire pick out one side.
   vec3 objectNormal = normalize(cSide * aSide * 0.8 + cFace * 0.6);
-  vCol = vec4(aSide, cT, cT * iDim.x, cW);
+  // T-4631 ("smoke is thin leaning ribbons, and from the air it reads as flat streaks"): how many
+  // billows up the column this point is. A billow is about half the column wide and the column
+  // widens as it climbs, so the count is the height over the width summed up the column (for a
+  // width growing evenly, a logarithm), not the height here over the width here: that ran the
+  // noise slow where the column is widest and drew its upper half out in streaks.
+  float cW0 = max(iDim.y, 1.0), cW1 = max(iDim.z, cW0 + 1.0), cWt = mix(cW0, cW1, pow(cT, 0.8));
+  float cBill = iDim.x / (0.55 * (cW1 - cW0)) * log(cWt / cW0);
+  vCol = vec4(aSide, cT, cBill, cW);
   vLook = vec4(iLook.xy, iLook.z + aLayer * 3.7, iLook.w);
 `;
 const COLUMN_FRAG = /* glsl */`
@@ -90,9 +97,8 @@ const COLUMN_FRAG = /* glsl */`
     // A billow is about half the column wide, and swells as the column widens; the noise is
     // scrolled up through it in billows a second (never metres over a width that changes along
     // the column: that shears the billows into streaks), so they rise faster as they grow.
-    float bill = W * 0.55;
     float sd = fract(vLook.z * 0.137) * 19.0;
-    vec3 q = vec3(u * 1.15 + sd, vCol.z / bill - mod(uTime, 300.0) * 0.16, sd * 0.7 + uTime * 0.02);
+    vec3 q = vec3(u * 1.15 + sd, vCol.z - mod(uTime, 300.0) * 0.16, sd * 0.7 + uTime * 0.02);
     float n = ffbm(q);
     float n2 = fnoise(q * 2.6 + vec3(3.1, 0.0, 1.7));
     // Its edge worn by the billows, never a line; its foot rising out of the fire, its top
@@ -157,7 +163,7 @@ export function createSmokeColumns(parent, { tier = 'full', budget: given = null
       .replace('#include <map_fragment>', `#include <map_fragment>\nfloat colGlow = 0.0;\n${COLUMN_FRAG}`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(1.0, 0.33, 0.07) * colGlow * 0.8 * uGain;');
   };
-  mat.customProgramCacheKey = () => `fire_front_column_v1_${budget.octaves}`;
+  mat.customProgramCacheKey = () => `fire_front_column_v2_${budget.octaves}`;
   const mesh = new THREE.Mesh(geo, mat);
   mesh.frustumCulled = false; mesh.renderOrder = 5; mesh.castShadow = false; mesh.receiveShadow = false; mesh.name = 'fire-front:columns';
   group.add(mesh);

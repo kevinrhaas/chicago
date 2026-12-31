@@ -16,3 +16,13 @@ At x ≈ 330 in a 1,500-pixel-wide rendering of leaf 58, the terrace edge is nea
 The court illustration guides the panel widths, door proportions and shading at the arches. The exact colors, placement around the bends, pier and jamb sizes, soffit profiles, glass and hardware remain estimates. The flag brackets project beyond the shield faces. The shields remain unlettered. The arches use a shaded recess with an opaque back. The sources leave their interiors and access unresolved.
 
 Run `node tools/test_states_views_1933.mjs` and `node tools/test_fair_flags_1933.mjs` in `chicago/4d`. The first checks six court faces, both arches, the terrace and doorway depths, paired glass, raised brackets and paint divisions in Full and Light. The second checks the animated cloth and attachments.
+
+## The names and the outer walls (T-4601)
+
+Leaf 58 letters a name on the terrace front below each bay. Enlarged, the left wing reads OKLAHOMA, NEW YORK, IOWA, WASHINGTON, OHIO, a name behind a cypress, ending DAKOTA, and GEORGIA; the right wing, from the near end, MISSISSIPPI, a name beginning NEW, probably NORTH CAROLINA, and one not certain. The [guide, pp. 89–91](https://archive.org/details/officialguideboo00centu/page/n98/mode/1up) and p. 212 walk the same wing in the same order: Wisconsin, Puerto Rico, Illinois, New York, Iowa, Washington, Ohio, North Dakota, Georgia, California, Indiana, Minnesota, Texas, Missouri, South Dakota, Arkansas, West Virginia, Mississippi, Michigan, Colorado, Florida. The painted fields already followed the drawing, so OHIO falls under the red, white and blue chevron and GEORGIA under the red and white stripe. Oklahoma is in the drawing but not in the guide, so its bay stays plain.
+
+The lettered front now hangs at the edge of the walk, 1.32 m out on the north wing and 2.28 m on the south. No picture shows the outer walls on the north, east and south. They borrow the lagoon wall of leaf 59: a blue portal under a gilt eagle, tinted fields and a white rail (L-1933-states-portals-4601, L-1933-states-names-4601).
+
+| View | East | North | Bearing | Pitch up |
+| --- | ---: | ---: | ---: | ---: |
+| The north wing and its names | 2424 | −2745 | 45° | 8° |

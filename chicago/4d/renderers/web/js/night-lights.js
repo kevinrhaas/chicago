@@ -22,6 +22,7 @@
 import * as THREE from 'three';
 import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { captureHooks, registerPatch } from './batch-material.js';
+import { structureFrameGLSL } from './compact-attributes.js';
 import { onDaylight, minutesOf } from './time-of-day.js';
 
 export const WINDOW_PATCH = 'night-windows-v3';
@@ -52,6 +53,7 @@ const WIN = {
   uWinColor: { value: new THREE.Color(1.0, 0.55, 0.22) },
   uWinIntensity: { value: 1.0 },
   uWinTime: { value: 0 },
+  uWinCandle: { value: false },
 };
 
 /** The scene's window table, set by createNightLights (null = no glow anywhere). */
@@ -93,6 +95,7 @@ onDaylight(({ grade, sunTime }) => {
 
 const WINDOW_VERT_DECL = /* glsl */`
 flat varying float vChiWinId;
+varying vec2 vChiWinWall;
 float chiWinHashOf( vec2 p ) {
   ivec2 c = ivec2( floor( p * 4.0 ) ) + ${WIN_HASH_OFFSET};
   uint h = ( uint( c.x ) * 0x8da6b343u ) ^ ( uint( c.y ) * 0xd8163841u );
@@ -115,14 +118,20 @@ const WINDOW_VERT = /* glsl */`
 #else
   vChiWinId = chiWinHashOf( modelMatrix[3].xz );
 #endif
+  // T-4802. Resolve the compact vertices to metres in the house's own
+  // frame. Project along each upright wall, including when the house turns.
+  ${structureFrameGLSL('chiWinLocal')}
+  vChiWinWall = vec2(dot(chiWinLocal.xz, vec2(normal.z, -normal.x)), chiWinLocal.y);
 `;
 const WINDOW_FRAG_DECL = /* glsl */`
 flat varying float vChiWinId;
+varying vec2 vChiWinWall;
 uniform float uWinGlow;
 uniform float uWinShare;
 uniform vec3 uWinColor;
 uniform float uWinIntensity;
 uniform float uWinTime;
+uniform bool uWinCandle;
 `;
 const WINDOW_FRAG = /* glsl */`
   if ( uWinGlow > 0.0 ) {
@@ -132,7 +141,25 @@ const WINDOW_FRAG = /* glsl */`
       float chiF = 0.86 + 0.08 * sin( uWinTime * 2.3 + chiH * 40.0 )
         + 0.06 * sin( uWinTime * 5.1 + chiH * 91.0 );
       float chiWarm = 0.8 + 0.4 * fract( chiH * 7.31 ); // winWarmth
-      totalEmissiveRadiance += uWinColor * ( uWinIntensity * uWinGlow * chiF * chiWarm );
+      vec3 chiLamp = uWinColor;
+      if (uWinCandle) {
+        // An estimated pool of light at table height, seen a little behind
+        // the sash. Moving past the glass shifts the pool behind the bars.
+        // The low glow of the room continues between pools. Fade back to
+        // the whole-house glow as the window recedes.
+        vec3 eye = normalize(vViewPosition);
+        vec3 up = viewMatrix[1].xyz;
+        vec2 sight = vec2(dot(eye, cross(up, normal)), dot(eye, up));
+        vec2 wall = vChiWinWall - 0.32 * sight / max(0.4, dot(eye, normal));
+        vec2 spacing = vec2(3.15, 2.65);
+        vec2 centre = vec2(fract(chiH * 3.17) * spacing.x, 1.16);
+        vec2 d = mod(wall - centre + spacing * 0.5, spacing) - spacing * 0.5;
+        d *= vec2(2.4, 3.25);
+        float pool = 1.0 / (1.0 + dot(d, d));
+        float nearK = 1.0 - smoothstep(10.0, 33.0, length(vViewPosition));
+        chiLamp *= mix(vec3(1.0), vec3(0.32, 0.20, 0.14) + pool * vec3(1.88, 2.07, 2.36), nearK);
+      }
+      totalEmissiveRadiance += chiLamp * ( uWinIntensity * uWinGlow * chiF * chiWarm );
     }
   }
 `;
@@ -219,6 +246,7 @@ export async function createNightLights({ dataBase, sceneId, terrain, anchor = (
     problems.push(`night lights: ${err?.message || err}`);
   }
   windowTable = data?.windows ?? null;
+  WIN.uWinCandle.value = String(sceneId) === '1812' || String(sceneId) === '1835';
   if (windowTable) {
     WIN.uWinColor.value.setRGB(...windowTable.colour_linear, THREE.LinearSRGBColorSpace);
     WIN.uWinIntensity.value = Number(windowTable.intensity) || 1;

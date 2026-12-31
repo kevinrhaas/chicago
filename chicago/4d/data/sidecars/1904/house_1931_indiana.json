@@ -63,7 +63,61 @@
     "sources": [
       "sanborn_1911_chicago_v3_sheet_27"
     ],
-    "note": "The main body: the largest rectangle that fits inside the traced main part (u toward the street, v along the front), widened to 5.5 m along the front because the fitted strip was narrower than any house of the avenue (T-2690). The building's other rectangles are in draft_plan."
+    "note": "The main body: the largest rectangle that fits inside the traced main part (u toward the street, v along the front), widened to 5.5 m along the front because the fitted strip was narrower than any house of the avenue (T-2690). The building's other rectangles are in draft_plan.",
+    "additional_polygons": [
+      {
+        "id": "r2",
+        "polygon": [
+          [
+            3.5,
+            -6.0
+          ],
+          [
+            20.0,
+            -6.0
+          ],
+          [
+            20.0,
+            -3.25
+          ],
+          [
+            3.5,
+            -3.25
+          ]
+        ],
+        "confidence": "inferred",
+        "sources": [
+          "sanborn_1911_chicago_v3_sheet_27"
+        ],
+        "note": "Closed range in the draft plan. s27wfp-indiana_1931-b1 p1 (range, brick), rectangle 1 of that part; the part's rectangles cover 65% of its fill; it stands clear of the house and is narrower than a house, so it stands one storey (T-3388)"
+      },
+      {
+        "id": "r3",
+        "polygon": [
+          [
+            -0.25,
+            -7.75
+          ],
+          [
+            11.5,
+            -7.75
+          ],
+          [
+            11.5,
+            -6.0
+          ],
+          [
+            -0.25,
+            -6.0
+          ]
+        ],
+        "confidence": "inferred",
+        "sources": [
+          "sanborn_1911_chicago_v3_sheet_27"
+        ],
+        "note": "Closed range in the draft plan. s27wfp-indiana_1931-b1 p1 (range, brick), rectangle 2 of that part; the part's rectangles cover 65% of its fill"
+      }
+    ]
   },
   "attributes": {
     "stories": {

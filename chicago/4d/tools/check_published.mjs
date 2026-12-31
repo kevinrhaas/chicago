@@ -62,6 +62,7 @@ const COPIES = [
   ['data/modern/', 'data/modern/'],
   // T-3674: the on-site tour, fetched when Window mode starts in 1904.
   ['data/onsite/', 'data/onsite/'],
+  ['data/lips/', 'data/lips/'], // T-4301
   ['data/comparisons/glessner/', 'data/comparisons/glessner/'],
   ['data/liberties.json', 'data/liberties.json'],
   // Written into the tree by tools/compile_pictures.py just before the copy (T-2389).
@@ -278,6 +279,12 @@ const TRANSFORMED = [
         + 'it lists, each pack holds its own door, the index carries each pack\'s id, and sw.js is its source '
         + '(or the killed form exactly when the switch is thrown); --self-test holds which files go in which '
         + 'year\'s pack and the update diff the page downloads by.' },
+  { re: /^data\/hosted-assets\.json$/,
+    what: 'tools/hosted_assets.mjs --publish (T-4640, run by publish.sh) writes which published models the '
+        + 'media host serves, each by its SHA-256 and size, from tools/hosted-assets.json and the mirror',
+    gate: 'hosted_assets.mjs --check (check.sh) rebuilds the catalogue from the stamp and the mirror and '
+        + 'compares it byte for byte, so a model is listed only when the mirror\'s bytes are the stamped ones '
+        + 'and its fallback ships; chicago-4d-hosted-assets.yml reads each object back from the public address.' },
   { re: /^build\.json$/,
     what: 'publish.sh writes it each run from the same BUILD_VERSION and BUILD_CT as the visible stamp',
     gate: 'tools/test_dev_preview.mjs reads it. Until 2026-08-15 it was written ONCE by hand and never '
@@ -433,6 +440,32 @@ const TRANSFORMED = [
       return photoFaceSheetProof.problems.length ? photoFaceSheetProof.problems.join('; ') : null;
     } },
   // T-3463: the browser fixture's readings and the dress recipes are not shipped (publish.sh).
+  // T-4807: check the index, the grouped delivery and every independent
+  // fallback file. No identity, source field or order may change in transit.
+  { re: /^data\/humans\/instances\/1812\/(?:index\.json|boot-[a-f0-9]{16}\.bin)$/,
+    what: 'publish.sh adds one content-addressed gzip of the 1812 records to their index',
+    gate: 'compare the index and every inflated row with source, retain all original files',
+    verify: (rel) => {
+      const dir = path.dirname(rel);
+      const read = (root, name) => JSON.parse(readFileSync(path.join(root, dir, name), 'utf8'));
+      const { grouped, ...index } = read(SITE, 'index.json');
+      if (!/^boot-[a-f0-9]{16}\.bin$/.test(grouped) || !isDeepStrictEqual(index, read(REPO, 'index.json')))
+        return rel + ': index must contain exactly the source plus its group reference';
+      if (rel.endsWith('.bin')) return path.basename(rel) === grouped ? null : rel + ': unlisted group';
+      const file = path.join(SITE, dir, grouped);
+      if (!existsSync(file)) return rel + ': missing instance group';
+      const packed = readFileSync(file);
+      const tag = createHash('sha256').update(packed).digest('hex').slice(0, 16);
+      if (grouped !== `boot-${tag}.bin`) return rel + ': instance group filename differs from content';
+      const rows = JSON.parse(gunzipSync(packed));
+      if (!Array.isArray(rows) || rows.length !== index.instances.length) return rel + ': wrong group length';
+      for (const [i, id] of index.instances.entries()) {
+        if (!/^hi_[a-z0-9_]+$/.test(id) || rows[i]?.id !== id || rows[i].scene !== '1812'
+            || !isDeepStrictEqual(rows[i], read(REPO, id + '.json'))
+            || !existsSync(path.join(SITE, dir, id + '.json'))) return rel + ': missing or altered instance ' + id;
+      }
+      return null;
+    } },
   { re: /^data\/humans\/.+\.json$/,
     what: 'T-3548: human runtime JSON ships without indentation; authoring-only variation inputs remain outside the mirror',
     gate: 'Every parsed field equals its source, including all portraits, ages, dress, identities and daily schedules',
@@ -520,6 +553,27 @@ if (existsSync(path.join(REPO, 'assets/humans/web/photo_faces'))) {
       if (existsSync(path.join(SITE, rel)) !== required)
         problems.push(rel + (required ? ': missing visitor catalogue' : ': authoring file in published mirror'));
     }
+    // T-4296: the pictures follow the same rule. A page the runtime table names, the crowd sheet,
+    // the creator's thumbnails, a stand-in's reference and a close-up are what a visitor's page
+    // asks for; a source portrait, a half-size face page and an isolated hair page are the bake's
+    // own and stay in the repository (publish.sh). Membership is checked both ways, so neither
+    // an over-broad prune nor a returning workshop picture passes.
+    const from = path.join(REPO, 'assets/humans/web/photo_faces', library);
+    const to = path.join(SITE, 'data/humans/web/photo_faces', library);
+    const runtimeFile = path.join(from, 'runtime.json');
+    const runtime = existsSync(runtimeFile) ? JSON.parse(readFileSync(runtimeFile, 'utf8')) : null;
+    const asked = new Set([runtime?.textures?.light?.file,
+      ...(runtime?.pages ?? []).flatMap((page) => Object.values(page.textures ?? {}).map((t) => t.file))].filter(Boolean));
+    const workshop = /_source\.jpg$|^page_\d+_face_light\.jpg$|^page_\d+_hair_(?:full|light)\.png$/;
+    for (const file of existsSync(from) ? readdirSync(from) : []) {
+      const rel = 'data/humans/web/photo_faces/' + library + '/' + file;
+      const there = existsSync(path.join(to, file));
+      if (asked.has(file) || file === 'thumbs.jpg' || /_reference\.jpg$/.test(file)) {
+        if (!there) problems.push(rel + ': a picture the walk asks for is missing from the published mirror');
+      } else if (workshop.test(file) && there) problems.push(rel + ': workshop picture in published mirror');
+    }
+    for (const file of asked) if (workshop.test(file))
+      problems.push('data/humans/web/photo_faces/' + library + '/' + file + ': the runtime table names a picture publish.sh leaves out');
   }
 }
 if (existsSync(path.join(REPO,'tools/audio-hosting.json')) && !existsSync(path.join(SITE,'walk/audio/catalog.json')))
@@ -610,6 +664,9 @@ if (existsSync(transportPolicyFile)) {
 
 // The driven layer fetches these at runtime. Checking only existing mirror
 // files would let an entirely omitted data family pass (and the app fetch 404).
+const townIndex = 'data/humans/instances/1812/index.json';
+if (existsSync(path.join(REPO, townIndex)) && !existsSync(path.join(SITE, townIndex)))
+  problems.push(townIndex + ' is missing from the published mirror');
 const workConfig = 'data/humans/work_1812.json';
 if (existsSync(path.join(REPO, workConfig))) {
   const work = JSON.parse(readFileSync(path.join(REPO, workConfig), 'utf8'));

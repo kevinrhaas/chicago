@@ -93,20 +93,22 @@ def buildings():
         source_ids=[FOOTPRINTS, "nrhp_quinn_chapel_1979", "commons_quinn_chapel_2013"],
         note="Chicago's oldest Black congregation, founded in 1844 and a station of the Underground "
         "Railroad, built this rusticated stone church at 24th and Wabash in 1891–92 to Henry F. "
-        "Starbuck's design. It has hardly changed since. Wall and tower heights are estimated.",
-        parts=[part(rect(1029.8, -4198.9, 1057.5, -4176.1), 10.5, "#a8a291", "#3b3e43"),
-               part(rect(1021.8, -4183.6, 1029.8, -4176.1), 10.5, "#a8a291", "#3b3e43"),
-               part(rect(1023.0, -4198.9, 1029.8, -4183.6), 10.5, "#a8a291", "#3b3e43")])
+        "Starbuck's design. It has hardly changed since. Heights are read from photographs; the south and "
+        "east sides are estimated.",
+        parts=[part(rect(1029.8, -4198.9, 1057.5, -4176.1), 12.3, "#9d9586", "#3b3e43"),
+               part(rect(1021.8, -4183.6, 1029.8, -4176.1), 26.3, "#9d9586", "#3b3e43"),
+               part(rect(1023.0, -4198.9, 1029.8, -4183.6), 20.1, "#9d9586", "#3b3e43")])
     olivet = dict(
-        id="olivet_baptist_1933", custom=custom, confidence="inferred",
+        id="olivet_baptist_1933", custom=custom, confidence="attested",
         label="Olivet Baptist Church",
-        source_ids=[FOOTPRINTS, "negro_in_chicago_1922_olivet", "preservation_chicago_olivet"],
+        source_ids=[FOOTPRINTS, "negro_in_chicago_1922_olivet", "preservation_chicago_olivet", "olivet_corner_1942"],
         note="Built in 1874–76 as First Baptist Church and bought by Olivet in 1918, when it was the "
-        "largest Black congregation in Chicago. Its faceted steeple, about 160 feet high, is shown "
-        "as in the 1922 photograph; when it came down is not known. Other heights are estimated.",
-        parts=[part(rect(1715.0, -5419.2, 1755.6, -5387.2), 13.0, "#9b9480", "#3d3f44"),
-               part(rect(1706.6, -5395.0, 1715.0, -5386.4), 13.0, "#9b9480", "#3d3f44"),
-               part(rect(1706.6, -5419.2, 1715.0, -5395.0), 13.0, "#9b9480", "#3d3f44")])
+        "largest Black congregation in Chicago. Rock-faced Joliet limestone with sandstone trim. The steeple, "
+        "about 160 feet high, still stood in a photograph of May 1942. Other heights are read from "
+        "photographs; the south and east sides are estimated.",
+        parts=[part(rect(1715.0, -5419.2, 1755.6, -5387.2), 12.8, "#aba08a", "#3d3f44"),
+               part(rect(1706.6, -5395.0, 1715.0, -5386.4), 20.7, "#aba08a", "#3d3f44"),
+               part(rect(1706.6, -5419.2, 1715.0, -5395.0), 15.0, "#aba08a", "#3d3f44")])
     victory = dict(
         id="victory_monument_1933", custom=custom, confidence="inferred",
         label="Victory Monument",
@@ -202,13 +204,13 @@ def reese():
     main = dict(
         id="michael_reese_hospital_1933", custom=custom, confidence="inferred",
         label="Michael Reese Hospital",
-        source_ids=[REESE_1911, REESE_1950],
+        source_ids=[REESE_1911, REESE_1950, "loc_teich_michael_reese_1950"],
         note="Michael Reese Hospital was opened in 1881 at 29th Street and Groveland (later Ellis) Avenue "
         "with money left by the real-estate man Michael Reese, for patients of every creed. Its main building, "
         "put up in 1905–07 to designs by Richard E. Schmidt, was a long fireproof block of brick and tile, six "
         "storeys with sun rooms on the roof, its wings fanning out from a central spine. Plan and storeys from "
-        "the 1911 and 1950 insurance maps; no photograph was reached, so the fronts and colours are estimated.",
-        parts=[traced(S1911, main_px, 6, 26.0, "#9b6a52")])
+        "the 1911 and 1950 insurance maps; its fronts follow a Curt Teich postcard of about 1950, and the brick's colour is estimated.",
+        parts=[traced(S1911, main_px, 6, 26.0, "#a3856a")])
     surgical = dict(
         id="reese_surgical_building_1933", custom=custom, confidence="inferred",
         label="Michael Reese Hospital, Surgical Building",
@@ -264,12 +266,12 @@ def reese():
     sarah = dict(
         id="sarah_morris_hospital_1933", custom=custom, confidence="inferred",
         label="Sarah Morris Hospital for Children",
-        source_ids=[REESE_1911, REESE_1950],
+        source_ids=[REESE_1911, REESE_1950, "hektoen_sarah_morris_hospital"],
         note="The children's hospital of Michael Reese, given by the family of the meat packer Nelson Morris "
         "and built in 1911 across 29th Street: five storeys of fireproof reinforced concrete with tile walls, "
         "with a clinical lecture hall behind. Plan and storeys from the 1911 and 1950 insurance maps; the "
-        "fronts are estimated.",
-        parts=[traced(S1950, [(3156, 5771), (3689, 5771), (3689, 6033), (3589, 6056), (3622, 6367), (3178, 6460)], 5, 21.0, "#ab7a5d"),
+        "fronts and iron balconies follow a photograph taken soon after it opened. Its corner door is set beside the corner.",
+        parts=[traced(S1950, [(3156, 5771), (3689, 5771), (3689, 6033), (3589, 6056), (3622, 6367), (3178, 6460)], 5, 21.0, "#b5917a"),
                traced(S1950, [(3689, 6033), (3900, 6011), (3911, 6322), (3622, 6367), (3589, 6056)], 2, 8.5, "#a5735a")])
     meyer = dict(
         id="meyer_house_1933", custom=custom, confidence="inferred",
@@ -288,7 +290,10 @@ def install(context):
     south = next(d for d in context["fair_districts"] if d["district"] == "south")
     south["buildings"].extend(sites)
     context["source_ids"] = sorted(set(context["source_ids"]).union(*(s["source_ids"] for s in sites)))
-    return unary_union([unary_union([Polygon(p["pts"]) for p in s["parts"]]).buffer(3) for s in sites])
+    # T-4623: Michael Reese's entrance court, open to the corner of 29th and Ellis in its postcard.
+    front = next(s for s in sites if s["id"] == "michael_reese_hospital_1933")["parts"][0]["pts"]
+    court = Polygon([front[0], [1886.0, -4950.0], [1890.0, -4958.0], front[7]])
+    return unary_union([court, *(unary_union([Polygon(p["pts"]) for p in s["parts"]]).buffer(3) for s in sites)])
 
 
 if __name__ == "__main__":

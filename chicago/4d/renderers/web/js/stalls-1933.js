@@ -1,5 +1,6 @@
 // Sanborn image 3, games and stalls from the bus station to the Lincoln
 // Group. See STALLS.md for the Florida Show and stockade kiosk comparisons.
+import { gameBays1933 } from './game-stations-1933.js';
 import { facadeFrame } from './exhibition-facades-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
 
@@ -101,7 +102,7 @@ export function drawStalls(record,datum,bottom,api) {
     for (const s of [-1,1]) {
       const height=s>0?4.26:4.58;
       const trunk=t=>s>0?w-1.36-.78*t+.09*Math.sin(t*3.14):.165-1.33*t*t;
-      const sides=light?6:9, rings=light?14:28;
+      const sides=light?8:10, rings=light?14:28;   // T-4572: was 6 and 9 sides
       const stem=(t,j,lip)=>{
         const a=j*2*Math.PI/sides;
         const r=.124-.048*t+.035*(1-t)**12+.041*t**8+lip;
@@ -285,7 +286,10 @@ export function drawStalls(record,datum,bottom,api) {
   // stock are illustrative. No tenant has been identified for a lane.
   function gameDisplay(f,mid,step,kind,offset) {
     const {xy,panel}=f;
-    const left=mid-step*.414,right=mid+step*.414;
+    const shelfL=mid-step*.414,shelfR=mid+step*.414;
+    // Narrow the playing surfaces between the posts. Leave at least
+    // 33 cm to the left for a 29 by 20 cm package on the counter.
+    const left=mid-step*.37,right=mid+step*.37;
     function block(a,b,front,back,lo,hi,tint,top=tint) {
       panel(a,b,lo,hi,tint,front);
       strip(xy(a,back),xy(a,front),y(lo),y(hi),wood);
@@ -293,6 +297,8 @@ export function drawStalls(record,datum,bottom,api) {
       slab([xy(a,front),xy(b,front),xy(b,back),xy(a,back)],y(hi),top);
     }
     function hoop(x,z,r,color) {
+      // Once the wall recedes, each ring needs a strap to the header.
+      block(x-.014,x+.014,-.36,-.382,z+r-.028,2.62,wood);
       const n=light?8:14;
       const point=(j,size)=>{
         const a=2*Math.PI*j/n;
@@ -303,11 +309,41 @@ export function drawStalls(record,datum,bottom,api) {
         point(j,r-.042); point(j+1,r); point(j+1,r-.042);
       }
     }
+    // T-4665. A rear stock shelf, reachable across the aisle. Hang the
+    // display shelf from the header so the seller can reach it from behind.
+    block(shelfL,shelfR,-1.425,-1.68,1.2,1.26,wood,sill);
+    for (let i=0;i<4;i++) {
+      const x=shelfL+.21+i*.50;
+      block(x-.17,x+.17,-1.475,-1.66,1.26,i===offset%4?1.53:1.44,
+        i%2 ? '#bf9565':'#c4a77c',ivory);
+    }
+    // T-4667. Leave a clear hatch between the two suspended prize
+    // shelves so a player can see the operator and the operator can see out.
+    const hatchL=mid-1.06, hatchR=mid-.09;
+    for (const x of [shelfL+.05,hatchL-.025,hatchR+.025,shelfR-.05])
+      block(x-.018,x+.018,-.334,-.37,1.63,2.62,wood);
+
+    // Keep the outer sill clear for handing out a prize.
+    // Opposite it, a small lipped change tray. No price is documented.
+    const c=right+.22;
+    block(c-.091,c+.091,.158,-.078,1,1.018,wood,dark);
+    for (const x of [c-.086,c+.086])
+      block(x-.005,x+.005,.158,-.078,1.018,1.039,gold);
+    if(!light) {
+      for(const d of [.158,-.068])block(c-.081,c+.081,d,d-.01,1.018,1.039,gold);
+      // A single plain coin, without a denomination.
+      const disk=Array.from({length:10},(_,j)=>{
+        const a=j*Math.PI/5;
+        return xy(c+.014*Math.cos(a),.043+.014*Math.sin(a));
+      });
+      slab(disk,y(1.021),'#e0dfcc');
+    }
     // A high shelf for prizes behind the counter. Split the bundles
     // into individual parcels with a contrasting paper band.
-    block(left,right,-.21,-.48,1.57,1.63,wood,ivory);
-    for(let i=0;i<6;i++) {
-      const x=mid+(i-2.5)*.416;
+    block(shelfL,hatchL,-.21,-.48,1.57,1.63,wood,ivory);
+    block(hatchR,shelfR,-.21,-.48,1.57,1.63,wood,ivory);
+    for(const i of [0,3,4,5]) {
+      const x=i===0 ? (shelfL+hatchL)/2 : mid+(i-2.5)*.416;
       const col=[red,blue,gold,'#779061'][(offset+i)%4];
       const h=1.76+((offset+i)%3)*.049;
       block(x-.145,x+.145,-.245,-.443,1.63,h,col,ivory);
@@ -321,7 +357,6 @@ export function drawStalls(record,datum,bottom,api) {
         const col=[gold,red,ivory,blue,gold][i+2];
         block(x-.048,x+.048,-.166,-.262,1.09,1.34,col,ivory);
         hoop(x,2.088,.192,col);
-        if(!light) panel(x-.016,x+.016,2.25,2.44,wood,-.374);
       }
     } else if(kind===1) {
       // Rollaball. Shallow sloping alleys with end pockets and rails.
@@ -366,13 +401,21 @@ export function drawStalls(record,datum,bottom,api) {
   // in the southward street view. They do not identify individual tenants.
   function counter(f,h,tint,games,row) {
     const {w,xy,ledge,panel}=f;
-    const n=Math.max(2,Math.round(w/3.27)), step=w/n;
+    const n=gameBays1933(w), step=w/n;
     const head=h-.74;
     panel(0,w,atGrade,1,tint,0);
     // Leave a standing aisle between the back wall and the counter.
-    // The game lanes keep their original board and prize shelf depths.
-    const back=games ? -.48 : -1.16, lip=games ? back : -.145;
+    // The game boards end 48 cm inside. Leave 94.5 cm behind them to
+    // the stock ledge. These recesses fit both sides of the middle row.
+    const back=games ? -1.68 : -1.16, lip=games ? -.48 : -.145;
     panel(0,w,1,head,shadow,back);
+    if(games) {
+      panel(0,w,atGrade,1,wood,back);
+      strip(xy(0,back),xy(0,lip),y(atGrade),y(1),wood);
+      strip(xy(w,lip),xy(w,back),y(atGrade),y(1),wood);
+      strip(xy(0,lip),xy(w,lip),y(atGrade),y(1),wood);
+      slab([xy(0,lip),xy(w,lip),xy(w,back),xy(0,back)],y(.025),dark);
+    }
     panel(0,w,head,h,ivory,0);
     strip(xy(0),xy(0,back),y(1),y(head),wood);
     strip(xy(w,back),xy(w),y(1),y(head),wood);
@@ -391,7 +434,16 @@ export function drawStalls(record,datum,bottom,api) {
         const c=k%2?ivory:tint;
         strip(xy(a,.68),xy(b,.68),y(head-.12),y(head+.31),c,xy(b),xy(a));
         strip(xy(b,.68),xy(a,.68),y(head-.12),y(head+.31),c,xy(a),xy(b));
-        panel(a,b,head-.27,head-.12,c,.68);
+        if(games && !light) {
+          // The southward view shows a scalloped valance under the stripes.
+          // Two shallow scallops to the width of each stripe.
+          for(let t=0;t<2;t++) {
+            const u=a+(b-a)*t/2,d=(b-a)/2;
+            panel(u,u+d,head-.20,head-.12,c,.68);
+            const point=(j)=>vertex(xy(u+d*j/6,.68),y(head-.20-.069*Math.sin(j*Math.PI/6)),c);
+            for(let j=1;j<6;j++){point(0);point(j);point(j+1);}
+          }
+        } else panel(a,b,head-.27,head-.12,c,.68);
       }
       if (games) {
         gameDisplay(f,x+step/2,step,(i+row)%3,i+row);

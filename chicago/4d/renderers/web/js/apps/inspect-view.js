@@ -38,6 +38,9 @@ import { builtPhrase } from '../range-words.js';
 import { hydratePictures } from '../pictures.js';
 // T-3671: the tab strip's arrow keys, and each "why" saying what it opens.
 import { rovingTabs, wireToggles, flipToggle } from '../card-a11y.js';
+import { t, LANG } from '../strings/index.js';
+import { hasFairRoles } from './people.js';
+import '../strings/guide-about.js';
 import { renderPhotos } from '../photos-tab.js';
 import { cameraOf } from '../show-me.js';
 import { buildingFacts, factCounts, sourcesPaneHtml, detailsPaneHtml, sourceTitle } from '../inspect-sources.js';
@@ -290,6 +293,25 @@ function render(root, ctx) {
 
   // 5. Who lives here.
   const scene = String(ctx.scene?.id ?? ctx.scene?.scene_id ?? '');
+  if (hasFairRoles(ctx)) {
+    const visitors = el(doc, 'button', 'nav-tile fair-people-link', LANG === 'es' ? 'Visitantes y personal' : 'Visitors and staff');
+    visitors.type = 'button';
+    visitors.addEventListener('click', () => {
+      selectTab(root, 'people');
+      root.scrollTop = 0;
+      root.querySelector('[data-insp-tab="people"]')?.focus();
+    });
+    page.append(visitors);
+  }
+  // A question about an anonymous visitor is a reading of the exhibit,
+  // separate from the named residents and their biographies below.
+  if (id === { '1893': 'agriculture_hall', '1893_downtown': 'glessner_house', '1933': 'hall_of_science_1933' }[scene]) {
+    const visitor = el(doc, 'details', 'insp-sec nav-faq-item');
+    const read = key => t('guide-about.visit.' + scene + '.' + key);
+    visitor.append(el(doc, 'summary', null, read('study')), el(doc, 'p', null, read('role')),
+      el(doc, 'p', 'nav-sub', read('read')), el(doc, 'p', 'nav-sub', t('guide-about.visit.compare')));
+    page.append(visitor);
+  }
   const people = sum ? (sum.residents ?? []).map((r) => ({ name: r.name, role: r.role, grade: r.grade }))
     : fallbackResidents(s);
   if (people.length) {
@@ -430,7 +452,7 @@ function render(root, ctx) {
     const b = el(doc, 'button', 'insp-tab');
     b.type = 'button';
     b.innerHTML = `<svg class="insp-tab-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TAB_ICON[key] ?? ''}</svg>`;
-    b.append(el(doc, 'span', 'insp-tab-label', label));
+    b.append(el(doc, 'span', 'insp-tab-label', key === 'photos' ? t('photos.title') : label));
     b.dataset.inspTab = key;
     b.setAttribute('role', 'tab');
     b.id = `insp-tab-${key}`;
@@ -511,14 +533,22 @@ async function fillPane(root, pane, key) {
   try { sec = await ctx.actions?.cardSections?.(id, { tab: key }); } catch { sec = null; }
   if (root._insp?.id !== id) return; // the building changed while this was read
   pane.replaceChildren();
-  if (!sec) {
+  // Some fair landmarks have no household sidecar. Their district still has a role directory.
+  const districtRoles = key === 'people' && hasFairRoles(ctx);
+  if (!sec && !districtRoles) {
     pane.append(el(doc, 'p', 'nav-sub', 'This record could not be read.'));
     pane.dataset.filled = 'failed';
     return;
   }
   const html = (s) => { const d = el(doc, 'div', 'insp-card'); d.innerHTML = s; return d; };
-  if (key === 'people') await fillPeople(pane, sec, ctx, id);
-  else if (key === 'story') {
+  if (key === 'people') {
+    if (sec) await fillPeople(pane, sec, ctx, id);
+    if (districtRoles) {
+      const { renderRoles } = await import('./fair-people-view.js');
+      if (root._insp?.id !== id) return;
+      renderRoles(pane, ctx, id, dot);
+    }
+  } else if (key === 'story') {
     // T-2643: BUILT, YOU ARE HERE and TODAY on one timeline, from the record's own dated facts,
     // the modelled phase and (1835 only) the fire limit; another scene's era never renders.
     const record = ctx.actions?.record?.(id) ?? null;
@@ -618,7 +648,7 @@ async function fillPeople(pane, sec, ctx, id) {
   if (sec.people.includes('pop-flag')) { const f = el(doc, 'div', 'insp-card'); f.innerHTML = sec.people; pane.append(f); }
   if (!here.length) {
     const past = history();
-    pane.append(past ?? el(doc, 'p', 'nav-sub', 'Nobody in our records lives or works here.'));
+    if (past || !hasFairRoles(ctx)) pane.append(past ?? el(doc, 'p', 'nav-sub', 'Nobody in our records lives or works here.'));
     return;
   }
   const block = el(doc, 'section', 'insp-sec insp-people-home');

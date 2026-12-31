@@ -253,18 +253,33 @@ class El {
   set textContent(v) { this._text = String(v); this.children = []; }
   *walk() { yield this; for (const c of this.children) yield* c.walk(); }
 }
-function mountApp() {
+function mountApp(confidenceStep) {
   const listeners = {};
   const doc = { activeElement: null, addEventListener: (t, fn) => { listeners[t] = fn; }, removeEventListener: () => {} };
   doc.createElement = (tag) => new El(tag, doc);
   const el = new El('div', doc);
   const s = standIn();
-  V.mount(el, { api: { hud: s.hud, confidence: s.view, registry: { size: 236 }, stats: () => ({ fps: 58 }) } });
+  V.mount(el, { api: { confidenceStep, hud: s.hud, confidence: s.view, registry: { size: 236 }, stats: () => ({ fps: 58 }) } });
   const all = () => [...el.walk()];
   const q = (fn) => all().find(fn);
   const byId = (id) => q((n) => n.id === id);
   return { el, s, all, q, byId, repaint: () => listeners['chicago4d-confidence']?.() };
 }
+
+await check('each received preset tap selects its button before the next scene draw', () => {
+  const changes = [];
+  const { el, q } = mountApp((step, id) => {
+    const selected = q(n => n.dataset.preset && n.getAttribute('aria-pressed') === 'true');
+    changes.push([step, id, selected?.dataset.preset]);
+  });
+  try {
+    const taps = ['bygrade', 'normal', 'xray', 'normal'];
+    for (const id of taps) q(n => n.dataset.preset === id).fire('click');
+    assert.deepEqual(changes, taps.flatMap((id, i) => [
+      ['request', id, taps[i - 1] ?? 'normal'], ['selected', id, id],
+    ]));
+  } finally { V.unmount(el); }
+});
 
 await check('the app: a row per grade with its Show switch (ids kept), its count, and one row opened at a time', () => {
   const { el, all, byId, q } = mountApp();

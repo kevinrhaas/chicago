@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_037",
  "scene": "1871",
- "name": "The Carter household at 468 S. Clark",
+ "name": "The Forrest household at 20 Congress",
  "head": "hh_1871_south_wabash_037_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0052_018_s_r15",
+   "place_or_structure_id": "context1871_core_0053_001_s_r03",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Philip Carter at 468 S. Clark (p. 186); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Joseph K. C. Forrest at 20 Congress (p. 327); the drawn home there: On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 186",
-   "claim": "The head of the household as the alphabetical directory prints them: Carter Philip, no calling printed, r. 468 S. Clark. The rest of the household is reconstructed."
+   "locator": "p. 327",
+   "claim": "The head of the household as the alphabetical directory prints them: Forrest Joseph K. C, no calling printed, r. 20 Congress. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_037_1",
-   "name": "Philip Carter",
+   "name": "Joseph K. C. Forrest",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,23 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 186: printed 'Carter Philip', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 327: printed 'Forrest Joseph K. C', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 186)",
+     "value": "As Edwards' 1871 directory prints it (p. 327)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "468 S. Clark",
+     "value": "20 Congress",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home",
+     "grade": "reconstructed"
     },
     {
      "label": "Age in 1871",
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 186",
-     "claim": "Carter Philip, no calling printed, r. 468 S. Clark"
+     "locator": "p. 327",
+     "claim": "Forrest Joseph K. C, no calling printed, r. 20 Congress"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Philip Carter living at 468 S. Clark (p. 186). He was born about 1826 in Massachusetts and came to Chicago about 1867. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Joseph K. C. Forrest living at 20 Congress (p. 327). He was born about 1826 in Massachusetts and came to Chicago about 1867. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_037_2",
-   "name": "Helen Carter",
+   "name": "Helen Forrest",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1834 in Massachusetts and came to Chicago about 1867. She keeps house for her husband Philip and their family on the South Side near Wabash and Michigan avenues. On a weekday afternoon she goes down town to the stores, to a clothing store on Clark Street and along the street. The family's church is Second Presbyterian."
+     "She was born about 1834 in Massachusetts and came to Chicago about 1867. She keeps house for her husband Joseph and their family on the South Side near Wabash and Michigan avenues. On a weekday afternoon she goes down town to the stores, to a clothing store on Clark Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_037_3",
-   "name": "Mary Carter",
+   "name": "Mary Forrest",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -271,7 +271,7 @@
   },
   {
    "id": "hh_1871_south_wabash_037_4",
-   "name": "Emma Carter",
+   "name": "Emma Forrest",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -340,7 +340,7 @@
   },
   {
    "id": "hh_1871_south_wabash_037_5",
-   "name": "James Carter",
+   "name": "James Forrest",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

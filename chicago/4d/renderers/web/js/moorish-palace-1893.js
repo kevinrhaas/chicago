@@ -53,8 +53,16 @@ export function drawMoorish(record, datum, bottom, {light, strip, vertex, slab, 
     const r=w*.5;
     const rise=Math.min((hi-lo)*.49,r*1.32);
     const stem=hi-rise;
-    const head = light ? [[0,.8],[.35,1],[.77,.69],[1,0]]
+    // T-4576: on Full the horseshoe is drawn through twice the points (a Catmull-Rom midpoint
+    // in each span, the crown mirrored so it closes round), so the head reads as a curve.
+    const coarse = light ? [[0,.8],[.35,1],[.77,.69],[1,0]]
       : [[0,.8],[.2,.965],[.4,1],[.61,.9],[.8,.69],[.94,.36],[1,0]];
+    const head = light ? coarse : coarse.flatMap((p,k) => {
+      if (k===coarse.length-1) return [p];
+      const a=coarse[Math.max(0,k-1)], c=coarse[k+1];
+      const e=coarse[k+2] ?? [coarse[k][0],-coarse[k][1]];
+      return [p,[0,1].map(i=>(-a[i]+9*p[i]+9*c[i]-e[i])/16)];
+    });
     function opening(offset,tint,border) {
       const radius=r+border;
       const p=(side,k)=>map(x+side*k*radius,z-offset);
@@ -79,7 +87,7 @@ export function drawMoorish(record, datum, bottom, {light, strip, vertex, slab, 
         for (const sign of [-1,1]) {
           for (let i=0;i<head.length-1;i++) {
             const stone=(j,s)=>vertex(map(x+sign*head[j][1]*(r+s),z-.092),
-              y(stem+head[j][0]*(rise+s)),i%2?ivory:clay);
+              y(stem+head[j][0]*(rise+s)),(i>>1)%2?ivory:clay);
             const a=sign>0?i:i+1, b=sign>0?i+1:i;
             stone(a,0); stone(a,.21); stone(b,.21);
             stone(a,0); stone(b,.21); stone(b,0);
@@ -301,7 +309,8 @@ export function drawMoorish(record, datum, bottom, {light, strip, vertex, slab, 
       arch(outside*(2.14+.84*j),.14,.46,4.3-j*.28,6.11-j*.28,aroundCorner);
     }
     const center=at(x,2.1);
-    const count=light ? 8:12;
+    // T-4576: turned on twenty sides (twelve before; ten on Light, the fewest that shade round).
+    const count=light ? 10:20;
     const around=(a,z)=>at(x+a,2.1+z);
     const row=r=>ring(around,count,r);
     const profile=light

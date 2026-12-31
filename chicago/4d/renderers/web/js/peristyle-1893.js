@@ -3,10 +3,11 @@
 // triumphal arch 20 feet above the promenade. The map supplies the two
 // bearing lines. Their inner ends stop short of the mapped water channel.
 import * as THREE from 'three';
+import { peristyleFrame } from './peristyle-frame-1893.js';
 import { addCrossings, outerBridge, outerStations, crossingHeight } from './water-gate-1893.js';
 import { addQuadriga } from './quadriga-1893.js';
 import { addDedications } from './peristyle-inscriptions-1893.js';
-import { addFigure } from './peristyle-figures-1893.js';
+import { addFigure, limb as member } from './peristyle-figures-1893.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const stone = 0xf1e6d0;
@@ -58,7 +59,8 @@ function addQuays(add, light, box) {
           if (!i) continue;
           for (let k = 1; k <= count; k++) {
             const u = t - span * k / (bays * (count + 1));
-            const shaft = new THREE.CylinderGeometry(0.095, 0.19, 0.74, 4, 1, true);
+            // T-4576: turned balusters on eight sides (were square in plan at arm's length).
+            const shaft = new THREE.CylinderGeometry(0.095, 0.19, 0.74, 8, 1, true);
             add(shaft, s * (across ? 4.25 + u : 4.25), 0.63, across ? turn : turn + u, stone);
           }
         }
@@ -98,31 +100,16 @@ function addPromenade({ decks, footprints }, centre, along, groundY) {
 
 export function createCustom(building, ground, confidence, detail, route = null) {
   const light = detail === 'light';
-  const [north, south] = building.parts.map(part => part.pts);
-  // Pairs 0/3 and 1/2 mark the two short ends. The plan runs from Music
-  // Hall to the Casino. Track the real channel width, even on a re-trace.
-  const midpoint = (a, b) => new THREE.Vector2((a[0] + b[0]) / 2, -(a[1] + b[1]) / 2);
-  const start = midpoint(north[0], north[3]), end = midpoint(south[1], south[2]);
-  const left = midpoint(north[1], north[2]), right = midpoint(south[0], south[3]);
-  const along = end.clone().sub(start).normalize();
-  const centre = left.clone().lerp(right, 0.5);
-  const radius = right.clone().sub(left).dot(along) / 2;
-  // Level the superstructure on the dry bank. The footing continues
-  // down the channel slope beneath the inner ends of the two bases.
-  const grades = [...north, ...south].map(([e, n]) => ground(e, n));
-  const groundY = Math.max(...grades) - 0.08;
-  const footing = groundY - Math.min(...grades) + 0.08;
+  const { along, centre, radius, groundY, footing, lengths, pier, walk, attic, wingTrim, gateTrim } =
+    peristyleFrame(building, ground);
   // The standard tips give the overall height in Flinn p. 166.
   // Account for the 8 cm sunk footing and the group above the coping.
   const cap = building.parts[0].height_m + 0.08 - 8.844;
-  const attic = 29.7;
-  const walk = attic - 20 * 0.3048 - 2; // promenade below the pierced parapet
   const upper = walk - 3.6;
   // Jambs, opening and attic measured against the 39-foot pedestal
   // in Official Views 12 and 13 and Jackson’s view from the south.
   const spring = 10.7;
   const crown = spring + radius;
-  const pier = 10.5;
   const pieces = [];
 
   function add(geo, x, y, z, tint) {
@@ -144,7 +131,7 @@ export function createCustom(building, ground, confidence, detail, route = null)
     const h = top - base;
     add(new THREE.CylinderGeometry(r - h * 0.01452, r, h, count, 1, true),
       x, base + h / 2, z, stone);
-    add(new THREE.CylinderGeometry(r + 0.12, r - h * 0.01452, 1.12, light ? 5 : 8, 1, true),
+    add(new THREE.CylinderGeometry(r + 0.12, r - h * 0.01452, 1.12, light ? 5 : 12, 1, true),
       x, top - 0.36, z, shadow);
     if (!light) box(x, top - 0.1, z, 2 * r + 0.34, 0.24, 2 * r + 0.34, trim);
   }
@@ -184,6 +171,12 @@ export function createCustom(building, ground, confidence, detail, route = null)
   // between the columns. The smaller reliefs recline along the archivolt.
   function pierGroup(side, x) {
     const limb = (a, b, r, end, tint = trim) => {
+      // T-4576: in Full each arm, leg, feather and relief mass is a round member with
+      // domed ends (was a six-sided drum with flat ends, so joints showed as steps).
+      if (!light) {
+        return add(member([[side * a[0], a[1], a[2]], [side * b[0], b[1], b[2]]], [r, end],
+          Math.max(r, end) >= .3 ? 12 : 8, { dome: .6 }), 0, 0, 0, tint);
+      }
       const start = new THREE.Vector3(side * a[0], a[1], a[2]);
       const delta = new THREE.Vector3(side * b[0], b[1], b[2]).sub(start);
       const g = new THREE.CylinderGeometry(end, r, delta.length(), light ? 4 : 6);
@@ -278,7 +271,6 @@ export function createCustom(building, ground, confidence, detail, route = null)
     add(g, x, y, face * (z + depth / 2), color);
   }
 
-  const lengths = [left.distanceTo(start), right.distanceTo(end)];
   // The present shoreline leaves unequal runs. Divide the guide's 96
   // shafts into two facing ranks, with similar spacing on the two banks.
   const first = Math.round(48 * (lengths[0] - pier) / (lengths[0] + lengths[1] - pier * 2));
@@ -290,7 +282,7 @@ export function createCustom(building, ground, confidence, detail, route = null)
     box(centreX, upper + 1.45, 0, run, 2.9, 11.8, stone);
     box(centreX, upper + 0.18, 0, run, 0.36, 12.2, trim);
     box(centreX, walk - 0.91, 0, run, 0.5, 12.24, shadow);
-    box(centreX, walk - 0.35, 0, run, 0.7, 12.5, trim);
+    box(centreX, wingTrim.y, 0, run, 0.7, wingTrim.depth, trim);
     const pierX = side * (radius + pier / 2);
     box(pierX, (attic - footing) / 2, 0, pier, attic + footing, 12.2, stone);
     box(pierX, spring - 0.34, 0, pier, 0.68, 12.88, trim);
@@ -324,15 +316,16 @@ export function createCustom(building, ground, confidence, detail, route = null)
           pierX, 17.48, face * 6.31, shadow);
       }
       for (const edge of [-1, 1]) {
-        shaft(pierX + edge * 3.48, face * 5.84, 3.56, walk - 1.20, 1.06, light ? 8 : 12);
+        shaft(pierX + edge * 3.48, face * 5.84, 3.56, walk - 1.20, 1.06, light ? 8 : 18);
       }
       for (let i = 0; i < bays; i++) {
         const x = side * (radius + pier + run * (i + 0.5) / bays);
-        shaft(x, face * 4.8, 1.48, upper, 0.69, light ? 6 : 10);
+        // T-4576: sixteen sides in Full (were ten): the 96 shafts meet base and bell as circles.
+        shaft(x, face * 4.8, 1.48, upper, 0.69, light ? 6 : 16);
         if (!light) {
           box(x, 1.8, face * 4.8, 1.62, 0.6, 1.62, trim);
           for (const dx of [-0.25, 0.25]) {
-            add(new THREE.CylinderGeometry(0.12, 0.22, 1.08, 4, 1, true),
+            add(new THREE.CylinderGeometry(0.12, 0.22, 1.08, 8, 1, true),
               x + dx * run / bays, walk + 0.51, face * 5.25, stone);
           }
           if (i % 2 === 0) box(x, walk + 0.72, face * 5.25, 0.64, 1.46, 0.83, trim);
@@ -386,7 +379,7 @@ export function createCustom(building, ground, confidence, detail, route = null)
     [attic - 5.88, 0.76, 13.34, 0.62, trim],
     [attic - 5.48, 0.2, 12.85, 0.19, recess],
     [attic - 0.6, 0.2, 12.76, 0.42, shadow],
-    [attic - 0.21, 0.66, 13.12, 0.52, trim]
+    [gateTrim.y, gateTrim.overhang, gateTrim.depth, 0.52, trim]
   ]) box(0, h, 0, span + w, thickness, depth, tint);
   for (const face of [-1, 1]) {
     box(0, crown + 0.84, face * 6.32, 1.38, 1.92, 0.49, trim);

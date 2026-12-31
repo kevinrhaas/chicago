@@ -140,7 +140,9 @@ function street(H, gltfs) {
   }
   return layer;
 }
-const camera = new THREE.PerspectiveCamera();
+// T-4325: a camera of no kind of its own sees everyone, so everyone in reach is posed as in the picture
+// (humans.js createUnseen; tools/test_people_fort_skeleton.mjs measures a real one).
+const camera = new THREE.Camera();
 const eyeAt = (f) => camera.position.set(-6 + f * DT * 0.9, 1.6, -0.3);
 
 // Every drawn figure's bones and morph weights, and which are drawn, folded into one hash.
@@ -354,6 +356,111 @@ console.log(`ok  loading (real clock, this machine): variation ${b.passes.variat
       assert.deepEqual(boxes(cut), boxes(whole), `${key} sliced by ${slice}: the same boxes left on its meshes as Box3.setFromObject leaves`);
       slices += n;
     }
+    // T-4325: the renderer first asks for a sphere on a posed, dressed figure.
+    // Recompute it again after a movement. A cached bind pose, or the height
+    // box's centre/radius, would change sorting and picking.
+    const meshes = [];
+    whole.traverse((m) => { if (m.isSkinnedMesh) meshes.push(m); });
+    assert(meshes.length > 0);
+    height.useFigureSpheres(whole);
+    const original = THREE.SkinnedMesh.prototype.computeBoundingSphere;
+    for (let pose = 0; pose < 2; pose++) {
+      whole.position.set(1393.85, 0.2, 3253);
+      whole.scale.set(1.1, 0.97, 1.03);
+      whole.rotation.y = 0.7 * pose;
+      whole.traverse((o) => { if (o.isBone) o.rotation.z += 0.013 * pose; });
+      whole.updateMatrixWorld(true);
+      for (const m of meshes) {
+        assert.notEqual(m.computeBoundingSphere, original);
+        if (m.morphTargetInfluences) m.morphTargetInfluences.fill(0.27 * pose);
+        if (pose) m.bindMatrix.makeTranslation(0.02, 0.01, -0.03);
+        m.boundingSphere = null;
+        m.computeBoundingSphere();
+        const got = [...m.boundingSphere.center, m.boundingSphere.radius];
+        original.call(m);
+        assert.deepEqual(got, [...m.boundingSphere.center, m.boundingSphere.radius], `${key}: pose ${pose} skinned sphere`);
+      }
+    }
+    // A street resident's guard contains the walking volume, transformed
+    // even for quantised meshes. Sorting remains at Three's centre, and
+    // a camera turned away cannot suppress a different camera's draw.
+    const street = cloneSkinned(g.scene);
+    street.traverse(m => { if (m.isSkinnedMesh) m.frustumCulled = false; });
+    height.useFigureSpheres(street, true);
+    const observer = new THREE.PerspectiveCamera(65, 1, 0.1, 200);
+    const sun = new THREE.OrthographicCamera(-50, 50, 50, -50, .1, 200);
+    sun.position.set(0, 0, 70);
+    const frustum = camera => {
+      camera.updateMatrixWorld();
+      return new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    };
+    const eyeView = frustum(observer), sunView = frustum(sun);
+    const placement = new THREE.Group();
+    placement.add(street);
+    placement.position.z = 30;
+    placement.rotation.y = 1.4;
+    placement.updateMatrixWorld(true);
+    let guarded = 0;
+    street.traverse(m => {
+      if (!m.isSkinnedMesh || !m.frustumCulled) return;
+      guarded++;
+      m.boundingSphere = null;
+      m.computeBoundingSphere();
+      const firstDraw = m.boundingSphere.clone();
+      original.call(m);
+      const initial = m.boundingSphere.clone();
+      m.computeBoundingSphere();
+      assert.deepEqual(m.boundingSphere, firstDraw, key + ' first visit and recomputation agree');
+      assert.deepEqual(m.boundingSphere.center, initial.center, key + ' keeps the sorting centre');
+      assert(m.boundingSphere.radius >= initial.radius);
+      const world = m.boundingSphere.clone().applyMatrix4(m.matrixWorld);
+      assert(world.radius >= world.center.distanceTo(new THREE.Vector3(0, 1, 30)) + 3.49);
+      assert(!eyeView.intersectsObject(m) && sunView.intersectsObject(m), key + ' offscreen resident still casts into the light');
+    });
+    assert(guarded > 0, key + ' has guarded street meshes');
+    placement.position.z = -10;
+    placement.rotation.y = -0.83;
+    street.traverse(m => { if (m.isBone) m.rotation.x += .01; });
+    placement.updateMatrixWorld(true);
+    street.traverse(m => {
+      if (m.isSkinnedMesh && m.frustumCulled) assert(eyeView.intersectsObject(m), key + ' turns into view');
+    });
+    const unusual = cloneSkinned(g.scene);
+    unusual.traverse(m => { if (m.isSkinnedMesh) { m.frustumCulled = false; m.bindMode = THREE.DetachedBindMode; } });
+    height.useFigureSpheres(unusual, true);
+    unusual.traverse(m => { if (m.isSkinnedMesh) assert(!m.frustumCulled, key + ' detached skins stay live'); });
+    const first = meshes[0], get = first.getVertexPosition;
+    // T-4325. A byte attribute with a custom reader must keep using it.
+    // Likewise changing the weight format after assembly cannot leave the
+    // byte path in effect.
+    const weights = first.geometry.attributes.skinWeight;
+    const customWeights = weights.clone();
+    let reads = 0;
+    customWeights.getX = function (i) { reads++; return 0.5 * weights.getX(i); };
+    const floats = new THREE.BufferAttribute(new Float32Array(weights.count * 4), 4);
+    for (let i = 0; i < weights.count; i++) {
+      floats.setXYZW(i, weights.getX(i), weights.getY(i), weights.getZ(i), weights.getW(i));
+    }
+    for (const format of [customWeights, floats]) {
+      first.geometry.setAttribute('skinWeight', format);
+      first.computeBoundingSphere();
+      const got = first.boundingSphere.clone();
+      original.call(first);
+      assert.deepEqual(got, first.boundingSphere, key + ' preserves custom and floating-point weights');
+    }
+    assert.equal(reads, 2 * weights.count, key + ' both sphere paths read custom weights');
+    first.geometry.setAttribute('skinWeight', weights);
+    first.getVertexPosition = function (i, v) { return get.call(this, i, v).multiplyScalar(2); };
+    const sphere = first.boundingSphere;
+    first.computeBoundingSphere();
+    assert.equal(first.boundingSphere, sphere, 'existing sphere updated in place');
+    const changed = sphere.clone();
+    original.call(first);
+    assert.deepEqual(changed, sphere, 'honours a custom vertex method installed after assembly');
+    first.computeBoundingSphere = () => {};
+    const custom = first.computeBoundingSphere;
+    height.useFigureSpheres(whole);
+    assert.equal(first.computeBoundingSphere, custom, 'leave custom bounds alone');
     bodies++;
   }
   const phases = on.built.turns.phases, warm = Object.entries(phases).filter(([k]) => k !== 'source');

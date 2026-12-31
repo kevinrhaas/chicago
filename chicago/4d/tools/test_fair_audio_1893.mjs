@@ -3,21 +3,42 @@
 // Court of Honor's two stands (alternating) and the lake shore's (evenings, from June). No browser,
 // network or decode.
 import test from 'node:test';
+import { musicFor, scoreCueFor } from '../renderers/web/js/recorded-audio.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fairPlacements, bandProgramme, fairSites, heardAt, crowdShare, within, concertNow, launchHeard, trainHeard, createFairAudio,
-  FAIR_AUDIO_LIMITS } from '../renderers/web/js/fair-audio-1893.js';
+  FAIR_AUDIO_LIMITS, FAIR_MODES } from '../renderers/web/js/fair-audio-1893.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => JSON.parse(fs.readFileSync(path.join(root, p), 'utf8'));
 const catalog = read('renderers/web/audio/catalog.json');
 const doc = read('data/context/1893.json');
 const placements = fairPlacements(catalog, '1893');
+
+test('both fair tours use the app score from opening through finale, separate from music at the fair', () => {
+  for (const [year, id, bed] of [
+    ['1893', 'columbian-exposition-fairgrounds', 'score-bed-1904-places'],
+    ['1933', 'century-of-progress-fairgrounds', 'score-bed-1904-architecture'],
+  ]) {
+    const jaunt = read(`data/sidecars/${year}/jaunts/${id}.json`);
+    assert.equal(read(`data/sidecars/${year}/jaunts/catalog.json`).jaunts.find(row => row.id === id).music, true);
+    const cue = (phase, stop) => scoreCueFor(catalog, { id, phase, stop });
+    assert.equal(cue('opening').asset.score_role, 'opening');
+    for (const stop of jaunt.stops) {
+      const at = cue('atStop', stop.id);
+      assert.equal(at.asset.id, bed);
+      assert.equal(at.loop, true);
+      assert(at.asset.delivery.opus.bytes && at.asset.delivery.aac.bytes);
+    }
+    assert.equal(cue('outcome').asset.score_role, 'closing');
+    assert(!musicFor(catalog, year).some(a => a.id.startsWith('score-')));
+  }
+});
 const sites = fairSites(doc, () => 0);
 
-test('the fair sounds are catalogued, licensed, sourced, hosted and only for 1893', () => {
+test('the fair sounds are catalogued, licensed, sourced and hosted', () => {
   assert.deepEqual(['fair-crowd', 'fair-footsteps', 'launch-hum', 'midway-calls'].filter((m) => placements[m]), ['fair-crowd', 'fair-footsteps', 'launch-hum', 'midway-calls']);
   assert.deepEqual(placements.music.map((p) => p.building).sort(), ['midway_16', 'midway_18', 'midway_24']);
   assert.equal(placements.bands.length, 15, 'fifteen band numbers: twelve programmed for 4 July, three repertoire marches (T-4431)');
@@ -47,7 +68,7 @@ test('the fair sounds are catalogued, licensed, sourced, hosted and only for 189
   }
   assert.equal(seen.size, 15, 'every band and day its own programme');
   assert(placements.bands.filter((p) => p.repertoire).length === 3 && placements.bands.filter((p) => p.repertoire).every((p) => !p.bands), 'three repertoire marches, named to no band');
-  for (const year of ['1871', '1904', '1933', '1893_downtown']) {
+  for (const year of ['1871', '1904']) {
     const other = fairPlacements(catalog, year);
     assert.equal(other.music.length + other.bands.length + other.trains.length + Object.keys(other.fireworks).length + Object.keys(other).length - 4, 0, `${year} hears none of the fair`);
   }
@@ -101,7 +122,7 @@ test('levels by distance, crowd, hour and date', () => {
   const under = launchHeard(hum, [{ x: 8, y: 0, z: 0, speed: 3 }, { x: 60, y: 0, z: 0, speed: 3 }], eye);
   assert(under && under.at.x === 8, 'the nearest launch under way');
   // T-4441: the fair's trains, each recording from its own runs' cars, silent at a platform.
-  assert.deepEqual(placements.trains.map((p) => p.runs.join('+')).sort(), ['alley+ic', 'cable', 'intramural', 'sidewalk']);
+  assert.deepEqual(placements.trains.map((p) => p.runs.join('+')).sort(), ['alley+ic', 'cable', 'intramural+electric', 'sidewalk']);
   // T-4441: the Moving Sidewalk heard from the nearest stretch of its loop, never from a train.
   const walk = placements.trains.find((p) => p.runs.includes('sidewalk'));
   assert.ok(trainHeard(walk, [{ kind: 'sidewalk', x: 6, y: 0, z: 0, speed: 2.68 }], eye), 'the Moving Sidewalk running beside you');
@@ -129,6 +150,119 @@ function context() {
 const decoded = (seconds) => ({ numberOfChannels: 1, length: Math.round(seconds * 48000), sampleRate: 48000, duration: seconds });
 const flush = async () => { for (let i = 0; i < 30; i++) await Promise.resolve(); };
 
+test('only shared visitors and matching vehicles cross districts, with approved placement and evidence', () => {
+  const downtown = fairPlacements(catalog, '1893_downtown');
+  assert.deepEqual(Object.keys(downtown).sort(), ['bands', 'fair-crowd', 'fair-footsteps', 'fireworks', 'music', 'trains']);
+  assert.deepEqual(downtown.trains.map(p => p.asset.id), ['train-cable-1893']);
+  assert.deepEqual([downtown.bands, downtown.music, downtown.fireworks], [[], [], {}]);
+  const shared = fairPlacements(catalog, '1933');
+  const intake = read('assets/audio/intake.json').assets;
+  const approved = ['crowd-walla-1893', 'fair-footsteps-1893', 'launch-hum-1893', 'train-intramural-1893'];
+  assert.deepEqual(catalog.assets.filter(a => a.approved_eras?.includes('1933') && FAIR_MODES.includes(a.scene_placement?.mode))
+    .map(a => a.id).sort(), approved);
+  assert.deepEqual(Object.keys(shared).sort(), ['bands', 'fair-crowd', 'fair-footsteps', 'fireworks', 'launch-hum', 'music', 'trains']);
+  assert.deepEqual([shared.bands, shared.music, shared.fireworks], [[], [], {}]);
+  const voices = [shared['fair-crowd'], shared['fair-footsteps'], shared['launch-hum'], ...shared.trains];
+  assert.deepEqual(voices.map(p => p.asset.id), approved);
+  for (const { asset: a } of voices) {
+    assert.equal(a.license, 'CC0-1.0');
+    assert.deepEqual(a.approved_eras, a.id === 'crowd-walla-1893' ? ['1812', '1835', '1893', '1933'] : ['1893', '1933']);
+    assert.deepEqual(a.approved_eras, intake.find(b => b.id === a.id).approved_eras);
+    assert.deepEqual(a.scene_placement.scenes, a.approved_eras);
+    for (const override of [{ approved_eras: ['1893'] }, { runtime_enabled: false }, { delivery: {} }, { license: 'unknown' },
+      { scene_placement: { ...a.scene_placement, scenes: ['1893'] } }, { id: 'other' }]) {
+      const bad = fairPlacements({ assets: [{ ...a, ...override }] }, '1933');
+      assert.deepEqual(bad, { music: [], bands: [], fireworks: {}, trains: [] });
+    }
+  }
+});
+
+test('1812 and 1835 outdoor gatherings are quiet for a handful of people and never inherit fair attractions', async () => {
+  const ctx = context(), env = { camera: { position: { x: 0, y: 1.5, z: 0 } } };
+  const engine = createFairAudio({ ctx, output: ctx.createGain(), catalog: () => catalog,
+    environment: () => env, decodeAudio: async () => decoded(5),
+    fetcher: async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) }) });
+  for (const year of ['1812', '1835']) {
+    const { 'fair-crowd': crowd, ...rest } = fairPlacements(catalog, year);
+    assert.equal(crowd.asset.id, 'crowd-walla-1893');
+    assert.deepEqual(rest, { music: [], bands: [], fireworks: {}, trains: [] });
+    const step = () => engine.sync({ enabled: true, year, duck: .3 });
+    env.settlementCrowd = { people: 4, near: 4 };
+    step(); assert.equal(engine.state.loading, 0);
+    env.settlementCrowd = { people: 24, near: 15 };
+    step(); await flush(); step();
+    assert.deepEqual(engine.state.gains, { 'fair-crowd': .027 });
+    env.settlementCrowd = null; step(); assert.deepEqual(engine.state.voices, []);
+  }
+  engine.dispose();
+});
+
+test('electric rail and launches follow moving cars in 1933, then yield to the downtown cable car', async () => {
+  const ctx = context(), eye = { x: 0, y: 1.5, z: 0 };
+  const car = { body: { e: 1, n: 0, y: 0 }, speed: 0 };
+  const boat = { e: 0, n: 1, speed: 0, word: 'launch' };
+  const other = { e: 1, n: 0, speed: 4 };
+  const env = { camera: { position: eye },
+    fair1933: { services: [{ cars: () => [car, boat, { ...other, word: 'gondola' }, { ...other, word: 'bus' }] }] },
+    fairDowntown: { people: 25, near: 15, trains: [{ kind: 'cable', x: 1, y: 1, z: 0, speed: 3 }] } };
+  const engine = createFairAudio({ ctx, output: ctx.createGain(), catalog: () => catalog,
+    environment: () => env, decodeAudio: async () => decoded(5),
+    fetcher: async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) }) });
+  const step = (year = '1933', duck = 1) => engine.sync({ enabled: true, year, duck, scorePlaying: true });
+  step(); assert.equal(engine.state.loading, 0);
+  boat.speed = 3; car.speed = -5; car.id = 'crt_local_1';
+  step(); await flush(); step();
+  const train = 'train:train-intramural-1893';
+  assert.deepEqual(engine.state.voices.sort(), ['launch-hum', train]);
+  const level = engine.state.gains[train];
+  car.id = 'ic_suburban_local';
+  step('1933', .3); assert(Math.abs(engine.state.gains[train] - level * .3) < .001);
+  car.word = 'streetcar'; car.id = 'a'; boat.speed = 0;
+  step(); assert.deepEqual(engine.state.voices, [train]);
+  car.body.e = 500;
+  step(); assert.deepEqual(engine.state.voices, []);
+  step('1893_downtown'); await flush(); step('1893_downtown');
+  assert.deepEqual(engine.state.voices.sort(), ['fair-crowd', 'fair-footsteps', 'train:train-cable-1893']);
+  engine.dispose();
+});
+
+test('1933 hears visitors on the walk, quiets under narration, and fades below the Sky Ride', async () => {
+  const ctx = context(), requests = [], eye = { x: 12, y: 1.7, z: -12 };
+  let fair = { people: 0, near: 0 };
+  const engine = createFairAudio({ ctx, output: ctx.createGain(), catalog: () => catalog,
+    environment: () => ({ camera: { position: eye }, groundAt: () => 0, fair1933: fair,
+      get fair1893() { throw Error('1933 must not read the other fair'); } }),
+    decodeAudio: async () => decoded(5),
+    fetcher: async url => {
+      requests.push(String(url).split('/').pop());
+      return { ok: true, arrayBuffer: async () => new ArrayBuffer(8) };
+    } });
+  const step = (duck = 1) => engine.sync({ enabled: true, year: '1933', duck, scorePlaying: true });
+  step(); assert.deepEqual(requests, [], 'empty walks require no audio');
+  fair = { people: 30, near: 15 };
+  step(); await flush(); step();
+  assert.deepEqual(requests.sort(), ['crowd-walla-1893.mp3', 'fair-footsteps-1893.mp3']);
+  assert.deepEqual(engine.state.gains, { 'fair-crowd': .09, 'fair-footsteps': .12 });
+  step(.3);
+  assert.deepEqual(engine.state.gains, { 'fair-crowd': .027, 'fair-footsteps': .036 });
+  eye.y = 18; step();
+  assert.deepEqual(engine.state.voices, ['fair-crowd']);
+  assert(engine.state.gains['fair-crowd'] < .09);
+  eye.y = 60; step(); assert.deepEqual(engine.state.voices, []);
+  eye.y = 1.7; step(); assert.equal(engine.state.voices.length, 2);
+  fair = null; step(); assert.deepEqual(engine.state.voices, []);
+  fair = { people: 30, near: 15 };
+  step(); assert.equal(engine.state.loading, 2);
+  engine.sync({ enabled: false, year: '1933' });
+  assert.equal(engine.state.loading, 0);
+  await flush(); step(); await flush(); step();
+  assert.equal(engine.state.voices.length, 2, 'mute during a load does not strand the recordings');
+  engine.sync({ enabled: true, year: '1904' });
+  assert.equal(engine.state.decodedBytes, 0);
+  assert.deepEqual(engine.state.voices, []);
+  engine.dispose();
+});
+
 test('the engine plays what is near at its hour, alternates the court bands, and stays in budget', async () => {
   const ctx = context(), output = ctx.createGain(), requests = [];
   const cairo = sites.buildings.get('midway_18');
@@ -149,6 +283,11 @@ test('the engine plays what is near at its hour, alternates the court bands, and
   for (const k of ['fair-crowd', 'fair-footsteps', 'cairo-street-1893', 'midway-calls']) assert(v.includes(k), `${k} on the Midway at 21:30 (${v})`);
   assert(!v.includes('java-gamelan-1893'), 'the Javanese village is out of reach from Cairo Street');
   assert(!v.some((k) => k.startsWith('band:')), 'no band on the Midway');
+  engine.sync({ enabled: true, year: '1893', scorePlaying: true });
+  assert(!engine.state.voices.includes('cairo-street-1893'), 'no competing Midway music over the tour');
+  assert(engine.state.voices.includes('fair-crowd') && engine.state.voices.includes('midway-calls'));
+  await step();
+  assert(engine.state.voices.includes('cairo-street-1893'), 'the Midway returns when the score ends');
   // After the Midway closes: only the people.
   time = { hhmm: '23:30', date: '1893-07-08' }; await step();
   assert.deepEqual(engine.state.voices.sort(), ['fair-crowd', 'fair-footsteps']);
@@ -159,7 +298,15 @@ test('the engine plays what is near at its hour, alternates the court bands, and
   const [a, b] = sites.court;
   eye = { x: (a.x + b.x) / 2, y: 1.7, z: (a.z + b.z) / 2 }; time = { hhmm: '20:00', date: '1893-07-08' };
   const stands = [];
-  for (let t = 0; t < 140; t += 0.25) {
+  const beforeConcert = requests.length;
+  for (const t of [0, 2, 4]) {
+    ctx.currentTime = t;
+    engine.sync({ enabled: true, year: '1893', scorePlaying: true });
+    await flush();
+  }
+  assert.equal(requests.length, beforeConcert, 'no band is fetched under a Jaunt score');
+  assert.equal(engine.state.playing.length, 0);
+  for (let t = 4; t < 140; t += 0.25) {
     ctx.currentTime = t; engine.sync({ enabled: true, year: '1893' }); await flush();
     for (const s of ctx.sources) if (!s.loop && s.args && !s.seen) { s.seen = true; stands.push(Math.round(s.to.to.to.positionX.value)); }
   }

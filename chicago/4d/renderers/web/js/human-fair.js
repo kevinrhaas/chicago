@@ -28,6 +28,7 @@
 import * as THREE from 'three';
 import { frameOf } from './human-frockcoat.js';
 import { kit, layerRank, LEFT_OFF, MIN_M, LAMBDA, MU } from './human-drape.js';
+import { shapedAsWorn } from './human-pattern.js';
 
 const { weldMeshes, pointGrid, triangleGrid, graphNormals, bodyFieldSteps, writeBack, kindOf, loopsOf, openingOf, distanceFrom, smoothCeiling } = kit;
 
@@ -189,7 +190,7 @@ function relax(W, w, { edges = false, outwardOnly = null, keep = null, scale = n
  * { faired: [{ kind, meshes, points }], carried: [{ mesh, on }] } on root.userData.chicagoFair. */
 export function* fairOuterSteps(root) {
   const skinned = []; root.updateMatrixWorld(true);
-  root.traverse((o) => { if (o.isSkinnedMesh && o.geometry?.attributes?.position) skinned.push(o); });
+  root.traverse((o) => { if (o.isSkinnedMesh && !shapedAsWorn(o) && o.geometry?.attributes?.position) skinned.push(o); });
   const body = skinned.find((m) => m.material?.name === 'skin'), report = { faired: [], carried: [], trimmed: [] };
   if (!body) return report;
   // The 1871 basque is already cut to the bustle. Fitting it back to the
@@ -220,6 +221,9 @@ export function* fairOuterSteps(root) {
     const riders = [], floors = [], ceilings = [];
     for (const m of worn) {
       if (grp.meshes.includes(m) || !m.geometry.index) continue;
+      // A stiff piece already laid on the cloth (the soldier's cartridge box, human-regulars.js
+      // BOX) is neither carried point by point, nor a floor the coat is pushed out over.
+      if (m.geometry.userData.rigid) continue;
       const Wm = weldMeshes([m]); let on = 0;
       const hit = new Uint8Array(Wm.G);
       for (let g = 0; g < Wm.G; g++) {

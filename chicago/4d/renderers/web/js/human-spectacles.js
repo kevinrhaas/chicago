@@ -131,7 +131,7 @@ export function fitSpectacles(skin, root, spec) {
   const down = f.y.clone().negate().applyAxisAngle(f.x, -TILT), across = f.x.clone();
   const fwd = new THREE.Vector3().crossVectors(across, down.clone().negate()).normalize();
   if (fwd.dot(f.z) < 0) fwd.negate();
-  // T-4324: the wire's radius at each vertex is kept only for ?rimedge=filtered (human-thin-edge.js).
+  // T-4324: the wire's radius at each vertex is kept for the filtered rim (on unless ?rimedge=today; human-thin-edge.js).
   const wireOut = { position: [], normal: [], index: [], ...(rimEdgeMode() === 'filtered' ? { radius: [] } : {}) }, lensOut = { position: [], normal: [], index: [] };
   const centres = [];
   for (const eye of [eyeL, eyeR]) {
@@ -223,8 +223,8 @@ export function dressSpectacles(root, { lod = 0, person = null, spec: given = nu
   if (!fit) return null;
   const R = restMatrix(skin, root), bind = skin.bindMatrix.clone().multiply(R.clone().invert());
   const m = materialsFor(spec), meshes = [];
-  // T-4324 (People H39): `?rimedge=filtered` draws a wire under a pixel across a pixel wide, at the
-  // opacity that keeps its coverage (human-thin-edge.js); off by default.
+  // T-4324 (People H39): a wire under a pixel is drawn a pixel wide, at the opacity that keeps its
+  // coverage (human-thin-edge.js); on unless `?rimedge=today`.
   const rimEdge = rimEdgeMode() === 'filtered';
   for (const [part, material, name] of [[fit.wire, m.wire, 'spectacles_wire'], [fit.lens, m.lens, 'spectacles_lens']]) {
     const geometry = geometryOf(part, headIndex), wire = rimEdge && name === 'spectacles_wire';

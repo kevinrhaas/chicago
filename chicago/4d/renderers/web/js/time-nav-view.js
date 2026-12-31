@@ -93,7 +93,7 @@ export function mountTimeNav(host, ctx) {
   const miniTime = make('b'), miniSub = make('span');
   miniLed.append(miniTime, miniSub);
   miniLed.addEventListener('click', (e) => { e.stopPropagation(); setFolded(false); });
-  const miniPlay = button('tn-play tn-mini-play', '', () => runHold());
+  const miniPlay = button('tn-play tn-mini-play', '', () => runHold('compact'));
   const miniLeave = button('tn-leave', t('timenav.leave'), () => ctx.seq?.leave?.(), t('timenav.leaveLong'));
   const unfold = button('tn-x tn-unfold', '', () => setFolded(false), t('timenav.unfold'));
   unfold.append(icon(doc, 'up')); unfold.setAttribute('aria-expanded', 'false');
@@ -132,7 +132,7 @@ export function mountTimeNav(host, ctx) {
   // as a small key that opens its list, as a video player's does.
   const transport = make('div', 'tn-row tn-transport');
   const back = button('tn-skip', '', () => step(-1), t('timenav.back'));
-  const play = button('tn-play', '', () => runHold());
+  const play = button('tn-play', '', () => runHold('panel'));
   const on = button('tn-skip', '', () => step(1), t('timenav.ahead'));
   // The owner, 2026-11-29: say they are minutes ("15 min"; an hour in the days after the fire).
   function paintSkips() {
@@ -520,6 +520,7 @@ export function mountTimeNav(host, ctx) {
     miniLed.setAttribute('aria-label', `${clockTime.textContent} ${clockAmpm.textContent}, ${sub}. ${t('timenav.unfold')}`);
     if (miniPlay.dataset.running !== String(running)) {
       miniPlay.dataset.running = String(running);
+      miniPlay.setAttribute('aria-pressed', String(running));
       miniPlay.replaceChildren(icon(doc, running ? 'pause' : 'play'));
       const words = t(running ? 'timenav.pause' : 'timenav.play');
       miniPlay.setAttribute('aria-label', words); miniPlay.title = words;
@@ -624,9 +625,11 @@ export function mountTimeNav(host, ctx) {
     const to = list[here + by];
     if (to) ctx.jaunt?.jump?.(to.id);
   }
-  function runHold() {
+  function runHold(source) {
     const c = clockOf(); if (!c) return;
     if (c.rate() > 0) c.setRate(0); else c.setRate(speedWanted);
+    // T-4818: record which control the page received and the resulting rate.
+    ctx.onClockKey?.(source, c.rate());
   }
   function pickSpeed(r) {
     const c = clockOf(); if (!c) return;

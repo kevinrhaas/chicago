@@ -6,7 +6,8 @@
 // with it; a fast train is neither boarded nor left.
 import assert from 'node:assert/strict';
 import { createInteractions } from '../renderers/web/js/interact.js';
-import { createTransitRide, flankOf, BOARD_REACH_M, BOARD_MAX_M_S, STREET_CHASE_UP_M } from '../renderers/web/js/transit-ride.js';
+import { createNearbyMenu, nearbyBoarding, NEARBY_CLOSES } from '../renderers/web/js/nearby-menu.js';
+import { createTransitRide, boardUnderAim, flankOf, BOARD_REACH_M, BOARD_MAX_M_S, STREET_CHASE_UP_M } from '../renderers/web/js/transit-ride.js';
 
 const checks = [];
 const check = (name, fn) => { fn(); checks.push(name); };
@@ -37,6 +38,67 @@ check('a car\'s flank is measured from its side, wherever along it the visitor s
   assert.ok(Math.abs(flankOf(car, 4, 6).d - 2.5) < 1e-9, 'beside the car, 2.5 m off its 1.5 m half-width');
   assert.ok(flankOf(car, 4, 6).u > 5, 'toward its front end');
   assert.ok(flankOf(car, 0, 30).d > 20, 'far past its end is out of reach');
+});
+
+check('a passenger or document in front wins the same ray, with slack only for a moving car', () => {
+  const { car } = fakeLine();
+  const aim = (found, z = 0) => boardUnderAim(car, { x: 5, y: 1.5, z }, { x: -1, y: 0, z: 0 }, found);
+  assert.equal(aim(null), true);
+  assert.equal(aim({ kind: 'name', hit: { depth: 2 } }), false);
+  for (const kind of ['figure', 'staged', 'extra', 'readable']) {
+    assert.equal(aim({ kind, hit: { distance: 3.9 } }), false, kind + ' in front');
+    assert.equal(aim({ kind, hit: { distance: 4.1 } }), true, kind + ' behind the car');
+    assert.equal(aim({ kind, hit: { distance: 8 } }, 3), false, kind + ' beyond the car’s end');
+  }
+  assert.equal(aim(null, 3), true, 'a moving car keeps its margin');
+  assert.equal(aim(null, 5), false, 'a miss beyond the margin');
+});
+
+check('a stale Nearby row cannot face or board a replacement with the same label', () => {
+  const first = fakeLine(), next = fakeLine();
+  next.car.id = 'omnibus:2';
+  next.car.name = 'Second omnibus';
+  const ride = createTransitRide({ sources: [first, next] });
+  const interactions = createInteractions();
+  interactions.add(ride.thing);
+  let faced = 0, left = 0;
+  const menu = createNearbyMenu({
+    targets() {
+      if (!ride.target) return [];
+      const [action] = interactions.actionsOf(ride.thing);
+      return [nearbyBoarding({
+        id: 'transit/' + action.id, title: action.label,
+        live: () => ({ title: action.label }), aim: () => ride.thing.at,
+        run: () => interactions.act(ride.thing, action.id).ok && NEARBY_CLOSES.has(action.id) ? 'close' : false,
+      }, ride, () => menu.refreshTop())];
+    },
+    face: aim => { if (aim()) faced++; }, show() {}, origin() {}, leave: () => left++,
+  });
+  ride.aim(3, 0);
+  menu.open();
+  const [row] = menu.page.rows();
+  assert.equal(row.detail, first.car.name);
+  assert.ok(row.live());
+  ride.aim(40, 0);
+  assert.equal(row.live(), null, 'walking away withdraws the offer');
+  first.leave();
+  ride.aim(3, 0);
+  assert.equal(row.live(), null);
+  menu.choose(row);
+  assert.equal(faced, 0);
+  assert.equal(ride.aboard, null);
+  assert.equal(left, 0);
+  const [updated] = menu.page.rows();
+  assert.equal(updated.title, row.title);
+  assert.notEqual(updated.id, row.id);
+  assert.equal(updated.detail, next.car.name);
+  menu.choose(updated);
+  interactions.update(0.1);
+  assert.equal(ride.aboard.id, next.car.id);
+  assert.equal(faced, 1);
+  assert.equal(left, 1);
+  assert.equal(menu.active, false);
+  for (const key of ['board', 'board-upper', 'alight', 'off-now']) assert.equal(NEARBY_CLOSES.has(key), true, key);
 });
 
 check('Board follows a moving car and is offered while its flank is in reach, then not', () => {
@@ -227,6 +289,35 @@ check('a train faster than a crawl is not boarded, nor left; a horse car or an o
   ride2.aim(2.5, 0);
   assert.equal(i2.act(ride2.thing, 'board').ok, true);
   assert.ok(BOARD_REACH_M >= 4, 'reach from the flank is forgiving');
+});
+
+check('Get off now, between the stops and over water: the visitor lands on the nearest ground that can be walked on', () => {
+  // Kevin, 2026-12-25: "i wanted to leave a train and i could not at all because there was no shore so you should always
+  // be able to exit driving or riding and if you cant have normal dismebark animation, then land someone on the nearest
+  // walkable shore area". A fair ride over water; the only shore lies 60 m east.
+  let clock = 0;
+  const line = fakeLine({ kind: 'fair', speed: 6 });
+  const seat0 = line.seat;
+  let at = { name: 'A landing' };
+  line.seat = (id) => { const s = seat0(id); return s && { ...s, stop: at, nextStop: { name: 'Another landing' } }; };
+  line.car.y = 9; line.hold = () => {};
+  const shore = (e) => e > 60;
+  const ride = createTransitRide({ sources: [line], now: () => clock, standable: shore, groundAt: () => 0 });
+  const interactions = createInteractions(); interactions.add(ride.thing);
+  const walker = fakeWalker(2.5, 0), W = { eyeHeight: 1.6 };
+  const tick = (dt) => { clock += dt; line.step(dt); ride.aim(walker.state.e, walker.state.n); const h = ride.hold(walker, W); interactions.update(dt); return h; };
+  line.car.speed = 0;
+  ride.aim(2.5, 0); assert.equal(interactions.act(ride.thing, 'board').ok, true);
+  for (let k = 0; k < 60; k++) tick(0.1);
+  assert.ok(ride.aboard, 'aboard');
+  assert.equal(ride.offNow, false, 'standing at a stop, Get off is the way');
+  at = null; line.car.speed = 6;
+  for (let k = 0; k < 20; k++) tick(0.1);
+  assert.equal(ride.offNow, true, 'between stops, off now is offered');
+  assert.equal(interactions.act(ride.thing, 'off-now').ok, true, 'and never refused');
+  for (let k = 0; k < 80; k++) tick(0.1);
+  assert.equal(ride.aboard, null, 'off');
+  assert.ok(shore(walker.state.e) && walker.state.e < 75, `on the shore, not in the water (e ${walker.state.e.toFixed(1)})`);
 });
 
 console.log(`test_transit_ride: ${checks.length} checks — ${checks.join('; ')}`);

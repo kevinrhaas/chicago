@@ -50,7 +50,7 @@ export function createSound({ audio = () => null, unlock = null, early = false,
       bed.gain.setTargetAtTime(curve(levels.ambience), ctx.currentTime, .08);
       speech.gain.setTargetAtTime(curve(levels.narration), ctx.currentTime, .08);
       const inTown = !journey || ['exploring', 'inspecting', 'on-jaunt', 'touring'].includes(journey.state);
-      recorded.sync({ active, ambienceOn: levels.ambience > 0, effectsOn: levels.effects > 0, musicOn: levels.music > 0 && inTown,
+      recorded.sync({ active, inTown, ambienceOn: levels.ambience > 0, effectsOn: levels.effects > 0, musicOn: levels.music > 0 && inTown,
         musicLevel: levels.music, year: scene(), jaunt: jauntNow(), roam: roamNow() });
     }
     return state();

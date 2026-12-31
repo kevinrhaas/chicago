@@ -14,6 +14,7 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c
 const THREE = await import('three');
 const { createContext } = await import('../renderers/web/js/context.js');
 const { createWalker } = await import('../renderers/web/js/walker.js');
+const { walkAxes } = await import('../renderers/web/js/downtown-transit-1893.js');
 const dataBase = new URL('../data/', import.meta.url);
 const scene = JSON.parse(await readFile(new URL('scenes/1893_downtown.json', dataBase), 'utf8'));
 const field = await loadHeightfield(scene.terrain_epoch);
@@ -104,6 +105,17 @@ for(const detail of ['full','light']) {
     const down=new THREE.Vector3(0,-1,0);
     const surface=(e,n,y)=>new THREE.Raycaster(new THREE.Vector3(e,y,-n),down).intersectObject(mesh)[0]?.point.y;
     if(s.kind==='cable') {
+      // T-4752: compare both sides of each block to the actual slab, including
+      // the first joint. Allow 5 mm for the slope across a planar flag.
+      for (const {a,b,inset=6.5} of walkAxes(s,sites)) {
+        const dx=b[0]-a[0], dy=b[1]-a[1], length=Math.hypot(dx,dy);
+        if (length<=2*inset) continue;
+        for (const t of [inset+.015,length/2]) for (const d of [-8.3,8.3]) {
+          const e=a[0]+(t*dx+d*dy)/length, n=a[1]+(t*dy-d*dx)/length;
+          const y=walker.surfaceAt(e,n);
+          assert.ok(Math.abs(y-surface(e,n,y+.5))<.005,s.id+' sidewalk '+[e,n]);
+        }
+      }
       // T-4414: the trains run (cable-run-1893.js). Every car of every train in sight stands with
       // its four wheels on this line's rails, the trailers behind the grip car.
       assert.equal(s.trailer_count,s===stateLine?1:2);

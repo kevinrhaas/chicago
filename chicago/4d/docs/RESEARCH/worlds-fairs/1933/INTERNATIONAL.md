@@ -1,6 +1,6 @@
 # Three national pavilions on the Avenue of Flags
 
-For the updated model, see [The Italian Pavilion from both sides](INTERNATIONAL-NEXT.md).
+For the Swedish roof and Czechoslovak café seen from the stadium, see [Soldier Field](SOLDIER-FIELD.md). For the updated model, see [The Italian Pavilion from both sides](INTERNATIONAL-NEXT.md).
 
 Sweden and Czechoslovakia stand on the west side of the avenue. Italy faces them from the east. The [April Sanborn plan, scan 1](https://www.loc.gov/resource/g4104cm.g017901933/?sp=1) marks all three **From Plans**. The reconstruction keeps the seven traced parts and uses the photographs to distinguish the fronts from the service walls. The architectural details and the profiles of the approach stairs are estimates. The July 1 scene does not depict the later arrival of Balbo’s aircraft.
 
@@ -25,6 +25,20 @@ The guide photograph and the [opposing view reproduced by Chicagology](https://c
 The opposing view shows two flagstaffs, a device on the central stripe of the nearer flag and low planting along the wings. The model uses the Kingdom of Italy tricolour with the Savoy shield on both staffs. The print does not resolve a crown. The staffs stand about 18 m from the stair axis to either side. Their height, cloth dimensions and positions are estimated. Wind in the walk determines how much of the sign the cloth obscures. The model uses 51 groups of foliage to suggest two stretches of hedge. The number of individual plants, species, bed edges and finish are unknown.
 
 The View Book gives the tower as **150 feet**. This would be more than four times the mapped height of the hall. In the two views the top appears about twice the height of the portal. The first reconstruction used the 36-foot hall to estimate 72 feet. The [two-view study](INTERNATIONAL-NEXT.md) places the top closer to 75 feet. Neither the sign height nor its dimensions appear on the Sanborn plan. A measured elevation could resolve the discrepancy.
+
+## The backs (T-4624)
+
+The [Koss panorama](https://www.loc.gov/pictures/item/2007663371/) looks north-east over the west side of the avenue. On the Library of Congress master (19,820 px wide) the Czechoslovak and Swedish buildings stand at x 3,095–3,470, y 1,625–1,730. Projected with the camera fitted for the villages ([VILLAGES](VILLAGES.md)), the hall's south wall should fall at x 3,333–3,444; it is seen at 3,333–3,468.
+
+| In the print | In the walk |
+| --- | --- |
+| The Czechoslovak hall's south wall is a plain middle tone in level courses, darker than the sunlit Swedish wall beside it | An orange-buff wall with sheathing joints. It was tan and blank. |
+| A line of dark letters close under its top, from about 3 m to 12 m along | ČESKOSLOVENSKO, 0.84 m high. The letters themselves cannot be read; the name is the one on the north wall. |
+| Its west end, above the low roof, is a white grid of glass | A glazed grid. |
+| The low room has a pale coping, a dark strip under it and a white edge below that | Coping, a dark ribbon of glass and a white canopy over terrace doors and windows |
+| The Swedish hall's south wall is a pale plain plane under a deep dark eave | Left plain. Only the joints of its sheathing are added. |
+
+Reconstructed, with no picture: the hue of the Czechoslovak wall (from the orange edge in the View Book plate), everything under its canopy, the Swedish gallery's window ribbon, service doors and clipped beds along the drive (the View Book drawing has planting at the gallery's foot), and the lagoon end of the Italian hall. That end had been drawn from the wing's roof up and hung in the air. It now stands on the ground with a glazed dining room, since the guide seats the Italian restaurant where one can "view the lagoon"; its two window bands continue those photographed on the sides (L-1933-pavilion-backs-4624). The print also shows rows of pale parasols before the Czechoslovak hall's south wall.
 
 ## Repeating the comparison
 

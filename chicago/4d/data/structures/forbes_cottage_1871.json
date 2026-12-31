@@ -117,7 +117,14 @@
             "w": 0.75,
             "h": 1.35,
             "sill": 0.8,
-            "hood": "none"
+            "hood": "none",
+            "depth": 0.06,
+            "lights": [
+             3,
+             2
+            ],
+            "casing": 0.1,
+            "jamb": "wood_trim"
            }
           ],
           "override": [
@@ -132,7 +139,11 @@
             "w": 0.9,
             "h": 2.05,
             "sill": 0.0,
-            "hood": "none"
+            "hood": "none",
+            "depth": 0.07,
+            "leaf": "panel",
+            "casing": 0.1,
+            "jamb": "wood_trim"
            }
           ]
          },
@@ -149,7 +160,14 @@
             "w": 0.75,
             "h": 1.35,
             "sill": 0.8,
-            "hood": "none"
+            "hood": "none",
+            "depth": 0.06,
+            "lights": [
+             3,
+             2
+            ],
+            "casing": 0.1,
+            "jamb": "wood_trim"
            }
           ]
          },
@@ -166,7 +184,14 @@
             "w": 0.75,
             "h": 1.35,
             "sill": 0.8,
-            "hood": "none"
+            "hood": "none",
+            "depth": 0.06,
+            "lights": [
+             3,
+             2
+            ],
+            "casing": 0.1,
+            "jamb": "wood_trim"
            }
           ]
          },
@@ -218,7 +243,14 @@
             "w": 0.75,
             "h": 1.35,
             "sill": 0.8,
-            "hood": "none"
+            "hood": "none",
+            "depth": 0.06,
+            "lights": [
+             3,
+             2
+            ],
+            "casing": 0.1,
+            "jamb": "wood_trim"
            }
           ],
           "override": [
@@ -233,7 +265,11 @@
             "w": 0.9,
             "h": 2.05,
             "sill": 0.0,
-            "hood": "none"
+            "hood": "none",
+            "depth": 0.07,
+            "leaf": "panel",
+            "casing": 0.1,
+            "jamb": "wood_trim"
            }
           ]
          },
@@ -250,7 +286,14 @@
             "w": 0.75,
             "h": 1.35,
             "sill": 0.8,
-            "hood": "none"
+            "hood": "none",
+            "depth": 0.06,
+            "lights": [
+             3,
+             2
+            ],
+            "casing": 0.1,
+            "jamb": "wood_trim"
            }
           ]
          },
@@ -267,7 +310,14 @@
             "w": 0.75,
             "h": 1.35,
             "sill": 0.8,
-            "hood": "none"
+            "hood": "none",
+            "depth": 0.06,
+            "lights": [
+             3,
+             2
+            ],
+            "casing": 0.1,
+            "jamb": "wood_trim"
            }
           ]
          },
@@ -321,7 +371,7 @@
         "s0": 1.0,
         "s1": 2.0,
         "n": 3,
-        "material": "wood_trim",
+        "material": "plank",
         "rise": 0.2
        }
       ]
@@ -342,7 +392,7 @@
      "geometry": "simplified"
     }
    },
-   "build_note": "Built T-3689 (2026-11-20): the O'Leary site on DeKoven Street, on the landmark_1871 archetype in the 1835 town's clapboard and shingles."
+   "build_note": "Built T-3689 (2026-11-20): the O'Leary site on DeKoven Street, on the landmark_1871 archetype in the 1835 town's clapboard and shingles. T-4628 (2026-12-25): its doors are panelled doors and its sashes six over six, in plain board casings, and its steps plank, as the O'Leary cottages next to it are now built; reconstructed, no picture shows this house."
   }
  ]
 }

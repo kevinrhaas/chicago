@@ -201,13 +201,14 @@ export function intramuralRun({ main, north, south, stations, decks, light, mate
   }
   const nextOf = (t) => line.stops[t.next] ?? null;
   function record(t) {
-    const s = seatOf(t), f = carFrames[t.i][1];
+    const s = seatOf(t), f = carFrames[t.i][1], own = carFrames[t.i][VISITOR_CAR];
     const at = t.at && t.v === 0 ? t.at : null;
     return {
       id: ids[t.i], name: 'Intramural Railway', word: 'Intramural train', speed: t.v,
       stop: at, nextStop: nextOf(t), halfWidth: HALF_W, seated: !t.driven,
       e: s.e, n: s.n, y: s.y, heading: s.heading, travel: s.heading,
       body: { e: f.e, n: f.n, y: f.y, length: trainLength }, height: 2.4,
+      floor: t.driven ? null : { plan: 'intramural', length: visitorBench.z + 0.32, e: own.e, n: own.n, y: own.y + FLOOR, heading: s.heading },
     };
   }
   // ---- riders stepping off and on (fair-boarding-1893.js) ----
@@ -356,7 +357,7 @@ export function intramuralRun({ main, north, south, stations, decks, light, mate
     throttle(id, f) { line.throttle(index(id), f); },
   };
   // T-4413's hand on the controls (transit-ride.js): take them, drive, hand them back
-  service.driver = handOver(service, { seat: 'cab' });
+  service.driver = handOver(service, { seat: 'cab', pace: CRUISE_M_S });
   service.boarding = exchange; // the riders stepping off and on, for the tests and the shot tools
   place();
   current = line.trains.map(record);

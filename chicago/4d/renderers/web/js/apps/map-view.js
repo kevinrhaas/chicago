@@ -18,7 +18,7 @@ import { formatDistance } from '../units.js';
 import { displayName } from '../display-name.js';
 import { mountBlockGrowEntry } from '../block-grow-entry.js';
 import { mountFireClockEntry } from '../fire-clock-entry.js';
-import { metFound, placeIndex, sceneTitle } from '../met-found.js';
+import { metFound, scenePlaceIndex } from '../met-found.js';
 import { metFoundRow } from '../met-found-view.js';
 import { t } from '../strings/index.js';
 import '../strings/guide-me.js';
@@ -156,7 +156,7 @@ export function mount(el, ctx = {}) {
   const year = String(ctx.scene?.id ?? ctx.scene?.scene_id ?? '').slice(0, 4);
   let places = null;
   const placesNow = () => {
-    if (!places && nav()?.outlines) places = placeIndex(nav().outlines, (id) => sceneTitle(api.registry, id));
+    if (!places && nav()?.outlines) places = scenePlaceIndex(nav().outlines, api.registry, api.contextCity);
     return places;
   };
   let found = metFound.year(year).found;

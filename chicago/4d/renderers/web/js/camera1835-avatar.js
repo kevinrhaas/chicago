@@ -7,7 +7,7 @@
 import { visitorActor } from './visitor-person.js';
 import { DEG, yawToBearing } from './angles.js';
 
-export function createAvatar({ humans, person, scene, year = '1835' }) {
+export function createAvatar({ humans, person, scene, year = '1835', roomFigures = null }) {
   let layer, me, tier, unsubscribe, actor, loading, disposed = false;
   let revision = 0, retryIn = 0, placed = false, prepared = false;
   const target = { e: 0, n: 0, heading: 0 };
@@ -17,6 +17,7 @@ export function createAvatar({ humans, person, scene, year = '1835' }) {
     loading = false;
     retryIn = 0;
     placed = false;
+    if (actor) roomFigures?.()?.forget(actor);
     actor?.dispose();
     actor = null;
   }
@@ -130,6 +131,10 @@ export function createAvatar({ humans, person, scene, year = '1835' }) {
     const pose = walking ? 'walking' : 'standing';
     if (pose !== actor.state) actor.setState(pose);
     actor.update(dt, viewer ?? actor.root.position);
+    // Indoors the body takes the room's light, as the people of the house have it (room-figures.js).
+    roomFigures?.()?.light(actor);
+    // And the shade at their feet that everyone else standing has (figure-contact.js).
+    layer.ground?.(actor);
     placed = true;
   }
 

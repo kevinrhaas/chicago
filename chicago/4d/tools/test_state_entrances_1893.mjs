@@ -82,7 +82,9 @@ for(const detail of ['full','light']) {
       }
     }
     const triangles=piece.geometry.attributes.position.count/3;
-    assert.ok(triangles<=(light?7500:15200),id+' entrance detail budget');
+    // T-4576: California restated from 15,200 on Full: its seven tiled domes are turned
+    // on 24 and 36 sides (they were three flat rings of 12 and 24), 15,182 to 18,098. Light is unchanged.
+    assert.ok(triangles<=(light?7500:id==='state_california'?18200:15200),id+' entrance detail budget');
     console.log(detail,id,triangles,'triangles, portal depth and picking passed');
     piece.geometry.dispose();
     piece.material.dispose();

@@ -1,0 +1,531 @@
+{
+ "files": {
+  "confidence.js": [
+   {
+    "gone": "colours a thing by how well it is known, only when a visitor asks for that"
+   }
+  ],
+  "season.js": [
+   {
+    "gone": "snow, autumn and spring; every year is exported in its own summer or first days of October"
+   }
+  ],
+  "night-lights.js": [
+   {
+    "gone": "lamps and lit windows, black by day"
+   }
+  ],
+  "prairie-light.js": [
+   {
+    "by": "a finer shadow round the camera; Unreal's own shadows are as fine"
+   }
+  ],
+  "rough-surface-lighting.js": [
+   {
+    "by": "the light a rough surface throws back; Unreal's own shading has it"
+   }
+  ],
+  "fair-arrival.js": [
+   {
+    "gone": "holds the far ground back for a moment after a jump"
+   }
+  ],
+  "fair-hull-reflections.js": [
+   {
+    "by": "Unreal mirrors the real boats"
+   }
+  ],
+  "terrain.js": [
+   {
+    "name": "^water_surface",
+    "as": "Water"
+   },
+   {
+    "name": "^baked from above: terrain",
+    "gap": "the coarse grain of the far prairie, long streaks at a flat angle; its colour is in the ground's picture"
+   }
+  ],
+  "batch-instance.js": [
+   {
+    "by": "one draw for many trees; the export places each tree"
+   }
+  ],
+  "tree-instances.js": [
+   {
+    "by": "one draw for many trees; the export places each tree"
+   }
+  ],
+  "tree-surface.js": [
+   {
+    "name": "^timber_(leaves|a_card)",
+    "as": "Crown"
+   },
+   {
+    "name": "^timber_",
+    "by": "wind, and relief of the bark from its picture"
+   }
+  ],
+  "leaf-soft.js": [
+   {
+    "name": "^timber_(leaves|a_card)",
+    "as": "Crown"
+   }
+  ],
+  "leaf-light.js": [
+   {
+    "name": "^timber_(leaves|a_card)",
+    "as": "Crown"
+   },
+   {
+    "name": "^timber_[0-9a-f]{12}$",
+    "as": "Tree"
+   },
+   {
+    "name": "^(fair_hedge33_sprays|plant_|back_yards_crop_leaves|garden_leaves)",
+    "as": "Leaves"
+   },
+   {
+    "name": "^timber_wood",
+    "gone": "trunks pass no light"
+   },
+   {
+    "gap": "light through petals, the vines on a house and the mass of a hedge"
+   }
+  ],
+  "bark-detail.js": [
+   {
+    "gap": "relief of the bark within arm's reach"
+   }
+  ],
+  "brick-bond.js": [
+   {
+    "gap": "single bricks swapped and tinted, so that the brick sheet does not repeat"
+   }
+  ],
+  "vessel-model.js": [
+   {
+    "gap": "grain of the planks and lit cabins of the vessels"
+   }
+  ],
+  "south-halls-1933.js": [
+   {
+    "name": "^fair_hall33_",
+    "as": "Hall1933"
+   }
+  ],
+  "south-hospitals-1933.js": [
+   {
+    "name": "^fair_hospital33_",
+    "as": "Hospital1933"
+   }
+  ],
+  "south-churches-1933.js": [
+   {
+    "name": "^fair_church33_",
+    "as": "Church1933"
+   }
+  ],
+  "south-landmarks-1933.js": [
+   {
+    "name": "^fair_brick33_",
+    "as": "Landmark1933"
+   }
+  ],
+  "south-fabric-1933.js": [
+   {
+    "name": "^fair_steps33_",
+    "as": "Steps1933"
+   },
+   {
+    "name": "^fair_lawn33_",
+    "as": "Lawn1933"
+   },
+   {
+    "name": "^fair_yard33_",
+    "as": "Yard1933"
+   },
+   {
+    "name": "^fair_poster33_",
+    "as": "Poster1933"
+   },
+   {
+    "name": "^fair_weeds33_",
+    "as": "Weeds1933"
+   }
+  ],
+  "context.js": [
+   {
+    "name": "^fair_wall33_",
+    "as": "Front1933"
+   },
+   {
+    "name": "^context_facade_",
+    "as": "Front1904"
+   },
+   {
+    "name": "^mat_",
+    "by": "roofs and cornices of the stand-in houses, which the shader leaves plain"
+   }
+  ],
+  "ground-materials-1933.js": [
+   {
+    "gap": "cement, asphalt and gravel of 1933: joints, patches, cracks, oil and the grain of ten made pictures"
+   }
+  ],
+  "fair-materials-1933.js": [
+   {
+    "gap": "finishes of the fair's buildings, viaduct and bridges: board joints, paint, stone and metal"
+   }
+  ],
+  "fair-walks.js": [
+   {
+    "gap": "1893's brick edging and 1933's walks and roads: tread, dust and wheel marks, and the grit in the paving"
+   }
+  ],
+  "fair-lighting-1933.js": [
+   {
+    "gone": "lamps and lit windows, black by day"
+   }
+  ],
+  "approaches-1933.js": [
+   {
+    "gone": "less haze on the far bridges and drives; Unreal has its own haze"
+   }
+  ],
+  "chrysler-pool-1933.js": [
+   {
+    "gap": "water of the Chrysler pool and what it mirrors"
+   }
+  ],
+  "esplanade-1933.js": [
+   {
+    "gap": "water of the Cascades of the Months, and the light in them"
+   }
+  ],
+  "fair-furnishings.js": [
+   {
+    "name": "^fair_plain",
+    "gap": "water of the small pools"
+   },
+   {
+    "gone": "yellow and bare plants outside the summer"
+   }
+  ],
+  "fair-flowers-1933.js": [
+   {
+    "by": "a petal's colour, cut from its pot by the export"
+   }
+  ],
+  "fair-flags-1933.js": [
+   {
+    "by": "the cloth as the shader opens it, at one moment"
+   }
+  ],
+  "edges-1933.js": [
+   {
+    "name": "^fair_surface33_2ac3",
+    "gap": "sheets of the steel fence, their seams and streaks"
+   },
+   {
+    "by": "a parked car's paint, put on by the export"
+   }
+  ],
+  "city-traffic-1933.js": [
+   {
+    "by": "a parked car's paint, put on by the export"
+   }
+  ],
+  "hedges-1933.js": [
+   {
+    "gap": "leaves in the mass of a hedge, and its sprays in the wind"
+   }
+  ],
+  "lake-shore-drive-1933.js": [
+   {
+    "gone": "lamps and lit windows, black by day"
+   }
+  ],
+  "prairie-verges-1933.js": [
+   {
+    "gone": "yellow and bare plants outside the summer"
+   }
+  ],
+  "showrooms-1933.js": [
+   {
+    "gap": "panes that turn whiter where one looks along them"
+   }
+  ],
+  "fair-paving-1893.js": [
+   {
+    "name": "^fair_street_",
+    "as": "FairStreet"
+   }
+  ],
+  "fair-photo-1893.js": [
+   {
+    "gap": "photographs on the fair's stone, brick, boards and roofs, and the grooves between them"
+   }
+  ],
+  "fair-materials-1893.js": [
+   {
+    "gap": "staff, the fair's plaster coat: mottle, streaks and mouldings"
+   }
+  ],
+  "fair-lighting-1893.js": [
+   {
+    "gone": "lamps and lit windows, black by day"
+   }
+  ],
+  "fair-water-1893.js": [
+   {
+    "gap": "the basins' own colour and ripple"
+   }
+  ],
+  "fair-wind-1893.js": [
+   {
+    "gone": "cloth in the wind; the export has it at rest"
+   }
+  ],
+  "round-normals-1893.js": [
+   {
+    "gap": "columns, domes and urns lit round instead of face by face"
+   }
+  ],
+  "west-grounds-1893.js": [
+   {
+    "gap": "paving of the Midway's west end"
+   }
+  ],
+  "train-stock-1871.js": [
+   {
+    "gap": "paint, wood and metal of the trains' cars"
+   }
+  ],
+  "photo-surfaces-1871.js": [
+   {
+    "name": "^context_ground(s|_ways)_",
+    "as": "PhotoGround"
+   },
+   {
+    "name": "^context_landmarks_",
+    "as": "Photo"
+   },
+   {
+    "name": "^context_ground_edges",
+    "gap": "photographs on the blended strips between two grounds"
+   }
+  ],
+  "landmarks.js": [
+   {
+    "name": "^context_ground(s|_ways)_",
+    "as": "PhotoGround"
+   },
+   {
+    "name": "^context_landmarks_",
+    "as": "Photo"
+   },
+   {
+    "name": "^context_ground_edges",
+    "gap": "photographs on the blended strips between two grounds"
+   }
+  ],
+  "weathering.js": [
+   {
+    "gap": "soot, rain streaks and rust on the great works and sheds"
+   }
+  ],
+  "heap-surfaces-1871.js": [
+   {
+    "gap": "single lumps and grains on heaps of coal, ore, sand and stone"
+   }
+  ],
+  "railway.js": [
+   {
+    "name": "^railway_tufts_",
+    "as": "Card"
+   },
+   {
+    "gone": "near rails and ties fading into their far shape; Unreal changes shapes by itself"
+   }
+  ],
+  "garden-wind.js": [
+   {
+    "gone": "leaves in the wind"
+   }
+  ],
+  "house-numbers.js": [
+   {
+    "gone": "a house number hidden from afar"
+   }
+  ],
+  "fire-ground.js": [
+   {
+    "by": "what the fire blackened, which the export puts into pictures and colours; nothing before it"
+   }
+  ],
+  "street-furniture.js": [
+   {
+    "by": "a street's name on its sign, written by the export"
+   }
+  ],
+  "street-grid.js": [
+   {
+    "gone": "snow and dry grass; the strips that fade into each other are named among what is left out"
+   }
+  ],
+  "glass.js": [
+   {
+    "gap": "bent and mirrored light in Glessner House's panes"
+   }
+  ],
+  "glessner-roof-filter.js": [
+   {
+    "gap": "Glessner House's roof tiles, calmed from afar"
+   }
+  ],
+  "prairie-reflection.js": [
+   {
+    "by": "Unreal mirrors the real street in a pane"
+   }
+  ],
+  "buildings.js": [
+   {
+    "by": "a model's own colour and roughness; its glass is cut only for a visitor inside"
+   }
+  ],
+  "coachwork.js": [
+   {
+    "gap": "each carriage's own paint and wear"
+   }
+  ],
+  "river-water-1871.js": [
+   {
+    "name": "^water_surface",
+    "as": "Water"
+   }
+  ],
+  "lagoon-1871.js": [
+   {
+    "gap": "the lagoon's own silt brown, its shoals and its ragged shore"
+   }
+  ],
+  "ponds-1871.js": [
+   {
+    "gap": "the ponds' sky, ripple and gusts"
+   }
+  ],
+  "city-weather-1871.js": [
+   {
+    "gap": "soot, rain streaks and mud on the town's walls"
+   }
+  ],
+  "structure-wear-1871.js": [
+   {
+    "gap": "soot, greying wood and dirt at the foot of the named buildings and works"
+   }
+  ],
+  "street-surfaces-1871.js": [
+   {
+    "gap": "mud, dung and grime on the streets, walks and yards"
+   }
+  ],
+  "river-front-1871.js": [
+   {
+    "gap": "boards, hoops and sacks drawn on the goods along the river"
+   }
+  ],
+  "tunnels-1871.js": [
+   {
+    "gap": "the opening in the street over the tunnels' ramps, and the lamplight inside"
+   }
+  ],
+  "swing-bridges-1871.js": [
+   {
+    "gone": "the piece of street that goes with a bridge while it turns"
+   }
+  ],
+  "city-context.js": [
+   {
+    "by": "each storey's strip of the picture, written into the coordinates"
+   }
+  ],
+  "lots-1871.js": [
+   {
+    "name": "^hedge_near",
+    "gap": "the bulge of a hedge, up to 10 cm"
+   },
+   {
+    "by": "how often a picture repeats on each piece, written into its coordinates"
+   }
+  ],
+  "wall-relief.js": [
+   {
+    "name": "^merged_",
+    "gap": "boards of the few houses that come from the web's drawing instead of their model"
+   },
+   {
+    "by": "clapboard, logs and brick by web_relief.py"
+   }
+  ],
+  "roof-relief.js": [
+   {
+    "by": "shingles and boards by web_relief.py"
+   }
+  ],
+  "masonry-surfaces.js": [
+   {
+    "by": "brick and clay chimneys by web_relief.py"
+   }
+  ],
+  "streets.js": [
+   {
+    "by": "baked from above with the ground, and ground_grain.py lays the grit"
+   }
+  ],
+  "yards.js": [
+   {
+    "by": "baked from above with the ground, and ground_grain.py lays the grit"
+   }
+  ],
+  "compact-streams.js": [
+   {
+    "by": "packed corners, unpacked by the export"
+   }
+  ],
+  "frontage.js": [
+   {
+    "by": "packed corners, unpacked by the export"
+   }
+  ],
+  "yard.js": [
+   {
+    "by": "packed corners, unpacked by the export"
+   }
+  ],
+  "crossings.js": [
+   {
+    "gap": "grain of the boats' wood"
+   }
+  ],
+  "working-bank.js": [
+   {
+    "by": "baked from above with the ground, and ground_grain.py lays the grit"
+   }
+  ],
+  "flags.js": [
+   {
+    "by": "the cloth as it hangs at one moment"
+   }
+  ],
+  "trees.js": [
+   {
+    "by": "the far wood stands where the web has it"
+   }
+  ],
+  "tree-cards.js": [
+   {
+    "gone": "a far tree turned to the eye"
+   }
+  ]
+ }
+}

@@ -28,6 +28,13 @@
 import * as THREE from 'three';
 
 const KEY = 'chicago-coachwork-v1';
+const COATED_KEY = 'chicago-coachwork-v2';
+// T-4791. Match town-transport's wheel rotation order. The front
+// pair on the 1904 broughams is 122 mm smaller in radius.
+const WHEEL_INDEX = new Map([
+  ['vehicle_wheel_rear_left', 0], ['vehicle_wheel_rear_right', 1],
+  ['vehicle_wheel_front_left', 2], ['vehicle_wheel_front_right', 3],
+]);
 const WHEELS = /^vehicle_wheel_/;
 // The brougham's own material names (renderers/web/transport/parked-brougham/brougham.json).
 const ROLE_OF = [
@@ -74,7 +81,7 @@ const VERTEX = `
 const DECLARE = `
 uniform vec4 chiCoach;      // dust, scuffs, dulled lacquer, mode (0 body, 1 wheel, 2 no marks)
 uniform vec4 chiCoachSeed;  // seed offsets, wheel radius
-uniform vec3 chiCoachDust;
+uniform vec4 chiCoachDust;  // linear road colour, 1 on the iron tyre
 varying vec3 vChiCoachP;
 float chiCoachHash( vec3 p ) {
   p = fract( p * 0.3183099 + vec3( 0.71, 0.113, 0.419 ) );
@@ -94,6 +101,8 @@ float chiCoachNoise( vec3 x ) {
 // is kept for the roughness step below.
 const COLOR = `
   float chiCoachRough = 0.0;
+  float chiCoachTrack = 0.0;
+  float chiCoachShade = 1.0;
   if ( chiCoach.w < 1.5 ) {
     vec3 p = vChiCoachP + chiCoachSeed.xyz;
     float lift;
@@ -106,11 +115,26 @@ const COLOR = `
       lift = max( lift * ( 0.55 + 0.45 * chiCoachNoise( p * 2.3 ) ), splash );
     } else {
       // Round the tyre and felloe, on the wheel itself (it turns with it).
-      float r = length( vChiCoachP.yz ) / max( chiCoachSeed.w, 0.1 );
-      lift = smoothstep( 0.7, 0.97, r ) * ( 0.6 + 0.4 * chiCoachNoise( p * 6.0 ) ) + 0.25 * smoothstep( 0.35, 0.0, r );
+      float radius = length( vChiCoachP.yz );
+      float inset = chiCoachSeed.w - radius;
+      float edge = smoothstep( 0.02, 0.11, inset );
+      lift = ( 1.0 - 0.94 * edge ) * ( 0.6 + 0.4 * chiCoachNoise( p * 6.0 ) )
+           + 0.25 * ( 1.0 - smoothstep( 0.06, 0.17, radius ) );
+      // The v20 iron tyre is 41 mm wide. Polish the strip that meets
+      // the road, leaving its shoulders dusty. Axial width works on
+      // both the fine wheel and the sixteen-sided phone wheel.
+      if ( chiCoachDust.w > 0.5 ) {
+        chiCoachTrack = 1.0 - smoothstep( 0.008, 0.019, abs( vChiCoachP.x ) );
+        lift *= 1.0 - 0.94 * chiCoachTrack;
+      } else {
+        // Shade the spokes as they enter the felloe and hub.
+        float seat = 1.0 - smoothstep( 0.005, 0.036, abs( inset - 0.038 ) );
+        float root = 1.0 - smoothstep( 0.005, 0.04, abs( radius - 0.066 ) );
+        chiCoachShade -= 0.63 * max( seat, root );
+      }
     }
     float dust = clamp( chiCoach.x * lift, 0.0, 1.0 );
-    diffuseColor.rgb = mix( diffuseColor.rgb, chiCoachDust * ( 0.8 + 0.4 * chiCoachNoise( p * 31.0 ) ), dust * 0.85 );
+    diffuseColor.rgb = mix( diffuseColor.rgb, chiCoachDust.rgb * ( 0.8 + 0.4 * chiCoachNoise( p * 31.0 ) ), dust * 0.85 );
     // Scuffs: fine marks along the coach, most low down where boots, kerbs and harness rub.
     float along = vChiCoachP.x * 0.6 + vChiCoachP.z * 2.1;
     float mark = smoothstep( 0.78, 0.93, chiCoachNoise( vec3( along * 3.0, vChiCoachP.y * 70.0, 0.5 ) + chiCoachSeed.xyz ) );
@@ -118,14 +142,28 @@ const COLOR = `
     float scuff = clamp( chiCoach.y * mark * where, 0.0, 1.0 );
     // Rubbed lacquer shows the grey of its ground coats and loses its shine.
     diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * 0.55 + vec3( 0.045, 0.043, 0.04 ), scuff );
+    diffuseColor.rgb = mix( diffuseColor.rgb * chiCoachShade, vec3( 0.245, 0.233, 0.211 ), chiCoachTrack );
     chiCoachRough = dust * 0.55 + scuff * 0.3;
   }`;
 const ROUGHNESS = `
-  roughnessFactor = clamp( roughnessFactor + chiCoach.z * 0.32 + chiCoachRough, 0.04, 1.0 );`;
+  roughnessFactor = clamp( roughnessFactor + chiCoach.z * 0.32 + chiCoachRough, 0.04, 1.0 );
+  roughnessFactor = mix( roughnessFactor, 0.29, chiCoachTrack );`;
+// The near brougham's KHR_materials_clearcoat covers lacquer and painted
+// timber. Its highlight used to stay perfectly sharp even across road dust.
+// Read the same seeded wear as the base coat, after three has applied the
+// exported clearcoat and geometric roughness, before direct and sky light.
+// A dulled varnish broadens the reflection. Dust and exposed ground coats
+// also interrupt it. The reconstructed weights leave a clean new coach alone.
+const VARNISH = `
+  #ifdef USE_CLEARCOAT
+    material.clearcoat *= max( 0.0, 1.0 - 1.5 * chiCoachRough );
+    material.clearcoatRoughness = min( 1.0, material.clearcoatRoughness + chiCoach.z * 0.32 + chiCoachRough );
+  #endif
+`;
 const ANCHORS = ['#include <color_fragment>', '#include <roughnessmap_fragment>'];
 
 const patched = new WeakSet();
-function patchMaterial(material, uniforms) {
+function patchMaterial(material, uniforms, weatherClearcoat) {
   if (patched.has(material)) return;
   patched.add(material);
   const prior = material.onBeforeCompile;
@@ -141,8 +179,10 @@ function patchMaterial(material, uniforms) {
     shader.fragmentShader = DECLARE + shader.fragmentShader
       .replace('#include <color_fragment>', `#include <color_fragment>${COLOR}`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>${ROUGHNESS}`);
+    if (weatherClearcoat) shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <lights_physical_fragment>', `#include <lights_physical_fragment>${VARNISH}`);
   };
-  material.customProgramCacheKey = () => `${priorKey}|${KEY}`;
+  material.customProgramCacheKey = () => `${priorKey}|${weatherClearcoat ? COATED_KEY : KEY}`;
   material.needsUpdate = true;
 }
 
@@ -155,7 +195,7 @@ const gearOf = node => { for (let n = node; n; n = n.parent) if (/^vehicle_(whee
  * finish. Every mesh takes its own material, so one coach's paint never reaches
  * another's. Returns { materials, dispose } — dispose restores and frees the copies.
  */
-export function applyCoachwork(vehicle, finish, { wheelRadius_m = 0.6 } = {}) {
+export function applyCoachwork(vehicle, finish, { wheelRadius_m = 0.6, wheelRadii_m = null, weatherClearcoat = true } = {}) {
   if (!vehicle?.traverse) throw Error('coachwork: a loaded vehicle scene required');
   readFinish(finish);
   const seed = seedOffsets(finish.seed);
@@ -183,13 +223,14 @@ export function applyCoachwork(vehicle, finish, { wheelRadius_m = 0.6 } = {}) {
       wheel.updateMatrixWorld(true);
       frame.copy(wheel.matrixWorld).invert().multiply(node.matrixWorld);
     } else frame.copy(toVehicle).multiply(node.matrixWorld);
+    const radius = wheel ? wheelRadii_m?.[WHEEL_INDEX.get(wheel.name)] ?? wheelRadius_m : wheelRadius_m;
     const uniforms = {
       chiCoach: { value: new THREE.Vector4(finish.dust ?? 0, finish.scuffs ?? 0, 1 - (finish.gloss ?? 1), mode) },
-      chiCoachSeed: { value: new THREE.Vector4(...seed, wheelRadius_m) },
-      chiCoachDust: { value: dust.clone() },
+      chiCoachSeed: { value: new THREE.Vector4(...seed, radius) },
+      chiCoachDust: { value: new THREE.Vector4(dust.r, dust.g, dust.b, wheel && role === 'iron' ? 1 : 0) },
       chiCoachFrame: { value: frame },
     };
-    if (mode !== 2) patchMaterial(material, uniforms);
+    if (mode !== 2) patchMaterial(material, uniforms, weatherClearcoat);
     material.userData = { ...material.userData, chicago4d_coachwork: { role, mode, seed: finish.seed } };
     restore.push([node, node.material]);
     node.material = material; made.push(material);

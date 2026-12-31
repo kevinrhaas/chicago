@@ -291,6 +291,11 @@ function draw({id,parts}, datum, bottom, {light,vertex,walkEdges}) {
   // Laird 165. Stepped pointed arch, shallow corner turrets on tapered
   // corbels and the rows of white and dark lettering above and below.
   function cashel(){
+    // T-4576: take the caller's offset from the first face on. The east
+    // pier and its turret were drawn before the first turn() and so
+    // without it: the turret's merlons, corbel blocks and flagstaff
+    // stood 1.19 m west of the shaft, in the air.
+    turn();
     top(.01,16.06,-.62,5.93,.091,ash);
     paving(4.93,11.11,-.61,5.86);
     for(const s of [-1,1]){
@@ -301,11 +306,14 @@ function draw({id,parts}, datum, bottom, {light,vertex,walkEdges}) {
       pane(u+1.22,.61,1,1.29,1.18);
       box(u+.33,u+2.1,.18,.65,.91,1.06,oak);
       if(!light)banner(u+1.22,.44,2.39,1.96,.46,'TICKETS');
-      round(x,1.08,5.33,7.54,.18,.77,grey,9);
-      round(x,1.08,7.54,13.89,.77,.77,ash,9);
-      round(x,1.08,13.89,14.5,.78,1.03,grey,9);
-      round(x,1.08,14.5,14.88,1.03,1.03,sand,9);
-      round(x,1.08,14.88,15.53,.85,.14,slate,9);
+      // T-4576: the corner turrets are round in leaf 165; nine sides
+      // showed as a polygon against the sky.
+      const sides=light?10:18;
+      round(x,1.08,5.33,7.54,.18,.77,grey,sides);
+      round(x,1.08,7.54,13.89,.77,.77,ash,sides);
+      round(x,1.08,13.89,14.5,.78,1.03,grey,sides);
+      round(x,1.08,14.5,14.88,1.03,1.03,sand,sides);
+      round(x,1.08,14.88,15.53,.85,.14,slate,sides);
       for(let j=0;j<8;j++){
         const a=j*PI/4;
         turn(x+.89*sin(a),1.08-.89*cos(a),j/2);
@@ -596,9 +604,11 @@ function draw({id,parts}, datum, bottom, {light,vertex,walkEdges}) {
     teeth(.09,9.33,23.2,10.47,7);
     teeth(.09,9.33,31.78,10.47,7);
     standard(4.59,27.7,10.41,14.67,2.89);
-    round(1.73,24.69,ground,12.94,1.55,1.38,ash);
-    round(1.73,24.69,12.91,13.26,1.52,1.52,grey);
-    round(1.73,24.69,13.26,15.24,1.64,0,slate);
+    // T-4576: the round tower turns on twenty-four sides, like the gate drums.
+    const sides=light?12:24;
+    round(1.73,24.69,ground,12.94,1.55,1.38,ash,sides);
+    round(1.73,24.69,12.91,13.26,1.52,1.52,grey,sides);
+    round(1.73,24.69,13.26,15.24,1.64,0,slate,sides);
     for(const h of [8.76,11.25])wall(1.56,1.9,23.23,h,h+1.05,black);
     box(9.14,25.87,26,32.11,ground,4.02,grey);
     box(9.14,25.87,26.48,31.82,4,4.21,slate);

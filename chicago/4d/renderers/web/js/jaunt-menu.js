@@ -5,7 +5,7 @@ import { PACES } from './travel-settings.js';
 import { formatEstimate } from './travel-estimate.js';
 import { GROUPS, groupIcon, groupOf, groupSlot, icon } from './menu-icons.js';
 import { TIME_NAMES } from './time-of-day.js';
-import { readingChoice, levelOfGrade, gradeOfLevel, levelLabel, LEVEL_IDS, WRITTEN } from './reading-level.js';
+import { showReadingOptions, readingChoice, levelOfGrade, gradeOfLevel, levelLabel, LEVEL_IDS, WRITTEN } from './reading-level.js';
 import { rovingTabs } from './card-a11y.js';
 import { t as str } from './strings/index.js';
 import './strings/settings.js';
@@ -196,6 +196,7 @@ export function createJauntMenu({ root, estimate, onStart, onPreview, plateFor =
    * it allows are offered. One telling: no tabs.
    */
   function ageTabs(row, section) {
+    if (!showReadingOptions(choice)) return null;
     const capped = typeof choice.cap === 'function' && choice.cap() && typeof choice.allows === 'function';
     const all = tellingsOf(seen(), row).filter((r) => ageOfTelling(r) && (!capped || choice.allows(ageOfTelling(r))));
     if (all.length < 2) return null;
@@ -254,9 +255,9 @@ export function createJauntMenu({ root, estimate, onStart, onPreview, plateFor =
     // The owner, 2026-11-15: an adults jaunt says so, and what it shows, before it is started.
     if (row.audience === 'adults') meta.append(matureTag(row, node));
     // T-3590: the school grades its words are written for.
-    const grades = gradeLabel(gradeOf(row));
+    const grades = showReadingOptions(choice) && gradeLabel(gradeOf(row));
     if (grades) { const tag = node('span', grades, 'jaunt-grade'); tag.title = `Written for US school ${grades.toLowerCase()}`; meta.append(tag); }
-    const ages = ageLabel(gradeOf(row));
+    const ages = showReadingOptions(choice) && ageLabel(gradeOf(row));
     if (ages) { const tag = node('span', ages, 'jaunt-grade jaunt-age'); tag.title = `Written for readers ${ages.toLowerCase()}`; meta.append(tag); }
     const more = node('p', '', 'jaunt-tags jaunt-more-tags');
     more.append(node('span', group, 'jaunt-family'), node('span', `${row.stop_count} stops`));
@@ -370,6 +371,7 @@ export function createJauntMenu({ root, estimate, onStart, onPreview, plateFor =
     clear.hidden = !query.trim() && !family && !listen.size;
     for (const pill of pills.children) if (pill.dataset.family !== undefined) pill.setAttribute('aria-pressed', String(pill.dataset.family === family));
     for (const pill of listens.children) if (pill.dataset.listen !== undefined) pill.setAttribute('aria-pressed', String(listen.has(pill.dataset.listen)));
+    grades.hidden = !showReadingOptions(choice) || grades.dataset.available !== 'yes';
     const ages = choice.get();
     // A class's cap (reading-level.js setCap): the ages above it, and Any, are not offered.
     const cap = typeof choice.cap === 'function' ? choice.cap() : '';
@@ -421,7 +423,8 @@ export function createJauntMenu({ root, estimate, onStart, onPreview, plateFor =
           : adults ? 'Each jaunt in its full telling, marked Adult, where it has one' : 'Each jaunt as first told';
       pill.dataset.grade = band; pill.dataset.age = age; grades.append(pill);
     }
-    grades.hidden = bands.length < 2;
+    grades.dataset.available = bands.length >= 2 ? 'yes' : 'no';
+    grades.hidden = true;
     // T-3711: the Listen row, with the pills this year's jaunts have; a pick it no longer
     // offers (another year's) is let go, so the list never filters on a pill it cannot show.
     listens = node('div', '', 'jaunt-categories jaunt-hears'); listens.setAttribute('role', 'group'); listens.setAttribute('aria-label', 'Listen');

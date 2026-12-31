@@ -73,6 +73,17 @@
 # its eight parts and T-3656's 900 s (1200 s since 2026-12-19, PR 3074: the 1871 town
 # re-derive alone is 8-10 minutes on a CI runner, beside a 4-5 minute publish).
 #
+# 2026-12-25: every step timed on dev (1,979 steps, 12,250 s of work, publish 105 s a
+# part). What sets a part's length is its longest one or two steps, not its share of the
+# steps, so more parts would have bought little and cost a runner each. Instead the two
+# longest wasteful ones were cut (the K12 coach-house check 290 s to 15, the 1933 walkers
+# 239 s to 33 on Light), and every step of 100 s or more is marked `starts_first`, and
+# the 1871 town re-derive, now the longest, runs across the publish (`spans_barriers`). A
+# part's summary now lists its steps of a minute or more, and a part stopped by its time
+# limit says what had failed and what was running: read those before raising the limit.
+# The pool also lost a place whenever two steps ended together, down to one at a time on
+# a run of short steps (check_harness.sh, check_flush); it now counts what is running.
+#
 #   tools/check.sh                the gate, whole (CI runs it this way)
 #   tools/check.sh --part k/N     every N-th step from the k-th; all N parts are the gate
 #   tools/check.sh --strict       warnings are errors (used before a release)
@@ -244,6 +255,9 @@ selftest "The brick-bond check refuses a bond with a course moved and a load loo
 step "Early masonry uses the recorded stack disposition, preserves native triangles and leaves mapped and 1904 materials alone (T-3341)" \
   node tools/test_masonry_surfaces.mjs
 
+step "Board and shingle roofs each run their own shader, so boards are not drawn black (T-4686)" \
+  node tools/test_roof_covering_shader.mjs
+
 step "A cheaper glass replaces only transmissive panes, and only when asked (T-2109)" \
   node tools/check_glass_modes.mjs
 
@@ -304,6 +318,8 @@ step "Boot phase readiness, failure and history contract (T-1246)" \
   node tools/test_boot_phases.mjs
 step "Crash-aware boot: a dead session steps down once, a lost context reloads at most once (T-2547)" \
   node tools/test_crash_guard.mjs
+step "Renderer startup waits briefly for shader precision on the scene canvas (T-4821)" \
+  node tools/test_renderer_start.mjs
 step "The sign-in gate asks only where it is switched on, never locks a visitor out, and writes only what its Firestore rules allow (T-3576)" \
   node tools/test_sign_in.mjs
 step "Archive and reports: the nightly backup is locked, lists itself and restores only what is missing; the weekly report counts what the console counts; an import asks first and never takes a right away" \
@@ -370,6 +386,8 @@ step "The map's ring: the heading pill on the face's rim, every key in a slot hu
   node tools/test_instrument_ring.mjs
 step "Recorded audio: era isolation, terrain water types, silent defaults, bounded memory, stale requests, mute and hidden-tab cleanup (T-3532)" \
   node tools/test_sound.mjs
+step "Fictional speech follows its own year, location, Effects level and decode budget (T-4806)" \
+  node tools/test_overheard.mjs
 step "Hosted audio retains originals and binds published URLs to verified bytes without duplicate media (T-3532)" \
   node tools/test_audio_hosting.mjs
 step "Jaunt narration: one script for app and voicer keyed by its words, only changed words or voices voiced, the player follows, queues, ducks and mutes (T-3578)" \
@@ -605,8 +623,16 @@ step "All six planting calendars, weather effects and close tree leaf families" 
   node tools/test_botanical_detail.mjs
 step "Broadleaf forks, blades and seasonal attachment (T-4286)" \
   node tools/test_tree_forms_t4286.mjs
+step "From the air: sooted tin roofs, closed crowns, the haze as the sky shows it, no wave lattice (T-4613)" \
+  node tools/test_air_view_4613.mjs
 step "Petal anatomy, overlapping flowers and fair planting budgets (T-4286)" \
   node tools/test_flower_forms_t4286.mjs
+step "Prairie flower heads keep their rays and raised centres (T-4793)" \
+  node tools/test_prairie_ray_heads.mjs
+step "Street elms keep their root and crown joins (T-4794)" \
+  node tools/test_elm_fluting.mjs
+step "Fair planter bands follow the container profiles (T-4795)" \
+  node tools/test_fair_planter_profiles.mjs
 step "Dated litter, damp shade and folded ground debris (T-4286)" \
   node tools/test_understory_t4286.mjs
 step "Nearby plant visitors, seed drift and release on season change (T-4286)" \
@@ -619,6 +645,8 @@ step "1871 lot plants sway on the shared gust from a fixed foot; soil, fences an
   node tools/test_lots_1871_wind.mjs
 step "1871 town animals: the O'Leary herd in its yard, cows at sheds, pigs in pens, rigged bodies within budget (T-3553 P11)" \
   node tools/test_town_animals_1871.mjs
+step "The 1871 town's modelled cow is what tools/bake_cow_model.py bakes from its recorded CC BY source (T-4628)" \
+  python3 tools/bake_cow_model.py --check
 step "Paired cornice brackets and raised display sills on 1871 shops (T-4380)" \
   node tools/test_photo_shops_1871.mjs
 step "1871 garden silhouettes, flowers and winter branches (T-4380)" \
@@ -656,7 +684,7 @@ step "1871 kerb heights, post support and wagon wheel contact (T-4484, T-4509)" 
 
 step "1871 context trees retain dimensions, cards and the live forest through seasonal/detail rebuilds (T-3760)" \
   node tools/test_1871_tree_handoff.mjs
-step "1871 outer street trees: the packed rows decode, the canopy hands its nearest trees to the wood's pool, draws the wood's own crowns, and goes bare where the fire has been (T-3885)" \
+step "1871 outer street trees: the packed rows decode, the canopy hands its nearest trees to the wood's pool, draws each as a picture of the wood's own tree, and goes bare where the fire has been (T-3885)" \
   node tools/test_street_canopy_t3885.mjs
 step "1871 walk trees stand in a plank box near the eye, clear of building walls (T-4117)" \
   node tools/test_street_tree_boxes_t4117.mjs
@@ -712,6 +740,8 @@ step "loading evidence refuses promoted or unrelated facts (T-1275)" \
   python3 tools/test_loading_content.py
 step "loading cards: seeded bags, dwell, stop and humor cap (T-1275)" \
   node tools/test_loading_content.mjs
+step "Unreal build machines: spending limits hold, every 1835 model is packed (T-3911)" \
+  python3 tools/test_unreal_cloud.py
 step "Restoration baseline waits for observed scene readiness; after capture stays immediate" \
   node tools/test_capture_restore_state.mjs
 # Real source geometry/UV/rig checks; stdlib, no Blender or browser here.
@@ -918,6 +948,8 @@ step "1871 locomotive smoke follows the town wind and stays in place on pause at
   node docs/RESEARCH/T-4486/plume.mjs --check
 step "Any 1871 train can be boarded, ridden and driven: a yard coach boarded and left, a made-up train leaves with the visitor inside its coach, the cab's throttle taken, kept to an 1871 engine's pace and brought up short of the line's end, handed back, a moving train waved down, the visitor put down off the track (T-3945)" \
   node tools/test_train_ride_1871.mjs
+step "An 1871 horse car or omnibus in the visitor's hands: five times its crew's pace, never into the car ahead, round at the line's end, handed back onto its time-table; its floor inside walked end to end" \
+  node tools/test_horse_car_hand_1871.mjs
 step "The town's riders and stabled saddle horses are what their layer writes: rounds on the worked streets, hours, seasons and stables (T-3560)" \
   node tools/lay_town_riders.mjs --check
 step "The two more 1904 carriages' rows are what their layer writes: lanes off the street grid, counter-clockwise, their coachmen, stops and finishes (T-3555)" \
@@ -947,7 +979,7 @@ step "Interior materials meet their calibrated albedo ranges and the KTX2 sheets
   python3 tools/interior_materials.py --check
 step "The interior albedo gate refuses an out-of-range base colour, unphysical texels and a weakened library (T-4063)" \
   python3 tools/test_interior_materials.py
-step "The 1871 port's vessels are what their layer writes: at the quays, in the outer basin and the offing, clear of bridges, piers and each other, the nine losses Andreas names on burnt quays (T-3877)" \
+starts_first step "The 1871 port's vessels are what their layer writes: at the quays, in the outer basin and the offing, clear of bridges, piers and each other, the nine losses Andreas names on burnt quays (T-3877)" \
   python3 tools/lay_fleet_1871.py --check
 step "Every 1871 vessel template builds near and far within budget; the fleet moves by day, rests at night, lies up in winter, burns its named losses and tows off the rest on the fire clock (T-3877)" \
   node tools/test_fleet_1871.mjs
@@ -965,7 +997,7 @@ step "The adults jaunts' fighting: a tomahawk, a knife, a pistol and a musket he
   node tools/test_human_fight.mjs
 step "People at work do it: every kind of work (weeding, hoeing, splitting, pounding corn, sewing, carrying...) has a finite looping pose and its tools, nearly every outdoor work span of every year names one, a lone stander at a lodge door is given the hour's work and a sentry or a council is not (T-3553)" \
   node tools/test_human_tasks.mjs
-step "Work interrupted mid-action ten times (a talk, a call away, indoors, out to the crowd, another level, other work) on the real figures: no instant reset, no slide or foot left up at the work, no shuffle at every stroke, the tool in the hand, no basket or armful doubled or lost, and nothing of the work left drawn once it is over (T-4317)" \
+starts_first step "Work interrupted mid-action ten times (a talk, a call away, indoors, out to the crowd, another level, other work) on the real figures: no instant reset, no slide or foot left up at the work, no shuffle at every stroke, the tool in the hand, no basket or armful doubled or lost, and nothing of the work left drawn once it is over (T-4317)" \
   node tools/test_human_task_interrupts.mjs
 step "The 1812 garrison is at its duties: knots that talk, break up and come back together, sentries walking their posts, a rank before its sergeant, nobody standing loose on the parade, deterministic (T-3490)" \
   node tools/test_human_duties.mjs
@@ -1021,6 +1053,8 @@ step "The Great Fire roam's people go from the fire: a stop's people where the f
   node tools/test_fire_refuges.mjs
 step "The burnt district after the Great Fire in free roam: a day clock from Tuesday to Friday, the places in English and Spanish, a mile of coal heaps alight in the burnt South Division, Kerfoot's shanty in Washington Street, the ruins cold and weathered, the burnt streets walked both ways by sightseers and the salvaging, men meeting, gazers, the shanty's gathering, fewer on a phone (T-3863)" \
   node tools/test_after_fire.mjs
+step "The Saturday night fire's ground (T-4625): its zone and hour the fire file's own, every source and account cited, drawn only from the fire's hour on the town's October days, the plan of heaps, chimneys, coal, lumber and broken walls seeded and off every street, the works on the burnt ground marked, the Sunday's sightseers along the lots by their hours" \
+  node tools/test_saturday_fire.mjs
 step "Free roam's starting place: 1871 opens at a showpiece view chosen on Home under Free roam (Starting at), every start an anchor on the ground with a short name, a phone's lighter default, the pick kept per year, and only Free roam's own way in taking it (T-4046)" \
   node tools/test_roam_starts.mjs
 step "The time navigator: the year chip reads year, date and time and opens it; one clock held by a jaunt, a fire roam or the visitor, run at the fire clock's speeds and relit as it runs, a jaunt's stops its timeline, Other years through Jump, words in English and Spanish (T-3893)" \
@@ -1029,6 +1063,8 @@ step "The Great Fire's buildings come down in pieces: a frame house's roof falls
   node tools/test_fire_collapse.mjs
 step "The burnt district's streets burn with the fire: plank walks char and go to ash, kerbs, flags and roads are smoked and strewn, wires are cut and most poles burnt down where the front has passed and not before; the burn texture matches the fire map's clock; the far twins of the named buildings keep the soot flag (Kevin 2026-12-11)" \
   node tools/test_fire_ground.mjs
+step "The Great Fire's night: clouds lose the Moon's light under a city alight, a pall of smoke down the gale, the fire's light on every wall and the cool key given up beside it, banks of smoke with round billows, embers, rubble, wall stubs and dead lamps on the burnt ground, yellow gaslight in 1871 (T-4631)" \
+  node tools/test_fire_look_t4631.mjs
 step "Someone at home is found and followed: they come out of their own door on a walk round the block by its sidewalks (a walk about the place in 1812), on while followed, back in after; away people stay away (T-3573)" \
   node tools/test_step_out.mjs
 step "Walking up a flight the eye glides up the line of the nosings, not a riser at a time, and settles on the landing; a lone curb keeps its quick ease (Kevin 2026-12-17, the Palmer guest stair filmed)" \
@@ -1043,7 +1079,7 @@ step "Nobody stands in anybody else's place: a talk in a ring, people standing t
   node tools/test_human_spacing.mjs
 step "Nobody walks through a horse: walkers wait for a team going by at walk, trot and gallop, people standing in its road step out of it (the other way where a wall is), walkers go round one standing, and no push puts anyone into a team (T-4109)" \
   node tools/test_team_bodies.mjs
-step "People see each other, the visitor and the horse teams coming and turn or slow before they meet: 100 seeded crossings at the garrison door (1812, 1835), a busy 1871 street and Prairie Avenue (1904) against the real spacing pass, with overlaps, stand-offs and sideways skating held at or under the ceiling left open (T-4320)" \
+step "People see each other, the visitor and the horse teams coming and turn or slow before they meet: 100 seeded crossings at the garrison door (1812, 1835), a busy 1871 street and Prairie Avenue (1904) against the real spacing pass, with no overlaps, stand-offs or sideways skating (T-4320)" \
   node tools/test_people_anticipation.mjs
 step "People step up a kerb and off it over a pace, never turn more than a step's worth in one frame however long the frame, stand on the ground after a walk out of a door, and slide along a wall when pressed against it (T-3553)" \
   node tools/test_human_kerbs.mjs
@@ -1099,15 +1135,30 @@ step "The motion classifier catches one injected shoe slip, body contact, pose s
   node tools/test_people_motion_regression.mjs
 step "Real CPU walks (start, stride, stop at 30 and 120 Hz) raise no motion error class above people_motion_baseline.json and repeat identically (T-4329)" \
   node tools/qa_people_motion_cpu.mjs --check
-step "Every hanging garment (a skirt, a coat's skirts, tails, a capote, a breechcloth) swings off the legs on the walk and never parts between them, no leg through the cloth, trousers left on the leg, the rest pose exact (T-3472, T-3553)" \
+step "The browser motion recorder held in lockstep (virtual clock, seeded chance, every frame's bodies in before the next) records the same street three times frame for frame, whenever its bodies arrive; free-running it does not (T-4329)" \
+  node tools/test_people_motion_lockstep.mjs
+step "The 1904 maid's fingers on her brush, broom and pail turn no faster than GRIP_SLEW a frame, walking and working at 30, 60 and 120 Hz, on a skipping clock and through level swaps; the old 41 deg little-finger flip put back into the real walk is caught at each frame (T-4329)" \
+  node tools/test_people_finger_grip.mjs
+step "Walkers shoved aside and turned by spacing keep a walk's stride and what is in their hands, and walk off their work on a level just swapped in with both feet on the walk; a newsboy set to run still runs (T-4322)" \
+  node tools/test_people_stride_parcel.mjs
+
+step "The 1904 maid's hands close round her broom handle as she sweeps, at LOD0 and LOD1: the fingers come over it, no finger or palm through it; the old open hand put back into the real sweep is caught (T-4329)" \
+  node tools/test_people_broom_grip.mjs
+starts_first step "Every hanging garment (a skirt, a coat's skirts, tails, a capote, a breechcloth) swings off the legs on the walk and never parts between them, no leg through the cloth, trousers left on the leg, the rest pose exact (T-3472, T-3553)" \
   node tools/test_human_skirt.mjs
 step "A Potawatomi man's belt sits on his shirt or blanket at every level, standing and walking, the shirt's skirt under it; his trade silver engraved by shader, no texture (T-3553)" \
   node tools/test_human_waist.mjs
 step "Trousers, breeches, pantaloons and overalls bridge the seat from cheek to cheek, standing and striding, at every level; nothing else on them moves (T-3553)" \
   node tools/test_human_seat.mjs
-step "Collars, straps and crossbelts sit on the cloth beneath with clean edges, nothing through them standing, walking or turning the head, at every level (T-3553)" \
+step "Sat on a seat, coat skirts and tails lie on it and hang behind it, none in the seat at any level, more of them seen than before; skirts all but clear of it; sitting down and up without a pop, the cloth back as drawn (T-3553)" \
+  node tools/qa_human_seated_skirts.mjs --check
+step "Sat on a seat, the coat or skirt over the thighs lies on them to near the knee (no shelf over the lap, none standing out level at the hip), its sides down the thigh to the seat, a long skirt falling from the knees over the seat box's front; no more of it in the legs than at the hip's fold (T-3553)" \
+  node tools/qa_human_seated_skirts.mjs --check --lap
+step "Sat on a seat, coat tails, coat backs and skirts lie on it within 15 mm and hang down its back edge, not standing out past it in the air (T-3553)" \
+  node tools/qa_human_seated_skirts.mjs --check --edge --town
+starts_first step "Collars, straps and crossbelts sit on the cloth beneath with clean edges, nothing through them standing, walking or turning the head, at every level (T-3553)" \
   node tools/test_human_collar.mjs
-step "A coat closes under the arm on every sleeved body and its back vent laps shut, standing and walking, at every level (T-3553)" \
+starts_first step "A coat closes under the arm on every sleeved body and its back vent laps shut, standing and walking, at every level (T-3553)" \
   node tools/test_human_coat.mjs
 step "Sleeve hems and cuffs bend with the wrist as one band, no ragged edge; the soldiers' cuffs never through or parted; a gloved hand shows no skin in the sleeve's mouth, walking, bending, carrying, at every level (T-3553)" \
   node tools/test_human_sleeve.mjs
@@ -1133,6 +1184,10 @@ step "Clothes are worked as cloth in background workers on a computer, the same 
   node tools/test_human_cloth_worker.mjs
 step "Clothes hang, lie and are trimmed as cloth at load: nothing under shows through more than drawn, standing or striding; John J. Glessner's coat has its lapels, collar, front buttons and seams, the lapels off his shoulders; a lady's collar under her chin; skin rows whole, every step short (T-3553)" \
   node tools/test_human_drape.mjs
+step "No shirt shows through the Potawatomi woman's blanket more than drawn, the trousers' front bridges the fork with no V into the groin, and the soldier's cartridge box hangs from the belt laid to the back, standing, walking and seated, at every level (T-3553)" \
+  node tools/test_human_fit_layers.mjs
+step "Walking (the gait as well as the clip) and with the ankle turned, no shoe comes out through the back of a pattern-cut trouser leg above its hem at any level: Philip Peck, the 1812 private and Patrick Mahoney, from behind and either side of it (T-3553)" \
+  node tools/qa_human_heel_hems.mjs
 step "Neck cloth and collars cover both shoulders as the figure walks (T-4543)" \
   node tools/test_1812_shoulder_cloth.mjs
 step "Period sleeves, bustle and riding habits have distinct cuts (T-4543)" \
@@ -1166,12 +1221,28 @@ step "A driver's plain garments read as cloth: weave, heather and sheen by shade
   node tools/test_fabric.mjs
 step "Every person's skin has pores, blood and a glow, hair a strand sheen and eyes a wet glint: shader patch, no texture (T-3400)" \
   node tools/test_human_skin.mjs
+step "Skin answers light as skin: diffusion adds no energy, index-1.4 specular, sky reflection at gain 1, roughness in band, red light through thin ears only (T-4297)" \
+  node tools/test_skin_calibration.mjs
+step "Figures do not stripe themselves in a stage's light: normal bias per shadow texel on the review stages, jet beads millimetres, the weave off at review range (T-4297/T-4309)" \
+  node tools/test_figure_shadow_acne.mjs
+step "One normal across the skin's neck seam, so no line in the light from chin to ear; no red light through a face in front of the ears, the ears keep theirs; Node only (T-4297/T-4298)" \
+  node tools/test_skin_light_edges.mjs
+step "The eye's inner corner a moist pink, not the socket's red paint; the eyes carry most of a look down and the lids follow; no pale outline at a photographed child's hairline; the neck the face's colour; Node only (T-4297/T-4298)" \
+  node tools/test_skin_eye_hair_r11.mjs
+step "The photograph's lamp-lit brow taken back under a child's hairline; the eye's corner a pale pink; looking down the lids leave the pupil; the review stage's sky glints in the cornea; Node only (T-4297/T-4298)" \
+  node tools/test_skin_eye_hair_r12.mjs
+step "A child's solid cap drawn with a smoother outline; skin lit from behind glows at its silhouette; Node only (T-4297)" \
+  node tools/test_skin_eye_hair_r13.mjs
 step "Where a person's hair stands out of their skin the near levels draw it finer: the body's rows kept, closed across seams, freed with its source (T-3553)" \
   node tools/test_human_fine.mjs
 step "A mouth that opens: the teeth a strip of their own behind the lips, the smile given to a visitor in front, the jaw moving with talk (T-3553)" \
   node tools/test_human_mouth.mjs
 step "A host's lips follow the timed sounds of a reviewed line: closures median under 50 ms and p95 under 90 ms on synthetic lines, seek, interrupt, language and silence, else the voice's level as before (T-4301)" \
   node tools/test_human_visemes.mjs
+step "A recorded line's lip closures found from its audio and words: three voiced stops in two voices within 50 ms median and 90 ms p95, and the host's jaw shuts on them where loudness alone missed half (T-4301)" \
+  node tools/test_lip_alignment.mjs
+step "The timed sounds shipped for the town's own recordings all read, and hosts and street talkers follow them; loudness for any other recording and with ?lips=loudness (T-4301)" \
+  node tools/test_lip_timings.mjs
 step "Coordinated human expressions preserve neutral identity and complete blinks within bounded lazy morph residency (T-3902)" \
   node tools/test_human_expression.mjs
 step "Six speaking, blinking heads reach neutral, greeting, smile, concentration and surprise with independent lips and one-sided brows; exact neutral, attached clear teeth, still lid margins, four-head Full fallback (T-4300)" \
@@ -1197,7 +1268,7 @@ step "Every person gets their own face, height and build: no two of 400 alike, a
   node tools/test_human_variation.mjs
 step "A year with its own persons table fetches it alone: it carries every row the main table files under that year, so 1835's first visit never downloads 1812's and 1904's people (T-3873)" \
   node tools/test_scene_persons_table.mjs
-step "A named resident's face fitted to a cited portrait reproduces from its marks, and the card's still is of this fit (T-3413)" \
+starts_first step "A named resident's face fitted to a cited portrait reproduces from its marks, and the card's still is of this fit (T-3413)" \
   python3 tools/fit_portrait_face.py --check
 step "A pictured stand-in's skin, hair and eyes sheet is the bytes its record names, laid out as the app reads it, under a liberty and a source cleared for use as a texture (T-3553)" \
   python3 tools/bake_likeness_skin.py --check
@@ -1249,6 +1320,10 @@ step "A visitor climbs up beside any driver, takes and hands back the reins, and
   node tools/test_transport_boarding.mjs
 step "Ask the Glessner coachman for a ride: in beside Mr. Glessner, round the block, home to the coach house and out (T-3557)" \
   node tools/test_glessner_ride.mjs
+step "The Glessner brougham's rear quarters are glazed so Mr. Glessner is seen, its cab lined inside, its waist rail no bright seam (T-4311)" \
+  node tools/test_brougham_cab_glass.mjs
+step "The Glessner brougham stays while the visitor looks in at Mr. Glessner, seen from both sides; its quarters one pane from outside (T-4311)" \
+  node tools/test_brougham_passenger_sides.mjs
 step "Climb up and get down are drawn: the year's figure walks over, climbs by the hub and the rail and sits, its holds on the real vehicles, both sides, the eye watching (T-3560)" \
   node tools/test_board_climb.mjs
 step "Every person placed in town is named by the look tag, found, and followed beside them (T-3404)" \
@@ -1284,6 +1359,21 @@ step "Every human GLB is the one the browser measured: sha256 and verdicts in da
 # It costs about a second (measured: 1.0 s on a warm tree), and it is a REAL publish
 # rather than a `--dry-run`, so publish.sh's own refusals — a derivative that no longer
 # answers for its master — fail the gate here rather than at deploy time.
+# THE 1871 TOWN, RE-DERIVED ACROSS THE PUBLISH (2026-12-26). It rebuilds the whole 1871 town
+# on one core, 6.5 minutes in a sandbox and 8 to 10 on a CI runner since the Sanborn drawing
+# (T-4183): longer than all that follows the publish in its part. Declared after the publish
+# it was a part's first pool, then the publish, then this, end to end, and on 2026-12-25 that
+# passed CI's 1200 s with nothing red. It may run beside the publish because it needs nothing
+# from it: traced under strace, it opens 41 files (data/, generators/, tools/ and two
+# assets/gltf terrain meshes) and nothing under site/, and the publish writes none of them.
+# Keep it so. An emitter that starts reading the mirror must go back below the publish.
+# tools/run_1871_emit_warm.py runs the emitter unchanged with its heavy imports made first:
+# its division_fill() grows sys.path by one entry per lot, so those imports cost ~2 minutes.
+# T-3896: when it is not, tools/explain_1871_emit.py names the meshes and the first vertex
+# that moved, so a red on a runner the sandboxes cannot reproduce says where to look.
+spans_barriers step "1871 city, infrastructure and terrain are reproducible" \
+  bash -c 'python3 tools/run_1871_emit_warm.py generators/city_1871_emit.py --check || { python3 tools/explain_1871_emit.py; exit 1; }'
+
 # THE TICKETS ARE A SEPARATE REPOSITORY (2026-09-23) — kevinrhaas/chicago-tickets,
 # cloned at tickets/. Fetched first because the publish below builds tickets.json from
 # them and `ticket.mjs check` gates them; a missing clone fails that check loudly rather
@@ -1318,6 +1408,10 @@ selftest "…arched apertures preserve whole-stone relief without false joints" 
   python3 tools/test_glessner_block_clipping.py --self-test
 selftest "Scene bundle: one commit packed reproducibly; tampered, missing, extra, forged refused (T-2067)" \
   python3 tools/scene_bundle.py --self-test
+selftest "Year tiles: only changed units are imported; short, swapped, missing or forged exports refused (T-3910)" \
+  bash -c "python3 renderers/unreal/web_slice/tiles_bundle.py --self-test && python3 renderers/unreal/web_slice/tile_floors.py && node renderers/unreal/web_slice/scene_day.mjs --self-test && node renderers/unreal/web_slice/test_texture_positions.mjs"
+step "On-demand Mac build: only a dev commit whose gate passed is picked; pending, failed and foreign ones refused (T-1472)" \
+  python3 renderers/unreal/web_slice/test_build_latest_app.py
 step "Glessner's west roof has one continuous envelope and a lower rear eave (T-1830)" \
   python3 tools/test_glessner_roof_envelope.py
 step "Glessner copper follows the low hood and both adjoining roof planes (T-2220)" \
@@ -1340,6 +1434,8 @@ step "Glessner stacks meet both roof pitches and retain deep open flues (T-2222)
   python3 tools/test_glessner_chimneys.py
 step "Print export makes one closed, solid, standing piece from a leaky render soup (T-3395)" \
   python3 tools/test_export_print_3mf.py
+step "The Unreal slice's surfaces, light, Nanite rule and doubled street strips (T-3907)" \
+  python3 tools/test_unreal_slice.py
 step "Glessner's curved stone staggers, its eave clears the gable and its pipe meets the roof (T-2470)" \
   python3 tools/test_glessner_north_tower.py
 step "Glessner's service openings stay whole and the stable roof meets the north range (T-2219)" \
@@ -1360,7 +1456,7 @@ selftest "…a model rebaked without its atlas, an atlas holding another key and
   python3 tools/check_stone_occlusion_atlas.py --self-test
 step "Glessner's canonical UV caches are complete and reject stale or corrupt layouts (T-2494)" \
   python3 tools/test_stone_occlusion_uv.py
-step "the K01 assemblies are the bytes their records build (T-2266)" \
+starts_first step "the K01 assemblies are the bytes their records build (T-2266)" \
   python3 generators/k01_emit.py --check
 step "the K01 structure versions are the bytes their version records build (T-3721)" \
   python3 generators/k01_versions_emit.py --check
@@ -1938,7 +2034,7 @@ step "the Architecture site builds from the kit records: sixteen kits, their spe
 # built surface: watertight, one shell, no doubled face, no face through another (no
 # plane across a gable, parapet or cheek), parapets clear of their roofs, the roof graph
 # as declared, the budget, and the specimen GLB the generator's bytes.
-step "the K05 roof kit builds every roof as one closed, uncrossed solid with its declared ridges, hips and valleys (T-2301)" \
+starts_first step "the K05 roof kit builds every roof as one closed, uncrossed solid with its declared ridges, hips and valleys (T-2301)" \
   python3 tools/check_roof_kit.py --check
 
 selftest "…and a hole, an inward face, a doubled face, a roof through its gable, a floating return or a low parapet still fails it" \
@@ -2567,7 +2663,7 @@ selftest "…and a dropped bracket, a lifted finial, a doubled dentil, a short c
 # depth, the draught clearance, cricket or back flashing as the width asks, stepped
 # flashing on every side, a light tier on the same centre and top, the budget, and the
 # specimen GLB the generator's bytes.
-step "the K15 chimney kit seats every stack in its roof as one closed solid, flues recessed and flashed on every side (T-2312)" \
+starts_first step "the K15 chimney kit seats every stack in its roof as one closed solid, flues recessed and flashed on every side (T-2312)" \
   python3 tools/check_chimney_kit.py --check
 
 selftest "…and a hole, a floating or sunken shaft, an uncut or grey flue, a short stack, a missing cricket or flashing, or a light tier off its stack still fails it" \
@@ -3340,7 +3436,7 @@ step "…and the strip still reads the same off the sheet" \
 # extra step: they author no coordinates at all. Every metre comes from the committed
 # lot polygons, so a hand-nudged building would show up here as drift rather than as a
 # plausible-looking number sitting beside a derived grid.
-step "platted block parcels match their recipe and the committed lots" \
+starts_first step "platted block parcels match their recipe and the committed lots" \
   python3 tools/generate_block_infill.py --check
 
 # T-2133 (of T-1684). The cross-street term — a roof fronting its corner lot's SIDE
@@ -5311,21 +5407,10 @@ step "1869 harbor relative traces retain their verified raster and unregistered 
 step "1871 portable period kit is reproducible" \
   python3 generators/city_context_emit.py --check
 
-# T-3896: when it is not, tools/explain_1871_emit.py names the meshes and the first vertex
-# that moved, so a red on a runner the sandboxes cannot reproduce says where to look.
 # T-4015. The West Division's streets are the 1870 map's: which of today's lines it prints and
 # the names lettered on them, read off the scan by tools/read_1870_streets.py.
 step "1871 West Side streets are the 1870 map's reading of today's lines, current with its scan and hand readings (T-4015)" \
   python3 tools/read_1870_streets.py --check
-# 2026-12-19: started first in its part's pool (`starts_first`). It re-derives the whole 1871
-# town on one core, about 9-11 minutes since the Sanborn drawing (T-4183), longer than the rest
-# of its part's pool together; queued in declared order it started minutes late and took part
-# 1/8 past CI's 900 s on dev itself (runs 50501085933, 50507263197). Its part is unchanged;
-# CI's per-part cap went to 1200 s with it, because the step alone is 8-10 minutes there.
-# tools/run_1871_emit_warm.py runs the emitter unchanged with its heavy imports made first:
-# its division_fill() grows sys.path by one entry per lot, so those imports cost ~2 minutes.
-starts_first step "1871 city, infrastructure and terrain are reproducible" \
-  bash -c 'python3 tools/run_1871_emit_warm.py generators/city_1871_emit.py --check || { python3 tools/explain_1871_emit.py; exit 1; }'
 step "Fairground fields and meshes rederive from the dated water masks" \
   python3 generators/fair_terrain_emit.py --all --check
 step "July 1893 downtown ground rederives from dated readings" \
@@ -5342,6 +5427,10 @@ step "1871 street furniture and street trees re-lay from the city (T-3686)" \
 step "Jackson Park streets and storefronts rederive from the dated readings (T-4041)" \
   sh -c 'python3 docs/RESEARCH/worlds-fairs/1893/terrain/build-terrain-inputs.py --context-only --check && python3 tools/build_fair_context_1893.py --check'
 
+# T-4620: the trees of the neighbourhoods round the fair are laid from the context above.
+step "1893 neighbourhood trees re-lay from the fair context (T-4620)" \
+  python3 tools/fair_woods_1893.py --check
+
 step "The cross-year inventory separates building histories, sightings and Great Fire outcomes (T-4270)" \
   python3 tools/test_structure_timeline.py
 step "Chicago streets from Congress to Prairie meet the earlier street network and clear the later parcels (T-4271)" \
@@ -5356,6 +5445,12 @@ step "South sidewalks connect across the blocks and keep trees and lamps clear (
   node tools/test_south_walks_1893.mjs
 step "Illinois Central Station connects both approaches to the platform stairs (T-4281)" \
   node tools/test_south_station_1893.mjs
+step "1893 south grounds: La Rábida, Krupp, the Leather hall, the Cliff Dwellers' rock, the Maya ruin casts and the Annex's shed roofs (T-4616)" \
+  node tools/test_south_4616.mjs
+step "1893 north grounds: the Fine Arts annexes, the landing boards, the Japanese Tea Garden, the Puck Building and the gate booths (T-4617)" \
+  node tools/test_north_4617.mjs
+step "1893 Midway: Venice and Murano, the Persian Palace's lights, the Vienna Café's timber, the Street in Cairo's ground, the railway's bridge over the Midway and the Ice Railway's board (T-4618)" \
+  node tools/test_midway_4618.mjs
 step "Prairie Avenue houses and directory estimates can be inspected and keep their footprints in both detail settings (T-4271)" \
   node tools/test_prairie_houses_1893.mjs
 step "Prairie Avenue street trees and paved walks clear the house fronts, bays and stoops (T-4271)" \
@@ -5381,8 +5476,20 @@ step "Eight Midway concessions keep their gates and distinctive fronts in both d
   node tools/test_midway_fronts_1893.mjs
 step "The 1893 Midway's Ice Railway and Captive Balloon stand in their lots and run, boarded, ridden and driven (T-4412)" \
   node tools/test_midway_rides_1893.mjs
+step "A Ferris Wheel car has its forty chairs, riders and conductor; the Ice Railway runs on ice; the balloon park restaurant is laid (T-4619)" \
+  node tools/test_rides_4619.mjs
 step "1893 round pieces shade round; octagonal buildings, boxes and ridges keep their edges (T-4452)" \
   node tools/test_round_normals_1893.mjs
+step "Grand Basin sculpture keeps its measured forms, and Columbian Fountain figures are turned round (T-4570)" \
+  node tools/test_basin_sculpture_1893.mjs
+step "1893 water mirrors the halls and shelves at earth banks; the Grand Basin stands in a masonry wall with landing steps (T-4612)" \
+  node tools/test_fair_water_1893.mjs
+step "Court of Honor statues, the Quadriga and the Administration groups wear closed round skins (T-4576)" \
+  node tools/test_fair_sculpture_skin_1893.mjs
+step "Lagoon hall domes, drums and figures follow their turned profiles (T-4576)" \
+  node tools/test_round_profile_1893.mjs
+step "State building domes, columns and carved masses are turned, Light stays cheap (T-4576)" \
+  node tools/test_state_turned_1893.mjs
 step "Visitors can see into five 1893 exhibition halls in both detail settings (T-4264)" \
   node tools/test_hall_interiors_1893.mjs
 step "Wooded Island planting stays on dry ground and clear of walking routes (T-4265)" \
@@ -5438,7 +5545,7 @@ step "1893 lagoon boats can be steered or ridden with their pilot (T-4413)" \
   node tools/test_fair_boats_helm_1893.mjs
 step "1933 launch pilots, the gondolier and 1893 boatmen stand at their helms, work the wheel and oar under way (T-4425) and leave when the visitor steers (T-4420)" \
   node tools/test_boat_crew.mjs
-step "1933 buses, trains, streetcars, chairs and parked cars can be driven, and streetcars and cars ridden (T-4413)" \
+starts_first step "1933 buses, trains, streetcars, chairs and parked cars can be driven, and streetcars and cars ridden (T-4413)" \
   node tools/test_land_drive_1933.mjs
 step "1933 South Side motor coaches run on Michigan and South Park, cars turn at corners, and no streetcar, coach, car or truck overlaps another or stands jammed (T-4421, T-4425)" \
   node tools/test_city_traffic_1933.mjs
@@ -5590,6 +5697,9 @@ selftest "…and its own checks fire when broken" \
 
 selftest "1871 Great Fire picture harness keeps its stands inside the fire" \
   node tools/qa_city_fire_1871.mjs --self-test
+
+selftest "The Great Fire's night pictures (T-4631) read a white cloud and a hard horizon line as such" \
+  node tools/qa_fire_look_t4631.mjs --self-test
 
 # T-3751 (the owner, 2026-11-26: "Ensure the visual state of the environment corresponds to the
 # chronology and events described in the narration"): each Great Fire stop's landmark is burning,
@@ -6134,6 +6244,37 @@ step "year packs: every file a pack lists ships at the hash it lists (T-2561)" \
 
 step "publication aliases retain exact bytes, logical LOD identities, year membership and strict source integrity (T-2795)" \
   node tools/test_published_assets.mjs --check
+
+step "shingle edges follow the existing roof courses (T-4785)" \
+  node tools/test_early_roof_finish.mjs
+
+step "bridge house boarding and glass fit behind the sash (T-4786)" \
+  node tools/test_bridge_house_finish.mjs
+
+step "conservatory finishes stay on the kit and preserve views through the panes (T-4787)" \
+  node tools/test_glasshouse_finish.mjs
+
+step "gilded ribs meet the dome and fanlight rails fit their openings (T-4788)" \
+  node tools/test_fair_landmark_profiles.mjs
+
+# T-4640: a model the media host serves instead of the site (the Glessner house's full
+# model, 34 MiB of an 815 MiB ceiling). The self-tests hold the rules: a model enters the
+# catalogue only at its stamped bytes and with its fallback on the site, a deploy removes
+# only the file that is the hosted object, and the budget leaves out only that file. The
+# steps hold this tree to them: the stamp, the mirror and the published catalogue agree,
+# and the page asks the host, then the site, and never parses bytes that are not the listed
+# ones. chicago-4d-hosted-assets.yml uploads the object and reads it back from the host.
+selftest "hosted models: the catalogue, a stale stamp, the fallback and a deploy's strip (T-4640)" \
+  node tools/hosted_assets.mjs --self-test
+
+selftest "hosted models: only the hosted object leaves the site budget (T-4640)" \
+  python3 tools/hosted_models.py --self-test
+
+step "hosted models: each is stamped, in the mirror at its hash and listed with its fallback on the site (T-4640)" \
+  node tools/hosted_assets.mjs --check
+
+step "hosted models: the page asks the media host, then the site, holds the bytes, and a deployed tree's packs are the mirror's (T-4640)" \
+  node tools/test_hosted_assets.mjs
 
 # The front doors on chicago.polecat.live (/4d/, /4d/<year>/) are walk/index.html with
 # a <base href> into walk/. Their self-test holds the one thing that can go wrong with
@@ -7896,6 +8037,16 @@ step "no 1871 or 1904 ground is laid twice over itself, and none is lost in the 
   node tools/test_ground_overlaps.mjs
 selftest "the doubled-ground check fires on an uncut overlap and a lost piece (T-4155)" \
   node tools/test_ground_overlaps.mjs --self-test
+
+# The owner, 2026-12-25, over the depot's cinder lane beside the Adams House in 1871: "where the
+# path meets the walkway is a crisp line and the area around the walkway is very crisp, i would
+# expect that to be blurry not quite so sharp". Every lane, path and yard was a polygon cut out
+# of its neighbour and ended on a ruled line. ground-edges-1871.js frays each one over the ground
+# beside it and banks that ground's earth on the plank walks; this lays them from the real data.
+step "no 1871 lane, path or yard ends on a ruled line, and earth lies at the plank walks" \
+  node tools/test_ground_edges_1871.mjs
+selftest "the worn-edge check fires on a bare edge and a walk with no earth" \
+  node tools/test_ground_edges_1871.mjs --self-test
 # T-4154. The owner, 2026-12-11, 1871 at the end of LaSalle Street on the north bank: "when
 # walking under past this dock area i could see through it but over it it looks solid". The
 # quays', bridges' and tenders' plank floors are one upward face each; city-context.js draws
@@ -7924,6 +8075,113 @@ step "every dressed landmark mesh carries its confidence grade at every tier (T-
   node tools/test_landmark_dress_confidence.mjs
 selftest "the dress-confidence check fires on the e485fe1656 pole and insulators and a wrong grade (T-4018)" \
   node tools/test_landmark_dress_confidence.mjs --self-test
+
+# The owner, 2026-12-20: "anything that's supposed to be rounded and is faceted blocky, please
+# improve the fidelity of it" (the 1871 smooth sweep, second round). Four round things of the
+# generic 1871 town, each fixed in the renderer with no baked file changed: the swing bridges'
+# stone pivot piers (sixteen flat walls in the city's file; turned to forty and shaded round at
+# load, bridge-piers-1871.js), the landmarks' cylinders (stacks, tanks, gas holders: sides by
+# radius and walls lit as curves, landmarks.js) and their openings' arch heads (the outward face
+# alone, on nine chords for the two faces' five, landmark-openings.js), the lake front's piles (a
+# finer pile in the cells nearest the eye, railway-decks.js) and the fronts' arch hoods and rolled
+# awnings (lit as curves at no triangle more, city-fronts.js). Light (phones) draws no triangle
+# more in any of them.
+# The third round (2026-12-24): what bends in plan. Rails, park drives, walks and pond banks were
+# drawn as the straight lines between their recorded points; curve-line-1871.js draws the bends
+# through them, and a railway's straight runs in longer pieces, so the rails cost a third as much.
+step "1871's rails, park drives and pond banks bend without elbows, keep every recorded point, and cost fewer pieces than before" \
+  node tools/test_curve_lines_1871.mjs
+selftest "the curve check fires on the lines as recorded, on unmitred rails and on a park left in slabs" \
+  node tools/test_curve_lines_1871.mjs --self-test
+step "1871's 22 pivot piers are turned round at load: whole drums only, rest piers untouched, Light's triangles unmoved" \
+  node tools/test_bridge_piers_1871.mjs
+selftest "the pivot-pier check fires on drums left as baked, a drum missed and walls not lit round" \
+  node tools/test_bridge_piers_1871.mjs --self-test
+# Round 3 (2026-12-24): the same bridges' bowed chords, iron rods and lamp posts, taken out of the
+# city's file at load and drawn as curves, finer by the eye (bridge-curves-1871.js). The tunnels'
+# vaults, bore, shafts and stairs are held by test_tunnels_1871.mjs (T-3887's step).
+step "1871's swing bridges' arches, rods and lamp posts are curves: whole members only, no triangle more far off, finer only on the bridges by the eye" \
+  node tools/test_bridge_curves_1871.mjs
+selftest "the bridge-curve check fires on a finer far level, a wrong light and bridges sent out of view" \
+  node tools/test_bridge_curves_1871.mjs --self-test
+step "1871's landmark cylinders follow radius and are lit round, its arch heads are one fine outward face; Light and 1904 draw no triangle more" \
+  node tools/test_landmark_round_walls.mjs
+selftest "the round-wall check fires on a build with its turns wiped" \
+  node tools/test_landmark_round_walls.mjs --self-test
+# Third round (2026-12-24): the docks' goods, drays, posts and piles have a near level of their own
+# (river-front-1871.js nearLevel), paid for by plainer merged cells.
+step "1871's quays draw round casks, sacks, bales and wheels only near the eye, under a cap, folded out of their cells and left to the fire; Light unmoved" \
+  node tools/test_quay_near_level_1871.mjs
+selftest "the quays' near-level check fires on a burst cap, a cell left unfolded and a fire not seen" \
+  node tools/test_quay_near_level_1871.mjs --self-test
+# Third round (2026-12-24): the port's hulls curve at bow and stern, close on the stem, and cost less.
+step "1871's hulls curve at bow and stern and close there, nothing stands out through a bow, no template costs more" \
+  node tools/test_fleet_rounds_1871.mjs
+selftest "the hull check fires on even stations, an open stern, a windlass through the bow and a dearer template" \
+  node tools/test_fleet_rounds_1871.mjs --self-test
+# Round 3 (2026-12-24), the back lots and the docks' heaps: casks belly, buggy tops and coach bodies
+# curve, a near-only level for the rest, and no tier pays for it past that level.
+step "1871's back-lot casks, wheels and carriages are round near the eye, never close on Light, and cost no more past it" \
+  node tools/test_lots_round_1871.mjs
+step "1871's dock coal is turned fine only near the eye, and a stand draws only its view's tiles of the heaps" \
+  node tools/test_dock_heaps_round_1871.mjs
+# Round 3 (2026-12-24): what is soft or hollow indoors (bedding, coats, curtains, stuffed seats,
+# plaster coves) shades as a curve, and Crosby's 350 chairs and 147 settees cost no more.
+step "1871's indoor cloth, stuffing and plaster coves shade as curves, at the triangles they had" \
+  node tools/test_interiors_soft_1871.mjs
+selftest "the soft-shading check fires on faces each lit by its own normal" \
+  node tools/test_interiors_soft_1871.mjs --self-test
+step "the baked 1871 landmarks: portal arches fine on both twins, the depot's shed roof one curve, dark panels plain, the Court House dome and the graves' mounds round" \
+  python3 tools/test_landmark_rounds_1871.py
+selftest "the baked rounds' check fires on old heads, slab ends in the roof, outlined panels and hipped mounds" \
+  python3 tools/test_landmark_rounds_1871.py --self-test
+# Round 3 (2026-12-24): what no eye can see is not drawn (the backs of the openings' flat pieces,
+# faces inside another solid), a far cell leaves off what is under a third of a pixel, and that pays
+# for the water tanks' conical roofs and round spouts and the coal yards' mounded heaps.
+step "1871's landmarks leave off only faces proved hidden; tank roofs are cones, coal heaps mounds; fewer triangles at every tier, 1904 as it was" \
+  node tools/test_landmark_hidden_faces_1871.mjs
+selftest "the hidden-face proof fires on walls moved from behind their windows and solids taken away" \
+  node tools/test_landmark_hidden_faces_1871.mjs --self-test
+step "the lake front's piles wear the finer pile only in the two nearest cells within reach, never on Light" \
+  node tools/test_pile_close_level_1871.mjs
+selftest "the pile close level's cap binds and a cell left fine is put back on Light" \
+  node tools/test_pile_close_level_1871.mjs --self-test
+step "the 1871 lake front's crib tops face the sky and wear the depot yard's own fill, one ground with it" \
+  node tools/test_crib_earth_1871.mjs
+selftest "the crib-top check fires on tops wound away from the eye and on tops left in the repeated photograph" \
+  node tools/test_crib_earth_1871.mjs --self-test
+step "the 1871 fronts' arch hoods and rolled awnings are lit as curves" \
+  node tools/test_fronts_round_shading_1871.mjs
+selftest "the fronts' round-shading check fires on flat-lit hoods and rolls" \
+  node tools/test_fronts_round_shading_1871.mjs --self-test
+# Round 3 (2026-12-24), the bodies of the rolling stock and road vehicles: the cars' roofs, hoods and
+# tanks drawn as curves at no triangle more on any tier, a finer shape only beside the eye.
+step "1871's cars, horse cars and buggies have round roofs, hoods and tanks and cost no more; the near shapes only beside the eye, never on Light" \
+  node tools/test_bodies_round_1871.mjs
+selftest "the round-bodies check fires on the flat roofs as they were" \
+  node tools/test_bodies_round_1871.mjs --self-test
+# The third round of the same sweep: the generic fronts' curves (window and arcade arches, cornice
+# brackets, awning scallops and rolls) at three levels over the same corners, changed by the draw
+# range alone (city-fronts.js FRONT_LEVELS), measured on the real downtown at seven corners.
+step "the 1871 fronts' curves are finer near the eye, and every tier's fronts draw fewer triangles than before the sweep" \
+  node tools/test_front_levels_1871.mjs
+selftest "the front-level check fires on fronts all left near and on an uncapped near level" \
+  node tools/test_front_levels_1871.mjs --self-test
+
+step "Packing case boards keep the markings and cleats (T-4789)" \
+  node tools/test_early_freight.mjs
+
+step "The 1812 factory cases clear the chimney foundation (T-4789)" \
+  node tools/test_factory_freight_clearance.mjs
+
+step "Dock timber courses follow the stock on every pile (T-4790)" \
+  node tools/test_dock_timber_1871.mjs
+
+step "Front and rear carriage wheels use the right rim size (T-4791)" \
+  node tools/test_carriage_detail.mjs
+
+step "Passenger lamps fit their frames at both fairs (T-4792)" \
+  node tools/test_fair_transit_detail.mjs
 
 # T-3231. A corner ramp's head corners lie exactly on its edge; where the parity test
 # put one outside the ramp and outside the face's bands it took the roadway's level
@@ -10061,6 +10319,10 @@ step "Authored landmark plans agree with their builders (T-4086)" \
   node tools/build_landmark_interiors_1871.mjs --check
 step "Crosby’s entry, tiers and raised stage work inside the landmark shell (T-4086)" \
   node --test tools/test_interiors_landmark.mjs
+step "The Glessner House's rooms agree with their builder (T-4583)" \
+  node tools/build_landmark_interiors_1904.mjs --check
+step "The Glessner House's rooms stand in the house and are walked into from Prairie Avenue (T-4583)" \
+  node --test tools/test_interiors_glessner.mjs
 
 # T-4055, T-4057: an interior plan is checked against its own geometry and against the
 # outside the town already draws (storey bands and bay kinds, ported and cross-checked
@@ -10075,7 +10337,7 @@ step "Every 1871 shop block gets a plan that is reachable, stair-safe and answer
 
 # T-4081: every 1871 house and cottage is planned by the house generator, centre-hall or
 # front-parlour, and checked against the contract and its own outside.
-step "Every 1871 house gets a plan that is reachable, stair-safe and answers its outside (T-4081)" \
+starts_first step "Every 1871 house gets a plan that is reachable, stair-safe and answers its outside (T-4081)" \
   node --test tools/test_interiors_house.mjs
 
 # T-4078: the rooms of a house, each sourced and rendered standalone (planned, furnished,
@@ -10141,7 +10403,7 @@ step "Every window of the slice reads alike from the street and the room, its dr
 # T-4074: every room is dressed (textiles, wall pieces, small objects, wear) from the dressing
 # kit: no bare room, the slice's anchor rooms in all four layers, every fitting graded and past
 # the anachronism gate, every route walked as the furnished plan walked it.
-step "Every room is dressed with textiles, wall pieces, small objects and wear, none bare (T-4074)" \
+starts_first step "Every room is dressed with textiles, wall pieces, small objects and wear, none bare (T-4074)" \
   node --test tools/test_interiors_dress.mjs
 # T-4116: every furniture and dressing piece kind placed has a model dated to its years, of the
 # library's materials, checked against a recorded period reference; drawn instanced from the
@@ -10166,6 +10428,11 @@ step "From the street up the stoop, through the door and into the room, every fr
 # slice's front door brings one of them to it on a working day, nobody on the Sunday.
 step "People indoors stand clear of walls and furniture; a knock brings one to the door (T-4094, T-4095)" \
   node --test tools/test_interiors_people.mjs
+# The owner, 2026-12-25 ("he looks pretty white inside" / "i can also pivot outside a building"): a
+# Camera modes view turned right round indoors ends in a room and behind no wall, floor or ceiling,
+# and a figure that walks in off the street is drawn in the room's light (T-3553).
+step "The Camera views stay inside the rooms, and the visitor's own figure takes their light (T-3553)" \
+  node --test tools/test_camera1835_rooms.mjs
 # T-4100: every 1904 Prairie Avenue K01 house is read from its generator into a shell and
 # planned with its census; the houses that cannot be planned as drawn are named.
 step "Every 1904 Prairie Avenue house walks inside with its census (T-4100)" \
@@ -10203,6 +10470,11 @@ step "Interior surfaces from the materials library at every tier, period glass, 
 # kit's textures under the kit's, the fit onto the street's reading argued, the browser reading held.
 step "One walkable interior is priced per 1871 tier: building, kit, draws and triangles (T-4056)" \
   node --test tools/test_interiors_ceilings.mjs
+# T-4529 (Kevin, 2026-12-25, "i like this brick but when i look over it its pixely"): two faces drawn
+# in one plane flicker through each other. No authored seat stands in another or through a wall, and no
+# wall, trim or piece in the 14 landmarks and two buildings of every kit shares a plane with another.
+step "Nothing in an 1871 room flickers: no seat stands in another, no two surfaces share a plane (T-4529)" \
+  node --test tools/test_interiors_overlaps.mjs
 # T-4060: the 1868-9 Sanborn sheets of the business district, pinned by street crossings
 # to the 1871 plan's streets, only where the atlas's rights are cleared.
 step "1868-9 Sanborn sheet registration rederives from its dated readings (T-4060)" \
@@ -10221,6 +10493,8 @@ step "Exposition windows and entrances have depth in both detail tiers (T-4230)"
   node tools/test_fair_openings.mjs
 step "Both fairs' pavement meets the ground without raising the walking surface (T-4231)" \
   node tools/test_fair_paving.mjs
+step "The 1893 fair's stone holds close up, its flat windows have sashes and its ground shows stones and tread (T-4621)" \
+  node tools/test_surfaces_4621.mjs
 step "The July 1 fair inventories keep the dated evidence and exclusions (T-4233)" \
   python3 tools/check_fair_dates.py
 step "Dated exposition flags use the right stars for the day (T-4233)" \
@@ -10420,6 +10694,8 @@ step "Lowney’s 1893 shop retains an open columned walk and a recessed glazing 
   node tools/test_lowney_1893.mjs
 step "1893 Choral Hall has four flights and sixteen reachable doors (T-4466)" \
   node tools/test_choral_hall_1893.mjs
+step "1893 Court of Honor: Music Hall and the Casino, plain staff walls, the Terminal yard's cinders, the Peristyle bridge's balustrade (T-4615)" \
+  node tools/test_court_4615.mjs
 step "1893 Merchant Tailors keeps the public bridge approach and both stairways clear (T-4467)" \
   node tools/test_merchant_tailors_1893.mjs
 step "1893 Horticulture has layered glazing and accessible pond entrances (T-4468)" \
@@ -10447,11 +10723,12 @@ step "Building any number of figures from one parsed GLTF leaves its geometry, t
 step "All 17 audited fair walks clear their gates, rails, landings and facades both ways in Full and Light (T-4491 to T-4495)" \
   node tools/test_fair_routes_1893.mjs --audit
 
-# T-4313 (People H28): landing and release by step on real bodies (CPU, about 15 s): no sole
+# T-4313 (People H28): landing and release by step on real bodies (CPU, about 30 s): no sole
 # skimming in before its plant or dragged at toe-off, stance drift and p95 penetration within the
 # acceptance, the cadence and the step lengths kept; and the metric's own cases. Added at the end
-# to keep earlier steps in their --part k/N slots.
-step "Straight walks at 30, 60 and 120 Hz land each heel onto its spot and lift each toe off it: no sweep over 10 mm, stance drift at most 10 mm, p95 penetration at most 5 mm, cadence and step lengths kept (T-4313)" \
+# to keep earlier steps in their --part k/N slots. Round a 90 degree corner too since H28's second
+# part: the swing's spot and heading held in the world as the body turns.
+step "Straight and 90 degree corner walks at 30, 60 and 120 Hz land each heel onto its spot and lift each toe off it: no sweep over 10 mm, stance drift at most 10 mm, p95 penetration at most 5 mm, cadence and step lengths kept (T-4313)" \
   node tools/qa_human_landing.mjs --check
 step "The landing metric tells a steep landing from a skim, a lifted toe from a dragged one, a swing pass from a slip, and takes penetration percentiles over contact frames only (T-4313)" \
   node tools/test_human_landing_metrics.mjs
@@ -10508,8 +10785,10 @@ step "A crowd walker keeps their clothes, skin, hair and stature as whole figure
 # T-4308 (People H22): collars, cuffs, neckwear and apron bibs through a turn, a deep breath and
 # three reaches, on John, Mary, Patrick, Kate the cook, the 1812 private and Peck, at the levels
 # seen at 1.5, 3 and 10 m on every tier (CPU, about 2.5 min); stripe direction from fabric.js's own
-# mapping. Added at the end to keep earlier steps in their --part k/N slots.
-step "Collars, cuffs, neckwear and apron bibs on six roles hold through a turn, a deep breath and a reach at 1.5, 3 and 10 m on every tier: nothing comes through, lifts off or creases sharp past its bound or its record; a tie's figures never striped, stripes lengthwise on the trunk (T-4308)" \
+# mapping. Round 8: John's standing collar keeps room under his chin and the neck does not come
+# out through its top edge (CHIN, NECK), and an arm swung across a bib is counted apart from
+# the bodice under it (ACROSS). Added at the end to keep earlier steps in their --part k/N slots.
+starts_first step "Collars, cuffs, neckwear and apron bibs on six roles hold through a turn, a deep breath and a reach at 1.5, 3 and 10 m on every tier: nothing comes through, lifts off or creases sharp past its bound or its record; a standing collar keeps room under the chin; a tie's figures never striped, stripes lengthwise on the trunk (T-4308)" \
   node tools/test_human_neckwear_motion.mjs
 # T-4315 (People H30): heel and toe traced over the real ground queries (1904 stoop treads, the 1812
 # bank, an 1871 plank-walk edge) both ways for four bodies. Added at the end to keep earlier steps
@@ -10581,11 +10860,12 @@ step "People's clothes take the weather by cloth and work: a worker and a passer
   node tools/test_garment_weather_h43.mjs
 
 # T-4298 (People H12): the eyes seated in their lids, on every shipped head at four levels (CPU,
-# no WebGL, about 7 min): shut lids show no eye from nine views at 1 m and 3 m (LOD1 at 8 and
-# 12 m), the shut gap and margin contact, iris/globe clipping and poke-through ratchets across
-# nine gaze targets, lash, spectacles and hat clearance. Added at the end to keep earlier steps
-# in their --part k/N slots.
-step "Eyes seated in their lids: shut lids show no eye from nine views at 1 m and 3 m, the shut margins meet outside the globe, iris and globe clipping held across nine gaze targets, no lash in a globe, spectacles and hats clear, on every shipped head at four levels (T-4298)" \
+# no WebGL, about 3-7 min): shut lids show no eye from nine views at 1 m and 3 m (LOD1 at 8 and
+# 12 m), the shut gap and margin contact, the open margin outside its globe and no iris or globe
+# in front of the skin at LOD0/LOD1 across nine gaze targets and every lid (the varied lids seated
+# on their globes, the globes drawing back through a blink), poke-through ratchet, lash, spectacles
+# and hat clearance. Added at the end to keep earlier steps in their --part k/N slots.
+starts_first step "Eyes seated in their lids: shut lids show no eye from nine views at 1 m and 3 m, open and shut margins outside the globe, no iris or globe in front of the lids across nine gaze targets and every lid, no lash in a globe, spectacles and hats clear, on every shipped head at four levels (T-4298)" \
   node tools/test_human_eye_seat.mjs
 
 # T-4295 (People H09): every fitted head's eyes, nose, mouth and chin measured against its documented
@@ -10665,5 +10945,565 @@ step "A set-down basket shows in no crowd tier: the maids who set it down leave 
 step "Spectacle rims and lace: today's are untouched by default; ?rimedge=filtered widens only sub-pixel wires on the multisampled canvas at the opacity that keeps their coverage, ?laceedge=filtered filters only lace-trimmed garments with fabric.js unedited, no frame history, and the model cuts their tracked edge flicker by at least 30 % at 1440p and 4K with no added blur or thickening; fingers unchanged (T-4324)" \
   node tools/test_human_thin_edge.mjs
 
+# T-4598: the lagoon's floodlit fronts (shore-1933.js FRONTS) are worked out from the surveyed
+# footprints by tools/shore_fronts_1933.mjs; a footprint or floodlight change that leaves the
+# table behind fails here. Added at the end to keep earlier steps in their --part k/N slots.
+step "1933 lagoon: the floodlit fronts whose light the water carries are the ones the footprints give (T-4598)" \
+  node tools/shore_fronts_1933.mjs --check
+
+step "1933 small city pieces, rails and walks near the eye are all drawn, each once, and the far ones are not (T-4609)" \
+  node tools/test_reach_1933.mjs
+
+# Round 9 (T-4600, T-4603, T-4604, T-4608): the new 1933 modules' own tests, each a second or
+# two, and the Greyhound lanes' clearance (the planting of T-4608 stood in them until the
+# fold). Added at the end to keep earlier steps in their --part k/N slots.
+step "1933 Belgian and Moroccan villages stand on their plots, clear of each other and of the walks into them (T-4600)" \
+  node tools/test_villages_1933.mjs
+step "1933 Fort Dearborn, the Lincoln group and the Sinclair rock keep their logs, openings and outlines (T-4604)" \
+  node tools/test_history_group_1933.mjs
+step "1933 south end: the exhibited trains, Home Planning, Johns-Manville and the Air Show keep their fronts (T-4603)" \
+  node tools/test_south_fronts_1933.mjs
+step "1933 hall borders, hedges and beds keep off walks, doors and stands (T-4608)" \
+  node tools/test_fair_grounds_1933.mjs
+step "1933 Greyhound lanes are clear of every wall, post and planting along both circuits (T-4575, T-4608)" \
+  node tools/test_bus_service_1933.mjs
+
+# T-4310 (People H25): the coachman's underarm with his arms raised (CPU, about 7 s). Raised forward
+# and out to the side, elbow straight and bent, nothing that lay under the livery coat at bind (his
+# skin, his shirt) shows at either armpit by more than 8 mm2 at LOD0 (human-pits.js CAP sinks the
+# skin over the shoulder under a close-cut coat). LOD1 is reported. Added at the end to keep earlier
+# steps in their --part k/N slots.
+step "The coachman's underarm with his arms raised forward and out to the side: nothing under his livery coat shows at either armpit by more than 8 mm2 up close (T-4310)" \
+  node tools/qa_human_underarm_raise.mjs --check
+# T-4323 (People H38): every person drawn stands on the ground (figure-contact.js): a contact shade at
+# the feet at every distance, indoors and out, and a shadow of their own on sunlit ground where the
+# body casts nothing into the sun's map; one draw. The patch against the vendored three, the shapes,
+# the layer, the 30 m casting edge and the wiring (Node, about 2 s). Added at the end to keep earlier
+# steps in their --part k/N slots.
+step "Every person drawn stands on the ground: one draw lays a contact shade at the feet of whole figures, the crowd and the people indoors, and its own shadow on sunlit ground only where the body casts none, the same shade across the 30 m casting edge (T-4323)" \
+  node tools/test_figure_contact_h38.mjs
+
+# T-4579: the 1835 town's buildings are walked into in the page: each planned from its exteriors
+# record by early.mjs on the worker, placed where buildings.js draws its model (footprint.centre_uv,
+# the plan's front on the GLB's -z), and furnished. Added at the end to keep earlier steps in their
+# --part k/N slots.
+step "The 1835 buildings open to walk into, each placed on its own model and furnished (T-4579)" \
+  node --test tools/test_interiors_early_entry.mjs
+
+# T-4294 (People H08): the close-up look (human-closeup.js) is what everyone's near levels wear by
+# the owner's ruling of 25 December 2026, with ?closeup=today for the look before. It lays each
+# piece once on the geometry figures share (lids, hair edge, a collar's ease as an offset of its
+# own), never writes a shared position, takes its work in build steps of its own and is wired
+# after the hair and cloth, before the eyes are fitted. Added at the end to keep earlier steps in
+# their --part k/N slots.
+step "Close-up look: on for everyone's near levels (?closeup=today for the look before), each piece laid once on shared geometry with no position written, the next figure of a body finding it done, collars eased to their gap, covered scalp told from bare skin, wired in steps of its own after hair and cloth and before the eyes (T-4294)" \
+  node tools/test_human_closeup.mjs
+
+# T-4292 (People H06), Mac check 2026-12-24: face pages in a dense crowd. Four cases, one per cause
+# of the 1871 fire route's churn (prefetch flicker, fourth and fifth trading places, the 6 m edge, a
+# head out of view for a few frames), then three modelled three-minute crowds gated on repeat
+# uploads AND the share of faces within 3 m drawn sharp, under the 28 MB cap (Node, about 2 s).
+# Added at the end to keep earlier steps in their --part k/N slots.
+step "Face pages in a dense crowd: prefetch never displaces a held page, a wearer at the 6 m edge or out of view for a few frames keeps theirs, and three modelled three-minute crowds keep repeat uploads low with faces within 3 m sharp under the 28 MB cap (T-4292)" \
+  node tools/test_photo_face_crowd.mjs
+
+# T-4302 (People H16): a photographic face's eyebrow hairs root on its own brows. brows.json is
+# read from each library's sheets by tools/photo_face_brows.py (named by their bytes, so a rebuilt
+# library is caught), carried into runtime.json, and grown over by human-hair.js photoBrowPiece.
+# About a second each. Added at the end to keep earlier steps in their --part k/N slots.
+step "Each photo-face library's brows.json is of its own sheets, with a well-formed entry for every face (T-4302)" \
+  python3 tools/photo_face_brows.py --check
+step "A photographic face's eyebrow hairs root inside its own brows' band and nowhere else, read from runtime.json by one zone in the reader and the renderer (T-4302)" \
+  node tools/test_photo_face_brows.mjs
+
+# T-4296 (People H10): each photographed face's 512 px close-up tile against its list, its
+# library's recipe and pages, and the cache and binding that show it only while the screen can
+# tell (Node, about 1 s; no image is decoded or re-encoded). Added at the end to keep earlier
+# steps in their --part k/N slots.
+step "Photo-face close-ups: 408 tiles are the files their lists name for the libraries committed now, none claims more than its source portrait, and a close-up is shown only over a photograph a head is drawn large enough to need, one resident on a limited device and four on a capable computer (T-4296)" \
+  node tools/test_photo_face_closeups.mjs
+
+# Round 10 of the 1933 fill-out (T-4623, T-4624, T-4634 to T-4638). The owner's walkthrough found the
+# South Side landmarks untextured and several fair backs blank; these keep what was built: stone, brick
+# and glazed openings on every side, the pool, the lunch rooms, people at the doors, lamps after dark.
+# Three older 1933 tests that had gone red unseen (fair districts, Nash, paving data) are repaired and
+# gated, and a phone's 1933 memory path has a test. Added at the end to keep earlier steps in their
+# --part k/N slots.
+step "1933 South Side churches: stone, towers and glazed windows on every side (T-4623)" \
+  node tools/test_south_churches_1933.mjs
+step "1933 South Side halls: the Coliseum, the armory and the Lakeside Press keep their fronts (T-4623)" \
+  node tools/test_south_halls_1933.mjs
+step "1933 South Side hospitals keep brick, sash and closed walls on every side (T-4623)" \
+  node tools/test_south_hospitals_1933.mjs
+step "1933 small pavilions: the Edison terrace meets the bank, Egypt has its back (T-4624)" \
+  node tools/test_small_pavilions_1933.mjs
+step "Chrysler's fountain pool keeps its stepped coping, water and four jets (T-4634)" \
+  node tools/test_chrysler_pool_1933.mjs
+step "1933 lunch rooms and Administration front (T-4635)" \
+  node tools/test_lunch_rooms_1933.mjs
+step "1933 people at the village courts, the beach, the bridges and the landmarks' doors (T-4636)" \
+  node tools/test_city_doors_1933.mjs
+step "1933 lanterns light the villages, the fort, the trains and the drives (T-4638)" \
+  node tools/test_lantern_light_1933.mjs
+step "Candlelight follows the evening schedule in both early scenes (T-4802)" \
+  node tools/test_candle_windows.mjs
+step "Street lantern panes shade the burner near the ironwork (T-4803)" \
+  node tools/test_lantern_glow.mjs
+step "Fair lamp pools follow the height of the light (T-4804)" \
+  node tools/test_fair_lamp_pools.mjs
+step "1893 and 1933 fair districts: maps, walks, picks and plantings in both tiers (T-4637)" \
+  node tools/test_fair_districts.mjs
+step "1933 Nash tower stands clear, its doors open (T-4637)" \
+  node tools/test_nash_1933.mjs
+step "1933 paving decodes to its source geometry (T-4637)" \
+  node tools/test_paving_data_1933.mjs
+step "1933 on a phone lets its page arrays go and still taps, walks and maps (T-4637)" \
+  node tools/test_phone_memory_1933.mjs
+step "Turning bridge spans stay inside the vessel exclusion (T-4780)" node tools/test_moving_clearance.mjs
+step "Inspect separate meshes and distinguish open surfaces from multiply used edges (T-4781)" node tools/audit_mesh_edges.mjs --samples
+selftest "The edge report identifies an open sheet, a solid and a shared edge (T-4781)" node tools/audit_mesh_edges.mjs --self-test
+step "Landmarks retain broad weathering while distant fine wear fades (T-4783)" node tools/test_structure_distance.mjs
+
+# T-4629 (the owner's audit of 1871, 2026-12-24: the works were "plain two-storey brick sheds with one
+# or two stacks"; the ticket asks for "their yards, stacks and smoke"): every stack the 1871 landmarks
+# list as smoking is a tower its structure's record marks so, where the record puts it; the reaper
+# works and the rolling mill smoke; a column is whole at any clock, stays over its stack, rises, goes
+# down the wind and fades; a paused clock holds it; nothing is drawn out of range, during the fire, or
+# past the draw's cap (CPU, under a second). Added at the end to keep earlier steps in their --part k/N slots.
+step "The 1871 works smoke: each listed stack is its record's, the column rises and drifts from the stack's top, and none is drawn out of range or during the fire (T-4629)" \
+  node tools/test_stack_smoke_1871.mjs
+
+# Kevin, 2026-12-25 (A. L. Katz, 255 Lake: "this building here looks pretty bogus"; J. Kennedy, 29 North
+# State: "another transparent building"): a level look from the street meets every kit shop's front, a
+# one-storey shop's glass and door run up to its signboard and its name hangs whole on it, a frame store
+# wears boards, and a shop in a detail ring stands in its own form's body (Node, under a second).
+# Added at the end to keep earlier steps in their --part k/N slots.
+step "No 1871 shop can be seen through from the street, and a one-storey shop is a whole shop: its glass, door, signboard, boards and body are its own" \
+  node tools/test_one_storey_shops_1871.mjs
+# Kevin, 2026-12-25, on the Clark Street bridge in 1871: "the railway fades as you walk over it here".
+# The horse-car rails began at the street's height where a recorded point fell a hair short of the deck
+# and ran under its planks, and the ground showed in a strip between the paving and the deck. The rails
+# are cut where the ground's height turns (horse-railway-1871.js piecesOnGround) and every street
+# bridge has sloped planks at both ends (bridge-aprons-1871.js). CPU, about two seconds; at the end to
+# keep earlier steps in their --part k/N slots.
+step "1871's horse-car rails lie on the street, the sloped planks and the deck at every bridge they cross, and all 22 bridges meet their streets" \
+  node tools/test_bridge_rails_1871.mjs
+selftest "the bridge-rail check fires on the rails as they were laid, under the planks, and on straight rails hung over the sloped ones" \
+  node tools/test_bridge_rails_1871.mjs --self-test
+# The owner's walk of 1871, 2026-12-25 ("the weathering is so regular in many places it makes the
+# whole city look fake ... I walk up to many of these and they are fake blurry"): the kit's walls
+# and stone fronts wear the shared photographed strip close to and add no texture, a phone skips the
+# relief's extra reads, a front's own map never comes round in step, and a pane's chances are drawn
+# from a snapped number. Under a second. At the end to keep earlier steps in their --part k/N slots.
+step "1871's walls close to wear the shared strip at its real size, no map in step, no pane broken into static" \
+  node tools/test_wall_close_1871.mjs
+step "Early trim, glass and timber feet keep their batch attributes (T-4776, T-4777)" node tools/test_early_architecture.mjs
+step "Shop fronts and service buildings retain their openings and shaded bases (T-4778, T-4779)" node tools/test_city_architecture.mjs
+step "Both fairs align the glazing and hardware with their door leaves (T-4782)" node tools/test_fair_architecture.mjs
+
+# T-4643 (the owner, 2026-12-25, behind the Lake Street stores: "no natural paths wear and objects"): the
+# worn ways and the goods behind downtown's blocks run through no building and stand in no street, cross
+# the yard the owner stood in, are drawn on every tier within their reach, and cost a phone little
+# (Node, about 2 s). Added at the end to keep earlier steps in their --part k/N slots.
+step "The ground behind the 1871 business blocks is worn and stood on, clear of every building and street, and cheap on Light (T-4643)" \
+  node tools/test_rear_yards_1871.mjs
+step "Casks carry fitted hoops and jointed heads within the existing yard footprints (T-4773)" node tools/test_yard_cooperage.mjs
+step "Plank walks and stone curbs keep their street grades and continuous edge profiles (T-4774)" node tools/test_walk_edge_profiles.mjs
+step "Fair shrubs keep their planting positions and varied silhouettes at both detail levels (T-4775)" node tools/test_fair_shrub_forms.mjs
+
+# T-4633: the Wild West's Lakota riders (the owner, 2026-12-25: "depict natives in the show as they
+# are depicted in photos and videos and images of the show"). Each rider's regalia is put on the
+# rider's own body with no GL context (about 3 s): bonnet, roach or feathers over the head, the
+# hair-pipe breastplate on the chest, braids before the shoulders, on the body's own bones, fewer
+# triangles far off; the five sources and the liberty are on disk and the camp has tipis. Added at
+# the end to keep earlier steps in their --part k/N slots.
+step "The Wild West's seven Lakota riders wear the regalia of the 1893 Chicago photograph, fitted to their own bodies (T-4633)" \
+  node tools/test_wild_west_lakota_1893.mjs
+# The owner, 2026-12-25, riding the North Clark Street horse car through house after house: "no lines
+# should be blocked by buildings", "breaking through porches too". Every horse-car track, omnibus and
+# hack round and railway track of 1871, as wide as what runs on it, is swept over every building with
+# its porch and steps, every landmark, fence, lamp, post and tree (about 25 s). Added at the end to
+# keep earlier steps in their --part k/N slots.
+step "Nothing in the 1871 city stands on a line a car, omnibus, hack or train runs: buildings with their porches and steps, landmarks, fences, lamps, posts and trees" \
+  python3 tools/check_1871_lines_clear.py
+selftest "the 1871 lines check refuses a track through a house, through a porch alone and through a fence, and passes one through its gate" \
+  python3 tools/check_1871_lines_clear.py --self-test
+
+# T-4325 (People H40): the Fort's 1812 crowd (every record, the real humans.js layer over the
+# exported GLBs, geometry only) posed in two processes, one keeping each figure's world matrices
+# until what makes them changes (human-world-matrices.js) and one on three.js's own: every drawn
+# bone, skinned piece and morph must match to the bit over 300 frames, and the kept run composes at
+# most a fifth of the local matrices (at most 250 a posed figure a frame) and works out no Euler
+# angles from bone quaternions. Counts, not times (about 20 s). Added at the end to keep earlier
+# steps in their --part k/N slots.
+step "The Fort's 1812 crowd poses the same to the bit with kept world matrices, and composes at most a fifth of three.js's local matrices (at most 250 a posed figure) with no bone Euler angles worked out (T-4325)" \
+  node tools/test_people_fort_skeleton.mjs
+
+# T-4293 (People H07, the 1871 half): the street crowd's walkers made whole figures near the eye
+# (crowd-walkers.js) are ranked and prepared ahead by the people layer's approach planner like its
+# own figures, their own walk counted in the meeting. The fire's corner at Clark and Washington,
+# after the fire and on the fire night, on a modelled 60 Hz clock with build and source costs
+# slower than Prairie's walk (about 55 s). Not a device reading; the Mac check is the acceptance.
+# Added at the end to keep earlier steps in their --part k/N slots.
+step "1871 street walkers near the eye at Clark and Washington: after the fire at least 80% of walker-seconds inside 20 m at the requested detail and at most 1 s of stand-in inside 10 m in view; on the fire night at least 30% in view and at most 2.5 s of stand-in (T-4293)" \
+  node tools/test_walkers_ready_1871.mjs --quick
+
+# T-4308 (People H22, the Mac check of 2026-12-24): the near soldiers' crossbelts torn at the
+# shoulder at Full. The live coat (human-garments.js) under a strap laid on the skeleton
+# (human-layover.js riders) is held to its skinned place, easing free over 3 cm, on the real 1812
+# private dressed by dress()'s own passes, idle and a turning walk at lod0 and lod1 and as Joseph
+# Bowen (CPU, about 15 s). Before, the coat's back stood 3.2-4.2 mm out under the crossing, through
+# belts laid 1.5 mm over it. Not a visual review. Added at the end to keep earlier steps in their
+# --part k/N slots.
+step "Live coats stay under the straps worn over them: no coat point under the 1812 private's crossbelts moves more than the belts' 1.5 mm gap from its skinned place, idle and a turning walk, lod0 and lod1, and as Joseph Bowen, while the coat clear of them still moves (T-4308)" \
+  node tools/test_human_garment_riders.mjs
+
+# T-4322 (People H37, the open item after #3171): the 1871 street crowd's parties walk together.
+# town-crowd-1871.js sends some passers-by out as a party of two to four on one stretch between the
+# same doors, laid abreast and in ranks as the walk has room (group-pace.js partyFormation), and
+# crowd.js keeps each at one pace (paceParties), single file through the doors. On the real 1871
+# streets and doors in Node: Sunday at four before (all alone) and after, and a modelled 137 s on
+# State Street with the real crowd layer, stand-in whole figures and human-spacing.js, the parties
+# walked as every walker was (before) and kept (after). About 20 s. Not a visual review. Added at
+# the end to keep earlier steps in their --part k/N slots.
+step "1871 street parties walk together: on a Sunday afternoon most downtown walk in parties of two to four, each out of one door and in at one at one pace, abreast as the walk has room; past State Street no party splits, members keep their places within 0.5 m (a third out before) and never one inside another (T-4322)" \
+  node tools/test_crowd_parties.mjs
+
+# T-4298 (People H12, round 9: the review of 2026-12-25 saw at 1 m, gaze left, the near eye's iris
+# flat black with a red sliver at its inner corner). The life layer turned every eye 28 degrees in
+# its head, driving every near face's iris under its inner corner (to 4.0 mm); each eye now turns only as
+# far as its own lids leave white at the corner (human-skin.js fitEyeYaw; the seat step above reads
+# the corners). Four real bodies at LOD0 and LOD1 played through the real human-life.js at 60 Hz
+# (CPU, about 1 s), looking far left, right, up and down: each eye within its fitted limits, both
+# together (no crossed or splayed gaze) and still reaching their range. Node evidence only, not a
+# visual review. Added at the end to keep earlier steps in their --part k/N slots.
+step "Eyes turn only as far as their own lids allow: on four bodies at LOD0 and LOD1 looking far left, right, up and down through the life layer, each eye stays within its fitted sideways limit, the two turn together within 1.5 degrees and still reach 80 % of their range (T-4298)" \
+  node tools/test_human_eye_limits.mjs
+
+# T-4308 (People H22 round 9, the independent review of #3344 on dev): Kate the cook's apron bib
+# was a strapless sheet, thin rings stood out from both sides of her neckline (her neckband, a flat
+# ring rebuilt a centimetre off the cloth), and John's tie knot stood out from his collar on a turn.
+# On the real exports dressed by dress()'s own passes, rest, a wide turn each way and a deep breath
+# (CPU, about 10 s): the neckband on the neckline, the bib's straps on the bodice and under the
+# waistband, the knot under the collar's edge and keeping to it. Not a visual review. Added at the
+# end to keep earlier steps in their --part k/N slots.
+step "Kate the cook's neckband lies on her neckline (median 2.5 mm), her apron bib's two straps run over the shoulders on the bodice and under the waistband with nothing through, and John's tie knot sits under his collar's front edge and keeps to it through a turn and a breath (T-4308)" \
+  node tools/test_human_bib_collar_turn.mjs
+
+# T-4308 (People H22 round 10, the review of round 9 on dev): John's collar edge wavy under the
+# jaw as he turns, specks of Kate's dress through her bib straps, Mary's strap frills standing off
+# like wings, the 1812 private's crossbelt ends standing off at the waist. On the real exports
+# dressed by dress()'s own passes (CPU, about 15 s): John's collar not drawn down by the cuffs cut
+# in its mesh and its top edge within 1 mm rms of its own line, nothing of Kate's dress through her
+# straps at rest, on a turn and a breath, Mary's frills' outer edge near the cloth; the crossbelts
+# are recorded (still open). Not a visual review. Added at the end to keep earlier steps in their
+# --part k/N slots.
+step "John Glessner's standing collar keeps its cut top edge, smooth round the neck (1 mm rms off its own line), Kate the cook's dress never shows through her bib's straps through a turn and a breath, and Mary the maid's strap frills lie within 6.5 mm of her bodice (T-4308)" \
+  node tools/test_human_h22_edges.mjs
+
+# T-4301 (People H15): the timed sounds in data/lips/ themselves, as the page reads them. Under a
+# second. Added at the end to keep earlier steps in their --part k/N slots.
+step "Lip timings on file: every recorded line in data/lips/ decodes and reads as a track, and the sets are the ones the page asks for (T-4301)" \
+  node tools/build_lip_timings.mjs --check
+
+# T-4322 (People H37), round 10: the people review's 1904 encounter (walking up to John Glessner as
+# he talks with Frances on their evening walk). Real human-days.js, group-talk.js and
+# person-attention.js with real HumanActor figures, 13 starts, then real human-actions.js on their
+# own LOD1 rigs (about 5 s): the visitor's look keeps their chat (no turning to the camera, nobody
+# walking off), every greeting aimed at the one greeted, no hat to the camera while they talk,
+# parting one at a time with a nod. Not a visual review. Added at the end to keep earlier steps in
+# their --part k/N slots.
+step "Walked up to mid-conversation, John and Frances Glessner keep turned to each other (widest 3 degrees, was 127, and she walked off), greet each other face to face, never tip a hat to the camera, and part one at a time with a nod once the visitor looks away (T-4322)" \
+  node tools/test_group_encounter.mjs
+
+# T-4309 (People H24 round 10, the independent review of dev, 2026-12-27: moiré over a wool
+# pinstripe and a silk bodice). Every wave fabric.js draws (a twill's wale and harmonic, a plain
+# weave's diagonals, a woven stripe) read against the pixel footprint from 0.25 to 20 mm a pixel,
+# before and after, with fabric.js's own statements checked (under a second): none keeps weight at
+# or past Nyquist, and a stripe's folded harmonics stay under 5 % of its contrast. Node evidence
+# only, not a visual review. Added at the end to keep earlier steps in their --part k/N slots.
+step "No wave of the cloth shader is drawn at or past half a cycle a pixel, the weave whole up close, and a pinstripe's, stripe's or windowpane's folded harmonics under 5 % of its contrast at every footprint (T-4309)" \
+  node tools/test_fabric_band_limit.mjs
+
+# T-4309 (People H24 round 10: a felt hat's banded crown and flat faces, a boot's flat toe). On
+# the shipped GLBs (CPU, about 2 s): every modelled hat wound inside out turned the right way (its
+# shadow's normal bias had pushed into the crown), and hats and shoes smoothed on lod0 only: the
+# angle between neighbouring faces down, no crack, the sole no lower, and no phone or shared tier
+# loading lod0. Node evidence only. Added at the end to keep earlier steps in their --part k/N slots.
+step "Modelled hats turned the right way out on every level, and hats and shoes smoothed on lod0 (crown and toe faces at most 0.6 and 0.7 of the angle apart, no crack, sole no lower), lod0 loaded by no phone or shared tier (T-4309)" \
+  node tools/test_human_shells.mjs
+
+# T-1473: the native Unreal importer bedded every building at the lowest ground under its bounding
+# box, which put the Green Tree 1.6 m in the ground. Added at the end to keep earlier steps in
+# their --part k/N slots.
+step "no 1835 building stands in the ground or over it in the Unreal preview (T-1473)" \
+  python3 tools/check_unreal_ground_contact.py
+selftest "…and the old bounding-box rule, an origin anchor, and a town lowered or raised are each refused" \
+  python3 tools/check_unreal_ground_contact.py --self-test
+
+# T-1359: the detector that tells torn, black-barred and static frames of the streamed Unreal game
+# from fast camera motion, dark doorways and letterboxing, on made-up frames. Its browser half,
+# test_watch_stream.mjs, needs Google Chrome's H.264 and is run by hand. Added at the end to keep
+# earlier steps in their --part k/N slots.
+step "Streamed Unreal frames: the bad-frame detector names black bars, black strips, tears, static, blank and misplaced blocks, and stays quiet on fast pans, a shallow roof edge and letterboxing (T-1359)" \
+  node renderers/unreal/streaming/test_frame_faults.mjs
+
+# T-4309 (People H24 round 11, the owner's MacBook check, 2026-12-27: wavy bands across wool, cotton
+# and silk at the same spacing on Metal 1x/2x and in software; a silk yoke's jet beads read as
+# holes; a wool pinstripe zigzagged on the lapels and ran as rings round the sleeves). On the
+# shipped GLBs and fabric.js's own statements (CPU, about 35 s), before and after: the weave's
+# period at the materials sheet's coat view and the false bands it leaves in the review's
+# 960-pixel previews and the Mac's montage cells, the flanks' crowded wale, the pattern's lay on
+# sleeves, coat bodies and lapels, and a jet bead's lit top. Node evidence only, not a visual
+# review. Added at the end to keep earlier steps in their --part k/N slots.
+step "Cloth reads as fine cloth: the weave leaves under 0.5 % false bands in any smaller copy of the materials sheet, sleeves' and lapels' stripes run along the garment with no coordinate jump, and a jet bead is lit on top, not a pit (T-4309)" \
+  node tools/test_fabric_weave_lay.mjs
+
+# T-4308 (People H22 round 11, the MacBook check of round 10 on dev): John Glessner's blotchy lapel
+# facings, the collar leaf tearing off them as he turns and his tie ending square on top of his
+# waistcoat; Kate's bib doubled along her waistband; Mary's frills out past her shoulders; the 1812
+# private's breast tape through his crossbelts. On the real exports dressed by dress()'s own passes
+# (CPU, about 15 s): the facing's normals even row to row, the leaf over the facing at rest, on a
+# turn and a breath, the tie under the waistcoat, the bib under the band, the frills within 24 mm
+# of the strap over the shoulder, the tape under the belts. Not a visual review. Added at the end to
+# keep earlier steps in their --part k/N slots.
+step "John Glessner's lapel facings shade evenly (normals kink 0.8 degrees at most, p95), his collar leaf stays over them as he turns and his tie goes in under his waistcoat; Kate the cook's bib goes under her waistband, Mary the maid's frills lie along her straps over the shoulder, the 1812 private's breast tape stays under his crossbelts (T-4308)" \
+  node tools/test_human_h22_round11.mjs
+
+# T-4322 (People H37), round 11: people who talk keep room. A household's walks out of one door
+# were written on one line, so the Fields and their neighbours passed through each other; days now
+# lay each walk on its own lane (0.85 m from the others' standing places and walks). The 1933 gate
+# ticket queues now move: the head is served, walks off, the line closes up and a newcomer joins.
+# Measured over 60 s with the real days, spacing and fair-people modules. Node only, about 2 s.
+# Added at the end to keep earlier steps in their --part k/N slots.
+step "Couples and households keep at least 0.6 m (the Fields 0.75 m drawn), and the 1933 gate ticket queues serve heads, close up and take newcomers over 60 s (T-4322)" \
+  node tools/test_group_room.mjs
+
+# T-4311 (People H26 round 11, Kevin's MacBook on 27 December: Mr. Glessner in the brougham had
+# no skin, "'_confidence' : redefinition"). The shader source three would compile for a cab
+# passenger, built as the app builds it (pressOnCushion, his drawn teeth in the skin's material,
+# the assembly's confidence pass): each confidence declaration once, no program key shared by two
+# sources. Node evidence only. Added at the end to keep earlier steps in their --part k/N slots.
+step "A cab passenger's skin compiles: _confidence and vConfidence declared once however the confidence patch is chained, his teeth in the same pressed copy, no program key shared by two sources (T-4311)" \
+  node tools/test_cab_passenger_skin.mjs
+
+# T-4311 (People H26 round 11): behind Mr. Glessner the brougham's lining is buttoned cloth in the
+# cab's enclosed light, not a flat board, and the waist rail's edge under the rear quarter catches
+# no sun as a white line. Node evidence only (geometry, rays, the BRDF on the CPU). Added at the
+# end to keep earlier steps in their --part k/N slots.
+starts_first step "Behind Mr. Glessner the brougham's lining is buttoned cloth in the cab's own dimmer light, and no sun draws a white line along the rear quarter's lower edge, from either side (T-4311)" \
+  node tools/test_brougham_cab_lining.mjs
+
+step "The 1893 parcel counter has eighteen-inch pigeonholes and space for a visitor to write (T-4664)" \
+  node tools/test_comfort_check_1893.mjs
+
+step "The lifeboat at Woman’s Landing clears the stairs and passenger float and other boats recognize it (T-4664)" \
+  node tools/test_lifeboat_1893.mjs
+
+step "Visitors can reach all 20 Casino Pier windows and pass through all 36 shelters (T-4664)" \
+  node tools/test_pier_detail_1893.mjs
+
+step "The 1933 North Entrance has a plaza-facing information counter for reports of lost property (T-4665)" \
+  node tools/test_information_1933.mjs
+
+step "Visitors to the 1933 fair can see service desks through the doors of Sears (T-4665)" \
+  node tools/test_sears_services_1933.mjs
+
+step "Operators at all 24 Midway counters face the visitor and work clear of shelves (T-4667)" \
+  node tools/test_game_operators_1933.mjs
+
+step "The visitor can play Hoop-la, Rollaball and Fish Pond, win a prize, play again and leave (T-4667)" \
+  node tools/test_midway_games_1933.mjs
+
+# T-4311 (People H26 round 12): the brougham's cab glass is clear (no diffuse white of its own laid
+# over what is seen through it), so the lining's buttoning and Mr. Glessner show through it, and the
+# use outline no longer draws on the cab's lining (its sill drew a lamp-white line along every
+# window's lower edge). Node evidence only (materials, ray casts, an idealised light on the CPU).
+# About 8 minutes on a shared machine, hence starts_first. Added at the end to keep earlier steps in
+# their --part k/N slots.
+starts_first step "The brougham's cab glass can be drawn clear (off by default until a picture passes it): no white of its own over the lining, so the buttoning shows through it; the use outline leaves the cab's lining alone (T-4311)" \
+  node tools/test_brougham_cab_clear_glass.mjs
+
+# T-4308 (People H22 round 12, the round 11 review's pictures): the 1812 private's white breast lace
+# met his white crossbelts with no edge between them, his belts ended in mid-air over his cartridge
+# box, and John Glessner's coat seams stood off the cloth as strips along his shoulder's outline.
+# On the real exports dressed by dress()'s own passes, John with his person's variation (CPU): the
+# lace loops stop clear of the belts, the box's top stands over the belt's end on its side, the
+# seams' outer edges lie on the coat, the facing is duller. Not a visual review. Added at the end
+# to keep earlier steps in their --part k/N slots.
+step "The 1812 private's breast lace stops clear of his crossbelts and his cartridge box's top stands over the belt's end; John Glessner's coat seams lie on the cloth along his shoulders (T-4308)" \
+  node tools/test_human_h22_round12.mjs
+
+# T-4322 (People H37), round 12: the people review of dev with round 11 (run 52130575776, 1871 State
+# Street on a Sunday) saw a party of near-identical walkers advancing in step and two oncoming walkers
+# looking at the camera; round 11 left 1835's household walks inside the knots at their doors. A
+# party's members now wear different bodies and begin their strides a third of a cycle apart; a
+# walker glances at the visitor briefly while still off and lets go before they meet; 1835's walks
+# keep room from the door knots' rings. Node only (real human-life.js on lod1 figures, the real 1871
+# streets and crowd layer, the 1835 days with street knots), about 4 s. Not a visual review. Added at
+# the end to keep earlier steps in their --part k/N slots.
+step "Parties of the 1871 street crowd wear different bodies and walk out of step, walkers glance at the visitor (no look over 1 s, none held as they pass, never both of a pair), and 1835's household walks keep 0.6 m from the knots at their doors (T-4322)" \
+  node tools/test_group_glance_step.mjs
+
+# T-4309 (People H24 round 12, the independent look at round 11's pictures, 2026-12-27: on the
+# black-lapel test the wool lapels had a pale mottled wash and the pinstripes kinked across them;
+# silk looked like plastic or latex). On the real exports dressed by dress()'s own passes and
+# fabric.js's own statements (CPU, about 20 s), before and after: a sack coat's lapel facing drawn
+# in its coat's wool rather than a tie's glossy silk, the facing and the lapel piece laid alike at
+# the notch, a silk's highlight taking its colour and drawn out across its thread. Node evidence
+# only, not a visual review. Added at the end to keep earlier steps in their --part k/N slots.
+step "A sack coat's lapel facing is its coat's wool (no tie-silk highlight, 19x before), its stripes run on from the lapel piece with no turn or phase jump at the notch, and silk's highlight takes its colour and is drawn out across its thread, not round as a plastic's (T-4309)" \
+  node tools/test_fabric_r12_facing_silk.mjs
+
+step "1893 Marine Café pass, return and service aisle" \
+  node tools/test_marine_service_1893.mjs
+
+step "1893 Lapland public seats, gate and aisle" \
+  node tools/test_lapland_chairs_1893.mjs
+
+step "1893 Children’s Building reception and roof" \
+  node tools/test_childrens_building_1893.mjs
+
+step "1893 sale windows and collector equipment leave the exit passages clear" \
+  node tools/test_street_admissions_1893.mjs
+
+step "Rolling chair prices are visible from the approach at all five 1893 stations" \
+  node tools/test_chair_dispatch_1893.mjs
+
+step "1893 Libbey public aisle, display cases and furnace sightline" \
+  node tools/test_libbey_vestibule_1893.mjs
+
+step "Public Comfort at Terminal Station, a walk past the register, piano and wicker seating" \
+  node tools/test_terminal_room_1893.mjs
+
+step "Midway street alarms face the path and Chicago hydrants carry three hose connections" \
+  node tools/test_fire_protection_1933.mjs
+
+step "Rickshaw hood, passenger sightline and clear waiting chairs at the 1933 fair" \
+  node tools/test_roller_chairs_1933.mjs
+
+step "Western Union filing hall, four public counters and 72 operator places" \
+  node tools/test_telegraph_office_1893.mjs
+
+step "Medical transfer float, hand litter and chair clear of passenger boats" \
+  node tools/test_medical_landing_1893.mjs
+
+step "The 23rd Street pay booths show two receivers and two three-slot gauges" \
+  node tools/test_pay_telephones_1933.mjs
+
+step "Government post office, three service windows and public sorting gallery" \
+  node tools/test_postal_gallery_1893.mjs
+
+step "Administration receipts, guarded windows and closed doors on the 1933 west front" \
+  node tools/test_bank_1933.mjs
+
+step "Federal lawn pipe rings, shade clearance and picnic baskets" \
+  node tools/test_picnic_1933.mjs
+
+step "Terminal Station telephone, receiver, writing ledge and chair clearances" \
+  node tools/test_comfort_phone_1893.mjs
+
+step "Enchanted Island reading room, child seating and return desk" \
+  node tools/test_library_1933.mjs
+
+step "Machinery Hall gallery and ground floor hose reels on the standpipe" \
+  node tools/test_hose_reel_1893.mjs
+
+step "Victor Vienna Garden café bar, parasols, tables and walkways" \
+  node tools/test_vienna_garden_1933.mjs
+
+step "Ten staffed 1933 ticket windows, stock and handoff space" \
+  node tools/test_gate_tickets_1933.mjs
+
+step "1933 Infant Incubators cashiers, public gallery and nursery separation" \
+  node tools/test_incubator_gallery_1933.mjs
+
+# T-4308 (People H22 round 13, the round 12 review's pictures, collars/john-turn-f03..f06 and Mary's
+# apron): a pale patch at the top of John Glessner's lapel on a turn, his shoulder seam crossing the
+# armhole in an X and ending in square nicks, Mary's frill standing out past her shoulders. On the
+# real exports dressed by dress()'s own passes (CPU): the facing's top third shaded within its bound
+# of its own posed surface in every pose, with the coat behind it; no shoulder seam on the arm's side
+# of the armhole, its ends narrowed; the frill close past the strap and on the bodice over the
+# shoulder. Not a visual review. Added at the end to keep earlier steps in their --part k/N slots.
+step "John Glessner's lapel facing is shaded as he stands and his shoulder seams stop at the armhole; Mary Reynolds' apron frill lies on her shoulder (T-4308)" \
+  node tools/test_human_h22_round13.mjs
+
+# T-4311 (People H26 round 13): the use outline (the lamp-white line round the team Interact names)
+# leaves the brougham's seat upholstery alone, as round 12 left its lining: with the linings out, the
+# upholstery took one of the outline's 12 places and lit a white edge down the seat back beside
+# Mr. Glessner. Node evidence only (the real coach GLBs, materials on the CPU). Added at the end to
+# keep earlier steps in their --part k/N slots.
+step "The use outline round the Glessner brougham draws no line on its seat inside the cab, seen through the glass (T-4311)" \
+  node tools/test_brougham_use_outline_seat.mjs
+
+step "1933 Soldier Field roofs, track and stairs from the field to both colonnades" \
+  node tools/test_soldier_steps_1933.mjs
+
+step "1933 Swedish and Czechoslovak pavilions beside Soldier Field" \
+  node tools/test_stadium_pavilions_1933.mjs
+
+# T-4309 (People H24 round 13, the independent look at round 12's pictures, 2026-12-27: brass did
+# not read as metal, silk still read as plastic, the pinstripes still kinked). On the real exports
+# dressed by dress()'s own passes (CPU, about 30 s), before and after: each metal button's flat face
+# domed in its normals so it mirrors sky and ground, a dress silk's highlight lowered and broken by
+# its threads with a glow in its own colour (ties and lapel facings untouched), and a seam drawn
+# where the sleeve's pinstripes meet the body's. Node evidence only, not a visual review. Added at
+# the end to keep earlier steps in their --part k/N slots.
+step "Metal buttons are domed so they mirror sky and ground (rim 12 to 50 degrees), a dress silk's highlight is under half what it was and broken by its threads, ties untouched, and a sleeve seam where the pinstripes break (T-4309)" \
+  node tools/test_fabric_r13_silk_brass_stripes.mjs
+
+step "Open riverboat planks meet the stems and the stowed oars rest on their seats (T-4770)" node tools/test_open_hulls.mjs
+step "Telegraph and utility crossarms carry fitted braces and glass at each wire seat (T-4771)" node tools/test_pole_fittings.mjs
+step "The fair boats keep continuous hulls and fittings at both detail levels (T-4772)" node tools/test_fair_boat_details.mjs
+
+# T-4718 (owner's iPad, 2026-12-27, dev, 1933 fair, 1 July 9:15 am): two women in long navy dresses
+# on a fair bench showed their knee caps through holes in the skirt and their hands and wrists through
+# it at the lap. On the real exports dressed by dress()'s own passes for 1933 (the frock, the blouse
+# and skirt, a girl's frock; every level; `bench` held 2 s on the CPU, about 25 s): no leg skin over
+# the lap through the seated cloth (a knee's half-bend bone over the knee, human-skirt.js LAP_KNEE; the
+# coarse levels' leg skin under a skirt, human-hem.js UNDER_SEATED), the hands on the lap and none
+# under it (human-actions.js LAP_HANDS), and standing unchanged. Node only, not a visual review. Added
+# at the end to keep earlier steps in their --part k/N slots.
+step "Seated on a bench in a skirt, no knee comes through the cloth and the hands rest on the lap, at every level; standing unchanged (T-4718)" \
+  node tools/test_seated_skirt_breakthrough_t4718.mjs
+
+step "Fort Dearborn gate hardware follows the swinging leaves in 1812 and 1835 (T-4766)" node tools/test_fort_gate_hardware.mjs
+step "Near rails retain the recorded dimensions and meet the ties in 1871 and 1904 (T-4767)" node tools/test_rail_profile.mjs
+step "Bench frames and lamps fit both fairs on Full and Light (T-4768)" node tools/test_fair_fittings.mjs
+
+# T-4719 (the owner, on an iPad, 1933 dev, 2026-12-27: "a second walk surface shows through the paving as
+# we walk", on Leif Eriksen Drive by Chrysler Motors and at the Burlington locomotive). Two flat layers a
+# centimetre apart are drawn in height order near the eye and in polygon-offset order from about 8 m on, so
+# a layer laid on another but pulled toward the eye less showed only in a band at the walker's feet. On the
+# real Light and Full 1933 cities (CPU, about 45 s), every opaque ground layer within 3 cm of another is put
+# to an iPad's depth sums at walking height: the Greyhound lanes over Leif Eriksen Drive's band and the
+# Burlington apron over the walk show through nowhere, and what else flips about the fair walks does not
+# grow. Node evidence, not a visual review. Added at the end to keep earlier steps in their --part k/N slots.
+step "1933 ground layers keep their height order at every distance: the Greyhound lanes and the Burlington apron (T-4719)" \
+  node tools/test_fair_walk_showthrough_t4719.mjs
+
+step "GPU timing during arrival releases queries if the browser suspends animation frames (T-4830)" \
+  node --test tools/test_device_profile_deadline.mjs
+
+step "Street fittings meet their supports on both street grids (T-4762, T-4765)" node tools/test_cast_fittings.mjs
+step "1871 hanging shop boards meet their brackets across detail levels (T-4761, T-4763)" node tools/test_hanging_signs_1871.mjs
+selftest "The geometry audit detects an unsupported case and an obstruction mid-swing (T-4759, T-4760)" node tools/audit_geometry.mjs --self-test
+step "Door approaches, waiting points, freight and fair benches across six years (T-4759, T-4760)" node tools/audit_geometry.mjs --check
+
+step "The Windows release check handles slow starts and only stops its own Chrome (T-4828)" \
+  node --test tools/test_pc_32bit_check.mjs
+
 check_summary
 exit $CHECK_FAILED
+
+# T-4322 (People H37), round 13: the people review of dev with round 12 (run 52173947603, 1871 State
+# Street on a Sunday) still saw a pack of look-alike walkers: two parties of four of the street crowd
+# laid at one place on the west walk, walking through each other as one bunch of eight. And two at
+# one newspaper corner ended their walks 0.73 m apart (town-1871.js pointsAt clamped every walk end
+# past the block to its corner). Strangers going one way on the walk now keep behind one another
+# (crowd.js keepBehind), and a walk that would run past the block ends in the room there is. Node
+# only (the real 1871 streets, doors, people and crowd layer, 60 s at State and Madison; the town's
+# walk ends), about 7 s. Not a visual review. Added at the end to keep earlier steps in their
+# --part k/N slots.
+step "1871 walk ends that ran past a block are spread before its corner, not piled at it (T-4322)" \
+  node tools/test_group_keep_behind.mjs

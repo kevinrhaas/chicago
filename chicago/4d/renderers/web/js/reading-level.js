@@ -68,6 +68,11 @@ export const AGES_KEY = 'chicago4d.reading.ages';
 /** T-4051 (the owner, 2026-12-07): a reader who has never chosen reads at Adult, each jaunt in
  *  its full telling. A choice they make (none included) is kept as made. */
 export const DEFAULT_AGES = Object.freeze(['18+']);
+// The full story uses the project's 11–13 reading level. Alternate editions are
+// opt-in in Display settings. An active class still controls its own material.
+export function showReadingOptions(choice) {
+  return !!choice.cap?.() || choice.get().some(age => age !== WRITTEN);
+}
 /** T-3629's single remembered grade band, read once as the first choice of age. */
 export const LEGACY_GRADE_KEY = 'chicago4d.jaunts.grade';
 
@@ -478,7 +483,7 @@ export function readingTabs(root, { after = null, into = null, choice = readingC
       return kept[0];
     }
   }
-  if (ages.length < 2) {
+  if (ages.length < 2 || !showReadingOptions(choice)) {
     if (row) row.remove();
     for (const node of proseNodes(root)) { const original = ORIGINAL.get(node); if (original != null && node.data !== original) node.data = original; }
     if (root.dataset) delete root.dataset.readingAge;

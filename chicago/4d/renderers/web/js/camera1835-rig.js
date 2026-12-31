@@ -27,6 +27,8 @@ function nearEdge(e, n, a, b, radius) {
 
 function obstructs(fp, e, n, y, radius) {
   if (fp.ground || (fp.clearAbove && y > fp.top + radius)) return false;
+  // A context town's building (city-context.js) is passed over above its ridge.
+  if (fp.t && fp.h > 0 && y > fp.base + fp.h * (1 + (fp.t.rise_m || 0) / Math.max(fp.t.eave_m || fp.h, 0.1)) + radius) return false;
   // A fort's footprint is the whole enclosure. Its gates publish live wall segments.
   if (fp.walls) {
     return fp.walls.some(w => w.blocks?.() !== false && nearEdge(e, n, w.a, w.b, radius + (w.half ?? 0)));
@@ -44,7 +46,9 @@ function obstructs(fp, e, n, y, radius) {
 // Filter once per arm, then sample a little closer together than the camera radius.
 // The padding covers the gaps between samples even at a zero-thickness fence.
 // Static bounds are cached by footprint. Gate state and moving people stay live.
-function clearanceProbe({ terrain, decks = [], footprints = [], occluders, bodies }) {
+// `around(e, n)` is the context town's own footprints near a point (its own spatial index), and
+// `rooms` the prepared interiors (camera1835-rooms.js): an eye in a room is held by that alone.
+function clearanceProbe({ terrain, decks = [], footprints = [], occluders, bodies, around, rooms }) {
   const boxes = new WeakMap();
   const nearby = [], posts = [];
   function overlaps(fp, e, n, reach) {
@@ -62,12 +66,25 @@ function clearanceProbe({ terrain, decks = [], footprints = [], occluders, bodie
     return e + reach >= box.minE && e - reach <= box.maxE && n + reach >= box.minN && n - reach <= box.maxN;
   }
 
-  return function clearLength(eye, dx, dy, dz, radius, mounted) {
+  function clearLength(eye, dx, dy, dz, radius, mounted) {
     const length = Math.hypot(dx, dy, dz);
     if (length < 0.001) return length;
+    const arm = rooms?.from(eye);
+    clearLength.indoors = !!arm;
+    if (arm) return arm(dx, dy, dz, length, 0.14, radius);
     const centreE = eye.x + dx / 2, centreN = -eye.z - dz / 2, reach = length / 2 + radius;
     nearby.length = posts.length = 0;
     for (const fp of footprints) if (!fp.ground && overlaps(fp, centreE, centreN, reach)) nearby.push(fp);
+    if (around) {
+      const seen = new Set();
+      // The index hands back whole cells. Ask at the eye and at the far end of the arm.
+      for (const list of [around(eye.x, -eye.z), around(eye.x + dx, -eye.z - dz)]) for (const fp of list ?? []) {
+        // A doorway set back in its front stands inside the outline: that one is held by its rooms below.
+        if (seen.has(fp) || fp.ground || !overlaps(fp, centreE, centreN, reach) || (fp.pts && insideDeck(eye.x, -eye.z, fp.pts))) continue;
+        seen.add(fp);
+        nearby.push(fp);
+      }
+    }
     for (const p of occluders?.() ?? []) {
       if (Math.abs(p.e - centreE) <= reach + p.r && Math.abs(p.n - centreN) <= reach + p.r) posts.push(p);
     }
@@ -78,6 +95,7 @@ function clearanceProbe({ terrain, decks = [], footprints = [], occluders, bodie
       const t = i / steps, e = eye.x + dx * t, n = -eye.z - dz * t, y = eye.y + dy * t;
       const before = length * (i - 1) / steps;
       if (terrain && y < Math.max(0, deckGroundHeight(terrain, decks, e, n)) + radius) return before;
+      if (rooms?.holds({ x: e, y, z: -n })) return before;
       for (const fp of nearby) if (obstructs(fp, e, n, y, radius)) return before;
       for (const p of posts) if ((p.e - e) ** 2 + (p.n - n) ** 2 < (p.r + radius) ** 2) return before;
       for (const p of people) {
@@ -91,7 +109,8 @@ function clearanceProbe({ terrain, decks = [], footprints = [], occluders, bodie
       }
     }
     return length;
-  };
+  }
+  return clearLength;
 }
 
 export function createRig(environment = {}) {
@@ -182,7 +201,8 @@ export function createRig(environment = {}) {
     if (!aim && !length) focusYaw = focusPitch = 0;
     camera.rotation.set(clamp(-angle - trim + focusPitch, -1.55, 1.55), heading + focusYaw, 0, 'YXZ');
     initialized = true;
-    return { visible: available > 0.59 * scale, yaw: heading, pitch: tilt };
+    // Against a wall indoors the arm is often short, and a back a hand's breadth off fills the view.
+    return { visible: available > (clearance.indoors ? 0.85 : 0.59) * scale, yaw: heading, pitch: tilt };
   }
   return { update, reset };
 }

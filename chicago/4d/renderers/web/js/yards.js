@@ -65,6 +65,7 @@
 
 import { fetchPublishedAssetBytes } from './published-assets.js';
 import * as THREE from 'three';
+import { FloatPages } from './compact-streams.js';
 import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { retainYardStaticSupport } from './yard-static-support.js';
 import { GRIT_TILE_M } from './ground-strip-mask.js';
@@ -88,6 +89,12 @@ const CELL_M = 1.0;
  *  millimetres over it so the three cannot fight for the same depth. */
 const LIFT_M = { base: 0.022, bed: 0.028, path: 0.034 };
 
+/** T-4579: the held interiors' boxes a yard surface leaves out (holdCut, below). */
+export const HOLD_MAX = 16;
+/** T-4585: how far past a held building's walls its yard ground is left out too. The ground just
+ *  outside the wall's foot, pulled forward by the yard's polygon offset, drew over the rooms'
+ *  skirting as a pale line (the 1812 stables); the wall hides that ground from the street. */
+export const HOLD_GROW_M = 0.5;
 /** T-3527: the most distinct day windows one scene's dated grounds may carry. */
 export const DATED_MAX = 8;
 
@@ -484,7 +491,7 @@ function swardGrid(interiors, featherList) {
       for (let j = Math.floor(b.minN / SWARD_CELL_M); j <= Math.floor(b.maxN / SWARD_CELL_M); j++) {
         const k = key(i, j);
         let cell = cells.get(k);
-        if (!cell) { cell = { interiors: [], feathers: [] }; cells.set(k, cell); }
+        if (!cell) { cell = { interiors: [], feathers: [], raised: [] }; cells.set(k, cell); }
         cell[list].push(item);
       }
     }
@@ -492,6 +499,7 @@ function swardGrid(interiors, featherList) {
   for (const i of interiors) file(i.bbox, i, 'interiors');
   for (const f of featherList) file(f.swardBbox ?? f.bbox, f, 'feathers');
   return {
+    raise: (item) => file(item.bbox, item, 'raised'),
     at: (e, n) => cells.get(key(Math.floor(e / SWARD_CELL_M), Math.floor(n / SWARD_CELL_M))),
   };
 }
@@ -735,6 +743,9 @@ uniform float uSwardMean;
 uniform sampler2D uDwell;
 uniform vec4 uDwellBox;
 #endif
+uniform int uHoldN;
+uniform vec4 uHoldA[${HOLD_MAX}];
+uniform vec2 uHoldB[${HOLD_MAX}];
 #ifdef YARD_DATED
 uniform sampler2D uDated;
 uniform vec4 uDatedBox;
@@ -870,6 +881,48 @@ const DWELLING_CUT = /* glsl */`
   }
 #endif
 `;
+
+/**
+ * T-4579: the floors of the buildings walked into. A yard's ground is draped on the field and drawn
+ * with a strong polygon offset, so where an enclosure's interior runs under a building (the
+ * Beaubien homestead's dooryard, 1835) it drew over the rooms' boards at grade. Each held
+ * building's footprint, as interior-entry.js cuts it out of the field (its parts' boxes, a few
+ * centimetres inside the walls), is left out of every yard surface while its rooms are held:
+ * `holdCut(cuts)`, up to HOLD_MAX boxes (centre, axis, half extents).
+ */
+const HOLD_CUT = /* glsl */`
+  for (int i = 0; i < ${HOLD_MAX}; i++) {
+    if (i >= uHoldN) break;
+    vec2 yardHd = vec2(vYardWorld.x, -vYardWorld.z) - uHoldA[i].xy;
+    vec2 yardHu = uHoldA[i].zw;
+    if (abs(dot(yardHd, yardHu)) < uHoldB[i].x && abs(dot(yardHd, vec2(-yardHu.y, yardHu.x))) < uHoldB[i].y) discard;
+  }
+`;
+/** The boxes of `cuts` ({ pts: four [e, n] corners in order }) as the shader's uniforms. */
+export function holdBoxes(cuts = [], hold = createHold()) {
+  let k = 0;
+  for (const c of cuts) {
+    if (k >= HOLD_MAX) break;
+    const p = c?.pts;
+    if (!Array.isArray(p) || p.length !== 4) continue;
+    const ue = p[1][0] - p[0][0], un = p[1][1] - p[0][1], w = Math.hypot(ue, un);
+    const d = Math.hypot(p[3][0] - p[0][0], p[3][1] - p[0][1]);
+    if (!(w > 0) || !(d > 0)) continue;
+    const ce = (p[0][0] + p[1][0] + p[2][0] + p[3][0]) / 4, cn = (p[0][1] + p[1][1] + p[2][1] + p[3][1]) / 4;
+    hold.uHoldA.value[k].set(ce, cn, ue / w, un / w);
+    hold.uHoldB.value[k].set(w / 2 + HOLD_GROW_M, d / 2 + HOLD_GROW_M);
+    k += 1;
+  }
+  hold.uHoldN.value = k;
+  return hold;
+}
+export function createHold() {
+  return {
+    uHoldN: { value: 0 },
+    uHoldA: { value: Array.from({ length: HOLD_MAX }, () => new THREE.Vector4()) },
+    uHoldB: { value: Array.from({ length: HOLD_MAX }, () => new THREE.Vector2()) },
+  };
+}
 
 /** The dwellings every record's ground states, as [e, n, half_x, half_y, axis_deg, p]. */
 export function dwellingsOf(records = []) {
@@ -1085,13 +1138,14 @@ export function datedMask(records = [], problems = []) {
 
 /** A yard surface's material on the shared tiles (T-2013, T-2090). Set before
  *  `confidence.patch()`, which chains whatever `onBeforeCompile` it finds. */
-function yardGround(mat, surface, tiles, dwell = null, dated = null) {
+function yardGround(mat, surface, tiles, dwell = null, dated = null, hold = null) {
   const tones = YARD_TONES[surface];
   if (dwell) mat.defines = { ...(mat.defines ?? {}), YARD_DWELLINGS: '' };
   if (dated) mat.defines = { ...(mat.defines ?? {}), YARD_DATED: '' };
   mat.onBeforeCompile = (shader) => {
     if (dwell) Object.assign(shader.uniforms, { uDwell: { value: dwell.texture }, uDwellBox: { value: dwell.box } });
     if (dated) Object.assign(shader.uniforms, dated.uniforms);
+    Object.assign(shader.uniforms, hold ?? createHold());
     Object.assign(shader.uniforms, {
       uGrit: { value: tiles.grit.texture },
       uGritM: { value: GRIT_TILE_M },
@@ -1104,6 +1158,7 @@ function yardGround(mat, surface, tiles, dwell = null, dated = null) {
       '#include <begin_vertex>',
       '#include <begin_vertex>\n  vYardWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;\n  vYardUv = uv;');
     shader.fragmentShader = `${YARD_HEAD}\n${shader.fragmentShader}`
+      .replace('#include <clipping_planes_fragment>', `${HOLD_CUT}\n#include <clipping_planes_fragment>`)
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${DWELLING_CUT}\n${DATED_CUT}`)
       .replace('#include <map_fragment>', YARD_FRAGMENT[surface])
       .replace('#include <normal_fragment_maps>', YARD_NORMAL);
@@ -1318,6 +1373,7 @@ function rectRing(frame, u0, u1, v0, v1) {
  */
 export async function createFencedGround({
   records = [], terrain, confidence = null, problems = [], prebuilt = null, recordHashes = null, supportRegions = [],
+  checkpoint = null,
 } = {}) {
   const group = new THREE.Group();
   group.name = 'yard-ground';
@@ -1332,6 +1388,7 @@ export async function createFencedGround({
     drawnBaseHeightAt: () => null,
     groundLiftAt: () => 0,
     setDate: () => 0,
+    holdCut: () => 0,
     staticSupport: { regions: 0, triangles: 0, bytes: 0, disposed: false },
     dispose: () => {},
     /** T-2711: whether the surfaces came prebuilt, and if not, why not. */
@@ -1438,6 +1495,8 @@ export async function createFencedGround({
       res.asked++;
       if (want) res.suppressed++;
       if (got !== want) { res.differ++; if (res.first.length < 5) res.first.push({ e, n, got, want }); }
+      const surface = out.treatmentAt(e, n), scan = treatment(out.interiors, e, n);
+      if (surface !== scan) { res.differ++; if (res.first.length < 5) res.first.push({ e, n, surface, scan }); }
     }
     return res;
   };
@@ -1463,14 +1522,18 @@ export async function createFencedGround({
   }
   /** Which treatment covers this point, or null — so a gate can ask "is the
    *  ground here a working yard" rather than "is something drawn here". */
-  out.treatmentAt = (e, n) => {
-    for (const i of out.interiors) {
+  // T-4325: every walking foot asks this. The sward grid already keeps
+  // every yard touching the cell, in the same order as the full scan.
+  const empty = [];
+  out.treatmentAt = (e, n) => treatment(swardCells.at(e, n)?.interiors ?? empty, e, n);
+  function treatment(interiors, e, n) {
+    for (const i of interiors) {
       const b = i.bbox;
       if (e < b.minE || e > b.maxE || n < b.minN || n > b.maxN) continue;
       if (pointInPolygon(i.pts, e, n)) return i.treatment;
     }
     return null;
-  };
+  }
 
   /** T-3491 (the owner: "their feet are sinked"): how far the drawn ground here stands above the heightfield: a yard's
    *  laid earth or a worn trail is draped a couple of centimetres up (LIFT_M,
@@ -1492,14 +1555,15 @@ export async function createFencedGround({
 
   const buffers = new Map();
   const bufFor = (surface) => {
-    if (!buffers.has(surface)) buffers.set(surface, { pos: [], uv: [], col: [], conf: [] });
+    if (!buffers.has(surface)) buffers.set(surface, {
+      pos: new FloatPages(), uv: new FloatPages(), col: new FloatPages(), conf: new FloatPages(),
+    });
     return buffers.get(surface);
   };
 
   // T-3504: the beds and walks laid above the yard's base, so a figure stands on them too
   // (groundLiftAt). Prebuilt, only the authored ones are known here (the generated are the build's).
-  const raised = [];
-  const raise = (ring, lift) => { if (ring?.length >= 3) raised.push({ pts: ring, bbox: bboxOf(ring), lift }); };
+  const raise = (ring, lift) => { if (ring?.length >= 3) swardCells.raise({ pts: ring, bbox: bboxOf(ring), lift }); };
   if (replay) {
     for (const interior of out.interiors) {
       const spec = TREATMENTS[interior.treatment];
@@ -1510,7 +1574,7 @@ export async function createFencedGround({
   out.groundLiftAt = (e, n) => {
     let lift = out.treatmentAt(e, n) ? LIFT_M.base : 0;
     if (lift < TRAIL_LIFT_M && out.trailCover(e, n) > 0) lift = TRAIL_LIFT_M;
-    for (const r of raised) {
+    for (const r of swardCells.at(e, n)?.raised ?? empty) {
       const b = r.bbox;
       if (r.lift <= lift || e < b.minE || e > b.maxE || n < b.minN || n > b.maxN) continue;
       if (pointInPolygon(r.pts, e, n)) lift = r.lift;
@@ -1521,6 +1585,8 @@ export async function createFencedGround({
   // Prebuilt, nothing is laid here: the file's census is the build's.
   if (replay) Object.assign(out.census, structuredClone(replay.index.census));
   for (const interior of replay ? [] : out.interiors) {
+    const pause = checkpoint?.();
+    if (pause) await pause;
     const spec = TREATMENTS[interior.treatment];
     const pts = interior.pts;
     const b = interior.bbox;
@@ -1662,6 +1728,8 @@ export async function createFencedGround({
   if (!replay && trailList.length) {
     out.census.trails = { trails: 0, metres: 0, quads: 0 };
     for (const trail of trailList) {
+      const pause = checkpoint?.();
+      if (pause) await pause;
       const spec = TREATMENTS[trail.treatment];
       out.census.trails.quads += layTrail(bufFor(spec.base), trail, terrain, spec);
       out.census.trails.trails += 1;
@@ -1688,6 +1756,9 @@ export async function createFencedGround({
   }
   out.census.dated = dated ? { pieces: dated.count, windows: dated.windows.length, width: dated.width, height: dated.height } : null;
   out.datedCut = dated;
+  // T-4579: the held interiors' footprints, left out of every surface (one set of uniforms shared)
+  const hold = createHold();
+  out.holdCut = (cuts) => holdBoxes(cuts, hold).uHoldN.value;
   /** Draw the dated ground for `date` ('YYYY-MM-DD'): returns how many windows are away. */
   out.setDate = (date) => {
     if (!dated) return 0;
@@ -1701,17 +1772,15 @@ export async function createFencedGround({
     if (!buf.pos.length) continue;
     const geo = new THREE.BufferGeometry();
     geo.name = `yard-${surface}`;
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(buf.pos, 3));
-    geo.setAttribute('uv', new THREE.Float32BufferAttribute(buf.uv, 2));
+    geo.setAttribute('position', new THREE.BufferAttribute(buf.pos.take(), 3));
+    geo.setAttribute('uv', new THREE.BufferAttribute(buf.uv.take(), 2));
     // itemSize 4: three.js reads the fourth component as vertex alpha, which is
     // what carries the fringe out into the sward without a seam.
-    geo.setAttribute('color', new THREE.Float32BufferAttribute(buf.col, 4));
-    geo.setAttribute('_confidence', new THREE.Float32BufferAttribute(buf.conf, 1));
-    // Scratch from here (T-2063): the geometry holds the Float32 copy.
-    buf.pos = buf.uv = buf.col = buf.conf = null;
+    geo.setAttribute('color', new THREE.BufferAttribute(buf.col.take(), 4));
+    geo.setAttribute('_confidence', new THREE.BufferAttribute(buf.conf.take(), 1));
     geo.computeVertexNormals();
     geo.computeBoundingSphere();
-    const { mat, map } = surfaceMaterial(surface, tiles, confidence, dwell, dated);
+    const { mat, map } = surfaceMaterial(surface, tiles, confidence, dwell, dated, hold);
     laid.push({ surface, geo, mat, map, mesh: spatialBatchAsync(geo, mat) });
   }
   if (replay) {
@@ -1719,7 +1788,7 @@ export async function createFencedGround({
     // batches the page's own (byte-equal: prebuild_layers.mjs --layer yards).
     for (const s of replay.index.surfaces) {
       const surface = s.name.replace(/^yard-/, '');
-      const { mat, map } = surfaceMaterial(surface, tiles, confidence, dwell, dated);
+      const { mat, map } = surfaceMaterial(surface, tiles, confidence, dwell, dated, hold);
       laid.push({ surface, geo: null, mat, map, mesh: batchPieces(prebuiltPieces(s, replay.bin), mat) });
     }
     Object.assign(out.prebuilt, { used: true, why: null, build: replay.index.build, bytes: replay.index.bytes,
@@ -1881,7 +1950,7 @@ function prebuiltPieces(surface, bin) {
 /** One surface's material: the shared tiles, the bed's drills, the confidence
  *  patch and this layer's own program. The same whether the surface was laid
  *  here or came prebuilt (T-2711). */
-function surfaceMaterial(surface, tiles, confidence, dwell = null, dated = null) {
+function surfaceMaterial(surface, tiles, confidence, dwell = null, dated = null, hold = null) {
   // Every surface draws the shared tiles (T-2013, T-2090); only the bed keeps
   // a canvas, for its drills.
   const map = surface === 'garden_bed' ? bedTexture() : null;
@@ -1902,7 +1971,7 @@ function surfaceMaterial(surface, tiles, confidence, dwell = null, dated = null)
     polygonOffsetUnits: -32,
   });
   mat.name = `yard-${surface}`;
-  yardGround(mat, surface, tiles, dwell, dated);
+  yardGround(mat, surface, tiles, dwell, dated, hold);
   // T-4161: bare yard earth holds standing water in the rain (rain-wet.js); green does not.
   if (surface !== 'dooryard_green') puddleGround(mat);
   confidence?.patch(mat);

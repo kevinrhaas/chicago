@@ -1,8 +1,10 @@
+import { bias } from './paving-depth-1933.js';
 import {prairieVerges} from './prairie-verges-1933.js';
 import { smoothRuns } from './smooth-normals.js';
 // Only the July fair. Registered 1904 drawing frames supply three surviving
 // house cores. Reserve their approaches in fair_mainland_1933.py as well.
 import * as THREE from 'three';
+import {nearRange} from './reach-1933.js';
 import {applyFairFinish} from './fair-materials-1933.js';
 import {paveLinks} from './prairie-links-1933.js';
 import {houseFrame} from './prairie-frame-1933.js';
@@ -67,11 +69,14 @@ export async function prairie1933(doc,ground,confidence,detail) {
     g.computeVertexNormals();
     smoothRuns(g,[[0,xyz.length/3,32]]); // T-4447: the cars shade round
     const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.84});
+    // The parking surface covers the edge of the rail yard cinders.
+    if(id==='prairie_1729') Object.assign(mat,bias(-.2));
     applyFairFinish(g,mat,id);
     confidence?.patch(mat);
     const mesh=new THREE.Mesh(g,mat);
     mesh.name='context:fair:'+id;
     mesh.castShadow=mesh.receiveShadow=true;
+    if(id==='prairie_1729') nearRange(mesh,light?800:1500);   // T-4609: 59 modelled cars, a pixel tall past this
     pieces.push({mesh,record:{id,label,note,source_ids,confidence:'reconstructed'}});
     xyz.length=rgb.length=0;
   }

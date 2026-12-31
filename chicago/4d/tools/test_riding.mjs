@@ -313,7 +313,7 @@ for (const y of [...YEARS, ...STAGE_YEARS]) for (const tk of tacksOf(y)) {
             m.getVertexPosition(i, p).applyMatrix4(m.matrixWorld).applyMatrix4(back);
             const qq = p.clone().sub(new THREE.Vector3(0, S.axis_y_m, 0));
             if (H) habitVertex(sheet, r.fromBufferAttribute(pos, i).applyMatrix4(H.rest.matrix), qq, habitL, H.lift);
-            if (draped) drapePoint(qq, env, { seatHalfDeg: S.seat_half_angle_deg, over: H ? zone : null }); else pressPoint(qq, env, zone);
+            if (draped) drapePoint(qq, env, { seatHalfDeg: S.seat_half_angle_deg, over: H ? zone : null, seat: zone.seat }); else pressPoint(qq, env, zone);
             P.push(qq);
             leg.push(!!legsRest && r.fromBufferAttribute(pos, i).applyMatrix4(legsRest.matrix).y < -.15);
           }
@@ -360,7 +360,7 @@ for (const y of [...YEARS, ...STAGE_YEARS]) for (const tk of tacksOf(y)) {
             if (out > .01) { bare++; worstBare = Math.max(worstBare, out); }
           }
           // The habit lies over the saddle cloth and flaps (rider-drape.js `over`), as the shader lays it.
-          if (draped && drapePoint(q, env, { seatHalfDeg: S.seat_half_angle_deg, over: H ? zone : null })) {
+          if (draped && drapePoint(q, env, { seatHalfDeg: S.seat_half_angle_deg, over: H ? zone : null, seat: zone.seat })) {
             laid++;
             // ...and so is never under the saddle cloth's outside, where it came through in patches.
             if (H) { const s = q.dot(env.dir), x = q.dot(env.side), yy = q.dot(env.up), a = Math.abs(Math.atan2(x, yy)) / Math.PI * 180;
@@ -434,12 +434,25 @@ ok(Math.abs(wide.bearing - R.turn_gallop_deg_s) < 1e-9 && R.turn_gallop_deg_s < 
 let fromGallop = 0;
 for (; s.speed > 0 && fromGallop < 100; fromGallop++) s = riding.rein(s, { forward: 0, turn: 0, gear: 3 }, .1, R);
 ok(fromGallop <= 40, `let go at a gallop: pulled up in ${(fromGallop / 10).toFixed(1)} s`);
+// Kevin, 2026-12-25 ("5x the current top speed", "keep it about the same throttle"): flat out, past the gallop
+{
+  let f = { speed: R.gallop_m_s, bearing: 0 }, t = 0, m = 0;
+  const top = riding.flatOut(R), pull = R.accel_m_s2 * (R.accel_fast_share ?? 1);
+  ok(top === 5 * R.gallop_m_s, 'five times the gallop');
+  for (; f.speed < top - 1e-9 && t < 120; t += .1) f = riding.rein(f, { forward: 1, turn: 0, gear: 4 }, .1, R);
+  ok(Math.abs(t - (top - R.gallop_m_s) / pull) < .3, `gathered no quicker than the gallop (${t.toFixed(0)} s from it)`);
+  const lean = riding.rein(f, { forward: 1, turn: 1, gear: 4 }, 1, R).bearing;
+  ok(lean > 3 && lean < R.turn_gallop_deg_s, 'and turned wider still');
+  for (t = 0; f.speed > 0 && t < 60; t += .1) { f = riding.rein(f, { forward: 0, turn: 0, gear: 4 }, .1, R); m += f.speed * .1; }
+  ok(t < 12 && m < 170, `let go flat out: pulled up in ${t.toFixed(1)} s and ${m.toFixed(0)} m`);
+}
 // The urging: Shift (or the stick right up) held climbs a pace a second; let go, it keeps the pace.
 let u = { gear: 0 };
 const urge = (urge, now, forward = 1) => (u = riding.urgeStep(u, { forward, urge, now }, R)).gear;
-ok(urge(false, 0) === 0 && urge(true, .1) === 1 && urge(true, .5) === 1 && urge(true, 1.1) === 2 && urge(true, 2.1) === 3 && urge(true, 5) === 3,
-  'held, Shift steps walk, trot at once, canter a second later, gallop the next, and no further');
+ok(urge(false, 0) === 0 && urge(true, .1) === 1 && urge(true, .5) === 1 && urge(true, 1.1) === 2 && urge(true, 2.1) === 3 && urge(true, 2.6) === 3,
+  'held, Shift steps walk, trot at once, canter a second later, gallop the next');
 ok(urge(false, 5.1) === 3 && urge(false, 9) === 3, 'let go of Shift: it keeps its gallop');
+ok(urge(true, 9.02) === 4 && urge(true, 30) === 4 && urge(false, 31) === 4, 'pressed on past the gallop: flat out, and no further');
 ok(urge(false, 9.1, 0) === 0 && urge(false, 9.2) === 0, 'let go of the reins: it stops, and walks on again');
 ok(urge(true, 10) === 1 && urge(false, 10.1) === 1 && urge(true, 10.2) === 2, 'a fresh press steps up at once');
 ok(Math.abs(riding.leanAt(config.fit, 3) - config.fit.lean_gallop_rad) < 1e-12 && Math.abs(riding.leanAt(config.fit, 1.5) - (config.fit.lean_trot_rad + config.fit.lean_canter_rad) / 2) < 1e-12,
@@ -463,6 +476,8 @@ const nearSide = riding.dismountSpot({ e: 0, n: 0, bearing: 0 }, wall);
 ok(nearSide.e < -1 && Math.abs(nearSide.n) < .5, 'getting down: the near side');
 const offSide = riding.dismountSpot({ e: 0, n: 0, bearing: 180 }, (e, n) => wall(e, n) && !(e < -0.5 && e > -3));
 ok(offSide.e < -1 === false && Math.abs(offSide.n) < .5, 'getting down: the off side when the near side is not clear');
+const farShore = riding.dismountSpot({ e: 0, n: 0, bearing: 0 }, (e) => e > 300);
+ok(farShore && farShore.e > 300 && Math.hypot(farShore.e, farShore.n) < 330, 'getting down with nothing standable about: the nearest ground there is, however far');
 
 // --- T-4118 (Kevin, 2026-12-09: "On that drive camera don't forget horses"): V in the saddle steps the
 // same views as a drive (drive-view.js): from behind the horse first (its own view, as before), the

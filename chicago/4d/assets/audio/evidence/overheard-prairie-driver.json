@@ -1,0 +1,24 @@
+{
+  "creator": "Chicago 4D",
+  "source_url": "https://github.com/kevinrhaas/chicago-tickets/blob/main/T-4750-4999/T-4805-audition-voxcpm2-supplemental-character-voices-a.md",
+  "license": "Project-authorized synthetic speech",
+  "license_url": "https://github.com/kevinrhaas/chicago-tickets/blob/main/T-4750-4999/T-4805-audition-voxcpm2-supplemental-character-voices-a.md#owner-authorization-and-mac-handoff--2026-12-29",
+  "description": "Original fictional adult, designed from text without a voice reference. Use authorized for Chicago 4D. Engine and weights under Apache-2.0. Full generation record in T-4805.",
+  "date": "2026-12-29",
+  "script": "Shall I bring the carriage round to the front?",
+  "settings": {
+    "text": "(Older man, reserved and polished, unhurried, natural American English, clean studio recording)Shall I bring the carriage round to the front?",
+    "reference_wav_path": null,
+    "cfg_value": 2.0,
+    "inference_timesteps": 10,
+    "min_len": 2,
+    "max_len": 150,
+    "retry_badcase": false,
+    "normalize": false,
+    "denoise": false
+  },
+  "seed": 480640,
+  "source_sha256": "5e5d565e2641306c5258654cbafef1aa3fede51037113f6d84a3faca7c8f1682",
+  "gain_db": -3.9299999999999997,
+  "file_sha256": "eec4f6b7c4692eb02db3077bc73fc5fdd53141b1d99b1ad401b2bb2cbd5084c4"
+}

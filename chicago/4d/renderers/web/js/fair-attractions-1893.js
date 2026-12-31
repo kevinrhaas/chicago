@@ -378,18 +378,47 @@ function chairOffice(g, f, light) {
   for (let i = 0; i < count; i++) drawRollingChair(g, -W / 2 + .7 + i * (W - 1.4) / Math.max(1, count - 1), D / 2 + 2.2, light);
 }
 
-/** One rolling chair parked facing +z at (x, z): wicker seat and back on two large wheels and a small
- *  one, a push bar behind (T-4427; T-4431's stations park the same chair). */
+/** T-4684. One parked wicker chair facing +z. Keep the axle and pusher's grip on
+ *  the same centres as a chair going out on hire (rolling-chairs-1893.js).
+ *  The frame is shorter here to keep the standing ranks off the pier stair. */
 export function drawRollingChair(g, x, z, light) {
-  const cane = '#b8955c', wheel = '#2d2b29';
-  g.box([x, .62, z], [.62, .1, .66], cane);
-  g.box([x, 1.0, z - .3], [.62, .75, .08], cane);
-  for (const s of [-1, 1]) {
-    g.box([x + s * .31, .8, z], [.06, .35, .6], cane);
-    g.rod([x + s * .38, .38, z - .08], [x + s * .4, .38, z - .08], .38, .38, wheel, light ? 8 : 12, false);
+  const cane = '#b8955c', wheel = '#2d2b29', iron = '#665949', axle = z - .08;
+  const rod = (a, b, r, color) => g.rod(a, b, r, r, color, 5, false);
+  g.box([x, .47, z], [.59, .1, .62], cane);
+  g.box([x, .536, z], [.54, .032, .57], '#784c38');
+  g.box([x, .356, z], [.54, .156, .54], '#906a3f');
+  if (!light) for (let i = -4; i <= 4; i++) {
+    rod([x + i * .057, .284, z + .271], [x + i * .057, .426, z + .271], .008, cane);
   }
-  g.rod([x, .14, z + .42], [x + .01, .14, z + .42], .14, .14, wheel, 8, false);
-  g.rod([x - .3, 1.05, z - .55], [x + .3, 1.05, z - .55], .02, .02, '#4a3a2a', 4);
+  g.box([x, .801, z - .278], [.54, .52, .06], '#855740');
+  g.box([x, .232, z + .432], [.48, .035, .25], cane);
+  rod([x - .39, .33, axle], [x + .39, .33, axle], .017, iron);
+  rod([x - .28, 1, axle - .42], [x + .28, 1, axle - .42], .023, '#4a3a2a');
+  rod([x - .3, 1.063, z - .3], [x + .3, 1.063, z - .3], .023, cane);
+  for (const s of [-1, 1]) {
+    const side = x + s * .296, hub = x + s * .37;
+    rod([side, .43, z - .3], [side, 1.07, z - .3], .024, cane);
+    rod([side, .741, z - .3], [side, .741, z + .267], .024, cane);
+    rod([side, .741, z + .267], [side, .44, z + .267], .023, cane);
+    rod([side, .44, z + .267], [x + s * .22, .232, z + .41], .016, iron);
+    rod([side, .45, axle], [side, .33, axle], .02, iron);
+    const grip = x + s * .241;
+    rod([grip, .67, z - .3], [grip, 1, axle - .42], .015, iron);
+    if (!light) for (let i = -2; i <= 2; i++) {
+      rod([side, .52, z + .102 * i], [side, .74, z + .102 * i], .011, cane);
+    }
+    const segments = light ? 10 : 16;
+    const rim = k => [hub, .33 - .316 * Math.cos(2 * Math.PI * k / segments),
+      axle + .316 * Math.sin(2 * Math.PI * k / segments)];
+    for (let k = 0; k < segments; k++) {
+      rod(rim(k), rim(k + 1), .016, wheel);
+      rod([hub, .33, axle], rim(k), .005, iron);
+    }
+    g.rod([hub - .03, .33, axle], [hub + .03, .33, axle], .032, .032, iron, 8);
+    const caster = x + s * .16;
+    g.rod([caster - .014, .102, z + .42], [caster + .014, .102, z + .42], .102, .102, wheel, 8);
+    rod([caster, .102, z + .42], [caster, .229, z + .372], .016, iron);
+  }
 }
 
 const DRAW = { eiffel_model: eiffel, siam_pavilion: siam, squatters_hut: squattersHut, ferris_power_house: powerHouse, rolling_chair_office: chairOffice };

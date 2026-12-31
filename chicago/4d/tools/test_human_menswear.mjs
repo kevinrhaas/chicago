@@ -137,6 +137,18 @@ ok([...tie.geometry.index.array].every((i) => i < n0), 'the tie draws only its o
   const s3 = r3.children.find((o) => o.name === 'k_lapel_silk_lod0');
   ok([...t3.geometry.index.array].every((i) => i < offs[2]) && [...s3.geometry.index.array].every((i) => i >= offs[2]), 'the knot stays with the tie, only the laid silk goes');
   ok(t3.geometry.index.count === t0.index.count + knot.index.count, 'the tie keeps its own and its knot\'s triangles');
+  // T-4390: a coat's hip buttons are sewn into the tie's mesh before its knot. They go with the coat's
+  // silk, or a dark tie shows as two black dots on the back of a waiter's white coat.
+  const r4 = new THREE.Group(), t4 = skinned(t0.clone(), 'k_four_in_hand_tie_lod0'); r4.add(t4);
+  M.markTies(r4);
+  const button = new THREE.SphereGeometry(0.008, 6, 4).translate(0.045, 0, -0.2), b = new THREE.BufferGeometry(), four = [t0, button, knot, lap], at4 = [];
+  let k4 = 0; for (const q of four) { at4.push(k4); k4 += q.attributes.position.count; }
+  for (const k of ['position', 'normal', 'uv']) b.setAttribute(k, new THREE.Float32BufferAttribute(four.flatMap((q) => [...q.attributes[k].array]), four[0].attributes[k].itemSize));
+  b.setIndex(four.flatMap((q, j) => [...q.index.array].map((i) => i + at4[j])));
+  t4.geometry = skinned(b, 'z').geometry; t4.geometry.userData.chicagoLaidFrom = at4[3]; t4.userData.chicagoCoatButtons = [[0.045, 0, -0.2, 0.027]];
+  M.splitLapelSilk(r4);
+  const s4 = r4.children.find((o) => o.name === 'k_lapel_silk_lod0');
+  ok(s4.geometry.index.count === button.index.count + lap.index.count && t4.geometry.index.count === t0.index.count + knot.index.count, 'the hip buttons go with the coat\'s silk, the knot stays with the tie');
 }
 const skirtsGeo = new THREE.CylinderGeometry(0.2, 0.26, 0.6, 24, 7, true);
 const skirts = skinned(skirtsGeo, 'g_frock_coat_skirts_lod0'); skirts.material.name = 'garment_outer__frock_coat_black';

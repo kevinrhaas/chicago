@@ -6,8 +6,17 @@ export function rigidHookChain(key, depth = 0) {
     || key.length === 3 && TAGS.has(key[1]) && rigidHookChain(key[0], depth + 1));
 }
 const hooks = m => [m.onBeforeCompile, m.onBeforeRender, m.customProgramCacheKey];
-const sameHooks = (m, captured) => hooks(m).every((fn, i) => fn === captured[i]);
-const plain = m => m && Object.entries(m.defines ?? {}).every(([k,v]) => ['STANDARD','PHYSICAL'].includes(k) && v === '')
+// Both the eye and sun visit hundreds of batches a frame. Check live values
+// against the original captures without rebuilding arrays or strings per pass.
+const sameHooks = (m, captured) => m.onBeforeCompile === captured[0]
+  && m.onBeforeRender === captured[1] && m.customProgramCacheKey === captured[2];
+function plainDefines(defines) {
+  for (const k in defines) {
+    if (Object.hasOwn(defines, k) && ((k !== 'STANDARD' && k !== 'PHYSICAL') || defines[k] !== '')) return false;
+  }
+  return true;
+}
+const plain = m => m && plainDefines(m.defines)
   && !m.transparent && m.opacity === 1 && !m.transmission
   && !m.displacementMap && !m.wireframe && !m.alphaTest && !m.alphaHash && !m.alphaMap
   && !m.polygonOffset && !m.stencilWrite && !m.clippingPlanes?.length;
@@ -16,10 +25,48 @@ export function rigidBoundsMaterial(m, captured) {
     || m?.constructor === THREE.MeshPhysicalMaterial && m.type === 'MeshPhysicalMaterial')
     && plain(m) && rigidHookChain(captured);
 }
-const finiteMatrix = m => m?.isMatrix4 && m.elements.every(Number.isFinite);
+function finiteMatrix(m) {
+  if (!m?.isMatrix4 || m.elements?.length !== 16) return false;
+  for (let i = 0; i < 16; i++) if (!Number.isFinite(m.elements[i])) return false;
+  return true;
+}
 const affine = m => finiteMatrix(m) && m.elements[3] === 0 && m.elements[7] === 0
   && m.elements[11] === 0 && m.elements[15] === 1 && m.determinant() !== 0;
-const finiteBox = b => b && !b.isEmpty() && [b.min.x,b.min.y,b.min.z,b.max.x,b.max.y,b.max.z].every(Number.isFinite);
+const finitePoint = p => Number.isFinite(p.x) && Number.isFinite(p.y) && Number.isFinite(p.z);
+const finiteBox = b => b && !b.isEmpty() && finitePoint(b.min) && finitePoint(b.max);
+// For a checked affine matrix w is exactly 1. Take each output axis at
+// its two extreme corners in the same arithmetic order as Vector3.applyMatrix4.
+// This avoids transforming all eight corners for every piece in both passes.
+function extreme(a, b, e, row) {
+  const x = e[row], y = e[row + 4], z = e[row + 8];
+  return x * (x < 0 ? b.x : a.x) + y * (y < 0 ? b.y : a.y)
+    + z * (z < 0 ? b.z : a.z) + e[row + 12];
+}
+function transformBox(box, matrix) {
+  const { min, max } = box, e = matrix.elements;
+  const x = extreme(min, max, e, 0), y = extreme(min, max, e, 1), z = extreme(min, max, e, 2);
+  max.set(extreme(max, min, e, 0), extreme(max, min, e, 1), extreme(max, min, e, 2));
+  min.set(x, y, z);
+}
+function planeScale(frustum) {
+  let magnitude = 1;
+  for (const p of frustum.planes) {
+    if (!finitePoint(p.normal) || !Number.isFinite(p.constant)) return NaN;
+    magnitude = Math.max(magnitude, Math.abs(p.constant));
+  }
+  return magnitude;
+}
+function hasMorphs(attributes) {
+  for (const k in attributes) {
+    if (!Object.hasOwn(attributes, k)) continue;
+    const a = attributes[k];
+    if (!Array.isArray(a) || a.length) return true;
+  }
+  return false;
+}
+const format = a => a && { itemSize: a.itemSize, normalized: a.normalized, gpuType: a.gpuType, count: a.count };
+const sameFormat = (a, f) => !a ? !f : a.itemSize === f.itemSize && a.normalized === f.normalized
+  && a.gpuType === f.gpuType && a.count === f.count;
 
 const DIRECTIONAL_SHADOW_CLASS = new THREE.DirectionalLight().shadow.constructor;
 const STOCK_SHADOW = [THREE.ShaderChunk.shadowmap_vertex, THREE.ShaderChunk.shadowmap_pars_fragment];
@@ -47,7 +94,8 @@ function shadowViewFrame(out, renderer, camera, shadowCamera, descriptor, batch)
         || STOCK_SHADOW[1] !== THREE.ShaderChunk.shadowmap_pars_fragment) return null;
     const shadow = light.shadow, c = shadowCamera, w = shadow.mapSize.x, h = shadow.mapSize.y;
     const width = c.right - c.left, height = c.top - c.bottom, span = c.far - c.near;
-    if (![w,h,width,height,span,c.near,shadow.bias,shadow.normalBias].every(Number.isFinite)
+    if (!Number.isFinite(w) || !Number.isFinite(h) || !Number.isFinite(width) || !Number.isFinite(height)
+        || !Number.isFinite(span) || !Number.isFinite(c.near) || !Number.isFinite(shadow.bias) || !Number.isFinite(shadow.normalBias)
         || !Number.isInteger(w) || w < 1 || w !== h || map.width !== w || map.height !== h
         || depth.image?.width !== w || depth.image?.height !== h
         || width <= 0 || width !== height || span <= 0 || c.near <= 0 || shadow.radius !== 1
@@ -71,7 +119,7 @@ function shadowViewFrame(out, renderer, camera, shadowCamera, descriptor, batch)
       + Math.abs(shadow.bias)*span + 2**-23*span;
     out.clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
     out.frustum.setFromProjectionMatrix(out.clip,camera.coordinateSystem,false);
-    if (!Number.isFinite(out.margin) || out.frustum.planes.some(p=>![...p.normal.toArray(),p.constant].every(Number.isFinite))) return null;
+    if (!Number.isFinite(out.margin) || !Number.isFinite(planeScale(out.frustum))) return null;
     out.camera = shadowCamera; return out;
   } catch { return null; }
 }
@@ -95,7 +143,6 @@ export function installFrustumBoxCull(batch, trustedSource, depthMaterial, accep
   const positionVersion = position?.version, indexVersion = index?.version;
   const positionArray = position?.array, indexArray = index?.array;
   const positionArrayType = positionArray?.constructor, indexArrayType = indexArray?.constructor;
-  const format = a => a ? [a.itemSize, a.normalized, a.gpuType, a.count].join(':') : null;
   const positionFormat = format(position), indexFormat = format(index);
   const frustum = new THREE.Frustum(), clip = new THREE.Matrix4(), instance = new THREE.Matrix4();
   const box = new THREE.Box3(), keep = [], range = {};
@@ -103,23 +150,25 @@ export function installFrustumBoxCull(batch, trustedSource, depthMaterial, accep
   const shadowScratch = { identity: new THREE.Matrix4(), clip: new THREE.Matrix4(), expected: new THREE.Matrix4(),
     frustum: new THREE.Frustum(), ray: new THREE.Vector3(), margin: 0, camera: null };
   function cullPrepared(camera, drawnGeometry, material) {
+    const n = batch._multiDrawCount;
+    if (!Number.isInteger(n) || n < 1) return 0;
     if (this !== batch || !renderHook || batch.onBeforeRender !== renderHook || batch.onBeforeShadow !== shadowHook || batch.material !== source || drawnGeometry !== geometry || batch.geometry !== geometry
         || batch.perObjectFrustumCulled !== true || !plain(source) || source.type !== sourceType || source.constructor !== sourceClass
         || !(sameHooks(source, sourceHooks) || acceptsSeason?.(source, sourceHooks))
         || !(material === source || material === depthMaterial && material.type === depthType && material.constructor === depthClass && sameHooks(material, depthHooks) && plain(material))
-        || geometry.getAttribute('position') !== position || position?.version !== positionVersion || position?.array !== positionArray || positionArray?.constructor !== positionArrayType || format(position) !== positionFormat
-        || geometry.getIndex() !== index || index?.version !== indexVersion || index?.array !== indexArray || indexArray?.constructor !== indexArrayType || format(index) !== indexFormat
-        || Object.values(geometry.morphAttributes ?? {}).some(a => !Array.isArray(a) || a.length)
-        || camera?.isArrayCamera || ![THREE.WebGLCoordinateSystem, THREE.WebGPUCoordinateSystem].includes(camera?.coordinateSystem)
+        || geometry.getAttribute('position') !== position || position?.version !== positionVersion || position?.array !== positionArray || positionArray?.constructor !== positionArrayType || !sameFormat(position, positionFormat)
+        || geometry.getIndex() !== index || index?.version !== indexVersion || index?.array !== indexArray || indexArray?.constructor !== indexArrayType || !sameFormat(index, indexFormat)
+        || hasMorphs(geometry.morphAttributes)
+        || camera?.isArrayCamera || (camera?.coordinateSystem !== THREE.WebGLCoordinateSystem && camera?.coordinateSystem !== THREE.WebGPUCoordinateSystem)
         || typeof camera.reversedDepth !== 'boolean' || !finiteMatrix(camera.projectionMatrix) || !finiteMatrix(camera.matrixWorldInverse)
         || !affine(batch.matrixWorld)) return 0;
-    const n = batch._multiDrawCount, starts = batch._multiDrawStarts, counts = batch._multiDrawCounts;
+    const starts = batch._multiDrawStarts, counts = batch._multiDrawCounts;
     const indirect = batch._indirectTexture?.image?.data, bpe = index ? index.array?.BYTES_PER_ELEMENT : 1;
-    if (!Number.isInteger(n) || n < 1 || !bpe || !indirect || n > Math.min(starts.length, counts.length, indirect.length)) return 0;
+    if (!bpe || !indirect || n > Math.min(starts.length, counts.length, indirect.length)) return 0;
     clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(batch.matrixWorld);
     frustum.setFromProjectionMatrix(clip, camera.coordinateSystem, camera.reversedDepth);
-    if (frustum.planes.some(p => ![...p.normal.toArray(), p.constant].every(Number.isFinite))) return 0;
-    const planeMagnitude = Math.max(1, ...frustum.planes.map(p => Math.abs(p.constant)));
+    const planeMagnitude = planeScale(frustum);
+    if (!Number.isFinite(planeMagnitude)) return 0;
     let rejected = 0, shadowRejected = 0;
     for (let k = 0; k < n; k++) {
       keep[k] = true;
@@ -131,7 +180,7 @@ export function installFrustumBoxCull(batch, trustedSource, depthMaterial, accep
         if (!batch.getBoundingBoxAt(geometryId, box) || !finiteBox(box)) continue;
         batch.getMatrixAt(id, instance);
         if (!affine(instance)) continue;
-        box.applyMatrix4(instance);
+        transformBox(box, instance);
         if (!finiteBox(box)) continue;
         // Expand a numerical fringe rather than reject grazing stored vertices.
         const magnitude = Math.max(planeMagnitude, Math.abs(box.min.x), Math.abs(box.min.y), Math.abs(box.min.z),

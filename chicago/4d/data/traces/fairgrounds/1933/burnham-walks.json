@@ -1399,6 +1399,26 @@
           -2293.42
         ],
         [
+          1956.5,
+          -2288.0
+        ],
+        [
+          1959.6,
+          -2283.3
+        ],
+        [
+          1965.0,
+          -2281.3
+        ],
+        [
+          1970.4,
+          -2283.2
+        ],
+        [
+          1974.3,
+          -2286.4
+        ],
+        [
           2022.96,
           -2283.1
         ],
@@ -2605,6 +2625,22 @@
           -2500.02
         ],
         [
+          2395.2,
+          -2526.0
+        ],
+        [
+          2393.0,
+          -2534.0
+        ],
+        [
+          2393.0,
+          -2546.0
+        ],
+        [
+          2396.4,
+          -2555.0
+        ],
+        [
           2398.32,
           -2609.81
         ]
@@ -2805,9 +2841,90 @@
           -2147.49
         ]
       ]
+    },
+    {
+      "name": "Soldier Field southbound boarding apron",
+      "kind": "promenade",
+      "polygon": [
+        [
+          1876.83,
+          -2575.35
+        ],
+        [
+          1874.35,
+          -2575.42
+        ],
+        [
+          1872.85,
+          -2575.46
+        ],
+        [
+          1873.5,
+          -2599.5
+        ],
+        [
+          1873.61,
+          -2600.0
+        ],
+        [
+          1873.91,
+          -2600.48
+        ],
+        [
+          1874.41,
+          -2600.83
+        ],
+        [
+          1875.04,
+          -2600.96
+        ],
+        [
+          1877.52,
+          -2600.89
+        ]
+      ]
+    },
+    {
+      "name": "Soldier Field northbound boarding apron",
+      "kind": "promenade",
+      "polygon": [
+        [
+          1886.22,
+          -2668.46
+        ],
+        [
+          1889.52,
+          -2668.37
+        ],
+        [
+          1890.15,
+          -2668.22
+        ],
+        [
+          1890.63,
+          -2667.83
+        ],
+        [
+          1890.9,
+          -2667.33
+        ],
+        [
+          1890.98,
+          -2666.83
+        ],
+        [
+          1890.56,
+          -2651.39
+        ],
+        [
+          1885.76,
+          -2651.52
+        ]
+      ]
     }
   ],
   "notes": [
+    "Soldier Field. The two boarding aprons join the rapid transit lane shown on Sanborn image 1. Intermediate stops and ropes are in the Official Guide pp. 143–144. The paving footprint and stop positions are reconstructed to fit the two modeled boarding steps.",
     "The April 1933 Sanborn plan, image 1, locates the North Entrance, Leif Eriksen Drive, rapid transit lane, Fourteenth Street, museum and planetarium circles, esplanade, two bridge landings, island lagoon walk and four paths through the lawns opposite Foods and Agriculture. The linework uses the existing local registration.",
     "Estimated widths represent the open space for visitors. The museum and stadium terraces, secondary links, pavilion courts and shore walks are reconstructed from the mapped frontages and banks. Paving limits and finishes are interpretive. The circulation layer also covers vehicle routes shared with pedestrians.",
     "The two North Bridge landings stop at their respective banks. A separate elevated deck connects the paved landings. The stadium pitch, the central lawns and most of the bathing beach stay unpaved.",

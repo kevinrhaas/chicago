@@ -226,6 +226,16 @@ export const ARCH = {
     limbAngle: 62, rise: -0.02, twist: 0.70, order2: [6, 50], order3: [4, 52], droop: 0.10,
     clump: 0.14, density: 1.0, gaps: 0.32, leaf: 'oak_round', bark: 'plated',
   },
+  // T-4629 — THE SMALL OAK ON A CLEAR STEM. The owner's audit of 1871 (2026-12-24) found the old
+  // cemetery's small oaks standing as crowns "on the ground with no trunk": at sapling size the
+  // open-grown white oak's low crown base (0.26 of its height) left under a metre of stem. A young
+  // oak in rank grass carries its head higher: the white oak's habit, its crown base raised
+  // (docs/LIBERTIES.md L-1871-landmarks-4629). street-trees.js FORMS.small_oak names it.
+  quercus_alba_small: {
+    crown: 'spread', crownBase: 0.44, fork: 'decurrent', stems: [1, 1], scaffolds: [4, 6],
+    limbAngle: 62, rise: -0.02, twist: 0.70, order2: [6, 50], order3: [4, 52], droop: 0.10,
+    clump: 0.14, density: 1.0, gaps: 0.32, leaf: 'oak_round', bark: 'plated',
+  },
   quercus_velutina: {
     crown: 'irregular', crownBase: 0.30, fork: 'decurrent', stems: [1, 1], scaffolds: [3, 5],
     limbAngle: 52, rise: 0.0, twist: 0.75, order2: [5, 50], order3: [3, 52], droop: 0.10,
@@ -1670,7 +1680,8 @@ function rootCollar(buf, flare, top, sides, barkTile, tint, flexOf) {
   // used to catch a narrow crest in just one vertex, leaving a triangular
   // fin from the trunk to the soil. Gather the shoulders towards that crest
   // as they turn down into the ground, keeping the same 16 vertices.
-  const count = 16, step = 2 * Math.PI / count;
+  let count = 16;
+  const step = 2 * Math.PI / count;
   const peak = Math.floor(rnd()*4);
   const knots = Array.from({length: 4}, () => ({
     turn: (rnd()-.5)*.29, length: .51+.49*rnd(), curl: (rnd()-.5)*.19,
@@ -1680,7 +1691,7 @@ function rootCollar(buf, flare, top, sides, barkTile, tint, flexOf) {
   const bearing = Math.atan2(top.u[2], top.u[0]);
   // Keep only this small frame once the batch releases its geometry.
   buf.rootFoot = { bearing: bearing-peak*step, radius };
-  const rows = [[], [], []], crests = [];
+  let rows = [[], [], []], crests = [];
   for (let row = 0; row < rows.length; row++) {
     for (let s = 0; s < count; s++) {
       const slot = (s-peak+count+2)%count;
@@ -1706,6 +1717,22 @@ function rootCollar(buf, flare, top, sides, barkTile, tint, flexOf) {
       rows[row].push([p[0]*k, y, p[2]*k]);
     }
   }
+  if (flare.rounded) {
+    // T-4694. Refine all three rings together. A convex stencil stays inside
+    // the planting circle even on a leaning stem. Pull the hollows inward
+    // before relaxing the shoulders so a constrained root still has relief.
+    const refine = (row, blend) => row.flatMap((p, j) => {
+      const left = row[(j + count - 1) % count], right = row[(j + 1) % count];
+      return [blend(p, blend(left, right, .5), .22), blend(p, right, .5)];
+    });
+    rows = rows.map((row, i) => refine(row.map(([x, y, z], j) => {
+      const scale = 1 + [.34, .21, .065][i] * crests[j] - [.06, .13, .04][i] * (1 - crests[j]);
+      const k = Math.min(scale, limit / Math.max(1e-6, Math.hypot(x, z)));
+      return [k * x, y, k * z];
+    }), (a, b, t) => add(mul(a, 1 - t), mul(b, t))));
+    crests = refine(crests, lerp);
+    count *= 2;
+  }
   const start = buf.count;
   for (let i = 0; i < rows.length; i++) {
     const row = rows[i];
@@ -1717,8 +1744,12 @@ function rootCollar(buf, flare, top, sides, barkTile, tint, flexOf) {
       const normal = norm(cross(around, slope));
       const valley = (1 - crests[j]) * (i === 1 ? .29 : .1);
       const occlusion = (.39 + .18 * i + .07 * normal[1]) * (1 - valley);
+      // Follow the height along the trunk, including the first shared ring.
+      // A fixed UV interval across uneven shoulders folds grain at the toes.
+      const v = flare.rounded ? top.v * clamp01((p[1] + .18) / (top.p[1] + .18))
+        : .04 + .15 * i + .048 * crests[j];
       buf.vert(p, normal, mul(tint, occlusion),
-        atlasUV(BARK_GRID, barkTile, s / count, .04 + .15 * i + .048 * crests[j]),
+        atlasUV(BARK_GRID, barkTile, s / count, v),
         i === 2 ? flexOf(p) : 0);
     }
   }
@@ -1754,7 +1785,7 @@ function joinRings(buf, a, m, b, n) {
 /** A load-bearing limb swells as it leaves the parent. One cross-section
  * just past its foot turns the bark up into the crotch, without changing
  * any of the skeleton's attachment points or downstream leaf seeds. */
-function branchCollar(b) {
+function branchCollar(b, rounded = false) {
   const r = b.rad[0];
   const v = sub(b.pts[1], b.pts[0]);
   const d = len(v);
@@ -1762,6 +1793,14 @@ function branchCollar(b) {
   const f = Math.min(.54, 2.4 * r / d);
   const p = add(b.pts[0], mul(v, f));
   p[1] -= r * .24 * Math.hypot(v[0], v[2]) / d;
+  // Add the lower lip of a load-bearing limb only on the close elm.
+  // Preserve the first and last attachment and the angle of the leader.
+  if (rounded && r > .075 && f * d >= 1.6 * r) {
+    const lip = add(b.pts[0], mul(sub(p, b.pts[0]), .62));
+    lip[1] -= .08 * r;
+    return { ...b, pts: [b.pts[0], lip, p, ...b.pts.slice(1)],
+      rad: [.76 * r, lerp(r, b.rad[1], .62 * f) * 1.16, lerp(r, b.rad[1], f) * 1.11, ...b.rad.slice(1)] };
+  }
   // The first ring sits inside the parent. An oversized open end
   // protrudes like a saw cut, especially on the slim 1871 elms.
   return { ...b, pts: [b.pts[0], p, ...b.pts.slice(1)],
@@ -1771,7 +1810,7 @@ function branchCollar(b) {
 /** A tube along a branch polyline. Bark v runs along the wood at the bark's own
  *  scale: one tile per circumference and a half (`barkRun`), so a trunk and a twig carry
  *  furrows of the same size. */
-function tube(buf, b, sides, barkTile, tint, flexOf, closeWood = false, flare = null) {
+function tube(buf, b, sides, barkTile, tint, flexOf, closeWood = false, flare = null, elmPhase = null) {
   if (sides < 3) return;
   const n = b.pts.length;
   // A frame per node, carried along the polyline so the seams do not twist.
@@ -1823,11 +1862,31 @@ function tube(buf, b, sides, barkTile, tint, flexOf, closeWood = false, flare = 
           ? 1 + (ring === rings[0] ? 0.12 : ring === rings[1] ? 0.035 : 0)
             * (Math.sin(a * 3 + 0.4) + Math.sin(a * 5 - 0.7) * 0.45) : 1;
         const grain = 1 + age*(.042*Math.sin(3*a+.37*ring.p[1])+.026*Math.cos(5*a));
-        const p = add(ring.p, mul(nrm, ring.r * buttress * grain));
+        // T-4794. At walking distance the elm's long furrows should catch
+        // raking light even on Light, which has no bark normal map. Use the
+        // existing ring, with fewer folds on the phone's six or eight sides.
+        // Tilt the normal by the radial profile's derivative. Phase belongs
+        // to the stem so both faces of a joint agree through the seasons.
+        let relief = 0, normal = nrm;
+        if (elmPhase !== null && ring.p[1] < 4.5) {
+          const y = ring.p[1], depth = clamp01((4.5 - y) / 2.2);
+          const folds = sides >= 10 ? 3 : 2;
+          const broad = folds*a + elmPhase + .28*y;
+          const fine = (folds+1)*a - .65*elmPhase - .17*y;
+          relief = depth * (.055*Math.sin(broad) + .032*Math.sin(fine));
+          const slope = depth * (.055*folds*Math.cos(broad) + .032*(folds+1)*Math.cos(fine));
+          const across = sub(mul(ring.w, Math.cos(a)), mul(ring.u, Math.sin(a)));
+          normal = norm(sub(nrm, mul(across, slope / (1 + relief))));
+        }
+        // The simplified foot already flares into the planter. Cut
+        // into it without widening that footprint on the plank walk.
+        const offset = ring.p[1] === 0 ? Math.min(0, relief) : relief;
+        const p = add(ring.p, mul(nrm, ring.r * buttress * (grain + offset)));
         // Darker low on the bole and on the underside of a limb.
-        const rootShade = closeWood && b.order===0 ? .62 + .38*clamp01(p[1]/1.35) : 1;
+        const rootShade = closeWood && b.order===0 ? .62 + .38*clamp01(p[1]/1.35)
+          : elmPhase !== null ? .35 + .65*clamp01(p[1]/1.35) : 1;
         const ao = (.72 + .28 * clamp01((p[1]+1.5)/6)*(.80+.20*(nrm[1]*.5+.5)))*rootShade;
-        buf.vert(p, nrm, mul(bark, ao), atlasUV(BARK_GRID, barkTile, s / sides, ring.v), flex);
+        buf.vert(p, normal, mul(bark, ao * (1 + 5*relief)), atlasUV(BARK_GRID, barkTile, s / sides, ring.v), flex);
       }
     }
     if (b.pointTip && i === n - 2 && B.r === 0) {
@@ -1948,6 +2007,40 @@ function lamina(buf, family, root, axis, across, outward, height, turn, pitch, c
       [u-family*2,v], flex+.13*v);
   }
   for (let i = 0; i < 4; i++) buf.tri(base+i, base+(i+1)%4, base+4);
+}
+
+/** T-4613: the level layers that close a coarse crown from above (see grownTemplate): [height
+ *  in the crown, half-width as a share of `k`], and `k` the widest layer's half-width as a share
+ *  of the crown's radius. Each is a six-sided dome of the species' whole mass tile, its centre
+ *  raised: the tile's own ragged edge is the layer's rim, so from the walk it is a spray of
+ *  leaves and never a straight-edged plate. */
+export const CROWN_CAP_LAYERS = Object.freeze([Object.freeze([0.52, 1.0]), Object.freeze([0.84, 0.62])]);
+export const CROWN_CAP_SIDES = 6;
+function crownCap(buf, sk, centre, k, tile, shade, rnd) {
+  const [u0, u1, v0, v1] = LEAF_CROP[tile] ?? FULL_TILE;
+  const uc = (u0 + u1) / 2, vc = (v0 + v1) / 2, ur = (u1 - u0) * 0.48, vr = (v1 - v0) * 0.48;
+  for (const [hk, rk] of CROWN_CAP_LAYERS) {
+    const half = k * rk * sk.R;
+    if (!(half > 0)) continue;
+    const at = [centre[0], sk.baseY + sk.crownH * hk, centre[2]];
+    const yaw = rnd() * Math.PI * 2;
+    const tip = [0.14 * (rnd() - 0.5), 0.14 * (rnd() - 0.5)];
+    const { colour, flex } = shade(at);
+    // `shade` reads the crown's middle as its dark inside; a layer open to the sky is not
+    const lit = mul(colour, 1.0 + 0.3 * hk);
+    const base = buf.count;
+    buf.vert(add(at, [0, half * 0.2, 0]), [0, 1, 0], mul(lit, 1.08), atlasUV(LEAF_GRID, tile, uc, vc), flex);
+    for (let i = 0; i < CROWN_CAP_SIDES; i++) {
+      const a = yaw + (i / CROWN_CAP_SIDES) * Math.PI * 2;
+      const x = Math.cos(a), z = Math.sin(a), r = half * (0.9 + 0.2 * rnd());
+      // tipped a little, and the rim uneven, so no eye is exactly in its plane and no two match
+      const p = add(at, [x * r, r * (tip[0] * x + tip[1] * z) - half * 0.06 * rnd(), z * r]);
+      buf.vert(p, norm([x * 0.6, 1, z * 0.6]), mul(lit, 0.9 + 0.12 * rnd()),
+        atlasUV(LEAF_GRID, tile, uc + ur * Math.cos(a - yaw), vc + vr * Math.sin(a - yaw)), flex);
+    }
+    // wound to face up
+    for (let i = 0; i < CROWN_CAP_SIDES; i++) buf.tri(base, base + 1 + ((i + 1) % CROWN_CAP_SIDES), base + 1 + i);
+  }
 }
 
 /** One foliage card: a quad of the species' spray, turned the way the twig
@@ -2699,8 +2792,10 @@ function crownLeaders(groups, drawnWood, radius) {
   }
 }
 
+const rootDetail = new URLSearchParams(globalThis.location?.search ?? '').get('rootDetail') === '1';
+
 function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, leafCover = 1, leafScale = 1,
-  coarse = false, fullSprays = false, rootLimit = 0, season = null } = {}) {
+  coarse = false, fullSprays = false, rootLimit = 0, season = null, roundedRoots = globalThis.__chicago4d?.streetRealism?.rootDetail ?? rootDetail } = {}) {
   if (spec.form === 'vine_drape') return buildVineTemplate(spec, seed, lod, { conf, leafCover, leafScale, season });
   if (spec.form === 'vine_wall') return buildWallVineTemplate(spec, seed, lod, { conf, leafCover });
   const rnd = mulberry32(seed);
@@ -2739,6 +2834,7 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
     blade: {rosa_garden:1,hydrangea_arborescens:2,pelargonium_bed:3}[spec.arch ?? spec.speciesId]
       ?? {ulmus:4,populus:5,quercus:6,salix:7,acer:8}[(spec.arch ?? spec.speciesId ?? '').split('_')[0]] };
   const closeWood = rootLimit > 0 && !!leaves.sprays;
+  const rounded = roundedRoots && closeWood && spec.arch === 'ulmus_americana_vase';
   const rooted = lod === 'near' && !coarse && sk.H > 3 && !arch.core && !spec.dead;
   // Coppiced trees share a root stock. Grow it on the stoutest stem only.
   let stem = null;
@@ -2846,7 +2942,7 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
       joined = b.leader;
       // Keep the elm's seven-sided leading limb. Blend the ten-sided
       // trunk straight into its collar, sharing the last ring all round.
-      const limb = branchCollar(joined);
+      const limb = branchCollar(joined, rounded);
       const rad = [...b.rad, ...limb.rad.slice(1)];
       rad[b.pts.length-1] *= 1.08;
       drawnB = { order: 0, forkRing: b.pts.length-1, limbSides: sides[1],
@@ -2860,10 +2956,10 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
     }
     const ground = spec.sinkM ?? .2;
     const flare = b === stem && b.pts.length > 2 && b.pts[1][1] > ground + .12
-      ? { radius: .5 * sk.dbh * woodK, limit: rootLimit, ground, seed } : null;
+      ? { radius: .5 * sk.dbh * woodK, limit: rootLimit, ground, seed, rounded } : null;
     // As in the mid crown, keep a faintly legible stroke where the
     // thinnest bare twig would otherwise break up into isolated pixels.
-    const limb = rooted && b.order === 1 ? branchCollar(drawnB)
+    const limb = rooted && b.order === 1 ? branchCollar(drawnB, rounded)
       : rooted && !wintry && leafCover <= 0 && b.order > 1
       ? { ...drawnB, rad: drawnB.rad.map(r => Math.max(.008,r)) } : drawnB;
     // Taper each terminal branch under the canopy. These levels
@@ -2875,7 +2971,9 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
       limb.pointTip = true;
       forkAllowance += 3;
     }
-    tube(wood, limb, s, barkTile, b.order === 0 ? barkTint : barkUpper, flexOf, closeWood, flare);
+    const elmPhase = b.order === 0 && spec.arch === 'ulmus_americana_vase' && !spec.dead
+      && (lod === 'near' || lod === 'mid') ? 2*Math.PI*mulberry32(seed ^ 0x4794)() : null;
+    tube(wood, limb, s, barkTile, b.order === 0 ? barkTint : barkUpper, flexOf, closeWood, flare, elmPhase);
     if (b === stem && sk.H > 8 && sk.dbh > .24 && seed%3 !== 0 && b.pts.length > 2) {
       const pruned = spec.arch === 'ulmus_americana_vase' || spec.form?.startsWith('parkway_');
       branchSocket(wood, b, seed, pruned, barkTile, barkTint, flexOf);
@@ -3410,6 +3508,19 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
         }
       } else blob(wood, top, r, shaped.squash, fc, segs, 0.55);
     }
+  }
+  // T-4613 — A CROWN SEEN FROM ABOVE (`spec.crownCap`, a share of the crown's radius; the fairs'
+  // and the 1871 streets' planted trees name it, no other tree does). The walkthrough audit of
+  // 2026-12-24, from 140 to 220 m: "young trees ... read as palms from above". A coarse crown is
+  // a handful of masses hung where the limbs end, each turned to be seen from the walk; from
+  // overhead they are edge on round an open middle, and the bole shows down the centre like a
+  // palm's. Two level layers of the species' own leaf lie across the crown, the wider at half
+  // its height and a smaller one near the top, each a shallow six-sided dome: twelve triangles
+  // a tree, at the two coarse levels only, where the masses stand in for the leaves. From the
+  // walk they are seen at a glancing angle among the masses; from the air they close the crown.
+  if (spec.crownCap > 0 && broadleaf && (lod === 'far' || lod === 'distant') && !wintry && leafCover > 0 && leaves.count > 4) {
+    crownCap(leaves, sk, centre, spec.crownCap * leafScale * Math.sqrt(Math.min(1, leafCover)), clumpTile, shade,
+      mulberry32(seed ^ 0x4613));
   }
   // A bare template (a dead tree, a winter crown) still hands the leaf batch
   // one triangle, of no area, at its foot: a batch entry of no vertices is one

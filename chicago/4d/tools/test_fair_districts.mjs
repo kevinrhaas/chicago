@@ -14,9 +14,14 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c
 const THREE = await import('three');
 const { createContext } = await import('../renderers/web/js/context.js');
 const { createWalker } = await import('../renderers/web/js/walker.js');
+const { MASS_REACH_M } = await import('../renderers/web/js/streets-1893.js');
 
 const dataBase = new URL('../data/', import.meta.url);
+// `node tools/test_fair_districts.mjs 1933` checks one fair; without a year, both.
+const only = process.argv[2];
+assert.ok(!only || only==='1893' || only==='1933');
 for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1933','century-of-progress-fairgrounds']]) {
+  if (only && only!==sceneId) continue;
   const scene = JSON.parse(await readFile(new URL('scenes/'+sceneId+'.json',dataBase)));
   const tour = JSON.parse(await readFile(new URL('jaunts/'+jaunt+'.json',dataBase)));
   const field = await loadHeightfield(scene.terrain_epoch);
@@ -55,7 +60,11 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
         if (!p.base_m) assert.ok(ids.has(b.id+':'+(i+1)));
       }
     }
-    for (const mesh of city.group.children) {
+    // Moving exhibits (the Buffalo Bill riders, the ships under way) hang in groups of their own
+    // now, so everything with a geometry is looked for at any depth.
+    const drawn = [];
+    city.group.traverse(o => { if (o.geometry) drawn.push(o); });
+    for (const mesh of drawn) {
       const positions = mesh.geometry.getAttribute('position');
       assert.ok(positions.array.every(Number.isFinite),mesh.name);
       if (mesh.name.startsWith('context:fair:district:')) {
@@ -66,6 +75,10 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
       }
     }
     // Count all furnishings before any camera move filters their instances.
+    // The Lapland seats form a single static court mesh, independent of the
+    // instanced rows in fair_furnishings. Neither group should include the other.
+    const courts=city.group.children.filter(m=>m.name==='context:fair:lapland-court');
+    assert.equal(courts.length,sceneId==='1893'?1:0);
     const details = city.group.children.filter(m=>m.name.startsWith('context:fair:furnishing:'));
     const instances=()=>details.reduce((sum,m)=>sum+m.count,0);
     const all=instances();
@@ -109,7 +122,7 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
       }
       // At the Court the street flags and flags on the buildings must
       // respond to the same gust. Non-cloth vertices have a zero span.
-      const cloth=city.group.children.filter(m=>m.geometry.hasAttribute('aFairCloth'));
+      const cloth=drawn.filter(m=>m.geometry.hasAttribute('aFairCloth'));
       assert.ok(cloth.some(m=>m.name.includes(':district:')));
       assert.ok(cloth.some(m=>m.name.includes(':administration-')));
       assert.equal(cloth.filter(m=>m.isInstancedMesh).reduce((n,m)=>n+m.count,0),95);
@@ -201,7 +214,16 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
           eye.position.set(e,height,-n);
           eye.updateMatrixWorld();
           city.update(.016,eye);
-          assert.equal(count(':front')+count(':far'),neighborhood.rows.length);
+          // T-4620: the houses beyond the terrain box (`outskirts`) are drawn in the same batches.
+          // On Light a far house is its walls and roof alone (`:mass`), and none is drawn past
+          // MASS_REACH_M: every house well inside the reach is drawn, none wholly past it.
+          const houses=[...neighborhood.rows,...(neighborhood.outskirts?.rows ?? [])];
+          const shown=count(':front')+count(':far')+count(':mass');
+          if (detail==='light') {
+            const flat=([he,hn])=>Math.hypot(he-e,hn-n);
+            assert.ok(shown>=houses.filter(h=>flat(h)+height+50<MASS_REACH_M).length,'light houses within reach');
+            assert.ok(shown<=houses.filter(h=>flat(h)<=MASS_REACH_M).length,'light houses past reach');
+          } else assert.equal(shown,houses.length);
           assert.equal(count(':front')>0,height<100);
           const found=city.pickAt({x:0,y:0},eye);
           assert.equal(found?.id,'neighbor_1893_'+Math.round(e*100)+'_'+Math.round(-n*100));
@@ -253,7 +275,10 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
       }
     }
     const paving = city.group.children.filter(m=>m.name.startsWith('context:fair:walk:'));
-    assert.equal(paving.length,5);
+    // T-4417 gave 1893 its plank sidewalks (laid two ways) and trodden earth beside the first four.
+    assert.deepEqual(paving.map(m=>m.name.split(':').at(-1)).sort(),(sceneId==='1893'
+      ? ['asphalt','edging','gravel','macadam','plank_ew','plank_ns','worn']
+      : ['court','edging','path','promenade','terrace']));
     for (const {geometry,material} of paving) {
       const pos=geometry.getAttribute('position');
       assert.equal(pos.count,geometry.getAttribute('uv').count);
@@ -277,6 +302,30 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
     const walker = createWalker({camera,terrain,spawn:scene.spawn,decks:city.decks ?? []});
     walker.setContextFootprints((e,n)=>city.footprintsNear(e,n));
     if (sceneId === "1893") {
+      // T-4812. Follow the north aisle past the hall and the Persian
+      // concession, stop in the street and turn toward Cairo.
+      const { goalMet } = await import('../renderers/web/js/trek.js');
+      const treks = JSON.parse(await readFile(new URL('treks/1893.json',dataBase)));
+      const cairo = treks.treks.find(t => t.id === 'up-the-ferris-wheel').goals[2];
+      const move = { forward:1, strafe:0, flying:false, yawDelta:0, pitchDelta:0, clearLook(){} };
+      const walk = (e,n,yaw,steps) => {
+        walker.teleport({local_e:e,local_n:n,yaw_deg:yaw,pitch_deg:0});
+        for(let j=0;j<steps;j++) walker.update(.05,move);
+        return walker.state;
+      };
+      const ramp = walk(3384,-11088,270,160);
+      assert.ok(ramp.e > 3376.4 && ramp.e < 3378, 'view beside the viaduct: '+ramp.e);
+      const back = ramp.e;
+      for(let j=0;j<40;j++) walker.update(.05,{...move,forward:-1});
+      assert.ok(ramp.e > back+1, 'can back away');
+      const tower = walk(3261,-11102,0,130);
+      assert.ok(tower.n < -11097 && tower.n > -11098, 'clear of the model tower: '+tower.n);
+      const [e,n] = cairo.at;
+      const at = walk(3302,n,270,0);
+      for(let j=0;j<2000 && at.e > e+.1;j++) walker.update(.05,move);
+      assert.ok(Math.hypot(at.e-e,at.n-n) < .2, 'open route to Cairo: '+[at.e,at.n]);
+      assert.ok(!goalMet(cairo,{...at,bearingDeg:270}) && goalMet(cairo,{...at,bearingDeg:0}),
+        'Goal 3 needs the turn north toward Cairo');
       const { checkFairPeople } = await import("./test_fair_people_1893.mjs");
       await checkFairPeople({walker,terrain,dry,detail,city});
     }
@@ -287,6 +336,31 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
         assert.deepEqual(record.sidecar.attributes.appearance.sources,site.source_ids);
       }
       assert.equal(city.fairRecord('missing'),null);
+      // T-4673. Two accounts of emergency care, only one documented dispatch location.
+      const {fairDoors1933}=await import('../renderers/web/js/fair-doors-1933.js');
+      const {things}=fairDoors1933(city.doc,()=>walker.state);
+      const look=id=>things.find(t=>t.structureId===id).actions.outside.find(a=>a.id==='look_in').said;
+      assert.match(look('administration_1933'),/special permission.*main bank.*estimates/);
+      assert.match(look('enchanted_island'),/LIBRARY.*location is an estimate/);
+      assert.match(look('infant_incubators_1933'),/viewing rail.*care rooms stay closed/);
+      assert.match(look('sears_roebuck'),/parcel checks/);
+      assert.match(look('hall_of_science_1933'),/emergency hospital/);
+      const science=city.fairRecord('hall_of_science_1933').sidecar;
+      const sears=city.fairRecord('sears_roebuck').sidecar;
+      assert.match(science.research_note,/emergency hospital.*three ambulances.*Midway.*Northerly Island/);
+      assert.match(sears.research_note,/Official Guide.*emergency hospital.*Hall of Science/);
+      const {places}=JSON.parse(await readFile(new URL('goto/1933.json',dataBase)));
+      const care=places.filter(p=>p.keywords?.includes('emergency hospital'));
+      assert.deepEqual(care.map(p=>p.id).sort(),['hall_of_science_1933','sears_roebuck']);
+      for(const place of care){
+        assert.equal(place.keywords.includes('ambulance'),place.id==='hall_of_science_1933');
+        assert.ok(dry(place.e,place.n),place.id);
+        walker.teleport({local_e:place.e,local_n:place.n,yaw_deg:place.yaw_deg,pitch_deg:place.pitch_deg});
+        assert.ok(Math.hypot(walker.state.e-place.e,walker.state.n-place.n)<.1,place.id+' blocked');
+      }
+      const office=city.fairRecord('general_exhibits').sidecar;
+      assert.match(office.research_note,/Lost and Found.*any information booth.*one copy.*two copies/);
+      assert.doesNotMatch(city.fairRecord('general_exhibits_link').sidecar.research_note,/Lost and Found/);
       // Photos in a shared view open on both cards but yield one destination.
       const {createDestinations}=await import('../renderers/web/js/destinations.js');
       const menu=createDestinations({terrain,scene,registry:new Map(),router:null,people:null,index:{intersections:[]}});
@@ -297,6 +371,12 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
         for (const site of plate.sites) {
           assert.equal(pictures.names[site],city.fairRecord(site).sidecar.name);
           const row=pictures.by_structure[site].find(p=>p.id===plate.id);
+          if (row.walk_view) {
+            const {e,n,yaw,pitch}=row.walk_view;
+            assert.ok(!row.spot && dry(e,n),site);
+            walker.teleport({local_e:e,local_n:n,yaw_deg:yaw,pitch_deg:pitch});
+            assert.ok(Math.hypot(walker.state.e-e,walker.state.n-n)<.1,site+' comparison blocked');
+          }
           assert.ok(row.holder && row.url && row.held.f.endsWith('/'+plate.id+'.jpg'),plate.id);
         }
         const target=menu.byId('photo',plate.id);
@@ -309,6 +389,18 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
       }
     }
     if (sceneId==='1893') {
+      // T-4641. Check the rendered surface, including the turf beside the
+      // wheel and the planted island inside the German Village court.
+      const worn = paving.find(m => m.name.endsWith(':worn'));
+      const onEarth = (east,north) => new THREE.Raycaster(
+        new THREE.Vector3(east,10,-north), new THREE.Vector3(0,-1,0)
+      ).intersectObject(worn,false).length > 0;
+      for (const point of [[2680,-11053],[2680,-11146],[2793,-11090],[2923,-11057],[3940,-11134]]) {
+        assert.ok(onEarth(...point), 'lost Midway yard at '+point);
+      }
+      for (const point of [[3255,-11087],[3502,-11068]]) {
+        assert.ok(!onEarth(...point), 'lost Midway grass at '+point);
+      }
       // Walk under both grades on the mapped 63rd Street centreline.
       const [e,n,x,y]=city.doc.batches.find(b=>b.id==='streets').rows.find(
         r=>r[4]==='63rd_st' && r[0]<3853 && r[2]>3853);
@@ -319,7 +411,7 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
       {
         const angle=Math.atan2(.397,.9178),u=Math.cos(angle),v=Math.sin(angle);
         const at=(x,z)=>[5378.69+x*u+z*v,-11874.615+x*v-z*u];
-        const lake=city.group.children.filter(m=>m.name.startsWith('context:fair:lake:'));
+        const lake=drawn.filter(m=>m.name.startsWith('context:fair:lake:'));
         for(const id of ['great_landing_pier','moving_sidewalk','christopher_columbus']) {
           assert.ok(lake.some(m=>m.name.endsWith(':'+id)));
           assert.ok(city.fairRecord(id)?.sidecar.research_note,id);
@@ -347,8 +439,11 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
           }
           assert.ok(s.e>=end && samples>15,'incomplete crossing');
         }
-        const craft=lake.filter(m=>/:(lagoon_|christopher_columbus)/.test(m.name));
-        assert.equal(craft.length,7);
+        // T-4407 put ten launches and gondolas on their own rounds (context:fair:boat:), four boats
+        // stayed at their moorings, and the Viking joined the Columbus. All sixteen must float. (The Columbus's
+        // wheel and gangways are drawn apart from her hull, `userData.part`, and are not craft.)
+        const craft=drawn.filter(m=>!m.userData.part && /:(lagoon_|christopher_columbus$|viking_ship$)|^context:fair:boat:[^:]+$/.test(m.name));
+        assert.equal(craft.length,16);
         for(const m of craft) {
           const p=m.geometry.getAttribute('position');
           const v=new THREE.Vector3();
@@ -561,8 +656,9 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
           [3671.18921,-12036.88344,89.0936,3674.89529,-12036.82481,.47357,3],
           [3671.28927,-12043.24639,89.0936,3675.36236,-12043.18194,1.02,6],
           [3671.41674,-12051.28727,89.0936,3675.48983,-12051.22283,1.02,6],
-          [3899.56021,-12312.17606,358.435,3899.47526,-12309.06682,.36329,2],
-          [4039.54656,-12011.43072,179.0236,4039.58897,-12013.91927,.50734,3],
+          // T-4620 re-laid the cottage and the lodging house these two once named.
+          [3636.17322,-12200.55737,269.0936,3629.46906,-12200.66344,.34,2],
+          [4009.60775,-12012.03249,179.0236,4009.70606,-12017.80066,.51,3],
         ]) {
           visitor.teleport({local_e:east,local_n:north,yaw_deg:bearing});
           const state=visitor.state, base=state.groundY;
@@ -661,7 +757,11 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
       console.log('1893',detail,'Stock Pavilion',stock.toFixed(1),'m and south exhibits',southWalk.toFixed(1),'m');
       const fork=JSON.parse(await readFile(new URL('traces/fairgrounds/1893/midway-fork.json',dataBase)));
       const [north,south]=fork.map(f=>f.geometry.coordinates);
-      const avenue=walk(north,'Midway promenade');
+      // The fair's fence crosses the avenue's surveyed end between the Cottage Grove gate's booths,
+      // so the walk starts a step inside it (the way in through the gate is walked above).
+      const first=north.findIndex(([e])=>e>2573.5), [a,b]=[north[first-1],north[first]];
+      const inside=[2573.5,a[1]+(b[1]-a[1])*(2573.5-a[0])/(b[0]-a[0])];
+      const avenue=walk([inside,...north.slice(first)],'Midway promenade');
       const branch=walk(south,'south of the wheel');
       assert.ok(avenue>1600 && branch>125);
       console.log('1893',detail,'Midway',avenue.toFixed(1),'m and south fork',branch.toFixed(1),'m');
@@ -700,12 +800,36 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
     }
     walker.teleport(scene.spawn);
     camera.updateMatrixWorld();
+    // T-4405 moved 1933's arrival from the Hall of Science out to the North Entrance, where its booths
+    // stand ahead (T-4442). A tap names those; the Hall is asked for from its own court.
+    if (sceneId==='1933') {
+      assert.equal(city.pickAt({x:0,y:.1},camera)?.id,'north_entrance_booths');
+      walker.teleport(scene.anchors.find(a=>a.id==='jaunt_hall_of_science_court'));
+      camera.updateMatrixWorld();
+    }
     assert.equal(city.pickAt({x:0,y:.1},camera)?.id,city.doc.fair_landmark.id);
     assert.ok(details.length>5);
     assert.ok(city.treeStems().length>0);
-    const raised = sceneId==='1933' ? 22 : 0;
-    assert.equal(city.census.raisedPlantings ?? 0,raised);
-    assert.equal(city.treeStems().length+all,city.doc.fair_furnishings.length+raised);
+    // Beds and climbers that come from a building's plan, not the records: 22 until T-4601 gave
+    // Horticulture's terrace rail twenty more boxes. Halls gain some every round, so what is held
+    // is that every one counted is drawn.
+    const raised = city.census.raisedPlantings ?? 0;
+    assert.ok(sceneId==='1933' ? raised>=42 : raised===0);
+    // Two kinds are drawn as more than one instance a record: a border along a hall is one mass to
+    // each 2.4 m of it (T-4608), and a Lido table has a tray to each guest (T-4506). Both are
+    // counted from the records, so nothing else can be lost or doubled among them.
+    const drawnAs = kind => details.filter(m=>m.name.split(':')[3]===kind).reduce((n,m)=>n+m.count,0);
+    const borders = city.doc.fair_furnishings.filter(f=>f[0]==='border');
+    const lengths = borders.reduce((n,f)=>n+Math.max(1,Math.round(f[6]/2.4)),0);
+    const trays = drawnAs('lido_refreshment');
+    assert.equal(drawnAs('border'),lengths);
+    if (sceneId==='1933') assert.equal(raised,drawnAs('vine')+drawnAs('flowerbed')
+      -city.doc.fair_furnishings.filter(f=>f[0]==='flowerbed').length);
+    assert.ok(sceneId==='1933' ? borders.length>600 && trays>0 : !borders.length && !trays);
+    // T-4576: on Full an 1893 balustrade up close is its rails and fifteen turned balusters.
+    const turned = sceneId==='1893' && detail==='full'
+      ? 15*city.doc.fair_furnishings.filter(f=>f[0]==='balustrade').length : 0;
+    assert.equal(city.treeStems().length+all-lengths-trays-turned,city.doc.fair_furnishings.length-borders.length+raised);
     city.update(.016,camera);
     assert.ok(instances()>0 && instances()<all);
     for (const mesh of details) assert.ok(mesh.instanceMatrix.array.every(Number.isFinite));
@@ -715,7 +839,7 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
     // All 1933 shoots share one masked material. Moving from Horticulture
     // to the north beds must trade the architectural screens for low sprays.
     const shoots=details.filter(m=>m.name.endsWith(':shoots'));
-    assert.equal(shoots.length,sceneId==='1933'?3:0);
+    assert.equal(shoots.length,sceneId==='1933'?4:0); // (the fourth: T-4608's hall borders)
     if (sceneId==='1933') {
       for (const mesh of shoots) {
         assert.ok(mesh.isInstancedMesh && mesh.material.alphaTest>0);
@@ -726,9 +850,10 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
         city.update(.016,camera);
         return shoots.filter(m=>m.count>0).map(m=>m.name.split(':').at(-2)).sort();
       };
-      assert.deepEqual(near(2340,-3438),['topiary']);
+      // T-4608's borders stand near the halls on Full's longer reach.
+      assert.deepEqual(near(2340,-3438),detail==='full'?['border','topiary']:['topiary']);
       // The planted border and roof tubs at Sears share the topiary draw.
-      assert.deepEqual(near(1938,-2523),['hedge','shrub','topiary']);
+      assert.deepEqual(near(1938,-2523),['border','hedge','shrub','topiary']);
     }
     walker.teleport(scene.spawn);
     city.update(.016,camera);
@@ -820,11 +945,15 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
       const groups = {
         north_entrance_rest: 1,
         north_entrance_comfort_rooms: 2,
-        north_entrance_booths: 5,
+        north_entrance_booths: 6,
         sinclair_exhibit: 2,
         gate_23rd_1933: 5,
         time_fortune_1933: 4,
-        oriental_village_1933: 24,
+        oriental_village_1933: 26,
+        midway_sheds_1933: 8,
+        midway_drive_stands_1933: 8,
+        pantheon_guerre_1933: 4,
+        battle_gettysburg_1933: 3,
         midway_miniature_village: 7,
         dance_ship_1933: 1,
         midway_games: 3,
@@ -853,8 +982,11 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
         const layer=await createFairDistricts([{year:sceneId,buildings:[building]}],()=>0,null,detail);
         assert.equal(layer.pieces.length,1,id);
         // The two cover boards are overhead. Only the clubhouse and its
-        // spine have a footprint at grade.
-        const solids=id==='time_fortune_1933' ? building.parts.slice(0,2) : building.parts;
+        // spine have a footprint at grade, as the Panthéon's drum and hall do
+        // under its marquee and pylon (T-4658).
+        const solids=['time_fortune_1933','pantheon_guerre_1933'].includes(id) ? building.parts.slice(0,2)
+          // T-4661: the village's gate heads and the stands' sign boards are overhead, and the ground under them stays open.
+          : ['oriental_village_1933','midway_drive_stands_1933'].includes(id) ? building.parts.filter(p=>!p.base_m) : building.parts;
         assert.deepEqual(layer.footprints.map(f=>f.pts),solids.map(p=>p.pts),id);
         const [{piece,pick}]=layer.pieces;
         const geometry=piece.geometry;

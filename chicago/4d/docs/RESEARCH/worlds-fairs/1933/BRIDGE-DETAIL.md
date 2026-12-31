@@ -14,6 +14,14 @@ The guide names drug, gift, candy and men’s furnishing businesses on the plaza
 
 The three stereographs above are from the Keystone-Mast Collection, UCR/California Museum of Photography, University of California at Riverside.
 
+## A taffy maker and a florist on the Venetian Bridge (T-4660)
+
+The [Official Guide, printed page 188](https://archive.org/details/officialguideboo00centu/page/n199/mode/1up) lists Harvey P. Spencer’s store for manufacturing, displaying and selling taffy and the Simpson Flower Shop. Both entries specify the Twenty-third Street Bridge. In contrast, the [tour on printed page 217](https://archive.org/details/officialguideboo00centu/page/n230/mode/1up) describes passing Maxwell House coffee and Mayflower doughnuts **after** crossing to the mainland. It does not assign that business to a bridge window.
+
+Walk from the mainland toward Northerly Island. On the right, just past the first bend, look for shallow candy trays and a striped batch on the workbench. The next counter holds cut flowers in pails. Both openings look into recessed work spaces with a clear aisle behind the counter. The public walk and shop barriers keep their previous outlines. Neither interior is a public route.
+
+The two trades are documented for the season. Their particular bays and adjacency are reconstructed. This straight stretch accommodates both work spaces without crossing a bend. No lease order, sign text, prices, personnel or July 1 opening hours are asserted. The hatch dimensions, furniture, cartons, pails, flowers, candy colors, wrappers and handling of the batch are estimates. A lease plan or a closer photograph could settle the positions and fittings.
+
 ## Checks
 
 From the 4D source directory run the following.
@@ -23,9 +31,13 @@ node tools/test_bridge_detail_1933.mjs
 node tools/test_hall_of_science_1933.mjs
 ```
 
-The first check probes the two ends of each bridge and the recessed display fronts, verifies the lamp surfaces and compares the walking geometry in Light and Full. In Full it also checks brace contact on the straight span. The second walks and routes all three crossings both ways with the actual heightfield. It checks the rails, the shop barrier, and the transition to paved land.
+The first check probes the two ends of each bridge and the recessed display fronts, checks both service openings and their merchandise, verifies the lamp surfaces and compares the walking geometry in Light and Full. In Full it also checks brace contact on the straight span. The second walks and routes all three crossings both ways with the actual heightfield. It checks the rails, the shop barrier, and the transition to paved land.
 
 
 ## Where the walk meets the deck (T-4435)
 
 The round-4 audit saw a dark seam or step where the paving meets the Science and Venetian bridges. The walks lie 82 mm over the levelled grade; the deck stood 130 mm over the higher of its two ends, a 48 mm step, and more at the Hall of Science end where the ground is 50 mm lower. The deck now stands 90 mm over the higher end, and each end has a 0.75 m threshold of deck boards sloping down to the walk (north-bridge-1933.js).
+
+## People, not poles (T-4635)
+
+The [view from the tower](https://calisphere.org/item/ark:/13030/kt3g5012xd/) shows Science Bridge packed from rail to rail, and the [view from the Court of the Hall of Science](https://calisphere.org/item/ark:/13030/kt8489p94c/) shows its rail lined with people. No flag or flag mast can be seen on the bridge in either, so none is drawn.

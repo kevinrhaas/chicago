@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crowd pan and follow · T-4319</title><link rel="icon" href="data:,">
+<!-- T-4319 (People H34): the far crowd in a lateral pan and a follow, on a stepped clock, for
+     tools/qa_crowd_pan_follow.mjs. Served from chicago/4d by any static server and never published.
+     It drives renderers/web/js/crowd.js (middle bodies and far cards) with a stand-in day: lanes of
+     people at 30, 50, 70, 110, 200 and 350 m on a flat ground, each lane a walker each way, a runner,
+     one stopping at the end of a short walk, one carrying a bundle and one carrying boards, and one
+     sitting on a bench. Nothing moves on its own: `__pan.step(n)` advances n frames of 1/30 s (the eye
+     too), `__pan.trace()` reads what every person is drawn as, from the layer's own instance data, and
+     `__pan.shot()` renders and returns the frame as a JPEG. `?mode=pan|follow|still`, `?tier=`,
+     `?compact=1` (the memory diet), `?run=1` (bodies with a run), `?fov=` (default 62, main.js's). -->
+<style>html,body{margin:0;height:100%;background:#9fb4c4;overflow:hidden}canvas{display:block;width:100%;height:100%}</style>
+<script type="importmap">{"imports":{
+  "three":"../renderers/web/vendor/three-0.185.1/three.module.js",
+  "three/addons/":"../renderers/web/vendor/three-0.185.1/addons/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { createHumanAssets } from '../renderers/web/js/humans.js';
+import * as crowdModule from '../renderers/web/js/crowd.js';
+
+const { createCrowd } = crowdModule;
+const q = new URLSearchParams(location.search);
+const assetIds = (q.get('asset') ?? 'mahoney_patrick_1835,reynolds_mary_1904_maid').split(',');
+const tier = q.get('tier') ?? 'full', mode = q.get('mode') ?? 'pan', compact = q.get('compact') === '1';
+const lanes = (q.get('d') ?? '30,50,70,110,200,350').split(',').map(Number);
+const DT = 1 / 30, EYE_M_S = 1.4, SEAT_REF = 0.42;
+window.__pan = { ready: false, error: null };
+try {
+  const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(devicePixelRatio || 1);
+  renderer.setSize(innerWidth, innerHeight);
+  document.body.appendChild(renderer.domElement);
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x9fb4c4);
+  scene.fog = new THREE.Fog(0x9fb4c4, 200, 1400);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x445533, 1.6));
+  const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(-40, 80, 30); scene.add(sun);
+  scene.add(new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0x8a7f66 })));
+  const camera = new THREE.PerspectiveCamera(Number(q.get('fov') ?? 62), innerWidth / innerHeight, 0.1, 3000);
+
+  // The people: per lane (n metres north of the eye's start), spread across it so the pan sweeps them.
+  const people = [], benches = new THREE.Group(), meta = new Map();
+  scene.add(benches);
+  const benchGeo = new THREE.BoxGeometry(1.6, 0.06, 0.4).translate(0, SEAT_REF - 0.03, 0), legGeo = new THREE.BoxGeometry(1.5, SEAT_REF - 0.06, 0.3).translate(0, (SEAT_REF - 0.06) / 2, 0);
+  const benchMat = new THREE.MeshLambertMaterial({ color: 0x5a4632 });
+  lanes.forEach((n, i) => {
+    const w = Math.max(6, n * 0.09), a = (k) => assetIds[(i + k) % assetIds.length];
+    // Each on a line of their own, 1.5 m apart, so no two pass through one another (the trace finds a
+    // person's instance by where they are).
+    let line = 0;
+    const walk = (key, e0, e1, pace, extra = {}) => {
+      const nn = n + 1.5 * line++;
+      people.push({ person: key, asset_id: a(people.length), far: true, path: [[e0, nn], [e1, nn]], minute: 600, pace, d: Math.hypot(e0, nn), ...extra });
+      meta.set(key, { lane: n, kind: extra.kind ?? 'walk', load: extra.load ?? null });
+    };
+    walk(`east_${n}`, -3 * w, 9 * w, 1.3);
+    walk(`west_${n}`, 6 * w, -6 * w, 1.4, { kind: 'walk' });
+    walk(`run_${n}`, -4 * w, 30 * w, 3.6, { kind: 'run' });
+    walk(`stop_${n}`, -1 * w, 0.4 * w, 1.2, { kind: 'stop' });
+    walk(`bundle_${n}`, 4 * w, -8 * w, 1.2, { kind: 'laden', load: 'bundle' });
+    walk(`boards_${n}`, -2 * w, 8 * w, 1.1, { kind: 'laden', load: 'boards' });
+    const se = 1.5 * w;
+    people.push({ person: `seat_${n}`, asset_id: a(3), far: true, at: { e: se, n, heading_deg: 180 }, y: SEAT_REF + 0.12 - 0.93, seat: SEAT_REF, d: Math.hypot(se, n) });
+    meta.set(`seat_${n}`, { lane: n, kind: 'seat', load: null });
+    const b = new THREE.Group(); b.add(new THREE.Mesh(benchGeo, benchMat), new THREE.Mesh(legGeo, benchMat)); b.position.set(se, 0, -(n + 0.15)); benches.add(b);
+  });
+  const assets = createHumanAssets({ assetBase: new URL('../assets/', location.href), sceneId: q.get('scene') });
+  const humans = { assets, actors: [], shown: true, isHeld: () => false, season: 'summer' };
+  const days = { outdoors: () => [], get when() { return { date: '1871-07-15', hour: 10 }; }, get handedBack() { return 0; } };
+  const crowd = createCrowd({ humans, days, renderer, tier, compact, run: q.get('run') === '1', heightAt: () => 0, assetIds, scene: '1871' });
+  // A source's rows (as fair-crowd and the fire night list theirs), each `d` its distance from the eye.
+  crowd.addSource({ outdoors: () => people.map((r) => ({ ...r, d: Math.hypot((r.at?.e ?? r.path[0][0]) - camera.position.x, (r.at?.n ?? r.path[0][1]) + camera.position.z) })) });
+  scene.add(crowd.group);
+
+  // The eye: `pan` walks east at a walking pace looking straight north (the lanes slide across);
+  // `follow` walks east beside the 50 m lane's east walker, turned onto it so it holds the middle of
+  // the frame while everyone else slides; `still` stands.
+  let t = 0, frames = 0;
+  const followKey = `east_${lanes.includes(50) ? 50 : lanes[1]}`;
+  function place() {
+    if (mode === 'still') { camera.position.set(0, 1.6, 0); camera.lookAt(0, 1.6, -100); }
+    else if (mode === 'pan') { camera.position.set(-20 + EYE_M_S * t, 1.6, 0); camera.lookAt(camera.position.x, 1.6, -100); }
+    else {
+      const p = crowd.sample(people.length).find((s) => s.key === followKey);
+      const e = p ? p.e : 0;
+      camera.position.set(e - 8, 1.6, 0); camera.lookAt(e, 1.4, -(p ? p.n : 50));
+    }
+    camera.updateMatrixWorld();
+  }
+  function step(n = 1) {
+    let ms = 0;
+    for (let i = 0; i < n; i++) {
+      t += DT; frames++;
+      place();
+      const t0 = performance.now();
+      crowd.update(DT, camera, { e: camera.position.x, n: -camera.position.z });
+      ms += performance.now() - t0;
+    }
+    return ms / Math.max(1, n);
+  }
+  // What each person is drawn as now: the tier, where, which way, and how far along their walk.
+  const m4 = new THREE.Matrix4(), pv = new THREE.Vector3(), qv = new THREE.Quaternion(), sv = new THREE.Vector3(), fwd = new THREE.Vector3();
+  function trace() {
+    const mids = [], cards = [], loads = [];
+    crowd.group.traverse((o) => {
+      if (o.isInstancedMesh && o.geometry.attributes.iA) {
+        const a = o.geometry.attributes.iA;
+        for (let i = 0; i < o.count; i++) {
+          o.getMatrixAt(i, m4); m4.decompose(pv, qv, sv);
+          fwd.set(0, 0, 1).applyQuaternion(qv);
+          mids.push({ e: pv.x, n: -pv.z, y: pv.y, yaw: Math.atan2(fwd.x, fwd.z), frame: a.getX(i), blend: a.getZ(i), scale: sv.y });
+        }
+      } else if (o.isInstancedMesh && /^crowd_load_/.test(o.name)) {
+        for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m4); pv.setFromMatrixPosition(m4); loads.push({ kind: o.name.replace(/^crowd_load_|_near$/g, ''), e: pv.x, n: -pv.z }); }
+      }
+    });
+    const cm = crowd.group.getObjectByName('crowd_cards');
+    if (cm) {
+      const g = cm.geometry.attributes;
+      for (let i = 0; i < cm.geometry.instanceCount; i++) cards.push({ e: g.iPos.getX(i), n: -g.iPos.getZ(i), y: g.iPos.getY(i), yaw: g.iPos.getW(i), u: g.iPose.getX(i), start: g.iPose.getY(i), count: g.iPose.getZ(i), w: g.iCell.getZ(i), scale: g.iCell.getX(i) });
+    }
+    const near = (list, p, r) => { let best = null, bd = r; for (const c of list) { const d = Math.hypot(c.e - p.e, c.n - p.n); if (d < bd) { bd = d; best = c; } } return best; };
+    const H = renderer.domElement.height, out = [];
+    for (const p of crowd.sample(people.length)) {
+      const m = meta.get(p.key); if (!m) continue;
+      const mid = p.wm > 0.02 ? near(mids, p, 0.5) : null, card = p.wf > 0.02 ? near(cards, p, 0.5) : null;
+      // Projected height of a 1.7 m figure where they stand, in drawing-buffer pixels.
+      const top = new THREE.Vector3(p.e, (p.yd ?? 0) + 1.7, -p.n).project(camera), foot = new THREE.Vector3(p.e, p.yd ?? 0, -p.n).project(camera);
+      const onScreen = Math.abs(foot.x) <= 1 && foot.z < 1 && top.y > -1 && foot.y < 1;
+      const load = m.load ? loads.filter((l) => l.kind === m.load && Math.hypot(l.e - p.e, l.n - p.n) < (m.load === 'boards' ? 2.2 : 1.6)).length > 0 : null;
+      out.push({ key: p.key, kind: m.kind, lane: m.lane, d: p.d, e: p.e, n: p.n, wm: p.wm, wf: p.wf, seat: p.seat, onScreen, px: ((top.y - foot.y) / 2) * H,
+        mid: mid && { yaw: mid.yaw, frame: mid.frame, blend: mid.blend, y: mid.y }, card: card && { yaw: card.yaw, u: card.u, start: card.start, count: card.count, y: card.y }, load });
+    }
+    return out;
+  }
+  function shot({ crop = null, zoom = 1, quality = 0.9 } = {}) {
+    const t0 = performance.now();
+    renderer.render(scene, camera);
+    const renderMs = performance.now() - t0;
+    const src = renderer.domElement;
+    if (!crop) return { jpg: src.toDataURL('image/jpeg', quality), renderMs, info: { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles } };
+    const [x, y, w, h] = crop, c = document.createElement('canvas');
+    c.width = w * zoom; c.height = h * zoom;
+    const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+    g.drawImage(src, x, y, w, h, 0, 0, w * zoom, h * zoom);
+    return { jpg: c.toDataURL('image/jpeg', quality), renderMs, info: { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles } };
+  }
+  // Where a world point lands in the drawing buffer (for crops).
+  function toPixel(e, y, n) {
+    const v = new THREE.Vector3(e, y, -n).project(camera), c = renderer.domElement;
+    return [((v.x + 1) / 2) * c.width, ((1 - v.y) / 2) * c.height];
+  }
+  Object.assign(window.__pan, { crowd, step, trace, shot, toPixel, people, meta, census: () => crowd.census(), buffer: () => [renderer.domElement.width, renderer.domElement.height],
+    hasLoadReach: typeof crowdModule.loadReach === 'function', time: () => t, frames: () => frames });
+  // Settle: load and bake every dress before the clock starts (a few frames, the eye at its start).
+  place();
+  let tries = 0;
+  const settle = () => {
+    crowd.update(0, camera, { e: camera.position.x, n: -camera.position.z });
+    const c = crowd.census();
+    if ((c.bodiesReady >= assetIds.length && c.baked >= assetIds.length) || ++tries > 1200) { window.__pan.ready = true; return; }
+    setTimeout(settle, 50);
+  };
+  settle();
+} catch (err) { window.__pan.error = String(err?.stack ?? err); }
+</script></body></html>

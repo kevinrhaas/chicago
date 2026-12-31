@@ -1,3 +1,4 @@
+import { walkBias } from './paving-depth-1933.js';
 /** The two southern Illinois Central crossings and the park inlet.
  * Coordinates, registration limits and reconstructed grades in SOUTH-ACCESS.md.
  * Stations are local east, north, rise over the inland road and optional support. */
@@ -16,7 +17,7 @@ const spans=[
       [2137,-5359,7.2,1],[2154,-5355,9.2,1],[2180,-5344,9.6],
       [2203,-5334,9.6],[2229,-5326,9.2,1],[2247.6,-5325.6,8,1],
       [2274,-5325.3,6.2,1],[2304.35,-5322.8,4.72,1],[2314.35,-5322.8,-.08]],
-    half:3,steps:30},
+    half:3,steps:30,streetCrossing:3},
   {id:'oakwood',label:oak+' viaduct',sources:[chart,'rand_mcnally_century_progress_road_map_1933'],
     note:'The lake survey shows Oakwood Boulevard curving across the Illinois Central toward the lakeside turn. The grade, supports, parapets and road width are reconstructed.',
     path:[[2737.74,-6982.84,0],[2780,-6962.46,1.8,1],[2810,-6947.97,3.7,1],
@@ -41,15 +42,17 @@ export function gradeStreet(row,at){
 export function southAccess(ground,confidence,detail){
   const concrete=0xbdb6a6, pavement=0x938b7c, limestone=0xe0dacf;
   const steel=0x453a31, enamel=0x81969e, bronze=0xa38462;
-  const material=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide});
+  const material=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,...walkBias});
   const decks=[],rails=[],streets=[],pieces=[];
   const tint=new T.Color(), sides=[-1,1];
   const mix=(a,b,t)=>a.clone().lerp(b,t);
   const en=p=>[p.x,-p.z];
-  for(const {id,label,note,path,sources,half,steps} of spans){
+  for(const {id,label,note,path,sources,half,steps,streetCrossing} of spans){
     const pos=[],rgb=[];
     const name='south_access_'+id;
-    const datum=ground(...path[0].slice(0,2))+.08;
+    // The park landing meets Inner Drive at grade. Set its deck just
+    // below the carriageway instead of sharing the same plane.
+    const datum=ground(...path[0].slice(0,2))+(id==='park' ? .077 : .08);
     const xyz=path.map(([e,n,h])=>new T.Vector3(e,datum+h,-n));
     const normals=xyz.slice(1).map((b,i)=>{
       const a=xyz[i];
@@ -79,10 +82,12 @@ export function southAccess(ground,confidence,detail){
       }
     }
     // Each sloping face supplies its own plane, including on mitered corners.
-    function walk(a,b,c){
+    function walk(a,b,c,allowUnder){
       const plane=new T.Plane().setFromCoplanarPoints(a,b,c), v=plane.normal;
-      decks.push({id:name+':deck:'+decks.length,kind:'bridge',pts:[en(a),en(b),en(c)],noFall:true,
-        y:a.y,heightAt:(e,n)=>(v.z*n-v.x*e-plane.constant)/v.y});
+      const surface={id:name+':deck:'+decks.length,kind:'bridge',pts:[en(a),en(b),en(c)],noFall:true,allowUnder,
+        y:a.y,heightAt:(e,n)=>(v.z*n-v.x*e-plane.constant)/v.y};
+      decks.push(surface);
+      return surface;
     }
     const sectionAt=(a,b,t)=>(x,h)=>mix(a(x,h),b(x,h),t);
     for(let i=1;i<section.length;i++){
@@ -90,6 +95,7 @@ export function southAccess(ground,confidence,detail){
       const flight=steps&&i===section.length-1;
       const raised=path[i][2]>0||path[i-1][2]>0;
       streets.push({a:en(a(0)),b:en(b(0)),width_m:2*half,name:label});
+      let left,right;
       if(flight){
         for(let j=0;j<steps;j++){
           const high=sectionAt(a,b,j/steps), low=sectionAt(a,b,(j+1)/steps);
@@ -101,7 +107,11 @@ export function southAccess(ground,confidence,detail){
       }else{
         const p=a(-half),q=a(half),r=b(half),s=b(-half);
         quad(p,q,r,s,id==='31st'?concrete:pavement);
-        walk(p,q,r);walk(p,r,s);
+        // Lake Park Avenue passes below the two spans adjoining the crossing.
+        // Bind each guard to its own inclined face so it stops only deck traffic.
+        const overStreet=i===streetCrossing||i-1===streetCrossing;
+        right=walk(p,q,r,overStreet);
+        left=walk(p,r,s,overStreet);
         if(raised)quad(a(-half,-.36),b(-half,-.36),b(half,-.36),a(half,-.36),concrete);
       }
       for(const sign of sides){
@@ -121,8 +131,11 @@ export function southAccess(ground,confidence,detail){
           const u=k/count;
           block(sectionAt(a,b,u),sectionAt(a,b,u+2*h),x,.11,0,1.07,enamel);
         }
-        rails.push({id:name+':rail:'+rails.length,top:Math.max(a(0).y,b(0).y)+1.1,
-          pts:[a(x-.12),a(x+.12),b(x+.12),b(x-.12)].map(en)});
+        const rail={id:name+':rail:'+rails.length,top:Math.max(a(0).y,b(0).y)+1.1,
+          pts:[a(x-.12),a(x+.12),b(x+.12),b(x-.12)].map(en)};
+        const deck=sign>0?right:left;
+        if(deck?.allowUnder)rail.guardDeck=deck;
+        rails.push(rail);
         if(!flight)block(a,b,x*.69,.21,-.89,.56,steel);
       }
       if(path[i][3]){

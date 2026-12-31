@@ -1,0 +1,25 @@
+{
+  "asset_id": "cow_milch_1871",
+  "kind": "authored",
+  "authored_exception": "Licensed third-party mesh, used as the anatomy of the 1871 town's cows; unchanged original kept, derivative baked by tools/bake_cow_model.py.",
+  "author": "Josué Boisvert",
+  "author_url": "https://sketchfab.com/JosueBoisvert",
+  "title": "Cow",
+  "license": "CC-BY-4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://sketchfab.com/3d-models/cow-99d333e3b4e4470a8d7d38436489c001",
+  "retrieved_from": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-042/99d333e3b4e4470a8d7d38436489c001.glb",
+  "retrieved": "2026-12-25",
+  "dataset_notice": "Objaverse (Deitke et al., 2022), ODC-By 1.0 for the database as a whole; the object's own licence is CC BY 4.0.",
+  "original_file": "cow-josueboisvert-original.glb",
+  "original_source_sha256": "5abb249d4637ec4c2f303572f1d7ccb53a2a335733633455673f6f57b51454a0",
+  "original_source_bytes": 3666688,
+  "derivative": {
+    "file": "renderers/web/js/town-animals-cow-model.js",
+    "tool": "tools/bake_cow_model.py",
+    "check": "python3 tools/bake_cow_model.py --check",
+    "changes": "ADAPTATION.md"
+  },
+  "evidence_scope": "Modern model used for anatomy only; attests no 1871 animal. Shape and size are held to allen_1868_american_cattle (Plate 21); liberty L-1871-oleary-place-4628.",
+  "ticket": "T-4628"
+}

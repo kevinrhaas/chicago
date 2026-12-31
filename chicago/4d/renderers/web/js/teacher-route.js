@@ -18,7 +18,7 @@
  *
  * Pure: no DOM, no storage. tools/test_teacher_route.mjs reads it against the real scenes.
  */
-export const ROUTE_YEARS = Object.freeze(['1812', '1835', '1871', '1904']);
+export const ROUTE_YEARS = Object.freeze(['1812', '1835', '1871', '1893', '1893_downtown', '1904', '1933']);
 export const ROUTE_VERSION = 1;
 export const ROUTE_FORMAT = '4d-chicago-route';
 export const ROUTE_LIMITS = Object.freeze({ stops: 20, title: 80, note: 280, question: 280, url: 6000, file: 65536, answer: 2000 });
@@ -126,6 +126,16 @@ export function parseRouteLink(search) {
 }
 
 const PATH_YEAR = /\/(\d{4})(\/?(?:index\.html)?)$/;
+// Downtown shares 1893's portal door, but has its own walk URL and classroom.
+export function setClassScene(url, scene) {
+  if (!ROUTE_YEARS.includes(scene)) return false;
+  if (PATH_YEAR.test(url.pathname)) {
+    url.pathname = url.pathname.replace(PATH_YEAR, scene === '1893_downtown' ? '/walk/' : '/' + scene + '$2');
+  }
+  if (PATH_YEAR.test(url.pathname)) url.searchParams.delete('year');
+  else url.searchParams.set('year', scene);
+  return true;
+}
 /**
  * The link that opens `route`: this page (or, given `year`, the same page for that year), its
  * query and fragment replaced by the route alone. Null when it would pass the length bound,
@@ -137,13 +147,10 @@ export function routeLink(route, href = globalThis.location?.href, { year = null
   let url;
   try { url = new URL(href); } catch { return null; }
   if (!['http:', 'https:'].includes(url.protocol)) return null;
-  const want = year ? String(year) : null;
-  const pathYear = url.pathname.match(PATH_YEAR);
-  const keepYear = url.searchParams.has('year') || (want && !pathYear);
-  if (want && pathYear) url.pathname = url.pathname.replace(PATH_YEAR, `/${want}$2`);
-  const yearParam = want ?? url.searchParams.get('year');
+  const want = String(year ?? route.year);
+  if (!ROUTE_YEARS.includes(want) || want !== String(route.year)) return null;
   url.search = ''; url.hash = '';
-  if (keepYear && yearParam) url.searchParams.set('year', yearParam);
+  setClassScene(url, want);
   url.searchParams.set('route', param);
   return url.href.length > ROUTE_LIMITS.url ? null : url.href;
 }

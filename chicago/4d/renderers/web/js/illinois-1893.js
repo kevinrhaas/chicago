@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { lettering } from './fair-signs-1893.js';
+import { smoothProfile } from './round-profile-1893.js';
 
 // The Illinois Building, from the lagoon and the southeast lawn.
 // Dimensions follow Flinn, pp. 151–152. C. D. Arnold, view 72, supplies
@@ -423,9 +424,11 @@ export function drawIllinois(record, datum, bottom, {light, strip, vertex, slab}
     side=0;
     // Bell-shaped caps, a projecting lip and a narrow stem under
     // the urn, visible above the triangular window pediments.
-    profile(x,z,light?8:16,[[22.1,3.05],[22.91,3.41,cream],[23.12,3.59,white],
-      [23.28,3.57,lead],[23.86,3.08,cream],[25.49,2.56,wall],[26.14,2.18,wall],
-      [26.61,1.27,cream],[26.74,.86,lead],[26.99,.6,cream],[27.17,.21,shade],
+    // T-4576. Sixteen sides (eight in Light) showed their corners against the sky and the
+    // bell broke at each measured point: more sides, and a curve through the bell's four.
+    profile(x,z,light?12:24,[[22.1,3.05],[22.91,3.41,cream],[23.12,3.59,white],
+      [23.28,3.57,lead],...smoothProfile([[23.86,3.08,cream],[25.49,2.56,wall],[26.14,2.18,wall],
+        [26.61,1.27,cream]],light?2:4),[26.74,.86,lead],[26.99,.6,cream],[27.17,.21,shade],
       [27.39,.21,bronze],[27.76,.46,bronze],[28.21,.48,shade],
       [28.26,.56,bronze],[28.42,.56,bronze]],bronze);
   }

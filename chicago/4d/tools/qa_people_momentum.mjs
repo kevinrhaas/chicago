@@ -10,6 +10,8 @@
 //   false_start               set off, stopped (stopPath) after 0.3 s, then away another way
 //   redirect                  walking at pace, handed a new path that turns back sharply
 //   interrupted               walking at pace, stopped mid-stride, then sent on to the end
+//   hailed                    walking at pace, held by someone behind (pausePath: pulled up along
+//                             the way, turned to them, stood), then on to the end (resumePath)
 //
 // What each replay is held to (the acceptance lines):
 //   endpoint   the figure stands within ENDPOINT_M of its path's last point, and its feet
@@ -27,6 +29,9 @@
 //   momentum   a planned start, stop or corner never changes the root's speed faster than
 //              ACCEL_M_S2 (a stopPath() is a caller's instant stop by contract: its frame is
 //              reported, not gated)
+//   swerve     nor its velocity, speed and direction together, faster than SWERVE_M_S2: a corner
+//              is walked round on an arc, or stood at and turned on the spot, never taken in a frame
+//   turn       the body's turning rate gathers and runs down at no more than TURN_ACCEL_DEG_S2
 //
 //   node tools/qa_people_momentum.mjs --check                  the gate (tools/check.sh)
 //   node tools/qa_people_momentum.mjs [--out DIR] [--case c] [--hz 30] [asset ...]   evidence
@@ -53,6 +58,11 @@ export const TH = Object.freeze({
   ACCEL_M_S2: 3.0,     // proposed: a walker's planned speed change (gait initiation and
                        // termination run about 1-2 m/s^2; a run's pull-up RUN_STOP_M_S2 3.5)
   ACCEL_RUN_M_S2: 4.0,
+  SWERVE_M_S2: 4.0,    // proposed: the root's velocity (speed and direction) changes no faster,
+                       // over a tenth of a second: a corner is walked round, not taken in a frame
+  TURN_ACCEL_DEG_S2: 2000,   // proposed: a turn gathers and runs down (humans.js TURN_ACCEL_DEG_S2 900;
+                             // the frame it goes from gathering to running down reads up to twice
+                             // that); stepped to its full rate, it read 6,600 at 30 Hz and up
 });
 
 const args = process.argv.slice(2);
@@ -75,6 +85,7 @@ export const CASES = Object.freeze({
   false_start: { path: [[0, 0], [5, 0]], events: [{ at: 0.3, stop: true }, { at: 1.3, to: [[-1.5, 3]] }] },
   redirect: { path: [[0, 0], [8, 0]], events: [{ at: 2.2, to: [[1, 3]] }] },
   interrupted: { path: [[0, 0], [8, 0]], events: [{ at: 1.9, stop: true }, { at: 2.9, to: [[8, 0]] }] },
+  hailed: { path: [[0, 0], [8, 0]], events: [{ at: 1.9, pause: 215 }, { at: 4.6, resume: true }] },
 });
 const LEAD_S = 0.25, SETTLE_S = 1.2, LIMIT_S = 18;
 
@@ -87,7 +98,7 @@ const hooks = registerHooks({ resolve(spec, ctx, next) {
   return next(spec, ctx);
 } });
 const THREE = await import(new URL('three.module.js', threeDir));
-const { HumanActor } = await import(new URL('js/humans.js', web));
+const { HumanActor, roundCorners, ROUND_CUT_M, ROUND_MAX_DEG, ROUND_STEP_DEG } = await import(new URL('js/humans.js', web));
 const { parseVariationKit } = await import(new URL('js/human-variation.js', web));
 hooks.deregister();
 const loader = await gltfLoader();
@@ -164,6 +175,8 @@ export function replay(gltf, instance, name, hz) {
     if (i === startF) assert.ok(actor.walkPath(spec.path.map(([e, n]) => ({ e, n })), { endHeading: spec.endHeading ?? null }), `${name}: walkPath`);
     for (const ev of events) if (ev.f === i) {
       if (ev.stop) { actor.stopPath(); stopFrames.push(i); }
+      else if (ev.pause != null) assert.ok(actor.pausePath(ev.pause), `${name}: pausePath`);
+      else if (ev.resume) assert.ok(actor.resumePath(), `${name}: resumePath`);
       else { target = ev.to.at(-1); actor.walkPath([{ e: actor.e, n: actor.n }, ...ev.to.map(([e, n]) => ({ e, n }))]); }
     }
     actor.update(dt, camera);
@@ -245,6 +258,22 @@ export function replay(gltf, instance, name, hz) {
     if (stopFrames.some((f) => rows[j].f >= f && rows[j].f < f + 2 * W)) { accelStop = Math.max(accelStop, a); continue; }
     if (a > accel) { accel = a; accelAt = rows[j].f; }
   }
+  // The root's velocity as a vector, the same way: how fast its travel changes, speed and
+  // direction together (a corner taken in one frame at 0.75 m/s reads about 10 m/s^2 here,
+  // round an arc of half a metre about 1).
+  const vel = (j) => (j >= W ? [(rows[j].e - rows[j - W].e) / span, (rows[j].n - rows[j - W].n) / span] : null);
+  let swerve = 0, swerveAt = null, turnRate = 0, turnJerk = 0;
+  for (let j = 2 * W; j < rows.length; j++) {
+    if (stopFrames.some((f) => rows[j].f >= f && rows[j].f < f + 2 * W)) continue;
+    const a = vel(j), b = vel(j - W), s = Math.hypot(a[0] - b[0], a[1] - b[1]) / span;
+    if (s > swerve) { swerve = s; swerveAt = rows[j].f; }
+  }
+  // The body's turning rate, and how fast that changes (degrees a second, and a second squared).
+  const rate = rows.map((r, j) => (j ? wrap(r.heading - rows[j - 1].heading) / dt : 0));
+  for (let j = 2; j < rows.length; j++) {
+    turnRate = Math.max(turnRate, Math.abs(rate[j]));
+    turnJerk = Math.max(turnJerk, Math.abs(rate[j] - rate[j - 1]) / dt);
+  }
   // Anticipation (evidence, not gated): how far the head is turned into the first corner (+ into
   // it) as the figure reaches it, and the body's own heading lead there.
   let lead = null;
@@ -267,6 +296,7 @@ export function replay(gltf, instance, name, hz) {
     stances: per.stances, touchdowns: per.touchdowns.length, steps: per.touchdowns.map((t) => `${t.s}${t.f}${t.mode === "walk" ? "" : "c"}`).join(" "), doubles, jumps, pose_errors: poseErrors.map((x) => ({ f: x.f, rule: x.rule })),
     slip_errors: classified.errors.filter((x) => x.class === 'slip').length,
     lead, accel_m_s2: r6(accel), accel_at_f: accelAt, stop_accel_m_s2: r6(accelStop), v_max_m_s: r6(vMax), heading_step_deg: r6(heading),
+    swerve_m_s2: r6(swerve), swerve_at_f: swerveAt, turn_rate_deg_s: r6(turnRate), turn_accel_deg_s2: r6(turnJerk),
   };
   result.digest = createHash('sha256').update(JSON.stringify(rows.map((r) => [r6(r.e), r6(r.n), r6(r.heading), r6(r.phase)]))).digest('hex').slice(0, 8);
   return { result, trace: { hz, source: `momentum ${name} ${instance.appearance.asset_id} @${hz}`, frames }, touchdowns: per.touchdowns };
@@ -286,10 +316,42 @@ export function failures(r) {
   if (r.slip_errors) out.push(`${r.slip_errors} loaded-slip errors`);
   const cap = r.v_max_m_s > 2.2 ? TH.ACCEL_RUN_M_S2 : TH.ACCEL_M_S2;
   if (!(r.accel_m_s2 <= cap)) out.push(`root speed changes ${r.accel_m_s2.toFixed(1)} m/s^2 at f${r.accel_at_f} (over ${cap})`);
+  if (!(r.swerve_m_s2 <= TH.SWERVE_M_S2)) out.push(`travel swerves ${r.swerve_m_s2.toFixed(1)} m/s^2 at f${r.swerve_at_f} (over ${TH.SWERVE_M_S2}: a corner taken in one frame)`);
+  if (!(r.turn_accel_deg_s2 <= TH.TURN_ACCEL_DEG_S2)) out.push(`turning rate changes ${Math.round(r.turn_accel_deg_s2)} deg/s^2 (over ${TH.TURN_ACCEL_DEG_S2}: a turn begun or ended at full rate)`);
   return out;
 }
 
+/** The rounding of a walked way's corners (humans.js roundCorners), on its own. */
+export function checkRounding() {
+  const P = (a) => a.map(([e, n, y = null]) => ({ e, n, y }));
+  const bearing = (a, b) => Math.atan2(b.e - a.e, b.n - a.n) * 180 / Math.PI;
+  for (const [name, path, corner] of [['a quarter turn left', [[0, 0], [3, 0], [3, 3]], 1], ['a quarter turn right', [[0, 0], [3, 0], [3, -3]], 1],
+    ['45 degrees', [[0, 0], [5, 0], [7, 2]], 1], ['a zigzag of metre legs', [[0, 0], [1, 0], [1, 1], [2, 1], [2, 2]], 1]]) {
+    const src = P(path), out = roundCorners(src), c = src[corner];
+    assert.ok(out.length > src.length, `${name}: rounded`);
+    assert.deepEqual([out[0], out.at(-1)], [src[0], src.at(-1)], `${name}: the ends are kept`);
+    const near = Math.min(...out.map((q) => Math.hypot(q.e - c.e, q.n - c.n)));
+    assert.ok(near > 0.01 && near <= ROUND_CUT_M + 1e-9, `${name}: passes ${near.toFixed(3)} m inside the corner (at most ${ROUND_CUT_M})`);
+    // No leg of the rounded way turns more than a step of the arc from the one before, or doubles back.
+    for (let i = 1; i < out.length - 1; i++) {
+      const turn = Math.abs(wrap(bearing(out[i], out[i + 1]) - bearing(out[i - 1], out[i])));
+      assert.ok(turn <= ROUND_STEP_DEG + 1e-6, `${name}: point ${i} turns ${turn.toFixed(1)} degrees`);
+    }
+    const arc = out.filter((q) => q.round);
+    assert.ok(Math.abs(arc[0].round.left) > Math.abs(arc.at(-1).round.left) - 1e-9 && Math.abs(arc.find((q) => Math.abs(q.round.left) < 1e-9)?.round.turn) > 0, `${name}: each arc point says what is left of its turn`);
+  }
+  // Left as laid: a reversal and a turn too sharp to round (stood at, turned on the spot), a
+  // corner with a height of its own (a tread), and a way of one leg.
+  for (const [name, path] of [['a reversal', [[0, 0], [5, 0], [1, 0]]], [`a turn over ${ROUND_MAX_DEG} degrees`, [[0, 0], [5, 0], [3, 3]]],
+    ['a corner on a tread', [[0, 0], [3, 0, 0.4], [3, 3]]], ['one leg', [[0, 0], [3, 0]]]]) {
+    const src = P(path);
+    assert.deepEqual(roundCorners(src), src, `${name}: left as laid`);
+  }
+  return 'corners rounded within the cut, ends kept, reversals, sharp turns and treads left as laid';
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
+  if (CHECK) console.log(`T-4314 rounding: ${checkRounding()}: ok`);
   const bodies = picked.length ? picked : BODIES;
   const cases = ONLY_CASE ? [ONLY_CASE] : Object.keys(CASES);
   const rates = ONLY_HZ ? [ONLY_HZ] : RATES;
@@ -309,6 +371,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       console.log(`${asset} ${name}@${hz}: ${result.seconds.toFixed(2)} s, end ${(result.endpoint_m * 100).toFixed(1)} cm, feet ${(result.feet_rest_m * 100).toFixed(1)} cm, ` +
         `spin ${result.spin_deg.toFixed(2)} deg, drift ${(result.drift_m * 1000).toFixed(1)} mm, ${result.touchdowns} steps, ` +
         `accel ${result.accel_m_s2.toFixed(1)} m/s^2${result.stop_accel_m_s2 ? ` (stopPath ${result.stop_accel_m_s2.toFixed(0)})` : ''}` +
+        `, swerve ${result.swerve_m_s2.toFixed(1)} m/s^2, turn ${Math.round(result.turn_rate_deg_s)} deg/s (${Math.round(result.turn_accel_deg_s2)} deg/s^2)` +
         `${bad.length ? `: ${bad.join('; ')}` : ': ok'}`);
       for (const b of bad) broke.push(`${asset} ${name}@${hz}: ${b}`);
       if (OUT) {

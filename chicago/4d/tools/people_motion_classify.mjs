@@ -20,7 +20,14 @@
 //                 far the fist's grip point lies from the thing, and the gap is
 //                 GRIP_TOL_M less that). A grip off by more than GRIP_POP_M past the
 //                 tolerance is an error in a single frame: the thing has visibly jumped
-//                 out of the hand, however soon it comes back.
+//                 out of the hand, however soon it comes back. T-4329 (round 9), a
+//                 handle and the hand round it: `palm` (the handle through the hand:
+//                 `in_m` is how deep its surface lies inside the hand's skin, palm and
+//                 fingers, and the gap is PALM_IN_M less that) and `open` (an open hand
+//                 laid on the handle: `wrap_deg` is how far round the handle the
+//                 fingers' last bones have come from the palm's side, the middle one of
+//                 index, middle and ring, and the gap is that less OPEN_WRAP_DEG, as a
+//                 thousandth per degree so it reads in the same units).
 //   pose          a bone that snaps: one frame's rotation step far above its neighbours'
 //                 (a step that holds), or a frame far off the path between its neighbours,
 //                 judged against the steps just outside them (a spike that returns). An
@@ -41,7 +48,7 @@
 //
 // Trace format (what tools/qa_people_motion_cpu.mjs, tools/people_motion_fixtures.mjs and
 // the browser recorder in tools/qa_people_motion_t3553.mjs write):
-//   { hz, source, frames: [ { f, t, cut?, page?, contacts?: [{ a, b, gap_m | off_m, kind, part?, allowed? }],
+//   { hz, source, frames: [ { f, t, cut?, page?, contacts?: [{ a, b, gap_m | off_m | in_m | wrap_deg, kind, part?, allowed? }],
 //       people: [ { id, on, d?, w?, e?, n?, tier?, look?, gait?: { mode, phase, weight },
 //                   feet?: { l: { interval, travel_m, min_m }, r: {…} },
 //                   pose?: { <bone>: [x, y, z, w] } } ] } ] }
@@ -62,6 +69,13 @@ export const TH = Object.freeze({
   GRIP_TOL_M: 0.02,            // proposed: the fist's grip point within 2 cm of the held thing (a
                                // finger's thickness): more is daylight between the hand and the handle
   GRIP_POP_M: 0.03,            // proposed: 3 cm past that in one frame is the thing jumping out of the hand
+  PALM_IN_M: 0.011,            // T-4329: a palm's pad gives 8 mm under a handle and a finger's 3 mm
+                               // (human-actions.js GRIP_FIT pad, press), with a vertex's 3 mm: deeper
+                               // is the handle through the hand
+  OPEN_WRAP_DEG: 160,          // proposed (T-4329): how far round a handle the fingers' last bones sit
+                               // (their skin's middle, from the handle's palm side; 90 is its side, 180
+                               // its far side). Mary's broom on dev 9cd753abe, an open hand laid on it,
+                               // read 127-137 at most; closed round it, 169-203
   POSE_FLOOR_DEG: 5,           // proposed: no bone step under 5 deg a frame is shown at all
   POSE_ERROR_DEG_S: 840,       // test_human_gait.mjs T-4379: a walking knee steps < 7 deg at 120 Hz
                                // (840 deg/s; 14 deg running, so twice this at a full run)
@@ -169,7 +183,9 @@ export function classifyTrace(trace, opts = {}) {
     }
   };
   // A grip's gap is the tolerance less how far the thing is from the fist; the others are signed.
-  const gapIn = (c) => (c.kind === 'grip' ? th.GRIP_TOL_M - c.off_m : c.gap_m);
+  const gapIn = (c) => (c.kind === 'grip' ? th.GRIP_TOL_M - c.off_m
+    : c.kind === 'palm' ? th.PALM_IN_M - c.in_m
+    : c.kind === 'open' ? (c.wrap_deg - th.OPEN_WRAP_DEG) / 1000 : c.gap_m);
   const gapOf = (k, key) => {
     const c = (frames[k].contacts ?? []).find((x) => pairKey(x) === key);
     return c ? round(gapIn(c)) : null;
@@ -191,7 +207,10 @@ export function classifyTrace(trace, opts = {}) {
         r.flagged = true;
         const pair = key.slice(key.indexOf(':') + 1), [ia, ib] = pair.split('|');
         add('contact', r.allowed ? 'review' : 'error', i, pair,
-          pop && r.n < th.CONTACT_FRAMES ? `grip: the held thing ${((th.GRIP_TOL_M - gap) * 100).toFixed(1)} cm out of the hand` : `${r.kind} gap below zero for ${th.CONTACT_FRAMES} frames`,
+          pop && r.n < th.CONTACT_FRAMES ? `grip: the held thing ${((th.GRIP_TOL_M - gap) * 100).toFixed(1)} cm out of the hand`
+            : r.kind === 'palm' ? `palm: the handle ${((th.PALM_IN_M - r.gap) * 1000).toFixed(1)} mm into the hand (more than ${th.PALM_IN_M * 1000}) for ${th.CONTACT_FRAMES} frames`
+            : r.kind === 'open' ? `open: the fingers ${(th.OPEN_WRAP_DEG + r.gap * 1000).toFixed(0)} deg round the handle (under ${th.OPEN_WRAP_DEG}) for ${th.CONTACT_FRAMES} frames`
+            : `${r.kind} gap below zero for ${th.CONTACT_FRAMES} frames`,
           { kind: r.kind, allowed: r.allowed, gap_mm: round(r.gap * 1000, 1), ...(r.part ? { part: r.part } : {}) },
           (k) => ({ a: brief(rows.get(ia)?.[k]), b: brief(rows.get(ib)?.[k]), gap_m: gapOf(k, key) }));
       }

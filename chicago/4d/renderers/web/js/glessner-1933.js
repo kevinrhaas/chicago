@@ -1,3 +1,4 @@
+import { bias } from './paving-depth-1933.js';
 /** John J. Glessner House, July 1933. See GLESSNER.md for evidence and costs. */
 import * as T from 'three';
 import { tintGlessnerGranite } from './glessner-stone.js';
@@ -38,7 +39,7 @@ export function house1933({frame,detail,confidence}){
     const u=53.22+(i*.093% .095),h=.115+(i*.057%.08);
     tri(p(u-.039,v,.01),p(u+.025,v+.025,.01),p(u+.055,v-.031,h),i%3?0x677d32:0x78843d);
   }
-  const g=new T.BufferGeometry(),m=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide});
+  const g=new T.BufferGeometry(),m=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,...bias(-.6)});
   g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
   g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
   g.setAttribute('_confidence',new T.BufferAttribute(new Float32Array(pos.length/3).fill(.5),1));

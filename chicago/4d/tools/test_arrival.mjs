@@ -7,6 +7,12 @@ import {
 } from '../renderers/web/js/arrival.js';
 import { createBoot } from '../renderers/web/js/boot-phases.js';
 
+// T-4817: direct picks and Nearby can offer different people.
+import { t } from '../renderers/web/js/strings/index.js';
+assert.match(t('arrival.tip.meet.touch'), /tapping a person directly.*Interact.*Nearby.*Greet if offered.*no actions/);
+assert.match(t('arrival.tip.meet.text'), /Click a person.*Press R.*Nearby.*no actions/);
+assert.doesNotMatch(t('arrival.tip.meet.title'), /anyone/i);
+
 assert.equal(easeInOut(0), 0);
 assert.equal(easeInOut(1), 1);
 

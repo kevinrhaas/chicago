@@ -17,12 +17,22 @@
   // The phone menu.
   const bar = $('#bar'), btn = $('.menu-btn');
   if (bar && btn) {
-    btn.addEventListener('click', () => {
-      const open = !bar.hasAttribute('data-open');
+    const setMenu = open => {
       bar.toggleAttribute('data-open', open);
       btn.setAttribute('aria-expanded', String(open));
+      btn.setAttribute('aria-label', open ? 'Close the menu' : 'Open the menu');
+    };
+    btn.addEventListener('click', () => setMenu(!bar.hasAttribute('data-open')));
+    $$('.menu a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+    bar.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && bar.hasAttribute('data-open')) {
+        setMenu(false);
+        btn.focus();
+      }
     });
-    $$('.menu a').forEach(a => a.addEventListener('click', () => { bar.removeAttribute('data-open'); btn.setAttribute('aria-expanded', 'false'); }));
+    bar.addEventListener('focusout', e => {
+      if (e.relatedTarget && !bar.contains(e.relatedTarget)) setMenu(false);
+    });
   }
 
   // Home: Enter 4D Chicago fades into the bar once the hero has scrolled away (look first, then step in),
@@ -65,26 +75,75 @@
   };
   const play = el => { if (!el._v) start(el); if (el._v && el._v !== 'dead') { const p = el._v.play(); if (p && p.catch) p.catch(() => {}); } };
   const pause = el => { if (el._v && el._v !== 'dead') el._v.pause(); };
+  // Keep the muted loops out of the way while a film is open or the page is hidden.
+  const dlg = $('#player'), visible = new Set();
+  let clipsPaused = false;
+  const syncLoop = el => clipsPaused || document.hidden || dlg?.open ? pause(el) : play(el);
+  const syncLoops = () => visible.forEach(syncLoop);
   if ('IntersectionObserver' in window) {
-    const fo = new IntersectionObserver(es => es.forEach(e => (e.isIntersecting ? play(e.target) : pause(e.target))), { rootMargin: '120px 0px' });
+    if (hero && frames.length && !reduced && !saveData) {
+      const key = 'chicago.site.pauseClips';
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'loop-toggle';
+      try { clipsPaused = sessionStorage.getItem(key) === 'true'; } catch { /* storage unavailable */ }
+      const update = () => {
+        toggle.title = clipsPaused ? 'Resume background clips' : 'Pause background clips';
+        toggle.setAttribute('aria-label', toggle.title);
+        toggle.classList.toggle('paused', clipsPaused);
+        syncLoops();
+      };
+      toggle.addEventListener('click', () => {
+        clipsPaused = !clipsPaused;
+        try { sessionStorage.setItem(key, String(clipsPaused)); } catch { /* keep this page's choice */ }
+        update();
+      });
+      hero.prepend(toggle);
+      update();
+    }
+    const fo = new IntersectionObserver(entries => {
+      for (const {target, isIntersecting} of entries) {
+        if (isIntersecting) { visible.add(target); syncLoop(target); }
+        else { visible.delete(target); pause(target); }
+      }
+    }, { rootMargin: '120px 0px' });
     frames.forEach(el => fo.observe(el));
   }
-  document.addEventListener('visibilitychange', () => frames.forEach(el => (document.hidden ? pause(el) : null)));
+  document.addEventListener('visibilitychange', syncLoops);
 
-  // The player: any [data-play] opens its film, with sound and controls.
-  const dlg = $('#player');
-  if (dlg) {
+  // Year links also work as standalone URLs. Keep modified clicks and the context menu.
+  if (dlg && dlg.showModal) {
     const vid = $('video', dlg), title = $('#player-title', dlg);
-    $$('[data-play]').forEach(b => b.addEventListener('click', () => {
+    dlg.setAttribute('aria-labelledby', title.id);
+    vid.setAttribute('aria-labelledby', title.id);
+    $$('[data-play]').forEach(b => b.addEventListener('click', e => {
+      if (b.href && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) return;
       const src = srcOf(b.dataset.play) || b.dataset.src;
       if (!src) return;
-      vid.src = src; title.textContent = b.dataset.title || '4D Chicago';
-      dlg.showModal(); const p = vid.play(); if (p && p.catch) p.catch(() => {});
+      e.preventDefault();
+      const adult = b.dataset.play === 'trailer-1812';
+      title.textContent = b.dataset.title || '4D Chicago';
+      if (adult) {
+        // Show a safe poster and require a second, explicit Play on the native controls.
+        title.textContent += ' · Adult · Graphic battle violence';
+        vid.poster = new URL('../media/films/trailer-1812.jpg', b.href).href;
+      }
+      vid.preload = adult ? 'metadata' : 'none';
+      vid.src = src;
+      dlg.showModal();
+      syncLoops();
+      if (!adult) vid.play().catch(() => { /* Native controls remain available. */ });
     }));
-    const close = () => { vid.pause(); vid.removeAttribute('src'); vid.load(); if (dlg.open) dlg.close(); };
-    $('[data-close]', dlg).addEventListener('click', close);
-    dlg.addEventListener('click', e => { if (e.target === dlg) close(); });
-    dlg.addEventListener('close', () => { vid.pause(); });
+    $('[data-close]', dlg).addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('close', () => {
+      if (dlg.open) return;
+      vid.pause();
+      vid.removeAttribute('src');
+      vid.removeAttribute('poster');
+      vid.load();
+      syncLoops();
+    });
   }
 
   // Filters: chips with data-filter narrow the [data-tags] items of their group. A group with
@@ -217,17 +276,16 @@
     }));
   });
 
-  // Preview (T-3796): a small marker that the site is early, with a way to send feedback. One click on × hides it for good on this browser.
+  // Keep the feedback shortcut and remember earlier dismissals.
   (() => {
     const KEY = 'chicago.site.preview';
     try { if (localStorage.getItem(KEY) === 'dismissed') return; } catch (e) { /* storage off: show it */ }
     const contact = $('.menu a[href*="contact"]');
     const el = document.createElement('aside');
     el.className = 'preview';
-    el.setAttribute('aria-label', 'Preview');
-    el.innerHTML = '<b>Preview</b>'
-      + `<a href="${contact ? contact.getAttribute('href') : '/contact/'}">Feedback</a>`
-      + '<button type="button" aria-label="Dismiss"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>';
+    el.setAttribute('aria-label', 'Feedback');
+    el.innerHTML = `<a href="${contact ? contact.getAttribute('href') : '/contact/'}">Feedback</a>`
+      + '<button type="button" aria-label="Dismiss feedback link"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>';
     $('button', el).addEventListener('click', () => {
       try { localStorage.setItem(KEY, 'dismissed'); } catch (e) { /* hidden for this visit only */ }
       el.classList.add('out');

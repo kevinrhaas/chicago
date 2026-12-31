@@ -240,16 +240,17 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
   }
   /** A frame point: `s` along, `x` left, `y` up. */
   const FP = (f, s, x, y) => { const [e, n] = f.world(s, x); return W3(e, n, y); };
-  /** A box in a frame, s0..s1 along, x0..x1 across, y0..y1 up (no bottom unless asked). */
-  function box(b, f, s0, s1, x0, x1, y0, y1, { bottom = false, T = null, ys0 = null } = {}) {
+  /** A box in a frame, s0..s1 along, x0..x1 across, y0..y1 up (no bottom unless asked; `ends` false: no
+   *  end faces, for a rail whose ends stand inside its posts or against its next length). */
+  function box(b, f, s0, s1, x0, x1, y0, y1, { bottom = false, T = null, ys0 = null, ends = true } = {}) {
     const p = (s, x, y) => FP(f, s, x, y);
     const y0a = ys0 ?? y0;
     const t = T ? [T, T, T, T] : null;
     face(b, [p(s0, x0, y1), p(s1, x0, y1), p(s1, x1, y1), p(s0, x1, y1)], [[s0, x0], [s1, x0], [s1, x1], [s0, x1]], t);
     face(b, [p(s0, x0, y0a), p(s1, x0, y0), p(s1, x0, y1), p(s0, x0, y1)], [[s0, y0a], [s1, y0], [s1, y1], [s0, y1]], t);
     face(b, [p(s0, x1, y0a), p(s0, x1, y1), p(s1, x1, y1), p(s1, x1, y0)], [[s0, y0a], [s0, y1], [s1, y1], [s1, y0]], t);
-    face(b, [p(s0, x0, y0a), p(s0, x0, y1), p(s0, x1, y1), p(s0, x1, y0a)], [[x0, y0a], [x0, y1], [x1, y1], [x1, y0a]], t);
-    face(b, [p(s1, x0, y0), p(s1, x1, y0), p(s1, x1, y1), p(s1, x0, y1)], [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], t);
+    if (ends) face(b, [p(s0, x0, y0a), p(s0, x0, y1), p(s0, x1, y1), p(s0, x1, y0a)], [[x0, y0a], [x0, y1], [x1, y1], [x1, y0a]], t);
+    if (ends) face(b, [p(s1, x0, y0), p(s1, x1, y0), p(s1, x1, y1), p(s1, x0, y1)], [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], t);
     if (bottom) face(b, [p(s0, x0, y0a), p(s0, x1, y0a), p(s1, x1, y0), p(s1, x0, y0)], [[s0, x0], [s0, x1], [s1, x1], [s1, x0]], t);
   }
   /** A ring of a cylinder about (e, n) between y0 and y1, `a0..a1` of its turn, inside faces. */
@@ -285,8 +286,10 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
   let cribLampAt = null;   // T-4172 L15: the crib's light, seen from the shore by night      // [three point, kind] of every gas lamp's glass
   const cards = new Map();
   const portalDepth = 0.9;
-  const portalArc = light ? 16 : 28;
-  const arc = light ? 8 : 12;
+  // The vaults' chords (the 1871 smooth sweep, 2026-12-24: from inside at eye height a crown of 8 or 12
+  // chords stood out as a polygon against its lamps; paid for by the railings' buried rail ends, `ends`).
+  const portalArc = light ? 24 : 40;
+  const arc = light ? 20 : 32;
   for (const r of walk.rivers) {
     const t = r.t, f = r.f, prof = t.profile;
     cardId = t.id;
@@ -333,14 +336,14 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
           const sa = s, sb = s0 + ((s1 - s0) * (i + 1)) / n, u = (sb - sa) / dress.rail_post;
           face(buf('railing'), [FP(f, sa, xr, yC), FP(f, sb, xr, yC), FP(f, sb, xr, yC + dress.rail_h), FP(f, sa, xr, yC + dress.rail_h)],
             [[0, 0], [u, 0], [u, 1], [0, 1]]);
-          box(buf('railIron'), f, sa, sb, xr - 0.03, xr + 0.03, yC + dress.rail_h - 0.02, yC + dress.rail_h + 0.04);
+          box(buf('railIron'), f, sa, sb, xr - 0.03, xr + 0.03, yC + dress.rail_h - 0.02, yC + dress.rail_h + 0.04, { ends: false });
         }
         railRuns.end(run);
         // The end pier at the street, its lamp on top.
         const xp = side * (half + dress.wall / 2), hp = dress.end_pier / 2;
         box(buf('stone'), f, mouth - hp * dir - hp, mouth - hp * dir + hp, xp - hp, xp + hp, street - 0.2, yC + 1.25);
         box(buf('stone'), f, mouth - hp * dir - hp - 0.06, mouth - hp * dir + hp + 0.06, xp - hp - 0.06, xp + hp + 0.06, yC + 1.25, yC + 1.42);
-        box(buf('iron'), f, mouth - hp * dir - 0.05, mouth - hp * dir + 0.05, xp - 0.05, xp + 0.05, yC + 1.42, yC + 2.6);
+        ring(buf('iron'), f.world(mouth - hp * dir, xp), 0.055, yC + 1.42, yC + 2.6, 0, Math.PI * 2, light ? 8 : 14);
         const g = [mouth - hp * dir, xp, yC + 2.75];
         box(buf('glass'), f, g[0] - 0.16, g[0] + 0.16, g[1] - 0.16, g[1] + 0.16, g[2] - 0.18, g[2] + 0.18);
         box(buf('iron'), f, g[0] - 0.2, g[0] + 0.2, g[1] - 0.2, g[1] + 0.2, g[2] + 0.18, g[2] + 0.26);
@@ -351,8 +354,11 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
       const back = dir > 0 ? innerStart : innerEnd, zb = z(back);
       const top = Math.fround(wTop - zp);
       const shape = new THREE.Shape();
-      shape.moveTo(-half - dress.wall, -0.4); shape.lineTo(half + dress.wall, -0.4);
-      shape.lineTo(half + dress.wall, top); shape.lineTo(-half - dress.wall, top); shape.closePath();
+      // its ends stop 10 cm short in the earth: at the walls' full width the south one stood 1 cm inside the foot
+      // passage, and a phone's depth buffer still lets an edge a centimetre behind the brick through
+      const xe = half + dress.wall - 0.1;
+      shape.moveTo(-xe, -0.4); shape.lineTo(xe, -0.4);
+      shape.lineTo(xe, top); shape.lineTo(-xe, top); shape.closePath();
       for (const section of sections) {
         const hole = new THREE.Path();
         hole.moveTo(...section[0]);
@@ -362,7 +368,7 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
       }
       const g = new THREE.ExtrudeGeometry(shape, { depth: portalDepth, bevelEnabled: false });
       const pa = g.getAttribute('position'), ua = g.getAttribute('uv');
-      const P = [], U = [];
+      const P = [], U = [], Nn = [];
       for (let i = 0; i < pa.count; i++) {
         const atBack = pa.getZ(i) > 0, h = pa.getY(i);
         // The arch and threshold follow the ramp. Keep the wall's coping level.
@@ -370,7 +376,10 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
         P.push(FP(f, atBack ? back : portal, pa.getX(i), y));
         const cap = i < g.groups[0].count;
         U.push([ua.getX(i), ua.getY(i) + (cap ? zp : 0)]);
-        if (P.length === 3) { face(buf('stone'), P.splice(0), U.splice(0)); }
+        // the arch ring's inside: each corner's normal from the arch's own centre, so the stone turns as a curve
+        const xc = r.lanes[pa.getX(i) < 0 ? 0 : 1], onArch = !cap && h >= spring - 1e-3 && h < top && Math.abs(pa.getX(i) - xc) <= w2 + 1e-3;
+        if (onArch) { const o = FP(f, 0, 0, 0), q = FP(f, 0, xc - pa.getX(i), spring - h); Nn.push([q[0] - o[0], q[1] - o[1], q[2] - o[2]]); }
+        if (P.length === 3) { const N = Nn.splice(0); face(buf('stone'), P.splice(0), U.splice(0), null, N.length === 3 ? N : null); }
       }
       g.dispose();
       conf = CONF.reconstructed;
@@ -433,14 +442,27 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
       const pz = (s) => pass.floor(s);
       const pb = [stA.s + stA.R, ...brk.filter((q) => q > stA.s + stA.R && q < stB.s - stB.R), stB.s - stB.R];
       conf = CONF.documented;
+      // At each end the passage runs into a round shaft: every line of its section stops where it meets the
+      // shaft's wall, on the floor's own slope (all cut off square, they left the walls open to the sky beside the
+      // stair; the 1871 smooth sweep, 2026-12-24).
+      const meet = (x) => Math.sqrt(Math.max(0, stA.R ** 2 - (x - xc) ** 2));
+      const line = (q, a, b) => pz(a) + ((pz(b) - pz(a)) * (q - a)) / (b - a);
       for (let k = 1; k < pb.length; k++) {
-        const s0 = pb[k - 1], s1 = pb[k];
-        if (s1 - s0 < 0.01) continue;
+        const first = k === 1, last = k === pb.length - 1, a = first ? stA.s : pb[k - 1], b = last ? stB.s : pb[k];
+        if (b - a < 0.01) continue;
+        const s0 = (x) => (first ? stA.s + meet(x) : a), s1 = (x) => (last ? stB.s - meet(x) : b);
         for (let i = 1; i < sect.length; i++) {
-          const [x0, h0] = sect[i - 1], [x1, h1] = sect[i];
-          face(buf('brickIn'), [FP(f, s0, x0, pz(s0) + h0), FP(f, s1, x0, pz(s1) + h0), FP(f, s1, x1, pz(s1) + h1), FP(f, s0, x1, pz(s0) + h1)],
-            [[s0, along[i - 1]], [s1, along[i - 1]], [s1, along[i]], [s0, along[i]]], [Tp(s0), Tp(s1), Tp(s1), Tp(s0)]);
+          const [x0, h0] = sect[i - 1], [x1, h1] = sect[i], q = [[s0(x0), x0, h0], [s1(x0), x0, h0], [s1(x1), x1, h1], [s0(x1), x1, h1]];
+          face(buf('brickIn'), q.map(([z1, x, h]) => FP(f, z1, x, line(z1, a, b) + h)), q.map(([z1], j) => [z1, along[j === 0 || j === 1 ? i - 1 : i]]), q.map(([z1]) => Tp(z1)));
         }
+      }
+      // and the shaft's wall comes down beside the arch to meet it, from the band over the mouth
+      for (const [st, dir] of [[stA, 1], [stB, -1]]) for (let i = 2; i < sect.length - 1; i++) {
+        const c = [sect[i - 1], sect[i]].map(([x, h]) => ({ x, h: Math.min(h, MOUTH_H_M), a: Math.asin(Math.max(-1, Math.min(1, (x - xc) / st.R))) * st.R }));
+        if (c[0].h >= MOUTH_H_M && c[1].h >= MOUTH_H_M) continue;
+        const w = (q, h) => FP(f, st.s + dir * meet(q.x), q.x, st.yBot + h);
+        face(buf('brickIn'), [w(c[0], c[0].h), w(c[1], c[1].h), w(c[1], MOUTH_H_M), w(c[0], MOUTH_H_M)],
+          [[c[0].a, st.yBot + c[0].h], [c[1].a, st.yBot + c[1].h], [c[1].a, st.yBot + MOUTH_H_M], [c[0].a, st.yBot + MOUTH_H_M]], Array(4).fill([0, 1, -1]));
       }
       // The flags of its floor, from stair foot to stair foot.
       for (let k = 1; k < pb.length; k++) {
@@ -460,28 +482,32 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
       for (const st of pass.stairs) {
         const Td = () => [0, 1, -1];
         const fs = frameOf(st.at, [f.ue, f.un]);
-        const N = light ? 14 : 24;
+        const N = light ? 24 : 40;   // a multiple of 4, so the wall over the mouth and the wall beside it share corners
         const toward = st.mouth, open = Math.PI / 2;
         // The shaft's brick: whole above the passage's arch, its mouth open below.
         ring(buf('brickIn'), st.at, st.R, st.yBot + MOUTH_H_M, st.yTop - 0.02, 0, Math.PI * 2, N, Td, fs);
         ring(buf('brickIn'), st.at, st.R, st.yBot - 0.05, st.yBot + MOUTH_H_M, toward + open, toward + Math.PI * 2 - open, Math.ceil(N / 2), Td, fs);
         // The foot's floor, the newel, and the treads winding about it.
         const Q = (a, rad, y) => FP(fs, Math.cos(a) * rad, Math.sin(a) * rad, y);
-        for (let i = 0; i < 12; i++) {
-          const a0 = (i / 12) * Math.PI * 2, a1 = ((i + 1) / 12) * Math.PI * 2;
+        for (let i = 0; i < N; i++) {
+          const a0 = (i / N) * Math.PI * 2, a1 = ((i + 1) / N) * Math.PI * 2;
           face(buf('pavingIn'), [Q(0, 0, st.yBot), Q(a1, st.R, st.yBot), Q(a0, st.R, st.yBot)], [[0, 0], [Math.cos(a1), Math.sin(a1)], [Math.cos(a0), Math.sin(a0)]], [[0, 1, -1], [0, 1, -1], [0, 1, -1]]);
         }
-        ring(buf('stoneIn'), st.at, NEWEL_R, st.yBot - 0.05, st.yTop + 2.2, 0, Math.PI * 2, 8, Td, fs);
+        ring(buf('stoneIn'), st.at, NEWEL_R, st.yBot - 0.05, st.yTop + 2.2, 0, Math.PI * 2, light ? 12 : 20, Td, fs);
         const steps = Math.round(st.turns * STAIR_STEPS), rise = (st.yTop - st.yBot) / steps;
         const dA = (st.turns * 2 * Math.PI) / steps;
         const Tt = [[0, 1, -1], [0, 1, -1], [0, 1, -1], [0, 1, -1]];
         for (let k = 0; k < steps; k++) {
           const a0 = st.door + st.hand * k * dA, a1 = a0 + st.hand * dA;
           const y = st.yTop - rise * (k + 1), yU = y + rise;
-          // The tread, its riser to the tread above, and its soffit.
-          face(buf('stoneIn'), [Q(a0, NEWEL_R, y), Q(a0, st.R, y), Q(a1, st.R, y), Q(a1, NEWEL_R, y)], [[0, 0], [1, 0], [1, 1], [0, 1]], Tt);
+          // The tread and its soffit, and its riser to the tread above.
+          // The tread and the soffit in two halves, their outer edge following the round wall (one chord left a
+          // 35 mm gap to it at the middle of a step).
+          for (const [h0, h1] of [[0, 0.5], [0.5, 1]]) for (const yy of [y, y - 0.12]) {
+            const b0 = a0 + (a1 - a0) * h0, b1 = a0 + (a1 - a0) * h1;
+            face(buf('stoneIn'), [Q(b0, NEWEL_R, yy), Q(b0, st.R, yy), Q(b1, st.R, yy), Q(b1, NEWEL_R, yy)], [[0, h0], [1, h0], [1, h1], [0, h1]], Tt);
+          }
           face(buf('stoneIn'), [Q(a0, NEWEL_R, y), Q(a0, st.R, y), Q(a0, st.R, yU), Q(a0, NEWEL_R, yU)], [[0, 0], [1, 0], [1, rise], [0, rise]], Tt);
-          face(buf('stoneIn'), [Q(a0, NEWEL_R, y - 0.12), Q(a0, st.R, y - 0.12), Q(a1, st.R, y - 0.12), Q(a1, NEWEL_R, y - 0.12)], [[0, 0], [1, 0], [1, 1], [0, 1]], Tt);
         }
         // The top landing, inside the door, before the first step.
         for (let i = 0; i < 4; i++) {
@@ -500,7 +526,7 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
         // conical roof (reconstructed).
         const doorHalf = Math.asin(Math.min(0.99, 0.7 / st.R));
         ring(buf('stone'), st.at, st.R + 0.12, st.yTop - 0.05, st.yTop + 2.5, st.door + doorHalf, st.door + Math.PI * 2 - doorHalf, N, null, fs);
-        ring(buf('stone'), st.at, st.R + 0.12, st.yTop + 2.1, st.yTop + 2.5, st.door - doorHalf, st.door + doorHalf, 2, null, fs);
+        ring(buf('stone'), st.at, st.R + 0.12, st.yTop + 2.1, st.yTop + 2.5, st.door - doorHalf, st.door + doorHalf, light ? 4 : 6, null, fs);
         const apex = st.yTop + 4.1;
         // the cone's normals: out and up by its slope at each corner, the apex's by the face's middle (round, not faceted)
         const coneN = (a) => { const c0 = Q(0, 0, 0), p = Q(a, 1, 0), h = apex - (st.yTop + 2.5), rr = st.R + 0.4; return [(p[0] - c0[0]) * h, rr, (p[2] - c0[2]) * h]; };
@@ -546,7 +572,7 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
     conf = CONF.documented;
     const rr = lt.inside_w / 2, ih = lt.inside_h;
     const sect = [];
-    const N = light ? 10 : 16;
+    const N = light ? 32 : 48;
     for (let i = 0; i <= N; i++) {
       const a = (i / N) * Math.PI * 2;
       const up = Math.sin(a) >= 0;
@@ -557,7 +583,8 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
     sect.push([rr, ih - rr]);
     const shaftR = lt.shaft_d / 2;
     const gap = Math.sqrt(Math.max(0, shaftR * shaftR - rr * rr));
-    const segs = 12, sA = gap, sB = LL - gap;
+    // straight and at one grade from shaft to shaft: six lengths of it (they were twelve, of 10 and 16 chords)
+    const segs = 6, sA = gap, sB = LL - gap;
     for (let k = 0; k < segs; k++) {
       const s0 = sA + ((sB - sA) * k) / segs, s1 = sA + ((sB - sA) * (k + 1)) / segs;
       for (let i = 1; i < sect.length; i++) {
@@ -573,7 +600,7 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
       const f0 = walk.lake.floor(s0), f1 = walk.lake.floor(s1), Tf = [0, 1, 99];
       face(buf('plankIn'), [FP(lf, s0, -0.52, f0), FP(lf, s1, -0.52, f1), FP(lf, s1, 0.52, f1), FP(lf, s0, 0.52, f0)],
         [[-0.52, s0], [-0.52, s1], [0.52, s1], [0.52, s0]], [Tf, Tf, Tf, Tf]);
-      for (const x of [-0.3, 0.3]) box(buf('ironIn'), lf, s0, s1, x - 0.025, x + 0.025, f0, f0 + 0.07, { T: Tf, ys0: f0 });
+      for (const x of [-0.3, 0.3]) box(buf('ironIn'), lf, s0, s1, x - 0.025, x + 0.025, f0, f0 + 0.07, { T: Tf, ys0: f0, ends: k === 0 || k === segs - 1 });
       conf = CONF.documented;
     }
     // The marble block, a mile and a half out on the south side (Andreas p. 68).
@@ -590,13 +617,13 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
       const toward = sh.id === 'shore' ? 0 : Math.PI;
       const g2 = Math.asin(Math.min(0.99, rr / sh.r));
       const foot = sh.bottom - 0.3, mouthTop = walk.lake.invert(sh.s) + ih + 0.05;
-      const Td = () => [0, 1, -1];
-      ring(buf('brickIn'), sh.at, sh.r, mouthTop, sh.top + 0.05, 0, Math.PI * 2, light ? 12 : 20, Td, sf);
-      ring(buf('brickIn'), sh.at, sh.r, foot, mouthTop, toward + g2, toward + Math.PI * 2 - g2, light ? 10 : 18, Td, sf);
+      const Td = () => [0, 1, -1], shN = light ? 32 : 40;
+      ring(buf('brickIn'), sh.at, sh.r, mouthTop, sh.top + 0.05, 0, Math.PI * 2, shN, Td, sf);
+      ring(buf('brickIn'), sh.at, sh.r, foot, mouthTop, toward + g2, toward + Math.PI * 2 - g2, shN - 4, Td, sf);
       // The floor of the foot, planked.
       const fl = sh.bottom;
-      for (let i = 0; i < 12; i++) {
-        const a0 = (i / 12) * Math.PI * 2, a1 = ((i + 1) / 12) * Math.PI * 2;
+      for (let i = 0; i < shN; i++) {
+        const a0 = (i / shN) * Math.PI * 2, a1 = ((i + 1) / shN) * Math.PI * 2;
         face(buf('plankIn'), [FP(sf, 0, 0, fl), FP(sf, Math.cos(a1) * sh.r, Math.sin(a1) * sh.r, fl), FP(sf, Math.cos(a0) * sh.r, Math.sin(a0) * sh.r, fl)],
           [[0, 0], [Math.cos(a1) * sh.r, Math.sin(a1) * sh.r], [Math.cos(a0) * sh.r, Math.sin(a0) * sh.r]], [[0, 1, -1], [0, 1, -1], [0, 1, -1]]);
       }
@@ -604,8 +631,9 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
       cardId = sh.id === 'crib' ? doc.crib.id : lt.id;
       // The curb round the mouth, its gate on the frame's left.
       const cr = sh.r + 0.35;
-      for (let i = 0; i < 16; i++) {
-        const a0 = (i / 16) * Math.PI * 2, a1 = ((i + 1) / 16) * Math.PI * 2, am = (a0 + a1) / 2;
+      const cN = 32;   // its gate's gap is 22.5 degrees either side, as it was at 16
+      for (let i = 0; i < cN; i++) {
+        const a0 = (i / cN) * Math.PI * 2, a1 = ((i + 1) / cN) * Math.PI * 2, am = (a0 + a1) / 2;
         if (Math.abs(Math.atan2(Math.sin(am - Math.PI / 2), Math.cos(am - Math.PI / 2))) < 0.42) continue;
         const q = (a, rad, y) => FP(sf, Math.cos(a) * rad, Math.sin(a) * rad, y);
         const y0 = sh.top - 0.05, y1 = sh.top + 0.95;
@@ -621,7 +649,7 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
         for (const b of [-1, 1]) box(buf('timber'), sf, -L2 - 0.15, L2 + 0.15, b * L2 - 0.15, b * L2 + 0.15, H - 0.3, H);
         for (const a of [-1, 1]) box(buf('timber'), sf, a * L2 - 0.15, a * L2 + 0.15, -L2 - 0.15, L2 + 0.15, H - 0.6, H - 0.3);
         box(buf('timber'), sf, -0.15, 0.15, -L2, L2, H, H + 0.3);
-        const wheel = new THREE.CylinderGeometry(0.9, 0.9, 0.12, 20, 1).rotateX(Math.PI / 2);
+        const wheel = new THREE.CylinderGeometry(0.9, 0.9, 0.12, light ? 20 : 36, 1).rotateX(Math.PI / 2);
         const wg = wheel.index ? wheel.toNonIndexed() : wheel, wp = wg.getAttribute('position'), wn = wg.getAttribute('normal');
         const P = [], U = [], Nn = [], o = FP(sf, 0, 0, 0);
         for (let i = 0; i < wp.count; i++) {
@@ -705,9 +733,25 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
       face(buf('roof'), [p(a[0], a[1], ct), p(b[0], b[1], ct), p(0, 0, top + crib.house.ridge_m + cu)], [[0, 0], [2.3, 0], [1.15, 1]]);
     }
     lampsAt.push(p(0, 0, ridge + cu * 0.6));
-    // The fog bell, hung at the lake gable.
-    box(buf('iron'), hf, hd + 0.3, hd + 0.62, -0.16, 0.16, eave - 0.2, eave + 0.3);
-      conf = CONF.documented;
+    // The fog bell, hung at the lake gable: turned (crown, waist and flared lip) in the 0.32 m by 0.5 m it had
+    // as a box (the 1871 smooth sweep, 2026-12-24), on an iron arm from the wall (reconstructed).
+    {
+      const bs = hd + 0.46, y0 = eave - 0.2, seg = light ? 12 : 24;
+      const prof = [[0, 0.44], [0.055, 0.435], [0.085, 0.4], [0.095, 0.32], [0.105, 0.2], [0.125, 0.09], [0.16, 0], [0.15, 0], [0.1, 0.12]];
+      const o = p(0, 0, 0);
+      const at = (k, a) => p(bs + Math.cos(a) * prof[k][0], Math.sin(a) * prof[k][0], y0 + prof[k][1]);
+      // the slope at joint j as piece k meets it: the mean of the two pieces there, but square at the lip and the ends
+      const piece = (k) => { const dr = prof[k][0] - prof[k - 1][0], dy = prof[k][1] - prof[k - 1][1], l = Math.hypot(dr, dy); return [-dy / l, dr / l]; };
+      const nr = (j, k) => { if (j < 1 || j > 5) return piece(k); const u = piece(j), v = piece(j + 1); return [u[0] + v[0], u[1] + v[1]]; };
+      const nAt = (n, a) => { const q = p(Math.cos(a) * n[0], Math.sin(a) * n[0], n[1]); return [q[0] - o[0], q[1] - o[1], q[2] - o[2]]; };
+      for (let k = 1; k < prof.length; k++) for (let i = 0; i < seg; i++) {
+        const a0 = (i / seg) * Math.PI * 2, a1 = ((i + 1) / seg) * Math.PI * 2, n0 = nr(k - 1, k), n1 = nr(k, k);
+        if (k === 1) face(buf('iron'), [at(0, a0), at(1, a1), at(1, a0)], [[0, 0], [1, 1], [0, 1]], null, [[0, 1, 0], nAt(n1, a1), nAt(n1, a0)]);
+        else face(buf('iron'), [at(k - 1, a0), at(k - 1, a1), at(k, a1), at(k, a0)], [[0, 0], [1, 0], [1, 1], [0, 1]], null, [nAt(n0, a0), nAt(n0, a1), nAt(n1, a1), nAt(n1, a0)]);
+      }
+      box(buf('iron'), hf, hd, bs + 0.03, -0.03, 0.03, y0 + 0.44, y0 + 0.5, { bottom: true });
+    }
+    conf = CONF.documented;
   }
 
   // ---------------------------------------------------------------- materials and meshes
@@ -739,8 +783,11 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
   };
   const glassMat = new THREE.MeshBasicMaterial({ color: 0xffd9a0 }); glassMat.name = 'tunnel-lamp-glass';
   const cribGlassMat = new THREE.MeshBasicMaterial({ color: 0xffd9a0 }); cribGlassMat.name = 'crib-light-glass';
+  // One texture for each painted picture, whoever wears it: a phone lets the canvas go at the first upload
+  // (canvas-release.js), so a second texture made of the same canvas drew black there (the tunnels' floors).
+  const woodMap = tex(wood, 0.5, 0.5), plankMap = tex(plank, 1 / 2.4, 1 / 2.4);
   const mats = {
-    paving: std('tunnel-paving', { map: tex(wood, 0.5, 0.5) }),
+    paving: std('tunnel-paving', { map: woodMap }),
     stone: std('tunnel-ashlar', { map: tex(paintAshlar(px), 1 / 2.4, 1 / 1.2), side: THREE.DoubleSide }),
     iron: std('tunnel-iron', { color: 0x2a2724, roughness: 0.6, metalness: 0.35, side: THREE.DoubleSide }),
     railIron: std('tunnel-rail-iron', { color: 0x2a2724, roughness: 0.6, metalness: 0.35, side: THREE.DoubleSide }),
@@ -751,11 +798,11 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
     clapboard: std('crib-clapboard', { map: tex(paintClapboard(px), 0.5, 1), side: THREE.DoubleSide }),
     timber: std('tunnel-timber', { map: tex(paintLogs(px), 1 / 3, 1 / 1.2), side: THREE.DoubleSide }),
     logs: std('crib-logs', { map: tex(paintLogs(px), 1 / 3, 1 / 1.2), side: THREE.DoubleSide }),
-    deck: std('crib-deck', { map: tex(plank, 1 / 2.4, 1 / 2.4) }),
+    deck: std('crib-deck', { map: plankMap }),
     pane: std('crib-pane', { color: 0x1c2024, roughness: 0.25, metalness: 0.2, side: THREE.DoubleSide }),
     brickIn: under('tunnel-brick', { map: tex(paintBrick(px), 1 / 1.2, 1 / 0.6) }),
-    pavingIn: under('tunnel-paving-in', { map: tex(wood, 0.5, 0.5) }),
-    plankIn: under('tunnel-plank-in', { map: tex(plank, 1 / 2.4, 1 / 2.4) }),
+    pavingIn: under('tunnel-paving-in', { map: woodMap }),
+    plankIn: under('tunnel-plank-in', { map: plankMap }),
     ironIn: under('tunnel-iron-in', { color: 0x4a4640 }),
     stoneIn: under('tunnel-stair-stone', { map: tex(paintAshlar(px), 1 / 2.4, 1 / 1.2) }),
     keystone: under('lake-tunnel-keystone', { map: tex(paintKeystone(lt.keystone_text), 1, 1) }),
@@ -787,6 +834,7 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
     meshes.push(mesh);
     out.stats.triangles += b.tris;
   }
+  bufs.clear();   // T-4009: the build lists (4.6 MB) are in the geometry now; the tunnels' own functions kept them
 
   // ---------------------------------------------------------------- the crib's light from the shore (T-4172 L15)
   // A lamp two miles out is a point of light, not a lit pane: by night a small glow of a few
@@ -943,14 +991,14 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
   const cages = new Map();
   for (const sh of walk.shafts) {
     const cg = new THREE.Group(); cg.name = `cage:${sh.id}`;
-    const r = sh.r - 0.12;
-    cg.add(solid(new THREE.CylinderGeometry(r, r, 0.12, 16), timberIn));
+    const r = sh.r - 0.12, round = light ? 24 : 32;
+    cg.add(solid(new THREE.CylinderGeometry(r, r, 0.12, round), timberIn));
     for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
       const post = solid(new THREE.BoxGeometry(0.07, 2.3, 0.07), mats.ironIn);
       post.position.set(a * r * 0.68, 1.15, b * r * 0.68); cg.add(post);
     }
-    const top = solid(new THREE.TorusGeometry(r * 0.96, 0.03, 4, 20).rotateX(Math.PI / 2), mats.ironIn); top.position.y = 2.3; cg.add(top);
-    const mid = solid(new THREE.TorusGeometry(r * 0.96, 0.025, 4, 20).rotateX(Math.PI / 2), mats.ironIn); mid.position.y = 1.05; cg.add(mid);
+    const top = solid(new THREE.TorusGeometry(r * 0.96, 0.03, 4, round).rotateX(Math.PI / 2), mats.ironIn); top.position.y = 2.3; cg.add(top);
+    const mid = solid(new THREE.TorusGeometry(r * 0.96, 0.025, 4, round).rotateX(Math.PI / 2), mats.ironIn); mid.position.y = 1.05; cg.add(mid);
     const rope = solid(new THREE.CylinderGeometry(0.02, 0.02, 1, 4), mats.ironIn); rope.name = 'rope'; cg.add(rope);
     movers.add(cg);
     cages.set(sh.id, { group: cg, rope });
@@ -966,7 +1014,7 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
     // spoked, so they are seen to turn as the car goes (Kevin, 2026-12-06: "make sure all wheels rotate")
     const wheels = [];
     for (const [x, z2] of [[-0.3, -0.5], [0.3, -0.5], [-0.3, 0.5], [0.3, 0.5]]) {
-      const w = solid(spokedWheelGeometry(0.15, 0.05, { spokes: 4, seg: 10, hubSides: 6 }), mats.ironIn); w.position.set(x, 0.15, z2); car.add(w); wheels.push(w);
+      const w = solid(spokedWheelGeometry(0.15, 0.05, light ? { spokes: 4, seg: 10, hubSides: 6 } : { spokes: 4, seg: 16, hubSides: 8 }), mats.ironIn); w.position.set(x, 0.15, z2); car.add(w); wheels.push(w);
     }
     car.userData.wheels = wheels;
     // The mule ahead, "dimly discerned in the gloom": a low body, neck, head and legs.

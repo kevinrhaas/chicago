@@ -83,7 +83,9 @@ export function sootAt(state, e, n) {
   const i0 = Math.max(0, Math.min(w - 1, Math.floor(u))), j0 = Math.max(0, Math.min(h - 1, Math.floor(v)));
   const i1 = Math.min(w - 1, i0 + 1), j1 = Math.min(h - 1, j0 + 1);
   const fu = clamp01(u - i0), fv = clamp01(v - j0);
-  const at = (i, j) => data[j * w + i] / 255;
+  // the soot is the field's first channel (T-4627 put the frame houses' wear in a second)
+  const stride = Math.max(1, Math.round(data.length / (w * h)));
+  const at = (i, j) => data[(j * w + i) * stride] / 255;
   return lerp(lerp(at(i0, j0), at(i1, j0), fu), lerp(at(i0, j1), at(i1, j1), fu), fv);
 }
 

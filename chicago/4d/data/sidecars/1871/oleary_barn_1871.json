@@ -80,19 +80,19 @@
               2.4,
               1.6
             ],
-            "wall": "boards",
-            "trim": "wood_trim",
-            "cornice": {
-              "kind": "light",
-              "proj": 0.1,
-              "material": "wood_trim"
-            },
+            "wall": "boards_weathered",
+            "trim": "wood_weathered",
             "roof": {
               "kind": "gable",
               "h": 1.45,
-              "eave": 0.25,
-              "covering": "shingle",
-              "ridge": "y"
+              "eave": 0.3,
+              "covering": "shingle_wood",
+              "ridge": "y",
+              "boards": {
+                "t": 0.05,
+                "rake": 0.14,
+                "material": "wood_weathered"
+              }
             },
             "faces": {
               "S": {
@@ -108,14 +108,25 @@
                     "w": 1.0,
                     "h": 2.0,
                     "sill": 0.0,
-                    "hood": "none"
+                    "hood": "none",
+                    "depth": 0.05,
+                    "leaf": "batten",
+                    "jamb": "wood_weathered",
+                    "casing": 0.09
                   },
                   {
                     "kind": "flat",
-                    "w": 1.0,
-                    "h": 0.9,
-                    "sill": 0.35,
-                    "hood": "none"
+                    "w": 0.7,
+                    "h": 0.7,
+                    "sill": 0.45,
+                    "hood": "none",
+                    "depth": 0.05,
+                    "lights": [
+                      2,
+                      1
+                    ],
+                    "casing": 0.09,
+                    "jamb": "wood_weathered"
                   }
                 ],
                 "override": [
@@ -125,6 +136,18 @@
                     ],
                     "storeys": [
                       0
+                    ],
+                    "kind": "blank",
+                    "w": 0.1,
+                    "h": 0.1,
+                    "sill": 0.5
+                  },
+                  {
+                    "bays": [
+                      0
+                    ],
+                    "storeys": [
+                      1
                     ],
                     "kind": "blank",
                     "w": 0.1,
@@ -145,14 +168,24 @@
                     "w": 2.4,
                     "h": 2.2,
                     "sill": 0.0,
-                    "hood": "none"
+                    "hood": "none",
+                    "depth": 0.05,
+                    "leaf": "batten",
+                    "jamb": "wood_weathered",
+                    "casing": 0.09,
+                    "leaves": 2
                   },
                   {
-                    "kind": "flat",
+                    "kind": "door_flat",
                     "w": 1.1,
-                    "h": 1.0,
-                    "sill": 0.3,
-                    "hood": "none"
+                    "h": 1.35,
+                    "sill": 0.12,
+                    "hood": "none",
+                    "depth": 0.05,
+                    "leaf": "batten",
+                    "jamb": "wood_weathered",
+                    "casing": 0.09,
+                    "hand": "left"
                   }
                 ]
               },
@@ -164,7 +197,7 @@
               "andreas_1885_v2",
               "chicago_board_police_fire_1871_report"
             ],
-            "note": "'A small wooden barn, sixteen by twenty feet, and fourteen feet high' with a loft above, 'recently filled with hay' (the Board's report and Andreas vol. 2, pp. 708-711); its cows, a calf and a horse stood below. Its doors are reconstructed: a man door from the yard and a wagon door on the alley, as the O'Learys kept a horse and wagon."
+            "note": "'A small wooden barn, sixteen by twenty feet, and fourteen feet high' with a loft above, 'recently filled with hay' (the Board's report and Andreas vol. 2, pp. 708-711); the O'Learys 'had five cows, a horse and wagon', and the barn 'contained several cows, a calf and a horse' (their affidavit, Andreas vol. 2, p. 708). No picture of it is known, so it is built as such a barn was: rough upright boards left bare, a shingle roof with plain rake boards and no cornice, board doors on strap hinges. Its doors are reconstructed: a man door from the yard, a wagon door on the alley for the horse and wagon, and over it the loft's hay door under a hoisting beam, where the hay came in from a wagon in the alley."
           }
         ],
         "fire": {
@@ -177,7 +210,38 @@
           ],
           "note": "The fire began in the barn, between 8:45 and 9:30 on Sunday evening (Andreas vol. 2, pp. 708, 719; the Board of Police and Fire Commissioners): it burned to the ground."
         },
-        "note": "THE O'LEARY BARN, built by T-3689 for the 1871 scene: a frame barn sixteen by twenty feet and fourteen feet high at the rear of the O'Leary lot on the north alley, a hayloft over five cows, a calf and a horse, where the fire began between 8:45 and 9:30 on the evening of Sunday 8 October 1871 (Andreas vol. 2, pp. 707-715). No picture of it is known: it burned that night."
+        "note": "THE O'LEARY BARN, built by T-3689 for the 1871 scene and rebuilt by T-4628: a frame barn sixteen by twenty feet and fourteen feet high at the rear of the O'Leary lot on the north alley, a hayloft over five cows, a calf and a horse, where the fire began between 8:45 and 9:30 on the evening of Sunday 8 October 1871 (Andreas vol. 2, pp. 707-715; Catherine O'Leary's testimony to the Board). No picture of it is known: it burned that night.",
+        "slabs": [
+          {
+            "pts": [
+              [
+                2.37,
+                5.9,
+                5.1
+              ],
+              [
+                2.51,
+                5.9,
+                5.1
+              ],
+              [
+                2.51,
+                6.88,
+                5.1
+              ],
+              [
+                2.37,
+                6.88,
+                5.1
+              ]
+            ],
+            "t": 0.14,
+            "material": "wood_weathered",
+            "confidence": "reconstructed",
+            "sources": [],
+            "note": "The hoisting beam over the loft's hay door, reconstructed: the loft held 'two tons of hay' (Catherine O'Leary's testimony)."
+          }
+        ]
       },
       "confidence": "inferred",
       "sources": [
@@ -249,7 +313,7 @@
       ]
     }
   ],
-  "research_note": "THE O'LEARY BARN, built by T-3689 for the 1871 scene: a frame barn sixteen by twenty feet and fourteen feet high at the rear of the O'Leary lot on the north alley, a hayloft over five cows, a calf and a horse, where the fire began between 8:45 and 9:30 on the evening of Sunday 8 October 1871 (Andreas vol. 2, pp. 707-715). No picture of it is known: it burned that night.",
+  "research_note": "THE O'LEARY BARN, built by T-3689 for the 1871 scene and rebuilt by T-4628: a frame barn sixteen by twenty feet and fourteen feet high at the rear of the O'Leary lot on the north alley, a hayloft over five cows, a calf and a horse, where the fire began between 8:45 and 9:30 on the evening of Sunday 8 October 1871 (Andreas vol. 2, pp. 707-715; Catherine O'Leary's testimony to the Board). No picture of it is known: it burned that night.",
   "research_doc": "",
   "review_required": false,
   "asset_lods": {

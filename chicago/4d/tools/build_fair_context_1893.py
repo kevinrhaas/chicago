@@ -307,6 +307,9 @@ def main():
         if extra["coordinate_frame"] != readings["coordinate_frame"]:
             raise ValueError("Additional street traces have a different origin")
         readings["features"].extend(extra["features"])
+        # T-4620: the streets the 1895 Sanborn plan draws and the survey lacked.
+        from fair_sanborn_1893 import plan_streets
+        readings["features"].extend(plan_streets())
         fork = read(ROOT / "data/traces/fairgrounds/1893/midway-fork.json")
         readings["features"] = [segment for feature in readings["features"]
                                 for segment in (fork if feature["properties"]["id"] == "midway_spine" else [feature])]

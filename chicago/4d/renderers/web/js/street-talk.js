@@ -46,11 +46,12 @@
  * Narration off (`speech().audible`), or before their clip is known: an unvoiced line is
  * silent, never read by a stand-in. The voice goes through the Narration bus (its level and
  * mute), quieter with distance, and the speaker's jaw follows it (human-mouth.js `say`) as a
- * jaunt host's does. A caption names who said what (`onCaption`), for anyone without sound.
+ * jaunt host's does, or their lips the sounds of the words where those are timed (T-4301, `lips`). A caption names who said what (`onCaption`), for anyone without sound.
  */
 import { standInOf } from './stand-ins.js';
 import { textKey, indexLocation, voiceLevel, VOICE } from './narration.js';
 import { wallsHeard } from './sound-walls.js';
+import { createLipDriver } from './human-visemes.js';
 
 export const STREET_SPEAKER = (voice) => `street:${voice}`;
 /** The narration index key of a street line: its words' SHA-256 and its voice, so two voices
@@ -162,7 +163,10 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
   busy = () => false, host = () => false, onCaption = () => {}, media = () => new Audio(), random = Math.random,
   subtle = globalThis.crypto?.subtle, location = null, audioBase,
   // T-4037: the walls between the listener and the speaker (sound-walls.js), a getter; null: none.
-  walls = null } = {}) {
+  walls = null,
+  // T-4301: the timed sounds of a person's own recordings (human-lip-timings.js); null: loudness.
+  lips = null } = {}) {
+  const lipDriver = createLipDriver({ track: (clip) => lips?.track?.(clip) ?? null });
   let doc = null, index = null, indexUrl = null, loading = null, failed = false;
   const shas = new Map();         // line id → its words' key (a clip is that and the voice that says it)
   const byId = new Map();         // line id → line
@@ -235,7 +239,7 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
   // Where a voice comes from: the speaker's head in the scene (three's world: x east, y up, z south).
   function headOf(actor) {
     const m = actor?.root?.matrixWorld?.elements;
-    if (m && [m[12], m[13], m[14]].every(Number.isFinite) && (m[12] || m[13] || m[14])) return { x: m[12], y: m[13] + STREET.head_m, z: m[14] };
+    if (m && [m[12], m[13], m[14]].every(Number.isFinite) && (m[12] || m[13] || m[14])) return { x: m[12], y: m[13] + (actor.seated ? 0.75 : STREET.head_m), z: m[14] };
     return Number.isFinite(actor?.e) ? { x: actor.e, y: STREET.head_m, z: -actor.n } : null;
   }
   // How far the listener is: the eye where there is one (as the street's other sounds), else feet.
@@ -262,6 +266,7 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
   function hush(s = speaking) {
     const a = s?.actor; if (!a || a.disposed) return;
     a.actions?.setTalk?.(false);
+    lipDriver.reset();
     const mouth = a.actions?.mouth; if (mouth?.hush) mouth.hush(); else mouth?.say?.(null);
   }
   // A turn (or a greeting) has ended. A conversation goes on to its next turn after a breath.
@@ -333,8 +338,9 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
     const a = element();
     if (speaking) { try { a.pause(); } catch {} hush(); speaking = null; }
     a.src = new URL(clip.file, new URL('../', indexUrl)).href;
+    void lips?.prepare?.(clip);
     const d = place(c.actor, level);
-    speaking = { ...c, line, level, kind }; said++; last = { person: c.id, line: line.id, kind };
+    speaking = { ...c, line, level, kind, clip }; said++; last = { person: c.id, line: line.id, kind };
     c.actor.actions?.setTalk?.(true);
     // The caption shows what is heard, and only near enough to make out the words; a telling's
     // words are on its card already.
@@ -366,7 +372,7 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
     for (let i = 0; i < near.length; i++) for (let j = i + 1; j < near.length; j++) {
       const a = near[i], b = near[j];
       if (taken.has(a) || taken.has(b) || Math.hypot(a.e - b.e, a.n - b.n) > STREET.pair_m) continue;
-      const ids = [a.personId ?? a.id, b.personId ?? b.id].map(String).sort();
+      const ids = [a.chatId ?? a.personId ?? a.id, b.chatId ?? b.personId ?? b.id].map(String).sort();
       out.push({ id: `pair:${ids.join('|')}`, members: [a, b], pair: true });
       taken.add(a); taken.add(b);
     }
@@ -441,7 +447,10 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
         place(a, speaking.level);
         let level = null;
         if (routed?.ear && el && !el.paused) { routed.ear.getByteTimeDomainData(routed.samples); level = voiceLevel(routed.samples); }
-        a.actions?.mouth?.say?.(level);
+        // T-4301: a line with timed sounds shapes the lips sound by sound; any other, by its loudness.
+        const ctx = routed?.ctx, latency = (Number(ctx?.outputLatency) || 0) + (Number(ctx?.baseLatency) || 0);
+        lipDriver.drive(a.actions?.mouth, { voice: { level }, now: clock,
+          cue: el && !el.paused ? { clip: speaking.clip, t: el.currentTime, latency } : null });
         return;
       }
       if (telling) {
