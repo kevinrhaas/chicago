@@ -1,4 +1,16 @@
 export const CHANGELOG = [ // newest first
+  { v: 4437, ts: '2026-12-31T06:17:04.525Z', date: 'Dec 31, 2026, 12:17 AM CT', title: 'Less memory needed during arrival', kind: 'improvement',
+    items: [
+      'Preparing the fenced yards and fair buildings uses less temporary memory. On phones, the loading screen can update between yards.',
+    ] },
+  { v: 4436, ts: '2026-12-31T05:46:25.470Z', date: 'Dec 30, 2026, 11:46 PM CT', title: 'An easier start in 1871 on older computers', kind: 'fix',
+    items: [
+      'On slower computers with a 64-bit browser, Chicago loads the streets and pictures of 1871 in smaller batches. This leaves room to finish loading and enter the city at the same level of detail.',
+    ] },
+  { v: 4435, ts: '2026-12-31T04:29:17.762Z', date: 'Dec 30, 2026, 10:29 PM CT', title: 'A second chance to start the display', kind: 'fix',
+    items: [
+      'If the first graphics context cannot report shader precision, the town tries once with a fresh canvas and lighter settings. System Check flags missing precision before you play.',
+    ] },
   { v: 4434, ts: '2026-12-31T01:46:10.617Z', date: 'Dec 30, 2026, 7:46 PM CT', title: 'A gentler start in 1871 on older PCs', kind: 'fix',
     items: [
       'On 32-bit desktop browsers the city prepares the buildings in your first view in smaller groups, so less work falls on the first steps into town.',

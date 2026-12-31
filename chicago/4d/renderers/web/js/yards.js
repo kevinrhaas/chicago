@@ -65,6 +65,7 @@
 
 import { fetchPublishedAssetBytes } from './published-assets.js';
 import * as THREE from 'three';
+import { FloatPages } from './compact-streams.js';
 import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { retainYardStaticSupport } from './yard-static-support.js';
 import { GRIT_TILE_M } from './ground-strip-mask.js';
@@ -1372,6 +1373,7 @@ function rectRing(frame, u0, u1, v0, v1) {
  */
 export async function createFencedGround({
   records = [], terrain, confidence = null, problems = [], prebuilt = null, recordHashes = null, supportRegions = [],
+  checkpoint = null,
 } = {}) {
   const group = new THREE.Group();
   group.name = 'yard-ground';
@@ -1553,7 +1555,9 @@ export async function createFencedGround({
 
   const buffers = new Map();
   const bufFor = (surface) => {
-    if (!buffers.has(surface)) buffers.set(surface, { pos: [], uv: [], col: [], conf: [] });
+    if (!buffers.has(surface)) buffers.set(surface, {
+      pos: new FloatPages(), uv: new FloatPages(), col: new FloatPages(), conf: new FloatPages(),
+    });
     return buffers.get(surface);
   };
 
@@ -1581,6 +1585,8 @@ export async function createFencedGround({
   // Prebuilt, nothing is laid here: the file's census is the build's.
   if (replay) Object.assign(out.census, structuredClone(replay.index.census));
   for (const interior of replay ? [] : out.interiors) {
+    const pause = checkpoint?.();
+    if (pause) await pause;
     const spec = TREATMENTS[interior.treatment];
     const pts = interior.pts;
     const b = interior.bbox;
@@ -1722,6 +1728,8 @@ export async function createFencedGround({
   if (!replay && trailList.length) {
     out.census.trails = { trails: 0, metres: 0, quads: 0 };
     for (const trail of trailList) {
+      const pause = checkpoint?.();
+      if (pause) await pause;
       const spec = TREATMENTS[trail.treatment];
       out.census.trails.quads += layTrail(bufFor(spec.base), trail, terrain, spec);
       out.census.trails.trails += 1;
@@ -1764,14 +1772,12 @@ export async function createFencedGround({
     if (!buf.pos.length) continue;
     const geo = new THREE.BufferGeometry();
     geo.name = `yard-${surface}`;
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(buf.pos, 3));
-    geo.setAttribute('uv', new THREE.Float32BufferAttribute(buf.uv, 2));
+    geo.setAttribute('position', new THREE.BufferAttribute(buf.pos.take(), 3));
+    geo.setAttribute('uv', new THREE.BufferAttribute(buf.uv.take(), 2));
     // itemSize 4: three.js reads the fourth component as vertex alpha, which is
     // what carries the fringe out into the sward without a seam.
-    geo.setAttribute('color', new THREE.Float32BufferAttribute(buf.col, 4));
-    geo.setAttribute('_confidence', new THREE.Float32BufferAttribute(buf.conf, 1));
-    // Scratch from here (T-2063): the geometry holds the Float32 copy.
-    buf.pos = buf.uv = buf.col = buf.conf = null;
+    geo.setAttribute('color', new THREE.BufferAttribute(buf.col.take(), 4));
+    geo.setAttribute('_confidence', new THREE.BufferAttribute(buf.conf.take(), 1));
     geo.computeVertexNormals();
     geo.computeBoundingSphere();
     const { mat, map } = surfaceMaterial(surface, tiles, confidence, dwell, dated, hold);

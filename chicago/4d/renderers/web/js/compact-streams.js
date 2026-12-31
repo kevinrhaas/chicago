@@ -644,3 +644,41 @@ export const BOX_TABLE_MAX = 128;
 
 /** The name a boxed position's lane is bound under for the vertex stage. */
 export const BOX_LANE = 'aChiBox';
+
+/**
+ * T-4808: append-only scratch for ground and fair vertices. A growing number
+ * array copies its old capacity each time it grows. Keep fixed 16 KiB pages
+ * instead, rounding once to the same Float32 the attribute would have made.
+ * Only the final handoff to Three needs a contiguous array.
+ */
+export class FloatPages {
+  length = 0;
+  pages = [];
+  page = null;
+  at = 0;
+
+  push(x, y, z, w) {
+    const n = arguments.length;
+    if (!n || n > 4) throw new RangeError('Expected one to four vertex components');
+    if (!this.page || this.at + n > this.page.length) {
+      if (this.page) this.pages.push(this.page.subarray(0, this.at));
+      this.page = new Float32Array(4096);
+      this.at = 0;
+    }
+    this.page[this.at++] = x;
+    if (n > 1) this.page[this.at++] = y;
+    if (n > 2) this.page[this.at++] = z;
+    if (n > 3) this.page[this.at++] = w;
+    this.length += n;
+  }
+
+  take() {
+    const out = new Float32Array(this.length);
+    let at = 0;
+    for (const page of this.pages) { out.set(page, at); at += page.length; }
+    if (this.page) out.set(this.page.subarray(0, this.at), at);
+    this.pages.length = this.length = this.at = 0;
+    this.page = null;
+    return out;
+  }
+}
