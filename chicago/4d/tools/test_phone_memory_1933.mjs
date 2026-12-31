@@ -39,6 +39,27 @@ assert.ok(handed > 0, 'main.js hands a phone its context to read back from');
 assert.ok(marked > handed, "main.js lets the 1933 city's arrays go on a phone");
 
 const THREE = await import('three');
+// T-4808: the fair and yard builders emit one to four components at a
+// time, sometimes straddling a page boundary. The final byte stream must
+// equal the former Float32BufferAttribute even for signed zero.
+const { FloatPages } = await import('../renderers/web/js/compact-streams.js');
+{
+  const stream = new FloatPages(), values = [];
+  for (let i = 0; i < 9000; i++) {
+    const tuple = [i / 17, -0, -i / 13, 1].slice(0, i % 4 + 1);
+    stream.push(...tuple);
+    values.push(...tuple);
+  }
+  assert.equal(stream.length, values.length);
+  assert.ok(stream.pages.length > 1);
+  assert.ok(stream.pages.every(page => page.buffer.byteLength === 16384));
+  assert.deepEqual(stream.take(), new THREE.Float32BufferAttribute(values, 1).array);
+  assert.equal(stream.length, 0);
+  assert.equal(stream.pages.length, 0);
+  assert.equal(stream.page, null);
+  stream.push(1);
+  assert.deepEqual(stream.take(), Float32Array.of(1));
+}
 const { createContext } = await import('../renderers/web/js/context.js');
 const { createWalker } = await import('../renderers/web/js/walker.js');
 const { readBackAfterUpload, setReadBackContext, uploadReleaseState, heldArray } = await import('../renderers/web/js/upload-release.js');
@@ -115,6 +136,22 @@ assert.ok(before.walks.some(([e], i) => Math.hypot(e - (scene.anchors[i - 1] ?? 
 assert.ok(main.search(/contextCity = await packCity\(prepareCity\(/) < main.search(/scene3d\.add\(contextCity\.group\)/)
   && /await packCity\(prepareCity\(next\.contextCity\)\)/.test(main), 'main.js compacts the city before it is drawn, at boot and on a new detail level');
 const { compactCity1933 } = await import('../renderers/web/js/compact-city-1933.js');
+// The last mesh shares the first mesh's geometry, but another, differently
+// indexed mesh has already reused the scratch before its far view rebases.
+{
+  const group = new THREE.Group();
+  const geometry = order => new THREE.BufferGeometry().setAttribute('position',
+    new THREE.Float32BufferAttribute(order.flatMap(x => [x, 0, 0]), 3));
+  const shared = geometry([1, 2, 3, 1, 3, 2]);
+  const rebased = [];
+  for (const g of [shared, geometry([1, 1, 2, 1, 2, 2]), shared]) {
+    const m = new THREE.Mesh(g);
+    m.userData.farPieces = { rebase: to => rebased.push([...to]) };
+    group.add(m);
+  }
+  await compactCity1933(group);
+  assert.deepEqual(rebased, [[0, 1, 2, 0, 2, 1], [0, 0, 1, 0, 1, 1], [0, 1, 2, 0, 2, 1]]);
+}
 const drawn = new Map(), far = new Map();
 city.group.traverse((o) => {
   if (!o.isMesh) return;

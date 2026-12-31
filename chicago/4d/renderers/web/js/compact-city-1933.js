@@ -65,7 +65,7 @@ function pairMaterials(meshes) {
  * Share the corners whose bytes agree in every attribute. Returns the new corner of each old one,
  * or null where sharing them would not make the geometry smaller.
  */
-function shareCorners(g) {
+function shareCorners(g, scratch) {
   const n = g.attributes.position.count;
   const lanes = Object.entries(g.attributes).map(([name, a]) => {
     const bytes = a.itemSize * a.array.BYTES_PER_ELEMENT;
@@ -73,7 +73,18 @@ function shareCorners(g) {
       : new Uint32Array(a.array.buffer, a.array.byteOffset, n * bytes / 4) };
   });
   if (lanes.some((l) => !l.words)) return null;
-  const hashes = new Uint32Array(n);
+  // T-4808: compact one geometry at a time. Reuse the tables across the
+  // city instead of leaving the last mesh's scratch to garbage collection.
+  let slots = 1;
+  while (slots < n * 2) slots *= 2;
+  if (!scratch.table || scratch.table.length < slots) {
+    scratch.table = new Int32Array(slots);
+    scratch.first = new Uint32Array(slots / 2);
+    scratch.hashes = new Uint32Array(slots / 2);
+  }
+  const { table, first, hashes } = scratch;
+  table.fill(-1, 0, slots);
+  hashes.fill(0, 0, n);
   for (const { words, size } of lanes) {
     for (let i = 0, k = 0; i < n; i++) {
       let h = hashes[i];
@@ -87,9 +98,8 @@ function shareCorners(g) {
     }
     return true;
   };
-  let slots = 1;
-  while (slots < n * 2) slots *= 2;
-  const table = new Int32Array(slots).fill(-1), first = new Uint32Array(n), to = new Uint32Array(n);
+  // Each hash is consumed once. Its slot can then hold the new corner.
+  const to = hashes.subarray(0, n);
   let count = 0;
   for (let i = 0; i < n; i++) {
     let s = (hashes[i] ^ (hashes[i] >>> 16)) & (slots - 1);
@@ -105,7 +115,9 @@ function shareCorners(g) {
     g.setAttribute(name, new THREE.BufferAttribute(new a.array.constructor(out.buffer), a.itemSize, a.normalized));
   }
   g.setIndex(new THREE.BufferAttribute(Index.from(to), 1));
-  return to;
+  // Another mesh can use the same geometry later. Its far view must
+  // rebase against the permanent index, never the next mesh's scratch.
+  return g.index.array;
 }
 
 /**
@@ -120,7 +132,7 @@ export async function compactCity1933(group, pause = () => null) {
   // a closure's whole scope: an attribute replaced here lets its array go, unless another geometry has it.
   const uses = new Map();
   for (const g of new Set(meshes.map((mesh) => mesh.geometry))) for (const a of Object.values(g.attributes)) uses.set(a, (uses.get(a) ?? 0) + 1);
-  const pairs = pairMaterials(meshes), done = new Map(), grades = new Map();
+  const pairs = pairMaterials(meshes), done = new Map(), grades = new Map(), scratch = {};
   for (const mesh of meshes) {
     const g = mesh.geometry;
     if (done.has(g)) { if (done.get(g)) mesh.userData.farPieces?.rebase(done.get(g)); continue; } // several cars of one train
@@ -142,7 +154,7 @@ export async function compactCity1933(group, pause = () => null) {
       if (!grades.has(v)) grades.set(v, []);
       grades.get(v).push(g);
     }
-    const to = g.index ? null : shareCorners(g);
+    const to = g.index ? null : shareCorners(g, scratch);
     if (to) { stats.shared += n - g.attributes.position.count; mesh.userData.farPieces?.rebase(to); }
     for (const a of was) if (uses.get(a) === 1 && !Object.values(g.attributes).includes(a)) a.array = new a.array.constructor(0);
     done.set(g, to);

@@ -4117,6 +4117,7 @@ async function boot() {
   const yards = await createFencedGround({
     records: enclosures.records, terrain, confidence, problems,
     prebuilt: yardsPrebuilt(), recordHashes: enclosureHashes,
+    checkpoint: coarse ? bootCheckpoint : null,
     supportRegions: draws('standing_horses') ? (loaded.scene.static_support_regions ?? []) : [],
   });
   performance.measure('yards', 'yards:start');
