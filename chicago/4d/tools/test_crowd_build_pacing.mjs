@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { registerHooks } from 'node:module';
+import { gzipSync } from 'node:zlib';
 import { geometryOnly, gltfLoader } from './horse_walk_v2.mjs';
 
 const web = new URL('../renderers/web/', import.meta.url);
@@ -16,7 +17,7 @@ const hooks = registerHooks({
 const THREE = await import(new URL('three.module.js', three));
 const { buildCrowdBody, createCrowd, hash01 } = await import(new URL('js/crowd.js', web));
 const { packCrowdBody, restoreCrowdBody } = await import(new URL('js/crowd-body.js', web));
-const { createHumanLayer, pendingBuilds, readPersonTable } = await import(new URL('js/humans.js', web));
+const { createHumanLayer, mountHumans, pendingBuilds, readPersonTable } = await import(new URL('js/humans.js', web));
 hooks.deregister();
 const loader = await gltfLoader();
 const folder = new URL('../assets/humans/web/', import.meta.url);
@@ -237,4 +238,45 @@ for (const spawn of [
   () => ({ postMessage() { this.onmessageerror({}); }, terminate() {} }),
 ]) {
   assert.deepEqual(await readPersonTable(new Response(JSON.stringify(example)), spawn), example);
+}
+
+// T-4807. Both paths must feed the existing identity and display checks,
+// with the same ordered records and no partial use of a damaged group.
+{
+  const grouped = 'boot-0123456789abcdef.bin', scene = '1812';
+  const rows = ['one', 'two'].map(id => ({ id: 'hi_' + id, person_id: id, scene, display: 'withheld' }));
+  const instances = rows.map(r => r.id);
+  for (const mode of ['grouped', 'source', 'missing', 'corrupt', 'short', 'reordered', 'wrong scene', 'missing person']) {
+    const requests = [], problems = [];
+    const layer = await mountHumans({
+      dataBase: 'https://test.invalid/data/', sceneId: scene, assets: {}, problems,
+      people: { people: rows.map(r => ({ id: r.person_id })) }, contract: { l1: { in_force: false } },
+      fetchImpl: async (url) => {
+        assert.ok(url.pathname.startsWith('/data/humans/instances/1812/'));
+        const file = url.pathname.split('/').pop();
+        requests.push(file);
+        if (file === 'index.json') return Response.json({ scene, instances, grouped: mode === 'source' ? undefined : grouped });
+        if (file === grouped) {
+          if (mode === 'missing') return new Response(null, { status: 404 });
+          if (mode === 'corrupt') return new Response('broken');
+          const group = structuredClone(rows);
+          if (mode === 'short') group.pop();
+          if (mode === 'reordered') group.reverse();
+          if (mode === 'wrong scene') group[0].scene = '1835';
+          if (mode === 'missing person') group[1].id = 'hi_other';
+          return new Response(gzipSync(JSON.stringify(group)));
+        }
+        if (mode === 'missing person' && file === 'hi_two.json') return new Response(null, { status: 404 });
+        return Response.json(rows.find(r => r.id + '.json' === file));
+      },
+    });
+    const expected = mode === 'missing person' ? rows.slice(0, 1) : rows;
+    assert.deepEqual(layer.records, expected, mode);
+    assert.deepEqual(layer.withheld, expected.map(r => r.id), mode);
+    assert.deepEqual(requests, ['index.json', ...(mode === 'source' ? [] : [grouped]),
+      ...(mode === 'grouped' ? [] : instances.map(id => id + '.json'))], mode);
+    if (mode === 'missing person') assert.match(problems.join(), /hi_two did not load/);
+    else assert.deepEqual(problems, [], mode);
+    layer.dispose();
+  }
 }

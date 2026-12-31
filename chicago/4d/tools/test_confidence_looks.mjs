@@ -499,6 +499,21 @@ const shaderOf = (material) => {
   return shader;
 };
 
+check('a Light upload keeps the same shader and version through the first view', () => {
+  const policy = R.createRoughSurfaceLighting();
+  policy.set(true);
+  const view = C.createConfidenceView({ prepareMaterial: policy.prepare });
+  const material = new THREE.MeshStandardMaterial({ roughness: 0.9 });
+  view.patch(material);
+  const uploaded = shaderOf(material).fragmentShader, version = material.version;
+  assert.ok(uploaded.includes('chiRoughEnvironment'));
+  assert.equal(policy.set(true), false);
+  policy.prepareScene(new THREE.Mesh(new THREE.BufferGeometry(), material));
+  assert.equal(material.version, version);
+  assert.equal(shaderOf(material).fragmentShader, uploaded);
+  material.dispose();
+});
+
 check('rough Light composes with actual leaf and confidence hooks and Full restores the identical physical shader', () => {
   const policy = R.createRoughSurfaceLighting();
   const baseline = new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0 });

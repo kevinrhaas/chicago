@@ -440,6 +440,32 @@ const TRANSFORMED = [
       return photoFaceSheetProof.problems.length ? photoFaceSheetProof.problems.join('; ') : null;
     } },
   // T-3463: the browser fixture's readings and the dress recipes are not shipped (publish.sh).
+  // T-4807: check the index, the grouped delivery and every independent
+  // fallback file. No identity, source field or order may change in transit.
+  { re: /^data\/humans\/instances\/1812\/(?:index\.json|boot-[a-f0-9]{16}\.bin)$/,
+    what: 'publish.sh adds one content-addressed gzip of the 1812 records to their index',
+    gate: 'compare the index and every inflated row with source, retain all original files',
+    verify: (rel) => {
+      const dir = path.dirname(rel);
+      const read = (root, name) => JSON.parse(readFileSync(path.join(root, dir, name), 'utf8'));
+      const { grouped, ...index } = read(SITE, 'index.json');
+      if (!/^boot-[a-f0-9]{16}\.bin$/.test(grouped) || !isDeepStrictEqual(index, read(REPO, 'index.json')))
+        return rel + ': index must contain exactly the source plus its group reference';
+      if (rel.endsWith('.bin')) return path.basename(rel) === grouped ? null : rel + ': unlisted group';
+      const file = path.join(SITE, dir, grouped);
+      if (!existsSync(file)) return rel + ': missing instance group';
+      const packed = readFileSync(file);
+      const tag = createHash('sha256').update(packed).digest('hex').slice(0, 16);
+      if (grouped !== `boot-${tag}.bin`) return rel + ': instance group filename differs from content';
+      const rows = JSON.parse(gunzipSync(packed));
+      if (!Array.isArray(rows) || rows.length !== index.instances.length) return rel + ': wrong group length';
+      for (const [i, id] of index.instances.entries()) {
+        if (!/^hi_[a-z0-9_]+$/.test(id) || rows[i]?.id !== id || rows[i].scene !== '1812'
+            || !isDeepStrictEqual(rows[i], read(REPO, id + '.json'))
+            || !existsSync(path.join(SITE, dir, id + '.json'))) return rel + ': missing or altered instance ' + id;
+      }
+      return null;
+    } },
   { re: /^data\/humans\/.+\.json$/,
     what: 'T-3548: human runtime JSON ships without indentation; authoring-only variation inputs remain outside the mirror',
     gate: 'Every parsed field equals its source, including all portraits, ages, dress, identities and daily schedules',
@@ -638,6 +664,9 @@ if (existsSync(transportPolicyFile)) {
 
 // The driven layer fetches these at runtime. Checking only existing mirror
 // files would let an entirely omitted data family pass (and the app fetch 404).
+const townIndex = 'data/humans/instances/1812/index.json';
+if (existsSync(path.join(REPO, townIndex)) && !existsSync(path.join(SITE, townIndex)))
+  problems.push(townIndex + ' is missing from the published mirror');
 const workConfig = 'data/humans/work_1812.json';
 if (existsSync(path.join(REPO, workConfig))) {
   const work = JSON.parse(readFileSync(path.join(REPO, workConfig), 'utf8'));

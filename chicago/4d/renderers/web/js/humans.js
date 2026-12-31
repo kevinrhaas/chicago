@@ -4549,6 +4549,22 @@ function createPeopleTiming({ now = () => performance.now(), frames: cap = 3600,
     },
   };
 }
+// T-4807: a published town can deliver its records together. Only the
+// index chooses the file, and every identity must match it in order.
+// A stale, missing or unreadable group takes the ordinary per-person path.
+async function groupedInstances(index, sceneId, getResponse) {
+  if (typeof DecompressionStream !== 'function' || index.scene !== sceneId
+      || !/^boot-[a-f0-9]{16}\.bin$/.test(index.grouped)) return null;
+  try {
+    const response = await getResponse(`humans/instances/${sceneId}/${index.grouped}`);
+    const stream = response.body.pipeThrough(new DecompressionStream('gzip'));
+    const rows = await new Response(stream).json();
+    if (Array.isArray(rows) && rows.length === index.instances.length
+        && rows.every((row, i) => row?.id === index.instances[i] && row?.scene === sceneId)) return rows;
+  } catch { /* The individual files still ship. */ }
+  return null;
+}
+
 /**
  * THE SCENE PATH. Reads `humans/instances/<scene>/index.json` (a static host cannot be
  * globbed, so the scene's set is published as data, as the sidecar index is) and every record
@@ -4568,11 +4584,12 @@ export async function mountHumans({
   const out = Object.assign(layer, { records: [], withheld: [], refused: [] });
   if (!dataBase) return out;
 
-  const getJson = async (rel) => {
+  const getResponse = async (rel) => {
     const res = await fetchImpl(new URL(rel, dataBase), { cache: 'no-cache' });
     if (!res.ok) throw new Error(`${rel}: ${res.status} ${res.statusText}`);
-    return res.json();
+    return res;
   };
+  const getJson = async (rel) => (await getResponse(rel)).json();
   let index;
   let rules = contract;
   try {
@@ -4587,7 +4604,8 @@ export async function mountHumans({
   const byId = new Map((Array.isArray(people?.people) ? people.people : []).map((p) => [p.id, p]));
   const l1 = rules?.l1?.in_force !== false;
   const ids = Array.isArray(index.instances) ? index.instances : [];
-  const records = await Promise.all(ids.map((id) => getJson(`humans/instances/${sceneId}/${id}.json`)
+  const grouped = await groupedInstances(index, sceneId, getResponse);
+  const records = grouped ?? await Promise.all(ids.map((id) => getJson(`humans/instances/${sceneId}/${id}.json`)
     .catch((err) => { problems.push(`humans: ${id} did not load (${err.message})`); return null; })));
   // A scene whose directory loads lazily (1904 lists no `residents`, T-3423) passes `getPeople`:
   // it is read only when a record names a person the eager list does not hold, and only the
