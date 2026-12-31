@@ -272,6 +272,9 @@ ${Object.keys(RESPONSE).map(finishCase).join('\n\telse ')}
 // stand-in's weave: its colour is the tint over the layer's mean (its smallest mip), its relief none
 if ( ipFlat ) {
 	vec3 ipMean = textureLod( uIMBase, imUvw, 16.0 ).rgb;
+	#ifdef IP_PLASTER_PRINT
+		if ( ipFin == ${FINISH.glazed} ) ipMean *= ipPrint;
+	#endif
 	#ifdef USE_COLOR
 		diffuseColor.rgb = diffuse * vColor.rgb * ipMean;
 	#else

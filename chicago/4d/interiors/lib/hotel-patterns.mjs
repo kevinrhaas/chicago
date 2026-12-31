@@ -9,7 +9,7 @@ import { GUEST_PAPERS, guestScheme } from './hotel-guest-floor.mjs';
 
 export const HOTEL_PATTERN = { plain: 0, marble: 1, panel: 2, paper: 3, carpet: 4, parquet: 5,
   // T-4089: the guest chambers' papers, the house's print on other grounds (GUEST_PAPERS 1..3)
-  paper_sage: 6, paper_rose: 7, paper_grey: 8 };
+  paper_sage: 6, paper_rose: 7, paper_grey: 8, linen: 9, china: 10 };
 const GUEST_PAPER = [HOTEL_PATTERN.paper, HOTEL_PATTERN.paper_sage, HOTEL_PATTERN.paper_rose, HOTEL_PATTERN.paper_grey];
 const P = HOTEL_PATTERN;
 const schemes = {
@@ -69,7 +69,9 @@ const white = [255, 255, 255], ivory = [244, 222, 181], ochre = [222, 131, 42];
 export function hotelPatterns(building, plan) {
   if (!Object.hasOwn(schemes, building)) return null;
   const { ground, ink, tile, cuts, petals, lozenge } = schemes[building];
-  const size = 256, depth = Object.keys(P).length;
+  // The bank shares the marble but has no tables to lay.
+  const dining = building !== 'first_national_bank_1871';
+  const size = 256, depth = dining ? Object.keys(P).length : P.linen;
   const data = new Uint8ClampedArray(size * size * depth * 4);
   let seed = 4088;
   for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
@@ -84,6 +86,29 @@ export function hotelPatterns(building, plan) {
     const fleck = seed / 4294967296 - 0.5;
     const wash = Math.cos(tau * (2 * u + v)) + 0.43 * Math.sin(tau * (5 * v - 3 * u))
       + 0.18 * Math.cos(tau * (11 * u + 7 * v)) + 0.08 * Math.sin(tau * (23 * u - 17 * v));
+
+    if (dining) {
+      // T-4837. Reconstructed damask, a repeat across one setting and down
+      // the full width of the cloth. Its woven diamond is visible in raking views.
+      const warp = seam(6 * u + 12 * v), weft = seam(6 * u - 12 * v);
+      const weave = band(warp, 0.13) + band(weft, 0.13);
+      const border = band(seam(v) - 0.038, 0.006) + band(seam(v) - 0.055, 0.01);
+      // The 23 cm plate cuts off skylight immediately below its rim. Keep
+      // this soft contact in the cloth print instead of a decal per setting.
+      const dist = Math.hypot((u - 0.5) * 0.6, Math.abs(v - 0.5) * 1.15 - 0.38);
+      const shade = Math.max(0, Math.min(1, (0.133 - dist) / 0.023));
+      put(P.linen, [236, 231, 216], [155, 158, 148], border * 0.66,
+        (0.944 + 0.066 * weave + 0.06 * fleck) * (1 - 0.46 * shade * shade));
+
+      // A transfer-printed border between two narrow rules. A darker inner
+      // bevel and a bright lip model the shallow well at the phone's mesh cost.
+      const a = u - 0.5, b = v - 0.5, radius = 2 * Math.hypot(a, b);
+      const sprigWave = Math.cos(24 * Math.atan2(b, a));
+      const motif = band(radius - 0.84 - 0.04 * sprigWave, 0.046) * 0.85;
+      const chinaInk = Math.max(band(radius - 0.93, 0.022), band(radius - 0.75, 0.019), motif);
+      put(P.china, [251, 247, 232], [25, 57, 102], chinaInk,
+        0.97 - 0.27 * band(radius - 0.68, 0.12) + 0.07 * band(radius - 0.98, 0.04));
+    }
 
     // A seamless vein field. The shader cuts slabs from different parts of
     // this stone and lays the joints at screen resolution. Baking the joints
