@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 4432, ts: '2026-12-31T00:56:06.137Z', date: 'Dec 30, 2026, 6:56 PM CT', title: 'Windows test reports identify each preview build', kind: 'fix',
+    items: [
+      'Each visit records the revision shown on the page. The checker warns when the preview changes during a test run.',
+    ] },
   { v: 4431, ts: '2026-12-31T00:48:49.034Z', date: 'Dec 30, 2026, 6:48 PM CT', title: 'Clearer trek directions and fair visits in the Logbook', kind: 'fix',
     items: [
       'The goal marker moves clear of Interact and the keys beside it.',
