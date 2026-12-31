@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4445, ts: '2026-12-31T22:31:06.481Z', date: 'Dec 31, 2026, 4:31 PM CT', title: 'Blue-rimmed china and draped linen in 1871 hotels', kind: 'polish',
+    items: [
+      'Woven tablecloths fall in folds at the Sherman, Palmer and Tremont.',
+      'Each place has a flared goblet and silverware facing the diner. The Tremont’s oyster plates have room for the shells.',
+    ] },
   { v: 4444, ts: '2026-12-31T20:17:29.449Z', date: 'Dec 31, 2026, 2:17 PM CT', title: 'Installed iPhone visits start with a fresh page', kind: 'improvement',
     items: [
       'On iPhone, the Home Screen app reloads at your chosen destination to reduce memory held by earlier visits.',
