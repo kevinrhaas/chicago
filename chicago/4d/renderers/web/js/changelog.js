@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 4442, ts: '2026-12-31T15:16:14.054Z', date: 'Dec 31, 2026, 9:16 AM CT', title: 'Entering 1871 uses less memory', kind: 'improvement',
+    items: [
+      'The city now prepares detailed storefronts and houses in small groups, keeping the same signs, windows and trim.',
+    ] },
   { v: 4441, ts: '2026-12-31T15:10:04.053Z', date: 'Dec 31, 2026, 9:10 AM CT', title: 'Smaller steps into the settlement and the fair', kind: 'improvement',
     items: [
       'On phones, Chicago in 1835 and 1933 now sends the first view to the graphics chip in smaller batches while the arrival screen is up.',
