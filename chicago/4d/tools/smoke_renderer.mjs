@@ -2452,13 +2452,17 @@ for (const [label, viewport, touch] of [
     if (!/^[0-9]{4}$/.test(humanScene)) throw Error('unsafe human scene id');
     const humanSceneRecord = JSON.parse(fs.readFileSync(path.join(ROOT, `data/scenes/${humanScene}.json`), 'utf8'));
     const humanDeclared = humanSceneRecord.layers.includes('humans');
-    let humanExpectedRecords = [], humanL1 = true;
+    let humanExpectedRecords = [], humanL1 = true, humanGroup = null;
     if (humanDeclared) {
       const index = JSON.parse(fs.readFileSync(path.join(ROOT, `data/humans/instances/${humanScene}/index.json`), 'utf8'));
       if (index.scene !== humanScene || !Array.isArray(index.instances)
           || new Set(index.instances).size !== index.instances.length
           || index.instances.some(id => typeof id !== 'string' || !/^hi_[a-z0-9_]+$/.test(id))) {
         throw Error('invalid human browser manifest');
+      }
+      if (wantPublished && humanScene === '1812') {
+        if (!/^boot-[a-f0-9]{16}\.bin$/.test(index.grouped)) throw Error('missing 1812 instance group');
+        humanGroup = index.grouped;
       }
       humanExpectedRecords = index.instances.map(id => {
         const record = JSON.parse(fs.readFileSync(path.join(ROOT, `data/humans/instances/${humanScene}/${id}.json`), 'utf8'));
@@ -2496,7 +2500,10 @@ for (const [label, viewport, touch] of [
       !humanDeclared ? humanRequestPaths.length === 0
         : humanRequestPaths.some(p => p.endsWith(`/humans/instances/${humanScene}/index.json`))
           && humanRequestPaths.some(p => p.endsWith('/humans/contract.json'))
-          && humanExpectedRecords.every(r => humanRequestPaths.some(p => p.endsWith(`/humans/instances/${humanScene}/${r.id}.json`)))
+          && (humanGroup
+            ? humanRequestPaths.filter(p => p.endsWith(`/humans/instances/${humanScene}/${humanGroup}`)).length === 1
+              && !humanRequestPaths.some(p => p.includes(`/humans/instances/${humanScene}/hi_`))
+            : humanExpectedRecords.every(r => humanRequestPaths.some(p => p.endsWith(`/humans/instances/${humanScene}/${r.id}.json`))))
           && humanRequestPaths.every(p => !/\/humans\/instances\/([0-9]{4})\//.test(p)
             || p.includes(`/humans/instances/${humanScene}/`)),
       JSON.stringify(humanRequestPaths));

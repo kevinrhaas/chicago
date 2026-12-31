@@ -2975,6 +2975,9 @@ async function boot() {
   });
 
   const roughSurfaceLighting = createRoughSurfaceLighting();
+  // T-4807: a phone settles layers on the GPU before the general tier pass.
+  // Bind the arriving tier now so those uploads warm the same lighting as the first view.
+  roughSurfaceLighting.set(detailLevel === 'light');
   const confidence = createConfidenceView({ prepareMaterial: roughSurfaceLighting.prepare });
   confidence.gradeScreen(renderer); // before the first program is built: its key reads the tone mapping
   // T-2981: public and frame statistics read the same current view/tier policy.
@@ -3094,11 +3097,14 @@ async function boot() {
       }
     });
   };
-  const settleOnGpu = async (layer) => {
-    if (!lowMem) return;
+  const linkLayer = async (layer) => {
     if (settleCompiles && RELEASE_KEEP[layer?.name] && layer.visible) {
       try { await compileInTurn(renderer, layer, camera, scene3d, { width: linkWidth }); } catch { /* the upload links what is missing */ }
     }
+  };
+  const settleOnGpu = async (layer, linked = null) => {
+    if (!lowMem) return;
+    await (linked ?? linkLayer(layer));
     if (!settleSlices) { settleNow(layer); return; }
     await uploadLayerSliced(renderer, scene3d, camera, layer, { ...settleOptions(layer), pause: settlePause, ...settlePacing });
     if (paceGpu && RELEASE_KEEP[layer?.name] && layer.visible) await drainUploads();
@@ -3150,6 +3156,12 @@ async function boot() {
   const landmarkInteriors = (YEAR === '1871' || YEAR === '1904' || earlyInteriors) && params.get('interiors') !== '0';
   // the owner, 2026-12-25: 1871's named buildings stood new among sooted fronts (structure-wear-1871.js)
   const structureWear = YEAR === '1871' ? (await import('./structure-wear-1871.js')).wearStructure : null;
+  // T-4807: the terrain's lighting and materials are ready. Let the driver
+  // link them while a phone loads and batches the buildings. Join before
+  // linking the structures to keep one queue within the same link budget.
+  // The upload still needs the walker's position for reach and stays below.
+  const terrainLinks = coarse && linkWidth > 0 && renderer.extensions.has('KHR_parallel_shader_compile')
+    ? linkLayer(terrain.group) : null;
   let buildings = await createBuildings({ registry: loaded.registry, confidence, terrain, landmarkInteriors, wear: structureWear,
     shadowCasters,
     preserveMaterials: inspectionLod,
@@ -3185,6 +3197,7 @@ async function boot() {
     attachResidency(buildings.group, enuToWorld(at.local_e ?? 0, at.local_n ?? 0), { flat: true });
   }
   preSeason(buildings.group, (o, m) => (m.name !== 'merged' ? undefined : isWallVine(m) ? 'vine' : 1));
+  if (terrainLinks) await terrainLinks;
   await settleOnGpu(buildings.group);
   // T-2548: once the batch holds its copy and the GPU its maps, a phone lets go
   // of the source geometry and the decoded images (upload-release.js).
@@ -3296,7 +3309,7 @@ async function boot() {
   const interactions = createInteractions();
   api.interactions = interactions;
   // From where the visitor will stand, so the ground's reach can be read.
-  await settleOnGpu(terrain.group);
+  await settleOnGpu(terrain.group, terrainLinks);
 
   // The dated street layer is a skin on the heightfield, never a replacement
   // for it.  Mount it before vegetation so the travelled strips can clear only

@@ -128,6 +128,9 @@ export function yearFiles(files, year, owners) {
     if (!rel.startsWith('data/')) return false;
     const side = rel.match(SIDE_YEAR)?.[1];
     if (side) return side === year;
+    // T-4807: only the year that can request a grouped cast needs those bytes.
+    const cast = rel.match(/^data\/humans\/instances\/(\d{4})\/boot-[a-f0-9]{16}\.bin$/)?.[1];
+    if (cast) return cast === year;
     // A year's prebuilt layers (T-2677) are that year's alone, like its sidecars.
     const pre = rel.match(/^data\/prebuilt\/(\d{4})\//)?.[1];
     if (pre) return pre === year;
@@ -347,6 +350,9 @@ function selfTest() {
   ok(y1835.has('data/gltf/terrain__e1834.glb'), 'a terrain GLB is in every pack');
   ok(y1835.has('data/gltf/loose.glb'), 'a GLB nothing names stays in (missing one breaks offline)');
   ok(!y1835.has('data/sidecars/1904/b.json') && y1835.has('data/sidecars/1835/a.json'), 'sidecars split by year');
+  const cast = 'data/humans/instances/1812/boot-0123456789abcdef.bin';
+  ok(yearFiles([cast], '1812', owners).includes(cast) && !yearFiles([cast], '1835', owners).includes(cast),
+    'the 1812 grouped cast stays in the 1812 pack');
   // T-3232: a shared sheet goes where the GLBs that name it go.
   const sheetFiles = [...files, 'data/gltf/sheets/0123456789abcdef.ktx2', 'data/gltf/sheets/fedcba9876543210.ktx2'];
   const named = { 'data/gltf/b__1904.glb': ['data/gltf/sheets/0123456789abcdef.ktx2'],

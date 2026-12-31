@@ -987,6 +987,26 @@ const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) =>
 for (const f of fs.existsSync(process.argv[1]) ? walk(process.argv[1]) : [])
   fs.writeFileSync(f, JSON.stringify(JSON.parse(fs.readFileSync(f, "utf8"))));
 ' "$SITE/data/humans/instances"
+# T-4807: 1812's 284 people cost 284 requests during First View. Send
+# the same records together, compressed across the whole town. Keep each
+# original URL for older clients, individual readers and the fallback.
+node -e '
+const fs = require("node:fs"), path = require("node:path");
+const dir = process.argv[1], indexFile = path.join(dir, "index.json");
+if (!fs.existsSync(indexFile)) process.exit(0);
+const index = JSON.parse(fs.readFileSync(indexFile, "utf8"));
+const records = index.instances.map(id => {
+  if (!/^hi_[a-z0-9_]+$/.test(id)) throw Error("Invalid instance id " + id);
+  const row = JSON.parse(fs.readFileSync(path.join(dir, id + ".json"), "utf8"));
+  if (row.id !== id || row.scene !== index.scene) throw Error("Wrong instance " + id);
+  return row;
+});
+const packed = require("node:zlib").gzipSync(JSON.stringify(records), { level: 9 });
+const tag = require("node:crypto").createHash("sha256").update(packed).digest("hex").slice(0, 16);
+index.grouped = "boot-" + tag + ".bin";
+fs.writeFileSync(path.join(dir, index.grouped), packed);
+fs.writeFileSync(indexFile, JSON.stringify(index));
+' "$SITE/data/humans/instances/1812"
 if [ -d assets/humans/web ]; then
   cp -a assets/humans/web/. "$SITE/data/humans/web/"
   # T-4377: the walk reads all three runtime catalogues and uses the historical

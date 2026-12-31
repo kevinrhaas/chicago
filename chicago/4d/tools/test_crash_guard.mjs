@@ -328,6 +328,21 @@ for (const chooseReload of [false, true]) {
   assert.doesNotMatch(fire, /new THREE\.(?:Point|Directional|Hemisphere)Light/, 'and makes none of its own beside them');
 }
 
+// T-4807: the phone's prelink overlaps building work, never the next
+// layer's links. Only the later upload can read the walker's real position.
+{
+  const main = readFileSync(new URL('../renderers/web/js/main.js', import.meta.url), 'utf8');
+  const order = [
+    "roughSurfaceLighting.set(detailLevel === 'light')",
+    'createConfidenceView({ prepareMaterial: roughSurfaceLighting.prepare })',
+    'linkLayer(terrain.group)', 'await createBuildings(', 'await terrainLinks',
+    'await settleOnGpu(buildings.group)', 'await settleOnGpu(terrain.group, terrainLinks)',
+  ].map(x => main.indexOf(x));
+  assert.ok(order.every((n, i) => n >= 0 && (!i || n > order[i - 1])), 'tier, link, batch, join, upload');
+  assert.match(main, /terrainLinks = coarse && linkWidth > 0 && renderer.extensions.has\('KHR_parallel_shader_compile'\)/);
+  assert.ok(main.includes('await (linked ?? linkLayer(layer))'), 'reuse the earlier links');
+}
+
 // T-4009: a phone's program lets go of its two shaders' source at the point three deletes them, and
 // only then: emptied, detached, deleted, in that order. A shader never attached is only deleted.
 {

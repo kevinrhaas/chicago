@@ -1,0 +1,8 @@
+{
+  "kind": "improvement",
+  "title": "Fewer waits on the way to Fort Dearborn",
+  "items": [
+    "The 1812 town loads its people together, saving hundreds of separate requests before your first view.",
+    "Phones can prepare the ground while buildings load. Light detail also reuses more of that work when the scene appears."
+  ]
+}
