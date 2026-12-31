@@ -7,6 +7,12 @@
     "not_a_writer": "gated with --check and declares no write mode; recorded so the audit stops reporting it"
   },
   "tools": {
+    "render_encounter_voices.py": {
+      "placement": "not_derivable",
+      "write_mode": "--weights <local VoxCPM2> --device mps --script <script> --output <empty directory>",
+      "measured": "2026-12-31",
+      "finding": "A clean Git fixture held three approved unseeded f1 greetings and their index. A fresh render of the same lines changed all 4 files. The afternoon, evening and morning MP3s changed from 8109, 8109 and 9453 bytes to 13293, 10797 and 10797 bytes. Both sets passed --check. The full cast contains 972 unseeded performances among 1004 takes. Keep the reviewed sound and timing together. Use --check --catalogue-only for automated verification and audition replacements separately."
+    },
     "build_prairie_stairs_1893.py": {
       "placement": "manifest",
       "write_mode": "(bare)",

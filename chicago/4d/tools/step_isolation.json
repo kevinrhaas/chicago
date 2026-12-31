@@ -4239,6 +4239,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/encounter_coverage.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/execute_roof_redeal.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -5742,6 +5746,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/render_encounter_voices.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/repair_ocr_turkish_alphabet.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -6667,6 +6675,10 @@
       "wrote_ignored": []
     },
     "tools/test_enclosure_points.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_encounter_dialogue.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7651,6 +7663,10 @@
       "wrote_ignored": []
     },
     "tools/test_human_officer_1812.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_human_performance.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

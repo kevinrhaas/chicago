@@ -5624,6 +5624,8 @@ async function boot() {
   // T-3553: people dress for the season the visitor chose (a summer lawn, a winter velvet).
   api.humans.setSeason?.(api.season?.current ?? 'summer');
   let nearbyMenu = null;
+  let conversation = null, pendingMeeting = null, residentRoster = null;
+  const engaged = actor => conversation?.actor === actor || (nearbyMenu?.active && nearbyMenu.holds(page => page.actor === actor));
   // Kevin, 2026-12-04: "you should go to the examine card when you click examine not after an
   // interaction". Greet from the Nearby menu greets and stays on the menu's row; only Examine
   // opens the card. Greeted with no menu up (a jaunt's host, a script), the card opens as before.
@@ -5655,8 +5657,10 @@ async function boot() {
     // pointer kept, and gone again on walking away (the `leave` below). A click still reads
     // it as a page of the Nearby menu.
     if (approach) { showHumanRoleCard(roleCard, { approach: true, owner: instanceId }); return; }
-    if (nearbyMenu) nearbyMenu.role(roleCard, api.humans.actors?.find?.((a) => a.id === instanceId) ?? null);
-    else showHumanRoleCard(roleCard);
+    if (nearbyMenu) {
+      const actor = api.humans.actors?.find?.((a) => a.id === instanceId) ?? null;
+      nearbyMenu.role(roleCard, actor, () => roleActions(roleCard, actor));
+    } else showHumanRoleCard(roleCard);
   });
   api.humans.on('leave', ({ instanceId }) => { if (instanceId) closeWalkUpRoleCard(instanceId); });
   // T-3887: the Man at the Crib (Colbert and Chamberlin p. 351) on the crib's deck, an
@@ -5958,6 +5962,7 @@ async function boot() {
     // T-3553: a gathering's inside-only resident cast in a jaunt's stage is built from the
     // same record a door call builds (their dress, their card).
     const insideBy = new Map((inside?.people ?? []).map((row) => [row.person, row]));
+    residentRoster = insideBy;
     api.stagePerson = (id) => {
       const entry = insideBy.get(id);
       if (!entry?.asset_id) return null;
@@ -6044,7 +6049,7 @@ async function boot() {
       groupTalk: createGroupTalk, groupPace, streetKnots,
       walkViews: createWalkViews({ scene: daysScene, signs: signage.signs, plants: plantDiscs,
         isWater: (e, n) => terrain.isWater(e, n), clear: dayClear,
-        engaged: actor => nearbyMenu?.active && nearbyMenu.holds(page => page.actor === actor) }),
+        engaged }),
       // T-3553: a 1904 household takes turns out of its door, three at a time (prairie_people.py
       // OUT_AT_ONCE); a talk at its hour calls no fourth out of it.
       householdOut: String(YEAR) === '1904' ? 3 : Infinity,
@@ -6094,7 +6099,7 @@ async function boot() {
     // the built figures, the middle distance as instanced shared bodies and the far as cards
     // from one atlas (crowd.js). It reads who is out from the day above and draws nobody built.
     api.crowd = createCrowd({ humans: api.humans, days: api.days, renderer, tier: detailLevel, scene: daysScene, compact: lowMem, stager: detailStager,
-      engaged: actor => nearbyMenu?.active && nearbyMenu.holds(page => page.actor === actor),
+      engaged,
       heightAt: (e, n) => figureGround(e, n), problems: layerProblems('humans'), run: daysScene === '1871',
       standable: api.standPlace ? (e, n) => api.standPlace.clear({ e, n }) : null,
       assetIds: [...new Set([...(inside?.people ?? []).map((x) => x.asset_id),
@@ -6253,13 +6258,18 @@ async function boot() {
   // for their kind (street-talk.js). T-3553 (the owner, 2026-11-30, 1871: "when i walk up to just
   // a couple people i hear crowd noises not a discussion"): 1871 too, from 1904's recorded words.
   // The downtown car riders use the same voice queue as people on foot.
-  if ((['1812', '1835', '1871', '1904'].includes(daysScene) && api.humans) || (daysScene === '1893_downtown' && draws('context'))) {
+  const residentStories = ['1812', '1835', '1871', '1904'].includes(daysScene);
+  if (residentStories || ['1893', '1933', '1893_downtown'].includes(daysScene)) {
     const speakers = daysScene === '1893_downtown'
       ? { get actors() { return contextCity?.fairFigures?.passengers ?? []; } } : api.humans;
-    void import('./street-talk.js').then(({ createStreetTalk }) => {
+    api.streetTalkReady = import('./street-talk.js').then(({ createStreetTalk }) => {
       // publish.sh copies data/narration/street/ to data/street/ for the hosted walk.
       const streetPath = bases.dev && !params.has('data') ? 'narration/street/' : 'street/';
+      const local = location.hostname === '127.0.0.1' && params.get('voices') === 'local';
       api.streetTalk = createStreetTalk({ scene: daysScene, base: new URL(streetPath, bases.dataBase),
+        library: residentStories || daysScene === '1893_downtown', interactive: true,
+        voicePack: new URL('../encounter-voices/index.json', import.meta.url),
+        synthesize: local ? async (request) => (await import('./encounter-reader.js')).readLocally(request) : null,
         humans: speakers, days: api.days, hour: sunHour, season: () => api.humans?.season ?? null,
         visitor: () => (walker.state.flying ? null : { e: walker.state.e, n: walker.state.n }),
         ear: () => camera.position,
@@ -6271,9 +6281,9 @@ async function boot() {
         // night's shouting and hush; the recorded words are an ordinary day's).
         // A story or an answer told aloud ('tell') is told while its card is open, and only then.
         // Kevin 2026-12-07: a greeting the visitor asked for is answered beside an open card.
-        busy: (kind) => !!api.narration?.voice?.() || (kind !== 'tell' && kind !== 'greet' && (!!api.tales?.card?.open || !!api.tales?.askCard?.open))
+        busy: (kind) => !!api.narration?.voice?.() || (kind !== 'tell' && kind !== 'greet' && (!!conversation || !!api.tales?.card?.open || !!api.tales?.askCard?.open))
           || (daysScene === '1812' && api.jaunts?.state?.jaunt?.id?.startsWith('battle-of-fort-dearborn'))
-          || (daysScene === '1871' && (Number.isFinite(fireState.engine?.minute) || !!api.postFire?.active)),
+          || (daysScene === '1871' && !(conversation && kind === 'tell') && (Number.isFinite(fireState.engine?.minute) || !!api.postFire?.active)),
         host: (id) => !!api.jauntHosts?.active?.includes?.(id),
         onCaption: ({ actor, text }) => hud.say(`${actor?.person?.name ?? 'Someone'}: “${text}”`, 4200) });
     }).catch(() => { api.streetTalk = null; });
@@ -6309,7 +6319,7 @@ async function boot() {
     api.crowd = createCrowd({ humans: api.humans, renderer, tier: detailLevel, scene: daysScene, compact: lowMem, stager: detailStager,
       heightAt: figureGround, assetIds: [...new Set([...fairPeople.assetIds, ...(fairThrong?.assetIds ?? []), ...(cityPeople?.assetIds ?? [])])],
       problems: layerProblems('context'),
-      engaged: actor => nearbyMenu?.active && nearbyMenu.holds(page => page.actor === actor) });
+      engaged });
     api.crowd.addSource(fairPeople);
     if (fairThrong) api.crowd.addSource(fairThrong);
     // T-4430 (Kevin, 2026-12-19: "a thin-looking crowd from the air"): the rest of the day's
@@ -6322,6 +6332,14 @@ async function boot() {
       } catch (error) { layerProblems('context').push(`fair specks: ${error.message}`); }
     }
     if (cityPeople) { api.crowd.addSource(cityPeople); api.cityPeople = cityPeople; }
+    scene3d.add(api.crowd.group);
+  }
+  if (daysScene === '1893_downtown' && draws('context') && api.humans?.createActor) {
+    const { createDowntownEncounters } = await import('./downtown-encounters.js');
+    const waiting = createDowntownEncounters(sunHour);
+    api.crowd = createCrowd({ humans: api.humans, renderer, tier: detailLevel, scene: daysScene, compact: lowMem,
+      stager: detailStager, heightAt: figureGround, assetIds: waiting.assetIds, problems: layerProblems('context'), engaged });
+    api.crowd.addSource(waiting);
     scene3d.add(api.crowd.group);
   }
   // T-4420: a pilot or boatman at the helm of each 1933 lagoon boat and 1893 fair boat (boat-crew.js).
@@ -7703,7 +7721,7 @@ async function boot() {
   // Esc (B on a controller) clears it when nothing else is open to take the key: taken in the
   // capture phase, before a card or the drawer closes on the same press and leaves it free.
   window.addEventListener('keydown', (e) => {
-    if (!guideMe.active || e.defaultPrevented || e.key !== 'Escape' || isTyping(e.target)) return;
+    if (!guideMe.active || e.defaultPrevented || e.key !== 'Escape' || isTyping(e.target) || e.target?.closest?.('dialog.encounter')) return;
     if (gateOpen || document.querySelector('dialog[open], .pic-viewer:not([hidden])')
       || popup.openId || hud.panelOpen() || navigation.fullOpen || (navigatorUi?.level ?? 0) > 0
       || nearbyMenu?.active || e.target?.closest?.('#jaunt-panel, .nearby-menu, .tale-card, #navigator')) return;
@@ -8438,7 +8456,7 @@ async function boot() {
       const card = fairCards?.fairCard(hit.personId, { day: api.fairThrong?.stats?.day ?? loaded.scene.target_date, hour: sunHour() });
       if (card) {
         popup.close();
-        if (nearbyMenu) nearbyMenu.role(card, hit.actor?.chairPick ? null : hit.actor ?? null);
+        if (nearbyMenu) nearbyMenu.role(card, hit.actor ?? null, () => roleActions(card, hit.actor));
         else showHumanRoleCard(card);
         return hit;
       }
@@ -10018,6 +10036,21 @@ async function boot() {
     if (firstEntry && !api.tour?.running) api.tour?.resume();
     // T-2664: the far year of a first Jump says, once, how to go back.
     if (firstEntry && jumpedIn) hints.show('jump');
+    // A shared meeting link uses Find's checked stand and only the first Free
+    // roam entry. Never move the visitor out of a chosen activity or a resume.
+    const meet = params.get('meet');
+    if (meet && firstEntry && !destination && !resume && !tourEntering && !api.tour?.running && !jauntEntering) {
+      const person = interactions.list.find(t => t.kind === 'person' && t.personId === meet && t.actor && !t.actor.indoors);
+      if (person && !person.actor.disposed) {
+        goToTarget({ kind: 'person', id: meet, label: person.name, then: () => {
+          // The arrival can beat the first visible distance tier on a cold
+          // phone. Give that person time to appear at the checked stand.
+          if (!gateOpen && !conversation) pendingMeeting = {
+            person, e: walker.state.e, n: walker.state.n, until: performance.now() + 15000,
+          };
+        } }, { keepJaunt: true });
+      }
+    }
     // A Go to selection from Home skips the travel callback. Show the
     // same fair card here, with the chosen picture only for a Photos row.
     if (destination?.kind === 'place' && destination.from?.startsWith('fair:')) {
@@ -11143,7 +11176,7 @@ async function boot() {
       const id = near?.figure.actor.personId;
       if (id && near.score <= 0.5) look = { personId: id, distance: near.distance };
     }
-    const shown = shownPersonId();
+    const shown = conversation?.personId ?? shownPersonId();
     // A card the visitor walked into never holds anyone (Kevin, 2026-11-23): only one they opened.
     // And only while they are near enough to be talking to (a card read from across town holds nobody).
     const there = shown && handInspect?.approach !== shown ? api.humans?.get?.(shown) : null;
@@ -11171,11 +11204,22 @@ async function boot() {
     record: (id) => personRecordModel(id),
     // T-3553: told aloud in their street voice, where the words are recorded (1904, 1871).
     voice: () => api.streetTalk ?? null }))).catch((error) => { talesLoad = null; throw error; });
-  interactions.extend?.((thing, actions) => withStory(thing, actions,
+  if (residentStories) interactions.extend?.((thing, actions) => withStory(thing, actions,
     (who) => { api.loadTales().then((teller) => teller.tell(who), () => hud.say('Stories could not be loaded just now')); },
     (who) => { api.loadTales().then((teller) => teller.ask(who), () => hud.say('Questions could not be loaded just now')); },
     // Kevin 2026-12-09: Tell me your story, their own life, for everyone.
     (who) => { api.loadTales().then((teller) => teller.life(who), () => hud.say('Stories could not be loaded just now')); }));
+  // Extend every real greeting, including stand-ins and drivers. Leave the scheduled
+  // action list intact, so a request is still decided by that person's day.
+  interactions.extend?.((thing, actions) => {
+    if (thing?.kind !== 'person' || !thing.personId || !Array.isArray(actions)) return actions;
+    const i = actions.findIndex(a => a.id === 'greet');
+    if (i < 0) return actions;
+    const talk = { id: 'converse', label: 'Talk', detail: 'Stories, questions and requests', said: '',
+      refuse: () => conversation ? 'Already in conversation' : !canConverse(thing) ? 'Move closer to talk' : null,
+      steps: [{ label: 'Turning', seconds: 0.12, run(t) { if (t >= 1) void startConversation(thing); } }] };
+    return [...actions.slice(0, i + 1), talk, ...actions.slice(i + 1)];
+  });
   // T-3812: someone greeted answers aloud, where their scene has street talk (1904). After the
   // story's extension, so Tell me a story's own wave (Greet's first beat) stays silent.
   interactions.extend?.((thing, actions) => (thing?.kind !== 'person' || !Array.isArray(actions) ? actions : actions.map((a) => (a.id !== 'greet' ? a : {
@@ -11219,7 +11263,11 @@ async function boot() {
   const AIM_PERSON_M = 1.4;
   const aimRoot = new THREE.Vector3();
   function aimPerson(actor, thing = null, found = null) {
-    if (actor && !actor.disposed && !actor.indoors && actor.root && actor.root.visible !== false) {
+    if (actor?.rider && !actor.disposed) {
+      aimRoot.setFromMatrixPosition(actor.root.matrixWorld);
+      return aimRoot.clone().setY(aimRoot.y + 1.05);
+    }
+    if (actor && !actor.disposed && !actor.indoors && actor.root?.getWorldPosition && actor.root.visible !== false) {
       actor.root.getWorldPosition(aimRoot);
       if (Number.isFinite(aimRoot.x) && Number.isFinite(aimRoot.y)) return aimRoot.clone().setY(aimRoot.y + AIM_PERSON_M);
     }
@@ -11235,6 +11283,9 @@ async function boot() {
     const style = actionStyle(action);
     const now = () => {
       if (!inReach(thing)) return null;
+      if (action.id === 'converse' && !canConverse(thing)) {
+        return { title: 'Talk · come within ' + distanceWords(8), busy: true };
+      }
       if (door) {
         const offer = interactions.offer(thing);
         const act = offer && [offer.action, ...(offer.more ?? [])].find((a) => isDoorAction(thing, a));
@@ -11255,7 +11306,7 @@ async function boot() {
         pendingReader = { ...screenNow(), thing }; // a card the action opens (an errand's) reads like Examine's
         const result = interactions.act(thing, which);
         if (result.ok) tourInteracted(); else if (result.why) hud.say(result.why);
-        return result.ok && NEARBY_CLOSES.has(which) ? 'close' : result.ok;
+        return result.ok && (which === 'converse' || NEARBY_CLOSES.has(which)) ? 'close' : result.ok;
       },
     };
   }
@@ -11296,26 +11347,32 @@ async function boot() {
    * made the first time the menu lists them, with Greet, which Tell me a story and Ask a question
    * follow (tale-actions.js). Their own movement is left alone: they wave, no more.
    */
-  const talkThings = new Map(), talkAt = new THREE.Vector3();
+  const talkThings = new Map(), seatActors = new Map(), talkAt = new THREE.Vector3();
   function talkThing(entry) {
     const a = entry.actor ?? null, driver = entry.driver ?? null;
-    const personId = a?.personId ?? entry.personId ?? entry.found?.hit?.personId ?? a?.extraId ?? null;
+    const personId = a?.personId ?? entry.personId ?? entry.found?.hit?.personId ?? a?.extraId
+      ?? (a?.id && a.instance?.interaction?.opens === 'role_card' ? 'role:' + a.id : null);
     // A coachman's figure is drawn from an anonymous driver's body (identity 'anonymous') and
     // given the person by his row (driven-assembly-loader.js adoptPerson): his personId says who.
-    if ((!a && !driver) || !personId || entry.found?.kind === 'staged') return null;
+    if ((!a && !driver) || !personId || entry.found?.kind === 'staged' || a?.jauntHost || (a && api.classmates?.nameOf(a))) return null;
     const key = a ?? driver;
     let thing = talkThings.get(key);
     if (thing && interactions.get(thing.id) === thing) return thing;
     thing = {
-      id: `talk:${a?.id ?? `driver:${driver.id}`}`, kind: 'person', personId, actor: a,
+      id: `talk:${a?.id ?? (a?.chairPick ? personId : `driver:${driver.id}`)}`, kind: 'person', personId, actor: a,
       name: entry.name ?? a?.person?.name ?? (isExtra(personId) ? extraLabel(personId) : personId),
       states: ['out'], state: 'out', reach: NEARBY_PERSON_M,
       // A coachman on or by his box rides in the carriage's group, so his own e/n can be stale:
       // where he is drawn is read from his root (east = x, north = -z), or from his team's row.
       get at() {
-        if (a && !a.disposed && !a.indoors && a.root && a.root.visible !== false) {
+        if (a?.rider) return a.disposed ? null : [a.rider.e, a.rider.n];
+        if (a && !a.disposed && !a.indoors && a.root?.getWorldPosition && a.root.visible !== false) {
           a.root.getWorldPosition(talkAt);
           if (Number.isFinite(talkAt.x)) return [talkAt.x, -talkAt.z];
+        }
+        if (a?.chairPick) {
+          talkAt.setFromMatrixPosition(a.box.matrixWorld);
+          return [talkAt.x, -talkAt.z];
         }
         if (!driver) return null;
         try { const there = personInTown(personId); return there?.driver ? [there.e, there.n] : null; } catch { return null; }
@@ -11323,7 +11380,7 @@ async function boot() {
       actions: { out: [{ id: 'greet', label: 'Greet', said: '', steps: [{ seconds: 1.4, label: 'Greeting', run(t) {
         // A wave where the figure has one; never turned about (he may be on his box).
         if (t === 0) a?.actions?.greet?.();
-        if (t >= 1 && a) greetCard(a);
+        if (t >= 1 && a?.id && !a.rider) greetCard(a);
       } }] }] },
     };
     interactions.add(thing);
@@ -11401,6 +11458,125 @@ async function boot() {
       ferrisActions.paint();
     },true);
   }
+  // During Talk the speaker stays in their world. A modest optical zoom keeps
+  // the player on their own side of walls, with the normal eye and near plane.
+  let conversationView = 0;
+  function canConverse(thing) {
+    const a = thing.actor, at = thing.at;
+    return !gateOpen && !walker.state.flying && !a?.disposed && !a?.indoors && a?.root?.visible !== false && !a?.jauntHost
+      && !api.jauntHosts?.active?.includes?.(thing.personId)
+      && !['lie', 'fallen', 'prone'].includes(a?.posture?.kind) && !a?.posture?.frame?.laid
+      && !!at && Math.hypot(at[0] - walker.state.e, at[1] - walker.state.n) <= 8
+      && interactions.get(thing.id) === thing;
+  }
+  function updateConversation(dt, interacted) {
+    if (pendingMeeting) {
+      const { person, e, n, until } = pendingMeeting;
+      if (gateOpen || conversation || nearbyMenu?.active || interacted || walker.state.flying
+          || performance.now() > until || Math.hypot(e - walker.state.e, n - walker.state.n) > .75
+          || person.actor.disposed || person.actor.indoors || interactions.get(person.id) !== person) {
+        pendingMeeting = null;
+      } else if (canConverse(person)) {
+        pendingMeeting = null;
+        void startConversation(person);
+      }
+    }
+    if (!conversation && !conversationView) return;
+    if (conversation && !canConverse(conversation.thing)) conversation.close();
+    if (!conversationView && (reducedMotion() || xrMode?.presenting)) return;
+    const change = Math.min(1, dt * 2.4);
+    conversationView = reducedMotion() || xrMode?.presenting ? 0
+      : THREE.MathUtils.clamp(conversationView + (conversation ? change : -change), 0, 1);
+    const x = conversationView, blend = x * x * (3 - 2 * x);
+    const narrow = innerWidth < 760 && innerHeight >= innerWidth;
+    camera.zoom = 1 + blend * (conversationZoom - 1);
+    if (blend) {
+      // Shift the projection to make room for the conversation without moving the visitor.
+      const width = camera.aspect * innerHeight;
+      const left = narrow ? 0 : blend * Math.min(195, width * .18), top = narrow ? blend * innerHeight * .24 : 0;
+      const v = camera.view;
+      if (!v?.enabled || v.width !== width || v.height !== innerHeight || v.offsetX !== left || v.offsetY !== top)
+        camera.setViewOffset(width, innerHeight, left, top, width, innerHeight);
+    } else camera.clearViewOffset();
+  }
+  let conversationZoom = 1;
+  async function startConversation(thing) {
+    if (conversation || !canConverse(thing)) return;
+    const { actor, personId } = thing;
+    api.tales?.card?.close(); api.tales?.askCard?.close();
+    api.streetTalk?.stop();
+    if (follow.active) follow.stop('button');
+    const dest = aimPerson(actor, thing);
+    if (dest && actor?.root?.getWorldPosition && actor.body) {
+      const y = headOf(actor);
+      if (Number.isFinite(y)) dest.y = y - .22;
+    }
+    if (dest) faceNearby(dest);
+    const at = thing.at;
+    const distance = Math.hypot(at[0] - walker.state.e, at[1] - walker.state.n);
+    conversationZoom = THREE.MathUtils.clamp(distance * Math.tan(camera.fov * Math.PI / 360)
+      * (innerWidth < 760 && innerHeight >= innerWidth ? .65 : 1.28), 1, 4.2);
+    const turn = Math.atan2(walker.state.e - at[0], walker.state.n - at[1]) * 180 / Math.PI;
+    const route = actor?.routeWalker && !actor.path?.pauseStand && actor.pausePath?.(turn) ? actor.path : null;
+    const release = api.days?.attend?.(actor?.id ?? personId);
+    const showNames = api.nameCards.group.visible;
+    api.nameCards.group.visible = false;
+    const session = { thing, actor, personId, close() {
+      if (conversation !== session) return;
+      conversation = null;
+      api.nameCards.group.visible = showNames;
+      release?.();
+      if (route && actor.path === route) actor.resumePath?.();
+    } };
+    conversation = session;
+    const finish = session.close;
+    try {
+      const [lib, model, { openEncounter }] = await Promise.all([
+        residentStories ? api.loadTales().then(t => t.tales.load()).catch(() => null) : null,
+        residentStories && !isExtra(personId) && !personId.startsWith('role:') ? personRecordModel(personId).catch(() => null) : null,
+        import('./encounter.js'), api.streetTalkReady,
+      ]);
+      if (conversation !== session || !canConverse(thing)) { finish(); return; }
+      const card = openEncounter({ thing, scene: loaded.scene, model, lib, speech: api.streetTalk,
+        routine: residentRoster?.get(personId)?.routine,
+        date: world.sunDate ?? loaded.scene.target_date, hour: sunHour(), fire: !!(api.fire?.active || api.postFire?.active),
+        where: () => walker.state, treks: api.treks, reducedMotion: reducedMotion(),
+        reachable: () => canConverse(thing), onClose: finish,
+        soundOn: () => !!api.sound?.speech?.audible,
+        enable: async () => {
+          gesture.unlockAudio();
+          for (const key of [MUTE_KEYS.all, MUTE_KEYS.narration]) if (isMuted(soundNow().current, key)) flipSoundKey(key);
+          (await loadSound())?.sync();
+        },
+        guide: dest => guideMe.start(dest),
+        canFind: id => !!placedInTown(id),
+        find: id => { void findSceneDirectoryPerson(id); },
+        orders: () => interactions.actionsOf(thing).filter(a => /^(activity:|go_(home|inside|work)$)/.test(a.id)),
+        order(id) {
+          if (!canConverse(thing)) return;
+          attention.clear();
+          const result = interactions.act(thing, id);
+          if (!result.ok) hud.say(result.why ?? 'They cannot do that just now.');
+          return result;
+        },
+        note(response, who) {
+          if (response.intent === 'story') logbook.note(logYear, 'story', personId, who.name);
+          if (response.intent === 'returned') logbook.award({ id: response.row.item.id,
+            title: 'Word brought back · ' + response.row.item.label + ' · ' + who.name, year: logYear });
+        },
+        onEvent: detail => window.dispatchEvent(new CustomEvent('chicago4d:encounter', { detail })),
+      });
+      session.close = card.close;
+    } catch (error) {
+      finish();
+      problems.push('conversation: ' + error.message);
+      hud.say('Conversation unavailable just now.');
+    }
+  }
+  function roleActions(card, actor) {
+    const thing = personThing(actor) ?? talkThing({ actor, name: card.title });
+    return thing ? nearbyActions(thing).filter(row => row.id.endsWith('/converse')) : [];
+  }
   function personRows(entry) {
     let thing = (entry.thing && interactions.get(entry.thing.id) === entry.thing ? entry.thing : null) ?? personThing(entry.actor);
     // Their own thing answers nothing here (it follows another drawing of them): talk to this one.
@@ -11416,7 +11592,7 @@ async function boot() {
     const opens = (thing?.actor ?? entry.actor)?.instance?.interaction?.opens;
     if (thing?.actor && ['role_card', 'resident_card'].includes(opens)) rows.push(examineRow(() => api.humans.select({ actor: thing.actor })));
     else if (entry.found) rows.push(examineRow(() => inspectHit(entry.found, 'hand')));
-    else if (thing?.personId) rows.push(examineRow(() => { void openPersonCard(thing.personId); }));
+    else if (thing?.personId && !isExtra(thing.personId)) rows.push(examineRow(() => { void openPersonCard(thing.personId); }));
     if (thing) rows.push(...nearbyActions(thing));
     return rows;
   }
@@ -11559,6 +11735,13 @@ async function boot() {
   function nearbyTargets() {
     const { e, n, flying } = walker.state;
     if (flying) return [];
+    // A remade walker is a fresh drawing even when its story id persists.
+    for (const [actor, thing] of talkThings) {
+      if (!actor.disposed && (thing.running || thing.at)) continue;
+      if (interactions.get(thing.id) === thing) interactions.remove(thing.id);
+      talkThings.delete(actor);
+    }
+    for (const [id, a] of seatActors) if (a.disposed) seatActors.delete(id);
     const near = interactions.nearby(e, n, walker.bearingDeg);
     const dist = (at) => (at ? Math.hypot(at[0] - e, at[1] - n) : Infinity);
     const people = new Map(), places = new Map(), doors = [], others = [], around = new Map();
@@ -11597,6 +11780,28 @@ async function boot() {
       if (was) { was.close = true; was.d = Math.min(was.d, d); continue; }
       const found = m.staged ? { kind: 'staged', hit: { actor: a, personId: m.personId ?? null, person: a.person ?? null, name: m.name, about: null, distance: d } } : null;
       people.set(a, { thing: personThing(a), actor: a, name: m.name, d, close: true, found });
+    }
+    // A whole walker is a person even without a directory card. Previously
+    // only a ray directly on them could find an anonymous fair visitor.
+    for (const { actor: a } of figureBoxes()) {
+      if (!a.extraId || people.has(a)) continue;
+      const at = a.chairPick ? talkAt.setFromMatrixPosition(a.box.matrixWorld) : a.root?.getWorldPosition(talkAt);
+      if (!at) continue;
+      const d = Math.hypot(at.x - e, -at.z - n);
+      if (!(d <= NEARBY_PERSON_M)) continue;
+      const role = fairCards?.fairCard(a.extraId, { day: api.fairThrong?.stats?.day ?? loaded.scene.target_date, hour: sunHour() });
+      const name = role?.title ?? extraLabel(a.extraId);
+      const found = { kind: 'extra', hit: { actor: a, personId: a.extraId, label: name, distance: d } };
+      people.set(a, { actor: a, name, d, close: true, found });
+    }
+    if (daysScene === '1893_downtown') for (const rider of contextCity?.fairFigures?.passengers ?? []) {
+      const d = Math.hypot(rider.e - e, rider.n - n);
+      if (rider.disposed || !(d <= 8)) continue;
+      const id = 'downtown-' + rider.chatId, sex = rider.personId.endsWith('_f') ? 'f' : 'm';
+      if (!seatActors.has(id)) seatActors.set(id, { id, rider, seated: true, root: rider.root,
+        extraId: 'extra:' + sex + ':' + id, get disposed() { return rider.disposed; } });
+      const actor = seatActors.get(id);
+      people.set(actor, { actor, name: 'A passenger on the car', d, close: true });
     }
     for (const c of coachmenNear(e, n)) {
       const was = [...people.values()].find((row) => (row.actor?.personId ?? row.thing?.personId) === c.personId);
@@ -11683,7 +11888,7 @@ async function boot() {
       }
     }
     for (const who of [...people.values()].sort((a, b) => (!!b.close - !!a.close) || order(a, b))) {
-      const key = who.thing?.id ?? who.actor?.personId ?? who.actor?.id ?? who.name;
+      const key = who.thing?.id ?? who.actor?.personId ?? who.actor?.extraId ?? who.actor?.id ?? who.name;
       rows.push(oneChoice({ id: `p:${key}`, title: who.name, detail: where(who), icon: 'People', actor: who.actor,
         aim: () => aimPerson(who.actor ?? who.thing?.actor, who.thing, who.found), rows: () => personRows(who) }));
     }
@@ -13299,6 +13504,7 @@ async function boot() {
     contextCity.launches?.observe(walker.state.e, walker.state.n);
     for (const g of [...(contextCity.gondolas ?? []), ...(contextCity.lakeCraft ?? [])]) g.observe(walker.state.e, walker.state.n);
     interactions.update(frameDt);
+    updateConversation(frameDt, asked);
     // The inspect KEY toggles: the reach that opened the card also closes it
     // (T-0108). Since T-2954 a click or tap on the scene does too: an open card
     // holds the visitor until it is closed or the town is touched again (the owner,

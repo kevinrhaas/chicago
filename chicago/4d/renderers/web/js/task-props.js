@@ -100,6 +100,27 @@ function parts() {
   mat.brickwall = new THREE.MeshStandardMaterial({ color: 0xffffff, map: bricks, roughness: 0.92 });
   if (!bricks) mat.brickwall.color.set(0x8e4632);
   mat.brickwall.name = 'task_brickwall';
+  // A single shared curved side in both tiers. Paint the willow on first
+  // use so people carrying other tools never allocate a basket texture.
+  let weave;
+  Object.defineProperty(mat, 'weave', { get() {
+    if (weave) return weave;
+    const map = tex((g, w, h) => {
+      g.fillStyle = '#6e4b29'; g.fillRect(0, 0, w, h);
+      for (let y = 0; y < h; y += 4) for (let x = y % 8 ? -8 : 0; x < w; x += 16) {
+        const reed = 136 + ((x * 13 + y * 29) & 31);
+        g.fillStyle = `rgb(${reed},${reed - 34},${reed - 80})`;
+        g.fillRect(x, y, 15, 3);
+        g.fillStyle = '#cea46b'; g.fillRect(x + 3, y, 9, 1);
+        g.fillStyle = '#87623f'; g.fillRect(x, y + 1, 2, 2);
+      }
+      g.fillStyle = '#9d713e'; g.fillRect(0, 0, w, 3);
+      g.fillStyle = '#d4ac72'; g.fillRect(0, 0, w, 1);
+    }, 256, 64);
+    weave = new THREE.MeshStandardMaterial({ color: map ? 0xffffff : RGB.wicker, map, roughness: 0.9 });
+    weave.name = 'task_weave';
+    return weave;
+  } });
   mat.twine = new THREE.MeshStandardMaterial({ color: 0x3f3a30, roughness: 0.9 }); mat.twine.name = 'task_twine';
   mat.turned = new THREE.MeshStandardMaterial({ color: 0xa88a5f, roughness: 0.55 }); mat.turned.name = 'task_turned';
   const set = (t) => {
@@ -333,17 +354,21 @@ export const TOOLS = Object.freeze({
   bundle(g) { P(g, 'box', 'paper', [0.06, 0.3, 0.24], [0.04, 0.0, 0.06]); P(g, 'box', 'cloth', [0.062, 0.02, 0.245], [0.04, 0.0, 0.06]); },
   // The one paper held up, open to its front page.
   paper(g) { P(g, 'box', 'paper', [0.004, 0.36, 0.26], [0.0, 0.16, 0.02]); P(g, 'box', 'cloth', [0.005, 0.05, 0.22], [0.0, 0.3, 0.02]); },
-  // A pedlar's willow basket hanging from the fist by its handle, a cloth over the wares.
   // T-3553 (Kevin 2026-12-11): the jackstones' little rubber ball in the fist; a top's wound cord,
   // hanging from the fingers; a skipping rope's turned wooden handle (the rope itself: createRope).
   jack_ball(g) { P(g, 'ball', 'rubber', [0.034, 0.034, 0.034], [0.02, 0, 0.03]); },
   cord(g) { P(g, 'cyl6', 'hemp', [0.004, 0.42, 0.004], [0.01, -0.19, 0.02]); },
   rope_handle(g) { P(g, 'cyl6', 'turned', [0.024, 0.12, 0.024], [0, 0.0, 0]); },
+  // A pedlar's willow basket hanging from the fist by its handle, a cloth over the wares.
   basket(g) {
-    for (const s of [-1, 1]) P(g, 'box', 'wicker', [0.012, 0.16, 0.012], [0, -0.07, s * 0.16], [s * 0.5, 0, 0]);
-    P(g, 'tube', 'wicker', [0.4, 0.2, 0.28], [0, -0.24, 0]);
-    P(g, 'box', 'wicker', [0.36, 0.02, 0.25], [0, -0.335, 0]);
-    P(g, 'box', 'rag', [0.34, 0.02, 0.24], [0, -0.15, 0]);
+    // The willow bail passes through the fist at the origin along +Z.
+    // Its two legs descend from the grip ends to the rim, 14 cm below.
+    const r = TOOL_GIRTH.basket;
+    P(g, 'cyl6', 'wicker', [2*r, .202, 2*r], [0, 0, 0], [Math.PI/2, 0, 0]);
+    for (const s of [-1, 1]) P(g, 'cyl6', 'wicker', [2*r, .168, 2*r], [0, -.072, s*.134], [-s*.475, 0, 0]);
+    P(g, 'tube', 'weave', [.3, .2, .34], [0, -.24, 0]);
+    P(g, 'cyl', 'wicker', [.26, .014, .29], [0, -.334, 0]);
+    P(g, 'cyl', 'rag', [.287, .018, .327], [0, -.15, 0]);
   },
   // A rug beater: a cane handle and a flat loop of cane at its end.
   beater(g) {
@@ -411,7 +436,7 @@ export const TOOLS = Object.freeze({
  * drawn (human-actions.js gripShape `girth`), not on a usual broom's.
  */
 export const TOOL_GIRTH = Object.freeze({ hoe: 0.016, rake: 0.016, broom: 0.0135, axe: 0.016, pestle: 0.02, ladle: 0.009, ladle_long: 0.009,
-  hammer: 0.013, beater: 0.011, shovel: 0.017, hod: 0.016 });
+  hammer: 0.013, beater: 0.011, shovel: 0.017, hod: 0.016, basket: 0.006 });
 export const LONG_TOOLS = Object.freeze({
   broom: Object.freeze({ contact: [0, 0, 0], end: 1.42, low: 0.56, gap: [0.24, 0.6] }),
   hoe: Object.freeze({ contact: [0, -0.012, -0.168], end: 1.45, low: 0.3, gap: [0.3, 0.7] }),

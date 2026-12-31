@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1993,
+  "count": 1994,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -115197,6 +115197,38 @@
         "T-4805",
         "T-4806"
       ]
+    },
+    {
+      "id": "L-people-encounters",
+      "title": "A conversation in the street",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-31",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Let a visitor speak with people at close range, learn about their lives, request directions or a task, and carry a small marked object between two people."
+        },
+        {
+          "label": "Evidence",
+          "text": "The walk supplies the dated people, household cards, trades, street roles, available actions and story entries. Its scene anchors and trek stops supply the destinations. The downtown street model supplies the Congress Street carriageway and the existing riders supply the costume choices."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "All exchanges, moods, timing, gestures, voices, personal recollections written for these exchanges and inferred answers are interpretations. None is a verbatim historical quotation or an authenticated voice. The four people waiting on Congress Street, their hours, the ten marked objects and their errands are invented. The same few synthetic voices and motion patterns serve many people. The spoken language does not establish a person's language or accent."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare each telling with the dated evidence on the person's card and review dialogue, language, costume and gesture with subject specialists and represented communities. Keep the invented errands and synthetic performances identified as such."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-31."
+        }
+      ],
+      "work_refs": []
     },
     {
       "id": "L-kinzie-house-1812-2497",

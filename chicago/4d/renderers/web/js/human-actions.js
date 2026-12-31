@@ -1793,7 +1793,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
     get taskLine() { return taskLine; },
     /** One-shot: true once after a greeting starts, for the life layer to nod. */
     takeNod() { const n = nodRequest; nodRequest = 0; return n > 0; },
-    apply(dt, { state = 'standing', root: r = null, viewer = null, gait = null, sink: down = 0, posed = 0, plant = null, task = null, cloth = null, grasp: seek = true, lap = 0 } = {}) {
+    apply(dt, { state = 'standing', root: r = null, viewer = null, gait = null, sink: down = 0, posed = 0, plant = null, task = null, cloth = null, grasp: seek = true, lap = 0, reply = null } = {}) {
       if (!bound) return;
       looking = seek !== false;
       root = r;
@@ -2003,11 +2003,11 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
 
       if (standing) {
         poseHold -= dt;
-        if (poseHold <= 0 && greet < 0 && !heldPose) choosePose();
+        if (poseHold <= 0 && greet < 0 && !heldPose && !reply) choosePose();
         poseW = Math.min(1, poseW + dt / 0.9);
         // A visitor coming up in front is greeted, once in a while.
-        greetCool -= dt;
-        if (viewer && root && greet < 0 && greetCool <= 0) {
+        greetCool = reply ? Math.max(4, greetCool - dt) : greetCool - dt;
+        if (!reply && viewer && root && greet < 0 && greetCool <= 0) {
           const v = viewer.clone().sub(root.position).applyAxisAngle(THREE.Object3D.DEFAULT_UP, -root.rotation.y);
           if (greetsVisitor(v.x, v.z, inCompany)) { api.greet(); greetAim = viewer.clone(); greetCool = between(40, 70); }
         }
@@ -2020,12 +2020,18 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
       if (greet >= 0) greet += dt;
       const lift = greet < 0 ? 0 : Math.min(greet, greetSeconds - greet) / liftSeconds;
       const release = smooth(lift / 0.5), poseShare = 1 - release;
+      const answering = reply && (standing || walking) && free && !heldPose && hold?.side !== reply.side &&
+        fight.arm === 'none' && !fight.act;
+      // Unclasp before reaching from behind a skirt or coat. Leave
+      // private grips, planted hands and carried objects with their owner.
+      const open = answering ? smooth(reply.open) : 0;
+      const hand = answering ? smooth(reply.hand) : 0;
       const backShare = 1 - 0.4 * release * (2 - release);
       const share = smooth(standingHands), wIn = smooth(poseW) * share, wOut = share - wIn;
       const rearClasp = (pose === 'behind' ? wIn : 0) + (prevPose === 'behind' ? wOut : 0);
       // T-3553: the armpit tuck let go as far as the hands are held behind the back.
       if (pitOpen.length) {
-        const behindW = backShare * (1 - still) * rearClasp;
+        const behindW = backShare * (1 - open) * (1 - still) * rearClasp;
         for (const m of pitOpen) m.morphTargetInfluences[m.morphTargetDictionary[PIT_OPEN_MORPH]] = Math.min(1, Math.max(0, behindW));
       }
       if (share > 0) {
@@ -2034,7 +2040,8 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
           if (s === hold?.side) continue;
           for (let pi = 0; pi < 2; pi++) {
             const name = pi ? pose : prevPose, weight = pi ? wIn : wOut;
-            const w0 = weight * (s === 'r' ? poseShare : name === 'behind' ? backShare : 1);
+            const heldShare = s === 'r' ? poseShare : name === 'behind' ? backShare : 1;
+            const w0 = weight * heldShare * (1 - open);
             const t = poseTargets(name, s), w = w0 * (1 - still);
             if (!t || !(w > 1e-3)) continue;
             // Open the elbows before crossing the hip. As the reach gains
@@ -2062,7 +2069,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
       // T-3490: the talking hand. The forearm comes up before the body to the height of the
       // waistcoat's pockets, the palm half up and turned in, and beats with the talk: a slow
       // sway with a quicker small one over it, as a man's hand goes when he tells something.
-      talkW += ((talking && standing ? 1 : 0) - talkW) * (1 - Math.exp(-3.2 * dt));
+      talkW += ((talking && standing && !reply ? 1 : 0) - talkW) * (1 - Math.exp(-3.2 * dt));
       const talkShare = talkSide === 'r' ? poseShare : 1;
       if (talkW > 1e-3 && talkShare > 0) {
         const s = talkSide, sx = s === 'l' ? 1 : -1;
@@ -2074,6 +2081,24 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
         bones[`lowerarm_${s}`].updateMatrixWorld(true);
         orientHand(s, toWorldDir(new THREE.Vector3(-sx * 0.25, 0.12 + beat, 1)), toWorldDir(new THREE.Vector3(-sx * 0.55, 0.8, 0)), w * 0.9);
         curl(s, 0.2, w, 0, 'loose');
+        unTwist(s, w);
+      }
+      if (hand > .001) {
+        const s = reply.side, sx = s === 'l' ? 1 : -1;
+        const arm = L[`upper_${s}`] + L[`lower_${s}`];
+        const w = hand * poseShare * (rearClasp > 0 ? smooth((open - .3) / .7) : 1);
+        // Shoulder-relative: the arm travels with a shift of weight.
+        // Let the wrist follow the forearm and then turn the palm over.
+        upDir.set(sx * reply.out, -reply.drop, reply.forward).multiplyScalar(arm);
+        wdir.set(sx * .48, -1, -.42).applyQuaternion(sceneQ);
+        reach(s, upDir, wdir, w, true);
+        const elbow = bones[`lowerarm_${s}`];
+        elbow.updateMatrixWorld(true);
+        handDir.setFromMatrixPosition(bones[HAND_BONE[s]].matrixWorld).sub(foreDir.setFromMatrixPosition(elbow.matrixWorld)).normalize();
+        palmDir.set(-sx * (1 - reply.palm), reply.palm, .06).applyQuaternion(sceneQ);
+        orientHand(s, handDir, palmDir, w * .92);
+        curl(s, reply.curl, w, 0, 'loose');
+        if (reply.offer) thumbIn(s, .54, w);
         unTwist(s, w);
       }
       // The greeting: the right fingertips up to the hat's brim, or the brow bareheaded,
@@ -2344,11 +2369,17 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
       } else { clothPush.l.m = 0; clothPush.r.m = 0; }
       if (greet >= 0 && brim?.touch) fingertip();
       settle();
+      // Only the *final* free palm carries a gift, after cloth and holds
+      // have had their say. Binding to the bone keeps its roll and scale.
+      if (reply?.offer && hand > .55 && standing && greet < 0 && open > .6) {
+        const name = HAND_BONE[reply.side];
+        reply.offer.place(THREE, bones[name], local[name], L.handLen, handSkin(reply.side).palm, reply.phase);
+      }
       // T-3553: the mouth, where this level's figure has one: it carries on from the last
       // level's, and is told of the greeting, the talk and where the visitor stands.
       const made = body.userData?.chiMouth ?? null;
       if (made !== mouth) { made?.follow?.(mouth); mouth = made; }
-      mouth?.apply?.(dt, { greeting: greet >= 0, talk: talkW, viewer, root });
+      mouth?.apply?.(dt, { greeting: greet >= 0, talk: reply ? (reply.speaking ? 1 : 0) : talkW, viewer, root });
     },
     /** A visible generated work tool asks for two world-space hand holds AFTER
      * the ordinary arm pass. Only a loaded working actor's controller calls this.

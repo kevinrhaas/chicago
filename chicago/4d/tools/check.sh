@@ -704,6 +704,16 @@ step "the Tell me a story library re-derives from its stories and the drawn town
   python3 tools/build_tales.py --check
 step "everyone in town tells a story, their own first, and none twice until all are told (T-3553)" \
   node tools/test_tales.mjs
+# Verify the script, cast, directory and every recording without a modeller or
+# FFmpeg on the runner. The author's full --check also measures the waveforms.
+step "Every street performance matches its script and recorded audio digest" \
+  python3 tools/render_encounter_voices.py --check --catalogue-only --output renderers/web/encounter-voices
+step "Each resident and speaking role can answer without a speech service in every district" \
+  node tools/encounter_coverage.mjs --check --complete
+step "Street encounters keep the scene, person, directions, rewards and voice together" \
+  bash -c 'node tools/test_encounter_dialogue.mjs --cards && node tools/test_encounter_journal.mjs && node tools/test_encounter_voices.mjs'
+step "Conversational movement on adult and child figures preserves grips and releases the pose" \
+  node tools/test_human_performance.mjs
 # T-3645: the reader's ages (Settings, the Jaunts menu, the account) and every card's age tabs;
 # each card's words at another age measured inside that age's band, and the scene tables fresh.
 step "a reader picks one or more ages; the Jaunts menu and every card follow, kept on the account (T-3645)" \

@@ -162,6 +162,7 @@ function householdRoots(hh, community = null) {
     came: year,
     cameRead: !!read,
     why: value(hh.reason_for_coming) ? String(value(hh.reason_for_coming)) : '',
+    ...([hh.reason_for_coming?.tier, hh.reason_for_coming?.confidence].includes('reconstructed') ? { whyDrawn: true } : {}),
     // The origin a model drew (no source says it) beside the people the card names them of.
     drawn: !!(hh.origin && typeof hh.origin === 'object' && hh.origin.tier === 'reconstructed'),
     community: community ? String(community) : '',

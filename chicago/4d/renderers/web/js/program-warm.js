@@ -695,12 +695,16 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
    * and 1812. The clone only built the program, and goes once the caster's own depth material
    * has drawn with it (three keeps a program while anything uses it), as `rekey`'s copies do.
    */
+  function afterFirstDraw(release) {
+    const timer = setTimeout(release, 60_000);
+    timer?.unref?.(); // Browser lifetime is unchanged. A CPU harness can exit once its checks finish.
+  }
   function settle(c) {
     c.ready = true;
     c.stand = null;
     const clone = c.clone;
     c.clone = null;
-    if (clone) setTimeout(() => { try { clone.dispose(); } catch { /* nothing to free */ } }, 60_000);
+    if (clone) afterFirstDraw(() => { try { clone.dispose(); } catch { /* nothing to free */ } });
   }
   function flushShadows() {
     const list = shadowQueue.splice(0);
@@ -747,6 +751,38 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
     return true;
   }
 
+  // A live face gains extra morphs when it greets or speaks. Holding that
+  // draw would remove the entire skin (head, neck and hands) for a frame or
+  // more. Remember only a base this renderer actually drew. Use a borrowed
+  // view of its warm program so the pending link's currentProgram is never
+  // changed by the fallback. No second skin, texture, material or shader.
+  const baseDrawn = new WeakMap();
+  function rememberBase(object, geometry, material, mp) {
+    if (!object.isSkinnedMesh || geometry?.chiExpressionBase || !mp?.currentProgram || !mp.programs ||
+        (object.morphTargetDictionary?.eyeBlinkLeft == null && !object.userData?.chiTeeth && object.name !== 'hair_cards_face')) return;
+    const old = baseDrawn.get(object);
+    if (old?.geometry === geometry && old.material === material && old.program === mp.currentProgram &&
+        old.version === material.version && old.receive === object.receiveShadow) return;
+    const alias = Object.create(material);
+    Object.assign(properties.get(alias), mp);
+    baseDrawn.set(object, { geometry, material, alias, version: material.version,
+      program: mp.currentProgram, receive: object.receiveShadow });
+  }
+  function heldFace(cam, drawScene, geometry, material, object, group) {
+    const base = geometry?.chiExpressionBase;
+    if (!base) return;
+    const prior = baseDrawn.get(object);
+    if (!prior || prior.geometry !== base.source || prior.material !== material || prior.version !== material.version ||
+        prior.receive !== object.receiveShadow || retired(prior.program) || !used.has(prior.program) ||
+        switching(prior.alias, drawScene) || properties.get(prior.alias).programs !== properties.get(material).programs) return;
+    const weights = object.morphTargetInfluences;
+    const view = Object.create(object);
+    view.geometry = prior.geometry;
+    view.morphTargetInfluences = weights.slice(0, base.at).concat(weights.slice(base.at + base.added));
+    draw.call(renderer, cam, drawScene, prior.geometry, prior.alias, view, group);
+    counters.continuedFaces = (counters.continuedFaces ?? 0) + 1;
+  }
+
   renderer.renderBufferDirect = function warmedDraw(cam, drawScene, geometry, material, object, group) {
     if (drawScene === null && object && material && (material.isMeshDepthMaterial || material.isMeshDistanceMaterial)
       && holdShadow(material, object)) return undefined;
@@ -773,7 +809,7 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
         if (!compiling.has(object)) queued.add(object);
         // After this render returns: compile() resets the render state a draw is using.
         if (!flushing) { flushing = true; queueMicrotask(flush); }
-        return undefined;
+        return heldFace(cam, drawScene, geometry, material, object, group);
       }
       waiting.delete(material); drawAnyway.add(material); counters.gaveUp += 1;
     }
@@ -799,7 +835,7 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
           || frame - (unreadFrom.get(material) ?? frame) < UNREAD_FRAMES) {
           counters.unreadHeld = (counters.unreadHeld ?? 0) + 1;
           if (program.isReady()) readSoon(program);
-          return undefined;
+          return heldFace(cam, drawScene, geometry, material, object, group);
         }
         waiting.delete(material); counters.gaveUp += 1;
       } else if (program && used.has(program) && waiting.has(material) && !compiling.has(object)) waiting.delete(material);
@@ -824,6 +860,7 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
     const result = draw.call(this, cam, drawScene, geometry, material, object, group);
     const mp = properties.get(material);
     if (mp?.currentProgram) used.add(mp.currentProgram);
+    rememberBase(object, geometry, material, mp);
     if (mp?.needsLights && mp.lightsStateVersion !== undefined) worldLights = mp.lightsStateVersion;
     return result;
   };
@@ -918,7 +955,7 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
       for (const [m, c] of changes) { try { c.change(m); } catch { /* as it would have failed before */ } }
       // The copies hold the built programs until the materials themselves have drawn with them
       // (three keeps a program while anything uses it), then go.
-      setTimeout(() => { for (const copy of copies) copy.dispose(); }, 60_000);
+      afterFirstDraw(() => { for (const copy of copies) copy.dispose(); });
     },
     /**
      * A WHOLE SCENE'S PROGRAMS, CHOSEN NOW (Bill's PC, 2026-11-29). A detail change keeps most

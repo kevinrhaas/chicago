@@ -4743,3 +4743,7 @@ Each row lists the 48 kHz PCM master, its script, creation settings and hashes, 
 - 1893 — `audio/originals/intake/overheard-exposition-guide.wav`, `audio/evidence/overheard-exposition-guide.json` and `renderers/web/audio/candidates/overheard-exposition-guide.mp3`
 - 1904 — `audio/originals/intake/overheard-prairie-driver.wav`, `audio/evidence/overheard-prairie-driver.json` and `renderers/web/audio/candidates/overheard-prairie-driver.mp3`
 - 1933 — `audio/originals/intake/overheard-fair-demonstrator.wav`, `audio/evidence/overheard-fair-demonstrator.json` and `renderers/web/audio/candidates/overheard-fair-demonstrator.mp3`
+
+### Conversation voices and props
+
+The files in `renderers/web/encounter-voices/*.mp3` are original synthetic performances for Chicago 4D. The directions, words and seeds are in `tools/encounter_voices.json`. The corresponding file names, SHA-256 digests, measured durations and estimated speech timings are in `renderers/web/encounter-voices/index.json`. The six reference timbres were designed from text for this project. No person’s recording was used to design them. The tools use [VoxCPM](https://github.com/OpenBMB/VoxCPM) and locally held weights. The engine, weights and reference WAV files remain outside the distributed walk. The geometric keepsakes drawn by `renderers/web/js/human-offer.js` are original and use no scanned objects, historical facsimiles or external imagery. See L-people-encounters.
