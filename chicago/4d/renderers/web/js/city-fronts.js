@@ -696,8 +696,8 @@ export function buildFronts(options) {
 
 /**
  * T-4107 (the low-end PC, 2026-12-11): the 1871 fronts were one 4 s task there. The same
- * build, `pause()` asked every FRONTS_PER_STEP fronts (boot-phases.js createCheckpoint: a
- * promise when the page is due a paint), so the page paints while it runs. Same result.
+ * build, asking `pause()` every FRONTS_PER_STEP rows and after each cell (boot-phases.js
+ * createCheckpoint returns a promise when the page is due a paint). Same result.
  */
 export async function buildFrontsAsync(options, pause = () => null) {
   const steps = buildFrontsSteps(options);
@@ -713,8 +713,10 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
   const looks = localHouses ? { repeats: 0 } : frontLooks({ rows, rings, detail, value });
   const cellM = 100;
   const cells = new Map();
-  // T-3968: keep only references and vertex ranges for signs that actually draw.
-  const renderedKinds = new Map();
+  // T-4831: group the rows before drawing. Holding every cell's temporary arrays
+  // at once costs far more than the finished meshes on a 32-bit browser.
+  // Preserve first-seen cell order and the original row order within each cell.
+  const shops = [];
   const census = { buildings: 0, houses: 0, shops: 0, fences: 0, gates: 0, triangles: 0, nearTriangles: 0, cells: 0, cornerSides: 0, flatSides: 0, partySides: 0, wallAds: 0,
     templates: 0, repeatedTemplates: looks.repeats, rolled: 0, walkBoards: 0, frameBoards: 0, blockingCourses: 0 };
   const atlasCells = fronts.atlas_cells ?? 4;
@@ -736,12 +738,18 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
     if (++stepped % FRONTS_PER_STEP === 0) yield;
     const k = localHouses ? { shop: false, near: 0 } : ringKind(r, rings, radius, value);
     if (!k) continue;
+    const key = cellKeyOf(r.e, r.n, cellM);
+    if (!cells.has(key)) cells.set(key, { e: (Math.floor(r.e / cellM) + .5) * cellM, n: (Math.floor(r.n / cellM) + .5) * cellM, fronts: [] });
+    const front = { r, k };
+    cells.get(key).fronts.push(front);
+    if (signs && k.shop) shops.push(front);
+  }
+
+  function drawFront(cell, front) {
+    const { r, k } = front;
     const t = r.t, kind = t.id, shop = k.shop;
     // T-3843: the light tier's economies for a front more than 60 m from its stop's ring.
     const thin = lite && k.near > 60;
-    const key = cellKeyOf(r.e, r.n, cellM);
-    if (!cells.has(key)) cells.set(key, { e: (Math.floor(r.e / cellM) + .5) * cellM, n: (Math.floor(r.n / cellM) + .5) * cellM, buffers: {}, ranges: {}, signRanges: {} });
-    const cell = cells.get(key);
     const buf = name => cell.buffers[name] ??= new Buffer();
     // T-3869: where each front's vertices start in its cell's buffers, so the fire (city-fire.js)
     // can char, bring down and unroof this front with its stand-in.
@@ -987,8 +995,7 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
         emit();
         if (b.vertices <= v0) return;
         (cell.signRanges[name] ??= []).push({ row:r, kind:sg.landmark ? 'landmark' : sg.kind, v0, v1:b.vertices-1, sign:sg });
-        if (!renderedKinds.has(r.id)) renderedKinds.set(r.id,new Set());
-        renderedKinds.get(r.id).add(sg.kind);
+        (front.kinds ??= new Set()).add(sg.kind);
       };
       const sign = (sg, a0, a1, y0, y1, o) => {
         if (!sg?.uv) return;
@@ -1595,7 +1602,7 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
           sign(adSign, ac - ad.wM / 2, ac + ad.wM / 2, ad.top - ad.hM, ad.top, os + .015);
           census.wallAds++;
           const at = P(ac, ad.top - ad.hM / 2, os);
-          (census.wallAdAt ??= []).push([adSign.firm, +at[0].toFixed(1), +(-at[2]).toFixed(1), +at[1].toFixed(1), [+N[0].toFixed(2), +N[1].toFixed(2)]]);
+          front.wallAd = [adSign.firm, +at[0].toFixed(1), +(-at[2]).toFixed(1), +at[1].toFixed(1), [+N[0].toFixed(2), +N[1].toFixed(2)]];
         }
         // Back to the front's line for what returns round the corner.
         useFrame(fe, fn, A, N, L);
@@ -1831,6 +1838,13 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
 
   const meshes = [];
   for (const cell of cells.values()) {
+    // Finish and release each cell's scratch buffers before drawing the next.
+    cell.buffers = {}; cell.ranges = {}; cell.signRanges = {};
+    for (const front of cell.fronts) {
+      if (++stepped % FRONTS_PER_STEP === 0) yield;
+      drawFront(cell, front);
+    }
+    delete cell.fronts;
     cell.meshes = [];
     for (const [name, b] of Object.entries(cell.buffers)) {
       const material = materials.get(name);
@@ -1848,6 +1862,13 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
     cell.level = FAR;
     cell.box = [Math.min(...boxes.map(b => b.min.x)), Math.min(...boxes.map(b => b.min.z)), Math.max(...boxes.map(b => b.max.x)), Math.max(...boxes.map(b => b.max.z))];
     delete cell.buffers; delete cell.ranges; delete cell.signRanges;
+    yield;
+  }
+  // Keep the sign inventory and wall advertisement census in placement order.
+  const renderedKinds = new Map();
+  for (const front of shops) {
+    if (front.kinds) renderedKinds.set(front.r.id, front.kinds);
+    if (front.wallAd) (census.wallAdAt ??= []).push(front.wallAd);
   }
   census.cells = cells.size;
   return { cells: [...cells.values()], meshes, census, showM: rings.show_m?.[detail] ?? 300, signPlans: signs?.plans ?? null, renderedKinds };
