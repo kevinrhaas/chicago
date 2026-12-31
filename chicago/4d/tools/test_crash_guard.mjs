@@ -3,7 +3,7 @@
 // drives the same module in the real app: a stale marker, and two lost contexts.
 import assert from 'node:assert/strict';
 import {
-  createCrashGuard, markVisitTransfer, releaseOnDeparture, stepDown, MARKER_KEY, STEPDOWN_KEY, RELOADS_KEY, BEAT_STALE_MS, BOOT_RESTORE_MS, NOTICE,
+  createCrashGuard, markVisitTransfer, releaseOnDeparture, retireSceneBuffers, stepDown, MARKER_KEY, STEPDOWN_KEY, RELOADS_KEY, BEAT_STALE_MS, BOOT_RESTORE_MS, NOTICE,
 } from '../renderers/web/js/crash-guard.js';
 import { readFileSync, readdirSync } from 'node:fs';
 import { releaseShadersOnDelete } from '../renderers/web/js/shader-release.js';
@@ -39,7 +39,7 @@ for (const state of ['live', 'lost', 'unsupported']) {
     loseContext() { calls.push('release'); canvas.dispatchEvent(new Event('webglcontextlost')); },
   }) };
   releaseOnDeparture(win, { domElement: canvas, getContext: () => gl,
-    setAnimationLoop: v => calls.push(v), dispose: () => calls.push('dispose') });
+    setAnimationLoop: v => calls.push(v), dispose: () => calls.push('dispose') }, () => calls.push('retire'));
   canvas.addEventListener('webglcontextlost', () => calls.push('recover'));
   const cached = type => win.dispatchEvent(Object.assign(new Event(type), { persisted: true }));
   markVisitTransfer(new EventTarget());
@@ -49,10 +49,42 @@ for (const state of ['live', 'lost', 'unsupported']) {
   win.dispatchEvent(new Event('visibilitychange'));
   assert.deepEqual(calls, []);
   cached('pagehide');
-  assert.deepEqual(calls, [null, 'dispose', 'release']);
+  assert.deepEqual(calls, [null, 'dispose', 'release', 'retire']);
   cached('pageshow');
   cached('pageshow');
-  assert.deepEqual(calls, [null, 'dispose', 'release', 'back']);
+  assert.deepEqual(calls, [null, 'dispose', 'release', 'retire', 'back']);
+}
+
+// A normal (uncached) departure also retires the confirmed source, once,
+// even when there is no working GL context left. A plain exit does not.
+for (const confirmed of [false, true]) {
+  const win = new EventTarget(), retired = [];
+  releaseOnDeparture(win, { domElement: new EventTarget(), setAnimationLoop() {},
+    dispose() {}, getContext: () => ({ isContextLost: () => true }) }, () => retired.push(1));
+  if (confirmed) markVisitTransfer(win);
+  win.dispatchEvent(new Event('pagehide'));
+  win.dispatchEvent(new Event('pagehide'));
+  assert.equal(retired.length, Number(confirmed));
+}
+
+{
+  const [position, index, interleaved, instance, image, mip] =
+    Array.from({ length: 6 }, () => new Uint8Array(8192));
+  const small = new Uint8Array(16);
+  const pinned = new Uint8Array(new WebAssembly.Memory({ initial: 1 }).buffer);
+  const material = { map: { isTexture: true, image: { data: image }, mipmaps: [{ data: mip }] } };
+  const mesh = { geometry: { index: { array: index }, attributes: {
+    position: { array: position }, shared: { array: position.subarray(8) },
+    colour: { isInterleavedBufferAttribute: true, data: { array: interleaved } },
+    small: { array: small }, pinned: { array: pinned } } },
+    instanceMatrix: { array: instance }, material: [material, material] };
+  retireSceneBuffers(undefined);
+  retireSceneBuffers({ traverse(visit) { visit({}); visit(mesh); visit(mesh); } });
+  for (const view of [position, index, interleaved, instance, image, mip]) {
+    assert.equal(view.byteLength, ArrayBuffer.prototype.transfer ? 0 : 8192);
+  }
+  assert.equal(small.byteLength, 16);
+  assert.equal(pinned.byteLength, 65536);
 }
 
 const ORDER = ['full', 'balanced', 'light'];
@@ -389,6 +421,11 @@ for (const chooseReload of [false, true]) {
   assert.equal(live(), 0); assert.equal(doors.entryJobState.rested, 1);
   const f = doors.prepareOffThread({}); assert.equal(live(), 1); made.at(-1).answer(); await f; await wait(60);
   assert.equal(live(), 0);
+  const last = pool.holdOnWorker('holdGround', { key: 'leaving' });
+  made.at(-1).answer(); await wait(60);
+  assert.ok(last != null && live() > 0);
+  pool.retireJobWorkers();
+  assert.equal(live(), 0, 'departure also stops a worker holding ground');
   delete globalThis.Worker;
 
   const js = new URL('../renderers/web/js/', import.meta.url);

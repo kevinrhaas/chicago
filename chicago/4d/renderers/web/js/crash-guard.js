@@ -352,14 +352,15 @@ export function markVisitTransfer(win) {
  * during arrival. A cached page must still work on Back. Install before the
  * recovery listeners so a deliberate release cannot request a reload.
  */
-export function releaseOnDeparture(win, renderer) {
+export function releaseOnDeparture(win, renderer, retireVisit) {
   let releasing = false;
   renderer.domElement.addEventListener('webglcontextlost', e => {
     if (releasing) e.stopImmediatePropagation();
   }, { capture: true });
   function leave(event) {
+    const transfer = transferring.delete(win);
     if (event.persisted) {
-      if (!transferring.delete(win)) return;
+      if (!transfer) return;
       // On a confirmed jump a browser can keep both towns' contexts
       // alive. The old one has already discarded its CPU copies, so
       // going Back must rebuild that visit from its own URL, once.
@@ -371,11 +372,49 @@ export function releaseOnDeparture(win, renderer) {
     renderer.setAnimationLoop(null);
     renderer.dispose();
     const gl = renderer.getContext();
-    if (gl.isContextLost()) return;
-    const loss = gl.getExtension('WEBGL_lose_context');
-    if (!loss) return;
-    releasing = true;
-    loss.loseContext();
+    const loss = !gl.isContextLost() && gl.getExtension('WEBGL_lose_context');
+    if (loss) {
+      releasing = true;
+      loss.loseContext();
+    }
+    // Only confirmed transfers. A cancelled jump or an ordinary cached
+    // document can still need the workers and CPU arrays of this walk.
+    if (transfer) retireVisit?.();
   }
   win.addEventListener('pagehide', leave);
+}
+
+// After a confirmed transfer even a cached Back rebuilds the whole town.
+// Reclaim large backing stores now, while the old document may still be
+// reachable. Never do this on a live scene. Shared views of a transferred
+// buffer see zero bytes, so we need no second list of the town's arrays.
+export function retireSceneBuffers(scene) {
+  const materials = new Set();
+  function drop(view) {
+    const buffer = view?.buffer;
+    if (!(buffer instanceof ArrayBuffer) || buffer.byteLength < 4096) return;
+    try { buffer.transfer?.(0); } catch { /* e.g. a WebAssembly-owned buffer */ }
+  }
+  function attribute(a) { drop(a?.isInterleavedBufferAttribute ? a.data.array : a?.array); }
+  function material(m) {
+    if (!m || materials.has(m)) return;
+    materials.add(m);
+    for (const key in m) {
+      const t = m[key];
+      if (!t?.isTexture) continue;
+      drop(t.image?.data);
+      for (const level of t.mipmaps ?? []) drop(level?.data);
+    }
+  }
+  scene?.traverse(o => {
+    const g = o.geometry;
+    if (g) {
+      attribute(g.index);
+      for (const key in g.attributes) attribute(g.attributes[key]);
+    }
+    attribute(o.instanceMatrix);
+    attribute(o.instanceColor);
+    if (Array.isArray(o.material)) o.material.forEach(material);
+    else material(o.material);
+  });
 }

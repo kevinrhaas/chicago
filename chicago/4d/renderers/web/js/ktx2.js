@@ -153,6 +153,17 @@ function restingPool(l) {
 }
 let rendererRef = null;
 let glbLoader = null;
+
+// T-4808. A cached page can suspend the idle timer. Return both sets of
+// transcoder heaps before the next year asks for its own.
+export function retireTextureWorkers() {
+  for (const l of [loader, glbLoader]) {
+    if (!l) continue;
+    clearInterval(l.workerPool.restWatch);
+    l.dispose();
+  }
+}
+
 /** T-4132: transcoder threads asked for by initKTX2 (null = three's own default, 4). */
 let workerLimit = null;
 const lightGlbVariants = new WeakMap();
