@@ -9,6 +9,8 @@ import { footprintBox, landmarkRecord, planToFootprint } from '../interiors/lib/
 import { validatePlan } from '../interiors/lib/plan.mjs';
 import { cellOf, reach, standAt, STEP_M } from '../interiors/lib/walk.mjs';
 import { PATTERN, REPEAT_M } from '../interiors/lib/crosby-patterns.mjs';
+import { drawHotelPublicDecor } from '../interiors/lib/hotel-public-decor.mjs';
+import { FINISH } from '../interiors/lib/finish.mjs';
 import { HOTEL_PATTERN } from '../interiors/lib/hotel-patterns.mjs';
 import { CONTACT, CONTACT_SHAPE } from '../interiors/lib/models.mjs';
 import { BUDGET } from '../interiors/lib/assemble.mjs';
@@ -418,6 +420,81 @@ test("walk from Washington Street through Crosby's door, reach both circles, and
   const ids = cells.roomIds(x.graph, view.rooms);
   for (const rid of ['parquet', 'dress_circle', 'family_circle', 'stage']) assert.ok(ids.has(rid), rid);
   assert.deepEqual(problems, []);
+});
+
+// T-4837. Exercise the painter with a translated table on an upper floor.
+// Bring the corners back into table coordinates to check both seating directions.
+function servedTable(facing_deg, k = 0, oysters = false) {
+  const faces = [], room = { id: 'dining_room', level: 1 };
+  const fixture = { room: room.id, kind: 'table_setting', at: [8, 5], facing_deg, y: 0.75, k, oysters };
+  const B = { poly(cls, level, pts, uv, normal, tag, tint, pattern, finish, normals) {
+    const local = pts.map(([x, y, z]) => facing_deg === 90 ? [x - 8, y - 7.75, z - 5] : [5 - z, y - 7.75, x - 8]);
+    faces.push({ cls, level, pts: local, uv, normal, tag, tint, pattern, finish, normals });
+  } };
+  drawHotelPublicDecor(B, { levels: [{}, { floor_m: 7 }], fixtures: [fixture] }, room, { trim: 9 });
+  return faces;
+}
+
+test('hotel linen falls around the apron, joins at four low points and clears the chairs', () => {
+  const skirt = k => servedTable(0, k).filter(f => f.normals && Array.isArray(f.tint[0]));
+  const first = skirt(0);
+  assert.deepEqual(skirt(0), first);
+  assert.notDeepEqual(skirt(1), first);
+  for (let k = 0; k < 24; ++k) {
+    const folds = skirt(k);
+    assert.ok(folds.reduce((n, f) => n + f.pts.length - 2, 2) <= 65, 'including the top');
+    assert.equal(folds.filter(f => f.pts.length === 3).length, 4);
+    for (const [i, f] of folds.entries()) {
+      assert.deepEqual(f.pts[2], folds[(i + 1) % folds.length].pts[1], 'closed hem');
+      assert.ok(f.pts[1][1] < (f.pts.length === 3 ? -0.32 : -0.25));
+      assert.equal(f.normals.length, f.pts.length);
+      assert.equal(f.tint.length, f.pts.length);
+      for (const [j, [x, , z]] of f.pts.entries()) {
+        assert.ok(Math.abs(x) >= 0.9 || Math.abs(z) >= 0.55, 'clear of the apron');
+        if (Math.abs(x) <= 0.825) assert.ok(Math.abs(z) < 0.595, 'clear of the seats');
+        const n = f.normals[j];
+        close(Math.hypot(...n), 1);
+        assert.ok(n.reduce((s, c, a) => s + c * f.normal[a], 0) > 0.6, 'shading faces out');
+      }
+    }
+  }
+});
+
+test('each diner has a plate centred on the linen print and a glass to the right', () => {
+  const centre = (f, axis) => f.pts.reduce((s, p) => s + p[axis], 0) / f.pts.length;
+  for (const facing of [0, 90]) {
+    const oysters = facing === 90;
+    const faces = servedTable(facing, 1, oysters);
+    const [cloth] = faces.filter(f => f.pattern === HOTEL_PATTERN.linen);
+    const plates = faces.filter(f => f.pattern === HOTEL_PATTERN.china);
+    const feet = faces.filter(f => f.finish === FINISH.glass && f.pts.length === 6);
+    assert.equal(plates.length, 6);
+    assert.equal(feet.length, 6);
+    const [a, b, c] = cloth.pts, [uv, end, far] = cloth.uv;
+    let large = 0;
+    for (const plate of plates) {
+      const x = centre(plate, 0), z = centre(plate, 2), s = Math.sign(z);
+      const u = (uv[0] + (end[0] - uv[0]) * (x - a[0]) / (b[0] - a[0])) / REPEAT_M;
+      const v = (end[1] + (far[1] - end[1]) * (z - b[2]) / (c[2] - b[2])) / REPEAT_M;
+      close(u % 1, 0.5);
+      close((v - 0.5) * 1.15, s * 0.38);
+      close(centre(plate, 1) - a[1], 0.008);
+      assert.equal(plate.finish, FINISH.glazed);
+      assert.ok(plate.pts.length >= 16);
+      const radius = Math.abs(plate.pts[0][0] - x);
+      if (radius > 0.14) ++large;
+      const glass = feet.find(f => Math.hypot(centre(f, 0) - x, centre(f, 2) - z) < 0.25);
+      assert.ok(glass && s * (centre(glass, 0) - x) > radius);
+      close(s * (z - centre(glass, 2)), 0.15);
+      for (const side of [-1, 1]) {
+        const pieces = faces.filter(f => f.finish === FINISH.metal && (centre(f, 0) - x) * side > 0 &&
+          Math.hypot(centre(f, 0) - x, centre(f, 2) - z) < 0.22);
+        assert.ok(pieces.length && pieces.every(f => f.pts.every(p => Math.abs(p[0] - x) > radius)));
+      }
+    }
+    assert.equal(large > 0, oysters);
+    assert.ok(faces.every(f => f.level === 1 && f.tag === 9 && f.cls === 'lime_plaster'));
+  }
 });
 
 // The street fronts face east on State and Clark, west on Dearborn. Bay offsets

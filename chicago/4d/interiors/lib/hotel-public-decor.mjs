@@ -8,11 +8,16 @@
 // No picture or inventory of these rooms is known. Every fixture is reconstructed from its kind in
 // an American first-class hotel of about 1870 (L-1871-hotel-public-rooms-fittings).
 import { painter } from './works-decor.mjs';
+import { FINISH } from './finish.mjs';
+import { REPEAT_M } from './crosby-patterns.mjs';
+import { HOTEL_PATTERN } from './hotel-patterns.mjs';
+import { drawTablecloth } from './hotel-tablecloth.mjs';
 
 const WALNUT = [112, 78, 56], DARK = [44, 34, 30], BRASS = [214, 174, 96], PAPER = [240, 234, 216], INK = [72, 70, 74];
 const WHITE = [246, 244, 238], MARBLE = [250, 248, 242], VEIN = [150, 148, 146], SILVER = [150, 156, 164], TIN = [150, 156, 160];
 const GLASS = [196, 214, 218], CRYSTAL = [232, 238, 240], LEATHER = [84, 40, 30], RED = [176, 40, 36], BLUE = [44, 64, 128], ICE = [226, 238, 244];
 const SHELL = [128, 120, 108], PEARL = [222, 212, 196], LEMON = [232, 200, 70], CRACKER = [214, 178, 120], BLACK = [30, 28, 28];
+const RIM = Array.from({ length: 16 }, (_, i) => [Math.cos(i * Math.PI / 8), Math.sin(i * Math.PI / 8)]);
 const WOOD = 'grained_wood', PAINT = 'lime_plaster';
 
 /**
@@ -39,11 +44,42 @@ const pick = (i, j = 0) => { const v = Math.sin(i * 12.9898 + j * 78.233) * 4375
  * A fixture's own frame: u across it, n out of it (its front, `facing_deg` as a slot's), heights
  * over `y`. Facings are whole quarter turns, so every box stays square to the walls.
  */
-function frameOf(D, at, facing_deg, y) {
+function frameOf(D, at, facing_deg, y, surface) {
   const a = facing_deg * Math.PI / 180, n = [Math.round(Math.cos(a)), Math.round(Math.sin(a))], u = [n[1], -n[0]];
   const W = (lu, ln) => [at[0] + u[0] * lu + n[0] * ln, at[1] + u[1] * lu + n[1] * ln];
   const P = ([lu, h, ln]) => { const [x, z] = W(lu, ln); return [x, y + h, z]; };
   return {
+    cloth(w, d, per, k, t) {
+      const white = tintOf(PAINT, WHITE);
+      const top = drawTablecloth(D, P, w, d, k, t, white);
+      // Keep the 25 mm overhang beyond the last setting at each end.
+      const e = 0.025 * per / w;
+      surface(top, [[-e, 1], [per + e, 1], [per + e, 0], [-e, 0]], white, HOTEL_PATTERN.linen);
+    },
+    china(lu, ln, radius, h) {
+      surface(RIM.map(([x, z]) => P([lu + radius * x, h, ln + radius * z])),
+        RIM.map(([x, z]) => [0.5 + 0.5 * x, 0.5 + 0.5 * z]), [255, 255, 255], HOTEL_PATTERN.china, FINISH.glazed);
+    },
+    silver(pts) {
+      surface(pts.map(P), pts.map(([x, , z]) => [x, z]), tintOf(PAINT, SILVER), 0, FINISH.metal);
+    },
+    bowl(lu, ln, h) {
+      // Smooth between six ribs, all in plan coordinates like the stem.
+      const [x, z] = W(lu, ln);
+      const rib = i => {
+        const a = i * Math.PI / 3, dx = Math.cos(a), dz = Math.sin(a);
+        const point = (r, up) => [x + r * dx, y + h + up, z + r * dz];
+        const normal = slope => [dx, -slope, dz].map(c => c / Math.hypot(1, slope));
+        return { low: point(0.021, 0.08), lip: point(0.032, 0.142), foot: normal(0.6), rim: normal(0.08) };
+      };
+      const base = [x, y + h + 0.064, z], bottom = [0, -1, 0];
+      for (let i = 0; i < 6; i++) {
+        const a = rib(i), b = rib(i + 1);
+        D.face(PAINT, GOBLET_TINT, [base, a.low, b.low], bottom, [bottom, a.foot, b.foot]);
+        D.face(PAINT, GOBLET_TINT, [a.low, b.low, b.lip, a.lip], a.foot, [a.foot, b.foot, b.rim, a.rim]);
+      }
+    },
+    fold(pts, tint) { D.face(PAINT, tintOf(PAINT, tint), pts.map(P), [0, 1, 0]); },
     box(cls, tint, u0, h0, n0, u1, h1, n1, bottom = false) {
       const [ax, az] = W(u0, n0), [bx, bz] = W(u1, n1);
       D.box(cls, tintOf(cls, tint), Math.min(ax, bx), y + h0, Math.min(az, bz), Math.max(ax, bx), y + h1, Math.max(az, bz), bottom);
@@ -339,7 +375,7 @@ function oyster(L, u, n, h) {
 
 /** A plate of six on the half shell round a cut lemon. */
 function oysterPlate(L, u, n, h) {
-  L.disc(PAINT, WHITE, u, n, 0.15, h + 0.008, 8);
+  L.china(u, n, 0.15, h + 0.008);
   for (let i = 0; i < 6; i++) oyster(L, u + 0.095 * Math.cos(i * Math.PI / 3), n + 0.095 * Math.sin(i * Math.PI / 3), h);
   L.tube(PAINT, LEMON, u, n, 0.028, h + 0.008, h + 0.035, 6);
 }
@@ -349,8 +385,8 @@ function goblet(L, u, n, h) {
   // T-4529: glass, not paint (finish.mjs FINISH_OF_PAINT knows GOBLET_TINT): a foot, the stem and
   // an open bowl, so the cloth shows through it and down into it
   L.disc(PAINT, CRYSTAL, u, n, 0.024, h + 0.003, 6);
-  L.bar(PAINT, CRYSTAL, [u, h, n], [u, h + 0.065, n], 0.008);
-  L.cyl(PAINT, CRYSTAL, u, n, 0.029, h + 0.065, h + 0.13, 8, false);
+  L.cyl(PAINT, CRYSTAL, u, n, 0.005, h + 0.003, h + 0.066, 3, false);
+  L.bowl(u, n, h);
 }
 
 /** The castor in the middle of the table: a plated stand with its ring handle and the cruets in it. */
@@ -371,19 +407,31 @@ function castor(L, u, n, h) {
  * a bowl of crackers by the castor. Local u runs along the table, n across it.
  */
 function tableSetting(L, { w = 1.8, d = 1.1, per = 3, oysters = false, k = 0 }) {
-  const hw = w / 2 + 0.025, hd = d / 2 + 0.025, fall = 0.26, t = 0.012;
-  L.box(PAINT, WHITE, -hw, -fall, -hd, hw, t, hd);
+  const t = 0.012;
+  L.cloth(w, d, per, k, t);
   for (let i = 0; i < per; i++) for (const s of [-1, 1]) {
     const u = (i - (per - 1) / 2) * (w / per), n = s * (d / 2 - 0.17);
-    if (oysters && pick(i + k, s + 3) > 0.45) oysterPlate(L, u, n, t);
+    // Local right and away as seen by the diner. Turn the opposite
+    // setting halfway round so both guests have the knife on the right.
+    const at = (right, away, up = 0.004) => [u + s * right, t + up, n - s * away];
+    const halfShell = oysters && pick(i + k, s + 3) > 0.45;
+    const offset = halfShell ? 0.175 : 0.146;
+    if (halfShell) oysterPlate(L, u, n, t);
     else {
-      L.disc(PAINT, [232, 230, 224], u, n, 0.115, t + 0.008, 8);
-      // the napkin folded on the plate
-      L.box(PAINT, [252, 251, 248], u - 0.05, t + 0.01, n - 0.035, u + 0.05, t + 0.045, n + 0.035);
+      L.china(u, n, 0.115, t + 0.008);
+      // A folded linen triangle with one corner tucked back.
+      const left = at(-0.075, -0.05, 0.01), right = at(0.075, -0.05, 0.01);
+      const tip = at(0, 0.075, 0.01), peak = at(-0.014, -0.016, 0.045);
+      L.fold([left, right, peak], [203, 195, 176]);
+      L.fold([right, tip, peak], [255, 253, 245]);
+      L.fold([tip, left, peak], [238, 229, 208]);
     }
-    L.sheet(PAINT, SILVER, u - 0.165, n - 0.09, u - 0.148, n + 0.09, t + 0.004);
-    L.sheet(PAINT, SILVER, u + 0.148, n - 0.09, u + 0.165, n + 0.09, t + 0.004);
-    goblet(L, u + 0.15, n - s * 0.15, t);
+    for (const x of [-offset, offset]) {
+      L.silver([at(x - 0.009, -0.10), at(x + 0.009, -0.10), at(x + 0.004, 0.02), at(x - 0.004, 0.02)]);
+      const width = x < 0 ? 0.013 : 0.009;
+      L.silver([at(x - 0.004, 0.02), at(x + 0.004, 0.02), at(x + width, 0.092), at(x - width, 0.092)]);
+    }
+    goblet(L, u + s * offset, n - s * 0.15, t);
   }
   castor(L, 0, 0, t);
   if (oysters) {
@@ -535,8 +583,11 @@ export function drawHotelPublicDecor(B, plan, room, tags) {
   const mine = plan.fixtures?.filter((f) => f.room === room.id);
   if (!mine?.length) return;
   const D = painter(B, room, tags), floor = plan.levels[room.level].floor_m;
+  const surface = (pts, uv, tint, pattern, finish = FINISH.plain) =>
+    B.poly(PAINT, room.level, pts, uv.map(([x, y]) => [x * REPEAT_M, y * REPEAT_M]),
+      [0, 1, 0], tags.trim, tint, pattern, finish);
   for (const f of mine) {
-    const L = frameOf(D, f.at, f.facing_deg ?? 0, floor + (f.y ?? 0));
+    const L = frameOf(D, f.at, f.facing_deg ?? 0, floor + (f.y ?? 0), surface);
     DRAW[f.kind](L, f);
   }
 }

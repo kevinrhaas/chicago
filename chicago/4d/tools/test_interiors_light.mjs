@@ -964,7 +964,11 @@ test('hotel surfaces and sun patches share the repeat, scan and room bounds', as
     assert.match(shader.vertexShader, /vIPCell = ipCell/);
     assert.match(shader.fragmentShader, /#define IP_CELL/);
     assert.equal(shader.uniforms.uIPSunE.value.x, L.GLASS_T * (1 - L.HOTEL_SCATTER));
-    if (pattern.array.includes(HOTEL_PATTERN.marble)) assert.match(shader.fragmentShader, /textureGrad\(uRepeat/);
+    if (pattern.array.includes(HOTEL_PATTERN.marble)) {
+      assert.match(shader.fragmentShader, /textureGrad\(uRepeat/);
+      // Replacing the plaster grain with its mean must retain the china's painted rim.
+      assert.match(shader.fragmentShader, /#define IP_PLASTER_PRINT[^]*ipPrint = print;[^]*ipMean \*= ipPrint;/);
+    }
   }
   assert.deepEqual(drawn, layers);
   assert.equal(light.bytes, bytes + cellBytes);

@@ -18,7 +18,12 @@ function marbleFloor(shader, marble) {
   shader.uniforms.uStoneLight = { value: tint(marble.ivory) };
   shader.fragmentShader = 'uniform vec3 uStoneDark, uStoneLight;\n' + shader.fragmentShader;
   const diagonal = marble.cuts === 2;
-  return `{
+  // T-4837. The china shares this plaster batch. Keep the sampled print
+  // for lit.mjs when the glaze replaces the plaster grain with its mean.
+  return `
+  #define IP_PLASTER_PRINT
+  vec3 ipPrint;
+  {
     vec2 p = vRepeat.xy;
     vec2 grid = ${diagonal ? '2.0 * vec2(p.x + p.y, p.x - p.y)' : '4.0 * p'};
     vec2 cell = floor(grid);
@@ -47,7 +52,8 @@ function marbleFloor(shader, marble) {
       print = mix(slab, vec3(0.29, 0.25, 0.21), grout * 0.009 / (0.009 + blur));
       ipPolish = 0.36 + 0.35 * grout;
     }
-    diffuseColor.rgb *= print;
+    ipPrint = print;
+    diffuseColor.rgb *= ipPrint;
   }`;
 }
 
