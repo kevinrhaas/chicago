@@ -3,6 +3,7 @@
 import { register } from './index.js';
 
 export default register('confidence', {
+  'xray.retry': 'X-ray could not finish. Confidence view is off. Try X-ray again.',
   'look.tint': 'Tint',
   'look.ghost': 'Ghost',
   'look.dither': 'Dither',

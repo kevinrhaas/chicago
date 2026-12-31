@@ -378,6 +378,7 @@ export default {
   "route.stop": "Parada {n}"
  },
  "confidence": {
+  "xray.retry": "No se pudo completar la vista de rayos X. La vista de confianza está desactivada. Prueba de nuevo.",
   "look.tint": "Tinte",
   "look.ghost": "Fantasma",
   "look.dither": "Trama",

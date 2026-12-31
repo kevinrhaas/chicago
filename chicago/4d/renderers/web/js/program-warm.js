@@ -230,8 +230,11 @@ export async function compileInTurn(renderer, layer, camera, scene, { width = 2,
   await compileLayers(renderer, [layer], camera, scene, { width, pause, cancelled });
 }
 
-async function compileLayers(renderer, layers, camera, scene, { width, pause, cancelled, firstPollMs = 10 }) {
+async function compileLayers(renderer, layers, camera, scene, { width, pause, cancelled, firstPollMs = 10, prime = false }) {
   const properties = renderer.properties;
+  // A temporary ghost material bypasses the in-frame guard. Its first use
+  // (uniforms and attributes) belongs in the cancellable work too.
+  const reads = prime ? new Set() : null;
   // Keep the actual links. A material shared across two layers can change
   // its currentProgram when it meets another kind of mesh in the next one.
   const pending = new Set();
@@ -279,15 +282,79 @@ async function compileLayers(renderer, layers, camera, scene, { width, pause, ca
       }
       const piece = { traverse(cb) { for (const o of chunk) cb(o); }, traverseVisible() {} };
       let materials;
-      try { materials = renderer.compile(piece, camera, scene); } catch { continue; /* the frame builds what is missing */ }
+      try { materials = renderer.compile(piece, camera, scene); }
+      catch (err) {
+        if (prime) throw err;
+        continue; // ordinary layers can let the frame build what is missing
+      }
       for (const m of materials) {
-        const program = properties.get(m).currentProgram;
-        if (!retired(program) && !program.isReady()) pending.add(program);
+        const mp = properties.get(m), program = mp.currentProgram;
+        if (prime) {
+          if (retired(program)) return false;
+          // A shared twin can have several mesh variants in one chunk.
+          for (const p of mp.programs?.values() ?? [program]) {
+            if (retired(p) || reads.has(p)) continue;
+            reads.add(p);
+            if (!p.isReady()) pending.add(p);
+          }
+        } else if (!retired(program) && !program.isReady()) pending.add(program);
       }
       const p = pause?.(); if (p) await p;
     }
   }
   await below(0);
+  if (prime) {
+    for (const p of reads) {
+      if (cancelled?.() || retired(p) || !p.isReady()) return false;
+      p.getUniforms();
+      p.getAttributes();
+      const wait = pause?.(); if (wait) await wait;
+    }
+    return !cancelled?.();
+  }
+}
+
+// T-4816. Keep the last complete frame during touch X-ray preparation.
+// Five seconds without progress ends an attempt. A large cast can keep
+// advancing in slices, with a hard limit even if more work keeps arriving.
+// Never authorize an unfinished ghost draw by expiring a timer.
+export function createXrayWarmup(renderer, { scene, camera, confidence, paint, pause, paused, fallback,
+  now = () => performance.now() }) {
+  let active = null;
+  function pending() {
+    if (!active) return false;
+    if (!confidence.ghosting) { active = null; return false; }
+    const expired = now() >= active.until;
+    if (!expired && !paused() && !renderer.xr.isPresenting) return true;
+    active = null;
+    fallback(expired ? 'timeout' : 'interrupted');
+    return false;
+  }
+  async function select() {
+    active = null;
+    if (!confidence.ghosting || paused() || renderer.xr.isPresenting
+        || !renderer.extensions.has('KHR_parallel_shader_compile')) return;
+    const start = now(), job = { until: start + 5000 };
+    active = job;
+    const cancelled = () => active !== job || !pending();
+    const checkpoint = () => {
+      if (cancelled()) return null;
+      job.until = Math.min(start + 30000, now() + 5000);
+      return pause();
+    };
+    let ready = false;
+    try {
+      await paint();
+      if (cancelled()) return;
+      const ghost = confidence.ghostLayer(scene, camera);
+      if (ghost && !cancelled()) ready = await compileLayers(renderer, [ghost.layer], ghost.camera, scene,
+        { width: 2, pause: checkpoint, cancelled, prime: true });
+    } catch { /* The normal view can still draw. */ }
+    if (cancelled()) return;
+    active = null;
+    if (!ready) fallback('failed');
+  }
+  return { select, pending };
 }
 
 // Keep the two link slots busy across layer boundaries on touch devices.
