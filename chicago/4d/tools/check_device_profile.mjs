@@ -134,6 +134,26 @@ const DISCRETE = [
   'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)',
   '',
 ];
+check('1871 on the UHD 630 uses Light only as the automatic desktop choice', () => {
+  const choice = Object.freeze(dp.decide('weak'));
+  const pc = { signals: { renderer: IGPUS[0] }, choice };
+  assert.deepEqual(dp.arrivalChoice(pc, '1871', true), { ...choice, detail: 'light' });
+  for (const year of ['1812', '1835', '1893', '1904', '1933']) {
+    assert.equal(dp.arrivalChoice(pc, year, true), choice);
+  }
+  for (const renderer of [...IGPUS.slice(1), '', IGPUS[0].replace('630', '6300'), 'Mesa Intel UHD Graphics 630']) {
+    assert.equal(dp.arrivalChoice({ ...pc, signals: { renderer } }, '1871', true), choice);
+  }
+  assert.equal(dp.arrivalChoice(pc, '1871', false), choice);
+  assert.equal(dp.arrivalChoice({ ...pc, forced: 'weak' }, '1871', true), choice);
+  const full = dp.decide('strong');
+  assert.equal(dp.arrivalChoice({ ...pc, choice: full }, '1871', true), full);
+  assert.equal(choice.detail, 'balanced', 'the cached profile stays unchanged');
+  const visit = main.indexOf('device.choice = arrivalChoice(device, YEAR, weakDesktop);');
+  assert.ok(visit > 0 && visit < main.indexOf('readDetailPreference() || device.choice.detail'),
+    'saved choices override the visit default');
+});
+
 check('T-3537: an integrated GPU on a computer is weak whatever its benchmark; a phone is not moved', () => {
   for (const r of IGPUS) assert.ok(dp.sharesSystemMemory(r), `integrated: ${r}`);
   for (const r of DISCRETE) assert.ok(!dp.sharesSystemMemory(r), `not integrated: ${r}`);
