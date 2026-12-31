@@ -257,6 +257,18 @@ export function decide(cls, { touch = false, cores = null, webgpu = false } = {}
   return { detail, sharpness, textures, workers, webgpu: !!webgpu, lowMemory };
 }
 
+// T-4835. On the UHD 630 under D3D11, Balanced in 1871 repeatedly
+// stalled during the last uploads in both browser word sizes. Light kept
+// people and teams nearer and saved over 300 MB on the 8 GB PC.
+// Apply only to this visit, after caching the general profile. The saved
+// Scene detail and crash recovery still take precedence in main.js.
+export function arrivalChoice(profile, year, weakDesktop) {
+  const { choice, signals, forced } = profile;
+  if (year !== '1871' || !weakDesktop || forced || choice.detail !== 'balanced') return choice;
+  if (!/\bIntel\b.*\bUHD Graphics 630\b.*\b(?:Direct3D11|D3D11)\b/i.test(signals?.renderer ?? '')) return choice;
+  return { ...choice, detail: 'light' };
+}
+
 /** The words Settings shows. */
 export const CLASS_LABEL = Object.freeze({ weak: 'modest', standard: 'standard', strong: 'strong' });
 const DETAIL_LABEL = { full: 'Full', balanced: 'Balanced', light: 'Light' };

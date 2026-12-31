@@ -1,0 +1,7 @@
+{
+  "title": "An easier way into 1871 on Intel UHD 630 graphics",
+  "kind": "fix",
+  "items": [
+    "On Windows computers with Intel UHD 630 graphics, 1871 starts at Light when you have no saved detail setting. People and carriages come into view closer to you. You can still choose Balanced or Full in Settings."
+  ]
+}
