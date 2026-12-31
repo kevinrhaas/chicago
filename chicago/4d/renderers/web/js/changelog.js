@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 4437, ts: '2026-12-31T06:17:04.525Z', date: 'Dec 31, 2026, 12:17 AM CT', title: 'Less memory needed during arrival', kind: 'improvement',
+    items: [
+      'Preparing the fenced yards and fair buildings uses less temporary memory. On phones, the loading screen can update between yards.',
+    ] },
   { v: 4436, ts: '2026-12-31T05:46:25.470Z', date: 'Dec 30, 2026, 11:46 PM CT', title: 'An easier start in 1871 on older computers', kind: 'fix',
     items: [
       'On slower computers with a 64-bit browser, Chicago loads the streets and pictures of 1871 in smaller batches. This leaves room to finish loading and enter the city at the same level of detail.',
