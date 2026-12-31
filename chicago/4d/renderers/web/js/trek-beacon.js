@@ -8,6 +8,7 @@
  * dozen triangles, nothing every frame but its place and a gentle pulse.
  */
 import * as THREE from 'three';
+import { FLAG } from './trek-view.js';
 
 const ARROW = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" '
   + 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5"/><path d="M6 11l6-6 6 6"/></svg>';
@@ -34,7 +35,7 @@ export function createTrekBeacon({ scene, groundAt = () => 0, doc = globalThis.d
   mesh.raycast = () => {};
   scene?.add(mesh);
 
-  let edge = null;
+  let edge = null, showingFlag = false;
   if (doc?.createElement) {
     edge = doc.createElement('div');
     edge.className = 'trek-edge';
@@ -44,6 +45,15 @@ export function createTrekBeacon({ scene, groundAt = () => 0, doc = globalThis.d
   }
   let at = null, lightOn = true, time = 0;
   const v = new THREE.Vector3();
+  // T-4814. Interact sits halfway up the right edge on a phone. Measure
+  // its stack when the keys or HUD resize, without reading layout per frame.
+  const quick = doc?.getElementById?.('quick-column');
+  let controls = null, sizes = null;
+  if (quick) {
+    sizes = new ResizeObserver(() => { controls = quick.getBoundingClientRect(); });
+    sizes.observe(quick);
+    sizes.observe(quick.parentElement);
+  }
 
   return {
     mesh,
@@ -57,7 +67,7 @@ export function createTrekBeacon({ scene, groundAt = () => 0, doc = globalThis.d
     setLight(on) { lightOn = !!on; mesh.visible = !!at && lightOn; },
     get light() { return lightOn; },
     /** Each frame: the pulse, and the edge mark when the goal is off the screen. */
-    update(dt, camera, { width = globalThis.innerWidth, height: h = globalThis.innerHeight, hideEdge = false } = {}) {
+    update(dt, camera, { width = globalThis.innerWidth, height: h = globalThis.innerHeight, hideEdge = false, routed = false } = {}) {
       if (!at) return;
       time += dt;
       mat.uniforms.uPulse.value = 0.85 + 0.15 * Math.sin(time * 2.4);
@@ -74,12 +84,27 @@ export function createTrekBeacon({ scene, groundAt = () => 0, doc = globalThis.d
       if (behind && Math.abs(x) < 0.01 && Math.abs(y) < 0.01) y = -1;
       const k = 1 / Math.max(Math.abs(x) / 0.9, Math.abs(y) / 0.82, 1e-6);
       x *= k; y *= k;
-      const px = (x + 1) / 2 * width, py = (1 - y) / 2 * h;
+      const radius = 17; // half the marker in trek.css
+      const px = Math.max(radius, Math.min(width - radius, (x + 1) / 2 * width));
+      let py = (1 - y) / 2 * h;
+      const gap = radius + 7;
+      if (controls?.height && px > controls.left - gap && px < controls.right + gap
+          && py > controls.top - gap && py < controls.bottom + gap) {
+        py = controls.top - gap;
+        if (py < gap) py = controls.bottom + gap;
+        if (py > h - gap) { edge.hidden = true; return; }
+      }
       edge.style.left = `${px.toFixed(0)}px`;
       edge.style.top = `${py.toFixed(0)}px`;
-      edge.style.setProperty('--turn', `${(Math.atan2(x, y) * 180 / Math.PI).toFixed(0)}deg`);
+      // T-4825. The next turn can lead away from the goal. Keep the
+      // destination marked, leaving the route arrow on the card.
+      if (showingFlag !== routed) {
+        edge.innerHTML = routed ? FLAG : `<i>${ARROW}</i>`;
+        showingFlag = routed;
+      }
+      if (!routed) edge.style.setProperty('--turn', `${(Math.atan2(x, y) * 180 / Math.PI).toFixed(0)}deg`);
       edge.hidden = false;
     },
-    dispose() { scene?.remove(mesh); geo.dispose(); mat.dispose(); edge?.remove(); },
+    dispose() { sizes?.disconnect(); scene?.remove(mesh); geo.dispose(); mat.dispose(); edge?.remove(); },
   };
 }
