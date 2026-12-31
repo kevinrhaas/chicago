@@ -414,17 +414,20 @@ async function runCheck() {
   await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 250)));
   row('draw', 'running…');
   const [profile, mbps] = await Promise.all([
-    dp.profileDevice({ touch, storage: null, search: location.search }),
+    dp.profileDevice({ touch, storage: null, search: location.search, verifyDrawing: true }),
     measureDownload(),
   ]);
   const { score, grade } = dp.scoreProfile(profile);
   const shared = !touch && dp.sharesSystemMemory(profile.signals?.renderer);
   const rows = checkRows(profile, { mbps, shared });
   const pace = reduced.matches ? 0 : 260;
-  const steps = [['gpu', rows.gpu, shared], ['cpu', rows.cpu], ['memory', rows.memory], ['draw', `${score} / 100 · ${grade.label}`, score < 40], ['network', rows.network, Number.isFinite(mbps) && mbps < 5]];
+  const precision = profile.signals?.precision;
+  const draw = precision === false ? 'unavailable' : `${score} / 100 · ${grade.label}`;
+  const steps = [['gpu', rows.gpu, shared || precision === false], ['cpu', rows.cpu], ['memory', rows.memory], ['draw', draw, precision === false || score < 40], ['network', rows.network, Number.isFinite(mbps) && mbps < 5]];
   for (const [name, words, warn] of steps) { row(name, words, !!warn); await new Promise((r) => setTimeout(r, pace)); }
-  paintMeter(score, grade.id);
-  state.reading = { score, grade: grade.id, detail: profile.choice?.detail || 'full', webgl2: !!profile.signals?.webgl2, software: /software rasteriser/.test(profile.why || ''), touch, mbps };
+  $('#check-meter').hidden = precision === false;
+  if (precision !== false) paintMeter(score, grade.id);
+  state.reading = { precision, score, grade: grade.id, detail: profile.choice?.detail || 'full', webgl2: !!profile.signals?.webgl2, software: /software rasteriser/.test(profile.why || ''), touch, mbps };
   state.device = { score, grade: grade.label, gpu: rows.gpu };
   check.dataset.state = 'done';
   $('#check-phase').textContent = 'COMPLETE';
