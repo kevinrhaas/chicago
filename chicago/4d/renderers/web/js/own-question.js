@@ -221,11 +221,13 @@ export function ownQuestionBox(doc, { model, dot = null, cls = '', heading = 'h3
   const label = make('label', 'visually-hidden', t('own-question.label'));
   label.htmlFor = id;
   const input = make('input', 'own-question-input');
-  input.type = 'text';
+  // T-4809. This searches the local record, like the People search.
+  // Keep it out of personal-data completion even when the card redraws.
+  input.type = 'search';
   input.id = id;
   input.maxLength = QUESTION_MAX;
   input.autocomplete = 'off';
-  input.setAttribute('enterkeyhint', 'send');
+  input.setAttribute('enterkeyhint', 'search');
   input.placeholder = t('own-question.placeholder');
   const go = make('button', 'setting-button own-question-go', t('own-question.ask'));
   go.type = 'submit';
@@ -297,7 +299,12 @@ export function ownQuestionBox(doc, { model, dot = null, cls = '', heading = 'h3
   // A tap on a button need not move focus in WebKit. End the edit before
   // scrolling the answer into view. Keep empty submissions ready to type.
   function submitQuestion(text) {
-    if (text.trim() && doc.activeElement === input) input.blur();
+    if (text.trim() && doc.activeElement === input) {
+      // Move to a real, non-editing control within the gesture. Don't wait
+      // for the record or take focus back from a different control.
+      go.focus({ preventScroll: true });
+      if (doc.activeElement === input) input.blur();
+    }
     void ask(text);
   }
   form.addEventListener('submit', (e) => {
