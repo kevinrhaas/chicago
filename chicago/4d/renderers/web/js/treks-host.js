@@ -49,8 +49,6 @@ export async function mountTreks({
   let lightOn = true;
   try { lightOn = storage?.getItem?.(LIGHT_KEY) !== 'off'; } catch { /* default on */ }
 
-  const beacon = createTrekBeacon({ scene, groundAt, doc });
-  beacon.setLight(lightOn);
   function setLight(on) {
     lightOn = !!on; beacon.setLight(lightOn);
     try { storage?.setItem?.(LIGHT_KEY, lightOn ? 'on' : 'off'); } catch { /* not kept */ }
@@ -58,6 +56,9 @@ export async function mountTreks({
   const banner = mountTrekBanner({ doc, parent: doc?.getElementById?.('tracker') ?? doc?.body, onEnd: () => end(), onLight: setLight, light: () => lightOn,
     // T-4153: a choice at a goal, picked on the card: its outcome moves the pack and the clock.
     onChoose: (goalId, choiceId) => { const out = run?.choose?.(goalId, choiceId) ?? null; if (out) paint(); return out; } });
+  // Mount after the card so the edge marker can observe its size.
+  const beacon = createTrekBeacon({ scene, groundAt, doc });
+  beacon.setLight(lightOn);
 
   // The trek's own Guide me: a leg with a `way` (the tunnel) follows it; any other leg is planned
   // on the walking router, as Guide me plans it.

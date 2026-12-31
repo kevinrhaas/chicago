@@ -45,14 +45,21 @@ export function createTrekBeacon({ scene, groundAt = () => 0, doc = globalThis.d
   }
   let at = null, lightOn = true, time = 0;
   const v = new THREE.Vector3();
-  // T-4814. Interact sits halfway up the right edge on a phone. Measure
-  // its stack when the keys or HUD resize, without reading layout per frame.
+  // T-4814. The map's keys orbit outside its own box. Keep the entire
+  // heading row clear, including the safe area above it. The street
+  // readout hangs below the row and changes size independently.
   const quick = doc?.getElementById?.('quick-column');
-  let controls = null, sizes = null;
+  let headerBottom = 0, controls = [], sizes = null;
   if (quick) {
-    sizes = new ResizeObserver(() => { controls = quick.getBoundingClientRect(); });
-    sizes.observe(quick);
-    sizes.observe(quick.parentElement);
+    const header = quick.parentElement.querySelector('.hud-top');
+    const keys = [quick, doc.getElementById('instrument-below'), doc.getElementById('trek-banner'),
+      doc.getElementById('hud-bottom')].filter(Boolean);
+    // Only measure layout on a resize, never in the frame loop.
+    sizes = new ResizeObserver(() => {
+      headerBottom = header?.getBoundingClientRect().bottom ?? 0;
+      controls = keys.map(el => el.getBoundingClientRect()).filter(r => r.width && r.height).sort((a, b) => a.top - b.top);
+    });
+    for (const el of [...keys, header, quick.parentElement]) if (el) sizes.observe(el);
   }
 
   return {
@@ -86,14 +93,21 @@ export function createTrekBeacon({ scene, groundAt = () => 0, doc = globalThis.d
       x *= k; y *= k;
       const radius = 17; // half the marker in trek.css
       const px = Math.max(radius, Math.min(width - radius, (x + 1) / 2 * width));
-      let py = (1 - y) / 2 * h;
       const gap = radius + 7;
-      if (controls?.height && px > controls.left - gap && px < controls.right + gap
-          && py > controls.top - gap && py < controls.bottom + gap) {
-        py = controls.top - gap;
-        if (py < gap) py = controls.bottom + gap;
-        if (py > h - gap) { edge.hidden = true; return; }
+      // The ring's 26 px keys have 44 px touch targets.
+      let minY = headerBottom ? headerBottom + radius + 12 : gap;
+      let py = Math.max(minY, (1 - y) / 2 * h);
+      // Stay just above Interact when possible. If the compass or a
+      // readout already occupies that space, try the next clear gap.
+      for (const box of controls) {
+        if (px <= box.left - gap || px >= box.right + gap) continue;
+        const above = box.top - gap;
+        if (py <= above) break;
+        if (py < box.bottom + gap && above >= minY) { py = above; break; }
+        minY = Math.max(minY, box.bottom + gap);
+        py = Math.max(minY, py);
       }
+      if (py > h - gap) { edge.hidden = true; return; }
       edge.style.left = `${px.toFixed(0)}px`;
       edge.style.top = `${py.toFixed(0)}px`;
       // T-4825. The next turn can lead away from the goal. Keep the

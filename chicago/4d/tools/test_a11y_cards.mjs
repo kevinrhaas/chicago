@@ -102,10 +102,14 @@ try {
         // when collapsed, it used to cover the driver's controls.
         const source = new DOMParser().parseFromString(await (await fetch('/index.html')).text(), 'text/html');
         const hud = source.querySelector('#hud');
-        hud.replaceChildren(source.querySelector('#quick-column'), source.querySelector('#hud-bottom'));
+        hud.replaceChildren(source.querySelector('.hud-top'), source.querySelector('#quick-column'), source.querySelector('#hud-bottom'));
         document.body.classList.add('has-navigator');
         hud.hidden = false;
         document.body.append(hud);
+        const { mountRing } = await import('/js/instrument-ring.js');
+        const inset = hud.querySelector('#overview-map-canvas');
+        inset.width = inset.height = 92; // navigation.js, narrow
+        mountRing({ doc: document, cameraAvailable: true });
         const interact = hud.querySelector('#btn-interact');
         interact.hidden = false;
         // T-4814. With Navigator docked, an off-screen goal directly to
@@ -119,6 +123,7 @@ try {
         const marker = document.querySelector('.trek-edge');
         const column = hud.querySelector('#quick-column');
         const follow = hud.querySelector('#btn-follow');
+        banner.el.querySelector('.tb-toggle').click(); // folded, as during the walk
         beacon.set([100, 1]);
         for (const stacked of [false, true]) {
           follow.hidden = !stacked;
@@ -131,6 +136,42 @@ try {
         beacon.update(0, camera);
         const left = marker.getBoundingClientRect();
         results.push(left.left >= 0 && left.right < innerWidth / 2 && left.top + left.height / 2 === innerHeight / 2);
+        // T-4814. Looking up NNE from the Havoline Go To stand, with the
+        // first Living Wonders goal behind us. Repeat after the readout grows.
+        camera.position.set(2137.92, 2, 3768.17);
+        beacon.set([2172, -4350]);
+        const readout = hud.querySelector('#street-readout');
+        for (const show of [false, true, false]) {
+          readout.hidden = !show;
+          readout.querySelector('#street-historic').textContent = 'Northerly Island';
+          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          const top = hud.querySelector('.hud-top');
+          const limit = Math.max(top.getBoundingClientRect().bottom, readout.getBoundingClientRect().bottom);
+          const keys = column.getBoundingClientRect();
+          const clear = [40, 60, 85].every(pitch => {
+            camera.rotation.set(pitch * Math.PI / 180, -16 * Math.PI / 180, 0, 'YXZ');
+            camera.updateMatrixWorld();
+            beacon.update(0, camera, { routed: true });
+            const r = marker.getBoundingClientRect();
+            return r.width > 0 && r.left > innerWidth / 2 && r.right <= innerWidth
+              && r.top > limit && r.bottom < keys.top && !marker.querySelector('i');
+          });
+          results.push(clear);
+        }
+        banner.el.querySelector('.tb-toggle').click();
+        // When there isn't a marker-sized gap between the expanded card
+        // and Interact, it must clear both instead of covering either.
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        camera.position.set(0, 2, 0);
+        camera.rotation.set(0, 0, 0);
+        camera.updateMatrixWorld();
+        beacon.set([100, 1]);
+        beacon.update(0, camera, { routed: true });
+        const b = marker.getBoundingClientRect();
+        results.push(b.width > 0 && b.bottom <= innerHeight && [column, banner.el].every(el => {
+          const c = el.getBoundingClientRect();
+          return b.bottom < c.top || b.top > c.bottom;
+        }));
         beacon.dispose();
         follow.hidden = true;
         const ride = hud.querySelector('#travel-banner');
@@ -157,8 +198,10 @@ try {
       same(views.slice(0, 4), [true, false, false, true].map(show => [show, show, 'Goal 2']), 'goal yields to Inspect then resumes');
       same(views.slice(4, 6), [[false, false, 'true'], [true, true, 'true']], 'Nearby yields the screen back to the expanded checklist');
       same(views.slice(6, 9), [true, true, true], 'the right marker clears Interact and stacked controls, the left marker stays level');
-      same(views.slice(9), [true, true], 'the checklist clears Interact and the folded goal clears the ride');
-      checks += 4;
+      same(views.slice(9, 12), [true, true, true], 'the flag clears the compass, its keys and changing street readout at steep pitches');
+      check(views[12], 'the right marker clears the expanded card and Interact together');
+      same(views.slice(13), [true, true], 'the checklist clears Interact and the folded goal clears the ride');
+      checks += 6;
       // T-4825. Point the camera along the first routed leg at the 1933
       // gate. Living Wonders itself is off to the left beyond the turn.
       const fair = JSON.parse(fs.readFileSync(path.resolve(web, '../../data/treks/1933.json'), 'utf8'));

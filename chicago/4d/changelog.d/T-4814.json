@@ -1,0 +1,10 @@
+{
+  "title": "Clearer controls and recovery on phones",
+  "kind": "fix",
+  "items": [
+    "The trek flag clears the compass when you look up.",
+    "Submitting a question moves focus to Ask.",
+    "Leave X-ray while it prepares. If it stalls, normal colors return.",
+    "The city retries a missing scene layer once. Details identifies the step if loading fails."
+  ]
+}
