@@ -1,9 +1,0 @@
-{
-  "title": "Clearer trek directions and fair visits in the Logbook",
-  "kind": "fix",
-  "items": [
-    "The goal marker moves clear of Interact and the keys beside it.",
-    "On a walking route, a flag marks the offscreen goal. Follow the arrow on the trek card for your next turn.",
-    "Go To records your arrival at a fair exhibit. Tap Go in the Logbook to return."
-  ]
-}
