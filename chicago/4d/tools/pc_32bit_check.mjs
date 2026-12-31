@@ -162,6 +162,27 @@ while ($true) {
   };
 }
 
+// The preview can deploy between cold loads. Read the visited HTML as soon
+// as parsing finishes, even if the application never answers a ready probe.
+export function watchPreviewBuild() {
+  if (window !== window.top) return;
+  const report = () => {
+    for (const id of ['__dev', 'gate-build']) {
+      const build = document.getElementById(id)?.textContent?.match(/\bdev@[0-9a-f]{7,40}\b/i)?.[0];
+      if (build) {
+        console.info('pc_32bit_check:build=' + build);
+        return;
+      }
+    }
+  };
+  if (document.readyState === 'loading') document.addEventListener('readystatechange', report, { once: true });
+  else report();
+}
+
+export function observedBuilds(results) {
+  return [...new Set(results.map(r => r.build).filter(Boolean))];
+}
+
 // A missed probe is distinct from a renderer crash. Keep the last response
 // even if the next one never arrives, without polling the DOM for layout.
 export function readArrival() {
@@ -204,11 +225,15 @@ async function main() {
       await cdp.send('Network.clearBrowserCache');
       await cdp.send('Storage.clearDataForOrigin', { origin: new URL(BASE).origin, storageTypes: 'all' });
       const errors = [];
+      const r = { run: k + 1, year, build: null, ready: false, readyS: null, crashed: false, errors };
       // A context loss can reload the town at lower detail. Its replacement
       // reports a healthy context. Keep the first document's loss in Node.
       page.on('console', message => {
         if (message.text() === 'pc_32bit_check:view-lost') errors.push('WebGL context lost during the visit');
+        const match = /^pc_32bit_check:build=(dev@[0-9a-f]{7,40})$/i.exec(message.text());
+        if (match) r.build = match[1];
       });
+      await page.addInitScript(watchPreviewBuild);
       await page.addInitScript(() => {
         window.addEventListener('webglcontextlost', event => {
           if (event.target?.id === 'view') console.warn('pc_32bit_check:view-lost');
@@ -218,7 +243,6 @@ async function main() {
       page.on('pageerror', (e) => errors.push(String(e).slice(0, 300)));
       page.on('crash', () => { crashed = true; });
       const t0 = Date.now();
-      const r = { run: k + 1, year, ready: false, readyS: null, crashed: false, errors };
       const route = year === '1893_downtown' ? '1893/?year=1893_downtown' : `${year}/`;
       await page.goto(`${BASE}${route}`, { waitUntil: 'domcontentloaded', timeout: 120_000 }).catch((e) => errors.push(`goto: ${e}`));
       let stuck = 0;
@@ -263,9 +287,12 @@ async function main() {
       if (r.app && r.app.bitness !== '32') fails.push(`page read bitness ${r.app.bitness}, not 32`);
       r.verdict = fails.length ? `FAIL: ${fails.join('; ')}` : (r.vmPeakMB > THIN_MB ? `PASS, THIN (virtual ${r.vmPeakMB} MB > ${THIN_MB})` : 'PASS');
       results.push(r);
-      fs.writeFileSync(file, `${JSON.stringify({ ticket: 'T-4151', base: BASE, chrome: version.Browser, machine: os.hostname(), planned: RUNS.length, results }, null, 1)}\n`);
+      const builds = observedBuilds(results);
+      fs.writeFileSync(file, `${JSON.stringify({ ticket: 'T-4151', base: BASE, chrome: version.Browser, machine: os.hostname(), planned: RUNS.length, builds, results }, null, 1)}\n`);
       console.log(`${year} run ${k + 1}: ${r.verdict} · ready ${r.readyS ?? '-'} s · renderer virtual peak ${r.vmPeakMB} MB, private ${r.privPeakMB} MB`
-        + (r.app ? ` · ${r.app.cls} (${r.app.why}) · transcoder threads ${r.app.transcoderThreads}` : ''));
+        + (r.app ? ` · ${r.app.cls} (${r.app.why}) · transcoder threads ${r.app.transcoderThreads}` : '')
+        + ` · ${r.build ?? 'build unknown'}`);
+      if (builds.length > 1) console.warn(`Multiple preview builds in this batch: ${builds.join(', ')}`);
       await page.close().catch(() => {});
     }
   } finally {

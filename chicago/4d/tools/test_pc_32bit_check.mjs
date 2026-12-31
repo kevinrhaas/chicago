@@ -3,7 +3,39 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
-import { closeChrome, launchChrome, readArrival } from './pc_32bit_check.mjs';
+import { closeChrome, launchChrome, observedBuilds, readArrival, watchPreviewBuild } from './pc_32bit_check.mjs';
+
+test('each cold visit reads its own preview stamp before the app is ready', () => {
+  function visit(banner, gate, { nested = false, loaded = false } = {}) {
+    let onParsed;
+    const window = {};
+    window.top = nested ? {} : window;
+    const messages = [];
+    const document = {
+      readyState: loaded ? 'interactive' : 'loading',
+      getElementById: id => id === '__dev' ? { hidden: true, textContent: banner }
+        : id === 'gate-build' ? { textContent: gate } : null,
+      addEventListener(name, fn, options) {
+        assert.equal(name, 'readystatechange');
+        assert.equal(options.once, true);
+        onParsed = fn;
+      },
+    };
+    runInNewContext(`(${watchPreviewBuild})()`, { window, document, console: { info: s => messages.push(s) } });
+    if (!loaded) assert.equal(messages.length, 0);
+    document.readyState = 'interactive';
+    onParsed?.();
+    return messages;
+  }
+  assert.deepEqual(visit('DEV PREVIEW — dev@2f7ecf572 · not production'), ['pc_32bit_check:build=dev@2f7ecf572']);
+  assert.deepEqual(visit(null, 'DEV PREVIEW · dev@0a2937226 · Dec 30', { loaded: true }), ['pc_32bit_check:build=dev@0a2937226']);
+  assert.deepEqual(visit('dev@bad', 'dev@1234567z'), []);
+  assert.deepEqual(visit('dev@abcdef0', null, { nested: true }), []);
+  assert.deepEqual(visit(), []);
+  const results = ['dev@2f7ecf572', null, 'dev@2f7ecf572', 'dev@0a2937226'].map(build => ({ build }));
+  assert.deepEqual(observedBuilds(results), ['dev@2f7ecf572', 'dev@0a2937226']);
+  assert.deepEqual(observedBuilds([{ build: null }]), []);
+});
 
 test('the page probe works before the app exists and while the world loads', () => {
   const page = {

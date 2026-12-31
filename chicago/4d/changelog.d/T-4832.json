@@ -1,0 +1,7 @@
+{
+  "title": "Windows test reports identify each preview build",
+  "kind": "fix",
+  "items": [
+    "Each visit records the revision shown on the page. The checker warns when the preview changes during a test run."
+  ]
+}
