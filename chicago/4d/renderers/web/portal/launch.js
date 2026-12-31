@@ -20,11 +20,14 @@
  * Settings write the keys the town already reads: the skin (skin.js), the language
  * (chicago.lang), and Scene detail and town sound inside chicago4d.settings.
  */
+import { watchVisitHistory } from '../js/visit-navigation.js';
 import { createGamepadBackend } from '../js/controls/gamepad.js';
 import { controller } from '../js/controls/controller-profile.js';
 import { mountControllerSetup } from '../js/controls/controller-ui.js';
 import { verdictFor, checkRows, DETAIL_WORD } from './launch-check.js';
 import { askCloud, hereNote, langHere } from './cloud-ask.js';
+
+watchVisitHistory();
 
 const $ = (s) => document.querySelector(s);
 const placesCatalog = document.documentElement.dataset.places === 'catalog';
