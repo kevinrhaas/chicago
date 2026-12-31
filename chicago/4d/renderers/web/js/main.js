@@ -138,7 +138,7 @@ import { releaseAfterUpload, uploadLayerNow, uploadLayerSliced, uploadSceneSlice
 import { useFirstVertex } from './provoking-vertex.js';
 import { compactStreams } from './compact-streams.js';
 import { createTextureResidency, hasReleasedTextureLevels, hasRequiredSourceTextures } from './texture-residency.js';
-import { createCrashGuard, markVisitTransfer, releaseOnDeparture } from './crash-guard.js';
+import { createCrashGuard, markVisitTransfer, releaseOnDeparture, retireSceneBuffers } from './crash-guard.js';
 import { countDriverDraws } from './driver-draws.js';
 import { prepareRenderer } from './renderer-start.js';
 import { releaseShadersOnDelete } from './shader-release.js';
@@ -212,8 +212,8 @@ import { blockLoop, footprintCentre, walkDoing, BLOCK_WAYS } from './block-walk.
 import { createNightLights } from './night-lights.js';
 import { createFigureLight } from './figure-light.js';
 import { createFigureContact, setContactSink, contactFade } from './figure-contact.js';
-import { initKTX2, ktx2State, loadCompressed, countSheet } from './ktx2.js';
-import { jobsState, limitJobWorkers, restJobWorkers } from './jobs/pool.js';
+import { initKTX2, ktx2State, loadCompressed, countSheet, retireTextureWorkers } from './ktx2.js';
+import { jobsState, limitJobWorkers, restJobWorkers, retireJobWorkers } from './jobs/pool.js';
 import { roomAdvice, readBitness } from './browser-room.js';
 import { createGardens } from './gardens.js';
 import { TIME_NAMES, isTimeValue, minutesOf } from './time-of-day.js';
@@ -2585,7 +2585,11 @@ async function boot() {
   const renderer = new THREE.WebGLRenderer(rendererOptions);
   installDisposalSafeCompilation(renderer);
   if (lowMem) {
-    releaseOnDeparture(window, renderer);
+    releaseOnDeparture(window, renderer, coarse ? () => {
+      retireJobWorkers();
+      retireTextureWorkers();
+      retireSceneBuffers(api.scene3d);
+    } : null);
     recallHome?.onReturn(() => markVisitTransfer(window));
   }
   if (paceGpu) {

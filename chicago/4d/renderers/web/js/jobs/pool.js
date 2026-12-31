@@ -80,6 +80,12 @@ function fail(reason) {
   for (const job of pending) job.reject(new Error(reason));
 }
 
+// A completed jump will never ask the workers holding this town's
+// ground for another job. Do not wait for their idle timers in a cached tab.
+export function retireJobWorkers() {
+  if (pool) endAll();
+}
+
 function endAll() {
   for (const slot of pool.workers) { clearTimeout(slot.timer); slot.worker?.terminate(); slot.worker = null; }
 }

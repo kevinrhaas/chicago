@@ -1,0 +1,7 @@
+{
+  "title": "Phones release more memory between visits",
+  "kind": "improvement",
+  "items": [
+    "When leaving a year, touch devices now stop its building and texture workers and release large scene buffers before the next town loads."
+  ]
+}
