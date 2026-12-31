@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4431, ts: '2026-12-31T00:48:49.034Z', date: 'Dec 30, 2026, 6:48 PM CT', title: 'Clearer trek directions and fair visits in the Logbook', kind: 'fix',
+    items: [
+      'The goal marker moves clear of Interact and the keys beside it.',
+      'On a walking route, a flag marks the offscreen goal. Follow the arrow on the trek card for your next turn.',
+      'Go To records your arrival at a fair exhibit. Tap Go in the Logbook to return.',
+    ] },
   { v: 4430, ts: '2026-12-31T00:09:05.872Z', date: 'Dec 30, 2026, 6:09 PM CT', title: 'Clear the way for the next year', kind: 'fix',
     items: [
       'On memory-saving devices, jumping years releases the old scene’s graphics resources. Going Back reloads that visit.',

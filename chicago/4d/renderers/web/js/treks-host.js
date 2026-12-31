@@ -279,7 +279,7 @@ export async function mountTreks({
       gameT += Math.min(Math.max(Number(dt) || 0, 0), 0.25);
       const paused = busy();
       if (!paused && !riding) guide.update(dt);
-      beacon.update(dt, camera, { hideEdge });
+      beacon.update(dt, camera, { hideEdge, routed: guide.view?.straight === false });
       tick += dt;
       if (tick < TICK_S) return;
       tick = 0;

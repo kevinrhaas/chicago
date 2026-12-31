@@ -108,6 +108,31 @@ try {
         document.body.append(hud);
         const interact = hud.querySelector('#btn-interact');
         interact.hidden = false;
+        // T-4814. With Navigator docked, an off-screen goal directly to
+        // the right used to put its marker on the end of the Interact key.
+        const { createTrekBeacon } = await import('/js/trek-beacon.js');
+        const { PerspectiveCamera } = await import('three');
+        const camera = new PerspectiveCamera(65, innerWidth / innerHeight, 0.1, 1000);
+        camera.position.y = 2;
+        camera.updateMatrixWorld();
+        const beacon = createTrekBeacon();
+        const marker = document.querySelector('.trek-edge');
+        const column = hud.querySelector('#quick-column');
+        const follow = hud.querySelector('#btn-follow');
+        beacon.set([100, 1]);
+        for (const stacked of [false, true]) {
+          follow.hidden = !stacked;
+          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          beacon.update(0, camera);
+          const b = marker.getBoundingClientRect(), c = column.getBoundingClientRect();
+          results.push(b.width > 0 && b.right <= innerWidth && b.left > c.left && b.top >= 0 && b.bottom < c.top);
+        }
+        beacon.set([-100, 1]);
+        beacon.update(0, camera);
+        const left = marker.getBoundingClientRect();
+        results.push(left.left >= 0 && left.right < innerWidth / 2 && left.top + left.height / 2 === innerHeight / 2);
+        beacon.dispose();
+        follow.hidden = true;
         const ride = hud.querySelector('#travel-banner');
         const clear = el => {
           const b = banner.el.getBoundingClientRect(), r = el.getBoundingClientRect();
@@ -131,7 +156,46 @@ try {
       });
       same(views.slice(0, 4), [true, false, false, true].map(show => [show, show, 'Goal 2']), 'goal yields to Inspect then resumes');
       same(views.slice(4, 6), [[false, false, 'true'], [true, true, 'true']], 'Nearby yields the screen back to the expanded checklist');
-      same(views.slice(6), [true, true], 'the checklist clears Interact and the folded goal clears the ride');
+      same(views.slice(6, 9), [true, true, true], 'the right marker clears Interact and stacked controls, the left marker stays level');
+      same(views.slice(9), [true, true], 'the checklist clears Interact and the folded goal clears the ride');
+      checks += 4;
+      // T-4825. Point the camera along the first routed leg at the 1933
+      // gate. Living Wonders itself is off to the left beyond the turn.
+      const fair = JSON.parse(fs.readFileSync(path.resolve(web, '../../data/treks/1933.json'), 'utf8'));
+      const guidance = await page.evaluate(async trek => {
+        const { mountTreks } = await import('/js/treks-host.js');
+        const { PerspectiveCamera } = await import('three');
+        const [e, n] = trek.start.at;
+        const walker = { state: { e, n }, bearingDeg: 223 };
+        const router = { plan: () => ({ points: [[e, n], [e - 21, n - 21], trek.goals[0].at] }) };
+        const host = await mountTreks({ walker, router, year: 1933, dataBase: location.href,
+          fetcher: async () => Response.json({ treks: [trek] }) });
+        const camera = new PerspectiveCamera(65, innerWidth / innerHeight, 0.1, 1000);
+        camera.rotation.y = -walker.bearingDeg * Math.PI / 180;
+        const read = () => {
+          camera.position.set(walker.state.e, 2, -walker.state.n);
+          camera.updateMatrixWorld();
+          host.update(0.25, camera);
+          const marker = document.querySelector('.trek-edge');
+          const b = marker.getBoundingClientRect();
+          return { flag: marker.firstElementChild.isEqualNode(document.querySelector('.tb-tag svg')),
+            left: b.width > 0 && b.right < innerWidth / 2, turn: document.querySelector('.tb-arrow').style.getPropertyValue('--turn'),
+            direction: document.querySelector('.tb-dir').textContent };
+        };
+        await host.start(trek.id);
+        const first = read();
+        walker.state = { e: e - 12, n: n - 12 };
+        const next = read();
+        router.plan = () => null;
+        await host.start(trek.id);
+        const direct = read();
+        await host.end({ quiet: true });
+        return { first, next, direct };
+      }, fair.treks.find(t => t.id === 'believe-it-or-not'));
+      const { first, next, direct } = guidance;
+      check(first.left && first.flag && first.turn === '2deg', 'the goal flag stays left while the route arrow points ahead');
+      check(next.flag && next.direction !== first.direction && /left/.test(next.direction), 'the turn countdown updates');
+      check(direct.left && !direct.flag, 'direct guidance retains the goal arrow');
       checks += 3;
     }
     // T-4822. Expand a stalled arrival on the phone using the actual gate
