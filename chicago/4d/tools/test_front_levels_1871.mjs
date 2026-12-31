@@ -79,6 +79,35 @@ for (const [detail, round, segmental] of [['full', 12, 8], ['balanced', 12, 8], 
   }
 }
 
+// T-4831: two cells with interleaved storefronts. Sign lookups happen as each shop
+// draws. Material lookups mean a cell is turning its scratch arrays into meshes.
+// A city-wide accumulation would visit all four shops before the first mesh.
+{
+  const shops = [20, 120, 50, 150].map((e, i) => ({ id: 'parcel-' + i, t, row: { facade: 'stone' },
+    wall: { heads: 'round', awning: false, building: {} }, e, n: 0, w: t.width_m, h: t.eave_m, d: t.depth_m, base: 0, cos: 1, sin: 0 }));
+  const board = { kind: 'fascia', page: 0, uv: [.05, .1, .3, .2], wM: 2, hM: .5 };
+  let drawn = 0, checkpoint = 0;
+  const materialAt = new Set();
+  const result = await F.buildFrontsAsync({ rows: shops, rings: { rings: [{ points: [[80, 0]] }] }, value, fronts: kit.fronts,
+    signs: { plans: { get() { drawn++; return { signs: [board] }; } } },
+    materials: { get(name) { materialAt.add(drawn); return name === 'sign0' ? {} : materials.get(name); } }
+  }, () => { if (drawn === 2 && materialAt.has(2)) checkpoint++; });
+  need(String([...materialAt]) === '2,4', 'each cell must finish its meshes before the next cell draws');
+  need(checkpoint > 0, 'no paint opportunity between finished cells');
+  need(result.census.buildings === 4 && result.cells.length === 2, 'missing shop or cell');
+  need(String([...result.renderedKinds.keys()]) === String(shops.map(r => r.id)), 'sign inventory left placement order');
+  for (const [i, cell] of result.cells.entries()) {
+    const mesh = cell.meshes.find(m => m.userData.part === 'sign0');
+    const expected = [shops[i], shops[i + 2]];
+    need(cell.e === 50 + 100 * i && !cell.buffers && !cell.fronts, 'cell order changed or scratch buffers retained');
+    for (const key of ['ranges', 'signRanges']) {
+      const ranges = mesh?.userData[key];
+      need(ranges?.length === 2 && ranges.every(({ row, v0, v1 }, j) => row === expected[j] && v0 === j * 4 && v1 === j * 4 + 3),
+        `cell ${i}: ${key} no longer matches the two shop signs`);
+    }
+  }
+}
+
 for (const detail of ['full', 'balanced', 'light']) {
   const f = F.buildFronts({ rows, rings, value, detail, fronts: kit.fronts, materials, kerb: F.kerbFinder(city.streets), signs: { plans: new Map() } });
   const camera = new THREE.PerspectiveCamera(62, detail === 'light' ? 390 / 780 : 1280 / 800, 0.1, 4000);
