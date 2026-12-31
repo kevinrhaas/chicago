@@ -20,7 +20,7 @@ function sheet(doc) {
   doc.head.append(link);
 }
 
-export function speakerContext({ thing, scene, model, lib, date, hour, fire, destination }) {
+export function speakerContext({ thing, scene, model, lib, date, hour, fire, destination, routine }) {
   const actor = thing.actor;
   const personId = thing.personId ?? actor?.personId ?? actor?.extraId ?? thing.id;
   const entry = tellerRowOf(lib, personId, date);
@@ -31,13 +31,21 @@ export function speakerContext({ thing, scene, model, lib, date, hour, fire, des
   const band = model?.ageSpan > 1;
   const registerAge = band ? (model.age >= 16 ? model.age : null) : actor?.person?.age;
   const age = lifeFacts(model).age ?? who?.age ?? registerAge;
+  // The same small rig can stand for a toddler or an older child. Preserve
+  // the teller's distinction even when their numerical age is unknown.
   const childBand = band && Number.isFinite(model.age) && model.age + model.ageSpan < 16;
   const sex = who?.sex ?? model?.sex ?? actor?.person?.sex ?? actor?.identity?.person?.sex;
   const asset = actor?.instance?.appearance?.asset_id ?? '';
+  // Without a tale, the day roster identifies older children who borrow
+  // an adult outfit. An unknown child in the smallest rig gets short lines.
+  const childRoutine = !entry && ['girl', 'lad', 'child'].includes(routine);
+  const smallRig = /(?:^|_)(?:toddler|baby|infant)(?:_|$)/i.test(asset);
+  const toddler = who?.roles?.includes('toddler') ? true : who?.roles?.includes('child') ? false
+    : !entry && age == null && smallRig ? true : undefined;
   const role = actor?.identity?.role?.title ?? actor?.identity?.role ?? actor?.identity?.profile?.title ?? asset;
   return { scene, personId, name: model?.name || thing.name || actor?.person?.name || 'A passerby',
-    model, lib, date, hour, fire, role, destination, age, sex,
-    child: !!who?.child || childBand || (Number.isFinite(age) && age < 16) || /(?:^|_)(?:child|girl|boy|toddler|infant)(?:_|$)/.test(asset) };
+    model, lib, date, hour, fire, role, destination, age, sex, toddler,
+    child: !!who?.child || childRoutine || childBand || (Number.isFinite(age) && age < 16) || /(?:^|_)(?:child|girl|boy|toddler|infant)(?:_|$)/.test(asset) };
 }
 
 // The mouth driver for a spoken line is the audio clock. A silent reading has
@@ -68,7 +76,7 @@ export function turnPlayer(actor, speech, who, reducedMotion) {
       status('waiting');
       try {
         const accepted = await speech.speak(who.personId, turn.lines, {
-          actor, sex: who.sex, age: who.age, child: who.child, delivery, emotion, readFull: true,
+          actor, sex: who.sex, age: who.age, child: who.child, toddler: who.toddler, delivery, emotion, readFull: true,
           onStart({ text, duration }) {
             if (!current()) return;
             started = true;
@@ -99,13 +107,13 @@ function exchange(journal, who, from) {
     gesture: returning ? 'nod' : 'receive', intent: returning ? 'returned' : 'witness', state: row.state, row };
 }
 
-export function openEncounter({ doc = document, thing, scene, model, lib, date, hour, fire, where, treks,
+export function openEncounter({ doc = document, thing, scene, model, lib, date, hour, fire, where, treks, routine,
   speech, soundOn, enable, reducedMotion, onClose, guide, orders, order, note, reachable, onEvent, canFind, find }) {
   sheet(doc);
   const opener = doc.activeElement;
   const actor = thing.actor;
   const journal = journalFor(scene.id);
-  const who = speakerContext({ thing, scene: scene.id, model, lib, date, hour, fire,
+  const who = speakerContext({ thing, scene: scene.id, model, lib, date, hour, fire, routine,
     destination: destinationFor(treks, scene, where()) });
   const { personId, name } = who;
   const player = turnPlayer(actor, speech, who, reducedMotion);

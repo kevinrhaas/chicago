@@ -91,7 +91,7 @@ function profile(ctx) {
   const age = facts.age ?? ((model?.ageSpan ?? 0) > 1 ? null : row.age ?? ctx.age ?? null);
   const errand = ctx.errand?.id === id && ctx.errand?.state?.key === key ? ctx.errand : null;
   const youngBand = model?.ageSpan > 1 && Number.isFinite(model.age) && model.age + model.ageSpan < 5;
-  const young = row.roles.includes('toddler') || youngBand || (age != null ? age < 5 : !!errand?.young);
+  const young = row.roles.includes('toddler') || ctx.toddler === true || youngBand || (age != null ? age < 5 : !!errand?.young);
   const child = young || !!ctx.child || row.child || !!extra?.child || (age != null && age < 14);
   const roleTitle = typeof ctx.role === 'string' ? ctx.role : ctx.role?.title;
   // An asset id is often supplied as the final fallback for a role. It
@@ -573,6 +573,7 @@ export function dialogueTurn(ctx, previous, input = 'greet') {
       break;
     }
     case 'local':
+      if (p.fire && p.young) return say('Look!', 'scared', 'point', 'yell');
       if (p.fire) return say('Look around you. Is there anyone here who has been separated from their family?', 'scared', 'beckon');
       return say(p.young ? 'Look!' : p.street.reply, 'smile', 'explain');
     case 'decline':

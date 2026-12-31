@@ -19,7 +19,7 @@ const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
 
 /** A stable *casting choice*, never a claim about someone's historical voice.
  * Children have two separate synthetic performances and a lighter device register. */
-export function encounterVoice(personId, { actor, age, child, sex, delivery, emotion, voice } = {}) {
+export function encounterVoice(personId, { actor, age, child, toddler, sex, delivery, emotion, voice } = {}) {
   const person = actor?.person ?? actor?.identity?.person;
   const extra = extraClass(personId), seed = hash(String(personId));
   // An explicit null withholds an uncertain age from the resident card.
@@ -40,7 +40,7 @@ export function encounterVoice(personId, { actor, age, child, sex, delivery, emo
   return {
     profile, seed, register, delivery, emotion, gain,
     timbre: .965 + .07 * ((seed >>> 16) & 255) / 255,
-    toddler: (years != null && years < 4) || /(^|_)(toddler|baby|infant)(_|$)/i.test(asset),
+    toddler: years != null ? years < 4 : toddler ?? /(^|_)(toddler|baby|infant)(_|$)/i.test(asset),
     rate: clamp((.94 + .1 * ((seed >>> 8) & 255) / 255 - (mature && !young ? .04 : 0)) * pace * speed, .72, 1.28),
     pitch: clamp(.92 + .16 * (seed >>> 24) / 255 + (young ? .22 : mature ? -.05 : 0) + pitch + inflection, .75, 1.42),
   };

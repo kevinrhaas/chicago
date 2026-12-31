@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { createStreetTalk, speakersOf, personVoice, sayKey } from '../renderers/web/js/street-talk.js';
 import { textKey } from '../renderers/web/js/narration.js';
-import { speakerContext } from '../renderers/web/js/encounter.js';
+import { speakerContext, turnPlayer } from '../renderers/web/js/encounter.js';
 import { dialogueTurn } from '../renderers/web/js/encounter-dialogue.js';
 import { personModel } from '../renderers/web/js/person-card.js';
 import { readTeller } from '../renderers/web/js/tales.js';
@@ -48,6 +48,54 @@ function player(options = {}) {
   const actor = { person: { sex: 'f', age: 0 } };
   assert.equal(encounterVoice('a', { actor, child: true, age: null }).toddler, false);
   assert.equal(encounterVoice('a', { actor }).toddler, true);
+}
+
+// Eight 1812 children share one rig. Both stated ages and the teller's
+// child role must survive the complete turn player, including long answers.
+// An unclassified toddler still cannot borrow an adult's line.
+{
+  const scene = '1812', lib = read(new URL('data/tales/1812.json', root));
+  const dir = new URL('data/humans/instances/1812/', root);
+  const { talk, media, actor } = player({ scene });
+  const seen = new Set();
+  for (const id of read(new URL('index.json', dir)).instances) {
+    const instance = read(new URL(id + '.json', dir));
+    if (instance.appearance?.asset_id !== 'child_toddler_1812') continue;
+    const personId = instance.person_id;
+    actor.instance = instance;
+    const who = speakerContext({ scene, lib, thing: { personId, actor } });
+    const visit = turnPlayer(actor, talk, who, false);
+    for (const intent of ['chat', 'help', 'local']) {
+      const states = [], turn = dialogueTurn(who, null, intent);
+      await visit.play(turn, state => states.push(state));
+      talk.update(0); await tick();
+      assert.equal(states.at(-1), 'speaking', personId + ' ' + intent);
+      media.end();
+      assert.equal(states.at(-1), 'done');
+    }
+    visit.end();
+    seen.add(personId);
+  }
+  for (const id of ['kinzie_maria_indiana', 'kinzie_robert_allen', 'burns_child_b']) assert.ok(seen.has(id));
+  assert.ok(encounterVoice('unknown', { actor }).toddler);
+  assert.equal(await talk.speak('unknown', ['Good day to you.'], { actor }), false);
+  talk.dispose();
+}
+
+// A missing tale or card must not turn a borrowed costume into a grown-up
+// script or a long, unplayable answer. A fire warning stays age appropriate.
+{
+  const thing = (personId, asset_id) => ({ personId, actor: { instance: { appearance: { asset_id } } } });
+  const child = speakerContext({ thing: thing('rc_bacon_phebe_3', 'flynn_mary_1835_dress_study'),
+    scene: '1835', routine: 'girl' });
+  assert.equal(child.child, true);
+  assert.match(dialogueTurn(child, null, 'chat').text, /guessing game/);
+  const small = speakerContext({ thing: thing('unknown', 'child_toddler_1812'), scene: '1871',
+    date: '1871-10-08', fire: true });
+  const warning = dialogueTurn(small, null, 'local');
+  assert.equal(warning.young, true);
+  assert.deepEqual([warning.text, warning.delivery], ['Look!', 'yell']);
+  assert.equal(dialogueTurn(small, null, 'help').effects.length, 0);
 }
 
 // Every packaged line must be playable for its intended speaker and delivery.

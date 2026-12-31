@@ -5624,7 +5624,7 @@ async function boot() {
   // T-3553: people dress for the season the visitor chose (a summer lawn, a winter velvet).
   api.humans.setSeason?.(api.season?.current ?? 'summer');
   let nearbyMenu = null;
-  let conversation = null, pendingMeeting = null;
+  let conversation = null, pendingMeeting = null, residentRoster = null;
   const engaged = actor => conversation?.actor === actor || (nearbyMenu?.active && nearbyMenu.holds(page => page.actor === actor));
   // Kevin, 2026-12-04: "you should go to the examine card when you click examine not after an
   // interaction". Greet from the Nearby menu greets and stays on the menu's row; only Examine
@@ -5962,6 +5962,7 @@ async function boot() {
     // T-3553: a gathering's inside-only resident cast in a jaunt's stage is built from the
     // same record a door call builds (their dress, their card).
     const insideBy = new Map((inside?.people ?? []).map((row) => [row.person, row]));
+    residentRoster = insideBy;
     api.stagePerson = (id) => {
       const entry = insideBy.get(id);
       if (!entry?.asset_id) return null;
@@ -11537,6 +11538,7 @@ async function boot() {
       ]);
       if (conversation !== session || !canConverse(thing)) { finish(); return; }
       const card = openEncounter({ thing, scene: loaded.scene, model, lib, speech: api.streetTalk,
+        routine: residentRoster?.get(personId)?.routine,
         date: world.sunDate ?? loaded.scene.target_date, hour: sunHour(), fire: !!(api.fire?.active || api.postFire?.active),
         where: () => walker.state, treks: api.treks, reducedMotion: reducedMotion(),
         reachable: () => canConverse(thing), onClose: finish,

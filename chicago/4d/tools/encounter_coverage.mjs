@@ -107,6 +107,17 @@ export function audit(args, pack, packURL) {
     const street = lib || scene === '1893_downtown' ? read('data/narration/street/' + scene + '.json') : null;
     const date = read('data/scenes/' + scene + '.json').target_date;
     const models = cards(scene, lib);
+    // Real appearance ids matter when a person shares a rig with another
+    // age group. The roster alone cannot exercise the costume fallback.
+    const placed = new Map(), dir = 'data/humans/instances/' + scene;
+    if (lib) {
+      for (const row of read('data/humans/inside_' + scene + '.json').people)
+        placed.set(row.person, { instance: { appearance: { asset_id: row.asset_id } } });
+      for (const name of read(dir + '/index.json').instances) {
+        const instance = read(dir + '/' + name + '.json');
+        if (instance.person_id) placed.set(instance.person_id, { instance });
+      }
+    }
     const ids = new Set([...models.keys(), ...Object.keys(street?.people ?? {}), ...street?.own ?? []]);
     const stats = totals[scene] = { tellers: Object.keys(lib?.tellers ?? {}).length, cards: models.size, roster: ids.size,
       infants: 0, samples: 0, profiles: {}, openings: 0, cues: 0, common: 0, byIntent: {} };
@@ -115,9 +126,10 @@ export function audit(args, pack, packURL) {
     stats.samples = ids.size - stats.roster;
     for (const personId of ids) {
       const model = models.get(personId);
-      const who = speakerContext({ thing: { personId }, scene, date, hour: hours[0], lib, model });
+      const actor = placed.get(personId);
+      const who = speakerContext({ thing: { personId, actor }, scene, date, hour: hours[0], lib, model });
       const voice = (personVoice(street, personId) ?? ownGreeter(street, personId))?.voice;
-      const casting = encounterVoice(personId, { ...who, voice });
+      const casting = encounterVoice(personId, { ...who, voice, actor });
       const { profile } = casting;
       stats.profiles[profile] = (stats.profiles[profile] ?? 0) + 1;
       const seen = new Set(), covered = new Set();
@@ -125,6 +137,7 @@ export function audit(args, pack, packURL) {
       function take(turn, tag = turn.intent, eligible = true) {
         // Mirror the guard in street-talk.js. A declined line never counts.
         const allowed = !casting.toddler || (who.child && turn.lines.every(t => t.length <= 48));
+        if (args.complete && eligible && !allowed) gaps.push(scene + '/' + personId + ' blocked ' + tag);
         const hit = allowed && observe(scene, profile, turn, tag, eligible, seen);
         if (tag === 'opening' || tag === 'fire') opened &&= hit;
         if (cues.includes(tag)) allCues &&= hit;
