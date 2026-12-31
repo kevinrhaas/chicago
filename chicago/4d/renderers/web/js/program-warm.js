@@ -191,7 +191,9 @@ export function installDisposalSafeCompilation(renderer) {
   const waitForPoll = () => new Promise(resolve => setTimeout(resolve, 10));
   renderer.compileAsync = async function compileAsync(object, camera, targetScene = null) {
     const materials = this.compile(object, camera, targetScene);
-    if (!this.extensions.has('KHR_parallel_shader_compile')) await waitForPoll();
+    // An empty layer submitted no links. Even a phone without parallel
+    // compilation can skip its extra timer (26 empty layers in 1812).
+    if (materials.size && !this.extensions.has('KHR_parallel_shader_compile')) await waitForPoll();
     while (materials.size) {
       for (const material of materials) {
         const program = this.properties.get(material).currentProgram;
@@ -225,52 +227,81 @@ export async function compileInTurn(renderer, layer, camera, scene, { width = 2,
     await renderer.compileAsync(layer, camera, scene);
     return;
   }
+  await compileLayers(renderer, [layer], camera, scene, { width, pause, cancelled });
+}
+
+async function compileLayers(renderer, layers, camera, scene, { width, pause, cancelled, firstPollMs = 10 }) {
   const properties = renderer.properties;
-  const drawables = [];
-  layer.traverse((o) => { if ((o.isMesh || o.isPoints || o.isLine || o.isSprite) && o.material) drawables.push(o); });
+  // Keep the actual links. A material shared across two layers can change
+  // its currentProgram when it meets another kind of mesh in the next one.
   const pending = new Set();
   const settle = () => {
-    for (const m of pending) {
-      const program = properties.get(m).currentProgram;
-      if (retired(program) || program.isReady()) pending.delete(m);
+    for (const program of pending) {
+      if (retired(program) || program.isReady()) pending.delete(program);
     }
   };
   const below = async (n) => {
     const since = performance.now();
+    // A hot link can be ready in a single timer tick. Poll once sooner
+    // during touch startup, retaining the 10 ms cadence for slow links.
+    let delay = firstPollMs;
     settle();
     while (pending.size > n && !cancelled?.() && performance.now() - since < GIVE_UP_LINK_MS) {
-      await new Promise((r) => setTimeout(r, 10));
+      await new Promise((r) => setTimeout(r, delay));
+      delay = 10;
       settle();
     }
     if (pending.size > n) pending.clear();
   };
   const never = (m) => properties.get(m).programs === undefined;
-  let i = 0;
-  while (i < drawables.length) {
-    await below(width - 1);
-    if (cancelled?.()) return;
-    const room = width - pending.size;
-    const chunk = [], fresh = new Set();
-    while (i < drawables.length && chunk.length < 4096) {
-      const o = drawables[i];
-      const mats = Array.isArray(o.material) ? o.material : [o.material];
-      let add = 0;
-      for (const m of mats) if (m && never(m) && !fresh.has(m)) add++;
-      if (chunk.length && fresh.size + add > room) break;
-      for (const m of mats) if (m && never(m)) fresh.add(m);
-      chunk.push(o);
-      i++;
+  // T-4807. On a phone First View can use one queue across the scene.
+  // Walk its live list a layer at a time as before. A late layer (e.g.
+  // the trek beacon) can join while another layer's links are in flight.
+  for (const layer of layers) {
+    if (layer.isLight) continue;
+    const drawables = [];
+    layer.traverse((o) => { if ((o.isMesh || o.isPoints || o.isLine || o.isSprite) && o.material) drawables.push(o); });
+    let i = 0;
+    while (i < drawables.length) {
+      await below(width - 1);
+      if (cancelled?.()) return;
+      const room = width - pending.size;
+      const chunk = [], fresh = new Set();
+      while (i < drawables.length && chunk.length < 4096) {
+        const o = drawables[i];
+        const mats = Array.isArray(o.material) ? o.material : [o.material];
+        let add = 0;
+        for (const m of mats) if (m && never(m) && !fresh.has(m)) add++;
+        if (chunk.length && fresh.size + add > room) break;
+        for (const m of mats) if (m && never(m)) fresh.add(m);
+        chunk.push(o);
+        i++;
+      }
+      const piece = { traverse(cb) { for (const o of chunk) cb(o); }, traverseVisible() {} };
+      let materials;
+      try { materials = renderer.compile(piece, camera, scene); } catch { continue; /* the frame builds what is missing */ }
+      for (const m of materials) {
+        const program = properties.get(m).currentProgram;
+        if (!retired(program) && !program.isReady()) pending.add(program);
+      }
+      const p = pause?.(); if (p) await p;
     }
-    const piece = { traverse(cb) { for (const o of chunk) cb(o); }, traverseVisible() {} };
-    let materials;
-    try { materials = renderer.compile(piece, camera, scene); } catch { continue; /* the frame builds what is missing */ }
-    for (const m of materials) {
-      const program = properties.get(m).currentProgram;
-      if (!retired(program) && !program.isReady()) pending.add(m);
-    }
-    const p = pause?.(); if (p) await p;
   }
   await below(0);
+}
+
+// Keep the two link slots busy across layer boundaries on touch devices.
+// Preserve the desktop, synchronous driver and linkwidth=0 pacing.
+export async function compileFirstView(renderer, camera, scene, { touch, width, pause }) {
+  if (touch && width > 0 && renderer.extensions.has('KHR_parallel_shader_compile')) {
+    await compileLayers(renderer, scene.children, camera, scene, { width, pause, firstPollMs: 4 });
+    return;
+  }
+  for (const layer of scene.children) {
+    if (layer.isLight) continue;
+    await compileInTurn(renderer, layer, camera, scene, { width, pause });
+    const p = pause(); if (p) await p;
+  }
 }
 
 /**

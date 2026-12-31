@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 4433, ts: '2026-12-31T01:29:49.850Z', date: 'Dec 30, 2026, 7:29 PM CT', title: 'Less waiting while preparing the first view', kind: 'improvement',
+    items: [
+      'Phones can start preparing the next layer of the scene while the last one finishes.',
+    ] },
   { v: 4432, ts: '2026-12-31T00:56:06.137Z', date: 'Dec 30, 2026, 6:56 PM CT', title: 'Windows test reports identify each preview build', kind: 'fix',
     items: [
       'Each visit records the revision shown on the page. The checker warns when the preview changes during a test run.',

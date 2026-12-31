@@ -15,7 +15,7 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s, 
   return next(s, c);
 }`)}`, import.meta.url);
 const THREE = await import('three');
-const { warmBeforeDraw, compileInTurn, createFigurePrimer, markFrameEnd, clearFrameEnd, deferGpuRead } = await import('../renderers/web/js/program-warm.js');
+const { warmBeforeDraw, compileInTurn, compileFirstView, installDisposalSafeCompilation, createFigurePrimer, markFrameEnd, clearFrameEnd, deferGpuRead } = await import('../renderers/web/js/program-warm.js');
 
 let checks = 0;
 const ok = (cond, msg) => { assert(cond, msg); checks += 1; console.log('ok   ' + msg); };
@@ -79,6 +79,87 @@ const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera();
   await compileInTurn(gpu, figure, cam, scene, { width: 2 });
   ok(peak === 2 && completed === fabrics.length && !live, 'a new figure finishes all materials two links at a time');
 }
+// T-4807. A live scene has a link budget, even when every material
+// sits in a different layer. Check the final drain and the light source.
+for (const [touch, width, limit] of [[true, 2, 2], [true, 1, 1], [false, 2, 1]]) {
+  const city = new THREE.Scene(), properties = new Map(), seen = [];
+  const layers = Array.from({ length: 5 }, () => new THREE.Mesh());
+  layers[2].visible = false;
+  city.add(new THREE.DirectionalLight(), ...layers.slice(0, 4));
+  let live = 0, peak = 0, checkpoints = 0;
+  const gpu = {
+    extensions: { has: () => true },
+    properties: { get(m) {
+      if (!properties.has(m)) properties.set(m, {});
+      return properties.get(m);
+    } },
+    compile(part, camera, target) {
+      assert.equal(camera, cam);
+      assert.equal(target, city);
+      const materials = new Set();
+      part.traverse(o => {
+        seen.push(o);
+        materials.add(o.material);
+        let ready = false;
+        Object.assign(this.properties.get(o.material), { programs: new Map(), currentProgram: { isReady: () => ready } });
+        peak = Math.max(peak, ++live);
+        setTimeout(() => { ready = true; live--; }, 0);
+      });
+      return materials;
+    },
+  };
+  await compileFirstView(gpu, cam, city, { touch, width, pause() {
+    if (++checkpoints === 1) city.add(layers.at(-1));
+  } });
+  assert.deepEqual(seen, layers);
+  ok(peak === limit && !live && checkpoints >= layers.length, `first view visits late and hidden meshes with ${limit} live link(s)`);
+}
+{
+  // The second mesh changes the shared material's program immediately.
+  // The first one must still finish even though its material moved on.
+  const city = new THREE.Scene(), fabric = new THREE.MeshStandardMaterial();
+  city.add(new THREE.Mesh(undefined, fabric), new THREE.SkinnedMesh(undefined, fabric));
+  const props = {};
+  let linked = false;
+  const gpu = {
+    extensions: { has: () => true },
+    properties: { get: () => props },
+    compile(part) {
+      part.traverse(o => {
+        props.programs = new Map();
+        if (o.isSkinnedMesh) props.currentProgram = { isReady: () => true };
+        else {
+          props.currentProgram = { isReady: () => linked };
+          setTimeout(() => { linked = true; }, 0);
+        }
+      });
+      return new Set([fabric]);
+    },
+  };
+  await compileFirstView(gpu, cam, city, { touch: true, width: 2, pause() {} });
+  ok(linked, 'a later variant cannot mask an unfinished link on the same material');
+}
+{
+  const city = new THREE.Scene(), empty = new THREE.Group(), model = new THREE.Mesh();
+  city.add(empty, model);
+  const calls = [];
+  let polls = 0, paints = 0;
+  const gpu = {
+    extensions: { has: () => { polls++; return false; } },
+    properties: { get: () => ({ currentProgram: { isReady: () => true } }) },
+    compile(layer) { calls.push(layer); return new Set(layer === empty ? [] : [model.material]); },
+  };
+  installDisposalSafeCompilation(gpu);
+  await gpu.compileAsync(empty, cam, city);
+  ok(polls === 0, 'an empty layer needs no fallback polling timer');
+  for (const width of [0, 2]) {
+    calls.length = 0;
+    await compileFirstView(gpu, cam, city, { touch: true, width, pause() { paints++; } });
+    assert.deepEqual(calls, [empty, model]);
+  }
+  ok(paints === 4, 'both fallback paths retain their per-layer paint checkpoints');
+}
+
 // T-4816. A newer choice supersedes the links for X-ray, even when
 // the first program has not finished. No further programs are requested.
 {
