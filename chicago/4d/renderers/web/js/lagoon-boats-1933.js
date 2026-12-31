@@ -433,11 +433,48 @@ export function lagoonBoats(ground,confidence,detail,flags) {
   const boats=[];
   // The wake shortens at low speed and disappears at the float. Scale
   // about the transom instead of letting it run back under the seats.
+  // T-4842. Replace the two rigid strips with broken crests and a
+  // little airborne spray, sharing the same 24 triangles and material
+  // across all eight launches. All distances are in transom coordinates.
+  const drops=[];
+  // A tilted, outward-facing triangle. Vary its scale, retaining the
+  // normal computed once for the shared, finished material.
+  const glint=[[1,-.6,.6],[-1,-.6,.6],[-.56,.6,-.6]];
   for(const s of sides){
-    const edge=(i,w)=>[-i*1.55,.042,s*(1.13+i*.32+w)];
-    for(let i=0;i<6;i++)face(edge(i,0),edge(i,.16),edge(i+1,.09),edge(i+1,0),i%2?0x8cb2ad:0xc6d6c7);
+    const edge=(x,w)=>[-x,.042,s*(1.13+x*.205+w)];
+    for(let i=0;i<4;i++){
+      const x=i*2.36, span=2.2-.18*i, width=.24-.032*i;
+      face(edge(x,0),edge(x+.32,width),edge(x+span,.06),edge(x+span-.44,-.06),i%2?0x8cb2ad:0xc6d6c7);
+    }
+    for(let i=0;i<4;i++){
+      const t=i*1.72+s*.63;
+      drops.push({start:positions.length/3, s, phase:t, flight:.41+.08*Math.sin(t), drift:1.3+.36*Math.cos(t)});
+      for(const [x,y,z] of glint)put([x,y,s*z],0xe2ecea);
+    }
   }
-  const foam=geometry();
+  const foam=geometry(), spray=foam.attributes.position;
+  spray.setUsage(T.DynamicDrawUsage);
+  let seconds=0;
+  function wash(dt){
+    seconds+=dt;
+    // The lamp paths share the spray clock. Rendering a held photograph
+    // or an extra view must not advance the waves.
+    shore.streaks.material.uniforms.uShimmer.value=(seconds*.9)%(Math.PI*200);
+    for(const {start,s,phase,flight,drift} of drops){
+      // A droplet falls back on the surface under gravity. Taper
+      // each glint to a point on release and re-entry.
+      const u=(seconds/flight+phase+1)%1, t=u*flight;
+      const x=-t*3.9, y=.032+4.905*t*(flight-t), z=s*(1.02+drift*t);
+      const r=.4*u*(1-u);
+      for(let i=0;i<3;i++){
+        const [dx,dy,dz]=glint[i];
+        spray.setXYZ(start+i,x+r*dx,y+r*dy,z+s*r*dz);
+      }
+    }
+    spray.needsUpdate=true;
+    // Both the pilot and the timetable already scale x by way on.
+    for(const b of boats)if(b.wake)b.wake.scale.y=Math.max(.14,b.wake.scale.x);
+  }
   function vessel(id,name,mesh,hull,gate=false){
     const car={id,name,
       word:gate?'gondola':'launch',seated:true,halfWidth:hull.width/2,
@@ -680,6 +717,12 @@ export function lagoonBoats(ground,confidence,detail,flags) {
   const shore=lagoonShore(ground,confidence,detail,lamps);
   pieces.push(...shore.pieces);
   const fairService=launchService(boats);
+  const sail=fairService.update;
+  fairService.update=(dt=0)=>{
+    sail(dt);
+    if(dt>0 && Number.isFinite(dt) && !reducedMotion())wash(dt);
+  };
+  wash(0);
   const update=(dt=0)=>{if(!dt||!reducedMotion())fairService.update(dt);};
   // T-4413 boats: lagoon-helm-1933.js takes these at the helm.
   return {pieces,rails,decks,update,fairService,boats,shore};

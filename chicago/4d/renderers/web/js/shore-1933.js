@@ -26,7 +26,6 @@ import * as T from 'three';
 import { GRASS_GRAIN_M, GRASS_GRAIN_PX, grassGrainPixels } from './grass-grain.js';
 import { applyFairFinish } from './fair-materials-1933.js';
 import { fairLight, fairGain } from './fair-lighting-1933.js';
-import { reducedMotion } from './motion.js';
 import { ULTRA_WATER } from './ultra.js';
 import { lakeShore, lakeEdge, LAKE_BOX } from './lake-shore-1933.js';
 
@@ -367,8 +366,16 @@ function streakMesh(capacity, confidence, light) {
         float calm=smoothstep(.5,2.4,length(fwidth(w)));
         float dash=sin(dot(w,vec2(1.31,.47))+1.7*sin(dot(w,vec2(.23,-.61))+uShimmer))
                   *sin(dot(w,vec2(-.39,1.73))+1.3*sin(dot(w,vec2(.71,.19))-.7*uShimmer));
+        // T-4842. Short cross-waves scatter the reflected lamps into
+        // bright slivers. Restore the average as their width falls below
+        // a pixel and narrow the path at the crests between glints.
+        float chop=sin(dot(w,vec2(-1.33,3.42))+2.6*uShimmer+dash);
+        float resolved=1.-smoothstep(.2,1.3,length(fwidth(w)));
+        float crest=smoothstep(.14,.87,.66*chop+.67*dash);
         float broken=mix(.45+.8*smoothstep(-.3,.55,dash),.85,calm);
+        broken*=1.+resolved*(2.1*crest-.45);
         float u=vPath.x+(1.-calm)*.3*sin(dot(w,vec2(.83,2.9))+uShimmer);
+        u=u*(1.+resolved*(.18-.52*crest))+.22*chop*resolved;
         float amount=along*exp(-3.2*u*u)*broken*vAt.z*uFairLight*uFairGain*(1.-.6*uUltra);
         gl_FragColor=vec4(vHue,min(1.,amount));
       }`,
@@ -395,7 +402,6 @@ function streakMesh(capacity, confidence, light) {
   };
   mesh.userData.count = () => count;
   mesh.onBeforeRender = (renderer, scene, camera) => {
-    if (!reducedMotion()) uniforms.uShimmer.value = (performance.now() / 1000 * .9) % (Math.PI * 200);
     const height = renderer.getDrawingBufferSize(size).y || 800;
     uniforms.uPixel.value = 2 / (Math.abs(camera.projectionMatrix.elements[5]) * height);
   };
