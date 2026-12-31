@@ -140,7 +140,7 @@ import { compactStreams } from './compact-streams.js';
 import { createTextureResidency, hasReleasedTextureLevels, hasRequiredSourceTextures } from './texture-residency.js';
 import { createCrashGuard, markVisitTransfer, releaseOnDeparture } from './crash-guard.js';
 import { countDriverDraws } from './driver-draws.js';
-import { rendererStartup } from './renderer-start.js';
+import { prepareRenderer } from './renderer-start.js';
 import { releaseShadersOnDelete } from './shader-release.js';
 import { createBlackbox, wasCut, summary as blackboxSummary, report as blackboxReport, SAMPLE_MS as BLACKBOX_SAMPLE_MS } from './blackbox.js';
 import { createBugReports, mountBugKey, frameJpeg } from './bug-report.js';
@@ -1871,7 +1871,6 @@ const GLASS_REQUEST = readGlassRequest(params);
  *  for comparing competing builds side by side. Null when the address asks for none. */
 const VERSION_REQUEST = readVersionRequest(location.search);
 
-const canvas = document.getElementById('view');
 const gate = document.getElementById('gate');
 const gateBtn = document.getElementById('gate-btn');
 const gateSub = document.getElementById('gate-sub');
@@ -2564,14 +2563,13 @@ async function boot() {
    */
   const weakDesktop = isWeakDesktop(device, { coarse, headset });
   device.weakDesktop = weakDesktop;
-  const multisample = resolveAntialias(readStoredSettings(), weakDesktop, params);
-  const rendererOptions = {
-    canvas,
-    antialias: multisample,
+  const { status: startup, options: rendererOptions } = await prepareRenderer({
+    canvas: document.getElementById('view'),
+    antialias: resolveAntialias(readStoredSettings(), weakDesktop, params),
     powerPreference: 'high-performance',
     stencil: false,
-  };
-  const startup = await rendererStartup(rendererOptions);
+  });
+  const { canvas, antialias: multisample } = rendererOptions;
   if (startup === 'unavailable') throw new Error(t('arrival.fail.webgl'));
   if (startup === 'precision') throw new Error(t('arrival.fail.precision'));
   const renderer = new THREE.WebGLRenderer(rendererOptions);

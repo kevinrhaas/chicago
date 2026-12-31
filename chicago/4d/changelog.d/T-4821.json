@@ -1,0 +1,7 @@
+{
+  "title": "A second chance to start the display",
+  "kind": "fix",
+  "items": [
+    "If the first graphics context cannot report shader precision, the town tries once with a fresh canvas and lighter settings. System Check flags missing precision before you play."
+  ]
+}
