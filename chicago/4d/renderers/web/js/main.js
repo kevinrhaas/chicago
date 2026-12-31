@@ -222,7 +222,7 @@ import { viewingDay } from './tree-phenology.js';
 import { FAIR_1893, fairDayFrom, setFairDay, fairDay, dayNotes, FAIR_PRESETS, stepFairDay, isFairDay } from './fair-calendar-1893.js';
 import { SEASONS, SEASON_TREE_MODE, seasonCrown, FOLIAGE, seasonDate, seasonForDate, seasonUniforms, applySeasonLook, patchSeason, patchFoliage, isSeasonPatched }
   from './season.js';
-import { inertStreetGrid, inertStreetTrees, inertStreetFurniture, inertBackYards, inertFrontYards, inertRailway, inertContext, inertCrossings } from './inert-layers.js';
+import { layerLoader, isModuleLoadError, inertStreetGrid, inertStreetTrees, inertStreetFurniture, inertBackYards, inertFrontYards, inertRailway, inertContext, inertCrossings } from './inert-layers.js';
 import { createViewOcclusion } from './view-occlusion.js';
 import { mountExclusions } from './exclusions.js';
 import { mountPopulation } from './population.js';
@@ -287,7 +287,7 @@ import { announce } from './a11y-announce.js'; // T-3671: the screen reader's st
 import { isExtra, extraLabel } from './stand-ins.js';
 import { withStory } from './tale-actions.js'; // T-3627: the teller itself (tale-teller.js) loads when first asked
 import { reducedMotion, motionQuery } from './motion.js'; // T-3671: the one motion choice
-import { installDisposalSafeCompilation, warmBeforeDraw, compileInTurn, compileFirstView, desktopBootPacing, createFigurePrimer, markFrameEnd, clearFrameEnd, deferGpuRead } from './program-warm.js';
+import { installDisposalSafeCompilation, warmBeforeDraw, compileInTurn, createXrayWarmup, compileFirstView, desktopBootPacing, createFigurePrimer, markFrameEnd, clearFrameEnd, deferGpuRead } from './program-warm.js';
 import { createFreezeSpinner } from './freeze-spinner.js'; // a ring under the crosshair while a frame runs long
 import { createTransitRide, boardUnderAim } from './transit-ride.js'; // T-3978: board the 1871 trains, horse cars and omnibuses
 import { createBoardWay, eyeTo, eyeOf } from './board-way.js'; // T-3553: the eye's own way on and off what it rides
@@ -308,8 +308,13 @@ const LAYER_MODULES = Object.freeze({
   context: () => import('./context.js'),
   crossings: () => import('./crossings.js'),
 });
+const loadLayer = layerLoader(LAYER_MODULES);
 const lazyLayer = (layer, name, given, empty) => (opts = {}) => (given(opts)
-  ? LAYER_MODULES[layer]().then((m) => m[name](opts)) : Promise.resolve(empty(opts)));
+  ? loadLayer(layer).then((m) => m[name](opts)).catch((error) => {
+    if (!isModuleLoadError(error)) throw error;
+    // This identifies the requesting layer, not necessarily the missing file.
+    throw Object.assign(new TypeError(error.message, { cause: error }), { layer });
+  }) : Promise.resolve(empty(opts)));
 const hasBase = (o) => !!o.dataBase;
 const createStreetGrid = lazyLayer('street_grid', 'createStreetGrid', hasBase, inertStreetGrid);
 const createStreetTrees = lazyLayer('street_trees', 'createStreetTrees', hasBase, inertStreetTrees);
@@ -2349,7 +2354,9 @@ boot().catch((err) => {
     && !['1812', '1835', '1871', '1904'].includes(YEAR);
   // T-2616: the visitor reads "the jump stalled"; what failed goes under the folded details.
   arrival.fail(err, {
-    message: t('arrival.fail.scene', { error: api.error }),
+    message: isModuleLoadError(err) ? t('arrival.fail.module', {
+      step: [active?.id ?? 'boot', err.layer].filter(Boolean).join(' / '), error: api.error,
+    }) : t('arrival.fail.scene', { error: api.error }),
     headline: unbuilt ? t('arrival.fail.unbuilt', { year: YEAR }) : undefined,
   });
   console.error('[4D Chicago] boot failed', err);
@@ -2912,7 +2919,7 @@ async function boot() {
   // T-3732: a listed layer's module starts downloading now, beside the boot's other fetches, so
   // importing it on demand costs the year that draws it no round trip at its turn (an import of
   // the same module is fetched once); the year that does not list it never asks for it.
-  for (const [layer, load] of Object.entries(LAYER_MODULES)) if (draws(layer)) void load().catch(() => {});
+  for (const layer of Object.keys(LAYER_MODULES)) if (draws(layer)) void loadLayer(layer).catch(() => {});
   api.sceneLayers = [...sceneLayers];
   // T-2677: on desktop the prebuilt timber starts downloading now so
   // it arrives under the phases ahead of the layer instead of after them. It
@@ -3241,7 +3248,7 @@ async function boot() {
       + buildings.roll.missing.join(', '));
   }
 
-  const prairie = isPrairie1893 ? await LAYER_MODULES.context() : null;
+  const prairie = isPrairie1893 ? await loadLayer('context') : null;
   const placedModels = prairie?.placedPrairieModels(loaded.registry, buildings.missing);
   // Failed GLBs leave their fallback house in the district, which
   // supplies its own collision boundary. Avoid a second invisible wall.
@@ -13856,21 +13863,19 @@ async function boot() {
   // rendering a changed preset (X-ray can need a second scene pass).
   // A burst of taps still applies synchronously and yields only once.
   let paintConfidence = false;
-  let ghostJob = null;
-  // The first X-ray draw can link dozens of programs on the UI thread.
-  // Leave the last complete frame on screen while the driver prepares them.
-  // Never hold a return to Normal, or wait indefinitely on a faulty driver.
-  async function prepareXray(job) {
-    const cancelled = () => ghostJob !== job || !confidence.ghosting || contextPaused
-      || renderer.xr.isPresenting || performance.now() > job.until;
-    try {
-      const ghost = confidence.ghostLayer(scene3d, camera);
-      if (ghost) await compileInTurn(renderer, ghost.layer, ghost.camera, scene3d, {
-        width: 2, pause: createCheckpoint(), cancelled,
-      });
-    } catch { /* The normal draw links any missing programs. */ }
-    finally { if (ghostJob === job) ghostJob = null; }
-  }
+  const xrayWarmup = createXrayWarmup(renderer, {
+    scene: scene3d, camera, confidence, paint: yieldToPaint, pause: createCheckpoint(),
+    paused: () => contextPaused,
+    fallback(reason) {
+      // Keep the chosen looks. Switch off colouring through the HUD so
+      // the selected control, saved preference and the scene agree.
+      pendingPreset = null;
+      hud.setConfidence(false, { announce: false });
+      gateFrame.invalidate();
+      blackbox.log('confidence-xray-stop', { reason });
+      hud.say(t('confidence.xray.retry'));
+    },
+  });
   frameLoop = (t) => {
     if (contextPaused) return;
     try {
@@ -13882,11 +13887,10 @@ async function boot() {
       // stale or black eye — and at its own framebuffer scale, never the governor's.
       const showSelection = paintConfidence;
       paintConfidence = false;
+      // A held frame or capture cannot safely draw unlinked ghost materials either.
+      if (xrayWarmup.pending()) return;
       if (pendingCapture || pendingPhoto || pendingBugShot || gateOpen || animationHold || renderer.xr.isPresenting) governor.rest();
-      else {
-        if (ghostJob && (!confidence.ghosting || performance.now() > ghostJob.until)) ghostJob = null;
-        if (showSelection || ghostJob || !governor.shouldDraw(t)) return;
-      }
+      else if (showSelection || !governor.shouldDraw(t)) return;
       applyGovernor();
       tick();
       // Include the shadow and material compiles queued by this draw.
@@ -13938,12 +13942,7 @@ async function boot() {
       pendingPreset = id;
       if (!coarse) return;
       paintConfidence = true;
-      ghostJob = null;
-      if (!contextPaused && !renderer.xr.isPresenting && confidence.ghosting
-        && renderer.extensions.has('KHR_parallel_shader_compile')) {
-        ghostJob = { until: performance.now() + 5000 };
-        void prepareXray(ghostJob);
-      }
+      void xrayWarmup.select();
     },
     setConfidenceView(on) { return hud.setConfidence(!!on, { announce: false }); },
     // R-A1. The gates measure the DEFAULT, so they need to be able to read this

@@ -15,7 +15,7 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s, 
   return next(s, c);
 }`)}`, import.meta.url);
 const THREE = await import('three');
-const { warmBeforeDraw, compileInTurn, compileFirstView, desktopBootPacing, installDisposalSafeCompilation, createFigurePrimer, markFrameEnd, clearFrameEnd, deferGpuRead } = await import('../renderers/web/js/program-warm.js');
+const { warmBeforeDraw, compileInTurn, createXrayWarmup, compileFirstView, desktopBootPacing, installDisposalSafeCompilation, createFigurePrimer, markFrameEnd, clearFrameEnd, deferGpuRead } = await import('../renderers/web/js/program-warm.js');
 
 let checks = 0;
 const ok = (cond, msg) => { assert(cond, msg); checks += 1; console.log('ok   ' + msg); };
@@ -191,6 +191,69 @@ for (const [touch, width, limit] of [[true, 2, 2], [true, 1, 1], [false, 2, 1]])
   };
   await compileInTurn(gpu, group, cam, scene, { width: 1, cancelled: () => calls > 0 });
   ok(calls === 1, 'switching back to Normal drops queued X-ray links');
+}
+// A deadline must never release an unfinished X-ray to a synchronous
+// draw. Advance a fake clock at the actual link and first-use boundaries.
+{
+  const make = ({ stuck = false, step = 0, fail = false, paint = async () => {} } = {}) => {
+    const layer = new THREE.Group(), properties = new Map(), events = [];
+    for (let i = 0; i < 6; i++) {
+      const o = new THREE.Mesh();
+      properties.set(o.material, {});
+      layer.add(o);
+    }
+    const view = { ghosting: true, ghostLayer: () => ({ layer, camera: cam }) };
+    let clock = 0;
+    const gpu = {
+      properties, xr: { isPresenting: false }, extensions: { has: () => true },
+      compile(piece) {
+        if (fail) throw Error('driver refused');
+        const result = new Set();
+        piece.traverse(({ material }) => {
+          const mp = properties.get(material);
+          const program = { isReady: () => !stuck, getUniforms: () => events.push('read'), getAttributes() {} };
+          mp.currentProgram = program;
+          mp.programs = new Map([['ghost', program]]);
+          result.add(material);
+          events.push('link');
+        });
+        return result;
+      },
+    };
+    const warm = createXrayWarmup(gpu, {
+      scene, camera: cam, confidence: view, now: () => clock, paused: () => false, paint,
+      pause() { clock += step; }, fallback(reason) { events.push(reason); view.ghosting = false; },
+    });
+    return { warm, events, view, advance(ms) { clock += ms; } };
+  };
+  const stalled = make({ stuck: true });
+  const linking = stalled.warm.select();
+  await new Promise(resolve => setTimeout(resolve, 0));
+  ok(stalled.warm.pending() && stalled.events.join() === 'link,link', 'the last complete frame stays up while two links wait');
+  stalled.advance(5001);
+  ok(!stalled.warm.pending() && !stalled.view.ghosting, 'an expired link turns off ghosting before a frame may draw');
+  await linking;
+  assert.deepEqual(stalled.events, ['link', 'link', 'timeout']);
+  const advancing = make({ step: 1000 });
+  await advancing.warm.select();
+  ok(!advancing.warm.pending() && advancing.view.ghosting && advancing.events.filter(x => x === 'read').length === 6,
+    'an advancing pass can finish beyond five seconds and reads all programs off the frame');
+  const capped = make({ step: 4000 });
+  await capped.warm.select();
+  ok(!capped.view.ghosting && capped.events.at(-1) === 'timeout', 'a total deadline bounds even advancing work');
+  const failed = make({ fail: true });
+  await failed.warm.select();
+  ok(!failed.view.ghosting && failed.events.join() === 'failed', 'a compiler refusal never falls through to an unfinished pass');
+  let release;
+  const firstPaint = new Promise(resolve => { release = resolve; });
+  const cancelled = make({ paint: () => firstPaint });
+  const old = cancelled.warm.select();
+  cancelled.view.ghosting = false;
+  await cancelled.warm.select();
+  cancelled.advance(6000);
+  release();
+  await old;
+  ok(!cancelled.warm.pending() && !cancelled.events.length, 'Normal before the first paint cancels without a late fallback');
 }
 // Check the first real draw, including two arrivals sharing a program,
 // a failed draw, a lost context and a retired material.
