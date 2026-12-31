@@ -74,6 +74,11 @@ Each completed run writes its results immediately. Compare the result count with
 headline and page visibility. Two consecutive 20 s probe timeouts still fail a run,
 with `unresponsive` recorded separately from an observed renderer crash.
 
+The preview can change between visits. Each result records the `build` stamp
+from its own page, or `null` if the stamp was unavailable. The report lists
+distinct observed revisions in `builds`. A warning about multiple revisions
+leaves the verdicts unchanged. Compare repeat timings within each build.
+
 Then, as on 2026-11-30, the same years in 64-bit Edge for load time and freezes.
 
 **Pass**: every cloud year green, every PC run PASS (THIN is reported to the owner with its
