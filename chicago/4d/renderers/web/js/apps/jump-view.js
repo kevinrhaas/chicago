@@ -16,6 +16,7 @@
  * signal-red key. Time of day is not offered: no scene is lit at another hour yet, and a
  * choice that changes nothing would be a fake one.
  */
+import { navigateVisit } from '../visit-navigation.js';
 import { civilYearFromSceneId, scenePresentation } from '../scene-presentation.js';
 import { jumpHref } from '../moment.js';
 import { markVisitTransfer } from '../crash-guard.js';
@@ -62,7 +63,7 @@ let pending = null;   // the jump under way: { timer, overlay, onKey }
 export function jumpTo(d, {
   doc = globalThis.document,
   reduced = reducedMotion(), // T-3671: Settings › Look › Motion (js/motion.js)
-  go = (href) => globalThis.location?.assign(href),
+  go = navigateVisit,
   wait = (fn, ms) => setTimeout(fn, ms),
   cancel = (id) => clearTimeout(id),
   storage = (() => { try { return globalThis.sessionStorage; } catch { return null; } })(),

@@ -339,4 +339,51 @@ assert.equal(pageYear({ pathname: '/4d/walk/', search: '' }), null);
   assert.match(skinJs, /chicago4d\.recall/);
 }
 
+// T-4808: installed iOS only. A confirmed transfer loads exactly the selected
+// URL. Back across visits must never leave an old scene under a new address.
+{
+  const { navigateVisit, watchVisitHistory } = await import('../renderers/web/js/visit-navigation.js');
+  const base = 'https://example.org/4d/dev/';
+  const source = base + '1812/';
+  const target = base + '1835/?x=2&z=4#place';
+  const calls = [];
+  const w = Object.assign(new EventTarget(), {
+    document: { baseURI: base + 'walk/' }, navigator: { standalone: true },
+    location: Object.assign(new URL(source), {
+      assign: url => calls.push(['assign', url]), reload: () => calls.push(['reload', w.location.href]),
+    }),
+    history: { pushState(state, title, url) { calls.push(['push', url]); w.location.href = url; } },
+  });
+  watchVisitHistory(w);
+  const pop = url => { w.location.href = url; w.dispatchEvent(new Event('popstate')); };
+  pop(source + '#home');
+  pop(source);
+  assert.deepEqual(calls, []);
+  navigateVisit('../1835/?x=2&z=4#place', w);
+  assert.deepEqual(calls.splice(0), [['push', target], ['reload', target]]);
+  // The target document owns the history listener after reload.
+  w.location.href = target;
+  const arrived = Object.assign(new EventTarget(), { navigator: w.navigator, location: w.location });
+  watchVisitHistory(arrived);
+  arrived.dispatchEvent(new Event('popstate'));
+  assert.deepEqual(calls, []);
+  w.location.href = source;
+  arrived.dispatchEvent(new Event('popstate'));
+  assert.deepEqual(calls.splice(0), [['reload', source]]);
+  navigateVisit('../', w);
+  assert.deepEqual(calls.splice(0), [['push', base], ['reload', base]]);
+  navigateVisit('https://example.net/', w);
+  assert.deepEqual(calls.splice(0), [['assign', 'https://example.net/']]);
+  w.location.href = base + 'walk/?year=1893';
+  navigateVisit('?year=1893-fair', w);
+  assert.deepEqual(calls.splice(0), [['push', base + 'walk/?year=1893-fair'], ['reload', base + 'walk/?year=1893-fair']]);
+  w.history.pushState = () => { throw new Error('disabled'); };
+  navigateVisit('../1812/', w);
+  assert.deepEqual(calls.splice(0), [['assign', '../1812/']]);
+  w.navigator.standalone = false;
+  w.history.pushState = () => calls.push('unexpected');
+  navigateVisit('../1933/', w);
+  assert.deepEqual(calls, [['assign', '../1933/']]);
+}
+
 console.log('RECALL PASS — All destinations and Recall ask first; Cancel, Esc or a tap outside stay put; Return runs the reverse ring, stamps the trip and goes; Esc aborts the ring; reduced motion asks and skips the ring; a Jump asks CANCEL / DEPART first (T-3390); End on a jaunt asks CANCEL / END first');

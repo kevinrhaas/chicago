@@ -22,6 +22,7 @@
  * Loaded by index.html as its own module ahead of main.js, so the arrival card's link asks
  * even before the town's modules have arrived; main.js imports the same instance.
  */
+import { navigateVisit, watchVisitHistory } from './visit-navigation.js';
 import { t } from './strings/index.js';
 import './strings/recall.js';
 import { reducedMotion } from './motion.js';
@@ -48,7 +49,7 @@ export function createRecall({
   win = doc?.defaultView ?? globalThis,
   year = pageYear(),
   reduced = () => reducedMotion(), // T-3671: Settings › Look › Motion (js/motion.js)
-  go = (href) => globalThis.location?.assign(href),
+  go = navigateVisit,
   wait = (fn, ms) => setTimeout(fn, ms),
   cancel = (id) => clearTimeout(id),
   storage = (() => { try { return globalThis.sessionStorage; } catch { return null; } })(),
@@ -263,6 +264,7 @@ export function createRecall({
 export const recall = globalThis.document ? createRecall() : null;
 
 if (recall) {
+  watchVisitHistory();
   globalThis.document.addEventListener('click', (e) => {
     const a = e.target?.closest?.('.gate-card .skin-tools a, #gate-observatory');
     if (!a || !plainClick(e)) return;
