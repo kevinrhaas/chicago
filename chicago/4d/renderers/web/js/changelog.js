@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 4436, ts: '2026-12-31T05:46:25.470Z', date: 'Dec 30, 2026, 11:46 PM CT', title: 'An easier start in 1871 on older computers', kind: 'fix',
+    items: [
+      'On slower computers with a 64-bit browser, Chicago loads the streets and pictures of 1871 in smaller batches. This leaves room to finish loading and enter the city at the same level of detail.',
+    ] },
   { v: 4435, ts: '2026-12-31T04:29:17.762Z', date: 'Dec 30, 2026, 10:29 PM CT', title: 'A second chance to start the display', kind: 'fix',
     items: [
       'If the first graphics context cannot report shader precision, the town tries once with a fresh canvas and lighter settings. System Check flags missing precision before you play.',

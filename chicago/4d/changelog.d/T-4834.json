@@ -1,7 +1,0 @@
-{
-  "title": "An easier start in 1871 on older computers",
-  "kind": "fix",
-  "items": [
-    "On slower computers with a 64-bit browser, Chicago loads the streets and pictures of 1871 in smaller batches. This leaves room to finish loading and enter the city at the same level of detail."
-  ]
-}
