@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 4440, ts: '2026-12-31T13:26:47.367Z', date: 'Dec 31, 2026, 7:26 AM CT', title: 'An easier way into 1871 on Intel UHD 630 graphics', kind: 'fix',
+    items: [
+      'On Windows computers with Intel UHD 630 graphics, 1871 starts at Light when you have no saved detail setting. People and carriages come into view closer to you. You can still choose Balanced or Full in Settings.',
+    ] },
   { v: 4439, ts: '2026-12-31T08:15:48.440Z', date: 'Dec 31, 2026, 2:15 AM CT', title: 'Clearer controls and recovery on phones', kind: 'fix',
     items: [
       'The trek flag clears the compass when you look up.',
