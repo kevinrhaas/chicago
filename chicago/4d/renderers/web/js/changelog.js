@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4447, ts: '2026-12-31T23:52:38.360Z', date: 'Dec 31, 2026, 5:52 PM CT', title: 'Stop and talk to people in the street', kind: 'feature',
+    items: [
+      'Choose Talk in Nearby to ask about a life, a trade or the way to your next stop.',
+      'Watch for a gesture or a change of voice as someone whispers or calls out.',
+      'Take a marked object, ask someone else about it and bring word back.',
+    ] },
   { v: 4446, ts: '2026-12-31T22:35:07.887Z', date: 'Dec 31, 2026, 4:35 PM CT', title: 'Water in motion', kind: 'improvement',
     items: [
       'Canoe paddles leave ripples on the early river. In 1871, a tug’s reflection breaks up along its bow.',
