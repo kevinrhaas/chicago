@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4446, ts: '2026-12-31T22:35:07.887Z', date: 'Dec 31, 2026, 4:35 PM CT', title: 'Water in motion', kind: 'improvement',
+    items: [
+      'Canoe paddles leave ripples on the early river. In 1871, a tug’s reflection breaks up along its bow.',
+      'Watch a gondola disturb the White City’s reflection or follow the spray behind a 1933 launch under the lights.',
+      'On wet Prairie Avenue, wheels splash through puddles and horses leave fading prints.',
+    ] },
   { v: 4445, ts: '2026-12-31T22:31:06.481Z', date: 'Dec 31, 2026, 4:31 PM CT', title: 'Blue-rimmed china and draped linen in 1871 hotels', kind: 'polish',
     items: [
       'Woven tablecloths fall in folds at the Sherman, Palmer and Tremont.',
