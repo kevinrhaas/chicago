@@ -1,4 +1,11 @@
 export const CHANGELOG = [ // newest first
+  { v: 4439, ts: '2026-12-31T08:15:48.440Z', date: 'Dec 31, 2026, 2:15 AM CT', title: 'Clearer controls and recovery on phones', kind: 'fix',
+    items: [
+      'The trek flag clears the compass when you look up.',
+      'Submitting a question moves focus to Ask.',
+      'Leave X-ray while it prepares. If it stalls, normal colors return.',
+      'The city retries a missing scene layer once. Details identifies the step if loading fails.',
+    ] },
   { v: 4438, ts: '2026-12-31T07:33:36.461Z', date: 'Dec 31, 2026, 1:33 AM CT', title: 'Fewer waits on the way to Fort Dearborn', kind: 'improvement',
     items: [
       'The 1812 town loads its people together, saving hundreds of separate requests before your first view.',
