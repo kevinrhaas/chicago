@@ -489,7 +489,9 @@ test('each diner has a plate centred on the linen print and a glass to the right
       for (const side of [-1, 1]) {
         const pieces = faces.filter(f => f.finish === FINISH.metal && (centre(f, 0) - x) * side > 0 &&
           Math.hypot(centre(f, 0) - x, centre(f, 2) - z) < 0.22);
-        assert.ok(pieces.length && pieces.every(f => f.pts.every(p => Math.abs(p[0] - x) > radius)));
+        assert.ok(pieces.every(f => f.pts.every(p => Math.abs(p[0] - x) > radius)));
+        if (side === -s) assert.equal(pieces.filter(f => f.pts.length === 3).length, 3, 'fork on the left');
+        else assert.ok(pieces.some(f => f.pts.length === 5), 'knife on the right');
       }
     }
     assert.equal(large > 0, oysters);

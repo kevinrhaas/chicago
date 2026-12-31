@@ -61,7 +61,14 @@ function frameOf(D, at, facing_deg, y, surface) {
         RIM.map(([x, z]) => [0.5 + 0.5 * x, 0.5 + 0.5 * z]), [255, 255, 255], HOTEL_PATTERN.china, FINISH.glazed);
     },
     silver(pts) {
-      surface(pts.map(P), pts.map(([x, , z]) => [x, z]), tintOf(PAINT, SILVER), 0, FINISH.metal);
+      // Round the grip across its width. The polished edges catch the
+      // room at different angles even when the blade is only pixels wide.
+      const middle = (pts[0][0] + pts[1][0]) / 2;
+      const normals = pts.map(([x]) => {
+        const a = Math.max(-0.8, Math.min(0.8, (x - middle) * 80));
+        return [u[0] * Math.sin(a), Math.cos(a), u[1] * Math.sin(a)];
+      });
+      surface(pts.map(P), pts.map(([x, , z]) => [x, z]), [228, 231, 234], 0, FINISH.metal, normals);
     },
     bowl(lu, ln, h) {
       // Smooth between six ribs, all in plan coordinates like the stem.
@@ -428,9 +435,14 @@ function tableSetting(L, { w = 1.8, d = 1.1, per = 3, oysters = false, k = 0 }) 
     }
     for (const x of [-offset, offset]) {
       L.silver([at(x - 0.009, -0.10), at(x + 0.009, -0.10), at(x + 0.004, 0.02), at(x - 0.004, 0.02)]);
-      const width = x < 0 ? 0.013 : 0.009;
-      L.silver([at(x - 0.004, 0.02), at(x + 0.004, 0.02), at(x + width, 0.092), at(x - width, 0.092)]);
     }
+    // The fork opens into three tines. The knife's edge faces the plate.
+    L.silver([at(-offset - 0.004, 0.02), at(-offset + 0.004, 0.02), at(-offset + 0.014, 0.056), at(-offset - 0.014, 0.056)]);
+    for (const x of [-offset - 0.01, -offset, -offset + 0.01]) {
+      L.silver([at(x - 0.004, 0.056), at(x + 0.004, 0.056), at(x, 0.099)]);
+    }
+    L.silver([at(offset - 0.004, 0.02), at(offset + 0.004, 0.02), at(offset + 0.006, 0.106),
+      at(offset - 0.005, 0.102), at(offset - 0.012, 0.084)]);
     goblet(L, u + s * offset, n - s * 0.15, t);
   }
   castor(L, 0, 0, t);
@@ -583,9 +595,9 @@ export function drawHotelPublicDecor(B, plan, room, tags) {
   const mine = plan.fixtures?.filter((f) => f.room === room.id);
   if (!mine?.length) return;
   const D = painter(B, room, tags), floor = plan.levels[room.level].floor_m;
-  const surface = (pts, uv, tint, pattern, finish = FINISH.plain) =>
+  const surface = (pts, uv, tint, pattern, finish = FINISH.plain, normals = null) =>
     B.poly(PAINT, room.level, pts, uv.map(([x, y]) => [x * REPEAT_M, y * REPEAT_M]),
-      [0, 1, 0], tags.trim, tint, pattern, finish);
+      [0, 1, 0], tags.trim, tint, pattern, finish, normals);
   for (const f of mine) {
     const L = frameOf(D, f.at, f.facing_deg ?? 0, floor + (f.y ?? 0), surface);
     DRAW[f.kind](L, f);

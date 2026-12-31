@@ -98,7 +98,7 @@ export function hotelPatterns(building, plan) {
       const dist = Math.hypot((u - 0.5) * 0.6, Math.abs(v - 0.5) * 1.15 - 0.38);
       const shade = Math.max(0, Math.min(1, (0.133 - dist) / 0.023));
       put(P.linen, [236, 231, 216], [155, 158, 148], border * 0.66,
-        (0.96 + 0.032 * weave + 0.06 * fleck) * (1 - 0.46 * shade * shade));
+        (0.944 + 0.066 * weave + 0.06 * fleck) * (1 - 0.46 * shade * shade));
 
       // A transfer-printed border between two narrow rules. A darker inner
       // bevel and a bright lip model the shallow well at the phone's mesh cost.
