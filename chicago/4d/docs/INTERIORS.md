@@ -2174,6 +2174,16 @@ tables), Emerson's hat shelves and a fuller Dearborn Street office. At
 Sherman: the dining room laid for dinner with five sideboards. All of
 it is reconstructed. See L-1871-hotel-public-rooms-fittings.
 
+**Hotel dining tables (T-4837).** In all three hotels a cloth falls in
+folds from a level top. Its woven diamonds and the blue border on the
+china are reconstructions. One repeat spans a pair of diners. It includes
+the soft shadow beneath each plate, so keep the spacing in
+`hotel-patterns.mjs` and `tableSetting` together. The glaze discards
+the plaster grain but keeps the transfer print sampled in `batched.mjs`.
+Each guest has the knife and glass on the right. The Tremont’s oyster
+plates need extra clearance on both sides. The linen and tableware share
+the room’s existing draws. The bank skips these two pattern layers.
+
 A plan module authors such a room with `authoring(levels)` from
 `interiors/lib/hotel-public-decor.mjs`. `seat` stands a kit piece on
 the floor, `raised` sets one on a counter, shelf or wall, and `fix`
