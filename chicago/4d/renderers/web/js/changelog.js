@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 4444, ts: '2026-12-31T20:17:29.449Z', date: 'Dec 31, 2026, 2:17 PM CT', title: 'Installed iPhone visits start with a fresh page', kind: 'improvement',
+    items: [
+      'On iPhone, the Home Screen app reloads at your chosen destination to reduce memory held by earlier visits.',
+    ] },
   { v: 4443, ts: '2026-12-31T17:44:04.666Z', date: 'Dec 31, 2026, 11:44 AM CT', title: 'Phones release more memory between visits', kind: 'improvement',
     items: [
       'When leaving a year, touch devices now stop its building and texture workers and release large scene buffers before the next town loads.',

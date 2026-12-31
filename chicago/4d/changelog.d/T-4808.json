@@ -1,7 +1,0 @@
-{
-  "title": "Installed iPhone visits start with a fresh page",
-  "kind": "improvement",
-  "items": [
-    "On iPhone, the Home Screen app reloads at your chosen destination to reduce memory held by earlier visits."
-  ]
-}
