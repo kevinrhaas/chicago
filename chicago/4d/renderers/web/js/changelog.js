@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 4443, ts: '2026-12-31T17:44:04.666Z', date: 'Dec 31, 2026, 11:44 AM CT', title: 'Phones release more memory between visits', kind: 'improvement',
+    items: [
+      'When leaving a year, touch devices now stop its building and texture workers and release large scene buffers before the next town loads.',
+    ] },
   { v: 4442, ts: '2026-12-31T15:16:14.054Z', date: 'Dec 31, 2026, 9:16 AM CT', title: 'Entering 1871 uses less memory', kind: 'improvement',
     items: [
       'The city now prepares detailed storefronts and houses in small groups, keeping the same signs, windows and trim.',
