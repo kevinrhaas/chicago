@@ -287,7 +287,7 @@ import { announce } from './a11y-announce.js'; // T-3671: the screen reader's st
 import { isExtra, extraLabel } from './stand-ins.js';
 import { withStory } from './tale-actions.js'; // T-3627: the teller itself (tale-teller.js) loads when first asked
 import { reducedMotion, motionQuery } from './motion.js'; // T-3671: the one motion choice
-import { installDisposalSafeCompilation, warmBeforeDraw, compileInTurn, createFigurePrimer, markFrameEnd, clearFrameEnd, deferGpuRead } from './program-warm.js';
+import { installDisposalSafeCompilation, warmBeforeDraw, compileInTurn, compileFirstView, createFigurePrimer, markFrameEnd, clearFrameEnd, deferGpuRead } from './program-warm.js';
 import { createFreezeSpinner } from './freeze-spinner.js'; // a ring under the crosshair while a frame runs long
 import { createTransitRide, boardUnderAim } from './transit-ride.js'; // T-3978: board the 1871 trains, horse cars and omnibuses
 import { createBoardWay, eyeTo, eyeOf } from './board-way.js'; // T-3553: the eye's own way on and off what it rides
@@ -13726,11 +13726,9 @@ async function boot() {
   // The horizon creates its initial geometry on update, so include that too.
   trees.update(0, camera, scene3d.fog?.color);
   await yieldToPaint();
-  for (const layer of scene3d.children) {
-    if (layer.isLight) continue; // targetScene already supplies the lights
-    await compileInTurn(renderer, layer, camera, scene3d, { width: linkWidth, pause: bootCheckpoint });
-    const pause = bootCheckpoint(); if (pause) await pause;
-  }
+  performance.mark('first-view-programs:start');
+  await compileFirstView(renderer, camera, scene3d, { touch: coarse, width: linkWidth, pause: bootCheckpoint });
+  performance.measure('first-view-programs', 'first-view-programs:start');
   // T-3728 (Bill's PC, 2026-11-23): a weak computer's first frame stood for a second
   // uploading the textures it drew first, and painting the back yards' leaf atlas for the
   // crops it planted. The yards plant what the first frame would (`settle`), and that
