@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4430, ts: '2026-12-31T00:09:05.872Z', date: 'Dec 30, 2026, 6:09 PM CT', title: 'Clear the way for the next year', kind: 'fix',
+    items: [
+      'On memory-saving devices, jumping years releases the old scene’s graphics resources. Going Back reloads that visit.',
+      'Returning to a cached visit clears the completed jump screen.',
+    ] },
   { v: 4429, ts: '2026-12-30T23:30:58.495Z', date: 'Dec 30, 2026, 5:30 PM CT', title: 'Windows release checks handle slower Chrome starts', kind: 'fix',
     items: [
       'The check gives 32-bit Chrome two minutes to start and saves each visit’s results, including the last arrival stage before a timeout.',
