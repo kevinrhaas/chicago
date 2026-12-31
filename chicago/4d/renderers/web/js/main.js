@@ -278,7 +278,7 @@ import { resolveStreetRealism } from './street-realism.js';
 import { createUltra, ultraEligible, resolveUltra, ultraWanted, ULTRA } from './ultra.js';
 import { isWeakDesktop, resolveAntialias, resolvePacing, describeDrawing, resolveSharpen } from './graphics-settings.js'; // T-3736
 import { mountPacingRead } from './pacing-read.js';
-import { decide as deviceChoice, profileDevice, readCached as cachedDeviceProfile, resolvePeopleBudget } from './device-profile.js';
+import { decide as deviceChoice, profileDevice, arrivalChoice, readCached as cachedDeviceProfile, resolvePeopleBudget } from './device-profile.js';
 import { createPlantPassage } from './plant-passage.js';
 import { advanceGust, syncGustUniform } from './wind-gust.js';
 import { createTodayView } from './today-view.js';
@@ -2440,6 +2440,7 @@ async function boot() {
   const { bitness } = await readBitness();
   const browser32 = bitness === '32';
   const weakDesktop = isWeakDesktop(device, { coarse, headset });
+  device.choice = arrivalChoice(device, YEAR, weakDesktop);
   const { singleWorker, paceGpu } = desktopBootPacing({ year: YEAR, weakDesktop, bitness, coarse });
   const lowMemWorkers = singleWorker ? 1 : lowMem ? LOW_MEMORY_WORKERS : null;
   if (lowMemWorkers) limitJobWorkers(lowMemWorkers);
