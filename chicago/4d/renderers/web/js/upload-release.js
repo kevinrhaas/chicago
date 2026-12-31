@@ -800,6 +800,18 @@ function uploadView(renderer, scene, camera, gl, layer, pieces, index) {
   }
 }
 
+// T-4808. The ordinary checkpoint can skip a paint when a submission
+// returns quickly. On the River Settlement and fair arrivals that left
+// several pieces in flight together, then a whole first view on one frame.
+// Use a short, bounded GPU wait per piece. One mesh can exceed the target.
+export function touchArrivalUploads(year, coarse, gl, paint) {
+  if (!coarse || (year !== '1835' && year !== '1933')) return null;
+  return {
+    maxPieceBytes: 4 << 20,
+    afterPiece: () => waitForGpu(gl, paint, 100),
+  };
+}
+
 /**
  * Give uploads a chance to finish without blocking the page. A zero-timeout
  * probe after the paint usually suffices. Bound the wait if the driver stops

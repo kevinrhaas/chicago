@@ -32,7 +32,7 @@ register('data:text/javascript,' + encodeURIComponent(`
   }
 `), import.meta.url);
 const THREE = await import(threeURL);
-const { uploadLayerNow, uploadLayerSliced, uploadSceneSliced, waitForGpu, releaseAfterUpload, setReadBackContext } = await import(pathToFileURL(path.join(web, 'js/upload-release.js')));
+const { uploadLayerNow, uploadLayerSliced, uploadSceneSliced, waitForGpu, touchArrivalUploads, releaseAfterUpload, setReadBackContext } = await import(pathToFileURL(path.join(web, 'js/upload-release.js')));
 
 let seed = 7;
 const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 200 - 100;
@@ -226,6 +226,40 @@ for (const kind of ['map', 'compressed', 'instance']) {
   assert.equal(paints, parts.length - 1);
   assert.deepEqual(parts.flatMap(p => p.drawn.map(o => o.name)).sort(), reference);
   checks += 3;
+}
+
+// T-4808. Fast CPU submissions still yield on a phone. Price the actual
+// maps, keep an oversize mesh intact and check the visible first view too.
+for (const year of ['1812', '1835', '1871', '1893', '1904', '1933']) {
+  assert.equal(touchArrivalUploads(year, false), null);
+  const calls = [];
+  const gl = {
+    fenceSync: () => ({}), flush: () => calls.push('flush'),
+    isContextLost: () => false, clientWaitSync: () => 1,
+    deleteSync: () => calls.push('delete'),
+  };
+  const policy = touchArrivalUploads(year, true, gl, async () => calls.push('paint'));
+  if (year !== '1835' && year !== '1933') {
+    assert.equal(policy, null);
+    continue;
+  }
+  const scene = new THREE.Scene(), layer = new THREE.Group(), parts = [];
+  layer.name = 'streets';
+  scene.add(layer);
+  const meshes = [768, 768, 1280].map(n => new THREE.Mesh(soup(3),
+    new THREE.MeshBasicMaterial({ map: new THREE.DataTexture(null, n, n) })));
+  layer.add(...meshes);
+  const renderer = stubRenderer(scene, parts);
+  await uploadLayerSliced(renderer, scene, camera, layer, { ...policy, pieceMs: 100000, pause: () => {} });
+  assert.deepEqual(parts.map(p => p.drawn), meshes.map(m => [m]));
+  assert.deepEqual(calls, Array(2).fill(['flush', 'paint', 'delete']).flat());
+  calls.length = parts.length = 0;
+  await uploadSceneSliced(renderer, scene, camera, {
+    slicedLayer: layer, maxPieceBytes: policy.maxPieceBytes, pause: policy.afterPiece,
+  });
+  assert.deepEqual(parts.map(p => p.drawn), meshes.map(m => [m]));
+  assert.deepEqual(calls, Array(3).fill(['flush', 'paint', 'delete']).flat());
+  checks += 4;
 }
 
 // An upload waits off the page thread. Even a failed fence leaves the next
