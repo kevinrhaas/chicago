@@ -134,7 +134,7 @@ import { setPickRenderer, setPickLog, pickResources } from './gpu-pick.js';
 import { createResidentWalk } from './resident-estimate.js';
 import { createFarMerge } from './far-merge.js';
 import { releaseAfterUpload, uploadLayerNow, uploadLayerSliced, uploadSceneSliced, uploadReleaseState, releaseSources, releaseSourceRow,
-  closeUploadedImages, freeUploadedPictures, waitForGpu, RELEASE_KEEP, setReadBackContext, pinReadBacks, readBackAfterUpload } from './upload-release.js';
+  closeUploadedImages, freeUploadedPictures, waitForGpu, touchArrivalUploads, RELEASE_KEEP, setReadBackContext, pinReadBacks, readBackAfterUpload } from './upload-release.js';
 import { useFirstVertex } from './provoking-vertex.js';
 import { compactStreams } from './compact-streams.js';
 import { createTextureResidency, hasReleasedTextureLevels, hasRequiredSourceTextures } from './texture-residency.js';
@@ -3077,9 +3077,10 @@ async function boot() {
   // On the UHD 630 a fast submission can still leave seconds of work queued.
   // Bound the target and give the driver time between pieces across years.
   const drainUploads = () => waitForGpu(renderer.getContext(), yieldToPaint);
-  const settlePacing = paceGpu || (browser32 && YEAR === '1904')
+  const touchUploads = touchArrivalUploads(YEAR, coarse, renderer.getContext(), yieldToPaint);
+  const settlePacing = touchUploads ?? (paceGpu || (browser32 && YEAR === '1904')
     ? { maxPieceBytes: 4 << 20, afterPiece: paceGpu ? drainUploads : yieldToPaint }
-    : coarse ? { maxPieceBytes: 8 << 20 } : {};
+    : coarse ? { maxPieceBytes: 8 << 20 } : {});
   const settlePause = createCheckpoint({ budgetMs: 40 });
   const seasonPref = readSeasonPreference(seasonForDate(loaded.scene.target_date) ?? 'summer');
   // T-4398: a fair day the visitor picked is seen in its own season, on its own day.
@@ -3115,7 +3116,8 @@ async function boot() {
     await (linked ?? linkLayer(layer));
     if (!settleSlices) { settleNow(layer); return; }
     await uploadLayerSliced(renderer, scene3d, camera, layer, { ...settleOptions(layer), pause: settlePause, ...settlePacing });
-    if (paceGpu && RELEASE_KEEP[layer?.name] && layer.visible) await drainUploads();
+    // uploadLayerSliced pauses between pieces. Also drain its final piece.
+    if ((paceGpu || touchUploads) && RELEASE_KEEP[layer?.name] && layer.visible) await settlePacing.afterPiece();
   };
   // T-1154 — the ground's reach, set from the fog the world just made rather
   // than from a literal here, so a scene that changes its haze moves the reach
@@ -13760,11 +13762,14 @@ async function boot() {
   // crops it planted. The yards plant what the first frame would (`settle`), and that
   // frame's uploads go up a layer at a time while the loader still paints
   // (upload-release.js uploadSceneSliced). `?firstupload=0` leaves them to the frame.
-  if (weakDesktop && params.get('firstupload') !== '0') {
-    backYards.settle?.(camera);
+  if ((weakDesktop || touchUploads) && params.get('firstupload') !== '0') {
+    if (weakDesktop) backYards.settle?.(camera);
+    // The fair is one large layer. Stage only what the camera would draw,
+    // keeping the 1871 desktop's earlier choice of near tiles separate.
+    const splitView = stageCity || (touchUploads && YEAR === '1933');
     await uploadSceneSliced(renderer, scene3d, camera, {
-      pause: paceGpu ? drainUploads : bootCheckpoint,
-      slicedLayer: stageCity ? contextCity.group : null, maxPieceBytes: settlePacing.maxPieceBytes,
+      pause: touchUploads?.afterPiece ?? (paceGpu ? drainUploads : bootCheckpoint),
+      slicedLayer: splitView ? contextCity.group : null, maxPieceBytes: settlePacing.maxPieceBytes,
     });
   }
   await yieldToPaint();
