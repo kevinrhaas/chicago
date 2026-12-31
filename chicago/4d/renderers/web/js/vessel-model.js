@@ -1382,8 +1382,11 @@ export function buildSmallBoat(spec, { confidence = null } = {}) {
   function stroke(phase, on) {
     for (const o of oars) {
       if (canoe) {
-        o.g.rotation.set(on ? -0.9 : 0, on ? 0.2 + Math.sin(phase * Math.PI * 2) * 0.5 : 0.1, on ? 0.35 : 0);
-        o.g.position.set(ln.x(0.86) + (on ? 0.05 : 0.3), ln.sheer(0.86) + (on ? 0.35 : 0.12), on ? 0.45 : 0);
+        // T-4838. The blade lies along positive Z. A positive pitch
+        // dips it on the pull, then the grip lifts on the return.
+        const a = phase * Math.PI * 2, lift = Math.max(0, -Math.sin(a));
+        o.g.rotation.set(on ? .89 - .66 * lift : 0, on ? .68 * Math.cos(a) : .1, 0, 'YXZ');
+        o.g.position.set(ln.x(.86) + (on ? .05 : .3), ln.sheer(.86) + (on ? .16 + .1 * lift : .12), on ? .45 : 0);
         continue;
       }
       if (!on) { o.g.rotation.set(0, o.side * 1.38, 0); continue; }
