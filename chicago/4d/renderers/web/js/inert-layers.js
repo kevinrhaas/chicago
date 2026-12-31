@@ -20,6 +20,28 @@
  */
 import * as THREE from 'three';
 
+// T-4826. A browser can remember a failed import for this document.
+// Share a single retry between prefetch and the factory. A distinct request
+// can recover a transient failure of the entry module, but not necessarily
+// of its dependencies. Never replay a factory or retry evaluation errors.
+export function isModuleLoadError(error) {
+  return error?.name === 'TypeError' && /^(Importing a module script failed|Failed to fetch dynamically imported module|error loading dynamically imported module)\b/i.test(error.message);
+}
+
+export function layerLoader(modules, retry = path => import(path)) {
+  const pending = new Map();
+  return (layer) => {
+    if (!pending.has(layer)) {
+      pending.set(layer, modules[layer]().catch(async (error) => {
+        if (!isModuleLoadError(error)) throw error;
+        // The keys and filenames are paired in test_inert_layers.mjs.
+        return retry(`./${layer.replaceAll('_', '-')}.js?retry=1`);
+      }));
+    }
+    return pending.get(layer);
+  };
+}
+
 const named = (name) => { const group = new THREE.Group(); group.name = name; return group; };
 
 /** street-grid.js createStreetGrid: the 1904 carriageways, walks, alleys and parcels. */

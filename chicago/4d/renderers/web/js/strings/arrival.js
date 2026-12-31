@@ -87,6 +87,7 @@ export default register('arrival', {
   'fail.unbuilt': '{year} has not been built yet — 1835 is the year this town is built for.',
   'fail.webgl': 'WebGL 2 could not start. Try again or return to the Observatory.',
   'fail.precision': 'WebGL 2 did not report shader precision. Try again or return to the Observatory.',
+  'fail.module': 'A module did not load during {step}. Try again to reload this destination, or return to the Observatory. {error}',
   'fail.scene': 'Could not load the scene — {error}',
   retry: 'Try again',
   observatory: 'Back to the Observatory',
