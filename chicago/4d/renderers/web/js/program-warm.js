@@ -275,10 +275,10 @@ export async function compileInTurn(renderer, layer, camera, scene, { width = 2,
 
 /**
  * @param {THREE.WebGLRenderer} renderer
- * @param {{ scene: THREE.Scene, camera: THREE.Camera, enabled?: boolean, beforePrime?: Function, linkGraceMs?: number }} options
+ * @param {{ scene: THREE.Scene, camera: THREE.Camera, enabled?: boolean, beforePrime?: Function, linkGraceMs?: number, paceStaticShadows?: boolean }} options
  * @returns {{ active: boolean, counters: object, rekey(changes: Map): Promise<void>, dispose(): void }}
  */
-export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, enabled = true, beforePrime = null, linkGraceMs = 0 } = {}) {
+export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, enabled = true, beforePrime = null, linkGraceMs = 0, paceStaticShadows = false } = {}) {
   const counters = { deferredDraws: 0, warmed: 0, gaveUp: 0, failed: 0, batches: 0 };
   const active = !!(enabled && scene && renderer?.extensions?.has?.('KHR_parallel_shader_compile'));
   /** Without parallel links there is nothing to build ahead: the changes are made at once. */
@@ -563,7 +563,9 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
       // A newly visible figure can add five depth programs to one refresh.
       // Budget new skinned variants before cloning. The next refresh retries
       // any that did not fit, without retaining a caster that left the view.
-      if (beforePrime && o.isSkinnedMesh && shadowQueue.length >= 2) return null;
+      // T-4833: on the 32-bit 1871 arrival the buildings can fill the
+      // same queue before a single figure appears. Share the pair budget.
+      if (beforePrime && (o.isSkinnedMesh || paceStaticShadows) && shadowQueue.length >= 2) return null;
       let clone = null;
       try {
         clone = m.clone();

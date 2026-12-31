@@ -196,6 +196,24 @@ export function readArrival() {
   };
 }
 
+// T-4833: distinguish a stalled renderer from a rejected CDP evaluation.
+// Keep the same 20 s cutoff even when the visit entered successfully.
+export async function postEntryReading(read, timeoutMs = 20_000) {
+  let timer;
+  try {
+    return await Promise.race([
+      Promise.resolve().then(read).then(app => ({ app })),
+      new Promise(resolve => {
+        timer = setTimeout(() => resolve({ app: null, postEntryFailure: 'timeout' }), timeoutMs);
+      }),
+    ]);
+  } catch (error) {
+    return { app: null, postEntryFailure: 'evaluation failed', postEntryError: String(error).slice(0, 300) };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function main() {
   if (process.platform !== 'win32') { console.error('pc_32bit_check.mjs runs on Windows, against the 32-bit edition of Chrome'); process.exit(2); }
   fs.mkdirSync(OUT, { recursive: true });
@@ -261,13 +279,13 @@ async function main() {
           return welcome?.state === 'world';
         }, null, { timeout: 120_000, polling: 200 }).then(() => true, () => false);
         if (r.entered) await sleep(30_000);
-        r.app = await Promise.race([page.evaluate(() => {
+        Object.assign(r, await postEntryReading(() => page.evaluate(() => {
           const a = window.__chicago4d;
           return { scene: a.scene?.id, state: a.welcome?.state, contextLost: a.renderer?.getContext().isContextLost(),
             jobThreads: a.jobs?.workers, lowMemory: a.lowMemory,
             cls: a.device?.cls, why: a.device?.why, bitness: a.device?.signals?.bitness, heapLimitMB: a.device?.signals?.heapLimitMB,
             transcoderThreads: a.ktx2?.workers, transcoderHeapMaxMB: a.ktx2?.transcoderHeapMaxMB ?? null };
-        }).catch(() => null), sleep(20_000).then(() => null)]);
+        })));
       }
       r.crashed = crashed;
       const mine = sampler.samples.filter((s) => s.at >= t0);
@@ -279,7 +297,7 @@ async function main() {
       else if (r.unresponsive) fails.push('tab unresponsive');
       else if (!r.ready) fails.push('not ready in 10 min');
       if (r.ready && !crashed && !r.entered) fails.push('did not enter the world');
-      if (r.entered && !r.app) fails.push('no post-entry reading');
+      if (r.entered && !r.app) fails.push(`no post-entry reading (${r.postEntryFailure ?? 'empty response'})`);
       if (r.app && (r.app.state !== 'world' || String(r.app.scene) !== year)) fails.push(`expected ${year} world, got ${r.app.scene} ${r.app.state}`);
       if (r.app && r.app.contextLost !== false) fails.push('WebGL context lost or absent');
       if (!r.vmPeakMB) fails.push('no renderer memory samples');

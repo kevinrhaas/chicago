@@ -13711,6 +13711,11 @@ async function boot() {
   await distantBase;
   // Read by tools/measure_boot_phases.mjs, beside the frontage measure above.
   performance.measure('distant-base', 'distant-base:start');
+  // T-4833: 1871 starts with distant tiles visible. Select the actual
+  // arrival view before marking arrays and compiling, or the first frame
+  // must build the near view while the driver still holds the far one.
+  const stageCity = paceGpu && weakDesktop && YEAR === '1871' && params.get('firstupload') !== '0';
+  if (stageCity) contextCity.update?.(0, camera);
   if (lowMem) releaseAfterUpload(scene3d);
   // T-4609: a phone held 1933's city twice (228 MB of page arrays at the arrival). Its layer is
   // 'context', which the release list never named; it reads back from the GPU what a tap asks for.
@@ -13738,7 +13743,10 @@ async function boot() {
   // (upload-release.js uploadSceneSliced). `?firstupload=0` leaves them to the frame.
   if (weakDesktop && params.get('firstupload') !== '0') {
     backYards.settle?.(camera);
-    await uploadSceneSliced(renderer, scene3d, camera, { pause: paceGpu ? drainUploads : bootCheckpoint });
+    await uploadSceneSliced(renderer, scene3d, camera, {
+      pause: paceGpu ? drainUploads : bootCheckpoint,
+      slicedLayer: stageCity ? contextCity.group : null, maxPieceBytes: settlePacing.maxPieceBytes,
+    });
   }
   await yieldToPaint();
   // Wait for that cast before drawing the linked view. On slow devices
@@ -13751,6 +13759,7 @@ async function boot() {
   api.programWarm = warmBeforeDraw(renderer, {
     scene: scene3d, camera, enabled: params.get('warm') !== '0',
     beforePrime: paceGpu ? drainUploads : null, linkGraceMs: paceGpu ? 4000 : 0,
+    paceStaticShadows: paceGpu && YEAR === '1871',
   });
   // The low-power PC, 2026-12-17: on Edge (ANGLE over D3D11) a ready program's first use still
   // blocks 0.1-0.8 s, and a coachman walking into view brought several into one frame. Every

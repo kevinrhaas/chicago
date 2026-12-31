@@ -730,31 +730,73 @@ export async function uploadLayerSliced(renderer, scene, camera, layer, {
  * must be built already (main.js compiles them just before); nothing is let go here that
  * the settle passes did not already mark.
  */
-export async function uploadSceneSliced(renderer, scene, camera, { pause = () => null } = {}) {
+export async function uploadSceneSliced(renderer, scene, camera, {
+  pause = () => null, slicedLayer = null, maxPieceBytes = Infinity,
+} = {}) {
   const gl = renderer.getContext();
   for (const layer of [...scene.children]) {
     // A dark fire rig still contributes to the shader key. Hiding it while
     // staging another layer built a second set of programs (1871, UHD 630).
     if (layer.isLight || layer.userData?.uploadLightRig || !layer.visible) continue;
-    const restore = [];
+    const pieces = layer === slicedLayer && maxPieceBytes > 0 && Number.isFinite(maxPieceBytes)
+      ? viewPieces(layer, camera, maxPieceBytes) : null;
+    for (let i = 0; i < (pieces?.length ?? 1); i++) {
+      if (!layer.visible) break;
+      uploadView(renderer, scene, camera, gl, layer, pieces, i);
+      const p = pause(); if (p) await p;
+    }
+  }
+}
+
+// T-4833: the whole city is one layer. Price each shared picture once and
+// let an indivisible mesh through on its own. Keep three's frustum tests,
+// including per-instance culling, exactly as in the ordinary first frame.
+function viewPieces(layer, camera, limit) {
+  const maps = new Set(), pieces = [];
+  let bytes = 0;
+  layer.traverseVisible(o => {
+    if (!(o.isMesh || o.isLine || o.isPoints || o.isSprite) || !o.geometry || !o.layers.test(camera.layers)) return;
+    const size = pageBytes(o, maps);
+    if (!pieces.length || bytes + size > limit) {
+      pieces.push([]);
+      bytes = 0;
+    }
+    pieces.at(-1).push({ object: o, mask: 0 });
+    bytes += size;
+  });
+  return pieces;
+}
+
+function uploadView(renderer, scene, camera, gl, layer, pieces, index) {
+  const restore = [], masked = [];
+  const shadow = renderer.shadowMap;
+  const auto = shadow.autoUpdate, needs = shadow.needsUpdate, scissorTest = renderer.getScissorTest();
+  renderer.getScissor(_scissor);
+  let lift;
+  try {
     for (const c of scene.children) {
       if (c !== layer && !c.isLight && !c.userData?.uploadLightRig && c.visible) { restore.push(c); c.visible = false; }
     }
-    const shadow = renderer.shadowMap;
-    const auto = shadow.autoUpdate, needs = shadow.needsUpdate, scissorTest = renderer.getScissorTest();
-    renderer.getScissor(_scissor);
+    // A mesh can parent another mesh. Mask only its own draw, never its
+    // children, the camera, or the lights that determine the shader key.
+    if (pieces) for (const piece of pieces) {
+      if (piece === pieces[index]) continue;
+      for (const entry of piece) {
+        entry.mask = entry.object.layers.mask;
+        masked.push(entry);
+        entry.object.layers.mask = 0;
+      }
+    }
     shadow.autoUpdate = false; shadow.needsUpdate = false;
     renderer.setScissorTest(true); renderer.setScissor(0, 0, 1, 1);
-    const lift = holdDraws(gl);
-    try {
-      renderer.render(scene, camera);
-    } finally {
-      lift();
-      renderer.setScissor(_scissor); renderer.setScissorTest(scissorTest);
-      shadow.autoUpdate = auto; shadow.needsUpdate = needs;
-      for (const c of restore) c.visible = true;
-    }
-    const p = pause(); if (p) await p;
+    lift = holdDraws(gl);
+    renderer.render(scene, camera);
+  } finally {
+    lift?.();
+    for (const { object, mask } of masked) object.layers.mask = mask;
+    for (const c of restore) c.visible = true;
+    shadow.autoUpdate = auto; shadow.needsUpdate = needs;
+    renderer.setScissor(_scissor); renderer.setScissorTest(scissorTest);
   }
 }
 

@@ -431,8 +431,20 @@ performance.now = realNow; r.ready = true;
     shadow(); await settle(); shadow(); await settle();
   }
   ok(counts.join() === '2,2,1,1,1', 'a new facial expression refreshes the shadow variant once per target count');
-  r.compile = plainCompile; r.getRenderTarget = () => null; delete r.setRenderTarget;
   budget.dispose();
+  for (const paceStaticShadows of [true, false]) {
+    const city = warmBeforeDraw(r, { scene, camera: cam, beforePrime: async () => {}, paceStaticShadows });
+    const buildings = parts.map(p => new THREE.Mesh(plain.geometry, p.material));
+    counts.length = 0;
+    for (let pass = 0; pass < 4; pass++) {
+      for (const o of [...buildings, buildings[0]]) r.renderBufferDirect(cam, null, o.geometry, o.material, o);
+      await settle();
+    }
+    ok(counts.join() === (paceStaticShadows ? '2,2,1' : '5'), 'only a paced city splits static shadow programs across refreshes');
+    ok(buildings.every(o => drawn.includes(o)), 'all admitted buildings eventually cast');
+    city.dispose();
+  }
+  r.compile = plainCompile; r.getRenderTarget = () => null; delete r.setRenderTarget;
 }
 
 // The boot reads every program it built and nobody drew (its uniforms: ~110 ms a program on the
