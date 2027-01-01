@@ -189,6 +189,21 @@ const STAND_DEG = 55;          // and back below this
 // bench may be deeper; then the fall is inside it, out of sight.
 export const SEAT = Object.freeze({ under: 0.09, cloth: 0.006, band: 0.03, crease: Object.freeze([0.03, -0.07]), knee: 0.04, press: 0.3 });
 export const SEAT_REACH = Object.freeze({ bench: 0.28, bench_feet: 0.28, sit: Infinity });
+// T-4743 (People H23 follow-up; reviews of rounds 10 to 13, clothing/six-roles-seated: Frances Glessner
+// keeps her standing silhouette seated, the review's box showing beside her skirt from the front and
+// the side). Every panel's cloth turned back along the seat: a skirt cut close at the hip (her gored
+// skirt, the 1812 gowns, a girl's frock) lay back along the seat no wider than her hips and fell only
+// past its back edge, so the seat's sides and front corners stood bare beside it, 1440 cm2 of the box's
+// side seen from the side (Node, tools/test_seated_skirt_spill_t4743.mjs), while a full skirt (Mary
+// Reynolds's) already stood out past them. Now a skirt's cloth (not a coat's: tails, a frock coat's
+// skirts and a blanket keep turning back, as reviewed in round 12) lies out along the seat the way its
+// panel faces, level and outward from the hips (the back panels straight back as before, the sides out
+// to the side), and falls at whichever of the seat's edges it meets first: its back, SEAT_REACH behind
+// the hips, or its side, SEAT_SIDE out from the middle (the review's box is 0.5 m across, 0.25 each side
+// of the hips; a bench is wider, and then the fall is inside it, as past SEAT_REACH on a deeper seat).
+// On the ground (`sit`: no edge) the cloth turns back as before. Reconstructed: the seat's width, like
+// its depth, is not known to the posture.
+export const SEAT_SIDE = Object.freeze({ bench: 0.26, bench_feet: 0.26, sit: Infinity });
 // T-3553 round 11 (the MacBook check of 27 December, John Glessner on the review's box: "standing, it
 // reaches the knee; seated, it stops at the top of the thigh and flares out at the side"; the review:
 // Frances Glessner keeps her standing silhouette, the box beside her skirt). Round 10's lap took the
@@ -953,24 +968,38 @@ function packWeights(ids, ws, outI, outW, o, total = 255) {
  * the hips (Infinity: the ground, no edge): the fold's height in the figure frame, each panel's fold
  * point (z, figure frame, at most 0) and how far the cloth lies along the seat to the edge (`L`).
  */
-function seatPlan(b, reach) {
-  if (b.seat?.reach === reach) return b.seat;
+function seatPlan(b, reach, side = Infinity) {
+  if (b.seat?.reach === reach && b.seat?.side === side) return b.seat;
   const yFold = -SEAT.under + SEAT.cloth;
-  const z = new Float64Array(N_PANELS), L = new Float64Array(N_PANELS);
-  // The fold's line for a panel lies level at the cloth's most forward point over the first SEAT_LAY_M
-  // under the fold, so nothing it turns back comes out below the seat (cloth forward of a backward turn's
-  // line goes down by as much); a little behind it lies a little above.
+  const z = new Float64Array(N_PANELS), x = new Float64Array(N_PANELS), L = new Float64Array(N_PANELS);
+  const dx = new Float64Array(N_PANELS), dz = new Float64Array(N_PANELS);
+  // T-4743 (SEAT_SIDE): which way each panel's cloth lies along the seat (the figure frame's X, Z, level):
+  // a skirt's out the way its panel faces, never forward (a side panel straight out to its side), a
+  // coat's, or any on the ground, straight back.
+  const spill = !b.coat && Number.isFinite(side);
   for (let k = 0; k < N_PANELS; k++) {
-    const c = Math.cos(b.theta[k]);
-    let most = -Infinity;
-    for (let q = 0; q <= 6; q++) {
-      const r = b.radiusAt(b.theta[k], clamp(yFold - (q / 6) * SEAT_LAY_M, b.yHem, b.yTop));
-      if (Number.isFinite(r)) most = Math.max(most, c * r);
-    }
-    z[k] = (Number.isFinite(most) ? most : 0) + 0.004;
-    L[k] = Number.isFinite(reach) ? Math.max(0.02, reach + z[k]) : Infinity;
+    const sx = spill ? Math.sin(b.theta[k]) : 0, sz = spill ? Math.min(0, Math.cos(b.theta[k])) : -1, n = Math.hypot(sx, sz);
+    if (n < 0.2) { dx[k] = 0; dz[k] = -1; } else { dx[k] = sx / n; dz[k] = sz / n; }
   }
-  b.seat = { reach, yFold, z, L };
+  // The fold's line for a panel lies level at the cloth's innermost point along its way over the first
+  // SEAT_LAY_M under the fold, so nothing it turns out comes out below the seat (cloth inside a turn's line
+  // goes down by as much); a little outside it lies a little above. (Straight back: its most forward point.)
+  for (let k = 0; k < N_PANELS; k++) {
+    const th = b.theta[k], along = Math.sin(th) * dx[k] + Math.cos(th) * dz[k];
+    let least = Infinity;
+    for (let q = 0; q <= 6; q++) {
+      const r = b.radiusAt(th, clamp(yFold - (q / 6) * SEAT_LAY_M, b.yHem, b.yTop));
+      if (Number.isFinite(r)) least = Math.min(least, along * r);
+    }
+    const d = (Number.isFinite(least) ? least : 0) - 0.004;
+    x[k] = dx[k] * d; z[k] = dz[k] * d;
+    // To the seat's first edge along the way: its back (`reach` behind the hips) or its side (`side` out).
+    const toBack = dz[k] < -1e-6 && Number.isFinite(reach) ? (reach + z[k]) / -dz[k] : Infinity;
+    const toSide = Math.abs(dx[k]) > 1e-6 && Number.isFinite(side) ? (side - Math.abs(x[k])) / Math.abs(dx[k]) : Infinity;
+    const to = Math.min(toBack, toSide);
+    L[k] = Number.isFinite(to) ? Math.max(0.02, to) : Infinity;
+  }
+  b.seat = { reach, side, spill, yFold, x, z, dx, dz, L };
   for (const o of b.own) o.seat = null;
   return b.seat;
 }
@@ -1056,11 +1085,17 @@ function seatWeights(b, o, plan) {
         // T-3553 round 11: what the lap shares (LAP.z) and reaches no further than LAP.edge past the seat's
         // edge lies on along the seat and does not fall past it, so the two ways it goes (forward with the
         // thigh, back on the seat) meet on the seat, not in it (a coat's side at its hem). Longer cloth falls.
-        const keep = smooth((Z - z0 + LAP.edge) / LAP.edge) * (1 - smooth((yFold - Lv - y - LAP.over) / LAP.over));
-        const d = Number.isFinite(Lv) ? smooth((yFold - Lv + band / 2 - y) / band) * (1 - keep) : 0;
+        const fall = (Lk) => {
+          const keep = smooth((Z - z0 + LAP.edge) / LAP.edge) * (1 - smooth((yFold - Lk - y - LAP.over) / LAP.over));
+          return Number.isFinite(Lk) ? smooth((yFold - Lk + band / 2 - y) / band) * (1 - keep) : 0;
+        };
+        // T-4743: cloth lying out along the seat (plan.spill) goes over to each panel's fall at that panel's own
+        // edge: two panels lying different ways meet the seat's edge at different lengths (a side's 8 cm out,
+        // a back corner's 20), and at their mean the shorter one's share stood out past its edge in the air.
+        const d = fall(Lv), d0 = plan.spill ? fall(L[k0]) : d, d1 = plan.spill ? fall(L[k1]) : d;
         pelvisPart(g * (1 - a));
         ids.push(nb + 2 * N_PANELS + k0, nb + 2 * N_PANELS + k1, nb + 3 * N_PANELS + k0, nb + 3 * N_PANELS + k1);
-        ws.push(g * a * (1 - d) * (1 - s), g * a * (1 - d) * s, g * a * d * (1 - s), g * a * d * s);
+        ws.push(g * a * (1 - d0) * (1 - s), g * a * (1 - d1) * s, g * a * d0 * (1 - s), g * a * d1 * s);
       }
     }
     packWeights(ids, ws, I, W, i * 4, total > 0.5 ? Math.round(total * 255) : 255);
@@ -1142,7 +1177,7 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
   const brake = new THREE.Vector3(); // remaining stop impulse, in world m/s
   let turn = 0;
   let mode = 'bell', seated = false;
-  let seatKind = 'asset', reach = SEAT_REACH.bench; // T-3553 round 10: what sitting goes over to (the lap, or the seat's drape)
+  let seatKind = 'asset', reach = SEAT_REACH.bench, side = SEAT_SIDE.bench; // T-3553 round 10: what sitting goes over to (the lap, or the seat's drape); T-4743: the seat's side
   let fresh = false; // T-4310: the first frame of the bell after the lap holds the legs at once
   let timed = false; // T-4310: a timed frame has posed this figure (before it, the first one holds at once too)
   let lastRaise = NaN; // T-4310: the thigh's raise last frame (where a blend began within the frame)
@@ -1550,17 +1585,18 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
     dt = Number.isFinite(dt) && dt > 0 ? Math.min(dt, 0.1) : 0;
     const raise = thighRaise(cur), raised = lastRaise;
     lastRaise = raise;
-    // T-3553 round 10: sat on a seat by a posture (`seat`: its name in SEAT_REACH, or { reach } in metres),
+    // T-3553 round 10: sat on a seat by a posture (`seat`: its name in SEAT_REACH, or { reach, side } in metres),
     // the cloth drapes on the seat; seated without one, the asset's own lap, as before. Chosen as the
     // figure sits down and kept until it stands. Sitting onto a seat, the drape starts from SEAT_DEG[0]
     // of thigh raise (back below SEAT_DEG[1]), so it lands while the legs still move, not after them.
     const r = typeof seat === 'string' ? SEAT_REACH[seat] : seat && typeof seat === 'object' ? seat.reach : undefined;
+    const w = typeof seat === 'string' ? SEAT_SIDE[seat] ?? Infinity : seat && typeof seat === 'object' ? seat.side ?? Infinity : Infinity;
     const onSeat = state !== 'seated' && r > 0 && (mix === 0 || seatKind === 'seat');
     const [on, off] = onSeat ? SEAT_DEG : [SEATED_DEG, STAND_DEG];
     seated = state === 'seated' || (seated ? raise > off : raise > on);
     if (seated && mode === 'bell') {
       const next = r === undefined || !(r > 0) ? 'asset' : 'seat';
-      if (mix === 0 || next === seatKind) { seatKind = next; if (next === 'seat') reach = r; }
+      if (mix === 0 || next === seatKind) { seatKind = next; if (next === 'seat') { reach = r; side = w; } }
     }
     const want = seated ? seatKind : 'bell';
     // T-4310: a blend starts when the thigh crossed the line, within the frame, not at the frame's end,
@@ -1648,7 +1684,7 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
    * influences, summing to 255; the panels' weights are kept aside until the blend ends.
    */
   function blendTo(b, a, kind = 'asset') {
-    const draped = kind === 'seat', plan = draped ? seatPlan(b, reach) : null;
+    const draped = kind === 'seat', plan = draped ? seatPlan(b, reach, side) : null;
     for (const o of b.own) {
       const g = o.geometry, I = g.attributes.skinIndex, W = g.attributes.skinWeight;
       if (a <= 0 || (a >= 1 && !draped)) {
@@ -1708,7 +1744,7 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
       e * a.z * a.x, e * a.z * a.y, 1 + e * a.z * a.z, 0, 0, 0, 0, 1);
   }
   function poseSeat(b) {
-    const plan = seatPlan(b, reach);
+    const plan = seatPlan(b, reach, side);
     // T-3553 round 11: the lap's bones are their thigh or shin, in the pelvis's frame.
     for (const s of SIDES) {
       const k = s === 'l' ? 0 : 1;
@@ -1727,10 +1763,7 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
     b.pelvis.updateWorldMatrix(true, false);
     sInv.copy(b.pelvis.matrixWorld).invert();
     upL.set(0, 1, 0).transformDirection(sInv);
-    backL.copy(b.Fw).negate().addScaledVector(upL, b.Fw.dot(upL)); // -Fw, level in the world
-    if (backL.lengthSq() < 1e-9) backL.copy(b.Fw).negate(); backL.normalize();
     down0.copy(b.U).negate();
-    qLay.setFromUnitVectors(down0, backL);
     qDrop.setFromUnitVectors(down0, tmp.copy(upL).negate());
     // The ground under the feet, along the world's up from the hips (pelvis frame).
     let ground = Infinity;
@@ -1741,7 +1774,12 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
     }
     const h0 = plan.yFold;
     for (let k = 0; k < N_PANELS; k++) {
-      pk.copy(b.O).addScaledVector(b.U, plan.yFold).addScaledVector(b.Fw, plan.z[k]);
+      // T-4743: the way this panel's cloth lies along the seat (SEAT_SIDE; straight back: -Fw), level in the world.
+      backL.copy(b.Fw).multiplyScalar(plan.dz[k]).addScaledVector(b.Lf, plan.dx[k]);
+      backL.addScaledVector(upL, -backL.dot(upL));
+      if (backL.lengthSq() < 1e-9) backL.copy(b.Fw).multiplyScalar(plan.dz[k]).addScaledVector(b.Lf, plan.dx[k]); backL.normalize();
+      qLay.setFromUnitVectors(down0, backL);
+      pk.copy(b.O).addScaledVector(b.U, plan.yFold).addScaledVector(b.Fw, plan.z[k]).addScaledVector(b.Lf, plan.x[k]);
       pv.copy(pk).addScaledVector(upL, h0 - tmp.subVectors(pk, b.O).dot(upL));
       // T-3553 round 12: what stood off behind the fold's line lies that far over the seat once turned (a
       // tail's flare: 3 to 5 cm over the review's box, a tongue in the air), so its height over the seat is
@@ -1750,7 +1788,7 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
       b.lay[k].matrix.copy(sG); b.lay[k].matrixWorldNeedsUpdate = true;
       const Lk = plan.L[k];
       if (!Number.isFinite(Lk)) { b.drop[k].matrix.copy(sG); b.drop[k].matrixWorldNeedsUpdate = true; continue; }
-      dk.copy(b.O).addScaledVector(b.U, plan.yFold - Lk).addScaledVector(b.Fw, plan.z[k]);
+      dk.copy(b.O).addScaledVector(b.U, plan.yFold - Lk).addScaledVector(b.Fw, plan.z[k]).addScaledVector(b.Lf, plan.x[k]);
       ek.copy(pv).addScaledVector(backL, Lk);
       const long = plan.yFold - Lk - b.yHem, room = tmp.subVectors(ek, b.O).dot(upL) - ground - 0.01;
       const ks = long > 0.01 ? clamp(room / long, 0.05, 1) : 1;
