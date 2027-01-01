@@ -55263,6 +55263,15 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **Ticket:** T-4892.
 **Recorded:** 2027-01-01.
 
+### L-1871-landmark-finishes-4895 — Timber, stone, cloth and glass inside the landmarks
+
+**Decision:** Lay the grain along wooden members and vary which part of the scan appears on each. Carry the bank counter’s marble over its edge, wrap cloth round the store’s rolls and let the theatre curtains follow their pleats. Vary the painted light in gallery pictures and church panes. Draw the inside of the place goblets as well as the outside.
+**Evidence:** The rooms and fittings follow L-1871-fire-places-interiors-4093, L-1871-works-equipment-4093b, L-1871-civic-fittings-4090b, L-1871-churches-interiors, L-1871-bank-vault-store-goods-4091, L-1871-crosbys-auditorium-match-4086, L-1871-hotel-guest-floors-4089 and L-1871-hotel-crystal-4877. Those records do not identify individual boards, pictures or veins in a slab.
+**What is reconstructed:** The cut of each piece, the choice of scan, variations in colour and gloss, the gradients on painted and translucent surfaces and the shapes and thickness of glass are estimates. Reusing a stone pattern across two buildings does not establish that the stone came from the same quarry.
+**How to resolve:** Compare room photographs, surviving fittings, samples and specifications with the finishes shown at walking distance in daylight and under the lamps.
+**Ticket:** T-4895.
+**Recorded:** 2027-01-01.
+
 ### L-1893-downtown-four-4919 — Van Buren, Madison and the two warehouse corners
 
 **Decision:** Show furnished rooms at 53 Van Buren and bicycle repairs at 5 Madison. Join 45 South Water to the 2–12 Wabash warehouse and 63 Michigan to McCormick’s building on Lake. Keep each address selectable.

@@ -9,7 +9,7 @@
  * loads it — meshopt, the shared KTX2 loader, the shared texture sheets with their retries,
  * and on the dev preview its publication aliases (the pointer is read from walk/index.html).
  */
-import { sections, label, catalog, matches, otherCollections, referenceUrl } from './library.js';
+import { sections, label, catalog, matches, otherCollections, referenceUrl, currentPath, savedPaths } from './library.js';
 import { furnitureModel, furnishedRoom } from './furniture.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -39,7 +39,8 @@ const viewer = (() => {
   const orbit = { theta: Math.PI * 0.22, phi: Math.PI * 0.36, radius: 10 };
   const pointers = new Map();
   let pinch = null, serial = 0, gridStep = 1;
-  let glbLoader = null;
+  let glbLoader = null, pending = null, lost = false;
+  const pause = '3D paused. Waiting for graphics to recover…';
 
   function ensure() {
     if (renderer) return;
@@ -61,6 +62,24 @@ const viewer = (() => {
     scene.add(fill);
     camera = new THREE.PerspectiveCamera(35, 1, 0.05, 2000);
     glbLoader = registerPublishedTextureBuffers(registerKTX2(new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)));
+    // Three restores its GL state first. This viewer only draws on demand,
+    // so the current camera needs a new frame even without another gesture.
+    canvas.addEventListener('webglcontextlost', event => {
+      event.preventDefault();
+      lost = true;
+      if (host && root) {
+        const msg = host.querySelector('.msg');
+        msg.textContent = pause;
+        msg.hidden = false;
+      }
+    });
+    canvas.addEventListener('webglcontextrestored', () => {
+      lost = false;
+      if (host && root) {
+        host.querySelector('.msg').hidden = true;
+        draw();
+      }
+    });
     canvas.addEventListener('pointerdown', down);
     canvas.addEventListener('pointermove', move);
     canvas.addEventListener('pointerup', up);
@@ -107,7 +126,7 @@ const viewer = (() => {
     raf = requestAnimationFrame(() => {
       raf = 0;
       const c = renderer.domElement, w = c.clientWidth, h = c.clientHeight;
-      if (!w || !h) return;
+      if (!w || !h || lost) return;
       if (c.width !== Math.round(w * renderer.getPixelRatio()) || c.height !== Math.round(h * renderer.getPixelRatio())) {
         renderer.setSize(w, h, false);
       }
@@ -132,20 +151,24 @@ const viewer = (() => {
     return box;
   }
 
-  function frame(wholeRoom = false) {
+  function frame(wholeRoom = false, preserveCamera = false) {
     if (!root) return;
     const box = wholeRoom ? visibleBox(root) : root.userData.displayBounds ?? visibleBox(root);
     if (box.isEmpty()) return;
     const size = box.getSize(new THREE.Vector3()), centre = box.getCenter(new THREE.Vector3());
-    target.copy(centre);
     const fit = Math.max(size.x, size.y, size.z) * 0.5 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    orbit.radius = Math.max(0.035, fit * 1.35);
-    orbit.theta = Math.PI * 0.22; orbit.phi = Math.PI * 0.36;
+    if (!preserveCamera) {
+      target.copy(centre);
+      orbit.radius = Math.max(0.035, fit * 1.35);
+      orbit.theta = Math.PI * 0.22; orbit.phi = Math.PI * 0.36;
+    }
     if (grid) { scene.remove(grid); grid.dispose(); }
     if (root.userData.displayBounds) {
       grid = null;
-      orbit.radius = Math.max(3.5,fit * 1.55);
-      orbit.phi = Math.PI * 0.29;
+      if (!preserveCamera) {
+        orbit.radius = Math.max(3.5,fit * 1.55);
+        orbit.phi = Math.PI * 0.29;
+      }
       draw();
       return;
     }
@@ -173,37 +196,58 @@ const viewer = (() => {
     if (el) el.innerHTML = `<span>${size.x.toFixed(2)} × ${size.z.toFixed(2)} m, ${size.y.toFixed(2)} m high</span><span>${tris.toLocaleString()} triangles · grid ${gridStep} m</span>`;
   }
 
-  async function show(container, url, { published = false, piece = null, simple = false, room = null, year = null } = {}) {
+  // A fresh kit per view owns the embedded images of these self-contained
+  // GLBs. Use a per-view fetch, so cancelling a room cannot cancel the next
+  // view's request for the very same URL via Three's shared FileLoader.
+  function furnitureLoader(signal) {
+    return { async loadAsync(url) {
+      const response = await fetch(url, { signal });
+      if (!response.ok) throw Error('Furniture HTTP ' + response.status);
+      const bytes = await response.arrayBuffer();
+      signal.throwIfAborted();
+      return glbLoader.parseAsync(bytes, new URL('.', url).href);
+    } };
+  }
+
+  async function show(container, url, { published = false, piece = null, simple = false, room = null, year = null, retry = false } = {}) {
     try { ensure(); } catch {
       container.querySelector('.msg').textContent = '3D preview requires WebGL. The model record is available below.';
       return null;
     }
-    const mine = ++serial;
+    const keepPose = retry && root && host === container;
+    release();
+    const mine = serial;
     host = container;
     container.querySelector('.stage').replaceChildren(renderer.domElement);
     const msg = container.querySelector('.msg');
     msg.hidden = false;
     msg.textContent = 'Loading the model…';
-    if (root) { scene.remove(root); dispose(root); root = null; }
-    if (grid) { scene.remove(grid); grid.dispose(); grid = null; }
     draw();
+    const request = piece || room ? new AbortController() : null;
+    pending = request;
+    // An unresponsive media host must still lead to a usable procedural view.
+    const timer = request && setTimeout(() => request.abort(), 15000);
     try {
       if (published) await aliasPointer();
       const bytes = piece || room ? null : await fetchPublishedAssetBytes(url);
       if (mine !== serial) return null;
       let gltf;
-      if (room) gltf = await furnishedRoom(furniture, room, glbLoader, year);
-      else if (piece) gltf = await furnitureModel(furniture, piece, glbLoader, simple);
+      if (room) gltf = await furnishedRoom(furniture, room, furnitureLoader(request.signal), year);
+      else if (piece) gltf = await furnitureModel(furniture, piece, furnitureLoader(request.signal), simple);
       else gltf = await new Promise((ok, no) => glbLoader.parse(bytes, new URL('.', url).href, ok, no));
       if (mine !== serial) { dispose(gltf.scene); return null; }
       root = gltf.scene;
       scene.add(root);
-      msg.hidden = true;
-      frame();
+      msg.hidden = !lost;
+      if (lost) msg.textContent = pause;
+      frame(false, keepPose);
       return { root, bytes: bytes?.byteLength, detailed: gltf.detailed };
     } catch (err) {
       if (mine === serial) msg.textContent = `The model did not load: ${err.message}`;
       return null;
+    } finally {
+      clearTimeout(timer);
+      if (mine === serial) pending = null;
     }
   }
 
@@ -217,17 +261,43 @@ const viewer = (() => {
   }
 
   function dispose(obj) {
-    obj.traverse((o) => {
-      o.geometry?.dispose?.();
-      for (const m of [].concat(o.material ?? [])) {
-        for (const v of Object.values(m)) if (v?.isTexture) v.dispose();
-        m.dispose?.();
+    // Clones share materials and geometries. A GLB can also use a single
+    // ImageBitmap in several texture slots. Texture.dispose only frees GPU data.
+    const resources = new Set(), images = new Set();
+    obj.traverse(o => {
+      if (o.geometry) resources.add(o.geometry);
+      for (const material of [].concat(o.material ?? [])) {
+        if (resources.has(material)) continue;
+        resources.add(material);
+        for (const v of Object.values(material)) if (v?.isTexture) {
+          resources.add(v);
+          if (material.name.startsWith('interior_generated:')) images.add(v.image);
+        }
       }
     });
+    for (const resource of resources) resource.dispose();
+    for (const image of images) image?.close?.();
   }
 
-  function release() { serial++; host = null; if (root) { scene.remove(root); dispose(root); root = null; } }
-  return { show, isolate, frame, release };
+  function release() {
+    ++serial;
+    pending?.abort();
+    pending = null;
+    pointers.clear();
+    pinch = null;
+    host = null;
+    if (root) { scene.remove(root); dispose(root); root = null; }
+    if (grid) { scene.remove(grid); grid.dispose(); grid = null; }
+    renderer?.renderLists.dispose();
+    renderer?.domElement.remove();
+  }
+
+  function stats() {
+    if (!renderer) return null;
+    const { memory, render } = renderer.info;
+    return { ...memory, draws:render.calls, triangles:render.triangles, frame:render.frame, lost };
+  }
+  return { show, isolate, frame, release, stats };
 })();
 
 /** On the dev preview the town's GLBs may be served from production's identical copy; the
@@ -495,7 +565,7 @@ function interiorView(row) {
       <button class="btn" id="model-mode">3D room</button></div>
       <div id="room-view" class="viewer" hidden><div class="stage"></div><div class="msg"></div></div>
       <div class="viewer-tools" id="room-tools" hidden><button class="btn" id="reframe">Furniture</button>
-      <button class="btn" id="whole-room">Whole room</button><span class="dim" id="room-quality" role="status"></span></div>` : ''}
+      <button class="btn" id="whole-room">Whole room</button><span id="room-retry" hidden><button class="btn">Retry detailed models</button></span><span class="dim" id="room-quality" role="status"></span></div>` : ''}
     <div id="floor"></div></div><div class="panel" id="contents"></div></div>
     <ul class="links">${byHouse.has(id) ? `<li><a href="#house/${esc(id)}">${byHouse.get(id).kits.length ? 'Exterior and kits' : 'View exterior'}</a></li>` : ''}
       ${plan.exterior ? `<li><a href="#house/${esc(plan.exterior)}">1904 exterior</a></li>` : ''}
@@ -506,19 +576,22 @@ function interiorView(row) {
     if (model) p.set('view','3d'); else p.delete('view');
     select(Number(p.get('room')));
   }
-  function setMode(model) {
+  function setMode(model, retry = false) {
     $('#plan-mode').setAttribute('aria-pressed', !model);
     $('#model-mode').setAttribute('aria-pressed', model);
     $('#floor').hidden = model;
     $('#room-view').hidden = $('#room-tools').hidden = !model;
     if (!model) return viewer.release();
     const status = $('#room-quality');
+    $('#room-retry').hidden = true;
     status.textContent = '';
-    viewer.show($('#room-view'), null, {room:plan.rooms[Number(p.get('room'))], year:plan.year}).then(result => {
+    viewer.show($('#room-view'), null, {room:plan.rooms[Number(p.get('room'))], year:plan.year, retry}).then(result => {
+      if (result) $('#room-retry').hidden = result.detailed;
       if (result) status.textContent = result.detailed ? 'Detailed models · Drag to rotate' : 'Some detailed models unavailable · Simplified geometry shown';
     });
   }
   if (canShow) {
+    $('#room-retry button').onclick = () => setMode(true, true);
     $('#plan-mode').onclick = () => selectMode(false);
     $('#model-mode').onclick = () => selectMode(true);
     $('#reframe').onclick = () => viewer.frame();
@@ -567,12 +640,14 @@ function pieceView(row) {
       <div class="viewer-tools">
         ${g ? '<button class="btn" id="simple" aria-pressed="false">Procedural version</button>' : ''}
         <button class="btn" id="reframe">Reframe</button>
+        <span id="piece-retry" hidden><button class="btn">Retry detailed model</button></span>
       </div><p class="dim" role="status" id="quality"></p>
       ${related.length ? `<nav aria-label="Related models"><h3>Across collections</h3>
         <ul class="links">${related.map(r => `<li><a href="${esc(urlFor(r.path, { from: urlFor('furniture', { year: r.year }) }))}">${esc(r.year)} · ${esc(r.name)}</a></li>`).join('')}</ul>
       </nav>` : ''}
       <p class="dim">Drag to rotate · Scroll or pinch to zoom · Shift-drag to pan</p>
     </div><div class="panel"><h3>Model reference</h3><p>${chip('reconstructed')}</p>
+      ${id === 'chair_windsor_gchair_aic78379' ? '<p>This side chair replaces the earlier drawn Windsor armchair in the 1835 collection.</p>' : ''}
       <p>${esc(g?.credit || 'Procedural model with simplified material colours.')}</p>
       ${g ? `<p class="mono">${esc(g.source)}</p>${g.size ? `<p>Model height · ${Math.round(g.size[1] * 100)} cm</p>` : ''}
         <ul class="links"><li><a href="${esc(url)}">Open GLB · ${mib(g.bytes)}</a></li>
@@ -587,15 +662,18 @@ function pieceView(row) {
         <p>${plans[house].year} · ${esc(kinds.map(label).join(' · '))}</p></div>`).join('') || 'No indexed placements.'}</div>
     </div></div>`;
   const button = $('#simple'), quality = $('#quality');
-  function show(simple) {
+  function show(simple, retry = false) {
+    $('#piece-retry').hidden = true;
     quality.textContent = '';
     button?.setAttribute('aria-pressed', String(simple));
-    viewer.show($('#piece-viewer'), url, { piece: id, simple }).then(result => {
+    viewer.show($('#piece-viewer'), url, { piece: id, simple, retry }).then(result => {
       if (!result) return;
+      $('#piece-retry').hidden = !g || simple || result.detailed;
       quality.textContent = result.detailed ? 'Detailed model' :
         g && !simple ? 'Detailed file unavailable. Showing the procedural version.' : 'Procedural model · simplified colours';
     });
   }
+  $('#piece-retry button').onclick = () => show(false, true);
   if (button) button.onclick = () => show(button.getAttribute('aria-pressed') !== 'true');
   $('#reframe').onclick = viewer.frame;
   show(false);
@@ -813,11 +891,13 @@ function route() {
   if (path === 'about') return aboutView();
   let key;
   try { key = decodeURIComponent(path).replace(/^kit\/k/, 'kit/K'); } catch { return notFound('Invalid link.'); }
-  const row = byPath.get(key);
+  const row = byPath.get(currentPath(key));
   if (!row) return notFound('This record is unavailable.');
   setCurrent('library');
-  if (row.section === 'furniture') pieceView(row);
-  else if (row.section === 'interiors') interiorView(row);
+  if (row.section === 'furniture') {
+    if (key !== row.path) history.replaceState(null, '', urlFor(row.path, query()));
+    pieceView(row);
+  } else if (row.section === 'interiors') interiorView(row);
   else if (row.h) houseView(row.h.id);
   else kitView(row.k.code, row.part?.id);
   review(row);
@@ -856,7 +936,7 @@ async function boot() {
   sheetRows = Math.ceil(thumbnails.length / 20);
   rows = catalog(DATA_JSON, furniture, plans, thumbnails);
   byPath = new Map(rows.map(row => [row.path, row]));
-  try { saved = new Set(JSON.parse(localStorage.getItem(storageKey) || '[]').filter(path => byPath.has(path))); }
+  try { saved = savedPaths(JSON.parse(localStorage.getItem(storageKey) || '[]'), byPath); }
   catch { saved = new Set(); }
   $('.menu [data-route=saved]').textContent = 'Saved (' + saved.size + ')';
   status.textContent = [!kit && 'Furniture unavailable.', !rooms && 'Interior plans unavailable.'].filter(Boolean).join(' ');

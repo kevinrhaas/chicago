@@ -1,10 +1,10 @@
 """The light and exposure of a tiled year, by its own hour (T-3910).
 
 import_tiles.py calls this for the unit `frame/year` alone, and that unit's stamp alone covers
-this file and slice_rules.py (run_tiles.py `frame_digest`): a change of light brings in one
-small unit, not a year of tiles. The rules are the slices' own (slice_rules.daylight), and so
+this file, slice_rules.py and web_light.py (run_tiles.py `frame_digest`): a change of light brings
+in one small unit, not a year of tiles. The light is the slices' own (slice_rules.daylight), and so
 is the local exposure, dress_slice.py's: an eye sees into an elm's shade that one exposure for
-the whole frame leaves black.
+the whole frame leaves black. The exposure itself is fixed, as the web's is (web_light.py).
 """
 import json
 import math
@@ -14,6 +14,7 @@ from pathlib import Path
 import unreal
 
 import slice_rules as rules
+import web_light
 
 HIGHLIGHT, SHADE = 0.8, 0.6   # how much of the bright and the dark contrast is kept
 
@@ -36,8 +37,10 @@ def frame(scene, put, looking):
     """The year's light, air and start. `put(class, label, at, rotation)` stands one actor."""
     s = scene.get('sun') or [0.3, 0.8, 0.5]
     named, sky, said_by = rules.sky_of(scene)
-    # One exposure for every weather, as the web has it: a dull day looks dull. `ground_lux` is a clear day's.
-    day = {**rules.daylight(rules.sun_elevation(scene)), 'sky': named, 'sky_from': said_by}
+    # One exposure for every weather and every view, as the web has it (web_light.py): a dull day looks dull. `ground_lux` is a clear day's.
+    high = rules.sun_elevation(scene)
+    day = {**rules.daylight(high), 'sky': named, 'sky_from': said_by}
+    day.update(dict.fromkeys(('ev100', 'ev100_min', 'ev100_max'), web_light.exposure(high, day['ground_lux'])))
     sun = put(unreal.DirectionalLight, 'Sun', (0, 100, 0), looking(-s[0], -s[1], -s[2]))
     light = sun.light_component
     light.set_mobility(unreal.ComponentMobility.MOVABLE)

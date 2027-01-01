@@ -26,8 +26,12 @@ ok('a statue does not', F.whoIs(inst('context:fair:peristyle-figures')) === null
 /* what a surface is made by */
 const keyed = (key, more = {}) => Object.assign(plain(), { customProgramCacheKey: () => key }, more);
 const street = F.recipeOf(keyed('chicago4d-confidence|over:fair-tread-1893:asphalt|rough-light|close')), hall = F.recipeOf(keyed('x|fair-finish-1893-4:FAIR_HALL|fair-cloth-1893|fair-photo-1893-3:1'));
+ok('a coat goes by its kind, in the old key and in the new one', [hall, F.recipeOf(keyed('x|fair-finish-1893-4:atlas:FAIR_HALL'))].every((h) => h.record.coat === 'FAIR_HALL' && /_hall$/.test(h.name)));
 ok('a street goes by its paving', street.name === 'fair_street' && street.record.paving === 'asphalt');
-ok('a brick edging by the name of its walk', F.recipeOf(keyed('over:shader=>{\n    if (worn) {'), 'context:fair:walk:edging').record.paving === 'edging');
+ok('a brick edging by the name of its walk', F.recipeOf(keyed('over:shader=>{\n    if (plank) {'), 'context:fair:walk:edging').record.paving === 'edging');
+const boards = F.recipeOf(keyed('over:fair-plank-1893|rough-light'), 'context:fair:walk:plank_ew');
+ok('a boardwalk by its own, with the way its boards lie', boards.name === 'fair_street' && boards.record.paving === 'plank_ew');
+ok('a walk of the town that goes by a number is a path', F.recipeOf(keyed('over:shader=>{\n    if (plank) {'), 'context:south_state:walk:0').record.paving === 'path');
 ok('a hall wears coat and photograph', hall.name === 'fair_coat_photo_hall' && hall.record.coat === 'FAIR_HALL' && hall.record.photo_relief === true, hall.name);
 const { applySurface1933, CLAY, GRAVEL } = await import(pathToFileURL(path.join(WEB, 'js/ground-materials-1933.js')).href), over = (o) => Object.assign(plain(), { customProgramCacheKey: applySurface1933(plain(), o).customProgramCacheKey });
 const clay = F.recipeOf(over({ layer: CLAY, wear: true, strength: .85 })), loose = F.recipeOf(over({ layer: GRAVEL, strength: .85 }));

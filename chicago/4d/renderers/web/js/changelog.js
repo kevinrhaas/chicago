@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4469, ts: '2027-01-01T18:55:11.917Z', date: 'Jan 1, 2027, 12:55 PM CT', title: 'Keep furniture recognizable when detailed models cannot load', kind: 'fix',
+    items: [
+      'The simplified 1933 refrigerator keeps its enamel body, legs and compressor. Retry detailed models in place.',
+      'Old Windsor links and saved reviews open the museum side chair.',
+      'Fixed views let reviewers compare furniture across all six eras.',
+    ] },
   { v: 4468, ts: '2027-01-01T18:13:03.379Z', date: 'Jan 1, 2027, 12:13 PM CT', title: '1893 fair halls have their roofs and walls back', kind: 'fix',
     items: [
       'Brick, boards and roofing show again on the exhibition halls. They had gone flat on December 29.',

@@ -48,8 +48,11 @@ LEAF_KEEPS = 0.65                    # of its colour, sent back on the side it i
 LEAF_DEPTH = 0.1                     # how fast the sun is lost with the depth of leaves behind a leaf; 1 is a solid thing's shadow
 # Of the day's light round a crown, what is handed from leaf to leaf to its inside. Under a closed sky the web still sends
 # its full sun through every blade, about half of all the light on its reeds; the larger share stands for that. By eye and by numbers in 1835.
-LEAF_ON_TREE = 0.6                   # of LEAF_WITHIN, for a near tree or bush: its crown is open, and Lumen reaches most of it
-LEAF_WITHIN = 0.60 if rules.SKIES[JOB.get('sky', 'fair')]['hides_sun'] else 0.10
+LEAF_WITHIN = 0.60 if rules.SKIES[JOB.get('sky', 'fair')]['hides_sun'] else 0.10      # reeds, grass and seed heads
+LEAF_LIGHTNESS = sum(w * c for w, c in zip((0.2126, 0.7152, 0.0722), rules.LEAF_THROUGH))
+# A tree's crown, near or far, gets the web's own share of the sky for a leaf (web_leaves.sky_share), under every sky. With the 0.10 of the
+# grasses (near trees 0.06) the shaded side of a crown stood black at the web's exposure.
+CROWN_WITHIN = web_leaves.sky_share(LEAF_LIGHTNESS)
 # A baked ground whose green is this much of its red is taken for grass: nothing at the first, all at the second. Set by eye.
 GREEN_GROUND = (0.92, 1.06)
 DITHER = '/Engine/Functions/Engine_MaterialFunctions02/Utility/DitherTemporalAA'
@@ -107,7 +110,12 @@ def boarded(sheets, node, join, custom, colour):
     whole = dict(mip_value_mode=unreal.TextureMipValueMode.TMVM_MIP_LEVEL, const_mip_value=16)      # the last, single pixel is the sheet's mean
     c, cm = seen('Colour', S.SAMPLERTYPE_COLOR, 5000), seen('Colour', S.SAMPLERTYPE_COLOR, 5250, **whole)
     r, rm = seen('Packed', S.SAMPLERTYPE_LINEAR_COLOR, 5500), seen('Packed', S.SAMPLERTYPE_LINEAR_COLOR, 5750, **whole)
-    shown = custom(web_relief.TONE, -500, 5000, 'CMOT_FLOAT3', C=(colour, ''), S=(c, 'RGB'), M=(cm, 'RGB'), Tone=(tone, ''))
+    stands = node('TransformPosition', -900, 6400, transform_source_type=unreal.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_WORLD,
+                  transform_type=unreal.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_INSTANCE)      # in the building's own frame, wherever it is set down
+    join(here, '', stands, '')
+    above = custom('return P.z / 100;', -700, 6400, 'CMOT_FLOAT1', P=(stands, ''))
+    shown = custom(web_relief.toned(), -500, 5000, 'CMOT_FLOAT3', C=(colour, ''), S=(c, 'RGB'), M=(cm, 'RGB'), Tone=(tone, ''), Up=(above, ''),
+                   Foot=(node('ScalarParameter', -900, 6600, parameter_name='ReliefFoot', default_value=0.0), ''))
     lie = custom(web_relief.LIE, -500, 6000, 'CMOT_FLOAT3', P=(plain, ''), N=(n, ''), S=(seen('Normal', S.SAMPLERTYPE_NORMAL, 6000), 'RGB'), Upright=(up, ''), Side=(node('TwoSidedSign', -900, 6200), ''))
     return shown, lie, (r, rm)
 
@@ -185,7 +193,7 @@ def paved(r, node, join, custom, picture, uv):
         join(half, '', e, 'B')
         return e, ''
     dust, grit = fourth(r['dust_turn'], 2500), fourth(r['grit_turn'], 2750)
-    size, strength = (node('ScalarParameter', -1700, 3000 + 100 * i, parameter_name=n, default_value=0.0) for i, n in enumerate(('StoneM', 'StoneK')))
+    size, strength, board = (node('ScalarParameter', -1700, 3000 + 100 * i, parameter_name=n, default_value=0.0) for i, n in enumerate(('StoneM', 'StoneK', 'Board')))
     here = node('WorldPosition', -1700, 3250)
     # Twelve kilometres from the origin a plain number holds a millimetre, an eighth of a grain of sand. So the
     # stones are counted from the exact position, and only what is left within one turn of the pattern goes on.
@@ -206,7 +214,7 @@ def paved(r, node, join, custom, picture, uv):
     # Unreal's x is east and its y is south, in centimetres
     ground = custom('return float2(P.x, -P.y) * 0.01;', -1300, 3400, 'CMOT_FLOAT2', P=(plain, ''))
     flat = custom('return P.xy;', -850, 3200, 'CMOT_FLOAT2', P=(cell, ''))
-    worked = custom(web_paving.code(r), -600, 3000, 'CMOT_FLOAT4', EN=(ground, ''), Cell=(flat, ''), Px=(pixel, ''), Dust=dust, Grit=grit, StoneM=(size, ''), StoneK=(strength, ''))
+    worked = custom(web_paving.code(r), -600, 3000, 'CMOT_FLOAT4', EN=(ground, ''), Cell=(flat, ''), Px=(pixel, ''), Dust=dust, Grit=grit, StoneM=(size, ''), StoneK=(strength, ''), UV=(uv, ''), Board=(board, ''))
     change, tread = (node('ComponentMask', -400, 3000 + 100 * i, r=not i, g=not i, b=not i, a=bool(i)) for i in range(2))
     join(worked, '', change, '')
     join(worked, '', tread, '')
@@ -425,10 +433,10 @@ def make(name, blend, two_sided, water=False, leaves=False, matt=False, street=N
             day = node('Add', -300, 1600)
             join(sky, '', day, 'A')
             join(sun, '', day, 'B')
-            share = node('ScalarParameter', -300, 1750, parameter_name='LeafWithin', default_value=LEAF_WITHIN)
+            share = node('ScalarParameter', -300, 1750, parameter_name='LeafWithin', default_value=CROWN_WITHIN if crown else LEAF_WITHIN)
             # In a crown only the sun's beam is yellowed; the sky's light keeps the leaf's own hue. Reeds and grass get much more
             # of the beam on the web (leaf-light.js, `lowSpec`), under a dull sky too, so what they hand on stays yellowed.
-            hands = passed if not crown else times(colour, '', node('Constant', -300, 1850, r=(LEAF_ON_TREE if tree else 1.0) * sum(w * c for w, c in zip((0.2126, 0.7152, 0.0722), rules.LEAF_THROUGH))), '', -150, 1750)
+            hands = passed if not crown else times(colour, '', node('Constant', -300, 1850, r=LEAF_LIGHTNESS), '', -150, 1750)
             hands = times(hands, '', leafy, '', -100, 1750) if tree else hands
             within = times(times(day, '', share, '', -150, 1600), '', hands, '', -50, 1450)
         if relief:
@@ -583,14 +591,14 @@ for unit in JOB['dress']:
         over.set_editor_property('two_sided', kind_two[1])
         mi.set_editor_property('base_property_overrides', over)
         if kind_two[0] == 'FairStreet':
-            for k, v in zip(('StoneM', 'StoneK'), web_paving.stone(STREET, PAVINGS[name]['paving'])):
+            for k, v in zip(('StoneM', 'StoneK', 'Board'), (*web_paving.stone(STREET, PAVINGS[name]['paving']), web_paving.boards(PAVINGS[name]['paving']))):
                 MEL.set_material_instance_scalar_parameter_value(mi, k, v)
         if kind_two[0] in ('Photo', 'PhotoGround'):
             for k, v in PAVINGS[name]['photo'].items():
                 MEL.set_material_instance_scalar_parameter_value(mi, 'Photo' + k.capitalize(), float(v))
         if wears:
             sheet = RELIEF[wears['sheet']]
-            for k, v in (('ReliefTile', sheet['tile_m']), ('ReliefTone', wears['tone']), ('ReliefUpright', float(wears['upright']))):
+            for k, v in (('ReliefTile', sheet['tile_m']), ('ReliefTone', wears['tone']), ('ReliefUpright', float(wears['upright'])), ('ReliefFoot', float(wears.get('foot', 0)))):
                 MEL.set_material_instance_scalar_parameter_value(mi, k, v)
             for k, v in sheet['assets'].items():
                 MEL.set_material_instance_texture_parameter_value(mi, f'Relief{k}', v)

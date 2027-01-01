@@ -409,3 +409,132 @@ test('a soft cloth swings out as it falls, never in, and its corners hang lower'
   assert.ok(out <= M.DRAPE.swing_m + 1e-6, 'and the folds swing out no further than DRAPE says');
   assert.ok(part.index.length / 3 <= 400, `${part.index.length / 3} triangles`);
 });
+
+test('T-4895: civic skylight, exchange rails and church glass keep their material across facets', async () => {
+  const { TAG } = await import('../interiors/lib/assemble.mjs');
+  const { drawCivicDecor } = await import('../interiors/lib/civic-decor.mjs');
+  const { drawChurchDecor } = await import('../interiors/lib/church-decor.mjs');
+  const decor = (id, draw) => {
+    const plan = JSON.parse(fs.readFileSync(path.join(ROOT, 'interiors/landmarks', id + '_1871.plan.json'), 'utf8'));
+    const faces = [];
+    const batch = { poly(cls, level, pts, uv, normal, tag, tint, pattern, finish) {
+      faces.push({ cls, pts, uv, normal, tag, tint, finish });
+    } };
+    for (const r of plan.rooms) draw(batch, plan, r, TAG);
+    return faces;
+  };
+  const court = decor('cook_county_court_house', drawCivicDecor);
+  const soffits = court.filter(f => f.cls === 'grained_wood' && f.normal[1] === -1
+    && Math.max(...f.pts.map(p => p[0])) - Math.min(...f.pts.map(p => p[0])) > 4);
+  assert.equal(soffits.length, 2, 'both tiers above the bench have a visible underside');
+  const fan = court.filter(f => f.tag === TAG.glass);
+  assert.ok(fan.length > 1);
+  for (const f of fan) assert.deepEqual(f.uv, f.pts.map(([x, , z]) => [x, z]), 'one sheet over the whole skylight');
+  for (const finish of [LT.FINISH.metal, LT.FINISH.painted_iron]) {
+    assert.ok(court.some(f => f.cls === 'lime_plaster' && f.finish === finish), 'bronze and iron in the plaster batch');
+  }
+  const wood = decor('chamber_of_commerce', drawCivicDecor).filter(f => f.cls === 'grained_wood');
+  assert.ok(new Set(wood.map(f => f.uv[0].join(','))).size > 1, 'different starts on the walnut scan');
+  for (const id of ['second_presbyterian_church', 'st_michaels_church']) {
+    const faces = decor(id, drawChurchDecor);
+    assert.ok(faces.some(f => f.finish === LT.FINISH.metal), id + ' gilded fittings');
+    const panes = faces.filter(f => Array.isArray(f.tint?.[0]));
+    assert.ok(panes.some(f => f.tint[0].some((c, i) => c !== f.tint[2][i])), id + ' colour varies within a pane');
+    for (const f of panes) {
+      assert.equal(f.finish, LT.FINISH.plain, 'stained panes stay separate from the goblet shader');
+      assert.deepEqual(f.uv.map(p => p[1]), f.pts.map(p => p[1]), 'the scan continues through rows of lead');
+    }
+  }
+});
+
+test('T-4895: uncut stone wraps the bank counter and muslin continues around a store roll', async () => {
+  const { drawCommerceDecor } = await import('../interiors/lib/commerce-decor.mjs');
+  const { BANK_PATTERN, TREMONT_PATTERN, hotelPatterns } = await import('../interiors/lib/hotel-patterns.mjs');
+  const plan = name => JSON.parse(fs.readFileSync(path.join(ROOT, 'interiors/landmarks', name + '_1871.plan.json')));
+  const collect = (p, id) => {
+    const faces = [];
+    drawCommerceDecor({ poly(cls, level, pts, uv, normal, tag, tint, layer, finish, normals) {
+      faces.push({ cls, pts, uv, layer, normals });
+    } }, p, p.rooms.find(r => r.id === id), { trim: 0 });
+    return faces;
+  };
+  const bank = plan('first_national_bank'), stone = hotelPatterns(bank.building, bank);
+  const layer = ({ size, data }, k) => data.subarray(k * size * size * 4, (k + 1) * size * size * 4);
+  assert.equal(stone.depth, 9);
+  assert.notEqual(BANK_PATTERN.counter, stone.marble.layer, 'no floor joints on the counter');
+  assert.deepEqual(layer(stone, BANK_PATTERN.counter), layer(hotelPatterns('tremont_house_1871'), TREMONT_PATTERN.counter));
+  const counter = collect(bank, 'banking_room');
+  const ledge = bank.levels[0].floor_m + bank.counter.h + 0.045;
+  assert.equal(bank.counter.wickets.length, 5);
+  for (const w of bank.counter.wickets) {
+    const blocked = counter.some(f => f.pts.some(([x, y]) => Math.abs(x - w) < 0.2 && y > ledge - 1e-6 && y < ledge + 0.4));
+    assert.ok(!blocked, 'no upright through the teller opening at ' + w);
+  }
+  const slab = counter.filter(f => f.layer === BANK_PATTERN.counter);
+  assert.equal(slab.length, 6);
+  const [top, , ...edges] = slab;
+  for (const edge of edges) for (const i of [2, 3]) {
+    const k = top.pts.findIndex(p => p.every((x, j) => x === edge.pts[i][j]));
+    assert.deepEqual(edge.uv[i], top.uv[k], 'the same vein reaches the edge');
+  }
+  const store = plan('field_leiter'), roll = store.goods.find(g => g.kind === 'rolls');
+  const sides = collect({ ...store, goods: [roll] }, roll.room).filter(f => f.cls === 'textile' && f.normals);
+  assert.ok(sides.length >= 6);
+  for (const k of [0, 1, 2, 4, 5]) {
+    const a = sides[k], b = sides[(k + 1) % 6];
+    assert.deepEqual(a.normals[1], b.normals[0]);
+    assert.ok(a.uv[1].every((v, j) => Math.abs(v - b.uv[0][j]) < 1e-8), 'join hidden underneath');
+  }
+});
+
+test('T-4895: a diagonal timber stays on one board and turned wood wraps across facets', async () => {
+  const { painter } = await import('../interiors/lib/works-decor.mjs');
+  const faces = [];
+  const draw = painter({ poly(cls, level, pts, uv) { faces.push(uv); } }, { level: 0 }, { trim: 9 }, { timber: true });
+  const bar = x => {
+    draw.bar('pine_boards', null, [x, 0, 0], [x, 1, 1], 0.06);
+    return faces.splice(0);
+  };
+  const first = bar(0);
+  assert.equal(first.length, 4);
+  assert.deepEqual(bar(0), first);
+  assert.notDeepEqual(bar(1), first);
+  for (const uv of first) {
+    assert.ok(Math.abs(Math.abs(uv[3][0] - uv[0][0]) - Math.SQRT2) < 1e-6);
+    assert.ok(Math.abs(Math.abs(uv[1][1] - uv[0][1]) - 0.06) < 1e-6);
+    assert.equal(new Set(uv.map(([, v]) => Math.floor(v / M.BOARD_M - M.BOARD_PHASE))).size, 1);
+  }
+  draw.cyl('grained_wood', null, 'y', [0, 0], 0.2, 0, 2, 12);
+  assert.equal(faces.length, 36);
+  for (let i = 3; i < faces.length; i += 3) {
+    const [a, top, base, b, nextTop, nextBase] = faces.slice(i - 3, i + 3);
+    assert.deepEqual([a[1], a[2]], [b[0], b[3]], 'both edges meet at the same grain');
+    assert.deepEqual([top[0], top[2]], [nextTop[0], nextTop[1]], 'one plane across the top');
+    assert.deepEqual([base[0], base[1]], [nextBase[0], nextBase[2]], 'one plane across the bottom');
+  }
+});
+
+test('T-4895: each cottage jamb and head comes from one length of pine', async () => {
+  const { assembleInterior, CASING, TAG } = await import('../interiors/lib/assemble.mjs');
+  const plan = JSON.parse(fs.readFileSync(path.join(ROOT, 'interiors/landmarks/oleary_cottage_1871.plan.json')));
+  const { classes } = assembleInterior({ plan, debug: true });
+  const wood = classes.find(c => c.material === 'pine_boards');
+  const opening = plan.portals.find(p => p.kind === 'doorway' && p.rooms.includes('front_room'));
+  const z = opening.edge[0][1] - CASING.proud_m;
+  const lengths = new Set();
+  let triangles = 0;
+  // Both jambs and the head on the front-room side of the bedroom door.
+  for (let i = 0; i < wood.tags.length; i++) {
+    if (wood.tags[i] !== TAG.trim) continue;
+    const indices = Array.from(wood.index.subarray(i * 3, i * 3 + 3));
+    if (!indices.every(v => Math.abs(wood.position[v * 3 + 2] - z) < 1e-4)) continue;
+    const across = indices.map(v => wood.uv[v * 2 + 1] / M.BOARD_M - M.BOARD_PHASE);
+    assert.equal(new Set(across.map(Math.floor)).size, 1, 'no joint down the middle of a casing');
+    const along = indices.map(v => wood.uv[v * 2]);
+    assert.ok(Math.max(...along) - Math.min(...along) > 0.8, 'grain follows the length');
+    lengths.add(Math.min(...along));
+    triangles++;
+  }
+  assert.equal(triangles, 6);
+  assert.equal(lengths.size, 3, 'each board starts at a different point');
+});

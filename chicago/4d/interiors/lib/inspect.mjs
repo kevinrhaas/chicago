@@ -13,6 +13,8 @@
  * Pure: no THREE, no page. The page (interior-entry.js) hands in the ray in the plan's frame.
  */
 
+import { insideOrOn, onSegment, strictlyInside } from './geometry.mjs';
+
 export const GRADES = ['attested', 'inferred', 'reconstructed'];
 /** A carpet, a mat or a paper is picked as at least this thick (m). */
 export const FLAT_M = 0.04;
@@ -140,6 +142,51 @@ export function pickPacked(pack, o, d, { far = Infinity, rooms = null } = {}) {
     if (t !== null && t < bestT) { bestT = t; best = i; }
   }
   return best >= 0 ? { i: best, t: bestT } : null;
+}
+
+/**
+ * T-4895. Seeing a doorway brings the adjoining room into the draw, even when
+ * the visitor points at the wall beside it. Check just the winning segment
+ * against the visible cells' walls and floors. Use the actual sill, head and jambs,
+ * without the extra clearance cells.mjs gives a moving eye. Multi-part plans
+ * don't yet have all their cells in a common frame.
+ */
+export function blocksInspection(plan, graph, rooms, o, d, far, shut) {
+  if (!graph || graph.whole) return false;
+  const floors = plan?.year === 1871 && plan.kit === 'landmark' && Math.abs(d[1]) > 1e-10;
+  for (const i of rooms) {
+    const { polygon, y0, y1, level } = graph.rooms[i];
+    // As in assemble.mjs, a floor covers only its own room, minus the wells
+    // of flights arriving in it. Don't extend a storey across an open hall,
+    // project it over a sunken floor or cut through the foot of a flight.
+    if (floors && level > 0 && y0 === plan.levels[level].floor_m) {
+      const t = (y0 - o[1]) / d[1];
+      if (t > 0 && t < far - 1e-5) {   // allow contact with a fitting's packed Float32 box
+        const p = [o[0] + t * d[0], o[2] + t * d[2]];
+        if (strictlyInside(p, polygon) && !graph.adj[i].some(l =>
+          l.kind === 'flight' && graph.rooms[l.to].level < level && insideOrOn(p, l.polygon))) return true;
+      }
+    }
+    for (let k = 0; k < polygon.length; k++) {
+      const a = polygon[k], b = polygon[(k + 1) % polygon.length];
+      const dx = b[0] - a[0], dz = b[1] - a[1];
+      const det = d[0] * dz - d[2] * dx;
+      if (Math.abs(det) < 1e-10) continue;
+      // o + t*d meets a + u*(b-a) in plan.
+      const x = a[0] - o[0], z = a[1] - o[2];
+      const t = (x * dz - z * dx) / det;
+      if (t <= 0 || t >= far) continue;
+      const u = (x * d[2] - z * d[0]) / det;
+      if (u < 0 || u > 1) continue;
+      const y = o[1] + t * d[1];
+      if (y < y0 || y > y1) continue;
+      const point = [o[0] + t * d[0], o[2] + t * d[2]];
+      const passes = l => l.edge && l.kind !== 'stair_well' && y >= l.heights[0] && y <= l.heights[1]
+        && onSegment(point, ...l.edge) && !shut?.(l.portal);
+      if (!graph.adj[i].some(passes) && !graph.outside.some(l => l.to === i && passes(l))) return true;
+    }
+  }
+  return false;
 }
 
 function roomWords(plan, roomId) {
