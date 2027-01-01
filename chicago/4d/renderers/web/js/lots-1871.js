@@ -860,7 +860,15 @@ function itemModels(round = ROUND.fine) {
   p.box(0, 2.5, -1.435, .7, .5, .03, COL.hay); m[K.cowshed] = p.geometry();
   // Pig pen: a low board pen and a lean-to.
   { const q = new Parts(); q.box(0, .45, -1.15, 3.0, .9, .05, COL.boardDark).box(-1.48, .45, 0, .05, .9, 2.3, COL.boardDark).box(1.48, .45, 0, .05, .9, 2.3, COL.boardDark);
-    q.box(1.0, .6, .4, 1.0, 1.2, 1.4, COL.boardDark); q.box(1.0, 1.25, .4, 1.15, .05, 1.55, COL.roof, { rx: -.2 }); q.box(-.6, .15, -.6, .9, .25, .3, COL.boardDark);
+    // T-4946. Match the wall tops to the underside of the tilted roof slab.
+    const slope = .2, mid = 1.25 - .025 / Math.cos(slope), rise = .7 * Math.tan(slope);
+    const low = mid - rise, high = mid + rise;
+    yardWall(q, [.5, -.3], [1.5, -.3], low, low, COL.boardDark);
+    yardWall(q, [1.5, -.3], [1.5, 1.1], low, high, COL.boardDark);
+    yardWall(q, [1.5, 1.1], [.5, 1.1], high, high, COL.boardDark);
+    yardWall(q, [.5, 1.1], [.5, -.3], high, low, COL.boardDark);
+    q.box(1, 1.25, .4, 1.15, .05, 1.55, COL.roof, { rx: -slope });
+    q.box(-.6, .125, -.6, .9, .25, .3, COL.boardDark);
     m[K.pigpen] = q.geometry(); }
   // Pump: a wooden pump stock on a plank platform, iron spout and handle. The stock is a bored
   // log and the spout a pipe: round on Full and Balanced (the sweep's second round, 2026-12-24).

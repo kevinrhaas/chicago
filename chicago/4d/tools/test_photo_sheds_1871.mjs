@@ -12,7 +12,7 @@ const ctx = new Proxy({}, { get: () => () => ctx });
 globalThis.document = {createElement: () => ({getContext: () => ctx})};
 const {createLots1871, REACH} = await import('../renderers/web/js/lots-1871.js');
 const T = await import('three');
-const codes = [1, 2, 3, 5, 6, 20, 21, 22, 23];
+const codes = [1, 2, 3, 5, 6, 7, 20, 21, 22, 23];
 const row = ['test', 0, 0, 0, 2, 0, 0, 1000, [], codes.flatMap(k => [k, 0, 0, 0, 0]), []];
 const close = (actual, expected, message) => assert.ok(Math.abs(actual - expected) < .001,
   message + ' (' + actual + ' versus ' + expected + ')');
@@ -53,6 +53,19 @@ for (const detail of Object.keys(REACH)) {
       assert.ok(!hit(code,[w*.36,h+rise*.7,sign*5],[0,0,-sign]), 'nothing pokes through the roof');
     }
   }
+  // T-4946. Sample the lean-to just below the roof and down onto its top.
+  for (const z of [-.29,.4,1.09]) {
+    const center = 1.25 + Math.tan(.2) * (z - .4), half = .025 / Math.cos(.2);
+    for (const sign of [-1,1])
+      close(hit(7,[1 + sign,center - half - .001,z],[-sign,0,0])?.x,1 + sign*.5,'shelter side meets roof');
+    close(hit(7,[1,2,z],[0,-1,0]).y,center + half,'no wall through shelter roof');
+  }
+  for (const sign of [-1,1]) {
+    const y = 1.25 + sign * .7 * Math.tan(.2) - .025 / Math.cos(.2);
+    close(hit(7,[1,y - .001,.4 + sign*.702],[0,0,-sign])?.z,.4 + sign*.7,'shelter end meets roof');
+  }
+  close(hit(7,[-.6,-1,-.6],[0,1,0]).y,0,'trough stands on ground');
+  close(hit(7,[0,.4,2],[0,0,-1])?.z,-1.125,'open rear to front board');
   // T-4945. Probe the gap between the bench seat and the old floating back.
   const bench = item(20).geometry.boundingBox;
   close(bench.min.x,-.7,'bench left edge');
