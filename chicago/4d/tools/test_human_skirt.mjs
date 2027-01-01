@@ -639,6 +639,41 @@ for (const [asset] of HANGING) {
   console.log('T-4543: turning hem lag, metres', left, right);
 }
 
+// T-4862. Isolate a sudden halt from leg motion. Read the actual skinned
+// front edge 300 ms later, then let the garment settle under its own weight.
+{
+  async function brake(intervals) {
+    const r = await rig('reynolds_mary_1904_maid', 1, 'idle', 0);
+    const skirt = skirtMeshes(r.scene).skirt, rest = restOf(r, skirt);
+    const sk = createHumanSkirt({ scene: r.scene });
+    const start = frontHem(r, skirt, rest);
+    r.root.position.z = 0;
+    sk.apply(intervals[0] / 120, { state: 'walking' });
+    r.root.updateMatrixWorld(true);
+    let ticks = 0, frame = 0;
+    const advance = end => {
+      while (ticks < end) {
+        const step = Math.min(intervals[frame++ % intervals.length], end - ticks);
+        ticks += step;
+        r.root.position.z = 1.2 * Math.min(ticks / 120, 1);
+        sk.apply(step / 120, { state: ticks <= 120 ? 'walking' : 'standing' });
+        r.root.updateMatrixWorld(true);
+      }
+    };
+    advance(120); // stop at exactly one second, on a frame boundary
+    advance(156);
+    const swing = frontHem(r, skirt, rest) - start;
+    advance(516);
+    assert(Math.abs(frontHem(r, skirt, rest) - start) < 0.001, 'the hem settles after braking');
+    sk.dispose();
+    return swing;
+  }
+  const slow = await brake([4]), fast = await brake([1]), uneven = await brake([1, 4]);
+  console.log('T-4862: front hem travel after a halt at 30 Hz, 120 Hz and alternating rates (m)', slow, fast, uneven);
+  assert(slow > 0.02 && slow < 0.05 && Math.abs(slow - fast) < 0.001, 'the same stop gives the same bounded forward swing');
+  assert(Math.abs(uneven - fast) < 0.001, 'a longer frame finishes only the remaining braking impulse');
+}
+
 // T-4367. Equal acceleration on steady and uneven frames should produce
 // the same sway. Both paths use the same 120 Hz pendulum substeps.
 {
