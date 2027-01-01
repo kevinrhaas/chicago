@@ -8025,6 +8025,14 @@ step "the 1904 roadways are ground decals drawn in their stacking order, fades o
   node tools/test_street_paving_order.mjs
 selftest "the 1904 paving-order check fires with the roadways' depthWrite or draw order taken out (T-3389)" \
   node tools/test_street_paving_order.mjs --self-test
+step "Early cart grooves and wheel marks respect the trodden strips and leave other ground clear (T-4848)" \
+  node tools/test_early_ground_wear.mjs
+step "The 1871 Nicholson blocks carry worn grain and the newer Samuels blocks keep their edges (T-4849)" \
+  node tools/test_street_wear_1871.mjs
+step "Wheel wear follows the 1904 carriageways through the bend on Calumet without moving the roadway (T-4850)" \
+  node tools/test_carriageway_wear_1904.mjs
+step "The 1893 Midway shows scuffed stone and 1933 cement walks show one set of joints (T-4851)" \
+  node tools/test_exposition_ground_wear.mjs
 
 # T-4179. The critic, 2026-12-12: 1871's fronts "freshly painted with no soot", its paving "too clean".
 step "1871's walls take coal soot by district and in the street's band, its streets mud and dung (T-4179)" \

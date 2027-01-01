@@ -24877,6 +24877,10 @@
           "text": "The exposed profile of a curb, the rounding at its edge and the shading of the face are interpretations of how the walk meets the roadway. The alignment follows the existing street grid."
         },
         {
+          "label": "Wheel wear",
+          "text": "The spacing, meander and strength of wheel marks are estimates. Traffic polishes the sheet asphalt and displaces loose material on the macadam. The marks follow the drawn carriageways. The records identify the paving and some repairs, but do not locate individual ruts."
+        },
+        {
           "label": "How to resolve",
           "text": "a special-assessment ordinance for sidewalks or curbing on these streets 1880–1904 read in full (the Council prints only titles), the Board of Local Improvements' own ordinance files, a dated photograph before 1905, or Glessner House's records of its frontage."
         },
@@ -27550,6 +27554,10 @@
         {
           "label": "Omission",
           "text": "The roadway still lies on the heightfield. It is not graded below an entrance-level walk shelf, and the walker, doorsteps and crossings stand where they stood. That is later work. The flora's clearance of the travelled way (`blocksGrowth`) still reads the recorded track, so grass blades can stand on the shoulders' dirt, and the generators that keep fences, trees and goods out of the street read the track too. Nothing they placed moved."
+        },
+        {
+          "label": "Wheel marks",
+          "text": "The positions and depths of individual wheel cuts and the loose soil on their shoulders are inferred from the existing pattern of use. They change the light on the packed earth without changing the walking surface."
         },
         {
           "label": "Would replace",
@@ -70656,6 +70664,10 @@
           "text": "a survey or sketch of the 1812 ground that shows a path (the 1821 and 1830 surveys are the nearest), or a recollection that places one. The eighteenth yard is Lee's Place's stack yard, round the four haystacks: Wau-Bun puts the cattle \"standing among the haystacks\" and foddered there, so the ground round their feet is grazed and trodden rather than standing prairie; its extent (the stacks' squares grown 3 m) is ours, like the others'. Later work (2026-11-07, the owner: \"minimize or eliminate the grass in the worn paths and areas\") takes the standing grass off the worn ground harder than the earth shows: inside a yard and on a trail's core about 96 in 100 plants go whatever the wear, and round each yard the grass thins out over 1.8 times its earth's feather, never nearer than a fifth of that band to the yard, before it frays back to prairie. That share, that reach and that floor are ours. Later work (2026-11-08, the owner: *\"The camps are also missing natural worn paths to each other and the river and maybe even to the fort or factor house\"*) adds the camp's own paths to the same file and rule: the Potawatomi grounds joined by their minimum spanning tree plus every link under 75 m it left out; from each ground within 170 m of open water a path to the bank, nearest first, a later one ending where it meets one already worn and sharing a landing within 70 m (Wau-Bun ch. XIX: water dipped \"from a stream that flowed near\"); and from the ground nearest the factory a path toward the agent's door that ends where it meets the south-bank path. A new route walks an already-worn line at 0.4 of the cost of grass and stops where it reaches it. Every one of those numbers, every line, its width (0.8-1.1 m) and its wear (0.4-0.65) is ours; that a gathering of some seven hundred people camped for days a few dozen metres apart wore such lines is our reading."
         },
         {
+          "label": "Earth wear",
+          "text": "The depths of single treads and paired cart grooves, the raised soil beside them and the amount of compression are estimated. Only the shading changes. The route, width and ground height stay as laid out."
+        },
+        {
           "label": "Recorded",
           "text": "2026-11-03 (T-3339); the stack yard 2026-11-06 (T-3401); the grass 2026-11-07 (T-3457); the camp paths 2026-11-08 (T-3512)."
         }
@@ -84257,6 +84269,10 @@
         {
           "label": "What is reconstructed",
           "text": "every tile is still painted in the browser and copied from no picture. The worn block's colour (a warm brown, the photographs being monochrome), the rings' spacing and the joints' darkness are chosen so the block reads as wood beside the boulder pavement; the Samuels blocks' tone (the report does not say what colour the ironizing left the wood: they are drawn as a season-old pine, more even than the worn block), the buff of the Joliet gravel joints (the limestone of the flags), their square arrises, and the street grime laid over them at about half the worn block's strength (a year of traffic, not nine). Only the Lake Street stretch is laid with them; the report's five other Samuels streets lie far south of every stop and keep the common block. The yard ground's extents are boxes: the South Division from the South Branch to Michigan Avenue and from the main river to Van Buren Street (Parmelee's stables and the Van Buren bridge inside it); the North Division's river blocks from Wells Street past State Street to above Kinzie Street, kept clear of the river and its bend; and the West Division round the O'Leary place and St. Paul's. Lawn keeps where a lawn is known or likely: the Court House square inside its walks, Washington Square before the Ogden house, the old cemetery, and the pumping works' ground by the Water Tower, where no picture showing that ground in 1871 has been read."
+        },
+        {
+          "label": "Worn wood",
+          "text": "The chipped shoulders, splits, colour of the end grain and grit caught in the joints are estimates for the worn Nicholson paving. The newer Samuels blocks retain their original edges."
         },
         {
           "label": "How to resolve",
@@ -106480,7 +106496,7 @@
       "fields": [
         {
           "label": "Decision",
-          "text": "Amends “The grain of 1933's ground, streets and vehicles”. (1) The long cracks that wandered across every cement and asphalt surface are removed. **Cement** (the fair's courts, terraces, promenades and Midway, the city's walks and aprons, the Grant Park walks) shows tooled joints every 2 m one way and 4 m the other, the module of the walks' existing relief map, with each flag a slightly different tone; cut-in repair patches no longer appear in cement. **Asphalt** keeps repairs and, in some stretches only, short straight hairlines of block cracking about 3.4 m apart. (2) **The Illinois Central bed** between the cinder fills is crushed stone, 25 to 60 mm, drawn stone by stone from one seeded roll, darker with oil between the rails and rusty beside them, with each tie its own tone, a tie plate under each rail and a split end here and there. It replaces a short repeating pattern."
+          "text": "Amends “The grain of 1933's ground, streets and vehicles”. (1) The long cracks that wandered across every cement and asphalt surface are removed. **Cement** on the fair walks follows the existing paving axes, with 2 m squares on the courts and staggered 1 m squares on the terraces. Other cement surfaces keep the 2 m by 4 m joints. Each flag varies slightly in tone. A walk shows just its own joints. **Asphalt** keeps repairs and, in some stretches only, short straight hairlines of block cracking about 3.4 m apart. (2) **The Illinois Central bed** between the cinder fills is crushed stone, 25 to 60 mm, drawn stone by stone from one seeded roll, darker with oil between the rails and rusty beside them, with each tie its own tone, a tie plate under each rail and a split end here and there. It replaces a short repeating pattern."
         },
         {
           "label": "Evidence",
@@ -106488,7 +106504,7 @@
         },
         {
           "label": "What is reconstructed",
-          "text": "The joint module and its registration to the map's axes rather than to each walk; the flags' change of tone; where asphalt has cracked; the ballast's stone size, colour, oil and rust; the tie plates and split ends."
+          "text": "The joint spacing and direction, width of the edging tool, rounded shoulders, dust and changes of tone on the flags are estimates. The same goes for the locations of asphalt cracks, the size and colour of the ballast, its oil and rust marks, and the tie plates and split ends."
         },
         {
           "label": "How to resolve",
@@ -112289,6 +112305,10 @@
         {
           "label": "What is reconstructed",
           "text": "The stone sizes and tones; that wear shows as darker, smoother drifts; where the drifts lie and how dark they are; that the Midway's roadway was rolled stone like the promenades (the Plaisance was a park drive before the fair; its fair-time surface is not recorded here)."
+        },
+        {
+          "label": "Wear on the Midway",
+          "text": "The slopes of the stone chips, the sweeps of worn dust and the occasional heel and forefoot scuffs are estimates of passing traffic. No particular footprint was recorded."
         },
         {
           "label": "How to resolve",
