@@ -164,7 +164,7 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
   let clock = 0, next = 0, el = null, routed = null, speaking = null, said = 0, last = null, talk = null;
   let telling = null;             // a story or an answer being told to the visitor: { c, clips, texts, i, wait }
   let hushed = 0;                 // counts stop()s, so a telling still loading when its card closed is not begun
-  let request = null, packLoad = null, primed = null;
+  let request = null, packLoad = null, primed = null, priming = null, stream = null;
   const readers = new WeakMap(); // an installed voice already heard from a particular actor
 
   function load() {
@@ -234,13 +234,18 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
     if (!interactive || !globalThis.navigator?.userActivation?.isActive || speaking) return;
     let url;
     try {
-      if (!route() || primed === el) return;
+      if (!route() || primed === el || priming === el) return;
       const a = el;
       a.src = url = URL.createObjectURL(new Blob([silentWav()], { type: 'audio/wav' }));
-      Promise.resolve(a.play()).then(() => {
+      const started = a.play();
+      priming = a;
+      Promise.resolve(started).then(() => {
         if (el === a) primed = a;
         if (a.src === url) a.pause();
-      }, () => {}).finally(() => URL.revokeObjectURL(url));
+      }, () => {}).finally(() => {
+        if (priming === a) priming = null;
+        URL.revokeObjectURL(url);
+      });
     } catch { if (url) URL.revokeObjectURL(url); }
   }
   // Where a voice comes from: the speaker's head in the scene (three's world: x east, y up, z south).
@@ -259,7 +264,7 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
   function spokenGain(d, level, through) {
     // Keep a direct answer intelligible at the edge of the interaction radius.
     // Ambient talk falls away fully.
-    const floor = interactive && request?.kind === 'tell' ? .42 * level : 0;
+    const floor = interactive && (request?.kind === 'tell' || stream) ? .42 * level : 0;
     return Math.max(gainAt(d, level), floor) * (through?.gain ?? 1);
   }
   function place(actor, level, onset = false) {
@@ -321,6 +326,7 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
   }
   function stop(reason = 'stopped') {
     hushed++;
+    stream?.cancel();
     telling = null;
     if (speaking?.utterance) {
       const synth = speaking.synth;
@@ -347,7 +353,7 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
   }
   function playClip(c, clip, line, kind, level) {
     const out = speech(); if (!out?.audible || !route()) return false;
-    if (!clip) return false;
+    if (!clip || stream) return false;
     const a = element();
     if (speaking) { try { a.pause(); } catch {} hush(); speaking = null; }
     const synthetic = clip.source === 'pack' || clip.source === 'synthesis';
@@ -394,7 +400,7 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
   function available(r) {
     const actor = r.actor;
     return request === r && !!actor && !actor.disposed && !actor.indoors && !busy(r.kind)
-      && !!speech()?.audible && !globalThis.document?.hidden;
+      && !!speech()?.audible && !globalThis.document?.hidden && (!r.neural || r.voices.naturalVoiceEnabled());
   }
   function startLine(own, source, seconds) {
     if (!request || !telling || speaking !== own || own.started != null) return;
@@ -420,12 +426,16 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
     const r = request;
     const { source } = own.clip;
     const i = telling.i;
-    if (source === 'pack' || source === 'synthesis') {
-      const reader = await r.voices.deviceReader(r.casting, r.controller.signal);
+    // A failed natural voice ends this reading. Never change the speaker.
+    if (source === 'synthesis') { finish(false); return; }
+    if (source === 'pack') {
+      // A failed pack download can still use an opted-in renderer.
+      const replacement = await r.voices.fillVoice({ casting: r.casting, text: telling.texts[i],
+        synthesize, signal: r.controller.signal });
       if (request !== r || speaking !== own) return;
-      if (!reader) { finish(false); return; }
+      if (!replacement) { finish(false); return; }
       own.clip.release?.();
-      telling.clips[i] = { source: 'device', reader };
+      telling.clips[i] = replacement;
     } else if (!synthesize && i === 0 && telling.texts.length > 1) {
       // The recording host failed before the first word. Recast the whole
       // reply once, excluding the failed file from the last-resort clips.
@@ -442,10 +452,12 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
     hush(); speaking = null;
   }
   function readDevice(t, line, reader) {
+    // Only the legacy, noninteractive 1904 card reader can reach the OS.
+    if (interactive) return false;
     const r = request, { casting, voices } = r, synth = globalThis.speechSynthesis;
     if (!synth || synth.speaking || synth.pending) return false;
     const mouth = voices.deviceMouth(line.text, casting.rate);
-    const pieces = interactive ? voices.speechPieces(line.text) : [line.text];
+    const pieces = [line.text];
     const own = speaking = { ...t.c, line, kind: r.kind, mouth, synth, queued: clock };
     let offset = 0;
     function nextPiece() {
@@ -456,11 +468,9 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
       try {
         const u = own.utterance = new SpeechSynthesisUtterance(text);
         u.voice = reader; u.lang = reader.lang; u.pitch = casting.pitch; u.rate = casting.rate;
-        // Native speech bypasses the Web Audio bus. Re-sample the same
-        // distance and wall attenuation at the beginning of each utterance.
+        // The legacy card reader bypasses the Web Audio bus.
         const level = STREET.greet_level * casting.gain;
-        const gain = interactive ? spokenGain(distanceTo(t.c.actor), level, wallsHeard(walls, headOf(t.c.actor))) : level;
-        u.volume = Math.min(1, Math.max(0, (speech().volume ?? 1) * gain));
+        u.volume = Math.min(1, Math.max(0, (speech().volume ?? 1) * level));
         const current = () => speaking === own && own.utterance === u;
         u.onstart = () => {
           if (!current()) return;
@@ -507,17 +517,13 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
     if (pack === null && packLoad === attempt) packLoad = null;
     return pack;
   }
-  // In a static walk, plan the whole reply before the first word. Prefer
-  // a single performance over alternating partial recordings and a reader.
-  // A live local renderer can extend its own pack one paragraph ahead.
+  // In a static walk prefer a complete pack performance, then the available
+  // recordings. A live renderer can extend its pack one paragraph ahead.
   async function staticReply(r, words, partial) {
     const pack = await loadPack();
     if (!available(r)) return null;
     const local = words.map(text => r.voices.packClip(pack, voicePack, text, r.casting));
     if (local.every(Boolean)) return local;
-    const reader = await r.voices.deviceReader(r.casting, r.controller.signal);
-    if (reader) return words.map(() => ({ source: 'device', reader }));
-    // Keep all available recorded lines on devices without a local reader.
     return partial.map((clip, i) => clip ?? local[i]);
   }
   function prepareLine(t, i) {
@@ -525,18 +531,19 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
     t.pending.add(i);
     const r = request;
     const ready = async () => {
-      const pack = await loadPack();
+      const pack = r.neural ? null : await loadPack();
       if (request !== r) return null;
       // Check the full performance before cutting a long answer to fit the
       // optional reader. Keep the card's paragraph numbers after splitting.
       const recorded = r.voices.packClip(pack, voicePack, t.texts[i], r.casting);
       if (recorded) return recorded;
-      const pieces = synthesize && r.voices.speechPieces(t.texts[i]);
+      const pieces = (synthesize || r.neural) && r.voices.speechPieces(t.texts[i], r.neural);
       if (pieces?.length > 1) {
         t.texts.splice(i, 1, ...pieces);
         t.clips.splice(i, 1, ...pieces.map(() => undefined));
         t.paragraph.splice(i, 1, ...pieces.map(() => t.paragraph[i]));
       }
+      if (r.neural) return r.voices.naturalClip(r.casting, t.texts[i], r.controller.signal);
       return r.voices.fillVoice({ casting: r.casting, text: t.texts[i], pack: pieces?.length > 1 ? pack : null,
         packUrl: voicePack, synthesize, signal: r.controller.signal });
     };
@@ -563,10 +570,15 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
     globalThis.document?.addEventListener('visibilitychange', hideReader);
     try {
       // A runtime-only import keeps the offline narration builder independent of devices.
-      const [voices] = await Promise.all([import('./encounter-voices.js'), bounded(load())]);
-      if (!available(r)) return decline();
-      const who = personVoice(roster, personId) ?? ownGreeter(roster, personId);
+      const voices = await import('./encounter-voices.js');
       r.voices = voices;
+      const direct = interactive && r.kind === 'tell' && options.conversation === true;
+      // Talk uses one cast from the very first reply. Other cards retain
+      // their authored narration, which may use a different performer.
+      r.neural = direct && voices.naturalVoiceEnabled();
+      if (!direct) await bounded(load());
+      if (!available(r)) return decline();
+      const who = direct ? null : personVoice(roster, personId) ?? ownGreeter(roster, personId);
       r.casting = voices.encounterVoice(personId, { ...options, actor, voice: who?.voice });
       const previous = readers.get(actor);
       if (previous?.personId === personId && previous?.profile === r.casting.profile) r.casting.reader = previous.reader;
@@ -574,13 +586,13 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
       // an adult greeting, answer or tale in a toddler's mouth.
       if (r.casting.toddler && !(interactive && options.child && words.every(w => w.length <= 48))) return decline();
       const echo = String(options.lead ?? '').trim();
-      const keys = await Promise.all(words.map(w => textKey(w, subtle)));
+      const keys = direct ? [] : await Promise.all(words.map(w => textKey(w, subtle)));
       if (!available(r)) return decline();
-      const speakers = speakersOf(doc, personId);
+      const speakers = direct ? [] : speakersOf(doc, personId);
       // Some 1835 boys have a townsman's questions but no street voice.
       // Only borrow the shared boy's exact answer or its follow-up, never
       // a greeting, another resident's personal recording or an adult take.
-      if (interactive && r.kind === 'tell' && String(scene) === '1835' && !who && !speakers.length
+      if (!direct && interactive && r.kind === 'tell' && String(scene) === '1835' && !who && !speakers.length
         && options.child && options.age >= 5 && options.age < 16 && !options.toddler
         && r.casting.profile === 'c2' && r.casting.delivery === 'talk' && r.casting.emotion === 'concentration'
         && words.length === 1 && !echo) {
@@ -594,7 +606,15 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
       const takes = speakers.map(s => keys.map(key => clipAt(sayKey(key, s))));
       const whole = takes.findIndex(row => row.every(Boolean));
       let clips;
-      if (whole >= 0) {
+      if (direct) {
+        clips = words.map(() => undefined);
+        if (!r.neural && !synthesize) {
+          // In recordings-only mode avoid a sentence that ends abruptly
+          // when a later paragraph would need a different voice.
+          clips = await staticReply(r, words, clips);
+          if (!clips?.every(Boolean)) return decline();
+        }
+      } else if (whole >= 0) {
         clips = takes[whole];
         const lead = echo && clipAt(sayKey(await textKey(echo, subtle), speakers[whole]));
         if (lead) { clips.unshift(lead); words.unshift(echo); }
@@ -675,6 +695,25 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
 
   return {
     load,
+    // Run within the tap, before an asynchronous model or cache lookup.
+    primeReply() { if (!stream && !request && !speaking && !busy('tell') && speech()?.audible) prime(); },
+    // Lend Free chat the element unlocked by the original tap, with the same
+    // position, wall filtering and narration bus as a written answer. A new
+    // request reclaims it synchronously, before assigning another source.
+    replyOutput(actor, cancel) {
+      if (!interactive || stream || speaking || request || busy('tell') || !speech()?.audible || !route()) return null;
+      const output = stream = {
+        media: el,
+        cancel,
+        place(gain, onset = false) {
+          if (stream !== output || busy('tell') || routed?.ctx !== speech()?.ctx || !speech()?.audible) return false;
+          place(actor, STREET.greet_level * gain, onset);
+          return true;
+        },
+        release() { if (stream === output) stream = null; },
+      };
+      return output;
+    },
     get state() {
       return { loaded: !!doc, failed, speaking: speaking ? { person: speaking.id, line: speaking.line.id } : null, said, last,
         talk: talk ? { chat: talk.chat, id: talk.talk.id, turn: talk.turn, of: talk.talk.turns.length } : null,
@@ -703,6 +742,7 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
     },
     update(dt = 0) {
       clock += dt;
+      if (stream) return;
       if (request) {
         if (!available(request)) { stop(); return; }
         if (!telling) return;
@@ -741,8 +781,12 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
         if (clip === undefined) return;   // next paragraph is still being rendered
         if (!clip) { stop('unavailable'); return; }
         const line = { id: `tell:${i}`, text: t.texts[i] };
+        // Acted whispers already have a quieter performance. Applying
+        // synthetic whisper gain again buried the clue in the street mix.
+        const whispered = interactive && request.kind === 'tell' && clip.source === 'pack'
+          && request.casting.delivery === 'whisper';
         const started = clip.reader ? readDevice(t, line, clip.reader)
-          : playClip(t.c, clip, line, request.kind, STREET.greet_level * request.casting.gain);
+          : playClip(t.c, clip, line, request.kind, STREET.greet_level * (whispered ? 1 : request.casting.gain));
         if (!started) stop('error');
         return;
       }

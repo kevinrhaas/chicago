@@ -1,22 +1,33 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """T-4836. Test the rehearsal protocol without downloading weights or opening sockets."""
+from collections import Counter
+from itertools import permutations
 import io
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import wave
 
+from encounter_audio import _LIBRITTS_CAST, _spoken
 from encounter_bank import build_bank, load_bank
-from encounter_server import Studio, UNKNOWN, direct, load_cast, reviewed_clips
+from encounter_server import SPEECH, Studio, UNKNOWN, direct, load_cast, mood, reviewed_clips
 
 cast = load_cast()
-assert len(cast) == 13 and len({p['scene'] for p in cast}) == 7
+assert Counter(p['scene'] for p in cast) == {
+    '1812': 8, '1835': 9, '1871': 8, '1893': 6, '1893_downtown': 5, '1904': 9, '1933': 7}
+assert len(_LIBRITTS_CAST) == len(cast) == len(set(_LIBRITTS_CAST.values()))
+for p in cast:
+    assert 0 <= _LIBRITTS_CAST[p['scene'] + ':' + p['id']] < 904
+assert _spoken('John S. C. Hogan.') == 'John S C Hogan.'
+assert _spoken('Harriet A. Towner.') == 'Harriet Eigh Towner.'
+assert _spoken('I was born on 1 January 1848.') == 'I was born on January 1st, 18 48.'
+assert _spoken('I was born on 13 May 1790.') == 'I was born on May 13th, 17 90.'
 attempts = []
 speech = []
 
 
-def fake_model(person, question, previous):
-    attempts.append((person['id'],previous))
+def fake_model(choices, question, previous):
+    attempts.append((choices, previous))
     # Even a wrong or hostile director can't invent a sentence or award an item.
     return {'topic':'family','style':'informal','line':'A secret from 2027','action':'give'}
 
@@ -43,7 +54,7 @@ for person in cast:
         assert packets[0]['topic'] == reply['topic'], (person['id'],reply,packets)
         assert '2027' not in json.dumps(packets) and 'action' not in packets[0]
         n += 1
-assert not speech and not attempts  # every reviewed prompt has one clear answer
+assert n == 133 and not speech and not attempts  # every reviewed prompt has one clear answer
 john = next(p for p in cast if p['id']=='glessner_john_j')
 frances = next(p for p in cast if p['id']=='glessner_frances_m')
 wheel = next(p for p in cast if p['role'] and 'ferris' in p['id'])
@@ -55,7 +66,12 @@ assert len(attempts) == before
 assert 'farm machinery' in turn(john,'What line of business are you in?')[0]['text']
 both = turn(john,'What is your name and what is your profession?')[0]['text']
 assert 'Glessner' in both and 'farm machinery' in both and '2027' not in both
-assert len(attempts) == before + 1  # a real choice still goes to the director
+assert len(attempts) == before
+for p in cast:
+    assert p.get('alsoOn', []) == (['1893-07-08'] if p['scene'] == '1893' else [])
+    for day in p.get('alsoOn', []):
+        assert turn(p, p['replies'][0]['question'], date=day)[0]['text'] == p['replies'][0]['text']
+        assert p['date'] == '1893-07-01'
 assert 'farm machinery' in turn(john,'Come again?',previous='work')[0]['text']
 assert turn(frances,'Come again?',previous='work')[0]['text'] == UNKNOWN
 assert len(turn(frances,'Who did you marry?',audio=True)) == 3  # John J. Glessner is one sentence
@@ -101,6 +117,14 @@ cases = [
     (passenger, '', 'How much for the cable car?', 'unknown'),
     (passenger, 'cable', 'What’s the fare?', 'unknown'),
     (passenger, 'cable', 'How much is the elevated train?', 'congress'),
+    (people['fair1893-cider-press'], 'balloon', 'What else?', 'kilauea'),
+    (people['fair1893-cider-press'], 'kilauea', 'How much?', 'kilauea'),
+    (people['fair1893-cider-press'], '', 'How much is a balloon ride?', 'unknown'),
+    (people['fair1933-post_north_entrance_booths_cash_1'], '', 'What does the bus cost?', 'bus-line'),
+    (people['fair1933-fair_stand_1277'], 'alligators', 'Go on', 'florida-show'),
+    (people['seated_passenger_f'], '', 'How much is bread?', 'unknown'),
+    (people['seated_passenger_m'], '', 'How much does the elevated cost?', 'congress'),
+    (john, '', 'What is your name and where will you be in 2027?', 'unknown'),
     (wheel, 'libbey', 'How much?', 'libbey'),
     (wheel, 'ferris', 'How much?', 'unknown'),
     (wheel, 'ferris', 'How many?', 'ferris'),
@@ -119,6 +143,17 @@ def offline(*args):
 compound = direct(frances, 'Where were you born and who did you marry?', '', offline)
 assert compound['topics'] == ['origin', 'family']
 assert 'Ohio' in compound['text'] and 'Glessner' in compound['text']
+
+
+# A request with competing matches still needs disambiguation. A hostile
+# or offline director cannot introduce a different subject or new words.
+ambiguous = 'What does the newspaper say about your sign?'
+first = turn(lawyer, ambiguous)[0]
+assert len(attempts) == before + 1 and attempts[-1] == ([('sign',), ('notice',)], '')
+assert first['topics'] == ['sign'] and '2027' not in first['text']
+assert direct(lawyer, ambiguous, '', offline)['topics'] == ['sign']
+assert direct(lawyer, ambiguous, '', lambda choices, *_: choices[-1])['topics'] == ['notice']
+before = len(attempts)
 
 
 # Build and reopen across sessions, with a tiny stand-in for Piper.
@@ -154,6 +189,26 @@ with TemporaryDirectory() as scratch:
             packets = turn(person, reply['question'], audio=True)
             assert packets[-1]['prepared']
             assert ' '.join(p['text'] for p in packets[1:-1]) == reply['text']
+    pairs = 0
+    for person in cast:
+        for a, b in permutations(person['replies'], 2):
+            prompt = a['question'] + ' ' + b['question']
+            packets = turn(person, prompt, audio=True)
+            assert packets[0]['topics'] == [a['topic'], b['topic']], (person['id'], prompt, packets[0])
+            assert packets[0]['text'] == a['text'] + ' ' + b['text'] and packets[-1]['prepared']
+            assert packets[1]['emotion'] == mood(a['topic']) and packets[-2]['emotion'] == mood(b['topic'])
+            pairs += 1
+    for person, prompt, topics in [
+        (people['hogan_john_s_c'], 'What is your name and your profession?', ['name', 'work']),
+        (frances, 'Where were you born and who did you marry?', ['origin', 'family']),
+        (frances, 'Who did you marry and where were you born?', ['family', 'origin']),
+        (frances, 'When were you born, and where?', ['birth', 'origin']),
+        (people['hogan_john_s_c'], 'What is your name, what do you do?', ['name', 'work']),
+        (frances, 'When and where were you born?', ['birth', 'origin']),
+        (frances, 'Where were you born? Also, where were you born?', ['origin']),
+    ]:
+        packets = turn(person, prompt, audio=True)
+        assert packets[0]['topics'] == topics and packets[-1]['prepared']
     assert recorder.calls == approved and len(attempts) == before
     assert turn(lawyer, 'When did you hang out your shingle?', audio=True)[-1]['prepared']
     assert not turn(lawyer, 'When did you hang out your shingle?', audio=True, delivery='whisper')[-1]['prepared']
@@ -175,4 +230,16 @@ with TemporaryDirectory() as scratch:
     bank.unlink()
     assert not turn(wheel, 'How many cars?', audio=True)[-1]['prepared']
     assert not bank.exists()
+    recorder.calls.clear()
+    extended = list(reviewed_clips(cast, SPEECH))
+    assert build_bank(bank, recorder, model, extended) == len(approved) * 5
+    lab = Studio(cast, fake_model, recorder, load_bank(bank, model))
+    for delivery in SPEECH:
+        for person in cast:
+            prompt = ' '.join(r['question'] for r in person['replies'][:2])
+            assert turn(person, prompt, audio=True, delivery=delivery)[-1]['prepared']
+    assert recorder.calls == extended and len(attempts) == before
+    custom = turn(frances, 'Where were you born and who did you marry?', audio=True, emotion='sad')
+    assert not custom[-1]['prepared'] and all(p['emotion'] == 'sad' for p in custom[1:-1])
+print(f'Passed {pairs} ordered prompt pairs and {len(extended)} optional performances.')
 print(f'Passed {len(cases)} context cases, bounded director fallback and {len(approved)} prepared clips.')

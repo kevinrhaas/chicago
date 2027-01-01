@@ -85,7 +85,7 @@ function profile(ctx) {
     model = { ...model, roots: { ...r, from: r.drawn ? '' : r.from, drawn: false,
       came: r.cameRead ? r.came : null, why: r.whyDrawn ? '' : r.why } };
   }
-  const facts = lifeFacts(model, { sex: ctx.sex });
+  const facts = lifeFacts(model, { sex: ctx.sex, date: day });
   // Crowd roles on 8 October switch by date in tellerRowOf, but here the
   // visitor may still be walking the city that morning, before ignition.
   const fire = scene === '1871' && (day > '1871-10-08' || (day === '1871-10-08' && !!ctx.fire));
@@ -393,6 +393,7 @@ function greeting(p, state, hour) {
 }
 
 function working(p) {
+  if (p.facts.visit) return p.facts.visit.work;
   if (p.fair?.job) return p.fair.job.work;
   const own = personalEntries(p, 'personal').flatMap((entry) => entry.text);
   const trade = own.find((s) => /\b(I (?:command|keep the post office|taught the first school|cook,|drove cattle|work as)|opened (?:a store|the first drugstore)|keeping tavern|in the forwarding|an engineer|brought a printing press|a teamster|a young lawyer|clerk of the county court|a hired girl)\b/i.test(s));
@@ -417,6 +418,8 @@ function working(p) {
 // the existing story makes the connection. A boarder stays a housemate.
 function household(p, question = '') {
   if (p.young || p.fire) return '';
+  // A visitor's old employers cannot be introduced as current housemates.
+  if (p.facts.visit) return question ? '' : p.facts.visit.home;
   const words = ' ' + lower(question) + ' ';
   const names = p.facts.kin.map(k => spokenName(k.name)).filter(Boolean);
   if (question) {
@@ -438,6 +441,7 @@ function household(p, question = '') {
 function homeLine(p) {
   const { livesAt, where } = p.facts;
   if (p.fire || p.young) return '';
+  if (p.facts.visit) return p.facts.visit.home;
   if (livesAt) return 'I live at ' + livesAt.replace(/\.$/, '') + '.';
   if (where) return 'I live ' + where.replace(/\.$/, '') + '.';
   if (p.scene === '1835') {
@@ -451,6 +455,7 @@ function homeLine(p) {
 
 function familyLine(p, question = '') {
   const specific = lower(question).match(/\b(wife|husband|mother|father|brother|sister|child|children|son|daughter)s?\b/)?.[1];
+  if (p.facts.visit && (!specific || ['wife', 'child', 'children'].includes(specific))) return p.facts.visit.home;
   const head = p.facts.rel === 'head';
   const wife = p.facts.rel === 'wife';
   if (specific && ((head && specific === 'wife') || (wife && specific === 'husband'))) {
@@ -720,6 +725,7 @@ export function dialogueTurn(ctx, previousState, input = 'greet') {
       break;
     }
     case 'detail': {
+      if (p.facts.visit && ['family', 'household'].includes(last)) return say(p.facts.visit.work, 'concentration');
       const part = lifePart(p, last === 'household' ? 'family' : last);
       if (part && !previous?.text?.includes(part.join(' '))) return say(part, 'concentration');
       const line = last === 'work' ? p.fair?.job?.story ?? p.trade?.[2]
@@ -765,7 +771,7 @@ export function dialogueTurn(ctx, previousState, input = 'greet') {
       return say(household(p, input), 'smile');
     case 'household': {
       const line = household(p);
-      if (line) return say(line, 'smile');
+      if (line) return say(line, p.facts.visit ? 'concentration' : 'smile');
       break;
     }
     case 'family': {

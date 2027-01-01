@@ -12,8 +12,10 @@ import tempfile
 
 _MAGIC = b'Chicago4D-voice-1\0'
 _ENTRY = struct.Struct('<32sI32s')  # performance key, WAV length, checksum
-_LIMIT = 32 * 1024 * 1024
-_COUNT = 512
+# An optional build keeps all five deliveries. Only offsets and checksums
+# live in memory. Lookup reads at most one 20-second clip.
+_LIMIT = 192 * 1024 * 1024
+_COUNT = 2048
 _RATE = 22050
 _MAX_WAV = 44 + 20 * _RATE * 2
 _RENDERER = Path(__file__).with_name('encounter_audio.py')

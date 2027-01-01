@@ -6718,6 +6718,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_encounter_neural.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_encounter_requests.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7578,6 +7582,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_human_h22_belts.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_human_h22_edges.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8262,7 +8270,15 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_lake_timber.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_land_drive_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_landing_timber.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -9071,6 +9087,10 @@
       "wrote_ignored": []
     },
     "tools/test_riding.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_river_timber.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

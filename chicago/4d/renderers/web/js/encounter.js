@@ -6,6 +6,8 @@ import { beginPerformance } from './human-performance.js';
 import { journalFor, nextStep, destinationFor, exchangesFor } from './encounter-journal.js';
 import { progressLine, visitPicker } from './encounter-visits.js';
 import { freeChat } from './encounter-free-chat.js';
+import { voiceSettings } from './encounter-voice-settings.js';
+import { checkSavedVoices, naturalVoiceEnabled, clearNaturalReplay } from './encounter-reader.js';
 import { microphone } from './encounter-mic.js';
 import { encounterRequest, safeTalkInput } from './encounter-requests.js';
 import { readTeller, tellerRowOf } from './tales.js';
@@ -107,11 +109,11 @@ export function turnPlayer(actor, speech, who, reducedMotion, visitor, meter) {
             turn = { text:packet.text, lines:[packet.text], gesture:'explain',
               emotion:packet.emotion, delivery:packet.delivery === 'chat' ? 'talk' : packet.delivery,
               effects:[], intent:'answer', rehearsal:request, basis:packet.basis };
-            present(turn,packet.topic);
+            present(turn,packet.topics?.at(-1) ?? packet.topic);
           },
-          onStart({text,duration,audioTime}) {
+          onStart({text,duration,audioTime,emotion}) {
             if (!valid()) { controller.abort(); return; }
-            performance.speak({...turn,text,duration,audioTime});
+            performance.speak({...turn,text,duration,audioTime,emotion});
             status('speaking');
           },
         });
@@ -142,8 +144,13 @@ export function turnPlayer(actor, speech, who, reducedMotion, visitor, meter) {
       if (!speech) { silent(); return; }
       status('waiting');
       try {
+        if (naturalVoiceEnabled()) {
+          speech.primeReply?.();
+          await checkSavedVoices();
+          if (!current()) return;
+        }
         const accepted = await speech.speak(who.personId, turn.lines, {
-          actor, sex: who.sex, age: who.age, child: who.child, toddler: who.toddler, delivery, emotion, readFull: true,
+          actor, sex: who.sex, age: who.age, child: who.child, toddler: who.toddler, delivery, emotion, readFull: true, conversation: true,
           onStart({ text, duration }) {
             if (!current()) return;
             started = true;
@@ -247,6 +254,11 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
     if (audioState === 'waiting' || audioState === 'speaking') {
       chat.stop(); player.stop(); paintSound('done'); return;
     }
+    if (audioState === 'caption' && soundOn() && !current?.rehearsal) {
+      voices.open();
+      return;
+    }
+    voices.reset();
     const n = sequence;
     if (!soundOn()) await enable();
     if (closed || sequence !== n || !current) return;
@@ -282,7 +294,8 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
   send.type = 'submit';
   form.append(input, send);
   const chat = freeChat({ make, button, body, controls, more, input, send, who, actor, where,
-    player, soundOn, volume, reducedMotion, meter, paintSound, reachable, show: say,
+    player, soundOn, volume, speech, reducedMotion, meter, paintSound, reachable, show: say,
+    voiceOffer: () => naturalVoiceEnabled() ? null : button('ec-add-voice', 'Add natural voices for replies', () => voices.open()),
     extend: text => answer.append(make('p', '', text)), scripted: written });
   const mic = microphone({ make, button, form, input, reachable, reducedMotion, submit: request,
     soundOn, enable, attend: player.attend,
@@ -298,9 +311,27 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
       paintSound('done');
     },
   });
+  const voices = voiceSettings({ make, button, body, answer, audio, reachable,
+    interrupt() {
+      sequence++;
+      actions.hidden = true;
+      more.setAttribute('aria-expanded', 'false');
+      mic.cancel();
+      chat.stop();
+      player.stop();
+      // Dismissing the offer must leave an unvoiced answer actionable.
+      if (audioState !== 'caption') paintSound('done');
+    },
+    replay() {
+      if (closed || !reachable() || doc.hidden) return;
+      paintSound('done');
+      audio.click();
+    },
+  });
   // A new gesture owns the floor. Do not let a late recognition result
   // interrupt a chosen line, change of speaker or newly typed question.
   card.addEventListener('click', event => {
+    if (!event.target.closest?.('.ec-voice-setup')) voices.reset();
     if (!mic.key.contains(event.target) && !mic.panel.contains(event.target)) mic.cancel();
   }, true);
   input.addEventListener('input', mic.cancel);
@@ -375,9 +406,11 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
     doc.removeEventListener('visibilitychange',hide);
     doc.defaultView.removeEventListener('blur', mic.blur);
     doc.defaultView.removeEventListener('pagehide', leave);
+    voices.close();
     mic.close();
     chat.close();
     player.end();
+    clearNaturalReplay();
     marker.remove();
     card.close();
     card.remove();
@@ -391,7 +424,8 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
     if (state !== 'speaking') meter(0);
     marker.classList.toggle('ec-voiced', state === 'speaking');
     audio.textContent = state === 'waiting' ? 'Preparing voice · Stop' : state === 'speaking' ? 'Stop voice'
-      : !soundOn() ? 'Enable sound & listen' : state === 'caption' ? 'Try voice again' : 'Hear again';
+      : !soundOn() ? 'Enable sound & listen' : state === 'caption'
+        ? (naturalVoiceEnabled() || current?.rehearsal ? 'Try voice again' : 'Get natural voices') : 'Hear again';
   }
   function confirmOrder(a) {
     if (closed || !reachable()) { close(); return; }
@@ -412,6 +446,7 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
       modes.append(button('', label, () => ask(id, label)));
     }
     actions.replaceChildren(make('div', 'ec-kicker', 'Ask them to'), modes);
+    voices.settings(actions);
     chat.settings(actions);
     mic.settings(actions);
     if (who.destination && !young) actions.append(button('', 'Show me the way to ' + who.destination.label, () => ask('guide', 'Which way to ' + who.destination.label + '?'), 'walk'));
@@ -422,6 +457,7 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
   }
   function say(turn, asked) {
     if (closed) return;
+    voices.reset();
     if (turn.intent !== 'improv' && !turn.rehearsal) chat.scripted();
     chat.setYoung(young);
     sequence++;

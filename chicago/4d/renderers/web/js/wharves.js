@@ -122,13 +122,14 @@ const WHARF_COLOUR = 0x6f6a5e;
  * Deliberately the same helper shape as the enclosure, signage and yard layers'
  * — four layers drawing timber the same way is one thing to reason about.
  */
-function pushBox(buf, cx, cy, cz, ux, uz, halfLen, halfW, halfH, level) {
+function pushBox(buf, cx, cy, cz, ux, uz, halfLen, halfW, halfH, level, kind) {
   const vx = -uz;
   const vz = ux;
   const P = (a, b, c) => [
     cx + ux * a * halfLen + vx * b * halfW,
     cy + c * halfH,
     cz + uz * a * halfLen + vz * b * halfW,
+    a, b, c,
   ];
   const p = [
     P(-1, -1, -1), P(1, -1, -1), P(1, 1, -1), P(-1, 1, -1),
@@ -142,12 +143,34 @@ function pushBox(buf, cx, cy, cz, ux, uz, halfLen, halfW, halfH, level) {
     [[4, 7, 6], [4, 6, 5], [0, 1, 0]],
     [[0, 1, 2], [0, 2, 3], [0, -1, 0]],
   ];
+  // T-4915. Lay the decking out from the bank, in whole boards fitted to
+  // this span. Crib courses run along the wall and start under the deck.
+  // Carry the same joints round the cut ends without laying a second skin.
+  const boards = Math.round(2 * halfLen / 0.30);
+  const seed = (buf.pos.length / (36 * 3)) * 1.618;
   for (const [t1, t2, n] of faces) {
+    const cap = n[1] !== 0;
+    const along = Math.abs(n[0] * ux + n[2] * uz) > 0.5;
+    const end = kind === 'post' ? cap : kind === 'deck' ? !cap && !along : along;
     for (const tri of [t1, t2]) {
       for (const i of tri) {
-        buf.pos.push(p[i][0], p[i][1], p[i][2]);
+        const [x, y, z, u, v, h] = p[i];
+        buf.pos.push(x, y, z);
         buf.nrm.push(n[0], n[1], n[2]);
         buf.conf.push(level);
+        // Metres along the grain, board number across, cut face, timber seed.
+        let run, across;
+        if (kind === 'deck') {
+          run = end ? h * halfH : v * halfW;
+          across = along ? (h + 1) / 2 : (u + 1) * boards / 2;
+        } else if (kind === 'post') {
+          run = cap ? u * halfLen : h * halfH;
+          across = ((cap || along ? v : u) + 1) / 2;
+        } else {
+          run = end ? v * halfW : u * halfLen;
+          across = cap ? (v + 1) / 2 : kind === 'crib' ? (1 - h) * halfH / 0.24 : (h + 1) / 2;
+        }
+        buf.timber.push(run, across, +end, seed);
       }
     }
   }
@@ -194,7 +217,7 @@ function pushCribRun(buf, a, b, width, deckY, terrain, level) {
     const h = deckY - foot;
     if (h <= 0.05) continue;
     pushBox(buf, wx(e), foot + h / 2, wz(n), ue, -un,
-      step / 2, width / 2, h / 2, level);
+      step / 2, width / 2, h / 2, level, 'crib');
     drawn += 1;
   }
   return drawn;
@@ -323,7 +346,7 @@ function buildWharf(buf, w, form, terrain, level, problems) {
   const cx = (heelL[0] + heelR[0] + faceL[0] + faceR[0]) / 4;
   const cn = (heelL[1] + heelR[1] + faceL[1] + faceR[1]) / 4;
   pushBox(buf, wx(cx), deckY - form.deckT / 2, wz(cn), ue, -un,
-    length / 2, width / 2, form.deckT / 2, level);
+    length / 2, width / 2, form.deckT / 2, level, 'deck');
 
   // the crib: under the outer face and under both ends, inset so the deck
   // oversails it the way a planked deck oversails the timber carrying it.
@@ -353,7 +376,7 @@ function buildWharf(buf, w, form, terrain, level, problems) {
     const e = cx + ue * t + oe * (width / 2 - POST_INSET_M);
     const n = cn + un * t + on * (width / 2 - POST_INSET_M);
     pushBox(buf, wx(e), deckY + form.postH / 2, wz(n), ue, -un,
-      form.postSide / 2, form.postSide / 2, form.postH / 2, level);
+      form.postSide / 2, form.postSide / 2, form.postH / 2, level, 'post');
   }
 
   // THE WAY ON. Drawn last because it is the only part of a wharf whose size is
@@ -370,7 +393,7 @@ function buildWharf(buf, w, form, terrain, level, problems) {
     const foot = Math.min(under, t.y - TREAD_T_M) - 0.05;
     const h = t.y - foot;
     pushBox(buf, wx(t.centre[0]), foot + h / 2, wz(t.centre[1]), ue, -un,
-      form.stairW / 2, form.stairTread / 2, h / 2, level);
+      form.stairW / 2, form.stairTread / 2, h / 2, level, 'tread');
   }
 
   w._drawn = {
@@ -490,7 +513,7 @@ export async function createWharves({
     } catch (err) { return [w.id, null, err.message]; }
   }));
 
-  const buf = { pos: [], nrm: [], conf: [] };
+  const buf = { pos: [], nrm: [], conf: [], timber: [] };
   /**
    * WHICH WAREHOUSE A TRIANGLE BELONGS TO. The layer is one draw call, so a hit
    * on the mesh knows nothing about which wharf it landed on unless each banks
@@ -539,12 +562,48 @@ export async function createWharves({
   geo.setAttribute('position', new THREE.Float32BufferAttribute(buf.pos, 3));
   geo.setAttribute('normal', new THREE.Float32BufferAttribute(buf.nrm, 3));
   geo.setAttribute('_confidence', new THREE.Float32BufferAttribute(buf.conf, 1));
+  geo.setAttribute('wharfTimber', new THREE.Float32BufferAttribute(buf.timber, 4));
   geo.computeBoundingSphere();
 
   const mat = new THREE.MeshStandardMaterial({
     color: new THREE.Color(WHARF_COLOUR), roughness: 0.92, metalness: 0.0,
   });
   mat.name = 'wharf-timber';
+  mat.onBeforeCompile = shader => {
+    const vary = 'varying vec4 dockWood; varying float dockHeight;\n';
+    shader.vertexShader = 'attribute vec4 wharfTimber;\n' + vary + shader.vertexShader.replace(
+      '#include <begin_vertex>', `#include <begin_vertex>
+        dockWood = wharfTimber;
+        dockHeight = position.y - ${WATER_Y.toFixed(3)};`);
+    shader.fragmentShader = vary + shader.fragmentShader.replace(
+      '#include <color_fragment>', `#include <color_fragment>
+      {
+        float run = dockWood.x;
+        float across = dockWood.y;
+        float seed = dockWood.w + floor(across) * 2.71;
+        float tone = sin(seed * 3.17 + 1.4);
+        float t = fract(across) - .5;
+        float pixel = max(.001, fwidth(across));
+        float width = max(.018, pixel);
+        float joint = 1. - smoothstep(0., width, .5 - abs(t));
+        float slope = smoothstep(-.49, -.43, t) * (1. - smoothstep(.44, .5, t));
+        float detail = 1. - smoothstep(.08, .65, pixel);
+        float value = 1. + detail * (.15 * tone + .16 * slope
+          - .73 * joint * (.018 / width));
+        // Ripples of grain bend around the pith. End cuts show rings.
+        float warp = .023 * sin(3. * run + seed) + .009 * sin(8. * run + 4. * t);
+        float grain = dockWood.z > .5 ? length(vec2(3.8 * run, t + .08 * tone)) : t + warp;
+        // Fade each band before its phase advances half a cycle per pixel.
+        float broad = grain * 83. + seed;
+        float fine = grain * 221. + sin(grain * 17.) * 4.;
+        value *= 1. - .24 * dockWood.z
+          + .14 * sin(broad) * (1. - smoothstep(1., 3., fwidth(broad)))
+          + .09 * sin(fine) * (1. - smoothstep(1., 3., fwidth(fine)));
+        // The damp line belongs to the river, independent of the deck height.
+        float damp = 1. - smoothstep(.015, .22, dockHeight + .018 * sin(run * 8.));
+        diffuseColor.rgb *= value * mix(vec3(1.), vec3(.36, .41, .35), damp);
+      }`);
+  };
   confidence?.patch(mat);
   /**
    * ITS OWN PROGRAM CACHE KEY, AND WHY THIS LINE IS NOT OPTIONAL. three caches a

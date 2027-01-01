@@ -278,6 +278,39 @@ for (const l of doc.locals ?? []) {
     assert.ok(passes.length > 0 && Math.max(0, ...gaps) <= 300, `${l.id}: its head is by the viaduct every few minutes (${gaps})`);
   }
 }
+// T-4923: back away from just the North Water engine, through the rod and
+// body cutoffs. The far body has its own drivers. The near one needs all four.
+{
+  let tier = 'full';
+  const local = doc.locals.find((l) => l.id === 'cnw_north_water');
+  const one = await T.mountTrains1871({ doc: { ...doc, trips: [], standing: [], locals: [local] },
+    document: null, hour: () => 16, detail: () => tier });
+  const eye = cam.clone();
+  eye.position.set(824, 5, -196);
+  one.update(0, eye);
+  const stack = T.stackOfRoad(doc.roads.find((r) => r.id === local.road), doc.roads);
+  const body = `trains:loco_${stack}`, far = `trains:loco-far_${stack}`;
+  const engine = one.group.children.find((m) => m.name.startsWith(body) && m.count);
+  const pose = new THREE.Matrix4();
+  engine.getMatrixAt(0, pose);
+  for (tier of ['full', 'balanced', 'light']) {
+    const rods = T.WHEEL_M[tier], near = T.NEAR_M[tier];
+    for (const distance of [rods - 1, rods + 1, near - 1, near + 1]) {
+      eye.position.setFromMatrixPosition(pose);
+      eye.position.z += distance;
+      one.update(0, eye);
+      const { drawn } = one.snapshot();
+      const label = `${tier}, ${distance} m`;
+      assert.equal(drawn[body], +(distance < near), `near engine: ${label}`);
+      assert.equal(drawn[far], +(distance >= near), `far engine: ${label}`);
+      assert.equal(drawn['trains:drivers'], distance < near ? 4 : 0, `driving wheels: ${label}`);
+      for (const item of ['side-rods', 'main-rods', 'crossheads']) {
+        assert.equal(drawn[`trains:${item}`], distance < rods ? 2 : 0, `${item}: ${label}`);
+      }
+    }
+  }
+  one.dispose();
+}
 // T-4009: expand each phone stock template back into the builder's corners, including every
 // colour, finish and normal bit. Then simulate the renderer's first upload, board a car
 // and jump the clock with no stock vertex arrays left on the page.

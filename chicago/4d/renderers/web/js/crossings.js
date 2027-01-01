@@ -598,21 +598,32 @@ export function buildWharfDeck(wharf, { tileWood = 4.08, coarse = false } = {}) 
       (i, j) => colAt(i, xs[j]),
       (i, j) => [vAt(i) / tileWood, (uvOff + xs[j] * w) / tileWood],
       levelOne, true);
+    // T-4915. Leave the split log rounded below its flat face. Use exactly
+    // the same stations as the sides: its last handbreadth projects beyond
+    // the crib, and a visitor in the skiff can see under that lip.
+    const underside = x => deck + PUNCHEON.proud - PUNCHEON.thick + 0.027 * (2 * x - 1) ** 2;
+    pushGrid(buf, stations, xs.length,
+      (i, j) => W(lerp(a, b, xs[j]), vAt(i), underside(xs[j])),
+      (i, j) => colAt(i, xs[j], 0.48),
+      (i, j) => [vAt(i) / tileWood, (uvOff + xs[j] * w) / tileWood],
+      levelOne);
     // The two split sides, down into the crib.
     for (const [x, flip] of [[0, false], [1, true]]) {
       const j = x === 0 ? 0 : xs.length - 1;
       pushGrid(buf, stations, 2,
-        (i, m) => W(lerp(a, b, x), vAt(i), m === 0 ? hAt(i, j) : deck + PUNCHEON.proud - PUNCHEON.thick),
+        (i, m) => W(lerp(a, b, x), vAt(i), m === 0 ? hAt(i, j) : underside(x)),
         (i) => colAt(i, x, 0.7),
         (i, m) => [vAt(i) / tileWood, (uvOff + m * 0.08) / tileWood],
         levelOne, flip);
     }
-    // The ends: the river end's sawn face shows.
-    for (const [i, flip] of [[0, true], [stations - 1, false]]) {
+    // The downward row crossed with +u faces the bank. Turn only the
+    // river end outwards. The cut is paler at the core, dark at the rim.
+    for (const [i, flip] of [[0, false], [stations - 1, true]]) {
+      const cut = (m, j) => m === 0 ? hAt(i, j) : underside(xs[j]);
       pushGrid(buf, 2, xs.length,
-        (m, j) => W(lerp(a, b, xs[j]), vAt(i), m === 0 ? hAt(i, j) : deck + PUNCHEON.proud - PUNCHEON.thick),
-        (m, j) => colAt(i, xs[j], 0.62),
-        (m, j) => [(uvOff + xs[j] * w) / tileWood, m * 0.08 / tileWood],
+        (m, j) => W(lerp(a, b, xs[j]), vAt(i), cut(m, j)),
+        (m, j) => colAt(i, xs[j], (j === 2 ? 0.88 : 0.68) - 0.20 * m),
+        (m, j) => [(uvOff + xs[j] * w) / tileWood, (cut(m, j) - deck) / tileWood],
         levelOne, flip);
     }
     u = b + lerp(PUNCHEON.gapMin, PUNCHEON.gapMax, rand());
