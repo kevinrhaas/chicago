@@ -283,12 +283,25 @@ function render(root, ctx) {
   const key = sum?.key ?? [];
   if (key.length) {
     const dl = el(doc, 'dl', 'insp-key');
+    const games = el(doc, 'div', 'insp-games');
     for (const k of key) {
+      if (k.date && ctx.actions?.canWatchGame?.(id, k.date)) {
+        const game = el(doc, 'button', 'insp-game');
+        game.type = 'button';
+        game.dataset.gameDate = k.date;
+        game.setAttribute('aria-label', t('guide-about.visit.game', { date: k.label, team: k.value }));
+        game.append(el(doc, 'span', 'insp-game-date', k.label),
+          line(doc, 'span', 'insp-game-team', k.value, k.grade),
+          el(doc, 'span', 'insp-game-time', t('guide-about.visit.gameTime')));
+        games.append(game);
+        continue;
+      }
       const row = el(doc, 'div', 'insp-key-row');
       row.append(el(doc, 'dt', null, k.label), line(doc, 'dd', null, k.value, k.grade));
       dl.append(row);
     }
-    page.append(dl);
+    if (dl.children.length) page.append(dl);
+    if (games.children.length) page.append(games);
   }
 
   // 5. Who lives here.
@@ -755,6 +768,11 @@ function closePersonCard(pane) {
 function onClick(e) {
   const root = e.currentTarget;
   const st = root._insp ?? {};
+  const game = e.target.closest('button[data-game-date]');
+  if (game && st.id) {
+    st.ctx?.actions?.watchGame?.(st.id, game.dataset.gameDate);
+    return;
+  }
   if (e.target.closest('[data-walkup-close]')) { st.ctx?.actions?.dismissWalkUp?.(); return; }
   if (e.target.closest('[data-insp-back]')) {
     // T-3978: a card opened from the Nearby menu goes back to it, on the right.

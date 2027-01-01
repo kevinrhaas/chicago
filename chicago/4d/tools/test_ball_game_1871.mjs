@@ -94,7 +94,8 @@ ok(bg.wearsOn(pl, { date: '1871-07-04', visitors: 'Rockford Forest Citys' }).hom
 // T-4567: the dates and viewing hours printed on the grounds must agree with the game.
 {
   const { key } = read(`data/summaries/${doc.structure}.json`);
-  const dates = key.filter(k => /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) /.test(k.label));
+  const dates = key.filter(k => k.date);
+  assert.deepEqual(dates.map(k => k.date), doc.games.map(g => g.date), 'each card link points at a home date');
   const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'UTC' });
   const month = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' });
   ok(pl.innings.from === '15:00' && pl.innings.to === '17:00', 'scoreboard hours on the card');

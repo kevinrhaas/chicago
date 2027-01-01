@@ -49,7 +49,7 @@
     },
     {
       "label": "16 home games",
-      "value": "Open the clock, pick a date below and choose Afternoon (4 PM).",
+      "value": "In free roam, choose a date below to watch at 4 PM.",
       "grade": "attested",
       "sources": [
         "baseball_reference_1871_schedule",
@@ -81,7 +81,8 @@
         "baseball_reference_1871_schedule",
         "retrosheet_game_logs_1871"
       ],
-      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard."
+      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard.",
+      "date": "1871-05-08"
     },
     {
       "label": "Tue 16 May · 3–5 PM",
@@ -91,7 +92,8 @@
         "baseball_reference_1871_schedule",
         "retrosheet_game_logs_1871"
       ],
-      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard."
+      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard.",
+      "date": "1871-05-16"
     },
     {
       "label": "Fri 19 May · 3–5 PM",
@@ -101,7 +103,8 @@
         "baseball_reference_1871_schedule",
         "retrosheet_game_logs_1871"
       ],
-      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard."
+      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard.",
+      "date": "1871-05-19"
     },
     {
       "label": "Mon 22 May · 3–5 PM",
@@ -111,7 +114,8 @@
         "baseball_reference_1871_schedule",
         "retrosheet_game_logs_1871"
       ],
-      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard."
+      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard.",
+      "date": "1871-05-22"
     },
     {
       "label": "Sat 24 Jun · 3–5 PM",
@@ -121,7 +125,8 @@
         "baseball_reference_1871_schedule",
         "retrosheet_game_logs_1871"
       ],
-      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard."
+      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard.",
+      "date": "1871-06-24"
     },
     {
       "label": "Fri 30 Jun · 3–5 PM",
@@ -131,7 +136,8 @@
         "baseball_reference_1871_schedule",
         "retrosheet_game_logs_1871"
       ],
-      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard."
+      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard.",
+      "date": "1871-06-30"
     },
     {
       "label": "Tue 4 Jul · 3–5 PM",
@@ -141,7 +147,8 @@
         "baseball_reference_1871_schedule",
         "retrosheet_game_logs_1871"
       ],
-      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard."
+      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard.",
+      "date": "1871-07-04"
     },
     {
       "label": "Fri 7 Jul · 3–5 PM",
@@ -151,7 +158,8 @@
         "baseball_reference_1871_schedule",
         "retrosheet_game_logs_1871"
       ],
-      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard."
+      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard.",
+      "date": "1871-07-07"
     },
     {
       "label": "Fri 14 Jul · 3–5 PM",
@@ -161,7 +169,8 @@
         "baseball_reference_1871_schedule",
         "retrosheet_game_logs_1871"
       ],
-      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard."
+      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard.",
+      "date": "1871-07-14"
     },
     {
       "label": "Fri 28 Jul · 3–5 PM",
@@ -171,7 +180,8 @@
         "baseball_reference_1871_schedule",
         "retrosheet_game_logs_1871"
       ],
-      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard."
+      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard.",
+      "date": "1871-07-28"
     },
     {
       "label": "Tue 1 Aug · 3–5 PM",
@@ -181,7 +191,8 @@
         "baseball_reference_1871_schedule",
         "retrosheet_game_logs_1871"
       ],
-      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard."
+      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard.",
+      "date": "1871-08-01"
     },
     {
       "label": "Sat 5 Aug · 3–5 PM",
@@ -191,7 +202,8 @@
         "baseball_reference_1871_schedule",
         "retrosheet_game_logs_1871"
       ],
-      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard."
+      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard.",
+      "date": "1871-08-05"
     },
     {
       "label": "Thu 10 Aug · 3–5 PM",
@@ -201,7 +213,8 @@
         "baseball_reference_1871_schedule",
         "retrosheet_game_logs_1871"
       ],
-      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard."
+      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard.",
+      "date": "1871-08-10"
     },
     {
       "label": "Wed 16 Aug · 3–5 PM",
@@ -211,7 +224,8 @@
         "baseball_reference_1871_schedule",
         "retrosheet_game_logs_1871"
       ],
-      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard."
+      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard.",
+      "date": "1871-08-16"
     },
     {
       "label": "Mon 18 Sep · 3–5 PM",
@@ -221,7 +235,8 @@
         "baseball_reference_1871_schedule",
         "retrosheet_game_logs_1871"
       ],
-      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard."
+      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard.",
+      "date": "1871-09-18"
     },
     {
       "label": "Fri 29 Sep · 3–5 PM",
@@ -231,7 +246,8 @@
         "baseball_reference_1871_schedule",
         "retrosheet_game_logs_1871"
       ],
-      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard."
+      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard.",
+      "date": "1871-09-29"
     }
   ],
   "residents": [],
