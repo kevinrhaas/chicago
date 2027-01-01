@@ -245,6 +245,46 @@ await assert.rejects(preflightTransportRouteAsync({}, { yieldEvery: 129 }), /bou
 // count/cancellation fixtures, never a substituted field in a rendered scene.
 const current1904 = JSON.parse(readFileSync(new URL('../data/transport/driven/loops.json', import.meta.url))).rows.find(row => row.scene === '1904');
 const actualBlock = roundedBlockRoute(current1904.route);
+// T-4914. A 50 ms step can straddle either end of a bend, even two joins on
+// a narrow block. Compare all four wheels with a drive split at the joins.
+{
+  const { pathRoute } = await import('../renderers/web/js/transport-loop.js');
+  const checkJoin = (road, start, parts, radius, curved) => {
+    const run = steps => {
+      const advances = [];
+      const actor = createTransportLoop({ ...current1904, route: road, initial_distance_m: start,
+        assembly: { pose() {}, advance(dt, ds) { advances.push(ds); } }, heightAt: () => 0 });
+      for (const ds of steps) actor.update(ds / current1904.speed_m_s);
+      const result = actor.snapshot();
+      actor.dispose();
+      assert.equal(advances.length, steps.length);
+      return result;
+    };
+    const metres = parts.reduce((a, b) => a + b);
+    const whole = run([metres]), split = run(parts);
+    near(whole.total_distance_m, metres);
+    near(whole.steering_rad, split.steering_rad);
+    const travel = whole.wheel_rotation_rad.map((angle, i) => {
+      near(Math.sin(angle - split.wheel_rotation_rad[i]), 0);
+      return Math.atan2(Math.sin(angle), Math.cos(angle)) * current1904.wheel_radii_m[i];
+    });
+    const offset = current1904.track_m * curved / (2 * radius);
+    near(travel[0], metres - offset);
+    near(travel[1], metres + offset);
+    // Steering rolls the two fronts in opposite directions. Their mean
+    // is the path of the axle centre, independent of the change in lock.
+    near((travel[2] + travel[3]) / 2, metres - curved + curved * Math.hypot(1, current1904.wheelbase_m / radius));
+  };
+  const [w, , e] = current1904.route.bounds_enu_m, r = current1904.route.corner_radius_m;
+  const bend = e - w - 2 * r;
+  checkJoin(actualBlock, bend - .03, [.03, .035], r, .035);
+  checkJoin(actualBlock, bend + Math.PI * r / 2 - .025, [.025, .04], r, .025);
+  checkJoin(roundedBlockRoute({ ...current1904.route, clockwise: true }), -.03, [.03, .035], -r, .035);
+  checkJoin(roundedBlockRoute({ bounds_enu_m: [0, 0, 2 * r + .01, 100], corner_radius_m: r }),
+    -.02, [.02, .01, .035], r, .055);
+  checkJoin(pathRoute({ points_enu_m: [[0, 0], [100, 0], [100, 100], [0, 100]], corner_radius_m: 20 }),
+    -.03, [.03, .035], 20, .035);
+}
 async function defaultScheduleReading({ fallback = false, cancelAt = null, cancelBefore = false, rejectYield = false } = {}) {
   const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'scheduler');
   const originalTimer = globalThis.setTimeout, reads = [], supports = [], boundaries = [];
