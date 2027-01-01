@@ -1,9 +1,0 @@
-{
-  "title": "Keep furniture recognizable when detailed models cannot load",
-  "kind": "fix",
-  "items": [
-    "The simplified 1933 refrigerator keeps its enamel body, legs and compressor. Retry detailed models in place.",
-    "Old Windsor links and saved reviews open the museum side chair.",
-    "Fixed views let reviewers compare furniture across all six eras."
-  ]
-}
