@@ -113,7 +113,7 @@ function recentTopic(previous, c) {
     || turn.turns !== state.turns || !Number.isSafeInteger(turn.turns)) return '';
   const topic = previous.intent === 'repeat' ? state.last : previous.intent;
   if (topic !== state.last && !(topic === 'another' && state.last === 'story')) return '';
-  if (c.mark && !c.fire && turn.mark === c.mark && ['help', 'purpose', 'collect', 'inspect'].includes(topic)) {
+  if (c.mark && !c.fire && turn.mark === c.mark && ['help', 'purpose', 'collect', 'inspect', 'interest'].includes(topic)) {
     const { label, clue } = MARKS[c.mark];
     return 'You showed this puzzle, still unsolved. ' + label + '. ' + clue + '. Describe only what you notice. Do not guess the answer.';
   }

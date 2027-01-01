@@ -23,7 +23,7 @@ Press **Stop listening** at any time or say “stop listening” when the mic is
 Try this route in 1835 at the Sauganash with Alexander Fullerton.
 
 1. Ask “Tell me your story” and “Can you help me?”
-2. Ask “May I have the folded paper?” and “Who should I show it to?” Pick another available person.
+2. Ask “May I have the folded paper?” and “Why does that matter?” Fullerton explains what puzzles him about the two ink spots. Ask “Who should I show it to?” Pick another available person.
 3. Ask the witness “What do you make of this folded paper?” Try “Can I see it again?” to repeat their reading. Return to Fullerton and say “I brought word back.” If you chose Orrin Sheldon, try “I heard back from Sheldon.” The object stays in your Pack.
 4. For directions try “Where are the Forks?” or “Where is my next stop?” during a trek. For a job, ask “Would you carry this box for me?” if **Carry goods** is available in **More requests**. Confirm the proposal with the **Yes** button or “Yes, start now.”
 
@@ -145,4 +145,4 @@ For a real download and a second, cached visit in a temporary browser profile, r
 
 The spoken walk simulates local recognition on desktop and phone layouts. To check actual audio processing in Chromium, run `node tools/test_encounter_voice_walk.mjs --download` on a Mac with Playwright, say and ffmpeg. It downloads both models in a temporary profile, switches offline and feeds synthesized questions through the capture pipeline without opening a physical microphone.
 
-Add `--keep` to the download test for five microphone sessions. The last one ends the exchange by voice. The separate Keep talking walk uses simulated native recognition and actual recordings to check interruption, stale callbacks, natural endings and loss of focus on desktop and phone layouts.
+Add `--keep` to the download test for five microphone sessions. The last one ends the exchange by voice. Use `--clue` in place of `--keep` to hear why the object matters, then ask an unrelated open question before the automatic stop. The separate Keep talking walk uses simulated native recognition and actual recordings to check interruption, stale callbacks, natural endings and loss of focus on desktop and phone layouts.

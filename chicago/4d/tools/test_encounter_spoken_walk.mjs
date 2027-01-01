@@ -111,6 +111,8 @@ try {
     await speak('Can you help me?', 'help');
     await speak('May I have the folded paper?', 'collect');
     assert.match(await dialog.innerText(), /Folded paper/);
+    await speak('Why does that matter?', 'interest');
+    assert.match(await dialog.locator('.ec-words').innerText(), /One blot/);
     await speak('Who can help me with this?', 'purpose');
     assert.equal(await dialog.locator('.ev-visit > button').getAttribute('aria-expanded'), 'true');
     assert.equal(await dialog.locator('[data-speaker="' + speaker + '"]').count(), 0);
@@ -143,7 +145,7 @@ try {
     await page.evaluate(() => __chicago4d.navigator.select('pack', { focus: true }));
     assert.match(await page.locator('.pk-list').innerText(), /Word brought back from Orrin Sheldon/);
     const seen = await events();
-    assert.deepEqual(seen.map(e => e.intent), ['greet', 'story', 'help', 'collect', 'purpose',
+    assert.deepEqual(seen.map(e => e.intent), ['greet', 'story', 'help', 'collect', 'interest', 'purpose',
       'greet', 'witness', 'reading', 'repeat', 'repeat', 'greet', 'returned', 'guide', 'request', 'order']);
     assert.deepEqual(seen.flatMap(e => e.effects.map(v => v.type)), ['clue', 'collect', 'witness', 'returned', 'guide', 'order']);
     assert.deepEqual(await page.evaluate(() => recognitionLog), { errors: [], checks: spoken, starts: spoken, stops: spoken });

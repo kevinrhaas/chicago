@@ -80,6 +80,13 @@ for (const q of ['May I have the folded paper?', 'Can I take the paper?', 'Take 
 assert.equal(speaker.errand.item, undefined, 'A preview must not collect the object');
 talk(speaker, 'collect');
 assert.equal(journal.get(speaker.personId).item.label, 'Folded paper');
+for (const q of ['Why?', 'Why does that matter?', 'Why is it important to you?', 'Why do you care?']) {
+  const reason = ask(speaker, q, 'interest');
+  assert.equal(reason.text, MARKS.paper.interest);
+  assert.deepEqual(reason.effects, []);
+}
+assert.equal(route({ ...speaker, previous: null }, 'Why does that matter?'), null);
+assert.equal(route({ ...speaker, previous: { intent: 'improv' } }, 'Why does that matter?'), null);
 assert.deepEqual(ask(speaker, 'What should I do with the folded paper now?', 'purpose').effects, []);
 assert.deepEqual(ask(speaker, 'What can I do with it next?', 'purpose').effects, []);
 assert.equal(route({ ...speaker, previous: null }, 'Can I see it again?'), null);

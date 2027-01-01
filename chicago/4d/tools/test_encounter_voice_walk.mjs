@@ -14,7 +14,8 @@ import assert from 'node:assert/strict';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const host = 'http://127.0.0.1:' + Number(process.env.ENCOUNTER_PORT ?? 4836);
 const download = process.argv.includes('--download');
-const handsFree = process.argv.includes('--keep');
+const explainClue = process.argv.includes('--clue');
+const handsFree = explainClue || process.argv.includes('--keep');
 if (handsFree && !download) throw Error('Use --keep with --download in a fresh test profile');
 const profile = await mkdtemp(join(tmpdir(), 'chicago-speak-'));
 const errors = [], remote = [], leaks = [];
@@ -114,6 +115,7 @@ try {
     };
     const script = ['Tell me your story.', 'Can you help me?', 'May I have the folded paper?',
       'What makes a good friend?', 'Stop listening.'];
+    if (explainClue) script.splice(3, 2, 'Why does that matter?', 'What makes a good friend?');
     await page.evaluate(samples => { window.clips = samples; }, script.map(fixture));
     if (handsFree) {
       await panel.locator('.ec-more').click();
@@ -138,6 +140,13 @@ try {
     await speak('story');
     await speak('help');
     await speak('collect');
+    if (explainClue) {
+      await speak('interest');
+      const explanation = await panel.locator('.ec-words').innerText();
+      assert.match(explanation, /One blot.*pale one/);
+      assert.doesNotMatch(explanation, /still wet/);
+      console.log('Giver', explanation);
+    }
     const journal = () => page.evaluate(() => localStorage.getItem('chicago4d.encounters.v1.1835'));
     const saved = await journal();
     assert(JSON.parse(saved).people.some(p => p.item?.label === 'Folded paper'));
@@ -147,7 +156,12 @@ try {
     const readings = await page.evaluate(() => window.readings);
     assert(readings.some(r => r.local && line.includes(r.text.trim())), 'local reader completed a generated reply');
     assert.equal(await journal(), saved);
-    if (handsFree) {
+    if (explainClue) {
+      assert.equal(await page.locator('.ec-past').count(), 5);
+      assert.equal(await page.evaluate(() => tracks.length), 5);
+      await panel.locator('.ec-listener').waitFor({ state: 'hidden' });
+      console.log('PASS specific clue follow-up, open question and automatic stop');
+    } else if (handsFree) {
       await panel.locator('.ec-mic[aria-pressed="true"]').waitFor();
       await snap('last-question');
       await panel.locator('.ec-listener').waitFor({ state: 'hidden' });

@@ -79,6 +79,18 @@ assert.equal(gift.effects[0].type, 'collect');
 assert.deepEqual(heard, saved, 'turn inputs are never mutated');
 for (const [mark, prop] of Object.entries(MARKS)) {
   const offer = { state: { ...heard.state, mark } };
+  const offered = ask(speaker, 'collect', offer);
+  assert(offered.choices.some(c => c.id === 'interest'));
+  const owner = { ...speaker, previous: offered };
+  const reason = ask(owner, 'interest', offered);
+  assert.equal(reason.intent, 'interest');
+  assert.equal(reason.text, prop.interest);
+  assert.notEqual(reason.text, prop.reply);
+  assert.deepEqual(reason.effects, []);
+  assert.equal(reason.state.collected, true);
+  const resolved = { id: speaker.personId, state: offered.state, item: offered.item, witness: { id: 'friend' } };
+  assert.notEqual(ask({ ...owner, errand: resolved }, 'interest', offered).intent, 'interest');
+  assert.notEqual(ask({ ...owner, previous: null }, 'interest', offered).intent, 'interest');
   for (const words of ['Can I take the ', 'Could you hand me your ', 'Please give me the ', 'Take the ']) {
     assert.equal(ask(speaker, words + prop.label + '?', offer).effects[0].type, 'collect', mark);
   }

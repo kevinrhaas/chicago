@@ -100,6 +100,7 @@ export const STREETS = {
 export const MARKS = {
   wood: {
     label: 'Wooden tally', clue: 'A deep middle notch',
+    interest: 'If that deep cut was an accident, I’ve counted one too many. I’d like another pair of eyes on it.',
     hint: 'Count the cuts on this stick. Three, with the middle one cut deep. Can you tell what made it?',
     give: 'Here. Run a thumb across the cuts and see what you make of them.',
     reply: 'There! The middle cut goes right across the grain. Somebody made that with a knife.',
@@ -107,6 +108,7 @@ export const MARKS = {
   },
   cord: {
     label: 'Knotted cord', clue: 'One knot conceals another',
+    interest: 'I can count the knots by sight or by touch. The queer thing is, I get a different count each way.',
     hint: 'This cord looks as if it has a knot at either end. Feel the thicker one. How many do you suppose there are?',
     give: 'Take the cord. Mind you leave the knots as they are.',
     reply: 'Three knots. The big one has a little one tucked inside it. Feel there, under my finger.',
@@ -114,6 +116,7 @@ export const MARKS = {
   },
   stone: {
     label: 'Striped pebble', clue: 'A stripe goes round the edge',
+    interest: 'I keep turning the stone over, looking for the end of that white stripe. Can you find it?',
     hint: 'See the white line on this little stone? Turn it over and look where the line goes.',
     give: 'You can have it. Turn the pale side up.',
     reply: 'The stripe comes all the way around. Both ends meet right here.',
@@ -121,6 +124,7 @@ export const MARKS = {
   },
   paper: {
     label: 'Folded paper', clue: 'An ink blot has a twin',
+    interest: 'One blot I can understand. It’s the pale one that bothers me. How did it come to look so much like the dark one?',
     hint: 'I found two spots of ink on this paper. One is pale and one is dark. How do you account for that?',
     give: 'Here it is. Try folding it along the crease.',
     reply: 'The two spots meet when you fold it. The paper was shut while the ink was still wet.',
@@ -128,6 +132,7 @@ export const MARKS = {
   },
   card: {
     label: 'Calling card', clue: 'A faint line below the name',
+    interest: 'I can read the name well enough. It’s that faint line underneath that keeps catching my eye.',
     hint: 'There is a line under the name on this calling card. You have to hold it sideways to see it.',
     give: 'Here, hold the card by the edges. The marks take a good eye.',
     reply: 'That line is writing. Somebody wrote on a sheet of paper with this card underneath.',
@@ -135,6 +140,7 @@ export const MARKS = {
   },
   ticket: {
     label: 'Ticket stub', clue: 'Only half a hole',
+    interest: 'That little hollow in the edge is so neatly rounded. I wonder what the other piece looked like.',
     hint: 'Have a look at the edge of this ticket. What do you suppose made that little half circle?',
     give: 'Here is the stub. You can see the mark more easily against the light.',
     reply: 'A ticket punch! The hole went across the place where they tore off the stub.',
@@ -142,6 +148,7 @@ export const MARKS = {
   },
   guide: {
     label: 'Page from a guide', clue: 'Two pencil marks on a plan',
+    interest: 'I’d like to know which way to set out. That pencil mark looks plain enough until I open the map.',
     hint: 'See the cross on this little plan of the fair? Somebody has marked a second place as well. I nearly missed it.',
     give: 'Take the plan. Open out that last fold carefully.',
     reply: 'There is a second cross under the fold. See the faint line joining the two?',
@@ -149,6 +156,7 @@ export const MARKS = {
   },
   ribbon: {
     label: 'Blue ribbon', clue: 'A dark patch in a fold',
+    interest: 'I’d meant to match this blue. Hold the ends together and tell me which shade you’d ask for.',
     hint: 'This ribbon used to be a different shade of blue. Can you tell where I saw the old color?',
     give: 'Take the ribbon and smooth it out. Have a look inside the fold.',
     reply: 'The fold kept the sun off this bit. What a deep blue it was!',
@@ -156,6 +164,7 @@ export const MARKS = {
   },
   swatch: {
     label: 'Cloth sample', clue: 'A row of little holes',
+    interest: 'I’d like to use this edge again. Those little holes are so even I wonder what used to be there.',
     hint: 'This bit of cloth looks quite plain until you hold it up to the light. What ran along that edge?',
     give: 'You may have the sample. Look at the edge where the thread is gone.',
     reply: 'A seam went along here. The stitches are out, but the holes are as regular as teeth.',
@@ -163,6 +172,7 @@ export const MARKS = {
   },
   chalk: {
     label: 'Chalked scrap', clue: 'A smudge beside a figure',
+    interest: 'I’m trying to reckon a bill. If I read that smudged figure wrong, the whole sum will be out.',
     hint: 'This figure looks like a three. See that bit of chalk dust on the left?',
     give: 'Here, keep your fingers off the chalk. It rubs away so easily.',
     reply: 'That was an eight before it got rubbed. You can still see the left half.',

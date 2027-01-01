@@ -239,6 +239,8 @@ export function encounterRequest(text, who, exchanges = []) {
   const s = requestWords(text);
   if (!s || !who?.personId || !who.scene) return null;
   const own = sameRow(who, who.errand) && who.errand.id === who.personId ? who.errand : null;
+  if (/^(?:why|why (?:does (?:it|that|this) matter|is (?:it|that|this) (?:so )?important)(?: to you)?|why do you (?:ask|care))$/.test(s)
+    && preview(who, 'interest').intent === 'interest') return ask('interest');
   // "Could you take it?" asks the other person to receive something.
   // It is not the visitor accepting the offered object.
   const addressed = /^(?:please )?(?:can|could|will|would) you\b/.test(words(text));
