@@ -679,10 +679,22 @@ function buildTug({ coarse }, p, ropes) {
   house(p, hx0, hx1, y0, 2.0, hw, { coarse, win: 1.5, overhang: 0.18, doors: 3 });
   const px = hx0 - 1.3;
   pilotHouse(p, px, y0 + 2.1, 1.25, hw * 0.47, 2.0, coarse);
-  // The tall stack amidships, black over a red band.
-  const sx = ln.x(0.47), top = y0 + 2.1 + 7.5;
-  p.spar([sx, y0 + 1.5, 0], [sx - 0.35, top, 0], 0.62, 0.58, { kind: SURF.iron, color: C.black, sides: coarse ? 6 : STACK_SIDES });
-  if (!coarse) p.spar([sx - 0.18, y0 + 2.2, 0], [sx - 0.24, y0 + 4.2, 0], 0.64, 0.63, { kind: SURF.paint, color: C.stackRed, sides: STACK_SIDES });
+  // T-4853. Paint the middle span of one tapered stack. A separate sleeve
+  // used to cut through the raked iron and disappear around the front.
+  const sx = ln.x(0.47), foot = y0 + 1.5, top = y0 + 2.1 + 7.5;
+  const cuts = coarse ? [0, 1] : [0, 0.7 / (top - foot), 2.7 / (top - foot), 1];
+  p.tube(cuts.map((t) => [sx - 0.35 * t, lerp(foot, top, t), 0]), cuts.map((t) => lerp(0.62, 0.58, t)),
+    { kind: SURF.iron, color: C.black, sides: coarse ? 6 : STACK_SIDES });
+  if (!coarse) {
+    // Parts.grid emits two unindexed triangles per side per span. Keep
+    // normals and wear coordinates continuous across both paint edges.
+    const { aKind, color } = p.geos.at(-1).attributes;
+    const span = STACK_SIDES * 6;
+    for (let i = span; i < 2 * span; i++) {
+      aKind.setX(i, SURF.paint);
+      color.setXYZ(i, ...C.stackRed);
+    }
+  }
   // The towing bitts aft and the steam whistle; a light pole mast forward.
   p.box([ln.x(0.82), y0 + 0.5, 0], [0.25, 0.5, 0.25], { kind: SURF.spar, color: C.spar });
   if (!coarse) p.box([ln.x(0.82), y0 + 0.85, 0], [0.12, 0.08, 0.6], { kind: SURF.spar, color: C.spar });

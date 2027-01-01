@@ -997,6 +997,10 @@ step "The 1812 and 1835 canoes leave wakes and rings at blade contact, clear of 
   node tools/test_canoe_wake.mjs
 step "The 1871 tug reflects on its own wake, leaving other vessel kinds unchanged (T-4839)" \
   node tools/test_tug_reflection.mjs
+step "A moving vessel keeps the same paint and wear, with per-vessel colours in the fleet (T-4852)" \
+  node tools/test_vessel_paint.mjs
+step "The red band follows the rake of the 1871 tug funnel all the way round (T-4853)" \
+  node tools/test_tug_stack.mjs
 step "Oar ripples stay in the 1893 lagoon as a moving gondola passes (T-4840)" \
   node tools/test_gondola_water_1893.mjs
 step "In 1904, passing carriage wheels throw spray in puddles and teams leave wet hoofprints (T-4841)" \
