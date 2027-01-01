@@ -68,14 +68,15 @@ const BODIES = [['glessner_frances_m_1904', [0, 1, 2, 3]], ['reynolds_mary_1904_
 // The gate. The box seen beside the seated skirt at its worst view, cm2 (dev 51c1561862, before: Frances
 // L0-L3 806 each, from her side; lady_1812 874, woman_working_1812 780, woman_country_1812 616, teen_girl_1904
 // 293, Christine Nelson 267; Mary Reynolds, Kate Ryan, Mattie Williamson, Mary Flynn under 4. After: Frances
-// 221 / 278 / 193 / 217, from behind, at the seat's back corners; lady_1812 109; the rest under 77).
+// 287 / 278 / 213 / 225, from her side in front of the side fall and from behind at the seat's back corners;
+// lady_1812 148; the rest under 145).
 export const BOX_CM2 = 320;
 // The review box's side edges, out from the middle of her hips (0.5 m across), given to the posture.
 export const SIDE_M = 0.25;
 // The seat's foot, under the hem, is not beside the skirt: only what stands higher than UNDER_M is counted.
 export const UNDER_M = 0.15;
 // Skirt points more than IN_M inside the box, the deepest at most IN_DEEP_MM (dev: Frances L0 13, 62 mm deep;
-// after: 6, 12 mm; teen_girl_1904 17 mm, under her thighs, in dev too).
+// after: 11, 18 mm; teen_girl_1904 17 mm, under her thighs, in dev too).
 export const IN_M = 0.01, IN_DEEP_MM = 25;
 const SECONDS = 1.5, HZ = 30;
 

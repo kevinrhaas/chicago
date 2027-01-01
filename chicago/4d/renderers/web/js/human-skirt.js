@@ -202,13 +202,10 @@ export const SEAT_REACH = Object.freeze({ bench: 0.28, bench_feet: 0.28, sit: In
 // back as before, the sides out to the side), and falls at whichever edge it meets first, the back
 // (reach) or the side. A seat named only by its posture (`bench`, `bench_feet`: the town's benches and
 // bleachers, long, with no edge beside the sitter) keeps the round 10 drape, which lies back along the
-// seat and falls only past its back. SEAT_SPILL_FWD: on a seat with side edges the cloth at her sides is seat cloth
-// that far further forward than LAP.z (weighted by sin^2 of its angle from the front, so the lap over
-// the knees is unchanged), so the fall at the side edge starts level with the front of the hips, not
-// behind them (the box's side face stood bare in front of the fall: 287 cm2 with 0, 204 with 0.07; 0.14
-// took it to 134 but pulled the cloth off the outside of the thigh by the hip, skin showing in the
-// people review's six-roles-seated-frances-side-close, round 14's second run).
-export const SEAT_SPILL_FWD = 0.07;
+// seat and falls only past its back. Not done (round 14's picture runs): starting the seat cloth at her
+// sides further forward than LAP.z (so the side fall begins level with the front of the hips, where the
+// box's side face still shows in front of it) pulled the cloth off the outside of the thigh by the hip,
+// skin showing in six-roles-seated-frances-side-close, at 0.14 m and at 0.07 m.
 // The fall at a side edge hangs this far out past it (as SEAT_REACH stands 1 cm past the box's back).
 export const SEAT_SIDE_CLEAR_M = 0.01;
 // T-3553 round 11 (the MacBook check of 27 December, John Glessner on the review's box: "standing, it
@@ -1064,7 +1061,7 @@ function seatWeights(b, o, plan) {
         if (base > 1e-3) { for (let c = 0; c < 4; c++) { const x = si.getComponent(i, c), w = sw.getComponent(i, c); if (w > 0 && !leg.has(x)) { ids.push(x); ws.push(share * w / base); } } }
         else { ids.push(pelvisIndex); ws.push(share); }
       };
-      const th = Math.atan2(X, Z), sn = Math.sin(th), fwd = plan.spill ? SEAT_SPILL_FWD * sn * sn : 0, fr = smooth((Z - z0 - fwd) / (z1 - z0));
+      const th = Math.atan2(X, Z), fr = smooth((Z - z0) / (z1 - z0));
       if (fr > 0) {
         // On the lap (T-3553 round 11, LAP): each thigh, and each shin below the knee, lowered onto it.
         const t = smooth((c0 - y) / (c0 - c1)), wl = smooth((X + 0.05) / 0.1);
