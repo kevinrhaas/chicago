@@ -21,8 +21,9 @@ import re
 from threading import Lock
 import wave
 
-# Selected by ear from this particular voice bank. These are original
-# performances for the scene's roles, not impersonations of real speakers.
+# Stock voice indices for this specific bank. The additional roles use
+# LibriSpeech corpus categories and a range of measured paces and registers.
+# These choices are dramatic casting, never recordings of the residents.
 _LIBRITTS_CAST = {
     "1812:heald_nathan": 499,
     "1812:kinzie_john_elder": 678,
@@ -37,6 +38,45 @@ _LIBRITTS_CAST = {
     "1893:fair1893-ferris-south": 48,
     "1893_downtown:passenger_f": 29,
     "1933:fair1933-gate_1933_wait_0_0": 240,
+    "1812:heald_rebekah": 87,
+    "1812:kinzie_eleanor": 251,
+    "1812:ouilmette_archange": 389,
+    "1812:burnett_george": 308,
+    "1812:hamilton_john": 436,
+    "1812:van_voorhis_isaac": 670,
+    "1835:egan_emeline": 14,
+    "1835:robinson_catherine": 694,
+    "1835:egan_william_b": 578,
+    "1835:calhoun_john": 489,
+    "1835:blodgett_tyler_k": 201,
+    "1835:carpenter_philo": 521,
+    "1871:hh_1871_city_09_006_1": 239,
+    "1871:hh_1871_north_clark_076_1": 638,
+    "1871:hh_1871_south_wabash_067_1": 568,
+    "1871:hh_1871_north_clark_066_1": 763,
+    "1871:hh_1871_court_house_016_1": 459,
+    "1871:hh_1871_south_wabash_017_1": 485,
+    "1904:pa1904_kimball_william_w": 684,
+    "1904:pa1904_lowden_frank_orren": 878,
+    "1904:pa1904_lee_blewett": 770,
+    "1904:pa1904_lee_frances_glessner": 764,
+    "1904:pa1904_pullman_mrs_george_m": 567,
+    "1904:pa1904_pike_mrs_eugene_s": 558,
+    "1893:fair1893-german-gate": 592,
+    "1893:fair1893-moorish-door": 490,
+    "1893:fair1893-cider-press": 440,
+    "1893:fair1893-popcorn": 39,
+    "1893:fair1893-party-0": 761,
+    "1893_downtown:downtown1893-congress-leiter": 690,
+    "1893_downtown:downtown1893-congress-stairs-east": 186,
+    "1893_downtown:seated_passenger_f": 62,
+    "1893_downtown:seated_passenger_m": 797,
+    "1933:fair1933-post_north_entrance_booths_cash_1": 385,
+    "1933:fair1933-post_gate_23rd_1933_patrol": 902,
+    "1933:fair1933-post_sky_1": 837,
+    "1933:fair1933-fair_lincoln_drive_booths_2_0": 699,
+    "1933:fair1933-fair_stand_1277": 618,
+    "1933:fair1933-fair_stand_1901": 312,
 }
 
 # Duration and volume relative to neutral conversation.
@@ -52,6 +92,24 @@ _EMOTION = {
     "sad": (1.13, .48, .51), "indifferent": (1.03, .43, .42),
     "concentration": (1.09, .51, .56),
 }
+
+
+def _spoken(text):
+    """Piper pronunciation hints only. Leave transcripts and cache keys intact."""
+    # A full stop after a middle initial can end the sentence. A bare A
+    # sounds like the article. Give it the vowel of "eight".
+    text = re.sub(r"\b([A-Z])\.(?=\s+[A-Z])", lambda m: "Eigh" if m[1] == "A" else m[1], text)
+    text = text.replace("John Calhoun", "John Calhoon")
+
+    def birthday(match):
+        day = int(match[1])
+        suffix = "th" if 11 <= day <= 13 else {1: "st", 2: "nd", 3: "rd"}.get(day % 10, "th")
+        return f"born on {match[2]} {day}{suffix}, "
+
+    text = re.sub(r"born on (\d{1,2}) ([A-Z][a-z]+) (?=\d{4}\b)", birthday, text)
+    text = re.sub(r"\b(17|18|19)([1-9]\d)\b", r"\1 \2", text)
+    # The phonemizer joins "twenty-eight" and can swallow "eight".
+    return re.sub(r"\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)-(?=\w)", r"\1 ", text, flags=re.I)
 
 
 def _direct_pcm(pcm, delivery, rate, speaker):
@@ -155,10 +213,7 @@ class EncounterAudio:
                 out.setnchannels(1)
                 out.setsampwidth(2)
                 out.setframerate(self.sample_rate)
-                # Keep the authored transcript and cache key intact. The
-                # phonemizer joins "twenty-eight" and can swallow "eight".
-                spoken = re.sub(r"\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)-(?=\w)",
-                                r"\1 ", text, flags=re.I)
+                spoken = _spoken(text)
                 for chunk in self._voice.synthesize(spoken, syn_config=config):
                     out.writeframes(_direct_pcm(chunk.audio_int16_bytes, delivery, self.sample_rate, speaker))
             wav = buf.getvalue()
