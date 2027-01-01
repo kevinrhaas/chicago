@@ -5,11 +5,13 @@
 // Four feet square on the same metre UVs as the underlying scans (batched.mjs).
 // T-4529: drawn at 256 texels a repeat (4.8 mm each): at 128 a carpet's outline
 // was two texels wide and crawled in steps at walking distance.
+import { servicePrint } from './tremont-service.mjs';
 import { GUEST_PAPERS, guestScheme } from './hotel-guest-floor.mjs';
 
 export const HOTEL_PATTERN = { plain: 0, marble: 1, panel: 2, paper: 3, carpet: 4, parquet: 5,
   // T-4089: the guest chambers' papers, the house's print on other grounds (GUEST_PAPERS 1..3)
   paper_sage: 6, paper_rose: 7, paper_grey: 8, linen: 9, china: 10 };
+export const TREMONT_PATTERN = { ...HOTEL_PATTERN, shellfish: 11, counter: 12 };
 const GUEST_PAPER = [HOTEL_PATTERN.paper, HOTEL_PATTERN.paper_sage, HOTEL_PATTERN.paper_rose, HOTEL_PATTERN.paper_grey];
 const P = HOTEL_PATTERN;
 const schemes = {
@@ -71,7 +73,8 @@ export function hotelPatterns(building, plan) {
   const { ground, ink, tile, cuts, petals, lozenge } = schemes[building];
   // The bank shares the marble but has no tables to lay.
   const dining = building !== 'first_national_bank_1871';
-  const size = 256, depth = dining ? Object.keys(P).length : P.linen;
+  const oysterBar = building === 'tremont_house_1871';
+  const size = 256, depth = dining ? Object.keys(oysterBar ? TREMONT_PATTERN : P).length : P.linen;
   const data = new Uint8ClampedArray(size * size * depth * 4);
   let seed = 4088;
   for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
@@ -87,6 +90,7 @@ export function hotelPatterns(building, plan) {
     const wash = Math.cos(tau * (2 * u + v)) + 0.43 * Math.sin(tau * (5 * v - 3 * u))
       + 0.18 * Math.cos(tau * (11 * u + 7 * v)) + 0.08 * Math.sin(tau * (23 * u - 17 * v));
 
+    if (oysterBar) servicePrint(u, v, fleck, (base, dye, mix, light) => put(TREMONT_PATTERN.shellfish, base, dye, mix, light));
     if (dining) {
       // T-4837. Reconstructed damask, a repeat across one setting and down
       // the full width of the cloth. Its woven diamond is visible in raking views.
@@ -117,6 +121,10 @@ export function hotelPatterns(building, plan) {
     const vein = 0.44 * band(ridge, 0.34) + 0.56 * band(ridge, 0.10);
     const cloud = 0.86 + 0.07 * wash + 0.04 * fleck;
     put(P.marble, white, [0, 0, 0], vein, cloud);
+    // The oyster counter is one pale slab. The floor shader would lay
+    // dark floor tiles and grout over it if it used the floor layer.
+    if (oysterBar) put(TREMONT_PATTERN.counter, [244, 241, 232], [129, 133, 139], vein,
+      0.96 + 0.034 * wash + 0.035 * fleck);
 
     // A pair of vertical panels between a foot rail and a moulded cap.
     const edge = Math.min(seam(2 * u) / 2, v - 0.06, 0.94 - v);
