@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4464, ts: '2027-01-01T16:25:07.734Z', date: 'Jan 1, 2027, 10:25 AM CT', title: 'State Street shops and Prairie Avenue estates in 1893', kind: 'improvement',
+    items: [
+      'Look up at the twin pediments of the Fisk millinery house. Select a storefront to see the period evidence behind it.',
+      'Twelve more buildings line Prairie Avenue’s back lots and the Pullman gardens, including the palm house, stables and the older Dexter frame house.',
+    ] },
   { v: 4463, ts: '2027-01-01T14:25:09.293Z', date: 'Jan 1, 2027, 8:25 AM CT', title: 'Glass and lamplight at the 1871 hotel tables', kind: 'polish',
     items: [
       'The goblets catch the light and take on the colour of the linen. At Palmer House, the barber shop’s lamps no longer shine through the dining room floor.',

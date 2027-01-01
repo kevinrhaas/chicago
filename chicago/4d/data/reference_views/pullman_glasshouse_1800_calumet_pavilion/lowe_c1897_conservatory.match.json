@@ -128,7 +128,7 @@
   "flora_renderer_sources": [
     {
       "file": "tools/photo_match.mjs",
-      "sha256": "75e452b467c22fc5d00cd4b512706c364c942d181869e504f7218ea25167a79c"
+      "sha256": "7a3ccb538d777126645c6798404fe0927b8518db5a6e72740f8c3149fbb5b6f2"
     },
     {
       "file": "tools/photo_match_flora.mjs",
@@ -136,34 +136,34 @@
     },
     {
       "file": "renderers/web/js/front-yards.js",
-      "sha256": "1d76c4415a93713c9e01d4b8400d4dbb0175f88a8eadb3414a66b7666f3be2ff"
+      "sha256": "fa6aaecc1681793997bd84b17ef7a65cacbfe3de9e411e8715aa553c6b72b280"
     },
     {
       "file": "renderers/web/js/street-trees.js",
-      "sha256": "90d02b3e6b6ac5d1ab27a0eb3088f72719a8c1f59a7624dd833db80b127268f2"
+      "sha256": "9371d03fd9050751176a6ba3bb188c715694a35a88dff17944342b02cf8a0057"
     },
     {
       "file": "renderers/web/js/tree-instances.js",
-      "sha256": "a103f17c2d5a18b12a39126c62c539dd69ad9a118939254589b0b579d4cb9c61"
+      "sha256": "6ef0ec342d1454d9e8468656bdbac336264b3c98fce05d873c0ec4e9967960b9"
     },
     {
       "file": "renderers/web/js/tree-model.js",
-      "sha256": "1ec46dc2bfb15d13dab2260c022b31d4ee88b7302aab5be62069b2eaf5e198e2"
+      "sha256": "175c35875648d169d9dab1bd358a3f2f2b908f0d0e29bc060cfacce7af576a50"
     },
     {
       "file": "renderers/web/js/tree-surface.js",
-      "sha256": "23dec0e5dda80547d8ee2ae86f1400fb1a4af2bd54ca0b53d7fe8d52f088cc84"
+      "sha256": "adddcf4d30a888f559517fbf81de86f3fcb7c77cee3b619ae5a3c0ad8dbd20b3"
     },
     {
       "file": "renderers/web/js/season.js",
-      "sha256": "8407ba119eef8e26e1bfb4bf1d9dd2c4786d2981165f2d232fe53d2347a9bda7"
+      "sha256": "993f25721be8feb8340618c0ae75701102cd0d195874e4927dd8aeb1fd9c20b6"
     },
     {
       "file": "renderers/web/js/trees.js",
-      "sha256": "bd022919ca052610595908f83128dfceea976790c5bf2eff63f381abaa3b89b5"
+      "sha256": "a01cc54336f5cb5ae7d4ed432b421926f66a8a05ba9c0b3f463f511f22d947a3"
     }
   ],
-  "flora_sha256": "f4747fb4262a2dcbd2094aae07767a400e8a2fcf00e995b59dfacad46f5fcd72",
+  "flora_sha256": "7de0190b9792343531a44d5ab652a1a16290e6b136eb0cd7bc5ce0eefa3c690e",
   "side_by_side": "docs/RESEARCH/photo-match/pullman_glasshouse_1800_calumet_pavilion/lowe_c1897_conservatory-side-by-side.jpg",
   "verdict": "matches",
   "differences": [
