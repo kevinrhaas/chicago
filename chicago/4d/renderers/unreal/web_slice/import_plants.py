@@ -23,10 +23,7 @@ errors = []
 # flora.js's `chiExtra`, term by term, with its LEAF numbers. A blade is a thin skin: what comes through it and round it is
 # many times what it reflects, and that is what makes a sunlit prairie bright. The web gives it no shade, under trees and
 # under cloud alike, and neither does this. `Shows` is the root of the corner's share of GLOW_MOST (flora_corridor.js `glows`).
-# Unreal's picture stands lighter than the web's, most of all under trees and cloud, where the eye opens to the shade and this light
-# has none. Whole, it glared: the river bank of 1835 stood at 2.7 times the web's green, 1812's grass under trees at 2.5, in the sun
-# at 1.4. This share is set by those pictures, not measured from a leaf.
-GLOW_SHARE = 0.55
+# `Between` is the sky's light handed on between blades: a little for grass blades, by how open the corner stands, none for the rest.
 GLOW = """
 float nl = dot(N, L);
 float ahead = pow(saturate(dot(V, -L) * 0.5 + 0.5), 3.2);
@@ -37,8 +34,31 @@ float3 extra = Sun * (0.74 * max(-nl, 0) * (0.42 + 0.58 * ahead) + 0.34 * max(nl
 float3 h = normalize(L + V);
 float edge = 0.035 + 0.965 * pow(1 - saturate(dot(V, h)), 5);
 extra += Sun * pow(max(dot(N, h), 0), 38) * edge * 0.85 * step(0, nl) * open;
-return GLOW_SHARE * extra * Skin;
+extra += float3(0.073, 0.054, 0.035) * PI * Sky * hue * min(0.47, Shows * Between) * step(1e-4, Between);
+return extra * Skin * Ribs;
 """
+
+
+# A long blade near by (flora.js, the branch for kinds 2.5 to 3.05): its face rolls from edge to edge, so one half turns to the sun when the other
+# turns away, and it has ribs, a keel and a pale margin, all gone when a blade is a few pixels wide. xyz is the normal, w what the colour is
+# multiplied by, over the mean the corners hold. And a tuft's sheet (kinds 3.05 to 3.5), whose stems each turn a little to the side: without that a
+# sheet that stands edge on to the sun is black from end to end.
+ROLL = """
+float3 n = normalize(N) * Side;
+if (Leans > 0.5) { n.xy += float2(n.y, -n.x) * Stem.x * 0.5 * 0.90; return float4(normalize(n), 1); }
+if (Rolls < 0.5 || UV.y < 0.999) return float4(n, 1);
+float x = UV.x, edge = abs(x * 2 - 1);
+float seen = 1 - smoothstep(0.012, 0.05, fwidth(x));
+float keel = 1 - smoothstep(0.01, 0.1, edge), fold = smoothstep(0.37, 0.85, edge);
+float3 across = ddx(W) * ddx(x) + ddy(W) * ddy(x);
+across /= max(length(across), 1e-9);
+n = normalize(n + across * (x - 0.5) * (0.32 + 0.5 * fold) * seen);
+return float4(n, (0.84 + (0.062 * sin(x * 94.248) + 0.22 * keel + 0.18 * fold) * seen) / 0.922);
+"""
+
+
+# How open a corner stands (`vChiLit`) over the root the corner carries of it: a drawn blade, and a tuft's sheet, which keeps 0.68 of its glow.
+BETWEEN = {'solid': round(GLOW_MOST ** 0.5, 2), 'sward': round((GLOW_MOST / 0.68) ** 0.5, 2)} if GLOW_MOST else {}
 
 
 # The far prairie's clumps (flora.js, plantMaterial with `billboard`, and `chiFade`): each turns its face to the visitor round its own
@@ -70,7 +90,12 @@ def sward():
     m.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_DEFAULT_LIT)
     kept = MEL.get_material_property_input_node(m, P.MP_BASE_COLOR)      # colour x what a leaf keeps of it
     whole = MEL.get_inputs_for_material_expression(m, kept)[0]
-    MEL.connect_material_property(whole, '', P.MP_BASE_COLOR)
+    # The web's blades are a Lambert surface, which its sky (an environment map) never reaches: the sun, and the light through a blade, are all
+    # they have. So no sky on them here either, neither dull nor as a shine, or the field turns olive and grey.
+    for what in (P.MP_AMBIENT_OCCLUSION, P.MP_SPECULAR):
+        none = MEL.create_material_expression(m, unreal.MaterialExpressionConstant, 900, 0)
+        none.set_editor_property('r', 0.0)
+        MEL.connect_material_property(none, '', what)
 
     def node(cls, y, **props):
         n = MEL.create_material_expression(m, getattr(unreal, 'MaterialExpression' + cls), 900, y)
@@ -81,6 +106,26 @@ def sward():
     def join(a, out, b, into):
         if not MEL.connect_material_expressions(a, out, b, into):
             errors.append(f'M_Year_Sward: {a.get_name()} did not join {into}')
+    place, where = node('TextureCoordinate', 1000), node('TruncateLWC', 1100)
+    join(node('WorldPosition', 1100, world_position_shader_offset=unreal.WorldPositionIncludedOffsets.WPT_CAMERA_RELATIVE), '', where, '')
+    stems = node('TextureSampleParameter2D', 1150, parameter_name='NormalTexture', texture=MEL.get_material_default_texture_parameter_value(m, 'NormalTexture'), sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL)
+    roll = node('Custom', 1000, code=ROLL, output_type=unreal.CustomMaterialOutputType.CMOT_FLOAT4)
+    takes = {'N': node('VertexNormalWS', 1050), 'Side': node('TwoSidedSign', 1060), 'UV': place, 'W': where, 'Rolls': node('ScalarParameter', 1070, parameter_name='Rolls', default_value=0.0),
+             'Leans': node('ScalarParameter', 1080, parameter_name='Leans', default_value=0.0), 'Stem': stems}
+    wants = [unreal.CustomInput() for _ in takes]
+    for pin, k in zip(wants, takes):
+        pin.set_editor_property('input_name', k)
+    roll.set_editor_property('inputs', wants)
+    for k, a in takes.items():
+        join(a, 'RGB' if a is stems else '', roll, k)
+    turned, ribs, ribbed = node('ComponentMask', 1000, r=True, g=True, b=True, a=False), node('ComponentMask', 1030, r=False, g=False, b=False, a=True), node('Multiply', 50)
+    join(roll, '', turned, '')
+    join(roll, '', ribs, '')
+    m.set_editor_property('tangent_space_normal', False)
+    MEL.connect_material_property(turned, '', P.MP_NORMAL)
+    join(whole, '', ribbed, 'A')
+    join(ribs, '', ribbed, 'B')
+    MEL.connect_material_property(ribbed, '', P.MP_BASE_COLOR)
     corner, own, sky = node('VertexColor', 100), node('Multiply', 200), node('SkyLightEnvMapSample', 400)
     join(corner, '', own, 'A')
     join(node('PerInstanceCustomData3Vector', 250, data_index=0, const_default_value=unreal.LinearColor(1, 1, 1, 1)), '', own, 'B')
@@ -88,8 +133,8 @@ def sward():
     join(node('Constant', 500, r=1.0), '', sky, 'Roughness')
     skin = node('TextureSampleParameter2D', 300, parameter_name='BaseColorTexture', texture=MEL.get_material_default_texture_parameter_value(m, 'BaseColorTexture'))
     feeds = {'Own': (own, ''), 'Shows': (corner, 'A'), 'Skin': (skin, 'RGB'), 'Sky': (sky, ''), 'Sun': (node('AtmosphericLightColor', 600), ''),
-             'L': (node('AtmosphericLightVector', 650), ''), 'V': (node('CameraVectorWS', 700), ''), 'N': (node('PixelNormalWS', 750), '')}
-    glow = node('Custom', 800, code=GLOW.replace('GLOW_MOST', str(float(GLOW_MOST))).replace('GLOW_SHARE', str(GLOW_SHARE)), output_type=unreal.CustomMaterialOutputType.CMOT_FLOAT3)
+             'L': (node('AtmosphericLightVector', 650), ''), 'V': (node('CameraVectorWS', 700), ''), 'N': (node('PixelNormalWS', 750), ''), 'Between': (node('ScalarParameter', 850, parameter_name='Between', default_value=0.0), ''), 'Ribs': (ribs, '')}
+    glow = node('Custom', 800, code=GLOW.replace('GLOW_MOST', str(float(GLOW_MOST))), output_type=unreal.CustomMaterialOutputType.CMOT_FLOAT3)
     pins = []
     for k in feeds:
         pins.append(unreal.CustomInput())
@@ -158,6 +203,11 @@ def dressed(was, far):
     if name not in worn:
         mi = worn[name] = fresh(was.get_path_name(), name)
         MEL.set_material_instance_parent(mi, clump if far else blade)
+        for kind, share in BETWEEN.items():
+            if f'flora_{kind}_' in name:
+                MEL.set_material_instance_scalar_parameter_value(mi, 'Between', share)
+                MEL.set_material_instance_scalar_parameter_value(mi, 'Rolls', float(kind == 'solid'))
+                MEL.set_material_instance_scalar_parameter_value(mi, 'Leans', float(kind == 'sward'))
         MEL.update_material_instance(mi)
     return worn[name]
 

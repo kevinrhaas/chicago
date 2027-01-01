@@ -631,6 +631,26 @@ class TownTurf(unittest.TestCase):
             with self.assertRaises(ValueError):
                 ground_grain.far(d, sward, d, web=d)
 
+    def test_the_grass_is_lit_as_the_web_lights_it(self):
+        """Every number of the grass's light against the line of flora.js it comes from: a change there must be carried, not pass unseen."""
+        web = (ground_grain.WEB / 'flora.js').read_text()
+        slice_ = Path(ground_grain.__file__).parent
+        ours = {n: (slice_ / n).read_text() for n in ('import_plants.py', 'flora_corridor.js')}
+        pairs = (   # the web's line, our file, our line
+            ('const cardMat = plantMaterial({ uniforms, billboard: true, membrane: 0.30 });', 'flora_corridor.js', 'export const CARD_MEMBRANE = 0.3;'),
+            ('const mat = new THREE.MeshLambertMaterial({', 'import_plants.py', 'for what in (P.MP_AMBIENT_OCCLUSION, P.MP_SPECULAR):'),
+            ('transmit: 0.74,', 'import_plants.py', '0.74 * max(-nl, 0)'), ('scatter: 0.34,', 'import_plants.py', '0.34 * max(nl, 0)'), ('skyTransmit: 0.05,', 'import_plants.py', 'PI * Sky * 0.05 * filtered'),
+            ('tint: [0.66, 1.0, 0.42],', 'import_plants.py', 'float3(0.66, 1.0, 0.42)'),
+            ('chiExtra += vec3(.073,.054,.035)*uChiSky*chiHue*min(.47,vChiLit);', 'import_plants.py', 'float3(0.073, 0.054, 0.035) * PI * Sky * hue * min(0.47, Shows * Between)'),
+            ('if (vChiBotany.z > 3.05 && vChiBotany.z < 3.5) chiOpen *= .68;', 'flora_corridor.js', 'z > 3.05 && z < 3.5 ? 0.68 : 1'),
+            ('chiRoundedN.xz += lean*(stem.b-.5)*.90;', 'import_plants.py', 'float2(n.y, -n.x) * Stem.x * 0.5 * 0.90'),
+            ('chiRoundedN = normalize(chiRoundedN + across*(vChiBotany.x-.5)*(.32+.5*fold)*chiResolvable);', 'import_plants.py', 'across * (x - 0.5) * (0.32 + 0.5 * fold) * seen'),
+            ('chiLeafSurface *= .84 + (.062*chiRidges+.22*keel+.18*fold)*chiResolvable;', 'import_plants.py', '(0.84 + (0.062 * sin(x * 94.248) + 0.22 * keel + 0.18 * fold) * seen) / 0.922'))
+        for line, name, own in pairs:
+            self.assertEqual(web.count(line), 1, f'flora.js says it otherwise now: {line}')
+            self.assertIn(own, ours[name])
+        self.assertNotIn('GLOW_SHARE', ours['import_plants.py'])      # no share set by eye
+
 
 class YearApp(unittest.TestCase):
     """build_year_app.py takes a year only as the importer left it."""

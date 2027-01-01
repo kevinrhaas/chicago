@@ -480,11 +480,13 @@ The ground plants of 1812 and 1835 (T-4699) wear a surface of their own, `M_Year
 `import_plants.py`. It has flora.js's two lights: what a matt blade sends back, and `chiExtra`, the light through and round a
 thin blade, which on the web is several times the first and makes a sunlit prairie bright. How much of it a corner sends
 on is the root of its share of `GLOW_MOST` in the corner's alpha (`flora_corridor.js`, `glows`). The web gives this light no
-shade, under a tree or a cloud, and neither does Unreal. Left out are the brighter rim of a wild petal and a small bounce
-of the sky between blades. An export from before says nothing of it (no `plants.glow_most`), and its plants keep the
-year's leaves. Unreal takes 0.55 of this light (`GLOW_SHARE`), a number set by pictures and not measured from a leaf: whole,
-it glared where the eye opens to the shade. In linear green the plants now stand at 1.25 times the web's on 1812's sunlit
-prairie, 2.2 times under its trees and 1.8 times on 1835's river bank under cloud, where the bare road beside them is at 2.2.
+shade, under a tree or a cloud, and neither does Unreal. A card, which stands for many blades, has 0.3 of it, as there. The web's
+grass is a Lambert surface that its sky never reaches, so this one takes no light from the sky either, only the little that
+flora.js hands on between blades. Long blades roll from edge to edge, and the stems of a tuft's sheet each turn to the side as far
+as the blue of the web's stem picture says (carried as a normal picture). Left out is the brighter rim of a wild petal. An export
+from before says nothing of this light (no `plants.glow_most`), and its plants keep the year's leaves. Measured on 1812's
+prairie, same eye, web then Unreal (1 January 2027): lightness near 85 and 87, in the middle 86 and 93, the darkest twentieth 42
+and 39, hue 85 and 79 degrees, saturation 0.82 and 0.71. 1835 is not measured with it yet.
 
 Open: 1871's leaves stand at about a third of the web's brightness. The web multiplies that year's
 sky by six, which its scene file calls a grade and not a measurement, and that is not copied here.
