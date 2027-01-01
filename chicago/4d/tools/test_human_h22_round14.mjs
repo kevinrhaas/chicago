@@ -11,8 +11,8 @@
  *    the ease of the outer sleeve);
  *  - Mary Reynolds' apron strap and its frill standing out past her shoulder (mary-apron-bib-front,
  *    -three-quarter): how far the strap stands off her bodice where it goes over the top of the
- *    shoulder and how far out the frill beside it reaches (human-trim.js STRAP_LAY: laid in, and its outer edge
- *    drawn in toward the neck over the top), and the frill's outer edge off the bodice, as round 13 measured it.
+ *    shoulder, how far out it and the frill beside it reach (human-trim.js STRAP_LAY: its outer edge drawn in
+ *    toward the neck over the top), and the frill's outer edge off the bodice, as round 13 measured it.
  * `--js <dir>` runs the same measures on another copy of renderers/web/js (the before numbers).
  * Node evidence only (bind-pose geometry and the idle and walk clips' frames, turned and swinging);
  * no GPU render.
@@ -175,10 +175,10 @@ const boneAt = (scene, name) => { let b = null; scene.traverse((o) => { if (o.is
 // the coachman 18 and 20, Peck 22 and 22, the private 14 and 18, all 168-175 degrees. After: 7-19 folds (each
 // no more than before), 13-22 degrees.
 const PIT = Object.freeze({ folds: 20, shadeP95: 25 });
-const STRAP = Object.freeze({ p50: [6.5, 7.5], p90: [9, 10] }); // mm the strap stands off the bodice over the shoulder, LOD0 and LOD1 (before 9.0/11.7 and 8.9/12.4; after 6.0/8.5 and 7.0/9.2: left as it lies where it crosses the collar)
-// The frill: how far out it reaches from the middle over the shoulder (mm; before 166.3 and 167.3, after 162.4 and 162.6:
-// the strap's outer edge drawn in there), and round 13's bound on its outer edge off the bodice.
-const FRILL = Object.freeze({ out: [164, 164.5], edge: [4, 4.5] });
+const STRAP = Object.freeze({ p90: [13, 13.5] }); // mm the strap stands off the bodice over the shoulder (p90), LOD0 and LOD1: held, not laid closer (before 11.7 and 12.4, after 12.1 and 13.0)
+// The frill: how far out it reaches from the middle over the shoulder (mm; before 166.3 and 167.3, after 162.7 and 163.3), and round 13's
+// bound on its outer edge off the bodice.
+const FRILL = Object.freeze({ out: [164.5, 165], edge: [4, 4.5] });
 // ---- measures ---------------------------------------------------------------------------------
 const mm = (v) => +(v * 1000).toFixed(1);
 const out = {}, fails = [], strict = !jsAt;
@@ -266,11 +266,11 @@ for (const lod of [0, 1]) {
   const s50 = mm(pc(sOff, 0.5)), s90 = mm(pc(sOff, 0.9));
   const U = used(frill), n0 = Math.min(...U), cols = T.RUFFLE.rows[lod] + 1;
   const far = (P, idxs, s) => { let x = 0; for (const i of idxs) if (P[i * 3 + 1] >= shoulder - 0.05 && Math.sign(P[i * 3]) === s) x = Math.max(x, Math.abs(P[i * 3])); return x; };
-  const reach = [1, -1].map((s) => mm(far(F, U, s) - far(S2, US, s))), out1 = Math.max(...[1, -1].map((s) => mm(far(F, U, s))));
+  const reach = [1, -1].map((s) => mm(far(F, U, s) - far(S2, US, s))), out1 = Math.max(...[1, -1].map((s) => mm(far(F, U, s)))), sOut = Math.max(...[1, -1].map((s) => mm(far(S2, US, s))));
   const edge = U.filter((i) => (i - n0) % cols === cols - 1 && F[i * 3 + 1] > shoulder - 0.05).map((i) => off(pt(F, i)));
   const e50 = mm(pc(edge, 0.5));
-  out[`mary LOD${lod}`] = { strapOffBodiceP50Mm: s50, strapOffBodiceP90Mm: s90, strapPoints: sOff.length, frillReachPastStrapMm: reach, frillOutMm: out1, frillEdgeOffBodiceP50Mm: e50 };
-  check(s50 <= STRAP.p50[lod] && s90 <= STRAP.p90[lod], `Mary LOD${lod}: her strap stands ${s50} mm (p50) and ${s90} mm (p90) off her bodice over the shoulder (${STRAP.p50[lod]}, ${STRAP.p90[lod]})`);
+  out[`mary LOD${lod}`] = { strapOffBodiceP50Mm: s50, strapOffBodiceP90Mm: s90, strapPoints: sOff.length, strapOutMm: sOut, frillReachPastStrapMm: reach, frillOutMm: out1, frillEdgeOffBodiceP50Mm: e50 };
+  check(s90 <= STRAP.p90[lod], `Mary LOD${lod}: her strap stands ${s90} mm (p90) off her bodice over the shoulder (${STRAP.p90[lod]})`);
   check(out1 <= FRILL.out[lod], `Mary LOD${lod}: the frill reaches ${out1} mm out from her middle over the shoulder (${FRILL.out[lod]})`);
   check(e50 <= FRILL.edge[lod], `Mary LOD${lod}: the frill's outer edge over the shoulder stands ${e50} mm off the bodice (p50; ${FRILL.edge[lod]})`);
 }

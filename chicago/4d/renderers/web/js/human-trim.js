@@ -1599,14 +1599,14 @@ export const RUFFLE = Object.freeze({ piece: /apron_strap_frills(_lod\d+)?$/, st
  * width there), not over half of the narrower strip: a steeper ease folded the strip along itself
  * on a raised arm (59 new creases at the near level against the bound of 40; 25 with the ease kept).
  * The weights are as round 11 left them (round 12's outer-edge weights folded it on a reach). */
-/** Lay an apron strap onto the bodice where it passes over the shoulder (T-4728). The strap is cut as a flat band and stands
- *  9-10 mm proud of a sloping shoulder once the layers are settled, so its outer edge and the frill that follows it show as a
- *  corner past the shoulder from the front. Each point is drawn in along the bodice's normal to `gap` off it, weighted by how
- *  much the bodice faces up there (`flat`, evened `even` passes along the strap so the chest part is left as it was), and
- *  not where the strap crosses over a collar (`over`, `clear`), which would come through it as she moves. Over the top of
- *  the shoulder its outer edge is drawn in toward the neck by `narrow` of the band's width, so its corner no longer meets the
- *  sleeve head (round 14's first pictures: laid closer alone, the corner still showed). Only ever moves a point inward. Every apron strap with frills goes through it, before its frill is built. */
-export const STRAP_LAY = Object.freeze({ gap: [0.004, 0.0045, 0.007, 0.009], flat: [0.15, 0.6], even: 12, over: /collar(_lod\d+)?$/, clear: [0.01, 0.03], narrow: 0.3 });
+/** Round an apron strap's corner over the shoulder (T-4728). The strap is cut as a flat band whose outer edge turns over the
+ *  shoulder in a corner; from the front that corner, and the frill built along it, met the sleeve head and stood out past
+ *  the shoulder. Where the bodice faces up (`flat`, evened `even` passes along the strap) the band's outer edge is drawn in
+ *  toward the neck by `narrow` of its width and laid back on the bodice at the height it stood, not where the strap crosses
+ *  over a collar (`over`, `clear`). `lay` of its height over `gap` may also be taken off: round 14's pictures showed the
+ *  strap laid that close opening a dark slit beside its frill, so none is. Every apron strap with frills goes through it,
+ *  before its frill is built. */
+export const STRAP_LAY = Object.freeze({ gap: [0.004, 0.0045, 0.007, 0.009], flat: [0.15, 0.6], even: 12, over: /collar(_lod\d+)?$/, clear: [0.01, 0.03], narrow: 0.3, lay: 0 });
 function layStrap(strap, under, lod, over = []) {
   const C = STRAP_LAY, S = surfaceOf(under), W = weldMeshes([strap]), G = W.G, gap = C.gap[Math.min(lod, 3)];
   // where the strap crosses over a collar (`over`) it is left as it lies: nothing drawn in within clear[0] of it, all beyond clear[1]
@@ -1640,7 +1640,7 @@ function layStrap(strap, under, lod, over = []) {
   for (let it = 0; it < C.even; it++) { const E = Float64Array.from(shift); for (let g = 0; g < G; g++) { const nb = W.nb[g]; if (!nb.length) continue; let a = 0; for (const h of nb) a += E[h]; shift[g] = 0.5 * E[g] + 0.5 * a / nb.length; } }
   for (let g = 0; g < G; g++) {
     if (!Number.isFinite(off[g])) continue;
-    const d = off[g] > gap ? up[g] * free[g] * (off[g] - gap) : 0;
+    const d = off[g] > gap ? C.lay * up[g] * free[g] * (off[g] - gap) : 0;
     if (shift[g] > 1e-5) {
       const s = Math.sign(P0[g * 3]), q = [P0[g * 3] - s * shift[g], P0[g * 3 + 1], P0[g * 3 + 2]], at = S.at(q); if (!at) continue;
       const m = at.n, h = S.hit([q[0] + m[0] * 0.04, q[1] + m[1] * 0.04, q[2] + m[2] * 0.04], [-m[0], -m[1], -m[2]], 0.08); if (!h) continue;
