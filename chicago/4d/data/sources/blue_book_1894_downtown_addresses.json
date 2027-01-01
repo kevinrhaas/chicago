@@ -1,0 +1,24 @@
+{
+  "id": "blue_book_1894_downtown_addresses",
+  "type": "book",
+  "citation": "The Chicago Blue Book of Selected Names of Chicago and Suburban Towns, for the year ending 1894. Chicago, 1894. Commercial entries.",
+  "author": "The Chicago Directory Company",
+  "date": "1894",
+  "describes_date": "1894",
+  "repository": "Internet Archive",
+  "url": "https://archive.org/details/chicagobluebooko1894chic",
+  "locator": "Sargent listing for 106 and 108 Wabash, lines 148411–13.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "Historical material published in the United States before 1931. No scan or modern editorial matter reproduced.",
+  "asset_use": "geometry",
+  "verified": true,
+  "access_notes": "Internet Archive OCR SHA-256 d99b12c2b67146280512f8342e172b85cf372909927722c7a747d4a2f6158828. The line numbers in downtown/survey.csv count from one, including blank lines.",
+  "what_it_supplies": [
+    "A later address check against earlier evidence. No 1894 occupancy assumed for July 1893."
+  ],
+  "what_it_does_not_supply": [
+    "Proof of occupancy or opening on July 1, 1893",
+    "Exact registered positions, entrances or colours"
+  ]
+}

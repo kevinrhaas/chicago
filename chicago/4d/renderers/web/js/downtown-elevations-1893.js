@@ -2,7 +2,40 @@
 // Rand McNally, Views of Chicago (1893), plates 23, 31, 47, 55, 65, 125, 149 and 159.
 // Each group is a run of lights between the main piers. Side elevations
 // without a clear view retain the ordinary street-wall treatment.
+// Fisk's two street faces turn at 22 Washington. Each has one central
+// pediment, spanning the middle three groups. The five survey records
+// retain their separate addresses and picks. See downtown/SECOND-READING.md.
+const fiskEnd={plainLight:true,arches:[2,3,4,5],belts:[3],fisk:true};
+const fiskCenter={...fiskEnd,pediment:true};
+const bostonFront={plainLight:true,1:[2,3],arches:[6],belts:[2,4,5]};
+const boyce={plainLight:true,arches:[4],hoods:[3,5],belts:[2]};
 const elevations={
+  // Dore Block at the time of the Dairy Kitchen, with the Boston
+  // sign next door. The later demolition notice stays off the street.
+  front_0_3_e_5_0:bostonFront,
+  boston:bostonFront,
+  dairy_kitchen:{1:[2,3,2],0:[2,3,2],hoods:[3,4],belts:[2,4]},
+  // The 1872 and 1886 street views bracket the 1874 Booksellers' Row
+  // fire. Only the northern section keeps the earlier paired orders.
+  front_1_3_w_3_1:{3:[1,1,1,1,1,1],arches:[3,5],orders:[[2,3],[4,5]],belts:[3]},
+  stein:{...boyce,3:[2,2,2],0:[2,2,2]},
+  front_1_3_s_0_1:{...boyce,0:[3]},
+  front_1_3_s_1_1:{...boyce,0:[2,3,2]},
+  front_1_3_e_0_0:{...fiskEnd,1:[3,2],2:[2,3]},
+  front_1_3_e_1_0:{...fiskCenter,1:[2,3,2]},
+  front_1_3_e_2_0:{...fiskEnd,1:[2,3]},
+  front_1_3_n_5_2:{...fiskCenter,2:[2,3,2]},
+  front_1_3_n_4_2:{...fiskEnd,2:[3,2]},
+  // Pictorial Chicago, north from Quincy. Tall paired and grouped
+  // windows along the west side, with a strong string course at the shops.
+  front_0_6_e_0_0:{1:[2,2,2,2],belts:[2]},
+  front_0_6_e_1_0:{1:[3,3],arches:[4],belts:[2]},
+  front_0_6_e_3_0:{1:[2,3,2],arches:[5],belts:[2,4]},
+  // The Fair's earlier row, north of Adams. Keep the separate low corner.
+  front_0_5_e_5_0:{1:[2,2,2],belts:[2,4]},
+  front_0_5_e_6_0:{1:[2,2,2],belts:[2,4]},
+  front_0_5_e_7_0:{1:[2,2,2],belts:[2,4]},
+  front_0_5_e_8_0:{1:[3,3],0:[3,3,3],belts:[2]},
   // Plate 23, Adams. The Owings turret is part of the roof mesh.
   owings: {2:[2,2,2],3:[2,2,2,2],arches:[9],belts:[3,8,12],rusticated:3},
   great_northern: {0:[2,2,2,2,2],3:[2,2,2,2,2,2,2,2],belts:[2,13],rusticated:2},
@@ -80,10 +113,42 @@ function pavilion({face,panel,ledge,light},l,r,y,h) {
   }
 }
 
+const fiskRise=3.25;
+export function shopHeight(key,standard) {
+  // Harper’s Bazar (April 19, 1873) gives the height of Fisk’s glass.
+  return elevations[key]?.fisk ? .48+15*.3048+.94 : standard;
+}
+
+export function pedimentRise(key) {
+  return elevations[key]?.pediment?fiskRise:0;
+}
+
 export function upperFront(ctx) {
   const {key,index,w,shops,eave,height,floors,step,wall,light,face,panel,ledge}=ctx;
   const row=elevations[key], groups=row?.[index];
-  if(!groups)return false;
+  if(!groups)return null;
+  if(row.fisk) {
+    // Both street cornices carry to the boundary of each survey slice.
+    ledge(-.11,w+.11,-.64,eave-.37,eave,granite);
+    ledge(-.11,w+.11,-.38,shops-.15,shops+.1,cream);
+    if(row.pediment) {
+      const mid=w/2, peak=eave+fiskRise;
+      face(wall,[0,eave,-.23],[w,eave,-.23],[mid,peak,-.23]);
+      for(const x of [0,w]) {
+        const a=[x,eave-.13,-.53], b=[mid,peak-.32,-.53];
+        const c=[mid,peak,-.53], d=[x,eave+.19,-.53];
+        if(x===0)face(cream,a,b,c,d);
+        else face(cream,b,a,d,c);
+      }
+      if(!light) {
+        face(granite,[mid-2,eave+.4,-.27],[mid+2,eave+.4,-.27],[mid,peak-.75,-.27]);
+        for(let i=1;i<16;i++) {
+          const u=i*w/16;
+          ledge(u-.1,u+.1,-.44,eave-.77,eave-.37,cream);
+        }
+      }
+    }
+  }
   const pitch=w/groups.reduce((a,b)=>a+b,0);
   const base=j=>shops+(j-2)*step;
   for(const j of row.belts) {
@@ -105,13 +170,14 @@ export function upperFront(ctx) {
     }
     for(let j=2;j<=floors;j++) {
       const y=base(j), sill=y+.14*step;
-      const round=row.arches?.includes(j);
+      const round=row.arches?.includes(j)&&!(light&&row.plainLight);
       const arcade=row.orders?.find(([a,b])=>j>=a&&j<=b);
       const z=bay?-.61:cap?-.19:-.076;
       const lights=j===floors&&row.attic?row.attic:count;
       const spacing=(r-l)/lights;
       const radius=arcade?(r-l)*.39:Math.min(1.41,spacing*.35);
-      const rise=round?Math.min(step*.34,radius*.91):0;
+      const curvature=row.fisk ? (j<4 ? .62 : .29) : .91;
+      const rise=round?Math.min(step*.34,radius*curvature):0;
       const top=y+step*.86-rise;
       if(arcade&&j===arcade[0]) {
         const t=base(arcade[1])+.86*step-Math.min(step*.34,radius*.91);
@@ -126,6 +192,14 @@ export function upperFront(ctx) {
         const x=l+spacing*(k+.5), a=arcade?spacing*.34:radius;
         panel(x-a,x+a,z,sill,top,(i+j+k)%6===0?'#b39f80':'#9aa9b3',arcade?1:0);
         if(round&&!arcade)arch(ctx,x,top,a,rise,z,.16,cream);
+        if(!light&&row.hoods?.includes(j)) {
+          const apex=[x,top+.4,-.29], foot=[x,top+.24,-.29];
+          for(const sign of [-1,1]) {
+            const u=x+sign*(a+.1), lower=[u,top-.07,-.29], upper=[u,top+.09,-.29];
+            if(sign===1)face(cream,foot,lower,upper,apex);
+            else face(cream,lower,foot,apex,upper);
+          }
+        }
         if(!light&&(!arcade||j===arcade[0]))
           panel(x-a-.09,x+a+.09,z-.06,sill-.16,sill+.02,cream);
       }
@@ -152,7 +226,7 @@ export function upperFront(ctx) {
     }
     for(const t of [-1,0,1])panel(w*.36+t-.3,w*.36+t+.3,-.36,eave+.5,eave+2.2,iron);
   }
-  return true;
+  return row;
 }
 
 // Page 153 describes a Venetian Gothic portal with spiral shafts,

@@ -219,6 +219,18 @@
       "phase": "as_mapped_1904"
     },
     {
+      "id": "spalding_house_1637_prairie_coach_house",
+      "address": "1637 Prairie Avenue stable",
+      "note": "The crossed masonry stable behind 1637 follows the Illinois Central boundary on the 1886 and 1891–92 maps. The later plan estimates the depth. Its doors and loft are reconstructed.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_blue_book_1893",
+        "robinson_1886_chicago_plate_10",
+        "sanborn_1911_chicago_v3_sheet_20"
+      ],
+      "phase": "as_standing_1904"
+    },
+    {
       "id": "house_1637_indiana",
       "address": "1637 Indiana",
       "note": "In 1891 two separate houses stood across lots 27 to 30, each set back from Indiana. The model follows the later brick outlines. The street elevations are inferred.",
@@ -250,6 +262,19 @@
       "phase": "as_mapped_1904"
     },
     {
+      "id": "hibbard_house_1701_prairie_coach_house",
+      "address": "1701 Prairie Avenue stable",
+      "note": "The long stable behind 1701 crosses the rear of three lots on the earlier atlas. A photograph shows a lantern above a hipped roof. The lower southern range follows the later survey. Its height in July is uncertain.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_blue_book_1893",
+        "robinson_1886_chicago_plate_10",
+        "sanborn_1911_chicago_v3_sheet_20",
+        "chicagology_1701_hibbard_photo"
+      ],
+      "phase": "draft_1904"
+    },
+    {
       "id": "house_1703_indiana",
       "address": "1703 Indiana",
       "note": "The 1891 atlas shows two broad houses on the east side of Indiana at lots 31 to 36, with service buildings behind. The frontages follow the later survey. Openings and roof profiles are reconstructed.",
@@ -268,6 +293,18 @@
         "sanborn_1911_chicago_v3_sheet_20"
       ],
       "phase": "as_mapped_1904"
+    },
+    {
+      "id": "kellogg_house_1709_prairie_coach_house",
+      "address": "1709 Prairie Avenue stable",
+      "note": "A masonry stable meets the sloping rail boundary on the Kellogg lot. The earlier atlas marks two floors. The 1911 plan counts the loft as half a floor. Its July height and doors are estimates.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_blue_book_1893",
+        "robinson_1886_chicago_plate_10",
+        "sanborn_1911_chicago_v3_sheet_20"
+      ],
+      "phase": "as_standing_1904"
     },
     {
       "id": "house_1712_prairie",
@@ -315,6 +352,34 @@
       "phase": "as_mapped_1904"
     },
     {
+      "id": "dexter_house_1721_prairie_coach_house",
+      "address": "1721 Prairie Avenue stable",
+      "note": "Two early surveys show a stable behind the Dexter house along the Illinois Central tracks. The later plan and a Detroit Publishing photograph help place the sloping walls and estimate the roof.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_blue_book_1893",
+        "robinson_1886_chicago_plate_10",
+        "sanborn_1911_chicago_v3_sheet_20",
+        "loc_det_4a08065_pullman_residence"
+      ],
+      "phase": "as_standing_1904"
+    },
+    {
+      "id": "dexter_house_1721_prairie_frame_house",
+      "address": "1721 Prairie Avenue frame house",
+      "note": "The Dexter house of 1863 stands behind the brick front of 1889. Two projections appear on the earlier atlas. A photograph suggests the paired gables and porch. The later setback of the brick front shortens the timber house at its west end.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_blue_book_1893",
+        "robinson_1886_chicago_plate_10",
+        "hmdb_prairie_lost_houses_1600_1700",
+        "inland_architect_1891_06_dexter_plate",
+        "loc_det_4a08065_pullman_residence",
+        "sanborn_1911_chicago_v3_sheet_20"
+      ],
+      "phase": "as_standing_1904"
+    },
+    {
       "id": "house_1726_prairie",
       "address": "1726",
       "note": "The 1891 plan shows projecting bays, and the guide labels the front. The stair and openings are estimated from later evidence.",
@@ -338,7 +403,7 @@
     {
       "id": "pullman_house_1729_prairie",
       "address": "1729",
-      "note": "The guide describes Pullman’s brownstone mansion and its 1892 alterations. Massing follows a later view. Only the main building is represented.",
+      "note": "The guide describes Pullman’s brownstone mansion and the 1892 changes. The palm house and stable stand on the same grounds. Across Eighteenth Street a separate conservatory faces the private lawn.",
       "source_ids": [
         "rand_mcnally_1893_views_prairie_east_1701_1815",
         "rand_mcnally_1893_guide_prairie_avenue_text",
@@ -347,6 +412,109 @@
         "loc_det_4a08065_pullman_residence"
       ],
       "phase": "as_mapped_1904"
+    },
+    {
+      "id": "pullman_house_1729_prairie_conservatory",
+      "address": "1729 Prairie Avenue palm house",
+      "note": "The 1893 guide dates the palm house to the 1892 alterations. Its domed glass drum faces Eighteenth Street from the north. The colonnade and terraces follow photographs published or taken later.",
+      "source_ids": [
+        "rand_mcnally_1893_guide_prairie_avenue_text",
+        "chicago_blue_book_1893",
+        "inland_1894_pullman_palm_house_stable",
+        "aic_taylor_16555_pullman_west_front",
+        "sanborn_1911_chicago_v3_sheet_20"
+      ],
+      "phase": "as_standing_1904",
+      "north_offset_m": 0.09,
+      "placement_note": "Move the palm house 9 cm north to clear the rear corner of the mansion where the two survey bearings meet."
+    },
+    {
+      "id": "pullman_house_1729_prairie_ranges",
+      "address": "1729 Prairie Avenue stable and service wing",
+      "note": "A stable stood at the east end of the estate before the fair. Its arcade, corner bay and belvedere follow a plate published in 1894. The date of each change to the earlier stable is uncertain.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_blue_book_1893",
+        "rand_mcnally_1893_guide_prairie_avenue_text",
+        "inland_1894_pullman_palm_house_stable",
+        "aic_taylor_16554_pullman_from_sw",
+        "aic_taylor_16555_pullman_west_front",
+        "sanborn_1911_chicago_v3_sheet_20"
+      ],
+      "phase": "draft_1904",
+      "occupied_parts": [
+        "r4",
+        "r2"
+      ]
+    },
+    {
+      "id": "pullman_glasshouse_1800_calumet_pavilion",
+      "address": "1800 Calumet Avenue conservatory",
+      "note": "The 1893 guide describes a conservatory in the private park south of Eighteenth Street. The dome and entrance facing the street follow the 1894 plate. The exact opening date remains uncertain.",
+      "source_ids": [
+        "rand_mcnally_1893_guide_prairie_avenue_text",
+        "inland_1894_pullman_conservatory",
+        "aic_lowe_pullman_conservatory_c1897",
+        "sanborn_1911_chicago_v3_sheet_28"
+      ],
+      "phase": "as_standing_1904",
+      "occupied_parts": [
+        "transept",
+        "pier_0",
+        "return_0",
+        "pier_1",
+        "return_1"
+      ]
+    },
+    {
+      "id": "pullman_glasshouse_1800_calumet_north",
+      "address": "1800 Calumet Avenue north glass range",
+      "note": "The guide places the conservatory beside Calumet Avenue. A plate published in 1894 shows a low glazed roof behind the pavilion. The length to the lodge is estimated from a later survey.",
+      "source_ids": [
+        "rand_mcnally_1893_guide_prairie_avenue_text",
+        "inland_1894_pullman_conservatory",
+        "aic_lowe_pullman_conservatory_c1897",
+        "sanborn_1911_chicago_v3_sheet_28"
+      ],
+      "phase": "as_standing_1904"
+    },
+    {
+      "id": "pullman_glasshouse_1800_calumet_east",
+      "address": "1800 Calumet Avenue east range",
+      "note": "The 1893 guide identifies the conservatory on this side of Eighteenth. A photograph published the next year shows a low masonry range with square lights. The roof and rear wall are estimates.",
+      "source_ids": [
+        "rand_mcnally_1893_guide_prairie_avenue_text",
+        "inland_1894_pullman_conservatory",
+        "aic_lowe_pullman_conservatory_c1897",
+        "sanborn_1911_chicago_v3_sheet_28"
+      ],
+      "phase": "as_standing_1904"
+    },
+    {
+      "id": "pullman_glasshouse_1800_calumet_east_end",
+      "address": "1800 Calumet Avenue domed colonnade",
+      "note": "The domed end of the east range appears in a plate published in 1894. Its presence in July is inferred from the guide’s description of the private conservatory and its grounds.",
+      "source_ids": [
+        "rand_mcnally_1893_guide_prairie_avenue_text",
+        "inland_1894_pullman_conservatory",
+        "aic_lowe_pullman_conservatory_c1897",
+        "sanborn_1911_chicago_v3_sheet_28"
+      ],
+      "phase": "as_standing_1904"
+    },
+    {
+      "id": "pullman_lodge_1800_calumet",
+      "address": "1800 Calumet Avenue lodge",
+      "note": "A two-storey house joins the conservatory ranges in a photograph published in 1894. The 1893 guide describes the private park. The lodge’s use, occupants and completion date are uncertain.",
+      "source_ids": [
+        "rand_mcnally_1893_guide_prairie_avenue_text",
+        "inland_1894_pullman_conservatory",
+        "aic_lowe_pullman_conservatory_c1897",
+        "sanborn_1911_chicago_v3_sheet_28"
+      ],
+      "phase": "as_standing_1904",
+      "north_offset_m": -0.002,
+      "placement_note": "Set the lodge 2 mm south to clear the north range at their rounded survey seam."
     },
     {
       "id": "house_1730_prairie",
