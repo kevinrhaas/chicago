@@ -647,13 +647,16 @@ function derrick(buf, d, sides) {
   const sw = (d.swing_deg ?? 0) * Math.PI / 180;
   const b = [f[0] * Math.cos(sw) - f[1] * Math.sin(sw), f[0] * Math.sin(sw) + f[1] * Math.cos(sw)];
   const side = [-f[1], f[0]], H = d.mast_m ?? 10, B = d.boom_m ?? 8;
-  // sills crossed on the deck, the mast, two back stays to the sills' ends
+  // T-4924. The transverse sill carries both stays and the winch. Give
+  // its top a small step over the fore-and-aft sill to avoid flicker.
+  const wx = x - f[0] * .7, wz = z - f[1] * .7, seat = y + .285;
+  const across = (t, h) => [wx + side[0] * t, h, wz + side[1] * t];
   buf.box([x, y, z], f, side, 4.2, 0.28, 0.32, C.sill, false);
-  buf.box([x, y, z], side, f, 4.2, 0.28, 0.32, C.sill, false);
+  buf.box(across(0, y), side, f, 4.2, seat - y, .5, C.sill, false);
   // the mast and the boom are sticks of round timber (the sweep's second round); the light tier keeps them square
   const stick = (a, b, t) => (buf.light ? buf.beam(a, b, t, C.mast) : buf.spar(a, b, t / 2, t / 2, buf.sparSides, C.mast));
   stick([x, y, z], [x, y + H, z], 0.32);
-  for (const sg of [-1, 1]) buf.beam([x - f[0] * 2.0 + side[0] * 1.6 * sg, y + 0.2, z - f[1] * 2.0 + side[1] * 1.6 * sg], [x, y + H - 0.4, z], 0.16, C.mast);
+  for (const sg of [-1, 1]) buf.beam(across(1.6 * sg, y + .2), [x, y + H - 0.4, z], 0.16, C.mast);
   // the boom, from low on the mast out over the water, its topping lift and fall
   const foot = [x, y + 1.6, z], tip = [x + b[0] * B * 0.86, y + 1.6 + B * 0.5, z + b[1] * B * 0.86];
   stick(foot, tip, 0.24);
@@ -664,15 +667,14 @@ function derrick(buf, d, sides) {
   // the fall's block: round-cheeked near the eye
   if (buf.near) buf.puck([hang[0] - side[0] * 0.09, hang[1] - 0.15, hang[2] - side[1] * 0.09], [hang[0] + side[0] * 0.09, hang[1] - 0.15, hang[2] + side[1] * 0.09], 0.15, buf.sparSides, C.iron);
   else buf.box([hang[0], hang[1] - 0.3, hang[2]], f, side, 0.26, 0.3, 0.18, C.iron, false);
-  // The crab winch's drum. Light draws it on end, for cost. The third sweep round lays it across the
-  // sill as a winch's drum lies, between two cheeks standing on the deck; it hung in the air.
-  const wx = x - f[0] * 0.7, wz = z - f[1] * 0.7;
-  if (buf.light) buf.drum([wx, y + 0.6, wz], 0.22, 0.5, sides, C.iron);
+  // Light rests the upright drum directly on the sill. At higher detail
+  // the drum ends enter the cheeks by 1 cm, including at a distance.
+  if (buf.light) buf.drum(across(0, seat), 0.22, 0.5, sides, C.iron);
   else {
-    const at = (t) => [wx + side[0] * t, y + 0.72, wz + side[1] * t];
-    buf.puck(at(-0.25), at(0.25), 0.22, buf.sparSides + 2, C.iron);
+    const at = (t) => across(t, y + .72);
+    buf.puck(at(-.3), at(.3), 0.22, buf.sparSides + 2, C.iron);
     for (const sg of [-1, 1]) {
-      buf.box([wx + side[0] * 0.33 * sg, y, wz + side[1] * 0.33 * sg], f, [side[0] * sg, side[1] * sg], 0.34, 0.98, 0.08, C.sill, false);
+      buf.box(across(.33 * sg, seat), f, [side[0] * sg, side[1] * sg], .34, y + .98 - seat, .08, C.sill, false);
       if (buf.near) buf.puck(at(0.21 * sg), at(0.26 * sg), 0.29, buf.sparSides + 2, C.iron);
     }
   }
