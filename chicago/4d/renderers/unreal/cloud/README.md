@@ -15,6 +15,9 @@ rehearsal without the engine (`{"action": "windows", "rehearse": true}`, a few c
 2. On a branch, commit `request.json` here with `{"action": "linux"}` or
    `{"action": "windows"}` and push. `{"action": "check"}`
    costs nothing and prints the project's processor limits and any machine still running.
+   If a Windows build fails after the engine started compiling, the workflow keeps one copy of the
+   machine's disk, and `{"action": "windows", "resume": true}` starts from it. The next Windows build
+   that passes deletes the copy.
 3. The package, its checksum, `build-receipt.json` and the logs land in
    `gs://chicago-stream-unreal/builds/`. Delete `request.json` before the branch merges.
 
