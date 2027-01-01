@@ -706,6 +706,44 @@ function evenShoulders(coat, J) {
   return active.length;
 }
 
+/** T-4732 (People H24 follow-up: John's pinstripes jog at the lapel notch, materials/wool-r13-lapel):
+ * a frock coat's chest panel carried on the collarbone, not the upper arm, in front, beside the
+ * neck. The new lapels take the coat's skin rows (cutLapels), all but their rolled edge, which is
+ * held on the chest; where the coat under the notch still carried 10 to 15% of the upper arm, the
+ * lapel's face beside that edge moved some 20 mm as the arm came down from the bind pose and the
+ * edge did not, and every stripe on it broke into a Z at the notch. As a lady's jacket's front is
+ * (fitJacketFront, T-4379): the arm's share moved to the collarbone of its side in front, all of
+ * it within span[0] of half the shoulders' span and none past span[1], from `drop[0]` below the
+ * neck joint (none) to `drop[1]` (all), in front of the neck joint by `front` (fading in over
+ * front[0]..front[1], metres). */
+export const CHEST_HELD = Object.freeze({ coat: /frock_coat_body(_lod\d+)?$/, span: [0.46, 0.84], drop: [0.2, 0.1], front: [-0.02, 0.03] });
+function holdChest(coat, J) {
+  const C = CHEST_HELD, neck = J.neck_01, ul = J.upperarm_l, ur = J.upperarm_r;
+  if (!neck || !ul || !ur) return 0;
+  const half = Math.abs(ul[0] - ur[0]) / 2, bones = coat.skeleton.bones, P = bindPositions(coat);
+  const cl = { l: bones.findIndex((b) => b.name === 'clavicle_l'), r: bones.findIndex((b) => b.name === 'clavicle_r') };
+  const { skinIndex: si, skinWeight: sw } = coat.geometry.attributes;
+  if (!(half > 0) || cl.l < 0 || cl.r < 0 || !si || !sw) return 0;
+  const S = THREE.MathUtils.smoothstep, bytes = sw.normalized && sw.array.constructor === Uint8Array;
+  let moved = 0;
+  for (let i = 0; i < P.length / 3; i++) {
+    const x = P[i * 3], span = Math.abs(x) / half;
+    const k = (1 - S(span, C.span[0], C.span[1])) * S(P[i * 3 + 1] - neck[1], -C.drop[0], -C.drop[1]) * S(P[i * 3 + 2] - neck[2], C.front[0], C.front[1]);
+    if (!(k > 0)) continue;
+    const row = new Map(); let arm = 0;
+    for (let j = 0; j < 4; j++) { const w = sw.getComponent(i, j); if (!(w > 0)) continue; const b = si.getComponent(i, j);
+      if (/^upperarm_/.test(bones[b]?.name ?? '')) { arm += w * k; row.set(b, (row.get(b) ?? 0) + w * (1 - k)); } else row.set(b, (row.get(b) ?? 0) + w); }
+    if (!(arm > 0)) continue;
+    const c = x >= 0 ? cl.l : cl.r; row.set(c, (row.get(c) ?? 0) + arm);
+    let q = [...row].filter(([, w]) => w > 0).sort((a, b) => b[1] - a[1]).slice(0, 4); const sum = q.reduce((a, [, w]) => a + w, 0) || 1; q = q.map(([b, w]) => [b, w / sum]);
+    if (bytes) { const ints = q.map(([, w]) => Math.floor(w * 255)); let rest = 255 - ints.reduce((a, b) => a + b, 0); for (let j = 0; rest > 0; j = (j + 1) % ints.length, rest--) ints[j]++; q = q.map(([b], j) => [b, ints[j] / 255]); }
+    for (let j = 0; j < 4; j++) { const e = q[j]; si.setComponent(i, j, e ? e[0] : 0); sw.setComponent(i, j, e ? e[1] : 0); }
+    moved++;
+  }
+  if (moved) { si.needsUpdate = true; sw.needsUpdate = true; }
+  return moved;
+}
+
 // T-4393. Folding this jacket down from its T pose doubles the cloth
 // back on itself in front of each sleeve. Ease that panel before the
 // underarm tuck, leaving the cut edges, lapels and bone weights alone.
@@ -2050,8 +2088,9 @@ function fairEdges(mesh, iters) {
 }
 
 /** Refine a body's trims at the near level. Returns { refined: [{ mesh, from, to }] }, stored on
- * root.userData.chicagoTrim. */
-export function* refineTrimsSteps(root) {
+ * root.userData.chicagoTrim. `opts.chestHeld: false` leaves the chest panel as it was (T-4732's
+ * test measures the notch before and after; the page never passes it). */
+export function* refineTrimsSteps(root, opts = {}) {
   const list = [], report = { refined: [], rebuilt: [] };
   const skinned = []; root.updateMatrixWorld(true);
   root.traverse((o) => { if (o.isSkinnedMesh && o.geometry?.index && o.geometry.attributes.skinWeight) skinned.push(o); });
@@ -2115,6 +2154,8 @@ export function* refineTrimsSteps(root) {
   for (const mesh of list) { yield; const r = subdivide(mesh); report.refined.push({ mesh: mesh.name, ...r }); }
   // Shoulders evened in every coat, every level (before anything takes the coat's rows).
   if (body) { const J = bindJoints(body); for (const coat of skinned.filter((m) => SHOULDERED.test(m.name))) { yield; const n = evenShoulders(coat, J); if (n) (report.shouldered ??= []).push({ mesh: coat.name, points: n }); } }
+  // T-4732: a frock coat's chest panel on the collarbone, before its new lapels take its rows.
+  if (body && opts?.chestHeld !== false) { const J = bindJoints(body); for (const coat of skinned.filter((m) => CHEST_HELD.coat.test(m.name))) { yield; const n = holdChest(coat, J); if (n) (report.chestHeld ??= []).push({ mesh: coat.name, points: n }); } }
   // A four-in-hand knot at the throat, every level (before the lapels are faced in its silk).
   for (const silk of skinned.filter((m) => KNOT.piece.test(m.name))) {
     yield;
