@@ -64,7 +64,7 @@ export function familyOf(name) {
   return FAMILY.mixed;
 }
 
-const HALL_KEY = /fair-finish-1893-\d+:FAIR_HALL/;
+const HALL_KEY = /fair-finish-1893-\d+:(?:\w+:)?FAIR_HALL(?!\w)/;   // fair-materials-1893.js coat(); test_surfaces_4621.mjs holds the two together
 function hallCoat(material) {
   try { return HALL_KEY.test(String(material.customProgramCacheKey?.() ?? '')); } catch { return false; }
 }
