@@ -117,7 +117,7 @@ export function hallGlowZones(doc, ground) {
 export const HALL_GLOW = Object.freeze({ window: 0.22, between: 0.007, under: 0.11, lamp_m: 11, spot: 30, bar_m: 2.4, rise: 0.3, bays: 0.5, bay_m: 7.3 });
 
 /**
- * Let the halls' window glass (the shared opening atlas's glass slot, u < 112/256) and glass roofs
+ * Let the halls' window glass (the first 112 x 256 atlas texels and door lights) and glass roofs
  * glow at night with `on`. Patches the fair districts' material in place, once.
  */
 const hallPatched = new WeakSet();
@@ -130,7 +130,7 @@ export function patchHallGlow(material, zones, on) {
   const rbox = zones.roofs.length ? zones.roofs.map(([a, b, c, d]) => new THREE.Vector4(a, b, c, d)) : [new THREE.Vector4(0, 0, -1, -1)];
   const ry = zones.roofs.length ? zones.roofs.map(([, , , , y0, y1, k]) => new THREE.Vector3(y0, y1, k)) : [new THREE.Vector3(0, -1, 0)];
   const prior = material.onBeforeCompile, stable = material.customProgramCacheKey();
-  material.customProgramCacheKey = () => stable + '|1893-hall-glow-4-' + H + '-' + R;
+  material.customProgramCacheKey = () => stable + '|1893-hall-glow-4-' + H + '-' + R + ':opening';
   material.onBeforeCompile = function (shader, renderer) {
     prior.call(this, shader, renderer);
     Object.assign(shader.uniforms, { uHallOn: on, uHallBox: { value: box }, uHallK: { value: kk }, uRoofBox: { value: rbox }, uRoofY: { value: ry } });
@@ -143,20 +143,38 @@ export function patchHallGlow(material, zones, on) {
     if (uHallOn > 0.) {
       float hallGlow = 0.;
       #ifdef USE_MAP
-      if (vMapUv.x >= 0. && vMapUv.x < .4375 && vMapUv.y >= 0. && vMapUv.y <= 1.) {
+      // T-4857. The postal pictures extend the 256-square sheet to 768 x 512.
+      // The transformed UV already includes the repeat. Read the actual opening
+      // strip so the door leaves and postal pictures do not light up like glass.
+      vec2 opening = vMapUv * vec2(textureSize(map, 0));
+      vec2 span = max(fwidth(opening), vec2(.01));
+      if (opening.x >= 0. && opening.x < 224. && opening.y >= 0. && opening.y <= 256.) {
         float k = ${HALL_LAMPS_OTHER.toFixed(2)};
         for (int i = 0; i < HALL_COUNT; i++) {
           vec4 b = uHallBox[i];
           if (vHallWorld.x > b.x && vHallWorld.x < b.z && vHallWorld.z > b.y && vHallWorld.z < b.w) k = uHallK[i];
         }
-        // the panes glow; the bars and frames, lighter in the atlas, stay dark against them
-        float t = texture2D(map, vMapUv).r;
-        hallGlow = ${HALL_GLOW.window.toFixed(2)} * k * (1. - smoothstep(.55, .7, t));
+        // Match openingAtlas and the daytime hall finish. A door has two
+        // lights above the kick panel, a window three across its full height.
+        bool door = opening.x >= 112.;
+        if (door) opening.x -= 112.;
+        float glass = door ? .52 * smoothstep(62. - span.y, 65. + span.y, opening.y) : 1.;
+        vec2 pitch = vec2(door ? 56. : 112. / 3., 40.);
+        vec2 cell = abs(mod(opening - vec2(0., 1.) + .5 * pitch, pitch) - .5 * pitch);
+        vec2 edge = min(opening - vec2(4., 5.), vec2(108., 250.) - opening);
+        vec2 clear = smoothstep(-span, span, min(edge, cell - vec2(1.5, 1.)));
+        // Shade the reveals. The lamp is high, the strongest light a little
+        // above centre. At a distance let the bars soften into the mean.
+        vec2 uv = opening / vec2(112., 256.);
+        vec2 lamp = (uv - vec2(.5, .64)) * vec2(2., 1.8);
+        float reach = 1.38 / (1. + 1.7 * dot(lamp, lamp));
+        float detail = 1. - smoothstep(8., 30., max(span.x, span.y * .5));
+        hallGlow = ${HALL_GLOW.window.toFixed(2)} * k * glass * mix(.68, clear.x * clear.y * reach, detail);
         // T-4622: not one even sheet of light. The arcs hang high, so a tall window is brighter
         // toward its head, and one bay is nearer a lamp than the next.
-        float bay = floor((vHallWorld.x + vHallWorld.z) / ${HALL_GLOW.bay_m.toFixed(1)});
-        hallGlow *= (${(1 - HALL_GLOW.rise).toFixed(2)} + ${HALL_GLOW.rise.toFixed(2)} * 2. * clamp(vMapUv.y, 0., 1.))
-          * (${(1 - HALL_GLOW.bays / 2).toFixed(2)} + ${HALL_GLOW.bays.toFixed(2)} * fract(sin(bay * 12.9898) * 43758.5453));
+        float bay = (vHallWorld.x + vHallWorld.z) / ${HALL_GLOW.bay_m.toFixed(1)};
+        hallGlow *= (${(1 - HALL_GLOW.rise).toFixed(2)} + ${HALL_GLOW.rise.toFixed(2)} * 2. * uv.y)
+          * (${(1 - HALL_GLOW.bays / 2).toFixed(2)} + ${HALL_GLOW.bays.toFixed(2)} * (.5 + .5 * sin(bay * 3.14159)));
       }
       #endif
       // T-4622 (audit 93-90, "the whole roofs glow as flat cream slabs"): a glass roof at night is

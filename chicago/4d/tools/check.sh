@@ -11087,6 +11087,14 @@ step "1933 lanterns light the villages, the fort, the trains and the drives (T-4
   node tools/test_lantern_light_1933.mjs
 step "Candlelight follows the evening schedule in both early scenes (T-4802)" \
   node tools/test_candle_windows.mjs
+step "Early gate lanterns and the lighthouse keep their anchors, hours and daylight cutoff (T-4854)" \
+  node tools/test_early_lamps.mjs
+step "Occupied 1871 shops light their displays behind the glass (T-4855)" \
+  node tools/test_shop_light_1871.mjs
+step "Steady room light follows the windows and hours of Prairie Avenue in 1904 (T-4856)" \
+  node tools/test_prairie_light_1904.mjs
+step "Arc light stays on the 1893 hall glazing and the 1933 footlights follow the walls (T-4857)" \
+  node tools/test_fair_illumination.mjs
 step "Street lantern panes shade the burner near the ironwork (T-4803)" \
   node tools/test_lantern_glow.mjs
 step "Fair lamp pools follow the height of the light (T-4804)" \

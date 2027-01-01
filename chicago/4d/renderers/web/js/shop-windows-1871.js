@@ -76,7 +76,18 @@ export const SW_FRAG = /* glsl */`
 float swH(vec2 g) { return fract(sin(dot(g, vec2(12.9898, 78.233))) * 43758.5453); }
 /** a box from lo to hi in a cell's own 0..1 frame (soft by a few hundredths) */
 float swBox(vec2 f, vec2 lo, vec2 hi) { vec2 a = step(lo, f) * step(f, hi); return a.x * a.y; }
-vec3 swShow(vec2 l, float kind, float s2, float grain, vec3 room, out float keep) {
+vec3 swShow(vec2 l, float kind, float s2, float grain, vec3 room, float lamp, out float keep, out vec3 spill) {
+  // T-4855. The display stays in front of the room seen in parallax. Only a lit
+  // window borrows light, and the glass and china catch it as the eye moves.
+  spill = vec3(0.0);
+  float relief = 1.0, shine = 0.0;
+  // Let the distant forms keep their original mean window glow.
+  float nearLamp = lamp * (1.0 - smoothstep(8.0, 22.0, length(vViewPosition)));
+  float eye = 0.0;
+  if (nearLamp > 0.0 && (kind == 6.0 || kind == 8.0)) {
+    vec3 V = cameraPosition - vCwP;
+    eye = dot(V.xz, vec2(vCwN.z, -vCwN.x)) / max(length(V), 0.01);
+  }
   float from = uFrOn > 0.5 ? 0.42 : 0.18;
   float z = (l.y - from) / (1.0 - from);           // 0 at the show's top, 1 at the sill
   float inShow = step(0.0, z);
@@ -197,6 +208,12 @@ vec3 swShow(vec2 l, float kind, float s2, float grain, vec3 room, out float keep
       vec2 d = (f - vec2(0.5, 0.5)) * vec2(1.0, 1.25);
       float r = length(d);
       cov = step(r, 0.42);
+      if (nearLamp > 0.0) {
+        // The lip faces the high light. The shallow well tips away below it.
+        relief = 0.84 - 0.68 * d.y + smoothstep(0.25, 0.33, r) * d.y * 1.5;
+        shine = 0.2 * (1.0 - smoothstep(0.015, 0.075, abs(r - 0.32)))
+          * (1.0 - smoothstep(0.12, 0.32, length(d - vec2(-0.16 + 0.15 * eye, -0.26))));
+      }
       // a plate's rim in blue, and its well
       col = ware * (1.0 - 0.45 * step(0.34, r) * step(0.3, h)) * (0.9 + 0.15 * step(r, 0.24));
       col = mix(col, vec3(0.05, 0.07, 0.17), step(0.35, r) * step(h, 0.3));
@@ -205,6 +222,10 @@ vec3 swShow(vec2 l, float kind, float s2, float grain, vec3 room, out float keep
       float neck = swBox(f, vec2(0.38, 0.22), vec2(0.62, 0.5));
       float lip = swBox(f, vec2(0.33, 0.2), vec2(0.7, 0.26));
       cov = max(body, max(neck, lip));
+      if (nearLamp > 0.0) {
+        relief = 0.52 + 0.62 * (1.0 - smoothstep(0.04, 0.34, abs(f.x - 0.4)));
+        shine = 0.16 * (1.0 - smoothstep(0.03, 0.12, length(f - vec2(0.39 + 0.11 * eye, 0.56))));
+      }
       col = ware * (0.7 + 0.5 * smoothstep(0.25, 0.5, f.x) * (1.0 - smoothstep(0.5, 0.8, f.x)));
     }
     shelf = step(0.94, f.y);
@@ -257,6 +278,11 @@ vec3 swShow(vec2 l, float kind, float s2, float grain, vec3 room, out float keep
     float globe = step(length(q), 0.2) * (1.0 - inShow);
     vec3 water = floor(l.x * 2.0) < 0.5 ? vec3(0.35, 0.03, 0.03) : vec3(0.03, 0.22, 0.08);
     col = mix(col, water * (0.7 + 0.8 * step(length(q - vec2(-0.06, -0.07)), 0.05)), globe);
+    if (nearLamp > 0.0) {
+      relief = mix(0.68 + 0.4 * label, 1.5 - 24.0 * dot(q, q), globe);
+      shine = mix(0.10 * body * (1.0 - label) * (1.0 - smoothstep(0.02, 0.14, abs(f.x - 0.36 - eye * 0.12))),
+        0.28 * (1.0 - smoothstep(0.016, 0.06, length(q - vec2(-0.055 + 0.07 * eye, -0.07)))), globe);
+    }
     cov = max(cov, globe);
     inShow = 1.0;
   } else {
@@ -286,6 +312,15 @@ vec3 swShow(vec2 l, float kind, float s2, float grain, vec3 room, out float keep
   float baize = step(0.97, l.y);
   c = mix(c, vec3(0.06, 0.04, 0.03), baize);
   keep = (1.0 - cov) * (1.0 - shelf) * (1.0 - baize);
+  if (nearLamp > 0.0) {
+    // A high, off-centre pool over the stand, falling away at the jambs and
+    // under the shelves. Use the existing goods, pigment and occupancy.
+    vec2 offset = (l - vec2(0.30 + 0.40 * s2, 0.40)) * vec2(1.8, 1.6);
+    float pool = 0.11 + 0.89 / (1.0 + 3.0 * dot(offset, offset));
+    vec3 show = (lit * (0.17 * relief) + shine) * cov;
+    show = mix(show, vec3(0.007, 0.004, 0.002), shelf);
+    spill = show * uFrLamp * (nearLamp * pool * (1.0 - baize));
+  }
   return c;
 }
 `;

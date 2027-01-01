@@ -29271,6 +29271,7 @@ pool; which houses are lit at which hour (a seeded choice per building, not any 
 the hours table, and one colour between gas and electric light for every house: no source reached says
 which Prairie Avenue houses burned gas and which electricity in 1904. The context city beyond the district
 is not lit. The light a window throws into the street is not drawn.
+**Room light:** Gas and electric light are shown as steady. The apparent depth of the glow behind the glass (about 0.68 m), the spacing of lit rooms (4.25 m) and the height between floors (4.05 m) are estimates. The hours above still govern which houses light up.
 **How to resolve:** the city's 1904 report on public lighting (which streets had gas lamps, which electric
 arcs, and the lighting hours), and a house's own account (the Glessners' fixtures and bills) for its windows.
 **Ticket:** T-3334.
@@ -29292,11 +29293,12 @@ keeper of the light (`lighthousefriends_chicago`; Andreas, `andreas_1884_v1`, sa
 Hubbard puts the guard-house beside the southern gate (`andreas_1884_v1`).
 **What is invented:** which buildings are lit at which hour (a seeded choice per building, not a record of
 any household, tavern or store), the hours table, the flame's colour, brightness and flicker; the
-lighthouse light's brightness, colour and the size of its glow (the reflectors are not modelled and no
+lighthouse light's brightness, colour and the size of its glow (the first version omitted the reflectors and no
 beam is drawn); and the gate lantern, which no source names. No tavern or store lantern is drawn: the
 record reached names none. The glow is drawn on the panes and the light they would throw into the
 street is not, except under the gate lantern.
 **Window light:** The uneven spread of warm light across the glass is inferred. The model does not locate a candle or an oil lamp in a particular room.
+**Lanterns:** The lighthouse follows the account of four 14-inch reflectors, although Andreas describes one. Their positions, directions, mounts and burners are estimates. The gate lantern’s wick, hood, cage, handle and bracket, and the spread of the glow around both lights, are reconstructed.
 **How to resolve:** a tavern keeper's or merchant's account book (candles and oil bought), a newspaper
 notice of lamps or lanterns, or the lighthouse's own returns (lamps, oil and hours) would replace the
 table and the beacon's look.
@@ -29323,6 +29325,7 @@ flicker, and the lantern: no source puts a lantern at the gate, or says how the 
 glow is drawn on the panes; the light it would throw into the street is not drawn, except under the
 lantern.
 **Window light:** The brightest patch on each lit window and the way its warmth fades toward the edges are estimates. They suggest a candle inside without fixing its location.
+**Gate lantern:** The shape and size of the wick, metal cage, hood and handle are estimates. The bracket hangs from the fixed gatepost so the gate can swing beneath it. The colour and reach of the glow are also estimates.
 **How to resolve:** a post return or order book of Fort Dearborn (tattoo and lights-out hours, the
 guard's posts and lanterns) would set the hours and the gate; a household account of the Kinzie or
 Ouilmette houses would set theirs.
@@ -50111,6 +50114,7 @@ What is the book's, and what is ours:
 **Not invented:** what the photograph's record describes (`data/sources/chm_ichi_050225_dearborn_north_from_madison_1871.json`): deep awnings with scalloped edges over the storefronts and over first-floor windows, name boards and painted wall names, boards on the walk and on the awning frames. The fronts' families, heads, cornices and storeys are those of `L-1871-street-walls`.
 **What is reconstructed:** every front's draw: its window heads (from its family's own), round-headed top storey (one in four), heavy cornice (one in four), window width (full, 86% or 74%) and trim paint (its own, brown, slate grey or buff), taken from its id and redrawn when the front beside it on the same face would match (the light tier draws no dearer head than its family's own, and no added top storey or cornice); a pictured building and a street profile's own heads, pairing and cornice are kept. The weathering's measures (age per front, soot rising with height, rain runs, a painted brick front chalking and flaking to its brick), the glazing's polish and what stands behind a pane (shelves of goods, a holland blind part way down, lace at an upper window, the dark room) by a seed per pane; the awnings' sag (0.05 to 0.1 m), the rolled awning's roll; a lettered board on the front rail of one let-down awning on about half the shops, an A-board on the walk with the shop's trade and number on about half; the far awnings' scalloped valance. None of the boards' wording is attested for its front: it is the front's directory firm or trade (`L-1871-street-walls`, `L-1871-city-weathering-4025`).
 **Street detail:** The threshold, display sill edge, bent brass pull, glass shading and wear at the foot of a shop are reconstructed details. They do not identify particular shop fittings.
+**Shop displays:** The glow on goods comes from the lit room behind them. The height and reach of that light, the shadows beneath the shelves and the glints on china, bottles and glass are estimates.
 **How to resolve:** a copy of ICHi-050225 or another 1871 Dearborn, State or Washington Street view at a resolution that reads the boards and the windows would set the boards' wording and number, the goods shown and the awnings' share rolled up block by block.
 **Ticket:** T-4144.
 **Review:** `api.contextCity.census.detail` (`templates`, `repeatedTemplates` 0, `rolled`, `walkBoards`, `frameBoards`); walk Dearborn south from Madison and State north from Washington at 16:00 on 8 October 1871.
@@ -52343,6 +52347,7 @@ The Hall of Religion's two photographed flights and raised garden walk follow Ne
 **Evidence:** century_of_progress_1933_official_guide, pp. 28–29 (15,000 exterior incandescent lamps; most outdoor lighting clear; special displays in coloured light), p. 104 (the illuminated reading room), p. 28 (the lagoon at night, with broken vertical reflections). See docs/RESEARCH/worlds-fairs/1933/NIGHT.md. No source gives the switching time, a lamp's or floodlight's output, which windows were lit, or the Sky Ride's own night lighting.
 **What is reconstructed:** The dusk ramp's limits; every strength, reach and colour above; the 2 m test for which Sky Ride members glow; the pane size, the share of dark panes and the storey gradient of the lit glass; the dash pattern of the reflections.
 **Lamp posts:** The falloff of the light around each post and the shade immediately at its foot are visual estimates based on the height of the lamp.
+**Floodlit walls:** The width of the fans of light spreading up the walls, the way they fade with height and the light and shadow on projecting mouldings are estimates. The model assumes the light comes from concealed lamps at the foot of the wall.
 **How to resolve:** A dated night photograph of the grounds at dusk, of the Sky Ride towers at night, or of the showroom glass at General Motors or Time–Fortune; an electrical report of the fair's lighting schedule.
 **Ticket:** T-4444.
 **Recorded:** 2026-12-19.
@@ -54466,6 +54471,7 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **Evidence:** Barrett (barrett_1894_electricity, pp. 7-10, 36-39): the square feet each evening arc light lit in the halls, 951 to 1,964, which is one lamp to every 9.4 to 13.5 m; pp. 29-31: the outside arc lamps on posts about 75 ft apart ([NIGHT.md](RESEARCH/worlds-fairs/1893/NIGHT.md)). The walkthrough audit of 2026-12-24 (finding 93-90, the roofs glowing as flat cream slabs; 93-91, no pools under the arc lamps).
 **What is reconstructed:** The roof's levels, the size of the spot over a lamp, that the lamps hang on a square grid in line with the map's east and north, the glazing bars and their spacing; the windows' level and unevenness; the pool's reach, brightness and fall. No night photograph of a hall's roof from above exists to match.
 **Arc lamps:** The brightness of the ground beneath an arc lamp and the shade at the foot of the post are estimated from the height of the lamp.
+**Hall windows:** The high pools of light, the shadows at the edges of the panes and the weaker glow through the upper glass in the doors are estimates. The solid lower panels stay dark.
 **How to resolve:** A night photograph of a hall's glass, a roof plan giving the glazing bars, or Barrett's wiring plans giving where the arc lamps hung.
 **Ticket:** T-4622.
 **Recorded:** 2026-12-25.

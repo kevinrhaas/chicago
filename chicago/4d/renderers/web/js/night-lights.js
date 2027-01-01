@@ -5,21 +5,23 @@
  * light people made. Two parts, both priced for a phone:
  *
  *  1. WINDOWS. Every building's `glass` material (the archetypes' dark pane) is
- *     patched once at load to add an emissive glow: the era's lamp colour, a slow
- *     candle flicker, and lit or dark building by building. Which buildings are lit
+ *     patched once at load to add an emissive glow: the era's lamp colour, a steady
+ *     lamp or slowly breathing candle, and lit or dark building by building. Which buildings are lit
  *     follows the clock: most in the evening, fewer as the hours go on, a few all
  *     night. By day the glow uniform is exactly 0, so the shipped frame is unchanged
  *     to the bit, and the patch adds no texture, attribute or draw.
  *  2. LAMPS. A short list of outdoor lights per scene (data/night_lights/<scene>.json)
  *     drawn as a flame sprite and a warm pool on the ground, both additive. No real
  *     three.js light is added: a point light recompiles every material in the scene
- *     and costs every fragment every frame, day or night; a sprite and a pool cost
- *     two small draws, and nothing at all while the group is hidden by day.
+ *     and costs every fragment every frame, day or night; a sprite and pool each cost
+ *     one draw, as does a gate or tower fixture. Nothing is drawn by day.
  *
  * What a scene's lights stand on, and what is ours, is in its data file and in
  * docs/LIBERTIES.md (L-night-lights-3332).
  */
 import * as THREE from 'three';
+import { earlyLampFixture } from './early-lamp-fixtures.js';
+import { reducedMotion } from './motion.js';
 import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { captureHooks, registerPatch } from './batch-material.js';
 import { structureFrameGLSL } from './compact-attributes.js';
@@ -54,6 +56,7 @@ const WIN = {
   uWinIntensity: { value: 1.0 },
   uWinTime: { value: 0 },
   uWinCandle: { value: false },
+  uWinPrairie: { value: false },
 };
 
 /** The scene's window table, set by createNightLights (null = no glow anywhere). */
@@ -132,13 +135,14 @@ uniform vec3 uWinColor;
 uniform float uWinIntensity;
 uniform float uWinTime;
 uniform bool uWinCandle;
+uniform bool uWinPrairie;
 `;
 const WINDOW_FRAG = /* glsl */`
   if ( uWinGlow > 0.0 ) {
     float chiH = vChiWinId;
     if ( chiH < uWinShare ) {
       // A candle's slow breathing, phased per building; one building is one light.
-      float chiF = 0.86 + 0.08 * sin( uWinTime * 2.3 + chiH * 40.0 )
+      float chiF = uWinPrairie ? 0.86 : 0.86 + 0.08 * sin( uWinTime * 2.3 + chiH * 40.0 )
         + 0.06 * sin( uWinTime * 5.1 + chiH * 91.0 );
       float chiWarm = 0.8 + 0.4 * fract( chiH * 7.31 ); // winWarmth
       vec3 chiLamp = uWinColor;
@@ -158,6 +162,26 @@ const WINDOW_FRAG = /* glsl */`
         float pool = 1.0 / (1.0 + dot(d, d));
         float nearK = 1.0 - smoothstep(10.0, 33.0, length(vViewPosition));
         chiLamp *= mix(vec3(1.0), vec3(0.32, 0.20, 0.14) + pool * vec3(1.88, 2.07, 2.36), nearK);
+      } else if (uWinPrairie) {
+        // T-4856. Estimate light on the far side of the glass. Use a
+        // point down the view ray in street metres. Projecting the pane
+        // onto its tangent would sweep the light across a curved bay.
+        float nearK = 1.0 - smoothstep(12.0, 42.0, length(vViewPosition));
+        if (nearK > 0.0) {
+          vec3 eye = normalize(vViewPosition);
+          vec3 inset = 0.68 * eye / max(0.55, dot(eye, normal));
+          vec3 room = cameraPosition - (vViewPosition + inset) * mat3(viewMatrix);
+          // Room and storey spacing are estimates. Use height in the
+          // house frame so a raised lot never shifts an upstairs light.
+          room.y = vChiWinWall.y - dot(inset, viewMatrix[1].xyz);
+          vec3 spacing = vec3(4.25, 4.05, 4.25);
+          vec3 centre = vec3(chiH * spacing.x, 2.52, chiWarm * spacing.z);
+          vec3 d = mod(room - centre + 0.5 * spacing, spacing) - 0.5 * spacing;
+          d *= vec3(1.08, 1.72, 1.08);
+          float pool = 1.0 / (1.0 + dot(d, d));
+          vec3 light = vec3(0.24, 0.13, 0.08) + pool * vec3(9.0, 6.5, 3.7);
+          chiLamp *= mix(vec3(1.0), light, nearK);
+        }
       }
       totalEmissiveRadiance += chiLamp * ( uWinIntensity * uWinGlow * chiF * chiWarm );
     }
@@ -246,6 +270,7 @@ export async function createNightLights({ dataBase, sceneId, terrain, anchor = (
     problems.push(`night lights: ${err?.message || err}`);
   }
   windowTable = data?.windows ?? null;
+  WIN.uWinPrairie.value = String(sceneId) === '1904';
   WIN.uWinCandle.value = String(sceneId) === '1812' || String(sceneId) === '1835';
   if (windowTable) {
     WIN.uWinColor.value.setRGB(...windowTable.colour_linear, THREE.LinearSRGBColorSpace);
@@ -261,8 +286,8 @@ export async function createNightLights({ dataBase, sceneId, terrain, anchor = (
     const kind = KINDS[L.kind];
     if (!kind) { problems.push(`night lights: ${L.id} is of no known kind (${L.kind})`); continue; }
     let e = L.local_e; let n = L.local_n;
+    const a = L.at?.gate ? anchor(L.at.gate) : null;
     if (L.at?.gate) {
-      const a = anchor(L.at.gate);
       if (!a) { problems.push(`night lights: ${L.id} hangs at ${L.at.gate}, which this scene does not have`); continue; }
       e = a.at[0] + (L.at.offset_en?.[0] ?? 0);
       n = a.at[1] + (L.at.offset_en?.[1] ?? 0);
@@ -279,7 +304,16 @@ export async function createNightLights({ dataBase, sceneId, terrain, anchor = (
     flame.scale.setScalar(kind.flameM);
     flame.position.set(e, ground + (L.height_m ?? 1.8), -n);
     flame.name = `night-light:${L.id}`;
-    // A kind with no pool (a beacon high up) throws none: one draw, not two.
+    // T-4854. The wick or reflector carries the light at close range.
+    // Keep the original sprite and pool reach as the eye moves away.
+    const fixture = WIN.uWinCandle.value ? earlyLampFixture(L.kind, flame.position, a) : null;
+    if (fixture) {
+      // Draw the halo behind the whole fitting. A camera-facing plane
+      // slicing through the cage would brighten alternate bars on a turn.
+      flame.renderOrder = -2;
+      fixture.name = `night-light-source:${L.id}`;
+      group.add(fixture);
+    }
     const poolMat = kind.pool > 0 ? new THREE.MeshBasicMaterial({
       map: poolTex, color: colour.clone().multiplyScalar(kind.pool), blending: THREE.AdditiveBlending,
       depthWrite: false, transparent: true, fog: true, polygonOffset: true, polygonOffsetFactor: -4,
@@ -293,17 +327,32 @@ export async function createNightLights({ dataBase, sceneId, terrain, anchor = (
       pool.renderOrder = 2;
       group.add(pool);
     }
-    lamps.push({ L, kind, flameMat, poolMat, base: colour, phase: (lamps.length * 2.399) % 6.283 });
+    const halo = fixture ? colour.clone().multiply(new THREE.Color(.58, .27, .11)) : colour;
+    lamps.push({ L, kind, flameMat, poolMat, fixture, halo, base: colour, phase: (lamps.length * 2.399) % 6.283 });
     // T-4030: its colour and pool reach, for the light it throws on the people (figure-light.js).
     placed.push({ id: L.id, kind: L.kind, e, n, colour: [colour.r, colour.g, colour.b], poolM: kind.pool > 0 ? kind.poolM : 0 });
   }
 
-  let lampK = 0;
+  let lampK = 0, t = 0;
   const unhook = onDaylight(({ grade }) => {
     lampK = windowGlowFor(grade);
     group.visible = lampK > 0 && lamps.length > 0;
+    lightFixtures();
   });
-  let t = 0;
+  function lightFixtures() {
+    if (!group.visible) return;
+    const steady = reducedMotion();
+    for (const l of lamps) {
+      const sway = steady || l.L.kind === 'beacon' ? 0 : Math.sin(t * 4.1 + l.phase) * Math.sin(t * 2.2 + l.phase * 2);
+      const f = 1 - l.kind.flicker * (0.5 + 0.5 * sway);
+      if (l.fixture) {
+        l.fixture.material.opacity = lampK;
+        l.fixture.material.color.setScalar(f);
+      }
+      l.flameMat.color.copy(l.halo).multiplyScalar(l.kind.flame * f * lampK);
+      l.poolMat?.color.copy(l.base).multiplyScalar(l.kind.pool * f * lampK);
+    }
+  }
   return {
     group,
     lights: placed,
@@ -315,17 +364,12 @@ export async function createNightLights({ dataBase, sceneId, terrain, anchor = (
     update(dt) {
       t += dt;
       WIN.uWinTime.value = t;
-      if (!group.visible) return;
-      for (const l of lamps) {
-        const f = 1 - l.kind.flicker * (0.5 + 0.5 * Math.sin(t * 7.3 + l.phase) * Math.sin(t * 3.1 + l.phase * 2));
-        l.flameMat.color.copy(l.base).multiplyScalar(l.kind.flame * f * lampK);
-        l.poolMat?.color.copy(l.base).multiplyScalar(l.kind.pool * f * lampK);
-      }
+      lightFixtures();
     },
     dispose() {
       unhook();
       flameTex.dispose(); poolTex.dispose();
-      for (const l of lamps) { l.flameMat.dispose(); l.poolMat?.dispose(); }
+      for (const l of lamps) { l.flameMat.dispose(); l.poolMat?.dispose(); l.fixture?.material.dispose(); }
       group.traverse((o) => o.geometry?.dispose?.());
     },
   };
