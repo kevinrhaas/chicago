@@ -110,7 +110,12 @@ def boarded(sheets, node, join, custom, colour):
     whole = dict(mip_value_mode=unreal.TextureMipValueMode.TMVM_MIP_LEVEL, const_mip_value=16)      # the last, single pixel is the sheet's mean
     c, cm = seen('Colour', S.SAMPLERTYPE_COLOR, 5000), seen('Colour', S.SAMPLERTYPE_COLOR, 5250, **whole)
     r, rm = seen('Packed', S.SAMPLERTYPE_LINEAR_COLOR, 5500), seen('Packed', S.SAMPLERTYPE_LINEAR_COLOR, 5750, **whole)
-    shown = custom(web_relief.TONE, -500, 5000, 'CMOT_FLOAT3', C=(colour, ''), S=(c, 'RGB'), M=(cm, 'RGB'), Tone=(tone, ''))
+    stands = node('TransformPosition', -900, 6400, transform_source_type=unreal.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_WORLD,
+                  transform_type=unreal.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_INSTANCE)      # in the building's own frame, wherever it is set down
+    join(here, '', stands, '')
+    above = custom('return P.z / 100;', -700, 6400, 'CMOT_FLOAT1', P=(stands, ''))
+    shown = custom(web_relief.toned(), -500, 5000, 'CMOT_FLOAT3', C=(colour, ''), S=(c, 'RGB'), M=(cm, 'RGB'), Tone=(tone, ''), Up=(above, ''),
+                   Foot=(node('ScalarParameter', -900, 6600, parameter_name='ReliefFoot', default_value=0.0), ''))
     lie = custom(web_relief.LIE, -500, 6000, 'CMOT_FLOAT3', P=(plain, ''), N=(n, ''), S=(seen('Normal', S.SAMPLERTYPE_NORMAL, 6000), 'RGB'), Upright=(up, ''), Side=(node('TwoSidedSign', -900, 6200), ''))
     return shown, lie, (r, rm)
 
@@ -188,7 +193,7 @@ def paved(r, node, join, custom, picture, uv):
         join(half, '', e, 'B')
         return e, ''
     dust, grit = fourth(r['dust_turn'], 2500), fourth(r['grit_turn'], 2750)
-    size, strength = (node('ScalarParameter', -1700, 3000 + 100 * i, parameter_name=n, default_value=0.0) for i, n in enumerate(('StoneM', 'StoneK')))
+    size, strength, board = (node('ScalarParameter', -1700, 3000 + 100 * i, parameter_name=n, default_value=0.0) for i, n in enumerate(('StoneM', 'StoneK', 'Board')))
     here = node('WorldPosition', -1700, 3250)
     # Twelve kilometres from the origin a plain number holds a millimetre, an eighth of a grain of sand. So the
     # stones are counted from the exact position, and only what is left within one turn of the pattern goes on.
@@ -209,7 +214,7 @@ def paved(r, node, join, custom, picture, uv):
     # Unreal's x is east and its y is south, in centimetres
     ground = custom('return float2(P.x, -P.y) * 0.01;', -1300, 3400, 'CMOT_FLOAT2', P=(plain, ''))
     flat = custom('return P.xy;', -850, 3200, 'CMOT_FLOAT2', P=(cell, ''))
-    worked = custom(web_paving.code(r), -600, 3000, 'CMOT_FLOAT4', EN=(ground, ''), Cell=(flat, ''), Px=(pixel, ''), Dust=dust, Grit=grit, StoneM=(size, ''), StoneK=(strength, ''))
+    worked = custom(web_paving.code(r), -600, 3000, 'CMOT_FLOAT4', EN=(ground, ''), Cell=(flat, ''), Px=(pixel, ''), Dust=dust, Grit=grit, StoneM=(size, ''), StoneK=(strength, ''), UV=(uv, ''), Board=(board, ''))
     change, tread = (node('ComponentMask', -400, 3000 + 100 * i, r=not i, g=not i, b=not i, a=bool(i)) for i in range(2))
     join(worked, '', change, '')
     join(worked, '', tread, '')
@@ -586,14 +591,14 @@ for unit in JOB['dress']:
         over.set_editor_property('two_sided', kind_two[1])
         mi.set_editor_property('base_property_overrides', over)
         if kind_two[0] == 'FairStreet':
-            for k, v in zip(('StoneM', 'StoneK'), web_paving.stone(STREET, PAVINGS[name]['paving'])):
+            for k, v in zip(('StoneM', 'StoneK', 'Board'), (*web_paving.stone(STREET, PAVINGS[name]['paving']), web_paving.boards(PAVINGS[name]['paving']))):
                 MEL.set_material_instance_scalar_parameter_value(mi, k, v)
         if kind_two[0] in ('Photo', 'PhotoGround'):
             for k, v in PAVINGS[name]['photo'].items():
                 MEL.set_material_instance_scalar_parameter_value(mi, 'Photo' + k.capitalize(), float(v))
         if wears:
             sheet = RELIEF[wears['sheet']]
-            for k, v in (('ReliefTile', sheet['tile_m']), ('ReliefTone', wears['tone']), ('ReliefUpright', float(wears['upright']))):
+            for k, v in (('ReliefTile', sheet['tile_m']), ('ReliefTone', wears['tone']), ('ReliefUpright', float(wears['upright'])), ('ReliefFoot', float(wears.get('foot', 0)))):
                 MEL.set_material_instance_scalar_parameter_value(mi, k, v)
             for k, v in sheet['assets'].items():
                 MEL.set_material_instance_texture_parameter_value(mi, f'Relief{k}', v)

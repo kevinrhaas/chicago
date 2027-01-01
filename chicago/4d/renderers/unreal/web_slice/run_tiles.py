@@ -196,7 +196,7 @@ def wanted_units(m: dict, importer: str, options: dict, surfaces: bool) -> dict[
         if slice_rules.numbered(m['materials']):
             rules['numbered'] = 'with caps' if slice_rules.capped(m['materials']) else True      # the houses of 1933 bring their own numbers, and the surface reads them (tile_materials.py `fronted`)
         # A surface is built once, so what one is built from belongs to the stamp of them all.
-        units[SURFACES] = tb.digest_of([importer, grain, tb.sha256(HERE / 'web_relief.py'), slice_rules.sky_of(m['scene'])[0], *([rules] if rules else [])])
+        units[SURFACES] = tb.digest_of([importer, grain, tb.sha256(HERE / 'web_relief.py'), web_relief.toned(), slice_rules.sky_of(m['scene'])[0], *([rules] if rules else [])])
         units.update({u: tb.digest_of([d, grain]) for u, d in units.items() if u.startswith('tiles/')})
         sheets = tb.digest_of([tb.sha256(HERE / 'web_relief.py'), web_relief.sheets()])
         units.update({f'masters/{k}': tb.digest_of([units[f'masters/{k}'], sheets, worn]) for k, worn in relief_of(m, units).items()})

@@ -6,7 +6,9 @@ mean, by the wall's place in the world. The glTF holds none of it. This module a
 rule (wall-grain.js) which sheet each building takes and how much of its wood shows through the
 paint; tile_materials.py builds the surface. The early town's plain brick and its chimneys go the
 same way by masonry-surfaces.js. The web also swaps the bricks of that sheet about, so that it
-does not repeat; that is not carried.
+does not repeat; that is not carried. Soil stains the foot of the early towns' walls, and of their
+pickets, by the height over the building's own foot (T-4778, T-4868): those sums are the web's, word
+for word. A picket's rounded edges and drying checks need its faces one by one and are not carried.
 """
 import json
 import re
@@ -31,6 +33,20 @@ for (const [name, { file, year, surfaces }] of Object.entries(JSON.parse(fs.read
 }
 console.log(JSON.stringify(said));
 """
+
+
+# Where the web stains a wall's foot; held to its words, since foot() below says the same in Python.
+STAINED = "['1812', '1835'].includes(String(sidecar?.scene))\n          && name !== 'deck' && !rule.upright && sidecar?.id !== 'first_fort_wharf'"
+PICKETS = "sidecar?.archetype !== 'palisade'\n      || sidecar.attributes?.wall_kind?.value !== 'picket_stockade'\n      || !['1812', '1835'].includes(String(sidecar.scene))"
+
+
+def foot(name, rule, record):
+    """0: a clean foot, 1: a wall stained by the soil, 2: a stockade's pickets."""
+    if str(record.get('scene')) not in ('1812', '1835') or name not in ('wall', 'log'):
+        return 0
+    if not rule.get('upright'):
+        return int(record.get('id') != 'first_fort_wharf')
+    return 2 * (record.get('archetype') == 'palisade' and name == 'log' and ((record.get('attributes') or {}).get('wall_kind') or {}).get('value') == 'picket_stockade')
 
 
 def table(name, text, source):
@@ -84,11 +100,11 @@ def worn(masters, year, web=WEB, data=DATA):
     three = next((Path(web).parent / 'vendor').glob('three-*/three.module.js'))
     said = json.loads(subprocess.run(['node', '--input-type=module', '-e', RULE, str(web), three.as_uri()], input=json.dumps(ask),
                                      check=True, capture_output=True, text=True).stdout) if ask else {}
-    have, out = sheets(web), {}
+    have, out, record = sheets(web), {}, {m: json.loads(Path(a['file']).read_text()) for m, a in ask.items()}
     roofs = {k: {'sheet': k, 'tone': s['tone'], 'upright': False} for k, s in have.items() if s['on'] == 'roof'}
     for m in masters:
         got = said.get(m) or {'walls': None, 'masonry': {}}
-        out[m] = {**roofs, **{k: {'sheet': r['substrate'], 'tone': r['grain'], 'upright': bool(r.get('upright'))} for k, r in (got['walls'] or {}).items() if r},
+        out[m] = {**roofs, **{k: {'sheet': r['substrate'], 'tone': r['grain'], 'upright': bool(r.get('upright')), 'foot': foot(k, r, record[m])} for k, r in (got['walls'] or {}).items() if r},
                   **{k: {'sheet': s, 'tone': have[s]['tone'], 'upright': False} for k, s in got['masonry'].items()}}
     return out
 
@@ -103,5 +119,30 @@ PLACE = FRAME + 'float2 UV = float2(dot(P3, T3), dot(P3, B3)) / Tile;\nif (Uprig
 LIE = FRAME + ('float3 M = S;\nif (Upright > 0.5) M.xy = M.yx;\n'
                'float3 W3 = normalize(T3 * M.x + B3 * M.y + N3 * Side * M.z);\nreturn W3.xzy;')
 # The sheet's light and dark over its own mean; twice the mean is the most the web's packed picture can hold.
-TONE = 'float3 W = float3(0.2126, 0.7152, 0.0722);\nreturn C * lerp(1, min(2, dot(S, W) / max(dot(M, W), 0.0001)), Tone);'
+TONE = ('float3 W = float3(0.2126, 0.7152, 0.0722);\nfloat boardGrain = min(2, dot(S, W) / max(dot(M, W), 0.0001));\n'
+        'float3 colour = C * lerp(1, boardGrain, Tone);\n')
+
+
+def toned(web=WEB):
+    """HLSL for one Custom node. In: C, the wall's colour; S and M, its sheet here and on the whole; Tone; Up, metres over the building's own foot; Foot, as foot() says."""
+    text = (Path(web) / 'wall-relief.js').read_text()
+
+    def one(what, pattern):
+        got = re.findall(pattern, text, re.S)
+        if len(got) != 1:
+            raise ValueError(f'wall-relief.js: {what} is there {len(got)} times, not once')
+        return got[0]
+    for what, words in (('the walls it stains', STAINED), ('its pickets', PICKETS)):
+        one(what, re.escape(words))
+    soil = one('the soil at a wall\'s foot', r"\n  (if \(vWallElevation < .*?\n  \})` : ''\}`\)")
+    picket = one('the soil at a picket\'s foot', r'\n(    float grain = clamp\(boardGrain.*? \* foot\);)\n')
+    for a, b in (('vWallElevation', 'Up'), ('vPicket.z', 'Up'), ('vPicket.w', '0.0'), ('vChiWallGrain', 'Tone'), ('diffuseColor.rgb', 'colour')):
+        soil, picket = soil.replace(a, b), picket.replace(a, b)
+    soil, picket = (re.sub(r'\bmix\b', 'lerp', re.sub(r'\bvec3\b', 'float3', x)) for x in (soil, picket))
+    soil, picket = soil.replace('float3(1.0)', '1.0'), picket.replace('float3(1.0)', '1.0')      # HLSL fills no vector from one number
+    if re.search(r'vWall|vPicket|vChi|\$|float[234]\([\d.]+\)', soil + picket):
+        raise ValueError('wall-relief.js: the foot of a wall has a part this does not know')
+    return f'{TONE}if (Foot > 1.5) {{\n{picket}\n}} else if (Foot > 0.5) {{\n  {soil}\n}}\nreturn colour;'
+
+
 ROUGH = 'return R * clamp(S / max(M, 0.0001), 0, 1.6);'

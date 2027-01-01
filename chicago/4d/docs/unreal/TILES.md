@@ -509,7 +509,10 @@ import, and a number that has moved stops the import.
   boards, brick and clay at their real size, with relief, roughness and how much sky a joint sees. `wall-grain.js`
   says, building by building, how much of the wood shows through the paint, `masonry-surfaces.js` which chimney is
   brick and which clay. Only 1812 and 1835 have such walls. Many are wound inwards, so the normal is turned to the eye.
-- **The 1893 fair's and downtown's paving** (`web_paving.py`): dust, grit, single stones and the tread of the crowd.
+  The soil that stains the foot of a wall and of a stockade's pickets is the web's own formula, by the height over the
+  building's foot. Every picket is stained equally high, where the web varies it by up to 12 cm.
+- **The 1893 fair's and downtown's paving** (`web_paving.py`): dust, grit, single stones, the tread of the crowd with its
+  scuffs, and a boardwalk's joints and nails. The web also tips each stone a little in the light; that is not carried.
 - **The painted house fronts of 1904 and 1933** (`web_fronts.py`): storeys, windows, doors, shop fronts and brick are
   arithmetic in the web's shaders (`context.js`, `south-walls-1933.js`), read from there and turned into Unreal's
   language word by word, never typed in again. One thing is added: a pane is smooth and mirrors the sky, where the
@@ -545,7 +548,7 @@ answers for stops the export, with its name and area. A ground that is baked fro
 (`unsupported.shader_patches_not_carried`), the promises in `web_shaders.claims`. The importer refuses a promise it has no surface for, and
 stops when a promised surface was not put on.
 
-What each year still lacks, from the seven whole years as exported on 28 December 2026. The number is the area in square metres of
+What each year still lacks, from the seven whole years as the web stood on 1 January 2027. The number is the area in square metres of
 all material that the file changes, not of the spot where the effect shows: the lagoon's file changes the whole lake's material, a cut
 over two ramps every street's. Models of buildings count with all their triangles.
 
@@ -558,29 +561,35 @@ over two ramps every street's. Models of buildings count with all their triangle
 | soot, rain streaks and mud on the town's walls | `city-weather-1871.js` | 1871: 52 M |
 | mud, dung and grime on the streets, walks and yards | `street-surfaces-1871.js` | 1871: 22 M |
 | cement, asphalt and gravel of 1933: joints, patches, cracks, oil and the grain of ten made pictures | `ground-materials-1933.js` | 1933: 10 M |
-| photographs on the fair's stone, brick, boards and roofs, and the grooves between them | `fair-photo-1893.js` | 1893: 8.0 M |
 | columns, domes and urns lit round instead of face by face | `round-normals-1893.js` | 1893: 7.5 M |
-| relief of the bark within arm's reach | `bark-detail.js` | 1812: 610,000; 1835: 367,000; 1871: 4.7 M; 1893: 863,000; 1904: 225,000; 1933: 53,000; 1893 downtown: 13,000 |
+| relief of the bark within arm's reach | `bark-detail.js` | 1812: 610,000; 1835: 367,000; 1871: 4.7 M; 1893: 863,000; 1904: 225,000; 1933: 50,000; 1893 downtown: 13,000 |
+| photographs on the fair's stone, brick, boards and roofs, and the grooves between them | `fair-photo-1893.js` | 1893: 4.7 M |
 | soot, greying wood and dirt at the foot of the named buildings and works | `structure-wear-1871.js` | 1871: 4.1 M |
 | staff, the fair's plaster coat: mottle, streaks and mouldings | `fair-materials-1893.js` | 1893: 3.5 M |
 | paving of the Midway's west end | `west-grounds-1893.js` | 1893: 2.8 M |
-| 1893's brick edging and 1933's walks and roads: tread, dust and wheel marks, and the grit in the paving | `fair-walks.js` | 1893: 86,000; 1933: 2.3 M |
+| 1893's brick edging and 1933's walks and roads: tread, dust and wheel marks, the tooled edge of a joint, and the grit in the paving | `fair-walks.js` | 1893: 86,000; 1933: 2.3 M |
 | soot, rain streaks and rust on the great works and sheds | `weathering.js` | 1871: 2.0 M; 1904: 2.0 M |
-| single lumps and grains on heaps of coal, ore, sand and stone | `heap-surfaces-1871.js` | 1871: 1.9 M; 1904: 2.0 M |
-| finishes of the fair's buildings, viaduct and bridges: board joints, paint, stone and metal | `fair-materials-1933.js` | 1933: 1.7 M |
-| single bricks swapped and tinted, so that the brick sheet does not repeat | `brick-bond.js` | 1812: 288; 1835: 1,000; 1871: 593,000; 1904: 59,000; 1933: 1,000; 1893 downtown: 47,000 |
-| leaves in the mass of a hedge, and its sprays in the wind | `hedges-1933.js` | 1933: 208,000 |
+| single lumps and grains on heaps of coal, ore, sand and stone, and the courses of stacked timber | `heap-surfaces-1871.js` | 1871: 1.9 M; 1904: 2.0 M |
+| finishes of the fair's buildings, viaduct and bridges: board joints, paint, stone and metal, window bars and door handles | `fair-materials-1933.js` | 1933: 1.7 M |
+| single bricks swapped and tinted, so that the brick sheet does not repeat | `brick-bond.js` | 1812: 288; 1835: 1,000; 1871: 593,000; 1904: 59,000; 1933: 1,000; 1893 downtown: 48,000 |
+| wheel cuts in a dirt street and their banks, finer than the ground's picture; the street itself is in it, and ground_grain.py lays the grit | `streets.js` | 1835: 235,000 |
+| leaves in the mass of a hedge, and its sprays in the wind | `hedges-1933.js` | 1933: 203,000 |
 | photographs on the blended strips between two grounds | `landmarks.js`, `photo-surfaces-1871.js` | 1871: 150,000 |
 | the bulge of a hedge, up to 10 cm | `lots-1871.js` | 1871: 97,000 |
 | boards, hoops and sacks drawn on the goods along the river | `river-front-1871.js` | 1871: 61,000 |
-| light through petals, the vines on a house and the mass of a hedge | `leaf-light.js` | 1904: 13; 1933: 41,000 |
+| the pressed lines of cart trails and footpaths, finer than the ground's picture; the yards are in it, and ground_grain.py lays the grit | `yards.js` | 1812: 60,000; 1835: 61,000 |
+| brick courses, glass and sash with depth, straps and a stained foot on 1904's coach houses and stables, within 26 m | `alley-finish-1904.js` | 1904: 44,000 |
 | paint, wood and metal of the trains' cars | `train-stock-1871.js` | 1893: 40,000 |
+| light through petals, the vines on a house and the mass of a hedge | `leaf-light.js` | 1904: 13; 1933: 40,000 |
+| the tracks of wheels on asphalt and macadam | `street-grid.js` | 1904: 36,000 |
 | the ponds' sky, ripple and gusts | `ponds-1871.js` | 1871: 30,000 |
+| shade behind the panes and worn edges, grooves and nail heads on the early towns' windows and doors, within 24 m | `early-architecture.js` | 1812: 146; 1835: 18,000 |
 | sheets of the steel fence, their seams and streaks | `edges-1933.js` | 1933: 15,000 |
-| grain of the planks and lit cabins of the vessels | `vessel-model.js` | 1812: 127; 1835: 4,000; 1893: 1,000 |
+| grain of the planks and lit cabins of the vessels | `vessel-model.js` | 1812: 136; 1835: 4,000; 1893: 1,000 |
 | panes that turn whiter where one looks along them | `showrooms-1933.js` | 1933: 3,000 |
 | boards of the few houses that come from the web's drawing instead of their model | `wall-relief.js` | 1812: 3,000; 1835: 2,000 |
 | Glessner House's roof tiles, calmed from afar | `glessner-roof-filter.js` | 1904: 1,000 |
+| putty, bars and a broken sky in the panes of the glasshouses, within 35 m | `glasshouse-finish.js` | 1904: 988; 1893 downtown: 28 |
 | water of the Cascades of the Months, and the light in them | `esplanade-1933.js` | 1933: 734 |
 | water of the Chrysler pool and what it mirrors | `chrysler-pool-1933.js` | 1933: 657 |
 | water of the small pools | `fair-furnishings.js` | 1933: 572 |
@@ -592,16 +601,16 @@ And what the table promises and Unreal draws:
 | Surface | Area, m2 |
 |---|---|
 | `Water` | 1812: 86 M; 1835: 86 M; 1871: 2614 M; 1893: 92 M; 1904: 111 M; 1933: 371 M; 1893 downtown: 220 M |
-| `Crown` | 1812: 24 M; 1835: 15 M; 1871: 163 M; 1893: 26 M; 1904: 7.1 M; 1933: 2.9 M; 1893 downtown: 436,000 |
+| `Crown` | 1812: 24 M; 1835: 15 M; 1871: 163 M; 1893: 26 M; 1904: 7.1 M; 1933: 2.8 M; 1893 downtown: 436,000 |
 | `Front1904` | 1904: 10 M |
 | `Front1933` | 1933: 5.7 M |
 | `Yard1933` | 1933: 4.4 M |
 | `PhotoGround` | 1871: 4.2 M; 1904: 4.2 M |
 | `Photo` | 1871: 1.8 M; 1904: 2.0 M |
-| `FairStreet` | 1893: 796,000; 1893 downtown: 237,000 |
+| `FairStreet` | 1893: 796,000; 1893 downtown: 340,000 |
 | `Tree` | 1812: 524,000; 1835: 672,000 |
-| `Lawn1933` | 1933: 243,000 |
-| `Leaves` | 1812: 189,000; 1835: 10,000; 1904: 494; 1933: 185,000 |
+| `Lawn1933` | 1933: 239,000 |
+| `Leaves` | 1812: 189,000; 1835: 10,000; 1904: 494; 1933: 180,000 |
 | `Hall1933` | 1933: 111,000 |
 | `Hospital1933` | 1933: 93,000 |
 | `Card` | 1871: 36,000; 1904: 55,000 |
