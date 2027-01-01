@@ -199,21 +199,7 @@ async function stagePage(asset, instance, year, tag) {
         if (kind === 'daylight') { S.sun.intensity = 2.4; put(toCam - 0.7, 0.75, 8); says = 'stage sun 2.4 from 40 degrees to the camera\'s side and 43 degrees up, sky 1.6'; }
         else if (kind === 'eyes') { S.sun.intensity = 2.4; put(toCam - 0.6, 0.3, 8); says = 'stage sun 2.4, 35 degrees to the camera\'s side and 17 degrees up, sky 1.6'; }
         else if (kind === 'overcast') { S.sun.intensity = 0; S.sun.castShadow = false; hemi.intensity = 2.4; hemi.color.set(0xdfe3e8); says = 'no sun; a brighter, cooler sky (hemisphere 2.4) only'; }
-        else if (kind === 'backlight') {
-          // Put the low sun behind the visible ear in the three-quarter review.
-          // The old offset lit the far cheek and hid transmission on the near side.
-          S.sun.intensity = 3.5;
-          // In the 75 and 100 degree diagnostics the exposed ear changes sides.
-          const forward = Math.PI - S.heading() * Math.PI / 180;
-          const offset = Math.cos(toCam - forward) > Math.SQRT1_2 ? -0.70 : 0.70;
-          put(toCam + Math.PI + offset, 0.23, 8);
-          const toLight = S.sun.position.clone().sub(S.sun.target.position).normalize();
-          const toEye = c.clone().sub(S.sun.target.position).normalize();
-          if (!(toLight.dot(toEye) < -0.65)) throw new Error('Review sun must be behind the subject');
-          hemi.intensity = 0.65;
-          says = 'stage sun 3.5 behind the visible ear, 40 degrees off the rear axis and 13 degrees up, sky 0.65';
-        }
-        else if (kind === 'backlight-reference') { S.sun.intensity = 3; put(toCam + Math.PI + 0.35, 0.42, 8); hemi.intensity = 1.1; says = 'stage sun 3.0 behind the person, 24 degrees up, sky 1.1'; }
+        else if (kind === 'backlight') { S.sun.intensity = 3; put(toCam + Math.PI + 0.35, 0.42, 8); hemi.intensity = 1.1; says = 'stage sun 3.0 behind the person, 24 degrees up, sky 1.1'; }
         else if (kind === 'lamplight') {
           S.sun.intensity = 0; S.sun.castShadow = false; hemi.intensity = 0.12;
           S.scene.background.set(0x15171c); S.scene.fog.color.set(0x15171c);
@@ -683,8 +669,6 @@ async function legStage() {
         if (who === 'potawatomi_woman') {
           for (const [id, cam] of [['diag-backlight-profile', { distance_m: 1, bearing_deg: 75, eye_above_head_m: 0.05, aim_below_head_m: -0.04, fov: 24 }], ['diag-backlight-ear', { distance_m: 1, bearing_deg: 100, eye_above_head_m: 0.03, aim_below_head_m: 0.0, fov: 10 }], ['diag-backlight-front', { distance_m: 1, bearing_deg: 15, eye_above_head_m: 0.07, aim_below_head_m: -0.07, fov: 30 }]]) {
             await shootStage(page, cam);
-            const reference = await page.evaluate(() => window.__stage.review.light('backlight-reference'));
-            await diagStill(page, 'skin', `${id}-reference`, { person: p.label, camera: cam, note: reference });
             const says = await page.evaluate(() => window.__stage.review.light('backlight'));
             dlog(`${id}-lights`, { says, lights: await page.evaluate(() => window.__stage.dx.lights()), head: await page.evaluate(() => window.__stage.head()), cam: await page.evaluate(() => window.__stage.camera.position.toArray()), heading: await page.evaluate(() => window.__stage.heading()) });
             await diagStill(page, 'skin', id, { person: p.label, camera: cam, note: says });
@@ -738,7 +722,8 @@ async function legStage() {
         const cam = await shootStage(page, near);
         await page.evaluate(() => window.__stage.review.light('eyes'));
         const rel = await grab(page, fileFor('eyes', id));
-        if (['1m-gaze-left', '3m-open', '1m-gaze-right'].includes(id)) await eyeDiag(id, d).catch((e) => log(`eyeDiag ${id} failed: ${e.message}`));
+        dlog(`eyes-${id}-moment`, { figure_time_s: +(2 + found.t).toFixed(3), timed_out: !!found.timedOut, snap: found.snap, camera: cam });
+        if (['1m-gaze-left', '3m-open', '1m-gaze-right', '3m-open-level'].includes(id)) await eyeDiag(id, d).catch((e) => log(`eyeDiag ${id} failed: ${e.message}`));
         addShot({ group: 'eyes', id, kind: 'still', file: rel, year: p.year, place: stagePlace, person: p.label, asset: p.asset, instance: p.instance,
           camera: { ...cam, distance_m: d, bearing_off_heading_deg: 10, note: `${d} m from the head bone, level with the eyes; a ${near.fov} degree lens (a crop of the town's lens at that distance)` },
           time_of_day: 'day (stage)', light: 'stage sun 2.4 from 35 degrees to the camera\'s side and 17 degrees up (low, so no brim shades the eyes), sky 1.6', moment: { wanted: what, figure_time_s: +(2 + found.t).toFixed(3), life_layer: life, life_snapshot: found.snap, timed_out: !!found.timedOut,
@@ -751,6 +736,11 @@ async function legStage() {
       await take('1m-mid-blink', 1, 's ? s.blink > 0.45 && s.blink < 0.9 : (a.blinkClock % 4) > 0.06 && (a.blinkClock % 4) < 0.09', 30, 'mid-blink, lids about half shut');
       await take('3m-open', 3, 's && s.blink < 0.05', 10, 'eyes open');
       await take('3m-mid-blink', 3, 's ? s.blink > 0.45 && s.blink < 0.9 : (a.blinkClock % 4) > 0.06 && (a.blinkClock % 4) < 0.09', 30, 'mid-blink, lids about half shut');
+      // T-4725 round 14 (h12r14 worker's copy, after h11h12r13's): the same distance with the gaze level
+      // and ahead, so the open eye is judged at a level look as well as at whatever '3m-open' catches.
+      // h12r14b: taken last, so the takes before it keep the figure-clock moments of the base runs
+      // (drawn before it, '3m-mid-blink' waited on from t=57 caught a glance aside, the head 46 deg off the camera).
+      await take('3m-open-level', 3, 's && s.blink < 0.05 && Math.abs(s.pitch_deg) < 5 && Math.abs(s.yaw_deg) < 12', 60, 'eyes open, gaze level and ahead');
     } finally { await page.close(); }
   });
 
@@ -1622,6 +1612,24 @@ try {
           return c.toDataURL('image/jpeg', 0.74).split(',')[1];
         }, b64);
         const dest = path.join(PREVIEWS, rel.replace(/\.png$/, '.jpg'));
+        fs.mkdirSync(path.dirname(dest), { recursive: true });
+        fs.writeFileSync(dest, Buffer.from(jpg, 'base64'));
+      }
+      // T-4725 round 14 (h12r14, after h11h12r13): close crops of the eyes at near-full JPEG quality,
+      // three times over by nearest pixel (box in 960 space).
+      const CROPS = { 'eyes/3m-open.png': [300, 270, 660, 450], 'eyes/3m-open-level.png': [300, 250, 660, 370], 'eyes/3m-mid-blink.png': [300, 270, 660, 450], 'eyes/1m-gaze-down.png': [0, 0, 960, 600] };
+      for (const rel of files) {
+        const box = CROPS[rel]; if (!box) continue;
+        const b64 = fs.readFileSync(path.join(OUT, rel)).toString('base64');
+        const jpg = await page.evaluate(async ([b64, box]) => {
+          const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
+          const k = img.width / 960, [x0, y0, x1, y1] = box, z = Math.max(1, Math.min(3, Math.floor(1440 / (x1 - x0))));
+          const c = document.createElement('canvas'); c.width = (x1 - x0) * z; c.height = (y1 - y0) * z;
+          const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+          g.drawImage(img, x0 * k, y0 * k, (x1 - x0) * k, (y1 - y0) * k, 0, 0, c.width, c.height);
+          return c.toDataURL('image/jpeg', 0.97).split(',')[1];
+        }, [b64, box]);
+        const dest = path.join(PREVIEWS, rel.replace(/\.png$/, '-hq.jpg'));
         fs.mkdirSync(path.dirname(dest), { recursive: true });
         fs.writeFileSync(dest, Buffer.from(jpg, 'base64'));
       }
