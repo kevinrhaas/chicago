@@ -80,6 +80,26 @@ export function circleRoute({ center_enu_m, radius_m, clockwise = false, phase_r
   });
 }
 
+// T-4914. Only wheel travel needs splitting at tangent joins. Cache the
+// signed curvature of each straight or circular piece once in driving order.
+// The route passes a wrapped start and a positive, already cleared distance.
+function wheelSections(pieces, clockwise = false) {
+  const spans = pieces.map(piece => ({
+    length: piece.length, curvature: piece.at(0).curvature * (clockwise ? -1 : 1),
+  }));
+  if (clockwise) spans.reverse();
+  return (start, remaining, roll) => {
+    for (let i = 0; remaining > 0; i = (i + 1) % spans.length) {
+      const span = spans[i];
+      if (start >= span.length) { start -= span.length; continue; }
+      const step = Math.min(remaining, span.length - start);
+      roll(step, span.curvature);
+      remaining -= step;
+      start = 0;
+    }
+  };
+}
+
 /**
  * The supplied assembly keeps its real hierarchy: four wheel nodes, steering axle,
  * seat-bound driver and a separately qualified horse motion adapter. No mesh is baked
@@ -107,7 +127,7 @@ export function roundedBlockRoute({ bounds_enu_m, corner_radius_m, clockwise = f
   line([east - r, north], [west + r, north]); arc(west + r, north - r, Math.PI / 2);
   line([west, north - r], [west, south + r]); arc(west + r, south + r, Math.PI);
   const length = pieces.reduce((sum, p) => sum + p.length, 0);
-  return Object.freeze({ length, maxCurvature: 1 / r,
+  return Object.freeze({ length, maxCurvature: 1 / r, wheelSections: wheelSections(pieces, clockwise),
     at(distance) {
       finite(distance, 'distance');
       let s = wrap(clockwise ? -distance : distance, length), sample;
@@ -177,7 +197,7 @@ export function pathRoute({ points_enu_m, corner_radius_m, corner_radii_m = null
   });
   const length = pieces.reduce((sum, p) => sum + p.length, 0);
   const maxCurvature = Math.max(...corners.filter(c => Math.abs(c.turn) > 1e-9).map(c => 1 / c.r), 0);
-  return Object.freeze({ length, maxCurvature: maxCurvature || 1 / corner_radius_m,
+  return Object.freeze({ length, maxCurvature: maxCurvature || 1 / corner_radius_m, wheelSections: wheelSections(pieces),
     at(distance) {
       finite(distance, 'distance');
       let s = wrap(distance, length), sample;
@@ -277,6 +297,14 @@ export function createTransportLoop({
   let state = initial_state, reason = initial_state === 'stopped' ? initial_reason : null, disposed = false, visible = false;
   let lastPose = null, motionReset = true, audioSpeed = 0;
   const wheelRotation = [...initial_wheel_rotation_rad];
+  const rollSection = (ds, curvature) => {
+    const front = Math.hypot(1, wheelbase_m * curvature);
+    for (let i = 0; i < 4; i++) {
+      const x = i % 2 === 0 ? track_m / 2 : -track_m / 2;
+      const ratio = (i < 2 ? 1 : front) - curvature * x;
+      wheelRotation[i] = wrap(wheelRotation[i] + ds * ratio / wheel_radii_m[i], TAU);
+    }
+  };
   const localToEnu = (p, x, z) => [p.e + Math.cos(p.yaw) * x + Math.sin(p.yaw) * z,
     p.n + Math.sin(p.yaw) * x - Math.cos(p.yaw) * z];
   // The vehicle-root pose of a rear-axle sample: the route's (poseAt) or, while the team is
@@ -980,13 +1008,12 @@ export function createTransportLoop({
         }
         const next = readNext(ds);
         if (!next) { out.stop('obstruction'); break; }
-        // Exact rear/front arc lengths for the independent wheel centres. Spinning
-        // all wheels by the root's distance would skid both axles on every turn.
-        const curvature = route.at(distance + ds / 2).curvature;
-        for (let i = 0; i < 4; i++) {
-          const x = i % 2 === 0 ? track_m / 2 : -track_m / 2;
-          const ratio = (i < 2 ? 1 : Math.hypot(1, wheelbase_m * curvature)) - curvature * x;
-          wheelRotation[i] = wrap(wheelRotation[i] + ds * ratio / wheel_radii_m[i], TAU);
+        // Keep one clearance, gait and pose update even when the wheels
+        // travel on both a straight and a bend during this tick.
+        if (route.wheelSections) {
+          route.wheelSections(distance, ds, rollSection);
+        } else {
+          rollSection(ds, route.at(distance + ds / 2).curvature);
         }
         distance = next.distance; totalDistance += ds; travelled += ds;
         gate?.moved(ds);
