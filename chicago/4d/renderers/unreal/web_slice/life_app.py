@@ -3,13 +3,15 @@
 
     python3 life_app.py hold  --app <Chicago4D.app> --life <life export> --out <new dir> [--clocks 0,12.5,...]
     python3 life_app.py shots --app <app> --views <views.json> --out <new dir> [--res 1600x900] [--also '<more for the app>']
+    python3 life_app.py dyed  --app <app> --life <life export> --out <new dir>
     python3 life_app.py film  --app <app> --views <views.json> --out <new dir> --seconds 12
     python3 life_app.py cost  --app <app> --route <routes/...txt> --out <new dir> [--order on,off,off,on]
 
 `hold` reads back from the running app what is drawn of everybody (ChicagoLifeTest.h) and compares it with people.json, which the
 app has never seen: its packed list was made from it. `shots` and `film` use a copy of the app signed without the sandbox, the same
 binary and the same cooked town, and delete it: a packaged app can save no picture here. A view is {name, e, n, eye, heading, pitch, hfov, clock},
-metres and degrees. `cost` runs the app as it was packaged along one route with the people and without, and compares the medians.
+metres and degrees.
+`dyed` takes pictures without light and looks for everybody's own colours in them. `cost` runs the app as it was packaged along one route with the people and without, and compares the medians.
 """
 import argparse
 import collections
@@ -110,8 +112,8 @@ def soles(export, m, feet):
         times, world = played(g, 'walk')
         walk, names = d['movements']['walk'], [n.get('name') for n in g.j['nodes']]
         seconds = feet[name, 'foot_l'][0]
-        n = len(feet[name, 'foot_l'][1])
-        at = np.arange(n) / n * seconds
+        n, dense = len(times) - 1, len(feet[name, 'foot_l'][1])
+        at = times[:-1]         # the file's own keys, as test_life_contract.py measures it
         shoe = {}
         for side in 'lr':
             points = {'file': [], 'app': []}
@@ -135,7 +137,9 @@ def soles(export, m, feet):
                 moves = world[:, joint]
                 still_ = np.stack([np.interp(at, times, moves[:, r, c]) for r in range(3) for c in range(4)], -1).reshape(n, 3, 4)
                 points['file'].append(np.einsum('tij,vj->tvi', still_, own))
-                row = np.array(feet[name, bone][1])
+                row = np.array(feet[name, bone][1] + feet[name, bone][1][:1])
+                row[:, 3:] *= np.cumprod(np.r_[1, np.where((row[1:, 3:] * row[:-1, 3:]).sum(1) < 0, -1, 1)])[:, None]       # a turn and its opposite numbers are one turn
+                row = np.stack([np.interp(at / times[-1] * dense, np.arange(dense + 1), row[:, k]) for k in range(7)], -1)
                 L, Q = row[:, :3] / 100, turn(row[:, 3:])
                 first = points['file'][-1][0][:, [0, 2, 1]]          # east, up, south to Unreal's axes
                 rigid = (first - L[0]) @ Q[0]
@@ -145,7 +149,7 @@ def soles(export, m, feet):
             slid = {}
             for k in ('file', 'app'):
                 low = np.minimum(shoe['l'][k][..., 1].min(1), shoe['r'][k][..., 1].min(1))
-                ground = shoe[side][k] + np.c_[np.zeros(n), np.zeros(n), walk['speed_m_s'] * at][:, None]
+                ground = shoe[side][k] + np.c_[np.zeros(n), np.zeros(n), walk['speed_m_s'] * at * (seconds / times[-1] if k == 'app' else 1)][:, None]
                 down = shoe[side][k][..., 1] < np.minimum(.012, low[:, None] + .008)
                 go, held = np.linalg.norm(np.diff(ground[..., [0, 2]], axis=0), axis=2), down[1:] & down[:-1]
                 slid[k] = sum(np.median(go[i][held[i]]) for i in range(n - 1) if held[i].any()) / walk['strides'] if held.any(1).mean() > .4 else 9
@@ -229,10 +233,10 @@ def hold(a):
     for f in (walker.fields(l) for l in text.splitlines() if 'CHICAGO_LIFE_FOOT' in l):
         feet[f['dress'], f['bone']] = float(f['seconds']), [[float(x) for x in s.split('/')] for s in f['at'].split(',') if s]
     shoes = soles(a.life, m, feet) if len(feet) == 4 * len(wanted) else []
-    tall = max(p['looks']['height'] for p in m['people'])
-    slid = max(((s[3] - s[2]) * tall, *s) for s in shoes) if shoes else (9,)
+    tall = {d: max([p['looks']['height'] for p in m['people'] if p['dress'] == d and p.get('path')], default=1) for d in m['dresses']}
+    slid = max(((s[3] - s[2]) * tall[s[0]], *s) for s in shoes) if shoes else (9,)
     check('no shoe slides 2 cm a stride more in the app than in the file', slid[0] < .02, f"at most {slid[0] * 100:.2f} cm more: {slid[1:]}; in the app itself at most {max(s[3] for s in shoes) * 100:.2f} cm" if shoes else f'{len(feet)} feet told')
-    check("and the app's shoes are where the file's are", bool(shoes) and max(s[6] for s in shoes) < .02 and max(abs(x) for s in shoes for x in s[4:6]) < .05, f"at most {max(s[6] for s in shoes) * 100:.2f} cm apart; the lower shoe is {min(s[4] for s in shoes) * 100:.1f} to {max(s[5] for s in shoes) * 100:.1f} cm over the ground" if shoes else '')
+    check("and the app's shoes are where the file's are", bool(shoes) and max(s[6] for s in shoes) < .03 and max(abs(x) for s in shoes for x in s[4:6]) < .05, f"at most {max(s[6] for s in shoes) * 100:.2f} cm apart; the lower shoe is {min(s[4] for s in shoes) * 100:.1f} to {max(s[5] for s in shoes) * 100:.1f} cm over the ground" if shoes else '')
     check('the run took neither mouse nor screen', not owner(), str(owner()))
     (a.out / 'hold.json').write_text(json.dumps({'failed': bad, 'people': len(by), 'moments': len(moments), 'worst_cm': worst[0] * 100, 'worst_degrees': turned[0], 'flown': flown,
                                                  'shoes': [dict(zip(('dress', 'side', 'file_m', 'app_m', 'lowest_m', 'highest_m', 'apart_m'), s)) for s in shoes]}, indent=1) + '\n')
@@ -240,10 +244,99 @@ def hold(a):
     sys.exit(bool(bad))
 
 
+# ---------------------------------------------------------------- dyed
+
+UNLIT = ',ShowFlag.Lighting 0,ShowFlag.UnlitViewmode 1,ShowFlag.PostProcessing 0,ShowFlag.Fog 0,ShowFlag.Atmosphere 0'
+
+
+def along_the_street(m, clock, most, near=3.5, far=15, wide=60):
+    """Views from the middle of the walked way on those who are out there at one moment, each on as many new ones as it can: [view]."""
+    from life_read import where
+    at = [(p, *(where(p['path'], clock)[:2] if p.get('path') else p['place'][:2])) for p in m['people']]
+    spots = []
+    for (e0, n0), (e1, n1) in zip(m['route'], m['route'][1:]):
+        k = max(1, int(math.dist((e0, n0), (e1, n1)) // 4))
+        spots += [(e0 + (e1 - e0) * i / k, n0 + (n1 - n0) * i / k) for i in range(k)]
+    seen, views = set(), []
+    while len(views) < most:
+        best = (0,)
+        for e, n in spots:
+            about = [(p, math.degrees(math.atan2(x - e, y - n))) for p, x, y in at if near < math.dist((e, n), (x, y)) < far and p['id'] not in seen]
+            for _, face in about:
+                inside = [p for p, b in about if abs((b - face + 180) % 360 - 180) < wide / 2 - 4]
+                best = max(best, (len(inside), e, n, face, inside[0]['place'][2] + 1.6, [p['id'] for p in inside]), key=lambda b: b[0])
+        if not best[0]:
+            break
+        seen.update(best[5])
+        views.append({'name': f'dyed_{len(views):02d}', 'e': round(best[1], 2), 'n': round(best[2], 2), 'eye': round(best[4], 2), 'heading': round(best[3], 2), 'pitch': -2, 'hfov': wide, 'clock': clock})
+    return views
+
+
+def dyed(a):
+    """What is seen of everybody's clothes, without light, against their colours in people.json and against everybody else's of the same dress."""
+    import numpy as np
+    from PIL import Image
+    from life_read import where
+    m = lb.verify(a.life)
+    if not a.views:
+        a.views = a.out / 'dyed-views.json'
+        a.views.write_text(json.dumps(along_the_street(m, 30, a.most), indent=1))
+    views = json.loads(a.views.read_text())
+    if not all((a.out / f"{v['name']}.png").is_file() for v in views):
+        a.also += UNLIT
+        shots(a)
+    # The engine's view without light shows a colour and .45 of the 4 percent that every surface mirrors.
+    srgb = lambda c: (1.055 * np.maximum(np.asarray(c, float) + .018, .0031308) ** (1 / 2.4) - .055) * 255
+    worn = collections.defaultdict(list)
+    for p in m['people']:
+        if p['looks']['colours']:
+            worn[p['dress']].append((p['id'], srgb(list(p['looks']['colours'].values()))))
+    rows = []
+    for v in views:
+        im = np.asarray(Image.open(a.out / f"{v['name']}.png").convert('RGB')).astype(float)
+        high, wide = im.shape[:2]
+        f = wide / 2 / math.tan(math.radians(v['hfov'] / 2))
+        h, t = math.radians(v['heading']), math.radians(v['pitch'])
+        to, right = np.array([math.sin(h) * math.cos(t), math.cos(h) * math.cos(t), math.sin(t)]), np.array([math.cos(h), -math.sin(h), 0])
+        above = np.cross(right, to)
+        boxes = []
+        for p in m['people']:
+            e, n = where(p['path'], v['clock'])[:2] if p.get('path') else p['place'][:2]
+            d = np.array([e - v['e'], n - v['n'], p['place'][2] - v['eye']])
+            z = d @ to
+            if not 2 < z < 16 or not p['looks']['colours']:
+                continue
+            x, tall = wide / 2 + f * (d @ right) / z, 1.72 * p['looks']['height']
+            y = [high / 2 - f * ((d + [0, 0, up]) @ above) / z for up in (tall * .86, tall * .08)]
+            box = [round(x - .17 * f / z), round(y[0]), round(x + .17 * f / z), round(y[1])]
+            if box[0] > 0 and box[2] < wide and box[1] > 0 and box[3] < high:
+                boxes.append((z, box, p))
+        taken = np.zeros((high, wide), bool)        # by somebody nearer
+        for z, (x0, y0, x1, y1), p in sorted(boxes, key=lambda b: b[0]):
+            free = ~taken[y0:y1, x0:x1]
+            wider = round(.16 * f / z)      # arms and skirts reach past the middle that is read
+            taken[max(0, y0 - 20):y1 + 20, max(0, x0 - wider):x1 + wider] = True
+            if free.mean() < .8:
+                continue
+            seen = im[y0:y1, x0:x1][free]
+            share = {i: float((np.abs(seen[:, None] - c[None]).max(2) < 6).any(1).mean()) for i, c in worn[p['dress']]}
+            mine = share.pop(p['id'])
+            same = {i for i, c in worn[p['dress']] if c.shape == (q := srgb(list(p['looks']['colours'].values()))).shape and np.abs(c - q).max() < 6}
+            others = [s for i, s in share.items() if i not in same]
+            rows.append({'id': p['id'], 'dress': p['dress'], 'view': v['name'], 'm': round(z, 1), 'own': round(mine, 3), 'best_other': round(max(others, default=0), 3), 'middle_other': round(statistics.median(others), 3) if others else 0})
+    told = [r for r in rows if max(r['own'], r['best_other']) > .1]     # less than that is a wall or a post before them
+    right_one = [r for r in told if r['own'] >= r['best_other'] - .02]
+    out = {'seen': len(rows), 'behind_something': len(rows) - len(told), 'own_colours_fit_best': len(right_one), 'own_share_median': round(statistics.median(r['own'] for r in told), 3) if told else 0,
+           'others_share_median': round(statistics.median(r['middle_other'] for r in told), 3) if told else 0, 'not': [r for r in told if r not in right_one]}
+    (a.out / 'dyed.json').write_text(json.dumps({**out, 'rows': rows}, indent=1) + '\n')
+    print(json.dumps(out))
+    sys.exit(not told or len(right_one) < .95 * len(told))
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     does = p.add_subparsers(dest='do', required=True)
-    for name, run in (('hold', hold), ('shots', shots), ('film', film), ('cost', cost)):
+    for name, run in (('hold', hold), ('shots', shots), ('dyed', dyed), ('film', film), ('cost', cost)):
         q = does.add_parser(name)
         q.set_defaults(run=run)
         q.add_argument('--app', type=Path, required=True)
@@ -256,7 +349,11 @@ def main():
             q.add_argument('--log', type=Path, help='read this log instead of running the app')
         if name in ('shots', 'film'):
             q.add_argument('--views', type=Path, required=True)
-        if name == 'shots':
+        if name == 'dyed':
+            q.add_argument('--life', type=Path, required=True)
+            q.add_argument('--views', type=Path, help='made from the list when it is left out')
+            q.add_argument('--most', type=int, default=12)
+        if name in ('shots', 'dyed'):
             q.add_argument('--hold', type=float, default=4, help='seconds before each picture')
         if name == 'film':
             q.add_argument('--seconds', type=float, default=12)

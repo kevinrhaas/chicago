@@ -6,6 +6,7 @@
 #include "ChicagoLife.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/World.h"
+#include "GameFramework/HUD.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
 #include "Kismet/KismetSystemLibrary.h"
@@ -55,7 +56,10 @@ void UChicagoLifeTest::Look(const FVector& At, const FRotator& Turn, float Wide)
 	}
 	Camera->SetActorLocationAndRotation(At, Turn);
 	Camera->GetCameraComponent()->SetFieldOfView(Wide);
-	if (APlayerController* PC = GetWorld()->GetFirstPlayerController(); PC && PC->GetViewTarget() != Camera) PC->SetViewTarget(Camera);
+	if (APlayerController* PC = GetWorld()->GetFirstPlayerController()) {
+		if (PC->GetViewTarget() != Camera) PC->SetViewTarget(Camera);
+		if (PC->GetHUD()) PC->GetHUD()->bShowHUD = false;	// a picture of the street, not of the help
+	}
 }
 
 void UChicagoLifeTest::Tell(const UChicagoLife& Life, const TCHAR* How) const {

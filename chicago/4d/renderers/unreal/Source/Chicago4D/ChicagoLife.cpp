@@ -20,6 +20,7 @@ constexpr float BlendS = .25f;	// from standing into walking and back
 constexpr float LateShare = 1.1f;	// how much farther than where shadows begin somebody must go to lose theirs again
 /** A walker is put somewhere new as soon as they have gone this far across the picture (about a third of a pixel). */
 constexpr double ShiftRad = .0003;
+constexpr double ShiftCm = 3;	// and never stand farther than this behind where they are, however far off
 
 TAutoConsoleVariable<int32> CVarShown(TEXT("chicago.People"), 1, TEXT("0 takes the people away and keeps them away."));
 TAutoConsoleVariable<float> CVarClock(TEXT("chicago.People.Clock"), -1.f, TEXT("Seconds since everybody set off, held still; below 0 the clock runs. For tests and pictures."));
@@ -249,6 +250,7 @@ void UChicagoLife::Play(const FChicagoPerson& P, FState& S, const FChicagoPerson
 	}
 	if (!bTaken) UE_LOG(LogTemp, Error, TEXT("CHICAGO_LIFE %s: their movement was refused"), *P.Id);
 	S.Leg = At.Leg;
+	S.bMoves = At.bMoves;
 	G.bMoved = true;
 }
 
@@ -281,7 +283,7 @@ void UChicagoLife::Update(const FVector& Eye, bool bAll, float Delta) {
 		FState& S = States[I];
 		const bool bNew = S.Group == INDEX_NONE;
 		const double Off = bNew ? 0 : FVector::Dist(Eye, S.Last.GetLocation());
-		const bool bDue = bNew || bAll || P.bWalks && (Now - S.Moved) * P.Pace * 100 >= Off * ShiftRad;
+		const bool bDue = bNew || bAll || P.bWalks && (!S.bMoves || (Now - S.Moved) * P.Pace * 100 >= FMath::Min(Off * ShiftRad, ShiftCm));	// who rests may be turning
 		if (!bNew && !bDue && (Off < Shade) == (S.Group % 2 == 1)) continue;
 		const FChicagoPerson::FAt At = P.Where(Now);
 		const FTransform To = FChicagoPerson::Place(At, P.Height);

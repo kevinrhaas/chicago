@@ -32,6 +32,16 @@ float3 own = float3(GetPerInstanceCustomData(Parameters, n, -1), GetPerInstanceC
 return own.r < 0 ? Picture : own;"""),
 }
 
+# The web gives skin the sky's light 2.1 times (human-skin.js SKIN.environment); without it a face stands in the shade of its own coat.
+# The engine has no such number for a surface, so what is missing is added as light of its own: the level's sky light from the side
+# the skin faces (the engine's own sum, GetSkySHDiffuse), so it is as bright as the day is and goes out with it.
+SKY_ON_SKIN = 2.1
+SKY = f"""float4 n = float4(Faces, 1), b = n.xyzz * n.yzzx;
+float3 sky = float3(dot(View.SkyIrradianceEnvironmentMap[0], n), dot(View.SkyIrradianceEnvironmentMap[1], n), dot(View.SkyIrradianceEnvironmentMap[2], n))
+ + float3(dot(View.SkyIrradianceEnvironmentMap[3], b), dot(View.SkyIrradianceEnvironmentMap[4], b), dot(View.SkyIrradianceEnvironmentMap[5], b))
+ + View.SkyIrradianceEnvironmentMap[6].xyz * (n.x * n.x - n.y * n.y);
+return Skin * max(0, sky) * View.SkyLightColor.rgb * {SKY_ON_SKIN - 1:.3f};"""
+
 
 def surface(home, kind):
     """The surface all the skin, cloth or hair wears. Each dress hangs its own pictures in it."""
@@ -70,14 +80,19 @@ def surface(home, kind):
         feeds['Gain'] = node('ScalarParameter', -900, 1050, parameter_name='Gain', default_value=1.0), ''
     if kind == 'cloth':
         feeds['Whose'] = node('TextureCoordinate', -900, 900, coordinate_index=1), ''
-    seen, pins = node('Custom', -500, 0, code=code, output_type=unreal.CustomMaterialOutputType.CMOT_FLOAT3), []
-    for k in feeds:
-        pins.append(unreal.CustomInput())
-        pins[-1].set_editor_property('input_name', k)
-    seen.set_editor_property('inputs', pins)
-    for k, (n, out) in feeds.items():
-        join(n, out, seen, k)
-    ends = [(seen, '', P.MP_BASE_COLOR), (times, '', P.MP_ROUGHNESS), *([(colour, 'A', P.MP_OPACITY_MASK)] if kind == 'hair' else [])]
+
+    def custom(y, code, feeds):
+        does, pins = node('Custom', -500, y, code=code, output_type=unreal.CustomMaterialOutputType.CMOT_FLOAT3), []
+        for k in feeds:
+            pins.append(unreal.CustomInput())
+            pins[-1].set_editor_property('input_name', k)
+        does.set_editor_property('inputs', pins)
+        for k, (n, out) in feeds.items():
+            join(n, out, does, k)
+        return does
+    seen = custom(0, code, feeds)
+    ends = [(seen, '', P.MP_BASE_COLOR), (times, '', P.MP_ROUGHNESS), *([(colour, 'A', P.MP_OPACITY_MASK)] if kind == 'hair' else []),
+            *([(custom(200, SKY, {'Skin': (seen, ''), 'Faces': (node('VertexNormalWS', -900, 1050), '')}), '', P.MP_EMISSIVE_COLOR)] if kind == 'skin' else [])]
     if not all([mel.connect_material_property(*e) for e in ends]):
         raise RuntimeError(f'{name} did not go together')
     mel.recompile_material(m)
