@@ -1,0 +1,24 @@
+{
+  "id": "robinson_chicago_1886_van_buren",
+  "type": "map",
+  "citation": "Robinson’s Atlas of the City of Chicago. New York, E. Robinson, 1886. Blocks on Van Buren Street.",
+  "author": "E. Robinson",
+  "date": "1886",
+  "describes_date": "1886",
+  "repository": "Chicagology, historical atlas sheet",
+  "url": "https://chicagology.com/wp-content/themes/revolution-20/postfire/athanaeumbuilding1886map.jpg",
+  "locator": "Van Buren between State and Michigan. See the detailed address readings in the southern survey.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Historical material published in the United States before 1931. No scan or modern editorial matter reproduced.",
+  "asset_use": "geometry",
+  "verified": true,
+  "access_notes": "Read the historical material at the cited location. Only factual observations are used.",
+  "what_it_supplies": [
+    "Earlier street numbers west of the alley at Van Buren and the former armory lot on Jackson."
+  ],
+  "what_it_does_not_supply": [
+    "Proof of occupancy or opening on July 1, 1893",
+    "Exact registered positions, entrances or colours"
+  ]
+}

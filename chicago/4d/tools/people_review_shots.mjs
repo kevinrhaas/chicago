@@ -28,6 +28,7 @@
 // It judges nothing: what each picture shows is described, and whether it looks right is the
 // reviewer's call. A software renderer draws every frame: deterministic, not a hardware claim.
 import http from 'node:http';
+import { stateStreetPassing } from './state_street_passing_1871.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -47,7 +48,7 @@ export const GROUPS = Object.freeze({
   riders: { tickets: ['H26'], looks_for: 'Riders on horseback and the Glessner carriage passenger, side views at saddle height.' },
   feet: { tickets: ['H28', 'H30'], looks_for: 'Walking feet on plank walks and on steps, as frame strips from a low camera.' },
   doorways: { tickets: ['H36'], looks_for: 'A 1904 Prairie Avenue door up steps with a person going in, as a frame strip.' },
-  groups: { tickets: ['H37'], looks_for: '1871 State Street on a Sunday afternoon: parties walking together, as a frame strip; a 1904 household walking (the Fields); an 1835 doorstep at noon (talk at the door, children at play); the 1933 23rd Street ticket queue over 30 s.' },
+  groups: { tickets: ['H37'], looks_for: '1871 State Street on a Sunday afternoon: parties walking together and a close view of walkers passing the visitor; a 1904 household walking (the Fields); an 1835 doorstep at noon (talk at the door, children at play); the 1933 23rd Street ticket queue over 30 s.' },
   finger: { tickets: ['H44'], looks_for: "The maid at work with a broom: her hand close up, as a frame strip." },
   clothing: { tickets: ['T-3553'], looks_for: 'The six-role wardrobe from the front, the side, the back and seated.' },
   encounter: { tickets: ['H45'], looks_for: 'One Prairie Avenue street encounter, walking up to a person, as a frame strip.' },
@@ -1276,6 +1277,28 @@ async function leg1871() {
       addShot({ group: 'groups', id: 'state-street-sunday-1871-south', kind: 'still', file: await grab(page, fileFor('groups', 'state-street-sunday-1871-south')), year: 1871,
         place: 'State Street at Madison, looking south', person: 'the street\'s passers-by', walking_people_built_within_60m: near.length,
         camera: { ...cam2, note: 'the same spot, turned to look south (bearing 184), after the strip' }, time_of_day: 'Sunday 1871-10-01 15:34 (sun clock)', light: 'the town\'s sun and sky' });
+    });
+    // T-4741: put the visitor at the lens too. Their position drives the walkers' glances.
+    await attempt('groups', 'state-street-passing-1871', async () => {
+      const anchor = JSON.parse(fs.readFileSync('data/scenes/1871.json', 'utf8')).anchors.find(a => a.id === 'sunday_state_street');
+      const streets = await page.evaluate(() => window.__chicago4d.contextCity.doc.streets.filter(s => s.name === 'State Street'));
+      const { cam, look } = stateStreetPassing(streets, anchor);
+      await page.evaluate(({ cam, look }) => window.__rv.stand(cam.e, cam.n, look.e, look.n), { cam, look });
+      await settle(page, 25);
+      const ground = await page.evaluate(({ e, n }) => window.__rv.ground(e, n), cam);
+      const frames = [];
+      for (let i = 0; i < 10; i++) {
+        if (i) await step(page, 10);
+        const camera = await draw(page, { ...cam, y: ground + 1.62, le: look.e, ln: look.n, ly: ground + 1.45, fov: 30 });
+        if (Math.hypot(camera.visitor_at.e - cam.e, camera.visitor_at.n - cam.n) > 0.3) throw Error('Visitor moved away from the passing camera');
+        const frame = String(i).padStart(2, '0');
+        await whoNear(page, `1871 west walk passing f${frame}`, 18);
+        frames.push({ file: await grab(page, fileFor('groups', `state-street-passing-1871-f${frame}`)), scene_time_s: i * 0.5, camera });
+      }
+      addShot({ group: 'groups', id: 'state-street-passing-1871', kind: 'strip', frames, frame_interval_s: 0.5, year: 1871,
+        place: 'State Street north of Madison, facing north on the west walk', person: 'Walkers approaching and passing the visitor',
+        camera: { note: 'Standing 1.1 m from the kerb, 10 m north of the State and Madison anchor. Eye height 1.62 m, 30 degree lens.' },
+        time_of_day: 'Sunday 1871-10-01 15:30 (sun clock)', light: 'the town’s sun and sky' });
     });
   } finally { await page.close(); }
 }

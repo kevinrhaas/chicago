@@ -1,0 +1,24 @@
+{
+  "id": "authentic_guide_1893_business_blocks",
+  "type": "book",
+  "citation": "Authentic Guide to Chicago and the World’s Columbian Exposition. Chicago, H. Sellschopp, 1893.",
+  "author": "Merchants’ World’s Fair Bureau of Information Company",
+  "date": "1893",
+  "describes_date": "1893",
+  "repository": "Internet Archive",
+  "url": "https://archive.org/details/authenticguideto00merc",
+  "locator": "Office buildings, Rawson at 70–74 Dearborn, OCR line 1640.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "Historical material published in the United States before 1931. No scan or modern editorial matter reproduced.",
+  "asset_use": "geometry",
+  "verified": true,
+  "access_notes": "Internet Archive OCR SHA-256 511ac7fee283d6622d765d15e41c1e5ea6e189a90951468bae56975d2ffcb31c. The line numbers in downtown/survey.csv count from one, including blank lines.",
+  "what_it_supplies": [
+    "The Dearborn number range of the Rawson Building, distinguished from the State Street address."
+  ],
+  "what_it_does_not_supply": [
+    "Proof of occupancy or opening on July 1, 1893",
+    "Exact registered positions, entrances or colours"
+  ]
+}

@@ -45,6 +45,38 @@ for (const hz of [30, 60, 120]) {
     assert(Math.hypot(tip.x, tip.y) <= settled + 1e-12, 'teleport velocity never enters the airflow');
   }
 }
+// T-4874. An abrupt 1.2 m/s stop must give the same tip pose at the
+// same instant, even when the end of the push falls between frames.
+for (const tied of [false, true]) {
+  function stop(ticks, swap = false, speed = 1.2) {
+    const a = make('walker', 1, 9000, tied);
+    let h = a.hair.runtime;
+    const step = dt => h.advance(dt, a, HAIR_QUALITY.full, 0, 0);
+    step(1 / 30);
+    for (let i = 1; i <= 30; i++) { a.root.position.z = speed * i / 30; step(1 / 30); }
+    for (const [i, n] of ticks.entries()) {
+      step(n / 120);
+      if (!i && swap) {
+        const next = make('lod', 1, 9000, tied).hair.runtime;
+        next.takePoseFrom(h); h = next;
+        const pose = h.uniform.value.y;
+        step(0); assert.equal(h.uniform.value.y, pose);
+      }
+    }
+    return h.uniform.value.y;
+  }
+  // A slow stop at or below the impulse cap still ends partway through a long frame.
+  for (const speed of [.2, .4]) {
+    assert(Math.abs(stop([12], false, speed) - stop(Array(12).fill(1), false, speed)) < 1e-10,
+      'slow braking agrees at 10 Hz and 120 Hz');
+  }
+  const reference = stop([4, 4, 4]);
+  assert(tied ? reference > 0 : reference > -.0003 && reference < 0, 'bounded braking response');
+  for (const ticks of [[12], [8, 4], [2, 2, 2, 2, 2, 2], Array(12).fill(1), [1, 5, 2, 4]]) {
+    assert(Math.abs(stop(ticks) - reference) < 1e-10, 'consistent hair 100 ms after stopping');
+    assert(Math.abs(stop(ticks, true) - reference) < 1e-10, 'an LOD swap preserves the remaining push');
+  }
+}
 const actors = Array.from({ length: 60 }, (_, i) => make('person-'+i, 1 + i / 10));
 const budget = new HairBudget();
 let stats = budget.update(actors, .016, 'balanced');

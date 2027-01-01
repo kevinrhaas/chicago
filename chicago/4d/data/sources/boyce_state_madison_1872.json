@@ -1,0 +1,24 @@
+{
+  "id": "boyce_state_madison_1872",
+  "type": "book",
+  "citation": "Richards, Shaw & Winslow’s Building. The Lakeside Monthly, October 1872.",
+  "author": "The Lakeside Monthly",
+  "date": "1872-10",
+  "describes_date": "1872-10",
+  "repository": "Chicagology, Lakeside Monthly facsimile",
+  "url": "https://chicagology.com/rebuilding/rebuilding194/",
+  "locator": "The illustration of the five-storey sandstone corner and its Madison frontage.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Historical material published in the United States before 1931. No scan or modern editorial matter reproduced.",
+  "asset_use": "geometry",
+  "verified": true,
+  "access_notes": "Read the historical material at the cited location. Only factual observations are used.",
+  "what_it_supplies": [
+    "Pointed window hoods, groups of six axes on State, upper-floor arches and plate windows. The original roof ornament is uncertain by 1893."
+  ],
+  "what_it_does_not_supply": [
+    "Proof of occupancy or opening on July 1, 1893",
+    "Exact registered positions, entrances or colours"
+  ]
+}

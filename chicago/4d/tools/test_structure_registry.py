@@ -162,13 +162,25 @@ class StructureRegistryTests(unittest.TestCase):
         july = query("1893-07-01")
         self.assertEqual(len(july), len({r["id"] for r in self.rows}))
         placements = [p for r in july.values() for p in r["placements"]]
-        self.assertEqual(len(placements), 142)
+        self.assertEqual(len(placements), 154)
         loans = [p for p in placements if p["kind"] == "borrowed_exterior"]
-        self.assertEqual(len(loans), 135)
+        self.assertEqual(len(loans), 147)
         self.assertEqual(len({p["fallback"] for p in loans if p["fallback"]}), 53)
         for p in loans:
             self.assertTrue(any(r["asset"] == p["asset"] and r["phase"] == p["model_reuse"]["phase"]
                                 for r in july[p["id"]]["phases"]))
+        # A rear building must keep its own identity and must never claim
+        # the street-facing house as a fallback at the shared address.
+        for sid in ("spalding_house_1637_prairie_coach_house", "hibbard_house_1701_prairie_coach_house",
+                    "kellogg_house_1709_prairie_coach_house", "dexter_house_1721_prairie_coach_house",
+                    "dexter_house_1721_prairie_frame_house", "pullman_house_1729_prairie_conservatory",
+                    "pullman_house_1729_prairie_ranges", "pullman_glasshouse_1800_calumet_pavilion",
+                    "pullman_glasshouse_1800_calumet_north", "pullman_glasshouse_1800_calumet_east",
+                    "pullman_glasshouse_1800_calumet_east_end", "pullman_lodge_1800_calumet"):
+            placed, = july[sid]["placements"]
+            self.assertEqual((placed["id"], placed["kind"]), (sid, "borrowed_exterior"))
+            self.assertEqual(placed["model_reuse"]["scene"], "1904")
+            self.assertIsNone(placed["fallback"], sid)
         self.assertEqual(july["house_1608_prairie"]["placements"][0]["fallback"], "prairie_1893_address_1608")
         self.assertIsNone(july["house_1601_indiana"]["placements"][0]["fallback"])
         self.assertEqual(july["sears_meeker_house_1815_prairie"]["placements"][0]["kind"], "reconstruction")

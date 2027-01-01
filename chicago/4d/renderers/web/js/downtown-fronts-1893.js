@@ -3,7 +3,7 @@
 // One opaque material, one batch per block-sized tile. The faces that turn
 // a corner share a plan with the map, collision index and selection rays.
 import * as THREE from 'three';
-import { archedEntry, shopDoor, shopWindow, upperFront } from './downtown-elevations-1893.js';
+import { archedEntry, pedimentRise, shopHeight, shopDoor, shopWindow, upperFront } from './downtown-elevations-1893.js';
 import { lettering } from './fair-signs-1893.js';
 
 const colors = {
@@ -12,7 +12,8 @@ const colors = {
   memorial:'#d4ae85', leiter:'#c2b8a1', pullman:'#99553f',
 };
 const signs = {
-  // Keep one sign per listed concern, including the multi-lot ranges.
+  // The Fair had separate signs on State and its newer Dearborn building.
+  front_1_3_e_1_0:'D. B. FISK & CO.', front_0_5_e_8_0:'THE FAIR',
   front_0_2_n_7_1:'HOTEL HENRICI', front_2_6_n_2_0:'HOTEL CORTLAND',
   front_0_7_e_2_0:'HOTEL FARGO', front_0_7_e_4_0:'CENTRAL HOUSE',
   front_0_7_e_8_0:'ALBEMARLE HOUSE', front_0_7_e_9_0:'CHOATE HOUSE',
@@ -102,26 +103,31 @@ function serviceWalls(fronts) {
 // Street-facing reconstruction for the numbered lots in survey.csv.
 // A narrow party-wall shop may have just a shop window and a side door.
 // Keep the same entrances and fenestration in the two detail settings.
-function surveyedFront({profile,w,shops,step,eave,height,floors,wall,light,face,panel,ledge},shade) {
+function surveyedFront(ctx,shade) {
+  const {profile,w,shops,step,eave,height,floors,wall,light,face,panel,ledge}=ctx;
+  const custom=upperFront(ctx);
+  const fisk=custom?.fisk;
   const hotel=profile==='hotel', office=profile==='office';
   const arcade=profile==='arcade', produce=profile==='produce';
   const goods=produce||profile==='works', loft=profile==='loft';
   const pitch=hotel?2.58:office?3.06:arcade?4.63:goods?4.9:loft?4.37:3.67;
-  const count=Math.max(2,Math.round(w/pitch)), span=w/count;
+  const count=Math.max(2,Math.round(w/(fisk?3.22:pitch))), span=w/count;
   const entrance=goods?0:Math.floor((count-1)/2);
-  const trimColor=arcade?'#485047':hotel?'#713e30':goods?iron:bronze;
+  const trimColor=fisk?'#463a2f':arcade?'#485047':hotel?'#713e30':goods?iron:bronze;
   const cornice=hotel||office?.47:goods?.22:.35;
-  ledge(.03,w-.03,-cornice,eave-.37,eave,shade);
+  if(!fisk)ledge(.03,w-.03,-cornice,eave-.37,eave,shade);
   panel(.04,w-.04,-.13,shops-.82,shops-.19,trimColor);
   if(!light) {
     ledge(.04,w-.04,-.29,shops-.19,shops+.02,shade);
     panel(.04,w-.04,-.15,eave-.64,eave-.52,trimColor);
     if(goods)ledge(span+.04,w-.08,-.78,.02,.49,'#896443');
-    if(office||arcade)ledge(.04,w-.04,-.21,shops+step-.11,shops+step+.06,shade);
+    if(!custom&&(office||arcade))ledge(.04,w-.04,-.21,shops+step-.11,shops+step+.06,shade);
   }
   for(let i=0;i<count;i++) {
     const x=(i+.5)*span, door=i===entrance;
-    const half=Math.min(door&&!goods?1.42:2.55,span*(arcade?.44:.395));
+    // Seven-foot plate glass at Fisk. Keep a masonry reveal at each end.
+    const half=fisk&&!door ? Math.min(3.5*.3048,span*.44)
+      : Math.min(door&&!goods?1.42:2.55,span*(arcade?.44:.395));
     const l=x-half,r=x+half;
     if(door&&!light&&!goods)shopDoor({shops,panel,ledge,face},l,r);
     else {
@@ -136,7 +142,7 @@ function surveyedFront({profile,w,shops,step,eave,height,floors,wall,light,face,
         } else {
           for(const u of [l,r])face(trimColor,[u,.48,z],[u,.48,0],[u,shops-.94,0],[u,shops-.94,z]);
           ledge(l-.055,r+.055,z-.056,.08,.48,trimColor);
-          panel(l,r,z-.012,shops-1.54,shops-1.44,trimColor);
+          if(!fisk)panel(l,r,z-.012,shops-1.54,shops-1.44,trimColor);
         }
       }
     }
@@ -144,18 +150,31 @@ function surveyedFront({profile,w,shops,step,eave,height,floors,wall,light,face,
       if(i>0) {
         const u=i*span;
         ledge(u-.095,u+.095,-.34,.05,shops-.82,trimColor);
-        if(arcade||loft)ledge(u-.145,u+.145,-.12,shops+.05,eave-.38,shade);
+        if(!custom&&(arcade||loft))ledge(u-.145,u+.145,-.12,shops+.05,eave-.38,shade);
       }
-      if(office||hotel)ledge(x-.13,x+.13,-.29,eave-.81,eave-.37,shade);
-      if((hotel&&door)||produce||(!door&&(profile==='shop'||arcade))) {
-        const y=shops-1.12, reach=hotel?1.84:produce?1.53:1.16;
+      if(!custom&&(office||hotel))ledge(x-.13,x+.13,-.29,eave-.81,eave-.37,shade);
+      const canvas=(hotel&&door)||produce||(!door&&(profile==='shop'||arcade));
+      if(canvas&&!fisk) {
+        // The South Water plate shows both steeply stretched canvas and
+        // bundles tied up over the loading doors on the same row.
+        const furled=produce&&door;
+        const y=shops-1.12, reach=furled?.38:hotel?1.84:produce?1.67:1.16;
         const cloth=hotel?'#4b5949':produce?'#ab916b':arcade?'#546960':'#864e39';
-        face(cloth,[l,y-.42,-reach],[r,y-.42,-reach],[r,y,-.04],[l,y,-.04]);
-        panel(l,r,-reach,y-.61,y-.42,cloth);
+        const drop=furled?.13:produce?.72:.42;
+        face(cloth,[l,y-drop,-reach],[r,y-drop,-reach],[r,y,-.04],[l,y,-.04]);
+        if(!produce)panel(l,r,-reach,y-drop-.19,y-drop,cloth);
+        if(produce) {
+          for(let k=0;k<6;k++) {
+            const fold=t=>[l+(r-l)*t,y-drop-.19-.18*Math.sin(Math.PI*t),-reach];
+            const a=fold(k/6),b=fold((k+1)/6);
+            face(cloth,a,b,[b[0],y-drop,-reach],[a[0],y-drop,-reach]);
+          }
+        }
         for(const u of [l+.08,r-.08])
-          face(iron,[u-.032,y-.42,-reach],[u+.032,y-.42,-reach],[u+.032,y+.26,-.14],[u-.032,y+.26,-.14]);
+          face(iron,[u-.032,y-drop,-reach],[u+.032,y-drop,-reach],[u+.032,y+.26,-.14],[u-.032,y+.26,-.14]);
       }
     }
+    if(custom)continue;
     for(let j=1;j<floors;j++) {
       const y=shops+(j-1)*step, sill=y+step*.18, top=y+step*.82;
       const rx=span*(arcade?.39:loft?.36:goods?.31:.255);
@@ -216,7 +235,7 @@ function elevation(record, index, base, light, vertex, eave, adjacent) {
   panel(0,w,0,base,eave,wall);
   const publicSide=record.faces.includes(index);
   const floors=style==='cyclorama'?1:stories-(rise&&key!=='venetian'?1:0);
-  const shops=Math.min(eave*.83,5.43,eave/floors*1.37);
+  const shops=shopHeight(key,Math.min(eave*.83,5.43,eave/floors*1.37));
   const step=(eave-shops-.45)/Math.max(1,floors-1);
   if(!publicSide) {
     // Fire walls and small rear lights, rather than repeated shopfronts.
@@ -230,9 +249,9 @@ function elevation(record, index, base, light, vertex, eave, adjacent) {
     return;
   }
   if(record.profile) {
-    surveyedFront({profile:record.profile,w,shops,step,eave,height,floors,wall,light,face,panel,ledge},shade);
+    surveyedFront({key,index,profile:record.profile,w,shops,step,eave,height,floors,wall,light,face,panel,ledge},shade);
     const text=signs[key];
-    if(text&&index===record.faces[0])
+    if(text&&index===(key==='front_0_5_e_8_0'?1:record.faces[0]))
       lettering(face,text,w/2,shops-.74,-.164,Math.min(w-.52,text.length*.47),.46,'#ffe2a2',light?'sans':'roman');
     return;
   }
@@ -313,9 +332,9 @@ function elevation(record, index, base, light, vertex, eave, adjacent) {
       panel(x-r,x+r,z,sill,top,tint,wide?1:0);
       const arch=temple?j===floors-3:(style==='music'||style==='palmer'||style==='pavilions')&&j===floors-1;
       if(arch) {
-        const cy=top-r*.63;
-        const at=(k,scale)=>[x-Math.cos(k*Math.PI/8)*r*scale,cy+Math.sin(k*Math.PI/8)*r*.63*scale,-.12];
-        for(let k=0;k<8;k++) {
+        const cy=top-r*.63, segments=light?4:8;
+        const at=(k,scale)=>[x-Math.cos(k*Math.PI/segments)*r*scale,cy+Math.sin(k*Math.PI/segments)*r*.63*scale,-.12];
+        for(let k=0;k<segments;k++) {
           const a=at(k,1), b=at(k+1,1);
           face(wall,a,b,[b[0],top+.18,-.12],[a[0],top+.18,-.12]);
           face(shade,at(k,.84),at(k+1,.84),b,a);
@@ -441,7 +460,7 @@ export function createDowntownFronts(fronts, ground, confidence, detail) {
         [pts[i],eave],[rim[j],height],[rim[i],height]])vertex(p,h,slate);
     }
     lid(rim,style==='cyclorama'?eave:height,slate);
-    let top=height;
+    let top=height+pedimentRise(record.id.slice('downtown_1893_'.length));
     if(record.id==='downtown_1893_chicago_club')top+=4.81;
     if(record.id==='downtown_1893_studebaker')top+=3.1;
     if(record.id==='downtown_1893_leader'||record.id==='downtown_1893_revell')top+=.84;

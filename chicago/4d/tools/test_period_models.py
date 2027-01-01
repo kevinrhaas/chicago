@@ -8,7 +8,7 @@ from pathlib import Path
 from shapely.geometry import Polygon, box
 
 from test_prairie_loans import placed
-from period_models import TARGET, VISIT, period_evidence, period_models, review_site
+from period_models import TARGET, VISIT, model_footprint, period_evidence, period_models, review_site
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -47,7 +47,7 @@ class PeriodModelTests(unittest.TestCase):
         assets = {r["id"]: r["asset"] for r in home["structures"]}
         web = load("assets/manifest.web.json")["masters"]
         models = self.index["context_models"]
-        self.assertEqual(135, len(models))
+        self.assertEqual(147, len(models))
         self.assertEqual([r["id"] for r in self.rows], [m["id"] for m in models])
         ids = {m["id"] for m in models}
         self.assertIn("spalding_house_1637_prairie", ids)
@@ -63,6 +63,7 @@ class PeriodModelTests(unittest.TestCase):
         self.assertEqual({k for k, v in self.timeline.items() if v["july_1893"] == "context"}
                          - {"sears_meeker_house_1815_prairie"}, ids.intersection(self.timeline))
         offsets = {
+            "pullman_house_1729_prairie_conservatory": .09, "pullman_lodge_1800_calumet": -.002,
             "house_2011_prairie": -.05, "house_2027_prairie": .07,
             "stone_house_2035_prairie": -.01,
             **{f"house_{n}_e20th": -1.43 for n in (213, 215, 217)},
@@ -98,6 +99,41 @@ class PeriodModelTests(unittest.TestCase):
         names = {m["id"]: m["name"] for m in models}
         self.assertEqual("1936 Prairie Avenue", names["house_1918_prairie"])
         self.assertEqual("2013 Indiana", names["house_2013_indiana"])
+
+    def test_railway_lots_and_both_pullman_grounds(self):
+        sites = {m["id"]: m for m in self.index["context_models"]}
+        for owner, number in (("spalding", 1637), ("hibbard", 1701), ("kellogg", 1709), ("dexter", 1721)):
+            site = sites[f"{owner}_house_{number}_prairie_coach_house"]
+            self.assertTrue({"robinson_1886_chicago_plate_10", "greeley_carlson_1891_92_volume_1",
+                             "chicago_blue_book_1893", "sanborn_1911_chicago_v3_sheet_20"}
+                            <= set(site["citation_ids"]))
+        self.assertIn("inland_architect_1891_06_dexter_plate",
+                      sites["dexter_house_1721_prairie_frame_house"]["citation_ids"])
+
+        north = ["pullman_house_1729_prairie_" + suffix for suffix in ("conservatory", "ranges")]
+        south = ["pullman_glasshouse_1800_calumet_" + suffix
+                 for suffix in ("pavilion", "north", "east", "east_end")] + ["pullman_lodge_1800_calumet"]
+        for sid in north + south:
+            evidence = sites[sid]["citation_ids"]
+            self.assertIn("rand_mcnally_1893_guide_prairie_avenue_text", evidence)
+            self.assertIn("inland_1894_pullman_palm_house_stable" if sid in north
+                          else "inland_1894_pullman_conservatory", evidence)
+        garden = sites[south[0]]["footprint"]["additional_polygons"]
+        self.assertEqual(["transept", "pier_0", "return_0", "pier_1", "return_1"],
+                         [r["id"] for r in garden])
+        returns = [Polygon(r["polygon"]) for r in garden if r["id"].startswith("return_")]
+        self.assertAlmostEqual(4.1, returns[0].distance(returns[1]))
+        # The stable and service range do not form one continuous wall.
+        stable = sites[north[1]]
+        parts = stable["footprint"]["additional_polygons"]
+        self.assertEqual(["r4", "r2"], [part["id"] for part in parts])
+        main = Polygon(stable["footprint"]["polygon"])
+        wing, service = (Polygon(p["polygon"]) for p in parts)
+        self.assertTrue(main.touches(wing))
+        self.assertGreater(wing.distance(service), 20)
+        row = next(r for r in self.rows if r["id"] == stable["id"])
+        with self.assertRaisesRegex(ValueError, "occupied wings"):
+            model_footprint({**row, "occupied_parts": ["r4"]}, load(f"data/sidecars/1904/{north[1]}.json"))
 
     def test_east_22nd_yard_entrance(self):
         sid = "house_212_e22nd"

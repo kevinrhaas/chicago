@@ -55236,6 +55236,24 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **Ticket:** T-4877.
 **Recorded:** 2027-01-01.
 
+### L-1893-prairie-estates-4883 — Behind the houses at Prairie Avenue and Eighteenth Street
+
+**Decision:** Place four railway-side stables, the earlier Dexter frame house, the Pullman palm house and stable, and the conservatory and lodge across Eighteenth in July 1893. Borrow twelve existing exteriors from 1904.
+**Evidence:** Robinson’s 1886 plate 10 and Greeley and Carlson’s 1891–92 section 16 show the rear buildings. Rand McNally’s 1893 guide, p. 234, dates the palm house to 1892 and separately describes the conservatory in the private park. Two Inland Architect plates published in 1894 show the two groups. See [the estate review](RESEARCH/worlds-fairs/1893/PRAIRIE-ESTATES.md).
+**What is reconstructed:** The detailed forms, precise July state, and date of the lodge and linking ranges remain uncertain. The plans use Sanborn sheets 20 and 28 of 1911. Small shifts at two seams keep the models clear of adjoining buildings.
+**How to resolve:** Compare dated building permits and pre-July photographs with the two Inland Architect views, especially the length of the glazed range and the stables’ rooflines.
+**Ticket:** T-4883.
+**Recorded:** 2027-01-01.
+
+### L-1893-downtown-addresses-4881 — State, Wabash and the market streets
+
+**Decision:** Retain the early street subdivisions on 93 downtown sections. Model the five parts of the Page Building as one continuous Fisk elevation, show the lower Fair corner, and use the 1893 guide for the narrow Rawson Building.
+**Evidence:** The [second reading](RESEARCH/worlds-fairs/1893/downtown/SECOND-READING.md) compares 1886 and 1891–92 maps, business directories, street photographs and 1906 Sanborn sheets.
+**What is reconstructed:** Street widths stretch some façades. Window spacing, signs, canvas positions and roof details are estimates. A listing may describe a whole corner, an upper office or an earlier occupant. Four sections still have no independent written identification.
+**How to resolve:** Check leases, address lists and closer photographs dated before July 1, especially for 53 Van Buren, 63 Michigan, 45 South Water and 5 Madison.
+**Ticket:** T-4881.
+**Recorded:** 2027-01-01.
+
 ### L-1871-erie-sand-4892 — Sand at the foot of Erie Street
 
 **Decision:** Let sand drift over the end of the dirt road where Erie Street reaches the Sands.
