@@ -68,9 +68,9 @@ const BODIES = [['glessner_frances_m_1904', [0, 1, 2, 3]], ['reynolds_mary_1904_
 // The gate. The box seen beside the seated skirt at its worst view, cm2 (dev 51c1561862, before: Frances
 // L0-L3 806 each, from her side; lady_1812 874, woman_working_1812 780, woman_country_1812 616, teen_girl_1904
 // 293, Christine Nelson 267; Mary Reynolds, Kate Ryan, Mattie Williamson, Mary Flynn under 4. Round 14's first
-// drape (run 53147207411): Frances 287 / 278 / 213 / 225. Now: Frances 94 / 178 / 73 / 82 (L0-L3, from her
-// side under the thigh, in front of the side fall); the rest at most 104 (teen_girl_1904 from above).
-export const BOX_CM2 = 220;
+// drape (run 53147207411): Frances 287 / 278 / 213 / 225. Now: Frances 14 / 53 / 15 / 52 (L0-L3, the worst view;
+// L1 and L3 at the seat's back corners); the rest at most 96 (teen_girl_1904 from above, her knee-length frock).
+export const BOX_CM2 = 120;
 // The review box's side edges, out from the middle of her hips (0.5 m across), given to the posture.
 export const SIDE_M = 0.25;
 // The seat's foot, under the hem, is not beside the skirt: only what stands higher than UNDER_M is counted.

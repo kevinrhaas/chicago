@@ -11561,7 +11561,7 @@ step "The Windows release check handles slow starts and only stops its own Chrom
 # setPosture's `seat`), a skirt now lies out along the seat the way its panel faces and falls at the
 # seat's side or back (human-skirt.js seatPlan). On the real exports of ten women in long skirts
 # dressed by dress()'s own passes (Frances at every level), `bench_feet` on the box held on the CPU:
-# the box no more than BOX_CM2 beside the skirt from the front, above, the sides and behind, and no
+# the box no more than BOX_CM2 (120 cm2) beside the skirt from the front, above, the sides and behind, and no
 # skirt deeper than IN_DEEP_MM into the seat; round 14 (the review of run 53147207411): and no shelf, the
 # skirt standing no more than SHELF_MM further past the seat's sides at its top than lower down. Node
 # only, not a visual review. Added at the end to keep earlier steps in their --part k/N slots.

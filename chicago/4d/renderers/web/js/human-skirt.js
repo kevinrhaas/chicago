@@ -212,9 +212,12 @@ export const SEAT_SIDE_CLEAR_M = 0.01;
 // at the seat's back corners and stood out in a shelf past the seat's sides (Mary Reynolds, seated-back).
 // `least`: the shortest length the fall starts under the fold (seatPlan's Lg); `fwd`, `gate`: how much
 // further forward than LAP.z the cloth at her sides is seat cloth, and over what height (at rest) that
-// comes in, about where the fall starts (seatWeights); `corner`: a panel whose far edge is no more than
+// comes in, about where the fall starts (seatWeights); `ahead`: how far forward (against 1 out) a panel
+// facing more out than forward lies (seatPlan): straight out, the fall at the seat's side began at the
+// front-side panel's own place, short of the seat's front corner, and the box's side showed in a wedge
+// between it and the cloth down the thigh (run 53190789719, six-roles-seated-frances-side-close); `corner`: a panel whose far edge is no more than
 // this many times as far as its near one falls past the far one too (seatPlan).
-export const SEAT_SPILL = Object.freeze({ least: 0.05, fwd: 0.3, gate: 0.03, corner: 1.35 });
+export const SEAT_SPILL = Object.freeze({ least: 0.05, fwd: 0.3, gate: 0.08, corner: 1.35, ahead: 0.5 });
 // T-3553 round 11 (the MacBook check of 27 December, John Glessner on the review's box: "standing, it
 // reaches the knee; seated, it stops at the top of the thigh and flares out at the side"; the review:
 // Frances Glessner keeps her standing silhouette, the box beside her skirt). Round 10's lap took the
@@ -985,11 +988,11 @@ function seatPlan(b, reach, side = Infinity) {
   const z = new Float64Array(N_PANELS), x = new Float64Array(N_PANELS), L = new Float64Array(N_PANELS);
   const dx = new Float64Array(N_PANELS), dz = new Float64Array(N_PANELS);
   // T-4743 (seat edges): which way each panel's cloth lies along the seat (the figure frame's X, Z, level):
-  // a skirt's out the way its panel faces, never forward (a side panel straight out to its side), a
+  // a skirt's out the way its panel faces, forward no more than SEAT_SPILL.ahead (a side panel straight out to its side), a
   // coat's, or any on the ground, straight back.
   const spill = !b.coat && Number.isFinite(side);
   for (let k = 0; k < N_PANELS; k++) {
-    const sx = spill ? Math.sin(b.theta[k]) : 0, sz = spill ? Math.min(0, Math.cos(b.theta[k])) : -1, n = Math.hypot(sx, sz);
+    const sx = spill ? Math.sin(b.theta[k]) : 0, sz = spill ? Math.min(Math.abs(sx) > 0.5 ? SEAT_SPILL.ahead : 0, Math.cos(b.theta[k])) : -1, n = Math.hypot(sx, sz);
     if (n < 0.2) { dx[k] = 0; dz[k] = -1; } else { dx[k] = sx / n; dz[k] = sz / n; }
   }
   // The fold's line for a panel lies level at the cloth's innermost point along its way over the first
