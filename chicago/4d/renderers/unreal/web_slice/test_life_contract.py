@@ -20,7 +20,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import life_bundle as lb  # noqa: E402
-from join_people import Glb  # noqa: E402
+from join_people import Glb, linear  # noqa: E402
 
 p = argparse.ArgumentParser()
 p.add_argument('--export', type=Path, required=True)
@@ -101,7 +101,7 @@ for k, rows in drawn.items():
         elif off_route((e, n)) <= reach - 1:
             late.append(k)
 off_list = {k for k in errands - set(by) if any(off_route(r[:2]) <= reach - 1 for r in drawn[k])}
-check("everybody the page's own crowd draws within reach is in the file", not late, f'{len(drawn)} drawn from {len(seen["drawn"])} places; not here: {sorted(set(late))[:5]}; {len(off_list)} more were drawn on their way home, off the day\'s list: {sorted(off_list)}')
+check("everybody the page's own crowd draws within reach is in the file", not late, f'{len(drawn)} drawn from {len(seen["drawn"])} places; not here: {sorted(set(late))[:5]}; {len(off_list)} more, off the day\'s list, were called out for the moment (another visit has others): {sorted(off_list)}')
 not_seen = [k for k, q in by.items() if k not in drawn and k not in figures and k not in whole and min(off_route(x) for x in ([q['path']['from'], q['path']['to']] if q.get('path') else [q['place'][:2]])) <= reach - 1]
 check('and everybody in the file is drawn by the page', not not_seen, f'not drawn: {not_seen[:5]}; not asked of the {len(whole)} whole figures, who move: {sorted(whole)}')
 
@@ -206,14 +206,8 @@ for key, tile in town['tiles'].items():
         flat_[key] = np.concatenate(parts) + np.array(tile['origin'], float)
 
 
-def ground_at(e, n, y):
-    """The surface of the exported ground nearest to y under a shoe at (e, n), or None where there is no tile: boards have gaps narrower than a shoe."""
-    got = [h for d, c in ((0, 0), (.06, 0), (-.06, 0), (0, .06), (0, -.06)) if (h := surface(e + d, n + c, y)) is not None]
-    return min(got, key=lambda h: abs(h - y)) if got else None
-
-
 def models_at(e, n, y):
-    """The same, on the porches and steps of the buildings that stand near: these are models of their own, placed in the tiles."""
+    """The surface nearest to y on the porches and steps of the buildings that stand near: these are models of their own, placed in the tiles."""
     got = []
     for key in {f'e{math.floor((e + d) / 200)}_n{math.floor((n + c) / 200)}' for d in (-40, 40) for c in (-40, 40)} & set(flat_):
         for s in json.loads((a.ground / f'tiles/{key}/instances.json').read_text())['structures']:
@@ -228,53 +222,59 @@ def models_at(e, n, y):
                 for pr in g.j['meshes'][nd['mesh']]['primitives'] if 'mesh' in nd else ():
                     v = g.real(pr['attributes']['POSITION'])
                     with np.errstate(all='ignore'):        # numpy's alarms on this Mac's own matrix library are false
-                        flat_['model'] = (np.c_[v, np.ones(len(v))] @ (at @ world[i]).T)[:, :3][g.raw(pr['indices'])[0].reshape(-1, 3).astype(int)]
-                    h = surface(e, n, y, ['model'])
-                    if h is not None:
-                        got.append(h)
+                        model = (np.c_[v, np.ones(len(v))] @ (at @ world[i]).T)[:, :3][g.raw(pr['indices'])[0].reshape(-1, 3).astype(int)]
+                    got += surfaces(model, e, n)
     return min(got, key=lambda h: abs(h - y)) if got else None
 
 
-def surface(e, n, y, keys=None):
-    best = None
-    for key in keys or {f'e{math.floor((e + d) / 200)}_n{math.floor((n + c) / 200)}' for d in (-60, 60) for c in (-60, 60)}:
-        if key not in flat_:
-            continue
-        t = flat_[key]
-        x, z = t[:, :, 0] - e, t[:, :, 2] + n
-        near = (x.min(1) <= 1e-4) & (x.max(1) >= -1e-4) & (z.min(1) <= 1e-4) & (z.max(1) >= -1e-4)
-        t, x, z = t[near], x[near], z[near]
-        det = (z[:, 1] - z[:, 2]) * (x[:, 0] - x[:, 2]) + (x[:, 2] - x[:, 1]) * (z[:, 0] - z[:, 2])
-        t, x, z, det = (v[abs(det) > 1e-9] for v in (t, x, z, det))
-        u = ((z[:, 1] - z[:, 2]) * -x[:, 2] + (x[:, 2] - x[:, 1]) * -z[:, 2]) / det
-        v = ((z[:, 2] - z[:, 0]) * -x[:, 2] + (x[:, 0] - x[:, 2]) * -z[:, 2]) / det
-        on = (u >= -1e-6) & (v >= -1e-6) & (u + v <= 1 + 1e-6)
-        h = (u * t[:, 0, 1] + v * t[:, 1, 1] + (1 - u - v) * t[:, 2, 1])[on]
-        for hit in h:
-            if best is None or abs(hit - y) < abs(best - y):
-                best = float(hit)
-    return best
+def surfaces(t, e, n):
+    """The height of every one of these triangles that lies over or under (e, n)."""
+    x, z = t[:, :, 0] - e, t[:, :, 2] + n
+    near = (x.min(1) <= 1e-4) & (x.max(1) >= -1e-4) & (z.min(1) <= 1e-4) & (z.max(1) >= -1e-4)
+    t, x, z = t[near], x[near], z[near]
+    det = (z[:, 1] - z[:, 2]) * (x[:, 0] - x[:, 2]) + (x[:, 2] - x[:, 1]) * (z[:, 0] - z[:, 2])
+    t, x, z, det = (v[abs(det) > 1e-9] for v in (t, x, z, det))
+    u = ((z[:, 1] - z[:, 2]) * -x[:, 2] + (x[:, 2] - x[:, 1]) * -z[:, 2]) / det
+    v = ((z[:, 2] - z[:, 0]) * -x[:, 2] + (x[:, 0] - x[:, 2]) * -z[:, 2]) / det
+    on = (u >= -1e-6) & (v >= -1e-6) & (u + v <= 1 + 1e-6)
+    return [float(h) for h in (u * t[:, 0, 1] + v * t[:, 1, 1] + (1 - u - v) * t[:, 2, 1])[on]]
 
 
+# What is held against a foot is the TOP of the ground a visitor sees. The sheets lie over one another, a street 6 cm over the
+# earth under it, and a foot on the earth is under the street: the surface nearest to the foot would say that all is well.
+# A shoe's middle, and what lies under the rest of it: boards have gaps narrower than a shoe, and he who steps up on one has his foot over it before his middle is.
+SHOE = ((0, 0), *((d * s, c * s) for s in (.06, .12) for d, c in ((1, 0), (-1, 0), (0, 1), (0, -1))))
 feet, nowhere, on_steps = [], [], set()
 for q in people:
     spots = [tuple(q['place'])]
     if w := q.get('path'):
         s, y = zip(*w['ground'])
-        for d in np.arange(0, w['length_m'], .5):
+        for d in np.append(np.arange(0, w['length_m'], .1), w['length_m']):
             k = d / w['length_m']
             spots.append((w['from'][0] + (w['to'][0] - w['from'][0]) * k, w['from'][1] + (w['to'][1] - w['from'][1]) * k, float(np.interp(d, s, y))))
+    at = np.array(spots)
+    lo, hi = at.min(0) - .1, at.max(0) + .1
+    parts = [t[(t[:, :, 0].min(1) <= hi[0]) & (t[:, :, 0].max(1) >= lo[0]) & (t[:, :, 2].min(1) <= -lo[1]) & (t[:, :, 2].max(1) >= -hi[1])] for t in flat_.values()]
+    under = np.concatenate(parts)
     for e, n, y in spots:
-        h = ground_at(e, n, y)
-        if h is not None and abs(h - y) > .05:
+        rows = [[h for h in surfaces(under, e + d, n + c) if abs(h - y) < 1.5] for d, c in SHOE]
+        if not any(rows):
+            nowhere.append((q['id'], round(e, 1), round(n, 1)))
+            continue
+        # A foot may be no lower than what lies under its middle, and no higher than the highest thing under the shoe.
+        deep, high = max(rows[0], default=-np.inf) - y, y - max(h for r_ in rows for h in r_)
+        if high > .05:
             on_steps.add(q['id'])
-            h = min((v for v in (h, models_at(e, n, y)) if v is not None), key=lambda v: abs(v - y))
-        (nowhere if h is None else feet).append((abs(y - h) if h is not None else 0, q['id'], round(e, 2), round(n, 2), y, h))
-feet.sort(reverse=True)
-over = [f for f in feet if f[0] > .05]
-# The web's own walkers sink where its table of heights runs lower than the ground it draws: one spot in two thousand is let pass, and named.
-check('feet are within 5 cm of the ground the tiles carry', feet and len(over) <= len(feet) / 2000 + 1 and feet[0][0] < .1 and not nowhere,
-      f"{len(feet)} spots, median {np.median([f[0] for f in feet]) * 100:.1f} cm, worst {feet[0][0] * 100:.1f} cm; {len(over)} spots of {len({f[1] for f in over})} people over 5 cm; {len(nowhere)} spots off the tiles; {len(on_steps)} people looked for on a building\'s steps; {[(round(d * 100, 1), k, round(float(e), 1), round(float(n), 1)) for d, k, e, n, _, _ in over]}")
+            if (h := models_at(e, n, y)) is not None:
+                high = min(high, abs(y - h))
+        feet.append((max(deep, high, 0), 'under' if deep > high else 'over', q['id'], round(float(e), 1), round(float(n), 1)))
+over = collections.defaultdict(list)
+for f in feet:
+    if f[0] > .05:
+        over[f[2]].append((round(f[0] * 100, 1), *f[1:2], *f[3:]))
+check('feet are within 5 cm of the top of the ground the tiles draw', feet and not over and not nowhere,
+      f"{len(feet)} spots of {len(people)} people, median {np.median([f[0] for f in feet]) * 100:.1f} cm, worst {max(feet)[0] * 100:.1f} cm; over 5 cm: {sum(map(len, over.values()))} spots of {len(over)} people {[(k, len(v), max(v)) for k, v in over.items()]}; {len(nowhere)} spots off the tiles {nowhere[:3]}; {len(on_steps)} people stand on a building's steps; "
+      f"the exporter raised {m.get('ground', {}).get('raised')} from the web's own height")
 
 # ---------------------------------------------------------------- the movements
 
@@ -343,6 +343,23 @@ looks = collections.Counter((q['dress'], q['looks']['height'], json.dumps(q['loo
 coats = collections.Counter((q['dress'], json.dumps([q['looks']['colours'], q['looks']['skin_tint'], q['looks']['hair'], q['looks'].get('without')], sort_keys=True)) for q in people)
 heights = [q['looks']['height'] for q in people]
 check('everybody has their own colours, height and build', len(looks) == len(people), f'{len(looks)} different of {len(people)}; by colours alone {len(coats)}; heights {min(heights):.3f} to {max(heights):.3f} of their dress')
+
+# ---------------------------------------------------------------- a dress's own colours are those of its pictures
+unlike, asked = [], 0
+for name, d in m['dresses'].items():
+    g, got = Glb(a.export / d['file']), {}
+    for x in g.j['materials']:
+        pbr = x['pbrMetallicRoughness']
+        colour = np.array(pbr.get('baseColorFactor', (1, 1, 1))[:3], float)
+        if 'baseColorTexture' in pbr:
+            px = np.asarray(g.picture(pbr['baseColorTexture']['index']).convert('RGBA'), float) / 255
+            colour = colour * linear(px[..., :3])[px[..., 3] > .5].mean(0)
+        got[x['name']] = colour
+    for piece, told in [*d['colours'].items(), ('skin', d['skin'])]:
+        asked += 1
+        if piece not in got or (abs(got[piece] - told) > .001 + .02 * got[piece]).any():
+            unlike.append((name, piece, told, got[piece].round(4).tolist() if piece in got else 'not in the file'))
+check("a dress's colours in LIFE.json are those of its file, pictures and all", not unlike, f'{asked} pieces of {len(m["dresses"])} dresses; {len(unlike)} unlike: {unlike[:4]}')
 
 # ---------------------------------------------------------------- the importer can take them
 r = subprocess.run([sys.executable, str(HERE / 'join_people.py'), '--figures', str(a.export / 'life/dresses'), '--out', str(W / 'joined')], capture_output=True, text=True)

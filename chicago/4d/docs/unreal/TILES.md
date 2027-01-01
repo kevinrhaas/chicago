@@ -426,11 +426,20 @@ finished export, or in a folder of their own; the town is not read again. So far
 - **Nobody is placed here.** The list is the page's own day (`human-days.js`); where each one stands, and a walker's
   round, are read off a second crowd made with the page's own `crowd.js`, with its clock in our hands. Whole figures the
   page has already built are put on that list, since it leaves them out. No file of the web is changed.
+- **Who is not in it**: whoever the page calls out of a door for the moment, to talk with a group or on the way home again.
+  They are on no list, and another visit has others. In two visits these were six different people within reach of the route.
 - **A person**: `id`, `dress`, `does` (stand, talk, walk, work) and `plays`, the movement to show for it; `place`
   [metres east, north, up], the feet on the ground; `heading_deg` clockwise from north; `looks`: their own height (a
-  scale on the dress), age, sex and build, a tint for the skin, the colour and cut of the hair, `colours` by the web's
-  material names (linear), `without` and `not_worn` for what they have put off. Each dress has its own colours in
-  `LIFE.json`, to hold these against.
+  scale on the dress, as the web's whole figure has it; its shared bodies beyond about 28 m take another, up to a tenth
+  off), age, sex and build, a tint for the skin, the colour and cut of the hair, `colours` by the web's material names
+  (linear), `without` and `not_worn` for what they have put off. A cloth with a pattern has the pattern's
+  mean in its colour, as the web's crowd has it, so near by it is a little off the web's figure. Dust and mud are left out.
+- **A dress's own `colours`** in `LIFE.json` are what its file shows: the material's colour times the mean of its picture. So
+  person / dress is the tint for a piece. Where a piece has a colour of a person's own the web takes its picture off and
+  draws it plain; the dark bodice of `flynn_mary` (0.01) needs a tint of 20 or more, and is better painted plain too.
+- **Height is that of the ground as the tiles draw it**, not the web's table. The web lays streets, yards and boards a few
+  centimetres over the table and lets a foot sink; the tiles lay some of them 4 cm higher still (`DRAPE_LIFT_M`). So a foot is put
+  on the top of what is drawn under it, up to 30 cm over the table. `LIFE.json` has under `ground` how many that raised.
 - **A walker's `path`**: to and fro between `from` and `to`. `t` seconds after the start they are
   `x = (t + start_s) mod round_s` into the round: `length_m / speed_m_s` seconds from `from` to `to`, a rest of
   `rest_at_to_s`, the way back, a rest of `rest_at_from_s`. In the last `turn_s` of a rest they turn half round, to their
@@ -445,8 +454,8 @@ finished export, or in a folder of their own; the town is not read again. So far
   People on or with a wagon are in `left_out`.
 - **Unchanged sources write nothing**, as for the tiles; `--check` says what is stale, and a forced second export is the
   same to the byte. Refused in plain words: a missing, cut
-  short or changed file, people of another year or beside the town of another, other records than the town's, another
-  kind of export, a source that has changed since.
+  short, changed or unlisted file, a record that lacks something or holds nonsense, people of another year or beside the
+  town of another, other records than the town's, another kind of export, a source that has changed since.
 
 ## A year as a Mac app
 

@@ -19,7 +19,7 @@ import { COMPLEXION_TINT } from '/renderers/web/js/human-looks.js';
 import { HAIR_COLOURS } from '/renderers/web/js/human-hair-styles.js';
 import { wornDress } from '/renderers/web/js/human-wear.js';
 import { CARDS } from '/renderers/web/js/human-hair.js';
-import { materialPort } from '/__tiles/tile_capture.js';
+import { materialPort, readDraw } from '/__tiles/tile_capture.js';
 import { fromLine, watch, loop, thin } from '/__tiles/life_walk.mjs';
 
 const r = (v, k = 1e4) => Math.round(v * k) / k;
@@ -27,6 +27,8 @@ const town = () => window.__chicago4d;
 const SEE_M = 590;        // the crowd draws to 600 m: nobody is looked at from farther than this
 const STEP_S = 0.5;       // shorter than a turn, so every turn is seen
 const FPS = 30;
+const WALKED = new Set(['terrain', 'streets', 'yard-ground', 'frontage', 'working_bank', 'wharves', 'crossings']);   // the web's layers a foot can stand on
+const SHOE_M = 0.06, UP_M = 0.3;      // half a shoe, and the most that what is drawn may lie over the web's own height for a foot
 
 /** The ground a figure of the page is stood on (main.js figureGround), asked of a figure. */
 function footing(a) {
@@ -71,8 +73,38 @@ function crowdAt(a, rows, [e, n], ground) {
 }
 const seenBy = (crowd, t, e, n, far) => { const on = new Map(); for (const p of crowd.near(e, n, far)) { const at = crowd.placeOf(p.key); if (at) on.set(p.key, { t, e: at.e, n: at.n, heading: at.heading_deg, walk: p.walk }); } return on; };
 
-/** Every chosen person's place, and a walker's round, as the crowd was seen to have them. */
-export function places(list, route) {
+/**
+ * The height for a foot, [e, n] => metres, over the ground as the tiles draw it. The web stands a figure by a table of heights and
+ * hides what lies a little over it (a street's earth, the boards of a walk) by drawing one after the other; the tiles hold some
+ * of these `sheets` `lift_m` higher still. So it is the top of what is drawn under the shoe, and never less than `ground`. `spots`: every [e, n] that will be asked.
+ */
+function asLaid(a, ground, spots, { sheets, lift_m }) {
+  const cells = new Map(), M = new THREE.Matrix4(), shoe = [[0, 0], [SHOE_M, 0], [-SHOE_M, 0], [0, SHOE_M], [0, -SHOE_M]], cell = (x, z) => `${Math.floor(x)},${Math.floor(z)}`;
+  for (const [e, n] of spots) for (const [d, c] of shoe) cells.set(cell(e + d, c - n), []);
+  const take = (d, up) => { for (let t = 0; d && t < d.I.length; t += 3) {
+    const T = [0, 1, 2].map((k) => { const i = d.I[t + k] * 3; return [d.P[i], d.P[i + 1] + up, d.P[i + 2]]; }), [x0, x1, z0, z1] = [0, 2].flatMap((k) => [Math.floor(Math.min(T[0][k], T[1][k], T[2][k])), Math.floor(Math.max(T[0][k], T[1][k], T[2][k]))]);
+    if ((x1 - x0 + 1) * (z1 - z0 + 1) > cells.size) { for (const [k, c] of cells) { const [x, z] = k.split(',').map(Number); if (x >= x0 && x <= x1 && z >= z0 && z <= z1) c.push(T); } continue; }
+    for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) cells.get(`${x},${z}`)?.push(T);
+  } };
+  for (const top of a.scene3d.children) if (WALKED.has(top.name)) top.traverse((o) => {
+    if (!o.isMesh || /water|base|(^|-)far-/i.test(o.name)) return;      // the river, the coarse land under the measured ground, and what stands in for a walk far off
+    const up = sheets.includes(top.name) ? lift_m : 0, plain = { vertexColors: false };
+    if (o.isBatchedMesh) { o._instanceInfo.forEach((x, i) => { if (!x.active || (top.name !== 'terrain' && !o.getVisibleAt(i))) return; o.getMatrixAt(i, M); take(readDraw(o, M.premultiply(o.matrixWorld), plain, { range: o.getGeometryRangeAt(o.getGeometryIdAt(i)) }), up); }); return; }
+    for (let i = 0; i < (o.isInstancedMesh ? o.count : 1); i++) { if (o.isInstancedMesh) o.getMatrixAt(i, M); else M.identity(); take(readDraw(o, M.premultiply(o.matrixWorld), plain), up); }
+  });
+  return (e, n) => {
+    const low = ground(e, n); let best = low;
+    for (const [d, c] of shoe) { const x = e + d, z = c - n; for (const [p, q, r_] of cells.get(cell(x, z)) ?? []) {
+      const det = (q[2] - r_[2]) * (p[0] - r_[0]) + (r_[0] - q[0]) * (p[2] - r_[2]); if (Math.abs(det) < 1e-9) continue;
+      const u = ((q[2] - r_[2]) * (x - r_[0]) + (r_[0] - q[0]) * (z - r_[2])) / det, v = ((r_[2] - p[2]) * (x - r_[0]) + (p[0] - r_[0]) * (z - r_[2])) / det, y = u * p[1] + v * q[1] + (1 - u - v) * r_[1];
+      if (Math.min(u, v, 1 - u - v) >= -1e-6 && y > best && y <= low + UP_M) best = y;
+    } }
+    return best;
+  };
+}
+
+/** Every chosen person's place, and a walker's round, as the crowd was seen to have them. `laid`: what the tiles lay higher than the web does, and by how much. */
+export function places(list, route, laid) {
   const a = town(), ground = footing(a), by = new Map(list.town.map((o) => [o.person, o])), chosen = new Set(list.chosen), seen = new Map(), problems = [];
   const walks = list.chosen.map((k) => by.get(k)).filter((o) => o.activity === 'walk' && o.to).map((o) => Math.hypot(o.to.e - o.at.e, o.to.n - o.at.n));
   const long = 2.2 * 2 * (Math.max(0, ...walks) / PACE_M_S + 10);      // two rounds of the longest walk, with the longest rests the crowd gives
@@ -83,20 +115,25 @@ export function places(list, route) {
     for (let t = 0; t <= long; t += STEP_S) { if (t) c.step(STEP_S); for (const [k, v] of seenBy(c.crowd, t, ...s, SEE_M)) if (mine.has(k)) { if (!seen.has(k)) seen.set(k, []); seen.get(k).push(v); } }
     problems.push(...c.problems);
   });
-  const people = [], lost = [];
+  const found = [], people = [], lost = [], raised = [];
   for (const key of chosen) {
     const o = by.get(key), rows = seen.get(key); if (!rows) { lost.push(key); continue; }
     let path = null; if (o.activity === 'walk' && o.to) { try { path = watch(rows, { start: [o.at.e, o.at.n], pace: PACE_M_S, turn_s: TURN_S }); } catch (e) { throw new Error(`${key}: ${e.message}`); } }
-    const first = path ? { e: path.from[0], n: path.from[1], heading: rows[0].heading } : rows[0], y = ground(first.e, first.n);
+    const n = path ? Math.ceil(path.length_m / 0.05) : 0;      // closer than a shoe is long, so that a foot is up before it comes to the edge of a board
+    found.push({ key, o, rows, path, spots: path ? Array.from({ length: n + 1 }, (_, i) => path.from.map((v, k) => v + (path.to[k] - v) * i / n)) : [[rows[0].e, rows[0].n]] });
+  }
+  const foot = asLaid(a, ground, found.flatMap((f) => f.spots), laid);
+  for (const { key, o, rows, path, spots } of found) {
+    const heights = spots.map(([e, n]) => foot(e, n)), up = Math.max(...spots.map(([e, n], i) => heights[i] - ground(e, n))); if (up > 0.005) raised.push(up);
+    const heading = path ? ((Math.atan2(path.to[0] - path.from[0], path.to[1] - path.from[1]) * 180) / Math.PI + 360) % 360 : rows[0].heading;
     if (path) {
-      const { from: [e0, n0], to: [e1, n1], length_m: L } = path, n = Math.ceil(L / 0.1);
-      path.ground = thin(Array.from({ length: n + 1 }, (_, i) => [i / n * L, ground(e0 + (e1 - e0) * i / n, n0 + (n1 - n0) * i / n)])).map(([s, h]) => [r(s), r(h)]);
+      path.ground = thin(heights.map((h, i) => [i / (spots.length - 1) * path.length_m, h])).map(([s, h]) => [r(s), r(h)]);
       for (const k of ['length_m', 'rest_at_to_s', 'rest_at_from_s', 'round_s', 'start_s']) path[k] = r(path[k], 1e6);
       path.from = path.from.map((v) => r(v)); path.to = path.to.map((v) => r(v));
     }
-    people.push({ id: key, dress: o.asset_id, does: path ? 'walk' : o.activity === 'walk' ? 'stand' : o.activity, place: [r(first.e), r(first.n), r(y)], heading_deg: r(path ? ((Math.atan2(path.to[0] - path.from[0], path.to[1] - path.from[1]) * 180) / Math.PI + 360) % 360 : first.heading, 1e3), ...(o.load ? { carries: { what: o.load, only: o.laden === 'out' ? 'from -> to' : 'both ways' } } : {}), ...(path ? { path } : {}) });
+    people.push({ id: key, dress: o.asset_id, does: path ? 'walk' : o.activity === 'walk' ? 'stand' : o.activity, place: [r(spots[0][0]), r(spots[0][1]), r(heights[0])], heading_deg: r(heading, 1e3), ...(o.load ? { carries: { what: o.load, only: o.laden === 'out' ? 'from -> to' : 'both ways' } } : {}), ...(path ? { path } : {}) });
   }
-  return { people, lost, problems, pace_m_s: PACE_M_S };
+  return { people, lost, problems, pace_m_s: PACE_M_S, raised: { people: raised.length, most_m: r(Math.max(0, ...raised)) } };
 }
 
 /** Where another crowd, in other steps, has everybody at some later times: the test holds the file's rounds against it. */
@@ -128,15 +165,25 @@ export function amiss(rows) {
 
 /* ------------------------------------------------------------- what they look like */
 
+/** The mean colour of a picture, linear, where it is not a hole. */
+function meanOf({ px }) {
+  const sum = [0, 0, 0], light = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); let n = 0;
+  for (let i = 0; i < px.length; i += 4) if (px[i + 3] > 127) { n++; for (let k = 0; k < 3; k++) sum[k] += light(px[i + k] / 255); }
+  return sum.map((v) => v / n);
+}
+
 /** Each person's own colours, height and build, as crowd.js and human-variation.js have them, and each dress's own colours to hold them against. */
 export async function looks(people) {
-  const a = town(), { assets } = a.humans, kit = await assets.variation(), season = a.humans.season, out = {}, dresses = {};
+  const a = town(), { assets } = a.humans, kit = await assets.variation(), season = a.humans.season, out = {}, dresses = {}, { port } = materialPort(a.renderer, { shaderPatched: new Set() });
   for (const dress of [...new Set(people.map((p) => p.dress))].sort()) {
-    const gltf = await assets.acquire(dress, 3), body = buildCrowdBody(gltf, {});
+    const gltf = await assets.acquire(dress, 3), pictured = new Set(), measured = new Map(); gltf.scene.traverse((o) => { for (const m of [o.material].flat()) if (m?.map) pictured.add(m); });
+    // A piece with a picture has the picture's mean in its colour, as crowd.js has it (measureTextures): without it the piece would pass for white.
+    for (const m of pictured) { const { json, textures } = await port(m, false); measured.set(m.map, meanOf(textures[json.pbrMetallicRoughness.baseColorTexture.index])); }
+    const body = buildCrowdBody(gltf, { measured });
     // The dress itself goes out with the head of hair most of its wearers have.
     const worn = {}; for (const p of people) if (p.dress === dress) { const h = kit?.persons?.[p.id]?.looks?.hair; if (h?.drawn) { const k = JSON.stringify({ drawn: h.drawn, cut: h.cut, facial: [] }); worn[k] = (worn[k] ?? 0) + 1; } }
     const most = Object.entries(worn).sort(([k, n], [l, m]) => m - n || (k < l ? -1 : 1))[0];
-    dresses[dress] = { hair: most ? JSON.parse(most[0]) : null, colours: Object.fromEntries(body.slots.map((s) => [s.material, s.base.map((v) => r(v))])), skin: body.skinBase.map((v) => r(v)) };
+    dresses[dress] = { hair: most ? JSON.parse(most[0]) : null, colours: Object.fromEntries(body.slots.map((s) => [s.material, s.base.map((v) => r(v, 1e6))])), skin: body.skinBase.map((v) => r(v, 1e6)) };
     for (const p of people) if (p.dress === dress) {
       const record = kit?.persons?.[p.id] ?? null, own = record?.looks ?? null, skin = COMPLEXION_TINT[own?.complexion?.drawn] ?? [1, 1, 1], hair = HAIR_COLOURS[own?.hair?.drawn] ?? null;
       const worn = wornDress(record?.dress ?? null, { personId: p.id, instance: { scene: String(a.year), appearance: { asset_id: dress } } }), slots = dressSlots(body, worn, { season, ...(own?.complexion?.drawn ? { skin } : {}), ...(hair ? { hair } : {}) });
@@ -189,7 +236,7 @@ async function plain(port, m, mean = null) {
   const s = new THREE.MeshStandardMaterial({ name: m.name, roughness: pbr.roughnessFactor, metalness: pbr.metallicFactor, side: m.side, alphaTest: m.alphaTest ?? 0 }); s.color.setRGB(...pbr.baseColorFactor.slice(0, 3));
   if (pbr.baseColorTexture) {
     const { w, h, px } = textures[pbr.baseColorTexture.index], c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(px), w, h), 0, 0);
-    if (mean) { const sum = [0, 0, 0], light = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); let n = 0; for (let i = 0; i < px.length; i += 4) if (px[i + 3] > 127) { n++; for (let k = 0; k < 3; k++) sum[k] += light(px[i + k] / 255); } s.color.setRGB(...mean.map((v, k) => v / (sum[k] / n))); }
+    if (mean) { const is = meanOf({ px }); s.color.setRGB(...mean.map((v, k) => v / is[k])); }
     s.map = new THREE.CanvasTexture(c); s.map.flipY = false; s.map.colorSpace = THREE.SRGBColorSpace; s.map.userData = { mimeType: 'image/png' };
   }
   return s;

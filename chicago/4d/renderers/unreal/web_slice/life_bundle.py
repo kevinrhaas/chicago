@@ -5,8 +5,8 @@
     python3 life_bundle.py --self-test
 
 Stdlib only. The digests are the tiles' own (tools/scene_bundle.py). `verify` refuses people with a missing,
-cut-short or changed file, of another year or another kind of export, in a dress that is not there, or with a round
-that does not add up; and, with --source, people made from files of the web that have changed since.
+cut-short, changed or unlisted file, of another year or another kind of export, in a dress that is not there, with a
+record that lacks something or holds nonsense, or with a round that does not add up; and, with --source, people made from files of the web that have changed since.
 docs/unreal/TILES.md, "The people", has the contract.
 """
 from __future__ import annotations
@@ -27,11 +27,15 @@ DOES = ('stand', 'talk', 'walk', 'work')
 MOVES = ('stand', 'talk', 'walk')
 
 
+def no_number(said: str):
+    raise ValueError(f'it has {said} where a number belongs')
+
+
 def read_json(path: Path, what: str) -> dict:
     if not path.is_file():
         raise Refused(f'{path.name} is missing: {what}')
     try:
-        m = json.loads(path.read_text())
+        m = json.loads(path.read_text(), parse_constant=no_number)
     except ValueError as e:
         raise Refused(f'{path.name} is damaged: {e}') from None
     if not isinstance(m, dict):
@@ -54,19 +58,42 @@ def changed(m: dict, source: Path) -> list[str]:
         [f'{p} (new)' for p in m['absent'] if (source / p).exists()]
 
 
-def person(p: dict, dresses: dict) -> str | None:
-    """What is wrong with one person's record, or None."""
-    numbers = [*p['place'], p['heading_deg'], p['looks']['height']]
-    if len(p['place']) != 3 or not all(isinstance(v, (int, float)) and math.isfinite(v) for v in numbers):
+def off_line(at: list, line: list) -> float:
+    """How far a place lies from a line of points, metres."""
+    best = math.inf
+    for (e, n), (f, o) in zip(line, line[1:]):
+        long = (f - e) ** 2 + (o - n) ** 2
+        k = min(1, max(0, ((at[0] - e) * (f - e) + (at[1] - n) * (o - n)) / long)) if long else 0
+        best = min(best, math.dist(at[:2], (e + (f - e) * k, n + (o - n) * k)))
+    return best
+
+
+def person(p: dict, m: dict) -> str | None:
+    """What is wrong with one person's record, or None. What a record lacks is a KeyError, for `verify` to put in words."""
+    if len(p['place']) != 3 or not numbers(*p['place'], p['heading_deg'], p['looks']['height']):
         return 'a place, heading or height that is no number'
-    if p['dress'] not in dresses:
+    if p['dress'] not in m['dresses']:
         return f"the dress {p['dress']}, which is not here"
     if p['does'] not in DOES or p['plays'] not in MOVES:
         return f"{p['does']}, played as {p['plays']}, which this reader does not know"
+    if not .5 <= p['looks']['height'] <= 1.5:
+        return f"a height of {p['looks']['height']} times their dress"
+    for piece, rgb in p['looks']['colours'].items():
+        if piece not in m['dresses'][p['dress']]['colours'] or len(rgb) != 3 or not numbers(*rgb) or not all(0 <= v <= 1 for v in rgb):
+            return f'a colour for {piece} that their dress cannot take'
     w = p.get('path')
     if (p['does'] == 'walk') != bool(w):
         return 'a walk without a way, or a way without a walk'
+    # A way counts by its nearest metre; a ring of talkers is set a little off the spot the day names.
+    n = min(10000, math.ceil(math.dist(w['from'], w['to']))) if w else 0
+    spots = [[a + (b - a) * i / n for a, b in zip(w['from'], w['to'])] for i in range(n + 1)] if n else [p['place']]
+    if min(off_line(x, m['route']) for x in spots) > m['options']['reach_m'] + 5:
+        return f"a place farther from the route than {m['options']['reach_m']} m"
     if w:
+        if not numbers(*w['from'], *w['to'], *(w[k] for k in ('length_m', 'speed_m_s', 'rest_at_to_s', 'rest_at_from_s', 'turn_s', 'round_s', 'start_s')), *(v for g in w['ground'] for v in g)):
+            return 'a way with something in it that is no number'
+        if w['speed_m_s'] <= 0 or w['length_m'] <= 0:
+            return 'a way without a length or a pace'
         length, go = math.dist(w['from'], w['to']), w['length_m'] / w['speed_m_s']
         if abs(length - w['length_m']) > 0.001 or abs(2 * go + w['rest_at_to_s'] + w['rest_at_from_s'] - w['round_s']) > 0.001 or not 0 <= w['start_s'] < w['round_s'] + 1e-6:
             return 'a round that does not add up'
@@ -75,11 +102,26 @@ def person(p: dict, dresses: dict) -> str | None:
         s = [g[0] for g in w['ground']]
         if len(s) < 2 or s[0] != 0 or abs(s[-1] - length) > 0.001 or any(b <= a for a, b in zip(s, s[1:])):
             return 'ground that does not run from one end of the way to the other'
+        if math.dist(p['place'], (*w['from'], w['ground'][0][1])) > 0.001:
+            return 'a place that is not where their way begins'
     return None
 
 
+def numbers(*rows) -> bool:
+    return all(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) for v in rows)
+
+
 def verify(export: Path, scene: str | None = None, source: Path | None = None) -> dict:
-    """LIFE.json with its `people`, once every claim in it has been checked. Raises Refused."""
+    """LIFE.json with its `people`, once every claim in it has been checked. Raises Refused, and nothing else."""
+    try:
+        return checked(export, scene, source)
+    except KeyError as e:
+        raise Refused(f'LIFE.json or life/people.json lacks {e}: this is not what life_export.mjs writes') from None
+    except (TypeError, ValueError, AttributeError, IndexError, ArithmeticError) as e:
+        raise Refused(f'LIFE.json or life/people.json is not in the form life_export.mjs writes: {e}') from None
+
+
+def checked(export: Path, scene: str | None, source: Path | None) -> dict:
     m = read_json(export / 'LIFE.json', f'{export} has no people, or their export did not finish')
     if m.get('schema') != SCHEMA:
         raise Refused(f"LIFE.json is {m.get('schema')!r}, this reader knows {SCHEMA!r}")
@@ -107,6 +149,10 @@ def verify(export: Path, scene: str | None = None, source: Path | None = None) -
     if payload_digest(m['files']) != m['payload_digest'] or payload_digest(m['inputs']) != m['source']['inputs_digest']:
         raise Refused('LIFE.json was changed: its digests do not name its files')
     listed = {f['path'] for f in m['files']}
+    if 'life/people.json' not in listed:
+        raise Refused('life/people.json is not among the files LIFE.json names')
+    if stray := sorted(str(f.relative_to(export)) for f in (export / 'life').rglob('*') if f.is_file() and f.name[0] != '.' and str(f.relative_to(export)) not in listed):
+        raise Refused(f"{len(stray)} files LIFE.json does not name lie among the people's: {', '.join(stray[:5])}. Take them away")
     for name, d in m['dresses'].items():
         if d['file'] not in listed:
             raise Refused(f"the dress {name} is not among the files")
@@ -119,7 +165,7 @@ def verify(export: Path, scene: str | None = None, source: Path | None = None) -
     if len(m['people']) != m['totals']['people'] or len({p['id'] for p in m['people']}) != len(m['people']):
         raise Refused(f"{len(m['people'])} people, {len({p['id'] for p in m['people']})} of them different; LIFE.json says {m['totals']['people']}")
     for p in m['people']:
-        if bad := person(p, m['dresses']):
+        if bad := person(p, m):
             raise Refused(f"{p['id']} has {bad}")
     if source is not None and (moved := changed(m, source)):
         raise Refused(f"{len(moved)} of the web's files have changed since: {', '.join(moved[:5])}. Export the people again")
@@ -135,7 +181,7 @@ def small(folder: Path, source: Path) -> dict:
     (source / 'data/a.json').write_text('{}')
     text = json.dumps({'animations': [{'name': n} for n in MOVES]}).encode()
     (folder / 'life/dresses/figure_smock.glb').write_bytes(struct.pack('<4sIII4s', b'glTF', 2, 20 + len(text), len(text), b'JSON') + text)
-    looks = {'height': 1.02, 'build': {}, 'colours': {}}
+    looks = {'height': 1.02, 'build': {}, 'colours': {'linen': [.3, .2, .1]}}
     path = {'from': [0, 0], 'to': [0, 5], 'length_m': 5, 'speed_m_s': 1.25, 'rest_at_to_s': 4, 'rest_at_from_s': 5, 'turn_s': .9, 'turns': 'left', 'round_s': 17, 'start_s': 3, 'ground': [[0, 1], [5, 1]]}
     people = [{'id': 'a', 'dress': 'smock', 'does': 'work', 'plays': 'stand', 'place': [1, 2, 3], 'heading_deg': 90, 'looks': looks},
               {'id': 'b', 'dress': 'smock', 'does': 'walk', 'plays': 'walk', 'place': [0, 0, 1], 'heading_deg': 0, 'looks': looks, 'path': path}]
@@ -146,7 +192,7 @@ def small(folder: Path, source: Path) -> dict:
 def stamp(folder: Path, source: Path) -> dict:
     row = lambda root, p: {'path': p, 'bytes': (root / p).stat().st_size, 'sha256': sha256(root / p)}
     files, inputs = [row(folder, 'life/dresses/figure_smock.glb'), row(folder, 'life/people.json')], [row(source, 'data/a.json')]
-    m = {'schema': SCHEMA, 'scene': {'id': '1835'}, 'source': {'inputs_digest': payload_digest(inputs)}, 'totals': {'people': 2}, 'dresses': {'smock': {'file': files[0]['path']}},
+    m = {'schema': SCHEMA, 'scene': {'id': '1835'}, 'source': {'inputs_digest': payload_digest(inputs)}, 'totals': {'people': 2}, 'dresses': {'smock': {'file': files[0]['path'], 'colours': {'linen': [.5, .5, .5]}}}, 'route': [[0, 0], [50, 0]], 'options': {'reach_m': 20},
          'files': files, 'payload_digest': payload_digest(files), 'inputs': inputs, 'absent': ['data/b.json']}
     (folder / 'LIFE.json').write_text(json.dumps(m))
     return m
@@ -197,6 +243,30 @@ def self_test() -> int:
         refuses('a dress that is not there', 'not here', edit('life/people.json', lambda m: m['people'][0].update(dress='coat')))
         refuses('a round that does not add up', 'add up', edit('life/people.json', lambda m: m['people'][1]['path'].update(rest_at_to_s=9)))
         refuses('one person twice', 'different', edit('life/people.json', lambda m: m['people'][1].update(id='a')))
+        one = lambda change, i=0: edit('life/people.json', lambda m: change(m['people'][i]))
+        way = lambda **new: one(lambda p: p['path'].update(new), 1)
+        refuses('a person without looks', "lacks 'looks'", one(lambda p: p.pop('looks')))
+        refuses('a person without a dress', "lacks 'dress'", one(lambda p: p.pop('dress')))
+        refuses('a way without a pace', "lacks 'speed_m_s'", one(lambda p: p['path'].pop('speed_m_s'), 1))
+        refuses('a pace of nought', 'without a length or a pace', way(speed_m_s=0))
+        refuses('no people at all', "lacks 'people'", edit('life/people.json', lambda m: m.pop('people')))
+        refuses('people that are no list', 'not in the form', edit('life/people.json', lambda m: m.update(people=7)))
+        refuses('a stamp without files', "lacks 'files'", edit('LIFE.json', lambda m: m.pop('files')))
+        refuses('a stamp without a scene', "lacks 'scene'", edit('LIFE.json', lambda m: m.pop('scene')))
+        refuses('a place in words', 'no number', one(lambda p: p.update(place=['1', '2', '3'])))
+        refuses('a height of nought', 'height of 0', one(lambda p: p['looks'].update(height=0)))
+        refuses('a giant', 'height of 5', one(lambda p: p['looks'].update(height=5)))
+        refuses('a place 99 km off', 'farther from the route', one(lambda p: p.update(place=[99000, 0, 0])))
+        refuses('a walker who is not at the start of the way', 'where their way begins', one(lambda p: p.update(place=[0, 2, 1]), 1))
+        refuses('ground that is no number', 'NaN', way(ground=[[0, math.nan], [5, 1]]))
+        refuses('a colour for a piece the dress has not', 'cannot take', one(lambda p: p['looks']['colours'].update(velvet=[0, 0, 0])))
+        refuses('a file nobody lists', 'does not name', lambda at: (at / 'life/dresses/figure_zzz.glb').write_bytes(b'x'))
+
+        def unlisted(at):
+            m = json.loads((at / 'LIFE.json').read_text())
+            m['files'] = m['files'][:1]
+            (at / 'LIFE.json').write_text(json.dumps({**m, 'payload_digest': payload_digest(m['files'])}))
+        refuses('people left off the list of files', 'not among the files', unlisted)
         (source / 'data/b.json').write_text('{}')
         refuses('a source that was not there before', 'changed since', lambda at: None, source=source)
         (source / 'data/b.json').unlink()
