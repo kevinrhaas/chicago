@@ -6718,6 +6718,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_encounter_neural.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_encounter_requests.mjs": {
       "wrote": [],
       "wrote_ignored": []
