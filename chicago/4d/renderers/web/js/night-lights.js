@@ -20,6 +20,8 @@
  * docs/LIBERTIES.md (L-night-lights-3332).
  */
 import * as THREE from 'three';
+import { earlyLampFixture } from './early-lamp-fixtures.js';
+import { reducedMotion } from './motion.js';
 import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { captureHooks, registerPatch } from './batch-material.js';
 import { structureFrameGLSL } from './compact-attributes.js';
@@ -261,8 +263,8 @@ export async function createNightLights({ dataBase, sceneId, terrain, anchor = (
     const kind = KINDS[L.kind];
     if (!kind) { problems.push(`night lights: ${L.id} is of no known kind (${L.kind})`); continue; }
     let e = L.local_e; let n = L.local_n;
+    const a = L.at?.gate ? anchor(L.at.gate) : null;
     if (L.at?.gate) {
-      const a = anchor(L.at.gate);
       if (!a) { problems.push(`night lights: ${L.id} hangs at ${L.at.gate}, which this scene does not have`); continue; }
       e = a.at[0] + (L.at.offset_en?.[0] ?? 0);
       n = a.at[1] + (L.at.offset_en?.[1] ?? 0);
@@ -279,7 +281,16 @@ export async function createNightLights({ dataBase, sceneId, terrain, anchor = (
     flame.scale.setScalar(kind.flameM);
     flame.position.set(e, ground + (L.height_m ?? 1.8), -n);
     flame.name = `night-light:${L.id}`;
-    // A kind with no pool (a beacon high up) throws none: one draw, not two.
+    // T-4854. The wick or reflector carries the light at close range.
+    // Keep the original sprite and pool reach as the eye moves away.
+    const fixture = WIN.uWinCandle.value ? earlyLampFixture(L.kind, flame.position, a) : null;
+    if (fixture) {
+      // Draw the halo behind the whole fitting. A camera-facing plane
+      // slicing through the cage would brighten alternate bars on a turn.
+      flame.renderOrder = -2;
+      fixture.name = `night-light-source:${L.id}`;
+      group.add(fixture);
+    }
     const poolMat = kind.pool > 0 ? new THREE.MeshBasicMaterial({
       map: poolTex, color: colour.clone().multiplyScalar(kind.pool), blending: THREE.AdditiveBlending,
       depthWrite: false, transparent: true, fog: true, polygonOffset: true, polygonOffsetFactor: -4,
@@ -293,17 +304,32 @@ export async function createNightLights({ dataBase, sceneId, terrain, anchor = (
       pool.renderOrder = 2;
       group.add(pool);
     }
-    lamps.push({ L, kind, flameMat, poolMat, base: colour, phase: (lamps.length * 2.399) % 6.283 });
+    const halo = fixture ? colour.clone().multiply(new THREE.Color(.58, .27, .11)) : colour;
+    lamps.push({ L, kind, flameMat, poolMat, fixture, halo, base: colour, phase: (lamps.length * 2.399) % 6.283 });
     // T-4030: its colour and pool reach, for the light it throws on the people (figure-light.js).
     placed.push({ id: L.id, kind: L.kind, e, n, colour: [colour.r, colour.g, colour.b], poolM: kind.pool > 0 ? kind.poolM : 0 });
   }
 
-  let lampK = 0;
+  let lampK = 0, t = 0;
   const unhook = onDaylight(({ grade }) => {
     lampK = windowGlowFor(grade);
     group.visible = lampK > 0 && lamps.length > 0;
+    lightFixtures();
   });
-  let t = 0;
+  function lightFixtures() {
+    if (!group.visible) return;
+    const steady = reducedMotion();
+    for (const l of lamps) {
+      const sway = steady || l.L.kind === 'beacon' ? 0 : Math.sin(t * 4.1 + l.phase) * Math.sin(t * 2.2 + l.phase * 2);
+      const f = 1 - l.kind.flicker * (0.5 + 0.5 * sway);
+      if (l.fixture) {
+        l.fixture.material.opacity = lampK;
+        l.fixture.material.color.setScalar(f);
+      }
+      l.flameMat.color.copy(l.halo).multiplyScalar(l.kind.flame * f * lampK);
+      l.poolMat?.color.copy(l.base).multiplyScalar(l.kind.pool * f * lampK);
+    }
+  }
   return {
     group,
     lights: placed,
@@ -315,17 +341,12 @@ export async function createNightLights({ dataBase, sceneId, terrain, anchor = (
     update(dt) {
       t += dt;
       WIN.uWinTime.value = t;
-      if (!group.visible) return;
-      for (const l of lamps) {
-        const f = 1 - l.kind.flicker * (0.5 + 0.5 * Math.sin(t * 7.3 + l.phase) * Math.sin(t * 3.1 + l.phase * 2));
-        l.flameMat.color.copy(l.base).multiplyScalar(l.kind.flame * f * lampK);
-        l.poolMat?.color.copy(l.base).multiplyScalar(l.kind.pool * f * lampK);
-      }
+      lightFixtures();
     },
     dispose() {
       unhook();
       flameTex.dispose(); poolTex.dispose();
-      for (const l of lamps) { l.flameMat.dispose(); l.poolMat?.dispose(); }
+      for (const l of lamps) { l.flameMat.dispose(); l.poolMat?.dispose(); l.fixture?.material.dispose(); }
       group.traverse((o) => o.geometry?.dispose?.());
     },
   };
