@@ -235,10 +235,12 @@ export function trackOf(clip) {
  */
 /** human-mouth.js MOUTH.say_deg: a level of 1 turns the jaw this far (held equal by the test). */
 export const SAY_DEG = 12;
+const CLOSED_DEG = .5;   // already within the contact tolerance of test_human_visemes.mjs
 
 export function createLipDriver({ say_deg = SAY_DEG, track = trackOf } = {}) {
   const pose = new Float32Array(K);
   let clip = null, tr = null, est = 0, read = NaN, then = NaN, quiet = 0, gate = 1, mode = null;
+  let heard = NaN, contact = false;
   const api = {
     get pose() { return pose; },
     get mode() { return mode; },
@@ -259,6 +261,7 @@ export function createLipDriver({ say_deg = SAY_DEG, track = trackOf } = {}) {
       if (c !== clip || own !== tr) {
         // a new clip (the next line, or the same stop in another language): its own clock, from its reading
         clip = c; tr = own; est = t; read = t; quiet = 0; gate = 1;
+        heard = NaN; contact = false;
       } else if (t !== read) {
         // A reading is never ahead of the sound, but may be behind it by however long the
         // element's clock takes to move: one ahead of the estimate is taken, one behind it by
@@ -270,13 +273,27 @@ export function createLipDriver({ say_deg = SAY_DEG, track = trackOf } = {}) {
         est = Math.min(est + dt, read + CLOCK.coast_s);   // a reading that does not move: a stalled clip does not mouth on
       }
       const latency = Math.min(CLOCK.latency_max_s, Math.max(0, Number(cue?.latency) || 0));
-      poseAt(tr, est - latency, pose);
+      const at = est - latency, wasOpen = pose[JAW] > CLOSED_DEG;
+      poseAt(tr, at, pose);
       // No silent mouthing: a long silence in the voice while the track speaks shuts the jaw.
       quiet = level === 0 ? quiet + dt : 0;
       const want = quiet > QUIET.after_s ? 0 : 1;
       gate = want < gate ? Math.max(want, gate - dt / QUIET.fall_s) : Math.min(want, gate + dt / QUIET.fall_s);
       pose[JAW] *= gate;
       if (gate < 1) pose[SEAL] = 1 - (1 - pose[SEAL]) * gate;
+      // T-4873. At 15 Hz a whole p, b or m can fall between two open
+      // frames. Show the missed seal for this sample only, keeping the
+      // recording clock intact. Ignore stalls and seeks, hold a paused pose.
+      if (at !== heard) {
+        contact = false;
+        if (wasOpen && pose[JAW] > CLOSED_DEG && dt > 0 && dt <= .07 && at > heard && at - heard <= .07) {
+          for (let i = tr.at - 1; i > 0 && tr.start[i] > heard; i--) {
+            if (tr.shut[i] && !tr.shut[i - 1]) { contact = true; break; }
+          }
+        }
+        heard = at;
+      }
+      if (contact) pose.set(VISEME_POSES.PP);
       mouth?.say?.(Math.min(1, pose[JAW] / say_deg), { exact: true });
       mouth?.articulate?.(pose);
       return (mode = 'timed');
