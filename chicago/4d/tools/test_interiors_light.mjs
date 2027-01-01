@@ -925,6 +925,61 @@ test("hotel dining meters the direct sun once without changing the shade or othe
   assert.ok(Math.abs(dining.sun.meter[0].key - hall.sun.meter[0].key - direct) < 1e-8);
 });
 
+test('1871 dining rooms retain warm gaslight without losing the blue channel', () => {
+  // Two connected rooms. Vary only the front room's use so both have
+  // identical finishes, openings and lamp placement in the control.
+  const room = (id, x, kind) => ({ id, kind, level: 0, ceiling: { form: 'flat', height_m: 4 },
+    polygon: [[x, -3], [x + 6, -3], [x + 6, 3], [x, 3]] });
+  const plan = { year: 1871, furnished: true, footprint: { width_m: 12, depth_m: 6 },
+    levels: [{ index: 0, floor_m: 0, height_m: 4 }],
+    rooms: [room('meal', -6, 'hotel_dining'), room('next', 0, 'hotel_hall')],
+    portals: [{ id: 'window', kind: 'window', rooms: ['meal', 'outside'],
+      edge: [[-4, -3], [-2, -3]], sill_m: 0.4, head_m: 3.8, state: 'fixed' },
+    { id: 'door', kind: 'archway', rooms: ['meal', 'next'], edge: [[0, -1], [0, 1]], sill_m: 0, head_m: 3 }] };
+  const { daylight } = assembleInterior({ plan });
+  function bake(kind, { year = 1871, fixtures = ['gas_pendant'], prepared = null } = {}) {
+    const rooms = [room('meal', -6, kind), plan.rooms[1]];
+    const placed = fixtures.map((kind, i) => ({ id: 'lamp_' + i, kind, room: 'meal', at: [-3 + i, 3, 0] }));
+    const light = L.createLightBake({ plan: { ...plan, rooms, year, lamps: placed },
+      panes: daylight.panes, kit: lamps, prepared });
+    while (!light.step());
+    return light;
+  }
+  const meal = bake('hotel_dining'), control = bake('hotel_hall');
+  const worker = bake('hotel_dining', { prepared: meal.transferData() });
+  assert.deepEqual(meal.lamps, control.lamps, 'the flame itself keeps its colour and intensity');
+  for (const hour of ['12:00', '17:30', '20:00']) {
+    const { day } = streetAt(hour);
+    const on = meal.compose(day), raw = control.compose(day);
+    assert.deepEqual(on.lit, raw.lit, 'the lamplighter follows the original flux');
+    assert.deepEqual(on.bounce, raw.bounce, 'light passed through the archway is unchanged');
+    // The shared shadow lift uses luminance from Float32 probe coefficients.
+    const next = m => [m.key, m.dark, m.window, ...m.hue];
+    const reference = next(raw.meter[1]);
+    assert.ok(next(on.meter[1]).every((v, i) => Math.abs(v - reference[i]) < 1e-6), 'the next room is unchanged');
+    assert.deepEqual(worker.compose(day).sh, on.sh, 'the worker and main thread agree');
+    if (hour === '12:00') {
+      assert.equal(on.lit[0], 0);
+      assert.deepEqual(on.sh, raw.sh);
+    } else {
+      assert.equal(on.lit[0], 1);
+      const [r, g, b] = on.meter[0].hue;
+      assert.ok(r > g && g > b && b > raw.meter[0].hue[2] + 0.1, 'still warm, with blue detail');
+      for (let i = 0; i < on.sh.length; i += 3) {
+        const before = L.luminance(raw.sh.subarray(i, i + 3)), after = L.luminance(on.sh.subarray(i, i + 3));
+        assert.ok(Math.abs(before - after) < 1e-5 * Math.max(1, Math.abs(before)), 'directional luminance');
+      }
+    }
+    for (const light of [meal, control]) light.lampsSet.set('meal', false);
+    assert.deepEqual(meal.compose(day).sh, control.compose(day).sh, 'putting out the lamp restores daylight alone');
+    for (const light of [meal, control]) light.lampsSet.clear();
+  }
+  const night = streetAt('20:00').day;
+  for (const options of [{ year: 1904 }, { fixtures: ['oil_lamp'] }, { fixtures: ['gas_pendant', 'oil_lamp'] }]) {
+    assert.deepEqual(bake('hotel_dining', options).compose(night).sh, bake('hotel_hall', options).compose(night).sh);
+  }
+});
+
 test('hotel surfaces and sun patches share the repeat, scan and room bounds', async () => {
   const { patternMaterials, toBatchedMeshes } = await import('../interiors/lib/batched.mjs');
   const { HOTEL_PATTERN } = await import('../interiors/lib/hotel-patterns.mjs');

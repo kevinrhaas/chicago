@@ -55208,3 +55208,12 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **What is reconstructed:** All exchanges, moods, timing, gestures, voices, personal recollections written for these exchanges and inferred answers are interpretations. None is a verbatim historical quotation or an authenticated voice. The four people waiting on Congress Street, their hours, the ten marked objects and their errands are invented. The same few synthetic voices and motion patterns serve many people. The spoken language does not establish a person's language or accent.
 **How to resolve:** Compare each telling with the dated evidence on the person's card and review dialogue, language, costume and gesture with subject specialists and represented communities. Keep the invented errands and synthetic performances identified as such.
 **Recorded:** 2026-12-31.
+
+### L-1871-hotel-gaslight-4866 — Colour by gaslight at the hotel table
+
+**Decision:** Show partial adaptation to open gas flames on surfaces in the 1871 hotel dining rooms. The flames stay warm and the window light retains its own colour.
+**Evidence:** The lamp kit records the basis for open gas flames. The tabletop views in T-4844 show how the renderer lost colour detail at dusk. They document its behaviour only.
+**What is reconstructed:** The amount of adaptation is a visual estimate. No measurement of how a diner perceived these rooms survives in the evidence reviewed.
+**How to resolve:** Compare the linen, china and wood under a period burner in a furnished room, with and without daylight.
+**Ticket:** T-4866.
+**Recorded:** 2027-01-01.
