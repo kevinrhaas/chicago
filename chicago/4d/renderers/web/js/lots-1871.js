@@ -915,8 +915,14 @@ function itemModels(round = ROUND.fine) {
   p = new Parts();
   for (const [x, z] of [[-.45, .2], [.2, .3], [-.05, -.35]]) p.cask(x, z, { r: .28, end: .245, h: .84, hoops: [.2, .65], band: .03 }, round.barrels, round.head);
   p.box(.55, .25, -.25, .55, .5, .5, COL.board); m[K.barrels] = p.geometry();
-  p = new Parts(); p.box(0, .45, 0, 1.4, .05, .35, COL.white).box(0, .75, .17, 1.4, .3, .04, COL.white)
-    .box(-.6, .22, 0, .05, .45, .3, COL.white).box(.6, .22, 0, .05, .45, .3, COL.white); m[K.bench] = p.geometry();
+  // T-4945. The rear legs carry the back. Keep the old seat and rear edge.
+  p = new Parts();
+  p.box(0, .45, 0, 1.4, .05, .35, COL.white).box(0, .75, .13, 1.4, .3, .04, COL.white);
+  for (const x of [-.6, .6]) {
+    p.box(x, .2125, -.12, .06, .425, .06, COL.white);
+    p.box(x, .43, .17, .06, .86, .04, COL.white);
+  }
+  m[K.bench] = p.geometry();
   // T-4007. Rear cottage: a storey-and-a-half frame house, its ridge along the back fence, the door
   // and two windows on the side toward the yard (-z), a brick chimney on the ridge.
   p = new Parts();
