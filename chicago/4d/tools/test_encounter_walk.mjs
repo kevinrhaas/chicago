@@ -5,12 +5,15 @@
 // --static requires all ten lines to play with external audio, the local
 // renderer and device speech unavailable. --scenes checks common replies
 // on the street in each district with the same restrictions.
+// --visits walks the same mission with follow-ups and direct speaker
+// changes from Talk on desktop and from the Pack on the phone.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const scenes = ['1812', '1835', '1871', '1893', '1893_downtown', '1904', '1933'];
 const survey = process.argv.includes('--scenes');
-const staticVoices = survey || process.argv.includes('--static');
+const handoff = process.argv.includes('--visits');
+const staticVoices = survey || handoff || process.argv.includes('--static');
 const host = 'http://127.0.0.1:' + Number(process.env.ENCOUNTER_PORT ?? 4836);
 const browser = await chromium.launch({ headless: true, executablePath: process.env.PW_EXECUTABLE,
   args: ['--mute-audio', ...(process.platform === 'darwin' ? ['--use-gl=angle', '--use-angle=metal'] : [])] });
@@ -160,12 +163,44 @@ try {
     await choose('collect');
     assert.match(await dialog.innerText(), /Folded paper/);
     assert.equal(await page.evaluate(() => document.querySelector('dialog').ownerDocument.documentElement.scrollWidth <= innerWidth), true);
-    await leave();
-    await visit('rc_sheldon_orrin');
+    const changeSpeaker = async (id, root) => {
+      await root.locator('[data-speaker="' + id + '"]').click();
+      await page.waitForFunction(id => eventsSeen.at(-1)?.personId === id && eventsSeen.at(-1).intent === 'greet', id);
+      await listen();
+      await page.locator('.ec-speaker').waitFor({ state: 'visible' });
+      assert.equal(await page.locator('.ec-speaker-name').textContent(), await dialog.locator('h2').textContent());
+      assert.equal(await dialog.locator('.ec-audio').evaluate(el => {
+        const r = el.getBoundingClientRect();
+        return r.top >= 0 && r.bottom <= innerHeight && el.contains(document.elementFromPoint(r.left + 8, r.top + 8));
+      }), true);
+    };
+    if (handoff) {
+      await ask('What was the clue again?');
+      assert.equal(await dialog.getAttribute('data-delivery'), 'whisper');
+      await ask('What should I do next?');
+      await dialog.locator('.ev-visit > button').click();
+      assert.equal(await dialog.locator('[data-speaker="fullerton_alexander"]').count(), 0);
+      await changeSpeaker('rc_sheldon_orrin', dialog);
+    } else {
+      await leave();
+      await visit('rc_sheldon_orrin');
+    }
     await dialog.locator('.ec-exchange').first().click();
     await listen();
-    await leave();
-    await visit(speaker);
+    if (handoff) {
+      const reading = await dialog.locator('.ec-words').innerText();
+      await ask('What did you say?');
+      assert.equal(await dialog.locator('.ec-words').innerText(), reading);
+      assert.deepEqual(await page.evaluate(() => eventsSeen.at(-1).effects), []);
+      if (phone) {
+        await leave();
+        await page.evaluate(() => __chicago4d.navigator.select('pack', { focus: true }));
+        await changeSpeaker(speaker, page.locator('.pk-list'));
+      } else await changeSpeaker(speaker, dialog);
+    } else {
+      await leave();
+      await visit(speaker);
+    }
     await dialog.locator('.ec-exchange').first().click();
     await listen();
     assert(await page.evaluate(() => __chicago4d.logbook.awards().some(a => a.id === 'token:1835:fullerton_alexander')));
@@ -179,12 +214,15 @@ try {
       return { intents: eventsSeen.map(x => x.intent), accepted: a.days.people.some(p => p.actor === actor && p.override?.visitorRequested),
         done: a.interactions.list.find(t => t.actor === actor && t.kind === 'person')?.last?.label };
     });
-    assert.deepEqual(result.intents, ['greet', 'story', 'help', 'collect', 'greet', 'witness', 'greet', 'returned', 'guide', 'request', 'order']);
+    assert.deepEqual(result.intents, ['greet', 'story', 'help', 'collect', ...(handoff ? ['inspect', 'purpose'] : []),
+      'greet', 'witness', ...(handoff ? ['reading'] : []), 'greet', 'returned', 'guide', 'request', 'order']);
     assert.deepEqual([result.done, result.accepted], ['Carry goods', true]);
     await page.evaluate(() => __chicago4d.navigator.select('pack', { focus: true }));
     assert.match(await page.locator('.pk-list').innerText(), /Word brought back from Orrin Sheldon/);
     assert.deepEqual(errors, []);
-    if (staticVoices) assert.equal(new Set(takes).size, 10);
+    assert.equal(await page.locator('.ec-speaker').count(), 0);
+    assert.match(await page.locator('.pk-visits summary').innerText(), /People met · 2/);
+    if (staticVoices) assert.equal(new Set(takes).size, handoff ? 11 : 10);
     console.log('PASS 1835,', width, 'px, first meeting through exchange, directions, accepted job and Pack');
     await ctx.close();
   }

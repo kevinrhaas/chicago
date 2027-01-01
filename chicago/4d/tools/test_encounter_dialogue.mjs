@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { dialogueTurn } from '../renderers/web/js/encounter-dialogue.js';
-import { MARKS, STREETS, TRADES, ASK_TERMS } from '../renderers/web/js/encounter-repertoire.js';
+import { MARKS, STREETS, TRADES, ASK_TERMS, ANSWER_PLACES } from '../renderers/web/js/encounter-repertoire.js';
 import { fairUshers1933 } from '../renderers/web/js/fair-ushers-1933.js';
 import { fairVendors1933 } from '../renderers/web/js/fair-vendors-1933.js';
 
@@ -92,6 +92,105 @@ assert.match(pending.text, /what they said/);
 const returned = ask({ ...speaker, errand: { ...errand, complete: true } }, 'help', gift);
 assert.equal(returned.text, gift.item.thanks);
 assert.deepEqual(returned.effects, []);
+// Follow a puzzle through every stage. Asking what to do or reminding
+// someone of the mark cannot grant it, reveal a solution or settle a task.
+const after = (who, last, words) => ask({ ...who, previous: last }, words, last);
+const reminder = (who, last, words, expected) => {
+  const turn = after(who, last, words);
+  check(turn);
+  assert.equal(turn.text, expected, words);
+  assert.deepEqual(turn.effects, []);
+  assert.equal(turn.order, undefined);
+  assert.equal(turn.row, undefined);
+  assert.equal(turn.state.collected, last.state.collected);
+  return turn;
+};
+for (const words of ['What is the clue?', 'Tell me about the object', 'What should I do next?']) {
+  const unearned = ask(speaker, words);
+  assert.deepEqual(unearned.effects, [], words);
+  assert.equal(unearned.state.clue, false);
+  assert.equal(unearned.state.story, false);
+}
+assert.ok(prompt(gift, 'purpose'));
+assert.match(after(speaker, gift, 'Why?').text, /someone else/);
+const step = after(speaker, gift, 'What should I do next?');
+assert.equal(step.intent, 'purpose');
+assert.ok(prompt(step, 'inspect'));
+for (const words of ['Who can I ask?', 'Who do I show it to?', 'What is it for?', 'Tell me more']) {
+  reminder(speaker, gift, words, step.text);
+}
+assert.equal(reminder(speaker, step, 'What was the clue again?', lead.text).delivery, 'whisper');
+assert.equal(reminder(speaker, gift, 'Say that again', gift.text).gesture, 'explain');
+assert.equal(reminder(speaker, gift, 'Could you explain that mark?', lead.text).intent, 'inspect');
+for (const [mark, prop] of Object.entries(MARKS)) {
+  const source = { ...errand, state: { ...gift.state, mark }, item: { ...gift.item, ...prop } };
+  const owner = { ...speaker, errand: source };
+  const markedGift = { ...gift, state: source.state };
+  reminder(owner, markedGift, 'Tell me about the ' + prop.label, prop.hint);
+  reminder(owner, markedGift, 'What did the witness say?', pending.text);
+  const second = { scene: speaker.scene, personId: source.witness.id };
+  const initial = ask(second, 'greet');
+  const witness = { intent: 'witness', row: source };
+  for (const words of ['What did you say?', 'Why?', 'What does that mark mean?']) {
+    const response = ask({ ...second, previous: witness }, words, initial);
+    assert.equal(response.intent, 'reading');
+    assert.equal(response.text, prop.reply);
+    assert.deepEqual(response.effects, []);
+    assert.equal(response.state.key, initial.state.key);
+    assert.equal(response.state.clue || response.state.story || response.state.collected, false);
+    assert.ok(!JSON.stringify(response.state).includes(speaker.personId));
+  }
+  for (const wrong of [{ ...second, personId: 'outsider' }, { ...second, scene: '1835' }]) {
+    assert.notEqual(ask({ ...wrong, previous: witness }, 'What did you say?', initial).text, prop.reply);
+  }
+  const complete = { ...source, complete: true };
+  const thanks = ask({ ...owner, errand: complete, previous: { intent: 'returned', row: complete } }, 'What did you say?', markedGift);
+  assert.equal(thanks.text, prop.thanks);
+  assert.deepEqual(thanks.effects, []);
+}
+const breakOff = ask(speaker, 'help', heard);
+assert.ok(prompt(breakOff, 'resume'));
+assert.equal(ask(speaker, 'Continue your story', breakOff).text, title.text[1]);
+assert.equal(ask(speaker, 'What else?', breakOff).text, lead.text);
+const otherTale = speaker.lib.personal[speaker.personId][1];
+assert.ok(prompt(heard, 'another'));
+const secondStory = ask(speaker, 'Tell me another story', heard);
+assert.equal(secondStory.text, otherTale.text[0]);
+assert.equal(ask(speaker, 'And then?', secondStory).text, otherTale.text[1]);
+// A missing library must not transfer a paragraph number to a generic
+// answer or to this person's first story. The bookmark survives a reload.
+const disconnected = { ...speaker, lib: null };
+const interrupted = ask(disconnected, 'greet', secondStory);
+assert.equal(interrupted.state.tale, otherTale.id);
+assert.equal(interrupted.state.next, secondStory.state.next);
+assert.ok(!prompt(interrupted, 'resume'));
+for (const request of ['resume', 'Tell me more', 'Tell me your story again']) {
+  const paused = ask(disconnected, request, secondStory);
+  assert.equal(paused.gesture, 'refuse');
+  assert.equal(paused.state.tale, otherTale.id);
+  assert.equal(paused.state.next, secondStory.state.next);
+  assert.ok(!prompt(paused, 'resume') && !prompt(paused, 'more'));
+  assert.deepEqual(paused.effects, []);
+}
+const connected = ask(speaker, 'greet', JSON.parse(JSON.stringify(interrupted)));
+assert.ok(prompt(connected, 'resume'));
+assert.equal(ask(speaker, 'resume', connected).text, otherTale.text[1]);
+const wrongDay = ask({ ...disconnected, date: '1904-07-02' }, 'greet', interrupted);
+assert.equal(wrongDay.state.tale, undefined);
+assert.equal(wrongDay.state.next, 0);
+for (const tale of ['p04-missing', 'p04-glessner-house', 'p04-' + 'x'.repeat(100), {}]) {
+  const outdated = { state: { ...secondStory.state, tale } };
+  const rejected = ask(speaker, 'resume', outdated);
+  assert.equal(rejected.gesture, 'refuse');
+  assert.equal(rejected.state.next, 0);
+  assert.equal(rejected.state.tale, undefined);
+}
+const beyond = ask(speaker, 'resume', { state: { ...secondStory.state, next: 999 } });
+assert.equal(beyond.gesture, 'refuse');
+assert.equal(beyond.state.next, 0);
+assert.equal(ask({ ...speaker, date: '1904-03-01' }, 'another', heard).intent, 'unknown');
+assert.equal(ask(speaker, 'Why?').state.story, false);
+assert.equal(ask(speaker, 'Tell me more', ask(speaker, 'greet')).state.story, false);
 for (const q of ['collect', 'help', 'Can I have it?', 'show me your clue']) assert.deepEqual(ask(speaker, q, gift).effects, []);
 for (const q of ['no', 'No thanks', 'do not give me that', 'don’t show me the way', 'give me a house', 'Can I take a walk?', 'Who used this guide?', 'Which way to Mars?', 'help '.repeat(90)]) {
   assert.deepEqual(ask(speaker, q, saved).effects, [], q);
@@ -124,6 +223,15 @@ assert.deepEqual(answer.lines, personal.a);
 const follow = answer.choices.find(c => c.id.startsWith('follow:'));
 assert.ok(follow);
 assert.deepEqual(ask(speaker, follow.id, answer).lines, personal.more[0].a);
+const today = after(speaker, answer, 'And today?');
+assert.deepEqual(today.lines, personal.more[1].a);
+assert.deepEqual(after(speaker, today, 'Why?').lines, personal.more[0].a);
+const why = after(speaker, answer, 'Why?');
+const repeated = reminder(speaker, why, 'Pardon?', why.text);
+assert.deepEqual(after(speaker, repeated, 'Go on.').lines, personal.more[1].a);
+assert.equal(ask(speaker, follow.id, ask(speaker, 'help', answer)).intent, 'unknown');
+assert.equal(after({ ...speaker, date: '1904-03-01' }, answer, 'Say that again').intent, 'unknown');
+assert.equal(after({ ...speaker, personId: 'unrelated' }, answer, 'Say that again').intent, 'unknown');
 assert.equal(ask(speaker, follow.id).intent, 'unknown');
 assert.equal(ask(forPerson('1904', 'glessner_john_j'), 'ask:' + personal.id, answer).intent, 'unknown');
 assert.equal(ask({ ...speaker, date: '1904-03-01' }, follow.id, answer).intent, 'unknown');
@@ -164,6 +272,8 @@ assert.match(ask(attendant, 'Tell me more', chair).text, /Forty cents/);
 const wheel = ask(attendant, 'How much is the Ferris Wheel?');
 assert.match(wheel.text, /Fifty cents/);
 assert.match(ask(attendant, 'Tell me more', wheel).text, /north side/);
+assert.match(ask(attendant, 'Where?', wheel).text, /north side/);
+assert.match(ask(attendant, 'Tell me more', ask(attendant, 'work')).text, /ripples/);
 for (const date of ['1893-06-20', '1893-07-23', '1893-11-01']) {
   assert.equal(ask({ ...attendant, date }, 'ask:wheel').intent, 'unknown');
   assert.equal(ask({ ...attendant, date }, 'follow:wheel:0', wheel).intent, 'unknown');
@@ -184,7 +294,12 @@ for (const row of [...fairUshers1933, ...fairVendors1933]) {
     assert.equal(work.gesture, 'refuse', 'customers at the stand do not work there');
   } else {
     assert.match(work.text, jobs[row.role], row.id);
-    assert.notEqual(ask(ctx, 'story').text, work.text);
+    const anecdote = ask(ctx, 'story');
+    const detail = after(ctx, work, 'What’s that like?');
+    assert.notEqual(anecdote.text, work.text);
+    assert.equal(detail.text, anecdote.text);
+    assert.equal(detail.emotion, anecdote.emotion, 'the same words use the same recorded take');
+    assert.equal(detail.state.story, false, 'a work detail does not count as a story exchange');
     assert.equal(ask({ ...ctx, date: '1934-07-01' }, 'work').gesture, 'refuse');
     workers++;
   }
@@ -197,6 +312,42 @@ for (const [, mark] of TRADES) assert.ok(Object.hasOwn(MARKS, mark));
 for (const id of Object.keys(ASK_TERMS)) {
   assert.ok(Object.values(libraries).some(lib => [...lib.asks, ...Object.values(lib.personal_asks).flat()].some(q => q.id === id)), id);
 }
+// Existing authored exchanges are tied to the teller, their role and the
+// scripted day. Each still offers its original answer and follow-up.
+for (const [scene, person, words, id] of [
+  ['1812', 'adams_george', 'Who plays the fife and drum at reveille?', 'a12-so-drum'],
+  ['1835', 'a_l_osborn', 'Do the surveyors measure the land?', 'a35-tm-surveyor'],
+  ['1871', 'hh_1871_archer_road_001_1', 'How is business?', 'a71-gm-business'],
+  ['1904', 'glessner_john_j', 'Tell me about the Pullman strike.', 'a04-gt-strike'],
+]) {
+  const ctx = forPerson(scene, person);
+  const script = ctx.lib.asks.find(q => q.id === id);
+  const answer = ask(ctx, words);
+  assert.equal(answer.intent, 'ask:' + id);
+  assert.deepEqual(answer.lines, script.a);
+  assert.deepEqual(after(ctx, answer, 'Go on.').lines, script.more[0].a);
+  assert.equal(ask({ ...ctx, date: scene + '-01-01' }, 'ask:' + id).intent, 'unknown');
+  if (scene === '1871') assert.equal(ask({ ...ctx, fire: true }, 'ask:' + id).intent, 'unknown');
+}
+const driver = forPerson('1871', 'hh_1871_drv_express_wagon_clark_dearborn_1871_1');
+const working = ask(driver, 'What do you do?');
+const workDetail = after(driver, working, 'What is that like?');
+assert.deepEqual(workDetail.lines, driver.lib.life.find(x => x.id === 'l71-work-labor').text);
+assert.equal(workDetail.state.story, false);
+assert.deepEqual(workDetail.effects, []);
+assert.notEqual(after({ ...driver, fire: true }, working, 'What is that like?').text, workDetail.text);
+assert.notEqual(after({ ...driver, date: '1871-06-30' }, working, 'Go on.').text, workDetail.text);
+const tellersWithTwoStories = Object.entries(libraries)
+  .flatMap(([scene, lib]) => Object.entries(lib.personal).filter(([, tales]) => tales.length > 1)
+    .map(([personId, tales]) => ({ ctx: forPerson(scene, personId), tales })));
+assert.ok(tellersWithTwoStories.length);
+for (const { ctx, tales } of tellersWithTwoStories) {
+  const a = ask(ctx, 'story');
+  const b = after(ctx, a, 'Tell me another story');
+  assert.equal(b.text, tales[1].text[0], ctx.personId);
+  assert.equal(after(ctx, b, 'Continue').text, tales[1].text[1]);
+  assert.equal(after(ctx, b, 'Tell me your story again').text, tales[0].text[0]);
+}
 
 // Named residents in 1835. The same words lead to different answers for
 // different tellers, and "tell me more" follows their current question.
@@ -205,6 +356,7 @@ const inn = ask(mark, 'Tell me about the Sauganash.');
 assert.match(inn.text, /Billy Caldwell/);
 assert.equal(inn.meet.id, 'caldwell_billy');
 assert.match(ask(mark, 'Tell me more.', inn).text, /guests sleep/);
+assert.match(ask(mark, 'Build a bigger hotel?', inn).text, /Couch brothers/);
 const ferry = ask(mark, 'Did you run a ferry?');
 assert.match(ferry.text, /scow/);
 assert.equal(ferry.meet.id, 'beaubien_jean_baptiste');
@@ -234,6 +386,36 @@ assert.match(ask(routes, 'Show me the way to the Green Tree').text, /west/);
 assert.equal(ask({ ...routes, places: [...places, { id: 'second', label: 'Green Tree Inn' }] }, 'Where is the Green Tree?').target, undefined);
 assert.equal(ask({ ...routes, destination: { ...destination, trek: true } }, 'Where is the Green Tree?').target, undefined);
 assert.equal(ask(routes, 'Don’t show me the way to the Green Tree').target, undefined);
+const askedWay = ask(routes, 'Where is the Sauganash?');
+const changedCourse = { ...routes, destination: { ...destination, trek: true } };
+const here = after(routes, askedWay, 'Where exactly?');
+assert.equal(here.text, askedWay.text);
+assert.deepEqual(here.effects, []);
+assert.equal(after(routes, here, 'Could you show me the way there?').target.id, 'hotel');
+assert.equal(after(changedCourse, here, 'Show me the way there').target, undefined);
+assert.deepEqual(after(changedCourse, here, 'Where exactly?').effects, []);
+assert.equal(after(changedCourse, here, 'Where exactly?').gesture, 'refuse');
+assert.deepEqual(after(routes, askedWay, 'Say that again').effects, []);
+const task = { ...routes, orders: [{ id: 'activity:water', label: 'Fetch water' }] };
+const proposal = ask(task, 'Fetch water');
+assert.ok(proposal.order);
+reminder(task, proposal, 'Can you repeat that?', proposal.text);
+const real = read('scenes/1835.json');
+const mapped = { ...routes, places: real.anchors.filter(a => real.roam_starts.ids.includes(a.id))
+  .map(a => ({ id: a.id, label: a.short || a.label, e: a.local_e, n: a.local_n })) };
+for (const [start, place] of [['What are the Forks?', 'forks'], ['Tell me about the Sauganash', 'sauganash']]) {
+  const reply = ask(mapped, start);
+  const where = after(mapped, reply, 'Where is that?');
+  assert.equal(where.state.place, place);
+  assert.deepEqual(where.effects, []);
+  assert.equal(after(mapped, where, 'Take me there.').target.id, place);
+}
+const namedAnchors = new Set(Object.keys(STREETS).filter(s => s !== 'other')
+  .flatMap(scene => read('scenes/' + scene + '.json').roam_starts.ids));
+for (const anchor of Object.values(ANSWER_PLACES)) assert.ok(namedAnchors.has(anchor), anchor);
+const trade = { ...specific, model: { ...specific.model, facts: [...specific.model.facts, { label: 'Works at', value: 'South Water Street' }] } };
+assert.match(ask(trade, 'Where?', ask(trade, 'work')).text, /South Water Street/);
+assert.match(ask(juliette, 'Where?', ask(juliette, 'household')).text, /north side/);
 
 let tellers = 0, trekGoals = 0, extras = 0, routesAsked = 0;
 for (const [scene, street] of Object.entries(STREETS)) {

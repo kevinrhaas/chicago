@@ -1170,6 +1170,34 @@ body:has(#hud[hidden]) .skip-link, body:has(#hud[inert]) .skip-link { display: n
 .pk-uses { display: flex; flex-wrap: wrap; gap: 8px; }
 .pk-drop { border-color: var(--edge); color: var(--ink-dim); }
 .pk-reading { margin-top: 8px; padding: 8px 10px; border-left: 2px solid var(--accent); }
+.pk-visits { margin-top: 14px; }
+.pk-visits summary, .ec-others summary { padding: 10px 0; font-weight: 600; cursor: pointer; }
+.pk-person { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--edge); }
+.pk-record { overflow-wrap: anywhere; }
+.pk-person button { flex: none; }
+.pk-visits .nav-key[hidden] { display: none; }
+/* The same four steps appear in a street conversation and in the Pack. */
+.ev-progress, .ev-ticks { display: flex; align-items: center; gap: 9px; }
+.ev-progress { color: var(--grade-attested-ink, var(--brass)); margin: 8px 0 5px; font-size: 13px; font-weight: 650; }
+.ev-ticks { gap: 3px; flex: none; }
+.ev-ticks i { height: 5px; width: 13px; border: 1px solid currentColor; border-radius: 2px; }
+.ev-ticks .ev-on { background: currentColor; }
+.ev-visit { margin: 9px 0; color: var(--ink); }
+.ev-visit button.ev-key {
+  box-sizing: border-box; width: 100%; display: flex; align-items: center; justify-content: space-between;
+  font: inherit; font-weight: 600; cursor: pointer; color: inherit; background: transparent; overflow-wrap: anywhere;
+  min-height: 44px; gap: 8px; border: 1px solid var(--edge-strong, var(--edge)); border-radius: 7px;
+  text-align: left; padding: 8px 11px;
+}
+.ev-visit > button.ev-key { background: color-mix(in srgb, var(--brass) 8%, transparent); }
+.ev-visit > .ev-key::after { content: '›'; color: var(--brass); font-size: 18px; line-height: 1; }
+.ev-visit > .ev-key[aria-expanded=true]::after { transform: rotate(90deg); }
+.ev-visit .ev-people .ev-key { border: 0; border-radius: 0; border-bottom: 1px solid var(--edge); }
+.ev-key:focus-visible { outline: 2px solid var(--brass); outline-offset: -2px; }
+.ev-visit button.ev-key:hover { background: color-mix(in srgb, var(--brass) 15%, transparent); }
+.ev-distance, .ev-feedback { font-size: 13px; font-weight: 400; color: var(--ink-dim); }
+.ev-distance { flex: none; font-variant-numeric: tabular-nums; }
+.ev-feedback:not(:empty) { padding: 8px 0; }
 @media (max-width: 620px) { .lb-years .nav-key, .lb-item .nav-key { min-height: 44px; } }
 
 /* T-4118 (the owner, 2026-12-09): the three 1871 roams are Chapters 1, 2 and 3; the chapter

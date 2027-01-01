@@ -5,13 +5,15 @@
  * and never saved, sent to the speaker or copied into the response.
  *
  * dialogueTurn({scene, personId, date?, hour?, fire?, model?, lib?, sex?,
- *   role?, age?, child?, name?, here?, places?, destination?, errand?}, previousState, input)
+ *   role?, age?, child?, name?, here?, places?, destination?, errand?, previous?}, previousState, input)
  * Place and destination rows have {id, label, e?, n?, how?}. The game supplies
  * the reachable markers in this district. A named route must be unambiguous.
  *
  * model is the person's card. lib is the scene's existing tales library. Either
  * may be absent. Pass a choice id OR a typed question as input. Save only state
- * under the exact scene and person. Apply effects once on the accepted turn.
+ * under the exact scene and person. previous is the optional last reply from
+ * this open conversation, including a witness exchange. Never persist it.
+ * Apply effects once on the accepted turn.
  * All responses are reconstructed dialogue. The separate record reader in
  * own-question.js remains the place for citations and later biographical facts.
  */
@@ -19,7 +21,7 @@ import { hash, lifeOf, readTeller, suits, tellerRowOf } from './tales.js';
 import { extraLife, lifeFacts, lifeStory } from './life-story.js';
 import { extraClass } from './stand-ins.js';
 import { bearingOf, cardinalWord } from './trek.js';
-import { MARKS, STREETS, TRADES, ASK_TERMS } from './encounter-repertoire.js';
+import { MARKS, STREETS, TRADES, ASK_TERMS, ANSWER_PLACES } from './encounter-repertoire.js';
 import { fairVisit } from './encounter-fairs.js';
 
 const voiceLines = {
@@ -105,6 +107,10 @@ function profile(ctx) {
   return { scene, id, key, day, street, extra, lib, model, facts, row, age, young, child, trade, name, temper, fire, errand, fair };
 }
 
+export function isYoungSpeaker(ctx) {
+  return profile(ctx).young;
+}
+
 // No undated borrowed account of a specific day (e.g. "tomorrow" on
 // 14 August 1812) may travel to another day with a season change or jaunt.
 function personalEntries(p, key) {
@@ -127,7 +133,12 @@ function shortBeats(line) {
   return [...chunks, line.slice(start)];
 }
 
-function storyBeats(p) {
+function currentLine(p, line) {
+  return !/\[\?\]|\bunnamed\b/i.test(line)
+    && !(line.match(/\b(?:18|19|20)\d\d\b/g) ?? []).some(s => +s > parseInt(p.scene, 10));
+}
+
+function storyBeats(p, self = personalEntries(p, 'personal')[0]) {
   if (p.young) return p.age != null && p.age < 2 ? ['Ah!'] : [
     pick(['I found a stone. Look!', 'I’ve got a stone. Want to see?', 'I found it! A little stone!', 'This is my best stone.'], p.key),
     'I turned it over. There’s a line!',
@@ -137,7 +148,6 @@ function storyBeats(p) {
     'If two people get separated, it helps to know where they agreed to meet.',
   ];
   const { day, lib, id, street, model } = p;
-  const self = personalEntries(p, 'personal')[0];
   // A few undated paragraphs in the 1812 lives refer to events in April or
   // August. Keep these on their intended day, as with the personal questions.
   const safeModel = p.scene === '1812' && day !== street.date && model
@@ -146,14 +156,28 @@ function storyBeats(p) {
     ?? lifeOf(lib, id, day);
   // A specific first-person telling has precedence over a generic life
   // generated from the same household. They can be different reconstructions.
-  const lines = (self?.text ?? (life?.text ?? []).flatMap(shortBeats)).filter((line) =>
-    // The whole record may include research and later life. Never read it to
-    // the visitor. Even a prepared story cannot carry a later year forward.
-    !/\[\?\]|\bunnamed\b/i.test(line)
-    && !(line.match(/\b(?:18|19|20)\d\d\b/g) ?? []).some((s) => +s > parseInt(p.scene, 10)));
+  // Even a prepared story cannot carry a later year forward.
+  const lines = (self?.text ?? (life?.text ?? []).flatMap(shortBeats)).filter(line => currentLine(p, line));
   const local = p.child ? street.child : pick(street.stories, p.key);
   if (!self && !life?.rooted && lines[0] === 'I live on my own.') lines.shift();
   return [...new Set([...lines, p.fair?.job?.story ?? p.trade?.[2], local].filter(Boolean))];
+}
+
+function storyEmotion(p, line) {
+  if (p.fire || /\b(lost|died|death|buried|grief|killed|sorrow)\b/i.test(line)) return 'sad';
+  if (/\b(laugh|laughed|funny)\b/i.test(line)) return 'laugh';
+  return p.child ? 'smile' : 'concentration';
+}
+
+// A life consists of separately voiced sections in 1871. Follow the same
+// selection the person's card made. Do not substitute somebody else's
+// work, home or family when a particular section is missing.
+function lifePart(p, slot) {
+  if (p.young || p.fire || p.day !== p.street.date || !p.lib?.life?.length) return null;
+  const chosen = p.extra ? extraLife(p.lib, p.id, { date: p.day })
+    : p.model ? lifeStory(p.lib, p.model, { date: p.day, sex: p.row.sex }) : lifeOf(p.lib, p.id, p.day);
+  const part = p.lib.life.find(s => s.slot === slot && chosen?.segments.includes(s.id));
+  return part?.text?.length && part.text.every(line => currentLine(p, line)) ? part.text : null;
 }
 
 // A small selection of the scene's existing role questions about local
@@ -165,6 +189,14 @@ const localAsks = new Set([
   'a35-so-sentry', 'a35-so-pay', 'a71-gm-palmer', 'a71-ts-car', 'a71-wo-market', 'a71-gm-dry', 'a71-ch-school',
   'a04-md-bells', 'a04-ck-ice', 'a04-ld-irons', 'a04-gt-neighbourhood', 'a04-gt-university', 'a04-cm-park', 'a04-ch-zoo',
 ]);
+// Keep the original first question stable for returning visitors. These
+// additional entries can also be requested directly by topic.
+const otherAsks = new Set([
+  'a12-so-drum', 'a12-so-the-letter', 'a12-pm-lodge', 'a12-pm-trade', 'a12-pc-games',
+  'a35-tm-auction', 'a35-tm-surveyor', 'a35-tm-editor', 'a35-tm-fur', 'a35-tm-lawyer', 'a35-tw-lady-dress',
+  'a71-gm-business', 'a71-lady-dress', 'a71-ge-garden',
+  'a04-md-phone', 'a04-gt-stockyards', 'a04-gt-strike',
+]);
 
 function questions(p, previous) {
   const asks = [...personalEntries(p, 'personal_asks')];
@@ -175,10 +207,13 @@ function questions(p, previous) {
     asks.push(...eligible.slice(pivot), ...eligible.slice(0, pivot));
   }
   if (p.day === p.street.date && !p.fire && !p.young && p.row.roles.length) {
-    const eligible = (p.lib?.asks ?? []).filter((a) => localAsks.has(a.id) && a.meet?.person !== p.id && suits(a, p.row)
+    const eligible = (p.lib?.asks ?? []).filter((a) => (localAsks.has(a.id) || otherAsks.has(a.id)) && a.meet?.person !== p.id && suits(a, p.row)
       && forDay(a, p.day) && a.roles.some((role) => p.row.roles.includes(role)));
-    const pivot = hash(p.key) % (eligible.length || 1);
-    asks.push(...eligible.slice(pivot), ...eligible.slice(0, pivot));
+    for (const group of [localAsks, otherAsks]) {
+      const choices = eligible.filter(a => group.has(a.id));
+      const pivot = hash(p.key) % (choices.length || 1);
+      asks.push(...choices.slice(pivot), ...choices.slice(0, pivot));
+    }
   }
   const active = asks.find((a) => a.id === previous.ask);
   const choices = (active?.more ?? []).map((q, i) => ({ id: 'follow:' + active.id + ':' + i, label: q.q, lines: q.a, ask: active.id, meet: q.meet ?? active.meet }));
@@ -201,6 +236,13 @@ function namedPlace(ctx, s) {
   return candidates.length === 1 ? candidates[0] : null;
 }
 
+function livePlace(ctx, id) {
+  if (!id) return null;
+  if (ctx.destination?.id === id && ctx.destination.label) return ctx.destination;
+  if (ctx.destination?.trek) return null;
+  return ctx.places?.find(a => a.id === id && a.label) ?? null;
+}
+
 function direction(here, destination) {
   // Three trek scripts include instructions for the on-screen controls.
   // The banner keeps these. The citizen gives the walking part in period.
@@ -215,6 +257,41 @@ function direction(here, destination) {
     return label + '? It’s ' + cardinalWord(bearingOf(here, destination)) + ' of here.';
   }
   return 'That way. Look for ' + label + '.';
+}
+
+// Only follow an open question. In particular, "today" and "why?" in a
+// discussion of Frances's journal select different parts of the recording.
+// The visitor's words never become a title, memory or line to be spoken.
+function followQuestion(s, qs, state) {
+  const follow = qs.filter(q => q.id.startsWith('follow:'));
+  if (!follow.length) return null;
+  const open = follow.filter(q => !state.answered.includes(q.id));
+  const first = s.match(/^(?:and )?(why|where|when|who|how)(?: (?:so|there|was that|is that|exactly|then))?$/)?.[1];
+  if (first) {
+    const matching = open.filter(q => lower(q.label).startsWith(first + ' '));
+    if (matching.length === 1) return matching[0].id;
+  }
+  const words = s.split(' ').filter(w => w.length > 3 && !/^(?:what|where|when|that|this|there|they|them|their|your|will|would|could|have|with|about|more|else|tell|does|please|from|then|which|were|after|very|really)$/.test(w));
+  const matches = follow.filter(q => words.some(w => (' ' + lower(q.label) + ' ').includes(' ' + w + ' ')));
+  return matches.length === 1 ? matches[0].id : null;
+}
+
+// Clarifying an errand only reads back what the current speaker has
+// already revealed. Taking or showing something requires a separate turn.
+const objectWords = {
+  paper: 'paper', swatch: 'cloth', stone: 'pebble', cord: 'cord', guide: 'plan',
+  card: 'card', ticket: 'ticket', wood: 'stick', chalk: 'scrap', ribbon: 'ribbon',
+};
+function errandQuestion(s, mark, current) {
+  const words = s.replace(/^(?:(?:could|can|would) you |please )/, '').replace(/ (?:again|please)$/, '');
+  if (/^(?:purpose|what (?:should|do|can|am) i (?:supposed to )?do(?: with (?:it|this|that))?(?: now| next)?|what (?:do you want|would you like|did you want) me to do)$/.test(words)
+    || /^(?:whats next|what now|what(?:s| is) (?:this|it) for|who (?:else|can help|should i ask|can i ask|(?:do|should) i show (?:it|this) to))$/.test(words)
+    || /^(?:who(?:s| is| was) the witness|what (?:did|does) (?:the witness|they) (?:say|think))$/.test(words)) return 'purpose';
+  if (/^(?:inspect|what (?:does|did) (?:the|that|this) (?:mark|clue) mean|(?:repeat|remind me of) (?:the|your) (?:clue|puzzle|mark|hint))$/.test(words)) return 'inspect';
+  const noun = words.match(/^(?:(?:tell me|what) (?:more )?about|what is|what was|whats|explain|describe|can i see|show me) (?:(?:that|this|the|your) )?(.+)$/)?.[1];
+  if (noun && (noun === lower(MARKS[mark].label) || noun === objectWords[mark]
+    || /^(clue|object|mark|puzzle|hint)$/.test(noun) || (current && /^(it|that|this)$/.test(noun)))) return 'inspect';
+  return null;
 }
 
 // Match ordinary questions without guessing a fact. Requests with consequences
@@ -244,7 +321,11 @@ function intentOf(input, street, questions, requested, prop) {
   if (/^(?:please )?(collect|accept|take|take it|ill take it|accept it|ill carry it)(?: please)?$/.test(s)
     || /^(?:(?:can|would|could|will) you )?(?:give me|hand me|(?:may|could|can) i (?:have|take|collect|carry)) (?:(?:a|an|the|that|your) )?(?:it|that|one|anything|something|object|gift|keepsake|item|token)(?: please)?$/.test(s)) return 'collect';
   if (/\b(help|clues?|hints?|need a hand|errands?|favor|favour|task|puzzle|what can i do|lend a hand)\b/.test(s)) return 'help';
-  if (/^(?:tell me )?(more|continue|go on|then what|what happened next|and then|what else|why|really|and|tell me more about that)(?: please)?$/.test(s)) return 'more';
+  if (/^(?:tell me )?(more|continue|go on|then what|what happened next|and then|what else|why|why so|why is that|how so|really|and|more about that|what(?:s| is| was) that like)(?: please)?$/.test(s)) return 'more';
+  if (/^(?:and )?(?:where|where exactly|where is that|wheres that|which way was it|where was that)$/.test(s)) return 'where';
+  if (/^(?:resume|go on with your story|continue (?:the|your) story|back to your story)$/.test(s)) return 'resume';
+  if (/^(?:another|(?:tell me )?another story|do you know another story)$/.test(s)) return 'another';
+  if (/^(?:please )?(?:(?:can|could|would) you )?(?:repeat(?: that| yourself)?|say (?:that|it) again|what did you (?:just )?say|pardon)(?: please)?$/.test(s)) return 'repeat';
   const related = questions.find((x) => x.id.startsWith('ask:') && (x.terms ?? ASK_TERMS[x.ask])?.test(s));
   if (related) return related.id;
   if (/\b(where do you (?:live|stay|sleep)|where is your home|your house|your home|your address|home|where is home)\b/.test(s)) return 'home';
@@ -392,7 +473,11 @@ function familyLine(p, question = '') {
   return lines.find(s => family.test(s));
 }
 
-function prompts(p, state, intent, destination, qs) {
+function canContinue(state, stories) {
+  return state.next > 0 && (!state.tale || stories.some(t => t.id === state.tale));
+}
+
+function prompts(p, state, intent, destination, qs, stories) {
   const choices = [];
   const add = (id, label) => {
     if (id !== intent && choices.length < 5 && !choices.some((c) => c.id === id)) choices.push({ id, label });
@@ -400,13 +485,25 @@ function prompts(p, state, intent, destination, qs) {
   if (!state.story) add('story', p.young ? 'What did you find?' : 'Tell me your story');
   if (!state.clue) add('help', p.young ? 'Can you show me?' : 'Can you help me?');
   if (!p.young && state.story && state.clue && !state.collected) add('collect', 'Take the ' + MARKS[state.mark].label.toLowerCase());
-  if (state.next && !/^(ask|follow):/.test(intent)) choices.push({ id: 'more', label: 'Tell me more' });
+  if (canContinue(state, stories)) {
+    if (state.last === 'story' || state.last === 'more') choices.push({ id: 'more', label: 'Tell me more' });
+    else add('resume', 'Go on with your story');
+  }
   if (p.young) {
     add('chat', 'How are you?');
     add('talk', 'Say hello');
     add('whisper', 'Can you whisper?');
     add('thanks', 'Thank you');
     return choices;
+  }
+  if (state.clue && !state.collected && intent === 'greet') add('inspect', 'What was the clue again?');
+  if (state.collected && !p.errand?.complete) {
+    if (intent === 'collect' || intent === 'inspect' || intent === 'greet') add('purpose', 'What should I do next?');
+    else if (intent === 'purpose') add('inspect', 'What was the clue again?');
+  }
+  if (state.story && (state.last === 'story' || state.last === 'more')) {
+    const other = stories.find(t => t.id !== state.tale);
+    if (other) add('another', 'Another story · ' + other.title);
   }
   const q = qs.find((x) => x.id !== intent && !state.answered.includes(x.id));
   if (q) add(q.id, q.label);
@@ -417,16 +514,16 @@ function prompts(p, state, intent, destination, qs) {
   add('chat', 'How are you feeling?');
   if (choices.length < 5 && household(p)) add('household', 'Who lives with you?');
   if (choices.length < 5 && homeLine(p)) add('home', 'Where do you live?');
-  if (state.story) add('story', 'Tell me your story again');
+  if (state.story && (!state.tale || stories.length)) add('story', 'Tell me your story again');
   add('thanks', 'Thank you');
   return choices;
 }
 
-export function dialogueTurn(ctx, previous, input = 'greet') {
+export function dialogueTurn(ctx, previousState, input = 'greet') {
   const p = profile(ctx);
   // Save a mark once it is shown. A later network failure while loading a
   // card must not replace an item midway through an errand.
-  const old = previous?.key === p.key ? previous : {};
+  const old = previousState?.key === p.key ? previousState : {};
   // Early saves also used this flag for toddlers showing a pebble, which
   // has no corresponding clue in the Pack and cannot start an errand.
   const hasClue = old.clue === true && !(p.errand?.young && !p.errand.clue);
@@ -435,7 +532,7 @@ export function dialogueTurn(ctx, previous, input = 'greet') {
   const state = {
     key: p.key, visits: count(old.visits), turns: count(old.turns) + 1, mark,
     story: old.story === true, clue: hasClue, collected: old.collected === true,
-    next: p.day === old.day ? count(old.next) : 0, day: p.day,
+    next: p.day === old.day && old.story === true ? count(old.next) : 0, day: p.day,
     ask: p.day === old.day && typeof old.ask === 'string' ? old.ask : '',
     answered: p.day === old.day && Array.isArray(old.answered)
       ? old.answered.slice(-20).filter((id) => typeof id === 'string' && /^(ask|follow):/.test(id)) : [],
@@ -443,24 +540,63 @@ export function dialogueTurn(ctx, previous, input = 'greet') {
   const prop = MARKS[mark];
   const clue = { id: 'lead:' + p.key, label: prop.clue, reply: prop.reply };
   const item = { id: 'token:' + p.key, label: prop.label, reply: prop.reply, thanks: prop.thanks };
-  const requested = clean(input).length <= 240 ? namedPlace(ctx, lower(input)) : null;
+  const s = clean(input).length <= 240 ? lower(input) : '';
+  const last = old.day === p.day ? old.last : '';
+  const referred = last && !p.young ? livePlace(ctx, old.place) : null;
+  const there = /^(?:(?:can|could|would) you )?(?:show me the way|take me|lead me|guide me|how do i get) there$/.test(s);
+  const requested = there ? referred : namedPlace(ctx, s);
   const destination = requested ?? (ctx.destination?.id && clean(ctx.destination.label) ? ctx.destination : null);
   const effects = [];
   const qs = questions(p, state);
   const job = !p.young && requestFor(input, ctx.orders);
   let intent = job ? 'request' : intentOf(input, p.street, qs, requested, prop);
-  if (intent === 'more' && /^(ask|follow):/.test(old.last) && old.day === p.day) {
-    const follow = qs.find((q) => q.id.startsWith('follow:') && !state.answered.includes(q.id));
-    if (follow) intent = follow.id;
+  const own = personalEntries(p, 'personal');
+  const priorStory = p.day === old.day && own.find(t => t.id === old.tale);
+  // The paragraph index belongs to one particular tale. Keep it through
+  // a failed fetch, but only offer it when that speaker's script resolves.
+  // A withdrawn or invalid ID must never select a different first story.
+  if (priorStory) state.tale = priorStory.id;
+  else if (state.next && old.tale != null) {
+    if (!p.lib?.personal && typeof old.tale === 'string' && /^p\d\d-[a-z0-9-]{1,60}$/.test(old.tale)) state.tale = old.tale;
+    else state.next = 0;
   }
+  // An exchange occurs outside the ordinary question state. A witness can
+  // explain a mark again only immediately after actually examining it.
+  const previous = ctx.previous, source = previous?.row;
+  const explained = !p.young && previous?.intent === 'witness' && source?.witness?.id === p.id
+    && source.id !== p.id && source.state?.key === p.scene + ':' + source.id
+    && source.item?.id === 'token:' + source.state.key && Object.hasOwn(MARKS, source.state.mark)
+    ? MARKS[source.state.mark] : null;
+  if (!job && !p.young && ['unknown', 'help', 'name', 'guide'].includes(intent) && !requested) {
+    const about = errandQuestion(s, explained ? source.state.mark : mark,
+      !!explained || ['help', 'collect', 'inspect', 'purpose'].includes(last));
+    if (about) intent = about;
+  }
+  if (explained && ['more', 'inspect', 'purpose', 'repeat'].includes(intent)) intent = 'reading';
+  else if (previous?.intent === 'returned' && p.errand?.complete && ['more', 'repeat'].includes(intent)) intent = 'purpose';
+  else if (/^(ask|follow):/.test(last) && ['more', 'where', 'unknown', 'ask:' + state.ask].includes(intent)) {
+    const follow = followQuestion(s, qs, state);
+    if (follow) intent = follow;
+    else if (intent === 'more') intent = qs.find(q => q.id.startsWith('follow:') && !state.answered.includes(q.id))?.id ?? 'unknown';
+  }
+  if (intent === 'resume') intent = canContinue(state, own) ? 'more' : 'unknown';
+  else if (intent === 'more') {
+    if (last === 'collect' || last === 'inspect' || last === 'purpose' || (last === 'help' && !p.young)) intent = 'purpose';
+    else if (last === 'guide' || last === 'where') intent = 'where';
+    else if (['name', 'work', 'family', 'roots', 'household'].includes(last) && !p.young) intent = 'detail';
+    else if (!canContinue(state, own) || (last !== 'story' && last !== 'more')) intent = 'unknown';
+  }
+  if (intent === 'another' && (!state.story || own.length < 2)) intent = 'unknown';
+  if (intent === 'story' && state.tale && !priorStory) intent = 'unknown';
   if (intent === 'unknown' && household(p, input)) intent = 'housemate';
   state.last = intent;
+  if (intent !== 'repeat' && !/^(ask|follow):/.test(intent)) state.ask = '';
   let meet = null;
   const baby = p.age != null && p.age < 2;
   function say(lines, emotion = 'neutral', gesture = 'explain', delivery = 'talk') {
     const parts = baby ? [delivery === 'whisper' ? 'Mm.' : 'Ah!'] : Array.isArray(lines) ? [...lines] : [lines];
     return { intent, text: parts.join(' '), lines: parts, emotion, gesture, delivery,
-      choices: prompts(p, state, intent, destination, state.ask === old.ask ? qs : questions(p, state)), state, effects,
+      choices: prompts(p, state, intent, destination, state.ask === old.ask ? qs : questions(p, state), own), state, effects,
       clue, item, young: p.young, grade: 'reconstructed',
       ...(meet?.person && meet.name && meet.person !== p.id ? { meet: { id: meet.person, label: meet.name } } : {}),
       ...(effects.some(e => e.type === 'guide') ? { target: destination } : {}) };
@@ -470,9 +606,23 @@ export function dialogueTurn(ctx, previous, input = 'greet') {
     const { id, label } = job.action;
     return { ...say('I can do that. Shall I start now?', 'smile', 'nod'), order: { id, label } };
   }
+  if (intent === 'repeat') {
+    // Repeat the generated reply, never the visitor's question, the item
+    // transfer or an order. A reopened conversation has no current reply.
+    if (previous?.grade === 'reconstructed' && previous.state?.key === p.key && previous.lines?.length
+      && previous.state.day === p.day && previous.state.turns === old.turns && last) {
+      state.last = last;
+      if (referred) state.place = referred.id;
+      return say(previous.lines, previous.emotion, 'explain', previous.delivery);
+    }
+    intent = state.last = 'unknown';
+    state.ask = '';
+  }
   const answer = qs.find((q) => q.id === intent);
   if (answer) {
     state.ask = answer.ask;
+    const place = livePlace(ctx, ANSWER_PLACES[answer.ask]);
+    if (place) state.place = place.id;
     meet = answer.meet;
     if (!state.answered.includes(answer.id)) state.answered.push(answer.id);
     return say(answer.lines, 'concentration');
@@ -489,23 +639,41 @@ export function dialogueTurn(ctx, previous, input = 'greet') {
       return say(text, p.fire ? 'scared' : p.temper === 'wary' ? 'concentration' : 'smile', 'greet');
     }
     case 'story':
-    case 'more': {
-      const beats = storyBeats(p);
-      const idx = intent === 'more' && state.next < beats.length ? state.next : 0;
+    case 'more':
+    case 'another': {
+      const self = intent === 'another' ? own.find(t => t.id !== priorStory?.id)
+        : intent === 'more' && priorStory ? priorStory : own[0];
+      if (self) state.tale = self.id;
+      else delete state.tale;
+      const beats = storyBeats(p, self);
+      const idx = intent === 'more' ? state.next : 0;
+      if (idx >= beats.length) {
+        state.next = 0;
+        intent = state.last = 'unknown';
+        break;
+      }
       state.story = true;
+      if (intent === 'another') state.last = 'story';
       state.next = idx + 1 < beats.length ? idx + 1 : 0;
       let line = beats[idx];
-      if (idx === 0 && p.name && !p.young && !p.fire && !personalEntries(p, 'personal').length
+      if (idx === 0 && p.name && !p.young && !p.fire && !own.length
         && !line.includes(p.name) && !/^(I'm |I am )?[A-Z][a-z]+ [A-Z]/.test(line)
         && !greeting(p, { visits: 0 }, ctx.hour).includes(p.name)) {
         line = (/^(I'm |I am )/.test(line) ? 'My name is ' : 'I’m ') + p.name + '. ' + line;
       }
-      const own = personalEntries(p, 'personal')[0];
-      if (idx === own?.text?.length - 1) meet = own.meet;
-      const emotion = p.fire || /\b(lost|died|death|buried|grief|killed|sorrow)\b/i.test(line) ? 'sad'
-        : /\b(laugh|laughed|funny)\b/i.test(line) ? 'laugh' : p.child ? 'smile' : 'concentration';
-      return say(line, emotion);
+      if (idx === self?.text?.length - 1) meet = self.meet;
+      return say(line, storyEmotion(p, line));
     }
+    case 'reading':
+      return say(explained.reply, 'concentration');
+    case 'inspect':
+      if (state.clue) return say(prop.hint, 'concentration', 'beckon', 'whisper');
+      return say('There’s a little puzzle to it. Let me show you what to look for first.', 'indifferent', 'refuse');
+    case 'purpose':
+      if (!state.story || !state.clue) return say(!state.story
+        ? 'Wait just a moment. Let me tell you my story first.' : 'There’s a little puzzle to it. Let me show you what to look for first.', 'indifferent', 'refuse');
+      // The visitor has the clue already. No new effects for a reminder.
+      // falls through
     case 'help':
       if (p.young) return say('See? A white line!', 'concentration', 'beckon', 'whisper');
       if (p.errand?.complete) return say(prop.thanks, 'smile');
@@ -524,8 +692,30 @@ export function dialogueTurn(ctx, previous, input = 'greet') {
       return say(prop.give, 'smile', 'offer');
     case 'guide':
       if (!destination || p.young) return say(p.young ? 'I don’t know.' : 'I’m not sure which way you mean. I’d hate to send you astray.', 'indifferent', 'refuse');
+      state.place = destination.id;
       effects.push({ type: 'guide', id: destination.id, label: destination.label });
       return say(direction(ctx.here, destination), 'concentration', 'point');
+    case 'where': {
+      if (last && old.place && !p.young) {
+        if (!referred) return say('I’m not sure which way you mean. I’d hate to send you astray.', 'indifferent', 'refuse');
+        state.place = referred.id;
+        return say(direction(ctx.here, referred), 'concentration', 'point');
+      }
+      if (last === 'work' && p.facts.worksAt) return say('I work at ' + p.facts.worksAt.replace(/\.$/, '') + '.', 'concentration');
+      if (['family', 'housemate', 'household'].includes(last)) {
+        const line = homeLine(p);
+        if (line) return say(line, 'concentration');
+      }
+      break;
+    }
+    case 'detail': {
+      const part = lifePart(p, last === 'household' ? 'family' : last);
+      if (part && !previous?.text?.includes(part.join(' '))) return say(part, 'concentration');
+      const line = last === 'work' ? p.fair?.job?.story ?? p.trade?.[2]
+        : last === 'family' ? household(p) : last === 'household' ? homeLine(p) : last === 'name' ? working(p) : null;
+      if (line && (last !== 'work' || !working(p).includes(line))) return say(line, storyEmotion(p, line));
+      break;
+    }
     case 'chat': {
       if (p.young) return say('I’m fine!', 'laugh');
       if (p.fire) return say('Frightened. It’s a comfort to hear a friendly voice.', 'scared', 'beckon', 'whisper');
@@ -572,10 +762,13 @@ export function dialogueTurn(ctx, previous, input = 'greet') {
       if (line) return say(line, 'concentration');
       break;
     }
-    case 'local':
+    case 'local': {
       if (p.fire && p.young) return say('Look!', 'scared', 'point', 'yell');
       if (p.fire) return say('Look around you. Is there anyone here who has been separated from their family?', 'scared', 'beckon');
+      const place = !p.young && livePlace(ctx, ANSWER_PLACES[p.scene]);
+      if (place) state.place = place.id;
       return say(p.young ? 'Look!' : p.street.reply, 'smile', 'explain');
+    }
     case 'decline':
       return say(p.young ? 'All right.' : 'Of course. We can leave it there.', 'neutral', 'greet');
     case 'thanks':
