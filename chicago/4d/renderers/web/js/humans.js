@@ -1354,9 +1354,13 @@ export class HumanActor {
   /**
    * T-3553: kneel, crouch, sit, lie down (prone or face up) or stand again, easing into it
    * over `seconds` (0: at once). Returns false for a posture this layer does not know.
+   * T-4743: `seat` ({ reach, side } in metres from the hips: the seat's back edge behind them, its side
+   * edges out from their middle) tells a skirt where a narrow seat ends, so the cloth falls over its
+   * sides as well as its back (human-skirt.js seatPlan); without it, the posture's own SEAT_REACH.
    */
-  setPosture(kind = 'stand', { seconds = 0.9, spring = false } = {}) {
+  setPosture(kind = 'stand', { seconds = 0.9, spring = false, seat = null } = {}) {
     if (kind !== 'stand' && !POSTURES[kind]) return false;
+    this.seatEdges = kind !== 'stand' && seat ? { reach: seat.reach ?? SEAT_REACH[kind], side: seat.side ?? Infinity } : null;
     // T-3553 (owner, 2026-11-27: "they just rise like a plank"): up off the ground, or down onto
     // it, through the poses people pass through (human-motions.js), where there is one for it.
     if (this.posture?.motion) this.endMotion();
@@ -3959,7 +3963,7 @@ export class HumanActor {
       if (this.skirt?.bound) {
         // T-3553 round 10: sat on a seat by a posture, the cloth drapes on the seat (human-skirt.js SEAT_REACH).
         const k = P.skirt; k.state = this.state; k.root = this.root; k.gait = gait;
-        k.seat = this.posture && !this.posture.task && !this.posture.motion && this.posture.w > 0 ? this.posture.kind : null;
+        k.seat = this.posture && !this.posture.task && !this.posture.motion && this.posture.w > 0 ? this.seatEdges ?? this.posture.kind : null;
         setHemWind(k, this);
         this.skirt.apply(clipDt, k); k.gait = null;
         if (T) t = T.lap('cloth', t);

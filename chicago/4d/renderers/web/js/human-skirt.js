@@ -193,17 +193,22 @@ export const SEAT_REACH = Object.freeze({ bench: 0.28, bench_feet: 0.28, sit: In
 // keeps her standing silhouette seated, the review's box showing beside her skirt from the front and
 // the side). Every panel's cloth turned back along the seat: a skirt cut close at the hip (her gored
 // skirt, the 1812 gowns, a girl's frock) lay back along the seat no wider than her hips and fell only
-// past its back edge, so the seat's sides and front corners stood bare beside it, 1440 cm2 of the box's
-// side seen from the side (Node, tools/test_seated_skirt_spill_t4743.mjs), while a full skirt (Mary
-// Reynolds's) already stood out past them. Now a skirt's cloth (not a coat's: tails, a frock coat's
-// skirts and a blanket keep turning back, as reviewed in round 12) lies out along the seat the way its
-// panel faces, level and outward from the hips (the back panels straight back as before, the sides out
-// to the side), and falls at whichever of the seat's edges it meets first: its back, SEAT_REACH behind
-// the hips, or its side, SEAT_SIDE out from the middle (the review's box is 0.5 m across, 0.25 each side
-// of the hips; a bench is wider, and then the fall is inside it, as past SEAT_REACH on a deeper seat).
-// On the ground (`sit`: no edge) the cloth turns back as before. Reconstructed: the seat's width, like
-// its depth, is not known to the posture.
-export const SEAT_SIDE = Object.freeze({ bench: 0.26, bench_feet: 0.26, sit: Infinity });
+// past its back edge, so a narrow seat's sides and front corners stood bare beside it, 806 cm2 of the
+// review's box seen beside her from the side (Node, tools/test_seated_skirt_spill_t4743.mjs). Now, on a
+// seat that says where its side edges are (`seat` in apply as { reach, side }: the side edge `side`
+// metres out from the middle of the hips; humans.js setPosture's `seat` option), a skirt's cloth (not a
+// coat's: tails, a frock coat's skirts and a blanket keep turning back, as reviewed in round 12) lies
+// out along the seat the way its panel faces, level and outward from the hips (the back panels straight
+// back as before, the sides out to the side), and falls at whichever edge it meets first, the back
+// (reach) or the side. A seat named only by its posture (`bench`, `bench_feet`: the town's benches and
+// bleachers, long, with no edge beside the sitter) keeps the round 10 drape, which lies back along the
+// seat and falls only past its back. SEAT_SPILL_FWD: on a seat with side edges the cloth at her sides is seat cloth
+// that far further forward than LAP.z (weighted by sin^2 of its angle from the front, so the lap over
+// the knees is unchanged), so the fall at the side edge starts level with the front of the hips, not
+// behind them (the box's side face stood bare in front of the fall: 287 cm2 with 0, 134 with 0.14).
+export const SEAT_SPILL_FWD = 0.14;
+// The fall at a side edge hangs this far out past it (as SEAT_REACH stands 1 cm past the box's back).
+export const SEAT_SIDE_CLEAR_M = 0.01;
 // T-3553 round 11 (the MacBook check of 27 December, John Glessner on the review's box: "standing, it
 // reaches the knee; seated, it stops at the top of the thigh and flares out at the side"; the review:
 // Frances Glessner keeps her standing silhouette, the box beside her skirt). Round 10's lap took the
@@ -973,7 +978,7 @@ function seatPlan(b, reach, side = Infinity) {
   const yFold = -SEAT.under + SEAT.cloth;
   const z = new Float64Array(N_PANELS), x = new Float64Array(N_PANELS), L = new Float64Array(N_PANELS);
   const dx = new Float64Array(N_PANELS), dz = new Float64Array(N_PANELS);
-  // T-4743 (SEAT_SIDE): which way each panel's cloth lies along the seat (the figure frame's X, Z, level):
+  // T-4743 (seat edges): which way each panel's cloth lies along the seat (the figure frame's X, Z, level):
   // a skirt's out the way its panel faces, never forward (a side panel straight out to its side), a
   // coat's, or any on the ground, straight back.
   const spill = !b.coat && Number.isFinite(side);
@@ -995,7 +1000,7 @@ function seatPlan(b, reach, side = Infinity) {
     x[k] = dx[k] * d; z[k] = dz[k] * d;
     // To the seat's first edge along the way: its back (`reach` behind the hips) or its side (`side` out).
     const toBack = dz[k] < -1e-6 && Number.isFinite(reach) ? (reach + z[k]) / -dz[k] : Infinity;
-    const toSide = Math.abs(dx[k]) > 1e-6 && Number.isFinite(side) ? (side - Math.abs(x[k])) / Math.abs(dx[k]) : Infinity;
+    const toSide = Math.abs(dx[k]) > 1e-6 && Number.isFinite(side) ? (side + SEAT_SIDE_CLEAR_M - Math.abs(x[k])) / Math.abs(dx[k]) : Infinity;
     const to = Math.min(toBack, toSide);
     L[k] = Number.isFinite(to) ? Math.max(0.02, to) : Infinity;
   }
@@ -1057,7 +1062,7 @@ function seatWeights(b, o, plan) {
         if (base > 1e-3) { for (let c = 0; c < 4; c++) { const x = si.getComponent(i, c), w = sw.getComponent(i, c); if (w > 0 && !leg.has(x)) { ids.push(x); ws.push(share * w / base); } } }
         else { ids.push(pelvisIndex); ws.push(share); }
       };
-      const th = Math.atan2(X, Z), fr = smooth((Z - z0) / (z1 - z0));
+      const th = Math.atan2(X, Z), sn = Math.sin(th), fwd = plan.spill ? SEAT_SPILL_FWD * sn * sn : 0, fr = smooth((Z - z0 - fwd) / (z1 - z0));
       if (fr > 0) {
         // On the lap (T-3553 round 11, LAP): each thigh, and each shin below the knee, lowered onto it.
         const t = smooth((c0 - y) / (c0 - c1)), wl = smooth((X + 0.05) / 0.1);
@@ -1177,7 +1182,7 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
   const brake = new THREE.Vector3(); // remaining stop impulse, in world m/s
   let turn = 0;
   let mode = 'bell', seated = false;
-  let seatKind = 'asset', reach = SEAT_REACH.bench, side = SEAT_SIDE.bench; // T-3553 round 10: what sitting goes over to (the lap, or the seat's drape); T-4743: the seat's side
+  let seatKind = 'asset', reach = SEAT_REACH.bench, side = Infinity; // T-3553 round 10: what sitting goes over to (the lap, or the seat's drape); T-4743: the seat's side
   let fresh = false; // T-4310: the first frame of the bell after the lap holds the legs at once
   let timed = false; // T-4310: a timed frame has posed this figure (before it, the first one holds at once too)
   let lastRaise = NaN; // T-4310: the thigh's raise last frame (where a blend began within the frame)
@@ -1590,7 +1595,7 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
     // figure sits down and kept until it stands. Sitting onto a seat, the drape starts from SEAT_DEG[0]
     // of thigh raise (back below SEAT_DEG[1]), so it lands while the legs still move, not after them.
     const r = typeof seat === 'string' ? SEAT_REACH[seat] : seat && typeof seat === 'object' ? seat.reach : undefined;
-    const w = typeof seat === 'string' ? SEAT_SIDE[seat] ?? Infinity : seat && typeof seat === 'object' ? seat.side ?? Infinity : Infinity;
+    const w = seat && typeof seat === 'object' ? seat.side ?? Infinity : Infinity;
     const onSeat = state !== 'seated' && r > 0 && (mix === 0 || seatKind === 'seat');
     const [on, off] = onSeat ? SEAT_DEG : [SEATED_DEG, STAND_DEG];
     seated = state === 'seated' || (seated ? raise > off : raise > on);
@@ -1774,7 +1779,7 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
     }
     const h0 = plan.yFold;
     for (let k = 0; k < N_PANELS; k++) {
-      // T-4743: the way this panel's cloth lies along the seat (SEAT_SIDE; straight back: -Fw), level in the world.
+      // T-4743: the way this panel's cloth lies along the seat (seatPlan; straight back: -Fw), level in the world.
       backL.copy(b.Fw).multiplyScalar(plan.dz[k]).addScaledVector(b.Lf, plan.dx[k]);
       backL.addScaledVector(upL, -backL.dot(upL));
       if (backL.lengthSq() < 1e-9) backL.copy(b.Fw).multiplyScalar(plan.dz[k]).addScaledVector(b.Lf, plan.dx[k]); backL.normalize();

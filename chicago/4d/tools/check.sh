@@ -11554,6 +11554,19 @@ step "Door approaches, waiting points, freight and fair benches across six years
 step "The Windows release check handles slow starts and only stops its own Chrome (T-4828)" \
   node --test tools/test_pc_32bit_check.mjs
 
+# T-4743 (People H23 follow-up; the people reviews of rounds 10 to 13, clothing/six-roles-seated): sat on
+# the review's box, Frances Glessner kept her standing silhouette and the box stood bare beside her skirt,
+# from the front and the side: every panel of a seated skirt turned back along the seat, so a skirt cut
+# close at the hip lay no wider than the hips. On a seat that gives its side edges (humans.js
+# setPosture's `seat`), a skirt now lies out along the seat the way its panel faces and falls at the
+# seat's side or back (human-skirt.js seatPlan). On the real exports of ten women in long skirts
+# dressed by dress()'s own passes (Frances at every level), `bench_feet` on the box held on the CPU:
+# the box no more than BOX_CM2 beside the skirt from the front, above, the sides and behind, and no
+# skirt deeper than IN_DEEP_MM into the seat. Node only, not a visual review. Added at the end to keep
+# earlier steps in their --part k/N slots.
+step "Seated in a long skirt, the skirt drapes over the seat's sides and back and the seat does not show beside it (T-4743)" \
+  node tools/test_seated_skirt_spill_t4743.mjs
+
 check_summary
 exit $CHECK_FAILED
 
