@@ -29,6 +29,22 @@ export async function hasModelFiles() {
   const cache = await storage();
   return !!(await cache?.keys().catch(() => []))?.length;
 }
+// WebKit can overflow its blob transfer buffer when Cache Storage consumes
+// a whole GGUF at once. Pull bounded slices into one atomic cache entry.
+function weightStream(blob, signal) {
+  let offset = 0;
+  return new ReadableStream({
+    async pull(controller) {
+      signal.throwIfAborted();
+      const bytes = await blob.slice(offset, offset + 4 * 1024 * 1024).arrayBuffer();
+      signal.throwIfAborted();
+      if (!bytes.byteLength) throw Error('Incomplete model file');
+      controller.enqueue(new Uint8Array(bytes));
+      offset += bytes.byteLength;
+      if (offset === blob.size) controller.close();
+    },
+  });
+}
 async function file(cache, spec, signal, allowDownload) {
   const [url, size, sha] = spec;
   signal.throwIfAborted();
@@ -46,7 +62,12 @@ async function file(cache, spec, signal, allowDownload) {
   signal.throwIfAborted();
   if (blob.size !== size) throw Error('Incomplete model file');
   // A private window may have no persistent cache. Still use the verified bytes this visit.
-  await cache?.put(url, new Response(blob)).catch(() => {});
+  if (cache) {
+    try {
+      const body = url === WEIGHTS ? weightStream(blob, signal) : blob;
+      await cache.put(url, new Response(body));
+    } catch { signal.throwIfAborted(); }
+  }
   return blob;
 }
 

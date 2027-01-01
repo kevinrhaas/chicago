@@ -15,7 +15,7 @@ const files = new Map([
 ]);
 const messages = [{ role: 'system', content: 'Private scene context' }, { role: 'user', content: 'Where did you hide my package?' }];
 const requests = [], cache = new Map(), urls = new Set(), timers = new Set(), workers = new Set();
-let cacheName, failFetch, onLoad, generating = false, loads = 0;
+let cacheName, failFetch, onLoad, onSlice, generating = false, loads = 0;
 globalThis.isSecureContext = true;
 globalThis.Worker = class {};
 globalThis.LanguageModel = undefined;
@@ -32,6 +32,15 @@ globalThis.caches = {
       async keys() { return [...cache.keys()].map(url => ({ url })); },
       async match(url) { return cache.get(url); },
       async put(url, response) {
+        if (url === weights) {
+          assert(response.bytes instanceof ReadableStream, 'cache the large file in bounded chunks');
+          let size = 0;
+          for await (const bytes of response.bytes) {
+            assert(bytes.byteLength > 0 && bytes.byteLength <= 4 * 1024 * 1024);
+            size += bytes.byteLength;
+          }
+          response = new Response({ url, size });
+        }
         assert.deepEqual(await response.blob(), { url, size: files.get(url)[0] });
         cache.set(url, response);
       },
@@ -47,7 +56,19 @@ globalThis.fetch = async (url, init) => {
   const { signal, ...request } = init;
   assert(signal instanceof AbortSignal);
   assert.deepEqual(request, { integrity: 'sha256-' + digest, credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' });
-  return failFetch?.(url, signal) ?? new Response({ url, size });
+  const fixture = failFetch?.(url, signal);
+  if (fixture) return fixture;
+  if (url !== weights) return new Response({ url, size });
+  // Reuse a single buffer to exercise all offsets, including the short tail,
+  // without allocating half a gigabyte per simulated download.
+  const block = new ArrayBuffer(4 * 1024 * 1024);
+  let seen = 0;
+  return new Response({ url, size, slice(start, end) {
+    assert.equal(start, seen);
+    onSlice?.(start);
+    seen = Math.min(end, size);
+    return { async arrayBuffer() { return seen - start === block.byteLength ? block : block.slice(0, seen - start); } };
+  } });
 };
 
 // Let the real dynamic import resolve a tiny JS module instead of fetching
@@ -149,6 +170,13 @@ await assert.rejects(prepare('download', interrupted.signal), { name: 'AbortErro
 assert(!cache.has(weights));
 idle();
 failFetch = null;
+const partial = new AbortController();
+onSlice = offset => { if (offset) partial.abort(); };
+await assert.rejects(prepare('download', partial.signal), { name: 'AbortError' });
+onSlice = null;
+assert(!cache.has(weights), 'stopping mid-write leaves no partial file');
+assert.equal(loads, 0);
+idle();
 const stop = new AbortController();
 onLoad = () => stop.abort();
 await assert.rejects(prepare('download', stop.signal), { name: 'AbortError' });
