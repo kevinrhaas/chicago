@@ -11554,6 +11554,10 @@ step "Door approaches, waiting points, freight and fair benches across six years
 step "The Windows release check handles slow starts and only stops its own Chrome (T-4828)" \
   node --test tools/test_pc_32bit_check.mjs
 
+step "Corn stalks and vegetable rows keep their solid parts on approach (T-4896)" node tools/test_garden_crop_parts.mjs
+step "Street tree soil respects the 1871 boxes and 1904 planting space (T-4897)" node tools/test_tree_planting.mjs
+step "Both fair flowerbeds keep solid soil through seasonal and detail changes (T-4898)" node tools/test_flowerbed_soil.mjs
+
 check_summary
 exit $CHECK_FAILED
 

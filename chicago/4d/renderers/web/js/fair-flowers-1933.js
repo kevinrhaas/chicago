@@ -610,31 +610,44 @@ function middlePlant() {
 function bedModel(far) {
   const g=geometry(), rng=random(831);
   const corner=(i,h)=>[[.5,h,-.5],[.5,h,.5],[-.5,h,.5],[-.5,h,-.5]][i%4];
-  const h=far ? .39 : .126;
+  // Both views share the coping and its actual inside edge. Only the
+  // planting above the soil changes with the distance and the season.
+  const rim=[0,1,2,3].map(i=>corner(i,.126+.006*Math.sin(i*8)));
   for(let i=0;i<4;i++) {
     // A light coping returns at every short end of a planted bed.
     // Raise it above the paving even when only the soil remains.
     const lip=(j,y)=>{ const [x,,z]=corner(j,0);return [x*1.019,y,z*1.09]; };
     g.quad(lip(i,0),lip(i,.214),lip(i+1,.214),lip(i+1,0),'#b8a78e');
     g.quad(lip(i,.214),corner(i,.214),corner(i+1,.214),lip(i+1,.214),'#eadfc5');
-    if(!far) g.quad(corner(i,.214),corner(i,.1),corner(i+1,.1),corner(i+1,.214),soil);
-    const ridge=j=>{
-      const [x,,z]=corner(j,h);
-      return [x*.984,h,z*.925];
-    };
-    g.quad(corner(i,0),ridge(i),ridge(i+1),corner(i+1,0),far?'#385128':soil);
-    g.tri(ridge(i),ridge(i+1),[0,h+.008,0],far?'#4d702f':soil);
+    g.quad(corner(i,.214),rim[i],rim[(i+1)%4],corner(i+1,.214),soil,[1,.52,.52,1]);
   }
-  // One instance per distant bed. Break its outline with leaf fans and
-  // keep colour in narrow drifts rather than an unbroken painted strip.
-  if(far) for(let i=0;i<42;i++) {
-    const x=(i%14+.5)/14-.5,z=(Math.floor(i/14)+.5)/3-.5;
-    const p=[x,.58+.22*rng(),z+.062*(rng()-.5)];
-    for(let j=0;j<4;j++) {
-      const edge=(i,y,r)=>[p[0]+Math.cos(i*tau/4)*r*.061,y,p[2]+Math.sin(i*tau/4)*r*.26];
-      g.tri(edge(j,.34,1),edge(j+1,.34,1),p,greens[(i+j)%5]);
-      g.tri(edge(j,p[1]-.06,.56),edge(j+1,p[1]-.06,.56),[p[0],p[1]+.14,p[2]],'#ffecc8',1,1,1);
-    }
+  potSoil(rim,.14,true,(a,b,c,k)=>g.tri(a,b,c,soil,k));
+  if(!far) return g.finish();
+  // Share the canopy edges between distant clumps. Only the outer
+  // leaves need to reach down inside the coping. All the green faces
+  // belong to the seasonal planting, including those below the blooms.
+  const rows=Array.from({length:4},(_,j)=>Array.from({length:15},(_,i)=>{
+    const edge=!j || j===3 || !i || i===14;
+    const x=i*.068-.476+.042*(rng()-.5), z=(j-1.5)*.295+.10*(rng()-.5);
+    return [x,(edge?.29:.54)+.34*rng(),z];
+  }));
+  const foot=([x,,z])=>[x,.08,z];
+  const shade=p=>.36+.96*p[1]+.21*Math.sin(33*p[0]+19*p[2]);
+  const skirt=(u,v)=>g.quad(u,foot(u),foot(v),v,greens[0],[shade(u),.42,.42,shade(v)]);
+  for(let j=0;j<3;j++) for(let i=0;i<14;i++) {
+    const a=rows[j][i], b=rows[j+1][i], c=rows[j+1][i+1], d=rows[j][i+1];
+    g.quad(a,b,c,d,greens[0],[shade(a),shade(b),shade(c),shade(d)]);
+    if(i===0) skirt(a,b);
+    if(i===13) skirt(c,d);
+    if(j===0) skirt(d,a);
+    if(j===2) skirt(b,c);
+    // Centre each accent along a shared diagonal, then vary its
+    // angle and spread to avoid repeated ranks of identical heads.
+    const p=blend(a,c,.26+.48*rng()), angle=tau*rng(), r=.65+.47*rng();
+    const edge=k=>[p[0]+.035*r*Math.cos(angle+k*tau/4),p[1]-.033,
+      p[2]+.13*r*Math.sin(angle+k*tau/4)];
+    const tip=[p[0],p[1]+.19*r,p[2]];
+    for(let k=0;k<4;k++) g.tri(edge(k),tip,edge(k+1),'#ffecc8',[.59,1.16,.83],1,1);
   }
   return g.finish();
 }
