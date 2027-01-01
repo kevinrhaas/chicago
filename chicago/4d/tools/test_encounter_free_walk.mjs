@@ -43,6 +43,7 @@ try {
       localStorage.clear();
       if (voices) localStorage.setItem('chicago4d.naturalVoices', voices);
       localStorage.setItem('chicago4d.settings', JSON.stringify({ detail: 'full', quality: 1,
+        timeOfDay: new URL(location.href).searchParams.get('year') === '1904' ? '14:30' : undefined,
         soundMaster: 0, soundEffects: 0, soundMusic: 0, soundAmbience: 0, soundNarration: .9 }));
       localStorage.setItem('chicago4d.entered', '1');
       window.calls = [];
@@ -57,12 +58,12 @@ try {
       const play = HTMLMediaElement.prototype.play;
       HTMLMediaElement.prototype.play = function () {
         if (this.src.startsWith('blob:')) {
-          const call = { rate: this.playbackRate };
+          const src = this.src, call = { rate: this.playbackRate };
           this.addEventListener('playing', () => {
-            if (this.duration <= .11) return; // Silent tap to unlock the audio element.
+            if (this.src !== src || !(this.duration > .11)) return; // Silent tap to unlock the audio element.
             calls.push(call);
             call.started = true;
-            this.addEventListener('ended', () => { call.ended = this.duration; }, { once: true, capture: true });
+            this.addEventListener('ended', () => { if (this.src === src) call.ended = this.duration; }, { once: true, capture: true });
           }, { once: true });
         }
         return play.call(this);

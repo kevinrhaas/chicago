@@ -145,6 +145,7 @@ export function turnPlayer(actor, speech, who, reducedMotion, visitor, meter) {
       status('waiting');
       try {
         if (naturalVoiceEnabled()) {
+          speech.primeReply?.();
           await checkSavedVoices();
           if (!current()) return;
         }
@@ -294,6 +295,7 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
   form.append(input, send);
   const chat = freeChat({ make, button, body, controls, more, input, send, who, actor, where,
     player, soundOn, volume, speech, reducedMotion, meter, paintSound, reachable, show: say,
+    voiceOffer: () => naturalVoiceEnabled() ? null : button('ec-add-voice', 'Add natural voices for replies', () => voices.open()),
     extend: text => answer.append(make('p', '', text)), scripted: written });
   const mic = microphone({ make, button, form, input, reachable, reducedMotion, submit: request,
     soundOn, enable, attend: player.attend,

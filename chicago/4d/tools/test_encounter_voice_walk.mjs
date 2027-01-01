@@ -58,14 +58,15 @@ try {
     HTMLMediaElement.prototype.play = function () {
       const panel = document.querySelector('dialog.encounter[open]');
       if (window.watchReplies && panel && this instanceof HTMLAudioElement) {
-        const intent = panel.dataset.intent;
+        const src = this.src, intent = panel.dataset.intent;
         this.addEventListener('playing', () => {
           // WebKit's silent audio primer is 100 ms. It is not a reply.
-          if (this.duration <= .11) return;
+          if (this.src !== src || !(this.duration > .11)) return;
           const part = { intent, blob: this.src.startsWith('blob:'), seconds: this.duration, rate: this.playbackRate };
           replies.push(part);
           if (live()) failures.push('Reply began with microphone open: ' + intent);
           this.addEventListener('ended', () => {
+            if (this.src !== src) return;
             part.ended = true;
             if (live()) failures.push('Microphone opened before reply ended: ' + intent);
           }, { once: true, capture: true });

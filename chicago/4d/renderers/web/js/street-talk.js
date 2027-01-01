@@ -164,7 +164,7 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
   let clock = 0, next = 0, el = null, routed = null, speaking = null, said = 0, last = null, talk = null;
   let telling = null;             // a story or an answer being told to the visitor: { c, clips, texts, i, wait }
   let hushed = 0;                 // counts stop()s, so a telling still loading when its card closed is not begun
-  let request = null, packLoad = null, primed = null, stream = null;
+  let request = null, packLoad = null, primed = null, priming = null, stream = null;
   const readers = new WeakMap(); // an installed voice already heard from a particular actor
 
   function load() {
@@ -234,13 +234,18 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
     if (!interactive || !globalThis.navigator?.userActivation?.isActive || speaking) return;
     let url;
     try {
-      if (!route() || primed === el) return;
+      if (!route() || primed === el || priming === el) return;
       const a = el;
       a.src = url = URL.createObjectURL(new Blob([silentWav()], { type: 'audio/wav' }));
-      Promise.resolve(a.play()).then(() => {
+      const started = a.play();
+      priming = a;
+      Promise.resolve(started).then(() => {
         if (el === a) primed = a;
         if (a.src === url) a.pause();
-      }, () => {}).finally(() => URL.revokeObjectURL(url));
+      }, () => {}).finally(() => {
+        if (priming === a) priming = null;
+        URL.revokeObjectURL(url);
+      });
     } catch { if (url) URL.revokeObjectURL(url); }
   }
   // Where a voice comes from: the speaker's head in the scene (three's world: x east, y up, z south).
@@ -690,16 +695,18 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
 
   return {
     load,
+    // Run within the tap, before an asynchronous model or cache lookup.
+    primeReply() { if (!stream && !request && !speaking && !busy('tell') && speech()?.audible) prime(); },
     // Lend Free chat the element unlocked by the original tap, with the same
     // position, wall filtering and narration bus as a written answer. A new
     // request reclaims it synchronously, before assigning another source.
     replyOutput(actor, cancel) {
-      if (!interactive || stream || speaking || request || !speech()?.audible || !route()) return null;
+      if (!interactive || stream || speaking || request || busy('tell') || !speech()?.audible || !route()) return null;
       const output = stream = {
         media: el,
         cancel,
         place(gain, onset = false) {
-          if (stream !== output || routed?.ctx !== speech()?.ctx || !speech()?.audible) return false;
+          if (stream !== output || busy('tell') || routed?.ctx !== speech()?.ctx || !speech()?.audible) return false;
           place(actor, STREET.greet_level * gain, onset);
           return true;
         },

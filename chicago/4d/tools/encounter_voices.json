@@ -4072,6 +4072,270 @@
         "f1": 2,
         "f2": 2
       }
+    },
+    {
+      "text": "I was born across the ocean, but I hardly remember it. I remember the ship, and being sick, and my mother singing to keep us quiet in the dark.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "kbps": 96,
+      "profiles": [
+        "c2",
+        "c1"
+      ],
+      "id": "across-the-ocean"
+    },
+    {
+      "text": "I help my mother keep the house. I can make bread, mend a shirt and scrub a floor as well as she can, though she would never say so.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "kbps": 96,
+      "profiles": [
+        "c1"
+      ],
+      "id": "bread-and-mending"
+    },
+    {
+      "text": "I go to school, but I don't know for how much longer. Lots of children my age are already out working. My mother says learning is the one thing nobody can ever take away from you.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "kbps": 96,
+      "profiles": [
+        "c2",
+        "c1"
+      ],
+      "id": "learning-for-life"
+    },
+    {
+      "text": "I go to school, where we sit in rows and say our lessons out loud. I like reading best. I don't like the slate pencil squeaking, or the teacher's ruler.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "kbps": 96,
+      "profiles": [
+        "c1",
+        "c2"
+      ],
+      "id": "school-slate"
+    },
+    {
+      "text": "My work is the house, and it is never finished. Monday the washing, Tuesday the ironing, then the baking, the mending and the marketing, and the stove to feed from morning till night.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "kbps": 96,
+      "profiles": [
+        "f2",
+        "f1"
+      ],
+      "id": "housework-week"
+    },
+    {
+      "text": "I'm too little for school. I stay home and help, mostly by being in the way. On fine days I play in the yard and watch the wagons go by.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "kbps": 96,
+      "profiles": [
+        "c1",
+        "c2"
+      ],
+      "id": "yard-and-wagons"
+    },
+    {
+      "text": "We came over from Germany by way of New York and the cars west. In our part of the city you can buy bread, read a newspaper and hear a sermon without one word of English.",
+      "delivery": "talk",
+      "emotion": "smile",
+      "direction": "Conversational, warm and pleased, American English",
+      "kbps": 96,
+      "profiles": [
+        "c1",
+        "c2"
+      ],
+      "id": "west-by-rail"
+    },
+    {
+      "text": "Take a horse car. The State Street cars run north and south from Lake Street to the south end, the Madison Street cars run west, the Randolph Street cars too, and on the North Side the Clark Street cars go up to Lincoln Park. Five cents.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "kbps": 96,
+      "profiles": [
+        "m2",
+        "f1",
+        "c1",
+        "c2",
+        "m1",
+        "f2"
+      ],
+      "id": "horse-car-lines"
+    },
+    {
+      "text": "Over the bridges, unless one of them is swung for a boat, in which case you wait, or go round by the tunnel at LaSalle Street or Washington. You will get used to it. Every Chicagoan has lost a quarter of his life at a swung bridge.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "kbps": 96,
+      "profiles": [
+        "m2",
+        "f1",
+        "c1",
+        "c2",
+        "m1",
+        "f2"
+      ],
+      "id": "swung-bridge"
+    },
+    {
+      "text": "That they are tired. They worked all night and half the day on that fire and some of the hose was burnt. They have seventeen steam engines for a city this size. I wish they had thirty.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "kbps": 96,
+      "profiles": [
+        "m2",
+        "m1"
+      ],
+      "id": "tired-firemen"
+    },
+    {
+      "text": "No rain worth the name since the beginning of July. The wells are low, the grass is brown, and the wind has been blowing hot out of the southwest for a week. The leaves fell in September without turning.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "kbps": 96,
+      "profiles": [
+        "m2",
+        "m1"
+      ],
+      "id": "dry-summer"
+    },
+    {
+      "text": "With all of us children in the house, it is never quiet. We share a bed, share our boots, and fight about both. When one of us is in trouble, though, the rest stick together.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "kbps": 96,
+      "profiles": [
+        "c2",
+        "c1"
+      ],
+      "id": "shared-boots",
+      "retakes": {
+        "c2": 1
+      }
+    },
+    {
+      "text": "A war, a panic, or the Lord's own hand. I do not expect any of them before Christmas.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "kbps": 96,
+      "profiles": [
+        "m2",
+        "m1"
+      ],
+      "id": "before-christmas"
+    },
+    {
+      "text": "Boots to the knee and a plank to stand on. And never wear your good trousers on a Tuesday. Tuesday is when the teamsters come in.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "kbps": 96,
+      "profiles": [
+        "m1",
+        "m2",
+        "c2"
+      ],
+      "id": "teamsters-on-tuesday"
+    },
+    {
+      "text": "Drain it where? The whole town is about four feet above the lake on a good day. Rain comes and has nowhere to go. They talk about raising the streets, one day, when the town is rich. I say they had better raise the people first.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "kbps": 96,
+      "profiles": [
+        "m1",
+        "m2",
+        "c2"
+      ],
+      "id": "mud-and-drainage"
+    },
+    {
+      "text": "Only to an enemy. Take a schooner if you are going east. Take a horse if you are going west. Take the stage only if you have no friends and no money and want to lose both.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "kbps": 96,
+      "profiles": [
+        "m1",
+        "m2",
+        "c2"
+      ],
+      "id": "stage-or-boat"
+    },
+    {
+      "text": "The children keep me running from dawn to dark. There's always someone hungry, someone hurt, and someone hiding when there are chores. I wouldn't trade them for all the money on Michigan Avenue.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "kbps": 96,
+      "profiles": [
+        "f1"
+      ],
+      "id": "chores-and-children"
+    },
+    {
+      "text": "Everything's dear in Chicago. Rent most of all. But the wages are better than back home, so it comes out about even.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "kbps": 96,
+      "profiles": [
+        "f1",
+        "f2"
+      ],
+      "id": "rents-in-chicago"
+    },
+    {
+      "text": "I work with my back: freight, lumber, whatever the foreman points at. Twelve hours, and a dollar and a half when the work holds. In winter, when the lake closes, it doesn't always hold.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "kbps": 96,
+      "profiles": [
+        "m1",
+        "c2",
+        "m2"
+      ],
+      "id": "freight-and-lumber"
+    },
+    {
+      "text": "I follow the water. Schooners, tugs, the river and its bridges. From April to November I hardly see my own bed, and when the ice comes, we all come ashore and wait for spring.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "kbps": 96,
+      "profiles": [
+        "m1",
+        "m2"
+      ],
+      "id": "schooners-and-tugs"
+    },
+    {
+      "text": "I still live at home with my family. My mother is teaching me everything she knows, and she keeps a sharp eye on every young man who tips his hat to me.",
+      "delivery": "talk",
+      "emotion": "concentration",
+      "direction": "Conversational, thoughtful, American English",
+      "kbps": 96,
+      "profiles": [
+        "c1"
+      ],
+      "id": "mother-keeps-watch"
     }
   ]
 }

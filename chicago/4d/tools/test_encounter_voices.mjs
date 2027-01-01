@@ -48,11 +48,17 @@ function player(options = {}) {
 // Free chat borrows the same media element and spatial mix, including
 // across sentences. Reject a replaced audio context until the next turn.
 {
-  const { talk, actor, media, mix } = player();
+  let narration = true;
+  const { talk, actor, media, mix } = player({ busy: kind => narration && kind === 'tell' });
+  assert.equal(talk.replyOutput(actor, () => {}), null);
+  narration = false;
   let interrupted = 0;
   const first = talk.replyOutput(actor, () => { first.release(); interrupted++; });
   assert.equal(first.media, media);
   assert(first.place(1, true));
+  narration = true;
+  assert(!first.place(1));
+  narration = false;
   assert.equal(talk.replyOutput(actor, () => {}), null);
   talk.stop();
   assert.equal(interrupted, 1);

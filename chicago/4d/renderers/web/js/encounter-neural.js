@@ -147,7 +147,15 @@ function speechWorker() {
     for (const value of audio) peak = Math.max(peak, Math.abs(value));
     if (!Number.isFinite(peak) || peak < .001) return null;
     if (peak > .98) for (let i = 0; i < audio.length; i++) audio[i] *= .98 / peak;
-    return { blob: new RawAudio(audio, sampleRate).toBlob(), seconds };
+    // The model pads each piece with a few hundred milliseconds of quiet.
+    // Leave room for soft consonants and a breath between rendered sentences.
+    let first = 0, last = audio.length;
+    while (first < last && Math.abs(audio[first]) < .002) first++;
+    while (last > first && Math.abs(audio[last - 1]) < .002) last--;
+    if (last - first < sampleRate * .08) return null;
+    const voiced = audio.slice(Math.max(0, first - Math.round(.10 * sampleRate)),
+      Math.min(audio.length, last + Math.round(.17 * sampleRate)));
+    return { blob: new RawAudio(voiced, sampleRate).toBlob(), seconds: voiced.length / sampleRate };
   }
 
   self.onmessage = async ({ data }) => {
