@@ -1603,10 +1603,11 @@ export const RUFFLE = Object.freeze({ piece: /apron_strap_frills(_lod\d+)?$/, st
  *  shoulder in a corner; from the front that corner, and the frill built along it, met the sleeve head and stood out past
  *  the shoulder. Where the bodice faces up (`flat`, evened `even` passes along the strap) the band's outer edge is drawn in
  *  toward the neck by `narrow` of its width and laid back on the bodice at the height it stood, not where the strap crosses
- *  over a collar (`over`, `clear`). `lay` of its height over `gap` may also be taken off: round 14's pictures showed the
- *  strap laid that close opening a dark slit beside its frill, so none is. Every apron strap with frills goes through it,
- *  before its frill is built. */
-export const STRAP_LAY = Object.freeze({ gap: [0.004, 0.0045, 0.007, 0.009], flat: [0.15, 0.6], even: 12, over: /collar(_lod\d+)?$/, clear: [0.01, 0.03], narrow: 0.3, lay: 0 });
+ *  over a collar (`over`, `clear`), and `lay` of its height over `gap` is taken off there, so from the front it no longer
+ *  stands over her shoulder's line. (The dark slit beside the frill in round 14's second and third pictures was not the
+ *  laying: it was the strap's normals, summed over its welded corners; vertexNormals keeps them as drawn.) Every apron strap
+ *  with frills goes through it, before its frill is built. */
+export const STRAP_LAY = Object.freeze({ gap: [0.004, 0.0045, 0.007, 0.009], flat: [0.15, 0.6], even: 12, over: /collar(_lod\d+)?$/, clear: [0.01, 0.03], narrow: 0.3, lay: 1 });
 function layStrap(strap, under, lod, over = []) {
   const C = STRAP_LAY, S = surfaceOf(under), W = weldMeshes([strap]), G = W.G, gap = C.gap[Math.min(lod, 3)];
   // where the strap crosses over a collar (`over`) it is left as it lies: nothing drawn in within clear[0] of it, all beyond clear[1]
@@ -1627,7 +1628,7 @@ function layStrap(strap, under, lod, over = []) {
   }
   // the measure of the cloth facing up evened over the strap, so the strap comes down without a step
   for (let it = 0; it < C.even; it++) { const E = Float64Array.from(up); for (let g = 0; g < G; g++) { const nb = W.nb[g]; if (!nb.length) continue; let a = 0; for (const h of nb) a += E[h]; up[g] = 0.5 * E[g] + 0.5 * a / nb.length; } }
-  let n = 0, most = 0;
+  let n = 0, most = 0; const moved = new Uint8Array(G);
   // across the band over the top of the shoulder: its outer edge drawn in toward the neck by `narrow` of its width
   const P0 = Float64Array.from(W.P), shift = new Float64Array(G);
   if (C.narrow > 0) for (let g = 0; g < G; g++) {
@@ -1645,15 +1646,47 @@ function layStrap(strap, under, lod, over = []) {
       const s = Math.sign(P0[g * 3]), q = [P0[g * 3] - s * shift[g], P0[g * 3 + 1], P0[g * 3 + 2]], at = S.at(q); if (!at) continue;
       const m = at.n, h = S.hit([q[0] + m[0] * 0.04, q[1] + m[1] * 0.04, q[2] + m[2] * 0.04], [-m[0], -m[1], -m[2]], 0.08); if (!h) continue;
       const o = off[g] - d; for (let k = 0; k < 3; k++) W.P[g * 3 + k] = h[k] + m[k] * o;
-      n++; most = Math.max(most, d, shift[g]); continue;
+      n++; moved[g] = 1; most = Math.max(most, d, shift[g]); continue;
     }
     if (!(d > 1e-5)) continue;
     for (let k = 0; k < 3; k++) W.P[g * 3 + k] -= nrm[g * 3 + k] * d;
-    n++; most = Math.max(most, d);
+    n++; moved[g] = 1; most = Math.max(most, d);
   }
   if (!n) return null;
-  writeBack(W, graphNormals(W.P, W.tris, G));
+  writeBack(W, null);
+  vertexNormals(W, moved);
   return { points: n, most: +most.toFixed(4) };
+}
+
+/** Shading normals for the vertices of a welded mesh whose points moved (`moved`) and the ring round them, each from the faces
+ *  that share that very vertex, as they now lie; every other vertex keeps its drawn normal. A drawn apron strap is a thin band
+ *  with an edge of its own, drawn with hard corners (each corner three or four vertices, one a face); normals summed over
+ *  the welded point (graphNormals) rounded its edges, and round 14's pictures (runs 53159304875, 53167222967) drew a broken
+ *  dark line along the strap's edge beside its frill, front and three-quarter, where none was on dev. */
+function vertexNormals(W, moved) {
+  const ring = Uint8Array.from(moved);
+  for (let g = 0; g < W.G; g++) if (moved[g]) for (const h of W.nb[g]) ring[h] = 1;
+  for (const part of W.parts) {
+    const mesh = part.mesh, nrm = mesh.geometry.attributes.normal; if (!nrm) continue;
+    const idx = part.idx, P = W.P, acc = new Float64Array(nrm.count * 3);
+    for (let t = 0; t < idx.length; t += 3) {
+      const a = part.group[idx[t]], b = part.group[idx[t + 1]], c = part.group[idx[t + 2]];
+      if (!(ring[a] || ring[b] || ring[c])) continue;
+      const ux = P[b * 3] - P[a * 3], uy = P[b * 3 + 1] - P[a * 3 + 1], uz = P[b * 3 + 2] - P[a * 3 + 2], wx = P[c * 3] - P[a * 3], wy = P[c * 3 + 1] - P[a * 3 + 1], wz = P[c * 3 + 2] - P[a * 3 + 2];
+      const fx = uy * wz - uz * wy, fy = uz * wx - ux * wz, fz = ux * wy - uy * wx;
+      for (let k = 0; k < 3; k++) { const i = idx[t + k]; acc[i * 3] += fx; acc[i * 3 + 1] += fy; acc[i * 3 + 2] += fz; }
+    }
+    const back = new THREE.Matrix3().getNormalMatrix(mesh.bindMatrix.clone().invert()), v = new THREE.Vector3(), d = new THREE.Vector3();
+    for (let i = 0; i < nrm.count; i++) {
+      if (!ring[part.group[i]]) continue;
+      const l = Math.hypot(acc[i * 3], acc[i * 3 + 1], acc[i * 3 + 2]); if (!(l > 0)) continue;
+      v.set(acc[i * 3] / l, acc[i * 3 + 1] / l, acc[i * 3 + 2] / l).applyMatrix3(back).normalize();
+      // (the faces' winding as drawn: a vertex whose faces sum against its drawn normal keeps the drawn side)
+      if (v.dot(d.fromBufferAttribute(nrm, i)) < 0) v.negate();
+      nrm.setXYZ(i, v.x, v.y, v.z);
+    }
+    nrm.needsUpdate = true;
+  }
 }
 
 /** Even a gathered strip's skin weights along it (points base.., K + 1 columns of `cols` rows,

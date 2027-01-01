@@ -38,8 +38,9 @@ export const POSES = 4;
 /** The pit of the arm, for an adult (scaled by the shoulders' width): cloth from `from` below
  * the shoulder joint, fully by `full`, within `reach` of it and no further than `outer` out
  * from it on the arm's outer side, is tucked in by up to `tuck`. The pit and `rings` rings round it
- * take their shading normals from the posed cloth (poseNormals, T-4727). */
-export const PIT = Object.freeze({ from: 0.02, full: 0.06, reach: 0.12, outer: 0.07, tuck: 0.05, rings: 2 });
+ * take their shading normals from the posed cloth (poseNormals, T-4727), evened `soften` times over their neighbours (round 14's
+ * pictures still drew the pit as a dark pocket with a lit edge). */
+export const PIT = Object.freeze({ from: 0.02, full: 0.06, reach: 0.12, outer: 0.07, tuck: 0.05, rings: 2, soften: 3 });
 const ADULT_SHOULDERS_M = 0.4;
 /** The tuck let go (T-3553, the owner 2026-11-29: "armpits are still a problem", a man's coat and
  * a woman's dress pinched in front of the arm with the hands behind the back): a morph target
@@ -142,6 +143,18 @@ function poseNormals(W, region, poses, si, sw, THREE) {
   }
   const out = new Map(); for (const [g, o] of acc) { const l = Math.hypot(...o); if (!(l > 0)) continue; out.set(g, [o[0] / l, o[1] / l, o[2] / l]); }
   return out;
+}
+
+/** Normals (a map of point to unit normal) evened `passes` times over their neighbours, those outside the map held at `outer`'s. */
+function softened(W, N, passes, outer = () => null) {
+  const O = new Map();
+  for (const g of N.keys()) for (const h of W.nb[g]) if (!N.has(h) && !O.has(h)) O.set(h, outer(h));
+  for (let it = 0; it < passes; it++) {
+    const T = new Map();
+    for (const [g, n] of N) { let x = n[0], y = n[1], z = n[2]; for (const h of W.nb[g]) { const m = N.get(h) ?? O.get(h); if (m) { x += m[0]; y += m[1]; z += m[2]; } } const l = Math.hypot(x, y, z); T.set(g, l > 0 ? [x / l, y / l, z / l] : n); }
+    for (const [g, n] of T) N.set(g, n);
+  }
+  return N;
 }
 
 /** T-3553 round 13 (HEEL): the shoe under the hem of trousers cut to a pattern (human-pattern.js,
@@ -589,14 +602,14 @@ export function* tuckPitsSteps(root, clips = [], THREE = null) {
     else if (sleeves.get(mesh) && layerRank(mesh) === outerSleeve) { const main = largestPiece(W); easeSleeveSeam(W, moved.filter((g) => main[g]), poses, si, sw, scale, THREE); }
     // write the moved points back, with normals from the cloth round them
     const pos = mesh.geometry.attributes.position, nrm = mesh.geometry.attributes.normal;
-    const Binv = mesh.bindMatrix.clone().invert(), nBack = new THREE.Matrix3().getNormalMatrix(Binv);
+    const Binv = mesh.bindMatrix.clone().invert(), nBack = new THREE.Matrix3().getNormalMatrix(Binv); const nFwd = new THREE.Matrix3().getNormalMatrix(mesh.bindMatrix);
     const clampN = pos.normalized ? (x) => Math.max(-1, Math.min(1, x)) : (x) => x;
     const N = kit.graphNormals(W.P, W.tris, G);
     // At the near levels the tuck can be let go again (a morph target that carries each point
     // back where it was drawn, PIT_OPEN): human-actions.js lets it go while the hands are held
     // behind the back, where the arm goes back and the tucked cloth caved in in front of it.
     const lod = +((/_lod(\d+)$/.exec(mesh.name) ?? [0, 0])[1]), open = lod <= PIT_OPEN.lods ? new Float32Array(pos.count * 3) : null;
-    const PN = PIT.rings > 0 ? (() => { let r = new Set(moved); for (let ring = 0; ring < PIT.rings; ring++) { const r2 = new Set(r); for (const g of r) for (const h of W.nb[g]) r2.add(h); r = r2; } return { region: r, n: poseNormals(W, r, poses, si, sw, THREE) }; })() : null;
+    const PN = PIT.rings > 0 ? (() => { let r = new Set(moved); for (let ring = 0; ring < PIT.rings; ring++) { const r2 = new Set(r); for (const g of r) for (const h of W.nb[g]) r2.add(h); r = r2; } return { region: r, n: softened(W, poseNormals(W, r, poses, si, sw, THREE), PIT.soften, (g) => { if (!nrm) return null; v.fromBufferAttribute(nrm, W.members[g][0][1]).applyMatrix3(nFwd).normalize(); return [v.x, v.y, v.z]; }) }; })() : null;
     if (PN && nrm) for (const [g, n] of PN.n) for (const [, i] of W.members[g]) { v.set(n[0], n[1], n[2]).applyMatrix3(nBack).normalize(); nrm.setXYZ(i, v.x, v.y, v.z); }
     for (const g of moved) for (const [, i] of W.members[g]) {
       if (open) { open[i * 3] = pos.getX(i); open[i * 3 + 1] = pos.getY(i); open[i * 3 + 2] = pos.getZ(i); }
