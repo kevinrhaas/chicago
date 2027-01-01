@@ -5791,6 +5791,7 @@ async function boot() {
       get plan() { return plan; },
       get named() { return stage && plan ? stage.named : []; },
       pick: (ray) => (stage && plan ? stage.pick(ray) : null),
+      hasGame: (id, date) => id === doc.structure && doc.games.some(g => g.date === date),
       meet: (hit, v) => !!(stage && plan && stage.meet(hit, v)),
       /** city-audio.js's `ball`: the bat, the catches, the umpire's calls and the crowd's cheers of the last
        *  moments, each once by id ({ id, kind, x, y, z, work, d, ageMs }), as trains-1871.js `heard`. */
@@ -10914,6 +10915,26 @@ async function boot() {
   /** Placed in town at all, loaded or not yet (a driver's round is known before its model),
    *  or at home in it (T-3573). */
   const placedInTown = (id) => !!(personInTown(id) || api.townTransport?.driverAnchorForPerson?.(id) || atHome(id) || api.vessels?.placeOf?.(id));
+  // Use the same calendar, season and held afternoon as the free-roam clock.
+  // Recheck at activation because the card can outlive a change of roam.
+  function canWatchGame(id, date) {
+    return YEAR === '1871' && timeNavMode() === 'town' && !!timeNavCtx.viewingDate
+      && !rideViewNow() && !api.trainRide?.active && !crossings.riding
+      && !!api.ballGame?.hasGame(id, date);
+  }
+  function watchGame(id, date) {
+    if (!canWatchGame(id, date)) return false;
+    if (!spawnAtDestination({ kind: 'anchor', id: 'start_ball_grounds' })) return false;
+    if (follow.active) follow.stop('input');
+    if (nearbyMenu?.active) nearbyMenu.close();
+    timeNavCtx.viewingDate.set(date);
+    town.named('afternoon');
+    if (handInspect) releaseInspect();
+    if (navigatorUi?.app === 'inspect') navigatorUi.closeApp?.();
+    gateFrame.invalidate();
+    return true;
+  }
+
   /** Walk alongside them (follow.js): at once when they are near, else Find them first. */
   function followPerson(id) {
     if (!placedInTown(id)) { hud.say('Not in town now'); return false; }
@@ -12815,6 +12836,7 @@ async function boot() {
         // tools/compile_summaries.py), the pictures (the card's own file), a building's record,
         // and the card itself, on a tab, as the full record until the Inspect tabs (T-2639).
         inspectSummaries: () => Promise.all([ensureInspect(), ensureReaderText().catch(() => null)]).then(([doc]) => doc),
+        canWatchGame, watchGame,
         pictures: () => ensurePictures(),
         // The Guide searches one scene at a time unless the visitor requests all years.
         // A foreign catalogue must never replace the active scene’s Inspect pictures.

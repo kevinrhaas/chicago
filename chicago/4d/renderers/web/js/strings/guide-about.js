@@ -26,6 +26,8 @@ export default register('guide-about', {
   "visit.plan.pier": "Go to the pier",
   "visit.plan.fireworks": "Watch the fireworks over the lake from {times}.",
   "visit.plan.dark": "No fireworks are scheduled tonight.",
+  "visit.game": "{date} · Watch Chicago play {team} at 4 PM",
+  "visit.gameTime": "4 PM",
   "visit.plan.clock": "Open the clock",
   "visit.plan.before": "Before the fire",
   "visit.plan.fire": "Follow the fire",

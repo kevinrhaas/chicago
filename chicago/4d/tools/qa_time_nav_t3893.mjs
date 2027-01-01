@@ -95,6 +95,31 @@ try {
     await page.locator('#time-nav .tn-player .tn-play').focus();
     if (await picker.inputValue() !== '1871-09-30' || await page.inputValue('#s-view-day') !== '1871-09-30')
       fail.push('a date outside the scene year should leave the last valid day in place');
+
+    // T-4890. From another part of town, watch the Fourth of July game with one tap.
+    await page.click('#time-nav .tn-name[data-name="morning"]');
+    await page.click('#time-nav .tn-player .tn-play');
+    if (!(await reading()).town.rate) fail.push('the clock must be running before choosing a game');
+    await page.evaluate(async () => {
+      const a = window.__chicago4d;
+      await a.timeNav.close({ focus: false });
+      a.walker.teleport({ local_e: 586, local_n: -399, yaw_deg: 316.7, pitch_deg: 8.5 }); // Court House
+      a.openBuilding('white_stockings_ball_grounds_1871');
+    });
+    const gameLink = page.locator('button[data-game-date="1871-07-04"]');
+    await gameLink.waitFor({ state: 'visible', timeout: 60000 });
+    if (await page.locator('button[data-game-date]').count() !== 16) fail.push('expected all 16 game dates');
+    if (desktop) await gameLink.press('Enter');
+    else await gameLink.tap();
+    await page.waitForFunction(() => {
+      const a = window.__chicago4d, game = a.ballGame?.snapshot().plan;
+      return game?.id === 'ball:1871-07-04' && game.visitors === 'Rockford Forest Citys'
+        && Math.hypot(a.walker.state.e - 1195, a.walker.state.n + 372) < 8
+        && a.timeNav.town.minute === 960 && !a.timeNav.town.rate && a.navigator.app !== 'inspect';
+    }, null, { timeout: 60000 });
+    if (await page.inputValue('#s-view-day') !== '1871-07-04' || await page.inputValue('#s-season') !== 'summer')
+      fail.push('the game link should set the July date and summer');
+    await page.evaluate(() => window.__chicago4d.timeNav.open({ focus: false }));
   }
   // QA_SKIP_TOWN: straight on to the jaunt and the fire (a slow software renderer).
   if (!process.env.QA_SKIP_TOWN) {
