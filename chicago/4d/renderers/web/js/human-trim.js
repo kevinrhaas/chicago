@@ -1602,11 +1602,18 @@ export const RUFFLE = Object.freeze({ piece: /apron_strap_frills(_lod\d+)?$/, st
 /** Lay an apron strap onto the bodice where it passes over the shoulder (T-4728). The strap is cut as a flat band and stands
  *  9-10 mm proud of a sloping shoulder once the layers are settled, so its outer edge and the frill that follows it show as a
  *  corner past the shoulder from the front. Each point is drawn in along the bodice's normal to `gap` off it, weighted by how
- *  much the bodice faces up there (`flat`, evened `even` passes along the strap so the chest part is left as it was). Only
- *  ever moves a point inward. Every apron strap with frills goes through it, before its frill is built. */
-export const STRAP_LAY = Object.freeze({ gap: [0.004, 0.0045, 0.007, 0.009], flat: [0.15, 0.6], even: 12 });
-function layStrap(strap, under, lod) {
+ *  much the bodice faces up there (`flat`, evened `even` passes along the strap so the chest part is left as it was), and
+ *  not where the strap crosses over a collar (`over`, `clear`), which would come through it as she moves. Only ever moves a point inward. Every apron strap with frills goes through it, before its frill is built. */
+export const STRAP_LAY = Object.freeze({ gap: [0.004, 0.0045, 0.007, 0.009], flat: [0.15, 0.6], even: 12, over: /collar(_lod\d+)?$/, clear: [0.01, 0.03] });
+function layStrap(strap, under, lod, over = []) {
   const C = STRAP_LAY, S = surfaceOf(under), W = weldMeshes([strap]), G = W.G, gap = C.gap[Math.min(lod, 3)];
+  // where the strap crosses over a collar (`over`) it is left as it lies: nothing drawn in within clear[0] of it, all beyond clear[1]
+  const O = over.map((m) => weldMeshes([m]).P), free = new Float64Array(G).fill(1);
+  for (const P of O) for (let g = 0; g < G; g++) {
+    const x = W.P[g * 3], y = W.P[g * 3 + 1], z = W.P[g * 3 + 2]; let best = Infinity;
+    for (let j = 0; j < P.length; j += 3) { const dx = P[j] - x; if (dx * dx > best) continue; const d = dx * dx + (P[j + 1] - y) ** 2 + (P[j + 2] - z) ** 2; if (d < best) best = d; }
+    free[g] = Math.min(free[g], smooth01((Math.sqrt(best) - C.clear[0]) / (C.clear[1] - C.clear[0])));
+  }
   const up = new Float64Array(G), off = new Float64Array(G), nrm = new Float64Array(G * 3);
   for (let g = 0; g < G; g++) {
     const p = [W.P[g * 3], W.P[g * 3 + 1], W.P[g * 3 + 2]], at = S.at(p); if (!at) { off[g] = NaN; continue; }
@@ -1621,7 +1628,7 @@ function layStrap(strap, under, lod) {
   let n = 0, most = 0;
   for (let g = 0; g < G; g++) {
     if (!Number.isFinite(off[g]) || !(off[g] > gap)) continue;
-    const d = up[g] * (off[g] - gap); if (!(d > 1e-5)) continue;
+    const d = up[g] * free[g] * (off[g] - gap); if (!(d > 1e-5)) continue;
     for (let k = 0; k < 3; k++) W.P[g * 3 + k] -= nrm[g * 3 + k] * d;
     n++; most = Math.max(most, d);
   }
@@ -2233,7 +2240,7 @@ export function* refineTrimsSteps(root) {
     yield;
     const r = buildSeams(coat, body); if (r) (report.seamed ??= []).push({ mesh: coat.name, ...r });
   }
-  for (const r of ruffles) { yield; const k = layStrap(r.strap, r.under, r.lod); if (k) (report.strapLaid ??= []).push({ mesh: r.strap.name, ...k }); }
+  for (const r of ruffles) { yield; const k = layStrap(r.strap, r.under, r.lod, skinned.filter((m) => STRAP_LAY.over.test(m.name) && (/_lod(\d+)$/.exec(m.name) ?? [0, 0])[1] == r.lod)); if (k) (report.strapLaid ??= []).push({ mesh: r.strap.name, ...k }); }
   for (const r of ruffles) { yield; const k = buildRuffles(r.frills, r.strap, r.under, r.lod, r.yc, r.cleared); if (k) (report.ruffled ??= []).push({ mesh: r.frills.name, ...k }); }
   // Pressed pieces bound to the coat under them, every level.
   for (const pr of PRESSED) for (const piece of skinned.filter((m) => pr.piece.test(m.name) && !tailor.some((t) => t.lapels === m))) {

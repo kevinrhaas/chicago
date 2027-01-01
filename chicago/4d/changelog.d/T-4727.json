@@ -1,0 +1,8 @@
+{
+  "title": "Coat armpits and apron straps sit smoother on people",
+  "kind": "fix",
+  "items": [
+    "The front of a coat's armhole no longer shows a light nick as people walk and turn.",
+    "An apron strap lies on the shoulder instead of standing out past it from the front."
+  ]
+}

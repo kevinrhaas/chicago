@@ -37,10 +37,9 @@ import { shapedAsWorn, patternCut } from './human-pattern.js';
 export const POSES = 4;
 /** The pit of the arm, for an adult (scaled by the shoulders' width): cloth from `from` below
  * the shoulder joint, fully by `full`, within `reach` of it and no further than `outer` out
- * from it on the arm's outer side, is tucked in by up to `tuck`. The tuck is evened `even` passes
- * along the cloth so a sharp step in it can't fold the cloth into a fin (T-4727), and the pit and
- * `rings` rings round it take their shading normals from the posed cloth (poseNormals). */
-export const PIT = Object.freeze({ from: 0.02, full: 0.06, reach: 0.12, outer: 0.07, tuck: 0.05, even: 6, rings: 2 });
+ * from it on the arm's outer side, is tucked in by up to `tuck`. The pit and `rings` rings round it
+ * take their shading normals from the posed cloth (poseNormals, T-4727). */
+export const PIT = Object.freeze({ from: 0.02, full: 0.06, reach: 0.12, outer: 0.07, tuck: 0.05, rings: 2 });
 const ADULT_SHOULDERS_M = 0.4;
 /** The tuck let go (T-3553, the owner 2026-11-29: "armpits are still a problem", a man's coat and
  * a woman's dress pinched in front of the arm with the hands behind the back): a morph target
@@ -550,7 +549,6 @@ export function* tuckPitsSteps(root, clips = [], THREE = null) {
     const W = kit.weldMeshes([mesh]), G = W.G, moved = [];
     let max = 0;
     yield;
-    const K = new Float64Array(G), MS = new Array(G), Q = new Float64Array(G * 3), SIDE = new Array(G).fill(null);
     for (let g = 0; g < G; g++) {
       if ((g & 2047) === 2047) yield;
       const i = W.members[g][0][1];
@@ -578,15 +576,6 @@ export function* tuckPitsSteps(root, clips = [], THREE = null) {
         * (1 - smooth((far - PIT.reach * scale) / (0.04 * scale)))
         * smooth((inn + PIT.outer * scale) / (PIT.outer * scale));
       if (!(k > 1e-3)) continue;
-      K[g] = k; MS[g] = M; Q[g * 3] = qx; Q[g * 3 + 1] = qy; Q[g * 3 + 2] = qz; SIDE[g] = side;
-    }
-    for (let it = 0; it < PIT.even; it++) {
-      const E = Float64Array.from(K);
-      for (let g = 0; g < G; g++) { if (!MS[g]) continue; const nb = W.nb[g]; if (!nb.length) continue; let a = 0; for (const h of nb) a += E[h]; K[g] = 0.5 * E[g] + 0.5 * a / nb.length; }
-    }
-    for (let g = 0; g < G; g++) {
-      const k = K[g], M = MS[g]; if (!M || !(k > 1e-3)) continue;
-      const n = inward[SIDE[g]], qx = Q[g * 3], qy = Q[g * 3 + 1], qz = Q[g * 3 + 2];
       const d = tuck * scale * k;
       m3.set(M[0], M[3], M[6], M[1], M[4], M[7], M[2], M[5], M[8]).invert();
       v.set(qx + n[0] * d - M[9], qy + n[1] * d - M[10], qz + n[2] * d - M[11]).applyMatrix3(m3);

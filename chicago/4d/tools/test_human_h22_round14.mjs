@@ -7,7 +7,7 @@
  *    (the coat's points weighted part to the arm and part to the chest, within 13 cm of the shoulder
  *    joint and below it) the cloth folded over itself (an edge whose two posed faces turn more than
  *    a right angle) and its shading normal off its own posed surface (p95), over the idle and walk
- *    clips and the arms swung, on every sleeved coat we have (human-pits.js PIT.even, PIT.rings and
+ *    clips and the arms swung, on every sleeved coat we have (human-pits.js PIT.rings, poseNormals and
  *    the ease of the outer sleeve);
  *  - Mary Reynolds' apron strap and its frill standing out past her shoulder (mary-apron-bib-front,
  *    -three-quarter): how far the strap stands off her bodice where it goes over the top of the
@@ -171,9 +171,10 @@ const boneAt = (scene, name) => { let b = null; scene.traverse((o) => { if (o.is
 // The pit of each arm, LOD0 and LOD1, every coat, worst pose: edges folded past a right angle, and
 // the shading normal's p95 off the posed surface (degrees). Before (dev 51c1561862, --js): John 31
 // and 24 folds, shading p95 174.5 and 170.6 (the tucked cloth's normals turned through the armhole);
-// the coachman 18 and 20, Peck 22 and 22, the private 14 and 18, all 168-175 degrees. After: 8-17 folds, 15-25 degrees.
-const PIT = Object.freeze({ folds: 18, shadeP95: 30 });
-const STRAP = Object.freeze({ p50: [5, 7], p90: [8, 9.5] }); // mm the strap stands off the bodice over the shoulder, LOD0 and LOD1 (before 10.1/10.8 and 8.9/12.4; after 3.6/6.2 and 5.7/8.2)
+// the coachman 18 and 20, Peck 22 and 22, the private 14 and 18, all 168-175 degrees. After: 7-19 folds (each
+// no more than before), 13-22 degrees.
+const PIT = Object.freeze({ folds: 20, shadeP95: 25 });
+const STRAP = Object.freeze({ p50: [6.5, 7], p90: [8, 9.5] }); // mm the strap stands off the bodice over the shoulder, LOD0 and LOD1 (before 10.1/10.8 and 8.9/12.4; after 6.2/7.3 and 6.4/8.6: left as it lies where it crosses the collar)
 // The frill: how far out it reaches from the middle (mm; before 166.3 and 167.3: no further out than that), and
 // round 13's bound on its outer edge off the bodice. (Round 13's reach past the strap grows by what the strap was laid in.)
 const FRILL = Object.freeze({ out: [167, 168], edge: [4, 4.5] });
