@@ -12,6 +12,12 @@ home=${ENCOUNTER_HOME:-${XDG_CACHE_HOME:-$HOME/.cache}/chicago-4d/encounters}
 python=${PYTHON:-python3.12}
 
 fail() { echo "$*" >&2; exit 1; }
+prepare=yes
+if [[ $# == 1 && $1 == --no-library ]]; then
+    prepare=no
+elif [[ $# != 0 ]]; then
+    fail 'Usage: bash tools/setup_encounter_voice.sh [--no-library]'
+fi
 case "$(uname -s)-$(uname -m)" in
     Darwin-arm64)
         target=macos-arm64
@@ -88,9 +94,16 @@ if not wav.startswith(b'RIFF') or len(wav) < 4096:
 print(f'Piper ready, {audio.num_speakers} speakers at {audio.sample_rate} Hz.')
 PY
 
+server=("$py" -B "$tools/encounter_server.py" --voice "$voice")
+if [[ -f "$tools/cast.json" ]]; then server+=(--cast "$tools/cast.json"); fi
+if [[ "$prepare" == yes ]]; then
+    server+=(--library "$home/reviewed-speech.bank")
+    echo 'Preparing local voices. Only the reviewed lines are saved. Later runs reuse unchanged audio.'
+    "${server[@]}" --prepare
+fi
+
 echo 'In one terminal, start the local language model and wait for it to load.'
 printf '%q ' "$runner" -m "$model" -c 2048 -t 2 --poll 0 --poll-batch 0 -np 1 --host 127.0.0.1 --port 8311 --reasoning off --no-webui --log-disable
 printf '\n\nIn another terminal, start the lab.\n'
-printf '%q ' "$py" -B "$tools/encounter_server.py" --voice "$voice"
-if [[ -f "$tools/cast.json" ]]; then printf '%q ' --cast "$tools/cast.json"; fi
+printf '%q ' "${server[@]}"
 printf '\n\nOpen http://127.0.0.1:8312/ on this machine. Use Ctrl-C in both terminals when finished.\n'

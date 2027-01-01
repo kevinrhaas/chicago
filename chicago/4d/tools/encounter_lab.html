@@ -50,7 +50,9 @@ details ul{margin:8px 0 0;padding-left:16px;color:#d4e6de}
 .playing:before{animation:beat .65s ease-in-out alternate infinite}
 @keyframes beat{to{transform:scaleY(.45)}}
 @media(prefers-reduced-motion:reduce){.playing:before{animation:none}}
-#clear{border:0;background:transparent;text-decoration:underline;text-underline-offset:3px;color:var(--muted);padding:4px 1px;white-space:nowrap;font-size:13px}
+.status{flex-wrap:wrap;column-gap:12px;row-gap:0}
+#status{margin-right:auto}
+#clear,#replay{border:0;background:transparent;text-decoration:underline;text-underline-offset:3px;color:var(--muted);padding:4px 1px;white-space:nowrap;font-size:13px}
 #history{border-block:1px solid var(--line);height:clamp(210px,30vh,345px);overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;margin:7px 0 15px;flex:auto}
 #empty{display:flex;flex-direction:column;justify-content:center;min-height:100%;padding:18px 0}
 #empty strong{font:normal 28px/1.2 var(--serif);letter-spacing:-.015em}
@@ -61,6 +63,7 @@ article p{margin:6px 0}
 .reply{font:normal 23px/1.35 var(--serif)}
 .note{font-size:12px;color:var(--muted)}
 .speaker{color:var(--teal)}
+#suggestions button.more{color:var(--paper);background:var(--teal)}
 #suggestions{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 #suggestions button{font-size:13px;padding:6px 11px;border-radius:18px;color:var(--teal);min-height:34px}
 form{display:flex;gap:8px}
@@ -137,7 +140,7 @@ footer b{color:var(--ink)}
       </details>
     </aside>
     <section aria-label="Conversation" class="right">
-      <div class="status"><span id="status" role="status">Loading…</span><button id="clear" disabled>Clear chat</button></div>
+      <div class="status"><span id="status" role="status">Loading…</span><button id="replay" hidden>Hear again</button><button id="clear" disabled>Clear chat</button></div>
       <div id="history" role="log" aria-label="Replies" aria-live="polite">
         <div id="empty"><strong>Choose a question or type your own.</strong><p>These synthetic voices draw on a few reviewed topics for each person and date.</p></div>
       </div>
@@ -167,7 +170,7 @@ footer b{color:var(--ink)}
       </dl>
     </section>
   </div>
-  <footer><b>Synthetic voices and dramatized dialogue.</b> These are interpretations, never original recordings. The pilot can misunderstand a question. It remembers the last topic for each speaker in this tab. Questions go to the local server. Times show server processing, excluding playback.</footer>
+  <footer><b>Synthetic voices and dramatized dialogue.</b> These are interpretations, never original recordings. The pilot can misunderstand a question. Switching speakers or clearing the chat resets the last topic. Questions go to the local server. Times show server processing, excluding playback.</footer>
 </main>
 <script type="module">
 import { playTurn } from '/lab/js/conversation-stream.js';
@@ -176,11 +179,12 @@ const byId = id => document.getElementById(id);
 const person = byId('person'), question = byId('question'), history = byId('history');
 const sound = byId('audio'), status = byId('status'), suggestions = byId('suggestions');
 const empty = byId('empty');
-const previous = new Map();
+const replay = byId('replay');
+const heard = new Set();
+let previous = '', last;
 const ms = n => Number.isFinite(n) ? Math.round(n).toLocaleString('en-US') + ' ms' : '—';
 let cast = [], ctx, active;
 const speaker = () => cast[Number(person.value)];
-const key = p => JSON.stringify([p.scene, p.id, p.date]);
 const title = value => value.charAt(0).toUpperCase() + value.slice(1);
 function node(tag, cls, text) {
   const el = document.createElement(tag);
@@ -197,7 +201,7 @@ function busy(turn) {
   byId('stop').hidden = !turn;
   byId('send').hidden = !!turn;
   byId('send').disabled = !!turn;
-  for (const el of [sound, byId('delivery'), byId('emotion'), ...suggestions.children]) el.disabled = !!turn;
+  for (const el of [replay, sound, byId('delivery'), byId('emotion'), ...suggestions.children]) el.disabled = !!turn;
   history.setAttribute('aria-busy', String(!!turn));
 }
 function clocks() {
@@ -211,6 +215,11 @@ function stop() {
 }
 function reset() {
   stop();
+  previous = '';
+  heard.clear();
+  last = null;
+  replay.hidden = true;
+  suggestions.querySelector('.more')?.remove();
   history.replaceChildren(empty);
   question.value = '';
   clocks();
@@ -234,21 +243,26 @@ function selectSpeaker() {
   byId('clear').disabled = question.disabled = false;
   busy(null);
 }
-async function ask(input) {
+async function ask(input, repeat = null) {
   const q = input.trim(), p = speaker();
   if (!p || !q || active) return;
+  const context = repeat ? repeat.context : previous;
   const turn = new AbortController();
   busy(turn);
   clocks();
   message('Thinking…','playing');
-  question.value = '';
   empty.remove();
-  const entry = document.createElement('article');
-  entry.append(node('p','prompt','You · ' + q));
-  history.append(entry);
+  const entry = repeat ? repeat.entry : document.createElement('article');
+  if (!repeat) {
+    question.value = '';
+    entry.append(node('p','prompt','You · ' + q));
+    history.append(entry);
+    last = null;
+    replay.hidden = true;
+  }
   if (history.childElementCount > 18) history.firstElementChild.remove();
   history.scrollTop = history.scrollHeight;
-  let output = null, spoke = false, line = false;
+  let output = null, spoke = false, line = false, note;
   try {
     if (sound.checked) {
       try {
@@ -260,16 +274,27 @@ async function ask(input) {
     if (turn.signal.aborted) return;
     if (!output) byId('audio-time').textContent = 'Text only';
     await playTurn({
-      scene:p.scene, id:p.id, date:p.date, question:q, previous:previous.get(key(p)) ?? '',
+      scene:p.scene, id:p.id, date:p.date, question:q, previous:context,
       delivery:byId('delivery').value, emotion:byId('emotion').value, output, signal:turn.signal,
       onLine(packet) {
         if (active !== turn) return;
         line = true;
         const fact = p.facts.find(f => f.topic === packet.topic);
-        if (fact) previous.set(key(p),packet.topic);
+        previous = fact ? packet.topic : '';
+        last = {q, context, entry};
+        replay.hidden = false;
+        suggestions.querySelector('.more')?.remove();
+        for (const topic of packet.topics ?? [packet.topic]) heard.add(topic);
+        if (packet.continuation && !heard.has(packet.continuation)) {
+          const more = node('button', 'more', 'Tell me more');
+          more.disabled = true;
+          more.onclick = () => ask('Tell me more');
+          suggestions.prepend(more);
+        }
+        if (repeat) entry.replaceChildren(entry.firstElementChild);
         const label = fact ? title(fact.grade) + ' detail · ' + packet.basis + ' reply' : packet.basis;
-        entry.append(node('span','speaker small',p.name), node('p','reply',packet.text),
-          node('p','note',[label,packet.delivery,packet.emotion].filter(Boolean).join(' · ')));
+        note = node('p','note',[label,packet.delivery,packet.emotion].filter(Boolean).join(' · '));
+        entry.append(node('span','speaker small',p.name), node('p','reply',packet.text), note);
         byId('line-time').textContent = ms(packet.ms);
         history.scrollTop = history.scrollHeight;
         if (output) message('Preparing voice…','playing');
@@ -281,7 +306,10 @@ async function ask(input) {
         message('Speaking…','playing');
       },
       onDone(packet) {
-        if (active === turn) byId('total-time').textContent = ms(packet.ms);
+        if (active !== turn) return;
+        byId('total-time').textContent = ms(packet.ms);
+        if (output && note) note.append(packet.prepared ? ' · Voice library' : ' · Local synthesis');
+        history.scrollTop = history.scrollHeight;
       },
     });
     if (active === turn) message(spoke ? 'Finished' : 'Text only');
@@ -295,7 +323,12 @@ async function ask(input) {
 }
 document.querySelector('form').onsubmit = e => { e.preventDefault(); ask(question.value); };
 byId('stop').onclick = stop;
-byId('clear').onclick = () => { previous.delete(key(speaker())); reset(); question.focus(); };
+replay.onclick = () => {
+  if (!last || active) return;
+  sound.checked = true;
+  ask(last.q, last);
+};
+byId('clear').onclick = () => { reset(); question.focus(); };
 person.onchange = selectSpeaker;
 document.addEventListener('keydown', e => { if (e.key === 'Escape') stop(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });

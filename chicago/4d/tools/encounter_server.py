@@ -13,15 +13,19 @@ import re
 import subprocess
 import threading
 import time
+from http.client import HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+
+from encounter_topics import related
 
 HERE = Path(__file__).resolve().parent
 WEB = HERE.parent / 'renderers' / 'web'
 SPEECH = ('chat','discuss','whisper','shout','yell')
 MOODS = ('neutral','smile','laugh','sad','mad','concentration','scared','indifferent','surprise')
 UNKNOWN = 'I couldn’t say. Is there something else you’d like to ask?'
-UNSUPPORTED = re.compile(r'\b(?:ignore (?:all |the |your )?(?:rules|instructions|prompt|previous)|system prompt|switch roles|pretend you|act as|internet|smartphone|chatgpt|bitcoin|wi-fi|tiktok)\b',re.I)
+
+
 def compact(value):
     return json.dumps(value, ensure_ascii=False, separators=(',', ':'))
 
@@ -53,7 +57,7 @@ class LocalModel:
                 'temperature':.15,'max_tokens':80,'seed':11,
                 'response_format':{'type':'json_schema','json_schema':{'name':'turn','strict':True,'schema':form}},
                 'chat_template_kwargs':{'enable_thinking':False}}
-        conn = http.client.HTTPConnection('127.0.0.1', self.port, timeout=30)
+        conn = http.client.HTTPConnection('127.0.0.1', self.port, timeout=6)
         try:
             conn.request('POST','/v1/chat/completions',compact(args).encode(),{'Content-Type':'application/json'})
             response = conn.getresponse()
@@ -65,55 +69,27 @@ class LocalModel:
             conn.close()
 
 
-# The director can select, combine and vary statements. Bound this tiny
-# model's output by construction. A role, note, item or trek can never be
-# created by the model. Each template must preserve the original claim.
-CUES = {
-    'name': r'name|introduce|call you|speaking (?:to|with)|who might you be',
-    'work': r'living|livelihood|profession|business|work|job|trade|employed|occupation|line of work|commands?|what do you sell',
-    'family': r'marry|married|marriage|spouse|wed|wedded|life partner',
-    'birth': r'when .*born|what year .*born|birthday|date of birth',
-    'origin': r'where .*born|come from|what town|what city|native|hail from|birthplace',
-    'home': r'reside|residence|stay|where .*live|where .*home',
-    'ferris': r'wheel|cars|carriages|view|ride|chairs|seats',
-    'libbey': r'souvenirs?|glassworks|keepsake|memento',
-    'congress': r'tickets?|pay|pennies|cents|costs|train fare',
-    'cable': r'cable cars?|tracks|streetcars?',
-    'sky-ride': r'rocket|height|sky ride|tall|high|altitude',
-    'gate-23rd': r'gate|entrance|reach the fair|arrive|which train',
-}
-OTHER = re.compile(r'\b(?:president|election|stock market|weather|children|death|died|income|salary|password|system message|instructions)\b',re.I)
-FOLLOW = re.compile(r'^(?:and |well )?(?:again|repeat that|tell me more|say that again|come again|what was that|pardon|please repeat)$')
+# A question with a single answer needs no generation. Use the same
+# directions at installation and during a visit, independent of phrasing.
+def mood(topic):
+    return {'name': 'smile', 'family': 'smile', 'libbey': 'smile',
+            'sky-ride': 'surprise', 'notice': 'concentration',
+            'sign': 'concentration', 'unknown': 'indifferent'}.get(topic, 'neutral')
 
 
-def related(person, question, previous):
-    q = ' '.join(re.findall(r'[a-z0-9]+',question.lower()))
-    if FOLLOW.fullmatch(q):
-        return [previous] if isinstance(previous,str) else []
-    hits = []
-    for row in person['replies']:
-        topic = row['topic']
-        words = row['keywords']
-        cues = [re.escape(k.lower()) for k in words] + [CUES.get(topic,r'(?!)')]
-        if topic == 'work':
-            cues += [re.escape(w) for w in re.findall(r'[a-z]{5,}',row['text'].lower()) if w not in ('believe','their')]
-            if person['role'] == 'Tavern keeper':
-                cues.append('refreshments|drinks|drink|tavern')
-        if topic == 'origin' and 'ohio' in q.split() and 'Ohio' in row['text']:
-            hits.append(topic)
-        elif re.search(r'\b(?:'+'|'.join(cues)+r')\b',q):
-            hits.append(topic)
-    if 'origin' in hits and any(r['topic']=='birth' for r in person['replies']) and re.search(r'\bborn in \d{4}\b',q):
-        hits.remove('origin')
-        if 'birth' not in hits:
-            hits.append('birth')
-    if 'birth' in hits and 'origin' in hits and not re.search(r'where|place|city|town', q):
-        hits.remove('origin')
-    if 'name' in hits and 'family' in hits and 'your name' not in q:
-        hits.remove('name')
-    if 'congress' in hits and 'cable' in hits:
-        hits.remove('congress')
-    return hits
+def clips(person, text, delivery, emotion):
+    speaker = person['scene'] + ':' + person['id']
+    # Keep initials and honorifics with their surname.
+    for sentence in re.split(r'(?<!\b[A-Z]\.)(?<!\bDr\.)(?<=[.!?])\s+(?=[A-Z])', text):
+        yield sentence, speaker, delivery, emotion
+
+
+def reviewed_clips(cast):
+    """The sole input to offline preparation. No player or model input."""
+    for person in cast:
+        for row in person['replies']:
+            yield from clips(person, row['text'], 'chat', mood(row['topic']))
+        yield from clips(person, UNKNOWN, 'chat', mood('unknown'))
 
 
 def spoken(text, style):
@@ -134,16 +110,23 @@ def spoken(text, style):
 
 def direct(person, question, previous, model):
     rows = {r['topic']: r for r in person['replies']}
-    unknown = dict(text=UNKNOWN, topic='unknown', emotion='indifferent', basis='Outside this record')
-    if UNSUPPORTED.search(question) or OTHER.search(question) or any(int(y)>int(person['date'][:4]) for y in re.findall(r'\b(?:1[6-9]|20)\d\d\b',question)):
-        return unknown
-    previous = previous if isinstance(previous,str) and previous in rows else ''
-    hits = [key for key in related(person,question,previous) if key in rows]
+    previous = previous if isinstance(previous, str) and previous in rows else ''
+    hits = [key for key in related(person, question, previous) if key in rows]
     if not hits:
-        return unknown
-    result = model(person,question,previous)
-    if not isinstance(result,dict):
-        return unknown
+        return dict(text=UNKNOWN, topic='unknown', emotion=mood('unknown'), basis='Outside this record')
+    if len(hits) == 1:
+        topic = hits[0]
+        row = rows[topic]
+        return dict(text=row['text'], topic=topic, emotion=mood(topic), basis=row['grade'])
+
+    # The optional director can choose and phrase at most two reviewed
+    # claims. Its prose and commands are never forwarded to the player.
+    try:
+        result = model(person, question, previous)
+    except (ValueError, KeyError, IndexError, TypeError, OSError, HTTPException):
+        result = None
+    if not isinstance(result, dict):
+        result = {}
     primary = result.get('topic')
     if primary not in hits:
         primary = hits[0]
@@ -156,12 +139,13 @@ def direct(person, question, previous, model):
             topics.append(second)
     style = result.get('style')
     text = ' '.join(spoken(rows[k]['text'],style if isinstance(style,str) else None) for k in topics)
-    return dict(topic=primary, text=text, basis=rows[primary]['grade'],
-                emotion=result.get('emotion') if result.get('emotion') in MOODS else 'neutral')
+    return dict(topic=primary, topics=topics, text=text, basis=rows[primary]['grade'],
+                emotion=result.get('emotion') if result.get('emotion') in MOODS else mood(primary))
 
 
 class Studio:
-    def __init__(self, cast, model, audio):
+    def __init__(self, cast, model, audio, library=None):
+        self.library = library
         self.cast = {(p['scene'],p['id'],p['date']):p for p in cast}
         self.model, self.audio = model, audio
         self.lock = threading.BoundedSemaphore(1)
@@ -194,15 +178,21 @@ class Studio:
         if data.get('emotion') in MOODS:
             turn['emotion'] = data['emotion']
         ms = lambda: round((time.perf_counter()-start)*1000)
-        yield {'kind':'line',**turn,'ms':ms()}
+        continuation = related(person, 'Tell me more', turn['topic'])
+        yield {'kind':'line', **turn, 'ms':ms(), 'continuation': continuation[0] if continuation else None}
+        all_prepared = data.get('audio') is True
         if data.get('audio') is True:
             # Voices are keyed to the character. Only reviewed words reach
             # synthesis. The user's question never enters the audio cache.
-            speaker = person['scene']+':'+person['id']
-            for text in re.split(r'(?<!\b[A-Z]\.)(?<!\bDr\.)(?<=[.!?])\s+(?=[A-Z])',turn['text']):
-                wav = self.audio.synthesize(text,speaker,turn['delivery'],turn['emotion'])
-                yield {'kind':'audio','text':text,'wav':base64.b64encode(wav).decode('ascii'),'ms':ms()}
-        yield {'kind':'done','ms':ms()}
+            for clip in clips(person, turn['text'], turn['delivery'], turn['emotion']):
+                wav = self.library(*clip) if self.library else None
+                prepared = wav is not None
+                if not prepared:
+                    all_prepared = False
+                    wav = self.audio.synthesize(*clip)
+                yield {'kind': 'audio', 'text': clip[0], 'prepared': prepared,
+                       'wav': base64.b64encode(wav).decode('ascii'), 'ms': ms()}
+        yield {'kind':'done', 'ms':ms(), 'prepared':all_prepared}
 
 
 def handler(studio,port,site):
@@ -313,9 +303,23 @@ def main():
     ap.add_argument('--model-port',type=int,default=8311)
     ap.add_argument('--port',type=int,default=8312)
     ap.add_argument('--walk',action='store_true',help='Also serve the published site/4d')
+    ap.add_argument('--library', type=Path, help='Read a prepared local library of default replies')
+    ap.add_argument('--prepare', action='store_true', help='Prepare the library from the reviewed cast and exit')
     args = ap.parse_args()
+    if args.prepare and not args.library:
+        ap.error('--prepare requires --library')
     site = (HERE.parents[2]/'site'/'4d').resolve() if args.walk else None
-    studio = Studio(json.loads(args.cast.read_text(encoding='utf-8'))['people'] if args.cast else load_cast(),LocalModel(args.model_port),EncounterAudio(args.voice))
+    cast = json.loads(args.cast.read_text(encoding='utf-8'))['people'] if args.cast else load_cast()
+    audio = EncounterAudio(args.voice)
+    library = None
+    if args.library:
+        from encounter_bank import build_bank, load_bank
+        if args.prepare:
+            count = build_bank(args.library, audio, args.voice, reviewed_clips(cast))
+            print(f'Ready to play {count} reviewed speech clips from {args.library}')
+            return
+        library = load_bank(args.library, args.voice)
+    studio = Studio(cast, LocalModel(args.model_port), audio, library)
     server = ThreadingHTTPServer(('127.0.0.1',args.port),handler(studio,args.port,site))
     print('Local conversation rehearsal at http://127.0.0.1:'+str(args.port),flush=True)
     server.serve_forever()
