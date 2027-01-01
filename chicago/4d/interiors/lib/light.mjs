@@ -434,7 +434,17 @@ export function createLightBake({ plan, panes = [], kit, finishes = {}, now = de
   const lamps = lampsOf(plan, kit);
   const rooms = plan.rooms;
   const roomIndex = new Map(rooms.map((r, i) => [r.id, i]));
-  if (rooms.some(r => r.kind?.startsWith('hotel_'))) layout.hotel = { roomIndex, scatter: HOTEL_SCATTER };
+  if (rooms.some(r => r.kind?.startsWith('hotel_'))) {
+    const floors = [];
+    for (const [i, room] of rooms.entries()) {
+      const row = diningProbeRow(plan, layout, room);
+      if (!row) continue;
+      const xs = room.polygon.map(p => p[0]), zs = room.polygon.map(p => p[1]);
+      const y = lerp(layout.min[1], layout.max[1], row / (layout.res[1] - 1));
+      floors.push({ min: [Math.min(...xs), floorY(plan, room), Math.min(...zs)], max: [Math.max(...xs), y, Math.max(...zs)], room: i });
+    }
+    layout.hotel = { roomIndex, scatter: HOTEL_SCATTER, floors };
+  }
   const convex = rooms.map((r) => isConvex(r.polygon));
   const lampsIn = rooms.map(() => []);
   for (const l of lamps) lampsIn[roomIndex.get(l.room)]?.push(l);
@@ -1112,11 +1122,11 @@ function* nearestRooms(layout) {
 // shIrradiance vanish there. Interpolate just the contributing RGB bands
 // in irradianceAt's corner order, and clamp only after interpolation.
 const LINEAR_BAND = [3, 1, 2];
-function faceLight(layout, sh, p, axis, sign, rgb) {
+function faceLight(layout, sh, p, axis, sign, rgb, floorRow) {
   const i0 = IA_I, f = IA_F, res = layout.res;
   for (let i = 0; i < 3; i++) {
     const sp = (layout.max[i] - layout.min[i]) / (res[i] - 1);
-    const g = Math.min(res[i] - 1, Math.max(0, (p[i] + (i === axis ? sign * sp * 0.5 : 0) - layout.min[i]) / sp));
+    const g = Math.min(res[i] - 1, Math.max(i === 1 ? floorRow : 0, (p[i] + (i === axis ? sign * sp * 0.5 : 0) - layout.min[i]) / sp));
     i0[i] = Math.min(res[i] - 2, Math.floor(g));
     f[i] = g - i0[i];
   }
@@ -1136,6 +1146,24 @@ function faceLight(layout, sh, p, axis, sign, rgb) {
     }
     rgb[c] = Math.max(0, base * 0.886227 + linear * 2 * 0.511664 * sign + z2 * zFactor + xy * difference);
   }
+}
+
+// T-4877. The grid straddles storeys. At Palmer even a floor's upward
+// half-cell offset leaves the barber shop in its interpolation footprint.
+// Use the first row above the slab only where that offset falls short.
+export function diningProbeRow(plan, layout, room) {
+  if (plan.year !== 1871 || room.kind !== 'hotel_dining' || !room.level) return 0;
+  // Furniture shares instances across rooms. Only use the room's bounds
+  // when its footprint is an axis-aligned rectangle.
+  const poly = room.polygon;
+  if (poly.length !== 4 || !poly.every(([x, z], i) => {
+    const [u, v] = poly[(i + 1) % 4];
+    return x === u || z === v;
+  })) return 0;
+  const y0 = layout.min[1], dy = (layout.max[1] - y0) / (layout.res[1] - 1);
+  const floor = floorY(plan, room);
+  const row = Math.ceil((floor - y0) / dy), y = y0 + row * dy;
+  return row > 0 && row < layout.res[1] && y > floor + dy / 2 && y < ceilingY(plan, room) ? row : 0;
 }
 
 /**
@@ -1167,7 +1195,7 @@ export function* reflecting(plan, layout, sh, { finishes = {}, panes = [], dayli
     const xs = r.polygon.map((p) => p[0]), zs = r.polygon.map((p) => p[1]);
     const min = [Math.min(...xs), floorY(plan, r), Math.min(...zs)], max = [Math.max(...xs), ceilingY(plan, r), Math.max(...zs)];
     boxes.set([...min, ...max], ri * 6);
-    const mine = byRoom.get(r.id);
+    const mine = byRoom.get(r.id), floorRow = diningProbeRow(plan, layout, r);
     for (let f = 0; f < 6; f++) {
       yield;
       const axis = f >> 1, hi = f & 1;
@@ -1182,7 +1210,7 @@ export function* reflecting(plan, layout, sh, { finishes = {}, panes = [], dayli
         if (mine && axis !== 1) for (const box of mine) {
           if (nearPane(box, p, axis)) { win = true; break; }
         }
-        if (!win) faceLight(layout, sh, p, axis, sign, rgb);
+        if (!win) faceLight(layout, sh, p, axis, sign, rgb, floorRow);
         const o = (((ri * F + j) * width) + f * F + i) * 4;
         for (let c = 0; c < 3; c++) data[o + c] = toHalf(win ? outside[c] : rho[c] * rgb[c] / Math.PI);
         data[o + 3] = toHalf(1);

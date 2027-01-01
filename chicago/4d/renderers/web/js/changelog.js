@@ -1,4 +1,14 @@
 export const CHANGELOG = [ // newest first
+  { v: 4463, ts: '2027-01-01T14:25:09.293Z', date: 'Jan 1, 2027, 8:25 AM CT', title: 'Glass and lamplight at the 1871 hotel tables', kind: 'polish',
+    items: [
+      'The goblets catch the light and take on the colour of the linen. At Palmer House, the barber shop’s lamps no longer shine through the dining room floor.',
+    ] },
+  { v: 4462, ts: '2027-01-01T14:25:09.293Z', date: 'Jan 1, 2027, 8:25 AM CT', title: 'Clearer speech, smoother skirts and more natural hair movement', kind: 'improvement',
+    items: [
+      'Lips meet for brief M, B and P sounds even when frames arrive late.',
+      'A fitted skirt glides past the legs without a sudden jump and holds still when paused.',
+      'Loose hair settles at the same pace on slow and fast screens.',
+    ] },
   { v: 4461, ts: '2027-01-01T12:30:13.705Z', date: 'Jan 1, 2027, 6:30 AM CT', title: 'Faster voices and follow-up questions', kind: 'feature',
     items: [
       'In the local voice lab, hear familiar answers sooner, ask a short follow-up or choose Tell me more. Change the delivery and use Hear again to hear the same answer in a new way.',

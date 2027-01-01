@@ -222,6 +222,20 @@ test('A4: glass, metal and glaze carry their finish a byte a vertex, and nothing
   assert.equal(on.geometryOf('candlestick', M.STAND_IN).attributes.ipFinish.itemSize, 1);
   assert.equal(off.geometryOf('candlestick', M.STAND_IN).attributes.ipFinish, undefined);
   assert.equal(on.geometryOf('framed', 'grained_wood').attributes.ipFinish, undefined, 'a wooden frame carries none');
+  // T-4877: batched place settings use normalised bytes. The kit's vertex multipliers are already floats.
+  const pale = rgb => rgb.every(v => v > LT.GOBLET.clearMin);
+  assert.ok(pale(GOBLET_TINT.map(v => v / 255)), 'the painted place goblets clear the glass threshold');
+  for (const id of ['hotel_dishes', 'bottles']) {
+    const { color, ipFinish } = on.geometryOf(id, M.STAND_IN).attributes;
+    assert.ok(ipFinish.array.includes(F.glass), `${id}: glass present`);
+    let paleGlaze = false;
+    for (let i = 0; i < ipFinish.count; i++) {
+      const bright = pale([color.getX(i), color.getY(i), color.getZ(i)]);
+      if (ipFinish.getX(i) === F.glass) assert.equal(bright, id === 'hotel_dishes', `${id}: glass tint at vertex ${i}`);
+      if (ipFinish.getX(i) === F.glazed && bright) paleGlaze = true;
+    }
+    if (id === 'hotel_dishes') assert.ok(paleGlaze && LT.RESPONSE.glazed.through === 0, 'pale china stays opaque in the same draw');
+  }
   on.dispose(); off.dispose();
   // a building: the bank's counter (commerce-decor.mjs) has brass wickets and painted iron in its plaster batch
   const { landmarks } = read('interiors/landmarks/1871.json');
