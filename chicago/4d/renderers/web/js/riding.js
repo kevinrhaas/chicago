@@ -200,6 +200,26 @@ export function horseLocal(e, n, bearing, x, z) {
   return { e: e + fe * z - fn * x, n: n + fn * z + fe * x };
 }
 
+// T-4847: in 1904 the road cuts into the field. The pedestrian floor omits the
+// carriageway, so read the teams' drawn road first, including under a mounted visitor.
+export function saddleGround(sceneId, streetGrid, figureGround) {
+  if (String(sceneId) !== '1904') return figureGround;
+  return (e, n) => streetGrid.carriagewayHeight(e, n) ?? figureGround(e, n);
+}
+
+/** Fit the horse to the supports under its forefeet, hind feet and centre. */
+export function placeSaddleHorse(root, p, footprint, ground) {
+  const ahead = footprint.ahead * .6, behind = footprint.behind * .7;
+  const front = horseLocal(p.e, p.n, p.bearing, 0, ahead), back = horseLocal(p.e, p.n, p.bearing, 0, -behind);
+  const hf = ground(front.e, front.n), hb = ground(back.e, back.n), hc = ground(p.e, p.n);
+  const y = [hf, hb, hc].filter(Number.isFinite);
+  p.y = y.length ? (Math.min(...y) + Math.max(...y)) * .5 : (p.y ?? 0);
+  const pitch = Number.isFinite(hf) && Number.isFinite(hb) ? Math.atan2(hf - hb, ahead + behind) : 0;
+  root.position.copy(enuToWorld(p.e, p.n, p.y));
+  root.rotation.set(-clamp(pitch, -.35, .35), horseYaw(p.bearing), 0, 'YXZ');
+  root.updateMatrixWorld(true);
+}
+
 /** The points round the horse's body that must stand on open ground. */
 export function footprintPoints(e, n, bearing, fp) {
   const pts = [];
@@ -602,15 +622,7 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
   function place(h, dt = 0) {
     const b = h.built;
     if (!b) return;
-    const p = h.pose;
-    const front = horseLocal(p.e, p.n, p.bearing, 0, R.footprint_m.ahead * .6), back = horseLocal(p.e, p.n, p.bearing, 0, -R.footprint_m.behind * .7);
-    const hf = ground(front.e, front.n), hb = ground(back.e, back.n), hc = ground(p.e, p.n);
-    const y = [hf, hb, hc].filter(Number.isFinite);
-    p.y = y.length ? Math.min(...y) + Math.max(0, (Math.max(...y) - Math.min(...y)) * .5) : (p.y ?? 0);
-    const pitch = Number.isFinite(hf) && Number.isFinite(hb) ? Math.atan2(hf - hb, R.footprint_m.ahead * .6 + R.footprint_m.behind * .7) : 0;
-    b.root.position.copy(enuToWorld(p.e, p.n, p.y));
-    b.root.rotation.set(-clamp(pitch, -.35, .35), horseYaw(p.bearing), 0, 'YXZ');
-    b.root.updateMatrixWorld(true);
+    placeSaddleHorse(b.root, h.pose, R.footprint_m, ground);
   }
 
   function poseRider(h) {
