@@ -696,6 +696,44 @@ for (const [asset] of HANGING) {
   console.log('T-4367: steady and uneven sway (degrees)', even, uneven);
 }
 
+// T-4872. A fitted skirt meeting a still leg must not snap back on the
+// short frame following a long one. Measure the visible edge as it swings
+// under the same acceleration as T-4367. The raw export lacks the fitted cut.
+if (process.env.SKIRT_RAW !== '1') {
+  async function contact(lod, intervals) {
+    const r = await rig('glessner_frances_m_1904', lod, 'idle', 0);
+    const skirt = skirtMeshes(r.scene).skirt, rest = restOf(r, skirt);
+    const start = frontHem(r, skirt, rest), sk = createHumanSkirt({ scene: r.scene });
+    assert(sk.binding.close);
+    const travel = [];
+    let ticks = 0;
+    for (const step of [1, 1, ...intervals]) {
+      ticks += step;
+      r.root.position.z = 0.5 * (ticks / 120) ** 2;
+      sk.apply(step / 120, { state: 'walking', root: r.root });
+      r.root.updateMatrixWorld(true);
+      if (ticks >= 31 && (ticks % 5 === 1 || ticks % 5 === 2)) {
+        const z = frontHem(r, skirt, rest);
+        travel.push(z - start);
+        sk.apply(0, { state: 'walking', root: r.root });
+        r.root.updateMatrixWorld(true);
+        assert(Math.abs(frontHem(r, skirt, rest) - z) < 1e-6, 'a paused frame holds the hem at contact');
+      }
+    }
+    sk.dispose();
+    return travel;
+  }
+  for (const lod of [1, 2]) {
+    const fine = await contact(lod, Array(60).fill(1)), uneven = await contact(lod, Array(12).fill([4, 1]).flat());
+    assert.equal(uneven.length, 14);
+    const error = Math.max(...fine.map((x, i) => Math.abs(x - uneven[i])));
+    const snap = Math.max(...uneven.map((x, i) => i % 2 ? Math.abs(x - uneven[i - 1]) : 0));
+    console.log('T-4872: fitted hem LOD, timing difference and short-frame travel (m)', lod, error, snap);
+    assert(fine.every(x => x < -0.02 && x > -0.04), 'the fitted hem still swings');
+    assert(error < 0.001 && snap < 0.001, 'the hem stays smooth through contact');
+  }
+}
+
 // 3. The baked walk clip, two cycles: legs inside, the hem one ring, the hem swings.
 for (const asset of ['glessner_frances_m_1904', 'williamson_mattie_1904_cook_study']) {
   const r = await rig(asset, 0, 'walk');
