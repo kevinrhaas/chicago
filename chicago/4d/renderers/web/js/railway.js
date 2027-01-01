@@ -66,7 +66,7 @@ import { createCheckpoint } from './boot-phases.js';
 import { spatialBatchAsync } from './spatial-batch.js';
 import { compactStreams, constantConfidence } from './compact-streams.js';
 import { roundBends, railStations } from './curve-line-1871.js';
-import { buildDecks, buildCribs, buildEnds } from './railway-decks.js';
+import { buildDecks, buildCribs, buildEnds, timberSections } from './railway-decks.js';
 const { compactNormals, uniformGrade } = compactStreams(THREE);
 
 const LIBRARY = 'textures/prairie_1904_rail/';
@@ -937,26 +937,28 @@ function rockGeometry(seed) {
 }
 
 /**
- * The cap timber along the crest: its top, its lake face and the few centimetres of
- * its land face that stand proud of the made ground, as one mesh. The crest line is
- * the lake face's foot of the land side; `land` is the unit plan vector inland.
+ * The square cap along the crest. Close the bottom and both ends where the
+ * timber stands clear of the stone. Keep the surveyed crest as the water face.
  */
 function capMesh(crest, faces, cap, terrain, lib, confidence) {
   const pos = []; const uv = []; const nrm = [];
-  const pts = [];
+  const pts = [], inland = [];
   for (let i = 0; i < crest.length; i += 1) {
     const [e, n] = crest[i];
     const f = faces[Math.min(i, faces.length - 1)];
     let le = f[2] - f[0]; let ln = f[3] - f[1];
     const L = Math.hypot(le, ln) || 1; le /= L; ln /= L;
     const ground = Math.max(terrain.surfaceHeight(e, n), terrain.surfaceHeight(e + le * 0.6, n + ln * 0.6));
-    pts.push({ e, n, le, ln, top: ground + cap.proud_m });
+    inland.push([le, ln]);
+    pts.push({ e, n, top: ground + cap.proud_m });
   }
+  const { normals, offsets } = timberSections(crest, inland, cap.width_m);
   // a running grade, so the cap does not step with every heightfield cell
   for (let i = 0; i < pts.length; i += 1) {
     let sum = 0; let c = 0;
     for (let j = Math.max(0, i - 2); j <= Math.min(pts.length - 1, i + 2); j += 1) { sum += pts[j].top; c += 1; }
     pts[i].y = sum / c;
+    [pts[i].le, pts[i].ln] = offsets[i];
   }
   const w = cap.width_m; const dep = cap.depth_m; const span = lib?.along ?? 3;
   let run = 0;
@@ -976,14 +978,20 @@ function capMesh(crest, faces, cap, terrain, lib, confidence) {
     const u0 = run / span; const u1 = (run + seg) / span; run += seg;
     // across: 0 at the lake face, w at the land face; three's z is -n
     const at = (P, across, y) => [wx(P.e + P.le * across), y, wz(P.n + P.ln * across)];
-    const ile = (A.le + B.le) / 2; const iln = (A.ln + B.ln) / 2;
+    const [ile, iln] = normals[i];
     const lakeN = [-ile, 0, iln];
     const landN = [ile, 0, -iln];
+    const across = lib?.across ?? .3;
     const UV = (v0, v1) => [[u0, v0], [u1, v0], [u1, v1], [u0, v1]];
-    quad([at(A, 0, A.y), at(B, 0, B.y), at(B, w, B.y), at(A, w, A.y)], UV(0, 1), [0, 1, 0]);
-    quad([at(A, 0, A.y - dep), at(B, 0, B.y - dep), at(B, 0, B.y), at(A, 0, A.y)], UV(0, 0.5), lakeN);
-    quad([at(A, w, A.y - cap.proud_m - 0.04), at(B, w, B.y - cap.proud_m - 0.04), at(B, w, B.y), at(A, w, A.y)],
-      UV(0.5, 0.65), landN);
+    const base = [at(A, 0, A.y - dep), at(B, 0, B.y - dep), at(B, w, B.y - dep), at(A, w, A.y - dep)];
+    const top = [at(A, 0, A.y), at(B, 0, B.y), at(B, w, B.y), at(A, w, A.y)];
+    quad(top, UV(0, w / across), [0, 1, 0]);
+    quad([base[0], base[1], top[1], top[0]], UV(0, dep / across), lakeN);
+    quad([base[3], base[2], top[2], top[3]], UV(0.5, 0.5 + dep / across), landN);
+    quad(base, UV(0, w / across), [0, -1, 0]);
+    const endUV = [[0, 0], [w / span, 0], [w / span, dep / across], [0, dep / across]];
+    if (i === 0) quad([base[0], base[3], top[3], top[0]], endUV, [(A.e - B.e) / seg, 0, (B.n - A.n) / seg]);
+    if (i === pts.length - 2) quad([base[1], base[2], top[2], top[1]], endUV, [(B.e - A.e) / seg, 0, (A.n - B.n) / seg]);
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -1000,6 +1008,28 @@ function capMesh(crest, faces, cap, terrain, lib, confidence) {
   mesh.castShadow = true; mesh.receiveShadow = true;
   return { mesh, pts };
 }
+
+// Keep the original stations along the crest. At each, interpolate the
+// centres of both mitered ends, including the elevation of the underside.
+function capPileSpots(pts, cap, pile) {
+  const spots = [];
+  let run = 0, next = pile.spacing_m / 2;
+  for (let i = 0; i + 1 < pts.length; i += 1) {
+    const A = pts[i], B = pts[i + 1];
+    const seg = Math.hypot(B.e - A.e, B.n - A.n);
+    while (next <= run + seg) {
+      const f = (next - run) / (seg || 1);
+      const e = A.e + (B.e - A.e) * f + (A.le + (B.le - A.le) * f) * cap.width_m / 2;
+      const n = A.n + (B.n - A.n) * f + (A.ln + (B.ln - A.ln) * f) * cap.width_m / 2;
+      spots.push({ e, n, top: A.y + (B.y - A.y) * f - cap.depth_m });
+      next += pile.spacing_m;
+    }
+    run += seg;
+  }
+  return spots;
+}
+
+export { capMesh as buildLakeCap, capPileSpots };
 
 /**
  * @param {object} o dataBase (data/ root, or null when the scene does not list the
@@ -1560,20 +1590,7 @@ export async function createRailway({
       pmat.name = 'railway-piles';
       confidence?.patch(pmat);
       materials.push(pmat);
-      const spots = [];
-      let run = 0; let next = pile.spacing_m / 2;
-      for (let i = 0; i + 1 < pts.length; i += 1) {
-        const A = pts[i]; const B = pts[i + 1];
-        const seg = Math.hypot(B.e - A.e, B.n - A.n);
-        while (next <= run + seg) {
-          const f = (next - run) / (seg || 1);
-          const e = A.e + (B.e - A.e) * f + A.le * (edgeSpec.cap.width_m / 2);
-          const n = A.n + (B.n - A.n) * f + A.ln * (edgeSpec.cap.width_m / 2);
-          spots.push({ e, n, top: A.y + (B.y - A.y) * f - edgeSpec.cap.depth_m });
-          next += pile.spacing_m;
-        }
-        run += seg;
-      }
+      const spots = capPileSpots(pts, edgeSpec.cap, pile);
       capPile = new StreetInstances(geo, pmat, Math.max(1, spots.length));
       spots.forEach((sp, k) => {
         const len = sp.top + 0.8;    // down into the stone and the lake bed
