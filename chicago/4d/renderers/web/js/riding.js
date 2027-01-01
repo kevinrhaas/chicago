@@ -207,8 +207,91 @@ export function saddleGround(sceneId, streetGrid, figureGround) {
   return (e, n) => streetGrid.carriagewayHeight(e, n) ?? figureGround(e, n);
 }
 
-/** Fit the horse to the supports under its forefeet, hind feet and centre. */
+/**
+ * T-4739 (People H26 follow-up: "the 1904 ridden horse floats above the road"): a ridden or
+ * saddled horse stands on its own hooves, in every year. It was set at the middle of the
+ * lowest and highest of three heights read down its spine, not under its hooves: where those
+ * differ (a gutter, a crown, a street's cross-fall, a kerb) its hooves on the low side stood
+ * clear of the ground and those on the high side went into it, and a trot's lifted pair was
+ * read as standing (tools/test_saddle_hoof_ground.mjs).
+ *
+ * Now the ground is read under each hoof's tread as the gait has posed it. The horse pitches to
+ * its fore and hind pairs' ground, read under the hooves each has down (both sides, so a slope
+ * across the street is not read as one along it); each hoof keeps the lift its gait gives it
+ * over its rest height, so a trot's moment of suspension stays in the air. On ground that is not
+ * one plane under the hooves it has down a rigid horse cannot stand on every one: those are set
+ * as near their ground as they can all be, the highest as far in as the lowest stands clear. A
+ * hoof in the air never goes into the ground.
+ *
+ * The hoof points are each hoof's own vertices (those skinned wholly to it) in its bone's frame,
+ * from the skin's bind pose, so a frame reads four bone chains and their points (about 150 a
+ * hoof), not the skinned mesh. A hoof is down while it is within STANCE_M of its rest height.
+ */
+const SOLE_WEIGHT = .99, SOLE_PATCH_M = .004, STANCE_M = .004;
+const soleCache = new WeakMap();
+const _sole = new THREE.Vector3(), _chain = new THREE.Matrix4(), _bind = new THREE.Matrix4();
+
+/** The horse's four hooves: each its bone, whether a forefoot, and its points (bone frame); null without four. */
+export function hoofSoles(root) {
+  if (soleCache.has(root)) return soleCache.get(root);
+  const byBone = new Map();
+  root.traverse(m => {
+    if (!m.isSkinnedMesh || !m.skeleton) return;
+    const { position, skinIndex, skinWeight } = m.geometry.attributes;
+    if (!position?.array || !skinIndex?.array || !skinWeight?.array) return;
+    for (const [j, bone] of m.skeleton.bones.entries()) {
+      // Its own bones, read off the first (near) mesh that skins them: the levels of detail,
+      // bound to the same bones after it (horse-rig.js attachHorseLods), add nothing.
+      if (!bone.name.endsWith('_hoof') || byBone.get(bone)?.length) continue;
+      for (let x = bone; x !== root; x = x.parent) if (!x) return;
+      const list = [];
+      _bind.multiplyMatrices(m.skeleton.boneInverses[j], m.bindMatrix);
+      _chain.identity();
+      for (let x = m; x !== root; x = x.parent) { if (!x) return; x.updateMatrix(); _chain.premultiply(x.matrix); }
+      let rest = Infinity;
+      for (let i = 0; i < position.count; i++) for (let c = 0; c < 4; c++) {
+        if (skinIndex.getComponent(i, c) !== j || skinWeight.getComponent(i, c) < SOLE_WEIGHT) continue;
+        list.push(_sole.fromBufferAttribute(position, i).applyMatrix4(_bind).clone());
+        rest = Math.min(rest, _sole.fromBufferAttribute(position, i).applyMatrix4(_chain).y);
+        break;
+      }
+      list.rest = rest;
+      byBone.set(bone, list);
+    }
+  });
+  const soles = [...byBone].filter(([, list]) => list.length).map(([bone, points]) => ({ bone, front: /^fore|front/.test(bone.name), points, rest: points.rest }));
+  const out = soles.length === 4 && soles.filter(s => s.front).length === 2 ? soles : null;
+  soleCache.set(root, out);
+  return out;
+}
+
+/**
+ * Each hoof's sole as the gait has posed it, in the horse root's own frame: its lowest point's
+ * height `h`, and where its tread is (`x`, `z` its middle, `toe`/`heel` its ends along the body):
+ * the points within SOLE_PATCH_M of the lowest, the patch a flat-footed hoof stands on.
+ */
+function posedSoles(root, soles) {
+  return soles.map(s => {
+    _chain.identity();
+    for (let x = s.bone; x !== root; x = x.parent) { x.updateMatrix(); _chain.premultiply(x.matrix); }
+    const pts = s.posed ??= s.points.map(() => new THREE.Vector3());
+    let h = Infinity;
+    for (const [k, q] of s.points.entries()) { pts[k].copy(q).applyMatrix4(_chain); h = Math.min(h, pts[k].y); }
+    let n = 0, x = 0, z = 0, toe = -Infinity, heel = Infinity, tx = 0, hx = 0;
+    for (const p of pts) {
+      if (p.y > h + SOLE_PATCH_M) continue;
+      n++; x += p.x; z += p.z;
+      if (p.z > toe) { toe = p.z; tx = p.x; }
+      if (p.z < heel) { heel = p.z; hx = p.x; }
+    }
+    return { h, x: x / n, z: z / n, toe: [tx, toe], heel: [hx, heel], front: s.front, rest: s.rest };
+  });
+}
+
+/** Fit the horse to the ground under its four hooves (T-4739), or, with none found, under its forefeet, hind feet and centre. */
 export function placeSaddleHorse(root, p, footprint, ground) {
+  const soles = hoofSoles(root);
+  if (soles && standOnHooves(root, p, posedSoles(root, soles), ground)) return;
   const ahead = footprint.ahead * .6, behind = footprint.behind * .7;
   const front = horseLocal(p.e, p.n, p.bearing, 0, ahead), back = horseLocal(p.e, p.n, p.bearing, 0, -behind);
   const hf = ground(front.e, front.n), hb = ground(back.e, back.n), hc = ground(p.e, p.n);
@@ -218,6 +301,59 @@ export function placeSaddleHorse(root, p, footprint, ground) {
   root.position.copy(enuToWorld(p.e, p.n, p.y));
   root.rotation.set(-clamp(pitch, -.35, .35), horseYaw(p.bearing), 0, 'YXZ');
   root.updateMatrixWorld(true);
+}
+
+/** T-4739: the placement on the posed hooves (`feet`, root frame); false where no hoof has ground under it. */
+function standOnHooves(root, p, feet, ground) {
+  // The ground a hoof stands on: the highest under its tread's middle and ends.
+  const g = feet.map(f => {
+    let top = -Infinity;
+    for (const [x, z] of [[f.x, f.z], f.toe, f.heel]) {
+      const w = horseLocal(p.e, p.n, p.bearing, x, z), y = ground(w.e, w.n);
+      if (Number.isFinite(y)) top = Math.max(top, y);
+    }
+    return top;
+  });
+  const has = feet.map((f, i) => Number.isFinite(g[i]));
+  if (!has.some(Boolean)) return false;
+  // Each pair is stood on the ground under the hooves it has down (both sides, so that a slope
+  // across the street is not read as one along it), or, with both in the air, under its lower
+  // hoof, keeping whatever lift the gait gives it over its rest height (the fore soles stand
+  // 5 mm over the hind ones): a trot's pair in the air stays in the air.
+  const isDown = (f, i) => has[i] && f.h - f.rest < STANCE_M;
+  const pair = front => {
+    let k = feet.map((f, i) => i).filter(i => feet[i].front === front && isDown(feet[i], i));
+    if (!k.length) {
+      let low = -1;
+      for (const [i, f] of feet.entries()) if (has[i] && f.front === front && (low < 0 || f.h < feet[low].h)) low = i;
+      if (low < 0) return null;
+      k = [low];
+    }
+    const mean = v => k.reduce((sum, i) => sum + v(i), 0) / k.length;
+    return { g: mean(i => g[i]), z: mean(i => feet[i].z), h: mean(i => Math.min(feet[i].h, feet[i].rest)) };
+  };
+  const F = pair(true), B = pair(false);
+  let pitch = 0, c = 1, s = 0, y;
+  if (F && B && F.z - B.z > .3) {
+    for (let k = 0; k < 2; k++) {
+      pitch = clamp(Math.asin(clamp((F.g - F.h * c - B.g + B.h * c) / (F.z - B.z), -1, 1)), -.35, .35);
+      c = Math.cos(pitch); s = Math.sin(pitch);
+    }
+    y = (F.g - F.h * c - F.z * s + B.g - B.h * c - B.z * s) / 2;
+  } else { const P = F ?? B; y = P.g - P.h; }
+  // On ground that is not one plane under the hooves it has down (a rut, a crown, a kerb's lip)
+  // a rigid horse cannot stand on every one: those it stands on are set as near their ground as
+  // they can all be, the highest as far into it as the lowest stands clear. A hoof in the air
+  // never goes into the ground.
+  const touch = feet.map((f, i) => has[i] ? g[i] - (f.h * c + f.z * s) : NaN);
+  const down = touch.filter((t, i) => isDown(feet[i], i));
+  if (down.length) y = (Math.min(...down) + Math.max(...down)) / 2;
+  for (const [i, f] of feet.entries()) if (has[i] && !isDown(f, i)) y = Math.max(y, touch[i]);
+  p.y = y;
+  root.position.copy(enuToWorld(p.e, p.n, y));
+  root.rotation.set(-pitch, horseYaw(p.bearing), 0, 'YXZ');
+  root.updateMatrixWorld(true);
+  return true;
 }
 
 /** The points round the horse's body that must stand on open ground. */

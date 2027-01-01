@@ -11554,6 +11554,17 @@ step "Door approaches, waiting points, freight and fair benches across six years
 step "The Windows release check handles slow starts and only stops its own Chrome (T-4828)" \
   node --test tools/test_pc_32bit_check.mjs
 
+# T-4739 (People H26 follow-up, round 14): the 1904 ridden horse floated above the road, and the
+# 1812 and 1835 ones stood a hoof up or in. The saddle horse now stands on its own drawn hoof soles
+# (riding.js placeSaddleHorse): the planted hooves meet the ground under each, and a lifted one never
+# goes into it. The real horse walks and trots every rider round in 1812, 1835 and 1904 (a stride
+# every 15 m) and every saddle horse stands: how high the lowest hoof floats, how far a planted hoof
+# stands off its ground, how deep any hoof goes in, and no 1904 hoof off the carriageway. Node only
+# (the ground the placement reads, no decks or plank walks), about 15 s. Not a visual review. Added
+# at the end to keep earlier steps in their --part k/N slots.
+step "Every ridden horse's hooves meet the ground at walk, trot and stand in 1812, 1835 and 1904, and 1904's stay on the carriageway (T-4739)" \
+  node tools/test_saddle_hoof_ground.mjs
+
 check_summary
 exit $CHECK_FAILED
 
