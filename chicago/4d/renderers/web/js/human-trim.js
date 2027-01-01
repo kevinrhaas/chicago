@@ -712,12 +712,21 @@ function evenShoulders(coat, J) {
  * held on the chest; where the coat under the notch still carried 10 to 15% of the upper arm, the
  * lapel's face beside that edge moved some 20 mm as the arm came down from the bind pose and the
  * edge did not, and every stripe on it broke into a Z at the notch. As a lady's jacket's front is
- * (fitJacketFront, T-4379): the arm's share moved to the collarbone of its side in front, all of
- * it within span[0] of half the shoulders' span and none past span[1], from `drop[0]` below the
- * neck joint (none) to `drop[1]` (all), in front of the neck joint by `front` (fading in over
- * front[0]..front[1], metres). */
-export const CHEST_HELD = Object.freeze({ coat: /frock_coat_body(_lod\d+)?$/, span: [0.46, 0.84], drop: [0.2, 0.1], front: [-0.02, 0.03] });
-function holdChest(coat, J) {
+ * (fitJacketFront, T-4379): the arm's share moved to the collarbone of its side, all of it within
+ * span[0] of half the shoulders' span and none past span[1], from `drop[0]` below the neck joint
+ * (none) to `drop[1]` (all), and from `front[0]` in front of the neck joint (none) to `front[1]`
+ * (all), so the tops of the shoulders keep the arm. The waistcoat under such a coat is held the
+ * same way (`under`), or it came out through the coat and lapel beside the notch (round 14's picture
+ * run 1, 53149012361, materials/wool-r14-lapel-yawm16, with the coat alone held); and once they are
+ * cut, the lapels, the collar leaves kept from the export and the silk facings over the coat, which
+ * carried a quarter of the upper arm and slid 24 mm over it, keep no more of the arm than the coat
+ * under them (`ref`). (With the front starting behind the neck joint, the shirt's cut edges at the
+ * waistcoat's shoulders came off it in a reach; test_human_neckwear_motion's seated-edge bound.) */
+export const CHEST_HELD = Object.freeze({ coat: /frock_coat_body(_lod\d+)?$/, under: /_(waistcoat|vest)[a-z0-9_]*?(_lod\d+)?$/, span: [0.46, 0.84], drop: [0.2, 0.1], front: [0.01, 0.05] });
+/** `ref` (a held coat's surfaceOf): a piece laid over that coat keeps no more of the upper arm than
+ * the coat under it has kept, so the two move as one (the lapels and facings, from the export's own
+ * weights, over the coat's held rows); without it, the arm's share goes by the panel's fade alone. */
+function holdChest(coat, J, ref = null, below = Infinity) {
   const C = CHEST_HELD, neck = J.neck_01, ul = J.upperarm_l, ur = J.upperarm_r;
   if (!neck || !ul || !ur) return 0;
   const half = Math.abs(ul[0] - ur[0]) / 2, bones = coat.skeleton.bones, P = bindPositions(coat);
@@ -729,10 +738,19 @@ function holdChest(coat, J) {
   for (let i = 0; i < P.length / 3; i++) {
     const x = P[i * 3], span = Math.abs(x) / half;
     const k = (1 - S(span, C.span[0], C.span[1])) * S(P[i * 3 + 1] - neck[1], -C.drop[0], -C.drop[1]) * S(P[i * 3 + 2] - neck[2], C.front[0], C.front[1]);
-    if (!(k > 0)) continue;
+    if (!(k > 0) || P[i * 3 + 1] - neck[1] > below || (ref && !ref.at([P[i * 3], P[i * 3 + 1], P[i * 3 + 2]]))) continue;
+    let f = k;
+    if (ref) {
+      let own = 0, under = 0; const RI = [], RW = [];
+      for (let j = 0; j < 4; j++) if (/^upperarm_/.test(bones[si.getComponent(i, j)]?.name ?? '')) own += sw.getComponent(i, j);
+      ref.skinAt([P[i * 3], P[i * 3 + 1], P[i * 3 + 2]], RI, RW);
+      const total = RW.reduce((a, b) => a + b, 0) || 1;
+      for (let j = 0; j < 4; j++) if (/^upperarm_/.test(bones[RI[j]]?.name ?? '')) under += RW[j] / total;
+      f = own > under ? 1 - under / own : 0;
+    }
     const row = new Map(); let arm = 0;
     for (let j = 0; j < 4; j++) { const w = sw.getComponent(i, j); if (!(w > 0)) continue; const b = si.getComponent(i, j);
-      if (/^upperarm_/.test(bones[b]?.name ?? '')) { arm += w * k; row.set(b, (row.get(b) ?? 0) + w * (1 - k)); } else row.set(b, (row.get(b) ?? 0) + w); }
+      if (/^upperarm_/.test(bones[b]?.name ?? '')) { arm += w * f; row.set(b, (row.get(b) ?? 0) + w * (1 - f)); } else row.set(b, (row.get(b) ?? 0) + w); }
     if (!(arm > 0)) continue;
     const c = x >= 0 ? cl.l : cl.r; row.set(c, (row.get(c) ?? 0) + arm);
     let q = [...row].filter(([, w]) => w > 0).sort((a, b) => b[1] - a[1]).slice(0, 4); const sum = q.reduce((a, [, w]) => a + w, 0) || 1; q = q.map(([b, w]) => [b, w / sum]);
@@ -2155,7 +2173,10 @@ export function* refineTrimsSteps(root, opts = {}) {
   // Shoulders evened in every coat, every level (before anything takes the coat's rows).
   if (body) { const J = bindJoints(body); for (const coat of skinned.filter((m) => SHOULDERED.test(m.name))) { yield; const n = evenShoulders(coat, J); if (n) (report.shouldered ??= []).push({ mesh: coat.name, points: n }); } }
   // T-4732: a frock coat's chest panel on the collarbone, before its new lapels take its rows.
-  if (body && opts?.chestHeld !== false) { const J = bindJoints(body); for (const coat of skinned.filter((m) => CHEST_HELD.coat.test(m.name))) { yield; const n = holdChest(coat, J); if (n) (report.chestHeld ??= []).push({ mesh: coat.name, points: n }); } }
+  if (body && opts?.chestHeld !== false && skinned.some((m) => CHEST_HELD.coat.test(m.name))) {
+    const J = bindJoints(body);
+    for (const m of skinned.filter((m) => m !== body && (CHEST_HELD.coat.test(m.name) || CHEST_HELD.under.test(m.name)))) { yield; const n = holdChest(m, J); if (n) (report.chestHeld ??= []).push({ mesh: m.name, points: n }); }
+  }
   // A four-in-hand knot at the throat, every level (before the lapels are faced in its silk).
   for (const silk of skinned.filter((m) => KNOT.piece.test(m.name))) {
     yield;
@@ -2172,6 +2193,16 @@ export function* refineTrimsSteps(root, opts = {}) {
     if (!coat || !shirt) continue;
     yield;
     const r = buildBackCollar(lapels, coat, shirt, lod, tops.get(lapels)); if (r) (report.collared ??= []).push({ mesh: lapels.name, ...r });
+  }
+  // T-4732: and the lapels, the collar leaves and their silk facings (in the tie's mesh) over it, once
+  // cut: the leaves kept from the export still carried the upper arm, and slid over the held coat.
+  if (body && opts?.chestHeld !== false && skinned.some((m) => CHEST_HELD.coat.test(m.name))) {
+    const J = bindJoints(body);
+    for (const m of skinned.filter((m) => LAPEL.piece.test(m.name) || LAPEL.silk.test(m.name))) {
+      const lod = (/_lod(\d+)$/.exec(m.name) ?? [0, 0])[1], coat = skinned.find((c) => CHEST_HELD.coat.test(c.name) && (/_lod(\d+)$/.exec(c.name) ?? [0, 0])[1] == lod);
+      if (!coat) continue;
+      yield; const n = holdChest(m, J, surfaceOf(coat)); if (n) (report.chestHeld ??= []).push({ mesh: m.name, points: n });
+    }
   }
   for (const coat of skinned.filter((m) => SHOULDERED.test(m.name))) { yield; const k = fairNeck(coat); if (k) (report.necklines ??= []).push({ mesh: coat.name, points: k }); }
   // A waistcoat's open edges (neck, front, armholes) faired along their line, every level.

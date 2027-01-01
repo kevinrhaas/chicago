@@ -10,8 +10,11 @@
  *     of the upper arm; lowered from the T pose to the idle pose, the outer lapel slid some 20 mm
  *     while the roll line stayed, within a centimetre of the notch, and the stripes, laid in the
  *     bind pose, sheared into a Z. Measured: the largest and the 99th-percentile difference in how
- *     far two neighbouring points of the lapels move from the bind pose to the idle pose (mm),
- *     before (CHEST_HELD off) and after (the chest panel on the collarbone, human-trim.js holdChest);
+ *     far two neighbouring points of the lapels move from the bind pose to the idle pose (mm), at
+ *     the notch and over the whole piece, before (CHEST_HELD off) and after (the chest panel, the
+ *     waistcoat under it and the lapels over it on the collarbone, human-trim.js holdChest); and
+ *     how far apart the lapel facing and the waistcoat under it move (round 14's picture run 1:
+ *     the waistcoat, left on the arm, came out through the lapel beside the notch);
  *  2. the seam: where the sleeve's lay meets the body's (fabric.js LAY), over the top of the
  *     shoulder; the lean from upright of the coat's posed surface there (45 degrees: the shoulder
  *     point, where the slope turns down into the arm; a sleeve's head is set there), before (the
@@ -103,6 +106,8 @@ const ASSET = 'glessner_john_j_1904';
 const out = { asset: ASSET, notch: {}, seam: {} };
 const deg = (r) => r * 180 / Math.PI;
 const LAPELS = /(lapel_silk|frock_coat_lapels)(_lod\d+)?$/;
+const bindPositions = (m) => { const p = m.geometry.attributes.position, a = new Float64Array(p.count * 3), v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m.bindMatrix); a[i * 3] = v.x; a[i * 3 + 1] = v.y; a[i * 3 + 2] = v.z; } return a; };
+const jointsOf = (m) => { const out = {}, M = new THREE.Matrix4(), v = new THREE.Vector3(); m.skeleton.bones.forEach((b, i) => { M.copy(m.skeleton.boneInverses[i]).invert(); v.setFromMatrixPosition(M); out[b.name] = [v.x, v.y, v.z]; }); return out; };
 
 /** Every mesh's points in the bind pose and in the idle clip's first frame (world, metres). */
 function poses(g) {
@@ -119,20 +124,42 @@ function poses(g) {
 }
 
 // ---- 1. the notch ---------------------------------------------------------------------------------
+// the notch: the lapel's gorge, where its rolled edge meets the collar leaf (bind, the coat's
+// own units: 35 to 125 mm below the neck joint, in front of it by 60 mm or more)
+const NOTCH = { below: [0.035, 0.125], front: 0.06 };
 function shear(g, P) {
   const rows = [];
   g.scene.traverse((o) => {
     if (!o.isSkinnedMesh || !LAPELS.test(o.name)) return;
-    const r = P.rest.get(o), q = P.posed.get(o), idx = o.geometry.index.array, d = [];
+    const r = P.rest.get(o), q = P.posed.get(o), idx = o.geometry.index.array, d = [], dn = [];
+    const bp = bindPositions(o), J = jointsOf(o), inNotch = (i) => { const dy = J.neck_01[1] - bp[i * 3 + 1]; return dy >= NOTCH.below[0] && dy <= NOTCH.below[1] && bp[i * 3 + 2] - J.neck_01[2] >= NOTCH.front; };
     for (let t = 0; t < idx.length; t += 3) for (let k = 0; k < 3; k++) {
       const a = idx[t + k], b = idx[t + (k + 1) % 3];
       if (Math.hypot(r[a * 3] - r[b * 3], r[a * 3 + 1] - r[b * 3 + 1], r[a * 3 + 2] - r[b * 3 + 2]) > 0.02) continue;
-      d.push(1000 * Math.hypot(...[0, 1, 2].map((c) => (q[a * 3 + c] - r[a * 3 + c]) - (q[b * 3 + c] - r[b * 3 + c]))));
+      const e = 1000 * Math.hypot(...[0, 1, 2].map((c) => (q[a * 3 + c] - r[a * 3 + c]) - (q[b * 3 + c] - r[b * 3 + c])));
+      d.push(e); if (inNotch(a) && inNotch(b)) dn.push(e);
     }
-    d.sort((x, y) => x - y);
-    rows.push({ mesh: o.name, edges: d.length, max_mm: +d[d.length - 1].toFixed(2), p99_mm: +d[Math.floor(d.length * 0.99)].toFixed(2) });
+    d.sort((x, y) => x - y); dn.sort((x, y) => x - y);
+    rows.push({ mesh: o.name, edges: d.length, max_mm: +d[d.length - 1].toFixed(2), p99_mm: +d[Math.floor(d.length * 0.99)].toFixed(2),
+      notch_edges: dn.length, notch_max_mm: +(dn[dn.length - 1] ?? 0).toFixed(2), notch_p99_mm: +(dn[Math.floor(dn.length * 0.99)] ?? 0).toFixed(2) });
   });
   return rows;
+}
+/** Under the lapels: each lapel point's nearest waistcoat point (bind, within 30 mm) and how far apart
+ * their moves from the bind to the idle pose are (mm): the waistcoat left on the arm came out
+ * through the lapel beside the notch (round 14's picture run 1, materials/wool-r14-lapel-yawm16). */
+function apart(g, P) {
+  let lap = null, vest = null;
+  g.scene.traverse((o) => { if (!o.isSkinnedMesh) return; if (/lapel_silk(_lod\d+)?$/.test(o.name)) lap = o; if (/_waistcoat[a-z_]*?(_lod\d+)?$/.test(o.name)) vest = o; });
+  assert(lap && vest, `${ASSET}: a lapel facing and a waistcoat`);
+  const lr = P.rest.get(lap), lq = P.posed.get(lap), vr = P.rest.get(vest), vq = P.posed.get(vest), d = [];
+  for (let i = 0; i < lr.length / 3; i++) {
+    let best = 0.03 ** 2, j = -1;
+    for (let k = 0; k < vr.length / 3; k++) { const e = (lr[i * 3] - vr[k * 3]) ** 2 + (lr[i * 3 + 1] - vr[k * 3 + 1]) ** 2 + (lr[i * 3 + 2] - vr[k * 3 + 2]) ** 2; if (e < best) { best = e; j = k; } }
+    if (j >= 0) d.push(1000 * Math.hypot(...[0, 1, 2].map((c) => (lq[i * 3 + c] - lr[i * 3 + c]) - (vq[j * 3 + c] - vr[j * 3 + c]))));
+  }
+  d.sort((a, b) => a - b);
+  return { pairs: d.length, max_mm: +d[d.length - 1].toFixed(2), p95_mm: +d[Math.floor(d.length * 0.95)].toFixed(2) };
 }
 const before = dress(await load(ASSET, 0), ASSET, { trim: { chestHeld: false } });
 const after = dress(await load(ASSET, 0), ASSET);
@@ -140,11 +167,18 @@ const held = after.scene.userData.chicagoTrim?.chestHeld ?? [];
 const Pb = poses(before), Pa = poses(after);
 out.notch = { clip: Pa.clip, chest_held: held, before: shear(before, Pb), after: shear(after, Pa) };
 assert(held.length && held.every((h) => h.points > 0), 'the frock coat\'s chest panel is held on the collarbone');
+assert(held.some((h) => /frock_coat_lapels/.test(h.mesh)) && held.some((h) => /four_in_hand_tie/.test(h.mesh)), 'and the lapels and their facings over it, once cut');
+out.notch.under = { before: apart(before, Pb), after: apart(after, Pa) };
+{ const { before: b, after: a } = out.notch.under;
+  console.log(`1. notch, the waistcoat under the lapel facing: their moves part by at most ${b.max_mm} -> ${a.max_mm} mm (95th percentile ${b.p95_mm} -> ${a.p95_mm} mm, ${a.pairs} pairs)`);
+  assert(a.max_mm < b.max_mm && a.p95_mm < 0.5 * b.p95_mm, `the waistcoat moves with the lapel over it (${a.max_mm} mm)`); }
 for (const a of out.notch.after) {
   const b = out.notch.before.find((r) => r.mesh === a.mesh);
-  console.log(`1. notch, ${a.mesh}: neighbouring points part, bind to idle pose, at most ${b.max_mm} -> ${a.max_mm} mm (99th percentile ${b.p99_mm} -> ${a.p99_mm} mm)`);
-  assert(b.max_mm > 10, `${a.mesh}: the lapels sheared at the notch before (${b.max_mm} mm)`);
-  assert(a.max_mm < 0.5 * b.max_mm && a.max_mm < 8, `${a.mesh}: the lapels move with the chest, no shear at the notch (${a.max_mm} mm)`);
+  console.log(`1. notch, ${a.mesh}: neighbouring points part, bind to idle pose, at the notch at most ${b.notch_max_mm} -> ${a.notch_max_mm} mm (99th percentile ${b.notch_p99_mm} -> ${a.notch_p99_mm} mm, ${a.notch_edges} edges); over the whole piece at most ${b.max_mm} -> ${a.max_mm} mm (99th percentile ${b.p99_mm} -> ${a.p99_mm} mm)`);
+  assert(a.notch_edges > 20, `${a.mesh}: the notch is found`);
+  assert(b.notch_max_mm > 10, `${a.mesh}: the lapels sheared at the notch before (${b.notch_max_mm} mm)`);
+  assert(a.notch_max_mm < 0.3 * b.notch_max_mm && a.notch_max_mm < 5, `${a.mesh}: the lapels move with the chest, no shear at the notch (${a.notch_max_mm} mm)`);
+  assert(a.max_mm < b.max_mm && a.p99_mm < b.p99_mm, `${a.mesh}: and no more anywhere on it than before`);
 }
 
 // ---- 2. the seam ----------------------------------------------------------------------------------

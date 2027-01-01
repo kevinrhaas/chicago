@@ -11557,7 +11557,8 @@ step "The Windows release check handles slow starts and only stops its own Chrom
 # T-4732 (People H24 follow-up), round 14: round 13's review still saw John's pinstripes jog into a
 # Z at the lapel notch (materials/wool-r13-lapel) and the new sleeve seam a little low. The lapels
 # took the coat's pull of the upper arm and slid past their roll line when the arms came down;
-# the frock coat's chest panel is now carried on the collarbone (human-trim.js holdChest), and the
+# the frock coat's chest panel, the waistcoat under it and the lapels over it are now carried on the
+# collarbone (human-trim.js holdChest), and the
 # seam's plane leans in over the arm's line to the shoulder point (fabric.js LAY.lean). Node only
 # (John's coat dressed by the page's passes, bind to idle pose), about 5 s. Not a visual review.
 # Added at the end to keep earlier steps in their --part k/N slots.
