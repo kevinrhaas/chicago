@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
-import { createStreetTalk, speakersOf, personVoice, sayKey } from '../renderers/web/js/street-talk.js';
+import { createStreetTalk, speakersOf, personVoice, sayKey, STREET } from '../renderers/web/js/street-talk.js';
 import { textKey } from '../renderers/web/js/narration.js';
 import { speakerContext, turnPlayer } from '../renderers/web/js/encounter.js';
 import { dialogueTurn } from '../renderers/web/js/encounter-dialogue.js';
@@ -41,6 +41,26 @@ function player(options = {}) {
     media: () => media, visitor: () => ({ e: 0, n: 0 }), speech: () => mix,
     fetcher: async url => { requests.push(String(url)); return Response.json(pack); }, ...options });
   return { talk, starts, ends, poses, events, media, actor, mix, requests };
+}
+
+// Nearby crowd members often share a numeric prefix. They used to have the
+// exact same pitch. Their registers now carry across media and local speech.
+{
+  const group = Array.from({ length: 10 }, (_, i) => 'extra:m:visitor-' + i);
+  const cast = group.map(id => encounterVoice(id, { sex: 'm', age: 32 }));
+  assert.ok(new Set(cast.map(c => c.timbre)).size >= 8);
+  for (const [i, c] of cast.entries()) {
+    assert.equal(c.profile, 'm1');
+    assert.ok(Math.abs(Math.log2(c.timbre) * 12) < 1);
+    assert.equal(Math.sign(c.timbre - 1), Math.sign(c.pitch - 1));
+    assert.equal(c.timbre, encounterVoice(group[i], { sex: 'm', age: 32, delivery: 'yell' }).timbre);
+  }
+  const clause = 'The path follows the river from the landing to the houses along the south bank,';
+  const line = clause + ' where Mr. Smith and his family ' + 'often go out to look at the boats '.repeat(6);
+  const parts = speechPieces(line);
+  assert.equal(parts[0], clause);
+  assert.equal(parts.join(''), line);
+  assert.ok(parts.every(s => s.trim() && s.length <= 180));
 }
 
 // A sampled age of zero is not a verified infant. The card can withhold it.
@@ -180,6 +200,8 @@ for (const scene of ['1812', '1835', '1871', '1893_downtown', '1904']) {
     talk.update(0);
     await Promise.resolve();
     assert.equal(media.src, packClip(pack, voicePack, text, who)?.url, scene + '/' + id);
+    assert.equal(media.playbackRate, who.timbre);
+    assert.equal(media.preservesPitch, false);
     media.end();
     assert.equal(talk.state.telling, null);
   }
@@ -188,6 +210,53 @@ for (const scene of ['1812', '1835', '1871', '1893_downtown', '1904']) {
   talk.dispose();
 }
 console.log(total, 'speaker rows,', unmapped, 'newly covered');
+
+// The 1835 street roster omits some school-age tellers. Their role answers
+// and follow-ups already exist in the shared boy's voice. Match exact words
+// without changing the speaker of personal stories or the ambient roster.
+{
+  const scene = '1835', personId = 'rc_bourassa_madeleine_1';
+  const lib = read(new URL('data/tales/1835.json', root));
+  const street = read(new URL('data/narration/street/1835.json', root));
+  assert.deepEqual(speakersOf(street, personId), []);
+  const who = speakerContext({ scene, thing: { personId }, lib, date: '1835-07-01' });
+  const clips = {}, turns = [];
+  for (const id of ['a35-tm-auction', 'a35-tm-surveyor', 'a35-tm-fur']) {
+    const first = dialogueTurn(who, null, 'ask:' + id);
+    const follow = dialogueTurn({ ...who, previous: first }, first.state, 'follow:' + id + ':0');
+    for (const [turn, suffix] of [[first, ''], [follow, '.more0']]) {
+      assert.ok(turn.intent.endsWith(id + (suffix ? ':0' : '')));
+      const sha = await textKey(turn.text), speaker = 'street:boy';
+      clips[sayKey(sha, speaker)] = { scene, speaker, text_sha256: sha, part: 'tale',
+        part_id: id + suffix + ':0@' + speaker, file: 'narration/' + id + suffix + '.mp3' };
+      turns.push(turn);
+    }
+  }
+  const word = turns[0].text, sha = await textKey(word);
+  clips[sayKey(sha, 'street:mannered_boy')] = { file: 'narration/own.mp3' };
+  street.people.mapped = 'mannered_boy';
+  const unrelated = 'This is a personal story.', key = await textKey(unrelated);
+  clips[sayKey(key, 'street:boy')] = { ...clips[sayKey(sha, 'street:boy')], text_sha256: key, part_id: 'personal:0@street:boy' };
+  const { talk, events, media, starts } = player({ scene, library: true, voicePack: null,
+    fetcher: async url => Response.json(String(url) === location.href ? { clips } : street) });
+  const options = { ...who, ...events, delivery: 'talk', emotion: 'concentration' };
+  for (const turn of turns) {
+    assert.ok(await talk.speak(personId, turn.lines, options));
+    talk.update(0); await tick();
+    assert.equal(starts.at(-1).source, 'recording');
+    assert.equal(starts.at(-1).text, turn.text);
+    media.end();
+  }
+  assert.ok(await talk.speak('mapped', [word], options));
+  talk.update(0); await tick();
+  assert.match(media.src, /\/own\.mp3$/);
+  media.end();
+  for (const hint of [{ age: 2 }, { age: 24 }, { child: false }, { sex: 'f' }, { delivery: 'whisper' }]) {
+    assert.equal(await talk.speak(personId, [word], { ...options, ...hint }), false);
+  }
+  for (const text of [unrelated, word + ' More.']) assert.equal(await talk.speak(personId, [text], options), false);
+  talk.dispose();
+}
 
 {
   // The matching complete recording wins over a partial variant or a new take.
@@ -203,10 +272,43 @@ console.log(total, 'speaker rows,', unmapped, 'newly covered');
   for (const i of [0, 1]) {
     talk.update(1); await tick();
     assert.equal(media.src, 'https://test.local/narration/' + i + '.mp3');
+    assert.equal(media.playbackRate, 1);
+    assert.equal(media.preservesPitch, true);
     media.end();
   }
   assert.deepEqual(starts.map(r => r.source), ['recording', 'recording']);
   assert.deepEqual(ends, ['ended']); assert.equal(packed, false);
+}
+
+// One fully recorded pack performance beats a partial or unreachable
+// recording. When no complete reading exists, keep what can be heard.
+for (const unavailable of ['partial', 'offline']) {
+  const first = 'Good day to you.';
+  const second = pack.clips.find(c => c.profile === 'm1' && c.delivery === 'talk' && c.emotion === 'smile').text;
+  const clips = { [sayKey(await textKey(first), 'street:gent')]: { file: 'narration/first.mp3' } };
+  if (unavailable === 'offline') clips[sayKey(await textKey(second), 'street:gent')] = { file: 'narration/second.mp3' };
+  const { talk, events, media, starts, ends } = player({ library: true, fetcher: async url => Response.json(
+    String(url) === location.href ? { clips } : String(url) === voicePack.href ? pack : { people: { a: 'gent' }, lines: [] }) });
+  const options = { ...events, sex: 'm', age: 31, emotion: 'smile' };
+  assert.ok(await talk.speak('a', [first, second], options));
+  if (unavailable === 'offline') {
+    media.play = () => Promise.reject(Error('offline'));
+    talk.update(0); await tick();
+    assert.match(media.src, /narration\/first\.mp3$/);
+    media.play = Media.prototype.play;
+  }
+  for (const line of [first, second]) {
+    talk.update(1); await tick();
+    assert.equal(starts.at(-1).text, line);
+    assert.equal(starts.at(-1).source, 'pack');
+    media.end();
+  }
+  assert.ok(await talk.speak('a', [first, 'An unrecorded paragraph.'], options));
+  talk.update(1); await tick();
+  assert.equal(starts.at(-1).source, 'recording');
+  media.end(); talk.update(1);
+  assert.deepEqual(ends, ['ended', 'unavailable']);
+  talk.dispose();
 }
 
 // A temporary loss of connectivity must not silence a whole session.
@@ -426,6 +528,56 @@ try {
   document.hidden = false; mix.audible = false;
   assert.equal(await talk.speak('a', ['Stop!'], options), false);
   assert.equal(utterances.at(-1), loud);
+
+  // A paragraph with a device-only middle must not change speaker twice.
+  // A new preferred domestic voice arriving later must not recast this actor.
+  const visit = player({ walls: { heard: () => ({ gain: .5, hz: 2100 }) } });
+  const man = { ...visit.events, sex: 'm', age: 31 };
+  const reply = ['Good day to you.', 'An unrecorded paragraph.', 'Good day to you.'];
+  assert.ok(await visit.talk.speak('same', reply, man));
+  const alex = { name: 'Alex', lang: 'en-US', localService: true };
+  for (const text of reply) {
+    visit.talk.update(1); await tick();
+    const u = utterances.at(-1);
+    assert.equal(u.text, text);
+    assert.equal(u.voice, voices[2]);
+    speechSynthesis.getVoices = () => [...voices, alex];
+    u.onend();
+  }
+  assert.deepEqual(visit.starts.map(e => e.source), ['device', 'device', 'device']);
+  assert.deepEqual(visit.ends, ['ended']);
+
+  // An interrupted shout cannot leak its gain into a whisper. Both the
+  // media bus and device volume must reflect the listener and intervening wall.
+  const gain = { setValueAtTime(v) { this.onset = v; }, setTargetAtTime(v) { this.moving = v; } };
+  visit.mix.ctx.createGain = () => ({ gain, connect() {}, disconnect() {} });
+  visit.mix.ctx.createBiquadFilter = () => ({ Q: {}, frequency: { setTargetAtTime() {} }, connect() {}, disconnect() {} });
+  assert.ok(await visit.talk.speak('same', ['Look out!'], { ...man, delivery: 'yell' }));
+  visit.talk.update(0); await tick();
+  const yell = gain.onset;
+  visit.actor.e = 8;
+  const whisper = { ...man, delivery: 'whisper' };
+  assert.ok(await visit.talk.speak('same', ['A little closer, if you please.'], whisper));
+  visit.talk.update(0); await tick();
+  const distant = gain.onset;
+  assert.ok(yell > distant && Math.abs(distant - STREET.greet_level * .4 * .42 * .5) < 1e-6);
+  visit.talk.update(.1);
+  assert.equal(gain.moving, distant);
+  visit.media.end();
+  const say = async id => {
+    assert.ok(await visit.talk.speak(id, ['Can you keep this quiet?'], whisper));
+    visit.talk.update(0); await tick();
+    const u = utterances.at(-1);
+    u.onend();
+    return u;
+  };
+  const again = await say('same');
+  assert.equal(again.voice, voices[2]);
+  assert.equal(again.volume, visit.mix.volume * distant);
+  assert.equal((await say('other')).voice, alex, 'a recycled actor must get a fresh casting');
+  speechSynthesis.getVoices = () => [{ ...alex, localService: false }, ...voices];
+  assert.equal((await say('other')).voice, voices[2], 'a formerly local reader is ineligible online');
+  visit.talk.dispose();
 } finally {
   delete globalThis.speechSynthesis; delete globalThis.SpeechSynthesisUtterance; delete globalThis.document;
 }

@@ -1,0 +1,9 @@
+{
+  "kind": "feature",
+  "title": "Follow a clue from one speaker to another",
+  "items": [
+    "Choose a nearby witness, show the object and bring their answer back. The Pack remembers whom you met.",
+    "Ask someone to repeat a clue, continue a story or explain what they meant.",
+    "Watch faces and gestures settle between phrases. A marker identifies the speaker in a crowd."
+  ]
+}

@@ -25,7 +25,7 @@ import { surfaceFor, restMatrix, headFrame, boneRest } from './human-skin.js';
 import { lipRim } from './human-mouth.js';
 import { SMILE, seededRandom } from './human-variation.js';
 // T-4300 (H14): independent lips, one-sided brows and mouth, and the lids' skin, in Full.
-import { ARTICULATION_TARGETS, articulationField, articulationPose, createSpeechLips, lowerShares, mouthCurve, personalLean, UPPER_FACE } from './human-face-articulation.js';
+import { ARTICULATION_TARGETS, articulationField, articulationPose, createSpeechLips, lowerShares, mouthCurve, personalLean, UPPER_FACE, BROW_SIDE } from './human-face-articulation.js';
 
 export const EXPRESSION_NAMES = Object.freeze(['smile', 'laugh', 'surprise', 'mad', 'scared', 'sad', 'indifferent', 'concentration']);
 export const EXPRESSION_TARGETS = Object.freeze(['chiExprInnerBrow', 'chiExprOuterBrow', 'chiExprCheek', 'chiExprCorner', 'chiExprWidth', 'chiExprTension']);
@@ -34,7 +34,7 @@ export const EXPRESSION_LIMITS = Object.freeze({ inner_brow_m: .004, outer_brow_
 const N = EXPRESSION_TARGETS.length, LID = 6, JAW = 7, FITTED = 8, CONTROL = 9, LAUGH = 10, CHANNELS = 11;
 // T-4393: Extra scalar weights for faces with their own fitted smile, including after
 // a level change mid-transition. These use the same six geometry fields.
-const CHEEK = 2, CORNER = 3, WIDTH = 4, PORTRAIT = CHANNELS;
+const INNER_BROW = 0, OUTER_BROW = 1, CHEEK = 2, CORNER = 3, WIDTH = 4, PORTRAIT = CHANNELS;
 // T-4300: then the five articulated fields' eased weights (human-face-articulation.js).
 const M = ARTICULATION_TARGETS.length, ART = PORTRAIT + 3, TOTAL = ART + M;
 const ARTICULATED = Object.freeze([...EXPRESSION_TARGETS, ...ARTICULATION_TARGETS]);
@@ -351,7 +351,7 @@ export function createHumanExpression({ id = 'human', scene = null, pool = null,
   const lean = personalLean(seededRandom(`face-lean:${id}`)), speech = createSpeechLips(), lips = new Float64Array(M);
   // T-4300: and the lips of the mouth's own talk (human-mouth.js `lips`), where speak() has set none.
   const voiced = createSpeechLips();
-  let talkingNow = false;
+  let talkingNow = false, emphasis = 0;
   let root = null, candidates = [], shape = null, bindings = [], price = null, richPrice = null, priceTexture = 0, admitted = false, disposed = false, articulated = false;
   let name = 'indifferent', intensity = 0, elapsed = 1, transition = 0, hold = Infinity, manual = false, clock = 0, nearNow = false, lastMouth = null;
   let generation = 0, building = null, failure = null, geometryBlend = 1;
@@ -462,12 +462,12 @@ export function createHumanExpression({ id = 'human', scene = null, pool = null,
     get admitted() { return admitted; },
     /** Natural blink is 0..1. Even a surprised face shuts at exactly 1. */
     composeBlink(natural, rest = 0) {
-      const b = clamp(finite(natural, 0), 0, 1), at = clamp(finite(rest, 0) + (nearNow ? current[LID] : 0), -.22, .65);
+      const b = clamp(finite(natural, 0), 0, 1), at = clamp(finite(rest, 0) + (nearNow ? current[LID] - emphasis * .13 : 0), -.22, .65);
       // At contact the rest contribution is exactly zero, including when
       // looking up or widening the eyes has moved the resting weight below zero.
       return b + (1 - b) * at;
     },
-    apply(dt, { near = false, distance = Infinity, mouth = root?.userData?.chiMouth ?? null } = {}) {
+    apply(dt, { near = false, distance = Infinity, reply = null, mouth = root?.userData?.chiMouth ?? null } = {}) {
       if (disposed) return;
       dt = dt > 0 && Number.isFinite(dt) ? Math.min(dt, .1) : 0;
       nearNow = near === true;
@@ -476,7 +476,11 @@ export function createHumanExpression({ id = 'human', scene = null, pool = null,
       // articulate it: the six symmetric fields have no lips to give them, so talk never takes those.
       const talking = talkingNow = !speech.active && !!mouth?.lips;
       voiced.set(talking ? mouth.lips : null);
-      let expressing = speech.active;
+      // Layer a short lift over the current expression, never over the
+      // voice or jaw. Hold the same face through a pause between accents.
+      // The light tier has no extra targets and keeps the eyelid cue.
+      emphasis = nearNow && reply ? clamp(finite(reply.brow, 0), -.45, .7) : 0;
+      let expressing = speech.active || !!reply?.expressive || Math.abs(emphasis) > 1e-4;
       for (let k = 0; k < TOTAL && !expressing; k++) if ((k < N || k >= ART) && (Math.abs(current[k]) > 1e-5 || Math.abs(target[k]) > 1e-5)) expressing = true;
       const moving = expressing || (talking && pool?.detail === 'full');
       if (!nearNow || !moving || !shape || !pool) release();
@@ -526,6 +530,11 @@ export function createHumanExpression({ id = 'human', scene = null, pool = null,
           influences[binding.slots[k]] = (k === WIDTH && widen ? clamp(current[channel] + widen, -1, 1) : current[channel]) * geometryBlend;
         }
         if (rich) for (let j = 0; j < M; j++) influences[binding.slots[N + j]] = lips[j] * geometryBlend;
+        if (emphasis) {
+          influences[binding.slots[INNER_BROW]] = clamp(current[INNER_BROW] + emphasis, -1, 1) * geometryBlend;
+          influences[binding.slots[OUTER_BROW]] = clamp(current[OUTER_BROW] + .8 * emphasis, -1, 1) * geometryBlend;
+          if (rich) influences[binding.slots[N + BROW_SIDE]] = clamp(lips[BROW_SIDE] + lean * emphasis, -1, 1) * geometryBlend;
+        }
       }
       if (mouth !== lastMouth) { lastMouth?.express?.(null); lastMouth = mouth; }
       if (lastMouth?.express) {

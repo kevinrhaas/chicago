@@ -6,9 +6,11 @@ For a reproducible introduction, open the [Sauganash Hotel meeting](http://127.0
 
 1. Ask Alexander N. Fullerton for his story. Ask “Where are the Forks?” to start walking directions.
 2. Choose **Can you help me?** and take the folded paper. Read its clue in **Pack**.
-3. Leave, talk to Orrin Sheldon nearby, and show him the paper. He can explain the two ink marks.
-4. Return to Fullerton with the explanation. Check **Log book** and **Pack**. The return can be credited once.
+3. Try “What was the clue again?” or “What should I do next?” Select **Choose a witness nearby** and choose Orrin Sheldon if he is still there. Show him the paper. Ask “What did you say?” to hear the explanation again.
+4. Choose **Return to Alexander N. Fullerton**, or use the matching entry in the Pack. Choose **Bring back word** to report what Sheldon said. Check **Log book** and **Pack**. The return can be credited once.
 5. Try “Would you carry this box for me?” and accept the offered job. A change of day or activity can change the response.
+
+You can leave at any stage. Open **Pack** to see unfinished errands first. Expand **People met** to revisit a speaker and continue a story. The list belongs to this district. Selecting a nearby person starts a meeting without sharing the object. If they leave, pick someone else or approach a speaker in the street. A named resident can also be found through the directory when available. Crowd visitors might no longer be present.
 
 ## How to extend a conversation
 
@@ -16,6 +18,8 @@ For a reproducible introduction, open the [Sauganash Hotel meeting](http://127.0
 - `encounter-dialogue.js` exposes the pure function `dialogueTurn(context, previousState, input)`. Give it the exact district, person ID, date and the person's card and tale library where available. Pass the active waypoint and current position for direction questions. The return includes caption lines, choices, a new state, acting directions and effects. Matching uses scripted English and the available record. Unrecognized questions can be declined. Never pass player text to a speech reader.
 - `encounter-repertoire.js` holds the district lines, trade cues and ten object puzzles. Add a matching mesh in `human-offer.js` for each new object. Story and clue precede collection. Very young speakers have short exchanges without errands. The state distinguishes the fair from downtown in 1893.
 - `encounter-journal.js` saves flags, item, witness and completion by scene in the browser. Typed questions and the transcript live only in the open conversation. If storage fails the visit can continue in memory. An unreadable save is left intact. Changes in multiple tabs are not transactional.
+- Pass the preceding reply as `context.previous` for a follow-up in the current conversation. For example, a witness can repeat their reading without awarding a second credit. Only the active visit holds this reply. Saved story and place identifiers are resolved against the current scene and date. A trek keeps its own waypoint.
+- `encounter-visits.js` shares the four progress indicators and witness list between **Talk** and **Pack**. `streetVisits` looks up visible speakers again on selection. Choosing a name, including **Meet again**, cannot create a clue, witness or return. Only the selected exchange does that. The closest five eligible contacts appear within eight metres.
 - For trek scripts, listen on window for `chicago4d:encounter`. Its detail includes `scene`, `personId`, `intent`, `effects` and, where applicable, `item`. Effects include `clue`, `collect`, `guide`, `witness`, `returned` and `order`. A request is a proposal. Only an accepted order emits the order effect. That signals the start of a task. The day engine controls its outcome. An existing trek keeps its waypoint.
 
 ```js
@@ -34,6 +38,8 @@ window.addEventListener('chicago4d:encounter', ({ detail }) => {
 `human-performance.js` scores ten gestures, four deliveries and nine facial states on existing rigs. It uses the audio clock when present. Silent caption timing is approximate. Existing grips, seated poses and locomotion take priority. A free hand can present a prop. A worker with a load can point with eyes and chin while keeping the load steady. Baskets hang upright at the hand. Woodcutters follow an arc above the block. The exchange still works without one. Reduced motion suppresses the optical push and the prop display. Distant crowd cards and seated instances do not acquire a new rig. The shader warm-up path reuses a previously drawn skin while a facial expression program links.
 
 The people, voices, movements, dialogue and objects are reconstructions. See L-people-encounters in [LIBERTIES](LIBERTIES.md). The recorded arrivals, existing cards, tales and scene dates constrain the dialogue. A sampled origin or inferred motive on a household card is omitted from the generated arrival story. The historical card remains available for provenance. A successful data test cannot authenticate a line, an accent or a gesture.
+
+The question and listening poses use the existing facial controls. Phrase boundaries and gestures are estimates timed to the performance. The speaker marker follows the current rig’s head and the voice level. Reduced motion keeps the level display still.
 
 ## Speech in the browser
 
@@ -90,5 +96,6 @@ node tools/test_encounter_voices.mjs
 python3 tools/render_encounter_voices.py --check --output renderers/web/encounter-voices
 node tools/test_encounter_voice_browser.mjs
 node tools/test_encounter_walk.mjs --static
+node tools/test_encounter_walk.mjs --visits
 node tools/test_encounter_walk.mjs --scenes
 ```
