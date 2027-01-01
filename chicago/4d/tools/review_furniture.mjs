@@ -80,7 +80,7 @@ try {
     const refs = (room ? Object.keys(room.pieces) : [id]).map(key => {
       const { source, credit, size, media, file } = kit.models[key].glb;
       const drawing = source.match(/^reconstructed:ai-drawn reference (\w+)$/);
-      const url = referenceUrl(source) || (drawing && 'https://github.com/kevinrhaas/chicago/blob/dev/chicago/4d/tools/ai3d_pilot/inputs/' +
+      const url = referenceUrl(source) || (drawing && 'https://github.com/kevinrhaas/chicago/blob/' + run.build + '/chicago/4d/tools/ai3d_pilot/inputs/' +
         file.slice(0, 4) + '/ai/' + drawing[1] + '.webp');
       return { key, source, credit, url, catalogSize: size, media };
     });
@@ -124,7 +124,7 @@ try {
       return { center: box.getCenter(new T.Vector3()).toArray(), size: box.getSize(new T.Vector3()).toArray() };
     }, { id, simple, room, year: plans[id]?.year, fov: run.fov });
     const anchor = prior?.subjects[name];
-    if (prior) assert(anchor?.id === id && prior.fov === run.fov, 'different baseline for ' + name);
+    if (prior) assert(anchor?.id === id && anchor.room === (room ? detail : null) && anchor.simple === simple && prior.fov === run.fov, 'different baseline for ' + name);
     const computed = poses(bounds, detail);
     const cameras = anchor?.cameras ?? (simple ? run.subjects.fridge.cameras : computed);
     assert.deepEqual(Object.keys(cameras), Object.keys(computed), 'unexpected views for ' + name);
