@@ -59,7 +59,7 @@ function soleTravel(b, file) {
   return drifts;
 }
 
-// Feed nine walkers to a real crowd layer. Keep each on a straight stretch
+// Feed nine solo walkers and a pair to a real crowd layer. Keep each on a straight stretch
 // outside the near handover. Read phase from the instance attribute used for
 // interpolation. Check displacement against phase, not the requested speed alone.
 async function playback(gltf, stride) {
@@ -74,6 +74,14 @@ async function playback(gltf, stride) {
     persons[person] = { looks: { height_scale: scale } };
     const start = -50 * hash01('p:' + person);
     list.push({ person, asset_id: asset, path: [[start, -lane], [start + 50, -lane]], pace, minute: 1, d: lane, scale });
+  }
+  // T-4863. Two abreast, one yielding for a second. The other must
+  // shorten their advance too, without slowing the one yielding twice.
+  for (const order of [0, 1]) {
+    const d = 30 + order, person = 'pair-' + order, path = [[-25, -d], [25, -d]];
+    persons[person] = { looks: { height_scale: 1 } };
+    list.push({ person, asset_id: asset, path, returnPath: path, phase: 0.5, minute: 1, d,
+      pace: PACE_M_S, scale: 1, party: { id: 'pair', order, behind: 0 } });
   }
   const assets = { async acquire() { return gltf; }, release() {}, async variation() { return { persons }; } };
   const layer = createCrowd({ tier: 'full', humans: { assets, actors: [], shown: true }, problems });
@@ -101,15 +109,18 @@ async function playback(gltf, stride) {
   };
   let prev = sample();
   for (let frame = 0; frame < 120; frame++) {
+    const yielding = layer.spacingActors().find(a => a.id === 'walker:pair-0');
+    const k = frame < 60 ? 0.4 : 1;
+    yielding.paceK = yielding.strideK = k;
     step();
     const now = sample();
     for (const p of now) {
       const old = prev.find(a => a.lane === p.lane);
-      const { pace, scale } = list.find(t => t.d === p.lane);
+      const { pace, scale, party } = list.find(t => t.d === p.lane);
       const moved = p.e - old.e;
-      assert(Math.abs(p.scale - scale) < 1e-6 && Math.abs(moved - pace / 60) < 1e-5);
+      assert(Math.abs(p.scale - scale) < 1e-6 && Math.abs(moved - pace * (party ? k : 1) / 60) < 1e-5);
       assert(Math.abs(((p.phase - old.phase + 1) % 1) * stride * scale - moved) < 1e-5,
-        asset + ' walk phase disagrees with ground distance at ' + pace + ' m/s, scale ' + scale);
+        asset + ' lane ' + p.lane + ' walk phase disagrees with ground distance at ' + pace + ' m/s, scale ' + scale);
     }
     prev = now;
   }
