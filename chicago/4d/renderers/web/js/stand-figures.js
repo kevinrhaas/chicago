@@ -185,10 +185,11 @@ function bodies(group,pack,limit) {
   const cup=batch(group,new T.CylinderGeometry(.045,.035,.11,9),new T.MeshLambertMaterial({color:0xded3ad}),limit);
   const bun=batch(group,new T.SphereGeometry(.057,8,6),new T.MeshLambertMaterial({color:0xc98b46}),limit);
   const all=[...figures,cup,bun];
-  function draw(p,moving,amount,clock,bounce) {
+  function draw(p,moving,amount,clock,bounce,attention=0,look=0) {
     const mesh=figures[p.dress], index=mesh.count++;
     const {yaw,pos}=moving??p;
-    const {turn,lift}=gesture(p,clock);
+    const {turn,lift:sip}=gesture(p,clock);
+    const lift=sip*(1-attention);
     weights.fill(0);
     if(moving) {
       const r=moving.rise*3, f=Math.floor(r), frac=r-f;
@@ -198,7 +199,8 @@ function bodies(group,pack,limit) {
       weights[6+j]=moving.walk*(1-(w-j));
       weights[6+(j+1)%8]=moving.walk*(w-j);
     } else {
-      weights[p.side>0?1:0]=turn;
+      weights[p.side>0?1:0]=turn*(1-attention);
+      weights[look>0?1:0]+=Math.abs(look)*attention;
       weights[2]=lift;
     }
     mesh.setMorphAt(index,actor);
@@ -355,14 +357,54 @@ export function standRenderer(pack,stands,ball) {
       }
       if(!r.amount) {near.delete(p);continue;}
       if(p.moving) stats.walking++;
+      // A chosen spectator stays seated. Blend the two baked turns in
+      // place of chatting with a neighbor or lifting a cup to the mouth.
+      const performance=r.actor?.conversation;
+      if(performance || r.attention) {
+        performance?.advance(dt);
+        const listening=!reduced && !p.moving && performance?.active;
+        const side=Math.cos(p.yaw)*(eye.x-p.pos[0])-Math.sin(p.yaw)*(eye.z-p.pos[2]);
+        const gain=1-Math.exp(-7*dt);
+        const head=Math.max(-.9,Math.min(.9,side*.85));
+        r.look=(r.look??0)*(1-gain)+head*gain;
+        r.attention=reduced?0:(r.attention??0)*(1-gain)+(listening?gain:0);
+        if(!listening && r.attention<.002) r.attention=0;
+      }
       const bounce=cheer && !p.moving ? bounceAt(p.seed,since,cheer.s) : 0;
-      body.draw(p,p.moving,r.amount*opacity,clock,bounce);
+      body.draw(p,p.moving,r.amount*opacity,clock,bounce,r.attention,r.look);
     }
     body.end();
     stats.bodies=near.size;
   }
   const lastEye=new T.Vector3(Infinity,0,0);
+  // T-4836. Keep identity stable across menu refreshes. The close
+  // ring owns the proxy, never a body or a pick target for every seat.
+  function nearby(e,n,radius,eyeY,limit=Infinity) {
+    const out=[];
+    if(!group.visible) return out;
+    for(const [p,r] of near) {
+      const [x,y,z]=p.pos;
+      const distance=Math.hypot(x-e,z+n,y+.75-eyeY);
+      if(!(distance<=radius)) continue;
+      const {s}=r;
+      if(!s.mesh.visible || p.slot>=s.mesh.count || p.moving || r.amount<.5) continue;
+      if(!r.actor) {
+        const id='spectator:'+s.stand.name+':'+p.id;
+        // Same four RIDER_DRESSES and order as bake_stand_audience.
+        const sex=p.dress===1 || p.dress===2?'f':'m';
+        r.actor={id,extraId:'extra:'+sex+':'+id,e:x,n:-z,headY:y+.75,seated:true,standSeat:true,
+          root:{matrixWorld:new T.Matrix4().makeTranslation(x,y,z)},
+          get disposed() {
+            return !group.visible || near.get(p)!==r || !s.mesh.visible || p.slot>=s.mesh.count || !!p.moving || r.amount<.5;
+          }};
+      }
+      out.push({actor:r.actor,distance});
+      if(out.length>=limit) break;
+    }
+    return out.sort((a,b)=>a.distance-b.distance);
+  }
   function dispose() {
+    near.clear();
     group.removeFromParent();
     const materials=new Set();
     for(const mesh of group.children) {
@@ -374,7 +416,7 @@ export function standRenderer(pack,stands,ball) {
     pack.atlas.dispose();
     pack.palette.dispose();
   }
-  return {group,sections,stats,update,dispose};
+  return {group,sections,stats,update,dispose,nearby};
 }
 
 export async function createStandAudience({city,ball,ground,scene}) {

@@ -162,6 +162,9 @@ export function beginPerformance(actor, { reducedMotion = false, visitor } = {})
     if (closed || !canPerform(actor)) return;
     hush();
     score = performanceScore(line);
+    // An optional sentence stream uses spelling-based lip poses, timed
+    // against its decoded audio buffer even after a delayed render frame.
+    if (!score.voiced && typeof line.audioTime === 'function') score.audioTime = line.audioTime;
     elapsed = 0;
     read = level = null;
     glance = clock + 1.45 + random() * 1.1;
@@ -207,6 +210,7 @@ export function beginPerformance(actor, { reducedMotion = false, visitor } = {})
     dt = Number.isFinite(dt) ? clamp(dt, 0, .1) : 0;
     clock += dt;
     elapsed = Math.min(elapsed + dt, read === null || !score ? Infinity : read + .25);
+    if (score?.audioTime) elapsed = score.audioTime();
     if (score && !score.voiced && elapsed >= score.duration) listen();
     if (closed) {
       release += dt;

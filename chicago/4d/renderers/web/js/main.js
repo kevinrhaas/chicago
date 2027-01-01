@@ -11263,6 +11263,7 @@ async function boot() {
   const AIM_PERSON_M = 1.4;
   const aimRoot = new THREE.Vector3();
   function aimPerson(actor, thing = null, found = null) {
+    if (actor?.standSeat && !actor.disposed) return enuToWorld(actor.e, actor.n, actor.headY - .07);
     if (actor?.rider && !actor.disposed) {
       aimRoot.setFromMatrixPosition(actor.root.matrixWorld);
       return aimRoot.clone().setY(aimRoot.y + 1.05);
@@ -11365,6 +11366,7 @@ async function boot() {
       // A coachman on or by his box rides in the carriage's group, so his own e/n can be stale:
       // where he is drawn is read from his root (east = x, north = -z), or from his team's row.
       get at() {
+        if (a?.standSeat) return a.disposed ? null : [a.e, a.n];
         if (a?.rider) return a.disposed ? null : [a.rider.e, a.rider.n];
         if (a && !a.disposed && !a.indoors && a.root?.getWorldPosition && a.root.visible !== false) {
           a.root.getWorldPosition(talkAt);
@@ -11380,7 +11382,7 @@ async function boot() {
       actions: { out: [{ id: 'greet', label: 'Greet', said: '', steps: [{ seconds: 1.4, label: 'Greeting', run(t) {
         // A wave where the figure has one; never turned about (he may be on his box).
         if (t === 0) a?.actions?.greet?.();
-        if (t >= 1 && a?.id && !a.rider) greetCard(a);
+        if (t >= 1 && a?.id && !a.rider && !a.standSeat) greetCard(a);
       } }] }] },
     };
     interactions.add(thing);
@@ -11463,6 +11465,7 @@ async function boot() {
   let conversationView = 0;
   function canConverse(thing) {
     const a = thing.actor, at = thing.at;
+    if (a?.standSeat && !inStandReach(a)) return false;
     return !gateOpen && !walker.state.flying && !a?.disposed && !a?.indoors && a?.root?.visible !== false && !a?.jauntHost
       && !api.jauntHosts?.active?.includes?.(thing.personId)
       && !['lie', 'fallen', 'prone'].includes(a?.posture?.kind) && !a?.posture?.frame?.laid
@@ -11538,6 +11541,8 @@ async function boot() {
       ]);
       if (conversation !== session || !canConverse(thing)) { finish(); return; }
       const card = openEncounter({ thing, scene: loaded.scene, model, lib, speech: api.streetTalk,
+        rehearsalOutput: () => api.sound?.speech,
+        rehearsalDate: () => world.sunDate ?? loaded.scene.target_date,
         routine: residentRoster?.get(personId)?.routine,
         date: world.sunDate ?? loaded.scene.target_date, hour: sunHour(), fire: !!(api.fire?.active || api.postFire?.active),
         where: () => walker.state, treks: api.treks, reducedMotion: reducedMotion(),
@@ -11674,6 +11679,15 @@ async function boot() {
   }
   /** Anyone drawn this near is listed by Nearby, ahead or not (metres). */
   const NEARBY_PERSON_M = 6;
+  // Include height so the visitor cannot speak through an upper tier.
+  function inStandReach(a) {
+    const { e, n, eyeY, flying } = walker.state;
+    return !flying && !a.disposed && Math.hypot(a.e-e, a.n-n, a.headY-eyeY) <= NEARBY_PERSON_M;
+  }
+  function spectators(limit) {
+    const { e, n, eyeY, flying } = walker.state;
+    return flying ? [] : api.standAudience?.nearby?.(e, n, NEARBY_PERSON_M, eyeY, limit) ?? [];
+  }
   /** A person the look round meets is listed out to this far, and is greeted and asked as far. */
   const NEARBY_LOOK_PERSON_M = 30;
   /**
@@ -11729,6 +11743,7 @@ async function boot() {
     }
     const ownIds = new Set(list.map((t) => t.personId).filter(Boolean));
     for (const c of coachmenNear(e, n)) if (!ownIds.has(c.personId) && !own.has(c.actor)) count++;
+    if (spectators(1).length && !list.some(t => t.actor?.standSeat)) count++;
     peopleNear = { at: now, n: count };
     return count;
   }
@@ -11753,6 +11768,7 @@ async function boot() {
     let transit = null;
     for (const thing of near) {
       if (thing === aboard) continue;
+      if (thing.actor?.standSeat) continue; // grouped below, even after a previous visit
       const d = dist(thing.at);
       if (thing.kind === 'transit') { transit = thing; continue; }
       if (thing.kind === 'person') { people.set(thing.actor ?? thing.id, { thing, actor: thing.actor ?? null, name: thing.name, d }); continue; }
@@ -11891,6 +11907,21 @@ async function boot() {
       const key = who.thing?.id ?? who.actor?.personId ?? who.actor?.extraId ?? who.actor?.id ?? who.name;
       rows.push(oneChoice({ id: `p:${key}`, title: who.name, detail: where(who), icon: 'People', actor: who.actor,
         aim: () => aimPerson(who.actor ?? who.thing?.actor, who.thing, who.found), rows: () => personRows(who) }));
+    }
+    // Register a Talk action only for the selected seat. Recheck both
+    // the section and the distance after the visitor chooses a row.
+    if (spectators(1).length) {
+      rows.push({ id:'spectators', title:'Spectators in the stands', icon:'People',
+        rows: () => spectators().map(({actor,distance}, i) => ({
+          id:actor.id, title:'Talk to spectator ' + (i+1), detail:distanceWords(distance), icon:'People',
+          aim:() => aimPerson(actor),
+          run() {
+            if (!inStandReach(actor)) { hud.say('Out of reach'); return false; }
+            const thing = talkThing({actor, name:'A spectator'});
+            const talk = thing && nearbyActions(thing).find(row => row.id.endsWith('/converse'));
+            return talk?.run() ?? false;
+          },
+        })) });
     }
     for (const place of [...places.values()].sort(order)) {
       const title = nearbyPlaceTitle(place);

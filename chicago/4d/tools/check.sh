@@ -710,6 +710,10 @@ step "Every street performance matches its script and recorded audio digest" \
   python3 tools/render_encounter_voices.py --check --catalogue-only --output renderers/web/encounter-voices
 step "Each resident and speaking role can answer without a speech service in every district" \
   node tools/encounter_coverage.mjs --check --complete
+step "Voice rehearsal matches the dated cast and streams only reviewed claims (T-4836)" \
+  python3 tools/test_encounter_server.py
+step "Streamed replies stop cleanly and cannot change errands or inventory (T-4836)" \
+  node tools/test_voice_lab.mjs
 step "Street encounters keep the scene, person, directions, rewards and voice together" \
   bash -c 'node tools/test_encounter_dialogue.mjs --cards && node tools/test_encounter_journal.mjs && node tools/test_encounter_voices.mjs'
 step "Conversational movement on adult and child figures preserves grips and releases the pose" \
