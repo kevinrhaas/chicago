@@ -172,3 +172,77 @@ test('on the page, a look inside picks the piece it meets, and the room\'s lamps
   assert.equal(x.light.sig, null, 'and the room is relit');
   assert.equal(thing.state, was === 'out' ? 'lit' : 'out');
 });
+
+test('T-4895: inspect through the cottage doorway and window while walls and swinging leaves block the ray', async t => {
+  const { createInteriorEntry } = await import('../renderers/web/js/interior-entry.js');
+  const { createWalker } = await import('../renderers/web/js/walker.js');
+  const { landmarkRecord } = await import('../interiors/lib/landmark.mjs');
+  const id = 'oleary_cottage_1871';
+  const row = read('interiors/landmarks/1871.json').landmarks.find(r => r.id === id);
+  const plan = read('interiors/landmarks/' + row.plan);
+  const record = landmarkRecord({ ...row, sidecar: read('data/sidecars/1871/' + id + '.json'), inset_m: row.wall_m, baseY: 1.25 });
+  const frame = D.contextFrame(record);
+  const camera = new THREE.PerspectiveCamera(70, 0.5, 0.05, 100);
+  const terrain = { walkHeight: () => frame.y, surfaceHeight: () => frame.y, isWater: () => false };
+  const [e, n] = D.toWorld(frame, 0, -8);
+  const walker = createWalker({ camera, terrain, footprints: [], spawn: { local_e: e, local_n: n } });
+  const batched = await import('../interiors/lib/batched.mjs'), cells = await import('../interiors/lib/cells.mjs');
+  const entry = createInteriorEntry({ THREE, scene: new THREE.Scene(), walker, prepare: D.prepareEntry, landmarks: [{ id, record, plan }],
+    libs: { door: D, batched, cells, kit, library, kits, inspect: { lib: IN, sources: cardDoc.sources } } });
+  t.after(() => entry.dispose());
+  entry.scan();
+  await entry.pending;
+  const house = entry.entries.get(id);
+  const floor = plan.levels[0].floor_m;
+  // Place the same target behind the wall and behind the gap. Keep the real cottage,
+  // openings, door leaves, transformed camera ray and portal culling in both cases.
+  function look(x, z, tz, room, height = 1.6) {
+    const target = { room, piece: 'test_target', at: [x, tz], footprint: [0.25, 0.25], height_m: 0.25, base_m: height - 0.125 };
+    house.res.inspect = IN.packInspect({ ...plan, slots: [target], fittings: [] });
+    const [e, n] = D.toWorld(frame, x, z), [te, tn] = D.toWorld(frame, x, tz);
+    walker.teleport({ local_e: e, local_n: n });
+    walker.state.groundY = frame.y + floor;
+    camera.position.set(e, frame.y + floor + 1.6, -n);
+    camera.lookAt(te, frame.y + floor + height, -tn);
+    camera.updateMatrixWorld(true);
+    entry.update(1 / 60);
+    entry.seenFrom(camera.position);
+    return entry.pickAt(null, camera);
+  }
+  assert.equal(look(0, -3.8, -0.8, 'front_bedroom'), null, 'solid partition');
+  assert.ok(house.view.rooms.has(plan.rooms.findIndex(r => r.id === 'front_bedroom')), 'the doorway keeps that room in view');
+  assert.ok(look(1.55, -3.8, -0.8, 'front_bedroom'), 'through the doorway');
+  assert.equal(look(1.55, -3.8, -0.8, 'front_bedroom', 2.35), null, 'above the lintel');
+  assert.ok(look(0, -3.8, -2.02, 'front_room'), 'fitting against the near face of the wall');
+  const leaf = house.doors.get('p4');
+  assert.equal(look(-1.22, -7, -4.4, 'front_room'), null, 'closed street door');
+  leaf.setSwing(0.15);
+  assert.equal(look(-1.22, -7, -4.4, 'front_room'), null, 'partly open leaf still covers the target');
+  leaf.setSwing(1);
+  assert.ok(look(-1.22, -7, -4.4, 'front_room'), 'open door');
+  assert.equal(look(0, -7, -4.4, 'front_room'), null, 'beside the street door');
+  assert.ok(look(1.55, -7, -4.4, 'front_room'), 'through a window in the same visible room');
+});
+
+test('T-4895: Palmer House stops picks across its reception floor in both directions except at the well', async () => {
+  const { cellGraph, visibleRooms } = await import('../interiors/lib/cells.mjs');
+  const plan = read('interiors/landmarks/palmer_house_1871.plan.json'), graph = cellGraph(plan);
+  function blocked(x, y, far = 5.2, building = plan) {
+    const { rooms } = visibleRooms(graph, { x, y, z: -5 });
+    for (const id of ['exchange', 'reception']) assert.ok(rooms.has(plan.rooms.findIndex(r => r.id === id)), id);
+    return IN.blocksInspection(building, graph, rooms, [x, y, -5], [0, y > 5.2 ? -1 : 1, 0], far);
+  }
+  for (const y of [1.6, 6.8]) {
+    assert.equal(blocked(2.5, y), true, 'solid floor beside main stair');
+    assert.equal(blocked(0, y), false, 'open well');
+    assert.equal(blocked(-11, y), true, 'the guest stair leaves reception, so its foot has a floor');
+  }
+  assert.equal(blocked(2.5, 6.8, 1.6), false, 'a fitting on the near face of the floor');
+  assert.equal(blocked(2.5, 6.8, 5.2, { ...plan, year: 1904 }), false, 'no change for other years');
+  assert.equal(blocked(2.5, 6.8, 5.2, { ...plan, kit: 'commercial' }), false, 'no change for generated plans');
+  for (const [id, o] of [['crosbys_opera_house', [0, 1.6, 4]], ['chamber_of_commerce', [0, 1.6, -24]]]) {
+    const p = read('interiors/landmarks/' + id + '_1871.plan.json'), g = cellGraph(p);
+    const rooms = new Set(g.rooms.map(r => r.index));
+    assert.equal(IN.blocksInspection(p, g, rooms, o, [0, 1, 0], 6), false, id + ': open hall or lowered vestibule');
+  }
+});
