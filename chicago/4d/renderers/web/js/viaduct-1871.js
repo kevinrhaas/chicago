@@ -58,7 +58,7 @@ class Mesher {
     this.quad(P(-1, -1, -1), P(1, -1, -1), P(1, -1, 1), P(-1, -1, 1), [0, -1, 0], color, L, D);
   }
   /** A beam from world point a to b (its cross-section h tall, w wide, held level across). */
-  beam(a, b, h, w, color) {
+  beam(a, b, h, w, color, capA = false, capB = false) {
     const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], L = Math.hypot(dx, dy, dz);
     if (L < 1e-3) return;
     const t = [dx / L, dy / L, dz / L];
@@ -68,6 +68,8 @@ class Mesher {
     const P = (q, su, sv) => [q[0] + s[0] * su * w / 2 + up[0] * sv * h / 2, q[1] + s[1] * su * w / 2 + up[1] * sv * h / 2, q[2] + s[2] * su * w / 2 + up[2] * sv * h / 2];
     const faces = [[[1, -1], [1, 1], s], [[-1, 1], [-1, -1], s.map((v) => -v)], [[-1, 1], [1, 1], up], [[1, -1], [-1, -1], up.map((v) => -v)]];
     for (const [[u0, v0], [u1, v1], nrm] of faces) this.quad(P(a, u0, v0), P(b, u0, v0), P(b, u1, v1), P(a, u1, v1), nrm, color, L / 1.2, 1);
+    if (capA) this.quad(P(a, -1, -1), P(a, 1, -1), P(a, 1, 1), P(a, -1, 1), t.map((v) => -v), color);
+    if (capB) this.quad(P(b, -1, -1), P(b, 1, -1), P(b, 1, 1), P(b, -1, 1), t, color);
   }
   geometry() {
     const g = new THREE.BufferGeometry();
@@ -153,28 +155,34 @@ export function buildViaducts(doc, { roadY = 3.23, map = null, lite = false, tra
         }
       }
     }
-    // The spans over the track: a heavier timber girder each side under the deck's edge.
+    // T-4921: seat these stringers beneath the planks with a 5 cm reveal below
+    // the fascia. Hanging their whole depth below it put them through the stack.
+    const girderD = deckD + 0.05;
+    const girderCenter = girderD - deckD / 2;
     for (const [s0, s1] of keepClear) {
-      for (const o of [-half + 0.35, -half / 3, half / 3, half - 0.35]) timber.beam(X(s0, o, top(s0) - deckD - 0.3), X(s1, o, top(s1) - deckD - 0.3), 0.6, 0.3, TIMBER.map((c) => c * 0.9));
+      for (const o of [-half + 0.35, -half / 3, half / 3, half - 0.35]) timber.beam(X(s0, o, top(s0) - girderCenter), X(s1, o, top(s1) - girderCenter), deckD, 0.3, TIMBER.map((c) => c * 0.9), true, true);
       for (const s of [s0, s1]) {
-        const yTop = top(s) - deckD - 0.6;
+        const yTop = top(s) - girderD;
         for (const o of [-half + 0.35, -half / 3, half / 3, half - 0.35]) { const c = X(s, o, (yTop + roadY) / 2); timber.box(c[0], c[1], c[2], U[0], U[1], 0.22, (yTop - roadY) / 2, 0.22, TIMBER); postFeet.push({ e: c[0], n: -c[2], half: 0.27 }); }
       }
     }
     // The railings: a post every rail pitch, a top rail and a middle one, along both edges.
     const railH = 1.1, rp = lite ? 3.6 : 2.4;
     for (const o of [-half + 0.08, half - 0.08]) {
+      // T-4921: frame each bay between the actual posts. Independent 2 m rails
+      // left up to 2 m unsupported toward Kinzie in Light, with an open end.
+      let prev = null;
       for (let s = 0; s <= len; s += rp) {
         const y = top(s);
-        if (y - roadY < 0.3) continue;
+        if (y - roadY < 0.3) { prev = null; continue; }
         const c = X(s, o, y + railH / 2); timber.box(c[0], c[1], c[2], U[0], U[1], 0.07, railH / 2, 0.07, TIMBER);
-      }
-      for (const [yOff, h] of lite ? [[railH, 0.12]] : [[railH, 0.12], [0.55, 0.1]]) {
-        for (let s = 0; s < len - 1e-6; s += step) {
-          const s1 = Math.min(len, s + step);
-          if (Math.min(top(s), top(s1)) - roadY < 0.3) continue;
-          timber.beam(X(s, o, top(s) + yOff), X(s1, o, top(s1) + yOff), h, 0.07, TIMBER);
+        if (prev !== null) {
+          const start = prev < rp || top(prev - rp) - roadY < 0.3;
+          const end = s + rp > len || top(s + rp) - roadY < 0.3;
+          timber.beam(X(prev, o, top(prev) + railH), X(s, o, y + railH), 0.12, 0.07, TIMBER, start, end);
+          if (!lite) timber.beam(X(prev, o, top(prev) + 0.55), X(s, o, y + 0.55), 0.1, 0.07, TIMBER);
         }
+        prev = s;
       }
     }
   }

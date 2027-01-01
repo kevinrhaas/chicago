@@ -174,12 +174,12 @@
   ],
   "fair-materials-1933.js": [
    {
-    "gap": "finishes of the fair's buildings, viaduct and bridges: board joints, paint, stone and metal"
+    "gap": "finishes of the fair's buildings, viaduct and bridges: board joints, paint, stone and metal, window bars and door handles"
    }
   ],
   "fair-walks.js": [
    {
-    "gap": "1893's brick edging and 1933's walks and roads: tread, dust and wheel marks, and the grit in the paving"
+    "gap": "1893's brick edging and 1933's walks and roads: tread, dust and wheel marks, the tooled edge of a joint, and the grit in the paving"
    }
   ],
   "fair-lighting-1933.js": [
@@ -336,7 +336,7 @@
   ],
   "heap-surfaces-1871.js": [
    {
-    "gap": "single lumps and grains on heaps of coal, ore, sand and stone"
+    "gap": "single lumps and grains on heaps of coal, ore, sand and stone, and the courses of stacked timber"
    }
   ],
   "railway.js": [
@@ -365,10 +365,18 @@
   ],
   "street-furniture.js": [
    {
+    "name": "^street_furniture_glass",
+    "gone": "lamps and lit windows, black by day"
+   },
+   {
     "by": "a street's name on its sign, written by the export"
    }
   ],
   "street-grid.js": [
+   {
+    "name": "^street_grid_carriageway_(sheet_asphalt|macadam)",
+    "gap": "the tracks of wheels on asphalt and macadam"
+   },
    {
     "gone": "snow and dry grass; the strips that fade into each other are named among what is left out"
    }
@@ -464,7 +472,7 @@
     "gap": "boards of the few houses that come from the web's drawing instead of their model"
    },
    {
-    "by": "clapboard, logs and brick by web_relief.py"
+    "by": "clapboard, logs and brick and the soil at their foot by web_relief.py; a picket's rounded edges and drying checks not"
    }
   ],
   "roof-relief.js": [
@@ -479,12 +487,12 @@
   ],
   "streets.js": [
    {
-    "by": "baked from above with the ground, and ground_grain.py lays the grit"
+    "gap": "wheel cuts in a dirt street and their banks, finer than the ground's picture; the street itself is in it, and ground_grain.py lays the grit"
    }
   ],
   "yards.js": [
    {
-    "by": "baked from above with the ground, and ground_grain.py lays the grit"
+    "gap": "the pressed lines of cart trails and footpaths, finer than the ground's picture; the yards are in it, and ground_grain.py lays the grit"
    }
   ],
   "compact-streams.js": [
@@ -525,6 +533,21 @@
   "tree-cards.js": [
    {
     "gone": "a far tree turned to the eye"
+   }
+  ],
+  "alley-finish-1904.js": [
+   {
+    "gap": "brick courses, glass and sash with depth, straps and a stained foot on 1904's coach houses and stables, within 26 m"
+   }
+  ],
+  "glasshouse-finish.js": [
+   {
+    "gap": "putty, bars and a broken sky in the panes of the glasshouses, within 35 m"
+   }
+  ],
+  "early-architecture.js": [
+   {
+    "gap": "shade behind the panes and worn edges, grooves and nail heads on the early towns' windows and doors, within 24 m"
    }
   ]
  }

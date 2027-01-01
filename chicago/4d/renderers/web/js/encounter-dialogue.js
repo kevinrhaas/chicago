@@ -85,7 +85,7 @@ function profile(ctx) {
     model = { ...model, roots: { ...r, from: r.drawn ? '' : r.from, drawn: false,
       came: r.cameRead ? r.came : null, why: r.whyDrawn ? '' : r.why } };
   }
-  const facts = lifeFacts(model, { sex: ctx.sex });
+  const facts = lifeFacts(model, { sex: ctx.sex, date: day });
   // Crowd roles on 8 October switch by date in tellerRowOf, but here the
   // visitor may still be walking the city that morning, before ignition.
   const fire = scene === '1871' && (day > '1871-10-08' || (day === '1871-10-08' && !!ctx.fire));
@@ -393,6 +393,7 @@ function greeting(p, state, hour) {
 }
 
 function working(p) {
+  if (p.facts.visit) return p.facts.visit.work;
   if (p.fair?.job) return p.fair.job.work;
   const own = personalEntries(p, 'personal').flatMap((entry) => entry.text);
   const trade = own.find((s) => /\b(I (?:command|keep the post office|taught the first school|cook,|drove cattle|work as)|opened (?:a store|the first drugstore)|keeping tavern|in the forwarding|an engineer|brought a printing press|a teamster|a young lawyer|clerk of the county court|a hired girl)\b/i.test(s));
@@ -417,6 +418,8 @@ function working(p) {
 // the existing story makes the connection. A boarder stays a housemate.
 function household(p, question = '') {
   if (p.young || p.fire) return '';
+  // A visitor's old employers cannot be introduced as current housemates.
+  if (p.facts.visit) return question ? '' : p.facts.visit.home;
   const words = ' ' + lower(question) + ' ';
   const names = p.facts.kin.map(k => spokenName(k.name)).filter(Boolean);
   if (question) {
@@ -438,6 +441,7 @@ function household(p, question = '') {
 function homeLine(p) {
   const { livesAt, where } = p.facts;
   if (p.fire || p.young) return '';
+  if (p.facts.visit) return p.facts.visit.home;
   if (livesAt) return 'I live at ' + livesAt.replace(/\.$/, '') + '.';
   if (where) return 'I live ' + where.replace(/\.$/, '') + '.';
   if (p.scene === '1835') {
@@ -451,6 +455,7 @@ function homeLine(p) {
 
 function familyLine(p, question = '') {
   const specific = lower(question).match(/\b(wife|husband|mother|father|brother|sister|child|children|son|daughter)s?\b/)?.[1];
+  if (p.facts.visit && (!specific || ['wife', 'child', 'children'].includes(specific))) return p.facts.visit.home;
   const head = p.facts.rel === 'head';
   const wife = p.facts.rel === 'wife';
   if (specific && ((head && specific === 'wife') || (wife && specific === 'husband'))) {
@@ -497,6 +502,8 @@ function prompts(p, state, intent, destination, qs, stories) {
     return choices;
   }
   if (state.clue && !state.collected && intent === 'greet') add('inspect', 'What was the clue again?');
+  if (state.clue && !p.errand?.witness && !p.errand?.complete && ['help', 'collect', 'inspect'].includes(intent))
+    add('interest', 'Why does that matter to you?');
   if (state.collected && !p.errand?.complete) {
     if (intent === 'collect' || intent === 'inspect' || intent === 'greet') add('purpose', 'What should I do next?');
     else if (intent === 'purpose') add('inspect', 'What was the clue again?');
@@ -563,6 +570,13 @@ export function dialogueTurn(ctx, previousState, input = 'greet') {
   // An exchange occurs outside the ordinary question state. A witness can
   // explain a mark again only immediately after actually examining it.
   const previous = ctx.previous, source = previous?.row;
+  // A short "why" belongs to this puzzle only while it is on the table.
+  // A fresh conversation, an improvised line or a witness changes the subject.
+  if (!job && !p.young && state.clue && !p.errand?.complete && !p.errand?.witness
+    && ['help', 'collect', 'inspect', 'purpose'].includes(last)
+    && previous?.grade === 'reconstructed' && previous.state?.key === p.key
+    && previous.state.day === p.day && previous.state.turns === old.turns
+    && previous.state.mark === mark && /^(?:interest|why does that matter to you)$/.test(s)) intent = 'interest';
   const explained = !p.young && previous?.intent === 'witness' && source?.witness?.id === p.id
     && source.id !== p.id && source.state?.key === p.scene + ':' + source.id
     && source.item?.id === 'token:' + source.state.key && Object.hasOwn(MARKS, source.state.mark)
@@ -581,7 +595,7 @@ export function dialogueTurn(ctx, previousState, input = 'greet') {
   }
   if (intent === 'resume') intent = canContinue(state, own) ? 'more' : 'unknown';
   else if (intent === 'more') {
-    if (last === 'collect' || last === 'inspect' || last === 'purpose' || (last === 'help' && !p.young)) intent = 'purpose';
+    if (last === 'collect' || last === 'inspect' || last === 'purpose' || last === 'interest' || (last === 'help' && !p.young)) intent = 'purpose';
     else if (last === 'guide' || last === 'where') intent = 'where';
     else if (['name', 'work', 'family', 'roots', 'household'].includes(last) && !p.young) intent = 'detail';
     else if (!canContinue(state, own) || (last !== 'story' && last !== 'more')) intent = 'unknown';
@@ -666,6 +680,8 @@ export function dialogueTurn(ctx, previousState, input = 'greet') {
     }
     case 'reading':
       return say(explained.reply, 'concentration');
+    case 'interest':
+      return say(prop.interest, 'concentration', 'explain');
     case 'inspect':
       if (state.clue) return say(prop.hint, 'concentration', 'beckon', 'whisper');
       return say('There’s a little puzzle to it. Let me show you what to look for first.', 'indifferent', 'refuse');
@@ -709,6 +725,7 @@ export function dialogueTurn(ctx, previousState, input = 'greet') {
       break;
     }
     case 'detail': {
+      if (p.facts.visit && ['family', 'household'].includes(last)) return say(p.facts.visit.work, 'concentration');
       const part = lifePart(p, last === 'household' ? 'family' : last);
       if (part && !previous?.text?.includes(part.join(' '))) return say(part, 'concentration');
       const line = last === 'work' ? p.fair?.job?.story ?? p.trade?.[2]
@@ -754,7 +771,7 @@ export function dialogueTurn(ctx, previousState, input = 'greet') {
       return say(household(p, input), 'smile');
     case 'household': {
       const line = household(p);
-      if (line) return say(line, 'smile');
+      if (line) return say(line, p.facts.visit ? 'concentration' : 'smile');
       break;
     }
     case 'family': {

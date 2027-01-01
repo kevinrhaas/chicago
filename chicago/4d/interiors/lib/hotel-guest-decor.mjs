@@ -177,7 +177,7 @@ export function drawGuestDecor(B, plan, room, tags) {
   for (const p of doors) {
     const other = byId.get(p.rooms.find((id) => id !== room.id));
     if (!other) continue;
-    if (room.kind === 'chamber' && other.kind === 'hotel_hall') leaf(P ??= painter(B, room, tags), plan, room, p, y);
-    if (room.kind === 'hotel_hall' && other.kind === 'chamber') plate(P ??= painter(B, room, tags), room, p, other.label, y);
+    if (room.kind === 'chamber' && other.kind === 'hotel_hall') leaf(P ??= painter(B, room, tags, { timber: true }), plan, room, p, y);
+    if (room.kind === 'hotel_hall' && other.kind === 'chamber') plate(P ??= painter(B, room, tags, { timber: true }), room, p, other.label, y);
   }
 }

@@ -1,0 +1,24 @@
+{
+  "id": "tribune_1890_gossage_lease",
+  "type": "book",
+  "citation": "Lease of State Street Property. Chicago Tribune, February 19, 1890.",
+  "author": "Chicago Tribune",
+  "date": "1890-02-19",
+  "describes_date": "1890-02-19",
+  "repository": "Chicagology, newspaper transcription",
+  "url": "https://chicagology.com/rebuilding/rebuilding201/",
+  "locator": "Carson, Pirie, Scott & Co., article headed Lease of State Street Property.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "Historical material published in the United States before 1931. No scan or modern editorial matter reproduced.",
+  "asset_use": "geometry",
+  "verified": true,
+  "access_notes": "Read the historical material at the cited location. Only factual observations are used.",
+  "what_it_supplies": [
+    "Extent of the proposed Gossage expansion on Washington. A lease alone cannot establish when the work was complete."
+  ],
+  "what_it_does_not_supply": [
+    "Proof of occupancy or opening on July 1, 1893",
+    "Exact registered positions, entrances or colours"
+  ]
+}

@@ -9,6 +9,8 @@ import { pathToFileURL } from 'node:url';
 // The 1609/1611 pair and 1630 have one additional 8–9 cm lip on
 // the threshold itself. Stop on the porch before the closed leaf.
 const flight = {
+  dexter_house_1721_prairie_frame_house:[[11.1,11.7],[7,11.7],1.3],
+  pullman_house_1729_prairie_conservatory:[[4.4,-22.6],[4.4,-18.2],1.4],
   house_1609_prairie:[[13.1,1],[10.9,1],.60],
   house_1611_prairie:[[13.1,4.3],[10.9,4.3],.60],
   house_1623_prairie:[[23.6,3.5],[20,3.5],1.85],
@@ -126,6 +128,17 @@ export async function walkStairs(loaded,city) {
     trip(steps.slice(0,-1).reverse());
     assert.ok(distance(steps[0])<.15 && Math.abs(state.groundY-start)<.035,id+' blocked descending');
   }
+  // The lawn and drive share the glasshouse asset. Walk through the
+  // stone gate from Eighteenth and back between the freestanding piers.
+  const garden = 'pullman_glasshouse_1800_calumet_pavilion';
+  const gates = footprints.filter(f => f.id === garden);
+  assert.equal(gates.length,6);
+  const matrix = buildings.matrixOf(garden);
+  const drive = [[-22.1,7.29],[-13,6.8],[-3.2,6.35],[.5,6.18]].map(([u,v]) => {
+    const p = new THREE.Vector3(u,0,-v).applyMatrix4(matrix);
+    return [p.x,-p.z];
+  });
+  roundTrip(garden,drive,terrain.surfaceHeight(...drive.at(-1)),.12);
   const climbed = new Set();
   function placedTrip(id, way, sill, limit) {
     const matrix = buildings.matrixOf(id);
@@ -146,16 +159,20 @@ export async function walkStairs(loaded,city) {
     const sill = door ? door.plan.sill : manual[2];
     placedTrip(id,way,sill,.65);
   }
-  assert.equal(climbed.size,69,'measured entrance grids in the downtown district');
+  assert.equal(climbed.size,71,'measured entrance grids in the downtown district');
   for (const [id,[u,v,x,y,h]] of Object.entries(approaches)) {
     assert.ok(!climbed.has(id),id+' already has a 1904 flight');
     placedTrip(id,[[u,v],[x,y]],h,.12);
   }
-  assert.equal(climbed.size,129);
+  assert.equal(climbed.size,131);
   assert.equal(loaded.stairRows.length,climbed.size);
   assert.deepEqual(new Set(loaded.stairRows.map(r=>r.structure)),climbed);
   // Verify the exclusions against the register, not the generated grid list.
   assert.deepEqual(new Set([...registry.keys()].filter(id => !climbed.has(id))),new Set([
+    'spalding_house_1637_prairie_coach_house','hibbard_house_1701_prairie_coach_house',
+    'kellogg_house_1709_prairie_coach_house','dexter_house_1721_prairie_coach_house',
+    'pullman_house_1729_prairie_ranges','pullman_lodge_1800_calumet',
+    ...['pavilion','north','east','east_end'].map(k => 'pullman_glasshouse_1800_calumet_'+k),
     'house_1703_indiana','house_1836_calumet','house_1910_calumet','house_1917_indiana',
     'house_2009_indiana','house_2114_calumet','first_presbyterian_church_2029_indiana',
     'corner_block_2133_indiana','glessner_house','marshall_field_house_1905_prairie_conservatory',

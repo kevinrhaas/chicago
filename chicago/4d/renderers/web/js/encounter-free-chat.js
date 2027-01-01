@@ -2,7 +2,7 @@
 // A visit owns its short dialogue history and voice. Only the model weights
 // can be reused by a different visitor. The generator has no game commands.
 export function freeChat({ make, button, body, controls, more, input, send, who, actor, where,
-  soundOn, volume, reducedMotion, player, paintSound, meter, show, extend, scripted, reachable }) {
+  soundOn, volume, speech, voiceOffer, reducedMotion, player, paintSound, meter, show, extend, scripted, reachable }) {
   const key = button('ec-chat', 'Free chat', toggle);
   key.setAttribute('aria-pressed', 'false');
   const panel = make('div', 'ec-local');
@@ -64,7 +64,11 @@ export function freeChat({ make, button, body, controls, more, input, send, who,
   function ready() {
     mode = mode === 'native' ? mode : 'cached';
     select(true);
-    describe(notice);
+    // Offer speech before the first unrecorded line, without starting a
+    // second download or taking focus away from the question field.
+    const offer = voiceOffer?.();
+    if (offer) describe(notice, offer);
+    else describe(notice);
     input.focus({ preventScroll: true });
   }
   function loading(n, message) {
@@ -87,6 +91,7 @@ export function freeChat({ make, button, body, controls, more, input, send, who,
   async function toggle() {
     if (active || pending) { disable(); return; }
     player.stop();
+    speech?.primeReply?.();
     paintSound('done');
     const n = ++version;
     loading(n, 'Checking this device…');
@@ -110,7 +115,7 @@ export function freeChat({ make, button, body, controls, more, input, send, who,
   }
   function beginVoice(n) {
     paintSound('waiting');
-    voice = lib.audio.createReplyVoice({ who, actor, soundOn, volume, visitor: where(), reducedMotion,
+    voice = lib.audio.createReplyVoice({ who, actor, soundOn, volume, speech, visitor: where(), reducedMotion,
       onState: s => { if (visible(n)) paintSound(s); }, onLevel: level => { if (visible(n)) meter(level); } });
   }
   function replay(turn) {
@@ -124,6 +129,7 @@ export function freeChat({ make, button, body, controls, more, input, send, who,
     }
     interrupt();
     player.stop();
+    speech?.primeReply?.();
     beginVoice(version);
     for (const line of turn.lines) voice.push(line, lib.lines.improvTone(line));
     voice.finish();
@@ -134,6 +140,7 @@ export function freeChat({ make, button, body, controls, more, input, send, who,
     if (!messages.length) { scripted(text); return; }
     interrupt();
     player.stop();
+    speech?.primeReply?.();
     const n = version;
     const controller = pending = new AbortController();
     const { signal } = controller;
@@ -219,7 +226,7 @@ export function freeChat({ make, button, body, controls, more, input, send, who,
         }
       }).catch(() => {});
     },
-    scripted() { interrupt(); describe(active ? notice : ''); },
+    scripted() { interrupt(); history.length = 0; describe(active ? notice : ''); },
     stop() { interrupt(); describe(active ? notice : ''); },
     replay,
     close() { closed = true; interrupt(); history.length = 0; },

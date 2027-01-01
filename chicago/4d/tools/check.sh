@@ -724,6 +724,8 @@ step "An installed browser language model streams only for the current speaker" 
   node tools/test_encounter_native.mjs
 step "Locally voiced replies keep sentence order, mouth timing and cancel on exit" \
   node tools/test_encounter_stream.mjs
+step "Natural voices stay on device and require consent before downloading" \
+  bash -c 'node tools/test_encounter_neural.mjs && node tools/test_encounter_voice_settings.mjs'
 step "Microphone access lasts one turn and only local speech recognition can start" \
   node tools/test_encounter_mic.mjs
 step "Browser dictation uses verified local files and cancels the worker on exit" \
@@ -11553,6 +11555,16 @@ step "Door approaches, waiting points, freight and fair benches across six years
 
 step "The Windows release check handles slow starts and only stops its own Chrome (T-4828)" \
   node --test tools/test_pc_32bit_check.mjs
+
+# T-4729 (People H22 follow-up, round 14): the 1812 private's crossbelts stood about 7 mm off his
+# coat, ragged over the shoulder where the red collar came through, and ended in a band cut square
+# at the coat's hem. human-fair.js now reads a carried piece's height the right way round for the
+# 1812 regulars' coat (fairRidersAsCut), and human-regulars.js tapers each end to a tongue
+# (LOD0-2). On the real exports dressed by dress()'s own passes (CPU, about 15 s): the belts lie
+# near the coat, over the shoulder too, and neither end is cut square. Not a visual review. Added
+# at the end to keep earlier steps in their --part k/N slots.
+step "The 1812 private's crossbelts lie on his coat (median 4.5 mm), smooth over the shoulder, and end in tongues, not square cuts, at the waist and back (T-4729)" \
+  node tools/test_human_h22_belts.mjs
 
 # T-4743 (People H23 follow-up; the people reviews of rounds 10 to 13, clothing/six-roles-seated): sat on
 # the review's box, Frances Glessner kept her standing silhouette and the box stood bare beside her skirt,

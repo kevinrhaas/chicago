@@ -185,6 +185,10 @@ export function dressPlan(plan, opts) {
       const a = r.polygon[i], b = r.polygon[(i + 1) % m];
       const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
       if (len < 0.4) continue;
+      // T-4895. Crosby’s art hangs in two tiers on the side and back
+      // walls. Only the window wall faces into the gallery toward +z.
+      if (plan.building === 'crosbys_opera_house_1871' && r.id === 'art_gallery'
+          && inward(r, a, b)[1] < 0.99) continue;
       const u = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
       let free = [[gap, len - gap]];
       for (const p of portals) {

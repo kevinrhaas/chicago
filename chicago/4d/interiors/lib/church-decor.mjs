@@ -11,6 +11,7 @@
 // cornices, arched panels, buttresses and pinnacles) and the communion table are
 // L-1871-churches-interiors.
 import { painter } from './works-decor.mjs';
+import { FINISH, finishOfPaint } from './finish.mjs';
 
 const CREAM = [238, 230, 212], WALNUT = [104, 70, 46], OAK = [128, 92, 60], GILT = [206, 168, 92];
 const STONE = [224, 216, 198], RIB = [192, 178, 152], MARBLE = [244, 240, 230], SHADE = [74, 56, 46];
@@ -19,12 +20,19 @@ const HEMP = [172, 152, 112], SALLY = [150, 40, 36], GLASS = [252, 248, 236];
 const WALNUT_LT = [214, 152, 104], WALNUT_DK = [50, 34, 26], OAK_LT = [226, 170, 116], OAK_DK = [70, 48, 34];
 const VEIN = [206, 198, 184], NICHE = [96, 74, 62];
 
+// T-4895. These details share the plaster batch. Give the gilded
+// mouldings and gas fittings the same metal response as the brass kit.
+function churchFinish(cls, tint) {
+  if (tint === GILT) return FINISH.metal;
+  return finishOfPaint(cls, tint);
+}
+
 export function drawChurchDecor(B, plan, room, tags) {
   const ch = plan.church;
   if (!ch) return;
   const y = plan.levels[room.level].floor_m;
   const top = y + room.ceiling.height_m;
-  const D = () => painter(B, room, tags);
+  const D = () => painter(B, room, tags, { timber: true, finish: churchFinish });
   // T-4599: the fittings a drawn piece stands in for on this visit (door.mjs prepareEntry)
   const off = new Set(ch.drawing ?? []);
   if (room.kind === 'church_gallery' && ch.galleries) galleryFront(D(), ch, room, plan.levels[ch.galleries.level].floor_m);
@@ -79,7 +87,9 @@ function archFace(D, cls, tint, xa, xb, y0, ys, ya, z, pointed, nz = -1) {
     pts.push([m + dx, ys + (ya - ys) * dy, z]);
   }
   pts.push([xa, ys, z]);
-  D.face(cls, tint, pts, [0, 0, nz]);
+  // The grain of tall carved panels runs up through their arched heads.
+  const grain = cls === 'grained_wood' && ya - y0 > xb - xa ? pts.map(([x, y]) => [y, x]) : null;
+  D.face(cls, tint, pts, [0, 0, nz], null, grain);
 }
 
 /** A four-sided cap (a pinnacle's, a newel's) of half-width hw from y0 to its point at y1. */
@@ -533,13 +543,22 @@ function stainedGlass(D, o, room, floorY, kind) {
   const nc = Math.max(3, Math.round(len / 0.38)), nr = Math.max(3, Math.round((y1 - y0) / 0.48));
   const cw = len / nc, rh = (y1 - y0) / nr, mc = (nc - 1) / 2, mr = (nr - 1) * 0.55;
   const RUBY = [204, 70, 60], BLUE = [80, 116, 196], AMBER = [248, 214, 140], PALE = [246, 240, 218], GREEN = [126, 176, 116], GOLD = [238, 194, 96];
+  // Hand-made glass varies in thickness across a quarry. Approximate the
+  // change in absorption with a tint at each corner. Seed the cuts from
+  // this opening alone so loading the rooms in another order changes none.
+  let seed = Math.round(a[0] * 1000) * 31 + Math.round(a[1] * 1000) + Math.round(y0 * 1000);
+  const next = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
   for (let i = 0; i < nc; i++) for (let j = 0; j < nr; j++) {
     const edge = i === 0 || i === nc - 1 || j === 0 || j === nr - 1;
     const r = Math.hypot((i - mc) / Math.max(1, mc), (j - mr) / Math.max(1, nr / 4));
     const tint = edge ? ((i + j) % 2 ? RUBY : BLUE)
       : r < 0.55 ? (kind === 'catholic' ? ((i + j) % 2 ? BLUE : GOLD) : ((i + j) % 2 ? RUBY : GOLD))
         : r < 0.8 ? GREEN : ((i + j) % 2 ? AMBER : PALE);
-    D.face('lime_plaster', tint, [P(i * cw, y0 + j * rh), P((i + 1) * cw, y0 + j * rh), P((i + 1) * cw, y0 + (j + 1) * rh), P(i * cw, y0 + (j + 1) * rh)], [nx, 0, nz]);
+    const pts = [P(i * cw, y0 + j * rh), P((i + 1) * cw, y0 + j * rh), P((i + 1) * cw, y0 + (j + 1) * rh), P(i * cw, y0 + (j + 1) * rh)];
+    const thickness = 0.84 + 0.32 * next(), slope = 0.24 * (next() - 0.5);
+    const colours = [-1, -1, 1, 1].map(side => tint.map(c => Math.round(255 * (c / 255) ** (thickness + side * slope))));
+    const uv = pts.map(([x, y, z]) => [ux * x + uz * z, y]);
+    D.face('lime_plaster', colours, pts, [nx, 0, nz], null, uv);
   }
   const LEAD = [44, 40, 38];
   for (let i = 0; i <= nc; i++) D.bar('lime_plaster', LEAD, P(i * cw, y0, d + 0.012), P(i * cw, y1, d + 0.012), 0.022);

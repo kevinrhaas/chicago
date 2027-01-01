@@ -112,6 +112,23 @@ export const BOX = Object.freeze({ gapTop: 0.003, gapFoot: 0.007, radius: 0.009,
   // the modelled box's own back is flatter than the drawn one's: it may hang nearer, this share of the gaps
   modelledGap: 0.5 });
 
+/**
+ * T-4729 (People H22 round 14; the owner, 2027-01-01, "Redo them"). The export cuts the
+ * crossbelts level at the coat's hem: on each hip the belt's front and back runs meet in one wide
+ * band (16 cm round the side) that stops square, and every review since round 9 saw "a
+ * square-ended band at the waist". A period buff belt runs down to what it carries (the cartridge
+ * box behind the right hip, the bayonet's frog on the left) and its end is a rounded tongue. So
+ * on each hip the band's foot is drawn up into a tongue: the lowest point stays where it was (the
+ * box still hangs from it), under what the belt carries on that side (the box's top or the
+ * scabbard's), and the foot rises from it to `lift` at the band's front and back corners, as a
+ * parabola (a round tip) running on straight past them (to `most`, under `rise` / 1.5 so no row
+ * folds over the next), fading out over `rise` above the cut. Each point keeps its height off
+ * the coat. Its form is reconstructed; only positions move (no points, no draw calls). The far
+ * level (LOD3, decimated to a few large triangles) keeps its cut: a tongue there folded.
+ */
+export const BELT_END = Object.freeze({ upTo: 2, rise: 0.15, lift: 0.022, most: 0.035, cut: 0.004, inset: 0.03, toward: 0.35 });
+const smoothFade = (t) => (t <= 0 ? 1 : t >= 1 ? 0 : 1 - t * t * (3 - 2 * t));
+
 /** The connected parts of a mesh (vertices welded by place), as lists of vertex indices. */
 function partsOf(P, idx) {
   const n = P.length / 3, key = new Map(), root = new Int32Array(n);
@@ -589,6 +606,46 @@ export function quantWeights(ws, attr) {
   return q.map((x) => x / max);
 }
 
+/** Draw each hip's square-cut belt foot up into a tongue (BELT_END). `carried` lists the points
+ * (bind space) under which each side's tongue ends: its tip goes to the nearest one on its side. */
+function taperBeltEnds(belts, coat, carried, cz) {
+  const P = bindPositions(belts), n = P.length / 3, surf = surfaceOf(coat), C = BELT_END;
+  const pos = belts.geometry.attributes.position, inv = new THREE.Matrix4().copy(belts.bindMatrix).invert(), v = new THREE.Vector3();
+  const out = [];
+  for (const side of [-1, 1]) {
+    const ids = []; let yc = Infinity;
+    for (let i = 0; i < n; i++) if (Math.sign(P[i * 3]) === side) { ids.push(i); yc = Math.min(yc, P[i * 3 + 1]); }
+    if (!ids.length) continue;
+    // Round the side by the angle about the body's axis (from the front, 0, to the back, pi):
+    // the band turns from the front face to the back over the hip, where z alone folds it.
+    const around = (x, z) => Math.atan2(Math.abs(x), z - cz);
+    let z0 = Infinity, z1 = -Infinity, r0 = 0, c = 0;
+    for (const i of ids) if (P[i * 3 + 1] < yc + C.cut) { const u = around(P[i * 3], P[i * 3 + 2]); z0 = Math.min(z0, u); z1 = Math.max(z1, u); r0 += Math.hypot(P[i * 3], P[i * 3 + 2] - cz); c++; }
+    r0 /= c || 1;
+    const inset = C.inset / r0;
+    if (!(z1 - z0 > 2 * inset + 0.02 / r0)) continue;      // already narrow: nothing square to round
+    const mine = carried.filter((q) => Math.sign(q.x) === side).map((q) => around(q.x, q.z)), mid = (z0 + z1) / 2;
+    const toward = mine.length ? mine.reduce((b2, u) => (Math.abs(u - mid) < Math.abs(b2 - mid) ? u : b2)) : mid;
+    const tz = Math.min(z1 - inset, Math.max(z0 + inset, mid + C.toward * (toward - mid)));
+    // The tongue's outline: a parabola from the tip, level with the cut, to `lift` at the cut's
+    // corners, running on straight past them (to `most`) up the runs' outer edges.
+    const reach = (u, y) => { const d = u < tz ? (tz - u) / (tz - z0) : (u - tz) / (z1 - tz); return Math.min(C.lift * (d <= 1 ? d * d : 2 * d - 1), C.most) * smoothFade((y - yc) / C.rise); };
+    const radiusAt = (ang, y) => { const h = cast(surf, 0, cz, ang, y); return h ? Math.hypot(h.point.x, h.point.z - cz) : null; };
+    let moved = 0;
+    for (const i of ids) {
+      const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], dy = reach(around(x, z), y);
+      if (dy < 1e-5) continue;
+      const ang = Math.atan2(x, z - cz), r = Math.hypot(x, z - cz), c0 = radiusAt(ang, y), c1 = radiusAt(ang, y + dy);
+      const r1 = c0 !== null && c1 !== null ? r + (c1 - c0) : r;
+      v.set(Math.sin(ang) * r1, y + dy, cz + Math.cos(ang) * r1).applyMatrix4(inv);
+      pos.setXYZ(i, v.x, v.y, v.z); moved++;
+    }
+    out.push({ side, cutWidth: +((z1 - z0) * r0).toFixed(3), tip: +tz.toFixed(3), moved });
+  }
+  if (out.length) { pos.needsUpdate = true; belts.geometry.computeBoundingBox(); belts.geometry.computeBoundingSphere(); }
+  return out;
+}
+
 /** Append tape loops to `host` (the crossbelts), skinned as the cloth each point lies on. */
 function appendLoops(host, loops) {
   const g = host.geometry, n0 = g.attributes.position.count;
@@ -687,16 +744,22 @@ export function fitRegulars(root, { sceneId = null } = {}) {
       const rows = tapeLoop(coatSurf, 0, cz, b.y, Math.atan2(b.x, b.z - cz), 1, TAPE.breast);
       if (rows) loops.push({ rows, under: coat });
     }
+    // The belts' feet drawn up into tongues under the box and the scabbard (T-4729), before the tape is added to their mesh.
+    const boxMesh = find('cartridge_box_and_scabbard');
+    const carried = [];
+    if (boxMesh) { const Q = bindPositions(boxMesh); for (const part of partsOf(Q, boxMesh.geometry.index?.array ?? [])) { let top = null; for (const i of part) if (!top || Q[i * 3 + 1] > top.y) top = new THREE.Vector3().fromArray(Q, i * 3); if (top) carried.push(top); } }
+    const ends = lod <= BELT_END.upTo ? taperBeltEnds(belts, coat, carried, cz) : [];
+    // What lies on this coat (the belts, the buttons, the collar) is laid by its height read rightly (human-fair.js, T-4729).
+    coat.geometry.userData = { ...coat.geometry.userData, fairRidersAsCut: true };
     appendLoops(belts, loops);
     // The cartridge box hung from the belt and laid to the back (round 9), after the tails are drawn down.
-    const boxMesh = find('cartridge_box_and_scabbard');
     let hung = null;
     if (boxMesh) {
       const BP = bindPositions(belts), cxBox = (() => { const Q = bindPositions(boxMesh); let lo = Infinity, hi = -Infinity; for (let i = 0; i < Q.length; i += 3) if (Q[i + 2] < 0) { lo = Math.min(lo, Q[i]); hi = Math.max(hi, Q[i]); } return (lo + hi) / 2; })();
       let beltLow = Infinity; for (let i = 0; i < BP.length; i += 3) if (Math.sign(BP[i]) === Math.sign(cxBox)) beltLow = Math.min(beltLow, BP[i + 1]);
       hung = hangCartridgeBox(boxMesh, [tails, coat].map(surfaceOf), beltLow, lod);
     }
-    result = { tails: added, loops: loops.length, overalls: fit, box: hung };
+    result = { tails: added, loops: loops.length, overalls: fit, box: hung, beltEnds: ends };
   }
   return result;
 }

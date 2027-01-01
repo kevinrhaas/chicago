@@ -3,6 +3,7 @@
 // module never sees model output as input, mutates the journal or starts a job.
 import { dialogueTurn, isYoungSpeaker } from './encounter-dialogue.js';
 import { MARKS } from './encounter-repertoire.js';
+import { isExtra } from './stand-ins.js';
 
 const ask = input => ({ kind: 'ask', input });
 const blocked = reason => ({ kind: 'blocked', reason });
@@ -18,12 +19,11 @@ const negative = /\b(?:no|not|never|dont|didnt|cant|cannot|wont|wouldnt|shouldnt
 function requestWords(text) {
   if (typeof text !== 'string' || text.length > 240) return '';
   const raw = text.normalize('NFKC').trim().replace(/[.!?]+$/, '')
-    .replace(/\b([A-Z]|Mr|Mrs|Dr|St)\.(?=\s)/gi, '$1');
+    .replace(/\b([A-Z]|Mr|Mrs|Ms|Dr|St)\.(?=\s)/gi, '$1');
   if (/[^\p{L}\p{M}\p{N} '’,&-]/u.test(raw)) return '';
-  const s = words(raw);
+  const s = words(raw).replace(/ (?:please|thanks|thank you)$/, '');
   if (negative.test(s) || /\bstop\b/.test(s) && !/\bnext (?:trek )?stop$/.test(s)) return '';
-  return s.replace(/^(?:please )?(?:(?:could|can|would|will) you )?(?:please )?/, '')
-    .replace(/ (?:please|thanks|thank you)$/, '');
+  return s.replace(/^(?:please )?(?:(?:could|can|would|will) you )?(?:please )?/, '');
 }
 
 const aliases = {
@@ -47,6 +47,39 @@ function canShow(who, row) {
     && Object.hasOwn(MARKS, row.state.mark) && row.item.label === MARKS[row.state.mark].label;
 }
 
+// Match what was actually recorded. A speaker can omit a middle initial
+// or use a surname, but generic roles and groups keep their complete label.
+function namesPerson({ id, name }, spoken) {
+  if (words(name) === spoken) return true;
+  if (isExtra(id) || String(id).startsWith('role:')) return false;
+  if (typeof name !== 'string' || !/^\p{Lu}[\p{L}’'-]+ (?:\p{Lu}\.? )*\p{Lu}[\p{L}’'-]+$/u.test(name)
+    || /^(?:the|an?|someone|person|passerby|visitor|unknown|unidentified|unnamed)\b/i.test(name)) return false;
+  const parts = words(name).split(' ');
+  const last = parts.at(-1);
+  return spoken === parts[0] || spoken === parts[0] + ' ' + last
+    || spoken.replace(/^(?:mr|mrs|miss|ms|dr) /, '') === last;
+}
+
+function lastInspection(who) {
+  const prior = who.previous?.intent === 'witness' && who.previous.row;
+  return canShow(who, prior) && prior.id !== who.personId && prior.witness?.id === who.personId ? prior : null;
+}
+
+function justRead(who, ref) {
+  return who.previous?.state?.last === 'reading'
+    && (ref === 'any' || who.previous.text === MARKS[ref]?.reply);
+}
+
+// The owner's own object and earlier inspections disappear from the
+// exchange menu. They still count when deciding what the visitor meant,
+// even after a repeated reading or a declined ambiguous handoff.
+function alreadyKnown(who, ref, from) {
+  const fits = row => sameRow(who, row) && row.item && (ref === 'any' || ref === row.state.mark)
+    && (!from || namesPerson(row, from));
+  if (who.errand?.id === who.personId && fits(who.errand)) return true;
+  return who.inspected?.some(row => row.witness?.id === who.personId && fits(row));
+}
+
 // A name can narrow a request but never authorizes an exchange. Even when a
 // preferred object is first in the UI, require a unique live row by its ID.
 function exchangeFor(who, rows, returning, ref, from) {
@@ -57,13 +90,15 @@ function exchangeFor(who, rows, returning, ref, from) {
       if (row.id !== who.personId || !row.witness?.id || row.witness.id === row.id
         || !canShow(who, who.errand) || who.errand.id !== row.id || who.errand.witness?.id !== row.witness.id) return false;
     } else if (row.id === who.personId || row.witness) return false;
-    return !from || words(returning ? row.witness.name : row.name) === from;
+    return !from || namesPerson(returning ? row.witness : row, from);
   });
   if (matches.length > 1) return blocked('More than one object fits. Choose the one you mean below.');
   return matches.length ? { kind: 'exchange', id: matches[0].id } : checkPack();
 }
 
 function exchangeWords(s, who, rows, addressed) {
+  const answer = s.match(/^(?:i|ive|i have) (?:heard back|got (?:word|an answer|a reply)) from (.+)$/);
+  if (answer) return addressed ? checkPack() : exchangeFor(who, rows, true, 'any', answer[1]);
   const report = s.match(/^(?:(?:i |ive |i have )?(?:bring|brought|bringing) (?:back )?(?:word|news|the answer|the reply)(?: back)?|i(?:ve got| have) (?:word|news|the answer|the reply)|im back with (?:word|news|the answer))(?: from (.+))?$/);
   if (report) {
     if (!report[1] && /\bnews$/.test(s)) return null;
@@ -76,25 +111,32 @@ function exchangeWords(s, who, rows, addressed) {
     if (ref) return addressed ? checkPack() : exchangeFor(who, rows, true, ref);
   }
 
-  const show = s.match(/^(?:(?:can i |could i |may i |id like to |let me |ill )?(?:show|offer) you|show|inspect|examine|look at|take a look at|have a look at|what do you (?:make|think) of) (.+)$/);
+  const here = s.match(/^(?:heres|here is) (.+)$/);
+  const show = here || s.match(/^(?:(?:can i |could i |may i |id like to |let me |ill )?(?:show|offer) you|show|inspect|examine|look at|take a look at|have a look at|what do you (?:make|think) of) (.+)$/);
   if (show) {
     // "Page from a guide" is itself the name of one of the objects.
     const suffix = !objectRef(show[1]) && show[1].match(/^(.+) from (.+)$/);
     const noun = suffix ? suffix[1] : show[1];
     const ref = objectRef(noun);
     if (!ref) return null;
-    if (noun.startsWith('your ') || (addressed && /^(?:show|offer)\b/.test(s))) return checkPack();
+    if (noun.startsWith('your ') || (addressed && (here || /^(?:show|offer)\b/.test(s)))) return checkPack();
+    // "Here it is" doesn't say what is being handed over. A return to
+    // the owner also needs a separate, explicit report from the visitor.
+    if (here) {
+      if (ref === 'any' || !/^(?:the|this|that|my) /.test(noun)) return null;
+      if (!suffix && / plan$/.test(noun)) return null;
+    }
     // "What do you think of paper?" is not an offer of a folded paper.
     const opinion = s.startsWith('what ');
     if (opinion && (ref === 'any' || (!suffix && !/^(?:this|that) /.test(noun)
       && noun.replace(/^the /, '') !== words(MARKS[ref].label)))) return null;
     // Once examined, that item disappears from exchangesFor. Don't let an
     // immediate follow-up silently select someone else's matching object.
-    const prior = who.previous?.intent === 'witness' && who.previous.row;
-    if (canShow(who, prior) && prior.witness?.id === who.personId
-      && (ref === 'any' || ref === prior.state.mark) && (!suffix || suffix[2] === words(prior.name))) {
+    const prior = lastInspection(who);
+    if (prior && (ref === 'any' || ref === prior.state.mark) && (!suffix || namesPerson(prior, suffix[2]))) {
       return opinion ? ask('inspect') : checkPack();
     }
+    if (alreadyKnown(who, ref, suffix?.[2]) || (!suffix && justRead(who, ref))) return checkPack();
     if (opinion && !rows.some(row => row.id !== who.personId && row.state?.mark === ref)) return null;
     return exchangeFor(who, rows, false, ref, suffix?.[2]);
   }
@@ -139,19 +181,29 @@ function jobWords(s, who) {
 }
 
 function directions(s, who) {
-  const trek = /^(?:where (?:is|are) (?:my |the |our )?next (?:trek )?(?:stop|goal|waypoint)|(?:show|tell) me (?:my |the )?next (?:trek )?(?:stop|goal|waypoint)|help me with (?:the |my )?trek)$/.test(s);
+  const trek = /^(?:(?:(?:where|what)(?:s| is| are)|(?:show|tell) me|how do i get to) (?:my |the |our )?next (?:trek )?(?:stop|goal|waypoint)|help me with (?:the |my )?trek)$/.test(s);
+  const next = /^(?:where to next|which way (?:should|do|can) i go(?: next)?|(?:tell|show) me where to go(?: next)?)$/.test(s);
   const direct = /^(?:guide(?: me| us)?|which way|(?:give me )?(?:some )?directions|(?:show|tell) (?:me|us) the way|point (?:me|us|the way)(?: in the right direction)?|lead (?:me|us)|where (?:should|do|can) i go(?: next)?|im lost|help me find my way)$/.test(s);
-  if (trek || direct) {
+  if (trek || direct || next) {
     if (trek && !who.destination?.trek) return unavailable();
     return preview(who, 'guide').target ? ask('guide') : unavailable();
   }
+  // A reminder should repeat the last live route, never start a new one
+  // toward the nearest landmark if the prior destination has gone away.
+  const previous = who.previous?.state;
+  const referred = previous?.place && previous.key === who.errand?.state?.key && previous.place === who.errand?.state?.place;
+  if (/^(?:which way (?:was it|was that)|where (?:was that|is that)|wheres that)(?: again)?$/.test(s)) {
+    return referred ? ask('where') : null;
+  }
+  if (/^how (?:can|do|would|should) i get there(?: from here| again)?$/.test(s)) s = 'how do i get there';
   const there = /^(?:show me the way|take me|lead me|guide me|how do i get) there$/.test(s);
   const named = s.match(/^(?:where (?:is|are|do i find)|wheres|(?:tell me )?how (?:do |can )?(?:i )?(?:get to|reach|find)|(?:give me |can i get )?directions to|(?:show|tell) me (?:the way|how to get) to|(?:the |which )?way to|(?:guide|take|point|lead) me to|help me (?:find|get to|reach)|show me) (.+)$/);
   if (!there && !named) return null;
-  if (there && !who.previous) return unavailable();
+  if (there && !referred) return unavailable();
   const input = there ? s : 'Which way to ' + named[1] + '?';
   const turn = preview(who, input);
   if (turn.target) return ask(input);
+  if (there) return unavailable();
   // "Where is your home?" and similar questions remain ordinary dialogue.
   return /^(?:where|wheres|how|what|show me (?!the way))\b/.test(s) ? null : unavailable();
 }
@@ -187,15 +239,21 @@ export function encounterRequest(text, who, exchanges = []) {
   const s = requestWords(text);
   if (!s || !who?.personId || !who.scene) return null;
   const own = sameRow(who, who.errand) && who.errand.id === who.personId ? who.errand : null;
+  if (/^(?:why|why (?:does (?:it|that|this) matter|is (?:it|that|this) (?:so )?important)(?: to you)?|why do you (?:ask|care))$/.test(s)
+    && preview(who, 'interest').intent === 'interest') return ask('interest');
   // "Could you take it?" asks the other person to receive something.
   // It is not the visitor accepting the offered object.
   const addressed = /^(?:please )?(?:can|could|will|would) you\b/.test(words(text));
   if (addressed && /^(?:take|accept|collect)(?:$| )/.test(s)
     && (!s.includes(' ') || objectRef(s.slice(s.indexOf(' ') + 1)))) return checkPack();
-  const explain = s.match(/^(?:show me|tell me about|what can you tell me about|can i see|what is) (.+?)(?: again)?$/);
+  const explain = s.match(/^(?:show me|tell me about|what can you tell me about|(?:can|could|may) i (?:see|have another look at|take another look at)|what (?:is|was)|whats) (.+?)(?: again)?$/);
   if (explain) {
     const ref = objectRef(explain[1]);
-    if (ref && ref !== 'any' && ref === own?.state.mark) return ask('inspect');
+    const prior = lastInspection(who);
+    if (prior && (ref === 'any' || ref === prior.state.mark)) return ask('inspect');
+    if (ref && justRead(who, ref) && preview(who, 'repeat').intent === 'repeat') return ask('repeat');
+    if (ref === 'any' && own?.clue && ['help', 'inspect', 'collect', 'purpose'].includes(who.previous?.intent)) return ask('inspect');
+    if (ref && ref !== 'any' && ref === own?.state.mark && !prior) return ask('inspect');
   }
   const exchange = exchangeWords(s, who, exchanges, addressed);
   if (exchange) return exchange;
@@ -206,7 +264,17 @@ export function encounterRequest(text, who, exchanges = []) {
   const route = directions(s, who);
   if (route) return route;
 
-  const about = s.match(/^who (?:else )?(?:can help(?: me| us)? with (.+)|(?:do|can|should|could) i show (.+) to)$/);
+  // The witness's own errand is unrelated to the paper in their hand.
+  // Preserve the return link through a repeat, but only for a live report.
+  const read = justRead(who, 'any') && who.inspected?.find(row =>
+    row.id === who.previous.readingFrom && row.witness?.id === who.personId && canShow(who, row));
+  const purpose = s.match(/^what (?:should|can|do) i do with (.+?)(?: now| next)?$/);
+  if (purpose) {
+    const ref = objectRef(purpose[1]);
+    if (read && (ref === 'any' || ref === read.state.mark)) return ask('repeat');
+    if (ref && (ref === 'any' || ref === (lastInspection(who)?.state.mark ?? own?.state.mark))) return ask('purpose');
+  }
+  const about = s.match(/^who (?:else )?(?:can help(?: me| us)? with (.+)|(?:do|can|should|could) i show (.+) to(?: next)?)$/);
   if (about) {
     const task = /^(?:(?:this|my|the) )?(?:errand|task|clue|mission|quest|puzzle)$/.test(about[1]);
     const ref = task ? 'any' : objectRef(about[1] || about[2]);
@@ -217,12 +285,15 @@ export function encounterRequest(text, who, exchanges = []) {
     if (canShow(who, own) && !own.witness && !isYoungSpeaker(who)) return { kind: 'witness' };
     return ask('purpose');
   }
-  if (/^(?:what(?:s| is) (?:my |the )?next step|whats next|what now|what (?:do|should|can|am) i (?:supposed to )?do(?: now| next)|(?:tell|remind) me what (?:to|i should) do(?: next)?|what do you want me to do)$/.test(s)) {
+  if (/^(?:what(?:s| is) (?:my |the )?next step|whats? next|what now|what (?:do|should|can|am) i (?:supposed to )?do(?: now| next)|(?:tell|remind) me what (?:to|i should) do(?: next)?|what do you want me to do)$/.test(s)) {
+    if (read) return ask('repeat');
+    if (lastInspection(who)) return ask('purpose');
     return ask(who.destination?.trek && (!own?.clue || own.complete) && !isYoungSpeaker(who) ? 'guide' : 'purpose');
   }
 
   for (const [re, input] of requests) {
     if (!re.test(s)) continue;
+    if (input === 'purpose' && read) return ask('repeat');
     if (['repeat', 'more', 'resume', 'another'].includes(input)) {
       if (!who.previous && (input === 'repeat' || input === 'more')) return null;
       if (preview(who, input).intent === 'unknown') return null;

@@ -56,6 +56,46 @@ def review_site(row, record, lifetime):
         raise ValueError(f"{sid}: review the frontage adjustment")
 
 
+def model_footprint(row, source):
+    """Carry reviewed solid wings without closing an entire courtyard."""
+    common = {"confidence": "reconstructed", "sources": row["source_ids"]}
+    footprint = {"polygon": source["footprint"]["polygon"], **common}
+    if "occupied_parts" not in row:
+        return footprint
+    rectangles = {}
+    if row["id"] == "pullman_glasshouse_1800_calumet_pavilion":
+        # The 1904 bounds include the drive and lawn. Only the cross-wing
+        # and stone gate close ground beyond the main glasshouse rectangle.
+        kit = source["attributes"]["conservatory"]["value"]
+        pavilion = kit["pavilion"]
+        tr = pavilion["transept"]
+        mid, half, reach = tr["centre_m"], tr["width_m"] / 2, tr["reach_m"]
+        rectangles["transept"] = (mid - half, -kit["width_m"] - reach, mid + half, reach)
+        gate = pavilion["gate"]
+        x, depth = gate["north_u_m"], gate["pier_m"]
+        start = x + (depth - gate["wing"]["thickness_m"]) / 2
+        for i, pier in enumerate(gate["piers"]):
+            rectangles[f"pier_{i}"] = (x, min(pier["v_m"]), x + depth, max(pier["v_m"]))
+            a, b = sorted(pier["wing_v_m"])
+            rectangles[f"return_{i}"] = (start, a, start + gate["wing"]["thickness_m"], b)
+    else:
+        # The stable's south block is the core. The north block and
+        # service wing near the house have separate wall lines.
+        plan = source["attributes"]["draft_plan"]["value"]
+        if plan.get("skew_per_m"):
+            raise ValueError(f"{row['id']}: expected rectangular wings")
+        rectangles = {p["id"]: p["rect"] for p in plan["parts"] if p["role"] in ("wing", "range")}
+    if list(rectangles) != row["occupied_parts"]:
+        raise ValueError(f"{row['id']}: review the occupied wings")
+    footprint["additional_polygons"] = []
+    for key, (a, b, c, d) in rectangles.items():
+        footprint["additional_polygons"].append({
+            "id": key, "polygon": [[a, b], [c, b], [c, d], [a, d]], **common,
+            "note": "Solid part of the reconstructed estate outside its main outline.",
+        })
+    return footprint
+
+
 def period_models(scene, records, sources, resolve, build, root: Path):
     """Return compact contextual geometry separately from the four dated sidecars."""
     if scene["id"] != VISIT or not scene.get("structure_ids"):
@@ -87,8 +127,17 @@ def period_models(scene, records, sources, resolve, build, root: Path):
         record = by_id[sid]
         review_site(row, record, history.get(sid))
         phase = resolve(record, SOURCE)
-        if (not phase or phase["id"] != row["phase"] or phase.get("drawn_by")
-                or resolve(record, TARGET)):
+        # Normally a matching July phase belongs among the dated sidecars.
+        # The palm house needs a different placement in this reconstruction.
+        # The 1893 guide independently dates that same wing to 1892.
+        july = resolve(record, TARGET)
+        if sid == "pullman_house_1729_prairie_conservatory":
+            if (not july or july != phase or "rand_mcnally_1893_guide_prairie_avenue_text" not in row["source_ids"]
+                    or "pullman_house_1729_prairie" not in seen or "north_offset_m" not in row):
+                raise ValueError(f"{sid}: review the dated palm house and its placement")
+        elif july:
+            raise ValueError(f"{sid}: review the existing July phase")
+        if not phase or phase["id"] != row["phase"] or phase.get("drawn_by"):
             raise ValueError(f"{sid}: review the source and target phases")
         ids = row["source_ids"]
         if (not row["note"].strip() or not all(key in sources for key in ids)
@@ -132,8 +181,7 @@ def period_models(scene, records, sources, resolve, build, root: Path):
             "scene": VISIT, "target_date": scene["target_date"],
             "model_reuse": {"scene": home["id"], "phase": phase["id"], "address": address},
             "archetype": record["archetype"], "placement": placement,
-            "footprint": {"polygon": source["footprint"]["polygon"],
-                          "confidence": "reconstructed", "sources": ids},
+            "footprint": model_footprint(row, source),
             "grade": {"value": "reconstructed",
                       "why": "Period evidence places the frontage. The 1904 exterior estimates its appearance in 1893."},
             "history": row["note"], "attributes": {}, "residents": [], "citation_ids": ids,

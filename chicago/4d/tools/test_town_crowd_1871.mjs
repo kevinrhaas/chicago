@@ -253,6 +253,23 @@ for (const tier of ['full', 'balanced', 'light']) {
   const v = { e: gc[0], n: gc[1] };
   const out = crowd().outdoors(v, 600, 400);
   ok(out.length >= 20, `passengers going aboard at the Great Central (${out.length})`);
+  // T-4925: same spot, time and trains as the routing plan and depot walls come in.
+  {
+    let plan = () => null;
+    const loading = crowd({ inside: (e, n) => plan(e, n) });
+    ok(loading.outdoors(v).length === 0, 'no passengers while the plan is unavailable');
+    plan = () => false;
+    const provisional = loading.outdoors(v);
+    ok(provisional.length === out.length, 'a stationary visitor sees passengers once the plan loads');
+    plan = inHead;
+    const ready = loading.outdoors(v);
+    ok(JSON.stringify(ready) === JSON.stringify(out), 'temporary walks give way to the actual depot entrances');
+    ok(loading.outdoors(v) === ready && loading.stats.reads === 3, 'once loaded the same walks are reused');
+
+    const open = crowd({ inside: () => false });
+    for (let i = 0; i < 10; i++) open.outdoors(v);
+    ok(open.stats.reads === 6 && open.stats.open.length > 0, 'a genuinely open end stops retrying and is reported');
+  }
   let bad = 0, onTrack = 0;
   for (const o of out) {
     if (o.kind === 'stroll') { ok(inHead(...o.path[0]) && inHead(...o.path.at(-1)), 'a stroller comes out of the depot and goes back in'); continue; }

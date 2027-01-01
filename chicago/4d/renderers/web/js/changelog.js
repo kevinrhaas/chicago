@@ -1,4 +1,71 @@
 export const CHANGELOG = [ // newest first
+  { v: 4473, ts: '2027-01-01T21:38:24.519Z', date: 'Jan 1, 2027, 3:38 PM CT', title: 'Along the 1871 railroad and wharves', kind: 'fix',
+    items: [
+      'Railings reach the last viaduct posts.',
+      'Dockside carts rest on both axles.',
+      'Locomotives keep their wheels as they recede.',
+      'Derricks have supported winches and stays.',
+      'Passengers appear as the depot loads, even if you stand still.',
+    ] },
+  { v: 4472, ts: '2027-01-01T21:38:24.519Z', date: 'Jan 1, 2027, 3:38 PM CT', title: 'Smoke meets the chimney and wheels follow bends', kind: 'improvement',
+    items: [
+      'On Light, the 1871 mills now give off smoke right at the chimney rim.',
+      'Carriage wheels roll the right distance when they cross from a straight street into a bend.',
+    ] },
+  { v: 4471, ts: '2027-01-01T21:38:24.519Z', date: 'Jan 1, 2027, 3:38 PM CT', title: 'Wood, stone, cloth and glass across fourteen 1871 interiors', kind: 'polish',
+    items: [
+      'Follow the grain up the barn ladder, the marble over the bank counter and the folds in Crosby’s curtains.',
+      'You can no longer select a bedroom fitting through the cottage wall.',
+    ] },
+  { v: 4470, ts: '2027-01-01T21:38:24.519Z', date: 'Jan 1, 2027, 3:38 PM CT', title: 'One voice from the first hello to the last question', kind: 'feature',
+    items: [
+      'Choose Natural voices in More requests. One optional 120 MB download gives stories, errands and Free chat the same voice on your device.',
+      'Hear Charles Nelson remember the Glessners’ stable on Prairie Avenue. Ask Marie Annie Hoff and Katie Lyden about their work.',
+      'Hear whispered clues more clearly. Talk keeps each person’s voice through follow-ups and replays.',
+    ] },
+  { v: 4469, ts: '2027-01-01T18:55:11.917Z', date: 'Jan 1, 2027, 12:55 PM CT', title: 'Keep furniture recognizable when detailed models cannot load', kind: 'fix',
+    items: [
+      'The simplified 1933 refrigerator keeps its enamel body, legs and compressor. Retry detailed models in place.',
+      'Old Windsor links and saved reviews open the museum side chair.',
+      'Fixed views let reviewers compare furniture across all six eras.',
+    ] },
+  { v: 4468, ts: '2027-01-01T18:13:03.379Z', date: 'Jan 1, 2027, 12:13 PM CT', title: '1893 fair halls have their roofs and walls back', kind: 'fix',
+    items: [
+      'Brick, boards and roofing show again on the exhibition halls. They had gone flat on December 29.',
+    ] },
+  { v: 4467, ts: '2027-01-01T18:13:03.379Z', date: 'Jan 1, 2027, 12:13 PM CT', title: 'Flags turn, smoke fades and carriage wheels roll', kind: 'improvement',
+    items: [
+      'On Full detail, flags swing into a new wind. Longer flags take more time to turn.',
+      'In 1871, distant furnace smoke fades gradually as you move away.',
+      'Watch a carriage turn its front axle. The two wheels roll in opposite directions even at a stop.',
+    ] },
+  { v: 4466, ts: '2027-01-01T18:13:03.379Z', date: 'Jan 1, 2027, 12:13 PM CT', title: 'Catch a game at Lake Park', kind: 'feature',
+    items: [
+      'Choose any home date on the ballpark card to watch the White Stockings at 4 PM.',
+      'Search for baseball, train station, harbor or swing bridge in 1871.',
+      'Sand drifts over the end of Erie Street, and books and prints fill the windows on Booksellers’ Row.',
+    ] },
+  { v: 4465, ts: '2027-01-01T18:13:03.379Z', date: 'Jan 1, 2027, 12:13 PM CT', title: 'Keep talking to a neighbour', kind: 'feature',
+    items: [
+      'In Talk, choose More requests and Keep talking. Ask up to five questions without pressing Speak each time. Say “stop listening” to finish early.',
+      'Watch your listener lean in and nod as you pause.',
+      'Ask why an object matters to the giver. Have a witness show you the clue again or bring back word by name.',
+    ] },
+  { v: 4464, ts: '2027-01-01T16:25:07.734Z', date: 'Jan 1, 2027, 10:25 AM CT', title: 'State Street shops and Prairie Avenue estates in 1893', kind: 'improvement',
+    items: [
+      'Look up at the twin pediments of the Fisk millinery house. Select a storefront to see the period evidence behind it.',
+      'Twelve more buildings line Prairie Avenue’s back lots and the Pullman gardens, including the palm house, stables and the older Dexter frame house.',
+    ] },
+  { v: 4463, ts: '2027-01-01T14:25:09.293Z', date: 'Jan 1, 2027, 8:25 AM CT', title: 'Glass and lamplight at the 1871 hotel tables', kind: 'polish',
+    items: [
+      'The goblets catch the light and take on the colour of the linen. At Palmer House, the barber shop’s lamps no longer shine through the dining room floor.',
+    ] },
+  { v: 4462, ts: '2027-01-01T14:25:09.293Z', date: 'Jan 1, 2027, 8:25 AM CT', title: 'Clearer speech, smoother skirts and more natural hair movement', kind: 'improvement',
+    items: [
+      'Lips meet for brief M, B and P sounds even when frames arrive late.',
+      'A fitted skirt glides past the legs without a sudden jump and holds still when paused.',
+      'Loose hair settles at the same pace on slow and fast screens.',
+    ] },
   { v: 4461, ts: '2027-01-01T12:30:13.705Z', date: 'Jan 1, 2027, 6:30 AM CT', title: 'Faster voices and follow-up questions', kind: 'feature',
     items: [
       'In the local voice lab, hear familiar answers sooner, ask a short follow-up or choose Tell me more. Change the delivery and use Hear again to hear the same answer in a new way.',

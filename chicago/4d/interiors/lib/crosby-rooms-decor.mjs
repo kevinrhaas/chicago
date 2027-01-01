@@ -8,6 +8,7 @@
 // dealer's rooms and a painter's studio of the 1860s. The canvases are tonal landscapes and
 // seascapes without figures, and the sculpture is not drawn (L-1871-crosbys-upper-rooms-4087).
 import { painter } from './works-decor.mjs';
+import { PATTERN } from './crosby-patterns.mjs';
 
 const GILT = [214, 170, 88], GILT_DK = [150, 112, 52], OAK = [132, 96, 62], DEAL = [176, 140, 96];
 const LINEN = [214, 200, 172], GLASS = [248, 246, 238], BAR = [120, 104, 84], DRAPE = [118, 34, 38];
@@ -30,35 +31,52 @@ function seq(seed) {
   return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
 }
 
+// T-4895. Carry the paint ground through the whole picture. Let the
+// foreground recede into the horizon and the sky pale towards it, using
+// the colours of the original sketch on its existing three strips.
+function canvas(P, at, n, scene, u0, u1, y0, hz, hb, y1) {
+  const [sky, band, ground] = scene;
+  const blend = (a, b, f) => a.map((v, i) => Math.round(v + f * (b[i] - v)));
+  const stroke = (a, b, low, high) => {
+    const uv = [[u0, a], [u1, a], [u1, b], [u0, b]];
+    P.face('lime_plaster', [low, low, high, high], uv.map(([u, h]) => at(u, h)), n, null, uv);
+  };
+  const haze = blend(band, sky, 0.54);
+  stroke(y0, hz, blend(ground, [0, 0, 0], 0.36), blend(ground, band, 0.74));
+  stroke(hz, hb, band, haze);
+  stroke(hb, y1, blend(sky, [255, 244, 214], 0.5), blend(sky, band, 0.21));
+}
+
 /** A framed canvas on a wall. `w` runs along the wall (axis 'x' or 'z'), out is the unit
  * direction into the room, c the wall's coordinate, a the centre along it. */
 function picture(P, axis, c, out, a, y0, w, h, scene) {
   const fw = Math.min(0.12, 0.12 * Math.min(w, h)), d = 0.06;
   const at = (u, y, o) => axis === 'x' ? [a + u, y, c + out * o] : [c + out * o, y, a + u];
   const n = axis === 'x' ? [0, 0, out] : [out, 0, 0];
-  const quad = (cls, tint, u0, u1, ya, yb, o) => P.face(cls, tint, [at(u0, ya, o), at(u1, ya, o), at(u1, yb, o), at(u0, yb, o)], n);
+  const gilt = (u0, u1, ya, yb) => {
+    const uv = [[u0, ya], [u1, ya], [u1, yb], [u0, yb]];
+    P.face('lime_plaster', GILT, uv.map(([u, h]) => at(u, h, d)), n, null, uv, PATTERN.gilding);
+  };
   const hw = w / 2, y1 = y0 + h;
   // the frame: front, a darker sight edge, and its returns to the wall
-  quad('lime_plaster', GILT, -hw, hw, y1 - fw, y1, d);
-  quad('lime_plaster', GILT, -hw, hw, y0, y0 + fw, d);
-  quad('lime_plaster', GILT, -hw, -hw + fw, y0 + fw, y1 - fw, d);
-  quad('lime_plaster', GILT, hw - fw, hw, y0 + fw, y1 - fw, d);
+  gilt(-hw, hw, y1 - fw, y1);
+  gilt(-hw, hw, y0, y0 + fw);
+  gilt(-hw, -hw + fw, y0 + fw, y1 - fw);
+  gilt(hw - fw, hw, y0 + fw, y1 - fw);
   const side = (u, nn) => P.face('lime_plaster', GILT_DK, [at(u, y0, 0.005), at(u, y0, d), at(u, y1, d), at(u, y1, 0.005)], nn);
   side(-hw, axis === 'x' ? [-1, 0, 0] : [0, 0, -1]);
   side(hw, axis === 'x' ? [1, 0, 0] : [0, 0, 1]);
   P.face('lime_plaster', GILT_DK, [at(-hw, y1, 0.005), at(hw, y1, 0.005), at(hw, y1, d), at(-hw, y1, d)], [0, 1, 0]);
   P.face('lime_plaster', GILT_DK, [at(-hw, y0, d), at(hw, y0, d), at(hw, y0, 0.005), at(-hw, y0, 0.005)], [0, -1, 0]);
   // the canvas, set back in the frame
-  const [sky, band, ground] = scene, u0 = -hw + fw, u1 = hw - fw, b0 = y0 + fw, b1 = y1 - fw, H = b1 - b0;
+  const u0 = -hw + fw, u1 = hw - fw, b0 = y0 + fw, b1 = y1 - fw, H = b1 - b0;
   const hz = b0 + H * 0.42, hb = b0 + H * 0.52;
-  quad('lime_plaster', ground, u0, u1, b0, hz, d - 0.02);
-  quad('lime_plaster', band, u0, u1, hz, hb, d - 0.02);
-  quad('lime_plaster', sky, u0, u1, hb, b1, d - 0.02);
+  canvas(P, (u, h) => at(u, h, d - 0.02), n, scene, u0, u1, b0, hz, hb, b1);
   // a dark mass of trees, rock or shore across one side of the view, in front of the sky
   if (scene !== SCENES[3] && scene !== SCENES[7]) {
     const W = u1 - u0, left = (Math.round(a * 7) & 1) === 1;
     const m0 = left ? u0 : u0 + W * 0.5, m1 = left ? u0 + W * 0.5 : u1;
-    const mass = ground.map((t) => Math.round(t * 0.55)), o = d - 0.018;
+    const mass = scene[2].map((t) => Math.round(t * 0.55)), o = d - 0.018;
     // a ragged crest of tree tops, as a fan of strips from the horizon
     const K = 9, rr = seq(Math.round(Math.abs(a) * 1000) + 7);
     const ridge = Array.from({ length: K + 1 }, (_, k) => {
@@ -67,7 +85,8 @@ function picture(P, axis, c, out, a, y0, w, h, scene) {
     });
     for (let k = 0; k < K; k++) {
       const [ua, ya] = ridge[k], [ub, yb] = ridge[k + 1];
-      P.face('lime_plaster', mass, [at(ua, hz, o), at(ub, hz, o), at(ub, yb, o), at(ua, ya, o)], n);
+      const uv = [[ua, hz], [ub, hz], [ub, yb], [ua, ya]];
+      P.face('lime_plaster', mass, uv.map(([u, h]) => at(u, h, o)), n, null, uv);
     }
   }
 }
@@ -98,9 +117,7 @@ function easel(P, x, z, fx, fz, y, cw, ch, scene) {
   const lean = 0.09, b0 = 0.76, b1 = b0 + ch;
   const C = (s, h) => at(s, h, -0.04 + lean * (h - b0) / ch);
   const n = [fx, 0.1, fz];
-  P.face('lime_plaster', scene[0], [C(-cw / 2, b0 + ch * 0.5), C(cw / 2, b0 + ch * 0.5), C(cw / 2, b1), C(-cw / 2, b1)], n);
-  P.face('lime_plaster', scene[1], [C(-cw / 2, b0 + ch * 0.4), C(cw / 2, b0 + ch * 0.4), C(cw / 2, b0 + ch * 0.5), C(-cw / 2, b0 + ch * 0.5)], n);
-  P.face('lime_plaster', scene[2], [C(-cw / 2, b0), C(cw / 2, b0), C(cw / 2, b0 + ch * 0.4), C(-cw / 2, b0 + ch * 0.4)], n);
+  canvas(P, C, n, scene, -cw / 2, cw / 2, b0, b0 + ch * 0.4, b0 + ch * 0.5, b1);
   // its stretcher and back, seen from behind
   const back = (s, h) => at(s, h, 0.0 + lean * (h - b0) / ch);
   P.face('lime_plaster', LINEN, [back(cw / 2, b0), back(-cw / 2, b0), back(-cw / 2, b1), back(cw / 2, b1)], [-fx, -0.1, -fz]);
@@ -121,9 +138,9 @@ function dressWall(P, y, axis, c, out, a0, a1, seed) {
   const RED = [112, 26, 30], DADO = [86, 56, 38];
   const at = (a, h, o) => axis === 'x' ? [a, y + h, c + out * o] : [c + out * o, y + h, a];
   const n = axis === 'x' ? [0, 0, out] : [out, 0, 0];
-  const q = (cls, tint, h0, h1, o) => P.face(cls, tint, [at(a0, h0, o), at(a1, h0, o), at(a1, h1, o), at(a0, h1, o)], n);
+  const q = (cls, tint, h0, h1, o, pattern) => P.face(cls, tint, [at(a0, h0, o), at(a1, h0, o), at(a1, h1, o), at(a0, h1, o)], n, null, null, pattern);
   q('grained_wood', DADO, 0, 0.95, 0.003);
-  q('textile', RED, 0.95, 3.12, 0.003);
+  q('textile', RED, 0.95, 3.12, 0.003, PATTERN.rep);
   const strip = (cls, tint, h0, h1, d) => {
     const lo = Math.min(c, c + out * d), hi = Math.max(c, c + out * d);
     if (axis === 'x') P.box(cls, tint, a0 + 0.02, y + h0, lo, a1 - 0.02, y + h1, hi);
@@ -140,7 +157,7 @@ export function drawCrosbyRoomsDecor(B, plan, room, tags) {
   // Sheahan's 30 by 60 foot gallery, 60 feet along the front (crosbys() GX, GZ)
   const GX = 9.144, GZ = -18.036;
   if (room.id === 'art_gallery' || room.id === 'gallery_hall') {
-    const P = painter(B, room, tags);
+    const P = painter(B, room, tags, { timber: true });
     if (room.id === 'art_gallery') {
       for (const s of [1, -1]) dressWall(P, y, 'z', s * GX, -s, -27.18, GZ, 11 + s);
       for (const [a0, a1] of [[-GX, -1.2], [1.2, GX]]) dressWall(P, y, 'x', GZ, -1, a0, a1, 37 + a0);
@@ -159,7 +176,7 @@ export function drawCrosbyRoomsDecor(B, plan, room, tags) {
     return;
   }
   if (room.kind === 'studio') {
-    const P = painter(B, room, tags), s = room.id.endsWith('w3') ? 1 : -1, sx = (x) => s * x;
+    const P = painter(B, room, tags, { timber: true }), s = room.id.endsWith('w3') ? 1 : -1, sx = (x) => s * x;
     const seed = s > 0 ? 51 : 67;
     // the big canvas on its easel, lit from the front windows; a smaller one by the party wall
     if (s > 0) {
