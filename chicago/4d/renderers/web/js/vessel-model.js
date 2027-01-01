@@ -77,10 +77,12 @@ varying float vKind;
 varying vec3 vVesselWN;
 varying float vVesselY;
 #ifdef VESSEL_WEATHER
-varying float vVesselSeed;
-#endif
+flat varying float vVesselSeed;
 #ifdef VESSEL_SEED_ATTR
 attribute float aVesselSeed;
+#else
+uniform float uVesselWear;
+#endif
 #endif
 `;
 const SHADER_VERT_MAIN = /* glsl */`
@@ -89,16 +91,13 @@ const SHADER_VERT_MAIN = /* glsl */`
   vVesselWN = normalize(mat3(modelMatrix) * objectNormal);
   vVesselY = position.y;
 #ifdef VESSEL_WEATHER
-  // One number per hull: how long since she was painted, her trim. A fleet that moves its hulls
-  // hands each her own (aVesselSeed, from her berth): read from where she lies now, her paint
-  // and wear changed with every metre she made (Kevin, 2026-12-06, at a schooner's helm: "the
-  // surfaces on the boat were moving as the boat moved").
+  // Fleet hulls carry a seed from their berth. A standalone hull carries one
+  // from its material. Reading either matrix here repainted the moving tug
+  // every frame (T-4852). Flat interpolation keeps palette thresholds exact.
   #if defined(VESSEL_SEED_ATTR)
   vVesselSeed = aVesselSeed;
-  #elif defined(USE_INSTANCING)
-  vVesselSeed = fract(sin(dot(instanceMatrix[3].xz, vec2(0.1271, 0.3117))) * 43758.5453);
   #else
-  vVesselSeed = fract(sin(dot(modelMatrix[3].xz, vec2(0.1271, 0.3117))) * 43758.5453);
+  vVesselSeed = uVesselWear;
   #endif
 #endif
 `;
@@ -114,7 +113,7 @@ uniform float uVesselSeed;
 uniform float uVesselLight;
 #ifdef VESSEL_WEATHER
 uniform sampler2D uVesselGrime;
-varying float vVesselSeed;
+flat varying float vVesselSeed;
 #endif
 float vH1(float n) { return fract(sin(n * 127.1 + uVesselSeed * 17.0) * 43758.5453); }
 float vH2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7)) + uVesselSeed * 3.1) * 43758.5453); }
@@ -145,9 +144,9 @@ vec3 vPlanks(vec2 s, float w, float runM) {
  * lines and fenders rub, rust bled from her chain plates and scuppers, a green-brown scum stood a
  * hand above her boot-top, and a steamer's upper works were greyed by her own smoke. Drawn here
  * from two taps of the one wear tile (weathering.js grimeTexture: R blotches, G grain, B streaks,
- * A spots) laid on the surface's own metres, and one number per hull (`vVesselSeed`, from where
- * she lies) for how long since she was painted and the colour of her trim, so no two hulls weather
- * alike and no picture is loaded. A role in aKind's fraction (fleet-model.js ROLE) marks the sheer
+ * A spots) laid on the surface's own metres, and one number per hull (`vVesselSeed`, from her
+ * berth or material) for how long since she was painted and the colour of her trim. No picture
+ * is loaded. A role in aKind's fraction (fleet-model.js ROLE) marks the sheer
  * band, the deckhouse walls and the bulwarks' insides, the parts a master painted his own colours.
  */
 const SHADER_WEAR = /* glsl */`
@@ -306,7 +305,13 @@ export function vesselMaterial({ seed = 1, confidence = null, bottom = [44, 36, 
   const uniforms = { uVesselSnow: seasonUniforms.uChiSnow, uVesselLight: vesselLight, uVesselSeed: { value: (seed % 97) / 9.7 },
     uVesselBottom: { value: new THREE.Vector3(...lin(bottom)) }, uVesselBoot: { value: new THREE.Vector3(...lin(boot)) } };
   // T-3553 boats: a season's wear (SHADER_WEAR), one shared tile, no picture loaded.
-  if (weathered) { uniforms.uVesselGrime = { value: grimeTexture() }; mat.defines = { ...(mat.defines ?? {}), VESSEL_WEATHER: '' }; }
+  if (weathered) {
+    const wear = rng(seed);
+    wear(); // Neighbouring small seeds give nearly identical first xorshift samples.
+    uniforms.uVesselWear = { value: wear() };
+    uniforms.uVesselGrime = { value: grimeTexture() };
+    mat.defines = { ...(mat.defines ?? {}), VESSEL_WEATHER: '' };
+  }
   mat.userData.vesselUniforms = uniforms;
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
@@ -317,7 +322,7 @@ export function vesselMaterial({ seed = 1, confidence = null, bottom = [44, 36, 
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += diffuseColor.rgb * vVesselGlowK * 0.24 * uVesselLight;')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vVesselRough;');
   };
-  mat.customProgramCacheKey = () => (weathered ? 'chicago4d-vessel-v4-wear1' : 'chicago4d-vessel-v4');
+  mat.customProgramCacheKey = () => (weathered ? 'chicago4d-vessel-v4-wear2' : 'chicago4d-vessel-v4');
   confidence?.patch?.(mat);
   return mat;
 }
