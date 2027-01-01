@@ -270,6 +270,23 @@ test('every generated seat faces the room: its back (the top 15%) stands at -z o
   assert.ok(seen >= 15, `only ${seen} generated seats checked`);
 });
 
+test("Crosby's 350 parquet chairs fit their rows without distorting the Meeks model", () => {
+  const plan = read('interiors/landmarks/crosbys_opera_house_1871.plan.json');
+  const slots = plan.seats.filter(s => s.room === 'parquet');
+  assert.equal(slots.length, 350);
+  const { models, instances } = M.instancesOf({ ...plan, slots }, mk);
+  const spec = mk.models.parlor_chair_g1871, fit = fitOf(spec), out = new Float32Array(16);
+  assert.equal(instances.model.length, slots.length);
+  for (const [i, seat] of slots.entries()) {
+    assert.equal(models[instances.model[i]], 'parlor_chair_g1871');
+    fitGenerated(instances.matrix, i * 16, out, 0, fit);
+    const across = Math.hypot(out[0], out[2]), deep = Math.hypot(out[8], out[10]);
+    assert.ok(Math.abs(out[5] * spec.glb.size[1] - seat.height_m) < 1e-5, seat.id);
+    assert.ok(across * fit.W <= seat.footprint[0], seat.id + ' fits between adjacent seats');
+    assert.ok(Math.abs(across - out[5]) < 1e-5 && Math.abs(deep - out[5]) < 1e-5, seat.id);
+  }
+});
+
 // T-4580: a pew, bench or long table stands in a run 2.4 to 7.2 m long. A generated piece with
 // glb.run keeps its ends at their own size and draws its plain middle to the slot's length.
 test('a generated run fills its slot: ends at their own size, the middle stretched, too short a slot scaled whole', () => {

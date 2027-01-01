@@ -1974,9 +1974,10 @@ export const WALL_CLEAR = { gap_m: 0.004, reach_m: 0.13, drawn_reach_m: 0.4 };
  * deeper than its slot stands out both ways, its back through the wall. The sizes are furniture-draw.mjs
  * fitGenerated's and fitBays' (tools/test_interiors_overlaps.mjs holds the two to each other).
  */
-function drawnBoundsOf(spec, w, d) {
+function drawnBoundsOf(spec, w, d, h) {
   const g = spec.glb.size, flat = spec.size[2] < 0.1;
-  const deep = Math.min(1, flat ? (spec.glb.bay ? 1 : Infinity) : FIT_OUT * d / g[2]);
+  const heightLimit = spec.glb.fit_height ? Math.min(1, h / g[1]) : 1;
+  const deep = Math.min(heightLimit, flat ? (spec.glb.bay ? 1 : Infinity) : FIT_OUT * d / g[2]);
   const filled = spec.glb.bay || (spec.glb.run && fillsRun(spec, w, deep));
   const s = filled ? deep : Math.min(deep, FIT_ACROSS * w / g[0]);
   const x = (filled ? w : g[0] * s) / 2 * spec.size[0] / w, z = g[2] * s / 2 * spec.size[2] / d;
@@ -2131,7 +2132,7 @@ export function instancesOf(plan, kit, flights = []) {
     let drawn = [0, 0];   // how much further the generated piece is moved than the procedural one
     if (!flat && r?.polygon) {
       const [mx, mz] = clearOfWalls(r.polygon, M, boundsOf(kit, m.id)); M[12] += mx; M[14] += mz;
-      if (spec.glb?.size) drawn = clearOfWalls(r.polygon, M, drawnBoundsOf(spec, w, d), WALL_CLEAR.drawn_reach_m);
+      if (spec.glb?.size) drawn = clearOfWalls(r.polygon, M, drawnBoundsOf(spec, w, d, h), WALL_CLEAR.drawn_reach_m);
     }
     // T-4075: what stands on the floor leaves a soft dark patch under it (CONTACT), so it sits on
     // the boards rather than floating over them; what hangs on a wall or stands on a shelf, none

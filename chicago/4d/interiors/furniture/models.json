@@ -5955,6 +5955,7 @@
    "reference": "downing_1850",
    "glb": {
     "file": "1871/parlor_chair_aic36520.glb",
+    "fit_height": true,
     "size": [
      0.5,
      1.072,
