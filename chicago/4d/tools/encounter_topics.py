@@ -15,6 +15,16 @@ FOLLOW = re.compile(r'(?:(?:can|could|would) you )?(?:please )?(?:again|repeat(?
 # A previous topic is a hint, never a new source of facts. For an open
 # invitation, take the first neighbour this particular person can discuss.
 NEXT = {
+    'german-village': ('cairo',), 'cairo': ('german-village',),
+    'moorish': ('hagenbeck',), 'hagenbeck': ('moorish',),
+    'balloon': ('kilauea',), 'kilauea': ('balloon',),
+    'administration': ('intramural',), 'intramural': ('administration',),
+    'fountain': ('republic',), 'republic': ('fountain',),
+    'bus-line': ('auto-liners',), 'auto-liners': ('bus-line',),
+    'havoline': ('motto',), 'motto': ('havoline',),
+    'wigwam': ('fort',), 'fort': ('wigwam',),
+    'alligators': ('florida-show',), 'florida-show': ('alligators',),
+    'wings': ('royal-scot',), 'royal-scot': ('wings',),
     'name': ('work', 'birth'), 'work': ('sign', 'home'), 'sign': ('notice',),
     'birth': ('origin',), 'origin': ('birth',), 'home': ('work',),
     'ferris': ('libbey',), 'libbey': ('ferris',), 'congress': ('cable',),
@@ -50,6 +60,10 @@ FARE_WORDS = set("""
 """.split())
 
 
+# Only these exhibits and rides have a reviewed price in the answer.
+PRICED = {'libbey', 'german-village', 'cairo', 'moorish', 'hagenbeck', 'kilauea', 'intramural', 'bus-line'}
+
+
 def _clause(person, rows, q, previous):
     def has(pattern):
         return re.search(r'\b(?:' + pattern + r')\b', q)
@@ -82,9 +96,11 @@ def _clause(person, rows, q, previous):
             if previous != 'cable' or has(r'elevated|train|congress street'):
                 return ['congress']
         short = re.fullmatch(r'how much(?: does it cost| is it)?|what does it cost|(?:the )?price', q)
-        if 'libbey' in rows and (has(r'libbey|glass|glassworks|souvenirs?') or (short and previous == 'libbey')):
+        if short and previous in PRICED and previous in rows:
+            return [previous]
+        if 'libbey' in rows and has(r'glassworks|souvenirs?'):
             return ['libbey']
-        return []
+        return [k for k in rows if k in PRICED and any(has(re.escape(word)) for word in rows[k]['keywords'])]
 
     hits = []
     for topic, row in rows.items():
@@ -108,9 +124,13 @@ def _clause(person, rows, q, previous):
     return hits
 
 
-def related(person, question, previous):
-    """Return only available topics in question order, or [] to decline."""
-    q = ' '.join(re.findall(r'[a-z0-9]+', question.lower()))
+def topic_groups(person, question, previous):
+    """Separate clear multi-part requests from competing interpretations."""
+    # Keep the boundary between two spoken questions when punctuation
+    # supplies the conjunction. Do not split names like John S. C. Hogan.
+    text = re.sub(r'[?;]+(?=\s*\w)', ' and ', question.lower())
+    text = re.sub(r'[,!.]\s+(?=(?:what|who|where|when|how|can|does|did)\b)', ' and ', text)
+    q = ' '.join(re.findall(r'[a-z0-9]+', text))
     if UNSUPPORTED.search(q) or OTHER.search(q) or any(
             int(y) > int(person['date'][:4]) for y in re.findall(r'\b\d{4}\b', q)):
         return []
@@ -119,15 +139,27 @@ def related(person, question, previous):
         previous = ''
     q = re.sub(r'^(?:and|well|also|please) | please$', '', q)
     if FOLLOW.fullmatch(q):
-        return [previous] if previous else []
+        return [[previous]] if previous else []
     if re.fullmatch(r'(?:(?:can|could|would) you )?(?:tell me more(?: about yourself)?|what else|go on)', q):
         options = ('birth',) if previous == 'family' and 'yourself' in q else NEXT.get(previous, ())
-        return [k for k in options if k in rows][:1]
+        return [[k] for k in options if k in rows][:1]
     if previous in SHORT:
         prompt, topic = SHORT[previous]
         if re.fullmatch(prompt, q):
-            return [topic] if topic in rows else []
+            return [[topic]] if topic in rows else []
     # Keep the shared subject in “when and where were you born?”.
     q = re.sub(r'\b(when|where) and (where|when) were you born\b', r'\1 were you born and \2 were you born', q)
+    q = re.sub(r'\b(when|where) were you born and (where|when)$', r'\1 were you born and \2 were you born', q)
     parts = re.split(r'\b(?:and|also|as well as)\b', q)
-    return list(dict.fromkeys(k for part in parts for k in _clause(person, rows, part.strip(), previous)))
+    groups = []
+    for part in parts:
+        hits = _clause(person, rows, part.strip(), previous)
+        if hits and hits not in groups:
+            groups.append(hits)
+        if len(groups) == 2:
+            break
+    return groups
+
+
+def related(person, question, previous):
+    return list(dict.fromkeys(k for group in topic_groups(person, question, previous) for k in group))

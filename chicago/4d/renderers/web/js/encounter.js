@@ -106,11 +106,11 @@ export function turnPlayer(actor, speech, who, reducedMotion, visitor, meter) {
             turn = { text:packet.text, lines:[packet.text], gesture:'explain',
               emotion:packet.emotion, delivery:packet.delivery === 'chat' ? 'talk' : packet.delivery,
               effects:[], intent:'answer', rehearsal:request, basis:packet.basis };
-            present(turn,packet.topic);
+            present(turn,packet.topics?.at(-1) ?? packet.topic);
           },
-          onStart({text,duration,audioTime}) {
+          onStart({text,duration,audioTime,emotion}) {
             if (!valid()) { controller.abort(); return; }
-            performance.speak({...turn,text,duration,audioTime});
+            performance.speak({...turn,text,duration,audioTime,emotion});
             status('speaking');
           },
         });
