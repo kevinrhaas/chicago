@@ -404,13 +404,24 @@ export function createTransportLoop({
     const coarse = routeDistanceNear(route, rear.e, rear.n, .5);
     return refineRouteDistance(route, rear.e, rear.n, coarse.distance_m, .5, .1);
   };
-  /** Pose the assembly at a candidate; on a refusal re-pose the last good one and say so. */
+  // T-4889. The front axle swings about its kingpin. On top of the coach's
+  // road arc each hub rolls half the track times the change of lock, even
+  // standing still. Positive steering carries the left (+x) hub backwards.
+  const rollFrontAxle = (wheels, nextSteer) => {
+    const arc = (nextSteer - lastPose.steering) * track_m / 2;
+    if (arc === 0) return;
+    wheels[2] = wrap(wheels[2] - arc / wheel_radii_m[2], TAU);
+    wheels[3] = wrap(wheels[3] + arc / wheel_radii_m[3], TAU);
+  };
+  /** Pose a candidate with its own wheel angles. Keep them only when accepted. */
   const commit = (pose, wheels, travelledTotal) => {
+    rollFrontAxle(wheels, pose.steering);
     try { assembly.pose(clocked({ ...pose, totalDistance: travelledTotal, wheelRotation: [...wheels] })); }
     catch {
       try { assembly.pose({ ...lastPose, totalDistance, wheelRotation: [...wheelRotation] }); } catch { /* the last good pose stands */ }
       return false;
     }
+    wheels.forEach((r, i) => { wheelRotation[i] = r; });
     lastPose = pose; return true;
   };
   /** One driven tick: steer to `nextSteer`, then roll `ds` metres (ds < 0 backs). Returns the
@@ -431,7 +442,6 @@ export function createTransportLoop({
         advanceBy(tick, ds);
         if (commit({ ...next, totalDistance: totalDistance + run }, wheels, totalDistance + run)) {
           rear = sample; steering = nextSteer; totalDistance += run;
-          wheels.forEach((r, i) => { wheelRotation[i] = r; });
           blocked = null; return ds;
         }
         word = 'rough ground';
@@ -447,7 +457,7 @@ export function createTransportLoop({
       const admitted = admits(sample, nextSteer);
       if (!admitted && offRoad(sample, nextSteer) && !offRoad(rear, steering)) blocked = 'the kerb';
       else try { next = poseOf(sample, nextSteer, distance, admitted); } catch (error) { blocked = refusalWord(error); }
-      if (next && commit(next, wheelRotation, totalDistance)) { rear = sample; steering = nextSteer; }
+      if (next && commit(next, [...wheelRotation], totalDistance)) { rear = sample; steering = nextSteer; }
     }
     return 0;
   };
@@ -464,7 +474,7 @@ export function createTransportLoop({
     try { pose = poseAt(d); } catch { return false; }
     if (!clear(force ? pose : lastPose, pose)) { if (!force) blocked = refused() ?? 'a wall'; return false; }
     if (gate?.rejoin && !gate.rejoin(d)) { blocked = 'another team'; return false; }
-    if (!commit(pose, wheelRotation, totalDistance)) { gate?.drop?.(); return false; }
+    if (!commit(pose, [...wheelRotation], totalDistance)) { gate?.drop?.(); return false; }
     distance = d; mode = 'route'; rear = null; speed = 0; steering = pose.steering;
     blocked = null; tracking = false; giving = false; motionReset = true; inputAge = Infinity;
     reversing = false; backHold = 0; recover = null; refusedFor = 0; attempts = 0;
@@ -533,7 +543,6 @@ export function createTransportLoop({
       advanceBy(tick, ds);
       if (commit({ ...next, totalDistance: totalDistance + ds }, wheels, totalDistance + ds)) {
         rear = sample; steering = nextSteer; totalDistance += ds; path.s += ds;
-        wheels.forEach((r, i) => { wheelRotation[i] = r; });
         blocked = null; return { moved: ds };
       }
       word = 'rough ground';
@@ -557,7 +566,6 @@ export function createTransportLoop({
       advanceBy(tick, -moved);
       if (commit({ ...next, totalDistance: totalDistance + moved }, wheels, totalDistance + moved)) {
         rear = to.rear; steering = to.steering; totalDistance += moved; speed = -moved / tick;
-        wheels.forEach((r, i) => { wheelRotation[i] = r; });
         trace.length = k + 1; blocked = null;
         return moved;
       }
@@ -988,6 +996,7 @@ export function createTransportLoop({
           const ratio = (i < 2 ? 1 : Math.hypot(1, wheelbase_m * curvature)) - curvature * x;
           wheelRotation[i] = wrap(wheelRotation[i] + ds * ratio / wheel_radii_m[i], TAU);
         }
+        rollFrontAxle(wheelRotation, next.steering);
         distance = next.distance; totalDistance += ds; travelled += ds;
         gate?.moved(ds);
         advanceBy(tick, ds);
