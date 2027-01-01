@@ -181,6 +181,30 @@ for (const a of out.notch.after) {
   assert(a.max_mm < b.max_mm && a.p99_mm < b.p99_mm, `${a.mesh}: and no more anywhere on it than before`);
 }
 
+
+// the chest between the notch and the shoulder (round 14's picture run 2, 53165810502,
+// materials/wool-r14-lapel: the stripes there bent in chevrons where the held panel met the
+// shoulder): how much the coat's front, from the neck joint to 200 mm below it, stretches or
+// shears lowering the arms (each short edge's change in length and way over its length), worst
+// 90th percentile of 20 by 40 mm cells, before and after
+function chestStrain(g, P) {
+  let o = null; g.scene.traverse((m) => { if (m.isSkinnedMesh && /frock_coat_body(_lod\d+)?$/.test(m.name)) o = m; });
+  const r = P.rest.get(o), q = P.posed.get(o), idx = o.geometry.index.array, bp = bindPositions(o), J = jointsOf(o), cells = new Map();
+  const inZ = (i) => { const dy = J.neck_01[1] - bp[i * 3 + 1]; return dy > 0 && dy < 0.2 && bp[i * 3 + 2] > J.neck_01[2] && Math.abs(bp[i * 3]) < 0.19; };
+  for (let t = 0; t < idx.length; t += 3) for (let k = 0; k < 3; k++) {
+    const a = idx[t + k], b = idx[t + (k + 1) % 3]; if (!inZ(a) || !inZ(b)) continue;
+    const L = Math.hypot(r[a * 3] - r[b * 3], r[a * 3 + 1] - r[b * 3 + 1], r[a * 3 + 2] - r[b * 3 + 2]); if (L > 0.02 || L < 1e-4) continue;
+    const key = `${Math.floor((J.neck_01[1] - bp[a * 3 + 1]) / 0.04)}:${Math.floor(Math.abs(bp[a * 3]) / 0.02)}`;
+    (cells.get(key) ?? cells.set(key, []).get(key)).push(Math.hypot(...[0, 1, 2].map((c) => (q[a * 3 + c] - r[a * 3 + c]) - (q[b * 3 + c] - r[b * 3 + c]))) / L);
+  }
+  let worst = 0, at = null;
+  for (const [key, a] of cells) { if (a.length < 8) continue; a.sort((x, y) => x - y); const v = a[Math.floor(a.length * 0.9)]; if (v > worst) { worst = v; at = key; } }
+  return { worst_p90: +worst.toFixed(2), cell: at };
+}
+out.chest = { before: chestStrain(before, Pb), after: chestStrain(after, Pa) };
+console.log(`1. the chest beside the notch: worst strain lowering the arms ${out.chest.before.worst_p90} (cell ${out.chest.before.cell}) -> ${out.chest.after.worst_p90} (cell ${out.chest.after.cell})`);
+assert(out.chest.after.worst_p90 < out.chest.before.worst_p90, 'the held panel strains the chest no more than the coat did before');
+
 // ---- 2. the seam ----------------------------------------------------------------------------------
 const coat = (() => { let m = null; after.scene.traverse((o) => { if (o.isSkinnedMesh && /frock_coat_body(_lod\d+)?$/.test(o.name)) m = o; }); return m; })();
 assert(coat, `${ASSET}: a frock coat body`);

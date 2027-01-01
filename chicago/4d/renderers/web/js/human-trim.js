@@ -715,14 +715,17 @@ function evenShoulders(coat, J) {
  * (fitJacketFront, T-4379): the arm's share moved to the collarbone of its side, all of it within
  * span[0] of half the shoulders' span and none past span[1], from `drop[0]` below the neck joint
  * (none) to `drop[1]` (all), and from `front[0]` in front of the neck joint (none) to `front[1]`
- * (all), so the tops of the shoulders keep the arm. The waistcoat under such a coat is held the
+ * (all), so the tops of the shoulders keep the arm. The span's fade is wide (round 14's picture run 2,
+ * 53165810502, materials/wool-r14-lapel: at .46 to .84 the stripes bent in chevrons on the chest
+ * where the held panel met the shoulder; at .3 to 1.1 the worst strain there is under the coat's own
+ * before the hold). The waistcoat under such a coat is held the
  * same way (`under`), or it came out through the coat and lapel beside the notch (round 14's picture
  * run 1, 53149012361, materials/wool-r14-lapel-yawm16, with the coat alone held); and once they are
  * cut, the lapels, the collar leaves kept from the export and the silk facings over the coat, which
  * carried a quarter of the upper arm and slid 24 mm over it, keep no more of the arm than the coat
  * under them (`ref`). (With the front starting behind the neck joint, the shirt's cut edges at the
  * waistcoat's shoulders came off it in a reach; test_human_neckwear_motion's seated-edge bound.) */
-export const CHEST_HELD = Object.freeze({ coat: /frock_coat_body(_lod\d+)?$/, under: /_(waistcoat|vest)[a-z0-9_]*?(_lod\d+)?$/, span: [0.46, 0.84], drop: [0.2, 0.1], front: [0.01, 0.05] });
+export const CHEST_HELD = Object.freeze({ coat: /frock_coat_body(_lod\d+)?$/, under: /_(waistcoat|vest)[a-z0-9_]*?(_lod\d+)?$/, span: [0.3, 1.1], drop: [0.2, 0.1], front: [0.01, 0.05] });
 /** `ref` (a held coat's surfaceOf): a piece laid over that coat keeps no more of the upper arm than
  * the coat under it has kept, so the two move as one (the lapels and facings, from the export's own
  * weights, over the coat's held rows); without it, the arm's share goes by the panel's fade alone. */
