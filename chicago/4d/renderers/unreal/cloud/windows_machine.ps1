@@ -76,7 +76,8 @@ Say 'installing the Microsoft build tools'
 # The engine lists the components it wants, in a file with comments that PowerShell cannot parse as JSON.
 if ($rehearsal) { $sdk = '"SuggestedComponents": ["Microsoft.VisualStudio.Component.VC.Tools.x86.x64", "Microsoft.VisualStudio.Component.Windows11SDK.22621", "Microsoft.Net.Component.4.6.2.TargetingPack"]' }
 else { $sdk = Get-Content -Raw "$engine\Engine\Config\Windows\Windows_SDK.json" }
-$parts = @('Microsoft.VisualStudio.Workload.VCTools')
+# One module asks for the .NET Framework SDK, which Epic's list leaves to the full Visual Studio.
+$parts = @('Microsoft.VisualStudio.Workload.VCTools', 'Microsoft.Net.Component.4.8.SDK', 'Microsoft.Net.Component.4.8.TargetingPack')
 foreach ($list in [regex]::Matches($sdk, '(?s)"(\w*SuggestedComponents)"\s*:\s*\[(.*?)\]')) {
   if ($list.Groups[1].Value -match '2026') { continue }
   $parts += [regex]::Matches($list.Groups[2].Value, '"(Microsoft\.[\w.]+)"') | ForEach-Object { $_.Groups[1].Value }
