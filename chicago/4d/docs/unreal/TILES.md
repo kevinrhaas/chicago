@@ -457,6 +457,49 @@ finished export, or in a folder of their own; the town is not read again. So far
   short, changed or unlisted file, a record that lacks something or holds nonsense, people of another year or beside the
   town of another, other records than the town's, another kind of export, a source that has changed since.
 
+## The people in the engine
+
+```
+python3 run_tiles.py --engine <UE> --project-dir <dir> --export <tiles export> --source <chicago/4d> [--life <life export>]
+python3 build_year_app.py ...                                         # as for any year
+python3 life_app.py hold  --app <app> --life <life export> --out <dir>         # everybody read back and compared
+python3 life_app.py shots | film | cost ...                                    # pictures, a film, what they cost
+python3 test_join_people.py --export <life export>
+python3 test_life_import.py --engine <UE> --source <chicago/4d> --project <dir> --export <tiles export> --life <life export> --work <empty dir>
+```
+
+**One command brings them in, and the same one again.** `run_tiles.py` takes the people that lie in the tiles export, or in the folder
+`--life` names. They are units of the ledger like the tiles: `life/surfaces`, `life/dresses/<dress>` for each dress, and
+`life/year`, the actor that holds them with the packed list. A dress's stamp is what it is joined from, so after a new export only the dresses that
+were cut anew are joined and imported, and the same export again starts no editor. A year without a life export has the stamps
+it had before, and builds as it did. A run that brings no people is refused while the level has them, unless it says `--drop-life`.
+The editor stops at random while it imports meshes with bones; it is started again, up to eight times, and goes on after the last finished dress.
+
+**Whose garment a corner is** stands in the joined mesh's second picture coordinate (`join_people.py`): u = (number + 0.5) / 16, 0 for
+what has no colour of anybody's own. Interchange drops vertex colours, so it is not one. It is there in all three levels, and the packaged
+app reads it back from each.
+
+**Everybody's own colours** are 33 numbers of their copy, in the order of `people_assets.py`: three that multiply the skin, three for the
+hair, three for each of up to nine garments. Below nought the dress keeps its own. A garment with a colour is painted plain with it, as on the web.
+
+**The packed list** is `Content/ChicagoData/Life/<year>/people.bin`; `life_year.py` has its form. The 10 cm steps of the board walks are eased over
+30 cm there, and stay within 3 cm of the exported ground.
+
+**In the app** (`ChicagoLife.cpp`) each dress has two components of its own, near with shadows and far without, outside every level that streams. Walkers follow the
+formula above with the world's clock, `walk` runs at pace / (the dress's pace x their height), and every leg and rest starts its movement anew with a quarter of a second between
+them. Who stands costs nothing once they stand; a walker is moved when they would have gone a third of a pixel. No ray is cast.
+
+| console variable | does |
+|---|---|
+| `chicago.People` | 0 takes the people away |
+| `chicago.People.Clock` | seconds since everybody set off, held still; below 0 the clock runs |
+| `chicago.People.ShadowM` | how near they cast shadows, 30 m |
+| `chicago.People.Level1M`, `Level2M` | where the second and third level of detail begin, 30 and 60 m |
+| `chicago.People.GoneM` | beyond it nobody is drawn, 600 m |
+
+**Not the web's yet**: everybody in a dress has its one face, build and cut of hair; `looks.build` and `looks.hair_cut` are in the list
+and are not drawn. Work is shown as standing. What a haul has in hand, and whoever is on or with a wagon, are not there.
+
 ## A year as a Mac app
 
 `build_year_app.py` packages an imported year with the native walker: `--tiles-project` is the project `run_tiles.py` wrote, `--year`
