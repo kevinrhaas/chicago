@@ -12,6 +12,9 @@ public class Chicago4D : ModuleRules {
 			// T-4699: the ground plants of a year, one packed file a tile.
 			string Plants = Path.Combine(Places, "Plants");
 			if (Directory.Exists(Plants)) foreach (string Name in Directory.GetFiles(Plants, "*.bin", SearchOption.AllDirectories)) RuntimeDependencies.Add(Name, StagedFileType.UFS);
+			// The people of a year, one packed list.
+			string Life = Path.Combine(Places, "Life");
+			if (Directory.Exists(Life)) foreach (string Name in Directory.GetFiles(Life, "*.bin", SearchOption.AllDirectories)) RuntimeDependencies.Add(Name, StagedFileType.UFS);
 		}
 	}
 }

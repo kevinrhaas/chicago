@@ -5,7 +5,7 @@
         --tiles-project <what run_tiles.py --project-dir wrote> --project-dir <new> --archive-dir <new>
 
 The native project (Source/, Config/, the walker) with the content run_tiles.py imported: level, tiles, far form and the
-packed ground plants. Nothing is imported here, and the tiles' project is copied, never written to. Every scene goes the
+packed ground plants and people. Nothing is imported here, and the tiles' project is copied, never written to. Every scene goes the
 same way: 1812, 1835, 1871, 1893, 1893_downtown, 1904 and 1933 differ in --year and their route alone.
 
 It refuses before the slow steps when the engine or Xcode is not the one this was validated with, the checkout has
@@ -24,7 +24,7 @@ from build_slice_app import ENGINE_VERSION, HERE, NATIVE, NO_CRASH_REPORTS, engi
 import run_tiles as rt
 
 
-def year_problems(project, year):
+def year_problems(project, year, partial=False):
     """What the importer's own ledger says about the year in this project."""
     ledger = project / 'ChicagoTiles' / f'{year}.json'
     if not ledger.is_file():
@@ -33,7 +33,7 @@ def year_problems(project, year):
     files = {**led['level_files'], **{f: h for u in led['units'].values() for f, h in u['files'].items()}}
     wrong = [f for f, h in files.items() if not (project / f).is_file() or sha256(project / f) != h]
     said = [f'{len(wrong)} files of {year} are not what the importer wrote, first {wrong[0]}'] if wrong else []
-    if 'outer' not in {Path(u).name for u in led['units'] if u.startswith('tiles/')}:
+    if not partial and 'outer' not in {Path(u).name for u in led['units'] if u.startswith('tiles/')}:
         said.append(f'{year} was imported in part only: it has no outer tile')
     return led, said
 
@@ -44,6 +44,7 @@ def main():
         p.add_argument('--' + name, type=Path, required=True)
     p.add_argument('--year', required=True)
     p.add_argument('--allow-dirty', action='store_true', help='build uncommitted changes and list them in the receipt')
+    p.add_argument('--allow-partial', action='store_true', help='build a year that was imported in part, for a test; the receipt says so, and it is never published')
     p.add_argument('--wrap', type=lambda s: s.split(), default=[], help='a command to run the slow steps through')
     p.add_argument('--no-walk', action='store_true', help='package only; the receipt then says it was not walked')
     a = p.parse_args()
@@ -51,7 +52,7 @@ def main():
     if project.exists() or archive.exists():
         p.error('Use new project and archive directories; existing work is never overwritten.')
     head, dirty = source_state()
-    ledger, refusals = year_problems(tiles, a.year)
+    ledger, refusals = year_problems(tiles, a.year, a.allow_partial)
     refusals += [x for x in (engine_problem(engine), metal_problem()) if x]
     if dirty and not a.allow_dirty:
         refusals.append('commit the source tree first so the build has one revision: ' + ', '.join(dirty[:5]))
@@ -96,7 +97,7 @@ def main():
         result = result if code == 0 else 'FAIL'
     if not a.no_walk and not walks:
         result = f'FAIL: no route routes/*.year-{a.year}.txt'
-    receipt = {'year': a.year, 'source_commit': head, 'uncommitted': dirty, 'engine': '%d.%d.%d' % ENGINE_VERSION, 'level': ledger['level'],
+    receipt = {'year': a.year, **({'in_part_only': sorted(u for u in ledger['units'] if u.startswith('tiles/'))} if a.allow_partial else {}), 'people': ledger['units'].get(rt.life_year.HOLDER, {}).get('people', 0), 'source_commit': head, 'uncommitted': dirty, 'engine': '%d.%d.%d' % ENGINE_VERSION, 'level': ledger['level'],
                'export_payload_digest': ledger['payload_digest'], 'exported_from_commit': ledger['source_commit'], 'app': str(app),
                'app_mb': round(sum(f.stat().st_size for f in app.rglob('*') if f.is_file() and not f.is_symlink()) / 1e6),
                'zip': zipped.name, 'zip_mb': round(zipped.stat().st_size / 1e6), 'zip_sha256': sha256(zipped),

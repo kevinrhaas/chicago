@@ -23,7 +23,7 @@ and owner, in [WEB-INTERACTION-INVENTORY.md](WEB-INTERACTION-INVENTORY.md) (T-14
 | Year/epoch switching and historical continuity | Native preview is fixed to 1835 | T-1356: bounded successor after navigation/data contract; date-specific assets, terrain, spawn and preserved review constraints |
 | Fences/enclosures, yards/wells, boats/wagons/camps/signs and other props | Some committed structure GLBs present; procedural web props/enclosures absent | T-1356 inventory; bounded successors after shared exports, one layer/route at a time |
 | Fauna and other non-human scene life | Web fauna module exists; native coverage not established | T-1356: inventory source-supported animals and behavior, export/instance/performance slice under existing historical constraints |
-| Research and community data views | Native research UI absent; web includes businesses, residents, census, population, evidence and liberties modules | T-1475 inventories entry points ([done](WEB-INTERACTION-INVENTORY.md), §12); T-1356 retains bounded data-card/view successors with runtime-safe provenance, including Native/Métis and Black resident records under existing review rules; no human figures |
+| Research and community data views | Native research UI absent; web includes businesses, residents, census, population, evidence and liberties modules | T-1475 inventories entry points ([done](WEB-INTERACTION-INVENTORY.md), §12); T-1356 retains bounded data-card/view successors with runtime-safe provenance, including Native/Métis and Black resident records under existing review rules; the people out of doors are [in the engine for 1835](TILES.md#the-people-in-the-engine) |
 | Water, ground/building materials, atmosphere and lighting | 1904 Glessner block: 160 full-detail masters with Nanite; Lumen, virtual shadows and exposure from the scene's hour; Unreal street, walk, curb, lawn and stone surfaces; compared with the web at four places (#3385). Gaps: window blinds, granite tint | T-3907: the owner's judgement of the four pairs; other blocks and years after it |
 | Settings, accessibility and other current web interactions | Small native controls overlay only | T-1475 inventories current controls ([done](WEB-INTERACTION-INVENTORY.md), §9 to §11); T-1356 keeps remaining input/UI flows and supported presets pending |
 | Full-town collision, scale and performance | 1904 block, packaged: Glessner front door to stable on foot, 174 m, 9.6 ms mean and 16.0 ms at the 95th percentile at 1600x900 on an M5 Max; lawn crossing at a fixed 120 frames a second. 1904 as a whole year, editor binary at 1920x1080: 15.4 ms median and 22.7 ms at the 95th percentile while walking, 14.1 GB. 1871 likewise: 12.3 ms and 20.3 ms, 15.0 GB. Fences in the 1904 block have no collision | T-3910: a packaged whole year, the slow single frames, and a distant city past 1.2 km |
@@ -33,8 +33,10 @@ and owner, in [WEB-INTERACTION-INVENTORY.md](WEB-INTERACTION-INVENTORY.md) (T-14
 A slice's closing receipt includes source/bundle hashes, layer/feature ids, known
 omissions, before/after or matched-view images, normal route/input checks, target
 hardware/preset, performance where affected, and reproducible build instructions.
-No human figures are authorized; preserve all historical confidence, source rights
-and Indigenous-review constraints. No generic remote web worker can close a row
+Human figures may be drawn: the owner lifted the earlier rule on 16 October 2026 (*"I think human
+figures are ok once we are able to render them and go through those tickets"*), for everyone alike and through the
+portable-human files alone (`AGENTS.md`, "Standing constraint — 1835 and Indigenous history"). Preserve all
+historical confidence, source rights and Indigenous-review constraints. No generic remote web worker can close a row
 requiring Unreal execution merely by generating data or passing schema tests.
 
 The four owner-requested new tickets are explicitly queued now. Additional layer

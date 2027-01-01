@@ -15,6 +15,8 @@
 #include "Misc/CommandLine.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Parse.h"
+#include "DynamicRHI.h"
+#include "RenderTimer.h"
 AChicagoWalker::AChicagoWalker() {
  PrimaryActorTick.bCanEverTick = true;
  GetCapsuleComponent()->InitCapsuleSize(34.f, 96.f);
@@ -135,7 +137,7 @@ void AChicagoWalker::FollowRoute(float DeltaSeconds) {
  const FVector At = GetActorLocation();
  const float Moved = FVector::Dist2D(At, LastAt);
  LastAt = At; Walked += Moved;
- if (bMeasuring) { MeasuredWalk += Moved; MeasuredSeconds += DeltaSeconds; if (Ms > 0.f) FrameMs.Add(Ms); }
+ if (bMeasuring) { MeasuredWalk += Moved; MeasuredSeconds += DeltaSeconds; if (Ms > 0.f) { FrameMs.Add(Ms); GpuMs.Add(FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles())); GameMs.Add(FPlatformTime::ToMilliseconds(GGameThreadTime)); RenderMs.Add(FPlatformTime::ToMilliseconds(GRenderThreadTime)); } }
  // A long frame says when and where it was: a film's fixed steps all take long and say nothing.
  if (Ms > 40.f && !FApp::UseFixedTimeStep())
   UE_LOG(LogTemp, Display, TEXT("CHICAGO_WALK_LONG_FRAME ms=%.2f e=%.2f n=%.2f seconds=%.2f walked=%.2f measuring=%d"),
@@ -199,6 +201,12 @@ void AChicagoWalker::EndRoute(const TCHAR* Failure) {
   const auto At = [this](double Q) { return FrameMs[FMath::Clamp(FMath::CeilToInt(Q * FrameMs.Num()) - 1, 0, FrameMs.Num() - 1)]; };
   UE_LOG(LogTemp, Display, TEXT("CHICAGO_WALK_FRAMES frames=%d mean_ms=%.2f p50_ms=%.2f p95_ms=%.2f p99_ms=%.2f max_ms=%.2f"),
    FrameMs.Num(), Sum / FrameMs.Num(), At(0.50), At(0.95), At(0.99), FrameMs.Last());
+  for (const auto& [Name, Ran] : {MakeTuple(TEXT("gpu"), &GpuMs), MakeTuple(TEXT("game"), &GameMs), MakeTuple(TEXT("render"), &RenderMs)}) {
+   double All = 0.0; for (float F : *Ran) All += F;
+   Ran->Sort();
+   const auto Of = [T = Ran](double Q) { return (*T)[FMath::Clamp(FMath::CeilToInt(Q * T->Num()) - 1, 0, T->Num() - 1)]; };
+   UE_LOG(LogTemp, Display, TEXT("CHICAGO_WALK_TIMES of=%s mean_ms=%.3f p50_ms=%.3f p95_ms=%.3f p99_ms=%.3f"), Name, All / Ran->Num(), Of(0.50), Of(0.95), Of(0.99));
+  }
  }
  UE_LOG(LogTemp, Display, TEXT("CHICAGO_WALK_ROUTE_SUMMARY reached=%d/%d measured_m=%.2f measured_seconds=%.2f walked_m=%.2f seconds=%.2f low_z=%.2f high_z=%.2f"),
   Failure ? Target : Route.Num(), Route.Num(), MeasuredWalk / 100.f, MeasuredSeconds, Walked / 100.f, TestSeconds, LowestZ / 100.f, HighestZ / 100.f);

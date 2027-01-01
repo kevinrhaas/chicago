@@ -39,7 +39,8 @@ unsupported `endpointIdConfirm` and `layerPreference` messages in that log were 
 The spike has no web procedural streets, flora, props, enclosures, information cards,
 confidence visualization, epoch-switching UI, or faithful material/lighting parity.
 Nine imported sidecars retained `review_required`; the report identifies them. Existing
-Indigenous-history/review constraints and the no-human-figures rule continue to apply.
+Indigenous-history/review constraints continue to apply. The rule against human figures that held when this
+was written was lifted by the owner on 16 October 2026 (`AGENTS.md`, "Standing constraint — 1835 and Indigenous history").
 The launch-time skeletal-mesh show flag is only a prototype expedient, not a shipped pawn.
 
 `prototype/` preserves the small scripts and reports as **reference text**, not production
@@ -134,7 +135,8 @@ Inventory current layers, including streets/alleys, frontage/plank walks, wharve
 approaches, flora, fauna subject to project constraints, fences/enclosures, yards/wells,
 boats/wagons/camps/signage, water/terrain material detail, atmosphere/lighting, confidence
 and source cards, and year/epoch behavior. Do not call the historical nine-layer list a
-complete current inventory. Do not generate people or bypass review flags.
+complete current inventory. Do not make up people or bypass review flags: figures
+come from the web's own day through the portable-human files ([TILES.md](TILES.md#the-people)).
 
 For each layer record its source, seed, ground/water dependency, portable representation,
 material/textures, instancing/LOD/collision policy, unsupported features, license and parity

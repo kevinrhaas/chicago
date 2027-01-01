@@ -35,6 +35,7 @@ private:
  float LowestZ = 0.f, HighestZ = 0.f;
  double LastFrameAt = 0.0;
  TArray<float> FrameMs;         // wall-clock frame times inside the measured part
+ TArray<float> GpuMs, GameMs, RenderMs;	// and the graphics chip's, the game thread's and the render thread's own
 };
 UCLASS()
 class CHICAGO4D_API AChicagoHUD : public AHUD {
