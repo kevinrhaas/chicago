@@ -1,0 +1,24 @@
+{
+  "id": "sanborn_1906_chicago_v1s_downtown",
+  "type": "map",
+  "citation": "Insurance Maps of Chicago, Illinois, volume 1, South Division. New York, Sanborn Map Company, 1906.",
+  "author": "Sanborn Map Company",
+  "date": "1906",
+  "describes_date": "1906",
+  "repository": "Library of Congress, Geography and Map Division",
+  "url": "https://www.loc.gov/item/sanborn01790_017/",
+  "locator": "Resource g4104cm.g01790190601S. Congested District key and sheets 6S, 7S, 8S, 11S, 12S, 17S, 18S, 23S, 25S, 26S, 32S, 39S, 40S, 48S, 55S, 56S, 57S, 58S, 59S, 60S, 70S. The printed number plus five gives the Library of Congress image number. Individual comparisons in downtown/survey.csv.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Historical material published in the United States before 1931. No scan or modern editorial matter reproduced.",
+  "asset_use": "geometry",
+  "verified": true,
+  "access_notes": "Read the historical material at the cited location. Only factual observations are used.",
+  "what_it_supplies": [
+    "Later street numbers, cross walls, alleys, street returns and replacement footprints. Only an alignment check against earlier lots. No later occupant or structure is transferred from this survey."
+  ],
+  "what_it_does_not_supply": [
+    "Proof of occupancy or opening on July 1, 1893",
+    "Exact registered positions, entrances or colours"
+  ]
+}

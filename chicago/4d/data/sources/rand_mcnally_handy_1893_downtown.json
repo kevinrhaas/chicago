@@ -1,0 +1,24 @@
+{
+  "id": "rand_mcnally_handy_1893_downtown",
+  "type": "book",
+  "citation": "Rand, McNally & Co.’s Handy Guide to Chicago and World’s Columbian Exposition. Chicago, 1893.",
+  "author": "Rand, McNally & Co.",
+  "date": "1893",
+  "describes_date": "1893",
+  "repository": "Internet Archive",
+  "url": "https://archive.org/details/randmcnallycosha00chic",
+  "locator": "Downtown entries as cited in downtown/survey.csv.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "Historical material published in the United States before 1931. No scan or modern editorial matter reproduced.",
+  "asset_use": "geometry",
+  "verified": true,
+  "access_notes": "Internet Archive OCR SHA-256 7772a160c9305671276d750fb0909d736e111c80f212fcd749b3c7c20e34027c. The line numbers in downtown/survey.csv count from one, including blank lines.",
+  "what_it_supplies": [
+    "Names and locations on the pre-renumbering street grid."
+  ],
+  "what_it_does_not_supply": [
+    "Proof of occupancy or opening on July 1, 1893",
+    "Exact registered positions, entrances or colours"
+  ]
+}

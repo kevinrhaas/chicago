@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1997,
+  "count": 1999,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -115378,6 +115378,74 @@
       "work_refs": [
         "T-4866",
         "T-4877"
+      ]
+    },
+    {
+      "id": "L-1893-prairie-estates-4883",
+      "title": "Behind the houses at Prairie Avenue and Eighteenth Street",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-01",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Place four railway-side stables, the earlier Dexter frame house, the Pullman palm house and stable, and the conservatory and lodge across Eighteenth in July 1893. Borrow twelve existing exteriors from 1904."
+        },
+        {
+          "label": "Evidence",
+          "text": "Robinson’s 1886 plate 10 and Greeley and Carlson’s 1891–92 section 16 show the rear buildings. Rand McNally’s 1893 guide, p. 234, dates the palm house to 1892 and separately describes the conservatory in the private park. Two Inland Architect plates published in 1894 show the two groups. See the estate review (the project's notes on prairie estates)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The detailed forms, precise July state, and date of the lodge and linking ranges remain uncertain. The plans use Sanborn sheets 20 and 28 of 1911. Small shifts at two seams keep the models clear of adjoining buildings."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare dated building permits and pre-July photographs with the two Inland Architect views, especially the length of the glazed range and the stables’ rooflines."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-01."
+        }
+      ],
+      "work_refs": [
+        "T-4883"
+      ]
+    },
+    {
+      "id": "L-1893-downtown-addresses-4881",
+      "title": "State, Wabash and the market streets",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-01",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Retain the early street subdivisions on 93 downtown sections. Model the five parts of the Page Building as one continuous Fisk elevation, show the lower Fair corner, and use the 1893 guide for the narrow Rawson Building."
+        },
+        {
+          "label": "Evidence",
+          "text": "The second reading (the project's notes on second reading) compares 1886 and 1891–92 maps, business directories, street photographs and 1906 Sanborn sheets."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Street widths stretch some façades. Window spacing, signs, canvas positions and roof details are estimates. A listing may describe a whole corner, an upper office or an earlier occupant. Four sections still have no independent written identification."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Check leases, address lists and closer photographs dated before July 1, especially for 53 Van Buren, 63 Michigan, 45 South Water and 5 Madison."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-01."
+        }
+      ],
+      "work_refs": [
+        "T-4881"
       ]
     },
     {

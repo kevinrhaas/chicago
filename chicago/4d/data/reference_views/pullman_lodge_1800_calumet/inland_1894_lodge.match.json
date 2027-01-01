@@ -42,7 +42,7 @@
         36.35058159007709
       ],
       "rotation_y": 1.5707963267948963,
-      "glb_sha256": "089240cbdd76a0a483f6d1b1d652508cef27d68187055a675db65f801470641b"
+      "glb_sha256": "f476f343a67a119d54c1ef7846b30ab52de3ab72ac1c4bfba5215fa0563a3d29"
     },
     {
       "structure_id": "pullman_glasshouse_1800_calumet_north",
@@ -102,7 +102,7 @@
       "glb_sha256": "cee0d6fea152eb04e9fc91bfb82b38157fb7749831b6e460e18d2c3adb2c009c"
     }
   ],
-  "group_sha256": "08d8d50285f94677f1aeb0e2a9d85e8393562858ce187f06437d34116f109941",
+  "group_sha256": "98aa5485233a6d48994b8a60a24fdcfd78814ca869223cbeba9b187fcc5175e9",
   "rendered_flora": {
     "season": "summer",
     "lots": [
@@ -128,7 +128,7 @@
   "flora_renderer_sources": [
     {
       "file": "tools/photo_match.mjs",
-      "sha256": "75e452b467c22fc5d00cd4b512706c364c942d181869e504f7218ea25167a79c"
+      "sha256": "7a3ccb538d777126645c6798404fe0927b8518db5a6e72740f8c3149fbb5b6f2"
     },
     {
       "file": "tools/photo_match_flora.mjs",
@@ -136,34 +136,34 @@
     },
     {
       "file": "renderers/web/js/front-yards.js",
-      "sha256": "ecebd8c3fa044a2f7c23fe8dd4b8c0b79f0edeca5c4bd4ddde04885a437d38bc"
+      "sha256": "fa6aaecc1681793997bd84b17ef7a65cacbfe3de9e411e8715aa553c6b72b280"
     },
     {
       "file": "renderers/web/js/street-trees.js",
-      "sha256": "0910d1c4c92ae365a8e7bdc9eded2ca745cdcb5b564f6d9ed97028d76b8582ca"
+      "sha256": "9371d03fd9050751176a6ba3bb188c715694a35a88dff17944342b02cf8a0057"
     },
     {
       "file": "renderers/web/js/tree-instances.js",
-      "sha256": "39ea6657e4a0799dd9241b69481e62f3a5ce64c250151b2828ca87a77c17b361"
+      "sha256": "6ef0ec342d1454d9e8468656bdbac336264b3c98fce05d873c0ec4e9967960b9"
     },
     {
       "file": "renderers/web/js/tree-model.js",
-      "sha256": "cd404eba8da667728585833a369f14ffe3c7757799d2df960b2f77439ac151ed"
+      "sha256": "175c35875648d169d9dab1bd358a3f2f2b908f0d0e29bc060cfacce7af576a50"
     },
     {
       "file": "renderers/web/js/tree-surface.js",
-      "sha256": "96fd05c1ef7de0a65f0d0966c6d418aa0b1a0391d19773a3382cc0b9ed04c909"
+      "sha256": "adddcf4d30a888f559517fbf81de86f3fcb7c77cee3b619ae5a3c0ad8dbd20b3"
     },
     {
       "file": "renderers/web/js/season.js",
-      "sha256": "2c010c2598f57fe242361e18171d4919fc86b96691fa3282a59424554ea40e4e"
+      "sha256": "993f25721be8feb8340618c0ae75701102cd0d195874e4927dd8aeb1fd9c20b6"
     },
     {
       "file": "renderers/web/js/trees.js",
-      "sha256": "a222fb6e6af97d1650b05940f9ca0a79874a53c60a688e1b7b49838a7a637c66"
+      "sha256": "a01cc54336f5cb5ae7d4ed432b421926f66a8a05ba9c0b3f463f511f22d947a3"
     }
   ],
-  "flora_sha256": "a4fef8a3335a55e8aebe6ad2a8813d74bb4d100cc54d6be64ffc0e66094d2d21",
+  "flora_sha256": "e51e71a54d5de13951fc19b4113c6cd0fd46ee61f1c28fdc7d5f44e3be565e6b",
   "side_by_side": "docs/RESEARCH/photo-match/pullman_lodge_1800_calumet/inland_1894_lodge-side-by-side.jpg",
   "verdict": "matches",
   "differences": [

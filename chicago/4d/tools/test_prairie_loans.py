@@ -11,6 +11,7 @@ from shapely.geometry import LineString, Point, Polygon, box, shape
 from shapely.ops import unary_union
 
 from heightfield import Heightfield
+from occupied_footprints import local_polygons
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 SCENE = "1893_downtown"
@@ -118,7 +119,7 @@ def main():
     index = read(f"sidecars/{SCENE}/index.json")
     loans = index["context_models"]
     dated = [read(row["sidecar"]) for row in index["structures"]]
-    assert len(loans) == 135
+    assert len(loans) == 147
     assert len(dated) == 4 and {sc["id"] for sc in dated} == set(read(f"scenes/{SCENE}.json")["structure_ids"])
     assert index["scene"] == context["id"] == SCENE
     assert index["target_date"] == context["date"] == "1893-07-01"
@@ -131,6 +132,7 @@ def main():
     road = unary_union(list(roads.values()))
     fronts = unary_union([Polygon(h["pts"]) for h in context["downtown_fronts"]])
     plans, bodies, replacements = {}, {}, {}
+    by_address = {r["model_reuse"]["address"]: r["id"] for r in loans}
     for sc in loans + dated:
         key, loc = sc["id"], sc["placement"]
         assert sc["scene"] == SCENE and sc["target_date"] == index["target_date"], key
@@ -143,20 +145,33 @@ def main():
             address, _, suffix = sc["model_reuse"]["address"].partition(" ")
             avenue = {"": "prairie", "Indiana": "indiana", "Calumet": "calumet",
                       "East 20th": "e20th", "East 22nd": "e22nd",
-                      "Prairie Avenue conservatory": "prairie"}[suffix]
+                      "Prairie Avenue conservatory": "prairie"}.get(suffix)
             replacements[key] = key
             if not suffix:
                 replacements["prairie_1893_address_" + address] = key
-        # The runtime walker uses the main polygon. Include the modeled
-        # rear ranges in clearance checks, even when absent from that ring.
-        body = Polygon(sc["footprint"]["polygon"])
-        bodies[key] = placed(body, loc)
+        # Include every solid used by the walker along with modeled
+        # rear ranges without their own walking boundaries.
+        solid = [Polygon(ring) for ring in local_polygons(sc)]
+        bodies[key] = placed(solid[0], loc)
         rectangles = source["attributes"].get("rear_wings", {}).get("value", [])
         wings = [box(u, v, x, y) for u, x, v, y in (r["rect"] for r in rectangles)]
-        p = placed(unary_union([body, *wings]), loc)
+        p = placed(unary_union([*solid, *wings]), loc)
         assert p.is_valid and p.area > 0, key
         assert p.disjoint(fronts) and p.disjoint(road) and p.disjoint(walks), key
-        assert p.distance(roads["prairie_" + avenue]) < 22, f"{key}: off its street"
+        if avenue:
+            assert p.distance(roads["prairie_" + avenue]) < 22, f"{key}: off its street"
+        elif suffix.startswith("Calumet Avenue "):
+            # The glazed ranges follow the garden bend, well back from the street.
+            assert address == "1800" and p.bounds[3] < roads["prairie_e18th"].bounds[1], key
+            assert p.distance(roads["prairie_calumet"]) < 42, key
+        else:
+            host = by_address[address]
+            assert suffix.startswith("Prairie Avenue ") and p.centroid.x > plans[host].centroid.x, key
+            if key.endswith("_coach_house"):
+                assert p.distance(plans[host]) < 45 and 47 < p.distance(roads["prairie_prairie"]) < 73, key
+                assert plans[host].bounds[1] - 4 < p.centroid.y < plans[host].bounds[3] + 8, key
+            else:
+                assert p.distance(plans[host]) <= .04, key
         assert p.distance(water) > field.cell_m, key
         # Check coverage before sampling. Heightfield.height clamps at the edge.
         points = [(loc["local_e"], loc["local_n"]), p.centroid.coords[0]]

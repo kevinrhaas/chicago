@@ -26,10 +26,25 @@
     "chicago_l_congress_terminal",
     "chicago_l_south_side_wood",
     "chicago_telephone_1892_downtown",
+    "rand_mcnally_pictorial_1893_commercial_streets",
+    "marquis_business_directory_1886_87_downtown",
+    "sanborn_1906_chicago_v1s_downtown",
     "blue_book_1893_downtown_addresses",
+    "authentic_guide_1893_business_blocks",
     "flinn_chicago_1893_city",
     "industrial_chicago_1891_rebuilding",
     "hill_1892_chicago_hotels",
+    "dore_block_1893_state_madison",
+    "tribune_1890_gossage_lease",
+    "blue_book_1892_downtown_addresses",
+    "robinson_chicago_1886_commercial_blocks",
+    "rand_mcnally_handy_1893_downtown",
+    "booksellers_row_state_1872_86",
+    "boyce_state_madison_1872",
+    "page_block_wabash_1873",
+    "select_chicago_1889_downtown",
+    "robinson_chicago_1886_van_buren",
+    "blue_book_1894_downtown_addresses",
     "jevne_almini_1866_plymouth_congregational_plate",
     "andreas_1885_v2",
     "andreas_1886_v3",
@@ -10801,13 +10816,17 @@
     },
     {
       "id": "downtown_1893_front_-1_0_e_0_0",
-      "label": "Dearborn at South Water · west corner",
-      "note": "Atlas section 34, block 17. Western corner parcel facing the first odd numbers across Dearborn. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "113 South Water · Dearborn return",
+      "note": "Atlas section 34, block 17. Southwest corner at Dearborn, associated with the 113 mark on South Water. Cuneo & Boitono at 113 South Water in 1892 (63990, variant spelling). Pictorial Chicago, n18, looking west from Dearborn along South Water, provides an analogy for gathered and extended market awnings. Marquis lists foreign fruit dealers Cuneo & Boitano at 113 South Water in 1886–87 (20019). Sanborn, 1906, sheet 6S: 113 South Water turns to 2–4 Dearborn. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown",
+        "rand_mcnally_pictorial_1893_commercial_streets",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 682.996,
@@ -10841,13 +10860,16 @@
     },
     {
       "id": "downtown_1893_front_-1_0_e_1_0",
-      "label": "Dearborn · north of 10",
-      "note": "Atlas section 34, block 17. Short frontage between the South Water corner and the commission houses. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "6–8 Dearborn",
+      "note": "Atlas section 34, block 17. Range inferred between the South Water corner and the 10 mark. Falker & Stern listed elsewhere at 144 Lake by 1892 (59056). Marquis lists H. P. Hatch’s saloon at 6 and Falker & Stern, wholesale crockery, at 8 in 1886–87 (32357, 24756, 136925, 91914). Sanborn, 1906, sheet 6S: the shallow cross divisions at 6 and 8 precede 10 Dearborn. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 682.601,
@@ -10876,18 +10898,19 @@
       "stories": 5,
       "height_m": 19.65,
       "style": "brick",
-      "profile": "loft"
+      "profile": "shop"
     },
     {
       "id": "downtown_1893_front_-1_0_e_2_0",
       "label": "F. M. Smith",
-      "note": "Atlas section 34, block 17. West side before the alley. F. M. Smith at 10 Dearborn and a commission merchant at the same number (60454, 47072). Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 34, block 17. West side before the alley. F. M. Smith at 10 Dearborn and a commission merchant at the same number (60454, 47072). Pictorial Chicago, n18, looking west from Dearborn along South Water, provides an analogy for gathered and extended market awnings. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
         "greeley_carlson_1891_92_volume_1",
-        "chicago_telephone_1892_downtown"
+        "chicago_telephone_1892_downtown",
+        "rand_mcnally_pictorial_1893_commercial_streets"
       ],
       "guide_pages": "",
       "e": 682.301,
@@ -11080,20 +11103,21 @@
     {
       "id": "downtown_1893_rose",
       "label": "Rose, Quinlan & Co.",
-      "note": "Atlas section 34, block 38. Rose, Quinlan & Co. at 72 Dearborn. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 34, block 38. Rose, Quinlan & Co. at 72 Dearborn in the Rawson range. The guide gives seven storeys and 65 feet at the corner. The Authentic Guide places Rawson at 70–74 Dearborn. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
         "greeley_carlson_1891_92_volume_1",
-        "chicago_telephone_1892_downtown"
+        "chicago_telephone_1892_downtown",
+        "authentic_guide_1893_business_blocks"
       ],
-      "guide_pages": "",
-      "e": 682.998,
+      "guide_pages": "148–150",
+      "e": 690.935,
       "n": -274.424,
       "pts": [
         [
-          672.126,
+          687.999,
           -280.878
         ],
         [
@@ -11105,7 +11129,7 @@
           -267.97
         ],
         [
-          672.09,
+          687.964,
           -267.97
         ]
       ],
@@ -11113,26 +11137,28 @@
         1,
         2
       ],
-      "stories": 6,
-      "height_m": 23.38,
+      "stories": 7,
+      "height_m": 19.812,
       "style": "stone"
     },
     {
       "id": "downtown_1893_front_-1_2_e_1_0",
-      "label": "74 Dearborn",
-      "note": "Atlas section 34, block 38. Short division between the Rose and Dietzgen premises. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "Rawson Building · 74 Dearborn",
+      "note": "Atlas section 34, block 38. Between Rose and Dietzgen. Rand McNally describes a 65-foot stone front at the southwest corner, with seven storeys across 100 feet on Dearborn. This differs from the atlas divisions. The 1893 Authentic Guide gives 70–74 Dearborn for Rawson (1640). Sanborn, 1906, sheet 23S: 74 Dearborn lies south of the drug premises on the corner. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "authentic_guide_1893_business_blocks",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
-      "guide_pages": "",
-      "e": 683.035,
+      "guide_pages": "148–150",
+      "e": 690.972,
       "n": -288.099,
       "pts": [
         [
-          672.165,
+          688.038,
           -295.1
         ],
         [
@@ -11144,17 +11170,17 @@
           -281.098
         ],
         [
-          672.126,
+          688.0,
           -281.098
         ]
       ],
       "faces": [
         1
       ],
-      "stories": 4,
-      "height_m": 15.92,
-      "style": "brick",
-      "profile": "shop"
+      "stories": 7,
+      "height_m": 19.812,
+      "style": "stone",
+      "profile": "office"
     },
     {
       "id": "downtown_1893_dietzgen",
@@ -11793,12 +11819,14 @@
     {
       "id": "downtown_1893_front_0_0_w_0_0",
       "label": "1–7 Dearborn",
-      "note": "Atlas section 34, block 16. Corner lot between South Water and the 9 mark. Range estimated. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 34, block 16. Corner lot between South Water and the 9 mark. Range estimated. Marquis records saloons at 1 and 7 Dearborn in 1886–87 (16179, 62374). Sanborn, 1906, sheet 7S: the corner of the odd row runs south from South Water to 7 Dearborn. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 727.239,
@@ -11828,17 +11856,19 @@
       "stories": 4,
       "height_m": 15.92,
       "style": "brick",
-      "profile": "produce"
+      "profile": "shop"
     },
     {
       "id": "downtown_1893_front_0_0_w_1_0",
       "label": "9 Dearborn",
-      "note": "Atlas section 34, block 16. Second lot on the east side. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 34, block 16. Second lot on the east side. Marquis lists Thomas McCann’s saloon at 9 Dearborn in 1886–87 (44577, 138302). Sanborn, 1906, sheet 7S: 9 is at the end of the long South Water store, immediately before the cross wall. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 726.689,
@@ -11867,17 +11897,19 @@
       "stories": 3,
       "height_m": 12.19,
       "style": "brick",
-      "profile": "loft"
+      "profile": "shop"
     },
     {
       "id": "downtown_1893_front_0_0_w_2_0",
       "label": "11 Dearborn",
-      "note": "Atlas section 34, block 16. Third lot before the Power premises. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 34, block 16. Third lot before the Power premises. Marquis lists A. A. Lee, boots and shoes, and T. W. Crone’s saloon at 11 Dearborn in 1886–87 (42317, 19805). Sanborn, 1906, sheet 7S: 11 and 13 share the short range adjoining Haddock Place. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 726.31,
@@ -11906,7 +11938,7 @@
       "stories": 4,
       "height_m": 15.92,
       "style": "brick",
-      "profile": "produce"
+      "profile": "shop"
     },
     {
       "id": "downtown_1893_power",
@@ -12026,13 +12058,17 @@
     },
     {
       "id": "downtown_1893_front_0_0_w_7_0",
-      "label": "Dearborn at Lake · northeast corner",
-      "note": "Atlas section 34, block 16. South of the engine house at 19, approximately 21–27. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "Robert Stevenson & Co. · 92–94 Lake",
+      "note": "Atlas section 34, block 16. The 94 Lake mark identifies the northeast corner at Dearborn, south of the engine house. Robert Stevenson & Co., wholesale druggists, at 92–94 Lake (48494–96, 61264–65). Industrial Chicago p. 135 describes the four-storey Botsford stone front at 92–94 in the first rebuilding. Marquis lists Stevenson in 1886–87 (65620). Sanborn, 1906, sheet 7S: 27 Dearborn turns east along Lake at 94. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown",
+        "industrial_chicago_1891_rebuilding",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 724.318,
@@ -12061,7 +12097,7 @@
       ],
       "stories": 4,
       "height_m": 15.92,
-      "style": "brick",
+      "style": "stone",
       "profile": "loft"
     },
     {
@@ -12185,13 +12221,14 @@
     {
       "id": "downtown_1893_front_0_0_e_3_0",
       "label": "W. H. Winston · 14 State",
-      "note": "Atlas section 34, block 16. Approximate last even number north of the passage. W. H. Winston’s 1871–72 four-storey brick building occupied 12–14 State (p. 129). The atlas shows 14 on the last lot before the passage. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 34, block 16. Approximate last even number north of the passage. W. H. Winston’s 1871–72 four-storey brick building occupied 12–14 State (p. 129). The atlas shows 14 on the last lot before the passage. Pictorial Chicago, n18, looking west from Dearborn along South Water, provides an analogy for gathered and extended market awnings. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
         "greeley_carlson_1891_92_volume_1",
-        "industrial_chicago_1891_rebuilding"
+        "industrial_chicago_1891_rebuilding",
+        "rand_mcnally_pictorial_1893_commercial_streets"
       ],
       "guide_pages": "",
       "e": 800.552,
@@ -12304,13 +12341,14 @@
     {
       "id": "downtown_1893_front_0_0_e_7_0",
       "label": "State at Lake · northwest corner",
-      "note": "Atlas section 34, block 16. End of the even row after the Sexton premises. The 1871–72 list records a four-storey brick block at the northwest corner of Lake and State (p. 135). The atlas agrees on height. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 34, block 16. End of the even row after the Sexton premises. The 1871–72 list records a four-storey brick block at the northwest corner of Lake and State (p. 135). The atlas agrees on height. Pictorial Chicago, n18, looking west from Dearborn along South Water, provides an analogy for gathered and extended market awnings. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
         "greeley_carlson_1891_92_volume_1",
-        "industrial_chicago_1891_rebuilding"
+        "industrial_chicago_1891_rebuilding",
+        "rand_mcnally_pictorial_1893_commercial_streets"
       ],
       "guide_pages": "",
       "e": 797.642,
@@ -12462,13 +12500,14 @@
     {
       "id": "downtown_1893_front_0_0_n_5_1",
       "label": "Foster & Porter · 93 South Water",
-      "note": "Atlas section 34, block 16. The three-storey bay carries 93 between the 97 and 89 marks. The 1871–72 account places Foster & Porter’s three-storey brick building at 93–95 South Water (p. 134). The atlas agrees on height at 93. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 34, block 16. The three-storey bay carries 93 between the 97 and 89 marks. The 1871–72 account places Foster & Porter’s three-storey brick building at 93–95 South Water (p. 134). The atlas agrees on height at 93. Pictorial Chicago, n18, looking west from Dearborn along South Water, provides an analogy for gathered and extended market awnings. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
         "greeley_carlson_1891_92_volume_1",
-        "industrial_chicago_1891_rebuilding"
+        "industrial_chicago_1891_rebuilding",
+        "rand_mcnally_pictorial_1893_commercial_streets"
       ],
       "guide_pages": "",
       "e": 773.21,
@@ -12853,13 +12892,18 @@
     },
     {
       "id": "downtown_1893_front_0_1_e_0_0",
-      "label": "State at Lake · southwest corner",
-      "note": "Atlas section 34, block 36. Continuation of the Lake frontage toward Harper. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "A. Booth Packing Co. · State and Lake",
+      "note": "Atlas section 34, block 36. Southwest corner, extending toward Harper on State. Booth at Lake and State (147897, 148958–60). A. Booth Packing Co. under Fish and Oysters at Lake and State (63595). Pictorial Chicago, n18, looking west from Dearborn along South Water, provides an analogy for gathered and extended market awnings. Marquis places A. Booth & Sons at 63 E. Lake, southwest corner of State, in 1886–87 (12554, 97184). Sanborn, 1906, sheet 17S: the corner at 63 Lake extends south along State to the first transverse partition. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "blue_book_1893_downtown_addresses",
+        "chicago_telephone_1892_downtown",
+        "rand_mcnally_pictorial_1893_commercial_streets",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 796.037,
@@ -12889,7 +12933,7 @@
       "stories": 4,
       "height_m": 15.92,
       "style": "stone",
-      "profile": "hotel"
+      "profile": "produce"
     },
     {
       "id": "downtown_1893_harper",
@@ -13131,12 +13175,14 @@
     {
       "id": "downtown_1893_front_0_1_s_2_1",
       "label": "83 Randolph",
-      "note": "Atlas section 34, block 36. Lot 11 is marked 83. A photography advertisement and the adjacent index disagree on the address. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 34, block 36. Lot 11 is marked 83. A photography advertisement and the adjacent index disagree on the address. Marquis lists Bartlett & Butman, trusses, and locksmith E. T. Orne at 83 in 1886–87 (9831, 52821). Sanborn, 1906, sheet 17S: the Colonial Theatre entrance then occupied 79–83 Randolph. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 756.88,
@@ -13165,7 +13211,7 @@
       "stories": 4,
       "height_m": 15.92,
       "style": "mansard",
-      "profile": "loft"
+      "profile": "shop"
     },
     {
       "id": "downtown_1893_ruprecht",
@@ -14027,12 +14073,14 @@
     {
       "id": "downtown_1893_front_0_3_w_4_1",
       "label": "129 Dearborn",
-      "note": "Atlas section 34, block 58. Approximate position south of Henning and Speed. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 34, block 58. Approximate position south of Henning and Speed. Marquis lists tailor Alexander Dunlop and James McGarry’s saloon at 129 in 1886–87 (22785, 145258, 45056, 138359). Sanborn, 1906, sheet 32S: the Boston Store plans then reached the Dearborn and Madison corner. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 730.445,
@@ -14061,7 +14109,7 @@
       "stories": 4,
       "height_m": 15.92,
       "style": "stone",
-      "profile": "office"
+      "profile": "shop"
     },
     {
       "id": "downtown_1893_morse",
@@ -14184,13 +14232,14 @@
     {
       "id": "downtown_1893_boston",
       "label": "Boston Store",
-      "note": "Atlas section 34, block 58. Retail dry goods at 118–120 State. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 34, block 58. Retail dry goods at 118–120 State. The 1893 Dore photograph shows both buildings. The demolition notice belongs to a later state of the street. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
         "greeley_carlson_1891_92_volume_1",
-        "chicago_telephone_1892_downtown"
+        "chicago_telephone_1892_downtown",
+        "dore_block_1893_state_madison"
       ],
       "guide_pages": "",
       "e": 800.758,
@@ -14218,17 +14267,21 @@
       ],
       "stories": 6,
       "height_m": 23.38,
-      "style": "brick"
+      "style": "stone"
     },
     {
       "id": "downtown_1893_front_0_3_e_5_0",
-      "label": "State · north of 126",
-      "note": "Atlas section 34, block 58. Between Boston Store and Dairy Kitchen, approximately 122–124. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "Boston Store · 122–124 State",
+      "note": "Atlas section 34, block 58. Second section inferred between the 118–120 address and Dairy Kitchen. Flinn p. 592 describes two full stores on State and another on Madison without exact limits. Marquis lists W. T. Moore & Co., dry goods, at 122 and Dr. Gardner at 124 in 1886–87 (49022, 27599). The 1893 Dairy Kitchen photograph shows the Boston sign on the adjacent six-storey front, with rows of narrow windows and a round-arched top floor. Sanborn, 1906, sheet 32S: the Boston Store then occupied the State frontage south of Calhoun Place. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "flinn_chicago_1893_city",
+        "marquis_business_directory_1886_87_downtown",
+        "dore_block_1893_state_madison",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 801.003,
@@ -14262,13 +14315,14 @@
     {
       "id": "downtown_1893_dairy_kitchen",
       "label": "Dairy Kitchen Restaurant",
-      "note": "Atlas section 34, block 58. Buildings · Dore Block at State and Madison. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 34, block 58. Buildings · Dore Block at State and Madison. The 1893 Dore photograph shows both buildings. The demolition notice belongs to a later state of the street. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
         "greeley_carlson_1891_92_volume_1",
-        "blue_book_1893_downtown_addresses"
+        "blue_book_1893_downtown_addresses",
+        "dore_block_1893_state_madison"
       ],
       "guide_pages": "69",
       "e": 801.336,
@@ -14297,17 +14351,21 @@
       ],
       "stories": 5,
       "height_m": 19.65,
-      "style": "mansard"
+      "style": "stone"
     },
     {
       "id": "downtown_1893_front_0_3_n_1_1",
-      "label": "66 Washington",
-      "note": "Atlas section 34, block 58. Number inferred for the first 20-foot lot between the Portland Block at 68 and the 64 mark. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "66 Washington · dry goods",
+      "note": "Atlas section 34, block 58. Number inferred for the first 20-foot lot between the Portland Block at 68 and the 64 mark. Flinn p. 592 describes Carson, Pirie, Scott & Co. at the former Gossage store, with the silk room on the corner. Marquis lists florist J. C. Craig and W. Werner & Co.’s restaurant at 66 E. Washington in 1886–87 (19513, 71865–66). A ground-floor connection is inferred from the 205-foot Washington frontage proposed in the Tribune, February 19, 1890. Occupancy above the stores is open. Sanborn, 1906, sheet 32S: 66 is on the Washington side of the Portland Block. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "flinn_chicago_1893_city",
+        "marquis_business_directory_1886_87_downtown",
+        "tribune_1890_gossage_lease",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 755.513,
@@ -14336,17 +14394,21 @@
       "stories": 5,
       "height_m": 19.65,
       "style": "brick",
-      "profile": "office"
+      "profile": "arcade"
     },
     {
       "id": "downtown_1893_front_0_3_n_2_1",
-      "label": "64 Washington",
-      "note": "Atlas section 34, block 58. The second 20-foot lot east of the Portland Block carries 64. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "64 Washington · dry goods",
+      "note": "Atlas section 34, block 58. The second 20-foot lot east of the Portland Block carries 64. Flinn p. 592 describes Carson, Pirie, Scott & Co. at the former Gossage store, with the silk room on the corner. Marquis lists Ansonia Brass & Copper and Meriden Silver Plate at 64 E. Washington in 1886–87 (8287, 47564–65). A ground-floor connection is inferred from the 205-foot Washington frontage proposed in the Tribune, February 19, 1890. Occupancy above the stores is open. Sanborn, 1906, sheet 32S: 64 lies between the Portland Block and the Reliance corner range. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "flinn_chicago_1893_city",
+        "marquis_business_directory_1886_87_downtown",
+        "tribune_1890_gossage_lease",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 763.012,
@@ -14375,17 +14437,20 @@
       "stories": 5,
       "height_m": 19.65,
       "style": "stone",
-      "profile": "office"
+      "profile": "arcade"
     },
     {
       "id": "downtown_1893_front_0_3_n_3_1",
-      "label": "60–62 Washington",
-      "note": "Atlas section 34, block 58. The first 40-foot lot east of 64 carries 60. The 62 end is inferred. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "60–62 Washington · dry goods",
+      "note": "Atlas section 34, block 58. The first 40-foot lot east of 64 carries 60. The 62 end is inferred. Flinn p. 592 describes Carson, Pirie, Scott & Co. at the former Gossage store, with the silk room on the corner. A ground-floor connection is inferred from the 205-foot Washington frontage proposed in the Tribune, February 19, 1890. Occupancy above the stores is open. Sanborn, 1906, sheet 32S: the longer Washington frontage runs east to 56 at the edge of the Reliance Building. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "flinn_chicago_1893_city",
+        "tribune_1890_gossage_lease",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 773.799,
@@ -14414,17 +14479,20 @@
       "stories": 4,
       "height_m": 15.92,
       "style": "brick",
-      "profile": "office"
+      "profile": "arcade"
     },
     {
       "id": "downtown_1893_front_0_3_n_4_1",
-      "label": "56–58 Washington",
-      "note": "Atlas section 34, block 58. Estimated range on the next 40-foot lot between the 60 mark and the State corner. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "56–58 Washington · dry goods",
+      "note": "Atlas section 34, block 58. Estimated range on the next 40-foot lot between the 60 mark and the State corner. Flinn p. 592 describes Carson, Pirie, Scott & Co. at the former Gossage store, with the silk room on the corner. A ground-floor connection is inferred from the 205-foot Washington frontage proposed in the Tribune, February 19, 1890. Occupancy above the stores is open. Sanborn, 1906, sheet 32S: the longer Washington frontage runs east to 56 at the edge of the Reliance Building. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "flinn_chicago_1893_city",
+        "tribune_1890_gossage_lease",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 784.799,
@@ -14453,7 +14521,7 @@
       "stories": 5,
       "height_m": 19.65,
       "style": "stone",
-      "profile": "office"
+      "profile": "arcade"
     },
     {
       "id": "downtown_1893_front_0_3_s_1_1",
@@ -14540,12 +14608,15 @@
     {
       "id": "downtown_1893_front_0_3_s_3_1",
       "label": "77–79 Madison",
-      "note": "Atlas section 34, block 58. Seven-storey frontage east of the 83–85 group. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 34, block 58. Seven-storey frontage east of the 83–85 group. Flinn p. 592 describes the Boston Store return on Madison. Its extent is uncertain. Marquis lists Jacob Hepp, barber, at 77 and Metropolitan Business College at 79 in 1886–87 (33409, 47718). Sanborn, 1906, sheet 32S: 77–79 lies along the proposed Boston Store frontage marked “from plans”. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "flinn_chicago_1893_city",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 771.229,
@@ -14574,7 +14645,7 @@
       "stories": 7,
       "height_m": 27.11,
       "style": "brick",
-      "profile": "shop"
+      "profile": "arcade"
     },
     {
       "id": "downtown_1893_front_0_3_s_4_1",
@@ -15647,12 +15718,15 @@
     {
       "id": "downtown_1893_front_0_5_e_1_0",
       "label": "174–176 State",
-      "note": "Atlas section 32, block 141. Interpolated between the Ayers and Rothschild premises. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 32, block 141. Lot 4 just south of Ayers is marked five storeys in the atlas. The earlier rebuilding account gives E. S. Pike a four-storey stone front at 174 and 176 State (p. 129). The 1886–87 directory listed Morgenthau, Bauland & Co. at 174 South State (95101). Sanborn, 1906, sheet 48S: the narrow divisions above 180 State lie north of Marble Place. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "industrial_chicago_1891_rebuilding",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 802.913,
@@ -15763,15 +15837,19 @@
     },
     {
       "id": "downtown_1893_front_0_5_e_5_0",
-      "label": "186–188 State",
-      "note": "Atlas section 32, block 141. Estimated first division after the alley south of 182. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "The Fair · near 186–188 State",
+      "note": "Atlas section 32, block 141. Approximate northern end of the store’s five-storey State frontage south of the passage. The Fair had one telephone listing on State, Adams and Dearborn (Main 471, 63341). Pictorial Chicago, n10, shows the lower Fair corner and its sign below the adjoining State row. The 1886–87 directory listed Van Ness House at 184 and 186 and F. Grant’s tea and coffee business at 188 South State (69477–78, 29604). Sanborn, 1906, sheet 48S: The Fair then ran up to Marble Place with loading platforms along the passage. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown",
+        "rand_mcnally_pictorial_1893_commercial_streets",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
-      "guide_pages": "",
+      "guide_pages": "46",
       "e": 803.62,
       "n": -751.384,
       "pts": [
@@ -15797,20 +15875,24 @@
       ],
       "stories": 5,
       "height_m": 19.65,
-      "style": "brick",
+      "style": "stone",
       "profile": "arcade"
     },
     {
       "id": "downtown_1893_front_0_5_e_6_0",
-      "label": "190–192 State",
-      "note": "Atlas section 32, block 141. Second division between the alley and Adams, inferred. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "The Fair · near 190–192 State",
+      "note": "Atlas section 32, block 141. Estimated division within the older half of the store complex. The Fair had one telephone listing on State, Adams and Dearborn (Main 471, 63341). Pictorial Chicago, n10, shows the lower Fair corner and its sign below the adjoining State row. The 1886–87 directory listed Estey & Camp’s pianos at 190 South State (24371). Sanborn, 1906, sheet 48S: a single department store then covered the earlier divisions between Marble Place and Adams. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown",
+        "rand_mcnally_pictorial_1893_commercial_streets",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
-      "guide_pages": "",
+      "guide_pages": "46",
       "e": 803.871,
       "n": -765.216,
       "pts": [
@@ -15837,19 +15919,23 @@
       "stories": 5,
       "height_m": 19.65,
       "style": "stone",
-      "profile": "shop"
+      "profile": "arcade"
     },
     {
       "id": "downtown_1893_front_0_5_e_7_0",
-      "label": "194–196 State",
-      "note": "Atlas section 32, block 141. Third division near the 196 mark, northern number estimated. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "The Fair · near 194–196 State",
+      "note": "Atlas section 32, block 141. Approximate end of the five-storey row before the lower corner. The Fair had one telephone listing on State, Adams and Dearborn (Main 471, 63341). Pictorial Chicago, n10, shows the lower Fair corner and its sign below the adjoining State row. The 1886–87 directory listed E. J. Lehmann’s Fair at 196 South State with telephone number 471 (42499). Sanborn, 1906, sheet 48S: a single department store then covered the earlier divisions between Marble Place and Adams. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown",
+        "rand_mcnally_pictorial_1893_commercial_streets",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
-      "guide_pages": "",
+      "guide_pages": "46",
       "e": 804.11,
       "n": -778.447,
       "pts": [
@@ -15875,20 +15961,23 @@
       ],
       "stories": 5,
       "height_m": 19.65,
-      "style": "brick",
-      "profile": "office"
+      "style": "stone",
+      "profile": "arcade"
     },
     {
       "id": "downtown_1893_front_0_5_e_8_0",
-      "label": "State at Adams · northwest corner",
-      "note": "Atlas section 32, block 141. End of the row south of the 196 mark. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "The Fair · State at Adams",
+      "note": "Atlas section 32, block 141. The atlas shows three storeys on the northwest corner. Rand McNally places the nine-storey steel building on Dearborn. The 1892 listing gives fancy goods and all three streets for The Fair (18863–64). Pictorial Chicago, n10, shows the lower Fair corner and its sign below the adjoining State row. Sanborn, 1906, sheet 48S: the enlarged store at 200 State turned west onto Adams at 55. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown",
+        "rand_mcnally_pictorial_1893_commercial_streets",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
-      "guide_pages": "",
+      "guide_pages": "46",
       "e": 804.372,
       "n": -792.882,
       "pts": [
@@ -15960,14 +16049,16 @@
     {
       "id": "downtown_1893_front_0_5_s_1_1",
       "label": "The Fair · Adams frontage",
-      "note": "Atlas section 32, block 141. East end of the mapped store frontage at the private alley. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 32, block 141. The store extends eastward along Adams to the west side of the private alley. The Fair had one telephone listing on State, Adams and Dearborn (Main 471, 63341). Sanborn, 1906, sheet 48S: the expanded Fair then occupied all of Adams from 55 through 89. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
-      "guide_pages": "",
+      "guide_pages": "46",
       "e": 780.155,
       "n": -790.79,
       "pts": [
@@ -15998,15 +16089,17 @@
     },
     {
       "id": "downtown_1893_front_0_5_s_2_1",
-      "label": "Adams Street · lots 5–6",
-      "note": "Atlas section 32, block 141. Adams return east of the private alley before State Street. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "The Fair · Adams return",
+      "note": "Atlas section 32, block 141. The lower State corner continues west along Adams on lots 5 and 6. The Fair had one telephone listing on State, Adams and Dearborn (Main 471, 63341). Sanborn, 1906, sheet 48S: the expanded Fair then occupied all of Adams from 55 through 89. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
-      "guide_pages": "",
+      "guide_pages": "46",
       "e": 787.737,
       "n": -790.716,
       "pts": [
@@ -16192,13 +16285,17 @@
     },
     {
       "id": "downtown_1893_front_0_6_e_0_0",
-      "label": "State at Adams · southwest corner",
-      "note": "Atlas section 32, block 140. First of two divisions north of Gunther. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "202 State · Adams corner",
+      "note": "Atlas section 32, block 140. Southwest corner opposite the low wing of The Fair. Pictorial Chicago, n10, looks north from Quincy past grouped upper windows and shop awnings. Bay divisions estimated. The 1886–87 directory listed D. Lelewer’s hats, caps and furs and Carr & Co.’s men’s furnishings at 202 State (42591, 15682). The 1892 Blue Book listed Louis E. Ireland, M.D., D.D.S., at 202 State (142500–502). Sanborn, 1906, sheet 48S: 56 Adams turns onto State at 202. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "rand_mcnally_pictorial_1893_commercial_streets",
+        "marquis_business_directory_1886_87_downtown",
+        "blue_book_1892_downtown_addresses",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 805.778,
@@ -16233,12 +16330,15 @@
     {
       "id": "downtown_1893_front_0_6_e_1_0",
       "label": "204–206 State",
-      "note": "Atlas section 32, block 140. Approximate range immediately north of Gunther. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 32, block 140. Estimated range ending at the 206 mark north of Gunther’s. Pictorial Chicago, n10, looks north from Quincy past grouped upper windows and shop awnings. Bay divisions estimated. The 1886–87 directory listed Sig. Cohn’s hosiery at 204 and Bates & Heath, printers, at 206 South State (18329, 9994). Sanborn, 1906, sheet 48S: 204 and 206 are the short divisions immediately south of 202 State. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "rand_mcnally_pictorial_1893_commercial_streets",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 806.247,
@@ -16266,7 +16366,7 @@
       ],
       "stories": 4,
       "height_m": 15.92,
-      "style": "brick",
+      "style": "stone",
       "profile": "arcade"
     },
     {
@@ -16310,13 +16410,16 @@
     },
     {
       "id": "downtown_1893_front_0_6_e_3_0",
-      "label": "214–216 State",
-      "note": "Atlas section 32, block 140. Estimated range between Gunther and the alley. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "220 State · Quincy corner",
+      "note": "Atlas section 32, block 140. The atlas marks 220 on the north side of Quincy, south of Gunther’s at 212. Pictorial Chicago, n10, looks north from Quincy past grouped upper windows and shop awnings. Bay divisions estimated. The 1886–87 directory listed Heuse & Loranger’s restaurant at 220 South State (33678). Sanborn, 1906, sheet 48S: the section at 220 State meets Quincy on the north side. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "rand_mcnally_pictorial_1893_commercial_streets",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 807.004,
@@ -16344,18 +16447,20 @@
       ],
       "stories": 5,
       "height_m": 19.65,
-      "style": "mansard",
+      "style": "stone",
       "profile": "shop"
     },
     {
       "id": "downtown_1893_front_0_6_e_5_0",
-      "label": "State · south of the Adams block alley",
-      "note": "Atlas section 32, block 140. Narrow frontage before the 230 group. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "224–226 State · south of Quincy",
+      "note": "Atlas section 32, block 140. The four-storey range starts at 224 and ends before the 228 mark. The 1886–87 directory listed J. P. Wolf at 224 and A. E. Branch at 226 and advertised a basement at both numbers on the Quincy corner (73980, 6343, 140103). Sanborn, 1906, sheet 56S: 224 and 226 are the first State numbers south of Quincy. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 807.598,
@@ -16381,15 +16486,15 @@
       "faces": [
         1
       ],
-      "stories": 2,
-      "height_m": 8.46,
-      "style": "brick",
-      "profile": "loft"
+      "stories": 4,
+      "height_m": 15.92,
+      "style": "stone",
+      "profile": "shop"
     },
     {
       "id": "downtown_1893_front_0_6_e_6_0",
       "label": "230 State",
-      "note": "Atlas section 32, block 140. Two names for the same hotel address, neither assigned exclusively. Grand Hotel and National Hotel both at 230 State (32401–03, 32460–61). Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 32, block 140. The atlas shows five storeys at 228–232. Two names for the same hotel address, neither assigned exclusively. Grand Hotel and National Hotel both at 230 State (32401–03, 32460–61). Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
@@ -16421,8 +16526,8 @@
       "faces": [
         1
       ],
-      "stories": 4,
-      "height_m": 15.92,
+      "stories": 5,
+      "height_m": 19.65,
       "style": "brick",
       "profile": "hotel"
     },
@@ -16589,12 +16694,14 @@
     {
       "id": "downtown_1893_front_0_6_n_5_1",
       "label": "64 Adams",
-      "note": "Atlas section 32, block 140. Immediately east of the National Union Building on the south side of Adams. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 32, block 140. First narrow section east of the National Union Building. The 1886–87 directory listed O’Brien & Kerns’ saloon at 64 East Adams (52036). Sanborn, 1906, sheet 48S: 64 and 62 are west of the corner along Adams, opposite the enlarged Fair. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 786.399,
@@ -16628,12 +16735,14 @@
     {
       "id": "downtown_1893_front_0_6_n_6_1",
       "label": "62 Adams",
-      "note": "Atlas section 32, block 140. South Adams frontage toward the State Street corner. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 32, block 140. Next section toward State on the south side of Adams. The 1886–87 directory listed Wah Sing’s laundry at 62 East Adams (70188). Sanborn, 1906, sheet 48S: 64 and 62 are west of the corner along Adams, opposite the enlarged Fair. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 792.09,
@@ -16661,7 +16770,7 @@
       ],
       "stories": 4,
       "height_m": 15.92,
-      "style": "stone",
+      "style": "brick",
       "profile": "shop"
     },
     {
@@ -17021,13 +17130,15 @@
     },
     {
       "id": "downtown_1893_front_0_7_w_5_1",
-      "label": "Dearborn at Van Buren · northeast corner",
-      "note": "Atlas section 32, block 139. Low end of the east frontage near the 281 mark. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "Dearborn at Van Buren · near 281",
+      "note": "Atlas section 32, block 139. Lots 19 and 24 each show one storey. The 281 mark lies close to their boundary. The 1886–87 directory listed John J. Leet’s restaurant at 281 Dearborn (42436). Sanborn, 1906, sheet 55S: the Fisher Building then occupied the Dearborn corner up to Plymouth Court. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 737.052,
@@ -17054,20 +17165,22 @@
         0,
         3
       ],
-      "stories": 2,
-      "height_m": 8.46,
+      "stories": 1,
+      "height_m": 4.73,
       "style": "brick",
-      "profile": "works"
+      "profile": "shop"
     },
     {
       "id": "downtown_1893_front_0_7_e_0_0",
-      "label": "State at Jackson · southwest corner",
-      "note": "Atlas section 32, block 139. First division south of Jackson. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "242 State · Jackson corner",
+      "note": "Atlas section 32, block 139. Southwest corner of State and Jackson, on part of original lot 3. The 1886–87 directory listed L. Adams & Co. for hats and L. Schlossman for clothing at 242 South State (6982, 60741). Sanborn, 1906, sheet 56S: the Rothschild clothing premises then occupied the Jackson corner. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 809.444,
@@ -17096,18 +17209,20 @@
       ],
       "stories": 4,
       "height_m": 15.92,
-      "style": "brick",
+      "style": "stone",
       "profile": "shop"
     },
     {
       "id": "downtown_1893_front_0_7_e_1_0",
       "label": "246 State",
-      "note": "Atlas section 32, block 139. Estimated last division before Hotel Fargo. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 32, block 139. Four-storey division just north of Hotel Fargo. The 1886–87 directory listed J. J. Benton as proprietor of the Warren Hotel at 246 South State (10919, 70828). Sanborn, 1906, sheet 56S: 246 lies immediately south of the clothing premises on State. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 809.485,
@@ -17578,13 +17693,15 @@
     },
     {
       "id": "downtown_1893_front_0_7_n_3_1",
-      "label": "Jackson Street · block 139, lot 2",
-      "note": "Atlas section 32, block 139. South side of Jackson immediately east of the Bethesda frontage. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "Jackson · near 78",
+      "note": "Atlas section 32, block 139. Probable address of the one-storey lot 2 between Bethesda and the 76 mark. The 1886–87 directory listed J. T. Dunn’s wallpaper business at 78 East Jackson (22809). Sanborn, 1906, sheet 56S: the row east of Plymouth Court runs from 86 to 76 before the later Rothschild premises. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 773.733,
@@ -17610,20 +17727,22 @@
       "faces": [
         2
       ],
-      "stories": 3,
-      "height_m": 12.19,
+      "stories": 1,
+      "height_m": 4.73,
       "style": "brick",
       "profile": "shop"
     },
     {
       "id": "downtown_1893_front_0_7_n_4_1",
       "label": "76 Jackson",
-      "note": "Atlas section 32, block 139. South side of Jackson west of Hotel Lincoln. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 32, block 139. The atlas marks one storey on lot 1, west of Hotel Lincoln. The 1886–87 directory listed a restaurant at 76 East Jackson (34634). Sanborn, 1906, sheet 56S: the row east of Plymouth Court runs from 86 to 76 before the later Rothschild premises. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 783.758,
@@ -17649,8 +17768,8 @@
       "faces": [
         2
       ],
-      "stories": 3,
-      "height_m": 12.19,
+      "stories": 1,
+      "height_m": 4.73,
       "style": "brick",
       "profile": "shop"
     },
@@ -17697,12 +17816,14 @@
     {
       "id": "downtown_1893_front_0_7_s_2_1",
       "label": "83 Van Buren",
-      "note": "Atlas section 32, block 139. Lot 9 on the north side of Van Buren. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 32, block 139. Six-storey lot 9 on the north side of Van Buren. The 1886–87 directory listed Fidelity Storage Warehouse at 83 East Van Buren (144534–35). Sanborn, 1906, sheet 55S: the Fisher Building then occupied the Dearborn corner up to Plymouth Court. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 763.083,
@@ -17731,17 +17852,19 @@
       "stories": 6,
       "height_m": 23.38,
       "style": "brick",
-      "profile": "shop"
+      "profile": "loft"
     },
     {
       "id": "downtown_1893_front_0_7_s_3_1",
       "label": "73 Van Buren",
-      "note": "Atlas section 32, block 139. Lot 10 west of Hotel Irvine. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 32, block 139. Three-storey lot 10 west of Hotel Irvine. The 1886–87 directory listed Edward Brown’s saloon at 73 East Van Buren (13809). Sanborn, 1906, sheet 56S: 73 is east of Plymouth Court on the Van Buren hotel frontage. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 773.499,
@@ -17769,7 +17892,7 @@
       ],
       "stories": 3,
       "height_m": 12.19,
-      "style": "brick",
+      "style": "stone",
       "profile": "shop"
     },
     {
@@ -17815,12 +17938,15 @@
     {
       "id": "downtown_1893_front_0_7_s_6_1",
       "label": "Richmond Hotel · Van Buren return",
-      "note": "Atlas section 32, block 139. Continuation of the State Street corner toward the west. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 32, block 139. The six-storey State corner continues along Van Buren on lots 13 and 14. Hill places the Richmond at 280 State (47039). Flinn gives Hotel Richmond on the northwest corner of State and Van Buren (32436–37). Sanborn, 1906, sheet 56S: the corner at 280 State turns west along Van Buren at 61. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "hill_1892_chicago_hotels",
+        "flinn_chicago_1893_city",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 796.255,
@@ -17848,7 +17974,7 @@
       ],
       "stories": 6,
       "height_m": 23.38,
-      "style": "mansard",
+      "style": "brick",
       "profile": "hotel"
     },
     {
@@ -17975,13 +18101,16 @@
     },
     {
       "id": "downtown_1893_front_1_0_e_0_1",
-      "label": "Wabash at South Water · west side",
-      "note": "Atlas section 5, block 8. Between the South Water frontage and the passage north of Ceylon. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "7–11 Wabash · west side",
+      "note": "Atlas section 5, block 8. Range estimated between the South Water corner and the passage north of Ceylon. Industrial Chicago p. 127 describes the earlier five-storey pressed-brick Hanford building at 1–11. Marquis records Canfield & Co., show cases, and Ezra A. Cook, printer, at 7 and Iron Pavement Co. at 9 in 1886–87 (15406, 19004, 36417). Sanborn, 1906, sheet 8S: the 51 South Water corner has separate short divisions on Wabash above Haddock Place. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "industrial_chicago_1891_rebuilding",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 947.308,
@@ -18132,13 +18261,14 @@
     {
       "id": "downtown_1893_front_1_0_n_3_1",
       "label": "A. C. Dow & Co.",
-      "note": "Atlas section 5, block 8. A. C. Dow & Co. at 69 South Water. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 5, block 8. A. C. Dow & Co. at 69 South Water. Pictorial Chicago, n18, looking west from Dearborn along South Water, provides an analogy for gathered and extended market awnings. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
         "greeley_carlson_1891_92_volume_1",
-        "chicago_telephone_1892_downtown"
+        "chicago_telephone_1892_downtown",
+        "rand_mcnally_pictorial_1893_commercial_streets"
       ],
       "guide_pages": "",
       "e": 881.577,
@@ -18250,13 +18380,14 @@
     {
       "id": "downtown_1893_front_1_0_n_6_1",
       "label": "59 South Water",
-      "note": "Atlas section 5, block 8. Lot 11 carries 59 between the 61 and 55 marks. The 1871–72 account describes a five-storey brick building at 55–59 South Water (p. 134). The atlas agrees at 59. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 5, block 8. Lot 11 carries 59 between the 61 and 55 marks. The 1871–72 account describes a five-storey brick building at 55–59 South Water (p. 134). The atlas agrees at 59. Pictorial Chicago, n18, looking west from Dearborn along South Water, provides an analogy for gathered and extended market awnings. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
         "greeley_carlson_1891_92_volume_1",
-        "industrial_chicago_1891_rebuilding"
+        "industrial_chicago_1891_rebuilding",
+        "rand_mcnally_pictorial_1893_commercial_streets"
       ],
       "guide_pages": "",
       "e": 917.107,
@@ -18843,12 +18974,15 @@
     {
       "id": "downtown_1893_front_1_1_n_2_1",
       "label": "55 Lake",
-      "note": "Atlas section 5, block 9. Number inferred from the bay between 57 and 53. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 5, block 9. Between 57 and 53. The west bay of the pair remains unidentified. Markley at 53 Lake locates the east bay only (65088). The 1886 Robinson atlas shows paired bays between the neighboring divisions on the south side of Lake. Sanborn, 1906, sheet 18S: 53 and 55 Lake share the bay immediately west of the wholesale paper store at 51. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown",
+        "robinson_chicago_1886_commercial_blocks",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 865.991,
@@ -19275,13 +19409,16 @@
     },
     {
       "id": "downtown_1893_front_1_2_e_0_0",
-      "label": "Wabash at Randolph · southwest corner",
-      "note": "Atlas section 5, block 13. North end of the odd row before the Reading premises. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "69–71 Wabash · Randolph corner",
+      "note": "Atlas section 5, block 13. North end of the odd row before the Reading premises. Flinn pp. 591–92 reports Field’s control of the land along Wabash and Randolph, without establishing retail occupation. Marquis lists grocers George Coryell & Co. at 69 and E. S. Rice, gunpowder, at 71 in 1886–87 (19316, 57407). Sanborn, 1906, sheet 25S: the Trude Building then stood on the Randolph and Wabash corner. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "flinn_chicago_1893_city",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 949.033,
@@ -19631,12 +19768,15 @@
     {
       "id": "downtown_1893_front_1_2_n_5_1",
       "label": "38 Randolph",
-      "note": "Atlas section 5, block 13. Lot 3 carries 38 at the west end of the five-storey group. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 5, block 13. Lot 3 carries 38 at the west end of the five-storey group. Flinn pp. 591–92 reports Field’s control of the Randolph frontage to Holden Place. Marquis lists Lowenthal, Kaufman & Co. at 38 E. Randolph in 1886–87, also spelled Loewenthal (86722, 143302). Sanborn, 1906, sheet 25S: 38 Randolph falls in the Le Moyne Block west of the Trude Building. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "flinn_chicago_1893_city",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 934.02,
@@ -19862,13 +20002,18 @@
     },
     {
       "id": "downtown_1893_front_1_3_w_3_1",
-      "label": "State · between Wilson and Mandel",
-      "note": "Atlas section 5, block 14. Middle division of the east side approaching Madison. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "Mandel Brothers · 117–119 State",
+      "note": "Atlas section 5, block 14. North part of the store range, south of Wilson. Flinn p. 592 describes Mandel Brothers opposite the Boston Store. Industrial Chicago p. 128 records Peter Page’s five-storey Berea stone front at 117–119 before the atlas shows six storeys. Rand McNally’s Handy Guide lists Mandel Brothers at 117–123 State (2842). The 1872 Booksellers’ Row photograph shows six axes under tall arches, also visible in the 1886 illustration. The 1874 fire spared 117–119. Sanborn, 1906, sheet 25S: the irregular floor line between Stevens and Mandel cuts back from State. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "flinn_chicago_1893_city",
+        "industrial_chicago_1891_rebuilding",
+        "rand_mcnally_handy_1893_downtown",
+        "booksellers_row_state_1872_86",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 848.76,
@@ -19941,13 +20086,15 @@
     {
       "id": "downtown_1893_stein",
       "label": "125 State",
-      "note": "Atlas section 5, block 14. Alfred H. Smith & Co. in room 1 and Stein & Ellbogen, wholesale jewelers, in room 2 at 125 State. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 5, block 14. Alfred H. Smith & Co. in room 1 and Stein & Ellbogen, wholesale jewelers, in room 2 at 125 State. The Boyce corner continues east along Madison. The 1872 view supplies the window groups, with later roof ornament uncertain. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
         "greeley_carlson_1891_92_volume_1",
-        "chicago_telephone_1892_downtown"
+        "chicago_telephone_1892_downtown",
+        "booksellers_row_state_1872_86",
+        "boyce_state_madison_1872"
       ],
       "guide_pages": "",
       "e": 849.193,
@@ -19976,17 +20123,23 @@
       ],
       "stories": 5,
       "height_m": 19.65,
-      "style": "brick"
+      "style": "stone"
     },
     {
       "id": "downtown_1893_front_1_3_e_0_0",
-      "label": "Wabash at Washington · southwest corner",
-      "note": "Atlas section 5, block 14. Corner division of the odd row opposite the reserved ground to the east. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "D. B. Fisk & Co. · Wabash and Washington",
+      "note": "Atlas section 5, block 14. Northeast corner of the wholesale house on lots 1–3 at the southwest corner of Wabash and Washington. D. B. Fisk & Co. at Wabash and Washington (69334–36). Flinn p. 603 identifies the wholesale millinery house opposite Tobey. Industrial Chicago p. 127 identifies Peter Page’s five-storey stone building occupied by Fisk in 1873. The atlas puts its north end at 95 rather than 85. Marquis specifies the southwest corner of Wabash and Washington in 1886–87 (96923–24). The Land Owner, December 1873, gives 144 feet on Wabash and 151 on Washington. The engraving and photograph show grouped arched openings and pediments. Sanborn, 1906, sheet 25S: the line turns from 22 Washington to 95 Wabash. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown",
+        "flinn_chicago_1893_city",
+        "industrial_chicago_1891_rebuilding",
+        "marquis_business_directory_1886_87_downtown",
+        "page_block_wabash_1873",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 951.922,
@@ -20015,18 +20168,24 @@
       ],
       "stories": 5,
       "height_m": 19.65,
-      "style": "mansard",
+      "style": "stone",
       "profile": "arcade"
     },
     {
       "id": "downtown_1893_front_1_3_e_1_0",
-      "label": "Wabash · south of Washington",
-      "note": "Atlas section 5, block 14. Middle division between the corner and the booksellers. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "D. B. Fisk & Co. · Wabash frontage",
+      "note": "Atlas section 5, block 14. Middle of the same block across lots 1–3. D. B. Fisk & Co. at Wabash and Washington (69334–36). Flinn p. 603 identifies the wholesale millinery house opposite Tobey. Industrial Chicago p. 127 identifies Peter Page’s five-storey stone building occupied by Fisk in 1873. The atlas puts its north end at 95 rather than 85. Marquis specifies the southwest corner of Wabash and Washington in 1886–87 (96923–24). The Land Owner, December 1873, gives 144 feet on Wabash and 151 on Washington. The engraving and photograph show grouped arched openings and pediments. Sanborn, 1906, sheet 25S: the short Wabash bays from 97 to 101 end at a transverse wall. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown",
+        "flinn_chicago_1893_city",
+        "industrial_chicago_1891_rebuilding",
+        "marquis_business_directory_1886_87_downtown",
+        "page_block_wabash_1873",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 952.152,
@@ -20054,18 +20213,25 @@
       ],
       "stories": 5,
       "height_m": 19.65,
-      "style": "brick",
-      "profile": "loft"
+      "style": "stone",
+      "profile": "arcade"
     },
     {
       "id": "downtown_1893_front_1_3_e_2_0",
-      "label": "Wabash · north of 109",
-      "note": "Atlas section 5, block 14. Upper end of the 109–111 booksellers group, division uncertain. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "D. B. Fisk & Co. · south end",
+      "note": "Atlas section 5, block 14. Southern end of the five-storey block, north of the 109 mark. D. B. Fisk & Co. at Wabash and Washington (69334–36). Flinn p. 603 identifies the wholesale millinery house opposite Tobey. Industrial Chicago p. 127 identifies Peter Page’s five-storey stone building occupied by Fisk in 1873. The atlas puts its north end at 95 rather than 85. Marquis specifies the southwest corner of Wabash and Washington in 1886–87 (96923–24). Select Chicago Illustrated, Wabash at Madison (scan 88), shows this sequence beyond the publishers. The image establishes street context only. The Land Owner, December 1873, gives 144 feet on Wabash and 151 on Washington. The engraving and photograph show grouped arched openings and pediments. Sanborn, 1906, sheet 25S: 103–107 Wabash precede the cross wall at the paint premises. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown",
+        "flinn_chicago_1893_city",
+        "industrial_chicago_1891_rebuilding",
+        "marquis_business_directory_1886_87_downtown",
+        "select_chicago_1889_downtown",
+        "page_block_wabash_1873",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 952.39,
@@ -20094,7 +20260,7 @@
       "stories": 5,
       "height_m": 19.65,
       "style": "stone",
-      "profile": "office"
+      "profile": "arcade"
     },
     {
       "id": "downtown_1893_booksellers",
@@ -20176,13 +20342,19 @@
     },
     {
       "id": "downtown_1893_front_1_3_n_4_2",
-      "label": "30–32 Washington",
-      "note": "Atlas section 5, block 14. The atlas gives 32 at the alley and 22 at Wabash. The 30 division within lot 1 is inferred. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "D. B. Fisk & Co. · 30–32 Washington",
+      "note": "Atlas section 5, block 14. The atlas gives 32 at the alley and 22 at Wabash. The 30 division within lot 1 is inferred. D. B. Fisk & Co. at Wabash and Washington (69334–36). Flinn p. 603 identifies the wholesale millinery house opposite Tobey. Industrial Chicago p. 127 identifies Peter Page’s five-storey stone building occupied by Fisk in 1873. The atlas puts its north end at 95 rather than 85. Marquis specifies the southwest corner of Wabash and Washington in 1886–87 (96923–24). The Land Owner, December 1873, gives 144 feet on Wabash and 151 on Washington. The engraving and photograph show grouped arched openings and pediments. Sanborn, 1906, sheet 25S: 32 and 30 are the first two divisions east of Holden Court. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown",
+        "flinn_chicago_1893_city",
+        "industrial_chicago_1891_rebuilding",
+        "marquis_business_directory_1886_87_downtown",
+        "page_block_wabash_1873",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 913.781,
@@ -20210,18 +20382,24 @@
       ],
       "stories": 5,
       "height_m": 19.65,
-      "style": "brick",
+      "style": "stone",
       "profile": "arcade"
     },
     {
       "id": "downtown_1893_front_1_3_n_5_2",
-      "label": "26–28 Washington",
-      "note": "Atlas section 5, block 14. Estimated middle range of lot 1 between 32 at the alley and 22 at Wabash. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "D. B. Fisk & Co. · 26–28 Washington",
+      "note": "Atlas section 5, block 14. Estimated middle range of lot 1 between 32 at the alley and 22 at Wabash. D. B. Fisk & Co. at Wabash and Washington (69334–36). Flinn p. 603 identifies the wholesale millinery house opposite Tobey. Industrial Chicago p. 127 identifies Peter Page’s five-storey stone building occupied by Fisk in 1873. The atlas puts its north end at 95 rather than 85. Marquis specifies the southwest corner of Wabash and Washington in 1886–87 (96923–24). The Land Owner, December 1873, gives 144 feet on Wabash and 151 on Washington. The engraving and photograph show grouped arched openings and pediments. Sanborn, 1906, sheet 25S: 28 and 26 remain between 30 and the millinery premises at 24. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown",
+        "flinn_chicago_1893_city",
+        "industrial_chicago_1891_rebuilding",
+        "marquis_business_directory_1886_87_downtown",
+        "page_block_wabash_1873",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 931.82,
@@ -20254,13 +20432,20 @@
     },
     {
       "id": "downtown_1893_front_1_3_s_0_1",
-      "label": "129 State · Madison return",
-      "note": "Atlas section 5, block 14. Western section of the long Madison frontage on lot 8. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "Hyman corner · Madison return",
+      "note": "Atlas section 5, block 14. Lot 8 extends from the State corner to Holden Place. The corner identification applies to the lot and leaves individual Madison doors open. Hyman, Berg & Co. at 127 State (66419). Flinn p. 593 calls this the old Hyman corner. Wilde’s move was prospective. Industrial Chicago p. 128 records a five-storey Gothic brownstone at 125–127 State and Madison for the Boyce estate. Marquis lists Hyman at 127 State in 1886–87 (36070). The 1874 Tribune report names the Boyce Building on the corner. The 1886 engraving shows the Gothic State front before the 1898 remodeling. Lakeside Monthly, October 1872, shows plate-glass bays on both faces of the northeast corner. The sandstone provenance is disputed. Sanborn, 1906, sheet 25S: Mandel Brothers then occupied the Madison return from State to Holden Court. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown",
+        "flinn_chicago_1893_city",
+        "industrial_chicago_1891_rebuilding",
+        "marquis_business_directory_1886_87_downtown",
+        "booksellers_row_state_1872_86",
+        "boyce_state_madison_1872",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 864.221,
@@ -20288,18 +20473,25 @@
       ],
       "stories": 5,
       "height_m": 19.65,
-      "style": "brick",
-      "profile": "loft"
+      "style": "stone",
+      "profile": "shop"
     },
     {
       "id": "downtown_1893_front_1_3_s_1_1",
       "label": "49 Madison · Holden Place",
-      "note": "Atlas section 5, block 14. Eastern section of lot 8, west of Holden Place. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 5, block 14. Lot 8 extends from the State corner to Holden Place. The corner identification applies to the lot and leaves individual Madison doors open. Hyman, Berg & Co. at 127 State (66419). Flinn p. 593 calls this the old Hyman corner. Wilde’s move was prospective. Industrial Chicago p. 128 records a five-storey Gothic brownstone at 125–127 State and Madison for the Boyce estate. Marquis lists Hyman at 127 State in 1886–87 (36070). The 1874 Tribune report names the Boyce Building on the corner. The 1886 engraving shows the Gothic State front before the 1898 remodeling. Lakeside Monthly, October 1872, shows plate-glass bays on both faces of the northeast corner. The sandstone provenance is disputed. Sanborn, 1906, sheet 25S: Mandel Brothers then occupied the Madison return from State to Holden Court. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown",
+        "flinn_chicago_1893_city",
+        "industrial_chicago_1891_rebuilding",
+        "marquis_business_directory_1886_87_downtown",
+        "booksellers_row_state_1872_86",
+        "boyce_state_madison_1872",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 880.993,
@@ -21233,13 +21425,16 @@
     },
     {
       "id": "downtown_1893_front_1_5_e_2_0",
-      "label": "Wabash · south of 167",
-      "note": "Atlas section 9, block 3. Between Mooney and the Errico premises. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "169 Wabash · chiropody rooms",
+      "note": "Atlas section 9, block 3. Estimated position south of 167 near the Monroe corner. Emanuel advertised chiropody at 169 Wabash Avenue near Monroe (1591–95). The 1886–87 directory listed Coughlin & Dennis’ baths and Charles Reissig’s florist business at 169 Wabash (19374, 57119). Sanborn, 1906, sheet 39S: the shallow divisions on Wabash behind the Palmer House lead south toward 173. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "blue_book_1893_downtown_addresses",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 955.861,
@@ -21267,8 +21462,8 @@
       ],
       "stories": 7,
       "height_m": 27.11,
-      "style": "stone",
-      "profile": "arcade"
+      "style": "brick",
+      "profile": "office"
     },
     {
       "id": "downtown_1893_errico",
@@ -21352,13 +21547,15 @@
     },
     {
       "id": "downtown_1893_front_1_5_e_5_0",
-      "label": "Wabash · south of 187",
-      "note": "Atlas section 9, block 3. Intermediate division before the picture premises. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "H. H. Hammond · 189 Wabash",
+      "note": "Atlas section 9, block 3. Estimated position south of 187. The 1892 Blue Book listed H. H. Hammond among merchant tailors at 189 Wabash, also the address in his advertisement (144758–67, 145657–63). Sanborn, 1906, sheet 39S: the lower Wabash row ends with the deep corner range extending to 199. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "blue_book_1892_downtown_addresses",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 956.359,
@@ -21387,7 +21584,7 @@
       "stories": 2,
       "height_m": 8.46,
       "style": "brick",
-      "profile": "loft"
+      "profile": "shop"
     },
     {
       "id": "downtown_1893_picture",
@@ -21549,15 +21746,17 @@
     },
     {
       "id": "downtown_1893_front_1_5_s_4_1",
-      "label": "Adams Street · block 3, lot 9",
-      "note": "Atlas section 9, block 3. Return near the Wabash Avenue corner east of the restaurant. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "Adams · east of Rector’s",
+      "note": "Atlas section 9, block 3. Probable western end of the Gibbs frontage near 33 Adams. The guide gives Gibbs 90 feet along Adams and places Rector’s at 35. Chicago Music Co. and wholesale jewelers F. M. Sproehnle & Co. shared the Wabash address at 195 (69621, 47741). Sanborn, 1906, sheet 39S: the narrow row west of the Wabash corner starts at 29 Adams. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
-      "guide_pages": "",
+      "guide_pages": "54 and 77",
       "e": 933.922,
       "n": -790.434,
       "pts": [
@@ -21743,13 +21942,15 @@
     },
     {
       "id": "downtown_1893_front_1_6_w_1_1",
-      "label": "State · south of Adams",
-      "note": "Atlas section 9, block 6. First narrow frontage after the corner toward 217. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "State · near 211",
+      "note": "Atlas section 9, block 6. Estimated division south of the Owen Building. The 1886–87 directory listed N. Barsaloux’s furniture business at 211 South State (9748). Sanborn, 1906, sheet 57S: 213–215 State lie between the later Republic Building and 217. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 854.286,
@@ -21777,18 +21978,21 @@
       ],
       "stories": 4,
       "height_m": 15.92,
-      "style": "mansard",
+      "style": "brick",
       "profile": "shop"
     },
     {
       "id": "downtown_1893_front_1_6_w_2_1",
-      "label": "State · north of 217",
-      "note": "Atlas section 9, block 6. Immediately before the John Berry address. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "State · near 213–215",
+      "note": "Atlas section 9, block 6. Estimated range north of 217. The later piano advertisement puts B. Shoninger Co. farther south at 225 State (149595–601). The 1886–87 directory listed J. H. Brower & Co. at 213 and B. Shoninger Co. at 215 South State (13757, 128563). Sanborn, 1906, sheet 57S: 213–215 State lie between the later Republic Building and 217. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "blue_book_1893_downtown_addresses",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 854.498,
@@ -21899,15 +22103,16 @@
     },
     {
       "id": "downtown_1893_front_1_6_w_5_1",
-      "label": "223 State",
-      "note": "Atlas section 9, block 6. Inferred between Hildreth at 221 and Shoninger at 225. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "Kohlsaat’s lunch counter · 223 State",
+      "note": "Atlas section 9, block 6. Rand McNally lists H. H. Kohlsaat & Co. at 221–223 among the fifteen-cent lunch counters. Hildreth also used 221. Sanborn, 1906, sheet 57S: 223 lies at the south end of the range beginning at 221 State. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
-      "guide_pages": "",
+      "guide_pages": "75 and 77",
       "e": 855.316,
       "n": -890.515,
       "pts": [
@@ -22215,12 +22420,15 @@
     {
       "id": "downtown_1893_front_1_6_e_4_2",
       "label": "225 Wabash",
-      "note": "Atlas section 9, block 6. Two-storey building between the organ company and the Casino. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 9, block 6. Short frontage between the Andrews building and the Casino. Pictorial Chicago, n16, shows a low piano shop south of the exposed Walker wall. The skyline differs from the 1893 guide, so the shop cannot be identified securely. The 1886–87 directory listed L. Benedict’s wood carpet business at 225 Wabash Avenue (6317). Sanborn, 1906, sheet 57S: 225 Wabash is the short division immediately south of 223. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "rand_mcnally_pictorial_1893_commercial_streets",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 957.306,
@@ -22325,21 +22533,23 @@
         0,
         1
       ],
-      "stories": 3,
-      "height_m": 12.19,
+      "stories": 4,
+      "height_m": 15.92,
       "style": "brick"
     },
     {
       "id": "downtown_1893_front_1_6_n_0_1",
-      "label": "Adams Street · block 6, lot 2",
-      "note": "Atlas section 9, block 6. Narrow section of the Adams frontage just west of the alley. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "Adams · near 44",
+      "note": "Atlas section 9, block 6. Probable eastern end of lot 2 west of the alley. Rand McNally gives the Owen Building 142 feet along Adams. The 1886–87 directory listed plate glass dealers and William S. Wolff at 44 East Adams (33493, 74052). Sanborn, 1906, sheet 57S: the Republic Building then reached the alley at 44 Adams. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
-      "guide_pages": "",
+      "guide_pages": "30",
       "e": 889.536,
       "n": -832.689,
       "pts": [
@@ -22365,7 +22575,7 @@
       ],
       "stories": 4,
       "height_m": 15.92,
-      "style": "stone",
+      "style": "brick",
       "profile": "shop"
     },
     {
@@ -22489,13 +22699,15 @@
     },
     {
       "id": "downtown_1893_front_1_6_s_4_1",
-      "label": "Jackson Street · block 6, lot 3",
-      "note": "Atlas section 9, block 6. Near Wabash Avenue, east of the 45–47 Jackson premises. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "Steger Building · Jackson return",
+      "note": "Atlas section 9, block 6. The four-storey Steger Building fronts Jackson for 110 feet east of the narrow passage. Steger & Co. sold pianos at 235 Wabash (48148, 70928). Sanborn, 1906, sheet 57S: the Jackson frontage from Wabash to the passage carries 35–47. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 935.88,
@@ -22521,9 +22733,9 @@
       "faces": [
         0
       ],
-      "stories": 3,
-      "height_m": 12.19,
-      "style": "brick",
+      "stories": 4,
+      "height_m": 15.92,
+      "style": "stone",
       "profile": "shop"
     },
     {
@@ -22762,13 +22974,15 @@
     },
     {
       "id": "downtown_1893_front_1_7_w_5_1",
-      "label": "State · south of Storey",
-      "note": "Atlas section 9, block 7. Between Storey and Keuffel on the east side. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "State · near 261–263",
+      "note": "Atlas section 9, block 7. Estimated frontage between Storey and Keuffel on the east side. The 1886–87 directory listed George N. Lee & Co. at 261 and National Music Co. at 263 South State (128645, 6636). Sanborn, 1906, sheet 59S: Rothschild then held the State side down to the corner of Van Buren. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 857.704,
@@ -22796,7 +23010,7 @@
       ],
       "stories": 5,
       "height_m": 19.65,
-      "style": "mansard",
+      "style": "brick",
       "profile": "loft"
     },
     {
@@ -22879,13 +23093,16 @@
     },
     {
       "id": "downtown_1893_front_1_7_w_8_1",
-      "label": "State at Van Buren · northeast corner",
-      "note": "Atlas section 9, block 7. South end of the odd row beyond Wilkinson. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "279 State · Van Buren corner",
+      "note": "Atlas section 9, block 7. Four-storey northeast corner at the end of the odd-numbered row. The 1886–87 directory listed a Winter restaurant at 279 South State with conflicting given names in the two entries (73679, 133839). Robinson’s 1886 map marks 279 at the south end of block 7 on State Street. Sanborn, 1906, sheet 59S: Rothschild then held the State side down to the corner of Van Buren. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "marquis_business_directory_1886_87_downtown",
+        "robinson_chicago_1886_van_buren",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 857.86,
@@ -22914,7 +23131,7 @@
       ],
       "stories": 4,
       "height_m": 15.92,
-      "style": "brick",
+      "style": "stone",
       "profile": "shop"
     },
     {
@@ -23197,12 +23414,14 @@
     {
       "id": "downtown_1893_front_1_7_s_1_1",
       "label": "53 Van Buren",
-      "note": "Atlas section 9, block 7. Western section of lot 2 toward State. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 9, block 7. Four-storey strip immediately west of 51 on lot 2. The occupant remains unidentified. Robinson’s 1886 map marks 53 between the corner premises and 51 in block 7. Sanborn, 1906, sheet 59S: the later Rothschild department store extended from State to the alley at 51 Van Buren. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "robinson_chicago_1886_van_buren",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 874.379,
@@ -23236,12 +23455,15 @@
     {
       "id": "downtown_1893_front_1_7_s_2_1",
       "label": "49–51 Van Buren",
-      "note": "Atlas section 9, block 7. East end of the frontage west of the alley. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 9, block 7. East end of the frontage west of the alley. Only 49 has a directory identification. The 1886–87 directory listed R. C. Foster’s gilt picture frames at 49 East Van Buren between State and Wabash (128698–714). Robinson’s 1886 map shows 51 and 49 in succession toward the alley in block 7. Sanborn, 1906, sheet 59S: the later Rothschild department store extended from State to the alley at 51 Van Buren. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "marquis_business_directory_1886_87_downtown",
+        "robinson_chicago_1886_van_buren",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 886.789,
@@ -23269,7 +23491,7 @@
       ],
       "stories": 4,
       "height_m": 15.92,
-      "style": "stone",
+      "style": "brick",
       "profile": "shop"
     },
     {
@@ -23354,13 +23576,16 @@
     },
     {
       "id": "downtown_1893_front_1_7_s_6_1",
-      "label": "279 Wabash · Van Buren return",
-      "note": "Atlas section 9, block 7. East end of the low Van Buren frontage at Wabash. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "Wabash at Van Buren · west corner",
+      "note": "Atlas section 9, block 7. The 1891–92 atlas appears to give 279 at the corner. The directory address may refer to the same low range. Dr. Bailey advertised at 271 Wabash at Van Buren (149196–201). Semon Bache & Co. also used 271 Wabash (69505–07). Sanborn, 1906, sheet 59S: the 279 Wabash corner turns west at 35 Van Buren. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "blue_book_1893_downtown_addresses",
+        "chicago_telephone_1892_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 944.697,
@@ -23748,12 +23973,14 @@
     {
       "id": "downtown_1893_front_2_0_e_4_1",
       "label": "57–59 Michigan",
-      "note": "Atlas section 5, block 7. Estimated range after the 55 mark toward the alley. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 5, block 7. Estimated range after the 55 mark toward the alley. Marquis lists L. H. Thomas, inks, at 59 Michigan Avenue in 1886–87 (67490, 79696). Sanborn, 1906, sheet 11S: 57 and 59 Michigan lie between the wholesale tinware and spice premises. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 1091.384,
@@ -23782,17 +24009,20 @@
       "stories": 5,
       "height_m": 19.65,
       "style": "brick",
-      "profile": "produce"
+      "profile": "loft"
     },
     {
       "id": "downtown_1893_front_2_0_e_5_1",
-      "label": "Michigan · south of the passage",
-      "note": "Atlas section 5, block 7. Between the 59 group and the Lake corner. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "61 Michigan · south of passage",
+      "note": "Atlas section 5, block 7. Number estimated from the 59 and 63 marks. Pictorial Chicago, n18, looking west from Dearborn along South Water, provides an analogy for gathered and extended market awnings. Marquis lists W. A. Cristy, pickles, at 61 Michigan Avenue in 1886–87 (19748, 128587). Sanborn, 1906, sheet 11S: the lower group on Michigan begins at the east end of the passage from Haddock Place. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "rand_mcnally_pictorial_1893_commercial_streets",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 1092.026,
@@ -23821,17 +24051,19 @@
       "stories": 5,
       "height_m": 19.65,
       "style": "stone",
-      "profile": "loft"
+      "profile": "produce"
     },
     {
       "id": "downtown_1893_front_2_0_e_6_1",
-      "label": "Michigan · north of Lake",
-      "note": "Atlas section 5, block 7. Short frontage toward the end of the odd row. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "63 Michigan · north of McCormick",
+      "note": "Atlas section 5, block 7. Short frontage at the 63 mark, north of the separate corner building. No tenant identified. The 1886 Robinson atlas shows narrow masonry divisions north of the corner, west side of Michigan Avenue, block 7. Sanborn, 1906, sheet 11S: a single large footprint then reaches the corner of Lake and Michigan. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "robinson_chicago_1886_commercial_blocks",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 1092.668,
@@ -23859,18 +24091,21 @@
       ],
       "stories": 5,
       "height_m": 19.65,
-      "style": "mansard",
-      "profile": "works"
+      "style": "brick",
+      "profile": "loft"
     },
     {
       "id": "downtown_1893_front_2_0_n_1_1",
       "label": "45 South Water",
-      "note": "Atlas section 5, block 7. The atlas marks lot 3 at 45. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 5, block 7. Lot 3 at the 45 mark, east end of the Wabash corner group. Occupant unconfirmed. Pictorial Chicago, n18, looking west from Dearborn along South Water, provides an analogy for gathered and extended market awnings. The 1886 Robinson atlas groups the three west lots along South Water in block 7. Sanborn, 1906, sheet 11S: 45 South Water falls in the corner range ending at the wall beside 43. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "rand_mcnally_pictorial_1893_commercial_streets",
+        "robinson_chicago_1886_commercial_blocks",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 1004.272,
@@ -23943,12 +24178,14 @@
     {
       "id": "downtown_1893_front_2_0_n_3_1",
       "label": "41 South Water",
-      "note": "Atlas section 5, block 7. The atlas marks lot 5 at 41. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 5, block 7. The atlas marks lot 5 at 41. Marquis lists A. F. Brown, printer, and H. P. Schilling’s restaurant at 41 South Water in 1886–87 (13774, 60576). Sanborn, 1906, sheet 11S: 41 is the narrow division between 43 and 39 South Water. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 1023.096,
@@ -23977,7 +24214,7 @@
       "stories": 4,
       "height_m": 15.92,
       "style": "stone",
-      "profile": "produce"
+      "profile": "shop"
     },
     {
       "id": "downtown_1893_dennehy",
@@ -24021,12 +24258,16 @@
     {
       "id": "downtown_1893_front_2_0_n_5_1",
       "label": "37 South Water",
-      "note": "Atlas section 5, block 7. The atlas marks lot 7 at 37 and shows one storey. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 5, block 7. The atlas marks lot 7 at 37 and shows one storey. Pictorial Chicago, n18, looking west from Dearborn along South Water, provides an analogy for gathered and extended market awnings. Marquis lists Hartman, Clark & Co., wholesale fish, at 37 South Water in 1886–87 (32152, 97185). The 1886 Robinson atlas distinguishes this narrow frame lot from the masonry on either side. Sanborn, 1906, sheet 11S: 37 stands in the row west of the passage, two lots from 33. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "rand_mcnally_pictorial_1893_commercial_streets",
+        "marquis_business_directory_1886_87_downtown",
+        "robinson_chicago_1886_commercial_blocks",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 1047.277,
@@ -24649,12 +24890,15 @@
     {
       "id": "downtown_1893_front_2_1_n_2_1",
       "label": "23 Lake",
-      "note": "Atlas section 5, block 10. Lot 6 carries 23 just west of the 21 mark. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 5, block 10. Lot 6 carries 23 just west of the 21 mark. Dean, Foster & Co. listed at 120 Lake in 1892 (62209). Continuity with the earlier firm uncertain. Marquis lists Dean, Foster & Dawley, bottles, and Robert Robinson & Son, stoves, at 23 Lake in 1886–87 (21052, 58125). Sanborn, 1906, sheet 12S: 23 Lake is in the group west of the deep shoe factory. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 1020.701,
@@ -25434,13 +25678,17 @@
     },
     {
       "id": "downtown_1893_front_2_3_w_2_1",
-      "label": "Wabash · north of Sears",
-      "note": "Atlas section 5, block 15. Between the Crandall and Sears premises. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "108 Wabash · north of Sears",
+      "note": "Atlas section 5, block 15. Number estimated between 106 and 110. No 1893 tenant established. The Henry Sears Co. at 110–112 Wabash fixes the southern limit (147020, 147363). Crandall at 106 Wabash fixes the northern limit (455). The 1894 Blue Book lists Sargent at 106 and 108 (148411–13), a later numbering check only. Sanborn, 1906, sheet 26S: the wholesale millinery range begins south of the furniture premises at 106 Wabash. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "blue_book_1893_downtown_addresses",
+        "chicago_telephone_1892_downtown",
+        "blue_book_1894_downtown_addresses",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 996.466,
@@ -25552,13 +25800,15 @@
     },
     {
       "id": "downtown_1893_front_2_3_w_5_1",
-      "label": "Wabash · north of 122",
-      "note": "Atlas section 5, block 15. Second division between Sears and the college address. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "118–120 Wabash",
+      "note": "Atlas section 5, block 15. Second division between Sears and the college address. Marquis lists Vergho, Ruhling & Co., toys, at 120 Wabash in 1886–87 (69607, 147396). Sanborn, 1906, sheet 26S: the shorter 118–120 range lies between two thick cross walls. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 996.838,
@@ -25587,7 +25837,7 @@
       "stories": 5,
       "height_m": 19.65,
       "style": "stone",
-      "profile": "office"
+      "profile": "shop"
     },
     {
       "id": "downtown_1893_front_2_3_w_6_1",
@@ -25671,13 +25921,16 @@
     },
     {
       "id": "downtown_1893_front_2_3_e_0_0",
-      "label": "Michigan at Washington · southwest corner",
-      "note": "Atlas section 5, block 15. North end of the frontage east of the reserve. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "1 Washington · Michigan corner",
+      "note": "Atlas section 5, block 15. Michigan return of the Washington corner lot before the private alley, with no separate Michigan door assumed. Marquis lists William Gillam’s saloon at 1 E. Washington and Macpherson Bros., carpenters, next door at 2 in 1886–87 (28456, 136443, 45727, 83920). The 1886 Robinson atlas places two narrow north-facing lots at the east end of the Washington row in block 15. Sanborn, 1906, sheet 26S: the fire department then held the corner and its return to the service passage. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "marquis_business_directory_1886_87_downtown",
+        "robinson_chicago_1886_commercial_blocks",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 1097.788,
@@ -25707,17 +25960,20 @@
       "stories": 4,
       "height_m": 15.92,
       "style": "brick",
-      "profile": "office"
+      "profile": "shop"
     },
     {
       "id": "downtown_1893_front_2_3_e_1_0",
-      "label": "Michigan · south of Washington",
-      "note": "Atlas section 5, block 15. Second division before the passage. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "Michigan · Washington return",
+      "note": "Atlas section 5, block 15. Michigan return of the Washington corner lot before the private alley, with no separate Michigan door assumed. Marquis lists William Gillam’s saloon at 1 E. Washington and Macpherson Bros., carpenters, next door at 2 in 1886–87 (28456, 136443, 45727, 83920). The 1886 Robinson atlas places two narrow north-facing lots at the east end of the Washington row in block 15. Sanborn, 1906, sheet 26S: the fire department then held the corner and its return to the service passage. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "marquis_business_directory_1886_87_downtown",
+        "robinson_chicago_1886_commercial_blocks",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 1097.968,
@@ -25746,7 +26002,7 @@
       "stories": 4,
       "height_m": 15.92,
       "style": "stone",
-      "profile": "loft"
+      "profile": "shop"
     },
     {
       "id": "downtown_1893_front_2_3_e_3_0",
@@ -25910,13 +26166,15 @@
     },
     {
       "id": "downtown_1893_front_2_3_e_7_0",
-      "label": "Michigan at Madison · northwest corner",
-      "note": "Atlas section 5, block 15. South end of lot 7, near the 119 and 120 marks. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "119–120 Michigan · Madison corner",
+      "note": "Atlas section 5, block 15. South end of lot 7, near the 119 and 120 marks. Marquis lists McCully & Miles, stained glass, at 119 Michigan Avenue in 1886–87 (44834–35, 99907). Sanborn, 1906, sheet 26S: the later Montgomery Ward office range covered the Madison corner east of Garland Court. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 1099.072,
@@ -25946,7 +26204,7 @@
       "stories": 5,
       "height_m": 19.65,
       "style": "brick",
-      "profile": "office"
+      "profile": "loft"
     },
     {
       "id": "downtown_1893_front_2_3_n_2_1",
@@ -25991,12 +26249,14 @@
     {
       "id": "downtown_1893_front_2_3_n_3_1",
       "label": "5 Washington",
-      "note": "Atlas section 5, block 15. The second lot east of the alley carries 5 between 6 and 4 opposite the park. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 5, block 15. The second lot east of the alley carries 5 between 6 and 4 opposite the park. Marquis lists music publishers White, Smith & Co. at 5 E. Washington in 1886–87 (72491–92). Sanborn, 1906, sheet 26S: 5 is in the short row between the fire station and Garland Court. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 1064.831,
@@ -26069,13 +26329,16 @@
     },
     {
       "id": "downtown_1893_front_2_3_s_0_1",
-      "label": "124 Wabash · Madison return",
-      "note": "Atlas section 5, block 15. Lot 8 runs east along Madison to Dearborn Place. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "Charles H. Slack · Madison return",
+      "note": "Atlas section 5, block 15. Lot 8 runs east along Madison to Dearborn Place. Charles H. Slack, fancy grocer, at 124 Wabash (47006, 64942). The Madison return is inferred from lot 8. Flinn p. 602 describes the grocery’s display windows. Sanborn, 1906, sheet 26S: the corner turns from 124 Wabash to 33 Madison, west of Garland Court. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown",
+        "flinn_chicago_1893_city",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 1023.145,
@@ -26104,17 +26367,19 @@
       "stories": 5,
       "height_m": 19.65,
       "style": "stone",
-      "profile": "loft"
+      "profile": "shop"
     },
     {
       "id": "downtown_1893_front_2_3_s_2_1",
-      "label": "Madison at Dearborn Place",
-      "note": "Atlas section 5, block 15. Western part of lot 7, east of Dearborn Place. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "7 Madison · Dearborn Place",
+      "note": "Atlas section 5, block 15. Western part of lot 7, east of Dearborn Place. The number is inferred. Marquis lists Joseph Fish & Co., cloaks, at 7 E. Madison in 1886–87 (25566, 87342). Sanborn, 1906, sheet 26S: the later Montgomery Ward office range covered the Madison corner east of Garland Court. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 1062.997,
@@ -26148,12 +26413,14 @@
     {
       "id": "downtown_1893_front_2_3_s_3_1",
       "label": "5 Madison",
-      "note": "Atlas section 5, block 15. Eastern end of lot 7 near the Michigan Avenue corner. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 5, block 15. Estimated number toward the east end of lot 7 near Michigan. No door or separate tenant confirmed. The 1886 Robinson atlas shows lot 7 running east from Dearborn to Michigan along Madison before the later six-storey atlas reading. Sanborn, 1906, sheet 26S: the later Montgomery Ward office range covered the Madison corner east of Garland Court. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "robinson_chicago_1886_commercial_blocks",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 1083.629,
@@ -26616,13 +26883,15 @@
     },
     {
       "id": "downtown_1893_front_2_4_e_5_2",
-      "label": "Michigan · north of Monroe",
-      "note": "Atlas section 9, block 1. Short gap toward the Powers corner. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "Michigan · near 134",
+      "note": "Atlas section 9, block 1. One-storey premises at the south end of the low range next to Powers. The door assignment is uncertain. The 1886–87 directory listed Daniel Reardon, horseshoer, at 134 Michigan Avenue (56710, 105925). Sanborn, 1906, sheet 40S: the larger millinery building then reached the low offices north of Monroe. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 1100.758,
@@ -26648,22 +26917,23 @@
       "faces": [
         1
       ],
-      "stories": 4,
-      "height_m": 15.92,
-      "style": "stone",
+      "stories": 1,
+      "height_m": 4.73,
+      "style": "brick",
       "profile": "shop"
     },
     {
       "id": "downtown_1893_front_2_4_n_1_1",
-      "label": "Madison Street · block 1, subdivision D",
-      "note": "Atlas section 9, block 1. Narrow frontage between the Continental Hotel group and the Jordan premises. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "Madison · near 18",
+      "note": "Atlas section 9, block 1. Four-storey lot 2 in subdivision D adjoins the two-storey Jordan premises. The guide gives the Continental 120 feet along this row. Its eastern limit is uncertain. Sanborn, 1906, sheet 40S: the western Madison range runs from Wabash past the small yard to the alley. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
-      "guide_pages": "",
+      "guide_pages": "56",
       "e": 1028.455,
       "n": -546.756,
       "pts": [
@@ -26689,7 +26959,7 @@
       ],
       "stories": 4,
       "height_m": 15.92,
-      "style": "stone",
+      "style": "brick",
       "profile": "shop"
     },
     {
@@ -26727,9 +26997,9 @@
       "faces": [
         2
       ],
-      "stories": 5,
-      "height_m": 19.65,
-      "style": "mansard"
+      "stories": 2,
+      "height_m": 8.46,
+      "style": "brick"
     },
     {
       "id": "downtown_1893_front_2_4_n_4_1",
@@ -26813,13 +27083,16 @@
     },
     {
       "id": "downtown_1893_front_2_4_s_0_1",
-      "label": "158–160 Wabash · Monroe return",
-      "note": "Atlas section 9, block 1. East end of lot 10, west of the alley and the Powers Building. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "Chicago Carpet Co. · Monroe return",
+      "note": "Atlas section 9, block 1. East end of lot 10, west of the alley. The business address is on the Wabash side. Chicago Carpet Co. used 158–160 Wabash (Main 2902, 58660, also 10768 and 10852). The 1886–87 directory listed Chicago Carpet Co. at 160 Wabash Avenue (16524). Sanborn, 1906, sheet 40S: the Powers Building then extended along Monroe east from Wabash to the alley. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 1026.738,
@@ -27126,13 +27399,15 @@
     },
     {
       "id": "downtown_1893_front_2_5_e_0_0",
-      "label": "Michigan at Monroe · southwest corner",
-      "note": "Atlas section 9, block 4. First division west of the lakefront at the 144 mark. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "Frank Heinig · 141 Michigan",
+      "note": "Atlas section 9, block 4. North end of the two-storey frontage at Monroe. The 1892 Blue Book listed Frank Heinig as a merchant tailor at 141 Michigan Avenue (144758–67). Sanborn, 1906, sheet 40S: the two-storey corner turns west along Monroe to 14 at the alley. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "blue_book_1892_downtown_addresses",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 1101.403,
@@ -27159,10 +27434,10 @@
         1,
         2
       ],
-      "stories": 5,
-      "height_m": 19.65,
+      "stories": 2,
+      "height_m": 8.46,
       "style": "brick",
-      "profile": "loft"
+      "profile": "shop"
     },
     {
       "id": "downtown_1893_front_2_5_e_1_0",
@@ -27285,13 +27560,15 @@
     },
     {
       "id": "downtown_1893_front_2_5_e_4_0",
-      "label": "151 Michigan",
-      "note": "Atlas section 9, block 4. Estimated first division south of Heroy. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "Tyler & Hippach · 151 Michigan",
+      "note": "Atlas section 9, block 4. Southern end of the 149–151 range. Tyler & Hippach used 149–151 Michigan Avenue (64657). Sanborn, 1906, sheet 40S: a site for the Municipal Courts was marked south of the Illinois Athletic Club. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 1102.178,
@@ -27319,18 +27596,20 @@
       ],
       "stories": 4,
       "height_m": 15.92,
-      "style": "stone",
+      "style": "brick",
       "profile": "shop"
     },
     {
       "id": "downtown_1893_front_2_5_e_5_0",
-      "label": "153 Michigan",
-      "note": "Atlas section 9, block 4. Estimated second division before Ritchie. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "American Straw Board Co. · 153 Michigan",
+      "note": "Atlas section 9, block 4. The Michigan Avenue store was distinct from the offices in the Pullman Building. American Straw Board Co. listed its store at 152 and 153 Michigan Avenue (2626–28, 2704–06, 78449–50). Sanborn, 1906, sheet 40S: a site for the Municipal Courts was marked south of the Illinois Athletic Club. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 1102.314,
@@ -27359,7 +27638,7 @@
       "stories": 4,
       "height_m": 15.92,
       "style": "brick",
-      "profile": "office"
+      "profile": "shop"
     },
     {
       "id": "downtown_1893_ritchie",
@@ -27402,13 +27681,15 @@
     },
     {
       "id": "downtown_1893_front_2_5_n_2_1",
-      "label": "14 Monroe · lot 1",
-      "note": "Atlas section 9, block 4. Monroe frontage extending east from the alley toward Michigan Avenue. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "14 Monroe · Michigan return",
+      "note": "Atlas section 9, block 4. West end of two-storey lot 1. The tailor’s listing identifies the Michigan frontage only. The 1892 Blue Book listed Frank Heinig as a merchant tailor at 141 Michigan Avenue (144758–67). Sanborn, 1906, sheet 40S: the two-storey corner turns west along Monroe to 14 at the alley. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "blue_book_1892_downtown_addresses",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 1071.094,
@@ -27875,13 +28156,15 @@
     },
     {
       "id": "downtown_1893_front_2_6_e_4_1",
-      "label": "Michigan · north of the Argyle",
-      "note": "Atlas section 9, block 5. Low division between the stables and the Jackson corner. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "174–175 Michigan · stable frontage",
+      "note": "Atlas section 9, block 5. The atlas marks both numbers on the two-storey strip immediately south of the larger stables. The 1886–87 directory listed J. S. Cooper, horses and mules, at 174 Michigan and gave 175 Michigan Avenue in its classified section (19166, 135501). Sanborn, 1906, sheet 58S: the Railway Exchange Building then held the south end of the Michigan frontage. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 1103.142,
@@ -28071,14 +28354,18 @@
     {
       "id": "downtown_1893_front_2_6_s_0_1",
       "label": "Hotel Wellington · Jackson return",
-      "note": "Atlas section 9, block 5. Lot 10 along the north side of Jackson between Wabash and the alley. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 9, block 5. Lot 10 between Wabash and the alley. Rand McNally describes the remodeling of the former Matteson House as the Wellington. Hotel Wellington used the Wabash and Jackson address (65520–22). Flinn gives 275 feet of combined south and west frontage for the hotel (32155–65). Robinson’s 1886 map names Matteson House on the northeast corner of Wabash and Jackson in block 5. Sanborn, 1906, sheet 58S: the Wellington Hotel extends eastward from Wabash to the alley. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown",
+        "flinn_chicago_1893_city",
+        "robinson_chicago_1886_van_buren",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
-      "guide_pages": "",
+      "guide_pages": "58 and 62",
       "e": 1026.605,
       "n": -926.637,
       "pts": [
@@ -28104,7 +28391,7 @@
       ],
       "stories": 6,
       "height_m": 23.38,
-      "style": "mansard",
+      "style": "brick",
       "profile": "hotel"
     },
     {
@@ -28702,13 +28989,17 @@
     },
     {
       "id": "downtown_1893_front_2_7_n_0_1",
-      "label": "28 Jackson",
-      "note": "Atlas section 9, block 8. Western end of the Jackson frontage beside the Wabash corner. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "28 Jackson · Wabash return",
+      "note": "Atlas section 9, block 8. The mapped 28 belongs to the corner parcel. The listings identify its Wabash face. A physician advertised office hours at 240 Wabash, southeast corner of Jackson, with telephone Main 2457 (149306–07). Thomas Whitfield & Co. also used Main 2457 at 240 Wabash (62178). Robinson’s 1886 map marks the Pierce Block on the Wabash frontage beside the armory in block 8. Sanborn, 1906, sheet 60S: the Cable Building then stood between Wabash and the theatre frontage. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "blue_book_1893_downtown_addresses",
+        "chicago_telephone_1892_downtown",
+        "robinson_chicago_1886_van_buren",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 1016.426,
@@ -28741,13 +29032,19 @@
     },
     {
       "id": "downtown_1893_front_2_7_n_1_1",
-      "label": "Jackson Street · block 8, lot 8",
-      "note": "Atlas section 9, block 8. One-storey premises facing Jackson west of the alley. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "24 Jackson · former armory site",
+      "note": "Atlas section 9, block 8. The atlas marks one storey on lot 8 west of the alley. Continued military use is uncertain. By 1893 the First Infantry armory was listed at Michigan and 16th (8358–59). Flinn describes the earlier move to Jackson and the later location at Michigan and 16th (34219–20, 34184–85). The old First Regiment armory at 24 Jackson had a castellated stone front (p. 185). The 1886–87 directory listed the First Regiment armory at 24 East Jackson (25503). Robinson’s 1886 map labels the First Regiment infantry premises between the Wabash frontage and the alley in block 8. Sanborn, 1906, sheet 60S: the Illinois Theatre then reached the central passage on Jackson. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "blue_book_1893_downtown_addresses",
+        "flinn_chicago_1893_city",
+        "industrial_chicago_1891_rebuilding",
+        "marquis_business_directory_1886_87_downtown",
+        "robinson_chicago_1886_van_buren",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 1030.258,
@@ -28775,18 +29072,21 @@
       ],
       "stories": 1,
       "height_m": 4.73,
-      "style": "brick",
+      "style": "stone",
       "profile": "shop"
     },
     {
       "id": "downtown_1893_front_2_7_s_1_1",
-      "label": "276 Wabash · Van Buren return",
-      "note": "Atlas section 9, block 8. Lot 3, extending toward the New Jerusalem premises. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "Heywood & Morrill · Van Buren return",
+      "note": "Atlas section 9, block 8. The business address belongs to the Wabash end of lot 3 beside New Jerusalem Temple. Heywood & Morrill Rattan Co. used 276 Wabash Avenue (64154–56). Robinson’s 1886 map shows the corner parcel between Wabash and New Jerusalem Temple in block 8. Sanborn, 1906, sheet 60S: the low 276–278 Wabash corner turned east onto Van Buren at 33. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown",
+        "robinson_chicago_1886_van_buren",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 1020.742,
@@ -28814,7 +29114,7 @@
       ],
       "stories": 4,
       "height_m": 15.92,
-      "style": "stone",
+      "style": "brick",
       "profile": "loft"
     },
     {
@@ -29051,15 +29351,17 @@
     },
     {
       "id": "downtown_1893_front_2_8_n_0_1",
-      "label": "28–32 Van Buren",
-      "note": "Atlas section 9, block 9. West of the Athenaeum on the south side of Van Buren. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "Woods Hotel · 30 Van Buren",
+      "note": "Atlas section 9, block 9. Rand McNally places Wood’s Hotel at Van Buren and Wabash. The 28–32 range is west of the Athenaeum. Hill gives Woods Hotel at 30 Van Buren (47189). Sanborn, 1906, sheet 70S: the group west of the Athenaeum includes 28–32 Van Buren. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "hill_1892_chicago_hotels",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
-      "guide_pages": "",
+      "guide_pages": "62",
       "e": 1018.392,
       "n": -1106.377,
       "pts": [
@@ -29083,10 +29385,10 @@
       "faces": [
         2
       ],
-      "stories": 4,
-      "height_m": 15.92,
-      "style": "stone",
-      "profile": "shop"
+      "stories": 6,
+      "height_m": 23.38,
+      "style": "brick",
+      "profile": "hotel"
     },
     {
       "id": "downtown_1893_athenaeum",
@@ -29130,12 +29432,14 @@
     {
       "id": "downtown_1893_front_2_8_n_3_1",
       "label": "14 Van Buren",
-      "note": "Atlas section 9, block 9. Lot 10 east of the alley toward the Chicago Club. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 9, block 9. Three-storey strip east of the alley separating it from the Athenaeum. The 1886–87 directory listed H. C. Hoffman & Co. and Burlington Manufacturing Co. at 14 East Van Buren (120484, 116384). Sanborn, 1906, sheet 70S: 14 lies just east of the 18-foot passage, before the Chicago Club. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "marquis_business_directory_1886_87_downtown",
+        "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
       "e": 1071.059,
@@ -29161,9 +29465,9 @@
       "faces": [
         2
       ],
-      "stories": 5,
-      "height_m": 19.65,
-      "style": "mansard",
+      "stories": 3,
+      "height_m": 12.19,
+      "style": "brick",
       "profile": "shop"
     },
     {

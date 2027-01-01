@@ -24,7 +24,28 @@ assert.deepEqual([...new Set(surveyed.map(r=>r.profile))].sort(),
   ['arcade','hotel','loft','office','produce','shop','works']);
 assert.ok(fronts.every(r=>!r.label.endsWith('commercial frontage')));
 assert.ok(surveyed.every(r=>r.confidence==='conjectural' && r.faces.length && r.note.includes('Atlas section')));
-assert.equal(surveyed.filter(r=>r.source_ids.includes('industrial_chicago_1891_rebuilding')).length,34);
+assert.equal(surveyed.filter(r=>r.source_ids.includes('industrial_chicago_1891_rebuilding')).length,46);
+// Each of the 93 second readings must carry its own sheet reference.
+// A later replacement only belongs in the note, never in the July scene.
+const reviewed=surveyed.filter(r=>r.source_ids.includes('sanborn_1906_chicago_v1s_downtown'));
+assert.equal(reviewed.length,93);
+assert.equal(reviewed.filter(r=>r.source_ids.includes('marquis_business_directory_1886_87_downtown')).length,64);
+for(const r of reviewed) {
+  assert.match(r.note,/Sanborn, 1906, sheet [0-9]+S:/);
+  assert.equal(new Set(r.source_ids).size,r.source_ids.length);
+}
+assert.match(byId('front_0_3_s_3_1').note,/from plans/);
+assert.equal(byId('front_0_6_e_3_0').label,'220 State · Quincy corner');
+assert.ok(!fronts.some(r=>r.label.includes('Fisher Building')));
+assert.equal(byId('front_0_7_w_5_1').stories,1);
+assert.deepEqual(['front_2_5_e_0_0','front_2_5_n_2_1'].map(key=>byId(key).stories),[2,2]);
+for(const label of ['53 Van Buren','63 Michigan · north of McCormick','45 South Water','5 Madison']) {
+  const row=reviewed.find(r=>r.label===label);
+  assert.ok(row.source_ids.some(s=>s.startsWith('robinson_chicago_1886_')),label);
+}
+const fisk=reviewed.filter(r=>r.label.startsWith('D. B. Fisk'));
+assert.equal(fisk.length,5);
+assert.ok(fisk.every(r=>r.stories===5 && r.style==='stone'));
 assert.equal(surveyed.filter(r=>r.label.startsWith('Central House')).length,4);
 assert.match(byId('front_0_6_e_6_0').note,/Grand Hotel and National Hotel/);
 assert.equal(byId('front_1_3_n_2_2'),undefined);
@@ -49,7 +70,7 @@ assert.ok(byId('mandel').source_ids.includes('chicago_telephone_1892_downtown'))
 assert.ok(byId('reeves').source_ids.includes('blue_book_1893_downtown_addresses'));
 assert.deepEqual(byId('leiter').faces,[0,2,3]);
 const telephone='chicago_telephone_1892_downtown', blueBook='blue_book_1893_downtown_addresses';
-assert.equal(fronts.filter(r=>r.source_ids.some(s=>s===telephone||s===blueBook)).length,251);
+assert.equal(fronts.filter(r=>r.source_ids.some(s=>s===telephone||s===blueBook)).length,284);
 for(const [key,floors,feet] of [['loyal',6,85],['standard_oil',5,65]]) {
   const record=byId(key);
   assert.equal(record.confidence,'reconstructed');
@@ -65,6 +86,11 @@ const edge=(row,side)=>{
   const a=row.pts[side],b=row.pts[(side+1)%4];
   return Math.hypot(b[0]-a[0],b[1]-a[1]);
 };
+for(const r of [byId('rose'),byId('front_-1_2_e_1_0')]) {
+  assert.equal(r.stories,7);
+  assert.equal(r.height_m,19.812);
+  assert.ok(Math.abs(edge(r,0)+.22-20.1*.3048)<.1);
+}
 for(const [key,side,width,depth,height,floors,pages] of [
   ['venetian',2,50,110,181,12,'149–150 and 153'],
   ['organ',1,80,125,95,7,'30–31'],
@@ -152,6 +178,12 @@ for(const detail of ['full','light']) {
     const tile=pieces.find(({piece})=>piece===hit.object);
     assert.equal(tile.pick(hit.faceIndex).id,r.id);
     return 2.5-hit.distance;
+  }
+  // Trace both Page Building pediments above the roof and the ledges below.
+  for(const [key,side] of [['front_1_3_n_5_2',2],['front_1_3_e_1_0',1]]) {
+    const h=byId(key).height_m;
+    assert.ok(frontage(key,side,.5,h+1.2)>.2);
+    assert.ok(frontage(key,side,.5,h-.1)>.55);
   }
   if(detail==='full') {
     // Full detail has projecting cases on both cross streets and avenues.
