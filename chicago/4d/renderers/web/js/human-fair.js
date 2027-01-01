@@ -54,6 +54,8 @@ export const TRIM = /(lapels|revers|collar|button|cuffs|waistcoat|neckband|frill
 /** A piece rides on the garment where a ray in from it meets the garment within RIDE_M; a
  * piece rides when RIDE_SHARE of its points do. Carried trims keep RIDE_GAP_M off the cloth. */
 export const RIDE_M = 0.03, RIDE_SHARE = 0.3, RIDE_GAP_M = 0.0018, CARRY_FADE_M = [0.03, 0.07];
+/** T-4729: a carried point deeper than this inside the cloth is tucked under it, not lifted out. */
+export const TUCK_M = 0.004;
 export const FAIR_FILL_ITERS = 40, FAIR_TAUBIN_ITERS = 30, FAIR_EDGE_ITERS = 16, CARRY_EVEN_ITERS = 24, LAY_EVEN_ITERS = 16;
 const UNDER_GAP_M = 0.004, COVER_M = 0.09;
 /** Distance along the cloth from a collar or cuff over which the fairing comes in. */
@@ -351,15 +353,47 @@ export function* fairOuterSteps(root) {
         const pressed = press || onPress[g];
         if (!hit[g] && !pressed) continue;
         const h = newCast(Pr[g * 3] + dir[g * 3] * 0.02, Pr[g * 3 + 1] + dir[g * 3 + 1] * 0.02, Pr[g * 3 + 2] + dir[g * 3 + 2] * 0.02, -dir[g * 3], -dir[g * 3 + 1], -dir[g * 3 + 2], (pressed ? PRESS_REACH_M : RIDE_M) + 0.02);
-        if (Number.isFinite(h)) hgt[g] = 0.02 - h;
+        if (Number.isFinite(h)) hgt[g] = h - 0.02;
       }
       // A lapel (and the silk faced on it) is pressed: it lies on the coat, never standing
       // more than PRESS_MAX_M off it (a lapel's top that stood up over the shoulder read as a lump).
       const cap = (g) => (press || onPress[g] ? PRESS_MAX_M + (onPress[g] && !press ? RIDE_GAP_M : 0) : Infinity);
-      const lay = Float64Array.from(hgt, (h, g) => (Number.isFinite(h) ? Math.min(cap(g), Math.max(RIDE_GAP_M, h)) : NaN));
-      for (let it = 0; it < LAY_EVEN_ITERS; it++) { const T = Float64Array.from(lay); for (let g = 0; g < n; g++) { if (!Number.isFinite(lay[g])) continue; let s2 = 0, c = 0; for (const h of Wr.nb[g]) if (Number.isFinite(lay[h])) { s2 += lay[h]; c++; } if (c) T[g] = Math.min(cap(g), Math.max(RIDE_GAP_M, 0.5 * lay[g] + 0.5 * s2 / c)); } lay.set(T); }
+      // T-4729 (People H22, round 14): the height is h - 0.02. It was read 0.02 - h, so a point
+      // standing off the cloth was pushed out by twice its height (and its own RIDE_GAP_M), and one
+      // inside the cloth stayed in: the 1812 crossbelts stood 7 mm off the coat, their ends 9 mm,
+      // and tore where the coat came through. Read rightly, each point is lifted to RIDE_GAP_M
+      // where it is nearer or inside the cloth, and a pressed point drawn down to its cap; a piece
+      // is otherwise left as it was cut (pressing every trim down to the gap crumpled the belts'
+      // tops under the collar). Each lift (and press) is spread over its neighbours, never below its
+      // own amount, so the piece moves as a strip, not point by point. A point more than TUCK_M
+      // inside is tucked under the cloth (the collar's foot inside the coat's neck): not lifted.
+      // Only the garments marked `fairRidersAsCut` (human-regulars.js: the 1812 regulars' coat) are
+      // read rightly so far: on the others the trims then lie nearer their cloth than they have
+      // been drawn, and in tools/test_human_neckwear_motion.mjs Mary's apron straps, frills and bib,
+      // her collar and Peck's lapels come through what lies over them as they move. Those keep
+      // the old reading (LEGACY below) until each is re-laid and checked on pictures.
+      const rightly = grp.meshes.some((m) => m.geometry.userData.fairRidersAsCut);
       const mv = new Float64Array(n), known = new Uint8Array(n);
-      for (let g = 0; g < n; g++) if (Number.isFinite(hgt[g])) { mv[g] = lay[g] - hgt[g]; known[g] = 1; }
+      if (rightly) {
+        const lift = new Float64Array(n), down = new Float64Array(n);
+        for (let g = 0; g < n; g++) { const h = hgt[g]; if (!Number.isFinite(h)) continue; known[g] = 1; lift[g] = h < -TUCK_M ? 0 : Math.max(0, RIDE_GAP_M - h); down[g] = Math.min(0, cap(g) - h); }
+        for (let it = 0; it < LAY_EVEN_ITERS; it++) {
+          const U = Float64Array.from(lift), D = Float64Array.from(down);
+          for (let g = 0; g < n; g++) {
+            if (!known[g]) continue; let su = 0, sd = 0, c = 0;
+            for (const h of Wr.nb[g]) if (known[h]) { su += lift[h]; sd += down[h]; c++; }
+            if (c) { U[g] = Math.max(lift[g], 0.5 * lift[g] + 0.5 * su / c); D[g] = Math.min(down[g], 0.5 * down[g] + 0.5 * sd / c); }
+          }
+          lift.set(U); down.set(D);
+        }
+        for (let g = 0; g < n; g++) if (known[g]) mv[g] = lift[g] + down[g];
+      } else {
+        // LEGACY: the height read with its sign turned, as before T-4729.
+        const turned = Float64Array.from(hgt, (h) => -h);
+        const lay = Float64Array.from(turned, (h, g) => (Number.isFinite(h) ? Math.min(cap(g), Math.max(RIDE_GAP_M, h)) : NaN));
+        for (let it = 0; it < LAY_EVEN_ITERS; it++) { const T = Float64Array.from(lay); for (let g = 0; g < n; g++) { if (!Number.isFinite(lay[g])) continue; let s2 = 0, c = 0; for (const h of Wr.nb[g]) if (Number.isFinite(lay[h])) { s2 += lay[h]; c++; } if (c) T[g] = Math.min(cap(g), Math.max(RIDE_GAP_M, 0.5 * lay[g] + 0.5 * s2 / c)); } lay.set(T); }
+        for (let g = 0; g < n; g++) if (Number.isFinite(turned[g])) { mv[g] = lay[g] - turned[g]; known[g] = 1; }
+      }
       for (let it = 0; it < LAY_EVEN_ITERS; it++) { const T = Float64Array.from(mv); for (let g = 0; g < n; g++) { if (known[g]) continue; let s2 = 0, c = 0; for (const h of Wr.nb[g]) { s2 += mv[h]; c++; } if (c) T[g] = s2 / c; } mv.set(T); }
       for (let g = 0; g < n; g++) for (let d = 0; d < 3; d++) Pr[g * 3 + d] += mv[g] * dir[g * 3 + d];
       for (let g = 0; g < n; g++) { const c = copyOf[g]; if (c) for (let d = 0; d < 3; d++) Pr[g * 3 + d] = c.sf.now[c.i * 3 + d] + c.off[d]; }

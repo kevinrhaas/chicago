@@ -158,6 +158,24 @@ function rayHits(o, d, tris, P, maxT) {
 
 const failures = [], lines = [];
 const check = (ok, msg) => { if (!ok) failures.push(msg); };
+/** T-4729: the crossbelts' own points move only at each hip's foot (within BELT_END.rise of its lowest
+ * point), upward, the lowest point kept to 4 mm (the box hangs from it; the tip falls between points), and at LOD3 not at all. */
+function beltFeet(lod, m, before, after, report) {
+  const E = R.BELT_END, toWorld = (arr, i) => new THREE.Vector3(arr[i * 3], arr[i * 3 + 1], arr[i * 3 + 2]).applyMatrix4(m.bindMatrix);
+  const n = before.length / 3, low = { '-1': Infinity, 1: Infinity }, lowAfter = { '-1': Infinity, 1: Infinity };
+  const B = [], A = [];
+  for (let i = 0; i < n; i++) { const b = toWorld(before, i), a = toWorld(after, i); B.push(b); A.push(a); const sd = Math.sign(b.x); low[sd] = Math.min(low[sd], b.y); lowAfter[sd] = Math.min(lowAfter[sd], a.y); }
+  let moved = 0;
+  for (let i = 0; i < n; i++) {
+    const d = A[i].distanceTo(B[i]); if (d < 1e-7) continue;
+    moved++;
+    check(lod <= E.upTo, `LOD${lod} crossbelts: a point moved at a level that keeps its cut`);
+    check(B[i].y < low[Math.sign(B[i].x)] + E.rise + 1e-6, `LOD${lod} crossbelts: a point ${(B[i].y - low[Math.sign(B[i].x)]).toFixed(3)} m over the foot moved`);
+    check(A[i].y >= B[i].y - 1e-6 && A[i].y - B[i].y <= E.most + 1e-6, `LOD${lod} crossbelts: a foot point moved ${(A[i].y - B[i].y).toFixed(4)} m (up, ${E.most} at most)`);
+  }
+  for (const sd of ['-1', '1']) check(Math.abs(lowAfter[sd] - low[sd]) < 0.004, `LOD${lod} crossbelts: the foot's lowest point on side ${sd} moved ${(lowAfter[sd] - low[sd]).toFixed(4)} m`);
+  if (lod <= E.upTo) check(moved > 20 && (report?.beltEnds ?? []).length === 2, `LOD${lod} crossbelts: both feet drawn into tongues (${moved} points moved)`);
+}
 let tapeCount = 0;
 for (const lod of [0, 1, 2, 3]) {
   const drawn = await load(ASSET, lod); before(drawn.scene);
@@ -176,6 +194,7 @@ for (const lod of [0, 1, 2, 3]) {
     const s = snap.get(m.name), a = attrs(m), n0 = s.a.position.length / 3;
     for (const k of Object.keys(s.a)) {
       if ((m === tails || m === overalls) && (k === 'position' || k === 'normal')) continue;
+      if (m === belts && k === 'position') { beltFeet(lod, m, s.a.position, a.position.slice(0, s.a.position.length), report); continue; }
       const kept = m === belts ? a[k].slice(0, s.a[k].length) : a[k];
       assert.deepEqual(kept, s.a[k], `LOD${lod} ${m.name}: ${k} kept`);
     }
