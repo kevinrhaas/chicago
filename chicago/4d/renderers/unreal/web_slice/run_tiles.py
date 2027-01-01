@@ -53,6 +53,8 @@ import web_water  # noqa: E402
 import web_basin  # noqa: E402
 import web_relief  # noqa: E402
 import ground_grain  # noqa: E402
+import life_bundle  # noqa: E402
+import life_year  # noqa: E402
 import tile_floors  # noqa: E402
 import tiles_bundle as tb  # noqa: E402
 from run_slice import ENGINE_INI, UPROJECT  # noqa: E402  one viewer project, one set of settings
@@ -75,8 +77,8 @@ def plants_dir(year: str) -> str:
 
 
 def year_dirs(year: str) -> list[str]:
-    """The folders of Content that hold a year: its assets, its level's own actors, and its packed plants."""
-    return [f'Content/WebSlice/{year}', f'Content/__ExternalActors__/WebSlice/{year}', f'Content/__ExternalObjects__/WebSlice/{year}', plants_dir(year)]
+    """The folders of Content that hold a year: its assets, its level's own actors, its packed plants and its packed people."""
+    return [f'Content/WebSlice/{year}', f'Content/__ExternalActors__/WebSlice/{year}', f'Content/__ExternalObjects__/WebSlice/{year}', plants_dir(year), life_year.life_dir(year)]
 
 
 def tree(project: Path, year: str) -> dict[str, tuple[int, int]]:
@@ -208,6 +210,8 @@ SOLID_SINCE = ['structures', 'fort-gates']
 WALKABLE += SOLID_SINCE
 SURFACES = 'surfaces/all'   # the materials every other unit's instances hang from
 PLANTS = 'plants/year'      # the packed ground plants, and the actor that holds their shapes
+LIFE = 'life/'              # the people: their surfaces, each dress, and the actor that holds them (life_year.py)
+TRIES = 8                   # times the editor is started for the people: it stops at random while it imports meshes with bones
 
 
 def wanted_units(m: dict, importer: str, options: dict, surfaces: bool) -> dict[str, str]:
@@ -346,7 +350,7 @@ def check_result(m: dict, plan: dict, res: dict, staging: Path) -> None:
     if res['errors']:
         raise Kept(f"{len(res['errors'])} import errors: " + '; '.join(f"{e['unit']}: {e['error']}" for e in res['errors'][:4]))
     for u in plan['import']:
-        if u in (SURFACES, PLANTS):
+        if u in (SURFACES, PLANTS) or u.startswith(LIFE):
             continue   # made and checked by a run of their own
         got = res['units'].get(u)
         if not got or (not got['packages'] and not (u.startswith('tiles/') and not m['tiles'][u[6:]]['meshes'])):
@@ -506,6 +510,44 @@ def plant(a, m: dict, plan: dict, res: dict, export: Path, staging: Path, job: d
     res['seconds']['plants'] = got['seconds']
 
 
+def people(a, life: dict | None, plan: dict, res: dict, staging: Path, job: dict, job_dir: Path, log: Path) -> None:
+    """The year's people: each changed dress joined and imported, the actor that holds them all, and the packed list."""
+    todo = [u for u in plan['import'] if u.startswith(LIFE)]
+    if not todo:
+        return
+    import join_people
+    t1, out, joined = time.time(), job_dir / 'life.json', job_dir / 'joined'
+    joined.mkdir()
+    dresses = sorted(life['dresses'])
+    rows = [join_people.join(life['folder'] / life['dresses'][d]['file'], joined, join_people.ASSETS) for d in dresses if f'life/dresses/{d}' in todo]
+    (job_dir / 'job6.json').write_text(json.dumps({**job, 'import': todo, 'life': {'folder': str(joined), 'joined': rows, 'dresses': dresses, 'result': str(out)}}, indent=1))
+    said = f'{log.stem}.life-%d.log'
+    for turn in range(1, TRIES + 1):
+        code = commandlet(a, staging, 'import_life.py', job_dir / 'job6.json', log.with_name(said % turn))
+        if out.is_file():
+            break
+        print(f'the editor stopped while it imported the people (exit {code}); see {said % turn}. It goes on after the last finished dress', file=sys.stderr, flush=True)
+    else:
+        raise Kept(f'the people were not finished in {TRIES} tries; see {said % TRIES}')
+    got = json.loads(out.read_text())
+    if got['error']:
+        raise Kept(f"the people could not be imported: {got['error'].strip().splitlines()[-1]}; see {said % turn}")
+    for u in todo:
+        r = got['units'].get(u)
+        if not r or not r['packages'] or not all(package_files(staging, p) for p in r['packages']):
+            raise Kept(f'{u} was not imported')
+        if u.startswith('life/dresses/') and (len(r['levels']) != 3 or not all(v['vertices'] and v['optimize_for_instancing'] for v in r['levels']) or len(r['plays_s']) != 3):
+            raise Kept(f'{u} came in without all its levels and movements: {r}')
+        res['units'][u] = r
+    if life_year.HOLDER in todo:
+        to = f"{life_year.life_dir(job['year'])}/people.bin"
+        (staging / to).unlink(missing_ok=True)
+        (staging / to).parent.mkdir(parents=True, exist_ok=True)
+        (staging / to).write_bytes(life_year.packed(life, life_year.garments_of(life['folder'], life)))
+        res['units'][life_year.HOLDER].update(data=[to], people=len(life['people']))
+    res['seconds']['people'], res['people'] = round(time.time() - t1, 1), {'people': len(life['people']), 'dresses_imported': len(rows), 'editor_starts': turn}
+
+
 def as_it_was(project: Path, staging: Path, units: dict) -> list[str]:
     """A unit that is kept keeps its own files. The steps of a run write some of them again, such as the pictures all surfaces share:
     the same picture in other bytes, which then are not what the ledger says, and build_year_app.py refuses the year (2026-12-28)."""
@@ -529,6 +571,12 @@ def update(a) -> dict:
     if a.surfaces and (lost := slice_rules.broken_promises(m)):
         raise Kept(f"{len(lost)} surface(s) the web draws in its shader would come in plain: {'; '.join(lost[:4])}")
     year = m['scene']['id']
+    life, folder = None, a.life.resolve() if a.life else export
+    if a.life or (export / 'LIFE.json').is_file():
+        try:
+            life = {**life_bundle.verify(folder, year, source), 'folder': folder}
+        except life_bundle.Refused as e:
+            raise Kept(f'the people are not whole: {e}')
     recover(project, year)
     ledger_file = project / f'ChicagoTiles/{year}.json'
     ledger = json.loads(ledger_file.read_text()) if ledger_file.is_file() else None
@@ -539,12 +587,15 @@ def update(a) -> dict:
     fresh = not package_files(project, level)
     if fresh and ledger:
         broken |= set(ledger['units'])
-    plan = tb.difference(wanted_units(m, importer, options, a.surfaces), None if fresh else ledger, broken)
+    wanted = {**wanted_units(m, importer, options, a.surfaces), **(life_year.units(folder, life) if life else {})}
+    plan = tb.difference(wanted, None if fresh else ledger, broken)
     summary = {'year': year, 'payload_digest': m['payload_digest'], 'import': len(plan['import']), 'retire': len(plan['retire']), 'keep': len(plan['keep'])}
     if not plan['import'] and not plan['retire']:
         return {**summary, 'unchanged': True, 'seconds': round(time.time() - t0, 1)}
     if PLANTS in plan['retire'] and not a.drop_plants and not a.plan:
         raise Kept(f"the level has {ledger['units'][PLANTS].get('shapes')} shapes of ground plants and this export has none: pack them (export_tiles.mjs --plants), or say --drop-plants")
+    if not life and any(u.startswith(LIFE) for u in plan['retire']) and not a.drop_life and not a.plan:
+        raise Kept(f"the level has {ledger['units'][life_year.HOLDER].get('people')} people and this run brings none: name their export (--life), or say --drop-life")
     if a.plan:
         return {**summary, 'units': plan['import'][:200], 'retired': plan['retire'][:200]}
 
@@ -600,6 +651,9 @@ def update(a) -> dict:
         plant(a, m, plan, res, export, staging, job, job_dir, log)
         if engine_pipelines(a.engine) != shared:
             raise Kept('ENGINE FILES CHANGED while the plants were imported: tell everyone who shares this engine')
+        people(a, life, plan, res, staging, job, job_dir, log)
+        if engine_pipelines(a.engine) != shared:
+            raise Kept('ENGINE FILES CHANGED while the people were imported: tell everyone who shares this engine')
         far_form(a, m, plan, res, staging, job, job_dir, log)
         back = as_it_was(project, staging, {u: had[u] for u in plan['keep']})
         for f, sha in theirs.items():
@@ -608,11 +662,10 @@ def update(a) -> dict:
         if tree(project, year) != before:
             raise Kept('the project changed while the import ran; run it again')
         units = {u: had[u] for u in plan['keep']}
-        stamps = wanted_units(m, importer, options, a.surfaces)
         for u in plan['import']:
             r = res['units'][u]
             files = [f for name in r.pop('packages') for f in package_files(staging, name)] + r.pop('data', [])
-            units[u] = {'stamp': stamps[u], 'files': {f: tb.sha256(staging / f) for f in files}, **r}
+            units[u] = {'stamp': wanted[u], 'files': {f: tb.sha256(staging / f) for f in files}, **r}
         mine = {f for r in units.values() for f in r['files']}
         level_files = {f: tb.sha256(staging / f) for f in tree(staging, year) if f not in mine and f not in theirs}
         new = {'schema': LEDGER_SCHEMA, 'year': year, 'level': level, 'payload_digest': m['payload_digest'], 'source_commit': m['source']['commit'],
@@ -624,7 +677,7 @@ def update(a) -> dict:
         raise
     shutil.rmtree(staging, ignore_errors=True)
     shapes = finish_shapes(a, project, year, log) if any(u.startswith(('prototypes/', 'masters/', 'tiles/')) for u in plan['import']) else None
-    return {**summary, 'shapes': shapes, 'imported_units': {k: sum(u.startswith(k) for u in plan['import']) for k in ('materials', 'prototypes', 'masters', 'tiles', 'frame', 'surfaces', 'plants')},
+    return {**summary, 'shapes': shapes, 'imported_units': {k: sum(u.startswith(k) for u in plan['import']) for k in ('materials', 'prototypes', 'masters', 'tiles', 'frame', 'surfaces', 'plants', 'life')}, 'people': res.get('people'),
             'dressed': res.get('dressed'), 'floors_turned_up': {k: sum(r['turned'] for u, r in floors.items() if u.startswith(k)) for k in ('masters', 'tiles')},
             'daylight': res.get('daylight'), 'caught_sky': res.get('sky'), 'far': res.get('far'), 'settings_as_ours': (project / 'Config/DefaultEngine.ini').read_text() == ENGINE_INI,
             'not_ours_kept': len(theirs), 'kept_files_put_back': len(back), 'streaming': res.get('streaming'), 'editor_seconds': editor_s, 'phases': res['seconds'],
@@ -641,6 +694,8 @@ def main() -> int:
     p.add_argument('--plan', action='store_true', help='say what would change and stop')
     p.add_argument('--allow-partial', action='store_true')
     p.add_argument('--drop-plants', action='store_true', help='take the ground plants out of a level that has them, when the export has none')
+    p.add_argument('--life', type=Path, help="the people's export (life_export.mjs), when it is not in the same folder as the town's")
+    p.add_argument('--drop-life', action='store_true', help='take the people out of a level that has them')
     p.add_argument('--rollback', action='store_true')
     p.add_argument('--loading-range', type=float, default=1200, help='metres round the visitor kept loaded')
     p.add_argument('--game-mode', help="a class path for the level's game mode, e.g. the native walker's")
