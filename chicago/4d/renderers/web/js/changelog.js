@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 4459, ts: '2027-01-01T08:51:03.922Z', date: 'Jan 1, 2027, 2:51 AM CT', title: 'By gaslight in the 1871 hotels', kind: 'polish',
+    items: [
+      'At dusk, the blue pattern on the china and the grain of the parquet are easier to see in the warm light of the dining rooms.',
+    ] },
   { v: 4458, ts: '2027-01-01T08:39:53.742Z', date: 'Jan 1, 2027, 2:39 AM CT', title: 'Speak to a neighbour', kind: 'feature',
     items: [
       'Choose Speak in Talk. Pause to send your question. English recognition runs locally with an optional 67 MB download.',
