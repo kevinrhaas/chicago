@@ -7,6 +7,7 @@
  * docs/RESEARCH/worlds-fairs/1893/EDGES.md. */
 import * as THREE from 'three';
 import {paintedOnce} from './canvas-release.js';
+import {nearRange} from './reach-1933.js';
 import {collectionPost,ticketHouse} from './street-admissions-1893.js';
 import {EDGES_1893 as EDGES} from './edges-1893-data.js';
 
@@ -14,7 +15,7 @@ const directory='official_directory_columbian_1893', report='higinbotham_1898_fa
   fencePhoto='uchicago_60th_street_fence_1893', gatePhoto='newberry_nby_8739_60th_street_entrance',
   tribune='tribune_stony_island_concessions_1893', morse='morse_stony_island_part2',
   rand='rand_mcnally_handbook_1893';
-const FENCE_H=2.75, PANEL_M=2.4;
+const FENCE_H=2.75, PANEL_M=2.4, NAIL_ROWS=[30,214];
 
 function hash(...v) {
   let s=0; for(const x of v) s=Math.sin(s*12.9898+x*78.233+1.618)*43758.5453;
@@ -146,19 +147,62 @@ function boardTexture() {
       g.fillStyle=`rgba(70,55,38,${.05+.08*hash(i,k)})`;
       g.fillRect(x+hash(k,i,2)*256/boards,0,1,256);
     }
-    if(hash(i,4)<.5) { g.fillStyle='rgba(60,42,28,.5)'; g.beginPath(); g.ellipse(x+12,60+hash(i,5)*140,2.5,4,0,0,7); g.fill(); }
+    if(hash(i,4)<.5) {
+      const y=60+hash(i,5)*140;
+      g.strokeStyle='rgba(70,47,29,.25)';
+      for(let k=1;k<=4;k++) {
+        g.beginPath(); g.ellipse(x+12,y,1.8*k,2.4*k*k,.04,0,2*Math.PI); g.stroke();
+      }
+      g.fillStyle='rgba(60,42,28,.5)'; g.beginPath(); g.ellipse(x+12,y,2.5,4,0,0,7); g.fill();
+    }
+    g.fillStyle='rgba(255,237,192,.3)'; g.fillRect(x+1.5,0,1,256);
     g.fillStyle='rgba(40,30,20,.85)'; g.fillRect(x,0,1.6,256);
   }
   // Weathered, splashed with mud near the ground; nail lines at the rails.
   const fade=g.createLinearGradient(0,256,0,180); fade.addColorStop(0,'rgba(80,62,42,.55)'); fade.addColorStop(1,'rgba(80,62,42,0)');
   g.fillStyle=fade; g.fillRect(0,180,256,76);
   g.fillStyle='rgba(50,38,26,.6)';
-  for(const y of [30,214]) for(let x=6;x<256;x+=256/boards) g.fillRect(x,y,3,3);
+  for(const y of NAIL_ROWS) for(let x=6;x<256;x+=256/boards) {
+    g.fillRect(x,y-1,2,2); g.fillRect(x+18,y-1,2,2);
+  }
   const map=paintedOnce(new THREE.CanvasTexture(cv));
   map.colorSpace=THREE.SRGBColorSpace;
   map.wrapS=map.wrapT=THREE.RepeatWrapping;
   map.anisotropy=4;
   return map;
+}
+
+// T-4870. Reconstructed framing on the grounds side. Each rail has
+// three exposed faces and end grain only where the boards stop.
+function fenceFrame(K,side,step,levels,first,last,light) {
+  const count=levels.length-1;
+  const upright=(x,z)=>K.block(x,side*.103,z-.1,.135,.104,FENCE_H+.25,0x74543c);
+  for(let i=0;i<count;i+=light?2:1) upright(first&&i===0 ? .075 : i*step,levels[i]);
+  if(last) upright(count*step-.075,levels[count]);
+  // One strip across up to eight bays, only while the straight rail
+  // meets every intermediate board's nail line to within 4 mm.
+  for(let i=0;i<count;) {
+    let j=i+1;
+    while(j<count&&j-i<8) {
+      const slope=(levels[j+1]-levels[i])/(j+1-i);
+      let m=i+1;
+      while(m<=j&&Math.abs(levels[m]-levels[i]-slope*(m-i))<=.004) m++;
+      if(m<=j) break;
+      j++;
+    }
+    for(const row of NAIL_ROWS) {
+      const h=(FENCE_H+.12)*(1-row/256)-.12;
+      const edge=(x,z)=>[[0,-.066],[.058,-.066],[.058,.066],[0,.066]]
+        .map(([d,t])=>K.pos(x,d*side,z+h+t));
+      const a=edge(i*step,levels[i]),b=edge(j*step,levels[j]);
+      K.quad(a[0],b[0],b[1],a[1],0x634934);
+      K.quad(a[1],b[1],b[2],a[2],0x886749);
+      K.quad(a[2],b[2],b[3],a[3],0xa58360);
+      if(first&&i===0) K.quad(...a,0x735238);
+      if(last&&j===count) K.quad(...b,0x735238);
+    }
+    i=j;
+  }
 }
 
 // Pick a sign for a stand: the Tribune's 25-cent meals first.
@@ -286,29 +330,29 @@ export async function edges1893(ground,confidence,detail,taken=[]) {
   // --- The fence: a high board fence on posts, as the University of
   // Chicago's photograph of 60th Street shows it before the opening.
   const fenceRecord=record('fair_fence_1893','The fair fence',
-    'The Exposition fenced in Jackson Park and the Midway Plaisance and took its admissions at the gates; the President\'s Report lists the fencing, ticket booths and turnstiles together at $92,934. A photograph of 60th Street before the opening shows a high board fence of plain vertical boards. Its line just inside the streets, its height (2.75 m), post spacing and boarding are estimates. The Union News map marks a pair of entrances on each side of the Illinois Central. The width, posts and side rails of those passages are reconstructed from the walks and the fence.',
+    'The Exposition fenced in Jackson Park and the Midway Plaisance and took its admissions at the gates; the President\'s Report lists the fencing, ticket booths and turnstiles together at $92,934. A photograph of 60th Street before the opening shows a high board fence of plain vertical boards. Its line just inside the streets, its height (2.75 m), post spacing, boarding and the pair of rails inside the fence are estimates. The Union News map marks a pair of entrances on each side of the Illinois Central. The width, posts and side rails of those passages are reconstructed from the walks and the fence.',
     [report,fencePhoto,directory,'union_news_jackson_park_1893']);
   const boards=[],buv=[],posts=kit();
   for(const piece of EDGES.fence) {
-    const P=piece.pts;
+    // The two northern runs face north. The others run east along
+    // the south edge or south along the west edge, with the fair at left.
+    const P=piece.pts,side=piece.run==='n56'||piece.run==='mw_n' ? -1 : 1;
     let run=0;
     for(let i=0;i+1<P.length;i++) {
       const [e0,n0]=P[i],[e1,n1]=P[i+1],L=Math.hypot(e1-e0,n1-n0);
       if(L<.05) continue;
       const k=Math.max(1,Math.round(L/PANEL_M)),ue=(e1-e0)/L,un=(n1-n0)/L;
+      const levels=[ground(e0,n0)];
       for(let j=0;j<k;j++) {
         const a=[e0+ue*L*j/k,n0+un*L*j/k],b=[e0+ue*L*(j+1)/k,n0+un*L*(j+1)/k];
-        const ha=ground(...a),hb=ground(...b),u0=run/PANEL_M,u1=(run+L/k)/PANEL_M;
+        const ha=levels[j],hb=ground(...b),u0=run/PANEL_M,u1=(run+L/k)/PANEL_M;
         const q=[[a,ha-.12,u0,0],[b,hb-.12,u1,0],[b,hb+FENCE_H,u1,1],[a,ha+FENCE_H,u0,1]];
-        for(const m of [0,1,2,2,3,0]) { const [[e,n],y,u,v]=q[m]; boards.push(e,y,-n); buv.push(u,v*FENCE_H/PANEL_M); }
-        if(!light||j%2===0) {
-          // A post on the inside face: two crossed boards, four triangles.
-          posts.frame(a[0],a[1],ha,ue,un);
-          posts.wall(-.08,-.1,.08,-.1,-.1,FENCE_H+.15,0x6e5a44);
-          posts.wall(0,-.02,0,-.18,-.1,FENCE_H+.15,0x66533f);
-        }
+        for(const m of [0,1,2,2,3,0]) { const [[e,n],y,u,v]=q[m]; boards.push(e,y,-n); buv.push(u,v); }
+        levels.push(hb);
         run+=L/k;
       }
+      posts.frame(e0,n0,0,ue,un);
+      fenceFrame(posts,side,L/k,levels,i===0,i===P.length-2,light);
       // Footprints a dozen metres long, a little thicker than the boards.
       for(let s=0;s<L;s+=12) {
         const t=Math.min(L,s+12),ox=-un*.16,oy=ue*.16;
@@ -353,7 +397,10 @@ export async function edges1893(ground,confidence,detail,taken=[]) {
     const m=new THREE.MeshStandardMaterial({color:map?0xffffff:0x9d8a6e,map,roughness:.95,side:THREE.DoubleSide});
     confidence?.patch(m);
     add(g,m,'fence',fenceRecord);
-    add(posts.geometry(),material(confidence),'fence-posts',fenceRecord);
+    // Keep the board silhouettes at all distances. Cull the framing
+    // by strip once a post is narrower than a pixel, in the same draw.
+    const frame=add(posts.geometry(),material(confidence),'fence-posts',fenceRecord);
+    nearRange(frame,light?300:500,{shadow:light?160:280});
   }
 
   // --- The street gates: a row of turnstile lanes under a hipped roof,

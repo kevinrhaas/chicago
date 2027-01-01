@@ -11522,6 +11522,9 @@ step "Seated on a bench in a skirt, no knee comes through the cloth and the hand
 step "Fort Dearborn gate hardware follows the swinging leaves in 1812 and 1835 (T-4766)" node tools/test_fort_gate_hardware.mjs
 step "Near rails retain the recorded dimensions and meet the ties in 1871 and 1904 (T-4767)" node tools/test_rail_profile.mjs
 step "Bench frames and lamps fit both fairs on Full and Light (T-4768)" node tools/test_fair_fittings.mjs
+step "The grain and weathering follow each upright of both Fort Dearborn stockades (T-4868)" node tools/test_stockade_timber.mjs
+step "Pickets meet their rails in 1871 and handrails follow the 1904 rear steps (T-4869)" node tools/test_city_rail_joinery.mjs
+step "Fence rails at the 1893 fair and stair rails at the 1933 footbridge meet their supports (T-4870)" node tools/test_fair_edge_rails.mjs
 
 # T-4719 (the owner, on an iPad, 1933 dev, 2026-12-27: "a second walk surface shows through the paving as
 # we walk", on Leif Eriksen Drive by Chrysler Motors and at the Burlington locomotive). Two flat layers a
