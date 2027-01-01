@@ -16,11 +16,15 @@ You can leave at any stage. Open **Pack** to see unfinished errands first. Expan
 
 In **Talk**, turn on **Enable sound & listen** for audible replies. Choose **Speak**, allow microphone access and wait for **Listening on this device**. Ask one short question in English. Pause to send or press **Finish**. **Cancel** discards the turn. Starting a new turn interrupts playback. Closing Talk or hiding the tab stops capture. The text box and choices work without a microphone.
 
+For a short hands-free exchange, choose **More requests → Keep talking → Start**. If sound is off, use **Enable sound & start**. After each reply wait for **Listening** before asking your next question. Each question uses a fresh microphone session. The mic is off while the other person answers. There is a short pause before it opens again. The resident can lean in and acknowledge a pause as you speak. Reduced motion keeps the pose still.
+
+Press **Stop listening** at any time or say “stop listening” when the mic is open. Silence, switching windows, typing, changing speakers or missing audio also ends the exchange. Five questions end it automatically. The choice applies to this exchange only. Use **Speak** for one question at a time when reading captions. For improvised answers, turn on **Free chat** before starting the exchange.
+
 Try this route in 1835 at the Sauganash with Alexander Fullerton.
 
 1. Ask “Tell me your story” and “Can you help me?”
-2. Ask “May I have the folded paper?” and “Who should I show it to?” Pick another available person.
-3. Ask the witness “What do you make of this folded paper?” Return to Fullerton and say “I brought word back.” The object stays in your Pack.
+2. Ask “May I have the folded paper?” and “Why does that matter?” Fullerton explains what puzzles him about the two ink spots. Ask “Who should I show it to?” Pick another available person.
+3. Ask the witness “What do you make of this folded paper?” Try “Can I see it again?” to repeat their reading. Return to Fullerton and say “I brought word back.” If you chose Orrin Sheldon, try “I heard back from Sheldon.” The object stays in your Pack.
 4. For directions try “Where are the Forks?” or “Where is my next stop?” during a trek. For a job, ask “Would you carry this box for me?” if **Carry goods** is available in **More requests**. Confirm the proposal with the **Yes** button or “Yes, start now.”
 
 The game checks spoken and typed requests against what the speaker can do, the current errand and your Pack, even in **Free chat**. Choose the specific object on screen when a request is ambiguous. Only the game can perform actions. An improvised promise cannot change a mission.
@@ -29,7 +33,7 @@ Use HTTPS or localhost. The game checks for an installed English recognizer that
 
 ## Free chat in the browser
 
-In **Talk**, choose **Free chat** to improvise a conversation. Try “What do you notice by the river?” and then “How does that make you feel?” If sound is off, choose **Enable sound & listen**. Switch **Free chat** off to return to **Ask**. Ordinary choices always use the written dialogue. Very young children keep their short scripted exchanges.
+In **Talk**, choose **Free chat** to improvise a conversation. Try “What do you notice by the river?” and then “How does that make you feel?” If sound is off, choose **Enable sound & listen**. Switch **Free chat** off to return to **Ask**. Ordinary choices always use the written dialogue. A written answer starts a new topic. For short follow-ups like “Why does that matter?”, the browser can use that topic or a clue you have already heard in this visit. Very young children keep their short scripted exchanges.
 
 The browser first checks for an already available English [Prompt API](https://developer.chrome.com/docs/ai/prompt-api) model. Otherwise it offers an optional **502 MB** download. This includes the [Qwen2.5 0.5B Instruct Q4_K_M](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF) weights (Apache 2.0) and the [wllama](https://github.com/ngxson/wllama) 4.1.0 WebAssembly runtime (MIT). The game's HTML and assets still need static hosting. Model files come from Hugging Face and jsDelivr, which see ordinary file requests. The game sends neither a prompt nor a generated reply to an inference service. No separate speech server, secret, cloud API subscription or open Mac is needed.
 
@@ -134,8 +138,11 @@ node tools/test_encounter_requests.mjs
 node tools/test_encounter_mic.mjs
 node tools/test_encounter_asr.mjs
 node tools/test_encounter_spoken_walk.mjs
+node tools/test_encounter_keep_talking.mjs
 ```
 
 For a real download and a second, cached visit in a temporary browser profile, run `node tools/test_encounter_free_walk.mjs --download`. The normal gate exercises the model and speech adapters with isolated test doubles, without fetching weights.
 
 The spoken walk simulates local recognition on desktop and phone layouts. To check actual audio processing in Chromium, run `node tools/test_encounter_voice_walk.mjs --download` on a Mac with Playwright, say and ffmpeg. It downloads both models in a temporary profile, switches offline and feeds synthesized questions through the capture pipeline without opening a physical microphone.
+
+Add `--keep` to the download test for five microphone sessions. The last one ends the exchange by voice. Use `--clue` in place of `--keep` to hear why the object matters, then ask an unrelated open question before the automatic stop. The separate Keep talking walk uses simulated native recognition and actual recordings to check interruption, stale callbacks, natural endings and loss of focus on desktop and phone layouts.

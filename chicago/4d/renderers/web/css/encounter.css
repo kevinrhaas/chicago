@@ -131,7 +131,9 @@ dialog.encounter[open] { display: flex; flex-direction: column; }
 .ec-heard { flex: 1 1 175px; overflow-wrap: anywhere; }
 .ec-mic-tools { display: flex; flex-wrap: wrap; gap: 12px; }
 .ec-mic-tools button { color: var(--ec-brass); font-weight: 650; }
-.ec-mic-tools .ec-get-mic { color: var(--panel-solid); background: var(--ec-brass); padding: 0 10px; border-radius: 7px; }
+.ec-mic-tools :is(.ec-get-mic, .ec-start-talk) { color: var(--panel-solid); background: var(--ec-brass); padding: 0 10px; border-radius: 7px; }
+.ec-mic-tools .ec-stop-talk { padding: 0 9px; border: 1px solid currentColor; border-radius: 7px; }
+.ec-actions .ec-keep { color: var(--ec-brass); }
 .ec-form:has(.ec-live) .ec-mic-label { display: none; }
 @media (max-width: 380px), (min-width: 760px) and (max-width: 850px) {
   .ec-form .ec-mic-label { display: none; }
@@ -151,6 +153,10 @@ dialog.encounter[open] { display: flex; flex-direction: column; }
   .ec-body { padding: 0 16px 2px; }
   .ec-words { font-size: 1.12em; }
   .ec-form { padding: 8px 12px; }
+}
+@media (max-width: 759px) and (orientation: portrait) and (min-height: 501px) and (max-height: 690px) {
+  dialog.encounter:has(.ec-listener:not([hidden])) { max-height: min(71dvh, calc(var(--vh, 100dvh) - 18px)); }
+  .ec-listener:has(.ec-stop-talk) .ec-heard { flex-basis: 134px; }
 }
 @media (max-height: 500px) {
   dialog.encounter { max-height: calc(100dvh - 16px); right: 8px; }

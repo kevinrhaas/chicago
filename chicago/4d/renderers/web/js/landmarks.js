@@ -2011,6 +2011,8 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
   layEdges('ground-edges', soup.edges?.ground, EDGES_RENDER_ORDER, { factor: -3, units: -3, strength: 1 });
   yield;
   layEdges('ground-tread', soup.edges?.tread, TREAD_RENDER_ORDER, TREAD_LOOK);
+  // T-4892: the road end takes the beach's full cover, even on Light where the walks stay plain.
+  layEdges('ground-sand', soup.edges?.sand, TREAD_RENDER_ORDER, { ...TREAD_LOOK, strength: 1 });
   yield;
   let treadOn = soup.edges?.treadOn ?? null;
   const disposeEdges = () => { for (const m of edgeMeshes) m.geometry.dispose(); for (const m of edgeMats) m.dispose(); };

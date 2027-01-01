@@ -170,6 +170,25 @@ assert.match(paneGlsl, /fairShut/, 'the drawn blind has its own branch');
   assert.match(coat, /fair-finish-1893-4:/, 'a new program key for the changed shader');
 }
 
+// ---- the halls take the photographs under their coat -----------------------------------------
+{
+  // Two files meet here: fair-materials-1893.js names the halls' program, fair-photo-1893.js finds
+  // the halls by that name. When the name got a new part (T-4777) the roofs and painted walls of
+  // every hall went flat, and no test saw it. So both run here, in the page's order.
+  const { finishFairSurfaces } = await import(web + 'js/fair-materials-1893.js');
+  const { finishPhotoSurfaces1893 } = await import(web + 'js/fair-photo-1893.js');
+  const hall = new THREE.Mesh(new THREE.BoxGeometry(40, 12, 60).toNonIndexed(), new THREE.MeshStandardMaterial({ vertexColors: true, map: new THREE.Texture() }));
+  hall.geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(hall.geometry.attributes.position.count * 3).fill(0.6), 3));
+  hall.name = 'context:fair:district:test';
+  const admin = new THREE.Mesh(hall.geometry.clone(), new THREE.MeshStandardMaterial({ vertexColors: true }));
+  admin.name = 'context:fair:administration-building-1893';
+  finishFairSurfaces([hall, admin]);
+  const root = new THREE.Group(); root.add(hall, admin);
+  finishPhotoSurfaces1893(root);
+  assert.equal(hall.material.userData.fairPhoto1893, true, `the hall wears the photographs (its program: ${hall.material.customProgramCacheKey()})`);
+  assert.notEqual(admin.material.userData.fairPhoto1893, true, 'the Administration Building keeps its own coat alone');
+}
+
 // ---- close up -------------------------------------------------------------------------------
 {
   // Check the authored Grand geometry. The window bars, rails and stone
