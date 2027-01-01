@@ -1,3 +1,6 @@
+// Serving dishes and their shadows stand on the linen, just above the wood.
+export const LINEN_HEIGHT_M = 0.012;
+
 // The hotel linen is reconstructed. Keep the dishes on a level top, let the sides
 // fall just clear of the apron and gather the surplus length into four lower points.
 // The caller prints the top. Draw 28 strips and four corner triangles in the room's existing trim batch.

@@ -26,6 +26,7 @@
 // only the instances of the rooms in view (cells.mjs) and costOf() counts the draws and the
 // triangles of any set of rooms.
 
+import { LINEN_HEIGHT_M } from './hotel-tablecloth.mjs';
 import { clothOf } from './cloth-patterns.mjs';
 import { Planes } from './planes.mjs';
 import { finishOfRole } from './finish.mjs';
@@ -965,11 +966,10 @@ export const FAMILIES = {
     // the body and its hoops in the same count, so a hoop lies on its staves; 12 at most: a store's
     // stock room holds fourteen barrels, and Crosby's block is within 1,500 triangles of the
     // 150,000 a view indoors may draw (test_interiors_landmark.mjs)
-    // a hotel table's dishes, set among their glasses, keep the kit's count: a dining room lays
-    // hundreds of covers, and the serving profile must stay lighter than a shelf of crockery
-    const seg = p.glasses ? (p.seg ?? 8) : Math.max(p.seg ?? 8, Math.min(12, turned(rr, p.seg ?? 8)));
+    const seg = Math.max(p.seg ?? 8, Math.min(12, turned(rr, p.seg ?? 8)));
     for (const [cx, cz] of at) {
-      B.as('body', () => B.lathe(cx, cz, prof.map(([a, b]) => [a * rr, b * h]), seg));
+      if (prof === PROFILES.compote) tableVessel(B, cx, cz, rr, h, prof);
+      else B.as('body', () => B.lathe(cx, cz, prof.map(([a, b]) => [a * rr, b * h]), seg));
       if (p.hoops) B.as('band', () => { for (const y of p.hoops) { const rh = rr * radiusAt(prof, y) + 0.006; B.lathe(cx, cz, [[rh, y * h - 0.018], [rh, y * h + 0.018]], seg); } });
       if (p.bail) B.as('band', () => B.bar([cx - rr, h, cz], [cx + rr, h, cz], 0.008));
       if (p.lip) B.as('band', () => B.box(cx + rr * 0.6, h * 0.75, cz - 0.02, cx + rr * 1.15, h * 0.9, cz + 0.02));
@@ -977,12 +977,12 @@ export const FAMILIES = {
     }
     // A4: drinking glasses set before and behind the dishes (a hotel table's goblets), the kit's
     // `glasses` of them at GOBLET's size, in the role `glass`
-    if (p.glasses) B.as('glass', () => {
+    if (p.glasses) {
       for (let k = 0; k < p.glasses; k++) {
         const gz = (k % 2 ? -1 : 1) * (d / 2 - GOBLET.r - 0.003), gx = (Math.floor(k / 2) - (Math.ceil(p.glasses / 2) - 1) / 2) * (GOBLET.r * 4);
-        B.lathe(gx, gz, PROFILES.goblet.map(([a, b]) => [a * GOBLET.r, b * GOBLET.h]), 6);
+        tableVessel(B, gx, gz, GOBLET.r, GOBLET.h, PROFILES.goblet);
       }
-    });
+    }
   },
 
   /** A crate (slatted) or a packing case (boarded, battened at the ends). */
@@ -1623,12 +1623,51 @@ export const PROFILES = {
   bottle: [[0, 0], [0.95, 0], [1, 0.6], [0.35, 0.75], [0.3, 1], [0, 1]],
   cup: [[0, 0], [0.85, 0], [1, 1], [0.9, 1], [0, 0.1]],
   basket: [[0, 0], [0.8, 0], [1, 0.8], [1, 1], [0.9, 1], [0, 0.15]],
-  compote: [[0.46, 0], [0.16, 0.12], [0.16, 0.43], [0.97, 0.94], [0.91, 1], [0, 0.49]],
   dish: [[0, 0], [0.7, 0], [1, 0.8], [0.9, 1], [0, 0.4]],
-  goblet: [[0.78, 0], [0.12, 0.4], [0.9, 0.62], [1, 1], [0, 0.6]],   // a trumpet foot, the bowl, and its hollow
+  // Table vessels also give the ring's sides and, for the band up to the next ring,
+  // its role and the tilt of each end's normal in degrees (out 0, up 90, in 180).
+  compote: [
+    [0.46, 0, 8, 'body', 45, 76], [0.13, 0.085, 4, 'body', 12, -8],
+    [0.17, 0.56, 4, 'body', -72, -12], [0.97, 0.986, 12, 'rim', 32, 101],
+    [0.91, 1, 12, 'well', 149, 90], [0, 0.65, 0],
+  ],
+  goblet: [
+    [0.78, 0, 6, 'glass', 39, 3], [0.12, 0.4, 3, 'glass', -67, -10],
+    [0.84, 0.62, 4, 'glass', -10, 0], [1, 1, 6, 'glass', 174, 90], [0, 0.65, 0],
+  ],
   umbrella: [[0, 0], [1, 0], [0.92, 1], [0.85, 1], [0, 0.05]],
   globe: [[0, 0], [0.5, 0], [0.12, 0.1], [0.1, 0.35], [0.6, 0.4], [1, 0.65], [0.6, 0.92], [0, 1]],
 };
+
+/** Give a serving bowl more sides at the lip than on the narrow stem. Join the
+ *  two rings by advancing whichever side has the earlier midpoint round the circle.
+ *  A tie makes a quad. A ring of zero sides closes the well with an upright normal. */
+function tableVessel(B, cx, cz, r, h, profile) {
+  function ring([radius, y, sides], tilt) {
+    const angle = tilt * Math.PI / 180, out = Math.cos(angle);
+    return Array.from({ length: sides + 1 }, (_, i) => {
+      const t = i === sides ? 0 : i * 2 * Math.PI / sides;
+      const x = Math.sin(t), z = Math.cos(t), u = r * radius * x, v = r * radius * z;
+      return { p: [cx + u, h * y, cz + v], uv: [u, -v], n: [out * x, Math.sin(angle), out * z] };
+    });
+  }
+  for (let k = 0; k + 1 < profile.length; k++) {
+    const [, , m, role, start, end] = profile[k], n = profile[k + 1][2];
+    const a = ring(profile[k], start), b = ring(profile[k + 1], end);
+    B.as(role, () => {
+      for (let i = 0, j = 0; i < m || j < n;) {
+        const order = (2 * i + 1) * n - (2 * j + 1) * m;
+        const face = order < 0 ? [a[i], a[i + 1], b[j]]
+          : order > 0 ? [a[i], b[j + 1], b[j]] : [a[i], a[i + 1], b[j + 1], b[j]];
+        const pts = face.map(q => q.p), uv = face.map(q => q.uv), normals = face.map(q => q.n);
+        if (order === 0) B.quad(...pts, uv, normals);
+        else B.tri(...pts, uv, normals);
+        if (order <= 0) i++;
+        if (order >= 0) j++;
+      }
+    });
+  }
+}
 /** The radius share of a profile at height share y. */
 function radiusAt(prof, y) {
   for (let k = 0; k + 1 < prof.length; k++) {
@@ -2043,6 +2082,12 @@ export function instancesOf(plan, kit, flights = []) {
     const h = spec.scale === 'xz' || flat ? nh : (thing.height_m > 0 ? thing.height_m : nh);
     if (!flat && layer !== 'furniture') { const board = onShelf(thing, h); if (board !== null) y = floor + board; }
     if (thing.place === 'cover') { const top = onBed(thing); if (top !== null) y = floor + top; }
+    // The authored tables name their raised service <table id>_dishes. The dressing
+    // names its host directly and sets the service at the bare top, below the cloth.
+    const host = hotel && m.id === 'hotel_dishes' && r.kind === 'hotel_dining'
+      && slotById.get(thing.on ?? (thing.id?.endsWith('_dishes') ? thing.id.slice(0, -7) : null));
+    const served = host?.piece === 'dining_table' && host.room === thing.room;
+    if (served) y = (host.floor_m ?? floorOf(r)) + host.height_m + LINEN_HEIGHT_M;
     const sx = w / nw, sy = nh > 0 ? h / nh : 1, sz = d / nd;
     const a = (thing.facing_deg ?? 0) * Math.PI / 180, n = [Math.cos(a), Math.sin(a)], u = [n[1], -n[0]];
     // columns: model x -> u, y -> up, z -> n (the front faces n), scaled; then the place
@@ -2059,7 +2104,21 @@ export function instancesOf(plan, kit, flights = []) {
     }
     // T-4075: what stands on the floor leaves a soft dark patch under it (CONTACT), so it sits on
     // the boards rather than floating over them; what hangs on a wall or stands on a shelf, none
-    if (!flat && !patch && y === floor && !(thing.base_m > 0) && !(thing.mount_m > 0) && w > 0 && d > 0) {
+    if (served) {
+      // The two compotes and two glasses of vessel(), transformed with their own
+      // instance. Fade each patch by 1.6 foot radii, leaving the linen between clear.
+      // All four share the existing mask and disappear with the serving piece.
+      const foot = (x, z, radius) => {
+        const span = 3.2 * radius;
+        contacts.push({ room: rooms.get(thing.room), owner: list.length, shape: CONTACT_SHAPE.solid,
+          matrix: [M[0] * span, 0, M[2] * span, 0, 0, 1, 0, 0, M[8] * span, 0, M[10] * span, 0,
+            M[12] + M[0] * x + M[8] * z, y + LIFT.step, M[14] + M[2] * x + M[10] * z, 1] });
+      };
+      for (const side of [-1, 1]) {
+        foot(side * nw / 4, 0, Math.min(nw / 2, nd) * 0.42 * PROFILES.compote[0][0]);
+        foot(0, side * (nd / 2 - GOBLET.r - 0.003), GOBLET.r * PROFILES.goblet[0][0]);
+      }
+    } else if (!flat && !patch && y === floor && !(thing.base_m > 0) && !(thing.mount_m > 0) && w > 0 && d > 0) {
       const gw = w + 2 * CONTACT.grow_m, gd = d + 2 * CONTACT.grow_m;
       const shape = spec.family === 'chair' ? CONTACT_SHAPE.chair
         : spec.family === 'table' && !spec.params?.round && !['trestle', 'pedestal'].includes(spec.params?.legs)

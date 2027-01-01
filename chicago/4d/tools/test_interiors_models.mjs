@@ -322,6 +322,66 @@ test('hotel reading room books sit on exposed boards and dining crockery uses th
   assert.ok(built.get('hotel_dishes').triangles < built.get('crockery').triangles);
 });
 
+test('each serving foot meets its own shadow on the linen at either hotel table size', () => {
+  const table = { id: 'meal', room: 'd', piece: 'dining_table', footprint: [1.8, 1.1], at: [5, 2], height_m: 0.75 };
+  const service = { room: 'd', piece: 'crockery', footprint: [0.5, 0.25], at: [5, 2.42], height_m: 0.2 };
+  const raised = { ...service, id: 'meal_dishes', footprint: [0.4, 0.22], height_m: 0.16, at: [4.58, 2], floor_m: 6.762, facing_deg: 90 };
+  const shelf = { ...raised, id: 'oyster_ware', at: [0, 3], floor_m: 7.02 };
+  for (const authored of [false, true]) {
+    const { instances, contact } = M.instancesOf({
+      year: 1871, levels: [{ floor_m: 6 }],
+      rooms: [{ id: 'l', kind: 'hotel_lobby', level: 0 }, { id: 'd', kind: 'hotel_dining', level: 0 }],
+      slots: [{ ...table, facing_deg: authored ? 90 : 0 }, shelf, ...(authored ? [raised] : [])],
+      fittings: authored ? [] : [{ ...service, on: 'meal', layer: 'small', place: 'on', base_m: 0.75 }],
+    }, mk);
+    // The shelf keeps its ordinary patch and the table its four-legged mask.
+    assert.deepEqual([...contact.owner], [0, 1, 2, 2, 2, 2]);
+    const m = instances.matrix.subarray(32);
+    assert.ok(Math.abs(m[13] - 6.762) < 1e-5);
+    const feet = [2, 3, 4, 5].map(i => contact.matrix.subarray(16 * i, 16 * (i + 1)));
+    const seen = new Set();
+    for (const { position: p } of built.get('hotel_dishes').parts) for (let j = 0; j < p.length; j += 3) {
+      if (p[j + 1] !== 0) continue;
+      const x = m[12] + m[0] * p[j] + m[8] * p[j + 2], z = m[14] + m[2] * p[j] + m[10] * p[j + 2];
+      const foot = feet.find(f => Math.hypot(x - f[12], z - f[14]) < 0.06);
+      assert.ok(foot && foot[13] > m[13] && foot[13] - m[13] < 0.002);
+      const u = (x - foot[12]) / Math.hypot(foot[0], foot[8]), v = (z - foot[14]) / Math.hypot(foot[2], foot[10]);
+      assert.ok(Math.abs(3.2 * Math.hypot(u, v) - 1) < 0.001, 'shadow follows the actual foot rim');
+      seen.add(foot);
+    }
+    assert.equal(seen.size, 4);
+  }
+});
+
+test('the serving bowls have round rims and smooth wells with no gaps at a change of ring size', () => {
+  const m = M.buildModel(mk, 'hotel_dishes', { finish: true });
+  assert.equal(m.parts.length, 1, 'glazed dishes and goblets share one draw');
+  assert.ok(m.triangles <= 208, 'the Sherman lays the service on every table');
+  const [p] = m.parts, [w, h] = m.size;
+  assert.deepEqual(p.position, built.get(m.id).parts[0].position);
+  const points = [], rim = new Set(), wells = new Set();
+  for (let i = 0; i < p.position.length; i += 3) {
+    const [x, y, z] = p.position.subarray(i, i + 3);
+    points.push([x, y, z].join(','));
+    if (Math.abs(y - h) < 1e-6) rim.add(points.at(-1));
+    if (Math.abs(Math.abs(x) - w / 4) < 1e-6 && z === 0) {
+      wells.add(Math.sign(x));
+      assert.ok(p.normal[i + 1] > 0.999, 'the hollow ends level at the axis');
+    }
+  }
+  assert.ok(rim.size >= 24, 'at least twelve sides on each lip');
+  assert.equal(wells.size, 2);
+
+  // Each edge above the cloth has a neighbour that traverses it in reverse.
+  const edges = new Set();
+  for (let i = 0; i < p.index.length; i++) {
+    const a = p.index[i], b = p.index[i % 3 === 2 ? i - 2 : i + 1];
+    if (p.position[a * 3 + 1] === 0 && p.position[b * 3 + 1] === 0) continue;
+    if (!edges.delete(points[b] + '/' + points[a])) edges.add(points[a] + '/' + points[b]);
+  }
+  assert.equal(edges.size, 0, 'the stem, bowl and lip close');
+});
+
 test('every model is checked against a period reference recorded with it', () => {
   for (const [id, spec] of Object.entries(mk.models)) {
     const ref = mk.references[spec.reference];

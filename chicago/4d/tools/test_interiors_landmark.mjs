@@ -11,7 +11,7 @@ import { cellOf, reach, standAt, STEP_M } from '../interiors/lib/walk.mjs';
 import { PATTERN, REPEAT_M } from '../interiors/lib/crosby-patterns.mjs';
 import { drawHotelPublicDecor } from '../interiors/lib/hotel-public-decor.mjs';
 import { FINISH } from '../interiors/lib/finish.mjs';
-import { HOTEL_PATTERN } from '../interiors/lib/hotel-patterns.mjs';
+import { HOTEL_PATTERN, TREMONT_PATTERN } from '../interiors/lib/hotel-patterns.mjs';
 import { CONTACT, CONTACT_SHAPE } from '../interiors/lib/models.mjs';
 import { BUDGET } from '../interiors/lib/assemble.mjs';
 import * as door from '../interiors/lib/door.mjs';
@@ -499,6 +499,40 @@ test('each diner has a plate centred on the linen print and a glass to the right
   }
 });
 
+test('the Tremont serves six tapered half shells clear of the lemon and within the china rim', () => {
+  for (const facing of [0, 90]) {
+    const faces = servedTable(facing, 1, true);
+    const centre = (f, k) => f.pts.reduce((s, p) => s + p[k], 0) / f.pts.length;
+    const plates = faces.filter(f => f.pattern === TREMONT_PATTERN.china);
+    const seafood = faces.filter(f => f.pattern === TREMONT_PATTERN.shellfish);
+    assert.ok(seafood.length > 0);
+    let portions = 0;
+    for (const p of plates) {
+      const x = centre(p, 0), z = centre(p, 2);
+      const range = ([a, , b]) => Math.hypot(a - x, b - z);
+      const food = seafood.filter(f => range(f.pts[0]) < 0.15);
+      if (range(p.pts[0]) < 0.14) {
+        assert.equal(food.length, 0);
+        continue;
+      }
+      portions++;
+      const oysters = food.filter(f => f.uv.every(([u]) => u < 0.5 * REPEAT_M));
+      assert.equal(oysters.length, 6);
+      assert.equal(food.length, 7);
+      const lemon = food.find(f => f.uv.every(([u, v]) => Math.min(u, v) > 0.5 * REPEAT_M));
+      assert.ok(lemon.pts.every(q => range(q) < 0.029));
+      for (const shell of oysters) {
+        assert.equal(shell.finish, FINISH.glazed);
+        assert.ok(shell.pts.every(q => q[1] > p.pts[0][1] && range(q) > 0.03 && range(q) < 0.145));
+        const span = (a, b) => Math.hypot(...shell.pts[a].map((v, j) => v - shell.pts[b][j]));
+        assert.ok(span(1, 5) > span(7, 11), 'the end toward the lemon is narrower');
+        assert.ok(range(shell.pts[3]) > range(shell.pts[9]), 'hinge points toward the lemon');
+      }
+    }
+    assert.equal(seafood.length, 7 * portions);
+  }
+});
+
 // The street fronts face east on State and Clark, west on Dearborn. Bay offsets
 // run from the south on E, from the north on W, each in its own block's frame
 // (the Palmer entrance pavilion projects beyond the main block).
@@ -553,8 +587,9 @@ for (const [name, face] of [['Palmer', 'E'], ['Sherman', 'E'], ['Tremont', 'W']]
     assert.deepEqual(furniture.missing, []);
     const plaster = x.batches.find(b => b.userData.interior.material === 'lime_plaster').geometry.attributes.color.array;
     assert.ok(plaster.includes(199) && plaster.every(v => v > 1), 'ceiling trim uses full-range colour bytes');
-    const pixels = checkPatterns(x, HOTEL_PATTERN);
-    for (const [finish, layer] of Object.entries(HOTEL_PATTERN)) {
+    const prints = name === 'Tremont' ? TREMONT_PATTERN : HOTEL_PATTERN;
+    const pixels = checkPatterns(x, prints);
+    for (const [finish, layer] of Object.entries(prints)) {
       if (layer === HOTEL_PATTERN.plain) continue;
       const rgba = pixels(layer);
       assert.ok(rgba.some((v, i) => v !== rgba[i % 4]), `${finish} is a flat colour`);
