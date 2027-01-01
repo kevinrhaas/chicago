@@ -16,6 +16,9 @@ export const HAIR_QUALITY = Object.freeze({
 
 const finite = (n, fallback = 0) => Number.isFinite(n) ? n : fallback;
 const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+// T-4874: a sharp change can push at the acceleration cap for up to
+// one 30 Hz frame. Keep the unused part in world velocity units.
+const MAX_ACCEL = 12, MAX_KICK = MAX_ACCEL / 30;
 
 /** T-4303 (People H17): a budget change blends a near layer's density rather than switching it.
  * A layer's projected size is its cards' radius over the camera distance (radians). Larger on
@@ -91,6 +94,7 @@ export class HairDynamics {
     this.spring = new HairSpring({ frequency: tied ? 7 : 3.5 });
     this.time = 0; this.enabled = true; this.disposed = false; this.initialized = false;
     this.previousX = this.previousZ = this.previousHeading = this.velocityX = this.velocityZ = 0;
+    this.kickX = this.kickZ = 0;
   }
   /** At once, unblended: a layer nobody sees (hidden, indoors, disposed) or a standalone scene's. */
   enable(on) {
@@ -123,7 +127,7 @@ export class HairDynamics {
   }
   takePoseFrom(previous) {
     if (!previous || previous.disposed || this.disposed) return;
-    for (const key of ['time','initialized','previousX','previousZ','previousHeading','velocityX','velocityZ']) this[key] = previous[key];
+    for (const key of ['time','initialized','previousX','previousZ','previousHeading','velocityX','velocityZ','kickX','kickZ']) this[key] = previous[key];
     for (const key of ['x','z','vx','vz']) this.spring[key] = previous.spring[key];
     // A new level of the same body continues the old one's blend: no density swap at a LOD change.
     if (previous.visible) {
@@ -144,18 +148,33 @@ export class HairDynamics {
     const z = finite(world?.[14], finite(actor.root?.position?.z));
     const heading = world && Math.hypot(world[8], world[10]) > 1e-8 ? Math.atan2(world[8], world[10])
       : finite(actor.root?.rotation?.y, finite(actor.heading) * Math.PI / 180);
-    let ax = 0, az = 0, turn = 0;
+    let ax = 0, az = 0, turn = 0, push = dt;
     const dx = x - this.previousX, dz = z - this.previousZ;
     if (this.initialized && dt > 0 && Math.hypot(dx, dz) < 1 && dt < .2) {
       const vx = dx / dt, vz = dz / dt;
-      ax = clamp((vx - this.velocityX) / dt, -12, 12);
-      az = clamp((vz - this.velocityZ) / dt, -12, 12);
+      const dvx = vx - this.velocityX + this.kickX, dvz = vz - this.velocityZ + this.kickZ;
+      const speedSq = dvx * dvx + dvz * dvz;
+      const startOrStop = (vx === 0 && vz === 0) || (this.velocityX === 0 && this.velocityZ === 0);
+      if (speedSq > (MAX_ACCEL * dt) ** 2 || (startOrStop && speedSq > 0)
+          || (speedSq > 0 && (this.kickX || this.kickZ))) {
+        // Bound the impulse, not the number of frames it lasts. Opposing
+        // changes cancel before we spend it. Leave steady drag on real speed.
+        const speed = Math.sqrt(speedSq);
+        ax = MAX_ACCEL * dvx / speed; az = MAX_ACCEL * dvz / speed;
+        const duration = Math.min(speed, MAX_KICK) / MAX_ACCEL;
+        push = Math.min(dt, duration);
+        this.kickX = ax * (duration - push); this.kickZ = az * (duration - push);
+      } else {
+        ax = dvx / dt; az = dvz / dt;
+        this.kickX = this.kickZ = 0;
+      }
       turn = clamp(Math.atan2(Math.sin(heading - this.previousHeading), Math.cos(heading - this.previousHeading)) / dt, -4, 4);
       this.velocityX = vx; this.velocityZ = vz;
     } else {
       // A teleport, the first frame or a long pause: no velocity enters the airflow. The tip
       // keeps its offset and settles from it (T-4303), rather than snapping to rest in a frame.
       this.velocityX = this.velocityZ = 0; this.spring.vx = this.spring.vz = 0;
+      this.kickX = this.kickZ = 0;
     }
     this.previousX = x; this.previousZ = z; this.previousHeading = heading; this.initialized = true;
     this.time = (this.time + dt) % 4096;
@@ -167,12 +186,15 @@ export class HairDynamics {
     // when acceleration alone would leave them hanging exactly as at rest.
     // Keep pinned styles sheltered and apply gusts only to the ambient wind.
     const drag = this.tied ? 0 : .0017;
-    const xForce = finite(windX) * .0012 * gust - this.velocityX * drag - ax * .0002;
-    const zForce = finite(windZ) * .0012 * gust - this.velocityZ * drag - az * .0002;
+    const xForce = finite(windX) * .0012 * gust - this.velocityX * drag;
+    const zForce = finite(windZ) * .0012 * gust - this.velocityZ * drag;
     const side = xForce * c - zForce * s - turn * .00035;
     const back = xForce * s + zForce * c;
     this.spring.limit = quality.motion_m * (this.tied ? .25 : 1);
-    this.spring.advance(dt, side, back); this.write();
+    this.spring.advance(push, side - (ax * c - az * s) * .0002, back - (ax * s + az * c) * .0002);
+    // The kick can end partway through a long frame.
+    if (push < dt) this.spring.advance(dt - push, side, back);
+    this.write();
   }
   dispose() {
     if (this.disposed) return;
