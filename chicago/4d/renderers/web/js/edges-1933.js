@@ -856,6 +856,49 @@ export async function edges1933(ground,confidence,detail) {
       B.bar([t,hw+.2,z],[t,-hw-.2,Math.min(z+2.6,deckY-.8)],.07,steel);
     }
   });
+  // T-4870. Reconstructed steel pipework. Keep the old handrail's endpoints and
+  // pitch. Space the posts in whole treads so every shoe bears on a step,
+  // including the last one when the flight length changes with the ground.
+  function stairRail(S,y,steps,run,r) {
+    const len=steps*run, pitch=(steps*r-.05)/len;
+    const height=x=>deckY+.95-x*pitch;
+    const sides=light?6:12, scale=Math.hypot(1,pitch);
+    const ring=Array.from({length:sides},(_,i)=>{
+      const a=i*2*Math.PI/sides;
+      return [Math.cos(a),Math.sin(a)];
+    });
+    // A sloping cut at fixed x needs a taller ellipse for a round pipe.
+    function pipe(a,b,diameter,drop,tint) {
+      const end=x=>ring.map(([u,v])=>S.at(x,y+u*diameter/2,height(x)-drop+v*diameter/2*scale));
+      const A=end(a),B=end(b);
+      for(let i=0;i<sides;i++) {
+        const j=(i+1)%sides;
+        S.quad(A[i],A[j],B[j],B[i],tint);
+        if(i>0&&j) {
+          S.tri(A[0],A[j],A[i],tint);
+          S.tri(B[0],B[i],B[j],tint);
+        }
+      }
+    }
+    const grip=0x646764, socket=0x494e4d;
+    pipe(0,len,.056,0,grip);
+    pipe(.5*run,len-.5*run,.036,.49,steel);
+    const bays=Math.ceil((steps-1)/6);
+    for(let b=0;b<=bays;b++) {
+      const i=Math.round(b*(steps-1)/bays),x=(i+.5)*run,z=deckY-(i+1)*r;
+      const post=ring.map(([u,v])=>S.at(x+.025*u,y+.025*v,z+.1));
+      const head=ring.map(([u,v])=>S.at(x+.025*u,y+.025*v,height(x+.025*u)));
+      for(let k=0;k<sides;k++) {
+        const j=(k+1)%sides;
+        S.quad(post[k],post[j],head[j],head[k],steel);
+      }
+      S.block(x,y,z-.03,.142,.13,.18,socket,.63);
+      if(!light) {
+        S.block(x,y,z+.085,.158,.144,.023,steel);
+        pipe(x-.058,x+.058,.078,0,socket);
+      }
+    }
+  }
   // A straight flight from the deck down to the ground, as walkable treads.
   function stair(e,n,dir,width,label) {
     const rise=deckY-ground(e,n), steps=Math.ceil(rise/.18), r=rise/steps, run=.28;
@@ -871,7 +914,7 @@ export async function edges1933(ground,confidence,detail) {
     const len=steps*run;
     for(const s of [-1,1]) {
       S.bar([0,s*width/2,deckY-.3],[len,s*width/2,deckY-rise-.1],.22,steel);
-      S.bar([0,s*width/2,deckY+.95],[len,s*width/2,deckY-rise+1.0],.05,steel);
+      stairRail(S,s*width/2,steps,run,r);
       S.block(len*.5,s*width/2,deckY-rise,.22,.22,rise*.5,steel);
     }
     for(let t=0;t<=len;t+=3) avoid.push([e+ue*t,n+un*t,width/2+1.6]);
@@ -908,7 +951,7 @@ export async function edges1933(ground,confidence,detail) {
   slabMesh.castShadow=slabMesh.receiveShadow=true;
   textures.push(texture(slabMesh,'pbr/walk/portland_cement_walk',0xb9b2a6));
   const bridgeRecord=record(deckId,'18th Street footbridge',
-    'The Koss panorama labels the 18th Street bridge over the Illinois Central: a light lattice span on open cross-braced bents, with pale stairs down to the low platform south of it. The guide says the suburban trains stopped beside bridges thrown across the tracks to every entrance. The bents stand in the gaps of the reconstructed track layout; spans, height, stairs and finish are estimates.',[koss,guide]);
+    'The Koss panorama labels the 18th Street bridge over the Illinois Central: a light lattice span on open cross-braced bents, with pale stairs down to the low platform south of it. The guide says the suburban trains stopped beside bridges thrown across the tracks to every entrance. The bents stand in the gaps of the reconstructed track layout; spans, height, stairs, pipe railings and finish are estimates.',[koss,guide]);
   pieces.push({mesh:bridgeMesh,record:bridgeRecord},{mesh:slabMesh,record:bridgeRecord});
   for(const g of stairs) {
     const m=new THREE.Mesh(g,bridgeMesh.material);

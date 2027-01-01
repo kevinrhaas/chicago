@@ -1802,24 +1802,58 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
         const paint = facade === 'frame' ? [tint[0], tint[1], tint[2]] : FRAME_PAINT[(hash(String(r.id)) >>> 3) % FRAME_PAINT.length];
         const color = paint.map(v => v * .98);
         const a0 = -.8, a1 = w + .8, g0 = cx - GATE_W_M / 2, g1 = cx + GATE_W_M / 2;
+        // T-4869. Keep the front edge of the rail-and-pale assembly. The pales used to
+        // float 9 cm behind the rails, which in turn hid their faces from the street.
+        const face = o + .07, seat = face - .022, half = PALE_W_M / 2;
+        const b = buf('parts'), [u0, v0, u1, v1] = cellUv('boards');
+        const shadow = color.map(v => v * .68);
+        const timber = (x0, x1, lo, hi, back, front, tone, faces) => {
+          box('boards', x0, x1, lo, hi, back, front, tone, faces);
+          if (!lite) b.poly([P(x0, lo, back), P(x1, lo, back), P(x1, hi, back), P(x0, hi, back)],
+            [[u0, v1], [u1, v1], [u1, v0], [u0, v0]], neg(OUT), tone, null, b.near);
+        };
+        const pale = a => {
+          // One plank's width of grain, standing on end. The saw cuts meet at
+          // the original height. Keep the same outline at every distance.
+          const v = v0 + (v1 - v0) * jitterOf(a, r.e) * .94, dv = (v1 - v0) * .06;
+          const h = FENCE_H_M, shoulder = h - .065;
+          const profile = [[a - half, .08], [a + half, .08], [a + half, shoulder], [a, h], [a - half, shoulder]];
+          const uv = profile.map(([x, y]) => [u0 + (u1 - u0) * (h - y) / h, v + dv * (x - a + half) / PALE_W_M]);
+          const at = depth => profile.map(([x, y]) => P(x, y, depth));
+          const front = at(face);
+          b.poly(front, uv, OUT, color);
+          if (lite) return;
+          // Only the nearest cells pay for the edges and the yard side.
+          const back = at(seat);
+          b.poly(back, uv, neg(OUT), shadow, null, b.near);
+          for (let i = 1; i <= 4; i++) {
+            const j = (i + 1) % 5, dx = profile[j][0] - profile[i][0], dy = profile[j][1] - profile[i][1];
+            const len = Math.hypot(dx, dy), normal = [RIGHT[0] * dy / len, -dx / len, RIGHT[2] * dy / len];
+            b.poly([front[i], front[j], back[j], back[i]],
+              [uv[i], uv[j], [uv[j][0], v + dv / 2], [uv[i][0], v + dv / 2]], normal, color, null, b.near);
+          }
+        };
         for (let a = a0; a <= a1 + 1e-6; a += POST_PITCH_M) {
           // The two jambs below replace any post in the opening (T-4480).
           if (a + .06 > g0 - .07 && a - .06 < g1 + .07) continue;
-          box('boards', a - .06, a + .06, 0, FENCE_H_M + .15, o - .06, o + .06, color, 'ftlr');
+          timber(a - .06, a + .06, 0, FENCE_H_M + .15, o - .06, o + .06, color, 'ftlr');
         }
-        for (const a of [g0, g1]) box('boards', a - .07, a + .07, 0, FENCE_H_M + .2, o - .07, o + .07, color, 'ftlr');
+        for (const a of [g0, g1]) timber(a - .07, a + .07, 0, FENCE_H_M + .2, o - .07, o + .07, color, 'ftlr');
         for (const [r0, r1] of [[a0, g0 - .07], [g1 + .07, a1]]) {
           if (r1 - r0 < .2) continue;
-          for (const y of [.25, FENCE_H_M - .2]) box('boards', r0, r1, y, y + .08, o + .04, o + .07, color, 'ft');
+          for (const y of [.25, FENCE_H_M - .2]) timber(r0, r1, y, y + .08, seat - .03, seat + .003, shadow, 'ft');
           for (let a = r0 + PALE_PITCH_M / 2; a < r1 - PALE_W_M / 2; a += PALE_PITCH_M) {
-            box('boards', a - PALE_W_M / 2, a + PALE_W_M / 2, .08, FENCE_H_M, o - .07, o - .05, color, 'ft');
+            pale(a);
           }
         }
         // The 1835 house gate: one paled leaf, hung on the left post, shut.
         const toEnu = ([X, Y, Z]) => ({ e: X, n: -Z, y: Y });
         const ja = toEnu(P(g0, 0, o)), jb = toEnu(P(g1, 0, o)), into = P(cx, 0, 0);
+        // The rail and stile are narrow stock. Keep their mip footprints
+        // inside the boards cell when looking along the gate.
+        const gateUv = [u0 + .02, v0 + .02, u1 - .02, v1 - .02];
         for (const bx of gateBoxes({ kind: 'gate', leaves: 1, leaf_stock: 'picket', swing_deg: 0 }, ja, jb, FENCE_H_M, [into[0], -into[2]])) {
-          orientedBox(buf('parts'), bx, cellUv('boards'), color);
+          orientedBox(b, bx, gateUv, color);
         }
         census.gates++;
         if (o - stepFoot > .2) {

@@ -60,7 +60,7 @@ import { filterGlessnerRoof } from './glessner-roof-filter.js';
 import { tintGlessnerGranite } from './glessner-stone.js';
 import {tintKeithStone} from './keith-stone.js';
 import { tintTinRoof1871 } from './tin-roofs-1871.js';
-import { loadWallRelief } from './wall-relief.js';
+import { loadWallRelief, stockadeCoordinates } from './wall-relief.js';
 import { loadMasonrySurfaces, masonryMeshes, masonrySubstrate } from './masonry-surfaces.js';
 import { loadCampSurfaces } from './camp-surfaces.js';
 import { applyBrickBond, brickBondFromSearch } from './brick-bond.js';
@@ -961,6 +961,7 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
         if (grain !== null) {
           const count = prepared.geo.getAttribute('position').count;
           const values = new Float32Array(count).fill(grain);
+          if (grain < 0) stockadeCoordinates(prepared.geo, record.sidecar, bodyRole, values);
           if (bodyRole === 'deck') {
             // Split logs lie across the span. Only their horizontal faces
             // need the quarter turn. The sides already run along the grain.

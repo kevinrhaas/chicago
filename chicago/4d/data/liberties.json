@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1995,
+  "count": 1996,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -115307,6 +115307,42 @@
       "work_refs": [
         "T-4844",
         "T-4866"
+      ]
+    },
+    {
+      "id": "L-fences-and-rails-4868",
+      "title": "Timber fences and stair rails at walking height",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-01",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Give individual timbers in the early stockades and garden fences their own grain and weathering at the soil line. Fit the 1871 front pickets against their rails. Support the boards around the 1893 fair, shape the wooden handrails on Prairie Avenue back steps in 1904 and set the 1933 footbridge rails on posts at the treads."
+        },
+        {
+          "label": "Evidence",
+          "text": "The positions and dimensions follow the existing enclosures and steps. See the garden layouts in L-other work-gardens-1812, the fort dimensions in “the six standing stockade metrics from historical L47”, the gates in “Blinds and picket gates” and the rear steps in “The 1904 back and side yards: back doors, terraces, walks, gangways, drying yards and kitchen gardens”. The 60th Street photograph in “The fair fence, its street gates, the stands outside and the windmills” shows vertical boarding. The Koss panorama in “The 18th Street footbridge over the tracks” locates the bridge and stairs."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The cuts and staining on individual timbers, pointed picket heads, board supports and nail positions, sloping post caps, rail profiles, pipe sizes and fittings are estimates. Their sizes follow the available space within each fence or flight of steps. The fair views do not resolve these joints."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare dated close photographs or construction drawings of the fences, rear steps and footbridge with the joints and finishes shown here."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-01."
+        }
+      ],
+      "work_refs": [
+        "T-4868",
+        "T-4869",
+        "T-4870"
       ]
     },
     {

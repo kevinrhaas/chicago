@@ -615,15 +615,36 @@ function buildStoop(buf, f, d, sillY, groundAt, k, light, stoneBuf = { buf, tone
   }
   if (p.rail) {
     const ps = 0.045; const hRail = 0.86; const r = 0.03;
+    const under = new THREE.Color(PAINT.rail).multiplyScalar(.6);
     for (const side of [-1, 1]) {
       const w = side * (hw - ps);
       const lastTop = p.treads.at(-1)?.top ?? top;
       const sFoot = p.run - TREAD_M * 0.5;
-      // newels at the landing's corner and at the foot of the flight, rails along both runs
-      frameBox(buf, f, depth - 0.1 - ps, depth - 0.1 + ps, w - ps, w + ps, below, top + hRail + 0.06, PAINT.rail, k);
-      frameBox(buf, f, sFoot - ps, sFoot + ps, w - ps, w + ps, footY - 0.05, lastTop + hRail + 0.08, PAINT.rail, k);
-      frameSlope(buf, f, depth - 0.1, top + hRail, sFoot, lastTop + hRail, w - r, w + r, 0.05, PAINT.rail, k);
-      frameSlope(buf, f, 0.02, top + hRail, depth - 0.1, top + hRail, w - r, w + r, 0.05, PAINT.rail, k);
+      // T-4869. A newel's foot sits on the boards, clear of the stringer and the
+      // skirt. Its splayed cap stays inside the existing 12 cm rail barrier.
+      const newel = (s, seat, head) => {
+        frameBox(buf, f, s - ps, s + ps, w - ps, w + ps, seat, light ? head : head - .028, PAINT.rail, k);
+        if (light) return;
+        frameBox(buf, f, s - .055, s + .055, w - .055, w + .055, seat, seat + .13, under, k);
+        const square = (a, y) => [f.at(s - a, w - a, y), f.at(s + a, w - a, y),
+          f.at(s + a, w + a, y), f.at(s - a, w + a, y)];
+        buf.hexa([...square(.06, head - .035), ...square(.036, head)], PAINT.riser, k, { bottom: true });
+      };
+      // Support the wall end even where the edge of a landing runs past a corner.
+      frameBox(buf, f, .005, .076, w - ps, w + ps, top, top + hRail + .015, PAINT.rail, k);
+      newel(depth - .1, top, top + hRail + .06);
+      newel(sFoot, lastTop, lastTop + hRail + .08);
+      // The handrail's bevel follows the pitch of the flight. The darker
+      // square strip underneath seats the balusters at the same height.
+      const handrail = (a, ya, b, yb) => {
+        if (light) return frameSlope(buf, f, a, ya, b, yb, w - r, w + r, .05, PAINT.rail, k);
+        frameSlope(buf, f, a, ya - .019, b, yb - .019, w - r, w + r, .031, under, k);
+        const run = (width, drop) => [f.at(a, w - width, ya - drop), f.at(b, w - width, yb - drop),
+          f.at(b, w + width, yb - drop), f.at(a, w + width, ya - drop)];
+        buf.hexa([...run(.041, .024), ...run(.026, 0)], PAINT.riser, k, { bottom: true });
+      };
+      handrail(depth - .1, top + hRail, sFoot, lastTop + hRail);
+      handrail(.02, top + hRail, depth - .1, top + hRail);
       if (!light) {
         // balusters: square sticks a hand apart, from the deck or tread to the rail
         const bs = 0.016;

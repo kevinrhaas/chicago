@@ -55217,3 +55217,12 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **How to resolve:** Compare the linen, china and wood under a period burner in a furnished room, with and without daylight.
 **Ticket:** T-4866.
 **Recorded:** 2027-01-01.
+
+### L-fences-and-rails-4868 — Timber fences and stair rails at walking height
+
+**Decision:** Give individual timbers in the early stockades and garden fences their own grain and weathering at the soil line. Fit the 1871 front pickets against their rails. Support the boards around the 1893 fair, shape the wooden handrails on Prairie Avenue back steps in 1904 and set the 1933 footbridge rails on posts at the treads.
+**Evidence:** The positions and dimensions follow the existing enclosures and steps. See the garden layouts in L-t3477-gardens-1812, the fort dimensions in L-second-fort-palisade-fabric-metrics-2388, the gates in L-1871-residential-runs-4480 and the rear steps in L-prairie-back-yards-3488. The 60th Street photograph in L-1893-fair-edges shows vertical boarding. The Koss panorama in L-1933-18th-street-footbridge-4399 locates the bridge and stairs.
+**What is reconstructed:** The cuts and staining on individual timbers, pointed picket heads, board supports and nail positions, sloping post caps, rail profiles, pipe sizes and fittings are estimates. Their sizes follow the available space within each fence or flight of steps. The fair views do not resolve these joints.
+**How to resolve:** Compare dated close photographs or construction drawings of the fences, rear steps and footbridge with the joints and finishes shown here.
+**Ticket:** T-4868, T-4869, T-4870.
+**Recorded:** 2027-01-01.

@@ -210,6 +210,81 @@ export async function loadSubstrate(base, dir, lowSpec) {
   };
 }
 
+// T-4868. The metric relief supplies all three map coordinates itself. On
+// quarter-turned stock reuse the ordinary UV pair for distances in metres
+// to either edge of an upright facet. Leave tips, decks and field rails alone.
+// Work on the normalized batch copy, never on the GLB. The two triangles of
+// each flat face span its full width even after the web export reorders them.
+// The signed grain byte has hundredths from -1.28 to 1.27. Reserve the
+// next step below bare upright wood for these faces only. Decode it to
+// the same -1 before shading. This keeps real UVs on other materials inert.
+const PICKET_GRAIN = -1.01;
+export function stockadeCoordinates(geo, sidecar, role, grains) {
+  if (role !== 'log' || sidecar?.archetype !== 'palisade'
+      || sidecar.attributes?.wall_kind?.value !== 'picket_stockade'
+      || !['1812', '1835'].includes(String(sidecar.scene))) return;
+  const p = geo.getAttribute('position'), n = geo.getAttribute('normal');
+  const uv = geo.getAttribute('uv');
+  const index = geo.getIndex().array;
+  for (let i = 0; i < index.length; i += 3) {
+    const a = index[i], b = index[i + 1], c = index[i + 2];
+    if (Math.abs(n.getY(a)) > 0.01) continue;
+    const tx = -n.getZ(a), tz = n.getX(a);
+    const x = tx * p.getX(a) + tz * p.getZ(a);
+    const y = tx * p.getX(b) + tz * p.getZ(b);
+    const z = tx * p.getX(c) + tz * p.getZ(c);
+    const lo = Math.min(x, y, z), hi = Math.max(x, y, z);
+    if (hi - lo < 0.015 || hi - lo > 0.32) continue;
+    grains[a] = grains[b] = grains[c] = PICKET_GRAIN;
+    uv.setXY(a, x - lo, hi - x);
+    uv.setXY(b, y - lo, hi - y);
+    uv.setXY(c, z - lo, hi - z);
+  }
+}
+
+// Reconstructed weathering on the standing pickets. A different cut from
+// the already loaded hewn-log sheet per facet, stable in the local frame.
+// Keep the existing unsplashed batch shared with the wharf and bridge deck.
+const PICKET_VERTEX = /* glsl */`
+    vPicket = vec4(0.0);
+    if (chiWallGrainV < ${PICKET_GRAIN + 0.005}) {
+      chiWallGrainV = -1.0;
+      vec2 centre = chiWallLocal.xz - chiWallT.xz * (uv.x - uv.y) * 0.5;
+      float cut = sin(dot(centre, vec2(13.74, 9.42)));
+      chiWallUv += vec2(0.47, 0.31) * cut;
+      vPicket = vec4(uv, chiWallLocal.y, cut);
+    }
+`;
+
+const PICKET_FINISH = /* glsl */`
+  if (vPicket.x + vPicket.y > 0.0) {
+    float rangeM = length(vViewPosition);
+    float grain = clamp(boardGrain - 1.0, -0.35, 0.35);
+    float stain = 1.0 - smoothstep(0.03, 0.48 + vPicket.w * 0.12 - grain * 0.52, vPicket.z);
+    float foot = 1.0 - smoothstep(0.0, 0.12, vPicket.z);
+    diffuseColor.rgb *= mix(vec3(1.0), vec3(0.50, 0.39, 0.30), stain) * (1.0 - 0.39 * foot);
+    if (rangeM < 14.0) {
+      float nearWood = 1.0 - smoothstep(5.0, 14.0, rangeM);
+      float edge = min(vPicket.x, vPicket.y);
+      float turn = 1.0 - smoothstep(0.0, 0.010 + 0.007 * grain, edge);
+      vec3 across = cross(normal, viewMatrix[1].xyz);
+      normal = normalize(normal + across * sign(vPicket.x - vPicket.y) * 0.43 * nearWood * turn);
+      // A short drying check follows the existing grain. Fade its fine
+      // cut away first, leaving the broader wear legible down the run.
+      float split = 0.0;
+      if (rangeM < 5.0 && vPicket.w > -0.15) {
+        float along = abs(vPicket.z - (0.38 + 1.42 * vPicket.w));
+        float depth = 1.0 - smoothstep(0.0, 0.46, along);
+        float offset = vPicket.x - (vPicket.x + vPicket.y) * (0.33 + 0.37 * vPicket.w);
+        float d = abs(offset + grain * 0.009 - 0.011 * along);
+        split = depth * (1.0 - smoothstep(0.0, 0.002 + 0.004 * depth, d))
+          * (1.0 - smoothstep(2.0, 5.0, rangeM));
+      }
+      diffuseColor.rgb *= 1.0 + nearWood * (0.25 * turn + 0.79 * grain - 0.70 * split);
+    }
+  }
+`;
+
 /**
  * The vertex and fragment edits. Written once, as a constant string, so every
  * bound material compiles the same source and shares one program.
@@ -224,7 +299,7 @@ function patch(material, set, splash) {
     // Roughness and grain arrive packed with confidence and the piece tone in
     // one four-byte attribute (T-2574, compact-attributes.js).
     shader.vertexShader = SCALARS_GLSL.declare('uniform float chiWallTileM;\n'
-      + (splash ? 'varying float vWallElevation;\n' : '')
+      + (splash ? 'varying float vWallElevation;\n' : 'varying vec4 vPicket;\n')
       + 'varying float vChiWallRough;\nvarying float vChiWallGrain;\n'
       + shader.vertexShader.replace(
         '#include <project_vertex>',
@@ -242,6 +317,7 @@ function patch(material, set, splash) {
     // A negative grain is a STANDING timber (T-2123): the grain runs up it.
     float chiWallGrainV = ${SCALARS_GLSL.grain};
     if ( chiWallGrainV < 0.0 ) chiWallUv = chiWallUv.yx;
+    ${splash ? '' : PICKET_VERTEX}
     vNormalMapUv = chiWallUv;
     vRoughnessMapUv = chiWallUv;
     vAoMapUv = chiWallUv;
@@ -250,7 +326,7 @@ function patch(material, set, splash) {
   }`,
       ));
     shader.fragmentShader = 'uniform float chiWallMeanRough;\n'
-      + (splash ? 'varying float vWallElevation;\n' : '')
+      + (splash ? 'varying float vWallElevation;\n' : 'varying vec4 vPicket;\n')
       + 'varying float vChiWallRough;\nvarying float vChiWallGrain;\n'
       + shader.fragmentShader
         .replace('#include <color_fragment>', `#include <color_fragment>
@@ -266,6 +342,7 @@ function patch(material, set, splash) {
     diffuseColor.rgb *= mix(vec3(1.0), vec3(0.59, 0.49, 0.39), damp)
       * (1.0 - 0.35 * foot) * (1.0 - salt * damp * (1.0 - vChiWallGrain));
   }` : ''}`)
+        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>' + (splash ? '' : PICKET_FINISH))
         .replace('#include <roughnessmap_fragment>', `float roughnessFactor = vChiWallRough
     * clamp( texture2D( roughnessMap, vRoughnessMapUv ).g / chiWallMeanRough, 0.0, 1.6 );`);
   };

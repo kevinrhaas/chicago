@@ -6430,6 +6430,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_city_rail_joinery.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_city_traffic_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6795,6 +6799,10 @@
       "wrote_ignored": []
     },
     "tools/test_fair_districts.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fair_edge_rails.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -9395,6 +9403,10 @@
       "wrote_ignored": []
     },
     "tools/test_stock_yards_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_stockade_timber.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
