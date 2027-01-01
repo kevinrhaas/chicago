@@ -59,7 +59,9 @@ import { skinLightUniforms, SKIN_LIGHT_DECLARE, SKIN_CURVATURE, diffusedLight, P
  * skin-light.js SURFACE). */
 export const SKIN = Object.freeze({ pores: 1, lines: 1, mottle: 1, scatter: 1, oil: .06, fuzz: .05, roughness: .55, lip_tone: .6, environment: 2.1 });
 export const HAIR = Object.freeze({ primary: .5, secondary: .45, shift: .12, roughness_floor: .82 });
-export const EYES = Object.freeze({ roughness: .16, sclera_value: .78, cornea_roughness: .14, cornea_sky: 1.4, cornea_radius_m: .0078, corner_shade: .22, like_sky: 1.8, sclera_sky: 1.2, photo_cornea_roughness: .14, photo_sclera_roughness: .3, photo_sky: 2.1, photo_corner_shade: .12, photo_white_min: .2, photo_white_max: .52,
+// T-4846: broaden the white's reflection where the globe and the steeper
+// cornea catch the same light. Keep a single sharp catchlight on the cornea.
+export const EYES = Object.freeze({ roughness: .37, unsplit_roughness: .16, sclera_value: .78, cornea_roughness: .14, cornea_sky: 1.4, cornea_radius_m: .0078, corner_shade: .22, like_sky: 1.8, sclera_sky: 1.2, photo_cornea_roughness: .14, photo_sclera_roughness: .3, photo_sky: 2.1, photo_corner_shade: .12, photo_white_min: .2, photo_white_max: .52,
   // T-4298: the lids' shade on the eye, fixed to the head (see EYE_LIDS_VERTEX).
   lid_upper: .3, lid_lower: -.36, lid_upper_shade: .62, lid_lower_shade: .22, lid_soft: .34, cornea_globe: .65,
   // T-4298, second round: the lids' lines fitted to each face (fitLidShade), arched to the corners, and the tear line.
@@ -1101,7 +1103,12 @@ const EYE_LIDS = `
     reflectedLight.indirectSpecular *= mix( occ, 1.0, 0.45 );
     // The tear line: the film of tears stands in a meniscus along the lower lid's margin and
     // mirrors the sky as a thin bright line. Its light is the sky's the eye already receives.
-    float tear = chiEyeTear.x * smoothstep( lower, lower + 0.4 * chiEyeTear.y, up ) * ( 1.0 - smoothstep( lower + 0.4 * chiEyeTear.y, lower + chiEyeTear.y, up ) );
+    // T-4846: keep the fitted crest still as the film narrows below two
+    // pixels. Spread it over the pixel footprint and conserve its area.
+    float film = up - lower - 0.4 * chiEyeTear.y;
+    float band = max( chiEyeTear.y, 2.0 * fwidth( film ) );
+    float tear = chiEyeTear.x * ( chiEyeTear.y / band ) * smoothstep( -0.4 * band, 0.0, film )
+      * ( 1.0 - smoothstep( 0.0, 0.6 * band, film ) );
     reflectedLight.indirectSpecular += tear * ( reflectedLight.indirectDiffuse + 0.5 * reflectedLight.directDiffuse ) / max( diffuseColor.rgb, vec3( 0.04 ) );
   }`;
 
@@ -1175,7 +1182,8 @@ const EYE_HEMI_SKY = `
 
 function patchEyes(material, mesh, root) {
   const cornea = /__(iris|pupil)$/.test(material.name);
-  material.roughness = Math.min(material.roughness, cornea ? EYES.cornea_roughness : EYES.roughness);
+  const roughness = cornea ? EYES.cornea_roughness : material.name === 'eyes' ? EYES.unsplit_roughness : EYES.roughness;
+  material.roughness = Math.min(material.roughness, roughness);
   // A wet cornea mirrors the bright sky over the dark iris: the catchlight of every portrait.
   material.envMapIntensity = material.userData?.chiPhotoOwned ? EYES.photo_sky : cornea ? EYES.cornea_sky : EYES.sclera_sky;
   if (material.userData?.chiPhotoOwned) material.roughness = cornea ? EYES.photo_cornea_roughness : EYES.photo_sclera_roughness;
@@ -1621,6 +1629,61 @@ function offsetEyeBind(meshes, bone, local) {
     s.boneInverses[i] = correction.clone().multiply(s.boneInverses[i]);
   }
 }
+function fitScleraSphere(p, R, side, origin) {
+  const v = new THREE.Vector3();
+  // Solve |q-c|²=r² about the old pivot. Centimetres keep the normal equations
+  // well conditioned for quantised meshes whose positions are not in metres.
+  const A = Array.from({ length: 4 }, () => new Float64Array(5)), pts = [];
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i).applyMatrix4(R);
+    if (Math.sign(v.x) !== side) continue;
+    const q = v.clone().sub(origin).multiplyScalar(100), row = [2*q.x, 2*q.y, 2*q.z, 1], b = q.lengthSq();
+    pts.push(q);
+    for (let j = 0; j < 4; j++) { for (let k = 0; k < 4; k++) A[j][k] += row[j]*row[k]; A[j][4] += row[j]*b; }
+  }
+  if (pts.length < 12) return null;
+  for (let j = 0; j < 4; j++) {
+    let best = j;
+    for (let k = j+1; k < 4; k++) if (Math.abs(A[k][j]) > Math.abs(A[best][j])) best = k;
+    [A[j], A[best]] = [A[best], A[j]];
+    if (Math.abs(A[j][j]) < 1e-10) return null;
+    const d = A[j][j]; for (let k = j; k < 5; k++) A[j][k] /= d;
+    for (let l = 0; l < 4; l++) if (l !== j) { const w = A[l][j]; for (let k = j; k < 5; k++) A[l][k] -= w*A[j][k]; }
+  }
+  const c = new THREE.Vector3(A[0][4], A[1][4], A[2][4]);
+  const radius = Math.sqrt(A[3][4] + c.lengthSq()) / 100;
+  if (!(radius > .006 && radius < .02) || pts.some(q => Math.abs(q.distanceTo(c)/100 - radius) > .0003)) return null;
+  return { radius, delta: c.multiplyScalar(.01) };
+}
+
+// T-4846: the open rim of each white has no faces on its iris side. The
+// exported mesh normals tilt there (up to ten degrees), kinking the tear
+// reflection and pulling lid shade onto the iris. Use the same sphere as
+// the gaze pivot, writing only normals on the shared source before cloning.
+const smoothedWhites = new WeakSet();
+function smoothSclera(mesh, root) {
+  const g = mesh.geometry, p = g.attributes.position, n = g.attributes.normal;
+  if (!mesh.skeleton || !p || !n || p.count !== n.count || smoothedWhites.has(g)) return;
+  const R = restMatrix(mesh, root), back = new THREE.Matrix3().setFromMatrix4(R).transpose();
+  const v = new THREE.Vector3();
+  for (const side of [-1, 1]) {
+    const index = mesh.skeleton.bones.findIndex(b => b.name === (side > 0 ? 'eye_l' : 'eye_r'));
+    if (index < 0) continue;
+    const origin = boneRest(mesh, root, index);
+    const sphere = fitScleraSphere(p, R, side, origin);
+    if (!sphere) continue;
+    const centre = origin.add(sphere.delta);
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i).applyMatrix4(R);
+      if (Math.sign(v.x) !== side) continue;
+      v.sub(centre).applyMatrix3(back).normalize();
+      n.setXYZ(i, v.x, v.y, v.z);
+    }
+    smoothedWhites.add(g);
+  }
+  if (smoothedWhites.has(g)) n.needsUpdate = true;
+}
+
 export function fitEyePivots(root) {
   if (eyePivots.has(root) || root.userData.chiEyePivotsFitted) return 0;
   eyePivots.add(root);
@@ -1638,32 +1701,10 @@ export function fitEyePivots(root) {
     const bone = root.getObjectByName(name);
     if (!bone?.isBone || !bone.parent) continue;
     const B = rootInv.clone().multiply(bone.matrixWorld), origin = new THREE.Vector3().setFromMatrixPosition(B);
-    // Solve |q-c|²=r² about the old pivot. Centimetres keep the normal equations
-    // well conditioned for quantised meshes whose positions are not in metres.
-    const A = Array.from({ length: 4 }, () => new Float64Array(5)), pts = [];
-    for (let i = 0; i < p.count; i++) {
-      v.fromBufferAttribute(p, i).applyMatrix4(R);
-      if (Math.sign(v.x) !== side) continue;
-      const q = v.clone().sub(origin).multiplyScalar(100), row = [2*q.x, 2*q.y, 2*q.z, 1], b = q.lengthSq();
-      pts.push(q);
-      for (let j = 0; j < 4; j++) { for (let k = 0; k < 4; k++) A[j][k] += row[j]*row[k]; A[j][4] += row[j]*b; }
-    }
-    if (pts.length < 12) continue;
-    let valid = true;
-    for (let j = 0; j < 4; j++) {
-      let best = j;
-      for (let k = j+1; k < 4; k++) if (Math.abs(A[k][j]) > Math.abs(A[best][j])) best = k;
-      [A[j], A[best]] = [A[best], A[j]];
-      if (Math.abs(A[j][j]) < 1e-10) { valid = false; break; }
-      const d = A[j][j]; for (let k = j; k < 5; k++) A[j][k] /= d;
-      for (let l = 0; l < 4; l++) if (l !== j) { const w = A[l][j]; for (let k = j; k < 5; k++) A[l][k] -= w*A[j][k]; }
-    }
-    if (!valid) continue;
-    const c = new THREE.Vector3(A[0][4], A[1][4], A[2][4]);
-    const radius = Math.sqrt(A[3][4] + c.lengthSq()) / 100;
-    if (!(radius > .006 && radius < .02) || pts.some(q => Math.abs(q.distanceTo(c)/100 - radius) > .0003)) continue;
+    const sphere = fitScleraSphere(p, R, side, origin);
+    if (!sphere) continue;
+    const { radius, delta } = sphere;
     globes[name] = radius;   // T-4298: the fitted lids keep outside it (shapeBlink)
-    const delta = c.multiplyScalar(.01);
     if (ip) {
       const box = new THREE.Box3();
       for (let i = 0; i < ip.count; i++) { v.fromBufferAttribute(ip, i).applyMatrix4(irisRest); if (Math.sign(v.x) === side) box.expandByPoint(v); }
@@ -2117,6 +2158,7 @@ export function readyFigureSource(root) {
       // building a figure never writes to a geometry other figures share.
       if (surface === 'skin') skinCurvature(mesh.geometry, restMatrix(mesh, root));
       if (surface === 'skin' && mesh.isSkinnedMesh) shapeBlink(mesh, root);
+      else if (m.name === 'eyes__sclera' && mesh.isSkinnedMesh) smoothSclera(mesh, root);
       else if (surface === 'eyes' && /__(iris|pupil)$/.test(m.name)) domeCornea(mesh, root);
     }
   });
