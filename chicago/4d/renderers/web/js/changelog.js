@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4474, ts: '2027-01-01T22:12:49.646Z', date: 'Jan 1, 2027, 4:12 PM CT', title: '1812 soldiers\' crossbelts lie flat and end naturally', kind: 'fix',
+    items: [
+      'The white crossbelts lie close on the coat, clean over the shoulder instead of ragged.',
+      'Each belt end tapers to a tongue at the waist and back, not a square cut.',
+    ] },
   { v: 4473, ts: '2027-01-01T21:38:24.519Z', date: 'Jan 1, 2027, 3:38 PM CT', title: 'Along the 1871 railroad and wharves', kind: 'fix',
     items: [
       'Railings reach the last viaduct posts.',
