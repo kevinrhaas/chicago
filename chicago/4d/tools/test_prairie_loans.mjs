@@ -56,8 +56,8 @@ export async function loadPrairie() {
     const terrain = {surfaceHeight:field.sample, walkHeight:field.sample,
       isWater:(e,n) => !field.contains(e,n) || field.sample(e,n)<=field.meta.water_surface_m};
     const buildings = await createBuildings({registry, terrain, confidence:createConfidenceView()});
-    assert.equal(buildings.roll.indexed, 139);
-    assert.equal(buildings.roll.standing, 139, buildings.roll.missing.join(', '));
+    assert.equal(buildings.roll.indexed, 151);
+    assert.equal(buildings.roll.standing, 151, buildings.roll.missing.join(', '));
     assert.deepEqual(buildings.problems.filter(x => x.includes('GLB is phase')), []);
     const footprints = footprintsFrom(registry);
     const doors = await read('humans/doors_1904');
@@ -144,8 +144,8 @@ async function test() {
   const {scene, registry, buildings} = loaded;
   const index = await read('sidecars/'+sceneId+'/index');
   const {models} = await read('traces/fairgrounds/1893/prairie-models');
-  assert.equal(models.length, 135);
-  assert.equal(index.context_models.length, 135);
+  assert.equal(models.length, 147);
+  assert.equal(index.context_models.length, 147);
   assert.equal(index.structures.length, 4);
   assert.deepEqual(new Set(scene.structure_ids), new Set(index.structures.map(s => s.id)));
   assert.equal(scene.target_date, '1893-07-01');
@@ -217,10 +217,26 @@ async function test() {
     assert.ok(hit.record===record,id+' resolved to another record');
     // Exercise triangle picking on a directly named plan and an
     // address-only plan whose rendered ID differs from the fallback.
-    if (id==='house_1609_prairie' || id==='house_1608_prairie') {
+    if (id==='house_1609_prairie' || id==='house_1608_prairie' ||
+        id==='dexter_house_1721_prairie_frame_house' || id==='pullman_glasshouse_1800_calumet_pavilion') {
+      // The garden model's bounds include a long drive. Target the dome
+      // itself, above the glasshouse, rather than a patch of lawn.
+      if (id==='pullman_glasshouse_1800_calumet_pavilion') {
+        const target=new THREE.Vector3(4.5,0,4.17).applyMatrix4(buildings.matrixOf(id));
+        camera.position.copy(target);
+        camera.position.y+=70;
+        camera.lookAt(target);
+        camera.updateMatrixWorld();
+      }
       assert.equal(buildings.pickAtRaycast({x:0,y:0},camera)?.id,id);
     }
   }
+  const stable = 'pullman_house_1729_prairie_ranges';
+  const record = registry.get(stable).sidecar;
+  const rings = [record.footprint,...record.footprint.additional_polygons];
+  assert.equal(rings.length,3);
+  assert.deepEqual(loaded.footprints.filter(f=>f.id===stable).map(f=>f.pts),
+    rings.map(r=>r.polygon.map(footprintToWorld(record.placement))));
   const {prairie_houses:houses} = await read('context/'+sceneId);
   assert.equal(houses.length,64);
   const placed = placedPrairieModels(registry,buildings.missing);
@@ -255,7 +271,7 @@ async function test() {
   const fallback = await makeDistrict({...loaded,registry:copy},'light',new Set(['house_1608_prairie']));
   checkShells(fallback,houses,[...retained,'marshall_field_house_1905_prairie','house_1609_prairie','prairie_1893_address_1608'],loaded.terrain);
   fallback.dispose();
-  console.log('139 structures picked, 53 duplicate shells suppressed, 11 retained, 3 failure fallbacks restored');
+  console.log('151 structures picked, 53 duplicate shells suppressed, 11 retained, 3 failure fallbacks restored');
 }
 
 if (import.meta.url===pathToFileURL(process.argv[1]).href) await test();
