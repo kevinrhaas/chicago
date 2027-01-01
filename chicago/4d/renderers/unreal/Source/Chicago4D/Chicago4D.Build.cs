@@ -4,7 +4,7 @@ public class Chicago4D : ModuleRules {
 	public Chicago4D(ReadOnlyTargetRules Target) : base(Target) {
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 		PublicDependencyModuleNames.AddRange(new string[] {"Core", "CoreUObject", "Engine", "InputCore"});
-		PrivateDependencyModuleNames.AddRange(new string[] {"ApplicationCore", "Json", "Slate", "SlateCore"});
+		PrivateDependencyModuleNames.AddRange(new string[] {"ApplicationCore", "Json", "RenderCore", "RHI", "Slate", "SlateCore"});
 		// places/build_places.mjs writes these; a build made without them says so in the panel.
 		string Places = Path.GetFullPath(Path.Combine(ModuleDirectory, "../../Content/ChicagoData"));
 		if (Directory.Exists(Places)) {
