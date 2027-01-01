@@ -28,7 +28,7 @@ const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
 const { createWalker } = await import('../renderers/web/js/walker.js');
 const { createIntent } = await import('../renderers/web/js/controls/intent.js');
 const { createCityContext, createContextFloorIndex } = await import('../renderers/web/js/city-context.js');
-const { buildViaducts } = await import('../renderers/web/js/viaduct-1871.js');
+const { buildViaducts, profileAt } = await import('../renderers/web/js/viaduct-1871.js');
 
 const doc = JSON.parse(fs.readFileSync(new URL('../data/context/1871/viaducts_1871.json', import.meta.url), 'utf8'));
 const ROAD = 3.23;
@@ -94,8 +94,25 @@ function walk(from, yawDeg, seconds) {
   return { w, top };
 }
 
-// 1. along the track at the street's height, under the deck, from west of State Street to east of it
 const v = doc.viaducts[0];
+// T-4921: look into each run from just beyond the final post, just above
+// its head. The first visible timber must be a closed end over that post.
+const light = buildViaducts(doc, { roadY: ROAD, lite: true, trackLaid: true });
+for (const [mesh, pitch] of [[built.meshes[0], 2.4], [light.meshes[0], 3.6]]) {
+  const [p, q] = v.axis, along = new THREE.Vector3(q[0] - p[0], 0, p[1] - q[1]);
+  const len = along.length(), stops = [];
+  along.normalize();
+  for (let s = 0; s <= len; s += pitch) if (profileAt(v.profile, s) >= ROAD + 0.3) stops.push(s);
+  for (const [s, dir] of [[stops[0], 1], [stops.at(-1), -1]]) for (const side of [-1, 1]) {
+    const o = side * (v.width_m / 2 - 0.08);
+    const end = new THREE.Vector3(p[0] - along.z * o, profileAt(v.profile, s) + 1.13, -p[1] + along.x * o);
+    const eye = end.addScaledVector(along, s - dir * 2.1);
+    const hit = new THREE.Raycaster(eye, along.clone().multiplyScalar(dir)).intersectObject(mesh)[0];
+    assert.ok(hit && Math.abs(hit.distance - 2.1) < 0.01, `rail end at post ${s} m, side ${side}, pitch ${pitch}`);
+  }
+}
+
+// 1. along the track at the street's height, under the deck, from west of State Street to east of it
 const t = doc.tracks[0];
 const n0 = t.line[0][1];
 const [a] = v.axis;
@@ -122,7 +139,6 @@ const [a] = v.axis;
 // walkway as i came over it". Every train way and switching run that passes under a viaduct clears its
 // deck's underside, the tallest stack (train-stock-1871.js LOCO.stackTop) and a margin over its rail.
 const { LOCO } = await import('../renderers/web/js/train-stock-1871.js');
-const { profileAt } = await import('../renderers/web/js/viaduct-1871.js');
 const trains = JSON.parse(fs.readFileSync(new URL('../data/transport/trains_1871.json', import.meta.url), 'utf8'));
 const STACK = Math.max(...Object.values(LOCO.stackTop)), MARGIN = 0.3, HALF_W = 1.4;
 const paths = [...Object.entries(trains.ways ?? {}).map(([id, w]) => ({ id, ...w })), ...(trains.locals ?? [])];
@@ -150,5 +166,18 @@ for (const v of doc.viaducts) {
   }
 }
 assert.ok(under > 0, 'the North Water Street run is measured under the State Street viaduct');
+// Test the drawn timber too. A girder hung below the deck can strike a stack
+// even when the bare profile clears it. The North Water run is east-west.
+const local = trains.locals.find((l) => l.id === 'cnw_north_water');
+const railY = Math.max(...local.y);
+for (const mesh of [built.meshes[0], light.meshes[0]]) {
+  for (let e = a[0] - 10; e <= a[0] + 10; e += 0.1) {
+    if (built.heightAt(e, n0) === null) continue;
+    const ray = new THREE.Raycaster(new THREE.Vector3(e, railY, -n0), new THREE.Vector3(0, 1, 0));
+    const hit = ray.intersectObject(mesh)[0];
+    assert.ok(hit && hit.distance >= STACK + MARGIN, `the drawn span clears the stack at E ${e}`);
+    tightest = Math.min(tightest, hit.distance - STACK);
+  }
+}
 
-console.log(`viaduct walk 1871 OK — ${built.posts.length} posts solid, ${built.floors.filter((f) => f.clear_below_m > 0).length} deck strips walkable under; ${under} track samples under a deck, the tightest stack ${tightest.toFixed(2)} m under it`);
+console.log(`viaduct walk 1871 OK — ${built.posts.length} posts solid, ${built.floors.filter((f) => f.clear_below_m > 0).length} deck strips walkable under; ${under} track samples under a deck, the tightest stack ${tightest.toFixed(2)} m under its timbers`);
