@@ -1227,8 +1227,19 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       toLocal.copy(x.group.matrixWorld).invert();
       po.copy(pickRay.ray.origin).applyMatrix4(toLocal);
       pd.copy(pickRay.ray.direction).transformDirection(toLocal);
-      const h = IN.pickPacked(pack, [po.x, po.y, po.z], [pd.x, pd.y, pd.z], { far: best?.distance ?? PICK_M, rooms: x.graph ? x.view.rooms : null });
-      if (h) best = { x, i: h.i, distance: h.t };
+      const o = [po.x, po.y, po.z], d = [pd.x, pd.y, pd.z], rooms = x.graph ? x.view.rooms : null;
+      const h = IN.pickPacked(pack, o, d, { far: best?.distance ?? PICK_M, rooms });
+      if (!h || IN.blocksInspection(x.res.plan, x.graph, rooms, o, d, h.t, id => x.doors.get(id)?.thing.swing === 0)) continue;
+      // A swinging leaf covers only part of its doorway. Test the leaf itself,
+      // never the depth mask or the invisible mark for the interaction outline.
+      pickRay.far = h.t;
+      let blocked = false;
+      for (const door of x.doors.values()) {
+        if (!(door.thing.swing > 0)) continue;
+        if ((door.pivot && pickRay.intersectObject(door.pivot).length)
+          || (door.pivot2 && pickRay.intersectObject(door.pivot2).length)) { blocked = true; break; }
+      }
+      if (!blocked) best = { x, i: h.i, distance: h.t };
     }
     if (!best) return null;
     const { x, i } = best, plan = x.res.plan;

@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { periodStudies } from './architecture_studies.mjs';
 import { area, isSimple, sharedArea } from '../interiors/lib/geometry.mjs';
 import { generateEarlyPlan } from '../interiors/lib/early.mjs';
-import { catalog, matches, otherCollections, referenceUrl } from '../renderers/web/architecture/library.js';
+import { catalog, matches, otherCollections, referenceUrl, currentPath, savedPaths } from '../renderers/web/architecture/library.js';
 
 const read = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url)));
 const kit = read('interiors/furniture/models.json');
@@ -164,4 +164,16 @@ test('every fair-year piece has a placement and its footprint fits without colli
     }
     assert.deepEqual([...seen].sort(), search('furniture', { year }).map(r => r.id).sort());
   }
+});
+
+test('the retired 1835 Windsor opens its museum replacement and keeps one saved entry', () => {
+  const old = 'piece/chair_windsor_gchair_d1835';
+  const path = 'piece/chair_windsor_gchair_aic78379';
+  const index = new Map(rows.map(row => [row.path, row]));
+  assert.equal(currentPath(old), path);
+  assert.equal(index.get(currentPath(old)).spec.glb.source, 'aic:78379');
+  assert.equal(currentPath('piece/chair_windsor'), 'piece/chair_windsor');
+  assert.deepEqual([...savedPaths([old, path, 'piece/unknown'], index)], [path]);
+  assert.deepEqual([...savedPaths([old], index)], [path]);
+  assert.equal(savedPaths([old], new Map()).size, 0);
 });
