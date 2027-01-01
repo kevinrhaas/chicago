@@ -595,17 +595,41 @@ function dray(buf, x, y, z, f, r, sides, loaded, spoked = true) {
   // a dray with its shafts down: bed on two axles, four wheels, a load on some
   const side = [-f[1], f[0]];
   const bedY = y + 0.95;
-  buf.box([x, bedY, z], side, f, 1.4, 0.14, 3.4, C.wagon, false);
-  for (const sg of [-1, 1]) buf.box([x + side[0] * 0.68 * sg, bedY + 0.14, z + side[1] * 0.68 * sg], f, [side[0] * sg, side[1] * sg], 3.4, 0.36, 0.06, C.wagonSide, false);
+  // T-4922. Close the floor underneath, carrying the sideboards down to its
+  // edge instead of building hidden walls under them. Same 46 triangles
+  // for the body and running gear, including on Light.
+  const at = (a, b, h) => [x + f[0] * a + side[0] * b, h, z + f[1] * a + side[1] * b];
+  const along = (sg) => [sg * f[0], 0, sg * f[1]];
+  const down = [0, -1, 0], top = bedY + .14;
+  buf.quad(at(-1.7, -.65, top), at(1.7, -.65, top), at(1.7, .65, top), at(-1.7, .65, top), [0, 1, 0], C.wagon);
+  buf.quad(at(-1.7, -.71, bedY), at(1.7, -.71, bedY), at(1.7, .71, bedY), at(-1.7, .71, bedY), down, C.wagon);
+  for (const sg of [-1, 1]) {
+    const a = sg * 1.7;
+    buf.quad(at(a, -.65, bedY), at(a, .65, bedY), at(a, .65, top), at(a, -.65, top), along(sg), C.wagon);
+    buf.box(at(0, .68 * sg, bedY), f, [side[0] * sg, side[1] * sg], 3.4, .5, .06, C.wagonSide, false);
+  }
   for (const [a, rad] of [[-1.15, 0.62], [1.2, 0.52]]) {
     for (const sg of [-1, 1]) {
       const c = [x + f[0] * a + side[0] * 0.82 * sg, y + rad, z + f[1] * a + side[1] * 0.82 * sg];
       if (buf.close) buf.wheel(c, side, rad, 0.1, buf.rimSides, 8, C.wheel); else if (spoked) buf.spoked(c, side, rad, 0.1, buf.rimSides, 8, C.wheel); else buf.disc(c, side, rad, 0.1, sides, C.wheel);
     }
-    buf.beam([x + f[0] * a - side[0] * 0.8, y + rad, z + f[1] * a - side[1] * 0.8], [x + f[0] * a + side[0] * 0.8, y + rad, z + f[1] * a + side[1] * 0.8], 0.1, C.wheel);
+    // A bolster between each pair of hubs, narrower at the bed to
+    // clear the wheels. The front one tapers to a ridge inside the floor.
+    const foot = y + rad - .05, front = a > 0, head = bedY + (front ? .04 : 0);
+    const lo = (s, t) => at(a + s * .09, t * .81, foot);
+    const hi = (s, t) => at(a + (front ? 0 : s * .09), t * .64, head);
+    buf.quad(lo(-1, -1), lo(-1, 1), lo(1, 1), lo(1, -1), down, C.wheel);
+    for (const sg of [-1, 1]) {
+      const n = along(sg);
+      n[1] = front ? .09 / (head - foot) : 0;
+      buf.quad(lo(sg, -1), lo(sg, 1), hi(sg, 1), hi(sg, -1), n, C.wheel);
+      const end = [side[0] * sg, .17 / (head - foot), side[1] * sg];
+      if (front) buf.tri(lo(-1, sg), lo(1, sg), hi(1, sg), end, C.wheel);
+      else buf.quad(lo(-1, sg), lo(1, sg), hi(1, sg), hi(-1, sg), end, C.wheel);
+    }
   }
   for (const sg of [-1, 1]) {
-    const a0 = [x + f[0] * 1.6 + side[0] * 0.5 * sg, bedY - 0.05, z + f[1] * 1.6 + side[1] * 0.5 * sg];
+    const a0 = at(1.6, .5 * sg, bedY + .055);
     const a1 = [x + f[0] * 4.2 + side[0] * 0.42 * sg, y + 0.08, z + f[1] * 4.2 + side[1] * 0.42 * sg];
     if (buf.near) buf.spar(a0, a1, 0.04, 0.04, 8, C.wagon); else buf.beam(a0, a1, 0.08, C.wagon);
   }
