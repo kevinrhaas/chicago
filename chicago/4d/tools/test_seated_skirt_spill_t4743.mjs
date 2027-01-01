@@ -62,17 +62,19 @@ const { geometryOnly, gltfLoader } = await import(new URL('tools/horse_walk_v2.m
 hooks.deregister();
 
 // The women in long skirts the town draws (the year is the scene she is dressed for), every level for
-// Frances Glessner (the review's case) and the finest level for the rest.
-const BODIES = [['glessner_frances_m_1904', [0, 1, 2, 3]], ['reynolds_mary_1904_maid', [0]], ['ryan_kate_1904_cook', [0]], ['nelson_christine_1904_errand', [0]],
+// Frances Glessner (the review's case) and the finest level for the rest. Frances and Mary Reynolds as the
+// review draws them (their own records: the person's build from the variation kit), the rest as themselves.
+const BODIES = [['glessner_frances_m_1904', [0, 1, 2, 3], ['hi_glessner_frances_m_1904', 'glessner_frances_m']],
+  ['reynolds_mary_1904_maid', [0], ['hi_pa1904_glessner_john_j_c1900_mary_reynolds_1904', 'pa1904_glessner_john_j_c1900_mary_reynolds']], ['ryan_kate_1904_cook', [0]], ['nelson_christine_1904_errand', [0]],
   ['teen_girl_1904', [0]], ['williamson_mattie_1904_cook_study', [0]], ['flynn_mary_1835_dress_study', [0]], ['lady_1812', [0]], ['woman_country_1812', [0]], ['woman_working_1812', [0]]];
 // The gate. The box seen beside the seated skirt at its worst view, cm2 (dev 51c1561862, before: Frances
-// L0-L3 806 each, from her side; lady_1812 874, woman_working_1812 780, woman_country_1812 616, teen_girl_1904
-// 293, Christine Nelson 267; Mary Reynolds, Kate Ryan, Mattie Williamson, Mary Flynn under 4. Round 14's first
-// drape (run 53147207411): Frances 287 / 278 / 213 / 225. Now: Frances 18 / 60 / 17 / 68 (L0-L3, the worst view,
-// from behind and above at the seat's back corners); the rest at most 44 (Christine Nelson), but the girl's frock.
+// L0-L3 806 each from her side, 991 as the review draws her; lady_1812 874, woman_working_1812 780,
+// woman_country_1812 616, teen_girl_1904 571, Christine Nelson 267; Mary Reynolds, Kate Ryan, Mattie Williamson,
+// Mary Flynn under 4. Round 14's first drape (run 53147207411): Frances 287 / 278 / 213 / 225. Now, Frances and
+// Mary as the review draws them: Frances 0 / 0 / 0 / 5 (L0-L3); the rest at most 6 (lady_1812), but the girl's frock.
 export const BOX_CM2 = 120;
 // A frock to the knee does not reach the seat's back: seen from behind and above, the seat's top behind the
-// girl stands bare however it drapes (dev 571 cm2, now 411). Her own gate.
+// girl stands bare however it drapes (dev 571 cm2, now 359). Her own gate.
 export const BOX_CM2_OF = Object.freeze({ teen_girl_1904: 450 });
 // The review box's side edges, out from the middle of her hips (0.5 m across), given to the posture.
 export const SIDE_M = 0.25;
@@ -85,9 +87,19 @@ const SECONDS = 1.5, HZ = 30;
 // The shelf (round 14's review, six-roles-seated-back: Mary Reynolds's skirt stood out in a flat shelf past
 // the seat's sides at its top). The skirt within SHELF_BAND_M under the seat's top stands no more than
 // SHELF_MM further past its sides than it does SHELF_LOW_M under the top (the run that the review saw: 20 to
-// 36 mm at every body's finest level; dev 0). The farthest level's few rows put one at the seat's top, 3 cm out
-// over its side (32 mm), where the nearer levels have none: SHELF_FAR_MM there, drawn a few pixels high.
-export const SHELF_BAND_M = 0.05, SHELF_LOW_M = 0.2, SHELF_MM = 15, SHELF_FAR_MM = 35;
+// 36 mm at every body's finest level; dev 0). The farthest level's few rows put one at the seat's top, 3 to 5
+// cm out over its side (Frances as the review draws her, 46 mm), where the nearer levels have none:
+// SHELF_FAR_MM there, a level drawn from 25 m (the light tier) or 60 m out, where 5 cm is a pixel or two.
+export const SHELF_BAND_M = 0.05, SHELF_LOW_M = 0.2, SHELF_MM = 15, SHELF_FAR_MM = 50;
+// Tears (round 14, run 53207412722, six-roles-seated-frances-back-quarter: the box's top showed through
+// Mary Reynolds's drape behind her, in wedges between the skirt's folds): the seat's top seen with the
+// skirt on both sides of it within TEAR_M along the row, at most TEAR_CM2 in any view (that drape: Mary
+// 15.9 cm2 as the review draws her; dev 0, Frances 32 / 24 at L0 / L3, the seat's top between her skirt and its
+// fall behind her).
+export const TEAR_M = 0.06, TEAR_CM2 = 2;
+// A frock to the knee does not reach the seat's back: the seat's top behind the girl is bare between the
+// frock at her sides, not torn (dev 72 cm2, now 86, the frock lying out further at her sides). Her own gate.
+export const TEAR_CM2_OF = Object.freeze({ teen_girl_1904: 100 });
 
 const loader = await gltfLoader();
 const folder = new URL('assets/humans/web/', root);
@@ -104,12 +116,12 @@ function dress(s, g, sceneId) {
   drain(tuckPitsSteps(s, g.animations, THREE)); drain(DRAPE.bindLayersSteps(s)); drain(DRAPE.cullHiddenSteps(s)); drain(coverGlovedHandsSteps(s));
 }
 
-async function build(asset, lod, posture) {
+async function build(asset, lod, posture, [iid, pid] = []) {
   const sceneId = asset.match(/_(1[89]\d\d)(_|$)/)?.[1] ?? '1904';
   const gltf = await loader.parseAsync(geometryOnly(await read(`${asset}.lod${lod}.glb`)), '');
   gltf.scene.updateMatrixWorld(true);
   dress(gltf.scene, gltf, sceneId);
-  const instance = { id: `hi_review_${asset}`, contract_version: 1, scene: sceneId, appearance: { asset_id: asset }, lod: { policy: 'fixed', fixed: lod },
+  const instance = { id: iid ?? `hi_review_${asset}`, person_id: pid, contract_version: 1, scene: sceneId, appearance: { asset_id: asset }, lod: { policy: 'fixed', fixed: lod },
     placement: { local_e: 0, local_n: 0, heading_deg: 0, anchor: 'terrain' }, animation: { clip: 'idle', loop: true, phase: 0 },
     behaviour: { state: 'standing' }, interaction: { selectable: false, radius_m: 0, opens: 'none' }, display: 'shown', review_required: false };
   const actor = new HumanActor({ instance, assets: { release() {} } });
@@ -135,7 +147,7 @@ function boxTris(B) {
   const at = (a, b, d) => B.c.clone().addScaledVector(B.fwd, a * B.hx).addScaledVector(B.side, d * B.hz).setY(B.c.y + b * B.hy);
   const quads = [[[1, -1, -1], [1, 1, -1], [1, 1, 1], [1, -1, 1]], [[-1, -1, -1], [-1, 1, -1], [-1, 1, 1], [-1, -1, 1]], [[-1, 1, -1], [1, 1, -1], [1, 1, 1], [-1, 1, 1]],
     [[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1]], [[-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]]];
-  return quads.flatMap((q) => { const p = q.map((v) => at(...v)); return [[p[0], p[1], p[2]], [p[0], p[2], p[3]]]; });
+  return quads.flatMap((q, j) => { const p = q.map((v) => at(...v)); return [[p[0], p[1], p[2], j === 2], [p[0], p[2], p[3], j === 2]]; });
 }
 
 const PX = 0.004, W = 260, H = 360;
@@ -185,11 +197,20 @@ async function measure(actor, label, seated) {
       const P = posed.get(m).map((p) => f(p)), idx = m.geometry.index.array, tag = isSkirt(m) ? 2 : 1;
       for (let k = 0; k < idx.length; k += 3) raster(R, [P[idx[k]], P[idx[k + 1]], P[idx[k + 2]]], tag);
     }
-    if (seated) for (const t of tris) raster(R, t.map((p) => [...f(p), p.y - O.y]), 9);
-    let n = 0; for (let o = 0; o < W * H; o++) if (R.id[o] === 9 && R.h[o] > UNDER_M) n++;
+    if (seated) for (const t of tris) raster(R, t.slice(0, 3).map((p) => [...f(p), p.y - O.y]), t[3] ? 10 : 9);
+    let n = 0; for (let o = 0; o < W * H; o++) if (R.id[o] >= 9 && R.h[o] > UNDER_M) n++;
     out.box[view] = +(n * PX * PX * 1e4).toFixed(1);
+    // A tear: the seat's top seen with the skirt on both sides of it, within TEAR_M, along the row.
+    let torn = 0;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      if (R.id[y * W + x] !== 10) continue;
+      let l = false, r = false;
+      for (let d = 1; d <= TEAR_M / PX && !(l && r); d++) { if (x - d >= 0 && R.id[y * W + x - d] === 2) l = true; if (x + d < W && R.id[y * W + x + d] === 2) r = true; }
+      if (l && r) torn++;
+    }
+    out.tear = Math.max(out.tear ?? 0, +(torn * PX * PX * 1e4).toFixed(1));
     if (PPM) {
-      const img = Buffer.alloc(W * H * 3), col = { 0: [240, 240, 240], 1: [150, 130, 110], 2: [50, 60, 150], 9: [220, 120, 30] };
+      const img = Buffer.alloc(W * H * 3), col = { 0: [240, 240, 240], 1: [150, 130, 110], 2: [50, 60, 150], 9: [220, 120, 30], 10: [240, 170, 60] };
       for (let o = 0; o < W * H; o++) { const c = col[R.id[o]]; img[o * 3] = c[0]; img[o * 3 + 1] = c[1]; img[o * 3 + 2] = c[2]; }
       await fs.mkdir(PPM, { recursive: true });
       await fs.writeFile(`${PPM}/${label}-${view}.ppm`, Buffer.concat([Buffer.from(`P6 ${W} ${H} 255\n`), img]));
@@ -215,26 +236,29 @@ async function measure(actor, label, seated) {
     out.shelf = Math.max(0, Math.round((top - Math.max(0, low)) * 1000));
   }
   out.worst = Math.max(...Object.values(out.box));
+  out.tear ??= 0;
   return out;
 }
 
 const rows = [], fails = [];
-for (const [asset, lods] of BODIES) {
+for (const [asset, lods, record] of BODIES) {
   for (const lod of lods) {
     try { await fs.access(new URL(`${asset}.lod${lod}.glb`, folder)); } catch { continue; }
-    const sat = await build(asset, lod, 'bench_feet');
+    const sat = await build(asset, lod, 'bench_feet', record);
     const s = await measure(sat, `${asset}${lod}-seated`, true);
     sat.dispose();
     rows.push({ asset, lod, seated: s });
-    if (REPORT) console.log(`${asset} lod${lod}: the box seen beside her seated ${JSON.stringify(s.box)} cm2; skirt points in the box ${s.in} (deepest ${s.deep} mm); shelf past the seat's sides ${s.shelf} mm`);
+    if (REPORT) console.log(`${asset} lod${lod}: the box seen beside her seated ${JSON.stringify(s.box)} cm2; skirt points in the box ${s.in} (deepest ${s.deep} mm); torn ${s.tear} cm2; shelf past the seat's sides ${s.shelf} mm`);
     const shelfMax = lod >= 3 ? SHELF_FAR_MM : SHELF_MM;
     if (s.shelf > shelfMax) fails.push(`${asset} lod${lod}: seated, the skirt stands ${s.shelf} mm further past the seat's sides at its top than lower down (at most ${shelfMax})`);
     const boxMax = BOX_CM2_OF[asset] ?? BOX_CM2;
     if (s.worst > boxMax) fails.push(`${asset} lod${lod}: seated, ${s.worst} cm2 of the seat shows beside her skirt (at most ${boxMax}): ${JSON.stringify(s.box)}`);
+    const tearMax = TEAR_CM2_OF[asset] ?? TEAR_CM2;
+    if (s.tear > tearMax) fails.push(`${asset} lod${lod}: seated, ${s.tear} cm2 of the seat's top shows through her skirt (at most ${tearMax})`);
     if (s.deep > IN_DEEP_MM) fails.push(`${asset} lod${lod}: seated, the skirt goes ${s.deep} mm into the seat (at most ${IN_DEEP_MM}; ${s.in} points past ${IN_M * 1000} mm)`);
   }
 }
 assert(rows.length >= 12, `only ${rows.length} body levels measured`);
 for (const f of fails) console.log(`FAIL ${f}`);
 if (fails.length) process.exit(1);
-console.log(`T-4743 seated skirts on the review's box: ${rows.length} body levels (${BODIES.length} women): the seat no more than ${BOX_CM2} cm2 beside the skirt from the front, above, the sides and behind; no skirt through the seat: PASS`);
+console.log(`T-4743 seated skirts on the review's box: ${rows.length} body levels (${BODIES.length} women): the seat no more than ${BOX_CM2} cm2 beside the skirt from the front, above, the sides and behind, nor its top through the skirt; no skirt through the seat: PASS`);

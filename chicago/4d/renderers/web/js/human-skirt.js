@@ -218,8 +218,11 @@ export const SEAT_SIDE_CLEAR_M = 0.01;
 // facing more out than forward lies (seatPlan): straight out, the fall at the seat's side began at the
 // front-side panel's own place, short of the seat's front corner, and the box's side showed in a wedge
 // between it and the cloth down the thigh (run 53190789719, six-roles-seated-frances-side-close); `corner`: a panel whose far edge is no more than
-// this many times as far as its near one falls past the far one too (seatPlan).
-export const SEAT_SPILL = Object.freeze({ least: 0.1, fwd: 0.3, gate: 0.08, corner: 1.35, ahead: 0.5 });
+// this many times as far as its near one falls past the far one too (seatPlan). `lift`: how much higher the
+// cloth lies on the seat (poseSeat; the lay's line over the seat): laid out this way, the cloth at the fold's
+// ring lay 2 mm under the seat's top to 5 mm over it (dev: 3 to 12 over), and the box's top showed through
+// in wedges behind her (Mary Reynolds, run 53207412722, six-roles-seated-frances-back-quarter).
+export const SEAT_SPILL = Object.freeze({ least: 0.1, fwd: 0.3, gate: 0.08, corner: 1.35, ahead: 0.5, lift: 0.006 });
 // T-3553 round 11 (the MacBook check of 27 December, John Glessner on the review's box: "standing, it
 // reaches the knee; seated, it stops at the top of the thigh and flares out at the side"; the review:
 // Frances Glessner keeps her standing silhouette, the box beside her skirt). Round 10's lap took the
@@ -1856,7 +1859,7 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
       if (backL.lengthSq() < 1e-9) backL.copy(b.Fw).multiplyScalar(plan.dz[k]).addScaledVector(b.Lf, plan.dx[k]); backL.normalize();
       qLay.setFromUnitVectors(down0, backL);
       pk.copy(b.O).addScaledVector(b.U, plan.yFold).addScaledVector(b.Fw, plan.z[k]).addScaledVector(b.Lf, plan.x[k]);
-      pv.copy(pk).addScaledVector(upL, h0 - tmp.subVectors(pk, b.O).dot(upL));
+      pv.copy(pk).addScaledVector(upL, h0 + (plan.spill ? SEAT_SPILL.lift : 0) - tmp.subVectors(pk, b.O).dot(upL));
       // T-3553 round 12: what stood off behind the fold's line lies that far over the seat once turned (a
       // tail's flare: 3 to 5 cm over the review's box, a tongue in the air), so its height over the seat is
       // pressed to SEAT.press of it, about the seat's line: the layers keep their order, a hair apart.
