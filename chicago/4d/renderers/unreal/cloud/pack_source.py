@@ -43,6 +43,7 @@ def main():
     if args.list:
         # The place cards are written from the whole record by the web's own modules.
         print('\n'.join([f'/chicago/4d/{d}/' for d in ('data', 'tools', 'renderers/web/js')]
+                        + [f'/chicago/prairie_1904_v1/{f}' for f in ('data/images.json', 'research/images/buildings-index.tsv')]
                         + [f'/chicago/4d/assets/{m}' for m in models]))
         return
     if not args.out or not args.places or not (args.places/'places_1835.json').exists():
