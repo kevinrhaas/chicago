@@ -98,6 +98,37 @@ const goto = fs.readFileSync(new URL('../renderers/web/js/goto.js',import.meta.u
 assert.ok(!goto.includes('targets.push')); assert.ok(goto.includes('destinations.search'));
 console.log('PASS shared destinations: fallback/authored search, unknown addresses, real-router safe ground, one inventory, five orders');
 
+// Exercise the same inventory in Go to's grouped order and Welcome's nearest order.
+{
+  const read = file => JSON.parse(fs.readFileSync(new URL('../data/' + file + '.json', import.meta.url)));
+  const scene = read('scenes/1871');
+  const park = 'white_stockings_ball_grounds_1871';
+  const depot = 'great_central_depot_1871';
+  const registry = new Map([park, depot].map(id => [id, { sidecar: read('sidecars/1871/' + id) }]));
+  const town = createDestinations({ scene, registry, places: read('goto/1871') });
+  const ball = scene.anchors.find(a => a.id === 'start_ball_grounds');
+  const view = town.byId('anchor', ball.id);
+  assert.equal(view.label, ball.short);
+  assert.equal(view.title, ball.label);
+  assert.deepEqual(town.resolve(view).standOff, { e: ball.local_e, n: ball.local_n });
+  for (const [queries, anchor, building] of [
+    [['baseball', 'Base Ball', 'base-ball', 'ballpark', 'Lake Park', 'White Stockings', 'baseball game'], ball.id, park],
+    [['train station', 'railroad station'], 'start_great_central', depot],
+    [['harbor', 'harbour', 'docks'], 'start_river_mouth'],
+    [['swing bridge'], 'start_clark_bridge'],
+  ]) {
+    for (const q of queries) {
+      for (const opts of [{}, { sort: 'near', visitor: view, includeReconstructed: true }]) {
+        const rows = town.search(q, opts);
+        assert.ok(rows.includes(town.byId('anchor', anchor)), q);
+        if (building) assert.ok(rows.includes(town.byId('structure', building)), q);
+      }
+    }
+  }
+  const other = createDestinations({ scene: { id: '1904', anchors: [ball] } });
+  assert.equal(other.search('ballpark').length, 0, 'aliases belong to 1871 alone');
+}
+
 const { directoryBusinesses, directoryRecord } = await import('../renderers/web/js/directory-businesses-1871.js');
 const directory = JSON.parse(fs.readFileSync(new URL('../data/context/1871/directory_fronts.json', import.meta.url)));
 const dual = directory.firms.filter(f => f.name === 'B. F. Norris & Co.');
