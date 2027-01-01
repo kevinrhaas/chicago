@@ -1135,6 +1135,25 @@ function* bodyMapSteps(kit, mesh) {
   return map;
 }
 
+/** T-4542. A button sewn on a waistcoat moves whole, as the cloth within SEWN_M of it did on
+ * average. Each of its points kept its own clearance from the nearest skin, and where that skin
+ * changed from one point to the next the button was torn in two. `sewn` (human-trim.js): the
+ * point the buttons begin at, and the points of each. */
+const SEWN_M = 0.035;
+function carrySewn({ from, each }, at, out) {
+  const { bind, raw, n } = at;
+  for (let b = from; b + each <= n; b += each) {
+    const move = [0, 0, 0]; let sum = 0;
+    for (let i = 0; i < from; i++) {
+      const r = Math.hypot(bind[i * 3] - bind[b * 3], bind[i * 3 + 1] - bind[b * 3 + 1], bind[i * 3 + 2] - bind[b * 3 + 2]);
+      if (r > SEWN_M) continue;
+      const w = 1 / (r + 0.002) ** 2; sum += w;
+      for (let c = 0; c < 3; c++) move[c] += w * (out[i * 3 + c] - raw[i * 3 + c]);
+    }
+    if (sum) for (let i = b; i < b + each; i++) for (let c = 0; c < 3; c++) out[i * 3 + c] = raw[i * 3 + c] + move[c] / sum;
+  }
+}
+
 /** A geometry like `src` with these positions (and its normals turned to match). */
 const bodiceNormalNeighbours = new WeakMap();
 /** T-3847: body-fitting clearance can restore a small anatomical point's sharp
@@ -1538,6 +1557,11 @@ export function* applyVariationSteps(scene, kit, variation, { scope = 'full' } =
           if (s0 < 0 && !band) continue;   // already inside before (a tuck, a fold): left as authored
           const want = band ? Math.max(CLEAR_MIN_M, low.ease) : Math.min(CLEAR_MAX_M, Math.max(CLEAR_MIN_M, s0));
           if (s1 >= want) continue;
+          // T-4542: skin under cloth is drawn in part, and a point of it with no face left has no way
+          // out to measure along: the clearance before is then unknown, not nought. And a push beyond
+          // any clearance asked for is read off skin that faces another way. Either threw single
+          // points of a shirt's sleeve up to 7 cm across the arm, a hole beside a waistcoat's armhole.
+          if (!band && (want - s1 > CLEAR_MAX_M || !(PN[j0 * 3] || PN[j0 * 3 + 1] || PN[j0 * 3 + 2]))) continue;
           for (let c = 0; c < 3; c++) out[i * 3 + c] += (want - s1) * QN[j1 * 3 + c] / at.q.s;
         }
       }
@@ -1545,6 +1569,7 @@ export function* applyVariationSteps(scene, kit, variation, { scope = 'full' } =
         const j = carry.same[i] - 1;
         if (j >= 0) for (let c = 0; c < 3; c++) out[3 * i + c] = out[3 * j + c];
       }
+      if (moved && src.userData.sewn) carrySewn(src.userData.sewn, at, out);
     }
     if (moved) fit.rawNormals ??= vertexNormals(at.raw, src.index?.array ?? null, at.n);
     const g = moved ? variantGeometry(src, mesh, key, at.raw, out, fit.rawNormals) : null;
