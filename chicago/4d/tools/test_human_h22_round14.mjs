@@ -6,16 +6,18 @@
  *  - the nick at the front of a coat's armhole (collars/john-turn-f04, f06): in the pit of each arm
  *    (the coat's points weighted part to the arm and part to the chest, within 13 cm of the shoulder
  *    joint and below it) the cloth folded over itself (an edge whose two posed faces turn more than
- *    a right angle) and its shading normal off its own posed surface (p95), over the idle and walk
- *    clips and the arms swung, on every sleeved coat we have (human-pits.js PIT.rings, poseNormals and
- *    the ease of the outer sleeve);
+ *    a right angle), its shading normal off its own posed surface (p95) and the shading's turn along an
+ *    edge (p95), over the idle and walk clips and the arms swung, on every sleeved coat we have
+ *    (human-pits.js PIT.rings and soften, poseNormals and the ease of the outer sleeve);
  *  - Mary Reynolds' apron strap and its frill standing out past her shoulder (mary-apron-bib-front,
  *    -three-quarter): how far the strap stands off her bodice where it goes over the top of the
- *    shoulder, how far out it and the frill beside it reach (human-trim.js STRAP_LAY: its outer edge drawn in
- *    toward the neck over the top), and the frill's outer edge off the bodice, as round 13 measured it.
+ *    shoulder (human-trim.js STRAP_LAY: laid, face and underside together), how much of the strap and
+ *    frill a z-buffer of the review frame draws over the line of her shoulders and collar from the
+ *    front, how far out the frill reaches and its outer edge off the bodice (round 13's measures), and
+ *    the strap's corners shaded against their own face (vertexNormals).
  * `--js <dir>` runs the same measures on another copy of renderers/web/js (the before numbers).
- * Node evidence only (bind-pose geometry and the idle and walk clips' frames, turned and swinging);
- * no GPU render.
+ * Node evidence only (bind-pose geometry and the idle and walk clips' frames, turned and swinging; the
+ * z-buffer draws which piece is where, no light or shadow); no GPU render.
  */
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
@@ -169,21 +171,22 @@ const boneAt = (scene, name) => { let b = null; scene.traverse((o) => { if (o.is
 
 
 // ---- limits (round 14 as measured: see the PR) ------------------------------------------------
-// The pit of each arm, LOD0 and LOD1, every coat, worst pose: edges folded past a right angle, and
-// the shading normal's p95 off the posed surface (degrees). Before (dev 51c1561862, --js): John 31
-// and 24 folds, shading p95 174.5 and 170.6 (the tucked cloth's normals turned through the armhole);
-// the coachman 18 and 20, Peck 22 and 22, the private 14 and 18, all 168-175 degrees. After: 7-19 folds (each
-// no more than before), 13-22 degrees.
-const PIT = Object.freeze({ folds: 20, shadeP95: 25 });
-const STRAP = Object.freeze({ p90: [9.5, 10] }); // mm the strap stands off the bodice over the shoulder (p90), LOD0 and LOD1 (before 11.7 and 12.4, after 8.5 and 9.2)
-// The frill: how far out it reaches from the middle over the shoulder (mm; before 166.3 and 167.3, after 162.7 and 163.3), and round 13's
-// bound on its outer edge off the bodice.
+// The pit of each arm, LOD0 and LOD1, every coat, worst pose: edges folded past a right angle, the shading normal's p95 off the
+// posed surface, and the shading's own turn along an edge (p95; degrees). Before (dev 51c1561862, --js): John 31 and 24 folds,
+// shading p95 174.5 and 170.6 off (the tucked cloth's normals turned through the armhole), turning 77 and 86 along an edge;
+// the coachman, Peck and the private alike (14-22 folds, 168-175 off, 83-104 turning). With the posed normals alone (round
+// 14's first three pictures) 7-19 folds, 13-22 off but still turning 65-86 along an edge: a dark pocket with a lit edge in
+// john-turn-f01..f04. Evened three times (PIT.soften): 34.7-39.4 off and 39.8-43 turning at LOD0, 40.7-48.2 and 41.1-47.4 at LOD1.
+const PIT = Object.freeze({ folds: 20, shadeP95: [40, 50], jumpP95: [45, 50] });
+const STRAP = Object.freeze({ p90: [9.8, 10.8] }); // mm the strap stands off the bodice over the shoulder (p90), LOD0 and LOD1 (before 11.7 and 12.4, after 9.2 and 10.2)
+// The frill: how far out it reaches from the middle over the shoulder (mm; before 166.3 and 167.3, after 166.4 and 167.1: held),
+// and round 13's bound on its outer edge off the bodice.
 const FRILL = Object.freeze({ out: [167, 168], edge: [4, 4.5] });
 // From the front (the review frame, 960 by 600 px): the strap and frill drawn above the line of her shoulders and collar, both
-// sides (px; dev 1281 and 1283, the strap standing 12 mm over the top of the shoulder; after, laid, 979 and 1012).
-const PAST = [1060, 1090];
+// sides (px; dev 1282 and 959 at LOD0 and LOD1, the strap standing 12 mm over the top of the shoulder; after, laid, 1019 and 835).
+const PAST = [1080, 900];
 // The strap's corners whose shading normal turns against the face it belongs to (dev 75 and 23; the strap's normals summed
-// over its welded corners, round 14's second and third pictures' dark line beside the frill: 242 and 132).
+// over its welded corners, round 14's second and third pictures' dark line beside the frill: 242 and 132; after 57 and 31).
 const AGAINST = [90, 35];
 // ---- measures ---------------------------------------------------------------------------------
 /** A z-buffer of which mesh is drawn at each pixel (posed), through a camera at `eye` aimed at `aim` (34 degree lens, 960 by
@@ -269,7 +272,7 @@ for (const [asset, coatName] of COATS) for (const lod of [0, 1]) {
   for (let i = 0; i < n; i++) { const k = key(i); if (!gid.has(k)) gid.set(k, gid.size); G[i] = gid.get(k); }
   const edges = new Map(); for (let t = 0; t < idx.length; t += 3) { if (idx[t] >= own) continue; for (let k = 0; k < 3; k++) { const a = G[idx[t + k]], b = G[idx[t + (k + 1) % 3]]; if (a === b) continue; const e = a < b ? `${a},${b}` : `${b},${a}`; (edges.get(e) ?? edges.set(e, []).get(e)).push(t); } }
   const pairs = [...edges.values()].filter((l) => l.length === 2);
-  let worstFolds = 0, worstShade = 0; const r = (out[`${asset} LOD${lod} pit`] = {});
+  let worstFolds = 0, worstShade = 0, worstJump = 0; const r = (out[`${asset} LOD${lod} pit`] = {});
   for (const [clip, f, turns] of PIT_POSES) {
     fig.pose(clip, f, turns);
     const P = posed(coat), N = posedNormals(coat), J = ['upperarm_l', 'upperarm_r'].map((b) => boneAt(fig.sc, b));
@@ -287,12 +290,17 @@ for (const [asset, coatName] of COATS) for (const lod of [0, 1]) {
     const shade = [];
     for (let i = 0; i < own; i++) { if (!pit(i) || !near(i)) continue; const c = cosOf(i) * (agree < 0 ? -1 : 1); if (!Number.isFinite(c)) continue; shade.push(Math.acos(Math.max(-1, Math.min(1, c))) / DEG); }
     const p95 = pc(shade, 0.95);
-    worstFolds = Math.max(worstFolds, folds); worstShade = Math.max(worstShade, p95);
-    r[`${clip}${f}${turns.length ? '+' + turns.map((x) => x[0] + x[2]).join('/') : ''}`] = { folds, shadeP95: +p95.toFixed(1), points: shade.length };
+    // the shading's own jumps: the turn of the shading normal along each edge of the pit (p95, degrees; a lit edge beside a
+    // dark pocket turns it sharply)
+    const jump = []; for (const [t0] of pairs) { for (let k = 0; k < 3; k++) { const i = idx[t0 + k], j = idx[t0 + (k + 1) % 3]; if (pit(i) && near(i) && pit(j) && near(j)) jump.push(ang(N, i, j)); } }
+    const j95 = pc(jump, 0.95);
+    worstFolds = Math.max(worstFolds, folds); worstShade = Math.max(worstShade, p95); worstJump = Math.max(worstJump, j95);
+    r[`${clip}${f}${turns.length ? '+' + turns.map((x) => x[0] + x[2]).join('/') : ''}`] = { folds, shadeP95: +p95.toFixed(1), jumpP95: +j95.toFixed(1), points: shade.length };
   }
-  r.worst = { folds: worstFolds, shadeP95: +worstShade.toFixed(1) };
+  r.worst = { folds: worstFolds, shadeP95: +worstShade.toFixed(1), jumpP95: +worstJump.toFixed(1) };
+  check(worstJump <= PIT.jumpP95[lod], `${asset} LOD${lod}: the pit's shading turns ${worstJump.toFixed(1)} degrees along an edge (p95) in its worst pose (${PIT.jumpP95[lod]})`);
   check(worstFolds <= PIT.folds, `${asset} LOD${lod}: ${worstFolds} edges folded over in the pit of the arm in its worst pose (${PIT.folds})`);
-  check(worstShade <= PIT.shadeP95, `${asset} LOD${lod}: the pit's shading is ${worstShade.toFixed(1)} degrees off its posed surface (p95) in its worst pose (${PIT.shadeP95})`);
+  check(worstShade <= PIT.shadeP95[lod], `${asset} LOD${lod}: the pit's shading is ${worstShade.toFixed(1)} degrees off its posed surface (p95) in its worst pose (${PIT.shadeP95[lod]})`);
 }
 
 // Mary: her strap over the top of the shoulder, off the bodice, and the frill beside it, at rest.
