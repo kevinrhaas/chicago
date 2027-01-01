@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 4461, ts: '2027-01-01T12:30:13.705Z', date: 'Jan 1, 2027, 6:30 AM CT', title: 'Faster voices and follow-up questions', kind: 'feature',
+    items: [
+      'In the local voice lab, hear familiar answers sooner, ask a short follow-up or choose Tell me more. Change the delivery and use Hear again to hear the same answer in a new way.',
+    ] },
   { v: 4460, ts: '2027-01-01T10:14:07.241Z', date: 'Jan 1, 2027, 4:14 AM CT', title: 'Fences and handrails up close', kind: 'improvement',
     items: [
       'At both Fort Dearborn stockades, each timber has its own grain and darkens where it meets the earth.',
