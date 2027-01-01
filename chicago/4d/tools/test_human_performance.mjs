@@ -35,9 +35,54 @@ assert.deepEqual(performanceScore({ text, delivery: 'constructor', gesture: '__p
 for (const who of [null, { disposed: true }, { indoors: true }, { jauntHost: true }, { posture: { kind: 'fallen' } }, { posture: { kind: 'lie' } }]) {
   assert(!canPerform(who));
   const idle = beginPerformance(who);
-  idle.listen(); idle.speak({ text }); idle.sync({ time: .35 }); idle.end();
+  idle.listen(); idle.attend(.4); idle.speak({ text }); idle.sync({ time: .35 }); idle.end();
   assert(!idle.active);
 }
+
+// Simulate native interim pulses as well as a continuous microphone
+// meter. The nod follows a pause, never a hot microphone or a breath.
+for (const rate of [15, 24, 60]) {
+  const actor = { id: 'visitor-turn', state: 'standing' };
+  const p = beginPerformance(actor);
+  const phase = (seconds, value) => {
+    let low = Infinity, high = -Infinity;
+    for (let i = 0; i < Math.round(seconds * rate); i++) {
+      if (value !== undefined) p.attend(value);
+      const pose = p.advance(1 / rate);
+      low = Math.min(low, pose.chin);
+      high = Math.max(high, pose.chin);
+      assert(!pose.hand && !pose.speaking && pose.look && !pose.offer);
+      assert(Math.abs(pose.yaw) < .01, 'no idle glance while the visitor has the floor');
+    }
+    return { low, high };
+  };
+  assert(phase(1.5, .05).low >= 0, 'quiet room');
+  p.attend(.8);
+  assert(phase(1.2, 0).low >= 0, 'one short sound');
+  assert(phase(4, .35).low >= 0, 'continuous input');
+  assert(phase(.2, 0).low >= 0, 'within-phrase pause');
+  phase(.5, .35);
+  const gap = phase(1.1, 0);
+  assert(gap.low < -2.6 && gap.high > .45, 'a dip and recovery');
+  phase(.3, .5);
+  assert(phase(1.5, 0).low > -.1, 'no bobbing with short successive breaks');
+  p.attend(.25);
+  phase(.25);
+  p.attend(.25);
+  assert(phase(1.2).low < -2.6, 'a gap between native word groups');
+  phase(.4, .5);
+  p.attend(null);
+  assert(phase(1).low > -.1, 'no belated acknowledgement after cancellation');
+  phase(.5, .25);
+  p.end();
+  p.attend(.8);
+  assert(!p.active);
+  const rest = p.advance(.1);
+  assert(!rest.look && !rest.speaking);
+  for (let i = 0; i < 9; i++) p.advance(.1);
+  assert([rest.chin, rest.tilt, rest.lean, rest.brow].every(x => Math.abs(x) < .001));
+}
+console.log('Microphone listening, measured pause and cancellation at 15, 24 and 60 Hz: PASS');
 
 // Switch speakers without first returning to the walk. Read the projected
 // head marker and eyes, since camera.zoom alone can hide a stale matrix.
@@ -328,6 +373,13 @@ for (const mode of ['reduced', 'fixed', 'work', 'seat', 'grip', 'walk']) {
   if (mode === 'walk') actor.setState('walking');
   if (mode === 'grip') actor.handsOn = { r: [-.23, 1.1, .32], l: [.23, 1.1, .32], axis: [1, 0, 0] };
   const p = beginPerformance(actor, { reducedMotion: mode === 'reduced' });
+  for (let i = 0; i < 45; i++) {
+    p.attend(i < 20 ? .5 : 0);
+    tick();
+    assert(!p.pose.hand && !p.pose.lean && !p.pose.open, mode + ' keeps the hands and torso free');
+    if (mode === 'reduced') assert(!p.pose.chin && !p.pose.turn && !p.pose.tilt && !p.pose.brow);
+  }
+  p.attend(null);
   for (const [intent, gesture] of [['help', 'beckon'], ['collect', 'offer'], ['witness', 'receive']]) {
     p.speak({ text, intent, gesture, state: { mark: 'wood', clue: true, collected: intent !== 'help' }, duration: 4 });
     for (let i = 0; i < 36; i++) tick();
@@ -371,6 +423,9 @@ for (const [tier, lod, hz] of [['full', 0, 60], ['balanced', 1, 24], ['light', 2
       fingers: [0, -.1, 1], palm: [-x, 0, 0], curl: .72 });
     p.listen(); step(.8);
     const held = at('hand_' + side);
+    p.attend(.5); step(.24); p.attend(.5); step(.59);
+    assert(held.distanceTo(at('hand_' + side)) < .001, 'the grip is fixed through a listening nod');
+    p.attend(null);
     point(-x*6); step(1);
     assert(p.pose.hand < .01 && p.pose.yaw * x > 35, 'look without indicating the wrong way');
     assert(held.distanceTo(at('hand_' + side)) < .001);
@@ -450,7 +505,22 @@ for (const [asset, scene, tier, lod, hz] of [
   assert(!p.pose.speaking && p.pose.brow > .25 && p.pose.chin > 1);
   p.listen(); step(1.75);
   assert(p.pose.brow < .12, 'duplicate stop does not restart the response');
+  p.attend(0); step(.4);
+  for (let i = 0; i < hz; i++) {
+    p.attend(.5);
+    tick(1 / hz);
+    assert(p.pose.hand < .01 && !p.pose.speaking && skin.geometry === geometry);
+  }
+  assert(p.pose.lean > 2 && Math.abs(p.pose.tilt) > 2.5 && p.pose.brow > .1);
+  const head = () => bone('head').getWorldQuaternion(new THREE.Quaternion());
+  const up = head();
+  step(.6);
+  assert(p.pose.chin < -2 && up.angleTo(head()) > 2 * Math.PI / 180);
+  assert(gazeError() < 1.5, tier + ' keeps eye contact through the nod');
+  assert.equal(actor.actions.mouth.snapshot().said, null);
+  p.attend(null);
   p.speak({ text, gesture: 'offer', intent: 'collect', state: { mark: 'wood' }, emotion: 'smile', duration: 5 });
+  p.attend(.8); // a late microphone event cannot interrupt the speaker
   step(1);
   assert(actor.root.getObjectByName('offered-wood')?.visible);
   step(2.6);
@@ -524,6 +594,13 @@ for (const mode of ['bench', 'wood']) {
   assert(!actor.path);
   const spine = bone('spine_03');
   const q = spine.quaternion.clone();
+  for (let i = 0; i < 42; i++) {
+    p.attend(i < 19 ? .35 : 0);
+    tick();
+    assert(!p.pose.open && !p.pose.hand && !p.pose.lean && !actor.path, mode);
+    assert(q.angleTo(spine.quaternion) < 3 * Math.PI / 180, mode + ' listening posture');
+  }
+  p.attend(null);
   for (const sign of [1, -1]) {
     p.speak({ text, gesture: 'point', target: { e: 6 * sign, n: 1 }, duration: 4 });
     for (let i = 0; i < 39; i++) {

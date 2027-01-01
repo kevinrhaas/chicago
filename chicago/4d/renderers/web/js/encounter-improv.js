@@ -3,7 +3,7 @@
 // Only the scripted dialogue and its confirmation buttons can change the walk.
 import { isYoungSpeaker } from './encounter-dialogue.js';
 import { fairVisit } from './encounter-fairs.js';
-import { STREETS, TRADES } from './encounter-repertoire.js';
+import { MARKS, STREETS, TRADES } from './encounter-repertoire.js';
 import { lifeFacts } from './life-story.js';
 import { extraClass } from './stand-ins.js';
 import { readTeller } from './tales.js';
@@ -44,6 +44,8 @@ function character(who) {
   const date = plain(who.date).slice(0, 10) || STREETS[scene].date;
   const month = months[Number(date.slice(5, 7)) - 1];
   if (!month || !/^\d{4}-\d\d-\d\d$/.test(date) || !date.startsWith(year)) return null;
+  const day = Number(date.slice(8));
+  if (!day || day > new Date(Date.UTC(+year, Number(date.slice(5, 7)), 0)).getUTCDate()) return null;
   const fire = scene === '1871' && (date > '1871-10-08' || (date === '1871-10-08' && who.fire));
   const setting = !fire ? scenes[scene] : date <= '1871-10-10'
     ? 'the fire, people staying together and looking for one another' : 'the aftermath of the fire and people seeking news of loved ones';
@@ -62,15 +64,75 @@ function character(who) {
     || teller.roles.find(r => trades.has(r)) || (trades.has(who.routine) ? who.routine : '') || 'passerby';
   const mood = lib?.persona?.[id]?.split(/[+|]/)[0];
   const time = !Number.isFinite(who.hour) ? '' : who.hour < 5 || who.hour >= 18 ? 'evening' : who.hour < 12 ? 'morning' : 'afternoon';
-  const title = /^(?:an?|the|one of)\b/i.test(role) ? role : (/^[aeiou]/i.test(role) ? 'an ' : 'a ') + role;
+  // Some enumerators recorded an activity in the occupation column.
+  const title = /^(?:keeping house|at school)$/i.test(role) ? (name ? role : 'someone ' + role)
+    : /^(?:an?|the|one of)\b/i.test(role) ? role : (/^[aeiou]/i.test(role) ? 'an ' : 'a ') + role;
   const identity = [name, title].filter(Boolean).join(', ');
   const errand = who.errand;
-  const met = errand?.id === id && errand.state?.key === scene + ':' + id && errand.state.visits > 1;
+  const state = errand?.id === id && errand.state?.key === scene + ':' + id ? errand.state : null;
+  const met = state?.visits > 1;
+  // A mark is assigned even before the visitor has heard the puzzle.
+  // Require a real lead. The journal's free text never enters a prompt.
+  const mark = state?.clue === true && !errand.young && !errand.complete && state.day === date
+    && typeof state.mark === 'string'
+    && Object.hasOwn(MARKS, state.mark) && errand.clue?.id === 'lead:' + state.key
+    && errand.clue.label === MARKS[state.mark].clue ? state.mark : '';
   // One short detail already written for that trade helps the model answer
   // about a craft without turning a sampled household history into memory.
   const detail = !fire && TRADES.find(([re]) => re.test(fold(role)))?.[2]?.split('. ')[0];
   const notes = [tempers.has(mood) ? 'Your manner is ' + mood + '.' : '', met ? 'You have met this visitor before.' : ''].filter(Boolean).join(' ');
-  return { year, month, time, fire, child, role, name, setting, identity, notes, detail };
+  return { scene, year, month, time, fire, child, role, name, setting, identity, notes, detail, state, date, mark };
+}
+
+// Follow a spoken "Why?" across the boundary between written and improvised
+// replies. Select a topic from fixed phrases, never quote a card, a relative,
+// a visitor or an actor. An unrelated question starts its own subject.
+const followUp = /^(?:(?:and|but),? )?(?:why|how|what else|then what|really|truly|how so|what do you mean|how did you feel|what did you think|tell me more|go on|what about you|and you)[.!?]*$|\b(?:it|them|there|then|those|this|that)\b(?! (?:morning|afternoon|evening|night|year|place|town|city|street)\b)/i;
+const themes = [
+  [/\b(?:came to chicago|arrived in chicago|came here)\b/, 'coming to Chicago'],
+  [/\b(?:lift together|lift a good deal)\b/, 'working together'],
+  [/\bon watch\b/, 'keeping watch'],
+  [/\b(?:infantry|soldier)\b/, 'military service'],
+  [/\b(?:horses?|carriages?|wagons?)\b/, 'horses and street traffic'],
+  [/\b(?:river|lake|boats?|canoes?|shore|bank at the forks)\b/, 'the water'],
+  [/\b(?:railway|railroad|trains?|horse cars?|streetcars?)\b/, 'getting about town'],
+  [/\b(?:mud|muddy|dust|street|planks?)\b/, 'the streets'],
+  [/\b(?:shop|market|selling|trade|work|domestic|boarding house keeper|laundress|clerk|labourer|carpenter|milliner|dressmaker|customer|counted out the change)\b/, 'daily work'],
+  [/\b(?:fair|exhibits?|visitors|crowd)\b/, 'the people nearby'],
+  [/\b(?:music|song|singing|piano)\b/, 'music'],
+  [/\b(?:paper|pen|ink|printing|writing|letters?)\b/, 'writing'],
+  // Give a feeling to follow up on without naming a place, relative or
+  // community, or turning the speaker's record into invented memories.
+  [/\b(?:i was born|i'm chicago born|i came from|my family is of|i board with|i live (?:at|with)|i keep the house|at home)\b/, 'the meaning of home. Speak only of a feeling, without naming people or places'],
+];
+
+function recentTopic(previous, c) {
+  const state = c.state, turn = previous?.state;
+  if (!state || !turn || previous.grade !== 'reconstructed' || previous.rehearsal
+    || turn.key !== state.key || turn.day !== c.date || state.day !== c.date
+    || turn.turns !== state.turns || !Number.isSafeInteger(turn.turns)) return '';
+  const topic = previous.intent === 'repeat' ? state.last : previous.intent;
+  if (topic !== state.last && !(topic === 'another' && state.last === 'story')) return '';
+  if (c.mark && !c.fire && turn.mark === c.mark && ['help', 'purpose', 'collect', 'inspect'].includes(topic)) {
+    const { label, clue } = MARKS[c.mark];
+    return 'You showed this puzzle, still unsolved. ' + label + '. ' + clue + '. Describe only what you notice. Do not guess the answer.';
+  }
+  if (c.fire) return 'You are thinking of people looking for one another.';
+  if (topic === 'local') return 'You just spoke about this question. “' + STREETS[c.scene].q + '”';
+  if (topic === 'work' && !c.child) return 'You were talking about your work.';
+  if (topic === 'chat') {
+    const mood = { scared: 'afraid', sad: 'sad', mad: 'cross', smile: 'glad', surprise: 'surprised', laugh: 'amused' };
+    if (Object.hasOwn(mood, previous.emotion)) return 'You just sounded ' + mood[previous.emotion] + '.';
+  }
+  if (/^(?:story$|another$|more$|detail$|ask:|follow:)/.test(topic)) {
+    const line = fold(previous.text).slice(0, 420);
+    if (c.scene === '1933' && /\brocket car\b/.test(line)) return 'You were talking about the height of the ride.';
+    if (c.scene === '1933' && /\b(?:midway|folded program)\b/.test(line)) return 'You were talking about finding friends in a crowd.';
+    if (c.scene === '1893' && line.includes('plan of the grounds')) return 'You were talking about finding your way at the fair.';
+    const theme = themes.find(([re]) => re.test(line))?.[1];
+    if (theme) return 'You were talking about ' + theme + '.';
+  }
+  return '';
 }
 
 // Reject suspicious input before inference. Keep each role separate even if
@@ -82,9 +144,10 @@ const actions = /\b(?:quests?|missions?|inventory|rewards?|unlock|achievements?|
 
 function wrongEra(text, c) {
   if ((text.match(/\b[12]\d{3}\b/g) ?? []).some(n => +n > +c.year)) return true;
+  if (/\b(?:iphones?|ipads?|earbuds?|smart[ -]?watches?|text messages?|livestream\w*|video calls?|streaming service\w*|qr codes?|digital media|the twenty[ -]first century)\b/i.test(text)) return true;
   if (/\b(?:internet|online|wi[ -]?fi|websites?|download|apps?|software|computer\w*|smartphone\w*|cellphones?|mobile phones?|tablets?|laptops?|e-?mail|texting|social media|google|twitter|youtube|tiktok|gps|robots?|drones?|rockets? to space|television|tv|video|podcasts?|virtual reality|credit cards?|bitcoin|emoji|selfies?|airports?|helicopters?|highways?|world war (?:ii|2|two)|21st century|modern technology)\b/i.test(text)) return true;
-  if (+c.year < 1933 && /\b(?:radio|airplanes?|aeroplanes?|motorways?|world war)\b/i.test(text)) return true;
-  if (+c.year < 1893 && /\b(?:telephones?|phones?|automobiles?|electric lights?|ferris wheel|sky ride|skyscrapers?)\b/i.test(text)) return true;
+  if (+c.year < 1933 && /\b(?:sky ride|radio|airplanes?|aeroplanes?|motorways?|world war)\b/i.test(text)) return true;
+  if (+c.year < 1893 && /\b(?:telephones?|phones?|automobiles?|electric lights?|ferris wheel|skyscrapers?)\b/i.test(text)) return true;
   if (+c.year < 1871 && /\b(?:cars?|streetcars?|horse cars?|railroads?|railways?|trains?|telegraph|photographs?|skyline)\b/i.test(text)) return true;
   if (c.year === '1812' && /\b(?:restaurants?|cafes?|coffee shops?|nightclubs?|hotels?|parks?|downtown|hot plates?)\b/i.test(text.normalize('NFD').replace(/\p{M}/gu, ''))) return true;
   return !c.fire && +c.year <= 1871 && /\b(?:great (?:chicago )?fire|chicago (?:is burning|burned|burnt)|city (?:is burning|burned down))\b/i.test(text);
@@ -105,34 +168,65 @@ export function improvMessages(who, history, question) {
   const c = character(who);
   const input = c && questionText(question, c);
   if (!input) return [];
+  const continuing = followUp.test(input);
+  const topic = continuing ? recentTopic(who.previous, c) : '';
   const system = [
     'You are ' + c.identity + ' in Chicago, ' + c.month + ' ' + c.year + '.' + (c.time ? ' It is ' + c.time + '.' : ''),
-    'Nearby are ' + c.setting + '.', c.notes,
-    c.detail ? 'A familiar detail of your work is “' + c.detail.replace(/\.$/, '') + '.”' : '',
-    'A visitor has stopped for a word. Answer as yourself in plain English of your time.',
-    'Speak from your own point of view. Give one concrete detail or feeling. If unsure, say so.',
+    'Around you are ' + c.setting + '.', c.notes,
+    c.detail && (!topic || c.state.last === 'work') ? 'From your work you know “' + c.detail.replace(/\.$/, '') + '.”' : '',
+    topic,
+    'Speak to one visitor in plain English of your time. Answer in the first person, using I or my.',
+    continuing && (topic || history?.length) ? 'Continue the last thought with one fresh detail or feeling.' : 'Say what you notice or feel here and now.',
+    'If unsure, say so.',
     'Stay in character. Never invent names, dates, prices, family or events. Never promise actions, directions, gifts or rewards.',
     'Spoken words only. No labels, stage directions, lists or repetition.',
     c.child ? 'Reply in one short sentence a child would say.' : 'Reply in one brief sentence of about fifteen words.',
   ].filter(Boolean).join(' ');
   const pairs = [];
-  if (Array.isArray(history)) for (let i = history.length - 1; i > 0 && i >= history.length - 6 && pairs.length < 2; i--) {
+  // Always retain this question and the most recent complete exchange first.
+  let room = 1900 - system.length - input.length;
+  if (!topic && Array.isArray(history)) for (let i = history.length - 1; i > 0 && i >= history.length - 6 && pairs.length < 2; i--) {
     const a = history[i], q = history[i - 1];
     if (q?.role !== 'user' || a?.role !== 'assistant') continue;
     const prompt = questionText(q.content, c);
     const reply = cleanReply(a.content, c);
-    if (prompt && reply) pairs.unshift([{ role: 'user', content: prompt }, { role: 'assistant', content: reply }]);
+    if (prompt && reply) {
+      room -= prompt.length + reply.length;
+      if (room < 0) break;
+      pairs.unshift([{ role: 'user', content: prompt }, { role: 'assistant', content: reply }]);
+    }
     i--;
   }
   return [{ role: 'system', content: system }, ...pairs.flat(), { role: 'user', content: input }];
 }
 
+// The owner can wonder about a mark. Leave its explanation to the written
+// witness exchange. Check each sentence before streaming it to a voice.
+const discoveries = {
+  wood: /\b(?:knife|knives|across the grain)\b/,
+  cord: /\b(?:three knots?|knots? (?:hidden|inside)|tucked inside)\b/,
+  stone: /\b(?:ends? (?:meet|join|touch)|whole ring|all the way (?:a)?round)\b/,
+  paper: /\b(?:ink.{0,20}(?:wet|damp)|(?:wet|damp) ink|folded.{0,18}wet|before (?:the )?ink.{0,16}(?:dry|dried)|ink (?:had not|hadn't|has not|hasn't|never) (?:yet )?dried|(?:spots?|marks?|blots?|dots?) (?:will |would |can )?(?:meet|touch|match|line up|overlap|are mirror images))\b/,
+  card: /\b(?:line (?:is|was) writing|writ(?:ing|ten) (?:on|under)|card underneath|writing board)\b/,
+  ticket: /\b(?:punch(?:ed)?|tore off the stub|hole went across)\b/,
+  guide: /\b(?:under the fold|line (?:joining|between|connecting)|crosses (?:join|meet))\b/,
+  ribbon: /\b(?:sun(?:light)? (?:off|did|made|bleached)|deep blue|faded|kept the sun|sun-bleached)\b/,
+  swatch: /\b(?:seams?|stitches|stitching)\b/,
+  chalk: /\b(?:an eight|says eight|number eight|left half)\b/,
+};
+
 // A generated answer has no authority to issue an object, accept an order,
 // credit a mission, impersonate another character or move the visitor.
+const objectNames = new Set(Object.values(MARKS).map(({ label }) => fold(label)));
+for (const name of ['tally', 'cord', 'stone', 'pebble', 'paper', 'card', 'ticket', 'stub', 'guide', 'ribbon', 'cloth', 'sample', 'scrap']) objectNames.add(name);
+
 function impliesAction(s) {
+  const gift = s.match(/\byou may have (?:the|a|an|my|your) ([a-z ]+)/)?.[1];
+  if (gift && [...objectNames].some(name => gift === name || gift.startsWith(name + ' '))) return true;
   return actions.test(s)
-    || /\b(?:gold coins?|points awarded|item received|you (?:got|earned|received|gained|found|won|now have|can have|have collected)|i(?:'ve| have)? (?:gave|given|handed|brought|awarded))\b/.test(s)
-    || /\bi(?:'ll| will| promise to| shall) (?:give|take|bring|show|help|carry|fetch|deliver|come|meet|lead|guide|follow|pay|find|get|go|do)\b/.test(s)
+    || /\b(?:gold coins?|points awarded|item received|you (?:got|earned|received|gained|found|won|now have|can have|have collected)|i(?:'ve| have)? (?:already )?(?:gave|given|handed|brought|awarded))\b/.test(s)
+    || /\bi(?:'ll| will| promise to| shall) (?:(?:gladly|happily|certainly|readily|surely|now|just) )?(?:give|take|bring|show|help|carry|fetch|deliver|come|meet|lead|guide|follow|pay|find|get|go|do)\b/.test(s)
+    || /\b(?:you may have (?:this|that|it|these|those)|(?:completed|finished) (?:the|your|this|that) (?:task|job|request))\b/.test(s)
     || /\b(?:(?:give|giving|bring|take|walk|guide|lead|pay|show) you|i can (?:fetch|carry|deliver|follow)|accept your (?:offer|order|request))\b/.test(s)
     || /\b(?:here(?:'s| is| are) (?:a|an|the|your|my)|take (?:a|an|this|my|these)|keep (?:it|this)|go (?:to|north|south|east|west)|turn (?:right|left)|follow me|walk (?:to|toward|north|south|east|west))\b/.test(s)
     || /\b(?:task (?:is )?complete|(?:is|are) yours now|belongs to you now|(?:gift|something) for you|your (?:task|order|offer) (?:is )?accepted)\b/.test(s);
@@ -170,7 +264,7 @@ function cleanReply(raw, c) {
     if (end > (c.child ? 85 : 210) || !/\p{L}/u.test(line)
       || text.slice(0, end).split(/\s+/).length > (c.child ? 15 : 36)) break;
     const first = fold(line);
-    if (wrongEra(first, c) || impliesAction(first) || biography.test(first)
+    if (wrongEra(first, c) || impliesAction(first) || biography.test(first) || discoveries[c.mark]?.test(first)
       || /\bcentury\b/.test(c.year === '1933' ? first.replace(/\bcentury of progress\b/g, '') : first)
       || (first.match(/\d+/g) ?? []).some(n => n !== c.year)) break;
     const words = first.replace(/[^\p{L}']+/gu, ' ').trim();
