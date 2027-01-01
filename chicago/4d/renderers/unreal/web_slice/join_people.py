@@ -2,13 +2,14 @@
 """Join each exported web person into one skinned mesh with three surfaces, for Unreal's instancing.
 
     python3 join_people.py --figures <slice>/figures --out <new dir> [--assets ../../../assets/humans/web]
+    python3 join_people.py --figures <export>/life/dresses --out <new dir>        each dress once (life_export.mjs)
 
 The web's exporter writes a person as 11 to 18 separate meshes, some weighted to 56 bones and some to 72.
 The engine's Instanced Skinned Mesh component draws one mesh for each dress, so here they become one:
 
   skin   the body, with its own picture (it is lit as skin);
   cloth  every garment, shoe, button and eye: one picture that holds the garments' own pictures and a flat
-         square for each plain colour, and a second one for how rough each is;
+         square for each plain colour, and a second one for how rough each is, and which are metal;
   hair   the hair cap and the hair strips, in one picture with holes.
 
 Every vertex keeps its place, normal and weights; only the picture coordinates of what moved into a shared picture
@@ -32,7 +33,8 @@ HERE = Path(__file__).resolve().parent
 DECODER = HERE.parents[1] / 'web/vendor/three-0.185.1/addons/libs/meshopt_decoder.module.js'
 TYPES = {5120: 'i1', 5121: 'u1', 5122: 'i2', 5123: 'u2', 5125: 'u4', 5126: 'f4'}
 WIDTH = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}
-CLIPS = ('recorded', 'walk')
+CLIPS = ('recorded', 'walk')          # of a person from export_web_slice.mjs
+DRESS_CLIPS = ('stand', 'talk', 'walk')   # of a dress from life_export.mjs, whose file is figure_<dress>.glb
 SURFACES = ('skin', 'cloth', 'hair')
 FLAT = 32                 # pixels to a side of a plain colour's square
 CLOTH = (1024, 512)
@@ -116,17 +118,18 @@ class Look:
     """One person's three surfaces: their pictures, and where each of the web's materials sits in them."""
 
     def __init__(self, g):
-        self.seat, self.pictures = {}, {}
+        self.seat, self.pictures, self.metal = {}, {}, False
         cloth, rough = Image.new('RGBA', CLOTH, (128, 128, 128, 255)), Image.new('RGB', CLOTH, (255, 255, 0))
-        x, flat = 0, 0
+        x, flat, strips = 0, 0, None
         for m in g.j['materials']:
             name, pbr = m['name'], m['pbrMetallicRoughness']
             factor, map_ = pbr.get('baseColorFactor', [1, 1, 1, 1]), pbr.get('baseColorTexture')
             if name in self.seat:
                 continue
-            if 'normalTexture' in m or pbr.get('metallicFactor', 1) or 'metallicRoughnessTexture' in pbr:
+            kind, r, metal = surface_of(name), round(pbr['roughnessFactor'] * 255), round(pbr.get('metallicFactor', 1) * 255)
+            if 'normalTexture' in m or 'metallicRoughnessTexture' in pbr or metal and (kind != 'cloth' or map_):
                 raise ValueError(f'{name}: this has a map or a shine that joining would lose')
-            kind, r = surface_of(name), round(pbr['roughnessFactor'] * 255)
+            self.metal |= metal > 0
             own = painted(g.picture(map_['index']), factor) if map_ else None
             if kind == 'skin':
                 self.pictures['skin'], self.seat[name] = own.convert('RGB'), (0, 0, 1, 1)
@@ -145,17 +148,18 @@ class Look:
                 at = (flat * FLAT, CLOTH[1] - FLAT)
                 flat += 1
                 colour = tuple(int(v) for v in np.round(srgb(np.array(factor[:3])) * 255))
-                for picture, fill in ((cloth, colour + (255,)), (rough, (255, r, 0))):
+                for picture, fill in ((cloth, colour + (255,)), (rough, (255, r, metal))):
                     picture.paste(fill, (*at, at[0] + FLAT, at[1] + FLAT))
                 self.seat[name] = ((at[0] + FLAT / 2) / CLOTH[0], (at[1] + FLAT / 2) / CLOTH[1], 0, 0)
             else:
                 strips = name, factor
         hair = self.pictures['hair']
-        if np.asarray(hair)[:HAIR_FLAT, :HAIR_FLAT, 3].max():
+        if strips and np.asarray(hair)[:HAIR_FLAT, :HAIR_FLAT, 3].max():
             raise ValueError('the corner kept for the hair strips is not empty')
-        colour = tuple(int(v) for v in np.round(srgb(np.array(strips[1][:3])) * 255))
-        hair.paste(colour + (255,), (0, 0, HAIR_FLAT, HAIR_FLAT))
-        self.seat[strips[0]] = (HAIR_FLAT / 2 / hair.width, HAIR_FLAT / 2 / hair.height, 0, 0)
+        if strips:
+            colour = tuple(int(v) for v in np.round(srgb(np.array(strips[1][:3])) * 255))
+            hair.paste(colour + (255,), (0, 0, HAIR_FLAT, HAIR_FLAT))
+            self.seat[strips[0]] = (HAIR_FLAT / 2 / hair.width, HAIR_FLAT / 2 / hair.height, 0, 0)
         self.pictures['cloth'], self.pictures['cloth_rough'] = cloth.convert('RGB'), rough
 
     def place(self, name, uv, count):
@@ -241,7 +245,7 @@ def write(path, name, g, bones, shape, look, clips):
         im['bufferView'] = w.view(f.getvalue())
     tex = lambda i: {'index': i}
     materials = [{'name': 'skin', 'doubleSided': True, 'pbrMetallicRoughness': {'baseColorTexture': tex(0), 'metallicFactor': 0, 'roughnessFactor': .68}},
-                 {'name': 'cloth', 'doubleSided': True, 'pbrMetallicRoughness': {'baseColorTexture': tex(1), 'metallicRoughnessTexture': tex(2), 'metallicFactor': 0}},
+                 {'name': 'cloth', 'doubleSided': True, 'pbrMetallicRoughness': {'baseColorTexture': tex(1), 'metallicRoughnessTexture': tex(2), 'metallicFactor': int(look.metal)}},
                  {'name': 'hair', 'doubleSided': True, 'alphaMode': 'MASK', 'alphaCutoff': look.cut,
                   'pbrMetallicRoughness': {'baseColorTexture': tex(3), 'metallicFactor': 0, 'roughnessFactor': .65}}]
     primitives = []
@@ -291,7 +295,10 @@ def main():
     a.out.mkdir(parents=True)
     report = []
     for f in sorted(a.figures.glob('*.glb')):
-        g, name = Glb(f), f.stem.replace('figure_hi_inside_', 'person_')
+        g, name = Glb(f), f.stem.replace('figure_hi_inside_', 'person_').replace('figure_', 'dress_')
+        clips = DRESS_CLIPS if name.startswith('dress_') else CLIPS
+        if missing := set(clips) - {x['name'] for x in g.j.get('animations', [])}:
+            raise ValueError(f'{name}: it has no movement called {", ".join(sorted(missing))}')
         bones = [g.j['nodes'][k]['name'] for k in max((s['joints'] for s in g.j['skins']), key=len)]
         lost = {g.j['nodes'][k]['name'] for s in g.j['skins'] for k in s['joints']} - set(bones)
         if lost:
@@ -301,7 +308,7 @@ def main():
         for level, source in enumerate((g, Glb(a.assets / f'{dress}.lod2.glb'), Glb(a.assets / f'{dress}.lod3.glb'))):
             shape = joined(source, (g, bones), look)
             file = a.out / (f'{name}.glb' if not level else f'{name}.lod{level}.glb')
-            write(file, name, g, bones, shape, look, CLIPS if not level else ())
+            write(file, name, g, bones, shape, look, clips if not level else ())
             v = np.concatenate([o['v'] for o in shape.values()])
             said['levels'].append({'file': file.name, 'triangles': {s: len(o['i']) // 3 for s, o in shape.items()}, 'vertices': len(v),
                                    'low': v.min(0).round(3).tolist(), 'high': v.max(0).round(3).tolist()})

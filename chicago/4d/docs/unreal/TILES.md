@@ -405,6 +405,49 @@ On 28 December 2026 both had let 1835 lose its plants without a failure.
 unit they belong to is kept. The same picture then had other bytes than the ledger names, and `build_year_app.py` refused the
 year. A kept unit now gets its own files back before the swap (`kept_files_put_back`).
 
+## The people
+
+```
+node life_export.mjs --year 1835 --out <export>             # browser, needs a GPU; half a minute
+python3 life_bundle.py verify <export> --scene 1835 --source <chicago/4d>
+python3 join_people.py --figures <export>/life/dresses --out <new dir>
+python3 test_life_contract.py --export <export> --source <chicago/4d> --ground <tiles export> --work <empty dir>
+```
+
+Who is out of doors within 250 m of the year's walking route (`routes/`), at the scene's hour. The files lie beside a
+finished export, or in a folder of their own; the town is not read again. So far only 1835 has been exported.
+
+| file | holds |
+|---|---|
+| `LIFE.json` | the stamp: the web's files it was made from, the exporter, the hash of every file below; written last |
+| `life/people.json` | one record for each person |
+| `life/dresses/figure_<dress>.glb` | each dress once, with the movements `stand`, `talk` and `walk` |
+
+- **Nobody is placed here.** The list is the page's own day (`human-days.js`); where each one stands, and a walker's
+  round, are read off a second crowd made with the page's own `crowd.js`, with its clock in our hands. Whole figures the
+  page has already built are put on that list, since it leaves them out. No file of the web is changed.
+- **A person**: `id`, `dress`, `does` (stand, talk, walk, work) and `plays`, the movement to show for it; `place`
+  [metres east, north, up], the feet on the ground; `heading_deg` clockwise from north; `looks`: their own height (a
+  scale on the dress), age, sex and build, a tint for the skin, the colour and cut of the hair, `colours` by the web's
+  material names (linear), `without` and `not_worn` for what they have put off. Each dress has its own colours in
+  `LIFE.json`, to hold these against.
+- **A walker's `path`**: to and fro between `from` and `to`. `t` seconds after the start they are
+  `x = (t + start_s) mod round_s` into the round: `length_m / speed_m_s` seconds from `from` to `to`, a rest of
+  `rest_at_to_s`, the way back, a rest of `rest_at_from_s`. In the last `turn_s` of a rest they turn half round, to their
+  `right` or `left`, by `u*u*(3-2u)`. `ground` is the height along the way, [metres from `from`, metres up], straight
+  between its points. The movement is `walk` on the way and `stand` in the rests.
+- **A dress** is the web's figure at detail level 1, worn by nobody: the body as drawn, with the hair most of its wearers
+  have. It was led over level ground at the crowd's pace (1.25 m/s for everybody, as on the web), so `walk` needs no change
+  of speed to go with the path; `stride_m`, `strides` and `seconds` say how long it is. A movement's last pose is its first:
+  `walk` is two whole strides, `stand` and `talk` are 8 and 10 seconds whose first two are faded in from what came after the
+  end. It moves on the spot and faces +z in the file.
+- **Work is not recorded**: those people have `plays: stand` and `work_not_recorded`. `carries` says what a haul has in hand.
+  People on or with a wagon are in `left_out`.
+- **Unchanged sources write nothing**, as for the tiles; `--check` says what is stale, and a forced second export is the
+  same to the byte. Refused in plain words: a missing, cut
+  short or changed file, people of another year or beside the town of another, other records than the town's, another
+  kind of export, a source that has changed since.
+
 ## A year as a Mac app
 
 `build_year_app.py` packages an imported year with the native walker: `--tiles-project` is the project `run_tiles.py` wrote, `--year`
