@@ -11559,6 +11559,17 @@ step "Door approaches, waiting points, freight and fair benches across six years
 step "The Windows release check handles slow starts and only stops its own Chrome (T-4828)" \
   node --test tools/test_pc_32bit_check.mjs
 
+# T-4732 (People H24 follow-up), round 14: round 13's review still saw John's pinstripes jog into a
+# Z at the lapel notch (materials/wool-r13-lapel) and the new sleeve seam a little low. The lapels
+# took the coat's pull of the upper arm and slid past their roll line when the arms came down;
+# the frock coat's chest panel, the waistcoat under it and the lapels over it are now carried on the
+# collarbone (human-trim.js holdChest), and the
+# seam's plane leans in over the arm's line to the shoulder point (fabric.js LAY.lean). Node only
+# (John's coat dressed by the page's passes, bind to idle pose), about 5 s. Not a visual review.
+# Added at the end to keep earlier steps in their --part k/N slots.
+step "John's lapels move with the chest (no shear at the notch) and the sleeve seam crosses the shoulder point (T-4732)" \
+  node tools/test_fabric_t4732_notch_seam.mjs
+
 # T-4729 (People H22 follow-up, round 14): the 1812 private's crossbelts stood about 7 mm off his
 # coat, ragged over the shoulder where the red collar came through, and ended in a band cut square
 # at the coat's hem. human-fair.js now reads a carried piece's height the right way round for the

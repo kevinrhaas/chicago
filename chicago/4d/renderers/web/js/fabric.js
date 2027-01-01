@@ -222,9 +222,17 @@ export const JET = Object.freeze({
  *             it as cloth folded over would show them (0: off).
  * Round 13's picture run 2 (52220657005, materials/wool-r13-lapel*, wool-r13-coat*): the seam reads
  * as a set-in sleeve's seam where the raw break showed; edge (.5) and fold (.015 to .06) changed
- * nothing to see, the notch's Z among it, so both are left off.
+ * nothing to see, the notch's Z among it, so both are left off. (The notch's Z was the lapels'
+ * skinning, not their lay: human-trim.js CHEST_HELD, T-4732.)
+ * T-4732 (round 13's review: the new seam "sits a little low"; T-4309's ticket: the seam at the
+ * shoulder line):
+ *   lean      the seam's plane leans in over the arm's line: above it, the seam stands this much
+ *             nearer the neck for each unit up (|x| - arm.x + lean * (y - arm.y) = 0), so it crosses
+ *             the top of the shoulder where its slope turns down into the arm (the shoulder point,
+ *             some 25 mm in from the upperarm joint on John's coat), as a tailored sleeve's head is
+ *             set; at and below the arm's line (the armpit, the underarm) the plane is as it was.
  */
-export const LAY = Object.freeze({ lapel: /(^|_)(lapels?|revers)(_|$)/, armFloor: .17, armReach: .14, seam: .8, edge: 0, fold: 0 });
+export const LAY = Object.freeze({ lapel: /(^|_)(lapels?|revers)(_|$)/, armFloor: .17, armReach: .14, seam: .8, edge: 0, fold: 0, lean: .45 });
 /**
  * T-4309 round 10 (an independent reviewer, 2026-12-27, on build-server pictures of dev: "moiré
  * across the wool pinstripe and the silk"): how fine a wave of the cloth may be drawn. Every wave
@@ -684,12 +692,13 @@ const COLOR = `
     //    some 50 mm apart, in steps along every facet; only the cross lines' way up does;
     //  - a sleeve's runs down the arm: round the arm's own line (chiFinArm; the bind pose holds it
     //    out level along x), the underarm seam where the round comes back on itself; body and
-    //    sleeve meet at the shoulder as at a set-in sleeve's seam;
+    //    sleeve meet at the shoulder as at a set-in sleeve's seam (T-4732: its plane leans in over
+    //    the arm's line, LAY.lean, to cross the shoulder where its slope turns into the arm);
     //  - a lapel's (chiFinLay, its own twin of the garment's material) is the coat front's turned
     //    back over the roll line, as a lapel is cut: the stripes mirrored in it, flat across the
     //    lapel whatever way its facets face.
     vec2 rp = vec2( atan( p.x, p.z ) * rad, an.y > 0.75 ? p.z : p.y );
-    vec3 chiArm = vec3( abs( p.x ) - chiFinArm.x, p.y - chiFinArm.y, p.z - chiFinArm.z );
+    vec3 chiArm = vec3( abs( p.x ) - chiFinArm.x + ${LAY.lean.toFixed(2)} * max( p.y - chiFinArm.y, 0.0 ), p.y - chiFinArm.y, p.z - chiFinArm.z );
     float chiArmR = length( chiArm.yz );
     if ( chiFinArm.w > 0.5 && chiArm.x > 0.0 && chiArmR < ${LAY.armReach.toFixed(2)} * upm ) rp = vec2( atan( chiArm.z, chiArm.y ) * max( chiArmR, 0.02 * upm ), abs( p.x ) );
     if ( chiFinLay[ 0 ].w > 0.5 ) { vec3 m = vec3( abs( p.x ), p.y, p.z ); rp = vec2( dot( m, chiFinLay[ 0 ].xyz ), dot( m, chiFinLay[ 1 ].xyz ) ); }
