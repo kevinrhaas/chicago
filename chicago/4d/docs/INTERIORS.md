@@ -2056,6 +2056,20 @@ in, its grade, the basis its place rests on and that basis's records; the record
 `data/sources` into `interiors/furniture/sources.json` (`node tools/interior_card_sources.mjs`),
 so the card cites them by name without the whole source index.
 
+**Picking through openings (T-4895).** Seeing part of the bedroom through a
+doorway puts all its furniture in the list of candidates. Before showing a
+card, `blocksInspection` checks the line to the nearest box against room edges
+at the actual height of the ray. A window passes the ray between sill
+and head. A shut street door blocks it. When the door swings, `pickAt`
+checks the moving leaves. Try the plaster beside the O’Leary bedroom
+door, then look through the opening. The inspection test repeats this
+with the cottage’s own fittings. In 1871 landmarks it also checks
+upper floors, leaving the incoming stair wells open. Look up and down
+through a well at Palmer House and try just beside it. A piece is still
+picked by its box, so a carved outline is approximate. Compound
+buildings whose room polygons use different local frames still use the
+original box test.
+
 The lamps of the room the visitor stands in are an Interact thing: "Light the lamps" or "Put out
 the lamps" sets the room in `light.mjs`'s `lampsSet`, which the relight obeys over the
 lamplighter's rule, and the room is relit. Not done here: drawers that open, and leaves on the
@@ -2104,6 +2118,37 @@ inside the slice").
   the share lit at each hour is ours, not a record. The street walls' named buildings stand on kit
   forms and are covered; the tall landmarks `landmarks.js` draws from primitives (churches, towers)
   keep their dark glass.
+
+## Finishes across the fourteen landmarks (T-4895)
+
+A board keeps its grain along its length. The door trim in `assemble.mjs`
+uses the identity of the opening and the side of the frame to choose a
+strip of the wood scan. A cut for a window preserves the run of skirting
+along the wall. At the barn, elevator and pumping station, follow one
+long timber and then a turned piece. On the latter the scan wraps round
+the circumference. The guest rooms also vary which strip is used.
+
+At First National Bank, follow one vein over the edge of the counter.
+The marble reuses a layer of the existing pattern atlas. Each upright
+over a wicket rests on the head rail, leaving the opening clear. At Field,
+Leiter & Co., look at a roll of muslin from the side. Over at Crosby’s,
+look across the curtain folds, then up into the dome. In the gallery, the kit hangs extra pictures
+only between the windows, clear of the two tiers on the other walls.
+Compare the
+light across the Court House skylight with the individual panes in
+the churches. The Chamber of Commerce uses separate finishes for
+writing surfaces and their frames. The cuts, colours and patterns are
+reconstructions recorded in `L-1871-landmark-finishes-4895`.
+
+In the hotel dining rooms, take a step beside a place setting and watch
+the far rim of the glass. The inner wall meets the outer wall all the way
+round. Both faces share the previous triangle allowance. The shader
+estimates the shade under the lip and the narrow highlight on it. It
+still approximates transmission through the bowl.
+
+Run `node tools/build_landmark_interiors_1871.mjs --check` to verify
+the plans. Run `node --test tools/test_interiors_{surfaces,landmark,inspect}.mjs`
+in Bash to exercise the finishes, geometry and inspection.
 
 ## The public rooms of three hotels in 1871 (T-4088)
 

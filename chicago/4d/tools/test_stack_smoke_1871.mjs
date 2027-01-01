@@ -100,6 +100,46 @@ layer.update(0.5, camera, { paused: true });
 assert.deepEqual(Float32Array.from(mesh.instanceMatrix.array.slice(0, mesh.count * 16)), before, 'a paused clock moves no smoke');
 layer.update(0.1, camera);
 assert.notDeepEqual(Float32Array.from(mesh.instanceMatrix.array.slice(0, mesh.count * 16)), before, 'a running clock does');
+
+// T-4913: keep a visible part of the sparse Light column over the rim between releases.
+// Isolate each stack without changing its index, which seeds the order of its puffs.
+const size = new THREE.Vector3(), rimCamera = new THREE.PerspectiveCamera();
+for (const [i, s] of stacks.entries()) {
+  const isolated = [];
+  isolated[i] = s;
+  const top = 180 + s.top_m;
+  rimCamera.position.set(s.e, 182, -s.n + 75);
+  for (const detail of Object.keys(PUFFS)) {
+    const plume = createStackSmoke1871({ stacks: () => isolated, groundAt: () => 180, detail: () => detail });
+    const [draw] = plume.group.children, count = puffsOf(s.rate, detail);
+    assert.equal(plume.group.children.length, 1);
+    const dt = detail === 'light' ? 0.125 : 0.25;
+    for (let t = 0; t <= LIFE_S; t += dt) {
+      plume.update(t ? dt : 0, rimCamera);
+      assert.equal(draw.count, count);
+      let covered = false;
+      for (let j = 0; j < count; j++) {
+        draw.getMatrixAt(j, M);
+        P.setFromMatrixPosition(M);
+        size.setFromMatrixScale(M);
+        const q = puffAt(s, i, j, count, t, top);
+        const alpha = draw.geometry.getAttribute('aAlpha').getX(j);
+        assert.equal(alpha, Math.fround(q.alpha), 'preserve puff opacity');
+        assert.equal(size.x, Math.fround(q.size), 'preserve puff width');
+        assert.ok(P.y >= top && size.y > 0 && size.y <= 2 * size.x, 'confine the stretch to two widths');
+        if (detail !== 'light' || q.shade >= 0.5) {
+          assert.ok(Math.hypot(P.x - q.x, P.y - q.y, P.z - q.z) < 0.001 && size.y === size.x,
+            `${s.id}: only young Light puffs can change`);
+        }
+        // Worst side view. Exclude transparent corners and the soft outer edge of the radial map.
+        const overhang = Math.max(0, Math.hypot(P.x - s.e, P.z + s.n) - s.w_m / 2);
+        if (alpha > 0.05 && Math.hypot(overhang / size.x, (P.y - top) / size.y) < 0.45) covered = true;
+      }
+      if (detail === 'light') assert.ok(covered, `${s.id}: Light smoke detached from its rim at ${t} s`);
+    }
+    plume.dispose();
+  }
+}
 // the lighter tiers keep fewer puffs, and nothing is drawn beyond a tier's range
 tier = 'light'; layer.update(0.016, camera);
 assert.ok(layer.census().puffs < full.puffs && layer.census().puffs > 0, 'Light keeps fewer puffs');

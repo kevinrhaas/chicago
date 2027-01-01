@@ -169,11 +169,50 @@ test('a kind re-tints a part, never moves it, and a dressing piece is of the mat
   }
 });
 
+test('the 1933 electric refrigerator keeps its silhouette and scale without the detailed asset', async () => {
+  const id = M.modelFor(mk, 'ice_box', 1933).id;
+  const spec = mk.models[id];
+  assert.equal(spec.family, 'refrigerator');
+  assert.equal(mk.models[M.modelFor(mk, 'ice_box', 1904).id].family, 'carcase');
+  assert.deepEqual(spec.size, spec.glb.size);
+  const THREE = await import(pathToFileURL(path.join(ROOT, 'renderers/web/vendor/three-0.185.1/three.module.js')).href);
+  for (const failure of [null, 'HTTP 404', 'timeout']) {
+    const problems = [];
+    const kit = createModelKit(THREE, mk, failure && {
+      hosted: true, problems, load: async () => { throw new Error(failure); },
+    });
+    await kit.preload([id]);
+    assert.equal(kit.generatedOf(id), null);
+    if (failure) assert.ok(problems[0]?.includes(failure));
+    const box = new THREE.Box3(), feet = new Set();
+    let latch = false, compressor = false;
+    for (const cls of M.classesOf(mk, id).keys()) {
+      assert.ok(!M.GRAIN_CLASSES.has(cls), 'no wooden panels');
+      const pos = kit.geometryOf(id, cls).getAttribute('position');
+      for (let i = 0; i < pos.count; i++) {
+        const point = new THREE.Vector3().fromBufferAttribute(pos, i);
+        const { x, y, z } = point;
+        box.expandByPoint(point);
+        if (y < 0.001) feet.add([Math.sign(x), Math.sign(z)].join(','));
+        if (z > 0.38 && x < -0.16 && y > 0.8 && y < 0.95) latch = true;
+        if (y > 1.5 && Math.abs(x) > 0.1 && Math.abs(x) < 0.2) compressor = true;
+      }
+    }
+    assert.ok(feet.size === 4 && latch && compressor, 'legs, left-hand latch and top compressor');
+    const size = box.getSize(new THREE.Vector3()).toArray();
+    assert.ok(size.every((v, i) => Math.abs(v - spec.glb.size[i]) < 0.001), 'width, height and depth within 1 mm');
+    assert.ok(Math.abs(box.min.y) < 0.001, 'feet at floor level');
+    kit.dispose();
+  }
+});
+
 test('every generated piece has its GLB, its source and credit, and a procedural fallback that builds', () => {
   assert.equal(mk.hosting?.public_base, JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/audio-hosting.json'), 'utf8')).public_base,
     'models.json hosting is the media host the audio uses: run python3 tools/stamp_furniture_media.py');
   const gen = Object.entries(mk.models).filter(([, m]) => m.glb);
   for (const [id, m] of gen) {
+    assert.ok(Array.isArray(m.glb.size) && m.glb.size.length === 3 && m.glb.size.every(v => Number.isFinite(v) && v > 0),
+      `${id}: record the detailed width, height and depth in metres`);
     const file = path.join(ROOT, 'interiors/furniture/generated', m.glb.file);
     assert.ok(fs.existsSync(file), `${id}: ${m.glb.file} is missing`);
     const bytes = fs.statSync(file).size;
@@ -229,6 +268,23 @@ test('every generated seat faces the room: its back (the top 15%) stands at -z o
     seen++;
   }
   assert.ok(seen >= 15, `only ${seen} generated seats checked`);
+});
+
+test("Crosby's 350 parquet chairs fit their rows without distorting the Meeks model", () => {
+  const plan = read('interiors/landmarks/crosbys_opera_house_1871.plan.json');
+  const slots = plan.seats.filter(s => s.room === 'parquet');
+  assert.equal(slots.length, 350);
+  const { models, instances } = M.instancesOf({ ...plan, slots }, mk);
+  const spec = mk.models.parlor_chair_g1871, fit = fitOf(spec), out = new Float32Array(16);
+  assert.equal(instances.model.length, slots.length);
+  for (const [i, seat] of slots.entries()) {
+    assert.equal(models[instances.model[i]], 'parlor_chair_g1871');
+    fitGenerated(instances.matrix, i * 16, out, 0, fit);
+    const across = Math.hypot(out[0], out[2]), deep = Math.hypot(out[8], out[10]);
+    assert.ok(Math.abs(out[5] * spec.glb.size[1] - seat.height_m) < 1e-5, seat.id);
+    assert.ok(across * fit.W <= seat.footprint[0], seat.id + ' fits between adjacent seats');
+    assert.ok(Math.abs(across - out[5]) < 1e-5 && Math.abs(deep - out[5]) < 1e-5, seat.id);
+  }
 });
 
 // T-4580: a pew, bench or long table stands in a run 2.4 to 7.2 m long. A generated piece with

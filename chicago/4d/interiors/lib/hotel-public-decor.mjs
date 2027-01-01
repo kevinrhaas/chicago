@@ -111,19 +111,31 @@ function frameOf(D, at, facing_deg, y, surface) {
       surface(lip, lip.map(([x, , z]) => [x, z]), [207, 213, 218], 0, FINISH.metal);
     },
     bowl(lu, ln, h) {
-      // Smooth between six ribs, all in plan coordinates like the stem.
+      // T-4895. The old open bowl showed only its outer face. Looking down
+      // at a setting, the far half of the lip was missing. Fit both walls
+      // into the same 18 triangles. The four corners at the narrow stem
+      // widen to seven at the lip, then turn back to the inside of the cup.
       const [x, z] = W(lu, ln);
-      const rib = i => {
-        const a = i * Math.PI / 3, dx = Math.cos(a), dz = Math.sin(a);
-        const point = (r, up) => [x + r * dx, y + h + up, z + r * dz];
-        const normal = slope => [dx, -slope, dz].map(c => c / Math.hypot(1, slope));
-        return { low: point(0.021, 0.08), lip: point(0.032, 0.142), foot: normal(0.6), rim: normal(0.08) };
-      };
-      const base = [x, y + h + 0.064, z], bottom = [0, -1, 0];
-      for (let i = 0; i < 6; i++) {
-        const a = rib(i), b = rib(i + 1);
-        D.face(PAINT, GOBLET_TINT, [base, a.low, b.low], bottom, [bottom, a.foot, b.foot]);
-        D.face(PAINT, GOBLET_TINT, [a.low, b.low, b.lip, a.lip], a.foot, [a.foot, b.foot, b.rim, a.rim]);
+      const ring = (count, radius, up, slope) => Array.from({ length: count }, (_, i) => {
+        const a = i * 2 * Math.PI / count, dx = Math.cos(a), dz = Math.sin(a);
+        const p = [x + radius * dx, y + h + up, z + radius * dz];
+        const normal = [dx, -slope, dz].map(c => c / Math.hypot(1, slope));
+        return { p, normal };
+      });
+      const low = ring(4, 0.006, 0.065, 0.82), lip = ring(7, 0.032, 0.142, 0.03);
+      // Advance the ring with the nearer edge midpoint to avoid long, oblique facets.
+      let i = 0, j = 0;
+      while (i < low.length || j < lip.length) {
+        const a = low[i % low.length], b = lip[j % lip.length];
+        const c = (i + 0.5) * lip.length < (j + 0.5) * low.length
+          ? low[++i % low.length] : lip[++j % lip.length];
+        D.face(PAINT, GOBLET_TINT, [a.p, b.p, c.p], b.normal, [a.normal, b.normal, c.normal]);
+      }
+      const inside = [x, y + h + 0.104, z], up = [0, 1, 0];
+      const inward = r => r.normal.map(v => -v);
+      for (let k = 0; k < lip.length; k++) {
+        const a = lip[k], b = lip[(k + 1) % lip.length];
+        D.face(PAINT, GOBLET_TINT, [inside, a.p, b.p], up, [up, inward(a), inward(b)]);
       }
     },
     fold(pts, tint) { D.face(PAINT, tintOf(PAINT, tint), pts.map(P), [0, 1, 0]); },
@@ -646,7 +658,7 @@ export function laidTables(plan) {
 export function drawHotelPublicDecor(B, plan, room, tags) {
   const mine = plan.fixtures?.filter((f) => f.room === room.id);
   if (!mine?.length) return;
-  const D = painter(B, room, tags), floor = plan.levels[room.level].floor_m;
+  const D = painter(B, room, tags, { timber: true }), floor = plan.levels[room.level].floor_m;
   const surface = (pts, uv, tint, pattern, finish = FINISH.plain, normals = null) =>
     B.poly(PAINT, room.level, pts, uv.map(([x, y]) => [x * REPEAT_M, y * REPEAT_M]),
       [0, 1, 0], tags.trim, tint, pattern, finish, normals);

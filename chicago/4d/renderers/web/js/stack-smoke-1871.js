@@ -141,6 +141,21 @@ export function createStackSmoke1871({ stacks = () => [], groundAt = () => 0, de
         for (let j = 0; j < n && k < CAP; j += 1) {
           const q = puffAt(s, i, j, n, clock, top);
           P.set(q.x, q.y, q.z); S.set(q.size, q.size, q.size);
+          // T-4913. Light can leave several metres between puffs. Let the youngest
+          // billow at the mouth until its successor starts to show, then ease it
+          // into the wind. The preceding phase slot wraps next, at most 2/n later.
+          if (tier === 'light' && q.shade < 2 / n + 0.10) {
+            const next = (1 + jitter(i, j, 0) - jitter(i, (j + n - 1) % n, 0)) / n;
+            const hold = 1 - THREE.MathUtils.smoothstep(q.shade, next + 0.01, next + 0.10);
+            // Round off the expansion below twice the width even at narrow stacks.
+            const rise = q.y - top;
+            const height = q.size * (1 + Math.tanh(rise / q.size));
+            const reach = 0.35 * height;
+            P.x += (s.e - q.x) * 0.88 * hold;
+            P.z += (-s.n - q.z) * 0.88 * hold;
+            P.y += (reach * Math.tanh(rise / reach) - rise) * hold;
+            S.y += (height - q.size) * hold;
+          }
           M.compose(P, camera.quaternion, S);
           mesh.setMatrixAt(k, M);
           mesh.setColorAt(k, colour.copy(DARK).lerp(PALE, q.shade));

@@ -486,6 +486,32 @@ function bedding(B, w, d, y0, mat, p, zc = 0) {
 }
 
 export const FAMILIES = {
+  // 1933 electric refrigerator. Reserve the front of the envelope for the latch
+  // and its top for the compressor. The earlier wooden ice boxes stay carcases.
+  refrigerator(B, [w, h, d]) {
+    const x = w / 2, z = d / 2, foot = 0.18, top = h - 0.26, front = z - 0.09;
+    B.box(-x, foot, -z, x, top, front);
+    B.box(-x + 0.023, foot + 0.026, front, x - 0.023, top - 0.16, front + 0.04, '-z');
+    B.box(-x + 0.006, top - 0.143, front, x - 0.006, top - 0.006, front + 0.035, '-z');
+    B.as('frame', () => {
+      B.box(-x + 0.012, foot - 0.023, -z + 0.012, x - 0.012, foot, front - 0.012, '+y');
+      for (const side of [-1, 1]) for (const end of [-z + 0.05, front - 0.05]) {
+        B.lathe(side * (x - 0.05), end, [[0.025, 0], [0.025, 0.012], [0.016, 0.016], [0.021, foot - 0.023]]);
+      }
+      for (const y of [foot + 0.12, top - 0.29]) B.cbox(x - 0.022, y, front + 0.025, 0.032, 0.09, 0.047);
+      B.cbox(-x + 0.11, top - 0.48, front + 0.048, 0.08, 0.11, 0.018);
+      B.cbox(0, top - 0.07, front + 0.039, 0.064, 0.028, 0.01);
+      B.cbox(0, top + 0.013, 0, 0.32, 0.026, 0.22);
+      B.cbox(0, top + 0.103, 0.113, 0.272, 0.117, 0.012);
+    });
+    B.as('hardware', () => {
+      B.cbox(-x + 0.11, top - 0.48, z - 0.026, 0.03, 0.035, 0.04);
+      B.cbox(-x + 0.11, top - 0.48, z - 0.01, 0.13, 0.021, 0.02);
+      for (let i = -2; i <= 2; i++) B.cbox(0, top + 0.103 + i * 0.022, 0.12, 0.26, 0.009, 0.006);
+      B.lathe(0, 0, [[0.03, h - 0.06], [0.022, h - 0.015], [0.031, h - 0.014], [0.031, h], [0, h]]);
+    });
+    B.cbox(0, top + 0.113, 0, 0.34, 0.174, 0.22);
+  },
   /** A case piece: plinth or legs, carcase, top, panelled or drawered front; an open upper stage, a splash, a slant. */
   carcase(B, [w, h, d], p) {
     const legH = p.legs ?? 0, plinth = legH ? 0 : (p.plinth ?? 0.07), topT = p.top_t ?? 0.03, ov = p.overhang ?? 0.02;
@@ -1948,9 +1974,10 @@ export const WALL_CLEAR = { gap_m: 0.004, reach_m: 0.13, drawn_reach_m: 0.4 };
  * deeper than its slot stands out both ways, its back through the wall. The sizes are furniture-draw.mjs
  * fitGenerated's and fitBays' (tools/test_interiors_overlaps.mjs holds the two to each other).
  */
-function drawnBoundsOf(spec, w, d) {
+function drawnBoundsOf(spec, w, d, h) {
   const g = spec.glb.size, flat = spec.size[2] < 0.1;
-  const deep = Math.min(1, flat ? (spec.glb.bay ? 1 : Infinity) : FIT_OUT * d / g[2]);
+  const heightLimit = spec.glb.fit_height ? Math.min(1, h / g[1]) : 1;
+  const deep = Math.min(heightLimit, flat ? (spec.glb.bay ? 1 : Infinity) : FIT_OUT * d / g[2]);
   const filled = spec.glb.bay || (spec.glb.run && fillsRun(spec, w, deep));
   const s = filled ? deep : Math.min(deep, FIT_ACROSS * w / g[0]);
   const x = (filled ? w : g[0] * s) / 2 * spec.size[0] / w, z = g[2] * s / 2 * spec.size[2] / d;
@@ -2105,7 +2132,7 @@ export function instancesOf(plan, kit, flights = []) {
     let drawn = [0, 0];   // how much further the generated piece is moved than the procedural one
     if (!flat && r?.polygon) {
       const [mx, mz] = clearOfWalls(r.polygon, M, boundsOf(kit, m.id)); M[12] += mx; M[14] += mz;
-      if (spec.glb?.size) drawn = clearOfWalls(r.polygon, M, drawnBoundsOf(spec, w, d), WALL_CLEAR.drawn_reach_m);
+      if (spec.glb?.size) drawn = clearOfWalls(r.polygon, M, drawnBoundsOf(spec, w, d, h), WALL_CLEAR.drawn_reach_m);
     }
     // T-4075: what stands on the floor leaves a soft dark patch under it (CONTACT), so it sits on
     // the boards rather than floating over them; what hangs on a wall or stands on a shelf, none
