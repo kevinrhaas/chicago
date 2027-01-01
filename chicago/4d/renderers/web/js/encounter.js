@@ -6,6 +6,8 @@ import { beginPerformance } from './human-performance.js';
 import { journalFor, nextStep, destinationFor, exchangesFor } from './encounter-journal.js';
 import { progressLine, visitPicker } from './encounter-visits.js';
 import { freeChat } from './encounter-free-chat.js';
+import { voiceSettings } from './encounter-voice-settings.js';
+import { checkSavedVoices, naturalVoiceEnabled, clearNaturalReplay } from './encounter-reader.js';
 import { microphone } from './encounter-mic.js';
 import { encounterRequest, safeTalkInput } from './encounter-requests.js';
 import { readTeller, tellerRowOf } from './tales.js';
@@ -89,6 +91,7 @@ export function turnPlayer(actor, speech, who, reducedMotion, visitor, meter) {
   }
   return {
     stop,
+    attend: performance.attend,
     end() { stop(); performance.end(); },
     // Explicit rehearsal turns share the same interrupt and performance
     // owner as recorded lines. The server has no access to the journal.
@@ -106,11 +109,11 @@ export function turnPlayer(actor, speech, who, reducedMotion, visitor, meter) {
             turn = { text:packet.text, lines:[packet.text], gesture:'explain',
               emotion:packet.emotion, delivery:packet.delivery === 'chat' ? 'talk' : packet.delivery,
               effects:[], intent:'answer', rehearsal:request, basis:packet.basis };
-            present(turn,packet.topic);
+            present(turn,packet.topics?.at(-1) ?? packet.topic);
           },
-          onStart({text,duration,audioTime}) {
+          onStart({text,duration,audioTime,emotion}) {
             if (!valid()) { controller.abort(); return; }
-            performance.speak({...turn,text,duration,audioTime});
+            performance.speak({...turn,text,duration,audioTime,emotion});
             status('speaking');
           },
         });
@@ -141,8 +144,13 @@ export function turnPlayer(actor, speech, who, reducedMotion, visitor, meter) {
       if (!speech) { silent(); return; }
       status('waiting');
       try {
+        if (naturalVoiceEnabled()) {
+          speech.primeReply?.();
+          await checkSavedVoices();
+          if (!current()) return;
+        }
         const accepted = await speech.speak(who.personId, turn.lines, {
-          actor, sex: who.sex, age: who.age, child: who.child, toddler: who.toddler, delivery, emotion, readFull: true,
+          actor, sex: who.sex, age: who.age, child: who.child, toddler: who.toddler, delivery, emotion, readFull: true, conversation: true,
           onStart({ text, duration }) {
             if (!current()) return;
             started = true;
@@ -154,10 +162,10 @@ export function turnPlayer(actor, speech, who, reducedMotion, visitor, meter) {
             performance.sync(sample);
             if (!reducedMotion) meter?.(sample.level);
           },
-          onEnd() {
+          onEnd({ reason } = {}) {
             if (!current()) return;
             if (!started) silent();
-            else { performance.listen(); status('done'); }
+            else { performance.listen(); status(reason && reason !== 'ended' ? 'caption' : 'done'); }
           },
         });
         if (!accepted) silent();
@@ -246,6 +254,11 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
     if (audioState === 'waiting' || audioState === 'speaking') {
       chat.stop(); player.stop(); paintSound('done'); return;
     }
+    if (audioState === 'caption' && soundOn() && !current?.rehearsal) {
+      voices.open();
+      return;
+    }
+    voices.reset();
     const n = sequence;
     if (!soundOn()) await enable();
     if (closed || sequence !== n || !current) return;
@@ -281,9 +294,16 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
   send.type = 'submit';
   form.append(input, send);
   const chat = freeChat({ make, button, body, controls, more, input, send, who, actor, where,
-    player, soundOn, volume, reducedMotion, meter, paintSound, reachable, show: say,
+    player, soundOn, volume, speech, reducedMotion, meter, paintSound, reachable, show: say,
+    voiceOffer: () => naturalVoiceEnabled() ? null : button('ec-add-voice', 'Add natural voices for replies', () => voices.open()),
     extend: text => answer.append(make('p', '', text)), scripted: written });
   const mic = microphone({ make, button, form, input, reachable, reducedMotion, submit: request,
+    soundOn, enable, attend: player.attend,
+    fold() {
+      actions.hidden = true;
+      more.setAttribute('aria-expanded', 'false');
+      body.scrollTop = 0;
+    },
     interrupt() {
       sequence++;
       chat.stop();
@@ -291,9 +311,27 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
       paintSound('done');
     },
   });
+  const voices = voiceSettings({ make, button, body, answer, audio, reachable,
+    interrupt() {
+      sequence++;
+      actions.hidden = true;
+      more.setAttribute('aria-expanded', 'false');
+      mic.cancel();
+      chat.stop();
+      player.stop();
+      // Dismissing the offer must leave an unvoiced answer actionable.
+      if (audioState !== 'caption') paintSound('done');
+    },
+    replay() {
+      if (closed || !reachable() || doc.hidden) return;
+      paintSound('done');
+      audio.click();
+    },
+  });
   // A new gesture owns the floor. Do not let a late recognition result
   // interrupt a chosen line, change of speaker or newly typed question.
   card.addEventListener('click', event => {
+    if (!event.target.closest?.('.ec-voice-setup')) voices.reset();
     if (!mic.key.contains(event.target) && !mic.panel.contains(event.target)) mic.cancel();
   }, true);
   input.addEventListener('input', mic.cancel);
@@ -336,6 +374,7 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
     if (doc.hidden && pilot) { chat.stop(); player.stop(); paintSound('done'); }
   };
   doc.addEventListener('visibilitychange',hide);
+  doc.defaultView.addEventListener('blur', mic.blur);
   form.addEventListener('submit', event => {
     event.preventDefault();
     const text = input.value.trim();
@@ -365,10 +404,13 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
     closed = true;
     enrollment.abort();
     doc.removeEventListener('visibilitychange',hide);
+    doc.defaultView.removeEventListener('blur', mic.blur);
     doc.defaultView.removeEventListener('pagehide', leave);
+    voices.close();
     mic.close();
     chat.close();
     player.end();
+    clearNaturalReplay();
     marker.remove();
     card.close();
     card.remove();
@@ -378,14 +420,17 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
   }
   function paintSound(state) {
     audioState = state;
+    mic.voice(state);
     if (state !== 'speaking') meter(0);
     marker.classList.toggle('ec-voiced', state === 'speaking');
     audio.textContent = state === 'waiting' ? 'Preparing voice · Stop' : state === 'speaking' ? 'Stop voice'
-      : !soundOn() ? 'Enable sound & listen' : state === 'caption' ? 'Try voice again' : 'Hear again';
+      : !soundOn() ? 'Enable sound & listen' : state === 'caption'
+        ? (naturalVoiceEnabled() || current?.rehearsal ? 'Try voice again' : 'Get natural voices') : 'Hear again';
   }
   function confirmOrder(a) {
     if (closed || !reachable()) { close(); return; }
     if (!orders().some(option => option.id === a.id && option.label === a.label)) {
+      mic.cancel();
       notice.hidden = false;
       notice.textContent = 'Their plans have changed. Check More requests for what they can do now.';
       return;
@@ -401,6 +446,7 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
       modes.append(button('', label, () => ask(id, label)));
     }
     actions.replaceChildren(make('div', 'ec-kicker', 'Ask them to'), modes);
+    voices.settings(actions);
     chat.settings(actions);
     mic.settings(actions);
     if (who.destination && !young) actions.append(button('', 'Show me the way to ' + who.destination.label, () => ask('guide', 'Which way to ' + who.destination.label + '?'), 'walk'));
@@ -411,6 +457,7 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
   }
   function say(turn, asked) {
     if (closed) return;
+    voices.reset();
     if (turn.intent !== 'improv' && !turn.rehearsal) chat.scripted();
     chat.setYoung(young);
     sequence++;
@@ -435,8 +482,12 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
     answer.replaceChildren(...turn.lines.map(text => make('p', '', text)));
     const row = journal.get(personId);
     notice.replaceChildren();
-    const report = turn.intent === 'reading' && who.previous?.intent === 'witness'
-      ? journal.get(who.previous.row.id) : null;
+    // Keep the return link on repeated readings, without replaying the
+    // exchange or copying an item into the current speaker's record.
+    if (turn.intent === 'reading') turn.readingFrom = who.previous?.row?.id;
+    if (turn.intent === 'repeat' && turn.state.last === 'reading') turn.readingFrom = who.previous?.readingFrom;
+    const inspected = turn.readingFrom && journal.get(turn.readingFrom);
+    const report = inspected?.witness?.id === personId && !inspected.complete ? inspected : null;
     const errand = turn.row ?? report ?? (row?.complete ? null : row);
     const hasLead = !young && errand?.clue;
     if (hasLead) notice.append(progressLine(doc, errand));
@@ -445,7 +496,7 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
     if (turn.reason) inform(turn.reason);
     if (turn.order) inform('Choose Yes or say “Yes, start now” to confirm.');
     if (journal.error) inform('This visit only. The saved journal is unavailable.');
-    if (turn.intent === 'witness' || report) inform(errand.item.label + ' · ' + errand.name);
+    if (turn.intent === 'witness' || report) inform(errand.item.label + ' · Bring word back to ' + errand.name);
     else if (turn.intent === 'returned') inform(row.item.label + ' · Log book');
     else if (turn.effects?.some(e => e.type === 'guide') && turn.target) inform(turn.target.trek ? 'Your trek is still guiding you.'
       : turn.guiding ? 'Walking directions are on the map.' : 'A walking route is unavailable here.');
@@ -504,6 +555,7 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
       .map(a => ({ id: a.id, label: a.short || a.label, e: a.local_e, n: a.local_n }));
     who.orders = orders().map(({ id, label }) => ({ id, label }));
     who.errand = journal.get(personId);
+    who.inspected = journal.people().filter(row => row.witness?.id === personId);
     who.previous = current?.intent === 'improv' || current?.rehearsal ? null : current;
   }
   function decline(asked, reason) {

@@ -164,6 +164,11 @@
           "label": {
             "$ref": "#/$defs/text"
           },
+          "date": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "description": "The local calendar day of a scheduled event, independent of its displayed label."
+          },
           "value": {
             "$ref": "#/$defs/text"
           },

@@ -944,7 +944,9 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
         if (!fine || put(wheelsetsFine, dM, null) < 0) put(wheelsets, dM, null);
       }
       if (d < LETTER_M[tier]) letter(kind === 'loco' ? null : kind === 'tender' ? 'tender' : kind, roadId, m);
-      if (loco && d < WHEEL_M[tier]) {
+      // T-4923: only the far body includes its own drivers. Keep the large
+      // wheels on the near one even after the finer moving gear drops out.
+      if (loco) {
         // the drivers, each side's rods and crosshead, where the roll puts them (locoMotion: the right side leads a quarter)
         locoMotion(roll, motion);
         for (const o of motion.sides) {
@@ -956,6 +958,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
             dM.multiplyMatrices(m, dL);
             put(drivers, dM, null);
           }
+          if (d >= WHEEL_M[tier]) continue;
           dL.makeTranslation(s * LOCO.sideX, o.pinY, o.pinZR);
           put(sideRods, dM.multiplyMatrices(m, dL), null);
           dL.makeTranslation(s * LOCO.mainX, LOCO.cylY, o.zc).multiply(dR.makeRotationX(-o.tilt));

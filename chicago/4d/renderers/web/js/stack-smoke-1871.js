@@ -126,11 +126,14 @@ export function createStackSmoke1871({ stacks = () => [], groundAt = () => 0, de
       if (!paused) clock += Math.max(0, Math.min(dt, 0.25));
       const list = hidden() ? [] : stacks();
       const tier = PUFFS[detail()] ? detail() : 'full';
-      const range2 = RANGE_M[tier] ** 2, eye = camera.position;
+      const range = RANGE_M[tier], range2 = range ** 2, eye = camera.position;
       let k = 0; near = 0;
       list.forEach((s, i) => {
         const dx = s.e - eye.x, dz = -s.n - eye.z;
-        if (dx * dx + dz * dz > range2) return;
+        const distance2 = dx * dx + dz * dz;
+        if (distance2 > range2) return;
+        // T-4888: let the whole column thin over the last tenth of the range before it drops out.
+        const visibility = 1 - THREE.MathUtils.smoothstep(Math.sqrt(distance2), 0.9 * range, range);
         near += 1;
         let top = tops.get(s.id);
         if (top === undefined) { top = (groundAt(s.e, s.n) ?? 0) + s.top_m; tops.set(s.id, top); }
@@ -138,10 +141,25 @@ export function createStackSmoke1871({ stacks = () => [], groundAt = () => 0, de
         for (let j = 0; j < n && k < CAP; j += 1) {
           const q = puffAt(s, i, j, n, clock, top);
           P.set(q.x, q.y, q.z); S.set(q.size, q.size, q.size);
+          // T-4913. Light can leave several metres between puffs. Let the youngest
+          // billow at the mouth until its successor starts to show, then ease it
+          // into the wind. The preceding phase slot wraps next, at most 2/n later.
+          if (tier === 'light' && q.shade < 2 / n + 0.10) {
+            const next = (1 + jitter(i, j, 0) - jitter(i, (j + n - 1) % n, 0)) / n;
+            const hold = 1 - THREE.MathUtils.smoothstep(q.shade, next + 0.01, next + 0.10);
+            // Round off the expansion below twice the width even at narrow stacks.
+            const rise = q.y - top;
+            const height = q.size * (1 + Math.tanh(rise / q.size));
+            const reach = 0.35 * height;
+            P.x += (s.e - q.x) * 0.88 * hold;
+            P.z += (-s.n - q.z) * 0.88 * hold;
+            P.y += (reach * Math.tanh(rise / reach) - rise) * hold;
+            S.y += (height - q.size) * hold;
+          }
           M.compose(P, camera.quaternion, S);
           mesh.setMatrixAt(k, M);
           mesh.setColorAt(k, colour.copy(DARK).lerp(PALE, q.shade));
-          alpha.setX(k, q.alpha);
+          alpha.setX(k, q.alpha * visibility);
           k += 1;
         }
       });

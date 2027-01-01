@@ -262,15 +262,12 @@ const check = (ok, msg) => { if (!ok) fails.push(msg); };
   let y0 = Infinity; for (const i of used) y0 = Math.min(y0, P[i * 3 + 1]);
   const all = used.map((i) => S.near(pt(P, i), 0.2).d), ends = used.filter((i) => P[i * 3 + 1] < y0 + 0.01).map((i) => S.near(pt(P, i), 0.2).d);
   out.private = { beltMedianMm: mm(pct(all, 0.5)), beltP90Mm: mm(pct(all, 0.9)), endsMedianMm: mm(pct(ends, 0.5)), endsP95Mm: mm(pct(ends, 0.95)), endsMaxMm: mm(pct(ends, 1)) };
-  // Recorded, not gated: still open. human-fair.js fairOuterSteps reads a carried piece's height
-  // over the cloth with its sign turned (0.02 - h for h - 0.02), so every carried piece is pushed
-  // out by its own height and RIDE_GAP_M more; the belts stand about 7 mm off the coat (2.7 mm as
-  // cut) and their ends 9 mm at the waist. Read rightly (for the belts alone or for every trim),
-  // the belts lie at 3.5 and 4 mm, but the buttons and the coat's collar, still pushed out, come
-  // through them or past their bounds in tools/test_human_neckwear_motion.mjs. Gated once fixed.
+  // Recorded here; gated by tools/test_human_h22_belts.mjs since T-4729 (round 14), when
+  // human-fair.js fairOuterSteps came to read a carried piece's height the right way round (h -
+  // 0.02, not 0.02 - h) for the 1812 regulars' coat and human-regulars.js tapered the belts' ends.
   if (out.private.endsMedianMm > BELT.ends) console.log(`still open: the crossbelts' ends stand ${out.private.endsMedianMm} mm (p95 ${out.private.endsP95Mm}) off the coat at the waist (${BELT.ends} once fixed)`);
 }
 
 console.log(JSON.stringify(out));
 if (fails.length) { for (const f of fails) console.error('FAIL', f); process.exit(1); }
-console.log('ok: John\'s collar edge as cut and smooth, Kate\'s straps over her dress, Mary\'s frills laid near her bodice; the private\'s crossbelts recorded, still open (Node only)');
+console.log('ok: John\'s collar edge as cut and smooth, Kate\'s straps over her dress, Mary\'s frills laid near her bodice; the private\'s crossbelts recorded (gated in test_human_h22_belts.mjs) (Node only)');

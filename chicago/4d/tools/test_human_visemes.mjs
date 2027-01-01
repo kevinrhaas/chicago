@@ -103,6 +103,52 @@ const face = () => {
 const clips = Object.fromEntries(Object.entries(FIXTURE.lines).map(([k, v]) => [k, { file: `${k}.mp3`, text_sha256: k, timing: v.timing }]));
 const tracks = Object.fromEntries(Object.entries(clips).map(([k, c]) => [k, trackOf(c)]));
 for (const [k, t] of Object.entries(tracks)) assert(t, `${k} parses`);
+
+// T-4873. One slow frame spans the closure and the entire following sound.
+// Use a nonzero output latency to make sure we sample on the listener's clock.
+for (const sound of ['P', 'B', 'M']) {
+  const clip = { timing: { reviewed: true, lang: 'en', phones: [
+    [0, .15, 'R'], [.15, .18, 'AH'], [.18, .21, sound], [.21, .23, 'DH'], [.23, .4, 'AH'],
+  ] } };
+  const f = face(), mouth = createMouth({ scene: f.scene }), d = createLipDriver();
+  const tick = (t, line = clip, now = t) => d.drive(mouth, { cue: { clip: line, t: t + .04, latency: .04 }, now });
+  const a = 1 / 6, b = a + 1 / 15;
+  tick(a);
+  assert(f.deg() > 8 && poseAt(trackOf(clip), b)[J] > 8, 'both sampled vowels would show an open jaw');
+  tick(b);
+  assert(f.deg() <= CLOSED_DEG && d.pose[SEAL] === 1 && mouth.lips.lower === 0, sound + ' reaches contact');
+  tick(b);
+  assert(f.deg() <= CLOSED_DEG && d.pose[SEAL] === 1, 'paused on the recovered contact');
+  tick(b + 1 / 60);
+  assert(f.deg() > 10, 'the next frame returns to the current vowel');
+  d.reset(); tick(a); tick(b, { ...clip });
+  assert(f.deg() > 8, 'a new line never inherits a closure');
+  d.reset(); tick(a); tick(.35);
+  assert(f.deg() > 10, 'a stall does not replay a closure');
+  d.reset(); tick(a); tick(.2); tick(b);
+  assert(f.deg() > 8, 'an already shown closure is never prolonged');
+  tick(.4);
+  assert.deepEqual(d.pose, poseAt(trackOf(clip), .4), 'the final vowel keeps its release');
+  tick(.45);
+  assert(f.deg() <= CLOSED_DEG && d.pose[SEAL] === 1, 'rest after the line');
+}
+// T-4873. A fade can itself have closed the jaw within tolerance.
+// Preserve its partial pose instead of stamping a second seal on it.
+{
+  const clip = { timing: { reviewed: true, lang: 'en', phones: [
+    [0, .35, 'R'], [.35, .38, 'AH'], [.38, .41, 'M'], [.41, .43, 'DH'], [.43, .6, 'AH'],
+  ] } };
+  const d = createLipDriver();
+  for (const t of [0, .1, .2, .317, .2 + 1 / 6]) {
+    d.drive(null, { voice: { level: 0 }, cue: { clip, t }, now: t });
+  }
+  assert(d.pose[J] > CLOSED_DEG);
+  const t = .2 + 1 / 6 + 1 / 15;
+  d.drive(null, { voice: { level: 0 }, cue: { clip, t }, now: t });
+  assert(d.pose[J] > 0 && d.pose[J] <= CLOSED_DEG, 'respect the voice fade when it already reaches contact');
+}
+console.log('PASS T-4873: missed lip closures on slow frames, pause, release, clip changes and stalls');
+
 /** The synthetic audio's loudness at heard time `t` of a line (0 in rest and in a p or b's closure). */
 function levelAt(track, t) {
   const i = track.start.findLastIndex(s => s <= t), f = track.fam[i];

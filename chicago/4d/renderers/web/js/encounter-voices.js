@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Reconstructed performances. No accent is inferred. Read only the dialogue supplied by
-// the caller, first from local assets, then optionally via the owner's renderer or device.
+// the caller, first from local assets, then optionally via the owner's renderer or browser model.
 import { extraClass } from './stand-ins.js';
 import { hash } from './tales.js';
 import { timingTrack, poseAt, SAY_DEG } from './human-visemes.js';
+import { naturalVoice, naturalVoiceEnabled } from './encounter-reader.js';
+export { naturalVoiceEnabled };
 
-// Pitch shift, pace multiplier and gain. Native speech has no true whisper register.
-// A matching acted take carries the delivery itself, so only its gain is applied.
+// Pitch, pace and gain. Recorded whispers already carry their own delivery.
 const DELIVERY = {
-  talk: [0, 1, 1], whisper: [-.09, .88, .40], shout: [.13, 1.06, 1.11], yell: [.19, 1.13, 1.17],
+  talk: [0, 1, 1], whisper: [-.09, .88, .76], shout: [.13, 1.06, 1.11], yell: [.19, 1.13, 1.17],
 };
 const AFFECT = {
   neutral: [0, 1], smile: [.05, 1.03], laugh: [.09, 1.09], surprise: [.12, 1.05],
@@ -105,19 +106,26 @@ export async function deviceReader(casting, signal) {
 
 /** Keep each utterance below browser speech limits while preserving every word.
  * When a sentence is too long, let the speaker breathe at a clause boundary. */
-export function speechPieces(text) {
+export function speechPieces(text, conversational = false) {
   const pieces = [];
-  while (text.length > 180) {
+  // For slower local synthesis, start a substantial first sentence while
+  // the next one renders. Avoid turning a short introduction into a long pause.
+  while (text.length > (conversational ? 74 : 180)) {
     const cut = text.slice(0, 181);
-    let sentence = 0, clause = 0;
+    let sentence = 0, clause = 0, early = 0;
     for (const mark of cut.matchAll(/[.!?,;:—–]["’”]?(?=\s)/g)) {
       const end = mark.index + mark[0].length;
       if (mark[0] === '.' && /\b(?:Mr|Mrs|Ms|Dr|Rev|St|Capt|Col|Gen|Lt|[A-Z])\.$/.test(cut.slice(0, end))) continue;
-      if (/^[.!?]/.test(mark[0])) sentence = end;
+      if (/^[.!?]/.test(mark[0])) {
+        sentence = end;
+        if (conversational && !early && end >= 36 && end >= Math.min(70, text.length * .44)
+            && text.length - end > 14) early = end;
+      }
       else if (end >= 60) clause = end;
     }
+    if (!early && text.length <= 180) break;
     const space = cut.lastIndexOf(' ', 179);
-    const n = sentence || clause || (space > 0 ? space + 1 : 180);
+    const n = early || sentence || clause || (space > 0 ? space + 1 : 180);
     pieces.push(text.slice(0, n));
     text = text.slice(n);
   }
@@ -167,30 +175,45 @@ export function deviceMouth(text, rate) {
   };
 }
 
-/** Resolve one paragraph at a time. A same-origin local renderer is strictly opt-in.
- * The browser build neither sends a question out nor trusts off-origin generated audio. */
+// A generated clip belongs to its turn, even while it waits in a queue.
+// Free chat accepts only in-memory audio from the browser model.
+async function renderClip(render, { profile, delivery, emotion }, text, signal) {
+  if (!profile || signal.aborted) return null;
+  let owned;
+  function release() {
+    if (!owned) return;
+    signal.removeEventListener('abort', release);
+    URL.revokeObjectURL(owned);
+    owned = null;
+  }
+  try {
+    const take = await render({ profile, text, delivery, emotion, signal });
+    if (!take?.url) return null;
+    const url = new URL(take.url, globalThis.location?.href);
+    if (url.protocol === 'blob:') owned = url.href;
+    else if (render === naturalVoice || !/^https?:$/.test(url.protocol) || url.origin !== globalThis.location?.origin) return null;
+    if (signal.aborted || !Number.isFinite(take.seconds) || take.seconds <= 0) {
+      release();
+      return null;
+    }
+    const fit = take.alignment && timingTrack(take.alignment);
+    if (owned) signal.addEventListener('abort', release, { once: true });
+    return { source: 'synthesis', url: url.href, seconds: take.seconds, track: fit && !fit.error ? fit : null, release };
+  } catch {
+    release();
+    return null;
+  }
+}
+
+export function naturalClip(casting, text, signal) {
+  return naturalVoiceEnabled() ? renderClip(naturalVoice, casting, text, signal) : null;
+}
+
+/** Scripted answers may also use the explicitly selected local VoxCPM renderer.
+ * Leave the captions up if neither a recording nor a natural voice is available. */
 export async function fillVoice({ casting, text, pack, packUrl, synthesize, signal }) {
-  const { profile, delivery, emotion } = casting;
   if (signal.aborted) return null;
   const fresh = packClip(pack, packUrl, text, casting);
   if (fresh) return fresh;
-  if (profile && synthesize) {
-    try {
-      const rendered = await synthesize({ profile, text, delivery, emotion, signal });
-      if (rendered?.url) {
-        const url = new URL(rendered.url, globalThis.location?.href);
-        const release = url.protocol === 'blob:' ? () => URL.revokeObjectURL(url.href) : null;
-        if (signal.aborted) { release?.(); return null; }
-        if (release || (/^https?:$/.test(url.protocol) && url.origin === globalThis.location?.origin)) {
-          if (release) signal.addEventListener('abort', release, { once: true });
-          const fit = rendered.alignment && timingTrack(rendered.alignment);
-          return { source: 'synthesis', url: url.href, seconds: rendered.seconds, track: fit && !fit.error ? fit : null, release: () => {
-            if (release) { signal.removeEventListener('abort', release); release(); }
-          } };
-        }
-      }
-    } catch { /* A missing or busy local renderer still leaves the installed reader. */ }
-  }
-  const reader = await deviceReader(casting, signal);
-  return reader ? { source: 'device', reader } : null;
+  return synthesize ? renderClip(synthesize, casting, text, signal) : null;
 }

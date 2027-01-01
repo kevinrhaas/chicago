@@ -1,0 +1,24 @@
+{
+  "id": "rand_mcnally_pictorial_1893_commercial_streets",
+  "type": "photograph",
+  "citation": "Rand, McNally & Co.’s Pictorial Chicago. Chicago, 1893. Commercial street photographs.",
+  "author": "Rand, McNally & Co.",
+  "date": "1893",
+  "describes_date": "By 1893, exposure dates unknown",
+  "repository": "Internet Archive",
+  "url": "https://archive.org/details/randmcnallycospi00rand_0",
+  "locator": "Scan leaves n10 (State north from Quincy), n12 (State and Adams), n16 (Wabash north from Jackson), n18 (South Water west from Dearborn).",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Historical material published in the United States before 1931. No scan or modern editorial matter reproduced.",
+  "asset_use": "geometry",
+  "verified": true,
+  "access_notes": "Read the historical material at the cited location. Only factual observations are used.",
+  "what_it_supplies": [
+    "Window groups, varying canvas projection, raised awnings, relative scale of the Adams corner and the earlier Fair sign. The Wabash view cannot date the low shop to 1893 on its own."
+  ],
+  "what_it_does_not_supply": [
+    "Proof of occupancy or opening on July 1, 1893",
+    "Exact registered positions, entrances or colours"
+  ]
+}

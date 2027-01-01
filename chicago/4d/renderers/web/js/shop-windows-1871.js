@@ -11,7 +11,7 @@
  * show globes, a boot and shoe store's boots in pairs. An office, a bank or an eating house keeps
  * its blind (kind 0).
  *
- * NO TEXTURE, NO DRAW, NO MATERIAL. The goods are drawn in the glass's own fragment shader
+ * On the generic fronts the goods are drawn in the glass's own fragment shader
  * (city-weather-1871.js cwPaneContent), in front of the room fake-rooms-1871.js puts behind the
  * pane: the procedural "card" for each kind below. Which kind: a detail front's (city-fronts.js)
  * shop glass carries it in its colour's green (`showGreen`, SHOW_BINS bins, as the pane's blue
@@ -66,6 +66,86 @@ export const showGreen = (kind, u = 0.5) => 0.5 + 0.5 * ((Math.max(0, Math.min(S
 /** What the shader reads back from a green (as city-weather-1871.js decodes s1). */
 export const showOfGreen = (g) => Math.floor(Math.min(1, Math.max(0, (g - 0.5) * 2)) * SHOW_BINS);
 
+// The generic fronts and Booksellers' Row use the same leather, cloth, gilt and prints.
+const SW_TOOLS = /* glsl */`
+float swH(vec2 g) { return fract(sin(dot(g, vec2(12.9898, 78.233))) * 43758.5453); }
+/** a box from lo to hi in a cell's own 0..1 frame (soft by a few hundredths) */
+float swBox(vec2 f, vec2 lo, vec2 hi) { vec2 a = step(lo, f) * step(f, hi); return a.x * a.y; }
+void swBooks(vec2 l, float z, float s2, out vec3 col, out float cov, out float shelf) {
+    // a bookseller's: shelves of spines, leather and cloth, gilt lines across them; prints at the sill
+    float rows = 4.0;
+    float ry = z * rows, row = floor(ry);
+    float n = 26.0 + 8.0 * fract(row * 0.61 + s2);
+    vec2 g = vec2(floor(l.x * n), row);
+    vec2 f = vec2(fract(l.x * n), fract(ry));
+    float h = swH(g + s2 * 19.0);
+    vec3 spine = h < 0.25 ? vec3(0.15, 0.06, 0.03) : h < 0.42 ? vec3(0.17, 0.04, 0.04) : h < 0.58 ? vec3(0.04, 0.08, 0.05)
+      : h < 0.72 ? vec3(0.025) : h < 0.86 ? vec3(0.22, 0.17, 0.1) : vec3(0.05, 0.06, 0.13);
+    float tall = 0.15 + 0.25 * fract(h * 3.7);
+    float gilt = (step(abs(f.y - (tall + 0.12)), 0.025) + step(abs(f.y - 0.8), 0.02)) * step(0.4, fract(h * 9.1));
+    col = mix(spine, vec3(0.34, 0.25, 0.08), gilt);
+    cov = step(tall, f.y) * step(0.1, f.x) * step(row, 2.5);
+    // the sill's prints and cards stood up against the glass
+    float print = swBox(vec2(fract(l.x * 4.0 + s2), z), vec2(0.15, 0.78), vec2(0.85, 1.0)) * step(2.5, row);
+    float ph = swH(vec2(floor(l.x * 4.0 + s2), 9.0));
+    col = mix(col, mix(vec3(0.42, 0.4, 0.34), vec3(0.06), step(0.45, fract(l.x * 60.0 * ph + z * 17.0)) * 0.35), print);
+    cov = max(cov, print);
+    shelf = step(0.94, f.y) * step(row, 2.5);
+}
+`;
+
+// T-4893. The 1871 directory places Keen & Cooke, S. C. Griggs and Western News at
+// 113–123 State (booksellers_row_1871). Andreas II p. 484 gives the plate glass, not
+// its contents. As in L-1871-city-weathering-4025, the display and colours are ours.
+// Leave the middle two lights of each six-bay shop clear for its entry. The GLB's
+// opaque backs sit 40 cm behind the glass, giving the shelves real parallax.
+export function bookWindowCoordinates(sidecar, positions) {
+  const block = sidecar.attributes.composition.value.blocks[0];
+  const shop = block.faces.W.storeys[0];
+  const bays = shop.bays.at;
+  // _dark_panel in landmark_1871.py extends a panel 35 cm past the jambs.
+  const half = shop.w / 2 + 0.35;
+  const bytes = new Uint8Array(positions.count * 4);
+  for (let i = 0; i < positions.count; i++) {
+    const height = positions.getY(i) - shop.sill;
+    if (height < -0.01 || height >= block.storeys[0]) continue;
+    const along = block.box[3] + positions.getZ(i);
+    const bay = bays.findIndex(at => Math.abs(along - at) <= half + 0.01);
+    if (bay < 0 || bay % 6 === 2 || bay % 6 === 3) continue;
+    bytes[4 * i] = along < bays[bay] ? 0 : 255;
+    bytes[4 * i + 1] = Math.round(255 * height / block.storeys[0]);
+    bytes[4 * i + 2] = bay + 1;
+  }
+  return bytes;
+}
+
+export const BOOK_WINDOW_GLSL = /* glsl */`
+${SW_TOOLS}
+varying vec3 vBookWindow;
+vec3 swBookWindow(vec3 room) {
+  float bay = floor(vBookWindow.z * 255.0 + 0.5);
+  float s2 = fract(bay * 0.618034);
+  // Keep the books at eye height. Fade small spines to their mean before they shimmer.
+  vec2 l = vec2((vBookWindow.x - 0.5) * 1.36 + 0.5, vBookWindow.y);
+  float z = (0.36 + 0.045 * s2 - l.y) / 0.26;
+  float detail = 1.0 - smoothstep(0.007, 0.025, fwidth(l.x));
+  if (bay < 0.5 || z < -0.03 || l.x < -0.025 || l.x > 1.025) return room;
+  // A walnut case with a raised lip and solid plinth below the prints.
+  vec3 timber = vec3(0.125, 0.060, 0.026);
+  if (z < 0.0 || abs(l.x - 0.5) > 0.5 || z >= 1.0) {
+    float bevel = step(z, -0.022) + step(abs(z - 1.008), 0.008);
+    return timber * (0.83 + 0.8 * bevel);
+  }
+  vec3 average = mix(vec3(0.082, 0.054, 0.035), vec3(0.22, 0.20, 0.17), step(0.78, z));
+  if (detail <= 0.0) return average;
+  vec3 col;
+  float cov, shelf;
+  swBooks(l, z, s2, col, cov, shelf);
+  vec3 books = mix(room, col * 1.25, cov);
+  return mix(average, mix(books, timber, shelf), detail);
+}
+`;
+
 /**
  * The shader. swShow: a shop window's goods for show `kind` at `l` (0..1 across the pane, 0 at its
  * head to 1 at its sill), seeded by `s2`, over `room` (the room behind, linear); `keep` how much
@@ -73,9 +153,7 @@ export const showOfGreen = (g) => Math.floor(Math.min(1, Math.max(0, (g - 0.5) *
  * `from` down) on a stand and shelves; some kinds also hang goods from the rod at the head.
  */
 export const SW_FRAG = /* glsl */`
-float swH(vec2 g) { return fract(sin(dot(g, vec2(12.9898, 78.233))) * 43758.5453); }
-/** a box from lo to hi in a cell's own 0..1 frame (soft by a few hundredths) */
-float swBox(vec2 f, vec2 lo, vec2 hi) { vec2 a = step(lo, f) * step(f, hi); return a.x * a.y; }
+${SW_TOOLS}
 vec3 swShow(vec2 l, float kind, float s2, float grain, vec3 room, float lamp, out float keep, out vec3 spill) {
   // T-4855. The display stays in front of the room seen in parallax. Only a lit
   // window borrows light, and the glass and china catch it as the eye moves.
@@ -176,25 +254,7 @@ vec3 swShow(vec2 l, float kind, float s2, float grain, vec3 room, float lamp, ou
     cov = max(cov, tool);
     inShow = 1.0;
   } else if (kind < 5.5) {
-    // a bookseller's: shelves of spines, leather and cloth, gilt lines across them; prints at the sill
-    float rows = 4.0;
-    float ry = z * rows, row = floor(ry);
-    float n = 26.0 + 8.0 * fract(row * 0.61 + s2);
-    vec2 g = vec2(floor(l.x * n), row);
-    vec2 f = vec2(fract(l.x * n), fract(ry));
-    float h = swH(g + s2 * 19.0);
-    vec3 spine = h < 0.25 ? vec3(0.15, 0.06, 0.03) : h < 0.42 ? vec3(0.17, 0.04, 0.04) : h < 0.58 ? vec3(0.04, 0.08, 0.05)
-      : h < 0.72 ? vec3(0.025) : h < 0.86 ? vec3(0.22, 0.17, 0.1) : vec3(0.05, 0.06, 0.13);
-    float tall = 0.15 + 0.25 * fract(h * 3.7);
-    float gilt = (step(abs(f.y - (tall + 0.12)), 0.025) + step(abs(f.y - 0.8), 0.02)) * step(0.4, fract(h * 9.1));
-    col = mix(spine, vec3(0.34, 0.25, 0.08), gilt);
-    cov = step(tall, f.y) * step(0.1, f.x) * step(row, 2.5);
-    // the sill's prints and cards stood up against the glass
-    float print = swBox(vec2(fract(l.x * 4.0 + s2), z), vec2(0.15, 0.78), vec2(0.85, 1.0)) * step(2.5, row);
-    float ph = swH(vec2(floor(l.x * 4.0 + s2), 9.0));
-    col = mix(col, mix(vec3(0.42, 0.4, 0.34), vec3(0.06), step(0.45, fract(l.x * 60.0 * ph + z * 17.0)) * 0.35), print);
-    cov = max(cov, print);
-    shelf = step(0.94, f.y) * step(row, 2.5);
+    swBooks(l, z, s2, col, cov, shelf);
   } else if (kind < 6.5) {
     // china and crockery: plates stood on edge on their shelves, jugs and pitchers between
     float rows = 3.0;

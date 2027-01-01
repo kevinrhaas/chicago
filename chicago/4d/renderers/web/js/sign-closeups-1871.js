@@ -212,13 +212,14 @@ export function createSignCloseups({ detail = 'full', sources, makeMaterial }) {
     uv.needsUpdate = true; e.hidden = true;
   };
   const show = (e) => { if (e.hidden) { setUvs(e.mesh, e.range, e.uvs); e.hidden = false; } };
-  const release = (e, now = null) => {
+  const release = (e, now = null, evicted = false) => {
     show(e); if (entries.get(e.range) === e) entries.delete(e.range);
     // a sharper copy let go before it was up takes the copy it was to replace with it
-    if (e.replaces) { const old = e.replaces; e.replaces = null; release(old, now); }
+    if (e.replaces) { const old = e.replaces; e.replaces = null; release(old, now, evicted); }
     // T-4534: a board walked out of reach dissolves out over its atlas copy, now back under it,
     // and keeps its place in the pool until it has gone; any other release is at once.
     if (now != null && (e.state === 'up' || e.state === 'superseded') && e.fade > 0) {
+      e.evicted = evicted;
       e.state = 'leaving'; e.fadeDir = -1; e.fadeAt = now; leaving.add(e);
     } else {
       if (e.state !== 'gone') shelves.give(e.rect);
@@ -352,12 +353,16 @@ export function createSignCloseups({ detail = 'full', sources, makeMaterial }) {
       want.sort((a, b) => a.dist - b.dist);
       const keep = new Set(want.map(x => x.range));
       for (const e of [...entries.values()]) if (!keep.has(e.range)) release(e, now);
+      for (const x of want) { const e = entries.get(x.range); if (e) e.dist = x.dist; }
       let paints = 0;
       // T-4534: a board turned back to while it dissolves out dissolves back in, from where it had got to
       const going = new Map([...leaving].filter(o => o.state === 'leaving').map(o => [o.range, o]));
       for (const x of want) {
         const back = !entries.has(x.range) && going.get(x.range);
         if (back) {
+          // T-4933: an evicted board is still in reach. Let it finish
+          // fading so the closer board can actually take its place.
+          if (back.evicted) continue;
           leaving.delete(back); entries.set(x.range, back);
           back.state = 'up'; back.fadeDir = 1; back.fadeAt = now; back.dist = x.dist;
           continue;
@@ -378,8 +383,8 @@ export function createSignCloseups({ detail = 'full', sources, makeMaterial }) {
         while (!rect && !leaving.size) {
           const far = [...entries.values()].filter(o => o !== e).sort((a, b) => b.dist - a.dist)[0];
           if (!far || far.dist <= x.dist) break;
-          release(far, now);
-          if (far.state !== 'gone') break;
+          release(far, now, true);
+          if (far.state !== 'gone') { going.set(far.range, far); break; }
           rect = shelves.take(w + PAD * 2, h + PAD * 2);
         }
         if (!rect) continue;
@@ -398,7 +403,6 @@ export function createSignCloseups({ detail = 'full', sources, makeMaterial }) {
         entries.set(x.range, next);
         paint(next); paints++;
       }
-      for (const x of want) { const e = entries.get(x.range); if (e) e.dist = x.dist; }
     }
     for (const [mesh, o] of overlays) {
       if (o.dirty) { o.dirty = false; o.fades = false; rebuild(mesh, o); o.mesh.userData.triangles = (o.mesh.geometry.index?.count ?? 0) / 3; }

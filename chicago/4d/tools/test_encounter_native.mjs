@@ -85,9 +85,10 @@ try {
   // Exercise the visit boundary with a controlled stream. In particular a
   // new question or a close cannot let a late model response execute Ask.
   install(model);
+  let offers = 0;
   let toggle, finish, stops = 0, seen = [], written = [], sampleLine = 'I like the sound of the river.';
   const element = () => ({ append() {}, replaceChildren() {}, setAttribute() {}, focus() {} });
-  const chat = freeChat({ make: element, button: (id, _, click) => {
+  const chat = freeChat({ make: element, voiceOffer: () => { offers++; return element(); }, button: (id, _, click) => {
     if (id === 'ec-chat') toggle = click;
     return element();
   }, body: { prepend() {} }, controls: { insertBefore() {} }, input: element(), send: element(),
@@ -97,6 +98,7 @@ try {
   assert.equal(chat.submit('Tell me your story'), false);
   await toggle();
   assert(chat.active);
+  assert.equal(offers, 1);
   const beforeToggle = stops;
   await toggle();
   assert.equal(stops, beforeToggle + 1, 'switching off also stops a recorded choice');

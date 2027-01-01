@@ -12,6 +12,7 @@
 // proclaiming the markets from the hall's gallery. Their forms, sizes, panelling, walnut, slate
 // and chalk are reconstructed (L-1871-civic-fittings-4090b).
 import { painter } from './works-decor.mjs';
+import { FINISH } from './finish.mjs';
 
 const TAU = 2 * Math.PI;
 const FT = 0.3048;
@@ -60,21 +61,24 @@ const bounds = (pts) => [Math.min(...pts.map((p) => p[0])), Math.min(...pts.map(
 export function drawCivicDecor(B, plan, room, tags) {
   if (room.kind !== 'court_room' && room.kind !== 'exchange_hall') return;
   const y = plan.levels[room.level].floor_m - (room.sunk_m > 0 ? room.sunk_m : 0);
-  // one planar facet facing along n, with metre UVs on its first edge and across it
+  // T-4895. Take the texture along and across each run of moulding in plan metres.
+  // On the ceiling and the skylight one sheet spans the whole fan of triangles.
   // `smooth`: shade the facet with n itself, so the facets of one curved panel light as one
   // `round`: a unit normal a point, so the sides of a turned thing (a column) shade as its curve
-  const face = (tint, pts, n, cls = 'lime_plaster', tag = tags.trim, smooth = false, round = null) => {
+  const face = (tint, pts, n, cls = 'lime_plaster', tag = tags.trim, smooth = false, round = null, chart = null) => {
     const [a, b, c] = pts;
     const u = unit(sub(b, a)), normal = unit(cross(u, sub(c, a))), v = unit(cross(normal, u));
-    const uv = pts.map((p) => [dot(sub(p, a), u), dot(sub(p, a), v)]);
-    B.poly(cls, room.level, pts, uv, smooth ? unit(n) : dot(normal, n) < 0 ? normal.map((t) => -t) : normal, tag, tint, 0, 0, round);
+    const uv = chart ?? (tag === tags.ceiling || tag === tags.glass
+      ? pts.map(([x, , z]) => [x, z]) : pts.map(p => [dot(p, u), dot(p, v)]));
+    const finish = tint === BRONZE ? FINISH.metal : tint === IRON ? FINISH.painted_iron : FINISH.plain;
+    B.poly(cls, room.level, pts, uv, smooth ? unit(n) : dot(normal, n) < 0 ? normal.map((t) => -t) : normal, tag, tint, 0, finish, round);
   };
+  const D = painter(B, room, tags, { timber: true });
   if (room.kind === 'court_room') {
     courtDome(face, room, y, tags);
-    courtFurniture(painter(B, room, tags), room, y);
+    courtFurniture(D, room, y);
   } else {
     exchangeHall(face, plan, room, y, tags);
-    const D = painter(B, room, tags);
     exchangeBoards(D, plan, room, y);
     presidentsDais(D, room, y);
   }
@@ -123,8 +127,8 @@ function courtFurniture(D, room, y) {
   D.box('grained_wood', WALNUT, bx0, yd, wz, bx1, top, z1);
   panels(D, 'x', wz, -1, bx0, bx1, yd + 0.9, top - 0.3, 3, [150, 104, 70]);
   D.box('grained_wood', WALNUT_LIGHT, bx0, yd + 0.8, wz - 0.05, bx1, yd + 0.86, wz);   // the chair rail
-  D.box('grained_wood', WALNUT_LIGHT, bx0 - 0.12, top, wz - 0.22, bx1 + 0.12, top + 0.12, z1);
-  D.box('grained_wood', WALNUT, bx0 - 0.18, top + 0.12, wz - 0.3, bx1 + 0.18, top + 0.24, z1);
+  D.box('grained_wood', WALNUT_LIGHT, bx0 - 0.12, top, wz - 0.22, bx1 + 0.12, top + 0.12, z1, true);
+  D.box('grained_wood', WALNUT, bx0 - 0.18, top + 0.12, wz - 0.3, bx1 + 0.18, top + 0.24, z1, true);
   // the clerk's enclosure: a panelled front and sides up to the dais
   D.box('grained_wood', WALNUT, clerk.x0, y, clerk.z0, clerk.x1, y + clerk.h, clerk.z0 + 0.06);
   panels(D, 'x', clerk.z0, -1, clerk.x0, clerk.x1, y, y + clerk.h, 3);
@@ -183,7 +187,7 @@ function exchangeBoards(D, plan, room, y) {
     D.box('lime_plaster', UMBER, a + 0.15, y1 + 0.18, wz - 0.075, b - 0.15, head - 0.12, wz - 0.07);
     D.box('grained_wood', WALNUT, a - 0.1, y0 - 0.12, wz - 0.16, b + 0.1, y0 - 0.06, wz - 0.05);      // the chalk ledge
     const cols = Math.max(2, Math.round((b - a) / 1.45)), cw = (b - a) / cols, rows = 9, rh = (y1 - y0 - 0.3) / rows;
-    const ink = (u0, v0, u1, v1) => D.box('lime_plaster', CHALK, u0, v0, wz - 0.075, u1, v1, wz - 0.07);
+    const ink = (u0, v0, u1, v1, tint = CHALK) => D.box('lime_plaster', tint, u0, v0, wz - 0.075, u1, v1, wz - 0.07);
     for (let i = 1; i < cols; i++) ink(a + i * cw - 0.008, y0 + 0.05, a + i * cw + 0.008, y1 - 0.05);
     ink(a + 0.05, y1 - 0.3, b - 0.05, y1 - 0.284);
     for (let j = 0; j < rows; j++) {
@@ -194,7 +198,9 @@ function exchangeBoards(D, plan, room, y) {
         const k = 2 + Math.floor(rnd() * 3);
         for (let m = 0; m < k && u < a + (i + 1) * cw - 0.2; m++) {
           const w = 0.05 + rnd() * 0.09;
-          ink(u, v - 0.06, u + w, v + 0.06);
+          // A broad stroke leaves a denser mark. Keep the ruled lines at full strength.
+          const pressure = 0.62 + 0.38 * (w - 0.05) / 0.09;
+          ink(u, v - 0.06, u + w, v + 0.06, CHALK.map(c => Math.round(c * pressure)));
           u += w + 0.04;
         }
       }
@@ -251,12 +257,16 @@ function courtDome(face, room, y, tags) {
   };
   const inside = (phi, t) => [-Math.sin(phi) * Math.cos(t), -Math.cos(phi), -Math.sin(phi) * Math.sin(t)];
   const pBase = phiOf(R), pLight = phiOf(light_m + 0.35), rings = 6, cols = 13;
+  // Measure down the cap by arc length, giving adjoining pieces the same
+  // stucco at their shared edge, including where the last sector meets the first.
+  const stucco = (phi, t) => [rho * phi * Math.cos(t), rho * phi * Math.sin(t)];
   // split along the ring so neighbouring rings' chords meet with no sliver between them
   const quad = (tint, pa, pb, ta, tb, k = 0) => {
     const n = Math.max(1, Math.ceil((tb - ta) / (TAU / 104)));
     for (let i = 0; i < n; i++) {
       const a = ta + (tb - ta) * i / n, b = ta + (tb - ta) * (i + 1) / n;
-      face(tint, [at(pa, a, k), at(pa, b, k), at(pb, b, k), at(pb, a, k)], inside((pa + pb) / 2, (ta + tb) / 2), 'lime_plaster', tags.trim, true);
+      face(tint, [at(pa, a, k), at(pa, b, k), at(pb, b, k), at(pb, a, k)], inside((pa + pb) / 2, (ta + tb) / 2), 'lime_plaster', tags.trim, true, null,
+        [stucco(pa, a), stucco(pa, b), stucco(pb, b), stucco(pb, a)]);
     }
   };
   for (let j = 0; j < rings; j++) {
@@ -268,8 +278,10 @@ function courtDome(face, room, y, tags) {
       // the field, then its frame of ribs laid over it, standing a little proud, and a shadow
       // line inside the ribs where the field drops back
       quad(j % 2 ? STUCCO : CREAM, pa, pb, ta, tb, 0);
-      quad(SHADOW, pa - dp, pa - dp * 1.35, ta + dt, tb - dt, 0.012);
-      quad(SHADOW, pb + dp * 1.35, pb + dp, ta + dt, tb - dt, 0.012);
+      // The facets of the field cut up to 23 mm inside the sphere. Keep
+      // these strips clear of them but behind the 30 mm ribs.
+      quad(SHADOW, pa - dp, pa - dp * 1.35, ta + dt, tb - dt, 0.025);
+      quad(SHADOW, pb + dp * 1.35, pb + dp, ta + dt, tb - dt, 0.025);
       const rib = j % 2 ? CREAM : STUCCO;
       quad(rib, pa, pa - dp, ta, tb, 0.03);
       quad(rib, pb + dp, pb, ta, tb, 0.03);

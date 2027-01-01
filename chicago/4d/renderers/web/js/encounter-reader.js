@@ -22,3 +22,52 @@ export async function readLocally({ profile, text, delivery, emotion, signal }) 
     clearTimeout(timeout);
   }
 }
+
+// Saved voices may start from local files. Only the visitor can authorize downloads.
+const key = 'chicago4d.naturalVoices';
+let enabled = false, savedCheck;
+try { enabled = localStorage.getItem(key) === 'yes'; } catch { /* session only */ }
+
+export function naturalVoiceEnabled() { return enabled; }
+
+export function useNaturalVoice(value) {
+  savedCheck = null;
+  enabled = !!value;
+  try {
+    if (enabled) localStorage.setItem(key, 'yes');
+    else localStorage.removeItem(key);
+  } catch { /* session only */ }
+}
+
+// Browser storage can lose cached files while leaving the preference intact.
+// Choose the cast once, before any line plays. A visit ending or an explicit
+// change of voice owns the choice even if an earlier cache read finishes late.
+export async function checkSavedVoices() {
+  if (!enabled) return;
+  if (!savedCheck) {
+    const check = import('./encounter-neural.js').then(engine => engine.neuralOption())
+      .catch(() => 'unavailable').then(mode => {
+        if (savedCheck === check && mode !== 'cached' && mode !== 'ready') useNaturalVoice(false);
+      });
+    savedCheck = check;
+  }
+  await savedCheck;
+}
+
+let loaded;
+export function clearNaturalReplay() {
+  savedCheck = null;
+  loaded?.clearNeuralReplay?.();
+}
+
+export async function naturalVoice(options) {
+  if (!enabled || options.signal?.aborted || !/^[fmc][12]$/.test(options.profile)) return null;
+  try {
+    const engine = loaded ??= await import('./encounter-neural.js');
+    if (!enabled || options.signal?.aborted) return null;
+    const result = await engine.renderNeural(options);
+    if (enabled && !options.signal?.aborted) return result;
+    if (result?.url) URL.revokeObjectURL(result.url);
+  } catch { /* A missing take leaves the caption and retry control. */ }
+  return null;
+}

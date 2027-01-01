@@ -21,7 +21,34 @@ function boardingPlace(g,site,level,out,light) {
     out.decks.push({id:id+':'+name,pts:rect(start,end,-w,w),y,heightAt});
     const top=[point(start,left,w),point(end,right,w),point(end,right,-w),point(start,left,-w)];
     const bottom=top.map(([x,h,z])=>[x,h-depth,z]);
-    g.quad(...top,color);
+    if(color===wood) {
+      // T-4917. Cut the joints into the walk plane itself. Narrow boxes
+      // above the boards flicker at the far end of a sloping gangway.
+      const ramp=name==='ramp', count=ramp?36:12, gap=ramp?.009:.007;
+      const grade=x=>heightAt?.(x)??y;
+      const strip=(x,u,z,v,tint,far)=>g.quad(point(x,grade(x),z),point(u,grade(u),z),
+        point(u,grade(u),v),point(x,grade(x),v),tint,far);
+      const tones=[0xa57950,0x966b45,0xb58a5d,0xa87e57,0x976f4a,0x896443,0xb1875d];
+      const joint=0x583c29;
+      let edge=start;
+      for(let i=0;i<count;i++) {
+        const cut=start+(end-start)*(i+1)/count;
+        const stop=i===count-1?end:cut-gap/2;
+        // Stagger the board ends along the 18 m float. Weather the ends
+        // by grading the colour along the grain, even on the light tier.
+        const offset=(i%3-1)*1.3;
+        let z=w;
+        for(let j=0;j<(ramp||light?1:3);j++) {
+          const v=ramp||light||j===2?-w:3-6*j+offset;
+          const k=(i*4+j*3+Math.floor(i/4))%tones.length;
+          strip(edge,stop,z,v,tones[k],tones[(k+2)%tones.length]);
+          if(v>-w)strip(edge,stop,v,v-gap,joint);
+          z=v-gap;
+        }
+        if(i<count-1)strip(stop,cut+gap/2,w,-w,joint);
+        edge=cut+gap/2;
+      }
+    } else g.quad(...top,color);
     g.quad(...bottom.slice().reverse(),color===wood?oak:stone);
     for(let i=0;i<4;i++) {
       const j=(i+1)%4;
@@ -76,10 +103,6 @@ function boardingPlace(g,site,level,out,light) {
       floor('stair'+i,start+i*.6,start+(i+1)*.6,3.18,high+(low-high)*i/count,.51,stone);
   } else {
     floor('ramp',b,c,2,low,.32,wood,slope);
-    if(!light)for(let i=1;i<36;i++) {
-      const x=b+(c-b)*i/36;
-      box(x,slope(x),0,.018,.005,3.94,oak);
-    }
   }
   for(const sign of [-1,1]) {
     const z=sign*(landing.steps?3.08:1.9);
@@ -111,7 +134,6 @@ function boardingPlace(g,site,level,out,light) {
   // The enclosed timber floats extend below the static waterline.
   for(const offset of [-.74,.74])
     box((c+d)/2+offset,level-.025,0,1.12,.72,17.8,oak);
-  if(!light)for(let j=1;j<12;j++)box(c+j*.25,low,0,.014,.004,18,oak);
   // With a launch alongside, span the gap from the edge of the float
   // to the opening between benches. The boat is scenery beyond the walk.
   const lip=site.e-site.width_m/2,board=(lip+d)/2;

@@ -38,7 +38,7 @@ ok(fs.readFileSync(new URL('../docs/LIBERTIES.md', import.meta.url), 'utf8').inc
 const laid = bc.layGrounds(doc);
 ok(laid.length > 3000, `the grounds hold thousands (${laid.length})`);
 const again = bc.layGrounds(doc);
-ok(JSON.stringify(again.slice(0, 50)) === JSON.stringify(laid.slice(0, 50)), 'laid the same every time');
+assert.deepEqual(again, laid, 'all rows and standing places repeat exactly');
 const P = side.placement, th = (P.rotation_deg * Math.PI) / 180;
 const toUV = (e, nn) => { const de = e - P.local_e, dn = nn - P.local_n; return [de * Math.cos(th) - dn * Math.sin(th), de * Math.sin(th) + dn * Math.cos(th)]; };
 for (const p of laid) {
@@ -54,6 +54,22 @@ n += laid.length * 3;
 const tierShare = laid.filter((p) => /^t\d+:/.test(p.k)).every((p) => p.fill < 0.45);
 ok(tierShare, 'the stands fill first');
 ok(laid.filter((p) => /rope/.test(p.k)).every((p) => p.fill >= 0.78), 'the outfield ropes only for the biggest crowds');
+
+// T-4931. Count the original guest list, including the visitor bench
+// exclusion. Smaller crowds are subsets of this September 29 layout.
+for (const [i, zone] of doc.standing.entries()) {
+  const [x0, y0, x1, y1] = zone.box;
+  const guests = laid.filter(p => p.k.startsWith(zone.name + ':'));
+  ok(guests.length === [631, 331, 188, 243][i], zone.name + ' keeps its attendance');
+  let closest = Infinity;
+  for (const [j, p] of guests.entries()) {
+    const [x, y] = toUV(p.e, p.n);
+    ok(x >= x0 + .3 && x <= x1 - .3 && y >= y0 + .3 && y <= y1 - .3, p.k + ' stands inside the strip');
+    ok(!zone.clear?.some(([a, b, c, d]) => x > a - .3 && y > b - .3 && x < c + .3 && y < d + .3), p.k + ' clears the bench');
+    for (let k = 0; k < j; k++) closest = Math.min(closest, (p.e - guests[k].e) ** 2 + (p.n - guests[k].n) ** 2);
+  }
+  ok(closest >= .6 ** 2 - 1e-9, zone.name + ' has shoulder room');
+}
 
 // ---- the source -------------------------------------------------------------------------------
 let date = '1871-09-29', hour = 16, off = false;

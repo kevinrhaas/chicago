@@ -5,6 +5,7 @@
 // panels, box curtains, wire-work fronts and orchestra rail) L-1871-crosbys-auditorium-match-4086.
 // Coordinates are those of tools/build_landmark_interiors_1871.mjs, in plan metres.
 import { PATTERN } from './crosby-patterns.mjs';
+import { painter } from './works-decor.mjs';
 
 const TAU = 2 * Math.PI;
 // Sheahan (March 1866) gives the diameter of the dome as 28 feet.
@@ -69,8 +70,16 @@ export function drawCrosbyDecor(B, plan, room, tags) {
     const u = unit(sub(b, a));
     const normal = unit(cross(u, sub(c, a)));
     const v = unit(cross(normal, u));
-    // Keep the print in register across folds, scenery flats and dome facets.
-    const uv = pts.map(p => pattern === PATTERN.fresco ? [p[0], p[2]]
+    // The curtains and their gilt ties in the side boxes face across the
+    // house. Keep the weave in register from the valance to the floor.
+    const boxDrape = room.kind === 'opera_box' && Math.abs(n[0]) === 1;
+    // The vertical return of the painted dome projects to a line in plan.
+    // Unfold its height radially from the edge of the fresco.
+    const rim = pattern === PATTERN.fresco && n[1] === 0;
+    const radius = rim ? Math.hypot(a[0], a[2] - DOME.z) : 0;
+    const uv = pts.map(p => boxDrape ? [p[2], p[1]]
+      : rim ? [p[0] + p[0] * (p[1] - a[1]) / radius, p[2] + (p[2] - DOME.z) * (p[1] - a[1]) / radius]
+      : pattern === PATTERN.fresco ? [p[0], p[2]]
       : (pattern === PATTERN.rep || pattern === PATTERN.scenery) && Math.abs(n[2]) > 0.5
         ? [p[0], p[1]] : [dot(sub(p, a), u), dot(sub(p, a), v)]);
     B.poly(CLOTH.has(tint) ? 'textile' : 'lime_plaster', room.level, pts, uv,
@@ -282,11 +291,8 @@ export function drawCrosbyDecor(B, plan, room, tags) {
   // is left on the centre aisle.
   {
     const z = 10.15, H = 0.86, n = [0, 0, -1];
-    const wood = (pts, nn = n) => {
-      const a = pts[0], u = sub(pts[1], a), lu = Math.hypot(...u);
-      const v = sub(pts[3], a), lv = Math.hypot(...v);
-      B.poly('grained_wood', room.level, pts, pts.map((p) => [dot(sub(p, a), u) / lu, dot(sub(p, a), v) / lv]), nn, tags.trim, WALNUT);
-    };
+    const rail = painter(B, room, tags, { timber: true });
+    const wood = (pts, nn = n) => rail.face('grained_wood', WALNUT, pts, nn);
     const box = (x0, x1, h0, h1, z0, z1, tint) => {
       const put = tint ? (pts, nn) => face(tint, pts, nn) : wood;
       put([[x0, h0, z0], [x1, h0, z0], [x1, h1, z0], [x0, h1, z0]], [0, 0, -1]);

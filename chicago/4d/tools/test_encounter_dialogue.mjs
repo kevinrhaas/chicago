@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { dialogueTurn } from '../renderers/web/js/encounter-dialogue.js';
+import { lifeFacts, lifeStory } from '../renderers/web/js/life-story.js';
 import { MARKS, STREETS, TRADES, ASK_TERMS, ANSWER_PLACES } from '../renderers/web/js/encounter-repertoire.js';
 import { fairUshers1933 } from '../renderers/web/js/fair-ushers-1933.js';
 import { fairVendors1933 } from '../renderers/web/js/fair-vendors-1933.js';
@@ -79,6 +80,18 @@ assert.equal(gift.effects[0].type, 'collect');
 assert.deepEqual(heard, saved, 'turn inputs are never mutated');
 for (const [mark, prop] of Object.entries(MARKS)) {
   const offer = { state: { ...heard.state, mark } };
+  const offered = ask(speaker, 'collect', offer);
+  assert(offered.choices.some(c => c.id === 'interest'));
+  const owner = { ...speaker, previous: offered };
+  const reason = ask(owner, 'interest', offered);
+  assert.equal(reason.intent, 'interest');
+  assert.equal(reason.text, prop.interest);
+  assert.notEqual(reason.text, prop.reply);
+  assert.deepEqual(reason.effects, []);
+  assert.equal(reason.state.collected, true);
+  const resolved = { id: speaker.personId, state: offered.state, item: offered.item, witness: { id: 'friend' } };
+  assert.notEqual(ask({ ...owner, errand: resolved }, 'interest', offered).intent, 'interest');
+  assert.notEqual(ask({ ...owner, previous: null }, 'interest', offered).intent, 'interest');
   for (const words of ['Can I take the ', 'Could you hand me your ', 'Please give me the ', 'Take the ']) {
     assert.equal(ask(speaker, words + prop.label + '?', offer).effects[0].type, 'collect', mark);
   }
@@ -378,6 +391,40 @@ assert.match(ask(juliette, 'Do you know John?').text, /same household/);
 assert.match(ask(juliette, 'Where do you live?').text, /north side/);
 assert.match(ask(juliette, 'Who comes to supper?').text, /venison/);
 assert.equal(ask(juliette, 'How is the harbor?').intent, 'unknown');
+
+// By 1904 Nelson was visiting his old stable. His census household and
+// occupation still belong to the 1900 record, not to the day of the visit.
+const nelsonId = 'pa1904_glessner_john_j_c1900_charles_nelson';
+function checkNelson(model) {
+  const ctx = { ...forPerson('1904', nelsonId), model, date: '1904-07-01' };
+  const work = 'I was the Glessners’ coachman for twenty-four years. I’ve come back to show you the stable.';
+  const home = 'Martha and I lived with our five children behind the house at 1800 Prairie Avenue.';
+  assert.equal(lifeFacts(model).callingSaid, 'former coachman for the Glessners');
+  assert.deepEqual(lifeStory(ctx.lib, model, { date: ctx.date }).text, ['I was born in Sweden about 1848.', work, home]);
+  let turn = ask(ctx, 'greet');
+  for (const text of ['I’m Charles Nelson. I was born in Sweden about 1848.', work, home,
+    'I go over the harness with my fingers. You can feel a weak place in a strap long before you can see it.',
+    'There is a stretch of Eighteenth Street where I always slow down. I like to see how a carriage gets through a doorway with inches to spare.']) {
+    turn = ask(ctx, turn.intent === 'greet' ? 'Tell me your story' : 'Tell me more', turn);
+    assert.deepEqual(turn.lines, [text]);
+    assert.equal(turn.delivery, 'talk');
+    assert.equal(turn.emotion, 'concentration');
+    assert.deepEqual(turn.effects, []);
+  }
+  assert.equal(ask(ctx, 'What do you do?').text, work);
+  for (const question of ['Where do you live?', 'Who lives with you?', 'Tell me about your children.']) {
+    const answer = ask(ctx, question);
+    assert.equal(answer.text, home);
+    assert.equal(answer.emotion, 'concentration');
+  }
+  assert.notEqual(ask(ctx, 'Do you know John?').intent, 'housemate');
+  assert.notEqual(ask({ ...ctx, date: '1900-06-01' }, 'work').text, work);
+  assert.notEqual(ask({ ...ctx, personId: 'glessner_john_j' }, 'work').text, work);
+}
+checkNelson({ id: nelsonId, year: 1904, name: 'Charles Nelson', age: 56,
+  facts: [{ label: 'Born in', value: 'Sweden' }, { label: 'Work', value: 'Coachman' }],
+  kin: [{ id: nelsonId, relationship: 'servant' }, { id: 'glessner_john_j', name: 'John J. Glessner', relationship: 'head' }] });
+
 const places = [{ id: 'hotel', label: 'Sauganash Hotel', e: 0, n: 10 },
   { id: 'tavern', label: 'Green Tree Tavern', e: -30, n: 0 }];
 const routes = { ...mark, here: { e: 0, n: 0 }, places };
@@ -471,6 +518,7 @@ if (process.argv.includes('--cards')) {
         const model = personModel({ person, sceneYear: scene, row: {}, household, ownWords: own[person.id] });
         const ctx = { ...forPerson(scene, person.id), model };
         const { first } = exchange(ctx);
+        if (person.id === nelsonId) checkNelson(model);
         if (scene === '1835' && person.id === 'fullerton_alexander') {
           const answer = ask({ ...ctx, model: { ...model, roots: { ...model.roots, community: 'English' } } }, 'story').text;
           assert.match(answer, /1833/);

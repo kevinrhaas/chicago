@@ -127,6 +127,7 @@ export function createDepotCrowd({ trains = () => null, people = [], tier = () =
   const ways = new Map();      // platform -> wayIn (the building found once)
   const held = new Map();      // row key -> row (the same path object while its train stands)
   let memo = null;
+  const pending = (w) => !w || (!w.housed && w.tries < 6);
 
   function rowsFor(t) {
     const pf = t.platform, rows = [];
@@ -138,7 +139,7 @@ export function createDepotCrowd({ trains = () => null, people = [], tier = () =
     const n = Math.max(1, Math.round(coaches * PER_COACH * keen * share));
     let w = ways.get(pf);
     // looked for again (a few reads) while the town's buildings may still be coming in
-    if (!w || (!w.housed && w.tries < 6)) {
+    if (pending(w)) {
       const found = wayIn(pf, inside);
       if (!found) return rows;
       const tries = (w?.tries ?? 0) + 1;
@@ -192,10 +193,15 @@ export function createDepotCrowd({ trains = () => null, people = [], tier = () =
     if (memo && memo.key === key) return memo.out;
     stats.reads++;
     const out = [], live = new Set();
+    let loading = false;
     for (const t of standing) {
       const d0 = Math.hypot(t.platform.door[0] - v.e, t.platform.door[1] - v.n);
       if (d0 > within + 200) continue;
-      for (const row of rowsFor(t)) {
+      const rows = rowsFor(t);
+      // T-4925: the route plan and entrances can arrive without a change to
+      // the eye, trains or clock. Cache only after every nearby way in settles.
+      if (inside && t.steps?.length && pending(ways.get(t.platform))) loading = true;
+      for (const row of rows) {
         live.add(row.key);
         // the same path object while its train stands, so crowd.js keeps the walker on it
         let h0 = held.get(row.key);
@@ -214,7 +220,7 @@ export function createDepotCrowd({ trains = () => null, people = [], tier = () =
     out.sort((a, b) => a.d - b.d);
     if (out.length > limit) out.length = limit;
     stats.trains = standing.length; stats.people = out.length;
-    memo = { key, out };
+    memo = loading ? null : { key, out };
     return out;
   }
 

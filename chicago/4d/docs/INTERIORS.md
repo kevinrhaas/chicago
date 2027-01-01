@@ -1677,12 +1677,11 @@ candlestick, a looking glass and a goblet all had the weave and the matt respons
   within fifty degrees share a normal, so a highlight slides instead of jumping facet to facet.
 - **The hotel table's goblets** are two pressed-glass goblets in the `hotel_dishes` model (role
   `glass`, the same draw as the dishes).
-- **What a glass stands on (T-4529).** Below the horizon the probe holds the floor, and a glass
-  stands on a table the probe does not hold: a goblet on a white cloth showed the parquet and read
-  as a brown cup. A downward line of sight through glass is shown a stand of albedo `GLINT.stand`
-  (0.7, ours: a cloth, a marble slab, a scrubbed board), lit as the glass is. The goblets at each
-  place of a hotel table (`hotel-public-decor.mjs`) are glass too, a foot, a stem and an open
-  bowl, by their tint (`finish.mjs` `FINISH_OF_PAINT`); they were painted cups.
+- **What a glass stands on (T-4529, T-4877).** The reflection probe contains the floor but
+  omits the table. When the viewer looks down, the glass shows a pale support with an estimated
+  albedo of 0.7 (`GLINT.stand`). Dark bottles use the light on their own surface. Clear hotel
+  goblets use the light on a horizontal tabletop. This applies to the serving set and the
+  individual glasses drawn by `hotel-public-decor.mjs`.
 
 All of it is `reconstructed` (L-1871-glass-interiors): the numbers are ordinary ones for the
 materials, and no record read here measures a finish in 1871. Not done: the lamp shades
@@ -2057,6 +2056,20 @@ in, its grade, the basis its place rests on and that basis's records; the record
 `data/sources` into `interiors/furniture/sources.json` (`node tools/interior_card_sources.mjs`),
 so the card cites them by name without the whole source index.
 
+**Picking through openings (T-4895).** Seeing part of the bedroom through a
+doorway puts all its furniture in the list of candidates. Before showing a
+card, `blocksInspection` checks the line to the nearest box against room edges
+at the actual height of the ray. A window passes the ray between sill
+and head. A shut street door blocks it. When the door swings, `pickAt`
+checks the moving leaves. Try the plaster beside the O’Leary bedroom
+door, then look through the opening. The inspection test repeats this
+with the cottage’s own fittings. In 1871 landmarks it also checks
+upper floors, leaving the incoming stair wells open. Look up and down
+through a well at Palmer House and try just beside it. A piece is still
+picked by its box, so a carved outline is approximate. Compound
+buildings whose room polygons use different local frames still use the
+original box test.
+
 The lamps of the room the visitor stands in are an Interact thing: "Light the lamps" or "Put out
 the lamps" sets the room in `light.mjs`'s `lampsSet`, which the relight obeys over the
 lamplighter's rule, and the room is relit. Not done here: drawers that open, and leaves on the
@@ -2105,6 +2118,37 @@ inside the slice").
   the share lit at each hour is ours, not a record. The street walls' named buildings stand on kit
   forms and are covered; the tall landmarks `landmarks.js` draws from primitives (churches, towers)
   keep their dark glass.
+
+## Finishes across the fourteen landmarks (T-4895)
+
+A board keeps its grain along its length. The door trim in `assemble.mjs`
+uses the identity of the opening and the side of the frame to choose a
+strip of the wood scan. A cut for a window preserves the run of skirting
+along the wall. At the barn, elevator and pumping station, follow one
+long timber and then a turned piece. On the latter the scan wraps round
+the circumference. The guest rooms also vary which strip is used.
+
+At First National Bank, follow one vein over the edge of the counter.
+The marble reuses a layer of the existing pattern atlas. Each upright
+over a wicket rests on the head rail, leaving the opening clear. At Field,
+Leiter & Co., look at a roll of muslin from the side. Over at Crosby’s,
+look across the curtain folds, then up into the dome. In the gallery, the kit hangs extra pictures
+only between the windows, clear of the two tiers on the other walls.
+Compare the
+light across the Court House skylight with the individual panes in
+the churches. The Chamber of Commerce uses separate finishes for
+writing surfaces and their frames. The cuts, colours and patterns are
+reconstructions recorded in `L-1871-landmark-finishes-4895`.
+
+In the hotel dining rooms, take a step beside a place setting and watch
+the far rim of the glass. The inner wall meets the outer wall all the way
+round. Both faces share the previous triangle allowance. The shader
+estimates the shade under the lip and the narrow highlight on it. It
+still approximates transmission through the bowl.
+
+Run `node tools/build_landmark_interiors_1871.mjs --check` to verify
+the plans. Run `node --test tools/test_interiors_{surfaces,landmark,inspect}.mjs`
+in Bash to exercise the finishes, geometry and inspection.
 
 ## The public rooms of three hotels in 1871 (T-4088)
 
@@ -2211,6 +2255,27 @@ renderer draws separately on floors and walls. It subtracts the share
 already scattered into the room. This changes exposure only in dining
 rooms with a sun patch. To check the effect, compare the Palmer’s
 window-side tables at noon with the Sherman’s shaded tables.
+
+**Clear table glass (T-4877).** A diner looking down into a goblet sees
+mostly the cloth. In `lit.mjs` the light on this horizontal surface comes
+from the same seven grid samples as the light on the sloping glass. The
+view angle controls how much the cloth contributes. The stem and lip
+pick up a reflection from the room. The shader estimates the colour of
+the cloth without tracing its pattern. See `L-1871-hotel-crystal-4877`.
+Both the place settings and the central serving set use the glass finish.
+Their vertex tints distinguish them from green bottles before the texture
+is applied. Check that distinction when introducing another glass tint.
+
+**Light below a dining room (T-4877).** At Palmer House the room starts
+at 5.2 m. The nearest rows of light probes are at 5.1 and 6.3 m. Even the
+usual half-cell offset above the floor leaves part of the sample in the
+barber shop. `diningProbeRow` sets the first usable row for a rectangular
+1871 dining room where that offset falls short. The reflection atlas uses
+the same bound. Room batches use the room index. Furniture instances use
+the room’s plan bounds and floor height. Light passing through actual
+openings, the lamp controls and the exposure meter are unchanged. Check
+the chair legs, skirting and parquet together with the dining lamps out
+and the shop below lit.
 
 A plan module authors such a room with `authoring(levels)` from
 `interiors/lib/hotel-public-decor.mjs`. `seat` stands a kit piece on

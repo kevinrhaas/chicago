@@ -94,7 +94,8 @@ ok(bg.wearsOn(pl, { date: '1871-07-04', visitors: 'Rockford Forest Citys' }).hom
 // T-4567: the dates and viewing hours printed on the grounds must agree with the game.
 {
   const { key } = read(`data/summaries/${doc.structure}.json`);
-  const dates = key.filter(k => /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) /.test(k.label));
+  const dates = key.filter(k => k.date);
+  assert.deepEqual(dates.map(k => k.date), doc.games.map(g => g.date), 'each card link points at a home date');
   const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'UTC' });
   const month = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' });
   ok(pl.innings.from === '15:00' && pl.innings.to === '17:00', 'scoreboard hours on the card');
@@ -171,6 +172,29 @@ const mid = plan.flights[3];
 const ball = bg.ballAt(plan, (mid.t0 + mid.t1) / 2);
 ok(ball && ball.h > 0, 'the ball is in the air in its flight');
 ok(bg.ballAt(plan, plan.stage.loop_from - 1) === null, 'no ball in the air before the game');
+
+// T-4934: a grounder has two visible impacts. Exercise the actual sound
+// timestamps, which the stage rounds to hundredths of a second.
+for (const { date } of doc.games) {
+  const game = at(date, [16, 0]);
+  const grounders = game.flights.filter(f => f.ground);
+  ok(grounders.length === 2, date + ' has a grounder for each side');
+  for (const f of grounders) {
+    const cues = game.sounds.filter(x => x.kind === 'bounce' && x.t > f.t0 && x.t < f.t1);
+    ok(cues.length === 2, 'two audible skips');
+    const pos = t => bg.ballAt(game, t);
+    for (const cue of cues) {
+      const hit = pos(cue.t);
+      ok(Math.abs(hit.h - .037) < 1e-8, 'ball touches the turf at the sound');
+      ok(Math.hypot(hit.e - cue.at[0], hit.n - cue.at[1]) < .01, 'bounce heard under the ball');
+      for (const dt of [-.001, .001]) {
+        const h = pos(cue.t + dt).h;
+        ok(h > hit.h && h < hit.h + .005, 'continuous arc on both sides of the impact');
+      }
+    }
+    ok(Math.abs(pos(f.t1).h - f.b[2]) < 1e-8, 'last hop reaches the receiving hand');
+  }
+}
 
 // ---- the sounds and the crowd ----------------------------------------------------------------------
 const kinds = new Set(plan.sounds.map((x) => x.kind));

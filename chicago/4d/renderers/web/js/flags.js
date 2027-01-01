@@ -27,8 +27,8 @@
  *
  * WHAT IT COSTS. One 512 px canvas texture a flag, a 32 x 14 cloth (896
  * triangles), and a three-sided hemp halyard of three short tubes (204
- * triangles, one draw call), and no CPU work a frame beyond adding `dt` to one
- * uniform: the flutter is a vertex-shader travelling wave with its normal
+ * triangles, one draw call). The CPU updates wind uniforms and turns the
+ * holder when the wind veers. Flutter is a vertex-shader wave with its normal
  * taken analytically, so nothing is rebuilt, uploaded or allocated while it
  * moves. The animation clock's hold (`setAnimationHold`) stills it, so every
  * held capture is reproducible. It casts no shadow: a cloth's shadow is a
@@ -438,6 +438,7 @@ export function createFlags({ registry, buildings, confidence = null, problems =
   const drawn = [];
   // T-4035: every flag's holder, turned downwind when the weather's wind moves (setWind).
   const holders = [];
+  let started = false, turning = false;
   let flutterRate = 1;
   const bounds = buildings?.instanceBounds?.() ?? {};
   const ropeMat = new THREE.MeshStandardMaterial({ color: HALYARD.color, roughness: 1, metalness: 0 });
@@ -498,7 +499,7 @@ export function createFlags({ registry, buildings, confidence = null, problems =
     const holder = new THREE.Group();
     holder.position.set(axis.x, axis.y - TRUCK_GAP_M, axis.z);
     holder.rotation.y = Math.atan2(-Math.cos(to), Math.sin(to)) * -1;
-    holders.push(holder);
+    holders.push({ holder, fly, turn: 0 });
     mesh.position.x = radius;
     holder.add(mesh);
     holder.add(halyard({ fly, hoist, radius, staffH, material: ropeMat }));
@@ -549,6 +550,23 @@ export function createFlags({ registry, buildings, confidence = null, problems =
     drawn,
     /** Advance the cloth. `dt` is 0 while the animation clock is held. */
     update(dt) {
+      // T-4887. A longer fly takes longer to come round. Reconstruct a
+      // 95% turn in one wind transit, limiting the rate for short flags.
+      // Only work while turning. A hold or dead calm leaves the bearing fixed.
+      if (cloth) {
+        started = true;
+        if (dt > 0 && turning && windMps) {
+          turning = false;
+          for (const staff of holders) {
+            const rate = Math.min(8, 3 * windMps / staff.fly);
+            const left = staff.turn * Math.exp(-rate * dt);
+            const remaining = Math.abs(left) < 1e-5 ? 0 : left;
+            staff.holder.rotation.y += staff.turn - remaining;
+            staff.turn = remaining;
+            if (remaining) turning = true;
+          }
+        }
+      }
       if (gusts) {
         if (!(dt > 0) || !windMps) return;
         for (const staff of gusts) {
@@ -565,7 +583,15 @@ export function createFlags({ registry, buildings, confidence = null, problems =
     setWind({ mps = 5, fromDeg = WIND_FROM_DEG } = {}) {
       const to = ((Number(fromDeg) || 0) + 180) * Math.PI / 180;
       const yaw = Math.atan2(-Math.cos(to), Math.sin(to)) * -1;
-      for (const h of holders) h.rotation.y = yaw;
+      // Place the initial scene immediately. After that, take the short
+      // arc from the current pose even if a second turn interrupts the first.
+      turning = false;
+      for (const staff of holders) {
+        if (!cloth || !started) { staff.holder.rotation.y = yaw; continue; }
+        const delta = yaw - staff.holder.rotation.y;
+        staff.turn = Math.atan2(Math.sin(delta), Math.cos(delta));
+        if (staff.turn) turning = true;
+      }
       const speed = Math.min(12.5, Math.max(0, Number(mps) || 0));
       windMps = speed;
       if (gusts) {

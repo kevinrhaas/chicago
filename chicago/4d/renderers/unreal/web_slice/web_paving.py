@@ -2,7 +2,7 @@
 
 The web's picture is eight metres of paving at three centimetres to a texel. Its shader adds a
 slow dust and a fine grit from the picture's fourth channel, single stones at the size they
-were laid, and the tread of the crowd. Every number here is read from the web's own file,
+were laid, the tread of the crowd, and a boardwalk's joints and nail heads. Every number here is read from the web's own file,
 fair-paving-1893.js, and a number that is no longer where it was stops the import.
 """
 import re
@@ -44,6 +44,8 @@ def read(source=SOURCE):
     # The rest is taken over word for word, so its words are held to the web's.
     r['library'] = one('the noises', r'export const treadLibrary = `\n(.*?)`;')
     r['tread'] = one('the tread and the stones', r"\n( *float fairDrift = .*?)\n *\}`\}")
+    r['plank'] = one('the boards\' joints and nails', r"\$\{plank\?`\n( *// A texel is .*?)\n *`:''\}")
+    r['plank_m'] = float(one('how far one picture of boards goes', r'\*vec2\((\d+)\./6\.,\1\./52\.\)'))
     if len(r['trod']) != 4 or len(r['dark']) != 3 or len(r['dust_turn']) != 4 or len(r['grit_turn']) != 4 or set(r['stone_m']) != set(r['stone_k']):
         raise ValueError(f'{Path(source).name}: its tables have changed shape')
     return r
@@ -52,6 +54,23 @@ def read(source=SOURCE):
 def stone(r, finish):
     """(metres of a stone, how strongly it shows); a finish without stones and tread has none."""
     return (r['stone_m'][finish], r['stone_k'][finish]) if finish in r['stone_m'] else (0.0, 0.0)
+
+
+def boards(finish):
+    """0: not a boardwalk; 1: its boards are counted along the picture's U, 2: along V (finish1893's `across`)."""
+    return {'plank_ew': 1.0, 'plank_ns': 2.0}.get(finish, 0.0)
+
+
+def planked(r):
+    """The joints and the nail heads, for code(). The web asks how many boards a pixel covers; here the metres of a pixel say it."""
+    body = hlsl(r['plank'])
+    for a, b in (('vMapUv', 'UV'), ('fairBoardAxis', 'axis'), ('fwidth(board)', f"dot(Px, axis) * 52.0 / {r['plank_m']}"), ('fwidth(along)', f"dot(Px, axis.yx) * 6.0 / {r['plank_m']}"), ('diffuseColor.rgb', 'colour')):
+        if a not in body:
+            raise ValueError(f'the web\'s boards no longer say {a}')
+        body = body.replace(a, b)
+    if re.search(r'fwidth|\$|`|\bfair', body):
+        raise ValueError('the web\'s boards have a part this does not know')
+    return f'if (Board > 0.5) {{\nfloat2 axis = Board < 1.5 ? float2(1, 0) : float2(0, 1);\n{body}\n}}\n'
 
 
 def turned(m):
@@ -68,7 +87,7 @@ def hlsl(glsl):
 
 def code(r):
     """HLSL for one Custom node. In: EN, metres east and north; Cell, the same in stones, starting again
-    each CELLS; Px, metres to a pixel; Dust, Grit; StoneM, StoneK. Out: rgb to multiply the colour by, a the tread."""
+    each CELLS; Px, metres to a pixel; UV, the picture's place; Dust, Grit; StoneM, StoneK; Board, as boards() says. Out: rgb to multiply the colour by, a the tread."""
     lib = hlsl(r['library']).replace('float fairTrod = 0.0;', '')
     body = hlsl(r['tread'])
     zones = '\n'.join(f'fairBusy = max(fairBusy, {k:.3f} * F.fairBox(EN, float4({", ".join(str(v) for v in b)})));' for b, k in r['trod'])
@@ -87,7 +106,7 @@ def code(r):
         raise ValueError('the web\'s tread has a part this does not know')
     return (f'struct FFair {{\n{lib}\n}}; FFair F;\nfloat fairTrod = 0.0;\nfloat3 colour = {r["colour"]["lift"]} + Dust * '
             f'float3({", ".join(map(str, r["colour"]["dust"]))}) + Grit * {r["colour"]["grit"]};\n'
-            f'if (StoneM > 0.0) {{\nfloat fairBusy = 0.0;\n{zones}\n{body}\n}}\n}}\nreturn float4(colour, fairTrod);')
+            f'{planked(r)}if (StoneM > 0.0) {{\nfloat fairBusy = 0.0;\n{zones}\n{body}\n}}\n}}\nreturn float4(colour, fairTrod);')
 
 
 def rough_code(r):
