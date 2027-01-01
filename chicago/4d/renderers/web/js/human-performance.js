@@ -83,6 +83,51 @@ export function canPerform(actor) {
     !['lie', 'fallen', 'prone'].includes(actor.posture?.kind) && !actor.posture?.frame?.laid;
 }
 
+function freeHand(actor, side) {
+  return (actor.state === 'standing' || actor.state === 'talking') && !actor.posture && !actor.tow && !actor.taskState?.kind &&
+    !actor.handsOn && !actor.actions?.held && actor.actions?.carrying !== side;
+}
+
+// The script and journal own the item. Only illustrate what this turn
+// actually does, including whose hand should have it at the end.
+function keepsake({ intent, gesture, state, young }) {
+  if (!state || young) return null;
+  if (intent === 'collect' && gesture === 'offer') return offerProp(state.mark);
+  if (intent === 'witness' && gesture === 'receive' && state.collected === true) return offerProp(state.mark, 'witness');
+  if ((intent === 'help' || intent === 'inspect') && gesture === 'beckon' && state.clue === true && !state.collected) {
+    return offerProp(state.mark, 'show');
+  }
+  return null;
+}
+
+function present(aim, pose, elapsed, duration, cadence) {
+  // Level the palm before contact. Let the eyes lead the hand, then
+  // keep it steady through the syllables of the explanation.
+  const witness = pose.offer.kind === 'witness', show = pose.offer.kind === 'show';
+  const start = Math.min(.64, duration * .44);
+  const finish = Math.min((witness ? 3.5 : show ? 2.6 : 1.9) / cadence, duration * .9);
+  const u = clamp((elapsed - start) / (finish - start));
+  pose.phase = pose.palm > .55 ? u : 0;
+  // Draw a borrowed piece closer to examine it, then extend the
+  // palm again. A clue shown before collection comes back in.
+  const study = witness ? smooth((u - .15) / .23) * smooth((.79 - u) / .24) : 0;
+  const draw = show ? smooth((u - .65) / .35) : study;
+  const look = smooth(elapsed * cadence / .48) * smooth((.92 - u) / .32);
+  aim.indicate = look;
+  aim.yaw = (pose.side === 'r' ? -1 : 1) * (12 - 5 * draw) * look;
+  aim.pitch = -(17 + 9 * study) * look;
+  aim.chin -= (3 + 3 * study) * look;
+  aim.lean += 1.8 * study;
+  aim.hand = smooth(elapsed * cadence / .53) * smooth((finish + .56 - elapsed) / .56);
+  // Tilt the marked face slightly toward the visitor at full reach.
+  // A bent elbow here shows the card edge-on from normal eye height.
+  aim.out = -.09 - .12 * draw;
+  aim.drop = .44 - .20 * draw;
+  aim.forward = .78 - .31 * draw;
+  aim.palm = .96 - .16 * study;
+  aim.curl = .13 + .14 * draw;
+}
+
 function direction(actor, target) {
   const de = target?.e - actor.e, dn = target?.n - actor.n;
   if (!Number.isFinite(de + dn + actor.heading) || Math.hypot(de, dn) < .1) return null;
@@ -147,11 +192,14 @@ export function beginPerformance(actor, { reducedMotion = false, visitor } = {})
       owned = name === 'neutral' ? 'indifferent' : name;
     }
   }
-  function hush() {
-    if (score && !score.voiced) actor.actions?.mouth?.hush?.();
+  function withdraw() {
     pose.offer?.dispose();
     pose.offer = null;
     pose.phase = 0;
+  }
+  function hush() {
+    if (score && !score.voiced) actor.actions?.mouth?.hush?.();
+    withdraw();
     score = null;
   }
   function listen() {
@@ -181,13 +229,15 @@ export function beginPerformance(actor, { reducedMotion = false, visitor } = {})
     aside = 0;
     const { face, move, mode } = score;
     target = move === 'point' ? line.target : null;
-    if (!reducedMotion && move === 'offer' && line.intent === 'collect') pose.offer = offerProp(line.state?.mark);
+    if (!reducedMotion) pose.offer = keepsake(line);
+    score.thanks = line.intent === 'returned' && move === 'nod';
     const bearing = direction(actor, target);
     // An interrupted gesture may already have a free hand out. Turn
     // that palm over instead of spending a short gift line swapping arms.
     const free = pose.offer && pose.hand >= AT_REST ? pose.side : side;
     handSide = actor.actions?.carrying === 'r' ? 'l' : actor.actions?.carrying === 'l' ? 'r'
       : Math.abs(bearing) > 10 ? (bearing > 0 ? 'l' : 'r') : free;
+    if (pose.offer && !freeHand(actor, handSide)) pose.offer = null;
     const strength = reducedMotion ? .35 : mode === 'yell' ? .83 : mode === 'whisper' ? .43 : .62;
     express(face, strength, face === 'surprise' ? .17 : .34, face === 'surprise' || face === 'laugh' ? 1.35 : undefined);
     nod = move === 'nod' ? .12 : 0;
@@ -216,6 +266,9 @@ export function beginPerformance(actor, { reducedMotion = false, visitor } = {})
 
   function advance(dt) {
     if (!canPerform(actor)) { end(); actor.conversation = null; return null; }
+    // A task may take the hand halfway through a line. Once withdrawn,
+    // the piece must not flash back into view if the hand comes free.
+    if (pose.offer && !freeHand(actor, handSide)) withdraw();
     pose.offer?.hide();
     dt = Number.isFinite(dt) ? clamp(dt, 0, .1) : 0;
     clock += dt;
@@ -273,11 +326,6 @@ export function beginPerformance(actor, { reducedMotion = false, visitor } = {})
     if (acting && score) {
       const { style, move, mode, face } = score;
       const beatTime = elapsed * cadence;
-      if (pose.offer) {
-        const span = Math.min(1.9 / cadence, score.duration * .84);
-        // Do not flash an item in a vertical palm mid-turn.
-        pose.phase = pose.palm > .55 ? clamp((elapsed / span - .22) / .78) : 0;
-      }
       // The brow leads a phrase accent. The hand marks groups of
       // words and comes to rest between them, even in long recordings.
       let beat = 0, lift = 0, lastStroke = 0;
@@ -298,7 +346,6 @@ export function beginPerformance(actor, { reducedMotion = false, visitor } = {})
       }
       const colour = face === 'mad' ? -.7 : face === 'sad' || face === 'surprise' ? .38 : 1;
       aim.brow = extent * colour * (lift + .51 * question - .08 * pause);
-      if (pose.offer) stroke = smooth((2.62 - beatTime) / .72);
       const force = extent * style.beat * (.65 * beat + .35 * (level ?? beat));
       const reach = smooth((beatTime - .10) / .42) * smooth((2.3 - beatTime) / .65);
       const bearing = direction(actor, target);
@@ -307,6 +354,13 @@ export function beginPerformance(actor, { reducedMotion = false, visitor } = {})
       aim.chin = style.chin + 2.9 * question - 1.7 * force + (face === 'sad' ? -2 : face === 'surprise' ? 2.2 : 0);
       aim.turn = move === 'refuse' ? 8 * Math.sin(beatTime * 11) * pulse(beatTime, .68, .63) : 0;
       aim.tilt = sign * (mode === 'whisper' ? 3.2 : .7 + force);
+      if (score.thanks) {
+        // The visitor brings back word, not a second copy of the object.
+        const thanks = pulse(elapsed, Math.max(.7, score.duration - .68), .56);
+        aim.lean += 1.7 * thanks;
+        aim.chin -= 4 * thanks;
+        aim.brow += .23 * thanks;
+      }
       if (indicating) {
         // Blend *toward* the actor-relative bearing from the visitor's
         // own, even when the visitor stands to one side of the speaker.
@@ -319,11 +373,12 @@ export function beginPerformance(actor, { reducedMotion = false, visitor } = {})
       const headOnly = indicating && Math.abs(bearing) > 10 && handSide !== (bearing > 0 ? 'l' : 'r');
       if (headOnly) aim.chin += 4 * reach;
       const hand = headOnly ? null : GESTURES[move];
-      if (hand && (actor.state === 'standing' || actor.state === 'talking') && !actor.posture && !actor.taskState?.kind && !actor.handsOn &&
-          !actor.actions?.held && actor.actions?.carrying !== handSide) {
+      if (hand && freeHand(actor, handSide)) {
         // A change of side first recovers the previous hand.
         if (pose.hand < AT_REST) pose.side = handSide;
-        if (pose.side === handSide) {
+        if (pose.side === handSide && pose.offer) {
+          present(aim, pose, elapsed, score.duration, cadence);
+        } else if (pose.side === handSide) {
           const emphasis = move === 'explain' ? .65 + .35 * beat : reach;
           const pull = move === 'beckon' ? pulse(beatTime, .95, .3) + pulse(beatTime, 1.6, .3)
             : move === 'receive' ? smooth((beatTime - .85) / .75) : 0;

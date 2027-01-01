@@ -1,0 +1,9 @@
+{
+  "kind": "feature",
+  "title": "Speak to a neighbour",
+  "items": [
+    "Choose Speak in Talk. Pause to send your question. English recognition runs locally with an optional 67 MB download.",
+    "Ask for a clue or hand a witness an object to examine.",
+    "Ask for directions or a job. Say “Yes, start now” to confirm one."
+  ]
+}

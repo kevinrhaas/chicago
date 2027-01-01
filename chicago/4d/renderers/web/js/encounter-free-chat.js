@@ -220,7 +220,7 @@ export function freeChat({ make, button, body, controls, more, input, send, who,
       }).catch(() => {});
     },
     scripted() { interrupt(); describe(active ? notice : ''); },
-    stop() { interrupt(); if (active) describe(notice); },
+    stop() { interrupt(); describe(active ? notice : ''); },
     replay,
     close() { closed = true; interrupt(); history.length = 0; },
   };
