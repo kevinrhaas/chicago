@@ -81,7 +81,7 @@ dialog.encounter[open] { display: flex; flex-direction: column; }
 .ec-local:not([hidden]) { margin: 10px 0 6px; font-size: .88em; color: var(--ink-dim); }
 .ec-setup:not(:empty) { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
 .ec-setup button { color: var(--ec-brass); font-weight: 600; padding: 6px 10px; }
-.ec-setup .ec-get { background: var(--ec-brass); color: #162337; border-radius: 7px; }
+.ec-setup .ec-get, .ec-setup .ec-get-voice { background: var(--ec-brass); color: #162337; border-radius: 7px; }
 .encounter .ec-get:hover { color: var(--ink); }
 .ec-controls .ec-chat { flex-shrink: 0; }
 @media (max-width: 410px) {

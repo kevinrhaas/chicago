@@ -2,7 +2,7 @@
 // A visit owns its short dialogue history and voice. Only the model weights
 // can be reused by a different visitor. The generator has no game commands.
 export function freeChat({ make, button, body, controls, more, input, send, who, actor, where,
-  soundOn, volume, reducedMotion, player, paintSound, meter, show, extend, scripted, reachable }) {
+  soundOn, volume, speech, reducedMotion, player, paintSound, meter, show, extend, scripted, reachable }) {
   const key = button('ec-chat', 'Free chat', toggle);
   key.setAttribute('aria-pressed', 'false');
   const panel = make('div', 'ec-local');
@@ -110,7 +110,7 @@ export function freeChat({ make, button, body, controls, more, input, send, who,
   }
   function beginVoice(n) {
     paintSound('waiting');
-    voice = lib.audio.createReplyVoice({ who, actor, soundOn, volume, visitor: where(), reducedMotion,
+    voice = lib.audio.createReplyVoice({ who, actor, soundOn, volume, speech, visitor: where(), reducedMotion,
       onState: s => { if (visible(n)) paintSound(s); }, onLevel: level => { if (visible(n)) meter(level); } });
   }
   function replay(turn) {

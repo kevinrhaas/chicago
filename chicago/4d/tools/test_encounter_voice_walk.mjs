@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Manual integration on a Mac with say, ffmpeg and Playwright. --download
-// explicitly fetches the two local models in an isolated browser profile.
+// explicitly fetches Whisper, Qwen and Kokoro in an isolated browser profile.
 // Synthetic MediaStreams are the only input. Never open a real microphone.
 // Add --keep to use one consented exchange, including an automatic
-// follow-up after the generated answer and a spoken stop.
+// follow-up after the generated answer and a spoken stop. --download --clue
+// asks for a clue explanation and reaches the five-question limit instead.
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -16,7 +17,7 @@ const host = 'http://127.0.0.1:' + Number(process.env.ENCOUNTER_PORT ?? 4836);
 const download = process.argv.includes('--download');
 const explainClue = process.argv.includes('--clue');
 const handsFree = explainClue || process.argv.includes('--keep');
-if (handsFree && !download) throw Error('Use --keep with --download in a fresh test profile');
+if (handsFree && !download) throw Error('Use --keep or --clue with --download in a fresh test profile');
 const profile = await mkdtemp(join(tmpdir(), 'chicago-speak-'));
 const errors = [], remote = [], leaks = [];
 let allow = false, ctx;
@@ -49,18 +50,37 @@ try {
       Object.defineProperty(window, key, { value: undefined });
     }
     window.tracks = [];
-    window.readings = [];
-    const speak = speechSynthesis.speak.bind(speechSynthesis);
-    speechSynthesis.speak = utterance => {
-      utterance.addEventListener('end', () => readings.push({ local: utterance.voice?.localService, text: utterance.text }));
-      speak(utterance);
+    window.replies = [];
+    window.failures = [];
+    if (window.speechSynthesis) speechSynthesis.speak = () => failures.push('Used OS speech');
+    const live = () => tracks.some(t => t.readyState === 'live');
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      const panel = document.querySelector('dialog.encounter[open]');
+      if (window.watchReplies && panel && this instanceof HTMLAudioElement) {
+        const intent = panel.dataset.intent;
+        this.addEventListener('playing', () => {
+          // WebKit's silent audio primer is 100 ms. It is not a reply.
+          if (this.duration <= .11) return;
+          const part = { intent, blob: this.src.startsWith('blob:'), seconds: this.duration, rate: this.playbackRate };
+          replies.push(part);
+          if (live()) failures.push('Reply began with microphone open: ' + intent);
+          this.addEventListener('ended', () => {
+            part.ended = true;
+            if (live()) failures.push('Microphone opened before reply ended: ' + intent);
+          }, { once: true, capture: true });
+        }, { once: true });
+      }
+      return play.call(this);
     };
     window.access = 'denied';
     Object.defineProperty(navigator.mediaDevices, 'getUserMedia', { value: async constraints => {
       if (access !== 'allow' || constraints.video !== false) throw new DOMException('Test refusal', 'NotAllowedError');
+      if (live() || replies.some(r => !r.ended) || window.speechSynthesis?.speaking) {
+        failures.push('Another track or speech is still active');
+        throw Error(failures.at(-1));
+      }
       const ctx = new AudioContext(), dest = ctx.createMediaStreamDestination();
-      if (tracks.some(t => t.readyState === 'live') || speechSynthesis.speaking)
-        throw Error('Another track or speech is still active');
       const source = ctx.createBufferSource(), values = Float32Array.from(window.clips.shift());
       const buffer = ctx.createBuffer(1, values.length, 24000);
       buffer.copyToChannel(values, 0);
@@ -83,6 +103,17 @@ try {
     if (process.env.MIC_SHOTS) await page.screenshot({ path: join(process.env.MIC_SHOTS, name + '.png') });
   };
   const waitVoice = () => page.waitForFunction(() => document.querySelector('.ec-audio')?.textContent === 'Hear again');
+  let played = 0, rate;
+  const verifyReply = async intent => {
+    await waitVoice();
+    const { parts, errors } = await page.evaluate(n => ({ parts: replies.slice(n), errors: failures }), played);
+    assert.deepEqual(errors, []);
+    assert(parts.length && parts.every(p => p.intent === intent && p.blob && p.seconds > .25 && p.ended),
+      'Expected completed neural speech for ' + intent + ': ' + JSON.stringify(parts));
+    rate ??= parts[0].rate;
+    assert(parts.every(p => p.rate === rate), 'Resident changed voice between replies');
+    played += parts.length;
+  };
   if ((await audio.innerText()).includes('Enable')) { await audio.click(); await waitVoice(); }
   await key.click();
   await get.waitFor();
@@ -99,6 +130,18 @@ try {
     allow = false;
     await key.click();
     await panel.locator('.ec-heard').filter({ hasText: 'access is off' }).waitFor();
+    const beforeVoice = remote.length;
+    await panel.locator('.ec-more').click();
+    await panel.locator('.ec-voices').click();
+    const voices = panel.locator('.ec-get-voice');
+    assert.match(await voices.innerText(), /Download · 120 MB/);
+    assert.equal(remote.length, beforeVoice, 'voice files fetched before consent');
+    await page.evaluate(() => { window.watchReplies = true; });
+    allow = true;
+    await voices.click();
+    await panel.locator('.ec-voice-setup').waitFor({ state: 'hidden', timeout: 210000 });
+    allow = false;
+    await verifyReply('greet');
     await page.evaluate(() => { window.access = 'allow'; });
     await panel.locator('.ec-chat').click();
     allow = true;
@@ -134,7 +177,7 @@ try {
       console.log('Heard', heard, '→', actual);
       assert.equal(actual, intent, heard);
       assert(await page.evaluate(() => tracks.length > 0 && tracks.every(t => t.readyState === 'ended')));
-      await waitVoice();
+      await verifyReply(intent);
       await snap(intent);
     };
     await speak('story');
@@ -152,9 +195,7 @@ try {
     assert(JSON.parse(saved).people.some(p => p.item?.label === 'Folded paper'));
     await page.setViewportSize({ width: 390, height: 780 });
     await speak('improv');
-    const line = await panel.locator('.ec-words').innerText();
-    const readings = await page.evaluate(() => window.readings);
-    assert(readings.some(r => r.local && line.includes(r.text.trim())), 'local reader completed a generated reply');
+    assert((await panel.locator('.ec-words').innerText()).trim(), 'Generated reply is empty');
     assert.equal(await journal(), saved);
     if (explainClue) {
       assert.equal(await page.locator('.ec-past').count(), 5);
@@ -174,13 +215,15 @@ try {
     await panel.locator('.ec-mic[aria-pressed="true"]').waitFor();
     await panel.locator('.ec-close').click();
     await page.waitForTimeout(500);
-    assert(await page.evaluate(() => tracks.every(t => t.readyState === 'ended') && !speechSynthesis.speaking));
+    assert(await page.evaluate(() => tracks.every(t => t.readyState === 'ended') && !window.speechSynthesis?.speaking));
+    assert.equal(await page.evaluate(() => replies.length), played, 'Unexpected playback after last reply');
     assert.equal(remote.length, loaded);
     assert.equal(await journal(), saved);
   }
+  assert.deepEqual(await page.evaluate(() => failures), []);
   assert.deepEqual(errors, []);
   assert.deepEqual(leaks, []);
-  console.log('PASS', download ? 'offline microphone, mission, local generation, speech and cleanup' : 'no download or capture before consent');
+  console.log('PASS', download ? 'offline microphone, mission, local generation, neural replies and cleanup' : 'no download or capture before consent');
 } finally {
   await ctx?.close();
   await rm(profile, { recursive: true, force: true });

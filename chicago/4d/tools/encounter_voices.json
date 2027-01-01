@@ -3998,6 +3998,80 @@
       ],
       "unseeded": true,
       "kbps": 64
+    },
+    {
+      "id": "nelson-sweden",
+      "text": "I’m Charles Nelson. I was born in Sweden about 1848.",
+      "profiles": [
+        "m2"
+      ],
+      "emotion": "concentration",
+      "delivery": "talk",
+      "direction": "Mature man, low resonant baritone, relaxed and conversational, American English",
+      "kbps": 96,
+      "retakes": {
+        "m2": 2
+      }
+    },
+    {
+      "id": "nelson-coachman",
+      "text": "I was the Glessners’ coachman for twenty-four years. I’ve come back to show you the stable.",
+      "profiles": [
+        "m2"
+      ],
+      "emotion": "concentration",
+      "delivery": "talk",
+      "direction": "Conversational, reflective, friendly, speaking naturally to a friend, American English",
+      "kbps": 96,
+      "retakes": {
+        "m2": 1
+      }
+    },
+    {
+      "id": "nelson-home",
+      "text": "Martha and I lived with our five children behind the house at 1800 Prairie Avenue.",
+      "profiles": [
+        "m2"
+      ],
+      "emotion": "concentration",
+      "delivery": "talk",
+      "direction": "Mature man, low resonant baritone, relaxed and conversational, American English",
+      "kbps": 96,
+      "retakes": {
+        "m2": 2
+      }
+    },
+    {
+      "id": "work-cook-plate",
+      "text": "I’m a cook. The moment you set a plate down, somebody wants a different one. I like the quiet after the last dish is put away.",
+      "profiles": [
+        "f1",
+        "f2"
+      ],
+      "emotion": "concentration",
+      "delivery": "talk",
+      "direction": "Relaxed and conversational, with a wry smile, American English",
+      "kbps": 96,
+      "retakes": {
+        "f1": 2,
+        "f2": 2
+      }
+    },
+    {
+      "id": "work-waitress-plate",
+      "text": "I’m a waitress. The moment you set a plate down, somebody wants a different one. I like the quiet after the last dish is put away.",
+      "profiles": [
+        "f1",
+        "f2"
+      ],
+      "emotion": "concentration",
+      "delivery": "talk",
+      "direction": "Relaxed and conversational, with a wry smile, American English",
+      "kbps": 96,
+      "retakes": {
+        "f1": 2,
+        "f2": 2
+      }
     }
   ]
 }
