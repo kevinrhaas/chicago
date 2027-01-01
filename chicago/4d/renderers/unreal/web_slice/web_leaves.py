@@ -8,12 +8,15 @@ word (web_fronts.py).
 What differs: every blade has the form the web gives one without a number of its own (its number bends with the wind,
 which is not exported), and a blade's raised veins and thinner tissue are left out: they need the web's own light.
 """
+import math
 import re
 
+import web_light
 from web_fronts import WEB, hlsl
 from web_photos import one
 
 SOURCE = WEB / 'leaf-soft.js'
+DAY = WEB / 'time-of-day.js'
 
 
 def cut(text, start, end, what):
@@ -26,6 +29,21 @@ def said(text, old, new, what):
     if old not in text:
         raise ValueError(f'leaf-soft.js: {what} is written otherwise now')
     return text.replace(old, new)
+
+
+# What leaf-light.js leaves of that share inside a crown, by estimated means: the fill by where the blade faces (0.86), the sky it sees
+# (0.85), the cooler light under the branches (0.8) make about 0.6. At 0.61 the share is the 0.6 the stills were judged with.
+KEPT_INSIDE = 0.61
+SKY_AND_SUN = 0.40              # Unreal's day round a crown (tile_materials.py `day`) over its sun's own light / pi: 0.395 to 0.40 from 15 to 63 degrees
+
+
+def sky_share(through, source=DAY):
+    """How much of the day round it a leaf inside a crown sends on. The web gives every leaf a fixed share of its colour as light from the
+    sky, however deep it sits; without it the shaded side of a crown is black. `through` is the lightness of what passes a leaf."""
+    found = re.findall(r'^const LEAF_SKY_DAY = ([\d.]+);', source.read_text(), re.M)
+    if len(found) != 1:
+        raise ValueError(f'time-of-day.js: LEAF_SKY_DAY is there {len(found)} times, not once')
+    return round(float(found[0]) * math.pi / web_light.sun() * KEPT_INSIDE / (through * SKY_AND_SUN), 2)
 
 
 def read(source=SOURCE):

@@ -12,6 +12,9 @@ export const HOTEL_PATTERN = { plain: 0, marble: 1, panel: 2, paper: 3, carpet: 
   // T-4089: the guest chambers' papers, the house's print on other grounds (GUEST_PAPERS 1..3)
   paper_sage: 6, paper_rose: 7, paper_grey: 8, linen: 9, china: 10 };
 export const TREMONT_PATTERN = { ...HOTEL_PATTERN, shellfish: 11, counter: 12 };
+// T-4895. The bank has no guest chambers. Use one of their paper slots for
+// the uncut marble of its counter, keeping the bank's existing array size.
+export const BANK_PATTERN = { plain: HOTEL_PATTERN.plain, marble: HOTEL_PATTERN.marble, counter: HOTEL_PATTERN.paper_grey };
 const GUEST_PAPER = [HOTEL_PATTERN.paper, HOTEL_PATTERN.paper_sage, HOTEL_PATTERN.paper_rose, HOTEL_PATTERN.paper_grey];
 const P = HOTEL_PATTERN;
 const schemes = {
@@ -74,6 +77,7 @@ export function hotelPatterns(building, plan) {
   // The bank shares the marble but has no tables to lay.
   const dining = building !== 'first_national_bank_1871';
   const oysterBar = building === 'tremont_house_1871';
+  const counter = !dining ? BANK_PATTERN.counter : oysterBar ? TREMONT_PATTERN.counter : null;
   const size = 256, depth = dining ? Object.keys(oysterBar ? TREMONT_PATTERN : P).length : P.linen;
   const data = new Uint8ClampedArray(size * size * depth * 4);
   let seed = 4088;
@@ -121,9 +125,8 @@ export function hotelPatterns(building, plan) {
     const vein = 0.44 * band(ridge, 0.34) + 0.56 * band(ridge, 0.10);
     const cloud = 0.86 + 0.07 * wash + 0.04 * fleck;
     put(P.marble, white, [0, 0, 0], vein, cloud);
-    // The oyster counter is one pale slab. The floor shader would lay
-    // dark floor tiles and grout over it if it used the floor layer.
-    if (oysterBar) put(TREMONT_PATTERN.counter, [244, 241, 232], [129, 133, 139], vein,
+    // Both counters take the pale vein field without the floor's dark tiles and grout.
+    if (counter !== null) put(counter, [244, 241, 232], [129, 133, 139], vein,
       0.96 + 0.034 * wash + 0.035 * fleck);
 
     // A pair of vertical panels between a foot rail and a moulded cap.
@@ -160,6 +163,7 @@ export function hotelPatterns(building, plan) {
 
     // T-4089: the guest chambers' other papers are this texel of the house's paper on their grounds.
     for (let k = 1; k < GUEST_PAPER.length; k++) {
+      if (GUEST_PAPER[k] === counter) continue;
       const from = ((P.paper * size + j) * size + i) * 4, to = ((GUEST_PAPER[k] * size + j) * size + i) * 4;
       for (let c = 0; c < 3; c++) data[to + c] = data[from + c] * GUEST_PAPERS[k][c] / 255;
       data[to + 3] = 255;

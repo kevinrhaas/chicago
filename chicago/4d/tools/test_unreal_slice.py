@@ -22,6 +22,7 @@ import web_photos  # noqa: E402
 import web_paving  # noqa: E402
 import web_south  # noqa: E402
 import web_leaves  # noqa: E402
+import web_light  # noqa: E402
 import web_water  # noqa: E402
 import web_relief  # noqa: E402
 
@@ -165,6 +166,37 @@ class CaughtSky(unittest.TestCase):
             run_tiles.tb.sha256 = real
 
 
+class YearExposure(unittest.TestCase):
+    """A year has one exposure, from the sun's height and the web's grey card (web_light.py)."""
+
+    def test_each_year(self):
+        for sun, ev in ((54.7, 15.42), (43.2, 15.39), (62.2, 15.42), (62.9, 15.42), (70.5, 15.43), (15.4, 14.02)):
+            self.assertAlmostEqual(web_light.exposure(sun, rules.daylight(sun)['ground_lux']), ev, 2, sun)
+
+    def test_a_sun_no_card_was_measured_for(self):
+        with self.assertRaises(ValueError):
+            web_light.card(5)
+
+    def test_a_web_that_lights_the_town_otherwise_stops_the_import(self):
+        whole = web_light.SOURCE.read_text()
+        for line, new in (('const BASE_EXPOSURE = 0.95;', 'const BASE_EXPOSURE = 1.1;'), ('const SUN_INTENSITY = 3.0;', 'const SUN_INTENSITY = 2.5;'),
+                          ('const SUN_COLOR = new THREE.Color(0xfff2dc);', 'const SUN_COLOR = new THREE.Color(0xffffff);'), ('const SUN_INTENSITY = 3.0;', '')):
+            with self.subTest(new), tempfile.TemporaryDirectory() as d:
+                f = Path(d) / 'world.js'
+                self.assertIn(line, whole)
+                f.write_text(whole.replace(line, new))
+                with self.assertRaises(ValueError):
+                    web_light.read(f)
+
+    def test_a_change_of_exposure_renews_the_frame(self):
+        said, real = run_tiles.frame_digest(), run_tiles.tb.sha256
+        try:
+            run_tiles.tb.sha256 = lambda f: 'changed' if Path(f).name == 'web_light.py' else real(f)
+            self.assertNotEqual(run_tiles.frame_digest(), said)
+        finally:
+            run_tiles.tb.sha256 = real
+
+
 class YearPlants(unittest.TestCase):
     def test_every_plant_of_the_years_lets_light_through(self):
         for name in ('railway_tufts_0', 'railway-tufts'):
@@ -275,8 +307,12 @@ class FairPaving(unittest.TestCase):
         code = web_paving.code(web_paving.read())
         self.assertEqual(code.count('{'), code.count('}'))
         self.assertEqual(code.count('('), code.count(')'))
-        for glsl in ('vec2', 'vec3', 'fract(', 'mix(', '$', '`', 'float2(0.0)', 'diffuseColor'):
+        for glsl in ('vec2', 'vec3', 'fract(', 'mix(', '$', '`', 'float2(0.0)', 'diffuseColor', 'fwidth', 'vMapUv', 'fairBoardAxis'):
             self.assertNotIn(glsl, code)
+
+    def test_a_boardwalk_shows_its_boards_and_nothing_else_does(self):
+        self.assertEqual([web_paving.boards(k) for k in ('plank_ew', 'plank_ns', 'asphalt', 'edging', 'path')], [1.0, 2.0, 0.0, 0.0, 0.0])
+        self.assertIn('dot(Px, axis) * 52.0 / 8.0', web_paving.planked(web_paving.read()))      # 52 boards in the web's eight metres
 
     def test_a_number_that_has_moved_stops_the_import(self):
         with tempfile.TemporaryDirectory() as d:
@@ -335,6 +371,33 @@ class WebRelief(unittest.TestCase):
         self.assertTrue(got['fort__x']['log']['upright'])
         self.assertEqual(set(got['mill__x']), {'roof_shingle', 'roof_board'})
         self.assertEqual(set(got['none__x']), {'roof_shingle', 'roof_board'})
+
+    def test_soil_stains_the_foot_of_an_early_wall_and_picket_and_of_no_other(self):
+        records = {'first_fort_wharf': {'archetype': 'log_dwelling'}, 'house': {'archetype': 'frame_dwelling'}, 'cabin': {'archetype': 'log_dwelling'},
+                   'pale': {'archetype': 'palisade', 'attributes': {'wall_kind': {'value': 'picket_stockade'}}}, 'rails': {'archetype': 'palisade', 'attributes': {'wall_kind': {'value': 'worm_fence'}}}}
+
+        def feet(year):
+            with tempfile.TemporaryDirectory() as d:
+                (Path(d) / year).mkdir()
+                for name, r in records.items():
+                    (Path(d) / f'{year}/{name}.json').write_text(json.dumps({**r, 'id': name, 'scene': year}))
+                got = web_relief.worn({f'{n}__x': None for n in records}, year, data=d)
+            return {n: {k: v['foot'] for k, v in got[f'{n}__x'].items() if 'foot' in v} for n in records}
+        early, late = feet('1812'), feet('1904')
+        self.assertEqual((early['house'], early['cabin']['log'], early['pale'], early['rails'], early['first_fort_wharf']['log']), ({'wall': 1}, 1, {'log': 2}, {'log': 0}, 0))
+        self.assertFalse(any(v for r in late.values() for v in r.values()))
+
+    def test_the_foots_sums_are_the_webs_and_a_changed_one_stops_the_import(self):
+        said = web_relief.toned()
+        for words in ('if (Up < 0.56)', '0.38 + 0.54 * salt', '0.0 * 0.12 - grain * 0.52', 'float3(0.50, 0.39, 0.30)'):
+            self.assertEqual(said.count(words), 1, words)
+        text = (web_relief.WEB / 'wall-relief.js').read_text()
+        for a, b in (("&& name !== 'deck' &&", '&&'), ('(1.0 - 0.35 * foot)', '(1.0 - vWallWet * foot)'), ("'picket_stockade'", "'pickets'")):
+            with tempfile.TemporaryDirectory() as d:
+                (Path(d) / 'wall-relief.js').write_text(text.replace(a, b, 1))
+                self.assertNotEqual(text, text.replace(a, b, 1))
+                with self.assertRaises(ValueError):
+                    web_relief.toned(d)
 
     def test_an_early_chimney_is_brick_or_clay_and_a_later_one_is_left_alone(self):
         def model(path, *surfaces):
@@ -606,6 +669,18 @@ class LeavesTest(unittest.TestCase):
         self.assertIn('uv.x > 1.5', r['seat'])
         self.assertIn('nick', r['leaf'])
         self.assertIn('family', r['leaf'])
+
+    def test_a_crown_gets_the_webs_share_of_the_sky(self):
+        through = sum(w * c for w, c in zip((0.2126, 0.7152, 0.0722), rules.LEAF_THROUGH))
+        self.assertAlmostEqual(web_leaves.sky_share(through), 0.6, 2)
+        whole = web_leaves.DAY.read_text()
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / 'time-of-day.js'
+            f.write_text(whole.replace('const LEAF_SKY_DAY = 0.22;', 'const LEAF_SKY_DAY = 0.11;'))
+            self.assertAlmostEqual(web_leaves.sky_share(through, f), 0.3, 2)
+            f.write_text(whole.replace('const LEAF_SKY_DAY', 'const LEAF_SKY_NOON'))
+            with self.assertRaises(ValueError):
+                web_leaves.sky_share(through, f)
 
     def test_leaves_written_otherwise_stop_the_import(self):
         whole = web_leaves.SOURCE.read_text()

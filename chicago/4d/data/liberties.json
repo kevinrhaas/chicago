@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 2001,
+  "count": 2002,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -115480,6 +115480,40 @@
       ],
       "work_refs": [
         "T-4892"
+      ]
+    },
+    {
+      "id": "L-1871-landmark-finishes-4895",
+      "title": "Timber, stone, cloth and glass inside the landmarks",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-01",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Lay the grain along wooden members and vary which part of the scan appears on each. Carry the bank counter’s marble over its edge, wrap cloth round the store’s rolls and let the theatre curtains follow their pleats. Vary the painted light in gallery pictures and church panes. Draw the inside of the place goblets as well as the outside."
+        },
+        {
+          "label": "Evidence",
+          "text": "The rooms and fittings follow “Inside the Water Works, the Galena elevator and the O'Leary cottage and barn”, “The Water Works engines, the elevator's measures and the O'Leary barn made to stand and to be walked round”, “The Circuit Court's bench, bar and jury box, and the exchange's dais and quotation boards”, “Pew ends, pulpits, altars and the half-round lecture room in the two 1871 churches”, “The bank's great safe and offices, and Field, Leiter & Co.'s goods”, “Crosby’s auditorium matched to Leslie’s engraving, with the 1871 refit kept apart”, “A guest floor in the Sherman House and the Tremont House” and “The light through a hotel goblet”. Those records do not identify individual boards, pictures or veins in a slab."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The cut of each piece, the choice of scan, variations in colour and gloss, the gradients on painted and translucent surfaces and the shapes and thickness of glass are estimates. Reusing a stone pattern across two buildings does not establish that the stone came from the same quarry."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare room photographs, surviving fittings, samples and specifications with the finishes shown at walking distance in daylight and under the lamps."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-01."
+        }
+      ],
+      "work_refs": [
+        "T-4895"
       ]
     },
     {

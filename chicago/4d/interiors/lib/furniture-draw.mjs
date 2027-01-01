@@ -43,6 +43,9 @@ export function fitOf(spec) {
   const g = spec?.glb?.size;
   if (!g) return null;
   const fit = { nw: spec.size[0], nd: spec.size[2], W: g[0], D: g[2], run: runOf(spec) };
+  // A museum chair can stand in for a smaller seat in a fitted row. The matrix's
+  // Y scale is the slot height divided by the procedural model's nominal height.
+  if (spec.glb.fit_height) fit.heightRatio = spec.size[1] / g[1];
   if (spec.glb.bay) Object.assign(fit, { bay: true, overlap: spec.glb.bay.overlap ?? 0, H: g[1] });   // T-4587: one bay repeated along the slot (fitBays)
   return fit;
 }
@@ -69,6 +72,7 @@ export function fitGenerated(src, so, out, oo, fit) {
   const ax = Math.hypot(src[so], src[so + 2]), az = Math.hypot(src[so + 8], src[so + 10]);
   const w = ax * fit.nw, d = az * fit.nd;
   let s = Math.min(1, fit.nd < 0.1 ? Infinity : FIT_OUT * d / fit.D), k = 1;
+  if (fit.heightRatio) s = Math.min(s, src[so + 5] * fit.heightRatio);
   // a run (runOf) fills its slot's length: its x column carries the stretch k, which the
   // vertex shader (runPatch) spends on the middle alone; too short a slot scales it whole
   const r = fit.run;

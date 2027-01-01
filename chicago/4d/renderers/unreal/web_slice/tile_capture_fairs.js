@@ -167,7 +167,7 @@ const RECIPES = [
   [/south-poster-/, 'fair_poster33', 'south-fabric-1933.js'],
   [/fair-finish-1893/, 'fair_coat', 'fair-materials-1893.js'],
   [/fair-photo-1893/, 'fair_photo', 'fair-photo-1893.js'],
-  [/fair-tread-1893|fair-worn-1893|shader=>\{\s*if \(worn\)/, 'fair_street', 'fair-paving-1893.js'],
+  [/fair-(?:tread|worn|plank)-1893|shader=>\{\s*if \((?:plank|worn)\)/, 'fair_street', 'fair-paving-1893.js'],
   [/1933-finish/, 'fair_finish33', 'fair-materials-1933.js'],
   [/1933-paving/, 'fair_walk33', 'fair-walks.js'],
   [/surface-1933/, 'fair_surface33', 'ground-materials-1933.js'],
@@ -181,9 +181,9 @@ export function recipeOf(m, mesh = '') {
   const by = RECIPES.filter(([re]) => re.test(key));
   if (!by.length) return { name: m.map && m.vertexColors ? 'fair_front' : 'fair_plain', record: { recipe: [], files: [] } };
   const record = { recipe: by.map(([, n]) => n), files: by.map(([, , f]) => f) };
-  // finish1893's kind of paving: in the key for loose and sheet surfaces, else the walk's own name. Every street of context.js is 'path'.
-  if (record.recipe.includes('fair_street')) record.paving = /fair-tread-1893:(\w+)/.exec(key)?.[1] ?? (/fair-worn-1893/.test(key) ? 'worn' : /walk:(\w+)/.exec(mesh)?.[1] ?? 'path');
-  const mode = /fair-finish-1893-\d+:(\w+)/.exec(key)?.[1]; if (mode) record.coat = mode;
+  // finish1893's kind of paving: in the key for loose and sheet surfaces, else the walk's own name. Every street of context.js is 'path', and its walks go by a number.
+  if (record.recipe.includes('fair_street')) record.paving = /fair-tread-1893:(\w+)/.exec(key)?.[1] ?? (/fair-worn-1893/.test(key) ? 'worn' : /walk:([a-z]\w*)/.exec(mesh)?.[1] ?? 'path');
+  const mode = /fair-finish-1893-\d+:(?:atlas:)?(\w+)/.exec(key)?.[1]; if (mode) record.coat = mode;
   const bump = /fair-photo-1893-\d+:(\d)/.exec(key)?.[1]; if (bump) record.photo_relief = bump === '1';
   // 1933: a walk by its finish (the web tints and grinds each its own way), a hedge by its mass or its sprays, and what
   // applySurface1933 was given, word for word. Two surfaces alike but for that are kept apart by its mark in the name.
