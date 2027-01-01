@@ -9678,6 +9678,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_tug_stack.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_tunnels_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -9719,6 +9723,10 @@
       "wrote_ignored": []
     },
     "tools/test_vegetation_seasons.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_vessel_paint.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
