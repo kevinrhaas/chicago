@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4455, ts: '2027-01-01T03:55:02.587Z', date: 'Dec 31, 2026, 9:55 PM CT', title: 'Steady paint on the 1871 river tug', kind: 'fix',
+    items: [
+      'The tug keeps the same hull stripe, cabin paint and weathering as it passes.',
+      'The red band now wraps around the whole smokestack.',
+    ] },
   { v: 4454, ts: '2027-01-01T03:05:02.777Z', date: 'Dec 31, 2026, 9:05 PM CT', title: 'Ask a neighbour a question in your own words', kind: 'feature',
     items: [
       'Choose Free chat in Talk to generate a reply on your device. Use the browser’s built-in model when available or choose a one-time download.',
