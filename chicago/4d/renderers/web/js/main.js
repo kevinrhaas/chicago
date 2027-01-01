@@ -5832,7 +5832,7 @@ async function boot() {
           for (const a of stage.cast) if (!a.disposed && a.root?.visible) a.life?.attend?.(ballPos, 0.8);
         }
         if (at && !ball) {
-          ball = new THREE.Mesh(new THREE.SphereGeometry(0.037, 12, 9), new THREE.MeshStandardMaterial({ color: 0xe6e0d2, roughness: 0.7 }));
+          ball = new THREE.Mesh(new THREE.SphereGeometry(mods.game.BALL_RADIUS_M, 12, 9), new THREE.MeshStandardMaterial({ color: 0xe6e0d2, roughness: 0.7 }));
           ball.name = 'ball_game_ball';
           scene3d.add(ball);
         }
