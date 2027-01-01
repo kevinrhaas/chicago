@@ -345,6 +345,16 @@ test("walk from Washington Street through Crosby's door, reach both circles, and
   assert.deepEqual(fittings.missing, []);
   const { kind, room } = fittings.instances;
   const inRoom = (key, rid) => kind.filter((k, i) => k === key && plan.rooms[room[i]].id === rid).length;
+  // No sampler or peg may show through an authored gallery picture.
+  const pack = x.res.inspect;
+  const hangings = new Set(['sampler', 'coat_on_peg', 'framed_print', 'looking_glass']);
+  let hung = 0;
+  for (let i = 0; i < pack.n; i++) {
+    if (plan.rooms[pack.room[i]]?.id !== 'art_gallery' || !hangings.has(pack.names[pack.piece[i]])) continue;
+    assert.ok(pack.box[9 * i + 2] < -26.9, 'extra hangings stay on the window wall');
+    hung++;
+  }
+  assert.ok(hung, 'the window wall still has space for hangings');
   assert.equal(inRoom('parlor_chair', 'parquet'), 350);
   for (const rid of ['parquet_circle', 'dress_circle', 'family_circle']) assert.ok(inRoom('settee', rid), rid);
   assert.ok(!kind.includes('pew') && !kind.includes('stage_platform'));
@@ -922,3 +932,22 @@ for (const [name, id, hall, must, corner = false] of [
     assert.deepEqual(problems, []);
   });
 }
+
+test('T-4895: the inner and outer walls of each table glass meet along its entire lip', () => {
+  const glass = servedTable(90, 1, false).filter(f => f.finish === FINISH.glass);
+  const feet = glass.filter(f => f.pts.length === 6);
+  assert.equal(feet.length, 6);
+  const bowls = glass.filter(f => f.pts.length === 3);
+  assert.equal(bowls.length, 18 * feet.length);
+  const edges = new Map();
+  for (const f of bowls) {
+    const top = f.pts.filter(p => Math.abs(p[1] - (feet[0].pts[0][1] + 0.139)) < 1e-6);
+    if (top.length !== 2) continue;
+    const key = top.map(p => p.join(',')).sort().join('|');
+    const sides = edges.get(key) ?? [];
+    sides.push(f.normal[1] > 0 ? 'inside' : 'outside');
+    edges.set(key, sides);
+  }
+  assert.equal(edges.size, 7 * feet.length);
+  for (const pair of edges.values()) assert.deepEqual(pair.sort(), ['inside', 'outside']);
+});

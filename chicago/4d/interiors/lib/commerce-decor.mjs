@@ -12,6 +12,7 @@
 // forms and colours are reconstructed (L-1871-bank-vault-store-goods-4091).
 import { painter } from './works-decor.mjs';
 import { inside } from './civic-1871.mjs';
+import { BANK_PATTERN } from './hotel-patterns.mjs';
 
 const BRONZE = [66, 46, 28], IRON = [50, 38, 28], MARBLE = [250, 248, 242], VEIN = [120, 118, 116];
 // the bank's iron was drawn on the plaster class, but the banking room's plaster carries the marble
@@ -45,8 +46,29 @@ export function drawCommerceDecor(B, plan, room, tags) {
     const D = painter(B, room, tags);
     for (const [x, z] of plan.columns) if (inside([x, z], room.polygon)) column(D, x, z, y, y + room.ceiling.height_m);
   }
-  if (room.kind === 'cloak_room' && plan.railing) railing(painter(B, room, tags), plan.railing, y);
-  if (room.kind === 'engine_room' && room.id === 'elevator_engines' && plan.lift) liftCage(painter(B, room, tags), plan.lift, y, y + room.ceiling.height_m);
+  if (room.kind === 'cloak_room' && plan.railing) railing(painter(B, room, tags, { timber: true }), plan.railing, y);
+  if (room.kind === 'engine_room' && room.id === 'elevator_engines' && plan.lift) liftCage(painter(B, room, tags, { timber: true }), plan.lift, y, y + room.ceiling.height_m);
+}
+
+// T-4895. Take the stone at a slight angle so a walk along the wickets
+// crosses different veins. Continue the top over the four exposed edges.
+function marbleTop(D, x0, y0, z0, x1, y1, z1) {
+  const ring = y => [[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]];
+  const top = ring(y1), base = ring(y0), c = Math.cos(0.23), s = Math.sin(0.23);
+  const slab = (pts, n) => {
+    const uv = pts.map(([x, y, z]) => {
+      const u = x + (y1 - y) * n[0], v = z + (y1 - y) * n[2];
+      return [c * u - s * v, s * u + c * v];
+    });
+    D.face('lime_plaster', MARBLE, pts, n, null, uv, BANK_PATTERN.counter);
+  };
+  slab(top, [0, 1, 0]);
+  slab(base, [0, -1, 0]);
+  const sides = [[0, 0, -1], [1, 0, 0], [0, 0, 1], [-1, 0, 0]];
+  sides.forEach((n, i) => {
+    const j = (i + 1) % 4;
+    slab([base[i], base[j], top[j], top[i]], n);
+  });
 }
 
 /** The counter: an iron front of sunk panels, a marble top, the screen with its wickets. */
@@ -63,13 +85,17 @@ function bankCounter(D, c, y) {
   }
   D.box(IRON_CLS, BRONZE, c.x1 - 0.03, y + 0.12, z0 - 0.03, c.x1 + 0.03, top - 0.06, z0 + 0.02);
   // the marble top, a little proud of the front, with a moulded edge of darker stone
-  D.box('lime_plaster', MARBLE, c.x0 - 0.04, top, z0 - 0.06, c.x1 + 0.04, top + 0.045, z1, true);
+  marbleTop(D, c.x0 - 0.04, top, z0 - 0.06, c.x1 + 0.04, top + 0.045, z1);
   D.box('lime_plaster', VEIN, c.x0 - 0.05, top - 0.04, z0 - 0.07, c.x1 + 0.05, top, z0 - 0.02);
   // the screen: posts at each wicket's side, a top rail and cresting, bars between the wickets
   const h0 = top + 0.045, h1 = top + 1.25, zs = c.z - c.depth / 2 + 0.06;
   D.bar(IRON_CLS, BRONZE, [c.x0, h1, zs], [c.x1, h1, zs], 0.06);
   D.bar(IRON_CLS, BRONZE, [c.x0, h0 + 0.45, zs], [c.x1, h0 + 0.45, zs], 0.035);
-  for (let x = c.x0; x <= c.x1 + 1e-6; x += (c.x1 - c.x0) / (c.wickets.length * 2)) D.bar(IRON_CLS, BRONZE, [x, h0, zs], [x, h1 + 0.18, zs], 0.05);
+  // The middle upright of each bay rests on the rail above the opening.
+  for (let i = 0; i <= 2 * c.wickets.length; i++) {
+    const x = c.x0 + (c.x1 - c.x0) * i / (2 * c.wickets.length);
+    D.bar(IRON_CLS, BRONZE, [x, i % 2 ? h0 + 0.45 : h0, zs], [x, h1 + 0.18, zs], 0.05);
+  }
   for (const x of c.wickets) {
     // the wicket's arch of brass over its opening
     D.bar('lime_plaster', BRASS, [x - 0.24, h0 + 0.45, zs - 0.01], [x + 0.24, h0 + 0.45, zs - 0.01], 0.03);
@@ -281,16 +307,33 @@ const darker = (c, f = 0.6) => c.map((t) => Math.round(t * f));
  */
 function drawGoods(D, g, y0) {
   const y = y0 + g.y, cls = 'textile', out = g.out ?? 1, pal = g.pal;
+  const L = g.len, dep = g.depth, seed = g.seed ?? 0;
   const W = (u, v) => (g.along === 'x' ? [g.x + u, g.z + v * out] : [g.x + v * out, g.z + u]);
+  const N = (u, h, v) => g.along === 'x' ? [u, h, v * out] : [v * out, h, u];
+  // T-4895. The scan is a quarter metre square. Shift the warp and weft
+  // between shelves and keep the same piece of cloth over each folded edge.
+  const du = seed * 0.071 % 1, dv = seed * 0.113 % 1;
+  const uv = (u, v) => [u + du, v + dv];
+  const point = (u, h, v) => { const [x, z] = W(u, v); return [x, h, z]; };
   const box = (tint, u0, u1, ya, yb, v0, v1) => {
-    const [ax, az] = W(u0, v0), [bx, bz] = W(u1, v1);
-    D.box(cls, tint, Math.min(ax, bx), ya, Math.min(az, bz), Math.max(ax, bx), yb, Math.max(az, bz));
+    const corners = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]];
+    const top = corners.map(([u, v]) => point(u, yb, v)), base = corners.map(([u, v]) => point(u, ya, v));
+    const tex = corners.map(([u, v]) => uv(u, v + yb - y));
+    D.face(cls, tint, top, [0, 1, 0], null, tex);
+    const drop = yb - ya;
+    for (const [i, s, t] of [[0, 0, -1], [1, 1, 0], [2, 0, 1], [3, -1, 0]]) {
+      const j = (i + 1) % 4;
+      const fold = k => [tex[k][0] + s * drop, tex[k][1] + t * drop];
+      D.face(cls, tint, [base[i], base[j], top[j], top[i]], N(s, 0, t), null, [fold(i), fold(j), tex[j], tex[i]]);
+    }
   };
   const front = (tint, u0, u1, ya, yb, v) => {
-    const [ax, az] = W(u0, v), [bx, bz] = W(u1, v), n = g.along === 'x' ? [0, 0, out] : [out, 0, 0];
-    D.face(cls, tint, [[ax, ya, az], [bx, ya, bz], [bx, yb, bz], [ax, yb, az]], n);
+    const corners = [[u0, ya], [u1, ya], [u1, yb], [u0, yb]];
+    // The lower edge turns under the folded bolt.
+    const low = darker(tint, 0.76);
+    D.face(cls, [low, low, tint, tint], corners.map(([u, h]) => point(u, h, v)), N(0, 0, 1), null,
+      corners.map(([u, h]) => uv(u, v + yb - y + yb - h)));
   };
-  const L = g.len, dep = g.depth, seed = g.seed ?? 0;
   if (g.kind === 'bolts') {
     const n = Math.max(1, Math.round(L / 0.23)), sw = L / n, t = 0.058;
     for (let i = 0; i < n; i++) {
@@ -315,14 +358,17 @@ function drawGoods(D, g, y0) {
       if (lay && i === n - 1) continue;
       const u = -L / 2 + r + 0.005 + (i + lay * 0.5) * (2 * r + 0.01), yc = y + r + lay * 1.7 * r;
       const c = jitter(pal[(seed + i + lay) % pal.length], seed + i);
-      const ring = (v) => Array.from({ length: 6 }, (_, k) => { const t = Math.PI * k / 3, [px, pz] = W(u + r * Math.cos(t), v); return [px, yc + r * Math.sin(t), pz]; });
+      const ring = v => Array.from({ length: 6 }, (_, k) => point(u + r * Math.cos(Math.PI * k / 3), yc + r * Math.sin(Math.PI * k / 3), v));
       const a = ring(-dep / 2), b = ring(dep / 2);
+      // Wrap a single length of muslin around the roll. Hide the join below
+      // it and let the six faces share normals at their edges.
+      const radial = k => N(Math.cos(Math.PI * k / 3), Math.sin(Math.PI * k / 3), 0);
       for (let k = 0; k < 6; k++) {
-        const q = (k + 1) % 6, t = Math.PI * (k + 0.5) / 3, [nx, nz] = W(Math.cos(t), 0), [ox, oz] = W(0, 0);
-        D.face(cls, c, [a[k], a[q], b[q], b[k]], [nx - ox, Math.sin(t), nz - oz]);
+        const q = (k + 1) % 6, s = u + r * ((k + 2) % 6), left = radial(k), right = radial(q);
+        D.face(cls, c, [a[k], a[q], b[q], b[k]], radial(k + 0.5), [left, right, right, left],
+          [uv(s, 0), uv(s + r, 0), uv(s + r, dep), uv(s, dep)]);
       }
-      const n0 = g.along === 'x' ? [0, 0, out] : [out, 0, 0];
-      D.face(cls, darker(c, 0.82), b, n0);
+      D.face(cls, darker(c, 0.82), b, N(0, 0, 1));
     }
   } else if (g.kind === 'draped') {
     // the bolt at the back of the counter, the length unrolled from it across the top and over the edge
