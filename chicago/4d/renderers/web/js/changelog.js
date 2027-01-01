@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4460, ts: '2027-01-01T10:14:07.241Z', date: 'Jan 1, 2027, 4:14 AM CT', title: 'Fences and handrails up close', kind: 'improvement',
+    items: [
+      'At both Fort Dearborn stockades, each timber has its own grain and darkens where it meets the earth.',
+      'Look for fitted pickets in 1871 and handrails along the back steps of Prairie Avenue in 1904.',
+      'Both fairs have sturdier supports, from the 1893 board fence to the 1933 footbridge stairs.',
+    ] },
   { v: 4459, ts: '2027-01-01T08:51:03.922Z', date: 'Jan 1, 2027, 2:51 AM CT', title: 'By gaslight in the 1871 hotels', kind: 'polish',
     items: [
       'At dusk, the blue pattern on the china and the grain of the parquet are easier to see in the warm light of the dining rooms.',
