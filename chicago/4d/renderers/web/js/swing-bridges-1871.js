@@ -37,7 +37,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { weather } from './weathering.js';
-import { bridgeCurves, bowstring } from './bridge-curves-1871.js';
+import { bridgeCurves, bowstring, bridgeLampPositions } from './bridge-curves-1871.js';
 
 const DEG = Math.PI / 180;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -385,10 +385,12 @@ export function buildSpanGeometry(r) {
       box(parts, [0, Y + 0.018, o + s * g], [2 * half, 0.008, 0.05], C.head);
     }
   }
-  // The gas lamps at the span's ends.
-  for (const t of [-half + 0.6, half - 0.6]) for (const s of [-1, 1]) {
-    const off = s * (W / 2 - 0.35);
-    box(parts, [t, Y + 3.38, off], [0.3, 0.5, 0.3], C.iron);
+  // T-4943. The same foot, lantern and cap as bridge_dress. The foot fits
+  // over the last 5 cm of the round post in curvedParts.
+  for (const [t, off] of bridgeLampPositions(r)) {
+    box(parts, [t, Y + 3.11, off], [0.32, 0.12, 0.32], C.iron);
+    box(parts, [t, Y + 3.38, off], [0.26, 0.42, 0.26], C.iron);
+    box(parts, [t, Y + 3.64, off], [0.36, 0.1, 0.36], C.iron);
   }
   for (const g of parts) { g.deleteAttribute('uv'); }
   const geometry = mergeGeometries(parts, false);

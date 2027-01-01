@@ -22,7 +22,7 @@ registerHooks({ resolve(s, c, next) {
 const THREE = await import('three');
 const { mergeGeometries } = await import('three/addons/utils/BufferGeometryUtils.js');
 const { takeBridgeCurves, bridgeCurveMesh, bridgeCurves, bowstring, BRIDGE_CURVES } = await import('../renderers/web/js/bridge-curves-1871.js');
-const { swingBridgeRows } = await import('../renderers/web/js/swing-bridges-1871.js');
+const { swingBridgeRows, buildSpanGeometry } = await import('../renderers/web/js/swing-bridges-1871.js');
 
 const doc = JSON.parse(fs.readFileSync(new URL('../data/context/1871.json', import.meta.url), 'utf8'));
 const rows = swingBridgeRows(doc);
@@ -119,6 +119,27 @@ if (process.argv.includes('--self-test')) {
     ok &&= !!fired;
   }
   process.exit(ok ? 0 : 1);
+}
+// T-4943. All four lamps must stay put when the moving span replaces the baked deck.
+// Check the post tip and each tier of bridge_dress's lantern in the span's local frame.
+for (const r of rows) {
+  const g = buildSpanGeometry(r), p = g.attributes.position;
+  for (const end of [-1, 1]) for (const side of [-1, 1]) {
+    const t = end * (r.span / 2 - 0.6), off = side * (r.W / 2 - 0.35), corners = new Set();
+    let ring = 0;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i) - t, z = p.getZ(i) - off, h = p.getY(i) - r.y;
+      if (Math.abs(x) > 0.2 || Math.abs(z) > 0.2 || h < 3) continue;
+      if (Math.abs(h - 3.1) < 0.001) ring = Math.max(ring, Math.hypot(x, z));
+      corners.add([x, h, z].map(v => Math.round(v * 1000)).join());
+    }
+    assert.ok(ring > 0 && ring < 0.06, `${r.id}: lamp post ends inside the foot`);
+    for (const [base, top, halfWidth] of [[3050, 3170, 160], [3170, 3590, 130], [3590, 3690, 180]]) {
+      for (const x of [-halfWidth, halfWidth]) for (const z of [-halfWidth, halfWidth]) for (const y of [base, top])
+        assert.ok(corners.has([x, y, z].join()), `${r.id}: lamp at ${t}, ${off} missing a corner at ${y} mm`);
+    }
+  }
+  g.dispose();
 }
 check(bridgeCurveMesh);
 console.log('bridge curves 1871: PASS');
