@@ -614,6 +614,23 @@ class TownTurf(unittest.TestCase):
         self.assertTrue(ground_grain.turf_files(1835))
         self.assertEqual(ground_grain.turf_files(1904), [])
 
+    def test_the_far_prairie_takes_its_streaks_from_the_web(self):
+        """The large blades past the near grasses: by the web's own map, and refused when the map or the web's lines are not what they were."""
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            sward = {'file': 'far.bin', 'w': 2, 'h': 1, 'box': [0, 0, 32, 16], 'start_m': 7.6, 'full_m': 31, 'streak': 0.7, 'grain_m': 18}
+            (d / 'far.bin').write_bytes(bytes((0, 200)))
+            got = ground_grain.far(d, sward, d)
+            self.assertEqual((got['grain_m'], Path(got['file']).read_bytes()[:4]), (18, b'\x89PNG'))
+            for wrong in (b'\0\0', b'\1'):
+                (d / 'far.bin').write_bytes(wrong)
+                with self.assertRaises(ValueError):
+                    ground_grain.far(d, sward, d)
+            (d / 'far.bin').write_bytes(bytes((0, 200)))
+            (d / 'terrain.js').write_text((ground_grain.WEB / 'terrain.js').read_text().replace('smoothstep(0.12, 0.34,', 'smoothstep(0.12, 0.35,'))
+            with self.assertRaises(ValueError):
+                ground_grain.far(d, sward, d, web=d)
+
 
 class YearApp(unittest.TestCase):
     """build_year_app.py takes a year only as the importer left it."""

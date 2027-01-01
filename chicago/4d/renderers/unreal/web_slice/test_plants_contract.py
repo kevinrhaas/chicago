@@ -101,7 +101,7 @@ r, err = bring(W / 'one-less')
 check('an export with another packed file than it names is refused', r is None and 'not the bytes' in err and not (PROJ / 'ChicagoTiles/1835.json').exists(), err.strip()[-160:])
 r, err = bring()
 check('a first import brings the plants in', r and r['imported_units']['plants'] == 1 and tb.sha256(PLANTS / f'{KEY}.bin') == before[f'plants/{KEY}.bin'], err.strip()[-300:])
-look, want = held(), {s['id']: [m['prototypes'][s['id']]['levels'][0]['triangles'], int(s['gone_m'] * 100), False, 3, 'NoCollision', ['M_Year_Sward']] for s in m['plants']['shapes']}
+look, want = held(), {s['id']: [m['prototypes'][s['id']]['levels'][0]['triangles'], int(s['gone_m'] * 100), False, *((5, 'NoCollision', ['M_Year_Sward_Far']) if s['set'] == 'flora-far' else (3, 'NoCollision', ['M_Year_Sward']))] for s in m['plants']['shapes']}
 check('the level holds every shape once, and it draws as far, casts no shadow and stops nobody', look == [want], f'{len(want)} shapes' if look == [want] else f"{len(look or [])} holders; {[(k, v, want.get(k)) for k, v in (look or [{}])[0].items() if v != want.get(k)][:3]}")
 state = rt.tree(PROJ, '1835')
 r, err = bring()

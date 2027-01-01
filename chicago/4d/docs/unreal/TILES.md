@@ -57,7 +57,7 @@ the code that draws a layer is the code that exports it, and nothing is placed h
 - **A year's ground plants** (T-4699) are packed beside a finished export and joined to it:
   `--plants 5` packs for five minutes, says how many tiles are left (exit 3), and the next run goes
   on; the one that finishes writes `plants/<tile>.bin` and the shared shapes. A plant is about 13
-  bytes: a place, a turn, a size, a tint and the number of its shape. Nothing is placed or chosen
+  bytes: a place, a turn, a size, a tint and the number of its shape; a far clump has two more, its ring. Nothing is placed or chosen
   here. The grasses, sedges and reeds are the web's own deal (`nearField.deal`), asked square after
   square; flowers, rosettes, shrubs and their heads are read from what the page draws, from above,
   since round a visitor on the ground it leaves out the plants that would touch him.
@@ -555,7 +555,6 @@ over two ramps every street's. Models of buildings count with all their triangle
 | Missing | Web file | Area, m2 |
 |---|---|---|
 | the lagoon's own silt brown, its shoals and its ragged shore | `lagoon-1871.js` | 1871: 2614 M |
-| the coarse grain of the far prairie, long streaks at a flat angle; its colour is in the ground's picture | `terrain.js` | 1812: 85 M; 1835: 79 M; 1871: 2594 M; 1893: 92 M; 1904: 103 M; 1933: 371 M; 1893 downtown: 220 M |
 | the basins' own colour and ripple | `fair-water-1893.js` | 1893: 92 M |
 | the opening in the street over the tunnels' ramps, and the lamplight inside | `tunnels-1871.js` | 1871: 80 M |
 | soot, rain streaks and mud on the town's walls | `city-weather-1871.js` | 1871: 52 M |
@@ -624,10 +623,15 @@ Known fault: the shade under close rows of trees is too dark, 1904's Glessner bl
 approved slice. Lumen's simplified shape of a crown lets too little of the sky's light through. Leaving the trees out of those
 shapes makes the same walls four to seven times brighter than the web's, so they stay in.
 
-Not carried of the far prairie: past the listed plants (62 m) the web still draws wide grass cards, one to a cell of 2.3 m out to 88 m
-and one to 9.5 m out to 175 m (`TUNE.far.bands` in `flora.js`), and the ground's shader lays a coarse grain over the grass's own colour,
-which runs into long streaks at eye level (`FAR_SWARD_FRAGMENT` in `terrain.js`). The ground's picture is taken straight down and has
-no streaks. Until both are carried, the prairie of 1812 and 1835 is a smooth field there, and lighter than the web's.
+**The far prairie** of 1812 and 1835. Past the near grasses (62 m) the web stands a wide clump here and there, one to a cell of 2.3 m
+out to 88 m and one to 9.5 m out to 175 m (`TUNE.far.bands` in `flora.js`). They come with the packed plants: each has a ring of its
+own, the metres to which and from which it shows, read from the page and held against the web's numbers, and each is seen by three
+eyes or more, which must agree that it is there. In Unreal a clump turns its face to the visitor and comes and goes over 8 m, as on
+the web (`M_Year_Sward_Far`, made by `import_plants.py`). The ground there wears the blades once more, eleven times as large, which
+a flat view draws out into long streaks (`FAR_SWARD_FRAGMENT` in `terrain.js`, laid by `ground_grain.py`); where, the web's own map
+says, which the packing brings along (`sward/far.bin`). Left out: the flower heads on the clumps, a pixel or two wide, and the
+weaker streaks at the very edge of the water. Still different: the last strip of grass before the horizon is about a sixth darker than
+the grass before it, on the web a twenty-fifth; it is not a shadow, and its cause is not known.
 
 Not carried, besides the list above: which bare ground in the 1835 town is worn turf and which is road, so all of it has the road's
 grit; the prairie's gold and green runners.
