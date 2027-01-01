@@ -205,8 +205,10 @@ export const SEAT_REACH = Object.freeze({ bench: 0.28, bench_feet: 0.28, sit: In
 // seat and falls only past its back. SEAT_SPILL_FWD: on a seat with side edges the cloth at her sides is seat cloth
 // that far further forward than LAP.z (weighted by sin^2 of its angle from the front, so the lap over
 // the knees is unchanged), so the fall at the side edge starts level with the front of the hips, not
-// behind them (the box's side face stood bare in front of the fall: 287 cm2 with 0, 134 with 0.14).
-export const SEAT_SPILL_FWD = 0.14;
+// behind them (the box's side face stood bare in front of the fall: 287 cm2 with 0, 204 with 0.07; 0.14
+// took it to 134 but pulled the cloth off the outside of the thigh by the hip, skin showing in the
+// people review's six-roles-seated-frances-side-close, round 14's second run).
+export const SEAT_SPILL_FWD = 0.07;
 // The fall at a side edge hangs this far out past it (as SEAT_REACH stands 1 cm past the box's back).
 export const SEAT_SIDE_CLEAR_M = 0.01;
 // T-3553 round 11 (the MacBook check of 27 December, John Glessner on the review's box: "standing, it
