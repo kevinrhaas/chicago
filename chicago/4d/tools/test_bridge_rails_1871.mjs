@@ -25,6 +25,8 @@ registerHooks({ resolve: (s, c, next) => s === 'three' ? { url: vendor + 'three.
 const THREE = await import(vendor + 'three.module.js');
 const R = await import(js + 'horse-railway-1871.js');
 const A = await import(js + 'bridge-aprons-1871.js');
+const { buildRailSpanGeometry, railSwingRows } = await import(js + 'swing-bridges-1871.js');
+const { loadHeightfield } = await import('./measure_anchors.mjs');
 const { roadHeightOf } = await import(js + 'town-1871.js');
 const { surfaceIndex } = await import(js + 'surface-index-1871.js');
 const read = p => JSON.parse(fs.readFileSync(new URL(p, here), 'utf8'));
@@ -109,6 +111,33 @@ assert.ok(laid.filter(p => !kept.has(p)).length < 40, 'the rest of the city\'s p
 const run = list => list.reduce((s, p) => s + length(p), 0);
 assert.ok(Math.abs(run(pieces) - run(laid)) < 1e-3, 'no track is lost');
 for (const p of pieces) assert.ok(length(p) > 0.0195, `${p.key}: long enough to draw`);
+
+// T-4944. Each handrail post on a railway swing span stands on a tie.
+// Probe the underside at both outside corners of every post on both sides.
+const field = await loadHeightfield('e1871_prefire');
+const spans = railSwingRows(read('data/railway/1871.json'), (e, n) => field.contains(e, n) ? field.sample(e, n) : 0);
+assert.ok(spans.some(r => r.rail.tracks.includes('cnw_wells_a')), 'Kinzie swing span');
+for (const r of spans) {
+  const g = buildRailSpanGeometry(r), p = g.attributes.position, mesh = new THREE.Mesh(g);
+  for (const side of [-1, 1]) {
+    const outer = side * (Math.max(...r.rail.offsets) + r.rail.gauge / 2 + 0.9 + 0.035);
+    const heads = new Set(), feet = new Set();
+    for (let i = 0; i < p.count; i++) {
+      if (Math.abs(p.getZ(i) - outer) > 0.001) continue;
+      const y = p.getY(i) - r.y;
+      if (Math.abs(y - 1.05) < 0.001) heads.add(p.getX(i));
+      if (Math.abs(y - 0.12) < 0.001) feet.add(p.getX(i));
+    }
+    assert.equal(heads.size, 2 * (1 + Math.round((r.span - 0.2) / 2.5)), `${r.id}: retains every post`);
+    assert.deepEqual(feet, heads, `${r.id}: posts end at tie height`);
+    for (const x of feet) {
+      const ray = new THREE.Raycaster(new THREE.Vector3(x, r.y - 0.05, outer), new THREE.Vector3(0, 1, 0), 0, 0.06);
+      assert.ok(ray.intersectObject(mesh, false).length, `${r.id}: tie under the foot at ${x}, ${outer}`);
+    }
+  }
+  g.dispose();
+  mesh.material.dispose();
+}
 
 // the light tier's section: the rails whole, the path a film that ends in nothing
 const map = R.trackSection(doc, { rails: true }), px = map.image.data, n = map.image.width;

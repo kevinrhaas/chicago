@@ -408,6 +408,13 @@ export function buildRailSpanGeometry(r) {
   const parts = [];
   const half = r.span / 2 - 0.1, top = r.y, rl = r.rail, g = rl.gauge / 2;
   const P = (t, off, y) => [t, y, off];
+  // T-4944. Put the tender's posts on the nearest ties, about 2.5 m apart.
+  // Extend only the outboard ends of those ties to carry the posts.
+  const ties = Math.max(2, Math.round((2 * half) / 0.6));
+  const posts = Math.max(2, Math.round((2 * half) / 2.5));
+  const postTies = new Set(Array.from({ length: posts + 1 }, (_, i) => Math.round(i * ties / posts)));
+  const tieAt = k => -half + 0.12 + ((2 * half - 0.24) * k) / ties;
+  const left = Math.min(...rl.offsets), right = Math.max(...rl.offsets), reach = g + 0.9;
   for (const o of rl.offsets) {
     // Across in the span's frame is +z to the right looking along +x: offsets are to the right.
     const z = o;
@@ -417,18 +424,18 @@ export function buildRailSpanGeometry(r) {
       // The rail: base on the tie's seat, 0.1 m high.
       box(parts, [0, top + RAIL_TIE_M + 0.05, z + sd * (g + 0.028)], [2 * half, 0.1, 0.06], C.iron);
     }
-    const ties = Math.max(2, Math.round((2 * half) / 0.6));
     for (let k = 0; k <= ties; k++) {
-      const t = -half + 0.12 + ((2 * half - 0.24) * k) / ties;
-      box(parts, [t, top + RAIL_TIE_M / 2, z], [0.2, RAIL_TIE_M, 2.6], C.plank);
+      const lo = z - (z === left && postTies.has(k) ? reach + 0.1 : 1.3);
+      const hi = z + (z === right && postTies.has(k) ? reach + 0.1 : 1.3);
+      box(parts, [tieAt(k), top + RAIL_TIE_M / 2, (lo + hi) / 2], [0.2, RAIL_TIE_M, hi - lo], C.plank);
     }
   }
-  // A hand rail along each edge, a post every 2.5 m.
-  const zs = [Math.min(...rl.offsets) - g - 0.9, Math.max(...rl.offsets) + g + 0.9];
-  for (const z of zs) {
-    beam(parts, P(-half, z, top + 1.0), P(half, z, top + 1.0), 0.06, C.timber);
-    const posts = Math.max(2, Math.round((2 * half) / 2.5));
-    for (let k = 0; k <= posts; k++) { const t = -half + (2 * half * k) / posts; beam(parts, P(t, z, top - 0.3), P(t, z, top + 1.05), 0.07, C.timber); }
+  for (const z of [left - reach, right + reach]) {
+    beam(parts, P(tieAt(0), z, top + 1), P(tieAt(ties), z, top + 1), 0.06, C.timber);
+    for (const k of postTies) {
+      const t = tieAt(k);
+      beam(parts, P(t, z, top + RAIL_TIE_M), P(t, z, top + 1.05), 0.07, C.timber);
+    }
   }
   for (const gg of parts) gg.deleteAttribute('uv');
   const geometry = mergeGeometries(parts, false);
