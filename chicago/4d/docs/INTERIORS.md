@@ -1677,12 +1677,11 @@ candlestick, a looking glass and a goblet all had the weave and the matt respons
   within fifty degrees share a normal, so a highlight slides instead of jumping facet to facet.
 - **The hotel table's goblets** are two pressed-glass goblets in the `hotel_dishes` model (role
   `glass`, the same draw as the dishes).
-- **What a glass stands on (T-4529).** Below the horizon the probe holds the floor, and a glass
-  stands on a table the probe does not hold: a goblet on a white cloth showed the parquet and read
-  as a brown cup. A downward line of sight through glass is shown a stand of albedo `GLINT.stand`
-  (0.7, ours: a cloth, a marble slab, a scrubbed board), lit as the glass is. The goblets at each
-  place of a hotel table (`hotel-public-decor.mjs`) are glass too, a foot, a stem and an open
-  bowl, by their tint (`finish.mjs` `FINISH_OF_PAINT`); they were painted cups.
+- **What a glass stands on (T-4529, T-4877).** The reflection probe contains the floor but
+  omits the table. When the viewer looks down, the glass shows a pale support with an estimated
+  albedo of 0.7 (`GLINT.stand`). Dark bottles use the light on their own surface. Clear hotel
+  goblets use the light on a horizontal tabletop. This applies to the serving set and the
+  individual glasses drawn by `hotel-public-decor.mjs`.
 
 All of it is `reconstructed` (L-1871-glass-interiors): the numbers are ordinary ones for the
 materials, and no record read here measures a finish in 1871. Not done: the lamp shades
@@ -2211,6 +2210,27 @@ renderer draws separately on floors and walls. It subtracts the share
 already scattered into the room. This changes exposure only in dining
 rooms with a sun patch. To check the effect, compare the Palmer’s
 window-side tables at noon with the Sherman’s shaded tables.
+
+**Clear table glass (T-4877).** A diner looking down into a goblet sees
+mostly the cloth. In `lit.mjs` the light on this horizontal surface comes
+from the same seven grid samples as the light on the sloping glass. The
+view angle controls how much the cloth contributes. The stem and lip
+pick up a reflection from the room. The shader estimates the colour of
+the cloth without tracing its pattern. See `L-1871-hotel-crystal-4877`.
+Both the place settings and the central serving set use the glass finish.
+Their vertex tints distinguish them from green bottles before the texture
+is applied. Check that distinction when introducing another glass tint.
+
+**Light below a dining room (T-4877).** At Palmer House the room starts
+at 5.2 m. The nearest rows of light probes are at 5.1 and 6.3 m. Even the
+usual half-cell offset above the floor leaves part of the sample in the
+barber shop. `diningProbeRow` sets the first usable row for a rectangular
+1871 dining room where that offset falls short. The reflection atlas uses
+the same bound. Room batches use the room index. Furniture instances use
+the room’s plan bounds and floor height. Light passing through actual
+openings, the lamp controls and the exposure meter are unchanged. Check
+the chair legs, skirting and parquet together with the dining lamps out
+and the shop below lit.
 
 A plan module authors such a room with `authoring(levels)` from
 `interiors/lib/hotel-public-decor.mjs`. `seat` stands a kit piece on
