@@ -172,3 +172,83 @@ await waiting;
 assert.equal(rec.onresult, null);
 assert.deepEqual(delivered, ['Tell me your story.'], 'interim and interrupted requests never dispatch');
 console.log('PASS on-device recognition, permission, silence, 16 kHz audio, consent, one-turn cleanup and cancellation');
+
+// The optional exchange only advances on a completed audible reply. Short
+// sounds, pending work, cancellation and stale events never reopen capture.
+const turns = [], poses = [];
+const document = { hidden: false };
+let audible = false, enables = 0;
+const multi = microphone({ make, button, host: { ...host, document }, form: make(),
+  input: { value: '', maxLength: 160 }, load: async () => engine, reachable: () => true,
+  soundOn: () => audible, enable() { enables++; audible = true; },
+  interrupt() {}, submit: text => turns.push(text), attend: level => poses.push(level) });
+const choose = async () => {
+  multi.settings(make('div','settings'));
+  nodes['ec-keep'].click();
+  await tick();
+  assert(!multi.panel.hidden && nodes['ec-start-talk']);
+  const answer = nodes['ec-start-talk'].click();
+  await tick();
+  assert.equal(multi.key['aria-pressed'], 'true');
+  return { answer };
+};
+const waitForNext = () => new Promise(resolve => setTimeout(resolve, 550));
+const reply = () => { multi.voice('speaking'); multi.voice('done'); multi.voice('done'); };
+const first = began;
+const { answer } = await choose();
+assert.equal(enables, 1);
+assert.equal(began, first + 1);
+rec.onresult(result('My', false));
+assert.equal(poses.at(-1), .25);
+rec.onresult(result('My question.'));
+await answer;
+assert.equal(poses.at(-1), null);
+assert.equal(rec.onresult, null);
+multi.voice('done');
+multi.voice('waiting');
+await waitForNext();
+assert.equal(began, first + 1);
+for (let i = 2; i <= 5; ++i) {
+  reply();
+  await waitForNext();
+  assert.equal(began, first + i);
+  assert.equal(turns.length, i - 1);
+  rec.onresult(result('Another question.'));
+  await tick();
+}
+assert(multi.panel.hidden);
+reply();
+await waitForNext();
+assert.equal(began, first + 5);
+assert.equal(turns.length, 5);
+for (const stop of ['voice', 'blur', 'caption', 'button', 'hidden', 'sleep']) {
+  const pending = await choose();
+  const count = began, n = turns.length;
+  rec.onresult(result(stop === 'voice' ? 'Please, stop listening now.' : 'What about you?'));
+  await pending.answer;
+  assert.equal(turns.length, n + Number(stop !== 'voice'));
+  if (stop === 'caption') multi.voice('caption');
+  reply();
+  if (stop === 'blur') multi.blur();
+  if (stop === 'button') nodes['ec-stop-talk'].click();
+  if (stop === 'hidden') document.hidden = true;
+  const now = Date.now;
+  if (stop === 'sleep') Date.now = () => now() + 180000;
+  try { await waitForNext(); } finally { Date.now = now; }
+  document.hidden = false;
+  assert.equal(began, count, stop);
+  assert.equal(multi.key['aria-pressed'], 'false');
+}
+multi.close();
+let answerProbe;
+const delayed = control({ ...host, document, SpeechRecognition: class extends Local {
+  static available() { return new Promise(resolve => { answerProbe = resolve; }); }
+} });
+const beforeBlur = began;
+const granting = delayed.key.click();
+document.hasFocus = () => false;
+answerProbe('available');
+await granting;
+assert.equal(began, beforeBlur, 'the tab lost focus during the availability check');
+delayed.close();
+console.log('PASS five spoken turns, narration boundaries, listener cues, explicit and automatic stops');
