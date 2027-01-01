@@ -71,13 +71,18 @@ globalThis.TestWllama = class {
     loads++;
     onLoad?.();
   }
-  async *createChatCompletion({ messages: input, stream, abortSignal }) {
+  async createChatCompletion({ messages: input, stream, abortSignal, onData }) {
     assert.deepEqual(input, messages);
     assert(stream && abortSignal instanceof AbortSignal);
+    assert.equal(typeof onData, 'function', 'own the producer promise through cancellation');
     assert(!generating && workers.has(this), 'only one reply can own the worker');
     generating = true;
     try {
-      for (const content of ['At ', 'the landing.']) yield { choices: [{ delta: { content } }] };
+      for (const content of ['At ', 'the landing.']) {
+        await Promise.resolve();
+        if (abortSignal.aborted) throw Error('Operation aborted');
+        onData({ choices: [{ delta: { content } }] });
+      }
     } finally { generating = false; }
   }
   async exit() { assert(workers.delete(this)); }
@@ -165,7 +170,7 @@ const next = send('ready');
 await assert.rejects(first, { name: 'AbortError' });
 assert.deepEqual(heard, ['At ']);
 assert.equal(await next, 'At the landing.');
-// The generator may end immediately after the last delivered delta. A
+// The worker may end immediately after the last delivered delta. A
 // cancellation there must still prevent the caller from saving a reply.
 const final = new AbortController();
 await assert.rejects(send('ready', {

@@ -97,14 +97,22 @@ async function reply(messages, { signal, mode, onText, status = silent }) {
   signal.throwIfAborted();
   status('Thinking…');
   let full = '';
-  const chunks = await engine.createChatCompletion({
-    messages, stream: true, max_tokens: 84, temperature: .65, top_p: .9, repeat_penalty: 1.14,
-    abortSignal: signal,
-  });
-  for await (const chunk of chunks) {
+  // Await the worker's own promise, including cancellation. With the
+  // iterator API an early exit can leave the producer rejecting its next
+  // chunk after the consumer (and its error handler) has already gone.
+  try {
+    await engine.createChatCompletion({
+      messages, stream: true, max_tokens: 84, temperature: .65, top_p: .9, repeat_penalty: 1.14,
+      abortSignal: signal,
+      onData(chunk) {
+        signal.throwIfAborted();
+        const delta = chunk.choices?.[0]?.delta?.content;
+        if (delta) { full += delta; onText(delta); }
+      },
+    });
+  } catch (error) {
     signal.throwIfAborted();
-    const delta = chunk.choices?.[0]?.delta?.content;
-    if (delta) { full += delta; onText(delta); }
+    throw error;
   }
   signal.throwIfAborted();
   return full;
