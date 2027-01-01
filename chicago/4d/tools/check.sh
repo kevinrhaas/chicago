@@ -11568,6 +11568,16 @@ step "The Windows release check handles slow starts and only stops its own Chrom
 step "Seated in a long skirt, the skirt drapes over the seat's sides and back, with no shelf past them, and the seat does not show beside it (T-4743)" \
   node tools/test_seated_skirt_spill_t4743.mjs
 
+# T-4745 (People H23 follow-up; the review of round 14's run 53147207411, clothing/potawatomi-woman-blanket-
+# close): with her hands clasped in front the Potawatomi woman's red calico sleeve cut a notch up into the
+# lower edge of her trade blanket: the clasp drew her elbows out and back, from under the blanket. A woman
+# wearing a wrap over her shoulders clasps with her elbows down at her sides (human-actions.js
+# SHOULDER_WRAP). On the real export at every level, the clasp held on the CPU: the upper sleeve seen in
+# front of the blanket at most NOTCH_CM2 from the front, quarters and sides. Node only, not a visual review.
+# Added at the end to keep earlier steps in their --part k/N slots.
+step "The Potawatomi woman's blanket stays over her sleeve with her hands clasped in front, at every level (T-4745)" \
+  node tools/test_wrap_clasp_t4745.mjs
+
 check_summary
 exit $CHECK_FAILED
 
