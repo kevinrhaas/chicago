@@ -1,0 +1,24 @@
+{
+  "id": "lakeside_1892_downtown",
+  "type": "book",
+  "citation": "Lakeside annual directory of the city of Chicago, 1892.",
+  "author": "Chicago Directory Company",
+  "date": "1892",
+  "describes_date": "1892",
+  "repository": "Newberry Library",
+  "url": "https://collections.newberry.org/asset-management/2KXJ8ZSLUHGRD",
+  "locator": "Alphabetical, Bicycle, Fireworks, Furnished Rooms and Saloon entries. See docs/RESEARCH/worlds-fairs/1893/downtown/FOUR-ADDRESSES.md for PDF leaves and locations.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "Published in Chicago in 1892. Only factual address and trade readings are used.",
+  "asset_use": "geometry",
+  "verified": true,
+  "access_notes": "The Newberry scan matches SHA-256 6e8fd4b3650e511a48fefc70fb458fccf189a82b02e320d8f535ab39c566a8d9. Read the printed columns, using OCR to locate candidates.",
+  "what_it_supplies": [
+    "Businesses, trades, shared addresses and street designations for downtown shops, warehouses and furnished rooms before the exposition."
+  ],
+  "what_it_does_not_supply": [
+    "Occupancy on July 1, 1893",
+    "Exterior decoration, exact door positions or signs"
+  ]
+}

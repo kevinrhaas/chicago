@@ -12,6 +12,8 @@ const colors = {
   memorial:'#d4ae85', leiter:'#c2b8a1', pullman:'#99553f',
 };
 const signs = {
+  // Trades in the 1892 directory. Exact wording and lettering inferred.
+  front_1_7_s_1_1:'FURNISHED ROOMS', front_2_3_s_3_1:'BICYCLE REPAIRS',
   // The Fair had separate signs on State and its newer Dearborn building.
   front_1_3_e_1_0:'D. B. FISK & CO.', front_0_5_e_8_0:'THE FAIR',
   front_0_2_n_7_1:'HOTEL HENRICI', front_2_6_n_2_0:'HOTEL CORTLAND',
@@ -100,6 +102,19 @@ function serviceWalls(fronts) {
   };
 }
 
+// An unbranded spoked wheel on the repair shop glass. The rim and
+// spokes are separate metal strips so the window still shows through.
+function wheelEmblem(face,x,y) {
+  const rim=(i,r,z)=>[x+r*Math.cos(i*Math.PI/16),y+r*Math.sin(i*Math.PI/16),z];
+  for(let i=0;i<32;i++) {
+    face('#d9b56e',rim(i,.54,-.316),rim(i+1,.54,-.316),rim(i+1,.49,-.316),rim(i,.49,-.316));
+    if(i%2===0)face(trim,rim(i-.12,.49,-.312),rim(i+.12,.49,-.312),
+      rim(i+.94,.065,-.312),rim(i-.94,.065,-.312));
+    if(i%4===0)face('#d9b56e',[x,y,-.312],rim(i-2,.065,-.312),
+      rim(i,.065,-.312),rim(i+2,.065,-.312));
+  }
+}
+
 // Street-facing reconstruction for the numbered lots in survey.csv.
 // A narrow party-wall shop may have just a shop window and a side door.
 // Keep the same entrances and fenestration in the two detail settings.
@@ -147,6 +162,7 @@ function surveyedFront(ctx,shade) {
       }
     }
     if(!light) {
+      if(ctx.key==='front_2_3_s_3_1'&&i===0)wheelEmblem(face,x,1.92);
       if(i>0) {
         const u=i*span;
         ledge(u-.095,u+.095,-.34,.05,shops-.82,trimColor);
@@ -200,6 +216,8 @@ function surveyedFront(ctx,shade) {
 }
 
 function elevation(record, index, base, light, vertex, eave, adjacent) {
+  // Contiguous parts of one roof share an internal boundary only.
+  if(record.partitions?.includes(index))return;
   const {pts,style,height_m:height,stories}=record;
   const key=record.id.slice('downtown_1893_'.length);
   const a=pts[index], b=pts[(index+1)%4], w=length(a,b);
@@ -230,7 +248,8 @@ function elevation(record, index, base, light, vertex, eave, adjacent) {
   }
   const monadnock=style==='monadnock';
   const temple=style==='temple', memorial=style==='memorial', retail=style==='leiter';
-  const rise=height-eave, wall=colors[style];
+  // The atlas marks stone on Lake and brick along Michigan.
+  const rise=height-eave, wall=key==='mccormick_lake'&&index===0?stone:colors[style];
   const shade=style==='brick'||style==='pullman'?stone:style==='steel'?bronze:trim;
   panel(0,w,0,base,eave,wall);
   const publicSide=record.faces.includes(index);
@@ -472,6 +491,23 @@ export function createDowntownFronts(fronts, ground, confidence, detail) {
         [14.37,radius+.3,'#73848a',iron],[14.59,radius+.57,trim],
         [height-2,radius*.13,slate,'#686961'],[height-1,radius*.13,iron,'#969f9b'],[height,0,bronze]
       ],light?16:32);
+    }
+    if(record.id==='downtown_1893_mccormick_lake') {
+      // View 125, no. 10. Low monitor and two short stacks along the
+      // inner edge. Keep the positions relative to the skewed street.
+      const [sw,se,,nw]=pts;
+      const at=(u,v)=>sw.map((a,i)=>a+u*(se[i]-a)+v*(nw[i]-a));
+      const box=(l,r,s,n,h,color)=>{
+        const corners=[at(l,s),at(r,s),at(r,n),at(l,n)];
+        corners.forEach((a,i)=>{
+          const b=corners[(i+1)%4];
+          for(const [p,y] of [[a,height],[b,height],[b,h],[a,height],[b,h],[a,h]])vertex(p,y,color);
+        });
+        lid(corners,h,iron);
+      };
+      box(.27,.54,.62,.74,height+.88,'#829398');
+      top=height+1.48;
+      for(const v of [.17,.78])box(.06,.104,v,v+.024,top,colors.brick);
     }
     if(record.id==='downtown_1893_owings') {
       // The northwest turret at Adams and Dearborn follows the silhouette in view 23.
