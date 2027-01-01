@@ -94,7 +94,7 @@ try {
       variants[key] = { mat, river };
     }
     window.waterCanvas = renderer.domElement;
-    window.render = ({ key, view = 'low', t = 8, control = '', w = 1120 }) => {
+    window.render = ({ key, view = 'low', t = 8, control = '', w = 1120, dt = 0 }) => {
       const { mat, river } = variants[key];
       water.material = mat;
       const x = control === 'lake' ? 4400 : 60;
@@ -112,8 +112,8 @@ try {
       river.setClouds(control !== 'light');
       // Match terrain.update's slow drift. Wind waves run on the river clock.
       normalMap.offset.set((t * 0.011) % 1, (t * 0.0068) % 1);
+      river.update(dt);
       river.uniform.value = t;
-      river.update(0);
       const canvas = renderer.domElement;
       if (canvas.width !== w) renderer.setSize(w, (w * 5) / 8);
       renderer.render(scene, camera);
@@ -173,6 +173,38 @@ try {
   assert.deepEqual(errors, []);
   console.log('Glint turnover over 250 ms', turnover);
   assert.ok(turnover[1] > turnover[0] + 0.12, 'daylight highlight follows moving wave facets');
+  // T-4942. A fixed bright cloud in a frozen river. Compare the same
+  // view on both sides of the switch, including a reversal mid-fade.
+  const clouds = await page.evaluate(async () => {
+    const T = await import('three');
+    const u = (await import('/js/sky-clouds.js')).cloudSkyUniforms();
+    const tex = new T.DataTexture(new Uint8Array([230, 222, 220, 30]), 1, 1);
+    tex.needsUpdate = true;
+    u.uCloudA.value = tex;
+    u.uCloudOn.value = 1;
+    const take = (on, dt = 0) => window.render({ key: 'off', control: on ? '' : 'light', w: 480, dt });
+    const full = take(true), first = take(false);
+    take(false, .2);
+    const mid = take(false, .2), back = take(true);
+    take(true, .2);
+    const restored = take(true, .2);
+    for (let i = 0; i < 6; i++) take(false, .2);
+    const light = take(false);
+    u.uCloudOn.value = 0;
+    const clear = take(false);
+    u.uCloudA.value = null;
+    tex.dispose();
+    return { full, first, mid, back, restored, light, clear };
+  });
+  assert.equal(clouds.full.png === clouds.first.png, true, 'no jump out of Full');
+  assert.ok(clouds.full.png !== clouds.mid.png && clouds.mid.png !== clouds.light.png, 'intermediate reflection');
+  assert.equal(clouds.mid.png === clouds.back.png, true, 'reversal starts mid-fade');
+  assert.equal(clouds.full.png === clouds.restored.png, true, 'reversing restores Full');
+  assert.equal(clouds.light.png === clouds.clear.png, true, 'settled Light has no cloud contribution');
+  assert.deepEqual(clouds.full.cost, clouds.mid.cost);
+  if (out) for (const name of ['full', 'first', 'mid', 'light']) {
+    await writeFile(out + '/cloud-' + name + '.png', Buffer.from(clouds[name].png, 'base64'));
+  }
   if (out && process.env.RIVER_MOTION) {
     await mkdir(out + '/animation', { recursive: true });
     for (let i = 0; i < 144; i++) {
