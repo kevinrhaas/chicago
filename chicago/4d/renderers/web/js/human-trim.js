@@ -1991,7 +1991,9 @@ const VEST_FRONT = Object.freeze({
   brown: (h, t, neck) => 0.016 + 0.008 * Math.min(1, h / 0.25) + (neck - 0.024) * Math.max(0, t) + 0.020 * (1 - smooth01(h / 0.05)),
   open: (h, t, neck) => 0.112 + (neck - 0.112) * smooth01((t - 0.15) / 0.85) + 0.014 * (1 - smooth01(h / 0.06)),
 });
-export function cutWaistcoat(vest, shirt, braces = null) {
+export function cutWaistcoat(vest, shirt, braces = null) { const g = cutWaistcoatSteps(vest, shirt, braces); for (;;) { const n = g.next(); if (n.done) return n.value; } }
+/** The same a short step at a time (human-build-steps.js). Nothing of `vest` changes before the last. */
+export function* cutWaistcoatSteps(vest, shirt, braces = null) {
   const match = WORK_VEST.exec(vest.name);
   if (!match || !shirt || vest.geometry.userData.vestCut) return null;
   const J = bindJoints(shirt), C = VEST_CUT;
@@ -2000,7 +2002,9 @@ export function cutWaistcoat(vest, shirt, braces = null) {
   const lod = Number(match[3]), style = match[2], closed = style === '0', cell = C.cell[lod], strap = C.brace[lod];
   const span = (J.upperarm_l[0] - J.upperarm_r[0]) / 2, jy = (J.upperarm_l[1] + J.upperarm_r[1]) / 2, z0 = (J.upperarm_l[2] + J.upperarm_r[2]) / 2 - 0.016;
   const notch = jy - C.notch, throat = jy - C.throat, xNeck = C.neck * span;
-  const Ss = surfaceOf(shirt), Sv = surfaceOf(vest), Wb = braces ? weldMeshes([braces], 'surface') : null, overBraces = Wb ? triangleGrid(Wb.P, Wb.tris, 0.03) : null;
+  const Ss = surfaceOf(shirt); yield;
+  const Sv = surfaceOf(vest); yield;
+  const Wb = braces ? weldMeshes([braces], 'surface') : null, overBraces = Wb ? triangleGrid(Wb.P, Wb.tris, 0.03) : null;
   const HALF = Math.PI / 2, FAR = 0.38;
 
   // The old hem, by angle about the spine, faired.
@@ -2046,6 +2050,7 @@ export function cutWaistcoat(vest, shirt, braces = null) {
   for (const s of [-1, 1]) {
     const shoulder = [];
     for (let r = 0; r <= R; r++) {
+      if (r % 8 === 0) yield;
       // The row's ends: on the front edge, the neck or the middle of the back, and on the armhole.
       let xi, pi; const po = r <= Rf ? HALF * r / Rf : HALF + HALF * (r - Rf) / (Rn + Rb);
       if (r < Rf) { pi = po; xi = edgeX(notch); for (let k = 0; k < 4; k++) { const q = over(s * xi, pi); if (!q) return null; xi = edgeX(pointOf(q)[1]); } }
@@ -2066,6 +2071,7 @@ export function cutWaistcoat(vest, shirt, braces = null) {
     const oval = (t) => 0.5 - 0.5 * Math.cos(Math.PI * t);   // (even steps round the oval, where it turns down as where it is flat)
     const inner = (y) => { const x = edgeX(y); let th = last0; if (x <= 0) return 0; for (let k = 0; k < (last0 ? 1 : 4); k++) { const q = round(y, s * th); if (!q) return th; th = Math.atan2(x, pointOf(q)[2] - z0); } return (last0 = th); };
     for (let b = 0; b < B; b++) {
+      if (b % 8 === 0) yield;
       const row = [];
       for (let c = 0; c <= cols; c++) {
         const even = (c - n) / m, mid = even > 0 && even < 1, side = mid ? even + (oval(even) - even) * (b / B) ** 2 : even;
@@ -2093,6 +2099,7 @@ export function cutWaistcoat(vest, shirt, braces = null) {
 
   // How far over the shirt the new cloth lies: as the old did, carried on over the shoulder where
   // the old had none, over the braces, and down close to the linen at its cut edges.
+  yield;
   const V = rays.length, near = Array.from({ length: V }, () => new Set());
   for (const q of index) for (let k = 0; k < 4; k++) { near[q[k]].add(q[(k + 1) % 4]); near[q[(k + 1) % 4]].add(q[k]); }
   const P = new Float64Array(V * 3), nb = near.map((x) => [...x]), off = new Float64Array(V), held = new Uint8Array(V);
@@ -2108,6 +2115,7 @@ export function cutWaistcoat(vest, shirt, braces = null) {
     const o = Math.max(C.ease[0], off[i] * (1 - high) + Math.min(C.ease[1], off[i]) * high);
     P.set(pointOf(rays[i], Math.max(gapOf(i), edge[i] && y > throat ? Math.min(o, C.edge) : o)), i * 3);
   }
+  yield;
   // Faired: cloth spans the linen's gathers. The cut edges run along their own line only.
   const tris = [], flat = (a, b) => (P[a * 3] - P[b * 3]) ** 2 + (P[a * 3 + 1] - P[b * 3 + 1]) ** 2 + (P[a * 3 + 2] - P[b * 3 + 2]) ** 2;
   for (const [a, b, c, d] of index) if (flat(a, c) <= flat(b, d)) tris.push(a, b, c, a, c, d); else tris.push(a, b, d, b, c, d);
@@ -2166,8 +2174,8 @@ export function cutWaistcoat(vest, shirt, braces = null) {
     for (let i = 0; i < V; i++) if (lift[i] > 0) for (let k = 0; k < 3; k++) P[i * 3 + k] += N[i * 3 + k] * lift[i];
   };
   const passes = [14, 6, 3, 1][lod];
-  for (let k = 0; k < 3; k++) { fair(passes); fair(2 * passes, false); clear(k > 0); }
-  clear(true);
+  for (let k = 0; k < 3; k++) { yield; fair(passes); fair(2 * passes, false); yield; clear(k > 0); }
+  yield; clear(true); yield;
 
   // It moves as the shirt does over the shoulder and as the old waistcoat did below, evened.
   // (`shared`: from where to where the one passes into the other; human-drape.js bindLayers.)
@@ -2177,6 +2185,7 @@ export function cutWaistcoat(vest, shirt, braces = null) {
     for (const [S, w, map] of [[Ss, t, bones], [Sv, 1 - t, null]]) { if (!(w > 0)) continue; const I = [], Wt = []; S.skinAt(p, I, Wt); const sum = Wt.reduce((a, x) => a + x, 0) || 1; for (let k = 0; k < 4; k++) { if (!(Wt[k] > 0)) continue; const b = map ? map[I[k]] : I[k]; if (!(b >= 0 && b < size)) return null; if (!used.has(b)) used.set(b, used.size); row.set(b, (row.get(b) ?? 0) + w * Wt[k] / sum); } }
     rows.push(row);
   }
+  yield;
   const K = used.size, names = [...used.keys()]; let D = new Float64Array(V * K);
   rows.forEach((row, i) => { for (const [b, w] of row) D[i * K + used.get(b)] = w; });
   for (let it = 0; it < (overBraces ? 0 : [2, 1, 0, 0][lod]); it++) { const Q = new Float64Array(V * K); for (let i = 0; i < V; i++) for (let b = 0; b < K; b++) { let a = 0; for (const j of nb[i]) a += D[j * K + b]; Q[i * K + b] = 0.5 * (D[i * K + b] + a / nb[i].length); } D = Q; }
@@ -2186,6 +2195,7 @@ export function cutWaistcoat(vest, shirt, braces = null) {
   const along = line.flatMap((l, i) => (l.length === 2 && P[i * 3 + 1] > throat ? [i] : []));
   for (let it = 0; it < [6, 3, 0, 1][lod]; it++) { const Q = D.slice(); for (const i of along) for (let b = 0; b < K; b++) D[i * K + b] = 0.5 * Q[i * K + b] + 0.25 * (Q[line[i][0] * K + b] + Q[line[i][1] * K + b]); }
 
+  yield;
   // The cut edges turned in to the linen: the cloth has a thickness, and no light shows under it. (Not at level 3, seen from 25 m and more: the
   // turned strip is shorter there than the faces beside it, and came through them.)
   const N = graphNormals(P, tris, V), pos = Array.from(P), nrm = Array.from(N), from = Array.from({ length: V }, (_, i) => i), idx = [...tris];
@@ -2202,6 +2212,7 @@ export function cutWaistcoat(vest, shirt, braces = null) {
     for (const [i, o] of out) { const u = unit(o), n0 = pos.length / 3; turned.set(i, n0); for (const deep of [0, depth(i) * (closed ? smooth01((P[i * 3 + 1] - throat) / 0.05 + (Math.abs(P[i * 3]) > 0.06 ? 1 : 0)) : 1)]) { for (let k = 0; k < 3; k++) { pos.push(P[i * 3 + k] - N[i * 3 + k] * deep - (deep ? u[k] * 0.001 : 0)); nrm.push(N[i * 3 + k] + 0.4 * u[k]); } from.push(i); } }
     for (const [a, b] of edges) { const p = turned.get(a), q = turned.get(b); idx.push(q, p, p + 1, q, p + 1, q + 1); }
   }
+  yield;
   const geo = vest.geometry, total = from.length, si = geo.attributes.skinIndex, sw = geo.attributes.skinWeight, full = sw.normalized ? (sw.array.BYTES_PER_ELEMENT === 2 ? 65535 : 255) : 0;
   const SI = new (si.array.constructor)(total * 4), SW = new (full ? sw.array.constructor : Float32Array)(total * 4), pa = new Float32Array(total * 3), na = new Float32Array(total * 3), uv = new Float32Array(total * 2);
   const Binv = vest.bindMatrix.clone().invert(), nBack = new THREE.Matrix3().getNormalMatrix(Binv), v = new THREE.Vector3();
@@ -2345,7 +2356,7 @@ export function* refineTrimsSteps(root) {
       m.name === match[1] + '_shirt_0_lod' + match[3]);
     easeVestHem(vest, match[2] !== '0');
     yield;
-    const lod = Number(match[3]), cut = cutWaistcoat(vest, shirt, skinned.find((m) => m.name === match[1] + '_braces_lod' + match[3]));
+    const lod = Number(match[3]), cut = yield* cutWaistcoatSteps(vest, shirt, skinned.find((m) => m.name === match[1] + '_braces_lod' + match[3]));
     if (cut) (report.waistcoatCut ??= []).push({ mesh: vest.name, ...cut });
     // Cloth-covered buttons on the two closed fronts, from the waist to
     // just below the V. Count and spacing are reconstructed.
