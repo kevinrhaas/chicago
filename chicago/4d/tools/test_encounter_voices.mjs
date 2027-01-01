@@ -632,6 +632,7 @@ try {
     const morning = street.lines.find(l => l.voice === 'maid' && l.kind === 'greet' && l.text === 'Good morning.');
     const hello = await add(morning.text, 'street', morning.id);
     const afternoon = await add('Good afternoon.', 'tale', 'salutation');
+    const evening = await add('Good evening!', 'street', 'salutation-evening');
     let hour = 10;
     const untrusted = [
       ['Another performer.', speaker, { voice_id: 'other' }],
@@ -670,6 +671,11 @@ try {
     await play({ ...reply('There you are again!'), intent: 'greet', state: { visits: 2 } });
     assert.equal(media.src, afternoon);
     assert.equal(captions.at(-1), 'Good afternoon.');
+    media.end();
+    hour = 20;
+    await play({ ...reply('Good evening. I’m ' + who.name + '.'), intent: 'greet', state: { visits: 1 } });
+    assert.equal(media.src, evening);
+    assert.equal(captions.at(-1), 'Good evening!');
     media.end();
     hour = 10;
     await play(reply('No such recording.'), 'pack');

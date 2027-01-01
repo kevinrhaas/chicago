@@ -612,17 +612,19 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
     if (exact.length && exact.every(Boolean)) return { clips: exact, words };
     // Only a generic hello may be replaced by a greeting from the
     // actor's script. Its caption changes with playback. Never rewrite a
-    // quest cue, an introduction by name or a historical answer.
+    // quest cue or a historical answer. The header still identifies the speaker.
     if (r.options.opening && words.length === 1 && who) {
       for (const line of linesFor(roster, who, 'greet', { hour: hour(), season: season() })) {
         const clip = take(shas.get(line.id));
         if (clip) return { clips: [clip], words: [line.text] };
       }
-      // A few roles have only a time-specific salutation in a tale.
-      // Reuse that person's exact take when they meet the visitor again.
+      // Some shared roles have no scheduled street lines in this scene.
+      // Look only for neutral salutations from this exact performer.
       const period = timeOf(hour());
-      if (period) {
-        const hello = 'Good ' + period + '.';
+      const greetings = period ? ['Good ' + period + '.', 'Good ' + period + '!', 'Good ' + period + ' to you.'] : [];
+      greetings.push('How do you do?');
+      if (period === 'evening') greetings.push('Good evening, dear.');
+      for (const hello of greetings) {
         const clip = take(await textKey(hello, subtle));
         if (clip) return { clips: [clip], words: [hello] };
       }

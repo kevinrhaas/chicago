@@ -165,8 +165,7 @@ export function turnPlayer(actor, speech, who, reducedMotion, visitor, meter, di
           if (!current()) return;
         }
         const opening = turn.intent === 'greet' && turn.state?.visits > 0 && !turn.state.clue && !turn.state.collected
-          && !who.fire && !turn.young && !who.errand?.complete && !who.errand?.witness
-          && !turn.text.includes('I’m ' + who.name);
+          && !who.fire && !turn.young && !who.errand?.complete && !who.errand?.witness;
         const accepted = await speech.speak(who.personId, turn.lines, {
           visit, opening,
           onAlternative(source) { if (current()) display.alternative?.(source); },
