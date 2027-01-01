@@ -8270,7 +8270,15 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_lake_timber.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_land_drive_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_landing_timber.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -9079,6 +9087,10 @@
       "wrote_ignored": []
     },
     "tools/test_riding.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_river_timber.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

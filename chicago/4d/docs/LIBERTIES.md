@@ -55271,3 +55271,12 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **How to resolve:** Compare room photographs, surviving fittings, samples and specifications with the finishes shown at walking distance in daylight and under the lamps.
 **Ticket:** T-4895.
 **Recorded:** 2027-01-01.
+
+### L-waterfront-timbers-4915 — Boards at the river and lake landings
+
+**Decision:** Close the ends and undersides of the first fort's wharf boards. Show separate boards and water stains on the South Water docks. Fit the Illinois Central timbers across the lakefront bends and set the supports beneath the cap. Draw the joints on the fair landings in the walking surface.
+**Evidence:** The fort wharf follows L-first-fort-water-2508. The river landings keep the warehouse and bank outlines in the wharf records. The lakefront uses the existing crib and track plans. The two fairs use their boat routes and landing dimensions.
+**What is reconstructed:** The grain, changes in colour, damp marks and cuts where boards meet are visual estimates. The angle of a timber joint follows the bend in the recorded edge.
+**How to resolve:** Compare period photographs taken along each edge with the board ends, joints and marks left by the water.
+**Ticket:** T-4915, T-4916, T-4917.
+**Recorded:** 2027-01-01.

@@ -321,6 +321,19 @@ export function lagoonBoats(ground,confidence,detail,flags) {
     box(stem(1.075)-.114,1.075,z,.223,.035,.052,silver);
     return {z,length:10.6,width:1.46,height:.4,canopy:0};
   }
+  // T-4917. Fit the boards and their darker joints edge to edge on the
+  // walking surface. The light gangways spend only one quad per board.
+  function planks(start,end,count,gap,seed,strip){
+    const tones=[0xb78859,0xd0aa7b,0xaa7e52,0xc59b6c,0xb68c5e,0xa97d54,oak];
+    let edge=start;
+    for(let i=0;i<count;i++){
+      const cut=start+(end-start)*(i+1)/count;
+      const stop=i===count-1?end:cut-gap/2;
+      strip(edge,stop,tones[(seed+5*i+Math.floor(i/3))%tones.length]);
+      if(gap && i<count-1)strip(stop,cut+gap/2,0x674832);
+      edge=cut+gap/2;
+    }
+  }
   function access(id,e,n,a,x0=0,start=-8,end=6.4,low=.58,sign=1){
     const co=Math.cos(a), si=Math.sin(a);
     const point=(x,z)=>[e-sign*x*co+z*si,n+sign*x*si+z*co];
@@ -333,19 +346,12 @@ export function lagoonBoats(ground,confidence,detail,flags) {
     const top=id==='lagoon_gate' ? .77 : Math.max(...sides.map(s=>ground(...point(x0+s*1.25,start))))-level+.105;
     const grade=z=>top+(low-top)*(z-start)/(end-start);
     floor(ring(x0-1.25,x0+1.25,start,end),top,(x,y)=>level+grade((x-e)*si+(y-n)*co));
-    const boards=full?60:24;
-    for(let j=0;j<boards;j++){
-      const b=start+j*(end-start)/boards, d=b+(end-start)/boards;
-      face([x0-1.25,grade(b),b],[x0-1.25,grade(d),d],[x0+1.25,grade(d),d],[x0+1.25,grade(b),b],j%3?oak:0xb28655);
-    }
-    // The ramps previously had only a single sheet between the rails.
-    // End beams and seams trace the grade without raising the tread.
-    for(const z of [start,end])box(x0,grade(z)-.11,z,2.45,.21,.14,wood);
-    if(full)for(let i=1;i<boards;i++){
-      const z=start+i*(end-start)/boards;
-      const seam=(x,t)=>[x0+x,grade(t)+.003,t];
-      face(seam(-1.17,z-.006),seam(-1.17,z+.006),seam(1.17,z+.006),seam(1.17,z-.006),wood);
-    }
+    const tread=(x,z)=>[x0+x,grade(z),z];
+    planks(start,end,full?60:24,full?.012:0,Math.abs(Math.round(e)),(b,d,c)=>{
+      face(tread(-1.25,b),tread(-1.25,d),tread(1.25,d),tread(1.25,b),c);
+    });
+    // Keep the whole end beam under the tread on steep approaches.
+    for(const z of [start,end])box(x0,Math.min(grade(z-.07),grade(z+.07))-.11,z,2.45,.21,.14,wood);
     for(const s of sides){
       const x=x0+s*1.2;
       guard(x-.06,x+.06,start,end,top+1);
@@ -507,7 +513,8 @@ export function lagoonBoats(ground,confidence,detail,flags) {
       // Coil and cleat stay on the float when a shuttle leaves.
       box(4.6*s,.72,10.19,.24,.17,.114,brass);
       spar([5*s,.91,10.1],[4.6*s,.79,10.19],.042,iron);
-      box(s*7.03,.68,8.4,.12,.2,3.96,cream);
+      // Bed the toe board into the float while keeping its top at .78.
+      box(s*7.03,.67,8.4,.12,.22,3.96,cream);
       guard(s*7.03-.09,s*7.03+.09,6.4,10.4);
       box(7*s,1.39,8.4,.082,.086,3.48,cream);
       box(4.12*s,1.39,6.73,5.7,.086,.082,cream);
@@ -526,14 +533,17 @@ export function lagoonBoats(ground,confidence,detail,flags) {
     box(-3,1.26,7.14,2.21,.09,.8,cream);
     box(-3,1.12,7.53,.29,.09,.07,brass);
     guard(-4.08,-1.92,6.75,7.55);
-    const count=full?48:24;
-    // Continuous edge and dark reveals. Drawing just the top of each
-    // board avoids hidden faces inside the float and pays for the signs.
-    box(0,.22,8.4,14.4,.712,4,wood);
-    for(let j=0;j<count;j++){
-      const x=-7.2+j*14.4/count+.004, b=x+14.4/count-.008;
-      face([x,.58,6.4],[x,.58,10.4],[b,.58,10.4],[b,.58,6.4],j%4?oak:0xb08457);
+    // The boards form the lid. A second surface just below them used
+    // to break through at a distance. Return the four sides to the lid.
+    const base=[[-7.2,-.136,10.4],[7.2,-.136,10.4],[7.2,-.136,6.4],[-7.2,-.136,6.4]];
+    face(...base.slice().reverse(),wood);
+    for(const [j,p] of base.entries()){
+      const q=base[(j+1)%4];
+      face(p,q,[q[0],.58,q[2]],[p[0],.58,p[2]],wood);
     }
+    planks(-7.2,7.2,full?48:24,.008,i,(x,b,c)=>{
+      face([x,.58,6.4],[x,.58,10.4],[b,.58,10.4],[b,.58,6.4],c);
+    });
     floor(ring(-7.2,7.2,6.4,10.4),.58);
     // The upper boarding point remains part of the float while a
     // shuttle is away. A short distance above the boards, the brow
