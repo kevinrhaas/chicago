@@ -522,17 +522,17 @@ vec3 cwDarkRoom(vec2 l, float s2) {
   // the room behind: dark, warmer toward the floor
   return mix(vec3(0.012, 0.012, 0.013), vec3(0.03, 0.02, 0.013), l.y) * (0.7 + 0.6 * s2);
 }
-/** T-4077: and over the room behind it (fake-rooms-1871.js), the pane's dressing as before; keep is
- *  how much of the room still shows through the dressing (its lamplight shows through as much). */
+/** T-4077: and over the room behind it (fake-rooms-1871.js), the pane's dressing as before.
+ *  T-4855: clear glass passes the light of the room. Goods catch a little of it on their faces. */
 ${SW_FRAG}
-vec3 cwPaneContent(vec2 l, float s1, float s2, float shop, float grain, vec3 room, out float keep) {
-  vec3 c = room;
-  keep = 1.0;
+vec3 cwPaneContent(vec2 l, float s1, float s2, float shop, float grain, vec3 room, float lamp, inout vec3 night) {
+  vec3 c = room, spill = vec3(0.0);
+  float keep = 1.0;
   // T-4180: a shop window is dressed for its trade (shop-windows-1871.js): its show rides s1's bins
   // (a detail front's green from its trade, a stand-in's from its seed); show 0, an office's, keeps a blind
   float swKind = floor(clamp(s1, 0.0, 0.999) * ${SHOW_BINS}.0);
   if (shop > 0.5 && swKind > 0.5) {
-    c = swShow(l, swKind > 9.5 ? 1.0 : swKind, s2, grain, room, keep);
+    c = swShow(l, swKind > 9.5 ? 1.0 : swKind, s2, grain, room, lamp, keep, spill);
   } else if (s1 < 0.72) {
     // a holland blind let part way down, its lath and pull at the foot
     float down = 0.18 + 0.62 * s2;
@@ -551,6 +551,7 @@ vec3 cwPaneContent(vec2 l, float s1, float s2, float shop, float grain, vec3 roo
     c = mix(vec3(0.34, 0.33, 0.3) * lace, room, side);
     keep = side + (1.0 - side) * 0.25;
   }
+  night = night * keep + spill;
   return c;
 }
 `;
@@ -762,6 +763,7 @@ function fragmentBody(atlas, front, family, bump) {
             float cwS1 = cwShop > 0.5 ? fract(cwSeed * 3.71) * 0.72 : 0.4 + 0.6 * fract(cwSeed * 3.71);
             float cwS2 = fract(cwSeed * 11.3);
             vec3 cwRoom = cwDarkRoom(cwPaneL, cwS2), frNight = vec3(0.0);
+            float frLit = 0.0;
             if (uFrOn > 0.5) {
               float frWid;
               float frK = frNearKind(frWid);
@@ -775,15 +777,15 @@ function fragmentBody(atlas, front, family, bump) {
               float frLamp;
               vec3 frIn = frRoom(cwAl, frM, cwN, vCwP, vec4((frW - abs(frM.x)) * 0.5, 0.0, frW, abs(frM.y)), frK, step(0.5, fract(frWs * 7.7)), frLamp);
               cwRoom = frIn * uFrDay;
-              frNight = frIn * frLamp * uFrLamp * (uFrGlow * step(frWs, uFrShare));
+              frLit = uFrGlow * step(frWs, uFrShare);
+              frNight = frIn * frLamp * uFrLamp * frLit;
               cwS1 = cwShop > 0.5 ? cwS1 : 0.4 + 0.6 * fract(frWs * 5.3);
               cwS2 = fract(frWs * 13.7);
             }
-            float frKeep;
-            vec3 cwIn = cwPaneContent(cwPaneL, cwS1, cwS2, cwShop, cwF.g, cwRoom, frKeep);
+            vec3 cwIn = cwPaneContent(cwPaneL, cwS1, cwS2, cwShop, cwF.g, cwRoom, frLit, frNight);
             cwT = mix(cwT, cwIn * cwTint * 2.0, cwGlass);
             cwC = mix(cwC, cwIn * cwTint * 2.0, cwGlass);
-            frEmit += frNight * frKeep * cwGlass;
+            frEmit += frNight * cwGlass;
           } else if (uFrOn > 0.5 && vCwId.y > 4.5 && cwGlass > 0.0) {
             // a far form's pane: a lamplit room's mean glow at night, window by window
             frEmit += uFrLamp * (${FAR_GLOW.toFixed(3)} * cwGlass * uFrGlow * step(frHash(vec3(floor(vMapUv * 96.0), cwSeed)), uFrShare));
@@ -841,6 +843,7 @@ function partsBody() {
       s1 = floor(s1 * 2046.0 + 0.5) / 2046.0; s2 = floor(s2 * 2046.0 + 0.5) / 2046.0;
       float cwShopP = step(cwCell.x, 0.5);
       vec3 cwRoom = cwDarkRoom(cwL, s2), frNight = vec3(0.0);
+      float frLit = 0.0;
       if (uFrOn > 0.5) {
         // T-4077: the blue carries the room kind its form's table puts behind the pane (city-fronts.js
         // paneBlue), the blind's seed comes from the green's
@@ -857,11 +860,20 @@ function partsBody() {
         float frLamp;
         vec3 frIn = frRoom(cwL, frM, cwN, vCwP, frBox, frK, step(0.5, fract(frWs * 7.7)), frLamp);
         cwRoom = frIn * uFrDay;
-        frNight = frIn * frLamp * uFrLamp * (uFrGlow * step(frWs, uFrShare));
+        frLit = uFrGlow * step(frWs, uFrShare);
+        frNight = frIn * frLamp * uFrLamp * frLit;
       }
-      float frKeep;
-      vec3 c = cwPaneContent(cwL, s1, s2, cwShopP, cwF.g, cwRoom, frKeep);
-      frEmit += frNight * frKeep * cwPane * cwChar;
+      vec3 c = cwPaneContent(cwL, s1, s2, cwShopP, cwF.g, cwRoom, frLit, frNight);
+      // T-4855. The diagonal reflections painted on fronts_parts are bright
+      // enough to trip the dark-pane test. Backlit they became black stripes.
+      // Recover transmission inside the two lights, clear of rails and stile.
+      float transmission = cwPane;
+      if (frLit > 0.0 && cwShopP > 0.5) {
+        vec2 inset = abs(vec2(fract(cwL.x * 2.0), cwL.y) - vec2(0.5, 0.47));
+        float clear = (1.0 - smoothstep(0.46, 0.49, inset.x)) * (1.0 - smoothstep(0.284, 0.30, inset.y));
+        transmission = max(cwPane, clear * (1.0 - smoothstep(0.13, 0.2, cwLum)));
+      }
+      frEmit += frNight * transmission * cwChar;
       // T-4180: the reveal round a pane, and a shop door's recess, deeper still
       float cwEdge = min(min(cwL.x, 1.0 - cwL.x), min(cwL.y, 1.0 - cwL.y));
       cwAo = mix(1.0, mix(${CW_AO.reveal.toFixed(2)}, 1.0, smoothstep(0.0, 0.14, cwEdge)), cwPane) * (cwCell.x > 0.5 && cwCell.x < 1.5 ? ${CW_AO.door.toFixed(2)} : 1.0);
