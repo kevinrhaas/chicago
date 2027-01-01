@@ -78,6 +78,10 @@ export const treadGlsl = (finish, light, en = 'vFairEN', px = 'fairEnPx') => {
       // (L-1893-paving-tread-4621). Rubbed dark in the middle, loose pale
       // fines at the leading edge. Keep them quiet on the sanded asphalt.
       float fairStepPx = max(${px}.x, ${px}.y);
+      // The Unreal slice shares this body. Use the same 1.5-stone
+      // visibility limit in both shaders, including on the light path.
+      float fairFade = ${(stone * 1.5).toFixed(4)};
+      vec2 fairChipSlope = vec2(0.0);
       float fairWear = fairBusy * (0.34 + 0.66 * fairTrod) * (1.0 - smoothstep(0.018, 0.065, fairStepPx));
       float fairScuff = 0.0;
       if (fairWear > 0.0) {
@@ -93,12 +97,14 @@ export const treadGlsl = (finish, light, en = 'vFairEN', px = 'fairEnPx') => {
         float toe = length(vec2(1.52 * (sole.x - 0.37), sole.y));
         float heel = length(vec2(3.1 * (sole.x + 0.61), 1.28 * sole.y));
         float d = mix(length(sole), min(toe, heel), smoothstep(0.17, 0.77, slide.x));
-        float amount = fairWear * smoothstep(0.12, 0.84, slide.x) * ${finish === 'asphalt' ? '0.44' : '1.0'};
+        // Sanded asphalt has 8 mm grains. The loose surfaces start at 12 mm.
+        float scuffGain = mix(0.44, 1.0, smoothstep(0.012, 0.018, fairFade));
+        float amount = fairWear * smoothstep(0.12, 0.84, slide.x) * scuffGain;
         fairScuff = amount * (1.0 - smoothstep(0.46, 1.12, d)) * (0.68 + 0.32 * smoothstep(-.7, .1, sole.x));
         float rim = amount * (1.0 - smoothstep(0.02, 0.30, abs(d - 0.93))) * smoothstep(0.0, 0.66, sole.x);
         diffuseColor.rgb *= 1.0 - fairScuff * vec3(.33, .37, .41) + .23 * rim;
       }
-      ${light ? '' : `float fairStep = fairStepPx / ${stone.toFixed(4)};
+      ${light ? '' : `float fairStep = 1.5 * fairStepPx / fairFade;
       float fairStoneNear = 1.0 - smoothstep(0.45, 1.5, fairStep);
       if (fairStoneNear > 0.0) {
         vec2 fairCell = ${en} / ${stone.toFixed(4)};
@@ -126,7 +132,6 @@ export const treadGlsl = (finish, light, en = 'vFairEN', px = 'fairEnPx') => {
 };
 export const treadLibrary = `
 float fairTrod = 0.0;
-vec2 fairChipSlope = vec2(0.0);
 vec2 fairHash2(vec2 p) {
   vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
   q += dot(q, q.yzx + 33.33);
