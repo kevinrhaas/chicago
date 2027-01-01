@@ -3875,7 +3875,7 @@ export class HumanActor {
       let t = T ? T.now() : 0;
       const P = this.poseArgs ??= { gait: { state: '', root: null, moved: 0, turned: 0, carried: null, posed: false },
         life: { state: '', root: null, viewer: null, gait: null, posture: null, naturalStanding: false, busy: false, basket: false },
-        face: { near: false, distance: 0, mouth: null },
+        face: { near: false, distance: 0, mouth: null, reply: null },
         hands: { state: '', root: null, viewer: null, gait: null, sink: 0, posed: 0, plant: null, task: null, cloth: null, grasp: false, lap: 0 },
         skirt: { state: '', root: null, gait: null, seat: null, windX: 0, windZ: 0 } };
       // T-3553: the bones as the body was made, before anything poses it (mendBones).
@@ -3933,7 +3933,8 @@ export class HumanActor {
       // T-4292: a voice (street talk, a host, a jaunt's speaker) ranks this face's sharp page ahead of
       // nearer silent ones (photo-face-pages.js); human-skin.js reads the mark as the head is drawn.
       b.scene.userData.chiSpeaking = this.distance < EXPRESSION_M && (f.mouth?.state?.().said ?? null) !== null;
-      this.emotion.apply(clipDt, f); f.mouth = null;
+      f.reply = reply;
+      this.emotion.apply(clipDt, f); f.mouth = f.reply = null;
       if (T) t = T.lap('expression', t);
       if (this.actions?.bound && !b.oneShot) {
         // T-3553: kneeling or seated, the hands reach from where the body is, and leave their standing poses.

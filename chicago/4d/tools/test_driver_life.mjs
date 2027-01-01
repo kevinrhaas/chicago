@@ -65,6 +65,33 @@ async function rig(lod, asset = 'anonymous_working_driver_1904', libraryClip = n
 const world = (o) => o.getWorldPosition(new THREE.Vector3());
 const facing = (head) => new THREE.Vector3(0, 0, 1).applyQuaternion(head.getWorldQuaternion(new THREE.Quaternion()));
 
+// T-4864: changing speed must not replay elapsed breaths at the new rate.
+// The clavicle's local roll isolates breathing from the sway of the box.
+{
+  const r = await rig(0);
+  const life = createDriverLife({ root: r.root, scene: r.scene, id: 'pa1904_otis_f_r_c1900_hans_johnson' });
+  const shoulder = r.bone('clavicle_l'), previous = new THREE.Quaternion();
+  const dt = 1 / 30;
+  let dist = 0, peak = 0, travel = 0;
+  for (let i = 0; i <= 240; i++) {
+    const moving = i > 30 && i <= 150;
+    if (moving) dist += 1.8 * dt;
+    r.mixer.update(dt);
+    life.apply(dt, { distance_m: dist, moving });
+    const pose = shoulder.quaternion.clone().normalize();
+    if (i) {
+      const delta = previous.angleTo(pose) * 180 / Math.PI;
+      peak = Math.max(peak, delta);
+      travel += delta;
+    }
+    previous.copy(pose);
+  }
+  // 0.7 degrees amplitude, shortest period 3.76 s: at most 0.039 degrees per frame.
+  assert(peak < 0.04, `start and stop without a shoulder jerk (${peak.toFixed(4)} deg/frame)`);
+  assert(travel > 4, 'the shoulder still rises and falls through the drive');
+  console.log(`Driver breathing through a start and stop: peak ${peak.toFixed(4)} deg/frame, ${travel.toFixed(2)} deg travel: PASS`);
+}
+
 for (const [asset, lod] of [['anonymous_working_driver_1904', 0], ['anonymous_working_driver_1904', 3], ['bardwell_otis_1835', 0]]) {
   const r = await rig(lod, asset);
   const head = r.bone('head'), hands = ['hand_l', 'hand_r'].map(r.bone);

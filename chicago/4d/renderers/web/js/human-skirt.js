@@ -157,6 +157,9 @@ const OPEN_TURN_MAX = 4;      // T-4310: the most the waist bone's aim may outru
 // (the lap) over this long, not in one frame (the hem jumped 20 to 35 cm in a frame at the switch).
 export const BLEND_S = 0.4;
 export const PENDULUM = Object.freeze({ omega: 4.2, zeta: 0.35, length: 0.7, maxDeg: 5, maxAccel: 6 });
+// T-4862: a sudden halt can give the cloth up to one 30 Hz frame of
+// braking at maxAccel. Deliver the same impulse over several shorter frames.
+const STOP_IMPULSE = PENDULUM.maxAccel / 30;
 export const SEATED_DEG = 70;  // a thigh raised past this: sitting, the asset's own weights
 const STAND_DEG = 55;          // and back below this
 // T-3553 round 10 (the people review of 27 December, six roles sat on boxes: John Glessner's frock
@@ -1136,6 +1139,7 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
   const X = new Float64Array(N_PANELS * 4), V = new Float64Array(N_PANELS * 4);
   const pend = { f: 0, l: 0, vf: 0, vl: 0 }, pace = { x: new Float64Array(1), v: new Float64Array(1) };
   const prev = { forward: new THREE.Vector3(), p: new THREE.Vector3(), v: new THREE.Vector3(), dt: 0, has: 0 };
+  const brake = new THREE.Vector3(); // remaining stop impulse, in world m/s
   let turn = 0;
   let mode = 'bell', seated = false;
   let seatKind = 'asset', reach = SEAT_REACH.bench; // T-3553 round 10: what sitting goes over to (the lap, or the seat's drape)
@@ -1289,13 +1293,31 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
         // T-4367. Each velocity belongs to the middle of its interval.
         // Dividing by the latest frame alone exaggerates the tug on the
         // cloth on the short frame after a long one.
-        acc.subVectors(vel, prev.v).divideScalar((prev.dt + dt) * 0.5);
-        const m = acc.length(); if (m > PENDULUM.maxAccel) acc.multiplyScalar(PENDULUM.maxAccel / m);
+        acc.subVectors(vel, prev.v);
+        const span = (prev.dt + dt) * 0.5;
+        // A sudden halt can exceed the acceleration limit. Spread that
+        // impulse over real frame time, including the last fraction, while
+        // keeping both measured velocities intact for ordinary motion.
+        const clipped = acc.lengthSq() > (PENDULUM.maxAccel * span) ** 2;
+        const speedSq = vel.lengthSq();
+        const stopping = speedSq < prev.v.lengthSq() && (speedSq === 0 || clipped);
+        if (speedSq < STOP_IMPULSE ** 2 && (stopping || brake.lengthSq() > 0)) {
+          brake.add(acc).clampLength(0, STOP_IMPULSE);
+          acc.copy(brake).divideScalar(dt);
+          if (acc.lengthSq() > PENDULUM.maxAccel ** 2) {
+            acc.setLength(PENDULUM.maxAccel);
+            brake.addScaledVector(acc, -dt);
+          } else brake.set(0, 0, 0);
+        } else {
+          brake.set(0, 0, 0);
+          acc.divideScalar(span);
+          const m = acc.length(); if (m > PENDULUM.maxAccel) acc.multiplyScalar(PENDULUM.maxAccel / m);
+        }
         tmp2.copy(acc).applyQuaternion(qW).applyQuaternion(qHangInv);
         af = tmp2.dot(b.Fw); al = tmp2.dot(b.Lf);
       }
       prev.v.copy(vel); prev.dt = dt; prev.has = 2;
-    } else prev.has = 1;
+    } else { prev.has = 1; brake.set(0, 0, 0); }
     prev.forward.copy(vC); prev.p.copy(pw);
     const { omega, zeta, length } = PENDULUM, max = b.swingMax;
     const steps = Math.max(1, Math.ceil(dt * 120)), h = dt / steps;

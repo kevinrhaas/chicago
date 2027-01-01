@@ -360,11 +360,15 @@ const fragmentColour = glsl`
         // cracking, gone in the distance before they could shimmer.
         float s33Px = max(length(fwidth(s33W)), 1e-4);
         if (abs(s33Layer - ${CONCRETE}.) < .5) {
+          // T-4851. The walks already carry their own bond, including
+          // their change of tone at the same joints (fair-walks.js).
+          #ifndef FAIR_TOOLED_CEMENT
           vec2 s33Flag = vec2(s33W.x * .5, -s33W.y * .25);
           vec2 s33Edge = (.5 - abs(fract(s33Flag) - .5)) * vec2(2., 4.);
           vec2 s33Cut = 1. - smoothstep(vec2(.006), vec2(.006 + s33Px), s33Edge);
           s33Tone *= (1. + .07 * (s33Hash(floor(s33Flag) + 41.) - .5))
             * (1. - S33_CRACK * max(s33Cut.x, s33Cut.y) * min(1., .022 / s33Px));
+          #endif
         }
         #ifndef S33_LIGHT
         else {

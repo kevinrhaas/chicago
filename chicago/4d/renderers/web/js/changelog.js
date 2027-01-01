@@ -1,4 +1,46 @@
 export const CHANGELOG = [ // newest first
+  { v: 4453, ts: '2027-01-01T02:45:24.766Z', date: 'Dec 31, 2026, 8:45 PM CT', title: 'Steadier steps, swaying skirts and a calmer carriage ride', kind: 'improvement',
+    items: [
+      'A skirt swings forward as its wearer stops, even on a fast display.',
+      'Walkers shorten their steps when they slow down for a companion.',
+      'A carriage driver breathes steadily as the horses start and stop.',
+    ] },
+  { v: 4452, ts: '2027-01-01T02:30:07.955Z', date: 'Dec 31, 2026, 8:30 PM CT', title: 'Smoother steps, complete blinks and swishing tails', kind: 'improvement',
+    items: [
+      'When walkers pause and set off again, their arms ease back into the rhythm of their stride.',
+      'Eyelids meet during a blink even when a few frames arrive late.',
+      'Mounted horses sway their tails as they walk and occasionally flick them at rest.',
+    ] },
+  { v: 4451, ts: '2027-01-01T02:30:07.955Z', date: 'Dec 31, 2026, 8:30 PM CT', title: 'Wagon ruts, worn paving and fairground walks', kind: 'improvement',
+    items: [
+      'Follow cart tracks south of Fort Dearborn and wheel cuts along South Water Street.',
+      'Look for chipped pine blocks in 1871 and the change from polished asphalt to dusty stone at 20th Street in 1904.',
+      'Scuffs break up the 1893 Midway. The 1933 walks now have a single set of rounded joints.',
+    ] },
+  { v: 4450, ts: '2027-01-01T01:43:57.884Z', date: 'Dec 31, 2026, 7:43 PM CT', title: 'Finer table settings in the 1871 hotels', kind: 'polish',
+    items: [
+      'Stemmed serving bowls have blue rims, rounded wells and separate shadows on the linen.',
+      'The Tremont serves six oysters on ridged half shells around a cut lemon.',
+      'Sunlit hotel dining rooms keep more of the grain in the parquet and the pattern on the china.',
+    ] },
+  { v: 4449, ts: '2027-01-01T01:31:44.468Z', date: 'Dec 31, 2026, 7:31 PM CT', title: 'Follow a clue from one speaker to another', kind: 'feature',
+    items: [
+      'Choose a nearby witness, show the object and bring their answer back. The Pack remembers whom you met.',
+      'Ask someone to repeat a clue, continue a story or explain what they meant.',
+      'Watch faces and gestures settle between phrases. A marker identifies the speaker in a crowd.',
+    ] },
+  { v: 4448, ts: '2027-01-01T01:19:34.077Z', date: 'Dec 31, 2026, 7:19 PM CT', title: 'A smoother crossing and surer footing on Prairie Avenue', kind: 'improvement',
+    items: [
+      'People slow down sooner when a passing horsecar would cut across their path.',
+      'A thin reflection follows the curve of the lower eyelid as the light changes.',
+      'On Prairie Avenue in 1904, a saddle horse’s hooves now meet the road.',
+    ] },
+  { v: 4447, ts: '2026-12-31T23:52:38.360Z', date: 'Dec 31, 2026, 5:52 PM CT', title: 'Stop and talk to people in the street', kind: 'feature',
+    items: [
+      'Choose Talk in Nearby to ask about a life, a trade or the way to your next stop.',
+      'Watch for a gesture or a change of voice as someone whispers or calls out.',
+      'Take a marked object, ask someone else about it and bring word back.',
+    ] },
   { v: 4446, ts: '2026-12-31T22:35:07.887Z', date: 'Dec 31, 2026, 4:35 PM CT', title: 'Water in motion', kind: 'improvement',
     items: [
       'Canoe paddles leave ripples on the early river. In 1871, a tug’s reflection breaks up along its bow.',

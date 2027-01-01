@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { registerHooks } from 'node:module';
+import { createEncounterCamera } from '../renderers/web/js/encounter-camera.js';
 import { OFFER_MARKS, offerProp } from '../renderers/web/js/human-offer.js';
 import { geometryOnly, gltfLoader } from './horse_walk_v2.mjs';
 import { beginPerformance, canPerform, performanceScore, GESTURES, DELIVERIES } from '../renderers/web/js/human-performance.js';
@@ -36,6 +37,46 @@ for (const who of [null, { disposed: true }, { indoors: true }, { jauntHost: tru
   idle.listen(); idle.speak({ text }); idle.sync({ time: .35 }); idle.end();
   assert(!idle.active);
 }
+
+// Switch speakers without first returning to the walk. Read the projected
+// head marker and eyes, since camera.zoom alone can hide a stale matrix.
+{
+  const screen = { innerWidth: 1280, innerHeight: 800 };
+  const camera = new THREE.PerspectiveCamera(55, 1.6, .05, 300);
+  const lens = createEncounterCamera(camera, screen);
+  const frame = (metres, reduced = false) => {
+    camera.position.set(0, 1.63, metres);
+    camera.lookAt(0, 1.42, 0);
+    camera.updateMatrixWorld();
+    for (let i = 0; i < (reduced ? 1 : 16); i++) lens.update(1 / 30, metres, reduced);
+    const y = height => (1 - new V(0, height, 0).project(camera).y) * screen.innerHeight / 2;
+    const marker = y(1.56 + .39), eyes = y(1.63);
+    assert(marker > 30 && marker < eyes);
+    assert(eyes < screen.innerHeight * .38, 'eyes stay clear of a bottom sheet');
+    const expected = camera.zoom / Math.tan(camera.fov * Math.PI / 360);
+    assert(Math.abs(camera.projectionMatrix.elements[5] - expected) < 1e-8);
+  };
+  frame(6);
+  assert(camera.zoom > 3.9);
+  frame(1.6);
+  assert(camera.zoom < 1.1);
+  frame(3);
+  for (let i = 0; i < 16; i++) lens.update(1 / 30, null, false);
+  assert(!lens.active && !camera.view.enabled && camera.zoom === 1);
+  screen.innerWidth = 390; screen.innerHeight = 780;
+  camera.fov = 94; camera.aspect = .5;
+  camera.updateProjectionMatrix();
+  const walk = camera.projectionMatrix.clone();
+  frame(2.8, true);
+  assert(camera.zoom === 1 && camera.view.offsetY > 0);
+  frame(6, true);
+  lens.update(0, null, true);
+  assert(!lens.active && !camera.view.enabled && walk.equals(camera.projectionMatrix));
+  frame(2.8);
+  lens.update(0, 2.8, false, true);
+  assert(!lens.active && !camera.view.enabled && walk.equals(camera.projectionMatrix));
+}
+console.log('Speaker changes, reduced motion and normal camera recovery: PASS');
 
 async function rig(asset, scene, { tier = 'full', lod = 0 } = {}) {
   const instance = { id: 'testing', scene, appearance: { asset_id: asset }, lod: { policy: 'fixed', fixed: 0 },
@@ -218,7 +259,7 @@ for (const mode of ['reduced', 'fixed', 'work', 'seat', 'grip']) {
   p.speak({ text, intent: 'collect', gesture: 'offer', state: { mark: 'wood' }, duration: 4 });
   for (let i = 0; i < 36; i++) tick();
   assert(p.pose.speaking && !p.pose.hand && !actor.root.getObjectByName('offered-wood'), mode);
-  if (mode === 'reduced') assert(!p.pose.lean && !p.pose.turn && !p.pose.tilt);
+  if (mode === 'reduced') assert(!p.pose.lean && !p.pose.turn && !p.pose.tilt && !p.pose.brow && !p.pose.expressive);
   actor.dispose();
 }
 
@@ -270,6 +311,83 @@ for (const [tier, lod, hz] of [['full', 0, 60], ['balanced', 1, 24], ['light', 2
   actor.dispose();
 }
 console.log('Human performance, interrupts, lips, keepsakes and protected poses: PASS');
+
+// A full-length turn has room to recover the hand between phrases.
+// Watch the real skin, including the light tier's existing lids. Recorded
+// speech drives its own mouth, even as the speaker asks a question.
+for (const [asset, scene, tier, lod, hz] of [
+  ['bardwell_otis_1835', '1835', 'full', 0, 30],
+  ['glessner_frances_m_1904', '1904', 'balanced', 1, 24],
+  ['child_boy_1812', '1812', 'light', 1, 15],
+]) {
+  const { actor, tick, at, bone, camera } = await rig(asset, scene, { tier, lod });
+  // Carry both fitted iris axes with the real bones while the head moves.
+  const model = actor.body.scene;
+  model.updateWorldMatrix(true, true);
+  const eyes = ['eye_l', 'eye_r'].map(bone).map(b => ({
+    b, axis: new V(...model.userData.chiEyeForward[b.name]).transformDirection(model.matrixWorld)
+      .applyQuaternion(b.getWorldQuaternion(new THREE.Quaternion()).invert()),
+  }));
+  const gazeError = () => Math.max(...eyes.map(({ b, axis }) => axis.clone().applyQuaternion(b.getWorldQuaternion(new THREE.Quaternion()))
+    .angleTo(camera.clone().sub(at(b.name))) * 180 / Math.PI));
+  const p = beginPerformance(actor);
+  const step = seconds => { for (let i = 0; i < Math.round(seconds * hz); i++) tick(1 / hz); };
+  tick();
+  if (tier !== 'light') {
+    for (let i = 0; i < 400 && !actor.emotion.admitted; i++) await new Promise(resolve => setTimeout(resolve, 5));
+    assert(actor.emotion.admitted, tier);
+  }
+  const skin = actor.body.faces.find(m => m.material.name === 'skin');
+  const geometry = skin.geometry;
+  const weight = key => skin.morphTargetInfluences[skin.morphTargetDictionary[key]];
+  const story = 'Look down the street, there. There are two shops, just beyond that fence. Do you see the sign by the next one?';
+  p.speak({ text: story, gesture: 'explain', duration: 9.4, voiced: true });
+  actor.actions.mouth.say(.4, { exact: true });
+  let raised = 0, down = 1, again = 0, aside = 0, brow = 0, gaze = 0;
+  for (let i = 1; i < 9.3 * hz; i++) {
+    const time = i / hz;
+    p.sync({ time, duration: 9.4, level: .55 });
+    tick(1 / hz);
+    assert.equal(skin.geometry, geometry, 'one face through pauses');
+    assert.equal(actor.emotion.composeBlink(1), 1);
+    const hand = at('hand_' + p.pose.side), shoulder = at('upperarm_' + p.pose.side);
+    const reach = shoulder.z - hand.z;
+    if (time < 2) raised = Math.max(raised, reach);
+    if (time > 2.6 && time < 3.3) down = Math.min(down, reach);
+    if (time > 3.5 && time < 7.4) again = Math.max(again, reach);
+    aside = Math.max(aside, Math.abs(p.pose.yaw));
+    if (time > 8.7) {
+      brow = Math.max(brow, tier === 'light' ? -actor.emotion.composeBlink(0) : weight('chiExprInnerBrow'));
+      gaze = Math.max(gaze, gazeError());
+    }
+  }
+  assert.equal(actor.actions.mouth.snapshot().said, .4, 'the recording still owns the jaw');
+  assert(raised - down > .06 && again - down > .05, tier + ' rests and returns the wrist');
+  assert(aside > 6, 'breaks eye contact during the speech');
+  assert(brow > (tier === 'light' ? .035 : .32));
+  assert.equal(actor.emotion.admitted, tier !== 'light');
+  actor.actions.mouth.hush();
+  p.listen(); step(.5);
+  assert(Math.max(gaze, gazeError()) < 1.5, tier + ' returns both eyes to the visitor');
+  assert(!p.pose.speaking && p.pose.brow > .25 && p.pose.chin > 1);
+  p.listen(); step(1.75);
+  assert(p.pose.brow < .12, 'duplicate stop does not restart the response');
+  p.speak({ text, gesture: 'offer', intent: 'collect', state: { mark: 'wood' }, emotion: 'smile', duration: 5 });
+  step(1);
+  assert(actor.root.getObjectByName('offered-wood')?.visible);
+  step(2.6);
+  assert(!actor.root.getObjectByName('offered-wood')?.visible && p.pose.hand < .05 && p.pose.speaking);
+  p.listen(); step(.65);
+  assert.equal(actor.emotion.snapshot().expression, 'smile');
+  assert(p.pose.chin < -2, 'a small nod after the statement');
+  p.speak({ text: story, duration: 9.4 });
+  step(.5); p.listen(); step(.65);
+  assert(p.pose.chin < -2, 'an interrupted question gets no expectant hold');
+  p.end(); step(1.5);
+  assert(!actor.emotion.admitted && !actor.conversation);
+  actor.dispose();
+}
+console.log('Phrasing, question, listening and hand recovery across all tiers: PASS');
 
 // A pedlar answering a question keeps the basket on its actual bail.
 // Check the geometry in the fist and the rim against the animated cloth

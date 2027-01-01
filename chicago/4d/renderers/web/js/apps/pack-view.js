@@ -14,6 +14,7 @@ import { t } from '../strings/index.js';
 import '../strings/pack.js';
 import { pack as pagePack, ITEMS, itemsOf, itemWords } from '../pack-items.js';
 import { journalFor, nextStep } from '../encounter-journal.js';
+import { progressLine, visitPicker } from '../encounter-visits.js';
 import { dayWords } from '../met-found-view.js';
 
 const sceneId = (ctx) => String(ctx?.scene?.id ?? ctx?.scene?.target_date?.slice(0, 4) ?? '');
@@ -76,10 +77,11 @@ export function createPackView(el, ctx = {}, { store = pagePack } = {}) {
   el.replaceChildren();
   const intro = make(doc, 'p', 'nav-sub pk-intro');
   const list = make(doc, 'div', 'pk-list');
+  const visits = make(doc, 'details', 'pk-visits');
   const still = make(doc, 'section', 'pk-still');
   const status = make(doc, 'p', 'nav-sub pk-status');
   status.setAttribute('role', 'status');
-  el.append(intro, list, still, status);
+  el.append(intro, list, visits, still, status);
   let said = '';
 
   function key(text, cls, fn) {
@@ -93,7 +95,14 @@ export function createPackView(el, ctx = {}, { store = pagePack } = {}) {
     const y = sceneId(context);
     const ids = itemsOf(y);
     const held = store.held(y);
-    const encounters = journal.people().filter(p => p.clue || p.item).reverse();
+    const people = journal.people().reverse();
+    const encounters = people.filter(p => p.clue || p.item).sort((a, b) => Number(!!a.complete) - Number(!!b.complete));
+    const api = context.api;
+    const find = id => {
+      if (sceneId(context) !== y || !api?.placedInTown?.(id) || !api?.findPerson) return false;
+      void api.findPerson(id);
+      return true;
+    };
     intro.textContent = ids.length ? t('pack.intro', { year: y }) : t('pack.none', { year: y.slice(0, 4) });
     list.replaceChildren(...held.map(({ id, d, from }) => {
       const words = itemWords(id);
@@ -122,20 +131,56 @@ export function createPackView(el, ctx = {}, { store = pagePack } = {}) {
       return card;
     }));
     if (encounters.length) {
-      intro.textContent = 'Objects and clues from conversations · ' + y.slice(0, 4) + ' · Reconstructed';
+      intro.textContent = 'Street errands · ' + (y === '1893_downtown' ? 'Downtown 1893' : y) + ' · Reconstructed';
+      const leads = [];
       for (const p of encounters) {
         const card = make(doc, 'article', 'pk-item');
         card.dataset.item = (p.item ?? p.clue).id;
-        card.append(make(doc, 'h3', 'nav-label pk-title', p.item?.label ?? 'Clue'),
-          make(doc, 'p', 'nav-sub pk-about', p.name + ' · ' + (p.clue ?? p.item).label),
-          make(doc, 'p', 'nav-sub pk-got', nextStep(p)));
+        card.append(progressLine(doc, p), make(doc, 'h3', 'nav-label pk-title', p.item?.label ?? 'Clue'),
+          make(doc, 'p', 'nav-sub pk-about', p.name + ' · ' + p.clue.label));
+        const visit = visitPicker(doc, { row: p, scene: y, visits: api?.streetVisits, find });
+        if (visit) card.append(visit);
+        else if (!p.complete && api?.placedInTown?.(p.id) && api?.findPerson)
+          card.append(key('Find ' + p.name, 'pk-use', () => find(p.id)));
+        card.append(make(doc, 'p', 'nav-sub pk-got', nextStep(p)));
         if (p.witness) card.append(make(doc, 'p', 'nav-sub', '“' + p.item.reply + '” — ' + p.witness.name));
-        const api = context.api;
-        if (!p.complete && api?.placedInTown?.(p.id) && api?.findPerson) {
-          card.append(key('Find ' + p.name, 'pk-use', () => { void api.findPerson(p.id); }));
-        }
-        list.append(card);
+        if (p.complete) list.append(card);
+        else leads.push(card);
       }
+      list.prepend(...leads);
+    }
+    visits.hidden = !people.length;
+    visits.replaceChildren();
+    if (people.length) {
+      const stories = people.filter(p => p.state.story).length;
+      visits.append(make(doc, 'summary', '', 'People met · ' + people.length + '  /  Stories heard · ' + stories));
+      let shown = 0;
+      const entries = make(doc, 'div', 'pk-records');
+      const more = key('Show more people', 'pk-use', () => page());
+      visits.append(entries, more);
+      function page() {
+        const end = Math.min(people.length, shown + 8);
+        for (; shown < end; shown++) {
+          const p = people[shown];
+          const entry = make(doc, 'div', 'pk-person');
+          const record = make(doc, 'div', 'pk-record');
+          const hint = p.complete ? 'Errand complete' : p.state.next ? 'More to tell' : p.state.story ? 'Story heard' : 'Met';
+          record.append(make(doc, 'strong', '', p.name), make(doc, 'div', 'nav-sub', hint));
+          entry.append(record);
+          if (api?.streetVisits || api?.findPerson) {
+            const again = key('Meet again', 'pk-use', () => {
+              if (sceneId(context) !== y || api?.streetVisits?.meet(y, p.id) || find(p.id)) return;
+              status.textContent = p.name + ' is out of reach. Try where you met them.';
+              status.scrollIntoView?.({ block: 'nearest' });
+            });
+            again.setAttribute('aria-label', 'Meet ' + p.name + ' again');
+            entry.append(again);
+          }
+          entries.append(entry);
+        }
+        more.hidden = shown >= people.length;
+      }
+      page();
     }
     if (ids.length && !held.length && !encounters.length) list.append(make(doc, 'p', 'nav-sub pk-empty', t('pack.empty', { year: y })));
     const left = ids.filter((id) => !held.some((h) => h.id === id));
@@ -169,6 +214,8 @@ export function createPackView(el, ctx = {}, { store = pagePack } = {}) {
       const next = journalFor(sceneId(context));
       if (next !== journal) {
         offJournal();
+        visits.open = false;
+        said = '';
         journal = next;
         offJournal = journal.subscribe(paint);
       }

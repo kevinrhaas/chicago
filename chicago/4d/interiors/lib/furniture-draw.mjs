@@ -589,6 +589,8 @@ export function hotelContactAlpha(s, t, shape) {
     // A short penumbra before the first riser, fading as the soffit rises.
     return 0.48 * fade(x ** 6) * fade((1 - t) ** 0.65) * fade(t ** 30);
   }
+  // A serving foot keeps the solid mask's falloff on each axis, at all angles.
+  if (shape === CONTACT_SHAPE.vessel) return 0.36 * fade(x * x + z * z);
   const pool = fade(Math.hypot(x * x, z * z));
   if (shape === CONTACT_SHAPE.solid) return 0.36 * pool;
   const chair = shape === CONTACT_SHAPE.chair;
@@ -603,7 +605,13 @@ function contactShader(shader) {
   shader.vertexShader = 'attribute vec4 ipContact; varying vec4 vContact;\n' + shader.vertexShader
     .replace('#include <begin_vertex>', '#include <begin_vertex>\nvContact = ipContact;');
   shader.fragmentShader = 'varying vec4 vContact;\n' + shader.fragmentShader
-    .replace('#include <alphamap_fragment>', 'diffuseColor.a *= dot(texture2D(alphaMap, vAlphaMapUv), vContact);');
+    .replace('#include <alphamap_fragment>', `
+      float ipAlpha = dot(texture2D(alphaMap, vAlphaMapUv), vContact);
+      if (all(equal(vContact, vec4(0.0)))) {
+        vec2 d = 2.0 * vAlphaMapUv - 1.0;
+        ipAlpha = 0.36 * (1.0 - smoothstep(0.0, 1.0, dot(d, d)));
+      }
+      diffuseColor.a *= ipAlpha;`);
 }
 
 function contactOf(THREE, c, renderOrder) {
@@ -643,7 +651,8 @@ function contactOf(THREE, c, renderOrder) {
     for (let i = 0; i < n; i++) {
       if (rooms && !rooms.has(c.room[i])) continue;
       if (shown && c.owner[i] >= 0 && !shown[c.owner[i]]) continue;
-      if (channel) channel.array[k * 4 + pick[i]] = 255;
+      // Only a served vessel leaves its selector zero. Ordinary rooms use c.mask.
+      if (channel && c.shape?.[i] !== CONTACT_SHAPE.vessel) channel.array[k * 4 + pick[i]] = 255;
       im.set(c.matrix.subarray(i * 16, i * 16 + 16), k * 16);
       k++;
     }

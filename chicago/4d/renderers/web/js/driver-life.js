@@ -125,7 +125,7 @@ export function createDriverLife({ root, scene, id = 'driver', faces = [], gaitC
   };
 
   // State.
-  let time = rand() * 100, lastDistance = null;
+  let breathCycles = (rand() * 100 / 4.6) % 1, lastDistance = null;
   const speed = S(), lean = S(), turnLook = S();
   const gaze = { yaw: S(), pitch: S(), eyeYaw: S(), eyePitch: S(), torso: S() };
   let gazeTarget = { yaw: 0, pitch: -6 * DEG }, gazeHold = between(2, 5), gazeKind = 'road';
@@ -168,7 +168,6 @@ export function createDriverLife({ root, scene, id = 'driver', faces = [], gaitC
      */
     apply(dt, { distance_m = null, curvature = 0, moving = false } = {}, viewer = null) {
       dt = Number.isFinite(dt) && dt > 0 ? Math.min(dt, 0.1) : 0;
-      time += dt;
       rebase();
       // How fast the box is going, from the travelled distance.
       let v = 0;
@@ -216,8 +215,10 @@ export function createDriverLife({ root, scene, id = 'driver', faces = [], gaitC
       const wLean = spring(weight.lean, weightTarget.lean, 1.6, dt);
       const wYaw = spring(weight.yaw, weightTarget.yaw, 1.4, dt);
 
-      // Breathing, about 13 a minute, a little quicker and shallower on the move.
-      const breath = Math.sin(time * 2 * Math.PI / (4.6 - ride * 0.6));
+      // T-4864: about 13 breaths a minute, quicker on the move. Advance only
+      // this frame at the new rate so pulling up never rewinds earlier breaths.
+      breathCycles = (breathCycles + dt / (4.6 - ride * 0.6)) % 1;
+      const breath = Math.sin(breathCycles * 2 * Math.PI);
       // The ride: road roughness under four wheels and the team's stride in the shafts.
       const bump = ride * (0.55 * Math.sin(dist * 2.31 + 0.7) + 0.35 * Math.sin(dist * 5.17 + 2.1)
         + 0.25 * Math.sin(dist * 9.43));

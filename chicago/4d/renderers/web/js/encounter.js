@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // One visit, one speaker. Only loaded after choosing Talk. The game owns sound,
 // person records, day schedules and navigation. The journal owns durable effects.
-import { dialogueTurn } from './encounter-dialogue.js';
+import { dialogueTurn, isYoungSpeaker } from './encounter-dialogue.js';
 import { beginPerformance } from './human-performance.js';
-import { journalFor, nextStep, destinationFor } from './encounter-journal.js';
+import { journalFor, nextStep, destinationFor, exchangesFor } from './encounter-journal.js';
+import { progressLine, visitPicker } from './encounter-visits.js';
+import { freeChat } from './encounter-free-chat.js';
 import { readTeller, tellerRowOf } from './tales.js';
 import { lifeFacts } from './life-story.js';
 import { extraClass } from './stand-ins.js';
@@ -49,9 +51,32 @@ export function speakerContext({ thing, scene, model, lib, date, hour, fire, des
     child: !!who?.child || childRoutine || childBand || (Number.isFinite(age) && age < 16) || /(?:^|_)(?:child|girl|boy|toddler|infant)(?:_|$)/.test(asset) };
 }
 
+// Check candidates in distance order. The costume alone is ambiguous. In
+// particular, a four-year-old teller and a broad census band can share a rig.
+export async function nearbyWitnesses({ scene, contacts, lib, date, fire, loadModel, row, except }) {
+  const journal = journalFor(scene);
+  const found = [];
+  for (const contact of [...contacts].sort((a, b) => a.metres - b.metres)) {
+    const { id, name, metres, actor } = contact;
+    if (id === row.id || id === except || found.some(p => p.id === id)) continue;
+    const info = { thing: { personId: id, name, actor }, scene, lib, date, fire };
+    const errand = journal.get(id);
+    const initial = { ...speakerContext(info), errand };
+    // Resolve a child's age band and take the same fallback as Talk if
+    // the tales are unavailable. Adults with a teller need no extra fetch.
+    if (!lib || initial.child || isYoungSpeaker(initial)) {
+      const model = await loadModel(id);
+      if (isYoungSpeaker({ ...speakerContext({ ...info, model }), errand })) continue;
+    }
+    found.push({ id, name, metres });
+    if (found.length === 5) break;
+  }
+  return found;
+}
+
 // The mouth driver for a spoken line is the audio clock. A silent reading has
 // its own score. Neither a late clip nor a cancellation may restart an old reply.
-export function turnPlayer(actor, speech, who, reducedMotion, visitor) {
+export function turnPlayer(actor, speech, who, reducedMotion, visitor, meter) {
   const performance = beginPerformance(actor, { reducedMotion, visitor });
   let version = 0, streamed = null;
   function stop() {
@@ -122,7 +147,11 @@ export function turnPlayer(actor, speech, who, reducedMotion, visitor) {
             performance.speak({ ...turn, text: text || turn.text, duration, voiced: true });
             status('speaking');
           },
-          onProgress(sample) { if (current()) performance.sync(sample); },
+          onProgress(sample) {
+            if (!current()) return;
+            performance.sync(sample);
+            if (!reducedMotion) meter?.(sample.level);
+          },
           onEnd() {
             if (!current()) return;
             if (!started) silent();
@@ -146,8 +175,8 @@ function exchange(journal, who, from) {
     gesture: returning ? 'nod' : 'receive', intent: returning ? 'returned' : 'witness', state: row.state, row };
 }
 
-export function openEncounter({ doc = document, thing, scene, model, lib, date, hour, fire, where, treks, routine,
-  speech, soundOn, enable, rehearsalDate, rehearsalOutput, reducedMotion, onClose, guide, orders, order, note, reachable, onEvent, canFind, find }) {
+export function openEncounter({ doc = document, thing, scene, model, lib, date, hour, fire, where, treks, routine, streetVisits, preferred,
+  speech, soundOn, enable, volume, rehearsalDate, rehearsalOutput, reducedMotion, onClose, guide, orders, order, note, reachable, onEvent, canFind, find }) {
   sheet(doc);
   const opener = doc.activeElement;
   const actor = thing.actor;
@@ -155,7 +184,6 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
   const who = speakerContext({ thing, scene: scene.id, model, lib, date, hour, fire, routine,
     destination: destinationFor(treks, scene, where()) });
   const { personId, name } = who;
-  const player = turnPlayer(actor, speech, who, reducedMotion, where());
   let current = null, choices = [], young = false, closed = false, audioState = '', sequence = 0;
   const make = (tag, cls, text) => {
     const el = doc.createElement(tag);
@@ -172,6 +200,22 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
     return b;
   };
   const card = make('dialog', 'encounter');
+  // Mark the actual speaker when the camera looks over another person's
+  // shoulder. Use the sound envelope, so a pause also quiets the meter.
+  const marker = make('div', 'ec-speaker');
+  marker.setAttribute('aria-hidden', 'true');
+  marker.hidden = true;
+  const bars = make('span', 'ec-signal');
+  bars.append(...Array.from({ length: 5 }, () => make('i', '')));
+  marker.append(bars, make('span', 'ec-speaker-name', name));
+  let amplitude = 0;
+  function meter(level) {
+    const value = Number.isFinite(level) ? Math.round(Math.max(0, Math.min(1, level)) * 8) : 0;
+    if (value === amplitude) return;
+    amplitude = value;
+    bars.style.transform = 'scaleY(' + (.24 + value * .095) + ')';
+  }
+  const player = turnPlayer(actor, speech, who, reducedMotion, where(), meter);
   card.setAttribute('aria-labelledby', 'encounter-name');
   const title = make('h2', '', name);
   title.id = 'encounter-name';
@@ -197,13 +241,15 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
   const controls = make('div', 'ec-controls');
   const audio = button('ec-audio', '', async () => {
     if (audioState === 'waiting' || audioState === 'speaking') {
-      player.stop(); paintSound('done'); return;
+      chat.stop(); player.stop(); paintSound('done'); return;
     }
     const n = sequence;
     if (!soundOn()) await enable();
     if (closed || sequence !== n || !current) return;
     if (current.rehearsal) rehearse(current.rehearsal,true);
-    else void player.play(current, paintSound);
+    else if (current.intent === 'improv') chat.replay(current);
+    else if (!chat.busy) void player.play(current, paintSound);
+    else paintSound('done');
   });
   const more = button('ec-more', 'More requests', () => {
     actions.hidden = !actions.hidden;
@@ -220,7 +266,7 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
   more.setAttribute('aria-controls', actions.id);
   more.setAttribute('aria-expanded', 'false');
   controls.append(audio, more);
-  body.append(history, question, answer, notice, options, controls, actions);
+  body.append(history, question, answer, notice, options, actions);
   const form = make('form', 'ec-form');
   const input = make('input', '');
   input.type = 'text';
@@ -231,7 +277,9 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
   const send = make('button', 'ec-send', 'Ask');
   send.type = 'submit';
   form.append(input, send);
-  // The ordinary Ask path, including orders and effects, stays local.
+  const chat = freeChat({ make, button, body, controls, more, input, send, who, actor, where,
+    player, soundOn, volume, reducedMotion, meter, paintSound, reachable, show: say,
+    extend: text => answer.append(make('p', '', text)), scripted: text => ask(text, text) });
   // Show the additional control only on a matching localhost rehearsal.
   let pilot, previous, live;
   const enrollment = new AbortController();
@@ -248,6 +296,7 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
   function rehearse(request,replaying = false) {
     const active = () => !closed && reachable() && (!rehearsalDate || rehearsalDate() === date);
     if (!active()) { close(); return; }
+    chat.stop();
     sequence++;
     void player.rehearse(request, soundOn() ? rehearsalOutput?.() : null, active,
       (turn, topic) => {
@@ -266,20 +315,21 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
       });
   }
   const hide = () => {
-    if (doc.hidden && pilot) { player.stop(); paintSound('done'); }
+    if (doc.hidden && pilot) { chat.stop(); player.stop(); paintSound('done'); }
   };
   doc.addEventListener('visibilitychange',hide);
   form.addEventListener('submit', event => {
     event.preventDefault();
     const text = input.value.trim();
-    if (!text) return;
+    if (!text || closed) return;
+    if (!reachable()) { close(); return; }
     input.value = '';
     input.blur();
     if (pilot && live && event.submitter === live) {
       rehearse({scene:pilot.scene,id:pilot.id,date:pilot.date,question:text,previous});
-    } else ask(text, text);
+    } else if (!chat.submit(text)) ask(text, text);
   });
-  card.append(header, body, form);
+  card.append(header, body, controls, form);
   card.addEventListener('cancel', e => { e.preventDefault(); close(); });
   card.addEventListener('close', () => close());
   card.addEventListener('keydown', e => {
@@ -288,7 +338,7 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
   });
   const leave = () => close();
   doc.defaultView.addEventListener('pagehide', leave);
-  doc.body.append(card);
+  doc.body.append(card, marker);
   card.showModal();
   doc.documentElement.setAttribute('data-conversation', '');
   function close() {
@@ -297,7 +347,9 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
     enrollment.abort();
     doc.removeEventListener('visibilitychange',hide);
     doc.defaultView.removeEventListener('pagehide', leave);
+    chat.close();
     player.end();
+    marker.remove();
     card.close();
     card.remove();
     doc.documentElement.removeAttribute('data-conversation');
@@ -306,6 +358,8 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
   }
   function paintSound(state) {
     audioState = state;
+    if (state !== 'speaking') meter(0);
+    marker.classList.toggle('ec-voiced', state === 'speaking');
     audio.textContent = state === 'waiting' ? 'Preparing voice · Stop' : state === 'speaking' ? 'Stop voice'
       : !soundOn() ? 'Enable sound & listen' : state === 'caption' ? 'Try voice again' : 'Hear again';
   }
@@ -327,6 +381,7 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
       modes.append(button('', label, () => ask(id, label)));
     }
     actions.replaceChildren(make('div', 'ec-kicker', 'Ask them to'), modes);
+    chat.settings(actions);
     if (who.destination && !young) actions.append(button('', 'Show me the way to ' + who.destination.label, () => ask('guide', 'Which way to ' + who.destination.label + '?'), 'walk'));
     if (young) return;
     for (const a of orders()) {
@@ -335,6 +390,8 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
   }
   function say(turn, asked) {
     if (closed) return;
+    if (turn.intent !== 'improv' && !turn.rehearsal) chat.scripted();
+    chat.setYoung(young);
     sequence++;
     if (current) {
       const past = make('div', 'ec-past');
@@ -351,19 +408,35 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
     card.dataset.intent = turn.intent;
     card.dataset.delivery = turn.delivery;
     question.textContent = asked;
+    if (turn.intent === 'improv') question.prepend(make('span', 'ec-kicker', 'AI dialogue · '));
     question.hidden = !asked;
     answer.replaceChildren(...turn.lines.map(text => make('p', '', text)));
     const row = journal.get(personId);
     notice.replaceChildren();
+    const report = turn.intent === 'reading' && who.previous?.intent === 'witness'
+      ? journal.get(who.previous.row.id) : null;
+    const errand = turn.row ?? report ?? (row?.complete ? null : row);
+    const hasLead = !young && errand?.clue;
+    if (hasLead) notice.append(progressLine(doc, errand));
     const inform = line => notice.append(make('p', '', line));
     if (turn.rehearsal) inform('Local voice rehearsal · ' + turn.basis);
     if (journal.error) inform('This visit only. The saved journal is unavailable.');
-    if (turn.intent === 'witness') inform('Mark recognized. Bring word back to ' + turn.row.name + '.');
-    else if (turn.intent === 'returned') inform('Errand complete · ' + row.item.label + ' · Log book');
+    if (turn.intent === 'witness' || report) inform(errand.item.label + ' · ' + errand.name);
+    else if (turn.intent === 'returned') inform(row.item.label + ' · Log book');
     else if (turn.effects?.some(e => e.type === 'guide') && turn.target) inform(turn.target.trek ? 'Your trek is still guiding you.'
       : turn.guiding ? 'Walking directions are on the map.' : 'A walking route is unavailable here.');
-    else if (row?.item && !row.complete) inform(row.item.label + ' · ' + nextStep(row));
+    else if (row?.item && !row.complete) inform(row.witness ? nextStep(row) : row.item.label + ' · Show it to someone, then bring word back.');
     else if (row?.clue && !row.item && !young) inform('Clue in Pack · ' + row.clue.label);
+    if (hasLead && errand.item) {
+      const visit = visitPicker(doc, { scene: scene.id, row: errand, visits: streetVisits, except: personId,
+        leave: close, find: id => {
+          if (!canFind?.(id) || !find) return false;
+          close();
+          find(id);
+          return true;
+        } });
+      if (visit) notice.append(visit);
+    }
     notice.hidden = !notice.childElementCount;
     options.replaceChildren();
     if (turn.order) options.append(button('ec-exchange', 'Yes · ' + turn.order.label, () => confirmOrder(turn.order), 'errand'));
@@ -374,19 +447,27 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
       }, 'walk'));
     }
     if (!young) {
-      for (const source of journal.people().reverse()) {
-        if (!source.item || source.complete) continue;
+      const available = exchangesFor(journal.people(), personId, preferred);
+      const others = make('details', 'ec-others');
+      if (available.length > 2) others.append(make('summary', '', 'Other objects in your pack (' + (available.length - 2) + ')'));
+      for (const [index, source] of available.entries()) {
         const own = source.id === personId;
-        if (own !== !!source.witness) continue;
         const label = own ? 'Bring back word from ' + source.witness.name : 'Show ' + source.item.label.toLowerCase() + ' from ' + source.name;
-        options.append(button('ec-exchange', label, () => {
+        const key = button('ec-exchange', label, () => {
           if (closed || !reachable()) { close(); return; }
           const result = exchange(journal, who, source.id);
-          if (!result) return;
+          if (!result) {
+            key.disabled = true;
+            inform('This exchange has changed. Check your Pack for the next step.');
+            notice.hidden = false;
+            return;
+          }
           note(result, who);
           say(result, label);
-        }, 'keep'));
+        }, 'keep');
+        (index < 2 ? options : others).append(key);
       }
+      if (available.length > 2) options.append(others);
     }
     for (const c of choices) {
       const b = button('', c.label, () => ask(c.id, c.label));
@@ -395,6 +476,7 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
     }
     body.scrollTop = 0;
     answer.focus({ preventScroll: true });
+    if (turn.intent === 'improv') return;
     if (!turn.rehearsal) void player.play(turn, paintSound);
     const item = turn.row?.item?.id ?? row?.item?.id ?? null;
     const effects = turn.effects ?? (turn.row ? [{ type: turn.intent, id: item,
@@ -410,6 +492,7 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
       .map(a => ({ id: a.id, label: a.short || a.label, e: a.local_e, n: a.local_n }));
     who.orders = orders().map(({ id, label }) => ({ id, label }));
     who.errand = journal.get(personId);
+    who.previous = current?.intent === 'improv' || current?.rehearsal ? null : current;
     const turn = dialogueTurn(who, who.errand?.state, input);
     choices = turn.choices;
     young = turn.young;
@@ -419,5 +502,18 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
     say(turn, asked);
   }
   try { ask('greet'); } catch (error) { close(); throw error; }
-  return { actor, personId, close, get open() { return !closed; }, get turn() { return current; } };
+  let lastX, lastY;
+  function pin(x, y) {
+    const visible = x > 0 && x < 1 && y * innerHeight > 30 && y < 1;
+    if (marker.hidden === visible) marker.hidden = !visible;
+    if (!visible) return;
+    const pad = Math.min(115, innerWidth * .31);
+    const left = Math.round(Math.max(pad, Math.min(innerWidth - pad, innerWidth * x)));
+    const top = Math.round(innerHeight * y);
+    if (left === lastX && top === lastY) return;
+    marker.style.transform = 'translate(' + left + 'px,' + top + 'px) translate(-50%, -100%)';
+    lastX = left;
+    lastY = top;
+  }
+  return { actor, personId, close, pin, get open() { return !closed; }, get turn() { return current; } };
 }

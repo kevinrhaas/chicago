@@ -786,12 +786,19 @@ export function createLightBake({ plan, panes = [], kit, finishes = {}, now = de
           if (lit[i] && inGlare(k, i)) continue;
           low[i] = Math.min(low[i], leastAxisLight(lum));
         }
-        return rooms.map((_, i) => ({
-          key: cnt[i] ? (sum[i] / cnt[i]) * luminance(surface[i].rho) / Math.PI : 0,
-          dark: cnt[i] ? (low[i] * surface[i].darkest) / Math.PI : 0,
-          window: paneArea[i] > 0 ? outsideMax(daylight, paneNormals[i]) : 0,
-          hue: hueOf([rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2]]),
-        }));
+        return rooms.map((room, i) => {
+          // White table linen and china face the windows in hotel dining rooms.
+          // The probes already include the scattered light and the bounce. Count
+          // the separately drawn direct beam once in the room's exposure reading.
+          const direct = room.kind === 'hotel_dining'
+            ? luminance(patchFlux[i]) * (1 - layout.hotel.scatter) / surface[i].area : 0;
+          return {
+            key: cnt[i] ? (sum[i] / cnt[i] + direct) * luminance(surface[i].rho) / Math.PI : 0,
+            dark: cnt[i] ? (low[i] * surface[i].darkest) / Math.PI : 0,
+            window: paneArea[i] > 0 ? outsideMax(daylight, paneNormals[i]) : 0,
+            hue: hueOf([rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2]]),
+          };
+        });
       }
     },
   };

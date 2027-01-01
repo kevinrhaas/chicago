@@ -6,9 +6,23 @@ For a reproducible introduction, open the [Sauganash Hotel meeting](http://127.0
 
 1. Ask Alexander N. Fullerton for his story. Ask “Where are the Forks?” to start walking directions.
 2. Choose **Can you help me?** and take the folded paper. Read its clue in **Pack**.
-3. Leave, talk to Orrin Sheldon nearby, and show him the paper. He can explain the two ink marks.
-4. Return to Fullerton with the explanation. Check **Log book** and **Pack**. The return can be credited once.
+3. Try “What was the clue again?” or “What should I do next?” Select **Choose a witness nearby** and choose Orrin Sheldon if he is still there. Show him the paper. Ask “What did you say?” to hear the explanation again.
+4. Choose **Return to Alexander N. Fullerton**, or use the matching entry in the Pack. Choose **Bring back word** to report what Sheldon said. Check **Log book** and **Pack**. The return can be credited once.
 5. Try “Would you carry this box for me?” and accept the offered job. A change of day or activity can change the response.
+
+You can leave at any stage. Open **Pack** to see unfinished errands first. Expand **People met** to revisit a speaker and continue a story. The list belongs to this district. Selecting a nearby person starts a meeting without sharing the object. If they leave, pick someone else or approach a speaker in the street. A named resident can also be found through the directory when available. Crowd visitors might no longer be present.
+
+## Free chat in the browser
+
+In **Talk**, choose **Free chat** to improvise a conversation. Try “What do you notice by the river?” and then “How does that make you feel?” If sound is off, choose **Enable sound & listen**. Switch **Free chat** off to return to **Ask**. Ordinary choices always use the written dialogue. Very young children keep their short scripted exchanges.
+
+The browser first checks for an already available English [Prompt API](https://developer.chrome.com/docs/ai/prompt-api) model. Otherwise it offers an optional **502 MB** download. This includes the [Qwen2.5 0.5B Instruct Q4_K_M](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF) weights (Apache 2.0) and the [wllama](https://github.com/ngxson/wllama) 4.1.0 WebAssembly runtime (MIT). The game's HTML and assets still need static hosting. Model files come from Hugging Face and jsDelivr, which see ordinary file requests. The game sends neither a prompt nor a generated reply to an inference service. No separate speech server, secret, cloud API subscription or open Mac is needed.
+
+The browser can reuse these files through Cache Storage on the same origin. **More requests → Remove downloaded model** removes this game's copy after Free chat has been opened. Clearing site data can also clear saved errands. Private browsing, low disk space and browser eviction can prevent reuse. The model is separate from the six year packs. A secure context, WebAssembly support and sufficient memory are required for the download path. It can be slow on a phone, especially with the 3D scene open. Use **Cancel** to keep the written game.
+
+The game keeps up to two pairs of free-form turns in memory for this visit. It supplies the year, local context and selected details about the speaker. The model has no tools or access to inventory, journal, waypoints or job controls. Only written interactions can grant credit or issue orders. Generated lines are labelled in the panel. They can contain errors and must not be used as historical evidence.
+
+The first screened sentence goes directly to the device's local English reader. This is separate from matching a recorded line. The voice can differ from the recordings, and performance varies by browser. When speech is unavailable the game keeps the text. **Stop voice**, another question or leaving the conversation interrupts playback. The optional VoxCPM renderer below is for authored material and never receives free-form turns.
 
 ## How to extend a conversation
 
@@ -16,6 +30,8 @@ For a reproducible introduction, open the [Sauganash Hotel meeting](http://127.0
 - `encounter-dialogue.js` exposes the pure function `dialogueTurn(context, previousState, input)`. Give it the exact district, person ID, date and the person's card and tale library where available. Pass the active waypoint and current position for direction questions. The return includes caption lines, choices, a new state, acting directions and effects. Matching uses scripted English and the available record. Unrecognized questions can be declined. Never pass player text to a speech reader.
 - `encounter-repertoire.js` holds the district lines, trade cues and ten object puzzles. Add a matching mesh in `human-offer.js` for each new object. Story and clue precede collection. Very young speakers have short exchanges without errands. The state distinguishes the fair from downtown in 1893.
 - `encounter-journal.js` saves flags, item, witness and completion by scene in the browser. Typed questions and the transcript live only in the open conversation. If storage fails the visit can continue in memory. An unreadable save is left intact. Changes in multiple tabs are not transactional.
+- Pass the preceding reply as `context.previous` for a follow-up in the current conversation. For example, a witness can repeat their reading without awarding a second credit. Only the active visit holds this reply. Saved story and place identifiers are resolved against the current scene and date. A trek keeps its own waypoint.
+- `encounter-visits.js` shares the four progress indicators and witness list between **Talk** and **Pack**. `streetVisits` looks up visible speakers again on selection. Choosing a name, including **Meet again**, cannot create a clue, witness or return. Only the selected exchange does that. The closest five eligible contacts appear within eight metres.
 - For trek scripts, listen on window for `chicago4d:encounter`. Its detail includes `scene`, `personId`, `intent`, `effects` and, where applicable, `item`. Effects include `clue`, `collect`, `guide`, `witness`, `returned` and `order`. A request is a proposal. Only an accepted order emits the order effect. That signals the start of a task. The day engine controls its outcome. An existing trek keeps its waypoint.
 
 ```js
@@ -34,6 +50,8 @@ window.addEventListener('chicago4d:encounter', ({ detail }) => {
 `human-performance.js` scores ten gestures, four deliveries and nine facial states on existing rigs. It uses the audio clock when present. Silent caption timing is approximate. Existing grips, seated poses and locomotion take priority. A free hand can present a prop. A worker with a load can point with eyes and chin while keeping the load steady. Baskets hang upright at the hand. Woodcutters follow an arc above the block. The exchange still works without one. Reduced motion suppresses the optical push and the prop display. Distant crowd cards and seated instances do not acquire a new rig. The shader warm-up path reuses a previously drawn skin while a facial expression program links.
 
 The people, voices, movements, dialogue and objects are reconstructions. See L-people-encounters in [LIBERTIES](LIBERTIES.md). The recorded arrivals, existing cards, tales and scene dates constrain the dialogue. A sampled origin or inferred motive on a household card is omitted from the generated arrival story. The historical card remains available for provenance. A successful data test cannot authenticate a line, an accent or a gesture.
+
+The question and listening poses use the existing facial controls. Phrase boundaries and gestures are estimates timed to the performance. The speaker marker follows the current rig’s head and the voice level. Reduced motion keeps the level display still.
 
 ## Speech in the browser
 
@@ -90,5 +108,13 @@ node tools/test_encounter_voices.mjs
 python3 tools/render_encounter_voices.py --check --output renderers/web/encounter-voices
 node tools/test_encounter_voice_browser.mjs
 node tools/test_encounter_walk.mjs --static
+node tools/test_encounter_walk.mjs --visits
 node tools/test_encounter_walk.mjs --scenes
+node tools/test_encounter_improv.mjs
+node tools/test_encounter_native.mjs
+node tools/test_encounter_model.mjs
+node tools/test_encounter_stream.mjs
+node tools/test_encounter_free_walk.mjs
 ```
+
+For a real download and a second, cached visit in a temporary browser profile, run `node tools/test_encounter_free_walk.mjs --download`. The normal gate exercises the model and speech adapters with isolated test doubles, without fetching weights.

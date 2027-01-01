@@ -13,7 +13,7 @@ Use an Apple silicon Mac running macOS 13.3 or later, or Linux x86-64, with Pyth
 
 ## In the game
 
-Use **Nearby → Talk** with someone within reach. The normal **Ask** button, stories, directions, objects and errands use [the street conversation system](PEOPLE-ENCOUNTERS.md). Its recorded library, device reader and optional local VoxCPM reader continue to work independently of this pilot. You do not need either server for ordinary play.
+Use **Nearby → Talk** with someone within reach. The normal **Ask** button, stories, directions, objects and errands use [the street conversation system](PEOPLE-ENCOUNTERS.md). Its recorded library, device reader and optional local VoxCPM reader continue to work independently of this pilot. You do not need either server for ordinary play. **Free chat** separately improvises with an on-device browser model and reads screened sentences with a device voice. **Ask live** explicitly sends one question to this lab for a reviewed reply in the selected character’s Piper voice. Starting one stops the other. Turn off Free chat for ordinary Ask.
 
 For a **source checkout**, run `bash tools/publish.sh`, append `--walk` to the second server command, then open [the Sauganash meeting](http://127.0.0.1:8312/4d/walk/?year=1835&anchor=sauganash&meet=fullerton_alexander&voice-lab=1). Choose Free roam. Ask Alexander N. Fullerton “When did you put out your sign?” with **Ask live**. The ordinary Ask button remains available for scene dialogue. The separate live action sends only the question and a small set of identifiers to the loopback lab. It cannot trigger orders, change the journal or give out items. The standalone kit includes the listening room only.
 
