@@ -712,6 +712,14 @@ step "Each resident and speaking role can answer without a speech service in eve
   node tools/encounter_coverage.mjs --check --complete
 step "Street encounters keep the scene, person, directions, rewards and voice together" \
   bash -c 'node tools/test_encounter_dialogue.mjs --cards && node tools/test_encounter_journal.mjs && node tools/test_encounter_voices.mjs'
+step "Free conversation respects the speaker, year and game state" \
+  node tools/test_encounter_improv.mjs
+step "Browser model downloads require consent and inference stays local" \
+  node tools/test_encounter_model.mjs
+step "An installed browser language model streams only for the current speaker" \
+  node tools/test_encounter_native.mjs
+step "Locally voiced replies keep sentence order, mouth timing and cancel on exit" \
+  node tools/test_encounter_stream.mjs
 step "Conversational movement on adult and child figures preserves grips and releases the pose" \
   node tools/test_human_performance.mjs
 # T-3645: the reader's ages (Settings, the Jaunts menu, the account) and every card's age tabs;

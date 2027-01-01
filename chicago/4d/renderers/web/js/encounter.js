@@ -5,6 +5,7 @@ import { dialogueTurn, isYoungSpeaker } from './encounter-dialogue.js';
 import { beginPerformance } from './human-performance.js';
 import { journalFor, nextStep, destinationFor, exchangesFor } from './encounter-journal.js';
 import { progressLine, visitPicker } from './encounter-visits.js';
+import { freeChat } from './encounter-free-chat.js';
 import { readTeller, tellerRowOf } from './tales.js';
 import { lifeFacts } from './life-story.js';
 import { extraClass } from './stand-ins.js';
@@ -136,7 +137,7 @@ function exchange(journal, who, from) {
 }
 
 export function openEncounter({ doc = document, thing, scene, model, lib, date, hour, fire, where, treks, routine, streetVisits, preferred,
-  speech, soundOn, enable, reducedMotion, onClose, guide, orders, order, note, reachable, onEvent, canFind, find }) {
+  speech, soundOn, enable, volume, reducedMotion, onClose, guide, orders, order, note, reachable, onEvent, canFind, find }) {
   sheet(doc);
   const opener = doc.activeElement;
   const actor = thing.actor;
@@ -201,11 +202,14 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
   const controls = make('div', 'ec-controls');
   const audio = button('ec-audio', '', async () => {
     if (audioState === 'waiting' || audioState === 'speaking') {
-      player.stop(); paintSound('done'); return;
+      chat.stop(); player.stop(); paintSound('done'); return;
     }
     const n = sequence;
     if (!soundOn()) await enable();
-    if (!closed && sequence === n && current) void player.play(current, paintSound);
+    if (closed || sequence !== n || !current) return;
+    if (current.intent === 'improv') chat.replay(current);
+    else if (!chat.busy) void player.play(current, paintSound);
+    else paintSound('done');
   });
   const more = button('ec-more', 'More requests', () => {
     actions.hidden = !actions.hidden;
@@ -233,10 +237,17 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
   const send = make('button', 'ec-send', 'Ask');
   send.type = 'submit';
   form.append(input, send);
+  const chat = freeChat({ make, button, body, controls, more, input, send, who, actor, where,
+    player, soundOn, volume, reducedMotion, meter, paintSound, reachable, show: say,
+    extend: text => answer.append(make('p', '', text)), scripted: text => ask(text, text) });
   form.addEventListener('submit', event => {
     event.preventDefault();
     const text = input.value.trim();
-    if (text) { input.value = ''; input.blur(); ask(text, text); }
+    if (!text || closed) return;
+    if (!reachable()) { close(); return; }
+    input.value = '';
+    input.blur();
+    if (!chat.submit(text)) ask(text, text);
   });
   card.append(header, body, controls, form);
   card.addEventListener('cancel', e => { e.preventDefault(); close(); });
@@ -254,6 +265,7 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
     if (closed) return;
     closed = true;
     doc.defaultView.removeEventListener('pagehide', leave);
+    chat.close();
     player.end();
     marker.remove();
     card.close();
@@ -287,6 +299,7 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
       modes.append(button('', label, () => ask(id, label)));
     }
     actions.replaceChildren(make('div', 'ec-kicker', 'Ask them to'), modes);
+    chat.settings(actions);
     if (who.destination && !young) actions.append(button('', 'Show me the way to ' + who.destination.label, () => ask('guide', 'Which way to ' + who.destination.label + '?'), 'walk'));
     if (young) return;
     for (const a of orders()) {
@@ -295,6 +308,8 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
   }
   function say(turn, asked) {
     if (closed) return;
+    if (turn.intent !== 'improv') chat.scripted();
+    chat.setYoung(young);
     sequence++;
     if (current) {
       const past = make('div', 'ec-past');
@@ -311,6 +326,7 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
     card.dataset.intent = turn.intent;
     card.dataset.delivery = turn.delivery;
     question.textContent = asked;
+    if (turn.intent === 'improv') question.prepend(make('span', 'ec-kicker', 'AI dialogue · '));
     question.hidden = !asked;
     answer.replaceChildren(...turn.lines.map(text => make('p', '', text)));
     const row = journal.get(personId);
@@ -377,6 +393,7 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
     }
     body.scrollTop = 0;
     answer.focus({ preventScroll: true });
+    if (turn.intent === 'improv') return;
     void player.play(turn, paintSound);
     const item = turn.row?.item?.id ?? row?.item?.id ?? null;
     const effects = turn.effects ?? (turn.row ? [{ type: turn.intent, id: item,
@@ -392,7 +409,7 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
       .map(a => ({ id: a.id, label: a.short || a.label, e: a.local_e, n: a.local_n }));
     who.orders = orders().map(({ id, label }) => ({ id, label }));
     who.errand = journal.get(personId);
-    who.previous = current;
+    who.previous = current?.intent === 'improv' ? null : current;
     const turn = dialogueTurn(who, who.errand?.state, input);
     choices = turn.choices;
     young = turn.young;

@@ -6690,6 +6690,22 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_encounter_improv.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_encounter_model.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_encounter_native.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_encounter_stream.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_europe_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []

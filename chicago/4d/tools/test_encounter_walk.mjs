@@ -7,12 +7,14 @@
 // on the street in each district with the same restrictions.
 // --visits walks the same mission with follow-ups and direct speaker
 // changes from Talk on desktop and from the Pack on the phone.
+// --delayed holds the linked speaker out of the interaction list on entry.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const scenes = ['1812', '1835', '1871', '1893', '1893_downtown', '1904', '1933'];
 const survey = process.argv.includes('--scenes');
 const handoff = process.argv.includes('--visits');
+const delayed = process.argv.includes('--delayed');
 const staticVoices = survey || handoff || process.argv.includes('--static');
 const host = 'http://127.0.0.1:' + Number(process.env.ENCOUNTER_PORT ?? 4836);
 const browser = await chromium.launch({ headless: true, executablePath: process.env.PW_EXECUTABLE,
@@ -52,10 +54,24 @@ try {
       { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => window.__chicago4d?.ready && __chicago4d.welcome?.state === 'welcome',
       null, { timeout: 150000 });
-    await page.evaluate(() => {
-      __chicago4d.welcome.enter('spawn');
-      document.getElementById('control-help-gotit')?.click();
-    });
+    await page.evaluate(async delayed => {
+      const { interactions, welcome } = __chicago4d;
+      const list = delayed && Object.getOwnPropertyDescriptor(interactions, 'list');
+      if (delayed) Object.defineProperty(interactions, 'list', {
+        configurable: true,
+        get() { return list.get.call(this).filter(t => t.personId !== 'fullerton_alexander'); },
+      });
+      try {
+        welcome.enter('spawn');
+        document.getElementById('control-help-gotit')?.click();
+        if (delayed) {
+          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          if (eventsSeen.length) throw Error('Met a resident before their interaction was available');
+        }
+      } finally {
+        if (delayed) Object.defineProperty(interactions, 'list', list);
+      }
+    }, delayed && !survey);
     const dialog = page.locator('dialog.encounter[open]');
     async function listen() {
       if (!staticVoices) return;

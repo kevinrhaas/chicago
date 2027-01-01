@@ -12,6 +12,18 @@ For a reproducible introduction, open the [Sauganash Hotel meeting](http://127.0
 
 You can leave at any stage. Open **Pack** to see unfinished errands first. Expand **People met** to revisit a speaker and continue a story. The list belongs to this district. Selecting a nearby person starts a meeting without sharing the object. If they leave, pick someone else or approach a speaker in the street. A named resident can also be found through the directory when available. Crowd visitors might no longer be present.
 
+## Free chat in the browser
+
+In **Talk**, choose **Free chat** to improvise a conversation. Try “What do you notice by the river?” and then “How does that make you feel?” If sound is off, choose **Enable sound & listen**. Switch **Free chat** off to return to **Ask**. Ordinary choices always use the written dialogue. Very young children keep their short scripted exchanges.
+
+The browser first checks for an already available English [Prompt API](https://developer.chrome.com/docs/ai/prompt-api) model. Otherwise it offers an optional **502 MB** download. This includes the [Qwen2.5 0.5B Instruct Q4_K_M](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF) weights (Apache 2.0) and the [wllama](https://github.com/ngxson/wllama) 4.1.0 WebAssembly runtime (MIT). The game's HTML and assets still need static hosting. Model files come from Hugging Face and jsDelivr, which see ordinary file requests. The game sends neither a prompt nor a generated reply to an inference service. No separate speech server, secret, cloud API subscription or open Mac is needed.
+
+The browser can reuse these files through Cache Storage on the same origin. **More requests → Remove downloaded model** removes this game's copy after Free chat has been opened. Clearing site data can also clear saved errands. Private browsing, low disk space and browser eviction can prevent reuse. The model is separate from the six year packs. A secure context, WebAssembly support and sufficient memory are required for the download path. It can be slow on a phone, especially with the 3D scene open. Use **Cancel** to keep the written game.
+
+The game keeps up to two pairs of free-form turns in memory for this visit. It supplies the year, local context and selected details about the speaker. The model has no tools or access to inventory, journal, waypoints or job controls. Only written interactions can grant credit or issue orders. Generated lines are labelled in the panel. They can contain errors and must not be used as historical evidence.
+
+The first screened sentence goes directly to the device's local English reader. This is separate from matching a recorded line. The voice can differ from the recordings, and performance varies by browser. When speech is unavailable the game keeps the text. **Stop voice**, another question or leaving the conversation interrupts playback. The optional VoxCPM renderer below is for authored material and never receives free-form turns.
+
 ## How to extend a conversation
 
 - The entry point in `renderers/web/js/main.js` extends a greeting, pauses eligible routes and restores the camera and attention on close. The existing inspection, story and question readers remain available. `encounter.js` owns the visit, controls, transcript and audio callbacks.
@@ -98,4 +110,11 @@ node tools/test_encounter_voice_browser.mjs
 node tools/test_encounter_walk.mjs --static
 node tools/test_encounter_walk.mjs --visits
 node tools/test_encounter_walk.mjs --scenes
+node tools/test_encounter_improv.mjs
+node tools/test_encounter_native.mjs
+node tools/test_encounter_model.mjs
+node tools/test_encounter_stream.mjs
+node tools/test_encounter_free_walk.mjs
 ```
+
+For a real download and a second, cached visit in a temporary browser profile, run `node tools/test_encounter_free_walk.mjs --download`. The normal gate exercises the model and speech adapters with isolated test doubles, without fetching weights.
