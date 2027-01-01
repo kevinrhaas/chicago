@@ -159,6 +159,33 @@ const EDGED_M = 0.3;
 const D2R = Math.PI / 180;
 const CELL = 1;
 
+/** T-4845. Would walking straight at full pace put this person in a passing team's way?
+ *  Only for a near-perpendicular approach from outside the lane. In the team's frame,
+ *  x runs across the lane, z along it and dz is relative travel per metre walked.
+ *  Test the whole interval between reaching the near side and leaving at the far side,
+ *  clipped to the remaining walk and look-ahead. */
+function approachingLane(teams, p, fe, fn, v, left) {
+  for (const b of teams.list) {
+    // Keep the usual choice of detours for slow or long teams. To favour slowing,
+    // the whole team and its road ahead must pass within two look-ahead periods.
+    if (!b.moving || b.zb - b.za + 2 * BODY_R_M > Math.abs(b.v) * 2 * LOOK_S) continue;
+    const across = fe * b.c + fn * b.s;
+    if (Math.abs(across) < 0.8) continue;
+    const x = (p.e - b.e) * b.c + (p.n - b.n) * b.s;
+    const edge = across > 0 ? b.x0 - BODY_R_M : b.x1 + BODY_R_M;
+    const d = (edge - x) / across;
+    // Already at the edge or in the lane, keep every way out as attractive as before.
+    if (d <= BODY_R_M || d > left || d > v * LOOK_S) continue;
+    const far = across > 0 ? b.x1 + BODY_R_M : b.x0 - BODY_R_M;
+    const end = Math.min((far - x) / across, left, v * LOOK_S);
+    const z = (p.e - b.e) * b.s - (p.n - b.n) * b.c;
+    const dz = fe * b.s - fn * b.c - b.v / v;
+    const first = z + dz * d, last = z + dz * end;
+    if (Math.max(first, last) >= b.za - BODY_R_M && Math.min(first, last) <= b.zb + BODY_R_M) return true;
+  }
+  return false;
+}
+
 function hashAngle(key) {
   let h = 2166136261 >>> 0;
   for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
@@ -738,6 +765,8 @@ export function createHumanSpacing({ humans, reciprocal = null, visitor = () => 
       // own line before the door: a step aside there walks into its jamb.
       const door = !round && !baseBlocked && blockedAt && DOOR_AHEAD_M.some((x) => x <= left + 0.3 && blockedAt(a.e + fe * x, a.n + fn * x));
       const aim = round ? lat0 + round.e * re + round.n * rn : door ? 0 : null;
+      const crossing = nearTeam && !a.waitingFor && off < PASS_M && !onSill && !a.staged &&
+        !round && !door && !baseBlocked && a.party == null && approachingLane(teams, pa, fe, fn, v0, left);
       const sharing = planes?.length && !nearTeam && !door && !baseBlocked && left > 2;
       if (sharing) {
         if (planes.length > 4) { planes.sort((a, b) => a.t - b.t); planes.length = 4; }
@@ -790,6 +819,10 @@ export function createHumanSpacing({ humans, reciprocal = null, visitor = () => 
           + (th < 0 ? 0.3 * Math.abs(th) / STEER_MAX_DEG : 0)
           + (aim == null ? 0.15 * Math.max(0, Math.abs(lat1) - 0.3) : 0.8 * Math.min(2, Math.abs(lat1 - aim)))
           + 0.3 * (Math.abs(th - m.planTh) / STEER_MAX_DEG + Math.abs(s - m.planS));
+        // On approach, slow before turning sharply to race alongside a passing team.
+        // Small turns remain cheap. A full-speed right angle costs more than stopping
+        // even after PATIENCE_S, but less than one predicted team hit.
+        if (crossing) cost += 5 * s * (th / STEER_MAX_DEG) ** 2;
         const checkClear = canWait && !clear && s >= 0.5 && Math.abs(th) <= ON_DEG;
         if (!checkClear && best && cost >= best.cost) continue;
         const arrive = s > 0 ? left / (v0 * s) : Infinity;
