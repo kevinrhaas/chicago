@@ -34,14 +34,19 @@ try {
     await page.setViewportSize({ width, height: width === 390 ? 780 : 800 });
     page.on('pageerror', e => errors.push(e.message));
     page.setDefaultTimeout(90000);
-    await page.addInitScript(() => {
+    const simulate = !download && width === 390;
+    await page.addInitScript(simulate => {
       // Deterministic engine selection. Real WASM inference and local neural speech.
-      Object.defineProperty(window, 'LanguageModel', { value: undefined });
+      Object.defineProperty(window, 'LanguageModel', { value: simulate ? {
+        availability: async () => 'available',
+        create: async () => ({ async *promptStreaming() { yield 'I trust a friend who keeps a promise.'; }, destroy() {} }),
+      } : undefined });
       // The two isolated test visits share Cache Storage, never a saved
       // walker or a previous errand that can change the meeting on entry.
       const voices = localStorage.getItem('chicago4d.naturalVoices');
       localStorage.clear();
       if (voices) localStorage.setItem('chicago4d.naturalVoices', voices);
+      if (simulate) localStorage.setItem('chicago4d.naturalVoices', 'yes'); // Evicted model, stale choice.
       localStorage.setItem('chicago4d.settings', JSON.stringify({ detail: 'full', quality: 1,
         timeOfDay: new URL(location.href).searchParams.get('year') === '1904' ? '14:30' : undefined,
         soundMaster: 0, soundEffects: 0, soundMusic: 0, soundAmbience: 0, soundNarration: .9 }));
@@ -68,7 +73,7 @@ try {
         }
         return play.call(this);
       };
-    });
+    }, simulate);
     const count = requests.length;
     const second = width === 390;
     const meeting = second ? '1904&anchor=kimball_house&meet=pa1904_young_lawrence_a_c1900_katie_lyden'
@@ -81,12 +86,36 @@ try {
     const toggle = panel.locator('.ec-chat'), get = panel.locator('.ec-get');
     const saved = () => page.evaluate(year => localStorage.getItem('chicago4d.encounters.v1.' + year), second ? 1904 : 1835);
     const audio = panel.locator('.ec-audio');
+    // A saved voice check can finish after the panel first appears.
+    await page.waitForFunction(() => !document.querySelector('.ec-audio')?.textContent.includes('Preparing'));
     if ((await audio.innerText()).includes('Enable')) {
       await audio.click();
       await page.waitForFunction(() => document.querySelector('.ec-audio')?.textContent === 'Hear again');
     }
     const check = async () => page.waitForFunction(() => document.querySelector('.ec-audio')?.textContent === 'Hear again');
-    if (width === 1280 || !download) {
+    if (simulate) {
+      await check();
+      assert.equal(await page.evaluate(() => localStorage.getItem('chicago4d.naturalVoices')), null);
+      await toggle.click();
+      await panel.locator('.ec-add-voice').click();
+      const cancel = async () => {
+        await panel.locator('.ec-get-voice').waitFor();
+        await panel.locator('.ec-voice-setup').getByText('Cancel').click();
+      };
+      await cancel();
+      await panel.locator('input').fill('What makes a good friend?');
+      await panel.locator('.ec-send').click();
+      await panel.getByText('Get natural voices', { exact: true }).waitFor();
+      assert.equal(await panel.getAttribute('data-intent'), 'improv');
+      await audio.click();
+      await cancel();
+      assert.equal(await audio.innerText(), 'Get natural voices');
+      assert.deepEqual(await page.evaluate(() => robot), []);
+      assert.equal(requests.length, 0);
+      await page.close();
+      continue;
+    }
+    if (width === 1280) {
       await panel.locator('.ec-more').click();
       await panel.locator('.ec-voices').click();
       const start = panel.locator('.ec-get-voice');

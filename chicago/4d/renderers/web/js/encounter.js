@@ -319,9 +319,14 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
       mic.cancel();
       chat.stop();
       player.stop();
-      paintSound('done');
+      // Dismissing the offer must leave an unvoiced answer actionable.
+      if (audioState !== 'caption') paintSound('done');
     },
-    replay() { if (!closed && reachable() && !doc.hidden) audio.click(); },
+    replay() {
+      if (closed || !reachable() || doc.hidden) return;
+      paintSound('done');
+      audio.click();
+    },
   });
   // A new gesture owns the floor. Do not let a late recognition result
   // interrupt a chosen line, change of speaker or newly typed question.
