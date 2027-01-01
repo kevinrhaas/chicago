@@ -55227,6 +55227,15 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **Ticket:** T-4868, T-4869, T-4870.
 **Recorded:** 2027-01-01.
 
+### L-1871-hotel-crystal-4877 — The light through a hotel goblet
+
+**Decision:** In the 1871 hotels, estimate the view down through clear table glass from the light on a pale horizontal surface beneath it. Let the lip and stem catch light from the room. Keep the darker bottle glass tinted.
+**Evidence:** The table settings follow L-1871-glass-interiors. The comparisons in T-4866 record how the old shading made a clear bowl look like a brown cup. They establish no historical property of the glass.
+**What is reconstructed:** The brightness of the cloth seen through the bowl, the residual tint and the strength and width of the highlights are visual estimates. The model approximates the light behind the glass. It does not trace the weave or the outline of a plate through the bowl.
+**How to resolve:** Compare a period goblet on a pale cloth by window light and by gaslight from more than one angle.
+**Ticket:** T-4877.
+**Recorded:** 2027-01-01.
+
 ### L-1871-erie-sand-4892 — Sand at the foot of Erie Street
 
 **Decision:** Let sand drift over the end of the dirt road where Erie Street reaches the Sands.

@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1997,
+  "count": 1998,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -115343,6 +115343,41 @@
         "T-4868",
         "T-4869",
         "T-4870"
+      ]
+    },
+    {
+      "id": "L-1871-hotel-crystal-4877",
+      "title": "The light through a hotel goblet",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-01",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "In the 1871 hotels, estimate the view down through clear table glass from the light on a pale horizontal surface beneath it. Let the lip and stem catch light from the room. Keep the darker bottle glass tinted."
+        },
+        {
+          "label": "Evidence",
+          "text": "The table settings follow “How glass, mirrors, brass and painted iron answer the eye indoors”. The comparisons in earlier work record how the old shading made a clear bowl look like a brown cup. They establish no historical property of the glass."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The brightness of the cloth seen through the bowl, the residual tint and the strength and width of the highlights are visual estimates. The model approximates the light behind the glass. It does not trace the weave or the outline of a plate through the bowl."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare a period goblet on a pale cloth by window light and by gaslight from more than one angle."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-01."
+        }
+      ],
+      "work_refs": [
+        "T-4866",
+        "T-4877"
       ]
     },
     {
