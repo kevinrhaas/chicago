@@ -11,7 +11,8 @@
  *    the ease of the outer sleeve);
  *  - Mary Reynolds' apron strap and its frill standing out past her shoulder (mary-apron-bib-front,
  *    -three-quarter): how far the strap stands off her bodice where it goes over the top of the
- *    shoulder (human-trim.js STRAP_LAY), and the frill there, as round 13 measured it.
+ *    shoulder and how far out the frill beside it reaches (human-trim.js STRAP_LAY: laid in, and its outer edge
+ *    drawn in toward the neck over the top), and the frill's outer edge off the bodice, as round 13 measured it.
  * `--js <dir>` runs the same measures on another copy of renderers/web/js (the before numbers).
  * Node evidence only (bind-pose geometry and the idle and walk clips' frames, turned and swinging);
  * no GPU render.
@@ -174,15 +175,15 @@ const boneAt = (scene, name) => { let b = null; scene.traverse((o) => { if (o.is
 // the coachman 18 and 20, Peck 22 and 22, the private 14 and 18, all 168-175 degrees. After: 7-19 folds (each
 // no more than before), 13-22 degrees.
 const PIT = Object.freeze({ folds: 20, shadeP95: 25 });
-const STRAP = Object.freeze({ p50: [6.5, 7], p90: [8, 9.5] }); // mm the strap stands off the bodice over the shoulder, LOD0 and LOD1 (before 10.1/10.8 and 8.9/12.4; after 6.2/7.3 and 6.4/8.6: left as it lies where it crosses the collar)
-// The frill: how far out it reaches from the middle (mm; before 166.3 and 167.3: no further out than that), and
-// round 13's bound on its outer edge off the bodice. (Round 13's reach past the strap grows by what the strap was laid in.)
-const FRILL = Object.freeze({ out: [167, 168], edge: [4, 4.5] });
+const STRAP = Object.freeze({ p50: [6.5, 7.5], p90: [9, 10] }); // mm the strap stands off the bodice over the shoulder, LOD0 and LOD1 (before 9.0/11.7 and 8.9/12.4; after 6.0/8.5 and 7.0/9.2: left as it lies where it crosses the collar)
+// The frill: how far out it reaches from the middle over the shoulder (mm; before 166.3 and 167.3, after 162.4 and 162.6:
+// the strap's outer edge drawn in there), and round 13's bound on its outer edge off the bodice.
+const FRILL = Object.freeze({ out: [164, 164.5], edge: [4, 4.5] });
 // ---- measures ---------------------------------------------------------------------------------
 const mm = (v) => +(v * 1000).toFixed(1);
 const out = {}, fails = [], strict = !jsAt;
 const check = (ok, msg) => { if (!ok && strict) fails.push(msg); };
-const pc = (a, q) => { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(s.length * q))]; };
+const pc = (a, q) => { const s = a.filter(Number.isFinite).sort((x, y) => x - y); if (!s.length) return 0; return s[Math.min(s.length - 1, Math.floor(s.length * q))]; };
 /** The figure posed in a clip at a fraction of it, then the extra turns. */
 function clipFigure(g) {
   const sc = SkeletonUtils.clone(g.scene), root = new THREE.Group(); root.add(sc);

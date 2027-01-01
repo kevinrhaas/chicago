@@ -1603,8 +1603,10 @@ export const RUFFLE = Object.freeze({ piece: /apron_strap_frills(_lod\d+)?$/, st
  *  9-10 mm proud of a sloping shoulder once the layers are settled, so its outer edge and the frill that follows it show as a
  *  corner past the shoulder from the front. Each point is drawn in along the bodice's normal to `gap` off it, weighted by how
  *  much the bodice faces up there (`flat`, evened `even` passes along the strap so the chest part is left as it was), and
- *  not where the strap crosses over a collar (`over`, `clear`), which would come through it as she moves. Only ever moves a point inward. Every apron strap with frills goes through it, before its frill is built. */
-export const STRAP_LAY = Object.freeze({ gap: [0.004, 0.0045, 0.007, 0.009], flat: [0.15, 0.6], even: 12, over: /collar(_lod\d+)?$/, clear: [0.01, 0.03] });
+ *  not where the strap crosses over a collar (`over`, `clear`), which would come through it as she moves. Over the top of
+ *  the shoulder its outer edge is drawn in toward the neck by `narrow` of the band's width, so its corner no longer meets the
+ *  sleeve head (round 14's first pictures: laid closer alone, the corner still showed). Only ever moves a point inward. Every apron strap with frills goes through it, before its frill is built. */
+export const STRAP_LAY = Object.freeze({ gap: [0.004, 0.0045, 0.007, 0.009], flat: [0.15, 0.6], even: 12, over: /collar(_lod\d+)?$/, clear: [0.01, 0.03], narrow: 0.3 });
 function layStrap(strap, under, lod, over = []) {
   const C = STRAP_LAY, S = surfaceOf(under), W = weldMeshes([strap]), G = W.G, gap = C.gap[Math.min(lod, 3)];
   // where the strap crosses over a collar (`over`) it is left as it lies: nothing drawn in within clear[0] of it, all beyond clear[1]
@@ -1626,9 +1628,26 @@ function layStrap(strap, under, lod, over = []) {
   // the measure of the cloth facing up evened over the strap, so the strap comes down without a step
   for (let it = 0; it < C.even; it++) { const E = Float64Array.from(up); for (let g = 0; g < G; g++) { const nb = W.nb[g]; if (!nb.length) continue; let a = 0; for (const h of nb) a += E[h]; up[g] = 0.5 * E[g] + 0.5 * a / nb.length; } }
   let n = 0, most = 0;
+  // across the band over the top of the shoulder: its outer edge drawn in toward the neck by `narrow` of its width
+  const P0 = Float64Array.from(W.P), shift = new Float64Array(G);
+  if (C.narrow > 0) for (let g = 0; g < G; g++) {
+    if (!(up[g] * free[g] > 1e-3) || !Number.isFinite(off[g])) continue;
+    const x = Math.abs(P0[g * 3]), y = P0[g * 3 + 1], z = P0[g * 3 + 2]; let lo = Infinity, hi = -Infinity;
+    for (let h = 0; h < G; h++) { if (Math.abs(P0[h * 3 + 2] - z) > 0.008 || Math.abs(P0[h * 3 + 1] - y) > 0.03 || Math.sign(P0[h * 3]) !== Math.sign(P0[g * 3])) continue; const xh = Math.abs(P0[h * 3]); if (xh < lo) lo = xh; if (xh > hi) hi = xh; }
+    if (!(hi - lo > 0.01)) continue;
+    shift[g] = up[g] * free[g] * C.narrow * (x - lo);
+  }
+  for (let it = 0; it < C.even; it++) { const E = Float64Array.from(shift); for (let g = 0; g < G; g++) { const nb = W.nb[g]; if (!nb.length) continue; let a = 0; for (const h of nb) a += E[h]; shift[g] = 0.5 * E[g] + 0.5 * a / nb.length; } }
   for (let g = 0; g < G; g++) {
-    if (!Number.isFinite(off[g]) || !(off[g] > gap)) continue;
-    const d = up[g] * free[g] * (off[g] - gap); if (!(d > 1e-5)) continue;
+    if (!Number.isFinite(off[g])) continue;
+    const d = off[g] > gap ? up[g] * free[g] * (off[g] - gap) : 0;
+    if (shift[g] > 1e-5) {
+      const s = Math.sign(P0[g * 3]), q = [P0[g * 3] - s * shift[g], P0[g * 3 + 1], P0[g * 3 + 2]], at = S.at(q); if (!at) continue;
+      const m = at.n, h = S.hit([q[0] + m[0] * 0.04, q[1] + m[1] * 0.04, q[2] + m[2] * 0.04], [-m[0], -m[1], -m[2]], 0.08); if (!h) continue;
+      const o = off[g] - d; for (let k = 0; k < 3; k++) W.P[g * 3 + k] = h[k] + m[k] * o;
+      n++; most = Math.max(most, d, shift[g]); continue;
+    }
+    if (!(d > 1e-5)) continue;
     for (let k = 0; k < 3; k++) W.P[g * 3 + k] -= nrm[g * 3 + k] * d;
     n++; most = Math.max(most, d);
   }
