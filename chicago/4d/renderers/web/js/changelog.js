@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4456, ts: '2027-01-01T03:58:09.509Z', date: 'Dec 31, 2026, 9:58 PM CT', title: 'Chicago after dark', kind: 'improvement',
+    items: [
+      'Look for a lantern at the fort gate in 1812 and reflectors in the 1835 lighthouse.',
+      'In 1871, light reaches the china in shop windows. In 1904, Prairie Avenue parlors glow steadily.',
+      'Light falls across the 1893 fair windows and climbs the curved front of the 1933 Pabst Casino.',
+    ] },
   { v: 4455, ts: '2027-01-01T03:55:02.587Z', date: 'Dec 31, 2026, 9:55 PM CT', title: 'Steady paint on the 1871 river tug', kind: 'fix',
     items: [
       'The tug keeps the same hull stripe, cabin paint and weathering as it passes.',
