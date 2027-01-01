@@ -199,21 +199,7 @@ async function stagePage(asset, instance, year, tag) {
         if (kind === 'daylight') { S.sun.intensity = 2.4; put(toCam - 0.7, 0.75, 8); says = 'stage sun 2.4 from 40 degrees to the camera\'s side and 43 degrees up, sky 1.6'; }
         else if (kind === 'eyes') { S.sun.intensity = 2.4; put(toCam - 0.6, 0.3, 8); says = 'stage sun 2.4, 35 degrees to the camera\'s side and 17 degrees up, sky 1.6'; }
         else if (kind === 'overcast') { S.sun.intensity = 0; S.sun.castShadow = false; hemi.intensity = 2.4; hemi.color.set(0xdfe3e8); says = 'no sun; a brighter, cooler sky (hemisphere 2.4) only'; }
-        else if (kind === 'backlight') {
-          // Put the low sun behind the visible ear in the three-quarter review.
-          // The old offset lit the far cheek and hid transmission on the near side.
-          S.sun.intensity = 3.5;
-          // In the 75 and 100 degree diagnostics the exposed ear changes sides.
-          const forward = Math.PI - S.heading() * Math.PI / 180;
-          const offset = Math.cos(toCam - forward) > Math.SQRT1_2 ? -0.70 : 0.70;
-          put(toCam + Math.PI + offset, 0.23, 8);
-          const toLight = S.sun.position.clone().sub(S.sun.target.position).normalize();
-          const toEye = c.clone().sub(S.sun.target.position).normalize();
-          if (!(toLight.dot(toEye) < -0.65)) throw new Error('Review sun must be behind the subject');
-          hemi.intensity = 0.65;
-          says = 'stage sun 3.5 behind the visible ear, 40 degrees off the rear axis and 13 degrees up, sky 0.65';
-        }
-        else if (kind === 'backlight-reference') { S.sun.intensity = 3; put(toCam + Math.PI + 0.35, 0.42, 8); hemi.intensity = 1.1; says = 'stage sun 3.0 behind the person, 24 degrees up, sky 1.1'; }
+        else if (kind === 'backlight') { S.sun.intensity = 3; put(toCam + Math.PI + 0.35, 0.42, 8); hemi.intensity = 1.1; says = 'stage sun 3.0 behind the person, 24 degrees up, sky 1.1'; }
         else if (kind === 'lamplight') {
           S.sun.intensity = 0; S.sun.castShadow = false; hemi.intensity = 0.12;
           S.scene.background.set(0x15171c); S.scene.fog.color.set(0x15171c);
@@ -683,8 +669,6 @@ async function legStage() {
         if (who === 'potawatomi_woman') {
           for (const [id, cam] of [['diag-backlight-profile', { distance_m: 1, bearing_deg: 75, eye_above_head_m: 0.05, aim_below_head_m: -0.04, fov: 24 }], ['diag-backlight-ear', { distance_m: 1, bearing_deg: 100, eye_above_head_m: 0.03, aim_below_head_m: 0.0, fov: 10 }], ['diag-backlight-front', { distance_m: 1, bearing_deg: 15, eye_above_head_m: 0.07, aim_below_head_m: -0.07, fov: 30 }]]) {
             await shootStage(page, cam);
-            const reference = await page.evaluate(() => window.__stage.review.light('backlight-reference'));
-            await diagStill(page, 'skin', `${id}-reference`, { person: p.label, camera: cam, note: reference });
             const says = await page.evaluate(() => window.__stage.review.light('backlight'));
             dlog(`${id}-lights`, { says, lights: await page.evaluate(() => window.__stage.dx.lights()), head: await page.evaluate(() => window.__stage.head()), cam: await page.evaluate(() => window.__stage.camera.position.toArray()), heading: await page.evaluate(() => window.__stage.heading()) });
             await diagStill(page, 'skin', id, { person: p.label, camera: cam, note: says });
@@ -919,6 +903,28 @@ async function legStage() {
       }
     } finally { await page.close(); }
   });
+  // T-4732 round 14 (H24 worker's copy): the lapel notch and the sleeve seam close, on the same sheet;
+  // John's coat (Kimball's pinstripe), August Billings's shirt, and a driver's body dealt a hickory-striped
+  // work shirt by a made-up id (no record: wornDress deals it by the id alone, as Node showed).
+  for (const [tag, pid, asset] of [['wool', 'pa1904_kimball_william_w', 'glessner_john_j_1904'], ['shirt', 'pa1904_glessner_john_j_c1900_august_billings', 'billings_august_1904_stable_helper'], ['stripeshirt', 'r14_shirt_anonymous_8', 'anonymous_working_driver_1904']]) {
+    await attempt('materials', `r14-${tag}`, async () => {
+      const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+      watch(page, 'materials');
+      try {
+        await page.goto(`${BASE}/tools/human_fabric_sheet.html?year=1904&season=fall&w=${W}&h=${H}&dpr=1&tier=full&lod=0`, { waitUntil: 'domcontentloaded', timeout: 300_000 });
+        await page.waitForFunction(() => window.__sheet?.ready, null, { timeout: 600_000, polling: 500 });
+        await page.evaluate(([p, a]) => window.__sheet.show(p, a), [pid, asset]);
+        note(`r14 ${tag} patterned: ${JSON.stringify(await page.evaluate(() => { const out = []; window.__sheet.actor().root.traverse((o) => { if (!o.isMesh || !o.visible) return; for (const m of [].concat(o.material)) { const u = window.__sheet.uniforms(m); out.push([o.name, m.name, u?.chiFinPat?.value?.toArray?.(), u?.chiFinArm?.value?.toArray?.()]); } }); return out; }))}`);
+        const shoot = async (name, view, yaw = null) => {
+          await page.evaluate(([v, y]) => window.__sheet.frame(v, 35, y), [view, yaw]);
+          const rel = await grab(page, fileFor('materials', name));
+          addShot({ group: 'materials', id: name, kind: 'still', file: rel, year: 1904, place: 'tools/human_fabric_sheet.html', person_id: pid, asset, wanted_material: tag, sheet_view: view, camera_bearing_deg: yaw });
+        };
+        if (tag === 'wool') { await shoot('wool-r14-lapel', 'lapel'); await shoot('wool-r14-lapel-yawm16', 'lapel', -16); }
+        await shoot(`${tag}-r14-coat`, 'coat'); await shoot(`${tag}-r14-shoulder-yaw60`, 'lapel', 60); await shoot(`${tag}-r14-shoulder-yawm60`, 'lapel', -60); await shoot(`${tag}-r14-side-yaw90`, 'coat', 90);
+      } finally { await page.close(); }
+    });
+  }
 
   // ---- finger (H44): the maid sweeping, her hand close (tools/human_task_strip.html) ---------------
   await attempt('finger', 'mary-sweep', async () => {
