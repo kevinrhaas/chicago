@@ -255,6 +255,8 @@ const BOX_FILE_M = 12;        // the next tree in its file is nearer than the st
 // planter reserves TRUNK_M * scale + TRUNK_CLEAR_M clear of paving
 // (tools/plant_prairie_1904_street_trees.py). No cut for a park or yard.
 export function streetSoilRadius(year, tree, outer = false) {
+  // Named grounds also record y_m, but only street trees get plank boxes.
+  if (tree.ground) return null;
   if (year === '1871' && (outer ? !tree.yard : Number.isFinite(tree.y_m))) return 0;
   if (year === '1904' && !outer) return .33 * (tree.scale ?? 1) + .10;
   return null;

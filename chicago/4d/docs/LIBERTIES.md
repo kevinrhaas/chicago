@@ -55239,7 +55239,7 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 ### L-planting-soil-4896 — Where the plantings meet the soil
 
 **Decision:** Show the existing field corn and root crops down to the soil. Keep exposed earth inside the wooden tree boxes in 1871 and close to the roots along Prairie Avenue in 1904. Leave a continuous soil surface when the flowers in the two fair scenes recede.
-**Evidence:** The planting layouts follow L-t3498-forks-cornfield-1812 and L-t3476-dooryard-gardens. The street tree records and the planting clearances in the Prairie Avenue layout determine which trunks sit in grass or in wooden boxes. The fair beds follow L-planting-detail.
+**Evidence:** The planting layouts follow the company's cornfield at the forks in 1812 and the dooryard gardens in 1835. The 1871 street tree records distinguish trees in wooden boxes from groves on grass. The Prairie Avenue plan sets the clearance around each trunk. The fair beds follow L-planting-detail.
 **What is reconstructed:** The height of each drill, how much of each bulb shows, the timber grain, soil colour and edges of bare ground are visual estimates. Winter views of the fairgrounds illustrate the seasonal setting outside the dates of the fairs.
 **How to resolve:** Compare dated garden and street photographs with the planting rows, tree surrounds and bed profiles.
 **Ticket:** T-4896, T-4897, T-4898.

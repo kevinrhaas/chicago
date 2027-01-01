@@ -16,6 +16,9 @@ const { SPECIES } = await import('../renderers/web/js/trees.js');
 const spec = { ...SPECIES.ulmus_americana, speciesId:'ulmus_americana', arch:'ulmus_americana_vase',
   form:'gallery', h:[17,17], dbh:[.45,.7], spreadK:.85, boleK:.48, puffs:8, lean:.05 };
 const box = { e:0, n:0, y_m:0 }, tree = { scale:1 }, young = { scale:.5 };
+// Huntoon Place's grove records an elevation just like a walk tree,
+// but its trees stand in grass without boxes.
+const grove = { ground:'huntoon_place', y_m:3.2 };
 assert.equal(streetSoilRadius('1871', box), 0);
 assert.equal(streetSoilRadius('1871', tree), null, 'grove');
 assert.equal(streetSoilRadius('1871', {yard:true}, true), null, 'yard');
@@ -36,6 +39,7 @@ for (const level of ['full', 'balanced', 'light']) {
   wood.add(spec, 0,0,0,1, {soilRadius:streetSoilRadius('1871', box)});
   wood.add(spec, 5,0,0,1, {soilRadius:streetSoilRadius('1904', tree)});
   wood.add(spec, 10,0,0,.5, {soilRadius:streetSoilRadius('1904', young)});
+  wood.add(spec, -40,grove.y_m,0,1, {soilRadius:streetSoilRadius('1871', grove)});
   wood.add(spec, 1e5,0,1e5,1, {pool:true});
   const woodMat = new THREE.MeshStandardMaterial(), leafMat = woodMat.clone();
   const forest = await wood.build({woodMat,leafMat});
@@ -62,6 +66,12 @@ for (const level of ['full', 'balanced', 'light']) {
         assert(r<=radius && radius-r<1.5/255, 'loam fits the planting');
       }
     }
+    forest.update(new THREE.Vector3(-40,grove.y_m+1.6,1));
+    assert.equal(patch.geometry.drawRange.count,triangles*3);
+    const groveStart = at(0);
+    for (let i=groveStart; i<groveStart+17; i++) {
+      assert.equal(soilLimit.getX(i),1,'named grounds retain unboxed soil despite a recorded elevation');
+    }
     for (const yard of [false,true,false]) {
       const soilRadius = streetSoilRadius('1871',{yard},true);
       assert(forest.place(0,40,0,0,1,{soilRadius}));
@@ -73,4 +83,4 @@ for (const level of ['full', 'balanced', 'light']) {
   }
   forest.dispose(); woodMat.dispose(); leafMat.dispose();
 }
-console.log('T-4897 PASS: boxed earth, two sizes of parkway elm, reused yard slots and phone tier');
+console.log('T-4897 PASS: boxed earth, unboxed grove, two sizes of parkway elm, reused yard slots and phone tier');
