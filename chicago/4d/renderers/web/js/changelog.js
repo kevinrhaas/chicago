@@ -1,4 +1,12 @@
 export const CHANGELOG = [ // newest first
+  { v: 4477, ts: '2027-01-01T23:17:47.126Z', date: 'Jan 1, 2027, 5:17 PM CT', title: '1871 streetlights, shop signs and baseball', kind: 'fix',
+    items: [
+      'Extinguished lamps stop lighting passersby.',
+      'Street names disappear with shattered lantern glass.',
+      'Spectators have room to stand along the foul lines.',
+      'Nearby shop signs sharpen without flickering.',
+      'Ground balls touch the field on each bounce.',
+    ] },
   { v: 4476, ts: '2027-01-01T22:57:44.062Z', date: 'Jan 1, 2027, 4:57 PM CT', title: 'From the fort wharf to the fair landings', kind: 'fix',
     items: [
       'Look beneath the 1812 wharf to see the ends of the boards. On South Water in 1835, the timbers darken where they meet the river.',
