@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4448, ts: '2027-01-01T01:19:34.077Z', date: 'Dec 31, 2026, 7:19 PM CT', title: 'A smoother crossing and surer footing on Prairie Avenue', kind: 'improvement',
+    items: [
+      'People slow down sooner when a passing horsecar would cut across their path.',
+      'A thin reflection follows the curve of the lower eyelid as the light changes.',
+      'On Prairie Avenue in 1904, a saddle horse’s hooves now meet the road.',
+    ] },
   { v: 4447, ts: '2026-12-31T23:52:38.360Z', date: 'Dec 31, 2026, 5:52 PM CT', title: 'Stop and talk to people in the street', kind: 'feature',
     items: [
       'Choose Talk in Nearby to ask about a life, a trade or the way to your next stop.',
