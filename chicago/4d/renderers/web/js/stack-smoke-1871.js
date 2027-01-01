@@ -126,11 +126,14 @@ export function createStackSmoke1871({ stacks = () => [], groundAt = () => 0, de
       if (!paused) clock += Math.max(0, Math.min(dt, 0.25));
       const list = hidden() ? [] : stacks();
       const tier = PUFFS[detail()] ? detail() : 'full';
-      const range2 = RANGE_M[tier] ** 2, eye = camera.position;
+      const range = RANGE_M[tier], range2 = range ** 2, eye = camera.position;
       let k = 0; near = 0;
       list.forEach((s, i) => {
         const dx = s.e - eye.x, dz = -s.n - eye.z;
-        if (dx * dx + dz * dz > range2) return;
+        const distance2 = dx * dx + dz * dz;
+        if (distance2 > range2) return;
+        // T-4888: let the whole column thin over the last tenth of the range before it drops out.
+        const visibility = 1 - THREE.MathUtils.smoothstep(Math.sqrt(distance2), 0.9 * range, range);
         near += 1;
         let top = tops.get(s.id);
         if (top === undefined) { top = (groundAt(s.e, s.n) ?? 0) + s.top_m; tops.set(s.id, top); }
@@ -141,7 +144,7 @@ export function createStackSmoke1871({ stacks = () => [], groundAt = () => 0, de
           M.compose(P, camera.quaternion, S);
           mesh.setMatrixAt(k, M);
           mesh.setColorAt(k, colour.copy(DARK).lerp(PALE, q.shade));
-          alpha.setX(k, q.alpha);
+          alpha.setX(k, q.alpha * visibility);
           k += 1;
         }
       });

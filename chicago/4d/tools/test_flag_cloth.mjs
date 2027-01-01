@@ -72,6 +72,57 @@ try {
     const drop = 2 * Math.sin(shader.uniforms.uFlagClearance.value);
     if (Math.abs(drop - .12) > 1e-6) throw Error('short staff clearance');
     short.dispose();
+    // T-4887. The wind backs across the yaw seam, then reverses partway
+    // through the turn. Use the real holder and two lengths of cloth.
+    const turn = (hz, flagCloth, sharedGusts) => {
+      window.__chicago4d = { streetRealism:{flagCloth, sharedGusts} };
+      const flags = current.createFlags({ registry:new Map([[id, {
+        id, node:{userData:{flags:[2,4].map(fly => ({
+          pattern:'us_flag_37_star', head:[fly,0,10], foot:[fly,0,0],
+          radius_m:.04, fly_m:fly, hoist_m:fly/2,
+        }))}},
+      }]]), buildings });
+      const [small, large] = flags.group.children;
+      const wind = (fromDeg, mps = 4) => flags.setWind({ fromDeg, mps });
+      wind(100);
+      flags.update(0); // The arrival screen starts with the animation held.
+      const start = large.rotation.y;
+      if (Math.abs(start - 170*Math.PI/180) > 1e-9) throw Error('initial bearing');
+      if (flagCloth) {
+        wind(230, 0);
+        flags.update(0);
+        if (large.rotation.y !== start) throw Error('arrival calm turned a held flag');
+      }
+      wind(80);
+      if (!flagCloth) {
+        if (Math.abs(large.rotation.y + start) > 1e-9) throw Error('legacy bearing');
+        flags.dispose();
+        return;
+      }
+      flags.update(0);
+      if (large.rotation.y !== start) throw Error('turn during hold');
+      for (let i = 0; i < hz/5; ++i) flags.update(1/hz);
+      const mid = large.rotation.y;
+      if (!(start < mid && mid < small.rotation.y && small.rotation.y < 2*Math.PI-start))
+        throw Error('expected short arc and slower turn for longer cloth');
+      wind(230, 0);
+      flags.update(1);
+      if (large.rotation.y !== mid) throw Error('turn in calm');
+      wind(100);
+      flags.update(1/hz);
+      if (!(start < large.rotation.y && large.rotation.y < mid)) throw Error('interrupted turn');
+      flags.update(5);
+      if (Math.abs(large.rotation.y - start) > 1e-9) throw Error('turn did not settle');
+      flags.dispose();
+      return mid;
+    };
+    turn(30, false, false);
+    for (const gusts of [false,true]) {
+      const ref = turn(30, true, gusts);
+      for (const hz of [60,120]) {
+        if (Math.abs(turn(hz, true, gusts) - ref) > 1e-9) throw Error('frame-dependent turn');
+      }
+    }
     window.study = (pattern, speed, oblique, w) => {
       renderer.setSize(w, w*5/8, false);
       const drop = speed === 0 ? 2.66 : speed < 2 ? 2.22 : 1.72;

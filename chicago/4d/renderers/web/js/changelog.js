@@ -1,4 +1,26 @@
 export const CHANGELOG = [ // newest first
+  { v: 4468, ts: '2027-01-01T18:13:03.379Z', date: 'Jan 1, 2027, 12:13 PM CT', title: '1893 fair halls have their roofs and walls back', kind: 'fix',
+    items: [
+      'Brick, boards and roofing show again on the exhibition halls. They had gone flat on December 29.',
+    ] },
+  { v: 4467, ts: '2027-01-01T18:13:03.379Z', date: 'Jan 1, 2027, 12:13 PM CT', title: 'Flags turn, smoke fades and carriage wheels roll', kind: 'improvement',
+    items: [
+      'On Full detail, flags swing into a new wind. Longer flags take more time to turn.',
+      'In 1871, distant furnace smoke fades gradually as you move away.',
+      'Watch a carriage turn its front axle. The two wheels roll in opposite directions even at a stop.',
+    ] },
+  { v: 4466, ts: '2027-01-01T18:13:03.379Z', date: 'Jan 1, 2027, 12:13 PM CT', title: 'Catch a game at Lake Park', kind: 'feature',
+    items: [
+      'Choose any home date on the ballpark card to watch the White Stockings at 4 PM.',
+      'Search for baseball, train station, harbor or swing bridge in 1871.',
+      'Sand drifts over the end of Erie Street, and books and prints fill the windows on Booksellers’ Row.',
+    ] },
+  { v: 4465, ts: '2027-01-01T18:13:03.379Z', date: 'Jan 1, 2027, 12:13 PM CT', title: 'Keep talking to a neighbour', kind: 'feature',
+    items: [
+      'In Talk, choose More requests and Keep talking. Ask up to five questions without pressing Speak each time. Say “stop listening” to finish early.',
+      'Watch your listener lean in and nod as you pause.',
+      'Ask why an object matters to the giver. Have a witness show you the clue again or bring back word by name.',
+    ] },
   { v: 4464, ts: '2027-01-01T16:25:07.734Z', date: 'Jan 1, 2027, 10:25 AM CT', title: 'State Street shops and Prairie Avenue estates in 1893', kind: 'improvement',
     items: [
       'Look up at the twin pediments of the Fisk millinery house. Select a storefront to see the period evidence behind it.',

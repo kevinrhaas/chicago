@@ -18,6 +18,19 @@ const labels = Object.fromEntries(DESTINATION_GROUPS.map(k => [k.id, k.label]));
 const order = Object.fromEntries(DESTINATION_GROUPS.map((k, i) => [k.id, i]));
 const tradeFunction = /(?:^|_)(?:store|shop|warehouse|manufactory|tannery|brickyard)(?:_|$)|tavern_inn|auction_room|printing_office|boarding_house|hotel_stable/;
 
+// Search words only. Welcome and Go to keep the authored names, and visitors
+// can choose either the view inside Lake Park or the grounds' own card.
+const ballTerms = 'baseball base-ball ballpark ballfield games';
+const depotTerms = 'train station railroad station railway station';
+const terms1871 = new Map([
+  ['start_ball_grounds', ballTerms],
+  ['white_stockings_ball_grounds_1871', ballTerms],
+  ['start_great_central', depotTerms],
+  ['great_central_depot_1871', depotTerms],
+  ['start_river_mouth', 'harbor harbour docks'],
+  ['start_clark_bridge', 'swing bridge'],
+]);
+
 /**
  * T-2740: the orders Go to offers. The owner, 2026-10-17: "order those by address number,
  * name of building, owner of building and also distance closest furthest". Each order puts
@@ -157,6 +170,7 @@ export const isStop = (p) => /^stop:/.test(String(p?.id ?? '')) || /^Railway sta
 export function createDestinations({ scene, index, registry, people, positionOf, businesses = null,
   directoryRows = [], standFor = null, router = null, terrain = null, places = null, exhibitRecord = null } = {}) {
   const targets = [];
+  const aliases = scene?.id === '1871' ? terms1871 : null;
   const titleOf = id => registry?.has?.(id) ? displayName(registry.get(id)?.sidecar ?? {}, id).title : null;
   const position = id => {
     const p = positionOf?.(id);
@@ -170,7 +184,7 @@ export function createDestinations({ scene, index, registry, people, positionOf,
     // T-3436: a viewpoint is listed by its short name ("Pullman House"); its full line stays
     // searchable and is the row's tooltip.
     targets.push({ ...a, kind: 'anchor', group: 'viewpoints', label: a.short || a.label || a.id, title: a.label || null, sub: facing,
-      glyph: a.glyph || null, e: a.local_e, n: a.local_n, search: normal([a.id, a.short, a.label, 'viewpoint'].filter(Boolean).join(' ')) });
+      glyph: a.glyph || null, e: a.local_e, n: a.local_n, search: normal([a.id, a.short, a.label, 'viewpoint', aliases?.get(a.id)].filter(Boolean).join(' ')) });
   }
   /**
    * T-3993 (Kevin 2026-12-04: "all of the notable stops in the go to list, like the [tunnel]
@@ -202,7 +216,7 @@ export function createDestinations({ scene, index, registry, people, positionOf,
       address: addressOf(name.title, s.placement?.symbolic_location, s.aka ?? []), owner: ownerOf(s, id, name, titleOf), vacant: name.vacant || undefined,
       presence: structureGrade(s), position: s.placement?.position_confidence || 'reconstructed',
       e: pos?.e, n: pos?.n, limit: pos ? null : 'No known address',
-      search: normal([searchTerms(s, id), fn, labels[group]].filter(Boolean).join(' ')) });
+      search: normal([searchTerms(s, id), fn, labels[group], aliases?.get(id)].filter(Boolean).join(' ')) });
   }
   const structures = new Map(targets.filter(t => t.kind === 'structure').map(t => [t.id, t]));
   const structureAt = id => structures.get(id) ?? null;
