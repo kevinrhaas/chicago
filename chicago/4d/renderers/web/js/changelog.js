@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4457, ts: '2027-01-01T07:09:48.191Z', date: 'Jan 1, 2027, 1:09 AM CT', title: 'Talk to spectators in the stands', kind: 'feature',
+    items: [
+      'Choose a nearby spectator at a show or ball game. They can turn toward you and answer while keeping their seat.',
+      'An optional local voice lab lets thirteen speakers answer questions aloud from their dated records.',
+    ] },
   { v: 4456, ts: '2027-01-01T03:58:09.509Z', date: 'Dec 31, 2026, 9:58 PM CT', title: 'Chicago after dark', kind: 'improvement',
     items: [
       'Look for a lantern at the fort gate in 1812 and reflectors in the 1835 lighthouse.',
