@@ -336,6 +336,8 @@ test('each serving foot meets its own shadow on the linen at either hotel table 
     }, mk);
     // The shelf keeps its ordinary patch and the table its four-legged mask.
     assert.deepEqual([...contact.owner], [0, 1, 2, 2, 2, 2]);
+    const { table: legs, solid, vessel } = M.CONTACT_SHAPE;
+    assert.deepEqual([...contact.shape], [legs, solid, vessel, vessel, vessel, vessel]);
     const m = instances.matrix.subarray(32);
     assert.ok(Math.abs(m[13] - 6.762) < 1e-5);
     const feet = [2, 3, 4, 5].map(i => contact.matrix.subarray(16 * i, 16 * (i + 1)));

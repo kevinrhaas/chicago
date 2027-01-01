@@ -50,8 +50,9 @@ export const DRAWS_INSIDE_BY_TIER = Object.freeze({ light: 60, balanced: 100, fu
 export const drawsInsideFor = (tier) => DRAWS_INSIDE_BY_TIER[tier] ?? DRAWS_INSIDE;
 /** A flat piece lies this far over the floor (wear lowest, then cloth), so neither fights the boards. */
 const LIFT = { wear: 0.003, textile: 0.007, step: 0.0013 };
-// The hotel's four contact masks share one RGBA texture, in this channel order.
-export const CONTACT_SHAPE = { chair: 0, solid: 1, table: 2, stair: 3 };
+// The first four hotel masks share one RGBA texture. A vessel's round foot
+// uses no channel: furniture-draw.mjs shades it directly in the same draw.
+export const CONTACT_SHAPE = { chair: 0, solid: 1, table: 2, stair: 3, vessel: 4 };
 /** T-4075: the soft patch under a piece that stands on the floor: how far it reaches past the
  *  piece's footprint, how high over the floor it lies (over a rug's textile, 0.007 + its steps),
  *  and how dark it is at its middle (critic 4, 2026-12-12: "nothing casts a shadow ... the barrel,
@@ -1643,17 +1644,21 @@ export const PROFILES = {
  *  two rings by advancing whichever side has the earlier midpoint round the circle.
  *  A tie makes a quad. A ring of zero sides closes the well with an upright normal. */
 function tableVessel(B, cx, cz, r, h, profile) {
-  function ring([radius, y, sides], tilt) {
+  function ring([radius, y, sides], tilt, wrap) {
     const angle = tilt * Math.PI / 180, out = Math.cos(angle);
     return Array.from({ length: sides + 1 }, (_, i) => {
       const t = i === sides ? 0 : i * 2 * Math.PI / sides;
       const x = Math.sin(t), z = Math.cos(t), u = r * radius * x, v = r * radius * z;
-      return { p: [cx + u, h * y, cz + v], uv: [u, -v], n: [out * x, Math.sin(angle), out * z] };
+      const uv = wrap ? [wrap * i / sides, h * y] : [u, -v];
+      return { p: [cx + u, h * y, cz + v], uv, n: [out * x, Math.sin(angle), out * z] };
     });
   }
   for (let k = 0; k + 1 < profile.length; k++) {
-    const [, , m, role, start, end] = profile[k], n = profile[k + 1][2];
-    const a = ring(profile[k], start), b = ring(profile[k + 1], end);
+    const [r0, y0, m, role, start, end] = profile[k], [r1, y1, n] = profile[k + 1];
+    // Unroll steep bands at their mean circumference. Looking straight
+    // down on a nearly upright stem collapses its scan to a thin line.
+    const wrap = n && h * (y1 - y0) > r * Math.abs(r1 - r0) ? Math.PI * r * (r0 + r1) : 0;
+    const a = ring(profile[k], start, wrap), b = ring(profile[k + 1], end, wrap);
     B.as(role, () => {
       for (let i = 0, j = 0; i < m || j < n;) {
         const order = (2 * i + 1) * n - (2 * j + 1) * m;
@@ -2107,10 +2112,10 @@ export function instancesOf(plan, kit, flights = []) {
     if (served) {
       // The two compotes and two glasses of vessel(), transformed with their own
       // instance. Fade each patch by 1.6 foot radii, leaving the linen between clear.
-      // All four share the existing mask and disappear with the serving piece.
+      // All four disappear with the serving piece.
       const foot = (x, z, radius) => {
         const span = 3.2 * radius;
-        contacts.push({ room: rooms.get(thing.room), owner: list.length, shape: CONTACT_SHAPE.solid,
+        contacts.push({ room: rooms.get(thing.room), owner: list.length, shape: CONTACT_SHAPE.vessel,
           matrix: [M[0] * span, 0, M[2] * span, 0, 0, 1, 0, 0, M[8] * span, 0, M[10] * span, 0,
             M[12] + M[0] * x + M[8] * z, y + LIFT.step, M[14] + M[2] * x + M[10] * z, 1] });
       };

@@ -11,7 +11,7 @@ import { GUEST_PAPERS, guestScheme } from './hotel-guest-floor.mjs';
 export const HOTEL_PATTERN = { plain: 0, marble: 1, panel: 2, paper: 3, carpet: 4, parquet: 5,
   // T-4089: the guest chambers' papers, the house's print on other grounds (GUEST_PAPERS 1..3)
   paper_sage: 6, paper_rose: 7, paper_grey: 8, linen: 9, china: 10 };
-export const TREMONT_PATTERN = { ...HOTEL_PATTERN, shellfish: 11 };
+export const TREMONT_PATTERN = { ...HOTEL_PATTERN, shellfish: 11, counter: 12 };
 const GUEST_PAPER = [HOTEL_PATTERN.paper, HOTEL_PATTERN.paper_sage, HOTEL_PATTERN.paper_rose, HOTEL_PATTERN.paper_grey];
 const P = HOTEL_PATTERN;
 const schemes = {
@@ -121,6 +121,10 @@ export function hotelPatterns(building, plan) {
     const vein = 0.44 * band(ridge, 0.34) + 0.56 * band(ridge, 0.10);
     const cloud = 0.86 + 0.07 * wash + 0.04 * fleck;
     put(P.marble, white, [0, 0, 0], vein, cloud);
+    // The oyster counter is one pale slab. The floor shader would lay
+    // dark floor tiles and grout over it if it used the floor layer.
+    if (oysterBar) put(TREMONT_PATTERN.counter, [244, 241, 232], [129, 133, 139], vein,
+      0.96 + 0.034 * wash + 0.035 * fleck);
 
     // A pair of vertical panels between a foot rail and a moulded cap.
     const edge = Math.min(seam(2 * u) / 2, v - 0.06, 0.94 - v);

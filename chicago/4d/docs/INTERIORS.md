@@ -2189,8 +2189,10 @@ rests on the cloth at `LINEN_HEIGHT_M` above the tabletop. Its shadow
 follows the same transform and disappears with the serving set. A bowl
 uses twelve sides at the glazed lip and four on the stem. At the Tremont,
 `tremont-service.mjs` shares a single print layer between the outside of a
-closed shell, the open shell and the cut lemon. The silverware, serving
-pieces and food are reconstructions.
+closed shell, the open shell and the cut lemon. A second layer carries
+the marble veining without the floor's joints. The 60 mm slab covers the
+tallest generated bay and the wider procedural top. The silverware,
+serving pieces, stone and food are reconstructions.
 
 The dining room’s exposure meter counts the direct sunlight that the
 renderer draws separately on floors and walls. It subtracts the share

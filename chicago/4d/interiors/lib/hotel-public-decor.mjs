@@ -61,6 +61,21 @@ function frameOf(D, at, facing_deg, y, surface) {
       surface(RIM.map(([x, z]) => P([lu + radius * x, h, ln + radius * z])),
         RIM.map(([x, z]) => [0.5 + 0.5 * x, 0.5 + 0.5 * z]), [255, 255, 255], HOTEL_PATTERN.china, FINISH.glazed);
     },
+    marbleSlab(half, depth, h) {
+      const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+      const edge = (up, inset) => corners.map(([i, j]) => P([i * (half - inset), up, j * (depth - inset)]));
+      const base = edge(0, 0), shoulder = edge(h - 0.005, 0), top = edge(h, 0.005);
+      const colour = tintOf(PAINT, MARBLE);
+      D.face(PAINT, colour, base, [0, -1, 0]);
+      for (let i = 0; i < 4; i++) {
+        const j = (i + 1) % 4;
+        const out = [base[i][0] + base[j][0] - 2 * at[0], 0, base[i][2] + base[j][2] - 2 * at[1]];
+        D.face(PAINT, colour, [base[i], base[j], shoulder[j], shoulder[i]], out);
+        D.face(PAINT, colour, [shoulder[i], shoulder[j], top[j], top[i]], [0, 1, 0]);
+      }
+      surface(top, corners.map(([i, j]) => [i * half / 2.1 + j * 0.13, j * depth / 1.2 + i * 0.24]),
+        [255, 255, 255], TREMONT_PATTERN.counter, FINISH.glazed);
+    },
     seafood(rim, uv, h, baseScale, tint) {
       const top = rim.map(P), centre = axis => top.reduce((sum, p) => sum + p[axis], 0) / top.length;
       const cx = centre(0), cz = centre(2);
@@ -480,9 +495,11 @@ function tableSetting(L, { w = 1.8, d = 1.1, per = 3, oysters = false, k = 0 }) 
 /** The opener's counter: a marble slab, oysters on ice in their tin, plates opened and waiting, lemons, the pepper sauce. */
 function oysterBar(L, { w = 6 }) {
   const h = w / 2;
-  L.box(PAINT, MARBLE, -h - 0.03, 0, -0.38, h + 0.03, 0.04, 0.4, true);
-  L.box(PAINT, VEIN, -h - 0.035, -0.03, 0.385, h + 0.035, 0, 0.405);
-  const top = 0.04;
+  // The generated bar bays reach 53 mm above the 1.05 m seat. The
+  // procedural top is lower but projects another 100 mm at each end.
+  const top = 0.06;
+  L.marbleSlab(h + 0.11, 0.41, top);
+  L.box(PAINT, VEIN, -h - 0.115, -0.03, 0.395, h + 0.115, 0, 0.415);
   for (const [j, u0] of [-h + 0.75, 0.45].entries()) {
     // the tin of oysters in the shell on broken ice
     L.box(PAINT, TIN, u0 - 0.42, top, -0.3, u0 + 0.42, top + 0.09, 0.12);
@@ -492,7 +509,11 @@ function oysterBar(L, { w = 6 }) {
       shell(L.seafood, u, n, top + 0.092, Math.PI * pick(i, j + 2), i, true);
     }
   }
-  for (const [i, u] of [-h + 1.75, -h + 2.2, 1.35, 1.8].entries()) if (u < h - 0.2) oysterPlate(L, u, 0.14 + 0.05 * (i % 2), top);
+  for (const [i, u] of [-h + 1.75, -h + 2.2, 1.35, 1.8].entries()) if (u < h - 0.2) {
+    const n = 0.14 + 0.05 * (i % 2);
+    L.cyl(PAINT, WHITE, u, n, 0.14, top, top + 0.008, 16, false);
+    oysterPlate(L, u, n, top);
+  }
   // clean plates, the lemons, the cruets, the opener's knife and his board
   for (const u of [-0.55, -0.3]) if (Math.abs(u) < h) {
     const high = top + 0.1 + 0.05 * pick(u * 10, 1);

@@ -12,7 +12,7 @@ import { PATTERN, REPEAT_M } from '../interiors/lib/crosby-patterns.mjs';
 import { drawHotelPublicDecor } from '../interiors/lib/hotel-public-decor.mjs';
 import { FINISH } from '../interiors/lib/finish.mjs';
 import { HOTEL_PATTERN, TREMONT_PATTERN } from '../interiors/lib/hotel-patterns.mjs';
-import { CONTACT, CONTACT_SHAPE } from '../interiors/lib/models.mjs';
+import { buildModel, CONTACT, CONTACT_SHAPE, instancesOf } from '../interiors/lib/models.mjs';
 import { BUDGET } from '../interiors/lib/assemble.mjs';
 import * as door from '../interiors/lib/door.mjs';
 import * as job from '../interiors/lib/entry-job.mjs';
@@ -255,8 +255,13 @@ function checkHotelContacts(x, plan) {
   assert.match(shader.vertexShader, /vContact = ipContact/);
   assert.match(shader.fragmentShader, /dot\(texture2D\(alphaMap, vAlphaMapUv\), vContact\)/);
   assert.equal(mesh.material.alphaMap.image.data.length, 32 * 32 * 4);
-  const { chair, table, stair } = CONTACT_SHAPE;
+  assert.match(shader.fragmentShader, /smoothstep\(0\.0, 1\.0, dot\(d, d\)\)/);
+  const { chair, table, stair, vessel, solid } = CONTACT_SHAPE;
   const alpha = furniture.hotelContactAlpha;
+  close(alpha(0.8, 0.5, vessel), alpha(0.68, 0.74, vessel));
+  close(alpha(0.8, 0.5, vessel), alpha(0.8, 0.5, solid));
+  assert.equal(alpha(0.8, 0.9, vessel), 0);
+  assert.ok(alpha(0.8, 0.9, solid) > 0);
   assert.ok(alpha(0.78, 0.76, chair) > alpha(0.5, 0.5, chair));
   assert.ok(alpha(0.885, 0.835, table) > alpha(0.5, 0.5, table));
   assert.ok(alpha(0.5, 0.95, stair) > alpha(0.5, 0.4, stair));
@@ -285,7 +290,9 @@ function checkHotelContacts(x, plan) {
     let k = 0;
     for (let i = 0; i < c.room.length; i++) {
       if (!dining.has(c.room[i]) || !shown.has(c.owner[i])) continue;
-      assert.equal(channel.getComponent(k, c.shape[i]), 1);
+      // Four zeroes select the round serving foot. Other masks keep one channel
+      // even when the visible instances move between slots as the budget changes.
+      for (let j = 0; j < 4; j++) assert.equal(channel.getComponent(k, j), Number(j === c.shape[i]));
       close(mesh.instanceMatrix.array[k * 16 + 12], c.matrix[i * 16 + 12]);
       k++;
     }
@@ -497,6 +504,33 @@ test('each diner has a plate centred on the linen print and a glass to the right
     assert.equal(large > 0, oysters);
     assert.ok(faces.every(f => f.level === 1 && f.tag === 9 && f.cls === 'lime_plaster'));
   }
+});
+
+test('the Tremont marble covers both bar models and carries the served plates', () => {
+  const plan = read('interiors/landmarks/tremont_house_1871.plan.json'), kit = read('interiors/furniture/models.json');
+  const bar = plan.seats.find(s => s.id === 'oyster_bar'), room = plan.rooms.find(r => r.id === bar.room);
+  const { instances, models: [id] } = instancesOf({ ...plan, slots: [bar], fittings: [] }, kit);
+  const wood = new THREE.Box3();
+  for (const part of buildModel(kit, id).parts) {
+    wood.union(new THREE.Box3().setFromArray(part.position).applyMatrix4(new THREE.Matrix4().fromArray(instances.matrix)));
+  }
+  // Every other generated bay stands a little taller to avoid flicker where the tops lap.
+  const fit = furniture.fitOf(kit.models[id]), bays = [];
+  const n = furniture.fitBays(instances.matrix, 0, bays, 0, fit);
+  for (let i = 0; i < n; i++) {
+    const bay = new THREE.Box3().setFromArray([-fit.W / 2, 0, -fit.D / 2, fit.W / 2, fit.H, fit.D / 2]);
+    wood.union(bay.applyMatrix4(new THREE.Matrix4().fromArray(bays, 16 * i)));
+  }
+  const marble = new THREE.Box3(), plates = [];
+  const B = { poly(cls, level, pts, uv, normal, tag, tint, pattern) {
+    if (pattern === TREMONT_PATTERN.counter) marble.union(new THREE.Box3().setFromArray(pts.flat()));
+    if (pattern === TREMONT_PATTERN.china) plates.push(pts[0][1]);
+  } };
+  drawHotelPublicDecor(B, { ...plan, fixtures: plan.fixtures.filter(f => f.kind === 'oyster_bar') }, room, { trim: 9 });
+  assert.ok(marble.max.y > wood.max.y, 'the marble clears the highest bay');
+  for (const a of ['x', 'z']) assert.ok(marble.min[a] < wood.min[a] && marble.max[a] > wood.max[a], 'the marble covers the wood');
+  assert.ok(plates.every(y => y > marble.max.y), 'all the china is visible');
+  assert.equal(plates.filter(y => y - marble.max.y < 0.02).length, 4, 'four portions on the slab');
 });
 
 test('the Tremont serves six tapered half shells clear of the lemon and within the china rim', () => {
