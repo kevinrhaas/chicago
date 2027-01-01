@@ -175,11 +175,56 @@ const boneAt = (scene, name) => { let b = null; scene.traverse((o) => { if (o.is
 // the coachman 18 and 20, Peck 22 and 22, the private 14 and 18, all 168-175 degrees. After: 7-19 folds (each
 // no more than before), 13-22 degrees.
 const PIT = Object.freeze({ folds: 20, shadeP95: 25 });
-const STRAP = Object.freeze({ p90: [13, 13.5] }); // mm the strap stands off the bodice over the shoulder (p90), LOD0 and LOD1: held, not laid closer (before 11.7 and 12.4, after 12.1 and 13.0)
+const STRAP = Object.freeze({ p90: [9.5, 10] }); // mm the strap stands off the bodice over the shoulder (p90), LOD0 and LOD1 (before 11.7 and 12.4, after 8.5 and 9.2)
 // The frill: how far out it reaches from the middle over the shoulder (mm; before 166.3 and 167.3, after 162.7 and 163.3), and round 13's
 // bound on its outer edge off the bodice.
-const FRILL = Object.freeze({ out: [164.5, 165], edge: [4, 4.5] });
+const FRILL = Object.freeze({ out: [167, 168], edge: [4, 4.5] });
+// From the front (the review frame, 960 by 600 px): the strap and frill drawn above the line of her shoulders and collar, both
+// sides (px; dev 1281 and 1283, the strap standing 12 mm over the top of the shoulder; after, laid, 979 and 1012).
+const PAST = [1060, 1090];
+// The strap's corners whose shading normal turns against the face it belongs to (dev 75 and 23; the strap's normals summed
+// over its welded corners, round 14's second and third pictures' dark line beside the frill: 242 and 132).
+const AGAINST = [90, 35];
 // ---- measures ---------------------------------------------------------------------------------
+/** A z-buffer of which mesh is drawn at each pixel (posed), through a camera at `eye` aimed at `aim` (34 degree lens, 960 by
+ *  600, drawn at twice that); the pixels of meshes matching `piece` where the figure drawn without them shows background,
+ *  left and right of the frame's middle (px of the 960 by 600 frame). */
+function pastShoulders(meshes, eye, aim, piece) {
+  const W = 1920, H = 1200, cam = new THREE.PerspectiveCamera(34, W / H, 0.05, 20); cam.position.set(...eye); cam.lookAt(...aim); cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
+  const draw = (list) => {
+    const Z = new Float32Array(W * H).fill(Infinity), ID = new Int16Array(W * H).fill(-1), v = new THREE.Vector3();
+    list.forEach((m) => {
+      const mi = meshes.indexOf(m), P = posed(m), idx = m.geometry.index?.array; if (!idx || !m.visible) return;
+      const n = P.length / 3, S = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) { v.set(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]).project(cam); S[i * 3] = (v.x + 1) / 2 * W; S[i * 3 + 1] = (1 - v.y) / 2 * H; S[i * 3 + 2] = v.z; }
+      for (let t = 0; t < idx.length; t += 3) {
+        const a = idx[t] * 3, b = idx[t + 1] * 3, c = idx[t + 2] * 3, area = (S[b] - S[a]) * (S[c + 1] - S[a + 1]) - (S[c] - S[a]) * (S[b + 1] - S[a + 1]); if (!area) continue;
+        const x0 = Math.max(0, Math.floor(Math.min(S[a], S[b], S[c]))), x1 = Math.min(W - 1, Math.ceil(Math.max(S[a], S[b], S[c])));
+        const y0 = Math.max(0, Math.floor(Math.min(S[a + 1], S[b + 1], S[c + 1]))), y1 = Math.min(H - 1, Math.ceil(Math.max(S[a + 1], S[b + 1], S[c + 1])));
+        if (x1 - x0 > 800 || y1 - y0 > 800) continue;
+        for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+          const px = x + 0.5, py = y + 0.5, w0 = ((S[b] - px) * (S[c + 1] - py) - (S[c] - px) * (S[b + 1] - py)) / area, w1 = ((S[c] - px) * (S[a + 1] - py) - (S[a] - px) * (S[c + 1] - py)) / area, w2 = 1 - w0 - w1;
+          if (w0 < 0 || w1 < 0 || w2 < 0) continue;
+          const z = w0 * S[a + 2] + w1 * S[b + 2] + w2 * S[c + 2], k = y * W + x; if (z < Z[k]) { Z[k] = z; ID[k] = mi; }
+        }
+      }
+    });
+    return ID;
+  };
+  const all = draw(meshes), rest = draw(meshes.filter((m) => !piece.test(m.name))), out = { left: 0, right: 0 };
+  for (let k = 0; k < W * H; k++) if (all[k] >= 0 && piece.test(meshes[all[k]].name) && rest[k] < 0) out[k % W < W / 2 ? 'left' : 'right'] += 0.25;
+  return { left: Math.round(out.left), right: Math.round(out.right) };
+}
+/** A mesh's corners (a vertex of a triangle) whose shading normal turns against that triangle's own face. */
+function cornersAgainst(m) {
+  const P = m.geometry.attributes.position, N = m.geometry.attributes.normal, idx = m.geometry.index.array; let n = 0;
+  for (let t = 0; t < idx.length; t += 3) {
+    const [a, b, c] = [idx[t], idx[t + 1], idx[t + 2]], u = [P.getX(b) - P.getX(a), P.getY(b) - P.getY(a), P.getZ(b) - P.getZ(a)], w = [P.getX(c) - P.getX(a), P.getY(c) - P.getY(a), P.getZ(c) - P.getZ(a)];
+    const f = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; if (!Math.hypot(...f)) continue;
+    for (const i of [a, b, c]) if (f[0] * N.getX(i) + f[1] * N.getY(i) + f[2] * N.getZ(i) < 0) n++;
+  }
+  return n;
+}
 const mm = (v) => +(v * 1000).toFixed(1);
 const out = {}, fails = [], strict = !jsAt;
 const check = (ok, msg) => { if (!ok && strict) fails.push(msg); };
@@ -269,7 +314,15 @@ for (const lod of [0, 1]) {
   const reach = [1, -1].map((s) => mm(far(F, U, s) - far(S2, US, s))), out1 = Math.max(...[1, -1].map((s) => mm(far(F, U, s)))), sOut = Math.max(...[1, -1].map((s) => mm(far(S2, US, s))));
   const edge = U.filter((i) => (i - n0) % cols === cols - 1 && F[i * 3 + 1] > shoulder - 0.05).map((i) => off(pt(F, i)));
   const e50 = mm(pc(edge, 0.5));
-  out[`mary LOD${lod}`] = { strapOffBodiceP50Mm: s50, strapOffBodiceP90Mm: s90, strapPoints: sOff.length, strapOutMm: sOut, frillReachPastStrapMm: reach, frillOutMm: out1, frillEdgeOffBodiceP50Mm: e50 };
+  // From the front, as the review frame draws her (mary-apron-bib-front: 1.3 m, 0.1 m under the head bone, aimed 0.38 m
+  // under it, a 34 degree lens, 960 by 600): the strap and frill drawn above the line of her shoulders and collar.
+  const head = boneAt(fig.sc, 'head'), past = pastShoulders(fig.meshes, [head[0], head[1] - 0.1, head[2] + 1.3], [head[0], head[1] - 0.38, head[2]], /apron_strap/);
+  // The strap's shading normals against its own faces (a corner turned against the face it belongs to draws dark on a
+  // double-sided strap).
+  const against = cornersAgainst(strap);
+  out[`mary LOD${lod}`] = { strapOffBodiceP50Mm: s50, strapOffBodiceP90Mm: s90, strapPoints: sOff.length, strapOutMm: sOut, frillReachPastStrapMm: reach, frillOutMm: out1, frillEdgeOffBodiceP50Mm: e50, pastShoulderLinePx: past, strapCornersAgainstFace: against };
+  check(past.left + past.right <= PAST[lod], `Mary LOD${lod}: from the front her strap and frill stand over her shoulders' line by ${past.left + past.right} px of the review frame (${PAST[lod]})`);
+  check(against <= AGAINST[lod], `Mary LOD${lod}: ${against} of her strap's corners are shaded against their own face (${AGAINST[lod]})`);
   check(s90 <= STRAP.p90[lod], `Mary LOD${lod}: her strap stands ${s90} mm (p90) off her bodice over the shoulder (${STRAP.p90[lod]})`);
   check(out1 <= FRILL.out[lod], `Mary LOD${lod}: the frill reaches ${out1} mm out from her middle over the shoulder (${FRILL.out[lod]})`);
   check(e50 <= FRILL.edge[lod], `Mary LOD${lod}: the frill's outer edge over the shoulder stands ${e50} mm off the bodice (p50; ${FRILL.edge[lod]})`);
