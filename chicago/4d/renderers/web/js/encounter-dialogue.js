@@ -497,6 +497,8 @@ function prompts(p, state, intent, destination, qs, stories) {
     return choices;
   }
   if (state.clue && !state.collected && intent === 'greet') add('inspect', 'What was the clue again?');
+  if (state.clue && !p.errand?.witness && !p.errand?.complete && ['help', 'collect', 'inspect'].includes(intent))
+    add('interest', 'Why does that matter to you?');
   if (state.collected && !p.errand?.complete) {
     if (intent === 'collect' || intent === 'inspect' || intent === 'greet') add('purpose', 'What should I do next?');
     else if (intent === 'purpose') add('inspect', 'What was the clue again?');
@@ -563,6 +565,13 @@ export function dialogueTurn(ctx, previousState, input = 'greet') {
   // An exchange occurs outside the ordinary question state. A witness can
   // explain a mark again only immediately after actually examining it.
   const previous = ctx.previous, source = previous?.row;
+  // A short "why" belongs to this puzzle only while it is on the table.
+  // A fresh conversation, an improvised line or a witness changes the subject.
+  if (!job && !p.young && state.clue && !p.errand?.complete && !p.errand?.witness
+    && ['help', 'collect', 'inspect', 'purpose'].includes(last)
+    && previous?.grade === 'reconstructed' && previous.state?.key === p.key
+    && previous.state.day === p.day && previous.state.turns === old.turns
+    && previous.state.mark === mark && /^(?:interest|why does that matter to you)$/.test(s)) intent = 'interest';
   const explained = !p.young && previous?.intent === 'witness' && source?.witness?.id === p.id
     && source.id !== p.id && source.state?.key === p.scene + ':' + source.id
     && source.item?.id === 'token:' + source.state.key && Object.hasOwn(MARKS, source.state.mark)
@@ -581,7 +590,7 @@ export function dialogueTurn(ctx, previousState, input = 'greet') {
   }
   if (intent === 'resume') intent = canContinue(state, own) ? 'more' : 'unknown';
   else if (intent === 'more') {
-    if (last === 'collect' || last === 'inspect' || last === 'purpose' || (last === 'help' && !p.young)) intent = 'purpose';
+    if (last === 'collect' || last === 'inspect' || last === 'purpose' || last === 'interest' || (last === 'help' && !p.young)) intent = 'purpose';
     else if (last === 'guide' || last === 'where') intent = 'where';
     else if (['name', 'work', 'family', 'roots', 'household'].includes(last) && !p.young) intent = 'detail';
     else if (!canContinue(state, own) || (last !== 'story' && last !== 'more')) intent = 'unknown';
@@ -666,6 +675,8 @@ export function dialogueTurn(ctx, previousState, input = 'greet') {
     }
     case 'reading':
       return say(explained.reply, 'concentration');
+    case 'interest':
+      return say(prop.interest, 'concentration', 'explain');
     case 'inspect':
       if (state.clue) return say(prop.hint, 'concentration', 'beckon', 'whisper');
       return say('There’s a little puzzle to it. Let me show you what to look for first.', 'indifferent', 'refuse');

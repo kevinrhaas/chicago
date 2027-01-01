@@ -318,6 +318,57 @@ const frames = (actor, seconds, input = null, flags = {}) => {
   }
 }
 
+// T-4889. A brougham's axle swings about its middle. Even with the team
+// standing still the two front hubs travel in opposite directions.
+{
+  const { rows } = JSON.parse(readFileSync(new URL('../data/transport/driven/loops.json', import.meta.url)));
+  const coach = rows.find(r => r.id === 'prairie_driven_brougham_loop_1904');
+  const row = { ...coach, route: routeFor(coach.route) };
+  const { actor, poses, advances } = setup({ row });
+  actor.stop('boarding');
+  actor.takeReins();
+  frames(actor, 2, { throttle: 0, steer: 1 });
+  const before = actor.snapshot();
+  frames(actor, 2, { throttle: 0, steer: -1 });
+  const after = actor.snapshot();
+  const sweep = row.track_m * row.steering_limit_deg * DEG;
+  const rolled = (a, b) => b.wheel_rotation_rad.map((r, i) => angle(r - a.wheel_rotation_rad[i]) * row.wheel_radii_m[i]);
+  rolled(before, after).forEach((m, i) => near(m, [0, 0, -sweep, sweep][i], 1e-9, `standing lock, wheel ${i}`));
+  assert.deepEqual(poses.at(-1).wheelRotation, after.wheel_rotation_rad);
+  near(after.total_distance_m, before.total_distance_m);
+  near(advances.length, 0);
+
+  // The difference in tyre travel across the front axle includes both the
+  // coach's turn (also seen at the rear) and the change of steering lock.
+  const turning = (team, input) => {
+    const a = team.snapshot();
+    if (input) team.drive(input);
+    team.update(1 / 30);
+    const b = team.snapshot(), [rl, rr, fl, fr] = rolled(a, b);
+    ok(b.total_distance_m > a.total_distance_m && b.steering_rad !== a.steering_rad, 'rolling and steering');
+    near((fr - fl) - (rr - rl), row.track_m * (b.steering_rad - a.steering_rad));
+  };
+  turning(actor, { throttle: 1, steer: 0 });
+  actor.dispose();
+  const [west, , east] = coach.route.bounds_enu_m;
+  const corner = east - west - 2 * coach.route.corner_radius_m;
+  const onRound = setup({ row: { ...row, initial_distance_m: corner - .01 } }).actor;
+  turning(onRound);
+  onRound.dispose();
+
+  let refuse = true;
+  const held = setup({ row: { ...row, assembly: { pose(p) { if (refuse && p.steering) throw Error('support'); } } } }).actor;
+  held.stop('boarding');
+  held.takeReins();
+  const start = held.snapshot();
+  frames(held, .2, { throttle: 0, steer: 1 });
+  assert.deepEqual(held.snapshot().wheel_rotation_rad, start.wheel_rotation_rad, 'no roll for a refused lock');
+  refuse = false;
+  frames(held, 2, { throttle: 0, steer: 1 });
+  near(rolled(start, held.snapshot())[2], sweep / 2);
+  held.dispose();
+}
+
 // --- backing up --------------------------------------------------------------------------
 // The test team's footprint, sampled round its envelope every quarter metre (vehicle-root local).
 const ENV = [-1, -2, 1, 4];

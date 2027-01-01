@@ -52,13 +52,14 @@ import { planarCoverPlanes } from './planar-occluders.js';
 import { opaqueConfidenceRange, programKeyOf } from './confidence.js';
 import { seasonPreservesSurface } from './season.js';
 import { isWallVineMaterial, patchVineLeafLight } from './leaf-light.js';
-import { materialKey as inspectionMaterialKey, captureHooks } from './batch-material.js';
+import { materialKey as inspectionMaterialKey, captureHooks, registerPatch } from './batch-material.js';
 import { enuToWorld, bearingToYaw, toFloatAttribute } from './terrain.js';
 import { dealTones, toneFor, toneFactors, NEUTRAL_TONE } from './facades.js';
 import { loadRoofRelief } from './roof-relief.js';
 import { filterGlessnerRoof } from './glessner-roof-filter.js';
 import { tintGlessnerGranite } from './glessner-stone.js';
 import {tintKeithStone} from './keith-stone.js';
+import { bookWindowCoordinates, BOOK_WINDOW_GLSL } from './shop-windows-1871.js';
 import { tintTinRoof1871 } from './tin-roofs-1871.js';
 import { loadWallRelief, stockadeCoordinates } from './wall-relief.js';
 import { loadMasonrySurfaces, masonryMeshes, masonrySubstrate } from './masonry-surfaces.js';
@@ -558,6 +559,27 @@ export function mapKey(t) {
     t.matrixAutoUpdate ? 'auto' : t.matrix.elements.join('/')].join(',');
 }
 
+// T-4893. Only the record's own backing gets a display. Keep the glass, its
+// reflections, the night window treatment and every other structure as drawn.
+export function dressBookshop(material, geo, sidecar) {
+  const coords = bookWindowCoordinates(sidecar, geo.getAttribute('position'));
+  geo.setAttribute('_bookWindow', new THREE.BufferAttribute(coords, 4, true));
+  const hooks = captureHooks(material), prior = material.onBeforeCompile;
+  const key = programKeyOf(material), id = 'book-window-1871-v1';
+  material.userData.bookWindow = id;
+  material.onBeforeCompile = (shader, renderer) => {
+    prior.call(material, shader, renderer);
+    shader.vertexShader = 'attribute vec4 _bookWindow; varying vec3 vBookWindow;\n'
+      + shader.vertexShader.replace('#include <begin_vertex>',
+        '#include <begin_vertex>\nvBookWindow = _bookWindow.xyz;');
+    shader.fragmentShader = BOOK_WINDOW_GLSL + shader.fragmentShader.replace('#include <color_fragment>',
+      '#include <color_fragment>\ndiffuseColor.rgb = swBookWindow(diffuseColor.rgb);');
+  };
+  material.customProgramCacheKey = () => key + '|' + id;
+  registerPatch(material, hooks, id, { key });
+  material.needsUpdate = true;
+}
+
 function materialKey(m) {
   const near = (v) => (typeof v === 'number' ? v.toFixed(3) : '-');
   const offset = m.polygonOffset ? `${m.polygonOffsetFactor}/${m.polygonOffsetUnits}` : '-';
@@ -572,6 +594,7 @@ function materialKey(m) {
     mapKey(m.roughnessMap),
     m.userData.roofFilter ?? '-',
     m.userData.glassPanes ?? '-',
+    m.userData.bookWindow ?? '-',
     m.userData.alleyFinish ?? '-',
     m.userData.earlyOpening ?? '-',
     m.userData.earlySplash ?? '-',
@@ -909,7 +932,8 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
       const shelteredFoliage = record.sidecar?.archetype === 'k13_conservatories' && bodyRole === 'k13_foliage';
       const finish = openingFinish(record.sidecar, bodyRole);
       const alley = record.sidecar?.archetype === 'k12_coach_house' ? alleyRole(bodyRole) : 0;
-      const ownMaterial = !!alley || preserveMaterials || !!finish || vineLeaves || shelteredFoliage || (!masonry.off && masonrySubstrate(bodyRole,
+      const bookshop = record.id === 'booksellers_row_1871' && bodyRole === 'backing';
+      const ownMaterial = bookshop || !!alley || preserveMaterials || !!finish || vineLeaves || shelteredFoliage || (!masonry.off && masonrySubstrate(bodyRole,
         record.sidecar, !!sourceMaterial.map, sourceMaterial.userData?.chiMasonryFabric) !== null);
       let material = preserveMaterials ? sourceMaterial.clone() : sourceMaterial;
       if (ownMaterial && !preserveMaterials) material = sourceMaterial.clone();
@@ -954,6 +978,7 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
         // After the channel exists and is float — see existenceFloor for why the
         // building's own existence grade governs what its parts may claim.
         applyExistence(prepared.geo, existenceFloor(record));
+        if (bookshop) dressBookshop(material, prepared.geo, record.sidecar);
         if (alley) finishAlley(material, prepared.geo, alley);
         // Only on a bound wall's geometry, and so only in a wall batch: a batch
         // takes its attribute set from its first geometry, and every geometry

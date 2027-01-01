@@ -16,6 +16,7 @@
  *     planks and under the flags; blended, no depth written.
  *  5. LIGHT: what waits for the raised walks (`treadOn`) does not keep the ground build alive
  *     behind it. It did, and 1871's load in a 32-bit browser went from about 2,950 to 3,210 MB.
+ *  6. SAND: sand drifts over the end of Erie Street on both tiers, clear of the walks.
  *
  * `--self-test` proves each check fires on a planted fault.
  */
@@ -132,13 +133,29 @@ function check({ edges, bare, light, held, code = landmarks }) {
     tread: num(code, /TREAD_RENDER_ORDER = ([\d.]+);/), planks: num(surfaces, /STREET_DECAL_ORDER = [^;]*walks: ([\d.]+)/), flags: num(surfaces, /DRESS_ORDER = [^;]*flags: ([\d.]+)/) };
   if (!(o.ground < o.edges && o.edges < o.ways && o.planks < o.tread && o.tread < o.flags && o.raised < o.treadRaised && o.treadRaised < o.raisedFlags)) fails.push(`wired: draw order ${JSON.stringify(o)}`);
   if (!/if \(edges\) \{[\s\S]{0,400}?depthWrite = false;[\s\S]{0,300}?blending = THREE\.CustomBlending;/.test(code)) fails.push('wired: the strips are not blended, or write depth');
+  // 6. The foot of Erie Street. Sample inward along the road from the lake end.
+  const erie = walks.find(x => x.id === 'erie_street_0071__3179_road');
+  const beach = doc.grounds.find(g => g.id === 'the_sands_1871').polys.find(p => p.kind === 'sand');
+  const [e, n] = erie.a, L = Math.hypot(erie.b[0] - e, erie.b[1] - n);
+  const ue = (erie.b[0] - e) / L, un = (erie.b[1] - n) / L;
+  for (const [tier, S] of [['full', edges.sand], ['light', light.sand]]) {
+    const tris = trianglesOf(S), sample = sampler(tris);
+    const drift = (d, offset) => sample(e + d * ue - offset * un, n + d * un + offset * ue);
+    if (!(drift(0, 0) > 0.95 && drift(1, 0) > 0 && drift(1, 0) < 0.5)) fails.push(`sand: ${tier} has no taper over the road end`);
+    for (const s of [-1, 1]) {
+      if (!(drift(0, s * 6) > 0.95 && drift(1, s * 6) > 0.6)) fails.push(`sand: ${tier} shoulder has no deeper drift`);
+    }
+    if (tris.some(t => t.some(v => !inside(beach.pts, v.e, v.n) || v.y < erie.y ||
+      Math.abs((v.n - n) * ue - (v.e - e) * un) > erie.width_m / 2 + 1e-6))) fails.push(`sand: ${tier} extends off the road onto a walk or leaves the beach`);
+  }
+  if (!code.includes("layEdges('ground-sand', soup.edges?.sand, TREAD_RENDER_ORDER")) fails.push('wired: sand must draw after the road');
   return { fails, kinds };
 }
 
 const real = { edges: build(), bare: build(doc, { walks: null }), light: build(doc, { detail: 'light' }), held: await holdsBuild() };
 if (!SELF) {
   const { fails, kinds } = check(real);
-  const tris = (b) => (b.ground.pos.length + b.tread.pos.length) / 9;
+  const tris = (b) => (b.ground.pos.length + b.tread.pos.length + b.sand.pos.length) / 9;
   console.log(`worn edges 1871 | ${tris(real.edges)} triangles, ${tris(real.light)} on a phone | ${Object.entries(kinds).map(([k, [g, a]]) => `${k} ${Math.round(g)}/${Math.round(a)} m`).join(', ')}`);
   for (const f of fails) console.log(`FAIL ${f}`);
   if (fails.length) process.exit(1);
@@ -158,6 +175,7 @@ if (!SELF) {
     'a strip over a laid walk': [{ ...real, bare: spill }, /place/],
     'no earth at the walk': [{ ...real, edges: real.bare }, /walk: no earth at the foot/],
     'the planks\' earth on a phone': [{ ...real, light: real.edges }, /a phone draws/],
+    'a square road end on a phone': [{ ...real, light: real.bare }, /sand: light has no taper/],
     'the strips under the ground': [{ ...real, code: landmarks.replace(/EDGES_RENDER_ORDER = [\d.]+;/, 'EDGES_RENDER_ORDER = 0.1;') }, /draw order/],
     'the ground build kept in memory': [{ ...real, held: await holdsBuild(true) }, /keeps the whole ground build/],
     'the strips writing depth': [{ ...real, code: landmarks.replace('blending = THREE.CustomBlending', 'blending = THREE.NormalBlending') }, /not blended/],

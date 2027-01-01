@@ -3,6 +3,8 @@
 // Manual integration on a Mac with say, ffmpeg and Playwright. --download
 // explicitly fetches the two local models in an isolated browser profile.
 // Synthetic MediaStreams are the only input. Never open a real microphone.
+// Add --keep to use one consented exchange, including an automatic
+// follow-up after the generated answer and a spoken stop.
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -12,6 +14,9 @@ import assert from 'node:assert/strict';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const host = 'http://127.0.0.1:' + Number(process.env.ENCOUNTER_PORT ?? 4836);
 const download = process.argv.includes('--download');
+const explainClue = process.argv.includes('--clue');
+const handsFree = explainClue || process.argv.includes('--keep');
+if (handsFree && !download) throw Error('Use --keep with --download in a fresh test profile');
 const profile = await mkdtemp(join(tmpdir(), 'chicago-speak-'));
 const errors = [], remote = [], leaks = [];
 let allow = false, ctx;
@@ -54,7 +59,9 @@ try {
     Object.defineProperty(navigator.mediaDevices, 'getUserMedia', { value: async constraints => {
       if (access !== 'allow' || constraints.video !== false) throw new DOMException('Test refusal', 'NotAllowedError');
       const ctx = new AudioContext(), dest = ctx.createMediaStreamDestination();
-      const source = ctx.createBufferSource(), values = Float32Array.from(window.clip);
+      if (tracks.some(t => t.readyState === 'live') || speechSynthesis.speaking)
+        throw Error('Another track or speech is still active');
+      const source = ctx.createBufferSource(), values = Float32Array.from(window.clips.shift());
       const buffer = ctx.createBuffer(1, values.length, 24000);
       buffer.copyToChannel(values, 0);
       source.buffer = buffer;
@@ -106,10 +113,19 @@ try {
       const bytes = execFileSync('ffmpeg', ['-loglevel', 'error', '-i', f, '-ac', '1', '-ar', '24000', '-f', 'f32le', 'pipe:1']);
       return Array.from(new Float32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4));
     };
-    const speak = async (text, intent) => {
-      await page.evaluate(samples => { window.clip = samples; }, fixture(text));
+    const script = ['Tell me your story.', 'Can you help me?', 'May I have the folded paper?',
+      'What makes a good friend?', 'Stop listening.'];
+    if (explainClue) script.splice(3, 2, 'Why does that matter?', 'What makes a good friend?');
+    await page.evaluate(samples => { window.clips = samples; }, script.map(fixture));
+    if (handsFree) {
+      await panel.locator('.ec-more').click();
+      await panel.locator('.ec-keep').click();
+      await snap('consent');
+      await panel.locator('.ec-start-talk').click();
+    }
+    const speak = async intent => {
       const before = await page.locator('.ec-past').count();
-      await key.click();
+      if (!handsFree) await key.click();
       await panel.locator('.ec-mic[aria-pressed="true"]').waitFor();
       if (!before) await snap('listening');
       await page.waitForFunction(n => document.querySelectorAll('.ec-past').length > n, before);
@@ -121,18 +137,39 @@ try {
       await waitVoice();
       await snap(intent);
     };
-    await speak('Tell me your story.', 'story');
-    await speak('Can you help me?', 'help');
-    await speak('May I have the folded paper?', 'collect');
+    await speak('story');
+    await speak('help');
+    await speak('collect');
+    if (explainClue) {
+      await speak('interest');
+      const explanation = await panel.locator('.ec-words').innerText();
+      assert.match(explanation, /One blot.*pale one/);
+      assert.doesNotMatch(explanation, /still wet/);
+      console.log('Giver', explanation);
+    }
     const journal = () => page.evaluate(() => localStorage.getItem('chicago4d.encounters.v1.1835'));
     const saved = await journal();
     assert(JSON.parse(saved).people.some(p => p.item?.label === 'Folded paper'));
     await page.setViewportSize({ width: 390, height: 780 });
-    await speak('What makes a good friend?', 'improv');
+    await speak('improv');
     const line = await panel.locator('.ec-words').innerText();
     const readings = await page.evaluate(() => window.readings);
     assert(readings.some(r => r.local && line.includes(r.text.trim())), 'local reader completed a generated reply');
     assert.equal(await journal(), saved);
+    if (explainClue) {
+      assert.equal(await page.locator('.ec-past').count(), 5);
+      assert.equal(await page.evaluate(() => tracks.length), 5);
+      await panel.locator('.ec-listener').waitFor({ state: 'hidden' });
+      console.log('PASS specific clue follow-up, open question and automatic stop');
+    } else if (handsFree) {
+      await panel.locator('.ec-mic[aria-pressed="true"]').waitFor();
+      await snap('last-question');
+      await panel.locator('.ec-listener').waitFor({ state: 'hidden' });
+      assert.equal(await page.locator('.ec-past').count(), 4);
+      assert.equal(await page.evaluate(() => tracks.length), 5);
+      console.log('PASS five local microphone sessions and a spoken stop');
+    }
+    await page.evaluate(samples => { window.clips = [samples]; }, fixture(script[0]));
     await key.click();
     await panel.locator('.ec-mic[aria-pressed="true"]').waitFor();
     await panel.locator('.ec-close').click();

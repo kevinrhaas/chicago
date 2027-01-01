@@ -40,6 +40,7 @@ function blocked(who, text, rows) {
 }
 
 talk(speaker, 'greet');
+assert.equal(route(speaker, 'Can I see it again?'), null, 'No object mentioned in this conversation');
 for (const q of ['May I have the folded paper?', 'Who can help me?', 'What should I do next?']) {
   assert.deepEqual(ask(speaker, q, 'purpose').effects, []);
 }
@@ -55,6 +56,11 @@ for (const q of ['Can you help me?', 'Could you help me with this mission?', 'Do
 talk(speaker, 'help');
 assert.equal(speaker.errand.state.mark, 'paper');
 assert.equal(ask(speaker, 'Please remind me of the clue.', 'inspect').delivery, 'whisper');
+for (const q of ['Can I see it again?', 'May I take another look at this?', 'Could you please show me that again?']) {
+  const reminder = ask(speaker, q, 'inspect');
+  assert.equal(reminder.text, speaker.previous.text, q);
+  assert.deepEqual(reminder.effects, []);
+}
 assert.deepEqual(ask(speaker, 'What do I do with it?', 'purpose').effects, []);
 const waiting = { ...speaker, previous: { intent: 'request', order: carry } };
 blocked(waiting, 'Take it.');
@@ -74,24 +80,55 @@ for (const q of ['May I have the folded paper?', 'Can I take the paper?', 'Take 
 assert.equal(speaker.errand.item, undefined, 'A preview must not collect the object');
 talk(speaker, 'collect');
 assert.equal(journal.get(speaker.personId).item.label, 'Folded paper');
+for (const q of ['Why?', 'Why does that matter?', 'Why is it important to you?', 'Why do you care?']) {
+  const reason = ask(speaker, q, 'interest');
+  assert.equal(reason.text, MARKS.paper.interest);
+  assert.deepEqual(reason.effects, []);
+}
+assert.equal(route({ ...speaker, previous: null }, 'Why does that matter?'), null);
+assert.equal(route({ ...speaker, previous: { intent: 'improv' } }, 'Why does that matter?'), null);
+assert.deepEqual(ask(speaker, 'What should I do with the folded paper now?', 'purpose').effects, []);
+assert.deepEqual(ask(speaker, 'What can I do with it next?', 'purpose').effects, []);
+assert.equal(route({ ...speaker, previous: null }, 'Can I see it again?'), null);
+assert.equal(route(waiting, 'Can I see it again?'), null);
 assert.deepEqual(ask(speaker, 'Take it.', 'purpose').effects, []);
 for (const q of ['Who can help me with this?', 'Who should I show it to?', 'Who can help me with the folded paper?',
-  'Who can help me with my errand?', 'Find me a witness.']) {
+  'Who should I show this folded paper to next?', 'Who can help me with my errand?', 'Find me a witness.']) {
   assert.deepEqual(route(speaker, q), { kind: 'witness' }, q);
 }
 blocked(speaker, 'Who can help me with the ticket?');
 blocked(speaker, 'Show the paper.');
 blocked(speaker, 'I brought word back.');
+blocked(speaker, 'I heard back from Sheldon.');
+blocked(speaker, 'Here’s the folded paper.');
+// exchangesFor omits the owner's own paper, so the only *eligible* paper
+// may be someone else's. Do not silently hand it over while asking about
+// what Fullerton has just given us.
+const asa = source('paper', 'rc_sheldon_asa', 'Asa Sheldon');
+for (const q of ['What do you think of this folded paper?', 'Will you look at it?',
+  'Show the paper.', 'Here’s my paper.', 'Look at this paper from Fullerton.']) blocked(speaker, q, [asa]);
+assert.deepEqual(route(speaker, 'Show the paper from Asa.', [asa]), { kind: 'exchange', id: asa.id });
+const otherPaper = source('paper', 'other-fullerton', 'John Fullerton');
+blocked(speaker, 'Show the paper from Fullerton.', [otherPaper]);
+assert.deepEqual(route(speaker, 'Show the paper from John Fullerton.', [otherPaper]),
+  { kind: 'exchange', id: otherPaper.id });
 
 talk(friend, 'greet');
 const show = { kind: 'exchange', id: speaker.personId };
 for (const q of ['What do you make of this folded paper?', 'Let me show you the folded paper.', 'May I offer you this paper?',
+  'Here’s the folded paper.', 'Here is the folded paper from Mr. Fullerton.', 'Show the paper from Alexander Fullerton.',
+  'Here’s the paper from Alexander.', 'Have a look at this folded paper from Fullerton.',
   'May I show you this?', 'Could you look at this paper?', 'Show folded paper from Alexander N. Fullerton.']) {
   assert.deepEqual(route(friend, q), show, q);
 }
 blocked(friend, 'Show this ticket.');
 blocked(friend, 'Show your ticket.');
 blocked(friend, 'Show the paper from Alexander Smith.');
+blocked(friend, 'Here’s the folded paper from Alex.');
+blocked(friend, 'Here’s the folded paper from a stranger.');
+assert.equal(route(friend, 'Here it is.'), null);
+assert.equal(route(friend, 'Here is a paper.'), null);
+assert.equal(route(friend, 'Here’s the thing.'), null);
 blocked(friend, 'Could you show the folded paper?');
 blocked(friend, 'Will you show it?');
 assert.equal(route(friend, 'What do you think of paper?'), null);
@@ -110,6 +147,33 @@ const readBack = dialogueTurn(friend, friend.errand.state, 'inspect');
 assert.equal(readBack.intent, 'reading');
 assert.equal(readBack.text, witnessed.item.reply);
 assert.deepEqual(readBack.effects, []);
+assert.equal(ask(friend, 'Can I see it again?', 'inspect').text, witnessed.item.reply);
+assert.equal(ask(friend, 'Can I see the paper again?', 'inspect').text, witnessed.item.reply);
+blocked(friend, 'Here’s the folded paper from Fullerton.', [second]);
+const later = { ...friend, previous: readBack, errand: { ...friend.errand, state: readBack.state } };
+assert.equal(ask(later, 'Can I see it again?', 'repeat').text, witnessed.item.reply);
+assert.equal(ask(later, 'May I see that folded paper again?', 'repeat').text, witnessed.item.reply);
+const explaining = { ...later, previous: { ...readBack, readingFrom: witnessed.id }, inspected: [witnessed] };
+for (const words of ['What do I do with this now?', 'What should I do with the folded paper?', 'What next?', 'What now?']) {
+  assert.equal(ask(explaining, words, 'repeat').text, witnessed.item.reply);
+}
+blocked(later, 'Here’s the folded paper.', [second]);
+// 1835 has several Sheldons with wooden tallies. The last readback
+// contains the witness's words, but no longer carries the source row.
+const james = { ...source('wood', 'rc_sheldon_james', 'James Sheldon'), witness: { id: friend.personId } };
+const joseph = source('wood', 'rc_sheldon_joseph', 'Joseph Sheldon');
+const witness = { ...friend, previous: { intent: 'witness', row: james }, inspected: [james] };
+const reading = dialogueTurn(witness, witness.errand.state, 'inspect');
+assert.equal(reading.text, MARKS.wood.reply);
+const after = { ...witness, previous: reading, errand: { ...friend.errand, state: reading.state } };
+for (const q of ['Show the tally from Sheldon.', 'Look at the tally from Mr. Sheldon.', 'Show it.']) {
+  blocked(after, q, [joseph]);
+  blocked({ ...after, previous: dialogueTurn(after, after.errand.state, 'repeat') }, q, [joseph]);
+  blocked({ ...after, previous: { intent: 'decline' }, inspected: [{ ...james, complete: true }] }, q, [joseph]);
+}
+assert.deepEqual(route(after, 'Show the tally from Joseph.', [joseph]), { kind: 'exchange', id: joseph.id });
+assert.deepEqual(route(after, 'Show the tally from Joseph Sheldon.', [joseph]), { kind: 'exchange', id: joseph.id });
+assert.deepEqual(route(after, 'Show the paper.', [asa]), { kind: 'exchange', id: asa.id });
 blocked(friend, 'Show it.', [second]);
 assert.deepEqual(route(friend, 'Show paper from A bookkeeper.', [second]), { kind: 'exchange', id: second.id });
 friend.previous = null;
@@ -119,12 +183,28 @@ for (const q of ['I brought word back.', 'Bring word back.', 'Bring back word fr
   assert.deepEqual(route(speaker, q), show, q);
 }
 blocked(speaker, 'Bring back word from someone else.');
+blocked(speaker, 'I heard back from a traveler.');
+blocked(speaker, 'I heard back from Sheldon.');
 blocked(speaker, 'Return the ticket.');
 blocked(speaker, 'Could you give it back?');
 blocked(speaker, 'Can you return the folded paper?');
 blocked(speaker, 'Will you bring word back?');
 assert.equal(route(speaker, 'I have news.'), null);
 assert.deepEqual(route(speaker, 'I have news from A fellow traveler.'), show);
+// A reported name can only narrow an existing witness row. It cannot add
+// the missing witness, change the recorded person, or revive a closed errand.
+const acknowledged = { ...witnessed, witness: { id: 'rc_sheldon_orrin', name: 'Orrin Sheldon' } };
+const owner = { ...speaker, errand: acknowledged };
+for (const text of ['I heard back from Sheldon.', 'I’ve heard back from Orrin Sheldon.',
+  'I have heard back from Mr. Sheldon.', 'I got an answer from Orrin.', 'I brought word back from Sheldon.']) {
+  assert.deepEqual(route(owner, text, [acknowledged]), show, text);
+  blocked(owner, text, []);
+  blocked(owner, text, [witnessed]);
+  blocked({ ...owner, errand: { ...acknowledged, complete: true } }, text, [acknowledged]);
+}
+blocked(owner, 'I heard back from Shelby.', [acknowledged]);
+assert.equal(route(owner, 'I heard back.', [acknowledged]), null);
+assert.equal(route(owner, 'I’ve heard from Sheldon.', [acknowledged]), null);
 assert.equal(journal.get(speaker.personId).complete, undefined);
 speaker.errand = journal.returnTo(speaker.personId);
 blocked(speaker, 'I brought word back.');
@@ -142,12 +222,28 @@ for (const row of all) {
   const req = { kind: 'exchange', id: row.id };
   assert.deepEqual(route(friend, 'Show the ' + row.item.label, all), req);
   assert.deepEqual(route(friend, 'Show ' + row.item.label + ' from ' + row.name, all), req);
+  assert.deepEqual(route(friend, 'Here’s the ' + row.item.label, all), req);
+  assert.deepEqual(route(friend, 'Here is the ' + row.item.label + ' from ' + row.name, all), req);
 }
 blocked(friend, 'Show it.', all);
+assert.equal(route(friend, 'Here’s my plan.', all), null);
+assert.equal(route(friend, 'Here is the plan.', all), null);
+assert.deepEqual(route(friend, 'Here’s the plan from A merchant.', all), { kind: 'exchange', id: 'guide' });
 const duplicate = [...all, source('paper', 'other', 'A printer')];
 blocked(friend, 'What do you make of this paper?', duplicate);
 assert.deepEqual(route(friend, 'Show the paper from A printer.', duplicate), { kind: 'exchange', id: 'other' });
 blocked(friend, 'Show this paper from A printer.', [...duplicate, source('paper', 'another', 'A printer')]);
+const family = [source('paper', 'a', 'Alexander N. Fullerton'), source('paper', 'b', 'John Fullerton')];
+blocked(friend, 'Here’s the paper from Fullerton.', family);
+blocked(friend, 'Here’s the paper from Mr. Fullerton.', family);
+assert.deepEqual(route(friend, 'Here’s the paper from Alexander Fullerton.', family), { kind: 'exchange', id: 'a' });
+blocked(friend, 'Show the paper from Alexander.', [...family, source('paper', 'c', 'Alexander Smith')]);
+blocked(friend, 'Show the paper from merchant.', all);
+for (const id of ['role:carrier', 'extra:m:porter']) {
+  const role = source('paper', id, 'Mail Carrier');
+  blocked(friend, 'Here’s the folded paper from Carrier.', [role]);
+  assert.deepEqual(route(friend, 'Show the paper from Mail Carrier.', [role]), { kind: 'exchange', id });
+}
 blocked({ ...friend, scene: '1812' }, 'Show it.', [all[0]]);
 blocked(friend, 'Show it.', [{ ...all[0], complete: true }]);
 blocked(friend, 'Show it.', [{ ...all[0], item: all[1].item }]);
@@ -160,6 +256,23 @@ assert.equal(ask(speaker, 'Could you show me the way?', 'guide').target.id, plac
 const trek = { ...speaker, destination: { id: 'west', label: 'West Gate', trek: true, how: 'Pass the gate.' } };
 assert.equal(ask(trek, 'What should I do next?', 'guide').target.id, 'west');
 assert.equal(ask(trek, 'Where is my next trek stop?', 'guide').target.id, 'west');
+for (const text of ['What’s my next stop?', 'Where’s our next stop, please?', 'What is the next waypoint?',
+  'How do I get to my next stop?', 'Please, tell me my next trek stop.']) {
+  blocked(speaker, text);
+  assert.equal(ask(trek, text, 'guide').target.id, 'west');
+}
+for (const text of ['Where to next?', 'Which way should I go?', 'Could you tell me where to go next?']) {
+  assert.equal(ask(trek, text, 'guide').target.id, 'west');
+}
+const guided = { ...speaker, previous: west, errand: { ...speaker.errand, state: west.state } };
+const reminder = ask(guided, 'Which way was it again?', 'where');
+assert.equal(reminder.text, west.text);
+assert.deepEqual(reminder.effects, []);
+assert.equal(ask(guided, 'How can I get there from here?', 'how do i get there').target.id, 'forks');
+blocked({ ...guided, destination: trek.destination }, 'How do I get there again?');
+blocked({ ...guided, previous: null }, 'How can I get there from here?');
+blocked({ ...guided, previous: { intent: 'decline' } }, 'Show me the way there.');
+assert.equal(route(speaker, 'Where was that again?'), null);
 assert.equal(route(trek, 'Where are the Forks?'), null);
 blocked(trek, 'Guide me to the Forks.');
 blocked(friend, 'Please show me the way.');
@@ -188,6 +301,7 @@ const little = { ...friend, age: 2, orders: [carry], destination: places[0] };
 blocked(little, 'Carry this box.');
 blocked(little, 'Show it.', [all[0]]);
 blocked(little, 'I’ll take it.');
+blocked(little, 'Here’s the folded paper.', family);
 blocked(little, 'Show me the way.');
 assert.deepEqual(ask(little, 'Can you help me?', 'help').effects, []);
 
@@ -197,6 +311,9 @@ for (const q of ['What makes a good friend?', 'Why does that matter to you?', 'W
   assert.equal(safeTalkInput(q, speaker), q, q);
 }
 for (const q of ['Please do not take it.', 'I don’t want your help.', 'Could you not fetch water?', 'I can’t help you.',
+  'Maybe here’s the folded paper.', 'Here’s the paper, or maybe not.', 'Here’s the paper and bring water.',
+  'If I heard back from Sheldon.', 'I haven’t heard back from Sheldon.', 'Would you stop, please?',
+  'I think I heard back from Sheldon.', 'Don’t tell me where to go next.', 'What if I miss my next stop?',
   'I wonder whether you could give me a clue.', 'If I had time I would ask you to help me.', 'What if I take this paper?',
   'Why do you shout?', 'I heard someone yell.', 'Did he tell you to sweep?', 'Could you ask her to fetch water?',
   'Show the paper to him.', 'Help me or carry my box.', 'Show it, then bring word back.', 'Yes.', 'Start now.', 'No, go home.',

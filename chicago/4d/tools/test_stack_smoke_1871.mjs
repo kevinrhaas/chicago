@@ -111,6 +111,27 @@ tier = 'full'; camera.position.set(mill.e - 150, 182, -mill.n); hidden = true; l
 assert.equal(layer.census().puffs, 0, 'no works smoke during the fire');
 hidden = false; layer.update(0.016, camera);
 assert.ok(layer.census().puffs > 0);
+// T-4888: moving the eye across the cutoff should lose the column gradually, even with time held.
+for (const tier of Object.keys(RANGE_M)) {
+  const edge = createStackSmoke1871({ stacks: () => [furnace[0]], detail: () => tier });
+  const plume = edge.group.children[0];
+  const opacity = (distance) => {
+    camera.position.set(furnace[0].e + distance, 2, -furnace[0].n);
+    edge.update(0, camera, { paused: true });
+    assert.equal(plume.count, distance > RANGE_M[tier] ? 0 : PUFFS[tier]);
+    return plume.geometry.getAttribute('aAlpha').array.slice(0, plume.count);
+  };
+  const range = RANGE_M[tier], near = opacity(100);
+  assert.ok(Math.max(...near) > 0.5);
+  assert.deepEqual(opacity(0.9 * range), near, `${tier}: no dimming before the fade`);
+  const midway = opacity(0.95 * range), last = opacity(range - 1);
+  assert.ok(midway.every((a, i) => Math.abs(a - near[i] / 2) < 1e-6), `${tier}: half opacity halfway through`);
+  assert.ok(Math.max(...last) < 0.002, `${tier}: no visible step in the final metre`);
+  assert.ok(opacity(range).every((a) => a === 0), `${tier}: transparent before culling`);
+  assert.equal(opacity(range + 0.01).length, 0);
+  assert.deepEqual(opacity(100), near, `${tier}: the column returns on approach`);
+  edge.dispose();
+}
 // the cap holds whatever the list
 const many = createStackSmoke1871({ stacks: () => Array.from({ length: 80 }, (_, i) => ({ id: `m:${i}`, e: i, n: 0, top_m: 20, w_m: 1, rate: 1 })), groundAt: () => 0 });
 many.update(0.016, Object.assign(new THREE.PerspectiveCamera(), {}));
