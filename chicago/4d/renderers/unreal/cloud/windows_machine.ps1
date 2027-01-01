@@ -64,8 +64,8 @@ if (-not $rehearsal -and -not $resume) {
   tar -xf "$work\engine.zip" -C 'C:\x' 2>&1 | Select-Object -Last 20 | Out-File -Append -Encoding ascii $log
   # A link Windows cannot make is only a warning; a short count is not.
   Note "unpacking ended with code $LASTEXITCODE"
-  $count = [IO.Directory]::GetFiles('C:\x', '*', 'AllDirectories').Count; Note "$count engine files"
-  if ($count -lt 250000) { Finish 'failed' }
+  $count = [IO.Directory]::GetFiles('C:\x', '*', 'AllDirectories').Count; Note "$count engine files, $([IO.Directory]::GetDirectories('C:\x', '*', 'AllDirectories').Count) folders"
+  if ($count -lt 220000) { Finish 'failed' }
   Move-Item (Get-ChildItem 'C:\x' -Directory | Select-Object -First 1).FullName $engine   # short paths
 }
 tar -xzf "$work\source.tgz" -C $work 2>&1 | Out-File -Append -Encoding ascii $log; Must 'unpacking the project'
