@@ -1,0 +1,24 @@
+{
+  "id": "page_block_wabash_1873",
+  "type": "book",
+  "citation": "The Page Block, Chicago Evening Post, October 5, 1872. The Page Building, Wabash Avenue and Washington Street, The Land Owner, December 1873. Harper’s Bazar, April 19, 1873, “Superbly Lighted”.",
+  "author": "Chicago Evening Post and The Land Owner",
+  "date": "1872–1873",
+  "describes_date": "1872–1873",
+  "repository": "Chicagology, transcriptions and facsimiles",
+  "url": "https://chicagology.com/rebuilding/rebuilding050/",
+  "locator": "Peter Page Building II. Compare the construction account and the engraving of both facades with the historic view captioned D.B. Fisk & Company Warehouse. The later page heading gives a conflicting compass direction.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Historical material published in the United States before 1931. No scan or modern editorial matter reproduced.",
+  "asset_use": "geometry",
+  "verified": true,
+  "access_notes": "Read the historical material at the cited location. Only factual observations are used.",
+  "what_it_supplies": [
+    "Five storeys over a basement, sandstone facing, a 151-foot Washington elevation and 144 feet on Wabash. Seven by fifteen foot ground-floor glass, long bands of grouped windows and a pediment on each street."
+  ],
+  "what_it_does_not_supply": [
+    "Proof of occupancy or opening on July 1, 1893",
+    "Exact registered positions, entrances or colours"
+  ]
+}

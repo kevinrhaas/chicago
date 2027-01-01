@@ -7,7 +7,7 @@
   "describes_date": "1893",
   "repository": "University of Illinois Urbana-Champaign via Internet Archive",
   "url": "https://archive.org/details/chicagomarvelous00flin",
-  "locator": "1893 edition. Hotels, OCR lines 32340–32510. Clubs, lines 24184–24188, 24621–24636 and 24771–24772. Consular list, line 34969. Medical organizations, line 42676. Business listings and advertisements, lines 49217–49221, 49360 and 49978–49981.",
+  "locator": "1893 edition. Hotels, OCR lines 32340–32510. Clubs, lines 24184–24188, 24621–24636 and 24771–24772. Consular list, line 34969. Medical organizations, line 42676. Business listings and advertisements, lines 49217–49221, 49360 and 49978–49981. T-4881 includes downtown commercial entries, including the former Gossage store on p. 592 and the Fisk premises on p. 603. See downtown/survey.csv for individual readings.",
   "tier": 2,
   "rights_status": "public_domain",
   "rights_note": "Published in Chicago in 1893. Factual address readings only.",

@@ -35,7 +35,7 @@ import { gasoliers } from './lamp-draw.mjs';
 import { drawCrosbyDecor } from './crosby-decor.mjs';
 import { drawCrosbyRoomsDecor } from './crosby-rooms-decor.mjs';
 import { drawCivicDecor } from './civic-decor.mjs';
-import { drawWorksDecor } from './works-decor.mjs';
+import { drawWorksDecor, timberStart } from './works-decor.mjs';
 import { drawCommerceDecor } from './commerce-decor.mjs';
 import { drawChurchDecor } from './church-decor.mjs';
 
@@ -567,18 +567,29 @@ function joists(B, room, level, y0, regions, wells, cls) {
  * wall, head v1 over the floor) and a head over it, each CASING.w_m wide and standing
  * CASING.proud_m into the room, cut where the wall ends or the ceiling (top(u)) comes down.
  */
-function casing(put, at, n, y0, u0, u1, v1, len, top) {
+function casing(put, at, n, y0, u0, u1, v1, len, top, timber) {
   const { w_m: C, proud_m: P } = CASING;
   const pt = (u, v, o) => { const [x, z] = at(u); return [x + n[0] * o, y0 + v, z + n[1] * o]; };
   const d = (() => { const [ax, az] = at(0), [bx, bz] = at(1); return [bx - ax, bz - az]; })();
   const face = (ua, ub, va, vb) => {
     // T-4529: a leg's grain runs up it (the scan's runs along u), as the head's runs along the head
     const up = vb - va > ub - ua, uv = up ? (q) => q.map(([u, v]) => [v, u]) : (q) => q;
-    put([pt(ua, va, P), pt(ub, va, P), pt(ub, vb, P), pt(ua, vb, P)], uv([[ua, va], [ub, va], [ub, vb], [ua, vb]]), [n[0], 0, n[1]]);
-    put([pt(ua, va, 0), pt(ua, va, P), pt(ua, vb, P), pt(ua, vb, 0)], uv([[0, va], [P, va], [P, vb], [0, vb]]), [-d[0], 0, -d[1]]);
-    put([pt(ub, va, 0), pt(ub, va, P), pt(ub, vb, P), pt(ub, vb, 0)], uv([[0, va], [P, va], [P, vb], [0, vb]]), [d[0], 0, d[1]]);
-    put([pt(ua, vb, 0), pt(ub, vb, 0), pt(ub, vb, P), pt(ua, vb, P)], [[ua, 0], [ub, 0], [ub, P], [ua, P]], [0, 1, 0]);
-    if (va > 1e-3) put([pt(ua, va, 0), pt(ub, va, 0), pt(ub, va, P), pt(ua, va, P)], [[ua, 0], [ub, 0], [ub, P], [ua, P]], [0, -1, 0]);
+    // T-4895. A 100 mm casing fits on one board. Start each jamb and head
+    // at its own place in the scan, with the first coordinate along the grain.
+    const width = up ? ub - ua : vb - va;
+    const [along, across] = timber ? timberStart(pt((ua + ub) / 2, (va + vb) / 2, P), width) : [0, 0];
+    const stock = (pts, coords, normal) => {
+      if (timber) {
+        const v0 = Math.min(...coords.map(q => q[1]));
+        coords = coords.map(([u, v]) => [u + along, v - v0 + across]);
+      }
+      put(pts, coords, normal);
+    };
+    stock([pt(ua, va, P), pt(ub, va, P), pt(ub, vb, P), pt(ua, vb, P)], uv([[ua, va], [ub, va], [ub, vb], [ua, vb]]), [n[0], 0, n[1]]);
+    stock([pt(ua, va, 0), pt(ua, va, P), pt(ua, vb, P), pt(ua, vb, 0)], uv([[0, va], [P, va], [P, vb], [0, vb]]), [-d[0], 0, -d[1]]);
+    stock([pt(ub, va, 0), pt(ub, va, P), pt(ub, vb, P), pt(ub, vb, 0)], uv([[0, va], [P, va], [P, vb], [0, vb]]), [d[0], 0, d[1]]);
+    stock([pt(ua, vb, 0), pt(ub, vb, 0), pt(ub, vb, P), pt(ua, vb, P)], [[ua, 0], [ub, 0], [ub, P], [ua, P]], [0, 1, 0]);
+    if (va > 1e-3) stock([pt(ua, va, 0), pt(ub, va, 0), pt(ub, va, P), pt(ua, va, P)], [[ua, 0], [ub, 0], [ub, P], [ua, P]], [0, -1, 0]);
   };
   const a = Math.max(0, u0 - C), b = Math.min(len, u1 + C);
   const roof = Math.min(top(a), top(b), top((u0 + u1) / 2)) - 0.01;
@@ -839,6 +850,7 @@ function drawSunkSteps(B, r, y0, sunk, portals, tag) {
  */
 export function assembleInterior({ plan, template = null, finishes = {}, debug = false, cells = false }) {
   const B = new Builder(debug, cells);
+  const landmarkTimber = plan.kit === 'landmark' && plan.year === 1871;
   const crosby = plan.building === 'crosbys_opera_house_1871';
   const hotel = hotelPatterns(plan.building, plan);
   let dwelling = false;   // T-4581: some room of a house took its carpet or paper (dwellingFinish)
@@ -974,7 +986,7 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
         if (CASED.has(o.kind)) {
           const wf = finishes?.[r.kind]?.walls;
           casing((pts, uvs, nrm) => B.poly(FINE_WALLS.has(wf) ? 'grained_wood' : 'pine_boards', L, pts, uvs, nrm, TAG.trim),
-            at, inward, y0, u0, u1, v1, len, (u) => valueIn(regionAt(regions, ...at(u)), ...at(u)));
+            at, inward, y0, u0, u1, v1, len, (u) => valueIn(regionAt(regions, ...at(u)), ...at(u)), landmarkTimber);
         }
         // glass in a window between two rooms, once, facing the first room it opens from
         if (o.kind === 'window' && o.rooms.find((x) => x !== 'outside') === r.id) {
@@ -1022,16 +1034,21 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
       // drawn a hair prouder than the 2 cm trim boards, so the two never share a face
       const sh = SKIRTING.height_m, so = SKIRTING.proud_m + 0.0014;
       const off = (u, v, o) => { const [x, z] = at(u); return [x + inward[0] * o, y0 + v, z + inward[1] * o]; };
+      // The skirting is continuous across the strips a window cut out of
+      // this wall. Use the same coordinates at the join with its top.
+      const [su, sv] = landmarkTimber ? timberStart(off(len / 2, 0, so), sh) : [0, 0];
       for (const s of strips) {
         const sk = clip(s, [0, -1, sh]);
         if (sk.length < 3 || area2(sk) <= AREA_EPS) continue;
-        B.poly(skirtCls, L, sk.map(([u, v]) => off(u, v, so)), sk, [inward[0], 0, inward[1]], TAG.skirting);
+        B.poly(skirtCls, L, sk.map(([u, v]) => off(u, v, so)),
+          landmarkTimber ? sk.map(([u, v]) => [u + su, v + sv]) : sk, [inward[0], 0, inward[1]], TAG.skirting);
         const top = sk.filter(([, v]) => Math.abs(v - sh) < 1e-6).map(([u]) => u);
         if (top.length < 2) continue;
         const u0 = Math.min(...top), u1 = Math.max(...top);
         if (u1 - u0 < 1e-3) continue;
+        const rim = landmarkTimber ? sv + sh + so : 0, edge = landmarkTimber ? sv + sh : so;
         B.poly(skirtCls, L, [off(u0, sh, 0), off(u1, sh, 0), off(u1, sh, so), off(u0, sh, so)],
-          [[u0, 0], [u1, 0], [u1, so], [u0, so]], [0, 1, 0], TAG.skirting);
+          [[u0 + su, rim], [u1 + su, rim], [u1 + su, edge], [u0 + su, edge]], [0, 1, 0], TAG.skirting);
       }
       // T-4075 (critic round 1, "no cornice"): in a finished room, a plaster cove where the wall meets a flat
       // plastered ceiling, in the ceiling's class, run the wall's length under the ceiling. Where a window's

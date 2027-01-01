@@ -100,6 +100,46 @@ layer.update(0.5, camera, { paused: true });
 assert.deepEqual(Float32Array.from(mesh.instanceMatrix.array.slice(0, mesh.count * 16)), before, 'a paused clock moves no smoke');
 layer.update(0.1, camera);
 assert.notDeepEqual(Float32Array.from(mesh.instanceMatrix.array.slice(0, mesh.count * 16)), before, 'a running clock does');
+
+// T-4913: keep a visible part of the sparse Light column over the rim between releases.
+// Isolate each stack without changing its index, which seeds the order of its puffs.
+const size = new THREE.Vector3(), rimCamera = new THREE.PerspectiveCamera();
+for (const [i, s] of stacks.entries()) {
+  const isolated = [];
+  isolated[i] = s;
+  const top = 180 + s.top_m;
+  rimCamera.position.set(s.e, 182, -s.n + 75);
+  for (const detail of Object.keys(PUFFS)) {
+    const plume = createStackSmoke1871({ stacks: () => isolated, groundAt: () => 180, detail: () => detail });
+    const [draw] = plume.group.children, count = puffsOf(s.rate, detail);
+    assert.equal(plume.group.children.length, 1);
+    const dt = detail === 'light' ? 0.125 : 0.25;
+    for (let t = 0; t <= LIFE_S; t += dt) {
+      plume.update(t ? dt : 0, rimCamera);
+      assert.equal(draw.count, count);
+      let covered = false;
+      for (let j = 0; j < count; j++) {
+        draw.getMatrixAt(j, M);
+        P.setFromMatrixPosition(M);
+        size.setFromMatrixScale(M);
+        const q = puffAt(s, i, j, count, t, top);
+        const alpha = draw.geometry.getAttribute('aAlpha').getX(j);
+        assert.equal(alpha, Math.fround(q.alpha), 'preserve puff opacity');
+        assert.equal(size.x, Math.fround(q.size), 'preserve puff width');
+        assert.ok(P.y >= top && size.y > 0 && size.y <= 2 * size.x, 'confine the stretch to two widths');
+        if (detail !== 'light' || q.shade >= 0.5) {
+          assert.ok(Math.hypot(P.x - q.x, P.y - q.y, P.z - q.z) < 0.001 && size.y === size.x,
+            `${s.id}: only young Light puffs can change`);
+        }
+        // Worst side view. Exclude transparent corners and the soft outer edge of the radial map.
+        const overhang = Math.max(0, Math.hypot(P.x - s.e, P.z + s.n) - s.w_m / 2);
+        if (alpha > 0.05 && Math.hypot(overhang / size.x, (P.y - top) / size.y) < 0.45) covered = true;
+      }
+      if (detail === 'light') assert.ok(covered, `${s.id}: Light smoke detached from its rim at ${t} s`);
+    }
+    plume.dispose();
+  }
+}
 // the lighter tiers keep fewer puffs, and nothing is drawn beyond a tier's range
 tier = 'light'; layer.update(0.016, camera);
 assert.ok(layer.census().puffs < full.puffs && layer.census().puffs > 0, 'Light keeps fewer puffs');
@@ -111,6 +151,27 @@ tier = 'full'; camera.position.set(mill.e - 150, 182, -mill.n); hidden = true; l
 assert.equal(layer.census().puffs, 0, 'no works smoke during the fire');
 hidden = false; layer.update(0.016, camera);
 assert.ok(layer.census().puffs > 0);
+// T-4888: moving the eye across the cutoff should lose the column gradually, even with time held.
+for (const tier of Object.keys(RANGE_M)) {
+  const edge = createStackSmoke1871({ stacks: () => [furnace[0]], detail: () => tier });
+  const plume = edge.group.children[0];
+  const opacity = (distance) => {
+    camera.position.set(furnace[0].e + distance, 2, -furnace[0].n);
+    edge.update(0, camera, { paused: true });
+    assert.equal(plume.count, distance > RANGE_M[tier] ? 0 : PUFFS[tier]);
+    return plume.geometry.getAttribute('aAlpha').array.slice(0, plume.count);
+  };
+  const range = RANGE_M[tier], near = opacity(100);
+  assert.ok(Math.max(...near) > 0.5);
+  assert.deepEqual(opacity(0.9 * range), near, `${tier}: no dimming before the fade`);
+  const midway = opacity(0.95 * range), last = opacity(range - 1);
+  assert.ok(midway.every((a, i) => Math.abs(a - near[i] / 2) < 1e-6), `${tier}: half opacity halfway through`);
+  assert.ok(Math.max(...last) < 0.002, `${tier}: no visible step in the final metre`);
+  assert.ok(opacity(range).every((a) => a === 0), `${tier}: transparent before culling`);
+  assert.equal(opacity(range + 0.01).length, 0);
+  assert.deepEqual(opacity(100), near, `${tier}: the column returns on approach`);
+  edge.dispose();
+}
 // the cap holds whatever the list
 const many = createStackSmoke1871({ stacks: () => Array.from({ length: 80 }, (_, i) => ({ id: `m:${i}`, e: i, n: 0, top_m: 20, w_m: 1, rate: 1 })), groundAt: () => 0 });
 many.update(0.016, Object.assign(new THREE.PerspectiveCamera(), {}));

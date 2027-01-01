@@ -29,16 +29,54 @@ const unit = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l
 
 /** The wooden classes, and the widest face (m) that is one member rather than boarding. */
 const WOODEN = new Set(['grained_wood', 'pine_boards']), MEMBER_M = 0.5;
-/** Shapes drawn into one room's batches: planar facets with metre UVs. */
-export function painter(B, room, tags) {
+// T-4895. Keep the assembly worker independent of the furniture kit. As in models.mjs
+// board(), centre a narrow member inside one of the thirteen pine boards per two metres.
+const BOARD_M = 2 / 13, BOARD_PHASE = 0.556;
+/** Start of a timber face in the scan (metres), keyed by its position in the plan. */
+export function timberStart([x, y, z], width) {
+  const h = Math.sin(x * 127.1 + y * 311.7 + z * 74.7 + 1.37) * 43758.5453;
+  const pick = h - Math.floor(h), joint = (Math.floor(pick * 13) + BOARD_PHASE) * BOARD_M;
+  return [2 * pick, joint + (width <= BOARD_M - 0.012 ? (BOARD_M - width) / 2 : 0.006)];
+}
+
+// A bar's first edge crosses its narrow face. Run the scan's grain (u) down
+// the length instead. A broad face of boarding keeps its authored direction.
+function timberUV(pts, uv) {
+  const u = uv.map(p => p[0]), v = uv.map(p => p[1]);
+  const w = Math.max(...u) - Math.min(...u), h = Math.max(...v) - Math.min(...v);
+  const turn = w < MEMBER_M && h > w + 1e-6;
+  const centre = [0, 1, 2].map(i => pts.reduce((sum, p) => sum + p[i], 0) / pts.length);
+  const [a, b] = timberStart(centre, turn ? w : h);
+  const across = b - Math.min(...(turn ? u : v));
+  return uv.map(([s, t]) => turn ? [a + t, across + s] : [a + s, across + t]);
+}
+
+// One strip around a turned piece, measured along each facet, and a single
+// plane across each end. Restarting at each triangle pinwheeled the end grain.
+function turnedTimber(centre, r, height, n) {
+  const step = 2 * r * Math.sin(Math.PI / n), hoop = Math.abs(height) < 0.5 * r;
+  const [a, b] = timberStart(centre, hoop ? Math.abs(height) : n * step);
+  const side = (i, y) => hoop ? [a + i * step, b + y] : [a + y, b + i * step];
+  const rim = t => [a + r * Math.cos(t), b + r * Math.sin(t)];
+  return {
+    strip: i => [side(i, 0), side(i + 1, 0), side(i + 1, height), side(i, height)],
+    cap: (t0, t1) => [[a, b], rim(t0), rim(t1)],
+  };
+}
+
+/** Shapes drawn into one room's batches. An authored UV layout takes precedence
+ * over the painter's metre projection and optional timber grain. */
+export function painter(B, room, tags, { timber = false, finish = finishOfPaint } = {}) {
   /** `round` (a unit normal a point) shades the facet as the curve it is a side of. */
-  const face = (cls, tint, pts, n = null, round = null) => {
+  const face = (cls, tint, pts, n = null, round = null, texUV = null, pattern = 0) => {
     const [a, b, c] = pts;
     const u = unit(sub(b, a)), normal = unit(cross(u, sub(c, a))), v = unit(cross(normal, u));
-    const uv = pts.map((p) => [dot(sub(p, a), u), dot(sub(p, a), v)]);
+    const response = finish(cls, tint);
+    let uv = texUV ?? pts.map((p) => [dot(sub(p, a), u), dot(sub(p, a), v)]);
+    if (timber && !texUV && !response && WOODEN.has(cls)) uv = timberUV(pts, uv);
     const nn = n ? (dot(normal, n) < 0 ? normal.map((t) => -t) : normal) : normal;
     // A4 (finish.mjs): painted iron, and the brass drawn as tinted plaster, answer the eye as metal
-    B.poly(cls, room.level, pts, uv, nn, tags.trim, tint, 0, finishOfPaint(cls, tint), round);
+    B.poly(cls, room.level, pts, uv, nn, tags.trim, tint, pattern, response, round);
   };
   /** An axis-aligned box; `bottom` draws its underside too. */
   const box = (cls, tint, x0, y0, z0, x1, y1, z1, bottom = false) => {
@@ -77,15 +115,17 @@ export function painter(B, room, tags) {
     };
     const out = (t) => { const p = Math.cos(t), q = Math.sin(t); return axis === 'y' ? [p, 0, q] : axis === 'x' ? [0, p, q] : [p, q, 0]; };
     const ax = axis === 'y' ? [0, 1, 0] : axis === 'x' ? [1, 0, 0] : [0, 0, 1];
+    const wood = timber && WOODEN.has(cls) && !finish(cls, tint)
+      ? turnedTimber(at(0, (a0 + a1) / 2, 0), r, a1 - a0, n) : null;
     for (let i = 0; i < n; i++) {
       const t0 = TAU * i / n, t1 = TAU * (i + 1) / n, tm = (t0 + t1) / 2;
       const mid = at(tm, (a0 + a1) / 2), axisPt = axis === 'y' ? [c[0], (a0 + a1) / 2, c[1]] : axis === 'x' ? [(a0 + a1) / 2, c[0], c[1]] : [c[0], c[1], (a0 + a1) / 2];
-      face(cls, tint, [at(t0, a0), at(t1, a0), at(t1, a1), at(t0, a1)], sub(mid, axisPt), flat ? null : [out(t0), out(t1), out(t1), out(t0)]);
+      face(cls, tint, [at(t0, a0), at(t1, a0), at(t1, a1), at(t0, a1)], sub(mid, axisPt), flat ? null : [out(t0), out(t1), out(t1), out(t0)], wood?.strip(i));
       if (caps) {
         const e0 = axis === 'y' ? [c[0], a1, c[1]] : axis === 'x' ? [a1, c[0], c[1]] : [c[0], c[1], a1];
         const e1 = axis === 'y' ? [c[0], a0, c[1]] : axis === 'x' ? [a0, c[0], c[1]] : [c[0], c[1], a0];
-        face(cls, tint, [e0, at(t0, a1), at(t1, a1)], ax);
-        face(cls, tint, [e1, at(t1, a0), at(t0, a0)], ax.map((v) => -v));
+        face(cls, tint, [e0, at(t0, a1), at(t1, a1)], ax, null, wood?.cap(t0, t1));
+        face(cls, tint, [e1, at(t1, a0), at(t0, a0)], ax.map((v) => -v), null, wood?.cap(t1, t0));
       }
     }
   };
@@ -155,14 +195,15 @@ export function engineMeasures(e, polygon) {
 
 export function drawWorksDecor(B, plan, room, tags) {
   const y = plan.levels[room.level].floor_m;
+  const timber = () => painter(B, room, tags, { timber: true });
   if (room.kind === 'engine_room' && room.id === 'engine_room' && plan.engines) {
-    const D = painter(B, room, tags);
+    const D = timber();
     for (const e of plan.engines) beamEngine(D, e, y, engineMeasures(e, room.polygon));
     galleryRail(D, plan, room, y);
-  } else if (room.kind === 'elevator_floor' && plan.legs) workingFloor(painter(B, room, tags), plan, room, y);
-  else if (room.kind === 'scale_floor' && plan.legs) scaleFloor(painter(B, room, tags), plan, room, y);
-  else if (room.kind === 'garner_floor' && plan.legs) garnerFloor(painter(B, room, tags), plan, room, y);
-  else if (room.kind === 'stable_floor' && plan.loft) barnLoft(painter(B, room, tags), plan, room, y);
+  } else if (room.kind === 'elevator_floor' && plan.legs) workingFloor(timber(), plan, room, y);
+  else if (room.kind === 'scale_floor' && plan.legs) scaleFloor(timber(), plan, room, y);
+  else if (room.kind === 'garner_floor' && plan.legs) garnerFloor(timber(), plan, room, y);
+  else if (room.kind === 'stable_floor' && plan.loft) barnLoft(timber(), plan, room, y);
 }
 
 /** A walking-beam pumping engine, its beam along z, at e.x, e.z, `scale` of the Quintard engine. */
@@ -467,7 +508,8 @@ function scaleFloor(D, plan, room, y) {
     D.bar('textile', [220, 200, 160], [L.x - 0.3, H - 1.25, sz - 0.24], [bx + 0.2, y + 1.7, sz - 1.0], 0.015);
     D.bar('textile', [220, 200, 160], [L.x - 0.2, mb - 0.55, sz - 0.1], [bx + 0.2, y + 1.65, sz - 0.9], 0.015);
     // the boards worn and grimed with grain dust where the porter stands at the beam
-    D.face('pine_boards', [196, 184, 160], [[bx - 0.25, y + 0.004, bz - 0.35], [bx + 0.6, y + 0.004, bz - 0.35], [bx + 0.6, y + 0.004, sz + 1.0], [bx - 0.25, y + 0.004, sz + 1.0]], [0, 1, 0]);
+    const worn = [[bx - 0.25, y + 0.004, bz - 0.35], [bx + 0.6, y + 0.004, bz - 0.35], [bx + 0.6, y + 0.004, sz + 1.0], [bx - 0.25, y + 0.004, sz + 1.0]];
+    D.face('pine_boards', [196, 184, 160], worn, [0, 1, 0], null, worn.map(([x, , z]) => [x, z]));
   }
 }
 

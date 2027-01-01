@@ -17,6 +17,22 @@ EVIDENCE = {
     'blue_book': BLUE_BOOK, 'telephone': PHONE,
     'hill': 'hill_1892_chicago_hotels', 'flinn': 'flinn_chicago_1893_city',
     'industrial': 'industrial_chicago_1891_rebuilding',
+    'pictorial': 'rand_mcnally_pictorial_1893_commercial_streets',
+    'marquis': 'marquis_business_directory_1886_87_downtown',
+    'blue_book_1892': 'blue_book_1892_downtown_addresses',
+    'handy': 'rand_mcnally_handy_1893_downtown',
+    'select_1889': 'select_chicago_1889_downtown',
+    'page_block': 'page_block_wabash_1873',
+    'state_lease': 'tribune_1890_gossage_lease',
+    'authentic_1893': 'authentic_guide_1893_business_blocks',
+    'dore': 'dore_block_1893_state_madison',
+    'blue_book_1894': 'blue_book_1894_downtown_addresses',
+    'robinson': 'robinson_chicago_1886_commercial_blocks',
+    'booksellers': 'booksellers_row_state_1872_86',
+    'boyce_block': 'boyce_state_madison_1872',
+    'robinson_1886': 'robinson_chicago_1886_van_buren',
+    # The 1906 survey checks lot boundaries and replacements only.
+    'sanborn': 'sanborn_1906_chicago_v1s_downtown',
 }
 FT = .3048
 
@@ -95,10 +111,14 @@ def compile_fronts(streets, land_box, water, road_bands):
     walls = {(-1 if r['west']=='Dearborn west' else STREETS.index(r['west']), CROSS.index(r['north'])): r for r in _read('street_walls.csv')}
     entries = {row['key']: row for row in _read('directory.csv')}
     survey = {}
+    columns = {'front', 'profile', 'style', 'label', 'note', 'guide'} | EVIDENCE.keys()
     for row in _read('survey.csv'):
         key = row['front']
         if key in survey or not row['label'] or not row['profile']:
             raise ValueError(f'Bad survey entry {key}')
+        unknown = row.keys() - columns
+        if unknown:
+            raise ValueError(f'Unregistered survey evidence at {key}: {unknown}')
         survey[key] = row
     blocks = {k: [] for k in walls}
     for row in _read('frontages.csv'):
@@ -223,6 +243,8 @@ def compile_fronts(streets, land_box, water, road_bands):
                     entry = entries[key] if tenant else survey.pop(key)
                     if not tenant:
                         style = entry['style'] or style
+                    if key in ('rose', 'dairy_kitchen', 'boston', 'stein'):
+                        style = 'stone'
                     sources = []
                     lines = [locator]
                     if entry.get('note'):
@@ -231,11 +253,27 @@ def compile_fronts(streets, land_box, water, road_bands):
                         if entry.get(evidence):
                             lines.append(entry[evidence]+'.')
                             sources.append(source)
+                    if key == 'rose':
+                        sources.append(EVIDENCE['authentic_1893'])
+                        lines.append('The guide gives seven storeys and 65 feet at the corner. The Authentic Guide places Rawson at 70–74 Dearborn.')
+                    if key == 'stein':
+                        sources.extend([EVIDENCE['booksellers'], EVIDENCE['boyce_block']])
+                        lines.append('The Boyce corner continues east along Madison. The 1872 view supplies the window groups, with later roof ornament uncertain.')
+                    if key in ('dairy_kitchen', 'boston'):
+                        sources.append(EVIDENCE['dore'])
+                        lines.append('The 1893 Dore photograph shows both buildings. The demolition notice belongs to a later state of the street.')
                     lines.append('Street position, height and facade are approximate. July occupancy is uncertain.')
-                    # Rand McNally pp. 22 and 30.
-                    feet = {'pettibone': 140, 'front_0_6_n_4_1': 60, 'stevens': 75}.get(key)
+                    # Rand McNally pp. 22, 30 and 148.
+                    # Rawson at 70–74 Dearborn includes both survey divisions
+                    # (p. 148). It is unrelated to the Rawson address on State.
+                    feet = {'rose': 65, 'front_-1_2_e_1_0': 65, 'pettibone': 140, 'front_0_6_n_4_1': 60, 'stevens': 75}.get(key)
                     height = feet*FT if feet else stories*3.73+1
-                    add(key, strip(lo,hi), entry['label'], stories, height, style, ' '.join(lines),
+                    bounds = strip(lo, hi)
+                    if key in ('rose', 'front_-1_2_e_1_0'):
+                        # The short side is on Randolph. Keep both addresses
+                        # on the same narrow lot instead of a full 22 m strip.
+                        bounds = (width-20.1*FT, lo, width, hi)
+                    add(key, bounds, entry['label'], stories, height, style, ' '.join(lines),
                         entry.get('guide',''), False, sources)
                     if not tenant:
                         out[-1]['profile'] = entry['profile']

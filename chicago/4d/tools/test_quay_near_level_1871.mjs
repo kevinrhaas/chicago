@@ -20,6 +20,42 @@ const eye = (e, n, y = 4.92) => { const c = new THREE.PerspectiveCamera(); c.pos
 const live = (g) => { const a = g.index.array, out = []; for (let k = 0; k < Math.min(a.length, g.drawRange.count); k += 3) if (a[k] !== a[k + 1]) out.push([a[k], a[k + 1], a[k + 2]]); return out; };
 const at = (attr, i) => new THREE.Vector3().fromBufferAttribute(attr, i);
 
+// T-4922. Isolate a yard wagon facing along +x and probe the actual
+// triangles. Its two bolsters must reach the underside from the hubs.
+function checkDray(detail) {
+  const dray = { ...props.yard.find(d => d.kind === 'wagon'), e: 0, n: 0, y: 0, heading_deg: 0 };
+  const front = buildRiverFront({ props: { yard: [dray] }, detail });
+  function checkMesh(g) {
+    const p = g.attributes.position;
+    const faces = live(g).map(face => face.map(i => at(p, i)));
+    const hits = (origin, dir, distance) => {
+      const ray = new THREE.Ray(new THREE.Vector3(...origin), new THREE.Vector3(...dir));
+      return faces.some(face => {
+        const q = ray.intersectTriangle(...face, true, new THREE.Vector3());
+        return q && q.distanceTo(ray.origin) < distance;
+      });
+    };
+    assert.ok(hits([0, .94, 0], [0, 1, 0], .011), 'closed floor from below');
+    for (const [x, hub] of [[-1.15, .62], [1.2, .52]]) {
+      for (const h of [hub, .8, .949]) {
+        assert.ok(hits([x - .2, h, 0], [1, 0, 0], .2), 'bolster reaches the bed');
+      }
+      for (const s of [-1, 1]) {
+        assert.ok(hits([x - .2, hub, s * .78], [1, 0, 0], .2), 'axle reaches each hub');
+      }
+    }
+    for (const s of [-1, 1]) {
+      assert.ok(faces.some(face => face.some(q => q.x > 4) && face.some(q =>
+        q.x < 1.7 && q.y > .95 && q.y < 1.09 && Math.abs(q.z - s * .5) < .05)), 'shaft enters the floor');
+    }
+  }
+  checkMesh(front.meshes[0].geometry);
+  if (front.near) for (const d of [18, 3]) {
+    front.update(eye(d, 0, 1.5), all);
+    checkMesh(front.near.meshes[0].geometry);
+  }
+}
+
 /** Every rule on one built front; `break_` spoils it first, for the self-test. */
 function check(detail, spoil = null) {
   const front = buildRiverFront({ decks, props, detail });
@@ -73,6 +109,7 @@ if (process.argv.includes('--self-test')) {
   for (const spoil of ['cap', 'fold', 'fire']) assert.throws(() => check('full', spoil), undefined, `${spoil} not caught`);
   console.log('self-test: a burst cap, an unfolded cell and an unseen fire each fail');
 } else {
+  for (const detail of ['light', 'balanced', 'full']) checkDray(detail);
   // The merged cells draw less than before the second round (689,958 Full, 607,523 Balanced):
   // 854,934 and 680,030 after it, 567,499 now. The round shapes cost only what is near.
   for (const detail of ['full', 'balanced']) {

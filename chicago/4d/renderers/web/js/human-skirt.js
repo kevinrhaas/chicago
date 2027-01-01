@@ -677,6 +677,7 @@ function* makeBindingSteps(scene, found) {
   }
   const binding = {
     scene, pelvis, restS, hang, waist, hem, own, bones: { thigh: {}, calf: {}, foot: {}, ball: {} },
+    allowAt: (t, y) => lookAngle(allow, t, y),
     seatRoot, lay, drop, lap, kneeQ0, theta, kneeY, radiusAt: (t, y) => lookAngle(rMean, t, y), seat: null,
     innerAt: (t, y) => lookAngle(rMin, t, y), legF: { l: { hip: toF(hip.l, [0, 0, 0]), knee: toF(knee.l, [0, 0, 0]) }, r: { hip: toF(hip.r, [0, 0, 0]), knee: toF(knee.r, [0, 0, 0]) } },
     O, U, Lf, Fw, Wc, P, Q, H, dir, yTop, yHem, yMid, len, tMid, tA, tB0, tB1, wA, wB, allow, rMin, rMean, rOut, girth,
@@ -1144,6 +1145,7 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
   let mode = 'bell', seated = false;
   let seatKind = 'asset', reach = SEAT_REACH.bench; // T-3553 round 10: what sitting goes over to (the lap, or the seat's drape)
   let fresh = false; // T-4310: the first frame of the bell after the lap holds the legs at once
+  let shownF = 0, shownL = 0; // fitted skirt angles drawn before contact damping
   let timed = false; // T-4310: a timed frame has posed this figure (before it, the first one holds at once too)
   let lastRaise = NaN; // T-4310: the thigh's raise last frame (where a blend began within the frame)
   let mix = 0; // T-4310: how far the weights are over to the asset's own (the lap): 0 the panels, 1 the asset
@@ -1238,7 +1240,7 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
   }
 
   /** The hang: the pelvis's tilt since bind, mostly taken out, its turn kept; then the sway. */
-  function hangRotation(b) {
+  function hangRotation(b, dt) {
     qK.identity();
     if (b.hasParent) {
       const now = b.pelvis.quaternion;
@@ -1254,12 +1256,15 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
       // K = now^-1 * swing' * twist * bind
       qK.copy(now).invert().multiply(qUp).multiply(qb).multiply(b.pelvisBindQ);
     }
-    applySway(b);
+    // A redraw with no elapsed time must show the same swing. The damped
+    // angles belong to the next integration step, even if we switch LOD.
+    if (b.close && dt === 0) applySway(b, shownF, shownL);
+    else applySway(b);
   }
 
-  function applySway(b) {
-    qa.setFromAxisAngle(b.Lf, -pend.f);
-    qb.setFromAxisAngle(b.Fw, pend.l);
+  function applySway(b, forward = pend.f, lateral = pend.l) {
+    qa.setFromAxisAngle(b.Lf, -forward);
+    qb.setFromAxisAngle(b.Fw, lateral);
     qHang.copy(qK).multiply(qa).multiply(qb);
     qHangInv.copy(qHang).invert();
     qKInv.copy(qK).invert();
@@ -1269,7 +1274,7 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
   function motion(b, dt) {
     b.pelvis.updateWorldMatrix(true, false);
     pw.setFromMatrixPosition(b.pelvis.matrixWorld);
-    if (!(dt > 0)) return;
+    if (!(dt > 0)) return 0;
     // T-4543. A turning body carries the waistband first. Measure its yaw
     // around the upright in pelvis space, including turns made on the spot.
     // Ignore teleports and snap turns, which have no physical angular speed.
@@ -1324,15 +1329,26 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
     for (let i = 0; i < steps; i++) {
       pend.vf += (-omega * omega * pend.f - 2 * zeta * omega * pend.vf - af / length) * h; pend.f += pend.vf * h;
       pend.vl += (-omega * omega * pend.l - 2 * zeta * omega * pend.vl - al / length) * h; pend.l += pend.vl * h;
+      if (b.close || i + 1 === steps) {
+        if (Math.abs(pend.f) > max) { pend.f = Math.sign(pend.f) * max; pend.vf = 0; }
+        if (Math.abs(pend.l) > max) { pend.l = Math.sign(pend.l) * max; pend.vl = 0; }
+      }
+      // T-4872. A close skirt can find a stationary leg partway through a
+      // long frame. Only damp the time spent in contact. The last substep
+      // shares the ordinary leg and panel solve below.
+      if (b.close && i + 1 < steps && Math.abs(pend.f) + Math.abs(pend.l) > 1e-4) {
+        applySway(b);
+        measure(b, sampleLegs(b), true);
+        dampSway(h);
+      }
     }
-    if (Math.abs(pend.f) > max) { pend.f = Math.sign(pend.f) * max; pend.vf = 0; }
-    if (Math.abs(pend.l) > max) { pend.l = Math.sign(pend.l) * max; pend.vl = 0; }
     spring(pace.x, pace.v, 0, Math.max(0, vf), OMEGA.pace, dt);
+    return b.close ? h : dt;
   }
 
   /** How far each panel must open at each leg sample (radial, m), from the rays. */
-  function measure(b, n) {
-    need.fill(0); insetN.fill(0);
+  function measure(b, n, contactOnly = false) {
+    if (!contactOnly) { need.fill(0); insetN.fill(0); }
     swayHit = 0;
     const swinging = Math.abs(pend.f) + Math.abs(pend.l) > 1e-4; // T-4310: no swing, nothing to stop
     const { allow, rayK, rayGain, raySin, rayCos, rowAllow, yHem, yTop, restS, inset } = b;
@@ -1360,12 +1376,19 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
         // ray: its swing is the bell's own, and a close skirt drawn over the legs would stop on them.
         const X = sX[s], Z = sZ[s], rc = Math.hypot(X, Z), rho = sR[s];
         const f = clamp((sy[s] - yHem) / ((yTop - yHem) / (ROWS - 1)), 0, ROWS - 1), i0 = Math.min(ROWS - 2, Math.floor(f)), fa = f - i0;
+        if (rc + rho < Math.min(rowAllow[i0], rowAllow[i0 + 1]) + SWAY_HIT_M) continue;
+        if (b.close) {
+          // T-4872. Blend across the two rays around the leg centre. On
+          // Frances's fitted skirt a nearest-ray change alone could add
+          // over 4 mm of penetration and abruptly stop a smooth swing.
+          swayHit = Math.max(swayHit, rc + rho - b.allowAt(Math.atan2(X, Z), sy[s]) - SWAY_HIT_M);
+          continue;
+        }
         if (!b.coat) {
           const j = ((Math.round((Math.atan2(X, Z) / TAU) * RAYS) % RAYS) + RAYS) % RAYS;
           swayHit = Math.max(swayHit, rc + rho - (allow[i0 * RAYS + j] * (1 - fa) + allow[(i0 + 1) * RAYS + j] * fa) - SWAY_HIT_M);
           continue;
         }
-        if (rc + rho < Math.min(rowAllow[i0], rowAllow[i0 + 1]) + SWAY_HIT_M) continue;
         const phi = Math.atan2(X, Z), half = rc > rho ? Math.asin(rho / rc) : Math.PI;
         const j0 = Math.floor(((phi - half) / TAU) * RAYS), jEnd = Math.min(Math.ceil(((phi + half) / TAU) * RAYS), j0 + RAYS - 1);
         for (let jj = j0, j = ((j0 % RAYS) + RAYS) % RAYS; jj <= jEnd; jj++, j = j + 1 === RAYS ? 0 : j + 1) {
@@ -1376,6 +1399,7 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
         }
         continue;
       }
+      if (contactOnly) continue;
       // A leg just under the hem still reaches into the cloth by its own girth (the calf of a
       // shin swung back under a coat's skirts): it pushes there with its section at the hem.
       let y = sy[s], rho = sR[s];
@@ -1449,18 +1473,29 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
     }
   }
 
+  function dampSway(dt) {
+    if (swayHit > 0 && dt > 0) {
+      const k = Math.exp(-SWAY_STOP * dt * Math.min(1, swayHit / SWAY_FULL_M));
+      pend.f *= k; pend.l *= k; pend.vf *= k; pend.vl *= k;
+    }
+  }
+
   /** Set the bones, advancing the cloth only on a timed frame. */
   function pose(dt, windX = 0, windZ = 0) {
     const b = cur; if (!b) return;
     const atOnce = fresh; if (dt > 0) { fresh = false; timed = true; }
-    hangRotation(b);
+    hangRotation(b, dt);
     // Only the swing changes during this step. Keep the pelvis rotation.
-    if (dt > 0) { motion(b, dt); applySway(b); }
+    const contactDt = dt > 0 ? motion(b, dt) : 0;
+    if (dt > 0) {
+      applySway(b);
+      shownF = pend.f; shownL = pend.l;
+    }
     b.hang.quaternion.copy(qHang);
     const n = sampleLegs(b);
     measure(b, n); solve(b, n);
     // T-4310: a swing that meets a leg standing still loses its way (seen next frame), as cloth does on a leg.
-    if (swayHit > 0 && dt > 0) { const k = Math.exp(-SWAY_STOP * dt * Math.min(1, swayHit / SWAY_FULL_M)); pend.f *= k; pend.l *= k; pend.vf *= k; pend.vl *= k; }
+    dampSway(contactDt);
     const lamH = 1 / b.tMid;
     for (let k = 0; k < N_PANELS; k++) {
       const l = (k + N_PANELS - 1) % N_PANELS, r = (k + 1) % N_PANELS;
@@ -1581,7 +1616,7 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
       const span = seatKind === 'seat' ? SEAT_BLEND_S : BLEND_S;
       mix = !(dt > 0) ? target : target ? Math.min(1, mix + since / span) : Math.max(0, mix - since / span);
       blendTo(cur, smooth(mix), seatKind);
-      if (mix === 1) { X.fill(0); V.fill(0); pend.f = pend.l = pend.vf = pend.vl = 0; }
+      if (mix === 1) { X.fill(0); V.fill(0); shownF = shownL = pend.f = pend.l = pend.vf = pend.vl = 0; }
     }
     if (mode !== 'bell' && mix === 1) return;
     pose(dt, windX, windZ);
@@ -1593,7 +1628,7 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
     if (!cur || mix === target) return;
     mix = target;
     blendTo(cur, mix, seatKind);
-    if (mix === 1) { X.fill(0); V.fill(0); pend.f = pend.l = pend.vf = pend.vl = 0; }
+    if (mix === 1) { X.fill(0); V.fill(0); shownF = shownL = pend.f = pend.l = pend.vf = pend.vl = 0; }
   }
 
   /**

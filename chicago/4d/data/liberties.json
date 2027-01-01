@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1996,
+  "count": 2001,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -115384,6 +115384,177 @@
         "T-4868",
         "T-4869",
         "T-4870"
+      ]
+    },
+    {
+      "id": "L-1871-hotel-crystal-4877",
+      "title": "The light through a hotel goblet",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-01",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "In the 1871 hotels, estimate the view down through clear table glass from the light on a pale horizontal surface beneath it. Let the lip and stem catch light from the room. Keep the darker bottle glass tinted."
+        },
+        {
+          "label": "Evidence",
+          "text": "The table settings follow “How glass, mirrors, brass and painted iron answer the eye indoors”. The comparisons in earlier work record how the old shading made a clear bowl look like a brown cup. They establish no historical property of the glass."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The brightness of the cloth seen through the bowl, the residual tint and the strength and width of the highlights are visual estimates. The model approximates the light behind the glass. It does not trace the weave or the outline of a plate through the bowl."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare a period goblet on a pale cloth by window light and by gaslight from more than one angle."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-01."
+        }
+      ],
+      "work_refs": [
+        "T-4866",
+        "T-4877"
+      ]
+    },
+    {
+      "id": "L-1893-prairie-estates-4883",
+      "title": "Behind the houses at Prairie Avenue and Eighteenth Street",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-01",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Place four railway-side stables, the earlier Dexter frame house, the Pullman palm house and stable, and the conservatory and lodge across Eighteenth in July 1893. Borrow twelve existing exteriors from 1904."
+        },
+        {
+          "label": "Evidence",
+          "text": "Robinson’s 1886 plate 10 and Greeley and Carlson’s 1891–92 section 16 show the rear buildings. Rand McNally’s 1893 guide, p. 234, dates the palm house to 1892 and separately describes the conservatory in the private park. Two Inland Architect plates published in 1894 show the two groups. See the estate review (the project's notes on prairie estates)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The detailed forms, precise July state, and date of the lodge and linking ranges remain uncertain. The plans use Sanborn sheets 20 and 28 of 1911. Small shifts at two seams keep the models clear of adjoining buildings."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare dated building permits and pre-July photographs with the two Inland Architect views, especially the length of the glazed range and the stables’ rooflines."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-01."
+        }
+      ],
+      "work_refs": [
+        "T-4883"
+      ]
+    },
+    {
+      "id": "L-1893-downtown-addresses-4881",
+      "title": "State, Wabash and the market streets",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-01",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Retain the early street subdivisions on 93 downtown sections. Model the five parts of the Page Building as one continuous Fisk elevation, show the lower Fair corner, and use the 1893 guide for the narrow Rawson Building."
+        },
+        {
+          "label": "Evidence",
+          "text": "The second reading (the project's notes on second reading) compares 1886 and 1891–92 maps, business directories, street photographs and 1906 Sanborn sheets."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Street widths stretch some façades. Window spacing, signs, canvas positions and roof details are estimates. A listing may describe a whole corner, an upper office or an earlier occupant. Four sections still have no independent written identification."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Check leases, address lists and closer photographs dated before July 1, especially for 53 Van Buren, 63 Michigan, 45 South Water and 5 Madison."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-01."
+        }
+      ],
+      "work_refs": [
+        "T-4881"
+      ]
+    },
+    {
+      "id": "L-1871-erie-sand-4892",
+      "title": "Sand at the foot of Erie Street",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-01",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Let sand drift over the end of the dirt road where Erie Street reaches the Sands."
+        },
+        {
+          "label": "Evidence",
+          "text": "The street record places the unpaved road on the beach. The mapped shore and the street plan do not show how much sand lay on the road."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Wind and passing traffic could leave more sand beside the plank walks than in the wheel tracks. The drift thins over about 1.4 metres in the middle and 3.4 metres at the sides."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A pre-fire photograph looking west from the beach would show where the tracks and the sand met."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-01."
+        }
+      ],
+      "work_refs": [
+        "T-4892"
+      ]
+    },
+    {
+      "id": "L-1871-landmark-finishes-4895",
+      "title": "Timber, stone, cloth and glass inside the landmarks",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-01",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Lay the grain along wooden members and vary which part of the scan appears on each. Carry the bank counter’s marble over its edge, wrap cloth round the store’s rolls and let the theatre curtains follow their pleats. Vary the painted light in gallery pictures and church panes. Draw the inside of the place goblets as well as the outside."
+        },
+        {
+          "label": "Evidence",
+          "text": "The rooms and fittings follow “Inside the Water Works, the Galena elevator and the O'Leary cottage and barn”, “The Water Works engines, the elevator's measures and the O'Leary barn made to stand and to be walked round”, “The Circuit Court's bench, bar and jury box, and the exchange's dais and quotation boards”, “Pew ends, pulpits, altars and the half-round lecture room in the two 1871 churches”, “The bank's great safe and offices, and Field, Leiter & Co.'s goods”, “Crosby’s auditorium matched to Leslie’s engraving, with the 1871 refit kept apart”, “A guest floor in the Sherman House and the Tremont House” and “The light through a hotel goblet”. Those records do not identify individual boards, pictures or veins in a slab."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The cut of each piece, the choice of scan, variations in colour and gloss, the gradients on painted and translucent surfaces and the shapes and thickness of glass are estimates. Reusing a stone pattern across two buildings does not establish that the stone came from the same quarry."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare room photographs, surviving fittings, samples and specifications with the finishes shown at walking distance in daylight and under the lamps."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-01."
+        }
+      ],
+      "work_refs": [
+        "T-4895"
       ]
     },
     {

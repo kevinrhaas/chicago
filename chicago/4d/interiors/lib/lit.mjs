@@ -32,8 +32,8 @@ import { FINISH, RESPONSE, MIRROR_RGB, MIRROR_HAZE } from './finish.mjs';
 export { FINISH, RESPONSE };
 
 /** The program key of the patched materials: one program a class, whichever building. */
-export const LIT_KEY = 't4191-probe-grid-8';
-const SUN_KEY = 't4191-probe-grid-sun-8';
+export const LIT_KEY = 't4191-probe-grid-10';
+const SUN_KEY = 't4191-probe-grid-sun-10';
 /**
  * A4: the highlight's source is not a point: a window or a row of gas flames in their shades fills
  * a good part of the room, and the kit's turned pieces have six or eight sides, so the lobe is never
@@ -46,6 +46,9 @@ const SUN_KEY = 't4191-probe-grid-sun-8';
  * a brown cup, T-4529): the eye is shown a stand of albedo `stand`, lit as the glass is.
  */
 export const GLINT = Object.freeze({ source_n: 4, body: 0.12, bend: 0.35, stand: 0.7, edge: 0.55 });
+// T-4877. The glass finish covers both dark bottles and clear table glass.
+// Use the vertex tint before the plaster or textile stand-in darkens it.
+export const GOBLET = Object.freeze({ clearMin: 0.5 });
 
 /**
  * T-4075's dark in a room's corners and along its edges (ipCorner below): within M metres of two
@@ -81,6 +84,10 @@ const PARS = /* glsl */ `
 #ifdef IP_CELL
 flat varying float vIPCell;
 #endif
+#ifdef IP_FLOORS
+uniform vec3 uIPFloorMin[IP_FLOORS];
+uniform vec4 uIPFloorMax[IP_FLOORS];
+#endif
 uniform highp sampler3D uIPGrid;
 uniform vec3 uIPMin;
 uniform vec3 uIPMax;
@@ -97,6 +104,10 @@ uniform vec3 uIPBalance;  // T-4529: the eye's white balance indoors (light.mjs 
 flat varying float vIPFinish;
 // the way most of a point's light comes, times its strength: the grid's first-order terms (luma)
 vec3 ipLight;
+#ifdef USE_COLOR
+bool ipCrystal;
+vec3 ipCloth;
+#endif
 #endif
 #define IP_CORNER_K ${CORNER.k.toFixed(3)}
 #define IP_CORNER_M ${CORNER.m.toFixed(3)}
@@ -113,6 +124,19 @@ vec3 ipIrradiance( vec3 p, vec3 n, vec3 ng, out float room ) {
 	vec3 rm1 = uIPRes - 1.0;
 	vec3 range = uIPMax - uIPMin;
 	vec3 q = p + ng * ( range / rm1 ) * 0.5;
+	#ifdef IP_FLOORS
+	// Room batches know their cell. Shared furniture uses the plan position
+	// of the surface instead, so a chair leg and the floor beneath agree.
+	for ( int i = 0; i < IP_FLOORS; ++i ) {
+		vec4 hi = uIPFloorMax[i];
+		#ifdef IP_CELL
+		bool here = vIPCell == hi.w;
+		#else
+		bool here = all( greaterThanEqual( p, uIPFloorMin[i] ) ) && all( lessThanEqual( p.xz, hi.xz ) );
+		#endif
+		if ( here ) q.y = max( q.y, hi.y );
+	}
+	#endif
 	vec3 uvw = clamp( ( q - uIPMin ) / range, 0.0, 1.0 );
 	float pz = uIPRes.z + 2.0;
 	#ifdef IP_CELL
@@ -135,6 +159,10 @@ vec3 ipIrradiance( vec3 p, vec3 n, vec3 ng, out float room ) {
 	vec3 c4 = s3.xyz, c5 = vec3( s3.w, s4.xy ), c6 = vec3( s4.zw, s5.x ), c7 = s5.yzw, c8 = s6.xyz;
 	#ifdef IP_FINISH
 	ipLight = vec3( dot( c3, vec3( 0.2126, 0.7152, 0.0722 ) ), dot( c1, vec3( 0.2126, 0.7152, 0.0722 ) ), dot( c2, vec3( 0.2126, 0.7152, 0.0722 ) ) );
+	#ifdef USE_COLOR
+	// The support below a glass faces up. Evaluate the same harmonics at (0,1,0).
+	if ( ipCrystal ) ipCloth = max( c0 * 0.886227 + c1 * 1.023328 - c6 * 0.247708 - c8 * 0.429043, vec3( 0.0 ) ) + uIPFire;
+	#endif
 	#endif
 	float x = n.x, y = n.y, z = n.z;
 	vec3 e = c0 * 0.886227 + c1 * 1.023328 * y + c2 * 1.023328 * z + c3 * 1.023328 * x
@@ -189,6 +217,9 @@ const MAPS = /* glsl */ `
 	vec3 ipN = normalize( mat3( uIPWorldToPlan ) * ( vec4( geometryNormal, 0.0 ) * viewMatrix ).xyz );
 	vec3 ipNg = normalize( mat3( uIPWorldToPlan ) * ( vec4( nonPerturbedNormal, 0.0 ) * viewMatrix ).xyz );
 	float ipRoom;
+	#if defined( IP_FINISH ) && defined( USE_COLOR )
+		ipCrystal = ipFin == ${FINISH.glass} && all( greaterThan( vColor.rgb, vec3( ${GOBLET.clearMin.toFixed(3)} ) ) );
+	#endif
 	irradiance = ipIrradiance( ipP, ipN, ipNg, ipRoom ) + uIPFire;
 	float ipToe;
 	float ipC = ipCorner( ipP, ipRoom, ipToe );
@@ -242,6 +273,23 @@ const MAPS = /* glsl */ `
 			float ipTop = max( max( ipBody.r, ipBody.g ), max( ipBody.b, 1e-3 ) );
 			vec3 ipTint = pow( ipBody / ipTop, vec3( mix( 3.0, 1.0, ipNV ) ) ) * clamp( ipTop * 1.6, 0.25, 1.0 ) * mix( IP_GLASS_EDGE, 1.0, ipNV );
 			float ipFres = 0.04 + 0.96 * pow( 1.0 - ipNV, 5.0 );
+			#ifdef USE_COLOR
+			if ( ipCrystal ) {
+				// Looking down, the linen is behind the bowl even where its
+				// sloped wall bends the ray toward the floor or the far wall.
+				vec3 cloth = max( ipCloth * ipC, min( ipCloth, vec3( ipToe ) ) ) * RECIPROCAL_PI;
+				ipBehind = mix( ipBehind, IP_GLASS_STAND * cloth, smoothstep( 0.0, 0.35, -ipV.y ) );
+				ipTint = mix( vec3( 0.98, 0.99, 1.0 ), ipTint, 0.08 );
+				// The turned bowl straightens toward the lip. Give its nearly
+				// vertical edge and the stem a fine reflection of the room.
+				// The thicker rolled rim attenuates the linen below it.
+				// Keep the reflected streak narrower than that dark edge.
+				float lip = 1.0 - smoothstep( 0.04, 0.105, abs( ipN.y ) );
+				ipTint *= 1.0 - 0.62 * lip;
+				float edge = 1.0 - smoothstep( 0.04, 0.30, ipNV );
+				totalEmissiveRadiance += ( 0.78 * lip * lip + 0.42 * edge ) * min( radiance, cloth * 2.0 );
+			}
+			#endif
 			totalEmissiveRadiance += ipThrough * ( 1.0 - ipFres ) * ipTint * ipBehind;
 			material.diffuseContribution *= IP_GLASS_BODY;
 		}
@@ -458,6 +506,7 @@ export function createEntryLight({ THREE, group, batches, glassT = 0.85 }) {
     m.name = `${base.name}_lit${sun ? '_sun' : ''}`;
     const u = sun ? { ...uniforms, uIPSunDir: { value: new THREE.Vector3(0, 1, 0) }, uIPSunE: { value: new THREE.Vector3() } } : uniforms;
     m.userData.ipUniforms = u;
+    if (hotel?.floors?.length) m.defines = { ...m.defines, IP_FLOORS: hotel.floors.length };
     // A4: a class that is one metal throughout (a hotel's brass gas fittings) says so on the material
     if (base.userData?.ipFinish) m.defines = { ...(m.defines ?? {}), IP_FINISH_ALL: base.userData.ipFinish | 0 };
     // T-4115: a surfaced material (surfaces.mjs: the library's layer) keeps its patch, first;
@@ -552,6 +601,10 @@ export function createEntryLight({ THREE, group, batches, glassT = 0.85 }) {
     * applying(value, layout) {
       if (!lit) {
         hotel = layout.hotel;
+        if (hotel?.floors?.length) {
+          uniforms.uIPFloorMin = { value: hotel.floors.map(f => new THREE.Vector3(...f.min)) };
+          uniforms.uIPFloorMax = { value: hotel.floors.map(f => new THREE.Vector4(...f.max, f.room)) };
+        }
         // Prepare clones in small batches. Keep the street materials
         // visible until the complete set and the textures are ready.
         let count = 0;

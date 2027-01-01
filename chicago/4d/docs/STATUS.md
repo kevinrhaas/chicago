@@ -1,3 +1,11 @@
+## Street motion (T-4887, T-4888, T-4889)
+
+- Flags on eligible Full visits follow a change of wind by the shorter arc. At 30 frames per second a 12-foot flag facing a 64° change at 5 m/s turned 8.18° in the first frame. It holds its bearing during a calm and while the arrival screen is paused. The timing is a rendering estimate under L390. The cloth takes about one wind transit to complete 95% of the turn, subject to a rate cap of 8 per second.
+- Smoke at the 1871 works fades over the final tenth of the existing view range on each detail setting. The Light study's largest fall in peak puff opacity over a metre dropped from 71.77 to 2.07 percentage points. The distance limit, draw count and closer smoke are unchanged. Gaps between individual puffs can still show on Light. The smoke reconstruction remains L-1871-landmarks-4629.
+- The front wheels of a driven carriage roll in opposite directions as the axle swings. Each front hub on the 1904 brougham traced 35.08 cm at a full steering reversal at rest. Each wheel now rolls through 38.07°. Steering limits, rear wheel motion and the horses are unchanged.
+
+These are controlled WebGL studies. Whole-scene frame time and on-device appearance remain unverified. [View the comparisons, measurements and replay instructions](https://github.com/kevinrhaas/chicago-evidence/tree/bb3afc5bac0be16799b8d15c5889ca4086e46f80/evidence/street-motion-4887-2027-01-01).
+
 ## Talking with people in the street
 
 Talk now opens a live exchange in all seven scenes. The Pack keeps clues, witnesses and returns by district. The Sauganash Hotel example exercises directions to the Forks, a folded-paper puzzle and a request to carry goods. [Street conversations](PEOPLE-ENCOUNTERS.md) describes the library, the optional local speech service and the tests.
@@ -5,6 +13,13 @@ Talk now opens a live exchange in all seven scenes. The Pack keeps clues, witnes
 Local Chromium on a Mac completed the 1835 exchange and accepted the job at 1280 and 390 px. The smaller run emulated touch. All 1,004 clips played with measurable audio and mouth animation at both widths. The static survey exercises 8,966 speaker cases across the seven scenes. A separate test assigns a playback path to 8,678 speaker rows, including 349 without a street mapping. These are assignments to shared voices. The tests do not establish the historical sound or identity of any speaker.
 
 Verification still needed includes physical phones, the production media origin, language and cultural review, sustained crowd performance and every individual transition between work and conversation. The dialogue is scripted. Typed questions use local rules and the game records. See L-people-encounters for the reconstruction limits.
+
+## Smoke at the rim and wheel travel on bends (T-4913, T-4914)
+
+- On Light the 1871 mill smoke now forms at the mouth of the chimney before it drifts. In a test of two stacks from three directions, 260 of 441 original views had more than two pixels of sky between the rim and smoke. None did after the change. The billboards occupy 3.46% more total area in a ten-stack Light study, with the same draw and instance counts. Upper puffs can still separate. Balanced and Full are unchanged. Smoke shape and timing remain estimates under L-1871-landmarks-4629.
+- Wheels now follow the straight and curved parts of a single step separately. At the first bend in the 1904 brougham route, a 50 ms step crossed 3 cm of straight road and 3.5 cm of curve. The right front wheel's road travel error dropped from 1.36 mm to below 0.001 mm. In 156,600 ordinary steps on 29 routes, 150 steps changed wheel rotation. Vehicle position, timing and steering stayed identical. Routes without known segments keep their previous calculation.
+
+The comparisons isolate each motion. Device performance and whole-scene appearance remain unverified. [Visual comparisons and test details](https://github.com/kevinrhaas/chicago-evidence/tree/8bcfc91548f1976321bdbc54bce9040f0fedcbd0/evidence/chimneys-and-corners-4913-2027-01-01).
 
 ## Overheard voices (T-4805, T-4806)
 

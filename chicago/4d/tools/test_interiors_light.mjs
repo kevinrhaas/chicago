@@ -517,6 +517,17 @@ test("T-4529: the eye takes up part of a room's colour of light, never its brigh
   assert.match(page, /setBalance\?\.\(balanceNow\)/);
 });
 
+test('T-4877: clear goblets use the horizontal stand and a view-dependent rim without extra samples', () => {
+  const sh = { ...THREE.ShaderLib.standard, uniforms: {} };
+  LT.patchShader(sh, {});
+  const f = sh.fragmentShader;
+  assert.ok(f.includes(`ipCrystal = ipFin == ${LT.FINISH.glass} && all( greaterThan( vColor.rgb, vec3( ${LT.GOBLET.clearMin.toFixed(3)} ) ) );`));
+  assert.match(f, /if \( ipCrystal \) ipCloth = max\( c0 \* 0.886227 \+ c1 \* 1.023328 - c6 \* 0.247708 - c8 \* 0.429043/);
+  assert.match(f, /if \( ipCrystal \) \{[^]*IP_GLASS_STAND \* cloth[^]*-ipV\.y[^]*ipNV/);
+  assert.equal(f.match(/texture\( uIPGrid/g).length, 7);
+  assert.equal(f.match(/ipReflect\( ipP/g).length, 2);
+});
+
 test("T-4529: a glass shows what it stands on, not the floor under the table", () => {
   const sh = { uniforms: {}, fragmentShader: THREE.ShaderLib.standard.fragmentShader, vertexShader: THREE.ShaderLib.standard.vertexShader };
   LT.patchShader(sh, {});
@@ -978,6 +989,51 @@ test('1871 dining rooms retain warm gaslight without losing the blue channel', (
   for (const options of [{ year: 1904 }, { fixtures: ['oil_lamp'] }, { fixtures: ['gas_pendant', 'oil_lamp'] }]) {
     assert.deepEqual(bake('hotel_dining', options).compose(night).sh, bake('hotel_hall', options).compose(night).sh);
   }
+});
+
+test("1871 hotel dining floors and low walls exclude the lamp on the storey below", () => {
+  // As at Palmer, a probe lies just below the slab (5.1 m), the next at 6.3 m.
+  const polygon = [[-3, -3], [3, -3], [3, 3], [-3, 3]];
+  const meal = { id: 'meal', level: 1, kind: 'hotel_dining', polygon };
+  const plan = { year: 1871, furnished: true, footprint: { width_m: 6, depth_m: 6 },
+    levels: [{ floor_m: 0, height_m: 5.2 }, { floor_m: 5.2, height_m: 5.3 }],
+    rooms: [{ id: 'below', level: 0, kind: 'hotel_hall', polygon }, meal], portals: [],
+    lamps: [{ id: 'jet', kind: 'gas_pendant', room: 'below', at: [0, 4.5, 0] }] };
+  const panes = [{ room: 'meal', n: [0, 1], pts: [[-1, 6, -3], [1, 6, -3], [1, 9, -3], [-1, 9, -3]] }];
+  const bake = L.createLightBake({ plan, panes, kit: lamps });
+  while (!bake.step());
+  const grid = bake.layout, day = streetAt('17:30').day;
+  const on = bake.compose(day);
+  bake.lampsSet.set('below', false);
+  const off = bake.compose(day);
+  const row = L.diningProbeRow(plan, grid, meal);
+  const dy = (grid.max[1] - grid.min[1]) / (grid.res[1] - 1);
+  const first = grid.min[1] + row * dy;
+  assert.ok(first - dy < 5.2 && first > 5.2 + dy / 2);
+  for (const n of [[0, 1, 0], [1, 0, 0]]) {
+    // irradianceAt adds half a cell along the normal. Apply the bound after this offset.
+    const read = (v, y) => L.irradianceAt(grid, v.sh, [0, y, 0], n);
+    assert.ok(read(on, 5.2)[0] > read(off, 5.2)[0], 'unbounded sample leaks light');
+    const y = first - n[1] * dy / 2;
+    assert.ok(read(on, y)[2] > 0, 'daylight remains');
+    assert.deepEqual(read(on, y), read(off, y), 'the jet below no longer lights this surface');
+  }
+  const refl = L.reflectionProbes(plan, grid, on.sh), dark = L.reflectionProbes(plan, grid, off.sh);
+  const stride = refl.width * refl.faceTexels * 4;
+  assert.notDeepEqual(refl.data.subarray(0, stride), dark.data.subarray(0, stride), 'lower room responds to its lamp');
+  assert.deepEqual(refl.data.subarray(stride), dark.data.subarray(stride), 'no light through the slab in reflections');
+  const chair = new THREE.InstancedMesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial(), 1);
+  const draw = LT.createEntryLight({ THREE, group: new THREE.Group(), batches: [chair] });
+  draw.apply({ grid: L.packGrid(grid, on.sh), refl }, grid);
+  assert.equal(chair.material.defines.IP_FLOORS, 1);
+  assert.deepEqual(draw.uniforms.uIPFloorMin.value[0].toArray(), [-3, 5.2, -3]);
+  assert.deepEqual(draw.uniforms.uIPFloorMax.value[0].toArray(), [3, first, 3, 1]);
+  draw.dispose();
+  assert.equal(L.diningProbeRow(plan, grid, { ...meal, polygon: polygon.slice(1) }), 0);
+  assert.equal(L.diningProbeRow(plan, grid, { ...meal, kind: 'hotel_hall' }), 0);
+  assert.equal(L.diningProbeRow(plan, grid, { ...meal, level: 0 }), 0);
+  assert.equal(L.diningProbeRow(plan, grid, { ...meal, ceiling: { height_m: 0.4 } }), 0);
+  assert.equal(L.diningProbeRow({ ...plan, year: 1904 }, grid, meal), 0);
 });
 
 test('hotel surfaces and sun patches share the repeat, scan and room bounds', async () => {

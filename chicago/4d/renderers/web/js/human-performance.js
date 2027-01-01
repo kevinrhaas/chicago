@@ -157,8 +157,9 @@ function faceVisitor(actor, visitor) {
   };
 }
 
-const inert = Object.freeze({ listen() {}, speak() {}, sync() {}, end() {}, active: false });
+const inert = Object.freeze({ listen() {}, attend() {}, speak() {}, sync() {}, end() {}, active: false });
 const EXACT = Object.freeze({ exact: true });
+const LISTEN_PAUSE = .3;
 // At five per cent the smoothed IK weight is below one per cent.
 const AT_REST = .05;
 const rest = () => ({ speaking: false, look: true, expressive: false, brow: 0, yaw: 0, pitch: 0, indicate: 0, turn: 0, chin: 0, tilt: 0, lean: 0,
@@ -168,6 +169,8 @@ const rest = () => ({ speaking: false, look: true, expressive: false, brow: 0, y
  * beginPerformance(actor).speak({text, delivery, emotion, gesture, target?: {e,n}, duration, voiced})
  * A voiced turn leaves lip sync with street-talk. Pass its onProgress
  * to sync({time, duration, level}) in seconds, then listen() on voice end.
+ * During capture call attend(0) on opening, attend(level) on input and
+ * attend(null) on release. Only the times of speech and pauses are used.
  * A silent turn returns to listening itself. end() releases on dismissal,
  * replacement, interruption or disposal. Stale audio callbacks are inert.
  */
@@ -186,6 +189,7 @@ export function beginPerformance(actor, { reducedMotion = false, visitor } = {})
   let glance = 0, aside = 0, nod = 0, release = 0;
   let target = null, handSide = side, owned = null;
   let listening = false, awaiting = false, glanceSide = sign;
+  let visitorTurn = null;
 
   function express(name, intensity, transition, hold) {
     if (actor.setEmotion?.(name, { intensity, transition_s: transition, hold_s: hold })) {
@@ -215,10 +219,31 @@ export function beginPerformance(actor, { reducedMotion = false, visitor } = {})
     aside = 0;
     express(warm ? 'smile' : 'concentration', warm ? .24 : .12, .52, 1.8);
   }
+  function attend(level) {
+    if (closed || !listening || reducedMotion) return;
+    if (!Number.isFinite(level)) {
+      if (visitorTurn?.live) {
+        visitorTurn.live = false;
+        glance = clock + 2.9;
+      }
+      return;
+    }
+    if (!visitorTurn?.live) {
+      visitorTurn = { live: true, start: clock, first: clock, last: -Infinity, nod: -Infinity };
+      aside = 0;
+    }
+    // The microphone meter scales the voice threshold (.007 RMS) by 9.
+    // Don't drive the neck with syllable-by-syllable changes in volume.
+    if (level >= .063) {
+      if (clock - visitorTurn.last >= LISTEN_PAUSE) visitorTurn.first = clock;
+      visitorTurn.last = clock;
+    }
+  }
   function speak(line = {}) {
     if (closed || !canPerform(actor)) return;
     hush();
     listening = false;
+    visitorTurn = null;
     score = performanceScore(line);
     // An optional sentence stream uses spelling-based lip poses, timed
     // against its decoded audio buffer even after a delayed render frame.
@@ -294,7 +319,7 @@ export function beginPerformance(actor, { reducedMotion = false, visitor } = {})
       else pause = Math.max(pause, pulse(t, mark.at, .36));
     }
     const closing = score && score.duration - elapsed < .75;
-    if (!closed && !reducedMotion && clock >= glance && (!score || (!closing && !question && (pause || clock > glance + 1.5)))) {
+    if (!closed && !reducedMotion && !visitorTurn?.live && clock >= glance && (!score || (!closing && !question && (pause || clock > glance + 1.5)))) {
       glanceSide = random() < .65 ? sign : -sign;
       aside = clock + .4 + random() * .29;
       glance = aside + (score ? 2 : 3.4) + random() * 1.25;
@@ -314,8 +339,24 @@ export function beginPerformance(actor, { reducedMotion = false, visitor } = {})
     aim.yaw = away ? 12 * glanceSide : 0;
     aim.pitch = away ? -6 : 0;
     aim.hand = aim.turn = aim.chin = aim.indicate = aim.brow = aim.lean = aim.tilt = 0;
-    if (acting && !score) {
-      const wait = elapsed * cadence;
+    if (acting && visitorTurn?.live) {
+      // Lean in at the onset. Acknowledge a phrase once in its quiet
+      // gap, letting short breaths, stray clicks and steady noise pass.
+      const v = visitorTurn;
+      const quiet = clock - v.last;
+      if (quiet >= LISTEN_PAUSE && v.last - v.first >= .18 && v.last - v.nod > 2) v.nod = v.last + LISTEN_PAUSE;
+      const age = (clock - v.nod) * cadence;
+      const dip = pulse(age, .23, .23);
+      const focus = smooth((1.1 - quiet) / .8);
+      const lift = pulse((clock - v.start) * cadence, .45, .45);
+      aim.brow = extent * (.08 + .22 * lift + .13 * focus - .12 * dip);
+      aim.chin = .45 * focus - 4.6 * dip + 1.15 * pulse(age, .54, .23);
+      aim.tilt = sign * (1.35 + 1.65 * focus - .85 * dip);
+      aim.turn = sign * 1.4 * focus;
+      if (freeHand(actor, 'l') && freeHand(actor, 'r')) aim.lean = 1.05 + 1.3 * focus + .6 * lift;
+    } else if (acting && !score) {
+      // Cancelling capture shouldn't restart the ordinary listening nod.
+      const wait = visitorTurn ? 3 : elapsed * cadence;
       const take = pulse(wait, .5, .5);
       const settle = smooth((2.6 - wait) / 1.8);
       aim.brow = extent * (awaiting ? .36 * settle : .31 * take);
@@ -405,7 +446,7 @@ export function beginPerformance(actor, { reducedMotion = false, visitor } = {})
     return pose;
   }
 
-  const api = { listen, speak, sync, end, advance, pose, get active() { return !closed; } };
+  const api = { listen, attend, speak, sync, end, advance, pose, get active() { return !closed; } };
   actor.conversation = api;
   listen();
   return api;

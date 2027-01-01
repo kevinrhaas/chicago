@@ -1,0 +1,24 @@
+{
+  "id": "booksellers_row_state_1872_86",
+  "type": "book",
+  "citation": "Booksellers’ Row on State Street. Photograph of 1872, Chicago Tribune, July 22, 1874, and State Street view of 1886.",
+  "author": "Photographer unidentified and Chicago Tribune",
+  "date": "1872–1886",
+  "describes_date": "1872–1886",
+  "repository": "Chicagology, historical illustrations and newspaper transcription",
+  "url": "https://chicagology.com/rebuilding/rebuilding100/",
+  "locator": "The paired storefronts and arches in the 1872 photograph, the account of the 1874 fire and the view along State from Madison.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Historical material published in the United States before 1931. No scan or modern editorial matter reproduced.",
+  "asset_use": "geometry",
+  "verified": true,
+  "access_notes": "Read the historical material at the cited location. Only factual observations are used.",
+  "what_it_supplies": [
+    "Survival of 117–119 past the fire, repeated tall arches and the position of the Boyce corner."
+  ],
+  "what_it_does_not_supply": [
+    "Proof of occupancy or opening on July 1, 1893",
+    "Exact registered positions, entrances or colours"
+  ]
+}

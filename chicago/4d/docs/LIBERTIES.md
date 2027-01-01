@@ -55236,3 +55236,48 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **How to resolve:** Compare dated close photographs or construction drawings of the fences, rear steps and footbridge with the joints and finishes shown here.
 **Ticket:** T-4868, T-4869, T-4870.
 **Recorded:** 2027-01-01.
+
+### L-1871-hotel-crystal-4877 — The light through a hotel goblet
+
+**Decision:** In the 1871 hotels, estimate the view down through clear table glass from the light on a pale horizontal surface beneath it. Let the lip and stem catch light from the room. Keep the darker bottle glass tinted.
+**Evidence:** The table settings follow L-1871-glass-interiors. The comparisons in T-4866 record how the old shading made a clear bowl look like a brown cup. They establish no historical property of the glass.
+**What is reconstructed:** The brightness of the cloth seen through the bowl, the residual tint and the strength and width of the highlights are visual estimates. The model approximates the light behind the glass. It does not trace the weave or the outline of a plate through the bowl.
+**How to resolve:** Compare a period goblet on a pale cloth by window light and by gaslight from more than one angle.
+**Ticket:** T-4877.
+**Recorded:** 2027-01-01.
+
+### L-1893-prairie-estates-4883 — Behind the houses at Prairie Avenue and Eighteenth Street
+
+**Decision:** Place four railway-side stables, the earlier Dexter frame house, the Pullman palm house and stable, and the conservatory and lodge across Eighteenth in July 1893. Borrow twelve existing exteriors from 1904.
+**Evidence:** Robinson’s 1886 plate 10 and Greeley and Carlson’s 1891–92 section 16 show the rear buildings. Rand McNally’s 1893 guide, p. 234, dates the palm house to 1892 and separately describes the conservatory in the private park. Two Inland Architect plates published in 1894 show the two groups. See [the estate review](RESEARCH/worlds-fairs/1893/PRAIRIE-ESTATES.md).
+**What is reconstructed:** The detailed forms, precise July state, and date of the lodge and linking ranges remain uncertain. The plans use Sanborn sheets 20 and 28 of 1911. Small shifts at two seams keep the models clear of adjoining buildings.
+**How to resolve:** Compare dated building permits and pre-July photographs with the two Inland Architect views, especially the length of the glazed range and the stables’ rooflines.
+**Ticket:** T-4883.
+**Recorded:** 2027-01-01.
+
+### L-1893-downtown-addresses-4881 — State, Wabash and the market streets
+
+**Decision:** Retain the early street subdivisions on 93 downtown sections. Model the five parts of the Page Building as one continuous Fisk elevation, show the lower Fair corner, and use the 1893 guide for the narrow Rawson Building.
+**Evidence:** The [second reading](RESEARCH/worlds-fairs/1893/downtown/SECOND-READING.md) compares 1886 and 1891–92 maps, business directories, street photographs and 1906 Sanborn sheets.
+**What is reconstructed:** Street widths stretch some façades. Window spacing, signs, canvas positions and roof details are estimates. A listing may describe a whole corner, an upper office or an earlier occupant. Four sections still have no independent written identification.
+**How to resolve:** Check leases, address lists and closer photographs dated before July 1, especially for 53 Van Buren, 63 Michigan, 45 South Water and 5 Madison.
+**Ticket:** T-4881.
+**Recorded:** 2027-01-01.
+
+### L-1871-erie-sand-4892 — Sand at the foot of Erie Street
+
+**Decision:** Let sand drift over the end of the dirt road where Erie Street reaches the Sands.
+**Evidence:** The street record places the unpaved road on the beach. The mapped shore and the street plan do not show how much sand lay on the road.
+**What is reconstructed:** Wind and passing traffic could leave more sand beside the plank walks than in the wheel tracks. The drift thins over about 1.4 metres in the middle and 3.4 metres at the sides.
+**How to resolve:** A pre-fire photograph looking west from the beach would show where the tracks and the sand met.
+**Ticket:** T-4892.
+**Recorded:** 2027-01-01.
+
+### L-1871-landmark-finishes-4895 — Timber, stone, cloth and glass inside the landmarks
+
+**Decision:** Lay the grain along wooden members and vary which part of the scan appears on each. Carry the bank counter’s marble over its edge, wrap cloth round the store’s rolls and let the theatre curtains follow their pleats. Vary the painted light in gallery pictures and church panes. Draw the inside of the place goblets as well as the outside.
+**Evidence:** The rooms and fittings follow L-1871-fire-places-interiors-4093, L-1871-works-equipment-4093b, L-1871-civic-fittings-4090b, L-1871-churches-interiors, L-1871-bank-vault-store-goods-4091, L-1871-crosbys-auditorium-match-4086, L-1871-hotel-guest-floors-4089 and L-1871-hotel-crystal-4877. Those records do not identify individual boards, pictures or veins in a slab.
+**What is reconstructed:** The cut of each piece, the choice of scan, variations in colour and gloss, the gradients on painted and translucent surfaces and the shapes and thickness of glass are estimates. Reusing a stone pattern across two buildings does not establish that the stone came from the same quarry.
+**How to resolve:** Compare room photographs, surviving fittings, samples and specifications with the finishes shown at walking distance in daylight and under the lamps.
+**Ticket:** T-4895.
+**Recorded:** 2027-01-01.

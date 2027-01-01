@@ -4,6 +4,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
+import { registerHooks } from 'node:module';
+import { useNaturalVoice } from '../renderers/web/js/encounter-reader.js';
 import { pathToFileURL } from 'node:url';
 import { createStreetTalk, speakersOf, personVoice, sayKey, STREET } from '../renderers/web/js/street-talk.js';
 import { textKey } from '../renderers/web/js/narration.js';
@@ -41,6 +43,33 @@ function player(options = {}) {
     media: () => media, visitor: () => ({ e: 0, n: 0 }), speech: () => mix,
     fetcher: async url => { requests.push(String(url)); return Response.json(pack); }, ...options });
   return { talk, starts, ends, poses, events, media, actor, mix, requests };
+}
+
+// Free chat borrows the same media element and spatial mix, including
+// across sentences. Reject a replaced audio context until the next turn.
+{
+  let narration = true;
+  const { talk, actor, media, mix } = player({ busy: kind => narration && kind === 'tell' });
+  assert.equal(talk.replyOutput(actor, () => {}), null);
+  narration = false;
+  let interrupted = 0;
+  const first = talk.replyOutput(actor, () => { first.release(); interrupted++; });
+  assert.equal(first.media, media);
+  assert(first.place(1, true));
+  narration = true;
+  assert(!first.place(1));
+  narration = false;
+  assert.equal(talk.replyOutput(actor, () => {}), null);
+  talk.stop();
+  assert.equal(interrupted, 1);
+  const second = talk.replyOutput(actor, () => second.release());
+  assert.equal(second.media, media);
+  first.release();
+  assert(second.place(.8));
+  mix.ctx = {};
+  assert.equal(second.place(1), false);
+  second.release();
+  talk.dispose();
 }
 
 // Nearby crowd members often share a numeric prefix. They used to have the
@@ -504,9 +533,10 @@ globalThis.SpeechSynthesisUtterance = class { constructor(text) { this.text = te
 }
 globalThis.speechSynthesis = { getVoices: () => voices, speak(u) { utterances.push(u); u.onstart(); }, cancel() { cancelled++; } };
 try {
-  const { talk, events, poses, starts, ends, mix } = player();
+  // The legacy full reading of a 1904 card remains independent of Talk.
+  const { talk, events, poses, starts, ends, mix } = player({ scene: '1904', interactive: false });
   const line = 'It was a long walk home. '.repeat(18).trim();
-  const options = { ...events, sex: 'm', delivery: 'whisper', emotion: 'sad' };
+  const options = { ...events, sex: 'm', delivery: 'whisper', emotion: 'sad', readFull: true };
   const casting = encounterVoice('a', options);
   assert.equal(chooseReader(voices, casting), voices[2]);
   assert.equal(chooseReader([...voices].reverse(), casting), voices[2]);
@@ -516,7 +546,7 @@ try {
   assert.equal(quiet.voice, voices[2]);
   quiet.onboundary({ charIndex: 3 }); talk.update(.05);
   assert.ok(poses.length && poses[0].every(Number.isFinite));
-  for (const i of speechPieces(line).keys()) utterances[i].onend();
+  quiet.onend();
   assert.equal(utterances.map(u => u.text).join(''), line);
   assert.equal(starts.length, 1); assert.deepEqual(ends, ['ended']);
   assert.ok(await talk.speak('a', ['Stop!'], { ...options, delivery: 'yell', emotion: 'mad' }));
@@ -529,26 +559,56 @@ try {
   assert.equal(await talk.speak('a', ['Stop!'], options), false);
   assert.equal(utterances.at(-1), loud);
 
-  // A paragraph with a device-only middle must not change speaker twice.
-  // A new preferred domestic voice arriving later must not recast this actor.
+  // With interactive voices off, a missing line or broken recording must
+  // never send a resident's words to even a locally installed OS reader.
+  const spoken = utterances.length;
+  const missing = player({ scene: '1904' });
+  const direct = { ...missing.events, sex: 'm', age: 31, readFull: true, conversation: true };
+  assert.equal(await missing.talk.speak('a', [line], direct), false);
+  assert.equal(await missing.talk.speak('a', ['Good day to you.', line], direct), false);
+  assert.deepEqual(missing.starts, []);
+  missing.media.play = () => Promise.reject(new Error('playback refused'));
+  assert.ok(await missing.talk.speak('a', ['Good day to you.'], direct));
+  missing.talk.update(0); await tick();
+  assert.deepEqual(missing.ends, ['error']);
+  assert.equal(utterances.length, spoken);
+  missing.talk.dispose();
+
+  // A hosted reader remains available for a story card. Once Talk opens,
+  // even that already-loaded voice must not substitute for the assigned cast.
+  const id = 'pa1904_glessner_john_j_c1900_charles_nelson';
+  const greeting = 'Good day to you.', hosted = 'An answer from the narration library.';
+  const clips = {};
+  for (const text of [greeting, hosted]) clips[sayKey(await textKey(text), id)] = { file: 'narration/charles.mp3' };
+  const saved = player({ scene: '1904', library: true, fetcher: async url => Response.json(
+    String(url) === location.href ? { clips } : String(url) === voicePack.href ? pack : { own: [id], lines: [] }) });
+  const card = { ...saved.events, age: 56, sex: 'm', readFull: true };
+  for (const text of [greeting, hosted]) {
+    assert.ok(await saved.talk.speak(id, [text], card));
+    saved.talk.update(0); await tick();
+    assert.equal(saved.starts.at(-1).source, 'recording');
+    saved.media.end();
+  }
+  const session = turnPlayer(saved.actor, saved.talk, { personId: id, age: 56, sex: 'm' }, false);
+  const states = [];
+  for (const text of [greeting, hosted, greeting]) {
+    await session.play({ text, lines: [text], delivery: 'talk' }, state => states.push(state));
+    saved.talk.update(0); await tick();
+    if (text === hosted) assert.equal(states.at(-1), 'caption');
+    else {
+      assert.equal(states.at(-1), 'speaking');
+      assert.match(saved.media.src, /\/m2-/);
+      saved.media.end();
+      assert.equal(states.at(-1), 'done');
+    }
+  }
+  assert.deepEqual(states, ['waiting', 'speaking', 'done', 'waiting', 'caption', 'waiting', 'speaking', 'done']);
+  assert.equal(utterances.length, spoken);
+  session.end(); saved.talk.dispose();
+
+  // An interrupted shout cannot leak its gain into a whisper.
   const visit = player({ walls: { heard: () => ({ gain: .5, hz: 2100 }) } });
   const man = { ...visit.events, sex: 'm', age: 31 };
-  const reply = ['Good day to you.', 'An unrecorded paragraph.', 'Good day to you.'];
-  assert.ok(await visit.talk.speak('same', reply, man));
-  const alex = { name: 'Alex', lang: 'en-US', localService: true };
-  for (const text of reply) {
-    visit.talk.update(1); await tick();
-    const u = utterances.at(-1);
-    assert.equal(u.text, text);
-    assert.equal(u.voice, voices[2]);
-    speechSynthesis.getVoices = () => [...voices, alex];
-    u.onend();
-  }
-  assert.deepEqual(visit.starts.map(e => e.source), ['device', 'device', 'device']);
-  assert.deepEqual(visit.ends, ['ended']);
-
-  // An interrupted shout cannot leak its gain into a whisper. Both the
-  // media bus and device volume must reflect the listener and intervening wall.
   const gain = { setValueAtTime(v) { this.onset = v; }, setTargetAtTime(v) { this.moving = v; } };
   visit.mix.ctx.createGain = () => ({ gain, connect() {}, disconnect() {} });
   visit.mix.ctx.createBiquadFilter = () => ({ Q: {}, frequency: { setTargetAtTime() {} }, connect() {}, disconnect() {} });
@@ -560,25 +620,75 @@ try {
   assert.ok(await visit.talk.speak('same', ['A little closer, if you please.'], whisper));
   visit.talk.update(0); await tick();
   const distant = gain.onset;
-  assert.ok(yell > distant && Math.abs(distant - STREET.greet_level * .4 * .42 * .5) < 1e-6);
+  assert.ok(yell > distant && Math.abs(distant - STREET.greet_level * .42 * .5) < 1e-6);
   visit.talk.update(.1);
   assert.equal(gain.moving, distant);
   visit.media.end();
-  const say = async id => {
-    assert.ok(await visit.talk.speak(id, ['Can you keep this quiet?'], whisper));
-    visit.talk.update(0); await tick();
-    const u = utterances.at(-1);
-    u.onend();
-    return u;
-  };
-  const again = await say('same');
-  assert.equal(again.voice, voices[2]);
-  assert.equal(again.volume, visit.mix.volume * distant);
-  assert.equal((await say('other')).voice, alex, 'a recycled actor must get a fresh casting');
-  speechSynthesis.getVoices = () => [{ ...alex, localService: false }, ...voices];
-  assert.equal((await say('other')).voice, voices[2], 'a formerly local reader is ineligible online');
+  assert.equal(utterances.length, spoken);
   visit.talk.dispose();
+
+  // Exercise the real opt-in switch and blob lifetime without a model or
+  // network. Even an exact hosted and packed match uses the selected cast.
+  const hooks = registerHooks({ resolve(spec, parent, next) {
+    if (spec === './encounter-neural.js') return { shortCircuit: true,
+      url: 'data:text/javascript,export const renderNeural = x => globalThis.testRender(x)' };
+    return next(spec, parent);
+  } });
+  const rendered = [], urls = [];
+  globalThis.testRender = request => {
+    rendered.push(request);
+    const url = URL.createObjectURL(new Blob(['voice']));
+    urls.push(url);
+    return { url, seconds: 2 };
+  };
+  useNaturalVoice(true);
+  try {
+    const first = 'Good day to you.', second = 'Another story.';
+    const voice = player({ library: true, scene: '1904' });
+    const id = 'pa1904_young_lawrence_a_c1900_katie_lyden';
+    const person = { ...voice.events, sex: 'f', age: 30, conversation: true };
+    for (const [text, delivery] of [[first, 'talk'], [second, 'whisper'], [first, 'shout'], [second, 'yell']]) {
+      assert.ok(await voice.talk.speak(id, [text], { ...person, delivery }));
+      voice.talk.update(0); await tick();
+      assert.equal(voice.media.src, urls.at(-1));
+      assert.equal(voice.starts.at(-1).source, 'synthesis');
+      assert.equal(rendered.at(-1).text, text);
+      assert.equal(rendered.at(-1).delivery, delivery);
+      assert.equal(rendered.at(-1).profile, 'f1');
+      voice.media.end();
+      assert.equal(voice.ends.at(-1), 'ended');
+      await assert.rejects(fetch(urls.at(-1)));
+    }
+    // The next paragraph can render while this one plays. Closing the card
+    // releases both and the stale end callback cannot resume a microphone.
+    assert.ok(await voice.talk.speak(id, [first, second], person));
+    voice.talk.update(0); await tick();
+    assert.equal(rendered.length, 6);
+    voice.talk.stop(); voice.media.end();
+    assert.equal(voice.ends.at(-1), 'stopped');
+    for (const url of urls.slice(-2)) await assert.rejects(fetch(url));
+    assert.ok(await voice.talk.speak(id, [first], person));
+    useNaturalVoice(false);
+    voice.talk.update(0);
+    assert.equal(voice.ends.at(-1), 'stopped', 'disabling voices discards pending audio');
+    await assert.rejects(fetch(urls.at(-1)));
+    useNaturalVoice(true);
+    voice.media.play = () => Promise.reject(new Error('playback refused'));
+    assert.ok(await voice.talk.speak(id, [first], person));
+    voice.talk.update(0); await tick();
+    assert.equal(voice.ends.at(-1), 'error');
+    await assert.rejects(fetch(urls.at(-1)));
+    globalThis.testRender = () => null;
+    assert.equal(await voice.talk.speak(id, [first], person), false);
+    assert.deepEqual(voice.requests, [], 'no pack, ambient roster or hosted lookup');
+    assert.equal(utterances.length, spoken, 'no system fallback');
+    voice.talk.dispose();
+  } finally {
+    useNaturalVoice(false);
+    hooks.deregister();
+    delete globalThis.testRender;
+  }
 } finally {
   delete globalThis.speechSynthesis; delete globalThis.SpeechSynthesisUtterance; delete globalThis.document;
 }
-console.log('PASS encounter voices, recordings, pack alignment, local replies, mute and cancellation');
+console.log('PASS encounter voices, stable cast, interactive captions, recordings, mute and cancellation');

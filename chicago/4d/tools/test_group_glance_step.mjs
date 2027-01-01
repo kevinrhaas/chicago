@@ -38,6 +38,8 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { registerHooks } from 'node:module';
+import { distanceToPolygon } from '../renderers/web/js/flight-clearance.js';
+import { stateStreetPassing } from './state_street_passing_1871.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const web = path.join(root, 'renderers/web');
@@ -183,6 +185,21 @@ for (const l of readJson('data/landmarks/1871.json').landmarks) {
   const es = l.pts.map((p) => p[0]), ns = l.pts.map((p) => p[1]);
   const e = (Math.min(...es) + Math.max(...es)) / 2, n = (Math.min(...ns) + Math.max(...ns)) / 2;
   put({ id: `landmark:${l.id}`, pts: l.pts, landmark: true }, e, n, Math.max(Math.max(...es) - e, Math.max(...ns) - n));
+}
+// T-4741. Check the actual lens and sightline against the city's rotated shop fronts.
+{
+  const anchor = readJson('data/scenes/1871.json').anchors.find(a => a.id === 'sunday_state_street');
+  const { cam, look } = stateStreetPassing(streets, anchor);
+  const nearby = (e, n) => cells.get(`${Math.floor(e / CELL)},${Math.floor(n / CELL)}`) ?? [];
+  const clearance = (e, n) => Math.min(...nearby(e, n).map(b => distanceToPolygon(e, n, b.pts)));
+  const gap = clearance(cam.e, cam.n);
+  ok(gap > 1, 'the State Street observer stands outside the shops');
+  ok(look.n > cam.n && Math.abs(look.e - cam.e) < 3, 'the lens faces north along the walk');
+  for (let i = 1; i <= 30; i++) {
+    const e = cam.e + (look.e - cam.e) * i / 30;
+    ok(clearance(e, cam.n + i) > 1, `the west walk is visible ${i} m ahead`);
+  }
+  console.log(`State Street passing camera at ${cam.e.toFixed(2)}, ${cam.n.toFixed(2)} clears the nearest wall by ${gap.toFixed(2)} m`);
 }
 const doors = createStreetDoors({ near: (e, n) => cells.get(`${Math.floor(e / CELL)},${Math.floor(n / CELL)}`) ?? [], along: fc.alongChain });
 const STATE = { e: 835, n: -440 };
