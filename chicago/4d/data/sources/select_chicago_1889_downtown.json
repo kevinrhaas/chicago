@@ -1,0 +1,24 @@
+{
+  "id": "select_chicago_1889_downtown",
+  "type": "photograph",
+  "citation": "Select Chicago. Illustrated in Albertype. Chicago, L. Schick and New York, A. Wittemann, 1889.",
+  "author": "L. Schick and A. Wittemann",
+  "date": "1889",
+  "describes_date": "1889",
+  "repository": "Internet Archive",
+  "url": "https://archive.org/details/selectchicagoill00unse",
+  "locator": "Wabash Avenue at Madison Street. See the photographic readings in downtown/survey.csv.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Historical material published in the United States before 1931. No scan or modern editorial matter reproduced.",
+  "asset_use": "geometry",
+  "verified": true,
+  "access_notes": "Read the historical material at the cited location. Only factual observations are used.",
+  "what_it_supplies": [
+    "Frontage order, signs and window pattern on Wabash Avenue."
+  ],
+  "what_it_does_not_supply": [
+    "Proof of occupancy or opening on July 1, 1893",
+    "Exact registered positions, entrances or colours"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "dore_block_1893_state_madison",
+  "type": "photograph",
+  "citation": "Dore Block as the Dairy Kitchen Hotel in 1893. Compare Chicago Tribune, July 30, 1893, Dairy Kitchen Closed by Sheriff.",
+  "author": "Photographer unidentified",
+  "date": "1893",
+  "describes_date": "1893",
+  "repository": "Chicagology, historical photograph and newspaper transcription",
+  "url": "https://chicagology.com/rebuilding/rebuilding034/",
+  "locator": "The photograph below the account of the closure on July 29. The adjacent Boston sign and its window axes are visible at right.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Historical material published in the United States before 1931. No scan or modern editorial matter reproduced.",
+  "asset_use": "geometry",
+  "verified": true,
+  "access_notes": "Read the historical material at the cited location. Only factual observations are used.",
+  "what_it_supplies": [
+    "Dore Building and Boston Store street elevations, floor bands, awnings and relative roof heights. Demolition wording in the foreground dates this state of the street too late for exact transfer."
+  ],
+  "what_it_does_not_supply": [
+    "Proof of occupancy or opening on July 1, 1893",
+    "Exact registered positions, entrances or colours"
+  ]
+}

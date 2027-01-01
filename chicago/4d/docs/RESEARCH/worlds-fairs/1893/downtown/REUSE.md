@@ -17,7 +17,7 @@ At this reading the project has 1,391 structure records and 1,392 phases. 628 pl
 * The original construction claim retains its grade and note. An estimated 1866 date attached to an 1871 directory entry is a reconstruction. Preserve the directory’s own date as evidence.
 * [Great Fire outcomes](FIRE-SITES.md) are joined by structure ID for phases spanning the fire. A collapsed building, a shell with standing walls, a pumping station with a burned roof and a survivor require different decisions. Surviving the fire proves very little about 1893 on its own.
 * [The identity register](../../../../../data/traces/structure_lifetimes.json) supplies independent observations and bounded events. A date pair bounds one event. An exact loss day is reserved for an account that supplies it. A date within the loss interval requires review. An interval bridged by dated evidence of the same building still requires a review of the visible fabric. Register decisions for July apply only to this scene.
-* Six phase ranges cover the day without a same-year construction ambiguity. The Fort Dearborn monument has a year but no installation day in its record. It stays out. The Pullman conservatory and Wheeler coach house depend on assumptions about when additions accompanied their main houses. They also stay out.
+* Six phase ranges cover the day without a same-year construction ambiguity. The Fort Dearborn monument has a year but no installation day in its record. It stays out. The Wheeler coach house has no independent confirmation for July here. [Rand McNally’s guide](../PRAIRIE-ESTATES.md) dates the Pullman palm house to 1892. It enters the reconstruction as a separately placed exterior.
 
 ## Following a site after a building is lost
 
