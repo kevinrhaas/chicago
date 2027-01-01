@@ -1,9 +1,0 @@
-{
-  "kind": "feature",
-  "title": "Ask a neighbour a question in your own words",
-  "items": [
-    "Choose Free chat in Talk to generate a reply on your device. Use the browser’s built-in model when available or choose a one-time download.",
-    "Hear each sentence with an installed English voice, or read the generated reply. Switch back to Ask for written stories, directions and errands.",
-    "Remove the downloaded model from More requests. Your conversation ends when you leave."
-  ]
-}

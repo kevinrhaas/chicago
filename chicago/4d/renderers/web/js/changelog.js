@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4454, ts: '2027-01-01T03:05:02.777Z', date: 'Dec 31, 2026, 9:05 PM CT', title: 'Ask a neighbour a question in your own words', kind: 'feature',
+    items: [
+      'Choose Free chat in Talk to generate a reply on your device. Use the browser’s built-in model when available or choose a one-time download.',
+      'Hear each sentence with an installed English voice, or read the generated reply. Switch back to Ask for written stories, directions and errands.',
+      'Remove the downloaded model from More requests. Your conversation ends when you leave.',
+    ] },
   { v: 4453, ts: '2027-01-01T02:45:24.766Z', date: 'Dec 31, 2026, 8:45 PM CT', title: 'Steadier steps, swaying skirts and a calmer carriage ride', kind: 'improvement',
     items: [
       'A skirt swings forward as its wearer stops, even on a fast display.',
