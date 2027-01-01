@@ -98,6 +98,11 @@ dialog.encounter[open] { display: flex; flex-direction: column; }
 .ec-form input { min-height: 44px; font-size: max(1em, 16px); border: 1px solid var(--edge); padding: 6px 10px; border-radius: 7px; flex: 1; min-width: 0; }
 .ec-form input::placeholder { color: var(--ink-dim); opacity: 1; }
 .ec-form .ec-send { padding: 0 15px; min-height: 44px; background: var(--ec-brass); color: var(--panel-solid); font-weight: 700; border-radius: 7px; }
+.ec-form .ec-send.ec-live { white-space: nowrap; }
+@media (max-width: 410px) {
+  .ec-form:has(.ec-live) { gap: 6px; }
+  .ec-form:has(.ec-live) .ec-send { padding-inline: 8px; }
+}
 .ec-form .ec-send:hover { color: var(--ink); }
 @media (max-width: 759px) and (orientation: portrait) {
   dialog.encounter {

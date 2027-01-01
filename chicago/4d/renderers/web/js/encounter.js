@@ -10,6 +10,7 @@ import { readTeller, tellerRowOf } from './tales.js';
 import { lifeFacts } from './life-story.js';
 import { extraClass } from './stand-ins.js';
 import { iconSvg } from './menu-icons.js';
+import { loadPilot, localLab, playTurn } from './conversation-stream.js';
 import { giveBack } from './card-a11y.js';
 
 const style = new URL('../css/encounter.css', import.meta.url);
@@ -77,15 +78,53 @@ export async function nearbyWitnesses({ scene, contacts, lib, date, fire, loadMo
 // its own score. Neither a late clip nor a cancellation may restart an old reply.
 export function turnPlayer(actor, speech, who, reducedMotion, visitor, meter) {
   const performance = beginPerformance(actor, { reducedMotion, visitor });
-  let version = 0;
+  let version = 0, streamed = null;
   function stop() {
     version++;
+    streamed?.abort(); streamed = null;
     speech?.stop();
     performance.listen();
   }
   return {
     stop,
     end() { stop(); performance.end(); },
+    // Explicit rehearsal turns share the same interrupt and performance
+    // owner as recorded lines. The server has no access to the journal.
+    async rehearse(request, output, active, present, status) {
+      stop();
+      const ticket = version;
+      const controller = streamed = new AbortController();
+      const valid = () => ticket === version && active();
+      let turn;
+      status('waiting');
+      try {
+        await playTurn({ ...request, output, signal:controller.signal,
+          onLine(packet) {
+            if (!valid()) { controller.abort(); return; }
+            turn = { text:packet.text, lines:[packet.text], gesture:'explain',
+              emotion:packet.emotion, delivery:packet.delivery === 'chat' ? 'talk' : packet.delivery,
+              effects:[], intent:'answer', rehearsal:request, basis:packet.basis };
+            present(turn,packet.topic);
+          },
+          onStart({text,duration,audioTime}) {
+            if (!valid()) { controller.abort(); return; }
+            performance.speak({...turn,text,duration,audioTime});
+            status('speaking');
+          },
+        });
+        if (valid()) {
+          performance.listen();
+          status(output?.audible ? 'done' : 'caption');
+        }
+      } catch {
+        if (valid()) {
+          performance.listen();
+          status(turn ? 'caption' : 'unavailable');
+        }
+      } finally {
+        if (streamed === controller) streamed = null;
+      }
+    },
     async play(turn, status) {
       stop();
       const ticket = version;
@@ -137,7 +176,7 @@ function exchange(journal, who, from) {
 }
 
 export function openEncounter({ doc = document, thing, scene, model, lib, date, hour, fire, where, treks, routine, streetVisits, preferred,
-  speech, soundOn, enable, volume, reducedMotion, onClose, guide, orders, order, note, reachable, onEvent, canFind, find }) {
+  speech, soundOn, enable, volume, rehearsalDate, rehearsalOutput, reducedMotion, onClose, guide, orders, order, note, reachable, onEvent, canFind, find }) {
   sheet(doc);
   const opener = doc.activeElement;
   const actor = thing.actor;
@@ -207,7 +246,8 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
     const n = sequence;
     if (!soundOn()) await enable();
     if (closed || sequence !== n || !current) return;
-    if (current.intent === 'improv') chat.replay(current);
+    if (current.rehearsal) rehearse(current.rehearsal,true);
+    else if (current.intent === 'improv') chat.replay(current);
     else if (!chat.busy) void player.play(current, paintSound);
     else paintSound('done');
   });
@@ -240,6 +280,44 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
   const chat = freeChat({ make, button, body, controls, more, input, send, who, actor, where,
     player, soundOn, volume, reducedMotion, meter, paintSound, reachable, show: say,
     extend: text => answer.append(make('p', '', text)), scripted: text => ask(text, text) });
+  // Show the additional control only on a matching localhost rehearsal.
+  let pilot, previous, live;
+  const enrollment = new AbortController();
+  if (localLab() && !who.child && !who.toddler && !who.fire) {
+    loadPilot(scene.id, personId, date, enrollment.signal).then(row => {
+      if (!row || closed) return;
+      pilot = row;
+      live = make('button','ec-send ec-live','Ask live');
+      live.type = 'submit';
+      live.title = 'Send this question to the voice lab on this computer';
+      form.append(live);
+    }).catch(()=>{ /* Absence of the optional service leaves Ask intact. */ });
+  }
+  function rehearse(request,replaying = false) {
+    const active = () => !closed && reachable() && (!rehearsalDate || rehearsalDate() === date);
+    if (!active()) { close(); return; }
+    chat.stop();
+    sequence++;
+    void player.rehearse(request, soundOn() ? rehearsalOutput?.() : null, active,
+      (turn, topic) => {
+        if (!replaying) {
+          previous = topic;
+          say(turn, request.question);
+        }
+      }, state => {
+        if (state === 'unavailable') {
+          notice.hidden = false;
+          notice.textContent = 'Local rehearsal unavailable. Use Ask for the scene dialogue.';
+          if (!replaying && !input.value) input.value = request.question;
+          state = 'done';
+        }
+        paintSound(state);
+      });
+  }
+  const hide = () => {
+    if (doc.hidden && pilot) { chat.stop(); player.stop(); paintSound('done'); }
+  };
+  doc.addEventListener('visibilitychange',hide);
   form.addEventListener('submit', event => {
     event.preventDefault();
     const text = input.value.trim();
@@ -247,7 +325,9 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
     if (!reachable()) { close(); return; }
     input.value = '';
     input.blur();
-    if (!chat.submit(text)) ask(text, text);
+    if (pilot && live && event.submitter === live) {
+      rehearse({scene:pilot.scene,id:pilot.id,date:pilot.date,question:text,previous});
+    } else if (!chat.submit(text)) ask(text, text);
   });
   card.append(header, body, controls, form);
   card.addEventListener('cancel', e => { e.preventDefault(); close(); });
@@ -264,6 +344,8 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
   function close() {
     if (closed) return;
     closed = true;
+    enrollment.abort();
+    doc.removeEventListener('visibilitychange',hide);
     doc.defaultView.removeEventListener('pagehide', leave);
     chat.close();
     player.end();
@@ -308,7 +390,7 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
   }
   function say(turn, asked) {
     if (closed) return;
-    if (turn.intent !== 'improv') chat.scripted();
+    if (turn.intent !== 'improv' && !turn.rehearsal) chat.scripted();
     chat.setYoung(young);
     sequence++;
     if (current) {
@@ -337,6 +419,7 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
     const hasLead = !young && errand?.clue;
     if (hasLead) notice.append(progressLine(doc, errand));
     const inform = line => notice.append(make('p', '', line));
+    if (turn.rehearsal) inform('Local voice rehearsal · ' + turn.basis);
     if (journal.error) inform('This visit only. The saved journal is unavailable.');
     if (turn.intent === 'witness' || report) inform(errand.item.label + ' · ' + errand.name);
     else if (turn.intent === 'returned') inform(row.item.label + ' · Log book');
@@ -394,7 +477,7 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
     body.scrollTop = 0;
     answer.focus({ preventScroll: true });
     if (turn.intent === 'improv') return;
-    void player.play(turn, paintSound);
+    if (!turn.rehearsal) void player.play(turn, paintSound);
     const item = turn.row?.item?.id ?? row?.item?.id ?? null;
     const effects = turn.effects ?? (turn.row ? [{ type: turn.intent, id: item,
       from: turn.row.id, by: turn.row.witness.id }] : []);
@@ -409,7 +492,7 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
       .map(a => ({ id: a.id, label: a.short || a.label, e: a.local_e, n: a.local_n }));
     who.orders = orders().map(({ id, label }) => ({ id, label }));
     who.errand = journal.get(personId);
-    who.previous = current?.intent === 'improv' ? null : current;
+    who.previous = current?.intent === 'improv' || current?.rehearsal ? null : current;
     const turn = dialogueTurn(who, who.errand?.state, input);
     choices = turn.choices;
     young = turn.young;

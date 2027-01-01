@@ -1,0 +1,315 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chicago 4D · Conversation studio</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light;--ink:#172f30;--muted:#526562;--teal:#0e605b;--gold:#ecc586;--line:#d4d8ce;--paper:#fffdf6;--rust:#96401f;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f1e8;color:var(--ink);font:16px/1.45 system-ui,-apple-system,sans-serif}
+main{max-width:1170px;margin:auto;padding:0 42px 28px}
+button,input,select{font:inherit;color:inherit}
+button,select,summary,input[type=checkbox]{cursor:pointer}
+button,select,input{min-height:43px}
+button{border:1px solid var(--line);background:var(--paper);border-radius:7px}
+button:hover:not(:disabled){border-color:var(--teal);background:#edf5ef}
+button:disabled,select:disabled{opacity:.54;cursor:default}
+:focus-visible{outline:3px solid #c46d34;outline-offset:3px}
+[hidden]{display:none!important}
+.mast,.status,.meter,.actions,.brand{display:flex;align-items:center;gap:12px}
+.mast{height:75px;justify-content:space-between;border-bottom:1px solid #b2c1b7}
+.brand{font:700 21px var(--serif);letter-spacing:.06em}
+.stars{letter-spacing:.1em;color:#b24732;font:20px Georgia,serif}
+.small,summary,.meter dt{font-size:11px;font-weight:690;letter-spacing:.11em;text-transform:uppercase}
+.local{display:inline-flex;align-items:center;gap:8px;color:var(--teal)}
+.local:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+h1{margin:26px 0 22px;font:normal clamp(34px,4vw,49px)/1.1 var(--serif);letter-spacing:-.035em}
+.spread{display:grid;grid-template-columns:31% 1fr;border:1px solid var(--line);border-radius:15px;overflow:hidden;background:var(--paper);box-shadow:0 11px 33px #17342d0c}
+aside{background:#123c3a;color:#fbf7e8;padding:27px;min-width:0;display:flex;flex-direction:column;gap:18px}
+aside label{color:#c3ded2}
+select{display:block;width:100%;border:1px solid var(--line);border-radius:7px;background:#fffef9;padding:8px;font-size:14px}
+#person{margin-top:8px;background:#214e4b;color:#fff;border-color:#658981}
+#person option{color:#fff;background:#214e4b}
+.vignette{display:flex;flex-direction:column;justify-content:center;flex:1}
+.vignette svg{display:block;width:100%;max-height:130px;color:#89b8a7}
+#date{color:var(--gold);margin-top:21px}
+h2{font:normal clamp(24px,2.6vw,34px)/1.1 var(--serif);letter-spacing:-.02em;margin:7px 0 9px}
+#role{margin:0;color:#d4e6de;font-size:14px}
+details{border-top:1px solid #507470;padding-top:18px;overflow-wrap:anywhere}
+summary{color:var(--gold)}
+details p,details ul{font-size:13px}
+details ul{margin:8px 0 0;padding-left:16px;color:#d4e6de}
+.right{min-width:0;display:flex;flex-direction:column;padding:22px 30px 0}
+.status{justify-content:space-between;gap:14px;min-height:40px}
+#status{color:var(--teal);font-size:14px;font-weight:600;display:flex;align-items:center;gap:9px}
+#status.error{color:var(--rust)}
+#status:before{content:"";display:block;flex:0 0 20px;height:16px;background:currentColor;clip-path:polygon(0 40%,10% 40%,10% 60%,0 60%,0 40%,22% 40%,22% 20%,32% 20%,32% 80%,22% 80%,22% 40%,45% 40%,45% 0,55% 0,55% 100%,45% 100%,45% 40%,68% 40%,68% 20%,78% 20%,78% 80%,68% 80%,68% 40%,90% 40%,100% 40%,100% 60%,90% 60%,90% 40%)}
+.playing:before{animation:beat .65s ease-in-out alternate infinite}
+@keyframes beat{to{transform:scaleY(.45)}}
+@media(prefers-reduced-motion:reduce){.playing:before{animation:none}}
+#clear{border:0;background:transparent;text-decoration:underline;text-underline-offset:3px;color:var(--muted);padding:4px 1px;white-space:nowrap;font-size:13px}
+#history{border-block:1px solid var(--line);height:clamp(210px,30vh,345px);overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;margin:7px 0 15px;flex:auto}
+#empty{display:flex;flex-direction:column;justify-content:center;min-height:100%;padding:18px 0}
+#empty strong{font:normal 28px/1.2 var(--serif);letter-spacing:-.015em}
+#empty p{color:var(--muted);font-size:15px;max-width:50ch;margin:10px 0 0}
+article{margin:13px 0 20px}
+article p{margin:6px 0}
+.prompt{color:var(--muted);font-size:14px;padding:4px 0 6px}
+.reply{font:normal 23px/1.35 var(--serif)}
+.note{font-size:12px;color:var(--muted)}
+.speaker{color:var(--teal)}
+#suggestions{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+#suggestions button{font-size:13px;padding:6px 11px;border-radius:18px;color:var(--teal);min-height:34px}
+form{display:flex;gap:8px}
+#question{min-width:0;flex:auto;background:white;border:1px solid #a2ada6;border-radius:7px;padding:11px 13px}
+#send,#stop{background:var(--teal);color:white;border-color:transparent;min-width:91px;font-weight:650}
+#send svg{width:14px;height:14px;vertical-align:-1px}
+#stop{background:var(--rust)}
+#send:hover:not(:disabled){background:#134c48}
+#stop:hover{background:#763014}
+.actions{margin:15px 0 17px;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.actions label{flex:1;font-size:13px;font-weight:600;color:var(--muted)}
+.actions select{margin-top:4px;color:var(--ink);font-weight:400;min-width:112px}
+.actions label.sound{display:flex;gap:7px;align-items:center;flex:none;min-height:43px;color:var(--ink)}
+input[type=checkbox]{accent-color:var(--teal);width:18px;height:18px;min-height:0;margin:0}
+.meter{margin:auto 0 0;border-top:1px solid var(--line);padding:15px 0;justify-content:space-between;gap:8px}
+.meter div{flex:1}
+.meter dt{color:var(--muted);font-size:10px}
+.meter dd{margin:3px 0 0;font-variant-numeric:tabular-nums;font-size:15px}
+footer{font-size:13px;color:var(--muted);margin:17px 0 0;max-width:95ch}
+footer b{color:var(--ink)}
+@media(max-width:840px){
+ main{padding:0 18px 18px}.spread{grid-template-columns:1fr}
+ .mast{height:58px}.brand{font-size:17px;gap:6px}.stars{font-size:16px}.local{font-size:10px}
+ h1{margin:17px 0;font-size:34px}
+ aside{padding:16px 18px;gap:11px}.vignette svg,h2{display:none}#date{margin:0 0 3px}
+ details{padding-top:10px}.right{padding:7px 18px 0}
+ #history{height:clamp(148px,24vh,240px);margin-top:3px}
+ #suggestions button{min-height:39px}.actions{gap:10px;margin:12px 0}
+ .meter dt{letter-spacing:.05em}.actions select{min-width:0}
+ .actions label.sound{font-size:13px}.actions label{min-width:0}
+ #send,#stop{min-width:64px}#empty strong{font-size:23px}#empty p{font-size:14px}
+ .reply{font-size:21px}select{font-size:16px}
+}
+@media(max-width:430px){
+ main{padding-inline:10px}.right{padding-inline:12px}.stars{display:none}
+ #suggestions{flex-wrap:nowrap;overflow:auto;padding:4px}
+ #suggestions button{flex:none}.actions{gap:6px}.actions select{font-size:14px;padding:6px}
+ .meter dd{font-size:13px}
+}
+@media(max-width:365px){
+ .actions label.sound{flex-basis:100%;min-height:34px}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="mast">
+    <div class="brand">CHICAGO 4D <span class="stars" aria-hidden="true">✶ ✶ ✶ ✶</span></div>
+    <span class="small local">Local pilot</span>
+  </div>
+  <h1>Conversation studio</h1>
+  <div class="spread">
+    <aside>
+      <div>
+        <label for="person" class="small">Who would you like to meet?</label>
+        <select id="person" disabled><option>Loading speakers…</option></select>
+      </div>
+      <div class="vignette">
+        <svg viewBox="0 0 280 128" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true">
+          <circle cx="192" cy="36" r="24" stroke="#ecc586"/>
+          <path d="M0 101H280M18 110H66M83 110H155M165 110H244M38 117H106M123 117H194M203 117H265M64 124H81M97 124H166M189 124H225"/>
+          <path d="M7 101V77L21 68 35 77V101M35 101V58H54V101M41 58V47H49V58M54 101V72L66 64 78 72V101M65 64V59M84 101V60H99V101M91 25L98 60H85ZM91 18V25M81 60H102M106 101V83H125V101M127 101V77H164V101M133 77V70Q146 47 158 70V77M146 61V54M126 81H165M133 85V101M141 85V101M150 85V101M158 85V101"/>
+          <path d="M19 84V90M25 84V90M42 66V71M48 66V71M42 78V83M48 78V83M61 80V86M70 80V86M90 66V72M95 66V72M18 40Q25 37 30 43Q35 37 41 40M53 24Q61 23 64 28Q69 23 75 24"/>
+          <path d="M166 101V86H195V101M171 86L180 80 190 86M181 91V101M194 101V68H209V101M197 68V59H205V68M213 101V75H228V101M213 75L220 64 228 75M231 101V55L239 48 246 55V101M239 48V20M239 21L254 26 239 32M249 101V81L260 73 273 81V101M234 62H243M235 72H242M235 79H242M218 81V88M223 81V88M198 76V81M204 76V81M255 87V93M263 87V93"/>
+        </svg>
+        <div class="small" id="date">Chicago</div>
+        <h2 id="name">Meeting the cast</h2>
+        <p id="role"></p>
+      </div>
+      <details>
+        <summary>Character &amp; sources</summary>
+        <p id="basis"></p>
+        <ul id="sources"></ul>
+      </details>
+    </aside>
+    <section aria-label="Conversation" class="right">
+      <div class="status"><span id="status" role="status">Loading…</span><button id="clear" disabled>Clear chat</button></div>
+      <div id="history" role="log" aria-label="Replies" aria-live="polite">
+        <div id="empty"><strong>Choose a question or type your own.</strong><p>These synthetic voices draw on a few reviewed topics for each person and date.</p></div>
+      </div>
+      <div id="suggestions" aria-label="Try a question"></div>
+      <form>
+        <input id="question" aria-label="Your question" placeholder="Type a question…" maxlength="160" autocomplete="off" required disabled>
+        <button id="send" disabled>Ask <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 13L13 3M3 3H13V13"/></svg></button>
+        <button type="button" id="stop" hidden>Stop</button>
+      </form>
+      <div class="actions">
+        <label>Delivery<select id="delivery">
+          <option value="chat">Chat</option><option value="discuss">Discuss</option><option value="whisper">Whisper</option>
+          <option value="shout">Shout</option><option value="yell">Yell</option>
+        </select></label>
+        <label>Emotion<select id="emotion">
+          <option value="">Natural</option><option value="neutral">Calm</option><option value="smile">Warm</option>
+          <option value="laugh">Amused</option><option value="surprise">Surprised</option><option value="concentration">Thoughtful</option>
+          <option value="indifferent">Indifferent</option><option value="sad">Sad</option><option value="mad">Angry</option>
+          <option value="scared">Afraid</option>
+        </select></label>
+        <label class="sound"><input type="checkbox" id="audio" checked>Voice</label>
+      </div>
+      <dl class="meter" aria-label="Server timing">
+        <div><dt>First text</dt><dd id="line-time">—</dd></div>
+        <div><dt>First audio</dt><dd id="audio-time">—</dd></div>
+        <div><dt>Reply ready</dt><dd id="total-time">—</dd></div>
+      </dl>
+    </section>
+  </div>
+  <footer><b>Synthetic voices and dramatized dialogue.</b> These are interpretations, never original recordings. The pilot can misunderstand a question. It remembers the last topic for each speaker in this tab. Questions go to the local server. Times show server processing, excluding playback.</footer>
+</main>
+<script type="module">
+import { playTurn } from '/lab/js/conversation-stream.js';
+
+const byId = id => document.getElementById(id);
+const person = byId('person'), question = byId('question'), history = byId('history');
+const sound = byId('audio'), status = byId('status'), suggestions = byId('suggestions');
+const empty = byId('empty');
+const previous = new Map();
+const ms = n => Number.isFinite(n) ? Math.round(n).toLocaleString('en-US') + ' ms' : '—';
+let cast = [], ctx, active;
+const speaker = () => cast[Number(person.value)];
+const key = p => JSON.stringify([p.scene, p.id, p.date]);
+const title = value => value.charAt(0).toUpperCase() + value.slice(1);
+function node(tag, cls, text) {
+  const el = document.createElement(tag);
+  el.className = cls;
+  el.textContent = text;
+  return el;
+}
+function message(text, cls = '') {
+  status.className = cls;
+  status.textContent = text;
+}
+function busy(turn) {
+  active = turn;
+  byId('stop').hidden = !turn;
+  byId('send').hidden = !!turn;
+  byId('send').disabled = !!turn;
+  for (const el of [sound, byId('delivery'), byId('emotion'), ...suggestions.children]) el.disabled = !!turn;
+  history.setAttribute('aria-busy', String(!!turn));
+}
+function clocks() {
+  for (const id of ['line-time','audio-time','total-time']) byId(id).textContent = '—';
+}
+function stop() {
+  if (!active) return;
+  active.abort();
+  busy(null);
+  message('Stopped');
+}
+function reset() {
+  stop();
+  history.replaceChildren(empty);
+  question.value = '';
+  clocks();
+  message('Ready');
+}
+function selectSpeaker() {
+  const p = speaker();
+  reset();
+  byId('name').textContent = p.name;
+  byId('role').textContent = p.role;
+  const place = p.scene === '1893_downtown' ? 'Downtown · ' : '';
+  byId('date').textContent = place + new Date(p.date+'T12:00:00Z').toLocaleDateString('en-US',
+    {month:'long',day:'numeric',year:'numeric',timeZone:'UTC'});
+  byId('basis').textContent = title(p.grade) + ' character. Individual details may have different evidence grades. The references below identify the underlying records.';
+  byId('sources').replaceChildren(...p.sources.map(s => node('li','',s)));
+  suggestions.replaceChildren(...p.replies.map(r => {
+    const button = node('button','',r.question);
+    button.onclick = () => ask(r.question);
+    return button;
+  }));
+  byId('clear').disabled = question.disabled = false;
+  busy(null);
+}
+async function ask(input) {
+  const q = input.trim(), p = speaker();
+  if (!p || !q || active) return;
+  const turn = new AbortController();
+  busy(turn);
+  clocks();
+  message('Thinking…','playing');
+  question.value = '';
+  empty.remove();
+  const entry = document.createElement('article');
+  entry.append(node('p','prompt','You · ' + q));
+  history.append(entry);
+  if (history.childElementCount > 18) history.firstElementChild.remove();
+  history.scrollTop = history.scrollHeight;
+  let output = null, spoke = false, line = false;
+  try {
+    if (sound.checked) {
+      try {
+        ctx ??= new AudioContext();
+        await ctx.resume();
+        output = {ctx, bus:ctx.destination, audible:true};
+      } catch { sound.checked = false; }
+    }
+    if (turn.signal.aborted) return;
+    if (!output) byId('audio-time').textContent = 'Text only';
+    await playTurn({
+      scene:p.scene, id:p.id, date:p.date, question:q, previous:previous.get(key(p)) ?? '',
+      delivery:byId('delivery').value, emotion:byId('emotion').value, output, signal:turn.signal,
+      onLine(packet) {
+        if (active !== turn) return;
+        line = true;
+        const fact = p.facts.find(f => f.topic === packet.topic);
+        if (fact) previous.set(key(p),packet.topic);
+        const label = fact ? title(fact.grade) + ' detail · ' + packet.basis + ' reply' : packet.basis;
+        entry.append(node('span','speaker small',p.name), node('p','reply',packet.text),
+          node('p','note',[label,packet.delivery,packet.emotion].filter(Boolean).join(' · ')));
+        byId('line-time').textContent = ms(packet.ms);
+        history.scrollTop = history.scrollHeight;
+        if (output) message('Preparing voice…','playing');
+      },
+      onStart({ms:elapsed}) {
+        if (active !== turn || spoke) return;
+        spoke = true;
+        byId('audio-time').textContent = ms(elapsed);
+        message('Speaking…','playing');
+      },
+      onDone(packet) {
+        if (active === turn) byId('total-time').textContent = ms(packet.ms);
+      },
+    });
+    if (active === turn) message(spoke ? 'Finished' : 'Text only');
+  } catch (err) {
+    if (turn.signal.aborted || active !== turn) return;
+    message(line ? 'Voice unavailable. Try text only.' : 'No reply. Check the local server and try again.', 'error');
+    if (!line && !question.value) question.value = q;
+  } finally {
+    if (active === turn) busy(null);
+  }
+}
+document.querySelector('form').onsubmit = e => { e.preventDefault(); ask(question.value); };
+byId('stop').onclick = stop;
+byId('clear').onclick = () => { previous.delete(key(speaker())); reset(); question.focus(); };
+person.onchange = selectSpeaker;
+document.addEventListener('keydown', e => { if (e.key === 'Escape') stop(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+try {
+  const response = await fetch('/cast', { cache:'no-store' });
+  if (!response.ok) throw Error('Cast unavailable');
+  cast = await response.json();
+  if (!cast.length) throw Error('No speakers');
+  person.replaceChildren(...cast.map((p,i) => new Option(p.date.slice(0,4)+' · '+p.name, String(i))));
+  person.disabled = false;
+  selectSpeaker();
+} catch {
+  message('Unable to load speakers. Check the server and reload.', 'error');
+}
+</script>
+</body>
+</html>

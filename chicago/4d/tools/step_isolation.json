@@ -6706,6 +6706,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_encounter_server.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_encounter_stream.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -9771,6 +9775,10 @@
       "wrote_ignored": []
     },
     "tools/test_visitor_person.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_voice_lab.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

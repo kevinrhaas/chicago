@@ -11,7 +11,8 @@ const hooks=registerHooks({resolve(spec,ctx,next) {
   if(spec==='three') return {url:new URL('vendor/three-0.185.1/three.module.js',web).href,shortCircuit:true};
   return next(spec,ctx);
 }});
-const { Vector3 }=await import('three');
+const { Vector3, Matrix4 }=await import('three');
+const {beginPerformance}=await import('../renderers/web/js/human-performance.js');
 const {ballStand,wingsStand,floridaStand,wildStand,performanceAt,journey}=await import('../renderers/web/js/stand-audience.js');
 const {createBallCrowd}=await import('../renderers/web/js/ball-crowd-1871.js');
 const {wildWestAudience}=await import('../renderers/web/js/wild-west-audience-1893.js');
@@ -95,6 +96,50 @@ for(const [i,s] of api.sections.entries()) {
     }
   }
   assert.ok(api.stats.bodies>0);
+  // Talk uses the same seated figure, with no new draw or per-seat rig.
+  const key='spectator:'+name+':'+a.id;
+  const listener=()=>api.nearby(eye.x,-eye.z,6,eye.y+1).find(x=>x.actor.id===key)?.actor;
+  const actor=listener();
+  assert.ok(actor && actor.seated && !actor.disposed,name+' local seat');
+  assert.equal(actor,listener());
+  assert.equal(actor.extraId,'extra:'+([1,2].includes(a.dress)?'f':'m')+':'+key);
+  assert.equal(api.nearby(eye.x,-eye.z,6,eye.y+20).length,0);
+  const figures=api.group.children.filter(m=>m.morphTexture);
+  const seated=figures[a.dress], matrix=new Matrix4();
+  function turns() {
+    const pose={morphTargetInfluences:new Float32Array(14)};
+    for(let index=0;index<seated.count;index++) {
+      seated.getMatrixAt(index,matrix);
+      if(Math.hypot(matrix.elements[12]-eye.x,matrix.elements[14]-eye.z)>.01) continue;
+      seated.getMorphAt(index,pose);
+      return pose.morphTargetInfluences;
+    }
+    assert.fail(name+' lost the seated figure');
+  }
+  const drawCount=api.group.children.length;
+  const player=beginPerformance(actor);
+  player.speak({text:'Can you see from there?',delivery:'talk',duration:4,voiced:true});
+  for(const side of [-1,1]) {
+    const listenerEye=eye.clone().add(new Vector3(side*1.6*Math.cos(a.yaw),1,-side*1.6*Math.sin(a.yaw)));
+    for(let frame=0;frame<12;frame++) draw(listenerEye,'16:00',.05);
+    const weights=turns();
+    assert.ok(weights[side>0?1:0]>.75 && weights[2]<.05,name+' turns toward the visitor');
+    assert.equal(api.group.children.length,drawCount);
+    assert.equal(actor,listener());
+  }
+  player.end();
+  for(let frame=0;frame<16;frame++) draw(eye,'16:00',.1);
+  assert.equal(actor.conversation,null);
+  draw(eye,'16:00',.1,'full',true);
+  const frozen=turns();
+  const quiet=beginPerformance(actor,{reducedMotion:true});
+  draw(eye,'16:00',.1,'full',true);
+  assert.deepEqual(turns(),frozen);
+  quiet.end();
+  draw(far);
+  assert.ok(actor.disposed && !listener());
+  draw(eye);
+  assert.ok(listener() && listener()!==actor && listener().extraId===actor.extraId);
   const [entry,exit]=testTimes[i];
   for(const hour of [entry,exit]) {
     draw(eye,hour);
@@ -105,6 +150,7 @@ for(const [i,s] of api.sections.entries()) {
       m=seats.find(p=>p.moving?.walk===1 && p.moving.opacity===1);
     }
     assert.ok(m,name+' '+hour+' has walkers');
+    assert.ok(!api.nearby(m.pos[0],-m.pos[2],6,m.pos[1]+1).some(x=>x.actor.id==='spectator:'+name+':'+m.id));
     const pos=m.moving.pos;
     draw(eye,hour,0);
     assert.deepEqual(m.moving.pos,pos);
@@ -115,6 +161,7 @@ for(const [i,s] of api.sections.entries()) {
   }
   draw(eye,'04:00');
   assert.ok(!s.mesh.visible && api.stats.bodies===0);
+  assert.equal(api.nearby(eye.x,-eye.z,6,eye.y+1).length,0);
   console.log(name,full,'of',seats.length,'seats at 16:00, approach, entry and exit OK');
 }
 api.dispose();
