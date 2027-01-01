@@ -41,6 +41,41 @@ test('a shop window is dressed for the trade its boards letter', () => {
   assert.equal(seen.size, W.SHOW_KINDS.length - 1, 'every goods kind turns up');
 });
 
+test("Booksellers' Row puts goods behind the glass, leaving the middle pair of each shop and all upper lights clear", async () => {
+  const { dressBookshop } = await import('../renderers/web/js/buildings.js');
+  const T = await import('three');
+  const row = read('data/sidecars/1871/booksellers_row_1871.json');
+  const block = row.attributes.composition.value.blocks[0], shop = block.faces.W.storeys[0];
+  const geo = new T.BufferGeometry(), mat = new T.MeshStandardMaterial();
+  // Both GLBs have a rectangular backing which extends 35 cm behind each jamb.
+  const vertices = [];
+  for (const bay of shop.bays.at) {
+    for (const y of [shop.sill, shop.sill + shop.h + 0.35]) {
+      for (const side of [-1, 1]) vertices.push(0.7, y, bay - block.box[3] + side * (shop.w / 2 + 0.35));
+    }
+  }
+  vertices.push(0.7, block.storeys[0] + 0.8, -1.3);
+  geo.setAttribute('position', new T.Float32BufferAttribute(vertices, 3));
+  dressBookshop(mat, geo, row);
+  const coords = geo.getAttribute('_bookWindow');
+  const seen = new Set();
+  for (let i = 0; i < coords.count; i++) {
+    const bay = Math.round(coords.getZ(i) * 255);
+    if (bay) {
+      assert.equal(coords.getX(i), i % 2);
+      seen.add(bay);
+    }
+  }
+  assert.deepEqual([...seen], [1, 2, 5, 6, 7, 8, 11, 12, 13, 14, 17, 18]);
+  assert.equal(coords.getZ(coords.count - 1), 0);
+  const shader = { ...T.ShaderLib.standard };
+  mat.onBeforeCompile(shader, null);
+  assert.match(shader.vertexShader, /vBookWindow = _bookWindow.xyz/);
+  assert.match(shader.fragmentShader, /diffuseColor.rgb = swBookWindow/);
+  assert.doesNotMatch(W.BOOK_WINDOW_GLSL, /sampler|texture\(|uTime|uFrame/);
+  mat.dispose(); geo.dispose();
+});
+
 test("a front's glass carries its show in its green, as the shader reads it back", () => {
   assert.ok(W.SHOW_KINDS.length <= W.SHOW_BINS);
   for (let k = 0; k < W.SHOW_KINDS.length; k++) for (const u of [0, 0.37, 1]) {

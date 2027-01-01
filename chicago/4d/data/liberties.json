@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 2001,
+  "count": 2002,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -115446,6 +115446,40 @@
       ],
       "work_refs": [
         "T-4881"
+      ]
+    },
+    {
+      "id": "L-1871-erie-sand-4892",
+      "title": "Sand at the foot of Erie Street",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-01",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Let sand drift over the end of the dirt road where Erie Street reaches the Sands."
+        },
+        {
+          "label": "Evidence",
+          "text": "The street record places the unpaved road on the beach. The mapped shore and the street plan do not show how much sand lay on the road."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Wind and passing traffic could leave more sand beside the plank walks than in the wheel tracks. The drift thins over about 1.4 metres in the middle and 3.4 metres at the sides."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A pre-fire photograph looking west from the beach would show where the tracks and the sand met."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-01."
+        }
+      ],
+      "work_refs": [
+        "T-4892"
       ]
     },
     {

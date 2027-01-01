@@ -55254,6 +55254,15 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **Ticket:** T-4881.
 **Recorded:** 2027-01-01.
 
+### L-1871-erie-sand-4892 — Sand at the foot of Erie Street
+
+**Decision:** Let sand drift over the end of the dirt road where Erie Street reaches the Sands.
+**Evidence:** The street record places the unpaved road on the beach. The mapped shore and the street plan do not show how much sand lay on the road.
+**What is reconstructed:** Wind and passing traffic could leave more sand beside the plank walks than in the wheel tracks. The drift thins over about 1.4 metres in the middle and 3.4 metres at the sides.
+**How to resolve:** A pre-fire photograph looking west from the beach would show where the tracks and the sand met.
+**Ticket:** T-4892.
+**Recorded:** 2027-01-01.
+
 ### L-1893-downtown-four-4919 — Van Buren, Madison and the two warehouse corners
 
 **Decision:** Show furnished rooms at 53 Van Buren and bicycle repairs at 5 Madison. Join 45 South Water to the 2–12 Wabash warehouse and 63 Michigan to McCormick’s building on Lake. Keep each address selectable.

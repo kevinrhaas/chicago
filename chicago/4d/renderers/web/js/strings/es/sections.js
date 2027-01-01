@@ -459,6 +459,8 @@ export default {
   "visit.plan.pier": "Ir al muelle",
   "visit.plan.fireworks": "Mira los fuegos artificiales sobre el lago de {times}.",
   "visit.plan.dark": "Esta noche no hay fuegos artificiales programados.",
+  "visit.game": "{date} · Ver a Chicago contra {team} a las 16:00",
+  "visit.gameTime": "16:00",
   "visit.plan.clock": "Abrir el reloj",
   "visit.plan.before": "Antes del incendio",
   "visit.plan.fire": "Seguir el incendio",

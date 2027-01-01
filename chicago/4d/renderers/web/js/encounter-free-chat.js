@@ -219,7 +219,7 @@ export function freeChat({ make, button, body, controls, more, input, send, who,
         }
       }).catch(() => {});
     },
-    scripted() { interrupt(); describe(active ? notice : ''); },
+    scripted() { interrupt(); history.length = 0; describe(active ? notice : ''); },
     stop() { interrupt(); describe(active ? notice : ''); },
     replay,
     close() { closed = true; interrupt(); history.length = 0; },
