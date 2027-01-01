@@ -58,7 +58,7 @@ export const LEGS = Object.freeze({
   1904: ['riders', 'doorways', 'feet', 'encounter', 'groups'],
   1871: ['groups'],
   1835: ['feet', 'riders', 'groups'],
-  1812: ['collars', 'groups'],
+  1812: ['collars', 'groups', 'clothing'],
 });
 
 // ---- merge mode ----------------------------------------------------------------------------
@@ -199,21 +199,7 @@ async function stagePage(asset, instance, year, tag) {
         if (kind === 'daylight') { S.sun.intensity = 2.4; put(toCam - 0.7, 0.75, 8); says = 'stage sun 2.4 from 40 degrees to the camera\'s side and 43 degrees up, sky 1.6'; }
         else if (kind === 'eyes') { S.sun.intensity = 2.4; put(toCam - 0.6, 0.3, 8); says = 'stage sun 2.4, 35 degrees to the camera\'s side and 17 degrees up, sky 1.6'; }
         else if (kind === 'overcast') { S.sun.intensity = 0; S.sun.castShadow = false; hemi.intensity = 2.4; hemi.color.set(0xdfe3e8); says = 'no sun; a brighter, cooler sky (hemisphere 2.4) only'; }
-        else if (kind === 'backlight') {
-          // Put the low sun behind the visible ear in the three-quarter review.
-          // The old offset lit the far cheek and hid transmission on the near side.
-          S.sun.intensity = 3.5;
-          // In the 75 and 100 degree diagnostics the exposed ear changes sides.
-          const forward = Math.PI - S.heading() * Math.PI / 180;
-          const offset = Math.cos(toCam - forward) > Math.SQRT1_2 ? -0.70 : 0.70;
-          put(toCam + Math.PI + offset, 0.23, 8);
-          const toLight = S.sun.position.clone().sub(S.sun.target.position).normalize();
-          const toEye = c.clone().sub(S.sun.target.position).normalize();
-          if (!(toLight.dot(toEye) < -0.65)) throw new Error('Review sun must be behind the subject');
-          hemi.intensity = 0.65;
-          says = 'stage sun 3.5 behind the visible ear, 40 degrees off the rear axis and 13 degrees up, sky 0.65';
-        }
-        else if (kind === 'backlight-reference') { S.sun.intensity = 3; put(toCam + Math.PI + 0.35, 0.42, 8); hemi.intensity = 1.1; says = 'stage sun 3.0 behind the person, 24 degrees up, sky 1.1'; }
+        else if (kind === 'backlight') { S.sun.intensity = 3; put(toCam + Math.PI + 0.35, 0.42, 8); hemi.intensity = 1.1; says = 'stage sun 3.0 behind the person, 24 degrees up, sky 1.1'; }
         else if (kind === 'lamplight') {
           S.sun.intensity = 0; S.sun.castShadow = false; hemi.intensity = 0.12;
           S.scene.background.set(0x15171c); S.scene.fog.color.set(0x15171c);
@@ -683,8 +669,6 @@ async function legStage() {
         if (who === 'potawatomi_woman') {
           for (const [id, cam] of [['diag-backlight-profile', { distance_m: 1, bearing_deg: 75, eye_above_head_m: 0.05, aim_below_head_m: -0.04, fov: 24 }], ['diag-backlight-ear', { distance_m: 1, bearing_deg: 100, eye_above_head_m: 0.03, aim_below_head_m: 0.0, fov: 10 }], ['diag-backlight-front', { distance_m: 1, bearing_deg: 15, eye_above_head_m: 0.07, aim_below_head_m: -0.07, fov: 30 }]]) {
             await shootStage(page, cam);
-            const reference = await page.evaluate(() => window.__stage.review.light('backlight-reference'));
-            await diagStill(page, 'skin', `${id}-reference`, { person: p.label, camera: cam, note: reference });
             const says = await page.evaluate(() => window.__stage.review.light('backlight'));
             dlog(`${id}-lights`, { says, lights: await page.evaluate(() => window.__stage.dx.lights()), head: await page.evaluate(() => window.__stage.head()), cam: await page.evaluate(() => window.__stage.camera.position.toArray()), heading: await page.evaluate(() => window.__stage.heading()) });
             await diagStill(page, 'skin', id, { person: p.label, camera: cam, note: says });
@@ -990,11 +974,15 @@ async function legStage() {
         ['seated-above', 90, 'seated', { e: 6.2, y: 3.0, n: 2.5, fov: 30, aim: [0, 0.6, 2.5] }],
         ['seated-john-close', 90, 'seated', { e: 2.3, y: 1.55, n: 0.35, fov: 32, aim: [0, 0.62, 0] }],
         ['seated-frances-close', 90, 'seated', { e: 2.3, y: 1.55, n: 1.35, fov: 32, aim: [0, 0.62, 1] }],
+        // T-4743 (round 14): Frances Glessner seated, from the front at a sitter's eye height and from her side.
+        ['seated-frances-front-low', 90, 'seated', { e: 2.6, y: 0.9, n: 1.0, fov: 34, aim: [0, 0.55, 1] }],
+        ['seated-frances-side-close', 0, 'seated', { e: 2.4, y: 0.95, n: 1.0, fov: 34, aim: [0, 0.55, 1] }],
+        ['seated-frances-back-quarter', 225, 'seated', { e: 2.0, y: 1.2, n: 2.6, fov: 34, aim: [0, 0.55, 1] }],
         ['seated-tails-close', 240, 'seated', { e: 3.0, y: 1.35, n: 4.0, fov: 40, aim: [0, 0.5, 4.0] }]];
       for (const [v, heading, posture, view = ROW] of views) {
         const cam = await page.evaluate(({ heading, posture, view }) => {
           const S = window.__stage, T = S.THREE;
-          for (const a of S.lineup) { a.heading = heading; a.place?.(); if (posture === 'seated') a.setPosture?.('bench_feet', { seconds: 0 }); }
+          for (const a of S.lineup) { a.heading = heading; a.place?.(); if (posture === 'seated') a.setPosture?.('bench_feet', { seconds: 0, seat: { side: 0.25 } }); } // T-4743: the box's side edges (0.5 m across), for the skirts
           S.step(posture === 'seated' ? 1.5 : 0.5);
           if (posture === 'seated') {
             // A plain box under each sitter, a seat's stand-in: its top a little under the pelvis bone, its depth
@@ -1027,6 +1015,30 @@ async function legStage() {
           lineup: placed, view: v, figures_heading_deg: heading, posture: posture === 'seated' ? 'bench_feet (human-life.js POSTURES), each on a plain brown box standing in for a seat' : 'standing, each record\'s own idle',
           camera: { ...cam, note: view === ROW ? `8.6 m from the row, 1.05 m up, a 25 degree lens; the figures are turned (heading ${heading}) and the camera stays put` : `a closer or higher camera for the seated cloth (T-3553 round 12); the figures are turned (heading ${heading})` },
           time_of_day: 'day (stage)', light: 'stage sun 2.4 from behind the camera\'s right, sky 1.6' });
+      }
+    } finally { await page.close(); }
+  });
+  if (groups.includes('clothing')) await potawatomiStage();
+}
+
+// ---- clothing (T-4745, round 14): the Potawatomi woman whole, front, side, back and three-quarter ----
+async function potawatomiStage() {
+  await attempt('clothing', 'potawatomi-woman', async () => {
+    const p = STAGE_PEOPLE.potawatomi_woman;
+    const page = await stagePage(p.asset, p.instance, p.year, 'clothing potawatomi_woman');
+    try {
+      for (const [v, heading, cam] of [['front', 90, [3.4, 1.05, 0]], ['side', 0, [3.4, 1.05, 0]], ['back', 270, [3.4, 1.05, 0]], ['three-quarter', 130, [3.4, 1.05, 0]],
+        ['blanket-close', 110, [1.9, 1.3, 0]]]) {
+        const got = await page.evaluate(({ heading, cam }) => {
+          const S = window.__stage, a = S.actor; a.heading = heading; a.place?.(); S.step(0.6);
+          S.fov(cam[0] < 2.5 ? 34 : 30); S.camera.position.set(...cam); S.camera.lookAt(0, cam[0] < 2.5 ? 1.15 : 0.9, 0); S.camera.updateMatrixWorld(true);
+          S.sun.position.set(6, 9, -1); S.sun.target.position.set(0, 0.9, 0); S.sun.target.updateMatrixWorld();
+          S.render();
+          return { e: cam[0], y: cam[1], n: cam[2], heading };
+        }, { heading, cam });
+        addShot({ group: 'clothing', id: `potawatomi-woman-${v}`, kind: 'still', file: await grab(page, fileFor('clothing', `potawatomi-woman-${v}`)), year: 1812, place: stagePlace,
+          person: p.label, asset: p.asset, camera: { ...got, note: 'stage camera level at the waist, the figure turned to the heading; light stage ground and sky behind' },
+          time_of_day: 'day (stage)', light: 'stage sun from behind the camera\'s right, sky' });
       }
     } finally { await page.close(); }
   });
@@ -1070,10 +1082,11 @@ async function leg1933Queue() {
 
 async function leg1812() {
   if (groups.includes('groups')) await leg1933Queue();
-  if (!groups.includes('collars')) return;
+  if (!groups.includes('collars') && !groups.includes('clothing')) return;
   const page = await bootTown(1812, '1812-08-10', '10:00');
   try {
-    await attempt('collars', 'soldier-crossbelts-1812', async () => {
+    if (groups.includes('clothing')) await potawatomiTown(page);
+    if (groups.includes('collars')) await attempt('collars', 'soldier-crossbelts-1812', async () => {
       await page.evaluate(() => window.__chicago4d.goTo('first_fort_parade'));
       await settle(page, 30);
       const sol = await page.evaluate(() => {
@@ -1092,6 +1105,38 @@ async function leg1812() {
         time_of_day: '1812-08-10 10:00 (sun clock)', light: 'the town\'s sun and sky at that hour' });
     });
   } finally { await page.close(); }
+}
+
+/** T-4745 (round 14): a Potawatomi woman of the middle camp in the town at 1280x800 and at a phone's 390x780, her
+ *  blanket seen against the light: low cameras with the sky and the open ground behind her. */
+async function potawatomiTown(page) {
+  await attempt('clothing', 'potawatomi-woman-town-1812', async () => {
+    const camp = { e: 765.3, n: -182.6 };
+    // The middle camp's women are in the town from 12 August (their presence rows); at 10:00 the first pounds corn at her yard.
+    await setSun(page, '1812-08-12', '10:00');
+    await page.evaluate(({ c }) => window.__rv.stand(c.e + 8, c.n - 6, c.e, c.n), { c: camp });
+    await settle(page, 150, (c) => window.__rv.near(c.e, c.n, 150).some((x) => x.asset === 'potawatomi_woman_1812'), camp);
+    const near = await page.evaluate(({ e, n }) => window.__rv.near(e, n, 150), camp);
+    const all = await page.evaluate(() => (window.__chicago4d.humans?.actors ?? []).length);
+    note(`1812 people near the middle camp (of ${all} actors): ${near.slice(0, 30).map((x) => `${x.id}:${x.asset}:${x.state}:${x.d.toFixed(1)}`).join(', ')}`);
+    const pick = near.find((x) => x.asset === 'potawatomi_woman_1812' && x.state !== 'seated') ?? near.find((x) => x.asset === 'potawatomi_woman_1812');
+    if (!pick) throw Error('no Potawatomi woman drawn within 150 m of the middle camp at 10:00 on 12 August');
+    const list = [
+      ['front', 0, 3.2, 0.45, -0.7, 40, 'in front, 3.2 m, the camera at her hip looking a little up: the sky behind her shoulders'],
+      ['side', 90, 3.2, 0.45, -0.7, 40, 'her side, 3.2 m, low, looking a little up'],
+      ['back', 180, 3.2, 0.45, -0.7, 40, 'behind, 3.2 m, low, looking a little up'],
+      ['three-quarter-far', 40, 7, 0.5, -0.6, 40, 'three-quarter front, 7 m, low'],
+    ];
+    const meta = { year: 1812, place: 'the middle Potawatomi camp (about e 765, n -183)', person: `${pick.id} (${pick.asset})`, time_of_day: '1812-08-12 10:00 (sun clock)', light: 'the town\'s sun and sky at that hour' };
+    for (const [size, w, h] of [['desktop', 1280, 800], ['phone', 390, 780]]) {
+      await page.setViewportSize({ width: w, height: h });
+      await step(page, 6);
+      await personStills(page, 'clothing', `potawatomi-woman-town-${size}`, pick, list, { ...meta, viewport: `${w}x${h}` });
+    }
+    await page.setViewportSize({ width: W, height: H });
+    await setSun(page, '1812-08-10', '10:00');
+    await step(page, 4);
+  });
 }
 
 async function followStrip(page, group, id, pid, o, meta) {
