@@ -210,14 +210,16 @@ export const SEAT_SIDE_CLEAR_M = 0.01;
 // T-4743 round 14 (the review of run 53147207411): the drape above still left the box's side face bare in
 // front of the side fall, under the thigh (a brown triangle in six-roles-seated-frances-side-close), tore
 // at the seat's back corners and stood out in a shelf past the seat's sides (Mary Reynolds, seated-back).
-// `least`: the shortest length the fall starts under the fold (seatPlan's Lg); `fwd`, `gate`: how much
+// `least`: the shortest length the fall starts under the fold (seatPlan's Lg; at 5 cm, about the fall's band,
+// the cloth between the seat and the fall stood in the air over the seat's back, the box showing through
+// slits in Mary Reynolds's drape: run 53190789719, six-roles-seated-frances-back-quarter); `fwd`, `gate`: how much
 // further forward than LAP.z the cloth at her sides is seat cloth, and over what height (at rest) that
 // comes in, about where the fall starts (seatWeights); `ahead`: how far forward (against 1 out) a panel
 // facing more out than forward lies (seatPlan): straight out, the fall at the seat's side began at the
 // front-side panel's own place, short of the seat's front corner, and the box's side showed in a wedge
 // between it and the cloth down the thigh (run 53190789719, six-roles-seated-frances-side-close); `corner`: a panel whose far edge is no more than
 // this many times as far as its near one falls past the far one too (seatPlan).
-export const SEAT_SPILL = Object.freeze({ least: 0.05, fwd: 0.3, gate: 0.08, corner: 1.35, ahead: 0.5 });
+export const SEAT_SPILL = Object.freeze({ least: 0.1, fwd: 0.3, gate: 0.08, corner: 1.35, ahead: 0.5 });
 // T-3553 round 11 (the MacBook check of 27 December, John Glessner on the review's box: "standing, it
 // reaches the knee; seated, it stops at the top of the thigh and flares out at the side"; the review:
 // Frances Glessner keeps her standing silhouette, the box beside her skirt). Round 10's lap took the
