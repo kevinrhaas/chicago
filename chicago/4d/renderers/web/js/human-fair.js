@@ -56,6 +56,8 @@ export const TRIM = /(lapels|revers|collar|button|cuffs|waistcoat|neckband|frill
 export const RIDE_M = 0.03, RIDE_SHARE = 0.3, RIDE_GAP_M = 0.0018, CARRY_FADE_M = [0.03, 0.07];
 /** T-4729: a carried point deeper than this inside the cloth is tucked under it, not lifted out. */
 export const TUCK_M = 0.004;
+/** T-4729: how much more the belts stand off beside the collar, and over what distance it fades. */
+export const COLLAR_CLEAR_M = 0.006, COLLAR_NEAR_M = 0.04;
 export const FAIR_FILL_ITERS = 40, FAIR_TAUBIN_ITERS = 30, FAIR_EDGE_ITERS = 16, CARRY_EVEN_ITERS = 24, LAY_EVEN_ITERS = 16;
 const UNDER_GAP_M = 0.004, COVER_M = 0.09;
 /** Distance along the cloth from a collar or cuff over which the fairing comes in. */
@@ -387,6 +389,19 @@ export function* fairOuterSteps(root) {
           lift.set(U); down.set(D);
         }
         for (let g = 0; g < n; g++) if (known[g]) mv[g] = lift[g] + down[g];
+        // Beside the collar the belts stand COLLAR_CLEAR_M more (fading out by COLLAR_NEAR_M): the
+        // collar is carried after them and goes with the neck, so on a turn of the head it came
+        // through belts laid only RIDE_GAP_M off the coat (3.5% of the pairs at LOD0).
+        const collar = riders.find((q) => q !== r && /_collar/.test(q.m.name ?? ''));
+        if (collar) {
+          const CP = collar.W.P, cn = pointGrid(CP, COLLAR_NEAR_M);
+          for (let g = 0; g < n; g++) {
+            if (!known[g]) continue;
+            const x = Pr[g * 3], y = Pr[g * 3 + 1], z = Pr[g * 3 + 2], i = cn(x, y, z); if (i < 0) continue;
+            const d = Math.hypot(CP[i * 3] - x, CP[i * 3 + 1] - y, CP[i * 3 + 2] - z);
+            mv[g] += COLLAR_CLEAR_M * (1 - smoothstep(d / COLLAR_NEAR_M));
+          }
+        }
       } else {
         // LEGACY: the height read with its sign turned, as before T-4729.
         const turned = Float64Array.from(hgt, (h) => -h);

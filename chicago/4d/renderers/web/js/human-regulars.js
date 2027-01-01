@@ -126,7 +126,7 @@ export const BOX = Object.freeze({ gapTop: 0.003, gapFoot: 0.007, radius: 0.009,
  * the coat. Its form is reconstructed; only positions move (no points, no draw calls). The far
  * level (LOD3, decimated to a few large triangles) keeps its cut: a tongue there folded.
  */
-export const BELT_END = Object.freeze({ upTo: 2, rise: 0.1, lift: 0.03, most: 0.05, cut: 0.004, inset: 0.03, toward: 0.35 });
+export const BELT_END = Object.freeze({ upTo: 2, rise: 0.15, lift: 0.022, most: 0.035, cut: 0.004, inset: 0.03, toward: 0.35 });
 const smoothFade = (t) => (t <= 0 ? 1 : t >= 1 ? 0 : 1 - t * t * (3 - 2 * t));
 
 /** The connected parts of a mesh (vertices welded by place), as lists of vertex indices. */
