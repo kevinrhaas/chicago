@@ -1154,6 +1154,23 @@ function carrySewn({ from, each }, at, out) {
   }
 }
 
+/** T-4542. What is left of the skin under a working waistcoat is a few stray faces at its edge, and a
+ * single point of the cloth whose nearest skin one of them was stood out of it like a knob. So a
+ * point of it is pushed clear no more than STRAY_M further than the next most pushed round it. */
+const STRAY_M = 0.0015;
+function evenPushes(push, index, out, scale) {
+  const n = push.length / 3, far = new Float32Array(n), most = new Float32Array(n), next = new Float32Array(n), by = new Int32Array(n).fill(-1);
+  for (let i = 0; i < n; i++) far[i] = Math.hypot(push[i * 3], push[i * 3 + 1], push[i * 3 + 2]);
+  for (let t = 0; t < index.length; t++) {
+    const i = index[t], k = t % 3;
+    for (const j of [index[t - k + (k + 1) % 3], index[t - k + (k + 2) % 3]]) {
+      if (by[i] === j) continue;
+      if (far[j] > most[i]) { next[i] = most[i]; most[i] = far[j]; by[i] = j; } else if (far[j] > next[i]) next[i] = far[j];
+    }
+  }
+  for (let i = 0; i < n; i++) { const over = far[i] - next[i] - STRAY_M; if (over > 0) for (let c = 0; c < 3; c++) out[i * 3 + c] -= push[i * 3 + c] * over / far[i] / scale; }
+}
+
 /** A geometry like `src` with these positions (and its normals turned to match). */
 const bodiceNormalNeighbours = new WeakMap();
 /** T-3847: body-fitting clearance can restore a small anatomical point's sharp
@@ -1544,6 +1561,7 @@ export function* applyVariationSteps(scene, kit, variation, { scope = 'full' } =
         }
         const nearPost = yield* nearestSteps(postGrid, g2, bound2);
         yield SLICE;
+        const push = src.userData.vestCut && src.index ? new Float32Array(at.n * 3) : null;
         for (let k = 0; k < moving.length; k++) {
           const i = moving[k], j0 = near[i], j1 = nearPost[k];
           let s0 = 0, s1 = 0;
@@ -1562,8 +1580,9 @@ export function* applyVariationSteps(scene, kit, variation, { scope = 'full' } =
           // any clearance asked for is read off skin that faces another way. Either threw single
           // points of a shirt's sleeve up to 7 cm across the arm, a hole beside a waistcoat's armhole.
           if (!band && (want - s1 > CLEAR_MAX_M || !(PN[j0 * 3] || PN[j0 * 3 + 1] || PN[j0 * 3 + 2]))) continue;
-          for (let c = 0; c < 3; c++) out[i * 3 + c] += (want - s1) * QN[j1 * 3 + c] / at.q.s;
+          for (let c = 0; c < 3; c++) { const v = (want - s1) * QN[j1 * 3 + c]; out[i * 3 + c] += v / at.q.s; if (push) push[i * 3 + c] = v; }
         }
+        if (push) evenPushes(push, src.index.array, out, at.q.s);
       }
       if (carry.same) for (let i = 0; i < at.n; i++) {
         const j = carry.same[i] - 1;

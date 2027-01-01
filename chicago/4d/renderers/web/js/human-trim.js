@@ -1980,10 +1980,10 @@ function easeVestHem(vest, open) {
 // out, and as they hang the cloth there comes out over the joint.
 const WORK_VEST = /^(settler_1812|mahoney_patrick_1835|bardwell_otis_1835|anonymous_working_driver_1904)_waistcoat_(brown|open|0)_lod([0-3])$/;
 export const VEST_CUT = Object.freeze({
-  neck: 0.41, tip: 0.625, front: 0.765, back: 0.80,         // across: neck side, shoulder's end, armhole's front and back
-  notch: 0.060, pit: 0.122, throat: 0.20, nape: 0.003,       // down from the joint: armhole's widest, its bottom, the V; nape below the neck
+  neck: 0.41, tip: 0.625, front: 0.79, back: 0.80,         // across: neck side, shoulder's end, armhole's front and back
+  notch: 0.060, pit: 0.114, throat: 0.20, nape: 0.003,       // down from the joint: armhole's widest, its bottom, the V; nape below the neck
   cell: [0.0105, 0.023, 0.034, 0.052],                       // size of a face, by level
-  ease: [0.005, 0.012], brace: [0.0085, 0.0085, 0.011, 0.0155], edge: 0.0035, lip: [0.003, 0.003],
+  ease: [0.005, 0.012], brace: [0.0085, 0.0097, 0.011, 0.0185], edge: 0.0035, lip: [0.003, 0.003, 0.005], turn: 0.02,
 });
 /** A front edge's distance from the centre line: `h` up from the hem, `t` 0 to 1 from the throat to the neck. */
 const VEST_FRONT = Object.freeze({
@@ -2181,13 +2181,26 @@ export function cutWaistcoat(vest, shirt, braces = null) {
   rows.forEach((row, i) => { for (const [b, w] of row) D[i * K + used.get(b)] = w; });
   for (let it = 0; it < (overBraces ? 0 : [2, 1, 0, 0][lod]); it++) { const Q = new Float64Array(V * K); for (let i = 0; i < V; i++) for (let b = 0; b < K; b++) { let a = 0; for (const j of nb[i]) a += D[j * K + b]; Q[i * K + b] = 0.5 * (D[i * K + b] + a / nb[i].length); } D = Q; }
 
-  // The cut edges turned in to the linen: the cloth has a thickness, and no light shows under it.
+  // Along the cut edges the shares are evened, braces or not (not at level 2, where the neckerchief is laid on it as it is): read off the linen point
+  // by point they jumped at the shoulder's tip, and the edge there stood in steps as the arms came down.
+  const along = line.flatMap((l, i) => (l.length === 2 && P[i * 3 + 1] > throat ? [i] : []));
+  for (let it = 0; it < [6, 3, 0, 1][lod]; it++) { const Q = D.slice(); for (const i of along) for (let b = 0; b < K; b++) D[i * K + b] = 0.5 * Q[i * K + b] + 0.25 * (Q[line[i][0] * K + b] + Q[line[i][1] * K + b]); }
+
+  // The cut edges turned in to the linen: the cloth has a thickness, and no light shows under it. (Not at level 3, seen from 25 m and more: the
+  // turned strip is shorter there than the faces beside it, and came through them.)
   const N = graphNormals(P, tris, V), pos = Array.from(P), nrm = Array.from(N), from = Array.from({ length: V }, (_, i) => i), idx = [...tris];
-  if (lod < 2) {
+  if (lod < 3) {
     const turned = new Map(), out = new Map();
-    for (const [a, b] of rim) { const e = unit([0, 1, 2].map((k) => P[b * 3 + k] - P[a * 3 + k])); for (const i of [a, b]) { const o = cross(e, [N[i * 3], N[i * 3 + 1], N[i * 3 + 2]]), s = out.get(i) ?? [0, 0, 0]; out.set(i, s.map((x, k) => x + o[k])); } }
-    for (const [i, o] of out) { const u = unit(o), n0 = pos.length / 3; turned.set(i, n0); for (const deep of [0, C.lip[lod] * (closed ? smooth01((P[i * 3 + 1] - throat) / 0.05 + (Math.abs(P[i * 3]) > 0.06 ? 1 : 0)) : 1)]) { for (let k = 0; k < 3; k++) { pos.push(P[i * 3 + k] - N[i * 3 + k] * deep - (deep ? u[k] * 0.001 : 0)); nrm.push(u[k]); } from.push(i); } }
-    for (const [a, b] of rim) { const p = turned.get(a), q = turned.get(b); idx.push(q, p, p + 1, q, p + 1, q + 1); }
+    const edges = lod < 2 ? rim : rim.filter(([a, b]) => Math.abs(P[a * 3] + P[b * 3]) > (C.neck + C.tip) * span);   // (level 2: the armholes' only, at the neck it stood up over the neckerchief)
+    for (const [a, b] of edges) { const e = unit([0, 1, 2].map((k) => P[b * 3 + k] - P[a * 3 + k])); for (const i of [a, b]) { const o = cross(e, [N[i * 3], N[i * 3 + 1], N[i * 3 + 2]]), s = out.get(i) ?? [0, 0, 0]; out.set(i, s.map((x, k) => x + o[k])); } }
+    // (from the chest up the turning reaches the linen: at the shoulder's tip, where the cloth lies highest, a dark gap showed under it from behind)
+    const depth = (i) => {
+      if (P[i * 3 + 1] < notch || Math.abs(P[i * 3]) < 0.6 * span) return C.lip[lod];   // (at the neck, and over a strap, it stops short)
+      const n = [N[i * 3], N[i * 3 + 1], N[i * 3 + 2]], h = Ss.hit([P[i * 3], P[i * 3 + 1], P[i * 3 + 2]], n.map((x) => -x), C.turn);
+      return h ? Math.max(C.lip[lod], 0.0005 + (P[i * 3] - h[0]) * n[0] + (P[i * 3 + 1] - h[1]) * n[1] + (P[i * 3 + 2] - h[2]) * n[2]) : C.lip[lod];
+    };
+    for (const [i, o] of out) { const u = unit(o), n0 = pos.length / 3; turned.set(i, n0); for (const deep of [0, depth(i) * (closed ? smooth01((P[i * 3 + 1] - throat) / 0.05 + (Math.abs(P[i * 3]) > 0.06 ? 1 : 0)) : 1)]) { for (let k = 0; k < 3; k++) { pos.push(P[i * 3 + k] - N[i * 3 + k] * deep - (deep ? u[k] * 0.001 : 0)); nrm.push(N[i * 3 + k] + 0.4 * u[k]); } from.push(i); } }
+    for (const [a, b] of edges) { const p = turned.get(a), q = turned.get(b); idx.push(q, p, p + 1, q, p + 1, q + 1); }
   }
   const geo = vest.geometry, total = from.length, si = geo.attributes.skinIndex, sw = geo.attributes.skinWeight, full = sw.normalized ? (sw.array.BYTES_PER_ELEMENT === 2 ? 65535 : 255) : 0;
   const SI = new (si.array.constructor)(total * 4), SW = new (full ? sw.array.constructor : Float32Array)(total * 4), pa = new Float32Array(total * 3), na = new Float32Array(total * 3), uv = new Float32Array(total * 2);

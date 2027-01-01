@@ -21,6 +21,7 @@ const drape = await import('../renderers/web/js/human-drape.js');
 const trim = await import('../renderers/web/js/human-trim.js');
 const { dressCollars } = await import('../renderers/web/js/human-collar.js');
 const { layOverSteps } = await import('../renderers/web/js/human-layover.js');
+const { tuckPitsSteps } = await import('../renderers/web/js/human-pits.js');
 hooks.deregister();
 const loader = await gltfLoader();
 const { triangleGrid, graphNormals } = drape.kit;
@@ -30,6 +31,9 @@ const V3 = THREE.Vector3;
 // armhole's edge over 5 cm, and how far the linen may show through: metres
 // and degrees, by level. The far levels have few points to turn on.
 const PAST = [0.016, 0.016, 0.02, 0.026], TURN = [50, 50, 65, 80], POKE = [0.0015, 0.002, 0.004, 0.006];
+// How much of the shirt seen in an armhole may be creased, in hundredths, from in front and from behind, at the
+// three levels seen near enough. With the tucked shirt it was 2.8 to 6.0 from in front (one man's level 2: 2.4).
+const CREASED = { front: [3.6, 2.3, 2.5], behind: [1.2, 1.8, 0.8] };
 
 /** The points welded by place, and each triangle that still has three corners. */
 function weld(P, index) {
@@ -111,6 +115,29 @@ function place(mesh, posed) {
   return out;
 }
 
+/** How much of the shirt seen in an armhole is creased, in hundredths: the armhole looked into from 45
+ * degrees in front of the side (`front` 1) or behind it (-1), on a 4 mm grid. A place is creased where the
+ * cloth beside it, no deeper by 12 mm (that is the arm before the chest), is turned 50 degrees from it. */
+function creased(P, vest, L, shirt, joint, side, front) {
+  const idx = shirt.geometry.index.array, near = [], a = new V3(), b = new V3(), c = new V3(), at = new V3();
+  for (let t = 0; t < idx.length; t += 3) if (a.fromArray(L, idx[t] * 3).distanceTo(joint) < 0.3) near.push([0, 1, 2].map(k => new V3().fromArray(L, idx[t + k] * 3)));
+  const cloth = triangleGrid(P, Int32Array.from(vest.geometry.index.array), 0.03);
+  const d = new V3(-side, 0, -front).normalize(), across = new V3(-side, 0, front).normalize(), ray = new THREE.Ray();
+  const grid = new Map();
+  for (let i = 0; i <= 30; i++) for (let j = -30; j <= 2; j++) {
+    const o = joint.clone().addScaledVector(d, -0.3).addScaledVector(across, 0.004 * i); o.y += 0.004 * j;
+    ray.set(o, d);
+    let deep = Infinity, face = null;
+    for (const q of near) if (ray.intersectTriangle(...q, false, at) && at.distanceTo(o) < deep) { deep = at.distanceTo(o); face = q; }
+    if (face && deep < cloth(...o, ...d, 0.5)) grid.set(i + ',' + j, { i, j, deep, n: new V3().crossVectors(b.subVectors(face[1], face[0]), c.subVectors(face[2], face[0])).normalize() });
+  }
+  let n = 0;
+  for (const { i, j, deep, n: here } of grid.values()) {
+    if ([[i + 1, j], [i, j + 1]].some(([x, y]) => { const g = grid.get(x + ',' + y); return g && Math.abs(g.deep - deep) < 0.012 && g.n.dot(here) < 0.64; })) n++;
+  }
+  return 100 * n / Math.max(1, grid.size);
+}
+
 const faults = [];
 const check = (ok, text) => { if (!ok) faults.push(text); };
 for (const id of ['settler_1812', 'mahoney_patrick_1835', 'bardwell_otis_1835', 'anonymous_working_driver_1904']) {
@@ -139,6 +166,10 @@ for (const id of ['settler_1812', 'mahoney_patrick_1835', 'bardwell_otis_1835', 
     }
     drape.settleOnBody(scene);
     drape.runSteps(layOverSteps(scene));
+    drape.runSteps(tuckPitsSteps(scene, animations, THREE));
+    // A check on the shirt runs down the arm from under the waistcoat's edge (fabric.js armOf).
+    check(shirt.userData.sleeveFrom > 0.4 && shirt.userData.sleeveFrom < 0.65, name + ' a pattern turns into the sleeve outside the armhole');
+    check(!shirt.morphTargetDictionary, name + ' the shirt goes back to its first shape as the hands go behind the back');
     drape.bindLayers(scene);
     drape.cullHidden(scene);
 
@@ -199,6 +230,12 @@ for (const id of ['settler_1812', 'mahoney_patrick_1835', 'bardwell_otis_1835', 
             if (h < 0.008) worst = Math.max(worst, h);
           }
           check(worst < POKE[lod], `${name} ${clip} ${phase}: ${mesh === shirt ? 'linen' : 'braces'} ${(worst * 1000).toFixed(1)} mm through the cloth`);
+        }
+        // In the armhole the shirt is smooth: no crumpled pocket of it in front of the arm or behind it.
+        if (lod < 3 && phase <= 0.2) for (const [side, out] of [['l', 1], ['r', -1]]) for (const view of ['front', 'behind']) {
+          S.setFromMatrixPosition(bones['upperarm_' + side].matrixWorld);
+          const much = creased(P, vest, L, shirt, S, out, view === 'front' ? 1 : -1);
+          check(much < CREASED[view][lod], `${name} ${clip} ${phase}: ${much.toFixed(1)} % of the shirt in the armhole is creased (${side}, ${view})`);
         }
         // Over the shoulder the waistcoat is what is seen, from the chest to the back.
         if (clip === 'idle') {

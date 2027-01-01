@@ -198,7 +198,8 @@ export function* layOverSteps(root) {
   for (const mesh of skinned.filter((m) => BRACES.test(m.name ?? ''))) {
     yield;
     const under = skinned.filter((u) => u !== mesh && overRank(u) < overRank(mesh));
-    const r = under.length ? layBraces(mesh, under) : 0;
+    // (T-4542: higher at the farthest level under a working waistcoat, whose shirt's long faces bit into the strap beside its edge)
+    const lod = +(/_lod(\d)$/.exec(mesh.name)?.[1] ?? 0), r = under.length ? layBraces(mesh, under, BRACES_GAP_M + (skinned.some((m) => m.geometry.userData.vestCut) ? [0, 0, 0, 0.003][lod] : 0)) : 0;
     if (r) (report.braces ??= []).push({ mesh: mesh.name, points: r });
   }
   // Outlines.
@@ -352,7 +353,7 @@ function tuckApronEnds(strap, skirt) {
  * cloth under it, BRACES_GAP_M over it, looking in along that cloth's own normal. Twice, so a
  * point straightened off the curve of the chest is laid back on it. Returns the points moved. */
 export const BRACES_STRAIGHTEN = 40, BRACES_REACH_M = 0.03;
-function layBraces(mesh, under) {
+function layBraces(mesh, under, gap = BRACES_GAP_M) {
   const W = weldMeshes([mesh]), { P, G, nb, edgeNb } = W;
   const casts = under.map((u) => { const U = weldMeshes([u]); return { cast: triangleGrid(U.P, U.tris, 0.03), N: graphNormals(U.P, U.tris, U.G), near: pointGrid(U.P, 0.02) }; });
   // Held: a side point where the outline turns sharply (an end, a corner), or where sides meet.
@@ -378,7 +379,7 @@ function layBraces(mesh, under) {
         if (d < best) { best = d; bn = [nx, ny, nz]; }
       }
       if (!bn) continue;
-      const k = BRACES_REACH_M - best + BRACES_GAP_M;
+      const k = BRACES_REACH_M - best + gap;
       P[g * 3] += bn[0] * k; P[g * 3 + 1] += bn[1] * k; P[g * 3 + 2] += bn[2] * k;
     }
   };
