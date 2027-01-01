@@ -1,4 +1,28 @@
 export const CHANGELOG = [ // newest first
+  { v: 4473, ts: '2027-01-01T21:38:24.519Z', date: 'Jan 1, 2027, 3:38 PM CT', title: 'Along the 1871 railroad and wharves', kind: 'fix',
+    items: [
+      'Railings reach the last viaduct posts.',
+      'Dockside carts rest on both axles.',
+      'Locomotives keep their wheels as they recede.',
+      'Derricks have supported winches and stays.',
+      'Passengers appear as the depot loads, even if you stand still.',
+    ] },
+  { v: 4472, ts: '2027-01-01T21:38:24.519Z', date: 'Jan 1, 2027, 3:38 PM CT', title: 'Smoke meets the chimney and wheels follow bends', kind: 'improvement',
+    items: [
+      'On Light, the 1871 mills now give off smoke right at the chimney rim.',
+      'Carriage wheels roll the right distance when they cross from a straight street into a bend.',
+    ] },
+  { v: 4471, ts: '2027-01-01T21:38:24.519Z', date: 'Jan 1, 2027, 3:38 PM CT', title: 'Wood, stone, cloth and glass across fourteen 1871 interiors', kind: 'polish',
+    items: [
+      'Follow the grain up the barn ladder, the marble over the bank counter and the folds in Crosby’s curtains.',
+      'You can no longer select a bedroom fitting through the cottage wall.',
+    ] },
+  { v: 4470, ts: '2027-01-01T21:38:24.519Z', date: 'Jan 1, 2027, 3:38 PM CT', title: 'One voice from the first hello to the last question', kind: 'feature',
+    items: [
+      'Choose Natural voices in More requests. One optional 120 MB download gives stories, errands and Free chat the same voice on your device.',
+      'Hear Charles Nelson remember the Glessners’ stable on Prairie Avenue. Ask Marie Annie Hoff and Katie Lyden about their work.',
+      'Hear whispered clues more clearly. Talk keeps each person’s voice through follow-ups and replays.',
+    ] },
   { v: 4469, ts: '2027-01-01T18:55:11.917Z', date: 'Jan 1, 2027, 12:55 PM CT', title: 'Keep furniture recognizable when detailed models cannot load', kind: 'fix',
     items: [
       'The simplified 1933 refrigerator keeps its enamel body, legs and compressor. Retry detailed models in place.',
