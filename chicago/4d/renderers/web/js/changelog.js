@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4449, ts: '2027-01-01T01:31:44.468Z', date: 'Dec 31, 2026, 7:31 PM CT', title: 'Follow a clue from one speaker to another', kind: 'feature',
+    items: [
+      'Choose a nearby witness, show the object and bring their answer back. The Pack remembers whom you met.',
+      'Ask someone to repeat a clue, continue a story or explain what they meant.',
+      'Watch faces and gestures settle between phrases. A marker identifies the speaker in a crowd.',
+    ] },
   { v: 4448, ts: '2027-01-01T01:19:34.077Z', date: 'Dec 31, 2026, 7:19 PM CT', title: 'A smoother crossing and surer footing on Prairie Avenue', kind: 'improvement',
     items: [
       'People slow down sooner when a passing horsecar would cut across their path.',
