@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4458, ts: '2027-01-01T08:39:53.742Z', date: 'Jan 1, 2027, 2:39 AM CT', title: 'Speak to a neighbour', kind: 'feature',
+    items: [
+      'Choose Speak in Talk. Pause to send your question. English recognition runs locally with an optional 67 MB download.',
+      'Ask for a clue or hand a witness an object to examine.',
+      'Ask for directions or a job. Say “Yes, start now” to confirm one.',
+    ] },
   { v: 4457, ts: '2027-01-01T07:09:48.191Z', date: 'Jan 1, 2027, 1:09 AM CT', title: 'Talk to spectators in the stands', kind: 'feature',
     items: [
       'Choose a nearby spectator at a show or ball game. They can turn toward you and answer while keeping their seat.',

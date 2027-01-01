@@ -6690,6 +6690,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_encounter_asr.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_encounter_dialogue.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6698,11 +6702,19 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_encounter_mic.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_encounter_model.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
     "tools/test_encounter_native.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_encounter_requests.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
