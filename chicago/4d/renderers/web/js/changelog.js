@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4450, ts: '2027-01-01T01:43:57.884Z', date: 'Dec 31, 2026, 7:43 PM CT', title: 'Finer table settings in the 1871 hotels', kind: 'polish',
+    items: [
+      'Stemmed serving bowls have blue rims, rounded wells and separate shadows on the linen.',
+      'The Tremont serves six oysters on ridged half shells around a cut lemon.',
+      'Sunlit hotel dining rooms keep more of the grain in the parquet and the pattern on the china.',
+    ] },
   { v: 4449, ts: '2027-01-01T01:31:44.468Z', date: 'Dec 31, 2026, 7:31 PM CT', title: 'Follow a clue from one speaker to another', kind: 'feature',
     items: [
       'Choose a nearby witness, show the object and bring their answer back. The Pack remembers whom you met.',
