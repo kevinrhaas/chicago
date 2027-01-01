@@ -281,6 +281,13 @@
   }
  },
  "references": {
+  "electric_refrigerator_1933": {
+   "title": "Electric refrigerator, 1933 collection",
+   "date": "c. 1933",
+   "kind": "reconstruction",
+   "what": "Simplified enamel cabinet, legs, latch and overhead compressor based on the reconstructed 1933 model. Dimensions are estimated.",
+   "opened": false
+  },
   "sheraton_1793": {
    "title": "Thomas Sheraton, The Cabinet-Maker and Upholsterer's Drawing-Book",
    "date": "1791-1794",
@@ -5948,6 +5955,11 @@
    "reference": "downing_1850",
    "glb": {
     "file": "1871/parlor_chair_aic36520.glb",
+    "size": [
+     0.5,
+     1.072,
+     0.668
+    ],
     "source": "aic:36520",
     "credit": "Side Chair, John and Joseph W. Meeks Company, New York, 1856-65 (Art Institute of Chicago 1971.442, public domain)",
     "made": "TRELLIS.2 image-to-3D from the museum photo, polished (tools/ai3d_pilot)",
@@ -5993,6 +6005,11 @@
    "reference": "hall_1840",
    "glb": {
     "file": "1871/sofa_aic36230.glb",
+    "size": [
+     1.678,
+     1.298,
+     0.7
+    ],
     "source": "aic:36230",
     "credit": "Sofa, John and Joseph W. Meeks Company, New York, 1856-65 (Art Institute of Chicago 1971.343, public domain)",
     "made": "TRELLIS.2 image-to-3D from the museum photo, polished (tools/ai3d_pilot)",
@@ -6039,6 +6056,11 @@
    "reference": "downing_1850",
    "glb": {
     "file": "1871/center_table_aic102294.glb",
+    "size": [
+     0.944,
+     0.771,
+     0.945
+    ],
     "source": "aic:102294",
     "credit": "Center Table, Edward W. Hutchings, New York, 1869 (Art Institute of Chicago 1984.238, public domain)",
     "made": "TRELLIS.2 image-to-3D from the museum photo, polished (tools/ai3d_pilot)",
@@ -6081,6 +6103,11 @@
    "reference": "beecher_1869",
    "glb": {
     "file": "1871/parlor_stove_met3834.glb",
+    "size": [
+     0.931,
+     1.358,
+     0.706
+    ],
     "source": "met:3834",
     "credit": "Stove, American, 1800-1900 (Metropolitan Museum of Art 48.158.1, public domain)",
     "made": "TRELLIS.2 image-to-3D from the museum photo, polished (tools/ai3d_pilot)",
@@ -14349,37 +14376,30 @@
    }
   },
   "ice_box_gice_box_d1933": {
-   "family": "carcase",
+   "family": "refrigerator",
    "size": [
-    0.9,
-    1.4,
-    0.6
+    0.731,
+    1.62,
+    0.793
    ],
-   "params": {
-    "plinth": 0.08,
-    "rows": 2,
-    "cols": 2,
-    "top_t": 0.04
-   },
+   "params": {},
    "materials": {
     "body": {
-     "material": "grained_wood",
-     "tint": [
-      1.45,
-      1.32,
-      1.12
+     "wants": "porcelain"
+    },
+    "frame": {
+     "wants": "tinplate",
+     "colour": [
+      0.16,
+      0.16,
+      0.15
      ]
     },
-    "top": {
-     "material": "grained_wood",
-     "tint": [
-      1.45,
-      1.32,
-      1.12
-     ]
+    "hardware": {
+     "wants": "tinplate"
     }
    },
-   "reference": "sears_1902",
+   "reference": "electric_refrigerator_1933",
    "glb": {
     "file": "1933/ice_box_d1933.glb",
     "source": "reconstructed:ai-drawn reference ice_box",
