@@ -5,16 +5,16 @@
  * light people made. Two parts, both priced for a phone:
  *
  *  1. WINDOWS. Every building's `glass` material (the archetypes' dark pane) is
- *     patched once at load to add an emissive glow: the era's lamp colour, a slow
- *     candle flicker, and lit or dark building by building. Which buildings are lit
+ *     patched once at load to add an emissive glow: the era's lamp colour, a steady
+ *     lamp or slowly breathing candle, and lit or dark building by building. Which buildings are lit
  *     follows the clock: most in the evening, fewer as the hours go on, a few all
  *     night. By day the glow uniform is exactly 0, so the shipped frame is unchanged
  *     to the bit, and the patch adds no texture, attribute or draw.
  *  2. LAMPS. A short list of outdoor lights per scene (data/night_lights/<scene>.json)
  *     drawn as a flame sprite and a warm pool on the ground, both additive. No real
  *     three.js light is added: a point light recompiles every material in the scene
- *     and costs every fragment every frame, day or night; a sprite and a pool cost
- *     two small draws, and nothing at all while the group is hidden by day.
+ *     and costs every fragment every frame, day or night; a sprite and pool each cost
+ *     one draw, as does a gate or tower fixture. Nothing is drawn by day.
  *
  * What a scene's lights stand on, and what is ours, is in its data file and in
  * docs/LIBERTIES.md (L-night-lights-3332).
@@ -56,6 +56,7 @@ const WIN = {
   uWinIntensity: { value: 1.0 },
   uWinTime: { value: 0 },
   uWinCandle: { value: false },
+  uWinPrairie: { value: false },
 };
 
 /** The scene's window table, set by createNightLights (null = no glow anywhere). */
@@ -134,13 +135,14 @@ uniform vec3 uWinColor;
 uniform float uWinIntensity;
 uniform float uWinTime;
 uniform bool uWinCandle;
+uniform bool uWinPrairie;
 `;
 const WINDOW_FRAG = /* glsl */`
   if ( uWinGlow > 0.0 ) {
     float chiH = vChiWinId;
     if ( chiH < uWinShare ) {
       // A candle's slow breathing, phased per building; one building is one light.
-      float chiF = 0.86 + 0.08 * sin( uWinTime * 2.3 + chiH * 40.0 )
+      float chiF = uWinPrairie ? 0.86 : 0.86 + 0.08 * sin( uWinTime * 2.3 + chiH * 40.0 )
         + 0.06 * sin( uWinTime * 5.1 + chiH * 91.0 );
       float chiWarm = 0.8 + 0.4 * fract( chiH * 7.31 ); // winWarmth
       vec3 chiLamp = uWinColor;
@@ -160,6 +162,26 @@ const WINDOW_FRAG = /* glsl */`
         float pool = 1.0 / (1.0 + dot(d, d));
         float nearK = 1.0 - smoothstep(10.0, 33.0, length(vViewPosition));
         chiLamp *= mix(vec3(1.0), vec3(0.32, 0.20, 0.14) + pool * vec3(1.88, 2.07, 2.36), nearK);
+      } else if (uWinPrairie) {
+        // T-4856. Estimate light on the far side of the glass. Use a
+        // point down the view ray in street metres. Projecting the pane
+        // onto its tangent would sweep the light across a curved bay.
+        float nearK = 1.0 - smoothstep(12.0, 42.0, length(vViewPosition));
+        if (nearK > 0.0) {
+          vec3 eye = normalize(vViewPosition);
+          vec3 inset = 0.68 * eye / max(0.55, dot(eye, normal));
+          vec3 room = cameraPosition - (vViewPosition + inset) * mat3(viewMatrix);
+          // Room and storey spacing are estimates. Use height in the
+          // house frame so a raised lot never shifts an upstairs light.
+          room.y = vChiWinWall.y - dot(inset, viewMatrix[1].xyz);
+          vec3 spacing = vec3(4.25, 4.05, 4.25);
+          vec3 centre = vec3(chiH * spacing.x, 2.52, chiWarm * spacing.z);
+          vec3 d = mod(room - centre + 0.5 * spacing, spacing) - 0.5 * spacing;
+          d *= vec3(1.08, 1.72, 1.08);
+          float pool = 1.0 / (1.0 + dot(d, d));
+          vec3 light = vec3(0.24, 0.13, 0.08) + pool * vec3(9.0, 6.5, 3.7);
+          chiLamp *= mix(vec3(1.0), light, nearK);
+        }
       }
       totalEmissiveRadiance += chiLamp * ( uWinIntensity * uWinGlow * chiF * chiWarm );
     }
@@ -248,6 +270,7 @@ export async function createNightLights({ dataBase, sceneId, terrain, anchor = (
     problems.push(`night lights: ${err?.message || err}`);
   }
   windowTable = data?.windows ?? null;
+  WIN.uWinPrairie.value = String(sceneId) === '1904';
   WIN.uWinCandle.value = String(sceneId) === '1812' || String(sceneId) === '1835';
   if (windowTable) {
     WIN.uWinColor.value.setRGB(...windowTable.colour_linear, THREE.LinearSRGBColorSpace);
