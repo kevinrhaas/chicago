@@ -70,7 +70,8 @@ if(uFairLight>0.) {
   // Anchor the pools to the ground. A curved relief changes the tangent
   // used for the texture at every facet but stays in the same light.
   vec3 point=cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz;
-  float fan=abs(fract(dot(point.xz,vec2(.106,.119))+.5)-.5);
+  float phase=fract(dot(point.xz,vec2(.106,.119))+.5)-.5;
+  float fan=abs(phase);
   float wash=(.29+.71*(1.-smoothstep(.0,spread,fan)))*
              (.32+.68*smoothstep(0.,1.9,h))/(1.+.032*h);
   if(fixture==1.) {
@@ -81,8 +82,16 @@ if(uFairLight>0.) {
     light=vFairUv.z<.5 ? coat*vec3(1.,.94,1.06)*(.11+.13*rise)
                        : coat*vec3(1.,.012,.008)*(.14+.50*rise);
   } else if(fixture==2.) {
-    // T-4444: strong enough to read as lit against the moonlit walks.
-    light=coat*clear*(.055+.5*wash);
+    // T-4857. Each concealed footlight throws a narrow fan that spreads
+    // as it climbs the wall. The light catches a moulding from below.
+    // Turn its sides toward the nearest fan without changing the painted coat.
+    float width=.095+.405*smoothstep(.1,6.8,h);
+    float cone=1.-smoothstep(0.,width,fan);
+    float lift=smoothstep(.05,1.7,h)/(1.+.022*h*h);
+    vec3 worldN=(vec4(normal,0.)*viewMatrix).xyz;
+    float side=8.*phase*(1.-2.*fan); // zero again where neighbouring fans meet
+    float facing=clamp(1.-1.35*worldN.y-.34*side*dot(worldN.xz,vec2(.665,.747)),.18,1.42);
+    light=coat*clear*(.038+(.10+.72*cone)*lift*facing);
   } else if(fixture==3.) {
     // The coloured glass at the magazine building, with opaque leading.
     light=coat*(.52+.09*cos(1.33*h));

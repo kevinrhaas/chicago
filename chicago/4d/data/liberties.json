@@ -46125,6 +46125,10 @@
           "text": "that every post was lit and burned all night; the mantle's colour, the halo and the pool; which houses are lit at which hour (a seeded choice per building, not any household's record), the hours table, and one colour between gas and electric light for every house: no source reached says which Prairie Avenue houses burned gas and which electricity in 1904. The context city beyond the district is not lit. The light a window throws into the street is not drawn."
         },
         {
+          "label": "Room light",
+          "text": "Gas and electric light are shown as steady. The apparent depth of the glow behind the glass (about 0.68 m), the spacing of lit rooms (4.25 m) and the height between floors (4.05 m) are estimates. The hours above still govern which houses light up."
+        },
+        {
           "label": "How to resolve",
           "text": "the city's 1904 report on public lighting (which streets had gas lamps, which electric arcs, and the lighting hours), and a house's own account (the Glessners' fixtures and bills) for its windows."
         },
@@ -46162,11 +46166,15 @@
         },
         {
           "label": "What is invented",
-          "text": "which buildings are lit at which hour (a seeded choice per building, not a record of any household, tavern or store), the hours table, the flame's colour, brightness and flicker; the lighthouse light's brightness, colour and the size of its glow (the reflectors are not modelled and no beam is drawn); and the gate lantern, which no source names. No tavern or store lantern is drawn: the record reached names none. The glow is drawn on the panes and the light they would throw into the street is not, except under the gate lantern."
+          "text": "which buildings are lit at which hour (a seeded choice per building, not a record of any household, tavern or store), the hours table, the flame's colour, brightness and flicker; the lighthouse light's brightness, colour and the size of its glow (the first version omitted the reflectors and no beam is drawn); and the gate lantern, which no source names. No tavern or store lantern is drawn: the record reached names none. The glow is drawn on the panes and the light they would throw into the street is not, except under the gate lantern."
         },
         {
           "label": "Window light",
           "text": "The uneven spread of warm light across the glass is inferred. The model does not locate a candle or an oil lamp in a particular room."
+        },
+        {
+          "label": "Lanterns",
+          "text": "The lighthouse follows the account of four 14-inch reflectors, although Andreas describes one. Their positions, directions, mounts and burners are estimates. The gate lantern’s wick, hood, cage, handle and bracket, and the spread of the glow around both lights, are reconstructed."
         },
         {
           "label": "How to resolve",
@@ -46210,6 +46218,10 @@
         {
           "label": "Window light",
           "text": "The brightest patch on each lit window and the way its warmth fades toward the edges are estimates. They suggest a candle inside without fixing its location."
+        },
+        {
+          "label": "Gate lantern",
+          "text": "The shape and size of the wick, metal cage, hood and handle are estimates. The bracket hangs from the fixed gatepost so the gate can swing beneath it. The colour and reach of the glow are also estimates."
         },
         {
           "label": "How to resolve",
@@ -95207,6 +95219,10 @@
           "text": "The threshold, display sill edge, bent brass pull, glass shading and wear at the foot of a shop are reconstructed details. They do not identify particular shop fittings."
         },
         {
+          "label": "Shop displays",
+          "text": "The glow on goods comes from the lit room behind them. The height and reach of that light, the shadows beneath the shelves and the glints on china, bottles and glass are estimates."
+        },
+        {
           "label": "How to resolve",
           "text": "a copy of ICHi-050225 or another 1871 Dearborn, State or Washington Street view at a resolution that reads the boards and the windows would set the boards' wording and number, the goods shown and the awnings' share rolled up block by block."
         },
@@ -104319,6 +104335,10 @@
           "text": "The falloff of the light around each post and the shade immediately at its foot are visual estimates based on the height of the lamp."
         },
         {
+          "label": "Floodlit walls",
+          "text": "The width of the fans of light spreading up the walls, the way they fade with height and the light and shadow on projecting mouldings are estimates. The model assumes the light comes from concealed lamps at the foot of the wall."
+        },
+        {
           "label": "How to resolve",
           "text": "A dated night photograph of the grounds at dusk, of the Sky Ride towers at night, or of the showroom glass at General Motors or Time–Fortune; an electrical report of the fair's lighting schedule."
         },
@@ -112369,6 +112389,10 @@
         {
           "label": "Arc lamps",
           "text": "The brightness of the ground beneath an arc lamp and the shade at the foot of the post are estimated from the height of the lamp."
+        },
+        {
+          "label": "Hall windows",
+          "text": "The high pools of light, the shadows at the edges of the panes and the weaker glow through the upper glass in the doors are estimates. The solid lower panels stay dark."
         },
         {
           "label": "How to resolve",
