@@ -1,0 +1,24 @@
+{
+  "id": "robinson_chicago_1886_commercial_blocks",
+  "type": "map",
+  "citation": "Robinson’s Atlas of the City of Chicago. New York, E. Robinson, 1886. Wabash Avenue and surrounding commercial blocks.",
+  "author": "E. Robinson",
+  "date": "1886",
+  "describes_date": "1886",
+  "repository": "Chicagology, historical atlas sheets",
+  "url": "https://chicagology.com/rebuilding/rebuilding050/",
+  "locator": "Robinson Fire Map of 1886 reproduced below the D. B. Fisk warehouse photograph. See the corresponding downtown block citations in the northern readings.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Historical material published in the United States before 1931. No scan or modern editorial matter reproduced.",
+  "asset_use": "geometry",
+  "verified": true,
+  "access_notes": "Read the historical material at the cited location. Only factual observations are used.",
+  "what_it_supplies": [
+    "North–south passages, depth of the masonry lots and subdivisions before the Greeley and Carlson atlas."
+  ],
+  "what_it_does_not_supply": [
+    "Proof of occupancy or opening on July 1, 1893",
+    "Exact registered positions, entrances or colours"
+  ]
+}
