@@ -55209,6 +55209,15 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **How to resolve:** Compare each telling with the dated evidence on the person's card and review dialogue, language, costume and gesture with subject specialists and represented communities. Keep the invented errands and synthetic performances identified as such.
 **Recorded:** 2026-12-31.
 
+### L-1871-hotel-gaslight-4866 — Colour by gaslight at the hotel table
+
+**Decision:** Show partial adaptation to open gas flames on surfaces in the 1871 hotel dining rooms. The flames stay warm and the window light retains its own colour.
+**Evidence:** The lamp kit records the basis for open gas flames. The tabletop views in T-4844 show how the renderer lost colour detail at dusk. They document its behaviour only.
+**What is reconstructed:** The amount of adaptation is a visual estimate. No measurement of how a diner perceived these rooms survives in the evidence reviewed.
+**How to resolve:** Compare the linen, china and wood under a period burner in a furnished room, with and without daylight.
+**Ticket:** T-4866.
+**Recorded:** 2027-01-01.
+
 ### L-fences-and-rails-4868 — Timber fences and stair rails at walking height
 
 **Decision:** Give individual timbers in the early stockades and garden fences their own grain and weathering at the soil line. Fit the 1871 front pickets against their rails. Support the boards around the 1893 fair, shape the wooden handrails on Prairie Avenue back steps in 1904 and set the 1933 footbridge rails on posts at the treads.

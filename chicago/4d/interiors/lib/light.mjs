@@ -409,6 +409,14 @@ export function probeLayout(plan) {
 const lerp = (a, b, t) => a + (b - a) * t;
 const index = (res, ix, iy, iz) => ix + res[0] * (iy + res[1] * iz);
 
+// T-4866. Open gas flames leave almost no blue in the light on the linen.
+// Model partial colour adaptation in the dining room, keeping luminance
+// and a warm cast. This fraction is a rendering choice, not a lamp rating.
+function diningGaslight(rgb) {
+  const grey = luminance(rgb);
+  return rgb.map(v => lerp(v, grey, 0.48));
+}
+
 // --- the bake ---------------------------------------------------------------------------------------
 
 /**
@@ -430,6 +438,12 @@ export function createLightBake({ plan, panes = [], kit, finishes = {}, now = de
   const convex = rooms.map((r) => isConvex(r.polygon));
   const lampsIn = rooms.map(() => []);
   for (const l of lamps) lampsIn[roomIndex.get(l.room)]?.push(l);
+  // Keep the physical lamp colours for the globes, switching and flux
+  // through openings. Only the light seen on surfaces in this room adapts.
+  const gasDining = rooms.map((r, i) => plan.year === 1871 && r.kind === 'hotel_dining'
+    && lampsIn[i].length > 0 && lampsIn[i].every(l => l.fuel === 'gas'));
+  const probeLamps = lampsIn.map((ls, i) => gasDining[i]
+    ? ls.map(l => ({ ...l, rgb: diningGaslight(l.rgb) })) : ls);
   // each pane split into sub-panes: a point, its area and the pane's normal into the room
   const subs = rooms.map(() => []);
   const paneArea = new Float64Array(rooms.length);
@@ -531,7 +545,7 @@ export function createLightBake({ plan, panes = [], kit, finishes = {}, now = de
     if (ri < 0) return;
     const r = rooms[ri];
     const p = [layout.pos[k * 3], layout.pos[k * 3 + 1], layout.pos[k * 3 + 2]];
-    for (const l of lampsIn[ri]) {
+    for (const l of probeLamps[ri]) {
       if (!convex[ri] && !seen(r.polygon, p, l.at)) continue;
       const dx = l.at[0] - p[0], dy = l.at[1] - p[1], dz = l.at[2] - p[2];
       const distance = Math.hypot(dx, dy, dz), d = Math.max(NEAR_LAMP_M, distance), L = distance || 1;
@@ -644,6 +658,12 @@ export function createLightBake({ plan, panes = [], kit, finishes = {}, now = de
       // uniform radiance. falloffWeights has mean one in each room.
       const diffuse = layout.hotel ? dayOnly.map((rgb, i) => rgb.map((v, c) =>
         v + patchFlux[i][c] * layout.hotel.scatter / (Math.PI * surface[i].area))) : dayOnly;
+      // Isolate the indirect lamp light after the rooms exchange flux.
+      // Leave daylight, and any spill into an unlit room, alone.
+      const indirect = bounce.map((rgb, i) => {
+        const lamp = rgb.map((v, c) => Math.max(0, v - dayOnly[i][c]));
+        return lit[i] && gasDining[i] ? diningGaslight(lamp) : lamp;
+      });
       const weight = falloffWeights();
       yield;
       const sh = new Float32Array(N * 27);
@@ -656,7 +676,7 @@ export function createLightBake({ plan, panes = [], kit, finishes = {}, now = de
         have[k] = 1;
         composeProbe(sh, k, lampSH, lit[ri] ? scale : 0, skyT, sky, groundT, ground);
         for (let c = 0; c < 3; c++) {
-          sh[k * 27 + c] += (diffuse[ri][c] * weight[k] + Math.max(0, bounce[ri][c] - dayOnly[ri][c])) * SH_ISO;
+          sh[k * 27 + c] += (diffuse[ri][c] * weight[k] + indirect[ri][c]) * SH_ISO;
         }
       }
       yield;

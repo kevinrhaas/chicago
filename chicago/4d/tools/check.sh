@@ -724,6 +724,12 @@ step "An installed browser language model streams only for the current speaker" 
   node tools/test_encounter_native.mjs
 step "Locally voiced replies keep sentence order, mouth timing and cancel on exit" \
   node tools/test_encounter_stream.mjs
+step "Microphone access lasts one turn and only local speech recognition can start" \
+  node tools/test_encounter_mic.mjs
+step "Browser dictation uses verified local files and cancels the worker on exit" \
+  node tools/test_encounter_asr.mjs
+step "Visitor requests respect real objects, witnesses, trek destinations and available jobs" \
+  node tools/test_encounter_requests.mjs
 step "Conversational movement on adult and child figures preserves grips and releases the pose" \
   node tools/test_human_performance.mjs
 # T-3645: the reader's ages (Settings, the Jaunts menu, the account) and every card's age tabs;

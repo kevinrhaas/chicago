@@ -104,11 +104,45 @@ dialog.encounter[open] { display: flex; flex-direction: column; }
   .ec-form:has(.ec-live) .ec-send { padding-inline: 8px; }
 }
 .ec-form .ec-send:hover { color: var(--ink); }
+.ec-form .ec-mic {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  flex: none; min-width: 44px; min-height: 44px; padding: 0 10px;
+  color: var(--ec-brass); font-weight: 650; border: 1px solid var(--edge-strong, var(--edge)); border-radius: 7px;
+}
+.ec-form .ec-mic[aria-pressed=true] {
+  border-color: currentColor;
+  background: linear-gradient(to top, color-mix(in srgb, currentColor 18%, transparent) var(--ec-input, 0%), transparent 0);
+}
+.ec-mic:disabled { opacity: .55; cursor: progress; }
+.ec-mic-icon {
+  position: relative; display: inline-block; width: 15px; height: 10px;
+  border: 2px solid currentColor; border-top: none; border-radius: 0 0 9px 9px; margin: 4px 0 2px;
+}
+.ec-mic-icon::before, .ec-mic-icon::after { position: absolute; content: ''; background: currentColor; left: 50%; transform: translateX(-50%); }
+.ec-mic-icon::before { width: 7px; height: 13px; top: -7px; border-radius: 5px; }
+.ec-mic-icon::after { width: 2px; height: 5px; bottom: -6px; }
+.ec-mic[aria-pressed=true] .ec-mic-icon { width: 13px; height: 13px; margin: 0 1px; border: 0; border-radius: 2px; background: currentColor; }
+.ec-mic[aria-pressed=true] .ec-mic-icon::before, .ec-mic[aria-pressed=true] .ec-mic-icon::after { display: none; }
+.ec-listener:not([hidden]) {
+  flex: none; display: flex; gap: 5px 12px; flex-wrap: wrap; align-items: center; max-height: 29dvh;
+  padding: 8px 16px; overflow: auto; border-top: 1px solid var(--edge);
+  font-size: .92em; background: color-mix(in srgb, var(--ec-brass) 6%, transparent);
+}
+.ec-heard { flex: 1 1 175px; overflow-wrap: anywhere; }
+.ec-mic-tools { display: flex; flex-wrap: wrap; gap: 12px; }
+.ec-mic-tools button { color: var(--ec-brass); font-weight: 650; }
+.ec-mic-tools .ec-get-mic { color: var(--panel-solid); background: var(--ec-brass); padding: 0 10px; border-radius: 7px; }
+.ec-form:has(.ec-live) .ec-mic-label { display: none; }
+@media (max-width: 380px), (min-width: 760px) and (max-width: 850px) {
+  .ec-form .ec-mic-label { display: none; }
+  .encounter .ec-form { gap: 6px; }
+  .ec-form .ec-send { padding-inline: 10px; }
+}
 @media (max-width: 759px) and (orientation: portrait) {
   dialog.encounter {
     width: 100%; margin: 0; inset: auto 0 0;
     padding-bottom: env(safe-area-inset-bottom);
-    max-height: min(62dvh, calc(var(--vh, 100dvh) - 18px));
+    max-height: min(58dvh, calc(var(--vh, 100dvh) - 18px));
     border-radius: 14px 14px 0 0;
   }
   .encounter::backdrop { background: linear-gradient(transparent 32%, #08060460); }

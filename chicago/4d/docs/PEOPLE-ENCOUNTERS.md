@@ -12,6 +12,21 @@ For a reproducible introduction, open the [Sauganash Hotel meeting](http://127.0
 
 You can leave at any stage. Open **Pack** to see unfinished errands first. Expand **People met** to revisit a speaker and continue a story. The list belongs to this district. Selecting a nearby person starts a meeting without sharing the object. If they leave, pick someone else or approach a speaker in the street. A named resident can also be found through the directory when available. Crowd visitors might no longer be present.
 
+## Speak to a neighbour
+
+In **Talk**, turn on **Enable sound & listen** for audible replies. Choose **Speak**, allow microphone access and wait for **Listening on this device**. Ask one short question in English. Pause to send or press **Finish**. **Cancel** discards the turn. Starting a new turn interrupts playback. Closing Talk or hiding the tab stops capture. The text box and choices work without a microphone.
+
+Try this route in 1835 at the Sauganash with Alexander Fullerton.
+
+1. Ask “Tell me your story” and “Can you help me?”
+2. Ask “May I have the folded paper?” and “Who should I show it to?” Pick another available person.
+3. Ask the witness “What do you make of this folded paper?” Return to Fullerton and say “I brought word back.” The object stays in your Pack.
+4. For directions try “Where are the Forks?” or “Where is my next stop?” during a trek. For a job, ask “Would you carry this box for me?” if **Carry goods** is available in **More requests**. Confirm the proposal with the **Yes** button or “Yes, start now.”
+
+The game checks spoken and typed requests against what the speaker can do, the current errand and your Pack, even in **Free chat**. Choose the specific object on screen when a request is ambiguous. Only the game can perform actions. An improvised promise cannot change a mission.
+
+Use HTTPS or localhost. The game checks for an installed English recognizer that supports [local processing](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition/processLocally). Otherwise it offers a **67 MB** download of [Whisper Tiny English](https://huggingface.co/onnx-community/whisper-tiny.en/tree/794207fec2761281fe63a23a94b7e9f53a4efbc1) and [Transformers.js](https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/) with its WebAssembly runtime. Press **Speak** again after setup. Audio is processed on the device and discarded after the turn. The game keeps the transcript in the open conversation. The file hosts receive ordinary download requests. **More requests → Remove speech recognition download** clears this model separately from Free chat and your saved errands. Storage, memory and browser support vary.
+
 ## Free chat in the browser
 
 In **Talk**, choose **Free chat** to improvise a conversation. Try “What do you notice by the river?” and then “How does that make you feel?” If sound is off, choose **Enable sound & listen**. Switch **Free chat** off to return to **Ask**. Ordinary choices always use the written dialogue. Very young children keep their short scripted exchanges.
@@ -115,6 +130,12 @@ node tools/test_encounter_native.mjs
 node tools/test_encounter_model.mjs
 node tools/test_encounter_stream.mjs
 node tools/test_encounter_free_walk.mjs
+node tools/test_encounter_requests.mjs
+node tools/test_encounter_mic.mjs
+node tools/test_encounter_asr.mjs
+node tools/test_encounter_spoken_walk.mjs
 ```
 
 For a real download and a second, cached visit in a temporary browser profile, run `node tools/test_encounter_free_walk.mjs --download`. The normal gate exercises the model and speech adapters with isolated test doubles, without fetching weights.
+
+The spoken walk simulates local recognition on desktop and phone layouts. To check actual audio processing in Chromium, run `node tools/test_encounter_voice_walk.mjs --download` on a Mac with Playwright, say and ffmpeg. It downloads both models in a temporary profile, switches offline and feeds synthesized questions through the capture pipeline without opening a physical microphone.

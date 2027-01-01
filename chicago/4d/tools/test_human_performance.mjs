@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { registerHooks } from 'node:module';
 import { createEncounterCamera } from '../renderers/web/js/encounter-camera.js';
+import { MARKS } from '../renderers/web/js/encounter-repertoire.js';
 import { OFFER_MARKS, offerProp } from '../renderers/web/js/human-offer.js';
 import { geometryOnly, gltfLoader } from './horse_walk_v2.mjs';
 import { beginPerformance, canPerform, performanceScore, GESTURES, DELIVERIES } from '../renderers/web/js/human-performance.js';
@@ -248,18 +249,91 @@ await gestures('child_boy_1812', '1812', 30);
   assert(!held.parent && !last.active);
 }
 
+// Show a clue, receive it from the visitor, study it and pass it back.
+// Measure the mark on the real wrist, including its face toward the viewer.
+for (const [asset, scene, tier, lod, hz, mark] of [
+  ['bardwell_otis_1835', '1835', 'full', 0, 30, 'paper'],
+  ['glessner_frances_m_1904', '1904', 'balanced', 1, 24, 'card'],
+  ['child_boy_1812', '1812', 'light', 3, 15, 'stone'],
+]) {
+  const { actor, tick, bone, at } = await rig(asset, scene, { tier, lod });
+  if (asset.includes('frances')) actor.actions.setPose('behind');
+  const p = beginPerformance(actor);
+  const step = seconds => { for (let i = 0; i < Math.round(seconds * hz); i++) tick(1 / hz); };
+  const prop = () => actor.root.getObjectByName('offered-' + mark);
+  const item = MARKS[mark], state = Object.freeze({ mark, clue: true, collected: false });
+  const clue = { text: item.hint, delivery: 'whisper', intent: 'help', gesture: 'beckon', state, duration: 5 };
+  const witness = { text: item.reply, intent: 'witness', gesture: 'receive', emotion: 'concentration',
+    state: Object.freeze({ ...state, collected: true }), duration: 4.6 };
+  step(.9);
+  for (const intent of ['help', 'inspect']) {
+    p.speak({ ...clue, intent });
+    step(1.2);
+    const shown = prop();
+    assert(shown?.visible && shown.material.opacity === 1);
+    const start = shown.getWorldPosition(new V()), offset = shown.position.clone();
+    const normal = new V(0, 1, 0).transformDirection(shown.matrixWorld);
+    assert(normal.dot(new V(0, 1.63, -2.45).sub(start).normalize()) > .18, 'show the marked face');
+    step(1.25);
+    assert(shown.visible && shown.position.equals(offset), 'the clue stays on the palm');
+    assert(shown.getWorldPosition(new V()).z > start.z + .045, 'draw the clue back in');
+    p.listen(); step(.8);
+    assert(!shown.parent);
+  }
+  p.speak({ ...witness, voiced: true });
+  let received, first, read, last, prior;
+  for (let i = 1; i <= hz * 4.5; i++) {
+    p.sync({ time: i / hz, duration: witness.duration });
+    tick(1 / hz);
+    const m = prop();
+    if (!m?.visible) continue;
+    received ??= m;
+    assert(m === received && m.parent === bone('hand_' + p.pose.side));
+    if (prior) assert.equal(i, prior + 1, 'one continuous examination');
+    prior = i;
+    last = { wrist: at(m.parent.name), distance: m.position.length(), pitch: p.pose.pitch };
+    first ??= last;
+    if (Math.abs(p.pose.phase - .5) < .03) read = last;
+  }
+  for (const end of [first, last]) {
+    assert(end.distance > read.distance * 1.7, 'clear the fingers both ways');
+    assert(end.wrist.z < read.wrist.z - .055 && end.wrist.y < read.wrist.y - .04);
+  }
+  assert(read.pitch < -22 && last.pitch > -4 && !received.visible);
+  p.speak({ text: item.thanks, gesture: 'nod', intent: 'returned', emotion: 'smile', duration: 4.5, state: witness.state });
+  step(3.95);
+  assert(!received.parent && !prop() && p.pose.chin < -2 && p.pose.lean > 1.5, 'thanks for bringing word back');
+  for (const turn of [{ ...clue, young: true }, { ...clue, state: witness.state }, { ...clue, state: { mark } },
+    { ...witness, state }, { ...witness, young: true }, { ...witness, intent: 'reading' }, { ...witness, state: null }]) {
+    p.speak(turn);
+    assert(!p.pose.offer, 'no prop outside the exchange');
+  }
+  p.speak(witness); step(1.35);
+  const interrupted = prop();
+  assert(interrupted?.visible);
+  actor.actions.hold('rest'); tick(1 / hz);
+  assert(!interrupted.parent);
+  actor.actions.hold(null); step(.8);
+  assert(!prop() && p.pose.speaking, 'no second appearance after the hand is released');
+  actor.dispose();
+}
+console.log('Clue presentation, receipt, examination, hand back and acknowledgement: PASS');
+
 // Answer without abandoning a grip or moving seated or busy hands.
-for (const mode of ['reduced', 'fixed', 'work', 'seat', 'grip']) {
+for (const mode of ['reduced', 'fixed', 'work', 'seat', 'grip', 'walk']) {
   const { actor, tick } = await rig('bardwell_otis_1835', '1835');
   if (mode === 'fixed') actor.actions.hold('rest');
   if (mode === 'work') { actor.setState('working'); actor.setTask('inspect'); }
   if (mode === 'seat') actor.setState('seated');
+  if (mode === 'walk') actor.setState('walking');
   if (mode === 'grip') actor.handsOn = { r: [-.23, 1.1, .32], l: [.23, 1.1, .32], axis: [1, 0, 0] };
   const p = beginPerformance(actor, { reducedMotion: mode === 'reduced' });
-  p.speak({ text, intent: 'collect', gesture: 'offer', state: { mark: 'wood' }, duration: 4 });
-  for (let i = 0; i < 36; i++) tick();
-  assert(p.pose.speaking && !p.pose.hand && !actor.root.getObjectByName('offered-wood'), mode);
-  if (mode === 'reduced') assert(!p.pose.lean && !p.pose.turn && !p.pose.tilt && !p.pose.brow && !p.pose.expressive);
+  for (const [intent, gesture] of [['help', 'beckon'], ['collect', 'offer'], ['witness', 'receive']]) {
+    p.speak({ text, intent, gesture, state: { mark: 'wood', clue: true, collected: intent !== 'help' }, duration: 4 });
+    for (let i = 0; i < 36; i++) tick();
+    assert(p.pose.speaking && !p.pose.hand && !actor.root.getObjectByName('offered-wood'), mode);
+    if (mode === 'reduced') assert(!p.pose.lean && !p.pose.turn && !p.pose.tilt && !p.pose.brow && !p.pose.expressive);
+  }
   actor.dispose();
 }
 
@@ -306,6 +380,10 @@ for (const [tier, lod, hz] of [['full', 0, 60], ['balanced', 1, 24], ['light', 2
     p.speak(gift); step(.8);
     assert.equal(actor.root.getObjectByName('offered-card')?.parent, bone('hand_' + arm));
     assert(held.distanceTo(at('hand_' + side)) < .001);
+    p.speak({ text: MARKS.card.reply, intent: 'witness', gesture: 'receive', state: { mark: 'card', collected: true }, duration: 4.6 });
+    step(2);
+    assert.equal(actor.root.getObjectByName('offered-card')?.parent, bone('hand_' + arm));
+    assert(held.distanceTo(at('hand_' + side)) < .001, 'only the free hand receives the card');
     actor.actions.setCarry(null);
   }
   actor.dispose();
