@@ -1,4 +1,16 @@
 export const CHANGELOG = [ // newest first
+  { v: 4452, ts: '2027-01-01T02:30:07.955Z', date: 'Dec 31, 2026, 8:30 PM CT', title: 'Smoother steps, complete blinks and swishing tails', kind: 'improvement',
+    items: [
+      'When walkers pause and set off again, their arms ease back into the rhythm of their stride.',
+      'Eyelids meet during a blink even when a few frames arrive late.',
+      'Mounted horses sway their tails as they walk and occasionally flick them at rest.',
+    ] },
+  { v: 4451, ts: '2027-01-01T02:30:07.955Z', date: 'Dec 31, 2026, 8:30 PM CT', title: 'Wagon ruts, worn paving and fairground walks', kind: 'improvement',
+    items: [
+      'Follow cart tracks south of Fort Dearborn and wheel cuts along South Water Street.',
+      'Look for chipped pine blocks in 1871 and the change from polished asphalt to dusty stone at 20th Street in 1904.',
+      'Scuffs break up the 1893 Midway. The 1933 walks now have a single set of rounded joints.',
+    ] },
   { v: 4450, ts: '2027-01-01T01:43:57.884Z', date: 'Dec 31, 2026, 7:43 PM CT', title: 'Finer table settings in the 1871 hotels', kind: 'polish',
     items: [
       'Stemmed serving bowls have blue rims, rounded wells and separate shadows on the linen.',
