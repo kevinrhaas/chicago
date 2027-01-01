@@ -189,7 +189,7 @@ export class TreeInstances {
   /** One stem. Its height in the spec's band, its turn and its variant are drawn
    *  from a stream seeded by where it stands, so the planter's own stream is not
    *  consumed and a re-grown species moves no other stem. */
-  add(spec, x, groundY, z, scale = 1, { yaw = null, variant = null, lodK = 1, crownW = null, pool = false, raised = false } = {}) {
+  add(spec, x, groundY, z, scale = 1, { yaw = null, variant = null, lodK = 1, crownW = null, pool = false, raised = false, soilRadius = null } = {}) {
     const rnd = mulberry32(hashString(`${Math.round(x * 100)},${Math.round(z * 100)}`));
     const key = archetypeKey(spec);
     let kind = this.kinds.get(key);
@@ -206,7 +206,9 @@ export class TreeInstances {
     // T-3223: a planter that measured a stem's spread (the front yards keep doors clear
     // by it) names its crown width, and the stem is drawn to it.
     // T-3885: a POOL stem is a slot, parked until `place` stands one of a canopy's trees in it.
-    this.stems.push({ kind, x, y: groundY, z, h, yaw: yaw ?? turn, fixedYaw: yaw != null, raised, pick, variant, lodK, crownW, pool });
+    const stem = { kind, x, y: groundY, z, h, yaw: yaw ?? turn, fixedYaw: yaw != null, raised, pick, variant, lodK, crownW, pool };
+    if (soilRadius != null && this.level !== 'light') stem.soilRadius = soilRadius;
+    this.stems.push(stem);
     return h;
   }
 
@@ -683,14 +685,14 @@ export class TreeInstances {
      * the same rule `add` uses, at once at the level its distance asks, and keeps the fire's bare.
      */
     const pool = this.stems.filter((s) => s.pool);
-    const place = (i, x, y, z, scale = 1, { yaw = null, variant = null } = {}) => {
+    const place = (i, x, y, z, scale = 1, { yaw = null, variant = null, soilRadius = null } = {}) => {
       const s = pool[i];
       if (!s) return false;
       if (s.fade) settle(s);
       const shape0 = stemOf(s.kind.spec, x, z, scale);
       const nv = s.kind.variants.length;
       const v = s.kind.variants[variant != null ? variant % nv : Math.min(nv - 1, Math.floor(shape0.pick * nv))];
-      Object.assign(s, { x, y, z, h: shape0.h, yaw: yaw ?? shape0.turn, pick: shape0.pick, v, parked: false, culled: false });
+      Object.assign(s, { x, y, z, h: shape0.h, yaw: yaw ?? shape0.turn, pick: shape0.pick, v, parked: false, culled: false, soilRadius });
       const k = s.h / v.H;
       q.setFromAxisAngle(up, s.yaw);
       pos.set(x, y - (s.kind.spec.sinkM ?? 0.2) * k, z);

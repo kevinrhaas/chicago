@@ -250,6 +250,16 @@ const BOX_REACH_M = { full: 90, balanced: 64, light: 40 };
 const BOX_STEP_M = 8;         // the eye moves this far before the boxes are dealt again
 const BOX_CELL_M = 32;
 const BOX_FILE_M = 12;        // the next tree in its file is nearer than the street across
+
+// T-4897. The 1871 boards enclose their own raised soil. The 1904
+// planter reserves TRUNK_M * scale + TRUNK_CLEAR_M clear of paving
+// (tools/plant_prairie_1904_street_trees.py). No cut for a park or yard.
+export function streetSoilRadius(year, tree, outer = false) {
+  if (year === '1871' && (outer ? !tree.yard : Number.isFinite(tree.y_m))) return 0;
+  if (year === '1904' && !outer) return .33 * (tree.scale ?? 1) + .10;
+  return null;
+}
+
 export function treeBoxGeometry() {
   const P = [], C = [];
   // Weathered boards a shade warmer than the walk's planks, and dark wet earth (sRGB, made linear).
@@ -324,6 +334,36 @@ export function createTreeBoxes(core, outer) {
   };
   const geometry = treeBoxGeometry();
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, name: 'tree-box' });
+  // Work in the frame's own coordinates, before its turn to the street.
+  // Darken the soil against the inside faces and run grain along each
+  // plank. Fade the fine marks before they shimmer at walking distance.
+  material.onBeforeCompile = shader => {
+    shader.vertexShader = 'varying vec4 boxSite;\n' + shader.vertexShader.replace('#include <begin_vertex>', `
+      #include <begin_vertex>
+      boxSite = vec4(position, normal.y);
+    `);
+    shader.fragmentShader = 'varying vec4 boxSite;\n' + shader.fragmentShader.replace('#include <color_fragment>', `
+      #include <color_fragment>
+      vec2 q = boxSite.xz;
+      float edge = max(abs(q.x), abs(q.y));
+      float pixel = max(length(dFdx(boxSite.xyz)), length(dFdy(boxSite.xyz)));
+      float fine = 1. - smoothstep(.002, .010, pixel);
+      bool top = boxSite.w > .5;
+      if (top && boxSite.y < ${BOX_RISE_M * .5}) {
+        float inset = ${BOX_HALF_M - BOX_BOARD_M} - edge;
+        float clods = sin(q.x * 73. + 2. * sin(91. * q.y)) * cos(119. * q.y + 4. * q.x);
+        float grit = sin(q.x * 357. + 4. * clods) * cos(474. * q.y - 219. * q.x);
+        diffuseColor.rgb *= (.50 + .76 * smoothstep(0., .075, inset))
+          * (1. + .31 * clods * (1. - smoothstep(.01, .03, pixel)) + .41 * grit * fine);
+      } else {
+        float run = abs(q.x) > abs(q.y) ? q.y : q.x;
+        float across = top ? edge : boxSite.y;
+        float grain = 465. * across + 2.1 * sin(run * 14. + across * 31.) + .42 * sin(run * 51.);
+        float dark = 1. - smoothstep(.0, .09, boxSite.y);
+        diffuseColor.rgb *= 1. - .34 * dark + fine * (.16 * sin(grain) + .08 * sin(1.72 * grain));
+      }
+    `);
+  };
   const cap = Math.max(...Object.values(BOX_K));
   const mesh = new THREE.InstancedMesh(geometry, material, cap);
   mesh.name = 'street-tree-boxes';
@@ -518,6 +558,7 @@ export async function createStreetTrees({
   }
   // T-3846: a named ground's trees (the Huntoon Place's grove) are drawn with the street trees.
   const trees = [...(doc.trees ?? []), ...(doc.ground_trees ?? [])];
+  const year = String(doc.scene ?? sceneId);
   out.records = trees;
   stats.trees = trees.length;
   // T-3885: the house streets beyond the core (data/street_trees/1871.json `outer_trees`).
@@ -633,7 +674,7 @@ export async function createStreetTrees({
             castFar: true, cullPerM: wantDetail === 'light' ? LIGHT_CULL_PER_M : null });
           for (const p of placed) {
             const h = grown.add(specFor(p.t, wantMode, spec, date), p.t.e, p.y, -p.t.n, p.t.scale ?? 1,
-              { yaw: (p.t.yaw_deg ?? 0) * Math.PI / 180, variant: p.variant });
+              { yaw: (p.t.yaw_deg ?? 0) * Math.PI / 180, variant: p.variant, soilRadius: streetSoilRadius(year, p.t) });
             nextPlaced.push({ ...p, h });
           }
           // T-3760: an explicitly generic proxy, with the context record's own card.
@@ -741,7 +782,7 @@ export async function createStreetTrees({
       for (const k of want) {
         if (pool.assigned.has(k) || !pool.free.length) continue;
         const r = canopy.row(k), slot = pool.free.pop();
-        forest.place(slot, r.x, r.y, r.z, r.scale, { variant: r.variant });
+        forest.place(slot, r.x, r.y, r.z, r.scale, { variant: r.variant, soilRadius: streetSoilRadius(year, r, true) });
         canopy.setPooled(k, true);
         pool.assigned.set(k, slot);
       }

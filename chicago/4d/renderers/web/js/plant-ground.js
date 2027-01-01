@@ -75,6 +75,14 @@ export function plantGround(group, groundAt, confidence, level, name) {
   geometry.setAttribute('uv',new THREE.Float32BufferAttribute(local,2));
   const material=new THREE.MeshBasicMaterial({side:THREE.DoubleSide,forceSinglePass:true,transparent:true,depthWrite:false,polygonOffset:true,
     polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+  // T-4897. Only the loam stops at a planting cut. Keep the whole patch
+  // for shade, rain and litter. One normalized byte per street vertex.
+  const limit = name==='street-trees'
+    ? new THREE.BufferAttribute(new Uint8Array(stride*LIMIT),1,true).setUsage(THREE.DynamicDrawUsage) : null;
+  if (limit) {
+    geometry.setAttribute('soilLimit',limit);
+    material.defines = { STREET_SOIL: 1 };
+  }
   material.onBeforeCompile=shader=>{
     shader.uniforms.driftRain=WET_UNIFORMS.chiWetP;
     shader.uniforms.driftClock=uGustClock;
@@ -86,9 +94,23 @@ export function plantGround(group, groundAt, confidence, level, name) {
     shader.uniforms.groundBloom=seasonUniforms.uChiBloom;
     shader.uniforms.groundSnow=seasonUniforms.uChiSnow;
     shader.uniforms.patchDry=seasonUniforms.uChiDry;
-    shader.vertexShader='uniform float driftClock,groundFall,groundBloom; uniform vec4 driftWind, driftRain; attribute vec4 petals; varying vec2 patchUv; varying vec4 petal; varying float reach;\n'+
+    shader.vertexShader=`
+      uniform float driftClock,groundFall,groundBloom;
+      uniform vec4 driftWind, driftRain;
+      attribute vec4 petals;
+      varying vec2 patchUv;
+      varying vec4 petal;
+      varying float reach;
+      #ifdef STREET_SOIL
+        attribute float soilLimit;
+        varying float soilEdge;
+      #endif
+    `+
       shader.vertexShader.replace('#include <begin_vertex>',`
         #include <begin_vertex>
+        #ifdef STREET_SOIL
+          soilEdge=soilLimit;
+        #endif
         patchUv=uv;
         petal=petals;
         reach=1.-smoothstep(8.,15.,distance(position.xz,cameraPosition.xz));
@@ -138,6 +160,9 @@ export function plantGround(group, groundAt, confidence, level, name) {
       varying vec2 patchUv;
       varying vec4 petal;
       varying float reach;
+      #ifdef STREET_SOIL
+        varying float soilEdge;
+      #endif
 
       // T-4286. Curve the margins in from the vein. Torn edges and
       // dark patches remain where the previous season's blade decayed.
@@ -238,6 +263,12 @@ export function plantGround(group, groundAt, confidence, level, name) {
           float bed=petal.b<0.?1.:0.;
           if (stock>0. || bed>0.) {
             float bare=1.-smoothstep(.22,min(.96,.48+.32*ridge+stock+.17*bed),r-.15*(pocket-.5));
+            #ifdef STREET_SOIL
+              // Zero leaves all earth to the raised box. On grass the
+              // ragged margin softens inward from the reserved radius.
+              if (soilEdge<=0.) bare=0.;
+              else if (soilEdge<.999) bare*=1.-smoothstep(soilEdge*(.57+.21*pocket),soilEdge,r);
+            #endif
             float grain=fract(rand.x*17.3+rand.y*11.9);
             float clod=(grain-.5)*(1.-smoothstep(.04,.33,length(p)));
             float seam=abs(p.y+.06*sin(p.x*21.+grain*5.)+.24*p.x);
@@ -371,6 +402,10 @@ export function plantGround(group, groundAt, confidence, level, name) {
           _confidence.setX(i,spec.conf??.5);
         }
       }
+      if (limit) {
+        const edge=s.soilRadius==null ? 255 : Math.floor(255*Math.min(1,2*s.soilRadius/width));
+        limit.array.fill(edge,count*stride,count*stride+gridSize);
+      }
       for(let i=count*stride;i<count*stride+gridSize;i++) {
         const u=width*uv.getX(i), v=width*uv.getY(i);
         const x=s.x+u*cos-v*sin, z=s.z+v*cos+u*sin;
@@ -412,6 +447,7 @@ export function plantGround(group, groundAt, confidence, level, name) {
     mesh.visible=count>0;
     geometry.setDrawRange(0,count*perPlant);
     for(const attr of [position,petals,_confidence]) attr.needsUpdate=true;
+    if (limit) limit.needsUpdate=true;
   }
   return {
     begin(){near=[];},
