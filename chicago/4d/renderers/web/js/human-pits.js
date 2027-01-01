@@ -37,8 +37,10 @@ import { shapedAsWorn, patternCut } from './human-pattern.js';
 export const POSES = 4;
 /** The pit of the arm, for an adult (scaled by the shoulders' width): cloth from `from` below
  * the shoulder joint, fully by `full`, within `reach` of it and no further than `outer` out
- * from it on the arm's outer side, is tucked in by up to `tuck`. */
-export const PIT = Object.freeze({ from: 0.02, full: 0.06, reach: 0.12, outer: 0.07, tuck: 0.05 });
+ * from it on the arm's outer side, is tucked in by up to `tuck`. The tuck is evened `even` passes
+ * along the cloth so a sharp step in it can't fold the cloth into a fin (T-4727), and the pit and
+ * `rings` rings round it take their shading normals from the posed cloth (poseNormals). */
+export const PIT = Object.freeze({ from: 0.02, full: 0.06, reach: 0.12, outer: 0.07, tuck: 0.05, even: 6, rings: 2 });
 const ADULT_SHOULDERS_M = 0.4;
 /** The tuck let go (T-3553, the owner 2026-11-29: "armpits are still a problem", a man's coat and
  * a woman's dress pinched in front of the arm with the hands behind the back): a morph target
@@ -93,6 +95,54 @@ function easeSleeveSeam(W, moved, poses, si, sw, scale, THREE) {
     p.applyMatrix4(back).sub(before);
     p.addScaledVector(normal, -Math.min(0, p.dot(normal))).add(before).toArray(W.P, 3 * g);
   }
+}
+
+/** The points of a welded mesh's largest connected piece (1) against the rest (0). */
+function largestPiece(W) {
+  const id = new Int32Array(W.G).fill(-1), size = []; let best = 0;
+  for (let g0 = 0; g0 < W.G; g0++) {
+    if (id[g0] >= 0) continue;
+    const k = size.length, stack = [g0]; id[g0] = k; let n = 0;
+    while (stack.length) { const g = stack.pop(); n++; for (const h of W.nb[g]) if (id[h] < 0) { id[h] = k; stack.push(h); } }
+    size.push(n); if (n > size[best]) best = k;
+  }
+  const out = new Uint8Array(W.G); for (let g = 0; g < W.G; g++) out[g] = id[g] === best ? 1 : 0;
+  return out;
+}
+
+/** Shading normals for the tucked pit and a couple of rings round it, taken from the cloth as it is drawn: in each pose the
+ *  posed faces' normals are summed round each point, carried back through that point's blend (the transpose of its 3x3) and
+ *  averaged over the poses. The bind-pose graph normals of the tucked cloth face up or out once it is skinned and show as a
+ *  light nick in the armhole (T-4727). */
+function poseNormals(W, region, poses, si, sw, THREE) {
+  const inR = new Uint8Array(W.G); for (const g of region) inR[g] = 1;
+  const tris = []; for (let t = 0; t < W.tris.length; t += 3) if (inR[W.tris[t]] || inR[W.tris[t + 1]] || inR[W.tris[t + 2]]) tris.push(W.tris[t], W.tris[t + 1], W.tris[t + 2]);
+  const need = new Set([...tris, ...region]), blend = new Map();
+  for (const g of need) {
+    const i = W.members[g][0][1], per = [];
+    for (const B of poses) { const M = new Float64Array(12); for (let q = 0; q < 4; q++) { const w = sw.getComponent(i, q); if (!(w > 0)) continue; const e = B[si.getComponent(i, q)]; for (let c = 0; c < 4; c++) for (let r = 0; r < 3; r++) M[c * 3 + r] += w * e[c * 4 + r]; } per.push(M); }
+    blend.set(g, per);
+  }
+  const acc = new Map([...region].map((g) => [g, [0, 0, 0]])), Q = new Map(), m3 = new THREE.Matrix3(), v = new THREE.Vector3();
+  for (let k = 0; k < poses.length; k++) {
+    for (const g of need) { const M = blend.get(g)[k], x = W.P[g * 3], y = W.P[g * 3 + 1], z = W.P[g * 3 + 2]; Q.set(g, [M[0] * x + M[3] * y + M[6] * z + M[9], M[1] * x + M[4] * y + M[7] * z + M[10], M[2] * x + M[5] * y + M[8] * z + M[11]]); }
+    const N = new Map([...region].map((g) => [g, [0, 0, 0]]));
+    for (let t = 0; t < tris.length; t += 3) {
+      const a = Q.get(tris[t]), b = Q.get(tris[t + 1]), c = Q.get(tris[t + 2]);
+      const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], wx = c[0] - a[0], wy = c[1] - a[1], wz = c[2] - a[2];
+      const n = [uy * wz - uz * wy, uz * wx - ux * wz, ux * wy - uy * wx];
+      for (let q = 0; q < 3; q++) { const o = N.get(tris[t + q]); if (o) { o[0] += n[0]; o[1] += n[1]; o[2] += n[2]; } }
+    }
+    for (const g of region) {
+      const M = blend.get(g)[k], n = N.get(g); if (!(Math.hypot(...n) > 0)) continue;
+      // a normal goes back to bind by the transpose of the blend (it went out by its inverse transpose)
+      m3.set(M[0], M[3], M[6], M[1], M[4], M[7], M[2], M[5], M[8]).transpose();
+      v.set(n[0], n[1], n[2]).normalize().applyMatrix3(m3).normalize();
+      const o = acc.get(g); o[0] += v.x; o[1] += v.y; o[2] += v.z;
+    }
+  }
+  const out = new Map(); for (const [g, o] of acc) { const l = Math.hypot(...o); if (!(l > 0)) continue; out.set(g, [o[0] / l, o[1] / l, o[2] / l]); }
+  return out;
 }
 
 /** T-3553 round 13 (HEEL): the shoe under the hem of trousers cut to a pattern (human-pattern.js,
@@ -500,6 +550,7 @@ export function* tuckPitsSteps(root, clips = [], THREE = null) {
     const W = kit.weldMeshes([mesh]), G = W.G, moved = [];
     let max = 0;
     yield;
+    const K = new Float64Array(G), MS = new Array(G), Q = new Float64Array(G * 3), SIDE = new Array(G).fill(null);
     for (let g = 0; g < G; g++) {
       if ((g & 2047) === 2047) yield;
       const i = W.members[g][0][1];
@@ -527,6 +578,15 @@ export function* tuckPitsSteps(root, clips = [], THREE = null) {
         * (1 - smooth((far - PIT.reach * scale) / (0.04 * scale)))
         * smooth((inn + PIT.outer * scale) / (PIT.outer * scale));
       if (!(k > 1e-3)) continue;
+      K[g] = k; MS[g] = M; Q[g * 3] = qx; Q[g * 3 + 1] = qy; Q[g * 3 + 2] = qz; SIDE[g] = side;
+    }
+    for (let it = 0; it < PIT.even; it++) {
+      const E = Float64Array.from(K);
+      for (let g = 0; g < G; g++) { if (!MS[g]) continue; const nb = W.nb[g]; if (!nb.length) continue; let a = 0; for (const h of nb) a += E[h]; K[g] = 0.5 * E[g] + 0.5 * a / nb.length; }
+    }
+    for (let g = 0; g < G; g++) {
+      const k = K[g], M = MS[g]; if (!M || !(k > 1e-3)) continue;
+      const n = inward[SIDE[g]], qx = Q[g * 3], qy = Q[g * 3 + 1], qz = Q[g * 3 + 2];
       const d = tuck * scale * k;
       m3.set(M[0], M[3], M[6], M[1], M[4], M[7], M[2], M[5], M[8]).invert();
       v.set(qx + n[0] * d - M[9], qy + n[1] * d - M[10], qz + n[2] * d - M[11]).applyMatrix3(m3);
@@ -534,7 +594,10 @@ export function* tuckPitsSteps(root, clips = [], THREE = null) {
       moved.push(g); max = Math.max(max, d);
     }
     if (!moved.length) continue;
+    // A coat's outer sleeve is eased too (T-4727: a sharp step at its armhole folded the pit into a nick), but only its
+    // cloth, the largest piece of the mesh: strips laid on it (its seams, human-trim.js) keep their own taper.
     if (mesh.geometry.userData.bodiceFit) easeSleeveSeam(W, moved, poses, si, sw, scale, THREE);
+    else if (sleeves.get(mesh) && layerRank(mesh) === outerSleeve) { const main = largestPiece(W); easeSleeveSeam(W, moved.filter((g) => main[g]), poses, si, sw, scale, THREE); }
     // write the moved points back, with normals from the cloth round them
     const pos = mesh.geometry.attributes.position, nrm = mesh.geometry.attributes.normal;
     const Binv = mesh.bindMatrix.clone().invert(), nBack = new THREE.Matrix3().getNormalMatrix(Binv);
@@ -544,11 +607,13 @@ export function* tuckPitsSteps(root, clips = [], THREE = null) {
     // back where it was drawn, PIT_OPEN): human-actions.js lets it go while the hands are held
     // behind the back, where the arm goes back and the tucked cloth caved in in front of it.
     const lod = +((/_lod(\d+)$/.exec(mesh.name) ?? [0, 0])[1]), open = lod <= PIT_OPEN.lods ? new Float32Array(pos.count * 3) : null;
+    const PN = PIT.rings > 0 ? (() => { let r = new Set(moved); for (let ring = 0; ring < PIT.rings; ring++) { const r2 = new Set(r); for (const g of r) for (const h of W.nb[g]) r2.add(h); r = r2; } return { region: r, n: poseNormals(W, r, poses, si, sw, THREE) }; })() : null;
+    if (PN && nrm) for (const [g, n] of PN.n) for (const [, i] of W.members[g]) { v.set(n[0], n[1], n[2]).applyMatrix3(nBack).normalize(); nrm.setXYZ(i, v.x, v.y, v.z); }
     for (const g of moved) for (const [, i] of W.members[g]) {
       if (open) { open[i * 3] = pos.getX(i); open[i * 3 + 1] = pos.getY(i); open[i * 3 + 2] = pos.getZ(i); }
       v.set(W.P[g * 3], W.P[g * 3 + 1], W.P[g * 3 + 2]).applyMatrix4(Binv); pos.setXYZ(i, clampN(v.x), clampN(v.y), clampN(v.z));
       if (open) { open[i * 3] -= pos.getX(i); open[i * 3 + 1] -= pos.getY(i); open[i * 3 + 2] -= pos.getZ(i); }
-      if (nrm) { v.set(N[g * 3], N[g * 3 + 1], N[g * 3 + 2]).applyMatrix3(nBack).normalize(); nrm.setXYZ(i, v.x, v.y, v.z); }
+      if (nrm && !PN) { v.set(N[g * 3], N[g * 3 + 1], N[g * 3 + 2]).applyMatrix3(nBack).normalize(); nrm.setXYZ(i, v.x, v.y, v.z); }
     }
     pos.needsUpdate = true; if (nrm) nrm.needsUpdate = true;
     if (open && !Object.keys(mesh.geometry.morphAttributes ?? {}).length) {

@@ -1599,6 +1599,37 @@ export const RUFFLE = Object.freeze({ piece: /apron_strap_frills(_lod\d+)?$/, st
  * width there), not over half of the narrower strip: a steeper ease folded the strip along itself
  * on a raised arm (59 new creases at the near level against the bound of 40; 25 with the ease kept).
  * The weights are as round 11 left them (round 12's outer-edge weights folded it on a reach). */
+/** Lay an apron strap onto the bodice where it passes over the shoulder (T-4728). The strap is cut as a flat band and stands
+ *  9-10 mm proud of a sloping shoulder once the layers are settled, so its outer edge and the frill that follows it show as a
+ *  corner past the shoulder from the front. Each point is drawn in along the bodice's normal to `gap` off it, weighted by how
+ *  much the bodice faces up there (`flat`, evened `even` passes along the strap so the chest part is left as it was). Only
+ *  ever moves a point inward. Every apron strap with frills goes through it, before its frill is built. */
+export const STRAP_LAY = Object.freeze({ gap: [0.004, 0.0045, 0.007, 0.009], flat: [0.15, 0.6], even: 12 });
+function layStrap(strap, under, lod) {
+  const C = STRAP_LAY, S = surfaceOf(under), W = weldMeshes([strap]), G = W.G, gap = C.gap[Math.min(lod, 3)];
+  const up = new Float64Array(G), off = new Float64Array(G), nrm = new Float64Array(G * 3);
+  for (let g = 0; g < G; g++) {
+    const p = [W.P[g * 3], W.P[g * 3 + 1], W.P[g * 3 + 2]], at = S.at(p); if (!at) { off[g] = NaN; continue; }
+    const n = at.n, h = S.hit([p[0] + n[0] * 0.04, p[1] + n[1] * 0.04, p[2] + n[2] * 0.04], [-n[0], -n[1], -n[2]], 0.08);
+    if (!h) { off[g] = NaN; continue; }
+    off[g] = (p[0] - h[0]) * n[0] + (p[1] - h[1]) * n[1] + (p[2] - h[2]) * n[2];
+    nrm[g * 3] = n[0]; nrm[g * 3 + 1] = n[1]; nrm[g * 3 + 2] = n[2];
+    up[g] = smooth01(Math.max(0, n[1] - C.flat[0]) / (C.flat[1] - C.flat[0]));
+  }
+  // the measure of the cloth facing up evened over the strap, so the strap comes down without a step
+  for (let it = 0; it < C.even; it++) { const E = Float64Array.from(up); for (let g = 0; g < G; g++) { const nb = W.nb[g]; if (!nb.length) continue; let a = 0; for (const h of nb) a += E[h]; up[g] = 0.5 * E[g] + 0.5 * a / nb.length; } }
+  let n = 0, most = 0;
+  for (let g = 0; g < G; g++) {
+    if (!Number.isFinite(off[g]) || !(off[g] > gap)) continue;
+    const d = up[g] * (off[g] - gap); if (!(d > 1e-5)) continue;
+    for (let k = 0; k < 3; k++) W.P[g * 3 + k] -= nrm[g * 3 + k] * d;
+    n++; most = Math.max(most, d);
+  }
+  if (!n) return null;
+  writeBack(W, graphNormals(W.P, W.tris, G));
+  return { points: n, most: +most.toFixed(4) };
+}
+
 /** Even a gathered strip's skin weights along it (points base.., K + 1 columns of `cols` rows,
  * columns `step` metres apart): Gaussian over `sigma` metres within each row, the top four kept. */
 function evenWeights(SI, SW, base, K, cols, step, sigma) { evenGrid(SI, SW, base, K, cols, cols, 1, step, sigma); }
@@ -2202,6 +2233,7 @@ export function* refineTrimsSteps(root) {
     yield;
     const r = buildSeams(coat, body); if (r) (report.seamed ??= []).push({ mesh: coat.name, ...r });
   }
+  for (const r of ruffles) { yield; const k = layStrap(r.strap, r.under, r.lod); if (k) (report.strapLaid ??= []).push({ mesh: r.strap.name, ...k }); }
   for (const r of ruffles) { yield; const k = buildRuffles(r.frills, r.strap, r.under, r.lod, r.yc, r.cleared); if (k) (report.ruffled ??= []).push({ mesh: r.frills.name, ...k }); }
   // Pressed pieces bound to the coat under them, every level.
   for (const pr of PRESSED) for (const piece of skinned.filter((m) => pr.piece.test(m.name) && !tailor.some((t) => t.lapels === m))) {
