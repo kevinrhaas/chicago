@@ -40,6 +40,9 @@ const { routeFor } = await import('../renderers/web/js/transport-loop.js');
 const { footprintOfPose } = await import('../renderers/web/js/team-drive.js');
 const { footprintWorld } = await import('./lay_driven_wagons_1835.mjs');
 const { drawnCounts } = await import('./rider_drawn.mjs');
+const { Heightfield } = await import('../renderers/web/js/terrain.js');
+const { createStreetGrid } = await import('../renderers/web/js/street-grid.js');
+const { figureGroundHeight } = await import('../renderers/web/js/deck-surface.js');
 hooks.deregister();
 
 let checks = 0;
@@ -625,5 +628,59 @@ ok(held({ index: 0, others: [other(p0.e + 6, [-1, 0], 1, 1.4)] }) === null && he
   ok(!overlapsPrint(fop({ e: p0.e, n: 0, yaw: -east }, [-1.95, -1.86, 1.95, 5.1], .6), me), 'the widest team, with its margin, misses a rider pulled aside');
   const shifted = riding.shiftPrint(me, 2, -1);
   ok(Math.abs(shifted.w - me.w - 2) < 1e-9 && Math.abs(shifted.s - me.s + 1) < 1e-9 && shifted.corners[0][0] === me.corners[0][0] + 2, 'a print moves whole');
+}
+// T-4847: the sidewalk floor misses the cut carriageway. Exercise the actual float
+// triangles and the lowest skinned hoof through a whole walk at both 1904 starts.
+{
+  const epoch = JSON.parse(read('data/scenes/1904.json')).terrain_epoch;
+  const field = new Heightfield(), path = 'data/terrain/epochs/' + epoch + '/heightfield.';
+  const bin = read(path + 'bin');
+  field.adopt(JSON.parse(read(path + 'json')), bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.length));
+  const terrain = { surfaceHeight: (e, n) => field.sample(e, n), isWater: () => false };
+  const saved = globalThis.fetch, problems = [];
+  let streets;
+  try {
+    globalThis.fetch = async url => new Response(fs.readFileSync(url));
+    streets = await createStreetGrid({ sceneId: '1904', dataBase: new URL('data/', here), terrain, problems });
+  } finally { globalThis.fetch = saved; }
+  assert.deepEqual(problems, []);
+  const floor = (e, n) => figureGroundHeight(terrain, [], e, n, 0, streets.pedestrianHeight(e, n));
+  const ground = riding.saddleGround('1904', streets, floor);
+  ok(riding.saddleGround('1871', streets, floor) === floor, 'other scenes retain their footing');
+  const mixed = riding.saddleGround(1904, { carriagewayHeight: e => e > 0 ? 0 : null }, () => 3);
+  ok(mixed(0, 1) === 3 && mixed(1, 1) === 0, 'off road retain the figure floor, a zero road elevation is valid');
+
+  const root = clone(near.scene), hoof = [], v = new THREE.Vector3();
+  root.traverse(m => {
+    if (!m.isSkinnedMesh) return;
+    const { skinIndex, skinWeight } = m.geometry.attributes;
+    for (let i = 0; i < skinIndex.count; i++) for (let c = 0; c < 4; c++) {
+      if (skinWeight.getComponent(i, c) > 0 && m.skeleton.bones[skinIndex.getComponent(i, c)].name.endsWith('_hoof')) {
+        hoof.push([m, i]); break;
+      }
+    }
+  });
+  ok(hoof.length > 0, 'hoof vertices found on the ridden horse');
+  const rows = config.riders.filter(r => r.scene === '1904');
+  ok(rows.length >= 2, 'both 1904 rides exercised');
+  for (const row of rows) {
+    const route = routeFor(row.route), gait = createHorseGait(root, { walk, walkCycle_m: spec.stride_m });
+    for (let k = 0; k < 32; k++) {
+      const p = route.at(row.initial_distance_m + k * spec.stride_m / 32);
+      p.bearing = Math.atan2(p.forwardE, p.forwardN) * 180 / Math.PI;
+      gait.advance(k ? spec.stride_m / 32 : 0, row.speed_m_s);
+      riding.placeSaddleHorse(root, p, R.footprint_m, ground);
+      let gap = Infinity;
+      for (const [m, i] of hoof) {
+        m.getVertexPosition(i, v).applyMatrix4(m.matrixWorld);
+        const road = streets.carriagewayHeight(v.x, -v.z);
+        assert(Number.isFinite(road), row.id + ' starts on a carriageway');
+        gap = Math.min(gap, v.y - road);
+      }
+      ok(Math.abs(gap) < .005, `${row.id} frame ${k}: lowest hoof ${gap} m from the drawn road`);
+    }
+    gait.dispose();
+  }
+  streets.dispose();
 }
 console.log(`riding (T-3560): data, tack on the coat, rider seated without clipping, reins, holds, stands, getting down, the town's riders and stabled horses: ${checks} checks PASS`);
