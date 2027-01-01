@@ -11569,6 +11569,7 @@ step "The Windows release check handles slow starts and only stops its own Chrom
 step "The 1812 private's crossbelts lie on his coat (median 4.5 mm), smooth over the shoulder, and end in tongues, not square cuts, at the waist and back (T-4729)" \
   node tools/test_human_h22_belts.mjs
 
+
 # T-4739 (People H26 follow-up, round 14): the 1904 ridden horse floated above the road, and the
 # 1812 and 1835 ones stood a hoof up or in. The saddle horse now stands on its own drawn hoof soles
 # (riding.js placeSaddleHorse): the planted hooves meet the ground under each, and a lifted one never
