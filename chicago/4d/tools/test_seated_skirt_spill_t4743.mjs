@@ -79,6 +79,12 @@ export const UNDER_M = 0.15;
 // after: 11, 18 mm; teen_girl_1904 17 mm, under her thighs, in dev too).
 export const IN_M = 0.01, IN_DEEP_MM = 25;
 const SECONDS = 1.5, HZ = 30;
+// The shelf (round 14's review, six-roles-seated-back: Mary Reynolds's skirt stood out in a flat shelf past
+// the seat's sides at its top). The skirt within SHELF_BAND_M under the seat's top stands no more than
+// SHELF_MM further past its sides than it does SHELF_LOW_M under the top (the run that the review saw: 20 to
+// 36 mm at every body's finest level; dev 0). The farthest level's few rows put one at the seat's top, 3 cm out
+// over its side (32 mm), where the nearer levels have none: SHELF_FAR_MM there, drawn a few pixels high.
+export const SHELF_BAND_M = 0.05, SHELF_LOW_M = 0.2, SHELF_MM = 15, SHELF_FAR_MM = 35;
 
 const loader = await gltfLoader();
 const folder = new URL('assets/humans/web/', root);
@@ -189,6 +195,19 @@ async function measure(actor, label, seated) {
     if (inside > IN_M) { out.in++; out.deep = Math.max(out.deep, inside); }
   }
   out.deep = Math.round(out.deep * 1000);
+  // The shelf: how far past the seat's sides the skirt stands within SHELF_BAND_M under the seat's top,
+  // beyond how far it stands past them lower down (SHELF_LOW_M under the top): cloth lying out past the
+  // edge in the air before it falls, not a full skirt's own flare.
+  if (seated) {
+    let top = 0, low = 0;
+    for (const m of meshes.filter(isSkirt)) for (const p of posed.get(m)) {
+      const d = p.clone().sub(B.c), u = Math.abs(d.dot(B.fwd)), over = Math.abs(d.dot(B.side)) - B.hz, below = B.c.y + B.hy - p.y;
+      if (u > B.hx + 0.02) continue;
+      if (below > -0.02 && below < SHELF_BAND_M) top = Math.max(top, over);
+      else if (Math.abs(below - SHELF_LOW_M) < 0.03) low = Math.max(low, over);
+    }
+    out.shelf = Math.max(0, Math.round((top - Math.max(0, low)) * 1000));
+  }
   out.worst = Math.max(...Object.values(out.box));
   return out;
 }
@@ -201,7 +220,9 @@ for (const [asset, lods] of BODIES) {
     const s = await measure(sat, `${asset}${lod}-seated`, true);
     sat.dispose();
     rows.push({ asset, lod, seated: s });
-    if (REPORT) console.log(`${asset} lod${lod}: the box seen beside her seated ${JSON.stringify(s.box)} cm2; skirt points in the box ${s.in} (deepest ${s.deep} mm)`);
+    if (REPORT) console.log(`${asset} lod${lod}: the box seen beside her seated ${JSON.stringify(s.box)} cm2; skirt points in the box ${s.in} (deepest ${s.deep} mm); shelf past the seat's sides ${s.shelf} mm`);
+    const shelfMax = lod >= 3 ? SHELF_FAR_MM : SHELF_MM;
+    if (s.shelf > shelfMax) fails.push(`${asset} lod${lod}: seated, the skirt stands ${s.shelf} mm further past the seat's sides at its top than lower down (at most ${shelfMax})`);
     if (s.worst > BOX_CM2) fails.push(`${asset} lod${lod}: seated, ${s.worst} cm2 of the seat shows beside her skirt (at most ${BOX_CM2}): ${JSON.stringify(s.box)}`);
     if (s.deep > IN_DEEP_MM) fails.push(`${asset} lod${lod}: seated, the skirt goes ${s.deep} mm into the seat (at most ${IN_DEEP_MM}; ${s.in} points past ${IN_M * 1000} mm)`);
   }

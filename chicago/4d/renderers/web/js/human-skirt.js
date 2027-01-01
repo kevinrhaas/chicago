@@ -1127,8 +1127,9 @@ function seatWeights(b, o, plan) {
         };
         // T-4743 round 14: cloth lying out along the seat (plan.spill) goes over to the fall the same length
         // under the fold for every panel (plan.Lg; each lay stretched to its own edge), so both panels a point
-        // is shared by put it on the seat, or both hang it from the seat's edge.
-        const d = fall(plan.spill ? plan.Lg : Lv), d0 = d, d1 = d;
+        // is shared by put it on the seat, or both hang it from the seat's edge; and the seat's share ends by
+        // Lg (the band before it), as a lay stretched past that stood out past its edge (a corner's 4 cm).
+        const d = fall(plan.spill ? plan.Lg - band / 2 : Lv), d0 = d, d1 = d;
         pelvisPart(g * (1 - a));
         ids.push(nb + 2 * N_PANELS + k0, nb + 2 * N_PANELS + k1, nb + 3 * N_PANELS + k0, nb + 3 * N_PANELS + k1);
         ws.push(g * a * (1 - d0) * (1 - s), g * a * (1 - d1) * s, g * a * d0 * (1 - s), g * a * d1 * s);
