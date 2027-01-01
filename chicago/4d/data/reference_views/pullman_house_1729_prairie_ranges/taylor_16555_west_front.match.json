@@ -102,7 +102,7 @@
   "flora_renderer_sources": [
     {
       "file": "tools/photo_match.mjs",
-      "sha256": "75e452b467c22fc5d00cd4b512706c364c942d181869e504f7218ea25167a79c"
+      "sha256": "7a3ccb538d777126645c6798404fe0927b8518db5a6e72740f8c3149fbb5b6f2"
     },
     {
       "file": "tools/photo_match_flora.mjs",
@@ -110,38 +110,38 @@
     },
     {
       "file": "renderers/web/js/front-yards.js",
-      "sha256": "bc9be3cbda4e5cd16048123b52be34afd584d7cdcd0f7be8272e4ab8d4a75e73"
+      "sha256": "fa6aaecc1681793997bd84b17ef7a65cacbfe3de9e411e8715aa553c6b72b280"
     },
     {
       "file": "renderers/web/js/street-trees.js",
-      "sha256": "e13960a901aaf438b2205e430d916a34b8847f75dd8b0353b82af70f08dc36ac"
+      "sha256": "9371d03fd9050751176a6ba3bb188c715694a35a88dff17944342b02cf8a0057"
     },
     {
       "file": "renderers/web/js/tree-instances.js",
-      "sha256": "c006f78294d5646d746ff71e07a6f2d069515f9d0612253e77530fed59f36865"
+      "sha256": "6ef0ec342d1454d9e8468656bdbac336264b3c98fce05d873c0ec4e9967960b9"
     },
     {
       "file": "renderers/web/js/tree-model.js",
-      "sha256": "2a39b2890c9a084f183a7f9ce2584c136a754f9a5b8c44649ce00c6ca423bde2"
+      "sha256": "175c35875648d169d9dab1bd358a3f2f2b908f0d0e29bc060cfacce7af576a50"
     },
     {
       "file": "renderers/web/js/tree-surface.js",
-      "sha256": "d85359f55f6424e6e657e9869f844b9e02c752dd3b6e519a36d17a20df172dbe"
+      "sha256": "adddcf4d30a888f559517fbf81de86f3fcb7c77cee3b619ae5a3c0ad8dbd20b3"
     },
     {
       "file": "renderers/web/js/season.js",
-      "sha256": "095bdfed61eeaed8698677507ede5bfff6995b28173bbe202df4842fd333b138"
+      "sha256": "993f25721be8feb8340618c0ae75701102cd0d195874e4927dd8aeb1fd9c20b6"
     },
     {
       "file": "renderers/web/js/trees.js",
-      "sha256": "63934989ebb2af96ed03ac2452a7acac3761f89818228325097c9629c581d4d4"
+      "sha256": "a01cc54336f5cb5ae7d4ed432b421926f66a8a05ba9c0b3f463f511f22d947a3"
     },
     {
       "file": "renderers/web/js/street-furniture.js",
-      "sha256": "e321705ed6609cba33382fcc302bdca193037e17ee622bebe36e70c8d950af65"
+      "sha256": "774c6f4439706ba4738f3fe9e353e3e12ec532580404dd61c2541140a68f30cf"
     }
   ],
-  "flora_sha256": "4fb866c2fc039a90ca6fb4fcfb3525d74c5706e5c237227ddb145165652f4af0",
+  "flora_sha256": "f53461bcfa1ea4bf2598b4c51ebc1e8f8de1dccd1e7156ea46231d2b2ec1242a",
   "side_by_side": "docs/RESEARCH/photo-match/pullman_house_1729_prairie_ranges/taylor_16555_west_front-side-by-side.jpg",
   "verdict": "matches",
   "differences": [

@@ -55226,3 +55226,12 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **How to resolve:** Compare dated close photographs or construction drawings of the fences, rear steps and footbridge with the joints and finishes shown here.
 **Ticket:** T-4868, T-4869, T-4870.
 **Recorded:** 2027-01-01.
+
+### L-1893-prairie-estates-4883 — Behind the houses at Prairie Avenue and Eighteenth Street
+
+**Decision:** Place four railway-side stables, the earlier Dexter frame house, the Pullman palm house and stable, and the conservatory and lodge across Eighteenth in July 1893. Borrow twelve existing exteriors from 1904.
+**Evidence:** Robinson’s 1886 plate 10 and Greeley and Carlson’s 1891–92 section 16 show the rear buildings. Rand McNally’s 1893 guide, p. 234, dates the palm house to 1892 and separately describes the conservatory in the private park. Two Inland Architect plates published in 1894 show the two groups. See [the estate review](RESEARCH/worlds-fairs/1893/PRAIRIE-ESTATES.md).
+**What is reconstructed:** The detailed forms, precise July state, and date of the lodge and linking ranges remain uncertain. The plans use Sanborn sheets 20 and 28 of 1911. Small shifts at two seams keep the models clear of adjoining buildings.
+**How to resolve:** Compare dated building permits and pre-July photographs with the two Inland Architect views, especially the length of the glazed range and the stables’ rooflines.
+**Ticket:** T-4883.
+**Recorded:** 2027-01-01.
