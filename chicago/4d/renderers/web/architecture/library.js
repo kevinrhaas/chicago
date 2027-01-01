@@ -101,3 +101,13 @@ export function matches(rows, section, params, saved) {
     return words.every(w => r.search.includes(w));
   });
 }
+
+// T-4579 replaced the drawn Windsor. Keep bookmarks and local review lists usable
+// without duplicating the museum chair in the catalog.
+export function currentPath(path) {
+  return path === 'piece/chair_windsor_gchair_d1835' ? 'piece/chair_windsor_gchair_aic78379' : path;
+}
+
+export function savedPaths(paths, byPath) {
+  return new Set(paths.map(currentPath).filter(path => byPath.has(path)));
+}

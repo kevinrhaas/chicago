@@ -14,6 +14,13 @@ Local Chromium on a Mac completed the 1835 exchange and accepted the job at 1280
 
 Verification still needed includes physical phones, the production media origin, language and cultural review, sustained crowd performance and every individual transition between work and conversation. The dialogue is scripted. Typed questions use local rules and the game records. See L-people-encounters for the reconstruction limits.
 
+## Smoke at the rim and wheel travel on bends (T-4913, T-4914)
+
+- On Light the 1871 mill smoke now forms at the mouth of the chimney before it drifts. In a test of two stacks from three directions, 260 of 441 original views had more than two pixels of sky between the rim and smoke. None did after the change. The billboards occupy 3.46% more total area in a ten-stack Light study, with the same draw and instance counts. Upper puffs can still separate. Balanced and Full are unchanged. Smoke shape and timing remain estimates under L-1871-landmarks-4629.
+- Wheels now follow the straight and curved parts of a single step separately. At the first bend in the 1904 brougham route, a 50 ms step crossed 3 cm of straight road and 3.5 cm of curve. The right front wheel's road travel error dropped from 1.36 mm to below 0.001 mm. In 156,600 ordinary steps on 29 routes, 150 steps changed wheel rotation. Vehicle position, timing and steering stayed identical. Routes without known segments keep their previous calculation.
+
+The comparisons isolate each motion. Device performance and whole-scene appearance remain unverified. [Visual comparisons and test details](https://github.com/kevinrhaas/chicago-evidence/tree/8bcfc91548f1976321bdbc54bce9040f0fedcbd0/evidence/chimneys-and-corners-4913-2027-01-01).
+
 ## Overheard voices (T-4805, T-4806)
 
 Six fictional voices are attached to outdoor free-roam starts, one per year. In local Chromium, all six recordings produced a signal through Effects at 1280 and 390 px. The largest decoded clip used 737,280 bytes. The phone check uses emulation. Physical handset listening and full-scene timing remain unverified.

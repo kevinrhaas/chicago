@@ -32,8 +32,8 @@ import { FINISH, RESPONSE, MIRROR_RGB, MIRROR_HAZE } from './finish.mjs';
 export { FINISH, RESPONSE };
 
 /** The program key of the patched materials: one program a class, whichever building. */
-export const LIT_KEY = 't4191-probe-grid-9';
-const SUN_KEY = 't4191-probe-grid-sun-9';
+export const LIT_KEY = 't4191-probe-grid-10';
+const SUN_KEY = 't4191-probe-grid-sun-10';
 /**
  * A4: the highlight's source is not a point: a window or a row of gas flames in their shades fills
  * a good part of the room, and the kit's turned pieces have six or eight sides, so the lobe is never
@@ -282,9 +282,12 @@ const MAPS = /* glsl */ `
 				ipTint = mix( vec3( 0.98, 0.99, 1.0 ), ipTint, 0.08 );
 				// The turned bowl straightens toward the lip. Give its nearly
 				// vertical edge and the stem a fine reflection of the room.
-				float lip = 1.0 - smoothstep( 0.08, 0.13, abs( ipN.y ) );
+				// The thicker rolled rim attenuates the linen below it.
+				// Keep the reflected streak narrower than that dark edge.
+				float lip = 1.0 - smoothstep( 0.04, 0.105, abs( ipN.y ) );
+				ipTint *= 1.0 - 0.62 * lip;
 				float edge = 1.0 - smoothstep( 0.04, 0.30, ipNV );
-				totalEmissiveRadiance += ( 0.65 * lip + 0.42 * edge ) * min( radiance, cloth * 2.0 );
+				totalEmissiveRadiance += ( 0.78 * lip * lip + 0.42 * edge ) * min( radiance, cloth * 2.0 );
 			}
 			#endif
 			totalEmissiveRadiance += ipThrough * ( 1.0 - ipFres ) * ipTint * ipBehind;
