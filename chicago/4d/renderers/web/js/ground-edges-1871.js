@@ -78,6 +78,25 @@ const quad = (S, A, B, C, D, c, lay) => {
   }
 };
 const soup = () => ({ pos: [], col: [], lay: [] });
+// T-4892: loose sand trails up the unpaved end of Erie Street. Leave less in the
+// travelled middle than at the two kerbs. The same world-space noise as the worn
+// paths breaks up this taper (landmarks.js groundMaterial). L-1871-erie-sand-4892.
+function driftOnErie(S, w, over, wet, colour, layer) {
+  const [end, back] = w.a[0] > w.b[0] ? [w.a, w.b] : [w.b, w.a];
+  const L = Math.hypot(back[0] - end[0], back[1] - end[1]);
+  const ue = (back[0] - end[0]) / L, un = (back[1] - end[1]) / L;
+  const sections = [-1, -0.6, 0, 0.6, 1].map((side) => {
+    const offset = side * w.width_m / 2;
+    const at = (d, alpha) => [end[0] + ue * d - un * offset, end[1] + un * d + ue * offset, w.y + 0.003, alpha];
+    // Carry full cover across the join, with a short fade back into the beach.
+    return [at(-0.6, 0), at(0, 1), at(Math.min(L, 1.4 + 2 * side * side), 0)];
+  });
+  if (sections.some(row => row.some(([e, n]) => wet(e, n) || over(e, n)?.kind !== 'sand'))) return;
+  for (let i = 1; i < sections.length; i++) {
+    const a = sections[i - 1], b = sections[i];
+    for (let j = 0; j < 2; j++) quad(S, a[j], a[j + 1], b[j + 1], b[j], colour, layer);
+  }
+}
 /** The earth on the planks of one step of a walk's side: its edge from p to q, the lot out along (oe, on). */
 const treadStep = (S, p, q, oe, on, top, c, lay) => {
   const at = ([e, n], d, al) => [e + oe * d, n + on * d, top + 0.003, al];
@@ -128,12 +147,12 @@ function raisedTread(laid, level, seg) {
  * @param {function} o.layer   (kind) => its photographed surface (landmarks.js groundPhotoLayer)
  * @param {Array} [o.walks]    the city's walk_surfaces
  * @param {string} [o.detail]
- * @returns {{ground: object, tread: object, treadOn: function|null}} two triangle soups of {pos, col, lay}:
- *   the strips on the ground, and the earth on the planks; and `treadOn(floors)`, the same earth on
+ * @returns {{ground: object, tread: object, sand: object, treadOn: function|null}} triangle soups of {pos, col, lay}:
+ *   the strips on the ground, earth on the planks and sand on the road; and `treadOn(floors)`, the same earth on
  *   the walks' raised stretches (street-surfaces-1871.js gradeSteps), which are laid later
  */
 export function groundEdges(doc, { y, wet, colour, layer, walks = null, detail = 'full' }) {
-  const ground = soup(), tread = soup(); let treadOn = null;
+  const ground = soup(), tread = soup(), sand = soup(); let treadOn = null;
   const kinds = doc.ground_kinds ?? {};
   const seg = SEG_M[detail] ?? SEG_M.full;
   const polys = [];
@@ -198,13 +217,18 @@ export function groundEdges(doc, { y, wet, colour, layer, walks = null, detail =
     // only walks near a working ground: most of the city's are nowhere near one
     const reach = lots.reduce((B, { box }) => [Math.min(B[0], box[0]), Math.min(B[1], box[1]), Math.max(B[2], box[2]), Math.max(B[3], box[3])], [Infinity, Infinity, -Infinity, -Infinity]);
     const near = [];
+    let erie = null;
     for (const w of walks) {
       if (!w?.a || !w?.b || !(w.width_m > 0)) continue;
       const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]); if (!(L > 0.05)) continue;
+      // The easternmost segment, independent of how the grid divides or numbers its runs.
+      if (w.kind === 'road' && w.id?.startsWith('erie_street_') && Number.isFinite(w.y)
+        && (!erie || Math.max(w.a[0], w.b[0]) > Math.max(erie.a[0], erie.b[0]))) erie = w;
       const r = w.width_m / 2;
       const box = [Math.min(w.a[0], w.b[0]) - r, Math.min(w.a[1], w.b[1]) - r, Math.max(w.a[0], w.b[0]) + r, Math.max(w.a[1], w.b[1]) + r];
       if (box[2] > reach[0] - 2 && box[0] < reach[2] + 2 && box[3] > reach[1] - 2 && box[1] < reach[3] + 2) near.push({ w, L, box });
     }
+    if (erie && kinds.sand) driftOnErie(sand, erie, over, wet, rgb('sand'), layer('sand'));
     const pavedAt = binned(near.filter(({ L }) => L < 2000));
     const paved = (e, n) => pavedAt(e, n).some(({ w, L }) => {
       const de = (w.b[0] - w.a[0]) / L, dn = (w.b[1] - w.a[1]) / L; const t = (e - w.a[0]) * de + (n - w.a[1]) * dn;
@@ -236,5 +260,5 @@ export function groundEdges(doc, { y, wet, colour, layer, walks = null, detail =
     for (const { w, L } of near) if (w.kind === 'walk' && Number.isFinite(w.y) && L >= 0.5) earthAt(w, L, ground, planks);
     if (planks) treadOn = raisedTread(laid, near.find(({ w }) => w.kind === 'walk')?.w.y ?? Infinity, seg);
   }
-  return { ground, tread, treadOn };
+  return { ground, tread, sand, treadOn };
 }
