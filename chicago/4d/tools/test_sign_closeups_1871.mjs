@@ -186,4 +186,30 @@ assert.match(faded.customProgramCacheKey(), /closeupFade/, 'a program of its own
 cu.dispose();
 assert.deepEqual([...g.attributes.uv.array].map(v => +v.toFixed(3)), atlasUv, 'dispose leaves the atlas copies as they were');
 assert.equal(mesh.children.length, 0, 'and takes its overlays away');
+// T-4933: three wide signs fill the phone pool. A fourth, nearer board
+// enters while all three remain in reach. Hold the camera still through eviction.
+const boards = [6.5, 6, 5.7, 5.2].map((z, i) => {
+  const geo = g.clone().center().scale(4, 2, 1).translate(0, [1.85, 0.65, -0.5, -1.6][i], -z);
+  geo.computeBoundingSphere();
+  const board = new THREE.Mesh(geo, mesh.material);
+  board.userData.signRanges = [{ v0: 0, v1: 3, sign: { ...sign, wM: 8, hM: 1, texW: 512, texH: 64 } }];
+  return board;
+});
+const phone = createSignCloseups({ detail: 'light', sources: () => boards,
+  makeMaterial: map => new THREE.MeshStandardMaterial({ map, alphaTest: 0.5 }) });
+const tick = () => { phone.update(cam); phone.uploader.onBeforeRender(renderer); };
+const sharp = board => board.children[0]?.geometry.attributes.closeupFade?.array[0] ?? 0;
+cam.position.set(0, 0, 0); cam.lookAt(0, 0, -1);
+boards[3].visible = false;
+for (let i = 0; i < 8; i++) tick();
+assert.deepEqual(boards.map(sharp), [1, 1, 1, 0]);
+boards[3].visible = true;
+for (let i = 0; i < 12; i++) {
+  const previous = sharp(boards[0]);
+  tick();
+  assert.ok(sharp(boards[0]) <= previous, 'the evicted board never flashes back to sharp');
+}
+assert.deepEqual(boards.map(sharp), [0, 1, 1, 1], 'the nearest sign gets the freed slot');
+assert.equal(phone.census.painted, 4, 'each sign painted only once');
+phone.dispose();
 console.log('PASS 1871 sign close-ups: lettered sharp near the eye and dissolved in over the atlas copy, hidden then given back, burnt and hidden boards let go');

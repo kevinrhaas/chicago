@@ -1055,6 +1055,9 @@ export async function createStreetFurniture({
   /** What the fire has done to an item: 0 untouched, 1 burning, 2 burnt through. */
   const fireStage = (p) => { const a = fireAge(p); return a === null || a < 0 ? 0 : a < FIRE_GONE_MIN ? 1 : 2; };
 
+  // T-4930: each name band is painted on the glass and breaks with it.
+  const brokenPane = (p) => fireStage(p) > 0 && fireAge(p) > FIRE_CHAR_MIN;
+
   /* ---- one InstancedMesh per part per level ----------------------------- */
   const meshes = [];
   for (const part of parts) {
@@ -1302,7 +1305,7 @@ export async function createStreetFurniture({
         const gone = goneAt(p);
         if (part.burnt) { if (!gone || !p.stump) continue; }
         else if (gone && (part.name.startsWith('pole-') || (part.dress && FIRE_WOOD_DRESS.has(p.it.kind)))) continue;
-        if (part.name === 'lamp-glass' && fireStage(p) > 0 && fireAge(p) > FIRE_CHAR_MIN) continue;
+        if (part.name === 'lamp-glass' && brokenPane(p)) continue;
         const d = Math.hypot(p.x - eye.x, p.z - eye.z);
         const farM = part.far ? Math.min(ring.far, part.far[tier] ?? ring.far) : ring.far;
         const nearM = part.nearM ? part.nearM[tier] ?? ring.near : ring.near;
@@ -1342,6 +1345,7 @@ export async function createStreetFurniture({
       for (const p of signed) {
         if (Math.abs(p.x - eye.x) > nearM || Math.abs(p.z - eye.z) > nearM) continue;
         if (Math.hypot(p.x - eye.x, p.z - eye.z) > nearM) continue;
+        if (brokenPane(p)) continue;
         const [a, b] = signMesh.userData.cells.get(p.it.id);
         pos.set(p.x, p.y + (p.it.footing ? footH : 0), p.z);
         signMesh.setMatrixAt(k, m4.compose(pos, p.q, one));
