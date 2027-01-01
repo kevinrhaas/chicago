@@ -202,10 +202,9 @@ export const SEAT_REACH = Object.freeze({ bench: 0.28, bench_feet: 0.28, sit: In
 // back as before, the sides out to the side), and falls at whichever edge it meets first, the back
 // (reach) or the side. A seat named only by its posture (`bench`, `bench_feet`: the town's benches and
 // bleachers, long, with no edge beside the sitter) keeps the round 10 drape, which lies back along the
-// seat and falls only past its back. Not done (round 14's picture runs): starting the seat cloth at her
-// sides further forward than LAP.z (so the side fall begins level with the front of the hips, where the
-// box's side face still shows in front of it) pulled the cloth off the outside of the thigh by the hip,
-// skin showing in six-roles-seated-frances-side-close, at 0.14 m and at 0.07 m.
+// seat and falls only past its back. Round 14's picture runs: starting the seat cloth at her sides further
+// forward than LAP.z at every height pulled the cloth off the outside of the thigh by the hip, skin
+// showing in six-roles-seated-frances-side-close; SEAT_SPILL.fwd moves only what hangs lower than the fall.
 // The fall at a side edge hangs this far out past it (as SEAT_REACH stands 1 cm past the box's back).
 export const SEAT_SIDE_CLEAR_M = 0.01;
 // T-4743 round 14 (the review of run 53147207411): the drape above still left the box's side face bare in

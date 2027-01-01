@@ -11562,9 +11562,10 @@ step "The Windows release check handles slow starts and only stops its own Chrom
 # seat's side or back (human-skirt.js seatPlan). On the real exports of ten women in long skirts
 # dressed by dress()'s own passes (Frances at every level), `bench_feet` on the box held on the CPU:
 # the box no more than BOX_CM2 beside the skirt from the front, above, the sides and behind, and no
-# skirt deeper than IN_DEEP_MM into the seat. Node only, not a visual review. Added at the end to keep
-# earlier steps in their --part k/N slots.
-step "Seated in a long skirt, the skirt drapes over the seat's sides and back and the seat does not show beside it (T-4743)" \
+# skirt deeper than IN_DEEP_MM into the seat; round 14 (the review of run 53147207411): and no shelf, the
+# skirt standing no more than SHELF_MM further past the seat's sides at its top than lower down. Node
+# only, not a visual review. Added at the end to keep earlier steps in their --part k/N slots.
+step "Seated in a long skirt, the skirt drapes over the seat's sides and back, with no shelf past them, and the seat does not show beside it (T-4743)" \
   node tools/test_seated_skirt_spill_t4743.mjs
 
 check_summary
