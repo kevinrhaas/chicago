@@ -693,4 +693,26 @@ for (const state of ['standing', 'working', 'seated']) {
   assert.equal(life.beat.shifts, 0);
   legs.forEach((bone, j) => assert(world(bone).distanceTo(start[j]) < 1e-8, state + ' holds the task pose'));
 }
+// T-4859: one displayed frame must reach lid contact, even at a low or
+// uneven frame rate. Count only finished blinks, then check a held pose.
+for (const steps of [[1 / 20], [1 / 15], [1 / 60, 1 / 30, 1 / 60, 1 / 15, 1 / 30]]) {
+  const r = await rig('bardwell_otis_1835', 1, 'idle');
+  const life = createHumanLife({ id: 'blink-contact', scene: r.scene });
+  const tick = dt => { life.unwind(); r.mixer.update(dt); life.apply(dt, { root: r.root }); };
+  let peak = 0, count = 0;
+  for (let i = 0; i < 600; i++) {
+    tick(steps[i % steps.length]);
+    const b = life.blink;
+    if (b > 0) {
+      peak = Math.max(peak, b);
+      tick(0);
+      assert.equal(life.blink, b, 'the lid holds its sampled position at zero dt');
+    } else if (peak > 0) {
+      assert.equal(peak, 1, 'a blink reached contact between open poses');
+      peak = 0; count++;
+    }
+  }
+  assert(count >= 2, 'at least two complete blinks observed');
+}
+
 console.log('human life: PASS');

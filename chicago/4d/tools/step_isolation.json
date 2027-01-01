@@ -6366,6 +6366,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_carriageway_wear_1904.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_cast_fittings.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6658,6 +6662,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_early_ground_wear.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_early_lamps.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6686,11 +6694,31 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_encounter_improv.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_encounter_model.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_encounter_native.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_encounter_stream.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_europe_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
     "tools/test_export_print_3mf.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_exposition_ground_wear.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -9403,6 +9431,10 @@
       "wrote_ignored": []
     },
     "tools/test_street_tree_boxes_t4117.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_street_wear_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

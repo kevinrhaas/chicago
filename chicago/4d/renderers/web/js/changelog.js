@@ -1,4 +1,28 @@
 export const CHANGELOG = [ // newest first
+  { v: 4454, ts: '2027-01-01T03:05:02.777Z', date: 'Dec 31, 2026, 9:05 PM CT', title: 'Ask a neighbour a question in your own words', kind: 'feature',
+    items: [
+      'Choose Free chat in Talk to generate a reply on your device. Use the browser’s built-in model when available or choose a one-time download.',
+      'Hear each sentence with an installed English voice, or read the generated reply. Switch back to Ask for written stories, directions and errands.',
+      'Remove the downloaded model from More requests. Your conversation ends when you leave.',
+    ] },
+  { v: 4453, ts: '2027-01-01T02:45:24.766Z', date: 'Dec 31, 2026, 8:45 PM CT', title: 'Steadier steps, swaying skirts and a calmer carriage ride', kind: 'improvement',
+    items: [
+      'A skirt swings forward as its wearer stops, even on a fast display.',
+      'Walkers shorten their steps when they slow down for a companion.',
+      'A carriage driver breathes steadily as the horses start and stop.',
+    ] },
+  { v: 4452, ts: '2027-01-01T02:30:07.955Z', date: 'Dec 31, 2026, 8:30 PM CT', title: 'Smoother steps, complete blinks and swishing tails', kind: 'improvement',
+    items: [
+      'When walkers pause and set off again, their arms ease back into the rhythm of their stride.',
+      'Eyelids meet during a blink even when a few frames arrive late.',
+      'Mounted horses sway their tails as they walk and occasionally flick them at rest.',
+    ] },
+  { v: 4451, ts: '2027-01-01T02:30:07.955Z', date: 'Dec 31, 2026, 8:30 PM CT', title: 'Wagon ruts, worn paving and fairground walks', kind: 'improvement',
+    items: [
+      'Follow cart tracks south of Fort Dearborn and wheel cuts along South Water Street.',
+      'Look for chipped pine blocks in 1871 and the change from polished asphalt to dusty stone at 20th Street in 1904.',
+      'Scuffs break up the 1893 Midway. The 1933 walks now have a single set of rounded joints.',
+    ] },
   { v: 4450, ts: '2027-01-01T01:43:57.884Z', date: 'Dec 31, 2026, 7:43 PM CT', title: 'Finer table settings in the 1871 hotels', kind: 'polish',
     items: [
       'Stemmed serving bowls have blue rims, rounded wells and separate shadows on the linen.',

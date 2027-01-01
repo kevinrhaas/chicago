@@ -121,7 +121,7 @@ export function fairWalks(doc, ground, confidence, detail) {
     if (year === '1893') finish1893(finish, detail === 'light', material);
     else finish1933(finish, detail === 'light', material);
     const bond=year==='1893' ? bond1893[finish] : bond1933[finish];
-    if (bond) addJoints(material,bond);
+    if (bond) addJoints(material,bond,year==='1933' && finish!=='edging');
     confidence?.patch(material);
     const mesh = new THREE.Mesh(geometry, material);
     mesh.receiveShadow = true;
@@ -212,12 +212,15 @@ const bond1933={
 
 // Integrate a 9 mm joint over a pixel so even Light can resolve it at
 // visitor height without crawling in the distance. Leave loose paths alone.
-function addJoints(material,bond) {
+function addJoints(material,bond,cement) {
   const prior=material.onBeforeCompile,key=material.customProgramCacheKey();
-  material.customProgramCacheKey=()=>key+'|fair-joints';
+  material.customProgramCacheKey=()=>key+(cement?'|fair-cement':'|fair-joints');
   material.onBeforeCompile=function(shader,renderer) {
     prior.call(this,shader,renderer);
     shader.uniforms.fairBond={value:new THREE.Vector4(...bond)};
+    // T-4851. These walks already have a bond in survey coordinates. Keep
+    // the ground coat's generic street grid from cutting across it.
+    if (cement) shader.fragmentShader='#define FAIR_TOOLED_CEMENT\n'+shader.fragmentShader;
     shader.fragmentShader='uniform vec4 fairBond;\n'+shader.fragmentShader.replace(
       '#include <map_fragment>',`#include <map_fragment>
   vec2 paver=vMapUv*8./fairBond.xy;
@@ -232,6 +235,34 @@ function addJoints(material,bond) {
     contrast-=.45*apron;
   #endif
   diffuseColor.rgb*=1.-contrast*max(area.x,area.y);
+  #if defined(FAIR_TOOLED_CEMENT) && defined(S33_GROUND)
+    // L-1933-ground-surfaces-4571. A smooth pass of the edging tool on
+    // either side of the cut. Dust catches at its outer lip. Measure the
+    // width in metres so the terrace and the larger courts agree.
+    float pour=s33Hash(floor(paver)+41.);
+    vec2 edgeM=dist*fairBond.xy;
+    vec2 edgePx=foot*fairBond.xy;
+    float edgeNear=1.-smoothstep(.025,.105,max(edgePx.x,edgePx.y));
+    float toolWidth=.054+.018*pour+.009*grain;
+    float toolPx=max(.003,max(edgePx.x,edgePx.y)*.66);
+    float closest=min(edgeM.x,edgeM.y);
+    float tool=1.-smoothstep(toolWidth-toolPx,toolWidth+toolPx,closest);
+    float lip=1.-smoothstep(.002,.004+toolPx,abs(closest-toolWidth));
+    float wear=edgeNear*(1.-.84*apron);
+    diffuseColor.rgb*=1.+.12*(pour-.5)*wear+
+      wear*(.095*tool-.21*lip*min(1.,.009/toolPx)-.085*(1.-smoothstep(.0,.04,closest)));
+  #endif
+`);
+    if (cement) shader.fragmentShader=shader.fragmentShader.replace(
+      '#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+  #if defined(S33_GROUND) && !defined(S33_LIGHT)
+    // Round the shoulders toward the cut. Rotate the slope back from the
+    // walk's two-degree grid to east and north before lighting it.
+    vec2 slope=sign(fract(paver)-.5)*(1.-smoothstep(vec2(.004),vec2(.024),edgeM));
+    slope*=.31*wear*(1.-smoothstep(vec2(.009),vec2(.036),edgePx));
+    vec2 en=mat2(.99939,-.03490,.03490,.99939)*slope;
+    normal=normalize(normal+mat3(viewMatrix)*vec3(en.x,0.,-en.y));
+  #endif
 `);
   };
 }

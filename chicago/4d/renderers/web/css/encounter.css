@@ -77,6 +77,17 @@ dialog.encounter[open] { display: flex; flex-direction: column; }
 .encounter .ec-exchange { color: var(--ec-brass); }
 .ec-controls { flex: none; justify-content: space-between; padding: 0 16px; border-top: 1px solid var(--edge); }
 .ec-controls button, .ec-modes button { color: var(--ec-brass); font-size: .9em; font-weight: 600; }
+.ec-controls .ec-chat[aria-pressed=true] { color: var(--brass); }
+.ec-local:not([hidden]) { margin: 10px 0 6px; font-size: .88em; color: var(--ink-dim); }
+.ec-setup:not(:empty) { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.ec-setup button { color: var(--ec-brass); font-weight: 600; padding: 6px 10px; }
+.ec-setup .ec-get { background: var(--ec-brass); color: #162337; border-radius: 7px; }
+.encounter .ec-get:hover { color: var(--ink); }
+.ec-controls .ec-chat { flex-shrink: 0; }
+@media (max-width: 410px) {
+  .encounter .ec-controls { padding-inline: 10px; gap: 6px; font-size: .94em; }
+  .ec-controls button { line-height: 1.15; }
+}
 .ec-more::after { content: ' +'; }
 .ec-more[aria-expanded=true]::after { content: ' −'; }
 .ec-modes { gap: 6px; margin: 6px 0; }

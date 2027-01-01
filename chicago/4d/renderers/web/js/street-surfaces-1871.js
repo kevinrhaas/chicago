@@ -304,6 +304,34 @@ export const WORN_OUT_BLOCKS = Object.freeze([
 
 const RISER_M = 0.17, TREAD_M = 0.32;
 
+// T-4849. Each worn Nicholson block has two shoulders running back from
+// a chipped edge to a flat crown. Use the same profile for colour and
+// relief, including the wrapped copy of a block. Wear is reconstructed
+// under L-1871-street-dress-3845. The newer Samuels work stays square.
+function pineShoulder(R, w, length) {
+  const left = [], right = [];
+  const n = Math.max(1, Math.ceil(4 * length / w));
+  const damage = 0.2 + 0.8 * R(), breadth = w * damage * 0.18;
+  const losses = () => {
+    const chip = R();
+    return damage * w * (chip < 0.09 ? 0.06 + 0.10 * R() : R() * 0.05);
+  };
+  for (let j = 0; j <= n; j++) {
+    const corner = j === 0 || j === n ? w * damage * 0.09 : 0;
+    left.push(losses() + corner);
+    right.push(losses() + corner);
+  }
+  return (ctx, x, y, inset) => {
+    const b = inset * breadth;
+    const step = (length - 2 * b) / n;
+    ctx.beginPath();
+    ctx.moveTo(x + left[0] + b, y + b);
+    for (let i = 1; i <= n; ++i) ctx.lineTo(x + left[i] + b, y + b + i * step);
+    for (let i = n; i >= 0; --i) ctx.lineTo(x + w - right[i] - b, y + b + i * step);
+    ctx.closePath();
+  };
+}
+
 /** Paint one surface: { color, height } canvases of px × px, covering SURFACES[kind].metres. */
 export function paintSurface(kind, px = 512, doc = globalThis.document) {
   const color = doc.createElement('canvas'), height = doc.createElement('canvas');
@@ -348,6 +376,7 @@ export function paintSurface(kind, px = 512, doc = globalThis.document) {
     // the cells "filled and well rammed with Joliet gravel. No tar ... is used"): one
     // season's wear, square arrises, and the joints the pale buff of the limestone gravel.
     const fresh = kind === 'samuels';
+    const wear = rng(4849); // Independent of the course layout and colour draws.
     // The old blocks' cells: Andreas's gravel and tar, worn down with the street's dust and grit
     // trodden into them. A near-black here (66, 57, 47) ruled Lake Street with even dark lines
     // from kerb to kerb (Kevin's pictures of 2026-12-25).
@@ -380,27 +409,46 @@ export function paintSurface(kind, px = 512, doc = globalThis.document) {
         const rings = [];
         for (let r = near + pitch * R(); r < reach; r += pitch * (0.8 + R() * 0.4)) if (r >= 0.5) rings.push([r, 0.34 + R() * 0.14]);
         const check = crack ? [x + w * (0.3 + R() * 0.4), butt + (l - butt) * (0.3 + R() * 0.4), x + w * R(), R() < 0.5 ? butt : l] : null;
+        const shoulder = fresh ? null : pineShoulder(wear, w, l - butt);
         for (const Y of [y, y - px]) {
-          c.fillStyle = rgb(pr, pg, pb, tone); c.fillRect(x, Y, w, l);
-          c.fillStyle = rgb(...(fresh ? [96, 74, 52] : [52, 40, 30])); c.globalAlpha = fresh ? 0.5 : 0.6; c.fillRect(x, Y, w, butt); c.globalAlpha = 1; // the butt joint, closed up
-          c.save(); c.beginPath(); c.rect(x, Y + butt, w, l - butt); c.clip();
-          if (!fresh) { // the worn crown: lighter and grittier in the middle of the block
-            c.fillStyle = rgb(pr + 22, pg + 18, pb + 12, tone); c.globalAlpha = 0.3;
-            c.fillRect(x + w * 0.2, Y + butt + l * 0.18, w * 0.6, l * 0.64 - butt);
+          if (Y + l < 0 || Y >= px) continue;
+          c.save();
+          if (fresh) {
+            c.fillStyle = rgb(pr, pg, pb, tone); c.fillRect(x, Y, w, l);
+            c.fillStyle = rgb(96, 74, 52); c.globalAlpha = 0.5; c.fillRect(x, Y, w, butt);
+            c.beginPath(); c.rect(x, Y + butt, w, l - butt); c.clip();
+            h.fillStyle = grey(hi - 10); h.fillRect(x, Y + butt, w, l - butt);
+            h.fillStyle = grey(hi); h.fillRect(x + w * 0.06, Y + butt + l * 0.06, w * 0.88, (l - butt) * 0.88);
+          } else {
+            // Dark crushed edges, pale rubbed shoulders and an exposed end-grain face.
+            shoulder(c, x, Y + butt, 0);
+            c.fillStyle = rgb(121, 97, 74, tone); c.fill(); c.clip();
+            shoulder(h, x, Y + butt, 0); h.fillStyle = grey(hi - 69); h.fill(); h.save(); h.clip();
+            shoulder(c, x, Y + butt, 0.46); c.fillStyle = rgb(pr - 7, pg + 5, pb + 12, tone); c.fill();
+            shoulder(h, x, Y + butt, 0.46); h.fillStyle = grey(hi - 26); h.fill();
+            shoulder(c, x, Y + butt, 1); c.fillStyle = rgb(pr + 9, pg + 16, pb + 22, tone); c.fill();
+            shoulder(h, x, Y + butt, 1); h.fillStyle = grey(hi); h.fill();
           }
           // the annual rings, only those that cross the block: latewood darker, a couple of millimetres apart
           c.strokeStyle = rgb(pr - 46, pg - 40, pb - 30, tone); c.lineWidth = Math.max(1, pitch * 0.4);
           const ry = ringY + (Y - y);
-          for (const [r, a] of rings) { c.globalAlpha = a; c.beginPath(); c.arc(ringX, ry, r, 0, Math.PI * 2); c.stroke(); }
+          for (const [r, a] of rings) { c.globalAlpha = fresh ? a : 1.44 * a; c.beginPath(); c.arc(ringX, ry, r, 0, Math.PI * 2); c.stroke(); }
           if (check) { // a check opened along the rays, from the pith outward
-            c.globalAlpha = 0.4; c.strokeStyle = rgb(40, 30, 22); c.lineWidth = Math.max(1, px / 700); c.beginPath();
-            c.moveTo(check[0], Y + check[1]); c.lineTo(check[2], Y + check[3]); c.stroke();
+            // The split in the weathered piece shows as a groove in the end grain.
+            const sx = check[0], sy = Y + check[1], ex = check[2], ey = Y + check[3];
+            const mx = (sx + ex) / 2 + w * 0.058, my = (sy + ey) / 2;
+            c.globalAlpha = fresh ? 0.4 : 0.64; c.strokeStyle = rgb(40, 30, 22);
+            c.lineWidth = fresh ? Math.max(1, px / 700) : Math.max(1, w * 0.064);
+            c.beginPath(); c.moveTo(sx, sy);
+            if (!fresh) c.lineTo(mx, my);
+            c.lineTo(ex, ey); c.stroke();
+            if (!fresh) {
+              h.strokeStyle = grey(78); h.lineWidth = c.lineWidth; h.beginPath();
+              h.moveTo(sx, sy); h.lineTo(mx, my); h.lineTo(ex, ey); h.stroke();
+            }
           }
-          c.restore(); c.globalAlpha = 1;
-          // flat tops, the arrises a little rounded (square on the new blocks), the joints sunk
-          h.fillStyle = grey(hi - (fresh ? 10 : 28)); h.fillRect(x, Y + butt, w, l - butt);
-          const m = fresh ? 0.06 : 0.12;
-          h.fillStyle = grey(hi); h.fillRect(x + w * m, Y + butt + l * m, w * (1 - 2 * m), (l - butt) * (1 - 2 * m));
+          c.restore();
+          if (!fresh) h.restore();
         }
         y += l;
       }
@@ -422,10 +470,18 @@ export function paintSurface(kind, px = 512, doc = globalThis.document) {
           y += l + R() * 0.35 * s;
         }
       }
-      c.globalAlpha = 1; h.globalAlpha = 1;
-      blotsWrapped(c, Math.round(1800 * area), 0.008 * s, rgb(164, 150, 124), 0.28); // the fine gravel the worn tops hold
-      blotsWrapped(c, Math.round(50 * area), 0.05 * s, rgb(34, 28, 22), 0.3);        // tar bled from the cells
-      blotsWrapped(c, 20, 0.3 * s, rgb(96, 78, 58), 0.12, 2);                         // dried mud filmed over
+      // Grit embeds in the fibres. Dark and pale grains share the relief.
+      for (let i = 0; i < 1550 * area; ++i) {
+        const x = wear() * px, y = wear() * px, r = (0.002 + 0.005 * wear()) * s;
+        c.fillStyle = wear() < 0.42 ? rgb(68, 57, 46) : rgb(196, 179, 144);
+        h.fillStyle = grey(202);
+        wrapped(x, y, r, (X, Y) => {
+          for (const ctx of [c, h]) {
+            ctx.globalAlpha = 0.46; ctx.beginPath(); ctx.ellipse(X, Y, r, r * 0.73, x / s, 0, Math.PI * 2); ctx.fill();
+          }
+        });
+      }
+      c.globalAlpha = h.globalAlpha = 1;
     }
   } else if (kind === 'dirt') {
     // Packed earth; across (y) the tile spans 16 m centred on the street's line.

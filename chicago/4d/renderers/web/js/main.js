@@ -10041,16 +10041,7 @@ async function boot() {
     // roam entry. Never move the visitor out of a chosen activity or a resume.
     const meet = params.get('meet');
     if (meet && firstEntry && !destination && !resume && !tourEntering && !api.tour?.running && !jauntEntering) {
-      const person = interactions.list.find(t => t.kind === 'person' && t.personId === meet && t.actor && !t.actor.indoors);
-      if (person && !person.actor.disposed) {
-        goToTarget({ kind: 'person', id: meet, label: person.name, then: () => {
-          // The arrival can beat the first visible distance tier on a cold
-          // phone. Give that person time to appear at the checked stand.
-          if (!gateOpen && !conversation) pendingMeeting = {
-            person, e: walker.state.e, n: walker.state.n, until: performance.now() + 15000,
-          };
-        } }, { keepJaunt: true });
-      }
+      awaitMeeting(meet);
     }
     // A Go to selection from Home skips the travel callback. Show the
     // same fair card here, with the chosen picture only for a Photos row.
@@ -11470,16 +11461,31 @@ async function boot() {
       && !!at && Math.hypot(at[0] - walker.state.e, at[1] - walker.state.n) <= 8
       && interactions.get(thing.id) === thing;
   }
+  // A resident may join the interaction list after Free roam starts, or
+  // change actors before Find arrives. Keep their ID through both waits.
+  function awaitMeeting(id, arrived = false) {
+    if (gateOpen || conversation) return;
+    pendingMeeting = { id, arrived, e: walker.state.e, n: walker.state.n, next: 0, until: performance.now() + 15000 };
+  }
   function updateConversation(dt, interacted) {
     if (pendingMeeting) {
-      const { person, e, n, until } = pendingMeeting;
-      if (gateOpen || conversation || nearbyMenu?.active || interacted || walker.state.flying
-          || performance.now() > until || Math.hypot(e - walker.state.e, n - walker.state.n) > .75
-          || person.actor.disposed || person.actor.indoors || interactions.get(person.id) !== person) {
+      const { id, arrived, e, n, next, until } = pendingMeeting;
+      const now = performance.now();
+      if (!viewIsOwn() || conversation || nearbyMenu?.active || interacted || intent.moving || walkUpBlocked()
+          || guideMe.active || api.tour?.running || api.tour?.pending || api.treks?.active || jauntEntering
+          || now > until || Math.hypot(e - walker.state.e, n - walker.state.n) > .75) {
         pendingMeeting = null;
-      } else if (canConverse(person)) {
-        pendingMeeting = null;
-        void startConversation(person);
+      } else if (now >= next) {
+        pendingMeeting.next = now + 150;
+        const person = interactions.list.find(t => t.kind === 'person' && t.personId === id &&
+          t.actor && !t.actor.indoors && !t.actor.disposed);
+        if (person && !arrived) {
+          pendingMeeting = null;
+          goToTarget({ kind: 'person', id, label: person.name, then: () => awaitMeeting(id, true) }, { keepJaunt: true });
+        } else if (person && canConverse(person)) {
+          pendingMeeting = null;
+          void startConversation(person);
+        }
       }
     }
     if (!conversation && !conversationView.active) return;
@@ -11571,6 +11577,7 @@ async function boot() {
         where: () => walker.state, treks: api.treks, reducedMotion: reducedMotion(),
         reachable: () => canConverse(thing), onClose: finish,
         soundOn: () => !!api.sound?.speech?.audible,
+        volume: () => api.sound?.speech?.volume ?? 1,
         enable: async () => {
           gesture.unlockAudio();
           for (const key of [MUTE_KEYS.all, MUTE_KEYS.narration]) if (isMuted(soundNow().current, key)) flipSoundKey(key);
