@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4453, ts: '2027-01-01T02:45:24.766Z', date: 'Dec 31, 2026, 8:45 PM CT', title: 'Steadier steps, swaying skirts and a calmer carriage ride', kind: 'improvement',
+    items: [
+      'A skirt swings forward as its wearer stops, even on a fast display.',
+      'Walkers shorten their steps when they slow down for a companion.',
+      'A carriage driver breathes steadily as the horses start and stop.',
+    ] },
   { v: 4452, ts: '2027-01-01T02:30:07.955Z', date: 'Dec 31, 2026, 8:30 PM CT', title: 'Smoother steps, complete blinks and swishing tails', kind: 'improvement',
     items: [
       'When walkers pause and set off again, their arms ease back into the rhythm of their stride.',
