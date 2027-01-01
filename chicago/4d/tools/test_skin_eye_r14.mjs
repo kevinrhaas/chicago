@@ -18,11 +18,16 @@
  *     part of the iris each lid takes, and the drawn iris's height against the level look's. Mary
  *     Reynolds at LOD0, LOD1 and LOD2 (the levels the Full, Balanced and Light tiers draw at 3 m; LOD2
  *     has no blink targets, so its lids never move) and John Glessner at LOD0.
- *  3. THE CATCHLIGHT. Over the cornea in sight, pixels weighed by how much of the sky they mirror
- *     as human-skin.js EYE_HEMI_SKY weighs it (the reflected ray's height over EYE_HEMI.edge), each
- *     pixel whose mirror meets the review stage's sun ('eyes' light: 35 deg to the camera's side, 17
- *     deg up; within 3 deg, the cornea's gloss) counted whole: sky-lit pixels, by the cornea's own
- *     skinned, domed normals (domeCornea). No shading, no GPU.
+ *  3. THE CATCHLIGHT, reported. (a) The sky mirrored: over the cornea in sight, pixels weighed by
+ *     how much of the sky they mirror as human-skin.js EYE_HEMI_SKY weighs it (the reflected ray's
+ *     height over EYE_HEMI.edge), by the cornea's own skinned, domed normals (domeCornea); asserted
+ *     present and more than before. (b) The sun's glint, the catchlight the pictures show: where on
+ *     the cornea the review stage's sun ('eyes' light: 35 deg to the camera's side, 17 deg up) is
+ *     mirrored, whether that point is in sight (not under a lid), and the lid shade there (EYE_LIDS:
+ *     the glint is multiplied by occ squared). Round 14's first picture run showed the sky's mirror
+ *     too faint to read at 3 m and no glint in eyes/3m-open: at that glance the sun's mirror lies just
+ *     above the upper lid's edge. A high light mirrored in an eye that looks down sits high on the
+ *     cornea, so this is reported, not asserted. No shading, no GPU.
  *
  * Before: round 12's EYE_DOWN (the ground 28-44 deg down standing, 20-34 walking; the eyes .85 of a
  * look past 10 deg, to 22; the lids .3 of it, to .18), measured by this tool on dev 51c1561862.
@@ -162,7 +167,7 @@ function raster(W, H, project, list) {
   return { id, tri, bar };
 }
 
-const W = 1920, H = 1200, SUN_CONE = Math.cos(3 * DEG);
+const W = 1920, H = 1200, SUN_CONE = Math.cos(3 * DEG), MIRROR_DEG = 2.5;
 async function openEye({ asset, id, year, who, lod }) {
   const rec = JSON.parse(await fs.readFile(new URL(`data/humans/instances/${year}/${id}.json`, root)));
   const bytes = geometryOnly(await read(`${asset}.lod${lod}.glb`));
@@ -192,6 +197,40 @@ async function openEye({ asset, id, year, who, lod }) {
     const h = head(), toCam = Math.atan2(cam.position.x - h.x, cam.position.z - h.z);
     const sun = new THREE.Vector3(Math.sin(toCam - .6) * Math.cos(.3), Math.sin(.3), Math.cos(toCam - .6) * Math.cos(.3));
     const up = new THREE.Vector3(0, 1, 0), A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), n = new THREE.Vector3(), view = new THREE.Vector3(), R = new THREE.Vector3();
+    // The lids' shade on the cornea as human-skin.js EYE_LIDS draws it (the facing in the head's rest
+    // frame, the cornea's dome scaled by cornea_globe to the globe, the fitted lid lines, the arch): the
+    // sun's glint is multiplied by occ squared. Worked here in world terms: the head's and each eye's
+    // turn from the rest pose carry the rest up and forward.
+    let lines = { upper: SK.EYES.lid_upper, lower: SK.EYES.lid_lower };
+    actor.body.scene.traverse(o => { if (o.userData?.chiEyeLidLines) lines = o.userData.chiEyeLidLines; });
+    const mesh0 = eyes[0].o, sk = mesh0.skeleton, rootF = new THREE.Vector3(0, 0, 1).transformDirection(actor.root.matrixWorld);
+    const turn = name => { const i = sk.bones.findIndex(b => b.name === name); return new THREE.Matrix3().setFromMatrix4(new THREE.Matrix4().copy(mesh0.matrixWorld).multiply(mesh0.bindMatrixInverse)
+      .multiply(sk.bones[i].matrixWorld).multiply(sk.boneInverses[i]).multiply(mesh0.bindMatrix).multiply(new THREE.Matrix4().copy(mesh0.matrixWorld).invert())); };
+    const Dh = turn('head'), UW = up.clone().applyMatrix3(Dh).normalize(), FW = rootF.clone().applyMatrix3(Dh).normalize(), AW = UW.clone().cross(FW);
+    const eyeAt = Object.fromEntries(['eye_l', 'eye_r'].map(e => [e, { p: actor.body.scene.getObjectByName(e).getWorldPosition(new THREE.Vector3()), g: rootF.clone().applyMatrix3(turn(e)).normalize() }]));
+    const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+    const lidOcc = (nw, g) => {
+      const a = nw.dot(g), d = g.clone().multiplyScalar(a).add(nw.clone().addScaledVector(g, -a).multiplyScalar(SK.EYES.cornea_globe)).normalize();
+      const upv = d.dot(UW), across = d.dot(AW), arch = 1 - SK.EYES.lid_arch * across * across, hi = lines.upper * arch, lo = lines.lower * arch;
+      const lid = SK.EYES.lid_upper_shade * ss(hi - SK.EYES.lid_soft, hi + .02, upv) + SK.EYES.lid_lower_shade * ss(lo + .5 * SK.EYES.lid_soft, lo - .02, upv);
+      return Math.min(1, Math.max(0, 1 - lid));
+    };
+    const Hh = new THREE.Vector3();
+    /** Where on this eye's cornea (raster r) the sun's mirror lies: the pixel whose normal is nearest the half vector. */
+    const mirror = (r, inHalf) => {
+      let best = { deg: 180 };
+      for (let o = 0; o < W * H; o++) {
+        if (!inHalf(o) || r.id[o] < 0) continue;
+        const s = S[r.id[o]]; if (!s.N) continue;
+        const t = r.tri[o], P = s.P, I = s.I, u = r.bar[2 * o], w = r.bar[2 * o + 1];
+        A.fromArray(P, 3 * I[t]).multiplyScalar(u).addScaledVector(B.fromArray(P, 3 * I[t + 1]), w).addScaledVector(C.fromArray(P, 3 * I[t + 2]), 1 - u - w);
+        n.fromArray(s.N, 3 * I[t]).multiplyScalar(u).addScaledVector(B.fromArray(s.N, 3 * I[t + 1]), w).addScaledVector(C.fromArray(s.N, 3 * I[t + 2]), 1 - u - w).normalize();
+        Hh.copy(cam.position).sub(A).normalize().add(sun).normalize();
+        const deg = Math.acos(Math.min(1, n.dot(Hh))) / DEG;
+        if (deg < best.deg) { const e = A.distanceTo(eyeAt.eye_l.p) < A.distanceTo(eyeAt.eye_r.p) ? eyeAt.eye_l : eyeAt.eye_r; best = { deg, o, occ: lidOcc(n, e.g) }; }
+      }
+      return best;
+    };
     const cornea = (o) => {   // does the cornea at pixel o mirror the sun or the sky?
       const s = S[all.id[o]], t = all.tri[o], P = s.P, I = s.I, u = all.bar[2 * o], w = all.bar[2 * o + 1];
       if (!s.N) return false;
@@ -225,7 +264,15 @@ async function openEye({ asset, id, year, who, lod }) {
         if (ai) { seen++; y0 = Math.min(y0, y); y1 = Math.max(y1, y); glint += cornea(o); }
         else if (bi) { if (y < cy) upper++; else lower++; }
       }
-      res[half ? 'right' : 'left'] = { iris: r4(seen / nb), upper_lid: r4(upper / nb), lower_lid: r4(lower / nb), pupil: r4(pv / Math.max(1, pb)), height_px: y1 - y0 + 1, bare_height_px: b1 - b0 + 1, catchlight_px: +glint.toFixed(1),
+      // The sun's glint: its mirror point on the cornea in sight (within MIRROR_DEG of the half vector, about a
+      // pixel's spread of normals here) weighed by the lid shade (occ squared, as EYE_LIDS dims a direct specular).
+      let pcx = 0, pcy = 0, pn = 0;
+      for (let o = 0; o < W * H; o++) if (inHalf(o) && isPupil(bare, o)) { pcx += o % W; pcy += (o / W) | 0; pn++; }
+      const at = m => m.o === undefined ? null : [+((m.o % W) - pcx / pn).toFixed(1), +(((m.o / W) | 0) - pcy / pn).toFixed(1)];
+      const seenM = mirror(all, inHalf), bareM = mirror(bare, inHalf);
+      const sunIn = bareM.deg <= MIRROR_DEG && seenM.deg <= MIRROR_DEG && Math.hypot((seenM.o % W) - (bareM.o % W), ((seenM.o / W) | 0) - ((bareM.o / W) | 0)) <= 2;
+      res[half ? 'right' : 'left'] = { iris: r4(seen / nb), upper_lid: r4(upper / nb), lower_lid: r4(lower / nb), pupil: r4(pv / Math.max(1, pb)), height_px: y1 - y0 + 1, bare_height_px: b1 - b0 + 1, sky_mirror_px: +glint.toFixed(1),
+        sun_glint: sunIn ? r4(seenM.occ ** 2) : 0, sun_mirror: { on_cornea: bareM.deg <= MIRROR_DEG, in_sight: sunIn, from_pupil_px: at(bareM), lid_occ: bareM.occ === undefined ? null : r4(bareM.occ) },
         mirror_deg: { sky: +(Math.asin(Math.max(-1, reach.sky)) / DEG).toFixed(1), sun: +(Math.acos(Math.min(1, reach.sun)) / DEG).toFixed(1) } };
     }
     return res;
@@ -259,8 +306,12 @@ const FIGURES = [
 ];
 // Round 12's EYE_DOWN through this tool on dev 51c1561862 (the least over both eyes and three glances).
 const BEFORE = BEFORE_ROWS();
-// The sky's and the sun's glint over both eyes, in pixels weighed by the sky's edge: looking level it is ~800.
-const GLINT_MIN = 10;
+// The sky mirrored in the cornea, over both eyes, in pixels weighed by the sky's edge (EYE_HEMI_SKY): looking level
+// it is ~800. The pictures show it too faint to read as a catchlight at 3 m (round 14's first picture run): the
+// catchlight they show is the sun's glint, so that is reported too (sun_glint: its mirror point on the cornea in sight,
+// weighed by the lid shade's occ squared), not asserted: where it lies follows the look and the light (the review's sun
+// is 35 deg to the camera's side and 17 deg up), and a glance at the ground puts it at the upper lid's edge (below).
+const SKY_MIN = 10;
 out.open_eye_3m = [];
 for (const f of FIGURES) {
   const r = await openEye(f);
@@ -268,32 +319,35 @@ for (const f of FIGURES) {
   const least = k => Math.min(...r.glances.flatMap(g => eyes(g).map(e => e[k])));
   // The drawn iris's height against its own (the same eye drawn with no skin): a slot reads low.
   const height = g => Math.min(...eyes(g).map(e => e.height_px / e.bare_height_px));
-  const glint = Math.min(...r.glances.map(g => g.left.catchlight_px + g.right.catchlight_px));
+  const sky = Math.min(...r.glances.map(g => g.left.sky_mirror_px + g.right.sky_mirror_px));
+  const sunEyes = r.glances.flatMap(eyes), sunSeen = sunEyes.filter(e => e.sun_mirror.in_sight).length;
+  const hidden = sunEyes.filter(e => e.sun_mirror.on_cornea && !e.sun_mirror.in_sight).map(e => -e.sun_mirror.from_pupil_px[1]);
   const row = { who: f.who, lod: f.lod, level: r.level, glances: r.glances,
-    least: { iris: least('iris'), pupil: least('pupil'), height: r4(Math.min(...r.glances.map(height))), catchlight_px: glint, lower_lid_most: Math.max(...r.glances.flatMap(g => eyes(g).map(e => e.lower_lid))) },
-    level_look: { iris: Math.min(...eyes(r.level).map(e => e.iris)), height: r4(height(r.level)), catchlight_px: r.level.left.catchlight_px + r.level.right.catchlight_px },
+    least: { iris: least('iris'), pupil: least('pupil'), height: r4(Math.min(...r.glances.map(height))), sky_mirror_px: sky, lower_lid_most: Math.max(...r.glances.flatMap(g => eyes(g).map(e => e.lower_lid))) },
+    sun_glint: { eyes: sunEyes.length, in_sight: sunSeen, most: Math.max(...sunEyes.map(e => e.sun_glint)), hidden_px_over_pupil: hidden.length ? [Math.min(...hidden), Math.max(...hidden)] : null },
+    level_look: { iris: Math.min(...eyes(r.level).map(e => e.iris)), height: r4(height(r.level)), sky_mirror_px: r.level.left.sky_mirror_px + r.level.right.sky_mirror_px, sun_glint: eyes(r.level).map(e => e.sun_glint) },
     before: BEFORE[`${f.who} ${f.lod}`] ?? null };
   out.open_eye_3m.push(row);
-  const b = row.before, L = row.level_look;
+  const b = row.before, L = row.level_look, G = row.sun_glint;
   if (argv.includes('--verbose')) console.log(JSON.stringify({ level: r.level, glances: r.glances }));
-  console.log(`${f.who} LOD${f.lod} at 3 m glancing at the ground (head ${Math.min(...r.glances.map(g => g.head_down_deg))}-${Math.max(...r.glances.map(g => g.head_down_deg))} deg down; before ${b?.head_down_deg?.join('-') ?? '?'}): pupil in sight ${b?.pupil ?? '?'} -> ${row.least.pupil}, iris ${b?.iris ?? '?'} -> ${row.least.iris}, its drawn height ${b?.height ?? '?'} -> ${row.least.height} of its own, under the lower lid at most ${b?.lower_lid_most ?? '?'} -> ${row.least.lower_lid_most}, catchlight ${b?.catchlight_px ?? '?'} -> ${glint} px (looking level: iris ${L.iris}, height ${L.height}, catchlight ${L.catchlight_px} px)`);
+  console.log(`${f.who} LOD${f.lod} at 3 m glancing at the ground (head ${Math.min(...r.glances.map(g => g.head_down_deg))}-${Math.max(...r.glances.map(g => g.head_down_deg))} deg down; before ${b?.head_down_deg?.join('-') ?? '?'}): pupil in sight ${b?.pupil ?? '?'} -> ${row.least.pupil}, iris ${b?.iris ?? '?'} -> ${row.least.iris}, its drawn height ${b?.height ?? '?'} -> ${row.least.height} of its own, under the lower lid at most ${b?.lower_lid_most ?? '?'} -> ${row.least.lower_lid_most}, sky mirrored ${b?.sky_mirror_px ?? '?'} -> ${sky} px; the sun's glint in sight in ${G.in_sight} of ${G.eyes} eyes (most ${G.most}${G.hidden_px_over_pupil ? `; hidden under the upper lid ${G.hidden_px_over_pupil.join('-')} px over the pupil` : ''}) (looking level: iris ${L.iris}, height ${L.height}, sky ${L.sky_mirror_px} px, sun's glint ${L.sun_glint.join(', ')})`);
   if (!f.heavy_lids) {
     assert(row.least.pupil >= .99, `${f.who} LOD${f.lod}: the whole pupil in sight at every glance (least ${row.least.pupil})`);
     assert(row.least.iris >= .68, `${f.who} LOD${f.lod}: at least .68 of the iris in sight at every glance (${row.least.iris})`);
     assert(row.least.height >= .58, `${f.who} LOD${f.lod}: the drawn iris at least .58 of its own height (${row.least.height})`);
     assert(row.least.lower_lid_most <= .2, `${f.who} LOD${f.lod}: the lower lid takes at most a fifth of the iris (${row.least.lower_lid_most})`);
-    assert(glint >= GLINT_MIN, `${f.who} LOD${f.lod}: a catchlight in the cornea at every glance (${glint} px over both eyes, at least ${GLINT_MIN})`);
+    assert(sky >= SKY_MIN, `${f.who} LOD${f.lod}: some sky mirrored in the cornea at every glance (${sky} px over both eyes, at least ${SKY_MIN})`);
   } else {
     assert(row.least.iris >= .8 * L.iris && row.least.lower_lid_most <= .25, `${f.who} LOD${f.lod}: glancing down keeps at least .8 of the iris he shows looking level (${row.least.iris} of ${L.iris}), the lower lid at most a quarter`);
   }
-  if (b) assert(row.least.iris > b.iris && row.least.pupil >= b.pupil && row.least.height > b.height && (f.heavy_lids || glint > b.catchlight_px), `${f.who} LOD${f.lod}: more of the eye and of its catchlight in sight than round 12 left`);
+  if (b) assert(row.least.iris > b.iris && row.least.pupil >= b.pupil && row.least.height > b.height && (f.heavy_lids || sky > b.sky_mirror_px), `${f.who} LOD${f.lod}: more of the eye and of the sky mirrored in it in sight than round 12 left`);
 }
 function BEFORE_ROWS() {
   return {
-    'Mary Reynolds 0': { iris: .569, pupil: .8915, height: .5263, lower_lid_most: .3553, catchlight_px: 0, head_down_deg: [16.9, 21] },
-    'Mary Reynolds 1': { iris: .5655, pupil: .9023, height: .5263, lower_lid_most: .3509, catchlight_px: 0, head_down_deg: [16.9, 21] },
-    'Mary Reynolds 2': { iris: .651, pupil: .878, height: .6579, lower_lid_most: .349, catchlight_px: 0, head_down_deg: [16.9, 21] },
-    'John Glessner 0': { iris: .3093, pupil: .5992, height: .2683, lower_lid_most: .4722, catchlight_px: 0, head_down_deg: [9.1, 14.6] },
+    'Mary Reynolds 0': { iris: .569, pupil: .8915, height: .5263, lower_lid_most: .3553, sky_mirror_px: 0, head_down_deg: [16.9, 21] },
+    'Mary Reynolds 1': { iris: .5655, pupil: .9023, height: .5263, lower_lid_most: .3509, sky_mirror_px: 0, head_down_deg: [16.9, 21] },
+    'Mary Reynolds 2': { iris: .651, pupil: .878, height: .6579, lower_lid_most: .349, sky_mirror_px: 0, head_down_deg: [16.9, 21] },
+    'John Glessner 0': { iris: .3093, pupil: .5992, height: .2683, lower_lid_most: .4722, sky_mirror_px: 0, head_down_deg: [9.1, 14.6] },
   };
 }
 

@@ -2,7 +2,7 @@
   "title": "Eyes stay open when people glance at the ground",
   "kind": "fix",
   "items": [
-    "People glance at the ground a few metres ahead, not at their feet, so the whole pupil and a catchlight stay in view.",
+    "People glance at the ground a few metres ahead, not at their feet, so the whole pupil and most of the iris stay in view.",
     "Their heads tip no further than before."
   ]
 }
