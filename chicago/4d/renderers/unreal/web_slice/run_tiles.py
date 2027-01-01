@@ -43,6 +43,7 @@ import web_paving  # noqa: E402
 import web_south  # noqa: E402
 import web_photos  # noqa: E402
 import web_leaves  # noqa: E402
+import web_light  # noqa: E402
 import web_water  # noqa: E402
 import web_relief  # noqa: E402
 import ground_grain  # noqa: E402
@@ -137,7 +138,7 @@ def photos_rule() -> str:
 
 def leaves_rule() -> str:
     """A grown tree's leaves: how the web's code is turned, and what it is turned into today."""
-    return tb.digest_of([tb.sha256(HERE / 'web_leaves.py'), web_leaves.read()])
+    return tb.digest_of([tb.sha256(HERE / 'web_leaves.py'), web_leaves.read(), web_leaves.sky_share(1.0)])
 
 
 def water_rule(year) -> str:
@@ -159,7 +160,7 @@ def relief_of(m: dict, units) -> dict:
 
 def frame_digest() -> str:
     """What only the unit frame/year is made by."""
-    return tb.digest_of([[f, tb.sha256(HERE / f)] for f in ('tile_frame.py', 'tile_sky.py', 'slice_rules.py')])
+    return tb.digest_of([[f, tb.sha256(HERE / f)] for f in ('tile_frame.py', 'tile_sky.py', 'slice_rules.py', 'web_light.py')] + [web_light.read()])
 
 
 # What a visitor stands on or is stopped by; plants and loose goods are looked at only.
@@ -195,7 +196,7 @@ def wanted_units(m: dict, importer: str, options: dict, surfaces: bool) -> dict[
         if slice_rules.numbered(m['materials']):
             rules['numbered'] = 'with caps' if slice_rules.capped(m['materials']) else True      # the houses of 1933 bring their own numbers, and the surface reads them (tile_materials.py `fronted`)
         # A surface is built once, so what one is built from belongs to the stamp of them all.
-        units[SURFACES] = tb.digest_of([importer, grain, tb.sha256(HERE / 'web_relief.py'), slice_rules.sky_of(m['scene'])[0], *([rules] if rules else [])])
+        units[SURFACES] = tb.digest_of([importer, grain, tb.sha256(HERE / 'web_relief.py'), web_relief.toned(), slice_rules.sky_of(m['scene'])[0], *([rules] if rules else [])])
         units.update({u: tb.digest_of([d, grain]) for u, d in units.items() if u.startswith('tiles/')})
         sheets = tb.digest_of([tb.sha256(HERE / 'web_relief.py'), web_relief.sheets()])
         units.update({f'masters/{k}': tb.digest_of([units[f'masters/{k}'], sheets, worn]) for k, worn in relief_of(m, units).items()})
