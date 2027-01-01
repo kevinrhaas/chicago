@@ -57,10 +57,12 @@ export function createJournal(scene, storage = () => globalThis.localStorage) {
     record({ personId: id, name }, turn) {
       if (!validId(id) || !plain(turn?.state) || (turn.state.key != null && turn.state.key !== scene + ':' + id)) return null;
       read();
-      // The read may have picked up a newer visit. A delayed greeting must
-      // not roll back a story, substitute a different mark or orphan an item.
+      // Another tab may already have written this turn or a later one. Keep
+      // the whole newer visit, including the exact tale, day and story beat.
       const prior = rows.get(id);
       const state = { ...turn.state };
+      if (Number.isSafeInteger(prior?.state.turns) && prior.state.turns >= state.turns) return prior;
+      if (Number.isSafeInteger(prior?.state.visits) && prior.state.visits > (state.visits ?? 0)) state.visits = prior.state.visits;
       if (prior?.state.story) state.story = true;
       if (prior?.clue) state.mark = prior.state.mark;
       const row = { ...prior, id, name: typeof name === 'string' ? name : prior?.name ?? 'A passerby',
@@ -94,6 +96,39 @@ export function nextStep(row) {
   if (row.complete) return 'Word brought back from ' + row.witness.name + '.';
   if (row.witness) return 'Bring word from ' + row.witness.name + ' back to ' + row.name + '.';
   return 'Show it to another person nearby, then bring word back.';
+}
+
+// Both the Pack and the conversation use the same milestones. Taking and
+// showing an object are separate choices. Choosing a speaker never does either.
+export function errandStage(row) {
+  if (!row?.clue) return null;
+  if (row.complete) return { step: 4, title: 'Errand complete' };
+  if (row.witness) return { step: 3, title: 'Bring word back' };
+  if (row.item) return { step: 2, title: 'Ask a witness' };
+  return { step: 1, title: row.state.story ? 'Take the object' : 'Hear the story' };
+}
+
+// A shortlist, never an automatic witness. Use the same people a visitor
+// can approach in the world. Never match the owner by their display name.
+export function contactsFor(row, contacts, except = null) {
+  if (!row?.clue || row.complete) return [];
+  const looking = !!row.item && !row.witness;
+  const unique = new Map();
+  for (const c of contacts) {
+    if (!validId(c.id) || c.id === except || !c.name || c.young ||
+        !Number.isFinite(c.metres) || c.metres < 0 || c.metres > 8) continue;
+    if (looking ? c.id === row.id : c.id !== row.id) continue;
+    if (!unique.has(c.id) || c.metres < unique.get(c.id).metres) unique.set(c.id, c);
+  }
+  return [...unique.values()].sort((a, b) => a.metres - b.metres).slice(0, 5);
+}
+
+// Keep the selected object first, then returns, then other requests.
+// A visitor with a full pack must still be able to see regular prompts.
+export function exchangesFor(rows, id, preferred) {
+  const rank = r => r.id === preferred ? 0 : r.id === id ? 1 : 2;
+  return rows.filter(r => r.item && !r.complete && (r.id === id) === !!r.witness)
+    .reverse().sort((a, b) => rank(a) - rank(b));
 }
 
 // Use the current trek's own directions and waypoint. Off a trek, prefer a nearby

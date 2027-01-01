@@ -2184,6 +2184,22 @@ Each guest has the knife and glass on the right. The Tremont’s oyster
 plates need extra clearance on both sides. The linen and tableware share
 the room’s existing draws. The bank skips these two pattern layers.
 
+**Serving dishes and light (T-4844).** The foot of each bowl and glass
+rests on the cloth at `LINEN_HEIGHT_M` above the tabletop. Its shadow
+follows the same transform and disappears with the serving set. A bowl
+uses twelve sides at the glazed lip and four on the stem. At the Tremont,
+`tremont-service.mjs` shares a single print layer between the outside of a
+closed shell, the open shell and the cut lemon. A second layer carries
+the marble veining without the floor's joints. The 60 mm slab covers the
+tallest generated bay and the wider procedural top. The silverware,
+serving pieces, stone and food are reconstructions.
+
+The dining room’s exposure meter counts the direct sunlight that the
+renderer draws separately on floors and walls. It subtracts the share
+already scattered into the room. This changes exposure only in dining
+rooms with a sun patch. To check the effect, compare the Palmer’s
+window-side tables at noon with the Sherman’s shaded tables.
+
 A plan module authors such a room with `authoring(levels)` from
 `interiors/lib/hotel-public-decor.mjs`. `seat` stands a kit piece on
 the floor, `raised` sets one on a counter, shelf or wall, and `fix`

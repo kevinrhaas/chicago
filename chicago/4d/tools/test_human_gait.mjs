@@ -550,4 +550,45 @@ for (const [asset, age] of [['child_toddler_1904', 3], ['child_boy_1812', 8], ['
   assert.deepEqual(a.log.map(r => r.foot.l.toArray()), b.log.map(r => r.foot.l.toArray()), 'deterministic');
   console.log('deterministic: PASS');
 }
+
+// T-4858. Interrupt the closing step while the gait still owns both arms.
+// Measure each wrist from its shoulder, so walking forward is not a jump.
+{
+  const driver = data(await js('driver-life.js'));
+  const { createHumanActions } = await import(data((await js('human-actions.js')).replace('./driver-life.js', driver)));
+  const id = 'bardwell_otis_1835';
+  for (const hz of [30, 60, 120]) {
+    const { scene, animations } = await load(id, 1);
+    const root = new THREE.Group(), mixer = new THREE.AnimationMixer(scene);
+    root.add(scene);
+    mixer.clipAction(animations.find(a => a.name === 'walk')).play();
+    mixer.update(0); root.updateMatrixWorld(true);
+    const gait = createHumanGait({ id, scene }), actions = createHumanActions({ id, scene, greeting: null });
+    assert.ok(gait.bound && actions.bound);
+    const dt = 1 / hz, pause = Math.round(1.95 * hz);
+    const wrist = s => scene.getObjectByName('hand_' + s).getWorldPosition(new THREE.Vector3())
+      .sub(scene.getObjectByName('upperarm_' + s).getWorldPosition(new THREE.Vector3()));
+    let prev, peak = 0, travel = 0;
+    for (let i = 0; i <= pause + Math.ceil(0.3 * hz); i++) {
+      const state = i === pause ? 'standing' : 'walking';
+      const moved = state === 'walking' ? gait.speed * gait.pace * dt : 0;
+      root.position.z += moved; root.updateMatrixWorld(true); mixer.update(dt);
+      gait.apply(dt, { state, moved });
+      actions.apply(dt, { state, root, gait });
+      if (i < pause) continue;
+      assert.equal(gait.mode, i === pause ? 'close' : 'walk');
+      root.updateMatrixWorld(true);
+      const arms = [wrist('l'), wrist('r')];
+      if (prev) for (const [j, arm] of arms.entries()) {
+        const d = arm.distanceTo(prev[j]);
+        peak = Math.max(peak, d / dt);
+        travel += d;
+      }
+      prev = arms;
+    }
+    assert.ok(peak < 2.2, `restart at ${hz} Hz: wrist speed ${peak} m/s`);
+    assert.ok(travel > 0.2, 'arms resume their swing');
+    console.log(`T-4858: ${hz} Hz restart, wrist speed ${peak.toFixed(2)} m/s, combined travel ${travel.toFixed(3)} m: PASS`);
+  }
+}
 console.log('human gait: PASS');

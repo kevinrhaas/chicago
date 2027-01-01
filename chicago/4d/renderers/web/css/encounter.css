@@ -24,6 +24,23 @@ dialog.encounter {
 }
 dialog.encounter[open] { display: flex; flex-direction: column; }
 .encounter::backdrop { background: linear-gradient(90deg, transparent 48%, #08060450); }
+.ec-speaker:not([hidden]) {
+  position: fixed; left: 0; top: 0; z-index: 16; pointer-events: none;
+  display: flex; align-items: center; gap: 7px; max-width: min(220px, 59vw);
+  padding: 5px 10px; border: 1px solid var(--edge-strong, var(--edge)); border-radius: 14px;
+  font: 600 13px/1.2 var(--font-label, system-ui); color: var(--ink);
+  background: var(--panel-solid); box-shadow: 0 2px 6px #0004;
+}
+.ec-speaker::after {
+  position: absolute; content: ''; left: 50%; top: 100%; margin-left: -4px;
+  border: 4px solid transparent; border-top-color: var(--grade-attested-ink, var(--brass));
+}
+.ec-speaker-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ec-signal { display: flex; gap: 2px; align-items: center; transform: scaleY(.24); color: var(--ink-dim); }
+.ec-voiced .ec-signal { color: var(--grade-attested-ink, var(--brass)); }
+.ec-signal i { width: 2px; height: 6px; border-radius: 1px; background: currentColor; }
+.ec-signal i:nth-child(even) { height: 11px; }
+.ec-signal i:nth-child(3) { height: 14px; }
 .encounter * { box-sizing: border-box; }
 .encounter :is(button, input) { color: inherit; font: inherit; background: none; border: none; padding: 0; }
 .encounter button { cursor: pointer; min-height: 40px; text-align: left; }
@@ -45,6 +62,10 @@ dialog.encounter[open] { display: flex; flex-direction: column; }
 .ec-history .ec-past { border-left: 2px solid var(--edge); padding-left: 10px; overflow-wrap: anywhere; }
 .encounter .ec-you { font-weight: 600; margin: 3px 0 -5px; overflow-wrap: anywhere; }
 .ec-notice { font-size: .9em; color: var(--ec-brass); }
+.encounter .ev-progress + p { color: var(--ink-dim); margin: 4px 0 8px; }
+.ec-others { font-size: .95em; }
+.ec-others summary { min-height: 42px; color: var(--ink-dim); }
+.ec-others[open] { padding-left: 10px; border-left: 2px solid var(--edge); }
 .ec-options { border-top: 1px solid var(--edge); }
 .ec-options button, .ec-actions > button {
   display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 10px;
@@ -54,8 +75,19 @@ dialog.encounter[open] { display: flex; flex-direction: column; }
 .encounter button svg { flex: none; }
 .ec-options button span, .ec-actions > button span { flex: 1; }
 .encounter .ec-exchange { color: var(--ec-brass); }
-.ec-controls { justify-content: space-between; }
+.ec-controls { flex: none; justify-content: space-between; padding: 0 16px; border-top: 1px solid var(--edge); }
 .ec-controls button, .ec-modes button { color: var(--ec-brass); font-size: .9em; font-weight: 600; }
+.ec-controls .ec-chat[aria-pressed=true] { color: var(--brass); }
+.ec-local:not([hidden]) { margin: 10px 0 6px; font-size: .88em; color: var(--ink-dim); }
+.ec-setup:not(:empty) { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.ec-setup button { color: var(--ec-brass); font-weight: 600; padding: 6px 10px; }
+.ec-setup .ec-get { background: var(--ec-brass); color: #162337; border-radius: 7px; }
+.encounter .ec-get:hover { color: var(--ink); }
+.ec-controls .ec-chat { flex-shrink: 0; }
+@media (max-width: 410px) {
+  .encounter .ec-controls { padding-inline: 10px; gap: 6px; font-size: .94em; }
+  .ec-controls button { line-height: 1.15; }
+}
 .ec-more::after { content: ' +'; }
 .ec-more[aria-expanded=true]::after { content: ' −'; }
 .ec-modes { gap: 6px; margin: 6px 0; }
@@ -86,4 +118,6 @@ dialog.encounter[open] { display: flex; flex-direction: column; }
   .encounter .ec-header { padding: 5px 10px; }
   .encounter h2 { font-size: 1.1em; }
   .ec-form { padding: 6px; }
+  .ec-controls { padding: 0 9px; }
+  .ec-controls button { min-height: 32px; }
 }

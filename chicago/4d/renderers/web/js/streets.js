@@ -1640,6 +1640,21 @@ const ROAD_VERTEX = /* glsl */`
   vRoadWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;
 `;
 
+// T-4848. A depression is positive down, in metres. Recover its east/north
+// slope from the two screen derivatives so the sun lights the correct bank
+// on bends too. Fade out as the marks become too small to resolve. No
+// displacement of the terrain, track, or the feet and wheels that ride it.
+export const EARTH_RELIEF = /* glsl */`
+vec3 earthRelief(vec2 en, float depth) {
+  vec2 dx = dFdx(en), dy = dFdy(en);
+  float area = dx.x * dy.y - dx.y * dy.x;
+  vec2 slope = dFdx(depth) * vec2(dy.y, -dy.x) + dFdy(depth) * vec2(-dx.y, dx.x);
+  slope *= sign(area) / max(abs(area), 1.e-8);
+  float resolved = 1.0 - smoothstep(0.0008, 0.012, dot(dx, dx) + dot(dy, dy));
+  return vec3(clamp(slope, -0.55, 0.55) * resolved, resolved);
+}
+`;
+
 /**
  * T-1811 — the worked roadway, per fragment. No texture fetch but the grit:
  * the coarse scales are value noise in the street's own frame (u across, metres
@@ -1698,6 +1713,17 @@ const ROAD_FRAGMENT = /* glsl */`
   vec3 chiDirt = mix(uDirtRest, uDirtLane, smoothstep(0.30, 0.80, chiWear)) * chiBroad;
   chiDirt = mix(chiDirt, uSod, 0.55 * chiShoulder);
   chiDirt *= 1.0 - 0.18 * chiRut;
+  // T-4848, L327. Shorter wheel cuts across the existing broad lanes.
+  // Loose dirt catches on either lip and fine grit packs down in the cut.
+  // Leave the untravelled shoulders and standing mud alone.
+  float chiDrift = 1.3 * chiWander + 0.33 * (chiLanes - 0.5) + 0.068 * (chiClump - 0.5);
+  float chiCut = chiNoise(vec2(chiAlong / 5.4 + chiSeed, (chiAcross - chiDrift) / 0.16));
+  float chiLoad = smoothstep(0.3, 0.8, chiWear) * (1.0 - chiWet);
+  float chiBed = smoothstep(0.61, 0.82, chiCut);
+  float chiLip = smoothstep(0.45, 0.61, chiCut) * (1.0 - chiBed);
+  vec3 chiCutRelief = earthRelief(chiEN, chiLoad * (0.020 * chiBed - 0.005 * chiLip + 0.016 * chiRut));
+  float chiPress = chiLoad * chiCutRelief.z;
+  chiDirt *= 1.0 + chiPress * (0.13 * chiLip - 0.32 * chiBed);
   chiDirt = mix(chiDirt, uMud, 0.7 * chiWet);
   diffuseColor.rgb = min(chiDirt * mix(1.0, chiGrain, mix(0.65, 0.2, chiWet)), vec3(1.0));
   diffuseColor.a = chiCover;
@@ -1708,6 +1734,7 @@ const ROAD_NORMAL = /* glsl */`
   // The grit's relief in a world tangent frame (east, north, up), as T-1797's
   // strip does: full on dry dirt, levelled where it is wet.
   vec2 chiXY = (chiGrit.gb * 2.0 - 1.0) * mix(1.0, 0.2, chiWet);
+  chiXY = chiXY * (1.0 - 0.58 * chiPress * chiBed) + chiCutRelief.xy;
   vec3 chiTn = normalize(vec3(chiXY, 1.0));
   vec3 chiEastV = normalize((viewMatrix * vec4(1.0, 0.0, 0.0, 0.0)).xyz);
   vec3 chiT = normalize(chiEastV - normal * dot(chiEastV, normal));
@@ -1716,6 +1743,7 @@ const ROAD_NORMAL = /* glsl */`
 `;
 
 const ROAD_HEAD = /* glsl */`
+${EARTH_RELIEF}
 varying vec4 vRoad;
 varying vec4 vRoadEnds;
 varying vec2 vRoadUv;

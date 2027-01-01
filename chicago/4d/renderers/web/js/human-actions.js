@@ -1683,6 +1683,9 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
   const releaseSeconds = 0.55;
   const greetSeconds = 1.7, liftSeconds = 0.65;
   let lastState = null, standingHands = 0;
+  // T-4858. The legs choose a new leading foot when a stop is interrupted.
+  // Give the free arms time to recover the same rhythm as the legs.
+  let armPhase = 0, closingStep = false, phaseOffset = 0, recover = 0;
 
   function choosePose() {
     const r = rand();
@@ -1929,7 +1932,17 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
       // forearm from the elbow, then the hand along it, so the swing does not depend on
       // what the clip did with the arm.
       if (gait && gw > 1e-4) {
-        const A = ARM_SWING, phase = fin(gait.phase), P = gait.profile ?? {};
+        const A = ARM_SWING, cycle = fin(gait.phase), P = gait.profile ?? {};
+        if (closingStep && gait.mode === 'walk') {
+          // Take the shorter arc through the periodic table, even across heel strike.
+          phaseOffset = armPhase - cycle;
+          phaseOffset -= Math.round(phaseOffset);
+          recover = 1;
+        }
+        closingStep = gait.mode === 'close';
+        const phase = recover > 0 ? cycle + phaseOffset * smooth(recover) : cycle;
+        armPhase = phase;
+        if (recover > 0) recover = Math.max(0, recover - dt / 0.2);
         const [rom, at] = A.rom[P.female === true || skirt ? 'female' : P.female === false ? 'male' : 'all'];
         // Use the current speed all the way down to a stop. Falling back to
         // the usual walking speed at 0.3 m/s snapped both wrists forward.
@@ -1999,7 +2012,10 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
           const thumbWalk = 0.8 + 0.1 * clamp((L.handLen - 0.12) / 0.03, 0, 1) + (free ? 0.009 * (1 + release) * L.longHand * (1 - rr) : 0);
           thumbIn(s, thumbWalk + (RUN_ARM.thumb - thumbWalk) * rr, gw);
         }
-      } else { gaitArm.l = 0; gaitArm.r = 0; }
+      } else {
+        gaitArm.l = 0; gaitArm.r = 0;
+        closingStep = false; recover = 0;
+      }
 
       if (standing) {
         poseHold -= dt;

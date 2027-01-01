@@ -5469,7 +5469,6 @@
    "params": {
     "profile": "compote",
     "n": 2,
-    "seg": 8,
     "glasses": 2
    },
    "materials": {
@@ -5477,8 +5476,24 @@
      "wants": "earthenware",
      "colour": [
       0.94,
-      0.89,
-      0.77
+      0.91,
+      0.85
+     ]
+    },
+    "rim": {
+     "wants": "earthenware",
+     "colour": [
+      0.43,
+      0.53,
+      0.67
+     ]
+    },
+    "well": {
+     "wants": "earthenware",
+     "colour": [
+      0.86,
+      0.84,
+      0.8
      ]
     },
     "glass": {

@@ -37,12 +37,19 @@ export function encounterVoice(personId, { actor, age, child, toddler, sex, deli
   if (!Object.hasOwn(DELIVERY, delivery)) delivery = 'talk';
   if (!Object.hasOwn(AFFECT, emotion)) emotion = 'neutral';
   const [pitch, pace, gain] = DELIVERY[delivery], [inflection, speed] = AFFECT[emotion];
+  // Consecutive crowd IDs can change only the low bits of the casting hash.
+  // Mix the suffix through a few more rounds without changing anyone's cast.
+  // Carry a person's higher or lower register over to the device reader.
+  const variation = hash(`${personId}:vocal-range`);
+  const range = ((variation >>> 16) & 255) / 127.5 - 1;
+  const cadence = ((variation >>> 8) & 255) / 127.5 - 1;
   return {
     profile, seed, register, delivery, emotion, gain,
-    timbre: .965 + .07 * ((seed >>> 16) & 255) / 255,
+    // Media playback shifts both pitch and tempo. Keep the shift under a semitone.
+    timbre: 2 ** (range * (young ? .6 : .85) / 12),
     toddler: years != null ? years < 4 : toddler ?? /(^|_)(toddler|baby|infant)(_|$)/i.test(asset),
-    rate: clamp((.94 + .1 * ((seed >>> 8) & 255) / 255 - (mature && !young ? .04 : 0)) * pace * speed, .72, 1.28),
-    pitch: clamp(.92 + .16 * (seed >>> 24) / 255 + (young ? .22 : mature ? -.05 : 0) + pitch + inflection, .75, 1.42),
+    rate: clamp((.99 + .04 * cadence + .02 * range - (mature && !young ? .04 : 0)) * pace * speed, .72, 1.28),
+    pitch: clamp(1 + .08 * range + (young ? .22 : mature ? -.05 : 0) + pitch + inflection, .75, 1.42),
   };
 }
 
@@ -54,6 +61,12 @@ const READERS = {
 export function chooseReader(voices, casting) {
   const eligible = voices.filter(v => v.localService === true && /^en([-_]|$)/i.test(v.lang) && !NOVELTY.test(v.name));
   if (!eligible.length) return null;
+  // Browsers can replace voice objects and expand the list after speech starts.
+  // Keep this person's previous reader only while it still qualifies as local.
+  const previous = casting.reader;
+  const retained = previous && eligible.find(v => v.voiceURI === previous.voiceURI
+    && v.name === previous.name && v.lang === previous.lang);
+  if (retained) return retained;
   const same = eligible.filter(v => READERS[casting.register].test(v.name));
   const pool = same.length ? same : eligible;
   const domestic = pool.filter(v => /^en[-_]us$/i.test(v.lang));
@@ -90,13 +103,21 @@ export async function deviceReader(casting, signal) {
   } catch { return null; }
 }
 
-/** Keep each utterance below browser speech limits while preserving every word. */
+/** Keep each utterance below browser speech limits while preserving every word.
+ * When a sentence is too long, let the speaker breathe at a clause boundary. */
 export function speechPieces(text) {
   const pieces = [];
   while (text.length > 180) {
-    const cut = text.slice(0, 180);
-    const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('? '), cut.lastIndexOf('! '));
-    const n = (end >= 0 ? end : cut.lastIndexOf(' ')) + 1 || 180;
+    const cut = text.slice(0, 181);
+    let sentence = 0, clause = 0;
+    for (const mark of cut.matchAll(/[.!?,;:—–]["’”]?(?=\s)/g)) {
+      const end = mark.index + mark[0].length;
+      if (mark[0] === '.' && /\b(?:Mr|Mrs|Ms|Dr|Rev|St|Capt|Col|Gen|Lt|[A-Z])\.$/.test(cut.slice(0, end))) continue;
+      if (/^[.!?]/.test(mark[0])) sentence = end;
+      else if (end >= 60) clause = end;
+    }
+    const space = cut.lastIndexOf(' ', 179);
+    const n = sentence || clause || (space > 0 ? space + 1 : 180);
     pieces.push(text.slice(0, n));
     text = text.slice(n);
   }

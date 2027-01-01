@@ -206,6 +206,62 @@ function framed(q, alongIsAB) {
   return { a, b, c, d, t, n, along: L };
 }
 
+// T-4850. Signed distance across the roadway in millimetres. Carry the
+// original centre line through every clipped polygon and feathered margin.
+// The two sides can taper independently. A curved street has a fresh pair
+// of midpoints at every bend. Map UVs stay in their shared world frame.
+function wheelFrame({a,b,c,d,n}) {
+  const p = lerp(a, d, .5), q = lerp(b, c, .5);
+  const t = sub(q, p), k = 1 / (len(t) || 1);
+  const x = -t[1] * k, y = t[0] * k;
+  const sign = x * n[0] + y * n[1] < 0 ? -1 : 1;
+  // Across Calumet's turn the shared ends are oblique. Convert the
+  // perpendicular projection to metres on the cross-section itself, so
+  // both quads agree everywhere along their common edge, even after a cut.
+  const unit = (u, v) => {
+    const axis = sub(v, u), span = len(axis) || 1;
+    return [axis[0] / span, axis[1] / span];
+  };
+  const ad = unit(a, d), bc = unit(b, c);
+  const ca = Math.abs(ad[0] * x + ad[1] * y), cb = Math.abs(bc[0] * x + bc[1] * y);
+  return (e, north) => {
+    const u = Math.abs((e - a[0]) * ad[1] - (north - a[1]) * ad[0]);
+    const v = Math.abs((e - b[0]) * bc[1] - (north - b[1]) * bc[0]);
+    const cosine = ca + (cb - ca) * u / Math.max(1e-6, u + v);
+    return Math.round(1000 * sign * ((e - p[0]) * x + (north - p[1]) * y) / Math.max(.1, cosine));
+  };
+}
+
+// Reconstructed (L296). Wheels follow a pair of wandering paths on each
+// half of the street. They polish the sand in the sheet asphalt, but scour
+// loose limestone out of the macadam, leaving a dusty lip beside each rut.
+// Use world metres so a mark never repeats at the edge of a 4 m paving map.
+const WHEEL_WEAR = `
+  float chiPolish = 0.0;
+  float chiFootprint = length(fwidth(vChiSeasonXZ));
+  if (chiFootprint < 0.22 && uChiSnow < 1.0) {
+    float visible = (1.0 - smoothstep(0.04, 0.22, chiFootprint)) * (1.0 - uChiSnow);
+    float loose = uChiLimestone;
+    float drift = chiSeasonNoise(vChiSeasonXZ * 0.072 + 17.8);
+    float ravel = chiSeasonNoise(vChiSeasonXZ * 2.3);
+    float dust = chiSeasonNoise(vChiSeasonXZ * 16.2) - 0.5;
+    dust *= 1.0 - smoothstep(0.014, 0.07, chiFootprint);
+    float lane = abs(vChiRoad) - 1.86 - 1.18 * (drift - 0.5);
+    float offset = abs(lane) - 0.69 + (0.046 + loose * 0.07) * (ravel - 0.5);
+    float w = 0.22 + loose * 0.096 + 0.19 * ravel;
+    float track = 1.0 - smoothstep(0.0, w, abs(offset));
+    float passage = chiSeasonNoise(vChiSeasonXZ * 0.39);
+    float rim = 1.0 - smoothstep(0.0, 0.17, abs(abs(offset) - w));
+    float strength = visible * (0.32 + 0.68 * smoothstep(0.15, 0.86, passage + 0.24 * dust));
+    float worn = 1.0 - smoothstep(0.0, w * 2.15, abs(offset + 0.16 * (drift - 0.5)));
+    float cut = (track * 0.63 + worn * 0.37) * strength;
+    float grit = visible * (0.08 + loose * 0.19 + cut * 0.47) * dust;
+    diffuseColor.rgb *= 1.0 + grit + (0.09 + 0.09 * loose) * rim * strength
+                       - (0.30 + 0.10 * loose) * cut;
+    chiPolish = (0.21 - 0.14 * loose) * cut;
+  }
+`;
+
 /**
  * The framed quad to plan triangles on a grid no coarser than MAX_EDGE_M either
  * way, by bilinear interpolation, each vertex carrying its metric (along, across)
@@ -1016,6 +1072,8 @@ export async function createStreetGrid({
         depth: seam ? 0 : depth, level: seam ? null : level,
         lift: cls === 'carriageway' ? c.lift : c.lift + priority * PRIORITY_LIFT_M,
         offset: c.offset - priority * 0.3,
+        wheel: cls === 'carriageway' && library.has(surface?.material)
+          && ['sheet_asphalt', 'macadam'].includes(surface.material) ? [] : null,
         pos: [], uv: [], conf: [], spans: [], seam: seam ? [] : null, seamEnd: seam ? [] : null,
       });
     }
@@ -1056,6 +1114,7 @@ export async function createStreetGrid({
     const worldLaid = !lib || !lib.sheet.directional;
     const lay = (tris, frame) => {
       const northSouth = Math.abs(frame.t[1]) > Math.abs(frame.t[0]);
+      const acrossRoad = buf.wheel && (frame.acrossRoad ?? wheelFrame(frame));
       for (const tri of tris) {
         for (const [e, n, u, v] of tri) {
           const below = cls === 'carriageway' ? ROAD : offsetAt(e, n);
@@ -1063,6 +1122,7 @@ export async function createStreetGrid({
           if (worldLaid) buf.uv.push((northSouth ? n : e) / along, (northSouth ? e : n) / along);
           else buf.uv.push(u / along, v / across);
           buf.conf.push(level);
+          if (acrossRoad) buf.wheel.push(acrossRoad(e, n));
           if (seamAt) { buf.seam.push(seamAt(e, n)); buf.seamEnd.push(...seamEndAt(e, n)); }
         }
       }
@@ -1138,7 +1198,8 @@ export async function createStreetGrid({
     // polygon once cut. Each keeps the frame its tiles are laid in.
     w.items = w.quads.map((q) => {
       const f = framed(q, w.quads.length > 1 || w.pieceOf || len(sub(q[1], q[0])) >= len(sub(q[3], q[0])));
-      return { quad: q, poly: null, frame: w.pieceOf ?? { origin: f.a, t: f.t, n: f.n } };
+      const frame = w.pieceOf ?? { origin: f.a, t: f.t, n: f.n };
+      return { quad: q, poly: null, frame: { ...frame, acrossRoad: wheelFrame(f) } };
     });
     // The edges a lower roadway can fade over: a quad's sides, less the ones it
     // shares with the next quad of its own curve.
@@ -1449,11 +1510,13 @@ export async function createStreetGrid({
   for (const buf of bufs.values()) {
     const c = CLASSES[buf.cls];
     // T-3173: the hooks below outlive this loop; they read this, not `buf.seam`.
-    const seam = !!buf.seam;
+    const seam = !!buf.seam, wheel = !!buf.wheel;
+    const limestone = { value: buf.material === 'macadam' ? 1 : 0 };
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(buf.pos, 3));
     geo.setAttribute('uv', new THREE.Float32BufferAttribute(buf.uv, 2));
     geo.setAttribute('_confidence', new THREE.Float32BufferAttribute(buf.conf, 1));
+    if (wheel) geo.setAttribute('roadMM', new THREE.Int16BufferAttribute(buf.wheel, 1));
     geo.computeVertexNormals();
     geo.computeBoundingSphere();
     const lib = buf.material ? library.get(buf.material) : null;
@@ -1488,6 +1551,14 @@ export async function createStreetGrid({
         '#include <begin_vertex>', '#include <begin_vertex>' + SEASON_VERTEX_ASSIGN + (seam ? SEAM_VERTEX_ASSIGN : ''));
       let f = SEASON_FRAGMENT_DECL + SEASON_HEAD + (seam ? SEAM_FRAGMENT_DECL : '') + shader.fragmentShader.replace(
         '#include <color_fragment>', '#include <color_fragment>' + SEASON_FRAGMENT_APPLY);
+      if (wheel) {
+        shader.uniforms.uChiLimestone = limestone;
+        shader.vertexShader = 'attribute float roadMM;\nvarying float vChiRoad;\n' + shader.vertexShader.replace(
+          '#include <begin_vertex>', '#include <begin_vertex>\n  vChiRoad = roadMM * 0.001;\n');
+        f = 'uniform float uChiLimestone;\nvarying float vChiRoad;\n' + f
+          .replace('#include <color_fragment>', '#include <color_fragment>' + WHEEL_WEAR)
+          .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor *= 1.0 - chiPolish;\n');
+      }
       if (seam) f = f.replace('#include <alphamap_fragment>', '#include <alphamap_fragment>' + SEAM_FRAGMENT_ALPHA);
       shader.fragmentShader = f;
     };
@@ -1503,7 +1574,7 @@ export async function createStreetGrid({
     }
     mat.name = `street-grid-${buf.cls}${buf.material ? `-${buf.material}` : ''}`;
     confidence?.patch(mat);
-    mat.customProgramCacheKey = () => `chicago4d-street-grid-${seam ? 'seam-' : ''}${lib ? 'mapped' : 'flat'}`;
+    mat.customProgramCacheKey = () => `chicago4d-street-grid-${seam ? 'seam-' : ''}${lib ? 'mapped' : 'flat'}${wheel ? '-wear' : ''}`;
     const mesh = new THREE.Mesh(geo, mat);
     mesh.name = `street-grid-${buf.cls}${buf.material ? `-${buf.material}` : ''}${buf.priority ? `-p${buf.priority}` : ''}${buf.depth ? `-d${buf.depth}` : ''}`;
     // T-3389: a roadway is a ground decal drawn in its level's order (ROAD_RENDER_ORDER);
@@ -1534,6 +1605,7 @@ export async function createStreetGrid({
     buf.pos.length = 0;
     buf.uv.length = 0;
     buf.conf.length = 0;
+    if (wheel) buf.wheel.length = 0;
     if (buf.seam) {
       buf.seam.length = 0;
       buf.seamEnd.length = 0;

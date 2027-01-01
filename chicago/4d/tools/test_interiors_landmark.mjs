@@ -11,8 +11,8 @@ import { cellOf, reach, standAt, STEP_M } from '../interiors/lib/walk.mjs';
 import { PATTERN, REPEAT_M } from '../interiors/lib/crosby-patterns.mjs';
 import { drawHotelPublicDecor } from '../interiors/lib/hotel-public-decor.mjs';
 import { FINISH } from '../interiors/lib/finish.mjs';
-import { HOTEL_PATTERN } from '../interiors/lib/hotel-patterns.mjs';
-import { CONTACT, CONTACT_SHAPE } from '../interiors/lib/models.mjs';
+import { HOTEL_PATTERN, TREMONT_PATTERN } from '../interiors/lib/hotel-patterns.mjs';
+import { buildModel, CONTACT, CONTACT_SHAPE, instancesOf } from '../interiors/lib/models.mjs';
 import { BUDGET } from '../interiors/lib/assemble.mjs';
 import * as door from '../interiors/lib/door.mjs';
 import * as job from '../interiors/lib/entry-job.mjs';
@@ -255,8 +255,13 @@ function checkHotelContacts(x, plan) {
   assert.match(shader.vertexShader, /vContact = ipContact/);
   assert.match(shader.fragmentShader, /dot\(texture2D\(alphaMap, vAlphaMapUv\), vContact\)/);
   assert.equal(mesh.material.alphaMap.image.data.length, 32 * 32 * 4);
-  const { chair, table, stair } = CONTACT_SHAPE;
+  assert.match(shader.fragmentShader, /smoothstep\(0\.0, 1\.0, dot\(d, d\)\)/);
+  const { chair, table, stair, vessel, solid } = CONTACT_SHAPE;
   const alpha = furniture.hotelContactAlpha;
+  close(alpha(0.8, 0.5, vessel), alpha(0.68, 0.74, vessel));
+  close(alpha(0.8, 0.5, vessel), alpha(0.8, 0.5, solid));
+  assert.equal(alpha(0.8, 0.9, vessel), 0);
+  assert.ok(alpha(0.8, 0.9, solid) > 0);
   assert.ok(alpha(0.78, 0.76, chair) > alpha(0.5, 0.5, chair));
   assert.ok(alpha(0.885, 0.835, table) > alpha(0.5, 0.5, table));
   assert.ok(alpha(0.5, 0.95, stair) > alpha(0.5, 0.4, stair));
@@ -285,7 +290,9 @@ function checkHotelContacts(x, plan) {
     let k = 0;
     for (let i = 0; i < c.room.length; i++) {
       if (!dining.has(c.room[i]) || !shown.has(c.owner[i])) continue;
-      assert.equal(channel.getComponent(k, c.shape[i]), 1);
+      // Four zeroes select the round serving foot. Other masks keep one channel
+      // even when the visible instances move between slots as the budget changes.
+      for (let j = 0; j < 4; j++) assert.equal(channel.getComponent(k, j), Number(j === c.shape[i]));
       close(mesh.instanceMatrix.array[k * 16 + 12], c.matrix[i * 16 + 12]);
       k++;
     }
@@ -499,6 +506,67 @@ test('each diner has a plate centred on the linen print and a glass to the right
   }
 });
 
+test('the Tremont marble covers both bar models and carries the served plates', () => {
+  const plan = read('interiors/landmarks/tremont_house_1871.plan.json'), kit = read('interiors/furniture/models.json');
+  const bar = plan.seats.find(s => s.id === 'oyster_bar'), room = plan.rooms.find(r => r.id === bar.room);
+  const { instances, models: [id] } = instancesOf({ ...plan, slots: [bar], fittings: [] }, kit);
+  const wood = new THREE.Box3();
+  for (const part of buildModel(kit, id).parts) {
+    wood.union(new THREE.Box3().setFromArray(part.position).applyMatrix4(new THREE.Matrix4().fromArray(instances.matrix)));
+  }
+  // Every other generated bay stands a little taller to avoid flicker where the tops lap.
+  const fit = furniture.fitOf(kit.models[id]), bays = [];
+  const n = furniture.fitBays(instances.matrix, 0, bays, 0, fit);
+  for (let i = 0; i < n; i++) {
+    const bay = new THREE.Box3().setFromArray([-fit.W / 2, 0, -fit.D / 2, fit.W / 2, fit.H, fit.D / 2]);
+    wood.union(bay.applyMatrix4(new THREE.Matrix4().fromArray(bays, 16 * i)));
+  }
+  const marble = new THREE.Box3(), plates = [];
+  const B = { poly(cls, level, pts, uv, normal, tag, tint, pattern) {
+    if (pattern === TREMONT_PATTERN.counter) marble.union(new THREE.Box3().setFromArray(pts.flat()));
+    if (pattern === TREMONT_PATTERN.china) plates.push(pts[0][1]);
+  } };
+  drawHotelPublicDecor(B, { ...plan, fixtures: plan.fixtures.filter(f => f.kind === 'oyster_bar') }, room, { trim: 9 });
+  assert.ok(marble.max.y > wood.max.y, 'the marble clears the highest bay');
+  for (const a of ['x', 'z']) assert.ok(marble.min[a] < wood.min[a] && marble.max[a] > wood.max[a], 'the marble covers the wood');
+  assert.ok(plates.every(y => y > marble.max.y), 'all the china is visible');
+  assert.equal(plates.filter(y => y - marble.max.y < 0.02).length, 4, 'four portions on the slab');
+});
+
+test('the Tremont serves six tapered half shells clear of the lemon and within the china rim', () => {
+  for (const facing of [0, 90]) {
+    const faces = servedTable(facing, 1, true);
+    const centre = (f, k) => f.pts.reduce((s, p) => s + p[k], 0) / f.pts.length;
+    const plates = faces.filter(f => f.pattern === TREMONT_PATTERN.china);
+    const seafood = faces.filter(f => f.pattern === TREMONT_PATTERN.shellfish);
+    assert.ok(seafood.length > 0);
+    let portions = 0;
+    for (const p of plates) {
+      const x = centre(p, 0), z = centre(p, 2);
+      const range = ([a, , b]) => Math.hypot(a - x, b - z);
+      const food = seafood.filter(f => range(f.pts[0]) < 0.15);
+      if (range(p.pts[0]) < 0.14) {
+        assert.equal(food.length, 0);
+        continue;
+      }
+      portions++;
+      const oysters = food.filter(f => f.uv.every(([u]) => u < 0.5 * REPEAT_M));
+      assert.equal(oysters.length, 6);
+      assert.equal(food.length, 7);
+      const lemon = food.find(f => f.uv.every(([u, v]) => Math.min(u, v) > 0.5 * REPEAT_M));
+      assert.ok(lemon.pts.every(q => range(q) < 0.029));
+      for (const shell of oysters) {
+        assert.equal(shell.finish, FINISH.glazed);
+        assert.ok(shell.pts.every(q => q[1] > p.pts[0][1] && range(q) > 0.03 && range(q) < 0.145));
+        const span = (a, b) => Math.hypot(...shell.pts[a].map((v, j) => v - shell.pts[b][j]));
+        assert.ok(span(1, 5) > span(7, 11), 'the end toward the lemon is narrower');
+        assert.ok(range(shell.pts[3]) > range(shell.pts[9]), 'hinge points toward the lemon');
+      }
+    }
+    assert.equal(seafood.length, 7 * portions);
+  }
+});
+
 // The street fronts face east on State and Clark, west on Dearborn. Bay offsets
 // run from the south on E, from the north on W, each in its own block's frame
 // (the Palmer entrance pavilion projects beyond the main block).
@@ -553,8 +621,9 @@ for (const [name, face] of [['Palmer', 'E'], ['Sherman', 'E'], ['Tremont', 'W']]
     assert.deepEqual(furniture.missing, []);
     const plaster = x.batches.find(b => b.userData.interior.material === 'lime_plaster').geometry.attributes.color.array;
     assert.ok(plaster.includes(199) && plaster.every(v => v > 1), 'ceiling trim uses full-range colour bytes');
-    const pixels = checkPatterns(x, HOTEL_PATTERN);
-    for (const [finish, layer] of Object.entries(HOTEL_PATTERN)) {
+    const prints = name === 'Tremont' ? TREMONT_PATTERN : HOTEL_PATTERN;
+    const pixels = checkPatterns(x, prints);
+    for (const [finish, layer] of Object.entries(prints)) {
       if (layer === HOTEL_PATTERN.plain) continue;
       const rgba = pixels(layer);
       assert.ok(rgba.some((v, i) => v !== rgba[i % 4]), `${finish} is a flat colour`);

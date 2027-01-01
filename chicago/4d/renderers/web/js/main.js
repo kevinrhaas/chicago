@@ -187,6 +187,7 @@ import { createFollow } from './follow.js';
 import { createPeopleLook } from './people-look.js';
 import { nearestFigure, personWins } from './figure-pick.js';
 import { createPersonAttention } from './person-attention.js';
+import { createEncounterCamera } from './encounter-camera.js';
 import { createNameCards, cardTheme, gradeOf, nameCardGrades } from './name-cards.js';
 import { supportsTownTransport } from './transport-scenes.js';
 import { createWells } from './wells.js';
@@ -10040,16 +10041,7 @@ async function boot() {
     // roam entry. Never move the visitor out of a chosen activity or a resume.
     const meet = params.get('meet');
     if (meet && firstEntry && !destination && !resume && !tourEntering && !api.tour?.running && !jauntEntering) {
-      const person = interactions.list.find(t => t.kind === 'person' && t.personId === meet && t.actor && !t.actor.indoors);
-      if (person && !person.actor.disposed) {
-        goToTarget({ kind: 'person', id: meet, label: person.name, then: () => {
-          // The arrival can beat the first visible distance tier on a cold
-          // phone. Give that person time to appear at the checked stand.
-          if (!gateOpen && !conversation) pendingMeeting = {
-            person, e: walker.state.e, n: walker.state.n, until: performance.now() + 15000,
-          };
-        } }, { keepJaunt: true });
-      }
+      awaitMeeting(meet);
     }
     // A Go to selection from Home skips the travel callback. Show the
     // same fair card here, with the chosen picture only for a Photos row.
@@ -11460,7 +11452,7 @@ async function boot() {
   }
   // During Talk the speaker stays in their world. A modest optical zoom keeps
   // the player on their own side of walls, with the normal eye and near plane.
-  let conversationView = 0;
+  const conversationView = createEncounterCamera(camera);
   function canConverse(thing) {
     const a = thing.actor, at = thing.at;
     return !gateOpen && !walker.state.flying && !a?.disposed && !a?.indoors && a?.root?.visible !== false && !a?.jauntHost
@@ -11469,38 +11461,82 @@ async function boot() {
       && !!at && Math.hypot(at[0] - walker.state.e, at[1] - walker.state.n) <= 8
       && interactions.get(thing.id) === thing;
   }
+  // A resident may join the interaction list after Free roam starts, or
+  // change actors before Find arrives. Keep their ID through both waits.
+  function awaitMeeting(id, arrived = false) {
+    if (gateOpen || conversation) return;
+    pendingMeeting = { id, arrived, e: walker.state.e, n: walker.state.n, next: 0, until: performance.now() + 15000 };
+  }
   function updateConversation(dt, interacted) {
     if (pendingMeeting) {
-      const { person, e, n, until } = pendingMeeting;
-      if (gateOpen || conversation || nearbyMenu?.active || interacted || walker.state.flying
-          || performance.now() > until || Math.hypot(e - walker.state.e, n - walker.state.n) > .75
-          || person.actor.disposed || person.actor.indoors || interactions.get(person.id) !== person) {
+      const { id, arrived, e, n, next, until } = pendingMeeting;
+      const now = performance.now();
+      if (!viewIsOwn() || conversation || nearbyMenu?.active || interacted || intent.moving || walkUpBlocked()
+          || guideMe.active || api.tour?.running || api.tour?.pending || api.treks?.active || jauntEntering
+          || now > until || Math.hypot(e - walker.state.e, n - walker.state.n) > .75) {
         pendingMeeting = null;
-      } else if (canConverse(person)) {
-        pendingMeeting = null;
-        void startConversation(person);
+      } else if (now >= next) {
+        pendingMeeting.next = now + 150;
+        const person = interactions.list.find(t => t.kind === 'person' && t.personId === id &&
+          t.actor && !t.actor.indoors && !t.actor.disposed);
+        if (person && !arrived) {
+          pendingMeeting = null;
+          goToTarget({ kind: 'person', id, label: person.name, then: () => awaitMeeting(id, true) }, { keepJaunt: true });
+        } else if (person && canConverse(person)) {
+          pendingMeeting = null;
+          void startConversation(person);
+        }
       }
     }
-    if (!conversation && !conversationView) return;
+    if (!conversation && !conversationView.active) return;
     if (conversation && !canConverse(conversation.thing)) conversation.close();
-    if (!conversationView && (reducedMotion() || xrMode?.presenting)) return;
-    const change = Math.min(1, dt * 2.4);
-    conversationView = reducedMotion() || xrMode?.presenting ? 0
-      : THREE.MathUtils.clamp(conversationView + (conversation ? change : -change), 0, 1);
-    const x = conversationView, blend = x * x * (3 - 2 * x);
-    const narrow = innerWidth < 760 && innerHeight >= innerWidth;
-    camera.zoom = 1 + blend * (conversationZoom - 1);
-    if (blend) {
-      // Shift the projection to make room for the conversation without moving the visitor.
-      const width = camera.aspect * innerHeight;
-      const left = narrow ? 0 : blend * Math.min(195, width * .18), top = narrow ? blend * innerHeight * .24 : 0;
-      const v = camera.view;
-      if (!v?.enabled || v.width !== width || v.height !== innerHeight || v.offsetX !== left || v.offsetY !== top)
-        camera.setViewOffset(width, innerHeight, left, top, width, innerHeight);
-    } else camera.clearViewOffset();
+    conversationView.update(dt, conversation?.distance, reducedMotion(), xrMode?.presenting);
   }
-  let conversationZoom = 1;
-  async function startConversation(thing) {
+  // Look up the current drawing on both opening a shortlist and selecting
+  // someone. A crowd figure can leave, change detail, or be redrawn between
+  // the two. Never keep a mesh, a position or the player's path in the Pack.
+  function streetContacts(scene) {
+    if (scene !== loaded.scene.id || gateOpen || walker.state.flying) return [];
+    const here = walker.state;
+    const people = [];
+    for (const { actor: a } of figureBoxes()) {
+      const id = a.personId || a.extraId || (a.instance?.interaction?.opens === 'role_card' ? 'role:' + a.id : null);
+      if (!id || a.jauntHost || a.disposed || a.indoors || a.posture?.frame?.laid ||
+        ['lie', 'fallen', 'prone'].includes(a.posture?.kind) || api.jauntHosts?.active?.includes?.(id)) continue;
+      const at = a.chairPick ? talkAt.setFromMatrixPosition(a.box.matrixWorld) : a.root?.getWorldPosition(talkAt);
+      if (!at) continue;
+      const metres = Math.hypot(at.x - here.e, -at.z - here.n);
+      if (!(metres <= 8) || api.classmates?.nameOf(a)) continue;
+      const role = a.extraId && fairCards?.fairCard(a.extraId, { day: api.fairThrong?.stats?.day ?? loaded.scene.target_date, hour: sunHour() });
+      const name = a.person?.name || role?.title || (a.extraId ? extraLabel(a.extraId) : a.identity?.role?.title);
+      if (name) people.push({ id, name, metres, actor: a });
+    }
+    return people;
+  }
+  const conversationLibrary = () => residentStories ? api.loadTales().then(t => t.tales.load()).catch(() => null) : null;
+  const conversationModel = id => residentStories && !isExtra(id) && !id.startsWith('role:')
+    ? personRecordModel(id).catch(() => null) : null;
+  const streetVisits = api.streetVisits = {
+    async list(scene, row, except) {
+      const [lib, { nearbyWitnesses }] = await Promise.all([conversationLibrary(), import('./encounter.js')]);
+      return nearbyWitnesses({ scene, contacts: streetContacts(scene), lib, row, except, loadModel: conversationModel,
+        date: world.sunDate ?? loaded.scene.target_date, fire: !!(api.fire?.active || api.postFire?.active) });
+    },
+    meet(scene, id, from, leave) {
+      if (conversation && !leave) return false;
+      const entry = streetContacts(scene).find(c => c.id === id);
+      if (!entry) return false;
+      const known = personThing(entry.actor);
+      const next = known?.actor === entry.actor ? known : talkThing(entry);
+      if (!next || next.personId !== id || next.running || !canConverse(next) ||
+          !interactions.actionsOf(next).some(a => a.id === 'converse')) return false;
+      if (leave) leave();
+      else navigatorUi?.close();
+      void startConversation(next, from);
+      return true;
+    },
+  };
+  async function startConversation(thing, preferred) {
     if (conversation || !canConverse(thing)) return;
     const { actor, personId } = thing;
     api.tales?.card?.close(); api.tales?.askCard?.close();
@@ -11514,14 +11550,12 @@ async function boot() {
     if (dest) faceNearby(dest);
     const at = thing.at;
     const distance = Math.hypot(at[0] - walker.state.e, at[1] - walker.state.n);
-    conversationZoom = THREE.MathUtils.clamp(distance * Math.tan(camera.fov * Math.PI / 360)
-      * (innerWidth < 760 && innerHeight >= innerWidth ? .65 : 1.28), 1, 4.2);
     const turn = Math.atan2(walker.state.e - at[0], walker.state.n - at[1]) * 180 / Math.PI;
     const route = actor?.routeWalker && !actor.path?.pauseStand && actor.pausePath?.(turn) ? actor.path : null;
     const release = api.days?.attend?.(actor?.id ?? personId);
     const showNames = api.nameCards.group.visible;
     api.nameCards.group.visible = false;
-    const session = { thing, actor, personId, close() {
+    const session = { thing, actor, personId, distance, close() {
       if (conversation !== session) return;
       conversation = null;
       api.nameCards.group.visible = showNames;
@@ -11532,17 +11566,18 @@ async function boot() {
     const finish = session.close;
     try {
       const [lib, model, { openEncounter }] = await Promise.all([
-        residentStories ? api.loadTales().then(t => t.tales.load()).catch(() => null) : null,
-        residentStories && !isExtra(personId) && !personId.startsWith('role:') ? personRecordModel(personId).catch(() => null) : null,
+        conversationLibrary(), conversationModel(personId),
         import('./encounter.js'), api.streetTalkReady,
       ]);
       if (conversation !== session || !canConverse(thing)) { finish(); return; }
       const card = openEncounter({ thing, scene: loaded.scene, model, lib, speech: api.streetTalk,
+        streetVisits, preferred,
         routine: residentRoster?.get(personId)?.routine,
         date: world.sunDate ?? loaded.scene.target_date, hour: sunHour(), fire: !!(api.fire?.active || api.postFire?.active),
         where: () => walker.state, treks: api.treks, reducedMotion: reducedMotion(),
         reachable: () => canConverse(thing), onClose: finish,
         soundOn: () => !!api.sound?.speech?.audible,
+        volume: () => api.sound?.speech?.volume ?? 1,
         enable: async () => {
           gesture.unlockAudio();
           for (const key of [MUTE_KEYS.all, MUTE_KEYS.narration]) if (isMuted(soundNow().current, key)) flipSoundKey(key);
@@ -11567,6 +11602,22 @@ async function boot() {
         onEvent: detail => window.dispatchEvent(new CustomEvent('chicago4d:encounter', { detail })),
       });
       session.close = card.close;
+      if (actor?.root && !actor.chairPick) {
+        const point = new THREE.Vector3();
+        let body, head;
+        session.markSpeaker = () => {
+          if (body !== actor.body) {
+            body = actor.body;
+            head = body?.scene?.getObjectByName?.('head');
+          }
+          if (!head || !actor.root.visible || xrMode?.presenting) return card.pin();
+          point.setFromMatrixPosition(head.matrixWorld);
+          point.y += .39;
+          point.project(camera);
+          if (Math.abs(point.z) > 1) return card.pin();
+          card.pin(.5 + point.x / 2, .5 - point.y / 2);
+        };
+      }
     } catch (error) {
       finish();
       problems.push('conversation: ' + error.message);
@@ -13822,6 +13873,7 @@ async function boot() {
     // T-3630: on the held clock like the people under them. On `elapsed` the cards kept fading
     // in and bobbing under setAnimationHold, so every 'restores the frame' pair read them moving.
     api.nameCards?.update(frameDt);
+    conversation?.markSpeaker?.();
     // The day and spacing engines have finished moving the person. Hands, tool
     // and sound now share this frame's real contact, not a separate hammer timer.
     api.workActivity?.update(frameDt, { paused: visualHeld || transportReducedMotion.matches,

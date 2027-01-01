@@ -48,15 +48,19 @@ export function performanceScore({ text = '', delivery, gesture, emotion, durati
   const mode = known(DELIVERIES, delivery, 'talk'), style = DELIVERIES[mode];
   const move = known(GESTURES, gesture, mode === 'shout' || mode === 'yell' ? 'call' : 'explain');
   const face = FACES.has(emotion) ? emotion : mode === 'yell' ? 'mad' : mode === 'whisper' ? 'concentration' : 'neutral';
-  const phones = [], beats = [];
-  let at = .12, accent = 0;
+  const phones = [], beats = [], breaks = [];
+  let at = .12, accent = 0, asks = false;
   const copy = String(text).slice(0, 4096).toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
   for (const token of copy.match(/[a-z']+|[0-9]+|[.,;:!?…—]+/g) ?? []) {
     if (/^[.,;:!?…—]/.test(token)) {
-      at += /[.!?…]/.test(token) ? .31 : .17;
+      const pause = /[.!?…]/.test(token) ? .31 : .17;
+      asks = token.includes('?');
+      if (beats.length) breaks.push({ at: at + pause * .35, question: asks });
+      at += pause;
       accent = at;
       continue;
     }
+    asks = false;
     if (at >= accent && (!beats.length || token.length > 2)) {
       beats.push(at + .12);
       accent = at + 1.05;
@@ -71,7 +75,7 @@ export function performanceScore({ text = '', delivery, gesture, emotion, durati
   const seconds = Math.max(1, at + .12);
   const span = Number.isFinite(duration) && duration > 0 ? duration : seconds;
   const track = phones.length ? timingTrack({ lang: 'en', phones, reviewed: false }) : null;
-  return { mode, move, face, style, seconds, duration: span, beats, voiced, track: track?.error ? null : track };
+  return { mode, move, face, style, seconds, duration: span, beats, breaks, asks, voiced, track: track?.error ? null : track };
 }
 
 export function canPerform(actor) {
@@ -112,7 +116,7 @@ const inert = Object.freeze({ listen() {}, speak() {}, sync() {}, end() {}, acti
 const EXACT = Object.freeze({ exact: true });
 // At five per cent the smoothed IK weight is below one per cent.
 const AT_REST = .05;
-const rest = () => ({ speaking: false, look: true, yaw: 0, pitch: 0, indicate: 0, turn: 0, chin: 0, tilt: 0, lean: 0,
+const rest = () => ({ speaking: false, look: true, expressive: false, brow: 0, yaw: 0, pitch: 0, indicate: 0, turn: 0, chin: 0, tilt: 0, lean: 0,
   offer: null, phase: 0, open: 0, hand: 0, side: 'r', ...GESTURES.explain });
 
 /**
@@ -134,8 +138,9 @@ export function beginPerformance(actor, { reducedMotion = false, visitor } = {})
   const original = actor.emotion?.snapshot?.();
   const lips = new Float32Array(POSE_KEYS.length);
   let closed = false, score = null, elapsed = 0, clock = 0, read = null, level = null;
-  let glance = 2.3 + random(), aside = 0, nod = 0, release = 0;
+  let glance = 0, aside = 0, nod = 0, release = 0;
   let target = null, handSide = side, owned = null;
+  let listening = false, awaiting = false, glanceSide = sign;
 
   function express(name, intensity, transition, hold) {
     if (actor.setEmotion?.(name, { intensity, transition_s: transition, hold_s: hold })) {
@@ -150,17 +155,22 @@ export function beginPerformance(actor, { reducedMotion = false, visitor } = {})
     score = null;
   }
   function listen() {
-    if (closed) return;
+    if (closed || listening) return;
+    listening = true;
+    // Let a question hang for a moment, or let a smile fade into the
+    // next turn. Repeated stop/wait signals must not restart a nod.
+    awaiting = score?.asks && elapsed >= score.duration - Math.min(score.duration * .5, .75);
+    const warm = score?.face === 'smile' || score?.face === 'laugh';
     hush();
-    elapsed = 0;
-    nod = .5 + random() * .45;
+    elapsed = nod = 0;
     glance = clock + 2.9 + random();
     aside = 0;
-    express('concentration', .19, .48, 1.8);
+    express(warm ? 'smile' : 'concentration', warm ? .24 : .12, .52, 1.8);
   }
   function speak(line = {}) {
     if (closed || !canPerform(actor)) return;
     hush();
+    listening = false;
     score = performanceScore(line);
     elapsed = 0;
     read = level = null;
@@ -216,11 +226,22 @@ export function beginPerformance(actor, { reducedMotion = false, visitor } = {})
       actor.life?.nod?.();
       nod = 0;
     }
-    if (clock >= glance) {
-      aside = clock + .52 + random() * .40;
+    const t = score ? elapsed / score.duration * score.seconds : 0;
+    // Look away on a pause, then return to the visitor before yielding
+    // the floor. Time the response to the actual clip, including seeks.
+    let pause = 0, question = 0;
+    if (score && !reducedMotion) for (const mark of score.breaks) {
+      if (mark.at > t + .85) break;
+      if (mark.at < t - .55) continue;
+      if (mark.question) question = Math.max(question, pulse(t, mark.at - .12, .63));
+      else pause = Math.max(pause, pulse(t, mark.at, .36));
+    }
+    const closing = score && score.duration - elapsed < .75;
+    if (!closed && !reducedMotion && clock >= glance && (!score || (!closing && !question && (pause || clock > glance + 1.5)))) {
+      glanceSide = random() < .65 ? sign : -sign;
+      aside = clock + .4 + random() * .29;
       glance = aside + (score ? 2 : 3.4) + random() * 1.25;
     }
-    const t = score ? elapsed / score.duration * score.seconds : 0;
     if (score?.track) {
       poseAt(score.track, t, lips);
       const mouth = actor.actions?.mouth;
@@ -231,12 +252,20 @@ export function beginPerformance(actor, { reducedMotion = false, visitor } = {})
     pose.look = !closed;
     pose.speaking = !!score;
     const acting = !closed && !reducedMotion;
-    const away = acting && clock < aside;
-    aim.yaw = away ? 13 * sign : 0;
-    aim.pitch = away ? -8 : 0;
-    aim.lean = acting ? .95 : 0;
-    aim.tilt = acting ? 2.1 * sign : 0;
-    aim.hand = aim.turn = aim.chin = aim.indicate = 0;
+    const away = acting && !closing && !question && clock < aside;
+    pose.expressive = acting && !!score;
+    aim.yaw = away ? 12 * glanceSide : 0;
+    aim.pitch = away ? -6 : 0;
+    aim.hand = aim.turn = aim.chin = aim.indicate = aim.brow = aim.lean = aim.tilt = 0;
+    if (acting && !score) {
+      const wait = elapsed * cadence;
+      const take = pulse(wait, .5, .5);
+      const settle = smooth((2.6 - wait) / 1.8);
+      aim.brow = extent * (awaiting ? .36 * settle : .31 * take);
+      aim.chin = awaiting ? 1.55 * settle : -4.8 * pulse(wait, .68, .35) + 1.2 * pulse(wait, 1.1, .35);
+      aim.lean = .74 + .95 * take;
+      aim.tilt = sign * (.9 + (awaiting ? 3 : 1.8) * settle);
+    }
     if (acting && score) {
       const { style, move, mode, face } = score;
       const beatTime = elapsed * cadence;
@@ -245,17 +274,33 @@ export function beginPerformance(actor, { reducedMotion = false, visitor } = {})
         // Do not flash an item in a vertical palm mid-turn.
         pose.phase = pose.palm > .55 ? clamp((elapsed / span - .22) / .78) : 0;
       }
-      let beat = 0;
-      for (const at of score.beats) {
-        if (at > t + .34) break;
-        if (at > t - .34) beat = Math.max(beat, pulse(t, at, .34));
+      // The brow leads a phrase accent. The hand marks groups of
+      // words and comes to rest between them, even in long recordings.
+      let beat = 0, lift = 0, lastStroke = 0;
+      let stroke = smooth((2.32 - beatTime) / .8);
+      const scale = score.duration / score.seconds;
+      for (let i = 0; i < score.beats.length; i++) {
+        const at = score.beats[i];
+        if (at > t + .6) break;
+        if (at > t - .5) {
+          beat = Math.max(beat, pulse(t, at, .34));
+          lift = Math.max(lift, pulse(t, at - .08, .43) * (i % 3 ? .16 : .33));
+        }
+        const start = at * scale;
+        if (move !== 'explain' || start < lastStroke + 3.25 / cadence) continue;
+        lastStroke = start;
+        const age = (elapsed - start) * cadence;
+        stroke = Math.max(stroke, .9 * smooth((age + .16) / .5) * smooth((1.75 - age) / .7));
       }
+      const colour = face === 'mad' ? -.7 : face === 'sad' || face === 'surprise' ? .38 : 1;
+      aim.brow = extent * colour * (lift + .51 * question - .08 * pause);
+      if (pose.offer) stroke = smooth((2.62 - beatTime) / .72);
       const force = extent * style.beat * (.65 * beat + .35 * (level ?? beat));
       const reach = smooth((beatTime - .10) / .42) * smooth((2.3 - beatTime) / .65);
       const bearing = direction(actor, target);
       const indicating = move === 'point' && bearing !== null;
       aim.lean = style.lean + force * 1.65;
-      aim.chin = style.chin - 1.7 * force + (face === 'sad' ? -2 : face === 'surprise' ? 2.2 : 0);
+      aim.chin = style.chin + 2.9 * question - 1.7 * force + (face === 'sad' ? -2 : face === 'surprise' ? 2.2 : 0);
       aim.turn = move === 'refuse' ? 8 * Math.sin(beatTime * 11) * pulse(beatTime, .68, .63) : 0;
       aim.tilt = sign * (mode === 'whisper' ? 3.2 : .7 + force);
       if (indicating) {
@@ -279,7 +324,7 @@ export function beginPerformance(actor, { reducedMotion = false, visitor } = {})
           const pull = move === 'beckon' ? pulse(beatTime, .95, .3) + pulse(beatTime, 1.6, .3)
             : move === 'receive' ? smooth((beatTime - .85) / .75) : 0;
           const spread = indicating ? .54 * Math.sin(Math.min(90, Math.abs(bearing)) * Math.PI / 180) : hand.out;
-          aim.hand = Math.min(1, (.84 + .16 * beat) * smooth(beatTime / .5) * smooth((score.duration - elapsed) / .4));
+          aim.hand = Math.min(1, stroke * (.84 + .16 * beat) * smooth(beatTime / .5) * smooth((score.duration - elapsed) / .4));
           if (mode === 'whisper' && move === 'explain') aim.hand *= .6;
           aim.out = -.05 + (spread + .05) * emphasis;
           aim.drop = .5 + (hand.drop - .5) * emphasis - force * .065;
@@ -290,7 +335,7 @@ export function beginPerformance(actor, { reducedMotion = false, visitor } = {})
       }
     }
     const blend = 1 - Math.exp(-dt * 9);
-    for (const k of ['yaw', 'pitch', 'indicate', 'lean', 'chin', 'turn', 'tilt', 'out', 'drop', 'forward', 'curl', 'palm']) {
+    for (const k of ['brow', 'yaw', 'pitch', 'indicate', 'lean', 'chin', 'turn', 'tilt', 'out', 'drop', 'forward', 'curl', 'palm']) {
       pose[k] += (aim[k] - pose[k]) * blend;
     }
     // Unclasp once, then rest the hands at the sides between turns.

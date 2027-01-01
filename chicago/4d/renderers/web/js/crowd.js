@@ -3006,7 +3006,14 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         const pace = p.pace ?? PACE_M_S;
         const running = pace >= RUN_FROM_M_S && b.body.runFrames > 0;
         const stride = running ? b.body.runStride * p.look.scale * Math.sqrt(pace / RUN_M_S) : b.body.walkStride * p.look.scale;
-        p.cycle = ((p.cycle ?? p.phase) + (p.walk ? (pace * (p.spacing?.strideK ?? 1) * (step + (p.lag ?? 0))) / stride : 0)) % 1;
+        // T-4863. placeRoute already includes the slowest companion and
+        // each person's catch-up in partyV. Replace only the forward speed:
+        // spacing's strideK includes the sidestep, paceK is its projection.
+        const strideK = p.spacing?.strideK ?? 1, paceK = p.spacing?.paceK ?? 1;
+        const forward = p.partyV ?? pace * paceK;
+        const speed = p.partyV == null ? pace * strideK : strideK > paceK
+          ? Math.sqrt(forward * forward + pace * pace * (strideK * strideK - paceK * paceK)) : forward;
+        p.cycle = ((p.cycle ?? p.phase) + (p.walk ? speed * (step + (p.lag ?? 0)) / stride : 0)) % 1;
         p.lag = 0;
         // Keep the incoming clip on this footfall while its model streams in.
         if (p.walker && !p.walker.standing) p.walker.actor.phase = p.cycle;
@@ -3078,13 +3085,13 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           const moved = fresh ? Infinity : Math.hypot(p.e - p.cwE, p.n - p.cwN);
           const settle = p.walk || (seatFrame >= 0 && layout.seat) ? 0 : 1;
           p.cs = fresh || p.cs == null ? settle : settle > p.cs ? Math.min(settle, p.cs + since / CARD_STOP_S) : Math.max(settle, p.cs - since / CARD_STOP_S);
-          const pose = cardPose(layout, { walking: !!p.walk, running, seated: seatFrame >= 0, frame: fa + ft, cycle: p.cycle, cyclesPerS: p.walk ? pace / stride : 0 });
+          const pose = cardPose(layout, { walking: !!p.walk, running, seated: seatFrame >= 0, frame: fa + ft, cycle: p.cycle, cyclesPerS: p.walk ? speed / stride : 0 });
           cardAttrs.pose.setXYZW(i, pose.u, pose.start, pose.count, p.cs);
           if (moved < 3) cardAttrs.move.setXYZW(i, (p.e - p.cwE) / since, -(p.n - p.cwN) / since, p.cs > 0 ? 0 : pose.rate, 0);
           else if (p.route && p.walk && !(p.pivot > 0)) {
             // New to the cards: a walker on their way goes on along it at their pace.
             const h = (p.heading * Math.PI) / 180;
-            cardAttrs.move.setXYZW(i, pace * Math.sin(h), -pace * Math.cos(h), p.cs > 0 ? 0 : pose.rate, 0);
+            cardAttrs.move.setXYZW(i, forward * Math.sin(h), -forward * Math.cos(h), p.cs > 0 ? 0 : pose.rate, 0);
           } else cardAttrs.move.setXYZW(i, 0, 0, p.cs > 0 ? 0 : pose.rate, 0);
           p.cwAt = clock; p.cwNo = cardNo; p.cwE = p.e; p.cwN = p.n;
           const dc = ws ? ws.card : p.look.card;

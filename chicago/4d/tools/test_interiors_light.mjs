@@ -900,6 +900,31 @@ function area3(pts) {
   return Math.hypot(x, y, z) / 2;
 }
 
+test("hotel dining meters the direct sun once without changing the shade or other rooms", () => {
+  // The same finishes and window isolate the exposure reading from the material.
+  const plan = { year: 1871, furnished: true, footprint: { width_m: 6, depth_m: 6 },
+    levels: [{ index: 0, floor_m: 0, height_m: 4 }],
+    rooms: [{ id: 'room', kind: 'hotel_hall', level: 0, ceiling: { form: 'flat', height_m: 4 },
+      polygon: [[-3, -3], [3, -3], [3, 3], [-3, 3]] }],
+    portals: [{ id: 'window', kind: 'window', rooms: ['room', 'outside'],
+      edge: [[-1, -3], [1, -3]], sill_m: 0.4, head_m: 3.8, state: 'fixed' }] };
+  const { daylight } = assembleInterior({ plan });
+  const day = { fillUp: [1, 1, 1], ground: [0, 0, 0], key: [1, 0.8, 0.6], keyPlan: [0, 1, -1], exposure: 0 };
+  const patches = DL.sunPatches(daylight, day.keyPlan.map(x => -x));
+  function readRoom(kind) {
+    const bake = L.createLightBake({ plan: { ...plan, rooms: [{ ...plan.rooms[0], kind }] }, panes: daylight.panes, kit: lamps });
+    while (!bake.step());
+    return { shade: bake.compose(day), sun: bake.compose(day, patches), surface: bake.surface[0] };
+  }
+  const hall = readRoom('hotel_hall'), dining = readRoom('hotel_dining');
+  assert.deepEqual(dining.shade.meter, hall.shade.meter);
+  assert.deepEqual(dining.sun.sh, hall.sun.sh, 'the direct patch stays out of the grid');
+  const { area, rho } = dining.surface;
+  const direct = L.luminance(dining.sun.sunIn[0]) * (1 - L.HOTEL_SCATTER) * L.luminance(rho) / (Math.PI * area);
+  assert.ok(direct > 0);
+  assert.ok(Math.abs(dining.sun.meter[0].key - hall.sun.meter[0].key - direct) < 1e-8);
+});
+
 test('hotel surfaces and sun patches share the repeat, scan and room bounds', async () => {
   const { patternMaterials, toBatchedMeshes } = await import('../interiors/lib/batched.mjs');
   const { HOTEL_PATTERN } = await import('../interiors/lib/hotel-patterns.mjs');

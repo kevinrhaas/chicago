@@ -553,11 +553,15 @@ function nodCurve(t) {
 }
 
 /** One natural blink, 0..1..0 over its duration: a fast close and a slower open. */
-function blinkCurve(t, dur = 0.2) {
+function blinkCurve(t, dur, step) {
   if (t < 0 || t >= dur) return 0;
   // T-4379: the top of a single arc was almost never sampled. Allow contact
   // for one frame at 30 Hz and ease away from both the open and shut poses.
   const close = dur * 0.32, open = close + 1 / 30;
+  // T-4859: an uneven frame can straddle the entire contact. Show that
+  // contact once, without delaying the reopening or the next blink.
+  // Beyond 70 ms (a stall or seek), keep the pose at the new time.
+  if (step > 1 / 30 && step <= .07 && t > open && t - step < close) return 1;
   const w = t < close ? t / close : t < open ? 1 : (dur - t) / (dur - open);
   return w * w * (3 - 2 * w);
 }
@@ -920,7 +924,7 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
   const weight = { side: S(), soft: S(), yaw: S() };
   let firstPose = true;
   let weightTarget = { side: between(-1, 1), yaw: between(-2, 2) * DEG }, weightHold = between(2, 6);
-  let blinkNext = between(1, 4), blinkT = -1, blinkDur = 0.2, lastBlinkYaw = 0;
+  let blinkNext = between(1, 4), blinkT = -1, blinkDur = 0.2, blinkStep = 0, lastBlinkYaw = 0;
   let nodT = -1; // a small nod of greeting (T-3415), seconds into it
   const walkTwist = S();
   // T-4314 (People H29): the turn ahead (humans.js `turnLead`), which the head and chest lead.
@@ -1406,7 +1410,11 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
         blinkNext = rand() < 0.12 ? 0.3 : between(2, 6);
         lastBlinkYaw = ty;
       } else if (jump) lastBlinkYaw = ty;
-      if (blinkT >= 0) { blinkT += dt; if (blinkT >= blinkDur) blinkT = -1; }
+      if (blinkT >= 0 && dt > 0) {
+        blinkStep = dt; // a held frame keeps its sampled pose
+        blinkT += dt;
+        if (blinkT >= blinkDur) blinkT = -1;
+      }
       settle();
     },
     get lidFollow() { return lidFollow; },
@@ -1433,7 +1441,7 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
       return out.applyAxisAngle(THREE.Object3D.DEFAULT_UP, lastRoot.rotation.y).add(lastRoot.position);
     },
     /** The eyelids now, 0 open .. 1 shut, for humans.js to write into the face. */
-    get blink() { return blinkT >= 0 ? blinkCurve(blinkT, blinkDur) : 0; },
+    get blink() { return blinkT >= 0 ? blinkCurve(blinkT, blinkDur, blinkStep) : 0; },
     snapshot() {
       return {
         gaze: gazeKind, attending: !!attention, yaw_deg: +(gaze.yaw.x / DEG).toFixed(2), pitch_deg: +(gaze.pitch.x / DEG).toFixed(2),

@@ -382,6 +382,35 @@ export const LOOK_MAX_RAD = .75, RISE_M = .035;
 export const riderRand = seed => { let x = (seed >>> 0) || 1; return () => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296); };
 const hashOf = str => { let h = 2166136261; for (const c of String(str)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 
+// T-4860: the four clips move the trunk but leave the tail rigid under it.
+// The dock follows the walk, the free end trails it. A short, occasional swish
+// starts at the dock, lifting it back clear of the hind legs. Both parts of
+// the swish start and finish at rest. Timing and angles are illustrative.
+export function saddleTail(root, id) {
+  const dock = root.getObjectByName('horse_tail_base'), tip = root.getObjectByName('horse_tail_tip');
+  if (!dock?.isBone || !tip?.isBone) return null;
+  const base = dock.quaternion.clone(), end = tip.quaternion.clone(), q = new THREE.Quaternion();
+  const side = new THREE.Vector3(0, 0, 1), lift = new THREE.Vector3(1, 0, 0);
+  // Keep a separate sequence so tail motion never changes where the rider looks.
+  const rand = riderRand(hashOf(id));
+  let t = -(.8 + 4 * rand()), sign = rand() < .5 ? -1 : 1;
+  const turn = u => u > 0 && u < 1 ? sign * 1.54 * Math.sin(u * 2 * Math.PI) * Math.sin(u * Math.PI) ** 2 : 0;
+  const reset = () => { dock.quaternion.copy(base); tip.quaternion.copy(end); };
+  return {
+    reset,
+    advance(gait, dt) {
+      if (!(dt > 0)) return;
+      t += Math.min(dt, .1);
+      if (t >= 1.22) { t -= 1.22 + 4 + 6 * rand(); sign = rand() < .5 ? -1 : 1; }
+      const a = gait.walkAction, phase = a.time * 2 * Math.PI / a.getClip().duration;
+      const w = a.getEffectiveWeight(), swish = turn(t);
+      dock.quaternion.copy(base).multiply(q.setFromAxisAngle(lift, .07 * swish * swish))
+        .multiply(q.setFromAxisAngle(side, .048 * w * Math.sin(phase) + .17 * swish));
+      tip.quaternion.copy(end).multiply(q.setFromAxisAngle(side, .036 * w * Math.sin(phase - .85) + .24 * turn(t - .12)));
+    },
+  };
+}
+
 /** T-4307: how long a seated rider's hands take to close on the reins (seconds). */
 export const REIN_PICKUP_S = 0.35;
 const CARRY_SIDE = new THREE.Vector3();
@@ -484,6 +513,7 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
     const g = b.gait;
     for (const a of [g.walkAction, g.trotAction, g.canterAction, g.gallopAction]) a?.setEffectiveWeight(0);
     g.mixer.update(0);
+    b.tail?.reset();
     const next = fitTack(b.root, tackFor(config, sceneId, { tack: key }));
     b.tack.dispose();
     b.tack = next; b.tackKey = key;
@@ -622,6 +652,10 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
   function place(h, dt = 0) {
     const b = h.built;
     if (!b) return;
+    if (b.rider && !held && dt > 0) {
+      if (reducedMotion?.()) b.tail?.reset();
+      else (b.tail ??= saddleTail(b.root, h.row.id))?.advance(b.gait, dt);
+    }
     placeSaddleHorse(b.root, h.pose, R.footprint_m, ground);
   }
 
@@ -1002,6 +1036,7 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
       cam.reset();
       const r = h.built?.rider;
       if (r) { r.pose.release(); r.drape?.dispose(); r.actor.dispose(); r.actor.root.removeFromParent(); h.built.rider = null; }
+      h.built?.tail?.reset();
       h.built?.tack.update(null);
       onMount(h, false);
       if (land) say('Down from the saddle');
@@ -1074,6 +1109,7 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
           if (!r) return;
           if (!now && !reducedMotion?.() && r.reins > 0 && (r.letGo ?? 0) < 1) { r.letting = true; return false; }
           b.rider = null;
+          b.tail?.reset();
           r.actor.mounted = false;
           r.pose.release(); r.drape?.dispose();
           r.actor.root.removeFromParent();

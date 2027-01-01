@@ -74,23 +74,59 @@ export const treadGlsl = (finish, light, en = 'vFairEN', px = 'fairEnPx') => {
         + fairVnoise(${en} * vec2(0.45, 1.6) + 23.0) * 0.14;
       fairTrod = fairBusy * smoothstep(0.38, 0.62, fairDrift);
       diffuseColor.rgb *= 1.0 - fairTrod * vec3(${TREAD_DARK.map((v) => v.toFixed(2)).join(', ')});
-      ${light ? '' : `float fairStoneNear = 1.0 - smoothstep(${(stone * 0.45).toFixed(4)}, ${(stone * 1.5).toFixed(4)}, max(${px}.x, ${px}.y));
+      // T-4851. Short sweeps of displaced dust in the crowd's tread
+      // (L-1893-paving-tread-4621). Rubbed dark in the middle, loose pale
+      // fines at the leading edge. Keep them quiet on the sanded asphalt.
+      float fairStepPx = max(${px}.x, ${px}.y);
+      // The Unreal slice shares this body. Use the same 1.5-stone
+      // visibility limit in both shaders, including on the light path.
+      float fairFade = ${(stone * 1.5).toFixed(4)};
+      vec2 fairChipSlope = vec2(0.0);
+      float fairWear = fairBusy * (0.34 + 0.66 * fairTrod) * (1.0 - smoothstep(0.018, 0.065, fairStepPx));
+      float fairScuff = 0.0;
+      if (fairWear > 0.0) {
+        vec2 cell = ${en} * vec2(1.52, 2.21);
+        cell.x += 0.29 * cell.y;
+        vec2 pick = fairHash2(floor(cell));
+        vec2 slide = fairHash2(floor(cell) + 7.3);
+        vec2 mark = fract(cell) - 0.5 - (pick - 0.5) * vec2(0.41, 0.46);
+        mark.y += mark.x * (0.81 * slide.y - 0.4);
+        // Break some sweeps into a rubbed forefoot and a fainter heel.
+        vec2 sole = mark * vec2(4.3 + 1.5 * pick.y, 8.0 + 2.0 * pick.x);
+        sole.x *= pick.y < 0.5 ? -1.0 : 1.0;
+        float toe = length(vec2(1.52 * (sole.x - 0.37), sole.y));
+        float heel = length(vec2(3.1 * (sole.x + 0.61), 1.28 * sole.y));
+        float d = mix(length(sole), min(toe, heel), smoothstep(0.17, 0.77, slide.x));
+        // Sanded asphalt has 8 mm grains. The loose surfaces start at 12 mm.
+        float scuffGain = mix(0.44, 1.0, smoothstep(0.012, 0.018, fairFade));
+        float amount = fairWear * smoothstep(0.12, 0.84, slide.x) * scuffGain;
+        fairScuff = amount * (1.0 - smoothstep(0.46, 1.12, d)) * (0.68 + 0.32 * smoothstep(-.7, .1, sole.x));
+        float rim = amount * (1.0 - smoothstep(0.02, 0.30, abs(d - 0.93))) * smoothstep(0.0, 0.66, sole.x);
+        diffuseColor.rgb *= 1.0 - fairScuff * vec3(.33, .37, .41) + .23 * rim;
+      }
+      ${light ? '' : `float fairStep = 1.5 * fairStepPx / fairFade;
+      float fairStoneNear = 1.0 - smoothstep(0.45, 1.5, fairStep);
       if (fairStoneNear > 0.0) {
         vec2 fairCell = ${en} / ${stone.toFixed(4)};
         vec2 fairCi = floor(fairCell), fairCf = fairCell - fairCi;
         float fairD1 = 9.0, fairD2 = 9.0;
-        vec2 fairId = vec2(0.0);
+        vec2 fairId = vec2(0.0), fairRadius = vec2(0.0);
         for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
           vec2 o = vec2(float(i), float(j));
           vec2 r = o + fairHash2(fairCi + o) - fairCf;
           float d = dot(r, r);
-          if (d < fairD1) { fairD2 = fairD1; fairD1 = d; fairId = fairCi + o; } else if (d < fairD2) fairD2 = d;
+          if (d < fairD1) { fairD2 = fairD1; fairD1 = d; fairId = fairCi + o; fairRadius = -r; } else if (d < fairD2) fairD2 = d;
         }
         // each stone its own tone, a few of them dark chips; the fines between lie lower and darker
         vec2 fairPick = fairHash2(fairId + 17.0);
         float fairTone = fairPick.x - 0.5 - 0.5 * step(0.9, fairPick.y);
         float fairFines = 1.0 - smoothstep(0.03, 0.3, sqrt(fairD2) - sqrt(fairD1));
-        diffuseColor.rgb *= 1.0 + fairStoneNear * ${STONE_K[finish].toFixed(2)} * (1.0 - 0.5 * fairTrod) * (fairTone * 0.8 - fairFines * 0.55 + 0.1);
+        float exposed = fairStoneNear * ${STONE_K[finish].toFixed(2)} * (1.0 - 0.5 * fairTrod) * (1.0 - 0.62 * fairScuff);
+        // Pack the chips flatter under traffic. Their faces tip differently
+        // and round off toward the fines already found by the colour pass.
+        float relief = exposed * (1.0 - smoothstep(0.21, 0.62, fairStep));
+        fairChipSlope = relief * (0.56 * (fairPick - 0.5) + 1.25 * fairFines * fairRadius);
+        diffuseColor.rgb *= 1.0 + exposed * (fairTone * 0.8 - fairFines * 0.37 + 0.07);
       }`}
 `;
 };
@@ -231,6 +267,9 @@ export function finish1893(finish,light,material) {
         .replace('#include <begin_vertex>','#include <begin_vertex>\nvFairEN=vec2(position.x,-position.z);');
       shader.fragmentShader=shader.fragmentShader
         .replace('#include <common>','#include <common>\nvarying vec2 vFairEN;'+treadLibrary);
+      if (!light) shader.fragmentShader=shader.fragmentShader.replace(
+        '#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        normal = normalize(normal + mat3(viewMatrix) * vec3(fairChipSlope.x, 0.0, -fairChipSlope.y));`);
     }
     shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
       ${tread?'vec2 fairEnPx = fwidth(vFairEN);':''}
