@@ -19,7 +19,7 @@ const threeURL = new URL('renderers/web/vendor/three-0.185.1/three.module.js', h
 registerHooks({ resolve: (specifier, context, next) => (specifier === 'three' ? { url: threeURL, shortCircuit: true } : next(specifier, context)) });
 const THREE = await import(threeURL);
 const { MOUTH } = await import(new URL('renderers/web/js/human-mouth.js', here));
-const { fitEyePivots, fitBlinkTargets, photoIrisGain, domeCornea, patchIrisDetail, shapeBlink, headFrame, lidEdges, fitLidShade } = await import(new URL('renderers/web/js/human-skin.js', here));
+const { readyFigureSource, fitEyePivots, fitBlinkTargets, photoIrisGain, domeCornea, patchIrisDetail, shapeBlink, headFrame, lidEdges, fitLidShade } = await import(new URL('renderers/web/js/human-skin.js', here));
 const { surfaceFor, dressSkin, restMatrix, SKIN, EYES, photoSclera, AGE, restingLid, likenessLayout, likenessSheetsReady, LIKENESS, MOUTH_SHADE, DRAWN_TEETH, FRONT_VIEW, HAIR_UNDER, frontPicture, FACE_LIBRARY, libraryFaceLayout, SHEET_FETCH } = await import(new URL('renderers/web/js/human-skin.js', here));
 
 const materialNames = async asset => {
@@ -50,6 +50,12 @@ const eyeRoot = new THREE.Mesh(new THREE.BufferGeometry(), sclera);
 const before = sclera.color.r;
 dressSkin(eyeRoot); dressSkin(eyeRoot);
 assert.equal(sclera.roughness, EYES.roughness);
+assert(sclera.roughness >= 2 * EYES.cornea_roughness, 'the white spreads the light more than the cornea');
+for (const [name, roughness] of [['eyes', .16], ['eyes__pupil', .14], ['eyes__iris', .14]]) {
+  const material = Object.assign(new THREE.MeshStandardMaterial({ roughness: .38 }), { name });
+  dressSkin(new THREE.Mesh(new THREE.BufferGeometry(), material));
+  assert.equal(material.roughness, roughness, name + ' retains its existing gloss');
+}
 assert.equal(sclera.customProgramCacheKey(), '|chicago-sclera-v2|chicago-eye-lids-v1', 'the white is shaded toward its corners, under its lids');
 { // T-4298: the lids' shade is read in the head's frame (the head bone's turn taken back out), sky and sun alike.
   const shader = { uniforms: {}, vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: THREE.ShaderLib.standard.fragmentShader };
@@ -60,6 +66,8 @@ assert.equal(sclera.customProgramCacheKey(), '|chicago-sclera-v2|chicago-eye-lid
   assert.equal(shader.uniforms.chiSclera.value.w, 0, 'the old corner shade, which turned with the eye, is off');
   assert.match(shader.fragmentShader, /float arch = 1\.0 - chiEyeTear\.z \* across \* across;/, 'the lids\' lines arch to the corners');
   assert.match(shader.fragmentShader, /reflectedLight\.indirectSpecular \+= tear \*/, 'a tear line along the lower lid mirrors the sky');
+  assert.match(shader.fragmentShader, /max\( chiEyeTear\.y, 2\.0 \* fwidth\( film \) \)/, 'the subpixel tear line covers the pixel footprint');
+  assert.match(shader.fragmentShader, /chiEyeTear\.x \* \( chiEyeTear\.y \/ band \)/, 'broadening the film conserves reflected light');
   assert.equal(shader.uniforms.chiEyeTear.value.x, EYES.tear, 'the white carries the tear line');
   { // a face's own lid lines reach its eye materials once
     eyeRoot.userData.chiEyeLidLines = { upper: .41, lower: -.33 };
@@ -134,6 +142,19 @@ for (const white of [[.04,.035,.03],[.1,.09,.08],[.8,.8,.8]]) {
   const sourceInverse = inverses.map(i => i.clone()), bytes = Buffer.from(g.attributes.position.array.buffer).toString('base64');
   const point = i => { m.skeleton.update(); return root.worldToLocal(m.getVertexPosition(i, new THREE.Vector3()).applyMatrix4(m.matrixWorld)); };
   const before = positions.filter((_,i) => i%3===0).map((_,i) => point(i));
+  // T-4846: the lighting normal is radial about the fitted centre, even
+  // at the open rim of a quantised white. Repair the source only once.
+  const normal = new THREE.Int8BufferAttribute(new Int8Array(positions.length), 3, true);
+  g.setAttribute('normal', normal);
+  assert.equal(readyFigureSource(root), true);
+  assert.equal(readyFigureSource(root), false);
+  assert.equal(g.attributes.normal, normal, 'reuse the exported normal buffer');
+  assert.equal(normal.version, 1, 'one upload for both whites');
+  for (let i = 0; i < before.length; i++) {
+    const radial = before[i].clone().sub(centres[joints[4*i]-1]).normalize();
+    const fitted = new THREE.Vector3().fromBufferAttribute(normal, i);
+    assert(fitted.distanceTo(radial) < .007, 'a radial normal within signed-byte quantisation');
+  }
   assert.equal(fitEyePivots(root), 2, 'both fitted pivots move to their globes');
   assert.equal(fitEyePivots(root), 0, 'redressing does not move a fitted pivot again');
   for (let i = 0; i < before.length; i++) assert(point(i).distanceTo(before[i]) < 1e-7, 'the fit changes no rest vertex');

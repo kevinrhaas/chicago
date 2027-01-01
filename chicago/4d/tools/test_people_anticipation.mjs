@@ -36,6 +36,7 @@
 //   node tools/test_people_anticipation.mjs --report        every event, and the tallies
 //   node tools/test_people_anticipation.mjs --spacing <f>   another human-spacing.js (a before run)
 //   node tools/test_people_anticipation.mjs --json <f>      the results as JSON (evidence)
+//   node tools/test_people_anticipation.mjs --trace 142 --json <f>   every drawn position at 30 Hz
 //   node tools/test_people_anticipation.mjs --from <n> --report   100 other crossings (seeds 1000+n..),
 //                                                           not gated: how the gate's own 100 hold up
 //                                                           beyond the crossings the code was tuned on
@@ -415,13 +416,23 @@ export function crossing(i) { return FIXTURES[i % 3](1000 + i); }
 if (opt('--trace') != null) {
   // One crossing, every figure every half second: where it is, its step aside, pace and turn.
   const fx = crossing(+opt('--trace'));
+  const frames = opt('--json') ? [] : null;
   let next = 0;
   const r = playCrossing(fx, { trace: (t, figs, teams, vis) => {
+    if (frames) frames.push({
+      t,
+      people: figs.filter((a) => !a.indoors).map((a) => ({
+        id: a.id, ...drawn(a), heading: facing(a), off: Math.hypot(a.spaceE, a.spaceN), waiting: !!a.waitingFor,
+      })),
+      teams: teams.map(({ id, e, n, yaw, env }) => ({ id, e, n, yaw, env })),
+      visitor: vis ? { e: vis.e, n: vis.n } : null,
+    });
     if (t < next) return; next += +(process.env.TRACE_STEP ?? 0.5);
     console.log(`t ${t.toFixed(1)}` + (vis ? ` visitor ${vis.e.toFixed(1)},${vis.n.toFixed(1)}` : '') + teams.map((x) => ` ${x.id} ${x.e.toFixed(1)},${x.n.toFixed(1)}`).join(''));
     for (const a of figs) if (!a.indoors) console.log(`   ${a.id.padEnd(8)} ${drawn(a).e.toFixed(2)},${drawn(a).n.toFixed(2)} off ${a.spaceE.toFixed(2)},${a.spaceN.toFixed(2)} h ${a.heading.toFixed(0)} steer ${(a.steer ?? 0).toFixed(0)} k ${(a.paceK ?? 1).toFixed(2)} ${a.path ? 'walk' : 'stand'}${a.waitingFor ? ' WAIT' : ''}`);
   } });
   for (const e of r.events) console.log(e);
+  if (frames) await fs.writeFile(opt('--json'), JSON.stringify({ i: +opt('--trace'), frames, result: r }));
   process.exit(0);
 }
 const results = [];
@@ -452,12 +463,24 @@ const summary = `${results.length} crossings, ${results.reduce((s, r) => s + r.p
 // T-4320. Turning into a short sidestep clears the last two slides in the gated
 // crossings, by a carriage on Prairie Avenue (#23) and at the barracks door (#99).
 // Keep the same thresholds and require zero events. The next 300 crossings
-// (--from 100, 200, 300) are separate diagnostic runs, outside this gate.
+// (--from 100, 200, 300) remain diagnostic. Replay #142 separately for T-4845.
 const CEILING = { overlap: 0, standoff: 0, skate: 0, crossings: 0 };
 if (!argv.includes('--report') && !opt('--json') && FROM === 0) {
   const first = bad[0] ? ` (first: #${bad[0].i} ${bad[0].label} ${bad[0].events[0].kind} ${bad[0].events[0].key} ${bad[0].events[0].what}); run with --report` : '';
   for (const k of kinds) assert.ok(tally[k] <= CEILING[k], `${summary}: ${k} over its ceiling ${CEILING[k]}${first}`);
   assert.ok(bad.length <= CEILING.crossings, `${summary}: crossings with an event over ${CEILING.crossings}${first}`);
+  // T-4845. This walker ran 3 m alongside the horse car, turned back and stalled.
+  // Keep them within one passing width of their line and check that they get across.
+  const fx = crossing(142);
+  const walker = fx.figures.find((a) => a.id === 'cross3');
+  const route = walker.path;
+  let peak = 0;
+  const replay = playCrossing(fx, { trace() {
+    if (route.leg === 1) peak = Math.max(peak, Math.hypot(walker.spaceE, walker.spaceN));
+  } });
+  assert.ok(peak <= spacingMod.PASS_M, `#142: cross3 detoured ${peak.toFixed(2)} m beside the horse car`);
+  assert.ok(route.arrived, '#142: cross3 did not finish crossing');
+  assert.deepEqual(replay.events, [], '#142: crossing events');
 }
 console.log(FROM === 0 ? `people anticipation (H35): ${summary}: PASS (ceiling ${JSON.stringify(CEILING)})`
   : `people anticipation (H35), crossings ${FROM}-${FROM + 99} (not gated): ${summary}`);

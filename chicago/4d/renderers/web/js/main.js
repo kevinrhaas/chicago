@@ -6715,10 +6715,10 @@ async function boot() {
   // (riding.js). Read without holding up the boot; the horse loads only when the visitor nears it.
   api.riding = null;
   if (supportsTownTransport(YEAR)) {
-    import('./riding.js').then(({ mountRiding }) => mountRiding({
+    import('./riding.js').then(({ mountRiding, saddleGround }) => mountRiding({
       sceneId: YEAR, dataBase: bases.dataBase, interactions,
       standable: (e, n) => standableAt(e, n),
-      ground: (e, n) => figureGround(e, n),
+      ground: saddleGround(YEAR, streetGrid, figureGround),
       visitor: () => (walker.state.flying ? null : walker.state),
       humans: () => api.humans ?? null,
       say: (text) => hud.say(text),
