@@ -5,6 +5,8 @@
 // --static requires all ten lines to play with external audio, the local
 // renderer and device speech unavailable. --scenes checks common replies
 // on the street in each district with the same restrictions.
+// --prairie checks three 1904 residents' recorded replies, replay and
+// the cloth clue's level at the master output on desktop and phone.
 // --visits walks the same mission with follow-ups and direct speaker
 // changes from Talk on desktop and from the Pack on the phone.
 // --delayed holds the linked speaker out of the interaction list on entry.
@@ -13,15 +15,35 @@ import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const scenes = ['1812', '1835', '1871', '1893', '1893_downtown', '1904', '1933'];
 const survey = process.argv.includes('--scenes');
+const prairie = process.argv.includes('--prairie');
 const handoff = process.argv.includes('--visits');
 const delayed = process.argv.includes('--delayed');
-const staticVoices = survey || handoff || process.argv.includes('--static');
+const staticVoices = survey || prairie || handoff || process.argv.includes('--static');
+const plate = 'The moment you set a plate down, somebody wants a different one. I like the quiet after the last dish is put away.';
+const avenue = [
+  // Start across from Wheeler House so Katie is close enough to join the street.
+  { id: 'pa1904_young_lawrence_a_c1900_katie_lyden', anchor: 'kimball_house', lines: [
+    ['work', 'f1-work-waitress-plate', 'I’m a waitress. ' + plate],
+  ] },
+  { id: 'pa1904_glessner_john_j_c1900_charles_nelson', anchor: 'glessner_house', lines: [
+    ['story', 'm2-nelson-sweden', 'I’m Charles Nelson. I was born in Sweden about 1848.'],
+    ['more', 'm2-nelson-coachman', 'I was the Glessners’ coachman for twenty-four years. I’ve come back to show you the stable.'],
+    ['more', 'm2-nelson-home', 'Martha and I lived with our five children behind the house at 1800 Prairie Avenue.'],
+    ['more', 'm2-i-go-over-the-harness-with-concentration-talk', 'I go over the harness with my fingers. You can feel a weak place in a strap long before you can see it.'],
+    ['more', 'm2-there-is-a-stretch-of-eighteenth-concentration-talk', 'There is a stretch of Eighteenth Street where I always slow down. I like to see how a carriage gets through a doorway with inches to spare.'],
+  ] },
+  { id: 'pa1904_kimball_william_w_c1900_marie_annie_hoff', anchor: 'kimball_house', lines: [
+    ['work', 'f2-work-cook-plate', 'I’m a cook. ' + plate],
+    ['help', 'f2-this-bit-of-cloth-looks-quite-concentration-whisper', 'This bit of cloth looks quite plain until you hold it up to the light. What ran along that edge?'],
+  ] },
+];
 const host = 'http://127.0.0.1:' + Number(process.env.ENCOUNTER_PORT ?? 4836);
 const browser = await chromium.launch({ headless: true, executablePath: process.env.PW_EXECUTABLE,
   args: ['--mute-audio', ...(process.platform === 'darwin' ? ['--use-gl=angle', '--use-angle=metal'] : [])] });
 try {
-  const visits = survey ? scenes.map(scene => [scene, 1280]) : [['1835', 1280], ['1835', 390]];
-  for (const [scene, width] of visits) {
+  const visits = survey ? scenes.map(scene => [scene, 1280])
+    : prairie ? [1280, 390].flatMap(width => avenue.map(person => ['1904', width, person])) : [['1835', 1280], ['1835', 390]];
+  for (const [scene, width, resident] of visits) {
     const phone = width === 390;
     const ctx = await browser.newContext({ viewport: { width, height: phone ? 780 : 800 },
       hasTouch: phone, isMobile: phone, serviceWorkers: 'block' });
@@ -41,15 +63,17 @@ try {
         if (r.ok() && r.url().includes('/encounter-voices/') && r.url().endsWith('.mp3')) takes.push(r.url());
       });
     }
-    await page.addInitScript(staticVoices => {
+    await page.addInitScript(({ staticVoices, prairie }) => {
       if (staticVoices) Object.defineProperty(window, 'speechSynthesis', { value: undefined });
+      // The three Prairie Avenue residents are all outside at half past two.
       localStorage.setItem('chicago4d.settings', JSON.stringify({ detail: 'full', quality: 1,
+        timeOfDay: prairie ? '14:30' : undefined,
         soundMaster: 0, soundEffects: 0, soundMusic: 0, soundAmbience: 0, soundNarration: .9 }));
       localStorage.setItem('chicago4d.entered', '1');
       window.eventsSeen = [];
       window.addEventListener('chicago4d:encounter', e => eventsSeen.push(e.detail));
-    }, staticVoices);
-    const meeting = survey ? '' : '&anchor=sauganash&meet=fullerton_alexander';
+    }, { staticVoices, prairie });
+    const meeting = survey ? '' : resident ? '&anchor=' + resident.anchor + '&meet=' + resident.id : '&anchor=sauganash&meet=fullerton_alexander';
     await page.goto(host + '/walk/?year=' + scene + '&seed=1279' + meeting,
       { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => window.__chicago4d?.ready && __chicago4d.welcome?.state === 'welcome',
@@ -71,39 +95,46 @@ try {
       } finally {
         if (delayed) Object.defineProperty(interactions, 'list', list);
       }
-    }, delayed && !survey);
+    }, delayed && !survey && !resident);
     const dialog = page.locator('dialog.encounter[open]');
     async function listen() {
       if (!staticVoices) return;
-      await page.waitForFunction(() => ['Stop voice', 'Try voice again', 'Hear again'].includes(document.querySelector('.ec-audio')?.innerText));
+      await page.waitForFunction(() => ['Stop voice', 'Try voice again', 'Get natural voices', 'Hear again'].includes(document.querySelector('.ec-audio')?.innerText));
       assert.equal(await dialog.locator('.ec-audio').innerText(), 'Stop voice', await dialog.locator('.ec-words').innerText());
-      const peak = await page.evaluate(() => new Promise(resolve => {
+      const { peak, rms } = await page.evaluate(master => new Promise(resolve => {
         const start = performance.now();
-        const { ctx, bus } = __chicago4d.sound.speech;
+        const { speech, nodes } = __chicago4d.sound;
+        const { ctx } = speech, bus = master ? nodes.master : speech.bus;
         const analyser = ctx.createAnalyser();
+        analyser.fftSize = 4096;
         const pcm = new Float32Array(analyser.fftSize);
         bus.connect(analyser);
-        let peak = 0;
+        let peak = 0, energy = 0, count = 0;
         function measure() {
           analyser.getFloatTimeDomainData(pcm);
-          for (const sample of pcm) peak = Math.max(peak, Math.abs(sample));
+          for (const sample of pcm) {
+            peak = Math.max(peak, Math.abs(sample));
+            energy += sample * sample;
+          }
+          count += pcm.length;
           if (performance.now() - start < 30000 && document.querySelector('.ec-audio')?.innerText === 'Stop voice') requestAnimationFrame(measure);
-          else { bus.disconnect(analyser); resolve(peak); }
+          else { bus.disconnect(analyser); resolve({ peak, rms: Math.sqrt(energy / count) }); }
         }
         measure();
-      }));
+      }), !!resident);
       assert.ok(peak > .0001, 'No audio output for ' + await dialog.locator('.ec-words').innerText());
       assert.equal(await dialog.locator('.ec-audio').innerText(), 'Hear again');
-      console.log('Heard', width, await dialog.locator('.ec-words').innerText(), peak);
+      console.log('Heard', width, await dialog.locator('.ec-words').innerText(), { peak, rms });
+      return rms;
     }
     const choose = async id => {
       await dialog.locator('[data-choice="' + id + '"]').click();
-      await listen();
+      return listen();
     };
     const ask = async text => {
       await dialog.locator('input').fill(text);
       await dialog.locator('.ec-send').click();
-      await listen();
+      return listen();
     };
     const leave = async () => {
       await dialog.locator('.ec-close').click();
@@ -165,11 +196,35 @@ try {
       continue;
     }
     await dialog.waitFor({ timeout: 120000 });
-    const speaker = 'fullerton_alexander';
+    const speaker = resident?.id ?? 'fullerton_alexander';
     assert.equal(await page.evaluate(() => eventsSeen[0].personId), speaker);
     if (staticVoices) {
       await dialog.locator('.ec-audio').click();
       await listen();
+    }
+    if (resident) {
+      for (const [intent, file, words] of resident.lines) {
+        const check = async rms => {
+          assert.equal(await dialog.locator('.ec-words').innerText(), words);
+          assert.equal(takes.at(-1), host + '/walk/encounter-voices/' + file + '.mp3');
+          if (intent === 'help') {
+            assert.equal(await dialog.getAttribute('data-delivery'), 'whisper');
+            // The original clue measured around 0.0024 RMS with these levels.
+            assert.ok(rms > .004, 'Cloth whisper too quiet at master: ' + rms);
+          }
+        };
+        const rms = intent === 'work' ? await ask('What do you do?') : await choose(intent);
+        await check(rms);
+        if (intent === 'story' || intent === 'help') {
+          await dialog.getByText('Hear again', { exact: true }).click();
+          await check(await listen());
+        }
+      }
+      assert.deepEqual(await page.evaluate(() => eventsSeen.map(e => e.intent)), ['greet', ...resident.lines.map(([intent]) => intent)]);
+      assert.deepEqual(errors, []);
+      console.log('PASS 1904 static replies', width, speaker);
+      await ctx.close();
+      continue;
     }
     await choose('story');
     const words = await dialog.locator('.ec-words').innerText();

@@ -1,38 +1,42 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Speech for newly written replies. Never consult a recording catalogue,
-// render service or default voice. Only an installed English reader may speak.
-import { deviceMouth, deviceReader, encounterVoice, speechPieces } from './encounter-voices.js';
+// Free chat speaks only with the explicitly enabled in-browser model.
+// Never pass generated text to a server, recording catalogue or OS reader.
+import { deviceMouth, encounterVoice, naturalClip, naturalVoiceEnabled, speechPieces } from './encounter-voices.js';
 import { beginPerformance, canPerform } from './human-performance.js';
 
-// SpeechSynthesis.cancel() acts on the whole window. Keep the backlog here,
-// submit just one utterance at a time and never take over a busy reader.
 let owner = null;
 
-/** Push each complete sentence once, as soon as the text player displays it.
- * finish() drains the remaining speech. stop() invalidates even a pending
- * voice lookup. A replay or replacement starts a fresh queue.
- * onState reports speaking once, then done, or caption if sound is unavailable.
- * An explicit stop is silent so a late event cannot repaint the next reply. */
-export function createReplyVoice({ who, actor, soundOn = () => true, volume = () => 1,
+/** Push each screened sentence once. finish() drains the remaining speech.
+ * Stop, replacement and interruption cancel the playing line and any pending
+ * render. Only a completed audible answer may start another microphone turn. */
+export function createReplyVoice({ who, actor, speech: street, soundOn = () => true, volume = () => 1,
   onState = () => {}, onLevel = () => {}, visitor, reducedMotion = false }) {
   owner?.();
   owner = stop;
   const controller = new AbortController(), doc = globalThis.document;
   const pending = [];
   let current = null, sealed = false, closed = false, spoken = false;
-  // Bind to this card now, before the asynchronous voice lookup. A stale
-  // reply must not borrow the rig of a new card that opened in the meantime.
+  // Bind to this card before the asynchronous render. A stale reply must
+  // not borrow the rig of a new card that opened in the meantime.
   let acting = actor?.conversation?.active ? actor.conversation : null;
-  let reader, ownActing = false, timer, next;
+  let ownActing = false, timer;
   const level = () => Math.min(1, Math.max(0, Number(typeof volume === 'function' ? volume() : volume) || 0));
   const visible = () => !doc?.hidden && doc?.visibilityState !== 'hidden';
   function available() {
-    return !closed && visible() && soundOn() && level() > 0 && canPerform(actor)
+    return !closed && visible() && soundOn() && level() > 0 && canPerform(actor) && naturalVoiceEnabled()
       && (!current || performance.now() < current.deadline)
       && (acting ? acting.active && actor.conversation === acting : !actor.conversation?.active);
   }
   function quiet(part) {
-    if (part?.start == null) return;
+    if (part?.media) {
+      const audio = part.media;
+      audio.onplaying = audio.onended = audio.onerror = null;
+      audio.pause();
+      audio.removeAttribute('src');
+      part.output.release();
+    }
+    part?.clip?.release();
+    if (!part?.started) return;
     if (!actor.disposed && actor.conversation === acting) {
       actor.actions?.setTalk?.(false);
       actor.actions?.mouth?.hush?.();
@@ -48,15 +52,9 @@ export function createReplyVoice({ who, actor, soundOn = () => true, volume = ()
     pending.length = 0;
     controller.abort();
     clearInterval(timer);
-    clearTimeout(next);
     doc?.removeEventListener('visibilitychange', visibility);
     globalThis.removeEventListener?.('pagehide', stop);
-    if (owner === stop) {
-      owner = null;
-      if (part?.submitted) {
-        try { part.synth.cancel(); } catch { /* The platform has already released speech. */ }
-      }
-    }
+    if (owner === stop) owner = null;
     quiet(part);
     if (ownActing) acting.end();
     if (state) onState(state);
@@ -66,80 +64,74 @@ export function createReplyVoice({ who, actor, soundOn = () => true, volume = ()
   function tick() {
     const part = current;
     if (!available()) { close('caption'); return; }
-    if (part?.start == null) return;
-    const time = (performance.now() - part.start) / 1000;
-    const { level } = part.mouth.drive(actor.actions?.mouth, time);
-    acting.sync({ time, duration: part.mouth.duration, level });
-    if (!reducedMotion) onLevel(level ?? 0);
+    if (!part?.started) return;
+    const { media, casting, mouth, clip } = part;
+    if (!part.output.place(casting.gain)) { close('caption'); return; }
+    // Scale the estimated mouth shapes to the real waveform. A stalled or
+    // buffering element must not race through the rest of the sentence.
+    const time = media.currentTime;
+    const speech = mouth.drive(actor.actions?.mouth, time * mouth.duration / clip.seconds);
+    acting.sync({ time, duration: clip.seconds, level: speech.level });
+    if (!reducedMotion) onLevel(speech.level ?? 0);
+  }
+  function prepare(part) {
+    return part.ready ??= naturalClip(part.casting, part.text, controller.signal);
   }
   async function pump() {
-    if (closed || current) return;
-    if (!pending.length) { if (sealed) close('done'); return; }
+    if (closed) return;
+    if (current) {
+      // Render at most one sentence ahead, only once playback has started.
+      if (current.started && pending.length) prepare(pending[0]);
+      return;
+    }
+    if (!pending.length) { if (sealed) close(spoken ? 'done' : 'caption'); return; }
     const part = current = pending.shift();
-    part.deadline = performance.now() + 6000;
+    part.deadline = performance.now() + 65000;
+    const fail = () => { if (current === part) close('caption'); };
     try {
-      if (!available()) return close('caption');
-      const { text, casting, gesture } = part;
-      const selected = await deviceReader({ ...casting, reader }, controller.signal);
+      if (!available()) return fail();
+      const clip = part.clip = await prepare(part);
       if (current !== part) return;
-      const synth = globalThis.speechSynthesis;
-      if (!available() || selected?.localService !== true || !synth || synth.speaking || synth.pending || synth.paused) {
-        return close('caption');
-      }
-      reader = selected;
-      const u = part.utterance = new SpeechSynthesisUtterance(text);
-      u.voice = reader;
-      if (u.voice?.localService !== true) return close('caption');
-      u.lang = reader.lang;
-      u.pitch = casting.pitch;
-      u.rate = casting.rate;
-      u.volume = Math.min(1, .85 * level() * casting.gain);
-      const mouth = part.mouth = deviceMouth(text, casting.rate);
-      u.onstart = () => {
-        if (current !== part || part.start != null) return;
-        if (!available()) return close('caption');
-        part.start = performance.now();
-        part.deadline = part.start + 6000 + 2200 * mouth.duration;
+      if (!clip || !available()) return fail();
+      const { text, casting, gesture } = part;
+      const output = part.output = street?.replyOutput(actor, fail);
+      if (!output) return fail();
+      const audio = part.media = output.media;
+      if (!output.place(casting.gain, true)) return fail();
+      part.deadline = performance.now() + 6000;
+      audio.onplaying = () => {
+        if (current !== part || part.started) return;
+        if (!available()) return fail();
+        part.started = true;
+        part.deadline = performance.now() + 6000 + 2200 * clip.seconds;
+        part.mouth = deviceMouth(text, casting.rate);
         if (!acting) {
           acting = beginPerformance(actor, { reducedMotion, visitor });
           ownActing = true;
         }
         actor.actions?.setTalk?.(true);
-        acting.speak({ text, emotion: casting.emotion, delivery: casting.delivery, gesture, duration: mouth.duration, voiced: true });
+        acting.speak({ text, emotion: casting.emotion, delivery: casting.delivery, gesture, duration: clip.seconds, voiced: true });
         if (!spoken) { spoken = true; onState('speaking'); }
+        void pump();
       };
-      u.onboundary = event => {
-        if (current === part && part.start != null) mouth.anchor(event.charIndex, (performance.now() - part.start) / 1000);
-      };
-      u.onerror = () => {
+      audio.onerror = fail;
+      audio.onended = () => {
         if (current !== part) return;
-        part.submitted = false;
-        close('caption');
-      };
-      u.onend = () => {
-        if (current !== part) return;
-        part.submitted = false;
-        if (part.start == null || !available()) return close('caption');
+        if (!part.started || !available()) return fail();
         current = null;
         quiet(part);
-        // Allow the engine to clear its speaking flag before the next line.
-        next = setTimeout(pump, 0);
+        void pump();
       };
-      part.synth = synth;
-      part.submitted = true;
-      synth.speak(u);
-    } catch {
-      if (current === part) {
-        part.submitted = false;
-        close('caption');
-      }
-    }
+      audio.src = clip.url;
+      audio.preservesPitch = false;
+      audio.playbackRate = casting.timbre;
+      await audio.play();
+    } catch { fail(); }
   }
   function push(text, tone = 'neutral') {
     if (closed || sealed || typeof text !== 'string' || !text.trim()) return;
     const direction = typeof tone === 'string' ? { emotion: tone, delivery: tone } : tone ?? {};
     const casting = encounterVoice(who.personId, { ...who, actor, delivery: direction.delivery, emotion: direction.emotion });
-    // Never supply markup to a reader that might interpret SSML commands.
     if (!available() || /[<>]/.test(text) || (casting.toddler && !(who.child && text.length <= 48))) return close('caption');
     if (!timer) {
       doc?.addEventListener('visibilitychange', visibility);

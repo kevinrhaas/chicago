@@ -66,9 +66,21 @@ const CALLINGS = { with: '', 'forwarding and commission': 'forwarding and commis
 const SAID_BY_COLOUR = new Set(['school', 'little', 'house', 'servant', 'newsboy', 'errand', 'apprentice', 'study', 'teach',
   'police', 'law', 'board', 'wash']);
 
+// hh_glessner_john_j.json, Charles Nelson: the 1900 census places his family
+// in the rear building. The Glessner Journal (August 2021) dates his service
+// to 1878–1902. His return to show the stable is the tour's reconstruction
+// (T-3584), not evidence of a job or home with the Glessners in 1904.
+const NELSON_VISIT = Object.freeze({
+  role: 'former coachman for the Glessners',
+  work: 'I was the Glessners’ coachman for twenty-four years. I’ve come back to show you the stable.',
+  home: 'Martha and I lived with our five children behind the house at 1800 Prairie Avenue.',
+});
+
 /** The facts a story is told from, read from the card's model. */
-export function lifeFacts(model, { sex = null } = {}) {
+export function lifeFacts(model, { sex = null, date = null } = {}) {
   const m = model ?? {};
+  const visit = m.id === 'pa1904_glessner_john_j_c1900_charles_nelson' && /^1904(?:-|$)/.test(date ?? m.year)
+    ? NELSON_VISIT : null;
   const facts = Object.fromEntries((m.facts ?? []).map((f) => [f.label, String(f.value ?? '')]));
   const me = (m.kin ?? []).find((k) => k.id === m.id) ?? null;
   const own = (m.story ?? []).join(' ');
@@ -87,13 +99,14 @@ export function lifeFacts(model, { sex = null } = {}) {
     sex: m.sex ?? sex ?? null,
     age: Number.isFinite(age) ? age : null,
     year: m.year ?? null,
+    visit,
     rel: me?.relationship ?? '',
     born: bornIn,
     bornHere: /\bborn in Chicago\b/.test(own),
     came: Number(own.match(/\bcame to Chicago (?:about |in )?(\d{4})/)?.[1] ?? NaN) || null,
     calling,
     callingKey: lower,
-    callingSaid: said,
+    callingSaid: visit?.role ?? said,
     printed: !!facts.Calling && /directory/i.test(facts.Name ?? ''),
     worksAt: String(facts['Works at'] ?? '').replace(/^Works at /i, ''),
     livesAt: facts['Lives at'] || String(m.household ?? '').match(/\bat (\d[^,]*)$/)?.[1] || '',
@@ -340,6 +353,7 @@ export function historyInFirstPerson(f, day) {
 
 const ORDINAL = ['', 'first', 'second', 'third', 'fourth'];
 function workFacts(f, cls, coloured) {
+  if (f.visit) return f.visit.work;
   const out = [];
   // T-4186: a soldier of 1835's garrison says his company and regiment.
   const g = f.roots?.garrison;
@@ -441,6 +455,7 @@ const SLEEPS = {
   'the floor of that room': 'we sleep on the floor, where the houses are full',
 };
 function homeFacts(f) {
+  if (f.visit) return f.visit.home;
   // T-4186: 1835's strangers of the season and its men in barracks.
   const stay = f.roots?.stay;
   if (stay?.hand === 'crew') return `I'm one of the hands of ${/name the column/.test(stay.of) ? 'a steamboat lying here' : stay.of}, and I sleep aboard her. I'll be gone when she sails.`;
@@ -488,7 +503,7 @@ const inWindow = (t, day) => !day || ((!t.from || day >= t.from) && (!t.to || da
  */
 export function lifeStory(lib, model, { date = null, sex = null } = {}) {
   if (!model) return null;
-  const f = lifeFacts(model, { sex });
+  const f = lifeFacts(model, { sex, date });
   f.community = String((model.facts ?? []).find((x) => x.label === 'Community')?.value ?? '').split(' (')[0];
   const classes = lifeClasses(lib, f);
   const day = date ? String(date).slice(0, 10) : null;

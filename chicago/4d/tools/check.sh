@@ -724,6 +724,8 @@ step "An installed browser language model streams only for the current speaker" 
   node tools/test_encounter_native.mjs
 step "Locally voiced replies keep sentence order, mouth timing and cancel on exit" \
   node tools/test_encounter_stream.mjs
+step "Natural voices stay on device and require consent before downloading" \
+  bash -c 'node tools/test_encounter_neural.mjs && node tools/test_encounter_voice_settings.mjs'
 step "Microphone access lasts one turn and only local speech recognition can start" \
   node tools/test_encounter_mic.mjs
 step "Browser dictation uses verified local files and cancels the worker on exit" \
