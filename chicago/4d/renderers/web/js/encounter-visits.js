@@ -20,7 +20,7 @@ export function progressLine(doc, row) {
   return line;
 }
 
-export function visitPicker(doc, { row, scene, visits, except, leave, find }) {
+export function visitPicker(doc, { row, scene, visits, except, leave, find, chooseWitness = false }) {
   const looking = row?.item && !row.witness;
   if (!row?.clue || row.complete || !visits || (!looking && row.id === except)) return null;
   const frame = node(doc, 'div', 'ev-visit');
@@ -65,15 +65,16 @@ export function visitPicker(doc, { row, scene, visits, except, leave, find }) {
     frame.scrollIntoView?.({ block: 'nearest' });
   }
   if (looking) {
-    list.hidden = true;
+    list.hidden = !chooseWitness;
     const choose = control('Choose a witness nearby', () => {
       list.hidden = !list.hidden;
       choose.setAttribute('aria-expanded', String(!list.hidden));
       if (list.hidden) { revision++; feedback.textContent = ''; list.replaceChildren(); }
       else void refresh();
     });
-    choose.setAttribute('aria-expanded', 'false');
+    choose.setAttribute('aria-expanded', String(chooseWitness));
     frame.append(choose, list);
+    if (chooseWitness) void refresh();
   } else {
     const key = control('Return to ' + row.name, () => visit(row.id));
     key.dataset.speaker = row.id;

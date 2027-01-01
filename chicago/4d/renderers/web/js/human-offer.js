@@ -100,10 +100,15 @@ function keepsake(T, mark) {
   return mesh;
 }
 
-export function offerProp(mark) {
-  if (!OFFER_MARKS.includes(mark)) return null;
+// Move only while crossing the fingertips. The object lifts away before
+// leaving, and touches down only after clearing the fingers on receipt.
+const glide = x => (x = Math.max(0, Math.min(1, x)), x * x * (3 - 2 * x));
+
+export function offerProp(mark, kind = 'collect') {
+  if (!OFFER_MARKS.includes(mark) || !['collect', 'show', 'witness'].includes(kind)) return null;
   let mesh, height;
   return {
+    kind,
     hide() { if (mesh) mesh.visible = false; },
     place(T, bone, axes, length, palm, phase) {
       if (phase <= 0 || phase >= 1) return;
@@ -124,13 +129,15 @@ export function offerProp(mark) {
           height = Math.max(height, v.dot(axes.palm) + .0006);
         }
       }
-      // Ride the palm across the level change, lift and slide forward
-      // toward the visitor as the object leaves for the collection.
-      const take = Math.max(0, (phase - .81) / .19);
+      // A clue stays with its owner. The witness receives the visitor's
+      // piece, looks it over and hands the *same* piece back.
+      const incoming = kind === 'witness' ? glide(1 - phase / .19) : 0;
+      const outgoing = kind === 'show' ? 0 : glide((phase - .81) / .19);
+      const distance = incoming + outgoing;
       mesh.visible = true;
-      mesh.material.opacity = Math.min(1, phase * 8, (1 - take) * 2);
-      mesh.position.copy(axes.along).multiplyScalar(length * (.46 + .85 * take * take))
-        .addScaledVector(axes.palm, height + length * take * .24);
+      mesh.material.opacity = Math.min(1, phase * 8, (1 - phase) * 8, (1 - distance) * 2);
+      mesh.position.copy(axes.along).multiplyScalar(length * (.46 + .85 * distance * distance))
+        .addScaledVector(axes.palm, height + length * distance * .28);
     },
     dispose() {
       if (!mesh) return;
