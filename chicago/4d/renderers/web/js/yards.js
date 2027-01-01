@@ -69,7 +69,7 @@ import { FloatPages } from './compact-streams.js';
 import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { retainYardStaticSupport } from './yard-static-support.js';
 import { GRIT_TILE_M } from './ground-strip-mask.js';
-import { DIRT_TONES, linearTone, roadGrit } from './streets.js';
+import { DIRT_TONES, EARTH_RELIEF, linearTone, roadGrit } from './streets.js';
 import { swardTexture, swardUniforms } from './terrain.js';
 import { ditherHash } from './lakeshore.js';
 import { spatialBatchAsync, batchPieces } from './spatial-batch.js';
@@ -173,11 +173,11 @@ function trailProfile(form, width) {
     const m = 0.38;
     const inner = Math.max(0.05, g - r - 0.15);
     return { offsets: [-(g + r + f), -(g + r), -(g - r), -inner, inner, g - r, g + r, g + r + f],
-      weights: [0, 1, 1, m, m, 1, 1, 0] };
+      weights: [0, 1, 1, m, m, 1, 1, 0], rutOffset: g };
   }
   const h = w / 2;
   const f = form === 'band' ? Math.max(0.6, w * 0.6) : Math.max(0.45, w * 0.9);
-  return { offsets: [-(h + f), -h, h, h + f], weights: [0, 1, 1, 0] };
+  return { offsets: [-(h + f), -h, h, h + f], weights: [0, 1, 1, 0], halfWidth: h };
 }
 
 /** The profile's weight at |d| metres from the line (it is symmetric). */
@@ -317,7 +317,7 @@ function layTrail(buf, trail, terrain, spec) {
       const w = profile.weights[j];
       const e = line[i][0] + nx * o;
       const n = line[i][1] + nn * o;
-      row.push({ e, n, wet: terrain.isWater?.(e, n) ?? false,
+      row.push({ e, n, offset: o, wet: terrain.isWater?.(e, n) ?? false,
         y: terrain.surfaceHeight(e, n) + TRAIL_LIFT_M,
         r: tint[0] + (1 - tint[0]) * w, g: tint[1] + (1 - tint[1]) * w, b: tint[2] + (1 - tint[2]) * w,
         a: mott * w });
@@ -327,7 +327,14 @@ function layTrail(buf, trail, terrain, spec) {
   const period = PERIOD_M[spec.base];
   const push = (v) => {
     buf.pos.push(v.e, v.y, -v.n);
-    buf.uv.push(v.e / period, v.n / period);
+    // T-4848. Trodden earth reads its grit in world metres. Use its spare
+    // UVs for the cross-section and type of the actual path. The sign
+    // distinguishes wheels (+) from a single tread (-), with zero reserved
+    // for regions like the parade ground that must never pick up a track.
+    if (spec.base === 'trodden_earth') {
+      buf.uv.push(v.offset / (profile.rutOffset ?? profile.halfWidth),
+        profile.rutOffset ? 1 : -1);
+    } else buf.uv.push(v.e / period, v.n / period);
     buf.col.push(v.r, v.g, v.b, v.a);
     buf.conf.push(trail.level);
   };
@@ -789,10 +796,24 @@ const YARD_FRAGMENT = {
                 + exp(-pow((yardU - 0.74 + yardSw) / 0.075, 2.0));
   float yardHoof = smoothstep(0.70, 0.90, yardNoise(yardEN / 0.22 + 11.0));
   yardDirt *= (1.0 - 0.11 * yardRut) * (1.0 - 0.06 * yardHoof);`),
-  // A pound: poached, not rutted.
+  // A pound is poached. Only the recorded cart trail gets paired grooves.
   trodden_earth: earthFragment(`
   float yardPoach = smoothstep(0.62, 0.80, yardNoise(yardEN / 0.3 + 3.7));
-  yardDirt *= 1.0 - 0.11 * yardPoach;`),
+  yardDirt *= 1.0 - 0.11 * yardPoach;
+  // T-4848, L-t3339-worn-ground-1812. A narrow pressed line within each
+  // cart rut and a broader tread elsewhere. Vary the margins with the soil.
+  float yardCart = step(0.5, vYardUv.y);
+  float yardTread = step(0.5, abs(vYardUv.y));
+  float yardCross = mix(vYardUv.x, abs(vYardUv.x) - 1.0, yardCart);
+  float yardRadius = mix(0.73, 0.15, yardCart);
+  float yardD = abs(yardCross / yardRadius + 1.12 * (yardWear - 0.5) + 0.17 * yardPoach);
+  float yardBed = 1.0 - smoothstep(0.30, 1.0, yardD);
+  float yardLip = smoothstep(0.46, 1.0, yardD) * (1.0 - smoothstep(1.0, 1.76, yardD));
+  float yardPressure = yardTread * (0.27 + 0.73 * yardWear);
+  vec3 yardRelief = earthRelief(yardEN, yardPressure * (0.031 * yardBed - 0.009 * yardLip));
+  yardPressure *= yardRelief.z;
+  yardDirt *= 1.0 + yardPressure * (0.27 * yardLip - 0.37 * yardBed);
+  yardGrit.gb = mix(yardGrit.gb, vec2(0.5), 0.62 * yardBed * yardPressure) + 0.5 * yardRelief.xy;`),
   // The bed's own canvas (map_fragment, kept), with the grit's grain over it.
   garden_bed: /* glsl */`
   #include <map_fragment>
@@ -1157,7 +1178,7 @@ function yardGround(mat, surface, tiles, dwell = null, dated = null, hold = null
     shader.vertexShader = `varying vec3 vYardWorld;\nvarying vec2 vYardUv;\n${shader.vertexShader}`.replace(
       '#include <begin_vertex>',
       '#include <begin_vertex>\n  vYardWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;\n  vYardUv = uv;');
-    shader.fragmentShader = `${YARD_HEAD}\n${shader.fragmentShader}`
+    shader.fragmentShader = `${surface === 'trodden_earth' ? EARTH_RELIEF : ''}${YARD_HEAD}\n${shader.fragmentShader}`
       .replace('#include <clipping_planes_fragment>', `${HOLD_CUT}\n#include <clipping_planes_fragment>`)
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${DWELLING_CUT}\n${DATED_CUT}`)
       .replace('#include <map_fragment>', YARD_FRAGMENT[surface])
@@ -1236,7 +1257,8 @@ function layRegion(buf, poly, terrain, o) {
       for (const [a, b, c] of earClip(cell)) {
         for (const p of [verts[a], verts[b], verts[c]]) {
           buf.pos.push(p.x, p.y, p.z);
-          buf.uv.push(p.u, p.v);
+          if (buf.surface === 'trodden_earth') buf.uv.push(0, 0);
+          else buf.uv.push(p.u, p.v);
           buf.col.push(p.r, p.g, p.bl, p.a);
           buf.conf.push(level);
         }
@@ -1556,7 +1578,7 @@ export async function createFencedGround({
   const buffers = new Map();
   const bufFor = (surface) => {
     if (!buffers.has(surface)) buffers.set(surface, {
-      pos: new FloatPages(), uv: new FloatPages(), col: new FloatPages(), conf: new FloatPages(),
+      surface, pos: new FloatPages(), uv: new FloatPages(), col: new FloatPages(), conf: new FloatPages(),
     });
     return buffers.get(surface);
   };
