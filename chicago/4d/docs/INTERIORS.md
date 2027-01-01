@@ -1538,6 +1538,18 @@ building; `interiors/light/lamps.json` is the lamp kit.
   face sends out by it (`uIPBalance`). Most of the cast stays: sky light is still cool and
   gaslight warm. A fuller share turned the bank's plaster pink, because the light's colour is
   bluer than a cream wall under it looks. The street through the glass is not balanced.
+- **Dinner by gaslight (T-4866).** In the 1871 hotel dining rooms with
+  all-gas fixtures, the blue component of the 2000 K light was so low that
+  the shaded parquet at Palmer lost it entirely at dusk. For the light
+  on surfaces, `diningGaslight` moves each channel 48% toward the light's
+  own luminance. This estimate keeps the warmth of the light while making
+  the printed china easier to distinguish from linen. It applies to the
+  direct lamp contribution as the probes are baked, and to indirect lamp
+  light after the rooms exchange flux. The globes and daylight retain
+  their original colours. The lamplighter follows the same rule.
+  See `L-1871-hotel-gaslight-4866`. For comparison, stand in Palmer's
+  dining room at (8.08, 8.50), look toward (11.70, 8.50) with a pitch
+  of −22° and switch the lamps off and on at 17:30.
 - **A sun patch keeps its boards (T-4632, ours).** The sun on a floor is some two hundred times
   the room's own light and the eye inside is open for the room, so a patch of sun drew pure white,
   no boards and no carpet in it (the walkthrough audit of 2026-12-24). `lit.mjs` holds a patch to
