@@ -7,7 +7,7 @@ from pathlib import Path
 
 from shapely.geometry import Polygon, box
 
-from test_prairie_loans import placed
+from test_prairie_loans import placed, street_layers
 from period_models import TARGET, VISIT, model_footprint, period_evidence, period_models, review_site
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -47,7 +47,7 @@ class PeriodModelTests(unittest.TestCase):
         assets = {r["id"]: r["asset"] for r in home["structures"]}
         web = load("assets/manifest.web.json")["masters"]
         models = self.index["context_models"]
-        self.assertEqual(147, len(models))
+        self.assertEqual(161, len(models))
         self.assertEqual([r["id"] for r in self.rows], [m["id"] for m in models])
         ids = {m["id"] for m in models}
         self.assertIn("spalding_house_1637_prairie", ids)
@@ -66,8 +66,10 @@ class PeriodModelTests(unittest.TestCase):
             "pullman_house_1729_prairie_conservatory": .09, "pullman_lodge_1800_calumet": -.002,
             "house_2011_prairie": -.05, "house_2027_prairie": .07,
             "stone_house_2035_prairie": -.01,
+            "house_209_e16th": -2.9, "house_213_e18th": -1.45,
             **{f"house_{n}_e20th": -1.43 for n in (213, 215, 217)},
         }
+        east = {"house_1836_calumet_coach_house": .27, "shed_1834_1900_prairie": .34}
         for model, row in zip(models, self.rows):
             sid = model["id"]
             with self.subTest(sid=sid):
@@ -91,10 +93,10 @@ class PeriodModelTests(unittest.TestCase):
                 for key in ("vertical_anchor", "walk_surface_m"):
                     self.assertEqual(before[key], after[key])
                 if not row.get("face_yard"):
-                    for key in ("local_e", "rotation_deg"):
-                        self.assertEqual(before[key], after[key])
+                    self.assertEqual(before["rotation_deg"], after["rotation_deg"])
+                    self.assertAlmostEqual(before["local_e"] + east.get(sid, 0), after["local_e"], places=3)
                     self.assertAlmostEqual(before["local_n"] + offsets.get(sid, 0), after["local_n"], places=3)
-                if sid in offsets or row.get("face_yard"):
+                if sid in offsets or sid in east or row.get("face_yard"):
                     self.assertEqual(row["placement_note"], after["position_note"])
         names = {m["id"]: m["name"] for m in models}
         self.assertEqual("1936 Prairie Avenue", names["house_1918_prairie"])
@@ -134,6 +136,38 @@ class PeriodModelTests(unittest.TestCase):
         row = next(r for r in self.rows if r["id"] == stable["id"])
         with self.assertRaisesRegex(ValueError, "occupied wings"):
             model_footprint({**row, "occupied_parts": ["r4"]}, load(f"data/sidecars/1904/{north[1]}.json"))
+
+    def test_cross_street_flights_and_rear_ranges(self):
+        sites = {m["id"]: m for m in self.index["context_models"]}
+        _, walks = street_layers(load(f"data/context/{VISIT}.json"))
+        # Tread extents in the measured 10 cm grids. Both flights extend
+        # across the public walk when placed on the later survey line.
+        for sid, stairs in (("house_209_e16th", box(9.6, .9, 12.3, 2.7)),
+                            ("house_213_e18th", box(17.1, .9, 19.8, 2.7))):
+            before = load(f"data/sidecars/1904/{sid}.json")["placement"]
+            self.assertGreater(placed(stairs, before).intersection(walks).area, 1.5)
+            self.assertGreater(placed(stairs, sites[sid]["placement"]).distance(walks), .48)
+        # Keep the bay and all the solid rear wings, leaving the gaps
+        # between ranges open. Porches have their own walking surfaces.
+        for sid, parts in {
+            "house_1601_prairie": ["wing"],
+            "house_209_e16th": ["r2", "r3", "r4", "r5"],
+            "house_213_e18th": ["r2", "r3", "r4", "r5", "r6"],
+            "house_1821_indiana": ["r2"],
+            "house_1901_indiana": ["r2"],
+            "house_1909_indiana": ["r2"],
+            "doane_house_1827_prairie_coach_house": ["r2", "r3"],
+            "house_1836_calumet_coach_house": ["r2", "r3"],
+            "first_presbyterian_church_2029_indiana_dwelling": ["r2"],
+            "livery_2129_indiana": ["r2", "r3"],
+        }.items():
+            wings = sites[sid]["footprint"]["additional_polygons"]
+            self.assertEqual(parts, [part["id"] for part in wings], sid)
+        self.assertEqual("1907 Indiana", sites["house_1901_indiana"]["name"])
+        for sid in ("house_1601_prairie", "house_1819_indiana", "house_1821_indiana", "house_1901_indiana"):
+            self.assertIn("blue_book_1893_downtown_addresses", sites[sid]["citation_ids"])
+        self.assertIn("chicago_telephone_1892_downtown", sites["livery_2129_indiana"]["citation_ids"])
+        self.assertTrue(sites.keys().isdisjoint({"house_1604_prairie", "house_1708_prairie", "house_2005_prairie"}))
 
     def test_east_22nd_yard_entrance(self):
         sid = "house_212_e22nd"
@@ -187,6 +221,8 @@ class PeriodModelTests(unittest.TestCase):
             review_site(item, {**record, "built": {"value": "1894"}}, history)
         with self.assertRaises(ValueError):
             review_site({**item, "north_offset_m": 2}, record, history)
+        with self.assertRaisesRegex(ValueError, "alley clearance"):
+            review_site({**item, "east_offset_m": .27, "placement_note": "test"}, record, history)
         for when in ("1893-07-02", "1904", "1911", "accessed 2026-10-17", "undated"):
             self.assertFalse(period_evidence({"date": when, "verified": True}))
         self.assertFalse(period_evidence({"date": "1887-01-02", "verified": False}))

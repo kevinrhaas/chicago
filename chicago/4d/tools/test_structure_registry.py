@@ -162,9 +162,9 @@ class StructureRegistryTests(unittest.TestCase):
         july = query("1893-07-01")
         self.assertEqual(len(july), len({r["id"] for r in self.rows}))
         placements = [p for r in july.values() for p in r["placements"]]
-        self.assertEqual(len(placements), 154)
+        self.assertEqual(len(placements), 168)
         loans = [p for p in placements if p["kind"] == "borrowed_exterior"]
-        self.assertEqual(len(loans), 147)
+        self.assertEqual(len(loans), 161)
         self.assertEqual(len({p["fallback"] for p in loans if p["fallback"]}), 53)
         for p in loans:
             self.assertTrue(any(r["asset"] == p["asset"] and r["phase"] == p["model_reuse"]["phase"]
@@ -176,7 +176,10 @@ class StructureRegistryTests(unittest.TestCase):
                     "dexter_house_1721_prairie_frame_house", "pullman_house_1729_prairie_conservatory",
                     "pullman_house_1729_prairie_ranges", "pullman_glasshouse_1800_calumet_pavilion",
                     "pullman_glasshouse_1800_calumet_north", "pullman_glasshouse_1800_calumet_east",
-                    "pullman_glasshouse_1800_calumet_east_end", "pullman_lodge_1800_calumet"):
+                    "pullman_glasshouse_1800_calumet_east_end", "pullman_lodge_1800_calumet",
+                    "doane_house_1827_prairie_coach_house", "house_1836_calumet_coach_house",
+                    "shed_1834_1900_prairie", "house_1931_indiana_rear_dwelling",
+                    "first_presbyterian_church_2029_indiana_dwelling", "tucker_smith_house_2140_prairie_coach_house"):
             placed, = july[sid]["placements"]
             self.assertEqual((placed["id"], placed["kind"]), (sid, "borrowed_exterior"))
             self.assertEqual(placed["model_reuse"]["scene"], "1904")
