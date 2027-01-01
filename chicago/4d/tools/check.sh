@@ -1269,12 +1269,14 @@ step "Figures do not stripe themselves in a stage's light: normal bias per shado
   node tools/test_figure_shadow_acne.mjs
 step "One normal across the skin's neck seam, so no line in the light from chin to ear; no red light through a face in front of the ears, the ears keep theirs; Node only (T-4297/T-4298)" \
   node tools/test_skin_light_edges.mjs
-step "The eye's inner corner a moist pink, not the socket's red paint; the eyes carry most of a look down and the lids follow; no pale outline at a photographed child's hairline; the neck the face's colour; Node only (T-4297/T-4298)" \
+step "The eye's inner corner a moist pink, not the socket's red paint; the eyes carry a look down and the lids follow; no pale outline at a photographed child's hairline; the neck the face's colour; Node only (T-4297/T-4298)" \
   node tools/test_skin_eye_hair_r11.mjs
 step "The photograph's lamp-lit brow taken back under a child's hairline; the eye's corner a pale pink; looking down the lids leave the pupil; the review stage's sky glints in the cornea; Node only (T-4297/T-4298)" \
   node tools/test_skin_eye_hair_r12.mjs
 step "A child's solid cap drawn with a smoother outline; skin lit from behind glows at its silhouette; Node only (T-4297)" \
   node tools/test_skin_eye_hair_r13.mjs
+step "Glancing at the ground the eyes at 3 m keep the whole pupil, the iris and a catchlight, the look landing a few metres ahead, the head no further down at any draw; Node only (T-4725)" \
+  node tools/test_skin_eye_r14.mjs
 step "Where a person's hair stands out of their skin the near levels draw it finer: the body's rows kept, closed across seams, freed with its source (T-3553)" \
   node tools/test_human_fine.mjs
 step "A mouth that opens: the teeth a strip of their own behind the lips, the smile given to a visitor in front, the jaw moving with talk (T-3553)" \
