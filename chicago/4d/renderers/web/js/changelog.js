@@ -1,4 +1,24 @@
 export const CHANGELOG = [ // newest first
+  { v: 4477, ts: '2027-01-01T23:17:47.126Z', date: 'Jan 1, 2027, 5:17 PM CT', title: '1871 streetlights, shop signs and baseball', kind: 'fix',
+    items: [
+      'Extinguished lamps stop lighting passersby.',
+      'Street names disappear with shattered lantern glass.',
+      'Spectators have room to stand along the foul lines.',
+      'Nearby shop signs sharpen without flickering.',
+      'Ground balls touch the field on each bounce.',
+    ] },
+  { v: 4476, ts: '2027-01-01T22:57:44.062Z', date: 'Jan 1, 2027, 4:57 PM CT', title: 'From the fort wharf to the fair landings', kind: 'fix',
+    items: [
+      'Look beneath the 1812 wharf to see the ends of the boards. On South Water in 1835, the timbers darken where they meet the river.',
+      'The Illinois Central lakefront timbers keep their width around bends in 1871 and 1904.',
+      'The planks on the 1893 and 1933 boat landings meet at the joints without strips floating above the deck.',
+    ] },
+  { v: 4475, ts: '2027-01-01T22:57:44.062Z', date: 'Jan 1, 2027, 4:57 PM CT', title: 'Meet 52 speakers in the local voice lab', kind: 'feature',
+    items: [
+      'Choose a time and place to meet more Chicagoans, from Fort Dearborn to the Century of Progress.',
+      'Ask two questions together and hear both answers in order, with less waiting for the first words.',
+      'Look for Ask live at the 1893 fair and aboard the train to Jackson Park.',
+    ] },
   { v: 4474, ts: '2027-01-01T22:12:49.646Z', date: 'Jan 1, 2027, 4:12 PM CT', title: '1812 soldiers\' crossbelts lie flat and end naturally', kind: 'fix',
     items: [
       'The white crossbelts lie close on the coat, clean over the shoulder instead of ragged.',

@@ -46,7 +46,10 @@ export async function playTurn({scene,id,date,question,previous,delivery,emotion
           playing.add(node);
           const start = Math.max(ctx.currentTime + .025, next);
           const timer = setTimeout(() => {
-            if (playing.has(node) && !signal?.aborted) onStart?.({text:packet.text,duration:clip.duration,ms:packet.ms,audioTime:()=>Math.max(0,ctx.currentTime-start)});
+            if (playing.has(node) && !signal?.aborted) onStart?.({
+              text:packet.text, duration:clip.duration, ms:packet.ms, emotion:packet.emotion ?? line.emotion,
+              audioTime:()=>Math.max(0,ctx.currentTime-start),
+            });
           }, Math.max(0,start-ctx.currentTime)*1000);
           ended.push(new Promise(resolve=>{node.onended = () => {
             clearTimeout(timer); playing.delete(node); node.disconnect(); resolve();
@@ -77,7 +80,14 @@ export function pilotSpeaker(cast, scene, id, date) {
   let key = id;
   if (scene === '1893' || scene === '1933') key = key.replace(/^extra:[mf]:/,'');
   if (scene === '1893_downtown' && /^extra:f:downtown1893-congress-(approach|stairs-west)$/.test(id)) key = 'passenger_f';
-  return cast.find(p=>p.scene===scene && p.id===key && p.date===date) ?? null;
+  if (scene === '1893_downtown') {
+    const seat = /^extra:([mf]):downtown-seat-\d+$/.exec(id);
+    if (seat) key = 'seated_passenger_' + seat[1];
+    else if (/^extra:m:downtown1893-congress-(?:leiter|stairs-east)$/.test(id)) key = id.slice(8);
+  }
+  const actor = cast.find(p=>p.scene===scene && p.id===key);
+  if (actor?.date === date) return actor ?? null;
+  return scene === '1893' && actor?.alsoOn?.includes(date) ? {...actor, date} : null;
 }
 
 export async function loadPilot(scene,id,date,signal) {

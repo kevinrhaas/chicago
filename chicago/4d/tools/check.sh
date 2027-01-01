@@ -994,6 +994,7 @@ step "The 1812 crossing boats are what their layer writes: on dry banks, afloat 
   python3 tools/lay_crossing_boats_1812.py --check
 step "Every 1812 boat builds, rests bow up the bank, and carries a visitor across and back with no jump, and the wharf's deck sits on its crib (T-3510)" \
   node tools/test_crossings.mjs
+step "The fort wharf boards close underneath and South Water timber meets the water (T-4915)" node tools/test_river_timber.mjs
 step "The vessels' rows are what their layer writes: the 1835 schooners of the Marine Journal and the 1812 boats, berthed in their own water clear of piers and the draw, the harbour loop sailable (T-3612)" \
   python3 tools/lay_vessels.py --check
 step "Every vessel kind builds and rigs, the boom clears the helmsman, the helm's rule stops a schooner at a pier, the draw and the bank, crews' vessels sail by day, rest at night and lie up in winter, and the visitor takes the helm and goes ashore (T-3612)" \
@@ -5587,6 +5588,7 @@ step "Boats with a crew can be ridden while her people sail her, out and back or
   node tools/test_boat_captain.mjs
 step "1893 lagoon boats can be steered or ridden with their pilot (T-4413)" \
   node tools/test_fair_boats_helm_1893.mjs
+step "The two fairs have flush plank joints at their boat landings (T-4917)" node tools/test_landing_timber.mjs
 step "1933 launch pilots, the gondolier and 1893 boatmen stand at their helms, work the wheel and oar under way (T-4425) and leave when the visitor steers (T-4420)" \
   node tools/test_boat_crew.mjs
 starts_first step "1933 buses, trains, streetcars, chairs and parked cars can be driven, and streetcars and cars ridden (T-4413)" \
@@ -8202,6 +8204,7 @@ step "the 1871 lake front's crib tops face the sky and wear the depot yard's own
   node tools/test_crib_earth_1871.mjs
 selftest "the crib-top check fires on tops wound away from the eye and on tops left in the repeated photograph" \
   node tools/test_crib_earth_1871.mjs --self-test
+step "Lakefront timbers keep their section and seat on their supports in 1871 and 1904 (T-4916)" node tools/test_lake_timber.mjs
 step "the 1871 fronts' arch hoods and rolled awnings are lit as curves" \
   node tools/test_fronts_round_shading_1871.mjs
 selftest "the fronts' round-shading check fires on flat-lit hoods and rolls" \

@@ -274,7 +274,7 @@ export function createFigureLight({ buildings = () => null, nightLights = () => 
   }
   size(tier);
 
-  function bakeBase() {
+  function bakeBase(street) {
     const t0 = performance.now();
     base.fill(0);
     const [x0, z0] = corner;
@@ -291,7 +291,14 @@ export function createFigureLight({ buildings = () => null, nightLights = () => 
     }
     const points = [];
     for (const L of nl?.lights ?? []) if (L.poolM > 0 && L.colour) points.push({ x: L.e, z: -L.n, c: L.colour, s: L.poolM / 4.5 });
-    for (const L of streetLamps()?.lamps ?? []) points.push({ x: L.x, z: L.z, c: L.colour, s: 1 });
+    // T-4929: 1871's lamp sites and halos share their order. The fire drops an
+    // extinguished halo underground, the same signal gaslight-1871.js reads.
+    const sites = street?.lamps ?? [], halos = street?.gasSource?.positions;
+    for (let i = 0; i < sites.length; i++) {
+      if (halos && halos[3 * i + 1] < -1000) continue;
+      const L = sites[i];
+      points.push({ x: L.x, z: L.z, c: L.colour, s: 1 });
+    }
     for (const list of EXTRA_LAMPS) for (const L of list) points.push({ x: L.x, z: L.z, c: L.colour, s: L.s ?? 1 });
     for (const area of EXTRA_GLOW) lamps += splatArea(base, px, px, x0, z0, texel, area);
     for (const p of points) {
@@ -387,10 +394,10 @@ export function createFigureLight({ buildings = () => null, nightLights = () => 
         corner = mapCorner(eye.x, eye.z); moved = true;
         FIGURE_LIGHT.uFigBox.value.splice(0, 4, corner[0], corner[1], 1 / SPAN_M, 1 / SPAN_M);
       }
-      const nl = nightLights(), b = buildings();
-      const key = `${corner}|${nl?.state?.share ?? 0}|${b?.datedHidden?.length ?? 0}|${streetLamps()?.lamps?.length ?? 0}|${nl?.lights?.length ?? 0}|${extraCount()}`;
+      const nl = nightLights(), b = buildings(), street = streetLamps();
+      const key = `${corner}|${nl?.state?.share ?? 0}|${b?.datedHidden?.length ?? 0}|${street?.lamps?.length ?? 0}|${street?.gasSource?.revision ?? 0}|${nl?.lights?.length ?? 0}|${extraCount()}`;
       let dirty = false;
-      if (key !== baseKey) { baseKey = key; bakeBase(); dirty = true; }
+      if (key !== baseKey) { baseKey = key; bakeBase(street); dirty = true; }
       const burning = engine && engine.minute !== null && engine.minute !== undefined;
       minute = burning ? engine.minute : null;
       fireAge += dt;
