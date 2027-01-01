@@ -77,7 +77,7 @@ varying float vKind;
 varying vec3 vVesselWN;
 varying float vVesselY;
 #ifdef VESSEL_WEATHER
-flat varying float vVesselSeed;
+varying highp float vVesselSeed;
 #ifdef VESSEL_SEED_ATTR
 attribute float aVesselSeed;
 #else
@@ -93,12 +93,15 @@ const SHADER_VERT_MAIN = /* glsl */`
 #ifdef VESSEL_WEATHER
   // Fleet hulls carry a seed from their berth. A standalone hull carries one
   // from its material. Reading either matrix here repainted the moving tug
-  // every frame (T-4852). Flat interpolation keeps palette thresholds exact.
+  // every frame (T-4852). Send one 18-bit integer per hull. Snapping
+  // again after perspective interpolation keeps even the grime hash
+  // steady, without requiring a provoking vertex on mobile (T-4009).
   #if defined(VESSEL_SEED_ATTR)
-  vVesselSeed = aVesselSeed;
+  highp float wearSeed = aVesselSeed;
   #else
-  vVesselSeed = uVesselWear;
+  highp float wearSeed = uVesselWear;
   #endif
+  vVesselSeed = min(262143.0, floor(wearSeed * 262144.0 + 0.5));
 #endif
 `;
 const SHADER_FRAG_DECL = /* glsl */`
@@ -113,7 +116,7 @@ uniform float uVesselSeed;
 uniform float uVesselLight;
 #ifdef VESSEL_WEATHER
 uniform sampler2D uVesselGrime;
-flat varying float vVesselSeed;
+varying highp float vVesselSeed;
 #endif
 float vH1(float n) { return fract(sin(n * 127.1 + uVesselSeed * 17.0) * 43758.5453); }
 float vH2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7)) + uVesselSeed * 3.1) * 43758.5453); }
@@ -153,7 +156,7 @@ const SHADER_WEAR = /* glsl */`
   {
     float k = floor(vKind + 0.5);
     float role = floor((vKind - k) / 0.08 + 0.5);
-    float sd = vVesselSeed;
+    highp float sd = floor(vVesselSeed + 0.5) * (1.0 / 262144.0);
     float age = 0.35 + 0.65 * fract(sd * 7.13);           // a season's work, or two
     vec4 wB = texture2D(uVesselGrime, vSurf * 0.13 + vec2(sd * 3.7, sd * 1.9));
     vec4 wF = texture2D(uVesselGrime, vSurf * vec2(0.62, 1.1) + vec2(sd * 1.3, sd * 5.1));
