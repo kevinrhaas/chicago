@@ -32,6 +32,7 @@ export { headFrame };
 import { HAIR_CUTS, FACIAL_HAIR, HAIR_COLOURS, hairFor } from './human-hair-styles.js';
 import { HairDynamics, HAIR_QUALITY } from './human-hair-dynamics.js';
 import { hairRoomSteps } from './human-hair-room.js';
+import { earSkin, endAtEars, capUnderEars } from './human-hair-ears.js';
 import { surfaceGrid } from './human-variation.js';
 import { SLICE } from './human-build-steps.js';
 import { dressScalpCoverage } from './human-scalp-coverage.js';
@@ -65,6 +66,8 @@ export const CARDS = Object.freeze({
 
 const KEY = 'chicago-strands-v3';
 const NO_CLIP = 1e6;
+// T-3553: a hat's lower edge is read in this many places round the head, and a brim rises and falls by at most this.
+const HAT_SECTORS = 16, HAT_BRIM_M = .04, NO_RIM = Object.freeze(new Array(HAT_SECTORS).fill(0));
 
 /** A small seeded random of a string (FNV-1a into mulberry32). */
 export function seeded(key) {
@@ -802,10 +805,20 @@ export function* growHairSteps({ hair, skin = null, root, style, lod, seed = 'pe
       grown.tail = count;
     }
   }
+  // T-3553 (the owner, 2027-01-02: "hair penetrating the ear"): the scalp's strands stop at the ear.
+  let face = null;
+  if (skin && out.index.length && !level.tail_only) {
+    yield SLICE;
+    face = metricSurface(skin, root);
+    yield SLICE;
+    out.ears = earSkin(face, f);
+    yield SLICE;
+    grown.ears = yield* endAtEars(out, out.ears, f, { over: !!cut.hang });
+  }
   // Beards, moustaches and whiskers, from the face's own skin.
   if (skin && style.facial?.length && !level.tail_only) {
     yield;
-    const face = metricSurface(skin, root);
+    face ??= metricSurface(skin, root);
     yield SLICE;
     const nearFace = grid(face.P, .01);
     yield SLICE;
@@ -1055,6 +1068,8 @@ const STRAND_VERTEX = `
   }`;
 const STRAND_DECLARE = `
 uniform vec3 chiCards; // strands per card, opacity, hat band (bind-pose height, m)
+uniform float chiHatRim[ ${HAT_SECTORS} ]; // how far above that the hat's edge is, round the head from the face (m)
+uniform vec2 chiHatAt;  // the head's axis (x, z)
 uniform float chiHairRoot;
 varying vec4 vChiCard;
 `;
@@ -1065,7 +1080,12 @@ const STRAND_COLOR = `
     // Take derivatives before the non-uniform discard at the brim.
     float rate = fwidth( s );
     float unresolved = smoothstep( 1.25, 4.5, rate );
-    if ( vChiSkinP.y > chiCards.z ) discard;
+    // The brim's lower edge at this place round the head (hatBand, below).
+    vec2 hatDir = vChiSkinP.xz - chiHatAt;
+    float hatTurn = ( atan( hatDir.x, hatDir.y + 0.00001 ) / 6.2831853 + 1.0 ) * ${HAT_SECTORS}.0;
+    int hatK = int( hatTurn );
+    float hatY = chiCards.z + mix( chiHatRim[ hatK % ${HAT_SECTORS} ], chiHatRim[ ( hatK + 1 ) % ${HAT_SECTORS} ], fract( hatTurn ) );
+    if ( vChiSkinP.y > hatY ) discard;
     float id = floor( s );
     float h = chiSkinHash( vec3( id + 0.5, vChiCard.z * 97.0, 3.7 ) );
     float h2 = chiSkinHash( vec3( id + 11.5, vChiCard.z * 53.0, 1.3 ) );
@@ -1094,7 +1114,7 @@ const STRAND_COLOR = `
     // Keep the card's own depth and root shading. Average only the subpixel
     // variation and blend covered roots into the shade below a worn brim.
     float pigment = mix( 0.8 + 0.3 * h2 + 0.25 * streak, 1.075, unresolved );
-    float brim = mix( 0.6, 1.0, smoothstep( 0.0, 0.045, chiCards.z - vChiSkinP.y ) );
+    float brim = mix( 0.6, 1.0, smoothstep( 0.0, 0.045, hatY - vChiSkinP.y ) );
     diffuseColor.rgb *= pigment * brim * root * mix( 0.8, 1.1, vChiCard.w - 2.0 * greyHair );
     diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 1.0, 0.93, 0.84 ) * ( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) * 1.7 + 0.03 ), greyHair * 0.75 );
   }`;
@@ -1117,6 +1137,7 @@ function strandMaterial(colour, personKey, dynamic = false, rootShade = .5) {
     chiHair: { value: new THREE.Vector4(HAIR.primary * CARDS.sheen, HAIR.secondary * CARDS.sheen, HAIR.shift, HAIR.roughness_floor) },
     chiCards: { value: new THREE.Vector3(CARDS.strands, 1, NO_CLIP) },
     chiHairRoot: { value:rootShade },
+    chiHatRim: { value: NO_RIM }, chiHatAt: { value: new THREE.Vector2() },
   };
   if (dynamic) uniforms.chiHairMotion = { value: new THREE.Vector4(0, 0, 0, 1) };
   const motion = dynamic ? `
@@ -1139,31 +1160,51 @@ function strandMaterial(colour, personKey, dynamic = false, rootShade = .5) {
   // T-4324 (H39): this coverage stays unsharpened on the multisampled canvas (on unless `?hairedge=sharpened`).
   if (strandEdgeMode() === 'filtered') applyFilteredStrandEdge(m);
   m.userData.chiCards = uniforms.chiCards;
+  m.userData.chiHatRim = uniforms.chiHatRim; m.userData.chiHatAt = uniforms.chiHatAt;
   m.userData.chiHairMotion = uniforms.chiHairMotion ?? null;
   return m;
 }
 
 /**
- * The height (the cap's bind pose, metres from the root) of the lowest part of a hat that
- * sits on this head. The hat is skinned with its own inverse binds (driver-livery.js), so its
+ * The lower edge, round the head, of a hat that sits on it (the cap's bind pose, metres from
+ * the root): `y` its lowest point, `rim` how far above that it is, round the head's axis `at` (x, z) from the face.
+ * A derby's brim dips before and behind and lifts at the sides. Cut level at its lowest point,
+ * the strands stopped a finger's breadth under the brim over each ear, in a hard line with the
+ * bare cap above it (T-3553, John Glessner, 2027-01-02). The hat is skinned with its own inverse binds (driver-livery.js), so its
  * vertices are carried into the cap's bind pose through the head bone both share.
  */
-function hatBand(hat, hair, root, frame) {
+export function hatBand(hat, hair, root, frame) {
   const hi = hat.skeleton?.bones.findIndex(b => b.name === 'head') ?? -1, bi = hair.skeleton.bones.findIndex(b => b.name === 'head');
   const p = hat.geometry?.attributes?.position;
-  if (hi < 0 || bi < 0 || !p) return NO_CLIP;
+  if (hi < 0 || bi < 0 || !p) return null;
   root.updateMatrixWorld(true);
   const s = hair.skeleton;
   const M = new THREE.Matrix4().copy(root.matrixWorld).invert().multiply(s.bones[0].matrixWorld).multiply(s.boneInverses[0])
     .multiply(s.boneInverses[bi].clone().invert()).multiply(hat.skeleton.boneInverses[hi]).multiply(hat.bindMatrix);
   const v = new THREE.Vector3(), cz = (frame.head.z + frame.o.z) / 2;
-  let low = Infinity;
+  const rim = new Float64Array(HAT_SECTORS).fill(Infinity), turn = Math.PI * 2 / HAT_SECTORS;
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i).applyMatrix4(M);
-    const dx = v.x - frame.head.x, dz = v.z - cz;
-    if (dx * dx + dz * dz < .11 * .11) low = Math.min(low, v.y);
+    const dx = v.x - frame.head.x, dz = v.z - cz, r2 = dx * dx + dz * dz;
+    if (r2 >= .11 * .11) continue;
+    // Near the axis a point belongs to no one side: the crown's, or a hood's, top.
+    if (r2 < .05 * .05) continue;
+    const k = Math.round(Math.atan2(dx, dz) / turn + HAT_SECTORS) % HAT_SECTORS;
+    rim[k] = Math.min(rim[k], v.y);
   }
-  return Number.isFinite(low) ? low : NO_CLIP;
+  const low = Math.min(...rim), at = [frame.head.x, cz];
+  if (!Number.isFinite(low)) return null;
+  // A side with no brim this near the head (a derby's, behind) shows only its crown: it takes its
+  // neighbours' brim. With more than a third so, the hat is no brim round the head: cut level, as before.
+  const known = rim.map(y => (y < low + HAT_BRIM_M ? 1 : 0)), shown = known.reduce((a, k) => a + k, 0);
+  if (shown < HAT_SECTORS * 2 / 3) return { y: low, rim: NO_RIM, at };
+  for (let k = 0; k < HAT_SECTORS; k++) if (!known[k]) {
+    let p = 1, q = 1;
+    while (!known[(k - p + HAT_SECTORS) % HAT_SECTORS]) p++;
+    while (!known[(k + q) % HAT_SECTORS]) q++;
+    rim[k] = (rim[(k - p + HAT_SECTORS) % HAT_SECTORS] * q + rim[(k + q) % HAT_SECTORS] * p) / (p + q);
+  }
+  return { y: low, rim: Array.from(rim, y => y - low), at };
 }
 
 // The hair_bun cap's texture: where clean hair lies (uv centre) and how much of it a radian
@@ -1540,6 +1581,9 @@ function bunToCrown(root, deg, knot = 1, puff = 0) {
 }
 
 const built = new WeakMap();   // source geometry -> Map(person key -> geometry)
+const uncut = new WeakMap();   // T-3553: a cap drawn in under the ears -> the cap it was made from
+/** The cap a figure's strands grow from: its own, before it was drawn in under the ears. */
+export const capBeforeEars = hair => uncut.get(hair.geometry) ?? hair.geometry;
 const solidCaps = new WeakMap();   // T-4297: a cap's material -> Map(colour -> its solid twin under cards)
 
 /**
@@ -1617,6 +1661,8 @@ export function* dressHairSteps(root, { lod = 0, person = null, year = null, sty
     else if (/^skin($|__)/.test(o.material?.name ?? '')) skin ??= o;
   });
   if (!hair?.skeleton || !hair.parent) return null;
+  // Dressed again: the strands grow from the cap as it came, not as it was drawn in under the ears.
+  hair.geometry = capBeforeEars(hair);
   const colour = sourceHair&&photo.hair_rgb?photo.hair_rgb:HAIR_COLOURS[style.colour] ?? HAIR_COLOURS.dark_brown;
   if (!CARDS.lods[lod] || (CARDS.lods[lod].tail_only && !(style.tail_cm > 0 && HAIR_CUTS[style.cut]?.knot_cm))) {
     // Light and distant bodies keep their baseline cap in the same person's
@@ -1643,7 +1689,7 @@ export function* dressHairSteps(root, { lod = 0, person = null, year = null, sty
   if (!cache) {
     cache = new Map();
     built.set(hair.geometry, cache);
-    hair.geometry.addEventListener('dispose', () => { for (const g of cache.values()) { g.geometry?.dispose(); g.face?.dispose(); } cache.clear(); });
+    hair.geometry.addEventListener('dispose', () => { for (const g of cache.values()) { g.geometry?.dispose(); g.face?.dispose(); g.cap?.dispose(); } cache.clear(); });
   }
   let entry = cache.get(key);
   if (!entry) {
@@ -1690,8 +1736,22 @@ export function* dressHairSteps(root, { lod = 0, person = null, year = null, sty
       u.setIndex(grown.undercoat);
       entry.undercoat = u;
     }
+    // T-3553: no fleck of the cap shows in an ear's bowl. Its own positions; all else is shared.
+    const under = grown.ears && capUnderEars(grown.scalp, grown.ears, grown.frame);
+    if (under) {
+      const src = hair.geometry, cap = new THREE.BufferGeometry(), attr = movablePosition(src.attributes.position), back = grown.scalp.R.clone().invert(), v = new THREE.Vector3();
+      for (const name of Object.keys(src.attributes)) cap.setAttribute(name, src.attributes[name]);
+      cap.setIndex(src.index); cap.groups = src.groups; cap.name = src.name; cap.userData = src.userData;
+      cap.boundingBox = src.boundingBox; cap.boundingSphere = src.boundingSphere;
+      for (let i = 0; i < attr.count; i++) if (under[3 * i] !== grown.scalp.P[3 * i] || under[3 * i + 1] !== grown.scalp.P[3 * i + 1] || under[3 * i + 2] !== grown.scalp.P[3 * i + 2]) {
+        v.fromArray(under, 3 * i).applyMatrix4(back); attr.setXYZ(i, v.x, v.y, v.z);
+      }
+      cap.setAttribute('position', attr);
+      entry.cap = cap;
+    }
     cache.set(key, entry);
   }
+  if (entry.cap) { uncut.set(entry.cap, hair.geometry); hair.geometry = entry.cap; }
   if (entry.undercoat) {
     const c = HAIR_COLOURS[style.colour] ?? HAIR_COLOURS.dark_brown;
     const under = new THREE.SkinnedMesh(entry.undercoat, new THREE.MeshStandardMaterial({ name: 'hair_undercoat',
@@ -1781,9 +1841,11 @@ export function* dressHairSteps(root, { lod = 0, person = null, year = null, sty
     const hat = watch.parent?.children.find(o => o.isSkinnedMesh && o.visible && /^headwear/.test(o.material?.name ?? '') && !/band/.test(o.material.name)) ?? null;
     if (hat === seen) return;
     seen = hat;
-    const z = hat ? hatBand(hat, hair, root, entry.frame) : NO_CLIP;
-    material.userData.chiCards.value.z = z;
-    if (faceMaterial) faceMaterial.userData.chiCards.value.z = z;
+    const band = hat ? hatBand(hat, hair, root, entry.frame) : null;
+    for (const m of [material, faceMaterial]) if (m) {
+      m.userData.chiCards.value.z = band?.y ?? NO_CLIP;
+      m.userData.chiHatRim.value = band?.rim ?? NO_RIM; m.userData.chiHatAt.value.set(...(band?.at ?? [0, 0]));
+    }
   };
   const runtime = lod <= 1 && (mesh || face) ? new HairDynamics({
     uniform: material.userData.chiHairMotion,

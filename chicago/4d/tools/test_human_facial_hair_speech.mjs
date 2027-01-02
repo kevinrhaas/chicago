@@ -26,7 +26,7 @@ const THREE = await import(threeURL);
 const { GLTFLoader } = await import(new URL('addons/loaders/GLTFLoader.js', vendor));
 const { MeshoptDecoder } = await import(new URL('addons/libs/meshopt_decoder.module.js', vendor));
 const { surfaceFor, restMatrix } = await import(new URL('renderers/web/js/human-skin.js', here));
-const { dressHair, growHair, metricSurface, photoWhiskers, photoLook, photoBrowPiece, headFrame } = await import(new URL('renderers/web/js/human-hair.js', here));
+const { dressHair, growHair, metricSurface, photoWhiskers, photoLook, photoBrowPiece, headFrame, capBeforeEars } = await import(new URL('renderers/web/js/human-hair.js', here));
 const { hairFor } = await import(new URL('renderers/web/js/human-hair-styles.js', here));
 const { createMouth, MOUTH } = await import(new URL('renderers/web/js/human-mouth.js', here));
 const bind = await import(new URL('renderers/web/js/human-facial-bind.js', here));
@@ -118,7 +118,10 @@ for (const K of CASES) {
   // T-4302: and the hairs over the picture's own eyebrows, after the whiskers, as dressHair asks for them.
   const brows = K.lod <= 1 ? photoBrowPiece(root.userData.chiPhotoFace?.brows) : null;
   if (brows) style = { ...style, facial: [...(record ? style.facial : []), 'photo_brows'], photo_brows: brows };
+  // T-3553: from the cap as it came, as dressHair does, not as it is drawn in under the ears.
+  const drawnCap = hair.geometry; hair.geometry = capBeforeEars(hair);
   const grown = growHair({ hair, skin, root, style, lod: K.lod, seed: K.person });
+  hair.geometry = drawnCap;
   const face = dressed.face, drawn = face.geometry.attributes.position.array, from = grown.facialFrom;
   assert.equal(drawn.length, grown.position.length - 3 * from);
   for (let i = 0; i < drawn.length; i++) assert(Math.abs(drawn[i] - grown.position[3 * from + i]) < 1e-6, `${K.label}: the measured cards are the drawn cards`);
