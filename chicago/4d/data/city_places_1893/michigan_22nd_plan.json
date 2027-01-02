@@ -964,6 +964,97 @@
    "use": "dwelling",
    "front": "n",
    "read": "photo"
+  },
+  {
+   "rect": [
+    18.6,
+    -35.3,
+    26.0,
+    -23.3
+   ],
+   "storeys": 2,
+   "material": "frame",
+   "use": "dwelling",
+   "front": "n",
+   "read": "guess"
+  },
+  {
+   "rect": [
+    27.2,
+    -35.9,
+    34.6,
+    -23.3
+   ],
+   "storeys": 2,
+   "material": "frame",
+   "use": "dwelling",
+   "front": "n",
+   "read": "guess"
+  },
+  {
+   "rect": [
+    36.4,
+    -35.2,
+    48.2,
+    -20.2
+   ],
+   "storeys": 3,
+   "material": "brick",
+   "use": "store",
+   "front": "n",
+   "read": "guess"
+  },
+  {
+   "rect": [
+    55.4,
+    -34.2,
+    62.9,
+    -20.2
+   ],
+   "storeys": 3,
+   "material": "brick",
+   "use": "store",
+   "front": "n",
+   "read": "guess"
+  },
+  {
+   "rect": [
+    62.9,
+    -34.2,
+    70.4,
+    -20.2
+   ],
+   "storeys": 3,
+   "material": "brick",
+   "use": "store",
+   "front": "n",
+   "read": "guess"
+  },
+  {
+   "rect": [
+    72.2,
+    -35.3,
+    79.6,
+    -23.3
+   ],
+   "storeys": 2,
+   "material": "frame",
+   "use": "dwelling",
+   "front": "n",
+   "read": "guess"
+  },
+  {
+   "rect": [
+    81.2,
+    -36.2,
+    93.8,
+    -20.2
+   ],
+   "storeys": 3,
+   "material": "brick",
+   "use": "store",
+   "front": "n",
+   "read": "guess"
   }
  ]
 }

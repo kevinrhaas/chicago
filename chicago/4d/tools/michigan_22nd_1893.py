@@ -80,6 +80,12 @@ def _row(kept, u, v0, v1, side, seed):
     return out
 
 
+def cross_south(streets, u):
+    """Where the centre of 22nd Street runs at `u` on the plan."""
+    s = next(s for s in streets if 'e22nd' in s.key)
+    return s.a[1]+(u-s.a[0])*(s.b[1]-s.a[1])/(s.b[0]-s.a[0])
+
+
 def michigan_district(batches, corner, places):
     plan = json.loads(PLAN.read_text(encoding='utf-8'))
     hotel = unary_union([Polygon(p['ring']) for p in places[0]['parts']])
@@ -107,6 +113,9 @@ def michigan_district(batches, corner, places):
         cut = Polygon(ring).intersection(paved)
         walks += [{'ring': [[r2(x), r2(y)] for x, y in p.exterior.coords[:-1]][::1 if p.exterior.is_ccw else -1], 'kind': 'flag'}
                   for p in getattr(cut, 'geoms', [cut]) if p.geom_type == 'Polygon' and p.area > 1]
+    # The south walk of 22nd Street carries on to Indiana Avenue, whose own walks end north of the street.
+    edge = [cross_south(streets, u) for u in (49.07, 101)]
+    walks.append({'ring': [[49.07, r2(edge[0]-CROSS)], [101, r2(edge[1]-CROSS)], [101, r2(edge[1]-5.75)], [49.07, r2(edge[0]-5.75)]], 'kind': 'flag'})
     given = [{**{k: v for k, v in b.items() if k not in ('rect', 'read')},
               'ring': [[b['rect'][0], b['rect'][1]], [b['rect'][2], b['rect'][1]], [b['rect'][2], b['rect'][3]], [b['rect'][0], b['rect'][3]]]}
              for b in plan['buildings']]
@@ -121,7 +130,7 @@ def michigan_district(batches, corner, places):
             guesses += _row([s.buffer(2) for s in kept], u+shift, v0, v1, side, f'michigan:{round(v0)}:{side}')
     taken = unary_union([hotel, *kept]).buffer(.5)
     guesses = [g for g in guesses if not Polygon(g['ring']).intersects(taken)]
-    buildings, dropped = plan_buildings({'buildings': given+guesses}, hotel, roads, box(west-60, -58, 62, top))
+    buildings, dropped = plan_buildings({'buildings': given+guesses}, hotel, roads, box(west-60, -58, 100, top))
     for b, g in zip(buildings, given+guesses):
         if g.get('grand'):
             b['grand'] = True
