@@ -16,6 +16,8 @@ import { Vector3 } from 'three';
 const FT = 0.3048;
 /** The unlit inside of a laced member. */
 const INSIDE = 0x2c3133;
+/** The outer plates of the arched girders: by far the palest steel in the street photograph. */
+const PLATE = 0xa9aea8;
 const v = (x, y, z) => new Vector3(x, y, z);
 
 /**
@@ -41,7 +43,7 @@ export const GIRDER = Object.freeze({
   arch: (s) => 0.25 + 4.8 * Math.max(0, 1 - Math.abs(s) ** 2.7) ** (1 / 2.7),
   top: (s) => 7.5 - 1.5 * Math.abs(s),
   /** Stiffeners, top and bottom, as shares of the half span: the middle panel is the widest. */
-  ribs: Object.freeze([[0.2, 0.165], [0.42, 0.35], [0.62, 0.52], [0.83, 0.68], [1, 0.82]]),
+  ribs: Object.freeze([[0.2, 0.165], [0.42, 0.35], [0.62, 0.52], [0.83, 0.65], [1, 0.775]]),
 });
 
 export function steelwork({ positions, normals, colors, indices, rgb, light }) {
@@ -327,7 +329,7 @@ export function steelwork({ positions, normals, colors, indices, rgb, light }) {
       const k0 = -1 + 2 * i / n, k1 = -1 + 2 * (i + 1) / n;
       // crowd the steps toward the legs, where the arch turns down
       const s0 = Math.sin(k0 * Math.PI / 2), s1 = Math.sin(k1 * Math.PI / 2);
-      for (const s of [-1, 1]) face(steel, [at(s0, G.arch(s0), s * h), at(s1, G.arch(s1), s * h), at(s1, G.top(s1), s * h), at(s0, G.top(s0), s * h)], s);
+      for (const s of [-1, 1]) face(s > 0 ? PLATE : steel, [at(s0, G.arch(s0), s * h), at(s1, G.arch(s1), s * h), at(s1, G.top(s1), s * h), at(s0, G.top(s0), s * h)], s);
       // flanges: the dark underside of the arch and the pitched top chord
       const strip = (f, w, tint) => {
         const p = [at(s0, f(s0), w), at(s0, f(s0), -w), at(s1, f(s1), -w), at(s1, f(s1), w)];
@@ -342,31 +344,34 @@ export function steelwork({ positions, normals, colors, indices, rgb, light }) {
       for (const [hi, lo] of G.ribs) for (const e of [-1, 1]) {
         const last = hi === 1, a = at(e * lo, G.arch(lo) + 0.05, s * (h + 0.03)), b = at(e * hi, G.top(hi) - 0.06, s * (h + 0.03));
         const f = frameOf(a, b, out);
-        bar(shade, a, b, f.U, f.W, 0.09, last ? 0.26 : 0.1);
+        bar(shade, a, b, f.U, f.W, 0.09, last ? 0.13 : 0.1);
         // the riveted leg of the angle beside it
-        const d = f.W.clone().multiplyScalar(0.13);
+        const d = f.W.clone().multiplyScalar(last ? -0.16 : -0.13);
         // and its row of rivets, doubled on the last stiffener
-        for (const row of s > 0 && fans ? (last ? [0.19, 0.26] : [0.15]) : []) {
+        for (const row of s > 0 && fans ? (last ? [-0.15, -0.23] : [-0.15]) : []) {
           const m = Math.round(a.distanceTo(b) / 0.17), g = 0.03;
           for (let j = 1; j < m; j++) {
             const c = a.clone().lerp(b, j / m).addScaledVector(f.W, row).addScaledVector(out, 0.012), q = [c.clone().addScaledVector(f.W, -g), c.clone().addScaledVector(f.L, -g), c.clone().addScaledVector(f.W, g), c.clone().addScaledVector(f.L, g)];
             face(dark, q, s);
           }
         }
-        bar(steel, a.clone().add(d).addScaledVector(out, -s * 0.02), b.clone().add(d).addScaledVector(out, -s * 0.02), f.U, f.W, 0.035, 0.12);
+        bar(s > 0 ? PLATE : steel, a.clone().add(d).addScaledVector(out, -s * 0.02), b.clone().add(d).addScaledVector(out, -s * 0.02), f.U, f.W, 0.035, 0.12);
       }
       // The fan at each foot: long petals rising from the shoe to the last stiffener.
       if (!fans) return;
       for (const e of [-1, 1]) {
-        const root = [e * 0.985, 0.55], fan = [[0.985, 5.5], [0.95, 5.05], [0.915, 4.65], [0.885, 4.3], [0.87, 3.95]];
-        for (let j = 0; j < fan.length; j++) {
-          const [fs, fy] = fan[j], m = 5, pts = [];
+        // metres in from the leg, and up; each petal bends with the arch below it
+        const foot = 0.6, tips = [[0.14, 5.3], [0.36, 4.95], [0.6, 4.55], [0.83, 4.13], [1.05, 3.7]], m = 9;
+        for (const [tx, ty] of tips) {
+          const pts = [];
           for (let i = 0; i <= 2 * m; i++) {
-            const q = i / m, u = q <= 1 ? q : 2 - q, w = (q <= 1 ? 1 : -1) * 0.21 * Math.sin(Math.PI * Math.min(1, u * 0.93)) * u ** 0.6;
-            const y = root[1] + (fy - root[1]) * u, x = Math.abs(root[0]) + (fs - Math.abs(root[0])) * u;
-            pts.push(at(e * Math.max(x + w / 5.6, archAt(y) + 0.012), y, s * (h + 0.03)));
+            const q = i / m, k = q <= 1 ? q : 2 - q, side = q <= 1 ? 1 : -1;
+            const u = k < 0.7 ? k / 0.7 * 0.94 : 0.94 + 0.06 * Math.sin((k - 0.7) / 0.3 * Math.PI / 2);
+            const w = 0.19 * (k < 0.7 ? u ** 2.4 : 0.862 * Math.cos((k - 0.7) / 0.3 * Math.PI / 2));
+            const y = foot + (ty - foot) * u, x = Math.max(0.03, tx * u ** 3.3 + side * w);
+            pts.push(at(e * Math.max(1 - x / 5.6, archAt(y) + 0.012), y, s * (h + 0.03)));
           }
-          for (let i = 0; i < pts.length - 1; i++) if (pts[i].distanceTo(pts[i + 1]) > 0.02) beam(pts[i], pts[i + 1], 0.07, dark);
+          for (let i = 0; i < pts.length - 1; i++) if (pts[i].distanceTo(pts[i + 1]) > 0.02) beam(pts[i], pts[i + 1], 0.045, dark);
         }
       }
     };
