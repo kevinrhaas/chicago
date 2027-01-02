@@ -443,13 +443,13 @@ export function cityKit({ detail = 'full', name = 'building' } = {}) {
     W.awning = (s0, s1, y, { reach = 1.6, drop = 1.1, valance = 0.25, stripes = ['#d8d2c0', '#6b2b2a'], width = 0.22, sides = false, scallop = true, z = 0.05 } = {}) => {
       const n = light ? 1 : Math.max(1, Math.round((s1 - s0) / width));
       for (let i = 0; i < n; i++) {
-        const a = lerp(s0, s1, i / n), b = lerp(s0, s1, (i + 1) / n), m = mat(stripes[i % stripes.length], F.cloth);
+        const a = lerp(s0, s1, i / n), b = lerp(s0, s1, (i + 1) / n), m = mat(stripes[i % stripes.length], F.signpaint);
         poly([[a, y - drop, z + reach], [b, y - drop, z + reach], [b, y, z], [a, y, z]], m);
         const low = y - drop - valance, mid = (a + b) / 2;
         poly([[a, low, z + reach], [b, low, z + reach], [b, y - drop, z + reach], [a, y - drop, z + reach]], m);
         if (scallop && !light) poly([[a, low, z + reach], [mid, low - width * 0.35, z + reach], [b, low, z + reach]], m);
       }
-      if (sides) for (const s of [s0, s1]) poly([[s, y - drop, z], [s, y - drop, z + reach], [s, y, z]], mat(stripes[0], F.cloth));
+      if (sides) for (const s of [s0, s1]) poly([[s, y - drop, z], [s, y - drop, z + reach], [s, y, z]], mat(stripes[0], F.signpaint));
       kit.fine(() => { for (const s of [s0 + 0.05, s1 - 0.05]) kit.bar(W.point(s, y - drop, z), W.point(s, y - drop, z + reach), 0.014, M.iron); });
     };
     /** A painted ornament (kit.figure) laid on the wall, repeated about every `pitch` metres; it follows a turning wall. */

@@ -395,6 +395,20 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       (out.fairTrains ??= []).push({ kind: 'cable', service: downtownTransit.cable.service });
     }
   }
+  // The 1893 city buildings matched to their photographs, one module each (city-places-1893.js).
+  if (out.doc.city_places?.length) {
+    const { createCityPlaces } = await import('./city-places-1893.js');
+    const city = await createCityPlaces(out.doc.city_places, ground, confidence, detail);
+    for (const { piece, pick } of city.pieces) {
+      out.group.add(piece);
+      meshes.push(piece);
+      pickable.set(piece, pick);
+      out.census.triangles += piece.geometry.attributes.position.count / 3;
+    }
+    out.census.buildings += city.buildings;
+    footprints.push(...city.footprints);
+    (out.decks ??= []).push(...city.decks);
+  }
   const approachSites=[];
   if (out.doc.rail_yards) {
     const {railYards,prairieSurfaces}=await import('./rail-yards-1933.js');
@@ -1331,7 +1345,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
   }
   for (const site of approachSites) fairSites.set(site.id, site);
   for (const site of [...(out.doc.prairie_houses ?? []), ...(out.doc.prairie_yards ?? []), ...(out.doc.downtown_fronts ?? []), ...(out.doc.downtown_transit ?? []),
-    ...(out.doc.south_fronts ?? []), ...(out.doc.central_elevators ?? [])])
+    ...(out.doc.south_fronts ?? []), ...(out.doc.central_elevators ?? []), ...(out.doc.city_places ?? [])])
     fairSites.set(site.id,site);
   if (out.doc.south_station) fairSites.set(out.doc.south_station.id, out.doc.south_station);
   if (out.doc.congress_terminal) fairSites.set(out.doc.congress_terminal.id,out.doc.congress_terminal);

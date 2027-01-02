@@ -150,9 +150,11 @@ float fpNoise(vec2 p) {
   return mix(mix(fpHash(i), fpHash(i + vec2(1.0, 0.0)), u.x), mix(fpHash(i + vec2(0.0, 1.0)), fpHash(i + vec2(1.0, 1.0)), u.x), u.y);
 }
 // A quarry face: broad hollows with sharp arrises, then the grain. Metres, about 0 to 1.
-float fairRockFace(vec2 p) {
+// Each size goes flat as it nears a pixel (m), so a distant wall is even stone and not speckle.
+float fairRockFace(vec2 p, float px) {
   float a = abs(fpNoise(p * 3.1 + 5.3) * 2.0 - 1.0), b = abs(fpNoise(p * 8.3 + 1.7) * 2.0 - 1.0);
-  return a * 0.55 + b * 0.3 + fpNoise(p * 27.0) * 0.15;
+  a = mix(a, 0.5, smoothstep(0.03, 0.14, px)); b = mix(b, 0.5, smoothstep(0.012, 0.05, px));
+  return a * 0.6 + b * 0.28 + mix(fpNoise(p * 27.0), 0.5, smoothstep(0.004, 0.016, px)) * 0.12;
 }
 float fairPhotoHeight = 0.5;
 float fairPhotoRelief = 0.0;
@@ -179,7 +181,7 @@ int fairPhotoLayer(int family, vec3 c, float ny, out float k) {
   bool top = ny >= 0.96;
   if (family >= 12 && family <= 14) return -1;
   if (family == 15) { k = 0.5; return ${L.brick}; }
-  if (family == 16) return ${L.stone};
+  if (family == 16) { k = 0.4; return ${L.stone}; }
   if (green) return -1;
   if (family == 5) return ${L.dirt};
   if (family == 4) {
@@ -336,11 +338,10 @@ ${paneGlsl}
         * max(${NEAR_RELIEF_FLOOR.toFixed(2)}, 1.0 / (1.0 + fairNear));
       if (vFairFamily > 15.5) {
         // rock-faced work: the builder draws the joints, this breaks the face
-        float rockFade = 1.0 - smoothstep(0.02, 0.12, max(fairPx.x, fairPx.y));
-        float rock = fairRockFace(fairUv);
-        fairPhotoHeight = mix(0.5, rock, rockFade);
-        fairPhotoRelief = 0.075;
-        diffuseColor.rgb *= 0.74 + 0.5 * mix(0.5, rock, max(rockFade, 0.35));
+        float rock = fairRockFace(fairUv, max(fairPx.x, fairPx.y));
+        fairPhotoHeight = rock;
+        fairPhotoRelief = 0.085;
+        diffuseColor.rgb *= 0.86 + 0.28 * rock;
       }
       // the broad wander, two octaves (about 6 m and 1.5 m), and on walls the runs of wash and
       // grime down from sills and cornices: long up the face, narrow along it
