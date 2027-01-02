@@ -59,7 +59,8 @@ def compile_planting(year, context, water, cleared=None, bare=None):
             kind = item['kind']
             e, n, h, yaw = (item[k] for k in ('e','n','height','yaw'))
             color = item.get('color')
-            w, d = (item[k] for k in ('width','depth')) if kind in BEDS else (0, 0)
+            # A thin young tree may carry the spread the photograph shows.
+            w, d = (item[k] for k in ('width','depth')) if kind in BEDS else (item.get('spread', 0) if kind == 'deciduous' else 0, 0)
             key = (kind, e, n)
             if (kind not in KINDS or (kind.startswith('lido') and year!='1933') or (kind in LAWN and year!='1933') or key in seen or not 0 <= item['ref'] < len(doc['references'])
                     or not all(isfinite(x) for x in (e,n,h,yaw,w,d)) or not 0 < h < 60

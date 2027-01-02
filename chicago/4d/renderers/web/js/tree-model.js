@@ -137,6 +137,13 @@ export const ARCH = {
     clump: 0.08, clumpMin: 0.45, density: 0.70, gaps: 0.50, leaf: 'elm', bark: 'interlaced',
     winter: 'fringe',
   },
+  // T-4953. The thin young trees of the 1893 fair (Official Views plates 49 and 105): small
+  // separate tufts on light limbs, with sky and buildings showing between them.
+  fair_young_open: {
+    crown: 'irregular', crownBase: 0.28, fork: 'excurrent', stems: [1, 1], scaffolds: [7, 10],
+    limbAngle: 46, rise: 0.03, twist: 0.34, order2: [5, 46], order3: [3, 48], droop: 0.10,
+    clump: 0.085, clumpMin: 0.42, density: 0.85, gaps: 0.36, leaf: 'elm', bark: 'interlaced',
+  },
   // T-1934 — THE SAME YOUNG ELM, LIMBED UP. Taylor's 16555, at 16 m, draws the tree at
   // 18th Street's Calumet corner as one slender leader clear to about 5 m before its
   // first limbs, and 16554 sees its crown start as high; the head above is the young

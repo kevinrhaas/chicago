@@ -355,13 +355,13 @@ export function drawJapan(record, datum, bottom, { light, strip, vertex, stair:f
     const W=w-(link ? .001:.37),D=d0-(link ? .245:.37);
     const level=.91;
     if(core) {
-      block(0,-.38,W,D-.38,.73,level,beam,oak);
-      for(const s of [-1,1]) block(s*(W+1.49)/2,D-.38,(W-1.49)/2,.38,.73,level,beam,oak);
+      block(0,-.38,W,D-.38,.73,level,ash,oak);
+      for(const s of [-1,1]) block(s*(W+1.49)/2,D-.38,(W-1.49)/2,.38,.73,level,ash,oak);
     } else {
-      block(0,0,W,D,.73,level,beam,oak);
+      block(0,0,W,D,.73,level,ash,oak);
     }
-    if(index===2) for(const s of [-1,1]) block(s*(W+.185),0,.185,.92,.73,level,beam,oak);
-    if(end) block(0,(index===0?-1:1)*(D+.185),.92,.185,.73,level,beam,oak);
+    if(index===2) for(const s of [-1,1]) block(s*(W+.185),0,.185,.92,.73,level,ash,oak);
+    if(end) block(0,(index===0?-1:1)*(D+.185),.92,.185,.73,level,ash,oak);
     const piles=link?5:Math.round(W/1.16);
     for(const s of [-1,1]) for(let i=0;i<=piles;i++) {
       const x=(W-.1)*(2*i/piles-1),z=s*(D-.11);
@@ -432,8 +432,8 @@ export function drawJapan(record, datum, bottom, { light, strip, vertex, stair:f
           gap=abs(p[1]-q[1])*.5-.48-s*side*delta;
         }
         const r=(half-gap)*.5;
-        post(s*(r+gap),reach-.11,r,.046,1.52,1.59,cedar);
-        if(!light) post(s*(r+gap),reach-.11,r,.037,1.13,1.185,beam);
+        post(s*(r+gap),reach-.11,r,.046,1.52,1.59,ash);
+        if(!light) post(s*(r+gap),reach-.11,r,.037,1.13,1.185,ash);
         const count=light ? 2 : Math.max(2,Math.ceil((half-gap)/1.1));
         for(let j=0;j<count;j++) {
           const x=gap+.052+j*(half-gap-.16)/(count-1);

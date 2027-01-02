@@ -6,6 +6,7 @@ export function islandFurniture(kind,e,n,h) {
   if(kind==='rope' && e>4547 && e<4558 && n>-11374 && n<-11334) return 'rope';
   if(!(e>4452 && e<4516 && n>-11249 && n<-11135)) return null;
   if(kind==='rope') return h>5?'mast':h>2?'string':'rope';
+  if(kind==='kiosk') return 'tent';
   return kind==='bench'||kind==='globe' ? kind : null;
 }
 
@@ -51,6 +52,33 @@ export function drawIslandFurniture(kind,light,{box,taper,quad}) {
         taper(x,0,y-.055,.045,.0062,.24,1.25,cups[(i+Math.round(sag*50))%5],light?4:6);
       }
     }
+    return;
+  }
+  if(kind==='tent') {
+    // The pale peaked tents of plates 54 and 55: a square roof that sweeps up to a short pole,
+    // a deep valance with a cut edge, four posts, a rail and a counter in the shade.
+    const cloth='#f1ebda', low='#d9d2bf', shade='#4b4136', rows=[[.555,.5],[.66,.36],[.79,.205],[.9,.085],[.955,.03]];
+    const side=(i,y,r,t)=>{ const c=[[-1,1],[1,1],[1,-1],[-1,-1]],a=c[i],b=c[(i+1)%4]; return [r*(a[0]+(b[0]-a[0])*t),y,r*(a[1]+(b[1]-a[1])*t)]; };
+    for(let i=0;i<4;i++) {
+      for(let j=1;j<rows.length;j++) {
+        const [y,r]=rows[j-1],[Y,R]=rows[j];
+        quad(side(i,y,r,0),side(i,y,r,1),side(i,Y,R,1),side(i,Y,R,0),cloth);
+        quad(side(i,Y-.006,R,0),side(i,Y-.006,R,1),side(i,y-.006,r,1),side(i,y-.006,r,0),low);
+      }
+      const n=light?1:12;
+      for(let k=0;k<n;k++) {
+        const a=k/n,b=(k+1)/n,m=(a+b)/2,y=light?.465:.478;
+        quad(side(i,y,.503,a),side(i,y,.503,b),side(i,.556,.5,b),side(i,.556,.5,a),cloth);
+        quad(side(i,.556,.494,a),side(i,.556,.494,b),side(i,y,.497,b),side(i,y,.497,a),low);
+        if(!light) { const d=.452; quad(side(i,d,.503,m),side(i,y,.503,b),side(i,y,.503,m),side(i,y,.503,a),cloth); quad(side(i,d,.497,m),side(i,y,.497,a),side(i,y,.497,m),side(i,y,.497,b),low); }
+      }
+      const [x,,z]=side(i,0,.45,0); taper(x,z,0,.57,.011,.011,1,'#8b7a5e',light?4:7);
+    }
+    taper(0,0,.94,.06,.009,.009,.5,'#8b7a5e',light?4:7);
+    for(const z of [-.45,.45]) box(0,.2,z,.9,.014,.014,'#8b7a5e');
+    for(const z of [-.45,.45]) box(0,.1,z,.9,.012,.012,'#8b7a5e');
+    box(-.45,.2,0,.014,.014,.9,'#8b7a5e');
+    box(-.16,0,0,.16,.2,.6,shade); box(-.16,.2,0,.19,.014,.64,'#a08a66');
     return;
   }
   if(kind==='globe') {

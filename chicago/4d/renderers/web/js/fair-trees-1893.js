@@ -20,12 +20,18 @@ export function fairCrowns1893(elm, young, cottonwood, mode) {
     minRad:{mid:.045, far:.105, distant:.16},
   });
   const rounded = planted(young, [.22,.28]);
+  // A few young trees in plates 49 and 105 are thin enough to see the buildings through.
+  const { crownCap, crownFill, ...open } = rounded, airy = crownCap ? { ...open, arch:'fair_young_open' } : rounded;
   // Keep the fork under the cottonwood leaves even at maximum distance.
   const upright = { ...planted(cottonwood, [.28,.41]), common:'cottonwood',
     minRad:{mid:.045, far:.085, distant:.085} };
   const vase = { ...deeper(streetHabit1871(elm,mode)), ...closed, h:[20,20], dbh:[.33,.46],
     speciesId:'context_deciduous', common:'Generic deciduous tree' };
-  return ({e,n,h,crownW}) => {
+  // Plate 55 frames the hall with one old tree: a stout leaning bole, forked low into open limbs.
+  const old = crownCap ? { ...vase, dbh:[.5,.56], lean:.1 } : vase;
+  return ({e,n,h,crownW,airy:thin,old:aged}) => {
+    if (thin) return {spec:airy, crownW};
+    if (aged) return {spec:old, crownW};
     // Mix habits even among stems in a single height band. No streaming
     // order, season or detail change can move a crown to another tree.
     const choice = Math.sin(1.43*e + 2.97*n);
