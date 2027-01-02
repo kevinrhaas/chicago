@@ -1439,6 +1439,8 @@ export default {
  "Outing interrupted": "Salida interrumpida",
  "Outing complete": "Salida completa",
  "Play another jaunt": "Jugar otro paseo",
+ "On to Part 2: Jackson Park": "A la segunda parte: Jackson Park",
+ "On to Part 2: Ashland Boulevard": "A la segunda parte: Ashland Boulevard",
  "Explore here": "Explorar aquí",
  "Another year": "Otro año",
  "Close the finished outing": "Cerrar la salida terminada",

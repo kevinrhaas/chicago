@@ -5,6 +5,7 @@ import { MUTE_KEYS, flipSound, isMuted } from './sound-keys.js';
  *
  *   ?year=1835     which scene (default 1835)
  *   ?anchor=fort   start at a named camera anchor from the scene file
+ *   ?jaunt=<id>    begin one of the scene's jaunts once the town is ready
  *   ?structure=<id>&version=<label>
  *                  swap ONE structure for a committed alternate build of it
  *                  (T-1727; structure-versions.js). version=default names the
@@ -14731,6 +14732,9 @@ async function boot() {
     if (gateBtn) gateBtn.disabled = true;
     throw new Error('Boot readiness barrier failed');
   }
+  // The next part of a story told in two places (an ending's `then`) opens its own scene by link.
+  const linkedJaunt = params.get('jaunt');
+  if (linkedJaunt && /^[a-z0-9-]+$/.test(linkedJaunt) && !api.jaunts.state?.jaunt) void api.jaunts.start(linkedJaunt);
 
   if (DEBUG) {
     console.info('[4D Chicago]', api.stats(), world.describe());

@@ -33,7 +33,7 @@
     },
     "scene": {
       "type": "string",
-      "pattern": "^(?:[0-9]{4}|1893_downtown)$"
+      "pattern": "^(?:[0-9]{4}|1893_(?:downtown|englewood|ashland|stock_yards))$"
     },
     "featured": {
       "type": "boolean"
@@ -357,6 +357,32 @@
           },
           "completion_eligible": {
             "type": "boolean"
+          },
+          "then": {
+            "type": "object",
+            "description": "The next part of a story told in more than one place: a jaunt of another scene, offered first on Outing complete. The label is the button's words.",
+            "properties": {
+              "scene": {
+                "type": "string",
+                "pattern": "^(?:[0-9]{4}|1893_(?:downtown|englewood|ashland|stock_yards))$"
+              },
+              "jaunt": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "pattern": "^[^<>]*$"
+              }
+            },
+            "required": [
+              "scene",
+              "jaunt",
+              "label"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [

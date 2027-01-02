@@ -1,0 +1,23 @@
+{
+  "id": "monroe_1896_john_wellborn_root",
+  "type": "book",
+  "citation": "Harriet Monroe, John Wellborn Root: A Study of His Life and Work. Boston and New York, Houghton, Mifflin and Company, 1896.",
+  "author": "Harriet Monroe",
+  "date": "1896",
+  "describes_date": "1850-1891",
+  "repository": "Internet Archive, item johnwellbornroot00monr",
+  "url": "https://archive.org/details/johnwellbornroot00monr",
+  "locator": "Printed pp. 248-261, the chapter \"Last Days\".",
+  "what_it_supplies": [
+    "Root's last journey, his forty-first birthday at the office on 10 January 1891 and his remark on the Montauk Block"
+  ],
+  "what_it_does_not_supply": [
+    "the name of the client, given as \"Mr. X.\""
+  ],
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published in the United States before 1931. Facts and short quotations only.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2027-01-02."
+}

@@ -55307,3 +55307,66 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **How to resolve:** Check permits, early insurance maps and dated street photographs for the three directory sites, the return frontages and the precise height of the church outbuilding.
 **Ticket:** T-4920.
 **Recorded:** 2027-01-01.
+
+### L-1893-jaunt-devil-white-city — Where the Englewood story is told
+
+**Decision:** Tell the Holmes story at eight places round 63rd and Wallace. The street corner, the shop windows and the stair door are chosen because each faces what its part of the story describes. Nobody takes the part of Holmes or of anyone who died.
+**Evidence:** The events follow the Chicago Tribune of 31 March 1893, Detective Geyer's book of 1896, the New York Times of 8 May 1896 and Holmes's own book where he is quoted as a liar. Each claim names its source in the jaunt.
+**What is reconstructed:** The standing places and the order of the walk. The rooms upstairs and the cellar are told and never shown, because the newspaper plans of them disagree and were drawn to sell papers.
+**How to resolve:** A police or court plan of the second floor made in July 1895 would let the rooms be drawn.
+**Ticket:** T-4955.
+**Recorded:** 2027-01-02.
+
+### L-1893-jaunt-building-the-impossible — Where the story of the builders is told
+
+**Decision:** Tell Burnham and Root's story in two parts, downtown and in Jackson Park. The meetings of 1891 are told at the buildings where they took place, which stand as they were in 1893. Burnham's log headquarters is told from the Wooded Island, where nothing of it is drawn, and his later office from the corner of the Service Building.
+**Evidence:** Charles Moore's life of Burnham, Harriet Monroe's life of Root, Rossiter Johnson's history and the President's report. Each claim names its source in the jaunt.
+**What is reconstructed:** The standing places. The Shanty was gone by the summer of 1892 and no plan gives its position, so none is claimed.
+**How to resolve:** A dated plan or photograph of the working yards of 1891 would place the headquarters.
+**Ticket:** T-4955.
+**Recorded:** 2027-01-02.
+
+### L-1893-jaunt-last-days — Where the last days of the fair are told
+
+**Decision:** Tell the Cold Storage fire, Chicago Day and the closing in the park, and the murder of Mayor Harrison at his own gate on Ashland Boulevard. The fire and the shooting are told at the places where they happened. The buildings stand unburnt and the house is quiet.
+**Evidence:** Rossiter Johnson's history, the New York Times of 29 October 1893 and the Chicago Tribune of 1893 and 1894. Each claim names its source in the jaunt.
+**What is reconstructed:** The standing places, the weather and the hour of stops whose sources give only a day.
+**How to resolve:** The coroner's record would settle where in the Harrison hall each man stood.
+**Ticket:** T-4955.
+**Recorded:** 2027-01-02.
+
+### L-1893-van-buren-viaduct-4954 — The way over the tracks to the fair trains
+
+**Decision:** Draw a plank ramp, a span over the Illinois Central tracks, stairs to the platforms and a pier with sheds at the foot of Van Buren Street.
+**Evidence:** One photograph held by the Wisconsin Historical Society, WHi-80820, looked at on its own page and not copied. Johnson records the viaduct, the pier and its sheds. The President's report counts the trains.
+**What is reconstructed:** Every size, the slope of the ramp, the spacing of the stairs, the whole pier and the place of the long building with its row of posts. Colours, sign wording and the choice of flags are estimates.
+**How to resolve:** The Illinois Central's own drawings or a second photograph from the lake would give the span and the pier.
+**Ticket:** T-4954.
+**Recorded:** 2027-01-02.
+
+### L-1893-art-institute-4954 — The World's Congress building and its two halls
+
+**Decision:** Draw the building on Michigan Avenue as it stood in the summer of 1893, without the bronze lions of 1894, with the temporary halls of Columbus and Washington behind it.
+**Evidence:** The photograph of 1893 in Johnson's fourth volume, the plans in the Inland Architect of December 1893 and the Art Institute's own account of its early years.
+**What is reconstructed:** The shade of the stone, the door leaves and what shows through the glass. The carved panels follow the Parthenon frieze they copy, with simpler figures. The north side repeats the south. No picture shows the court walls or the outside of the two halls. The frieze carries no names because the picture is too small to read.
+**How to resolve:** A larger print of 1893 would give the names, and a view from the tracks would give the halls.
+**Ticket:** T-4954.
+**Recorded:** 2027-01-02.
+
+### L-1893-dearborn-station-4954 — The clock tower at the foot of Dearborn Street
+
+**Decision:** Draw Dearborn Station with the steep roofs and tower top it lost after the fire of 1922, and its long shed behind.
+**Evidence:** Three period views, Rand McNally's guide of 1893 and the federal survey of the train shed.
+**What is reconstructed:** Parts of the west side on Custom House Place, every south wall, the tracks and the platforms. The shed takes its section from a survey made after it was altered and its 600 ft length from the guide. The shades come from two hand tinted views.
+**How to resolve:** A view from the south or the railroad's drawings would settle the back of the station.
+**Ticket:** T-4954.
+**Recorded:** 2027-01-02.
+
+### L-1893-service-building-4954 — Burnham's office building in the park
+
+**Decision:** Draw the Service Building from its two photographs, with the court and its steps, and carry the photographed rhythm round the sides nobody photographed.
+**Evidence:** Rossiter Johnson's first volume, the plates at pages 368 and 376. Both cameras were solved against the traced outline.
+**What is reconstructed:** The far half of the east front, the west and north fronts, most of the court, the width of the carriage entrance, the hue of the paint, and the second wire and the posts that hold the arc lamp.
+**How to resolve:** Another view of the yard or the working drawings would give the west and north fronts.
+**Ticket:** T-4954.
+**Recorded:** 2027-01-02.

@@ -408,7 +408,7 @@ export function drawServiceBuilding(record,datum,bottom,{light,vertex:common,dec
     }
   }
   // The arc lamp over the court: a hood, the lamp's case and its globe. One wire can be seen, running
-  // level to the west; the post it ends on is ours, as is the lamp's distance. No other stay is drawn.
+  // level to the west. Ours: the posts, the lamp's distance, and the wire on to the east roof that holds it up.
   if(!light) {
     const lx=-23.72, lv=22, sides=12;
     const turned=(r0,y0,r1,y1,tint,under)=>{ for(let i=0;i<sides;i++) {
@@ -422,7 +422,9 @@ export function drawServiceBuilding(record,datum,bottom,{light,vertex:common,dec
     for(let k=0;k<6;k++) { const t=q=>-Math.PI/2+q*Math.PI/6, r=q=>Math.max(.004,.2*Math.cos(t(q))), h=q=>8.24+.2*Math.sin(t(q));
       turned(r(k),h(k),r(k+1),h(k+1),globe); }
     box(C.w-.34,lx,lv-.012,lv+.012,10.17,10.195,iron);
+    box(lx,C.e+.34,lv-.012,lv+.012,10.17,10.195,iron);
     box(C.w-.39,C.w-.29,lv-.05,lv+.05,8.7,10.25,iron);
+    box(C.e+.29,C.e+.39,lv-.05,lv+.05,8.7,10.25,iron);
   }
   // The messenger company's drum on the corner. Only its initials and the beehive can be read.
   {

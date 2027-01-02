@@ -12820,10 +12820,11 @@
     {
       "id": "service_building",
       "label": "Service Building",
-      "note": "Police, fire and other fair offices worked behind Choral Hall. The map shows an interior court. The elevations are estimates.",
+      "note": "Burnham and his staff worked here during the fair, with the police, the fire department and other fair offices. Two photographs show the south end, the near part of the east front and a corner of the inner court. The other sides are finished to match.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "johnson_1897_columbian_exposition_v1"
       ],
       "parts": [
         {

@@ -185,6 +185,19 @@ class JauntTests(unittest.TestCase):
         self.doc['stops'][0]['people'] = ['nobody_of_this_town']; self.bad('dangling person')
         self.doc['stops'][0]['people'] = ['peck_philip', 'peck_philip']; self.bad('schema')
 
+    def test_ending_names_the_next_part(self):
+        # T-4955: a story told in two places names a jaunt that stands in the scene it says.
+        compiler = Compiler(scene_id='1893')
+        doc = json.loads((ROOT / 'data/jaunts/last-days-of-the-fair.json').read_text())
+        part = doc['endings'][0]['then']
+        self.assertEqual(json.loads((ROOT / f"data/jaunts/{part['jaunt']}.json").read_text())['scene'], part['scene'])
+        self.assertEqual(json.loads(compiler.compile()[0]['last-days-of-the-fair.json'])['endings'][0]['then'], part)
+        for bad in [{'jaunt': 'missing'}, {'scene': '1835'}]:
+            broken = copy.deepcopy(doc)
+            broken['endings'][0]['then'].update(bad)
+            with self.assertRaisesRegex(ValueError, 'its next part'):
+                compiler.validate(broken)
+
     def test_dangling_id(self):
         self.doc['stops'][0]['destination']['id'] = 'missing'; self.bad('dangling')
 

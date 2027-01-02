@@ -3024,6 +3024,7 @@ html[data-skin="brass"] .arrival-year.is-arrived .arrival-digit, html[data-skin=
 .jaunt-outcome-next { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 10px 0 2px; }
 .jaunt-outcome-next .welcome-link { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 6px 8px; font-size: 13px; text-align: center; }
 .jaunt-outcome-next .welcome-link:first-child { border-color: var(--accent); color: var(--accent); }
+.jaunt-outcome-next .jaunt-outcome-then { grid-column: 1 / -1; text-decoration: none; }
 .jaunt-outcome-next .menu-icon { flex: none; color: var(--accent); }
 @media (max-width: 420px) { .jaunt-outcome-next { grid-template-columns: 1fr; } }
 .jaunt-actions { display: flex; align-items: center; gap: 4px; }
