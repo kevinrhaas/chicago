@@ -1,4 +1,18 @@
 export const CHANGELOG = [ // newest first
+  { v: 4483, ts: '2027-01-02T02:49:13.910Z', date: 'Jan 1, 2027, 8:49 PM CT', title: 'Along the Chicago River in 1871', kind: 'fix',
+    items: [
+      'Ship wakes fade smoothly when you change detail.',
+      'Rigging follows the roll of moored ships.',
+      'Reflected clouds fade gently as detail changes.',
+      'Lanterns stay on their posts as street bridges swing open.',
+      'Railway bridge railings now stand on supports.',
+    ] },
+  { v: 4482, ts: '2027-01-02T02:49:13.910Z', date: 'Jan 1, 2027, 8:49 PM CT', title: 'Corn stalks, onion rows and soil under the flowers', kind: 'fix',
+    items: [
+      'Walk into the 1812 cornfield to see ears and tassels on their stalks. Onion bulbs peek through the soil in 1835.',
+      'Earth stays inside the wooden tree boxes in 1871 and close to the roots on Prairie Avenue in 1904.',
+      'Both fairs keep solid flowerbeds as you approach or change seasons.',
+    ] },
   { v: 4481, ts: '2027-01-02T02:21:43.694Z', date: 'Jan 1, 2027, 8:21 PM CT', title: 'Talk brings back familiar voices', kind: 'fix',
     items: [
       'Hear original greetings and answers when a recording is available.',
