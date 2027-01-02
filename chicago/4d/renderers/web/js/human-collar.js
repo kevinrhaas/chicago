@@ -315,6 +315,8 @@ function renormal(mesh, idx, groupOf, push, Q, Binv) {
 
 /** Pieces whose cut edge is faired (a stair left where they were cut out of a garment's faces). */
 export const FAIR = /^(white_collar|apron_bib|apron_straps|apron_strap_frills|coat_collar|coat_collar_red|crossbelts|child_collar|shirt_collar|pinafore_bib|standing_collar|shirt_collar_points)$/;
+/** T-4729: of those, the straps whose sides are run along their smoothed line (in or out) rather than filled out to the teeth. */
+export const STRAP_FAIR = /^crossbelts$/;
 /** Garments whose neckline alone is faired (it lies over the foot of a collar sewn into it). */
 export const FAIR_NECK = /^coat_body$/;
 const NECK_R = 0.12;
@@ -443,9 +445,9 @@ function skinNear(skin) {
  * collar's front opening) is held. The cloth's thickness (the cap round a thin slab's edge)
  * moves with its edge. Returns { moved, max_m, loops } or null.
  */
-export function fairEdges(mesh, skin = null, { around = null } = {}) {
+export function fairEdges(mesh, skin = null, { around = null, strap = false } = {}) {
   if (!mesh?.isSkinnedMesh) return null;
-  const W = weld(mesh), { P, loops, G } = W;
+  const W = weld(mesh), { P, N, loops, G } = W;
   const out = skinNear(skin);
   const shift = new Float64Array(G * 3), onLoop = new Uint8Array(G);
   // a grid of the piece's points, for the side the cloth lies on and the slab's thickness
@@ -477,6 +479,11 @@ export function fairEdges(mesh, skin = null, { around = null } = {}) {
       const c = [0, 0, 0]; let cn = 0;
       near(x, y, z, FAIR_W * 1.5, (q) => { c[0] += P[q * 3]; c[1] += P[q * 3 + 1]; c[2] += P[q * 3 + 2]; cn++; });
       let b = [x - c[0] / cn, y - c[1] / cn, z - c[2] / cn];
+      // A strap's across is kept in its own cloth's plane: where the two crossbelts cross, the other
+      // belt's points 2 mm over it pulled this middle off the cloth, and run along that the point where
+      // their edges meet tipped, its normal swung flat and the riders' lift raised it in a white crease
+      // (T-4729, round 15's first picture run, soldier-crossbelts-1812-back).
+      if (strap) { const o = b[0] * N[g * 3] + b[1] * N[g * 3 + 1] + b[2] * N[g * 3 + 2]; b = [b[0] - o * N[g * 3], b[1] - o * N[g * 3 + 1], b[2] - o * N[g * 3 + 2]]; }
       const t = b[0] * T[i * 3] + b[1] * T[i * 3 + 1] + b[2] * T[i * 3 + 2];
       b = [b[0] - t * T[i * 3], b[1] - t * T[i * 3 + 1], b[2] - t * T[i * 3 + 2]];
       const bl = Math.hypot(...b) || 1; b = b.map((v) => v / bl);
@@ -492,11 +499,12 @@ export function fairEdges(mesh, skin = null, { around = null } = {}) {
         const w = Math.exp(-(d * d) / (2 * FAIR_SIGMA * FAIR_SIGMA));
         for (let k = 0; k < 3; k++) acc[k] += w * B[j * 3 + k];
       }
+      const g = loop[i];
+      if (strap) { const o = acc[0] * N[g * 3] + acc[1] * N[g * 3 + 1] + acc[2] * N[g * 3 + 2]; for (let k = 0; k < 3; k++) acc[k] -= o * N[g * 3 + k]; }
       const t = acc[0] * T[i * 3] + acc[1] * T[i * 3 + 1] + acc[2] * T[i * 3 + 2];
       for (let k = 0; k < 3; k++) acc[k] -= t * T[i * 3 + k];
       const l = Math.hypot(...acc) || 1;
       for (let k = 0; k < 3; k++) Bs[i * 3 + k] = acc[k] / l;
-      const g = loop[i];
       e[i] = (P[g * 3] - C[i * 3]) * Bs[i * 3] + (P[g * 3 + 1] - C[i * 3 + 1]) * Bs[i * 3 + 1] + (P[g * 3 + 2] - C[i * 3 + 2]) * Bs[i * 3 + 2];
     }
     // The outermost the edge reaches near each point (smoothed); corners held.
@@ -518,10 +526,12 @@ export function fairEdges(mesh, skin = null, { around = null } = {}) {
       envS[i] = acc / w;
     }
     for (let i = 0; i < m; i++) {
-      let d = Math.max(0, envS[i] - e[i]);
+      // A strap (STRAP_FAIR) runs along its smoothed line, in or out: filled out to the teeth, its
+      // sides' teeth over a curving shoulder stood out into spikes where the notch between was held.
+      let d = strap ? -e[i] : Math.max(0, envS[i] - e[i]);
       d *= 1 - smooth((turn[i] - CORNER_DEG) / 20);
-      d = Math.min(d, FAIR_MAX_M);
-      if (d < 2e-4) continue;
+      d = Math.max(-FAIR_MAX_M, Math.min(d, FAIR_MAX_M));
+      if (Math.abs(d) < 2e-4) continue;
       loopShift.push([loop[i], d * Bs[i * 3], d * Bs[i * 3 + 1], d * Bs[i * 3 + 2]]);
     }
   }
@@ -1286,7 +1296,7 @@ export function dressCollars(root) {
       if (!FAIR.test(name) && !FAIR_NECK.test(name)) continue;
       const neck = FAIR_NECK.test(name) ? neckOf(m) : null;
       if (FAIR_NECK.test(name) && !neck) continue;
-      const r = fairEdges(m, skin, { around: neck });
+      const r = fairEdges(m, skin, { around: neck, strap: STRAP_FAIR.test(name) });
       if (r) report.push({ mesh: m.name, fair: name, ...r });
     }
     // Round 4: a collar drawn down over its dress's stand (at the two near levels only: a far

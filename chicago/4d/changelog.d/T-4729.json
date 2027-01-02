@@ -1,0 +1,8 @@
+{
+  "title": "1812 soldiers' crossbelts keep clean edges over the shoulder",
+  "kind": "fix",
+  "items": [
+    "The white crossbelts no longer break into shards beside the collar as the arms move.",
+    "Over the shoulder they move with the coat beneath them, in one band."
+  ]
+}
