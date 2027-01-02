@@ -6,11 +6,12 @@
  *
  *   node tools/city_match_1893.mjs data/reference_views/<id>/<view>.json [more views …] [--out dir]
  *   node tools/city_match_1893.mjs --module city-hall --eye 20,-30,1.7 --look 20,10,12 [--fov 50]
- *        [--size 1280x800] [--name free] [--detail light] [--out dir]
+ *        [--size 1280x800] [--name free] [--detail light] [--out dir] [--ground data/city_places_1893/<id>.json]
  *
  * A camera file holds what photo_match.mjs reads (image_px, principal_px, focal_px, eye [u, v, y],
  * yaw_deg or basis_right_up_forward, sun_uvy, sky, mirrored, photo) plus `module`, and optional
- * `others`: [{ module, e, n, deg }], further modules standing in the same frame.
+ * `ground`: [{ ring, y, color }], yards off the street's level, and `others`: [{ module, e, n, deg }], further modules standing in the same frame,
+ * and `state`, handed to the module as place.state (Holmes's building after its fire; free views take --state).
  * Without `photo` on disk it draws the render alone. Needs no published site.
  */
 import fs from 'node:fs';
@@ -35,7 +36,7 @@ if (opt('--module')) {
   const r0 = [f[1], -f[0], 0], rl = Math.hypot(...r0) || 1, r = r0.map((v) => v / rl);
   const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
   jobs.push({ file: null, name: opt('--name', 'free'), cam: { module: opt('--module'), image_px: [W, H], principal_px: [W / 2, H / 2],
-    focal_px: H / 2 / Math.tan(fov * Math.PI / 360), eye, basis_right_up_forward: [r, u, f], sun_uvy: opt('--sun') ? opt('--sun').split(',').map(Number) : null } });
+    focal_px: H / 2 / Math.tan(fov * Math.PI / 360), eye, basis_right_up_forward: [r, u, f], state: opt('--state'), others: (opt('--with') ?? '').split(',').filter(Boolean).map((module) => ({ module, e: 0, n: 0, deg: 0, ...(opt('--state') ? { state: opt('--state') } : {}) })), sun_uvy: opt('--sun') ? opt('--sun').split(',').map(Number) : null, ground: opt('--ground') ? JSON.parse(fs.readFileSync(opt('--ground'), 'utf8')).ground : null } });
 }
 if (!jobs.length) { console.error('usage: see the header'); process.exit(2); }
 
@@ -61,9 +62,13 @@ window.draw = async (c, detail) => {
   sun.position.set(aim[0] + dir[0] * k, dir[2] * k, -aim[1] - dir[1] * k); sun.target.position.set(aim[0], 0, -aim[1]);
   Object.assign(sun.shadow.camera, { left: -90, right: 90, top: 90, bottom: -90, near: 1, far: 480 }); sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.05;
   s.add(sun, sun.target);
-  const g = new THREE.Mesh(new THREE.PlaneGeometry(1200, 1200), new THREE.MeshStandardMaterial({ color: 0x8f8a7c, roughness: 1 }));
-  g.rotation.x = -Math.PI / 2; g.position.y = -0.02; g.receiveShadow = true; s.add(g);
-  const places = [{ id: c.structure_id ?? c.module, module: c.module, e: 0, n: 0, deg: 0 }, ...(c.others ?? []).map((o, i) => ({ id: 'other' + i, ...o }))];
+  const paint = new THREE.MeshStandardMaterial({ color: 0x8f8a7c, roughness: 1 }), vec = (r) => r.map(([x, n]) => new THREE.Vector2(x, n));
+  const flat = new THREE.Shape(vec([[-600, -600], [600, -600], [600, 600], [-600, 600]]));
+  const lay = (shape, y, m = paint) => { const g = new THREE.Mesh(new THREE.ShapeGeometry(shape), m); g.rotation.x = -Math.PI / 2; g.position.y = y; g.receiveShadow = true; s.add(g); };
+  // optional \`ground\`: [{ ring, y, color }], yards above or below the street, as the place record lists them
+  for (const q of c.ground ?? []) { flat.holes.push(new THREE.Path(vec(q.ring))); lay(new THREE.Shape(vec(q.ring)), q.y, q.color ? new THREE.MeshStandardMaterial({ color: q.color, roughness: 1 }) : paint); }
+  lay(flat, -0.02);
+  const places = [{ id: c.structure_id ?? c.module, module: c.module, e: 0, n: 0, deg: 0, ...(c.state ? { state: c.state } : {}) }, ...(c.others ?? []).map((o, i) => ({ id: 'other' + i, ...o }))];
   const made = await createCityPlaces(places, () => 0, null, detail);
   const group = new THREE.Group(); for (const { piece } of made.pieces) group.add(piece); s.add(group);
   finishPhotoSurfaces1893(group, { assetBase: new URL('/assets/', location.href).href, detail });
@@ -82,10 +87,11 @@ window.draw = async (c, detail) => {
 window.ready = true;
 </script>`;
 const types = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ktx2': 'image/ktx2' };
-let photo = null;
+let photo = null, side_html = '';
 const server = http.createServer((req, res) => {
   const u = decodeURIComponent(req.url.split('?')[0]);
   if (u === '/') { res.writeHead(200, { 'Content-Type': 'text/html' }); return res.end(page_html); }
+  if (u === '/__side') { res.writeHead(200, { 'Content-Type': 'text/html' }); return res.end(side_html); }
   if (u === '/__photo') { res.writeHead(200, { 'Content-Type': 'image/jpeg' }); return fs.createReadStream(photo).pipe(res); }
   const p = path.join(root, u);
   if (!p.startsWith(root + path.sep) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { res.writeHead(404); return res.end(); }
@@ -116,8 +122,8 @@ try {
     if (photo && fs.existsSync(photo)) {
       const side = path.join(out, `${name}${suffix}-side-by-side.jpg`), png = fs.readFileSync(render).toString('base64');
       await page.setViewportSize({ width: 2 * W + 24, height: H });
-      await page.goto(base + '/__photo');
-      await page.setContent(`<body style="margin:0;background:#fff;display:flex;gap:24px"><img src="${base}/__photo" style="width:${W}px;height:${H}px${cam.mirrored ? ';transform:scaleX(-1)' : ''}"><img src="data:image/jpeg;base64,${png}" style="width:${W}px;height:${H}px"></body>`);
+      side_html = `<!doctype html><body style="margin:0;background:#fff;display:flex;gap:24px"><img src="/__photo" style="width:${W}px;height:${H}px${cam.mirrored ? ';transform:scaleX(-1)' : ''}"><img src="data:image/jpeg;base64,${png}" style="width:${W}px;height:${H}px"></body>`;
+      await page.goto(base + '/__side');
       await page.waitForFunction(() => [...document.images].every((i) => i.complete && i.naturalWidth));
       await page.screenshot({ path: side, type: 'jpeg', quality: 82 });
       if (detail === 'full') fs.rmSync(render);
