@@ -36,7 +36,7 @@ const routeFile = path.resolve(args.route ?? path.join(HERE, 'routes', fs.readdi
 const route = fs.readFileSync(routeFile, 'utf8').split('\n').map((l) => l.replace(/#.*/, '').split(',').map((v) => v.trim())).filter((l) => l.length >= 3).map((l) => [Number(l[1]), Number(l[2])]);
 if (route.length < 2 || !route.flat().every(Number.isFinite)) refuse(`${routeFile} is not a route: a name, metres east and metres north on each line`);
 const options = { reach_m: Number(args.reach ?? 250), detail_level: 1, route: { file: path.basename(routeFile), sha256: sha256(fs.readFileSync(routeFile)) } };
-const exporter = ['life_export.mjs', 'life_capture.js', 'life_walk.mjs', 'tile_capture.js', 'scene_day.mjs'].map((f) => ({ ...fileOf(HERE, f), path: `renderers/unreal/web_slice/${f}` }));
+const exporter = ['life_export.mjs', 'life_capture.js', 'life_walk.mjs', 'tile_capture.js', 'texture_positions.js', 'scene_day.mjs'].map((f) => ({ ...fileOf(HERE, f), path: `renderers/unreal/web_slice/${f}` }));
 const scene = readJson(path.join(ROOT, `data/scenes/${YEAR}.json`));
 
 /** What the tiles lay higher than the web draws it, and by how much: read from the tiles' own text, so that feet and streets cannot part. */
