@@ -1530,6 +1530,11 @@ class TownTurf(unittest.TestCase):
             self.assertEqual(web.count(line), 1, f'flora.js says it otherwise now: {line}')
             self.assertIn(own, card)
         self.assertRegex(ours, r"CUT_KIND = \{[^}]*'mask': 3\.0")
+
+    def test_a_ground_plant_is_no_lamp_and_no_wall_to_lumen(self):
+        """Each plant that is large enough takes a picture in Lumen's store, and the web's plants neither throw light nor keep it off."""
+        ours = (Path(ground_grain.__file__).parent / 'import_plants.py').read_text().split("for s in JOB['plant_shapes']:")[1]
+        self.assertRegex(ours, r"for what in \('affect_dynamic_indirect_lighting', 'affect_distance_field_lighting'\):\n +comp\.set_editor_property\(what, False\)")
         surfaces = (Path(ground_grain.__file__).parent / 'flora_corridor.js').read_text()
         self.assertIn("return ['mask', (u, v) => [u / 2, v], [FLORET_GAIN, FLORET_GAIN, FLORET_GAIN]]", surfaces)      # a card's half of the picture, and its lift
         self.assertIn('FLORET_GAIN = 1.25;', surfaces)

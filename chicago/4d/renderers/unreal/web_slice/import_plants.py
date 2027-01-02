@@ -322,6 +322,10 @@ for s in JOB['plant_shapes']:
             errors.append(f"{s['id']} wears {slot.material_interface}, which is no surface of the year")
     comp.set_collision_profile_name('NoCollision')
     comp.set_editor_property('cast_shadow', False)      # none of them casts one on the web
+    # Nor does one throw light or keep it off on the web. Here each plant of half a metre or so was pictured for Lumen as a wall is, again and again round
+    # the visitor: 0.7 to 1 GB and frames of 3 ms more with the cards. They are lit as before.
+    for what in ('affect_dynamic_indirect_lighting', 'affect_distance_field_lighting'):
+        comp.set_editor_property(what, False)
     comp.set_cull_distances(0, int(s['gone_m'] * 100))
     # The web changes a plant's level at so many metres, however small the plant. The engine measures the plant as it stands, and most stand at a
     # quarter to half of their shared mesh: unmended, a tuft's nearest level ended at 2 m instead of 6.7, and the card for 31 m came at 8 to 12.
