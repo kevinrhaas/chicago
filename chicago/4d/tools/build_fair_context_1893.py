@@ -183,6 +183,7 @@ def compile_administration(source, field_notes, water, geometry, context):
     bearing = degrees(atan2(nw[0] + ne[0] - sw[0] - se[0], nw[1] + ne[1] - sw[1] - se[1]))
     span = Polygon(corners).length / 4
     dimensions = {name: round(feet * 0.3048, 4) for name, feet in source["guide_ft"].items()}
+    dimensions.update(source.get("measured_m", {}))  # read from the photographs
     half = span / 2
     core = dimensions["rotunda"] / 2
     wing = dimensions["pavilion"]

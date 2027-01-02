@@ -1842,7 +1842,7 @@
       "flinn_1893_official_guide"
     ],
     "liberty": "L-1893-administration-building",
-    "note": "Four office pavilions surrounded the rotunda. Its gilded dome rose 250 feet over the Court of Honor. The 1893 plan fixes the location approximately. The exterior follows the official guide and its illustration, with simplified ornament.",
+    "note": "Four office pavilions surrounded the rotunda. Its gilded dome rose about 264 feet over the Court of Honor. The 1893 plan fixes the location approximately. The exterior is measured from three photographs in Official Views, with its sculpture modelled after their outlines.",
     "confidence": "attested",
     "e": 4716.821,
     "n": -12043.24,
@@ -1858,8 +1858,8 @@
       "column_diameter": 1.2192,
       "entrance": 15.24,
       "drum_height": 9.144,
-      "dome_diameter": 36.576,
-      "total_height": 76.2
+      "dome_diameter": 39.2,
+      "total_height": 82.3
     },
     "footprints": [
       {
@@ -1945,7 +1945,7 @@
             -12073.247
           ]
         ],
-        "height_m": 76.2
+        "height_m": 82.3
       }
     ]
   },

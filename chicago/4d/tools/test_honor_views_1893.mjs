@@ -48,11 +48,12 @@ async function facade(id,part,a,b,tier) {
 for(const tier of ['full','light']) {
   const admin=await facade('administration_building_1893',null,14,13,tier);
   // Plate 23. Follow each upright across the spring of the arch.
-  for(let j=-2;j<=2;j++) for(const h of [5.21,9.51]) {
-    const x=j*2.4;
+  for(let j=-2;j<=2;j++) for(const h of [6.5,9.51]) {
+    const x=j*1.48;
     assert.ok(admin.depth(x+.27,h)-admin.depth(x,h)>.11,'upright at '+x);
   }
-  assert.ok(admin.depth(1,5.21)-admin.depth(8,5.21)>2,'Administration reveal');
+  // The glass stands back from the piers of the arch, and the clear columns stand out in front.
+  assert.ok(admin.depth(1,6.5)-admin.depth(6.25,6.5)>1.7,'Administration reveal');
   admin.dispose();
 
   const farm=await facade('agriculture_hall',0,0,1,tier);

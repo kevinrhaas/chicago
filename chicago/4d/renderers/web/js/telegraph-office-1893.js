@@ -5,7 +5,7 @@
 import { lettering } from './fair-signs-1893.js';
 
 export function telegraphOffice(spec, walk, datum, x, z,
-  {block, panel, facet, course, light, cornice, plaster, recess}) {
+  {block, panel, facet, course, light, plaster, recess, top, jamb}) {
   const oak=0x9b673b, trim=0xc58f58, walnut=0x543627, shadow=0x352721;
   const brass=0xd7a451, iron=0x232528, paper=0xf3e5bc;
   const level=.14, height=2.77, back=21.5, side=5.46, clear=1.14;
@@ -14,20 +14,20 @@ export function telegraphOffice(spec, walk, datum, x, z,
   const wall=(l,r,d,b,t,c)=>face((l+r)/2,d,(b+t)/2,r-l,t-b,c);
   const slot=spec.dimensions_m.pavilion;
   const left=-spec.span_m/2-x;
-  wall(left,left+slot,0,2.8,spec.dimensions_m.lower_stage,plaster);
-  wall(left-.2,-clear,-.2,0,2.8,cornice);
-  wall(clear,left+slot+.2,-.2,0,2.8,cornice);
+  wall(left-.2,-clear,-.2,0,top,plaster);
+  wall(clear,left+slot+.2,-.2,0,top,plaster);
+  wall(-clear,clear,-.2,2.8,top,plaster);
   // Plate 23 keeps the arched sash over a divided, low opening. Use
   // its center light as a doorway and retain the two narrow side lights.
   box(0,-.17,2.60,2*clear,.4,.29,walnut);
   lettering(facet,'WESTERN UNION',x,2.50,z+.322,2.08,.19,paper,'roman');
   for (const s of [-1,1]) {
-    face(s*2.4,-.26,1.49,2.52,1.91,recess);
+    face(s*(clear+jamb)/2,-.26,1.49,jamb-clear,1.91,recess);
     box(s*1.757,-.248,1.49,.34,1.91,.11,plaster);
     box(s*clear,.09,1.27,.14,2.26,.81,walnut);
     box(s*clear,-.32,1.27,.075,2.26,.04,trim);
-    face(s*2.762,-.27,1.43,.092,1.81,oak);
-    face(s*2.762,-.28,1.65,1.69,.09,oak);
+    face(s*(1.927+jamb)/2,-.27,1.43,.092,1.81,oak);
+    face(s*(1.927+jamb)/2,-.28,1.65,jamb-1.927,.09,oak);
   }
   box(0,-.16,.091,2*clear,.098,.5,brass);
 

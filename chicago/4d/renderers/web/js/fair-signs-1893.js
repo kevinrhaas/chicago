@@ -7,7 +7,7 @@
 export function lettering(face,text,x,y,z,width,height,color,style='sans') {
   const roman=style==='roman', block=style==='block', serif=roman||block;
   const thick=block?2.28:roman?2.12:1.82, thin=roman ? .86 : 1.72;
-  const widths={I:serif?5.3:2.6,M:11,W:12,'Æ':13,'1':5,' ':3.72,'.':2,'•':2.3,'-':5,'’':2.2};
+  const widths={I:serif?5.3:2.6,M:11,W:12,'Æ':13,'1':5,' ':3.72,'.':2,',':2,'•':2.3,'-':5,'’':2.2};
   const size=c=>widths[c]??8.64;
   const gap=serif ? 1.13 : 1.51;
   const scale=width/([...text].reduce((sum,c)=>sum+size(c)+gap,0)-gap);
@@ -178,6 +178,7 @@ export function lettering(face,text,x,y,z,width,height,color,style='sans') {
         break;
       case '’': diagonal(.06,.59,6.94,10,1.5); break;
       case '.': rect(0,2,0,1.9); break;
+      case ',': rect(0,1.9,0,1.9); diagonal(-.4,.9,-1.9,0,1); break;
       case '•': rect(0,2.3,4,6.32); break;
       case '-': bar(0,5,4.43); break;
       case ' ': break;

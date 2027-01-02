@@ -185,11 +185,11 @@ const project=/* glsl */`
     // Match its three gray window panes and the deeply recessed entry.
     glass=float(color.g>.043 && color.g<.13 && abs(color.r-color.b)<.019);
     float depth=abs(dot(position.xz,normal.xz));
-    if(color.g<.02 && abs(depth-26.76)<.04) {
+    if(color.g<.02 && abs(depth-26.72)<.04) {
       kind=1.0;
       glass=.135;
-    } else if(depth<15.) kind=2.;
-    if(depth>26.86 && depth<27. && color.r<.09 && color.g>.022) wood=1.;
+    } else if(depth<16.) kind=2.;
+    if(depth>25.8 && depth<25.95 && color.r<.09 && color.g>.022) wood=1.;
     gold=float(color.r>.59 && color.g>.29 && color.b<.31);
   #elif defined(FAIR_STONE)
     // Tapered shafts in peristyle-1893.js have a 0.24 m change in
@@ -313,14 +313,14 @@ if(vFairFace.w>=0.) {
     shade-=.14*(1.-smoothstep(.0,.09,abs(h-.34)));
   #else
     #ifdef FAIR_ADMIN
-      // The four pavilions have a 2.8 m plinth. The 0.86 m courses
-      // continue the rustication already drawn on the projecting piers.
-      float course=fairRepeat(h-3.8,.86);
-      float stagger=floor((h-3.8)/.86);
-      float trim=min(abs(h-17.30),abs(h-2.78));
+      // The four pavilions have a 3.4 m basement. The 0.7 m courses
+      // line up with the joints cut into the corner piers.
+      float course=fairRepeat(h-5.064,.6994);
+      float stagger=floor((h-5.064)/.6994);
+      float trim=min(abs(h-17.9),abs(h-3.5));
       shade-=.23*(1.-smoothstep(.02,.59,trim));
-      shade-=.17*(1.-smoothstep(.0,.76,abs(h-36.65)));
-      staff*=1.-smoothstep(16.9,17.5,h);
+      shade-=.17*(1.-smoothstep(.0,.76,abs(h-37.6)));
+      staff*=1.-smoothstep(16.2,16.35,h);
     #else
       h-=1.72;
       #ifdef FAIR_STONE
@@ -441,15 +441,15 @@ if(vFairFace.w>=0.) {
     #ifdef FAIR_ADMIN
       // Snap variation to the sash grid. Outer pavilions have a pair
       // of bays per face. The inner returns have one bay per face.
-      float bay=abs(abs(st.x)-26.688)-4.7;
+      float bay=abs(abs(st.x)-27.)-4.26;
       if(vFairFace.w>1.5) bay=abs(st.x)-33.08;
       // Rail heights follow arch() and the semicircular fan.
-      float low=min(abs(h-5.4376),abs(h-7.7752));
-      float high=min(abs(h-10.3076),abs(h-12.84));
-      float rail=min(min(low,high),abs(h-14.67));
-      float row=step(5.4376,h)+step(7.7752,h)+step(10.3076,h)
-        +step(12.84,h)+step(14.67,h);
-      vec2 pane=vec2(floor(bay/1.83),row);
+      float low=min(abs(h-6.1),abs(h-7.95));
+      float high=min(abs(h-10.1),abs(h-12.42));
+      float rail=min(min(low,high),abs(h-14.35));
+      float row=step(6.1,h)+step(7.95,h)+step(10.1,h)
+        +step(12.42,h)+step(14.35,h);
+      vec2 pane=vec2(floor(bay/1.345),row);
       if(h<2.8) pane=vec2(step(0.,bay),-1.);
       if(vFairFace.w>.5 && vFairFace.w<1.5) pane=floor(vec2(st.x/3.81,(h-.28)/1.905));
     #elif defined(FAIR_HALL) && defined(USE_MAP)
@@ -573,9 +573,10 @@ ${hallBehindGlsl}
         fairGloss*=1.-max(shadow,border);
       } else if(glass>.8) {
         // An inner shadow just inside the glazing bars.
-        float sash=abs(fairRepeat(bay,1.83));
-        float arch=3.66-length(vec2(bay,max(0.,h-12.84)));
-        float inset=min(min(sash,rail),min(arch,h-3.1));
+        float sash=abs(fairRepeat(bay,1.345));
+        float arch=2.69-length(vec2(bay,max(0.,h-12.9)));
+        float inset=min(min(sash,rail),min(arch,h-4.52));
+        if(abs(st.x)<6.) inset=1.;
         float shadow=1.-smoothstep(.07,.24,inset);
         float bead=fairGroove(inset-.08,.017,max(px.x,px.y));
         diffuseColor.rgb*=1.-shadow*.63*visibility;

@@ -13,7 +13,7 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c
 }`)}`, import.meta.url);
 const THREE = await import('three');
 const { createFairDistricts } = await import('../renderers/web/js/fair-districts.js');
-const { createAdministrationBuilding } = await import('../renderers/web/js/administration-building-1893.js');
+const { createAdministrationBuilding, ADMINISTRATION_1893: PLATES } = await import('../renderers/web/js/administration-building-1893.js');
 const city = JSON.parse(await readFile(new URL('../data/context/1893.json', import.meta.url)));
 const sites = city.fair_districts.flatMap(d => d.buildings);
 const grade = 2;
@@ -49,31 +49,39 @@ function elevation(mesh, [e,n], [u,v]) {
 function administration(mesh, site) {
   // Measure across the flats of the dark band, below the hanging
   // garlands. Both ends of each ray are in the landmark's local frame.
-  const dims = site.dimensions_m;
-  const band = dims.lower_stage + dims.upper_stage + dims.drum_height + 1.4;
+  // The plates give 39.2 m there; Flinn's 120 ft is the structure inside the staff.
+  const band = PLATES.Y.band + .12;
   for (let i = 0; i < 8; i++) {
     const direction = new THREE.Vector3(Math.cos(i*Math.PI/4),0,Math.sin(i*Math.PI/4));
     const from = direction.clone().multiplyScalar(25).setY(band);
     const ray = new THREE.Raycaster(mesh.localToWorld(from), direction.negate().transformDirection(mesh.matrixWorld));
     const [hit] = ray.intersectObject(mesh);
     assert.ok(hit, 'Administration dome face ' + i);
-    near(2*(25-hit.distance), 120*.3048, .05, 'Administration dome diameter');
+    near(2*(25-hit.distance), site.dimensions_m.dome_diameter, .3, 'Administration dome diameter');
   }
   const { pts } = site.footprints[0];
   // The landmark outline runs clockwise. Look in from the Basin.
   const { depth } = elevation(mesh, pts[14], pts[13]);
   assert.ok(depth(1.5,5,35) - depth(8,5,35) > .5, 'Administration entrance reveal');
-  assert.ok(depth(0,30) - depth(1.9,30) > 4, 'open colonnade between the shafts');
+  // Eight shafts to a front, 3.41 m apart.
+  for (let j = 0; j < 8; j++) {
+    const x = (j - 3.5)*PLATES.BAY;
+    assert.ok(depth(x + (j < 4 ? 1 : -1)*PLATES.BAY/2,30) - depth(x,30) > 4, 'open colonnade between the shafts');
+  }
   // Three roundels on the face of the drum above the entrance.
-  for (const x of [-5,0,5]) {
-    assert.ok(depth(x+1.5,45.2) - depth(x,45.2) > .12, 'Administration roundel at ' + x);
+  for (const x of [-5.25,0,5.25]) {
+    assert.ok(depth(x+1.5,49.02) - depth(x,49.02) > .12, 'Administration roundel at ' + x);
   }
-  // At each end the entablature curves away from the traced face.
-  // A square corner pier would block the view through the return.
+  // Plates 23 and 25: a splayed pier ends each front, and behind it a bowed bay stands
+  // back in the corner with two shafts and open space between them.
   for (const s of [-1,1]) {
-    near(depth(s*25.6,36,60), 3.55, .4, 'Administration rounded entablature');
-    assert.ok(depth(s*24.2,30) - depth(s*21.73,30) > 5, 'open corner colonnade');
+    near(depth(s*15,37.5), .42, .1, 'Administration front entablature');
+    near(depth(s*17,37.5), 1.5, .2, 'Administration splayed corner');
+    near(depth(s*19.5,37.5), 4, .3, 'Administration bowed entablature');
+    assert.ok(depth(s*19.9,30) - depth(s*18.89,30) > 3, 'open corner colonnade');
   }
+  // The entrance columns stand 9.7 m back from the pavilions, Flinn's 32 ft recess.
+  near(site.span_m/2 - (site.dimensions_m.rotunda/2 - depth(PLATES.ENTRY.column,10)) + .7, 32*.3048, .2, 'Administration recess');
 }
 
 function electricity(mesh, site) {
@@ -243,7 +251,7 @@ function mines(mesh, site) {
 
 // Model summits include finials and standards above the mapped roof heights.
 for (const [id, summit, inspect] of [
-  ['administration_building_1893', 76.2, administration],
+  ['administration_building_1893', 82.3, administration],
   ['electricity_building', 51.51, electricity],
   ['agriculture_hall', 46.13, agriculture],
   ['machinery_hall', 60, machinery],

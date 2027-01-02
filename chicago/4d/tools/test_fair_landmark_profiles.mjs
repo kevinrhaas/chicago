@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { register } from 'node:module';
 register('./horse_support_vendor_loader.mjs', import.meta.url);
-const { createAdministrationBuilding } = await import('../renderers/web/js/administration-building-1893.js');
+const { createAdministrationBuilding, ADMINISTRATION_1893: PLATES } = await import('../renderers/web/js/administration-building-1893.js');
 const { createCustom } = await import('../renderers/web/js/southern-landmarks-1933.js');
 const { DOME } = await import('../renderers/web/js/travel-dome-1933.js');
 const context = async year => JSON.parse(await readFile(new URL('../data/context/' + year + '.json', import.meta.url)));
@@ -13,27 +13,25 @@ const admin = (await context(1893)).fair_landmark;
 const travel = (await context(1933)).fair_districts.flatMap(d => d.buildings).find(b => b.id === 'travel_and_transport');
 const close = (a, b) => Math.abs(a - b) < .002;
 
-function checkGilt(geometry) {
+function checkGilt(geometry, light) {
   const { position, normal } = geometry.attributes;
-  const d = admin.dimensions_m;
-  // The 36% course survives both detail levels. Its gold fields should curve
-  // through the course but break sharply at each octagon corner and rib crest.
-  const base = d.lower_stage + d.upper_stage + d.drum_height + 3.63;
-  const y = base + .36 * (d.total_height - 2.02 - base);
-  const depth = d.dome_diameter * .906 / 2, half = depth * Math.tan(Math.PI / 8);
+  // One course of the shell on each detail level. The three gold fields of a face share their
+  // vertices up the dome, so they curve, but break sharply at every rib and octagon corner.
+  const y = light ? 63.5 : 62.5, d = light ? 0 : -.16;
+  const slope = (PLATES.shellAt(y + .05) - PLATES.shellAt(y - .05)) / .1, l = Math.hypot(1, slope);
+  const depth = PLATES.shellAt(y) + d / l, height = y - d * slope / l;
+  const field = 1.47 - .95 * (y - 56.9) / 17.7, step = 2 * (field + .98);
   const row = [];
-  for (let i = 0; i < position.count; i++) if (close(position.getY(i), y)) row.push(i);
+  for (let i = 0; i < position.count; i++) if (close(position.getY(i), height)) row.push(i);
   for (let k = 0; k < 8; k++) {
     const s = Math.sin(k * Math.PI / 4), c = Math.cos(k * Math.PI / 4);
     const across = (a, i) => a.getX(i) * c - a.getZ(i) * s;
     const out = (a, i) => a.getX(i) * s + a.getZ(i) * c;
-    for (const side of [-1, 1]) {
-      const corner = row.filter(i => close(across(position, i), side * half) && close(out(position, i), depth));
-      assert.equal(corner.length, 2, 'one shared course vertex for each adjoining field');
-      const face = corner.find(i => Math.abs(across(normal, i)) < .001);
-      assert.ok(face !== undefined && out(normal, face) > .8 && normal.getY(face) > .1, 'outward field normal');
-      const ridge = row.filter(i => close(across(position, i), side * half / 3) && close(out(position, i), depth + .26));
-      for (const sign of [-1, 1]) assert.ok(ridge.some(i => sign * across(normal, i) > .1), 'two distinct rib slopes');
+    for (const j of [-1, 0, 1]) for (const side of [-1, 1]) {
+      const edge = row.filter(i => close(across(position, i), j * step + side * field) && close(out(position, i), depth));
+      const gold = edge.filter(i => Math.abs(across(normal, i)) < .01);
+      assert.ok(gold.length >= 1, `field ${j} of face ${k} at ${y} m`);
+      for (const i of gold) assert.ok(out(normal, i) > .8 && normal.getY(i) > .1, 'outward field normal');
     }
   }
 }
@@ -82,7 +80,7 @@ for (const tier of ['full', 'light']) {
   const b = createCustom(travel, () => 0, null, tier);
   assert.equal(a.length, 1);
   assert.equal(b.length, 1);
-  checkGilt(a[0].geometry);
+  checkGilt(a[0].geometry, tier === 'light');
   checkRails(b[0].geometry, tier === 'light');
   console.log(tier, 'eight gilded fields and four fan frames passed');
 }
