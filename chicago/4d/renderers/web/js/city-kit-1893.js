@@ -214,9 +214,16 @@ export function cityKit({ detail = 'full', name = 'building' } = {}) {
     for (let i = 1; i < path.length; i++) at.push(at[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]));
     const W = { length: at[at.length - 1], at, points: path };
     const segment = (s) => { let i = 0; while (i < at.length - 2 && s > at[i + 1] - 1e-9) i++; return i; };
+    // z runs square to the wall's own face; only the corner itself stands on the mitre, and a
+    // recessed point stops there.
     W.point = (s, y, z = 0, i = segment(s)) => {
-      const t = (s - at[i]) / (at[i + 1] - at[i]), a = path[i], b = path[i + 1], m = miters[i], k = miters[i + 1];
-      return [lerp(a[0] + z * m[0], b[0] + z * k[0], t), lerp(a[1] + z * m[1], b[1] + z * k[1], t), y];
+      const a = path[i], b = path[i + 1], l = at[i + 1] - at[i], d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], m = miters[i], k = miters[i + 1];
+      const lo = z * (m[0] * d[0] + m[1] * d[1]), hi = l + z * (k[0] * d[0] + k[1] * d[1]);
+      let t = s - at[i];
+      if (Math.abs(t) < 1e-6) t = lo;
+      else if (Math.abs(t - l) < 1e-6) t = hi;
+      else if (lo < hi) t = Math.min(Math.max(t, t > 0 ? Math.min(lo, l) : t), t < l ? Math.max(hi, 0) : t);
+      return [a[0] + d[0] * t + d[1] * z, a[1] + d[1] * t - d[0] * z, y];
     };
     /** Plan path of this wall's own line between s0 and s1, pushed out by z. */
     W.run = (s0, s1, z = 0) => [s0, ...at.filter((v) => v > s0 + 1e-4 && v < s1 - 1e-4), s1].map((s) => W.point(s, 0, z).slice(0, 2));
