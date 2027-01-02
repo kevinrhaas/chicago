@@ -8,6 +8,7 @@ import { lettering } from './fair-signs-1893.js';
 import { drawMonadnock, MONADNOCK_TOP } from './monadnock-1893.js';
 import { drawMasonicTemple, MASONIC_ROOF } from './masonic-temple-1893.js';
 import { drawPalmerHouse, PALMER_ROOF } from './palmer-house-1893.js';
+import { drawCentralMusicHall, drawLeader, drawShields, LEADER_TOP, MUSIC_HALL_TOP, SHIELDS_TOP } from './downtown-neighbours-1893.js';
 
 // Drawn each in its own module from contemporary photographs. `top` is the measured height that
 // the map and the collision index use, in place of the record's estimate.
@@ -15,6 +16,10 @@ export const LANDMARKS_1893={
   downtown_1893_monadnock:{draw:drawMonadnock,top:MONADNOCK_TOP},
   downtown_1893_masonic:{draw:drawMasonicTemple,top:MASONIC_ROOF},
   downtown_1893_palmer:{draw:drawPalmerHouse,top:PALMER_ROOF},
+  // Neighbours in the same photographs.
+  downtown_1893_central_music:{draw:drawCentralMusicHall,top:MUSIC_HALL_TOP},
+  downtown_1893_shields:{draw:drawShields,top:SHIELDS_TOP},
+  downtown_1893_leader:{draw:drawLeader,top:LEADER_TOP},
 };
 
 const colors = {

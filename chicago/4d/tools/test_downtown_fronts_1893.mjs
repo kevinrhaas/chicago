@@ -174,10 +174,11 @@ for(const detail of ['full','light']) {
   assert.equal(buildings,fronts.length);
   assert.deepEqual(footprints.map(fp=>fp.pts),fronts.map(b=>b.pts));
   assert.ok(pieces.length<fronts.length/2);
-  // Three landmarks are drawn from their photographs in modules of their own. They share nothing
+  // Three landmarks, and three neighbours seen in the same photographs, have modules of their own. They share nothing
   // with the tiles, so each keeps its own budget and the tiles keep theirs.
   const own=Object.keys(LANDMARKS_1893), spent=Object.fromEntries(own.map(id=>[id,0]));
-  assert.deepEqual(own,['monadnock','masonic','palmer'].map(k=>'downtown_1893_'+k));
+  assert.deepEqual(own,['monadnock','masonic','palmer','central_music','shields','leader'].map(k=>'downtown_1893_'+k));
+  const near=new Set(own.slice(3));
   let total=0;
   for(const {piece} of pieces) {
     const attributes=piece.geometry.attributes;
@@ -271,7 +272,7 @@ for(const detail of ['full','light']) {
   for(const [key,side] of [['koelling',3],['manufacturers',3],['morrill',1]])frontage(key,side,.5,1.66);
   assert.ok(total<(detail==='full'?400000:85000),'downtown front triangle budget');
   for(const [id,count] of Object.entries(spent))
-    assert.ok(count>0&&count<(detail==='full'?160000:5000),id+' triangle budget '+count);
+    assert.ok(count>0&&count<(near.has(id)?(detail==='full'?45000:1000):detail==='full'?175000:5000),id+' triangle budget '+count);
   console.log('1893 landmarks',detail,JSON.stringify(spent));
   // Preserve the Alley Elevated approach, State/Randolph and State/Monroe.
   for(const [e,n] of [[874.88,-1235.04],[903,-1212],[821,-255],[826,-668]])assert.ok(!pick(e,n));
