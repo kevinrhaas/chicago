@@ -2,10 +2,10 @@
   "structure_id": "dearborn_station_1893",
   "view": "loc_det_4a24000",
   "model": "renderers/web/js/city-1893/dearborn-station.js",
-  "model_sha256": "311191dd4e0a9480cf25548847218120ebea7e11cc277c943df382cc0c18db7b",
+  "model_sha256": "99c08fedfbc9aebe4ee9266ef3d64dfdb5a8e728672c3310d29dec0f89a6a9f0",
   "camera_sha256": "2614636228b6965f31b4d90604c21d30c51f4aa7b6393f5472e6e7a45dde53b9",
   "photo_sha256": "ab5b4b509962787e7f7120b2c9c53774d0fb787bb14be3c4af38bab6b4bfecae",
-  "side_by_side": ".landmark-review/dearborn_station_1893/loc_det_4a24000-side-by-side.jpg",
+  "side_by_side": "../../../../../tmp/db/lt/loc_det_4a24000-light-side-by-side.jpg",
   "verdict": "unreviewed",
   "differences": [
     {
@@ -29,11 +29,23 @@
       "status": "within tolerance"
     },
     {
-      "what": "No chimney shows at the south end of the near wing; Harper's Weekly draws one, which is built",
+      "what": "No chimney shows behind the near wing; Harper's Weekly draws one, which is built where its sightline meets the baggage building",
       "status": "within tolerance"
     },
     {
       "what": "Doors under the canopy are altered here; built as arched oak fronts",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Two funnel vents on the baggage building's roof belong with the later skylights and stacks; the 1885 pictures do not reach them, and they are not built",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Under the baggage awning the picture is black; the wall there is drawn in blackened brick, its doors inferred, and an overcast render throws no shade",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The slates are square-cut courses of one tone here; the c. 1885 photograph and Harper's show faint paler bands. An even roof is built",
       "status": "within tolerance"
     }
   ]

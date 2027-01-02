@@ -9,13 +9,14 @@
  * The state is the one in the c. 1885 photograph and Harper's Weekly, 7 Nov 1885.
  *
  * ATTESTED by pictures: the north front whole, the east pavilion's and the near wing's Plymouth
- * Place side, the tower's north and east faces, every roof seen from the northeast, the canopy.
+ * Place side, the tower's north and east faces, every roof seen from the northeast, the canopy, the
+ * baggage building's street side down to v -129.
  * Colours follow the Detroit Publishing postcard and the c. 1910 postcard (both hand tinted). The vane
- * and the chimney on the east wing stand on Harper's engraving alone.
+ * and the chimney behind the east wing stand on Harper's engraving alone.
  * The Sanborn sheet draws the tower about 6 m east of where three photographs put it; the
  * photographs are followed.
  * INFERRED: the west (Custom House Place) side after the 1893 bird's-eye, the mail and emigrant
- * wing, the baggage building, the shed's section (from the 1976 federal survey photographs).
+ * wing, the baggage building's ground floor and far end, the shed's section (from the 1976 federal survey photographs).
  * RECONSTRUCTED: every south wall, roof slopes facing away from the street, tracks and platforms.
  */
 import { mat, M as K, FAMILY as F, outline, offsetRing, arc } from '../city-kit-1893.js';
@@ -27,59 +28,44 @@ const C = Object.freeze({
   slate: mat('#7d8280', F.stone), slateLt: mat('#8a8f8c', F.stone), ridge: mat('#7a4a3d', F.carved),
   frame: mat('#3d2b22', F.signpaint), door: mat('#4a3021', F.signpaint), iron: mat('#4b4640', F.iron),
   tin: mat('#a5a89f', F.iron), gutter: mat('#5d5a53', F.iron), pipe: mat('#6b4337', F.iron),
-  dial: mat('#c6c1b2', F.signpaint), deep: mat('#4a2a22', F.carved), pane: mat('#232322', F.signpaint), shade: mat('#1d1815', F.signpaint), ink: mat('#26231f', F.signpaint), stucco: mat('#8d8578', F.carved),
+  dial: mat('#c6c1b2', F.signpaint), deep: mat('#4a2a22', F.carved), pane: mat('#232322', F.signpaint), shade: mat('#1d1815', F.signpaint), ink: mat('#26231f', F.signpaint), numeral: mat('#5b554a', F.signpaint), stucco: mat('#8d8578', F.carved),
   timber: mat('#6d5b48', F.wood), sheet: mat('#94968f', F.iron), shedRoof: mat('#5d5f5d', F.carved),
-  paving: mat('#8a8175', F.ground), rail: mat('#5a524b', F.iron), plank: mat('#8b7860', F.wood), common: mat('#925f50', F.brick),
+  paving: mat('#8a8175', F.ground), rail: mat('#5a524b', F.iron), plank: mat('#8b7860', F.wood), common: mat('#b98d77', F.brick), commonDk: mat('#8f6a59', F.brick), sooty: mat('#705648', F.brick),
+  louvre: mat('#4f4e4a', F.signpaint), slat: mat('#827f77', F.signpaint), soffit: mat('#2a241e', F.signpaint),
 });
 
 // Levels, metres over the Polk Street walk.
-const Y = { str2: 6.35, sill3: 10.95, spr3: 12.84, frieze: 14.4, eave: 15.42, midEave: 10.74, over: 0.52, impost: 3.7, water: 1.1 };
+const Y = { str2: 6.35, sill3: 10.95, spr3: 12.84, frieze: 14.4, eave: 15.42, midEave: 10.74, over: 0.1, impost: 3.7, water: 1.1 };
 // Plan lines.
 const E0 = 17.0, E1 = 32.31, EB = -20.24, W0 = -23.84, W1 = -32.31, WB = -14.6, MID = -0.9, BACK = -14.5;
 const T = { e: -0.63, w: -6.99, n: 1.7, s: -4.66 };
-const WING = { w: 17.1, in: 31.1, out: 32.37, jog: -34.28, s: -40.56 }, BAG = { w: 18.7, e: 31.15, s: -135.6 };
+const WING = { w: 17.1, in: 31.1, out: 32.37, jog: -34.28, s: -40.42 }, BAG = { w: 18.7, e: 31.15, s: -135.6, step: -128.9, top: 10.7, low: 8.3 };
 const MAIL = { e: -22.7, s: -56.8, eave: 6.4, ridge: 11.6 };
 const SHED = { n: -15.1, w: -16.4, e: 3.2, side: 7.6, edge: 4.6, eave: 9.4, mon: 13.7, monEave: 15.5, ridge: 18.1, half: 3.3, mid: -6.6 };
 
+const STACK = { u: 30.62, v: -41.55, w: 0.68, top: 14.95 }; // the chimney in the angle behind the east wing
+
 const box = (a, b, c, d) => [[a, b], [c, b], [c, d], [a, d]];
-export const PARTS = [
+/** What stands where, for a shed of `shed_m` metres: its street wall ends where the shed does. */
+export const partsFor = (shed_m = 180) => [
   { ring: box(E0, EB, E1, 0), top: 26.1 },
   { ring: box(W0, BACK, E0, MID), top: 20 },
   { ring: box(T.w - 0.1, MID, T.e + 0.1, T.n + 0.1), top: 51.2 },
   { ring: [[-12.9, MID], [-11.7, MID], [-11.7, 0.3], [-12.9, 0.3]], top: 6.9 },
   { ring: box(W1, WB, W0, 0), top: 23.3 },
   { ring: [[WING.w, EB], [WING.w, WING.s], [WING.out, WING.s], [WING.out, WING.jog], [WING.in, WING.jog], [WING.in, EB]], top: 20 },
-  { ring: box(BAG.w, BAG.s, BAG.e, WING.s), top: 10.2 },
+  { ring: box(BAG.w, BAG.step, BAG.e, WING.s), top: BAG.top }, { ring: box(BAG.w, BAG.s, BAG.e - 0.3, BAG.step), top: BAG.low },
+  { ring: box(STACK.u - 0.35, STACK.v - 0.35, STACK.u + 0.35, STACK.v + 0.35), top: STACK.top },
   { ring: box(W1, MAIL.s, MAIL.e, WB), top: MAIL.ridge },
-  { ring: box(W1 - 0.2, -195.1, W1 + 0.2, MAIL.s), top: 3.05 }, // the shed's street wall at its default length
+  ...(SHED.n - shed_m < MAIL.s - 1 ? [{ ring: box(W1 - 0.2, SHED.n - shed_m, W1 + 0.4, MAIL.s), top: 3.1 }] : []),
 ];
+export const PARTS = partsFor();
 
 /* ---------------------------------------------------------------- helpers */
 
-/** Keep the part of a planar polygon between two heights. */
-function between(poly, y0, y1) {
-  let q = poly;
-  for (const [edge, sign] of [[y0, 1], [y1, -1]]) {
-    const out = [];
-    q.forEach((a, i) => {
-      const b = q[(i + 1) % q.length], da = (a[2] - edge) * sign, db = (b[2] - edge) * sign;
-      if (da >= -1e-7) out.push(a);
-      if ((da > 1e-7 && db < -1e-7) || (da < -1e-7 && db > 1e-7)) { const t = da / (da - db); out.push([0, 1, 2].map((k) => a[k] + (b[k] - a[k]) * t)); }
-    });
-    q = out; if (q.length < 3) return null;
-  }
-  return q;
-}
 function sheetOf(kit, poly, m) { for (let i = 1; i < poly.length - 1; i++) kit.tri(poly[0], poly[i], poly[i + 1], m); }
-/** A slate slope striped with courses of a paler slate. `poly` is counter-clockwise from outside. */
-function slates(kit, poly, { first = 1.6, step = 2.6, tall = 0.85, from } = {}) {
-  if (kit.light) return sheetOf(kit, poly, C.slate);
-  const lo = Math.min(...poly.map((p) => p[2])), hi = Math.max(...poly.map((p) => p[2])), base = from ?? lo;
-  const cuts = [lo - 1]; let y = base + first;
-  while (y < hi) { cuts.push(y, y + tall); y += step; }
-  cuts.push(hi + 1);
-  for (let i = 0; i < cuts.length - 1; i++) { const q = between(poly, cuts[i], cuts[i + 1]); if (q) sheetOf(kit, q, i % 2 ? C.slateLt : C.slate); }
-}
+/** A slate slope, one even grey: the glass negative shows square slates of a single tone. */
+const slates = (kit, poly) => sheetOf(kit, poly, C.slate);
 /** Terracotta ridge or hip: a roll with knobs at every joint. */
 function crest(kit, a, b, { pitch = 0.5, r = 0.1, knob = 0.14, rise = 0.15, m = C.ridge } = {}) {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), up = (p, h) => [p[0], p[1], p[2] + h];
@@ -136,8 +122,8 @@ function bands(kit, W, s0, s1, ys, ops = [], z = 0.02, tall = 0.12) {
   }
 }
 const courses = (y0, y1) => { const out = []; for (let y = 0.23; y < y1 - 0.15; y += 0.66) if (y > y0 + 0.05) out.push(y); return out; };
-/** Rock-faced ashlar: blocks of uneven projection, kept clear of `clear(s0, s1, y0, y1)` spans. */
-function rock(kit, W, s0, s1, y0, y1, z, clear = () => [], tall = 0.41, long = 0.85, bold = 1) {
+/** Rock-faced ashlar: short blocks, each bulging to a rough point, kept clear of `clear(y0, y1)` spans. */
+function rock(kit, W, s0, s1, y0, y1, z, clear = () => [], tall = 0.41, long = 0.7, bold = 1) {
   const rows = Math.max(1, Math.round((y1 - y0) / tall)), h = (y1 - y0) / rows;
   kit.fine(() => {
     for (let r = 0; r < rows; r++) {
@@ -146,16 +132,13 @@ function rock(kit, W, s0, s1, y0, y1, z, clear = () => [], tall = 0.41, long = 0
         const end = Math.min(g0, s1);
         if (end - s > 0.08) {
           const rnd = (q) => Math.abs(Math.sin(q * 127.1 + r * 311.7 + s * 17.3) * 4375.5) % 1, n = Math.max(1, Math.round((end - s) / long));
-          const cut = Array.from({ length: n + 1 }, (_, i) => s + (end - s) * (i + (i && i < n ? (rnd(i) - 0.5) * 0.62 : 0)) / n);
+          const cut = Array.from({ length: n + 1 }, (_, i) => s + (end - s) * (i + (i && i < n ? (rnd(i) - 0.5) * 0.34 : 0)) / n);
           for (let i = 0; i < n; i++) {
-            const k = rnd(i + 0.37), p = cut[i], q = cut[i + 1];
-            const m = [C.granite, C.graniteLt, C.graniteDk, C.granite][Math.floor(k * 3.99)], zz = z + (0.045 + 0.06 * k) * bold, c = 0.03, ch = 0.075;
-            const P0 = [p + 0.01, a + 0.01], P1 = [q - 0.01, a + h - 0.01];
-            // a pitched face: chamfered back to the joint on all four sides
-            const o = [[P0[0], P0[1]], [P1[0], P0[1]], [P1[0], P1[1]], [P0[0], P1[1]]], f = [[P0[0] + c, P0[1] + ch * (0.5 + k)], [P1[0] - c, P0[1] + ch * (1.3 - k)], [P1[0] - c, P1[1] - ch * 0.5], [P0[0] + c, P1[1] - ch * 0.5]];
-            const d = f.map((_, j) => zz + 0.06 * bold * (rnd(i + j * 0.21 + 0.1) - 0.5));
-            W.poly(f.map(([x, y], j) => [x, y, d[j]]), m);
-            o.forEach((u, j) => { const v = (j + 1) % 4; W.poly([[...u, z + 0.005], [...o[v], z + 0.005], [...f[v], d[v]], [...f[j], d[j]]], m); });
+            const k = rnd(i + 0.37), p = cut[i] + 0.008, q = cut[i + 1] - 0.008, b = a + 0.008, t = a + h - 0.008, l = q - p;
+            const m = [C.granite, C.graniteLt, C.graniteDk, C.granite][Math.floor(k * 3.99)], out = z + (0.07 + 0.045 * k) * bold, c = Math.min(0.085, l * 0.25), ch = h * 0.24;
+            const o = [[p, b], [q, b], [q, t], [p, t]], f = [[p + c, b + ch * (0.7 + 0.6 * k)], [q - c, b + ch * (1.3 - 0.6 * k)], [q - c, t - ch], [p + c, t - ch]];
+            const d = f.map((_, j) => out - bold * 0.045 * rnd(i + j * 0.21 + 0.1)), top = [p + l * (0.35 + 0.3 * rnd(i + 0.77)), b + h * (0.45 + 0.2 * k), out + 0.018 * bold];
+            o.forEach((u, j) => { const v = (j + 1) % 4; W.poly([[...u, z + 0.005], [...o[v], z + 0.005], [...f[v], d[v]], [...f[j], d[j]]], m); W.poly([[...f[j], d[j]], [...f[v], d[v]], top], m); });
           }
         }
         s = Math.max(s, g1);
@@ -164,13 +147,13 @@ function rock(kit, W, s0, s1, y0, y1, z, clear = () => [], tall = 0.41, long = 0
   });
 }
 /** Wedge stones round an arch struck from (s, y). */
-function voussoirs(kit, W, s, y, r0, r1, z, m, { n = 11, from = 0, to = 180, rough = false } = {}) {
+function voussoirs(kit, W, s, y, r0, r1, z, m, { n = 11, from = 0, to = 180, rough = false, alt = m } = {}) {
   if (kit.light && !from && to === 180) return W.hood({ s, w: 2 * r0, y: y - 1, h: 1 + r0, head: 'round' }, { m, w: r1 - r0, out: z + 0.06 });
   const c = kit.light ? 8 : n;
   for (let i = 0; i < c; i++) {
     const a0 = (from + (to - from) * i / c) * Math.PI / 180, a1 = (from + (to - from) * (i + 1) / c) * Math.PI / 180, zz = z + (kit.light ? 0.06 : 0.05 + 0.05 * (i % 2));
     const p = (r, a) => [s + r * Math.cos(a), y + r * Math.sin(a)], q = [p(r0, a0), p(r1, a0), p(r1, a1), p(r0, a1)];
-    W.poly(q.map((v, j) => [...v, zz + (rough ? 0.05 * (Math.abs(Math.sin(i * 5.1 + j * 2.3)) - 0.4) : 0)]), rough ? i % 3 ? C.granite : C.graniteDk : m);
+    W.poly(q.map((v, j) => [...v, zz + (rough ? 0.05 * (Math.abs(Math.sin(i * 5.1 + j * 2.3)) - 0.4) : 0)]), rough ? i % 3 ? C.granite : C.graniteDk : i % 2 ? alt : m);
     for (const [k, l] of [[0, 1], [1, 2], [2, 3], [3, 0]]) W.poly([[...q[k], z - 0.02], [...q[l], z - 0.02], [...q[l], zz], [...q[k], zz]], m);
   }
 }
@@ -179,17 +162,17 @@ function shaft(kit, W, s, y0, y1, r, z) {
   const [e, n] = W.point(s, 0, z); kit.lathe(e, n, [[r * 1.4, y0], [r * 1.3, y0 + r], [r, y0 + r * 1.4], [r * 0.9, y1 - r * 2], [r * 1.5, y1 - r * 0.4], [r * 1.5, y1]], C.terra, 5);
 }
 /** The moulded and pearled label over a round head: r is its inner radius, legs fall to the impost. */
-function label(kit, W, s, spring, r, wide, { out = 0.09, legs = 0, pearls = 0, m = C.terra } = {}) {
+function label(kit, W, s, spring, r, wide, { out = 0.09, legs = 0, pearls = 0, big = 0.27, m = C.terra } = {}) {
   if (kit.light) { // the face and its outer edge only
     const p = (q, i) => [s + q * Math.cos(Math.PI * i / 6), spring + q * Math.sin(Math.PI * i / 6)], R = r + wide;
     for (let i = 0; i < 6; i++) { W.poly([[...p(r, i), out], [...p(R, i), out], [...p(R, i + 1), out], [...p(r, i + 1), out]], m); W.poly([[...p(R, i), 0], [...p(R, i + 1), 0], [...p(R, i + 1), out], [...p(R, i), out]], m); }
     if (legs) for (const k of [-1, 1]) W.rect(Math.min(s + k * r, s + k * R), Math.max(s + k * r, s + k * R), spring - legs, spring, out, m);
     return;
   }
-  W.hood({ s, w: 2 * r, y: spring - 1, h: 1 + r, head: 'round', steps: 14 }, { m, w: wide, out, legs });
+  W.hood({ s, w: 2 * r, y: spring - 1, h: 1 + r, head: 'round', steps: r > 1 ? 14 : 11 }, { m, w: wide, out, legs });
   if (pearls) kit.fine(() => {
     for (let i = 0; i < pearls; i++) {
-      const a = Math.PI * (i + 0.5) / pearls, q = r + wide * 0.36, x = s + q * Math.cos(a), y = spring + q * Math.sin(a), d = wide * 0.27;
+      const a = Math.PI * (i + 0.5) / pearls, q = r + wide * 0.36, x = s + q * Math.cos(a), y = spring + q * Math.sin(a), d = wide * big;
       const c = [[x - d, y - d], [x + d, y - d], [x + d, y + d], [x - d, y + d]];
       c.forEach((p, j) => { const b = c[(j + 1) % 4]; W.poly([[...p, out], [...b, out], [x, y, out + d]], C.terraDk); });
     }
@@ -271,14 +254,14 @@ function pavilionTrim(kit, W, s0, s1) {
   // cornice: two rolls, a carved hollow with bosses, then the gutter
   W.moulding(s0, s1, [[14.72, 0], [14.76, 0.12], [14.84, 0.16], [14.88, 0.2], [15.0, 0.28], [15.14, 0.36], [15.2, 0.42]], C.terra);
   kit.fine(() => { for (let k = Math.round((s1 - s0) / 0.34), i = 0; i < k; i++) { const c = s0 + (i + 0.5) * (s1 - s0) / k; W.moulding(c - 0.1, c + 0.1, [[14.84, 0.2], [14.9, 0.34], [15.05, 0.47], [15.18, 0.42]], i % 2 ? C.terra : C.smooth); } });
-  W.moulding(s0, s1, [[15.2, 0.42], [15.25, 0.44], [15.3, 0.5], [15.42, 0.53], [15.42, 0.46], [15.38, 0.42]], C.gutter);
+  W.moulding(s0, s1, [[15.2, 0.42], [15.25, 0.44], [15.3, 0.5], [15.42, 0.53], [15.42, 0.46], [15.4, 0.42], [15.41, -0.1]], C.gutter);
 }
 /** Cornice of the two-storey ranges. */
 function rangeCornice(kit, W, s0, s1) {
-  W.moulding(s0, s1, [[10.1, 0], [10.12, 0.07], [10.22, 0.07], [10.25, 0.12], [10.3, 0.12], [10.33, 0.1], [10.38, 0.2], [10.5, 0.34], [10.56, 0.38]], C.terra);
+  W.moulding(s0, s1, [[10.1, 0], [10.12, 0.07], [10.22, 0.07], [10.25, 0.12], [10.3, 0.12], [10.33, 0.1], [10.38, 0.2], [10.5, 0.3], [10.56, 0.34]], C.terra);
   studs(kit, W, s0, s1, 10.17, 0.05, 0.21, 0.07, C.terraDk, 0.05);
   studs(kit, W, s0, s1, 10.42, 0.08, 0.27, 0.22, C.terraDk, 0.1);
-  W.moulding(s0, s1, [[10.56, 0.38], [10.58, 0.46], [10.76, 0.52], [10.76, 0.42], [10.7, 0.38]], C.gutter);
+  W.moulding(s0, s1, [[10.56, 0.34], [10.58, 0.38], [10.76, 0.43], [10.76, 0.36], [10.72, 0.32], [10.71, -0.1]], C.gutter);
 }
 const str2 = (kit, W, s0, s1) => beaded(kit, W, s0, s1, Y.str2, { h: 0.43, out: 0.2, pitch: 0.22 });
 
@@ -287,7 +270,7 @@ function dormer(kit, e, n, deg, y, run) {
   kit.at(e, n, deg, () => {
     const W = kit.wall([[-2, 0], [2, 0]]), c = 2;
     const win = { s: c, w: 1.0, y: 0.2, h: 1.76, head: 'round', reveal: 0.25, jamb: C.jamb, sash };
-    const ring = [[c - 1.33, 0], [c + 1.33, 0], [c + 1.33, 1.1], [c + 1.72, 1.24], [c, 3.84], [c - 1.72, 1.24], [c - 1.33, 1.1]];
+    const ring = [[c - 1.33, -0.25], [c + 1.33, -0.25], [c + 1.33, 1.1], [c + 1.72, 1.24], [c, 3.84], [c - 1.72, 1.24], [c - 1.33, 1.1]];
     skin(kit, W, { ring }, C.brick, [win]);
     W.box(c - 1.36, c + 1.36, 0, 0.3, 0, 0.04, C.brick);
     // impost band with its carved ends, flanking colonnettes, label, and the carved gable panel
@@ -302,7 +285,7 @@ function dormer(kit, e, n, deg, y, run) {
     kit.fine(() => { for (const [x, yy] of [[-0.45, 2.66], [-0.15, 2.66], [0.15, 2.66], [0.45, 2.66], [-0.25, 2.95], [0.05, 2.95], [0.25, 2.95], [-0.08, 3.25], [0.08, 3.25]]) studs(kit, W, c + x - 0.1, c + x + 0.1, yy, 0.1, 0.2, 0.03, C.terra, 0.08); });
     // cheeks, roof, verges
     for (const k of [-1, 1]) {
-      const x = k * 1.33; const q = [[x, 0, 0], [x, run, 0], [x, run, 1.2], [x, 0, 1.2]]; sheetOf(kit, k > 0 ? q : q.reverse(), C.brick);
+      const x = k * 1.33; const q = [[x, 0, -0.25], [x, run, -0.25], [x, run, 1.2], [x, 0, 1.2]]; sheetOf(kit, k > 0 ? q : q.reverse(), C.brick);
       const f = [[k * 1.86, -0.12, 1.12], [k * 1.86, run, 1.12], [0, run, 3.93], [0, -0.12, 3.93]]; sheetOf(kit, k > 0 ? f : f.reverse(), C.slate);
       kit.bar([k * 1.84, -0.06, 1.16], [0, -0.06, 3.95], 0.09, C.terra, 4);
       kit.fine(() => { for (let i = 0; i < 7; i++) { const t = (i + 0.7) / 7.6; kit.lathe(k * 1.84 * (1 - t) + k * 0.06, -0.06, [[0.03, 1.2 + 2.75 * t], [0.09, 1.3 + 2.75 * t], [0, 1.42 + 2.75 * t]], C.ridge, 5); } });
@@ -312,17 +295,23 @@ function dormer(kit, e, n, deg, y, run) {
     finial(kit, 0, -0.02, 4.02, 0.78);
   }, y);
 }
-/** A low louvred roof ventilator on a slope that rises `k` per metre; the frame faces -n. */
-function ventilator(kit, e, n, deg, y, k, w = 1.55, tall = 0.62) {
+/**
+ * A louvred roof ventilator: a wedge standing out of a slope that rises `k` per metre, its foot at
+ * height y, an upright louvred front and a sheet hood wider than it that runs back into the slates.
+ * The frame faces -n.
+ */
+function ventilator(kit, e, n, deg, y, k, w = 1.55, { tall = 0.6, out = 0.38, lap = 0.27, rise = 0.5 } = {}) {
   kit.at(e, n, deg, () => {
-    // the louvred front leans out under its hood, so the cheeks show as a wedge
-    const h = w / 2, r = h + 0.13, d = -0.26, back = (tall + 0.05) / k;
-    for (const s of [-1, 1]) { const q = [[s * h, 0, 0], [s * h, back, tall + 0.03], [s * r, d, tall]]; sheetOf(kit, s > 0 ? q : q.slice().reverse(), C.stucco); }
-    kit.quad([-h, 0, 0], [h, 0, 0], [h, d, tall], [-h, d, tall], C.shade);
-    kit.fine(() => { for (let i = 1; i < 5; i++) { const t = i / 5, v = d * t; kit.quad([-h + 0.08, v - 0.05, tall * t - 0.02], [h - 0.08, v - 0.05, tall * t - 0.02], [h - 0.08, v, tall * t + 0.02], [-h + 0.08, v, tall * t + 0.02], C.stucco); } });
-    kit.bar([-h, -0.01, 0.03], [h, -0.01, 0.03], 0.05, C.stucco, 4);
-    kit.quad([-r, d - 0.06, tall], [r, d - 0.06, tall], [r, back + 0.1, tall + 0.12], [-r, back + 0.1, tall + 0.12], C.slateLt);
-    kit.quad([-r, d - 0.06, tall - 0.07], [r, d - 0.06, tall - 0.07], [r, d - 0.06, tall], [-r, d - 0.06, tall], C.stucco);
+    const h = w / 2, r = h + lap, back = tall / (k - rise), hood = (v) => tall + rise * v, foot = -0.04;
+    for (const s of [-1, 1]) { const q = [[s * h, foot, -0.1], [s * h, back, hood(back)], [s * h, foot, hood(foot)]]; sheetOf(kit, s > 0 ? q : q.slice().reverse(), C.louvre); }
+    kit.quad([-h, foot, -0.1], [h, foot, -0.1], [h, foot, hood(foot)], [-h, foot, hood(foot)], C.louvre);
+    kit.fine(() => { for (let i = 0; i < 5; i++) { const a = 0.06 + i * (tall - 0.1) / 5, t = (tall - 0.1) / 5 * 0.62; kit.quad([-h + 0.07, foot - 0.06, a], [h - 0.07, foot - 0.06, a], [h - 0.07, foot - 0.005, a + t], [-h + 0.07, foot - 0.005, a + t], C.slat); } });
+    kit.box(0, foot - 0.02, w + 0.06, 0.06, -0.14, 0.03, C.louvre);
+    const f = -out, b = back + 0.06, t = 0.05;
+    kit.quad([-r, f, hood(f) + t], [r, f, hood(f) + t], [r, b, hood(b) + t], [-r, b, hood(b) + t], C.slateLt);
+    kit.quad([r, f, hood(f)], [-r, f, hood(f)], [-r, b, hood(b)], [r, b, hood(b)], C.louvre);
+    kit.quad([-r, f, hood(f)], [r, f, hood(f)], [r, f, hood(f) + t], [-r, f, hood(f) + t], C.slat);
+    for (const s of [-1, 1]) { const q = [[s * r, f, hood(f)], [s * r, b, hood(b)], [s * r, b, hood(b) + t], [s * r, f, hood(f) + t]]; sheetOf(kit, s > 0 ? q : q.slice().reverse(), C.slat); }
   }, y);
 }
 function downpipe(kit, W, s, y0, y1, z = 0.2) {
@@ -343,17 +332,19 @@ function hipRoof(kit, [u0, v0, u1, v1], ridgeU, rN, rS, y0, y1) {
 
 /** One of the great ground-floor arches: granite voussoirs, brick label, door and fan inside. */
 function greatArch(kit, W, s, deep = 0.6) {
-  const o = { s, w: 2.42, y: 0.28, h: 3.99, head: 'round', steps: 12, reveal: deep, jamb: C.graniteDk, sash: { type: 'none' } };
+  const o = { s, w: 2.42, y: 0.28, h: 3.99, head: 'round', steps: 11, reveal: deep, jamb: C.graniteDk, sash: { type: 'none' } };
   W.opening(o, C.granite, 0.06);
-  voussoirs(kit, W, s, 3.06, 1.21, 1.8, 0.02, C.granite, { n: 11, rough: true });
+  // one granite ring behind the wedge stones, so the joints between them show stone
+  for (let i = 0, c = kit.light ? 6 : 11; i < c; i++) { const p = (q, j) => [s + q * Math.cos(Math.PI * j / c), 3.06 + q * Math.sin(Math.PI * j / c), 0.055]; W.poly([p(1.21, i), p(1.81, i), p(1.81, i + 1), p(1.21, i + 1)], C.graniteDk); }
+  voussoirs(kit, W, s, 3.06, 1.2, 1.8, 0.02, C.granite, { n: 11, rough: true });
   for (const k of [-1, 1]) { const a = s + k * 1.21, b = s + k * 1.8; W.box(Math.min(a, b), Math.max(a, b), 2.62, 3.08, 0, 0.1, C.granite); }
   label(kit, W, s, 3.06, 1.8, 0.25, { out: 0.14, legs: 0.44, m: C.smooth });
   // carved impost stones
   kit.fine(() => { for (const k of [-1, 1]) { const a = s + k * 1.2, b = s + k * 1.72; W.moulding(Math.min(a, b), Math.max(a, b), [[2.18, 0.1], [2.28, 0.2], [2.45, 0.22], [2.58, 0.3], [2.66, 0.26], [2.66, 0.02]], C.graniteDk); } });
   W.box(s - 1.21, s + 1.21, 0, 0.14, -deep, 0.3, C.graniteLt); W.box(s - 1.21, s + 1.21, 0.14, 0.28, -deep, 0.02, C.graniteLt);
   // oak front set back: pilasters, transom with its light, pair of glazed doors, lunette
-  const z = 0.04 - deep, l = s - 1.21, r = s + 1.21;
-  W.face(outline({ ...o, steps: kit.light ? 6 : 12 }), z, C.door);
+  const z = 0.07 - deep, l = s - 1.21, r = s + 1.21;
+  W.face(outline({ ...o, steps: kit.light ? 6 : 11 }), z, C.door);
   W.box(l, r, 2.95, 3.14, z, z + 0.16, C.door);
   const light = (a, b, y0, y1) => W.rect(a, b, y0, y1, z + 0.02, C.pane);
   light(l + 0.34, r - 0.34, 2.5, 2.9);
@@ -369,8 +360,9 @@ function eastPavilion(kit) {
   const archesE = [-3.65, -7.47, -11.33, -16.82].map(e), archesN = [28.6, 24.66, 20.72].map(n);
   const face = (s0, s1, list, ops) => {
     const arches = list.slice().sort((a, b) => a - b);
-    const hole = arches.map((s) => outline({ s, w: 2.42, y: 2.655, h: 1.615, head: 'round', steps: kit.light ? 6 : 12 }));
-    W.face([[s0, 2.65], [s1, 2.65], [s1, 6.0], [s0, 6.0]], 0, C.brick, hole);
+    // the brick runs over the arches: one outline notched by each of them
+    const c = kit.light ? 6 : 11, notch = (s) => [[s - 1.21, 2.65], ...Array.from({ length: c + 1 }, (_, i) => [s - 1.21 * Math.cos(Math.PI * i / c), 3.06 + 1.21 * Math.sin(Math.PI * i / c)]), [s + 1.21, 2.65]];
+    W.face([[s0, 2.65], ...arches.flatMap(notch), [s1, 2.65], [s1, 6.0], [s0, 6.0]], 0, C.brick);
     // granite ground storey
     let s = s0;
     for (const a of [...arches, s1 + 1.21]) { const b = Math.min(s1, a - 1.21); if (b - s > 0.01) { W.rect(s, b, 0, 2.65, 0.06, kit.light ? C.ashlar : C.granite); W.poly([[s, 2.65, 0.06], [b, 2.65, 0.06], [b, 2.65, 0], [s, 2.65, 0]], C.graniteLt); rock(kit, W, s, b, 0.5, 2.65, 0.06); W.box(s, b, 0, 0.5, 0.06, 0.16, C.graniteDk); rock(kit, W, s, b, 0, 0.48, 0.16, undefined, 0.5); } s = a + 1.21; }
@@ -390,7 +382,7 @@ function eastPavilion(kit) {
   const slope = (26.1 - Y.eave) / (E1 + Y.over - 24.66);
   dormer(kit, 24.66, 0.22, 180, 15.62, 3.1); // north
   for (const v of [-4.9, -12.25]) dormer(kit, E1 + 0.22, v, 90, 15.62, 3.15);
-  ventilator(kit, 29.35, -9.9, 90, Y.eave + slope * (E1 + Y.over - 29.35), slope, 1.7);
+  const vu = E1 + Y.over - (20.45 - Y.eave) / slope; ventilator(kit, vu, -7.3, 90, 20.45, slope, 1.95, { lap: 0.16 });
   return W;
 }
 
@@ -408,7 +400,7 @@ function westPavilion(kit) {
   str2(kit, W, s1 + MID, s3); pavilionTrim(kit, W, 0, L);
   downpipe(kit, W, s1 - 2.5, 10.9, 14.6);
   hipRoof(kit, [W1 - Y.over, WB - Y.over, W0 + Y.over, Y.over], -28.08, -4.4, -10.4, Y.eave, 23.2);
-  const slope = (23.2 - Y.eave) / (Y.over + 4.4); ventilator(kit, -28.0, -0.75, 180, Y.eave + slope * (Y.over + 0.75), slope, 1.5);
+  const slope = (23.2 - Y.eave) / (Y.over + 4.4); ventilator(kit, -27.3, Y.over - (17.7 - Y.eave) / slope, 180, 17.7, slope, 1.7);
   // chimney standing in the angle of the middle roof
   const oct = (r) => Array.from({ length: 8 }, (_, i) => [-22.95 + r * Math.cos(Math.PI * (i + 0.5) / 4), -4.35 + r * Math.sin(Math.PI * (i + 0.5) / 4)]);
   const ch = (r, y0, y1, m = C.brick) => kit.prism(oct(r), y0, y1, m);
@@ -435,20 +427,21 @@ function middle(kit) {
   for (let u = -20.5; u < 16; u += 4.55) sops.push({ ...roundWin(u - W0, 1.5), y: 0.02, h: 4.2, sash: { type: 'door', frame: C.door, lights: [1, 1], solid: 0.35 } }, flatWin(u - W0 - 0.72), flatWin(u - W0 + 0.72));
   brickwork(kit, S, 0, S.length, 0, 10.4, sops, { stripe: [6.9, 9.9] }); dressSecond(kit, S, sops); rangeCornice(kit, S, 0, S.length);
   // roof
-  const e0 = -26.2, e1 = 20.1, f = MID + 0.5, g = BACK - 0.5, r = (f + g) / 2, y = Y.midEave - 0.02, top = 20;
-  slates(kit, [[e1, f, y], [e0, f, y], [e0, r, top], [e1, r, top]], { first: 1.9, step: 3.5, tall: 1.05 });
-  slates(kit, [[e0, g, y], [e1, g, y], [e1, r, top], [e0, r, top]], { first: 1.9, step: 3.5, tall: 1.05 });
+  const e0 = -26.2, e1 = 20.1, f = MID + 0.1, g = BACK - 0.1, r = -7.7, y = Y.midEave - 0.02, top = 20;
+  slates(kit, [[e1, f, y], [e0, f, y], [e0, r, top], [e1, r, top]]);
+  slates(kit, [[e0, g, y], [e1, g, y], [e1, r, top], [e0, r, top]]);
   ridgeTiles(kit, [e0, r, top], [e1, r, top]);
   const k = (top - y) / (f - r);
   for (const u of [12.75, 4.1, -11.3, -19.05]) dormer(kit, u, MID + 0.28, 180, 10.95, 2.95);
-  ventilator(kit, 8.55, -4.6, 180, y + k * (f + 4.6), k, 1.5); ventilator(kit, -15.5, -4.6, 180, y + k * (f + 4.6), k, 1.5);
-  for (const u of [4.2, -14.4]) { kit.box(u, r, 1.3, 0.8, top - 0.3, top + 0.5, C.stucco); kit.slope(box(u - 0.72, r - 0.47, u + 0.72, r + 0.47), top + 0.5, top + 0.72, 0.3, C.stucco, { top: C.stucco }); }
+  for (const u of [8.24, -15.5]) ventilator(kit, u, f - (16.45 - y) / k, 180, 16.45, k, 1.55);
+  // two vent boxes behind the ridge: a hand's breadth and their caps show over the crest
+  for (const u of [1.6, -20.0]) { kit.box(u, r - 0.62, 0.9, 0.7, top - 1.3, top + 0.66, C.slat); kit.slope(box(u - 0.55, r - 1.07, u + 0.55, r - 0.17), top + 0.6, top + 0.86, 0.13, C.slat, { top: C.slat }); }
 }
 
 /** Rock-faced porch in the angle west of the tower. */
 function porch(kit) {
   const P = kit.wall([[T.w + 0.3, 0.3], [-12.9, 0.3], [-12.9, MID]]), s = (u) => T.w + 0.3 - u, c = s(-10.54), end = s(-12.9), L = P.length;
-  const arch = { s: c, w: 2.6, y: 0.1, h: 4.54, head: 'round', reveal: 0.55, jamb: C.granite, sash: { type: 'none' } };
+  const arch = { s: c, w: 2.6, y: 0.1, h: 4.54, head: 'round', steps: 13, reveal: 0.55, jamb: C.granite, sash: { type: 'none' } };
   skin(kit, P, { s0: 0, s1: L, y0: 0, y1: 6.55 }, kit.light ? C.ashlar : C.granite, [arch]);
   const spring = 3.34;
   rock(kit, P, 0, end, 0.5, 5.9, 0, (y0, y1) => { const y = (y0 + y1) / 2, r = 1.82, half = y < spring ? 1.31 : y < spring + r ? Math.sqrt(r * r - (y - spring) ** 2) : 0; return half ? [[c - half, c + half]] : []; });
@@ -483,7 +476,8 @@ function tower(kit) {
   const bops = [slit(bs(north(-2.7)), 5.37, 1.8), slit(bs(north(-5.1)), 3.38, 1.8), slit(bs(east(0.0)), 1.4, 1.86), { s: bs(north(-2.72)), w: 1.16, y: 0.1, h: 2.74, reveal: 0.55, jamb: C.graniteDk, sash: { type: 'board', frame: C.door } }, slit(bs(mid[2]), 5.2, 1.8), slit(bs(mid[2]), 2.2, 1.8)];
   skin(kit, B, { y1: 8.5 }, kit.light ? C.ashlar : C.granite, bops);
   const near = (y0, y1) => bops.map((o) => { const y = (y0 + y1) / 2, top = o.y + o.h; return y > o.y - 0.15 && y < top + (o.head ? 0.45 : 0.4) ? [o.s - o.w / 2 - (o.head && y > top - 0.3 ? 0.26 : o.head ? 0.08 : 0.3), o.s + o.w / 2 + (o.head && y > top - 0.3 ? 0.26 : o.head ? 0.08 : 0.3)] : null; }).filter(Boolean);
-  rock(kit, B, 0, B.length, 1.0, 8.5, 0, near, 0.305, 1.12, 0.6); rock(kit, B, 0, B.length, 0, 0.9, 0.1, (y0) => [[bs(north(-2.72)) - 0.75, bs(north(-2.72)) + 0.75]], 0.45, 1.1, 0.7);
+  const r0 = bs(east(MID)), r1 = bs(side + d + T.n - MID); // the rest of the base is inside the middle range
+  rock(kit, B, r0, r1, 1.0, 8.5, 0, near, 0.305, 0.72, 0.9); rock(kit, B, r0, r1, 0, 0.9, 0.1, (y0) => [[bs(north(-2.72)) - 0.75, bs(north(-2.72)) + 0.75]], 0.45, 0.75, 0.9);
   B.box(0, bs(north(-1.97)), 0, 0.9, 0, 0.1, C.granite); B.box(bs(north(-3.47)), B.length, 0, 0.9, 0, 0.1, C.granite);
   B.moulding(0, bs(north(-1.97)), [[0.88, 0.1], [0.92, 0.14], [1.0, 0.14], [1.06, 0]], C.graniteLt); B.moulding(bs(north(-3.47)), B.length, [[0.88, 0.1], [0.92, 0.14], [1.0, 0.14], [1.06, 0]], C.graniteLt);
   for (const o of bops.filter((p) => p.head)) { label(kit, B, o.s, o.y + o.h - o.w / 2, o.w / 2, 0.34, { out: 0.06, m: C.granite }); label(kit, B, o.s, o.y + o.h - o.w / 2, o.w / 2, 0.08, { out: 0.09, m: C.graniteLt }); B.box(o.s - 0.36, o.s + 0.36, o.y - 0.16, o.y, 0, 0.12, C.graniteLt); }
@@ -498,7 +492,7 @@ function tower(kit) {
   const slots = (s, ys) => ys.forEach((y) => ops.push({ s, w: 0.34, y, h: 1.34, reveal: 0.16, jamb: C.deep, sash: { type: 'board', frame: C.shade }, trim: 0.03, slit: true }));
   for (const c of mid) for (const k of [-1, 1]) slots(c + k * 1.5, [15.57, 19.57, 23.57]);
   ops.push({ s: north(-3.84), w: 1.28, y: 9.98, h: 2.9, head: 'round', reveal: 0.35, jamb: C.jamb, sash, trim: 0.5, door: true });
-  for (const c of mid) for (const k of [-1, 0, 1]) ops.push({ s: c + k * 1.54, w: 0.58, y: 27.66, h: 1.94, head: 'round', reveal: 0.3, jamb: C.deep, sash: { type: 'louvre', frame: C.frame }, trim: 0.5, belfry: true });
+  for (const c of mid) for (const k of [-1, 0, 1]) ops.push({ s: c + k * 1.54, w: 0.58, y: 27.66, h: 1.88, head: 'round', reveal: 0.3, jamb: C.deep, sash: { type: 'louvre', frame: C.frame }, trim: 0.5, belfry: true }, ...(kit.light ? [] : [-1, 1].map((j) => ({ s: c + k * 1.54 + j * 0.41, w: 0.17, y: 27.68, h: 0.92, reveal: 0.25, jamb: C.deep, sash: { type: 'board', frame: C.shade }, trim: 0.02 }))));
   brickwork(kit, W, 0, L, 8.8, 31.2, ops, { stripe: [9.2, 30.4] });
   for (const o of ops.filter((p) => p.slit)) W.box(o.s - 0.2, o.s + 0.2, o.y - 0.1, o.y, 0, 0.07, C.smooth);
   { // the arched light over the base
@@ -510,51 +504,61 @@ function tower(kit) {
   }
   for (const c of mid) { // the triple belfry lights
     for (const k of [-1, 0, 1]) {
-      const s = c + k * 1.54; voussoirs(kit, W, s, 29.3, 0.31, 0.59, 0, C.terra, { n: 7 }); label(kit, W, s, 29.3, 0.59, 0.21, { out: 0.13, pearls: 12 });
-      for (const j of [-1, 1]) { kit.fine(() => shaft(kit, W, s + j * 0.43, 27.72, 29.16, 0.12, 0.08)); W.box(s + j * 0.46 - 0.16, s + j * 0.46 + 0.16, 29.08, 29.32, 0, 0.2, C.terraDk); }
+      // striped wedge stones, running on down in courses to capitals half way up the light
+      const s = c + k * 1.54; voussoirs(kit, W, s, 29.25, 0.31, 0.62, 0, C.terra, { n: 9, alt: C.terraDk }); label(kit, W, s, 29.25, 0.62, 0.17, { out: 0.12, pearls: 11, big: 0.42 });
+      for (const j of [-1, 1]) {
+        const at = (a, b) => [s + Math.min(j * a, j * b), s + Math.max(j * a, j * b)];
+        W.box(...at(0.62, 0.765), 29.1, 29.3, 0, 0.2, C.terraDk); // the label's end stops
+        kit.fine(() => { W.box(...at(0.29, 0.62), 28.89, 29.25, 0, 0.05, C.terra); for (const y of [28.97, 29.13]) W.box(...at(0.285, 0.625), y, y + 0.08, 0, 0.1, C.terraDk); const [e0, n0] = W.point(s + j * 0.34, 0, 0.05); kit.lathe(e0, n0, [[0.15, 27.5], [0.15, 27.76], [0.11, 27.82], [0.11, 28.5], [0.14, 28.54], [0.11, 28.58], [0.13, 28.64]], C.terra, 7); });
+        W.box(...at(0.21, 0.5), 28.63, 28.8, 0, 0.17, C.terraDk); W.box(...at(0.18, 0.56), 28.8, 28.89, 0, 0.19, C.terra);
+      }
     }
     W.moulding(c - 2.42, c + 2.42, [[27.42, 0], [27.46, 0.12], [27.6, 0.16], [27.68, 0]], C.terra);
   }
   // sunk-square band, then the machicolated corbel table
   W.box(0, L, 30.95, 31.06, 0, 0.07, C.terra); W.box(0, L, 30.52, 30.6, 0, 0.05, C.terra);
   for (let i = 0; i < 4; i++) sunk(kit, W, corners[i] + 0.06, corners[i + 1] - 0.06, 30.78, 0.27, 0.42, 0.012);
-  const G = kit.wall(offsetRing(ring, 0.45), { closed: true }), gs = side + 0.9, gd = d + 0.9, gc = [0, gs, gs + gd, 2 * gs + gd, G.length], gm = [gs / 2, gs + gd / 2, gs + gd + gs / 2, 2 * gs + 1.5 * gd];
+  const OUT = 0.31; // how far the corbels bring the clock stage forward
+  const G = kit.wall(offsetRing(ring, OUT), { closed: true }), gs = side + 2 * OUT, gd = d + 2 * OUT, gc = [0, gs, gs + gd, 2 * gs + gd, G.length], gm = [gs / 2, gs + gd / 2, gs + gd + gs / 2, 2 * gs + 1.5 * gd];
   const pitch = 0.87, arches = [];
-  for (const c of gm) for (let k = -3; k <= 3; k++) arches.push({ s: c + k * pitch, w: 0.45, y: 32.44, h: 0.42, head: 'round', reveal: 0.44, jamb: C.deep, sash: { type: 'none' } });
+  for (const c of gm) for (let k = -3; k <= 3; k++) arches.push({ s: c + k * pitch, w: 0.45, y: 32.44, h: 0.42, head: 'round', reveal: 0.3, jamb: C.deep, sash: { type: 'none' } });
   W.rect(0, L, 31.2, 33.0, 0.005, C.smooth);
   for (let i = 0; i < 4; i++) {
     const c = mid[i], half = [side, d, side, d][i] / 2;
     for (let k = -4; k <= 3; k++) {
       const a = k === -4 ? c - half : c + (k + 0.5) * pitch - 0.21, b = k === 3 ? c + half : c + (k + 0.5) * pitch + 0.21;
       // ribbed brick corbels, coming forward course by course under a carved capital
-      const rib = []; if (kit.light) rib.push([31.16, 0.01], [31.98, 0.38]); else for (let j = 0; j < 6; j++) rib.push([31.16 + j * 0.137, 0.01 + j * 0.064], [31.27 + j * 0.137, 0.05 + j * 0.064]);
-      W.moulding(a, b, [...rib, [32.0, 0.39]], C.brick);
-      W.moulding(a, b, kit.light ? [[32.0, 0.39], [32.04, 0.47], [32.46, 0.47]] : [[32.0, 0.39], [32.02, 0.46], [32.18, 0.44], [32.2, 0.48], [32.38, 0.46], [32.44, 0.5], [32.46, 0.45]], C.terra);
-      sunk(kit, W, a + 0.02, b - 0.02, 32.29, 0.13, 0.19, 0.478);
+      const rib = []; if (kit.light) rib.push([31.16, 0.01], [31.98, 0.25]); else for (let j = 0; j < 7; j++) rib.push([31.16 + j * 0.118, 0.01 + j * 0.036], [31.25 + j * 0.118, 0.045 + j * 0.036]);
+      W.moulding(a, b, [...rib, [32.0, 0.26]], C.brick);
+      W.moulding(a, b, kit.light ? [[32.0, 0.26], [32.04, 0.33], [32.46, 0.33]] : [[32.0, 0.26], [32.02, 0.32], [32.18, 0.3], [32.2, 0.34], [32.38, 0.32], [32.44, 0.36], [32.46, 0.31]], C.terra);
+      sunk(kit, W, a + 0.02, b - 0.02, 32.29, 0.13, 0.19, 0.338);
     }
   }
   // clock stage
-  const faces = gm.map((c) => ({ s: c, w: 3.14, y: 34.55, h: 3.22, head: 'round', reveal: 0.66, jamb: C.smooth, sash: { type: 'none' }, trim: 0.1, steps: 20 }));
-  skin(kit, G, { y0: 32.44, y1: 38.2 }, C.brick, [...arches, ...faces]);
+  const faces = gm.map((c) => ({ s: c, w: 4.0, y: 34.55, h: 1.3, trim: 0.02 }));
+  // the recess is wider under the impost, where a colonnette stands either side
+  const recess = (s) => [[s - 2, 34.55], [s + 2, 34.55], [s + 2, 35.85], [s + 1.6, 35.85], ...arc(s, 36.2, 1.6, 0, 180, kit.light ? 8 : 20), [s - 1.6, 35.85], [s - 2, 35.85]], back = -0.54;
+  G.face([[0, 32.44], [G.length, 32.44], [G.length, 38.2], [0, 38.2]], 0, C.brick, [...arches.map((o) => outline({ ...o, steps: kit.light ? 6 : 10 }).map(([s, y]) => [s, Math.max(y, 32.442)])), ...gm.map(recess)]);
+  for (const o of arches) G.opening(o, C.brick);
+  for (const c of gm) { const q = recess(c); G.face(q, back, C.deep); q.forEach((a, i) => { const b = q[(i + 1) % q.length]; G.poly([[...a, back], [...b, back], [...b, 0], [...a, 0]], C.smooth); }); }
   bands(kit, G, 0, G.length, [34.9, 35.5], faces);
   kit.fine(() => arches.forEach((o) => label(kit, G, o.s, 32.63, 0.24, 0.1, { out: 0.05, m: C.smooth })));
   for (let i = 0; i < 4; i++) {
     G.moulding(gc[i], gc[i + 1], [[33.48, 0], [33.52, 0.08], [33.6, 0.1], [33.95, 0.1], [34.0, 0.18], [34.12, 0.2], [34.2, 0]], C.terra); studs(kit, G, gc[i], gc[i + 1], 33.78, 0.14, 0.36, 0.1, C.terraDk, 0.08);
     const s = gm[i], y = 36.15;
-    for (const [a, b] of [[gc[i], s - 1.57], [s + 1.57, gc[i + 1]]]) { G.moulding(a, b, [[35.74, 0], [35.78, 0.1], [35.98, 0.16], [36.08, 0.18], [36.12, 0]], C.terra); studs(kit, G, a, b, 35.9, 0.08, 0.23, 0.13, C.terraDk, 0.07); }
-    label(kit, G, s, 36.2, 1.57, 0.36, { out: 0.03, m: C.smooth }); label(kit, G, s, 36.2, 1.93, 0.18, { out: 0.12, pearls: 30, legs: 0.1 });
-    for (const k of [-1, 1]) { if (kit.light) shaft(kit, G, s + k * 1.38, 34.3, 35.9, 0.17, -0.14); else G.column(s + k * 1.38, 34.3, 35.9, 0.17, C.terra, { z: -0.14, segs: 8 }); G.box(s + k * 1.45 - 0.28, s + k * 1.45 + 0.28, 35.8, 36.12, -0.3, 0.16, C.terraDk);
+    for (const [a, b] of [[gc[i], s - 1.99], [s + 1.99, gc[i + 1]]]) { G.moulding(a, b, [[35.74, 0], [35.78, 0.1], [35.98, 0.16], [36.08, 0.18], [36.12, 0]], C.terra); studs(kit, G, a, b, 35.9, 0.08, 0.23, 0.13, C.terraDk, 0.07); }
+    label(kit, G, s, 36.2, 1.6, 0.34, { out: 0.03, m: C.smooth }); label(kit, G, s, 36.2, 1.94, 0.18, { out: 0.12, pearls: 30, legs: 0.1 });
+    for (const k of [-1, 1]) { if (kit.light) shaft(kit, G, s + k * 1.8, 34.55, 35.8, 0.15, -0.14); else G.column(s + k * 1.8, 34.55, 35.8, 0.15, C.terra, { z: -0.14, segs: 8 }); G.box(s + k * 1.8 - 0.19, s + k * 1.8 + 0.19, 35.76, 36.13, -0.3, 0.14, C.terraDk);
       kit.fine(() => { for (const [x, yy] of [[0, 0], [0.16, 0.16], [-0.16, 0.16], [0.16, -0.16], [-0.16, -0.16]]) studs(kit, G, s + k * 2.45 + x - 0.07, s + k * 2.45 + x + 0.07, 35.2 + yy, 0.09, 0.2, 0.004, C.terra, 0.05); }); }
     // dial
-    const back = -0.64, z = -0.5, disc = (r, n = 32) => arc(s, y, r, 0, 360, n).slice(0, -1), fine = kit.light ? 16 : 36;
-    G.face(outline({ ...faces[i], steps: 16 }), back, C.deep);
+    const z = -0.36, R = 1.38, disc = (r, n = 32) => arc(s, y, r, 0, 360, n).slice(0, -1), fine = kit.light ? 16 : 36;
     studs(kit, G, s - 1.5, s + 1.5, 34.72, 0.16, 0.37, back, C.terraDk, 0.1);
-    const rim = disc(1.5, fine); G.face(rim, z, C.dial); rim.forEach((a, j) => { const b = rim[(j + 1) % rim.length]; G.poly([[...a, back], [...b, back], [...b, z], [...a, z]], C.ink); });
+    const rim = disc(R, fine); G.face(rim, z, C.dial); rim.forEach((a, j) => { const b = rim[(j + 1) % rim.length]; G.poly([[...a, back], [...b, back], [...b, z], [...a, z]], C.ink); });
     const ringOf = (r0, r1) => { const a = disc(r0, fine), b = disc(r1, fine); a.forEach((p, j) => { const k = (j + 1) % a.length; G.poly([[...p, z + 0.012], [...b[j], z + 0.012], [...b[k], z + 0.012], [...a[k], z + 0.012]], C.ink); }); };
-    ringOf(0.9, 0.92); ringOf(1.47, 1.5);
-    const stroke = (deg, r0, r1, w, off = 0, h = 0.014) => { const a = (90 - deg) * Math.PI / 180, x = Math.cos(a), yy = Math.sin(a), p = (r, t) => [s + r * x - t * yy, y + r * yy + t * x, z + h]; G.poly([p(r0, off - w / 2), p(r1, off - w / 2), p(r1, off + w / 2), p(r0, off + w / 2)], C.ink); };
-    for (let k = 0; k < 12; k++) for (const o of k % 3 ? [-0.05, 0.05] : [-0.085, 0, 0.085]) stroke(k * 30, 1.0, 1.36, 0.032, o);
-    stroke(305, -0.2, 0.74, 0.09, 0, 0.05); stroke(60, -0.3, 1.2, 0.05, 0, 0.065);
+    ringOf(0.79, 0.81); ringOf(R - 0.03, R);
+    const stroke = (deg, r0, r1, w, off = 0, h = 0.014, m = C.ink) => { const a = (90 - deg) * Math.PI / 180, x = Math.cos(a), yy = Math.sin(a), p = (r, t) => [s + r * x - t * yy, y + r * yy + t * x, z + h]; G.poly([p(r0, off - w / 2), p(r1, off - w / 2), p(r1, off + w / 2), p(r0, off + w / 2)], m); };
+    for (let k = 0; k < 12; k++) for (const o of k % 3 ? [-0.045, 0.045] : [-0.075, 0, 0.075]) stroke(k * 30, 0.9, 1.26, 0.026, o, 0.014, C.numeral);
+    stroke(305, -0.18, 0.66, 0.08, 0, 0.05); stroke(60, -0.27, 1.07, 0.045, 0, 0.065);
     // chequer of sunk squares filling the spandrels and the frieze
     kit.fine(() => { for (let r = 0; r < (i % 2 ? 7 : 6); r++) for (let c = -9; c < 9; c++) { const x = (c + 0.5) * 0.385, yy = 36.38 + r * 0.33; if (Math.hypot(x, yy - 36.2) > 2.28 && Math.abs(x) < 3.5) sunk(kit, G, s + x - 0.1, s + x + 0.1, yy, 0.25, 0.2, 0.012); } });
   }
@@ -564,15 +568,15 @@ function tower(kit) {
     for (let i = 0; i < 4; i++) kit.bar(p(q[i][0], q[i][1]), p(q[i + 1][0], q[i + 1][1] + 0.02), q[i][2], C.terra, 6);
     const [e, n] = p(0, 0.55); kit.lathe(e, n, [[0, 33.86], [0.13, 33.9], [0.15, 34.04], [0.1, 34.16], [0, 34.18]], C.terra, 7);
   }
-  towerRoof(kit, uc, vc, side / 2 + 0.45);
+  towerRoof(kit, uc, vc, side / 2 + OUT);
 }
 
 function towerRoof(kit, uc, vc, half) {
   const y0 = 38.24, yh = 47.34, y1 = 51.2, a = 4.12, b = 3.96, k = 0.3044, hw = (y) => a - (y - y0) * k, h = hw(yh), r = 0.3, l = 1.9;
   kit.at(uc, vc, 0, () => {
     for (const t of [0, 180]) kit.at(0, 0, t, () => {
-      slates(kit, [[a, -b, y0], [a, b, y0], [h, b, yh], [hw(y1) * 0 + r, l, y1], [r, -l, y1], [h, -b, yh]], { first: 200 });
-      slates(kit, [[h, b, yh], [-h, b, yh], [-r, l, y1], [r, l, y1]], { first: 200 });
+      slates(kit, [[a, -b, y0], [a, b, y0], [h, b, yh], [hw(y1) * 0 + r, l, y1], [r, -l, y1], [h, -b, yh]]);
+      slates(kit, [[h, b, yh], [-h, b, yh], [-r, l, y1], [r, l, y1]]);
       // gable end, standing on the clock stage's wall; faces north (then south)
       const n = half, W = kit.wall([[half, n], [-half, n]]), c = half, top = 47.4, wide = (y) => Math.min(half, hw(y) - 0.12);
       const yk = y0 + (a - 0.12 - half) / k;
@@ -594,13 +598,14 @@ function towerRoof(kit, uc, vc, half) {
       for (const j of [-1, 1]) {
         kit.bar([j * (a - 0.03), b - 0.03, y0], [j * (h - 0.03), b - 0.03, yh], 0.05, C.slateLt, 4);
         kit.lathe(j * a, b - 0.05, [[0, y0 - 0.2], [0.1, y0 - 0.1], [0.12, y0 + 0.02], [0, y0 + 0.14]], C.terra, 6); kit.lathe(j * h, b, [[0, yh - 0.25], [0.15, yh - 0.1], [0.16, yh + 0.12], [0, yh + 0.3]], C.terra, 6);
-        kit.fine(() => { for (const y of [39.1, 41.4, 43.7, 46]) kit.lathe(j * (hw(y) - 0.2), b - 0.3, [[0.05, y - 0.25], [0.2, y - 0.05], [0.16, y + 0.1], [0.04, y + 0.2]], C.terra, 6); });
+        kit.fine(() => { for (const y of [39.1, 41.4, 43.7, 46]) kit.lathe(j * (hw(y) - 0.2), half + 0.13, [[0.05, y - 0.25], [0.2, y - 0.05], [0.16, y + 0.1], [0.04, y + 0.2]], C.terra, 6); });
         crest(kit, [j * h, b, yh], [j * r, l, y1], { pitch: 0.42, r: 0.08 });
       }
+      kit.flat([[half - 0.06, -b], [a, -b], [a, b], [half - 0.06, b]], y0 - 0.03, C.deep, { down: true }); // boarded eaves
       kit.bar([a, -b, y0 - 0.02], [a, b, y0 - 0.02], 0.08, C.gutter, 4);
       kit.fine(() => { for (let v = -b + 0.5; v < b; v += 1.0) kit.box(a + 0.05, v, 0.1, 0.06, y0 - 0.06, y0 + 0.16, C.gutter); });
       // ventilators in the slate: two, one and two, one, as the negative shows them
-      for (const [v, y] of [[0.35 + 1.48, 40.3], [-3.45 + 1.48, 40.3], [-1.7 + 1.48, 43.05], [0.05 + 1.48, 45.75], [-3.75 + 1.48, 45.75], [-1.9 + 1.48, 48.3]].slice()) ventilator(kit, hw(y), v, 90, y, 1 / k, 1.5, 0.62);
+      for (const [v, y] of [[1.88, 39.9], [-1.89, 39.95], [-0.05, 42.53], [1.78, 45.25], [-1.94, 45.25], [-0.07, 47.75]]) ventilator(kit, hw(y), v, 90, y, 1 / k, 1.2, { tall: 0.66, lap: 0.2, out: 0.15 });
     });
     // pierced cresting along the ridge
     kit.box(0, 0, 0.72, 2 * l, y1 - 0.1, y1 + 0.12, C.terra);
@@ -625,7 +630,7 @@ function canopy(kit) {
   const e = 32.41, w = 17.35, out = 8.45, hi = 5.9, lo = 3.79, y = (v) => hi - (hi - lo) * v / out, posts = [31.55, 27.2, 23.1, 18.85], pv = 7.35, rise = 3.5;
   // corrugated roof: one sheet, its laps drawn
   kit.quad([e, 0.05, hi], [e, out, lo], [w, out, lo], [w, 0.05, hi], C.tin);
-  kit.fine(() => { for (let i = 1; i < 30; i++) { const u = e + (w - e) * i / 30; kit.bar([u, 0.1, y(0.1) + 0.005], [u, out, lo + 0.005], 0.022, C.tin, 3); } });
+  kit.fine(() => { for (let i = 1; i < 30; i++) { const u = e + (w - e) * i / 30; kit.bar([u, 0.1, y(0.1) + 0.045], [u, out, lo + 0.045], 0.022, C.tin, 3); } });
   kit.bar([e, out + 0.04, lo - 0.03], [w, out + 0.04, lo - 0.03], 0.075, C.tin, 6);
   for (const u of [e, w]) kit.bar([u, 0.05, hi - 0.05], [u, out, lo - 0.05], 0.06, C.gutter);
   // girders: chords with a lattice web; one each way from the posts
@@ -634,12 +639,12 @@ function canopy(kit) {
     kit.bar(at(0, y0), at(1, y0), 0.05, C.iron); kit.bar(at(0, y1), at(1, y1), 0.05, C.iron);
     kit.fine(() => { for (let i = 0, n = Math.round(l / 0.34); i < n; i++) { kit.bar(at(i / n, y0), at((i + 1) / n, y1), 0.018, C.iron, 3); kit.bar(at(i / n, y1), at((i + 1) / n, y0), 0.018, C.iron, 3); } });
   };
-  // a spiral of flat bar, in the plane that P spans
-  const curl = (P, cx, ch, r0, turns = 3.3) => kit.fine(() => { let a = null; const n = r0 > 0.16 ? 18 : 10; for (let k = 0; k <= n; k++) { const t = k / n * Math.PI * turns, r = r0 * (1 - k / n * 0.78), c = Math.cos(t), d = Math.sin(t), q = [P(cx + r * c, ch + r * d), P(cx + (r - 0.038) * c, ch + (r - 0.038) * d)]; if (a) kit.quad(a[0], q[0], q[1], a[1], C.iron); a = q; } });
+  // a spiral of flat bar, in the plane that P spans: one whole ring, then it winds in
+  const curl = (P, cx, ch, r0, turns = 3.3) => kit.fine(() => { let a = null; const n = r0 > 0.16 ? 20 : 10, w = Math.max(0, 1 - 2 / turns); for (let k = 0; k <= n; k++) { const t = k / n * Math.PI * turns, r = r0 * (1 - Math.max(0, (k / n - 1 + w) / w) * 0.7), c = Math.cos(t), d = Math.sin(t), q = [P(cx + r * c, ch + r * d), P(cx + (r - 0.038) * c, ch + (r - 0.038) * d)]; if (a) kit.quad(a[0], q[0], q[1], a[1], C.iron); a = q; } });
   girder([e - 0.65, pv], [w, pv]);
   posts.forEach((u, i) => {
     kit.lathe(u, pv, [[0.2, 0], [0.2, 0.14], [0.13, 0.3], [0.12, 1.3], [0.16, 1.38], [0.17, 1.62], [0.1, 1.72], [0.085, 2.9], [0.13, 3.0], [0.13, 3.12], [0.08, 3.2], [0.08, 3.5]], C.iron, kit.light ? 6 : 8);
-    if (i === 0 || i === 3) girder([u, pv], [u - (i ? 0 : 0.3), 0.06]); else kit.bar([u, pv, 3.8], [u, 0.1, 3.8], 0.06, C.iron);
+    if (i === 0 || i === 3) girder([u, pv], [u - (i ? 0 : 0.3), 0]); else { kit.bar([u, pv, 3.8], [u, -0.02, 3.8], 0.06, C.iron); kit.box(u, 0.1, 0.34, 0.2, 3.6, 4.0, C.iron); }
     // quarter-round brackets filled with scrollwork
     const scroll = (du, dv) => {
       const P = (x, h) => [u + du * x, pv + dv * x, h], n = kit.light ? 3 : 7, R = 1.15;
@@ -649,7 +654,17 @@ function canopy(kit) {
     if (i > 0) scroll(1, 0); if (i < 3) scroll(-1, 0); scroll(0, -1); if (i === 0) scroll(1, 0);
   });
   // scrolled spandrel closing each end over the girder
-  for (const u of [posts[0], posts[3]]) for (let v = 0.35; v < 6.9;) { const h = y(v + 0.3) - 0.1 - 3.88, r = Math.min(0.46, h / 2); if (r < 0.07) break; const P = (x, z) => [u - (u > 30 ? 0.3 * (1 - x / pv) : 0), x, z]; curl(P, v + r, 3.88 + r, r, 4.2); if (h > 2 * r + 0.25) curl(P, v + r, 3.88 + 2 * r + (h - 2 * r) / 2, (h - 2 * r) / 2); v += 2 * r + 0.03; }
+  for (const u of [posts[0], posts[3]]) {
+    const P = (x, z) => [u - (u > 30 ? 0.3 * (1 - x / pv) : 0), x, z], foot = 3.89, roof = (v) => y(v) - 0.12;
+    kit.bar(P(0, roof(0) + 0.05), P(pv, roof(pv) + 0.05), 0.05, C.iron); kit.bar(P(pv, 3.86), P(pv, roof(pv) + 0.05), 0.05, C.iron);
+    // each scroll stands on the girder; what it leaves under the rafter a smaller one fills
+    for (let v = 0.05; v < 6.9;) {
+      let r = 0.46; while (r > 0.06 && foot + 2 * r > roof(v + r * 1.3)) r -= 0.01; if (r <= 0.07) break;
+      curl(P, v + r, foot + r, r, 4.2); const rest = roof(v + r) - foot - 2 * r;
+      if (rest > 0.16) curl(P, v + r, foot + 2 * r + rest / 2, rest / 2); else if (rest > 0.02) kit.fine(() => kit.bar(P(v + r, foot + 2 * r - 0.02), P(v + r, roof(v + r) + 0.03), 0.025, C.iron));
+      v += 2 * r;
+    }
+  }
   // the lamp that hung at the corner, on its curved bracket, and the spout from the gutter
   let last = [32.3, 0, 4.88]; for (const q of [[32.2, 0.55, 4.86], [32.05, 0.95, 4.65], [31.8, 1.3, 4.2], [31.55, 1.6, 3.95]]) { kit.bar(last, q, 0.025, C.iron, 4); last = q; }
   kit.bar([32.12, 0.8, 4.76], [32.12, 0.8, 4.45], 0.02, C.iron, 4); kit.lathe(32.12, 0.8, [[0, 4.02], [0.13, 4.1], [0.16, 4.24], [0.1, 4.36], [0.17, 4.38], [0.04, 4.5]], C.dial, 8);
@@ -671,42 +686,66 @@ function eastWing(kit) {
   str2(kit, W, at[2], W.length); rangeCornice(kit, W, 0, W.length);
   W.box(P(-38.4) - 0.6, P(-38.4) + 0.6, 0, 0.15, -0.3, 0.35, C.graniteLt);
   downpipe(kit, W, at[4] + 0.16, 0, 10.3);
-  const y = Y.midEave - 0.02, top = 20, o = 0.5, ap = [24.45, -37.4, top], nn = [24.45, -15, top], E = inn + o, Ew = w - o, X = out + o, Sv = s - o, J = jog + o;
-  const opt = { first: 1.9, step: 3.5, tall: 1.05, from: y };
-  slates(kit, [[E, J, y], [E, -15, y], nn, ap], opt); slates(kit, [[X, Sv, y], [X, J, y], ap], opt); slates(kit, [[X, J, y], [E, J, y], ap], opt);
-  slates(kit, [[Ew, Sv, y], [X, Sv, y], ap], opt); slates(kit, [[Ew, -15, y], [Ew, Sv, y], ap, nn], opt);
+  const y = Y.midEave - 0.02, top = 20, o = -0.08, ap = [24.45, -37.4, top], nn = [24.45, -15, top], E = inn + o, Ew = w - o, X = out + o, Sv = s - o, J = jog + o;
+  slates(kit, [[E, J, y], [E, -15, y], nn, ap]); slates(kit, [[X, Sv, y], [X, J, y], ap]); slates(kit, [[X, J, y], [E, J, y], ap]);
+  slates(kit, [[Ew, Sv, y], [X, Sv, y], ap]); slates(kit, [[Ew, -15, y], [Ew, Sv, y], ap, nn]);
   for (const q of [[X, Sv, y], [X, J, y], [Ew, Sv, y]]) crest(kit, q, ap, { pitch: 0.5 });
   ridgeTiles(kit, ap, [24.45, -17, top]); finial(kit, ap[0], ap[1], top + 0.1);
   dormer(kit, inn + 0.22, -28.1, 90, 10.95, 3.15);
-  kit.box(29.9, s + 0.75, 1.35, 1.1, 10.5, 15.6, C.brick); kit.box(29.9, s + 0.75, 1.55, 1.3, 15.6, 16.1, C.terra, { top: K.dark });
-  kit.fine(() => { for (const k of [-0.35, 0, 0.35]) kit.box(29.9 + 0.69, s + 0.75 + k, 0.06, 0.14, 12.5, 15.4, C.band); });
+  { const k = (top - y) / (X - ap[0]), u = 30.76; ventilator(kit, u, -39.0, 90, y + k * (X - u), k, 1.45, { tall: 0.42, lap: 0.14, out: 0.26 }); }
+  // a slim panelled chimney with a stepped, flaring cap
+  const { u: cu, v: cv, w: cw, top: ct } = STACK, ring = (r) => box(cu - r, cv - r, cu + r, cv + r), lump = (r, y0, y1, m = C.brick) => kit.prism(ring(r), y0, y1, m);
+  lump(cw / 2, 10.3, ct - 1.0); lump(cw / 2 + 0.05, ct - 1.0, ct - 0.9, C.terra); lump(cw / 2, ct - 0.9, ct - 0.66);
+  for (const [a, b, h0, h1] of [[0, 0.05, 0.66, 0.5], [0.05, 0.13, 0.5, 0.28]]) { const p = ring(cw / 2 + a), q = ring(cw / 2 + b); p.forEach((c, i) => { const j = (i + 1) % 4; kit.quad([...c, ct - h0], [...p[j], ct - h0], [...q[j], ct - h1], [...q[i], ct - h1], C.terra); }); }
+  lump(cw / 2 + 0.17, ct - 0.28, ct - 0.12, C.terra); kit.prism(ring(cw / 2 + 0.1), ct - 0.12, ct, C.terra, { top: K.dark });
+  kit.fine(() => { for (const k of [-0.18, 0.18]) { kit.box(cu + k, cv + cw / 2 + 0.02, 0.1, 0.05, 11.2, ct - 1.1, C.band); kit.box(cu + cw / 2 + 0.02, cv + k, 0.05, 0.1, 11.2, ct - 1.1, C.band); } });
 }
 
-/** Two-storey brick baggage building along Plymouth Place (Sanborn 1906; 445 ft front in 1893). */
+/**
+ * Two-storey brick baggage building along Plymouth Place (Sanborn 1906; 445 ft front in 1893). Its
+ * upper windows, cornice and awning are measured on the Detroit negative: four wide windows, then
+ * nineteen narrow ones as unevenly spaced as they stand there, and a lower piece at the far end.
+ */
 function baggage(kit) {
-  const { w, e, s } = BAG, n = WING.s, W = kit.wall([[w, n], [w, s], [e, s], [e, n]]), at = W.at, P = (v) => at[2] + v - s, ops = [], under = [];
-  const win = (v, ww) => ops.push({ plain: true, s: P(v), w: ww, y: 6.45, h: 2.0, reveal: 0.2, jamb: C.jamb, sash, sill: { m: C.graniteLt, h: 0.12 } });
-  for (const v of [-43.4, -46.9, -50.4, -53.9]) win(v, 1.25);
-  for (let v = -57.2; v > s + 1.5; v -= 2.55) win(v, 0.85);
-  for (let v = -44.2; v > s + 3; v -= 7.6) under.push({ s: P(v), w: 3.0, y: 0.05, h: 3.3, head: 'seg', reveal: 0.35, jamb: C.common, sash: { type: 'door', frame: C.door, lights: [1, 1], solid: 0.72 } }, { s: P(v - 3.8), w: 1.1, y: 1.3, h: 2.0, head: 'seg', reveal: 0.25, sash, sill: { m: C.graniteLt } });
-  const back = []; for (let v = -45; !kit.light && v > s + 3; v -= 7.6) back.push({ plain: true, s: n - v, w: 2.6, y: 0.9, h: 2.6, head: 'seg', reveal: 0.3, sash: { type: 'door', frame: C.door, lights: [1, 1], solid: 0.8 } }, { plain: true, s: n - v + 3.8, w: 1.0, y: 1.9, h: 1.7, head: 'seg', reveal: 0.25, sash }, { plain: true, s: n - v, w: 1.0, y: 7.4, h: 1.5, reveal: 0.2, sash }, { plain: true, s: n - v + 3.8, w: 1.0, y: 7.4, h: 1.5, reveal: 0.2, sash });
-  const end = []; for (let u = 21; u < 30; u += 2.9) end.push({ s: at[1] + u - w, w: 1.1, y: 6.45, h: 2.0, reveal: 0.2, sash, sill: {} }, { s: at[1] + u - w, w: 1.1, y: 1.3, h: 2.1, head: 'seg', reveal: 0.2, sash, sill: {} });
-  skin(kit, W, { y1: 10.2 }, C.common, [...back, ...end, ...ops, ...under]);
-  W.moulding(0, W.length, [[9.1, 0], [9.2, 0.1], [9.36, 0.1], [9.42, 0.2], [9.55, 0.22], [9.6, 0]], C.band);
-  W.moulding(0, W.length, [[10.02, 0], [10.04, 0.08], [10.2, 0.08], [10.2, -0.3], [9.9, -0.3]], C.graniteLt);
+  const { w, e, s, step: m, top, low } = BAG, n = WING.s, W = kit.wall([[w, n], [w, m], [e, m], [e, n]]), at = W.at, P = (v) => at[2] + v - m, ops = [], under = [], back = [];
+  const win = (v, ww) => ops.push({ plain: true, s: P(v), w: ww, y: 6.97, h: 1.86, reveal: 0.2, jamb: C.commonDk, sash, sill: { m: C.graniteLt, h: 0.16, out: ww > 1 ? 0.1 : 0.05, over: ww > 1 ? 0.1 : 0.04 } });
+  for (const v of [-49.98, -54.09, -58.17, -62.6]) win(v, 1.9);
+  for (const v of [-65.02, -68.96, -71.55, -76.08, -79.15, -82.66, -86.22, -89.69, -93.18, -96.54, -100.13, -103.64, -107.57, -110.7, -114.13, -116.75, -119.75, -123.15, -125.74]) win(v, 0.88);
+  for (let v = -44.2; v > m + 3; v -= 7.6) under.push({ s: P(v), w: 3.0, y: 0.05, h: 3.3, head: 'seg', reveal: 0.35, jamb: C.common, sash: { type: 'door', frame: C.door, lights: [1, 1], solid: 0.72 } }, { s: P(v - 3.8), w: 1.1, y: 1.3, h: 2.0, head: 'seg', reveal: 0.25, sash, sill: { m: C.graniteLt } });
+  for (let v = -45; !kit.light && v > m + 3; v -= 7.6) back.push({ plain: true, s: n - v, w: 2.6, y: 0.9, h: 2.6, head: 'seg', reveal: 0.3, sash: { type: 'door', frame: C.door, lights: [1, 1], solid: 0.8 } }, { plain: true, s: n - v + 3.8, w: 1.0, y: 1.9, h: 1.7, head: 'seg', reveal: 0.25, sash }, { plain: true, s: n - v, w: 1.0, y: 7.4, h: 1.5, reveal: 0.2, sash }, { plain: true, s: n - v + 3.8, w: 1.0, y: 7.4, h: 1.5, reveal: 0.2, sash });
+  const a1 = at[2] - 0.001;
+  skin(kit, W, { y0: 6.06, y1: top - 0.1 }, C.common, [...back.filter((q) => q.y > 6), ...ops]);
+  skin(kit, W, { s1: a1, y1: 6.06 }, C.common, back.filter((q) => q.y < 6)); skin(kit, W, { s0: a1, y1: 6.06 }, C.sooty, under); // blackened under the awning
+  W.box(at[2], W.length, 8.85, 8.92, 0, 0.03, C.commonDk); // string over the heads
+  for (const o of ops.filter((p) => p.w > 1)) W.box(o.s - 1.05, o.s + 1.05, 8.83, 9.0, 0, 0.1, C.common);
+  kit.fine(() => { for (let y = 9.42; y < 9.95; y += 0.16) W.box(at[2], W.length, y, y + 0.05, 0, 0.025, C.commonDk); });
+  W.moulding(0, W.length, [[9.98, 0], [10.04, 0.12], [10.1, 0.13], [10.16, 0.24], [10.26, 0.26], [10.34, 0]], C.common);
+  W.moulding(0, W.length, [[top - 0.14, 0], [top - 0.12, 0.07], [top, 0.07], [top, -0.3], [top - 0.4, -0.3]], C.graniteLt);
   W.box(at[2], W.length, 0, 0.6, 0, 0.06, C.graniteDk);
-  kit.flat([[w, n], [w, s], [e, s], [e, n]], 9.9, K.gravel);
-  // plain shed awning over the wagons
-  const y0 = 5.35, y1 = 4.3, o = e + 3.4; kit.quad([o, s + 1, y1], [o, n - 0.2, y1], [e, n - 0.2, y0], [e, s + 1, y0], C.tin);
-  kit.box(o, (s + n + 0.8) / 2, 0.12, n - s - 1.2, y1 - 0.16, y1, C.gutter);
-  for (let v = n - 1; v > s + 1; v -= 5.6) { kit.bar([e, v, 3.3], [o - 0.2, v, y1 - 0.06], 0.06, C.timber); kit.bar([e, v, y0 - 0.1], [o, v, y1 - 0.08], 0.07, C.timber); }
+  kit.flat([[w, n], [w, m], [e, m], [e, n]], top - 0.38, K.gravel);
+  { // the lower piece
+    const f = e - 0.3, L = kit.wall([[w, m], [w, s], [f, s], [f, m]]), a = L.at, lo = [{ s: a[2] + 2.4, w: 1.1, y: 1.3, h: 2.0, head: 'seg', reveal: 0.25, sash, sill: { m: C.graniteLt } }, { s: a[2] + 4.9, w: 1.1, y: 1.3, h: 2.0, head: 'seg', reveal: 0.25, sash, sill: { m: C.graniteLt } }];
+    for (let u = 2.3; u < 11; u += 2.9) lo.push({ s: a[1] + u, w: 1.1, y: 1.3, h: 2.1, head: 'seg', reveal: 0.2, sash, sill: {} });
+    skin(kit, L, { y1: low - 0.1 }, C.common, lo); L.moulding(0, L.length, [[low - 0.14, 0], [low - 0.12, 0.07], [low, 0.07], [low, -0.3], [low - 0.4, -0.3]], C.graniteLt); kit.flat([[w, m], [w, s], [f, s], [f, m]], low - 0.38, K.gravel);
+  }
+  // plain shed awning over the wagons: sheet iron above, dark boards under, its ends closed
+  const o = 34.5, y0 = 6.1, y1 = 4.85, k = (y0 - y1) / (o - e), v0 = n - 0.55, v1 = s + 1, eave = y1 - 0.13;
+  for (const [a, b, u] of [[v0, m, e], [m, v1, e - 0.3]]) {
+    const yw = y1 + k * (o - u); kit.quad([o, b, y1], [o, a, y1], [u, a, yw], [u, b, yw], C.tin); kit.quad([o, a, y1 - 0.07], [o, b, y1 - 0.07], [u, b, yw - 0.07], [u, a, yw - 0.07], C.soffit);
+  }
+  kit.box(o, (v0 + v1) / 2, 0.1, v0 - v1, eave, y1 + 0.02, C.tin);
+  for (const [v, j, u] of [[v0, 1, e], [v1, -1, e - 0.3]]) {
+    const q = [[o, v, eave], [u, v, eave], [u, v, y1 + k * (o - u) - 0.02], [o, v, y1 - 0.02]]; sheetOf(kit, j > 0 ? q : q.reverse(), C.soffit);
+    kit.bar([o, v + j * 0.03, y1 - 0.05], [u, v + j * 0.03, y1 + k * (o - u) - 0.05], 0.06, C.timber, 4); kit.bar([o, v + j * 0.03, eave], [u, v + j * 0.03, eave], 0.05, C.timber, 4);
+  }
+  for (let v = v0, i = 0; v > v1 - 0.1; v -= (v0 - v1) / (kit.light ? 3 : 6), i++) { const u = v < m ? e - 0.3 : e; kit.bar([o - 0.05, v, eave], [o - 0.05, v, eave - 0.2], 0.045, C.timber, 4); kit.bar([o - 0.05, v, eave - 0.17], [u, v, eave - 0.62], 0.05, C.timber, 4); }
 }
 
 /** One and a half storeys on Custom House Place: emigrants' waiting room and the mail (inferred). */
 function mailWing(kit) {
   const { e, s, eave, ridge } = MAIL, W = kit.wall([[W1, WB], [W1, s], [e, s], [e, WB]]), at = W.at, ops = [], yard = [], end = [];
   for (let v = -17.4, i = 0; v > s + 1.5; v -= 3.05, i++) ops.push(i === 6 ? { ...roundWin(WB - v, 1.5), y: 0.05, h: 4.4, sash: { type: 'door', frame: C.door, lights: [1, 1], transom: 0.7 } } : roundWin(WB - v, 1.1));
-  for (let v = -18; v > s + 1.5; v -= 4.3) yard.push({ s: at[2] + v - s, w: 1.4, y: 0.05, h: 3.6, head: 'seg', reveal: 0.3, sash: { type: 'door', frame: C.door, transom: 0.6, solid: 0.4 } });
+  for (let v = -18; v > s + 1.5; v -= 4.3) yard.push({ s: at[2] + v - s, w: 1.4, y: 0.05, h: 3.6, head: 'seg', reveal: 0.3, plain: true, sash: { type: 'door', frame: C.door, solid: 0.4 } });
   for (const u of [-30, -27.5, -25]) end.push(roundWin(at[1] + u - W1, 1.1));
   brickwork(kit, W, 0, W.length, 0, eave, [...ops, ...end, ...yard], { stripe: [4.9, eave - 0.5] });
   dressGround(kit, W, 0, at[2], [...ops, ...end], { doors: ops.filter((o) => o.y < 1).map((o) => [o.s - 0.75, o.s + 0.75]) });
