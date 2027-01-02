@@ -1,0 +1,51 @@
+{
+ "structure_id": "stock_yards_gate_1893",
+ "module": "stock-yards-gate",
+ "source_id": "chicago_of_today_1891_stock_yards_gate",
+ "photo": "gate_1891.jpg",
+ "image_px": [
+  1600,
+  1096
+ ],
+ "principal_px": [
+  800.0,
+  815.42
+ ],
+ "focal_px": 1646.22,
+ "eye": [
+  26.953,
+  2.856,
+  1.576
+ ],
+ "basis_right_up_forward": [
+  [
+   -0.27287,
+   0.961977,
+   -0.011955
+  ],
+  [
+   0.014953,
+   0.016666,
+   0.999749
+  ],
+  [
+   -0.961935,
+   -0.272623,
+   0.018932
+  ]
+ ],
+ "fit": {
+  "points": 24,
+  "mean_px": 3.4,
+  "worst_px": 8.7
+ },
+ "sun_uvy": [
+  0.62,
+  -0.42,
+  0.78
+ ],
+ "aim": [
+  0,
+  -4
+ ]
+}

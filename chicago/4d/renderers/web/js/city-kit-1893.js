@@ -412,12 +412,18 @@ export function cityKit({ detail = 'full', name = 'building' } = {}) {
       if (sides) for (const s of [s0, s1]) poly([[s, y - drop, z], [s, y - drop, z + reach], [s, y, z]], mat(stripes[0], F.cloth));
       kit.fine(() => { for (const s of [s0 + 0.05, s1 - 0.05]) kit.bar(W.point(s, y - drop, z), W.point(s, y - drop, z + reach), 0.014, M.iron); });
     };
-    /** Lettering. Give a ground colour `bg` for a board, or leave it out for cut or painted letters. */
-    W.sign = ({ text, s, y, w, h, z = 0.04, color = '#e9dfc4', bg = null, font = '700 Georgia, "Times New Roman", serif', border = null, thick = 0, spacing = 0, lines = null }) => {
+    /** Lettering. Give a ground colour `bg` for a board, or leave it out for cut or painted letters.
+     *  `tilt` turns it on the wall, degrees counter-clockwise (letters round an arch). */
+    W.sign = ({ text, s, y, w, h, tilt = 0, z = 0.04, color = '#e9dfc4', bg = null, font = '700 Georgia, "Times New Roman", serif', border = null, thick = 0, spacing = 0, lines = null }) => {
       if (thick && bg) W.box(s - w / 2, s + w / 2, y - h / 2, y + h / 2, z - thick, z - 0.004, mat(bg, F.signpaint));
       const uv = letter({ lines: lines ?? [text], w, h, color, bg, font, border, spacing });
       if (!uv) return;
       const [u0, v0, u1, v1] = uv, q = [[s - w / 2, y - h / 2, u0, v0], [s + w / 2, y - h / 2, u1, v0], [s + w / 2, y + h / 2, u1, v1], [s - w / 2, y + h / 2, u0, v1]];
+      if (tilt) {
+        const c = Math.cos(tilt * Math.PI / 180), n = Math.sin(tilt * Math.PI / 180);
+        for (const k of [0, 1, 2, 0, 2, 3]) { const ds = q[k][0] - s, dy = q[k][1] - y; push(signs, W.point(s + ds * c - dy * n, y + ds * n + dy * c, z), SIGN, [q[k][2], q[k][3]]); }
+        return q;
+      }
       // split where the wall turns, so a board on a round corner follows it
       const cuts = [s - w / 2, ...at.filter((v) => v > s - w / 2 + 1e-4 && v < s + w / 2 - 1e-4), s + w / 2];
       for (let i = 0; i < cuts.length - 1; i++) {

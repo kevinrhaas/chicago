@@ -1,0 +1,11 @@
+{
+  "structure_id": "stock_yards_gate_1893",
+  "view": "gate_1891",
+  "model": "renderers/web/js/city-1893/stock-yards-gate.js",
+  "model_sha256": "d0780eccab9c53de0e2d17e539ba80ac473a6eb4c67c7aa13c802f27468d590b",
+  "camera_sha256": "892ab83a7a5340821299bd2621cb7b20682f7f50a8b532967c815122d592071e",
+  "photo_sha256": "045dd2b424c4f8c07a8413138981964517a59168b58e6cf62929f104385d506f",
+  "side_by_side": "docs/RESEARCH/photo-match/stock_yards_gate_1893/gate_1891-side-by-side.jpg",
+  "verdict": "unreviewed",
+  "differences": []
+}

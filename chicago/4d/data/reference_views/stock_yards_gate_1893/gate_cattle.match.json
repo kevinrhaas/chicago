@@ -1,0 +1,11 @@
+{
+  "structure_id": "stock_yards_gate_1893",
+  "view": "gate_cattle",
+  "model": "renderers/web/js/city-1893/stock-yards-gate.js",
+  "model_sha256": "d0780eccab9c53de0e2d17e539ba80ac473a6eb4c67c7aa13c802f27468d590b",
+  "camera_sha256": "d320fab5f114633a6d7d68fad371c816de3099e42da1c56253a81efccf23fe91",
+  "photo_sha256": "c87546eb9ca04ad04bca95cf7ac6fe7d39bb40e9c4f642bbc40307a703abeb7c",
+  "side_by_side": "docs/RESEARCH/photo-match/stock_yards_gate_1893/gate_cattle-side-by-side.jpg",
+  "verdict": "unreviewed",
+  "differences": []
+}
