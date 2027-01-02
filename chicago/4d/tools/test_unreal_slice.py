@@ -1946,6 +1946,10 @@ class LeavesTest(unittest.TestCase):
         corners, levels = [5160, 800], [0, 70]
         self.assertTrue(all(len(pieces) == 1 for pieces, *_ in web_levels.changing(web_levels.tree(lamps, *box, corners[0]), corners[0])))
         self.assertGreater(70 * web_levels.scale(lamps, *box, corners, levels) + math.hypot(0.3, 1.7, 0.3), 69.9)
+        root = web_levels.tree(lamps, *box, corners[0])      # each lamp stands alone, but a level of it with 60 corners is left by a whole branch at once: under 8192 / 60 pieces the engine opens none
+        branch = web_levels.changing(root, 60)
+        self.assertTrue(1 < max(len(pieces) for pieces, *_ in branch) < 8192 // 60)
+        self.assertEqual(sorted(i for pieces, *_ in branch for i in pieces), list(range(141)))
         light = web_levels.changing(web_levels.tree(lamps, *box, 60), 60)      # the same places with a mesh of 60 corners: 8192 / 60 pieces may stand in a leaf, and a tree of few is cut in sixteen
         self.assertGreater(max(len(pieces) for pieces, *_ in light), 1)
         self.assertEqual(sorted(i for pieces, *_ in light for i in pieces), list(range(141)))
