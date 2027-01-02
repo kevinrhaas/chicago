@@ -11650,6 +11650,14 @@ step "The Potawatomi woman's blanket stays over her sleeve with her hands claspe
 step "Coat armpits no longer fold or shade as a nick (T-4727)" \
   node tools/test_human_h22_round14.mjs
 
+# People H22 round 15 (T-4728, T-4727): Mary Reynolds' apron strap narrowed over the top of her
+# shoulder so it and its frill stay in off the sleeve (how far out they reach, the frill's corner,
+# the strap above her shoulders' line from the front, the bodice through them), and John Glessner's
+# shoulder seams' open ends lying shaded as the cloth; his armhole pocket held where it is. Node
+# only, not a visual review. Added at the end to keep earlier steps in their --part k/N slots.
+step "Apron strap kept in over the shoulder, coat seam ends shaded as the cloth (T-4728, T-4727)" \
+  node tools/test_human_h22_round15.mjs
+
 check_summary
 exit $CHECK_FAILED
 
