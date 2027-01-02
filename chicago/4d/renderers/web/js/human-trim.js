@@ -1656,8 +1656,11 @@ function strapBib(bib, bodice, skirt, band, body, lod) {
  * round 11, the MacBook check found the frills still flaring out past Mary Reynolds's shoulders), its outer edge
  * standing a little off (`stand`), gathered in folds `fold` long and `depth` deep (by level: none at the
  * farthest) that deepen toward the hem, and narrowing at its two ends. Weights are the bodice's under each point. */
+/* (round 15, T-4728: the near level's frill lies `gap` 3 mm off the bodice, was 2.5: over a narrowed strap the bodice under
+ * the frill's outer edge swings up to it on the shoulder, and review run 53291590322 showed the points it reached as black dots
+ * on the frill; tools/test_human_h22_round15.mjs, 12 points within 0.2 mm before, none after.) */
 export const RUFFLE = Object.freeze({ piece: /apron_strap_frills(_lod\d+)?$/, strap: /apron_straps(_lod\d+)?$/, on: /bodice(_lod\d+)?$/,
-  width: 0.04, stand: 0.004, gap: [0.0025, 0.003, 0.006, 0.008], fold: 0.03, depth: [0.003, 0.0025, 0.0015, 0], tuck: 0.12, ends: 0.12, K: [200, 120, 40, 20], rows: [6, 4, 3, 2],
+  width: 0.04, stand: 0.004, gap: [0.003, 0.003, 0.006, 0.008], fold: 0.03, depth: [0.003, 0.0025, 0.0015, 0], tuck: 0.12, ends: 0.12, K: [200, 120, 40, 20], rows: [6, 4, 3, 2],
   span: [-135, 90], even: 0.025, shoulder: 0.3, ramp: 0.5, flat: [0.3, 0.8, 0.03] });
 /* People H22 round 13 (the round 12 review, mary-apron-bib-front and -three-quarter: the frill still
  * stands out past her shoulders and off the far one): over the top of the shoulder the strip narrows
@@ -1676,7 +1679,8 @@ export const RUFFLE = Object.freeze({ piece: /apron_strap_frills(_lod\d+)?$/, st
  * the arm instead; the bodice still swung out under the strap and the frill, and came through the
  * frill (346 points at the near level; the ragged edge in review run 53286679359). So the strap is
  * narrowed where it crosses the shoulder, in the bind pose: each point, by its share of the way across
- * the strap (measured from its inner edge in slices of `bin` round the shoulder), moves in along the
+ * the strap (its reach out past the inner edge, read along the edge every `step` radians round the
+ * shoulder and evened `even` times), moves in along the
  * bodice by `narrow` of that, fully where the cloth faces within `full` degrees of straight up and not
  * at all past `none`, at its own height over the bodice, and takes the bodice's weights where it now
  * lies. Its outer edge then lies where the bodice swings less, the frill is gathered along that edge
@@ -1688,31 +1692,47 @@ export const RUFFLE = Object.freeze({ piece: /apron_strap_frills(_lod\d+)?$/, st
  * and passes without it. Only the `levels` seen close are narrowed: at the light level (10 m) the
  * coarse frill, gathered along a narrowed strap, stood 37 mm past it (the bound is 24,
  * tools/test_human_h22_round11.mjs). */
-export const STRAP_NARROW = Object.freeze({ narrow: 0.55, full: 15, none: 40, bin: 2.5 * Math.PI / 180, over: /collar(_lod\d+)?$/, clear: [0.01, 0.03], clearAt: [0], levels: [0, 1] });
+export const STRAP_NARROW = Object.freeze({ narrow: 0.55, full: 15, none: 40, step: 0.02, even: 4, over: /collar(_lod\d+)?$/, clear: [0.01, 0.03], clearAt: [0], levels: [0, 1] });
+/** Each point's facing: the area-weighted normal of its own faces (unwelded, so a strip's two sides keep theirs). */
+function facing(geo) {
+  const p = geo.attributes.position, idx = geo.index.array, F = new Float64Array(p.count * 3);
+  for (let t = 0; t < idx.length; t += 3) {
+    const a = idx[t], b = idx[t + 1], c = idx[t + 2], ax = p.getX(a), ay = p.getY(a), az = p.getZ(a);
+    const e1 = [p.getX(b) - ax, p.getY(b) - ay, p.getZ(b) - az], e2 = [p.getX(c) - ax, p.getY(c) - ay, p.getZ(c) - az];
+    const n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+    for (const v of [a, b, c]) for (let d = 0; d < 3; d++) F[v * 3 + d] += n[d];
+  }
+  return F;
+}
 function narrowStrap(strap, under, yc, over = []) {
-  const C = STRAP_NARROW, W = weldMeshes([strap]), G = W.G, P0 = Float64Array.from(W.P), S = surfaceOf(under);
+  const C = STRAP_NARROW, W = weldMeshes([strap]), G = W.G, P0 = Float64Array.from(W.P), S = surfaceOf(under), loops = loopsOf(W);
   // a collar over the strap: the strap is left as it was within `clear` of it
   const O = over.map((m) => bindPositions(m)), free = (p) => { let best = Infinity; for (const Q of O) for (let j = 0; j < Q.length; j += 3) { const d = (Q[j] - p[0]) ** 2 + (Q[j + 1] - p[1]) ** 2 + (Q[j + 2] - p[2]) ** 2; if (d < best) best = d; } return smooth01((Math.sqrt(best) - C.clear[0]) / (C.clear[1] - C.clear[0])); };
   const geo = strap.geometry, si = geo.attributes.skinIndex, sw = geo.attributes.skinWeight, nrm = geo.attributes.normal, bytes = sw.normalized && sw.array.constructor === Uint8Array, c0 = Math.cos(C.none * Math.PI / 180), c1 = Math.cos(C.full * Math.PI / 180);
-  const toW = new THREE.Matrix3().getNormalMatrix(strap.bindMatrix), toBind = new THREE.Matrix3().getNormalMatrix(strap.bindMatrix.clone().invert()), turn = new THREE.Quaternion(), v = new THREE.Vector3();
-  const out = [];
+  const out = [], moved = new Set();
   for (const side of [1, -1]) {
     const mine = []; for (let g = 0; g < G; g++) if (side * P0[g * 3] > 0) mine.push(g);
     if (mine.length < 8) continue;
-    const ang = new Map(); let b0 = Infinity, b1 = -Infinity;
-    for (const g of mine) { const a = Math.atan2(P0[g * 3 + 2], P0[g * 3 + 1] - yc); ang.set(g, a); b0 = Math.min(b0, Math.floor(a / C.bin)); b1 = Math.max(b1, Math.floor(a / C.bin)); }
-    const nb = b1 - b0 + 1, lo = new Float64Array(nb).fill(Infinity), hi = new Float64Array(nb).fill(-Infinity);
-    for (const g of mine) { const b = Math.floor(ang.get(g) / C.bin) - b0, x = side * P0[g * 3]; lo[b] = Math.min(lo[b], x); hi[b] = Math.max(hi[b], x); }
-    // bins with no band across them (a lone point, or none) take their neighbours' edges
-    const ok = [...lo.keys()].filter((b) => hi[b] - lo[b] > 0.004); if (ok.length < 4) continue;
-    const fill = (A) => { const B = Float64Array.from(A); for (let b = 0; b < nb; b++) if (!ok.includes(b)) { let p = -1, q = -1; for (const k of ok) { if (k < b) p = k; else if (q < 0) q = k; } B[b] = p < 0 ? A[q] : q < 0 ? A[p] : A[p] + (A[q] - A[p]) * (b - p) / (q - p); } return B; };
-    const L = fill(lo), H = fill(hi);
-    const at = (A, a) => { const f = a / C.bin - b0 - 0.5, b = Math.max(0, Math.min(nb - 1, Math.floor(f))), c = Math.min(nb - 1, b + 1), t = Math.max(0, Math.min(1, f - b)); return A[b] + (A[c] - A[b]) * t; };
+    // its inner edge round the shoulder: the boundary's least reach out at each `step` of angle, read along its segments (not
+    // point by point, which steps where the edge has a long segment), then evened (a ragged line here is a ragged outer edge)
+    const ang = new Map(); for (const g of mine) ang.set(g, Math.atan2(P0[g * 3 + 2], P0[g * 3 + 1] - yc));
+    const inner = new Map();
+    for (const l of loops) for (const g of l) for (const h of W.edgeNb[g]) {
+      if (h < g || side * P0[g * 3] <= 0 || side * P0[h * 3] <= 0) continue;
+      const lo = ang.get(g), hi = ang.get(h); if (Math.abs(lo - hi) > Math.PI || lo === hi) continue;
+      for (let k = Math.ceil(Math.min(lo, hi) / C.step); k * C.step <= Math.max(lo, hi); k++) {
+        const f = (k * C.step - lo) / (hi - lo), x = side * (P0[g * 3] + f * (P0[h * 3] - P0[g * 3]));
+        if (!inner.has(k) || x < inner.get(k)) inner.set(k, x);
+      }
+    }
+    const ks = [...inner.keys()].sort((x, y) => x - y); if (ks.length < 6) continue;
+    let L = ks.map((k) => inner.get(k));
+    for (let it = 0; it < C.even; it++) L = L.map((x, i) => i && i + 1 < L.length ? 0.25 * L[i - 1] + 0.5 * x + 0.25 * L[i + 1] : x);
+    const at = (a) => { const f = a / C.step - ks[0], i = Math.max(0, Math.min(L.length - 2, Math.floor(f))), t = Math.max(0, Math.min(1, f - i)); return L[i] + (L[i + 1] - L[i]) * t; };
     let n = 0, most = 0;
     for (const g of mine) {
       const a = ang.get(g), up = smooth01((Math.cos(a) - c0) / (c1 - c0)); if (!(up > 0)) continue;
-      const l = at(L, a), h = at(H, a); if (!(h - l > 0.004)) continue;
-      const x = side * P0[g * 3], f = Math.max(0, Math.min(1, (x - l) / (h - l))), dx = f * (h - l) * C.narrow * up * (O.length ? free([P0[g * 3], P0[g * 3 + 1], P0[g * 3 + 2]]) : 1); if (!(dx > 1e-5)) continue;
+      const dx = Math.max(0, side * P0[g * 3] - at(a)) * C.narrow * up * (O.length ? free([P0[g * 3], P0[g * 3 + 1], P0[g * 3 + 2]]) : 1); if (!(dx > 1e-5)) continue;
       const p = [P0[g * 3], P0[g * 3 + 1], P0[g * 3 + 2]], q = [p[0] - side * dx, p[1], p[2]];
       // its height over the bodice kept (along the bodice's normal under where it was, laid again where it goes), and the
       // bodice's weights where it now lies
@@ -1726,20 +1746,20 @@ function narrowStrap(strap, under, yc, over = []) {
         const I = [], Wt = []; S.skinAt(foot, I, Wt); const t = Wt.reduce((x, y) => x + y, 0) || 1;
         let w = Wt.map((x) => x / t);
         if (bytes) { const ints = w.map((x) => Math.floor(x * 255)); let rest = 255 - ints.reduce((a, b) => a + b, 0); for (let j = 0; rest > 0; j = (j + 1) % 4, rest--) ints[j]++; w = ints.map((x) => x / 255); }
-        // the normal turned as the bodice's turns from where the point was to where it lies
-        turn.setFromUnitVectors(new THREE.Vector3(...a0.n).normalize(), new THREE.Vector3(...a1.n).normalize());
-        for (const [, i] of W.members[g]) {
-          for (let k = 0; k < 4; k++) { si.setComponent(i, k, I[k] ?? 0); sw.setComponent(i, k, w[k] ?? 0); }
-          if (nrm) { v.fromBufferAttribute(nrm, i).applyMatrix3(toW).applyQuaternion(turn).applyMatrix3(toBind).normalize(); nrm.setXYZ(i, v.x, v.y, v.z); }
-        }
+        for (const [, i] of W.members[g]) { for (let k = 0; k < 4; k++) { si.setComponent(i, k, I[k] ?? 0); sw.setComponent(i, k, w[k] ?? 0); } moved.add(i); }
       }
       n++; most = Math.max(most, dx);
     }
     if (n) out.push({ side: side > 0 ? 'left' : 'right', points: n, in: +most.toFixed(4) });
   }
   if (!out.length) return null;
+  const F0 = facing(geo);
   writeBack(W, null);
-  si.needsUpdate = true; sw.needsUpdate = true; if (nrm) nrm.needsUpdate = true;
+  // each moved point's normal turned as its own faces turned (the strap's two sides keep their own)
+  if (nrm) { const F1 = facing(geo), a = new THREE.Vector3(), b = new THREE.Vector3(), turn = new THREE.Quaternion(), v = new THREE.Vector3();
+    for (const i of moved) { a.fromArray(F0, i * 3); b.fromArray(F1, i * 3); if (!(a.lengthSq() > 0 && b.lengthSq() > 0)) continue; turn.setFromUnitVectors(a.normalize(), b.normalize()); v.fromBufferAttribute(nrm, i).applyQuaternion(turn).normalize(); nrm.setXYZ(i, v.x, v.y, v.z); }
+    nrm.needsUpdate = true; }
+  si.needsUpdate = true; sw.needsUpdate = true;
   return out;
 }
 /** Even a gathered strip's skin weights along it (points base.., K + 1 columns of `cols` rows,

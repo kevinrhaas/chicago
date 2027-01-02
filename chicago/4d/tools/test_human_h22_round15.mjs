@@ -222,10 +222,13 @@ const T = await js('human-trim.js');
 // ---- limits (round 15 as measured: see the PR) ------------------------------------------------
 // Mary at rest, LOD0 and LOD1 (mm from her middle; px of the 960 by 600 front frame). Before (dev 1962d787d1, --js): strap out
 // 157.1 and 156.9, frill out 166.3 and 167.3, the frill's corner 44 and 47.5 mm past its line down her chest, 668 and 563 px
-// above her shoulders' line (her shoulder joint is 159 mm out). After: 122.1 and 120.3, 140.4 and 140.3, 18 and 20.1, 225 and
-// 156. The bodice through the frill over the shoulder (points within 1 cm, the deepest): before 6 points 0.2 mm and none;
-// after 12 points 0.2 mm and none (round 14's weight hold, 346 points 7.4 mm, was taken back for this).
-const MARY = Object.freeze({ strapOut: [125, 123], frillOut: [143, 143], corner: [20.5, 22.5], pastPx: [250, 180], through: { points: [20, 5], mm: 1 } });
+// above her shoulders' line (her shoulder joint is 159 mm out). After: 121.6 and 120.2, 140.2 and 140.7, 17.6 and 20.4, 228
+// and 156. The bodice through the frill over the shoulder (points within 1 cm, the deepest): before 6 points 0.2 mm and none;
+// after none and 1 (round 14's weight hold, 346 points 7.4 mm, was taken back for this; review run 53291590322 showed the 12
+// left at 2.5 mm off the bodice as black dots on the frill, so the near level's frill now lies 3 mm off). Printed, not gated:
+// the strap's points over the shoulder shaded more than 30 degrees off their faces (dev 97 and 100, after 162 and 122) and the
+// frill root's distance off the strap.
+const MARY = Object.freeze({ strapOut: [125, 123], frillOut: [143, 143], corner: [20.5, 22.5], pastPx: [250, 180], through: { points: [5, 5], mm: 1 } });
 // John's pits, LOD0 and LOD1, worst pose (mm): the pocket's depth (p95, and the deepest point) under the cloth evened about it.
 // Not fixed this round (dev and after alike 21.1 / 27.5 and 18.1 / 27.7): held where it is. A shallower tuck or a stronger
 // sleeve-seam ease takes it to 11 to 18 mm but breaks round 14's pit shading and jump gates or the coachman's folds.
@@ -257,7 +260,20 @@ for (const lod of [0, 1]) {
   // the strap's width (its outer reach less its inner) down her chest in front and over the top of the shoulder
   const span = (P, idxs, s, lo, hi, front) => { let a = Infinity, b = 0; for (const i of idxs) if (P[i * 3 + 1] >= lo && P[i * 3 + 1] < hi && Math.sign(P[i * 3]) === s && (!front || P[i * 3 + 2] > 0)) { const x = Math.abs(P[i * 3]); a = Math.min(a, x); b = Math.max(b, x); } return b - a; };
   const strapWidth = { front: Math.max(...[1, -1].map((s) => mm(span(S2, US, s, shoulder - 0.2, shoulder - 0.08, true)))), top: Math.max(...[1, -1].map((s) => mm(span(S2, US, s, shoulder - 0.02, 9, false)))) };
-  out[`mary LOD${lod}`] = { strapWidthMm: strapWidth, strapOutMm: strapOut, frillOutMm: frillOut, frillCornerMm: corner, pastShoulderLinePx: past, strapPointsNarrowed: held, bodiceThroughStrap: through(S2, US), bodiceThroughFrill: through(F, UF) };
+  // the frill's sewn edge off the strap over the shoulder (each root point's distance to the strap's nearest face): where the
+  // strap's outer edge runs ragged the frill's root is left off it, and the black bodice shows between them as dark dots
+  const sTri = strap.geometry.index.array, tri = new THREE.Triangle(), cp = new THREE.Vector3(), q = new THREE.Vector3(), A3 = new THREE.Vector3(), B3 = new THREE.Vector3(), C3 = new THREE.Vector3();
+  const offStrap = (p) => { let best = Infinity; q.set(...p); for (let t = 0; t < sTri.length; t += 3) { A3.set(...pt(S2, sTri[t])); if (A3.distanceToSquared(q) > 0.0025) continue; B3.set(...pt(S2, sTri[t + 1])); C3.set(...pt(S2, sTri[t + 2])); tri.set(A3, B3, C3); tri.closestPointToPoint(q, cp); best = Math.min(best, cp.distanceTo(q)); } return best; };
+  const fn0 = Math.min(...UF), fcols = T.RUFFLE.rows[lod] + 1, roots = UF.filter((i) => (i - fn0) % fcols === 0 && F[i * 3 + 1] > shoulder - 0.06).map((i) => offStrap(pt(F, i))).filter(Number.isFinite).sort((x, y) => x - y);
+  const rootOff = { p95Mm: mm(roots[Math.floor(roots.length * 0.95)] ?? 0), maxMm: mm(roots.at(-1) ?? 0), over2mm: roots.filter((d) => d > 0.002).length, points: roots.length };
+  // the strap's shading over the shoulder: points whose posed shading normal is turned more than 30 degrees off its own faces
+  // (the area-weighted normal of the faces about it, posed): a dark dot on white cloth
+  const SN = posedNormals(strap), FN = new Float64Array(S2.length);
+  for (let t = 0; t < sTri.length; t += 3) { const [a, b, c] = [sTri[t], sTri[t + 1], sTri[t + 2]], e1 = [0, 1, 2].map((d) => S2[b * 3 + d] - S2[a * 3 + d]), e2 = [0, 1, 2].map((d) => S2[c * 3 + d] - S2[a * 3 + d]);
+    const n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]]; for (const v of [a, b, c]) for (let d = 0; d < 3; d++) FN[v * 3 + d] += n[d]; }
+  let shadeOff = 0, shadeMost = 0; for (const i of US) { if (S2[i * 3 + 1] < shoulder - 0.06) continue; const l = Math.hypot(FN[i * 3], FN[i * 3 + 1], FN[i * 3 + 2]); if (!(l > 0)) continue;
+    const c = (SN[i * 3] * FN[i * 3] + SN[i * 3 + 1] * FN[i * 3 + 1] + SN[i * 3 + 2] * FN[i * 3 + 2]) / l, d = Math.acos(Math.max(-1, Math.min(1, c))) * D; if (d > 30) shadeOff++; shadeMost = Math.max(shadeMost, d); }
+  out[`mary LOD${lod}`] = { strapShadeOff30: shadeOff, strapShadeMostDeg: +shadeMost.toFixed(1), frillRootOffStrap: rootOff, strapWidthMm: strapWidth, strapOutMm: strapOut, frillOutMm: frillOut, frillCornerMm: corner, pastShoulderLinePx: past, strapPointsNarrowed: held, bodiceThroughStrap: through(S2, US), bodiceThroughFrill: through(F, UF) };
   check(strapOut <= MARY.strapOut[lod], `Mary LOD${lod}: her strap reaches ${strapOut} mm from her middle over the shoulder (${MARY.strapOut[lod]})`);
   check(frillOut <= MARY.frillOut[lod], `Mary LOD${lod}: her frill reaches ${frillOut} mm from her middle over the shoulder (${MARY.frillOut[lod]})`);
   check(corner <= MARY.corner[lod], `Mary LOD${lod}: her frill's corner stands ${corner} mm past its line down her chest (${MARY.corner[lod]})`);
