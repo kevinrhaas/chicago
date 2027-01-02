@@ -575,6 +575,7 @@ def update(a) -> dict:
     if a.life or (export / 'LIFE.json').is_file():
         try:
             life = {**life_bundle.verify(folder, year, source), 'folder': folder}
+            life_bundle.of_town(life, m)      # verify looks for a town only in the people's own folder, and --life may name another
         except life_bundle.Refused as e:
             raise Kept(f'the people are not whole: {e}')
     recover(project, year)

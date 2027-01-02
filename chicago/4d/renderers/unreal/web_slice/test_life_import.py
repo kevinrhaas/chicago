@@ -32,7 +32,7 @@ W = a.work.resolve()
 W.mkdir(parents=True, exist_ok=True)
 if any(W.iterdir()):
     sys.exit(f'{W} is not empty')
-PROJ, LIFE = W / 'project', W / 'life'
+PROJ, LIFE, TOWN = W / 'project', W / 'life', W / 'town'
 subprocess.run(['cp', '-cR', str(a.project.resolve()), str(PROJ)], check=True)
 shutil.copytree(a.life, LIFE)
 done = []
@@ -43,8 +43,8 @@ def check(what, ok, more=''):
     print(('ok    ' if ok else 'FAIL  ') + what + (f'  ({more})' if more else ''), flush=True)
 
 
-def bring(*more, life=LIFE):
-    r = subprocess.run([sys.executable, str(HERE / 'run_tiles.py'), '--engine', str(a.engine), '--project-dir', str(PROJ), '--export', str(a.export), '--source', str(a.source), '--allow-partial',
+def bring(*more, life=LIFE, export=a.export):
+    r = subprocess.run([sys.executable, str(HERE / 'run_tiles.py'), '--engine', str(a.engine), '--project-dir', str(PROJ), '--export', str(export), '--source', str(a.source), '--allow-partial',
                         *(['--life', str(life)] if life else []), *(['--wrap', ' '.join(a.wrap)] if a.wrap else []), *more], capture_output=True, text=True)
     return (json.loads(r.stdout.strip().splitlines()[-1]) if r.returncode == 0 else None), r.stderr
 
@@ -137,6 +137,13 @@ row.write_bytes(kept.replace(b'"stand"', b'"sit"', 1))
 got, said = bring()
 check('changed people without a new stamp are refused', got is None and 'not whole' in said and files() == was, said.strip()[-150:])
 row.write_bytes(kept)
+subprocess.run(['cp', '-cR', str(a.export.resolve()), str(TOWN)], check=True)
+stamp = json.loads((TOWN / 'MANIFEST.json').read_text())
+both = next(e for e in stamp['inputs'] if e['path'].startswith('data/') and e['path'] in {x['path'] for x in m['inputs']})
+both['sha256'] = '0' * 64
+(TOWN / 'MANIFEST.json').write_text(json.dumps(stamp))
+got, said = bring(export=TOWN)
+check('a town made from other records is refused, though the people lie in a folder of their own', got is None and 'different records' in said and both['path'] in said and files() == was, said.strip()[-170:])
 
 # ---------------------------------------------------------------- what must change one dress alone
 name = min(m['dresses'], key=lambda d: m['dresses'][d]['worn_by'])
@@ -161,4 +168,5 @@ check('and the level still has one holder with every dress', h is not None and l
 print(f"{done.count(False)} failed" if not all(done) else 'all passed')
 if all(done):
     shutil.rmtree(PROJ)
+    shutil.rmtree(TOWN)
 sys.exit(not all(done))

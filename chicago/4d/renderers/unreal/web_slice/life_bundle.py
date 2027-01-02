@@ -127,6 +127,16 @@ def numbers(*rows) -> bool:
     return all(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) for v in rows)
 
 
+def of_town(m: dict, town: dict) -> None:
+    """Refuse people and a town (its MANIFEST.json) that were not made from the same records: they would stand over or under its ground."""
+    if town.get('scene', {}).get('id') != m['scene']['id']:
+        raise Refused(f"the people are of {m['scene']['id']}, the town beside them is of {town.get('scene', {}).get('id')}")
+    mine = {e['path']: e['sha256'] for e in m['inputs']}
+    other = [e['path'] for e in town.get('inputs', []) if e['path'].startswith('data/') and mine.get(e['path'], e['sha256']) != e['sha256']]
+    if other:
+        raise Refused(f"the people and the town were made from different records: {', '.join(other[:4])}")
+
+
 def verify(export: Path, scene: str | None = None, source: Path | None = None) -> dict:
     """LIFE.json with its `people`, once every claim in it has been checked. Raises Refused, and nothing else."""
     try:
@@ -144,13 +154,7 @@ def checked(export: Path, scene: str | None, source: Path | None) -> dict:
     if scene and m['scene']['id'] != scene:
         raise Refused(f"these are the people of {m['scene']['id']}, not of {scene}")
     if (export / 'MANIFEST.json').is_file():
-        town = read_json(export / 'MANIFEST.json', '')
-        if town.get('scene', {}).get('id') != m['scene']['id']:
-            raise Refused(f"the people are of {m['scene']['id']}, the town beside them is of {town.get('scene', {}).get('id')}")
-        mine = {e['path']: e['sha256'] for e in m['inputs']}
-        other = [e['path'] for e in town.get('inputs', []) if e['path'].startswith('data/') and mine.get(e['path'], e['sha256']) != e['sha256']]
-        if other:
-            raise Refused(f"the people and the town were made from different records: {', '.join(other[:4])}")
+        of_town(m, read_json(export / 'MANIFEST.json', ''))
     wrong = []
     for f in m['files']:
         p = export / f['path']
