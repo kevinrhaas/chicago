@@ -81,10 +81,62 @@
       "deck_m": null,
       "margin_m": 65,
       "inside_a_roof": null
+    },
+    {
+      "id": "harrison_front_door",
+      "local_e": -2411.63,
+      "local_n": -1027.27,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 3.552,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 133,
+      "inside_a_roof": null
+    },
+    {
+      "id": "harrison_front_walk",
+      "local_e": -2412.18,
+      "local_n": -1023.87,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 3.552,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 137,
+      "inside_a_roof": null
+    },
+    {
+      "id": "chalmers_house_front",
+      "local_e": -2384.7,
+      "local_n": -1022.37,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 3.752,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 138,
+      "inside_a_roof": null
+    },
+    {
+      "id": "ashland_adams_corner",
+      "local_e": -2404.6,
+      "local_n": -863.1,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 3.902,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 26,
+      "inside_a_roof": null
     }
   ],
   "totals": {
-    "anchors": 5,
+    "anchors": 9,
     "outside_the_box": 0,
     "wet": 0,
     "in_a_roof": 0,

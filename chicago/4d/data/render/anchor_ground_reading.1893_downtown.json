@@ -199,6 +199,32 @@
       "inside_a_roof": null
     },
     {
+      "id": "van_buren_viaduct_foot",
+      "local_e": 1144.3,
+      "local_n": -1085.3,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 4.322,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 172,
+      "inside_a_roof": null
+    },
+    {
+      "id": "art_institute_adams",
+      "local_e": 1118.3,
+      "local_n": -851.4,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 4.312,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 196,
+      "inside_a_roof": null
+    },
+    {
       "id": "rookery_lasalle",
       "local_e": 454.27,
       "local_n": -804.64,
@@ -275,10 +301,23 @@
       "deck_m": null,
       "margin_m": 208,
       "inside_a_roof": null
+    },
+    {
+      "id": "rookery_light_court",
+      "local_e": 499.21,
+      "local_n": -850.31,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 4.172,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 304,
+      "inside_a_roof": null
     }
   ],
   "totals": {
-    "anchors": 20,
+    "anchors": 23,
     "outside_the_box": 0,
     "wet": 0,
     "in_a_roof": 0,

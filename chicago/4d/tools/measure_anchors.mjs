@@ -246,11 +246,26 @@ export async function sceneOutlines(scene) {
   return out;
 }
 
+/** The fair's great pier is drawn by a module, not a baked structure, so its decks come from that
+ *  module: the same rings and heights the visitor walks on (context.js `out.decks`). */
+async function pierDecks1893() {
+  const { register } = await import('node:module');
+  const vendor = new URL('../renderers/web/vendor/three-0.185.1/three.module.js', import.meta.url).href;
+  register('data:text/javascript,' + encodeURIComponent(`export function resolve(s, c, next) {
+    if (s === 'three') return { url: '${vendor}', shortCircuit: true };
+    if (s.startsWith('three/addons/')) return { url: new URL('addons/' + s.slice(13), '${vendor}').href, shortCircuit: true };
+    return next(s, c); }`), import.meta.url);
+  const { createLandingPier } = await import('../renderers/web/js/landing-pier-1893.js');
+  return createLandingPier('light', null).decks.filter((d) => d.kind !== 'step')
+    .map((d) => ({ id: 'great_pier_1893', poly: d.pts, walk_surface_m: d.y }));
+}
+
 export async function measure({ scene = '1835' } = {}) {
   const sceneFile = JSON.parse(await readFile(path.join(ROOT, 'data/scenes', `${scene}.json`), 'utf8'));
   const hf = await loadHeightfield(sceneFile.terrain_epoch, sceneFile.terrain_apron ?? null);
   const waterM = hf.meta.water_surface_m ?? 0;
   const roofs = await sceneOutlines(scene);
+  if (scene === '1893') roofs.push(...await pierDecks1893());
   const rows = sceneFile.anchors.map((a) => {
     const e = a.local_e;
     const n = a.local_n;

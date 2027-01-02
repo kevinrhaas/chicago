@@ -44,15 +44,16 @@
     },
     {
       "id": "stock_yards_pens",
-      "local_e": -1042.5,
-      "local_n": -7507.92,
-      "aerial": false,
+      "local_e": -1070.17,
+      "local_n": -7492.21,
+      "aerial": true,
+      "altitude_m": 7,
       "inside": true,
       "ground_m": 3.602,
       "dry": true,
       "stands_on": null,
       "deck_m": null,
-      "margin_m": 172,
+      "margin_m": 160,
       "inside_a_roof": null
     },
     {

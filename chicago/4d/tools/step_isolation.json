@@ -2688,15 +2688,15 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/build_district_contexts_1893.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/build_fair_context_1893.py": {
       "wrote": [],
       "wrote_ignored": []
     },
     "tools/build_fair_context_1893_downtown.py": {
-      "wrote": [],
-      "wrote_ignored": []
-    },
-    "tools/build_district_contexts_1893.py": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6435,6 +6435,10 @@
       "wrote_ignored": []
     },
     "tools/test_city_doors_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_city_places_decks_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
