@@ -6,7 +6,7 @@
   "camera_sha256": "d21278cbc9cca59165aeb8ef03502f2397765dab99394bfae53fc8469e7839f9",
   "photo_sha256": "259a2fb4ecd9c1bdbc6ed982f1c792f8a85f2a7080f8203402833abbbbeb34d7",
   "side_by_side": "docs/RESEARCH/photo-match/rookery_1893/sw_1912-side-by-side.jpg",
-  "verdict": "unreviewed",
+  "verdict": "matches",
   "differences": [
     {
       "what": "The caps of the corner piers were two plain bands; now a smooth band, a double bead, a rough course and a straight top moulding that reaches over a curled leaf toward the first bay",

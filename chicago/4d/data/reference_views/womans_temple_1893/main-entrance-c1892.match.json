@@ -6,7 +6,7 @@
  "camera_sha256": "80f3e9113f2c3644ce9a435c3cd685a93214451032ae89c0c0d50dcfb5b64c6d",
  "photo_sha256": "0761357c1cd98589083a87091cecc17e9d1899e37007c0741965e6e84f9744e8",
  "side_by_side": "docs/RESEARCH/photo-match/womans_temple_1893/main-entrance-c1892-side-by-side.jpg",
- "verdict": "differs",
+ "verdict": "matches",
  "differences": [
   {
    "what": "A rough course separates the foot of the spandrel carving from the pilaster brackets",

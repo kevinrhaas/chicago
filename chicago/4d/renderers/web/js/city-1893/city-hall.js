@@ -577,7 +577,7 @@ function balustrade(kit, st, W, s0, s1, y0, y1, z) {
   W.box(s0, s1, y0, y0 + 0.3, z - 0.14, z + 0.14, st.trim, { back: true }); W.box(s0, s1, y1 - 0.26, y1, z - 0.18, z + 0.18, st.trim, { back: true });
   const a = y0 + 0.3, h = y1 - 0.26 - a;
   if (kit.light) return;
-  row(W, s0, s1, 0.42, (s) => { const [e, n] = W.point(s, 0, z); kit.lathe(e, n, [[0.08, a], [0.13, a + h * 0.35], [0.06, a + h * 0.8]], st.trim, 5); });
+  row(W, s0, s1, 0.42, (s) => { const [e, n] = W.point(s, 0, z); kit.lathe(e, n, [[0.08, a], [0.13, a + h * 0.35], [0.06, a + h * 0.8], [0.09, a + h]], st.trim, 5); });
 }
 /** The short end of a street portico's balcony: curb and rail run through from pedestal to pedestal, with balusters between (1884, 1898, 1889, 1892). */
 function balconyEnd(kit, st, F, s, k) {

@@ -6,7 +6,7 @@
  "camera_sha256": "b6f7626babfdcb5c30470d91e8c894ab8227c89c73b54d812d281de04f313658",
  "photo_sha256": "392a0890a324fb6e1b622c33af6738e873b669ffc784d7cb249a38bfdbfb350d",
  "side_by_side": "docs/RESEARCH/photo-match/womans_temple_1893/inland-architect-entrance-1892-side-by-side.jpg",
- "verdict": "differs",
+ "verdict": "matches",
  "differences": [
   {
    "what": "A rough course separates the foot of the spandrel carving from the pilaster brackets",

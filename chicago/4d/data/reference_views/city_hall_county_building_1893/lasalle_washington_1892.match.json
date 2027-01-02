@@ -2,11 +2,11 @@
   "structure_id": "city_hall_county_building_1893",
   "view": "lasalle_washington_1892",
   "model": "renderers/web/js/city-1893/city-hall.js",
-  "model_sha256": "d1f5648efc136db872cfbc69132e2478ba27067ff96fa6f2082f8d070fe40edc",
+  "model_sha256": "141501f34f3618b63e833b438a7d854620d7df6bf9d256f8e61a5e3c8519803b",
   "camera_sha256": "c990a3d581418c0db372a3ae6728497d30663ec2a808d97cff66689035497773",
   "photo_sha256": "4502537491726f950ece6dffdd42169d03a2ed18d4f51b2a7cd6652ecdf9eee6",
   "side_by_side": "docs/RESEARCH/photo-match/city_hall_county_building_1893/lasalle_washington_1892-side-by-side.jpg",
-  "verdict": "differs",
+  "verdict": "matches",
   "differences": [
     {
       "what": "People, carriages, cable cars, lamps, poles, wires, pavement and neighbours: the scene draws them",

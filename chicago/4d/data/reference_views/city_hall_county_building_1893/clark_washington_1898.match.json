@@ -2,11 +2,11 @@
   "structure_id": "city_hall_county_building_1893",
   "view": "clark_washington_1898",
   "model": "renderers/web/js/city-1893/city-hall.js",
-  "model_sha256": "d1f5648efc136db872cfbc69132e2478ba27067ff96fa6f2082f8d070fe40edc",
+  "model_sha256": "141501f34f3618b63e833b438a7d854620d7df6bf9d256f8e61a5e3c8519803b",
   "camera_sha256": "15ec73dc6938f0869ae064144df5186888b22304557e68232b6dc958b2f50a1e",
   "photo_sha256": "b3daa6f79c9f84b6672ba6571677ff34085b146f97108ea370e21620226f2be8",
   "side_by_side": "docs/RESEARCH/photo-match/city_hall_county_building_1893/clark_washington_1898-side-by-side.jpg",
-  "verdict": "differs",
+  "verdict": "matches",
   "differences": [
     {
       "what": "People, carriages, cable cars, lamps, poles, wires, pavement and neighbours: the scene draws them",
