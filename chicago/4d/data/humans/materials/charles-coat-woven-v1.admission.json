@@ -52,7 +52,7 @@
     "tools/human_export.sh": "520bc004711e0125d7a2b231cc6fdb6be061aad4895a36f67b164b3e2a99a68e"
   },
   "runtime_sha256": {
-    "renderers/web/js/fabric.js": "4d8958538b9578abfadb1dabae1d184cd3980d933748b6ddf17fa0164b8ef196",
+    "renderers/web/js/fabric.js": "3fc4ae3a8876c3b13c20e3faeda6093c77806f2a91705202fa06ca6aa4d40a83",
     "renderers/web/js/human-looks.js": "9fef317be35346c35c018458bddc4d41680d99e7278fb1ba4a0af47f8ae4377b"
   },
   "actual_reproduction_proof_sha256": "fc94f3a36c0631686be63299f4f073d1fda8b2ac9978aa9d850cbc0ef4d6cd6f",
@@ -137,6 +137,11 @@
       "ticket": "T-4732",
       "date": "2027-01-01",
       "basis": "fabric.js round 14 lowers the lean at which a stripe is laid along the surface (LAY.lean .45), so stripes follow the sleeve head and the new chest hold keeps them continuous across the lapel notch. Charles's coat uses the wool profile but has no stripe, so his cloth is unchanged; the recipe, colours and admission evidence are unchanged."
+    },
+    {
+      "basis": "fabric.js round 15 lays a striped, checked or plaid cloth's body on its arms-down points with the arms down (LAY.down), and keeps figured prints on the bind pose (LAY.figured). Charles's coat is plain woven wool with no stripe, check or figure, so his cloth is unchanged; the recipe, colours and admission evidence are unchanged.",
+      "date": "2027-01-02",
+      "ticket": "T-4732"
     }
   ]
 }
