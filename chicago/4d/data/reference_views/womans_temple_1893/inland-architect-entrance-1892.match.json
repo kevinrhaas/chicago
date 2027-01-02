@@ -2,11 +2,11 @@
  "structure_id": "womans_temple_1893",
  "view": "inland-architect-entrance-1892",
  "model": "renderers/web/js/city-1893/womans-temple.js",
- "model_sha256": "d4d3710453c9b4c234e46f72266f9518991230a3fd2aa0658a605d270b675804",
+ "model_sha256": "9a1b1f42f357d7d942a8fc166e730baf1bb103fab40f9bca631871d13af86d17",
  "camera_sha256": "b6f7626babfdcb5c30470d91e8c894ab8227c89c73b54d812d281de04f313658",
  "photo_sha256": "392a0890a324fb6e1b622c33af6738e873b669ffc784d7cb249a38bfdbfb350d",
  "side_by_side": "docs/RESEARCH/photo-match/womans_temple_1893/inland-architect-entrance-1892-side-by-side.jpg",
- "verdict": "differs",
+ "verdict": "matches",
  "differences": [
   {
    "what": "A rough course separates the foot of the spandrel carving from the pilaster brackets",
@@ -33,7 +33,7 @@
    "status": "fixed"
   },
   {
-   "what": "The outer ring runs down in one piece to the pedestal cap, with no stub, slot or fin",
+   "what": "The smooth face of the ring ends level with the foot of the spandrel carving, and two rough courses run on below it to the edge of the carved band",
    "status": "fixed"
   },
   {
@@ -49,7 +49,15 @@
    "status": "fixed"
   },
   {
-   "what": "The pedestal foot curves in onto a low base course, which runs on round the splay",
+   "what": "The pedestal feet sweep outward onto the base course, which runs on round the splay",
+   "status": "fixed"
+  },
+  {
+   "what": "The thin course beside the arch is level with the stone transom of the windows and meets the pedestal joints",
+   "status": "fixed"
+  },
+  {
+   "what": "The ring has narrow stones of uneven width over the head, about 0.3 m on average, and half-metre stones down the sides",
    "status": "fixed"
   },
   {

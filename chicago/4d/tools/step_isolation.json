@@ -6926,6 +6926,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_far_houses_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_far_shadow.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7003,6 +7007,10 @@
       "wrote_ignored": []
     },
     "tools/test_fisheries_views_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fitted_supports.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

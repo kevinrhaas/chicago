@@ -2,15 +2,63 @@
   "structure_id": "city_hall_county_building_1893",
   "view": "lasalle_washington_1892",
   "model": "renderers/web/js/city-1893/city-hall.js",
-  "model_sha256": "7984e185b577e7c675ee46f6b6aff1d99b1343c104c4518af159c99fccc5a2bc",
-  "camera_sha256": "68f7c0f9e117d5167f8ae80269f4b04d10f08258d024a0da5f1b3aef380b6296",
+  "model_sha256": "141501f34f3618b63e833b438a7d854620d7df6bf9d256f8e61a5e3c8519803b",
+  "camera_sha256": "c990a3d581418c0db372a3ae6728497d30663ec2a808d97cff66689035497773",
   "photo_sha256": "4502537491726f950ece6dffdd42169d03a2ed18d4f51b2a7cd6652ecdf9eee6",
   "side_by_side": "docs/RESEARCH/photo-match/city_hall_county_building_1893/lasalle_washington_1892-side-by-side.jpg",
-  "verdict": "differs",
+  "verdict": "matches",
   "differences": [
     {
       "what": "People, carriages, cable cars, lamps, poles, wires, pavement and neighbours: the scene draws them",
       "status": "not shown"
+    },
+    {
+      "what": "The two short ends of each street portico's balcony were open. Each now has its rail, curb and five balusters, running level from the corner pedestal to the pedestal by the wall",
+      "status": "fixed"
+    },
+    {
+      "what": "The attic centre over each street end is narrower: the tips of its pediment stand 7.15 m from the middle at 36.0 m, with two pilasters each side at 4.0 and 5.85 m",
+      "status": "fixed"
+    },
+    {
+      "what": "The wall behind the street-end columns comes about 1.6 m farther forward and has one large window under a round hood on brackets, 4.5 m wide, with its crown near 20 m; two arched lights stand on the hood. The pier behind each pair of columns steps back in four narrow faces, placed through the five cameras",
+      "status": "fixed"
+    },
+    {
+      "what": "The LaSalle Street portico attic has one deep flat shelf in each space between pilasters, just under the entablature and dark beneath",
+      "status": "fixed"
+    },
+    {
+      "what": "Behind the end columns of each street portico a second smooth pilaster stands beside the square pier, and the windows in the back wall have the large round hood",
+      "status": "fixed"
+    },
+    {
+      "what": "The small columns at the fourth-floor arched windows have leafy capitals about 0.5 m high",
+      "status": "fixed"
+    },
+    {
+      "what": "The coursing runs up to 17.9 m beside the second-floor window heads",
+      "status": "fixed"
+    },
+    {
+      "what": "The open lantern on the City roof stands at u 21.7, v 9.6, with its top at 41.5 m",
+      "status": "fixed"
+    },
+    {
+      "what": "Measured through the camera and moved by 0.3 to 1.5 m: the attic windows and pilasters of the pavilions and bays, the second-floor bay windows and their hoods, the balustrades over the first cornice, the reveal of the Washington Street arch",
+      "status": "fixed"
+    },
+    {
+      "what": "The flagstaff stood about 14 m out of place. It now stands close behind the street pediment",
+      "status": "fixed"
+    },
+    {
+      "what": "At the middle of the street front this picture reads the portico 1.5 to 3 m along and about 0.5 m higher than the 1884 and 1889 pictures do. The cameras do not agree there, so the model follows the sharper pictures",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The lantern reads about 0.7 m lower here than in the 1889 plate, which the model follows",
+      "status": "within tolerance"
     },
     {
       "what": "The pediments on all six fronts are one clean triangle set back in its frame, down to the cornice; the parapet stops at each side and runs on only a little way behind",

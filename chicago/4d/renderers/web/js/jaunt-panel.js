@@ -8,6 +8,7 @@ import { clockText } from './jaunt-pace.js';
 import { readingTabs, forgetAge, levelOfGrade, WRITTEN } from './reading-level.js';
 import { narrationScripts } from './narration.js';
 import { t } from './strings/index.js';
+import { sceneTitle } from './districts-1893.js';
 import './strings/guide-me.js';
 
 /** T-3432: a jaunt's opening, in paragraphs, without the "JAUNT: ITS TITLE." its welcome
@@ -491,7 +492,7 @@ export function createJauntPanel({ destinations, actions, catalogRow = () => nul
     const hero = node('header', '', `jaunt-welcome jaunt-type-${groupSlot(family)}`);
     const badge = node('span', '', 'jaunt-welcome-badge'); badge.append(icon(family ? groupIcon(family) : 'jaunts', 26));
     const words = node('div', '', 'jaunt-welcome-words');
-    const kicker = node('p', `Jaunt · ${state.jaunt.scene}${family ? ` · ${family}` : ''}`, 'jaunt-welcome-k');
+    const kicker = node('p', `Jaunt · ${sceneTitle(state.jaunt.scene)}${family ? ` · ${family}` : ''}`, 'jaunt-welcome-k');
     // The owner, 2026-11-30 ("I had a hard time telling if it was"): the 18+ telling says so on
     // its first card and on every stop's line, with the menu card's own 18+ tag.
     if (adultsTelling()) kicker.append(' ', adultsTag());

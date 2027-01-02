@@ -35,5 +35,12 @@
   "The words LIVE STOCK COMMISSION on two boards: the photographs show boards with lettering too small to read.",
   "The colours of brick, slate and trim.",
   "The flag's lie on its pole."
- ]
+ ],
+ "documented": "The front follows a photograph printed in 1893. The plan follows an insurance atlas of August 1891.",
+ "pictures": {
+  "exchange_1893": {"caption": "The Exchange Building beyond the cattle pens, printed in 1893."},
+  "exchange_air": {"caption": "The Exchange Building from above, a hand-tinted postcard of about 1910.", "date": "about 1910"},
+  "stock_yards_gate_1893/gate_1891": {"caption": "The gate on Exchange Avenue, the way in from Halsted Street, printed in 1891."},
+  "postcard_union_stock_yards_exchange_1910": {"caption": "The Exchange Building and the pens, a postcard of about 1910."}
+ }
 }

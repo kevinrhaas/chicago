@@ -997,6 +997,8 @@ step "The 1812 crossing boats are what their layer writes: on dry banks, afloat 
 step "Every 1812 boat builds, rests bow up the bank, and carries a visitor across and back with no jump, and the wharf's deck sits on its crib (T-3510)" \
   node tools/test_crossings.mjs
 step "The fort wharf boards close underneath and South Water timber meets the water (T-4915)" node tools/test_river_timber.mjs
+step "The 1812 and 1835 cordwood stands on skids, the 1871 pump and the 1904 clothes post are fitted, and the 1893 gate tents and 1933 fair stalls rest on their supports (T-4926, T-4927, T-4928)" \
+  node tools/test_fitted_supports.mjs
 step "The vessels' rows are what their layer writes: the 1835 schooners of the Marine Journal and the 1812 boats, berthed in their own water clear of piers and the draw, the harbour loop sailable (T-3612)" \
   python3 tools/lay_vessels.py --check
 step "Every vessel kind builds and rigs, the boom clears the helmsman, the helm's rule stops a schooner at a pier, the draw and the bank, crews' vessels sail by day, rest at night and lie up in winter, and the visitor takes the helm and goes ashore (T-3612)" \
@@ -11557,6 +11559,7 @@ step "The grain and weathering follow each upright of both Fort Dearborn stockad
 step "Pickets meet their rails in 1871 and handrails follow the 1904 rear steps (T-4869)" node tools/test_city_rail_joinery.mjs
 step "Fence rails at the 1893 fair and stair rails at the 1933 footbridge meet their supports (T-4870)" node tools/test_fair_edge_rails.mjs
 step "1893 city places: decks and rails turn with their building and carry a walker (T-4954)" node tools/test_city_places_decks_1893.mjs
+step "1893 downtown: the Prairie Avenue houses leave a street view 1.5 km off and stay in one from the air (T-4935)" node tools/test_far_houses_1893.mjs
 
 # T-4719 (the owner, on an iPad, 1933 dev, 2026-12-27: "a second walk surface shows through the paving as
 # we walk", on Leif Eriksen Drive by Chrysler Motors and at the Burlington locomotive). Two flat layers a

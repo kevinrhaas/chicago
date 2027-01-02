@@ -15,7 +15,7 @@
 import * as THREE from 'three';
 import { cityKit, mat, M, FAMILY as F, outline, ringArea } from './city-kit-1893.js';
 import { projectWalk, walkMaterial } from './prairie-walks-1893.js';
-import { placed } from './city-places-1893.js';
+import { placed, carried } from './city-places-1893.js';
 
 const TILE = 90, CASED = 0.03;
 const PAINT = ['#d8d0bb', '#c9bfa0', '#b8ae94', '#a59a7e', '#8f9078', '#9a8f86', '#b59f7d', '#7d6a58', '#8c8a84', '#a2714f', '#6f7560', '#cbc6b8']
@@ -230,10 +230,13 @@ function strip(ring, k, lo, hi) {
 const tone = (hex) => new THREE.Color(hex);
 const FLAGS = ['#bfb7a4', '#c4bcaa', '#b9b2a1', '#c2b9a6', '#b4ad9d'].map(tone), JOINT = tone('#8f8678');
 const TURF = ['#77844f', '#7c8753', '#727f4c', '#808957'].map(tone), CURB = tone('#b9b2a4'), CURB_FACE = tone('#8f887b');
+/** The streets past the plan, over the ground they lie on (district-traffic-1893.js drives there). */
+export const FAR_LIFT = 0.05;
 const EARTH = tone('#726757'), CINDER = ['#6d655b', '#746b60', '#675f56'].map(tone);
 
 export function createCityFabric(D, ground, confidence, detail) {
   const light = detail === 'light', pieces = [], footprints = [], decks = [], stems = [];
+  ground = carried(D, ground);
   const turn = (D.deg ?? 0) * Math.PI / 180;
   const fall = (v) => (D.falls ?? []).reduce((y, f) => y + f.by_m * Math.min(1, Math.max(0, (v - f.v0) / (f.v1 - f.v0))), 0);
   const world = (p) => placed(D, p);
@@ -383,10 +386,24 @@ export function createCityFabric(D, ground, confidence, detail) {
   for (const [u, v, h] of D.trees ?? []) { const [e, n] = world([u, v]); stems.push({ e, n, y: ground(e, n), h }); }
 
   // ---- the city past the surveyed blocks: streets and plain houses in the usual lots
-  const base = -0.1;
+  const base = -0.1, onGround = (u, v) => low(u, v) + FAR_LIFT, plan = D.traffic?.area;
+  /** A far line in pieces that lie on the ground: short ones by the plan's edge, where the cut streets run out. */
+  const bends = (u0, v0, u1, v1, l) => {
+    const at = (s) => [u0 + (u1 - u0) * s / l, v0 + (v1 - v0) * s / l], out = [];
+    for (let s = 0; s < l;) {
+      const [u, v] = at(s), off = plan ? Math.hypot(Math.max(plan[0] - u, 0, u - plan[2]), Math.max(plan[1] - v, 0, v - plan[3])) : Infinity;
+      const t = Math.min(l, s + (off < 30 ? 3 : Math.min(60, off - 27)));
+      out.push([at(s), at(t)]); s = t;
+    }
+    return out;
+  };
   for (const [u0, v0, u1, v1, w] of D.far_streets ?? []) {
-    const l = Math.hypot(u1 - u0, v1 - v0), x = -(v1 - v0) / l * w / 2, z = (u1 - u0) / l * w / 2;
-    S.poly([[u0 + x, v0 + z], [u1 + x, v1 + z], [u1 - x, v1 - z], [u0 - x, v0 - z]], base - 0.06, CINDER[1]);
+    // a wide street lies in strips, so that its rails run on the ground's own slope across it
+    const l = Math.hypot(u1 - u0, v1 - v0), x = -(v1 - v0) / l, z = (u1 - u0) / l, k = w > 10 ? 8 : 1;
+    for (const [a, b] of bends(u0, v0, u1, v1, l)) for (let i = 0; i < k; i++) {
+      const o = w * (i / k - 0.5), q = w * ((i + 1) / k - 0.5);
+      S.poly([[a[0] + x * o, a[1] + z * o], [b[0] + x * o, b[1] + z * o], [b[0] + x * q, b[1] + z * q], [a[0] + x * q, a[1] + z * q]], onGround, CINDER[1]);
+    }
   }
   for (const [u0, v0, u1, v1, n, front, brick] of D.far_houses ?? []) {
     const c = [(u0 + u1) / 2, (v0 + v1) / 2], at = [u0, v0], kit = tile(...c, 360, 'far:');
@@ -399,7 +416,10 @@ export function createCityFabric(D, ground, confidence, detail) {
       for (let f = 0; f < n; f++) for (let i = 0; i < k; i++) pane(kit, W, l * (i + 0.5) / k, base + 1.3 + f * 3, 0.9, 1.6, null, SASH);
     }
   }
-  for (const [u, a, b] of D.rail_far ?? []) for (const o of [-0.75, 0.75]) tile(u, (a + b) / 2, 360, 'far:').quad([u + o - 0.05, a, base + 0.06], [u + o + 0.05, a, base + 0.06], [u + o + 0.05, b, base + 0.06], [u + o - 0.05, b, base + 0.06], M.iron);
+  for (const [u, a, b] of D.rail_far ?? []) for (const [[, p], [, q]] of bends(u, a, u, b, b - a)) {
+    S.poly([[u - 1.5, p], [u + 1.5, p], [u + 1.5, q], [u - 1.5, q]], (x, v) => low(x, v) + 0.1, CINDER[0]);
+    for (const o of [-0.75, 0.75]) { const yp = low(u, p) + 0.2, yq = low(u, q) + 0.2; tile(u, (a + b) / 2, 360, 'far:').quad([u + o - 0.05, p, yp], [u + o + 0.05, p, yp], [u + o + 0.05, q, yq], [u + o - 0.05, q, yq], M.iron); }
+  }
 
   for (const kit of tiles.values()) close(kit);
   for (const [surface, name, offset] of [[earth, 'earth', -1], [S, 'walks', -2]]) {

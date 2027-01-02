@@ -52,10 +52,26 @@ Supplied, and recorded in `docs/LIBERTIES.md` under `L-1893-districts-fabric-493
 
 Some Englewood buildings on the 1895 sheets may not have stood in July 1893. No permit was read.
 
-Left out, because nothing period and cheap enough was at hand: wagons, streetcars and trains. The
-wagon stands are kept in the context files for when a model exists. The sheep pens are empty
-because the project has no sheep. Today's street file stops at about 39th Street, so the compass
-says "not on our map of today" in Englewood and at the yards.
+The sheep pens are empty because the project has no sheep. Today's street file stops at about 39th
+Street, so the compass says "not on our map of today" in Englewood and at the yards.
+
+## What runs on the streets and tracks
+
+Recorded under `L-1893-district-transport-4935`. Everything reuses the horses, drivers, engines and
+coaches of the 1871 city; the 1893 bodies are new.
+
+| Scene | Runs | Source |
+| --- | --- | --- |
+| Englewood | Chicago City Railway electric motor car and trailer on 63rd Street, both ways | Street Railway Review, vol. 3, 1893: August number, pp. 671, 685-688; council leave of 23 February 1893 |
+| Englewood | Passenger trains both ways and a freight in Wallace Street, with the crossing gates | Tracks, platform and gates from the 1895 sheets and photographs; trains chosen |
+| Englewood | Delivery wagons, buggies, a farm wagon | Chosen |
+| Ashland | Closed carriages and buggies; no street cars, because no source puts any there | Chosen |
+| Stock yards | Drovers' and packers' wagons, buggies; a cattle train at the shipping pens | Tracks and pens from the atlas of 1891; the rest chosen |
+
+**Unsettled:** the day electric cars replaced horse cars on 63rd Street west of Wentworth Avenue.
+They were there by 31 July 1893, and the scene takes them as running on 1 July. No boarding house in
+these blocks was found by name in a directory, the sheets or a newspaper, apart from the Hotel Kent
+at 6311 Parnell Avenue on the 1895 sheet.
 
 ## How it is built
 
@@ -65,18 +81,23 @@ says "not on our map of today" in Englewood and at the yards.
 - `renderers/web/js/districts-1893.js` is the one list of these scenes.
 - `renderers/web/js/city-fabric-1893.js` draws streets and plain buildings, merged by ground tile.
 - `renderers/web/js/stock-yards-herds-1893.js` draws cattle and hogs, `city-people-1893.js` the walkers.
-
+- `tools/district_traffic_1893.py` lays out the rounds, lines and times; `renderers/web/js/district-traffic-1893.js`
+  runs them through `horse-railway-1871.js` and `trains-1871.js`. Wagon bodies are in `road-wagons-1893.js`,
+  street cars and stock cars in `rail-stock-1893.js`.
 
 ## What it costs to draw
 
 Triangles in one whole frame of the published app, read at the named stands on 2 January 2027
 (desktop 1280×800 at full detail, phone 390×780 at light detail).
 
-| Scene | Full | Light |
-| --- | --- | --- |
-| Englewood | 482,000 to 613,000 | 199,000 to 203,000 |
-| Ashland | 377,000 to 468,000 | 114,000 to 158,000 |
-| Stock yards | 1,200,000 to 1,314,000 | 135,000 to 167,000 |
+| Scene | Full, before the traffic | Full | Light, before | Light |
+| --- | --- | --- | --- | --- |
+| Englewood | 482,000 to 613,000 | 673,000 to 812,000 | 199,000 to 203,000 | 193,000 to 281,000 |
+| Ashland | 377,000 to 468,000 | 398,000 to 523,000 | 114,000 to 158,000 | 115,000 to 158,000 |
+| Stock yards | 1,200,000 to 1,314,000 | 1,315,000 to 1,530,000 | 135,000 to 167,000 | 150,000 to 211,000 |
+
+With the same traffic on both, a phone keeps fewer wagons and men built near by and draws the rest as
+pictures. The ceilings are 3,630,000 at full detail and 1,305,000 at light.
 
 At the yards, the cattle and hogs are about a third of the full count and the fences of the pens
 most of the rest. A phone draws about a hundred animals.

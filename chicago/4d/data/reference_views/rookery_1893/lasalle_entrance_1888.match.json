@@ -2,11 +2,11 @@
   "structure_id": "rookery_1893",
   "view": "lasalle_entrance_1888",
   "model": "renderers/web/js/city-1893/rookery.js",
-  "model_sha256": "05bd30197f546945591c1b3bde97d44112847be5b544d0ba511596bc558292d7",
+  "model_sha256": "3cdd28a9b6026f646138fc27b2696736d4d2991afdfd8eecb42a70acd33de321",
   "camera_sha256": "95a4885bf780e7fddb0d22d8e4eb0202f90a412d48d0357f3ebe80705bfd4f5b",
   "photo_sha256": "bc86211eaea8e6d0c94d94604a9816a1ee096dfef0ee32978df9e0f72ea01bef",
   "side_by_side": "docs/RESEARCH/photo-match/rookery_1893/lasalle_entrance_1888-side-by-side.jpg",
-  "verdict": "unreviewed",
+  "verdict": "matches",
   "differences": [
     {
       "what": "The doors stood flat and deep in the arch; now an oak porch comes forward to the line of the plinth, with slanting carved sides and a flat top",

@@ -239,9 +239,10 @@ function letteringAtlas(roads, doc = globalThis.document) {
   c.textAlign = 'center'; c.textBaseline = 'middle';
   roads.forEach((r, row) => {
     const y = row * ch + ch / 2;
-    c.fillStyle = '#e2bd62';
+    c.fillStyle = r.ink ?? '#e2bd62';
     c.font = `bold ${Math.round(ch * 0.62)}px Georgia, 'Times New Roman', serif`;
     c.fillText(r.board, cw / 2, y + 2, cw * 0.96);
+    c.fillStyle = '#e2bd62';
     c.font = `bold ${Math.round(ch * 0.66)}px Georgia, 'Times New Roman', serif`;
     c.fillText(r.initials, cw + cw / 2, y + 2, cw * 0.9);
     c.fillStyle = '#ece4cf';
@@ -264,11 +265,17 @@ const LETTERING = {
 /**
  * Mount the 1871 trains. `hour()`/`date()` the scene clock; `hidden()` true while the layer is
  * not to be drawn; `fireTime()` the fire time in force or null.
+ *
+ * T-4935: a smaller scene of another year gives its own `doc` (district-traffic-1893.js). Beside the
+ * fields above it may hold: `stock_kinds`, the only kinds built; `through`, trains that run by on a
+ * way of `ways` from end to end, standing at their `stops`; `vanish_m`; `follow`, a train keeps
+ * behind one held ahead of it on its way; `mid_far`, cars past NEAR_M keep their middle-distance
+ * shape; `wear`, another preset of weathering.js. `extraKinds` adds kinds of car: { kind: { near(round), mid(), letters: [LETTERING row, …] } }.
  */
 export async function mountTrains1871({ dataBase, confidence = null, detail = () => 'full', coarse = false, problems = [],
   hour = () => null, hidden = () => false,
   fireTime = () => { try { return globalThis.__chicago4d?.fire?.time?.() ?? null; } catch { return null; } },
-  doc: given = null, document: dom = globalThis.document, trackLaid = false }) {
+  doc: given = null, document: dom = globalThis.document, trackLaid = false, extraKinds = {} }) {
   const doc = given ?? await (async () => {
     const r = await fetch(new URL('transport/trains_1871.json', dataBase));
     if (!r.ok) throw Error(`trains: HTTP${r.status}`);
@@ -283,7 +290,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
   // materials: one for every body (vertex colours, the road's paint per instance where aLivery is 1)
   const bodyMat = stockMaterial(new THREE.MeshStandardMaterial({ name: '1871_trains_body', vertexColors: true, roughness: 0.78, metalness: 0.05 }));
   // soot, cinders, road dust, faded and chipped paint, rust (weathering.js); T-4168: each car its own (aWxSeed)
-  weather(bodyMat, 'rolling', { seeded: true });
+  weather(bodyMat, doc.wear ?? 'rolling', { seeded: true });
   confidence?.patch?.(bodyMat);
   const shared = [bodyMat];
   const fuelOf = new Map(roadsList.map(r => [r.id, fuelOfRoad(r, roadsList)]));
@@ -308,21 +315,25 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
     flat_lumber: () => flatGeometry('lumber', { round }), flat_cordwood: () => flatGeometry('cordwood', { round }),
     // T-4157: the arched-roof cars, for the roads that ran them
     ...(arched ? { coach_arched: () => coachGeometry({ length: stock.coach.length_m, roof: 'arched', round, brakeSides }),
-      baggage_arched: () => coachGeometry({ length: stock.baggage.length_m, baggage: true, roof: 'arched', round, brakeSides }) } : {}) });
-  const kinds = Object.fromEntries(Object.entries(shapes(ROUND.car)).map(([k, f]) => [k, f()]));
-  const midKinds = { coach: coachMidGeometry({ length: stock.coach.length_m }),
-    baggage: coachMidGeometry({ length: stock.baggage.length_m, baggage: true }), box: boxMidGeometry(), flat: flatMidGeometry(),
-    flat_lumber: flatMidGeometry('lumber'), flat_cordwood: flatMidGeometry('cordwood') };
+      baggage_arched: () => coachGeometry({ length: stock.baggage.length_m, baggage: true, roof: 'arched', round, brakeSides }) } : {}),
+    ...Object.fromEntries(Object.entries(extraKinds).map(([k, x]) => [k, () => x.near(round)])) });
+  const built = (k) => !doc.stock_kinds || doc.stock_kinds.includes(k.replace(/_.*$/, ''));
+  const kinds = Object.fromEntries(Object.entries(shapes(ROUND.car)).filter(([k]) => built(k)).map(([k, f]) => [k, f()]));
+  const midShapes = { coach: () => coachMidGeometry({ length: stock.coach.length_m }),
+    baggage: () => coachMidGeometry({ length: stock.baggage.length_m, baggage: true }), box: () => boxMidGeometry(), flat: () => flatMidGeometry(),
+    flat_lumber: () => flatMidGeometry('lumber'), flat_cordwood: () => flatMidGeometry('cordwood') };
   if (arched) {
-    midKinds.coach_arched = coachMidGeometry({ length: stock.coach.length_m, roof: 'arched' });
-    midKinds.baggage_arched = coachMidGeometry({ length: stock.baggage.length_m, baggage: true, roof: 'arched' });
+    midShapes.coach_arched = () => coachMidGeometry({ length: stock.coach.length_m, roof: 'arched' });
+    midShapes.baggage_arched = () => coachMidGeometry({ length: stock.baggage.length_m, baggage: true, roof: 'arched' });
   }
+  for (const [k, x] of Object.entries(extraKinds)) if (x.mid) midShapes[k] = x.mid;
+  const midKinds = Object.fromEntries(Object.entries(midShapes).filter(([k]) => built(k)).map(([k, f]) => [k, f()]));
   const baseKind = (k) => k.replace(/_(coal|wood|straight|balloon|diamond|arched)$/, '');
   const counts = {};
   for (const c of doc.standing) counts[c.kind] = (counts[c.kind] ?? 0) + 1;
   const MOVING_MAX = 40;
   const consistMax = {};
-  for (const x of [...doc.trips, ...(doc.locals ?? [])]) for (const k of x.consist) consistMax[k] = Math.max(consistMax[k] ?? 0, x.consist.filter(y => y === k).length);
+  for (const x of [...doc.trips, ...(doc.locals ?? []), ...(doc.through ?? [])]) for (const k of x.consist) consistMax[k] = Math.max(consistMax[k] ?? 0, x.consist.filter(y => y === k).length);
   const meshes = {};
   const instanced = (geometry, capacity, name, shadow = true, seeded = false) => {
     // Boarding and collision checks use car poses. Motion and weather change the instances,
@@ -352,7 +363,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
   // the standing cars by their mesh (a road's arched cars on their own), so each middle-distance mesh holds its own
   const midCounts = {};
   for (const c of doc.standing) { const mk = meshKind(c.kind, c.road); midCounts[mk] = (midCounts[mk] ?? 0) + 1; }
-  for (const [k, g] of Object.entries(midKinds)) midMeshes[k] = instanced(g, midCounts[k] ?? 0, `trains:${k}-mid`, true, true);
+  for (const [k, g] of Object.entries(midKinds)) midMeshes[k] = instanced(g, (midCounts[k] ?? 0) + (doc.mid_far ? MOVING_MAX * (consistMax[baseKind(k)] ?? 0) : 0), `trains:${k}-mid`, true, true);
   const farBox = instanced(farBoxGeometry(), farCap, 'trains:far', false);
   const locoFar = Object.fromEntries(stacksUsed.map(st => [st, instanced(locoFarGeometry({ stack: st }), MOVING_MAX, `trains:loco-far_${st}`, false)]));
   const drivers = instanced(driverGeometry(), MOVING_MAX * 4, 'trains:drivers');
@@ -373,7 +384,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
   if (atlas) {
     const plane = new THREE.PlaneGeometry(1, 1);
     plane.setAttribute('_confidence', new THREE.BufferAttribute(new Float32Array(plane.getAttribute('position').count).fill(1), 1));
-    const cap = 2 * (doc.standing.length + MOVING_MAX * 8);
+    const cap = 2 * (doc.standing.length + MOVING_MAX * 8) + 6 * MOVING_MAX * (Object.keys(extraKinds).length ? 1 : 0);
     letterCell = new THREE.InstancedBufferAttribute(new Float32Array(cap * 2), 2);
     letterCell.setUsage(THREE.DynamicDrawUsage);
     plane.setAttribute('aCell', letterCell);
@@ -515,6 +526,31 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
       state: 'shown', head: l.a_s, speed: 0, roll: 0, smokeAt: 0,
       lag: 0, rate: 1, vs: 0, motion: 0, flag: 0, stopAsked: false, boarding: false, driven: false, blend: null });
   }
+  // T-4935: the trains that run by, from one end of their way to the other, standing where they stop
+  for (const x of doc.through ?? []) {
+    if (!ways.has(`through:${x.way}`)) {
+      const w = wayOf(doc.ways[x.way]);
+      w.key = `through:${x.way}`; w.road = x.road; w.dir = 'out'; w.shed = w.key; w.stop = 0; w.cityEnd = w.length; w.portal = false;
+      ways.set(w.key, w);
+    }
+    const w = ways.get(`through:${x.way}`), cons = consistOf(x.consist, stock);
+    const key = JSON.stringify([x.way, x.stops ?? [], x.speed_m_s, x.accel_m_s2]);
+    if (!tables.has(key)) tables.set(key, throughTable(w, x));
+    const table = tables.get(key);
+    trips.push({ ...x, dir: 'out', way: w, cons, table, t0: x.t * 60, span: [0, table.T], state: 'idle', head: null, speed: 0, roll: 0, smokeAt: 0,
+      lag: 0, rate: 1, vs: 0, motion: 0, flag: 0, stopAsked: false, boarding: false, driven: false, blend: null });
+  }
+  /** A through train's run: at speed from its way's start, to a stand at each stop, and on past its end. */
+  function throughTable(w, x) {
+    const legs = [], run = { accel: x.accel_m_s2 ?? sp.accel_m_s2, brake: x.brake_m_s2 ?? sp.brake_m_s2 }, v = () => x.speed_m_s;
+    let s = 0, T = 0;
+    for (const q of [...(x.stops ?? []), { s: w.length, dwell_s: 0 }]) {
+      const end = q.s >= w.length, r = runTable(s, q.s, v, { ...run, fromRest: s > 0, toRest: !end });
+      legs.push({ t: T, r, end: T + r.T }); T += r.T + (q.dwell_s ?? 0); s = q.s;
+    }
+    const at = (tt) => { let k = 0; while (k < legs.length - 1 && tt >= legs[k + 1].t) k++; return legs[k]; };
+    return { T, sAt: (tt) => { const l = at(tt); return l.r.sAt(tt - l.t); }, speedAt: (tt) => { const l = at(tt); return tt > l.end ? 0 : l.r.speedAt(tt - l.t); } };
+  }
   const tripById = new Map(trips.map(x => [x.id, x]));
   // T-4157: the depots' platforms by the way their trains stand on
   const platformOfWay = new Map();
@@ -604,7 +640,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
     const cx = (a.e + b.e) / 2, cn = (a.n + b.n) / 2;
     const r = Math.hypot(a.e - b.e, a.n - b.n) / 2 + 8;
     const d = Math.hypot(cx - camPos.x, cn + camPos.z);
-    if (d - r > VANISH_M) return true;
+    if (d - r > (doc.vanish_m ?? VANISH_M)) return true;
     sphere.center.set(cx, a.y + 2, -cn); sphere.radius = r + 6;
     return !frustum.intersectsSphere(sphere);
   }
@@ -759,11 +795,16 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
     if (!gateList.length) return Infinity;
     const [lo, hi] = spanOf(x, head);
     const front = dirS > 0 ? hi : lo, w = x.way;
+    let past = null;
     for (let s = 0; s <= maxM; s += FREE_STEP) {
       const p = w.at(front + dirS * s, tmpG);
       for (const g of gateList) {
+        if (past?.has(g)) continue;
         const de = p.e - g.c[0], dn = p.n - g.c[1];
-        if (Math.abs(de * g.ue + dn * g.un) < g.half && Math.abs(-de * g.un + dn * g.ue) < g.wide) return s;
+        if (Math.abs(de * g.ue + dn * g.un) < g.half && Math.abs(-de * g.un + dn * g.ue) < g.wide) {
+          if (doc.follow && s === 0) { (past ??= new Set()).add(g); continue; }   // T-4935: already on it, it goes on clear
+          return s;
+        }
       }
     }
     return Infinity;
@@ -783,7 +824,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
    * and back to one at its pull. While it is below one the train's time-table runs late (`lag`).
    */
   function pace(x, dt, relL) {
-    if (!(vtrip || x.flag > 0 || x.stopAsked || x.boarding || x.rate < 1 || gateList.length) || !(dt > 0) || x.head === null) return;
+    if (!(vtrip || x.flag > 0 || x.stopAsked || x.boarding || x.rate < 1 || gateList.length || doc.follow) || !(dt > 0) || x.head === null) return;
     const h0 = headAt(x, relL), h1 = headAt(x, relL + 1);
     const vT = Math.abs(h1 - h0), dirS = Math.sign(h1 - h0);
     let want = 1;
@@ -794,6 +835,11 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
       const p = x.way.at(x.head, tmpF);
       if (gateList.some((g) => Math.hypot(g.c[0] - p.e, g.c[1] - p.n) < need + g.half + x.cons.length + 20)
         && gateAhead(x, x.head, dirS, need + 6) < need) want = 0;
+    }
+    // T-4935: a car held ahead on its own way holds the next one behind it
+    if (want === 1 && dirS > 0 && doc.follow) {
+      const v = vT * x.rate, need = v * v / (2 * sp.brake_m_s2) + 4;
+      if (trips.some((o) => o !== x && o.way === x.way && o.state === 'shown' && o.head !== null && o.head > x.head && o.head - o.cons.length - x.head < need)) want = 0;
     }
     if (want === 1 && dirS !== 0 && vtrip) {
       const v = vT * x.rate, need = v * v / (2 * sp.brake_m_s2) + GAP_M;
@@ -893,8 +939,12 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
   }
   const lettM = new THREE.Matrix4(), lettL = new THREE.Matrix4(), rotR = new THREE.Matrix4().makeRotationY(Math.PI / 2), rotL = new THREE.Matrix4().makeRotationY(-Math.PI / 2);
   function letter(kind, roadId, m) {
+    if (extraKinds[kind]?.letters && letters) { for (const spec of extraKinds[kind].letters) letterOn(spec, roadId, m); return; }
     const spec = LETTERING[kind];
     if (!spec || !letters) return;
+    letterOn(spec, roadId, m);
+  }
+  function letterOn(spec, roadId, m) {
     const row = roadIndex.get(roadId) ?? 0;
     for (const s of [1, -1]) {
       const i = cursor[letters.name] ?? 0;
@@ -967,6 +1017,8 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
           put(crossheads, dM.multiplyMatrices(m, dL), null);
         }
       }
+    } else if (doc.mid_far && !loco && midMeshes[meshKind(kind, roadId)] && d < 4 * NEAR_M[tier]) {
+      put(midMeshes[meshKind(kind, roadId)], m, color, seed);
     } else if (loco) {
       put(locoFar[stackOf.get(roadId) ?? 'balloon'], m, color);
     } else {
@@ -1304,8 +1356,29 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
     return true;
   }
 
+  /**
+   * T-4935: will a train stand on or cross the strip of ground `g` ({ c: [e, n], ue, un, half, wide }) within
+   * `secs`? It follows each train down its own timetable, late as it runs: for a crossing's gates.
+   */
+  function dueAt(g, secs, step = 1.5) {
+    if (clock === null) return false;
+    const on = (p) => { const de = p.e - g.c[0], dn = p.n - g.c[1]; return Math.abs(de * g.ue + dn * g.un) < g.half && Math.abs(-de * g.un + dn * g.ue) < g.wide; };
+    for (const x of trips) {
+      const shown = x.state === 'shown' && x.head !== null, rel = daySpan(x.t0, clock) - x.lag;
+      if (!shown || x.local) continue;
+      for (let t = 0; t <= secs; t += step) {
+        const head = Math.max(x.head, headAt(x, Math.min(x.span[1], rel + t)));
+        for (let s = head - x.cons.length; s <= head; s += 4) if (on(x.way.at(s, tmpG))) return true;
+        if (on(x.way.at(head, tmpG))) return true;
+      }
+    }
+    return false;
+  }
+
   return {
-    group, doc, update, bodiesNear, trainAt,
+    group, doc, update, bodiesNear, trainAt, dueAt,
+    /** T-4935: this frame's moving cars: { e, n, y, yaw, length, x (its train), ci, kind }. */
+    get cars() { return hide ? [] : movingCars; },
     /** T-4121: what is heard of the engines from (x, y, z), city-audio.js's `engines`: the beats, cock jets and
      *  whistles of the last moments, each once by id ({ id, kind, x, y, z, work, d, ageMs }), and the standing
      *  engines whose safety valves are lifting now ({ x, y, z, d }). Nothing while the trains are hidden. */

@@ -16,11 +16,23 @@ export function drawMidwayBooth(gate,accent,light,{box,pole,taper,tri}) {
     box(0,0,0,.98,.05,.66,timber);
     box(0,.05,0,.93,.19,.61,accent);
     box(0,.24,0,1,.025,.68,timber);
-    for(const u of [-.46,.46]) for(const v of [-.31,.31]) {
-      pole(u,v,.25,.36,.013,timber);
-      pole(u,v,.535,.048,.023,cream,.6);
-    }
     const n=light?10:20;
+    // T-4928. The posts used to stand outside the canvas they hold. Keep
+    // them on the counter, a little inside the hem, and end each against
+    // the underside of the lower roof. The roof is a polygon, so measure
+    // to the nearest flat. `reach` is the post's outer edge as a share of
+    // the way from the middle to the hem.
+    const post=.013, head=.023, angle=Math.PI/4;
+    const facet=Math.PI/n, off=((angle%(2*facet))+2*facet)%(2*facet)-facet;
+    const flat=Math.cos(facet)/Math.cos(off);
+    const top=u=>.55+.105*(1-u/flat)/.32;
+    const reach=.86, slack=head/.425;
+    for(const s of [-1,1]) for(const t of [-1,1]) {
+      const u=s*reach*.575*Math.cos(angle), v=t*reach*.425*Math.sin(angle);
+      const y=top(reach+slack);
+      pole(u,v,.25,y-.25,post,timber);
+      pole(u,v,y-.03,.03,head*.6,cream,1/.6);
+    }
     taper(0,0,.55,.105,.575,.425,.68,canvas,n);
     taper(0,0,.655,.125,.391,.289,.53,canvas,n);
     taper(0,0,.78,.166,.20723,.15317,0,canvas,n);

@@ -21,6 +21,7 @@ from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box
 from shapely.ops import unary_union
 
 from city_places_1893 import at, city_places, records
+from district_traffic_1893 import ashland_traffic, englewood_traffic, yards_traffic
 
 ROOT = Path(__file__).resolve().parents[1]
 DATE = '1893-07-01'
@@ -218,6 +219,15 @@ def projected(cross, along, box_uv, reach, seed, spare=()):
     return rows, houses
 
 
+def beyond(rows, area):
+    """The far streets with the plan's own ground cut out of them."""
+    out = []
+    for u0, v0, u1, v1, w in rows:
+        rest = LineString([(u0, v0), (u1, v1)]).difference(box(*area))
+        out += [[r2(x) for p in part.coords for x in p]+[w] for part in getattr(rest, 'geoms', [rest]) if part.length > 1]
+    return out
+
+
 def street_trees(streets, blocked, box_uv, seed):
     out = []
     for s in streets:
@@ -262,7 +272,8 @@ def scene_context(scene, title, streets, district, spec, places, sources, note, 
         'liberty': LIBERTY, 'alignment_confidence': 'inferred', 'note': note, 'fields': FIELDS,
         'batches': batches, 'buildings': [], 'city_places': places,
         'district': {'id': f'{scene}_fabric', 'label': title, 'confidence': 'reconstructed', **frame,
-                     'grade_m': spec['reconstruction']['grade_m'], 'falls': falls, **district},
+                     'grade_m': spec['reconstruction']['grade_m'], 'falls': falls, 'grid': bounds,
+                     **district, 'far_streets': beyond(district['far_streets'], district['traffic']['area'])},
         'area': {'terrain_bounds_local_en_m': bounds},
         'counts': {'places': len(places), 'plan_buildings': len(district.get('buildings', [])),
                    'projected_houses': len(district.get('far_houses', [])), 'streets': len(batches)},
@@ -299,13 +310,13 @@ def englewood():
     quiet = dict(carriage=8.6, walk=1.8, walk_kind='plank', trees=9.5)
     streets = [
         Street('w63rd', 'West 63rd Street', (-258, 10.06), (354, 10.06), 20.12, 10.9, 4.6, '#7d7466', .05, 'stone'),
-        Street('lowe', 'Lowe Avenue', (-71.5, -209), (-71.5, 0), 18.3, **quiet),
-        Street('parnell', 'Parnell Avenue', (108.4, -209), (108.4, 0), 20.12, **quiet),
+        Street('lowe', 'Lowe Avenue', (-71.5, -209), (-71.5, 4.7), 18.3, **quiet),
+        Street('parnell', 'Parnell Avenue', (108.4, -209), (108.4, 4.7), 20.12, **quiet),
         Street('butler', 'Butler Street', (210, -209), (210, 196), 20.12, **quiet),
-        Street('eggleston', 'Eggleston Avenue', (311.6, -209), (311.6, 0), 20.12, **quiet),
+        Street('eggleston', 'Eggleston Avenue', (311.6, -209), (311.6, 4.7), 20.12, **quiet),
         Street('w62nd_place_west', 'West 62nd Place', (-258, 112), (-1.7, 112), 20.12, **quiet),
-        Street('w62nd_place_east', 'West 62nd Place', (21.5, 112), (200, 112), 20.12, **quiet),
-        Street('w63rd_place', 'West 63rd Place', (-258, -92.4), (-80.6, -92.4), 20.12, **quiet),
+        Street('w62nd_place_east', 'West 62nd Place', (21.5, 112), (205.8, 112), 20.12, **quiet),
+        Street('w63rd_place', 'West 63rd Place', (-258, -92.4), (-75.7, -92.4), 20.12, **quiet),
         Street('w64th', 'West 64th Street', (-258, -195.3), (354, -195.3), 18.3, **quiet),
     ]
     # the railroad's strip in Wallace Street; the walk beside the Holmes building keeps to its west
@@ -325,6 +336,10 @@ def englewood():
              pole_run((-2.6, 4.9), (-250, 4.9), 38, 9, 'telephone poles on 63rd Street'),
              pole_run((24, 4.9), (350, 4.9), 38, 9, 'telephone poles on 63rd Street, east')]
     poles[0]['pts'][1] = [2.5, -29]
+    for run in poles[3:5]:  # none in the mouth of a side street, where the wagons turn
+        for p in run['pts']:
+            while roads.distance(Point(p[0], 2)) < 1:
+                p[0] = r2(p[0]+.5)
     poles.append({'name': 'the pole in the crossing', 'h': 9, 'pts': [[-.4, 10.0]]})
     solid_poles = unary_union([Point(p).buffer(1) for run in poles for p in run['pts']])
     lumber = []
@@ -336,8 +351,11 @@ def englewood():
                 lumber.append([*(r2(x) for x in stack.bounds), round(2.2+2.2*hash01('pile', i, j), 1)])
     alleys = [s for s in plan['streets'] if s['name'].startswith('alley')]
     fences = back_fences(alleys, built, roads)
+    traffic = englewood_traffic()
     rows, houses = projected([-397, -296, 313, 414, 515, 616, -498, -599], [-680, -578, -477, -375, -274, -172, -71.5, 108.4, 210, 311.6, 413, 514, 616, 717],
-                             box(-262, -213, 358, 200), 700, 'englewood', [box(-3, -700, 24, 700)])
+                             box(-262, -213, 358, 200), 700, 'englewood', [box(-3, -700, 24, 700), box(-700, -1, 700, 21), box(-700, -205, -258, -185)])
+    # 63rd Street and its cars run on both ways, and 64th Street to the next corner west
+    rows += [[-1500, 10.06, -258, 10.06, 10.9], [354, 10.06, 1500, 10.06, 10.9], [-700, -195.3, -258, -195.3, 9]]
     district = {
         'note': 'The houses, flats, shops and sheds of this part of Englewood stand where the insurance map of 1895 draws them, with its storeys and walls. Their fronts, roofs, colours and windows are reconstructions. What stood two years earlier is not proved lot by lot.',
         'source_ids': plan['source_ids'], 'liberty': LIBERTY, 'buildings': buildings, 'walks': walks, 'grass': grass, 'curbs': curbs,
@@ -346,17 +364,15 @@ def englewood():
         'earth': bare(alleys, roads) + polygons(Polygon(plan['yards'][0]['ring']).union(box(-41, 121, 2, 156)).difference(roads.union(tracks))),
         'planking': [[4.9, 4.6, 20.4, 15.5]], 'road_y': -.3,
         'platforms': [{'ring': p['ring'], 'y': .28} for p in plan['platforms']],
-        'gates': [[2.2, 6.8, 5.4, 90], [1.2, 17.7, 5.4, 90], [22.6, 6.0, 5.4, 90], [22.4, 17.7, 5.4, 90]],
         'poles': poles, 'lumber': lumber, 'fences': fences,
         'trees': street_trees(streets, unary_union([built.buffer(1.5), roads, tracks, solid_poles]), area, 'englewood'),
-        'wagons': [[-38, 6.4, 90], [-110, 13.7, 270], [60, 13.7, 270], [150, 6.4, 90]],
-        'far_streets': rows, 'far_houses': houses, 'rail_far': [[u, a, b] for u in (6.2, 10.3, 14.8, 18.8) for a, b in ((-700, -209), (196, 700))],
+        'traffic': traffic, 'far_streets': rows, 'far_houses': houses, 'rail_far': [[u, a, b] for u in (6.2, 10.3, 14.8, 18.8) for a, b in ((-1500, -209), (196, 1500))],
         'walkers': [{'pts': [[-250, 2.6], [-90, 2.6]], 'n': 7}, {'pts': [[-60, 2.6], [1.5, 2.6]], 'n': 7}, {'pts': [[24, 2.6], [96, 2.6]], 'n': 7},
                     {'pts': [[120, 2.6], [198, 2.6]], 'n': 4}, {'pts': [[-250, 17.4], [-3, 17.4]], 'n': 11}, {'pts': [[24, 17.4], [197, 17.4]], 'n': 8},
                     {'pts': [[1.5, -5], [1.5, -180]], 'n': 4}, {'pts': [[17.2, -5], [17, -150]], 'n': 5}, {'pts': [[24, -60], [24.5, -4]], 'n': 4},
                     {'pts': [[-61.9, -180], [-61.9, -6]], 'n': 3}, {'pts': [[99.2, -180], [99.2, -6]], 'n': 3}],
     }
-    sources = ['sanborn_1895_englewood_volume15', 'census_tiger_1893_districts_2027', 'usgs_3dep_1m_dem']
+    sources = ['sanborn_1895_englewood_volume15', 'census_tiger_1893_districts_2027', 'usgs_3dep_1m_dem', *traffic['source_ids']]
     note = ('63rd and Wallace streets and the blocks about them, from the insurance map of 1895 set on streets that still run. '
             f'{dropped} plan outlines give way to the buildings modelled one by one.')
     return scene_context(scene, 'Englewood round 63rd and Wallace', streets, district, spec, place_all(scene, spec, offsets), sources, note, wallace)
@@ -413,7 +429,7 @@ def ashland():
     streets = [
         Street('ashland', 'Ashland Boulevard', (15.24, -152), (15.24, 166), 30.48, 14.5, 1.8, '#8c877d', .06, 'stone', 14),
         Street('jackson', 'Jackson Boulevard', (-162, 10.06), (162, 10.06), 20.12, 10.6, 1.8, '#8c877d', .05, 'stone', 12),
-        Street('marshfield', 'Marshfield Avenue', (-91.4, -152), (-91.4, 0), 20.12, color='#7a7166', **quiet),
+        Street('marshfield', 'Marshfield Avenue', (-91.4, -152), (-91.4, 4.9), 20.12, color='#7a7166', **quiet),
         Street('adams', 'West Adams Street', (-162, 149.6), (162, 149.6), 20.12, color='#7a7166', **quiet),
         Street('van_buren', 'West Van Buren Street', (-162, -131), (162, -131), 20.12, color='#7a7166', **quiet),
     ]
@@ -439,13 +455,14 @@ def ashland():
     trees += street_trees(streets, unary_union([built.buffer(1.5), roads, lamp_room, own]), area, 'ashland')
     alleys = [s for s in plan['streets'] if s['name'].startswith('Alley')]
     rows, houses = projected([-232, -333, -434, 251, 352, 453], [-594, -493, -392, -291, -190, -91.4, 15.24, 121, 222, 323, 424, 525],
-                             box(-170, -160, 170, 172), 600, 'ashland')
+                             box(-170, -160, 170, 172), 600, 'ashland', [box(-600, 0, -162, 20.1), box(162, 0, 600, 20.1), box(-600, 139.5, -162, 159.7), box(162, 139.5, 600, 159.7)])
+    rows += [[u0, v, u1, v, w] for v, w in ((10.06, 10.6), (149.6, 9)) for u0, u1 in ((-600, -162), (162, 600))]
     district = {
         'note': 'The houses, flats, stables and the church of this part of the West Side. No insurance map of the 1890s was found for it. The outlines are those of 1917, kept where the atlas of 1886, a view of 1898 or the form of the house allows 1893. Fronts, roofs and colours are reconstructions.',
         'source_ids': plan['source_ids'], 'liberty': LIBERTY, 'buildings': buildings, 'walks': walks, 'grass': grass, 'curbs': curbs,
         'earth': bare(alleys, roads), 'lamps': lamps, 'fences': back_fences(alleys, built.union(yard), roads), 'trees': trees, 'crosswalks': [[1.8, -23.0, 7.9, -21.4]],
         'sunk': [{'ring': record['ground'][0]['ring'], 'y': record['ground'][0]['y']}],
-        'wagons': [[10.2, -60, 0], [20.4, 60, 180]], 'far_streets': rows, 'far_houses': houses, 'road_y': -.15,
+        'traffic': ashland_traffic(), 'far_streets': rows, 'far_houses': houses, 'road_y': -.15,
         'walkers': [{'pts': [[.9, -118], [.9, -2]], 'n': 6}, {'pts': [[.9, 22], [.9, 136]], 'n': 6}, {'pts': [[29.6, -118], [29.6, -2]], 'n': 6},
                     {'pts': [[29.6, 22], [29.6, 136]], 'n': 6}, {'pts': [[-150, .9], [-2, .9]], 'n': 4}, {'pts': [[32, 19.2], [150, 19.2]], 'n': 4}],
     }
@@ -471,7 +488,10 @@ def stock_yards():
     modelled = footprint(scene)
     walks, _, curbs, roads = ground_plan([s for s in streets if s.walk], area)
     opening = box(200, -8.6, 240, 4.2)
+    across = box(227, -212.3, 232, -203.7)  # where the wagons cross Halsted Street's east walk, by the next street south
+    opening = opening.union(across)
     walks = [{'ring': ring, 'kind': w['kind']} for w in walks for ring in polygons(Polygon(w['ring']).difference(opening))]
+    curbs = [[r2(x) for p in part.coords for x in p] for c in curbs for line in [LineString([c[:2], c[2:]]).difference(opening)] for part in getattr(line, 'geoms', [line]) if part.length > .3]
     poles = [{'name': 'the poles of the photograph', 'h': 12, 'pts': [[-121.5, 33.9], [-110, -4]]},
              {'name': 'the pole among the pens', 'h': 11, 'pts': [[-143, 31]]},
              pole_run((12, 5.6), (208, 5.6), 39, 11, 'Exchange Avenue, east of the gate'),
@@ -480,7 +500,7 @@ def stock_yards():
     v, k = -340.0, 0
     while v < 196:
         w = 7.3+1.2*hash01('shop', k)
-        if not (-9 < v < 5 or -9 < v+w < 5) and hash01('open', k) > .12:
+        if not any(a < v < b or a < v+w < b for a, b in ((-9, 5), (-219, -197))) and hash01('open', k) > .12:
             storeys = 2 if hash01('st', k) < .62 else 3 if hash01('st', k) > .8 else 1
             d = 14+7*hash01('deep', k)
             brick = hash01('m', k) > .62
@@ -490,11 +510,13 @@ def stock_yards():
         v += w
         k += 1
     rows, houses = projected([-7.5, -208, -409, 193, 394], [343, 444, 545, 646], box(-700, -700, 262, 700), 800, 'yards', [box(200, -12, 340, 0)])
+    rows.append([221, -800, 221, 800, 12.4])
+    traffic = yards_traffic()
     district = {
         'note': 'The far side of Halsted Street faced the yards with saloons, shops and lodgings. No plan of it was read, so this row is a stand-in: its lots, heights and fronts are reconstructions.',
         'source_ids': ['rascher_1891_stock_yards_atlas'], 'liberty': LIBERTY, 'buildings': shops, 'walks': walks, 'grass': [], 'curbs': curbs,
-        'earth': [[[-655, -345], [210.9, -345], [210.9, 205], [-655, 205]]],
-        'poles': poles, 'trees': young_trees(modelled), 'road_y': 0, 'wagons': [[60, .2, 90], [150, -4.6, 270], [-70, 2.2, 90]],
+        'earth': [[[-655, -345], [210.9, -345], [210.9, 205], [-655, 205]], *([[227.2, v0], [258.1, v0], [258.1, v1], [227.2, v1]] for v0, v1 in ((-212.5, -203.5), (-12, -3)))],
+        'poles': poles, 'trees': young_trees(modelled), 'road_y': 0, 'traffic': traffic,
         'far_streets': rows, 'far_houses': houses,
         'walkers': [{'pts': [[14, 3.4], [205, 3.4]], 'n': 10}, {'pts': [[-100, -3.8], [-14, -3.8]], 'n': 8}, {'pts': [[-540, -3.4], [-250, -3.4]], 'n': 6},
                     {'pts': [[229.4, -150], [229.4, -14]], 'n': 7}, {'pts': [[229.4, 12], [229.4, 150]], 'n': 5}, {'pts': [[98.6, -160], [98.6, -14]], 'n': 4}],

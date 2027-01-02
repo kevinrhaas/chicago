@@ -17,6 +17,18 @@ export function drawStalls(record,datum,bottom,api) {
   const walls=(p,draw)=>p.forEach((b,i)=>draw(frame(p[(i+1)%4],b),i));
   const course=(p,lo,hi,col)=>walls(p,f=>f.panel(0,f.w,lo,hi,col,0));
   const atGrade=bottom-datum;
+  // T-4928. A strut in the plane of a post, `half` either side of x, from
+  // [out, height] on the frame to [out, height] under the awning.
+  function strut({xy},x,half,[a,lo],[b,hi],thick) {
+    const l=Math.hypot(b-a,hi-lo), da=(hi-lo)/l*thick, dh=-(b-a)/l*thick;
+    const face=(...q)=>{for(const i of [0,1,2,0,2,3]) vertex(xy(q[i][0],q[i][1]),y(q[i][2]),dark);};
+    const at=(u,far,under)=>[u,(far?b:a)+under*da,(far?hi:lo)+under*dh];
+    const L=x-half,R=x+half;
+    face(at(L,0,0),at(L,1,0),at(R,1,0),at(R,0,0));
+    face(at(L,0,1),at(R,0,1),at(R,1,1),at(L,1,1));
+    face(at(R,0,0),at(R,1,0),at(R,1,1),at(R,0,1));
+    face(at(L,0,1),at(L,1,1),at(L,1,0),at(L,0,0));
+  }
 
   // A small blue-grey pyramid beside the log gateway on NBY 417270.
   function stockade(p) {
@@ -415,6 +427,13 @@ export function drawStalls(record,datum,bottom,api) {
       strip(xy(w,lip),xy(w,back),y(atGrade),y(1),wood);
       strip(xy(0,lip),xy(w,lip),y(atGrade),y(1),wood);
       slab([xy(0,lip),xy(w,lip),xy(w,back),xy(0,back)],y(.025),dark);
+    } else {
+      // T-4928. Close the stall below the counter: its back, both ends and
+      // the inner side of the counter. The seller stands on the ground.
+      panel(0,w,atGrade,1,wood,back);
+      strip(xy(0,back),xy(0,lip),y(atGrade),y(1),wood);
+      strip(xy(w,lip),xy(w,back),y(atGrade),y(1),wood);
+      strip(xy(w,lip),xy(0,lip),y(atGrade),y(1),wood);
     }
     panel(0,w,head,h,ivory,0);
     strip(xy(0),xy(0,back),y(1),y(head),wood);
@@ -426,8 +445,11 @@ export function drawStalls(record,datum,bottom,api) {
     for(let i=0;i<n;i++) {
       const x=i*step;
       ledge(x,x+.105,.02,head,tint,.062);
-      panel(x+.18,x+step-.18,.15,.79,ivory,.05);
-      panel(x+.23,x+step-.23,.2,.74,tint,.069);
+      // T-4928. The raised panels return to the counter front.
+      ledge(x+.18,x+step-.18,.15,.79,ivory,.05);
+      ledge(x+.23,x+step-.23,.2,.74,tint,.069);
+      // The awning rests on an iron strut from each post.
+      strut(f,x+.0525,.014,[.05,head-.6],[.665,head-.112],.03);
       const bands=light ? 2 : 6;
       for(let k=0;k<bands;k++) {
         const a=x+step*k/bands, b=x+step*(k+1)/bands;
@@ -449,18 +471,20 @@ export function drawStalls(record,datum,bottom,api) {
         gameDisplay(f,x+step/2,step,(i+row)%3,i+row);
         continue;
       }
-      panel(x+.2,x+step-.19,1.41,head-.16,'#435762',back+.068);
+      // T-4928. The fittings on the back wall lie against it.
+      panel(x+.2,x+step-.19,1.41,head-.16,'#435762',back+.014);
       if(light) continue;
       for(const t of [.27,.5,.73]) {
         const u=x+step*t;
-        panel(u-.023,u+.023,1.4,head-.14,ivory,back+.09);
+        panel(u-.023,u+.023,1.4,head-.14,ivory,back+.026);
       }
-      panel(x+.19,x+step-.18,head-.49,head-.44,ivory,back+.12);
-      panel(x+.29,x+.92,1.6,2.19,ivory,back+.15);
+      panel(x+.19,x+step-.18,head-.49,head-.44,ivory,back+.038);
+      panel(x+.29,x+.92,1.6,2.19,ivory,back+.05);
       for(let k=0;k<4;k++)
-        panel(x+.36,x+.85,1.68+k*.12,1.72+k*.12,tint,back+.17);
+        panel(x+.36,x+.85,1.68+k*.12,1.72+k*.12,tint,back+.062);
     }
     ledge(w-.105,w,.02,head,tint,.062);
+    strut(f,w-.0525,.014,[.05,head-.6],[.665,head-.112],.03);
   }
 
   // NBY 417520. The banded corner and the striped counter valance
@@ -496,7 +520,7 @@ export function drawStalls(record,datum,bottom,api) {
         ledge(edge-.09,edge+.09,2.5,eave,teal,.059);
         ledge(edge-.095,edge+.095,counterTop,1.105,bronze,.058);
         if(k===n)break;
-        panel(a+.12,b-.12,.24,.83,ivory,.037);
+        ledge(a+.12,b-.12,.24,.83,ivory,.037);
         panel(a+.158,b-.158,.278,.792,teal,.048);
         if(!light)for(let q=1;q<12;q++) {
           const t=a+.15+(b-a-.3)*q/12;
@@ -515,6 +539,14 @@ export function drawStalls(record,datum,bottom,api) {
         }
       }
     });
+
+    // T-4928. Two knee braces carry the deep corner of the roof screen.
+    // They rise from the end post and the middle one, clear of heads.
+    const front=frame(p[1],p[0]);
+    for(const u of [.08,w/2]) {
+      const out=1.92-2.05*(u+.12)/(w+.24);
+      strut(front,u,.03,[.03,1.98],[out*.74,eave],.07);
+    }
 
     // The counter turns the corner. The roof screen above it tapers
     // down the end and carries narrow horizontal shadow lines.
@@ -610,7 +642,7 @@ export function drawStalls(record,datum,bottom,api) {
         const n=Math.floor(w/1.57);
         for (let k=0;k<n;k++) {
           const x=w*(k+.5)/n;
-          panel(x-.57,x+.57,.48,h-1.26,tint,.065);
+          ledge(x-.57,x+.57,.48,h-1.26,tint,.065);
           panel(x-.52,x+.52,.53,h-1.31,ivory,.082);
           panel(x-.41,x+.41,.68,h-1.46,k%2?blue:red,.098);
           panel(x-.32,x+.32,.92,h-1.7,gold,.112);
@@ -619,7 +651,7 @@ export function drawStalls(record,datum,bottom,api) {
         if (i!==1) word(f,'GAMES',w/2-1.49,h-.94,.58,ivory);
         if(i===1) panel(.53,w-.53,h-.69,h-.56,ivory,.115);
       } else if (w>4) {
-        panel(w/2-.52,w/2+.52,.03,2.09,sill,.047);
+        ledge(w/2-.52,w/2+.52,.03,2.09,sill,.047);
         panel(w/2-.405,w/2+.405,.16,1.95,tint,.063);
       }
     });

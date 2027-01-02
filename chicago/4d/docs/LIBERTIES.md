@@ -55300,6 +55300,15 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **Ticket:** T-4915, T-4916, T-4917.
 **Recorded:** 2027-01-01.
 
+### L-small-supports-4926 — What the small things rest on
+
+**Decision:** Lay two timber skids under each cordwood stack in 1812 and 1835. Give the 1871 hand pump an open spout and a lever that turns on a pin. Close the arm of the 1904 clothes posts from below. Stand the posts of the two 1893 gate tents under their canvas. Carry the 1933 stall awnings on iron struts and close the stalls below the counter.
+**Evidence:** The stacks, pumps, posts, tents and stalls keep the places and sizes in their own records. The gate tents follow the same picture as before, and the corner stand of 1933 follows NBY 417520.
+**What is reconstructed:** No picture shows these fittings closely. The skids, the pin and its iron cheek, the struts, the two roof braces and the boarding below the counter are ordinary work of each period, sized to fit what was already drawn.
+**How to resolve:** Compare close photographs of a stacked woodpile, a yard pump, and the fair stands with the fittings shown here.
+**Ticket:** T-4926, T-4927, T-4928.
+**Recorded:** 2027-01-02.
+
 ### L-1893-downtown-four-4919 — Van Buren, Madison and the two warehouse corners
 
 **Decision:** Show furnished rooms at 53 Van Buren and bicycle repairs at 5 Madison. Join 45 South Water to the 2–12 Wabash warehouse and 63 Michigan to McCormick’s building on Lake. Keep each address selectable.
@@ -55478,6 +55487,15 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **Evidence:** Packers Avenue, Town of Lake. The pictures and plans are named in `data/city_places_1893/stock_yards_packing_1893.json`.
 **What is reconstructed:** Windows, doors, roof houses and colours of every building. Small sheds, tanks, chutes and bridges between the plants are left out. Stack heights are judged from the atlas’s drawings.
 **How to resolve:** Find dated views of the Armour and Swift plants.
+**Ticket:** T-4935.
+**Recorded:** 2027-01-02.
+
+### L-1893-district-transport-4935 — The street cars, wagons, carriages and trains of Englewood, Ashland Boulevard and the stock yards
+
+**Decision:** Run the Chicago City Railway's electric cars on 63rd Street, each a closed motor car with a closed trailer, on two tracks under a bare overhead wire. Run delivery wagons, buggies and a farm wagon on 63rd Street and the side streets, and passenger and freight trains on the tracks in Wallace Street, whose gates come down before each one. Run private carriages and buggies on Ashland Boulevard, with no street cars. Run drovers' and packers' wagons and buggies through the stock yards gate, and draw a cattle train along the shipping pens. This takes the place of the sentence in `L-1893-districts-fabric-4935` that left wagons, street cars and trains out.
+**Evidence:** The Street Railway Review, volume 3 (`street_railway_review_1893`). Its August number has electric cars on 61st and 63rd Streets hauling trailers. Page 671 is a photograph of motor car No. 367 on the 63rd Street line, 9 October 1893. Pages 685 to 688, with readings of 31 July 1893, put eight motor cars and eight trailers on a stretch of line at 63rd Street and Sherman Avenue, now Lowe, one block west of Wallace. The council passed the overhead wire for 63rd Street "to west terminus of tracks" on 23 February 1893 (`chicago_street_railway_ordinance_map_1897`). The insurance sheets of 1895 draw the tracks in Wallace Street, the platform and the street car tracks, and the photographs of 1895 show the gates. The atlas of 1891 draws the tracks by the shipping pens. No source read puts a street railway on Ashland Boulevard.
+**What is reconstructed:** That the electric cars had replaced horse cars west of Wentworth Avenue by 1 July 1893: the sources put them there by 31 July and give no first day. That the trailers were closed: open ones may have run in summer. The cars' lengths, colours, stops and times; only No. 367 has a number, because no other is known. The poles and their spacing. The names, colours and make-up of the trains, how often they ran and where they stopped: no timetable was read. The engines and coaches are those made for the city of 1871, so they are older in form than most of 1893. The shape, paint and number of every wagon and carriage, and the rounds they drive. None carries a name, because no owner is known. Halsted Street's cars at the yards are left out. So is the livestock in the cattle cars. The men on the wagons, cars and engines are anonymous and wear clothes made for the fair's visitors and the town of 1904.
+**How to resolve:** Read the Chicago City Railway's reports and the Englewood newspapers of spring 1893 for the day the electric cars began, a railroad guide of July 1893 for the trains, and the yard company's reports for its engines.
 **Ticket:** T-4935.
 **Recorded:** 2027-01-02.
 

@@ -1123,7 +1123,7 @@ export async function createBackYards({
         const ps = 0.055;
         frameBox(buf, f, -ps, ps, -ps, ps, y0 - 0.15, y0 + h, varied(PAINT.post, 500 + i), k);
         // the cross arm across the line's run (along the frame's w), a little under the top
-        frameBox(buf, f, -0.035, 0.035, -arm / 2, arm / 2, y0 + h - 0.2, y0 + h - 0.11, varied(PAINT.post, 600 + i), k);
+        frameBox(buf, f, -0.035, 0.035, -arm / 2, arm / 2, y0 + h - 0.2, y0 + h - 0.11, varied(PAINT.post, 600 + i), k, { bottom: true }); // T-4927: seen from below
         if (!light) {
           // two braces under the arm
           for (const side of [-1, 1]) {

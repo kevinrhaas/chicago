@@ -556,5 +556,18 @@
   "The passage at the south-east corner of the court is dark in the plate; its two piers and the low block follow it, its walls and ceiling are plain guesses.",
   "Rooms behind the shop and office windows are guesses.",
   "The flagpole's height above its cap is estimated from the photographs."
- ]
+ ],
+ "documented": "The fronts on LaSalle, Adams and Quincy Streets follow photographs of 1888 to about 1912. The entrances, the vestibule and the glass-roofed court follow plates printed in 1888.",
+ "pictures": {
+  "lasalle_entrance_1888": {"caption": "The LaSalle Street entrance, printed in 1888 under the name of the other door."},
+  "lasalle_gable_1888": {"caption": "The top of the LaSalle Street front, printed in 1888."},
+  "nw_1893": {"caption": "The Rookery from LaSalle and Adams Streets. The page that prints it dates it 1893.", "date": "1893", "years": [1893, 1893]},
+  "sw_1891": {"caption": "The whole LaSalle Street front, 1891.", "date": "1891"},
+  "adams_entrance_1888": {"caption": "The Adams Street entrance, printed in 1888 under the name of the other door."},
+  "vestibule_1888": {"caption": "The LaSalle Street vestibule as first built, printed in 1888."},
+  "court_east_1888": {"caption": "The glass-roofed court as first built, looking east, printed in 1888."},
+  "court_west_1888": {"caption": "The glass-roofed court as first built, looking west, printed in 1888."},
+  "sw_1912": {"caption": "The Rookery from LaSalle and Quincy Streets, about 1912.", "date": "about 1912"},
+  "habs_rookery_il_1030_drawings": {"caption": "Measured drawings of the Rookery, made in 1967 after later changes inside."}
+ }
 }

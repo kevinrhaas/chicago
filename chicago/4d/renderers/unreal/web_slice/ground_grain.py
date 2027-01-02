@@ -84,30 +84,48 @@ TURF_SHOWN = TURF_NOISE + ('float V = 0.30 * (W.Noise(EN / 0.9 + 21) - 0.5);\n'
                            'return lerp(Dark * 0.62, Light, saturate((T.r - 0.22) * 2.1 + V)) / lerp(Dark * 0.62, Light, saturate((Mean - 0.22) * 2.1 + V));')
 
 
-# The far prairie (terrain.js, FAR_SWARD_FRAGMENT): from a visitor's near grasses on, the web lays the blades once more over its ground,
-# turned and eleven times as large, which a flat view draws out into long streaks; from above they fade. The picture of a tile was taken
-# from above, so it has the far prairie's colour and its patches and lacks only these. Where and how strongly: the web's own map (plants_year.js, `sward`).
-# Left out: the web holds them back by six tenths at the very edge of the water.
+# The far prairie (terrain.js, FAR_SWARD_FRAGMENT): with the distance from the visitor the web lays its communities' own colours over the ground,
+# with the patches of the prairie and with the blades once more, turned and eleven times as large, which a flat view draws out into long streaks;
+# from above a finer read of the patches stands in for them. A tile's picture is taken without it; how much of each spot it covers at its fullest,
+# paths and wet ground told apart, is a picture of the tile's own, and the map of colours and the numbers come with the export (tile_capture.js, farRecord).
 FAR_SAYS = ('mat2(0.6157, 0.7880, -0.7880, 0.6157) * chiFsEN / uFarSwRamp.w', 'texture2D(uSward, chiFsUv).r / max(uSwardMean, 1e-6)', 'smoothstep(uFarSwRamp.x, uFarSwRamp.y, distance(vChiWorld, cameraPosition))',
-            'smoothstep(0.12, 0.34, abs(cameraPosition.y - vChiWorld.y) / max(distance(vChiWorld, cameraPosition), 1.0))', 'mix(mix(1.0, chiFsGrain, uFarSwRamp.z),')
+            'smoothstep(0.12, 0.34, abs(cameraPosition.y - vChiWorld.y) / max(distance(vChiWorld, cameraPosition), 1.0))',
+            'mix(mix(1.0, chiFsGrain, uFarSwRamp.z), 1.0 + 0.24 * uMacroGain * chiFine.r + 0.10 * chiFine.g, chiFsSteep)',
+            'vec3 chiFsC = chiFs.rgb * chiFs.rgb * uFarSwGain * (1.0 + mix(0.18, 0.30, chiFar) * chiPatch) * (vec3(1.0) + vec3(0.07, 0.035, -0.13) * chiMacro.a) * chiFsTex;',
+            'chiPrairie = mix(chiPrairie, diffuseColor.rgb * min(vec3(1.0), chiFsC), chiFsW);', 'mat2(0.8910, -0.4540, 0.4540, 0.8910) * vChiWorld.xz / uMacroM', 'float chiPatch = chiMacro.r * uMacroGain;',
+            'float chiFar = smoothstep(150.0, 600.0, distance(vChiWorld, cameraPosition));', 'mat2(0.5446, -0.8387, 0.8387, 0.5446) * vChiWorld.xz / (uMacroM * 0.1729) + vec2(0.37, 0.61)) - uMacroMean')
 FAR_AT = 'return (float2(P.x, -P.y) / 100 - Box.xy) / Box.zw;'
 FAR_BLADES_AT = 'float2 EN = float2(P.x, -P.y) / 100; return float2(0.6157 * EN.x - 0.7880 * EN.y, 0.7880 * EN.x + 0.6157 * EN.y) / Metres;'
-FAR_HERE = ('if (any(At <= 0) || any(At >= 1)) return 0;\n'
-            'return M * smoothstep(Start, Full, length(Near) / 100);')
-FAR_SHOWN = 'return lerp(1 + Streak * (Blades.r / Mean - 1), 1, smoothstep(0.12, 0.34, abs(Near.z) / max(length(Near), 100)));'
+FAR_PATCH_AT = 'float2 V = P.xy / 100; return float2(0.8910 * V.x + 0.4540 * V.y, -0.4540 * V.x + 0.8910 * V.y) / Metres;'
+FAR_FINE_AT = 'float2 V = P.xy / 100; return float2(0.5446 * V.x + 0.8387 * V.y, -0.8387 * V.x + 0.5446 * V.y) / (Metres * 0.1729) + float2(0.37, 0.61);'
+FAR_HERE = 'return Share * smoothstep(Start, Full, length(Near) / 100);'
+FAR_SHOWN = ('float M = length(Near) / 100; float4 A = Patch - Mid, F = Fine - Mid;\n'
+             'float Blade = lerp(lerp(1, Blades.r / Mean, Streak), 1 + 0.24 * Most * F.r + 0.10 * F.g, smoothstep(0.12, 0.34, abs(Near.z) / 100 / max(M, 1)));\n'
+             'return Own * min(1, Map.rgb * Map.rgb * Gain * (1 + lerp(0.18, 0.30, smoothstep(150, 600, M)) * A.r * Most) * (1 + float3(0.07, 0.035, -0.13) * A.a) * Blade);')
+PATCHES = """
+const [web, out] = process.argv.slice(1); const fs = await import('node:fs');
+const { MACRO_PX, MACRO_M, macroPixels, macroStats } = await import(web + '/prairie-macro.js');
+const px = macroPixels(), { mean, gain } = macroStats(px); fs.writeFileSync(`${out}/patches.rgba`, Buffer.from(px.buffer));
+console.log(JSON.stringify({ size: MACRO_PX, metres: MACRO_M, mean, gain }));
+"""
 
 
-def far(out: Path, sward: dict, export: Path, web=WEB) -> dict:
-    """The map of the far prairie as a picture, with the web's numbers."""
+def far(out: Path, layer: dict, export: Path, web=WEB) -> dict:
+    """The far prairie's map of colours and the web's patches as pictures, with the web's numbers."""
     text = re.sub(r'\s+', ' ', (Path(web) / 'terrain.js').read_text())
     for line in FAR_SAYS:
         if text.count(line) != 1:
             raise ValueError(f"terrain.js: the far prairie's line is there {text.count(line)} times, not once: {line[:80]}")
-    share = (Path(export) / sward['file']).read_bytes()
-    if len(share) != sward['w'] * sward['h'] or not any(share):
-        raise ValueError(f"{sward['file']}: {len(share)} bytes, {sum(map(bool, share))} of them over nothing, are no map of {sward['w']} x {sward['h']}")
-    (out / 'far.png').write_bytes(png(b''.join(bytes((v, v, v, 255)) for v in share), sward['w'], sward['h']))
-    return {**sward, 'file': str(out / 'far.png')}
+    seen = (Path(export) / layer['file']).read_bytes()
+    if len(seen) != layer['w'] * layer['h'] * 4 or not any(seen[3::4]):
+        raise ValueError(f"{layer['file']}: {len(seen)} bytes, {sum(map(bool, seen[3::4]))} spots over nothing, are no map of {layer['w']} x {layer['h']}")
+    (out / 'far.png').write_bytes(png(bytes(b if i % 4 != 3 else 255 for i, b in enumerate(seen)), layer['w'], layer['h']))
+    said = json.loads(subprocess.run(['node', '--input-type=module', '-e', PATCHES, str(WEB), str(out)], check=True, capture_output=True, text=True).stdout)
+    raw = out / 'patches.rgba'
+    (out / 'patches.png').write_bytes(png(raw.read_bytes(), said['size']))
+    raw.unlink()
+    (out / 'far_none.png').write_bytes(png(b'\0\0\0\xff' * 16, 4))      # for a tile the far prairie nowhere covers
+    return {**layer, 'file': str(out / 'far.png'), 'none': {'file': str(out / 'far_none.png')}, 'patches': {**said, 'file': str(out / 'patches.png')}}
 
 
 def turf_files(year, web=WEB, data=DATA) -> list:
@@ -159,7 +177,7 @@ def png(rgba: bytes, size: int, high: int | None = None) -> bytes:
     return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', size, high or size, 8, 6, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(rows, 9)) + chunk(b'IEND', b'')
 
 
-def write(out: Path, web=WEB, year=None, sward=None, export=None) -> dict:
+def write(out: Path, web=WEB, year=None, layer=None, export=None) -> dict:
     """The two tiles as PNG in `out`: {name: {file, size, metres, mean, tone, relief}}, the turf of a year that has one, and the far prairie of an export that brings its map."""
     out.mkdir(parents=True, exist_ok=True)
     said = json.loads(subprocess.run(['node', '--input-type=module', '-e', NODE, str(web), str(out)], check=True, capture_output=True, text=True).stdout)
@@ -175,6 +193,6 @@ def write(out: Path, web=WEB, year=None, sward=None, export=None) -> dict:
         said[name].update(n, file=str(out / f'{name}.png'))
     if year and (town := turf(out, year, web)):
         said['turf'] = town
-    if sward:
-        said['far'] = far(out, sward, export, web)
+    if layer:
+        said['far'] = far(out, layer, export, web)
     return said

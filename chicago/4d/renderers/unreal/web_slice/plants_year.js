@@ -316,12 +316,6 @@ export async function open(a, held) {
   };
   const shapes = new Shapes(year, { shapes: held?.shapes ?? [], wear, prototype, slug });
   return {
-    /** Where the web's ground takes the far prairie's colour and how much of it is grass (terrain.js, FAR_SWARD_FRAGMENT): its own map, and the numbers that go with it. */
-    sward: async () => {
-      let u = null; a.terrain.group.traverse((o) => { for (const m of [].concat(o.material ?? [])) { const v = a.renderer.properties.get(m).uniforms; if (v?.uFarSwMap?.value && v.uFarSwRamp.value.z > 0) u ??= v; } });
-      if (!u) return null; const map = await materialPort(a.renderer, { shaderPatched: new Set() }).read(u.uFarSwMap.value), b = u.uFarSwBox.value, r = u.uFarSwRamp.value;
-      await put('sward/far.bin', map.px.filter((_, i) => i % 4 === 3)); return { file: 'sward/far.bin', w: map.w, h: map.h, box: [b.x, b.y, 1 / b.z, 1 / b.w], start_m: r.x, full_m: r.y, streak: r.z, grain_m: r.w };
-    },
     told: () => ({ shapes: shapes.list.map((s) => ({ ...s, ...filed.get(s.id) })), materials }),
     sample: async (tiles) => ({ ...await sampleYear({ year, shapes, tiles }), drawn_otherwise: year.odd, at_an_edge: year.edge }),
     async pack(i, j) { year.odd = year.edge = year.proved = 0; const t = await packTile({ year, shapes, i, j }); if (!t) return { plants: null }; await put(`plants/e${i}_n${j}.bin`, t.bytes); return { ...t, bytes: t.bytes.length, drawn_otherwise: year.odd, at_an_edge: year.edge, height_off_m: year.lift }; },

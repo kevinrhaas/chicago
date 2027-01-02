@@ -38,8 +38,8 @@ The Goodspeed woodcut draws a thin spire with an angel on the middle roof. Every
 ## Heights
 
 The photographs, solved with the 1891 plan for scale, put the eaves at 42.5 m and the ridge at
-61.4 m. The 1906 Sanborn gives 132 ft to the eaves and 194 ft to the peak (40.2 and 59.1 m), about 5% and 4%
-less; a Rand, McNally guide prints 185 ft. The photographs agree with one another, so they are followed.
+60.9 m, with the walk round it at 58.1 m. The 1906 Sanborn gives 132 ft to the eaves and 194 ft to the peak
+(40.2 and 59.1 m), about 5% and 3% less; a Rand, McNally guide prints 185 ft. The photographs agree with one another, so they are followed.
 
 ## Documented
 

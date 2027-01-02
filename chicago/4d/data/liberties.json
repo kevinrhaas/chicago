@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 2035,
+  "count": 2037,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -115630,6 +115630,42 @@
       ]
     },
     {
+      "id": "L-small-supports-4926",
+      "title": "What the small things rest on",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-02",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Lay two timber skids under each cordwood stack in 1812 and 1835. Give the 1871 hand pump an open spout and a lever that turns on a pin. Close the arm of the 1904 clothes posts from below. Stand the posts of the two 1893 gate tents under their canvas. Carry the 1933 stall awnings on iron struts and close the stalls below the counter."
+        },
+        {
+          "label": "Evidence",
+          "text": "The stacks, pumps, posts, tents and stalls keep the places and sizes in their own records. The gate tents follow the same picture as before, and the corner stand of 1933 follows NBY 417520."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "No picture shows these fittings closely. The skids, the pin and its iron cheek, the struts, the two roof braces and the boarding below the counter are ordinary work of each period, sized to fit what was already drawn."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare close photographs of a stacked woodpile, a yard pump, and the fair stands with the fittings shown here."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-02."
+        }
+      ],
+      "work_refs": [
+        "T-4926",
+        "T-4927",
+        "T-4928"
+      ]
+    },
+    {
       "id": "L-1893-downtown-four-4919",
       "title": "Van Buren, Madison and the two warehouse corners",
       "section": "per_subject",
@@ -116334,6 +116370,40 @@
         {
           "label": "How to resolve",
           "text": "Find dated views of the Armour and Swift plants."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-02."
+        }
+      ],
+      "work_refs": [
+        "T-4935"
+      ]
+    },
+    {
+      "id": "L-1893-district-transport-4935",
+      "title": "The street cars, wagons, carriages and trains of Englewood, Ashland Boulevard and the stock yards",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-02",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Run the Chicago City Railway's electric cars on 63rd Street, each a closed motor car with a closed trailer, on two tracks under a bare overhead wire. Run delivery wagons, buggies and a farm wagon on 63rd Street and the side streets, and passenger and freight trains on the tracks in Wallace Street, whose gates come down before each one. Run private carriages and buggies on Ashland Boulevard, with no street cars. Run drovers' and packers' wagons and buggies through the stock yards gate, and draw a cattle train along the shipping pens. This takes the place of the sentence in `“The streets, houses, people and animals round the modelled buildings”` that left wagons, street cars and trains out."
+        },
+        {
+          "label": "Evidence",
+          "text": "The Street Railway Review, volume 3 (The Street Railway Review, volume 3. Chicago, Windsor & Kenfield Publishing…). Its August number has electric cars on 61st and 63rd Streets hauling trailers. Page 671 is a photograph of motor car No. 367 on the 63rd Street line, 9 October 1893. Pages 685 to 688, with readings of 31 July 1893, put eight motor cars and eight trailers on a stretch of line at 63rd Street and Sherman Avenue, now Lowe, one block west of Wallace. The council passed the overhead wire for 63rd Street \"to west terminus of tracks\" on 23 February 1893 (Maps of Chicago street railway lines, with notes of the ordinances each line…). The insurance sheets of 1895 draw the tracks in Wallace Street, the platform and the street car tracks, and the photographs of 1895 show the gates. The atlas of 1891 draws the tracks by the shipping pens. No source read puts a street railway on Ashland Boulevard."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "That the electric cars had replaced horse cars west of Wentworth Avenue by 1 July 1893: the sources put them there by 31 July and give no first day. That the trailers were closed: open ones may have run in summer. The cars' lengths, colours, stops and times; only No. 367 has a number, because no other is known. The poles and their spacing. The names, colours and make-up of the trains, how often they ran and where they stopped: no timetable was read. The engines and coaches are those made for the city of 1871, so they are older in form than most of 1893. The shape, paint and number of every wagon and carriage, and the rounds they drive. None carries a name, because no owner is known. Halsted Street's cars at the yards are left out. So is the livestock in the cattle cars. The men on the wagons, cars and engines are anonymous and wear clothes made for the fair's visitors and the town of 1904."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Read the Chicago City Railway's reports and the Englewood newspapers of spring 1893 for the day the electric cars began, a railroad guide of July 1893 for the trains, and the yard company's reports for its engines."
         },
         {
           "label": "Recorded",

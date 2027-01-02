@@ -2,18 +2,34 @@
  "structure_id": "womans_temple_1893",
  "view": "rand-mcnally-1893",
  "model": "renderers/web/js/city-1893/womans-temple.js",
- "model_sha256": "d4d3710453c9b4c234e46f72266f9518991230a3fd2aa0658a605d270b675804",
+ "model_sha256": "9a1b1f42f357d7d942a8fc166e730baf1bb103fab40f9bca631871d13af86d17",
  "camera_sha256": "7809baa42eb73d8c430b4e3d7dc26803132dc634179fc93d778d581227874092",
  "photo_sha256": "d953b0a455813a5dbbf4d5e66e0f38f3ce108b8545c3686700cc36b7c14d4963",
  "side_by_side": "docs/RESEARCH/photo-match/womans_temple_1893/rand-mcnally-1893-side-by-side.jpg",
  "verdict": "matches",
  "differences": [
   {
+   "what": "The turret cones are full and nearly straight sided from the collar to a short flare at the eave, and their finials stand higher",
+   "status": "fixed"
+  },
+  {
+   "what": "The walk round each wing ridge lies lower and wider, with its rail on brackets clear of the edge; the ridge is half a metre lower",
+   "status": "fixed"
+  },
+  {
+   "what": "The eyebrow dormers have shorter windows and taller, more pointed hoods",
+   "status": "fixed"
+  },
+  {
+   "what": "The roof tops are placed between the views: the north-east photographs put the ridge up to 0.5 m lower and the south-east one up to 0.5 m higher, which is the spread of the camera fits there",
+   "status": "within tolerance"
+  },
+  {
    "what": "The eave runs as one overhanging line between the gables and sweeps out into each turret roof",
    "status": "fixed"
   },
   {
-   "what": "The attic dormers have broad flat flared hoods",
+   "what": "The attic dormers have broad flared hoods",
    "status": "fixed"
   },
   {
@@ -61,7 +77,7 @@
    "status": "within tolerance"
   },
   {
-   "what": "The turret cones are slightly slimmer and the gable crosses slightly thinner than the pictures show",
+   "what": "The gable crosses are slightly thinner than the pictures show",
    "status": "within tolerance"
   },
   {

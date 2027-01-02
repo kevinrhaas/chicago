@@ -1,0 +1,20 @@
+{
+  "id": "street_railway_review_1893",
+  "type": "article",
+  "citation": "The Street Railway Review, volume 3. Chicago, Windsor & Kenfield Publishing Company, 1893.",
+  "author": "Windsor & Kenfield Publishing Company",
+  "date": "1893",
+  "describes_date": "1893",
+  "repository": "Internet Archive, item streetrailway03amer",
+  "url": "https://archive.org/details/streetrailway03amer",
+  "locator": "P. 313 (May: the 61st Street line ready); p. 476 (35th, 47th and 61st Street lines electric 'since some time in May'); the 15 August number (electric lines on 61st and 63rd Streets, one motor car hauling trailers); p. 671, 15 October (photograph of motor car No. 367 on the 63rd Street line, 9 October 1893); pp. 685-688, 15 November (the company's electric plant, readings of 31 July 1893).",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published in the United States before 1931.",
+  "asset_use": "inventory",
+  "verified": true,
+  "access_notes": "Read in the archive's page images and its text, 2 January 2027. The image number is the printed page plus 33.",
+  "note": "The November report sets a section of the electric plant at 'Sixty-third street and Sherman avenue', 12,320 feet from the power house, with eight motor cars and eight trailers on it. Sherman is the old name of Lowe Avenue, one block west of Wallace Street. Wheels 30 inches, sixty-one motor cars, most of them hauling one trailer. About a hundred miles of the company's track were still worked by horses.",
+  "what_it_supplies": ["the company, the motive power and the trailers on 63rd Street in the summer of 1893", "the shape of a motor car on that line: closed, tall windows, a dark panel with its number, a light lettered sill, one truck"],
+  "what_it_does_not_supply": ["the day electric cars replaced horse cars west of Wentworth Avenue", "the cars' colours, sizes and times", "where the cars stopped"]
+}

@@ -29,5 +29,11 @@
   "The north and west sides, the dining room, laundry and kitchens: outlines and storeys from the atlas, openings chosen.",
   "The ridge chimneys follow the lithograph of 1866 and one of the two cards; the other card was retouched and has none.",
   "The colours: the cards are tinted by hand."
- ]
+ ],
+ "documented": "The fronts on Halsted Street and to the south follow two postcards printed a few years after the fair. The plan follows the atlas of 1891.",
+ "pictures": {
+  "hotel_southeast": {"caption": "The Transit House from the south-east, a hand-tinted postcard of about 1905 to 1910."},
+  "hotel_northeast": {"caption": "The Transit House from the north-east, a hand-tinted postcard of about 1905 to 1910."},
+  "hough_house_1866_lithograph": {"caption": "The hotel as first built, when it was called the Hough House, a print of 1866."}
+ }
 }

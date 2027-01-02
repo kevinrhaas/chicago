@@ -478,6 +478,12 @@ MULTISETS: dict[tuple[str, str], str] = {
         "one element per principal roof, by the slot it stands in",
     ("tools/forb_clamp_baseline.json", "_"):
         "prose, one element per line, with blank lines between paragraphs",
+    ("data/context/1893_englewood.json", "consist"):
+        "one vehicle of a train, in order from the head: a train has several coaches or box cars (T-4935)",
+    ("data/context/1893_englewood.json", "roads"):
+        "one car in turn on the line, giving its company's route: two cars in three are the same company's (T-4935)",
+    ("data/context/1893_stock_yards.json", "consist"):
+        "one vehicle of a train, in order from the head: a stock train has several stock cars (T-4935)",
 }
 
 

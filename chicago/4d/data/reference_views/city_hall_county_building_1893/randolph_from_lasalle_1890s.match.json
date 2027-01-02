@@ -2,15 +2,27 @@
   "structure_id": "city_hall_county_building_1893",
   "view": "randolph_from_lasalle_1890s",
   "model": "renderers/web/js/city-1893/city-hall.js",
-  "model_sha256": "7984e185b577e7c675ee46f6b6aff1d99b1343c104c4518af159c99fccc5a2bc",
-  "camera_sha256": "3085f180edf67c808df15c67d4f97dcc254c06f9acbdac9436897502d0fac220",
+  "model_sha256": "141501f34f3618b63e833b438a7d854620d7df6bf9d256f8e61a5e3c8519803b",
+  "camera_sha256": "659b69bcf69a8023a6ac2a0e3288c49d81d7b8cd8090235dcd929ed9f4ab2b74",
   "photo_sha256": "d6169ed19efa45e25646dbf232998cd8801d130a87d0f5efa988c7252542f537",
   "side_by_side": "docs/RESEARCH/photo-match/city_hall_county_building_1893/randolph_from_lasalle_1890s-side-by-side.jpg",
-  "verdict": "differs",
+  "verdict": "matches",
   "differences": [
     {
       "what": "People, carriages, cable cars, lamps, poles, wires, pavement and neighbours: the scene draws them",
       "status": "not shown"
+    },
+    {
+      "what": "The attic centre over each street end is narrower: the tips of its pediment stand 7.15 m from the middle at 36.0 m, with two pilasters each side at 4.0 and 5.85 m",
+      "status": "fixed"
+    },
+    {
+      "what": "The wall behind the street-end columns comes about 1.6 m farther forward and has one large window under a round hood on brackets, 4.5 m wide, with its crown near 20 m; two arched lights stand on the hood. The pier behind each pair of columns steps back in four narrow faces, placed through the five cameras",
+      "status": "fixed"
+    },
+    {
+      "what": "The render's shadows covered only part of the block, and its sun was guessed. The shadows now cover the whole building, and the sun is set from the shadows on the columns in the picture",
+      "status": "fixed"
     },
     {
       "what": "The pediments on all six fronts are one clean triangle set back in its frame, down to the cornice; the parapet stops at each side and runs on only a little way behind",
@@ -57,7 +69,7 @@
       "status": "fixed"
     },
     {
-      "what": "The shafts ran together into pale slabs because the render was lit flat. The picture is lit low from the north-west, and the model is now lit the same way, which leaves dark gaps between the shafts. The camera was checked and kept: the front pair is as wide in the render as in the picture (50 px at 3.3 times size), and the 16 points miss by 1.7 px on average",
+      "what": "The shafts ran together into pale slabs because the render was lit flat. The picture is lit low from just north of west, and the model is now lit the same way, which leaves dark gaps between the shafts. The camera was checked and kept: the front pair is as wide in the render as in the picture (50 px at 3.3 times size), and the 16 points miss by 1.7 px on average",
       "status": "fixed"
     },
     {
