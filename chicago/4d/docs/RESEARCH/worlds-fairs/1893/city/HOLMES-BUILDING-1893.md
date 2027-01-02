@@ -39,6 +39,9 @@ record says `check_required`.
   One Wallace bay comes down to a low storey with its own small windows.
 - The round bay's plan: a flat light on the Wallace side, then a curve of 1.6 m radius. It was solved
   from both photographs of 1895 and checked on one of the 1930s. All three agree on its left edge.
+- Two builds of brick. Paler work stands on darker, with a joint at about 9.1 m on 63rd and 8.4 m on
+  the north half of Wallace. It drops to 6.9 m between the middle and south bays and is ragged at the
+  alley. It may mark the storey added in 1892; no record says so.
 - The corner entrance under the round bay, the shop windows, the awnings and the iron lintel.
 - In August 1895: E. H. ROBINSON, DRUGGIST; JEWELRY; 703; FRUITS (only the last four letters are
   clear); ICE CREAM, SODA; GARBAGE BOXES, ASH BOXES; CARPET RENOVATORS.

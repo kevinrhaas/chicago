@@ -2,12 +2,24 @@
  "structure_id": "womans_temple_1893",
  "view": "main-entrance-c1892",
  "model": "renderers/web/js/city-1893/womans-temple.js",
- "model_sha256": "1699e0e88060e29729e396297f00fa059f5640d8c66ae7d3d7ed392b03da28a2",
+ "model_sha256": "d4d3710453c9b4c234e46f72266f9518991230a3fd2aa0658a605d270b675804",
  "camera_sha256": "80f3e9113f2c3644ce9a435c3cd685a93214451032ae89c0c0d50dcfb5b64c6d",
  "photo_sha256": "0761357c1cd98589083a87091cecc17e9d1899e37007c0741965e6e84f9744e8",
  "side_by_side": "docs/RESEARCH/photo-match/womans_temple_1893/main-entrance-c1892-side-by-side.jpg",
  "verdict": "differs",
  "differences": [
+  {
+   "what": "A rough course separates the foot of the spandrel carving from the pilaster brackets",
+   "status": "fixed"
+  },
+  {
+   "what": "Windows beside the arch: higher heads under one large lintel stone, a stone transom over a single pane on the ground floor",
+   "status": "fixed"
+  },
+  {
+   "what": "Close to, the rough stone breaks in irregular facets with no stepped patches",
+   "status": "fixed"
+  },
   {
    "what": "Spandrels: close curling leaves, scrolls with closed centres and drilled rosettes",
    "status": "fixed"
@@ -17,7 +29,19 @@
    "status": "fixed"
   },
   {
-   "what": "The bands end in three thin cusped arches, narrow, broad and narrow, flush with the stone",
+   "what": "The arch is measured again on both pictures: straight sides to about 5 m and a flatter head, with a short splay and a deep plain arch inside",
+   "status": "fixed"
+  },
+  {
+   "what": "The outer ring runs down in one piece to the pedestal cap, with no stub, slot or fin",
+   "status": "fixed"
+  },
+  {
+   "what": "Three cusped arches with drops, narrow, broad and narrow, stand on the cap across the whole splay",
+   "status": "fixed"
+  },
+  {
+   "what": "The undersides of lintels and arches are plain cut granite",
    "status": "fixed"
   },
   {
@@ -65,7 +89,7 @@
    "status": "not shown"
   },
   {
-   "what": "The walk rises about 0.27 m toward the porch; the scene keeps it level",
+   "what": "The walk rises about 0.27 m toward the porch; the scene keeps it level, so the pedestals stand a little taller",
    "status": "within tolerance"
   },
   {

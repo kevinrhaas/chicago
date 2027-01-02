@@ -9,10 +9,10 @@ import { relief, volute, curledLeaf, flower, foliage, undergrowth } from './carv
 export const STONE = ['#4d443b', '#b0a79d', '#d9d1c6'], DIM = ['#463e36', '#a69d92', '#cfc6ba'], TERRA = ['#4f3a31', '#a6877a', '#c9a99b'];
 
 /** The field between the arch, the roundel, the pilaster and the belt: x from the porch's centre line, y over `y0`. */
-export function spandrel({ w, h, y0, yc, ro, round: [rx, ry, rr] }) {
-  const R = relief(w, h, 130), room = (x, y) => Math.min(Math.hypot(x, y + y0 - yc) - ro, Math.hypot(x - rx, y + y0 - ry) - rr, w - x, h - y, y + 0.02);
+export function spandrel({ w, h, y0, gap, round: [rx, ry, rr] }) {
+  const R = relief(w, h, 130), room = (x, y) => Math.min(gap(x, y + y0), Math.hypot(x - rx, y + y0 - ry) - rr, w - x, h - y, y + 0.02);
   undergrowth(R, room, 17, { r: 0.1, n: 9000 });
-  const big = [[3.33, 8.68 - y0, 0.36], [5.28, 6.68 - y0, 0.35], [5.43, 4.62 - y0, 0.33]], placed = [];
+  const big = [[3.33, 8.68 - y0, 0.36], [5.28, 6.68 - y0, 0.35], [5.43, 5.24 - y0, 0.33]], placed = [];
   big.forEach(([x, y, r], i) => { volute(R, x, y, r, i % 2 ? 1 : -1, 1.2 + i * 2); placed.push([x, y, r]); });
   foliage(R, room, [[0.25, 400], [0.19, 2500], [0.145, 5000], [0.1, 8000], [0.06, 9000]], { seed: 41, placed });
   return R;
@@ -39,21 +39,21 @@ export function mirrored(h = 0.96, w = 0.84) {
   return R;
 }
 /** Where the bands end on the pedestal: three cusped arches, narrow, broad and narrow, on four small drops. */
-export function hem(w, h = 0.52) {
-  const R = relief(w, h, 210), X = [0.045, 0.235, 0.755, 0.955].map((t) => t * w), spring = 0.17, lines = [];
+export function hem(w = 1.884, h = 0.6) {
+  const R = relief(w, h, 210), X = [0.04, 0.265, 0.735, 0.96].map((t) => t * w), spring = 0.24, lines = [];
   for (let i = 0; i < 3; i++) {
-    const a = X[i], b = X[i + 1], lobes = i === 1 ? 5 : 3, rise = i === 1 ? 0.17 : 0.13, P = (t) => [a + (b - a) * t, spring + rise * Math.sin(Math.PI * t) ** 0.8], pts = [];
-    for (let j = 0; j < lobes; j++) for (let q = 0; q <= 8; q++) { const t = (j + q / 8) / lobes, [x, y] = P(t); pts.push([x, y + 0.028 * Math.sin(Math.PI * q / 8)]); }
+    const a = X[i], b = X[i + 1], lobes = i === 1 ? 5 : 3, rise = i === 1 ? 0.18 : 0.12, P = (t) => [a + (b - a) * t, spring + rise * Math.sin(Math.PI * t) ** 0.8], pts = [];
+    for (let j = 0; j < lobes; j++) for (let q = 0; q <= 8; q++) { const t = (j + q / 8) / lobes, [x, y] = P(t); pts.push([x, y + 0.03 * Math.sin(Math.PI * q / 8)]); }
     lines.push(pts);
   }
   const top = (x) => { for (const l of lines) for (let i = 0; i < l.length - 1; i++) if (x >= l[i][0] && x < l[i + 1][0]) return l[i][1] + (l[i + 1][1] - l[i][1]) * (x - l[i][0]) / (l[i + 1][0] - l[i][0]); return h; };
   // leaves fill the bands above the cusps; the stone below them is smooth and flush
   const above = (x, y) => (x < X[0] || x > X[3] ? -1 : Math.min(y - top(x) - 0.02, h - y + 0.03, ...X.map((t) => Math.abs(x - t) - 0.03)));
   undergrowth(R, above, 31, { r: 0.05 }); foliage(R, above, [[0.09, 1500], [0.06, 2500], [0.035, 2500]], { seed: 19 });
-  for (const [x, r] of [[0.33, 0.055], [0.66, 0.055]]) { R.ball(x * w, 0.42, r, 0.05); R.eye(x * w + r, 0.42, 0.018); }
-  R.each((x, y, v) => (y < top(x) || x < X[0] || x > X[3] ? Math.max(v, 0.03) : v));
-  for (const l of lines) R.tube(l, 0.017, 0.017, { base: 0.03, flat: 1.2 });
-  for (const x of X) { R.tube([[x, spring], [x, h]], 0.02, 0.02, { base: 0.025 }); R.ball(x, spring + 0.01, 0.042, 0.03, 0.03); R.ball(x, spring - 0.035, 0.034, 0.03, 0.025); R.ball(x, spring - 0.07, 0.018, 0.02, 0.025); R.eye(x, spring - 0.012, 0.012, 0.012); }
+  for (const [x, r] of [[0.38, 0.055], [0.62, 0.055], [0.15, 0.045], [0.85, 0.045]]) { R.ball(x * w, h - 0.1, r, 0.05); R.eye(x * w + r, h - 0.1, 0.018); }
+  R.each((x, y, v) => (y < top(x) || x < X[0] || x > X[3] ? Math.max(v, 0.03 * Math.min(1, x / 0.045, (w - x) / 0.045, y / 0.03)) : v));   // the edges run out into the stone
+  for (const l of lines) R.tube(l, 0.02, 0.02, { base: 0.03, flat: 1.2 });
+  for (const x of X) { R.tube([[x, spring], [x, h]], 0.024, 0.024, { base: 0.025 }); R.ball(x, spring + 0.005, 0.052, 0.035, 0.03); R.ball(x, spring - 0.065, 0.044, 0.035, 0.025); R.ball(x, spring - 0.125, 0.03, 0.03, 0.025); R.ball(x, spring - 0.165, 0.016, 0.02, 0.025); R.eye(x, spring - 0.03, 0.013, 0.012); }
   return R;
 }
 /** The pedestal's panel: scrolls over and under a plain tablet, with a beaded edge. */

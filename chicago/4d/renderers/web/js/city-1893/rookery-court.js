@@ -191,13 +191,16 @@ export function drawCourt(kit, { A, wrap, ROW, ENTRY }) {
     const n1 = wall([[19.35, 18.05], [17.65, 19.75]]), n2 = wall([[17.65, 19.75], [17.65, 28.3]]), n3 = wall([[17.65, 30.8], [17.65, 33.65]]), ea = wall([[17.65, 33.65], [25.3, 33.65]]), eb = wall([[28.85, 33.65], [33.7, 33.65]]);
     shop(n1, 0, n1.length, { lit: 1.7 }); fine(() => { const LT = { color: '#2a2621', font: '700 Georgia, "Times New Roman", serif' }; n1.sign({ text: 'BANK', s: 1.16, y: 1.64, w: 1.16, h: 0.36, z: 0.014, ...LT }); // through the clear glass above, a lit window of the bank with its own lettering
       n1.rect(1.56, 2.14, 1.7, 2.24, 0.008, K.lamp); n1.rect(1.56, 2.14, 2.44, 2.9, 0.008, K.lamp); n1.rect(1.83, 1.86, 2.44, 2.9, 0.01, K.iron); n1.rect(1.56, 2.14, 2.65, 2.68, 0.01, K.iron); n1.sign({ text: 'SAVINGS', s: 1.85, y: 1.88, w: 0.56, h: 0.15, z: 0.014, ...LT }); }); bays(n2, 0, n2.length, 5, (a, b, i) => shop(n2, a, b, { lit: i % 2 ? 1.55 : 1.8, door: i === 3 })); shop(n3, 0, 1.45, { lit: 2.1 }); shop(n3, 1.45, n3.length, { lit: 0 });
-    for (const u of [28.3, 30.8]) { kit.box(u + (u < 29 ? -0.19 : 0.19), -17.6, 0.5, 0.58, 0, 3.15, K.marble); kit.box(u + (u < 29 ? -0.19 : 0.19), -17.6, 0.56, 0.64, 0, 0.18, K.marble); }
+    for (const u of [28.3, 30.8]) { kit.box(u + (u < 29 ? -0.19 : 0.19), -17.49, 0.5, 0.56, 0, 3.15, K.marble); kit.box(u + (u < 29 ? -0.19 : 0.19), -17.49, 0.56, 0.62, 0, 0.18, K.marble); }
     shop(ea, 0, 2.95, { lit: 0 }); shop(ea, 2.95, 4.05, { lit: 2.2, base: K.oakDark }); shop(ea, 4.05, 5.75, { door: true }); shop(ea, 5.75, ea.length, { lit: 2.1, base: K.oakDark });
     shop(eb, 0, 1.3, { lit: 2.2, base: K.oakDark }); shop(eb, 1.3, 2.95, { door: true }); shop(eb, 2.95, eb.length, { lit: 2.1 });
     // south, and the dark passage toward Quincy Street at the corner
     const s1 = wall([[33.7, 33.65], [33.7, 36]]), s2 = wall([[36.45, 30.95], [36.45, 19.75]]), s3 = wall([[36.45, 19.75], [34.75, 18.05]]);
-    s1.rect(0, 2.35, 0, 3.15, 0, K.dim); quad([33.7, 36, 0], [37.5, 36, 0], [37.5, 36, 3.15], [33.7, 36, 3.15], K.dim); quad([37.4, 36, 0], [37.4, 30.95, 0], [37.4, 30.95, 3.15], [37.4, 36, 3.15], K.line); kit.flat([[30.9, -33.6], [36, -33.6], [36, -37.4], [30.9, -37.4]], y, K.line);
-    kit.box(30.9, -36.3, 0.5, 0.55, 0, 3.15, K.marble); kit.box(30.9, -36.3, 0.6, 0.65, 0, 0.46, K.marble); kit.flat([[30.9, -33.6], [37.5, -33.6], [37.5, -37.4], [30.9, -37.4]], 3.14, K.line, { down: true }); kit.box(30.75, -32.4, 0.4, 0.38, 0, 3.15, K.marble); kit.box(30.75, -32.5, 0.62, 1.8, 0, 0.56, K.marble); // two piers, one rising from a low block bays(s2, 0.25, s2.length, 6, (a, b, i) => shop(s2, a, b, { lit: [1.5, 0, 2.1, 1.7, 0, 1.6][i], door: i === 1 || i === 4, base: K.oakDark })); shop(s3, 0, s3.length, { lit: 0 });
+    s1.rect(0, 2.35, 0, 3.15, 0, K.dim); quad([33.7, 36, 0], [37.5, 36, 0], [37.5, 36, 3.15], [33.7, 36, 3.15], K.dim); quad([37.4, 36, 0], [37.4, 30.95, 0], [37.4, 30.95, 3.15], [37.4, 36, 3.15], K.line); kit.flat([[33.7, -33.6], [36, -33.6], [36, -37.4], [30.9, -37.4], [30.9, -36.5], [33.7, -36.5]], y, K.line);
+    // two piers under the edge of the gallery, the nearer one seen past a low block
+    kit.box(31.43, -36.62, 0.5, 0.55, 0, 3.15, K.marble); kit.box(31.43, -36.62, 0.6, 0.65, 0, 0.46, K.marble); { const r = light ? 4 : 10, bend = Array.from({ length: r + 1 }, (_, i) => { const a = Math.PI / 2 * i / r; return [31.9 + 1.64 * Math.sin(a), -(34.7 + 1.64 * Math.cos(a))]; }); kit.flat([[30.9, -37.4], [30.9, -36.34], ...bend, [33.54, -33.6], [37.5, -33.6], [37.5, -37.4]], 3.14, K.line, { down: true }); } // under the gallery only, to its curved edge
+    kit.box(33.74, -33.48, 0.48, 0.45, 0, 3.15, K.marble); kit.box(30.75, -32.5, 0.62, 1.8, 0, 0.56, K.marble);
+    bays(s2, 0.25, s2.length, 6, (a, b, i) => shop(s2, a, b, { lit: [1.5, 0, 2.1, 1.7, 0, 1.6][i], door: i === 1 || i === 4, base: K.oakDark })); shop(s3, 0, s3.length, { lit: 0 });
     // west: offices either side of the white frame that opens to the elevator hall
     for (const k of [-1, 1]) {
       const a = wall(k < 0 ? [[22.1, 18.05], [19.35, 18.05]] : [[34.75, 18.05], [32.0, 18.05]]), L = a.length, j = (v) => (k < 0 ? v : L - v), sh = (p, q, o) => shop(a, Math.min(j(p), j(q)), Math.max(j(p), j(q)), o);
@@ -295,7 +298,7 @@ const BOWL = [[0.07, 3.0], [0.13, 3.12], [0.27, 3.27], [0.42, 3.45], [0.47, 3.6]
         kit.bar([0.47, 0, 3.7], [0.525, 0, 3.74], 0.011, K.iron, 3); kit.bar([0.525, 0, 3.74], [0.52, 0, 3.84], 0.011, K.iron, 3); bulb(0.52, 3.85);
       });
       for (let j = 0; j < 5; j++) wrap(0, 0, BOWL[j][0], BOWL[j][1], BOWL[j + 1][0], BOWL[j + 1][1], 'lace', 6, { steps: 3, v: [[0, 0.14], [0.14, 0.38], [0.38, 0.66], [0.66, 0.84], [0.84, 1]][j] });
-      for (let i = 0; i < 6; i++) kit.at(0, 0, 60 * i + 20, () => { for (const [y, t] of [[3.94, 0.19], [4.17, 0.12]]) { let p = null; for (let j = 0; j <= 9; j++) { const a = -1.2 + j * 0.6, d = t * (1 - j / 12), v = [t + d * Math.cos(a) * 0.9, 0, y + d * Math.sin(a)]; if (p) kit.bar(p, v, 0.013, K.iron, 3); p = v; } } kit.bar([0.05, 0, 3.72], [0.3, 0, 3.92], 0.012, K.iron, 3); bulb(0.3, 3.93); });
+      for (let i = 0; i < 6; i++) kit.at(0, 0, 60 * i + 20, () => { for (const [y, t] of [[3.94, 0.19], [4.17, 0.12]]) { let p = null; for (let j = 0; j <= 9; j++) { const a = -1.2 + j * 0.6, d = t * (1 - j / 12), v = [t + d * Math.cos(a) * 0.9, 0, y + d * Math.sin(a)]; if (p) kit.bar(p, v, 0.013, K.iron, 3); p = v; } } kit.bar([0.05, 0, 3.8], [0.24, 0, 4.0], 0.012, K.iron, 3); kit.bar([0.24, 0, 4.0], [0.36, 0, 4.08], 0.012, K.iron, 3); bulb(0.36, 4.09); });
     });
     fine(() => { for (let i = 0; i < 12; i++) kit.at(u, -s, 30 * i, () => { kit.lathe(0.25, 0, [[0, 1.61], [0.04, 1.66], [0, 1.72]], K.ironMid, 5); }); wrap(u, -s, 0.222, 0.68, 0.214, 1.52, 'stipple', 5, { steps: 3, rows: 3 }); wrap(u, -s, 0.254, 0.22, 0.254, 0.5, 'reed', 8, { steps: 2 }); });
   }
@@ -375,15 +378,22 @@ const BOWL = [[0.07, 3.0], [0.13, 3.12], [0.27, 3.27], [0.42, 3.45], [0.47, 3.6]
 
   // ---------------------------------------------------------------- the way in from LaSalle Street
   /** A marble balustrade pierced with two rows of square holes, from a to b (its lower edge), standing on a solid curb. */
-  const pierced = (a, b, h = 0.8, foot = 0) => {
+  const pierced = (a, b, h = 0.8) => {
     const up = (q, v) => [q[0], q[1], q[2] + v], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / 0.27)), d = [-(b[1] - a[1]) / l * 0.105, (b[0] - a[0]) / l * 0.105], off = (q, k) => [q[0] + d[0] * k, q[1] + d[1] * k, q[2]];
     const R = [[0.05, 0.27], [0.335, 0.555]], g = light ? 0 : 0.16;
     for (const k of [-1, 1]) { const A = off(a, k), Z = off(b, k), at = (t, v) => up(mix(A, Z, t), v);
-      if (light) { quad(at(0, -foot), at(1, -foot), at(1, h), at(0, h), K.marble); continue; }
-      for (const [v0, v1] of [[-foot, R[0][0]], [R[0][1], R[1][0]], [R[1][1], h]]) { const v = [at(0, v0), at(1, v0), at(1, v1), at(0, v1)]; quad(...v, K.marble); if (v1 - v0 > 0.12) clad(v, SLABS); }
+      if (light) { quad(at(0, 0), at(1, 0), at(1, h), at(0, h), K.marble); continue; }
+      for (const [v0, v1] of [[0, R[0][0]], [R[0][1], R[1][0]], [R[1][1], h]]) { const v = [at(0, v0), at(1, v0), at(1, v1), at(0, v1)]; quad(...v, K.marble); if (v1 - v0 > 0.12) clad(v, SLABS); }
       for (let i = 0; i < n; i++) for (const [v0, v1] of R) for (const [p, q] of [[i / n, (i + g) / n], [(i + 1 - g) / n, (i + 1) / n]]) quad(at(p, v0), at(q, v0), at(q, v1), at(p, v1), K.marble); }
     for (let i = 0; i < (light ? 0 : n); i++) for (const t of [(i + g) / n, (i + 1 - g) / n]) for (const [v0, v1] of R) { const q = mix(a, b, t); quad(up(off(q, -1), v0), up(off(q, 1), v0), up(off(q, 1), v1), up(off(q, -1), v1), K.line); }
-    for (const v of light ? [h] : [R[0][0], R[0][1], R[1][0], R[1][1], h]) quad(up(off(a, -1), v), up(off(b, -1), v), up(off(b, 1), v), up(off(a, 1), v), v === h ? K.marble : K.marbleDark);
+    for (const v of light ? [h] : [0, R[0][0], R[0][1], R[1][0], R[1][1], h]) quad(up(off(a, -1), v), up(off(b, -1), v), up(off(b, 1), v), up(off(a, 1), v), v === h || !v ? K.marble : K.marbleDark);
+  };
+  /** The solid, mitred corner between two pierced slabs: [end of one, corner, start of the next]. */
+  const cornerOf = ([a, b, c], h) => {
+    const dir = (p, q) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]); return [(q[0] - p[0]) / l, (q[1] - p[1]) / l]; }, [d, e] = [dir(a, b), dir(b, c)], m = 0.105 / (1 + d[0] * e[0] + d[1] * e[1]);
+    const off = (p, n, r) => [p[0] + n[0] * r, p[1] + n[1] * r, p[2]], N = [[-d[1] * 0.105, d[0] * 0.105], [(-d[1] - e[1]) * m, (d[0] + e[0]) * m], [-e[1] * 0.105, e[0] * 0.105]], up = (p, v) => [p[0], p[1], p[2] + v], F = [1, -1].map((k) => [a, b, c].map((p, i) => off(p, N[i], k)));
+    for (const f of F) for (const i of [0, 1]) quad(f[i], f[i + 1], up(f[i + 1], h), up(f[i], h), K.marble);
+    for (const i of [0, 1]) for (const v of [h, 0]) quad(up(F[0][i], v), up(F[0][i + 1], v), up(F[1][i + 1], v), up(F[1][i], v), K.marble);
   };
   /** A flattened arch in a wall: its outline from foot to foot. */
   const basket = (w, y0, spring, top, n = light ? 6 : 16, e = 0.6) => [[-w / 2, y0], ...Array.from({ length: n + 1 }, (_, i) => { const a = Math.PI * (1 - i / n), c = Math.cos(a), q = Math.sin(a); return [w / 2 * Math.sign(c) * Math.abs(c) ** e, spring + (top - spring) * q ** e]; }), [w / 2, y0]];
@@ -426,7 +436,7 @@ const BOWL = [[0.07, 3.0], [0.13, 3.12], [0.27, 3.27], [0.42, 3.45], [0.47, 3.6]
       const B0 = [sa, 7.55], C0 = [23.84, U], bot = (t) => 2.98 + 0.8 * t, at = (t, y, o = 0) => [B0[0] + (C0[0] - B0[0]) * t + o * 0.17, B0[1] + (C0[1] - B0[1]) * t - o, y];
       for (let i = 0; i < 7; i++) { const s = 22.05 + i * 0.26; step([s, back], [s, U], [s + 0.27, U], [s + 0.27, back], 2.24 + (i + 1) * 0.18, 0.18); }
       { const t0 = k < 0 ? 0.2 : 0.55, t1 = t0 + 0.43, arch = Array.from({ length: light ? 5 : 11 }, (_, i, n = light ? 4 : 10) => { const w = Math.PI * (1 - i / n); return [(t0 + t1) / 2 + (t1 - t0) / 2 * Math.cos(w), 1.72 + 0.26 * Math.sin(w)]; }); face([at(0, 0), at(t0, 0), at(t0, 2.1), at(0, 2.1)], K.marble); face([at(t1, 0), at(1, 0), at(1, 2.1), at(t1, 2.1)], K.marble); face([at(0, 2.1), at(1, 2.1), at(1, bot(1)), at(0, bot(0))], K.marble); face([at(t0, 0), at(t1, 0), at(t1, 0.25), at(t0, 0.25)], K.marble); for (let i = 0; i < arch.length - 1; i++) face([at(...arch[i]), at(...arch[i + 1]), at(arch[i + 1][0], 2.1), at(arch[i][0], 2.1)], K.marble); { const e = k < 0 ? [t0, t1] : [0.1, 1.25]; face([at(e[0], 0, -0.3), at(e[1], 0, -0.3), at(e[1], 2.1, -0.3), at(e[0], 2.1, -0.3)], k < 0 ? K.marbleDark : K.dark); } }
-      pierced(...q([at(0.1, bot(0.1)), at(1, bot(1))]), 0.79);
+      { const t = 1 - 0.08 / Math.hypot(C0[0] - B0[0], C0[1] - B0[1]); pierced(...q([at(0.1, bot(0.1)), at(t, bot(t))]), 0.79); cornerOf(q([at(t, bot(t)), [...C0, bot(1)], [...mix(C0, [24.25, 7.7], 0.08 / Math.hypot(0.41, 7.7 - U)), 3.78]]), 0.79); }
 
       // the jamb beside the way through, its bead, and the arch that leads aside beneath the bridge
       face([[23.84, U, 0], [24.33, U, 0], [24.33, U, 2.86], [23.84, U, 2.86]], K.marble); face([[23.8, U - 0.03, 0], [24.37, U - 0.03, 0], [24.37, U - 0.03, 0.3], [23.8, U - 0.03, 0.3]], K.marble); face([[24.37, U - 0.03, 0], [24.37, U + 0.45, 0], [24.37, U + 0.45, 0.3], [24.37, U - 0.03, 0.3]], K.marble);
@@ -438,14 +448,14 @@ const BOWL = [[0.07, 3.0], [0.13, 3.12], [0.27, 3.27], [0.42, 3.45], [0.47, 3.6]
     // boards laid from side to side, under crossing pairs of beams
     fine(() => { for (let u = u0 + 0.42; u < back; u += 0.44) kit.flat([[u, -22.3], [u + 0.022, -22.3], [u + 0.022, -32.1], [u, -32.1]], H - 0.004, K.joint, { down: true }); for (const u of [2.55, 2.97, 6.62, 7.04]) beam(u, LM, 0.15, 10.4, H - 0.13, H); for (const s of [23.85, 24.45, 29.95, 30.55]) beam(5.5, s, 7.6, 0.28, H - 0.22, H); });
     // above the doors, inside
-    const D = wall([[2 * LM - 22.6, u0], [22.6, u0]]), dc = D.length / 2 + LM - 26.97; const fan = basket(5.7, 2.6, 2.95, 5.8, light ? 6 : 28, 1).map(([x, y]) => [x + dc, y]); D.face([[0, 2.56], [D.length, 2.56], [D.length, H], [0, H]], 0, K.marble, [fan]); fine(() => { for (let i = 1; i < fan.length - 2; i++) { const e = (v) => 2 * LM - 22.6 - v, [p, q] = [fan[i], fan[i + 1]]; clad([[e(p[0]), u0, p[1]], [e(q[0]), u0, q[1]], [e(q[0]), u0, 5.82], [e(p[0]), u0, 5.82]], SLABS); } }); for (const [a, b] of [[0, dc - 2.85], [dc + 2.85, D.length]]) { D.rect(a, b, 0, 2.56, 0, K.marble); const e = (v) => 2 * LM - 22.6 - v; clad([[e(a), u0, 0], [e(b), u0, 0], [e(b), u0, 5.82], [e(a), u0, 5.82]], SLABS); } clad([[2 * LM - 22.6, u0, 5.82], [22.6, u0, 5.82], [22.6, u0, H], [2 * LM - 22.6, u0, H]], SLABS);
+    const D = wall([[2 * LM - 22.6, u0], [22.6, u0]]), dc = D.length / 2 + LM - 26.97; const fan = basket(5.7, 2.562, 2.95, 5.8, light ? 6 : 28, 1).map(([x, y]) => [x + dc, y]); D.face([[0, 2.56], ...fan, [D.length, 2.56], [D.length, H], [0, H]], 0, K.marble); fine(() => { for (let i = 1; i < fan.length - 2; i++) { const e = (v) => 2 * LM - 22.6 - v, [p, q] = [fan[i], fan[i + 1]]; clad([[e(p[0]), u0, p[1]], [e(q[0]), u0, q[1]], [e(q[0]), u0, 5.82], [e(p[0]), u0, 5.82]], SLABS); } }); for (const [a, b] of [[0, dc - 2.85], [dc + 2.85, D.length]]) { D.rect(a, b, 0, 2.56, 0, K.marble); const e = (v) => 2 * LM - 22.6 - v; clad([[e(a), u0, 0], [e(b), u0, 0], [e(b), u0, 5.82], [e(a), u0, 5.82]], SLABS); } clad([[2 * LM - 22.6, u0, 5.82], [22.6, u0, 5.82], [22.6, u0, H], [2 * LM - 22.6, u0, H]], SLABS);
 
     // the bridge: a flat front over the way through, its balustrade swinging back in the middle
     const X = wall([[23.84, U], [2 * LM - 23.84, U]]), cx = X.length / 2, W2 = 2.87;
     const head = [[cx - W2, 2.72], [cx - W2 + 0.06, 2.73], [cx - W2 + 0.08, 2.79], [cx - W2 + 0.14, 2.81], [cx - W2 + 0.16, 2.87]], h2 = [...head, ...head.map(([s, y]) => [2 * cx - s, y]).reverse()];
     X.face([[0, 2.86], ...h2, [X.length, 2.86], [X.length, 3.78], [0, 3.78]], 0, K.marble); clad([[23.84, U, 2.87], [2 * LM - 23.84, U, 2.87], [2 * LM - 23.84, U, 3.78], [23.84, U, 3.78]], SLABS);
     const half = [[23.84, U], [24.25, 7.7], [24.75, 7.78], [25.3, 8.05], [25.8, 8.42], [26.35, 8.68], [LM, 8.76]], line = [...(light ? [half[0], half[3], half[6]] : half)], rail = [...line, ...lm(line).reverse().slice(1)];
-    for (let i = 0; i < rail.length - 1; i++) { const a = rail[i], b = rail[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), e = 0.03 / l; pierced([...mix(a, b, -e), 3.78], [...mix(a, b, 1 + e), 3.78], 0.79, 0.28); } for (const k of [-1, 1]) { const [[s, u]] = both([[23.84, U]], k); post(s, u, [[0.12, 3.5], [0.12, 4.57], [0, 4.58]], K.marble, 8); }
+    for (let i = 0; i < rail.length - 1; i++) { const a = rail[i], b = rail[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), e = 0.03 / l, c = 0.08 / l; pierced([...mix(a, b, i ? -e : c), 3.78], [...mix(a, b, i === rail.length - 2 ? 1 - c : 1 + e), 3.78], 0.79); }
     kit.flat([[U, -23.84], ...rail.map(([s, u]) => [u, -s]), [U, -(2 * LM - 23.84)]], 3.77, K.marble); kit.flat([[U, -23.84], [back, -22.7], [13.6, -24.4], [13.6, -30], [back, -(2 * LM - 22.7)], [U, -(2 * LM - 23.84)]], g, K.carpet);
     ceiling(24.33, 2 * LM - 24.33, U + 0.02, back, 2.9, 1.45, 0.8, [25.8, 27.2, 28.6]);
     // the wall above it, one wide flattened arch framed in scrollwork
@@ -455,7 +465,7 @@ const BOWL = [[0.07, 3.0], [0.13, 3.12], [0.27, 3.27], [0.42, 3.45], [0.47, 3.6]
     fine(() => {
       const f = (q, o) => [q[0] * (1 + o * 0.25 / 3.22), 4.9 + (q[1] - 4.9) * (1 + o / 2.16)], band = (o0, o1, z, m) => { for (let i = 1; i < arch.length - 2; i++) { const v = [f(arch[i], o0), f(arch[i + 1], o0), f(arch[i + 1], o1), f(arch[i], o1)].map(([x, y]) => [x + tc, y, z]); T.poly(v, m); } }; band(0.2, 0.235, 0.02, K.marbleDark);
       // scrolls fill the corners between the arch and its frame
-      for (let i = 1; i < arch.length - 2; i++) { const [p, q] = [f(arch[i], 0.3), f(arch[i + 1], 0.3)].map(([x, y]) => [Math.max(-3.29, Math.min(3.29, x)), Math.min(y, 7.25)]), U = (v) => T.point(tc + v[0], v[1], 0.008), lift = (v) => U([v[0], 7.25]); if (q[0] - p[0] < 1e-3 || p[1] + q[1] > 14.46) continue; const v = [U(p), U(q), lift(q), lift(p)]; kit.quad(...v, K.ground); clad(v.map((a) => [-a[1], a[0], a[2]]), 'gilt'); }
+      for (let i = 1; i < arch.length - 2; i++) { const [p, q] = [f(arch[i], 0.3), f(arch[i + 1], 0.3)].map(([x, y]) => [Math.abs(x) > 3.22 ? 3.29 * Math.sign(x) : x, Math.min(y, 7.25)]), U = (v) => T.point(tc + v[0], v[1], 0.008), lift = (v) => U([v[0], 7.25]); if (q[0] - p[0] < 1e-3 || p[1] + q[1] > 14.46) continue; const v = [U(p), U(q), lift(q), lift(p)]; kit.quad(...v, K.ground); clad(v.map((a) => [-a[1], a[0], a[2]]), 'gilt'); }
     });
     for (let i = 1; i < arch.length - 2; i++) quad([arch[i][0] + LM, back, arch[i][1]], [arch[i + 1][0] + LM, back, arch[i + 1][1]], [arch[i + 1][0] + LM, deep, arch[i + 1][1]], [arch[i][0] + LM, deep, arch[i][1]], K.marble); for (const k of [-1, 1]) quad([LM + k * 3.22, back, g], [LM + k * 3.22, deep, g], [LM + k * 3.22, deep, 4.95], [LM + k * 3.22, back, 4.95], K.marble);
     // the upper hall behind it, with its lifts and a drum lantern
@@ -478,7 +488,7 @@ const BOWL = [[0.07, 3.0], [0.13, 3.12], [0.27, 3.27], [0.42, 3.45], [0.47, 3.6]
     const y = 0.02, h = 3.2, v0 = 1.62;
     kit.flat([[33.9, -v0], [39.3, -v0], [39.3, -5.2], [33.9, -5.2]], y, K.mosaic); kit.flat([[28.4, -5.2], [41.2, -5.2], [41.2, -9.5], [28.4, -9.5]], y, K.mosaic); kit.flat([[28.4, -9.5], [30.7, -9.5], [30.7, -17.7], [28.4, -17.7]], y, K.mosaic);
     const a = wall([[v0, 39.3], [5.2, 39.3]]), b = wall([[5.2, 33.9], [v0, 33.9]]); for (const B of [a, b]) { B.rect(0, B.length, 0, 4.6, 0, K.marble); B.box(0, B.length, 0, 0.16, 0, 0.03, K.marbleDark); }
-    const d = wall([[v0, 33.9], [v0, 39.3]]); d.face([[0, 2.56], [d.length, 2.56], [d.length, 4.6], [0, 4.6]], 0, K.marble, [basket(4.0, 2.57, 2.58, 4.5, light ? 6 : 28, 1).map(([x, q]) => [x + ENTRY - 33.9, q])]); for (const [p, q] of [[0, ENTRY - 33.9 - 2.02], [ENTRY - 33.9 + 2.02, d.length]]) d.rect(p, q, 0, 2.56, 0, K.marble);
+    const d = wall([[v0, 33.9], [v0, 39.3]]); d.face([[0, 2.56], ...basket(4.0, 2.56, 2.58, 4.5, light ? 6 : 28, 1).map(([x, q]) => [x + ENTRY - 33.9, q]), [d.length, 2.56], [d.length, 4.6], [0, 4.6]], 0, K.marble); for (const [p, q] of [[0, ENTRY - 33.9 - 2.02], [ENTRY - 33.9 + 2.02, d.length]]) d.rect(p, q, 0, 2.56, 0, K.marble);
     ceiling(v0, 5.2, 33.9, 39.3, 4.6, 1.2, 1.1); const over = wall([[5.2, 33.9], [5.2, 39.3]].reverse()); over.rect(0, over.length, h, 4.6, 0, K.marble);
     for (const [p, q] of [[28.4, 33.9], [39.3, 41.2]]) { const B = wall([[5.2, p], [5.2, q]]); B.rect(0, B.length, 0, h, 0, K.marble); }
     cars(wall([[9.5, 41.2], [9.5, 30.7]]), 0, 10.5, 5); for (const [u, k] of [[41.2, 1], [28.4, -1]]) { const B = wall(k > 0 ? [[5.2, u], [9.5, u]] : [[9.5, u], [5.2, u]]); B.rect(0, B.length, 0, h, 0, K.marble); }

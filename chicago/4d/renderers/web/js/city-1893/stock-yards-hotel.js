@@ -10,8 +10,8 @@
 import { mat, M, FAMILY as F, offsetRing } from '../city-kit-1893.js';
 import { skin } from './stock-yards-exchange.js';
 
-const BRICK = mat('#875440', F.brick), ARCH = mat('#7a4a38', F.brick), STONE = mat('#a9a08c', F.carved), WOOD = mat('#77725f', F.signpaint), DARKWOOD = mat('#4f4c40', F.signpaint);
-const SASH = mat('#b3ac98', F.signpaint), FRIEZE = mat('#8c8671', F.signpaint), TRIM = mat('#a59e88', F.signpaint), SLATE = mat('#565b5c', F.stone), LEAD = mat('#5d6462', F.iron), PAINT = mat('#b5af9c', F.signpaint), BOARD = mat('#837a68', F.frame), IRON = mat('#2c2a27', F.iron);
+const BRICK = mat('#875440', F.brick), ARCH = mat('#7a4a38', F.brick), STONE = mat('#a9a08c', F.carved), WOOD = mat('#625e51', F.signpaint), COWL = mat('#3f4344', F.signpaint);
+const SASH = mat('#b3ac98', F.signpaint), FRIEZE = mat('#5d594d', F.signpaint), PANEL = mat('#3c3a33', F.signpaint), TRIM = mat('#a59e88', F.signpaint), SLATE = mat('#565b5c', F.stone), LEAD = mat('#50585a', F.signpaint), PAINT = mat('#b5af9c', F.signpaint), BOARD = mat('#837a68', F.frame), IRON = mat('#2c2a27', F.iron);
 const box4 = (u0, v0, u1, v1) => [[u0, v0], [u1, v0], [u1, v1], [u0, v1]];
 const OUT = 1.05, ROWS = [[2.04, 4.52], [6.05, 7.95], [9.42, 11.15], [12.38, 13.95]], TOP = 15.05, EAVE = 16.75;
 const win = (s, [a, b], w = 1) => ({ s, w, y: a, h: b - a, head: 'round', reveal: .16, steps: 6, sill: { m: STONE, h: .13, out: .07, over: .07 }, sash: { frame: SASH } });
@@ -20,25 +20,25 @@ const cellar = (s) => ({ s, w: .95, y: .3, h: .85, reveal: .2, sash: { type: 'sa
 /** A stone key in each arched head, a stone lintel over each cellar light. */
 function keys(kit, W, ops) { kit.fine(() => { for (const o of ops) { const t = o.y + o.h; if (o.head === 'round') W.poly([[o.s - .07, t - .05, .09], [o.s + .07, t - .05, .09], [o.s + .11, t + .34, .09], [o.s - .11, t + .34, .09]], STONE), W.box(o.s - .07, o.s + .07, t - .05, t + .33, 0, .085, STONE); else if (t < 1.5) W.box(o.s - o.w / 2 - .14, o.s + o.w / 2 + .14, t, 1.44, 0, .05, STONE); } }); }
 
-/** The deep wooden cornice: a pale moulding, a tall boarded frieze, small brackets in pairs close under a broad eave. */
+/** The deep wooden cornice: one pale moulding, a tall dark frieze, and scrolled brackets in pairs with a dark panel between each two. */
 function cornice(kit, W, s0, s1, y0, y1, out = 1.05) {
-  const soffit = y1 - .24;
-  W.moulding(s0, s1, [[y0 - .05, 0], [y0 - .02, .09], [y0 + .1, .13], [y0 + .15, .06]], TRIM, { caps: false });
-  W.moulding(s0, s1, [[y0 + .15, .06], [soffit - .2, .06], [soffit - .17, .13], [soffit - .05, .2], [soffit, .2]], FRIEZE, { caps: false });
-  W.moulding(s0, s1, [[soffit, .2], [soffit, out - .12], [soffit + .05, out - .1], [y1 - .09, out - .06], [y1, out]], WOOD, { caps: true });
-  const n = Math.max(1, Math.round((s1 - s0) / 1.5)), sp = (s1 - s0 - .4) / n;
+  const soffit = y1 - .24, L = s1 - s0, foot = y0 + .15;
+  W.moulding(s0, s1, [[y0 - .05, 0], [y0 - .02, .09], [y0 + .1, .13], [foot, .06]], TRIM, { caps: false });
+  W.moulding(s0, s1, [[foot, .06], [soffit - .1, .06], [soffit, .16]], FRIEZE, { caps: false });
+  W.moulding(s0, s1, [[soffit, .16], [soffit, out - .12], [soffit + .05, out - .1], [y1 - .09, out - .06], [y1, out]], WOOD, { caps: true });
+  kit.fine(() => W.moulding(s0, s1, [[y1 - .1, out - .058], [y1 - .07, out - .045]], TRIM, { caps: false }));
+  if (L < 1) return;
+  const n = Math.round((L - 1.4) / 2.45), at = Array.from({ length: n + 1 }, (_, i) => (n ? s0 + .7 + (L - 1.4) * i / n : (s0 + s1) / 2)), w = .065, h = soffit - foot;
   kit.fine(() => {
-    for (let i = 0; i <= n; i++) {
-      const c = s0 + .2 + sp * i;
-      for (const d of [-.17, .17]) {
-        const a = c + d - .05, b = c + d + .05, p = [[soffit - .5, .08], [soffit - .36, .2], [soffit - .16, .34], [soffit - .1, .6], [soffit, .62]];
-        for (let k = 0; k < p.length - 1; k++) W.poly([[a, ...p[k]], [b, ...p[k]], [b, ...p[k + 1]], [a, ...p[k + 1]]], FRIEZE);
-        for (const [s, f] of [[a, 1], [b, -1]]) { const q = [...p.map(([y, z]) => [s, y, z]), [s, soffit, .05]]; W.poly(f > 0 ? q.reverse() : q, FRIEZE); }
-        W.box(a - .01, b + .01, soffit - .62, soffit - .5, .05, .13, TRIM); W.box(a - .015, b + .015, soffit - .19, soffit - .04, .6, .68, STONE);
+    at.forEach((c, i) => {
+      for (const d of [-.23, .23]) {
+        const a = c + d - w, b = c + d + w, p = [[foot + .04, .1], [foot + h * .3, .2], [foot + h * .58, .2], [soffit - h * .2, .42], [soffit - .06, .68], [soffit, .7]];
+        for (let k = 0; k < p.length - 1; k++) W.poly([[a, ...p[k]], [b, ...p[k]], [b, ...p[k + 1]], [a, ...p[k + 1]]], WOOD);
+        for (const [s, f] of [[a, 1], [b, -1]]) { const q = [...p.map(([y, z]) => [s, y, z]), [s, soffit, .05], [s, foot + .04, .05]]; W.poly(f > 0 ? q.reverse() : q, WOOD); }
+        W.box(a - .015, b + .015, soffit - .22, soffit - .06, .62, .72, TRIM);
       }
-      W.rect(Math.max(s0, c - .3), Math.min(s1, c + .3), y0 + .19, soffit - .22, .066, DARKWOOD);
-      if (i < n) for (const k of [.36, .62]) { const e = c + sp * k; W.box(e - .03, e + .03, y0 + .15, soffit - .2, .05, .085, TRIM); }
-    }
+      if (i < n) W.rect(c + .5, at[i + 1] - .5, foot + .14, soffit - .2, .066, PANEL);
+    });
   });
 }
 
@@ -86,10 +86,20 @@ function porch(kit, path, posts, steps, side) {
   function hand(s) { const p = W.point(s, FL + .84, 0), q = W.point(s, .98, 2.7); kit.bar(p, q, .05, PAINT); kit.bar([p[0], p[1], FL + .1], [q[0], q[1], .2], .05, PAINT); const c = W.point(s, 0, 2.75); kit.box(c[0], c[1], .2, .2, 0, 1.2, PAINT); kit.fine(() => { for (let i = 1; i < 14; i++) { const t = i / 14, e = W.point(s, 0, 2.7 * t); kit.bar([e[0], e[1], FL + .1 - (FL - .1) * t], [e[0], e[1], FL + .84 - (FL - .14) * t], .024, PAINT); } }); }
 }
 
-/** The iron balconies and ladders of a fire escape on an east wall, its middle at v. */
+/** A fire escape on an east wall: each landing hangs on the brick south of its window (middle at v), the ladder straight up beside the glass. */
 function escape(kit, u, v) {
-  for (const y of [5.9, 9.25, 12.2]) { kit.box(u + .45, v, .9, 1.9, y - .05, y, IRON, { bottom: IRON }); for (const h of [.45, .9]) { kit.bar([u + .88, v - .95, y + h], [u + .88, v + .95, y + h], .016, IRON); for (const d of [-.95, .95]) kit.bar([u, v + d, y + h], [u + .88, v + d, y + h], .016, IRON); } kit.fine(() => { for (let i = 0; i <= 8; i++) kit.bar([u + .88, v - .95 + i * .2375, y], [u + .88, v - .95 + i * .2375, y + .9], .01, IRON); }); for (const d of [-.9, .9]) kit.bar([u, v + d, y - .75], [u + .8, v + d, y - .04], .02, IRON); }
-  for (const [a, b] of [[2.6, 5.9], [5.9, 9.25], [9.25, 12.2], [12.2, 17.6]]) { const lean = b > 15 ? 0 : .5; for (const d of [-.2, .2]) kit.bar([u + .4 + lean * .6, v + d, a], [u + .4 - (lean ? 0 : .25), v + d, b], .018, IRON); kit.fine(() => { for (let y = a + .3; y < b; y += .3) { const t = (y - a) / (b - a), x = u + .4 + lean * .6 * (1 - t) - (lean ? 0 : .25 * t); kit.bar([x, v - .2, y], [x, v + .2, y], .01, IRON, 3); } }); }
+  const a = v - 1.66, b = v - .54, l = v - .77, x = .15, D = .56;
+  for (const y of [5.9, 9.25, 12.2, 14.7]) {
+    kit.box(u + D / 2, (a + l - .24) / 2, D, l - .24 - a, y - .05, y, IRON, { bottom: IRON }); kit.box(u + D - .03, (l - .24 + b) / 2, .06, b - l + .24, y - .05, y, IRON, { bottom: IRON }); kit.box(u + D / 2, b - .03, D, .06, y - .05, y, IRON, { bottom: IRON });
+    const r = y > 14 ? [.3] : kit.light ? [.9] : [.45, .9]; for (const h of r) { kit.bar([u + D - .02, a, y + h], [u + D - .02, b, y + h], .016, IRON); for (const q of [a, b]) kit.bar([u, q, y + h], [u + D - .02, q, y + h], .016, IRON); }
+    kit.fine(() => { for (let i = 0; i <= 6; i++) { const q = a + (b - a) * i / 6; kit.bar([u + D - .02, q, y], [u + D - .02, q, y + r.at(-1)], .01, IRON, 3); } });
+    kit.fine(() => { for (const q of [a + .04, b - .04]) kit.bar([u, q, y - .6], [u + D - .1, q, y - .04], .02, IRON, 4); });
+  }
+  for (const d of [-.17, .17]) {
+    kit.bar([u + x, l + d, 2.6], [u + x, l + d, 16.4], .018, IRON, 4);
+    kit.fine(() => { kit.bar([u + 1.08, l + d, 16.6], [u + 1.08, l + d, 17.45], .02, IRON, 4); kit.bar([u + 1.08, l + d, 17.45], [u + .5, l + d, 17.6], .02, IRON, 4); kit.bar([u + .5, l + d, 17.6], [u + .2, l + d, 17.1], .02, IRON, 4); }); // the rails turn over the eave on to the roof
+  }
+  kit.fine(() => { for (let y = 2.9; y < 15; y += .3) kit.bar([u + x, l - .17, y], [u + x, l + .17, y], .01, IRON, 3); });
 }
 
 function cupola(kit, u, v) {
@@ -109,10 +119,10 @@ function cupola(kit, u, v) {
     skin(kit, W, { s0: s, s1: s + l, y0: 23.06, y1: 26.5 }, PAINT, broad ? [0].map((d) => ({ s: s + l / 2 + d, w: 1.5, y: 24, h: 2.1, reveal: .12, sash: { type: 'sash', frame: WOOD, lights: [1, 1] } })) : []);
     for (const q of [s + .1, s + l - .1]) W.box(q - .1, q + .1, 23.06, 26.4, 0, .09, PAINT); s += l;
   }
-  W.moulding(0, W.length, [[26.3, 0], [26.34, .12], [26.55, .1], [26.6, .2], [26.85, .24], [26.95, .5], [27.15, .54], [27.25, .6], [27.3, .6]], WOOD, { caps: false });
-  const prof = [[2.4, 27.3], [2.02, 27.5], [2, 27.9], [1.9, 28.5], [1.68, 29.1], [1.32, 29.65], [.92, 30.05], [.66, 30.2]];
+  W.moulding(0, W.length, [[26.3, 0], [26.34, .12], [26.55, .1], [26.6, .2], [26.85, .24], [26.92, .46], [27, .5]], COWL, { caps: false });
+  const prof = [[2.36, 26.99], [2.38, 27.07], [2.16, 27.2], [2, 27.4], [1.92, 27.66], [1.9, 28.05], [1.82, 28.55], [1.62, 29.15], [1.28, 29.66], [.9, 30.02], [.6, 30.2]];
   for (let i = 0; i < prof.length - 1; i++) { const a = oct(prof[i][0], .42), b = oct(prof[i + 1][0], .42); a.forEach((p, k) => { const j = (k + 1) % 8; kit.quad([...p, prof[i][1]], [...a[j], prof[i][1]], [...b[j], prof[i + 1][1]], [...b[k], prof[i + 1][1]], LEAD); }); }
-  kit.lathe(u, v, [[.78, 30.15], [.74, 30.3], [.5, 30.55], [.3, 31.1], [.16, 31.7], [.1, 32.1], [.16, 32.25], [.05, 32.4], [.03, 33.6], [0, 33.65]], LEAD, 8, .5);
+  kit.lathe(u, v, [[.62, 30.12], [.58, 30.34], [.68, 30.4], [.7, 30.5], [.6, 30.58], [.47, 30.62], [.3, 31.15], [.16, 31.75], [.1, 32.1], [.16, 32.25], [.05, 32.4], [.03, 33.6], [0, 33.65]], LEAD, 8, .5);
 }
 
 export function draw(kit) {
@@ -137,7 +147,7 @@ export function draw(kit) {
   turn([E - q, SF], [E, SF], [E, PS]); turn([B[1] - q, SF], [B[1], SF], [B[1], SM], [A[0], SM], [A[0], SF], [A[0] + q, SF]); turn([176.2, NB], [B[1] - q, NB]); turn([W0 + q, NB], [W0, NB], [W0, SF], [W0 + q, SF]);
   turn([E, PN], [E, NN], [E - q, NN]); turn([180.2 + q, NN], [180.2, NN], [180.2, NN - 1.4], [176.2, NN - 1.4], [176.2, NN - 1.4 - q]);
   kit.slope(offsetRing(ring, 1.12), 19.67, 20.78, 3.6, SLATE, { top: SLATE });
-  pv.sign({ text: 'TRANSIT HOUSE', s: 2.75 + 7.3, y: 12.02, w: 8.6, h: .78, z: .07, color: '#c9be97', spacing: .32 });
+  pv.sign({ text: 'TRANSIT HOUSE', s: 2.75 + 7.3, y: 11.92, w: 8.6, h: .62, z: .07, color: '#c9be97', spacing: .5 });
   pv.box(2.75 + 2.9, 2.75 + 11.7, 11.5, 11.6, 0, .1, TRIM);
   cupola(kit, 183.3, -62.8);
   // the north wing and the backs

@@ -17,7 +17,7 @@ import { C, shopWindow, entry, druggist, drygoods, awning } from './holmes-parts
 
 const EAST = -1.45, WEST = -7.25, SOUTH = 1.5, NORTH = 16.4, BREAK = 11.0;   // BREAK: front store | 6254
 const Y = { shop: 3.45, sign: 4.3, frieze: 7.14, top: 8.19 };
-const BOARD = mat('#d2cab6', F.frame), TRIM = mat('#ded8c8', F.signpaint), DARK = mat('#4a4038', F.signpaint), ROOF = mat('#8b8379', F.stone), GREEN = mat('#39463b', F.signpaint);
+const BOARD = mat('#d2cab6', F.frame), TRIM = mat('#ded8c8', F.signpaint), DARK = mat('#4a4038', F.signpaint), ROOF = mat('#827f79', F.signpaint), GREEN = mat('#39463b', F.signpaint);
 
 export function draw(kit, place = {}) {
   const holton = place.state === 'drugstore_1886', weisz = place.state === 'aug_1895', goods = holton ? druggist(kit) : drygoods(kit);

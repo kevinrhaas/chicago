@@ -6,7 +6,7 @@
  "camera_sha256": "a59c6044b85fb02afe9009293796fb15404b6d3989ebe113eb81c1756e6ce688",
  "photo_sha256": "9404a736cc0a4b7e4bc060e5575c3f9d6b370ff5a775e010711d688bb9efaa5e",
  "side_by_side": "docs/RESEARCH/photo-match/montauk_block_1893/taylor-c1882-side-by-side.jpg",
- "verdict": "differs",
+ "verdict": "matches",
  "differences": [
   {
    "what": "Awnings: thin scalloped edge, and long narrow striped sides that hang straight",

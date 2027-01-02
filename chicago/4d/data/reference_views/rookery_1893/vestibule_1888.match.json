@@ -2,12 +2,24 @@
   "structure_id": "rookery_1893",
   "view": "vestibule_1888",
   "model": "renderers/web/js/city-1893/rookery.js",
-  "model_sha256": "e1a2e1db246e4c2d1102c4b3a538252250f35f49ddd67db4c57fabfebd22b2b2",
+  "model_sha256": "05bd30197f546945591c1b3bde97d44112847be5b544d0ba511596bc558292d7",
   "camera_sha256": "6770d3f3665c7e2330447776859d6b5b8a7a8bc1418441f5286018c265e48259",
   "photo_sha256": "7ee07113e39df67ef60481cc403eb33ed3fccbe9319b0776b0ccce4db633b3ee",
   "side_by_side": "docs/RESEARCH/photo-match/rookery_1893/vestibule_1888-side-by-side.jpg",
-  "verdict": "unreviewed",
+  "verdict": "matches",
   "differences": [
+    {
+      "what": "A hairline gap across the arch to the street doors is closed",
+      "status": "fixed"
+    },
+    {
+      "what": "A square post stood behind the corner of the balustrade; now the slab itself turns the corner, solid and mitred",
+      "status": "fixed"
+    },
+    {
+      "what": "Two surfaces beside the great arch no longer flicker",
+      "status": "fixed"
+    },
     {
       "what": "The balustrade was a thin lattice; now a slab 21 cm thick with two rows of small square holes under a deep rail",
       "status": "fixed"

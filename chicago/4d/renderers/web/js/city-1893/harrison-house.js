@@ -138,11 +138,12 @@ const headOf = (s, w, spring) => [[s - w / 2, spring], ...Array.from({ length: 9
 
 /** The flanks' narrower pairs, each over a sill on a small corbel. */
 function narrow(kit, W, s, y, h, hooded = false) {
-  const ops = [-.33, .33].map((q) => ({ s: s + q, w: .5, y, h, head: 'round', reveal: .2, jamb: LIGHT, sash: { frame: SASH } }));
+  // the glass stands almost flush with the wall, in a thin frame: Harper's artist shows both lights from far round the corner
+  const ops = [-.42, .42].map((q) => ({ s: s + q, w: .62, y, h, head: 'round', reveal: .02, jamb: LIGHT, sash: { type: 'none' } }));
   return { ops, dress() {
-    for (const o of ops) { blind(W, o.s, .4, y + h * .5, y + h - .25, -.215, SHADE); W.hood(o, { m: LIGHT, w: .07, out: .05 }); }
-    if (hooded) archBand(W, s, .66, y + h - .2, .42, kit.light ? [[0, .2], [.17, .2]] : [[0, 0], [0, .06], [.04, .1], [.1, .09], [.105, .2], [.17, .22], [.18, 0]], DRAB, { n: kit.light ? 5 : 14, foot: y + h - .45 });
-    W.box(s - .78, s + .78, y - .13, y, 0, .16, STONE);
+    for (const o of ops) { W.poly([[o.s - o.w / 2, y], [o.s + o.w / 2, y], ...headOf(o.s, o.w, y + h - o.w / 2).slice(1)].map(([a, b]) => [a, b, -.02]), mat(SASH.c, F.sash), undefined, [o.s - o.w / 2, y, o.w, h]); W.hood(o, { m: LIGHT, w: .07, out: .04 }); }
+    if (hooded) archBand(W, s, .78, y + h - .26, .48, kit.light ? [[0, .2], [.17, .2]] : [[0, 0], [0, .06], [.04, .1], [.1, .09], [.105, .2], [.17, .22], [.18, 0]], DRAB, { n: kit.light ? 5 : 14, foot: y + h - .5 });
+    W.box(s - .88, s + .88, y - .13, y, 0, .16, STONE);
     if (kit.light) W.box(s - .2, s + .2, y - .36, y - .13, 0, .18, DRAB); else { const [e, n] = W.point(s, 0, 0); kit.lathe(e, n, [[.02, y - .42], [.1, y - .39], [.18, y - .31], [.235, y - .21], [.25, y - .13]], DRAB, kit.light ? 6 : 16, .6); }
   } };
 }

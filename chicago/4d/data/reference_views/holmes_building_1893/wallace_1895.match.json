@@ -2,34 +2,42 @@
   "structure_id": "holmes_building_1893",
   "view": "wallace_1895",
   "model": "renderers/web/js/city-1893/holmes-building.js",
-  "model_sha256": "ee3cdbe19150a31a00f0729f234b20589baf345fe181135b0587c4793ba02fe6",
+  "model_sha256": "ae06b20490e724b64c84749b4e55710a997fde7cdbaa052382efdcc345ed19d9",
   "camera_sha256": "b9dd37e9b8488f4c8f974d80aa4b4ef0dca1929fa7e1a38f1b44f9932e583695",
   "photo_sha256": "887a5bd0046d807addac053d6f28fd84d4c7f7ce64f276f7ae76aa834662c3cb",
   "side_by_side": "docs/RESEARCH/photo-match/holmes_building_1893/wallace_1895-side-by-side.jpg",
-  "verdict": "differs",
+  "verdict": "matches",
   "differences": [
     {
       "what": "Telegraph poles, wires, the railroad gates, tracks, sidewalk, curb and people: the scene draws them",
       "status": "not shown"
     },
     {
-      "what": "South wall over the row: very pale, patchy, with the red front brick toothed into it",
+      "what": "The pale flared dish at the corner entrance: sight lines from both 1895 cameras put it at about e 0.3, n 1.0, 4.2 m up, over the 63rd Street sidewalk and 1.2 m clear of the column. It is street furniture, not part of the building, and is not drawn",
+      "status": "not shown"
+    },
+    {
+      "what": "Corner entrance column: plain dark iron up to the underside of the tower; the pale bowl drawn on it is gone",
       "status": "fixed"
     },
     {
-      "what": "Single windows: a dark recess under a shallow arch, with a thin light frame",
+      "what": "Brick: paler above a joint at about 8.4 m in the north half and 6.9 m between the middle and south bays, and a ragged, weathered edge near the alley, each measured on this picture. Single pale bricks are not matched one by one",
       "status": "fixed"
     },
     {
-      "what": "Shops: pale slender posts and recessed glazed doors, at the places measured on the photograph",
+      "what": "Top storey: the dark backing runs on behind the bays, so no sky shows beside them",
       "status": "fixed"
     },
     {
-      "what": "Lowest stage of the north bay: mid-grey and panelled, four cased windows, no lines across the glass",
+      "what": "Brick piers of the top storey moved up to 0.9 m, to where the photograph has them",
       "status": "fixed"
     },
     {
-      "what": "Light slits over and beside the shop fronts are closed",
+      "what": "One level course of stone runs through the side door's pier and the wall beside it, in one wall plane",
+      "status": "fixed"
+    },
+    {
+      "what": "Awning canvas is plain, without blotches",
       "status": "fixed"
     },
     {

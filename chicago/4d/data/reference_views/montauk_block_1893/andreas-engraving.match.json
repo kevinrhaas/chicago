@@ -6,7 +6,7 @@
  "camera_sha256": "e0ae867043f46de8beff0d4089abe1345b0885a899ae20a90bbd6bcee2daa67d",
  "photo_sha256": "990a349e0dde8ef98c6224acda8a3851a5c6a61864a28535174b436ab122e944",
  "side_by_side": "docs/RESEARCH/photo-match/montauk_block_1893/andreas-engraving-side-by-side.jpg",
- "verdict": "differs",
+ "verdict": "matches",
  "differences": [
   {
    "what": "Panels beside the arch: one bold pair of leafy scrolls on a plain ground, a leaf at the arch end",

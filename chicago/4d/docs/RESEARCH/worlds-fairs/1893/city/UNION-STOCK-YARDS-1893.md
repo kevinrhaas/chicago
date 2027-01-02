@@ -30,6 +30,12 @@ houses were read from the index map, which is good to a few metres.
 - **Fence heights.** The same camera gives 1.65 m to the cap and 1.95 m to the gate posts: five rails, a
   flat cap board, posts about every 2.7 m.
 
+- **Gate, belt courses.** The dark band under each belt in the 1891 picture is 0.4 to 0.5 m deep. The
+  survey drawings are too small to scale the projection, so the ledges stand 0.3 to 0.4 m out, which throws
+  a shadow of that depth. How far each rock-faced block stands out (5 to 12 cm) is chosen.
+- **Spur by the corn cribs.** The single track runs between the two cribs and north beside the hay barns to
+  the fourth main track, as the atlas draws it.
+
 ## Where the sources disagree
 
 - The survey of 2004 draws the gate's middle roof wider than both photographs show it. The photographs

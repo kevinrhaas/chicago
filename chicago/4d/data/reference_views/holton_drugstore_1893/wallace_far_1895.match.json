@@ -2,18 +2,26 @@
   "structure_id": "holton_drugstore_1893",
   "view": "wallace_far_1895",
   "model": "renderers/web/js/city-1893/holton-drugstore.js",
-  "model_sha256": "7e9c15eab4e3f098b237f1eff1e1b131f90d2ce3fa1bd8455ae8b8372b7d51a5",
+  "model_sha256": "8cc711436e57d2c3b1b121b5759f460147fa881e7bae0bd4cbd6f2af80bc0840",
   "camera_sha256": "dd0cd26959b420d68f79536d193b528e6976d9817186cc50d415cc8406abffb7",
   "photo_sha256": "165b7a24784e1e1b36a92c4285460fc9d1acdfef5dd7513f42ce2addaa45d0cc",
   "side_by_side": "docs/RESEARCH/photo-match/holton_drugstore_1893/wallace_far_1895-side-by-side.jpg",
-  "verdict": "differs",
+  "verdict": "matches",
   "differences": [
     {
       "what": "Telegraph poles, wires, the railroad gates, tracks, sidewalk, curb and people: the scene draws them",
       "status": "not shown"
     },
     {
-      "what": "Mansard band: even mid-grey with a thin dark edge",
+      "what": "The pale flared dish at the corner entrance: sight lines from both 1895 cameras put it at about e 0.3, n 1.0, 4.2 m up, over the 63rd Street sidewalk and 1.2 m clear of the column. It is street furniture, not part of the building, and is not drawn",
+      "status": "not shown"
+    },
+    {
+      "what": "Mansard band: plain sheet metal in an even mid-grey, with no joints",
+      "status": "fixed"
+    },
+    {
+      "what": "The WEISZ awning is plain canvas, without blotches",
       "status": "fixed"
     },
     {

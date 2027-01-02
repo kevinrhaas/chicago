@@ -180,12 +180,13 @@ function tracks(kit) {
       kit.at(a[0], a[1], deg, () => {
         if (!paved) kit.quad([0, -1.5, .012], [L, -1.5, .012], [L, 1.5, .012], [0, 1.5, .012], BALLAST);
         const top = paved ? .018 : .09; for (const d of [-gauge / 2, gauge / 2]) { kit.quad([0, d - .032, top], [L, d - .032, top], [L, d + .032, top], [0, d + .032, top], RAIL); if (!kit.light && !paved) { kit.quad([0, d - .032, 0], [L, d - .032, 0], [L, d - .032, top], [0, d - .032, top], RUST); kit.quad([L, d + .032, 0], [0, d + .032, 0], [0, d + .032, top], [L, d + .032, top], RUST); } }
-        if (!kit.light && !paved && a[1] > -62 && a[1] < 45 && a[0] > -100) for (let x = .5; x < L; x += .9) kit.quad([x, -1.25, .03], [x + .24, -1.25, .03], [x + .24, 1.25, .03], [x, 1.25, .03], TIE);
+        if (!kit.light && !paved && a[0] > -100) for (let x = .5; x < L; x += .9) kit.quad([x, -1.25, .03], [x + .24, -1.25, .03], [x + .24, 1.25, .03], [x, 1.25, .03], TIE);
       });
     }
   };
   for (let k = 0; k < 4; k++) lay(C.map(([u, v]) => [u + k * 3.3 * (1 + Math.max(0, v - 20) / 500), v]));
-  lay([[18, -165], [18, -12], [18, 9], [20.5, 40], [27, 75], [40, 110], [52, 138]]); 
+  // the spur between the two corn cribs, off the fourth track by the hay barns
+  lay([[26.7, -53], [26.3, -30], [26.1, -12], [26, 9], [26.1, 30], [26.7, 40], [27.7, 50], [29.3, 60], [31.5, 70], [34.3, 82], [36.8, 93], [39.4, 103.5]]);
   for (let k = 0; k < (kit.light ? 3 : 6); k++) lay([[-566 + k * 3.6, -195], [-566 + k * 3.6, -60], [-567 + k * 3.7, 10], [-572 + k * 3.9, 50], [-590 + k * 4.2, 100]]);
 }
 

@@ -8,7 +8,7 @@ Two public buildings, back to back, on the whole block between Washington, Clark
 
 Andreas (1886, vol. 3) gives Bedford limestone over brick, columns 35 ft high of polished Maine granite, and an attic with groups standing for agriculture, commerce, peace and plenty, the mechanic arts and science. He puts the fire, police and health departments in the City Hall basement, the mayor on the floor above, and the law department on the third.
 
-Rand, McNally's guide of 1893 says the County used a soft limestone that was once nearly white and had turned a dirty black, and the City a harder, darker limestone. By then, it says, the soot had "long done away with the original difference". The model keeps a small difference: the County stone is a little paler and warmer where it is clean.
+Rand, McNally's guide of 1893 says the County used a soft limestone that was once nearly white and had turned a dirty black, and the City a harder, darker limestone. By then, it says, the soot had "long done away with the original difference". The model keeps a small difference: the County's dressed stone is a little paler. The City walls are set between the pale 1889 plate and the darker one of about 1892.
 
 ## Pictures
 
@@ -33,18 +33,19 @@ Each half is 106.5 m long and 39.1 m deep. They stand 11.8 m apart, joined by th
 - **Stone.** The County is paler, with rope and guilloche bands in its lower storeys. The City is plainer. In both, tone changes from block to block and the friezes are darkest.
 - **Middle piers.** The LaSalle Street bays have square granite piers. The Clark Street bays have round columns, three quarters clear of a pier; the 1884 and 1898 pictures show curved neck rings and bases there.
 - **Bottom storey of the bays.** A third, lower pier stands between the windows under a ledge that comes forward over all three (1892, 1898).
-- **Attic.** The City pilasters are finely reeded (1889) and the County ones smooth (1884, 1898).
+- **Attic.** The City pilasters are finely reeded (1889) and the County ones smooth (1884, 1898). Over the attic windows Clark Street has small gables and round hoods (1884, 1898); LaSalle Street has deep flat shelves on brackets (1889, 1892).
 - **Sculpture.** In the pictures draped women stand on the Clark Street piers, and low groups of an animal against a scroll stand everywhere else. The women and the animals are not modelled: the pedestals are bare and only the scrolls are drawn.
-- **Balustrades.** The Clark Street windows have turned balusters over the first cornice. LaSalle Street has solid panels.
+- **Balustrades.** The Clark Street windows have turned balusters over the first cornice. LaSalle Street has solid panels. Under the two columns of each Clark Street bay one long pedestal runs through, with two baluster panels (1884, 1898).
 - **Roof.** A glazed lantern stands on the City half.
-- **Court.** The County side has a pale, unfinished joint beside the court, as if more was to be built. The City side is finished: its corner pier turns onto the court with a second pair of columns (1884, 1898), and plain wall starts behind it. The Randolph Street corner of the City half is drawn the same way without a picture.
+- **Court.** The County side has a pale, unfinished joint beside the court, as if more was to be built. The corner pier's rusticated courses run round to its edge (1889, 1892). The City side is finished: its corner pier turns onto the court with a second pair of columns (1884, 1898), and plain wall starts behind it. On Randolph Street a dark panel closes the joint up to about 26.5 m, with a ragged, sky-bright patch above it; whether that is open sky or pale infill is not clear. The Randolph Street corner of the City half is drawn the same way without a picture.
 
 ## What no picture settles
 
 - The walls facing the court, the rotunda above its plan, and the roofs behind the parapets.
 - What the low sculpture groups were. Only the scroll, with a carved vine, is drawn.
-- The doors and steps inside the arches, and the back walls of the porticoes.
+- The doors and steps inside the arches, and the back walls of the porticoes. The coursing, jambs and imposts drawn there are a choice.
 - How far the LaSalle Street steps came out: the 1889 and 1892 plates disagree by 1 to 2 m.
+- When the County's Washington Street porch was altered. In 1884 its entablature runs straight across; in 1898 it is cut back in the middle and stands forward only over each pair of columns. The model keeps the 1884 state.
 - Where the attic pilasters stood at the middle of Clark Street: the 1884 and 1898 pictures disagree by up to 1.5 m.
 - Colour.
 
