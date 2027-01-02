@@ -1649,7 +1649,7 @@ function strapBib(bib, bodice, skirt, band, body, lod) {
  * farthest) that deepen toward the hem, and narrowing at its two ends. Weights are the bodice's under each point. */
 export const RUFFLE = Object.freeze({ piece: /apron_strap_frills(_lod\d+)?$/, strap: /apron_straps(_lod\d+)?$/, on: /bodice(_lod\d+)?$/,
   width: 0.04, stand: 0.004, gap: [0.0025, 0.003, 0.006, 0.008], fold: 0.03, depth: [0.003, 0.0025, 0.0015, 0], tuck: 0.12, ends: 0.12, K: [200, 120, 40, 20], rows: [6, 4, 3, 2],
-  span: [-135, 90], even: 0.025, shoulder: 0.3, ramp: 0.5, flat: [0.3, 0.8, 0.03], under: 0.012 });
+  span: [-135, 90], even: 0.025, shoulder: 0.3, ramp: 0.5, flat: [0.3, 0.8, 0.03] });
 /* People H22 round 13 (the round 12 review, mary-apron-bib-front and -three-quarter: the frill still
  * stands out past her shoulders and off the far one): over the top of the shoulder the strip narrows
  * to `shoulder` 0.3 of its width (was 0.5) and its outer edge no longer stands off there (its
@@ -1658,89 +1658,6 @@ export const RUFFLE = Object.freeze({ piece: /apron_strap_frills(_lod\d+)?$/, st
  * width there), not over half of the narrower strip: a steeper ease folded the strip along itself
  * on a raised arm (59 new creases at the near level against the bound of 40; 25 with the ease kept).
  * The weights are as round 11 left them (round 12's outer-edge weights folded it on a reach). */
-/** Lay an apron strap on the shoulder (T-4728). The strap is a thin band cut flat, and over the top of the shoulder it stood
- *  12 mm (p90) off the bodice: from the front it stood over her shoulder's line as a plate, its corner and the frill built
- *  along it past the sleeve head. Where the bodice faces up (`flat`, evened `even` passes along the strap) `lay` of its height
- *  over `gap` is taken off, face and underside together (`thick`), not where it crosses over a collar (`over`, `clear`).
- *  Its moved vertices take their normals from their own faces (vertexNormals). Every apron strap with frills goes through
- *  it, before its frill is built. (Round 14: drawing the band's outer edge in toward the neck as well brought the frill 4 mm
- *  in but left a fold in the strap's corner once laid; the dark line beside the frill in the second and third pictures was
- *  the strap's normals summed over its welded corners, not the laying.) */
-export const STRAP_LAY = Object.freeze({ gap: [0.004, 0.0045, 0.007, 0.009], flat: [0.15, 0.6], even: 12, over: /collar(_lod\d+)?$/, clear: [0.01, 0.03], lay: 1, thick: 0.012 });
-function layStrap(strap, under, lod, over = []) {
-  const C = STRAP_LAY, S = surfaceOf(under), W = weldMeshes([strap]), G = W.G, gap = C.gap[Math.min(lod, 3)];
-  // where the strap crosses over a collar (`over`) it is left as it lies: nothing drawn in within clear[0] of it, all beyond clear[1]
-  const O = over.map((m) => weldMeshes([m]).P), free = new Float64Array(G).fill(1);
-  for (const P of O) for (let g = 0; g < G; g++) {
-    const x = W.P[g * 3], y = W.P[g * 3 + 1], z = W.P[g * 3 + 2]; let best = Infinity;
-    for (let j = 0; j < P.length; j += 3) { const dx = P[j] - x; if (dx * dx > best) continue; const d = dx * dx + (P[j + 1] - y) ** 2 + (P[j + 2] - z) ** 2; if (d < best) best = d; }
-    free[g] = Math.min(free[g], smooth01((Math.sqrt(best) - C.clear[0]) / (C.clear[1] - C.clear[0])));
-  }
-  const up = new Float64Array(G), off = new Float64Array(G), nrm = new Float64Array(G * 3);
-  for (let g = 0; g < G; g++) {
-    const p = [W.P[g * 3], W.P[g * 3 + 1], W.P[g * 3 + 2]], at = S.at(p); if (!at) { off[g] = NaN; continue; }
-    const n = at.n, h = S.hit([p[0] + n[0] * 0.04, p[1] + n[1] * 0.04, p[2] + n[2] * 0.04], [-n[0], -n[1], -n[2]], 0.08);
-    if (!h) { off[g] = NaN; continue; }
-    off[g] = (p[0] - h[0]) * n[0] + (p[1] - h[1]) * n[1] + (p[2] - h[2]) * n[2];
-    nrm[g * 3] = n[0]; nrm[g * 3 + 1] = n[1]; nrm[g * 3 + 2] = n[2];
-    up[g] = smooth01(Math.max(0, n[1] - C.flat[0]) / (C.flat[1] - C.flat[0]));
-  }
-  // the measure of the cloth facing up evened over the strap, so the strap comes down without a step
-  for (let it = 0; it < C.even; it++) { const E = Float64Array.from(up); for (let g = 0; g < G; g++) { const nb = W.nb[g]; if (!nb.length) continue; let a = 0; for (const h of nb) a += E[h]; up[g] = 0.5 * E[g] + 0.5 * a / nb.length; } }
-  let n = 0, most = 0; const moved = new Uint8Array(G);
-  // How far each point comes down: its band's underside (the least height within `thick` of it) to `gap`, evened over `thick`
-  // again, so the band's face and underside come down together and it keeps its thickness (a band laid point by point went
-  // flat, its face on its underside).
-  const drop = new Float64Array(G), near = (g, f) => { for (let h = 0; h < G; h++) { const dx = W.P[h * 3] - W.P[g * 3], dy = W.P[h * 3 + 1] - W.P[g * 3 + 1], dz = W.P[h * 3 + 2] - W.P[g * 3 + 2]; if (dx * dx + dy * dy + dz * dz < C.thick * C.thick) f(h); } };
-  if (C.lay > 0) {
-    const low = new Float64Array(G).fill(NaN);
-    for (let g = 0; g < G; g++) { if (!Number.isFinite(off[g])) continue; let m = Infinity; near(g, (h) => { if (Number.isFinite(off[h])) m = Math.min(m, off[h]); }); low[g] = Math.max(0, m - gap); }
-    for (let g = 0; g < G; g++) { if (!Number.isFinite(off[g])) continue; let a = 0, k = 0; near(g, (h) => { if (Number.isFinite(low[h])) { a += C.lay * up[h] * free[h] * low[h]; k++; } }); drop[g] = k ? a / k : 0; }
-  }
-  for (let g = 0; g < G; g++) {
-    if (!Number.isFinite(off[g])) continue;
-    const d = drop[g];
-    if (!(d > 1e-5)) continue;
-    for (let k = 0; k < 3; k++) W.P[g * 3 + k] -= nrm[g * 3 + k] * d;
-    n++; moved[g] = 1; most = Math.max(most, d);
-  }
-  if (!n) return null;
-  writeBack(W, null);
-  vertexNormals(W, moved);
-  return { points: n, most: +most.toFixed(4) };
-}
-
-/** Shading normals for the vertices of a welded mesh whose points moved (`moved`) and the ring round them, each from the faces
- *  that share that very vertex, as they now lie; every other vertex keeps its drawn normal. A drawn apron strap is a thin band
- *  with an edge of its own, drawn with hard corners (each corner three or four vertices, one a face); normals summed over
- *  the welded point (graphNormals) rounded its edges, and round 14's pictures (runs 53159304875, 53167222967) drew a broken
- *  dark line along the strap's edge beside its frill, front and three-quarter, where none was on dev. */
-function vertexNormals(W, moved) {
-  const ring = Uint8Array.from(moved);
-  for (let g = 0; g < W.G; g++) if (moved[g]) for (const h of W.nb[g]) ring[h] = 1;
-  for (const part of W.parts) {
-    const mesh = part.mesh, nrm = mesh.geometry.attributes.normal; if (!nrm) continue;
-    const idx = part.idx, P = W.P, acc = new Float64Array(nrm.count * 3);
-    for (let t = 0; t < idx.length; t += 3) {
-      const a = part.group[idx[t]], b = part.group[idx[t + 1]], c = part.group[idx[t + 2]];
-      if (!(ring[a] || ring[b] || ring[c])) continue;
-      const ux = P[b * 3] - P[a * 3], uy = P[b * 3 + 1] - P[a * 3 + 1], uz = P[b * 3 + 2] - P[a * 3 + 2], wx = P[c * 3] - P[a * 3], wy = P[c * 3 + 1] - P[a * 3 + 1], wz = P[c * 3 + 2] - P[a * 3 + 2];
-      const fx = uy * wz - uz * wy, fy = uz * wx - ux * wz, fz = ux * wy - uy * wx;
-      for (let k = 0; k < 3; k++) { const i = idx[t + k]; acc[i * 3] += fx; acc[i * 3 + 1] += fy; acc[i * 3 + 2] += fz; }
-    }
-    const back = new THREE.Matrix3().getNormalMatrix(mesh.bindMatrix.clone().invert()), v = new THREE.Vector3(), d = new THREE.Vector3();
-    for (let i = 0; i < nrm.count; i++) {
-      if (!ring[part.group[i]]) continue;
-      const l = Math.hypot(acc[i * 3], acc[i * 3 + 1], acc[i * 3 + 2]); if (!(l > 0)) continue;
-      v.set(acc[i * 3] / l, acc[i * 3 + 1] / l, acc[i * 3 + 2] / l).applyMatrix3(back).normalize();
-      // (the faces' winding as drawn: a vertex whose faces sum against its drawn normal keeps the drawn side)
-      if (v.dot(d.fromBufferAttribute(nrm, i)) < 0) v.negate();
-      nrm.setXYZ(i, v.x, v.y, v.z);
-    }
-    nrm.needsUpdate = true;
-  }
-}
-
 /** Even a gathered strip's skin weights along it (points base.., K + 1 columns of `cols` rows,
  * columns `step` metres apart): Gaussian over `sigma` metres within each row, the top four kept. */
 function evenWeights(SI, SW, base, K, cols, step, sigma) { evenGrid(SI, SW, base, K, cols, cols, 1, step, sigma); }
@@ -1784,7 +1701,7 @@ function clearRuffles(frills, yc) {
 }
 
 function buildRuffles(frills, strap, under, lod, yc, cleared) {
-  const C = RUFFLE, K = C.K[Math.min(lod, 3)], rows = C.rows[Math.min(lod, 3)], S = surfaceOf(under), St = surfaceOf(strap);
+  const C = RUFFLE, K = C.K[Math.min(lod, 3)], rows = C.rows[Math.min(lod, 3)], S = surfaceOf(under);
   const Ws = weldMeshes([strap]), loops = loopsOf(Ws), [u0, u1, v0, v1] = cleared.uvBox;
   const P = [], UV = [], SI = [], SW = [], index = [];
   const smooth = (A, it) => { for (let k = 0; k < it; k++) { const B = A.map((p) => p.slice()); for (let i = 1; i + 1 < A.length; i++) for (let d = 0; d < 3; d++) B[i][d] = 0.25 * A[i - 1][d] + 0.5 * A[i][d] + 0.25 * A[i + 1][d]; A.splice(0, A.length, ...B); } };
@@ -1835,9 +1752,7 @@ function buildRuffles(frills, strap, under, lod, yc, cleared) {
         const h = C.gap[Math.min(lod, 3)] + C.stand * vv ** 1.5 * (1 - up) + C.depth[Math.min(lod, 3)] * wave * (0.1 + 0.45 * vv);
         // Sew the tuck into the strap, easing back onto the bodice by
         // half width. The two pieces can otherwise part on a turn.
-        // (the tuck, v < 0, goes down under the strap to the bodice: held at the strap's edge all the way in, it came up
-        // through a strap laid on the shoulder, round 14)
-        const seam = v < 0 ? 1 + v / C.tuck : smooth01(1 - 2 * vv * (1 - (1 - C.shoulder) * up) / (1 - (1 - C.ramp) * up));
+        const seam = smooth01(1 - 2 * vv * (1 - (1 - C.shoulder) * up) / (1 - (1 - C.ramp) * up));
         for (let j = 0; j < 3; j++) foot[j] += seam * (q[j] - foot[j]);
         F.push({ foot, nn, h: h * (1 - seam) });
         S.skinAt(foot, SI, SW);
@@ -1853,15 +1768,7 @@ function buildRuffles(frills, strap, under, lod, yc, cleared) {
     evenWeights(SI, SW, base, K, cols, total / K, C.even);
     // The cloth under it evened along the strip (a drawn bodice is bumpy), then the folds laid on.
     for (let it = 0; it < 6; it++) { const T = F.map((f) => ({ ...f, foot: f.foot.slice(), nn: f.nn.slice() })); for (let c = 1; c < K; c++) for (let r = 0; r <= rows; r++) { const a = F[(c - 1) * cols + r], b = F[c * cols + r], e = F[(c + 1) * cols + r], t2 = T[c * cols + r]; for (let d = 0; d < 3; d++) { t2.foot[d] = 0.25 * a.foot[d] + 0.5 * b.foot[d] + 0.25 * e.foot[d]; t2.nn[d] = 0.25 * a.nn[d] + 0.5 * b.nn[d] + 0.25 * e.nn[d]; } } F.splice(0, F.length, ...T); }
-    for (const { foot, nn, h } of F) {
-      const m = unit(nn), q = [foot[0] + m[0] * h, foot[1] + m[1] * h, foot[2] + m[2] * h];
-      // Where the gathered strip cuts the strap's corner over the shoulder it passes under the strap, not over it (round 14: a
-      // strap laid on the shoulder had the strip's outer rows come up through its corner): a point with the strap's face under
-      // it goes down under the strap's underside.
-      const top = St.hit(q, [-m[0], -m[1], -m[2]], C.under);
-      if (top) { const low = St.hit([top[0] - m[0] * 5e-4, top[1] - m[1] * 5e-4, top[2] - m[2] * 5e-4], [-m[0], -m[1], -m[2]], C.under) ?? top; for (let d = 0; d < 3; d++) q[d] = low[d] - m[d] * 8e-4; }
-      P.push(q[0], q[1], q[2]);
-    }
+    for (const { foot, nn, h } of F) { const m = unit(nn); P.push(foot[0] + m[0] * h, foot[1] + m[1] * h, foot[2] + m[2] * h); }
     // The pattern runs back to front on both shoulders. Across the strap
     // runs in opposite directions, so mirror the winding with the pattern.
     for (let c = 0; c < K; c++) for (let r = 0; r < rows; r++) {
@@ -2567,7 +2474,6 @@ export function* refineTrimsSteps(root, opts = {}) {
     yield;
     const r = buildSeams(coat, body); if (r) (report.seamed ??= []).push({ mesh: coat.name, ...r });
   }
-  for (const r of ruffles) { yield; const k = layStrap(r.strap, r.under, r.lod, skinned.filter((m) => STRAP_LAY.over.test(m.name) && (/_lod(\d+)$/.exec(m.name) ?? [0, 0])[1] == r.lod)); if (k) (report.strapLaid ??= []).push({ mesh: r.strap.name, ...k }); }
   for (const r of ruffles) { yield; const k = buildRuffles(r.frills, r.strap, r.under, r.lod, r.yc, r.cleared); if (k) (report.ruffled ??= []).push({ mesh: r.frills.name, ...k }); }
   // Pressed pieces bound to the coat under them, every level.
   for (const pr of PRESSED) for (const piece of skinned.filter((m) => pr.piece.test(m.name) && !tailor.some((t) => t.lapels === m))) {
