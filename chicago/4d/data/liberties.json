@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 2004,
+  "count": 2005,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -115514,6 +115514,42 @@
       ],
       "work_refs": [
         "T-4895"
+      ]
+    },
+    {
+      "id": "L-planting-soil-4896",
+      "title": "Where the plantings meet the soil",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-01",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Show the existing field corn and root crops down to the soil. Keep exposed earth inside the wooden tree boxes in 1871 and close to the roots along Prairie Avenue in 1904. Leave a continuous soil surface when the flowers in the two fair scenes recede."
+        },
+        {
+          "label": "Evidence",
+          "text": "The planting layouts follow the company's cornfield at the forks in 1812 and the dooryard gardens in 1835. The 1871 street tree records distinguish trees in wooden boxes from groves on grass. The Prairie Avenue plan sets the clearance around each trunk. The fair beds follow “Leaves, flowers and light across the six landscapes”."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The height of each drill, how much of each bulb shows, the timber grain, soil colour and edges of bare ground are visual estimates. Winter views of the fairgrounds illustrate the seasonal setting outside the dates of the fairs."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare dated garden and street photographs with the planting rows, tree surrounds and bed profiles."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-01."
+        }
+      ],
+      "work_refs": [
+        "T-4896",
+        "T-4897",
+        "T-4898"
       ]
     },
     {

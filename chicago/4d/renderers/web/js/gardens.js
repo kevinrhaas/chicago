@@ -828,7 +828,10 @@ export const CROPS = {
       const pumpkin = r() < 0.34;
       for (const [du, dv] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
         const off = [du * S / 2 + (r() - 0.5) * 0.1, 0, dv * S / 2 + (r() - 0.5) * 0.1];
-        const at = (b) => ({ v: (p, n, uv, c, tip, bend) => b.v([off[0] + p[0], p[1] * hgt, off[2] + p[2]], n, uv, c, tip, bend),
+        // tube() needs the live vertex count for each stalk, ear and tassel in this shared buffer.
+        const at = (b) => ({
+          get count() { return b.count; },
+          v: (p, n, uv, c, tip, bend) => b.v([off[0] + p[0], p[1] * hgt, off[2] + p[2]], n, uv, c, tip, bend),
           t: (x, y, z) => b.t(x, y, z), skip: b.skip });
         CROPS.corn(at(lb), at(sb), r, hillLod, null, look);
       }
@@ -1049,14 +1052,15 @@ export const CROPS = {
     const L = 1.0;
     const n = { beet: 7, carrot: 10, parsnip: 6, onion: 9, lettuce: 4, turnip: 12 }[kind] * q(lod, 1, 0.5, 0.3, false);
     // the drill's ridge
-    if (lod !== 'far') ellipsoid(sb, [0, 0, 0], L / 2, 0.035, 0.09, () => tint(SOIL, 0.95 + r() * 0.1), { lat: 2, lon: 8, cutBelow: 0 });
+    if (lod !== 'far') ellipsoid(sb, [0, 0, 0], L / 2, 0.035, 0.09, () => tint(SOIL, 1.14 + r() * 0.12), { lat: 2, lon: 8, cutBelow: 0 });
     for (let i = 0; i < n; i += 1) {
       const x = -L / 2 + (i + 0.5 + (r() - 0.5) * 0.5) * (L / n);
       const z = (r() - 0.5) * 0.06;
       const base = [x, 0.02, z];
       if (kind === 'onion') {
         // blue-green hollow leaves, half of them fallen over: the August sign they are ripe
-        if (lod !== 'far' && !sets) ellipsoid(sb, [x, 0.03, z], 0.035, 0.03, 0.035, () => [0.62, 0.48, 0.3], { lat: 3, lon: 6 });
+        if (lod !== 'far' && !sets) ellipsoid(sb, [x, 0.03, z], 0.035, 0.03, 0.035,
+          (h) => tint([0.62, 0.48, 0.3], 0.83 + 0.17 * h), { lat: 3, lon: near ? 8 : 6 });
         const fallen = r() < 0.55 && !sets;
         const leaves = q(lod, 4, 2);
         for (let k = 0; k < leaves; k += 1) {
@@ -1597,6 +1601,7 @@ export async function createGardens({
 
   // What build() lays and every later call reads.
   const bedsHit = [];
+  const drills = new Map();
   let plants = [];
   const geoIds = new Map();
   let leaves = null, solids = null, built = false;
@@ -1636,6 +1641,29 @@ export async function createGardens({
     walkMat.name = 'garden-walks'; bedMat.name = 'garden-beds';
     for (const m of [walkMat, bedMat]) confidence?.patch?.(m);
     const plots = [];
+    // Read the fine bed meshes before merging them. Reject whole plots and
+    // triangles in plan first. Only the cell under the drill needs a ray test.
+    const down = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0, -1, 0));
+    const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), hit = new THREE.Vector3();
+    function soilHeight(surfaces, x, y, z) {
+      down.origin.set(x, y, z);
+      let top = -Infinity;
+      for (const geometry of surfaces) {
+        const { min, max } = geometry.boundingBox;
+        if (x < min.x || x > max.x || z < min.z || z > max.z) continue;
+        const pos = geometry.attributes.position.array, ids = geometry.index.array;
+        for (let i = 0; i < ids.length; i += 3) {
+          const u = ids[i] * 3, v = ids[i + 1] * 3, w = ids[i + 2] * 3;
+          if (x < Math.min(pos[u], pos[v], pos[w]) || x > Math.max(pos[u], pos[v], pos[w])
+            || z < Math.min(pos[u + 2], pos[v + 2], pos[w + 2]) || z > Math.max(pos[u + 2], pos[v + 2], pos[w + 2])) continue;
+          if (down.intersectTriangle(a.fromArray(pos, u), b.fromArray(pos, v), c.fromArray(pos, w), true, hit)) {
+            top = Math.max(top, hit.y);
+            break;
+          }
+        }
+      }
+      return top > -Infinity ? top : undefined;
+    }
     disposers.push(() => { walkMat.dispose(); bedMat.dispose(); walkTex.dispose(); bedTex.dispose(); });
     for (const g of gardens) {
       const toWorld = frameOf(g);
@@ -1663,6 +1691,7 @@ export async function createGardens({
       group.add(walk);
       groundMeshes += 1;
       }
+      const surfaces = [];
       for (const bed of g.beds ?? []) {
         const conf = CONF[bed.grade] ?? 0.5;
         const r = rng(strSeed(bed.id));
@@ -1674,12 +1703,14 @@ export async function createGardens({
           const opts = { lift: SOIL_LIFT.bed, crown: SOIL_LIFT.crown, conf, uvScale: 0.5 };
           shared.push(drape(bed.poly, toWorld, groundAt, { ...opts, cell: bedCell,
             colorAt: () => tint([1, 1, 1], 0.92 + r() * 0.16) }));
+          surfaces.push(shared.at(-1));
           // Keep the outline and soil texture at distance. The
           // raised centre of a bed is then too small to resolve.
           distant.push(drape(bed.poly, toWorld, groundAt, { ...opts, cell: 1.8 }));
         } else if (ground || bedsOnly) {
         const mesh = new THREE.Mesh(drape(bed.poly, toWorld, groundAt, { lift: SOIL_LIFT.bed, crown: SOIL_LIFT.crown,
           conf, uvScale: 0.5, cell: bedCell, colorAt: () => tint([1, 1, 1], 0.92 + r() * 0.16) }), bedMat);
+        surfaces.push(mesh.geometry);
         mesh.name = `garden-bed:${g.id}:${bed.id}`;
         mesh.receiveShadow = true;
         group.add(mesh);
@@ -1690,6 +1721,25 @@ export async function createGardens({
         if (bedsOnly && !g.ground_cell_m) centres.push([ce, cn]);
         bedsHit.push({ garden: g, bed, e: ce, n: cn, y: groundAt(ce, cn) + 0.15 });
         stats.beds += 1;
+      }
+      // A six-centimetre onion disappears under the seven-centimetre bed crown.
+      // Seat each drill once on the actual near triangles, including sloped edges
+      // and the coarser phone grid. A little overlap keeps the ridge in the soil.
+      for (const [kind, rows] of Object.entries(g.plants ?? {})) {
+        if (KINDS[kind]?.[0] !== 'row') continue;
+        for (const row of rows) {
+          const [e, n, yaw, scale] = row;
+          const angle = yaw * Math.PI / 180, originY = groundAt(e, n) + 1;
+          const dx = Math.cos(angle), dz = -Math.sin(angle);
+          const at = x => soilHeight(surfaces, e + x * dx, originY, -n + x * dz);
+          const centre = at(0);
+          if (centre == null) continue;
+          // Follow the slope along the metre of row. At the shoulder keep the
+          // ends planted even if its middle crosses a convex patch of earth.
+          const span = 0.43 * scale;
+          const left = at(-span) ?? centre, right = at(span) ?? centre;
+          drills.set(row, { y: Math.min(centre, (left + right) / 2 + 0.005), slope: (right - left) / (2 * span) });
+        }
       }
       if (shared.length) {
         const near = mergeGeometries(shared, false);
@@ -1783,8 +1833,13 @@ export async function createGardens({
         if (!look) continue;
         const conf = CONF[doc.crops?.[kind]?.grade] ?? 1;
         const size = look.size ?? 1;
-        for (const [e, n, yaw, scale, variant] of list) {
-          plants.push({ kind, e, n, y: groundAt(e, n) + SOIL_LIFT.bed, yaw: (yaw * Math.PI) / 180, scale: scale * size,
+        for (const row of list) {
+          const [e, n, yaw, scale, variant] = row;
+          const drill = drills.get(row);
+          // The soil covers the lower half of an onion. The other drills are shallower.
+          const depth = kind === 'onion' ? 0.029 : kind === 'beet' ? 0.026 : 0.014;
+          const y = drill ? drill.y - depth * scale * size : groundAt(e, n) + SOIL_LIFT.bed;
+          plants.push({ kind, e, n, y, slope: drill?.slope, yaw: (yaw * Math.PI) / 180, scale: scale * size,
             variant: variant % Math.min(variants, VARIANTS_OF[kind] ?? variants), conf, rings: g.rings_m ?? null });
         }
       }
@@ -1828,16 +1883,30 @@ export async function createGardens({
     }
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();
     const yAxis = new THREE.Vector3(0, 1, 0);
+    // A part can exist only at a closer level, e.g. a stand's stalks or a drill's
+    // roots. Reserve one instance from a real template so the batch bounds cover
+    // every planting, but draw it only at levels that supply that part.
+    const reserve = (batch, key, part, far) => {
+      let id = far[part];
+      if (id < 0) id = geoIds.get(key + 'mid')[part];
+      if (id < 0 && !lowSpec) id = geoIds.get(key + 'near')[part];
+      if (id < 0) return -1;
+      const instance = batch.addInstance(id);
+      batch.setMatrixAt(instance, m4);
+      if (far[part] < 0) batch.setVisibleAt(instance, false);
+      return instance;
+    };
     for (const pl of plants) {
-      const far = geoIds.get(`${pl.kind}:${pl.variant}:far`);
+      const key = `${pl.kind}:${pl.variant}:`;
+      const far = geoIds.get(key + 'far');
       p.set(pl.e, pl.y, -pl.n);
       q.setFromAxisAngle(yAxis, pl.yaw);
       s.setScalar(pl.scale);
       m4.compose(p, q, s);
-      pl.leafId = far.leaves >= 0 ? leaves.addInstance(far.leaves) : -1;
-      pl.solidId = far.solid >= 0 ? solids.addInstance(far.solid) : -1;
-      if (pl.leafId >= 0) leaves.setMatrixAt(pl.leafId, m4);
-      if (pl.solidId >= 0) solids.setMatrixAt(pl.solidId, m4);
+      // The local X axis follows the drill. Lean its baseline without tilting the shoots.
+      if (pl.slope) m4.elements[1] = pl.scale * pl.slope;
+      pl.leafId = reserve(leaves, key, 'leaves', far);
+      pl.solidId = reserve(solids, key, 'solid', far);
       pl.level = 'far';
     }
     group.add(leaves, solids);
@@ -1922,11 +1991,11 @@ export async function createGardens({
       if (level !== pl.level) {
         const ids = level === 'none' ? null : geoIds.get(`${pl.kind}:${pl.variant}:${level}`);
         if (pl.leafId >= 0) {
-          leaves.setVisibleAt(pl.leafId, !!ids);
+          leaves.setVisibleAt(pl.leafId, ids?.leaves >= 0);
           if (ids && ids.leaves >= 0) leaves.setGeometryIdAt(pl.leafId, ids.leaves);
         }
         if (pl.solidId >= 0) {
-          solids.setVisibleAt(pl.solidId, !!ids);
+          solids.setVisibleAt(pl.solidId, ids?.solid >= 0);
           if (ids && ids.solid >= 0) solids.setGeometryIdAt(pl.solidId, ids.solid);
         }
         pl.level = level;

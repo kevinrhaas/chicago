@@ -11559,6 +11559,10 @@ step "Door approaches, waiting points, freight and fair benches across six years
 step "The Windows release check handles slow starts and only stops its own Chrome (T-4828)" \
   node --test tools/test_pc_32bit_check.mjs
 
+step "Corn stalks and vegetable rows keep their solid parts on approach (T-4896)" node tools/test_garden_crop_parts.mjs
+step "Street tree soil respects the 1871 boxes and 1904 planting space (T-4897)" node tools/test_tree_planting.mjs
+step "Both fair flowerbeds keep solid soil through seasonal and detail changes (T-4898)" node tools/test_flowerbed_soil.mjs
+
 # T-4729 (People H22 follow-up, round 14): the 1812 private's crossbelts stood about 7 mm off his
 # coat, ragged over the shoulder where the red collar came through, and ended in a band cut square
 # at the coat's hem. human-fair.js now reads a carried piece's height the right way round for the

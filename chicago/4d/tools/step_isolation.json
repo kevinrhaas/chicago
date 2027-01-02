@@ -7010,6 +7010,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_flowerbed_soil.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_foreign_pavilions_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7059,6 +7063,10 @@
       "wrote_ignored": []
     },
     "tools/test_game_operators_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_garden_crop_parts.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -9731,6 +9739,10 @@
       "wrote_ignored": []
     },
     "tools/test_tree_phenology.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_tree_planting.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

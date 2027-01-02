@@ -55272,6 +55272,15 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **Ticket:** T-4895.
 **Recorded:** 2027-01-01.
 
+### L-planting-soil-4896 — Where the plantings meet the soil
+
+**Decision:** Show the existing field corn and root crops down to the soil. Keep exposed earth inside the wooden tree boxes in 1871 and close to the roots along Prairie Avenue in 1904. Leave a continuous soil surface when the flowers in the two fair scenes recede.
+**Evidence:** The planting layouts follow the company's cornfield at the forks in 1812 and the dooryard gardens in 1835. The 1871 street tree records distinguish trees in wooden boxes from groves on grass. The Prairie Avenue plan sets the clearance around each trunk. The fair beds follow L-planting-detail.
+**What is reconstructed:** The height of each drill, how much of each bulb shows, the timber grain, soil colour and edges of bare ground are visual estimates. Winter views of the fairgrounds illustrate the seasonal setting outside the dates of the fairs.
+**How to resolve:** Compare dated garden and street photographs with the planting rows, tree surrounds and bed profiles.
+**Ticket:** T-4896, T-4897, T-4898.
+**Recorded:** 2027-01-01.
+
 ### L-waterfront-timbers-4915 — Boards at the river and lake landings
 
 **Decision:** Close the ends and undersides of the first fort's wharf boards. Show separate boards and water stains on the South Water docks. Fit the Illinois Central timbers across the lakefront bends and set the supports beneath the cap. Draw the joints on the fair landings in the walking surface.
