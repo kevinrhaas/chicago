@@ -2531,26 +2531,26 @@
         "corner_radius_m": 6,
         "points_enu_m": [
           [
-            1259.94,
-            -3214.06
+            1260.93,
+            -3213.05
           ],
           [
-            1406.93,
-            -3212.37
+            1405.92,
+            -3211.38
           ],
           [
-            1403.71,
-            -2939.89
+            1402.72,
+            -2940.9
           ],
           [
-            1257.12,
-            -2941.05
+            1258.13,
+            -2942.04
           ]
         ]
       },
-      "initial_distance_m": 414.5,
+      "initial_distance_m": 410.5,
       "follows": "prairie_driven_brougham_north_loop_1904",
-      "offset_m": 2.5,
+      "offset_m": 1.5,
       "grade": "reconstructed",
       "liberty": "L-town-riders-3560",
       "generated_by": "tools/lay_town_riders.mjs",
@@ -2578,26 +2578,26 @@
         "corner_radius_m": 6,
         "points_enu_m": [
           [
-            1411.57,
-            -3753.38
+            1410.58,
+            -3754.4
           ],
           [
-            1409.24,
-            -3476.5
+            1408.23,
+            -3475.51
           ],
           [
-            1535.44,
-            -3475.24
+            1536.43,
+            -3474.23
           ],
           [
-            1537.6,
-            -3751.58
+            1538.61,
+            -3752.56
           ]
         ]
       },
-      "initial_distance_m": 238.5,
+      "initial_distance_m": 241,
       "follows": "prairie_driven_brougham_south_loop_1904",
-      "offset_m": 2.5,
+      "offset_m": 1.5,
       "grade": "reconstructed",
       "liberty": "L-town-riders-3560",
       "generated_by": "tools/lay_town_riders.mjs",
