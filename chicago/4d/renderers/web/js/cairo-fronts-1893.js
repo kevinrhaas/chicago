@@ -126,25 +126,17 @@ export function createFronts({ face, box, panel, light, stall }) {
     for (const [a, b] of [[-0.05, 0], [w, w + 0.05]]) rib(p, C.oak, a, b, y0 - 0.05, y1 + 0.05, 0.05);
     rib(p, C.oak, -0.05, w + 0.05, y1, y1 + 0.06, 0.05); rib(p, C.oak, -0.08, w + 0.08, y0 - 0.08, y0, 0.08);
   }
-  /** A shop door with plank shutters folded back on either side, goods on shelves inside and a low stone seat. */
+  /** A shop door with plank shutters, shut or folded back, a dark inside and a low stone seat. */
   function door(x, f, w, h, k, seat = true) {
     const p = plane([x - w / 2, f], [x + w / 2, f]);
     rect(p, C.void, 0, w, 0.12, h, 0.01);
-    if (!light) {
-      for (let s = 0; s < 3; s++) {
-        const y = 0.95 + s * 0.5;
-        rect(p, C.oak, 0.1, w - 0.1, y - 0.03, y, 0.016);
-        for (let i = 0, u = 0.13; u < w - 0.28; i++) {
-          const d = 0.12 + 0.05 * ((i * 7 + s * 3 + k) % 4), t = 0.14 + 0.05 * ((i * 5 + s + k) % 4);
-          rect(p, CLOTH[(i * 3 + s * 5 + k) % 6], u, u + d, y, y + t, 0.018); u += d + 0.03 + 0.06 * ((i + s + k) % 3);
-        }
-      }
-      for (let i = 0; i < 2; i++) { const u = 0.1 + (w - 0.55) * ((i * 0.6 + k * 0.23) % 1); both(CLOTH[(k + i * 2) % 6], p.at(u, h - 0.95 - 0.2 * i, 0.05), p.at(u + 0.34, h - 0.95 - 0.2 * i, 0.05), p.at(u + 0.34, h - 0.06, 0.05), p.at(u, h - 0.06, 0.05)); }
-    }
+    // The street photograph shows these doors shut, or ajar on a dark shop with a length of cloth.
+    const ajar = k % 3;
+    if (!light && ajar === 2) { const u = 0.12 + (w - 0.6) * (k * 0.23 % 1); both(CLOTH[k % 6], p.at(u, h - 1.15, 0.05), p.at(u + 0.34, h - 1.15, 0.05), p.at(u + 0.34, h - 0.06, 0.05), p.at(u, h - 0.06, 0.05)); }
     for (const u of [-0.06, w]) rib(p, C.timber, u, u + 0.06, 0.12, h, 0.09);
     rib(p, C.timber, -0.5, w + 0.5, h, h + 0.17, 0.12);
     for (const s of [0, 1]) {
-      const L = w * 0.48, u0 = s ? w + 0.07 : -0.07 - L, u1 = u0 + L;
+      const shut = ajar === 0 || (ajar === 1 && s === 1), L = w * 0.48, u0 = shut ? (s ? w / 2 + 0.006 : w / 2 - L - 0.006) : s ? w + 0.07 : -0.07 - L, u1 = u0 + L;
       rib(p, C.oak, u0, u1, 0.2, h - 0.06, 0.07);
       if (light) continue;
       for (let i = 1; i < 4; i++) { const u = u0 + L * i / 4; rect(p, C.nail, u - 0.008, u + 0.008, 0.2, h - 0.06, 0.074); }

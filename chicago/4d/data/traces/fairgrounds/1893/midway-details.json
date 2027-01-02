@@ -694,15 +694,24 @@
       "kind": "deciduous",
       "e": 3352.6,
       "n": -11086.5,
-      "height": 13.2,
+      "height": 10.4,
       "yaw": 0,
       "ref": 24
     },
     {
       "kind": "deciduous",
-      "e": 3349.6,
+      "e": 3349.9,
       "n": -11082.5,
-      "height": 11.5,
+      "height": 10.4,
+      "yaw": 0,
+      "ref": 24,
+      "spread": 4.2
+    },
+    {
+      "kind": "deciduous",
+      "e": 3353.3,
+      "n": -11088.0,
+      "height": 7.4,
       "yaw": 0,
       "ref": 24
     },

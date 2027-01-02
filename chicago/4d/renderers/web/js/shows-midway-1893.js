@@ -58,9 +58,9 @@ function shop(record,datum,bottom,{light,vertex,strip,slab,under=shade},north) {
     put(t,a,u,0);put(t,point(r,b),v,0);put(t,c,v,1);
     put(t,a,u,0);put(t,c,v,1);put(t,point(l,h),u,1);
   }
-  function flag(x,z,y,h,t,n=1,out=2.52) {
+  function flag(x,z,y,h,t,n=1,out=2.52,hoist=1.33) {
     turn(x,z,light?4:7,[[y,.065],[h,.035,ink],[h+.12,.08,brass],[h+.22,.02,brass]],brass);
-    roofFlag(vertex,xy(x,z),xy(x+out,z+.34),datum+h-.13,1.33,light,
+    roofFlag(vertex,xy(x,z),xy(x+out,z+.34),datum+h-.13,hoist,light,
       {colors:[t,pale,t],bands:n,vertical:n>1});
   }
   function post(x,z,b,h,r,[under,shaft,top,cap]=[shade,cream,pale,wall]) {
@@ -298,7 +298,7 @@ function hall(record,datum,bottom,args) {
   // T-4953: Official Views plate 103 sees the south-east corner close to and plate 98 the whole from
   // above: lapped boards and dark painted mouldings from the ground to the parapet, no stone and no
   // garlands. The bays are under three metres wide, each with one sash window in a wooden casing.
-  const board='#8b7e6d',lap='#6f6455',cornice='#4b433a',gray='#857964',green='#46615b',warm='#82766a';
+  const board='#766a5b',lap='#574d42',cornice='#2f2a25',gray='#857964',green='#46615b',warm='#82766a';
   const pale='#786c5e',cream='#6a5f53',shade='#544b41',base='#463e36',plate='#97876c';
   const Y=h=>h<1.12?h:1.12+(h-1.12)/.675;                  // true metres, before the storeys are lowered
   const sill=1.12, opening=w-2.9,back=3.72;
@@ -406,7 +406,7 @@ function hall(record,datum,bottom,args) {
   panel(plate,-opening,opening,Y(5.5),Y(5.95),-.37);
   lettering(face,'ZOOPRAXOGRAPHICAL HALL.',0,8.47,-.406,9.7,.6,ink,'roman');
   // The parapet stands over a bold cornice; two strings run round below it.
-  for(const [y0,y1,d,t] of [[5.02,5.1,.08,shade],[5.36,5.44,.12,pale],[6.02,6.2,.06,base],[6.2,6.34,.2,base],[6.34,6.45,.34,cornice],[6.84,6.91,.07,pale]])
+  for(const [y0,y1,d,t] of [[5.02,5.1,.08,shade],[5.36,5.44,.12,pale],[6.02,6.2,.06,base],[6.2,6.34,.2,base],[6.34,6.52,.46,cornice],[6.84,6.91,.07,pale]])
     box(t,-w-d,w+d,Y(y0),y1>6.9?9.7:Y(y1),-d,D+d,y1>6.9?gray:t);
   if(!light) {
     const y0=Y(6.03),y1=Y(6.19);
@@ -446,7 +446,8 @@ function hall(record,datum,bottom,args) {
   box(seam,-8,-3.5,9.7,10,5.5,8.4,'#6c8080');
   for(let j=1;j<=2;j++)box(base,-8+j*1.5,-7.95+j*1.5,10,10.06,5.49,8.41);
   for(let j=0;j<3;j++)sash(j*5.8-6.6,j*5.8-5,3.01,6.37,-.06,false,2);
-  for(const x of [-w+.4,0,w-.4])flag(x,x>0?.45:.85,9.65,x===0?14.7:13.4,x===0?green:x>0?'#33363d':'#7b2f3a',x>0?1:3,x>0?-2.52:2.52);
+  // Plate 103 shows the corner's staff and its small dark flag.
+  for(const x of [-w+.4,0,w-.4])flag(x,x>0?.45:.85,9.65,x===0?14.7:x>0?12.15:13.4,x===0?green:x>0?'#33363d':'#7b2f3a',x>0?1:3,x>0?1.45:2.52,x>0?.85:1.33);
 }
 
 /** The ground the trader's stall before the lecture hall takes up, for the walker. */
