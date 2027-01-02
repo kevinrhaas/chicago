@@ -1410,7 +1410,7 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
     out.tiles[k] = rec; tiles.delete(k);
   }
   if (bake.far?.tint) { const { px, record } = await farRecord(materialsOf.read, bake.far); await put(record.file, px); out.far_layer = record; }
-  else if (bake.far?.covers) throw new Error('the web lays its far prairie here, and no tile has enough of it to tell the colour it is laid by');
+  else if (bake.far?.covers) throw new Error('the web lays its far prairie here, and no tile shows the colour of the ground it is laid by');
   mark('tiles');
   for (const p of [...prototypes.values()].filter((q) => q.count).sort((x, y) => (x.id < y.id ? -1 : 1))) {
     const mats = [...new Set(p.levels.flatMap((l) => l.parts.map((q) => q.mat.id)))].sort(); for (const l of p.levels) for (const q of l.parts) { materials.set(q.mat.id, q.mat); cover(q.mat.id, q.mat.patched, l === p.levels[0] ? (sized.get(p.id) ?? 0) * sizeOf(q.d) : 0); }
@@ -1504,7 +1504,13 @@ function groundBaker({ a, scene, renderer, N, sabotage }) {
       laid(true, 0); const black = draw(), n = N >> 1, px = new Uint8Array(n * n * 4).fill(255); let some = false;
       const of = (i) => { const a = colour[i * 4] + colour[i * 4 + 1] + colour[i * 4 + 2], b = black[i * 4] + black[i * 4 + 1] + black[i * 4 + 2]; return a > 1e-5 ? Math.min(1, Math.max(0, 1 - b / a)) : 0; };
       for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = 2 * (y * N + x), v = Math.round(255 * (of(2 * y * N + 2 * x) + of(2 * y * N + 2 * x + 1) + of((2 * y + 1) * N + 2 * x) + of((2 * y + 1) * N + 2 * x + 1)) / 4), o = (y * n + x) * 4; px[o] = px[o + 1] = px[o + 2] = v; some ||= v > 0; }
-      if (some) fn.far.covers = true; if (some && !fn.far.tint) { laid(true, 1e6); tint = { white: draw(), black }; }
+      if (some) fn.far.covers = true;
+      if (some && !fn.far.tint) {   // the colour is the ground's, however little of this tile the layer covers: for these draws it lies everywhere, with no town's turf and no street over it
+        const map = fn.far.u.uFarSwMap, its = map.value, turf = fn.far.u.uTurfBox?.value, box = turf?.clone(), over = scene.children.filter((c) => c !== terrain && c.visible && !c.isLight), full = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+        full.needsUpdate = true; map.value = full; turf?.set(0, 0, 0, 0); for (const c of over) c.visible = false;
+        laid(false, 1); tint = { bare: draw() }; laid(true, 0); tint.black = draw(); laid(true, 1e6); tint.white = draw();
+        map.value = its; turf?.copy(box); for (const c of over) c.visible = true; full.dispose();
+      }
       share = some ? { w: n, h: n, px, opaque: true } : null; ramp.copy(was[0]); gain.copy(was[1]); laid(false, 1);
     }
     // Is each layer really in the picture? Draw it again without that layer: something must change.
@@ -1519,7 +1525,7 @@ function groundBaker({ a, scene, renderer, N, sabotage }) {
     for (const [o, m] of swapped) o.material = m;
     if (fn.far) { ramp.copy(was[0]); gain.copy(was[1]); }
     if (tint) {   // the ground's own colour, which the web multiplies the layer by: one for the whole year, or this cannot be laid by one material
-      const all = [[], [], []]; for (let i = 0; i < N * N; i += 7) { const a = colour[i * 4] + colour[i * 4 + 1] + colour[i * 4 + 2], b = tint.black[i * 4] + tint.black[i * 4 + 1] + tint.black[i * 4 + 2], w = a > 1e-5 ? 1 - b / a : 0; if (w > 0.3) for (let k = 0; k < 3; k++) all[k].push((tint.white[i * 4 + k] - tint.black[i * 4 + k]) / w / Math.max(1e-4, light[i * 4 + k])); }
+      const all = [[], [], []]; for (let i = 0; i < N * N; i += 7) { const a = tint.bare[i * 4] + tint.bare[i * 4 + 1] + tint.bare[i * 4 + 2], b = tint.black[i * 4] + tint.black[i * 4 + 1] + tint.black[i * 4 + 2], w = a > 1e-5 ? 1 - b / a : 0; if (w > 0.3) for (let k = 0; k < 3; k++) all[k].push((tint.white[i * 4 + k] - tint.black[i * 4 + k]) / w / Math.max(1e-4, light[i * 4 + k])); }
       if (all[0].length > 500) { for (const v of all) v.sort((p, q) => p - q); const at = (v, q) => v[Math.floor(q * (v.length - 1))]; if (all.some((v) => at(v, 0.95) - at(v, 0.05) > 0.04)) throw new Error(`the ground under the far prairie has no one colour: ${all.map((v) => [at(v, 0.05), at(v, 0.95)].map((x) => x.toFixed(3)).join(' to '))}`); fn.far.tint = all.map((v) => Math.round(at(v, 0.5) * 1000) / 1000); }
     }
     relight();
