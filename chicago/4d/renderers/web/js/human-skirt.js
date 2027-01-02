@@ -235,18 +235,15 @@ export const SEAT_SPILL = Object.freeze({ least: 0.1, fwd: 0.3, gate: 0.08, corn
 // fall's top (its radius at rest, seatPlan) that the fall keeps, out from the edge (round 14: SEAT.press,
 // 0.3). Frances at her finest level, 30 cm under the seat's top against 5 cm under it, the least of her sides
 // and back: dev 21 mm further out, the first picture run (flare 1) 74, now 32 (tools/test_seated_skirt_spill_t4743.mjs, Node).
-export const SEAT_ROUND = Object.freeze({ round: 0.03, flare: 0.35 });
+export const SEAT_ROUND = Object.freeze({ round: 0.02, flare: 0.35 });
 // T-4743 round 15, the second picture run (the review of the first run, 53285713150: the fall's full flare made a bell
 // below the knees from the front, wider than dev, and Mary Reynolds's skirt and apron a trapezoid, a shelf over
 // a box from behind): the fall keeps SEAT_ROUND.flare of its own widening (round 14: 0.3; the first run: all of
 // it), so it falls close to the seat below the rounded edge.
-// And the fall's widening is taken back by a shear, not a squash: each panel's fall leans in by (1 - flare)
-// of its slope at rest (plan.slope: how much further out its hem stands than its top, per metre down), so what
-// lies at one height moves together. The squash along the way the cloth lies (round 14's SEAT.press, and the
-// first run's) pressed the gap between the layers with it, an apron 7 to 10 mm over the skirt at rest within
-// 3 mm of it at the seat's side, where the skirt came through the apron: the black slit and the grey flap at
-// the back edge of Mary Reynolds's apron (six-roles-seated-frances-side-close, rounds 13 to 15) and a strip at
-// its side (seated-above).
+// The rounding is 2 cm (3 in the first run): the cloth standing further out past the seat's front corner took
+// the apron's side edge out with it, a grey flap at its back edge beside the slit. (A shear in place of the
+// squash, tried in the second run, 53312819992, kept the layers' gap but let the fall's front lean into the
+// seat: the box's front corner came through Frances's skirt low at her side, and the flap grew: not kept.)
 // T-3553 round 11 (the MacBook check of 27 December, John Glessner on the review's box: "standing, it
 // reaches the knee; seated, it stops at the top of the thigh and flares out at the side"; the review:
 // Frances Glessner keeps her standing silhouette, the box beside her skirt). Round 10's lap took the
@@ -1058,16 +1055,14 @@ function seatPlan(b, reach, side = Infinity) {
   Lg = Number.isFinite(Lg) ? Math.max(SEAT_SPILL.least, Lg) : Infinity;
   const S = Float64Array.from(L, (l) => (Number.isFinite(Lg) && Number.isFinite(l) ? l / Lg : 1));
   // T-4743 round 15 (SEAT_ROUND): how far the cloth at the fall's top (Lg under the fold, at rest) stands out
-  // past the fold's line along the way it lies, so that the fall can hang from the edge by its top, and how
-  // much further out it stands at the hem, per metre down (`slope`), the share of it the fall loses (poseSeat).
-  const top = new Float64Array(N_PANELS), slope = new Float64Array(N_PANELS);
+  // past the fold's line along the way it lies, so that the fall can hang from the edge by its top and keep
+  // SEAT_ROUND.flare of its own flare below it (poseSeat).
+  const top = new Float64Array(N_PANELS);
   if (spill) for (let k = 0; k < N_PANELS; k++) {
     const th = b.theta[k], along = Math.sin(th) * dx[k] + Math.cos(th) * dz[k], r = b.radiusAt(th, clamp(yFold - Lg, b.yHem, b.yTop));
     top[k] = Number.isFinite(r) ? Math.max(0, along * r - Math.hypot(x[k], z[k])) : 0;
-    const rh = b.radiusAt(th, b.yHem), deep = yFold - Lg - b.yHem;
-    slope[k] = Number.isFinite(r) && Number.isFinite(rh) && deep > 0.05 ? Math.max(0, along * (rh - r) / deep) : 0;
   }
-  b.seat = { reach, side, spill, yFold, x, z, dx, dz, L, Lg, S, top, slope };
+  b.seat = { reach, side, spill, yFold, x, z, dx, dz, L, Lg, S, top };
   for (const o of b.own) o.seat = null;
   return b.seat;
 }
@@ -1859,12 +1854,6 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
       e * a.y * a.x, 1 + e * a.y * a.y, e * a.y * a.z, 0,
       e * a.z * a.x, e * a.z * a.y, 1 + e * a.z * a.z, 0, 0, 0, 0, 1);
   }
-  // T-4743 round 15: v + k (up . v) a, a lean along `a` by k per unit along `up` (in toward the top below it).
-  function shear(out, a, up, k) {
-    return out.set(1 + k * a.x * up.x, k * a.x * up.y, k * a.x * up.z, 0,
-      k * a.y * up.x, 1 + k * a.y * up.y, k * a.y * up.z, 0,
-      k * a.z * up.x, k * a.z * up.y, 1 + k * a.z * up.z, 0, 0, 0, 0, 1);
-  }
   function poseSeat(b) {
     const plan = seatPlan(b, reach, side);
     // T-3553 round 11: the lap's bones are their thigh or shin, in the pelvis's frame.
@@ -1917,17 +1906,15 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
       dk.copy(b.O).addScaledVector(b.U, plan.yFold - (plan.spill ? plan.Lg : Lk)).addScaledVector(b.Fw, plan.z[k]).addScaledVector(b.Lf, plan.x[k]);
       // T-4743 round 15 (SEAT_ROUND): on a seat with side edges the fall's top hangs SEAT_ROUND.round out past
       // the edge (what stood out past the fold's line there, plan.top, taken back), its own flare kept below.
-      // Its own widening below is taken back by a shear (the fall leans in by 1 - SEAT_ROUND.flare of its slope
-      // at rest along the way it lies), so the layers at one height (an apron over the skirt) keep their gap.
-      ek.copy(pv).addScaledVector(backL, plan.spill ? Lk + SEAT_ROUND.round - plan.top[k] : Lk);
+      const press = plan.spill ? SEAT_ROUND.flare : SEAT.press;
+      ek.copy(pv).addScaledVector(backL, plan.spill ? Lk + SEAT_ROUND.round - press * plan.top[k] : Lk);
       const long = plan.yFold - (plan.spill ? plan.Lg : Lk) - b.yHem, room = tmp.subVectors(ek, b.O).dot(upL) - ground - 0.01;
       const ks = long > 0.01 ? clamp(room / long, 0.05, 1) : 1;
       // Squashed along the world's up about the edge: S = I + (ks - 1) up up^T. T-3553 round 12: and what
       // stood off behind the fold's line hangs that far out from the edge (Philip Peck's tails 6 to 8 cm
       // out past the box's back), so its distance out is pressed to SEAT.press of it: it hangs down the
       // seat's back, not off it.
-      sG.makeTranslation(ek.x, ek.y, ek.z).multiply(squash(sS, upL, ks))
-        .multiply(plan.spill ? shear(sS2, backL, upL, (1 - SEAT_ROUND.flare) * plan.slope[k]) : squash(sS2, backL, SEAT.press))
+      sG.makeTranslation(ek.x, ek.y, ek.z).multiply(squash(sS, upL, ks)).multiply(squash(sS2, backL, press))
         .multiply(sRot.makeRotationFromQuaternion(qDrop)).multiply(sT.makeTranslation(-dk.x, -dk.y, -dk.z));
       b.drop[k].matrix.copy(sG); b.drop[k].matrixWorldNeedsUpdate = true;
     }

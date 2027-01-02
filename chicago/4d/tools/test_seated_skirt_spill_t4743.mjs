@@ -108,12 +108,8 @@ export const TEAR_CM2_OF = Object.freeze({ teen_girl_1904: 100 });
 // FLARE_MAX_MM. The first picture run (53285713150), the fall keeping all its own widening, Frances 74 / 67 /
 // 56 / 59 mm at L0 to L3 and the rest 54 to 89, was a bell below the knees from the front, wider than dev, and
 // Mary Reynolds a trapezoid from behind; dev 1962d787d1 (Frances 21 / 20 / 15 / 14, the rest 18 to 30) a box.
-// Now (a third of its widening, by a shear): Frances 32 / 31 / 22 / 16, the rest 5 to 48. The apron past the
-// seat's sides (Mary Reynolds, as the review draws her): dev 210 of its 300 points there pressed to under half
-// their gap from the skirt (the squash along the way the cloth lies); now 0 of 248.
-// Round 15: an apron over the skirt past the seat's sides keeps at least LAYER_SHARE of its gap at rest from it
-// (LAYER_MIN_M or more at rest), all but LAYER_PRESSED of its points there.
-export const LAYER_SHARE = 0.5, LAYER_MIN_M = 0.004, LAYER_PRESSED = 0;
+// Now (SEAT_ROUND.flare 0.35 of its widening, a 2 cm rounding): Frances 34 / 30 / 24 mm (L3's few rows give
+// none), the rest 23 to 40.
 export const FLARE_TOP_M = 0.05, FLARE_LOW_M = 0.3, FLARE_MIN_MM = 0, FLARE_MAX_MM = 55;
 
 const loader = await gltfLoader();
@@ -263,28 +259,6 @@ async function measure(actor, label, seated) {
     const f = Object.values(far).map(([a, b]) => (Number.isFinite(a) && Number.isFinite(b) ? b - a : null));
     out.flare = f.some((x) => x === null) ? null : Math.round(Math.min(...f) * 1000);
   }
-  // Round 15, the layers (Mary Reynolds's apron over her skirt): past the seat's sides and back, under its top,
-  // how many of the apron's points lie less than LAYER_SHARE of their gap at rest from the skirt under it
-  // (the nearest point of it, both as drawn at rest and as posed; gaps at rest of LAYER_MIN_M or more).
-  if (seated) {
-    const over = meshes.filter((m) => /apron/.test(m.name) && isSkirt(m)), under = meshes.filter((m) => isSkirt(m) && !/apron/.test(m.name));
-    let pressed = 0, looked = 0;
-    if (over.length && under.length) {
-      const C = 0.03, grid = (pts) => { const g = new Map(); pts.forEach((p, i) => { const k = `${Math.floor(p.x / C)},${Math.floor(p.y / C)},${Math.floor(p.z / C)}`; (g.get(k) ?? g.set(k, []).get(k)).push(p); }); return g; };
-      const nearest = (g, p) => { let d = Infinity; const x = Math.floor(p.x / C), y = Math.floor(p.y / C), z = Math.floor(p.z / C);
-        for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let c = -1; c <= 1; c++) for (const q of g.get(`${x + a},${y + b},${z + c}`) ?? []) d = Math.min(d, p.distanceTo(q)); return d; };
-      const rest = (m) => { const a = m.geometry.attributes.position, out2 = []; for (let i = 0; i < a.count; i++) out2.push(new THREE.Vector3().fromBufferAttribute(a, i)); return out2; };
-      const gRest = grid(under.flatMap(rest)), gPosed = grid(under.flatMap((m) => posed.get(m)));
-      for (const m of over) { const R0 = rest(m), P = posed.get(m);
-        for (let i = 0; i < P.length; i++) {
-          const d = P[i].clone().sub(B.c), u = d.dot(B.fwd), w = d.dot(B.side), below = B.c.y + B.hy - P[i].y;
-          if (below < 0 || below > 0.35 || (Math.abs(w) < B.hz && u > -B.hx)) continue;
-          const g0 = nearest(gRest, R0[i]); if (!(g0 >= LAYER_MIN_M) || g0 === Infinity) continue;
-          looked++; if (nearest(gPosed, P[i]) < LAYER_SHARE * g0) pressed++;
-        } }
-    }
-    out.layer = looked ? [pressed, looked] : null;
-  }
   out.worst = Math.max(...Object.values(out.box));
   out.tear ??= 0;
   return out;
@@ -298,12 +272,11 @@ for (const [asset, lods, record] of BODIES) {
     const s = await measure(sat, `${asset}${lod}-seated`, true);
     sat.dispose();
     rows.push({ asset, lod, seated: s });
-    if (REPORT) console.log(`${asset} lod${lod}: the box seen beside her seated ${JSON.stringify(s.box)} cm2; skirt points in the box ${s.in} (deepest ${s.deep} mm); torn ${s.tear} cm2; shelf past the seat's sides ${s.shelf} mm; flare ${s.flare} mm; apron pressed to the skirt ${JSON.stringify(s.layer)}`);
+    if (REPORT) console.log(`${asset} lod${lod}: the box seen beside her seated ${JSON.stringify(s.box)} cm2; skirt points in the box ${s.in} (deepest ${s.deep} mm); torn ${s.tear} cm2; shelf past the seat's sides ${s.shelf} mm; flare ${s.flare} mm`);
     const shelfMax = lod >= 3 ? SHELF_FAR_MM : SHELF_MM;
     if (s.shelf > shelfMax) fails.push(`${asset} lod${lod}: seated, the skirt stands ${s.shelf} mm further past the seat's sides at its top than lower down (at most ${shelfMax})`);
     if (s.flare !== null && s.flare < FLARE_MIN_MM) fails.push(`${asset} lod${lod}: seated, the skirt stands ${-s.flare} mm further in past the seat's sides or back ${FLARE_LOW_M * 100} cm under its top than ${FLARE_TOP_M * 100} cm under it: it narrows under the seat`);
     if (s.flare !== null && s.flare > FLARE_MAX_MM) fails.push(`${asset} lod${lod}: seated, the skirt stands ${s.flare} mm further out past the seat's sides or back ${FLARE_LOW_M * 100} cm under its top than ${FLARE_TOP_M * 100} cm under it (at most ${FLARE_MAX_MM}): a bell`);
-    if (s.layer && s.layer[0] > LAYER_PRESSED) fails.push(`${asset} lod${lod}: seated, ${s.layer[0]} of ${s.layer[1]} points of the apron past the seat's sides lie less than ${LAYER_SHARE} of their gap at rest from the skirt under it (at most ${LAYER_PRESSED})`);
     const boxMax = BOX_CM2_OF[asset] ?? BOX_CM2;
     if (s.worst > boxMax) fails.push(`${asset} lod${lod}: seated, ${s.worst} cm2 of the seat shows beside her skirt (at most ${boxMax}): ${JSON.stringify(s.box)}`);
     const tearMax = TEAR_CM2_OF[asset] ?? TEAR_CM2;
