@@ -1,0 +1,28 @@
+{
+ "id": "drloihjournal_holmes_wallace_photo_1895",
+ "type": "photograph",
+ "citation": "[H. H. Holmes's building, Wallace Street side, August 1895.] Another print of the same negative, showing more of 63rd Street at the right. In 'H. H. Holmes \"Murder Castle\" Pictures, Chicago', Digital Research Library of Illinois History Journal, February 2020.",
+ "author": "unknown photographer",
+ "date": "about August 1895",
+ "describes_date": "August 1895",
+ "repository": "Digital Research Library of Illinois History Journal (secondary reproduction; an arrow has been added to the print)",
+ "url": "https://drloihjournal.blogspot.com/2020/02/hh-holmes-murder-castle-pictures-chicago.html",
+ "locator": "1222 x 864 px. The reference picture is the part x 1040-1222, y 440-700, enlarged five times; the arrow is outside it.",
+ "rights_status": "check_required",
+ "rights_note": "A secondary web reproduction with no rights statement and no photographer named. Forms, counts, places and proportions are read from it; no texture or traced mesh is taken from it.",
+ "access_notes": "Read on 2027-01-02. The page also gives the north-west corner as the place of Holton's drugstore.",
+ "note": "Beyond the round bay, across 63rd, stands the front of 700 W. 63rd: two storeys, pale boards, tall windows with dark curtains, a deep dark cornice, and a white awning with a scalloped edge lettered WEISZ and, after a pole, a word ending in AR that fits BAZAAR. The page's own text says the first floor was shops and the second long-term flats, that the third floor was added in 1892, and that it was talked of as a hotel but never finished, furnished or opened. The same page also repeats tales of trap doors and chutes, and cites nothing for either.",
+ "what_it_supplies": [
+  "the upper front, cornice, windows and awning of 700 W. 63rd in August 1895",
+  "the 1892 third floor and the unopened hotel, as modern statements without citations"
+ ],
+ "what_it_does_not_supply": [
+  "the shop front under the awning",
+  "the Wallace Street side",
+  "the drugstore of 1885-87",
+  "who kept the store in July 1893"
+ ],
+ "tier": 1,
+ "asset_use": "cross_check",
+ "verified": true
+}

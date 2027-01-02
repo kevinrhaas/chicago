@@ -1,0 +1,267 @@
+{
+ "image_px": [
+  1600,
+  1114
+ ],
+ "free": [
+  "focal",
+  "rise",
+  "shift",
+  "roll"
+ ],
+ "start": {
+  "eye": [
+   12.28,
+   29.74,
+   1.01
+  ],
+  "look": [
+   -4,
+   -6,
+   6
+  ],
+  "focal_px": 2248
+ },
+ "points": [
+  {
+   "name": "west bay corner A, soffit, near",
+   "uvy": [
+    -6.095,
+    0.576,
+    4.694
+   ],
+   "px": [
+    1039.6,
+    683.0
+   ]
+  },
+  {
+   "name": "bay A far corner, soffit",
+   "uvy": [
+    -7.981,
+    0.576,
+    4.694
+   ],
+   "px": [
+    1150.2,
+    686.2
+   ]
+  },
+  {
+   "name": "bay A near corner, second-floor sill",
+   "uvy": [
+    -6.095,
+    0.576,
+    5.231
+   ],
+   "px": [
+    1037.2,
+    638.4
+   ]
+  },
+  {
+   "name": "bay A far corner, second-floor head",
+   "uvy": [
+    -7.981,
+    0.576,
+    7.498
+   ],
+   "px": [
+    1149.5,
+    503.1
+   ]
+  },
+  {
+   "name": "bay A near corner, third-floor head",
+   "uvy": [
+    -6.095,
+    0.576,
+    10.732
+   ],
+   "px": [
+    1036.4,
+    290.5
+   ]
+  },
+  {
+   "name": "bay A far corner, top plate",
+   "uvy": [
+    -7.981,
+    0.576,
+    12.779
+   ],
+   "px": [
+    1139.1,
+    168.8
+   ]
+  },
+  {
+   "name": "bay B far corner, soffit",
+   "uvy": [
+    -12.52,
+    0.594,
+    4.694
+   ],
+   "px": [
+    1377.9,
+    695.7
+   ]
+  },
+  {
+   "name": "bay B far corner, second-floor head",
+   "uvy": [
+    -12.52,
+    0.594,
+    7.498
+   ],
+   "px": [
+    1376.3,
+    524.6
+   ]
+  },
+  {
+   "name": "bay B near corner, top plate",
+   "uvy": [
+    -10.591,
+    0.594,
+    12.779
+   ],
+   "px": [
+    1272.0,
+    190.2
+   ]
+  },
+  {
+   "name": "round bay meets 63rd, foot of belt",
+   "uvy": [
+    -2.48,
+    0.0,
+    7.581
+   ],
+   "px": [
+    813.5,
+    477.6
+   ]
+  },
+  {
+   "name": "pier of 703, foot",
+   "uvy": [
+    -7.016,
+    0.0,
+    0.0
+   ],
+   "px": [
+    1079.4,
+    985.5
+   ]
+  },
+  {
+   "name": "north-west corner, foot",
+   "uvy": [
+    -13.76,
+    0.0,
+    0.0
+   ],
+   "px": [
+    1417.7,
+    972.7
+   ]
+  },
+  {
+   "name": "belt by bay A, top",
+   "uvy": [
+    -8.44,
+    0.0,
+    7.872
+   ],
+   "px": [
+    1150.2,
+    487.2
+   ]
+  },
+  {
+   "name": "first Wallace bay, north corner, second-floor sill",
+   "uvy": [
+    0.847,
+    -7.626,
+    5.231
+   ],
+   "px": [
+    443.4,
+    684.6
+   ]
+  },
+  {
+   "name": "first Wallace bay meets the wall, third-floor sill",
+   "uvy": [
+    0.0,
+    -6.754,
+    8.573
+   ],
+   "px": [
+    504.7,
+    481.6
+   ]
+  },
+  {
+   "name": "second Wallace bay, north corner, second-floor head",
+   "uvy": [
+    0.785,
+    -16.634,
+    7.649
+   ],
+   "px": [
+    318.4,
+    612.9
+   ]
+  },
+  {
+   "name": "third Wallace bay, soffit",
+   "uvy": [
+    0.917,
+    -26.706,
+    4.694
+   ],
+   "px": [
+    218.9,
+    781.7
+   ]
+  },
+  {
+   "name": "third Wallace bay, top plate",
+   "uvy": [
+    0.917,
+    -26.706,
+    12.779
+   ],
+   "px": [
+    207.0,
+    458.5
+   ]
+  },
+  {
+   "name": "row, parapet at the alley",
+   "uvy": [
+    0.0,
+    -35.0,
+    9.073
+   ],
+   "px": [
+    184.7,
+    650.3
+   ]
+  },
+  {
+   "name": "row, parapet at its south end",
+   "uvy": [
+    0.0,
+    -49.1,
+    9.073
+   ],
+   "px": [
+    109.1,
+    690.1
+   ]
+  }
+ ]
+}

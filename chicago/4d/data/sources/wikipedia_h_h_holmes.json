@@ -1,0 +1,26 @@
+{
+ "id": "wikipedia_h_h_holmes",
+ "type": "website",
+ "citation": "'H. H. Holmes', Wikipedia.",
+ "author": "Wikipedia contributors",
+ "date": "accessed 2027-01-02",
+ "describes_date": "1861-1896",
+ "repository": "Wikipedia",
+ "url": "https://en.wikipedia.org/wiki/H._H._Holmes",
+ "locator": "The sections on his arrival in Chicago and on the building",
+ "rights_status": "check_required",
+ "rights_note": "Modern text; facts only.",
+ "access_notes": "Read on 2027-01-02.",
+ "note": "Construction began in 1887 on a two-storey building of shops and flats; Holmes added a third floor in 1892 and told investors it would be a hotel for the fair. It calls the secret torture chambers, trap doors, gas chambers and crematorium of the press untrue, and the third floor moderately sized and largely unremarkable. It puts the first drugstore on the north-west corner.",
+ "what_it_supplies": [
+  "the building dates 1887 and 1892",
+  "the modern view that the maze stories are untrue",
+  "the north-west corner for the drugstore"
+ ],
+ "what_it_does_not_supply": [
+  "a period source for the corner"
+ ],
+ "tier": 4,
+ "asset_use": "text_only",
+ "verified": true
+}

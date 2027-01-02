@@ -1,0 +1,67 @@
+{
+  "structure_id": "holmes_row_1893",
+  "module": "holmes-row",
+  "source_id": "chicagology_holmes_castle_corner_photo_1895",
+  "photo": "../holmes_building_1893/corner_1895.jpg",
+  "state": "aug_1895",
+  "sun_uvy": [
+    1,
+    -0.1,
+    1.0
+  ],
+  "others": [
+    {
+      "module": "holmes-building",
+      "e": 0,
+      "n": 0,
+      "deg": 0,
+      "state": "aug_1895"
+    },
+    {
+      "module": "holton-drugstore",
+      "e": -1.7,
+      "n": 20.12,
+      "deg": 0,
+      "grade_m": -0.43,
+      "state": "aug_1895"
+    }
+  ],
+  "image_px": [
+    1600,
+    1114
+  ],
+  "principal_px": [
+    813.83,
+    877.83
+  ],
+  "focal_px": 2246.26,
+  "eye": [
+    12.162,
+    29.627,
+    1.112
+  ],
+  "basis_right_up_forward": [
+    [
+      -0.897314,
+      0.441142,
+      -0.014912
+    ],
+    [
+      -0.005339,
+      0.022933,
+      0.999723
+    ],
+    [
+      -0.441361,
+      -0.897144,
+      0.018223
+    ]
+  ],
+  "fit": {
+    "points": 20,
+    "mean_px": 3.5,
+    "worst_px": 9.3
+  },
+  "sky": "overcast",
+  "solve": "Scale from sheet 65 of the 1895 Sanborn: 45.1 ft on 63rd, 100.8 ft on Wallace to the 14 ft alley. Heights and bay projections come from this picture, the Wallace Street view and a photograph of the 1930s solved together. Twenty points on both fronts and the brick row. Mean miss 3.5 px, 0.22% of the width; worst 9.3 px. The picture is a halftone printed a little off square, so roll and the optical centre are free."
+}
