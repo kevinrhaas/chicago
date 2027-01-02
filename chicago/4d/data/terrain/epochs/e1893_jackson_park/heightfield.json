@@ -24,11 +24,11 @@
   "min_m": -2.807,
   "max_m": 1.718,
   "water_surface_m": 0.193,
-  "water_fraction": 0.26044,
+  "water_fraction": 0.2606,
   "preserve_relief": true,
   "bounded_walk": true,
   "mesh_max_interpolation_error_m": 0.025,
-  "inputs_sha256": "147ea3b50bcee88e14473755c179fc93e41ab8cfa9e36e26e56d382be7b38b89",
+  "inputs_sha256": "d8f85d3d6cabe3a5e47802556598476244d1e55b84b37398b6455b4c354dbe4a",
   "controls": [
     {
       "id": "midway_woodlawn_crossing",
@@ -91,7 +91,7 @@
       "local_e": 4779.06,
       "local_n": -11767.65,
       "surface": "wet",
-      "ground_m": -2.807
+      "ground_m": -0.7825
     },
     {
       "id": "south_canal",

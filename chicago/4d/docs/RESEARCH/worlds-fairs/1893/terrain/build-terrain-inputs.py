@@ -127,6 +127,32 @@ def join_southern_shores(union, raymond):
     return earlier + transition + later
 
 
+def photographed_banks(water, banks):
+    """Move named banks from the survey's line to the line fitted photographs agree on.
+
+    The survey's own line stays in the record and must still lie on the registered shore,
+    so a change to either map or to its registration shows here instead of passing unseen.
+    """
+    before, touched = water, []
+    for bank in banks:
+        name, survey, line = bank["id"], bank["survey_line_en"], bank["photographed_line_en"]
+        require(bank["to"] in ("land", "water"), f"{name}: unknown change")
+        require(len(bank["evidence"]) >= 2, f"{name}: a bank needs two plates, or a plate and a plan")
+        require(survey[0] == line[0] and survey[-1] == line[-1], f"{name}: the two lines must share their ends")
+        gap = max(before.boundary.distance(Point(point)) for point in survey)
+        require(gap < 0.05, f"{name}: the survey line lies {gap:.2f} m off the registered shore")
+        strip = Polygon([*survey, *reversed(line[1:-1])])
+        require(strip.is_valid and strip.area > 0, f"{name}: the two lines cross")
+        wrong = strip.intersection(before).area if bank["to"] == "land" else strip.difference(before).area
+        require(wrong > 0.98 * strip.area, f"{name}: the strip is not all {'water' if bank['to'] == 'land' else 'land'}")
+        # A hair's overlap along the shared survey line leaves no sliver between the pieces.
+        water = water.difference(strip.buffer(0.02, join_style="mitre")) if bank["to"] == "land" else water.union(strip.buffer(0.02, join_style="mitre"))
+        touched.append(strip)
+    drift = before.symmetric_difference(water).difference(unary_union(touched).buffer(0.05)).area
+    require(drift < 0.5, "a moved bank changed the shore outside its own strip")
+    return water
+
+
 def build(baseline, supplement, controls, datum, routes):
     require(datum["crs"] == "EPSG:26916", "the working grid is in NAD83 / UTM zone 16N")
     require((baseline["width"], baseline["height"]) == (5949, 4338), "wrong Union News frame")
@@ -179,6 +205,8 @@ def build(baseline, supplement, controls, datum, routes):
         require(all(connectors[name].intersection(bank).area > 1 for bank in banks),
                 f"{name}: expected a positive water-to-water join")
     main_water = unary_union([lake, *basins.values(), *connectors.values()])
+    surveyed = main_water
+    main_water = photographed_banks(main_water, supplement["photographed_banks"]["banks"])
     require(main_water.geom_type == "Polygon", "the fair waterways must connect to the lake")
     require(not main_water.intersects(wooded_island.representative_point()), "Wooded Island is wet")
     northwest = [Polygon(union_local(extra[key]))
@@ -220,6 +248,11 @@ def build(baseline, supplement, controls, datum, routes):
         want_wet = name not in dry_names
         require(actual == want_wet, f"{name}: {'expected' if want_wet else 'unexpected'} water")
         samples[name] = {"east_north_m": coords, "wet": want_wet}
+    # One dry and one wet point a few metres either side of the middle of each moved bank.
+    for bank in supplement["photographed_banks"]["banks"]:
+        for state, coords in bank["checks_en"].items():
+            require(wet.covers(Point(coords)) == (state == "wet"), f"{bank['id']}: {state} check fails")
+            samples[f"{bank['id']}_{state}"] = {"east_north_m": coords, "wet": state == "wet"}
     shore_agreement = []
     for row in nearby["shoreline_checkpoints"]:
         first = np.array(union_local([row["union"]])[0])
@@ -237,7 +270,10 @@ def build(baseline, supplement, controls, datum, routes):
                          "cross_map_shoreline_distances_m": shore_agreement},
         "samples": samples,
     }
-    output = {"water_mask.geojson": water, "field-notes.json": metadata}
+    # The shore as the plans alone give it. The planting is set out along this line, so that moving
+    # one bank does not shuffle every willow round the lagoon.
+    before = {**water, "features": [{**water["features"][0], "geometry": mapping(orient(surveyed))}, *water["features"][1:]]}
+    output = {"water_mask.geojson": water, "survey-water.geojson": before, "field-notes.json": metadata}
     if routes:
         output["period_context.geojson"] = period_context(routes, midway, frame, raymond_local)
     return output

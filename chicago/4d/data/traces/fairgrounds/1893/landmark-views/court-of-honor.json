@@ -387,7 +387,7 @@
    "status": "open"
   },
   {
-   "what": "Campbell’s foreground bridge stands about 14 m north of the surveyed Peristyle bridge and is not built there.",
+   "what": "Campbell’s foreground bridge is the surveyed outer bridge of the Water Gate. An earlier reading, 14 m north of it, is withdrawn.",
    "status": "open"
   },
   {
@@ -431,7 +431,7 @@
    "status": "fixed"
   },
   {
-   "what": "The shore beside the fountain and the canals: plate 24 shows water against the steps and plates 3, 5 and 21 show the canals about 40 m wide and up to 17 m farther west. The water of the scene follows the survey plan and was not changed.",
+   "what": "The shore beside the fountain and the canals: plate 24 shows water against the steps and plates 3, 5 and 21 show the North Canal about 40 m wide. Its banks and the west end of the Basin now follow the plates (terrain-pixels.json, photographed_banks).",
    "status": "open"
   },
   {

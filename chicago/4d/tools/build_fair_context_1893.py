@@ -344,13 +344,14 @@ def main():
         walls, paths, earth = compile_neighbors(doc, water, geometry)
         doc["fair_walks"] = compile_walks("1893", doc, water, walls, paths, earth)
         from fair_island_1893 import island_groves, island_planting, lagoon_banks, north_park_trees, island_borders, island_heights, island_thickets
-        doc["fair_furnishings"].extend(island_planting(doc, water))
-        doc["fair_furnishings"].extend(island_groves(doc, water, doc["fair_furnishings"]))
-        doc["fair_furnishings"].extend(lagoon_banks(doc, water, doc["fair_furnishings"]))
-        doc["fair_furnishings"].extend(north_park_trees(doc, water, doc["fair_furnishings"]))
+        survey = read(FIELD_NOTES.parent / "survey-water.geojson")
+        doc["fair_furnishings"].extend(island_planting(doc, survey))
+        doc["fair_furnishings"].extend(island_groves(doc, survey, doc["fair_furnishings"]))
+        doc["fair_furnishings"].extend(lagoon_banks(doc, water, doc["fair_furnishings"], survey))
+        doc["fair_furnishings"].extend(north_park_trees(doc, survey, doc["fair_furnishings"]))
         island_borders(doc["fair_furnishings"])
-        doc["fair_furnishings"].extend(island_thickets(doc, water, doc["fair_furnishings"]))
-        island_heights(doc, water, doc["fair_furnishings"])
+        doc["fair_furnishings"].extend(island_thickets(doc, survey, doc["fair_furnishings"]))
+        island_heights(doc, survey, doc["fair_furnishings"])
     text = json.dumps(doc, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
     if args.check:
         if args.output.read_text() != text:

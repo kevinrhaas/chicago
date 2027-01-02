@@ -49,7 +49,7 @@
         ],
         [
           449440.693265388,
-          4627165.400020179
+          4627165.400020178
         ]
       ],
       "axis_scales_m_per_px": [
@@ -83,7 +83,7 @@
         ],
         [
           449260.185379043,
-          4627300.683069954
+          4627300.683069955
         ]
       ],
       "axis_scales_m_per_px": [
@@ -321,6 +321,76 @@
         -11098.19
       ],
       "wet": false
+    },
+    "north_canal_west_bank_dry": {
+      "east_north_m": [
+        4768.44,
+        -11772.43
+      ],
+      "wet": false
+    },
+    "north_canal_west_bank_wet": {
+      "east_north_m": [
+        4778.59,
+        -11768.19
+      ],
+      "wet": true
+    },
+    "north_canal_east_bank_dry": {
+      "east_north_m": [
+        4815.5,
+        -11752.77
+      ],
+      "wet": false
+    },
+    "north_canal_east_bank_wet": {
+      "east_north_m": [
+        4805.35,
+        -11757.01
+      ],
+      "wet": true
+    },
+    "lagoon_south_west_corner_dry": {
+      "east_north_m": [
+        4738.26,
+        -11557.45
+      ],
+      "wet": false
+    },
+    "lagoon_south_west_corner_wet": {
+      "east_north_m": [
+        4729.03,
+        -11561.31
+      ],
+      "wet": true
+    },
+    "basin_west_end_north_dry": {
+      "east_north_m": [
+        4805.37,
+        -11967.24
+      ],
+      "wet": false
+    },
+    "basin_west_end_north_wet": {
+      "east_north_m": [
+        4815.37,
+        -11965.23
+      ],
+      "wet": true
+    },
+    "basin_west_end_south_dry": {
+      "east_north_m": [
+        4833.12,
+        -12033.68
+      ],
+      "wet": false
+    },
+    "basin_west_end_south_wet": {
+      "east_north_m": [
+        4842.35,
+        -12029.83
+      ],
+      "wet": true
     }
   }
 }

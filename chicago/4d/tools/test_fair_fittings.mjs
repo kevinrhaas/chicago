@@ -21,10 +21,12 @@ for (const year of ['1893','1933']) {
     const {meshes}=furnishFair(rows,()=>0,null,detail,year);
     const group=k=>meshes.filter(m=>m.name==='context:fair:furnishing:'+k && m.visible);
     const seats=group('bench'), lights=group(lamp);
-    assert.deepEqual(seats.map(m=>m.count).sort((a,b)=>a-b),historic?[3,243]:[386]);
+    assert.deepEqual(seats.map(m=>m.count).sort((a,b)=>a-b),historic?[3,235]:[386]);
     const count=lights.reduce((total,m)=>total+m.count,0);
     // T-4953: 507 with the lamp that plate 103 shows beside the lecture hall on the Midway.
-    assert.equal(count,historic?507:84);
+    // Four fewer lamps and eight fewer benches than in 2026: their ground beside the fountain and the
+    // North Canal is water on plates 3, 5, 24 and 115 (photographed_banks in terrain-pixels.json).
+    assert.equal(count,historic?504:84);
     const seat=seats.find(m=>m.count>3), cast=probe(seat);
     assert(seat.geometry.attributes.position.count/3<=(light?110:142));
     for (const s of [-1,1]) {

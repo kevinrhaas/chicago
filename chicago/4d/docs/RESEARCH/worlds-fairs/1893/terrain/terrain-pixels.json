@@ -61,5 +61,299 @@
       {"name":"Last overlap north of the power house","union":[5657,3773],"raymond":[3352,2193]}
     ],
     "midway": [[365, 866], [738, 865], [1134, 852], [1505, 847], [1892, 832], [1897, 1017], [1503, 1027], [1135, 1034], [737, 1041], [365, 1047]]
-  }
+  },
+ "photographed_banks": {
+  "frame": "Local east and north metres, as the water mask. Plate readings are pixels of the registered crop named in each camera's record.",
+  "rule": "The survey's line stays above it in this record. A bank is moved only where two fitted photographs, or one and a printed plan of the fair, disagree with the tracing. Each entry replaces the survey's line with the photographed one and nothing else.",
+  "banks": [
+   {
+    "id": "north_canal_west_bank",
+    "place": "Electricity's bank of the North Canal",
+    "to": "land",
+    "survey_line_en": [
+     [4717.206, -11666.894],
+     [4740.15, -11721.84],
+     [4774.47, -11807.86],
+     [4806.96, -11884.44],
+     [4828.95, -11926.448]
+    ],
+    "photographed_line_en": [
+     [4717.206, -11666.894],
+     [4729.31, -11661.87],
+     [4830.7, -11904.64],
+     [4828.95, -11926.448]
+    ],
+    "largest_move_m": 14.6,
+    "uncertainty_m": 3,
+    "evidence": [
+     {
+      "plate": "Official Views 3",
+      "source_url": "https://www.gutenberg.org/files/22847/22847-h/images/003.jpg",
+      "camera": "data/traces/fairgrounds/1893/landmark-views/manufactures.json",
+      "readings_px": {
+       "quay_at_water": [
+        [405, 972],
+        [882, 1075],
+        [1440, 1242]
+       ],
+       "bridge_abutment": [261, 860]
+      }
+     },
+     {
+      "plate": "Official Views 21",
+      "source_url": "https://www.gutenberg.org/files/22847/22847-h/images/021.jpg",
+      "camera": "data/traces/fairgrounds/1893/landmark-views/manufactures.json",
+      "readings_px": {
+       "bridge_abutment_at_water": [428, 660],
+       "first_pier": [
+        [491, 661],
+        [515, 661]
+       ]
+      }
+     },
+     {
+      "plate": "Official Views 17",
+      "source_url": "https://www.gutenberg.org/files/22847/22847-h/images/017.jpg",
+      "camera": "data/traces/fairgrounds/1893/landmark-views/court-of-honor.json",
+      "readings_px": {
+       "bridge_abutment": [1361, 745],
+       "first_pier": [
+        [1375, 749],
+        [1383, 750]
+       ]
+      }
+     }
+    ],
+    "note": "Three fitted cameras put the face of this quay between 157 and 160 m along the axis of the Court; the plan has it at 144 to 145 m.",
+    "checks_en": {
+     "dry": [4768.44, -11772.43],
+     "wet": [4778.59, -11768.19]
+    }
+   },
+   {
+    "id": "north_canal_east_bank",
+    "place": "Manufactures' bank of the North Canal",
+    "to": "water",
+    "survey_line_en": [
+     [4753.35, -11646.293],
+     [4773.38, -11693.85],
+     [4802.89, -11769.26],
+     [4834.21, -11848.81],
+     [4854.106, -11892.958],
+     [4857.62, -11891.77],
+     [4871.389, -11894.346]
+    ],
+    "photographed_line_en": [
+     [4753.35, -11646.293],
+     [4763.33, -11642.13],
+     [4783.45, -11690.3],
+     [4860.9, -11869.27],
+     [4871.389, -11894.346]
+    ],
+    "largest_move_m": 16.6,
+    "uncertainty_m": 5,
+    "evidence": [
+     {
+      "plate": "Official Views 5",
+      "source_url": "https://www.gutenberg.org/files/22847/22847-h/images/005.jpg",
+      "camera": "data/traces/fairgrounds/1893/landmark-views/manufactures.json",
+      "readings_px": {
+       "quay_coping": [
+        [918, 835],
+        [1800, 846]
+       ],
+       "abutment_at_water": [922, 918]
+      }
+     },
+     {
+      "plate": "Official Views 21",
+      "source_url": "https://www.gutenberg.org/files/22847/22847-h/images/021.jpg",
+      "camera": "data/traces/fairgrounds/1893/landmark-views/manufactures.json",
+      "readings_px": {
+       "bridge_abutment_at_water": [740, 668],
+       "second_pier": [
+        [645, 667],
+        [667, 667]
+       ]
+      }
+     },
+     {
+      "plate": "Official Views 17",
+      "source_url": "https://www.gutenberg.org/files/22847/22847-h/images/017.jpg",
+      "camera": "data/traces/fairgrounds/1893/landmark-views/court-of-honor.json",
+      "readings_px": {
+       "beast_pedestal": [
+        [1419, 733],
+        [1447, 733]
+       ]
+      }
+     },
+     {
+      "plate": "Official Views 3",
+      "source_url": "https://www.gutenberg.org/files/22847/22847-h/images/003.jpg",
+      "camera": "data/traces/fairgrounds/1893/landmark-views/manufactures.json",
+      "readings_px": {
+       "abutment_at_water": [1152, 801],
+       "steps_at_water": [1800, 886]
+      }
+     }
+    ],
+    "note": "Plates 17 and 21 put the last abutment at 197 to 199 m along the axis. Plate 5 reads 201 to 206 m there, and plate 3 reads 190 to 192 m at the north bridge, either side of it. The bank is drawn at 200 m by the Basin and 197.5 m at the north bridge. The plan has it at 183 to 187 m.",
+    "checks_en": {
+     "dry": [4815.5, -11752.77],
+     "wet": [4805.35, -11757.01]
+    }
+   },
+   {
+    "id": "lagoon_south_west_corner",
+    "place": "The lagoon's bank before Manufactures, next to the North Canal",
+    "to": "water",
+    "survey_line_en": [
+     [4697.98, -11474.59],
+     [4705.23, -11496.99],
+     [4718.47, -11529.98],
+     [4723.35, -11555.94],
+     [4735.99, -11587.76],
+     [4746.23, -11613.68],
+     [4758.26, -11641.37],
+     [4753.35, -11646.293]
+    ],
+    "photographed_line_en": [
+     [4697.98, -11474.59],
+     [4711.44, -11503.63],
+     [4723.39, -11532.23],
+     [4731.35, -11554.92],
+     [4738.0, -11577.07],
+     [4744.13, -11596.18],
+     [4763.33, -11642.13],
+     [4753.35, -11646.293]
+    ],
+    "largest_move_m": 10.8,
+    "uncertainty_m": 7,
+    "evidence": [
+     {
+      "plate": "Official Views 3",
+      "source_url": "https://www.gutenberg.org/files/22847/22847-h/images/003.jpg",
+      "camera": "data/traces/fairgrounds/1893/landmark-views/manufactures.json",
+      "readings_px": {
+       "edge_of_growth_at_water": [
+        [5, 597],
+        [100, 612],
+        [200, 632],
+        [300, 650],
+        [370, 665]
+       ]
+      }
+     },
+     {
+      "plan": "Union News",
+      "source_id": "union_news_jackson_park_1893",
+      "reading": "The plan draws the same bank: nearly straight from the canal, drawing back a little towards the north-west pavilion."
+     }
+    ],
+    "note": "One plate and the plan. The shape is the plan's; plate 3 sets it 4 to 9 m nearer the hall.",
+    "checks_en": {
+     "dry": [4738.26, -11557.45],
+     "wet": [4729.03, -11561.31]
+    }
+   },
+   {
+    "id": "basin_west_end_north",
+    "place": "The Basin's west end between the Columbian Fountain and the north electric fountain",
+    "to": "water",
+    "survey_line_en": [
+     [4822.74, -11971.869],
+     [4822.82, -11969.99],
+     [4828.08, -11946.92]
+    ],
+    "photographed_line_en": [
+     [4822.74, -11971.869],
+     [4814.5, -11975.35],
+     [4806.41, -11955.97],
+     [4828.08, -11946.92]
+    ],
+    "largest_move_m": 18.4,
+    "uncertainty_m": 2,
+    "evidence": [
+     {
+      "plate": "Official Views 24",
+      "source_url": "https://www.gutenberg.org/files/22847/22847-h/images/024.jpg",
+      "camera": "data/traces/fairgrounds/1893/landmark-views/court-of-honor.json",
+      "readings_px": {
+       "steps_at_water": [
+        [300, 982],
+        [450, 990],
+        [600, 990],
+        [720, 990]
+       ],
+       "elk_pedestal_at_water": [
+        [732, 1002],
+        [735, 1066]
+       ]
+      }
+     },
+     {
+      "plate": "Official Views 115",
+      "source_url": "https://www.gutenberg.org/files/22847/22847-h/images/115.jpg",
+      "camera": "data/traces/fairgrounds/1893/landmark-views/court-of-honor.json",
+      "readings_px": {
+       "water_behind_benches": [
+        [145, 1039],
+        [190, 1039]
+       ],
+       "corner_pier": [89, 974]
+      }
+     }
+    ],
+    "note": "The steps of the fountain go down into open water along their whole length, and the wall under the two elks stands in the water.",
+    "checks_en": {
+     "dry": [4805.37, -11967.24],
+     "wet": [4815.37, -11965.23]
+    }
+   },
+   {
+    "id": "basin_west_end_south",
+    "place": "The Basin's west end between the Columbian Fountain and the south electric fountain",
+    "to": "water",
+    "survey_line_en": [
+     [4840.3, -12018.732],
+     [4850.5, -12036.56],
+     [4851.59, -12037.302]
+    ],
+    "photographed_line_en": [
+     [4840.3, -12018.732],
+     [4833.77, -12021.49],
+     [4842.06, -12041.33],
+     [4851.59, -12037.302]
+    ],
+    "largest_move_m": 9.5,
+    "uncertainty_m": 2,
+    "evidence": [
+     {
+      "plate": "Official Views 115",
+      "source_url": "https://www.gutenberg.org/files/22847/22847-h/images/115.jpg",
+      "camera": "data/traces/fairgrounds/1893/landmark-views/court-of-honor.json",
+      "readings_px": {
+       "corner_pier": [1471, 976],
+       "wall": [1686, 978],
+       "water_behind_benches": [
+        [1320, 1030],
+        [1465, 1030]
+       ]
+      }
+     },
+     {
+      "plan": "Union News",
+      "source_id": "union_news_jackson_park_1893",
+      "reading": "The plan draws the two sides of the fountain alike."
+     }
+    ],
+    "note": "The same wall on the other side of the fountain, seen whole in plate 115.",
+    "checks_en": {
+     "dry": [4833.12, -12033.68],
+     "wet": [4842.35, -12029.83]
+    }
+   }
+  ]
+ }
 }

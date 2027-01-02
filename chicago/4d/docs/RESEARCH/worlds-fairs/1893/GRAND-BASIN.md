@@ -45,7 +45,7 @@ Plates 15, 17, 23 and 115 of Official Views were fitted together with the quays,
 - Four columns with ships' prows stand at about (144, ±87), (205.6, −79) and (213.8, 89.6). The south-west column stands about 8 m from its place, where the surveyed bridge and electric fountain leave room. Two more stood at the lake end (plates 12, 16, 115 and Campbell's view); the northern one is sighted, the southern one mirrors it.
 - Three great flagstaffs stand in a row at 60.5.
 
-The embankment described below was first built from Jackson's views. It now has the plates' plain wall, posts and rails, lawns, flower beds, lamps, landings and the beasts with their keepers. The west bank stays on the surveyed shore, up to 16 m nearer the lake than in plate 115. Manufactures and Agriculture appear 4 to 14 m from their surveyed fronts in these fits; neither was moved.
+The embankment described below was first built from Jackson's views. It now has the plates' plain wall, posts and rails, lawns, flower beds, lamps, landings and the beasts with their keepers. The west bank follows plates 24 and 115 since January 2027: open water reaches the lower steps of the Columbian Fountain and the wall under the stags ([distances](terrain/README.md#banks-moved-to-the-photographs)). Manufactures and Agriculture appear 4 to 14 m from their surveyed fronts in these fits; neither was moved.
 
 ## The canals' banks and the walks beside them
 
@@ -125,7 +125,7 @@ In [plate 115](https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_1
 
 ## Places corrected in January 2027
 
-Plates 21, 24 and 25 agree within half a metre on the south-west rostral column, which moved about nine metres. Plates 17, 23, 24 and 25 place the two bandstands ten metres nearer the axis. Plate 21 places the two draught horses, the ticket booth, the lamps, the stepped balustrade and the tubs of palm on Machinery's bank. Plate 15 shows a second booth by the east balustrade. The old and new places are in `data/traces/fairgrounds/1893/landmark-views/court-of-honor.json`. Plate 24 shows open water against the lower steps of the Columbian Fountain. The surveyed shore lies farther out on both sides, and it was not changed.
+Plates 21, 24 and 25 agree within half a metre on the south-west rostral column, which moved about nine metres. Plates 17, 23, 24 and 25 place the two bandstands ten metres nearer the axis. Plate 21 places the two draught horses, the ticket booth, the lamps, the stepped balustrade and the tubs of palm on Machinery's bank. Plate 15 shows a second booth by the east balustrade. The old and new places are in `data/traces/fairgrounds/1893/landmark-views/court-of-honor.json`. Plate 24 shows open water against the lower steps of the Columbian Fountain. The surveyed shore lies farther out on both sides, and it now follows the plate.
 
 ## Checking the scene
 

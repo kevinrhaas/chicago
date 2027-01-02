@@ -16,6 +16,10 @@ Use the full 5949 × 4338 Union News image and the UChicago Zoomify level 4 fram
 
 See the [bank survey](terrain/README.md#harbor-inlet-and-island-banks) for the measured change at each site. Restoring the full Music Hall outline recovers 784.5 m². Of that area, 638.6 m² lay over the previous water mask. The new quay leaves 17.1 m between the wall and water. This is a measurement of the model. The two registrations differ by 12.4 m at the control above.
 
+## Banks moved to the photographs
+
+Five lengths of bank follow the fitted plates instead of the plans since January 2027: both sides of the North Canal, the lagoon's south-west corner and the west end of the Basin on both sides of the Columbian Fountain. [The bank survey](terrain/README.md#banks-moved-to-the-photographs) gives the lines and distances. The plan's own outline is kept in `terrain/survey-water.geojson`.
+
 ## Wooded Island
 
 The Union shoreline includes a stepped, unlettered building on the north bridge approach. The plan gives no certain function. Two [southern crossings](island-crossings.md) land on the smaller island marked Hunters’ Camp. Union News places the Australian Squatters’ Hut east of the path. The April plan shows a small rectangle west of the path whose identity remains unknown.

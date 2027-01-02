@@ -171,7 +171,13 @@ def crossing_bands():
             for a, b, w in re.findall(r'a: \[([-\d., ]+)\], b: \[([-\d., ]+)\],\s*width: ([\d.]+)', text)]
 
 
-def lagoon_banks(context, water, planted):
+def lagoon_banks(context, water, planted, survey=None):
+    if survey is not None:
+        # Plant round the surveyed shore, then plant again only where the photographs moved it.
+        wet, drawn = (unary_union([shape(f['geometry']) for f in w['features']]) for w in (water, survey))
+        moved = prep(wet.symmetric_difference(drawn).buffer(6))
+        rows = [r for r in lagoon_banks(context, survey, planted) if not moved.contains(Point(r[1], r[2]))]
+        return rows + [r for r in lagoon_banks(context, water, [*planted, *rows]) if moved.contains(Point(r[1], r[2]))]
     wet = unary_union([shape(f['geometry']) for f in water['features']])
     scene = read(ROOT / 'data/scenes/1893.json')
     anchor = next(a for a in scene['anchors'] if a['id'] == 'wooded_island')

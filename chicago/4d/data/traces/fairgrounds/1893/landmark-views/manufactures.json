@@ -23,7 +23,7 @@
    ],
    "to_en": [
     [4802.103, -11903.368],
-    [4873.143, -11877.815]
+    [4876.158, -11876.736]
    ],
    "plates": [5, 17, 21]
   },
@@ -51,8 +51,8 @@
    "note": "Two metres only: the stags were set by plate 1."
   },
   {
-   "what": "Peristyle bridge",
-   "note": "Campbell alone puts it about 14 m north. One photograph is not enough, and it was left."
+   "what": "Peristyle (Water Gate) outer bridge: not moved",
+   "note": "An earlier reading put it about 14 m north of the plan on Campbell alone. Withdrawn: the refitted Campbell camera (foreground_refit) meets both Manufactures and the bridge where it is surveyed."
   }
  ],
  "solve": "All six cameras and the heights and projections of the building were fitted together, with the surveyed plan held fixed.",
@@ -447,6 +447,16 @@
      [-0.0578292, 0.0224236, 0.9980746],
      [-0.9724817, 0.224744, -0.0613957]
     ]
+   },
+   "foreground_refit": {
+    "camera": {
+     "principal_px": [822.54, 705.0],
+     "focal_px": 2225.96,
+     "eye_en": [5261.257, -11819.296, 5.618]
+    },
+    "image_px": [1880, 1225],
+    "median_residual_px": 0.86,
+    "note": "Fitted to Manufactures and the Water Gate's outer bridge together. The image is the page with 80 px of margin kept on the left. It reads the arch 4.4 to 4.7 m in half width and the deck 3.5 to 4.0 m up, as built."
    },
    "points_used": 48,
    "points": [

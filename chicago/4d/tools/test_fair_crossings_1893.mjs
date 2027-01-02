@@ -54,7 +54,7 @@ for (const detail of ['full','light']) {
     const along = () => (foot.e-a[0])*de + (foot.n-a[1])*dn;
     const across = () => (foot.n-a[1])*de - (foot.e-a[0])*dn;
     const yaw = Math.atan2(de,dn)*180/Math.PI;
-    const mid = (left+right)/2, head = right+(spec.headB ?? 0);
+    const mid = (left+right)/2, head = right+(spec.headB ?? 0), tail = left-(spec.headA ?? 0);
     const piece = city.group.getObjectByName('context:fair:crossing:'+style+':'+id);
     assert.ok(piece && city.fairRecord(id).sidecar.name === spec.label, id+' missing from fair');
     triangles += piece.geometry.attributes.position.count/3;
@@ -96,7 +96,7 @@ for (const detail of ['full','light']) {
             if(u>.22) last++;
           }
         }
-        if(spec.lamps==='deck') for(const u of [left+2.4,head-2.4]) {
+        if(spec.lamps==='deck') for(const u of [tail+2.4,head-2.4]) {
           let top=-Infinity;
           for(let i=0;i<position.count;i++) {
             const e=position.getX(i)-a[0], n=-position.getZ(i)-a[1];
@@ -160,7 +160,7 @@ for (const detail of ['full','light']) {
     // Walk the lateral steps in both directions. Enter from the bank,
     // turn at the quay, ascend, reverse and return to the same shore.
     for (const {end,sides,width:flight,count,apron} of spec.quayStairs ?? []) {
-      const bank=end<0 ? left : head;
+      const bank=end<0 ? tail : head;
       const center=bank+end*(1.56+flight/2);
       const exit=bank+end*(apron+1);
       for (const side of sides) {

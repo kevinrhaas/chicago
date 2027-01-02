@@ -103,7 +103,8 @@ for (const [x, , z] of basinLamps) {
 // length's first lamp, follow the row of balustrades and never cross it.
 {
   const rail = (doc.fair_furnishings ?? []).filter((r) => r[0] === 'balustrade');
-  assert.ok(rail.length > 100, `balustrade lengths (${rail.length})`);
+  // 95 since the banks follow the plates: nine lengths stood where the photographs show water.
+  assert.ok(rail.length > 90, `balustrade lengths (${rail.length})`);
   let along = 0, across = 0;
   for (const [, e, n, , bearing, , width] of rail) {
     const [te, tn] = L.balustradeRun(bearing);

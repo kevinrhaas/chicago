@@ -53,6 +53,20 @@ Compared with the Water Gate revision, the new mask gains 2,275 m² of water and
 
 Nine new dry checks cover buildings and island ground. Five wet checks cover the head, narrows and return of the inlet and both channels at Hunters’ Camp. The main lagoon, canals, Water Gate and lake form one connected water polygon. The two smaller northwest ponds remain separate.
 
+## Banks moved to the photographs
+
+Cameras fitted to *Official Views* plates 3, 5, 17, 21, 24 and 115 disagree with the drawn banks in five places. `photographed_banks` in `terrain-pixels.json` records each one: the surveyed line, the new line, the plates and the uncertainty. Distances are in metres along the Court's axis from the Administration Building, and across it with south positive.
+
+| Bank | Surveyed | Photographs | Most moved | Uncertainty | Evidence |
+| --- | --- | --- | ---: | ---: | --- |
+| North Canal, Electricity side (now land) | 144 to 145.4 along | 158.5 along | 14.6 | 3 | plates 3, 17, 21 |
+| North Canal, Manufactures side (now water) | 183 to 187 along | 197.5 at the north bridge, 200 at the Basin bridge | 16.6 | 5 | plates 3, 5, 17, 21 |
+| Lagoon, south-west corner by Manufactures (now water) | 193 to 201 along | 197.5 to 203 along | 10.8 | 7 | plate 3 and the Union News sheet |
+| Basin, west end north of the fountain (now water) | shore up to 18.4 m nearer the lake | 116.3 along, 25 to 46 across | 18.4 | 2 | plates 24, 115 |
+| Basin, west end south of the fountain (now water) | shore up to 9.5 m nearer the lake | 116.3 along, 25 to 46.5 across | 9.5 | 2 | plate 115 and the Union News sheet |
+
+Between the measured points each bank runs straight. That interpolation, and the line under each bridge deck, are estimates. The builder clips every change to its own recorded strip, so no other shore moves. It writes the plan's outline to `survey-water.geojson`. The planting generator still lays its rows along that outline and replants only within 6 m of a moved bank.
+
 ## Working heights
 
 For a July lake stage, the NOAA Milwaukee gage observation is 580.09 ft IGLD85. NOAA VDatum gives 176.977 m NAVD88 at a representative Jackson Park position, about +0.193 m relative to the project’s working 580 ft reference. This is a regional lake-stage proxy. Contemporary chief engineer Adolph Gottlieb gives the open graded grounds as 6 ft above Chicago City Datum and the recent lake level as approximately 1 ft above that datum. A general open-ground height of 1.524 m above the scenario lake surface follows the 5 ft difference. Applying it to the Midway and neighborhood is a reconstruction choice. Terraces, shoreline drive, shoreline structure, canal beds and local flood levels require separate spot evidence. The Olmsted finding aid lists Jackson Park finished-grade drawing 00274-004 and the topographic sheet 00274-068. [Gottlieb, January 1892, PDF page 13](https://usmodernist.org/AMAR/AMAR-1892-0130.pdf#page=13), [NOAA Milwaukee gage table](https://www.in.gov/dA/b505bee038/10HistoricalWaterLevelTable1860-1969MilwaukeeGageIGLD1985.pdf?language_id=1), [NOAA VDatum calculation](https://vdatum.noaa.gov/vdatumweb/api/convert?s_x=-87.574&s_y=41.789&s_z=176.811432&s_v_frame=IGLD85&t_v_frame=NAVD88), [Olmsted archive index](https://olmsted.org/olmsted-trail/jobs/worlds-columbian-exposition/).
@@ -66,4 +80,4 @@ python docs/RESEARCH/worlds-fairs/1893/terrain/build-terrain-inputs.py \
   --water-output data/terrain/epochs/e1893_jackson_park/water_mask.geojson --check
 ```
 
-Omit `--check` to regenerate. The water-mask and route GeoJSON coordinate arrays use project-local east and north metres. The separate `--context` read of `route-pixels.json` generates the Midway polygon plus 27 period routes. Road and rail readings are approximate centerlines; street widths, crossing elevations and footway rights of access require their own evidence. Missing connections, including the university grounds interruption on 58th Street, remain unstated.
+Omit `--check` to regenerate. After a bank moves, run `python3 generators/fair_terrain_emit.py --epoch e1893_jackson_park`, `tools/web_derivatives.sh` for the terrain and water, `tools/build_fair_context_1893.py`, and then the launch, gondola and rolling chair layers in `tools/lay_*_1893.*`. The water-mask and route GeoJSON coordinate arrays use project-local east and north metres. The separate `--context` read of `route-pixels.json` generates the Midway polygon plus 27 period routes. Road and rail readings are approximate centerlines; street widths, crossing elevations and footway rights of access require their own evidence. Missing connections, including the university grounds interruption on 58th Street, remain unstated.

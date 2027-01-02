@@ -28,7 +28,9 @@ The model interprets these details in relief, including rounded balusters and la
 
 ## Moved to the photographs (January 2027)
 
-Cameras fitted to *Official Views* plates 3, 5, 17, 21, 24 and 25 put the Manufactures ends of two canal bridges, and both ends of the Machinery bridge, up to 20 m from the traced plan. Two or more plates agree within a few metres on each, so the three bridges, their beasts, steps, walks and lamps now follow the plates. The old and new ends are in `data/traces/fairgrounds/1893/landmark-views/manufactures.json`. The water still follows the plan. A balustraded approach on the bank (estimated length 10 to 11.6 m) therefore joins the last arch to the beasts, where plate 5 shows water. One photograph in Campbell shows the Peristyle bridge about 14 m north of the plan. Nothing else confirms it, and that bridge was not moved.
+Cameras fitted to *Official Views* plates 3, 5, 17, 21, 24 and 25 put the Manufactures ends of two canal bridges, and both ends of the Machinery bridge, up to 20 m from the traced plan. Two or more plates agree within a few metres on each, so the three bridges, their beasts, steps, walks and lamps now follow the plates. The old and new ends are in `data/traces/fairgrounds/1893/landmark-views/manufactures.json`. The banks of the North Canal moved with them: see [the banks moved to the photographs](terrain/README.md#banks-moved-to-the-photographs). The three arches of each northern bridge now stand in water from pier to pier, as in plates 3 and 5.
+
+The bridge in the foreground of the Campbell view is the outer bridge of the Water Gate, standing where the plan puts it. An earlier fit of that camera leaned on distant halls and placed the bridge about 14 m north. Fitted again to Manufactures and to the bridge together, the camera meets both, with a median error under one pixel on the hall. That earlier reading is withdrawn. The same photograph and plate 13 show white posts and two pipe rails on the bridge's approaches, a turned balustrade on the quay, a carved block at each end of the crown and a winged keystone.
 
 ## Reading the bridge at eye level
 

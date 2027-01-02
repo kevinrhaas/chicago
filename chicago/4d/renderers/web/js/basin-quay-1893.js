@@ -47,7 +47,8 @@ export function courtFrame(basin) {
 /** One bank's wall, west to east: [along, across, inland along, inland across, what stands on it]. */
 function bank(side) {
   const back = side < 0 ? 94 : 80.5, q = QUAY, rows = [
-    ...(side < 0 ? [[185.6, 86.2, 199.6, 86.2, 'post']] : [[199, 86.2, 206, 86.2, 'post']]), [188, side < 0 ? 79 : 78, side < 0 ? 199.6 : 206, side < 0 ? 82 : 80.5, 'post'], [188, 72, 208, side < 0 ? 84 : 80.5, 'post'],
+    ...(side < 0 ? [[200, 86.2, 201.3, 86.2, 'post'], [200, 79.6, 201.3, 80.2, 'post'], [194, 69, 208, 84, 'post']]
+      : [[199, 86.2, 206, 86.2, 'post'], [188, 78, 206, 80.5, 'post'], [188, 72, 208, 80.5, 'post']]),
     [191, 61, 214, back, 'post'], [q.west, q.half, 219, back, 'post'],
     [q.landing[0], q.half, q.landing[0], back, null], [q.landing[1], q.half, q.landing[1], back, 'post'],
     [q.east - 12, q.half, q.east - 12, back, 'post'], [q.east, q.half, q.east, 67, 'rail'],
@@ -61,10 +62,10 @@ function bank(side) {
   rows.push([550, q.gate, 550.2, 12, null]);                            // the Peristyle's own quay begins here
   return rows;
 }
-/** The west bank keeps to the surveyed shore, from the fountain to the electric fountains' terraces. */
-const westBank = (side) => (side < 0
-  ? [[120, 22.5, 96, 23.2, null], [120, 28.6, 97, 30, null], [123.5, 31.5, 106, 37, null], [128.5, 35.5, 113, 43, null], [142, 47.5, 127, 57, 'rail'], [148, 56, 133, 64, null]]
-  : [[117, 23.5, 96, 23.5, null], [117, 29.2, 97, 30, null], [118, 31.5, 99, 32, 'rail'], [125, 31.5, 106, 37, 'rail'], [127, 37.5, 112, 43, 'rail'], [135.5, 53.5, 121, 60, 'rail'], [141, 58.5, 131, 68, null]]);
+/** The west bank: the wall under the elks, square across from the fountain's steps, then the electric fountains' terraces (plates 24 and 115). */
+const westBank = (side) => [...(side < 0 ? [[120, 16.8, 116.9, 16.8, null], [120, 23.5, 96, 23.3, null], [120, 29.2, 97, 30, null]] : [[117, 23.5, 96, 23.3, null], [117, 29.2, 97, 30, null]]),
+  [117, 33.2, 98, 36, side < 0 ? null : 'rail'], [117, 42, 102, 46, null], [117, 47, 106, 57, 'rail'],
+  [127.5, 47.5, 114, 61, 'rail'], [135.5, 53.5, 121, 63, 'rail'], [141, 58.5, 131, 68, null]];
 
 /** Lengths of quay in the plan's frame, each walked with the water on its right. */
 export function quayOutline() {
@@ -206,7 +207,7 @@ function lawns(frame, confidence, light, setting) {
     if (vb.cross(vc).y < 0) [index[i + 1], index[i + 2]] = [index[i + 2], index[i + 1]];
   }
   g.setIndex(index); g.computeVertexNormals();
-  const material = new THREE.MeshStandardMaterial({ map: grassMap(), vertexColors: true, roughness: .95, metalness: 0 });
+  const material = new THREE.MeshStandardMaterial({ map: grassMap(), vertexColors: true, roughness: .95, metalness: 0, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 });
   confidence?.patch(material);
   const mesh = new THREE.Mesh(g, material);
   mesh.name = 'context:fair:basin:lawns'; mesh.receiveShadow = true;
@@ -364,7 +365,8 @@ export function basinQuay1893(rows, ground, basin, confidence, detail) {
   }
   setting.build(g, courtAnimal);
   for (const pts of setting.solids) solid(pts, 1.6);
-  const material = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: .78, metalness: .02 });
+  // The quay laps the court's own paving, which is itself pulled forward (WALK_DEPTH_OFFSET): the quay must win from afar.
+  const material = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, roughness: .78, metalness: .02 });
   confidence?.patch(material);
   const mesh = new THREE.Mesh(g.geometry(), material);
   mesh.name = 'context:fair:basin:quay'; mesh.receiveShadow = true; mesh.castShadow = !light;

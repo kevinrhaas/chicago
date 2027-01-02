@@ -40,8 +40,8 @@ const OUT = new URL('../renderers/web/js/rolling-chairs-1893-route.js', import.m
 const STEP = 0.5, E0 = 4740, E1 = 5320, N0 = -12110, N1 = -11720;
 /** The chair's middle stays this far (m) from anything it may not cross; the line keeps CHECK_M. */
 const CLEAR_M = 2.6, CHECK_M = 2.2;
-const WAYPOINTS = [[5170, -11770], [5050, -11815], [4935, -11858], [4833, -11888], [4812, -11960], [4832, -12040],
-  [4884, -12066], [4955, -12036], [5083, -11981], [5250, -11870]];
+const WAYPOINTS = [[5170, -11770], [5050, -11815], [4935, -11858], [4845, -11888], [4812, -11960], [4832, -12040],
+  [4884, -12066], [4955, -12036], [5084, -11981], [5250, -11870]];
 /** Where the stations stand (Flinn's Official Guide, p. 21: "inside all the main gates; at the
  * entrances of the great buildings and at various points throughout the grounds"); which
  * entrances, reconstructed. */

@@ -9,8 +9,9 @@
  * Machinery's bank either side of a boat landing with a small white ticket booth (plate 21); the
  * same booths stand at the two landings by the west door of Manufactures (plate 3).
  *
- * The walls follow the water of the survey plan, which lies up to twenty metres from where the
- * fitted photographs put it. The level ground of the scene is one plane, so the drop of five feet
+ * The walls follow the water. Plates 3, 5, 17 and 21 agree that the North Canal ran eleven to
+ * fourteen metres farther east than the survey plan draws it, and the water was moved there (docs/
+ * RESEARCH/worlds-fairs/1893/SHORELINES.md). The South Canal keeps the plan. The level ground of the scene is one plane, so the drop of five feet
  * or so from the halls to the lower walk is not built; the wall under the balustrade stands for it.
  * Spacing, wall heights and every length no plate shows are estimates.
  */
@@ -19,13 +20,13 @@ const { PI, sin, cos, hypot, atan2, round } = Math;
 /** Lengths of canal quay in the Court's frame (metres along, across), each walked with the water on its left. */
 export const CANALS = Object.freeze({
   // Manufactures' bank of the North Canal, from the Basin bridge's landing to the north bridge's.
-  northEast: [[184.2, -100.4, 197, -100.4, 'post'], [184.3, -113.3, 197, -113.3, 'post'], [184.6, -180, 196.5, -180, 'post'], [186.6, -250, 198, -250, 'post'],
-    [187.5, -302, 198.8, -302, 'steps'], [187.9, -320, 199, -320, 'post'], [188.6, -328, 200, -329, 'post'], [188.7, -331.4, 199.6, -333.3, null]],
+  northEast: [[200, -99, 201.3, -99, 'post'], [200, -105.6, 201.3, -105.6, 'post'], [200, -105.8, 208.4, -105.8, 'post'], [199, -180, 208.4, -180, 'post'], [198.1, -250, 208.4, -250, 'post'],
+    [197.5, -302, 208.4, -302, 'steps'], [197.5, -320, 208.4, -320, 'post'], [197.5, -325.1, 208.4, -325.1, 'post'], [197.5, -325.3, 199.9, -325.3, 'post'], [197.5, -331.4, 199.9, -331.4, null]],
   // The last of that wall runs on past the foot of the bridge's own steps.
-  northEastEnd: [[188.7, -331.4, 189.35, -331.4, null], [188.7, -334.6, 189.35, -334.6, null]],
+  northEastEnd: [[197.5, -331.4, 198.15, -331.4, null], [197.5, -332.4, 198.15, -332.4, null]],
   // Electricity's bank.
-  northWest: [[145.9, -320.1, 134.5, -318, 'post'], [145.8, -316.5, 134.3, -316, 'steps'], [145.4, -299, 133.8, -299, 'post'],
-    [144.6, -210, 133.6, -210, 'post'], [144.3, -112, 133.4, -112, 'post'], [145.4, -102.8, 136.5, -102.8, null]],
+  northWest: [[158.5, -320.1, 147.2, -318, 'post'], [158.5, -316.5, 147.2, -316, 'steps'], [158.5, -299, 147.2, -299, 'post'],
+    [158.5, -210, 147.2, -210, 'post'], [158.5, -112, 147.2, -112, 'post'], [158.5, -102.8, 149.5, -102.8, null]],
   // Machinery's bank of the South Canal, round its head and back along Agriculture.
   south: [[162.2, 108, 153.6, 108, 'post'], [162.3, 150, 153.3, 150, 'post'], [162.3, 174, 148, 163, 'steps'], [163.1, 190.8, 148, 190.8, 'post'],
     [163.4, 199, 150.4, 198, 'post'], [163.2, 203, 150.4, 203, 'post'], [161.9, 236, 150.4, 236, 'post'], [161.6, 254, 150.4, 256, 'post'], [165.9, 263, 158, 270, 'post'],
@@ -55,10 +56,10 @@ export const TERRACES = Object.freeze([
   { from: [217.3, 128], to: [217.3, 240], bed: -1, wide: 3.1, pots: 'palm' },
 ]);
 /** Open grass beside the quay walks, within a chain: along from, to; across from, to. */
-export const CANAL_LAWNS = Object.freeze([[131.9, 136.9, -288, -150], [140.7, 149.4, 204, 221.5]]);
+export const CANAL_LAWNS = Object.freeze([[131.9, 146.8, -288, -150], [140.7, 149.4, 204, 221.5]]);
 
 /** Ticket booths at the landings (plates 3 and 21), and one by the east balustrade (plate 15): [along, across]. */
-export const BOOTHS = Object.freeze([[151.8, 184.4], [547.9, 9.8], [142.6, -310.5], [200.8, -308.5], [212.4, -606.4]]);
+export const BOOTHS = Object.freeze([[151.8, 184.4], [547.9, 9.8], [152.2, -310], [204.3, -309], [212.4, -606.4]]);
 /** The polar bears either side of the flight in plate 2: [along, across], facing the lagoon. */
 export const LAGOON_BEARS = Object.freeze([[207.2, -613], [207.2, -601.6]]);
 /** Rough shrubbery running down to the lagoon (plates 1, 2 and 3): from, to, how wide, how tall. */
@@ -111,11 +112,11 @@ export function courtSetting(frame, top, light, dry = () => true) {
     for (let i = 0; i < n; i++) put('rope', [b + .25, r + (s - r) * (i + .5) / n], .58, yaw, (s - r) / n, .14);
   }
   // Lamps and benches on the quay walks: plates 3, 21 and 22 have both between the rail and the grass.
-  const lamps = [...[-130, -152, -174, -196, -218, -240, -262, -284, -326].flatMap((r) => [[138.4, r], [192.6, r]]),
+  const lamps = [...[-130, -152, -174, -196, -218, -240, -262, -284, -326].flatMap((r) => [[151.3, r], [203.4, r]]),
     ...[112, 134, 156, 198].map((r) => [154.6, r]), ...[164, 180, 196, 213, 230, 246].map((r) => [138.9, r]), ...[112, 134, 156, 178, 200, 222, 244].map((r) => [212.9 - Math.max(0, r - 112) * .075, r])];
   for (const p of lamps) put('lantern', p, 5.9, turnTo([0, 0], [0, 1]));
   const east = turnTo([0, 0], [1, 0]), west = east + 180;
-  for (let r = -280; r <= -124; r += 6.5) { put('bench', [188.6 + (r < -230 ? 1.3 : 0), r], .97, west); if (round(r) % 2) put('bench', [141.4, r], .97, east); }
+  for (let r = -280; r <= -124; r += 6.5) { put('bench', [202.3, r], .97, west); if (round(r) % 2) put('bench', [154.3, r], .97, east); }
   for (let r = 112; r < 240; r += 6.5) put('bench', [213.6 - (r - 112) * .075, r + 2], .97, west);
   // A wooden booth with a low pyramid roof and sashes above a boarded front.
   const booth = (g, [a, r]) => {

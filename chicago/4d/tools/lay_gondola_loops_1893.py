@@ -37,7 +37,7 @@ spec.loader.exec_module(launch)
 OUTPUT = ROOT / "renderers/web/js/gondola-loops-1893-route.js"
 GRID = launch.GRID
 BOX = launch.BOX
-LANE_M = 7.5          # her centre from the launches' line: half their beam, half hers, and room
+LANE_M = 9.0          # her centre from the launches' line: half their beam, half hers, and room where a launch swings about
 BRIDGE_M = 16.0       # from a bridge's axis
 RING_M = 4.0          # beyond a standing boat's swing
 MIN_DEPTH_M = 0.45    # a gondola draws about 0.3 m
@@ -53,7 +53,7 @@ STOP_FREE_M = 16.0    # near her stop she may come nearer the bank than MIN_CLEA
 # Every 1893 crossing's axis (fair-crossings-1893.js canalCrossings, island-crossings-1893.js
 # islandCrossings); test_launch_circuit_1893.mjs checks the loops against the live list.
 BRIDGES = [
-    ((4707.054, -11682.541), (4777.949, -11649.896)), ((4802.103, -11903.368), (4873.143, -11877.815)),
+    ((4707.054, -11682.541), (4777.949, -11649.896)), ((4802.103, -11903.368), (4876.158, -11876.736)),
     ((4888.597, -12073.095), (4958.264, -12043.997)), ((5248.667, -12061.573), (5283.333, -12051.867)),
     ((4470, -10946.7), (4536.11, -10953.44)), ((4472, -11010), (4511, -11028)),
     ((4491, -11131), (4559.98, -11101.57)), ((4400, -11220.8), (4456, -11220.44)),
