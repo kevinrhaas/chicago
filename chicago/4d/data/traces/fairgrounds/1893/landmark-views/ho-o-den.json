@@ -220,11 +220,11 @@
   },
   {
    "what": "White tent, tall flag poles, strings of small lanterns and the lamp posts with pointed globes (plate 55)",
-   "status": "open"
+   "status": "fixed"
   },
   {
    "what": "Canopied launch at the landing (plate 57)",
-   "status": "open"
+   "status": "fixed"
   },
   {
    "what": "East front behind the large tree, species of the planting",
@@ -244,11 +244,11 @@
   },
   {
    "what": "Two kiosks stand where plates 54 and 55 show peaked tents",
-   "status": "open"
+   "status": "fixed"
   },
   {
-   "what": "Covered launch and railed landing at the right of plate 57: the sight line meets no registered shore within 12 m, so no place is settled",
-   "status": "open"
+   "what": "Covered boat and railed landing at the right of plate 57: both lie on the plate’s lines of sight, at the printed plan’s bank, about 15 m farther off than the plate puts them",
+   "status": "within tolerance"
   },
   {
    "what": "The Horticultural dome stands about 6 m lower than in plate 57",
@@ -280,6 +280,26 @@
   },
   {
    "what": "Plate 54: one willow on the near bank still rises at the lower right of the picture",
+   "status": "open"
+  },
+  {
+   "what": "Plate 55: a straight thin tree at the left; the plate shows a stout, leaning, forked one",
+   "status": "fixed"
+  },
+  {
+   "what": "Plates 55 and 56: evenly spaced, identical shrubs; the plates show dark, tangled, feathery scrub",
+   "status": "fixed"
+  },
+  {
+   "what": "Plate 54: the white two-storey building and the low pavilions before the Manufactures portal. The plan’s fire station and Army hospital stand exactly there",
+   "status": "fixed"
+  },
+  {
+   "what": "Hidden sides, doors and colours of the fire station, the hospital, the boat and the tents",
+   "status": "not shown"
+  },
+  {
+   "what": "Plate 55: the pale edge of the veranda shows only in part behind the planting",
    "status": "open"
   }
  ]

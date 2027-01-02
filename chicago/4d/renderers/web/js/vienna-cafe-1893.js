@@ -113,7 +113,7 @@ export function viennaCafe(record, datum, bottom, api) {
   // ---- the upper storey: a glazed room set back behind the gallery
   block(-ends, ends, back, depth - .3, floor, eave - .1, BOARD, false);
   for (const s of sides) { // and the body below it, down to the ground at the ends and the rear
-    const x = s * (h - .25), [p, q] = [[x, gallery + 1.6], [x, depth - .3]].map(([a, z]) => xy(a, z)), g = kit.frame(...(s > 0 ? [p, q] : [q, p])), n = 5, w = g.len / n;
+    const x = s * (h - 1.4), [p, q] = [[x, gallery + 4], [x, depth - .3]].map(([a, z]) => xy(a, z)), g = kit.frame(...(s > 0 ? [p, q] : [q, p])), n = 5, w = g.len / n;
     // Plate 91 looks at this end: two open storeys in deep shade, a railed front above, an awning
     // over every bay, and a narrow railed deck along the eaves before the small gable.
     for (let k = 0; k < n; k++) {
@@ -132,15 +132,15 @@ export function viennaCafe(record, datum, bottom, api) {
         }
       }
     }
-    g.block(0, g.len, 0, 1.15, eave - .62, eave - .44, TIMBER, true);
-    for (const y of light ? [eave + .5] : [eave - .05, eave + .22, eave + .5]) g.block(0, g.len, 1.04, 1.1, y, y + .06, TIMBER, true);
-    for (let k = 0, m = light ? n : n * 2; k <= m; k++) { const x = Math.min(g.len - .05, Math.max(.05, k * g.len / m)); g.block(x - .05, x + .05, 1.02, 1.12, eave - .44, eave + .62, TIMBER); }
+    g.block(0, g.len, 0, 1.39, eave - .62, eave - .44, TIMBER, true);
+    for (const y of light ? [eave + .5] : [eave - .05, eave + .22, eave + .5]) g.block(0, g.len, 1.33, 1.38, y, y + .06, TIMBER, true);
+    for (let k = 0, m = light ? n : n * 2; k <= m; k++) { const x = Math.min(g.len - .05, Math.max(.05, k * g.len / m)); g.block(x - .05, x + .05, 1.3, 1.39, eave - .44, eave + .62, TIMBER); }
     for (const y of [.7, floor, eave - .5]) g.block(0, g.len, 0, .1, y - .16, y, TIMBER, true);
     const side = span(s * ends, x); // the returns between the gallery's end and the end wall
     block(...span(s * ends, x - s * 1.12), back, depth - .3, floor, eave - .1, SHADE, false); f.up(h + side[0], h + side[1], floor, -depth + .3, -gallery - 1.6, TIMBER);
   }
   { // the rear
-    const g = kit.frame(xy(h - .25, depth - .3), xy(-h + .25, depth - .3)), n = 12, w = g.len / n;
+    const g = kit.frame(xy(h - 1.4, depth - .3), xy(-h + 1.4, depth - .3)), n = 12, w = g.len / n;
     for (let k = 0; k < n; k++) for (const [a, b, y] of [[low, floor, 1], [floor, eave, 6.1]]) {
       const c = (k + .5) * w;
       g.wall(k * w, (k + 1) * w, a, b, BOARD, 0, { x: c, w: .7, y0: y, y1: y + 2.3, fill: 'glass', rec: .16, jamb: CREAM });
