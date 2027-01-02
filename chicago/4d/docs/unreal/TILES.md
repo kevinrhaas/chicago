@@ -534,7 +534,7 @@ All of them can be changed while the app runs.
 **Skin gets more of the sky.** The web lights skin with 2.1 times the sky's share (`human-skin.js`); without that a face was half as bright as the coat
 under it. The skin surface adds what is missing from the level's own sky light, as light of its own.
 
-**How it was held, on 2 January 2027** (the 18 tiles along Lake Street, 400 people, a packaged app, M5 Max; the cost is that of 1 January and was not measured again):
+**How it was held, on 2 January 2027** (the 18 tiles along Lake Street, 400 people, a packaged app without ground plants, M5 Max):
 
 | | |
 |---|---|
@@ -551,11 +551,14 @@ under it. The skin surface adds what is missing from the level's own sky light, 
 | drawn in one level of detail | all 35 people seen of 38 tried close up; in the app before this, none of the same 35 |
 | cloth torn open, or skin between knee and hip, walking or talking | at most 11.9 and 1.1 square centimetres in the worst picture; before, 417 and 75 |
 | own colours, read off pictures without light | 35 of 36 people match their own best; the last stands behind a fence |
-| cost along `lake_street` | 0.7 to 1.1 ms of graphics time in 13 to 16 at 3840x2160, 0.07 ms of the game thread; four runs each way, in neighbouring pairs 0.74, 0.74 and 1.08 ms. The fourth pair gave 3.3 and does not count: between its two runs the whole Mac grew 3 ms slower, and stayed so without people too. At 1600x900 the app keeps to 120 pictures a second, the chip idles and the cost does not show |
+| cost along `lake_street`, with six components to a dress | 0.5 to 0.9 ms of graphics time in 14 at 3840x2160 and 0.06 to 0.17 ms of the game thread, by the middle picture of each run; four runs each way, in neighbouring pairs 0.60, 0.48, 0.86 and 0.83 ms. Other jobs ran on the Mac meanwhile: the four runs without people lay between 13.4 and 13.8 ms, and the slowest pictures say nothing. With two components, on 1 January, it was 0.7 to 1.1 ms on a quieter Mac. At 1600x900 the app keeps to 120 pictures a second, the chip idles and the cost does not show |
 
 At some moment 14 of 400 are where the app's solid ground is not what is drawn under them, three who stand and eleven on a walker's way. `nelson_john_m` and `rc_sullivan_mary` (moved 20 cm for room) have
 their middle over a gap between two boards, which bear both shoes. `milow_john` stands in a fence, as on the web, whose rail is 27 cm above his feet; the others walk, and pass an edge
 or something solid that rises 46 to 59 cm.
+
+**With the ground plants and the brown ground** of the same day's town no app was packaged. The same people, to the byte, were imported with a new export of the 18 tiles and 1,012,478 plants, and looked at
+uncooked at the four places and at people in reeds, turf and yards: they stand on the same ground as before, among the tufts and cards, and nobody is doubled. What people cost beside the plants was not measured.
 
 **To see a farther level close up** set `chicago.People.Level1M 0.1` and `chicago.People.Level2M` to 99999 for the second or 0.1 for the third. The engine's `r.ForceLOD` does not reach these components.
 
