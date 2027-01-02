@@ -576,6 +576,12 @@
     "gap": "soot, greying wood and dirt at the foot of a building that is no model"
    }
   ],
+  "street-trees.js": [
+   {
+    "name": "^tree_box",
+    "as": "TreeBox1871"
+   }
+  ],
   "street-surfaces-1871.js": [
    {
     "name": "^1871_woodblock_[0-9a-f]{12}$",

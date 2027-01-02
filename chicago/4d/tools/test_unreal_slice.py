@@ -709,7 +709,7 @@ class SurfacesOf1871(unittest.TestCase):
         cls.got = {y: web_patches.read(Path(cls.dir.name) / y, y) for y in ('1871', '1904')}
 
     def test_nothing_of_the_webs_language_is_left(self):
-        for year, n in (('1871', 26), ('1904', 7)):
+        for year, n in (('1871', 27), ('1904', 7)):
             self.assertEqual(len(self.got[year]['surfaces']), n)
             for name, s in self.got[year]['surfaces'].items():
                 for a, b in ('{}', '()', '[]'):
@@ -735,7 +735,7 @@ class SurfacesOf1871(unittest.TestCase):
     def test_which_materials_wear_them(self):
         n, photo = '_' + 'a' * 12, {'photo': {'scale': 1, 'bump': True, 'soot': True}}
         for name, said, kind in (('city_context_1871_atlas', {}, 'City1871'), ('fronts_brick', {}, 'Front1871Brick'), ('1871_plank_raised', {}, 'Street1871PlankRaised'), ('context_landmarks', photo, 'Landmark'),
-                                 ('context_1871_dock_heaps', {'second': 'aHeap'}, 'Heap1871'), ('street_grid_carriageway_macadam', {'second': 'roadMM'}, 'Macadam1904'), ('rail_swing_piers_1871', {}, 'Bridge1871'), ('swing_span_1871', {}, 'Opaque')):      # a span is there only while its bridge stands open
+                                 ('context_1871_dock_heaps', {'second': 'aHeap'}, 'Heap1871'), ('street_grid_carriageway_macadam', {'second': 'roadMM'}, 'Macadam1904'), ('rail_swing_piers_1871', {}, 'Bridge1871'), ('tree_box', {}, 'TreeBox1871'), ('swing_span_1871', {}, 'Opaque')):      # a span is there only while its bridge stands open
             self.assertEqual(rules.year_surface(name + n, 'M_Default_Opaque', said), (kind, False))
         for name in ('context_1871_dock_heaps', 'context_landmarks', 'street_grid_carriageway_macadam', 'street_grid_carriageway_vitrified_brick'):      # a mesh without the number would answer with another
             self.assertEqual(rules.year_surface(name + n, 'M_Default_Opaque', {}), ('Opaque', False))
@@ -752,7 +752,7 @@ class SurfacesOf1871(unittest.TestCase):
 
     def test_a_row_of_the_table_names_a_surface_that_is_made(self):
         said = json.loads((Path(web_patches.__file__).parent / 'web_shaders.json').read_text())['files']
-        mine = {r['as'] for f in ('city-weather-1871.js', 'street-surfaces-1871.js', 'weathering.js', 'heap-surfaces-1871.js', 'street-grid.js', 'ponds-1871.js') for r in said[f] if 'as' in r}
+        mine = {r['as'] for f in ('city-weather-1871.js', 'street-surfaces-1871.js', 'weathering.js', 'heap-surfaces-1871.js', 'street-grid.js', 'ponds-1871.js', 'street-trees.js') for r in said[f] if 'as' in r}
         self.assertEqual(mine, {k for g in self.got.values() for k in g['surfaces']} - {'Works1871', *web_patches.FINISH.values()})      # those are worn inside whole models, which are no materials of an export
 
     # What a surface comes to, in the web's language and in Unreal's, from the corner's numbers to the colour (tools/shader_run_1871.py).
@@ -791,6 +791,18 @@ class SurfacesOf1871(unittest.TestCase):
                     both = self.both(year, name)
                     for at, face, eye, more in self.places(name, 24 if name in ('City1871', 'Heap1871', 'Front1871Brick') else 9):
                         self.assertSame(both.at(at, face, eye, **more), (name, at, face))
+
+    def test_a_tree_box_has_its_earth_and_its_boards(self):
+        """The plank frame round a street tree of 1871, in the box's own metres: dark earth between the boards, grain along them (street-trees.js)."""
+        box, both, seen = self.got['1871']['surfaces']['TreeBox1871'], self.both('1871', 'TreeBox1871'), {}
+        self.assertTrue(box['local'])
+        for what, at, face in (('middle', (0.1, 0.03, -0.06), (0, 1, 0)), ('beside a board', (0.395, 0.03, 0.1), (0, 1, 0)), ('top', (0.43, 0.14, 0.2), (0, 1, 0)), ('side', (0.45, 0.1, -0.2), (1, 0, 0)), ('foot', (-0.2, 0.01, 0.45), (0, 0, 1))):
+            for step in (0.0005, 0.02):      # at arm's length and from across the street
+                got = both.at(at, face, tuple(p + q for p, q in zip(at, (0.4, 1.5, 0.7))), (0, 0), step=step)
+                self.assertSame(got, (what, step))
+                seen[what, step] = got['seen'][1][0]
+        self.assertLess(seen['beside a board', 0.02], 0.7 * seen['middle', 0.02])
+        self.assertLess(seen['foot', 0.02], 0.8 * seen['side', 0.02])
 
     def test_a_remainder_is_never_below_nought(self):
         """GLSL's mod, not C's: west and north of the town's nought a board or a brick is counted as anywhere."""

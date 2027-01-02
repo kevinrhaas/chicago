@@ -33,8 +33,9 @@ STREETS_1871 = {f'1871_{k}': f"Street1871{''.join(w.capitalize() for w in k.spli
 WORKS = {'context_landmarks': 'Landmark', 'context_1871_dock_heaps': 'Heap1871', 'context_1871_river_goods': 'Goods', 'context_1871_docks': 'Goods', 'landmark_dress_goods': 'Goods',
          'rail_swing_piers_1871': 'Bridge1871'}      # an open bridge's span is not exported: every bridge stands shut
 ROADS_1904 = {f'street_grid_carriageway_{k}': v for k, v in (('sheet_asphalt', 'Asphalt1904'), ('macadam', 'Macadam1904'))}
-NAMED = {**TOWN_1871, **STREETS_1871, **WORKS, **ROADS_1904, 'park_water_1871': 'Pond1871'}
+NAMED = {**TOWN_1871, **STREETS_1871, **WORKS, **ROADS_1904, 'park_water_1871': 'Pond1871', 'tree_box': 'TreeBox1871'}
 FINISH = {'k12_brick': 'Alley1904Brick', 'k12_rubbed_brick': 'Alley1904Rubbed', 'k12_painted_timber': 'Alley1904Timber'}      # a material inside a building's own model, in 1904
+LOCAL = (*FINISH.values(), 'TreeBox1871')      # they reckon in the metres of the thing itself, wherever it stands and however it is turned
 WHOLE = ('City1871', *(f'Front1871{k}' for k in ('Brick', 'Stone', 'Clapboard', 'Painted')))      # they read their own pictures anew: a course slides, a shutter goes
 ASKS = {'Landmark': 'photo', 'Heap1871': 'second', 'Asphalt1904': 'second', 'Macadam1904': 'second', 'Pond1871': 'second'}      # what an export must say of a material whose corners have second numbers
 CUT = ('Heap1871',)      # a coal heap's spill thins out to single lumps
@@ -405,4 +406,4 @@ def surface(name, s, pictures) -> dict:
     made = re.findall(r'^\s*(?:static |const )*(?:float[234]?|int|bool|void) (\w+)\(', code, re.M) + re.findall(r'#define (\w+)\(', code)
     if left := set(re.findall(r'(?<![\w.])(\w+)\s*\(', code)) - {*made, *HLSL}:
         raise ValueError(f'{what} calls something this does not know: {sorted(left)[:4]}')
-    return {'code': code, 'pins': sorted(pins.values()), 'takes': sorted(own.values()), 'whole': whole, 'bent': bent, 'second': second, 'cut': cut, 'shines': name == 'Pond1871', 'local': name in FINISH.values()}
+    return {'code': code, 'pins': sorted(pins.values()), 'takes': sorted(own.values()), 'whole': whole, 'bent': bent, 'second': second, 'cut': cut, 'shines': name == 'Pond1871', 'local': name in LOCAL}

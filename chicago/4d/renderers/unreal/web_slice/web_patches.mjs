@@ -189,6 +189,7 @@ if (year === '1871') {
   seen('Bridge1871', wornAlike([['swing-bridges-1871', 'rail-swing-piers-1871'], ['swing-bridges-1871', 'swing-span-1871']]));
   for (const f of ['river-front-1871', 'dock-heaps-1871', 'swing-bridges-1871']) allRead(f, Object.keys(WEAR));
   stands('landmarks', "key.endsWith(':pond') ? (pondMat ??= pondMaterial(terrain, confidence, detail)) : groundMat", 'lays the ponds');
+  seen('TreeBox1871', (await js('street-trees')).createTreeBoxes([{ e: 0, n: 0, y_m: 0 }], []).mesh.material);      // the plank frame round a street tree
   const season = await js('season');
   seen('Pond1871', (await js('ponds-1871')).pondMaterial({}, null, 'light'), { without: summer(season), drop: (k) => k === 'uGustClock' });      // the gust's clock runs; without the picture of the clouds: Unreal mirrors its own
 }

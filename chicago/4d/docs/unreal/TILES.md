@@ -587,7 +587,8 @@ Every year, or several:
   - What: soot by the district's smoke, rain streaks under sills, washed brick and mud splashed up the walls (`city-weather-1871.js`);
     mud, dung, wheel lines and grime on thirteen pavings and the back lots (`street-surfaces-1871.js`); smoke, greying and dirt on the named
     buildings (`structure-wear-1871.js`); rust and streaks on landmarks, goods and the piers of the railways' bridges (`weathering.js`); lumps
-    of coal and the boards of a pile (`heap-surfaces-1871.js`); the ponds (`ponds-1871.js`); 1904's wheel tracks (`street-grid.js`) and the
+    of coal and the boards of a pile (`heap-surfaces-1871.js`); the earth and boards of the boxes round the street trees
+    (`street-trees.js`); the ponds (`ponds-1871.js`); 1904's wheel tracks (`street-grid.js`) and the
     brick and boards of its coach houses (`alley-finish-1904.js`).
   - How: these texts are put together from parts as the page runs, so they are not cut out of the files. Node runs the web's own function
     on an empty material and keeps the text, every number and every picture it would have sent to the GPU. Which wear a wall, a landmark, a
