@@ -1,4 +1,23 @@
 export const CHANGELOG = [ // newest first
+  { v: 4484, ts: '2027-01-02T04:04:32.065Z', date: 'Jan 1, 2027, 10:04 PM CT', title: 'Pinstripes meet cleanly at the lapel and shoulder', kind: 'fix',
+    items: [
+      'On W. W. Kimball\'s pinstripe coat in 1904, the stripes no longer jog where the lapel meets the collar.',
+      'Sleeve seams on striped coats now sit at the shoulder, where a tailored sleeve is set in.',
+    ] },
+  { v: 4483, ts: '2027-01-02T02:49:13.910Z', date: 'Jan 1, 2027, 8:49 PM CT', title: 'Along the Chicago River in 1871', kind: 'fix',
+    items: [
+      'Ship wakes fade smoothly when you change detail.',
+      'Rigging follows the roll of moored ships.',
+      'Reflected clouds fade gently as detail changes.',
+      'Lanterns stay on their posts as street bridges swing open.',
+      'Railway bridge railings now stand on supports.',
+    ] },
+  { v: 4482, ts: '2027-01-02T02:49:13.910Z', date: 'Jan 1, 2027, 8:49 PM CT', title: 'Corn stalks, onion rows and soil under the flowers', kind: 'fix',
+    items: [
+      'Walk into the 1812 cornfield to see ears and tassels on their stalks. Onion bulbs peek through the soil in 1835.',
+      'Earth stays inside the wooden tree boxes in 1871 and close to the roots on Prairie Avenue in 1904.',
+      'Both fairs keep solid flowerbeds as you approach or change seasons.',
+    ] },
   { v: 4481, ts: '2027-01-02T02:21:43.694Z', date: 'Jan 1, 2027, 8:21 PM CT', title: 'Talk brings back familiar voices', kind: 'fix',
     items: [
       'Hear original greetings and answers when a recording is available.',

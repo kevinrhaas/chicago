@@ -571,12 +571,16 @@ export function packingCaseGeometry() {
 
 /** An open crate: corner posts, rails and slats, a board floor; 0.72 by 0.5 by 0.5. */
 export function crateGeometry() {
-  const L = 0.72, D = 0.5, H = 0.5, t = 0.035;
-  const parts = [box3(L, 0.02, D, 0, 0.01, 0, C.pineDark)];
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) parts.push(box3(0.05, H, 0.05, sx * (L / 2 - 0.025), H / 2, sz * (D / 2 - 0.025), C.pineDark));
+  // T-4947. Posts stand on the floor. Rails butt against the posts so
+  // the light and dark wood never share an exposed plane.
+  const L = 0.72, D = 0.5, H = 0.5, t = 0.035, post = 0.05, floor = 0.02;
+  const parts = [box3(L, floor, D, 0, floor / 2, 0, C.pineDark)];
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    parts.push(box3(post, H - floor, post, sx * (L - post) / 2, (H + floor) / 2, sz * (D - post) / 2, C.pineDark));
+  }
   for (const y of [0.08, 0.25, 0.43]) {
-    for (const sz of [-1, 1]) parts.push(box3(L, 0.07, t, 0, y, sz * (D / 2 - t / 2), C.pine));
-    for (const sx of [-1, 1]) parts.push(box3(t, 0.07, D - 2 * t, sx * (L / 2 - t / 2), y, 0, C.pine));
+    for (const sz of [-1, 1]) parts.push(box3(L - 2 * post, 0.07, t, 0, y, sz * (D - t) / 2, C.pine));
+    for (const sx of [-1, 1]) parts.push(box3(t, 0.07, D - 2 * post, sx * (L - t) / 2, y, 0, C.pine));
   }
   return mergePainted(parts);
 }

@@ -251,7 +251,18 @@ export function createWakes({ light = { value: 1 }, routeAt = null, detail = 'fu
   mesh.renderOrder = -1;
   mesh.raycast = () => {};
   const census = { wakes: 0, points: 0 };
-  let far = FAR_M[detail] ?? FAR_M.full;
+  // T-4940: blend opacity over the fleet's 1.2 s detail change. Moving
+  // the cutoff alone would squeeze a distant tug's fade into a few frames.
+  const ranges = Object.values(FAR_M);
+  let tier = ranges.indexOf(FAR_M[detail] ?? FAR_M.full), remaining = 0;
+  const weights = ranges.map((_, i) => Number(i === tier));
+  const visibleAt = (d, far) => 1 - smooth((d / far - (1 - FAR_BAND)) / FAR_BAND);
+  function setDetail(level) {
+    const next = ranges.indexOf(FAR_M[level]);
+    if (next < 0 || next === tier) return;
+    tier = next;
+    remaining = 1.2;
+  }
 
   // One ribbon's rings, worked out here and then written: nothing is allocated a frame.
   const E = new Float64Array(RINGS), N = new Float64Array(RINGS), X = new Float64Array(RINGS), P = new Float64Array(RINGS),
@@ -374,6 +385,11 @@ export function createWakes({ light = { value: 1 }, routeAt = null, detail = 'fu
    * out; `camera` is where it is seen from.
    */
   function update(dt, camera, hulls, underway, away = () => false) {
+    if (remaining > 0 && dt > 0) {
+      const k = Math.min(1, dt / remaining);
+      for (let i = 0; i < weights.length; i++) weights[i] += (Number(i === tier) - weights[i]) * k;
+      remaining = Math.max(0, remaining - dt);
+    }
     let slot = 0;
     census.points = 0;
     const ce = camera.position.x, cn = -camera.position.z;
@@ -383,7 +399,9 @@ export function createWakes({ light = { value: 1 }, routeAt = null, detail = 'fu
       if (!goes && !v.wake) continue;
       const w = follow(v, dt, underway(v));
       const d = Math.hypot(v.pose.e - ce, v.pose.n - cn);
-      const seen = 1 - smooth((d / far - (1 - FAR_BAND)) / FAR_BAND);
+      let seen = 0;
+      if (!remaining) seen = visibleAt(d, ranges[tier]);
+      else for (let i = 0; i < weights.length; i++) seen += weights[i] * visibleAt(d, ranges[i]);
       if (seen <= 0 || slot >= MAX_WAKES) continue;
       if (write(slot, v, w, seen)) slot++;
       else if (!goes) v.wake = null;   // lying still, her wake gone: nothing more to follow
@@ -398,5 +416,5 @@ export function createWakes({ light = { value: 1 }, routeAt = null, detail = 'fu
     }
   }
 
-  return { mesh, census, update, setDetail: (level) => { far = FAR_M[level] ?? far; }, dispose() { geo.dispose(); mat.dispose(); } };
+  return { mesh, census, update, setDetail, dispose() { geo.dispose(); mat.dispose(); } };
 }

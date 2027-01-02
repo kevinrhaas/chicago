@@ -15,7 +15,7 @@
 namespace {
 constexpr int32 TileM = 200;
 constexpr uint32 Magic = 0x4C504843;	// "CHPL"
-constexpr int32 UprightBytes = 12, LeaningBytes = 15, RunBytes = 4;
+constexpr int32 UprightBytes = 12, LeaningBytes = 15, RingBytes = 2, RunBytes = 4;
 /** A patch is asked for a little before it is needed and let go a little after, so that turning back moves nothing. */
 constexpr float EarlyM = 6.f, LateM = 14.f, LookAgainM = 2.f;
 constexpr int32 AtOnce = 6;	// patches being unpacked or waiting to stand
@@ -60,7 +60,7 @@ TSharedPtr<FChicagoPlantTile> FChicagoPlantTile::Read(TArray64<uint8>&& Bytes, F
 	FMemoryReaderView In(MakeMemoryView(T->Data));
 	uint32 M = 0, Version = 0, Bands = 0, Shapes = 0;
 	In << M << Version;
-	if (Size < 40 || M != Magic || Version != 1) { OutError = TEXT("not a plants file of version 1"); return nullptr; }
+	if (Size < 40 || M != Magic || Version != 2) { OutError = TEXT("not a plants file of version 2"); return nullptr; }
 	In << T->East << T->North << T->Side << T->CellM << Bands << Shapes;
 	if (In.IsError() || T->Side < 1 || T->Side > 100 || T->Side * T->CellM != TileM || Bands < 1 || Bands > 8 || Shapes > 65535) { OutError = TEXT("its header is damaged"); return nullptr; }
 	T->Reach.SetNumZeroed(Bands);
@@ -72,7 +72,7 @@ TSharedPtr<FChicagoPlantTile> FChicagoPlantTile::Read(TArray64<uint8>&& Bytes, F
 		if (In.IsError() || Length > 200 || In.Tell() + Length > Size) { OutError = TEXT("its list of shapes is damaged"); return nullptr; }
 		S.Id = FString::ConstructFromPtrSize(reinterpret_cast<const UTF8CHAR*>(T->Data.GetData() + In.Tell()), Length);
 		In.Seek(In.Tell() + Length);
-		In << S.Wide[0] << S.Wide[1] << S.High[0] << S.High[1] << S.TintMost << S.Leans;
+		In << S.Wide[0] << S.Wide[1] << S.High[0] << S.High[1] << S.TintMost << S.How;
 	}
 	T->Patches.SetNum(Bands * T->Side * T->Side);
 	for (FPatch& P : T->Patches) {
@@ -99,20 +99,21 @@ bool FChicagoPlantTile::Unpack(int32 Patch, TArray<FChicagoPlantRun>& Out) const
 		const uint16 Shape = Take<uint16>(At), Count = Take<uint16>(At);
 		if (Shape >= Shapes.Num()) return false;
 		const FShape& S = Shapes[Shape];
-		if (End - Row < int64(Count) * (S.Leans ? LeaningBytes : UprightBytes)) return false;
+		if (End - Row < int64(Count) * ((S.Leans() ? LeaningBytes : UprightBytes) + (S.Rings() ? RingBytes : 0))) return false;
 		FChicagoPlantRun& Run = Out.AddDefaulted_GetRef();
 		Run.Shape = Shape;
 		Run.At.Reserve(Count);
-		Run.Tint.Reserve(Count * 3);
+		Run.Tint.Reserve(Count * (S.Rings() ? 5 : 3));
 		for (uint16 I = 0; I < Count; ++I) {
 			const double E = E0 + Take<uint16>(Row) / 65535.0 * CellM;
 			const double N = N0 + Take<uint16>(Row) / 65535.0 * CellM;
 			const double Up = Foot + Take<uint16>(Row) * 0.001;
-			const FQuat Q = S.Leans ? Turn(Take<uint32>(Row)) : FQuat(FVector::UpVector, -UE_DOUBLE_TWO_PI * Take<uint8>(Row) / 256);
+			const FQuat Q = S.Leans() ? Turn(Take<uint32>(Row)) : FQuat(FVector::UpVector, -UE_DOUBLE_TWO_PI * Take<uint8>(Row) / 256);
 			const float Wide = FMath::Lerp(S.Wide[0], S.Wide[1], Take<uint8>(Row) / 255.f);
 			const float High = FMath::Lerp(S.High[0], S.High[1], Take<uint8>(Row) / 255.f);
 			Run.At.Emplace(Q, FVector(E * 100, -N * 100, Up * 100), FVector(Wide, Wide, High));
 			for (int32 C = 0; C < 3; ++C) { const float V = Take<uint8>(Row) / 255.f; Run.Tint.Add(V * V * S.TintMost); }
+			if (S.Rings()) { Run.Tint.Add(Take<uint8>(Row)); Run.Tint.Add(Take<uint8>(Row)); }
 		}
 		All += Count;
 	}

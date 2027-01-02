@@ -35,6 +35,10 @@ for (const [x,y,u,v] of [[2273,-4311,2276,-4320],[2299,-4445,2328,-4514]]) {
   const steps = Math.ceil(Math.hypot(u-x,v-y));
   for (let i=0;i<=steps;i++) probes.push([x+(u-x)*i/steps,y+(v-y)*i/steps,true]);
 }
+// T-4886. Follow the Byrd pier approach over the former grass gap to
+// the gangway. Check both shoreward corners as well as its centre.
+for (let i=0;i<=12;i++) probes.push([2088.41-6.54*i/12,-3652.32-11.41*i/12,true]);
+probes.push([2088.01,-3651.57,true],[2088.6,-3652.68,true],[2089.2,-3653.78,true]);
 const hits = new Set();
 for(const walk of doc.fair_walks) {
   const {coords,indices}=pavingData(walk);

@@ -14,6 +14,7 @@
 // viaduct and the transfer bus (cermak-transfer-1933.js, surroundings-1933.js).
 import {fairUshers1933} from './fair-ushers-1933.js';
 import {EDGES} from './edges-1933-data.js';
+import {chance} from './fair-parties.js';
 
 const r2=v=>Math.round(v*100)/100;
 // The fence opening's frame, as edges-1933.js draws it: x along the fence from
@@ -32,10 +33,17 @@ function gateFrame(){
 
 // Fixed stretches (metres east and north). The viaduct deck is 14 m wide at
 // n -3909.8 (surroundings-1933.js VIADUCTS); each way keeps to its right.
-const BUS_IN=[[1652.5,-3916.6],[1674,-3915.6],[1683.4,-3910.6]];
-const DECK_IN=[[1700.4,-3910.6],[1704.5,-3913.4],[1972,-3913.4],[1977.5,-3911.5]];
-const DECK_OUT=[[1977.5,-3905.6],[1971,-3906.2],[1704.5,-3906.2],[1700.4,-3909.2]];
-const BUS_OUT=[[1683.4,-3909.2],[1672,-3915.2],[1652.5,-3917.8]];
+const BUS_IN=[[1652.5,-3917.35],[1674,-3915.6],[1683.4,-3910.6]];
+// T-4886. The 1933 Kaufmann & Fabry panorama (LOC 2007663370) shows
+// foot and motor traffic. On this reconstructed span the raised footways
+// occupy offsets 4.8 to 6.6 m on each side, from curb to parapet. Fan out
+// beyond the stair, and keep to the footway all the way down the east ramp.
+function footway(side,offset){
+  const n=-3909.8+side*offset;
+  return [[1700.4,side<0?-3910.6:-3909.2],[1701.6,-3909.8+side*1.65],
+    [1705.5,n-side*.52],[1707.4,n],[1975,n]];
+}
+const BUS_OUT=[[1683.4,-3909.2],[1672,-3914.8],[1652.5,-3916.15]];
 // Across the forecourt, clear of the steel walk's stair, the booths and lamps.
 const COURT_IN=[[1968.5,-3898],[1966.2,-3884],[1967.6,-3866],[1977.5,-3849]];
 const COURT_OUT=[[1969.6,-3836],[1964.4,-3853],[1963.4,-3884],[1966.4,-3899]];
@@ -57,7 +65,7 @@ function measure(path){
 }
 
 /** The two stretches, each one way: `in` from the bus to the door, `out` back. */
-export function gateStretches1933(){
+export function gateStretches1933(offset=5.3){
   const g=gateFrame();
   if(!g)return [];
   const stretches=[];
@@ -67,11 +75,11 @@ export function gateStretches1933(){
   for(const k of [1,3,5,7]){
     const x=g.lane(k);
     const cross=[g.at(x,-5.5),g.at(x,-2.2),g.at(x,2.2),g.at(x,3.6)];
-    stretches.push({id:'in_'+k,way:'in',path:[...BUS_IN,...DECK_IN,...COURT_IN,...cross,...FAIR_IN]});
+    stretches.push({id:'in_'+k,way:'in',path:[...BUS_IN,...footway(-1,offset),[1977,-3914.7],[1979,-3912.3],[1979,-3905],[1977,-3901.4],...COURT_IN,...cross,...FAIR_IN]});
   }
   const x=(.45+g.x0)/2;
   const exit=[g.at(x,3.2),g.at(x,2.2),g.at(x,-2.2),g.at(x,-5.5)];
-  stretches.push({id:'out',way:'out',path:[...FAIR_OUT,...exit,...COURT_OUT,...DECK_OUT,...BUS_OUT]});
+  stretches.push({id:'out',way:'out',path:[...FAIR_OUT,...exit,...COURT_OUT,[1974.7,-3901.3],[1976.2,-3902.4],[1976.2,-3903.5],...footway(1,offset).reverse(),...BUS_OUT]});
   for(const s of stretches){s.path=s.path.map(([e,n])=>[r2(e),r2(n)]);s.length=measure(s.path);}
   return stretches;
 }
@@ -81,13 +89,26 @@ export function gateStretches1933(){
 // leaving every 10 s, at a stroll of 1.15 to 1.4 m/s (was one every 11 s and 17 s).
 export function gateArrivals1933(){
   const people=[];
-  for(const s of gateStretches1933()){
+  const inner=gateStretches1933(), outer=gateStretches1933(6.1);
+  const incoming=inner.filter(s=>s.way==='in').length;
+  for(const [lane,s] of inner.entries()){
     const every=s.way==='in'?20:10, count=Math.max(1,Math.round(s.length/(1.25*every)));
+    // A pair, then a lone visitor. Every child follows an adult on the
+    // parapet side. Interleave the four incoming streams and vary the gap
+    // between parties. Equal lap times prevent overtaking in the stair.
+    const files=s.way==='in'?incoming:1, slots=Math.ceil(2*count/3)*files;
     for(let j=0;j<count;j++){
-      const id='gate_1933_'+s.id+'_'+j, speed=1.15+((j*7+s.id.length*3)%11)*.025;
+      const id='gate_1933_'+s.id+'_'+j, order=j%3===1?1:0;
+      const leader='gate_1933_'+s.id+'_'+(j-order);
+      const pair=order===1 || (j%3===0 && j+1<count);
+      const track=order ? outer[lane] : s;
+      const slot=Math.floor(2*j/3)*files+lane%files;
+      const lag=order*1.1;
+      const phase=((slot+.35+.3*chance(leader))/slots-lag/s.length+1)%1;
       people.push({id,site:'Twenty-third Street entrance',role:'visitor',action:'walk',oneWay:true,
         ends:GATE_ENDS_M,
-        sex:(j+s.id.length)%3?'m':'f',child:j%9===4,dy:.082,path:s.path,phase:((j+.5)/count+(s.way==='in'?.13*s.id.charCodeAt(3):0))%1,speed,
+        ...(pair?{walkingParty:{id:leader,order,behind:lag,file:lag}}:{}),
+        sex:(j+s.id.length)%3?'m':'f',child:j%9===4,dy:.082,path:track.path,phase,speed:s.length/(count*every),
         e:s.path[0][0],n:s.path[0][1],yaw:0,gate:s.way});
     }
   }

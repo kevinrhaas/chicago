@@ -22,6 +22,7 @@ import { drawModelHome, residenceIds } from './model-homes-1933.js';
 import { drawConcession } from './concessions-1933.js';
 import { drawHorticulture } from './horticulture-1933.js';
 import { drawPageant } from './pageant-1933.js';
+import { drawPoultryHouses } from './poultry-1933.js';
 import { drawRailDisplay } from './rail-display-1933.js';
 import { drawParis } from './paris-1933.js';
 import { drawIncubators } from './incubators-1933.js';
@@ -124,6 +125,7 @@ const facades = new Map([
   ['florida_tropical_house', drawModelHome],
   ['johns_manville', drawModelHome],
   ['travel_rail_exhibit_1933', drawRailDisplay],
+  ['national_poultry_council_1933', drawPoultryHouses],
   ['pageant_stage', drawPageant],
   ['pageant_stage_north', drawPageant],
   ['pageant_stage_south', drawPageant],
@@ -866,6 +868,17 @@ export async function createFairDistricts(districts, ground, confidence, detail,
     // T-4810: the low, curved ticket windows are below the tall-wall
     // threshold but fill a phone screen on the Rocket Car approach.
     if (fp.id.startsWith('gate_23rd_1933:')) fp.standoff = 2;
+    // The two pay phones occupy the last outward bay on the fourth
+    // arc. Let callers reach the receivers, keeping normal wall collision
+    // and the extra camera clearance on the ticket side of this same arc.
+    if (fp.id === 'gate_23rd_1933:4') {
+      const [[x,y],[u,v]] = fp.pts.slice(4,6);
+      const dx=u-x, dy=v-y;
+      fp.standoffAt = (e,n) => {
+        const along=(e-x)*dx+(n-y)*dy;
+        return along<0 || along>dx*dx+dy*dy || (e-x)*dy-(n-y)*dx>=0;
+      };
+    }
     if (!fp.walls?.length) continue;
     const pts = fp.pts.concat(fp.walls.flatMap(({a,b}) => [a,b]));
     const es = pts.map(p => p[0]), ns = pts.map(p => p[1]);
