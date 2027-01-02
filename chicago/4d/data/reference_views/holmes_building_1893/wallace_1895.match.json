@@ -2,7 +2,7 @@
   "structure_id": "holmes_building_1893",
   "view": "wallace_1895",
   "model": "renderers/web/js/city-1893/holmes-building.js",
-  "model_sha256": "c4270894d425b22c6641cec4a7eca18e2c7af4819105e02bc29b7d60ce1c4bed",
+  "model_sha256": "ee3cdbe19150a31a00f0729f234b20589baf345fe181135b0587c4793ba02fe6",
   "camera_sha256": "b9dd37e9b8488f4c8f974d80aa4b4ef0dca1929fa7e1a38f1b44f9932e583695",
   "photo_sha256": "887a5bd0046d807addac053d6f28fd84d4c7f7ce64f276f7ae76aa834662c3cb",
   "side_by_side": "docs/RESEARCH/photo-match/holmes_building_1893/wallace_1895-side-by-side.jpg",
@@ -13,11 +13,31 @@
       "status": "not shown"
     },
     {
-      "what": "Top storey in the burnt state: the height, the surviving brick piers and the stud frames follow the picture; which single laths hang, and the soot patches, do not match one by one",
+      "what": "South wall over the row: very pale, patchy, with the red front brick toothed into it",
+      "status": "fixed"
+    },
+    {
+      "what": "Single windows: a dark recess under a shallow arch, with a thin light frame",
+      "status": "fixed"
+    },
+    {
+      "what": "Shops: pale slender posts and recessed glazed doors, at the places measured on the photograph",
+      "status": "fixed"
+    },
+    {
+      "what": "Lowest stage of the north bay: mid-grey and panelled, four cased windows, no lines across the glass",
+      "status": "fixed"
+    },
+    {
+      "what": "Light slits over and beside the shop fronts are closed",
+      "status": "fixed"
+    },
+    {
+      "what": "CARPET RENOVATORS, GARBAGE BOXES and ASH BOXES stand in place and size; letter shapes and wear are close, not traced",
       "status": "within tolerance"
     },
     {
-      "what": "Window sashes: the photograph's sash bars are darker than the render's. The shared window shader fixes that paint for every building",
+      "what": "Top storey in the burnt state: height, brick piers and stud frames follow the picture; single laths and soot patches do not match one by one",
       "status": "within tolerance"
     },
     {
@@ -33,7 +53,7 @@
       "status": "not shown"
     },
     {
-      "what": "The brick reads redder and a little darker than the photograph's grey; its real colour is not known",
+      "what": "The brick's colour is not known from a grey photograph",
       "status": "within tolerance"
     }
   ]

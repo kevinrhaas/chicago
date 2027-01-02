@@ -2,7 +2,7 @@
   "structure_id": "holmes_building_1893",
   "view": "corner_1895",
   "model": "renderers/web/js/city-1893/holmes-building.js",
-  "model_sha256": "c4270894d425b22c6641cec4a7eca18e2c7af4819105e02bc29b7d60ce1c4bed",
+  "model_sha256": "ee3cdbe19150a31a00f0729f234b20589baf345fe181135b0587c4793ba02fe6",
   "camera_sha256": "d6ed1131aaa4d5f9166aa70a32e796961ec3ccf2c92138d3dd3431dfeb971fba",
   "photo_sha256": "50b144d0216f05cab5c8c121fe2272956d8e6da1decf8d8f2e5e2f8c2c2871d5",
   "side_by_side": "docs/RESEARCH/photo-match/holmes_building_1893/corner_1895-side-by-side.jpg",
@@ -13,11 +13,31 @@
       "status": "not shown"
     },
     {
-      "what": "Top storey in the burnt state: the height, the surviving brick piers and the stud frames follow the picture; which single laths hang, and the soot patches, do not match one by one",
+      "what": "Corner tower: three broad windows show, with slim piers, as photographed. The plan was solved again from both 1895 photographs and one of the 1930s",
+      "status": "fixed"
+    },
+    {
+      "what": "The tower's left edge was 0.4 m too far out; it now falls behind the telegraph pole (px 591-594 of 1600), where all three pictures put it",
+      "status": "fixed"
+    },
+    {
+      "what": "Sashes and meeting rails are dark in pale frames",
+      "status": "fixed"
+    },
+    {
+      "what": "Bay feet carry a running leaf scroll; its exact pattern is not clear in the halftone",
+      "status": "fixed"
+    },
+    {
+      "what": "703's awning: two swags, a scalloped valance and gathered, tapering side curtains",
+      "status": "fixed"
+    },
+    {
+      "what": "The stamped grid between the storeys: rows and tone follow the picture, single blocks are not counted",
       "status": "within tolerance"
     },
     {
-      "what": "Window sashes: the photograph's sash bars are darker than the render's. The shared window shader fixes that paint for every building",
+      "what": "Top storey in the burnt state: height, brick piers and stud frames follow the picture; single laths and soot patches do not match one by one",
       "status": "within tolerance"
     },
     {
@@ -25,24 +45,8 @@
       "status": "within tolerance"
     },
     {
-      "what": "Stamped scrolls under the 63rd Street bays are simple raised lumps; the halftone shows no clear pattern",
-      "status": "within tolerance"
-    },
-    {
-      "what": "703's entry: the photograph shows only a dark recess; the render's door glass is paler",
-      "status": "within tolerance"
-    },
-    {
       "what": "Small cards and letters in the windows of 703, and an upright word on the corner post, cannot be read and are left out",
       "status": "not shown"
-    },
-    {
-      "what": "FRUITS on 703's awning: added from its last four letters",
-      "status": "fixed"
-    },
-    {
-      "what": "A black board drawn under the first 63rd Street bay: now a mid tone",
-      "status": "fixed"
     },
     {
       "what": "Frame shops south of the brick row: in the block plan, not in this module",

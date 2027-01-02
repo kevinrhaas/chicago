@@ -37,6 +37,8 @@ record says `check_required`.
 - The outline, three storeys, brick walls and alley passage: Sanborn and both photographs.
 - The round corner bay, two bays on 63rd and three on Wallace, in pressed metal with a stamped grid.
   One Wallace bay comes down to a low storey with its own small windows.
+- The round bay's plan: a flat light on the Wallace side, then a curve of 1.6 m radius. It was solved
+  from both photographs of 1895 and checked on one of the 1930s. All three agree on its left edge.
 - The corner entrance under the round bay, the shop windows, the awnings and the iron lintel.
 - In August 1895: E. H. ROBINSON, DRUGGIST; JEWELRY; 703; FRUITS (only the last four letters are
   clear); ICE CREAM, SODA; GARBAGE BOXES, ASH BOXES; CARPET RENOVATORS.

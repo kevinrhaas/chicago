@@ -2,7 +2,7 @@
   "structure_id": "holmes_row_1893",
   "view": "wallace_1895",
   "model": "renderers/web/js/city-1893/holmes-row.js",
-  "model_sha256": "8736925be10f3da4db5a1c4670e63b85ee58505a6d78dbe6502d9842b639d228",
+  "model_sha256": "48384a4a59857568be1864ad98316c3f31e74e02d97e98de9846539c87c1862f",
   "camera_sha256": "574db42d0e6df1f583bff1d517de168dcd3c766178e6c4b0ac2542fc2095ae5e",
   "photo_sha256": "887a5bd0046d807addac053d6f28fd84d4c7f7ce64f276f7ae76aa834662c3cb",
   "side_by_side": "docs/RESEARCH/photo-match/holmes_row_1893/wallace_1895-side-by-side.jpg",
@@ -13,11 +13,31 @@
       "status": "not shown"
     },
     {
-      "what": "The crowd, the hammock and the loose boards hide the foot of both shop fronts; the sills and steps are plain",
-      "status": "within tolerance"
+      "what": "Shop columns are slender turned iron with ring mouldings",
+      "status": "fixed"
     },
     {
-      "what": "Window sashes darker in the photograph than in the render (shared window shader)",
+      "what": "Upper windows: low segmental heads, sashes that nearly fill them, the double window one over one",
+      "status": "fixed"
+    },
+    {
+      "what": "The third and fourth windows from the alley moved 0.42 m north, to where the photograph has them",
+      "status": "fixed"
+    },
+    {
+      "what": "Stair doors are many-panelled and moulded",
+      "status": "fixed"
+    },
+    {
+      "what": "The pale slit where the row meets Holmes's building is closed",
+      "status": "fixed"
+    },
+    {
+      "what": "Corbel table: two panels broken by a plain pier, in three bold steps",
+      "status": "fixed"
+    },
+    {
+      "what": "The crowd, the hammock and the loose boards hide the foot of both shop fronts; the sills and steps are plain",
       "status": "within tolerance"
     },
     {
