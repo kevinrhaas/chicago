@@ -771,6 +771,30 @@
           "style": "gable",
           "wall": "#7a6750",
           "roof": "#75654a"
+        },
+        {
+          "pts": [
+            [
+              3126.4,
+              -11132.7
+            ],
+            [
+              3148.2,
+              -11132.7
+            ],
+            [
+              3148.2,
+              -11129.1
+            ],
+            [
+              3126.4,
+              -11129.1
+            ]
+          ],
+          "height_m": 12.02,
+          "style": "flat",
+          "wall": "#c9b48d",
+          "roof": "#6a5a48"
         }
       ]
     },
@@ -1310,12 +1334,12 @@
               -11091.408
             ],
             [
-              3299.52,
-              -11071.75
+              3299.539,
+              -11075.71
             ],
             [
-              3273.314,
-              -11071.93
+              3273.333,
+              -11075.889
             ]
           ],
           "height_m": 22.38,
@@ -1425,7 +1449,7 @@
               -11027.617
             ]
           ],
-          "height_m": 11,
+          "height_m": 33.34,
           "style": "gable",
           "wall": "#bf905f",
           "roof": "#754f3c"
@@ -1449,7 +1473,7 @@
               -11034.338
             ]
           ],
-          "height_m": 10.4,
+          "height_m": 15,
           "style": "gable",
           "wall": "#ece5d6",
           "roof": "#9a8d7c",
@@ -1588,7 +1612,7 @@
               -11062.3
             ]
           ],
-          "height_m": 4.2,
+          "height_m": 4.3,
           "style": "flat",
           "wall": "#ddd0b8",
           "roof": "#5d5149",
@@ -1638,7 +1662,7 @@
               -11076.6
             ]
           ],
-          "height_m": 4.2,
+          "height_m": 4.3,
           "style": "flat",
           "wall": "#ddd0b8",
           "roof": "#5d5149",
@@ -1663,7 +1687,7 @@
               -11049.4
             ]
           ],
-          "height_m": 25,
+          "height_m": 24.68,
           "style": "flat",
           "wall": "#e4d5b9",
           "roof": "#837762",
@@ -1688,7 +1712,7 @@
               -11050.6
             ]
           ],
-          "height_m": 5.8,
+          "height_m": 5.2,
           "style": "flat",
           "wall": "#ece5d6",
           "roof": "#4f453d",
@@ -3401,7 +3425,7 @@
               -11152.6
             ]
           ],
-          "height_m": 10.4,
+          "height_m": 10.1,
           "style": "flat",
           "wall": "#e5c390",
           "roof": "#a85c46",
@@ -3543,7 +3567,7 @@
               -11139.6
             ]
           ],
-          "height_m": 12,
+          "height_m": 11.8,
           "style": "flat",
           "wall": "#ddd0b8",
           "roof": "#5d5149",
@@ -3568,7 +3592,7 @@
               -11184.2
             ]
           ],
-          "height_m": 6.6,
+          "height_m": 6,
           "style": "flat",
           "wall": "#ddd0b8",
           "roof": "#5d5149",
@@ -3593,7 +3617,7 @@
               -11184.2
             ]
           ],
-          "height_m": 6.6,
+          "height_m": 6.3,
           "style": "flat",
           "wall": "#ddd0b8",
           "roof": "#5d5149",
@@ -3618,7 +3642,7 @@
               -11184.2
             ]
           ],
-          "height_m": 6.6,
+          "height_m": 6,
           "style": "flat",
           "wall": "#ddd0b8",
           "roof": "#5d5149",
@@ -3643,7 +3667,7 @@
               -11184.2
             ]
           ],
-          "height_m": 6.6,
+          "height_m": 6.3,
           "style": "flat",
           "wall": "#ddd0b8",
           "roof": "#5d5149",
@@ -3668,7 +3692,7 @@
               -11184.2
             ]
           ],
-          "height_m": 6.6,
+          "height_m": 6,
           "style": "flat",
           "wall": "#ddd0b8",
           "roof": "#5d5149",
@@ -3693,7 +3717,7 @@
               -11184.2
             ]
           ],
-          "height_m": 6.6,
+          "height_m": 6.3,
           "style": "flat",
           "wall": "#ddd0b8",
           "roof": "#5d5149",
@@ -3718,7 +3742,7 @@
               -11126.95
             ]
           ],
-          "height_m": 9.8,
+          "height_m": 9.9,
           "base_m": 4.2,
           "style": "flat",
           "wall": "#ece5d6",
@@ -3744,7 +3768,7 @@
               -11133.2
             ]
           ],
-          "height_m": 6.6,
+          "height_m": 6,
           "style": "flat",
           "wall": "#ddd0b8",
           "roof": "#5d5149",
@@ -3755,32 +3779,34 @@
     {
       "id": "barre_sliding_railway",
       "label": "Barre Sliding Railway",
-      "note": "An elevated railway whose cars slid on shoes along water-filmed rails, with no wheels. The Rand McNally handbook puts it at the extreme southern edge of the Midway, with a station southeast of the Moorish Palace. Official Views plate 98 shows the railed way running east behind the Turkish Village. The supports, steps and height are estimates.",
+      "note": "An elevated railway whose cars were to slide on shoes over water-filmed rails, with no wheels. The guides place it along the south side, and the fair's report says it failed and never ran. Official Views plate 98 shows the finished way behind the Turkish Village, empty. Its supports, steps and height are estimates.",
       "source_ids": [
-        "wade_rand_mcnally_handbook_wce_1893",
-        "official_views_columbian_1893"
+        "official_views_columbian_1893",
+        "flinn_1893_official_guide",
+        "higinbotham_1898_fair_report",
+        "wade_rand_mcnally_handbook_wce_1893"
       ],
       "parts": [
         {
           "pts": [
             [
-              3720,
+              3720.0,
               -11184.9
             ],
             [
-              3394,
+              3393.98,
               -11187.4
             ],
             [
-              3394,
-              -11192.4
+              3394.018,
+              -11192.42
             ],
             [
-              3720,
-              -11189.9
+              3720.038,
+              -11189.92
             ]
           ],
-          "height_m": 5.7,
+          "height_m": 5.69,
           "style": "flat",
           "wall": "#ddd0b8",
           "roof": "#5d5149",
@@ -3806,7 +3832,7 @@
               -11187.2
             ]
           ],
-          "height_m": 5.7,
+          "height_m": 5.69,
           "style": "flat",
           "wall": "#ddd0b8",
           "roof": "#5d5149",
@@ -3890,7 +3916,7 @@
               -11154.764
             ]
           ],
-          "height_m": 25.68,
+          "height_m": 42.47,
           "style": "rotunda",
           "wall": "#e2d7c8",
           "roof": "#4b7182",
@@ -3980,7 +4006,7 @@
               -11174.4
             ]
           ],
-          "height_m": 15,
+          "height_m": 14.9,
           "style": "flat",
           "wall": "#e8e0d0",
           "roof": "#6d6359",
@@ -10045,8 +10071,8 @@
       "reason": "The plan marks grounds, not specific buildings. A balloon requires a separate airborne model."
     },
     {
-      "label": "Ice Railway and Sliding Railway",
-      "reason": "Higinbotham describes an 875-foot Ice Railway but gives no exact alignment or opening date. The separate Barre Sliding Railway never operated. Its extent on July 1 is unknown."
+      "label": "Ice Railway and Sliding Railway dates",
+      "reason": "Both are drawn from Official Views plates 91 and 98. Higinbotham describes an 875-foot Ice Railway but gives no opening date, and says the Barre Sliding Railway never operated. How much of its way stood on July 1 is unknown."
     },
     {
       "label": "Ferris Wheel machinery",

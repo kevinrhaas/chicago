@@ -85,9 +85,11 @@ for(const detail of ['full','light']) {
       assert.ok(Math.hypot(normal.getX(i),normal.getY(i),normal.getZ(i))>.99,site.id+' collapsed face '+i/3);
       if(aFairCloth?.getW(i)) continue; // Kilauea flies no flag from its base (plate 105)
       const x=position.getX(i),y=-position.getZ(i);
+      // plate 91: the café's south gallery roof and the eaves of the low house behind overhang their walls
+      const rise=position.getY(i)-datum(site), eave=site!==cafe ? .003 : rise>9 ? 1.3 : rise>3.6 ? .75 : .003;
       const index=site.parts.findIndex(({pts})=>pts.every(([e,n],j)=>{
         const [u,v]=pts[(j+1)%pts.length];
-        return (u-e)*(y-n)-(v-n)*(x-e)>=-.003*Math.hypot(u-e,v-n);
+        return (u-e)*(y-n)-(v-n)*(x-e)>=-eave*Math.hypot(u-e,v-n);
       }));
       assert.ok(index>=0,site.id+' outside footprint at '+[x,y]);
       maxY[index]=Math.max(maxY[index],position.getY(i)-datum(site));

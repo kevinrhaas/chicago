@@ -7,7 +7,7 @@ meet "ordinary grass". A walk end must meet another walk or court, a building,
 or a bridge deck within REACH_M. The only ends allowed to stop short are listed
 below with their reason: gates in the fence (their outside approaches belong to
 T-4408), paths that start at an Intramural or building stair (the stair is a
-deck the renderer builds, not a trace), and two boat landings.
+deck the renderer builds, not a trace), two boat landings and the Ice Railway's ramp.
 """
 import json, math, re, sys
 from pathlib import Path
@@ -21,7 +21,8 @@ FENCE = {  # T-4408: the gate approaches stop at the fence until the streets out
     'Woodlawn viaduct alignment', 'South entrance passage at Irish Industries',
     'Cottage Grove entrance to the Midway', 'North entrance', 'Service quarter link',
     'Sixty-second Street approach', 'Midway auxiliary entrance'}
-LANDINGS = {'Inlet landing walk', 'Fisheries southern landing'}  # end at a boat landing stage
+LANDINGS = {'Inlet landing walk', 'Fisheries southern landing',  # end at a boat landing stage
+            'Ice Railway entrance'}  # ends at the ride's own ramp (midway-rides-1893.js)
 STAIR = re.compile(r'stair path')
 
 

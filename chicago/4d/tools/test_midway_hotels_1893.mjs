@@ -98,7 +98,11 @@ function singleRoof(mesh,e,n,h) {
 for(const light of [false,true]) {
   const {piece:{mesh}}=epworthHotel(epworth,field.sample,modelMaterial,light,corners);
   mesh.updateMatrixWorld();
-  for(const x of [-29,-13,5,24]) singleRoof(mesh,epworth.e+x,epworth.n+2,18.345);
+  // The house faces west, so read the spots in its own frame, clear of the great hipped roof.
+  for(const [x,z] of [[-29,-2],[-16,-2],[24,-2],[29,2]]) {
+    const spot=mesh.localToWorld(new THREE.Vector3(x,0,z));
+    singleRoof(mesh,spot.x,-spot.z,18.345);
+  }
 }
 
 assert.equal(inn.w,300*.3048);

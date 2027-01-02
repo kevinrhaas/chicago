@@ -54,6 +54,9 @@ PLATE_91 = Polygon([(3033, -11226), (3080, -11160), (3250, -11158), (3165, -1119
 # The same plate sees Hotel Epworth's west front over the trees between it and the wheel. Their
 # tops reach about 13 m there, so that ground is planted with young trees (T-4953).
 PLATE_91_HOTEL = Polygon([(3240, -11071), (3513, -10912), (3576, -10905), (3576, -10999), (3289, -11101)])
+# Official Views plate 98 looks down on the lots south of 60th Street behind the Turkish Village:
+# a close wood with only a stable roof showing, east of a mown plot (T-4953).
+PLATE_98_WOOD = (3478, 3668, -11392, -11222)
 MATURE = (.64, .88)      # of a full-grown elm: plate 91's canopy stands about 18 to 23 m tall
 
 
@@ -208,6 +211,11 @@ def compile_woods(doc):
                 species = lean
             if open_ground(e, n, 3.4):
                 plant(e, n, r, species, young, scale, clear=4.6)
+    r = rng('plate 98 wood')
+    for _ in range(420):
+        e, n = r.uniform(*PLATE_98_WOOD[:2]), r.uniform(*PLATE_98_WOOD[2:])
+        if open_ground(e, n, 3.4):
+            plant(e, n, r, r.randrange(3), r.random() < .45, r.uniform(.5, .74), clear=6.4)
     groves = len(rows)//4 - files
 
     # 3. Washington Park inside the box: the planted belt along Cottage Grove.

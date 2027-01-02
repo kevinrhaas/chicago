@@ -541,7 +541,7 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
         ['midway_26',3814.37,-11113,3814.39,-11128,true],
         ['midway_5',2900.17,-11116,2900.24,-11145,true],
         ['midway_11',2862.64,-11116,2862.74,-11147,true],
-        ['midway_20',3420,-11113,3420.17,-11154,true],
+        ['midway_20',3420,-11113,3420.17,-11152],
       ];
       const tiles=city.group.children.filter(m=>m.name.startsWith('context:fair:district:'));
       for (const [id,e0,n0,e1,n1,insideLot] of passage) {
@@ -576,9 +576,9 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
         ['Blarney', [[4141.1,-11103],[4141.23,-11159.79],[4141.27,-11168.79],[4118,-11168.95],[4117.94,-11154.95]]],
         ['Japanese Bazaar', [[3799.92,-11103.19],[3799.82,-11054]]],
         ['Turkish street', [[3484.72,-11116],[3484.72,-11151.42]]],
-        ['Mosque approach', [[3453.75,-11121.55],[3453.75,-11144.47]]],
+        ['Mosque approach', [[3440,-11121.55],[3440,-11149]]],
         ['Striped gateway', [[3498.72,-11121.55],[3498.72,-11154.72]]],
-        ['Persian entrance', [[3281.91,-11103],[3281.91,-11096.26]]],
+        ['Persian entrance', [[3285.41,-11096],[3285.41,-11089.26]]],
       ];
       for (const [label,line] of courts) {
         for (let i=1;i<line.length;i++) {

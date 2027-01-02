@@ -95,7 +95,7 @@ const lanes = [
   [3218.21, -11082.71, 3153.53, -11083.15],
   // Ferris Wheel south passage
   [3156.16, -11135.72, 3219.04, -11135.81],
-  [3219.03, -11143.52, 3156.15, -11143.43],
+  [3219.03, -11143.52, 3161.2, -11143.44],
   // Street in Cairo exhibit walk
   [3251.43, -11105.93, 3251.3, -11077.44],
   // Midway Plaisance to the Illinois Central crossing
@@ -112,7 +112,7 @@ const lanes = [
   [3974.29, -11095.08, 4041.35, -11094.62],
   [4041.41, -11102.62, 3974.34, -11103.08],
   // German Village garden approach
-  [3564.7, -11053.05, 3445.25, -11053.86],
+  [3538, -11056.6, 3458, -11056.6],
   // German Village court link
   [3517.65, -11083.44, 3517.52, -11054.21],
   // Stock shed aisle 1
@@ -226,6 +226,8 @@ const lanes = [
   [4522.77, -11376.4, 4522.91, -11405.05],
   // Island meadow path
   [4595.73, -11496.75, 4565.58, -11486.87],
+  // the walk before the German castle
+  [3587, -11072.6, 3543.5, -11072.6]
 ];
 
 // The stand identifies a post, never a historical employee. Heading is

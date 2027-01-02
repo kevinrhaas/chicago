@@ -181,7 +181,7 @@ for (const detail of ['full', 'light']) {
 // ---- 6. the Ice Railway's board ---------------------------------------------------------------
 {
   const rides = read('renderers/web/js/midway-rides-1893.js');
-  assert.equal(rides.match(/nameBoard\(k,'ICE RAILWAY',3211,-11157\.8,y0\+3\.5,4\.7,\.4,-?1,TRIM\)/g)?.length, 2, 'lettered on both faces');
+  assert.equal(rides.match(/nameBoard\(k,'ICE RAILWAY',3211,nFront\+8\.2,y0\+3\.5,4\.7,\.4,-?1,TRIM\)/g)?.length, 2, 'lettered on both faces');
 }
 
 console.log('ok — T-4618: Venice and Murano in plaster with its lion, the Persian Palace glazed on three more sides, the Vienna Café in timber, the Street in Cairo paved to its fronts, the Midway bridge on girders and posts, the Ice Railway board lettered both ways');

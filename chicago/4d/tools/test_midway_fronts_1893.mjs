@@ -83,8 +83,10 @@ for(const detail of ['full','light']) {
     const {position,normal,aFairCloth}=piece.geometry.attributes;
     assert.equal(pick(0).id,id);
     assert.equal(pick(position.count/3-1).id,id);
-    assert.deepEqual(footprints.map(fp=>fp.pts),site.parts.map(p=>p.pts));
-    assert.ok(footprints.every(fp=>fp.walls?.length>0));
+    assert.deepEqual(footprints.map(fp=>fp.pts),site.parts.filter(p=>!p.base_m).map(p=>p.pts));
+    // Plate 98's halls and houses are closed outlines. Every older frontage opens through its walls.
+    const ground=site.parts.filter(p=>!p.base_m);
+    assert.ok(footprints.every((fp,i)=>ground[i].plate98&&ground[i].plate98!=='bazaar'||fp.walls?.length>0));
     const heights=site.parts.map(()=>-Infinity);
     for(let i=0;i<position.count;i++) {
       if(aFairCloth?.getW(i)) continue;

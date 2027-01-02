@@ -172,7 +172,7 @@ function persia(rec,datum,bottom,api) {
     const edge=a?W-.127:.127, out=a?1:-1;
     const flank=(x,f,b,y,h,t)=>a?wall(x,x,f,b,y,h,t):wall(x,x,b,f,y,h,t);
     for(let j=0;j<7;j++){
-      const z=2.45+2.56*j;
+      const z=2.45+(D-4.3)*j/6;
       for(const y of [1.04,4.64]){
         flank(edge,z-.64,z+.64,y,y+2.12,glass);
         flank(edge,z-.75,z+.75,y+2.12,y+2.29,buff);
@@ -257,7 +257,7 @@ function persia(rec,datum,bottom,api) {
       }
       text(x>c?'CAFE':'ICES',x,x>c?2.06:1.44,.54,1.22,.354,wood,'roman');
     }
-    const z=1.07;
+    const z=1.2;
     // Helical paint wraps continuously even on the back; plates 91 and 98 show it dark and pale.
     const m=light?10:18;
     const at=(i,j)=>[x+.613*cos(tau*(i/m+j/12)),7.84+9.85*j/32,z+.613*sin(tau*(i/m+j/12))];
@@ -719,7 +719,7 @@ function bazaar(k){
     box(a+.12,b-.12,4.17,12.1,.046,h,coat);
     box(a+.12,b-.12,2.45,4.17,3.41,h,coat);
     // Plate 98: one long lean-to roof over the shops, under the bazaar hall's eave.
-    k.face('#5d5149',[a,h,2.06],[b,h,2.06],[b,h+.62,12.3],[a,h+.62,12.3]);
+    k.face('#7d7064',[a,h,2.06],[b,h,2.06],[b,h+.62,12.3],[a,h+.62,12.3]);
     box(a+.015,b-.015,2.06,12.1,h-.24,h,wood);
     panel(a+.12,b-.12,4.14,.046,3.41,black);
     for(const u of [a+.31,b-.31])box(u-.19,u+.19,1.32,4.17,.046,3.75,wood);

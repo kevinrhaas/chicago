@@ -133,7 +133,7 @@ for(const light of [false,true]) {
   measured=outlines;
   const camera=new THREE.PerspectiveCamera(),w=createWalker({camera,terrain});
   w.setContextFootprints(()=>outlines);
-  for(const [e,from,to] of [[3498.72,-11121.55,-11154.72],[3484.72,-11116,-11151.42],[3440,-11121.55,-11149],[3290.8,-11096,-11089.2]]){
+  for(const [e,from,to] of [[3498.72,-11121.55,-11154.72],[3484.72,-11116,-11151.42],[3440,-11121.55,-11149],[3285.41,-11096,-11089.26]]){
     w.teleport({local_e:e,local_n:from});
     for(const goal of [to,from]){
       w.teleport({yaw_deg:w.state.n<goal?0:180});

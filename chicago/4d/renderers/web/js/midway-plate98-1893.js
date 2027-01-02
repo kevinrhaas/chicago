@@ -17,7 +17,7 @@
  * the raised way and its steps.
  */
 const { sin, cos, PI, hypot } = Math, TAU = 2 * PI;
-const WHITE = '#ece5d6', CREAM = '#ddd0b8', BOARD = '#8d7a66', BOARD_2 = '#83715e', ROOF = '#5d5149', ROOF_2 = '#665a50';
+const WHITE = '#ece5d6', CREAM = '#ddd0b8', BOARD = '#8d7a66', BOARD_2 = '#83715e', ROOF = '#7d7064', ROOF_2 = '#87796b';
 const DARK = '#2f2b29', TIMBER = '#4a372a', GLASS = '#3a474d', SKY = '#a9b6b6', TILE = '#6b5a4c', TILE_2 = '#57493f', STONE = '#b7ab96', PALE_ROOF = '#9b948a';
 
 /** A frame set out from a front corner: x to the right along the front as you face it, z into the building. */
@@ -210,7 +210,8 @@ export function panoramaAnnex(record, datum, bottom, api) {
 
 /* ------------------------------------------------------------ Barre Sliding Railway */
 export function slidingRailway(record, datum, bottom, api) {
-  const [a, b] = record.parts[0].pts, W = hypot(b[0] - a[0], b[1] - a[1]);
+  const [p, b] = record.parts[0].pts, full = hypot(b[0] - p[0], b[1] - p[1]), W = full - .04;
+  const u = [(b[0] - p[0]) / full, (b[1] - p[1]) / full], a = [p[0] + .02 * u[0] - .01 * u[1], p[1] + .02 * u[1] + .01 * u[0]];   // just inside the record's own corner
   const k = kit(a, Math.atan2(b[1] - a[1], b[0] - a[0]), api, datum), D = 5, deck = 4.6, light = api.light;
   // the walkway and its two rails, each a pale timber beam the car's shoes ran on
   k.box(0, W, .2, D - .2, deck - .3, deck, '#8c7c67', '#a39680');
@@ -221,7 +222,7 @@ export function slidingRailway(record, datum, bottom, api) {
   for (let i = 0; i <= bays; i++) {
     const x = Math.min(W - .12, Math.max(.12, i * step));
     for (const z of [.35, D - .35]) { k.box(x - .11, x + .11, z - .11, z + .11, 0, deck - .3, TIMBER); if (!light) k.box(x - .05, x + .05, z > 1 ? D - .17 : .07, z > 1 ? D - .07 : .17, deck + .1, deck + 1.05, '#d8cdb8'); }
-    if (!light && i < bays) for (const z of [.35, D - .35]) { const c = i % 2 ? [.3, deck - .5] : [deck - .5, .3]; k.beam(x, c[0], x + step, c[1], .12, z, '#5d4a3a'); k.face('#5d4a3a', [x + step, c[1] - .06, z + .01], [x, c[0] - .06, z + .01], [x, c[0] + .06, z + .01], [x + step, c[1] + .06, z + .01]); }
+    if (!light && i < bays) for (const z of [.35, D - .35]) { const c = i % 2 ? [.3, deck - .5] : [deck - .5, .3], l = x + .08, r = Math.min(W - .1, x + step) - .08; k.beam(l, c[0], r, c[1], .12, z, '#5d4a3a'); k.beam(r, c[1], l, c[0], .12, z + .01, '#5d4a3a'); }
     k.box(x - .08, x + .08, .35, D - .35, deck - .5, deck - .3, TIMBER);
   }
   for (const z of [.12, D - .12]) for (const y of light ? [1.02] : [.55, 1.02]) k.box(0, W, z - .035, z + .035, deck + y, deck + y + .07, '#d8cdb8');
@@ -232,7 +233,7 @@ export function slidingRailway(record, datum, bottom, api) {
 
 /** The railway's platform and steps, a wider deck on its north side at the west end. */
 export function slidingStation(record, datum, bottom, api) {
-  const [a, b, , d] = record.parts[1].pts, W = hypot(b[0] - a[0], b[1] - a[1]), D = hypot(d[0] - a[0], d[1] - a[1]);
+  const [a, b, , d] = record.parts[1].pts, W = hypot(b[0] - a[0], b[1] - a[1]) - .03, D = hypot(d[0] - a[0], d[1] - a[1]) - .03;
   const k = kit(a, Math.atan2(b[1] - a[1], b[0] - a[0]), api, datum), deck = 4.6;
   k.box(6, W, .1, D, deck - .25, deck, '#8c7c67', '#a39680');
   for (let x = 6.2; x < W; x += 4) k.box(x - .1, x + .1, .2, .4, 0, deck - .25, TIMBER);
