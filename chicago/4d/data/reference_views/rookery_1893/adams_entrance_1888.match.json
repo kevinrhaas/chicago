@@ -2,18 +2,26 @@
   "structure_id": "rookery_1893",
   "view": "adams_entrance_1888",
   "model": "renderers/web/js/city-1893/rookery.js",
-  "model_sha256": "2396282eb622e5cc62a9e030c7a4693a78bd156dbd31c537eefa868d1d1ba22f",
+  "model_sha256": "e4eeb2cb6a7abbfab6cc550f257a7b2e107ba0a0ec83d2ac123e410b91883dc5",
   "camera_sha256": "d5158071050dbda0450f741a8cd8a5eba421c4a20439c7f5cb3d235b9f03de0d",
   "photo_sha256": "7f4eee3114459b5143765019d20262be848f046a63cc57c7ae31b143e73e0950",
   "side_by_side": "docs/RESEARCH/photo-match/rookery_1893/adams_entrance_1888-side-by-side.jpg",
   "verdict": "unreviewed",
   "differences": [
     {
-      "what": "The carved discs of the arch and the eyes of the cornice are simplified",
-      "status": "within tolerance"
+      "what": "Rock-faced stones were large facets; now flat blocks with a fine split face in near tones",
+      "status": "fixed"
     },
     {
-      "what": "The rough faces of single stones are invented; the courses follow the plate",
+      "what": "Pier capitals and the window column have leaf carving, with rough panels beside and below",
+      "status": "fixed"
+    },
+    {
+      "what": "The mullions above carry ringed crosses over leaves",
+      "status": "fixed"
+    },
+    {
+      "what": "Single leaves of the capitals are not traced one by one",
       "status": "within tolerance"
     },
     {

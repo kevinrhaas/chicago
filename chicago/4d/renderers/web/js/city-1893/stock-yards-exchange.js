@@ -9,8 +9,9 @@
  */
 import { mat, M, FAMILY as F, offsetRing } from '../city-kit-1893.js';
 
-const BRICK = mat('#774538', F.brick), REAR = mat('#7e5041', F.brick), COPE = mat('#a79c88', F.carved), BASE = mat('#9c917c', F.stone), SILL = mat('#aba08b', F.carved);
+const BRICK = mat('#84503f', F.brick), REAR = mat('#7e5041', F.brick), COPE = mat('#a79c88', F.carved), BASE = mat('#9c917c', F.stone), SILL = mat('#aba08b', F.carved);
 const SLATE = mat('#4f5052', F.stone), TRIM = mat('#4b382c', F.signpaint), SASH = mat('#5d4a3c', F.signpaint), DARK = mat('#3a2e28', F.signpaint), EAVE = mat('#5a463a', F.signpaint), FRAME = mat('#8a7c66', F.frame);
+const AWNING = mat('#8f8774', F.cloth);
 const box4 = (u0, v0, u1, v1) => [[u0, v0], [u1, v0], [u1, v1], [u0, v1]];
 const sash = { frame: SASH };
 const round = (s, w, y, top, o = {}) => ({ s, w, y, h: top - y, head: 'round', reveal: .17, sill: { m: SILL, h: .12, out: .07, over: .08 }, steps: 6, sash, ...o });
@@ -21,6 +22,12 @@ export function skin(kit, W, region, m, ops = []) {
   W.skin(region, m);
   for (const o of ops) if (o.h * o.w > .8) W.rect(o.s - o.w / 2, o.s + o.w / 2, Math.max(.05, o.y), o.y + o.h - (o.head === 'round' ? o.w * .12 : 0), .03, o.sash?.type === 'door' ? M.dark : M.glass);
 }
+
+/** The bars that fan out in an arched head, from a rail at the spring. */
+function fans(kit, W, ops) {
+  kit.fine(() => { for (const o of ops) if (o.fan) { const r = o.w / 2 - .05, y = o.y + o.h - o.w / 2, z = -o.reveal + .0; for (const a of [-.62, 0, .62]) { const c = Math.sin(a), d = Math.cos(a), n = [d * .018, -c * .018]; W.poly([[o.s - n[0], y - n[1], z], [o.s + n[0], y + n[1], z], [o.s + c * r + n[0], y + d * r + n[1], z], [o.s + c * r - n[0], y + d * r - n[1], z]].reverse(), SASH); } } });
+}
+const fanned = (s, w, y, top) => round(s, w, y, top, { fan: 1, steps: 10, sash: { frame: SASH, transom: .03, bar: .06 } });
 
 /** A pavilion 17.3 m wide: two storeys, a third in the roof, and a stepped gable with its stack at each end. */
 function pavilion(kit, c, v0, v1, lean, { bays, inner = bays, single = null, sign = null, board = null, stack = 1.2, rear = { half: 1.2, shift: 0, top: 16.2 } } = {}) {
@@ -33,41 +40,42 @@ function pavilion(kit, c, v0, v1, lean, { bays, inner = bays, single = null, sig
     ring.push([sm + sh, tops[7]], [sm + sh, TOP], [sm - sh, TOP], [sm - sh, tops[7]]);
     for (let i = 7; i >= 0; i--) ring.push([(i + 1) * step, tops[i]], [i * step, tops[i]]);
     const ops = [], low = [3.4, 8.75, 14.05];
-    if (north) for (const s of low) ops.push({ s, w: 3.06, y: .87, h: 2.98, head: 'seg', rise: .42, reveal: .25, steps: 8, sill: { m: SILL, h: .16, out: .08, over: .06 }, sash: { type: 'sash', frame: DARK, lights: [1, 1], transom: .98, bar: .12 } });
-    for (const s of north ? [[2.5, 4.23], [7.8, 9.53], [13.2, 14.9]].flat() : [3, 8.65, 14.3]) ops.push(round(s, 1.38, 5.38, 8.12));
+    if (north) for (const s of low) ops.push({ s, w: 3.06, y: .87, h: 2.98, head: 'seg', rise: .42, reveal: .25, steps: 8, sill: { m: SILL, h: .16, out: .08, over: .06 }, sash: { frame: DARK, lights: [1, 1], panes: '1', transom: .5, bar: .07 } });
+    for (const s of north ? [[2.5, 4.23], [7.8, 9.53], [13.2, 14.9]].flat() : [3, 8.65, 14.3]) ops.push(fanned(s, 1.38, 5.38, 8.12));
     if (!north) for (const s of low) ops.push(round(s, 1.38, .9, 3.7));
     for (const s of [6.97, 8.62, 10.27]) ops.push(round(s, 1, 9.72, 11.62));
     const slits = tops.flatMap((t, i) => [[(i + .52) * step, t], [2 * hw - (i + .52) * step, t]]);
     if (!kit.light) for (const [s, t] of slits) ops.push({ s, w: .48, y: t - 1.62, h: 1.34, head: 'round', reveal: .14, steps: 4, sash: { type: 'board', frame: DARK } });
-    skin(kit, W, { ring }, BRICK, ops);
+    skin(kit, W, { ring }, BRICK, ops); fans(kit, W, ops);
     // back of the parapet, above the roof
     for (let i = 0; i < 8; i++) for (const s0 of [i * step, 2 * hw - (i + 1) * step]) { const r = .1 + i * .02; W.box(s0 - .04, s0 + step + .04, tops[i] - .02, tops[i] + .1, -.42, .07, COPE, { back: true }); W.box(s0, s0 + step, tops[i] - 1.25, tops[i], -.42, -.26, BRICK, { back: true }); }
     W.box(sm - sh, sm + sh, 14.6, TOP, -.75, -.001, BRICK, { back: true }); if (sh < 1.2) for (const [a, b] of [[hw - 1.24, sm - sh], [sm + sh, hw + 1.24]]) if (b - a > .05) W.box(a, b, tops[7] - .02, tops[7] + .1, -.42, .07, COPE, { back: true }); W.box(sm - sh - .07, sm + sh + .07, TOP, TOP + .12, -.82, .07, COPE, { back: true });
     W.box(-.02, 2 * hw + .02, 0, .5, 0, .07, BASE);
-    if (north) kit.fine(() => { for (const o of ops) if (o.w > 3) { W.hood(o, { m: BRICK, w: .32, out: .03 }); W.box(o.s - .1, o.s + .1, o.y, o.y + 2.5, -.2, -.08, DARK); } });
+    if (north) kit.fine(() => { for (const o of ops) if (o.w > 3) { W.hood(o, { m: BRICK, w: .32, out: .03 }); } });
     if (north && sign) W.sign({ text: sign, s: 3.62, y: 4.92, w: 7.05, h: .6, z: .12, thick: .09, bg: '#2c2622', color: '#b9ab86', border: '#8d8064' });
     if (north && board) W.sign({ lines: board, s: 14.25, y: 4.82, w: 5.2, h: .58, z: .12, thick: .09, bg: '#b9ae96', color: '#4a4034' });
   }
   for (const side of [1, -1]) {
     const u = c + side * hw, W = kit.wall(side > 0 ? [[u, v1], [u, v0]] : [[u, v0], [u, v1]]), S = (v) => (side > 0 ? v - v1 : v0 - v), L = deep, ops = [], own = side === lean ? inner : bays;
     own.forEach((v, i) => {
-      for (const d of [-.78, .78]) ops.push(round(S(v) + d, 1.3, 5.32, 8.08));
-      if (side === lean && i === 1) ops.push({ s: S(v), w: 1.75, y: .02, h: 3.2, head: 'round', reveal: .4, steps: 8, sash: { type: 'door', frame: DARK, lights: [1, 1], transom: .9 } });
-      else ops.push({ s: S(v), w: 2.85, y: i === 2 && side === lean ? .9 : .87, h: i === 2 && side === lean ? 1.9 : 2.95, head: i === 2 && side === lean ? 'flat' : 'seg', rise: .4, reveal: .25, steps: 8, sill: { m: SILL, h: .16, out: .08, over: .06 }, sash: { type: 'sash', frame: DARK, lights: [1, 1], transom: .9, bar: .12 } });
+      for (const d of [-.78, .78]) ops.push(fanned(S(v) + d, 1.3, 5.32, 8.08));
+      if (side === lean && i === 1) ops.push({ s: S(v), w: 1.75, y: .02, h: 3.2, head: 'round', reveal: .4, steps: 8, sash: { type: 'door', frame: DARK, lights: [1, 1], transom: .02, solid: .5 } });
+      else ops.push({ s: S(v), w: 2.85, y: i === 2 && side === lean ? .9 : .87, h: i === 2 && side === lean ? 1.9 : 2.95, head: i === 2 && side === lean ? 'flat' : 'seg', rise: .4, reveal: .25, steps: 8, sill: { m: SILL, h: .16, out: .08, over: .06 }, sash: { frame: DARK, lights: [1, 1], panes: '1', transom: i === 2 && side === lean ? 0 : .5, bar: .07 } });
     });
-    if (single && side > 0) { ops.push(round(S(single), 1.3, 5.32, 8.08), { s: S(single), w: 1.3, y: .9, h: 2.9, head: 'seg', rise: .2, reveal: .2, steps: 6, sill: { m: SILL, h: .16, out: .08, over: .06 }, sash }); }
-    skin(kit, W, { y0: 0, y1: EAVE_Y - .35 }, BRICK, ops);
+    if (single && side > 0) { ops.push(fanned(S(single), 1.3, 5.32, 8.08), { s: S(single), w: 1.3, y: .9, h: 2.9, head: 'seg', rise: .2, reveal: .2, steps: 6, sill: { m: SILL, h: .16, out: .08, over: .06 }, sash }); }
+    skin(kit, W, { y0: 0, y1: EAVE_Y + .05 }, BRICK, ops); fans(kit, W, ops);
     W.box(0, L, 0, .5, 0, .07, BASE);
-    W.cornice(0, L, EAVE_Y - .5, { h: .5, out: .5, m: EAVE });
+    W.cornice(0, L, EAVE_Y, { h: .5, out: .5, m: EAVE });
     for (const o of ops) if (o.head === 'seg') W.hood(o, { m: BRICK, w: .32, out: .03 });
-    if (sign && side > 0) { W.sign({ text: sign, s: L - 3.6, y: 4.92, w: 7.1, h: .6, z: .12, thick: .09, bg: '#2c2622', color: '#b9ab86', border: '#8d8064' }); W.sign({ text: 'LIVE STOCK COMMISSION', s: S(bays[2]) + .3, y: 4.92, w: 6.5, h: .6, z: .12, thick: .09, bg: '#2c2622', color: '#b9ab86', border: '#8d8064' }); for (const i of [0, 2]) { const s = S(bays[i]); W.awning(s - 1.6, s + 1.6, 7.3, { reach: 1.3, drop: 1, stripes: ['#c9c2af', '#c0b8a4'] }); } }
-    // the roof slope and its three hooded dormers
-    const e = .32, r0 = EAVE_Y - .05, RIDGE = 15.1, k = (RIDGE - r0) / (hw + e), x = (y) => side * (hw + e - (y - r0) / k), g = [[c + side * (hw + e), side > 0 ? v1 + .36 : v0 - .36, r0], [c + side * (hw + e), side > 0 ? v0 - .36 : v1 + .36, r0], [c, side > 0 ? v0 - .36 : v1 + .36, RIDGE], [c, side > 0 ? v1 + .36 : v0 - .36, RIDGE]];
-    kit.quad(...g, SLATE);
+    if (sign && side > 0) { W.sign({ text: sign + '   LIVE STOCK COMMISSION', s: L - 8.35, y: 4.92, w: 16.6, h: .6, z: .12, thick: .09, bg: '#2c2622', color: '#b9ab86', border: '#8d8064' }); for (const i of [0, 2]) { const s = S(bays[i]); W.awning(s - 1.6, s + 1.6, 7.35, { reach: 1.45, drop: 1.25, stripes: ['#b3ab98', '#a9a08c'] }); for (const q of [s - 1.6, s + 1.6]) { const t = [[q, 7.35, 0], [q, 6.1, 1.45], [q, 6.1, 0]]; W.poly(t, AWNING); } } }
+    if (side === lean && !sign) { const s = S(own[1]) + (side > 0 ? .55 : -.55); W.box(s - 1.15, s + 1.15, 3.75, 4.75, .22, .3, DARK, { back: true }); W.rect(s - 1.05, s + 1.05, 3.85, 4.65, .31, FRAME); for (const q of [s - .9, s + .9]) W.box(q - .04, q + .04, 3.85, 4.65, 0, .22, DARK); }
+    // the roof slope and its three hooded dormers, whose fronts stand on the eave
+    const e = .5, r0 = EAVE_Y - .02, RIDGE = 15.1, k = (RIDGE - r0) / (hw + e), x = (y) => side * (hw + e - (y - r0) / k), g = [[c + side * (hw + e), side > 0 ? v1 + .36 : v0 - .36, r0], [c + side * (hw + e), side > 0 ? v0 - .36 : v1 + .36, r0], [c, side > 0 ? v0 - .36 : v1 + .36, RIDGE], [c, side > 0 ? v1 + .36 : v0 - .36, RIDGE]];
+    kit.quad(...g, SLATE); kit.quad(...[g[1], g[0], [c + side * (hw - .1), g[0][1], r0], [c + side * (hw - .1), g[1][1], r0]], EAVE);
     for (const v of own) {
-      const f = side * (hw - .55), y1 = 11.75, D = kit.wall(side > 0 ? [[c + f, v - 1.3], [c + f, v + 1.3]] : [[c + f, v + 1.3], [c + f, v - 1.3]]);
-      skin(kit, D, { y0: 9.45, y1 }, TRIM, [{ s: 1.3, w: 2.1, y: 9.75, h: 1.8, reveal: .1, sash: { type: 'sash', frame: SASH, lights: [1, 1] } }]);
-      for (const d of [-1.3, 1.3]) { const p = [[c + f, v + d, 9.45], [c + x(y1), v + d, y1], [c + f, v + d, y1]]; kit.tri(...(side * d > 0 ? p : [p[0], p[2], p[1]]), SLATE); }
+      const f = side * (hw + .06), y1 = 11.75, D = kit.wall(side > 0 ? [[c + f, v - 1.3], [c + f, v + 1.3]] : [[c + f, v + 1.3], [c + f, v - 1.3]]);
+      skin(kit, D, { y0: EAVE_Y - .03, y1 }, TRIM, [{ s: 1.3, w: 2.1, y: 9.72, h: 1.82, reveal: .1, sash: { frame: SASH, lights: [1, 1] } }]);
+      for (const d of [-1.3, 1.3]) { const p = [[c + f, v + d, EAVE_Y - .03], [c + x(y1), v + d, y1], [c + f, v + d, y1]]; kit.tri(...(side * d > 0 ? p : [p[0], p[2], p[1]]), SLATE); }
       // steep hood: a hipped front running back to the slope behind
       const o = .22, top = 13.75, a = [c + f + side * o, v - 1.3 - o, y1 - .05], b = [c + f + side * o, v + 1.3 + o, y1 - .05], t0 = [c + side * (hw - 2.3), v, top], back0 = [c + x(top), v, top], a1 = [c + x(y1 - .05), v - 1.3 - o, y1 - .05], b1 = [c + x(y1 - .05), v + 1.3 + o, y1 - .05], flip = side > 0 ? (q) => q : (q) => q.slice().reverse();
       kit.tri(...flip([a, b, t0]), SLATE); kit.quad(...flip([a1, a, t0, back0]), SLATE); kit.quad(...flip([b, b1, back0, t0]), SLATE);
@@ -86,7 +94,7 @@ function wing(kit, u0, v0, u1, v1, { eave = 8.3, rise = 3.6, along = 'v', bays =
     if (end && attic) ops.push(round(L / 2, .9, eave + .6, eave + 2.2));
     skin(kit, W, end ? { ring: [[0, 0], [L, 0], [L, eave], [L / 2, eave + rise], [0, eave]] } : { y0: 0, y1: eave }, brick, ops);
     W.box(0, L, 0, .45, 0, .05, BASE);
-    if (!end) W.cornice(0, L, eave - .4, { h: .4, out: .4, m: EAVE });
+    if (!end) W.cornice(0, L, eave, { h: .4, out: .4, m: EAVE });
   }
   const o = .4, d = o * rise / ((along === 'v' ? u1 - u0 : Math.abs(v1 - v0)) / 2);
   const q = offsetRing(ring, o), [a, b, c, e] = q, r = along === 'v' ? [b, c, e, a] : [a, b, c, e];
@@ -106,13 +114,13 @@ function main(kit) {
   const E = -126.7, W0 = -200.5, FV = -27.25, BV = -45.6, EAVE_Y = 8.86, RIDGE = 13.35, MID = (FV + BV) / 2;
   const up = [5.28, 7.28], lo = [.85, 3.38], P = [[-152.8, -139], [-186.2, -171.8]];
   // the front between and beside the two gabled projections
-  const front = (a, b, n) => { const W = kit.wall([[a, FV], [b, FV]]), L = W.length, ops = []; for (let i = 0; i < n; i++) for (const [y, t] of [lo, up]) ops.push(round(L * (i + .5) / n, 1.05, y, t)); skin(kit, W, { y0: 0, y1: EAVE_Y }, BRICK, ops); W.box(0, L, 0, .5, 0, .06, BASE); W.cornice(0, L, EAVE_Y - .5, { h: .5, out: .5, m: EAVE }); };
+  const front = (a, b, n) => { const W = kit.wall([[a, FV], [b, FV]]), L = W.length, ops = []; for (let i = 0; i < n; i++) for (const [y, t] of [lo, up]) ops.push(round(L * (i + .5) / n, 1.05, y, t)); skin(kit, W, { y0: 0, y1: EAVE_Y }, BRICK, ops); W.box(0, L, 0, .5, 0, .06, BASE); W.cornice(0, L, EAVE_Y, { h: .5, out: .5, m: EAVE }); };
   front(E, -139, 4); front(-152.8, -171.8, 7); front(-186.2, W0, 4);
   for (const [a, b] of P) {
     const v = -26.1, W = kit.wall([[b, FV], [b, v], [a, v], [a, FV]]), w = b - a, k = 1.15, half = w / 2, apex = 12.95, mid = k + half;
     skin(kit, W, { s0: 0, s1: k, y0: 0, y1: EAVE_Y }, BRICK); skin(kit, W, { s0: k + w, s1: W.length, y0: 0, y1: EAVE_Y }, BRICK);
     const ops = [-4.1, 4.1].flatMap((d) => [round(mid + d, 1.05, ...lo), round(mid + d, 1.05, ...up)]);
-    ops.push(round(mid, 1.05, ...up), round(mid, .95, 9, 10.6), { s: mid, w: 1.9, y: .05, h: 3.35, head: 'round', reveal: .35, sash: { type: 'door', frame: DARK, lights: [1, 1], transom: 1 } });
+    ops.push(round(mid, 1.05, ...up), round(mid, .95, 9, 10.6), { s: mid, w: 1.9, y: .05, h: 3.35, head: 'round', reveal: .35, sash: { type: 'door', frame: DARK, lights: [1, 1], transom: .02, solid: .5 } });
     skin(kit, W, { ring: [[k, 0], [k + w, 0], [k + w, EAVE_Y], [mid, apex], [k, EAVE_Y]] }, BRICK, ops);
     W.hood(ops.at(-1), { m: COPE, w: .28, out: .05 }); W.box(mid - 1.3, mid + 1.3, 0, .05, 0, .8, BASE);
     W.box(0, W.length, 0, .5, 0, .06, BASE); rakes(W, half, mid, EAVE_Y, apex);
@@ -122,7 +130,7 @@ function main(kit) {
   }
   const back = kit.wall([[W0, BV], [E, BV]]), ops = [];
   for (let i = 0; i < 20; i++) { const s = back.length * (i + .5) / 20; for (const [y, t] of [lo, up]) ops.push(round(s, 1.02, y, t)); }
-  skin(kit, back, { y0: 0, y1: EAVE_Y }, REAR, ops); back.cornice(0, back.length, EAVE_Y - .5, { h: .5, out: .5, m: EAVE });
+  skin(kit, back, { y0: 0, y1: EAVE_Y }, REAR, ops); back.cornice(0, back.length, EAVE_Y, { h: .5, out: .5, m: EAVE });
   const end = kit.wall([[W0, FV], [W0, BV]]), L = end.length, eo = [.14, .38, .62, .86].flatMap((t) => [round(L * t, 1.02, ...lo), round(L * t, 1.02, ...up)]);
   eo.push(round(L / 2, .95, 9.4, 11.2)); skin(kit, end, { ring: [[0, 0], [L, 0], [L, EAVE_Y], [L / 2, RIDGE], [0, EAVE_Y]] }, BRICK, eo); rakes(end, L / 2, L / 2, EAVE_Y, RIDGE); end.box(0, L, 0, .5, 0, .06, BASE);
   kit.gable([W0 - .35, BV - .5], [E + .25, BV - .5], [E + .25, FV + .5], [W0 - .35, FV + .5], 8.62, RIDGE + .04, SLATE, { ends: null });

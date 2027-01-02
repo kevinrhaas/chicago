@@ -17,12 +17,12 @@ import { C, shopWindow, entry, druggist, drygoods, awning } from './holmes-parts
 
 const EAST = -1.45, WEST = -7.25, SOUTH = 1.5, NORTH = 16.4, BREAK = 11.0;   // BREAK: front store | 6254
 const Y = { shop: 3.45, sign: 4.3, frieze: 7.14, top: 8.19 };
-const BOARD = mat('#d2cab6', F.frame), TRIM = mat('#ded8c8', F.signpaint), DARK = mat('#4a4038', F.signpaint), ROOF = mat('#4e463f', F.stone), GREEN = mat('#39463b', F.signpaint);
+const BOARD = mat('#d2cab6', F.frame), TRIM = mat('#ded8c8', F.signpaint), DARK = mat('#4a4038', F.signpaint), ROOF = mat('#8b8379', F.stone), GREEN = mat('#39463b', F.signpaint);
 
 export function draw(kit, place = {}) {
   const holton = place.state === 'drugstore_1886', weisz = place.state === 'aug_1895', goods = holton ? druggist(kit) : drygoods(kit);
   const S = kit.wall([[WEST, SOUTH], [EAST, SOUTH]]), E = kit.wall([[EAST, SOUTH], [EAST, NORTH]]);
-  const win = (s, y = 4.6, h = 2.1, w = 1.0) => ({ s, w, y, h, reveal: 0.06, jamb: TRIM, sash: { frame: TRIM }, sill: { h: 0.09, out: 0.07, m: TRIM, over: 0.14 }, hood: { m: TRIM, w: 0.16, out: 0.05, over: 0.13 } });
+  const win = (s, y = 4.6, h = 2.1, w = 1.0) => ({ s, w, y, h, reveal: 0.06, jamb: TRIM, sash: { frame: DARK }, sill: { h: 0.09, out: 0.07, m: TRIM, over: 0.14 }, hood: { m: TRIM, w: 0.16, out: 0.05, over: 0.13 } });
   const casing = (W, o) => { for (const k of [-1, 1]) { const c = o.s + k * (o.w / 2 + 0.06); W.box(c - 0.06, c + 0.06, o.y, o.y + o.h, 0, 0.035, TRIM); } };
   // second storey
   const mid = S.length / 2, south = [-1.85, 0.2, 2.25].map((d) => win(mid + d)), east = [2.3, 5.2, 8.1, 12.3].map((s) => win(s));
@@ -36,9 +36,9 @@ export function draw(kit, place = {}) {
   // the deep dark cornice, leaning back from a moulded foot, round both streets
   const K = kit.wall([[WEST, SOUTH], [EAST, SOUTH], [EAST, NORTH]]);
   K.moulding(0, K.length, [[Y.frieze - 0.26, 0], [Y.frieze - 0.26, 0.05], [Y.frieze - 0.1, 0.06], [Y.frieze, 0.24]], TRIM);
-  K.moulding(0, K.length, [[Y.frieze, 0.24], [Y.frieze + 0.08, 0.32], [Y.frieze + 0.13, 0.28]], DARK);
-  K.moulding(0, K.length, [[Y.frieze + 0.13, 0.28], [Y.top - 0.3, 0.1]], ROOF);
-  K.moulding(0, K.length, [[Y.top - 0.3, 0.1], [Y.top - 0.24, 0.2], [Y.top, 0.26], [Y.top, -0.3]], DARK);
+  K.moulding(0, K.length, [[Y.frieze, 0.24], [Y.frieze + 0.03, 0.3], [Y.frieze + 0.06, 0.28]], DARK);
+  K.moulding(0, K.length, [[Y.frieze + 0.06, 0.28], [Y.top - 0.1, 0.12]], ROOF);
+  K.moulding(0, K.length, [[Y.top - 0.1, 0.12], [Y.top - 0.06, 0.18], [Y.top, 0.2], [Y.top, -0.3]], DARK);
   kit.quad([WEST, NORTH, Y.frieze + 0.35], [EAST, NORTH, Y.frieze + 0.35], [EAST, SOUTH, Y.top - 0.1], [WEST, SOUTH, Y.top - 0.1], kit.M.gravel);
   kit.quad([WEST, NORTH, Y.frieze], [EAST, NORTH, Y.frieze], [EAST, NORTH, Y.top], [WEST, NORTH, Y.frieze + 0.36], BOARD);
   kit.tri([WEST, SOUTH, Y.top], [WEST, SOUTH, Y.frieze], [WEST, NORTH, Y.frieze + 0.36], BOARD); kit.tri([WEST, NORTH, Y.frieze + 0.36], [WEST, SOUTH, Y.frieze], [WEST, NORTH, Y.frieze], BOARD);

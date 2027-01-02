@@ -2,15 +2,39 @@
   "structure_id": "rookery_1893",
   "view": "sw_1912",
   "model": "renderers/web/js/city-1893/rookery.js",
-  "model_sha256": "2396282eb622e5cc62a9e030c7a4693a78bd156dbd31c537eefa868d1d1ba22f",
+  "model_sha256": "e4eeb2cb6a7abbfab6cc550f257a7b2e107ba0a0ec83d2ac123e410b91883dc5",
   "camera_sha256": "d21278cbc9cca59165aeb8ef03502f2397765dab99394bfae53fc8469e7839f9",
   "photo_sha256": "259a2fb4ecd9c1bdbc6ed982f1c792f8a85f2a7080f8203402833abbbbeb34d7",
   "side_by_side": "docs/RESEARCH/photo-match/rookery_1893/sw_1912-side-by-side.jpg",
   "verdict": "unreviewed",
   "differences": [
     {
-      "what": "Carving is built from simple scrolls, studs and leaves, not the exact ornament",
-      "status": "within tolerance"
+      "what": "Seventh storey on Quincy Street was arched in every bay; now only the bay next LaSalle Street is, with its carved band",
+      "status": "fixed"
+    },
+    {
+      "what": "Panels between storeys on Quincy Street: little arches under the fourth, diaper under the sixth and seventh, plain above",
+      "status": "fixed"
+    },
+    {
+      "what": "Brick was mottled; it is now smooth, in fine even courses",
+      "status": "fixed"
+    },
+    {
+      "what": "Cornice and belts did not wrap the corner turrets; belts, sharp reeds and a leafy pendant now follow the print",
+      "status": "fixed"
+    },
+    {
+      "what": "Windows had centre bars and a high meeting rail; now one pane over one, meeting at mid height",
+      "status": "fixed"
+    },
+    {
+      "what": "The corner lamp: flat stepped hat, dense scrolls, and a bracket ending well above the plinth",
+      "status": "fixed"
+    },
+    {
+      "what": "The street names are now a carved band round the corner pier",
+      "status": "fixed"
     },
     {
       "what": "Blinds, open sashes and what stands behind the glass differ from window to window",

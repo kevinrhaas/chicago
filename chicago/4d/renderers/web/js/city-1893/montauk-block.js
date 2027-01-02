@@ -11,9 +11,9 @@
  */
 import { outline, mat, M as STOCK, FAMILY as F } from '../city-kit-1893.js';
 
-const brick = mat('#6d4037', F.brick), plain = mat('#6b3f36', F.carved), deep = mat('#4e2c25', F.carved), pale = mat('#7d4c40', F.carved), terra = mat('#6f4338', F.carved);
-const party = mat('#7d5146', F.brick), coping = mat('#857a71', F.carved), stone = mat('#a79f94', F.carved), iron = mat('#4a4744', F.iron), ironPale = mat('#77736d', F.iron);
-const sash = mat('#3a2c25', F.signpaint), shutter = mat('#57463d', F.signpaint), lead = mat('#63625f', F.iron), canvas = mat('#cfc8b8', F.cloth), linen = mat('#b5ac98', F.cloth), canvasDim = mat('#9a8f80', F.cloth);
+const brick = mat('#7a5146', F.pressed), plain = mat('#744b41', F.pressed), deep = mat('#4e2c25', F.carved), night = mat('#2a1a17', F.carved), dusty = mat('#6f594f', F.carved), pale = mat('#7d4c40', F.carved), terra = mat('#6f4338', F.carved);
+const party = mat('#7f584c', F.pressed), coping = mat('#857a71', F.carved), stone = mat('#a79f94', F.carved), iron = mat('#4a4744', F.iron), ironPale = mat('#77736d', F.iron);
+const sash = mat('#3a2c25', F.signpaint), shutter = mat('#57463d', F.signpaint), lead = mat('#63625f', F.iron), canvas = mat('#c2baa9', F.cloth), linen = mat('#b5ac98', F.cloth), canvasDim = mat('#7c7266', F.cloth);
 const SASH = { frame: sash, lights: [1] };
 
 const U = 27.13, VW = 19.16, VE = 20.66, UR = 13.48;        // width, west and east depths, where the rear steps
@@ -100,7 +100,7 @@ export function draw(kit) {
   const gaps = [[r0, fr(AXIS - 1.55)], [fr(AXIS + 1.55), r1]];
   for (const [a, b] of gaps) {
     W.moulding(a, b, light ? [[2.3, 0], [2.42, 0.24], [2.56, 0.28]] : [[2.3, 0.05], [2.34, 0.1], [2.38, 0.1], [2.4, 0.2], [2.44, 0.24], [2.52, 0.28], [2.57, 0.28]], terra);
-    W.moulding(a, b, [[2.57, 0.28], [2.6, 0.25], [2.74, 0.16], [2.76, 0.12], [2.92, 0]], coping);
+    W.moulding(a, b, [[2.57, 0.28], [2.6, 0.25], [2.74, 0.16], [2.76, 0.12], [2.92, 0]], dusty);
     W.moulding(a, b, [[1.98, 0], [1.99, 0.05], [2.3, 0.05], [2.31, 0.02]], terra);
     kit.fine(() => { for (let s = a + 0.05; s < b - 0.1; s += 0.17) W.rect(s, s + 0.015, 2.0, 2.3, 0.054, deep); });
   }
@@ -120,7 +120,7 @@ export function draw(kit) {
   ground(F0, W.at[2], [[fr(2.15), 1.66], [fr(5.0), 1.66, true]]);
   ground(W.at[3], fr(AXIS - 1.55), [[fr(8.5), 1.2, true]]); ground(fr(AXIS + 1.55), F3, [[fr(15.2), 1.2, true]]);
   ground(F4, F5, [[fr(19.1), 1.66], [fr(21.75), 1.66, true], [fr(24.55), 1.66]]);
-  ground(F5, E1, [[ea(3.07), 1.5, false, 0.06, true], [ea(8.0), 2.6, false, STEP + 0.06, true], [ea(12.7), 1.5, false, STEP + 0.06, true], [ea(17.57), 1.5, false, STEP + 0.06, true]]);
+  ground(F5, E1, [[ea(3.07), 1.5, false, 0.06, true], [ea(8.0), 2.4, true, 0.06, true], [ea(12.7), 1.5, false, 0.06, true], [ea(17.57), 1.5, false, 0.06, true]]);
   passage(kit);
   W.rect(W.at[2], W.at[3], 0, B[0], 0, brick); W.rect(F3, F4, 0, B[0], 0, brick);
 
@@ -139,9 +139,9 @@ export function draw(kit) {
 
   /* ---- moulded ornaments beside the windows ---- */
   kit.fine(() => {
-    const rosette = (s, y) => { boss(s, y, 0.42, 0.004, deep, 12); for (let i = 0; i < 10; i++) { const a = 2 * Math.PI * i / 10, c = Math.cos(a), q = Math.sin(a), P = (r, t, z) => [s + r * c - t * q, y + r * q + t * c, z]; poly([P(0.1, 0, 0.1), P(0.3, -0.07, 0.1), P(0.4, 0, 0.06), P(0.3, 0.07, 0.1)], pale); } boss(s, y, 0.1, 0.1, pale, 8); };
-    const cross = (s0, y0) => { const e = 1.25, s = 0, y = 0, on = (q) => q.map(([a, h]) => [s0 + a * e, y0 + h * e]); W.face(on([[s - 0.18, y - 0.66], [s + 0.18, y - 0.66], [s + 0.09, y - 0.16], [s + 0.36, y], [s + 0.09, y + 0.16], [s + 0.14, y + 0.5], [s - 0.14, y + 0.5], [s - 0.09, y + 0.16], [s - 0.36, y], [s - 0.09, y - 0.16]]), 0.05, deep); W.face(on([[s - 0.11, y - 0.58], [s + 0.11, y - 0.58], [s + 0.04, y - 0.1], [s + 0.24, y], [s + 0.04, y + 0.1], [s + 0.08, y + 0.42], [s - 0.08, y + 0.42], [s - 0.04, y + 0.1], [s - 0.24, y], [s - 0.04, y - 0.1]]), 0.08, pale); boss(s0, y0, 0.15, 0.08, terra, 8); };
-    const spray = (s, y) => { W.box(s - 0.07, s + 0.07, y - 0.85, y + 0.25, 0, 0.07, deep); for (const k of [-1, 1]) { scroll(s + k * 0.29, y + 0.14, 0.28, 0.005, deep, k, k > 0 ? Math.PI : 0); scroll(s + k * 0.17, y - 0.45, 0.18, 0.005, deep, -k, 0); } W.poly([[s - 0.12, y + 0.2, 0.05], [s + 0.12, y + 0.2, 0.05], [s, y + 0.62, 0.05]], deep); };
+    const rosette = (s, y) => { const k = 0.8; boss(s, y, 0.6 * k, 0.004, night, 14); for (let i = 0; i < 12; i++) { const a = 2 * Math.PI * i / 12, c = Math.cos(a), q = Math.sin(a), P = (r, t, z) => [s + k * (r * c - t * q), y + k * (r * q + t * c), k * z]; poly([P(0.15, 0, 0.3), P(0.42, -0.1, 0.2), P(0.56, 0, 0.12), P(0.42, 0, 0.26)], pale); poly([P(0.15, 0, 0.3), P(0.42, 0, 0.26), P(0.56, 0, 0.12), P(0.42, 0.1, 0.2)], pale); } boss(s, y, 0.12, 0.24, terra, 8); };
+    const cross = (s0, y0) => { const e = 1.25, on = (q) => q.map(([a, h]) => [s0 + a * e, y0 + h * e]), shape = (g) => [[-0.16 - g, -0.58 - g], [0.16 + g, -0.58 - g], [0.06 + g, -0.13 - g], [0.3 + g * 1.4, 0], [0.06 + g, 0.13 + g], [0.11 + g, 0.46 + g], [-0.11 - g, 0.46 + g], [-0.06 - g, 0.13 + g], [-0.3 - g * 1.4, 0], [-0.06 - g, -0.13 - g]]; W.face(on(shape(0.055)), 0.05, night); W.face(on(shape(0)), 0.08, pale); boss(s0, y0, 0.16, 0.08, night, 8); boss(s0, y0, 0.08, 0.17, pale, 6); };
+    const spray = (s, y) => { const e = 1.5; W.box(s - 0.07, s + 0.07, y - 0.85 * e, y + 0.25 * e, 0, 0.09, night); for (const k of [-1, 1]) { scroll(s + k * 0.29 * e, y + 0.14 * e, 0.28 * e, 0.012, night, k, k > 0 ? Math.PI : 0); scroll(s + k * 0.17 * e, y - 0.45 * e, 0.18 * e, 0.012, night, -k, 0); } W.poly([[s - 0.18, y + 0.3, 0.05], [s + 0.18, y + 0.3, 0.05], [s, y + 0.93, 0.05]], night); };
     const pair = [fr(7.15), fr(16.75)], east = [ea(5.5), ea(10.3), ea(15.1)];
     for (const s of [...pair, ...east]) { rosette(s, 39.15); cross(s, 30.95); spray(s, 19.45); }
     for (const s of east) spray(s, 7.35);
@@ -151,17 +151,18 @@ export function draw(kit) {
   rear(kit, { W, re, ringOf, seg });
   ladder(kit);
   roof(kit);
-  // hooped canvas in three windows of the first floor, below the arch, with a striped scalloped edge
-  for (const [u, w, top] of [[2.15, 1.62, 6.98], [5.0, 1.62, 6.98], [8.5, 1.12, 5.3]]) {
-    const s = fr(u), n = light ? 3 : 8, d = w * 0.3, sp = top - w * 0.4, drop = w * 0.5, arc = (i, z) => { const a = Math.PI * i / n; return [s + w / 2 * Math.cos(a), sp + w * 0.4 * Math.sin(a) - (z > 0 ? d * 0.5 : 0), z]; };
+  // folding canvas hoods under the arches of three windows, hinged at the jambs, with a striped edge cut in scallops
+  for (const [u, w, foot, R] of [[2.15, 1.5, 5.72, 1.28], [5.0, 1.5, 5.72, 1.28], [8.5, 1.0, 4.6, 0.8]]) {
+    const s = fr(u), n = light ? 4 : 14, fold = light ? 1 : 3, open = 0.4, P = (i, f, e = 1) => { const a = Math.PI * i / n, q = Math.pow(Math.sin(a), 0.7) * R * e; return [s - w / 2 * Math.cos(a), foot + q * Math.cos(f), -0.16 + q * Math.sin(f)]; };
     const both = (q, m) => { poly(q, m); poly(q.slice().reverse(), m); };
-    for (let i = 0; i < n; i++) both([arc(i, d), arc(i + 1, d), arc(i + 1, -0.1), arc(i, -0.1)], i % 2 ? canvas : canvasDim);
-    for (const k of [-1, 1]) {
-      const a = s + k * w / 2, e = light ? 1 : 6;
-      both([[a, sp, -0.1], [a, sp - drop, -0.02], [a, sp - d * 0.5 - drop, d * 0.75], [a, sp - d * 0.5, d]], canvas);
-      // the edge hangs in short tongues, every other one dark
-      for (let i = 0; i < e; i++) { const y0 = sp - d * 0.5 - drop * i / e, y1 = sp - d * 0.5 - drop * (i + 1) / e, z0 = d * (1 - 0.25 * i / e), z1 = d * (1 - 0.25 * (i + 1) / e); both([[a - k * 0.02, y0, z0], [a - k * 0.02, y1, z1], [a - k * 0.14, y1 - 0.02, z1 + 0.04], [a - k * 0.16, y0 - 0.03, z0 + 0.04]], i % 2 ? canvasDim : canvas); }
+    for (let i = 0; i < n; i++) {
+      for (let k = 0; k < fold; k++) both([P(i, open * k / fold), P(i + 1, open * k / fold), P(i + 1, open * (k + 1) / fold), P(i, open * (k + 1) / fold)], canvas);
+      // the edge hangs from the front hoop, one tongue to a stripe
+      const hang = ([x, y, z], d) => { const k = (x - s) / (w / 2); return [x + 0.16 * k * Math.abs(k) * d / 0.3, y - d, z + 0.1 * Math.abs(k) + 0.02]; }, a = P(i, open), b = P(i + 1, open), c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], m = i % 2 && (i < 3 || i >= n - 3) ? canvasDim : canvas;
+      if (light) both([a, b, hang(b, 0.25), hang(a, 0.25)], m); else { both([a, b, hang(b, 0.1), hang(a, 0.1)], m); both([hang(a, 0.1), hang(b, 0.1), hang(c, 0.2)], m); }
     }
+    // the sides fall on below the hinge in a narrowing striped tail
+    for (const k of [-1, 1]) { const e = light ? 1 : 10, L = R * 0.48, x = s + k * w / 2; for (let i = 0; i < e; i++) { const t0 = i / e, t1 = (i + 1) / e, g = (t) => 0.1 + 0.26 * Math.sin(Math.PI * Math.min(1, 0.12 + t * 0.95)), y = (t) => foot + 0.25 - (L + 0.25) * t; both([[x, y(t0), -0.1], [x + k * 0.05, y(t0), g(t0)], [x + k * 0.05, y(t1), g(t1)], [x, y(t1), -0.1]], i % 2 ? canvasDim : canvas); } }
   }
   // a small white board on the corner of the bay; its words cannot be read
   kit.fine(() => W.box(W.at[2] - 0.85, W.at[2] - 0.05, 2.24, 2.56, 0.26, 0.31, mat('#d8d4c8', F.signpaint)));
@@ -255,9 +256,12 @@ function west(kit, { W, we, seg, ringOf }) {
     leaf(o.s - o.w / 2 - 0.7, o.s - o.w / 2 - 0.03); if (o.col > 8) leaf(o.s + o.w / 2 + 0.03, o.s + o.w / 2 + 0.66);
   }
   W.box(we(4.95), we(4.12), 0, 43.9, 0, 0.35, party);
-  W.sign({ text: 'OFFICES', s: we(2.15), y: 38.84, w: 2.5, h: 0.55, z: 0.05, color: '#4b2c25' });
-  W.sign({ text: 'HARTFORD', s: we(2.1), y: 37.5, w: 4.0, h: 0.95, z: 0.06, color: '#d9d3c6' });
-  W.sign({ text: 'FIRE INS. CO.', s: we(2.2), y: 35.8, w: 3.95, h: 0.62, z: 0.05, color: '#4b2c25' });
+  W.sign({ text: 'OFFICES', s: we(2.25), y: 38.95, w: 3.2, h: 0.66, z: 0.05, color: '#5f4037' });
+  W.sign({ text: 'HARTFORD', s: we(2.16), y: 37.44, w: 4.0, h: 0.95, z: 0.05, color: '#5f4037' });
+  W.sign({ text: 'HARTFORD', s: we(2.1), y: 37.5, w: 4.0, h: 0.95, z: 0.06, color: '#a5897d' });
+  W.sign({ text: 'FIRE INS. CO.', s: we(2.15), y: 35.8, w: 4.2, h: 0.66, z: 0.05, color: '#62433a' });
+  // what is left of an older word beyond the flue: strokes only, too worn to read
+  kit.fine(() => { const faint = mat('#6b4a3e', F.carved); for (const i of [0, 1, 2, 3, 7, 8]) { const s = we(12.5 - i * 0.66); W.rect(s, s + 0.11, 39.95 + (i % 3) * 0.05, 40.45, 0.012, faint); if (i % 4 !== 3) W.rect(s + 0.11, s + 0.36, 40.34 - (i % 2) * 0.2, 40.44 - (i % 2) * 0.2, 0.012, faint); if (i % 3 === 1) W.rect(s + 0.3, s + 0.4, 40.0, 40.3, 0.012, faint); } });
 }
 
 /** The back, from the plan; no picture shows it. */
@@ -274,12 +278,13 @@ function rear(kit, { W, re, ringOf, seg }) {
 
 /** The flight of steps across the 24 ft passage to the bank, from the engraving; its rise is cut to fit the photograph's storey. */
 function passage(kit) {
-  const a = U + 0.14, b = 34.2, n = 6, v0 = 3.9, run = 0.32;
-  for (let i = 0; i < n; i++) { const v = v0 + i * run, y = (i + 1) * STEP / n, e = i === n - 1 ? VE : v + run; kit.quad([a, v, y - STEP / n], [b, v, y - STEP / n], [b, v, y], [a, v, y], stone); kit.quad([a, v, y], [b, v, y], [b, e, y], [a, e, y], stone); }
-  kit.quad([b, VE, 0], [a, VE, 0], [a, VE, STEP], [b, VE, STEP], stone);
-  // an iron rail beside the wall
-  const r = [[a + 0.25, v0 - 0.1, 0.9], [a + 0.25, v0 + n * run, STEP + 0.9]]; kit.bar(r[0], r[1], 0.03, iron, 4);
-  for (const t of [0, 0.5, 1]) { const q = r[0].map((x, i) => x + (r[1][i] - x) * t); kit.bar([q[0], q[1], q[2] - 0.92], q, 0.025, iron, 4); }
+  // the flight stands clear of the wall, so the doors and windows beside it open at the pavement
+  const a = U + 1.3, b = 34.42, n = 6, v0 = 3.9, run = 0.32;
+  for (let i = 0; i < n; i++) { const v = v0 + i * run, e = i === n - 1 ? VE : v + run; kit.prism([[a, v], [b, v], [b, e], [a, e]], 0, (i + 1) * STEP / n, stone); }
+  // an iron rail along the open side
+  const r = [[a + 0.08, v0 - 0.1, 0.9], [a + 0.08, v0 + n * run, STEP + 0.9], [a + 0.08, VE - 0.1, STEP + 0.9]];
+  for (let k = 0; k < 2; k++) kit.bar(r[k], r[k + 1], 0.03, iron, 4);
+  for (const [k, t] of [[0, 0], [0, 0.5], [0, 1], [1, 0.2], [1, 0.4], [1, 0.6], [1, 0.8], [1, 1]]) { const q = r[k].map((x, i) => x + (r[k + 1][i] - x) * t); kit.bar([q[0], q[1], q[2] - 0.92], q, 0.022, iron, 4); }
 }
 
 /** The fire ladder and standpipe beside the corner, with a small half-round landing over each belt. */

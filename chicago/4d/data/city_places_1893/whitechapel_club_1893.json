@@ -154,11 +154,11 @@
       "ring": [
         [
           -2.025,
-          -5.6
+          -5.46
         ],
         [
           -1.905,
-          -5.6
+          -5.46
         ],
         [
           -1.905,
@@ -176,19 +176,19 @@
       "ring": [
         [
           -5.105,
-          -5.72
+          -5.58
         ],
         [
-          -1.245,
-          -5.72
+          -1.205,
+          -5.58
         ],
         [
-          -1.245,
-          -5.6
+          -1.205,
+          -5.46
         ],
         [
           -5.105,
-          -5.6
+          -5.46
         ]
       ],
       "top": 3.8,
@@ -197,20 +197,20 @@
     {
       "ring": [
         [
-          -0.425,
-          -5.72
+          -0.345,
+          -5.58
         ],
         [
           -0.305,
-          -5.72
+          -5.58
         ],
         [
           -0.305,
-          -5.6
+          -5.46
         ],
         [
-          -0.425,
-          -5.6
+          -0.345,
+          -5.46
         ]
       ],
       "top": 3.8,
@@ -456,7 +456,7 @@
     "The fireplace comes from a sketch of the first rooms, made in 1890.",
     "The library was on the second floor. Its shingled walls and the coffin-shaped table are drawn in the back room on the ground floor, so that a visitor can reach them without stairs. The upper floor is not built inside.",
     "Sizes and colours of the rooms, the buffet's fittings and the passage between them. The red and black of the buffet were written down.",
-    "Left out on purpose: skulls, skeletons, nooses, and the Native belongings that hung in the library."
+    "Left out on purpose: skulls, skeletons, nooses, the horned mask of the 1890 sketch, and the Native belongings that hung in the library."
   ],
   "scene_supplies": "The alley, 18 ft (5.5 m) wide, paved from its north line to the foot of the wall at v -1.68, with the 1.68 m strip before the front open. On the west, flush or nearly so, the four-storey rear of the Daily News building; on the east, across a gap of about 0.45 m, a three-storey building; across the alley the back of the Herald building, 154-158 Washington. Inside floor is 0.3 m above the alley. The front faces north and is in shade most of the day; the rooms need some interior fill light, since they have no lamps that cast light."
 }

@@ -12,7 +12,7 @@ import { mat, FAMILY as F } from '../city-kit-1893.js';
 import { C, brickwork, shopWindow, entry, drygoods } from './holmes-parts.js';
 
 const PARTY = -42.09, HALF = 7.05, WEST = -13.8;
-const PAINT = mat('#5f5348', F.signpaint), PAINT_DARK = mat('#40362f', F.signpaint), IRON = mat('#7f766a', F.signpaint), TIN = mat('#cfc9bb', F.iron);
+const PAINT = mat('#766c60', F.signpaint), PAINT_DARK = mat('#40362f', F.signpaint), IRON = mat('#a59c8e', F.signpaint), TIN = mat('#cfc9bb', F.iron);
 const SHOPS = [   // u east, u west, rear, top of the false front, paint
   { n: 705, a: -14.27, b: -20.1, back: -17.1, top: 6.16, wall: '#bcb3a0' }, { n: 707, a: -20.1, b: -26.6, back: -17.1, top: 5.5, wall: '#a39883' },
   { n: 709, a: -26.6, b: -32.9, back: -17.1, top: 5.9, wall: '#8f8a7d' }, { n: 711, a: -32.9, b: -37.8, back: -17.1, top: 5.4, wall: '#a79a7c' },
@@ -27,12 +27,17 @@ export function draw(kit, place = {}) {
 
 function brickRow(kit, signs) {
   const S = PARTY - HALF, W = kit.wall([[0, S], [0, PARTY + HALF]]), at = (d, k) => HALF + k * d;   // k = 1 is the north half, -1 the south
-  const ops = [1, -1].flatMap((k) => [{ s: at(1.49, k), y: 5.35, h: 2.1 }, { s: at(4.54, k), w: 2.05, y: 5.35, h: 2.14 }]);
-  brickwork(kit, W, { y0: 4.62, y1: 9.0 }, C.brick, ops);
-  for (const o of ops) W.hood({ w: 0.95, head: 'seg', rise: o.w ? 0.24 : 0.15, ...o }, { m: C.brickDark, w: 0.2, out: 0.015 });
-  // corbelled brick course under a tin coping
-  W.moulding(0, W.length, [[8.5, 0], [8.5, 0.09], [8.72, 0.09], [8.74, 0.05], [8.98, 0.05], [8.98, 0]], C.brick);
-  kit.fine(() => { for (let s = 0.06, i = 0; s < W.length - 0.1; s += 0.23, i++) { W.box(s, s + 0.12, 8.34, 8.5, 0, 0.08, C.brick); W.box(s + 0.02, s + 0.1, 8.25, 8.34, 0, 0.045, C.brickDark); } });
+  // the south store's windows stand nearer the party wall than the north store's
+  const ops = [[1, 1.49, 4.54], [-1, 1.07, 4.12]].flatMap(([k, one, pair]) => [{ s: at(one, k), w: 1.0, y: 5.35, h: 2.1 }, { s: at(pair, k), w: 2.05, y: 5.35, h: 2.14 }]);
+  brickwork(kit, W, { y0: 4.62, y1: 9.0 }, C.brick, ops, { box: 0.1, rise: 0.1, reveal: 0.17, head: C.groove });
+  // the corbel table: a panel to each store, three bold steps to a tooth, with plain brick between
+  W.moulding(0, W.length, [[8.76, 0], [8.76, 0.1], [8.98, 0.1], [8.98, 0]], C.brick);
+  for (const [a, b] of [[0.3, HALF - 0.62], [HALF + 0.62, W.length - 0.3]]) {
+    W.rect(a, b, 8.26, 8.76, 0.004, C.brickDark);
+    const n = Math.round((b - a) / 0.37), p = (b - a) / n;
+    for (let i = 0; i < n; i++) { const c = a + i * p; W.box(c, c + p * 0.62, 8.56, 8.76, 0, 0.1, C.brick); kit.fine(() => { W.box(c, c + p * 0.48, 8.41, 8.56, 0, 0.066, C.brick); W.box(c, c + p * 0.34, 8.26, 8.41, 0, 0.033, C.brick); }); }
+  }
+  W.box(HALF - 0.62, HALF + 0.62, 8.26, 8.76, 0, 0.1, C.brick); W.box(0, 0.3, 8.26, 8.76, 0, 0.1, C.brick); W.box(W.length - 0.3, W.length, 8.26, 8.76, 0, 0.1, C.brick);
   W.box(0, W.length, 8.98, 9.07, -0.32, 0.09, mat('#8f8377', F.stone));
   // the painted cornice over the shops, tinned on top
   W.moulding(-0.02, W.length + 0.02, [[4.4, 0], [4.4, 0.06], [4.47, 0.08], [4.5, 0.05], [4.62, 0.07], [4.68, 0.2], [4.74, 0.24], [4.74, 0]], PAINT_DARK);
@@ -41,8 +46,10 @@ function brickRow(kit, signs) {
   // the pier the two stores share
   brickPier(W, HALF - 0.29, HALF + 0.29);
   if (signs) {
-    W.sign({ lines: [{ text: 'B. M. GOOKIN', size: 0.82 }, { text: 'VAL. BLATZ', size: 1.1 }, { text: '      TABLE BEERS', size: 0.9 }], s: HALF + 4.7, y: 3.69, w: 3.05, h: 0.8, z: 0.34, color: '#4f463c', bg: '#dcd6c6', thick: 0.05, spacing: 0.05 });
-    W.sign({ lines: [{ text: 'FOR RENT', size: 0.95 }, ' '], s: at(2.72, -1), y: 1.62, w: 0.55, h: 0.5, z: -0.08, color: '#39332c', bg: '#ddd8cb' });
+    const c = HALF + 4.7, ink = { z: 0.345, color: '#4f463c' };
+    W.box(c - 1.525, c + 1.525, 3.29, 4.09, 0.28, 0.34, mat('#dcd6c6', F.signpaint));
+    W.sign({ text: 'B. M. GOOKIN.', s: c, y: 3.96, w: 2.5, h: 0.24, spacing: 0.1, ...ink, color: '#6a6154' }); W.sign({ text: 'VAL. BLATZ', s: c - 0.27, y: 3.66, w: 2.4, h: 0.34, spacing: 0.1, ...ink }); W.sign({ text: 'TABLE BEERS', s: c + 0.5, y: 3.4, w: 1.9, h: 0.24, spacing: 0.05, ...ink, font: '700 Arial, Helvetica, sans-serif' });
+    W.sign({ lines: [{ text: 'FOR RENT', size: 0.95 }, ' '], s: at(2.66, -1), y: 1.34, w: 0.68, h: 0.56, z: -0.05, color: '#39332c', bg: '#ddd8cb' });
   }
   if (signs) {   // blinds, papers and a curtain as they hung that month
     const l = at(2.95, -1), r = at(1.5, -1), n0 = at(1.9, 1), c0 = at(4.8, 1), c1 = at(6.2, 1);
@@ -55,6 +62,8 @@ function brickRow(kit, signs) {
   kit.wall([[0, PARTY + HALF], [WEST, PARTY + HALF]]).skin({ y1: 9.0 }, C.common);
   kit.wall([[WEST, S], [0, S]]).skin({ y1: 9.0 }, C.common);
   kit.wall([[WEST, PARTY + HALF], [WEST, S]]).skin({ y1: 8.3 }, C.common, [1, 2].flatMap((h) => { const o = (h - 1) * HALF; return [back(o + 1.6, 1), door(o + 3.5, 0.15), back(o + 5.4, 1), back(o + 1.6, 5.2), door(o + 3.5, 4.3), back(o + 5.4, 5.2)]; }));
+  // closed against the taller building where it bridges the alley
+  kit.quad([0, PARTY + HALF, 4.45], [0, PARTY + HALF + 0.05, 4.45], [0, PARTY + HALF + 0.05, 9.0], [0, PARTY + HALF, 9.0], C.brick);
   const out = WEST - 1.7;
   for (const y of [4.1, 7.35]) kit.prism([[out, S + 0.5], [WEST, S + 0.5], [WEST, PARTY + HALF - 0.5], [out, PARTY + HALF - 0.5]], y, y + 0.14, kit.M.boards);
   for (const n of [S + 0.55, S + 3.7, PARTY - 0.3, PARTY + 0.3, PARTY + 3.4, PARTY + HALF - 0.55]) kit.box(out + 0.08, n, 0.13, 0.13, 0, 7.35, kit.M.boards);
@@ -78,25 +87,37 @@ function brickPier(W, a, b) {
 }
 /** One store: the upstairs door by the party pier, a window, the shop's recessed entry, a window. */
 function shopHalf(kit, W, span, k) {
-  const post = (d, w = 0.16) => {
-    const [a, b] = span(d, d + w), m = (a + b) / 2;
-    W.box(a, b, 0, 4.4, -0.1, 0.03, IRON);
-    kit.fine(() => { for (const y of [0.55, 1.05, 2.55, 2.92, 3.28, 4.0]) W.box(a - 0.025, b + 0.025, y, y + 0.06, -0.05, 0.06, IRON); W.box(m - 0.035, m + 0.035, 1.15, 2.5, 0.03, 0.065, IRON); });
+  // a turned iron column on a square foot, with a block where the glazing bars meet it
+  const post = (d, w = 0.16, board = 0) => {
+    const [a, b] = span(d, d + w), m = (a + b) / 2, [e, n] = W.point(m, 0, 0.0), seg = kit.light ? 8 : 12, r = 0.052;
+    const rings = (y, k = 1) => [[r, y - 0.05], [r * 1.5, y - 0.03], [r * 1.5, y], [r * 1.1, y + 0.012], [r * 1.35 * k, y + 0.03], [r, y + 0.05]];
+    kit.lathe(e, n, [[r * 1.2, 0.6], ...rings(0.72), ...rings(1.08), ...rings(2.72), [r, 2.9]], IRON, seg);
+    kit.lathe(e, n, [[r, 3.28], ...rings(3.36), [r * 0.95, 3.9], ...rings(3.98), [r * 0.95, 4.2], [r * 1.9, 4.34], [r * 1.9, 4.4]], IRON, seg);
+    W.box(m - 0.085, m + 0.085, 0, 0.6, -0.1, 0.085, IRON); W.box(m - 0.08, m + 0.08, 2.9, 3.28, -0.1, 0.08, IRON);
+    W.rect(m - 0.05, m + 0.05, 0.6, 4.4, -0.06, PAINT);
+    if (board) W.box(Math.min(...span(d - board, d)), Math.max(...span(d - board, d)), 0, 4.4, -0.3, -0.03, PAINT);   // the boarded side of the stair door
   };
   brickPier(W, ...span(6.27, 7.05));
-  post(1.3); post(2.98, 0.24); post(4.56);
+  post(1.3, 0.16, 0.12); post(3.02); post(4.56);
   // the stair door, set back, with its light over
   const [a, b] = span(0.29, 1.3);
   W.rect(a, b, 0, 0.14, 0, C.rough);
   W.skin({ s0: a, s1: b, y0: 0.14, y1: 4.4 }, PAINT, [{ s: (a + b) / 2, w: b - a - 0.14, y: 0.16, h: 2.66, reveal: 0.05, sash: { type: 'door', solid: 1, frame: PAINT } },
     { s: (a + b) / 2, w: b - a - 0.14, y: 3.02, h: 1.3, reveal: 0.05, sash: { type: 'plate', frame: PAINT } }], { z: -0.34 });
   W.rect(a, b, 0.14, 4.4, -0.6, C.inside);
-  kit.fine(() => { for (let y = 0.3; y < 2.7; y += 0.48) { W.box(a + 0.18, b - 0.18, y, y + 0.36, -0.37, -0.34, PAINT); W.box(a + 0.16, b - 0.16, y + 0.36, y + 0.39, -0.37, -0.32, IRON); } });
+  // six rows of panels, a pair to a row, under moulded rails
+  kit.fine(() => {
+    const l = a + 0.1, r = b - 0.1, m = (l + r) / 2, rows = 6, h = 2.5 / rows, z = -0.39;
+    for (const [s0, s1] of [[l, l + 0.09], [r - 0.09, r], [m - 0.035, m + 0.035]]) W.box(s0, s1, 0.18, 2.78, z, z + 0.035, PAINT);
+    for (let i = 0; i <= rows; i++) { const y = 0.2 + i * h; W.box(l, r, y, y + 0.1, z, z + 0.035, PAINT); W.moulding(l, r, [[y + 0.085, z + 0.035], [y + 0.1, z + 0.06], [y + 0.112, z + 0.03]], IRON); }
+    for (let i = 0; i < rows; i++) for (const [s0, s1] of [[l + 0.09, m - 0.035], [m + 0.035, r - 0.09]]) { const y = 0.3 + i * h; W.rect(s0, s1, y, y + h - 0.1, z + 0.004, PAINT_DARK); W.box(s0 + 0.05, s1 - 0.05, y + 0.05, y + h - 0.15, z, z + 0.022, PAINT); }
+  });
+  W.rect(a + 0.08, b - 0.08, 3.0, 4.36, -0.42, mat('#8d867a', F.cloth));   // a blind behind the light over the door
   for (const s of [a, b]) kit.quad(W.point(s, 0.14, 0), W.point(s, 0.14, -0.34), W.point(s, 4.4, -0.34), W.point(s, 4.4, 0), PAINT);
   W.poly([[a, 4.4, -0.34], [b, 4.4, -0.34], [b, 4.4, 0], [a, 4.4, 0]], PAINT);
   for (const [d0, d1] of [[1.47, 2.97], [4.73, 6.26]]) {
     const [l, r] = span(d0, d1);
-    shopWindow(kit, W, l, r, { sill: 0.56, top: 4.4, transom: 1.42, frame: PAINT, z: -0.06, blind: k < 0 && d0 < 2 ? 1.1 : 0, goods: k > 0 ? drygoods(kit) : null });
+    shopWindow(kit, W, l, r, { sill: 0.56, top: 4.4, transom: 1.42, frame: PAINT, sillPaint: IRON, z: -0.06, blind: k < 0 && d0 < 2 ? 1.1 : 0, goods: k > 0 ? drygoods(kit) : null });
     lights(kit, W, l, r, -0.05);
     kit.fine(() => W.box((l + r) / 2 - 0.02, (l + r) / 2 + 0.02, 3.23, 4.38, -0.08, -0.03, PAINT));
   }

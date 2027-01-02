@@ -395,7 +395,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       (out.fairTrains ??= []).push({ kind: 'cable', service: downtownTransit.cable.service });
     }
   }
-  // The city buildings drawn one module each, and the decks a visitor walks on among them.
+  // The 1893 city buildings matched to their photographs, one module each (city-places-1893.js).
   if (out.doc.city_places?.length) {
     const { createCityPlaces } = await import('./city-places-1893.js');
     const city = await createCityPlaces(out.doc.city_places, ground, confidence, detail);
@@ -403,7 +403,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       out.group.add(piece);
       meshes.push(piece);
       pickable.set(piece, pick);
-      out.census.triangles += piece.geometry.getAttribute('position').count / 3;
+      out.census.triangles += piece.geometry.attributes.position.count / 3;
     }
     out.census.buildings += city.buildings;
     footprints.push(...city.footprints);

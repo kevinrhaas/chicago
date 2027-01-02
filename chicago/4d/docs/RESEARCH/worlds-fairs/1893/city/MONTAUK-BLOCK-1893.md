@@ -43,6 +43,8 @@ court and another building behind.
 
 - The engraver drew the two lowest storeys about 1 m taller. The photograph is followed.
 - The engraving has a second balcony over the third floor, and a flag. The photograph has neither.
+- The engraver drew the rosettes, crosses and iron sprays larger and blacker than the photograph shows
+  them. They are built a little larger than in the photograph.
 - The photograph has awnings, a fire ladder with a pipe beside it, and vents the engraving lacks.
 
 ## Documented
@@ -54,6 +56,9 @@ lettering, and the passage to the bank.
 ## Not settled by any picture
 
 - The back wall and the lower west wall.
+- The older words left of the flue on the west wall. Faint strokes mark the place.
+- How far the steps in the passage stand from the wall. 1.3 m is chosen, so that the doorway reaches
+  the pavement as the engraving shows.
 - The exact red. The Tribune says dark red, one shade throughout, with terra cotta to match.
 - The roof, beyond a skylight, tanks and a box in the small 1893 view.
 - Whether the awnings and the HARTFORD lettering were still there in July 1893.

@@ -12,7 +12,7 @@ import { OPEN, ROOFED, GATES, SHIPPING, DRIVES, SHEEP } from './stock-yards-plan
 import { skin } from './stock-yards-exchange.js';
 import { house } from './stock-yards-town.js';
 
-const PLANK = [mat('#918778', F.signpaint), mat('#7f7566', F.signpaint), mat('#9f9687', F.signpaint)], POST = mat('#6f6455', F.signpaint), CAP = mat('#b3aa9b', F.signpaint), DECK = mat('#786d5d', F.wood);
+const PLANK = ['#7d7264', '#6a6053', '#877c6c', '#74695a', '#5f564a'].map((c) => mat(c, F.signpaint)), POST = mat('#5b5145', F.signpaint), CAP = mat('#978d7c', F.signpaint), MUD = mat('#71685a', F.ground), DECK = mat('#786d5d', F.wood);
 const SHINGLE = mat('#67635b', F.frame), TAR = mat('#5b5852', F.ground), BOARD = mat('#8a7d69', F.frame), PALE = mat('#a59a83', F.frame), RAIL = mat('#8f8c86', F.iron), RUST = mat('#55493f', F.iron), TIE = mat('#5a4f43', F.wood), BALLAST = mat('#857b6c', F.ground);
 const BRICK = mat('#7e4c3b', F.brick), COMMON = mat('#8a5d48', F.brick), STONE = mat('#a79d88', F.carved), SLATE = mat('#505356', F.stone), SASH = mat('#6b5c4b', F.signpaint), WHITE = mat('#b9b19e', F.signpaint);
 const box4 = (u0, v0, u1, v1) => [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]), mix = (a, b, t) => a.map((x, i) => x + (b[i] - x) * t);
@@ -21,13 +21,23 @@ const hash = (a, b = 0) => { const x = Math.sin(a * 12.9898 + b * 78.233) * 4375
 /** A plank fence, 1.65 m to its cap. near: every plank and post. */
 function fence(kit, a, b, near = false) {
   const L = dist(a, b); if (L < .4) return;
-  const d = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = [d[1], -d[0]], P = (s, o, y) => [a[0] + d[0] * s + n[0] * o, a[1] + d[1] * s + n[1] * o, y], m = PLANK[Math.floor(hash(a[0], a[1] + b[1]) * 3)];
+  const d = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = [d[1], -d[0]], P = (s, o, y) => [a[0] + d[0] * s + n[0] * o, a[1] + d[1] * s + n[1] * o, y], pick = (i, j = 0) => PLANK[Math.floor(hash(i + 3.1 * a[0], j + b[1] + a[1]) * 5)];
   const both = (y0, y1, o, mm) => { kit.quad(P(0, o, y0), P(L, o, y0), P(L, o, y1), P(0, o, y1), mm); kit.quad(P(L, -o, y0), P(0, -o, y0), P(0, -o, y1), P(L, -o, y1), mm); };
-  if (kit.light) { both(.15, 1.62, .03, m); return; }
-  if (!near) { both(.14, .72, .03, m); both(.84, 1.54, .03, m); kit.quad(P(0, .13, 1.62), P(L, .13, 1.62), P(L, -.13, 1.62), P(0, -.13, 1.62), CAP); return; }
-  for (let i = 0; i < 5; i++) { const y = .12 + i * .295; both(y, y + .18, .03, PLANK[(Math.floor(hash(i, a[0] + b[1]) * 3))]); }
+  if (kit.light) { both(.15, 1.62, .03, pick(0)); return; }
+  const k = Math.max(1, Math.round(L / (near ? 2.7 : 3.4)));
+  if (!near) { // the far fences: whole-length boards, and each post as the two faces that show
+    for (let i = 0; i < 5; i++) { const y = .1 + i * .292 + .02 * hash(i, L); both(y, y + .24, .03, pick(i)); }
+    kit.quad(P(0, .13, 1.6), P(L, .13, 1.6), P(L, -.13, 1.6), P(0, -.13, 1.6), CAP);
+    for (let i = 0; i <= k; i++) { const s = Math.min(L - .08, Math.max(.08, L * i / k)); for (const f of [1, -1]) { const q = [P(s - .075, f * .075, 0), P(s + .075, f * .075, 0), P(s + .075, f * .075, 1.59), P(s - .075, f * .075, 1.59)]; kit.quad(...(f > 0 ? q : q.reverse()), POST); } }
+    return;
+  }
+  // boards two bays long, broad and close, none quite level with the next
+  const J = Math.max(1, Math.round(k / 2));
+  for (let j = 0; j < J; j++) for (let i = 0; i < 5; i++) {
+    const s = L * j / J, e = L * (j + 1) / J, y = .09 + i * .296, w = .215 + .035 * hash(i, j + L), t = .022 * (hash(j, i + a[0]) - .5) * 2, u = .022 * (hash(j + 9, i + a[1]) - .5) * 2, o = .03 + .008 * ((i + j) % 2), m = pick(i, j);
+    kit.quad(P(s, o, y + t), P(e, o, y + u), P(e, o, y + w + u), P(s, o, y + w + t), m); kit.quad(P(e, -o, y + u), P(s, -o, y + t), P(s, -o, y + w + t), P(e, -o, y + w + u), m);
+  }
   both(1.57, 1.615, .15, CAP); kit.quad(P(0, .15, 1.615), P(L, .15, 1.615), P(L, -.15, 1.615), P(0, -.15, 1.615), CAP); kit.quad(P(0, -.15, 1.57), P(L, -.15, 1.57), P(L, .15, 1.57), P(0, .15, 1.57), CAP);
-  const k = Math.max(1, Math.round(L / 2.7));
   for (let i = 0; i <= k; i++) { const s = L * i / k, c = P(s, i === 0 || i === k ? 0 : -.09, 0), h = i === 0 || i === k ? 1.95 : 1.56, r = .075; for (const [x, y, e, f] of [[-r, -r, r, -r], [r, -r, r, r], [r, r, -r, r], [-r, r, -r, -r]]) kit.quad([c[0] + x, c[1] + y, 0], [c[0] + e, c[1] + f, 0], [c[0] + e, c[1] + f, h], [c[0] + x, c[1] + y, h], POST); kit.flat(box4(c[0] - r, c[1] - r, c[0] + r, c[1] + r), h, CAP); }
 }
 /** A hung gate: five boards on a braced frame between two taller posts. */
@@ -49,12 +59,15 @@ function fenceGate(kit, a, b, near) {
 
 function scaleHouse(kit, [u0, v0, u1, v1], name) {
   const ring = box4(u0, v0, u1, v1);
-  for (let i = 0; i < 4; i++) { const W = kit.wall([ring[i], ring[(i + 1) % 4]]), L = W.length, n = Math.max(1, Math.round(L / 3.2)); W.skin({ y0: 0, y1: 3.1 }, BOARD); for (let k = 0; k < n; k++) { const s = L * (k + .5) / n; if (k === (i ? -1 : Math.floor(n / 2))) W.rect(s - .5, s + .5, .1, 2.2, .03, SASH); else { W.rect(s - .5, s + .5, 1, 2.35, .03, M.glass); kit.fine(() => { W.box(s - .62, s - .5, .9, 2.47, 0, .05, WHITE); W.box(s + .5, s + .62, .9, 2.47, 0, .05, WHITE); W.box(s - .62, s + .62, 2.35, 2.47, 0, .05, WHITE); W.box(s - .66, s + .66, .88, .98, 0, .08, WHITE); }); } } if (name && !i) W.sign({ text: name, s: L / 2, y: 2.78, w: Math.min(L * .8, 7), h: .36, z: .05, bg: '#b8b09c', color: '#3b3229' }); }
+  for (let i = 0; i < 4; i++) { const W = kit.wall([ring[i], ring[(i + 1) % 4]]), L = W.length, n = Math.max(1, Math.round(L / 3.2)); skin(kit, W, { y0: 0, y1: 3.1 }, BOARD, Array.from({ length: n }, (_, k) => (k === (i ? -1 : Math.floor(n / 2)) ? { s: L * (k + .5) / n, w: 1, y: .1, h: 2.1, reveal: .1, sash: { type: 'door', frame: SASH, lights: [1] } } : { s: L * (k + .5) / n, w: 1, y: 1, h: 1.35, reveal: .1, sash: { frame: WHITE } }))); for (let k = 0; k < n; k++) { const s = L * (k + .5) / n; if (k !== (i ? -1 : Math.floor(n / 2))) { kit.fine(() => { W.box(s - .62, s - .5, .9, 2.47, 0, .05, WHITE); W.box(s + .5, s + .62, .9, 2.47, 0, .05, WHITE); W.box(s - .62, s + .62, 2.35, 2.47, 0, .05, WHITE); W.box(s - .66, s + .66, .88, .98, 0, .08, WHITE); }); } } if (name && !i) W.sign({ text: name, s: L / 2, y: 2.78, w: Math.min(L * .8, 7), h: .36, z: .05, bg: '#b8b09c', color: '#3b3229' }); }
   const r = offsetRing(ring, .5); if (u1 - u0 > v1 - v0) kit.gable(...r, 3, 4.6, SHINGLE, { ends: BOARD }); else kit.gable(r[1], r[2], r[3], r[0], 3, 4.6, SHINGLE, { ends: BOARD });
 }
 
 function openPens(kit) {
+  const yard = [[-223.3, 11, -52, 66], [-111.5, -127, -14.8, -6.5]], within = (r) => yard.some((y) => r[0] >= y[0] && r[1] >= y[1] && r[2] <= y[2] && r[3] <= y[3]);
+  for (const y of yard) kit.flat(box4(...y), .02, MUD);
   for (const b of OPEN) {
+    if (!within(b.r)) kit.flat(box4(...b.r), .02, MUD);
     const [u0, v0, u1, v1] = b.r, near = !!b.near, full = (l, lo, hi) => l.map((x) => (Array.isArray(x) ? x : [x, lo, hi])), U = full(b.u, v0, v1), V = full(b.v, u0, u1);
     const clear = (p) => b.scale && p[0] > b.scale[0] - .1 && p[0] < b.scale[2] + .1 && p[1] > b.scale[1] - .1 && p[1] < b.scale[3] + .1;
     const run = (p, q, g) => { const m = mix(p, q, .5); if (!clear(m)) (g && (!b.gates || b.gates.includes(g)) ? fenceGate : fence)(kit, p, q, near); };
@@ -105,16 +118,17 @@ function shipping(kit) {
 function drives(kit) {
   const Y = 4.4;
   for (const d of DRIVES) for (let i = 0; i < d.p.length - 1; i++) {
+    const bend = (k) => { if (k < 1 || k > d.p.length - 2) return 0; const [p, q, r] = [d.p[k - 1], d.p[k], d.p[k + 1]], t = Math.atan2(r[1] - q[1], r[0] - q[0]) - Math.atan2(q[1] - p[1], q[0] - p[0]); return Math.tan(Math.atan2(Math.sin(t), Math.cos(t)) / 2); }, m0 = bend(i), m1 = bend(i + 1);
     const a = d.p[i], b = d.p[i + 1], L = dist(a, b), deg = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI, h = d.w / 2, ramp = d.end;
     kit.at(a[0], a[1], deg, () => {
-      const y = (x) => (ramp ? Y * (1 - x / L) + .1 : Y), S = (x, o, z) => [x, o, y(x) + z];
+      const y = (x) => (ramp ? .1 + (Y - .1) * (1 - x / L) : Y), S = (x, o, z) => [x === 0 ? o * m0 : x === L ? L - o * m1 : x, o, y(x) + z];
       kit.quad(S(0, -h, 0), S(L, -h, 0), S(L, h, 0), S(0, h, 0), DECK); kit.quad(S(0, h, -.35), S(L, h, -.35), S(L, -h, -.35), S(0, -h, -.35), POST);
-      for (const e of [-1, 1]) { const f = (q) => { const r = e < 0 ? q : q.slice().reverse(); kit.quad(...r, PLANK[e < 0 ? 0 : 1]); kit.quad(...r.slice().reverse(), PLANK[2]); }; f([S(0, e * h, -.35), S(L, e * h, -.35), S(L, e * h, .62), S(0, e * h, .62)]); if (!kit.light) f([S(0, e * h, .78), S(L, e * h, .78), S(L, e * h, 1.5), S(0, e * h, 1.5)]); }
+      for (const e of [-1, 1]) { const f = (z0, z1, c, o = e * h) => { const q = [S(0, o, z0), S(L, o, z0), S(L, o, z1), S(0, o, z1)], r = e < 0 ? q : q.reverse(); kit.quad(...r, PLANK[c]); kit.quad(...r.slice().reverse(), PLANK[(c + 2) % 5]); }; if (kit.light) f(-.35, 1.5, 0); else { f(-.38, -.02, 4, e * (h + .03)); for (let g = 0; g < 4; g++) f(.03 + g * .37, .33 + g * .37, Math.floor(hash(g + e, a[0] + a[1]) * 5)); } }
       if (d.roof) { const o = h + .45, r = 2.75, q = 3.55; kit.quad(S(0, -o, r), S(L, -o, r), S(L, 0, q), S(0, 0, q), TAR); kit.quad(S(L, o, r), S(0, o, r), S(0, 0, q), S(L, 0, q), TAR); kit.quad(S(0, 0, q - .04), S(L, 0, q - .04), S(L, -o, r - .04), S(0, -o, r - .04), DECK); kit.quad(S(L, 0, q - .04), S(0, 0, q - .04), S(0, o, r - .04), S(L, o, r - .04), DECK); kit.tri(S(0, h, r), S(0, -h, r), S(0, 0, q), BOARD); kit.tri(S(L, -h, r), S(L, h, r), S(L, 0, q), BOARD); }
       const step = kit.light ? 24 : d.near ? 5.2 : 10.4, n = Math.max(1, Math.round(L / step));
       for (let k = 0; k <= n; k++) {
         const x = L * k / n, t = y(x), r = .13;
-        for (const e of [-1, 1]) { const c = e * (h - .1), f = (w, y0, y1) => { kit.quad([x - w, c - w, y0], [x + w, c - w, y0], [x + w, c - w, y1], [x - w, c - w, y1], POST); kit.quad([x + w, c - w, y0], [x + w, c + w, y0], [x + w, c + w, y1], [x + w, c - w, y1], POST); kit.quad([x + w, c + w, y0], [x - w, c + w, y0], [x - w, c + w, y1], [x + w, c + w, y1], POST); kit.quad([x - w, c + w, y0], [x - w, c - w, y0], [x - w, c - w, y1], [x - w, c + w, y1], POST); }; f(r, 0, t - .35); if (d.roof && !kit.light) f(.06, t + 1.4, t + 2.9); if (d.near) kit.fine(() => { for (const g of [-1, 1]) if (x + g * 1.4 > 0 && x + g * 1.4 < L) kit.bar([x, c, t - 1.7], [x + g * 1.35, c, t - .36], .07, POST); }); }
+        for (const e of [-1, 1]) { const c = e * (h - .1), f = (w, y0, y1) => { kit.quad([x - w, c - w, y0], [x + w, c - w, y0], [x + w, c - w, y1], [x - w, c - w, y1], POST); kit.quad([x + w, c - w, y0], [x + w, c + w, y0], [x + w, c + w, y1], [x + w, c - w, y1], POST); kit.quad([x + w, c + w, y0], [x - w, c + w, y0], [x - w, c + w, y1], [x + w, c + w, y1], POST); kit.quad([x - w, c + w, y0], [x - w, c - w, y0], [x - w, c - w, y1], [x - w, c + w, y1], POST); }; f(r, 0, t - .35); if (!kit.light) f(.07, t - .35, t + (d.roof ? 2.9 : 1.56)); if (d.near) kit.fine(() => { for (const g of [-1, 1]) if (x + g * 1.4 > 0 && x + g * 1.4 < L) kit.bar([x, c, t - 1.7], [x + g * 1.35, c, t - .36], .07, POST); }); }
         if (d.near && !kit.light) { kit.box(x, 0, .26, d.w + .3, t - .62, t - .35, POST, { bottom: POST }); kit.bar([x, -h + .1, .5], [x, h - .1, t - .7], .05, POST); }
       }
     });

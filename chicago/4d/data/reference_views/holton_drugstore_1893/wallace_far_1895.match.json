@@ -2,7 +2,7 @@
   "structure_id": "holton_drugstore_1893",
   "view": "wallace_far_1895",
   "model": "renderers/web/js/city-1893/holton-drugstore.js",
-  "model_sha256": "13d401d64031df4eb6886764377e0b807580b2cf0410c42788096210b148a280",
+  "model_sha256": "7e9c15eab4e3f098b237f1eff1e1b131f90d2ce3fa1bd8455ae8b8372b7d51a5",
   "camera_sha256": "dd0cd26959b420d68f79536d193b528e6976d9817186cc50d415cc8406abffb7",
   "photo_sha256": "165b7a24784e1e1b36a92c4285460fc9d1acdfef5dd7513f42ce2addaa45d0cc",
   "side_by_side": "docs/RESEARCH/photo-match/holton_drugstore_1893/wallace_far_1895-side-by-side.jpg",
@@ -13,12 +13,16 @@
       "status": "not shown"
     },
     {
+      "what": "Mansard band: even mid-grey with a thin dark edge",
+      "status": "fixed"
+    },
+    {
       "what": "The picture is a small part of a print enlarged five times, so nothing finer than about 4 cm can be judged",
       "status": "within tolerance"
     },
     {
-      "what": "Second-storey windows stood about 0.3 m too far west; moved 0.2 m. About 0.1 m remains, within what the two camera fits disagree by",
-      "status": "fixed"
+      "what": "Second-storey windows stand about 0.1 m from the photograph, less than the two camera fits disagree by",
+      "status": "within tolerance"
     },
     {
       "what": "WEISZ BAZAAR: WEISZ and the last two letters are read; the letters behind the pole are ours. The lettering is on a board above the awning, where the photograph may have it on the cloth",

@@ -23,9 +23,30 @@ const RED = mat('#8a5540', F.brick);
 
 const rect = (u0, v0, u1, v1) => [[u0, v0], [u1, v0], [u1, v1], [u0, v1]];
 
+/** A bell capital in two rings of small curling leaves under a square abacus. */
+function leafCap(kit, e, n, y0, y1, r, m, { turn = 0, ab = r * 3.2 } = {}) {
+  if (kit.light) return kit.lathe(e, n, [[r, y0], [r * 1.8, y1]], m, 5);
+  const h = y1 - y0, top = y1 - h * .18;
+  kit.lathe(e, n, [[r, y0], [r * 1.18, y0 + h * .05], [r * 1.02, y0 + h * .1], [r * 1.05, y0 + h * .45], [r * 1.5, top]], m, kit.light ? 6 : 10);
+  kit.at(e, n, turn, () => kit.box(0, 0, ab, ab, top, y1, m, { bottom: m }));
+  kit.fine(() => { for (const [a, b, off, k] of [[.1, .5, 0, 8], [.42, .95, 22.5, 8]]) for (let i = 0; i < k; i++) kit.at(e, n, turn + off + i * 360 / k, () => {
+    const y = (q) => y0 + h * (a + (b - a) * q) * .82 + h * .05, w = r * .36, P = [[r * 1.06, y(0), w * .8], [r * 1.22, y(.45), w], [r * 1.5, y(.88), w * .75], [r * 1.78, y(.93), w * .1]];
+    for (let j = 0; j < 3; j++) { const [x0, h0, w0] = P[j], [x1, h1, w1] = P[j + 1]; kit.quad([x0, -w0, h0], [x0, w0, h0], [x1, w1, h1], [x1, -w1, h1], m); }
+  }); });
+}
+
+/** A moulded band swept over an arch: `prof` lists [distance outside the opening, projection]; `lim` is the line where it meets its neighbour. */
+function archBand(W, s, half, spring, rise, prof, m, { foot = spring, lim = null, n = 14 } = {}) {
+  const at = (i, d) => { let x, y; if (i < 0) { x = half + d; y = foot; } else if (i > n) { x = -half - d; y = foot; } else { const a = Math.PI * i / n; x = (half + d) * Math.cos(a); y = spring + (rise + d) * Math.sin(a); } x += s; if (lim !== null) x = lim > s ? Math.min(x, lim) : Math.max(x, lim); return [x, y]; };
+  for (let i = foot < spring - .01 ? -1 : 0; i < (foot < spring - .01 ? n + 1 : n); i++) for (let k = 0; k < prof.length - 1; k++) {
+    const [d0, z0] = prof[k], [d1, z1] = prof[k + 1], a = at(i, d0), b = at(i, d1), c = at(i + 1, d1), e = at(i + 1, d0);
+    if (Math.abs(a[0] - e[0]) + Math.abs(a[1] - e[1]) + Math.abs(b[0] - c[0]) + Math.abs(b[1] - c[1]) > 1e-4) W.poly([[...a, z0], [...b, z1], [...c, z1], [...e, z0]], m);
+  }
+}
+
 /** A rope-twisted colonnette with its base and leaf capital. */
 function twisted(kit, e, n, y0, y1, r, m) {
-  const a = y0 + .14, b = y1 - .22;
+  const a = y0 + .14, b = y1 - .24;
   if (!kit.light) kit.lathe(e, n, [[r * 1.5, y0], [r * 1.5, y0 + .06], [r * 1.15, y0 + .1], [r, y0 + .14]], m, 8);
   if (kit.light) { kit.lathe(e, n, [[r * 1.3, y0], [r, a], [r, b], [r * 1.8, y1]], m, 5); return; }
   else {
@@ -33,7 +54,7 @@ function twisted(kit, e, n, y0, y1, r, m) {
     const at = (i, k) => { const t = 2 * Math.PI * i / segs, y = a + (b - a) * k / rows, q = r * (1 + .17 * Math.cos(2 * t - y * 34)); return [e + q * Math.cos(t), n + q * Math.sin(t), y]; };
     for (let k = 0; k < rows; k++) for (let i = 0; i < segs; i++) kit.quad(at(i, k), at(i + 1, k), at(i + 1, k + 1), at(i, k + 1), m);
   }
-  kit.lathe(e, n, [[r * .95, b], [r * 1.15, b + .03], [r * 1.05, b + .05], [r * 1.35, b + .13], [r * 1.85, y1 - .03], [r * 1.85, y1]], m, 8);
+  leafCap(kit, e, n, b, y1, r, m);
 }
 
 /** The porches' tapering eight-sided post on its panelled pedestal. */
@@ -67,18 +88,22 @@ function blind(W, s, w, y0, y1, z, m) { W.rect(s - w / 2, s + w / 2, y0, y1, z, 
 
 /** The ground floor's three lights under one hood. */
 function triple(kit, W, s) {
-  const ops = [-.67, 0, .67].map((d) => ({ s: s + d, w: d ? .54 : .51, y: 1.47, h: 2.85, head: 'seg', rise: .15, reveal: .1, jamb: LIGHT, sash: { frame: SASH }, hood: { m: LIGHT, w: .075, out: .06, over: 0 } }));
+  const ops = [-.67, 0, .67].map((d) => ({ s: s + d, w: d ? .54 : .51, y: 1.47, h: 2.85, head: 'seg', rise: .15, reveal: .1, jamb: LIGHT, sash: { frame: SASH } }));
   return { ops, dress() {
     for (const o of ops) { blind(W, o.s, o.w - .1, 2.94, 4.17, -.115, SHADE); W.face([[o.s - o.w / 2 + .05, 4.17], [o.s + o.w / 2 - .05, 4.17], [o.s + .12, 4.28], [o.s - .12, 4.28]], -.115, SHADE); }
     W.box(s - .945, s - .93, 1.47, 4.3, 0, .05, LIGHT); W.box(s + .93, s + .945, 1.47, 4.3, 0, .05, LIGHT);
-    for (const d of [-.335, .335]) { const [e, n] = W.point(s + d, 0, .05); twisted(kit, e, n, 1.47, 3.96, .068, STONE); W.box(s + d - .09, s + d + .09, 3.96, 4.14, 0, .12, LIGHT); }
-    for (const d of [-1.1, 1.1]) {
-      W.box(s + d - .15, s + d + .15, 1.4, 4.56, 0, .15, LIGHT);
-      W.box(s + d - .175, s + d + .175, 1.4, 1.62, 0, .18, LIGHT);
-      if (!kit.light) W.moulding(s + d - .17, s + d + .17, [[3.78, .15], [3.82, .19], [3.86, .165], [4.0, .2], [4.06, .24], [4.1, .24], [4.1, .15]], LIGHT);
-      kit.fine(() => { W.box(s + d - .09, s + d - .06, 1.72, 3.7, .15, .165, LIGHT); W.box(s + d + .06, s + d + .09, 1.72, 3.7, .15, .165, LIGHT); });
+    for (const d of [-.335, .335]) { const [e, n] = W.point(s + d, 0, .05); twisted(kit, e, n, 1.47, 4.0, .068, STONE); W.box(s + d - .08, s + d + .08, 4.0, 4.18, 0, .1, LIGHT); }
+    for (const d of [-1.1, 1.1]) {                                     // a round shaft between two thin rolls, and its leaf capital
+      const [e, n] = W.point(s + d, 0, .07);
+      W.box(s + d - .16, s + d + .16, 1.4, 1.56, 0, .2, LIGHT); W.box(s + d - .15, s + d + .15, 1.56, 4.56, 0, .035, LIGHT);
+      if (kit.light) kit.lathe(e, n, [[.095, 1.56], [.092, 3.68]], LIGHT, 5); else kit.lathe(e, n, [[.13, 1.56], [.13, 1.6], [.105, 1.65], [.095, 1.68], [.092, 3.68]], LIGHT, kit.light ? 6 : 14, .4);
+      if (!kit.light) for (const q of [-.125, .125]) { const [a, b] = W.point(s + d + q, 0, .035); kit.lathe(a, b, [[.022, 1.56], [.022, 3.72]], LIGHT, 6); }
+      leafCap(kit, e, n, 3.68, 4.0, .1, LIGHT, { ab: .3 });
+      W.box(s + d - .13, s + d + .13, 4.0, 4.56, 0, .13, LIGHT);
     }
-    W.box(s - .95, s + .95, 4.42, 4.56, 0, .11, LIGHT);
+    // the scalloped hood: a pale band, a deep shadow and a lip over each light
+    if (!kit.light) for (const d of [-.67, 0, .67]) { const c = s + d, h = .335, y = (x) => 4.2 + .17 * (1 - (x / h) ** 2), N = 8, strip = (a, za, b, zb, m) => { for (let i = 0; i < N; i++) { const x0 = -h + 2 * h * i / N, x1 = x0 + 2 * h / N; W.poly([[c + x0, y(x0) + a, za], [c + x1, y(x1) + a, za], [c + x1, y(x1) + b, zb], [c + x0, y(x0) + b, zb]], m); } }; strip(-.03, .05, .05, .07, LIGHT); strip(.05, .07, .05, 0, LIGHT); strip(.05, .012, .115, .012, DEEPDRAB); strip(.115, .0, .105, .15, DRAB); strip(.105, .15, .145, .16, LIGHT); strip(.145, .16, .15, .1, LIGHT); for (let i = 0; i < N; i++) { const x0 = -h + 2 * h * i / N, x1 = x0 + 2 * h / N; W.poly([[c + x0, y(x0) + .15, .1], [c + x1, y(x1) + .15, .1], [c + x1, 4.56, .1], [c + x0, 4.56, .1]], LIGHT); } }
+    else W.box(s - .95, s + .95, 4.42, 4.56, 0, .11, LIGHT);
     // sill board on its brackets
     W.box(s - 1.3, s + 1.3, 1.29, 1.4, 0, .36, LIGHT); W.box(s - 1.24, s + 1.24, 1.2, 1.29, 0, .28, DRAB);
     for (const d of [-1.05, 1.05]) bracket(W, s + d, 1.2, .34, .24, .2, LIGHT);
@@ -97,21 +122,28 @@ function pair(kit, W, s, y, { w = .83, h = 2.65, gap = .2, shade = SHADE_UP, dra
   const d = (w + gap) / 2, spring = y + h - w / 2;
   const ops = [-d, d].map((q) => ({ s: s + q, w, y, h, head: 'round', reveal: .1, jamb: LIGHT, sash: { frame: SASH } }));
   return { ops, dress() {
-    for (const o of ops) { blind(W, o.s, o.w - .1, y + h * drawn, spring, -.115, shade); W.face(headOf(o.s, w - .1, spring), -.115, shade); if (kit.light) { W.hood(o, { m: STONE, w: .21, out: .18 }); continue; } W.hood(o, { m: STONE, w: .07, out: .06 }); W.hood({ ...o, w: w + .14, h: h + .07 }, { m: STONE, w: .07, out: .12 }); W.hood({ ...o, w: w + .28, h: h + .14 }, { m: STONE, w: .075, out: .21 }); }
+    for (const o of ops) { blind(W, o.s, o.w - .1, y + h * drawn, spring, -.115, shade); W.face(headOf(o.s, w - .1, spring), -.115, shade); if (kit.light) { W.hood(o, { m: STONE, w: .21, out: .18 }); continue; } archBand(W, o.s, w / 2, spring, w / 2, [[0, 0], [0, .05], [.025, .075], [.05, .04], [.2, .075], [.205, .17], [.225, .2], [.255, .205], [.28, .18], [.285, 0]], STONE, { lim: s }); }
     const [e, n] = W.point(s, 0, .03); twisted(kit, e, n, y, spring - .02, .07, STONE);
     W.box(s - .11, s + .11, spring - .02, spring + .1, 0, .12, STONE);
-    for (const q of [-1, 1]) { const c = s + q * (d + w / 2 + .19); W.box(c - .17, c + .17, spring - .09, spring, 0, .24, STONE); W.moulding(c - .12, c + .12, [[spring - .42, .02], [spring - .36, .1], [spring - .28, .08], [spring - .2, .16], [spring - .09, .2], [spring - .09, 0]], STONE); }
+    for (const q of [-1, 1]) {                                         // a small carved corbel under each end of the hood
+      const c = s + q * (d + w / 2 + .17); W.box(c - .165, c + .165, spring - .07, spring, 0, .22, STONE);
+      if (kit.light) { W.box(c - .09, c + .09, spring - .3, spring - .07, 0, .12, STONE); continue; }
+      const [e, n] = W.point(c, 0, .07); leafCap(kit, e, n, spring - .3, spring - .07, .07, STONE, { ab: .2 });
+      kit.lathe(e, n, [[0, spring - .42], [.03, spring - .4], [.035, spring - .37], [.022, spring - .345], [.05, spring - .325], [.07, spring - .3]], STONE, 8);
+    }
     W.box(s - d - w / 2 - .16, s + d + w / 2 + .16, y - .13, y - .02, 0, .2, STONE); W.box(s - d - w / 2 - .12, s + d + w / 2 + .12, y - .22, y - .13, 0, .13, STONE);
   } };
 }
 const headOf = (s, w, spring) => [[s - w / 2, spring], ...Array.from({ length: 9 }, (_, i) => { const a = Math.PI * i / 8; return [s + w / 2 * Math.cos(a), spring + w / 2 * Math.sin(a)]; })];
 
 /** The flanks' narrower pairs, each over a sill on a small corbel. */
-function narrow(W, s, y, h) {
+function narrow(kit, W, s, y, h, hooded = false) {
   const ops = [-.33, .33].map((q) => ({ s: s + q, w: .5, y, h, head: 'round', reveal: .2, jamb: LIGHT, sash: { frame: SASH } }));
   return { ops, dress() {
-    for (const o of ops) { blind(W, o.s, .4, y + h * .5, y + h - .25, -.215, SHADE); W.hood(o, { m: STONE, w: .14, out: .09 }); }
-    W.box(s - .78, s + .78, y - .16, y, 0, .14, STONE); W.moulding(s - .3, s + .3, [[y - .42, .02], [y - .3, .08], [y - .16, .11], [y - .16, 0]], STONE);
+    for (const o of ops) { blind(W, o.s, .4, y + h * .5, y + h - .25, -.215, SHADE); W.hood(o, { m: LIGHT, w: .07, out: .05 }); }
+    if (hooded) archBand(W, s, .66, y + h - .2, .42, kit.light ? [[0, .2], [.17, .2]] : [[0, 0], [0, .06], [.04, .1], [.1, .09], [.105, .2], [.17, .22], [.18, 0]], DRAB, { n: kit.light ? 5 : 14, foot: y + h - .45 });
+    W.box(s - .78, s + .78, y - .13, y, 0, .16, STONE);
+    if (kit.light) W.box(s - .2, s + .2, y - .36, y - .13, 0, .18, DRAB); else { const [e, n] = W.point(s, 0, 0); kit.lathe(e, n, [[.02, y - .42], [.1, y - .39], [.18, y - .31], [.235, y - .21], [.25, y - .13]], DRAB, kit.light ? 6 : 16, .6); }
   } };
 }
 
@@ -142,7 +174,7 @@ function house(kit) {
 
   // flanks: two bays of narrow pairs
   const sides = (W, places, low = places) => {
-    const up = places.map((s) => narrow(W, s, 6.0, 2.45)), down = low.map((s) => narrow(W, s, 1.6, 2.6));
+    const up = places.map((s) => narrow(kit, W, s, 6.0, 2.45, true)), down = low.map((s) => narrow(kit, W, s, 1.6, 2.6));
     W.skin({ y0: YARD - .3, y1: WATER }, BASE, places.map(cellar));
     return { up, down };
   };
@@ -180,7 +212,7 @@ function house(kit) {
   }
   all.moulding(0, all.length, [[10.72, 0], [10.72, .95], [10.8, .97], [10.84, .97], [10.87, 1.01], [10.96, 1.01], [10.99, 1.05], [11.06, 1.05], [11.1, 1.1], [EAVE, 1.1]], DRAB, { caps: false });
   kit.fine(() => { for (const [y, z] of [[10.855, 1.012], [10.975, 1.052]]) all.moulding(0, all.length, [[y, z], [y + .015, z]], LIGHT, { caps: false }); });
-  kit.slope(offsetRing(ring, 1.1), EAVE, 12.42, 5.6, ROOF, { top: ROOF });
+  kit.slope(offsetRing(ring, 1.1), EAVE, 11.85, 5.6, ROOF, { top: ROOF });
 
   // chimneys on the side walls, as the Harper's drawing has them
   for (const v of [C - HW + .5, C + HW - .5]) {
@@ -195,7 +227,7 @@ function house(kit) {
 
 function belvedere(kit, u, v) {
   const sq = (h) => rect(u - h, v - h, u + h, v + h);
-  kit.slope(sq(2.15), 12.1, 12.95, .1, TIN); kit.prism(sq(2.1), 12.95, 13.02, TIN); kit.slope(sq(2.03), 13.02, 13.36, .18, TIN, { top: TIN });
+  kit.slope(sq(2.2), 11.8, 12.95, .15, TIN); kit.prism(sq(2.1), 12.95, 13.02, TIN); kit.slope(sq(2.03), 13.02, 13.36, .18, TIN, { top: TIN });
   const body = sq(1.7);
   for (let i = 0; i < 4; i++) {
     const W = kit.wall([body[i], body[(i + 1) % 4]]), m = 1.7;
@@ -327,7 +359,7 @@ function rear(kit) {
 function fence(kit, a, b, { curb = true, posts = true } = {}) {
   const W = kit.wall([a, b]), L = W.length, y = .2;
   if (curb) { W.box(0, L, YARD - .1, y, -.17, .17, STONE, { back: true }); }
-  const step = kit.light ? .8 : .143, n = Math.max(1, Math.round(L / step)), r = .008, foot = curb ? y : .05;
+  const step = kit.light ? 1.1 : .143, n = Math.max(1, Math.round(L / step)), r = .008, foot = curb ? y : .05;
   for (const [h, t] of [[1.055, .012], [.93, .008], [.33, .012]]) W.box(0, L, h - t, h + t, -t, t, IRON, { back: true });
   for (let i = 0; i < n; i++) {
     const s = (i + .5) * L / n;
@@ -338,21 +370,22 @@ function fence(kit, a, b, { curb = true, posts = true } = {}) {
     const ring = (cy, q0, q1, from, to, k) => { for (let j = 0; j < k; j++) { const t0 = from + (to - from) * j / k, t1 = from + (to - from) * (j + 1) / k, c = s + L / n / 2; W.poly([[c + q0 * Math.cos(t0), cy + q0 * Math.sin(t0), 0], [c + q1 * Math.cos(t0), cy + q1 * Math.sin(t0), 0], [c + q1 * Math.cos(t1), cy + q1 * Math.sin(t1), 0], [c + q0 * Math.cos(t1), cy + q0 * Math.sin(t1), 0]], IRON); } };
     if (i < n - 1) { ring(.992, .035, .045, 0, 2 * Math.PI, 8); ring(.34, .045, .055, 0, Math.PI, 5); }
   }
-  if (posts) for (const s of [0, L]) { const [e, q] = W.point(s, 0, 0); kit.box(e, q, .07, .07, 0, 1.32, IRON); }
+  if (posts) for (const s of posts === true ? [0, L] : posts.map((k) => k * L)) { const [e, q] = W.point(s, 0, 0); kit.box(e, q, .07, .07, 0, 1.32, IRON); }
 }
 
-/** A cast-iron gate post with its urn. */
+/** A slender openwork gate post of cast iron, with its urn. */
 function gatePost(kit, e, n) {
-  kit.box(e, n, .24, .24, 0, .14, IRON); kit.box(e, n, .17, .17, .14, .5, IRON); kit.box(e, n, .22, .22, .5, .56, IRON);
-  if (kit.light) kit.lathe(e, n, [[.1, .56], [.12, .74], [.07, .9], [.08, 1.26], [.12, 1.33], [.045, 1.42], [.15, 1.57], [.04, 1.66], [.01, 1.86]], IRON, 6);
-  else kit.lathe(e, n, [[.1, .56], [.125, .63], [.125, .74], [.075, .88], [.065, .98], [.095, 1.03], [.07, 1.08], [.075, 1.26], [.12, 1.31], [.12, 1.35], [.045, 1.4], [.065, 1.46], [.13, 1.53], [.15, 1.57], [.055, 1.61], [.04, 1.69], [.065, 1.74], [.01, 1.86]], IRON, 12);
-  kit.fine(() => { for (const d of [0, 90, 180, 270]) kit.at(e, n, d, () => { kit.box(.088, 0, .012, .09, .2, .44, IRON); kit.bar([.1, 0, .6], [.14, 0, .8], .014, IRON, 5); kit.bar([.14, 0, .8], [.07, 0, 1.0], .014, IRON, 5); }); });
-  kit.bar([e - .05, n, .95], [e - .65, n, .05], .016, IRON);
+  kit.box(e, n, .2, .2, 0, .07, IRON); kit.box(e, n, .15, .15, .07, .3, IRON); kit.box(e, n, .18, .18, .3, .34, IRON);
+  const H = [[.06, .34], [.09, .46], [.085, .64], [.055, .8], [.042, .92], [.055, 1.06]];
+  if (kit.light) kit.lathe(e, n, H, IRON, 5);
+  else { for (const d of [45, 135, 225, 315]) kit.at(e, n, d, () => { for (let i = 0; i < 5; i++) kit.bar([H[i][0] * 1.3, 0, H[i][1]], [H[i + 1][0] * 1.3, 0, H[i + 1][1]], .011, IRON, 5); }); kit.bar([e, n, .34], [e, n, 1.06], .012, IRON, 6); for (const [r, y] of [[.05, .78], [.045, .92]]) kit.lathe(e, n, [[r, y - .012], [r + .01, y], [r, y + .012]], IRON, 8); }
+  kit.lathe(e, n, [[.06, 1.05], [.085, 1.08], [.085, 1.11], [.035, 1.15], [.03, 1.24], [.045, 1.28], [.07, 1.33], [.092, 1.42], [.08, 1.45], [.035, 1.49], [.028, 1.54], [.045, 1.58], [.03, 1.64], [.006, 1.77]], IRON, kit.light ? 6 : 12);
+  kit.bar([e - .05, n, .95], [e - .65, n, .05], .012, IRON);
 }
 
 function grounds(kit, open) {
   const south = -43.3, g0 = -23.37, g1 = -20.94, back = -43.9;
-  fence(kit, [0, south], [0, g0 - .17]); fence(kit, [0, g1 + .17], [0, 0]); fence(kit, [0, 0], [back, 0]); fence(kit, [-31, south], [0, south], { posts: false });
+  fence(kit, [0, south], [0, g0 - .11], { posts: [0] }); fence(kit, [0, g1 + .11], [0, 0], { posts: [1] }); fence(kit, [0, 0], [back, 0]); fence(kit, [-31, south], [0, south], { posts: false });
   // board fences shut the yard from the alley and the neighbour's stable
   for (const [a, b] of [[[-52.3, south], [-31, south]], [[-52.3, -31.4], [-52.3, -.1]], [[-52.3, 0], [back, 0]]]) {
     const W = kit.wall([a, b]), n = Math.round(W.length / 2.4);
@@ -362,7 +395,7 @@ function grounds(kit, open) {
   for (const v of [g0, g1]) gatePost(kit, 0, v);
   const mid = (g0 + g1) / 2;
   if (open) { fence(kit, [-1.03, g0 + .2], [0, g0 + .2], { curb: false, posts: false }); fence(kit, [-1.03, g1 - .2], [0, g1 - .2], { curb: false, posts: false }); }
-  else { fence(kit, [0, g0 + .18], [0, mid], { curb: false }); fence(kit, [0, mid], [0, g1 - .18], { curb: false }); }
+  else { fence(kit, [0, g0 + .11], [0, g1 - .11], { curb: false, posts: false }); }
   // stone walks: from the gate to the steps, along the front, and away north to Jackson
   const ribbon = (line, w, lift) => {
     const L = offsetPath(line, w / 2), R = offsetPath(line, -w / 2);
@@ -376,9 +409,9 @@ function grounds(kit, open) {
   const lot = [[-.17, south + .1], [-.17, -.17], [back, -.17], [back, south + .1]], low = [[-3, south + .1], [-3, -3], [back, -3], [back, south + .1]];
   for (let i = 0; i < 2; i++) kit.quad([...low[i], Y], [...lot[i], -.04], [...lot[i + 1], -.04], [...low[i + 1], Y], LAWN);
   // the horse block with his name, and two hitching posts, at the curb
-  kit.box(7.45, -21.75, .5, .92, 0, .49, STONE); kit.box(7.45, -22.38, .42, .3, 0, .23, STONE);
-  const face = kit.wall([[7.7, -22.21], [7.7, -21.29]]); face.sign({ text: 'C.H. HARRISON', s: .46, y: .3, w: .78, h: .13, z: .004, color: '#7d7462' });
-  for (const v of [-24.62, -18.31]) { kit.slope(rect(7.47, v - .12, 7.71, v + .12), 0, .95, .02, STONE); kit.slope(rect(7.49, v - .1, 7.69, v + .1), .95, 1.07, .045, STONE); kit.slope(rect(7.535, v - .055, 7.645, v + .055), 1.07, 1.12, .05, STONE, { top: STONE }); }
+  kit.box(7.45, -21.3, .5, .92, 0, .49, STONE); kit.box(7.45, -21.93, .42, .3, 0, .23, STONE);
+  const face = kit.wall([[7.7, -21.76], [7.7, -20.84]]); face.sign({ text: 'C.H. HARRISON', s: .46, y: .3, w: .78, h: .13, z: .004, color: '#7d7462' });
+  for (const v of [-24.62, -17.96]) { kit.slope(rect(7.47, v - .12, 7.71, v + .12), 0, 1.15, .02, STONE); kit.slope(rect(7.49, v - .1, 7.69, v + .1), 1.15, 1.27, .045, STONE); kit.slope(rect(7.535, v - .055, 7.645, v + .055), 1.27, 1.32, .05, STONE, { top: STONE }); }
 }
 function offsetPath(line, d) {
   return line.map((p, i) => { const a = line[Math.max(0, i - 1)], b = line[Math.min(line.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [p[0] - (b[1] - a[1]) / l * d, p[1] + (b[0] - a[0]) / l * d]; });

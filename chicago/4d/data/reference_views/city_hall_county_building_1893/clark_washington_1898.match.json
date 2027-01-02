@@ -2,7 +2,7 @@
   "structure_id": "city_hall_county_building_1893",
   "view": "clark_washington_1898",
   "model": "renderers/web/js/city-1893/city-hall.js",
-  "model_sha256": "7bb7631cc00f4d335659d2db16b980eccdd221761be0953d809bfa627dcfd634",
+  "model_sha256": "52f96c3e3c8f6e8aaf05012e2e9fbe17c04919f72f6fb6125a220699789010f4",
   "camera_sha256": "4836f2cca48cfab75d333cc4f75efea3d8cf05135e390ca5aebf91789cadc28c",
   "photo_sha256": "b3daa6f79c9f84b6672ba6571677ff34085b146f97108ea370e21620226f2be8",
   "side_by_side": "docs/RESEARCH/photo-match/city_hall_county_building_1893/clark_washington_1898-side-by-side.jpg",
@@ -13,15 +13,51 @@
       "status": "not shown"
     },
     {
-      "what": "Carved stone (capitals, the scroll band over the columns, spandrels, attic friezes) is drawn in its masses; single leaves and scrolls do not match one by one",
-      "status": "within tolerance"
+      "what": "The middle piers of the Clark Street bays were flat strips. They now stand full depth on panelled pedestals, with capitals that turn the corner and sills that stop against the shaft. They are round columns standing three quarters clear of a pier, not square ones: at full size this picture shows curved neck rings, a curved base and a highlight down the shaft (1884: 1075-1195, 490-760)",
+      "status": "fixed"
     },
     {
-      "what": "The draped women on the Clark Street piers have the height, stance and place of the photographed ones; faces, folds and what each held are not copied",
-      "status": "within tolerance"
+      "what": "Stone surface: rock-faced basement blocks, tone that changes from block to block, dark friezes and belts, paler polished shafts",
+      "status": "fixed"
     },
     {
-      "what": "The low groups over the second cornice are a scroll, a crouching lion and leaves of the photographed size; the carving itself cannot be read and is a likeness only",
+      "what": "Carving: deep leafy capitals about 1.5 m high, scrolling vine friezes, tall consoles in the basement frieze, carved panels and leafy brackets under the window pediments",
+      "status": "fixed"
+    },
+    {
+      "what": "The carved band, panel and courses now run round the sides of the basement piers",
+      "status": "fixed"
+    },
+    {
+      "what": "The strip between the paired corner piers is narrow and set back, and broken upstairs by a small cornice and panel at mid-height",
+      "status": "fixed"
+    },
+    {
+      "what": "The Washington Street arches stand about 1 m farther back, dark inside, with the coursing carried along the pier sides",
+      "status": "fixed"
+    },
+    {
+      "what": "Attic: a moulded cornice without heavy blocks, a carved-panel parapet between posts, smooth pilasters on the County half",
+      "status": "fixed"
+    },
+    {
+      "what": "The pavilion sides beside the porticoes are coursed",
+      "status": "fixed"
+    },
+    {
+      "what": "Slits of light beside the porch, and belt ends passing through the portico piers",
+      "status": "fixed"
+    },
+    {
+      "what": "The draped women on the Clark Street piers are not modelled. Their pedestals stand bare, because a likeness that did not read as carved figures would be worse than none",
+      "status": "not shown"
+    },
+    {
+      "what": "The animal in the low groups over the second cornice is not modelled; the scroll it lay against, with its carved vine, is",
+      "status": "not shown"
+    },
+    {
+      "what": "Carved stone (capitals, scroll bands, panels, brackets) is cut as leaves and scrolls of the photographed size; single leaves do not match one by one",
       "status": "within tolerance"
     },
     {

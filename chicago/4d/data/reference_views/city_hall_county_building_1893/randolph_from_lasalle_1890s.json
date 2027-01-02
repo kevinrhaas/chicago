@@ -3,7 +3,6 @@
   "module": "city-hall",
   "source_id": "city_hall_randolph_cable_cars_plate",
   "photo": "randolph_from_lasalle_1890s.jpg",
-  "sky": "overcast",
   "image_px": [
     600,
     754
@@ -40,5 +39,10 @@
     "mean_px": 1.7,
     "worst_px": 4.6
   },
-  "solve": "One joint fit of six photographs (these five and a 1908 wrecking view) gave the heights, the depths of the piers and every camera together. The block is 321.2 by 373.4 ft between the lot lines on the 1886 atlas and the 1906 insurance sheet. This camera was then solved alone on 16 points. Mean miss 1.7 px, 0.28% of the width; worst 4.6 px. The picture is small, 600 px wide."
+  "solve": "One joint fit of six photographs (these five and a 1908 wrecking view) gave the heights, the depths of the piers and every camera together. The block is 321.2 by 373.4 ft between the lot lines on the 1886 atlas and the 1906 insurance sheet. This camera was then solved alone on 16 points. Mean miss 1.7 px, 0.28% of the width; worst 4.6 px. The picture is small, 600 px wide. Evening light from the west-north-west, read from the lit sides.",
+  "sun_uvy": [
+    -0.75,
+    0.6,
+    0.42
+  ]
 }

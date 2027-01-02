@@ -443,14 +443,26 @@ export function cityKit({ detail = 'full', name = 'building' } = {}) {
     W.awning = (s0, s1, y, { reach = 1.6, drop = 1.1, valance = 0.25, stripes = ['#d8d2c0', '#6b2b2a'], width = 0.22, sides = false, scallop = true, z = 0.05 } = {}) => {
       const n = light ? 1 : Math.max(1, Math.round((s1 - s0) / width));
       for (let i = 0; i < n; i++) {
-        const a = lerp(s0, s1, i / n), b = lerp(s0, s1, (i + 1) / n), m = mat(stripes[i % stripes.length], F.cloth);
+        const a = lerp(s0, s1, i / n), b = lerp(s0, s1, (i + 1) / n), m = mat(stripes[i % stripes.length], F.signpaint);
         poly([[a, y - drop, z + reach], [b, y - drop, z + reach], [b, y, z], [a, y, z]], m);
         const low = y - drop - valance, mid = (a + b) / 2;
         poly([[a, low, z + reach], [b, low, z + reach], [b, y - drop, z + reach], [a, y - drop, z + reach]], m);
         if (scallop && !light) poly([[a, low, z + reach], [mid, low - width * 0.35, z + reach], [b, low, z + reach]], m);
       }
-      if (sides) for (const s of [s0, s1]) poly([[s, y - drop, z], [s, y - drop, z + reach], [s, y, z]], mat(stripes[0], F.cloth));
+      if (sides) for (const s of [s0, s1]) poly([[s, y - drop, z], [s, y - drop, z + reach], [s, y, z]], mat(stripes[0], F.signpaint));
       kit.fine(() => { for (const s of [s0 + 0.05, s1 - 0.05]) kit.bar(W.point(s, y - drop, z), W.point(s, y - drop, z + reach), 0.014, M.iron); });
+    };
+    /** A painted ornament (kit.figure) laid on the wall, repeated about every `pitch` metres; it follows a turning wall. */
+    W.figure = (s0, s1, y0, y1, z, uv, pitch = s1 - s0) => {
+      if (!uv) return;
+      const n = Math.max(1, Math.round((s1 - s0) / pitch)), p = (s1 - s0) / n;
+      for (let k = 0; k < n; k++) {
+        const a = s0 + k * p, cuts = [a, ...at.filter((v) => v > a + 1e-4 && v < a + p - 1e-4), a + p];
+        for (let i = 0; i < cuts.length - 1; i++) {
+          const q = [cuts[i], cuts[i + 1]], g = segment((q[0] + q[1]) / 2), u = q.map((v) => lerp(uv[0], uv[2], (v - a) / p));
+          kit.figured([W.point(q[0], y0, z, g), W.point(q[1], y0, z, g), W.point(q[1], y1, z, g), W.point(q[0], y1, z, g)], [u[0], uv[1], u[1], uv[3]]);
+        }
+      }
     };
     /** Lettering. Give a ground colour `bg` for a board, or leave it out for cut or painted letters.
      *  `tilt` turns it on the wall, degrees counter-clockwise (letters round an arch). */
@@ -505,6 +517,29 @@ export function cityKit({ detail = 'full', name = 'building' } = {}) {
     cx += pw + 4; row = Math.max(row, ph);
     return uv;
   }
+
+  /**
+   * An ornament painted once and laid on as often as you like: carving too fine to model, iron
+   * lace (what is left clear is cut out), leaded glass, veined marble. `paint(g, w, h)` draws in
+   * metres, y down from the top left; paint a little past the edges. Returns its place in the
+   * atlas, for kit.figured and W.figure. `res` is pixels to the metre.
+   */
+  kit.figure = (w, h, paint, { res = light ? 50 : 150 } = {}) => {
+    if (typeof document === 'undefined') return [0, 0, 1, 1];
+    canvas ??= Object.assign(document.createElement('canvas'), { width: SIZE, height: SIZE });
+    const pw = Math.round(w * res), ph = Math.round(h * res), pad = 4;
+    if (cx + pw + 2 * pad > SIZE) { cx = 0; cy += row + 4; row = 0; }
+    if (cy + ph + 2 * pad > SIZE) { console.warn('city kit: figure atlas is full', name); return null; }
+    const g = canvas.getContext('2d'), x = cx + pad, y = cy + pad;
+    g.save(); g.beginPath(); g.rect(cx, cy, pw + 2 * pad, ph + 2 * pad); g.clip(); g.translate(x, y); g.scale(pw / w, ph / h);
+    paint(g, w, h);
+    g.restore();
+    cx += pw + 2 * pad; row = Math.max(row, ph + 2 * pad);
+    return [x / SIZE, 1 - (y + ph) / SIZE, (x + pw) / SIZE, 1 - y / SIZE];
+  };
+  /** Four points [e, n, y], counter-clockwise from the ornament's lower left, wearing a kit.figure; or any
+   *  convex polygon with its own [u, v] for each point. */
+  kit.figured = (q, uv) => { if (!uv) return; const t = Array.isArray(uv[0]) ? uv : [[uv[0], uv[1]], [uv[2], uv[1]], [uv[2], uv[3]], [uv[0], uv[3]]]; for (let i = 1; i < q.length - 1; i++) for (const k of [0, i, i + 1]) push(signs, q[k], SIGN, t[k]); };
 
   /** Merge what was drawn. Returns [{ mesh, kind }] in the building's own frame. */
   kit.finish = (confidence, tier = 1) => {

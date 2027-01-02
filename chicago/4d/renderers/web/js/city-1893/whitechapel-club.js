@@ -17,16 +17,16 @@
 import { mat, FAMILY } from '../city-kit-1893.js';
 
 const W = 5.45, FRONT = -1.68, BACK = -18.23, WALL = 0.305, FLOOR = 0.3, CEIL = 3.5, ROOF = 8.15, TOP = 8.53;
-const DOOR = { s: 1.02, w: 1.12 }, D = 4.8, NP = -2.33, SP = 3.7, E0 = 1.6, EY = 2.86, XF = -6.04, XR = 9.875, TABLE = 0.76;
+const DOOR = { s: 1.02, w: 1.12 }, D = 4.8, NP = -2.47, SP = 3.7, E0 = 1.6, EY = 2.86, XF = -6.04, XR = 9.875, TABLE = 0.76;
 const P = {
   brick: mat('#8f6b5a', FAMILY.brick), side: mat('#8d7867', FAMILY.brick), stone: mat('#8d8475', FAMILY.carved), soot: mat('#3d3531', FAMILY.brick),
   oak: mat('#5f4128', FAMILY.signpaint), oakDark: mat('#4b3a2b', FAMILY.signpaint), iron: mat('#232325', FAMILY.iron), frame: mat('#3f382f', FAMILY.signpaint),
-  paper: mat('#9c8d68', FAMILY.cloth), fleck: mat('#afa07a', FAMILY.cloth), page: mat('#ab9866', FAMILY.cloth), page2: mat('#9c895a', FAMILY.cloth), rule: mat('#7f6f49', FAMILY.cloth),
+  paper: mat('#b3a684', FAMILY.signpaint), page: mat('#ab9a72', FAMILY.signpaint), page2: mat('#a08f68', FAMILY.signpaint), rule: mat('#7f6f4e', FAMILY.signpaint),
   bronze: mat('#7e6444', FAMILY.cloth), bronze2: mat('#6e573b', FAMILY.cloth), bronzeRule: mat('#9d8157', FAMILY.cloth),
-  trim: mat('#a8946a', FAMILY.carved), groove: mat('#6b5a3b', FAMILY.carved), dark: mat('#1c1815', FAMILY.signpaint), night: mat('#29231d', FAMILY.cloth),
-  floor: mat('#7c6a53', FAMILY.wood), ceil: mat('#b8a984', FAMILY.carved), red: mat('#7a2420', FAMILY.signpaint), black: mat('#201c1a', FAMILY.signpaint), shingle: mat('#4a3424', FAMILY.wood), shingle2: mat('#3c2a1d', FAMILY.wood),
-  cloth: mat('#35291f', FAMILY.signpaint), apron: mat('#a58a5d', FAMILY.signpaint), edge: mat('#c9b184', FAMILY.signpaint), chair: mat('#2e1f16', FAMILY.signpaint), stein: mat('#cfc8b8', FAMILY.carved), card: mat('#d8d0ba', FAMILY.cloth), ink: mat('#6b6354', FAMILY.cloth),
-  brass: mat('#b08a3e', FAMILY.iron), steel: mat('#6f6e6b', FAMILY.iron), bottle: mat('#1d2a20', FAMILY.signpaint), globe: mat('#e2dcc8', FAMILY.signpaint), brickIn: mat('#846253', FAMILY.brick), wood: mat('#6d543d', FAMILY.signpaint),
+  trim: mat('#b5a27a', FAMILY.signpaint), groove: mat('#5c4d34', FAMILY.signpaint), dark: mat('#1c1815', FAMILY.signpaint), night: mat('#29231d', FAMILY.signpaint),
+  floor: mat('#54473a', FAMILY.signpaint), seam: mat('#443a30', FAMILY.signpaint), ceil: mat('#b8a984', FAMILY.signpaint), red: mat('#7a2420', FAMILY.signpaint), black: mat('#201c1a', FAMILY.signpaint), shingle: mat('#4a3424', FAMILY.wood), shingle2: mat('#3c2a1d', FAMILY.wood),
+  cloth: mat('#35291f', FAMILY.signpaint), apron: mat('#8f7a56', FAMILY.signpaint), edge: mat('#bfa97f', FAMILY.signpaint), chair: mat('#3b2d23', FAMILY.signpaint), worn: mat('#54443a', FAMILY.signpaint), strap: mat('#2e1f16', FAMILY.signpaint), stein: mat('#cfc8b8', FAMILY.signpaint), card: mat('#d8d0ba', FAMILY.signpaint), ink: mat('#6b6354', FAMILY.signpaint), leaf: mat('#3b3229', FAMILY.signpaint), leafIn: mat('#4a3f33', FAMILY.signpaint),
+  brass: mat('#96793f', FAMILY.iron), steel: mat('#6f6e6b', FAMILY.iron), bottle: mat('#232e25', FAMILY.signpaint), gleam: mat('#a9b3a0', FAMILY.signpaint), sheet: mat('#c6bca2', FAMILY.signpaint), clay: mat('#d6cebb', FAMILY.signpaint), clay2: mat('#b9ad94', FAMILY.signpaint), hide: mat('#4a3c31', FAMILY.signpaint), breast: mat('#b0a17b', FAMILY.signpaint), board: mat('#5d4833', FAMILY.signpaint), globe: mat('#e2dcc8', FAMILY.signpaint), brickIn: mat('#846253', FAMILY.brick), wood: mat('#6d543d', FAMILY.signpaint),
   blueGlass: mat('#41607a', FAMILY.signpaint), amber: mat('#b9853a', FAMILY.signpaint), raven: mat('#14161c', FAMILY.signpaint), quill: mat('#d9d3bf', FAMILY.signpaint), ruby: mat('#7f2b2a', FAMILY.signpaint), lead: mat('#2a2a2c', FAMILY.iron),
 };
 
@@ -106,13 +106,30 @@ function leaf(kit, w, h) {
 
 /* ---- rooms: small tools ---- */
 const wall = (kit, a, b) => kit.wall([a, b]);
-/** The diaper paper of the photograph: short strokes that turn cell by cell. */
+/** The diaper paper of the photograph: small slanting strokes, three and three, turning block by block. */
 function diaper(kit, R, s0, s1, y0, y1, holes) {
-  const g = 0.058;
-  for (let i = 0, s = s0; s < s1 - 0.02; s += g, i++) for (let j = 0, y = y0; y < y1 - 0.02; y += g, j++) {
-    const cs = s + g / 2, cy = y + g / 2; if (holes.some((h) => cs > h[0] - 0.03 && cs < h[1] + 0.03 && cy > h[2] - 0.03 && cy < h[3] + 0.03)) continue;
-    const q = (i + j) % 2 ? 1 : -1, a = 0.025, b = 0.0085, x0 = Math.max(s0, cs - a), x1 = Math.min(s1, cs + a), ya = cy - q * a, yb = cy + q * a;
-    R.poly([[x0, ya - b, 0.003], [x1, yb - b, 0.003], [x1, yb + b, 0.003], [x0, ya + b, 0.003]], P.fleck);
+  const T = 1.244, b = T / 20 / Math.SQRT1_2 / 2; // ten repeats a sheet, so its edges meet
+  const uv = kit.figure(T, T, (g) => {
+    g.fillStyle = '#b5a885'; g.fillRect(-1, -1, 4, 4); g.lineCap = 'butt';
+    const c = Math.SQRT1_2, n = Math.ceil(T / b) + 3;
+    for (let i = -n; i <= 2 * n; i++) for (let j = -2 * n; j <= 2 * n; j++) {
+      const u = (i + 0.5) * b, v = (j + 0.5) * b, x = (u - v) * c, y = (u + v) * c; if (x < -b || y < -b || x > T + b || y > T + b) continue;
+      const even = (i + j) % 2 === 0, dx = even ? c : -c, k = b * 0.47;
+      for (let q = -1; q <= 1; q++) for (const [tone, off, w] of [['#8f815c', 0.16, 0.12], ['#d3c8a6', 0, 0.19]]) {
+        const o = (q / 3 + off / 1.6) * b, px = x - c * o * (even ? 1 : -1), py = y + c * o;
+        g.strokeStyle = tone; g.lineWidth = w * b; g.beginPath(); g.moveTo(px - dx * k, py - c * k); g.lineTo(px + dx * k, py + c * k); g.stroke();
+      }
+    }
+  }, { res: kit.light ? 180 : 420 });
+  if (!uv) return;
+  const cut = (v, e) => e.filter((q) => q > v[0] + 1e-4 && q < v[1] - 1e-4), sort = (a) => [...new Set(a)].sort((p, q) => p - q);
+  const grid = (a, c, ends) => { const o = [a, c]; for (let v = T; v < c; v += T) if (v > a) o.push(v); return sort([...o, ...cut([a, c], ends)]); };
+  const X = grid(s0, s1, holes.flatMap((h) => [h[0], h[1]])), Y = grid(y0, y1, holes.flatMap((h) => [h[2], h[3]]));
+  for (let i = 0; i < X.length - 1; i++) for (let j = 0; j < Y.length - 1; j++) {
+    const a = X[i], c = X[i + 1], d = Y[j], e = Y[j + 1], ms = (a + c) / 2, my = (d + e) / 2;
+    if (holes.some((h) => ms > h[0] && ms < h[1] && my > h[2] && my < h[3])) continue;
+    const fs = Math.floor(ms / T) * T, fy = Math.floor(my / T) * T, U = (v) => uv[0] + (uv[2] - uv[0]) * (v - fs) / T, V = (v) => uv[1] + (uv[3] - uv[1]) * (v - fy) / T;
+    R.figure(a, c, d, e, 0.003, [U(a), V(d), U(c), V(e)]);
   }
 }
 /** Walls lined with the papier-mache moulds of newspaper pages: a page, its columns, its head. */
@@ -128,9 +145,9 @@ function pages(kit, R, s0, s1, y0, y1, holes, [m1, m2, line]) {
   }
 }
 /** A reeded casing, the kind round the windows in the photograph. */
-function reeds(kit, R, s0, s1, y0, y1, z = 0) {
+function reeds(kit, R, s0, s1, y0, y1, z = 0, n = 5) {
   R.box(s0, s1, y0, y1, z, z + 0.022, P.trim); if (kit.light) return;
-  const w = s1 - s0, n = 4, p = (w - 0.03) / n;
+  const w = s1 - s0, p = (w - 0.03) / n;
   for (let i = 0; i < n; i++) { const a = s0 + 0.015 + i * p; R.box(a + 0.007, a + p - 0.007, y0, y1, z + 0.022, z + 0.04, P.trim); R.rect(a - 0.006, a + 0.006, y0, y1, z + 0.0235, P.groove); }
 }
 function cased(kit, R, a, b, y0, y1, w = 0.17) { reeds(kit, R, a - w, a, y0, y1); reeds(kit, R, b, b + w, y0, y1); R.moulding(a - w, b + w, [[y1, 0], [y1, 0.04], [y1 + 0.14, 0.05], [y1 + 0.17, 0.09], [y1 + 0.2, 0.1], [y1 + 0.2, 0]], P.trim); }
@@ -143,8 +160,8 @@ function hall(kit) {
   const L = x1 - x0, door = { s: L - 1.35, w: 0.95, y: 0, h: 2.35, reveal: 0.12, sash: { type: 'none' }, jamb: P.trim };
   E.rect(0, L, 0, CEIL, 0, P.bronze2); pages(kit, E, 0, L, 0.95, 3.35, [], BR); skirt(E, 0, L);
   Wt.skin({ y0: 0, y1: CEIL }, P.bronze2, [door]); pages(kit, Wt, 0, L, 0.95, 3.35, [[door.s - 0.64, door.s + 0.64, 0, 2.5]], BR); cased(kit, Wt, door.s - 0.475, door.s + 0.475, 0, 2.35, 0.13); skirt(Wt, 0, door.s - 0.61); skirt(Wt, door.s + 0.61, L);
-  const way = { s: D - 4.27, w: 0.82, y: 0, h: 2.45, reveal: 0.12, sash: { type: 'none' }, jamb: P.trim };
-  S.skin({ y0: 0, y1: CEIL }, P.bronze2, [way]); cased(kit, S, way.s - 0.41, way.s + 0.41, 0, 2.45, 0.1);
+  const way = { s: D - 4.33, w: 0.86, y: 0, h: 2.45, reveal: 0.12, sash: { type: 'none' }, jamb: P.leaf };
+  S.skin({ y0: 0, y1: CEIL }, P.bronze2, [way]); reeds(kit, S, way.s + 0.43, way.s + 0.54, 0, 2.45); S.box(0, 0.04, 0, 2.45, 0, 0.03, P.leaf); S.box(0, way.s + 0.56, 2.45, 2.62, 0, 0.05, P.trim);
   // round the street door, seen from inside
   const c = D + 0.345 - 0.345 - (DOOR.s - WALL), hw = DOOR.w / 2; // the door's centre in Y, from the east inner face
   N.skin({ y0: 0, y1: CEIL }, P.bronze2, [{ s: c - Y0, w: DOOR.w, y: 0, h: 3.05, head: 'seg', rise: 0.17, reveal: 0.02, sash: { type: 'none' } }]);
@@ -152,11 +169,11 @@ function hall(kit) {
   for (const R of [E, Wt]) { R.moulding(0, L, [[3.35, 0], [3.37, 0.05], [3.44, 0.1], [CEIL, 0.12]], P.trim); }
   kit.flat([[x0, Y0], [x1, Y0], [x1, D], [x0, D]], 0, P.floor); kit.flat([[x0 - 0.33, c - hw], [x0, c - hw], [x0, c + hw], [x0 - 0.33, c + hw]], 0.004, P.stone);
   kit.flat([[x0, Y0], [x1, Y0], [x1, D], [x0, D]], CEIL, P.ceil, { down: true });
-  kit.flat([[x1, 3.86], [NP, 3.86], [NP, 4.68], [x1, 4.68]], 0.004, P.wood);
+  kit.flat([[x1, 3.9], [NP, 3.9], [NP, 4.76], [x1, 4.76]], 0.004, P.wood);
   // the sitting-room door stands open against the east wall
-  const Lf = kit.wall([[x1 - 0.86, D - 0.06], [x1 - 0.04, D - 0.06]]); Lf.box(0, 0.82, 0.01, 2.42, 0, 0.04, P.dark);
-  for (const [a, b, y0, y1] of [[0.1, 0.37, 0.2, 1.0], [0.45, 0.72, 0.2, 1.0], [0.1, 0.37, 1.15, 2.3], [0.45, 0.72, 1.15, 2.3]]) { Lf.box(a, b, y0, y1, 0.04, 0.052, P.oakDark); kit.fine(() => Lf.box(a + 0.05, b - 0.05, y0 + 0.05, y1 - 0.05, 0.052, 0.06, P.chair)); }
-  Lf.box(0.06, 0.085, 1.72, 2.1, 0.06, 0.075, P.card); // a long clay pipe hung on the leaf
+  const Lf = kit.wall([[x1 - 0.83, D - 0.05], [x1 - 0.01, D - 0.05]]); Lf.box(0, 0.82, 0.01, 2.42, 0, 0.04, P.leaf);
+  for (const [a, b] of [[0.09, 0.36], [0.47, 0.74]]) for (const [y0, y1] of [[0.2, 0.95], [1.1, 1.75], [1.9, 2.32]]) { Lf.rect(a, b, y0, y1, 0.042, P.strap); Lf.rect(a + 0.02, b - 0.012, y0 + 0.012, y1 - 0.03, 0.046, P.leafIn); }
+  Lf.box(0.775, 0.79, 1.78, 2.03, 0.045, 0.06, P.clay); // a long clay pipe hung on the leaf
   lamp(kit, (x0 + x1) / 2, 4, 1);
 }
 /** A gas pendant with plain glass globes. */
@@ -187,7 +204,26 @@ function buffet(kit) {
   lamp(kit, (x0 + x1) / 2, 1.6, 2);
 }
 const cased2 = (kit, R, a, b, y1, y0 = 0) => { R.box(a - 0.1, a, y0, y1, 0, 0.03, P.black); R.box(b, b + 0.1, y0, y1, 0, 0.03, P.black); R.box(a - 0.12, b + 0.12, y1, y1 + 0.14, 0, 0.04, P.black); if (y0) R.box(a - 0.14, b + 0.14, y0 - 0.05, y0, 0, 0.09, P.black); };
-const bottle = (kit, x, y, z, m, k = 1) => kit.lathe(x, y, [[0, z], [0.036 * k, z], [0.037 * k, z + 0.16 * k], [0.014 * k, z + 0.22 * k], [0.013 * k, z + 0.29 * k], [0, z + 0.29 * k]], m, 8);
+const bottle = (kit, x, y, z, m, k = 1, n = 10) => kit.lathe(x, y, [[0, 0], [0.037, 0.004], [0.038, 0.13], [0.031, 0.16], [0.017, 0.195], [0.0135, 0.27], [0.017, 0.272], [0.016, 0.29], [0, 0.29]].map(([r, h]) => [r * k, z + h * k]), m, n);
+/** Turned work between any two points: profile [[part of the way, radius], …]. */
+function spun(kit, p, q, profile, m, n = kit.light ? 5 : 10) {
+  const d = q.map((v, i) => v - p[i]), l = Math.hypot(...d), k = d.map((v) => v / l), up = Math.abs(k[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1];
+  const x = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], w = x(k, up), wl = Math.hypot(...w), u = w.map((v) => v / wl), v = x(k, u);
+  const at = ([t, r], i) => { const a = 2 * Math.PI * i / n; return p.map((o, j) => o + d[j] * t + (u[j] * Math.cos(a) + v[j] * Math.sin(a)) * r); };
+  for (let i = 0; i < profile.length - 1; i++) for (let j = 0; j < n; j++) { const A = profile[i], B = profile[i + 1], a = at(A, j), b = at(B, j), c = at(B, j + 1), e = at(A, j + 1); if (B[1] > 1e-5) kit.tri(a, b, c, m); if (A[1] > 1e-5) kit.tri(a, c, e, m); }
+}
+/** One smooth tube through a run of points, its ring carried along without a twist. */
+function tube(kit, pts, r, tone, n = kit.light ? 5 : 10) {
+  const sub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l); };
+  const x = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], last = pts.length - 1, loop = Math.hypot(...sub(pts[0], pts[last])) < 1e-6; let u = null;
+  const rings = pts.map((p, i) => {
+    const t = unit(sub(pts[i === last ? (loop ? 1 : last) : i + 1], pts[i === 0 ? (loop ? last - 1 : 0) : i - 1])); u = unit(u ? sub(u, t.map((v) => v * dot(u, t))) : x(t, Math.abs(t[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1])); const v = x(t, u);
+    return Array.from({ length: n }, (_, j) => { const a = 2 * Math.PI * j / n; return p.map((o, k) => o + (u[k] * Math.cos(a) + v[k] * Math.sin(a)) * r); });
+  });
+  for (let i = 0; i < last; i++) for (let j = 0; j < n; j++) { const k = (j + 1) % n, m = typeof tone === 'function' ? tone(i / last) : tone; kit.quad(rings[i][j], rings[i][k], rings[i + 1][k], rings[i + 1][j], m); }
+  if (!loop) for (const e of [0, last]) for (let j = 1; j < n - 1; j++) { const R = rings[e]; if (e) kit.tri(R[0], R[j], R[j + 1], typeof tone === 'function' ? tone(1) : tone); else kit.tri(R[0], R[j + 1], R[j], typeof tone === 'function' ? tone(0) : tone); }
+}
+const chance = (i) => { const v = Math.sin(i * 12.9898) * 43758.5453; return v - Math.floor(v); };
 
 /* ---- the clubroom of the photograph ---- */
 const W1 = [-2.132, -0.979], W2 = [0.166, 1.284], SILL = 1.02, HEAD = 2.95, CAS = 0.17, RV = 0.295;
@@ -197,13 +233,14 @@ function sitting(kit) {
   // east wall: two deep windows, shuttered, in reeded casings
   const win = [W1, W2].map(([a, b]) => ({ s: s((a + b) / 2), w: b - a, y: SILL, h: HEAD - SILL, reveal: RV, sash: { type: 'none' }, jamb: P.paper }));
   Wd.skin({ y0: 0, y1: CEIL }, P.paper, win);
-  kit.fine(() => diaper(kit, Wd, 0, Wd.length, 0.2, CEIL - 0.1, [W1, W2].map(([a, b]) => [s(a) - CAS, s(b) + CAS, SILL - 0.19, HEAD + 0.22])));
+  diaper(kit, Wd, 0, Wd.length, 0.2, CEIL, [W1, W2].map(([a, b]) => [s(a) - CAS, s(b) + CAS, SILL - 0.17, HEAD + 0.19]));
+  for (const [a, b] of [W1, W2]) for (const q of [a - CAS - 0.014, b + CAS]) Wd.rect(s(q), s(q) + 0.014, SILL, HEAD + 0.18, 0.004, P.groove);
   for (const [a, b] of [W1, W2]) { cased(kit, Wd, s(a), s(b), SILL, HEAD, CAS); Wd.moulding(s(a) - CAS - 0.02, s(b) + CAS + 0.02, [[SILL - 0.175, 0], [SILL - 0.17, 0.02], [SILL - 0.13, 0.025], [SILL - 0.125, 0.012], [SILL - 0.06, 0.012], [SILL - 0.05, 0.03], [SILL - 0.03, 0.05], [SILL, 0.055], [SILL, -RV]], P.trim); }
   shutters(kit, Wd, s(W1[0]), s(W1[1])); darkWindow(kit, Wd, s(W2[0]), s(W2[1]));
   skirt(Wd, 0, Wd.length);
   // the partition to the hall, its door hard against the corner
-  const way = { s: 4.27 - 0.04, w: 0.82, y: 0, h: 2.45, reveal: 0.01, sash: { type: 'none' } };
-  No.skin({ y0: 0, y1: CEIL }, P.page2, [way]); pages(kit, No, 0, 3.5, 0.2, 3.4, [], YL); reeds(kit, No, way.s - 0.41 - 0.2, way.s - 0.41, 0, 2.45); reeds(kit, No, way.s + 0.41, 4.76, 0, 2.45); No.box(way.s - 0.63, 4.76, 2.45, 2.66, 0, 0.06, P.trim); skirt(No, 0, way.s - 0.61);
+  const way = { s: 4.33 - 0.04, w: 0.86, y: 0, h: 2.45, reveal: 0.01, sash: { type: 'none' } };
+  No.skin({ y0: 0, y1: CEIL }, P.page2, [way]); pages(kit, No, 0, 3.5, 0.2, 3.4, [], YL); reeds(kit, No, way.s - 0.68, way.s - 0.43, 0, 2.45, 0, 5); No.box(4.715, 4.76, 0, 2.45, -0.02, 0.006, P.leaf); No.box(way.s - 0.7, 4.76, 2.45, 2.66, 0, 0.06, P.trim); skirt(No, 0, way.s - 0.68);
   We.rect(0, We.length, 0, CEIL, 0, P.page2); pages(kit, We, 0, We.length, 0.2, 3.4, [], YL); skirt(We, 0, We.length);
   Ec.rect(0, Ec.length, 0, CEIL, 0, P.page2); pages(kit, Ec, 0, Ec.length, 0.2, 3.4, [], YL); skirt(Ec, 0, Ec.length);
   // the south end: chimney breast, and the cased way to the back room
@@ -211,7 +248,7 @@ function sitting(kit) {
   So.rect(0, So.length, 0, CEIL, 0, P.page2); En.skin({ y0: 0, y1: CEIL }, P.page2, [open]); cased(kit, En, open.s - 0.475, open.s + 0.475, 0, 2.4, 0.13); pages(kit, En, 0, 0.8, 0.2, 3.4, [], YL);
   hearth(kit); trophies(kit, Wd, s);
   const L = [[NP, 0.04], [E0, 0.04], [E0, EY], [SP, EY], [SP, D], [NP, D]];
-  kit.flat(L, 0, P.floor); kit.flat(L, CEIL, P.ceil, { down: true }); kit.fine(() => { for (let y = 0.17; y < D; y += 0.135) kit.flat([[NP, y], [y < EY ? E0 : SP, y], [y < EY ? E0 : SP, y + 0.006], [NP, y + 0.006]], 0.002, P.wood); });
+  kit.flat(L, 0, P.floor); kit.flat(L, CEIL, P.ceil, { down: true }); kit.fine(() => { for (let y = 0.17; y < D; y += 0.135) kit.flat([[NP, y], [y < EY ? E0 : SP, y], [y < EY ? E0 : SP, y + 0.004], [NP, y + 0.004]], 0.002, P.seam); });
   // the two long tables that make the L
   const A = [-1.335, -0.461, 1.41, 3.366], B = [-1.335, 2.843, 3.37, 4.1];
   board(kit, A, [[-1.24, 1.5], [-0.55, 1.5], [-1.24, 3.2], [-0.55, 3.2]]); board(kit, B, [[-1.24, 3.95], [0.3, 3.5], [0.3, 3.97], [1.55, 3.5], [1.55, 3.97], [2.74, 3.5], [2.74, 3.97]]);
@@ -220,7 +257,8 @@ function sitting(kit) {
     kit.lathe(-0.904, 2.348, [[0, 0.76], [0.033, 0.76], [0.041, 0.85], [0.036, 0.85], [0.03, 0.77]], P.stein, 10); // a glass
     kit.box(-0.8, 2.47, 0.15, 0.1, 0.76, 0.85, P.chair); for (const [dx, dy] of [[-0.045, 0.01], [-0.02, -0.02], [0.03, 0.015]]) kit.bar([-0.8 + dx, 2.47 + dy, 0.84], [-0.8 + dx, 2.47 + dy, 0.925], 0.008, P.card, 5); // matches
     kit.box(-0.38, 3.86, 0.24, 0.17, 0.762, 0.768, P.card, { deg: 12 }); kit.box(0.27, 4.0, 0.16, 0.2, 0.762, 0.768, P.card, { deg: -20 });
-    for (const [a, b] of [[[-0.77, 1.49], [-0.5, 1.72]], [[-0.55, 1.41], [-0.717, 1.83]]]) { const q = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, 0.79]; kit.bar(q(0), q(0.38), 0.019, P.stein, 8); kit.bar(q(0.38), q(0.41), 0.034, P.brass, 8); kit.bar(q(0.41), q(1), 0.008, P.steel, 4); }
+    for (const [a, b] of [[[-0.77, 1.49], [-0.5, 1.72]], [[-0.55, 1.41], [-0.717, 1.83]]]) { const q = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, 0.79]; spun(kit, q(0), q(0.37), [[0, 0], [0, 0.017], [0.04, 0.025], [0.1, 0.026], [0.14, 0.018], ...Array.from({ length: 15 }, (_, i) => [0.17 + i * 0.055, 0.0165 + (i % 2) * 0.0022 - i * 0.0002]), [1, 0.016]], P.clay2, 12);
+      spun(kit, q(0.37), q(0.42), [[0, 0], [0, 0.022], [0.3, 0.033], [0.6, 0.033], [1, 0.02], [1, 0]], P.brass, 14); spun(kit, q(0.42), q(1), [[0, 0.011], [0.9, 0.008], [1, 0]], P.steel, 10); }
   });
   chair(kit, -0.13, 2.72, 30, 1.22); chair(kit, 0.625, 3.06, 0); stool(kit, 1.2, 3.13);
   // the plain bow-backs of the sketch, where the members sat behind the tables
@@ -248,40 +286,103 @@ function darkWindow(kit, R, a, b) {
 }
 /** What hung on the east wall and can be drawn: bottles, bills, a dagger, a sabre, irons. */
 function trophies(kit, R, s) {
-  const hang = (pts, r, m, z = 0.02) => { for (let i = 0; i < pts.length - 1; i++) kit.bar(R.point(s(pts[i][0]), pts[i][1], z), R.point(s(pts[i + 1][0]), pts[i + 1][1], z), r, m, 5); };
+  const hang = (pts, r, m, z = 0.02) => tube(kit, pts.map(([x, y]) => R.point(s(x), y, z)), r, m);
   const sheet = (x0, x1, y0, y1, m = P.card, z = 0.008) => R.rect(s(x0), s(x1), y0, y1, z, m);
-  hang([[1.43, 1.81], [1.62, 1.745], [1.9, 1.625], [2.315, 1.43]], 0.017, P.chair, 0.04);
-  sheet(-0.577, -0.252, 1.573, 1.84); sheet(-0.813, -0.537, 1.072, 1.43); sheet(-0.511, -0.318, 1.108, 1.35); sheet(1.524, 1.78, 1.525, 1.645); sheet(1.86, 2.048, 1.095, 1.36);
+  const print = (x0, x1, y0, y1, paint, z = 0.008) => R.figure(s(x0), s(x1), y0, y1, z, kit.figure(x1 - x0, y1 - y0, paint, { res: kit.light ? 150 : 700 }));
+  spun(kit, R.point(s(1.425), 1.812, 0.04), R.point(s(2.315), 1.43, 0.04), [[0, 0], [0, 0.021], [0.14, 0.018], [0.2, 0.013], [0.97, 0.009], [1, 0]], P.strap);
+  // the bill under the pelt, and two drawings in a dark mount
+  sheet(-0.809, -0.507, 1.055, 1.462, P.groove, 0.005);
+  print(-0.577, -0.252, 1.573, 1.84, bill); print(-0.787, -0.52, 1.072, 1.43, (g, w, h) => drawing(g, w, h, 'a')); print(-0.496, -0.318, 1.108, 1.35, (g, w, h) => drawing(g, w, h, 'b'));
+  sheet(1.524, 1.78, 1.525, 1.645); sheet(1.865, 2.04, 1.095, 1.36, P.sheet);
   if (kit.light) return;
-  for (const x of [-0.682, -0.138]) { const [e, n] = R.point(s(x), 0, 0.045); bottle(kit, e, n, 1.58, P.bottle, 0.95); }
-  // the bill under the pelt: a line of letters, a stamp, writing
-  for (let i = 0; i < 6; i++) { const y = 1.79 - i * 0.033; for (let k = 0; k < 6 - (i % 2); k++) sheet(-0.555 + k * 0.05 + (i % 3) * 0.008, -0.52 + k * 0.05, y - (i ? 0.01 : 0.016), y, P.ink, 0.011); }
-  // a dark hide on two strings
-  R.face([[-0.485, 1.84], [-0.462, 1.87], [-0.47, 1.93], [-0.49, 2.0], [-0.47, 2.06], [-0.4, 2.05], [-0.33, 2.065], [-0.27, 2.05], [-0.262, 1.96], [-0.25, 1.9], [-0.29, 1.852], [-0.34, 1.87], [-0.37, 1.84], [-0.42, 1.87]].map(([x, y]) => [s(x), y]).reverse(), 0.014, P.chair); hang([[-0.45, 2.05], [-0.4, 2.24], [-0.31, 2.05]], 0.003, P.ink);
+  for (const x of [-0.682, -0.138]) {
+    const [e, v] = R.point(s(x), 0, 0.045); bottle(kit, e, v, 1.578, P.bottle, 0.98, 14); hang([[x - 0.03, 1.81], [x + 0.035, 1.806]], 0.0025, P.strap, 0.026);
+    for (const [y0, y1, w, z, o] of [[1.6, 1.69, 0.0045, 0.0822, -0.002], [1.76, 1.835, 0.002, 0.0605, 0.001]]) R.rect(s(x + o - w), s(x + o + w), y0, y1, z, P.gleam);
+  }
+  // a dark hide hung on two strings
+  print(-0.5, -0.235, 1.825, 2.07, hide, 0.014); hang([[-0.45, 2.05], [-0.4, 2.24], [-0.31, 2.05]], 0.003, P.ink);
   // dagger laid across a looped thong
-  hang([[-0.585, 1.485], [-0.5, 1.475]], 0.014, P.chair); hang([[-0.5, 1.475], [-0.36, 1.45], [-0.24, 1.395]], 0.007, P.steel); hang(Array.from({ length: 13 }, (_, i) => [-0.415 + 0.095 * Math.cos(i * Math.PI / 6), 1.43 + 0.06 * Math.sin(i * Math.PI / 6)]), 0.01, P.chair, 0.028); hang([[-0.33, 1.47], [-0.3, 1.5]], 0.008, P.chair);
-  // two drawings
-  for (const [x, y, k] of [[-0.675, 1.25, 1], [-0.41, 1.22, 0.7]]) { hang([[x - 0.02 * k, y - 0.09 * k], [x, y], [x + 0.03 * k, y - 0.1 * k]], 0.005, P.ink, 0.008); hang([[x - 0.04 * k, y], [x, y + 0.05 * k], [x + 0.04 * k, y + 0.01 * k]], 0.005, P.ink, 0.008); }
-  // the sabre's guard; two shackles; a card with a rule; a padlock and hook over a sheet; bolts
-  hang([[1.45, 1.77], [1.47, 1.735], [1.54, 1.735], [1.6, 1.78]], 0.008, P.chair, 0.05);
-  for (const x of [1.652, 2.172]) { hang([[x - 0.075, 1.9], [x + 0.072, 1.9], [x + 0.055, 1.83], [x + 0.015, 1.755], [x - 0.02, 1.75], [x - 0.05, 1.82], [x - 0.075, 1.9]], 0.009, P.steel); hang([[x, 1.752], [x, 1.72]], 0.016, P.chair); }
-  hang([[1.545, 1.628], [1.745, 1.63]], 0.008, P.chair, 0.014); hang([[1.88, 1.6], [1.91, 1.645], [1.935, 1.63], [1.935, 1.48]], 0.007, P.chair); hang(Array.from({ length: 9 }, (_, i) => [1.95 + 0.032 * Math.cos(i * Math.PI / 4), 1.445 + 0.032 * Math.sin(i * Math.PI / 4)]), 0.01, P.chair); hang([[1.96, 1.42], [1.97, 1.37]], 0.014, P.chair);
-  for (const [x, y] of [[-0.24, 1.185], [2.176, 1.195]]) { const q = R.point(s(x), y, 0), t = R.point(s(x), y, 0.05); kit.bar(q, t, 0.034, P.chair, 10); }
-  hang([[1.538, 1.38], [1.538, 1.34]], 0.016, P.stein); hang([[1.538, 1.34], [1.538, 1.22]], 0.034, P.chair, 0.035); hang([[-0.757, 2.04], [-0.757, 2.6]], 0.009, P.chair); hang([[-0.679, 1.92], [-0.679, 2.04]], 0.007, P.chair);
+  spun(kit, R.point(s(-0.59), 1.484, 0.025), R.point(s(-0.475), 1.47, 0.025), [[0, 0], [0, 0.011], [0.1, 0.014], [0.5, 0.01], [0.9, 0.014], [1, 0.008]], P.strap); spun(kit, R.point(s(-0.475), 1.47, 0.025), R.point(s(-0.235), 1.39, 0.025), [[0, 0.009], [0.6, 0.011], [1, 0]], P.steel);
+  hang(Array.from({ length: 19 }, (_, i) => [-0.415 + 0.09 * Math.cos(i * Math.PI / 9), 1.428 + 0.056 * Math.sin(i * Math.PI / 9)]), 0.0085, P.strap, 0.028); hang([[-0.335, 1.468], [-0.325, 1.48], [-0.305, 1.498]], 0.007, P.strap);
+  // the gun's guard; two stirrups; a card with a rule; a padlock and hook over a sheet; bolts
+  hang([[1.45, 1.77], [1.465, 1.742], [1.5, 1.73], [1.54, 1.735], [1.565, 1.755], [1.575, 1.785], [1.6, 1.79]], 0.006, P.strap, 0.05);
+  for (const x of [1.652, 2.172]) { hang([[x - 0.07, 1.9], [x + 0.068, 1.9], [x + 0.06, 1.85], [x + 0.042, 1.795], [x + 0.014, 1.757], [x - 0.02, 1.752], [x - 0.042, 1.79], [x - 0.058, 1.85], [x - 0.07, 1.9]], 0.006, P.steel); hang([[x, 1.752], [x, 1.722]], 0.011, P.strap); }
+  hang([[1.535, 1.627], [1.64, 1.629], [1.745, 1.629]], 0.006, P.strap, 0.014); hang([[1.88, 1.6], [1.905, 1.635], [1.925, 1.64], [1.94, 1.62], [1.935, 1.48]], 0.0055, P.strap);
+  hang(Array.from({ length: 15 }, (_, i) => [1.95 + 0.03 * Math.cos(i * Math.PI / 7), 1.445 + 0.032 * Math.sin(i * Math.PI / 7)]), 0.0075, P.strap); spun(kit, R.point(s(1.962), 1.418, 0.02), R.point(s(1.978), 1.365, 0.02), [[0, 0.006], [0.5, 0.014], [1, 0.006], [1, 0]], P.strap);
+  for (const [x, y] of [[-0.24, 1.185], [2.176, 1.195]]) { spun(kit, R.point(s(x), y, 0), R.point(s(x), y, 0.045), [[0, 0.036], [0.5, 0.036], [0.9, 0.026], [1, 0.012], [1, 0]], P.strap, 16); spun(kit, R.point(s(x), y, 0.044), R.point(s(x), y, 0.05), [[0, 0.008], [1, 0.005], [1, 0]], P.gleam); }
+  const [e, v] = R.point(s(1.538), 0, 0.04); kit.lathe(e, v, [[0, 1.212], [0.022, 1.222], [0.036, 1.25], [0.034, 1.28], [0.017, 1.315], [0.01, 1.34]], P.chair, 14); kit.lathe(e, v, [[0.01, 1.338], [0.02, 1.35], [0.021, 1.375], [0.012, 1.392], [0, 1.394]], P.clay, 12);
+  hang([[-0.757, 2.04], [-0.757, 2.6]], 0.009, P.strap); spun(kit, R.point(s(-0.679), 1.915, 0.02), R.point(s(-0.679), 2.14, 0.02), [[0, 0], [0.3, 0.007], [0.5, 0.01], [1, 0.006]], P.strap);
+}
+/** The bill: a stamp in the corner and six lines of writing, too faint in the photograph to read. */
+function bill(g, w, h) {
+  g.fillStyle = '#d6ceb8'; g.fillRect(-1, -1, 3, 3); g.lineWidth = 0.0016; g.strokeStyle = '#857c67';
+  for (let i = 0; i < 6; i++) { const y = 0.09 + i * 0.028; let x = 0.02 + chance(i + 3) * 0.03; while (x < w - 0.04) { const l = 0.012 + chance(i * 9 + x * 300) * 0.03; g.globalAlpha = 0.35 + 0.5 * chance(x * 77 + i); g.beginPath(); g.moveTo(x, y); for (let q = 0; q < l; q += 0.003) g.lineTo(x + q, y - 0.0015 - chance(q * 991 + i * 7 + x * 50) * 0.008); g.stroke(); x += l + 0.008; } }
+  g.globalAlpha = 0.75; g.beginPath(); g.ellipse(0.05, 0.045, 0.03, 0.026, -0.3, 0, 7); g.stroke(); g.fillStyle = '#8f8670'; g.beginPath(); g.ellipse(0.052, 0.047, 0.019, 0.017, -0.3, 0, 7); g.fill();
+  g.globalAlpha = 1; g.fillStyle = '#4d4537'; for (const [x, y, r] of [[0.268, 0.02, 0.014], [0.276, 0.065, 0.014], [0.288, 0.12, 0.006]]) { g.beginPath(); g.ellipse(x, y, 0.005, r, 0.15, 0, 7); g.fill(); }
+}
+/**
+ * The two drawings in pen and wash: the marks are the tones of the photograph itself, in runs of
+ * four signs (across, down, length, strength). A man's head hides the foot of the larger one; its
+ * legs follow the smaller.
+ */
+const MARKS = { a: 'dTA1eTA2fTB1cUA1dUC2gUB1cVA1dVC2gVB1bWA1cWC2fWA1bXA1cXC2fXA1iXA1mXB1bYA1cYB2eYA1hYG1cZB1iZD1mZB2caB1iaC1laB2naA1dbA1hbD1lbB2nbA1hcF1tcA1gdC1ldB1rdD1geC1keC1oeD1ffC1jfB1lfA2mfD1fgB2jgA1kgB2mgB1ogA2pgA1ehA1fhA3ghA2jhA1khE2eiA2fiA3giA2hiA1jiA1kiE2', b: 'LNA1PNB1LOF1WOC1ZOA2aOB1iOB1LPA1MPA2NPB1PPB2RPA1WPC1ZPA2aPC1iPB1LQA1MQA2NQC1QQA2RQA1YQE1hQC1LRF1gRD1MSA1TSB1gSD1TTA1UTA2VTA1hTB1SUB1UUA2VUB1hUB1RVB1TVC2WVB1hVA1QWA1RWE2WWB1fWB1PXA1QXF2WXB1dXB1fXA2gXA1NYB1PYF2VYB1dYB1fYB2hYA1NZH1fZB1QaC1QbD1QcA1RcC2UcC1bcC1QdA1RdD2VdF1bdC2edA1QeA1ReC2UeF1aeD2eeA1RfA1SfB2UfD1YfE2dfA1RgB1TgA2UgD1YgD2cgB1ShF1YhC2bhB1SiB1UiA2ViC1YiC2biB1TjA1UjB2WjF1TkA1UkB2WkE1TlA1UlB2WlA1TmA1UmB2WmA1SnA1TnB2VnD1RoA1SoC2VoA1XoB1doB1QpA1RpC2UpB1cpC1QqE1bqC1QrC1brC1PsD1bsC1OtF1btC1NuD1cuA1NvA1OvA2PvB1cvB1NwB2PwB1cwB1NxC1' };
+function drawing(g, w, h, which) {
+  g.fillStyle = '#d9d2bf'; g.fillRect(-1, -1, 3, 3); g.fillStyle = '#4b4437'; g.strokeStyle = '#4b4437'; g.lineCap = 'round';
+  const code = (c) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'.indexOf(c);
+  const lay = (marks, px, dx, dy, from) => { for (let i = 0; i < marks.length; i += 4) {
+    const [x, y, l] = [0, 1, 2].map((k) => code(marks[i + k])), a = +marks[i + 3]; if (y < from) continue;
+    g.globalAlpha = 0.16 + a * 0.13; g.beginPath(); g.ellipse(dx + (x + l / 2 + 0.5) * px, dy + (y + 0.5) * px, (l / 2 + 0.95) * px, 1.05 * px, 0, 0, 7); g.fill();
+    g.globalAlpha = 0.5; g.lineWidth = 0.0009; if ((y + a) % 2) { g.beginPath(); g.moveTo(dx + (x - 0.4) * px, dy + (y + 1.3) * px); g.lineTo(dx + (x + l + 1.2) * px, dy + (y - 0.6) * px); g.stroke(); }
+  } };
+  if (which === 'a') { const k = w / 75; lay(MARKS.a, k, k * 1.2, k * 2.5, 0); lay(MARKS.b, k * 1.25, k * 7, k * -1, 29); } else { const k = w / 52; lay(MARKS.b, k, k * 2, k * 3, 0); }
+  g.globalAlpha = 1;
+}
+/** A dark skin with a ragged foot. */
+function hide(g, w, h) {
+  const P0 = [[0.02, 0.0], [0.07, 0.014], [0.12, 0.006], [0.18, 0.01], [0.235, 0.004], [0.24, 0.07], [0.235, 0.12], [0.25, 0.17], [0.262, 0.212], [0.235, 0.2], [0.215, 0.208], [0.19, 0.222], [0.155, 0.241], [0.13, 0.232], [0.105, 0.212], [0.085, 0.204], [0.06, 0.222], [0.005, 0.205], [0.03, 0.17], [0.022, 0.11], [0.016, 0.05]];
+  g.beginPath(); P0.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fillStyle = '#433629'; g.fill(); g.save(); g.clip(); g.lineCap = 'round';
+  const T = ['#57483a', '#30261d', '#64543f', '#392d23']; for (let i = 0; i < 620; i++) { const x = chance(i) * w, y = chance(i + 900) * h; g.strokeStyle = T[i % 4]; g.globalAlpha = 0.6; g.lineWidth = 0.0022; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 0.003, y + 0.01, x + (chance(i + 70) - 0.5) * 0.014, y + 0.02); g.stroke(); }
+  g.restore(); g.globalAlpha = 1; g.strokeStyle = '#3a2e24'; g.lineWidth = 0.0024; for (let i = 0; i < 46; i++) { const a = P0[9 + (i % 9)], b = P0[10 + (i % 9)], t = chance(i * 5), x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t; g.beginPath(); g.moveTo(x, y - 0.004); g.lineTo(x + (chance(i) - 0.5) * 0.008, Math.min(h, y + 0.004 + chance(i + 9) * 0.007)); g.stroke(); }
 }
 /** The fireplace of the 1890 sketch: an arched opening, panelled spandrels, a shelf, a pipe rack. */
 function hearth(kit) {
-  const X = 3.345, y0 = 3.25, y1 = 4.74, c = (y0 + y1) / 2, w = y1 - y0, R = wall(kit, [X, y1], [X, y0]), N = wall(kit, [X, y0], [SP, y0]); // R faces the room
-  const shelf = 1.4, hole = { s: w / 2, w: 0.8, y: 0.02, h: 0.92, head: 'round', reveal: 0.3, jamb: P.soot, sash: { type: 'none' } };
-  R.skin({ y0: 0, y1: shelf }, P.wood, [hole]); R.rect(0, w, shelf, CEIL, 0, P.page2); N.rect(0, SP - X, 0, CEIL, 0, P.page2); R.rect(w / 2 - 0.45, w / 2 + 0.45, 0, 1, -0.3, P.soot);
-  for (const k of [0, 0.16]) R.hood({ ...hole, y: 0.02 }, { m: k ? P.oakDark : P.brickIn, w: k ? 0.05 : 0.13, out: k ? 0.05 : 0.03 });
-  R.box(0, 0.13, 0, shelf - 0.1, 0, 0.05, P.wood); R.box(w - 0.13, w, 0, shelf - 0.1, 0, 0.05, P.wood);
-  R.box(0.02, w - 0.02, shelf - 0.16, shelf - 0.1, 0, 0.06, P.oakDark); R.moulding(-0.06, w + 0.06, [[shelf - 0.1, 0.05], [shelf - 0.06, 0.1], [shelf - 0.04, 0.19], [shelf, 0.2], [shelf, 0]], P.wood);
-  kit.fine(() => { for (const k of [-1, 1]) { const m = w / 2 + k * 0.42; R.face([[m - k * 0.14, 1.2], [m + k * 0.15, 1.2], [m + k * 0.15, 0.93], [m + k * 0.05, 1.08]].sort(() => 0), 0.012, P.oakDark); } R.box(w / 2 - 0.07, w / 2 + 0.07, 0.95, 1.22, 0, 0.08, P.wood); });
-  R.box(w / 2 - 0.55, w / 2 + 0.55, 0, 0.04, 0, 0.42, P.stone);
-  // a rail of long clay pipes, hung by the bowl
-  R.box(0.12, w - 0.1, 1.98, 2.02, 0, 0.05, P.oakDark);
-  kit.fine(() => { for (let i = 0; i < 14; i++) { const q = 0.2 + i * 0.087, a = (z, y) => R.point(q, y, z); kit.bar(a(0.06, 2.06), a(0.05, 1.62 - (i % 3) * 0.03), 0.011, P.stein, 5); kit.bar(a(0.06, 2.05), a(0.115, 2.11), 0.024, P.stein, 6); } });
+  const X = 3.345, y0 = 3.25, y1 = 4.74, w = y1 - y0, c = w / 2, R = wall(kit, [X, y1], [X, y0]), N = wall(kit, [X, y0], [SP, y0]); // R faces the room
+  const shelf = 1.4, r = 0.32, yc = 0.66, hole = { s: c, w: 2 * r, y: 0.02, h: yc + r - 0.02, head: 'round', reveal: 0.3, jamb: P.soot, sash: { type: 'none' } };
+  R.skin({ y0: 0, y1: shelf }, P.wood, [hole]); R.rect(0, w, shelf, CEIL, 0, P.breast); N.rect(0, SP - X, 0, CEIL, 0, P.breast); R.rect(c - r - 0.05, c + r + 0.05, 0, 1.03, -0.3, P.soot);
+  // the breast's two edges, boarded
+  for (const [a, b] of [[-0.012, 0.03], [w - 0.03, w + 0.012]]) R.box(a, b, shelf, CEIL, 0, 0.018, P.board); N.box(-0.018, 0.03, shelf, CEIL, 0, 0.012, P.board);
+  // the arch: three deep rolls stepping in to the fire
+  const n = kit.light ? 8 : 24, at = (q, rad) => [c + Math.cos(q) * rad, yc + Math.sin(q) * rad], A = (i) => Math.PI * i / n;
+  const roll = [[r, -0.06], [r, 0.03], [r + 0.02, 0.055], [r + 0.045, 0.05], [r + 0.05, 0.03], [r + 0.075, 0.045], [r + 0.11, 0.09], [r + 0.14, 0.085], [r + 0.15, 0.04], [r + 0.17, 0.035], [r + 0.175, 0]];
+  for (let k = 0; k < roll.length - 1; k++) {
+    const [ra, za] = roll[k], [rb, zb] = roll[k + 1], m = k === 3 || k === 4 || k === 8 ? P.oakDark : P.wood;
+    for (let i = 0; i < n; i++) { const a = A(i), b = A(i + 1); R.poly([[...at(a, ra), za], [...at(a, rb), zb], [...at(b, rb), zb], [...at(b, ra), za]], m); }
+    for (const q of [-1, 1]) { const l = c + q * ra, e = c + q * rb; R.poly(q > 0 ? [[l, 0.12, za], [e, 0.12, zb], [e, yc, zb], [l, yc, za]] : [[e, 0.12, zb], [l, 0.12, za], [l, yc, za], [e, yc, zb]], m); }
+  }
+  for (const q of [-1, 1]) R.box(c + q * (r + 0.085) - 0.1, c + q * (r + 0.085) + 0.1, 0, 0.12, 0, 0.11, P.wood);
+  // outer posts, frieze rail, shelf
+  for (const [a, b] of [[0, 0.13], [w - 0.13, w]]) { R.box(a, b, 0, shelf - 0.14, 0, 0.05, P.wood); kit.fine(() => { R.rect(a + 0.03, b - 0.03, 0.2, shelf - 0.22, 0.0515, P.oakDark); R.rect(a + 0.04, b - 0.034, 0.21, shelf - 0.235, 0.053, P.wood); }); }
+  R.box(0.02, w - 0.02, shelf - 0.16, shelf - 0.1, 0, 0.04, P.oakDark); R.moulding(-0.06, w + 0.06, [[shelf - 0.11, 0.04], [shelf - 0.1, 0.07], [shelf - 0.075, 0.1], [shelf - 0.06, 0.15], [shelf - 0.045, 0.19], [shelf - 0.005, 0.2], [shelf, 0.19], [shelf, 0]], P.wood);
+  // spandrel panels, their inner side following the arch, in a raised frame
+  const pane = (q, rad, top, out, key) => { const e = [], y = (v) => Math.sqrt(Math.max(0, rad * rad - v * v)); for (let i = 0; i <= (kit.light ? 4 : 12); i++) { const v = key + (Math.min(out, rad * 0.985) - key) * i / (kit.light ? 4 : 12); e.push([c + q * v, Math.min(top - 0.01, yc + y(v))]); } return [[c + q * key, top], ...e, [c + q * out, yc + y(Math.min(out, rad * 0.985))], [c + q * out, top]].filter((p, i, a) => !i || Math.hypot(p[0] - a[i - 1][0], p[1] - a[i - 1][1]) > 0.004); };
+  for (const q of [-1, 1]) {
+    const o = pane(q, r + 0.19, shelf - 0.175, 0.6, 0.1), i2 = pane(q, r + 0.235, shelf - 0.215, 0.555, 0.15);
+    R.face(o, 0.012, P.board); R.face(i2, 0.014, P.strap);
+    kit.fine(() => { for (const [ring, rad, z] of [[o, 0.011, 0.014], [i2, 0.008, 0.016]]) ring.forEach((p, i) => { const b = ring[(i + 1) % ring.length]; kit.bar(R.point(p[0], p[1], z), R.point(b[0], b[1], z), rad, P.wood, 8); }); });
+  }
+  // the key block, bevelled
+  R.moulding(c - 0.075, c + 0.075, [[yc + r - 0.02, 0], [yc + r, 0.1], [shelf - 0.2, 0.13], [shelf - 0.17, 0.05], [shelf - 0.17, 0]], P.wood); kit.fine(() => R.poly([[c - 0.045, yc + r + 0.05, 0.1055], [c + 0.045, yc + r + 0.05, 0.1055], [c + 0.045, shelf - 0.23, 0.128], [c - 0.045, shelf - 0.23, 0.128]], P.oakDark));
+  R.box(c - 0.62, c + 0.62, 0, 0.04, 0, 0.42, P.stone);
+  // a dark board over the shelf, and on it two crowded rows of long clay pipes, hung by the bowl
+  R.box(0.045, w - 0.1, shelf, 2.28, 0, 0.02, P.board); R.moulding(0.03, w - 0.085, [[2.28, 0], [2.28, 0.035], [2.31, 0.04], [2.32, 0]], P.wood);
+  for (const [y, z] of [[1.93, 0.05], [1.77, 0.085]]) R.box(0.1, w - 0.15, y - 0.018, y, 0, z, P.oakDark);
+  const N1 = 14, step = (w - 0.34) / (N1 - 1);
+  for (const [y, z, off, foot] of [[1.93, 0.05, 0, 1.47], [1.77, 0.085, 0.5, 1.41]]) for (let i = 0; i < N1 - (off ? 1 : 0); i++) {
+    const s = 0.14 + (i + off) * step, k = (i * 7) % 5, lean = (k - 2) * 0.006, end = foot + (k % 3) * 0.022, p = (ds, h, dz) => R.point(s + ds, h, dz);
+    if (kit.light) { if (i % 2) continue; kit.bar(p(0, y + 0.03, z + 0.01), p(lean, end, z), 0.011, P.clay, 4); continue; }
+    spun(kit, p(0.002, y + 0.012, z + 0.012), p(lean, end, z - 0.01), [[0, 0.0078], [0.5, 0.006], [1, 0.0045], [1, 0]], i % 3 ? P.clay : P.clay2, 8);
+    spun(kit, p(0.002, y + 0.006, z + 0.012), p(0.03, y + 0.07, z + 0.02), [[0, 0], [0.02, 0.01], [0.3, 0.0165], [0.7, 0.0165], [1, 0.0135], [1, 0.0105], [0.7, 0.011], [0.7, 0]], i % 3 ? P.clay : P.clay2, 10);
+  }
 }
 /** A plank table with a dark top, a bright edge and a pale apron, on tapered legs. */
 function board(kit, [x0, x1, y0, y1], legs) {
@@ -292,24 +393,24 @@ function board(kit, [x0, x1, y0, y1], legs) {
 function stein(kit, x, y, a) {
   const z = TABLE; kit.lathe(x, y, [[0, z], [0.056, z], [0.056, z + 0.012], [0.051, z + 0.02], [0.048, z + 0.145], [0.051, z + 0.155], [0.044, z + 0.155], [0.043, z + 0.1], [0, z + 0.1]], P.stein, kit.light ? 7 : 14);
   if (kit.light) return; const q = (r, h) => [x + r * Math.cos(a), y + r * Math.sin(a), z + h], h = [q(0.048, 0.125), q(0.085, 0.12), q(0.092, 0.08), q(0.08, 0.045), q(0.05, 0.035)];
-  for (let i = 0; i < 4; i++) kit.bar(h[i], h[i + 1], 0.008, P.stein, 5);
+  tube(kit, h, 0.0075, P.stein, 8);
 }
 /** A bow-back armchair, its back toward -y before turning. */
 function chair(kit, x, y, deg, k0 = 1, arms = true) {
   kit.at(x, y, deg, () => {
     const m = P.chair, n = kit.light ? 6 : 12, seat = 0.45, top = 0.98;
-    kit.prism(Array.from({ length: n }, (_, i) => { const a = 2 * Math.PI * i / n; const q = (v) => Math.sign(v) * Math.pow(Math.abs(v), 0.55); return [0.22 * k0 * q(Math.cos(a)) * (1 + 0.08 * Math.sin(a)), 0.21 * q(Math.sin(a))]; }), seat - 0.04, seat, m);
+    kit.prism(Array.from({ length: n }, (_, i) => { const a = 2 * Math.PI * i / n; const q = (v) => Math.sign(v) * Math.pow(Math.abs(v), 0.55); return [0.22 * k0 * q(Math.cos(a)) * (1 + 0.08 * Math.sin(a)), 0.21 * q(Math.sin(a))]; }), seat - 0.04, seat, m, { top: P.worn });
     const bow = Array.from({ length: n + 1 }, (_, i) => { const a = Math.PI * i / n; return [0.245 * k0 * Math.cos(a), -0.17 - 0.1 * Math.sin(a), seat + 0.02 + (top - seat - 0.02) * Math.pow(Math.sin(a), 0.62)]; });
-    for (let i = 0; i < n; i++) kit.bar(bow[i], bow[i + 1], 0.015, m, 5);
+    tube(kit, bow, 0.0145, m);
     for (const q of kit.light ? [] : [-0.15, -0.09, -0.03, 0.03, 0.09, 0.15]) { const t = Math.acos(q / 0.245 / 1.0), h = seat + 0.02 + (top - seat - 0.02) * Math.pow(Math.sin(t), 0.62); kit.bar([q * 0.85 * k0, -0.17, seat], [q * k0, -0.17 - 0.1 * Math.sin(t), h], 0.007, m, 4); }
-    if (arms) for (const v of [-1, 1]) { const k = v * k0, A = [[k * 0.225, -0.23, 0.69], [k * 0.28, -0.06, 0.685], [k * 0.275, 0.13, 0.68]]; kit.bar(A[0], A[1], 0.018, m, 5); kit.bar(A[1], A[2], 0.021, m, 5); kit.bar([k * 0.2, 0.08, seat], [k * 0.262, 0.09, 0.68], 0.012, m, 5); }
+    if (arms) for (const v of [-1, 1]) { const k = v * k0, A = [[k * 0.225, -0.23, 0.69], [k * 0.28, -0.06, 0.685], [k * 0.275, 0.13, 0.68]]; spun(kit, A[0], A[1], [[0, 0], [0, 0.013], [1, 0.019]], P.worn); spun(kit, A[1], A[2], [[0, 0.019], [0.7, 0.024], [0.95, 0.021], [1, 0]], P.worn); spun(kit, [k * 0.2, 0.08, seat], [k * 0.262, 0.09, 0.68], [[0, 0.009], [0.4, 0.015], [0.7, 0.01], [1, 0.011]], m); }
     const ft = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [[a * 0.13, b * 0.12, seat - 0.03], [a * 0.215, b * 0.2, 0]]), mid = (l, t) => l[0].map((v, i) => v + (l[1][i] - v) * t);
-    for (const [a, b] of ft) kit.bar(a, b, 0.017, m, 6);
+    for (const [a, b] of ft) spun(kit, a, b, kit.light ? [[0, 0.015], [1, 0.015]] : [[0, 0.013], [0.2, 0.02], [0.36, 0.015], [0.39, 0.02], [0.42, 0.015], [0.6, 0.021], [0.86, 0.013], [0.89, 0.017], [0.92, 0.012], [1, 0.011]], m);
     for (let i = 0; i < 4; i++) for (const t of i % 2 ? [0.55] : [0.45, 0.72]) kit.bar(mid(ft[i], t), mid(ft[(i + 1) % 4], t), 0.009, m, 4);
   });
 }
 function stool(kit, x, y) {
-  const m = P.chair; kit.box(x, y, 0.38, 0.34, 0.41, 0.45, m);
+  const m = P.chair; kit.box(x, y, 0.38, 0.34, 0.41, 0.45, m, { top: P.worn });
   for (const a of [-1, 1]) for (const b of [-1, 1]) kit.bar([x + a * 0.15, y + b * 0.13, 0.42], [x + a * 0.18, y + b * 0.16, 0], 0.017, m, 5);
   for (const b of [-1, 1]) for (const h of [0.14, 0.27]) kit.bar([x - 0.17, y + b * 0.15, h], [x + 0.17, y + b * 0.15, h], 0.01, m, 4);
 }
