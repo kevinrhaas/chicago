@@ -11649,6 +11649,29 @@ step "The Potawatomi woman's blanket stays over her sleeve with her hands claspe
 # Added at the end to keep earlier steps in their --part k/N slots.
 step "Coat armpits no longer fold or shade as a nick (T-4727)" \
   node tools/test_human_h22_round14.mjs
+# T-4729 (People H22 follow-up, round 15; the round 14 review, collars/soldier-crossbelts-1812-
+# shoulders-front and -back): white shards stood out from the 1812 private's crossbelts beside the
+# collar and their tops folded over the shoulders in uneven corners. Cast in along their own crumpled
+# normals, a third of their points missed the coat and kept the weights of its nearest vertex, so as
+# the arms came down from the bind pose neighbouring points went different ways. They now take the
+# weights of the coat cloth nearest each point (human-layover.js rideNearest, LOD0-2) and their
+# sides run along their smoothed line (human-collar.js STRAP_FAIR). On the real exports dressed by
+# dress()'s own passes (CPU, about 10 s), idle, walking, turning and with the arms out, forward and
+# back: over the shoulder no belt point stands out from its place on the coat, the outline runs on,
+# and the coat stays under them. And where the two belts cross on the back no point stands out off
+# the coat in a crease (round 15's first picture run saw a white one there: the strap fairing now
+# keeps its across in the belt's own plane). Not a visual review. Added at the end to keep earlier
+# steps in their --part k/N slots.
+step "The 1812 private's crossbelts keep clean edges over the shoulder as he moves, no shards, no crease where they cross, the coat under them (T-4729)" \
+  node tools/test_human_h22_belt_shoulders.mjs
+
+# People H22 round 15 (T-4728, T-4727): Mary Reynolds' apron strap narrowed over the top of her
+# shoulder so it and its frill stay in off the sleeve (how far out they reach, the frill's corner,
+# the strap above her shoulders' line from the front, the bodice through them), and John Glessner's
+# shoulder seams' open ends lying shaded as the cloth; his armhole pocket held where it is. Node
+# only, not a visual review. Added at the end to keep earlier steps in their --part k/N slots.
+step "Apron strap kept in over the shoulder, coat seam ends shaded as the cloth (T-4728, T-4727)" \
+  node tools/test_human_h22_round15.mjs
 
 check_summary
 exit $CHECK_FAILED
@@ -11664,5 +11687,19 @@ exit $CHECK_FAILED
 # --part k/N slots.
 step "1871 walk ends that ran past a block are spread before its corner, not piled at it (T-4322)" \
   node tools/test_group_keep_behind.mjs
+
+# T-4732 round 15 (People H24 follow-up): round 14's review still saw the pinstripes on John's coat
+# bend in stepped chevrons across the upper chest beside the lapel notch (materials/wool-r14-lapel).
+# That was the arm's skinning, not the lay: the chest beside the armhole carries part of the upper
+# arm, so lowering the arms from the bind pose turned the stripes at every triangle's edge. fabric.js
+# now lays the body's pattern on the garment as it stands with the arms down (LAY.down, layDown,
+# chiLayPos). A figured cloth (dots, a sprig, a damask: LAY.figured) keeps its figures on the bind
+# pose (round 15's second picture run drew a sprig on Kate Ryan's bodice out into a streak). Node only
+# (John's coat, a driver's striped shirt and Kate Ryan's sprigged bodice dressed by the page's passes,
+# bind to idle pose), about 10 s. Not a visual review. Added at the end to keep earlier steps in their
+# --part k/N slots.
+step "John's chest pinstripes run straight across the triangles with the arms down, not in steps (T-4732)" \
+  node tools/test_fabric_t4732_chest_lay.mjs
+
 step "1893 west downtown, Englewood, Ashland Boulevard and the stock yards stand on their surveyed lots and build in both details (T-4935, T-4936)" \
   sh -c 'python3 tools/test_downtown_west_1893.py --check && node tools/test_downtown_west_1893.mjs && python3 tools/build_district_contexts_1893.py --check'
