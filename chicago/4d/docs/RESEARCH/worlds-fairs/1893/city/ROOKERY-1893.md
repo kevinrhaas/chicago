@@ -1,7 +1,8 @@
 # The Rookery, LaSalle and Adams streets
 
 Scene date 1 July 1893. Modules `renderers/web/js/city-1893/rookery.js` (outside) and
-`rookery-court.js` (vestibule, court and light court); place record
+`rookery-court.js` (vestibule, court and light court), with their painted carving, ironwork and marble in
+`rookery-figures.js`; place record
 `data/city_places_1893/rookery_1893.json`.
 
 ## Where it stood
@@ -49,7 +50,9 @@ anything within 3.4 m of it is cut away.
 The two lower storeys are iron and glass between granite corners. The 1912 picture gives every light:
 a narrow and a wide one to each half bay, narrow ones side by side. In the 1891 picture the sashes can
 be seen along the whole front from a very sharp angle, so they stand about 0.1 m behind the brick,
-against 0.5 m on LaSalle and Adams. The panels between storeys have rows of small balusters, not studs.
+against 0.5 m on LaSalle and Adams. On the seventh storey only the bay next LaSalle Street is arched and
+banded with carving; the other eight have square heads and plain piers. The panels under the fourth
+storey have rows of little arches, those of the sixth and seventh a diaper, and those above none.
 
 ## After 1893, and not shown
 
@@ -68,12 +71,14 @@ and the LaSalle vestibule with its bridge and stairs.
 
 ## Not settled by any picture
 
-- The front on Rookery Place. It repeats Quincy Street.
+- The front on Rookery Place. It repeats Quincy Street, its one seventh-storey arch at the Adams end.
+- The lettering over BANK in the court, cut off in the plate at "-VINGS".
 - The light court above the glass roof in 1893. Its openings follow the survey. White glazed brick is
   the usual account; the 1886 report says buff.
 - The inside of the oriel stair above the glass roof.
 - The Adams Street hall, and the west side of the LaSalle vestibule.
-- Exact shades, and the pattern of the figured glass. Plain squares stand for it.
+- Exact shades, and the exact pattern of the figured glass: a curving lead in each small square stands for it.
+- The veining of the marble and the grain of the mosaic floors.
 - The height of the flagpole.
 - The roof behind the parapets.
 - Rooms behind the windows.

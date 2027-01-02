@@ -2,15 +2,27 @@
   "structure_id": "rookery_1893",
   "view": "nw_1893",
   "model": "renderers/web/js/city-1893/rookery.js",
-  "model_sha256": "2396282eb622e5cc62a9e030c7a4693a78bd156dbd31c537eefa868d1d1ba22f",
+  "model_sha256": "e4eeb2cb6a7abbfab6cc550f257a7b2e107ba0a0ec83d2ac123e410b91883dc5",
   "camera_sha256": "43578ffd74a0aca664347a1a3475bd1781d4450370630f186f6643d43acc3e8d",
   "photo_sha256": "336f044e3a2089f4afe2d7a7eec6ee578f9eea6ec485bdbc257a27793b8c66dd",
   "side_by_side": "docs/RESEARCH/photo-match/rookery_1893/nw_1893-side-by-side.jpg",
   "verdict": "unreviewed",
   "differences": [
     {
-      "what": "Carving is built from simple scrolls, studs and leaves, not the exact ornament",
-      "status": "within tolerance"
+      "what": "Brick was mottled; it is now smooth, in fine even courses",
+      "status": "fixed"
+    },
+    {
+      "what": "Cornice and belts did not wrap the corner turrets; belts, sharp reeds and a leafy pendant now follow the print",
+      "status": "fixed"
+    },
+    {
+      "what": "Windows had centre bars and a high meeting rail; now one pane over one, meeting at mid height",
+      "status": "fixed"
+    },
+    {
+      "what": "The corner lamp is redrawn with its flat hat and scrollwork",
+      "status": "fixed"
     },
     {
       "what": "Blinds, open sashes and what stands behind the glass differ from window to window",
