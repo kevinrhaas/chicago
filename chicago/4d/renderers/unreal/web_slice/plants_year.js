@@ -17,13 +17,15 @@ import { FIELD_SPEC } from '/renderers/web/js/near-field.js';
 import { matFamily } from '/renderers/web/js/flora-sward.js';
 import { SETS, STRIDE, BATCH, SAMPLE, GRASS_M, bender, unit, drawnAs, fitted, partsOf, surfaces } from '/__tiles/flora_corridor.js';
 import { hold, materialPort, materialFile, writeGlb, put, sha, slug } from '/__tiles/tile_capture.js';
-import { pack, TILE_M } from '/__tiles/plants_pack.js';
+import { pack, TILE_M, FAR, FAR_BANDS, FAR_EYES_M, FAR_FADE_M, farBand, farSeen } from '/__tiles/plants_pack.js';
 
 /** How far each band of plants is still needed, metres; a shape belongs to the first that holds its own distance. */
-export const REACH = [10, 31, GRASS_M, 132];
+export const REACH = [10, 31, GRASS_M, 88, 132, 175];
 /** Shared shapes for one species of grass, and for each kind of the rest. */
-const SHAPES = (set) => (set === 'flora-near' ? 8 : SETS.find((s) => s.set === set).shapes);
+const SHAPES = (set) => (set === 'flora-near' ? 8 : set === FAR ? 1 : SETS.find((s) => s.set === set).shapes);
 const SQUARE = 10, EYE = 25, RIM = 0.28;
+
+const FAR_FROM_M = GRASS_M - FAR_FADE_M;      // where the near grasses end, a far card stands whole
 
 /* flora.js's own numbers: a slot's stream (scatter, slotStream) and a grass's head (maybeHead, PEDUNCLE). `prove` holds them against the page. */
 const hash3 = (a, b, c) => { let h = Math.imul(a, 0x27d4eb2d) ^ Math.imul(b, 0x165667b1) ^ Math.imul(c, 0x9e3779b1); h = Math.imul(h ^ (h >>> 15), 0x85ebca6b); h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35); return (h ^ (h >>> 16)) >>> 0; };
@@ -95,6 +97,38 @@ export class YearOfPlants {
       }
     }
     return list;
+  }
+
+  /** The page deals for a visitor who stands here and looks one way, along the ground. */
+  async gaze(e, n, yaw) {
+    await this.rest(); const y = this.a.terrain.groundHeight(e, n) + 1.7; this.cam.fov = 60; this.cam.updateProjectionMatrix(); this.cam.position.set(e, y, -n); this.cam.lookAt(e + Math.sin(yaw) * 100, y, -n - Math.cos(yaw) * 100); this.cam.updateMatrixWorld(true); this.F.update(0, this.cam); await this.F.settle();
+  }
+  /** What the page stands far off round one eye: each band's cards where the eye has all of them. */
+  async farFrom(i, j) {
+    const key = `${i},${j}`, kept = this.farKept ??= new Map(); if (kept.has(key)) return kept.get(key);
+    const e0 = i * FAR_EYES_M, n0 = j * FAR_EYES_M, o = this.meshes.get(FAR), out = [], got = new Set(), m = o.instanceMatrix.array, g = o.geometry.attributes;
+    // A visitor sees 124 degrees of them at once (flora.js, CONE_COS), and the page has room for no more: three looks go round.
+    for (const way of [0, 1, 2]) {
+    await this.gaze(e0, n0, way * Math.PI * 2 / 3);
+    if (o.count >= o.instanceMatrix.count) throw new Error(`the page has no room for all its far cards at ${e0}, ${n0}`);
+    for (let q = 0; q < o.count; q++) {
+      const e = m[q * 16 + 12], n = -m[q * 16 + 14], d = Math.hypot(e - e0, n - n0), ring = [0, 1, 2, 3].map((c) => g.aChiRing.getComponent(q, c)), [band] = farBand(ring), [lo, hi] = farSeen(band);
+      // It turns to the eye by itself, so its own shape is the one that faces south; the shader is asked from the north-east (flora_corridor.js, `still`).
+      const at = `${e},${n}`; if (got.has(at)) continue;
+      if (band.kin && d > lo && d < hi) { got.add(at); out.push({ set: FAR, kin: band.kin, matrix: new THREE.Matrix4().fromArray(m, q * 16), flora: [0, 1, 2].map((c) => g.aFlora.getComponent(q, c)).concat(Math.PI / 4), colour: [0, 1, 2].map((c) => o.instanceColor.getComponent(q, c)), family: 0, rise: 0, confidence: g._confidence.getX(q), reach: band.outer, ring: [ring[0], Math.max(ring[2], FAR_FROM_M)], e, n }); }
+    }
+    }
+    kept.set(key, out); if (kept.size > 600) kept.delete(kept.keys().next().value); return out;
+  }
+  /** The far prairie of a tile. Each card is seen from several eyes, and all that have its spot in view must have it: that is the proof that none is missed. */
+  async far(E, N, side = TILE_M) {
+    const found = new Map(), eyes = [], most = Math.max(...FAR_BANDS.map((b) => farSeen(b)[1])), name = (p) => `${p.kin} ${p.e.toFixed(3)},${p.n.toFixed(3)}`, off = (v, a) => Math.max(a - v, v - a - side, 0);
+    for (let j = Math.floor((N - most) / FAR_EYES_M); j * FAR_EYES_M <= N + side + most; j++) for (let i = Math.floor((E - most) / FAR_EYES_M); i * FAR_EYES_M <= E + side + most; i++) {
+      const x = i * FAR_EYES_M, y = j * FAR_EYES_M; if (Math.hypot(off(x, E), off(y, N)) >= most) continue;
+      const own = (await this.farFrom(i, j)).filter((p) => p.e >= E && p.e < E + side && p.n >= N && p.n < N + side); eyes.push({ x, y, own: new Set(own.map(name)) }); for (const p of own) found.set(name(p), p);
+    }
+    for (const [k, p] of found) for (const eye of eyes) { const d = Math.hypot(p.e - eye.x, p.n - eye.y), [lo, hi] = farSeen(FAR_BANDS.find((b) => b.kin === p.kin)); if (d > lo + 0.01 && d < hi - 0.01 && !eye.own.has(k)) throw new Error(`the far card ${k} is not there for the eye at ${eye.x}, ${eye.y}`); }
+    return [...found.values()].filter((p) => p.ring[0] > GRASS_M);   // what ends before our grasses do is never seen
   }
 
   /** Is a clump beside blocked or trodden ground? The page asks its grid at four points round the root, and darkens the clump there (flora-gpu-near.js, `rim`). */
@@ -180,12 +214,15 @@ export class Shapes {
   }
   /** Shapes for one group, from [plant, its own shape] pairs: each next one is the plant that the shapes so far fit worst. */
   async choose(group, all) {
-    const { year, wear } = this, some = all.length <= SAMPLE ? all : Array.from({ length: SAMPLE }, (_, k) => all[Math.floor(k * all.length / SAMPLE)]), set = some[0][0].set, how = SETS.find((s) => s.set === set), near = some.map(() => Infinity); let next = 0;
+    const { year, wear } = this, some = all.length <= SAMPLE ? all : Array.from({ length: SAMPLE }, (_, k) => all[Math.floor(k * all.length / SAMPLE)]), set = some[0][0].set, how = SETS.find((s) => s.set === set) ?? {}, near = some.map(() => Infinity); let next = 0;
     for (let k = 0; k < Math.min(SHAPES(set), some.length); k++) {
       const [q, shape] = some[next]; let worst = -1; some.forEach(([x, p], i) => { near[i] = Math.min(near[i], fitted(p, shape, x.flora).mean); if (near[i] > worst) { worst = near[i]; next = i; } });
-      const own = year.bend(set)(year.meshes.get(set).geometry, [q]), levels = [{ distance_m: 0, parts: partsOf(own.data, own.verts, 0, q, wear, year.bloom) }]; let gone = all.reduce((m, [x]) => Math.max(m, x.reach), 0);
+      // A far card has no turn of its own on the web (0); the 45 degrees in `q` are those of the eye that asks, and only the face is turned back by them.
+      const own = year.bend(set)(year.meshes.get(set).geometry, [set === FAR ? { ...q, flora: [...q.flora.slice(0, 3), 0] } : q]), levels = [{ distance_m: 0, parts: partsOf(own.data, own.verts, 0, q, wear, year.bloom) }]; let gone = all.reduce((m, [x]) => Math.max(m, x.reach), 0);
       for (const [mesh, from, to] of [[how.far, set === 'flora-near' ? 6.7 : 20.9, set === 'flora-near' ? 31 : 131.7], [how.card, 31, GRASS_M]]) { if (!mesh) continue; const r = year.bend(mesh)(year.meshes.get(mesh).geometry, [q]), parts = partsOf(r.data, r.verts, 0, q, wear, year.bloom); if (parts.length) { levels.push({ distance_m: from, parts }); gone = to; } }
       gone = Math.round(gone * 10) / 10; const band = REACH.findIndex((r) => r >= gone); if (band < 0) throw new Error(`${group} is drawn to ${gone} m, past the last band`);
+      // It turns its face to the visitor, and its light with it: a normal beside the face would be lit from the wrong side.
+      if (set === FAR) for (const { d } of levels[0].parts) for (let v = 0; v < d.N.length; v += 3) if (Math.abs(d.N[v]) > 0.02 || !(d.N[v + 2] > 0)) throw new Error(`a far card's light does not face the way it does: ${[...d.N.slice(v, v + 3)].map((x) => x.toFixed(2))}`);
       const id = await this.prototype(`flora ${this.slug(set.replace('flora-', ''))}${q.kin ? ` ${q.kin}` : ''}`, levels, gone);
       this.hold({ id, group, band, gone_m: gone, set, kin: q.kin, matrix: q.matrix.toArray(), flora: q.flora, colour: q.colour, family: q.family, rise: q.rise, confidence: q.confidence }); if (worst < 0.003) break;
     }
@@ -216,7 +253,7 @@ export async function packTile({ year, shapes, i, j }) {
   const stand = (q, p, choice) => {
     let best = null, least = Infinity; for (const c of choice) { const few = new Float32Array(c.few.length); for (let v = 0, w = 0; w < few.length; v += 3 * c.step, w += 3) { few[w] = p[v]; few[w + 1] = p[v + 1]; few[w + 2] = p[v + 2]; } const m = fitted(few, c.few, q.flora).mean; if (m < least) { least = m; best = c; } }
     const f = fitted(p, best.p, q.flora); T.copy(q.matrix).multiply(turn.makeRotationY(q.flora[3] + f.turn)).decompose(at, way, size); hist[Math.min(999, Math.floor(f.mean * 1000))]++;
-    rows.push({ shape: best.k, e: at.x, n: -at.z, up: at.y, turn: way.toArray(), spread: q.flora[1] * f.w, height: q.flora[0] * f.h, tint: q.colour.map((c) => c * 1.6) }); const s = `${q.set}|${q.kin}`, id = shapes.list[best.k].id; count[s] = (count[s] || 0) + 1; standing[id] = (standing[id] || 0) + 1;
+    rows.push({ shape: best.k, e: at.x, n: -at.z, up: at.y, turn: way.toArray(), spread: q.flora[1] * f.w, height: q.flora[0] * f.h, tint: q.colour.map((c) => c * 1.6), ring: q.ring }); const s = `${q.set}|${q.kin}`, id = shapes.list[best.k].id; count[s] = (count[s] || 0) + 1; standing[id] = (standing[id] || 0) + 1;
   };
   const flush = (set) => {
     const list = wait.get(set); if (!list?.length) return; wait.set(set, []);
@@ -226,7 +263,7 @@ export async function packTile({ year, shapes, i, j }) {
   const add = (got) => { for (const p of got) { if (!wait.has(p.set)) wait.set(p.set, []); wait.get(p.set).push(p); if (wait.get(p.set).length >= BATCH) flush(p.set); } };
   for (let y = 0; y < TILE_M / SQUARE; y++) for (let x = 0; x < TILE_M / SQUARE; x++) { const e = E + x * SQUARE, n = N + y * SQUARE; if (!year.grown(e + 5, n + 5, 5)) continue; const got = year.grasses(e, n); if (got.length && !proved) proved = await year.prove(e + 5, n + 5); add(got); await year.rest(); }
   for (let y = 0; y < TILE_M / EYE; y++) for (let x = 0; x < TILE_M / EYE; x++) if (year.grown(E + (x + 0.5) * EYE, N + (y + 0.5) * EYE)) add(await year.others(E + x * EYE, N + y * EYE));
-  for (const set of [...wait.keys()]) flush(set);
+  add(await year.far(E, N)); for (const set of [...wait.keys()]) flush(set);
   // What the sample never met gets shapes of its own now, so that no plant is left out.
   for (const [g, all] of [...strange].sort((p, q) => (p[0] < q[0] ? -1 : 1))) { await shapes.choose(g, all); for (const [q, p] of all) stand(q, p, shapes.by.get(g)); }
   if (!rows.length) return null;
@@ -249,6 +286,12 @@ export async function open(a, held) {
   };
   const shapes = new Shapes(year, { shapes: held?.shapes ?? [], wear, prototype, slug });
   return {
+    /** Where the web's ground takes the far prairie's colour and how much of it is grass (terrain.js, FAR_SWARD_FRAGMENT): its own map, and the numbers that go with it. */
+    sward: async () => {
+      let u = null; a.terrain.group.traverse((o) => { for (const m of [].concat(o.material ?? [])) { const v = a.renderer.properties.get(m).uniforms; if (v?.uFarSwMap?.value && v.uFarSwRamp.value.z > 0) u ??= v; } });
+      if (!u) return null; const map = await materialPort(a.renderer, { shaderPatched: new Set() }).read(u.uFarSwMap.value), b = u.uFarSwBox.value, r = u.uFarSwRamp.value;
+      await put('sward/far.bin', map.px.filter((_, i) => i % 4 === 3)); return { file: 'sward/far.bin', w: map.w, h: map.h, box: [b.x, b.y, 1 / b.z, 1 / b.w], start_m: r.x, full_m: r.y, streak: r.z, grain_m: r.w };
+    },
     told: () => ({ shapes: shapes.list.map((s) => ({ ...s, ...filed.get(s.id) })), materials }),
     sample: async (tiles) => ({ ...await sampleYear({ year, shapes, tiles }), drawn_otherwise: year.odd, at_an_edge: year.edge }),
     async pack(i, j) { year.odd = year.edge = year.proved = 0; const t = await packTile({ year, shapes, i, j }); if (!t) return { plants: null }; await put(`plants/e${i}_n${j}.bin`, t.bytes); return { ...t, bytes: t.bytes.length, drawn_otherwise: year.odd, at_an_edge: year.edge, height_off_m: year.lift }; },

@@ -93,8 +93,8 @@ export function bender(a, mesh) {
 
 /* ---- the surfaces: what the web's fragment shader cuts and tints a leaf with ---- */
 export async function surfaces(port, uniforms, sha) {
-  const mk = async (name, img, cut) => { const json = { pbrMetallicRoughness: { baseColorFactor: [1, 1, 1, 1], metallicFactor: 0, roughnessFactor: 0.9, ...(img ? { baseColorTexture: { index: 0 } } : {}) }, ...(cut ? { alphaMode: 'MASK', alphaCutoff: cut } : {}), doubleSided: true };
-    const id = `${name}_${(await sha(JSON.stringify(json), img ? img.hash : '')).slice(0, 12)}`; return { id, json: { name: id, ...json }, textures: img ? [{ ...img, wrapS: 33071, wrapT: 33071 }] : [], vertexColours: true, channels: new Set([0]) }; };
+  const mk = async (name, img, cut, bent) => { const json = { pbrMetallicRoughness: { baseColorFactor: [1, 1, 1, 1], metallicFactor: 0, roughnessFactor: 0.9, ...(img ? { baseColorTexture: { index: 0 } } : {}) }, ...(bent ? { normalTexture: { index: 1, scale: 1 } } : {}), ...(cut ? { alphaMode: 'MASK', alphaCutoff: cut } : {}), doubleSided: true };
+    const id = `${name}_${(await sha(JSON.stringify(json), (img ? img.hash : '') + (bent ? bent.hash : ''))).slice(0, 12)}`; return { id, json: { name: id, ...json }, textures: [img, bent].filter(Boolean).map((t) => ({ ...t, wrapS: 33071, wrapT: 33071 })), vertexColours: true, channels: new Set([0]) }; };
   const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const leaf = await port.read(uniforms.uChiFoliage.value), sward = await port.read(uniforms.uChiSward.value);
   const srgb = (lin) => Math.round(255 * Math.min(1, lin <= 0.0031308 ? lin * 12.92 : 1.055 * lin ** (1 / 2.4) - 0.055)), linear = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
@@ -102,6 +102,8 @@ export async function surfaces(port, uniforms, sha) {
   const blade = new Uint8Array(leaf.px); for (let i = 0; i < blade.length; i += 4) { const thin = sm(0.095, 0.71, linear(leaf.px[i + 1])); [[0.81, 1.19], [0.9, 1.07], [0.84, 1]].forEach(([a, b], k) => { blade[i + k] = srgb(linear(leaf.px[i + k]) * (a + (b - a) * thin) / LEAF_GAIN); }); }
   // flora.js's sward branch, as colour: tone, litter and the shade at the foot of a tuft.
   const px = new Uint8Array(sward.px.length);
+  // Its blue says how far each stem of a tuft's sheet turns to the side: carried as a normal picture, whose red is that blue (import_plants.py, `ROLL`).
+  const turns = new Uint8Array(sward.px.length); for (let i = 0; i < turns.length; i += 4) { turns[i] = sward.px[i + 2]; turns[i + 1] = 128; turns[i + 2] = turns[i + 3] = 255; }
   for (let y = 0; y < sward.h; y++) for (let x = 0; x < sward.w; x++) {
     const i = (y * sward.w + x) * 4, r = sward.px[i] / 255, g = sward.px[i + 1] / 255, v = (y / sward.h * 2) % 1, litter = g * (1 - 0.56 * v);
     const base = (0.4 + r) * (0.77 + 0.24 * sm(0.04, 0.72, v)) * (0.68 + 0.32 * sm(0.01, 0.25, v));
@@ -117,7 +119,7 @@ export async function surfaces(port, uniforms, sha) {
     floret(u, v).forEach((c, k) => { mask[(y * N * 2 + N + x) * 4 + k] = srgb(c / FLORET_GAIN); });
   }
   const img = async (w, h, p) => ({ w, h, px: p, opaque: false, hash: await sha(`${w}x${h}`, p) });
-  return { leaf: await mk('flora_leaf', await img(leaf.w, leaf.h, blade), 0.35), sward: await mk('flora_sward', await img(sward.w, sward.h, px), 0.46), mask: await mk('flora_mask', await img(N * 2, N, mask), 0.5), solid: await mk('flora_solid', null, null) };
+  return { leaf: await mk('flora_leaf', await img(leaf.w, leaf.h, blade), 0.35), sward: await mk('flora_sward', await img(sward.w, sward.h, px), 0.46, await img(sward.w, sward.h, turns)), mask: await mk('flora_mask', await img(N * 2, N, mask), 0.5), solid: await mk('flora_solid', null, null) };
 }
 /** The most by which the web's shader lifts a leaf and a floret over the plant's own colour. */
 const LEAF_GAIN = 1.19, FLORET_GAIN = 1.25;
@@ -135,8 +137,9 @@ function wears(z, fam, dither, bloom = 1) {
   if (z > 3.5 && z < 4.5) return ['mask', (u, v) => [u / 2, v], [FLORET_GAIN, FLORET_GAIN, FLORET_GAIN]];
   if (z > 4.5 && z < 5.5) return ['mask', (u, v) => [0.5 + u / 2, v], spent.map((c) => c * FLORET_GAIN)];
   if (z > 5.5 && z < 7.5) return ['solid', () => [0, 0], spent.map((c) => c * 0.96)];   // too small for its florets to show: the shader's own mean
-  // A long blade: ribs, keel and rolled edge at their mean over its breadth, and the straw of its tip.
-  if (z > 2.5 && z < 3.05) return ['solid', () => [0, 0], (u, v) => { const t = Math.min(1, Math.max(0, (v - 0.73) / 0.27)), tip = t * t * (3 - 2 * t) * 0.54; return [1.28, 0.92, 0.59].map((c) => 0.922 * (1 + (c - 1) * tip)); }];
+  // A long blade: its ribs, keel and rolled edge are drawn in Unreal (import_plants.py, `ROLL`) from the place across it, and told from the other
+  // plain surfaces by a second coordinate of 1 or more. Here their mean over its breadth, and the straw of its tip.
+  if (z > 2.5 && z < 3.05) return ['solid', (u, v) => [u, 1 + Math.min(1, Math.max(0, v))], (u, v) => { const t = Math.min(1, Math.max(0, (v - 0.73) / 0.27)), tip = t * t * (3 - 2 * t) * 0.54; return [1.28, 0.92, 0.59].map((c) => 0.922 * (1 + (c - 1) * tip)); }];
   return ['solid', () => [0, 0]];
 }
 
@@ -163,8 +166,11 @@ export function fitted(q, p, [hi, wi]) {
  * Left out: the brighter rim of a wild petal, and the small bounce of the sky between blades.
  */
 export const GLOW_MOST = 8;
+/** A card stands for many blades, lit ones and shaded ones, so the web gives it this share of one blade's light (flora.js, `cardMat`). */
+export const CARD_MEMBRANE = 0.3;
 function glows(z, sees, lift) {
   if (z < -0.5) return 0;
+  if (z > 3.5 && z < 4.5) return Math.min(2.3, Math.max(0, sees)) ** 2 * CARD_MEMBRANE * Math.max(...lift);
   const open = Math.min(2.3, Math.max(0, sees)) ** 2 * (z > 3.05 && z < 3.5 ? 0.68 : 1) * (z >= 0.5 && z < 2.5 ? 0.68 : 1) * (z >= 4.5 ? 0.12 : 1);
   return open * Math.max(...lift);
 }

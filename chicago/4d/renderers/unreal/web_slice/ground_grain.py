@@ -84,6 +84,32 @@ TURF_SHOWN = TURF_NOISE + ('float V = 0.30 * (W.Noise(EN / 0.9 + 21) - 0.5);\n'
                            'return lerp(Dark * 0.62, Light, saturate((T.r - 0.22) * 2.1 + V)) / lerp(Dark * 0.62, Light, saturate((Mean - 0.22) * 2.1 + V));')
 
 
+# The far prairie (terrain.js, FAR_SWARD_FRAGMENT): from a visitor's near grasses on, the web lays the blades once more over its ground,
+# turned and eleven times as large, which a flat view draws out into long streaks; from above they fade. The picture of a tile was taken
+# from above, so it has the far prairie's colour and its patches and lacks only these. Where and how strongly: the web's own map (plants_year.js, `sward`).
+# Left out: the web holds them back by six tenths at the very edge of the water.
+FAR_SAYS = ('mat2(0.6157, 0.7880, -0.7880, 0.6157) * chiFsEN / uFarSwRamp.w', 'texture2D(uSward, chiFsUv).r / max(uSwardMean, 1e-6)', 'smoothstep(uFarSwRamp.x, uFarSwRamp.y, distance(vChiWorld, cameraPosition))',
+            'smoothstep(0.12, 0.34, abs(cameraPosition.y - vChiWorld.y) / max(distance(vChiWorld, cameraPosition), 1.0))', 'mix(mix(1.0, chiFsGrain, uFarSwRamp.z),')
+FAR_AT = 'return (float2(P.x, -P.y) / 100 - Box.xy) / Box.zw;'
+FAR_BLADES_AT = 'float2 EN = float2(P.x, -P.y) / 100; return float2(0.6157 * EN.x - 0.7880 * EN.y, 0.7880 * EN.x + 0.6157 * EN.y) / Metres;'
+FAR_HERE = ('if (any(At <= 0) || any(At >= 1)) return 0;\n'
+            'return M * smoothstep(Start, Full, length(Near) / 100);')
+FAR_SHOWN = 'return lerp(1 + Streak * (Blades.r / Mean - 1), 1, smoothstep(0.12, 0.34, abs(Near.z) / max(length(Near), 100)));'
+
+
+def far(out: Path, sward: dict, export: Path, web=WEB) -> dict:
+    """The map of the far prairie as a picture, with the web's numbers."""
+    text = re.sub(r'\s+', ' ', (Path(web) / 'terrain.js').read_text())
+    for line in FAR_SAYS:
+        if text.count(line) != 1:
+            raise ValueError(f"terrain.js: the far prairie's line is there {text.count(line)} times, not once: {line[:80]}")
+    share = (Path(export) / sward['file']).read_bytes()
+    if len(share) != sward['w'] * sward['h'] or not any(share):
+        raise ValueError(f"{sward['file']}: {len(share)} bytes, {sum(map(bool, share))} of them over nothing, are no map of {sward['w']} x {sward['h']}")
+    (out / 'far.png').write_bytes(png(b''.join(bytes((v, v, v, 255)) for v in share), sward['w'], sward['h']))
+    return {**sward, 'file': str(out / 'far.png')}
+
+
 def turf_files(year, web=WEB, data=DATA) -> list:
     """What the turf of this year is made of: nothing in a year whose record has no community with its own bounds."""
     index = json.loads((Path(data) / 'index.json').read_text())
@@ -133,8 +159,8 @@ def png(rgba: bytes, size: int, high: int | None = None) -> bytes:
     return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', size, high or size, 8, 6, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(rows, 9)) + chunk(b'IEND', b'')
 
 
-def write(out: Path, web=WEB, year=None) -> dict:
-    """The two tiles as PNG in `out`: {name: {file, size, metres, mean, tone, relief}}, and the turf of a year that has one."""
+def write(out: Path, web=WEB, year=None, sward=None, export=None) -> dict:
+    """The two tiles as PNG in `out`: {name: {file, size, metres, mean, tone, relief}}, the turf of a year that has one, and the far prairie of an export that brings its map."""
     out.mkdir(parents=True, exist_ok=True)
     said = json.loads(subprocess.run(['node', '--input-type=module', '-e', NODE, str(web), str(out)], check=True, capture_output=True, text=True).stdout)
     for name, n in numbers(web).items():
@@ -149,4 +175,6 @@ def write(out: Path, web=WEB, year=None) -> dict:
         said[name].update(n, file=str(out / f'{name}.png'))
     if year and (town := turf(out, year, web)):
         said['turf'] = town
+    if sward:
+        said['far'] = far(out, sward, export, web)
     return said

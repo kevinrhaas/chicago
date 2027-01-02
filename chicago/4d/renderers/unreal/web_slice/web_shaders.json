@@ -42,7 +42,7 @@
    },
    {
     "name": "^baked from above: terrain",
-    "gap": "the coarse grain of the far prairie, long streaks at a flat angle; its colour is in the ground's picture"
+    "by": "its colour is in the ground's picture, and ground_grain.py lays the far prairie's long streaks by the web's own map, which comes with the year's packed plants"
    }
   ],
   "batch-instance.js": [
