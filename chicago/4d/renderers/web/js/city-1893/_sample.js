@@ -4,8 +4,8 @@ export function draw(kit) {
   const W = kit.wall(ring, { closed: true });
   const ops = [];
   for (let i = 0; i < 4; i++) { ops.push({ s: 2 + i * 3.3, w: 1.2, y: 5, h: 2.2, head: 'seg', sill: {}, hood: { m: M.limestone, key: .2 }, sash: {} }, { s: 2 + i * 3.3, w: 1.4, y: 8.6, h: 2.4, head: 'round', sill: {}, hood: { m: M.terracotta }, sash: { lights: [1, 1] } }); }
-  ops.push({ s: 3, w: 4, y: .5, h: 3, sash: { type: 'plate', transom: .6, frame: M.paintGreen } }, { s: 7, w: 1.4, y: 0, h: 3.2, sash: { type: 'door', frame: M.oak } });
-  W.skin({ y1: 12 }, M.brickRed, ops);
+  ops.push({ s: 3, w: 4, y: 1.3, h: 2.2, sash: { type: 'plate', transom: .6, frame: M.paintGreen } }, { s: 7, w: 1.4, y: 1.3, h: 2.4, sash: { type: 'door', frame: M.oak } });
+  W.skin({ y1: 1.2 }, M.rockLimestone, []); W.skin({ y0: 1.2, y1: 12 }, M.pressedRed, ops.map((o) => ({ ...o, sash: { frame: M.paintGreen, ...o.sash } })));
   W.cornice(0, W.length, 12.4, { h: 1, out: .7, dentils: .3, brackets: 1.5 });
   W.awning(8.5, 13, 3.4); W.sign({ text: 'E. H. ROBINSON DRUGGIST', s: 6.5, y: 4, w: 9, h: .6, bg: '#26231f' });
   kit.slope(ring, 12.4, 15, 1.5, M.slate, { top: M.gravel });

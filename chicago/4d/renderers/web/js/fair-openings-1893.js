@@ -317,8 +317,12 @@ varying vec4 vFairPane;
  */
 export const paneGlsl = /* glsl */`
     float fairPaneOn = 0.0;
-    if (abs(vFairPane.z) > 0.25 && vFairPane.w > 0.25) {
+    if (abs(vFairPane.z) > 0.15 && vFairPane.w > 0.15) {
       fairPaneOn = 1.0;
+      // a city building's window (fair-photo-1893.js FAMILY sash, light, sash4): its colour is the sash's paint
+      float fairCity = step(11.5, vFairFamily) * step(vFairFamily, 14.5);
+      vec3 fairPaint = diffuseColor.rgb;
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.017, 0.032, 0.051), fairCity);
       float fairShut = step(vFairPane.z, 0.0);
       vec2 fairQ = vFairPane.xy, fairWH = vec2(abs(vFairPane.z), vFairPane.w);
       vec2 fairCorner = floor((fairUv - fairQ) * 8.0 + 0.5);
@@ -326,11 +330,12 @@ export const paneGlsl = /* glsl */`
       vec2 fairIn = min(fairQ, fairWH - fairQ);
       float fairAcross = fairWH.x > ${PANE.grid_w.toFixed(2)} ? floor(fairWH.x / ${PANE.light_w.toFixed(2)} + 0.5) : (fairWH.x > ${PANE.pair_w.toFixed(2)} ? 2.0 : 1.0);
       float fairUp = fairWH.y > ${PANE.grid_h.toFixed(2)} ? floor(fairWH.y / ${PANE.light_h.toFixed(2)} + 0.5) : 2.0;
+      if (fairCity > 0.5) { fairAcross = vFairFamily > 13.5 ? 2.0 : 1.0; fairUp = vFairFamily > 12.5 && vFairFamily < 13.5 ? 1.0 : 2.0; }
       vec2 fairPitch = fairWH / vec2(fairAcross, fairUp);
       float fairEdgePx = max(fairPanePx.x, fairPanePx.y);
       float fairFrame = 1.0 - smoothstep(${PANE.frame.toFixed(3)} - fairEdgePx, ${PANE.frame.toFixed(3)} + fairEdgePx, min(fairIn.x, fairIn.y));
       float fairBarX = fairAcross > 1.5 ? fpGroove(fpRepeat(fairQ.x, fairPitch.x), ${PANE.bar.toFixed(3)}, fairPanePx.x) : 0.0;
-      float fairBarY = fpGroove(fpRepeat(fairQ.y, fairPitch.y), fairUp < 2.5 ? ${PANE.rail.toFixed(3)} : ${PANE.bar.toFixed(3)}, fairPanePx.y);
+      float fairBarY = fairUp < 1.5 ? 0.0 : fpGroove(fpRepeat(fairQ.y, fairPitch.y), fairUp < 2.5 ? ${PANE.rail.toFixed(3)} : ${PANE.bar.toFixed(3)}, fairPanePx.y);
       float fairWood = max(fairFrame, max(fairBarX, fairBarY));
       // the glass: each light a little out of true with its neighbours, paler toward the sky
       vec2 fairLight = floor(fairQ / fairPitch);
@@ -348,7 +353,7 @@ export const paneGlsl = /* glsl */`
         float fairInto = fairRay.z;
         fairRay.z = max(fairRay.z, 0.03);
         int fairFam = int(vFairFamily + 0.5);
-        bool fairHome = fairFam == ${ROOM_FAMILIES[0]} || fairFam == ${ROOM_FAMILIES[1]} || fairFam == ${ROOM_FAMILIES[2]};
+        bool fairHome = fairFam == ${ROOM_FAMILIES[0]} || fairFam == ${ROOM_FAMILIES[1]} || fairFam == ${ROOM_FAMILIES[2]} || fairCity > 0.5;
         float fairSill = fairWH.y > ${ROOM.tall_h.toFixed(2)} ? ${ROOM.sill_tall.toFixed(2)} : ${ROOM.sill.toFixed(2)};
         float fairTop = max(${ROOM.ceiling.toFixed(2)}, fairWH.y + fairSill + ${ROOM.over.toFixed(2)}) + ${ROOM.ceiling_more.toFixed(2)} * fairSeed - fairSill;
         float fairDeep = fairHome ? ${ROOM.depth.toFixed(2)} + ${ROOM.depth_more.toFixed(2)} * fairSeed2 : ${ROOM.plain_depth.toFixed(2)};
@@ -423,7 +428,7 @@ export const paneGlsl = /* glsl */`
           }
         }
         // and on a stand at some windows a plant in a pot, a hand's breadth behind the glass
-        if (fairHome && fpHash(fairCorner + 61.7) < ${ROOM.plants.toFixed(2)}) {
+        if (fairHome && fairCity < 0.5 && fpHash(fairCorner + 61.7) < ${ROOM.plants.toFixed(2)}) {
           float fairTs = 0.3 / fairRay.z;
           vec2 fairS = fairO.xy + fairRay.xy * fairTs - vec2(fairWH.x * (0.3 + 0.4 * fpHash(fairCorner + 77.3)), 0.0);
           float fairPot = step(abs(fairS.x), 0.085) * step(-0.02, fairS.y) * step(fairS.y, 0.15);
@@ -449,7 +454,7 @@ export const paneGlsl = /* glsl */`
       float fairDrawn = smoothstep(-0.006, 0.006, fairQ.y - fairWH.y * (1.0 - fairBlind)) * step(0.001, fairBlind);
       vec3 fairLinen = vec3(0.36, 0.31, 0.22) * (0.5 + 0.35 * fairSeed + 0.06 * fairTilt);
       fairGlass = mix(fairGlass, fairLinen, fairDrawn * 0.88);
-      float fairHang = fairSeed2 < ${PANE.curtains.toFixed(2)} ? 1.0 - smoothstep(0.0, 1.0, (fairIn.x - ${PANE.frame.toFixed(3)}) / (fairWH.x * (0.16 + 0.12 * fairUpIt))) : 0.0;
+      float fairHang = fairSeed2 < mix(${PANE.curtains.toFixed(2)}, 0.2, fairCity) ? 1.0 - smoothstep(0.0, 1.0, (fairIn.x - ${PANE.frame.toFixed(3)}) / (fairWH.x * (0.16 + 0.12 * fairUpIt))) : 0.0;
       float fairFold = 0.62 + 0.38 * fpNoise(vec2(fairQ.x * 46.0 + fairSeed * 9.0, fairQ.y * 1.3));
       fairGlass = mix(fairGlass, vec3(0.40, 0.38, 0.33) * fairFold, fairHang * 0.7 * (1.0 - fairDrawn));
       // a blind drawn all the way: the builder's own cloth behind the sash, its hem a hand above the sill
@@ -460,7 +465,7 @@ export const paneGlsl = /* glsl */`
       float fairJamb = 1.0 - smoothstep(${PANE.frame.toFixed(3)}, ${(PANE.frame + 0.07).toFixed(3)}, fairIn.x);
       fairGlass *= 1.0 - 0.6 * max(fairHead, 0.55 * fairJamb);
       // the sash: painted, its lower edges in the shade of the rails above
-      vec3 fairSash = vec3(0.56, 0.52, 0.42) * (0.78 + 0.22 * smoothstep(0.0, ${PANE.frame.toFixed(3)}, fairIn.y));
+      vec3 fairSash = mix(vec3(0.56, 0.52, 0.42), fairPaint, fairCity) * (0.78 + 0.22 * smoothstep(0.0, ${PANE.frame.toFixed(3)}, fairIn.y));
       diffuseColor.rgb = mix(fairGlass, fairSash, fairWood);
     }
 `;

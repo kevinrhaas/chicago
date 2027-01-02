@@ -1,36 +1,36 @@
 {
- "structure_id": "womans_temple_1893",
- "view": "main-entrance-c1892",
- "model": "renderers/web/js/city-1893/womans-temple.js",
- "model_sha256": "4ba1c04411264f7b0c5006b013c8a6d0dbe6e0b67e720fd22915f3026147876c",
- "camera_sha256": "80f3e9113f2c3644ce9a435c3cd685a93214451032ae89c0c0d50dcfb5b64c6d",
- "photo_sha256": "0761357c1cd98589083a87091cecc17e9d1899e37007c0741965e6e84f9744e8",
- "side_by_side": "docs/RESEARCH/photo-match/womans_temple_1893/main-entrance-c1892-side-by-side.jpg",
- "verdict": "differs",
- "differences": [
-  {
-   "what": "The stone carving is made of simple scrolls and buds, not the exact leaves",
-   "status": "within tolerance"
-  },
-  {
-   "what": "People, carriages, lamps and the neighbouring buildings",
-   "status": "not shown"
-  },
-  {
-   "what": "Blinds and open sashes differ from window to window",
-   "status": "within tolerance"
-  },
-  {
-   "what": "The walk rises about 0.27 m toward the porch; the scene keeps it level",
-   "status": "within tolerance"
-  },
-  {
-   "what": "The wooden doors stand open in the plate and shut here",
-   "status": "within tolerance"
-  },
-  {
-   "what": "The balusters have leaf-covered heads; here they have a few leaves each",
-   "status": "within tolerance"
-  }
- ]
+  "structure_id": "womans_temple_1893",
+  "view": "main-entrance-c1892",
+  "model": "renderers/web/js/city-1893/womans-temple.js",
+  "model_sha256": "4ba1c04411264f7b0c5006b013c8a6d0dbe6e0b67e720fd22915f3026147876c",
+  "camera_sha256": "80f3e9113f2c3644ce9a435c3cd685a93214451032ae89c0c0d50dcfb5b64c6d",
+  "photo_sha256": "0761357c1cd98589083a87091cecc17e9d1899e37007c0741965e6e84f9744e8",
+  "side_by_side": "docs/RESEARCH/photo-match/womans_temple_1893/main-entrance-c1892-side-by-side.jpg",
+  "verdict": "differs",
+  "differences": [
+    {
+      "what": "The stone carving is made of simple scrolls and buds, not the exact leaves",
+      "status": "within tolerance"
+    },
+    {
+      "what": "People, carriages, lamps and the neighbouring buildings",
+      "status": "not shown"
+    },
+    {
+      "what": "Blinds and open sashes differ from window to window",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The walk rises about 0.27 m toward the porch; the scene keeps it level",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The wooden doors stand open in the plate and shut here",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The balusters have leaf-covered heads; here they have a few leaves each",
+      "status": "within tolerance"
+    }
+  ]
 }

@@ -1,32 +1,32 @@
 {
- "structure_id": "holmes_row_1893",
- "view": "wallace_1895",
- "model": "renderers/web/js/city-1893/holmes-row.js",
- "model_sha256": "8736925be10f3da4db5a1c4670e63b85ee58505a6d78dbe6502d9842b639d228",
- "camera_sha256": "574db42d0e6df1f583bff1d517de168dcd3c766178e6c4b0ac2542fc2095ae5e",
- "photo_sha256": "887a5bd0046d807addac053d6f28fd84d4c7f7ce64f276f7ae76aa834662c3cb",
- "side_by_side": "docs/RESEARCH/photo-match/holmes_row_1893/wallace_1895-side-by-side.jpg",
- "verdict": "differs",
- "differences": [
-  {
-   "what": "Telegraph poles, wires, the railroad gates, tracks, sidewalk, curb and people: the scene draws them",
-   "status": "not shown"
-  },
-  {
-   "what": "The crowd, the hammock and the loose boards hide the foot of both shop fronts; the sills and steps are plain",
-   "status": "within tolerance"
-  },
-  {
-   "what": "Window sashes darker in the photograph than in the render (shared window shader)",
-   "status": "within tolerance"
-  },
-  {
-   "what": "A poster in the window of 6310 is drawn as blank sheets; it cannot be read",
-   "status": "within tolerance"
-  },
-  {
-   "what": "Signs read GOOKIN, VAL. BLATZ, TABLE BEERS and FOR RENT, in place and size; letter shapes are close, not traced",
-   "status": "within tolerance"
-  }
- ]
+  "structure_id": "holmes_row_1893",
+  "view": "wallace_1895",
+  "model": "renderers/web/js/city-1893/holmes-row.js",
+  "model_sha256": "8736925be10f3da4db5a1c4670e63b85ee58505a6d78dbe6502d9842b639d228",
+  "camera_sha256": "574db42d0e6df1f583bff1d517de168dcd3c766178e6c4b0ac2542fc2095ae5e",
+  "photo_sha256": "887a5bd0046d807addac053d6f28fd84d4c7f7ce64f276f7ae76aa834662c3cb",
+  "side_by_side": "docs/RESEARCH/photo-match/holmes_row_1893/wallace_1895-side-by-side.jpg",
+  "verdict": "differs",
+  "differences": [
+    {
+      "what": "Telegraph poles, wires, the railroad gates, tracks, sidewalk, curb and people: the scene draws them",
+      "status": "not shown"
+    },
+    {
+      "what": "The crowd, the hammock and the loose boards hide the foot of both shop fronts; the sills and steps are plain",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Window sashes darker in the photograph than in the render (shared window shader)",
+      "status": "within tolerance"
+    },
+    {
+      "what": "A poster in the window of 6310 is drawn as blank sheets; it cannot be read",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Signs read GOOKIN, VAL. BLATZ, TABLE BEERS and FOR RENT, in place and size; letter shapes are close, not traced",
+      "status": "within tolerance"
+    }
+  ]
 }

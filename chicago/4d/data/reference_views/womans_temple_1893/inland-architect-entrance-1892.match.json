@@ -1,36 +1,36 @@
 {
- "structure_id": "womans_temple_1893",
- "view": "inland-architect-entrance-1892",
- "model": "renderers/web/js/city-1893/womans-temple.js",
- "model_sha256": "4ba1c04411264f7b0c5006b013c8a6d0dbe6e0b67e720fd22915f3026147876c",
- "camera_sha256": "b6f7626babfdcb5c30470d91e8c894ab8227c89c73b54d812d281de04f313658",
- "photo_sha256": "392a0890a324fb6e1b622c33af6738e873b669ffc784d7cb249a38bfdbfb350d",
- "side_by_side": "docs/RESEARCH/photo-match/womans_temple_1893/inland-architect-entrance-1892-side-by-side.jpg",
- "verdict": "differs",
- "differences": [
-  {
-   "what": "The stone carving is made of simple scrolls and buds, not the exact leaves",
-   "status": "within tolerance"
-  },
-  {
-   "what": "People, carriages, lamps and the neighbouring buildings",
-   "status": "not shown"
-  },
-  {
-   "what": "Blinds and open sashes differ from window to window",
-   "status": "within tolerance"
-  },
-  {
-   "what": "The granite is darker in the plate than in the photographs of the whole building; the paler tone is kept",
-   "status": "within tolerance"
-  },
-  {
-   "what": "Scalloped points end the soffit carving above the pedestals in the plate; here it ends square",
-   "status": "within tolerance"
-  },
-  {
-   "what": "The rough faces of the single stones are invented; the courses follow the plate",
-   "status": "within tolerance"
-  }
- ]
+  "structure_id": "womans_temple_1893",
+  "view": "inland-architect-entrance-1892",
+  "model": "renderers/web/js/city-1893/womans-temple.js",
+  "model_sha256": "4ba1c04411264f7b0c5006b013c8a6d0dbe6e0b67e720fd22915f3026147876c",
+  "camera_sha256": "b6f7626babfdcb5c30470d91e8c894ab8227c89c73b54d812d281de04f313658",
+  "photo_sha256": "392a0890a324fb6e1b622c33af6738e873b669ffc784d7cb249a38bfdbfb350d",
+  "side_by_side": "docs/RESEARCH/photo-match/womans_temple_1893/inland-architect-entrance-1892-side-by-side.jpg",
+  "verdict": "differs",
+  "differences": [
+    {
+      "what": "The stone carving is made of simple scrolls and buds, not the exact leaves",
+      "status": "within tolerance"
+    },
+    {
+      "what": "People, carriages, lamps and the neighbouring buildings",
+      "status": "not shown"
+    },
+    {
+      "what": "Blinds and open sashes differ from window to window",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The granite is darker in the plate than in the photographs of the whole building; the paler tone is kept",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Scalloped points end the soffit carving above the pedestals in the plate; here it ends square",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The rough faces of the single stones are invented; the courses follow the plate",
+      "status": "within tolerance"
+    }
+  ]
 }

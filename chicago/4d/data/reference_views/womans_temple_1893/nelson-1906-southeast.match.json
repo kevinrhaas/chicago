@@ -1,36 +1,36 @@
 {
- "structure_id": "womans_temple_1893",
- "view": "nelson-1906-southeast",
- "model": "renderers/web/js/city-1893/womans-temple.js",
- "model_sha256": "4ba1c04411264f7b0c5006b013c8a6d0dbe6e0b67e720fd22915f3026147876c",
- "camera_sha256": "660d4219ceed0dbc425d3c726e22b109858cf3ce5893cbd38e1d348ad6f88f65",
- "photo_sha256": "a22bc0c00d02ee05723be4a55ad8898c0263b3435e17f3433af329d509e05100",
- "side_by_side": "docs/RESEARCH/photo-match/womans_temple_1893/nelson-1906-southeast-side-by-side.jpg",
- "verdict": "differs",
- "differences": [
-  {
-   "what": "The stone carving is made of simple scrolls and buds, not the exact leaves",
-   "status": "within tolerance"
-  },
-  {
-   "what": "People, carriages, lamps and the neighbouring buildings",
-   "status": "not shown"
-  },
-  {
-   "what": "Blinds and open sashes differ from window to window",
-   "status": "within tolerance"
-  },
-  {
-   "what": "The low building south of the alley hides the first two storeys of the south wall, and is not drawn",
-   "status": "not shown"
-  },
-  {
-   "what": "The low brick range on the alley is drawn from the map; its wall and roof are hidden in the photograph",
-   "status": "not shown"
-  },
-  {
-   "what": "Bands of lozenges under the windows are paler in the photograph",
-   "status": "within tolerance"
-  }
- ]
+  "structure_id": "womans_temple_1893",
+  "view": "nelson-1906-southeast",
+  "model": "renderers/web/js/city-1893/womans-temple.js",
+  "model_sha256": "4ba1c04411264f7b0c5006b013c8a6d0dbe6e0b67e720fd22915f3026147876c",
+  "camera_sha256": "660d4219ceed0dbc425d3c726e22b109858cf3ce5893cbd38e1d348ad6f88f65",
+  "photo_sha256": "a22bc0c00d02ee05723be4a55ad8898c0263b3435e17f3433af329d509e05100",
+  "side_by_side": "docs/RESEARCH/photo-match/womans_temple_1893/nelson-1906-southeast-side-by-side.jpg",
+  "verdict": "differs",
+  "differences": [
+    {
+      "what": "The stone carving is made of simple scrolls and buds, not the exact leaves",
+      "status": "within tolerance"
+    },
+    {
+      "what": "People, carriages, lamps and the neighbouring buildings",
+      "status": "not shown"
+    },
+    {
+      "what": "Blinds and open sashes differ from window to window",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The low building south of the alley hides the first two storeys of the south wall, and is not drawn",
+      "status": "not shown"
+    },
+    {
+      "what": "The low brick range on the alley is drawn from the map; its wall and roof are hidden in the photograph",
+      "status": "not shown"
+    },
+    {
+      "what": "Bands of lozenges under the windows are paler in the photograph",
+      "status": "within tolerance"
+    }
+  ]
 }
