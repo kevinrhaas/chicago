@@ -510,6 +510,10 @@ engine's live clouds are still in it, switched off (`Year_Clouds`).
 
 Not measured, or not checked:
 
+- Water is greyer near by and the far water of 1933 darker than the web's (1812 near 49/75/91 and 57/73/71, 1933 far 113/130/155 and 97/115/129, web then Unreal). The mirror
+  without the web's blue, above, would explain the grey; that was not tried. Shade in 1933 is lighter and greener than the web's (a wall 80/76/69 and 97/106/99), and was so under the engine's sky too.
+- Written after the last pictures were taken, so tested but not drawn yet: the far street trees without the crown's light, the leaves by their day in 1871, the floors of the boats, and the clusters
+  by `web_levels.py`. The texts of the leaves compile with the engine's own shader compiler.
 - The engine's own clouds, which still make the sky light, have a cover and density set by eye. A `clear` sky was never drawn.
 - What a leaf keeps and passes on, and what reeds and grass hand to their inside, was tuned at four views, before the crown light and
   the web's sky came. Neither changed those numbers.
