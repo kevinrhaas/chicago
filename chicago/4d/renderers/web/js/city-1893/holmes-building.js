@@ -11,7 +11,7 @@
  * exactly where the brick stops in 1895 (docs/RESEARCH/worlds-fairs/1893/city/HOLMES-BUILDING-1893.md).
  */
 import { mat, FAMILY as F } from '../city-kit-1893.js';
-import { C, brickwork, grid, scrollwork, shopWindow, entry, druggist, drygoods, cafe, awning, scallops } from './holmes-parts.js';
+import { C, brickwork, twoBricks, grid, scrollwork, shopWindow, entry, druggist, drygoods, cafe, awning, scallops } from './holmes-parts.js';
 
 const WEST = -13.76, ALLEY_N = -30.75, SOUTH = -35.0;
 const Y = { soffit: 4.69, ledge: 5.1, sill2: 5.23, head2: 7.5, sill3: 8.57, head3: 10.73, brick: 11.5, top: 12.78 };
@@ -54,8 +54,13 @@ export function draw(kit, place = {}) {
 /** Brick of the second and third storeys, its windows, belts and the iron lintel under it. */
 function upperWalls(kit, { E, N, e, n, burnt }) {
   const wins = WINDOWS_WALLACE.flatMap((v) => [{ s: e(v), y: 5.32, h: 2.28 }, { s: e(v), y: 8.82, h: 2.07 }]);
-  brickwork(kit, E, { y0: 4.75, y1: 11.5 }, C.brick, wins);
-  N.skin({ y0: 5.13, y1: 11.52 }, C.brickDark);
+  // The brick changes where a storey was added: paler work stands on the darker, with a level joint
+  // above the belt on 63rd and the north half of Wallace, a lower one between the middle and south
+  // bays, and a ragged, weathered edge at the alley. The steps between them fall behind the bays.
+  const ragged = [[-35, 9.2], [-34.5, 9.2], [-34.5, 9.35], [-33.95, 9.35], [-32.9, 9.5], [-32.9, 9.58], [-32.3, 9.58], [-32.3, 9.42], [-31.95, 9.42], [-30.7, 9.5], [-30.7, 9.42], [-30.1, 9.42], [-30.1, 9.6], [-28.9, 9.6]];
+  brickwork(kit, E, { y0: 4.75, y1: 11.5 }, C.brick, wins, { joint: { m: C.brickNew, at: [...ragged, [-26.6, 6.88], [-19.2, 6.94], [-16.3, 8.3], [-10.5, 8.36], [-7, 8.44], [SOUTH + E.length, 8.44]].map(([v, y]) => [e(v), y]) } });
+  twoBricks(N, { y0: 5.13, y1: 11.52 }, C.brickDark, { m: C.brickNew, at: [[0, 9.12], [N.length, 9.12]] });
+  kit.fine(() => worn(E, e, N, n));
   // pale stone belts, over the second storey and at its sills
   const belt = (W, a, b, y0, y1, out = 0.03) => W.box(a, b, y0, y1, 0, out, C.stone);
   for (const [a, b] of [[0, n(-5.42)], [n(-8.5), n(-10.01)], [n(-12.98), N.length]]) { belt(N, a, b, 7.58, 7.87); belt(N, a, b, 5.13, 5.33, 0.07); }
@@ -63,6 +68,13 @@ function upperWalls(kit, { E, N, e, n, burnt }) {
   // iron lintel over the shops
   N.moulding(0, N.length, [[4.36, 0], [4.36, 0.08], [4.44, 0.12], [4.48, 0.03], [4.72, 0.03], [4.75, 0.09], [5.0, 0.09], [5.04, 0.15], [5.13, 0.17], [5.13, 0]], C.ironWork);
   E.moulding(0, e(-13.05), [[4.45, 0], [4.45, 0.05], [4.72, 0.05], [4.76, 0.09], [4.78, 0]], C.beam);
+}
+
+/** Scuffed and re-pointed courses in the upper brick, a few staggered bricks at a time. */
+function worn(E, e, N, n) {
+  const spot = (W, s, y, k) => { for (let i = 0; i < 2 + k % 3; i++) { const w = 0.22 + 0.11 * ((k * 7 + i * 3) % 4), x = s + 0.11 * ((k + i * 2) % 3) - w / 2; W.rect(x, x + w, y + i * 0.076, y + (i + 1) * 0.076, 0.012, C.brickWorn); } };
+  [[-34.4, 10.9], [-32.6, 10.2], [-32.4, 11.1], [-30.1, 10.5], [-29.9, 9.9], [-25.7, 9.9], [-25.6, 8.3], [-23.4, 9.1], [-23.1, 10.4], [-22.6, 7.6], [-22.2, 8.5], [-21.9, 10.8], [-19.9, 9.4], [-13.8, 9.2], [-13.4, 10.4], [-14.2, 8.7], [-11.5, 9.9], [-11.4, 8.9], [-5.9, 10.6], [-3.6, 9.4], [-3.4, 10.8]].forEach(([v, y], k) => spot(E, e(v), y, k));
+  [[-3.1, 10.6], [-4.3, 9.7], [-3.5, 9.3], [-4.9, 10.9], [-9.1, 10.2], [-9.4, 9.5], [-13.4, 10.5]].forEach(([u, y], k) => spot(N, n(u), y, k));
 }
 
 /** A canted bay of two windows and a light in each cant, clad in pressed metal. */
@@ -164,8 +176,9 @@ function skeleton(kit, { E, N, e, n, bays, arcPts }) {
     W.poly([[a, 11.5, 0], [b, 11.5, 0], [b, 11.5, -0.32], [a, 11.5, -0.32]], C.brickPale);
     W.box(a, b, 12.66, 12.79, -0.3, 0.06, C.char);
   };
-  for (const [a, b] of [[0, e(-29.1)], [e(-26.25), e(-19.45)], [e(-15.98), e(-10.8)], [e(-6.75), E.length]]) gap(E, a, b, 12.7);
-  for (const [a, b] of [[-30.6, -29.95], [-23.95, -23.5], [-13.95, -13.55]]) E.box(e(a), e(b), 11.45, 12.68, -0.3, 0, C.common);
+  for (const [a, b] of [[0, e(-29.1)], [e(-26.25), e(-19.45)], [e(-15.98), e(-10.8)], [e(-6.75), E.length]]) gap(E, a, b, 0);
+  E.rect(0, E.length, 11.5, 12.79, -0.32, C.char); { const q = SOUTH + E.length; kit.quad([-0.32, q, 11.5], [0, q, 11.5], [0, q, 12.79], [-0.32, q, 12.79], C.char); }   // the burnt boards ran on behind the bays
+  for (const [a, b] of [[-30.3, -29.72], [-22.98, -22.62], [-13.86, -13.58]]) E.box(e(a), e(b), 11.45, 12.68, -0.3, 0, C.common);
   // on 63rd the sky showed through beside the round bay and in a slit between the other two
   gap(N, 0, n(-5.42), 0); gap(N, n(-8.5), n(-10.01), 12.32); gap(N, n(-12.98), N.length, 12.25);
   N.box(0, n(-3.62), 12.28, 12.7, -0.25, -0.02, C.char); N.box(n(-4.3), n(-5.42), 11.5, 11.9, -0.25, -0.05, C.char);
@@ -202,7 +215,7 @@ function street63(kit, N, n, burnt) {
   post(-2.36); post(-4.7); pier(-7.05, -7.62); pier(-13.2, -13.76);
   shopWindow(kit, N, n(-2.42), n(-4.62), { y0: 0.18, goods: druggist(kit) });
   shopWindow(kit, N, n(-4.8), n(-7.05), { y0: 0.18, goods: druggist(kit) });
-  N.rect(n(-2.35), n(-7.05), 0, 0.2, 0.02, C.rough);
+  N.rect(n(-2.35), n(-7.05), 0, 0.2, 0.02, C.rough); N.rect(n(-7.6), n(-13.22), 0, 0.14, -0.05, C.rough);
   // gilt letters on the glass
   N.sign({ text: 'E. H. ROBINSON', s: n(-3.5), y: 1.86, w: 1.86, h: 0.27, z: -0.1, color: '#e8e2d0', font: '700 Arial, Helvetica, sans-serif' });
   N.sign({ text: 'DRUGGIST', s: n(-5.9), y: 1.86, w: 1.4, h: 0.27, z: -0.1, color: '#e8e2d0', font: '700 Arial, Helvetica, sans-serif' });
@@ -227,7 +240,7 @@ function street63(kit, N, n, burnt) {
  * two striped swags caught up along the bar, and the ends gathered into tapering curtains.
  */
 function awning703(kit, N, n, burnt) {
-  const a = n(-7.12), b = n(-12.95), z = 1.0, [pale, dark, mid] = ['#dcd7c9', '#4a423b', '#b5ad9d'].map((c) => mat(c, F.cloth)), at = (t) => a + (b - a) * t;
+  const a = n(-7.12), b = n(-12.95), z = 1.0, [pale, dark, mid] = ['#dcd7c9', '#4a423b', '#b5ad9d'].map((c) => mat(c, F.signpaint)), at = (t) => a + (b - a) * t;
   const k = kit.light ? 8 : 72;
   for (let i = 0; i < k; i++) N.poly([[at(i / k), 4.1, z], [at((i + 1) / k), 4.1, z], [at((i + 1) / k), 4.34, 0.05], [at(i / k), 4.34, 0.05]], kit.light ? mid : i % 2 ? dark : pale);
   N.box(a, b, 4.05, 4.12, z - 0.02, z + 0.03, pale);
@@ -285,12 +298,13 @@ function streetWallace(kit, E, e, burnt) {
   E.rect(e(ALLEY_N) + 0.3, e(-4.72), 0, 4.75, -3.4, C.inside); E.poly([[e(ALLEY_N) + 0.3, 4.42, -3.4], [e(-1.35), 4.42, -3.4], [e(-1.35), 4.42, -0.02], [e(ALLEY_N) + 0.3, 4.42, -0.02]], C.inside);
   E.rect(e(ALLEY_N) + 0.3, e(-1.35), 4.37, 4.8, -0.06, C.shop);   // the head board behind the iron, so no day comes in over the fronts
   // the blank wall under the low bay
-  E.skin({ s0: e(-12.95), s1: e(-4.72), y0: 0, y1: 4.76 }, C.brick);
+  E.skin({ s0: e(-13.55), s1: e(-4.72), y0: 0, y1: 4.76 }, C.brick); kit.quad([-0.35, -13.55, 0], [0, -13.55, 0], [0, -13.55, 4.45], [-0.35, -13.55, 4.45], C.brick);
   kit.quad([0, -4.72, 0], [-0.5, -4.72, 0], [-0.5, -4.72, 4.45], [0, -4.72, 4.45], C.brick);
   E.moulding(e(-4.78), E.length, [[4.36, 0], [4.36, 0.07], [4.44, 0.1], [4.5, 0.03], [4.72, 0.03], [4.78, 0.09], [4.8, 0]], C.ironWork);
   // 6308 (the south shop), 6306, 6304 and the stair
-  pier(-30.8, -30.0); pier(-25.7, -25.22); pier(-20.45, -19.62); pier(-13.55, -12.9); pier(-15.65, -15.05);
-  E.box(e(-12.95), e(-11.3), 2.38, 2.67, 0, 0.05, C.rough); E.box(e(-6.15), e(-4.9), 2.37, 2.7, 0, 0.05, C.rough);
+  pier(-30.8, -30.0); pier(-25.7, -25.22); pier(-20.45, -19.62); pier(-15.65, -15.05);
+  // the side door's pier is one with that wall, and one course of stone runs through both
+  E.box(e(-13.56), e(-11.3), 2.37, 2.68, -0.3, 0.05, C.rough); E.box(e(-13.56), e(-12.9), 4.28, 4.45, -0.3, 0.04, C.rough); E.box(e(-6.15), e(-4.9), 2.37, 2.7, 0, 0.05, C.rough);
   shopWindow(kit, E, e(-29.98), e(-28.85), { ...P, transom: 1.26, lights: [1, 1], goods: drygoods(kit) });
   post(-28.76); entry(kit, E, e(-28.68), e(-27.5), { ...D, splay: 0.1, depth: 0.9 }); post(-27.41);
   shopWindow(kit, E, e(-27.32), e(-26.05), { ...P, transom: 1.7, goods: drygoods(kit) }); post(-25.9); E.rect(e(-25.82), e(-25.68), 0, 4.45, -0.1, C.shop);

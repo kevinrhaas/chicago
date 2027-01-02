@@ -7,7 +7,7 @@
 import { mat, outline, FAMILY as F } from '../city-kit-1893.js';
 
 export const C = Object.freeze({
-  brick: mat('#7c5344', F.brick), brickDark: mat('#694639', F.brick), brickPale: mat('#8b6152', F.brick),
+  brick: mat('#7c5344', F.brick), brickDark: mat('#694639', F.brick), brickPale: mat('#8b6152', F.brick), brickNew: mat('#a17866', F.brick), brickWorn: mat('#b4917f', F.brick),
   common: mat('#a88b78', F.brick), stone: mat('#c9c0ac', F.carved), rough: mat('#beb5a1', F.stone),
   metal: mat('#d9d3c3', F.carved), metalShade: mat('#b9b2a1', F.carved), scorched: mat('#877a6a', F.carved), sooted: mat('#bdb39f', F.carved), tarred: mat('#4c4641', F.signpaint), lath: mat('#a69a86', F.wood),
   iron: mat('#35302c', F.iron), ironWork: mat('#4b4039', F.signpaint), wood: mat('#3f2f26', F.signpaint),
@@ -24,9 +24,9 @@ export const C = Object.freeze({
  * thread on the Holmes building, a hand's breadth on the row. Each window is
  * { s, y, h, w = 0.95, rise }; one wider than 1.5 m is a pair.
  */
-export function brickwork(kit, W, region, m, windows, { white = C.white, box = 0.035, reveal = 0.2, rise = 0.14, head = null } = {}) {
+export function brickwork(kit, W, region, m, windows, { white = C.white, box = 0.035, reveal = 0.2, rise = 0.14, head = null, joint = null } = {}) {
   const ops = windows.map((o) => ({ w: 0.95, head: 'seg', rise: (o.w ?? 0.95) > 1.5 ? rise * 1.6 : rise, steps: 8, reveal, jamb: C.brickDark, sill: { h: 0.17, out: 0.06, m: C.stone, over: 0.1 }, ...o, sash: { type: 'none' } }));
-  W.skin(region, m, ops);
+  if (joint) { twoBricks(W, region, m, joint, ops); ops.forEach((o) => W.opening(o, m)); } else W.skin(region, m, ops);
   for (const o of ops) {
     const z = -reveal, l = o.s - o.w / 2, r = o.s + o.w / 2, top = o.y + o.h, spring = top - o.rise, pair = o.w > 1.5, mull = pair ? 0.085 : 0;
     for (const [a, b] of pair ? [[l + box, o.s - mull], [o.s + mull, r - box]] : [[l + box, r - box]]) {
@@ -37,6 +37,25 @@ export function brickwork(kit, W, region, m, windows, { white = C.white, box = 0
     W.box(l, l + box, o.y, spring, z, z + 0.06, white); W.box(r - box, r, o.y, spring, z, z + 0.06, white);
     if (pair) W.box(o.s - mull, o.s + mull, o.y, spring, z, z + 0.06, white);
   }
+}
+
+/**
+ * A wall in two builds: brick `m` below a line, `joint.m` above it. `joint.at` runs along the wall as
+ * [s, y] points. The two skins share every point of the line, and a window the line meets is let
+ * into both, so nothing is laid over anything.
+ */
+export function twoBricks(W, { s0 = 0, s1 = W.length, y0, y1 }, m, joint, ops = []) {
+  const at = joint.at, level = (s) => { const i = Math.max(1, at.findIndex((p) => p[0] >= s)), [a, b] = [at[i - 1], at[i]]; return b[0] === a[0] ? b[1] : a[1] + (b[1] - a[1]) * (s - a[0]) / (b[0] - a[0]); };
+  const up = [], down = [], over = [], under = [], cross = [];
+  for (const o of ops) { const q = [o.s - o.w / 2, o.s + o.w / 2].map(level); if (o.y > Math.max(...q)) over.push(o); else if (o.y + o.h < Math.min(...q)) under.push(o); else cross.push(o); }
+  const marks = [...at.filter(([s]) => !cross.some((o) => Math.abs(s - o.s) <= o.w / 2)).map((p) => ({ s: p[0], p })), ...cross.map((o) => ({ s: o.s, o }))].sort((a, b) => a.s - b.s);
+  for (const { p, o } of marks) {
+    if (p) { up.push(p); down.push(p); continue; }
+    const l = o.s - o.w / 2, r = o.s + o.w / 2, [a, b] = [level(l), level(r)], head = outline(o).filter(([s, y]) => y > (s < o.s ? a : b) + 1e-6).sort((u, v) => u[0] - v[0]);
+    up.push([l, a], ...head, [r, b]); down.push([l, a], [l, o.y], [r, o.y], [r, b]);
+  }
+  W.face([[s0, y0], [s1, y0], ...down.slice().reverse()], 0, m, under.map((o) => outline(o)));
+  W.face([...up, [s1, y1], [s0, y1]], 0, joint.m, over.map((o) => outline(o)));
 }
 
 /** The stamped panels between the storeys of a bay: rows of raised blocks on a shaded ground. */
@@ -148,7 +167,7 @@ export function drygoods(kit, tones = ['#8b7350', '#6f5140', '#a39372', '#5d6252
 /** Curtains on a brass rod across the lower glass, with two cloth-covered tables behind: an eating house. */
 export function cafe() {
   return (W, s0, s1, y, z) => {
-    const n = Math.round((s1 - s0) / 0.07), lace = [mat('#d6cfbe', F.cloth), mat('#c2b9a5', F.cloth)];
+    const n = Math.round((s1 - s0) / 0.07), lace = [mat('#d6cfbe', F.signpaint), mat('#c2b9a5', F.signpaint)];
     for (let i = 0; i < n; i++) { const a = s0 + (s1 - s0) * i / n, b = s0 + (s1 - s0) * (i + 1) / n, d = i % 2 ? 0 : 0.03; W.poly([[a, y + 0.06, z + d], [b, y + 0.06, z + 0.03 - d], [b, y + 0.92, z + 0.03 - d], [a, y + 0.92, z + d]], lace[i % 2]); }
     W.box(s0 - 0.1, s1 + 0.1, y + 0.9, y + 0.93, z, z + 0.04, mat('#8f7440', F.signpaint));
   };
@@ -164,7 +183,8 @@ export function scallops(kit, W, s0, s1, y, z, m, pitch = 0.1, drop = 0.06) {
  * cheeks whose fine stripes fan from the head.
  */
 export function awning(kit, W, s0, s1, y, { reach = 2.0, drop = 2.15, valance = 0.24, pale = '#c9c1b2', line = '#b3aa9a', dark = '#8d8273', plain = false } = {}) {
-  const z = 0.05, lo = y - drop, out = z + reach, cloth = [mat(pale, F.cloth), mat(plain ? pale : line, F.cloth), mat(dark, F.cloth)];
+  // the smooth painted finish: the shared cloth one is scanned from metal and blotches pale canvas
+  const z = 0.05, lo = y - drop, out = z + reach, cloth = [mat(pale, F.signpaint), mat(plain ? pale : line, F.signpaint), mat(dark, F.signpaint)];
   W.poly([[s0, lo, out], [s1, lo, out], [s1, y, z], [s0, y, z]], cloth[0]);
   const hem = (S, a, b, d) => {   // a hanging strip between a and b on wall S
     const n = kit.light ? 1 : Math.max(2, Math.round((b - a) / 0.1));

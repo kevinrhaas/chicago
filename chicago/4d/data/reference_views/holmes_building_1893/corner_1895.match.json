@@ -2,7 +2,7 @@
   "structure_id": "holmes_building_1893",
   "view": "corner_1895",
   "model": "renderers/web/js/city-1893/holmes-building.js",
-  "model_sha256": "ee3cdbe19150a31a00f0729f234b20589baf345fe181135b0587c4793ba02fe6",
+  "model_sha256": "e1a667785f4528399632a532252cb4a9e31e631f8cdac7e63ef69bdf4e12851f",
   "camera_sha256": "d6ed1131aaa4d5f9166aa70a32e796961ec3ccf2c92138d3dd3431dfeb971fba",
   "photo_sha256": "50b144d0216f05cab5c8c121fe2272956d8e6da1decf8d8f2e5e2f8c2c2871d5",
   "side_by_side": "docs/RESEARCH/photo-match/holmes_building_1893/corner_1895-side-by-side.jpg",
@@ -13,23 +13,7 @@
       "status": "not shown"
     },
     {
-      "what": "Corner tower: three broad windows show, with slim piers, as photographed. The plan was solved again from both 1895 photographs and one of the 1930s",
-      "status": "fixed"
-    },
-    {
-      "what": "The tower's left edge was 0.4 m too far out; it now falls behind the telegraph pole (px 591-594 of 1600), where all three pictures put it",
-      "status": "fixed"
-    },
-    {
-      "what": "Sashes and meeting rails are dark in pale frames",
-      "status": "fixed"
-    },
-    {
-      "what": "Bay feet carry a running leaf scroll; its exact pattern is not clear in the halftone",
-      "status": "fixed"
-    },
-    {
-      "what": "703's awning: two swags, a scalloped valance and gathered, tapering side curtains",
+      "what": "Brick: paler work from about 9.1 m up, with a level joint against the darker wall below, measured on this picture",
       "status": "fixed"
     },
     {
