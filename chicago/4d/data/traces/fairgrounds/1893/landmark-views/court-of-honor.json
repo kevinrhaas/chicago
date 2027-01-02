@@ -1,0 +1,351 @@
+{
+ "record_id": "grand_basin_1893",
+ "scene": "1893",
+ "frame": "Scene metres, east / north / up from the scene's datum; the level ground of the Court is 1.718 m. In the Court, a is metres from the centre of Administration toward the Peristyle on bearing 67.33157, r is metres to the right (south).",
+ "solve": "Plates 15, 17, 23 and 115 were fitted together with the quays, columns and fountain free and the surveyed halls fixed. Plate 24 was fitted by itself to the fountain and Electricity.",
+ "views": [
+  {
+   "id": "official-views-23",
+   "title": "Administration Building and the west end of the Basin",
+   "source_url": "https://www.gutenberg.org/files/22847/22847-h/images/023.jpg",
+   "credit": "C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian Exposition, 1893, plate 23",
+   "date": "1893",
+   "photo_sha256": "9a1cc435cab5a0c00f4200e1dccda297a3d72f6478019c47161f276a7bd3219c",
+   "camera": {
+    "image_px": [1800, 1241],
+    "principal_px": [888.55, 900.95],
+    "focal_px": 2925.73,
+    "eye_en": [4939.9, -11874.449, 2.288],
+    "basis_right_up_forward": [
+     [-0.6003357, 0.7995641, 0.0171525],
+     [0.0205226, -0.0060384, 0.9997712],
+     [-0.7994847, -0.6005504, 0.012784]
+    ]
+   },
+   "crop": "4460x3075+60+225 of the scan, scaled to 1800 px wide",
+   "points_used": 62,
+   "points": [
+    ["L out", 852, null],
+    ["L in", 1532, null],
+    ["R in", 2365, null],
+    ["R out", 3128, null],
+    ["N1", 3215, null],
+    ["N2", 3308, null],
+    ["N3", 3360, null],
+    ["Lc", 1198, null],
+    ["Rc", 2747, null],
+    ["R w2 crown", 2878, 2097],
+    ["R w1 crown", 2618, 2098],
+    ["R w2 r", 2962, 2183],
+    ["R w2 l sill", 2794, 2440],
+    ["L w2 crown", 1320, 2097],
+    ["L w2 r sill", 1395, 2423],
+    ["L w2 l", 1243, 2182],
+    ["cor R", 3165, 1990],
+    ["cor L", 805, 1997],
+    ["par R", 3140, 1890],
+    ["arch crown", 2050, 2140],
+    ["arch R", 2197, null],
+    ["arch L", 1905, null],
+    ["pc R", 2263, null],
+    ["pc L", 1792, null],
+    ["p1R", 2508, null],
+    ["p1L", 1635, null],
+    ["opR", 2432, null],
+    ["opL", 1705, null],
+    ["p2R", 2578, null],
+    ["N p2", 2762, null],
+    ["N p1", 2852, null],
+    ["N p1 far", 2985, null],
+    ["sof", null, 1525],
+    ["fl", null, 1857],
+    ["flR", null, 1855],
+    ["top R", 2505, 1420],
+    ["top L", 1625, 1437],
+    ["col0", 1745, null],
+    ["col2", 1923, null],
+    ["col3", 2015, null],
+    ["col4", 2107, null],
+    ["col5", 2205, null],
+    ["col6", 2297, null],
+    ["col7", 2391, null],
+    ["dl67.5", 1889, 1105],
+    ["dl112.5", 2346, 1079],
+    ["dl157.5", 2746, 1144],
+    ["dl22.5", 1679, 1179],
+    ["db67.5", 1902, 983],
+    ["db112.5", 2343, 983],
+    ["db157.5", 2720, 1031],
+    ["dr67.5", 2072, 570],
+    ["dr112.5", 2315, 553],
+    ["dr157.5", 2533, 588],
+    ["dn67.5", 2172, 457],
+    ["dn112.5", 2302, 453],
+    ["dn157.5", 2424, 490],
+    ["Columbia", 1028, null],
+    ["col S", 160, null],
+    ["col N", 2034, null],
+    ["eag S", null, 1937],
+    ["eag N", null, 1940]
+   ],
+   "points_note": "[what, column, row] in pixels of the scan; null where only the other was read. The names are the labels of the fit.",
+   "residual_px": {
+    "median": 1.4,
+    "max": 9.2
+   }
+  },
+  {
+   "id": "official-views-17",
+   "title": "Looking west from the Peristyle, with the Republic from behind",
+   "source_url": "https://www.gutenberg.org/files/22847/22847-h/images/017.jpg",
+   "credit": "C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian Exposition, 1893, plate 17",
+   "date": "1893",
+   "photo_sha256": "a851a4365a469d288f8ff97fac2f14d1dbc789f2025a065267e470a19dd7e68d",
+   "camera": {
+    "image_px": [1800, 1261],
+    "principal_px": [840.9, 601.18],
+    "focal_px": 3039.9,
+    "eye_en": [5277.224, -11830.973, 27.441],
+    "basis_right_up_forward": [
+     [-0.3180724, 0.9480395, 0.0071477],
+     [-0.0129726, -0.0118907, 0.9998451],
+     [-0.9479777, -0.3179305, -0.0160807]
+    ]
+   },
+   "crop": "4455x3120+50+232 of the scan, scaled to 1800 px wide",
+   "points_used": 41,
+   "points": [
+    ["lo", 1323, null],
+    ["li", 1660, null],
+    ["ri", 2048, null],
+    ["ro", 2385, null],
+    ["sof", null, 1452],
+    ["flo", null, 1604],
+    ["arch", 1853, 1737],
+    ["al", 1777, null],
+    ["ar", 1928, null],
+    ["lipR", 1748, 1238],
+    ["lipL", 1964, 1237],
+    ["lipRR", 1584, 1250],
+    ["lipLL", 2112, 1252],
+    ["nR", 1816, 914],
+    ["nL", 1884, 914],
+    ["ledge", null, 1684],
+    ["gr", null, 1938],
+    ["c0", 1698.0, null],
+    ["c1", 1742.6, null],
+    ["c2", 1787.2, null],
+    ["c3", 1831.8, null],
+    ["c4", 1876.4, null],
+    ["c5", 1921.0, null],
+    ["c6", 1965.6, null],
+    ["c7", 2010.2, null],
+    ["corn nl", 2886, 2979],
+    ["corn nr", 3600, 2976],
+    ["corn fl", 2750, 2883],
+    ["zo nl", 2914, 2881],
+    ["zo nr", 3524, 2879],
+    ["zo fl", 2814, 2804],
+    ["cap", 2893, 681],
+    ["globe", 3346, 1124],
+    ["head", null, 1183],
+    ["F l", 1493, 2050],
+    ["F r", 2314, 2044],
+    ["F near", null, 2082],
+    ["col l", 1524.5, null],
+    ["col r", 2267, null],
+    ["eag", null, 1766],
+    ["hem", null, 2866]
+   ],
+   "points_note": "[what, column, row] in pixels of the scan; null where only the other was read. The names are the labels of the fit.",
+   "residual_px": {
+    "median": 1.6,
+    "max": 8.2
+   }
+  },
+  {
+   "id": "official-views-15",
+   "title": "Looking west over the Basin from the Peristyle roof",
+   "source_url": "https://www.gutenberg.org/files/22847/22847-h/images/015.jpg",
+   "credit": "C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian Exposition, 1893, plate 15",
+   "date": "1893",
+   "photo_sha256": "467385c4d65cba8e5f6ab19a0f15d2ca07224a578c921c896d8982a235a489e3",
+   "camera": {
+    "image_px": [1800, 1262],
+    "principal_px": [782.07, 317.54],
+    "focal_px": 1661.87,
+    "eye_en": [5288.19, -11860.273, 28.177],
+    "basis_right_up_forward": [
+     [-0.1520186, 0.9883769, 0.0012046],
+     [0.0400105, 0.0049361, 0.9991871],
+     [-0.9875675, -0.1519432, 0.0402959]
+    ]
+   },
+   "crop": "4465x3130+60+225 of the scan, scaled to 1800 px wide",
+   "points_used": 40,
+   "points": [
+    ["lo", 1063, null],
+    ["li", 1262, null],
+    ["ri", 1476, null],
+    ["ro", 1672, null],
+    ["sof", null, 1100],
+    ["flo", null, 1183],
+    ["arch", 1362, 1256],
+    ["lipR", 1300, 989],
+    ["lipL", 1424, 989],
+    ["lipRR", 1201, 993],
+    ["lipLL", 1499, 993],
+    ["nR", 1330, 807],
+    ["nL", 1370, 807],
+    ["gr", null, 1367],
+    ["c0", 1275, null],
+    ["c1", 1300, null],
+    ["c2", 1325, null],
+    ["c3", 1350, null],
+    ["c4", 1375, null],
+    ["c5", 1400, null],
+    ["c6", 1425, null],
+    ["c7", 1450, null],
+    ["corn nl", 3027, 1920],
+    ["corn nr", 3361, 1919],
+    ["corn fl", 2866, 1880],
+    ["zo nl", 3040, 1865],
+    ["zo nr", 3322, 1861],
+    ["zo fl", 2895, 1827],
+    ["base nl", 3013, 2376],
+    ["base fl", 2829, 2274],
+    ["base nr top", 3374, 2253],
+    ["cap", 2940, 733],
+    ["globe", 3145, 964],
+    ["head", null, 994],
+    ["F l", 1207, 1437],
+    ["F r", 1659, 1433],
+    ["F near", null, 1446],
+    ["col l", 1221, null],
+    ["col r", 1631, null],
+    ["hem", null, 1852]
+   ],
+   "points_note": "[what, column, row] in pixels of the scan; null where only the other was read. The names are the labels of the fit.",
+   "residual_px": {
+    "median": 1.7,
+    "max": 8.7
+   }
+  },
+  {
+   "id": "official-views-115",
+   "title": "Court of Honor, looking east from Administration",
+   "source_url": "https://www.gutenberg.org/files/22847/22847-h/images/115.jpg",
+   "credit": "C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian Exposition, 1893, plate 115",
+   "date": "1893",
+   "photo_sha256": "360480e350735feb4fdd6dee695b776f7fc4aa532d001b8a78193b851c860b12",
+   "camera": {
+    "image_px": [1800, 1258],
+    "principal_px": [1001.3, 533.26],
+    "focal_px": 1852.62,
+    "eye_en": [4741.997, -12043.327, 28.368],
+    "basis_right_up_forward": [
+     [0.3617613, -0.9322257, -0.0091605],
+     [0.0361457, 0.0042067, 0.9993377],
+     [0.9315698, 0.3618528, -0.0352178]
+    ]
+   },
+   "crop": "4450x3110+35+240 of the scan, scaled to 1800 px wide",
+   "points_used": 13,
+   "points": [
+    ["base l", 2256, 1669],
+    ["base r", 2355, 1669],
+    ["corn l", 2261, 1570],
+    ["corn r", 2351, 1570],
+    ["cap", 2325, 1295],
+    ["globe", 2266, 1348],
+    ["head", null, 1363],
+    ["col l", 650, null],
+    ["col r", 3146, null],
+    ["eag l", 645, 2045],
+    ["eag r", 3144, 2012],
+    ["far rim", null, 2497],
+    ["near rail top", null, 3118]
+   ],
+   "points_note": "[what, column, row] in pixels of the scan; null where only the other was read. The names are the labels of the fit.",
+   "residual_px": {
+    "median": 1.2,
+    "max": 5.1
+   }
+  },
+  {
+   "id": "official-views-24",
+   "title": "The Columbian Fountain",
+   "source_url": "https://www.gutenberg.org/files/22847/22847-h/images/024.jpg",
+   "credit": "C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian Exposition, 1893, plate 24",
+   "date": "1893",
+   "photo_sha256": "481a953d6afe064806960e45b34c971976bd9baee6d8bf27c22990230e482326",
+   "camera": {
+    "image_px": [1500, 1072],
+    "principal_px": [753.8619979402678, 532.9557157569516],
+    "focal_px": 2146.7031958848174,
+    "eye_en": [4792.765955948657, -11919.734108825576, 12.48502207723534],
+    "yaw_deg": 159.0473009522893,
+    "pitch_deg": 0.3885957983887736
+   }
+  }
+ ],
+ "measured_m": {
+  "quay_r": 47.3,
+  "quay_a": [205, 492],
+  "east_end_radius": 43.8,
+  "fountain_centre_a": 112,
+  "rostral_columns_a_r": [
+   [144, -87],
+   [144, 87],
+   [205.6, -79],
+   [213.8, 89.6]
+  ],
+  "flagstaffs_a": 60.5
+ },
+ "differences": [
+  {
+   "what": "The Basin had earth banks and a balustrade at the water; it has a tall white wall with posts, landings with steps, lawns, flower beds and lamps.",
+   "status": "fixed"
+  },
+  {
+   "what": "The Columbian Fountain stood about 17 m too far east and had no stepped fall on the lake side.",
+   "status": "fixed"
+  },
+  {
+   "what": "Four columns with ships' prows and Neptunes, the landing beasts with their keepers and three great flagstaffs were missing.",
+   "status": "fixed"
+  },
+  {
+   "what": "The Republic stood on a stepped block; the pier is smooth and battered, with a deeply folded cape behind.",
+   "status": "fixed"
+  },
+  {
+   "what": "Plate 23 has palm tubs, a low lawn rail and benches in the near ground that are only partly set out.",
+   "status": "open"
+  },
+  {
+   "what": "Two round refreshment pavilions are two-storey drums with domes in the plates; the model has lower ones.",
+   "status": "open"
+  },
+  {
+   "what": "The portico on the east front of Machinery Hall is missing. It belongs to that hall.",
+   "status": "open"
+  },
+  {
+   "what": "The south pair of columns stands 11 to 12 m from the photographed place, to clear the bridge the model already has.",
+   "status": "within tolerance"
+  },
+  {
+   "what": "Manufactures stands about 4 m and Agriculture 6 to 14 m nearer or farther from the axis in the plates than on the surveyed plan. Neither was moved.",
+   "status": "within tolerance"
+  },
+  {
+   "what": "Fountain jets: none play in these plates; the scene keeps them from the written accounts.",
+   "status": "not shown"
+  },
+  {
+   "what": "Colours of banners, beds and gilding.",
+   "status": "not shown"
+  }
+ ]
+}

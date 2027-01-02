@@ -32,8 +32,9 @@ export function manufacturesPedestals(record) {
 
 export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab,round=fn=>fn()}) {
   const [hall,nave,nw,ne,sw,se,north,south,west,east]=record.parts;
-  const wall=hall.wall, cap=hall.height_m, low=bottom-datum;
-  const trim='#fff5e3', stone='#dfd2bc', sill='#c4b69e', shadow='#938674';
+  // The plates show this hall as white as its neighbours on the Court.
+  const wall='#f6f0e3', cap=hall.height_m, low=bottom-datum;
+  const trim='#fffaf0', stone='#e9e0d0', sill='#d0c5b2', shadow='#9a8f7f';
   const recess='#514941', dark='#28292b', sash='#73817f', metal='#5a615d';
   const {cos,sin,PI}=Math;
   const sides=[-1,1];
