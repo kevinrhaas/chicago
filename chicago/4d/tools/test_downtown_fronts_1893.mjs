@@ -6,10 +6,11 @@ import { register } from 'node:module';
 const vendor=new URL('../renderers/web/vendor/three-0.185.1/',import.meta.url).href;
 register('data:text/javascript,'+encodeURIComponent(`export function resolve(s,c,next) {
   if(s==='three')return {url:'${vendor}three.module.js',shortCircuit:true};
+  if(s.startsWith('three/addons/'))return {url:'${vendor}addons/'+s.slice(13),shortCircuit:true};
   return next(s,c);
 }`),import.meta.url);
 const THREE=await import('three');
-const {createDowntownFronts}=await import('../renderers/web/js/downtown-fronts-1893.js');
+const {createDowntownFronts,LANDMARKS_1893}=await import('../renderers/web/js/downtown-fronts-1893.js');
 const read=async file=>JSON.parse(await readFile(new URL('../data/'+file+'.json',import.meta.url)));
 const {downtown_fronts:fronts}=await read('context/1893_downtown');
 assert.equal(fronts.length,470);
@@ -174,6 +175,10 @@ for(const detail of ['full','light']) {
   assert.equal(buildings,fronts.length);
   assert.deepEqual(footprints.map(fp=>fp.pts),fronts.map(b=>b.pts));
   assert.ok(pieces.length<fronts.length/2);
+  // Three landmarks are drawn from their photographs in modules of their own. They share nothing
+  // with the tiles, so each keeps its own budget and the tiles keep theirs.
+  const own=Object.keys(LANDMARKS_1893), spent=Object.fromEntries(own.map(id=>[id,0]));
+  assert.deepEqual(own,['monadnock','masonic','palmer'].map(k=>'downtown_1893_'+k));
   let total=0;
   for(const {piece} of pieces) {
     const attributes=piece.geometry.attributes;
@@ -182,6 +187,15 @@ for(const detail of ['full','light']) {
       assert.ok(attr.array.every(Number.isFinite));
     }
     assert.ok(attributes._confidence.array.every(g=>g===1));
+    const landmark=own.find(id=>piece.name.startsWith('context:downtown-1893:'+id.slice(14)));
+    if(landmark) {
+      // Both counts matter here: the faces drawn, and the shared corners they are drawn from.
+      spent[landmark]+=piece.geometry.index.count/3;
+      const {array}=piece.geometry.index;
+      let highest=0;for(const i of array)highest=Math.max(highest,i);
+      assert.ok(highest<attributes.position.count,landmark);
+      continue;
+    }
     total+=attributes.position.count/3;
   }
   const meshes=pieces.map(({piece})=>piece);
@@ -191,7 +205,13 @@ for(const detail of ['full','light']) {
     assert.ok(hit,record.label);
     const tile=pieces.find(({piece})=>piece===hit.object);
     assert.equal(tile.pick(hit.faceIndex).id,record.id);
-    assert.ok(Math.abs(hit.point.y-record.height_m-3)<.01,record.label);
+    const measured=LANDMARKS_1893[record.id];
+    if(measured) {
+      // The photographs set these heights, and the map's own entry must agree with them.
+      const entry=footprints.find(fp=>fp.id===record.id);
+      assert.ok(Math.abs(entry.top-3-measured.top)<1e-6,record.label);
+      assert.ok(hit.point.y-3<=measured.top+.01&&hit.point.y-3>measured.top-3,record.label);
+    } else assert.ok(Math.abs(hit.point.y-record.height_m-3)<.01,record.label);
   }
   const corner=byId('mccormick_lake'),[sw,se,,nw]=corner.pts;
   const [mx,my]=sw.map((v,k)=>v+.40*(se[k]-v)+.68*(nw[k]-v));
@@ -251,6 +271,9 @@ for(const detail of ['full','light']) {
   assert.ok(frontage('engine_house',3,.5,1.7)>.23);
   for(const [key,side] of [['koelling',3],['manufacturers',3],['morrill',1]])frontage(key,side,.5,1.66);
   assert.ok(total<(detail==='full'?400000:85000),'downtown front triangle budget');
+  for(const [id,count] of Object.entries(spent))
+    assert.ok(count>0&&count<(detail==='full'?160000:5000),id+' triangle budget '+count);
+  console.log('1893 landmarks',detail,JSON.stringify(spent));
   // Preserve the Alley Elevated approach, State/Randolph and State/Monroe.
   for(const [e,n] of [[874.88,-1235.04],[903,-1212],[821,-255],[826,-668]])assert.ok(!pick(e,n));
   // Preserve the Dearborn library reserve and the public alleys each side of State.

@@ -31,8 +31,8 @@ const runs=(f,rows)=>y=>{
   return f(a)+(f(b)-f(a))*Math.max(0,Math.min(1,(y-a)/(b-a)));
 };
 
-export function drawMonadnock(record,ground0,{light=false}={}){
-  const kit=createFacadeKit({light});
+export function drawMonadnock(record,ground0,{light=false,lift=0}={}){
+  const kit=createFacadeKit({light,lift});
   const P=record.pts.map(([e,n])=>[e,-n]);
   // Draw the wall a little inside the plot line: the spreading base then fills the plot.
   const corner=P.map((p,i)=>{
@@ -76,25 +76,26 @@ function north(kit,{E,N,W,cut,foot,light}){
     for(const d of base)d(opening,span);
     const [left,right]=ends;
     kit.wall(F,left?y=>turn(y):toS.start??0,right?y=>F.w-turn(y):toS.end??F.w,foot,65.3,lean,brick,holes,levels);
-    put.forEach(f=>f());
+    // The light setting leaves the glass out of the west side, which no street view takes in.
+    if(!light||F!==W)put.forEach(f=>f());else for(const {at:[a,b],front,deep,lights} of bays){const [l,r]=span(a,b);bay(F,l,r,(r-l-front)/2,deep,lights,false);}
     // The sill course on top of the base.
     const from=left?0:toS.start??0,to=right?F.w:toS.end??F.w;
     return [from,to];
   };
 
-  function bay(F,l,r,side,deep,lights){
+  function bay(F,l,r,side,deep,lights,glazed=true){
     const plan=[[l,0],[l+side,deep],[r-side,deep],[r,0]];
     const path=plan.map(([s,d])=>along(F,s,d)), R=light?0:.16;
     const facets=[0,1,2].map(i=>frame(path[i],path[i+1]));
     facets.forEach((G,i)=>{
       const a=i?R:0,b=G.w-(i<2?R:0), holes=[], list=[];
-      const k=i===1?lights:1, pier=i===1?(lights>1?.24:.3):lights>1?.16:.26, w=(b-a-2*pier+(k-1)*-.3)/k;
+      const k=i===1&&!light?lights:1, pier=i===1?(lights>1?.24:.3):lights>1?.16:.26, w=(b-a-2*pier+(k-1)*-.3)/k;
       for(let n=3;n<=15;n++)for(let j=0;j<k;j++){
         const x=a+pier+j*(w+.3);
         const h={l:x,r:x+w,b:sill(n),t:sill(n)+high};holes.push(h);list.push(h);
       }
       kit.wall(G,a,b,8.6,59.1,0,brick,holes);
-      for(const h of list)kit.window(G,h.l,h.r,h.b,h.t,0,{wallFinish:brickDark,sash,sill:iron,depth:.2,sillOut:.06});
+      if(glazed)for(const h of list)kit.window(G,h.l,h.r,h.b,h.t,0,{wallFinish:brickDark,sash,sill:iron,depth:.2,sillOut:.06});
       if(i<2&&R){
         // The bay's moulded brick corners.
         const H=facets[i+1], q=path[i+1], bend=Math.acos(G.n[0]*H.n[0]+G.n[1]*H.n[1]), t=Math.tan(bend/2), c=R/t;
@@ -195,7 +196,7 @@ function south(kit,{S,E,W,cut,foot,light}){
     for(const g of f.groups){
       const [l,r]=span(g), n=g[2], m=n===1?.3:.56, panes=n===1?Math.max(1,Math.round((r-l-.6)/1.9)):2, back=light?0:-.42, gap=.42, w=(r-l-2*m-(panes-1)*gap)/panes, inner=[];
       for(const y of sills)for(let i=0;i<panes;i++)inner.push({l:l+m+i*(w+gap),r:l+m+i*(w+gap)+w,b:y,t:y+high+.12});
-      if(light){holes.push(...inner);for(const h of inner)later.push(()=>kit.window(F,h.l,h.r,h.b,h.t,0));}
+      if(light){if(F!==W)for(const h of inner)later.push(()=>kit.window(F,h.l,h.r,h.b,h.t,0));}
       else open(l+.16,r-.16,13.4,58.85,()=>{
         // The windows of a pair stand in one tall panel set back between the piers.
         const a=l+.16,b=r-.16;
@@ -230,7 +231,7 @@ function south(kit,{S,E,W,cut,foot,light}){
 
   function arches(F,l,r,n,open){
     const p=(r-l)/n;
-    for(let i=0;i<n;i++){
+    if(!light||F!==W)for(let i=0;i<n;i++){
       const a=l+i*p+.2,b=l+(i+1)*p-.2,R=(b-a)/2,spring=ARCH-R;
       open(a,b,59.5,ARCH,()=>{
         kit.archedWindow(F,a,b,59.5,spring,0,{wallFinish:southBrick,sash:southSash,ring:terra,ringWidth:.24,ringOut:.15,depth:.46});
@@ -242,10 +243,10 @@ function south(kit,{S,E,W,cut,foot,light}){
   function bow(F,l,r,lights){
     const deep=.72,side=.95,plan=[[l,0],[l+side,deep],[r-side,deep],[r,0]],path=plan.map(([s,d])=>along(F,s,d));
     for(let i=0;i<3;i++){
-      const G=frame(path[i],path[i+1]), n=i===1?lights:1, pier=.15,w=(G.w-2*pier-(n-1)*.2)/n,holes=[];
+      const G=frame(path[i],path[i+1]), n=i===1&&!light?lights:1, pier=.15,w=(G.w-2*pier-(n-1)*.2)/n,holes=[];
       for(const y of sills)for(let j=0;j<n;j++){const x=pier+j*(w+.2);holes.push({l:x,r:x+w,b:y,t:y+high});}
       kit.wall(G,0,G.w,13.4,58.7,0,terra,holes);
-      for(const h of holes)kit.window(G,h.l,h.r,h.b,h.t,0,{wallFinish:terraDark,sash:southSash,depth:.16});
+      if(!light||F!==W)for(const h of holes)kit.window(G,h.l,h.r,h.b,h.t,0,{wallFinish:terraDark,sash:southSash,depth:.16});
     }
     // A moulded sill and head band goes round the bay at every floor.
     if(!light)for(const y of sills){
@@ -316,11 +317,11 @@ function south(kit,{S,E,W,cut,foot,light}){
     const n=Math.round((b-a)/1.94),p=(b-a)/n,holes=[];
     for(let i=0;i<n;i++)holes.push({l:a+i*p+.3,r:a+(i+1)*p-.3,b:63.75,t:65.6});
     kit.wall(F,a,b,63.5,66,0,southBrick,holes);
-    for(const h of holes){
+    if(!light||F!==W)for(const h of holes){
       kit.window(F,h.l,h.r,h.b,h.t,0,{wallFinish:terraDark,sash:southSash,depth:.2,hung:false,blinds:0});
       if(!light)kit.sweep([along(F,h.l-.12),along(F,h.r+.12)],[[0,65.55],[.07,65.58],[.07,65.7],[0,65.74]],terra);
     }
-    for(let i=0;i<=n;i++){
+    for(let i=0;i<=n;i+=light?2:1){
       // Long scrolled brackets carry the cornice.
       const x=Math.min(b-.15,Math.max(a+.15,a+i*p));
       kit.bracket(F,x-.1,x+.1,light?[[0,63.6],[.4,64.2],[1.25,65.9],[0,66]]:[[0,63.6],[.18,63.64],[.3,63.8],[.28,64.05],[.22,64.35],[.28,64.75],[.5,65.15],[.85,65.42],[1.2,65.52],[1.36,65.66],[1.36,65.9],[0,65.95]],terra);

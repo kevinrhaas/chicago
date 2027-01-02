@@ -21,8 +21,8 @@ const southColumns=[[1217,1091,'o'],[1041,929,'w'],[879,772,'w'],[726,608,'o'],[
 const ROWS=Array.from({length:10},(_,k)=>20.42+4.19*k), HIGH=2.64;
 const DOOR=25.96, WIDE=4.2, SPRING=5.35;
 
-export function drawMasonicTemple(record,foot,{light=false}={}){
-  const kit=createFacadeKit({light});
+export function drawMasonicTemple(record,foot,{light=false,lift=0}={}){
+  const kit=createFacadeKit({light,lift});
   const P=record.pts.map(([e,n])=>[e,-n]);
   const S=frame(P[0],P[1]),E=frame(P[1],P[2]),N=frame(P[2],P[3]),W=frame(P[3],P[0]);
   const ctx={kit,S,E,N,W,foot,light};
@@ -67,17 +67,15 @@ function front({kit,foot,light},F,columns,main){
     put.push(()=>{
       const back=light?0:-.34;
       if(!light)kit.archedWindow(F,l,r,from,spring,0,{wallFinish:brickDark,ring:terra,ringWidth:.5,ringOut:.1,depth:.34,open:true});
-      else kit.archedWindow(F,l,r,from,spring,0,{wallFinish:brick,ring:null,open:true,depth:0});
       const inner=[], a=l+.14, z=r-.14, Q=(z-a)/2;
       if(!oriel)for(const y of [...ROWS,62])inner.push({l:a+.04,r:z-.04,b:y,t:y+HIGH});
       const arched={l:a,r:z,b:66.2,t:70.05-.16};
       if(oriel)arched.b=66.95;
       // In the light setting only the arch's own shape closes the head.
       if(light){
-        kit.wall(F,l,r,from,spring,0,brick,inner.filter(h=>h.t<spring));
         for(const h of inner)kit.window(F,h.l,h.r,h.b,h.t,0);
         const pts=kit.arch((l+r)/2,spring,R,R,6);
-        kit.face(F,[...pts].reverse().map(([x,y])=>[x,y,0]),finish('#3a4146'));
+        kit.face(F,[...pts].reverse().map(([x,y])=>[x,y,.045]),finish('#3a4146'));
         return;
       }
       kit.wall(F,l,r,from,70.06,back,brick,[...inner,arched]);
@@ -99,7 +97,7 @@ function front({kit,foot,light},F,columns,main){
   }
   // The eighteenth floor: a window over each of those pairs, and plain panels between, under the eaves.
   const attic=columns.map(([l,r])=>({l:(l+r)/2-.8,r:(l+r)/2+.8,b:76.55,t:79.2}));
-  const door=main?[{l:DOOR-7.05,r:DOOR+7.05,b:foot,t:13.5}]:[];
+  const door=main?[{l:DOOR-7.05,r:DOOR+7.05,b:foot,t:13.5,through:true}]:[];
   const levels=[0,...(light?[]:[.02])];
   kit.wall(F,0,F.w,foot,10.75,0,granite,[...low,...door.map(h=>({...h,t:10.75}))],levels);
   kit.wall(F,0,F.w,10.75,15.55,0,dressed,[...holes.filter(h=>h.b<15.5),...door]);
@@ -200,7 +198,7 @@ function courses({kit,S,W,light}){
 function entrance({kit,W,foot,light}){
   const c=DOOR,F=W,l=c-7.05,r=c+7.05,top=13.5,d=.12;
   // The frame round the arch stands a hand's breadth out from the wall.
-  const arch={l:c-WIDE,r:c+WIDE,b:foot,t:SPRING+WIDE};
+  const arch={l:c-WIDE,r:c+WIDE,b:foot,t:SPRING+WIDE,through:true};
   kit.wall(F,l,r,foot,top,d,granite,[arch],[.02]);
   for(const s of [l,r])kit.face(F,s===l?[[l,foot,0],[l,foot,d],[l,top,d],[l,top,0]]:[[r,foot,d],[r,foot,0],[r,top,0],[r,top,d]],granite);
   kit.face(F,[[l,top,d],[r,top,d],[r,top,0],[l,top,0]],dressed);

@@ -44,8 +44,8 @@ function patchDressed(material){
 }
 
 class Buffer {
-  constructor(){this.p=[];this.n=[];this.c=[];this.l=[];this.i=[];}
-  vertex(p,n,m){this.p.push(...p);this.n.push(...n);this.c.push(...m.color);this.l.push(m.layer);return this.l.length-1;}
+  constructor(lift){this.lift=lift;this.p=[];this.n=[];this.c=[];this.l=[];this.i=[];}
+  vertex(p,n,m){this.p.push(p[0],p[1]+this.lift,p[2]);this.n.push(...n);this.c.push(...m.color);this.l.push(m.layer);return this.l.length-1;}
   mesh(material,name){
     const g=new THREE.BufferGeometry(), count=this.l.length;
     g.setAttribute('position',new THREE.Float32BufferAttribute(this.p,3));
@@ -69,8 +69,9 @@ export function frame(a,b){
 /** Plan point s along a frame and d out from it. */
 export const along=(F,s,d=0)=>[F.o[0]+F.u[0]*s+F.n[0]*d,F.o[1]+F.u[1]*s+F.n[1]*d];
 
-export function createFacadeKit({light=false}={}){
-  const solid=new Buffer(), glass=new Buffer();
+/** `lift` is the height of the ground datum that every y is measured from. */
+export function createFacadeKit({light=false,lift=0}={}){
+  const solid=new Buffer(lift), glass=new Buffer(lift);
   const at=(F,[s,y,d])=>[F.o[0]+F.u[0]*s+F.n[0]*d,y,F.o[1]+F.u[1]*s+F.n[1]*d];
   /** A polygon of world points, counter-clockwise from outside, fanned from the first. */
   function poly(points,m,normals=null,to=solid){
@@ -91,8 +92,10 @@ export function createFacadeKit({light=false}={}){
   const rect=(F,l,r,b,t,d,m,to=solid)=>{if(r-l>1e-4&&t-b>1e-4)face(F,[[l,b,d],[r,b,d],[r,t,d],[l,t,d]],m,to);};
 
   /** A wall between s0 and s1 with openings. s0, s1 and d may be functions of height (a wall that
-   *  leans or flares); levels are then the extra heights it is cut at. */
+   *  leans or flares); levels are then the extra heights it is cut at. The light setting leaves the
+   *  wall whole but for a way `through`, and lays each window's glass just before it. */
   function wall(F,s0,s1,y0,y1,d,m,holes=[],levels=[]){
+    if(light)holes=holes.filter(h=>h.through);
     const f=x=>typeof x==='function'?x:()=>x, L=f(s0), R=f(s1), D=f(d);
     const inside=(a,b,x)=>x>a+1e-4&&x<b-1e-4;
     const uniq=a=>[...a].sort((p,q)=>p-q).filter((x,i,v)=>!i||x-v[i-1]>1e-4);
@@ -136,7 +139,7 @@ export function createFacadeKit({light=false}={}){
    *  wall. `lights` panes across; `hung` puts a meeting rail across each. */
   function window(F,l,r,b,t,d,{wallFinish,sash,sill=null,depth=.28,lights=1,hung=true,bar=.055,mullion=.1,transom=0,blinds,sillOut=.09,levels=[],split=null}={}){
     // On a leaning wall d is a function of height; `levels` are the heights that wall is cut at.
-    const D=typeof d==='function'?d:()=>d, foot=D(b), head=D(t);
+    const D=typeof d==='function'?d:()=>d, before=light?.045:0, foot=D(b)+before, head=D(t)+before;
     if(light){
       const q=[[l,b,foot],[r,b,foot],[r,t,head],[l,t,head]];
       const k=chance(F.o[0]+l,b), lo={color:GLASS[Math.floor(k*5)],layer:NONE}, hi={color:SKY[Math.floor(k*3)],layer:NONE};
@@ -254,12 +257,12 @@ export function createFacadeKit({light=false}={}){
   const arch=(c,spring,r,rise,k)=>Array.from({length:k+1},(_,i)=>{const t=Math.PI*(1-i/k);return [c+r*Math.cos(t),spring+rise*Math.sin(t)];});
   /** An arched opening within the rectangular hole l..r, b..spring+rise: spandrels, reveal, sash,
    *  panes, and a ring of moulding round the head. */
-  function archedWindow(F,l,r,b,spring,d,{rise=(r-l)/2,wallFinish,sash,ring=null,ringWidth=.28,ringOut=.1,depth=.3,lights=1,blinds,sill=null,steps=light?6:14,open=false}={}){
-    const c=(l+r)/2,R=(r-l)/2,pts=arch(c,spring,R,rise,steps),top=spring+rise,z=d-(light?0:depth);
-    for(let i=0;i<steps;i++){
+  function archedWindow(F,l,r,b,spring,d,{rise=(r-l)/2,wallFinish,sash,ring=null,ringWidth=.28,ringOut=.1,depth=.3,lights=1,blinds,sill=null,steps=light?4:14,open=false}={}){
+    const c=(l+r)/2,R=(r-l)/2,pts=arch(c,spring,R,rise,steps),top=spring+rise,z=light?d+.045:d-depth;
+    if(!light)for(let i=0;i<steps;i++){
       const [x0,y0]=pts[i],[x1,y1]=pts[i+1];
       face(F,[[x0,y0,d],[x1,y1,d],[x1,top,d],[x0,top,d]],wallFinish);
-      if(!light){
+      {
         const N=([x,y])=>{const v=unit([(c-x)/(R*R),(spring-y)/(rise*rise),0]);return [F.u[0]*v[0],v[1],F.u[1]*v[0]];};
         poly([[x0,y0,d],[x0,y0,z],[x1,y1,z],[x1,y1,d]].map(p=>at(F,p)),wallFinish,[N(pts[i]),N(pts[i]),N(pts[i+1]),N(pts[i+1])]);
       }
@@ -271,7 +274,7 @@ export function createFacadeKit({light=false}={}){
       if(sill)box(F,l-.05,r+.05,b-.12,b,d,d+.1,sill);
     }
     if(!open){
-      if(light)pane(F,l,r,b,spring,d,{blinds});
+      if(light)pane(F,l,r,b,spring,z,{blinds:-1});
       else sashes(F,l,r,b,spring,z,{sash,lights,hung:spring-b>1.1,blinds});
       // The fan above the springing.
       const e=light?0:.07, inner=arch(c,spring+e*.6,R-e,rise-e*1.6,steps), g=light?z:z-.045;
@@ -284,7 +287,7 @@ export function createFacadeKit({light=false}={}){
         if(lights>1)rect(F,c-.05,c+.05,spring+e,top-e*1.4,z+.004,sash);
       }
     }
-    if(ring)archRing(F,c,spring,R,rise,d,ring,{width:ringWidth,out:ringOut,steps});
+    if(ring&&!light)archRing(F,c,spring,R,rise,d,ring,{width:ringWidth,out:ringOut,steps});
   }
   /** A moulded band round an arch; profile rows are [across the band, out]. */
   function archRing(F,c,spring,R,rise,d,m,{width=.28,out=.1,steps=light?6:14,rows=null}={}){
