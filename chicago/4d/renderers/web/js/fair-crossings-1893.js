@@ -9,25 +9,28 @@ import { islandCrossings, courtAnimal } from './island-crossings-1893.js';
 // not the ramp ends. The eastern Machinery landing opens onto a cross walk.
 export const canalCrossings = [
   { id: 'north_canal_bridge', label: 'North canal bridge',
-    a: [4709.727, -11687.761], b: [4774.756, -11645.029],
-    width: 12.2, rise: 2.5, banks: [15.204, 57.252], style: 'stone', lamps: 'deck',
+    // Moved in 2027 to the line plates 3 and 21 agree on; the plan drew it aslant (data/traces/fairgrounds/1893/landmark-views/manufactures.json).
+    a: [4707.054, -11682.541], b: [4777.949, -11649.896],
+    width: 12.2, rise: 2.5, banks: [15.6, 58.6], headB: 10, style: 'stone', lamps: 'deck',
     // Plate 3: a seated cat on the near bank, standing bears by the hall, steps down to the quays on the south side.
     figure: ['panther', 'bear'], quayStairs: [
       {end: -1, sides: [-1], count: 9, width: 5.15, apron: 12.75},
-      {end: 1, sides: [-1], count: 9, width: 5.15, apron: 18.25}],
-    note: 'The north promenade crossed the canal between Electricity and Manufactures. This crossing follows the opposing approaches on the Union News plan. The ramp and pale arcade borrow their form from the photographed court bridges.' },
+      {end: 1, sides: [-1], count: 7, width: 2.9, apron: 7.0, turnout: 8.9, open: true}],
+    note: 'The north promenade crossed the canal between Electricity and Manufactures. The Union News plan shows the crossing; two official photographs fix its line and the place of the bears at the Manufactures end. The ramp and pale arcade borrow their form from the photographed court bridges.' },
   { id: 'electricity_basin_bridge', label: 'Bridge at the head of the Grand Basin',
-    a: [4801.389, -11901.62], b: [4864.182, -11873.488],
-    figure: 'bear', quayStairs: [{end: 1, sides: [-1,1], count: 9, width: 5.15, apron: 18.25}],
-    width: 12, rise: 2.45, banks: [12.927, 51.621], style: 'stone', lamps: true,
+    // Moved in 2027: plates 5, 17 and 21 put the hall end six metres nearer the basin than the plan does.
+    a: [4802.103, -11903.368], b: [4873.143, -11877.815],
+    figure: 'bear', headB: 11.6, figureLift: .3, quayStairs: [{end: 1, sides: [-1,1], count: 7, width: 2.9, apron: 7.0, turnout: 9.1, open: true}],
+    width: 12, rise: 2.45, banks: [13.6, 54.3], style: 'stone', lamps: true,
     note: 'Walk from Electricity to the great Manufactures hall across the canal at the head of the basin. The official photographs show low arches, closely spaced balusters and clusters of lamps above the piers. Dimensions and colours are estimates.' },
   { id: 'machinery_agriculture_bridge', label: 'Machinery and Agriculture bridge',
-    a: [4884.002, -12068.431], b: [4955.136, -12037.659], railSetbackB: 4.8,
+    // Moved in 2027: plates 17, 21, 24 and 25 put it six metres farther from the basin than the plan does.
+    a: [4888.597, -12073.095], b: [4958.264, -12043.997], railSetbackB: 4.8,
     figure: 'ox', quayStairs: [
       {end: -1, sides: [-1], count: 8, width: 5.15, apron: 12.75},
       {end: 1, sides: [-1], count: 5, width: 3.15, apron: 7.0, turnout: 9.15},
     ],
-    width: 13.5, rise: 2.75, banks: [17.574, 65.76], style: 'stone', lamps: true,
+    width: 13.5, rise: 2.75, banks: [15.2, 62.6], style: 'stone', lamps: true,
     note: 'Machinery Hall and the Agricultural Building faced one another across the South Canal. The crossing let visitors pass between them without following the longer promenade by the Colonnade. The deck, lamps and arch dimensions are reconstructed.' },
   // T-4406 (Kevin, 2026-12-18: "there should be a crossing of the water
   // there"). Union News draws a short bridge over the neck between the
@@ -39,7 +42,7 @@ export const canalCrossings = [
     note: 'The Union News plan draws a short bridge over the neck where the South Pond meets the South Inlet. It joined the walk by the Agricultural Building to the convent of La Rábida and the Krupp pavilion. The plan gives its place and rough width only; the timber span, its height and rails are reconstructed.' },
 ];
 
-const ashlar = 0xd4cab5, ivory = 0xf4ecd7, shadow = 0x978b79, trim = 0xe7deca;
+const ashlar = 0xe6dfce, ivory = 0xfaf4e5, shadow = 0xa79d8c, trim = 0xf3ecdc, joint = 0xa99f8d;
 const bronze = 0x433e37, gilt = 0xa88952, oak = 0x846349, rail = 0x615449;
 
 /** The 1893 bridges' carriageways a walker may cross ({ id, a, b, width }): the canals' and the island's. */
@@ -72,6 +75,8 @@ function buildCrossing(spec, ground, material, full, out) {
   const en = (x, z) => [a[0] + de*x - dn*z, a[1] + dn*x + de*z];
   const rect = (x, u, z, v) => [en(x,z), en(u,z), en(u,v), en(x,v)];
   const w = width / 2;
+  // Where the beasts stand at the far end: on the bank, or farther back where the plates put them.
+  const head = right + (spec.headB ?? 0);
   const mid = (left + right) / 2;
   const base = Math.max(ground(...a), ground(...b)) + .095;
   const start = spec.railSetbackA ?? .36, stop = L - (spec.railSetbackB ?? .36);
@@ -101,7 +106,7 @@ function buildCrossing(spec, ground, material, full, out) {
   // terraces, then the centre carriageway slopes up towards the crest.
   const stairs=(spec.quayStairs ?? []).map(flight=>{
     const { end, count, width, apron, turnout }=flight;
-    const bank=end<0 ? left : right;
+    const bank=end<0 ? left : head;
     const inner=bank+end*1.56, outer=inner+end*width;
     const h=base+count*.15;
     const nose=bank+end*.78;
@@ -245,7 +250,7 @@ function buildCrossing(spec, ground, material, full, out) {
   // rather than stopping at the flat datum and exposing an air gap.
   function approach(x,u) {
     const end = x === 0 ? u : x;
-    const course = stone ? ashlar : 0xdcd3c0;
+    const course = stone ? ashlar : 0xeee6d5;
     const cuts = [x, ...stations.map(([t])=>t).filter(t=>t>x && t<u),u];
     for (let i=1; i<cuts.length; i++) {
       const p=cuts[i-1], q=cuts[i];
@@ -265,7 +270,7 @@ function buildCrossing(spec, ground, material, full, out) {
               if(h>=Math.max(start,stop)) continue;
               const at=start===stop ? p : p+(q-p)*(start-h)/(start-stop);
               const a=start<h ? at : p,b=stop<h ? at : q,t=z+s*.015;
-              quad(rail,[a,h,t],[b,h,t],[b,h-.017,t],[a,h-.017,t]);
+              quad(joint,[a,h,t],[b,h,t],[b,h-.017,t],[a,h-.017,t]);
             }
           }
         }
@@ -300,7 +305,7 @@ function buildCrossing(spec, ground, material, full, out) {
         // photograph gives a broken edge but no measured joint spacing.
         const face=endFace+s*(j%2 ? .043 : .076);
         const l=end-.50, r=end+.50;
-        quad(j%2 ? ashlar : 0xcac0a9,[l,b+.045,face],[r,b+.045,face],[r,d-.04,face],[l,d-.04,face]);
+        quad(j%2 ? ashlar : 0xdad2bf,[l,b+.045,face],[r,b+.045,face],[r,d-.04,face],[l,d-.04,face]);
         quad(trim,[l,d-.04,face],[r,d-.04,face],[r+.03,d,endFace],[l-.03,d,endFace]);
         quad(rail,[l,b+.045,face],[r,b+.045,face],[r+.03,b,endFace],[l-.03,b,endFace]);
         for (const t of [-1,1]) quad(ashlar,[end+.50*t,b+.045,face],[end+.50*t,d-.04,face],
@@ -380,7 +385,7 @@ function buildCrossing(spec, ground, material, full, out) {
         const z=s*(w-.038), f=s*(w+.037);
         quad(ashlar,[p,h,z],[q,k,z],[q,y(q)-.2,z],[p,y(p)-.2,z]);
         const skew=t=>.31*(2*t-1);
-        const color=i%3===0 ? trim : i%3===1 ? 0xe0d6c1 : ivory;
+        const color=i%3===0 ? trim : i%3===1 ? 0xece4d2 : ivory;
         quad(color,[p+.012,h,f],[q-.012,k,f],
           [q+skew(v)-.012,rim(v),f],[p+skew(t)+.012,rim(t),f]);
         quad(trim,[p,h,s*w],[q,k,s*w],[q,k,f],[p,h,f]);
@@ -513,16 +518,17 @@ function buildCrossing(spec, ground, material, full, out) {
     const z=s*(w-.22);
     const west=stairs.find(f=>f.end<0 && f.sides.includes(s));
     const east=stairs.find(f=>f.end>0 && f.sides.includes(s));
-    const piers=[start+.45,left,pierA,mid,pierB,right,stop-.45];
-    for (let i=0; i<piers.length; i++) {
-      const x=piers[i];
-      const cluster=i===2 || i===4;
-      const end=i===0 || i===6;
-      const bank=i===1 || i===5;
-      const len=cluster ? 2.15 : bank && spec.figure ? 2.96 : bank ? 1.28 : .82;
+    const plan=[[start+.45,'end'],[left,'bank'],[pierA,'cluster'],[mid,'mid'],[pierB,'cluster'],
+      ...(head>right ? [[right,'plain']] : []),[head,'bank'],[stop-.45,'end']];
+    const wide=kind=>kind==='cluster' ? 2.15 : kind==='bank' ? (spec.figure ? 2.96 : 1.28) : .82;
+    const last=plan.length-1;
+    for (let i=0; i<=last; i++) {
+      const [x,kind]=plan[i];
+      const cluster=kind==='cluster', end=kind==='end', bank=kind==='bank';
+      const len=wide(kind);
       if (bank && spec.figure) {
         // Pale bears at the basin, heavier oxen on the South Canal.
-        const t=s*(w+.40), h=y(x)+1.20;
+        const t=s*(w+.40), h=y(x)+1.20+(kind==='bank' && x===head ? spec.figureLift ?? 0 : 0);
         block(x-1.38,x+1.38,-1,h-.16,t-.89,t+.89,ashlar);
         block(x-1.44,x+1.44,h-.98,h-.87,t-.94,t+.94,trim);
         block(x-1.48,x+1.48,h-.16,h,t-.98,t+.98,ivory);
@@ -533,13 +539,13 @@ function buildCrossing(spec, ground, material, full, out) {
       } else {
         pedestal(x,z,y(x),len,cluster || bank ? .79 : .61);
       }
-      if (spec.lamps === true && (cluster || i===3 || (end && !(i===6 && east?.turnout)))) {
+      if (spec.lamps === true && (cluster || kind==='mid' || (end && !(i===last && east?.turnout)))) {
         lantern(x,y(x)+1.21,z,cluster);
       }
-      if (i===6) continue;
-      const q=piers[i+1];
-      const next=i===1 || i===3 ? 2.15 : i===0 || i===4 ? (spec.figure ? 2.96 : 1.28) : .82;
-      const p=i===5 && east ? east.outer : x+len/2-.03;
+      if (i===last) continue;
+      const q=plan[i+1][0];
+      const next=wide(plan[i+1][1]);
+      const p=i===last-1 && east ? east.outer : x+len/2-.03;
       const u=i===0 && west ? west.outer : q-next/2+.03;
       // Follow changes of grade at terraces on the opposite flank too.
       const breaks=[p,...stairs.map(f=>f.outer).filter(t=>t>p && t<u),u];
@@ -555,7 +561,7 @@ function buildCrossing(spec, ground, material, full, out) {
     }
   }
   // Plate 3. Tall single lamps stand on the roadway just inside the beasts' pedestals.
-  if (stone && spec.lamps==='deck') for (const s of [-1,1]) for (const x of [left+2.4,right-2.4]) {
+  if (stone && spec.lamps==='deck') for (const s of [-1,1]) for (const x of [left+2.4,head-2.4]) {
     const z=s*(w-1.15);
     lantern(x,y(x),z,false);
     out.footprints.push({id:id+':lamp:'+s+':'+x.toFixed(0),pts:rect(x-.25,x+.25,z-.25,z+.25),top:y(x)+3});
@@ -687,6 +693,8 @@ function buildCrossing(spec, ground, material, full, out) {
         out.footprints.push({id:key+':'+name+j,pts:rect(a,b,Math.min(p,q),Math.max(p,q)),top:h+.83-j*.15});
       }
     }
+    // Where the flight comes down on a promenade the walk runs on, with no quay rail of its own.
+    if (!f.open) {
     wall('return',inner-end*.32,inner,bottom,edge,base+.94);
     wall('low',outer,exit,bottom-.23,bottom,base+.94);
     if (full) {
@@ -719,11 +727,12 @@ function buildCrossing(spec, ground, material, full, out) {
     }
     out.footprints.push({id:key+':edge',
       pts:rect(Math.min(inner,exit),Math.max(inner,exit),at-.16,at+.16),top:base+1.03});
+    }
     const junction=en(center,s*(bottom+1.68));
     out.streets.push({a:en(center,s*(w-1)),b:junction,width_m:f.width,name:record.label},
       {a:junction,b:en(exit,s*(bottom+1.68)),width_m:3.36,name:record.label});
   }
-  spec.landing?.({full,quad,block,rect,out,id,w,base});
+  spec.landing?.({full,quad,block,girder,lathe,rect,out,id,w,base});
   const geo=new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(positions,3));
   geo.setAttribute('color', new THREE.Float32BufferAttribute(colors,3));

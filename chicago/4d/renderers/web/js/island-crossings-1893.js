@@ -25,9 +25,9 @@ export const islandCrossings = [
     a: [4491, -11131], b: [4559.98, -11101.57],
     width: 6, rise: 2.6, banks: [15.31, 61.16], style: 'iron', lamps: true },
   { id: 'island_ho_o_den', label: 'Wooded Island bridge at Sixtieth Street',
-    note: 'Two pale, antlered figures flank the steps on the west bank. Official Views plate 44 shows the animals high on their plinths and the open metal lattice under the deck. The stair dimensions are estimates.',
-    a: [4398, -11220.82], b: [4456, -11220.44],
-    width: 6, rise: 2.7, banks: [15.85, 43.95], style: 'iron', lamps: false,
+    note: 'Two pale, antlered figures flank the steps on the west bank. Official Views plate 44 shows the animals high on their plinths and the open metal lattice under the deck. Plate 1 sets the plinths hard against the arch, above a low white landing. The stair dimensions are estimates.',
+    a: [4400, -11220.8], b: [4456, -11220.44],
+    width: 6, rise: 2.7, banks: [10, 40], style: 'iron', lamps: false,
     stairsA: { count: 8, rise: 1.2, run: 3.6 }, landing: stags },
   { id: 'island_rose_garden', label: 'Rose Garden crossing',
     note: 'The approach from Sixty-second Street led to the south garden paths. The Horticultural Department included the whole island in its exhibit. The alignment follows the fair plan and the timber construction is inferred.',
@@ -53,16 +53,30 @@ export const islandCrossings = [
 
 // Official Views plate 44. The nearer stag turns its head out toward the
 // camera while the other looks along the walk. Both stand on raised plinths.
-function stags({ full, quad, block, rect, out, id, w, base }) {
+function stags({ full, quad, block, girder, lathe, rect, out, id, w, base }) {
+  const X = 5.9;                                // from the foot of the steps to the back of the plinths (plate 1)
   for (const side of [-1, 1]) {
     const z = side*(w+1.02), h = base+3;
-    block(-.01, 3.61, base-2, h-.21, z-1, z+1, 0xeee6d6);
-    block(-.05, 3.65, h-.21, h-.13, z-1.04, z+1.04, 0xd8ceba);
-    block(-.09, 3.69, h-.13, h, z-1.08, z+1.08, 0xf6f0e2);
-    block(.41, 3.19, h, h+.12, z-.58, z+.58, 0xd1c6b4);
-    courtAnimal({ full, quad, x: 1.738, h: h+.12, z, facing: -1, kind: 'stag', turn: side > 0 ? 1.06 : .065 });
-    out.footprints.push({ id: id+':stag:'+side, pts: rect(-.09,3.69,z-1.08,z+1.08), top: h+3.9 });
+    block(X-.01, X+3.61, base-2, h-.21, z-1, z+1, 0xeee6d6);
+    block(X-.05, X+3.65, h-.21, h-.13, z-1.04, z+1.04, 0xd8ceba);
+    block(X-.09, X+3.69, h-.13, h, z-1.08, z+1.08, 0xf6f0e2);
+    block(X+.41, X+3.19, h, h+.12, z-.58, z+.58, 0xd1c6b4);
+    courtAnimal({ full, quad, x: X+1.738, h: h+.12, z, facing: -1, kind: 'stag', turn: side > 0 ? 1.06 : .065 });
+    out.footprints.push({ id: id+':stag:'+side, pts: rect(X-.09,X+3.69,z-1.08,z+1.08), top: h+3.9 });
   }
+  // Plate 1: a landing with a white wall out of the water, squat domed posts and two pipe rails, below the nearer stag.
+  const x0 = 3.6, x1 = 11.8, z0 = w+2.1, z1 = w+8.6, top = base;
+  block(x0, x1, -1.2, top-.16, z0, z1, 0xe9e1d0);
+  block(x0-.06, x1+.06, top-.16, top, z0, z1+.06, 0xf3ecdc);
+  out.decks.push({ id: id+':landing', y: top, pts: rect(x0, x1, z0, z1) });
+  const posts = [[x1-.3, z0+.4], [x1-.3, (z0+z1)/2], [x1-.3, z1-.3], [x1-2.9, z1-.3], [x1-5.5, z1-.3]];
+  for (const [x, z] of posts) lathe(x, top, z, [[0,.3],[.1,.3],[.1,.25],[.78,.25],[.78,.31],[.88,.31],[1.02,.2],[1.08,.004]], 0xf3ecdc, full ? 12 : 6);
+  for (const y of [.36, .68]) {
+    block(x1-.335, x1-.265, top+y-.03, top+y+.03, z0+.6, z1-.55, 0x4a4943);
+    block(x1-5.25, x1-.55, top+y-.03, top+y+.03, z1-.335, z1-.265, 0x4a4943);
+  }
+  out.footprints.push({ id: id+':landing:edge', pts: rect(x1-.6, x1, z0, z1), top: top+1 },
+    { id: id+':landing:end', pts: rect(x1-5.8, x1-.6, z1-.6, z1), top: top+1 });
 }
 
 // Animal groups, Official Views plates 5, 18, 25, 27 and 44. All figures

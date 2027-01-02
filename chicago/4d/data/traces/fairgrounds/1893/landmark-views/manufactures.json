@@ -2,6 +2,59 @@
  "record_id": "manufactures_liberal_arts",
  "scene": "1893",
  "frame": "Scene metres, east / north / up from the scene's datum; the level ground of the Court is 1.718 m.",
+ "moved": [
+  {
+   "what": "North canal bridge",
+   "from_en": [
+    [4709.727, -11687.761],
+    [4774.756, -11645.029]
+   ],
+   "to_en": [
+    [4707.054, -11682.541],
+    [4777.949, -11649.896]
+   ],
+   "plates": [3, 21]
+  },
+  {
+   "what": "Bridge between Electricity and the Basin",
+   "from_en": [
+    [4801.389, -11901.62],
+    [4864.182, -11873.488]
+   ],
+   "to_en": [
+    [4802.103, -11903.368],
+    [4873.143, -11877.815]
+   ],
+   "plates": [5, 17, 21]
+  },
+  {
+   "what": "Bridge between Machinery and Agriculture",
+   "from_en": [
+    [4884.002, -12068.431],
+    [4955.136, -12037.659]
+   ],
+   "to_en": [
+    [4888.597, -12073.095],
+    [4958.264, -12043.997]
+   ],
+   "plates": [17, 21, 24, 25]
+  },
+  {
+   "what": "Stags' bridge to the island",
+   "from_en": [
+    [4398, -11220.82]
+   ],
+   "to_en": [
+    [4400, -11220.8]
+   ],
+   "plates": [1],
+   "note": "Two metres only: the stags were set by plate 1."
+  },
+  {
+   "what": "Peristyle bridge",
+   "note": "Campbell alone puts it about 14 m north. One photograph is not enough, and it was left."
+  }
+ ],
  "solve": "All six cameras and the heights and projections of the building were fitted together, with the surveyed plan held fixed.",
  "views": [
   {
@@ -502,7 +555,11 @@
    "status": "fixed"
   },
   {
-   "what": "Plate 5 puts the canal bridge 15 to 20 m nearer the hall than the survey.",
+   "what": "The three canal bridges stood up to 20 m too far from Manufactures. Their lines, beasts, steps and approaches were moved; see moved.",
+   "status": "fixed"
+  },
+  {
+   "what": "The bridges still span the water of the survey plan, so a balustraded approach of 10 to 11.6 m joins the span to the beasts where the plates show water.",
    "status": "open"
   },
   {

@@ -4,6 +4,8 @@
 
 The 5,949 × 4,338 [Union News plan](https://commons.wikimedia.org/wiki/File:1893_Worlds_Columbian_Exposition_map_by_Union_News.jpg) shows three transverse paths across these canals. The [terrain survey](terrain/README.md) records the registration and uncertainty. The paired approach points below are the previous traced walk ends projected back into the sheet with the inverse transform from [field-notes.json](terrain/field-notes.json). Pixel coordinates are rounded from the upper left.
 
+The table gives the lines of the plan. Three of them were moved in 2027; see below.
+
 | Crossing, west to east | Approach points in plan pixels | Original gap across water | Water under adjusted axis | Full walk, including ramps | Width | Rise |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | North of Electricity to Manufactures | (3934,2471) → (4002,2436) | 41.5 m | 42.05 m | 77.81 m | 12.2 m | 2.50 m |
@@ -23,6 +25,10 @@ Consult Arnold and Higinbotham, [Official Views of the World's Columbian Exposit
 * [Plate 18](https://www.gutenberg.org/files/22847/22847-h/images/018.jpg) shows the Agricultural Building across the water. [Plate 21](https://www.gutenberg.org/files/22847/22847-h/images/021.jpg) looks north from the Colonnade. [Plate 25](https://www.gutenberg.org/files/22847/22847-h/images/025.jpg) includes Machinery Hall. Read together they show the low broad centre opening with smaller arches on either side, livestock sculpture and stair landings at the South Canal.
 
 The model interprets these details in relief, including rounded balusters and lanterns, incised paving, a darker underside, bears at the basin and oxen by Agriculture. Surface treatment represents the light facing visible in the photographs. Structural materials, exact lamp layout, animal poses, the repetition of the dated panel, colours, dimensions and grades are inferences. [Plate 3](https://www.gutenberg.org/files/22847/22847-h/images/003.jpg) shows the north canal bridge itself: a seated cat on the near pier, a pair of bears by Manufactures, single tall lamps, the date 1492 on the left pier and 1892 on the right, and steps down to the quays. Flight counts, stair widths, quay returns and open crosswalks are adapted to the available terrain. The four transverse flights at the two southern crossings are walkable. The separate longitudinal ramps stay open between banks.
+
+## Moved to the photographs (January 2027)
+
+Cameras fitted to *Official Views* plates 3, 5, 17, 21, 24 and 25 put the Manufactures ends of two canal bridges, and both ends of the Machinery bridge, up to 20 m from the traced plan. Two or more plates agree within a few metres on each, so the three bridges, their beasts, steps, walks and lamps now follow the plates. The old and new ends are in `data/traces/fairgrounds/1893/landmark-views/manufactures.json`. The water still follows the plan. A balustraded approach on the bank (estimated length 10 to 11.6 m) therefore joins the last arch to the beasts, where plate 5 shows water. One photograph in Campbell shows the Peristyle bridge about 14 m north of the plan. Nothing else confirms it, and that bridge was not moved.
 
 ## Reading the bridge at eye level
 
