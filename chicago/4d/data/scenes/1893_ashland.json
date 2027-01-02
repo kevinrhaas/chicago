@@ -1,0 +1,79 @@
+{
+  "id": "1893_ashland",
+  "title": "Ashland Boulevard, 1893",
+  "target_date": "1893-07-01",
+  "terrain_epoch": "e1893_ashland",
+  "released": false,
+  "lighting": {
+    "local_time": "10:30"
+  },
+  "layers": [
+    "terrain",
+    "water",
+    "context",
+    "street_trees"
+  ],
+  "structure_ids": [],
+  "spawn": {
+    "local_e": -2384.91,
+    "local_n": -1034.77,
+    "yaw_deg": 283.2
+  },
+  "roam_starts": {
+    "default": "harrison_house",
+    "ids": [
+      "harrison_house",
+      "ashland_boulevard_north",
+      "epiphany_church"
+    ]
+  },
+  "anchors": [
+    {
+      "id": "harrison_house",
+      "label": "Mayor Harrison’s house at Ashland and Jackson",
+      "short": "Harrison house",
+      "local_e": -2384.91,
+      "local_n": -1034.77,
+      "yaw_deg": 283.2,
+      "pitch_deg": 7
+    },
+    {
+      "id": "harrison_gate",
+      "label": "The gate of the Harrison house",
+      "short": "Harrison gate",
+      "local_e": -2401.47,
+      "local_n": -1024.21,
+      "yaw_deg": 266.2,
+      "pitch_deg": 9
+    },
+    {
+      "id": "ashland_boulevard_north",
+      "label": "Ashland Boulevard, looking north to the church",
+      "short": "The boulevard",
+      "local_e": -2406.99,
+      "local_n": -962.09,
+      "yaw_deg": 11.0,
+      "pitch_deg": 2
+    },
+    {
+      "id": "epiphany_church",
+      "label": "The Church of the Epiphany",
+      "short": "Church of the Epiphany",
+      "local_e": -2404.56,
+      "local_n": -890.05,
+      "yaw_deg": 64.0,
+      "pitch_deg": 7
+    },
+    {
+      "id": "ashland_from_above",
+      "label": "Ashland Boulevard from above",
+      "short": "From above",
+      "local_e": -2321.0,
+      "local_n": -1095.83,
+      "yaw_deg": 310.6,
+      "pitch_deg": -26,
+      "altitude_m": 55
+    }
+  ],
+  "note": "Ashland Boulevard at Jackson on 1 July 1893, where Mayor Carter Harrison lived. His house follows a photograph; its neighbours follow later insurance maps, an atlas of 1886 and bird’s-eye views of 1898."
+}

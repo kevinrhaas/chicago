@@ -2,6 +2,9 @@ import { register } from './index.js';
 export default register('moment', {
   title: 'Photo and share',
   downtown: '1893 · Downtown Chicago',
+  englewood: '1893 · Englewood',
+  ashland: '1893 · Ashland Boulevard',
+  yards: '1893 · Union Stock Yards',
   chapterMissing: 'You reached the shared spot. The fire chapter could not load.',
   note: 'Save your view or share a link to this spot. Photos show the town without menus.',
   capture: 'Take photo',

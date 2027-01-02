@@ -64,6 +64,11 @@ expect('off every street there is none', u.at(100, 200) === null || u.at(100, 20
 const far = createWhere({ lines: [{ name: null, e0: 0, n0: 0, e1: 0, n1: 400 }, { name: 'Halsted Street', e0: 2000, n0: 0, e1: 2000, n1: 400 }] });
 expect('with nothing named in reach, just an unnamed street', far.at(0, 200)?.place === 'an unnamed street', far.at(0, 200));
 
+// T-4935: past the edge of the City clip the readout says so, never that there is no street.
+const edge = createModernStreets({ box_local_m: [0, 0, 100, 100], names: [], segments: [] });
+expect('inside the clip, no street is no street', edge.covers(50, 50) && todayText(null, true) === 'no street here today');
+expect('outside it, our map does not reach', !edge.covers(50, -50) && todayText(null, edge.covers(50, -50)) === 'not on our map of today');
+
 if (fails.length) {
   for (const f of fails) console.log(`FAIL ${f}`);
   process.exit(1);

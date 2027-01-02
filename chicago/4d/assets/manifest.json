@@ -15637,13 +15637,29 @@
       "kind": "generated",
       "terrain_epoch": "e1871_prefire"
     },
+    "terrain__e1893_ashland.glb": {
+      "baked_ao": false,
+      "bytes": 1521940,
+      "generator": "generators/district_1893_emit.py",
+      "inputs_sha256": "e9f24f38c169d7d9f6ebcc879575bdd50469c862ba5e23f2188dedb20bed8538",
+      "kind": "generated",
+      "terrain_epoch": "e1893_ashland"
+    },
     "terrain__e1893_downtown.glb": {
       "baked_ao": false,
-      "bytes": 11962124,
+      "bytes": 13818932,
       "generator": "generators/downtown_1893_emit.py",
-      "inputs_sha256": "3e578400917461c2ce959503dee6f23a2f54dfdcc1e6a208e6db22ee9786db65",
+      "inputs_sha256": "49185b2a3a5f271d61bdb474d54a44f62a2dd0414fcaeb792550e6d7a98bffd5",
       "kind": "generated",
       "terrain_epoch": "e1893_downtown"
+    },
+    "terrain__e1893_englewood.glb": {
+      "baked_ao": false,
+      "bytes": 1635096,
+      "generator": "generators/district_1893_emit.py",
+      "inputs_sha256": "bd198802b992812b0064814259b4feef6564cb32f984e8a6ed0cca83557b5247",
+      "kind": "generated",
+      "terrain_epoch": "e1893_englewood"
     },
     "terrain__e1893_jackson_park.glb": {
       "baked_ao": false,
@@ -15652,6 +15668,14 @@
       "inputs_sha256": "147ea3b50bcee88e14473755c179fc93e41ab8cfa9e36e26e56d382be7b38b89",
       "kind": "generated",
       "terrain_epoch": "e1893_jackson_park"
+    },
+    "terrain__e1893_stock_yards.glb": {
+      "baked_ao": false,
+      "bytes": 182528,
+      "generator": "generators/district_1893_emit.py",
+      "inputs_sha256": "49bc1376836f1f173714aac969bb45595d667b1c0ae89e7697133fbb45a3a338",
+      "kind": "generated",
+      "terrain_epoch": "e1893_stock_yards"
     },
     "terrain__e1933_burnham_park.glb": {
       "baked_ao": false,
@@ -16348,13 +16372,29 @@
       "kind": "generated",
       "terrain_epoch": "e1871_prefire"
     },
+    "water__e1893_ashland.glb": {
+      "baked_ao": false,
+      "bytes": 1464,
+      "generator": "generators/district_1893_emit.py",
+      "inputs_sha256": "e9f24f38c169d7d9f6ebcc879575bdd50469c862ba5e23f2188dedb20bed8538",
+      "kind": "generated",
+      "terrain_epoch": "e1893_ashland"
+    },
     "water__e1893_downtown.glb": {
       "baked_ao": false,
       "bytes": 1464,
       "generator": "generators/downtown_1893_emit.py",
-      "inputs_sha256": "3e578400917461c2ce959503dee6f23a2f54dfdcc1e6a208e6db22ee9786db65",
+      "inputs_sha256": "49185b2a3a5f271d61bdb474d54a44f62a2dd0414fcaeb792550e6d7a98bffd5",
       "kind": "generated",
       "terrain_epoch": "e1893_downtown"
+    },
+    "water__e1893_englewood.glb": {
+      "baked_ao": false,
+      "bytes": 1472,
+      "generator": "generators/district_1893_emit.py",
+      "inputs_sha256": "bd198802b992812b0064814259b4feef6564cb32f984e8a6ed0cca83557b5247",
+      "kind": "generated",
+      "terrain_epoch": "e1893_englewood"
     },
     "water__e1893_jackson_park.glb": {
       "baked_ao": false,
@@ -16363,6 +16403,14 @@
       "inputs_sha256": "147ea3b50bcee88e14473755c179fc93e41ab8cfa9e36e26e56d382be7b38b89",
       "kind": "generated",
       "terrain_epoch": "e1893_jackson_park"
+    },
+    "water__e1893_stock_yards.glb": {
+      "baked_ao": false,
+      "bytes": 1472,
+      "generator": "generators/district_1893_emit.py",
+      "inputs_sha256": "49bc1376836f1f173714aac969bb45595d667b1c0ae89e7697133fbb45a3a338",
+      "kind": "generated",
+      "terrain_epoch": "e1893_stock_yards"
     },
     "water__e1933_burnham_park.glb": {
       "baked_ao": false,

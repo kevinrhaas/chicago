@@ -2,7 +2,7 @@
   "structure_id": "city_hall_county_building_1893",
   "view": "lasalle_washington_1889",
   "model": "renderers/web/js/city-1893/city-hall.js",
-  "model_sha256": "52f96c3e3c8f6e8aaf05012e2e9fbe17c04919f72f6fb6125a220699789010f4",
+  "model_sha256": "8bb983bcf4cbf2d7eb806d1bc1e9610e2c9da7ea6ac1f9a023bd9441798dd631",
   "camera_sha256": "db14e2a7325cb68e654d4eace756d8ff5adb92455b59eb7709a7d0f235c8801b",
   "photo_sha256": "9767432e6f458515728b0d674f2594cbfd0a71067f2098bc6afddeeee007ad84",
   "side_by_side": "docs/RESEARCH/photo-match/city_hall_county_building_1893/lasalle_washington_1889-side-by-side.jpg",
@@ -13,15 +13,27 @@
       "status": "not shown"
     },
     {
+      "what": "The bottom storey between the two bay piers has its third, lower pier, a ledge carried forward over all three, and windows in dark recesses",
+      "status": "fixed"
+    },
+    {
+      "what": "The two columns of each corner pair stand about 1.6 m apart between centres, with a dark gap between the shafts",
+      "status": "fixed"
+    },
+    {
+      "what": "Flat raised panels between small square blocks fill the space between the second-floor pediments and the belt",
+      "status": "fixed"
+    },
+    {
       "what": "The middle piers of the LaSalle Street bays were flat strips. They are now square granite piers, pale on front and side, on panelled pedestals, with capitals that turn the corner",
       "status": "fixed"
     },
     {
-      "what": "Stone surface: rock-faced basement blocks, tone that changes from block to block, dark friezes and belts, paler polished shafts",
+      "what": "Stone surface: bevelled basement blocks with clean margins, two or three to a face, tone that changes from block to block, dark friezes and belts, paler polished shafts and pale polished pilasters behind them",
       "status": "fixed"
     },
     {
-      "what": "Carving: deep leafy capitals about 1.5 m high, scrolling vine friezes, tall consoles in the basement frieze, carved panels and leafy brackets under the window pediments",
+      "what": "Carving: deep leafy capitals about 1.5 m high, sprays of leaves above them on every face of the piers, a low vine in the stone's own tone round the basement piers, deeply twisted rope courses on the County half, leafy spandrels and keystones on the arches, solid scrolled brackets beside the windows",
       "status": "fixed"
     },
     {
@@ -29,19 +41,19 @@
       "status": "fixed"
     },
     {
-      "what": "The strip between the paired corner piers is narrow and set back, and broken upstairs by a small cornice and panel at mid-height",
+      "what": "The strip between the paired corner piers is narrow and set back, with small separate blocks in the basement, and broken upstairs by a small cornice and panel at mid-height",
       "status": "fixed"
     },
     {
-      "what": "Attic: a moulded cornice without heavy blocks and a carved-panel parapet between posts. The City pilasters stay finely reeded, because this half shows reeding at full size (1889: 800-850, 200-280)",
+      "what": "Attic: a moulded cornice without heavy blocks and a carved-panel parapet between posts on every long stretch. The City pilasters stay finely reeded, because this half shows reeding at full size (1889: 800-850, 200-280)",
       "status": "fixed"
     },
     {
-      "what": "The pavilion sides beside the porticoes are coursed",
+      "what": "The sides of the end pavilions that face the wings are coursed stone from the ground to the parapet",
       "status": "fixed"
     },
     {
-      "what": "The unfinished joint on the County side: coursed stone with ragged, broken cornice ends round a pale strip",
+      "what": "The unfinished joint on the County side: pale deep courses and moulded, broken cornices round a pale strip, with smooth stone below the ledge",
       "status": "fixed"
     },
     {
@@ -53,7 +65,7 @@
       "status": "not shown"
     },
     {
-      "what": "Carved stone (capitals, scroll bands, panels, brackets) is cut as leaves and scrolls of the photographed size; single leaves do not match one by one",
+      "what": "Capitals and brackets are cut as leaves and scrolls; the lowest relief (vine, sprays, parapet panels) is drawn on the stone in its own light and shade. Size and place follow the photographs; single leaves do not match one by one",
       "status": "within tolerance"
     },
     {

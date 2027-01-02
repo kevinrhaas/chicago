@@ -1,0 +1,337 @@
+{
+  "epoch": "e1893_englewood",
+  "describes": "1893-07-01",
+  "generator": "generators/district_1893_emit.py",
+  "liberty": "L-1893-districts-ground-4935",
+  "scope": "The crossing of 63rd and Wallace streets in Englewood, from west of Lowe Avenue to east of Eggleston Avenue and from 64th Street to the block north of 62nd Place.",
+  "critical_caveat": "The ground is reconstructed as one flat grade. The registration is good to about 3 m.",
+  "vertical": {
+    "datum": "July regional mean stage from Milwaukee gage 7058, transformed near downtown with NOAA VDatum. The project interprets its 580 ft working zero as NAVD88.",
+    "exaggeration_note": "One metre of modeled relief equals one metre in the scene."
+  },
+  "registration": {
+    "local_e": -259.5,
+    "local_n": -11877.0,
+    "deg": 0.79,
+    "accuracy_m": 3.0,
+    "sources": [
+      "census_tiger_1893_districts_2027",
+      "sanborn_1895_englewood_volume15"
+    ],
+    "note": "The origin is the lot corner south-west of 63rd and Wallace. 63rd Street is set on its present centreline and turned with it (0.79 degrees from the grid). East and west, the plan is set on Lowe and Parnell avenues, which still run where the 1895 sheets show them; Wallace itself was moved when the railroad was raised, and today it lies 11 m west of its place on the sheets. Lowe and Parnell agree with the sheets within 3 m, and 64th Street within 4 m."
+  },
+  "grid": {
+    "e_min_m": -520.0,
+    "e_max_m": 100.0,
+    "n_min_m": -12090.0,
+    "n_max_m": -11676.0,
+    "cell_m": 2.0,
+    "note": "The walkable box. Its outer apron supplies horizon scenery."
+  },
+  "reconstruction": {
+    "water_surface_m": 0.192,
+    "scale_m": 0.01,
+    "grade_m": 5.0
+  },
+  "lake_surface": {
+    "label": "July 1893 water stage",
+    "confidence": "reconstructed",
+    "sources": [
+      "noaa_milwaukee_igld85_historical_levels",
+      "noaa_vdatum_downtown_1893"
+    ],
+    "note": "The stage of the downtown scene, carried here so the heights of the two scenes share one zero. No open water lies inside this district."
+  },
+  "graded_ground": {
+    "label": "The blocks round 63rd and Wallace",
+    "confidence": "reconstructed",
+    "sources": [
+      "usgs_3dep_1m_dem"
+    ],
+    "note": "One grade, the mean of four present street readings by the 3D Elevation Program within two blocks of the crossing (4.96 to 5.61 m above the working zero, 182 m NAVD88), taken at the sidewalk. Chicago stands on a flat plain here. The carriageways lie 0.15 to 0.3 m under the walks. The sidewalk north of 63rd Street is 0.43 m lower than the one before the Holmes building, which the photographs of 1895 show. No survey of 1893 was read."
+  },
+  "falls": [
+    {
+      "v0": 4.0,
+      "v1": 16.0,
+      "by_m": -0.43
+    }
+  ],
+  "cuts": [
+    {
+      "name": "West 63rd Street",
+      "ring": [
+        [
+          -262,
+          3.4
+        ],
+        [
+          372,
+          3.4
+        ],
+        [
+          372,
+          16.8
+        ],
+        [
+          -262,
+          16.8
+        ]
+      ],
+      "drop_m": 0.3,
+      "note": "The photographs of 1895 put the sidewalk about 0.3 m above the street."
+    },
+    {
+      "name": "the four tracks in Wallace Street, south",
+      "ring": [
+        [
+          4.2,
+          -215
+        ],
+        [
+          20.2,
+          -215
+        ],
+        [
+          20.2,
+          3.4
+        ],
+        [
+          4.2,
+          3.4
+        ]
+      ],
+      "drop_m": 0.3
+    },
+    {
+      "name": "the four tracks in Wallace Street, north",
+      "ring": [
+        [
+          4.2,
+          16.8
+        ],
+        [
+          20.4,
+          16.8
+        ],
+        [
+          20.4,
+          205
+        ],
+        [
+          4.2,
+          205
+        ]
+      ],
+      "drop_m": 0.15
+    },
+    {
+      "name": "Lowe Avenue",
+      "ring": [
+        [
+          -77.2,
+          -215
+        ],
+        [
+          -65.8,
+          -215
+        ],
+        [
+          -65.8,
+          3.4
+        ],
+        [
+          -77.2,
+          3.4
+        ]
+      ],
+      "drop_m": 0.15
+    },
+    {
+      "name": "Parnell Avenue",
+      "ring": [
+        [
+          102.7,
+          -215
+        ],
+        [
+          114.1,
+          -215
+        ],
+        [
+          114.1,
+          3.4
+        ],
+        [
+          102.7,
+          3.4
+        ]
+      ],
+      "drop_m": 0.15
+    },
+    {
+      "name": "Butler Street",
+      "ring": [
+        [
+          204.3,
+          -215
+        ],
+        [
+          215.7,
+          -215
+        ],
+        [
+          215.7,
+          205
+        ],
+        [
+          204.3,
+          205
+        ]
+      ],
+      "drop_m": 0.15
+    },
+    {
+      "name": "Eggleston Avenue",
+      "ring": [
+        [
+          305.9,
+          -215
+        ],
+        [
+          317.3,
+          -215
+        ],
+        [
+          317.3,
+          3.4
+        ],
+        [
+          305.9,
+          3.4
+        ]
+      ],
+      "drop_m": 0.15
+    },
+    {
+      "name": "West 62nd Place, west",
+      "ring": [
+        [
+          -262,
+          106.3
+        ],
+        [
+          4.2,
+          106.3
+        ],
+        [
+          4.2,
+          117.7
+        ],
+        [
+          -262,
+          117.7
+        ]
+      ],
+      "drop_m": 0.15
+    },
+    {
+      "name": "West 62nd Place, east",
+      "ring": [
+        [
+          20.4,
+          106.3
+        ],
+        [
+          215.7,
+          106.3
+        ],
+        [
+          215.7,
+          117.7
+        ],
+        [
+          20.4,
+          117.7
+        ]
+      ],
+      "drop_m": 0.15
+    },
+    {
+      "name": "West 63rd Place",
+      "ring": [
+        [
+          -262,
+          -98.1
+        ],
+        [
+          -65.8,
+          -98.1
+        ],
+        [
+          -65.8,
+          -86.7
+        ],
+        [
+          -262,
+          -86.7
+        ]
+      ],
+      "drop_m": 0.15
+    },
+    {
+      "name": "West 64th Street",
+      "ring": [
+        [
+          -262,
+          -201
+        ],
+        [
+          372,
+          -201
+        ],
+        [
+          372,
+          -189.6
+        ],
+        [
+          -262,
+          -189.6
+        ]
+      ],
+      "drop_m": 0.15
+    }
+  ],
+  "controls": [
+    {
+      "id": "holmes_corner",
+      "local_e": -246.67,
+      "local_n": -11864.82,
+      "surface": "dry"
+    },
+    {
+      "id": "holton_corner",
+      "local_e": -252.38,
+      "local_n": -11885.9,
+      "surface": "dry"
+    },
+    {
+      "id": "lowe_63rd",
+      "local_e": -331.13,
+      "local_n": -11867.99,
+      "surface": "dry"
+    },
+    {
+      "id": "station",
+      "local_e": -228.68,
+      "local_n": -11936.58,
+      "surface": "dry"
+    },
+    {
+      "id": "parnell_63rd",
+      "local_e": -151.65,
+      "local_n": -11865.51,
+      "surface": "dry"
+    }
+  ]
+}

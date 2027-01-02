@@ -2,22 +2,22 @@
   "structure_id": "rookery_1893",
   "view": "court_east_1888",
   "model": "renderers/web/js/city-1893/rookery.js",
-  "model_sha256": "e4eeb2cb6a7abbfab6cc550f257a7b2e107ba0a0ec83d2ac123e410b91883dc5",
+  "model_sha256": "e1a2e1db246e4c2d1102c4b3a538252250f35f49ddd67db4c57fabfebd22b2b2",
   "camera_sha256": "39c2ccebf42e57fd26912f099137ca1e2c4967b0021a5490902cdadfa0534910",
   "photo_sha256": "8e3023b6a5ddee689562353b550c6da5ca0092c307a2c1542ccc3b90a166ae5f",
   "side_by_side": "docs/RESEARCH/photo-match/rookery_1893/court_east_1888-side-by-side.jpg",
   "verdict": "unreviewed",
   "differences": [
     {
-      "what": "The roof glass was plain squares; now it is leaded in a small curving pattern",
+      "what": "Lamps, leading and ribs as in the view west",
       "status": "fixed"
     },
     {
-      "what": "Lamps have slender candles over a dense open bowl",
+      "what": "The opening at the right was an empty black box; now a dim passage with a ceiling, a marble pier rising from a low marble block before it, and a second pier with a wider base",
       "status": "fixed"
     },
     {
-      "what": "The floor is mottled mosaic and the risers a fine lattice",
+      "what": "Two surfaces no longer share a plane beside the passage to Adams Street",
       "status": "fixed"
     },
     {

@@ -1,0 +1,78 @@
+{
+  "_doc": "Generated district field. Columns east and rows north in project metres.",
+  "epoch": "e1893_ashland",
+  "spec": "terrain_spec.json",
+  "bin": "heightfield.bin",
+  "encoding": "int16",
+  "scale": 0.01,
+  "offset": 0.192,
+  "cols": 336,
+  "rows": 323,
+  "cell_m": 1.0,
+  "origin_e": -2575.0,
+  "origin_n": -1160.0,
+  "box_local_enu_m": {
+    "e": [
+      -2575.0,
+      -2240.0
+    ],
+    "n": [
+      -1160.0,
+      -838.0
+    ]
+  },
+  "min_m": 3.552,
+  "max_m": 3.902,
+  "water_surface_m": 0.192,
+  "water_fraction": 0.0,
+  "preserve_relief": true,
+  "bounded_walk": true,
+  "mesh_max_interpolation_error_m": 0.021875,
+  "inputs_sha256": "e9f24f38c169d7d9f6ebcc879575bdd50469c862ba5e23f2188dedb20bed8538",
+  "controls": [
+    {
+      "id": "harrison_gate",
+      "local_e": -2402.07,
+      "local_n": -1024.22,
+      "surface": "dry",
+      "ground_m": 3.902
+    },
+    {
+      "id": "ashland_jackson",
+      "local_e": -2392.55,
+      "local_n": -991.88,
+      "surface": "dry",
+      "ground_m": 3.752
+    },
+    {
+      "id": "harrison_yard",
+      "local_e": -2426.83,
+      "local_n": -1040.39,
+      "surface": "dry",
+      "ground_m": 3.552
+    },
+    {
+      "id": "ashland_adams",
+      "local_e": -2394.48,
+      "local_n": -861.89,
+      "surface": "dry",
+      "ground_m": 3.752
+    },
+    {
+      "id": "marshfield",
+      "local_e": -2497.5,
+      "local_n": -1063.44,
+      "surface": "dry",
+      "ground_m": 3.752
+    }
+  ],
+  "skirt": {
+    "margin_m": 3928.375,
+    "position_rung_m": 0.125,
+    "terminations": {}
+  },
+  "glb": {
+    "ground": "gltf/terrain__e1893_ashland.glb",
+    "water": "gltf/water__e1893_ashland.glb"
+  }
+}

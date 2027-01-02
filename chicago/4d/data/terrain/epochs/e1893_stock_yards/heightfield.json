@@ -1,0 +1,78 @@
+{
+  "_doc": "Generated district field. Columns east and rows north in project metres.",
+  "epoch": "e1893_stock_yards",
+  "spec": "terrain_spec.json",
+  "bin": "heightfield.bin",
+  "encoding": "int16",
+  "scale": 0.01,
+  "offset": 0.192,
+  "cols": 236,
+  "rows": 147,
+  "cell_m": 4.0,
+  "origin_e": -1600.0,
+  "origin_n": -7920.0,
+  "box_local_enu_m": {
+    "e": [
+      -1600.0,
+      -660.0
+    ],
+    "n": [
+      -7920.0,
+      -7336.0
+    ]
+  },
+  "min_m": 3.602,
+  "max_m": 3.602,
+  "water_surface_m": 0.192,
+  "water_fraction": 0.0,
+  "preserve_relief": true,
+  "bounded_walk": true,
+  "mesh_max_interpolation_error_m": 0.0,
+  "inputs_sha256": "49bc1376836f1f173714aac969bb45595d667b1c0ae89e7697133fbb45a3a338",
+  "controls": [
+    {
+      "id": "gate",
+      "local_e": -910.54,
+      "local_n": -7550.54,
+      "surface": "dry",
+      "ground_m": 3.602
+    },
+    {
+      "id": "exchange",
+      "local_e": -1042.18,
+      "local_n": -7537.92,
+      "surface": "dry",
+      "ground_m": 3.602
+    },
+    {
+      "id": "pens",
+      "local_e": -1042.32,
+      "local_n": -7524.92,
+      "surface": "dry",
+      "ground_m": 3.602
+    },
+    {
+      "id": "halsted",
+      "local_e": -707.51,
+      "local_n": -7648.42,
+      "surface": "dry",
+      "ground_m": 3.602
+    },
+    {
+      "id": "centre_avenue",
+      "local_e": -1478.44,
+      "local_n": -7563.49,
+      "surface": "dry",
+      "ground_m": 3.602
+    }
+  ],
+  "skirt": {
+    "margin_m": 7721.75,
+    "position_rung_m": 0.25,
+    "terminations": {}
+  },
+  "glb": {
+    "ground": "gltf/terrain__e1893_stock_yards.glb",
+    "water": "gltf/water__e1893_stock_yards.glb"
+  }
+}

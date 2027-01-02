@@ -4,12 +4,13 @@ import { t } from './strings/index.js';
 import { photosTab, storeUrl, yearLabel, mediumOf, referenceOnly, creditOf, captionOf } from './photos-tab.js';
 import { openPictureViewer } from './pictures.js';
 import { readingPanel } from './source-reading.js';
+import { districtName1893, is1893 } from './districts-1893.js';
 import { ROUTE_YEARS } from './teacher-route.js';
 
 // Remember the originating row only when leaving for Inspect. No image data is cached.
 const returning = new WeakMap();
 const tr = (key, vars) => t('photos.archive.' + key, vars);
-const sceneName = s => s === '1893_downtown' ? tr('downtown') : s === '1893' ? tr('fair') : s;
+const sceneName = s => is1893(s) ? tr(districtName1893(s)) : s;
 const foldText = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’']/g, '');
 const webLink = (value, base) => {
   if (!value) return '';

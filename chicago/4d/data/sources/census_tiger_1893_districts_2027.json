@@ -1,0 +1,18 @@
+{
+  "id": "census_tiger_1893_districts_2027",
+  "type": "dataset",
+  "citation": "U.S. Census Bureau. TIGERweb Transportation service, local road centrelines round 63rd and Wallace streets, Ashland and Jackson boulevards, and the Union Stock Yards, Chicago. Read 2 January 2027.",
+  "author": "U.S. Census Bureau",
+  "date": "2027-01-02",
+  "describes_date": "2026",
+  "repository": "U.S. Census Bureau",
+  "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Transportation/MapServer",
+  "locator": "layer 8 (Local Roads); the crossings used, in project metres, are listed in docs/RESEARCH/worlds-fairs/1893/districts/README.md",
+  "tier": 4,
+  "rights_status": "public_domain",
+  "rights_note": "A U.S. Government work; public domain.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read by point queries on 2027-01-02 and projected to EPSG:26916.",
+  "note": "MODERN control, not historical evidence. It places the insurance plans of 1891, 1895 and 1917 on the ground through streets that still run on their platted lines."
+}

@@ -1,0 +1,10 @@
+{
+  "_doc": "The district's street trees are laid with its walks by tools/build_district_contexts_1893.py and handed to the elm renderer by js/city-fabric-1893.js.",
+  "scene": "1893_ashland",
+  "ticket": "T-4935",
+  "placement": {
+    "variants": 3,
+    "liberty": "L-1893-districts-fabric-4935"
+  },
+  "trees": []
+}

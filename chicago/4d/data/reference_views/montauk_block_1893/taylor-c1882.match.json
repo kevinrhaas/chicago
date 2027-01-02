@@ -2,35 +2,27 @@
  "structure_id": "montauk_block_1893",
  "view": "taylor-c1882",
  "model": "renderers/web/js/city-1893/montauk-block.js",
- "model_sha256": "225caf9dc2a4e0d375cc0c1185eaa74c7a6c77ed4ad820da9f7191d388131110",
+ "model_sha256": "34b200a811dd11e0372e7aa50818627d840867c9b78fb409c4784a6244edba8b",
  "camera_sha256": "a59c6044b85fb02afe9009293796fb15404b6d3989ebe113eb81c1756e6ce688",
  "photo_sha256": "9404a736cc0a4b7e4bc060e5575c3f9d6b370ff5a775e010711d688bb9efaa5e",
  "side_by_side": "docs/RESEARCH/photo-match/montauk_block_1893/taylor-c1882-side-by-side.jpg",
  "verdict": "differs",
  "differences": [
   {
-   "what": "Awnings: folding hoods under the arch heads with striped, scalloped sides",
+   "what": "Awnings: thin scalloped edge, and long narrow striped sides that hang straight",
    "status": "fixed"
   },
   {
-   "what": "The broad sill course is a dusty brown, not pale stone",
+   "what": "The carved panel beside the arch: one continuous pair of leafy scrolls on a plain ground",
    "status": "fixed"
   },
   {
-   "what": "The west wall is even pressed brick",
-   "status": "fixed"
-  },
-  {
-   "what": "The west lettering is worn and close in tone to the brick",
+   "what": "Basement jambs and the corners of the bay run clean; the sunk courses stop at the edge",
    "status": "fixed"
   },
   {
    "what": "Faint strokes stand left of the flue where older words have worn away; they cannot be read and are not meant as letters",
    "status": "within tolerance"
-  },
-  {
-   "what": "Window jambs are brick",
-   "status": "fixed"
   },
   {
    "what": "The rosettes, crosses and iron sprays stay near the size of this photograph (pixels 595 to 612 across, 225 to 255 down), a little smaller than the engraver drew them",

@@ -7341,12 +7341,17 @@ def run_bake_reach_check(structures: dict, scenes: dict, rep: Report) -> None:
 
 
 def check_downtown_publication(site: Path, rep: Report) -> None:
+    """Every 1893 city district: downtown, Englewood, Ashland Boulevard and the stock yards."""
+    for index in sorted((DATA / "sidecars").glob("1893_*/index.json")):
+        check_district_publication(index.parent.name, site, rep)
+
+
+def check_district_publication(district: str, site: Path, rep: Report) -> None:
     """The connected district reuses web GLBs, including a versioned house.
 
     pack_boot_sidecars checks each published index against its source. Check
     reachability too, since a missing file never enters a mirror comparison.
     """
-    district = "1893_downtown"
     index = Path("sidecars") / district / "index.json"
     if not (DATA / index).is_file():
         return

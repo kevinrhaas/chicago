@@ -32,11 +32,12 @@ Each half is 106.5 m long and 39.1 m deep. They stand 11.8 m apart, joined by th
 
 - **Stone.** The County is paler, with rope and guilloche bands in its lower storeys. The City is plainer. In both, tone changes from block to block and the friezes are darkest.
 - **Middle piers.** The LaSalle Street bays have square granite piers. The Clark Street bays have round columns, three quarters clear of a pier; the 1884 and 1898 pictures show curved neck rings and bases there.
+- **Bottom storey of the bays.** A third, lower pier stands between the windows under a ledge that comes forward over all three (1892, 1898).
 - **Attic.** The City pilasters are finely reeded (1889) and the County ones smooth (1884, 1898).
 - **Sculpture.** In the pictures draped women stand on the Clark Street piers, and low groups of an animal against a scroll stand everywhere else. The women and the animals are not modelled: the pedestals are bare and only the scrolls are drawn.
 - **Balustrades.** The Clark Street windows have turned balusters over the first cornice. LaSalle Street has solid panels.
 - **Roof.** A glazed lantern stands on the City half.
-- **Court.** The County side has a pale, unfinished joint beside the court, as if more was to be built.
+- **Court.** The County side has a pale, unfinished joint beside the court, as if more was to be built. The City side is finished: its corner pier turns onto the court with a second pair of columns (1884, 1898), and plain wall starts behind it. The Randolph Street corner of the City half is drawn the same way without a picture.
 
 ## What no picture settles
 

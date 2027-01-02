@@ -2,38 +2,34 @@
   "structure_id": "rookery_1893",
   "view": "sw_1912",
   "model": "renderers/web/js/city-1893/rookery.js",
-  "model_sha256": "e4eeb2cb6a7abbfab6cc550f257a7b2e107ba0a0ec83d2ac123e410b91883dc5",
+  "model_sha256": "e1a2e1db246e4c2d1102c4b3a538252250f35f49ddd67db4c57fabfebd22b2b2",
   "camera_sha256": "d21278cbc9cca59165aeb8ef03502f2397765dab99394bfae53fc8469e7839f9",
   "photo_sha256": "259a2fb4ecd9c1bdbc6ed982f1c792f8a85f2a7080f8203402833abbbbeb34d7",
   "side_by_side": "docs/RESEARCH/photo-match/rookery_1893/sw_1912-side-by-side.jpg",
   "verdict": "unreviewed",
   "differences": [
     {
-      "what": "Seventh storey on Quincy Street was arched in every bay; now only the bay next LaSalle Street is, with its carved band",
+      "what": "The crest of the parapet was a row of separate dark prongs; now a solid band in shallow relief, with a square merlon between each leaf and the next",
       "status": "fixed"
     },
     {
-      "what": "Panels between storeys on Quincy Street: little arches under the fourth, diaper under the sixth and seventh, plain above",
+      "what": "The lower band under the top windows on Quincy Street was blank; both bands are carved",
       "status": "fixed"
     },
     {
-      "what": "Brick was mottled; it is now smooth, in fine even courses",
+      "what": "Arched heads were bare glass; now a heavy rail over the springing and a thin bar in the light above",
       "status": "fixed"
     },
     {
-      "what": "Cornice and belts did not wrap the corner turrets; belts, sharp reeds and a leafy pendant now follow the print",
+      "what": "The bowed bay on LaSalle Street had no shafts; now a ringed shaft runs up each edge, with the tie-rod bosses outside it",
       "status": "fixed"
     },
     {
-      "what": "Windows had centre bars and a high meeting rail; now one pane over one, meeting at mid height",
+      "what": "The four arches of the bay at the fourth storey now stand under a raised hood, with a dark space over it",
       "status": "fixed"
     },
     {
-      "what": "The corner lamp: flat stepped hat, dense scrolls, and a bracket ending well above the plinth",
-      "status": "fixed"
-    },
-    {
-      "what": "The street names are now a carved band round the corner pier",
+      "what": "The cornice and crest now run into the corner turrets, with no sky between",
       "status": "fixed"
     },
     {

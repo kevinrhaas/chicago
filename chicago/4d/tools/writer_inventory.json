@@ -394,6 +394,13 @@
       "finding": "Reproduces: the bare writer produced the staged 11232-byte streets-only data/context/1893_downtown.json and the 12339-byte Auditorium variant byte for byte. The private indexed fixture for the latter had no other changed byte. The subsequent --check and canonical step isolation probe wrote nothing in-tree.",
       "placed": "After the Jackson Park context and before the resident second pass and contiguous compile-scene tail. The street centerlines, downtown mask, committed field bounds and measured Auditorium envelope are the inputs (T-4043)."
     },
+    "build_district_contexts_1893.py": {
+      "placement": "manifest",
+      "write_mode": "(bare)",
+      "measured": "2027-01-02",
+      "finding": "Reproduces: a second run rewrote the three context outputs byte for byte, and --check wrote nothing in-tree.",
+      "placed": "After the 1893 downtown context and before the compile-scene tail. The plans and place records in data/city_places_1893 and the three terrain specs are the inputs (T-4935)."
+    },
     "build_fair_context_1933.py": {
       "placement": "manifest",
       "write_mode": "(bare)",

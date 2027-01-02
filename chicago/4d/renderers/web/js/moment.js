@@ -1,7 +1,8 @@
 /** A shareable view contains only bounded scene state, never account or notebook data. */
 import { FLY } from './travel-settings.js';
 import { isFairDay } from './fair-calendar-1893.js';
-export const MOMENT_YEARS = Object.freeze(['1812', '1835', '1871', '1893', '1893_downtown', '1904', '1933']);
+import { DISTRICTS_1893, is1893 } from './districts-1893.js';
+export const MOMENT_YEARS = Object.freeze(['1812', '1835', '1871', '1893', ...DISTRICTS_1893, '1904', '1933']);
 const maxHeight = year => String(year) === '1871' ? 4500 : FLY.maxAltitude; // walker ceilings in main.js
 // Small bounds only. The chapter engines and their data stay off the arrival path.
 const CHAPTERS = {
@@ -27,7 +28,7 @@ export function normalMoment(raw) {
   const year = String(raw.year);
   const altitude = number(raw.altitude, 0, maxHeight(year));
   const hour = /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(raw.hour ?? '') ? raw.hour : null;
-  const fair = year === '1893' || year === '1893_downtown';
+  const fair = is1893(year);
   // ?day= is the pre-load calendar selector. A later day choice wins over a stale link date.
   const day = fair && raw.via !== 'jump' && (isFairDay(raw.day) ? raw.day : isFairDay(raw.date) ? raw.date : null);
   const date = day || (!fair && validDate(raw.date) ? raw.date : null);

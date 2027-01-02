@@ -1532,6 +1532,7 @@ export default {
  "The town view is not ready.": "La vista del pueblo no está lista.",
  "No photo frame arrived.": "No llegó ningún cuadro de foto.",
  "no street here today": "aquí no hay calle hoy",
+ "not on our map of today": "fuera de nuestro mapa de hoy",
  "The box is what the small map shows.": "El recuadro es lo que muestra el mapa pequeño.",
  "no streets yet": "aún no hay calles",
  "no street here": "aquí no hay calle",

@@ -77,7 +77,10 @@ and the LaSalle vestibule with its bridge and stairs.
   the usual account; the 1886 report says buff.
 - The inside of the oriel stair above the glass roof.
 - The Adams Street hall, and the west side of the LaSalle vestibule.
-- Exact shades, and the exact pattern of the figured glass: a curving lead in each small square stands for it.
+- Exact shades, and the exact pattern of the figured glass: small squares with a diamond in every other one stand for it.
+- The beasts at the ends of the LaSalle cornice, blurred in the plate: outline and pose only.
+- The split face of each granite stone.
+- The walls and ceiling of the dark passage at the south-east corner of the court.
 - The veining of the marble and the grain of the mosaic floors.
 - The height of the flagpole.
 - The roof behind the parapets.

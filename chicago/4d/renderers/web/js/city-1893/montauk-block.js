@@ -10,9 +10,11 @@
  * ornament and the east wall.
  */
 import { outline, mat, M as STOCK, FAMILY as F } from '../city-kit-1893.js';
+import { relief, lay } from './carved-relief.js';
 
 const brick = mat('#7a5146', F.pressed), plain = mat('#744b41', F.pressed), deep = mat('#4e2c25', F.carved), night = mat('#2a1a17', F.carved), dusty = mat('#6f594f', F.carved), pale = mat('#7d4c40', F.carved), terra = mat('#6f4338', F.carved);
 const party = mat('#7f584c', F.pressed), coping = mat('#857a71', F.carved), stone = mat('#a79f94', F.carved), iron = mat('#4a4744', F.iron), ironPale = mat('#77736d', F.iron);
+const joint = mat('#56352d', F.carved);
 const sash = mat('#3a2c25', F.signpaint), shutter = mat('#57463d', F.signpaint), lead = mat('#63625f', F.iron), canvas = mat('#c2baa9', F.cloth), linen = mat('#b5ac98', F.cloth), canvasDim = mat('#7c7266', F.cloth);
 const SASH = { frame: sash, lights: [1] };
 
@@ -114,13 +116,15 @@ export function draw(kit) {
     const cuts = [s0, ...os.flatMap((o) => [o.s - o.w / 2, o.s + o.w / 2]).sort((a, b) => a - b), s1];
     for (let i = 0; i < cuts.length; i += 2) if (cuts[i + 1] - cuts[i] > 0.05) {
       W.moulding(cuts[i], cuts[i + 1], [[0, 0.16], [0.12, 0.14], [0.3, 0.06], [0.5, 0]], plain);
-      kit.fine(() => { for (let y = 0.52; y < 1.95; y += 0.21) W.box(cuts[i], cuts[i + 1], y, y + 0.165, 0, 0.035, brick); });
+      // the brick stands a little forward over the foot, its sunk courses drawn as lines so that jambs and corners run clean
+      kit.fine(() => { const a = cuts[i], b = cuts[i + 1]; W.box(a, b, 0.45, 1.98, 0, 0.036, brick); for (let y = 0.5; y < 1.95; y += 0.21) W.rect(a, b, y, y + 0.03, 0.039, joint); });
     }
   };
   ground(F0, W.at[2], [[fr(2.15), 1.66], [fr(5.0), 1.66, true]]);
   ground(W.at[3], fr(AXIS - 1.55), [[fr(8.5), 1.2, true]]); ground(fr(AXIS + 1.55), F3, [[fr(15.2), 1.2, true]]);
   ground(F4, F5, [[fr(19.1), 1.66], [fr(21.75), 1.66, true], [fr(24.55), 1.66]]);
   ground(F5, E1, [[ea(3.07), 1.5, false, 0.06, true], [ea(8.0), 2.4, true, 0.06, true], [ea(12.7), 1.5, false, 0.06, true], [ea(17.57), 1.5, false, 0.06, true]]);
+  kit.fine(() => kit.prism([[U, -0.036], [U + 0.036, -0.036], [U + 0.036, 0], [U, 0]], 0.45, 1.98, brick));
   passage(kit);
   W.rect(W.at[2], W.at[3], 0, B[0], 0, brick); W.rect(F3, F4, 0, B[0], 0, brick);
 
@@ -151,18 +155,21 @@ export function draw(kit) {
   rear(kit, { W, re, ringOf, seg });
   ladder(kit);
   roof(kit);
-  // folding canvas hoods under the arches of three windows, hinged at the jambs, with a striped edge cut in scallops
+  // folding canvas hoods under the arches of three windows, hinged at the jambs, with striped sides
   for (const [u, w, foot, R] of [[2.15, 1.5, 5.72, 1.28], [5.0, 1.5, 5.72, 1.28], [8.5, 1.0, 4.6, 0.8]]) {
     const s = fr(u), n = light ? 4 : 14, fold = light ? 1 : 3, open = 0.4, P = (i, f, e = 1) => { const a = Math.PI * i / n, q = Math.pow(Math.sin(a), 0.7) * R * e; return [s - w / 2 * Math.cos(a), foot + q * Math.cos(f), -0.16 + q * Math.sin(f)]; };
     const both = (q, m) => { poly(q, m); poly(q.slice().reverse(), m); };
     for (let i = 0; i < n; i++) {
-      for (let k = 0; k < fold; k++) both([P(i, open * k / fold), P(i + 1, open * k / fold), P(i + 1, open * (k + 1) / fold), P(i, open * (k + 1) / fold)], canvas);
-      // the edge hangs from the front hoop, one tongue to a stripe
-      const hang = ([x, y, z], d) => { const k = (x - s) / (w / 2); return [x + 0.16 * k * Math.abs(k) * d / 0.3, y - d, z + 0.1 * Math.abs(k) + 0.02]; }, a = P(i, open), b = P(i + 1, open), c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], m = i % 2 && (i < 3 || i >= n - 3) ? canvasDim : canvas;
-      if (light) both([a, b, hang(b, 0.25), hang(a, 0.25)], m); else { both([a, b, hang(b, 0.1), hang(a, 0.1)], m); both([hang(a, 0.1), hang(b, 0.1), hang(c, 0.2)], m); }
+      for (let k = 0; k < fold; k++) both([P(i, open * k / fold), P(i + 1, open * k / fold), P(i + 1, open * (k + 1) / fold), P(i, open * (k + 1) / fold)], i % 2 ? canvas : linen);
+      // a narrow band hangs from the front hoop, its lower edge in shallow scallops
+      const a = P(i, open), b = P(i + 1, open), hang = (t, d) => { const q = a.map((v, j) => v + (b[j] - v) * t), k = (q[0] - s) / (w / 2); return [q[0] - 0.55 * k * d, q[1] - d * (1 - 0.55 * Math.abs(k)), q[2] + 0.015]; }, m = i % 2 ? canvas : linen;
+      if (light) both([a, b, hang(1, 0.13), hang(0, 0.13)], m); else both([a, b, ...[1, 0.75, 0.5, 0.25, 0].map((t) => hang(t, 0.085 + 0.035 * Math.sin(Math.PI * t)))], m);
     }
-    // the sides fall on below the hinge in a narrowing striped tail
-    for (const k of [-1, 1]) { const e = light ? 1 : 10, L = R * 0.48, x = s + k * w / 2; for (let i = 0; i < e; i++) { const t0 = i / e, t1 = (i + 1) / e, g = (t) => 0.1 + 0.26 * Math.sin(Math.PI * Math.min(1, 0.12 + t * 0.95)), y = (t) => foot + 0.25 - (L + 0.25) * t; both([[x, y(t0), -0.1], [x + k * 0.05, y(t0), g(t0)], [x + k * 0.05, y(t1), g(t1)], [x, y(t1), -0.1]], i % 2 ? canvasDim : canvas); } }
+    // long narrow striped sides hang straight, the far one turned out to the street and the near one folded to its jamb
+    for (const k of [-1, 1]) {
+      const e = light ? 1 : 13, top = foot + R * (k > 0 ? 0.68 : 0.3), L = R * (k > 0 ? 1.12 : 0.88), x = s + k * (w / 2 - 0.01), g = R * (k > 0 ? 0.21 : 0.02), at = (t, f) => [x + k * 0.015 * f, top - L * t - 0.11 * f * (1 - t), -0.1 + (g + 0.1) * f * (t > 0.86 ? 1 - 2.4 * (t - 0.86) : 1)];
+      for (let i = 0; i < e; i++) { const a = i / e, b = (i + 1) / e; both(light ? [at(a, 0), at(a, 1), at(b, 1), at(b, 0)] : [at(a, 0), at(a, 1), at((a + b) / 2, 1.07), at(b, 1), at(b, 0)], i % 2 ? canvasDim : canvas); }
+    }
   }
   // a small white board on the corner of the bay; its words cannot be read
   kit.fine(() => W.box(W.at[2] - 0.85, W.at[2] - 0.05, 2.24, 2.56, 0.26, 0.31, mat('#d8d4c8', F.signpaint)));
@@ -181,6 +188,21 @@ function sashWindow(kit, W, o, m, z) {
   if (down) W.rect(l + 0.05, r - 0.05, top - o.h * down, top - (o.rise ?? 0) * 0.55, g - 0.1, linen);
 }
 
+/** The panel beside the arch, as the engraving draws it: a stem from a leaf by the arch rolls into one scroll and runs on into a second. */
+function scrollPair(w = 2.95, h = 1.22) {
+  const R = relief(w, h, 170), TAU = 2 * Math.PI;
+  const coil = (x, y, r, a0, turn, turns) => Array.from({ length: 41 }, (_, i) => { const t = i / 40, a = a0 + turn * TAU * turns * t, q = r * (1 - 0.74 * t); return [x + q * Math.cos(a), y + q * Math.sin(a)]; });
+  const c1 = [1.18, 0.56, 0.42], c2 = [2.08, 0.58, 0.43];
+  // the stem: out of a leaf beside the first coil, and over from the first to the second
+  R.tube([[0.34, 0.2], [0.5, 0.15], [0.66, 0.17], [0.78, 0.3], [0.765, 0.45], [0.76, 0.56]], 0.03, 0.075, { flat: 1.1 });
+  R.tube(coil(...c1, Math.PI, -1, 1.35), 0.08, 0.045, { flat: 1.15 });
+  R.tube([[1.25, 0.1], [1.42, 0.12], [1.56, 0.24], [1.63, 0.42], [1.65, 0.58]], 0.045, 0.08, { flat: 1.1 });
+  R.tube(coil(...c2, Math.PI, -1, 1.35), 0.085, 0.045, { flat: 1.15 });
+  for (const [x, y] of [c1, c2]) { R.ball(x, y, 0.1, 0.11); R.eye(x + 0.13, y - 0.09, 0.03); R.eye(x - 0.15, y + 0.03, 0.028); }
+  for (const [x, y, a, l, b, q] of [[0.44, 0.17, 2.3, 0.4, 0.22, 0.4], [0.4, 0.18, 3.5, 0.3, 0.16, -0.3], [0.74, 0.35, 2.1, 0.38, 0.2, -0.5], [1.0, 0.93, 2.5, 0.34, 0.18, 0.5], [1.36, 0.94, 0.7, 0.34, 0.17, -0.5], [1.5, 0.3, -0.5, 0.36, 0.18, 0.4], [1.3, 0.13, 3.5, 0.34, 0.16, 0.4], [1.86, 0.97, 2.5, 0.32, 0.17, 0.5], [2.34, 0.93, 0.35, 0.46, 0.22, -0.6], [2.48, 0.72, -0.35, 0.42, 0.22, -0.5], [2.42, 0.34, -0.5, 0.44, 0.2, 0.5], [2.1, 0.16, 3.4, 0.34, 0.16, 0.3]]) R.leaf(x, y, a, l * 1.1, b * 1.3, { bend: q, top: b * 0.45 });
+  for (const [x, y, r] of [[0.15, 0.42, 0.06], [2.74, 0.26, 0.065], [2.79, 0.92, 0.055]]) R.ball(x, y, r, r);
+  return R;
+}
 /** The bay's first storey: the arched way in, its stair, the small windows, panels and balcony. */
 function entrance(kit, { W, fr, seg, ringOf, glass, arch, scroll, boss }) {
   const { light, M } = kit, c = fr(AXIS), hw = 1.55, s0 = W.at[3], s1 = W.at[4], spring = 6.2, door = { s: c, w: 2 * hw, y: 0, h: spring + hw, head: 'round', steps: light ? 8 : 20 };
@@ -196,15 +218,13 @@ function entrance(kit, { W, fr, seg, ringOf, glass, arch, scroll, boss }) {
     const p = Math.PI * i / n, q = Math.PI * (i + 1) / n, P = (r, t, d) => [c + r * Math.cos(t), spring + r * Math.sin(t), d], m = (a + b) / 2;
     W.poly([P(a, p, 0), P(m, p, z + 0.03), P(m, q, z + 0.03), P(a, q, 0)], pale); W.poly([P(m, p, z + 0.03), P(b, p, 0), P(b, q, 0), P(m, q, z + 0.03)], pale);
   }
-  // terra cotta panels each side: scrolls over a row of small squares
+  // terra cotta panels each side: one bold pair of leafy scrolls over a row of small squares
   kit.fine(() => {
+    const pair = scrollPair(), pairAt = kit.figure(pair.w, pair.h, pair.paint(['#3c211b', '#754b41', '#96644f'], { deep: 0.12 }), { res: pair.res });
     for (const k of [-1, 1]) {
       const a = k < 0 ? s0 + 0.15 : c + 2.35, b = k < 0 ? c - 2.35 : s1 - 0.15, L = Math.min(a, b), R = Math.max(a, b);
-      W.rect(L, R, 6.9, 8.12, 0.01, deep); for (const [y0, y1] of [[6.84, 6.9], [8.12, 8.18]]) W.box(L, R, y0, y1, 0, 0.05, terra); for (const s of [L, R]) W.box(s - 0.03, s + 0.03, 6.84, 8.18, 0, 0.05, terra);
-      const m = 3, w = (R - L) / m; for (let i = 0; i < m; i++) { scroll(L + (i + 0.5) * w, 7.5, 0.5, 0.012, pale, i % 2 ? 1 : -1, i % 2 ? 0 : Math.PI, 26, 0.2);
-        // leaves turn off the outside of each coil
-        for (let j = 0; j < 9; j++) { const a = j * 0.7 + i, c = Math.cos(a), q = Math.sin(a), x = L + (i + 0.5) * w, P = (e, t, z) => { const X = x + e * c - t * q, Y = 7.5 + e * q + t * c; return [Math.max(L + 0.02, Math.min(R - 0.02, X)), Math.max(6.92, Math.min(8.1, Y)), z]; }; W.poly([P(0.44, -0.02, 0.02), P(0.58, -0.1, 0.02), P(0.7, 0.03, 0.03), P(0.56, 0.02, 0.1)], terra); W.poly([P(0.56, 0.02, 0.1), P(0.7, 0.03, 0.03), P(0.58, 0.12, 0.02), P(0.44, 0.03, 0.02)], pale); }
-        boss(L + (i + 0.5) * w + 0.42 * (i % 2 ? 1 : -1), 7.95, 0.1, 0.012, pale); boss(L + (i + 0.5) * w - 0.42, 7.05, 0.1, 0.012, pale); }
+      W.rect(L, R, 6.9, 8.12, 0.01, plain); for (const [y0, y1] of [[6.84, 6.9], [8.12, 8.18]]) W.box(L, R, y0, y1, 0, 0.05, terra); for (const s of [L, R]) W.box(s - 0.03, s + 0.03, 6.84, 8.18, 0, 0.05, terra);
+      lay(kit, pair, pairAt, (x, y, z) => W.point(k < 0 ? R - x * (R - L) / pair.w : L + x * (R - L) / pair.w, 6.9 + y, 0.014 + z), { step: 0.06, flip: k < 0 });
       W.rect(L, R, 6.36, 6.74, 0.01, deep); for (let s = L + 0.14; s < R - 0.05; s += 0.26) boss(s, 6.55, 0.1, 0.012, pale, 4);
       // the corner squares by the arch
       const q = c + k * 1.98; W.face([[q - 0.02, 8.18], [q + k * 0.34, 8.18], [q + k * 0.34, 7.3]], 0.012, deep); boss(q + k * 0.2, 7.98, 0.1, 0.014, pale, 6);

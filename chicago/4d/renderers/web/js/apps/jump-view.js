@@ -22,6 +22,7 @@ import { jumpHref } from '../moment.js';
 import { markVisitTransfer } from '../crash-guard.js';
 import { reducedMotion } from '../motion.js';
 
+import { SCENES_1893, districtName1893, isCity1893, isDistrict1893 } from '../districts-1893.js';
 import { FAIR_1893, isFairDay } from '../fair-calendar-1893.js';
 import { LANG, t } from '../strings/index.js';
 
@@ -34,10 +35,10 @@ export const DESTINATIONS = [
   { year: 1904, date: '1904-07-01', href: '../1904/', plate: 'portal/plates/glessner-house-habs.jpg' },
   { year: 1933, date: '1933-07-01', href: '../1933/', plate: 'portal/stills/1933-800.webp' },
 ];
-const DISTRICT_DESTINATIONS = new Map([
-  ['1893', { sceneId: '1893_downtown', anchor: 'congress_alley_elevated_approach' }],
-  ['1893_downtown', { sceneId: '1893', anchor: 'south_side_elevated_fair_approach' }],
-]);
+// T-4935: each 1893 district lists the others (districts-1893.js), the nearest way back first.
+const DISTRICT_DESTINATIONS = new Map(Object.entries(SCENES_1893).map(([id, row]) => [id,
+  row.next.map((sceneId) => ({ sceneId, anchor: SCENES_1893[sceneId].anchor })),
+]));
 
 // The built scene holds the chosen day. Explicitly carry it across districts even
 // if storage is disabled or the link is opened in a new tab.
@@ -132,8 +133,7 @@ export function jumpTo(d, {
 }
 
 // Jaunts and Jump use the same day, transfer anchor, confirmation and abortable ring.
-function districtLink(doc, sceneId, visit, opts) {
-  const peer = DISTRICT_DESTINATIONS.get(sceneId);
+function districtLink(doc, sceneId, visit, opts, peer = DISTRICT_DESTINATIONS.get(sceneId)?.[0]) {
   if (!peer) return null;
   const district = { ...peer, year: 1893, date: visit, place: scenePresentation(peer.sceneId, visit).place,
     href: `../walk/?year=${peer.sceneId}&anchor=${peer.anchor}&day=${visit}` };
@@ -142,7 +142,10 @@ function districtLink(doc, sceneId, visit, opts) {
   link.href = district.href;
   link.dataset.scene = district.sceneId;
   const name = Object.assign(doc.createElement('b'), { textContent: district.place });
-  const date = Object.assign(doc.createElement('span'), { textContent: t('arrival.jump.rail', { dated: dateWords(district.date) }) });
+  // The Alley Elevated ran between the fair and downtown; the other districts say what is there.
+  const rail = !isCity1893(sceneId) && !isCity1893(peer.sceneId);
+  const date = Object.assign(doc.createElement('span'), { textContent: rail
+    ? t('arrival.jump.rail', { dated: dateWords(district.date) }) : t(`arrival.district.by.${districtName1893(peer.sceneId)}`) });
   link.append(name, ' ', date);
   link.addEventListener('click', (e) => {
     if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -158,17 +161,19 @@ function districtLink(doc, sceneId, visit, opts) {
 
 /** The Jaunts list is shared by Home and Navigator. A published walk takes precedence. */
 export function downtownChoices(root, scene, catalog, { goTo, roam, ...opts } = {}) {
-  if (scene?.id !== '1893_downtown' || catalog?.length !== 0) return false;
+  if (!isDistrict1893(scene?.id) || catalog?.length !== 0) return false;
   const doc = root.ownerDocument;
   const hint = doc.createElement('p');
-  hint.textContent = t('arrival.downtown.walk');
+  const city = isCity1893(scene.id);
+  hint.textContent = t(city ? 'arrival.district.walk' : 'arrival.downtown.walk');
   const row = doc.createElement('div');
   row.className = 'jaunt-outcome-next';
   for (const [key, action] of [['goTo', goTo], ['explore', roam]]) {
     const button = doc.createElement('button');
     button.type = 'button';
     button.className = 'welcome-link';
-    button.textContent = t(`arrival.downtown.${key}`);
+    button.textContent = city && key === 'explore'
+      ? t('arrival.district.explore', { place: t(`arrival.place.${districtName1893(scene.id)}`) }) : t(`arrival.downtown.${key}`);
     button.addEventListener('click', action);
     row.append(button);
   }
@@ -250,6 +255,14 @@ export function mount(el, ctx = {}, opts = {}) {
   });
   const link = districtLink(doc, sceneId, visit, { ...opts, confirm: opts.confirm ?? ctx.actions?.confirmJump });
   if (link) el.append(link);
+  const others = (DISTRICT_DESTINATIONS.get(sceneId) ?? []).slice(1);
+  if (others.length) {
+    const more = doc.createElement('div');
+    more.className = 'nav-districts';
+    more.append(Object.assign(doc.createElement('p'), { className: 'nav-sub', textContent: t('arrival.district.title') }));
+    for (const peer of others) more.append(districtLink(doc, sceneId, visit, { ...opts, confirm: opts.confirm ?? ctx.actions?.confirmJump }, peer));
+    el.append(more);
+  }
   el.append(list, recall);
 }
 

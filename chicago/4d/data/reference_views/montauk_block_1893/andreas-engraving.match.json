@@ -2,22 +2,18 @@
  "structure_id": "montauk_block_1893",
  "view": "andreas-engraving",
  "model": "renderers/web/js/city-1893/montauk-block.js",
- "model_sha256": "225caf9dc2a4e0d375cc0c1185eaa74c7a6c77ed4ad820da9f7191d388131110",
+ "model_sha256": "34b200a811dd11e0372e7aa50818627d840867c9b78fb409c4784a6244edba8b",
  "camera_sha256": "e0ae867043f46de8beff0d4089abe1345b0885a899ae20a90bbd6bcee2daa67d",
  "photo_sha256": "990a349e0dde8ef98c6224acda8a3851a5c6a61864a28535174b436ab122e944",
  "side_by_side": "docs/RESEARCH/photo-match/montauk_block_1893/andreas-engraving-side-by-side.jpg",
  "verdict": "differs",
  "differences": [
   {
-   "what": "East passage: the doorway and windows open at the pavement to their full height, with the steps standing clear of the wall",
+   "what": "Panels beside the arch: one bold pair of leafy scrolls on a plain ground, a leaf at the arch end",
    "status": "fixed"
   },
   {
-   "what": "The landing is solid, closed at its east end",
-   "status": "fixed"
-  },
-  {
-   "what": "Rosettes, crosses and sprays are larger and darker. They stop short of the engraved size because the photograph shows them smaller (taylor-c1882, pixels 595 to 612 across, 225 to 255 down)",
+   "what": "The basement shows its sunk courses as level lines, as engraved",
    "status": "fixed"
   },
   {

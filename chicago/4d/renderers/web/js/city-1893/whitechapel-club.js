@@ -23,7 +23,7 @@ const P = {
   oak: mat('#5f4128', FAMILY.signpaint), oakDark: mat('#4b3a2b', FAMILY.signpaint), iron: mat('#232325', FAMILY.iron), frame: mat('#3f382f', FAMILY.signpaint),
   paper: mat('#b3a684', FAMILY.signpaint), page: mat('#ab9a72', FAMILY.signpaint), page2: mat('#a08f68', FAMILY.signpaint), rule: mat('#7f6f4e', FAMILY.signpaint),
   bronze: mat('#7e6444', FAMILY.cloth), bronze2: mat('#6e573b', FAMILY.cloth), bronzeRule: mat('#9d8157', FAMILY.cloth),
-  trim: mat('#b5a27a', FAMILY.signpaint), groove: mat('#5c4d34', FAMILY.signpaint), dark: mat('#1c1815', FAMILY.signpaint), night: mat('#29231d', FAMILY.signpaint),
+  trim: mat('#d3c8a9', FAMILY.signpaint), flute: mat('#8f8468', FAMILY.signpaint), groove: mat('#5c4d34', FAMILY.signpaint), dark: mat('#1c1815', FAMILY.signpaint), night: mat('#29231d', FAMILY.signpaint),
   floor: mat('#54473a', FAMILY.signpaint), seam: mat('#443a30', FAMILY.signpaint), ceil: mat('#b8a984', FAMILY.signpaint), red: mat('#7a2420', FAMILY.signpaint), black: mat('#201c1a', FAMILY.signpaint), shingle: mat('#4a3424', FAMILY.wood), shingle2: mat('#3c2a1d', FAMILY.wood),
   cloth: mat('#35291f', FAMILY.signpaint), apron: mat('#8f7a56', FAMILY.signpaint), edge: mat('#bfa97f', FAMILY.signpaint), chair: mat('#3b2d23', FAMILY.signpaint), worn: mat('#54443a', FAMILY.signpaint), strap: mat('#2e1f16', FAMILY.signpaint), stein: mat('#cfc8b8', FAMILY.signpaint), card: mat('#d8d0ba', FAMILY.signpaint), ink: mat('#6b6354', FAMILY.signpaint), leaf: mat('#3b3229', FAMILY.signpaint), leafIn: mat('#4a3f33', FAMILY.signpaint),
   brass: mat('#96793f', FAMILY.iron), steel: mat('#6f6e6b', FAMILY.iron), bottle: mat('#232e25', FAMILY.signpaint), gleam: mat('#a9b3a0', FAMILY.signpaint), sheet: mat('#c6bca2', FAMILY.signpaint), clay: mat('#d6cebb', FAMILY.signpaint), clay2: mat('#b9ad94', FAMILY.signpaint), hide: mat('#4a3c31', FAMILY.signpaint), breast: mat('#b0a17b', FAMILY.signpaint), board: mat('#5d4833', FAMILY.signpaint), globe: mat('#e2dcc8', FAMILY.signpaint), brickIn: mat('#846253', FAMILY.brick), wood: mat('#6d543d', FAMILY.signpaint),
@@ -148,7 +148,7 @@ function pages(kit, R, s0, s1, y0, y1, holes, [m1, m2, line]) {
 function reeds(kit, R, s0, s1, y0, y1, z = 0, n = 5) {
   R.box(s0, s1, y0, y1, z, z + 0.022, P.trim); if (kit.light) return;
   const w = s1 - s0, p = (w - 0.03) / n;
-  for (let i = 0; i < n; i++) { const a = s0 + 0.015 + i * p; R.box(a + 0.007, a + p - 0.007, y0, y1, z + 0.022, z + 0.04, P.trim); R.rect(a - 0.006, a + 0.006, y0, y1, z + 0.0235, P.groove); }
+  for (let i = 0; i < n; i++) { const a = s0 + 0.015 + i * p; R.box(a + 0.0035, a + p - 0.0035, y0, y1, z + 0.022, z + 0.04, P.trim); R.rect(a - 0.0045, a + 0.0045, y0, y1, z + 0.0405, P.flute); }
 }
 function cased(kit, R, a, b, y0, y1, w = 0.17) { reeds(kit, R, a - w, a, y0, y1); reeds(kit, R, b, b + w, y0, y1); R.moulding(a - w, b + w, [[y1, 0], [y1, 0.04], [y1 + 0.14, 0.05], [y1 + 0.17, 0.09], [y1 + 0.2, 0.1], [y1 + 0.2, 0]], P.trim); }
 const skirt = (R, s0, s1) => R.moulding(s0, s1, [[0, 0], [0, 0.022], [0.17, 0.022], [0.2, 0.006], [0.2, 0]], P.trim);
@@ -260,7 +260,7 @@ function sitting(kit) {
     for (const [a, b] of [[[-0.77, 1.49], [-0.5, 1.72]], [[-0.55, 1.41], [-0.717, 1.83]]]) { const q = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, 0.79]; spun(kit, q(0), q(0.37), [[0, 0], [0, 0.017], [0.04, 0.025], [0.1, 0.026], [0.14, 0.018], ...Array.from({ length: 15 }, (_, i) => [0.17 + i * 0.055, 0.0165 + (i % 2) * 0.0022 - i * 0.0002]), [1, 0.016]], P.clay2, 12);
       spun(kit, q(0.37), q(0.42), [[0, 0], [0, 0.022], [0.3, 0.033], [0.6, 0.033], [1, 0.02], [1, 0]], P.brass, 14); spun(kit, q(0.42), q(1), [[0, 0.011], [0.9, 0.008], [1, 0]], P.steel, 10); }
   });
-  chair(kit, -0.13, 2.72, 30, 1.22); chair(kit, 0.625, 3.06, 0); stool(kit, 1.2, 3.13);
+  chair(kit, -0.13, 2.72, 30, 1.22); bowchair(kit, 0.6, 3.11, 0); stool(kit, 1.2, 3.13);
   // the plain bow-backs of the sketch, where the members sat behind the tables
   for (const [x, y, a] of [[-1.72, 4.3, 196], [-0.72, 4.42, 180], [0.1, 4.42, 177], [1.05, 4.42, 183], [-1.78, 3.0, 268]]) chair(kit, x, y, a, 0.95, false);
   lamp(kit, 0.6, 2.2, 3, 1.0);
@@ -407,6 +407,18 @@ function chair(kit, x, y, deg, k0 = 1, arms = true) {
     const ft = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [[a * 0.13, b * 0.12, seat - 0.03], [a * 0.215, b * 0.2, 0]]), mid = (l, t) => l[0].map((v, i) => v + (l[1][i] - v) * t);
     for (const [a, b] of ft) spun(kit, a, b, kit.light ? [[0, 0.015], [1, 0.015]] : [[0, 0.013], [0.2, 0.02], [0.36, 0.015], [0.39, 0.02], [0.42, 0.015], [0.6, 0.021], [0.86, 0.013], [0.89, 0.017], [0.92, 0.012], [1, 0.011]], m);
     for (let i = 0; i < 4; i++) for (const t of i % 2 ? [0.55] : [0.45, 0.72]) kit.bar(mid(ft[i], t), mid(ft[(i + 1) % 4], t), 0.009, m, 4);
+  });
+}
+/** The slim armless chair in the middle of the photograph: a tall narrow bow on a square seat, upright legs. */
+function bowchair(kit, x, y, deg) {
+  kit.at(x, y, deg, () => {
+    const m = P.chair, n = kit.light ? 8 : 20, H = 0.45, top = 0.99, w = 0.212, sq = (v, e) => Math.sign(v) * Math.pow(Math.abs(v), e);
+    kit.box(0, 0, 0.42, 0.41, H - 0.035, H, m, { top: P.worn });
+    const at = (a) => [w * sq(Math.cos(a), 0.55) * (0.9 + 0.1 * Math.sin(a)), -0.17 - 0.07 * Math.sin(a), H + (top - H) * Math.pow(Math.sin(a), 0.68)];
+    tube(kit, Array.from({ length: n + 1 }, (_, i) => at(Math.PI * i / n)), 0.0105, m);
+    if (!kit.light) for (const q of [-0.125, -0.075, -0.025, 0.025, 0.075, 0.125]) { const b = at(Math.acos(Math.abs(q / w) ** 1.82 * Math.sign(q))); kit.bar([q * 0.95, -0.17, H], [q, b[1], b[2]], 0.0055, m, 5); }
+    for (const a of [-1, 1]) for (const b of [-1, 1]) kit.bar([a * 0.185, b * 0.175, H - 0.03], [a * 0.19, b * 0.18, 0], 0.0145, m, kit.light ? 4 : 8);
+    for (const h of [0.15, 0.28]) for (const k of [-1, 1]) { kit.bar([-0.187, k * 0.178, h], [0.187, k * 0.178, h], 0.0085, m, 5); kit.bar([k * 0.187, -0.178, h + 0.03], [k * 0.187, 0.178, h + 0.03], 0.0085, m, 5); }
   });
 }
 function stool(kit, x, y) {

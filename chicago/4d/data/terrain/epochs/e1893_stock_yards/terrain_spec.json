@@ -1,0 +1,86 @@
+{
+  "epoch": "e1893_stock_yards",
+  "describes": "1893-07-01",
+  "generator": "generators/district_1893_emit.py",
+  "liberty": "L-1893-districts-ground-4935",
+  "scope": "The Union Stock Yards from Halsted Street to Centre Avenue, with the sides of the packing houses beyond.",
+  "critical_caveat": "The ground is reconstructed as one flat grade. The registration is good to about 2 m.",
+  "vertical": {
+    "datum": "July regional mean stage from Milwaukee gage 7058, transformed near downtown with NOAA VDatum. The project interprets its 580 ft working zero as NAVD88.",
+    "exaggeration_note": "One metre of modeled relief equals one metre in the scene."
+  },
+  "registration": {
+    "local_e": -930.5,
+    "local_n": -7554.75,
+    "deg": 0.6,
+    "accuracy_m": 2.0,
+    "sources": [
+      "osm_union_stock_yards_gate_2027",
+      "census_tiger_1893_districts_2027",
+      "rascher_1891_stock_yards_atlas"
+    ],
+    "note": "The gate of the yards still stands. The origin is the middle of its main arch on the east face, set from its present outline; the plan of 1891 is turned with Halsted Street and Exchange Avenue (0.6 degrees). Halsted Street then falls within 4 m of its place in the atlas."
+  },
+  "grid": {
+    "e_min_m": -1600.0,
+    "e_max_m": -660.0,
+    "n_min_m": -7920.0,
+    "n_max_m": -7336.0,
+    "cell_m": 4.0,
+    "note": "The walkable box. Its outer apron supplies horizon scenery."
+  },
+  "reconstruction": {
+    "water_surface_m": 0.192,
+    "scale_m": 0.01,
+    "grade_m": 3.6
+  },
+  "lake_surface": {
+    "label": "July 1893 water stage",
+    "confidence": "reconstructed",
+    "sources": [
+      "noaa_milwaukee_igld85_historical_levels",
+      "noaa_vdatum_downtown_1893"
+    ],
+    "note": "The stage of the downtown scene, carried here so the heights of the two scenes share one zero. No open water lies inside this district."
+  },
+  "graded_ground": {
+    "label": "The Union Stock Yards, from Halsted Street to Centre Avenue",
+    "confidence": "reconstructed",
+    "sources": [
+      "usgs_3dep_1m_dem"
+    ],
+    "note": "One grade, the mean of three present readings by the 3D Elevation Program at the gate, at Halsted Street and west of the pens (3.56 to 3.87 m above the working zero). The plain was flat and its streets and lanes lay level with the pens. No survey of 1893 was read."
+  },
+  "controls": [
+    {
+      "id": "gate",
+      "local_e": -910.54,
+      "local_n": -7550.54,
+      "surface": "dry"
+    },
+    {
+      "id": "exchange",
+      "local_e": -1042.18,
+      "local_n": -7537.92,
+      "surface": "dry"
+    },
+    {
+      "id": "pens",
+      "local_e": -1042.32,
+      "local_n": -7524.92,
+      "surface": "dry"
+    },
+    {
+      "id": "halsted",
+      "local_e": -707.51,
+      "local_n": -7648.42,
+      "surface": "dry"
+    },
+    {
+      "id": "centre_avenue",
+      "local_e": -1478.44,
+      "local_n": -7563.49,
+      "surface": "dry"
+    }
+  ]
+}

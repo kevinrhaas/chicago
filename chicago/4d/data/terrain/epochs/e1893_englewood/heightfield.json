@@ -1,0 +1,78 @@
+{
+  "_doc": "Generated district field. Columns east and rows north in project metres.",
+  "epoch": "e1893_englewood",
+  "spec": "terrain_spec.json",
+  "bin": "heightfield.bin",
+  "encoding": "int16",
+  "scale": 0.01,
+  "offset": 0.192,
+  "cols": 311,
+  "rows": 208,
+  "cell_m": 2.0,
+  "origin_e": -520.0,
+  "origin_n": -12090.0,
+  "box_local_enu_m": {
+    "e": [
+      -520.0,
+      100.0
+    ],
+    "n": [
+      -12090.0,
+      -11676.0
+    ]
+  },
+  "min_m": 4.272,
+  "max_m": 5.002,
+  "water_surface_m": 0.192,
+  "water_fraction": 0.0,
+  "preserve_relief": true,
+  "bounded_walk": true,
+  "mesh_max_interpolation_error_m": 0.01875,
+  "inputs_sha256": "bd198802b992812b0064814259b4feef6564cb32f984e8a6ed0cca83557b5247",
+  "controls": [
+    {
+      "id": "holmes_corner",
+      "local_e": -246.67,
+      "local_n": -11864.82,
+      "surface": "dry",
+      "ground_m": 4.4107
+    },
+    {
+      "id": "holton_corner",
+      "local_e": -252.38,
+      "local_n": -11885.9,
+      "surface": "dry",
+      "ground_m": 4.702
+    },
+    {
+      "id": "lowe_63rd",
+      "local_e": -331.13,
+      "local_n": -11867.99,
+      "surface": "dry",
+      "ground_m": 4.4816
+    },
+    {
+      "id": "station",
+      "local_e": -228.68,
+      "local_n": -11936.58,
+      "surface": "dry",
+      "ground_m": 5.002
+    },
+    {
+      "id": "parnell_63rd",
+      "local_e": -151.65,
+      "local_n": -11865.51,
+      "surface": "dry",
+      "ground_m": 4.4849
+    }
+  ],
+  "skirt": {
+    "margin_m": 3785.875,
+    "position_rung_m": 0.125,
+    "terminations": {}
+  },
+  "glb": {
+    "ground": "gltf/terrain__e1893_englewood.glb",
+    "water": "gltf/water__e1893_englewood.glb"
+  }
+}
