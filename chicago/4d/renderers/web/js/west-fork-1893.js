@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Midway lots 41 and 10, seen together looking east in Official Views 105.
+// Midway lot 10, the Volcano of Kilauea, at the left of Official Views 105 (the café is vienna-cafe-1893.js).
 // See WEST-FORK.md for the photographed faces and the conjectural returns.
 import { lettering } from './fair-signs-1893.js';
-import { roofFlag } from './roof-cloth-1893.js';
+import { viennaCafe } from './vienna-cafe-1893.js';
 
 const timber='#643b27', shade='#342728', trim='#d09a59', cream='#faebc9';
 const glass='#3d484c', slate='#544d44', linen='#e7d4ac';
@@ -41,282 +41,15 @@ function frame({vertex,strip,light},part,datum) {
     const k=w*.5/hypot(v-y,u-x),dx=k*(v-y),dy=k*(x-u);
     face(t,[x+dx,y+dy,z],[u+dx,v+dy,z],[u-dx,v-dy,z],[x-dx,y-dy,z]);
   }
-  function flag(x,z,y,h,us=false) {
-    box(x-.042,x+.042,z-.042,z+.042,y,h,timber);
-    box(x-.07,x+.07,z-.07,z+.07,h,h+.14,trim);
-    roofFlag(vertex,xy(x,z),xy(x+2.1,z),datum+h-.09,1.08,light,us?{colors:['#a03e35',cream],bands:13,canton:'#294062',stars:true}:{colors:[cream]});
-  }
-  return {xy,face,panel,box,beam,side,width,depth,flag};
-}
-
-function cafe(record,datum,bottom,api) {
-  const part=record.parts[0],{light,walkEdges,decks}=api;
-  const {xy,face,panel,box,beam,side,width,depth,flag}=frame(api,part,datum);
-  const h=width/2,low=bottom-datum, sides=[-1,1];
-  // T-4618: the recorded tan laid courses of ashlar on a timber chalet. This brown is
-  // dark enough for the fair's surfaces to lay boards on the end and rear walls.
-  const boards='#9a8260';
-  const floor=3.84, front=1.1, gallery=3.32, back=5.8, land=1.86;
-  const count=24, rise=floor/count, run=.282, foot=land+run*count;
-  function rect(l,r,z,b) { return [xy(l,z),xy(r,z),xy(r,b),xy(l,b)]; }
-  function wall(...points) { walkEdges?.(part,points.map(([x,z])=>xy(x,z))); }
-  function deck(id,l,r,z,b,y) {
-    decks?.push({id:record.id+':'+id,kind:'step',pts:rect(l,r,z,b),y:datum+y});
-  }
-  // Paired stairs face one another along the west front. Their upper
-  // landing opens to the full width of the gallery behind both flights.
-  deck('landing',-land,land,front,gallery,floor);
-  deck('gallery',-h,h,gallery,back,floor);
-  wall([-foot,front],[foot,front]);
-  wall([-h,gallery],[-h,depth],[h,depth],[h,gallery]);
-  wall([-h,back],[h,back]);
-  box(-land,land,front,gallery,low,floor,timber);
-  box(-h+.06,h-.06,gallery,back,low,floor,boards);
-  box(-h+.06,h-.06,back,depth-.065,low,8.14,boards);
-  const between=(a,b)=>[Math.min(a,b),Math.max(a,b)];
-  for(const s of sides) {
-    wall([s*land,gallery],[s*h,gallery]);
-    for(let i=0;i<count;i++) {
-      const a=s*(foot-i*run), b=s*(foot-(i+1)*run), y=(i+1)*rise;
-      const edges=between(a,b);
-      deck('flight:'+s+':'+i,...edges,front,gallery,y);
-      box(...edges,front,gallery,low,y,timber);
-      if(!light) box(...between(a,a-.05*s),front-.02,gallery,y-.035,y,trim);
-      if(i%(light?4:2)===0) {
-        for(const z of [front,gallery]) box(a-.046,a+.046,z-.046,z+.046,y,y+1.02,timber);
-      }
-    }
-    for(const z of [front,gallery]) {
-      beam(s*foot,rise+1,s*land,floor+1,z-.055,.125,cream);
-      beam(s*foot,rise,s*land,floor,z-.06,.23,linen);
-      if(!light) beam(s*foot,rise+.65,s*land,floor+.65,z-.06,.064,trim);
-    }
-    // The sides of the flights screen the small shop windows below
-    // the gallery. A band of woodwork carries the diagonal stringer.
-    for(let j=0;j<4;j++) {
-      const x=s*(land+.72+1.44*j),t=floor-(j+1)*.815;
-      panel(x-.62,x+.62,front-.012,.08,t,trim);
-      panel(x-.57,x+.57,front-.023,.16,t-.08,glass);
-      if(!light) panel(x-.033,x+.033,front-.031,.14,t-.07,cream);
-    }
-    for(const x of [s*land,s*foot]) {
-      const y=Math.abs(x)===foot?rise:floor;
-      box(x-.112,x+.112,front-.11,front+.11,y,y+1.12,timber);
-      box(x-.145,x+.145,front-.145,front+.145,y+1.12,y+1.23,trim);
-    }
-  }
-  function balustrade(l,r,z) {
-    box(l,r,z-.09,z+.09,floor+.95,floor+1.05,timber);
-    box(l,r,z-.08,z+.08,floor+.10,floor+.22,trim);
-    const n=Math.ceil((r-l)/(light ? .55 : .22));
-    for(let i=0;i<n;i++) {
-      const x=l+(i+.5)*(r-l)/n;
-      panel(x-.05,x+.05,z,floor+.22,floor+.95,timber);
-    }
-  }
-  balustrade(-land,land,front);
-  for(const s of sides) {
-    const x=s*(h-.07);
-    for(const y of [floor+.14,floor+.96]) box(x-.06,x+.06,gallery,back,y,y+.1,timber);
-    for(let j=0;j<=8;j++) box(x-.04,x+.04,gallery+j*.30,gallery+j*.30+.08,floor,floor+1,trim);
-  }
-  balustrade(-h,-land,gallery);
-  balustrade(land,h,gallery);
-
-  // Shaded dining room, glazed outer doors and continuous timber fascia.
-  const bay=width/12;
-  for(let j=0;j<12;j++) {
-    const x=(j-5.5)*bay,l=x-bay/2,r=x+bay/2;
-    const door=Math.abs(x)<bay;
-    for(const [z,y] of [[back,floor],[gallery,0]]) {
-      const sill=y+(door ? .03 : .79),top=y+3.24;
-      panel(l+.035,r-.035,z-.028,sill-.034,top+.13,timber);
-      panel(l+.148,r-.148,z-.045,sill+.09,top,glass);
-      if(!light) {
-        panel(l+.15,r-.15,z-.06,y+2.53,y+2.59,trim);
-        box(x-.045,x+.045,z-.11,z-.04,sill,top,timber);
-        if(door) panel(l+.12,r-.12,z-.056,sill,sill+.68,timber);
-        else box(l+.04,r-.04,z-.21,z-.04,sill-.06,sill+.08,cream);
-      }
-    }
-    if(j%2===0) {
-      box(l,l+.17,gallery-.10,gallery+.1,floor,8.19,timber);
-      beam(l+.09,7.07,l+1.06,8.10,gallery-.135,.14,trim);
-      if(j>0) beam(l,7.07,l-1.06,8.10,gallery-.135,.14,trim);
-    }
-  }
-  box(h-.17,h,gallery-.1,gallery+.1,floor,8.19,timber);
-  box(-h,h,gallery-.15,gallery,floor-.4,floor,timber);
-  box(-h,h,gallery-.17,gallery,floor-.29,floor-.23,trim);
-  // End windows and rear wall. The axis follows the survey rather than
-  // the centre of the wheel behind the cafe.
-  for(const s of sides) {
-    const x=s*(h-.042);
-    for(const y of [.7,floor,7.86]) {
-      const [l,r]=between(s*h,s*(h-.15));
-      box(l,r,back,depth,y-.14,y,timber);
-    }
-    for(const y of [1,5.3]) for(let i=0;i<4;i++) {
-      const z=back+.4+i*2.15;
-      side(-s,glass,[x,y,z],[x,y+2.25,z],[x,y+2.25,z+1.4],[x,y,z+1.4]);
-      // A painted frame round each end window, with a hood.
-      const v=x+s*.02;
-      for(const k of [-.1,1.4]) side(-s,cream,[v,y,z+k],[v,y+2.25,z+k],[v,y+2.25,z+k+.1],[v,y,z+k+.1]);
-      side(-s,cream,[v,y+2.25,z-.16],[v,y+2.4,z-.16],[v,y+2.4,z+1.56],[v,y+2.25,z+1.56]);
-      if(!light) {
-        const u=x+s*.022;
-        side(-s,cream,[u,y,z],[u,y,z+1.4],[u,y-.11,z+1.4],[u,y-.11,z]);
-        side(-s,trim,[u,y,z+.66],[u,y+2.25,z+.66],[u,y+2.25,z+.73],[u,y,z+.73]);
-        side(-s,trim,[u,y+1.67,z],[u,y+1.74,z],[u,y+1.74,z+1.4],[u,y+1.67,z+1.4]);
-      }
-    }
-  }
-  for(let i=0;i<12;i++) {
-    const x=(i-5.5)*bay;
-    for(const y of [1,5.3]) {
-      panel(x+.65,x-.65,depth-.044,y,y+2.17,glass);
-      panel(x+.78,x-.78,depth-.03,y+2.17,y+2.31,cream);
-      panel(x+.78,x-.78,depth-.03,y-.12,y,cream);
-      for(const k of [-.7,.7]) panel(x+k+.05,x+k-.05,depth-.03,y,y+2.17,cream);
-      if(!light) panel(x+.035,x-.035,depth-.03,y,y+2.17,trim);
-    }
-  }
-
-  // The front gable crosses a lower roof running along both wings.
-  const ridge=8.48, eave=8.15;
-  face(slate,[-h,eave,2.37],[h,eave,2.37],[h,10.6,ridge],[-h,10.6,ridge]);
-  face(slate,[-h,10.6,ridge],[h,10.6,ridge],[h,eave,depth],[-h,eave,depth]);
-  box(-h,h,2.37,back,8.01,eave,timber);
-  for(const s of sides) {
-    const x=s*h;
-    side(s,timber,[x,eave,2.37],[x,eave,depth],[x,10.6,ridge]);
-    side(s,slate,[s*6.9,eave,.58],[s*6.9,eave,5.8],[0,11.45,9],[0,11.45,.58]);
-    // Fill the exposed cheek under the cross gable and return the roof
-    // into the main ridge. Both cheeks need an underside from street level.
-    side(s,timber,[s*6.9,eave,5.8],[0,11.45,9],[0,10.1,9],[s*6.9,7.98,5.8]);
-    side(-s,timber,[s*6.9,eave-.08,.58],[s*6.9,eave-.08,5.8],[0,11.37,9],[0,11.37,.58]);
-    side(s,boards,[s*6.7,eave,.77],[s*6.7,eave,2.95],[s*6.7,eave+.10,.77]);
-    beam(0,11.45,s*6.9,eave,.54,.235,cream);
-    beam(0,11.18,s*6.64,7.98,.52,.134,timber);
-    if(!light) {
-      for(let j=1;j<=6;j++) {
-        const u=j/7,z=8.99-3.19*u;
-        side(s,'#73685c',[s*u*6.9,11.49-3.3*u,.61],[s*(u+.008)*6.9,11.49-3.3*(u+.008),.61],
-          [s*(u+.008)*6.9,11.49-3.3*(u+.008),z],[s*u*6.9,11.49-3.3*u,z]);
-      }
-    }
-  }
-  face(boards,[-6.9,eave,.76],[6.9,eave,.76],[0,11.45,.76]);
-  for(let i=-5;i<=5;i++) panel(i-.072,i+.072,.72,eave,11.39-Math.abs(i)*.536,timber);
-  box(-6.9,6.9,.6,3.1,7.92,8.19,timber);
-  for(const s of sides) {
-    box(s*6.54-.115,s*6.54+.115,gallery-.15,gallery+.15,floor,8.13,timber);
-    box(s*6.54-.11,s*6.54+.11,.65,gallery,7.8,7.98,trim);
-  }
-
-  // One bank of stretched cloths with a scalloped valance.
-  function awning(l,r,z,b,top,drop,t) {
-    const y=top-drop;
-    face(t,[l,y,z],[r,y,z],[r,top,b],[l,top,b]);
-    panel(l,r,z,y-.17,y,linen);
-    if(!light) {
-      const n=Math.ceil((r-l)/.36);
-      for(let i=0;i<n;i++) {
-        const a=l+i*(r-l)/n, w=(r-l)/n;
-        face(linen,[a,y-.16,z-.008],[a+.26*w,y-.28,z-.008],
-          [a+.74*w,y-.28,z-.008],[a+w,y-.16,z-.008]);
-      }
-    }
-  }
-  for(let j=-1;j<=1;j++) awning(j*3.94-1.95,j*3.94+1.95,.22,2.18,7.96,1.44,j?cream:linen);
-  for(const s of sides) {
-    awning(...between(s*6.45,s*13.5),2.04,3.16,7.56,1.03,linen);
-    awning(...between(s*9.16,s*13.48),1.82,3.15,3.63,.55,cream);
-  }
-
-  // Five pierced panels under the painted names and turned barge trim.
-  const panelY=8.15, signZ=.54;
-  for(const s of sides) {
-    for(let i=0;i<9;i++) {
-      const x=s*(2.03+.418*i);
-      panel(x-.145,x+.145,.65,panelY+.13,panelY+.38,cream);
-      if(!light) {
-        beam(x-.15,8.5,x+.15,8.62,.59,.044,timber);
-        beam(x-.15,8.62,x+.15,8.5,.59,.044,timber);
-      }
-    }
-    if(!light) for(let i=0;i<46;i++) {
-      const x=s*(i+.5)*.147, y=11.37-Math.abs(x)*3.3/6.9;
-      panel(x-.041,x+.041,.52,y-.31,y-.02,trim);
-    }
-  }
-  panel(-1.96,1.96,.62,8.17,10.31,linen);
-  for(let i=-2;i<=2;i++) {
-    const x=i*.74;
-    for(let j=0;j<10;j++) {
-      const p=a=>[x+.277*cos(a*PI/5),8.38+.135*sin(a*PI/5),.59];
-      face(shade,[x,8.38,.59],p(j),p(j+1));
-    }
-  }
-  // Shallow arc under the roof, then the concessionaires on one line.
-  function arc(t,...points) {
-    face(t,...points.map(([x,y,z])=>[x,y-.084*x*x,z]));
-  }
-  lettering(arc,'VIENNA CAFE',0,9.74,signZ,2.93,.48,shade,'roman');
-  lettering(face,'KOENIG & GREISSER',0,9.02,signZ,3.56,.44,timber,'roman');
-  if(!light) for(const s of sides) {
-    const x=s*2.66;
-    panel(x-.48,x+.48,.68,8.79,9.67,timber);
-    panel(x-.37,x+.37,.64,8.89,9.58,glass);
-    panel(x-.035,x+.035,.60,8.89,9.58,trim);
-    panel(x-.37,x+.37,.60,9.14,9.21,trim);
-  }
-  // Shaded street door and scalloped drapery along the lower shop windows.
-  panel(-1.47,1.47,front-.028,.07,floor-.12,shade);
-  for(const s of sides) {
-    for(const dx of [.33,1]) {
-      const x=dx*s;
-      panel(x-.28,x+.28,front-.062,.28,2.57,timber);
-      panel(x-.21,x+.21,front-.095,.82,2.38,glass);
-    }
-    box(s*1.46-.105,s*1.46+.105,front-.26,front,0,floor,timber);
-    beam(s*1.46,2.68,0,3.38,front-.29,.14,cream);
-    box(s*1.46-.19,s*1.46+.19,front-.35,front,0,.4,trim);
-    if(!light) for(let i=0;i<4;i++) {
-      const x=s*(2.06+2.83*i);
-      for(let k=0;k<8;k++) {
-        const p=(j,d)=>[x+2.78*j/8,3.39-.38*sin(PI*j/8)+d,gallery-.24];
-        face(linen,p(k,0),p(k+1,0),p(k+1,.105),p(k,.105));
-      }
-    }
-    flag(s*5.97,3.92,8.18,12.44,s>0);
-  }
-
-  // The photograph shows the right belvedere. A Week at the Fair,
-  // p. 234 shows its mate and the clipped corners of both lanterns.
-  for(const s of sides) {
-    const tx=s*(h-2.31),tz=4.97;
-    const point=(i,r,y)=>[tx+r*cos((i+.5)*PI/4),y,tz+r*sin((i+.5)*PI/4)];
-    for(let i=0;i<8;i++) {
-      const band=(r,y,H,t)=>face(t,point(i,r,y),point(i+1,r,y),point(i+1,r,H),point(i,r,H));
-      band(1.88,8.13,9.73,boards);
-      band(1.9,9.06,9.17,timber);
-      band(1.96,9.67,9.85,trim);
-      band(1.79,9.85,11.31,glass);
-      band(2.22,11.31,11.48,trim);
-      face(slate,point(i,2.22,11.48),point(i+1,2.22,11.48),point(0,0,13.04));
-      const [x,,z]=point(i,1.9,0);
-      box(x-.09,x+.09,z-.09,z+.09,9.06,11.45,timber);
-      if(!light) band(1.84,10.81,10.87,timber);
-    }
-    flag(tx,tz,12.92,part.height_m-.14);
-  }
+  return {xy,face,panel,box,beam,side,width,depth};
 }
 
 // The Dream City, "The Volcano of Kilauea", IIT 00034041. The two
 // advertisements occupy successive facets to the right of the statue.
 // Use the drum itself as the ground for the sign painter's strokes.
 function volcanoSigns(walls,vertex,datum,light) {
+  // Rows were measured with a lower camera; plate 105's visitors set its eye five metres higher.
+  const lift=y=>5.5+(y-2.6)*1.06;
   const ink='#44302b', outline='#ffefc6';
   function paint(i) {
     const [e,n]=walls[i],dx=walls[i+1][0]-e,dn=walls[i+1][1]-n;
@@ -325,7 +58,7 @@ function volcanoSigns(walls,vertex,datum,light) {
     // the normal rather than the drum radius, even across the wide words.
     const face=(color,a,b,c,d)=>{
       function put([u,y,z]) {
-        vertex([e+u*dx+z*dn/w,n+u*dn-z*dx/w],datum+y,color);
+        vertex([e+u*dx+z*dn/w,n+u*dn-z*dx/w],datum+lift(y),color);
       }
       put(a); put(b); put(c);
       if(d) { put(a); put(c); put(d); }
@@ -442,7 +175,7 @@ function panorama(record,datum,bottom,api) {
   const [drum,part]=record.parts, {strip,light,peak}=api;
   const {xy,face,panel,box,width,depth}=frame(api,part,datum);
   const plaster='#a59a84', pale='#e6d8bd', stone='#cdb08a', ledge='#6a5e50';
-  const low=bottom-datum,H=drum.height_m,base=part.height_m-12.1;
+  const low=bottom-datum,H=drum.height_m,base=part.height_m-12.9;
   const center=[0,1].map(j=>drum.pts.reduce((sum,p)=>sum+p[j],0)/drum.pts.length);
   const ring=k=>drum.pts.map(p=>p.map((v,j)=>center[j]+k*(v-center[j])));
   const walls=ring(.985), eaves=drum.pts, skirting=ring(.9925), crest=ring(.992);
@@ -481,6 +214,10 @@ function panorama(record,datum,bottom,api) {
     for(const [y,Y] of [[base-.12,base],[base-1.5,base-1.4]]) strip(crest[i],crest[j],datum+y,datum+Y,ledge);
     const out=[(q[1]-p[1]),-(q[0]-p[0])], L=hypot(...out);
     swags(p,q,base,out.map(v=>v/L));
+    // one framed window to a facet in the base, as plate 105 shows on the nearest
+    const at=(x,d)=>[0,1].map(k=>(p[k]+q[k])/2+x*(q[k]-p[k])/L+d*out[k]/L);
+    for(const [w,y,Y,d,t] of [[.92,.72,3.02,.04,ledge],[.72,.9,2.84,.055,glass]]) strip(at(-w,d),at(w,d),datum+y,datum+Y,t);
+    if(!light) { strip(at(-.72,.075),at(.72,.075),datum+1.84,datum+1.94,pale); strip(at(-1,.12),at(1,.12),datum+.6,datum+.72,pale); strip(at(-1,.12),at(1,.12),datum+3.02,datum+3.14,pale); }
   }
   peak(eaves,datum+H-.72,center,datum+H,drum.roof);
   volcanoSigns(walls,api.vertex,datum,light);
@@ -505,7 +242,7 @@ function panorama(record,datum,bottom,api) {
   // Lava rock: a cragged heap across the pedestal, steep in front and highest against the drum.
   const rocks=['#a59a84','#a59a84','#8b7e6d','#a59a84','#a59a84'], X=8.6, nx=light?14:60, nz=light?4:15;
   const noise=(x,z)=>.5*sin(x*1.7+z*2.3)+.33*sin(x*3.9-z*3.1+1.4)+.21*sin(x*7.3+z*5.7+.6);
-  const seat=part.height_m-7.9;
+  const seat=part.height_m-7.8;
   function rock(i,j) {
     const x=-X+2*X*i/nx, z=.1+(back-.1)*(j/nz), k=Math.max(0,1-Math.pow(Math.abs(x)/X,2.2)), g=Math.min(1,.3+.8*(j/nz)/.45);
     if(!j||!i||i===nx) return [x,base,z];
@@ -591,4 +328,4 @@ function pele(face,light,high,back) {
   limb([[-.5,-6.5,2.35,.1],[-.8,-6.6,2.8,.2],[-.82,-6.9,3.4,.24],[-.7,-7.6,3.9,.3],[-.8,-8.6,4,.24]],cloth,{n:10,ripple:.14,wave:4});
 }
 
-export const westForkMidway=[['midway_41',cafe],['midway_10',panorama]];
+export const westForkMidway=[['midway_41',viennaCafe],['midway_10',panorama]];

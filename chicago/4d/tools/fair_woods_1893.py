@@ -31,7 +31,7 @@ from random import Random
 
 from shapely import STRtree
 from shapely.affinity import rotate
-from shapely.geometry import LineString, Point, box
+from shapely.geometry import LineString, Point, Polygon, box
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTEXT = ROOT / 'data/context/1893.json'
@@ -44,6 +44,11 @@ EAST, NORTH, SOUTH, WEST = 5990, -10400, -12650, 2470
 MIDWAY = (-11203, -11010)        # 60th to 59th Street
 REACH = 805                      # metres of Washington Park carried north of the terrain box
 TRADE = ('63rd Street', 'Cottage Grove Avenue', 'Stony Island Avenue', 'Midway')
+
+
+# Official Views plate 91 looks north-east from a roof on 60th Street over the back of the
+# Ice Railway to the Ferris Wheel. Nothing but low shrubs stands in front of it (T-4953).
+PLATE_91 = Polygon([(3033, -11226), (3080, -11160), (3250, -11158)])
 
 
 def rectangle(e, n, w, d, bearing):
@@ -291,6 +296,9 @@ def compile_woods(doc):
         if e < 3636 - (SOUTH-n)*.2:
             plant(e, n, r, *kind(r, True), clear=6)
     total = len(rows)//4
+    keep = [k for k in range(0, len(rows), 4) if not PLATE_91.contains(Point(rows[k]/100, rows[k+1]/100))]
+    midway -= (total - len(keep))
+    rows, total = [v for k in keep for v in rows[k:k+4]], len(keep)
     return rows, dict(street_files=files, groves=groves, washington_park_in_box=park, midway_back_lots=midway,
                       beyond_the_box=total-files-groves-park-midway, outer_trees=total,
                       outer_young=sum(1 for s in rows[3::4] if s < 0))

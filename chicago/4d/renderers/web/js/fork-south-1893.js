@@ -35,7 +35,7 @@ function crown(kit, f, { y, top, out = .55, step = 3.2, urns = true, light }) {
     const x = i * f.len / n, next = (i + 1) * f.len / n;
     f.box(x - .22, x + .22, -.37, .07, y, top, WHITE);
     f.box(x - .28, x + .28, -.43, .13, top - .1, top + .02, WHITE);
-    if (urns) kit.turned(f.P(x, -.15), [[top, .16], [top + .12, .1], [top + .34, .3], [top + .5, .32], [top + .58, .2], [top + .72, .26], [top + .84, .07], [top + 1, .1], [top + 1.1, 0]], light ? 5 : 10, WHITE);
+    if (urns) kit.turned(f.P(x, -.15), light ? [[top, .12], [top + .45, .3], [top + 1.1, 0]] : [[top, .16], [top + .12, .1], [top + .34, .3], [top + .5, .32], [top + .58, .2], [top + .72, .26], [top + .84, .07], [top + 1, .1], [top + 1.1, 0]], light ? 4 : 10, WHITE);
     if (light) { for (let k = 1; k < 5; k++) { const c = x + .22 + (next - x - .44) * k / 5; f.panel(c - .07, c + .07, y + .28, rail - .1, WHITE, -.15); f.panel(c + .07, c - .07, y + .28, rail - .1, WHITE, -.16); } continue; }
     const m = Math.round((next - x - .44) / .31), h = rail - .1 - y - .28;
     for (let k = 0; k < m; k++) {
@@ -59,9 +59,12 @@ function column(kit, c, lo, hi, r, light, leafed = true) {
 }
 
 function fireStation(record, datum, bottom, api) {
-  const { light, slab } = api, kit = facadeKit(api, datum), low = bottom - datum;
+  // Drawn to the proportions of plate 105 at 12.9 m high, then stretched to the recorded height.
+  const k0 = record.parts[0].height_m / 12.9, up = (y) => datum + (y - datum) * k0;
+  const { light } = api, slab = (pts, y, t) => api.slab(pts, up(y), t), low = bottom - datum;
+  const kit = facadeKit({ ...api, strip: (a, b, lo, hi, ...rest) => api.strip(a, b, up(lo), up(hi), ...rest), vertex: (p, y, ...rest) => api.vertex(p, up(y), ...rest) }, datum);
   const sides = kit.frames(record.parts[0].pts);      // south, east, north, west
-  const mid = 5, eaves = 10.9, top = record.parts[0].height_m - 1.1;
+  const mid = 5, eaves = 10.7, top = 11.8;
   slab(record.parts[0].pts, kit.Y(eaves - .02), TAR);
   sides.forEach((f, i) => {
     const north = i === 2, south = i === 0, L = f.len;
