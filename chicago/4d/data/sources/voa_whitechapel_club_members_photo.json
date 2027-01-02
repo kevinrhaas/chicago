@@ -24,6 +24,6 @@
     "any outside view"
   ],
   "tier": 1,
-  "asset_use": "geometry",
+  "asset_use": "cross_check",
   "verified": true
 }
