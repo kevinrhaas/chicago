@@ -389,7 +389,8 @@ export function illuminationLamps(doc, ground, standing = null) {
 /**
  * The searchlights: where each stands (e, n, up from the ground) and what it does. `home` is the
  * bearing its sweep centres on, `tint` true for the small lights that play colours with the fountains.
- * Heights: Barrett p. 63, 230 ft (70.1 m) for the great light; the rest stand on the roofs drawn.
+ * Heights: Barrett p. 63 gives 230 ft (70.1 m) for the great light; it stands on the lantern's corner
+ * as the photographs measure it, 67.2 m up. The rest stand on the roofs drawn.
  */
 export function searchlightSites(doc, ground) {
   const buildings = new Map();
@@ -408,7 +409,7 @@ export function searchlightSites(doc, ground) {
     const nw = pts.reduce((best, p) => (p[1] - p[0] > best[1] - best[0] ? p : best), pts[0]);
     const inward = (p, k) => [p[0] + (ce - p[0]) * k, p[1] + (cn - p[1]) * k];
     const [e0, n0] = inward(nw, 0.04);
-    out.push({ id: 'manufactures-great', e: e0, n: n0, y: man.base + 70.1, length: 2400, width: 1.6, power: 1, home: 250, sweep: 70, speed: 0.045 });
+    out.push({ id: 'manufactures-great', e: e0, n: n0, y: man.base + 67.2, length: 2400, width: 1.6, power: 1, home: 250, sweep: 70, speed: 0.045 });
     // The three other Schuckert lights on the middle roof: at its other corners.
     let k = 0;
     for (const p of pts) {

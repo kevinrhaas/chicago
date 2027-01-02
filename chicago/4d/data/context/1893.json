@@ -1959,7 +1959,7 @@
         {
           "id": "manufactures_liberal_arts",
           "label": "Manufactures and Liberal Arts Building",
-          "note": "Four triumphal entrances opened into this immense exhibition hall. Engineering News reported 236 feet 6 inches from the floor to the roof ridge. The engineering section and photographs guide the arch profile and the doorways under the arcade. The fair guide gives a higher figure.",
+          "note": "Four triumphal entrances opened into this immense exhibition hall. Engineering News printed 236 feet 6 inches from the floor to the roof ridge, and the fair guide gives a higher figure. Six photographs measured together put the ridge nearer 222 feet, and the roof here follows them. The photographs also set the sizes of the gates, corner pavilions and arcade.",
           "parts": [
             {
               "pts": [
@@ -2004,11 +2004,11 @@
                   -11356.875
                 ]
               ],
-              "height_m": 72.085,
+              "height_m": 67.84,
               "base_m": 19.717,
               "style": "glass",
               "wall": "#d9ceb4",
-              "roof": "#9caaa6"
+              "roof": "#8a9894"
             },
             {
               "pts": [

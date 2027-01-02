@@ -17,7 +17,7 @@ import { stateHousesThree } from './state-houses-three-1893.js';
 import { stateHousesFour } from './state-houses-four-1893.js';
 import { stateHousesFive } from './state-houses-five-1893.js';
 import { stateHousesSix } from './state-houses-six-1893.js';
-import { drawManufactures } from './manufactures-1893.js';
+import { drawManufactures, manufacturesPedestals } from './manufactures-1893.js';
 import { drawElectricity } from './electricity-1893.js';
 import { drawAgriculture } from './agriculture-1893.js';
 import { drawMachinery } from './machinery-1893.js';
@@ -66,6 +66,8 @@ import { drawTransportAnnex } from './transport-annex-1893.js';
 
 export { tagFairCloth } from './fair-wind-1893.js';
 
+// Parts of a hall that stand out from its surveyed outline at the ground.
+export const outworks = new Map([['manufactures_liberal_arts', manufacturesPedestals]]);
 export const halls = new Map([
   ['manufactures_liberal_arts', drawManufactures],
   ['electricity_building', drawElectricity],

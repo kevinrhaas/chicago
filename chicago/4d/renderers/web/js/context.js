@@ -646,7 +646,10 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     const { basinQuay1893 } = await import('./basin-quay-1893.js');
     basinQuay = basinQuay1893(out.doc.fair_furnishings, ground, out.doc.fair_basin, confidence, detail);
     // what the day's crowd keeps clear of (fair-throng-1893.js)
-    out.doc.standing_furnishings = [...basinQuay.rows, ...basinQuay.solids];
+    const blocks = footprints.filter((f) => f.id.startsWith('manufactures_liberal_arts:pedestal:')).map(({ pts: [a, b, c] }) =>
+      ['solid', (a[0] + c[0]) / 2, (a[1] + c[1]) / 2, 5, Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI, null,
+        Math.hypot(b[0] - a[0], b[1] - a[1]), Math.hypot(c[0] - b[0], c[1] - b[1])]);
+    out.doc.standing_furnishings = [...basinQuay.rows, ...basinQuay.solids, ...blocks];
   }
   if (historic && out.doc.fair_districts?.length) {
     const { createFairIllumination1893 } = await import('./fair-lighting-1893.js');

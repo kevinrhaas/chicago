@@ -172,10 +172,11 @@ function machinery(mesh, site) {
 }
 
 function manufactures(mesh, site) {
-  // Engineering News, 1 September 1892, p. 194. Verify the slope on both
-  // sides so a flat roof with the right peak would still fail this check.
+  // Official Views 1, 2, 3, 5 and 21 and Campbell, fitted together, put the ridge
+  // at 67.84 m and the lantern's eave at 62.34 m (MANUFACTURES-VIEWS.md). Verify the
+  // slope on both sides so a flat roof with the right peak would still fail this check.
   const nave = site.parts[1];
-  const ridge = 236.5 * .3048;
+  const ridge = 67.84;
   near(nave.height_m, ridge, .001, 'Manufactures survey height');
   const [a,b,,d] = nave.pts;
   const {point} = elevation(mesh,a,b);
@@ -184,17 +185,18 @@ function manufactures(mesh, site) {
     const origin = point(0,80,halfWidth+offset);
     const [hit] = new THREE.Raycaster(origin,new THREE.Vector3(0,-1,0)).intersectObject(mesh);
     assert.ok(hit, 'Manufactures clerestory');
-    near(hit.point.y-grade, ridge-Math.abs(offset)*21/76, .15, 'Manufactures roof section');
+    near(hit.point.y-grade, ridge-Math.abs(offset)*5.5/22.3, .2, 'Manufactures roof section');
   }
-  // The longer west and east fronts and the shorter end fronts have
-  // different gate widths. Both outer shafts must fall inside each gate.
+  // The plates show the same gate on all the fronts they reach: four shafts at 7.9 and
+  // 17.08 m from the middle, standing forward of the wall on pedestals.
   for (const [part,i] of [[8,0],[7,1],[9,2],[6,3]]) {
     const pts = site.parts[part].pts;
     const { width, depth } = elevation(mesh, pts[i], pts[(i+1)%4]);
     for (const s of [-1,1]) {
-      const x = s*(width/2-1.95);
-      near(depth(x,10,35), .45, .2, 'Manufactures outer shaft ' + part);
-      near(depth(x+s*.85,37.6,35), .3, .28, 'Manufactures raised eagle wing ' + part);
+      for (const x of [s*17.08,s*7.9]) near(depth(x,10), -3.46, .1, 'Manufactures shaft ' + part);
+      near(depth(s*17.08,3), -3.93, .05, 'Manufactures pedestal ' + part);
+      near(depth(s*17.08,34.4), -2.9, .25, 'Manufactures eagle ' + part);
+      assert.ok(depth(s*12.85,9,35) > 8, 'Manufactures side arch ' + part);
     }
     assert.ok(depth(0,9,35) - depth(8.4,9,35) > 7, 'Manufactures vaulted entrance ' + part);
     // Plate 3. Look past the upper rail into a recessed round light,
@@ -208,11 +210,11 @@ function manufactures(mesh, site) {
   // First run south from the west gate. Read a bay near the middle,
   // away from corner returns, to catch a flattened Light arcade.
   const arcade=elevation(mesh,site.parts[8].pts[1],site.parts[4].pts[1]);
-  const middle=-10; // the corner pavilion takes the last 20 m of the run
+  const middle=-11; // a bay's middle; the corner pavilion takes the last 20 m of the run
   const pane=arcade.depth(middle+1.2,2);
   near(pane,5.78,.05,'Manufactures ground glazing');
   near(pane-arcade.depth(middle,2),.136,.025,'Manufactures ground pier');
-  near(pane-arcade.depth(middle,5.36),3.58,.05,'Manufactures arcade reveal');
+  near(pane-arcade.depth(middle+1,5),3.45,.08,'Manufactures arcade reveal');
 }
 
 function mines(mesh, site) {
@@ -256,7 +258,7 @@ for (const [id, summit, inspect] of [
   ['agriculture_hall', 46.13, agriculture],
   ['machinery_hall', 60, machinery],
   ['mines_mining', 43.43, mines],
-  ['manufactures_liberal_arts', 236.5 * .3048, manufactures],
+  ['manufactures_liberal_arts', 67.84, manufactures],
 ]) {
   const site = [city.fair_landmark, ...sites].find(s => s.id === id);
   assert.ok(site, id);

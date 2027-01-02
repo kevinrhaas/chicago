@@ -810,7 +810,7 @@ export async function createFairDistricts(districts, ground, confidence, detail,
       for (let i=1;i<path.length;i++) walls.push({a:path[i-1],b:path[i]});
     }
   }
-  const { halls, tagFairCloth } = districts[0].year === '1893'
+  const { halls, outworks, tagFairCloth } = districts[0].year === '1893'
     ? await import('./exhibition-halls-1893.js') : {};
   const register = halls && (await import('./fair-stairs-1893.js')).exteriorStairs;
   const portrait=modern && districts.some(d=>d.buildings.some(b=>b.id==='carters_mystery_show'));
@@ -841,6 +841,8 @@ export async function createFairDistricts(districts, ground, confidence, detail,
           byPart.set(part,fp);
         }
       }
+      for (const [k,plan] of (outworks?.get(record.id)?.(record) ?? []).entries())
+        footprints.push({id: record.id + ':pedestal:' + k, pts:plan, top:datum + 6});
       const stair = register && ((xy,flight,part=0) =>
         register(decks,byPart.get(record.parts[part]),datum,xy,flight));
       if (record.custom) {
