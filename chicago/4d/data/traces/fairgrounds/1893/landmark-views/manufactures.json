@@ -69,7 +69,8 @@
    "residual_px": {
     "median": 3.1,
     "max": 39.1
-   }
+   },
+   "compare_time": "15:30"
   },
   {
    "id": "official-views-2",
@@ -152,7 +153,8 @@
    "residual_px": {
     "median": 1.4,
     "max": 7.2
-   }
+   },
+   "compare_time": "15:30"
   },
   {
    "id": "official-views-3",
@@ -228,7 +230,8 @@
    "residual_px": {
     "median": 1.8,
     "max": 12.2
-   }
+   },
+   "compare_time": "15:30"
   },
   {
    "id": "official-views-21",
@@ -300,7 +303,8 @@
    "residual_px": {
     "median": 1.6,
     "max": 9.5
-   }
+   },
+   "compare_time": "10:00"
   },
   {
    "id": "official-views-1",
@@ -370,7 +374,8 @@
    "residual_px": {
     "median": 1.5,
     "max": 14.5
-   }
+   },
+   "compare_time": "15:30"
   },
   {
    "id": "campbell-316",
@@ -445,7 +450,8 @@
    "residual_px": {
     "median": 3.1,
     "max": 13.7
-   }
+   },
+   "compare_time": "10:00"
   }
  ],
  "measured_m": {
@@ -487,6 +493,18 @@
   }
  },
  "differences": [
+  {
+   "what": "Canal banks: stone walls, landings, steps, balustrades, lawns, lamps, kiosk, bears, panthers and stags, from plates 1, 2, 3, 5 and 21.",
+   "status": "fixed"
+  },
+  {
+   "what": "Roofs darker; paintings in the corner porches after plate 5.",
+   "status": "fixed"
+  },
+  {
+   "what": "Plate 5 puts the canal bridge 15 to 20 m nearer the hall than the survey.",
+   "status": "open"
+  },
   {
    "what": "Gates: four fluted Corinthian columns on tall pedestals stand 2.4 m before the wall and carry a broken entablature, eagles on globes, an attic and flagstaffs. The model had flat shafts close to the wall.",
    "status": "fixed"

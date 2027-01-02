@@ -486,3 +486,25 @@ def island_thickets(context, water, planted):
     for j in range(int(ring.length/.85)):
         place('rush', (j+rng.random())*.85, rng.uniform(.85, 1.7), rng.uniform(.8, 1.5))
     return rows
+
+
+# Plate 2 was taken from the east shore of the island, looking across to
+# Manufactures over an open gap in the growth at the water's edge.
+PLATE_2_STAND = (4561.1, -11401.3)
+
+
+def island_heights(context, water, rows):
+    """Set the heights two photographs show. Plate 1, from 9.7 m up on the west
+    shore, sees all the arches of Manufactures over the island: the crowns stop
+    near the height of the lens, so the tallest stand about ten metres."""
+    island, _, _ = garden_plan(context, water)
+    for row in rows:
+        kind, e, n, h = row[:4]
+        if kind not in ('deciduous', 'willow', 'shrub') or not island.contains(Point(e, n)):
+            continue
+        if kind == 'deciduous' and h > 6:
+            row[3] = round(4.6+(h-8.5)*.78, 2)
+        ahead = (e-PLATE_2_STAND[0])*.988+(n-PLATE_2_STAND[1])*.152
+        aside = (e-PLATE_2_STAND[0])*.152-(n-PLATE_2_STAND[1])*.988
+        if kind == 'willow' and 3 < ahead < 14 and -4 < aside < 7:
+            row[3] = min(h, .95 if aside < 4 else 1.6)

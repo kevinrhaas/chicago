@@ -10,7 +10,11 @@ import { islandCrossings, courtAnimal } from './island-crossings-1893.js';
 export const canalCrossings = [
   { id: 'north_canal_bridge', label: 'North canal bridge',
     a: [4709.727, -11687.761], b: [4774.756, -11645.029],
-    width: 12.2, rise: 2.5, banks: [15.204, 57.252], style: 'stone', lamps: true,
+    width: 12.2, rise: 2.5, banks: [15.204, 57.252], style: 'stone', lamps: 'deck',
+    // Plate 3: a seated cat on the near bank, standing bears by the hall, steps down to the quays on the south side.
+    figure: ['panther', 'bear'], quayStairs: [
+      {end: -1, sides: [-1], count: 9, width: 5.15, apron: 12.75},
+      {end: 1, sides: [-1], count: 9, width: 5.15, apron: 18.25}],
     note: 'The north promenade crossed the canal between Electricity and Manufactures. This crossing follows the opposing approaches on the Union News plan. The ramp and pale arcade borrow their form from the photographed court bridges.' },
   { id: 'electricity_basin_bridge', label: 'Bridge at the head of the Grand Basin',
     a: [4801.389, -11901.62], b: [4864.182, -11873.488],
@@ -241,7 +245,7 @@ function buildCrossing(spec, ground, material, full, out) {
   // rather than stopping at the flat datum and exposing an air gap.
   function approach(x,u) {
     const end = x === 0 ? u : x;
-    const course = stone ? ashlar : 0xbcb29e;
+    const course = stone ? ashlar : 0xdcd3c0;
     const cuts = [x, ...stations.map(([t])=>t).filter(t=>t>x && t<u),u];
     for (let i=1; i<cuts.length; i++) {
       const p=cuts[i-1], q=cuts[i];
@@ -386,12 +390,12 @@ function buildCrossing(spec, ground, material, full, out) {
     }
   }
   function datePanel(x,h,z,s) {
-    // Plate 5. The framed numerals face the water on BOTH elevations.
+    // Plates 3, 5 and 27. The pier on a viewer's left reads 1492, the one on the right 1892.
     // A visitor on the +z bank sees decreasing deck stations to the right.
     block(x-.48,x+.48,h-.29,h+.29,z-.05,z+.05,shadow);
     block(x-.45,x+.45,h-.265,h+.265,z-.074,z+.074,ivory);
     const face=(color,...points)=>quad(color,...points.map(([u,v,w])=>[x-s*u,v,w]));
-    lettering(face,'1892',0,h-.138,z+s*.081,.714,.276,0x796f61,'roman');
+    lettering(face,(x<mid)===(s<0) ? '1492' : '1892',0,h-.138,z+s*.081,.714,.276,0x796f61,'roman');
   }
   if (stone) {
     arch(left,pierA-.8);
@@ -523,13 +527,13 @@ function buildCrossing(spec, ground, material, full, out) {
         block(x-1.44,x+1.44,h-.98,h-.87,t-.94,t+.94,trim);
         block(x-1.48,x+1.48,h-.16,h,t-.98,t+.98,ivory);
         block(x-1.31,x+1.31,h,h+.135,t-.66,t+.66,trim);
-        courtAnimal({full,quad,x,h:h+.135,z:t,facing:i===1 ? 1 : -1,kind:spec.figure});
+        courtAnimal({full,quad,x,h:h+.135,z:t,facing:i===1 ? 1 : -1,kind:Array.isArray(spec.figure) ? spec.figure[+(i>1)] : spec.figure});
         out.footprints.push({id:id+':plinth:'+s+':'+i,
           pts:rect(x-1.48,x+1.48,t-.98,t+.98),top:h+2});
       } else {
         pedestal(x,z,y(x),len,cluster || bank ? .79 : .61);
       }
-      if (spec.lamps && (cluster || i===3 || (end && !(i===6 && east?.turnout)))) {
+      if (spec.lamps === true && (cluster || i===3 || (end && !(i===6 && east?.turnout)))) {
         lantern(x,y(x)+1.21,z,cluster);
       }
       if (i===6) continue;
@@ -549,6 +553,12 @@ function buildCrossing(spec, ground, material, full, out) {
         }
       }
     }
+  }
+  // Plate 3. Tall single lamps stand on the roadway just inside the beasts' pedestals.
+  if (stone && spec.lamps==='deck') for (const s of [-1,1]) for (const x of [left+2.4,right-2.4]) {
+    const z=s*(w-1.15);
+    lantern(x,y(x),z,false);
+    out.footprints.push({id:id+':lamp:'+s+':'+x.toFixed(0),pts:rect(x-.25,x+.25,z-.25,z+.25),top:y(x)+3});
   }
   // Dark pipes through pale, tapered posts. A round section carries
   // the highlight around the handrail as the visitor turns.

@@ -20,13 +20,13 @@ Official Views 1, 2, 3, 5 and 21 and the view in [*Campbell's Illustrated Histor
 
 The published 40 by 80 ft arch and the printed arch spacing of the hall stay. The printed 236 ft 6 in ridge does not fit the photographs. The plan outline is 505 by 239 m, against the printed 1,687 by 787 ft (514 by 240 m).
 
-The open porches behind the corner arches, their paired inner arches, splayed piers, half-rounds and shallow dome follow plates 2 and 5. The pictures painted in the half-rounds are not modelled. The fourth front and the unseen corners repeat the photographed ones. The modelling of figures, trophies, eagles, scrolls and capitals within their outlines is reconstructed, as are the banner colours and which nation's flag flew on which staff.
+The open porches behind the corner arches, their paired inner arches, splayed piers, half-rounds and shallow dome follow plates 2 and 5. The half-rounds carry two painted groups in the spirit of the horseman legible in plate 5. Their colours and the second picture are invented. The fourth front and the unseen corners repeat the photographed ones. The modelling of figures, trophies, eagles, scrolls and capitals within their outlines is reconstructed, as are the banner colours and which nation's flag flew on which staff.
 
 ## Inside the west arch
 
 In [Official Views, plate 3](https://www.gutenberg.org/files/22847/22847-h/images/003.jpg), look between the two inner shafts. A 639 × 919 crop starting at (2614, 931) in the 4675 × 3610 scan shows the top of a smaller arch, a loop of ornament hanging beside its keystone, a broad band of plaster above it and a transom below the gallery rail. [Shepp, p. 41](https://archive.org/download/sheppsworldsfair00shep_0/page/41.jpg) reproduces this same exposure. [Plate 5](https://www.gutenberg.org/files/22847/22847-h/images/005.jpg) shows the depth of the smaller arches on the southwest pavilion. [Plate 2](https://www.gutenberg.org/files/22847/22847-h/images/002.jpg) shows the projecting piers on the northern return.
 
-The [40 by 80 ft outer opening](ELEVATIONS.md#manufactures-and-liberal-arts) stays fixed. In the model, the inner arches of the main portals spring at 11.47 m instead of 15.45 m. A 0.42 m reveal separates the piers from the glass. Visitors can still see the exhibits between the door uprights. The three main bays, two corner bays, heights, profiles, colors and repetition on concealed faces are estimates. Full adds relief to the piers and hanging ornament at the main entrances. The painted lunettes are not modelled.
+The [40 by 80 ft outer opening](ELEVATIONS.md#manufactures-and-liberal-arts) stays fixed. In the model, the inner arches of the main portals spring at 11.47 m instead of 15.45 m. A 0.42 m reveal separates the piers from the glass. Visitors can still see the exhibits between the door uprights. The three main bays, two corner bays, heights, profiles, colors and repetition on concealed faces are estimates. Full adds relief to the piers and hanging ornament at the main entrances.
 
 ## Lower arcade
 

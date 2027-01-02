@@ -933,6 +933,39 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab,ro
         inside(paint,at(0,sp,.25),at(...v(i+1,.9),.25),at(...v(i,.9),.25));
         inside(stone,at(...v(i,.9),.25),at(...v(i+1,.9),.25),at(...v(i+1,1)),at(...v(i,1)));
       }
+      if(light) continue;
+      // Plate 5 shows one of the paintings: a horseman with a round shield, a dog, and people with
+      // more horses behind. The other, half seen, has a tall robed figure. Painted flat, each
+      // stroke a hair before the one it covers.
+      let coat=.245;
+      const stroke=(tone,...pts)=>{
+        coat-=.0025; const k=coat, P=([x,y])=>at(x*R,sp+.12+y*R,k);
+        const edge=pts.map(([x,y,r],i)=>{ const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)],m=Math.hypot(b[0]-a[0],b[1]-a[1])||1;
+          return [x,y,r,-(b[1]-a[1])/m,(b[0]-a[0])/m]; });
+        for(let i=1;i<edge.length;i++) { const [x,y,r,u,v]=edge[i-1],[X,Y,Q,U,V]=edge[i]; inside(tone,P([x-u*r,y-v*r]),P([X-U*Q,Y-V*Q]),P([X+U*Q,Y+V*Q]),P([x+u*r,y+v*r])); }
+        for(const [x,y,r,u,v,way] of [[...edge[0],-1],[...edge.at(-1),1]]) for(let i=0;i<5;i++) { // rounded ends
+          const c=j=>{const t=PI*j/5;return [x+r*(u*cos(t)+way*v*sin(t)),y+r*(v*cos(t)-way*u*sin(t))];};
+          inside(tone,...(way<0?[P([x,y]),P(c(i)),P(c(i+1))]:[P([x,y]),P(c(i+1)),P(c(i))])); }
+      };
+      const person=(x,y,t,robe,skin='#c3a27c')=>{ stroke(robe,[x,y,t*.2],[x+.01,y+t*.35,t*.15],[x,y+t*.6,t*.11],[x-.005,y+t*.78,t*.13]); stroke(skin,[x,y+t*.95,t*.07],[x+.003,y+t*.97,t*.065]);
+        stroke(robe,[x+t*.1,y+t*.76,t*.05],[x+t*.24,y+t*.58,t*.045]); stroke(skin,[x+t*.24,y+t*.58,t*.035],[x+t*.17,y+t*.44,t*.03]); };
+      const ground='#4d4332', dusk='#85755a', pale='#cfc0a0';
+      stroke(ground,[-.82,.03,.035],[-.3,.05,.06],[.3,.05,.06],[.82,.03,.035]);
+      for(const [x,y,r] of [[-.62,.4,.1],[-.45,.5,.12],[.5,.48,.13],[.66,.36,.09],[-.7,.22,.08]]) stroke('#5f563f',[x,y,r],[x+.05,y+.03,r*.9]);
+      if(wl===-h) {
+        for(const [x,t,c] of [[-.66,.34,'#7d5a45'],[-.5,.4,'#a58a66'],[.56,.42,'#8a5c44'],[.7,.33,'#a99470'],[.33,.47,'#6e6a52']]) person(x,.07,t,c);
+        const horse=(x,y,z,c)=>{ const q=(...g)=>stroke(c,...g.map(([a,b,r])=>[x+a*z,y+b*z,r*z]));
+          q([.3,.5,.13],[.1,.47,.11],[-.13,.5,.13]); q([-.16,.56,.12],[-.27,.74,.08],[-.33,.88,.055]); q([-.32,.88,.06],[-.42,.78,.04],[-.45,.74,.032]);
+          for(const g of [[[-.16,.42,.06],[-.2,.24,.035],[-.17,.04,.022]],[[-.1,.42,.06],[-.3,.34,.035],[-.3,.18,.022]],[[.32,.44,.08],[.36,.24,.036],[.33,.04,.022]],[[.26,.44,.07],[.24,.24,.034],[.27,.04,.022]]]) q(...g);
+          q([.42,.52,.035],[.5,.38,.045],[.47,.18,.02]); };
+        horse(.3,.08,.72,'#8d8068'); horse(-.1,.07,.98,pale);
+        stroke('#7d4a3a',[-.08,.5,.06],[-.1,.66,.07],[-.1,.74,.06]); stroke('#c3a27c',[-.11,.83,.035],[-.11,.845,.034]); stroke('#7d4a3a',[-.04,.52,.05],[-.02,.36,.035],[-.05,.24,.025]);
+        stroke('#6b4a2c',[-.25,.5,.085],[-.249,.5,.085]); stroke('#c8a25c',[-.25,.5,.055],[-.249,.5,.055]);
+        stroke(pale,[-.3,.14,.04],[-.16,.15,.045]); stroke(pale,[-.31,.16,.035],[-.37,.2,.025]); for(const x of [-.31,-.27,-.18,-.14]) stroke(pale,[x,.13,.014],[x-.01,.04,.01]);
+      } else {
+        person(-.05,.08,.72,pale); person(-.42,.07,.46,'#8a5c44'); person(.36,.07,.5,'#6e6a52'); person(.6,.07,.36,'#a58a66'); person(-.65,.07,.34,'#7f7357');
+        stroke(dusk,[-.3,.07,.05],[-.24,.2,.06],[-.18,.25,.05]);
+      }
     }
     // The backs of the two fronts, seen through the other arch.
     for(const at of [(w,y)=>pt(near,c-w,y),(w,y)=>pt(c+w,near,y)]) for(const e of sides) {

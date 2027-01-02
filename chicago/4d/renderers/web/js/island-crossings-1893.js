@@ -55,10 +55,10 @@ export const islandCrossings = [
 // camera while the other looks along the walk. Both stand on raised plinths.
 function stags({ full, quad, block, rect, out, id, w, base }) {
   for (const side of [-1, 1]) {
-    const z = side*(w+1.02), h = base+2.15;
-    block(-.01, 3.61, base-2, h-.21, z-1, z+1, 0xd9cfbc);
-    block(-.05, 3.65, h-.21, h-.13, z-1.04, z+1.04, 0xb8aa93);
-    block(-.09, 3.69, h-.13, h, z-1.08, z+1.08, 0xeee5d3);
+    const z = side*(w+1.02), h = base+3;
+    block(-.01, 3.61, base-2, h-.21, z-1, z+1, 0xeee6d6);
+    block(-.05, 3.65, h-.21, h-.13, z-1.04, z+1.04, 0xd8ceba);
+    block(-.09, 3.69, h-.13, h, z-1.08, z+1.08, 0xf6f0e2);
     block(.41, 3.19, h, h+.12, z-.58, z+.58, 0xd1c6b4);
     courtAnimal({ full, quad, x: 1.738, h: h+.12, z, facing: -1, kind: 'stag', turn: side > 0 ? 1.06 : .065 });
     out.footprints.push({ id: id+':stag:'+side, pts: rect(-.09,3.69,z-1.08,z+1.08), top: h+3.9 });
@@ -69,11 +69,12 @@ function stags({ full, quad, block, rect, out, id, w, base }) {
 // use the bridge batch. Sweep oval sections through a hand-drawn profile,
 // then turn the head independently (visible in the near animal on plate 44).
 export function courtAnimal({ full, quad, x, h, z, facing, kind, turn = 0 }) {
-  const stag = kind === 'stag', bear = kind === 'bear';
+  const stag = kind === 'stag', bear = kind === 'bear', cat = kind === 'panther';
   const paint = bear ? 0xd2caba : 0xede5d5;
   const pale = bear ? 0xdfd7c9 : 0xf5efdf;
   const grey = bear ? 0xb3ab9e : 0xcfc6b5;
   const c = Math.cos(turn), s = Math.sin(turn);
+  const body0 = (u,v,w) => world(u*1.3,v*1.08,w*1.3);
   const world = (u,v,w) => [x+facing*u,h+v,z+w];
   const head = (u,v,w) => world(.86+(u-.86)*c-w*s,v,(u-.86)*s+w*c);
   // A station [u,v,w,r,t] has radius r in the sweep plane and radius t
@@ -94,6 +95,21 @@ export function courtAnimal({ full, quad, x, h, z, facing, kind, turn = 0 }) {
     }
   }
   const slim=full ? 5 : 3;
+  if (cat) {
+    // Plate 3. A great cat sits back on her haunches with the forelegs straight and the tail round the rock.
+    sweep([[-.1,0,0,1,.52],[-.12,.16,0,1.04,.55],[-.2,.3,0,.72,.42],[-.2,.34,0,.02]],'y',grey);
+    sweep([[-.66,.44,0,.03],[-.62,.52,0,.3,.34],[-.5,.72,0,.37,.37],[-.3,1,0,.33,.31],[-.1,1.3,0,.3,.28],[.08,1.56,0,.28,.27],[.2,1.74,0,.2,.2],[.26,1.86,0,.03]],'y',paint,body0);
+    sweep([[.1,1.6,0,.19],[.22,1.86,0,.165],[.3,2.02,0,.14]],'y',paint,body0);
+    sweep([[.06,2.14,0,.03],[.14,2.16,0,.17,.16],[.3,2.15,0,.2,.19],[.44,2.08,0,.15,.15],[.56,2.03,0,.105,.115],[.63,2.01,0,.075,.085],[.66,2.01,0,.01]],'x',paint,body0);
+    for (const k of [-1,1]) {
+      sweep([[-.42,.36,k*.3,.24,.1],[-.38,.56,k*.33,.33,.15],[-.36,.82,k*.3,.25,.13],[-.38,1,k*.2,.04]],'y',paint,body0);
+      sweep([[-.28,.38,k*.34,.1],[0,.37,k*.34,.1,.1],[.12,.37,k*.34,.09,.1],[.17,.37,k*.34,.02]],'x',paint,body0,slim);
+      sweep([[.42,.36,k*.17,.1,.09],[.38,.44,k*.17,.085],[.33,.5,k*.17,.07],[.3,.9,k*.17,.085],[.2,1.3,k*.17,.13,.1],[.1,1.52,k*.14,.1]],'y',paint,body0,slim);
+      sweep([[.14,2.29,k*.11,.06,.035],[.13,2.37,k*.13,.045,.025],[.13,2.42,k*.14,.006]],'y',pale,body0,slim);
+    }
+    sweep([[-.66,.5,0,.06],[-.86,.42,.12,.06],[-.9,.38,.36,.055],[-.7,.37,.55,.05],[-.4,.37,.6,.045],[-.2,.38,.57,.012]],'x',grey,body0,slim);
+    return;
+  }
   if (bear) {
     // Seated haunches above an uneven rock, head down between the forepaws.
     sweep([[0,0,0,.8,.41],[-.03,.15,0,.87,.45],[-.07,.31,0,.68,.34],

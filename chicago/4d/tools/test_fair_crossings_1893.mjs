@@ -71,7 +71,8 @@ for (const detail of ['full','light']) {
     }
     if (style==='stone') {
       // Plate 5 shows a high central globe, a pair of lower lights and
-      // the date. Check the built geometry at the western lamp pier.
+      // the date. Plate 3 shows single tall lamps on the roadway of the
+      // north canal bridge instead, just inside the animals' pedestals. Check the built geometry at the western lamp pier.
       const pier=left+.26*(right-left), rail=width/2-.22;
       const {position}=piece.geometry.attributes;
       const height=deckHeightAt(deck,...en(pier));
@@ -95,7 +96,14 @@ for (const detail of ['full','light']) {
             if(u>.22) last++;
           }
         }
-        assert.ok(peaks[1]>5 && peaks[0]>2 && peaks[2]>2 &&
+        if(spec.lamps==='deck') for(const u of [left+2.4,right-2.4]) {
+          let top=-Infinity;
+          for(let i=0;i<position.count;i++) {
+            const e=position.getX(i)-a[0], n=-position.getZ(i)-a[1];
+            if(Math.hypot(e*de+n*dn-u,(n*de-e*dn)*side-(width/2-1.15))<.3) top=Math.max(top,position.getY(i)-deckHeightAt(deck,...en(u)));
+          }
+          assert.ok(top>3 && top<6,id+' single lamp '+side+' '+top);
+        } else assert.ok(peaks[1]>5 && peaks[0]>2 && peaks[2]>2 &&
           peaks[1]-Math.max(peaks[0],peaks[2])>1.5, id+' stepped lanterns '+side);
         if(detail==='full') assert.ok(first>0 && first<last,id+' outward date '+side);
       }
