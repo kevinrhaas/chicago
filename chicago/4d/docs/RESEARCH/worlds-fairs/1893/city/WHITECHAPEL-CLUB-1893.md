@@ -41,9 +41,11 @@ The model follows that order on the ground floor. The upstairs library is not bu
 
 Both show the rooms at Koster's. The model hangs them in the sitting room of 173, because the accounts say the furnishings and trophies moved with the club. The two pictures do not agree on where the table stood against the walls. The photograph is followed.
 
+The two drawings on the wall are painted from the tones of the photograph. A man's head hides the foot of the larger one, and the model repeats the smaller one's legs there. The writing on the bill cannot be read and is a likeness. The chimney breast's board, its two rows of clay pipes and the moulded arch follow the sketch.
+
 ## What is not drawn
 
-The club decorated its rooms with human skulls and skeletons, some made into lamps and cups, and with ropes from hangings. It also kept belongings of Native people collected by a member, the reporter Charles Seymour. One skull has been identified as a Hunkpapa Lakota woman's. None of this is modelled. The card says it was there, and the reference copies of both pictures cover the remains in grey.
+The club decorated its rooms with human skulls and skeletons, some made into lamps and cups, and with ropes from hangings. It also kept belongings of Native people collected by a member, the reporter Charles Seymour. One skull has been identified as a Hunkpapa Lakota woman's. None of this is modelled. The horned mask in the 1890 sketch is left out too, because nothing says what it was or where it came from. The card says the collection was there, and the reference copies of both pictures cover the remains in grey.
 
 ## What no picture settles
 

@@ -2,8 +2,8 @@
   "structure_id": "city_hall_county_building_1893",
   "view": "randolph_from_lasalle_1890s",
   "model": "renderers/web/js/city-1893/city-hall.js",
-  "model_sha256": "7bb7631cc00f4d335659d2db16b980eccdd221761be0953d809bfa627dcfd634",
-  "camera_sha256": "954ed9f024113c44b72fd52dba0888a1cfb97db94a24d59acf365d59a0b86532",
+  "model_sha256": "52f96c3e3c8f6e8aaf05012e2e9fbe17c04919f72f6fb6125a220699789010f4",
+  "camera_sha256": "3085f180edf67c808df15c67d4f97dcc254c06f9acbdac9436897502d0fac220",
   "photo_sha256": "d6169ed19efa45e25646dbf232998cd8801d130a87d0f5efa988c7252542f537",
   "side_by_side": "docs/RESEARCH/photo-match/city_hall_county_building_1893/randolph_from_lasalle_1890s-side-by-side.jpg",
   "verdict": "differs",
@@ -13,11 +13,35 @@
       "status": "not shown"
     },
     {
-      "what": "Carved stone (capitals, the scroll band over the columns, spandrels, attic friezes) is drawn in its masses; single leaves and scrolls do not match one by one",
-      "status": "within tolerance"
+      "what": "The middle piers of the LaSalle Street bays were flat strips. They are now square granite piers, pale on front and side, on panelled pedestals, with capitals that turn the corner",
+      "status": "fixed"
     },
     {
-      "what": "The low groups over the second cornice are a scroll, a crouching lion and leaves of the photographed size; the carving itself cannot be read and is a likeness only",
+      "what": "Stone surface: rock-faced basement blocks, tone that changes from block to block, dark friezes and belts, paler polished shafts",
+      "status": "fixed"
+    },
+    {
+      "what": "Carving: deep leafy capitals about 1.5 m high, scrolling vine friezes, tall consoles in the basement frieze, carved panels and leafy brackets under the window pediments",
+      "status": "fixed"
+    },
+    {
+      "what": "The strip between the paired corner piers is narrow and set back, and broken upstairs by a small cornice and panel at mid-height",
+      "status": "fixed"
+    },
+    {
+      "what": "The unfinished joint on the County side: coursed stone with ragged, broken cornice ends round a pale strip",
+      "status": "fixed"
+    },
+    {
+      "what": "The shafts ran together into pale slabs because the render was lit flat. The picture is lit low from the north-west, and the model is now lit the same way, which leaves dark gaps between the shafts. The camera was checked and kept: the front pair is as wide in the render as in the picture (50 px at 3.3 times size), and the 16 points miss by 1.7 px on average",
+      "status": "fixed"
+    },
+    {
+      "what": "The animal in the low groups over the second cornice is not modelled; the scroll it lay against, with its carved vine, is",
+      "status": "not shown"
+    },
+    {
+      "what": "Carved stone (capitals, scroll bands, panels, brackets) is cut as leaves and scrolls of the photographed size; single leaves do not match one by one",
       "status": "within tolerance"
     },
     {
