@@ -5,7 +5,7 @@ These three comparisons use the July 1, 1893 model. The original photographs est
 | Stop | East | North | Heading | Pitch | What to look for |
 | --- | ---: | ---: | ---: | ---: | --- |
 | Fisheries | 4640.88 | −10978.39 | 157.75° | 13° | The glazed doors under the three arches of the north entrance |
-| Ho-o-den | 4485.09 | −11216.42 | 0° | 8° | The six bays, low shrubs and planked veranda of the south pavilion |
+| Ho-o-den | 4484.20 | −11224.60 | 9° | 8° | The five bays, low shrubs and planked veranda of the south pavilion |
 | Café de la Marine | 4538.73 | −11040.39 | 337.8° | 10° | The stair on the lagoon side, gallery rail and suspended fittings |
 
 The stops are close approaches for inspection. Each original has its own angle and crop.

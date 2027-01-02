@@ -1,7 +1,7 @@
 {
  "place": "Japanese tea garden",
  "record": "japanese_tea_house",
- "method": "No camera is solved. Plates 49 and 50 were compared with drawings of the model from matching sides; counts and proportions are read from the plates.",
+ "method": "Plate 49's camera is placed on the Brazil and Swedish buildings behind the garden and the shore. Plate 50 was compared by eye.",
  "views": [
   {
    "id": "official-views-49",
@@ -11,7 +11,38 @@
    "source_url": "https://www.gutenberg.org/files/22847/22847-h/images/049.jpg",
    "credit": "C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian Exposition, 1893, plate 49",
    "photo_sha256": "66b71e66fc4ef014003fa7ba737fc2263d364baf6bb1e285668081d5c2bfea07",
-   "camera": "not solved"
+   "image_px": [
+    1300,
+    1020
+   ],
+   "principal_px": [
+    650,
+    509
+   ],
+   "focal_px": 1835,
+   "eye_en": [
+    4486,
+    -11004,
+    5.5
+   ],
+   "basis_right_up_forward": [
+    [
+     0.5,
+     -0.8660254,
+     0
+    ],
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     0.8660254,
+     0.5,
+     0
+    ]
+   ],
+   "image_px_note": "Measured on a reduced copy of the scan."
   },
   {
    "id": "official-views-50",
@@ -43,19 +74,27 @@
   },
   {
    "what": "Projecting hipped bay at the left end of the long hall",
-   "status": "open"
+   "status": "fixed"
   },
   {
    "what": "Metal crane, hooped bed edging, garden beds, paths and young trees",
    "status": "open"
   },
   {
-   "what": "Landing stage in the water, outside the registered rectangle",
-   "status": "open"
+   "what": "Landing stage and the water pavilion's posts stood on land; plate 49 shows both in the lagoon",
+   "status": "fixed"
   },
   {
    "what": "Back of every building; all colours",
    "status": "not shown"
+  },
+  {
+   "what": "House at the right too tall and narrow; the plate shows it low and spreading, with a shallow gable",
+   "status": "fixed"
+  },
+  {
+   "what": "Brazil's dome and cupolas dark; the plate shows them white, with a ringed collar and urn",
+   "status": "fixed"
   }
  ]
 }

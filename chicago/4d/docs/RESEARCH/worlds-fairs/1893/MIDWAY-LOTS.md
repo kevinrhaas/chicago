@@ -49,7 +49,7 @@ The view at E2760 is between the Blue Grotto and the south nursery. E3950 is in 
 | 13 | U cider press, R strip north of track | Cider stand | A. Thin servicing strip, no gap to model range. |
 | 35 | U St. Peter model, R narrow range | Model over the track approach | Keep front approach. A. Continue strip to railway. |
 | 12 | Both show Ice Railway | Working track, shed and fencing | A. Worn ground inside tract. C. Keep end beside palace open. The separate Sliding Railway on R is not evidence of operation. |
-| 19 | Moorish Palace on both | Three parts with rear notch | A. Yard at return. C. Keep viaduct and subway open. V98. |
+| 19 | Moorish Palace on both; the coloured plan adds the Dutch Restaurant to the east | Palace on the west part of the lot, restaurant on the east | A. Yard at return. C. Keep viaduct and subway open. V91, V98. |
 | 20 | Both show Turkish Village | Four ranges | A. Interior ground to lanes, V102. Leave the break before the panorama. |
 | 22 | Both show Bernese Alps | Drum in a rectangle | A. Narrow track at side and rear, leaving turf as on H. Shared line with baths. |
 | 23 | Natatorium, R also café | Large solid hall | Retain apron. Narrow seam to south 24. |

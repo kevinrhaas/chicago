@@ -1,7 +1,7 @@
 {
  "place": "Street in Cairo",
  "record": "midway_18",
- "method": "Plate 103 is fitted to the minaret. The view down the street cannot be solved: the street in it bends and the four registered lots do not. Its house fronts are read from it one by one.",
+ "method": "Plate 103 is fitted to the minaret, the roof steps and the tent, on the outlines of the coloured plan. The view down the street is placed by hand on the same plan: the mosque door, the arcade at the end and the dark timber house fall in place, and the near houses only roughly.",
  "views": [
   {
    "id": "official-views-103",
@@ -11,57 +11,38 @@
    "source_url": "https://www.gutenberg.org/files/22847/22847-h/images/103.jpg",
    "credit": "C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian Exposition, 1893, plate 103",
    "photo_sha256": "07dff6ed19d1f310f5ca0589f541e4c084b5d388f4eb25e2b087772ae0d389f0",
-   "image_px": [4623, 3659],
-   "principal_px": [2311.5, 2932.8],
-   "focal_px": 9873.6,
-   "eye_en": [3253.56, -11147.92, 5.0],
+   "image_px": [
+    4623,
+    3659
+   ],
+   "principal_px": [
+    2311.5,
+    2932.8
+   ],
+   "focal_px": 10586,
+   "eye_en": [
+    3359.1,
+    -11146.3,
+    3.42
+   ],
    "basis_right_up_forward": [
-    [1, 0, 0],
-    [0, 0, 1],
-    [0, 1, 0]
+    [
+     0.9573195,
+     0.2890318,
+     0
+    ],
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     -0.2890318,
+     0.9573195,
+     0
+    ]
    ],
-   "points": [
-    {
-     "what": "roof line behind the base",
-     "height_m": 11.17,
-     "px": [1715, 2100]
-    },
-    {
-     "what": "top of the square base",
-     "height_m": 12.62,
-     "px": [1715, 1947]
-    },
-    {
-     "what": "lower gallery rail",
-     "height_m": 18.3,
-     "px": [1715, 1353]
-    },
-    {
-     "what": "upper gallery rail",
-     "height_m": 22.24,
-     "px": [1715, 938]
-    },
-    {
-     "what": "lantern gallery rail",
-     "height_m": 25.4,
-     "px": [1715, 602]
-    },
-    {
-     "what": "collar of the crown",
-     "height_m": 26.5,
-     "px": [1715, 480]
-    },
-    {
-     "what": "point of the crown",
-     "height_m": 28.06,
-     "px": [1715, 316]
-    }
-   ],
-   "residual_px": {
-    "median": 9,
-    "max": 20
-   },
-   "note": "Scaled on the minaret alone, which stands inside its registered height. The camera is set level at 93.5 m, an estimate; the other buildings are not placed by it."
+   "note": "Clip everything nearer than 24 m when drawing this view."
   },
   {
    "id": "picturesque-chicago-street",
@@ -71,15 +52,31 @@
    "source_url": "https://chicagology.com/wp-content/themes/revolution-20/columbian2/picturesquechicagostreetofcairo.jpg",
    "credit": "Picturesque Chicago, print with colour added by hand, reproduced by Chicagology",
    "photo_sha256": "a12ce3e02d7d9d4ae00e52746a81aa47fe868dd97dac4b0811707b6bfbfea00a",
-   "image_px": [2576, 3225],
-   "camera": "not solved",
-   "note": "Used for shapes, counts and where light and dark fall. Its colours were added to the print and are not evidence."
+   "image_px": [
+    2576,
+    3225
+   ],
+   "camera": "placed by hand",
+   "note": "Used for shapes, counts and where light and dark fall. Its colours were added to the print and are not evidence.",
+   "camera_image_px": [
+    1100,
+    1377
+   ],
+   "focal_px": 1600,
+   "eye_en": [
+    3273,
+    -11041,
+    4.3
+   ],
+   "yaw_deg": 87.5,
+   "pitch_deg": 0,
+   "roll_deg": 0
   }
  ],
  "plan": {
   "source_url": "https://chicagology.com/wp-content/themes/revolution-20/columbian2/streetsofcairo1893map.jpg",
   "sha256": "a0350116d561e2d33b1a5dbd3fb640f09d51f916a8b2abbe569868e28eb47e55",
-  "finding": "The coloured plan shows one wedge-shaped concession: a long north row, a south block with the mosque near its east end, a street bending between them with gates at the south-west and south-east, and stables along the east side. The four registered lots keep a straight lane and set the mosque about 58 m farther west. The plot was not moved."
+  "finding": "The coloured plan shows one wedge-shaped concession: a long north row, a south block with the mosque near its east end, a street bending between them with gates at the south-west and south-east, and stables along the east side. Plate 103 agrees. The model now follows these outlines; the temple faces west."
  },
  "differences": [
   {
@@ -104,19 +101,31 @@
   },
   {
    "what": "Plan of the street, the place of the mosque and the two south gates",
-   "status": "open"
+   "status": "fixed"
   },
   {
    "what": "Striped tent with its CAIRO STREET banner before the south-east gate (plate 103)",
-   "status": "open"
+   "status": "fixed"
   },
   {
    "what": "Low building with a tiled porch and arches that closes the far end of the street",
-   "status": "open"
+   "status": "fixed"
   },
   {
    "what": "Which house stood where, shop goods, colours of plaster and timber",
    "status": "not shown"
+  },
+  {
+   "what": "Dark timber house at the right of the street view stood taller and nearer, and hid the minaret",
+   "status": "open"
+  },
+  {
+   "what": "Stars and bands on the minaret drum are cut deeper in the plate",
+   "status": "open"
+  },
+  {
+   "what": "Front of the Temple of Luxor against its own photograph: the picture could not be fetched",
+   "status": "open"
   }
  ]
 }

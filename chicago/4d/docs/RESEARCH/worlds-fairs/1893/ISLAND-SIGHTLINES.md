@@ -6,9 +6,9 @@ T-4496. Stand on the west garden walk and look across the lagoon. Ten metres far
 | --- | ---: | ---: | ---: | ---: | --- |
 | West walk | 4482 | −11407 | 279.5° | 6.9° | South gallery, entry, lantern |
 | West walk, farther north | 4480 | −11397 | 275.5° | 7° | Dome shoulders, arcades |
-| Hō-ō-den, east | 4499.04 | −11178.49 | 270° | 19° | Door and gable, turn to either side for the covered galleries |
-| South wing, east path | 4501.98 | −11208.35 | 286° | 15° | Corner, end gable, southern gallery |
-| South wing, lawn | 4485.09 | −11216.42 | 0° | 8° | Veranda between two low banks |
+| Hō-ō-den, east | 4496.70 | −11174.03 | 257° | 19° | Door and gable, turn to either side for the covered galleries |
+| South wing, east path | 4500.20 | −11209.00 | 314° | 15° | Corner, end gable, southern gallery |
+| South wing, lawn | 4484.20 | −11224.60 | 9° | 8° | Veranda between two low banks |
 | Southeast lawn | 4507.6 | −11213 | 316° | 3° | Wing, open foreground, seats and hanging barrier |
 
 ## What the photographs establish
