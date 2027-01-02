@@ -1,0 +1,40 @@
+{
+ "id": "van_buren_viaduct_1893",
+ "module": "van-buren-viaduct",
+ "scene": "1893_downtown",
+ "label": "Van Buren Street viaduct and pier",
+ "note": "Visitors to the Fair crossed this plank viaduct over the Illinois Central tracks to reach the trains and boats at the lake. Express trains ran from here to Jackson Park without a stop, every five or ten minutes, in fifteen minutes and for ten cents each way. Steamers also left from the lake front here, at twenty-five cents for the round trip.",
+ "confidence": "inferred",
+ "source_ids": [
+  "whs_80820_van_buren_transportation_center",
+  "official_directory_columbian_1893",
+  "higinbotham_1898_fair_report",
+  "johnson_1897_columbian_exposition_v1",
+  "flinn_1893_official_guide",
+  "rand_mcnally_1893_downtown_views"
+ ],
+ "corner": "on the line of Van Buren Street, east of Michigan Avenue; the origin is the far edge of the east walk of Michigan Avenue; u east toward the lake, v north",
+ "address": "Foot of Van Buren Street, at Michigan Avenue",
+ "e": 1140,
+ "n": -1086,
+ "deg": 0,
+ "grade_m": 4.32,
+ "scene_supplies": "Michigan Avenue and its walks, the park ground west of the tracks, the Illinois Central tracks (they pass under the span at about u 150 to 158) and the lake. The record lists no parts: the module's own PARTS, DECKS and RAILS say what stops a walker and what carries one.",
+ "stand": {
+  "u": -5,
+  "v": -13,
+  "look": [
+   60,
+   -2,
+   5
+  ],
+  "label": "the east walk of Michigan Avenue, facing the ramp"
+ },
+ "liberties": [
+  "Every size is a guess from one photograph: the ramp, the span, the stairs and their spacing. No source gives a dimension.",
+  "The place of the span is set by the tracks as the scene draws them.",
+  "The pier east of the tracks: its length, width, slope, piles, sheds and booths. The Exposition paid for a pier with sheds here; no picture shows it whole.",
+  "The long building with its row of posts stands on the pier by guess. The photograph shows its front beyond the stairs; its size, back and use are not known.",
+  "Colours, sign wording and which flags flew are chosen."
+ ]
+}

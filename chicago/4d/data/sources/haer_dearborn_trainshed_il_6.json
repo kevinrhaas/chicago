@@ -1,0 +1,25 @@
+{
+ "id": "haer_dearborn_trainshed_il_6",
+ "type": "photograph",
+ "citation": "Historic American Engineering Record. Chicago & Western Indiana Railroad, Dearborn Station Trainshed, 47 West Polk Street, Chicago, Cook County, Illinois. HAER IL-6, 14 photographs and 3 data pages.",
+ "author": "Historic American Engineering Record",
+ "date": "documentation compiled after 1968",
+ "describes_date": "1885-1976",
+ "repository": "Library of Congress, Prints and Photographs Division, item il0378",
+ "url": "https://www.loc.gov/item/il0378/",
+ "locator": "The data pages and the photographs of the shed.",
+ "tier": 4,
+ "rights_status": "no_known_restrictions",
+ "rights_note": "Work of the United States Government.",
+ "asset_use": "geometry",
+ "verified": true,
+ "access_notes": "Read 2027-01-02.",
+ "note": "The survey gives the shed as about 165 by 700 ft with ten tracks. The Rand McNally guide of 1893 says 600 ft and eight tracks. The shed was altered in 1920 and 1924 and pulled down in 1976.",
+ "what_it_supplies": [
+  "the trusses of timber and wrought iron, the 65 ft main span and the raised monitor with its louvres"
+ ],
+ "what_it_does_not_supply": [
+  "the shed's length and tracks in 1893",
+  "the head house"
+ ]
+}

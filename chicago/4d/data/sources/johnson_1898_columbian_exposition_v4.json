@@ -1,0 +1,27 @@
+{
+ "id": "johnson_1898_columbian_exposition_v4",
+ "type": "book",
+ "citation": "Rossiter Johnson, ed. A History of the World's Columbian Exposition Held in Chicago in 1893. Volume IV, Congresses. New York, D. Appleton and Company, 1898.",
+ "author": "Rossiter Johnson (editor)",
+ "date": "1898",
+ "describes_date": "1893; the frontispiece 1894-1898",
+ "repository": "Internet Archive, item 00076728bsb",
+ "url": "https://archive.org/details/00076728bsb",
+ "locator": "Printed pp. 4-5 (the building, its halls and its state in 1893); the frontispiece, a photograph of the building from the southwest.",
+ "tier": 1,
+ "rights_status": "public_domain",
+ "rights_note": "Published in the United States before 1931, so in the public domain.",
+ "asset_use": "geometry",
+ "verified": true,
+ "access_notes": "Read 2027-01-02.",
+ "note": "The text has the building 'not finished until about July 1' but in use by the Congresses before that. The frontispiece shows lions, carved pedestals and lawn posts put there after July 1893.",
+ "what_it_supplies": [
+  "the length of the front, 319 ft, and of the wings, 176 ft",
+  "the two temporary audience rooms, their names, places and seats",
+  "the south side and the front in a sharp photograph"
+ ],
+ "what_it_does_not_supply": [
+  "the outsides of the two temporary rooms",
+  "the entrance as it was before the lions"
+ ]
+}

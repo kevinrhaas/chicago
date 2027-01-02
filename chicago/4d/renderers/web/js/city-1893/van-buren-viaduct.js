@@ -8,8 +8,8 @@
  * ATTESTED that it stood and what it was for: the Illinois Central's special trains to the Fair
  * left from the foot of Van Buren Street (Official Directory, 1893), steamers sold return trips
  * there (Flinn's Official Guide, 1893), and the Exposition paid for both a "Van Buren Street
- * pier" and a "Van Buren Street viaduct" (Johnson, A History of the World's Columbian
- * Exposition, vol. 1).
+ * pier" and a "Van Buren Street viaduct" (Report of the President, 1898, p. 346; Johnson,
+ * A History of the World's Columbian Exposition, vol. I, names Shankland and Atwood for the pier and its sheds).
  * BY EYE from one photograph, Wisconsin Historical Society WHi-80820, looked at on its own page.
  * It may not be copied without permission, so nothing here is traced from it, no camera file is
  * kept and there is no side-by-side. Rough proportions (the ramp's width and rise, the span's
@@ -21,7 +21,8 @@
  * deep near portal and lattice over the deck, stairs falling south in parallel flights with two
  * landings each, pale square kiosks with low hipped roofs, a low dark shed at the foot of the
  * stairs with an open front of posts under its eave, and beyond the stairs a long flat-topped
- * building with a row of upright posts (its place on the pier and its depth are guesses).
+ * building, broadside, with a level row of about twenty upright posts (its place on the pier, its
+ * size and its back are guesses).
  * INFERRED: where the span stands (over the scene's Illinois Central tracks, about u 155), and
  * the headroom of about 5.4 m over the rails that sets the deck's height.
  * RECONSTRUCTED, for no source gives them: every figure in metres, the number of stairs beyond the
@@ -59,7 +60,7 @@ const LAND = { u0: 184, u1: 196, v0: -7, v1: 2.3 };                      // land
 const WALKWAY = { u0: 121, u1: 149.2, v0: -22, v1: -18, top: 0.18 };     // boards at the west stair feet
 const PLATFORM = { u0: 136, u1: 149.2, v0: -66, v1: -22, top: 0.18 };  // and on along the rails, behind the shed
 const HEAD = { u0: 163, u1: 204, v0: -30, v1: 3, top: 0 };               // the pier's landward part
-const PIER = { u0: 204, slope: 234, u1: 384, v0: -19, v1: 0, top: -2 };  // down to the boats, then level
+const PIER = { u0: 204, slope: 234, u1: 384, v0: -21, v1: 2, top: -2 };  // down to the boats, then level
 const BED = -6.5;                                                        // pile feet, under the lake bed
 const BAYS = 13, BAY = (SPAN[0] - TOE) / BAYS;
 const ramp = (u) => TOP * Math.min(1, Math.max(0, (u - TOE) / (CREST - TOE))) + 0.03 * Math.max(0, 1 - (u - TOE) / 6);
@@ -94,7 +95,8 @@ const KIOSKS = [
   { u: 200.6, v: -3.2, size: 2.4, y: 0 }, { u: 200.6, v: -9.5, size: 2.4, y: 0 }, { u: 200.6, v: -15.8, size: 2.4, y: 0 },
 ];
 const DEPOT = { front: 131, u0: 132.7, u1: 136, v0: -66, v1: -22.6, eaves: 2.45, top: 3.6, posts: 26 };
-const BOATSHED = { u0: 246, u1: 306, v0: -13.9, v1: -5.1, floor: 1.9, roof: 5.7, office: 9 };
+const BOATSHED = { u0: 318, u1: 327.5, v0: -18, v1: -1, floor: 1.9, roof: 5.7 };   // broadside to the shore
+const BOATCORE = { u0: 320.4, u1: 326.9, v0: -15.4, v1: -3.6 };                  // its closed rooms on the pier
 
 /* ---- what the walker needs -------------------------------------------------------------------- */
 const walk = { noFall: true, allowUnder: true };
@@ -132,12 +134,22 @@ export const RAILS = [
 ];
 const POSTS = [-6.7, -3.62, -0.54, 2.54, 5.62, 8.7];
 const bents = Array.from({ length: BAYS }, (_, i) => TOE + (i + 1) * BAY);
+/** The boat house's uprights, just inside its edge: every one in the gallery, every other one on the pier. */
+function boatPosts() {
+  const { u0, u1, v0, v1 } = BOATSHED, ring = box4(u0 + 0.14, u1 - 0.14, v0 + 0.14, v1 - 0.14), out = [];
+  ring.forEach((p, i) => {
+    const q = ring[(i + 1) % 4], n = i % 2 ? 20 : 10;       // twenty bays along the front, ten across the ends
+    for (let k = 0; k < n; k++) out.push({ at: [p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n], ground: k % 2 === 0 });
+  });
+  return out;
+}
 const depotPost = (i) => DEPOT.v0 + 0.1 + (DEPOT.v1 - DEPOT.v0 - 0.2) * i / DEPOT.posts;
 export const PARTS = [
   ...KIOSKS.map((k) => ({ ring: box4(k.u - k.size / 2, k.u + k.size / 2, k.v - k.size / 2, k.v + k.size / 2), top: k.y + 3.1 })),
   { ring: box4(DEPOT.u0, DEPOT.u1, DEPOT.v0, DEPOT.v1), top: 3.7 },
   ...Array.from({ length: DEPOT.posts + 1 }, (_, i) => depotPost(i)).map((v) => ({ ring: box4(DEPOT.front - 0.1, DEPOT.front + 0.1, v - 0.1, v + 0.1), top: 2.4 })),
-  { ring: box4(BOATSHED.u0, BOATSHED.u0 + BOATSHED.office, BOATSHED.v0, BOATSHED.v1), top: BOATSHED.roof },
+  { ring: box4(BOATCORE.u0, BOATCORE.u1, BOATCORE.v0, BOATCORE.v1), top: BOATSHED.roof },
+  ...boatPosts().filter((p) => p.ground).map(({ at: [u, v] }) => ({ ring: box4(u - 0.1, u + 0.1, v - 0.1, v + 0.1), top: BOATSHED.floor })),
   // the braced outer bays of each bent, and its middle post: passed over on the deck, met below it
   ...bents.flatMap((u) => [[-6.85, -3.47], [-0.69, -0.39], [2.39, 2.69], [5.47, 8.85]].map(([a, b]) => ({ ring: box4(u - 0.16, u + 0.16, a, b), top: Math.max(0.05, ramp(u) - 0.75), clearAbove: true }))),
   { ring: box4(184.1, 184.7, -7, 2.3), top: TOP - 0.9, clearAbove: true }, { ring: box4(195.3, 195.9, -7, 2.3), top: TOP - 0.9, clearAbove: true },
@@ -483,46 +495,35 @@ function drawPier(kit) {
   drawBoatShed(kit);
 }
 function drawBoatShed(kit) {
-  // Two floors under a flat roof, its upright posts closely set on both, as the long building
-  // beyond the stairs shows in the picture. What stood behind the posts is not seen: a ticket
-  // office and an open waiting floor below, a closed room behind a gallery above.
-  const s = BOATSHED, y = PIER.top, split = s.u0 + s.office, deep = s.v1 - s.v0, outer = box4(s.u0, s.u1, s.v0, s.v1);
-  const W = kit.wall(box4(s.u0 + 0.5, split, s.v0 + 0.5, s.v1 - 0.5), { closed: true }), wide = s.office - 0.5, d0 = deep - 1, west = 2 * wide + d0, north = wide + d0;
-  const under = s.floor - 0.34, wickets = [...[0.16, 0.39, 0.61, 0.84].map((t) => west + t * d0), ...[2, 4.25, 6.5].flatMap((d) => [d, north + d])];
-  const hole = (c) => [[c - 0.55, y + 1.05], [c + 0.55, y + 1.05], [c + 0.55, y + 2.3], [c - 0.55, y + 2.3]];
-  W.face([[0, y - 0.02], [W.length, y - 0.02], [W.length, under], [0, under]], 0, C.lake, wickets.map(hole));
-  for (const c of wickets) {
-    W.box(c - 0.55, c + 0.55, y + 1.05, y + 2.3, -0.3, -0.2, kit.M.glass);
-    W.box(c - 0.7, c + 0.7, y + 0.93, y + 1.05, -0.2, 0.28, C.white); W.box(c - 0.65, c + 0.65, y + 2.3, y + 2.42, -0.2, 0.06, C.white);
-    for (const e of [c - 0.6, c + 0.6]) W.box(e - 0.05, e + 0.05, y + 1.05, y + 2.3, -0.2, 0.05, C.white);
-  }
+  // A long front to the shore, two floors under a flat roof, with a level line of some twenty
+  // upright posts, as the building beyond the stairs shows in the picture. What stood behind the
+  // posts is not seen: ticket windows below and a closed room behind a gallery above.
+  const s = BOATSHED, c = BOATCORE, y = PIER.top, under = s.floor - 0.34, outer = box4(s.u0, s.u1, s.v0, s.v1);
+  const wall = (ring, y0, y1, m, sill, head, gap, w) => {
+    const W = kit.wall(ring, { closed: true }), at = [];
+    for (let i = 0; i < W.at.length - 1; i++) { const l = W.at[i + 1] - W.at[i], n = Math.max(1, Math.round(l / gap)); for (let k = 0; k < n; k++) at.push(W.at[i] + l * (k + 0.5) / n); }
+    W.face([[0, y0], [W.length, y0], [W.length, y1], [0, y1]], 0, m, at.map((o) => [[o - w, sill], [o + w, sill], [o + w, head], [o - w, head]]));
+    for (const o of at) {
+      W.box(o - w, o + w, sill, head, -0.3, -0.2, kit.M.glass);
+      W.box(o - w - 0.12, o + w + 0.12, sill - 0.12, sill, -0.2, 0.14, C.white); W.box(o - w - 0.1, o + w + 0.1, head, head + 0.12, -0.2, 0.06, C.white);
+      for (const e of [o - w - 0.05, o + w + 0.05]) W.box(e - 0.05, e + 0.05, sill, head, -0.2, 0.05, C.white);
+    }
+  };
+  wall(box4(c.u0, c.u1, c.v0, c.v1), y - 0.02, under, C.lake, y + 1.05, y + 2.3, 1.95, 0.55);
   // the upper floor, the room on it, the flat roof and its railing of short uprights
   kit.prism(outer, under, s.floor, C.white, { top: plank[1], bottom: C.under });
-  const R = kit.wall(box4(s.u0 + 1.9, s.u1 - 1.9, s.v0 + 1.9, s.v1 - 1.9), { closed: true });
-  const lights = []; for (let i = 0; i < R.at.length - 1; i++) { const l = R.at[i + 1] - R.at[i], n = Math.max(1, Math.round(l / 3)); for (let k = 0; k < n; k++) lights.push(R.at[i] + l * (k + 0.5) / n); }
-  const pane = (c) => [[c - 0.6, s.floor + 0.8], [c + 0.6, s.floor + 0.8], [c + 0.6, s.floor + 2.5], [c - 0.6, s.floor + 2.5]];
-  R.face([[0, s.floor], [R.length, s.floor], [R.length, s.roof - 0.4], [0, s.roof - 0.4]], 0, C.lakeDark, lights.map(pane));
-  for (const c of lights) { R.box(c - 0.6, c + 0.6, s.floor + 0.8, s.floor + 2.5, -0.2, -0.12, kit.M.glass); R.box(c - 0.7, c + 0.7, s.floor + 0.7, s.floor + 0.8, -0.12, 0.08, C.white); }
-  const lip = box4(s.u0 - 0.5, s.u1 + 0.5, s.v0 - 0.5, s.v1 + 0.5);
-  kit.prism(lip, s.roof - 0.4, s.roof, C.white, { top: C.tar, bottom: C.under });
-  const sides = outer.map((p, i) => [p, outer[(i + 1) % 4]]);
-  for (const [p, q] of sides) {
-    const l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.round(l / 1.47), k = [(q[0] - p[0]) / l, (q[1] - p[1]) / l], in1 = [-k[1] * 0.14, k[0] * 0.14];
-    const at = (t, h) => [p[0] + k[0] * t + in1[0], p[1] + k[1] * t + in1[1], h];
-    for (let i = 0; i < n; i++) {
-      const t = i === 0 ? 0.14 : l * i / n, [u, v] = at(t, 0);
-      post(kit, u, v, s.floor, s.roof - 0.4, 0.15, C.white, false);
-      if (i % 2 === 0) post(kit, u, v, y - 0.02, under, 0.2, C.white, false);
-      post(kit, u, v, s.roof, s.roof + 0.72, 0.09, C.white, false);
-    }
-    for (const [h, w, d] of [[s.floor + 1.02, 0.1, 0.07], [s.floor + 0.2, 0.05, 0.08], [s.roof + 0.78, 0.1, 0.07]]) beam(kit, at(0.14, h), at(l - 0.14, h), w, d, C.white);
+  wall(box4(s.u0 + 1.9, s.u1 - 1.4, s.v0 + 1.9, s.v1 - 1.9), s.floor, s.roof - 0.4, C.lakeDark, s.floor + 0.8, s.floor + 2.5, 2.6, 0.55);
+  kit.prism(box4(s.u0 - 0.5, s.u1 + 0.5, s.v0 - 0.5, s.v1 + 0.5), s.roof - 0.4, s.roof, C.white, { top: C.tar, bottom: C.under });
+  for (const { at: [u, v], ground } of boatPosts()) {
+    post(kit, u, v, s.floor, s.roof - 0.4, 0.13, C.white, false);
+    if (ground) post(kit, u, v, y - 0.02, under, 0.2, C.white, false);
+    post(kit, u, v, s.roof, s.roof + 0.72, 0.08, C.white, false);
   }
-  // posts down the middle of the waiting floor, and benches
-  const bays = 8, step = (s.u1 - split) / bays, mid = (s.v0 + s.v1) / 2;
-  for (let i = 1; i < bays; i++) post(kit, split + i * step, mid, y - 0.02, under, 0.22, C.shedTrim, false);
-  kit.fine(() => { for (let i = 0; i < bays; i++) for (const off of [-0.55, 0.55]) { const u = split + (i + 0.5) * step; beam(kit, [u - 1.6, mid + off, y + 0.46], [u + 1.6, mid + off, y + 0.46], 0.42, 0.05, C.beam); for (const e of [-1.4, 0, 1.4]) kit.box(u + e, mid + off, 0.07, 0.36, y, y + 0.41, C.beam, { top: null }); } });
+  const line = box4(s.u0 + 0.14, s.u1 - 0.14, s.v0 + 0.14, s.v1 - 0.14);
+  line.forEach((p, i) => { const q = line[(i + 1) % 4]; for (const [h, w, d] of [[s.floor + 1.02, 0.1, 0.07], [s.floor + 0.2, 0.05, 0.08], [s.roof + 0.78, 0.1, 0.07]]) beam(kit, [...p, h], [...q, h], w, d, C.white); });
+  kit.fine(() => { for (const v of [c.v0 - 0.35, c.v1 + 0.35]) { beam(kit, [c.u0 + 0.5, v, y + 0.46], [c.u1 - 0.5, v, y + 0.46], 0.42, 0.05, C.beam); for (const u of [c.u0 + 0.7, c.u1 - 0.7]) kit.box(u, v, 0.07, 0.36, y, y + 0.41, C.beam, { top: null }); } });
   const N = kit.wall([[s.u0, s.v1], [s.u0, s.v0]]);
-  N.sign({ text: "WORLD'S FAIR STEAMERS", s: deep / 2, y: under - 0.02, w: 6.6, h: 0.62, z: 0.1, thick: 0.08, color: '#efe6d0', bg: '#2d3c55', font: '700 Georgia, "Times New Roman", serif' });
+  N.sign({ text: "WORLD'S FAIR STEAMERS", s: (s.v1 - s.v0) / 2, y: under - 0.02, w: 7.4, h: 0.68, z: 0.1, thick: 0.08, color: '#efe6d0', bg: '#2d3c55', font: '700 Georgia, "Times New Roman", serif' });
 }
 
 export function draw(kit) {

@@ -1,0 +1,24 @@
+{
+ "id": "johnson_1897_columbian_exposition_v1",
+ "type": "book",
+ "citation": "Rossiter Johnson, ed. A History of the World's Columbian Exposition Held in Chicago in 1893. Volume I, Narrative. New York, D. Appleton and Company, 1897.",
+ "author": "Rossiter Johnson (editor)",
+ "date": "1897",
+ "describes_date": "1890-1893",
+ "repository": "Internet Archive, item 11796283bsb",
+ "url": "https://archive.org/details/11796283bsb",
+ "locator": "Printed p. 94 (the viaduct and loop planned at Van Buren Street), p. 95 (stub tracks used instead of the loop), p. 173 (C. B. Atwood's list: 'sheds on Van Buren Street pier'), p. 177 (E. C. Shankland's list: 'Van Buren Street Pier').",
+ "tier": 1,
+ "rights_status": "public_domain",
+ "rights_note": "Published in the United States before 1931, so in the public domain. Facts only.",
+ "asset_use": "text_only",
+ "verified": true,
+ "access_notes": "Read 2027-01-02.",
+ "what_it_supplies": [
+  "that the Exposition designed a pier at Van Buren Street with sheds on it, and who designed them",
+  "how the express trains turned at the city end"
+ ],
+ "what_it_does_not_supply": [
+  "any size, plan or picture of the viaduct or the pier"
+ ]
+}

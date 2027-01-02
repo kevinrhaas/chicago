@@ -580,16 +580,17 @@ function building(kit, place) {
   UW.moulding(0, UL, BED.slice(0, 8), UNDER, { caps: false }); UW.moulding(0, UL, BED.slice(7), TRIM, { caps: false });
   UW.moulding(0, c0, CYMA, TRIM, { caps: false }); UW.moulding(c1, UL, CYMA, TRIM, { caps: false });
   UW.moulding(c0, c1, [[17.28, 0.8], [17.29, -0.1]], TRIM, { caps: false });
-  const toothed = (a, b) => {
+  const toothed = (a, b, W = UW) => {
     const n = Math.max(1, Math.round((b - a) / 0.8));
     for (let i = 0; i < n; i++) { const c = a + (i + 0.5) * (b - a) / n; 
-      if (!light) { UW.rect(c - 0.15, c + 0.15, 16.87, 17.0, 0.66, LS); for (const q of [[[c - 0.15, 16.87, 0.18], [c + 0.15, 16.87, 0.18], [c + 0.15, 16.87, 0.66], [c - 0.15, 16.87, 0.66]], [[c - 0.15, 16.87, 0.18], [c - 0.15, 16.87, 0.66], [c - 0.15, 17, 0.66], [c - 0.15, 17, 0.18]], [[c + 0.15, 16.87, 0.66], [c + 0.15, 16.87, 0.18], [c + 0.15, 17, 0.18], [c + 0.15, 17, 0.66]]]) UW.poly(q, SOOT); }
-      else { UW.rect(c - 0.15, c + 0.15, 16.87, 17.0, 0.66, SOOT); UW.poly([[c - 0.15, 16.87, 0.18], [c + 0.15, 16.87, 0.18], [c + 0.15, 16.87, 0.66], [c - 0.15, 16.87, 0.66]], SOOT); }
+      if (!light) { W.rect(c - 0.15, c + 0.15, 16.87, 17.0, 0.66, LS); for (const q of [[[c - 0.15, 16.87, 0.18], [c + 0.15, 16.87, 0.18], [c + 0.15, 16.87, 0.66], [c - 0.15, 16.87, 0.66]], [[c - 0.15, 16.87, 0.18], [c - 0.15, 16.87, 0.66], [c - 0.15, 17, 0.66], [c - 0.15, 17, 0.18]], [[c + 0.15, 16.87, 0.66], [c + 0.15, 16.87, 0.18], [c + 0.15, 17, 0.18], [c + 0.15, 17, 0.66]]]) W.poly(q, SOOT); }
+      else { W.rect(c - 0.15, c + 0.15, 16.87, 17.0, 0.66, SOOT); W.poly([[c - 0.15, 16.87, 0.18], [c + 0.15, 16.87, 0.18], [c + 0.15, 16.87, 0.66], [c - 0.15, 16.87, 0.66]], SOOT); }
     }
-    kit.fine(() => { const k = Math.round((b - a) / 0.24); for (let i = 0; i < k; i++) { const c = a + (i + 0.5) * (b - a) / k; UW.poly([[c - 0.07, 16.63, 0.19], [c + 0.07, 16.63, 0.19], [c + 0.07, 16.79, 0.19], [c - 0.07, 16.79, 0.19]], MID); } });
+    if (W === UW) kit.fine(() => { const k = Math.round((b - a) / 0.24); for (let i = 0; i < k; i++) { const c = a + (i + 0.5) * (b - a) / k; W.poly([[c - 0.07, 16.63, 0.19], [c + 0.07, 16.63, 0.19], [c + 0.07, 16.79, 0.19], [c - 0.07, 16.79, 0.19]], MID); } });
   };
   const turns = [0, ...UW.bends.slice(1, -1), UL];
   for (let i = 0; i < turns.length - 1; i++) if (turns[i + 1] - turns[i] > 1) toothed(turns[i] + 0.1, turns[i + 1] - 0.1);
+  for (const v of [PV - TU, -(PV - TU) - 0.66]) toothed(0, 0.66, kit.wall([[PU + TU, v + 0.66], [PU + TU, v]])); // the bracket under each overhanging corner of the pavilion's front
 
   /** A palm-leaf finial's outline about (0, 0): round head on a spreading foot. */
   const palm = (w, h, n) => [[-w * 1.15, 0], [w * 1.15, 0], [w * 0.62, h * 0.3], ...arcPts(0, h - w, w, -25, 205, n), [-w * 0.62, h * 0.3]];

@@ -12,11 +12,12 @@
 // the paint (pale above the string course, darker below and in the frieze) is ours in hue only.
 // The entrance is carried through the wing because vehicles stand in the court and no other way
 // in is known; its south side is read from the plate, its width is ours.
+import * as THREE from 'three';
 import { lettering } from './fair-signs-1893.js';
 
 const trim='#f6efdf', lower='#a49b88', frieze='#b6ad9a', shade='#8b8373', dark='#2a2824', glass='#3d4548';
 const sashPaint='#d9d2c1', curtain='#e9e4d8', leafDoor='#cfc5b0', oak='#584733', tar='#77736a', iron='#565959';
-const canvas='#efe9dc', stripe='#aeb0a8', paleGlass='#67787c', signboard='#a1988a';
+const canvas='#efe9dc', stripe='#aeb0a8', paleGlass='#67787c', signboard='#a1988a', shutterPaint='#8f8a7d', chimney='#98897a', band1='#62574c', globe='#eceae2';
 
 // South end, metres west of the corner: [left, right, sill, head].
 const upperSouth=[-46.1,-43.6,-41.1,-38.65,-36.2,-33,-30.6,-28.15,-25.6,-23.2,-20.8,-18.4,-15.95,-13.55,-11.1,-8.75,-6.4,-4.05]
@@ -28,7 +29,44 @@ const groundLink=[[17.17,18.5,1.52,3.96],[19.59,20.92,1.52,3.96],[22.4,23.45,2.5
   [26.75,28.05,1.5,3.96],[29.07,30.4,1.4,3.96],[33.7,35.1,.5,3.93],[36.2,37.6,.5,3.93],[38.8,40.2,.5,3.93]];
 const SILL=5.9, HEAD=7.56, GATE=[42.2,45.8];
 
-export function drawServiceBuilding(record,datum,bottom,{light,strip,vertex,slab,decks,walkEdges}) {
+// The halls' coat (fair-materials-1893.js) scores staff with courses, and both plates show smooth
+// plaster and plain canvas. Those go to two meshes of their own, which the coat passes over; the
+// glass, dark openings, oak and roofing stay in the fair's common batch.
+const coated=new Set([glass,paleGlass,dark,oak,tar,iron]), cloth=new Set([canvas,stripe]);
+function smoothMesh(part,light) {
+  const positions=[], colors=[], paints=new Map();
+  return {
+    vertex(p,y,tint) {
+      positions.push(p[0],y,-p[1]);
+      if(!paints.has(tint)) paints.set(tint,new THREE.Color(tint).toArray());
+      colors.push(...paints.get(tint));
+    },
+    mesh() {
+      const geometry=new THREE.BufferGeometry();
+      geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+      geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+      geometry.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(positions.length/3).fill(1),1));
+      geometry.computeVertexNormals();
+      geometry.computeBoundingSphere();
+      const mesh=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92,metalness:0}));
+      mesh.name='context:fair:service-building-1893:'+part;
+      mesh.castShadow=!light;
+      mesh.receiveShadow=true;
+      return mesh;
+    },
+  };
+}
+
+export function drawServiceBuilding(record,datum,bottom,{light,vertex:common,decks,walkEdges,piece}) {
+  const plaster=smoothMesh('plaster',light), awnings=smoothMesh('awnings',light);
+  const vertex=(p,y,tint)=>(coated.has(tint)?{vertex:common}:cloth.has(tint)?awnings:plaster).vertex(p,y,tint);
+  const strip=(a,b,lo,hi,tint,c=b,d=a)=>{
+    vertex(a,lo,tint); vertex(b,lo,tint); vertex(c,hi,tint);
+    vertex(a,lo,tint); vertex(c,hi,tint); vertex(d,hi,tint);
+  };
+  const slab=(pts,y,tint)=>{   // counterclockwise and convex
+    for(let i=1;i<pts.length-1;i++) for(const p of [pts[0],pts[i],pts[i+1]]) vertex(p,y,tint);
+  };
   const [north,south,,east]=record.parts, pale='#efe5cf', foot=bottom-datum;
   const SE=south.pts[3], SW=south.pts[2], NE=north.pts[0];
   const W=Math.hypot(SE[0]-SW[0],SE[1]-SW[1]), L=Math.hypot(NE[0]-SE[0],NE[1]-SE[1]);
@@ -297,7 +335,14 @@ export function drawServiceBuilding(record,datum,bottom,{light,strip,vertex,slab
   pipe(12.46); if(!light) { pipe(33.5); pipe(54); }
   // South wing.
   xy=fronts.courtSouth;
-  const shutter={l:7.41,r:9.15,b:.02,t:4.17,draw(h,z) { rect(h.l,h.r,h.b,1.9,z,dark); rect(h.l,h.r,1.9,2.9,z-.03,shade); rect(h.l,h.r,2.9,h.t,z-.01,glass); if(!light) rect(h.l,h.r,2.86,2.94,z-.05,trim); }};
+  // A two-leaf shutter drawn half down over a dark doorway.
+  const shutter={l:7.43,r:8.62,b:.02,t:4.17,draw(h,z,f) {
+    rect(h.l,h.r,h.b,1.84,z,dark); rect(h.l,h.r,1.84,3,z-.03,shutterPaint); rect(h.l,h.r,3,h.t,z-.06,shutterPaint);
+    if(light) return;
+    rect(h.l,h.r,2.96,3.03,z-.08,trim); rect(h.l,h.r,1.84,1.88,z-.04,dark);
+    for(const [p,q] of [[h.l-.1,h.l],[h.r,h.r+.1]]) rect(p,q,h.b,h.t+.1,f-.03,trim);
+    rect(h.l,h.r,h.t,h.t+.1,f-.03,trim);
+  }};
   const shortTop=[[.27,1.97],[2.58,4.32],[4.96,6.7],[7.35,9.12],[9.67,11.42],[12.06,13.8],[14.45,16.2],[16.9,18.6]];
   const shortLow=[[.16,1.02,.72,4.33],[2.72,3.92,3,4.24],[5.06,6.26,3,4.24]];
   courtWall(wide,[...shortLow.map(bare),shutter,...more(10.6,wide-.5,2.35,1.2,3,4.24).map(bare)],shortTop);
@@ -307,14 +352,22 @@ export function drawServiceBuilding(record,datum,bottom,{light,strip,vertex,slab
   courtWall(long,more(1.2,long-.6,2.6,1,1.82,4.15).map(bare),more(.35,long-.3,2.1,1.5));
   xy=fronts.courtNorth;
   courtWall(wide,more(.9,wide-.5,2.35,1.2,1.82,4.15).map(bare),shortTop);
-  // Four steps round the corner serve the two doors.
-  for(let i=0;i<4;i++) {
-    const o=2.55-.3*i, p=1.75-.3*i, h=.175*(i+1);
-    const plan=[[C.e,C.s],[C.e,C.s+o],[C.e-p,C.s+o],[C.e-o,C.s+p],[C.e-o,C.s]].map(q=>at(...q));
-    for(let j=1;j<4;j++) strip(plan[j+1],plan[j],datum+foot,datum+h,i%2?leafDoor:sashPaint);
+  // Steps against the east wall, facing north, up to one landing before both doors. Their left
+  // ends are in the plate; the right ends, behind two men and a wagon, are ours.
+  [18.05,17.8,17.55].forEach((v,i)=>{
+    const far=C.e-3.1+.25*i, h=.18*(i+1);
+    const plan=[[C.e,C.s],[C.e,v],[far,v],[far,C.s]].map(q=>at(...q));
+    strip(plan[1],plan[2],datum+foot,datum+h,shade);
+    strip(plan[2],plan[3],datum+foot,datum+h,shade);
+    if(!light) {
+      const n=[[C.e,v+.03],[far-.03,v+.03],[far-.03,C.s]].map(q=>at(...q));
+      for(const j of [0,1]) strip(n[j],n[j+1],datum+h-.04,datum+h,sashPaint);
+      strip(n[1],n[0],datum+h-.04,datum+h-.04,shade,plan[1],plan[2]);
+      plan[1]=n[0]; plan[2]=n[1]; plan[3]=n[2];
+    }
     slab(plan,datum+h,sashPaint);
     decks.push({id:record.id+':court-step:'+i,kind:'step',pts:plan,y:datum+h});
-  }
+  });
 
   // ---- the roof: one low fall from behind the parapet to the court's gutter ----
   const out=[[-.34,.34],[-.34,L-.34],[.34-W,L-.34],[.34-W,.34]], lip=.34;
@@ -325,14 +378,19 @@ export function drawServiceBuilding(record,datum,bottom,{light,strip,vertex,slab
   const box=(x0,x1,v0,v1,b,t,tint,top=tint)=>{
     const p=[at(x0,v0),at(x1,v0),at(x1,v1),at(x0,v1)];
     p.forEach((a,i)=>strip(a,p[(i+1)%4],datum+b,datum+t,tint)); slab(p,datum+t,top);
+    if(!light&&b>9.3) slab(p.slice().reverse(),datum+b,tint);
   };
-  box(-29,-21.41,8.4,11.7,8.9,9.72,frieze,tar);
+  box(-29.6,-22,10.4,13.6,8.7,9.45,pale,tar);
   if(!light) {
-    box(-29.2,-21.2,8.2,11.9,9.72,10.02,trim,tar);
-    xy=(s,z)=>at(-21.41-s,11.7-z);
-    for(let s=.3;s<7;s+=1.2) rect(s,s+1,9.15,9.64,-.02,glass);
-    box(-24.32,-24.04,11.16,11.44,10.02,10.38,shade); box(-24.4,-23.96,11.08,11.52,10.38,10.49,shade);
-    box(-25.8,-25.35,10.85,11.3,10.02,11.03,iron);
+    box(-29.75,-21.9,10.25,13.72,9.45,9.6,frieze,tar);
+    xy=(s,z)=>at(-22-s,13.6-z);
+    rect(0,7.6,9.42,9.45,-.03,band1);
+    for(let s=.2;s<7;s+=.98) { rect(s,s+.8,8.85,9.34,-.02,shutterPaint); rect(s,s+.8,9.31,9.35,-.03,band1); rect(s,s+.05,8.85,9.31,-.03,band1); }
+    box(-24.5,-24.22,12.16,12.44,9.6,10.16,pale); box(-24.57,-24.15,12.09,12.51,10.02,10.06,shade); box(-24.6,-24.12,12.06,12.54,10.12,10.19,shade);
+    // the chimney at the plate's edge: a plain shaft under a corbelled, banded head
+    const stack=(grow,b,t,tint)=>box(-25.97-grow,-25.57+grow,11.8-grow,12.2+grow,b,t,tint);
+    stack(0,8.9,10.3,chimney); stack(.05,10.3,10.37,band1); stack(.08,10.37,10.45,chimney); stack(.05,10.45,10.5,band1);
+    stack(.07,10.5,10.58,chimney); stack(.03,10.58,10.64,band1); stack(.06,10.64,10.72,chimney); stack(.02,10.72,10.77,band1);
     // a trestle by the corner, a vent, a flagpole with its flag hanging, and the tall mast
     for(const [x0,x1] of [[-15.81,-16.05],[-16.81,-16.57]]) for(const [d,flip] of [[.04,0],[-.04,1]]) {
       const p=[at(x0-.05,13+d),at(x0+.05,13+d),at(x1+.05,13+d),at(x1-.05,13+d)];
@@ -348,6 +406,23 @@ export function drawServiceBuilding(record,datum,bottom,{light,strip,vertex,slab
       const a=at(-9.1+dx,21.4+dv), b=at(-9.1+dx+.06,21.4+dv+.06), c=at(-9.07,21.43), d=at(-9.13,21.37);
       strip(a,b,datum+9,datum+12.65,iron,c,d); strip(b,a,datum+9,datum+12.65,iron,d,c);
     }
+  }
+  // The arc lamp over the court: a hood, the lamp's case and its globe. One wire can be seen, running
+  // level to the west; the post it ends on is ours, as is the lamp's distance. No other stay is drawn.
+  if(!light) {
+    const lx=-23.72, lv=22, sides=12;
+    const turned=(r0,y0,r1,y1,tint,under)=>{ for(let i=0;i<sides;i++) {
+      const p=(r,k)=>at(lx+r*Math.cos(k*2*Math.PI/sides),lv+r*Math.sin(k*2*Math.PI/sides));
+      strip(p(r0,i),p(r0,i+1),datum+y0,datum+y1,tint,p(r1,i+1),p(r1,i));
+      if(under) for(const [q,y] of [[p(r0,i+1),y0],[p(r0,i),y0],[at(lx,lv),y0+.05]]) vertex(q,datum+y,under);
+    } };
+    turned(.4,9.17,.1,9.7,signboard,dark); turned(.1,9.7,.1,10.14,signboard); turned(.1,10.14,.02,10.16,signboard);
+    turned(.02,9,.02,9.17,iron); turned(.11,8.67,.11,9,signboard,dark); turned(.11,9,.02,9.01,signboard);
+    turned(.02,8.44,.02,8.67,iron);
+    for(let k=0;k<6;k++) { const t=q=>-Math.PI/2+q*Math.PI/6, r=q=>Math.max(.004,.2*Math.cos(t(q))), h=q=>8.24+.2*Math.sin(t(q));
+      turned(r(k),h(k),r(k+1),h(k+1),globe); }
+    box(C.w-.34,lx,lv-.012,lv+.012,10.17,10.195,iron);
+    box(C.w-.39,C.w-.29,lv-.05,lv+.05,8.7,10.25,iron);
   }
   // The messenger company's drum on the corner. Only its initials and the beehive can be read.
   {
@@ -365,6 +440,8 @@ export function drawServiceBuilding(record,datum,bottom,{light,strip,vertex,slab
       for(const s of [-.8,.8]) lettering(face,'ADT',s,10.08,0,.62,.34,canvas,'block');
     }
   }
+  piece(plaster.mesh());
+  piece(awnings.mesh());
   // Walkers keep to the walls of the wing and may use the carriage entrance.
   for(const [a,b] of [[C.s,GATE[0]],[GATE[1],C.n]])
     walkEdges(east,[at(0,a),at(0,b),at(C.e,b),at(C.e,a),at(0,a)]);

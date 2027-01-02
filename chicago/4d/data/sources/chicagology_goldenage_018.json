@@ -1,0 +1,27 @@
+{
+ "id": "chicagology_goldenage_018",
+ "type": "website",
+ "citation": "Chicagology, 'Dearborn Street Station' (Golden Age page 18): reprinted reports of 1885 and 1904, pictures and an insurance plan.",
+ "author": "Chicagology (compiler)",
+ "date": "read 2027-01-02",
+ "describes_date": "1885-1922",
+ "repository": "Chicagology",
+ "url": "https://chicagology.com/goldenage/goldenage018/",
+ "locator": "The photograph from the northeast, c. 1885; the cover of Harper's Weekly, 7 November 1885, and its article; the Sanborn plan of 1906; the coloured postcard, c. 1910.",
+ "tier": 2,
+ "rights_status": "check_required",
+ "rights_note": "Reprints of pictures and text made before 1931, with modern editorial text that is not copied here. The c. 1885 photograph names no photographer.",
+ "asset_use": "cross_check",
+ "verified": true,
+ "access_notes": "Read 2027-01-02.",
+ "note": "Harper's article gives the outside as Philadelphia brick and terra cotta. The postcard's colours were added by the printer.",
+ "what_it_supplies": [
+  "the front, the tower and the steep roofs before the fire of 1922",
+  "the plan of the whole site in 1906",
+  "materials in words"
+ ],
+ "what_it_does_not_supply": [
+  "the west side",
+  "the back of the head house in 1893"
+ ]
+}
