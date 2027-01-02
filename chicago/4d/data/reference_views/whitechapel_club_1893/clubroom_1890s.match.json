@@ -1,0 +1,48 @@
+{
+  "structure_id": "whitechapel_club_1893",
+  "view": "clubroom_1890s",
+  "model": "renderers/web/js/city-1893/whitechapel-club.js",
+  "model_sha256": "199ebe20fd6a0bb6f832c2b0d4c6aeffdac89bcbfdf797caa103625bf4b7f755",
+  "camera_sha256": "1df50e54936717c3058fa304431120e8f331561adb7ffbd533073a87dc8d23e4",
+  "photo_sha256": "efd709bb0dd690bac9a825e1af8fbadc69b7d68cf15638b4161feaa67fb90c70",
+  "side_by_side": "docs/RESEARCH/photo-match/whitechapel_club_1893/clubroom_1890s-side-by-side.jpg",
+  "verdict": "differs",
+  "differences": [
+    {
+      "what": "The seated and standing members: this project draws people only in its crowd",
+      "status": "not shown"
+    },
+    {
+      "what": "Skulls and bones on the walls and tables are left out by choice and covered in the reference copy; the card tells of them",
+      "status": "not shown"
+    },
+    {
+      "what": "The stuffed bird and the hat above the tables",
+      "status": "not shown"
+    },
+    {
+      "what": "Wallpaper: the model has short strokes that turn cell by cell at the photographed spacing. The printed figure is finer and stronger in the picture",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Papers, drawings, irons, sabre and bottles on the wall stand in their photographed places; the marks on the papers are likenesses",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Shutters: four leaves, the middle ones slatted, as photographed. The tone of each leaf is approximate",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Bow-back chairs show behind the tables, where the sitters hide whatever stood there",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Light: the photograph is lit from beside the camera and falls off to the right; the model is evenly lit",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Colour: the picture is black and white, and every colour is chosen",
+      "status": "within tolerance"
+    }
+  ]
+}

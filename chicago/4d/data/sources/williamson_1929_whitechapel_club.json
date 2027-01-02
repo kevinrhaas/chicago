@@ -1,0 +1,26 @@
+{
+  "id": "williamson_1929_whitechapel_club",
+  "type": "article",
+  "citation": "W. H. Williamson. \"Whitechapel Club.\" The Chronicle of Chicago, October 1929. Transcribed from the club papers at the Newberry Library, Chicago.",
+  "author": "W. H. Williamson",
+  "date": "1929-10",
+  "describes_date": "1889-1894",
+  "repository": "Casebook (transcription); Newberry Library",
+  "url": "https://www.casebook.org/ripper_media/rps.wc.html",
+  "locator": "Pages 10-11 of the transcribed typescript.",
+  "rights_status": "check_required",
+  "rights_note": "A transcription on a secondary site, of papers held at the Newberry Library, Chicago. Cited for facts only; nothing is copied.",
+  "access_notes": "Read at full size on 2027-01-02.",
+  "note": "A member's recollection, thirty-five years on. It puts the first rooms in the old Oriental building, entered from the alley behind Koster's saloon, and the second home in \"an entire two-story building directly behind the Herald building\", again entered from the alley.",
+  "what_it_supplies": [
+    "a whole two-storey building behind the Herald, entrance on the alley",
+    "the coffin-shaped table, its brass nails engraved with names and its handles"
+  ],
+  "what_it_does_not_supply": [
+    "measurements",
+    "a picture"
+  ],
+  "tier": 1,
+  "asset_use": "cross_check",
+  "verified": true
+}
