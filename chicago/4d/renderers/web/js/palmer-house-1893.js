@@ -6,16 +6,17 @@
 // data/traces/fairgrounds/1893/landmark-views/palmer_house.json.
 import { createFacadeKit, finish, tone, frame, along } from './facade-kit-1893.js';
 import { lettering } from './fair-signs-1893.js';
+import { skin, limb } from './peristyle-figures-1893.js';
 
 /** The flat roof behind the mansards. */
 export const PALMER_ROOF=28.7;
 // The photographs put the Monroe Street wall this far inside the plot's north line.
 const SETBACK=3.4, TOWER={s:8.28,e:4.88,r:4.75};
 
-const stone=finish('#8e887d','dressed'), stoneDark=finish('#6b665e','dressed'), pale=finish('#9b958a','dressed');
-const slate=finish('#5c5b5a','slate'), lead=finish('#5d605d','metal'), sash=finish('#3b2f25'), iron=finish('#3b3c3a','metal');
-const wood=finish('#4c3626'), rear=finish('#857763','brick'), chimney=finish('#665a50','brick'), granite=finish('#716d66','dressed');
-const canvas=finish('#b9ad92'), gilt='#cfae62';
+const stone=finish('#938d81'), field=finish('#635e55','dressed'), stoneDark=finish('#4f4a43','dressed'), pale=finish('#aba495');
+const slate=finish('#6a645c','slate'), lead=finish('#77726a'), sash=finish('#3b2f25'), iron=finish('#3b3c3a','metal');
+const wood=finish('#4c3626'), rear=finish('#857763','brick'), chimney=finish('#a0978a','brick'), pot=finish('#c6bdac'), granite=finish('#625d55','dressed'), block=finish('#87817a');
+const canvas=finish('#f0ebde'), board=finish('#3a3129'), signboard=finish('#d8d0bd'), gilt='#cfae62';
 // Floor by floor: sill and head of the four hotel floors under the mansard.
 const TIERS=[{base:8.42,cap:14.7,top:15.5,rows:[[8.5,11.15],[12.3,14.6]]},{base:16.5,cap:21.6,top:22.4,rows:[[16.6,18.8],[19.85,21.72]]}];
 const PI=Math.PI;
@@ -38,15 +39,23 @@ export function drawPalmerHouse(record,foot,{light=false,lift=0}={}){
 function column({kit,light},p,y0,cap,top,r,m=stone,banded=false){
   if(light){kit.turned(p,[[r,y0],[r,top]],m,{segments:5,cap:false});return;}
   const h=cap-y0;
-  const shaft=[];
+  const shaft=[],tones=[];
   if(banded){ // blocks and drums by turns on the street floor
     const n=7;
-    for(let i=0;i<n;i++){const a=y0+.35+(h-.35)*i/n,b=y0+.35+(h-.35)*(i+1)/n,q=i%2?r:r*1.16;shaft.push([q,a+.02],[q,b-.02],[r*.96,b-.01]);}
+    for(let i=0;i<n;i++){const a=y0+.35+(h-.35)*i/n,z=(h-.35)/n;shaft.push([r,a],[r,a+z*.68],[r*1.2,a+z*.7],[r*1.2,a+z*.97]);tones.push(m,m,block,block);}
   }else shaft.push([r,y0+.36],[r*.99,y0+.3+h*.4],[r*.87,cap-.06]);
   kit.turned(p,[[r*1.42,y0],[r*1.42,y0+.1],[r*1.12,y0+.2],[r*1.22,y0+.28],[r*1.02,y0+.35],...shaft,
-    [r*.98,cap-.02],[r*.9,cap+.03]],m,{segments:12,cap:false});
+    [r*.98,cap-.02],[r*.9,cap+.03]],banded?[m,m,m,m,m,...tones,m,m]:m,{segments:12,cap:false});
   const H=top-cap;
-  kit.turned(p,[[r*.9,cap+.03],[r*1.22,cap+H*.34],[r*1.02,cap+H*.38],[r*1.42,cap+H*.72],[r*1.2,cap+H*.76],[r*1.5,cap+H*.86],[r*1.5,top]],m,{segments:10,cap:false});
+  kit.turned(p,[[r*.9,cap+.03],[r*.98,cap+H*.5],[r*1.18,cap+H*.78],[r*1.5,cap+H*.84],[r*1.5,top]],m,{segments:10,cap:false});
+  if(banded)return;
+  // Two ranks of leaves curl out from the bell, and a small scroll under each corner of the slab.
+  for(const [y,h,n,turn,k] of [[cap+.02,H*.42,8,0,1.3],[cap+H*.28,H*.46,8,.5,1.55]])for(let i=0;i<n;i++){
+    const a=(i+turn)*2*PI/n,P=(w,q,v)=>[p[0]+Math.sin(a)*r*q+Math.cos(a)*w,y+v,p[1]+Math.cos(a)*r*q-Math.sin(a)*w],w=r*.34;
+    kit.poly([P(-w*.7,1,0),P(w*.7,1,0),P(w,1.08,h*.6),P(-w,1.08,h*.6)],pale);
+    kit.poly([P(-w,1.08,h*.6),P(w,1.08,h*.6),P(w*.5,k,h),P(-w*.5,k,h)],pale);
+    kit.poly([P(-w*.5,k,h),P(w*.5,k,h),P(0,k*.98,h*.78)].reverse(),stoneDark);
+  }
 }
 
 /** A path along a wall that steps forward round each pier. */
@@ -94,29 +103,25 @@ function framed(c,F,x,w,b,t,d,{lights=2,cap='flat',arch=false,small=false}={}){
   kit.window(F,l,r,b,t,d,{wallFinish:stoneDark,sash,lights,mullion:.26,depth:.32,blinds:.35});
   if(light)return;
   corners(kit,F,l,r,t,d);
-  const e=.17,o=.09;
+  const e=.2,o=.15;
   kit.box(F,l-e,l,b,t,d,d+o,pale,{foot:false,top:false});kit.box(F,r,r+e,b,t,d,d+o,pale,{foot:false,top:false});
   // The head of each frame rises in a shallow curve with a carved key.
   const k=8,head=i=>t+.2+.09*Math.sin(PI*i/k);
   for(let i=0;i<k;i++){const a=l-e+(r-l+2*e)*i/k,z=l-e+(r-l+2*e)*(i+1)/k;kit.face(F,[[a,t,d+o],[z,t,d+o],[z,head(i+1),d+o],[a,head(i),d+o]],pale);kit.face(F,[[a,head(i),d+o],[z,head(i+1),d+o],[z,head(i+1),d],[a,head(i),d]],pale);}
   kit.face(F,[[l,t,d+o],[l,t,d],[r,t,d],[r,t,d+o]],pale);
-  kit.bracket(F,x-.1,x+.1,[[d,t-.02],[d+.12,t+.04],[d+.2,t+.26],[d+.2,t+.34],[d,t+.36]],pale);
+  kit.bracket(F,x-.1,x+.1,[[d,t-.02],[d+.18,t+.02],[d+.28,t+.24],[d+.28,t+.36],[d,t+.38]],pale);
   kit.box(F,l-e-.06,r+e+.06,b-.15,b,d,d+.17,pale);
   if(small)return;
   if(cap==='none')return;
   const y=t+.38;
-  for(const q of [l-e+.02,r+e-.02])kit.bracket(F,q-.09,q+.09,[[d,y-.55],[d+.06,y-.5],[d+.1,y-.3],[d+.24,y-.06],[d+.26,y],[d,y]],pale);
+  for(const q of [l-e+.02,r+e-.02])kit.bracket(F,q-.11,q+.11,[[d,y-.85],[d+.1,y-.8],[d+.19,y-.62],[d+.17,y-.42],[d+.36,y-.08],[d+.4,y],[d,y]],pale);
   const P=[along(F,l-e-.1,d),along(F,r+e+.1,d)];
-  kit.sweep(P,[[0,y],[.24,y],[.27,y+.05],[.34,y+.13],[.34,y+.18],[0,y+.21]],pale);
-  if(cap==='pediment'){ // a low broken pediment with a tuft of carving in the gap
-    for(const s of [-1,1]){
-      const A=x+s*(w/2+e+.1),B=x+s*.34,q=s<0?[A,B]:[B,A],h=s<0?[0,.26]:[.26,0];
-      kit.face(F,[[q[0],y+.2,d+.24],[q[1],y+.2,d+.24],[q[1],y+.22+h[1],d+.24],[q[0],y+.22+h[0],d+.24]],pale);
-      kit.face(F,[[q[0],y+.22+h[0],d+.24],[q[1],y+.22+h[1],d+.24],[q[1],y+.22+h[1],d],[q[0],y+.22+h[0],d]],pale);
-      const z=s<0?q[1]:q[0];
-      kit.face(F,s<0?[[z,y+.2,d+.24],[z,y+.2,d],[z,y+.48,d],[z,y+.48,d+.24]]:[[z,y+.2,d],[z,y+.2,d+.24],[z,y+.48,d+.24],[z,y+.48,d]],pale);
-    }
-    kit.turned(along(F,x,d+.14),[[.12,y+.2],[.2,y+.28],[.16,y+.42],[.06,y+.52],[.01,y+.56]],pale,{segments:10});
+  kit.sweep(P,[[0,y],[.4,y],[.43,y+.05],[.54,y+.14],[.54,y+.2],[0,y+.26]],pale);
+  if(cap==='pediment'){ // a raised gabled head with a carved tuft at its middle
+    const a=x-w/2-e-.16,z=x+w/2+e+.16,o2=d+.5,y0=y+.24,y1=y+.58;
+    kit.face(F,[[a,y0,o2],[z,y0,o2],[x,y1,o2]],pale);
+    kit.face(F,[[a,y0,o2],[x,y1,o2],[x,y1,d],[a,y0,d]],pale);kit.face(F,[[x,y1,o2],[z,y0,o2],[z,y0,d],[x,y1,d]],pale);
+    kit.turned(along(F,x,d+.46),[[.04,y-.1],[.17,y+.02],[.24,y+.2],[.19,y+.42],[.1,y+.62],[.01,y+.7]],pale,{segments:9});
   }
 }
 
@@ -125,7 +130,7 @@ function framed(c,F,x,w,b,t,d,{lights=2,cap='flat',arch=false,small=false}={}){
 function floors(c,F,a,b,bays,columns,piers){
   const {kit,light}=c,holes=[],OUT=.78;
   for(const tier of TIERS)tier.rows.forEach(([lo,hi],j)=>{for(const [x,w] of bays)holes.push({l:x-w/2,r:x+w/2,b:lo,t:hi,x,w,j});});
-  kit.wall(F,a,b,8.4,23.5,0,stone,holes);
+  kit.wall(F,a,b,8.4,23.5,0,field,holes);
   TIERS.forEach((tier,k)=>tier.rows.forEach(([lo,hi],j)=>{
     for(const [x,w,n] of bays)framed(c,F,x,w,lo,hi,0,{lights:n,cap:j?'none':k?'flat':'pediment',small:!!j});
   }));
@@ -197,7 +202,7 @@ function mansard(c,F,a,b,bays,{open=[true,true]}={}){
 function crownStorey(c,F,a,b,bays,piers,{pediment=null}={}){
   const {kit,light}=c,holes=[];
   for(const [x,w] of bays)holes.push({l:x-w/2,r:x+w/2,b:23.95,t:26.55});
-  kit.wall(F,a,b,23.5,28,0,stone,holes);
+  kit.wall(F,a,b,23.5,28,0,field,holes);
   for(const [x,w,n] of bays){
     const many=Math.max(2,n),p=(w+.2)/many;
     for(let i=0;i<many;i++){const l=x-w/2+i*p,r=l+p-.2,R=(r-l)/2;
@@ -260,8 +265,13 @@ function shops(c,F,a,b,piers,posts,{awn=()=>false,skip=[]}={}){
     const entry=n>=3&&i%2===1;
     kit.window(F,l+.14,r-.14,.5,4.15,0,{wallFinish:stoneDark,sash:wood,sill:granite,lights:n,hung:false,transom:3.3,mullion:.12,depth:entry?.5:.3,blinds:0});
     kit.window(F,l+.2,r-.2,4.95,6.9,0,{wallFinish:stoneDark,sash:wood,lights:n,hung:true,mullion:.16,depth:.3,blinds:.3});
-    if(!light)kit.box(F,l,r,4.3,4.85,0,.16,wood); // a sign board over each shop
-    if(awn(i))kit.awning(F,l+.1,r-.1,4.28,1.35,1.9,canvas,.1);
+    // A sign board tips out over each shop, and a wide awning comes down from under it.
+    const lit=i%4===1;
+    if(!light){kit.face(F,[[l+.02,4.2,.16],[r-.02,4.2,.16],[r-.02,5.05,.42],[l+.02,5.05,.42]],lit?signboard:board);
+      kit.face(F,[[l+.02,5.05,.42],[r-.02,5.05,.42],[r-.02,5.05,0],[l+.02,5.05,0]],board);kit.face(F,[[r-.02,4.2,.16],[l+.02,4.2,.16],[l+.02,4.2,0],[r-.02,4.2,0]],board);
+      for(const q of [l+.02,r-.02]){const e=[[q,4.2,0],[q,4.2,.16],[q,5.05,.42],[q,5.05,0]];kit.face(F,q<l+.1?e:e.reverse(),board);}
+      for(const [y,d] of [[4.29,.2],[4.9,.387]])kit.face(F,[[l+.12,y,d],[r-.12,y,d],[r-.12,y+.05,d+.015],[l+.12,y+.05,d+.015]],lit?board:finish(gilt));}
+    if(awn(i))kit.awning(F,l-.1,r+.1,4.22,1.75,2.5,canvas,.1);
   });
   for(const [l,r] of piers){
     if(light){kit.box(F,l+.1,r-.1,foot,7.3,0,OUT-.14,granite,{foot:false,top:false});continue;}
@@ -315,7 +325,7 @@ function link({kit,foot},F,l,r,side){
   const d=-1.7,s=side>0?r:l;
   kit.wall(F,l,r,foot,PALMER_ROOF,d,stoneDark);
   const q=[[s,foot,d],[s,foot,0],[s,23.5,0],[s,23.5,d]];
-  kit.face(F,side>0?q:q.reverse(),stone);
+  kit.face(F,side>0?q:q.reverse(),stoneDark);
 }
 
 /** The guests' entrance: coupled banded columns carry an entablature and a curved pediment whose
@@ -338,28 +348,65 @@ function portico(c,F,l,r){
   kit.sweep(box,mould(6.75,1.65,.5,light),stone);
   kit.face(F,[[a,6.75,0],[b,6.75,0],[b,6.75,out],[a,6.75,out]],stoneDark);
   kit.face(F,[[a,8.4,out],[b,8.4,out],[b,8.4,0],[a,8.4,0]],lead);
-  // Two halves of a segmental pediment.
-  const n=light?3:9,R=3.9,h=1.5;
-  for(const s of [-1,1])for(let i=0;i<n;i++){
-    const t0=PI*(.02+.27*i/n),t1=PI*(.02+.27*(i+1)/n),P=(t,k)=>[m+s*(R+k)*Math.cos(t),8.4+(h+k*.8)*Math.sin(t)*1.25];
-    const q=[P(t0,-.35),P(t1,-.35),P(t1,.18),P(t0,.18)],o=x=>x.map(v=>[...v,out+.1]);
-    const turn=x=>s<0?x:[...x].reverse();
-    kit.face(F,turn(o(q)),pale);
-    kit.face(F,turn([[...q[3],out+.1],[...q[2],out+.1],[...q[2],.3],[...q[3],.3]]),lead);
-    kit.face(F,turn([[...q[1],out+.1],[...q[0],out+.1],[...q[0],.3],[...q[1],.3]]),stoneDark);
-  }
-  if(light)return;
-  // The group: one figure upright and two at rest against the curves, in turned and draped masses.
-  const p=(s,d)=>along(F,s,d);
-  const draped=(s,d,y,k,lean=0)=>{
-    kit.turned(p(s,d),[[.46*k,y],[.5*k,y+.12*k],[.4*k,y+.5*k],[.33*k,y+.95*k],[.36*k,y+1.2*k],[.27*k,y+1.35*k],[.34*k,y+1.55*k],[.38*k,y+1.72*k],[.24*k,y+1.9*k],[.1*k,y+1.96*k],[.09*k,y+2.04*k]],pale,{segments:18,cap:false});
-    kit.turned(p(s+lean,d+.02),[[.09*k,y+2.0*k],[.14*k,y+2.08*k],[.17*k,y+2.2*k],[.15*k,y+2.34*k],[.06*k,y+2.43*k],[.01,y+2.45*k]],pale,{segments:14});
-  };
-  kit.box(F,m-.75,m+.75,8.4,9.0,out-1.6,out-.1,stone,{foot:false});
-  draped(m,out-.85,9.0,1.25);
+  // Two low scrolls slope up toward a gap in the middle.
+  const n=light?2:6,o=out+.1;
+  const line=t=>[a+.1+(m-.75-a-.1)*t,8.42+1.05*Math.sin(t*PI*.5)];
   for(const s of [-1,1]){
-    draped(m+s*1.5,out-.8,8.55,.82,s*-.05);
-    for(let i=0;i<4;i++)kit.turned(p(m+s*(1.95+i*.33),out-.62),[[.3-i*.045,8.45],[.34-i*.05,8.65],[.27-i*.045,9.0-i*.06],[.08,9.18-i*.09],[.01,9.22-i*.09]],pale,{segments:12});
+    const X=x=>s<0?x:2*m-x,turn=x=>s<0?x:[...x].reverse();
+    for(let i=0;i<n;i++){
+      const [x0,y0]=line(i/n),[x1,y1]=line((i+1)/n);
+      kit.face(F,turn([[X(x0),8.4,o],[X(x1),8.4,o],[X(x1),y1,o],[X(x0),y0,o]]),stone);
+      kit.face(F,turn([[X(x0),y0,o],[X(x1),y1,o],[X(x1),y1,.2],[X(x0),y0,.2]]),pale);
+    }
+    const [x1,y1]=line(1);kit.face(F,turn([[X(x1),8.4,o],[X(x1),8.4,.2],[X(x1),y1,.2],[X(x1),y1,o]]),stoneDark);
+  }
+  if(light){ // the two seated figures, as plain shapes
+    for(const s of [-1,1])kit.turned(along(F,m+s*1.25,1.3),[[.75,9.3],[.5,10.3],[.42,11],[.2,11.25],[.24,11.55],[0,11.75]],pale,{segments:5});
+    return;
+  }
+  // Two draped figures sit on the scrolls with a shield between them.
+  statue(kit,F,m-1.25,1.25,9.25,2.35,{turn:-.45,lean:-.06,hands:[[-.42,.86,.22],[.3,.98,.34]]});
+  statue(kit,F,m+1.25,1.25,9.25,2.15,{turn:.5,lean:.12,hands:[[-.28,.74,.36],[.5,.66,.16]]});
+  kit.turned(along(F,m,out-.35),[[.1,8.4],[.42,8.5],[.55,8.95],[.5,9.5],[.26,9.9],[.32,10.05],[.02,10.2]],pale,{segments:14});
+}
+
+/** Put a rounded carving (peristyle-figures-1893.js) into a wall's frame: its x runs along the wall
+ *  and its z out of it. */
+function carve(kit,F,geo,s,d,y,size,turn,m){
+  const p=geo.getAttribute('position'),n=geo.getAttribute('normal'),q=geo.index.array,[x0,z0]=along(F,s,d);
+  const c=Math.cos(turn),t=Math.sin(turn),e=[F.u[0]*c-F.n[0]*t,F.u[1]*c-F.n[1]*t],o=[F.n[0]*c+F.u[0]*t,F.n[1]*c+F.u[1]*t];
+  const P=i=>{const a=p.getX(i)*size,b=p.getZ(i)*size;return [x0+a*e[0]+b*o[0],y+p.getY(i)*size,z0+a*e[1]+b*o[1]];};
+  const N=i=>{const a=n.getX(i),b=n.getZ(i);return [a*e[0]+b*o[0],n.getY(i),a*e[1]+b*o[1]];};
+  for(let i=0;i<q.length;i+=3){const k=[q[i],q[i+1],q[i+2]];kit.poly(k.map(P),m,k.map(N));}
+  geo.dispose();
+}
+const mass=(rows,n,options)=>skin(rows.map(([h,a,b,r,d=r])=>[[a,h,b],[r,0,0],[0,0,d]]),n,options);
+/** A seated, gowned figure, one unit for a standing height of about 1.7. The photograph gives the
+ *  pose and size of the group; the modelling is estimated. */
+function statue(kit,F,s,d,y,size,{turn=0,lean=0,hands}){
+  const put=(geo,m=pale)=>carve(kit,F,geo,s,d,y,size,turn,m),hip=.5,at=h=>lean*(h-hip);
+  put(mass([[.46,0,0,.18,.14],[.63,at(.63),.01,.145,.115],[.82,at(.82),.03,.19,.14],[.95,at(.95),0,.195,.105],[1,at(1),0,.075,.07],[1.06,at(1.06),.015,.058,.062],[1.14,at(1.13),.03,.08,.094],[1.24,at(1.22),.02,.082,.097],[1.3,at(1.26),0,.055,.06]],9,{dome:.6,poles:1}));
+  put(mass([[1.12,at(1.12),-.07,.06,.05],[1.23,at(1.22),-.02,.1,.103],[1.32,at(1.27),-.01,.07,.08]],7,{dome:.6,poles:1}),stone);
+  put(mass([[0,0,.34,.27,.17],[.26,0,.34,.21,.14],[.47,0,.24,.19,.16],[.6,0,.04,.18,.14]],16,{dome:.1,poles:1,folds:8,depth:.2}));
+  for(const k of [-1,1])put(limb([[k*.09,.52,0],[k*.13,.56,.34],[k*.13,.3,.44],[k*.11,0,.4]],[.11,.1,.085,.07],8,{dome:.7,poles:1}));
+  put(mass([[-.15,0,-.1,.27,.2],[.46,0,-.08,.21,.17]],9,{dome:.1,poles:1,folds:3,depth:.1}),stone);
+  put(limb([[at(.97),.97,.08],[.05,.74,.17],[-.17,.5,.11],[-.25,.12,.06]],[.07,.1,.11,.06],6,{dome:.8,poles:1}));
+  hands.forEach(([a,b,z],i)=>{const k=i?1:-1,x=at(.92)+k*.18;put(limb([[x,.92,0],[(x+a)/2+k*.07,(.92+b)/2-.05,z/2],[a,b,z]],[.066,.054,.04],6,{dome:.7,poles:1}));});
+}
+/** A half figure growing out of leaves, its arms lifted to the block above: one stands between each
+ *  pair of arched windows round the tower. */
+function bearer(kit,G,y){
+  const put=(geo,m=pale)=>carve(kit,G,geo,G.w/2,.34,y,1,0,m);
+  // The tapering foot, hung with leaves, then the hips, chest, neck and bearded head.
+  put(mass([[0,0,-.02,.13,.12],[.3,0,.05,.27,.22],[.7,0,.06,.33,.27],[1.05,0,.03,.42,.32],[1.3,0,.02,.44,.3],[1.5,0,.02,.36,.26]],18,{dome:.2,poles:1,folds:9,depth:.2}));
+  put(mass([[1.36,0,0,.35,.25],[1.62,0,.03,.37,.27],[2.02,0,.07,.47,.33],[2.28,0,.03,.47,.26],[2.42,0,.02,.22,.19],[2.52,0,.05,.16,.17],[2.66,0,.1,.19,.22],[2.9,0,.1,.22,.24],[3.06,0,.06,.16,.18]],12,{dome:.5,poles:1}));
+  put(mass([[2.5,0,-.02,.24,.17],[2.8,0,0,.3,.24],[3.08,0,.02,.26,.24],[3.16,0,.02,.14,.14]],12,{dome:.5,poles:1,folds:6,depth:.12}),stone);
+  put(mass([[2.42,0,.2,.05,.06],[2.58,0,.25,.13,.11],[2.72,0,.24,.12,.1]],7,{dome:.6,poles:1,folds:3,depth:.12}),stone);
+  for(const k of [-1,1]){
+    put(limb([[k*.38,2.12,.03],[k*.66,2.3,.18],[k*.64,2.8,.25],[k*.42,3.28,.26]],[.2,.18,.145,.11],8,{dome:.7,poles:1}));
+    // Cloth swings from the elbow down to the hip, and a scroll curls by the foot.
+    put(limb([[k*.7,2.3,.12],[k*.72,1.85,.14],[k*.6,1.35,.12],[k*.46,.85,.1]],[.08,.16,.15,.05],8,{dome:.6,poles:1,folds:3,depth:.2}));
+    put(limb([[k*.1,.5,.16],[k*.42,.42,.1],[k*.5,.14,.08],[k*.3,.02,.12]],[.09,.11,.1,.05],6,{dome:.7,poles:1}),stone);
   }
 }
 
@@ -419,7 +466,7 @@ function canopy(c,F,l,r){
 }
 
 /** Raised letters, in the same strokes the district's other signs use. */
-function letters(kit,F,text,x,y,d,width,height,color=gilt){
+export function letters(kit,F,text,x,y,d,width,height,color=gilt){
   lettering((tint,...q)=>{
     const pts=q.filter(Boolean).map(([s,v,z])=>[s,v,-z]);
     kit.face(F,pts,finish(tint));
@@ -463,7 +510,7 @@ function tower(c){
       const rows=[[8.5,10.95],[12.5,14.5],[16.75,18.85],[20.1,22.05]].map(([b,t])=>({l:i===1?.27:.09,r:G.w-(i===1?.09:.27),b,t}));
       const arched={l:.14,r:G.w-.14,b:24.3,t:26.55},upper={l:.16,r:G.w-.16,b:27.35,t:29.05};
       const holes=open?[...rows,arched,upper]:[];
-      kit.wall(G,0,G.w,8.4,29.5,0,stone,holes);
+      kit.wall(G,0,G.w,8.4,29.5,0,field,holes);
       if(!open)return;
       for(const h of rows){kit.window(G,h.l,h.r,h.b,h.t,0,{wallFinish:stoneDark,sash,depth:.3,blinds:.3});if(!light)corners(kit,G,h.l,h.r,h.t,0,.2);}
       kit.archedWindow(G,arched.l,arched.r,arched.b,arched.t-(arched.r-arched.l)/2,0,{wallFinish:stoneDark,sash,ring:pale,ringWidth:.13,ringOut:.07,depth:.3,blinds:.3});
@@ -471,12 +518,26 @@ function tower(c){
     });
     if(light||u<0||u>1)continue;
     // Moulded frames bend round each pair of lights.
-    const part=(r,k=.6)=>Array.from({length:7},(_,i)=>at(u+(1-2*i/6)*k*.25,r));
+    const part=(r,k=.74)=>Array.from({length:7},(_,i)=>at(u+(1-2*i/6)*k*.25,r));
     for(const [b,t,cap] of [[8.5,10.95,1],[12.5,14.5,0],[16.75,18.85,1],[20.1,22.05,0]]){
-      kit.sweep(part(R),[[0,t+.02],[.08,t+.04],[.1,t+.2],[.06,t+.26],[0,t+.28]],pale,{curved:true});
+      kit.sweep(part(R),[[0,t+.02],[.13,t+.04],[.15,t+.12],[.09,t+.16],[.09,t+.26],[.15,t+.3],[.15,t+.36],[0,t+.38]],pale,{curved:true});
+      // Jambs with small ears at the head, a strip between the lights and a carved key.
+      for(const k of [-1,1]){
+        const J=(p,q)=>k<0?frame(at(u+q*.25,R),at(u+p*.25,R)):frame(at(u-p*.25,R),at(u-q*.25,R));
+        const A=J(.615,.72);kit.box(A,0,A.w,b,t+.03,0,.12,pale,{foot:false,top:false});
+        const B=J(.72,.82);kit.box(B,0,B.w,t-.45,t+.38,0,.12,pale);
+      }
+      const K=frame(at(u+.03,R),at(u-.03,R));
+      kit.box(K,K.w/2-.09,K.w/2+.09,b,t,0,.07,pale,{foot:false,top:false});
+      kit.bracket(K,0,K.w,[[.1,t-.1],[.24,t],[.32,t+.3],[.3,t+.46],[.1,t+.5]],pale);
       kit.sweep(part(R),[[0,b-.2],[.06,b-.18],[.16,b-.1],[.16,b-.02],[0,b]],pale,{curved:true});
-      if(cap&&t>12)kit.sweep(part(R,.78),[[0,t+.34],[.1,t+.36],[.3,t+.48],[.34,t+.56],[.34,t+.62],[0,t+.66]],pale,{curved:true});
+      if(cap&&t>12)kit.sweep(part(R,.84),[[0,t+.5],[.14,t+.52],[.4,t+.64],[.46,t+.74],[.46,t+.82],[0,t+.88]],pale,{curved:true});
     }
+    // A moulded panel encloses the pair of arched lights, with a curved head under the top windows.
+    for(const k of [-1,1]){const p=.66*.25*k,q=.78*.25*k,A=k<0?frame(at(u+p,R),at(u+q,R)):frame(at(u+q,R),at(u+p,R));kit.box(A,0,A.w,24.1,26.75,0,.12,pale,{foot:false,top:false});}
+    kit.sweep(part(R,.78),[[0,26.72],[.14,26.74],[.14,26.9],[.08,26.94],[.08,27.02],[.2,27.1],[.22,27.2],[0,27.26]],pale,{curved:true});
+    kit.sweep(part(R,.78),[[0,23.98],[.16,24],[.16,24.12],[0,24.18]],pale,{curved:true});
+    {const K=frame(at(u+.035,R),at(u-.035,R));kit.bracket(K,0,K.w,[[0,26.3],[.2,26.4],[.3,26.8],[.34,27.3],[0,27.42]],pale);}
     // A stone balcony on consoles at the third floor, and a low one at the floor above the shops.
     kit.sweep(part(R,.8),[[0,11.55],[.1,11.57],[.3,11.71],[.52,11.75],[.52,11.85],[0,11.87]],pale,{curved:true});
     kit.sweep(part(R+.44,.79),[[0,11.85],[0,12.37],[.05,12.39],[.05,12.47],[-.1,12.47],[-.1,11.85]],pale,{curved:true});
@@ -489,16 +550,23 @@ function tower(c){
     const k=.085;
     for(const [b,t,m] of [[foot,.75,granite],[8.3,8.55,stone],[16.2,16.6,stone]])kit.sweep([at(u+k,R),at(u+k,R+.72),at(u-k,R+.72),at(u-k,R)],[[0,b],[0,t]],m);
     kit.poly([at(u+k,R),at(u+k,R+.72),at(u-k,R+.72),at(u-k,R)].map(p=>[p[0],.75,p[1]]),granite);
-    // Half figures rise out of scrolled consoles between the arched windows, and carry the cornice.
+    // Carved half figures between the arched windows carry the cornice.
     const G=frame(at(u+.07,R),at(u-.07,R));
-    kit.bracket(G,0,G.w,[[0,24.05],[.5,24.08],[.6,24.25],[.55,24.5],[.34,24.8],[.3,25.2],[.42,25.5],[0,25.6]],stone);
-    kit.turned(at(u,R+.3),[[.16,24.85],[.3,25.05],[.36,25.3],[.3,25.55],[.27,25.8],[.34,26.1],[.4,26.4],[.44,26.65],[.34,26.85],[.13,26.95],[.12,27.05]],stone,{segments:16,cap:false});
-    kit.turned(at(u,R+.38),[[.1,27],[.19,27.1],[.24,27.28],[.2,27.48],[.3,27.56],[.34,27.66],[.02,27.72]],stone,{segments:12});
-    for(const q of [-1,1]){ // the lifted arms, bent up to the block overhead
-      const H=frame(at(u+q*.07+.02,R),at(u+q*.07-.02,R));
-      kit.bracket(H,0,H.w,[[.1,26.35],[.34,26.45],[.5,26.8],[.46,27.2],[.56,27.5],[.1,27.6]],stone);
-    }
+    bearer(kit,G,24.15);
     kit.bracket(G,0,G.w,[[0,27.5],[.3,27.55],[.36,27.8],[.3,28.3],[.42,28.8],[.8,29.2],[.9,29.45],[0,29.5]],stone);
+  }
+  // Dark inside the drum, behind the glass.
+  kit.turned([cx,cz],[[R-.5,foot],[R-.5,29.5]],finish('#191817'),{segments:light?10:24,cap:false});
+  // Sale bills of black cloth hung beside the corner windows in the photograph of 1888.
+  if(!light)for(const u of [.36,.14]){
+    const G=frame(at(u+.07,R+.74),at(u-.07,R+.74)),w=G.w;
+    kit.face(G,[[0,1.5,0],[w,1.5,0],[w,3.75,0],[0,3.75,0]],finish('#191817'));kit.face(G,[[w,1.5,-.02],[0,1.5,-.02],[0,3.75,-.02],[w,3.75,-.02]],finish('#191817'));
+    const white='#efe9db',ink=finish(white);
+    for(const [t,y,h] of [['ALTERATION',3.3,.24],['SALE',2.95,.28],['DISCOUNT',2.02,.27]])letters(kit,G,t,w/2,y,.02,w-.16,h,white);
+    letters(kit,G,'25',w/2-.14,2.4,.02,w*.5,.44,white);
+    kit.face(G,[[w/2+.14,2.42,.02],[w/2+.19,2.42,.02],[w/2+.37,2.82,.02],[w/2+.32,2.82,.02]],ink);
+    for(const [x,y] of [[w/2+.16,2.72],[w/2+.35,2.51]])kit.face(G,Array.from({length:8},(_,i)=>[x+.06*Math.cos(i*PI/4),y+.08*Math.sin(i*PI/4),.02]),ink);
+    for(const y of [1.6,1.78,3.62])kit.box(G,.1,w-.1,y,y+.04,0,.01,signboard);
   }
   // The round entablatures, deep enough to stand over the columns.
   const over=(y,h,out)=>light?[[0,y],[.62,y],[.62,y+h*.6],[out,y+h*.8],[out,y+h*.95],[0,y+h]]:
@@ -580,12 +648,20 @@ function body(c){
   kit.poly([centre,...sh].map(p=>[p[0],roof,p[1]]),lead);
   // Long stacks of brick that stood behind the slate, and the skylight of the great stair.
   const block=(F,l,r,d0,d1,b,t,m)=>kit.box(F,l,r,b,t,d0,d1,m,{foot:false})||kit.face(F,[[r,b,d0],[l,b,d0],[l,t,d0],[r,t,d0]],m);
-  for(const [l,r] of [[19.2,20.1],[28,28.9],[54.5,55.4],[62.4,63.3]]){
-    block(W,l,r,-10.5,-5.2,roof,35.6,chimney);
-    if(!light)kit.sweep([along(W,l,-5.2),along(W,r,-5.2)],[[0,35.1],[.12,35.2],[.12,35.45],[0,35.6]],chimney);
+  // Each is a broad, thin rank of flues standing along State Street, with a row of pots on top.
+  for(const [l,r,t] of [[22.6,27,36.6],[33.6,37.7,36.8],[44.9,48.4,36],[54.4,58.2,35.2],[63.2,66.8,34.6]]){
+    block(W,l,r,-5.9,-4.8,roof,t,chimney);
+    if(light)continue;
+    const q=[along(W,l,-5.9),along(W,l,-4.8),along(W,r,-4.8),along(W,r,-5.9)];
+    kit.sweep(q,[[0,t-.5],[.12,t-.42],[.12,t-.06],[0,t]],chimney,{closed:true});
+    const k=Math.round((r-l)/.42);
+    for(let i=0;i<k;i++)kit.turned(along(W,l+(i+.5)*(r-l)/k,-5.35),[[.17,t-.02],[.14,t+.5],[.18,t+.56],[.18,t+.66],[.1,t+.66]],pot,{segments:7,cap:false});
+    // Shallow pilasters mark the flues.
+    for(let i=1;i<k;i+=2)kit.box(W,l+i*(r-l)/k-.09,l+i*(r-l)/k+.09,roof,t-.5,-4.8,-4.74,chimney,{foot:false,top:false});
   }
-  for(const e of [16.5,22.5,63,69])block(N,N.w-e-.9,N.w-e,-10,-5.4,roof,32.6,chimney);
   block(W,34,46,-34,-22,roof,roof+1.2,lead);
+  // A dark lining a little way in, so no daylight shows at the joints of the fronts.
+  kit.rect(W,11.2,W.w-.1,foot,23.4,-.7,finish('#191817'));kit.rect(N,.1,N.w-7.8,foot,23.4,-.7,finish('#191817'));
   // Flagstones on the strip between the Monroe Street wall and the edge of the plot.
   const strip=[along(N,0,SETBACK),along(N,0,0),along(N,N.w-4,0),along(N,N.w-.1,SETBACK)];
   kit.poly([strip[0],strip[1],strip[2],strip[3]].reverse().map(p=>[p[0],.03,p[1]]),finish('#9b958a','stone'));
