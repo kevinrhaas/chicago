@@ -751,6 +751,9 @@ export function fitRegulars(root, { sceneId = null } = {}) {
     const ends = lod <= BELT_END.upTo ? taperBeltEnds(belts, coat, carried, cz) : [];
     // What lies on this coat (the belts, the buttons, the collar) is laid by its height read rightly (human-fair.js, T-4729).
     coat.geometry.userData = { ...coat.geometry.userData, fairRidersAsCut: true };
+    // The belts take the weights of the coat cloth nearest each point (human-layover.js rideNearest, T-4729 round 15);
+    // the far level's few large faces keep the cast (read nearest, they stood further off the coat as he moved).
+    if (lod <= BELT_END.upTo) belts.geometry.userData.rideNearest = true;
     appendLoops(belts, loops);
     // The cartridge box hung from the belt and laid to the back (round 9), after the tails are drawn down.
     let hung = null;

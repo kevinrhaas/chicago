@@ -315,6 +315,8 @@ function renormal(mesh, idx, groupOf, push, Q, Binv) {
 
 /** Pieces whose cut edge is faired (a stair left where they were cut out of a garment's faces). */
 export const FAIR = /^(white_collar|apron_bib|apron_straps|apron_strap_frills|coat_collar|coat_collar_red|crossbelts|child_collar|shirt_collar|pinafore_bib|standing_collar|shirt_collar_points)$/;
+/** T-4729: of those, the straps whose sides are run along their smoothed line (in or out) rather than filled out to the teeth. */
+export const STRAP_FAIR = /^crossbelts$/;
 /** Garments whose neckline alone is faired (it lies over the foot of a collar sewn into it). */
 export const FAIR_NECK = /^coat_body$/;
 const NECK_R = 0.12;
@@ -443,7 +445,7 @@ function skinNear(skin) {
  * collar's front opening) is held. The cloth's thickness (the cap round a thin slab's edge)
  * moves with its edge. Returns { moved, max_m, loops } or null.
  */
-export function fairEdges(mesh, skin = null, { around = null } = {}) {
+export function fairEdges(mesh, skin = null, { around = null, strap = false } = {}) {
   if (!mesh?.isSkinnedMesh) return null;
   const W = weld(mesh), { P, loops, G } = W;
   const out = skinNear(skin);
@@ -518,10 +520,12 @@ export function fairEdges(mesh, skin = null, { around = null } = {}) {
       envS[i] = acc / w;
     }
     for (let i = 0; i < m; i++) {
-      let d = Math.max(0, envS[i] - e[i]);
+      // A strap (STRAP_FAIR) runs along its smoothed line, in or out: filled out to the teeth, its
+      // sides' teeth over a curving shoulder stood out into spikes where the notch between was held.
+      let d = strap ? -e[i] : Math.max(0, envS[i] - e[i]);
       d *= 1 - smooth((turn[i] - CORNER_DEG) / 20);
-      d = Math.min(d, FAIR_MAX_M);
-      if (d < 2e-4) continue;
+      d = Math.max(-FAIR_MAX_M, Math.min(d, FAIR_MAX_M));
+      if (Math.abs(d) < 2e-4) continue;
       loopShift.push([loop[i], d * Bs[i * 3], d * Bs[i * 3 + 1], d * Bs[i * 3 + 2]]);
     }
   }
@@ -1286,7 +1290,7 @@ export function dressCollars(root) {
       if (!FAIR.test(name) && !FAIR_NECK.test(name)) continue;
       const neck = FAIR_NECK.test(name) ? neckOf(m) : null;
       if (FAIR_NECK.test(name) && !neck) continue;
-      const r = fairEdges(m, skin, { around: neck });
+      const r = fairEdges(m, skin, { around: neck, strap: STRAP_FAIR.test(name) });
       if (r) report.push({ mesh: m.name, fair: name, ...r });
     }
     // Round 4: a collar drawn down over its dress's stand (at the two near levels only: a far

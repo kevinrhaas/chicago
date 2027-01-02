@@ -452,6 +452,7 @@ function rideOn(mesh, W, N, casts) {
   if (!si || !sw) return;
   const names = mesh.skeleton.bones.map((b) => b.name), local = new Map(names.map((n, i) => [n, i]));
   const full = sw.normalized ? 255 : 1;
+  if (mesh.geometry.userData.rideNearest) { rideNearest(mesh, W, casts, local, full); return; }
   for (let g = 0; g < W.G; g++) {
     const nx = N[g * 3], ny = N[g * 3 + 1], nz = N[g * 3 + 2];
     let best = Infinity, bc = null;
@@ -465,6 +466,51 @@ function rideOn(mesh, W, N, casts) {
     const w = weightsAt(bc, p); if (!w) continue;
     setWeights(si, sw, W.members[g], w, local, full);
   }
+  si.needsUpdate = true; sw.needsUpdate = true;
+}
+
+/**
+ * T-4729 (People H22 round 15): a strap marked `rideNearest` (the 1812 regulars' crossbelts,
+ * human-regulars.js) takes the weights of the garment cloth nearest each of its points, blended
+ * over the triangle there, within RIDE_NEAREST_M. Cast in along the strap's own normal (above),
+ * the crossbelts, crumpled over the shoulder and wound both ways, missed the coat at about a third
+ * of their points, which kept the weights of the coat's nearest vertex (human-collar.js
+ * followWeights): over the shoulder neighbouring points then differed by up to a third of the
+ * arm's weight, and as the arms came down from the bind pose their outer edge stood out in
+ * spikes of 2 to 3 cm ("white shards" in the review of round 14). Only the garments' cloth is
+ * read: not the skin, the box or the stock, nor a collar or cuff (a belt beside the collar that
+ * took its weights went with the neck, in a saw along its inner edge).
+ */
+export const RIDE_NEAREST_M = 0.03, RIDE_EVEN_ITERS = Object.freeze([1, 1, 0, 0]);
+function rideNearest(mesh, W, casts, local, full) {
+  const si = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.skinWeight;
+  const wt = new Array(W.G).fill(null);
+  const cloth = casts.filter((c) => /^garment_/.test(c.u.material?.name ?? '') && !/(collar|cuffs?)(_|$)/.test(c.u.name ?? ''));
+  for (let g = 0; g < W.G; g++) {
+    const x = W.P[g * 3], y = W.P[g * 3 + 1], z = W.P[g * 3 + 2];
+    let best = RIDE_NEAREST_M, bc = null;
+    for (const c of cloth) {
+      const h = c.near(x, y, z); if (h < 0) continue;
+      const d = Math.hypot(c.U.P[h * 3] - x, c.U.P[h * 3 + 1] - y, c.U.P[h * 3 + 2] - z);
+      if (d < best) { best = d; bc = c; }
+    }
+    if (!bc) continue;
+    const w = weightsAt(bc, [x, y, z]); if (w) wt[g] = w;
+  }
+  // evened over the strap's neighbours, RIDE_EVEN_ITERS times, so it moves as one band
+  const lod = +(/_lod(\d)$/.exec(mesh.name ?? '')?.[1] ?? 0);
+  for (let it = 0; it < (RIDE_EVEN_ITERS[lod] ?? 0); it++) {
+    const next = wt.map((w, g) => {
+      if (!w) return w; const acc = new Map(); let c = 0;
+      for (const h of W.nb[g]) { if (!wt[h]) continue; c++; for (const [b, x] of wt[h]) acc.set(b, (acc.get(b) ?? 0) + x); }
+      if (!c) return w; const out = new Map();
+      for (const [b, x] of w) out.set(b, 0.5 * x);
+      for (const [b, x] of acc) out.set(b, (out.get(b) ?? 0) + 0.5 * x / c);
+      return out;
+    });
+    wt.splice(0, wt.length, ...next);
+  }
+  for (let g = 0; g < W.G; g++) if (wt[g]) setWeights(si, sw, W.members[g], wt[g], local, full);
   si.needsUpdate = true; sw.needsUpdate = true;
 }
 

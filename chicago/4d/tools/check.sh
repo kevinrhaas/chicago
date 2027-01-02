@@ -11629,6 +11629,19 @@ step "The Potawatomi woman's blanket stays over her sleeve with her hands claspe
 # Added at the end to keep earlier steps in their --part k/N slots.
 step "Coat armpits no longer fold or shade as a nick (T-4727)" \
   node tools/test_human_h22_round14.mjs
+# T-4729 (People H22 follow-up, round 15; the round 14 review, collars/soldier-crossbelts-1812-
+# shoulders-front and -back): white shards stood out from the 1812 private's crossbelts beside the
+# collar and their tops folded over the shoulders in uneven corners. Cast in along their own crumpled
+# normals, a third of their points missed the coat and kept the weights of its nearest vertex, so as
+# the arms came down from the bind pose neighbouring points went different ways. They now take the
+# weights of the coat cloth nearest each point (human-layover.js rideNearest, LOD0-2) and their
+# sides run along their smoothed line (human-collar.js STRAP_FAIR). On the real exports dressed by
+# dress()'s own passes (CPU, about 10 s), idle, walking, turning and with the arms out, forward and
+# back: over the shoulder no belt point stands out from its place on the coat, the outline runs on,
+# and the coat stays under them. Not a visual review. Added at the end to keep earlier steps in
+# their --part k/N slots.
+step "The 1812 private's crossbelts keep clean edges over the shoulder as he moves, no shards, the coat under them (T-4729)" \
+  node tools/test_human_h22_belt_shoulders.mjs
 
 check_summary
 exit $CHECK_FAILED
