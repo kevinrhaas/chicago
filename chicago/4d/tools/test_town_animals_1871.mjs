@@ -322,6 +322,32 @@ layer.setDetail('full');
 layer.update(.016, yard);
 assert.ok(lightDrawn <= layer.stats.drawn);
 layer.dispose();
+// T-4948: complementary dither partitions one silhouette. On Light the cow
+// has no near mesh, so its far mesh alone must carry both shares.
+const solo = await createTownAnimals1871({ doc: { ...doc, rows: [[1, 0, 0, 0, 0, 0, 0, 0, 1]] }, floorAt: () => 0 });
+solo.setHour('11:00');
+for (const detail of ['light', 'balanced', 'full']) {
+  solo.setDetail(detail);
+  const { near, far } = REACH[detail];
+  const coverage = (distance, expected) => {
+    solo.update(0, { position: new THREE.Vector3(distance, 1.6, 0) });
+    const weight = level => {
+      const mesh = solo.group.getObjectByName('town-animals-cow-' + level);
+      return mesh.count ? mesh.userData.attrs.anim.getW(0) : 0;
+    };
+    if (detail === 'light') assert.equal(weight('near'), 0);
+    assert.ok(Math.abs(weight('near') + weight('far') - expected) < 1e-6, `${detail} body at ${distance} m`);
+    const shadow = solo.group.getObjectByName('town-animals-shadow');
+    assert.equal(shadow.count, 1);
+    assert.ok(Math.abs(shadow.geometry.attributes.aFade.getX(0) - expected) < 1e-6, `${detail} shadow at ${distance} m`);
+  };
+  for (let offset = -M.BAND_M / 2; offset <= M.BAND_M / 2; offset++) coverage(near + offset, 1);
+  coverage(far - M.OUTER_M / 2, .5);
+  solo.setFire({ minute: 90, catchMinute: () => 100 });
+  coverage(near, .5);
+  solo.setFire(null);
+}
+solo.dispose();
 
 console.log(`town animals 1871: ${animals.length} animals (${Object.entries(counts).map(([k, v]) => `${k} ${v}`).join(', ')}); `
   + `bodies near/far ${KINDS.map((k) => `${k} ${tris[k].near}/${tris[k].far}`).join(', ')}; `
