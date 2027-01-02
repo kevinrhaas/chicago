@@ -32,9 +32,9 @@ from pathlib import Path
 import unreal
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import slice_rules  # noqa: E402
 import tile_frame  # noqa: E402
 import tiles_bundle as tb  # noqa: E402
+import web_levels  # noqa: E402
 os.environ['CHICAGO_SOURCE'] = str(Path(__file__).resolve().parents[3])   # import_masters reads its helpers beside itself
 import import_masters  # noqa: E402
 
@@ -193,7 +193,7 @@ lap('materials', t)
 
 # --- prototypes: one mesh, the web's detail levels as its LODs ---
 t = time.time()
-VIEW = slice_rules.WEB_LENS   # Unreal measures a piece against the picture's height
+VIEW = web_levels.WEB_LENS   # Unreal measures a piece against the picture's height
 import_files([(EXPORT / f'{u}.glb', folder(u)) for u in todo.get('prototypes', [])], False)
 for u in todo.get('prototypes', []):
     name = u.split('/')[1]
@@ -343,6 +343,21 @@ def decompose(m):
     return m[12:15], q, s
 
 
+_measured = {}
+
+
+def measured(mesh):
+    """A mesh's own box in the renderer's axes, in metres, and the corners of each of its levels."""
+    name = mesh.get_path_name()
+    if name not in _measured:
+        box = mesh.get_bounding_box()
+        corners = [meshes_sys.get_number_verts(mesh, i) for i in range(meshes_sys.get_lod_count(mesh))]
+        if not all(corners):
+            error(name, f'a level of it says it has no corners: {corners}, so its pieces would change their detail at a guess')
+        _measured[name] = *([v.x / 100, v.z / 100, v.y / 100] for v in (box.min, box.max)), corners
+    return _measured[name]
+
+
 def instanced(actor, mesh, rows, hierarchical, gone_m, shades=True, stops=False, distances=()):
     handle = subobjects.k2_gather_subobject_data_for_instance(actor)[0]
     cls = unreal.HierarchicalInstancedStaticMeshComponent if hierarchical else unreal.InstancedStaticMeshComponent
@@ -357,7 +372,7 @@ def instanced(actor, mesh, rows, hierarchical, gone_m, shades=True, stops=False,
     if gone_m:
         comp.set_cull_distances(0, int(gone_m * 100))
     if hierarchical:
-        comp.set_editor_property('instance_lod_distance_scale', slice_rules.levels_as_on_the_web(rows, mesh.get_bounds().sphere_radius / 100, distances))
+        comp.set_editor_property('instance_lod_distance_scale', web_levels.scale(rows, *measured(mesh), distances))
     comp.add_instances([unreal.Transform(cm(*r[0:3]), turned(r[3:7]).rotator(), unreal.Vector(r[7], r[9], r[8])) for r in rows], False, False)
     if len(rows[0]) > 10:   # the web's own tint of each piece, and what paints a stand-in house's front, for a material to read
         comp.set_num_custom_data_floats(len(rows[0]) - 10)

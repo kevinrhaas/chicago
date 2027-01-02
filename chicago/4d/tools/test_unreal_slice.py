@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """The Unreal web slice's rules that need no engine: surfaces, light, Nanite, doubled street strips, pairs."""
+import ast
 import json
 import math
 import random
@@ -38,6 +39,7 @@ import web_paving  # noqa: E402
 import web_south  # noqa: E402
 import web_fair33  # noqa: E402
 import web_leaves  # noqa: E402
+import web_levels  # noqa: E402
 import web_light  # noqa: E402
 import web_water  # noqa: E402
 import web_relief  # noqa: E402
@@ -234,6 +236,44 @@ const back = await unpacked(fs.readFileSync(process.argv[2])); if (back.length !
             self.assertFalse((web_sky.read(Path(d) / 'web.gz', [w // 2, h * 2]) == half.reshape(h * 2, w // 2, 3)).all())      # read by other rows
             with self.assertRaisesRegex(ValueError, 'are no'):
                 web_sky.read(Path(d) / 'web.gz', [w, h + 1])
+
+    def dome_shows(self, here, edit=lambda s: s):
+        """tile_sky.py's own web_look in a pretended engine, and its text run for one point of the dome: the light it sends."""
+        tree = ast.parse((SLICE / 'tile_sky.py').read_text())
+        made = []
+        def create(look, kind, x, y):
+            made.append(Thing(str(kind), into={}))
+            return made[-1]
+        at = {'unreal': mock.MagicMock(), 'tools': mock.MagicMock(), 'HOME': '', 'mel': types.SimpleNamespace(create_material_expression=create, connect_material_expressions=lambda *a: True, connect_material_property=lambda *a: True, recompile_material=lambda m: None)}
+        exec(compile(ast.Module([n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'web_look'], []), 'tile_sky.py', 'exec'), at)
+        sun = self.way(*self.SUN)
+        at['web_look'](None, {'lowest': web_sky.layout(), 'ev100': 15.0, 'sun': {'toward': sun.tolist(), 'from_cos': 0.99995, 'over': 0.00002, 'light': [9.0, 8.0, 7.0]}})
+        code = edit(next(e.props['code'] for e in made if 'code' in e.props))
+        code = re.sub(r'Texture2DSampleGrad\([^)]*\)\.rgb', 'Back', code)
+        have = {'Here': tuple(float(v) * 60000 for v in here), 'Eye': (0.0, 0.0, 0.0), 'Back': (0.1, 0.2, 0.3)}
+        return shader_run_1871.Shader(shader_run_1871.bare(code), 'hlsl', {k: 3 for k in have}, None).run([dict(have)] * 3, ())[1]
+
+    def test_the_sun_is_a_disc_and_the_dome_sends_light(self):
+        """Inside the disc the sun's own light, outside it the picture, and both times 2 ** ev100: the picture holds exposed light."""
+        bearing, high = self.SUN
+        def both(edit=lambda s: s):
+            return [[round(v / 2 ** 15, 4) for v in self.dome_shows(self.way(bearing, h), edit)] for h in (high, high - 0.3, high - 1.5, 5)]
+        want = [[9, 8, 7], [9, 8, 7], [0.1, 0.2, 0.3], [0.1, 0.2, 0.3]]
+        self.assertEqual(both(), want)
+        for old, new in (('1 - smoothstep(', 'smoothstep('), ('return lit * 32768', 'return lit * 1')):
+            self.assertNotEqual(both(lambda s, a=old, b=new: s.replace(a, b)), want, old)
+
+    def test_the_cubes_faces_are_the_graphics_cards(self):
+        """Which face and which point of it a way falls on, by Direct3D's own table, and that face_ways says the same the other way round. No helper of web_sky's has a part in it."""
+        np = web_sky.np
+        faces, _ = web_sky.face_ways(64)
+        for spot in (self.SUN, self.CLOUD, (90, 5), (270, 5), (5, 3), (185, 8), (300, 80), (80, -70)):
+            x, y, z = self.way(*spot)
+            # the face, what runs to its right and what runs down it
+            face, right, down, most = max(((0, -z, -y, x), (1, z, -y, -x), (2, x, z, y), (3, x, -z, -y), (4, x, -y, z), (5, -x, -y, -z)), key=lambda f: f[3])
+            column, row = (int((v / most + 1) / 2 * 64) for v in (right, down))
+            there = faces[face, row, column]
+            self.assertGreater(there @ self.way(*spot) / np.linalg.norm(there), math.cos(math.radians(1.5)), spot)
 
     def test_the_screen_shows_the_webs_colour(self):
         np = web_sky.np
@@ -544,7 +584,7 @@ class Thing:
 class Engine:
     """tile_materials.py run as it stands in an engine that only writes down what it is asked to build: {surface: its nodes and joins} and what
     each instance is given. What a pixel comes to is not seen here; that a surface asks for something, and that it reaches the light, is."""
-    def __init__(self, year, materials, patches=None):
+    def __init__(self, year, materials, patches=None, leaves=None):
         self.masters, self.given = {}, {}
         engine = types.ModuleType('unreal')
         engine.__getattr__ = lambda k: Name(k)
@@ -579,13 +619,13 @@ class Engine:
         Edits.set_material_instance_parent = staticmethod(lambda mi, m: self.given.setdefault(mi.name, {}).update(parent=m.name))
         Edits.update_material_instance = Edits.recompile_material = staticmethod(lambda m: None)
         engine.MaterialEditingLibrary = Edits
-        instance = lambda path: types.SimpleNamespace(asset_class_path=types.SimpleNamespace(asset_name='MaterialInstanceConstant'), get_asset=lambda: Thing('instance', path.split('/')[-1], parent=Thing('material', 'M_Default_Opaque')))
+        instance = lambda path: types.SimpleNamespace(asset_class_path=types.SimpleNamespace(asset_name='MaterialInstanceConstant'), get_asset=lambda: Thing('instance', path.split('/')[-1], parent=Thing('material', 'M_Default_Mask_DS' if 'timber_' in path else 'M_Default_Opaque')))
         engine.EditorAssetLibrary = types.SimpleNamespace(does_asset_exist=lambda p: False, list_assets=lambda p, **k: [f'{p}/{p.split("/")[-1]}'], find_asset_data=instance, load_asset=engine.load_asset)
         engine.EditorLoadingAndSavingUtils = types.SimpleNamespace(save_packages=lambda *a: True)
         with tempfile.TemporaryDirectory() as d:
             (Path(d) / 'MANIFEST.json').write_text(json.dumps({'materials': materials, 'grid': {'tile_m': 200}}))
             job = Path(d) / 'job.json'
-            job.write_text(json.dumps({'root': '/Game/WebSlice/x', 'year': year, 'export': d, 'surfaces_result': f'{d}/result.json', 'dress': [f'materials/{k}' for k in materials], 'web_patches': patches}))
+            job.write_text(json.dumps({'root': '/Game/WebSlice/x', 'year': year, 'export': d, 'surfaces_result': f'{d}/result.json', 'dress': [f'materials/{k}' for k in materials], 'web_patches': patches, 'leaves': leaves}))
             kept = {k: v for k, v in sys.modules.items() if k not in ('tile_fair33', 'tile_patches')}
             with mock.patch.dict(sys.modules, {**kept, 'unreal': engine}, clear=True), mock.patch.dict('os.environ', TILES_JOB=str(job)):
                 runpy.run_path(str(SLICE / 'tile_materials.py'))
@@ -605,13 +645,15 @@ class Engine:
 class WhatASurfaceIsBuiltOf(unittest.TestCase):
     """tile_materials.py in a pretended engine: a helper that nobody calls, or whose answer goes nowhere, is seen here."""
     BARK, FRONT, GABLE, WALL, TRODDEN, WALK = 'bark_012345678010', 'fronts_brick_0123456789ab', 'mat_1123456789ab', 'mat_2123456789ab', 'fair_street_worn_0123456789ab', 'fair_street_1123456789ab'
+    TIMBER, STREET = 'timber_leaves_0123456789ab', 'timber_leaves_1123456789ab'
+    DAY = {'turn': 0.763, 'wilt': 0.16, 'fresh': 0.0, 'dry': 1.0}
 
     @classmethod
     def setUpClass(cls):
         with tempfile.TemporaryDirectory() as d:
             patches = web_patches.read(Path(d), '1871')
             cls.engine = Engine('1871', {cls.BARK: {'corner_times': 2}, cls.FRONT: {'over': {'match': [1.5, 1.25, 1.1], 'lift': 1 / 45}}, cls.GABLE: {'stretched': True}, cls.WALL: {},
-                                         cls.TRODDEN: {'paving': 'worn', 'second': 'fairEdge'}, cls.WALK: {'paving': 'worn'}}, patches)
+                                         cls.TRODDEN: {'paving': 'worn', 'second': 'fairEdge'}, cls.WALK: {'paving': 'worn'}, cls.TIMBER: {}, cls.STREET: {'card_from_m': 44}}, patches, cls.DAY)
 
     def test_nothing_is_refused(self):
         self.assertEqual(self.engine.errors, [])
@@ -645,6 +687,49 @@ class WhatASurfaceIsBuiltOf(unittest.TestCase):
         self.assertEqual(sorted(cut[0].props['into']), ['Dust', 'Edge', 'Grit'])
         self.assertTrue(any(e.kind == 'TextureCoordinate' and e.props.get('coordinate_index') == 1 for e in cut))
         self.assertNotIn('MP_OPACITY_MASK', self.engine.masters['M_Year_FairStreet'].props['ends'])
+
+    LEAVES = 'M_Year_Leaves_Crown'
+
+    def crown(self, part, prop, master=LEAVES):
+        """The one node of the crown's surface that runs web_leaves' text `part`, among those `prop` is worked out from."""
+        code = {**web_leaves.crown(leaves=self.DAY), **web_leaves.read(day=self.DAY)}[part]
+        found = [e for e in self.engine.behind(master, prop) if e.props.get('code') == code]
+        self.assertEqual(len(found), 1, (part, prop))
+        return found[0]
+
+    def test_the_suns_light_in_a_crown_reaches_the_colour_and_what_passes_through(self):
+        lit, dusty = self.crown('lit', 'MP_BASE_COLOR'), self.crown('dusty', 'MP_BASE_COLOR')
+        last = self.engine.masters[self.LEAVES].props['ends']['MP_BASE_COLOR'][0]
+        self.assertEqual((last.kind, last.props['into']['B']), ('Multiply', (lit, '')))      # the beam's own numbers, last of all
+        self.assertIs(last.props['into']['A'][0].props['into']['A'][0], dusty)
+        self.assertEqual(self.crown('lit', 'MP_SUBSURFACE_COLOR'), lit)
+        for end in ('MP_BASE_COLOR', 'MP_SUBSURFACE_COLOR'):      # once each, and the light from within never into a colour
+            self.assertEqual([o for e in self.engine.behind(self.LEAVES, end) for a, o in e.props['into'].values() if a is lit], [''])
+        self.assertIn((lit, 'Within'), [v for e in self.engine.behind(self.LEAVES, 'MP_EMISSIVE_COLOR') for v in e.props['into'].values()])
+        self.assertEqual(dusty.props['into']['Membrane'], (self.crown('leaf', 'MP_BASE_COLOR'), 'Membrane'))
+        self.assertEqual(lit.props['into']['Membrane'], (dusty, 'Left'))
+
+    def test_a_branch_is_measured_from_its_tree_and_before_the_wind(self):
+        limb = self.crown('reach', 'MP_BASE_COLOR').props['into']['Limb'][0].props['into'][''][0]
+        here, root = (limb.props['into'][k][0] for k in 'AB')
+        self.assertEqual((limb.kind, here.kind, here.props['world_position_shader_offset']), ('Subtract', 'WorldPosition', 'WPT_EXCLUDE_ALL_SHADER_OFFSETS'))
+        self.assertEqual((root.kind, root.props['transform_source_type'], root.props['transform_type']), ('TransformPosition', 'TRANSFORMPOSSOURCE_INSTANCE', 'TRANSFORMPOSSOURCE_WORLD'))
+        self.assertEqual(root.props['into'][''][0].props['constant'], (0, 0, 0, 1))
+
+    def test_a_street_tree_says_from_where_it_is_a_picture(self):
+        self.assertEqual([self.engine.given[k]['parent'] for k in (self.TIMBER, self.STREET)], [self.LEAVES] * 2)
+        self.assertEqual(self.engine.given[self.STREET]['CardFrom'], 44.0)
+        self.assertNotIn('CardFrom', self.engine.given[self.TIMBER])
+        far = self.crown('lit', 'MP_BASE_COLOR').props['into']['Far'][0].props['into'][''][0]
+        self.assertEqual(far.props['code'], web_leaves.FAR)
+        self.assertEqual(far.props['into']['CardFrom'][0].props['default_value'], web_leaves.NEVER_M)
+        off = far.props['into']['Stand'][0].props['into'][''][0]
+        self.assertEqual([off.props['into'][k][0].kind for k in 'AB'], ['TransformPosition', 'CameraPositionWS'])      # the whole tree at once, from its foot
+
+    def test_a_leaf_is_as_rough_and_as_glossy_as_its_numbers(self):
+        rough, shine = (self.engine.masters[self.LEAVES].props['ends'][k][0] for k in ('MP_ROUGHNESS', 'MP_SPECULAR'))
+        gloss = self.crown('gloss', 'MP_ROUGHNESS')
+        self.assertEqual([(e.kind, e.props['r'], e.props['g'], e.props['into']['']) for e in (rough, shine)], [('ComponentMask', True, False, (gloss, '')), ('ComponentMask', False, True, (gloss, ''))])
 
 
 class WhatRenewsAMaterial(unittest.TestCase):
@@ -1703,12 +1788,20 @@ class LeavesTest(unittest.TestCase):
         kinds = {k: len(v) if isinstance(v, tuple) else 1 for k, v in have.items()}
         return shader_run_1871.Shader(shader_run_1871.bare(body), 'glsl', kinds, None).run([dict(have)] * 3, ('directDiffuse', 'indirectDiffuse', 'directSpecular'))[0]
 
-    def our_crown(self, limb, thin, front, near, said=None):
-        said, run = said or web_leaves.crown(), lambda code, **have: shader_run_1871.Shader(shader_run_1871.bare(code), 'hlsl', {k: len(v) if isinstance(v, tuple) else 1 for k, v in have.items()}, None).run([dict(have)] * 3, tuple(k for k in have if k == 'Within'))
+    DRY = {'turn': 0.763, 'wilt': 0.16, 'fresh': 0.0, 'dry': 1.0}      # 1871, 8 October, as season.js works it out
+
+    @staticmethod
+    def run_ours(code, want=(), **have):
+        return shader_run_1871.Shader(shader_run_1871.bare(code), 'hlsl', {k: len(v) if isinstance(v, tuple) else 1 for k, v in have.items()}, None).run([dict(have)] * 3, want)
+
+    def our_crown(self, limb, thin, front, near, said=None, far=0.0):
+        said, run = said or web_leaves.crown(), self.run_ours
         x = lambda v, k=1: (v[0] * k, v[2] * k, v[1] * k)      # noqa: E731, Unreal counts centimetres, and its third number is the height
+        lies = {'N': x(self.NORMAL), 'Front': front}
         side = run(said['reach'], Limb=x(limb, 100))[1]
-        out, beam = run(said['lit'], Colour=self.COLOUR, Membrane=thin, chiCrownSide=side, N=x(self.NORMAL), L=x(self.SUN), Front=front, Within=(0.0,) * 3)
-        rough, shine = run(said['gloss'], Membrane=thin, Near=x(near, 100), Front=front)[1]
+        left, colour = run(said['dusty'], ('Left',), Colour=self.COLOUR, Membrane=thin, Left=0.0, **lies)
+        out, beam = run(said['lit'], ('Within',), Colour=colour, Membrane=left['Left'], chiCrownSide=side, L=x(self.SUN), Far=far, Within=(0.0,) * 3, **lies)
+        rough, shine = run(said['gloss'], Membrane=thin, Near=x(near, 100), Far=far, **lies)[1]
         return beam, tuple(v / web_leaves.in_days_light() for v in out['Within']), rough, shine * 2
 
     def crowns_apart(self, **more):
@@ -1751,34 +1844,162 @@ class LeavesTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 web_leaves.crown(f)
 
-    def test_a_spray_is_graded_as_on_the_web(self):
+    def test_a_street_tree_far_off_is_lit_like_the_webs_picture_of_it(self):
+        """tree-cards.js: patchLeafLight(lowSpec): the sky's share of its colour, no crown in the sun's light or the sky's, and roughness 0.94."""
+        text = web_leaves.LIGHT.read_text()
+        line = text.split('float chiLeafFill = 1.0;')[1].split('${lowSpec')[0].replace('#if NUM_DIR_LIGHTS > 0', '').replace('#endif', '').replace('reflectedLight.', '').replace('${mask}', 'chiMembrane').replace('directionalLights[0].direction', 'Ray')
+        for limb, thin, front in self.PLACES:
+            have = {'chiMembrane': thin, 'normal': self.NORMAL, 'diffuseColor': (*self.COLOUR, 1.0), 'uLeafSky': 0.22, 'Ray': self.SUN, 'indirectDiffuse': (0.0,) * 3}
+            web = shader_run_1871.Shader(shader_run_1871.bare('float chiLeafFill = 1.0;' + line), 'glsl', {k: len(v) if isinstance(v, tuple) else 1 for k, v in have.items()}, None).run([dict(have)] * 3, ('indirectDiffuse',))[0]['indirectDiffuse']
+            beam, inner, rough, shine = self.our_crown(limb, thin, front, (80.0, 2.0, 9.0), far=1.0)
+            self.assertEqual(tuple(beam), (1, 1, 1))
+            self.assertLess(max(abs(a - b) for a, b in zip(web, inner)), 1e-6)
+            self.assertEqual((round(rough, 6), shine), (0.94, 1))
+        self.assertGreater(self.our_crown((-4.0, 7.0, 1.5), 1.3, 1, (80.0, 2.0, 9.0))[0][0], 1.9)      # the timber keeps its crown's light at every distance
+        far = lambda m, start: self.run_ours(web_leaves.FAR, Stand=(m * 60.0, m * 80.0, 900.0), CardFrom=start)[1]      # noqa: E731
+        self.assertEqual([far(m, 44.0) for m in (0.0, 42.0, 44.0, 46.0, 400.0)], [0, 0, 0.5, 1, 1])
+        self.assertEqual(far(9000.0, web_leaves.NEVER_M), 0)
+        self.assertIn('roughness: 0.94,', (web_leaves.WEB / 'tree-cards.js').read_text())
+        self.assertIn("patchLeafLight(material, { lowSpec: true, mask: 'chiMembrane' })", (web_leaves.WEB / 'tree-cards.js').read_text())
+
+    def spray_apart(self, day, change=lambda s: s):
+        """A spray's and a blade's colour and thinness by leaf-soft.js itself and by what Unreal gets, on a day."""
         text = web_leaves.SOURCE.read_text()
         grade = text.split('// a spray darkens toward its twig')[1].split('\n', 1)[1].split('#endif\n}\n${at}')[0]
         for a, b in (('${LEAF_ROWS.toFixed(1)}', '6.0'), ("${!lowSpec ? `", ''), ("${relief ? 'vMapUv.x<-.5 ? chiBladeId :' : ''}", 'vMapUv.x<-.5 ? chiBladeId :'), ("` : ''}", ''), ('${relief ? `', '')):
             self.assertIn(a, grade)
             grade = grade.replace(a, b)
-        said = web_leaves.read()['leaf']
+        grade += text.split('// Fresh tissue transmits more than a dry, aging margin.\n')[1].split('\n')[0]
+        said, worst = change(web_leaves.read(day=day)['leaf']), 0
         for uv, seen in (((0.13, 0.55), (0.2, 0.3, 0.1, 0.9)), ((0.61, 0.34), (0.02, 0.03, 0.01, 0.6)), ((0.9, 0.97), (0.5, 0.6, 0.4, 1.0))):
-            have = {'vMapUv': uv, 'sampledDiffuseColor': seen, 'diffuseColor': seen, 'chiMembrane': 1.0, 'chiBladeId': 0.5, 'chiTissue': 1.0, 'chiVeinHeight': 0.0, 'bumpScale': 0.0, **{k: 0.0 for k in ('chiCanopyTurn', 'chiCanopyHeat', 'chiCanopyLife')}}
+            have = {'vMapUv': uv, 'sampledDiffuseColor': seen, 'diffuseColor': seen, 'chiMembrane': 1.0, 'chiBladeId': 0.5, 'chiTissue': 1.0, 'chiVeinHeight': 0.0, 'bumpScale': 0.0,
+                    'chiCanopyTurn': day['turn'], 'chiCanopyHeat': day['wilt'], 'chiCanopyLife': day['fresh']}
             web = shader_run_1871.Shader(shader_run_1871.bare(grade), 'glsl', {k: len(v) if isinstance(v, tuple) else 1 for k, v in have.items()}, None).run([dict(have)] * 3, ('diffuseColor', 'chiMembrane'))[0]
-            ours = {'Seen': seen, 'vMapUv': uv, 'chiTuft': (-1.0, -1.0), 'Wide': 0.01, 'Front': 1, 'Membrane': 0.0}
-            for code, same in ((said, True), (said.replace('lerp(.46,1.08,exposed)', 'lerp(.56,1.08,exposed)'), False)):
-                out, colour = shader_run_1871.Shader(shader_run_1871.bare(code), 'hlsl', {k: len(v) if isinstance(v, tuple) else 1 for k, v in ours.items()}, None).run([dict(ours)] * 3, ('Membrane',))
-                apart = max(*(abs(a - b) for a, b in zip(web['diffuseColor'], colour)), abs(web['chiMembrane'] - out['Membrane']))
-                self.assertEqual(apart < 1e-6, same, (uv, apart))
+            out, colour = self.run_ours(said, ('Membrane',), Seen=seen, vMapUv=uv, chiTuft=(-1.0, -1.0), Wide=0.01, Front=1, Membrane=0.0)
+            worst = max(worst, *(abs(a - b) for a, b in zip(web['diffuseColor'], colour)), abs(web['chiMembrane'] - out['Membrane']))
+        return worst
+
+    def test_a_spray_is_graded_as_on_the_web(self):
+        summer = dict.fromkeys(self.DRY, 0.0)
+        for day in (summer, self.DRY, {'turn': 0.2, 'wilt': 0.05, 'fresh': 0.6, 'dry': 0.0}):
+            self.assertLess(self.spray_apart(day), 1e-4, day)      # the numbers are written with four places
+        self.assertGreater(self.spray_apart(summer, lambda s: s.replace('lerp(.46,1.08,exposed)', 'lerp(.56,1.08,exposed)')), 1e-3)
+        self.assertGreater(self.spray_apart(self.DRY, lambda s: s.replace(web_leaves.days(self.DRY), web_leaves.days(None))), 0.01)      # 1871 graded as a summer
+        self.assertGreater(self.spray_apart(self.DRY, lambda s: s.replace('-.08*chiCanopyTurn', '')), 0.01)
+
+    def test_a_dry_spell_lies_on_the_leaves(self):
+        text = web_leaves.SOURCE.read_text()
+        block = 'float chiMany' + text.split('float chiMany')[1].split('// In the dated')[0] + '{' + text.split('if (chiCanopyDust>0.) {')[1].split('\n}')[0].replace('(normal*mat3(viewMatrix))', 'normal') + '}'
+        x = lambda v: (v[0], v[2], v[1])      # noqa: E731
+        said, moved = web_leaves.crown(leaves=self.DRY), 0
+        for normal, front, near in (((0.0, 1.0, 0.0), 1, 2.0), ((0.0, 1.0, 0.0), -1, 12.0), ((0.48, 0.6, 0.64), 1, 20.0), ((0.6, -0.8, 0.0), -1, 90.0)):      # no surface is rough where it should be smooth, near or far
+            have = {'vViewPosition': (near, 0.0, 0.0), 'normal': normal, 'gl_FrontFacing': front > 0, 'chiCanopyDust': 1.0, 'canopyRain': (0.0,) * 4, 'diffuseColor': (*self.COLOUR, 1.0), 'roughnessFactor': 0.0, 'chiMembrane': 0.8}
+            web = shader_run_1871.Shader(shader_run_1871.bare(block), 'glsl', {k: len(v) if isinstance(v, tuple) else 1 for k, v in have.items()}, None).run([dict(have)] * 3, ('diffuseColor', 'roughnessFactor', 'chiMembrane'))[0]
+            left, colour = self.run_ours(said['dusty'], ('Left',), Colour=self.COLOUR, Membrane=0.8, N=x(normal), Front=front, Left=0.0)
+            rough = self.run_ours(said['gloss'], Membrane=0.8, Near=(near * 100, 0.0, 0.0), N=x(normal), Front=front, Far=0.0)[1][0]
+            self.assertLess(max(*(abs(a - b) for a, b in zip(web['diffuseColor'], colour)), abs(web['chiMembrane'] - left['Left']), abs(web['roughnessFactor'] - rough)), 1e-6)
+            moved = max(moved, abs(colour[0] - self.COLOUR[0]))
+        self.assertGreater(moved, 0.03)
+        clean = self.run_ours(web_leaves.crown()['dusty'], ('Left',), Colour=self.COLOUR, Membrane=0.8, N=(0.0, 0.0, 1.0), Front=1, Left=0.0)
+        self.assertEqual((clean[0]['Left'], tuple(round(v, 9) for v in clean[1])), (0.8, self.COLOUR))
+
+    def test_the_export_says_how_the_day_left_the_leaves(self):
+        whole = {**self.DRY, **dict.fromkeys(web_leaves.NOT_DRAWN, 0.0)}
+        self.assertIsNone(web_leaves.day_of({'id': '1871', 'shown': {'date': '1871-10-08'}}))      # an old export: the import says so aloud
+        self.assertEqual(web_leaves.day_of({'shown': {'leaves': whole}}), self.DRY)
+        with self.assertRaisesRegex(ValueError, 'dry'):
+            web_leaves.day_of({'shown': {'leaves': {k: v for k, v in whole.items() if k != 'dry'}}})
+        with self.assertRaisesRegex(ValueError, 'snow on the leaves'):
+            web_leaves.day_of({'shown': {'leaves': {**whole, 'snow': 0.5}}})
+        stamps = [run_tiles.leaves_rule({'shown': {'leaves': {**whole, 'turn': v}}}) for v in (0.763, 0.2)]
+        self.assertNotEqual(*stamps)      # another day, another surface
+
+    WOOD = ([-3.0, 0.0, -3.0], [3.0, 9.0, 3.0])      # a tree's own box
+    STILL = [0.0, 0.0, 0.0, 1.0]
+
+    def sooner(self, rows, box, corners, distances, k, scale):
+        """How many of the pieces, seen from eight sides, leave level k-1 nearer than the web's distance. Worked out as the engine does it, from its own tree."""
+        size, d = web_levels.size_of(rows), distances[k]
+        seen = [(d * size * scale + half - (rows[i][0] - mid[0]) * math.cos(a) - (rows[i][2] - mid[2]) * math.sin(a)) for pieces, mid, half in web_levels.changing(web_levels.tree(rows, *box, corners[0]), corners[k - 1])
+                for i in pieces for a in [math.radians(45 * s) for s in range(8)]]
+        return sum(x < d * 0.97 for x in seen) / len(seen), sorted(seen)[len(seen) // 2]
 
     def test_a_tree_changes_its_detail_where_the_webs_does(self):
-        levels, one = [0, 14, 42, 170, 620], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]
-        at = lambda rows, r=8.0: rules.levels_as_on_the_web(rows, r, levels)      # noqa: E731
-        for size in (0.6, 1.0, 1.4):      # Unreal: the change falls at 170 m x size x this, and the near edge of the cluster has to be there
-            scale = at([[*one, size, size, size]])
-            self.assertAlmostEqual(170 * size * scale + 8 * size, 170, 6)
-            self.assertGreaterEqual(14 * size * scale + 8 * size, 14)      # a near tree is never poorer than the web's
-        wood = [[x * 13.0, 0.0, z * 13.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0] for x in range(10) for z in range(10)]
-        self.assertLess(at(wood), at([wood[0]]))           # a cluster of six trees is wider than one tree
-        self.assertEqual(at([[*one, 9.0, 9.0, 9.0]], 40.0), 0.5 / 9)
-        self.assertEqual(rules.levels_as_on_the_web([[*one, 2.0, 2.0, 2.0]], 1.0, [0]), 0.5)
-        self.assertAlmostEqual(rules.WEB_LENS, 16 / 9 / math.tan(math.radians(85.566) / 2), 3)      # the eye of the walk and of the stills
+        levels, corners = [0, 14, 42, 170, 620], [30000, 9000, 3000, 900, 200]
+        for size in (0.6, 1.0, 1.4):      # Unreal: the change falls at the web's distance x size x this, and half a box later
+            row = [0.0, 0.0, 0.0, *self.STILL, size, size, size]
+            scale = web_levels.scale([row], *self.WOOD, corners, levels)
+            half = math.hypot(3, 4.5, 3) * size
+            for d in levels[1:4]:
+                self.assertGreaterEqual(d * size * scale + half, d * 0.999)      # never poorer than the web's
+            self.assertLess(170 * size * scale + half, 170 + half)
+        wood = [[x * 13.0, 0.0, z * 13.0, *self.STILL, 1.0, 1.0, 1.0] for x in range(12) for z in range(12)]
+        scale = web_levels.scale(wood, *self.WOOD, corners, levels)
+        for k, most in ((1, 0.11), (2, 0.11), (3, 0.51)):
+            self.assertLessEqual(self.sooner(wood, self.WOOD, corners, levels, k, scale)[0], most, levels[k])
+        self.assertEqual(web_levels.scale([[0.0, 0.0, 0.0, *self.STILL, 2.0, 2.0, 2.0]], [-1] * 3, [1] * 3, [500], [0]), 0.5)
+        self.assertAlmostEqual(web_levels.WEB_LENS, 16 / 9 / math.tan(math.radians(85.566) / 2), 3)      # the eye of the walk and of the stills
+
+    def test_a_heavy_lamp_is_a_cluster_by_itself(self):
+        """141 lamps of 5160 corners down two streets: the change at 70 m came at 20 when a cluster was taken for a sixteenth of them."""
+        box, lamps = ([-0.3, 0.0, -0.3], [0.3, 3.4, 0.3]), [[x * 30.0, 0.0, z * 95.0, *self.STILL, 1.0, 1.0, 1.0] for x in range(47) for z in range(3)]
+        corners, levels = [5160, 800], [0, 70]
+        self.assertTrue(all(len(pieces) == 1 for pieces, *_ in web_levels.changing(web_levels.tree(lamps, *box, corners[0]), corners[0])))
+        self.assertGreater(70 * web_levels.scale(lamps, *box, corners, levels) + math.hypot(0.3, 1.7, 0.3), 69.9)
+        light = web_levels.changing(web_levels.tree(lamps, *box, 60), 60)      # the same places with a mesh of 60 corners: 8192 / 60 pieces may stand in a leaf, and a tree of few is cut in sixteen
+        self.assertGreater(max(len(pieces) for pieces, *_ in light), 1)
+        self.assertEqual(sorted(i for pieces, *_ in light for i in pieces), list(range(141)))
+
+    def test_the_clusters_are_the_engines(self):
+        """FClusterBuilder's own numbers, read from the engine where it is installed."""
+        source = Path('/Users/Shared/Epic Games/UE_5.8/Engine/Source/Runtime/Engine/Private/HierarchicalInstancedStaticMesh.cpp')
+        if not source.is_file():
+            self.skipTest('the engine is not on this machine')
+        text = source.read_text(errors='replace')
+        number = lambda name: int(re.search(re.escape(f'TEXT("{name}")') + r',\s*(\d+)', text)[1])      # noqa: E731
+        self.assertEqual([number(f'foliage.{k}') for k in ('MinVertsToSplitNode', 'SplitFactor', 'MinInstancesPerOcclusionQuery', 'MinOcclusionQueriesPerComponent', 'MaxOcclusionQueriesPerComponent')],
+                         [web_levels.TOGETHER, web_levels.BRANCHES, web_levels.ASKED, web_levels.ASKED_LEAST, web_levels.BRANCHES])
+
+    def test_the_import_asks_it_for_every_group(self):
+        """import_tiles.py's own `instanced`, cut out and run: what it sets on a component is what web_levels says of these places and this mesh."""
+        tree = ast.parse((SLICE / 'import_tiles.py').read_text())
+        code = ast.Module([n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in ('measured', 'instanced', 'cm', 'error') or isinstance(n, ast.Assign) and ast.unparse(n.targets[0]) == '_measured'], [])
+        said, v = {}, lambda x, y, z: types.SimpleNamespace(x=x, y=y, z=z)      # noqa: E731
+        comp = mock.MagicMock()
+        comp.set_editor_property = lambda k, x: said.update({k: x})
+        mesh = types.SimpleNamespace(get_path_name=lambda: '/a', get_bounding_box=lambda: types.SimpleNamespace(min=v(-300, -200, 0), max=v(300, 200, 900)))
+        corners = [30000, 9000, 900]
+        at = {'unreal': mock.MagicMock(), 'web_levels': web_levels, 'meshes_sys': types.SimpleNamespace(get_number_verts=lambda m, i: corners[i], get_lod_count=lambda m: 3), 'turned': lambda q: mock.MagicMock(),
+              'subobjects': mock.MagicMock(add_new_subobject=lambda *a: (mock.MagicMock(), None)), 'result': {'errors': []}}
+        at['unreal'].SubobjectDataBlueprintFunctionLibrary.get_associated_object.return_value = comp
+        exec(compile(code, 'import_tiles.py', 'exec'), at)
+        rows = [[x * 13.0, 0.0, 0.0, *self.STILL, 0.8, 0.8, 0.8] for x in range(9)]
+        at['instanced'](mock.MagicMock(), mesh, rows, True, 0, distances=[0, 14, 42])
+        self.assertEqual(said['instance_lod_distance_scale'], web_levels.scale(rows, [-3, 0, -2], [3, 9, 2], corners, [0, 14, 42]))
+        self.assertEqual(at['result']['errors'], [])
+        corners[1] = 0      # a mesh that does not say its corners
+        at['_measured'].clear()
+        at['instanced'](mock.MagicMock(), mesh, rows, True, 0, distances=[0, 14, 42])
+        self.assertTrue(at['result']['errors'])
+
+    def test_another_eye_or_another_cluster_places_the_town_anew(self):
+        """web_levels.py whole is in the importer's stamp: its eye and its cluster numbers too."""
+        before = run_tiles.importer_digest(True)
+        whole = web_levels.__file__
+        for old, new in (('math.radians(55)', 'math.radians(50)'), ('LEAF_MAX = 1024', 'LEAF_MAX = 512')):
+            with tempfile.TemporaryDirectory() as d:
+                here = Path(d) / 'web_slice'
+                here.mkdir()
+                for f in Path(whole).parent.glob('*.py'):
+                    (here / f.name).write_bytes(f.read_bytes())
+                (Path(d) / 'Scripts').mkdir()
+                (Path(d) / 'Scripts/ground_contact.py').write_bytes((SLICE.parent / 'Scripts/ground_contact.py').read_bytes())
+                with mock.patch.object(run_tiles, 'HERE', here):
+                    self.assertEqual(run_tiles.importer_digest(True), before)
+                    text = (here / 'web_levels.py').read_text()
+                    self.assertIn(old, text)
+                    (here / 'web_levels.py').write_text(text.replace(old, new))
+                    self.assertNotEqual(run_tiles.importer_digest(True), before)
 
     def test_leaves_written_otherwise_stop_the_import(self):
         whole = web_leaves.SOURCE.read_text()

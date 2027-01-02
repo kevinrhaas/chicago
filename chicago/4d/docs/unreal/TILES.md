@@ -215,6 +215,9 @@ the code that draws a layer is the code that exports it, and nothing is placed h
 - **`unsupported`** lists what the web draws and this does not carry: shader patches, hidden
   and stand-in meshes, lines, and the layers left out. An export is refused when the page
   draws a layer that is neither carried nor on that list.
+- **What the web never shows is not carried.** A material with `colorWrite: false` only hides what is behind it: the caps over the tunnels' ramps, and the lid that
+  keeps the river out of an open boat, which stood here as a white board from stem to stern. Unreal cannot cut the water, so a boat that floats gets a floor a
+  finger over it, in the colour of its own wood (`still_layers.js`, `boatFloor`; `notes.boats`). Its real bottom lies deeper, and is under that floor.
 - **Colours above 1.** The web lays some corner colours on brighter than 1, and a glTF's end there: blossom and bark (to 3.1), garden leaves (to 2.6), the
   pale paint of both fairs (to 1.56). Such faces go to a surface of their own, the same but for how many times its corner colour counts
   (1.25, 2 or 4: `corner_times` in the manifest, `CornerTimes` in Unreal); the other faces of the shape keep theirs, so a dark colour
@@ -491,7 +494,8 @@ mirrored or turned by one degree is refused, and so is one that holds no light.
 - **The clouds stand still, where the web's drift.** The picture could be pushed along for next to nothing, but the web marches its clouds
   anew after 160 m, half a minute of 1812's wind. Without that they stretch, and in some minutes one stands before the sun; two copies faded into each
   other show every cloud double. The mirrored clouds would stand still all the same.
-  They are also the clouds as seen from the start: the web marches them again where the visitor goes, and 230 m away one high up in 1835 stood some five degrees off.
+  They are also the clouds as seen from the start: the web marches them again where the visitor goes, and 230 m away one high up in 1835 stood some five degrees off,
+  800 m away in 1933 seven to eight.
 - **Not carried: a planet by day.** The web shows Venus in 1812's afternoon, a white dot of a few pixels 27 degrees up in the west (`night-sky.js`). The
   picture is the sky's shader alone, and the layer of stars is left out of every export.
 - **Measured** in 1812 at 3840x2160 (M5 Max, editor binary, three runs each way by turns): 10.2 ms of the graphics chip with the web's sky, 10.05 with the engine's
@@ -526,8 +530,18 @@ beam's numbers, Lumen's sky with it, and the light the web gives a leaf whatever
 around a gap) glows by itself, as a share of Unreal's day round the crown: 1/(the web's sun x 0.40) of it for one unit of the web's light.
 That day is the sun and the sky light, which keeps its strength under the web's sky (above), so the one does not move the other.
 An estimated 0.61 stood for those terms before; only a near tree on one sheet keeps that, 0.60 with its leaf's share (`web_leaves.sky_share`),
-because the web gives it no crown light either. Street trees wear the crown light at every distance; past 44 m the web draws
-them as a picture with a shade of its own, which has none. The sunlit leaves of 1904's rows are a fifth to a half brighter than the web's there. A change in the web's lines stops the import, another number comes along by itself.
+because the web gives it no crown light either. The crown's own fill, a leaf's two sides and its view of the sky change only that small share:
+the sky's light itself comes with Lumen and is multiplied by the beam's numbers instead. A change in the web's lines stops the import, another number comes along by itself.
+
+**A street tree far off is lit as the web's picture of it.** Past 44 m the web draws the trees of streets and fairs as pictures
+(`tree-cards.js`), and lights those without a crown: the day's beam as it is, and the plain share of the sky. Here they stay meshes, and wore the
+crown's light, so the rows of 1933 and 1904 stood too bright and too yellow. Their leaves now have a surface of their own in the export, whose record
+says from where (`card_from_m`, read from the page); past that, by the tree's foot, `web_leaves.FAR` takes the crown's light away, within three metres.
+The timber of 1812 and 1835 has no pictures on the web and keeps its crown light. Background trees change over by their foot too, where the web does it nearer, at 29 to 35 m.
+
+**The leaves are those of the day.** `scene.shown.leaves` in the manifest holds what `season.js` says: how far they have turned, the heat, a dry spell. 1871,
+8 October after weeks without rain, has 0.76, 0.16 and 1, so its leaves are redder, duller and dusty; the other years have next to nothing. Rain, snow, ice, dew
+or frost on a leaf is not drawn here, and stops the import. An export from before has no such numbers, and the import says that its leaves are a summer's.
 
 Left out: the pigment the sky's light takes up in a shaded spray (a material here does not know its shadow), the lobes and the warm core
 of the light through a leaf (Unreal has its own, set by eye), the halo round a leaf before the sun, a card that thins out when seen from its
@@ -540,8 +554,10 @@ shaded fifth 7/32/6 and 14/27/4, 5/28/7 and 7/20/5, 6/28/6 and 7/20/3. The sky c
 
 **Far trees change their detail where the web's do.** A wood 170 to 225 m away stood less than half as bright as on the web. It still
 wore the cards of the middle distance, whose leaves face every way, where the web has its tufts, which face outward. The engine
-multiplies the distance by the size of the trees and changes a whole cluster when its nearest edge is there.
-`slice_rules.levels_as_on_the_web` gives every group of trees the number that undoes both (`InstanceLODDistanceScale`).
+multiplies the distance by the size of the trees and changes a whole cluster when its nearest edge is there. How large a cluster is depends on the
+mesh: a lamp of 5,160 corners is one by itself, a garden flower of 60 stands with a hundred others. `web_levels.py` builds the engine's tree of clusters
+from the same places and gives every group the one number (`InstanceLODDistanceScale`) with which nine pieces in ten change no sooner
+than on the web; past 100 m half of them, and changes past 200 m are not weighed. One number serves all the changes of a group, so some come later than the web's.
 
 **A picture with holes keeps its colour under them.** The exporter wrote these through a canvas, which makes transparent points black, and
 every smaller copy of the leaves mixed that black in: crowns had a fifth less colour than on the web. `tile_capture.js`, `exactPng`, writes
@@ -750,7 +766,7 @@ over two ramps every street's. Models of buildings count with all their triangle
 | boards, hoops and sacks drawn on the goods along the river | `river-front-1871.js` | 1871: 61,000 |
 | the pressed lines of cart trails and footpaths, finer than the ground's picture; the yards are in it, and ground_grain.py lays the grit | `yards.js` | 1812: 60,000; 1835: 61,000 |
 | paint, wood and metal of the trains' cars | `train-stock-1871.js` | 1893: 40,000 |
-| of a grown tree's leaves: a shaded spray's pigment, the web's own lobes of light from behind, the halo before the sun, a card thin from its edge, near ridges | `leaf-light.js`, `leaf-soft.js` | as `Crown` in the table below |
+| of a grown tree's leaves: what the crown's fill, a leaf's two sides and its view of the sky do to the sky's light itself, a shaded spray's pigment, the web's own lobes of light from behind, the halo before the sun, a card thin from its edge, near ridges | `leaf-light.js`, `leaf-soft.js` | as `Crown` in the table below |
 | light through petals, the vines on a house and the mass of a hedge | `leaf-light.js` | 1904: 13; 1933: 40,000 |
 | shade behind the panes and worn edges, grooves and nail heads on the early towns' windows and doors, within 24 m | `early-architecture.js` | 1812: 146; 1835: 18,000 |
 | grain of the planks and lit cabins of the vessels | `vessel-model.js` | 1812: 136; 1835: 4,000; 1893: 1,000 |

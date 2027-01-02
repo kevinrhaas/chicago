@@ -63,3 +63,55 @@ export function charBaker({ scene, renderer, sha, meshes, margin, N = 4096 }) {
     return { w: N, h: N, px, opaque, hash: await sha(px), changes: {} };
   };
 }
+
+/* -------------------------------------------------------- the floor of a boat */
+
+/**
+ * In an open boat the web hides the river with a lid that is never seen: it writes depth and no colour (`colorWrite: false`; crossings.js,
+ * vessel-model.js). Unreal has no such thing, and the lid was a white board from stem to stern. Without it the river stands between the
+ * thwarts. So the boat gets a floor there: a finger over the water, as wide as the hull is at that height, in the colour of the wood beside it.
+ * A boat that lies dry needs none.
+ *
+ * `lid`: the lid's corners in the world, three to a triangle; it may cover several boats. `hulls`: [{ P, I, C }] in the world, what stands round it.
+ * Returns { P, N, UV, UV1, C, I }, or null.
+ */
+const OVER_M = 0.015, INSET_M = 0.02, STATIONS = 28;
+export function boatFloor(lid, hulls, waterY) {
+  const y = waterY + OVER_M, seg = [], woods = [], P = [], C = [], I = [], key = (i) => [0, 1, 2].map((k) => Math.round(lid[i * 3 + k] * 1e3)).join();
+  // One boat's lid hangs together by its corners.
+  const own = new Map(), root = (k) => { while (own.get(k) !== k) k = own.get(k); return k; }, boats = new Map();
+  for (let i = 0; i < lid.length / 3; i++) if (!own.has(key(i))) own.set(key(i), key(i));
+  for (let t = 0; t < lid.length / 3; t += 3) for (const j of [1, 2]) own.set(root(key(t + j)), root(key(t)));
+  for (let i = 0; i < lid.length / 3; i++) { const r = root(key(i)); if (!boats.has(r)) boats.set(r, []); boats.get(r).push([lid[i * 3], lid[i * 3 + 2]]); }
+  for (const h of hulls) {
+    for (let t = 0; t < h.I.length; t += 3) {      // where the hull goes through that height
+      const cut = [];
+      for (let k = 0; k < 3; k++) { const p = h.I[t + k] * 3, q = h.I[t + (k + 1) % 3] * 3, a = h.P[p + 1] - y, b = h.P[q + 1] - y; if ((a < 0) !== (b < 0)) { const s = a / (a - b); cut.push([h.P[p] + s * (h.P[q] - h.P[p]), h.P[p + 2] + s * (h.P[q + 2] - h.P[p + 2])]); } }
+      if (cut.length === 2) seg.push(cut);
+    }
+    if (h.C) for (let i = 0; i < h.P.length / 3; i++) woods.push([h.P[i * 3], h.P[i * 3 + 1], h.P[i * 3 + 2], h.C[i * 4], h.C[i * 4 + 1], h.C[i * 4 + 2]]);
+  }
+  for (const at of boats.values()) {
+    let from = at[0], to = at[0]; for (const q of [0, 1]) { void q; from = at.reduce((p, c) => (Math.hypot(c[0] - to[0], c[1] - to[1]) > Math.hypot(p[0] - to[0], p[1] - to[1]) ? c : p)); [from, to] = [to, from]; }
+    const long = Math.hypot(to[0] - from[0], to[1] - from[1]); if (!(long > 0.5)) continue;
+    const d = [(to[0] - from[0]) / long, (to[1] - from[1]) / long], across = [-d[1], d[0]], side = (p) => (p[0] - from[0]) * across[0] + (p[1] - from[1]) * across[1], along = (p) => (p[0] - from[0]) * d[0] + (p[1] - from[1]) * d[1];
+    const mid = (Math.min(...at.map(side)) + Math.max(...at.map(side))) / 2, wide = (Math.max(...at.map(side)) - Math.min(...at.map(side))) / 2 + 0.05;
+    const here = seg.map((s) => s.map((p) => [along(p), side(p) - mid])).filter(([p, q]) => Math.min(p[1], q[1]) < wide && Math.max(p[1], q[1]) > -wide);
+    let last = null;
+    for (let i = 0; i <= STATIONS; i++) {
+      const s = (i / STATIONS) * long; let l = null, r = null;
+      for (const [p, q] of here) { if ((p[0] < s) === (q[0] < s)) continue; const v = p[1] + (s - p[0]) / (q[0] - p[0]) * (q[1] - p[1]); if (Math.abs(v) > wide) continue; if (v < 0) l = Math.min(l ?? 0, v); else r = Math.max(r ?? 0, v); }
+      if (l === null || r === null || r - l < 3 * INSET_M) { last = null; continue; }
+      const row = [l + INSET_M, r - INSET_M].map((v) => {
+        const x = from[0] + d[0] * s + across[0] * (v + mid), z = from[1] + d[1] * s + across[1] * (v + mid); let near = Infinity, wood = [0, 0, 0];
+        for (const w of woods) { const q = (w[0] - x) ** 2 + (w[1] - y) ** 2 + (w[2] - z) ** 2; if (q < near) { near = q; wood = w.slice(3); } }
+        P.push(x, y, z); C.push(...wood, 65535); return P.length / 3 - 1;
+      });
+      if (last) I.push(last[0], last[1], row[0], row[0], last[1], row[1]);
+      last = row;
+    }
+  }
+  if (!I.length) return null;
+  const up = (P[I[1] * 3 + 2] - P[I[0] * 3 + 2]) * (P[I[2] * 3] - P[I[0] * 3]) - (P[I[1] * 3] - P[I[0] * 3]) * (P[I[2] * 3 + 2] - P[I[0] * 3 + 2]); if (up < 0) for (let t = 0; t < I.length; t += 3) [I[t + 1], I[t + 2]] = [I[t + 2], I[t + 1]];
+  return { P: Float32Array.from(P), N: Float32Array.from(P, (_, i) => (i % 3 === 1 ? 1 : 0)), UV: null, UV1: null, C: Uint16Array.from(C), I: Uint32Array.from(I) };
+}

@@ -7,7 +7,7 @@
   ],
   "season.js": [
    {
-    "gone": "snow, autumn and spring; every year is exported in its own summer or first days of October"
+    "gone": "snow and spring; every year is exported in its own summer or first days of October, and what those did to the leaves of the grown trees is with leaf-soft.js"
    }
   ],
   "night-lights.js": [
@@ -80,11 +80,13 @@
      "a near blade: outline, veins, colour and how thin it is",
      "the grading of a spray: dark at the twig, light at the tip, by rank, the tint where blades overlap",
      "how thin a leaf is (chiMembrane)",
+     "how far the leaves have turned, what heat and a dry spell did to them and the dust on them, by the numbers season.js has on the scene's day",
      "how rough it is, near and far"
     ],
     "without": [
      "a card that thins out when it is seen from its edge",
-     "the raised veins and ridges of a leaf within 18 m"
+     "the raised veins and ridges of a leaf within 18 m",
+     "rain, snow, ice, dew and frost on a leaf: an export that has any is refused"
     ]
    }
   ],
@@ -94,11 +96,14 @@
     "as": "Crown",
     "read": "324a1e3e48de",
     "carried": [
-     "the crown light of T-4705: how far out on its sunward side a branch sits, what that does to the beam and to the fill, and the light through its gaps",
-     "the sky in a leaf, more when it is lit from behind, by how much sky it sees and by its side",
+     "the crown light of T-4705: how far out on its sunward side a branch sits, and what that does to the sun's beam",
+     "the fixed share of the sky that the web gives every leaf (uLeafSky): the crown's fill on it, its two sides, and the light through the gaps",
+     "that share is more when the leaf is lit from behind, and by how much sky it sees",
+     "past 44 m a street tree's light without a crown in it, as tree-cards.js lights its picture (lowSpec)",
      "the gloss of a near leaf and of a far spray"
     ],
     "without": [
+     "what the crown's fill, the two sides of a leaf and its view of the sky do to the sky's light itself: Lumen brings that, and here it is multiplied by the beam's numbers instead",
      "the pigment the sky's light takes up in a shaded spray",
      "the warm core and the lobes of the light that comes through a leaf; Unreal has one of its own, set by eye",
      "the halo round a leaf before the sun"
@@ -770,7 +775,7 @@
   ],
   "tree-cards.js": [
    {
-    "gone": "a far tree as a picture turned to the eye, with a shade of its own; Unreal draws the tree's mesh at every distance, lit as a near crown is"
+    "gone": "a far tree as a picture turned to the eye, with a shade of its own; Unreal draws the tree's mesh at every distance, and past 44 m without the crown's light, as the picture is lit"
    }
   ],
   "alley-finish-1904.js": [

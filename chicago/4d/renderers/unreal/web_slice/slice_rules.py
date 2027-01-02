@@ -288,25 +288,3 @@ def nanite_ok(parents):
     Glessner House in November. A see-through slot is such a slot.
     """
     return bool(parents) and not any('Blend' in p or 'Water' in p for p in parents)
-
-
-WEB_LENS = 1 / math.tan(math.radians(55) / 2)      # the web's eye sees 55 degrees from top to bottom (the walk of the app, 85.6 degrees across at 16:9, is the same)
-LEAF_MAX = 1024                                    # HierarchicalInstancedStaticMesh.cpp: a sixteenth of a group's pieces make one cluster, this many at the most
-
-
-def levels_as_on_the_web(rows, radius_m, distances):
-    """InstanceLODDistanceScale for one group of pieces, `rows` of its x, y, z, turn (4) and scale (3), in metres.
-
-    The web changes a tree's detail at a distance and nothing else. Unreal reckons with the piece's size, by the middle
-    between the group's smallest and largest scale, and it changes a whole cluster, when its nearest edge is that far. A wood of large
-    trees so kept its `mid` cards, whose leaves face every way, to 225 m and stood less than half as bright as the web's tufts there.
-    The cluster's half width is taken off at the farthest change within 200 m; all nearer changes still come no sooner than on the web."""
-    scales = [[r[k] for r in rows] for k in (7, 8, 9)]
-    size = max((min(s) + max(s)) / 2 for s in scales)
-    change = max((d for d in distances if 0 < d <= 200), default=None)
-    if not change or size <= 0:
-        return 1 / max(size, 1e-3)
-    each = min(LEAF_MAX, max(1, len(rows) // 16))
-    wide, deep = (max(r[k] for r in rows) - min(r[k] for r in rows) for k in (0, 2))
-    half = radius_m * size + (0.0 if each == 1 else math.sqrt(wide * deep * each / len(rows) / 2))
-    return max(0.5, 1 - half / change) / size

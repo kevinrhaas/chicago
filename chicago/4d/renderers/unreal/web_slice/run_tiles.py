@@ -26,7 +26,6 @@ import ast
 import contextlib
 import fcntl
 import functools
-import inspect
 import json
 import os
 import re
@@ -112,7 +111,7 @@ def engine_pipelines(engine: Path) -> dict[str, str]:
 
 
 def importer_digest(surfaces: bool) -> str:
-    return tb.digest_of([[f, tb.sha256(HERE / f)] for f in ('import_tiles.py', 'tiles_bundle.py', 'tile_floors.py', '../Scripts/ground_contact.py', 'tile_far.py', *(['tile_materials.py'] if surfaces else []))] + [inspect.getsource(slice_rules.levels_as_on_the_web)])
+    return tb.digest_of([[f, tb.sha256(HERE / f)] for f in ('import_tiles.py', 'tiles_bundle.py', 'tile_floors.py', '../Scripts/ground_contact.py', 'tile_far.py', 'web_levels.py', *(['tile_materials.py'] if surfaces else []))])
 
 
 def soft_rule() -> str:
@@ -153,9 +152,10 @@ def photos_rule() -> str:
     return tb.digest_of([tb.sha256(HERE / 'web_photos.py'), tb.sha256(web_photos.STRIP), *(web_photos.code(r, g) for g in (None, False, True, 'edges'))])
 
 
-def leaves_rule() -> str:
-    """A grown tree's leaves: how the web's code is turned, and what it is turned into today."""
-    return tb.digest_of([tb.sha256(HERE / 'web_leaves.py'), web_leaves.read(), web_leaves.crown(), web_leaves.sky_share(1.0)])
+def leaves_rule(scene) -> str:
+    """A grown tree's leaves: how the web's code is turned, and what it is turned into on this scene's day."""
+    day = web_leaves.day_of(scene)
+    return tb.digest_of([tb.sha256(HERE / 'web_leaves.py'), web_leaves.FAR, web_leaves.read(day=day), web_leaves.crown(leaves=day), web_leaves.sky_share(1.0)])
 
 
 def stretched_rule() -> str:
@@ -221,7 +221,7 @@ def wanted_units(m: dict, importer: str, options: dict, surfaces: bool) -> dict[
     if surfaces:
         grain = grain_rule(m['scene']['id'])
         kinds = {u: [slice_rules.year_surface(u[10:], w, m['materials'].get(u[10:]))[0] for w in ('Opaque', '_Mask')] for u in units if u.startswith('materials/')}      # tile_materials.py goes by the same rule
-        rules = {k: rule() for k, rule in (('FairStreet', paving_rule), ('FairStreetWorn', paving_rule), ('Stretched', stretched_rule), *((k, fronts_rule) for k in slice_rules.FRONTS.values()), *((k, lambda k=k: south_rule(k)) for k in slice_rules.SOUTH.values() if k not in web_south.LOTS), *((k, lambda k=k: fair93_rule(k)) for k in web_fair93.KINDS), *((k, lambda: fair33_rule(m['materials'])) for k in web_fair33.KINDS.values()), ('Photo', photos_rule), ('PhotoGround', photos_rule), ('PhotoEdge', photos_rule), ('Crown', leaves_rule), ('Water', lambda: water_rule(m['scene']['id'])),
+        rules = {k: rule() for k, rule in (('FairStreet', paving_rule), ('FairStreetWorn', paving_rule), ('Stretched', stretched_rule), *((k, fronts_rule) for k in slice_rules.FRONTS.values()), *((k, lambda k=k: south_rule(k)) for k in slice_rules.SOUTH.values() if k not in web_south.LOTS), *((k, lambda k=k: fair93_rule(k)) for k in web_fair93.KINDS), *((k, lambda: fair33_rule(m['materials'])) for k in web_fair33.KINDS.values()), ('Photo', photos_rule), ('PhotoGround', photos_rule), ('PhotoEdge', photos_rule), ('Crown', lambda: leaves_rule(m['scene'])), ('Water', lambda: water_rule(m['scene']['id'])),
                                                   *((k, lambda k=k: web_patches.stamps(m['scene']['id'])[k]) for k in web_patches.NAMED.values())) if any(k in v for v in kinds.values())}
         if slice_rules.numbered(m['materials']):
             rules['numbered'] = 'with caps' if slice_rules.capped(m['materials']) else True      # the houses of 1933 bring their own numbers, and the surface reads them (tile_materials.py `fronted`)
@@ -379,9 +379,11 @@ def dress(a, m: dict, plan: dict, res: dict, staging: Path, job: dict, job_dir: 
     if not units and not new:
         return
     out = job_dir / 'surfaces.json'
+    if web_leaves.day_of(m['scene']) is None:
+        print('THE LEAVES ARE A SUMMER\'S: this export does not say how far they had turned on its day. Export the year again to have it.', file=sys.stderr)
     grain = ground_grain.write(job_dir / 'grain', year=m['scene']['id'])
     fair33 = web_fair33.write(job_dir / 'fair33', m['materials'])
-    (job_dir / 'job2.json').write_text(json.dumps({**job, 'ground_grain': grain, 'fair33': fair33, 'relief_sheets': web_relief.sheets(), 'relief_worn': relief_of(m, units), 'web_patches': patches_of(m, job_dir), 'web_lagoon': lagoon_of(m['scene']['id']), 'dress': sorted(units), 'surfaces_result': str(out)}, indent=1))
+    (job_dir / 'job2.json').write_text(json.dumps({**job, 'ground_grain': grain, 'fair33': fair33, 'relief_sheets': web_relief.sheets(), 'relief_worn': relief_of(m, units), 'web_patches': patches_of(m, job_dir), 'web_lagoon': lagoon_of(m['scene']['id']), 'leaves': web_leaves.day_of(m['scene']), 'dress': sorted(units), 'surfaces_result': str(out)}, indent=1))
     code = commandlet(a, staging, 'tile_materials.py', job_dir / 'job2.json', log.with_name(log.stem + '.surfaces.log'))
     if not out.is_file():
         raise Kept(f'the surfaces were not finished (exit {code}); see {log.stem}.surfaces.log')
