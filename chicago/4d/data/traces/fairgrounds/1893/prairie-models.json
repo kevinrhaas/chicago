@@ -1654,6 +1654,209 @@
       "phase": "as_mapped_1904",
       "north_offset_m": -1.43,
       "placement_note": "The wall line on the later plan puts the projecting stoops across the walk on East Twentieth Street. Set the three houses 1.43 m farther south as a group to clear the path. The 1893 setback is uncertain."
+    },
+    {
+      "id": "house_1601_prairie",
+      "address": "1601",
+      "note": "The 1892–94 Blue Books and Flinn's fair-year club list give 1601 Prairie. The early atlas does not separate a house at the station corner. The narrow frame house on the later sheet estimates the building and its setback.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "blue_book_1892_downtown_addresses",
+        "blue_book_1893_downtown_addresses",
+        "blue_book_1894_downtown_addresses",
+        "flinn_chicago_1893_city",
+        "sanborn_1911_chicago_v3_sheet_20"
+      ],
+      "phase": "as_mapped_1904",
+      "occupied_parts": [
+        "wing"
+      ]
+    },
+    {
+      "id": "house_209_e16th",
+      "address": "209–217 East 16th",
+      "note": "The early atlas shows a long three-storey masonry block on Sixteenth east of Indiana. This is the eastern return beyond the separate corner model. Five divisions and street numbers follow the later sheet.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_20"
+      ],
+      "phase": "draft_1904",
+      "occupied_parts": [
+        "r2",
+        "r3",
+        "r4",
+        "r5"
+      ],
+      "north_offset_m": -2.9,
+      "placement_note": "Set the row 2.90 m south. The reconstructed flight extended across the public walk at the later survey line. The lowest tread now clears the walk by about half a metre."
+    },
+    {
+      "id": "house_213_e18th",
+      "address": "213–217 East 18th",
+      "note": "The early atlas marks three-storey frontage on lots 5–7 south of Eighteenth, east of the Indiana corner houses. The later plan supplies the three ranges, their rear wings and approximate numbering.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_27"
+      ],
+      "phase": "draft_1904",
+      "occupied_parts": [
+        "r2",
+        "r3",
+        "r4",
+        "r5",
+        "r6"
+      ],
+      "north_offset_m": -1.45,
+      "placement_note": "Set the row 1.45 m south. The reconstructed flight extended across the public walk at the later survey line. The lowest tread now clears the walk by about half a metre."
+    },
+    {
+      "id": "house_1819_indiana",
+      "address": "1819 Indiana",
+      "note": "The Blue Books list 1819 in 1892, 1893 and 1894 in a gap on the earlier atlas between 1817 and 1825. The masonry frontage, height and depth follow the later house.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "blue_book_1892_downtown_addresses",
+        "blue_book_1893_downtown_addresses",
+        "blue_book_1894_downtown_addresses",
+        "sanborn_1911_chicago_v3_sheet_27"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "house_1821_indiana",
+      "address": "1821 Indiana",
+      "note": "The 1893 and 1894 Blue Books list 1821 beside 1819 where the earlier atlas shows a gap. The later house supplies an approximate bay, porch and roofline.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "blue_book_1893_downtown_addresses",
+        "blue_book_1894_downtown_addresses",
+        "sanborn_1911_chicago_v3_sheet_27"
+      ],
+      "phase": "draft_1904",
+      "occupied_parts": [
+        "r2"
+      ]
+    },
+    {
+      "id": "doane_house_1827_prairie_coach_house",
+      "address": "1827 Prairie Avenue stable",
+      "note": "The atlas marks a two-storey stable behind the Doane house at the bend in Calumet. The view down the drive shows the carriage opening below a loft window. The later survey estimates the side wings.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "chicagology_1827_doane_exterior",
+        "sanborn_1911_chicago_v3_sheet_28"
+      ],
+      "phase": "draft_1904",
+      "occupied_parts": [
+        "r2",
+        "r3"
+      ]
+    },
+    {
+      "id": "house_1836_calumet_coach_house",
+      "address": "1836 Calumet Avenue stable",
+      "note": "A crossed two-storey masonry building stands at the north end of the part of lot J opposite the Doane stable on the early atlas. Wings, height and association with the Calumet house follow the later map.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_28"
+      ],
+      "phase": "draft_1904",
+      "occupied_parts": [
+        "r2",
+        "r3"
+      ],
+      "east_offset_m": 0.27,
+      "placement_note": "Set the east bank building 0.27 m east to leave a quarter metre between its west wall and the reconstructed service lane."
+    },
+    {
+      "id": "shed_1834_1900_prairie",
+      "address": "1834–1900 Prairie Avenue shed",
+      "note": "The early atlas marks a single-storey frame rectangle behind lot 20 on the east bank of the Indiana–Prairie alley. The later timber shed estimates the open sides and roof.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_28"
+      ],
+      "phase": "as_standing_1904",
+      "east_offset_m": 0.34,
+      "placement_note": "Set the east bank building 0.34 m east to leave a quarter metre between its west wall and the reconstructed service lane."
+    },
+    {
+      "id": "house_1901_indiana",
+      "address": "1907 Indiana",
+      "note": "The early atlas numbers the north half of the masonry pair 1907. The 1892 and 1893 Blue Books also give 1907. Only the shape of the later draft labelled 1901 is borrowed here. The directory lists a separate 1901.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "blue_book_1892_downtown_addresses",
+        "blue_book_1893_downtown_addresses",
+        "sanborn_1911_chicago_v3_sheet_27"
+      ],
+      "phase": "draft_1904",
+      "occupied_parts": [
+        "r2"
+      ]
+    },
+    {
+      "id": "house_1909_indiana",
+      "address": "1909 Indiana",
+      "note": "The early atlas shows the south member of a paired masonry frontage beside 1907 and the 1892 Blue Book lists 1909. The rear projection and porch are estimated from the later plan.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "blue_book_1892_downtown_addresses",
+        "sanborn_1911_chicago_v3_sheet_27"
+      ],
+      "phase": "draft_1904",
+      "occupied_parts": [
+        "r2"
+      ]
+    },
+    {
+      "id": "house_1931_indiana_rear_dwelling",
+      "address": "1931–1933 Indiana rear building",
+      "note": "Two adjoining masonry ranges appear behind the last Indiana houses before Twentieth on the early atlas. A single later building approximates their combined mass. The earlier use is uncertain.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_27"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "first_presbyterian_church_2029_indiana_dwelling",
+      "address": "2029 Indiana church outbuilding",
+      "note": "The early atlas shows a masonry return behind First Presbyterian Church near Twenty-first. The later low L-shaped draft estimates the footprint. Its height and use in the fair year are uncertain.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_35"
+      ],
+      "phase": "draft_1904",
+      "occupied_parts": [
+        "r2"
+      ]
+    },
+    {
+      "id": "livery_2129_indiana",
+      "address": "2129–2131 Indiana livery",
+      "note": "The early atlas marks a crossed three-storey range on lot 12. The 1886–87 business directory and 1892 telephone directory place a livery here. The long rear wings follow the later survey.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "marquis_business_directory_1886_87_downtown",
+        "chicago_telephone_1892_downtown",
+        "sanborn_1911_chicago_v3_sheet_35"
+      ],
+      "phase": "draft_1904",
+      "occupied_parts": [
+        "r2",
+        "r3"
+      ]
+    },
+    {
+      "id": "tucker_smith_house_2140_prairie_coach_house",
+      "address": "2140 Prairie Avenue stable",
+      "note": "The early atlas marks a detached two-storey stable set inside lots 8 and 9 behind the Tucker house. The more distant structures on the alley are separate. Roof and openings are estimated from the later model.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_35"
+      ],
+      "phase": "as_standing_1904"
     }
   ]
 }

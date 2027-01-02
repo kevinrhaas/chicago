@@ -1,0 +1,24 @@
+{
+  "id": "tribune_1872_wabash_water",
+  "type": "book",
+  "citation": "New Chicago. Chicago Tribune, March 10, 1872.",
+  "author": "Chicago Tribune",
+  "date": "1872-03-10",
+  "describes_date": "1872-03-10",
+  "repository": "Chicagology, newspaper transcription",
+  "url": "https://chicagology.com/rebuilding/rebuilding270/",
+  "locator": "Wholesale grocery district, paragraph on Matthew Laflin at Wabash Avenue and South Water Street.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "Historical material published in the United States before 1931. No scan or modern editorial matter reproduced.",
+  "asset_use": "geometry",
+  "verified": true,
+  "access_notes": "Read the historical material at the cited location. Only factual observations are used.",
+  "what_it_supplies": [
+    "The change of frontage to Wabash and early occupants of four stores at the corner. A later account and atlas supersede the three-storey description."
+  ],
+  "what_it_does_not_supply": [
+    "Proof of occupancy or opening on July 1, 1893",
+    "Exact registered positions, entrances or colours"
+  ]
+}
