@@ -28,7 +28,6 @@
 // It judges nothing: what each picture shows is described, and whether it looks right is the
 // reviewer's call. A software renderer draws every frame: deterministic, not a hardware claim.
 import http from 'node:http';
-import { stateStreetPassing } from './state_street_passing_1871.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -45,10 +44,10 @@ export const GROUPS = Object.freeze({
   hair: { tickets: ['H17'], looks_for: 'Hair and hats on a walking person, as a frame strip.' },
   collars: { tickets: ['H22'], looks_for: "Men's collars and ties through a turn, women's apron bibs, soldiers' crossbelts at the 1812 fort." },
   materials: { tickets: ['H24'], looks_for: 'Wool, cotton, silk, felt and leather close up, under one light.' },
-  riders: { tickets: ['H26'], looks_for: 'Riders on horseback and the Glessner carriage passenger, side views at saddle height.' },
+  riders: { tickets: ['H26'], looks_for: 'Riders on horseback and the Glessner carriage passenger, side views at saddle height; each riding year\'s ridden horse\'s hooves against the ground from the flat side at road level (T-4739).' },
   feet: { tickets: ['H28', 'H30'], looks_for: 'Walking feet on plank walks and on steps, as frame strips from a low camera.' },
   doorways: { tickets: ['H36'], looks_for: 'A 1904 Prairie Avenue door up steps with a person going in, as a frame strip.' },
-  groups: { tickets: ['H37'], looks_for: '1871 State Street on a Sunday afternoon: parties walking together and a close view of walkers passing the visitor; a 1904 household walking (the Fields); an 1835 doorstep at noon (talk at the door, children at play); the 1933 23rd Street ticket queue over 30 s.' },
+  groups: { tickets: ['H37'], looks_for: '1871 State Street on a Sunday afternoon: parties walking together, as a frame strip; a 1904 household walking (the Fields); an 1835 doorstep at noon (talk at the door, children at play); the 1933 23rd Street ticket queue over 30 s.' },
   finger: { tickets: ['H44'], looks_for: "The maid at work with a broom: her hand close up, as a frame strip." },
   clothing: { tickets: ['T-3553'], looks_for: 'The six-role wardrobe from the front, the side, the back and seated.' },
   encounter: { tickets: ['H45'], looks_for: 'One Prairie Avenue street encounter, walking up to a person, as a frame strip.' },
@@ -59,7 +58,7 @@ export const LEGS = Object.freeze({
   1904: ['riders', 'doorways', 'feet', 'encounter', 'groups'],
   1871: ['groups'],
   1835: ['feet', 'riders', 'groups'],
-  1812: ['collars', 'groups'],
+  1812: ['collars', 'groups', 'clothing', 'riders'],
 });
 
 // ---- merge mode ----------------------------------------------------------------------------
@@ -200,21 +199,7 @@ async function stagePage(asset, instance, year, tag) {
         if (kind === 'daylight') { S.sun.intensity = 2.4; put(toCam - 0.7, 0.75, 8); says = 'stage sun 2.4 from 40 degrees to the camera\'s side and 43 degrees up, sky 1.6'; }
         else if (kind === 'eyes') { S.sun.intensity = 2.4; put(toCam - 0.6, 0.3, 8); says = 'stage sun 2.4, 35 degrees to the camera\'s side and 17 degrees up, sky 1.6'; }
         else if (kind === 'overcast') { S.sun.intensity = 0; S.sun.castShadow = false; hemi.intensity = 2.4; hemi.color.set(0xdfe3e8); says = 'no sun; a brighter, cooler sky (hemisphere 2.4) only'; }
-        else if (kind === 'backlight') {
-          // Put the low sun behind the visible ear in the three-quarter review.
-          // The old offset lit the far cheek and hid transmission on the near side.
-          S.sun.intensity = 3.5;
-          // In the 75 and 100 degree diagnostics the exposed ear changes sides.
-          const forward = Math.PI - S.heading() * Math.PI / 180;
-          const offset = Math.cos(toCam - forward) > Math.SQRT1_2 ? -0.70 : 0.70;
-          put(toCam + Math.PI + offset, 0.23, 8);
-          const toLight = S.sun.position.clone().sub(S.sun.target.position).normalize();
-          const toEye = c.clone().sub(S.sun.target.position).normalize();
-          if (!(toLight.dot(toEye) < -0.65)) throw new Error('Review sun must be behind the subject');
-          hemi.intensity = 0.65;
-          says = 'stage sun 3.5 behind the visible ear, 40 degrees off the rear axis and 13 degrees up, sky 0.65';
-        }
-        else if (kind === 'backlight-reference') { S.sun.intensity = 3; put(toCam + Math.PI + 0.35, 0.42, 8); hemi.intensity = 1.1; says = 'stage sun 3.0 behind the person, 24 degrees up, sky 1.1'; }
+        else if (kind === 'backlight') { S.sun.intensity = 3; put(toCam + Math.PI + 0.35, 0.42, 8); hemi.intensity = 1.1; says = 'stage sun 3.0 behind the person, 24 degrees up, sky 1.1'; }
         else if (kind === 'lamplight') {
           S.sun.intensity = 0; S.sun.castShadow = false; hemi.intensity = 0.12;
           S.scene.background.set(0x15171c); S.scene.fog.color.set(0x15171c);
@@ -684,8 +669,6 @@ async function legStage() {
         if (who === 'potawatomi_woman') {
           for (const [id, cam] of [['diag-backlight-profile', { distance_m: 1, bearing_deg: 75, eye_above_head_m: 0.05, aim_below_head_m: -0.04, fov: 24 }], ['diag-backlight-ear', { distance_m: 1, bearing_deg: 100, eye_above_head_m: 0.03, aim_below_head_m: 0.0, fov: 10 }], ['diag-backlight-front', { distance_m: 1, bearing_deg: 15, eye_above_head_m: 0.07, aim_below_head_m: -0.07, fov: 30 }]]) {
             await shootStage(page, cam);
-            const reference = await page.evaluate(() => window.__stage.review.light('backlight-reference'));
-            await diagStill(page, 'skin', `${id}-reference`, { person: p.label, camera: cam, note: reference });
             const says = await page.evaluate(() => window.__stage.review.light('backlight'));
             dlog(`${id}-lights`, { says, lights: await page.evaluate(() => window.__stage.dx.lights()), head: await page.evaluate(() => window.__stage.head()), cam: await page.evaluate(() => window.__stage.camera.position.toArray()), heading: await page.evaluate(() => window.__stage.heading()) });
             await diagStill(page, 'skin', id, { person: p.label, camera: cam, note: says });
@@ -739,7 +722,8 @@ async function legStage() {
         const cam = await shootStage(page, near);
         await page.evaluate(() => window.__stage.review.light('eyes'));
         const rel = await grab(page, fileFor('eyes', id));
-        if (['1m-gaze-left', '3m-open', '1m-gaze-right'].includes(id)) await eyeDiag(id, d).catch((e) => log(`eyeDiag ${id} failed: ${e.message}`));
+        dlog(`eyes-${id}-moment`, { figure_time_s: +(2 + found.t).toFixed(3), timed_out: !!found.timedOut, snap: found.snap, camera: cam });
+        if (['1m-gaze-left', '3m-open', '1m-gaze-right', '3m-open-level'].includes(id)) await eyeDiag(id, d).catch((e) => log(`eyeDiag ${id} failed: ${e.message}`));
         addShot({ group: 'eyes', id, kind: 'still', file: rel, year: p.year, place: stagePlace, person: p.label, asset: p.asset, instance: p.instance,
           camera: { ...cam, distance_m: d, bearing_off_heading_deg: 10, note: `${d} m from the head bone, level with the eyes; a ${near.fov} degree lens (a crop of the town's lens at that distance)` },
           time_of_day: 'day (stage)', light: 'stage sun 2.4 from 35 degrees to the camera\'s side and 17 degrees up (low, so no brim shades the eyes), sky 1.6', moment: { wanted: what, figure_time_s: +(2 + found.t).toFixed(3), life_layer: life, life_snapshot: found.snap, timed_out: !!found.timedOut,
@@ -752,6 +736,11 @@ async function legStage() {
       await take('1m-mid-blink', 1, 's ? s.blink > 0.45 && s.blink < 0.9 : (a.blinkClock % 4) > 0.06 && (a.blinkClock % 4) < 0.09', 30, 'mid-blink, lids about half shut');
       await take('3m-open', 3, 's && s.blink < 0.05', 10, 'eyes open');
       await take('3m-mid-blink', 3, 's ? s.blink > 0.45 && s.blink < 0.9 : (a.blinkClock % 4) > 0.06 && (a.blinkClock % 4) < 0.09', 30, 'mid-blink, lids about half shut');
+      // T-4725 round 14 (h12r14 worker's copy, after h11h12r13's): the same distance with the gaze level
+      // and ahead, so the open eye is judged at a level look as well as at whatever '3m-open' catches.
+      // h12r14b: taken last, so the takes before it keep the figure-clock moments of the base runs
+      // (drawn before it, '3m-mid-blink' waited on from t=57 caught a glance aside, the head 46 deg off the camera).
+      await take('3m-open-level', 3, 's && s.blink < 0.05 && Math.abs(s.pitch_deg) < 5 && Math.abs(s.yaw_deg) < 12', 60, 'eyes open, gaze level and ahead');
     } finally { await page.close(); }
   });
 
@@ -920,6 +909,28 @@ async function legStage() {
       }
     } finally { await page.close(); }
   });
+  // T-4732 round 14 (H24 worker's copy): the lapel notch and the sleeve seam close, on the same sheet;
+  // John's coat (Kimball's pinstripe), August Billings's shirt, and a driver's body dealt a hickory-striped
+  // work shirt by a made-up id (no record: wornDress deals it by the id alone, as Node showed).
+  for (const [tag, pid, asset] of [['wool', 'pa1904_kimball_william_w', 'glessner_john_j_1904'], ['shirt', 'pa1904_glessner_john_j_c1900_august_billings', 'billings_august_1904_stable_helper'], ['stripeshirt', 'r14_shirt_anonymous_8', 'anonymous_working_driver_1904']]) {
+    await attempt('materials', `r14-${tag}`, async () => {
+      const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+      watch(page, 'materials');
+      try {
+        await page.goto(`${BASE}/tools/human_fabric_sheet.html?year=1904&season=fall&w=${W}&h=${H}&dpr=1&tier=full&lod=0`, { waitUntil: 'domcontentloaded', timeout: 300_000 });
+        await page.waitForFunction(() => window.__sheet?.ready, null, { timeout: 600_000, polling: 500 });
+        await page.evaluate(([p, a]) => window.__sheet.show(p, a), [pid, asset]);
+        note(`r14 ${tag} patterned: ${JSON.stringify(await page.evaluate(() => { const out = []; window.__sheet.actor().root.traverse((o) => { if (!o.isMesh || !o.visible) return; for (const m of [].concat(o.material)) { const u = window.__sheet.uniforms(m); out.push([o.name, m.name, u?.chiFinPat?.value?.toArray?.(), u?.chiFinArm?.value?.toArray?.()]); } }); return out; }))}`);
+        const shoot = async (name, view, yaw = null) => {
+          await page.evaluate(([v, y]) => window.__sheet.frame(v, 35, y), [view, yaw]);
+          const rel = await grab(page, fileFor('materials', name));
+          addShot({ group: 'materials', id: name, kind: 'still', file: rel, year: 1904, place: 'tools/human_fabric_sheet.html', person_id: pid, asset, wanted_material: tag, sheet_view: view, camera_bearing_deg: yaw });
+        };
+        if (tag === 'wool') { await shoot('wool-r14-lapel', 'lapel'); await shoot('wool-r14-lapel-yawm16', 'lapel', -16); }
+        await shoot(`${tag}-r14-coat`, 'coat'); await shoot(`${tag}-r14-shoulder-yaw60`, 'lapel', 60); await shoot(`${tag}-r14-shoulder-yawm60`, 'lapel', -60); await shoot(`${tag}-r14-side-yaw90`, 'coat', 90);
+      } finally { await page.close(); }
+    });
+  }
 
   // ---- finger (H44): the maid sweeping, her hand close (tools/human_task_strip.html) ---------------
   await attempt('finger', 'mary-sweep', async () => {
@@ -991,11 +1002,15 @@ async function legStage() {
         ['seated-above', 90, 'seated', { e: 6.2, y: 3.0, n: 2.5, fov: 30, aim: [0, 0.6, 2.5] }],
         ['seated-john-close', 90, 'seated', { e: 2.3, y: 1.55, n: 0.35, fov: 32, aim: [0, 0.62, 0] }],
         ['seated-frances-close', 90, 'seated', { e: 2.3, y: 1.55, n: 1.35, fov: 32, aim: [0, 0.62, 1] }],
+        // T-4743 (round 14): Frances Glessner seated, from the front at a sitter's eye height and from her side.
+        ['seated-frances-front-low', 90, 'seated', { e: 2.6, y: 0.9, n: 1.0, fov: 34, aim: [0, 0.55, 1] }],
+        ['seated-frances-side-close', 0, 'seated', { e: 2.4, y: 0.95, n: 1.0, fov: 34, aim: [0, 0.55, 1] }],
+        ['seated-frances-back-quarter', 225, 'seated', { e: 2.0, y: 1.2, n: 2.6, fov: 34, aim: [0, 0.55, 1] }],
         ['seated-tails-close', 240, 'seated', { e: 3.0, y: 1.35, n: 4.0, fov: 40, aim: [0, 0.5, 4.0] }]];
       for (const [v, heading, posture, view = ROW] of views) {
         const cam = await page.evaluate(({ heading, posture, view }) => {
           const S = window.__stage, T = S.THREE;
-          for (const a of S.lineup) { a.heading = heading; a.place?.(); if (posture === 'seated') a.setPosture?.('bench_feet', { seconds: 0 }); }
+          for (const a of S.lineup) { a.heading = heading; a.place?.(); if (posture === 'seated') a.setPosture?.('bench_feet', { seconds: 0, seat: { side: 0.25 } }); } // T-4743: the box's side edges (0.5 m across), for the skirts
           S.step(posture === 'seated' ? 1.5 : 0.5);
           if (posture === 'seated') {
             // A plain box under each sitter, a seat's stand-in: its top a little under the pelvis bone, its depth
@@ -1028,6 +1043,30 @@ async function legStage() {
           lineup: placed, view: v, figures_heading_deg: heading, posture: posture === 'seated' ? 'bench_feet (human-life.js POSTURES), each on a plain brown box standing in for a seat' : 'standing, each record\'s own idle',
           camera: { ...cam, note: view === ROW ? `8.6 m from the row, 1.05 m up, a 25 degree lens; the figures are turned (heading ${heading}) and the camera stays put` : `a closer or higher camera for the seated cloth (T-3553 round 12); the figures are turned (heading ${heading})` },
           time_of_day: 'day (stage)', light: 'stage sun 2.4 from behind the camera\'s right, sky 1.6' });
+      }
+    } finally { await page.close(); }
+  });
+  if (groups.includes('clothing')) await potawatomiStage();
+}
+
+// ---- clothing (T-4745, round 14): the Potawatomi woman whole, front, side, back and three-quarter ----
+async function potawatomiStage() {
+  await attempt('clothing', 'potawatomi-woman', async () => {
+    const p = STAGE_PEOPLE.potawatomi_woman;
+    const page = await stagePage(p.asset, p.instance, p.year, 'clothing potawatomi_woman');
+    try {
+      for (const [v, heading, cam] of [['front', 90, [3.4, 1.05, 0]], ['side', 0, [3.4, 1.05, 0]], ['back', 270, [3.4, 1.05, 0]], ['three-quarter', 130, [3.4, 1.05, 0]],
+        ['blanket-close', 110, [1.9, 1.3, 0]]]) {
+        const got = await page.evaluate(({ heading, cam }) => {
+          const S = window.__stage, a = S.actor; a.heading = heading; a.place?.(); S.step(0.6);
+          S.fov(cam[0] < 2.5 ? 34 : 30); S.camera.position.set(...cam); S.camera.lookAt(0, cam[0] < 2.5 ? 1.15 : 0.9, 0); S.camera.updateMatrixWorld(true);
+          S.sun.position.set(6, 9, -1); S.sun.target.position.set(0, 0.9, 0); S.sun.target.updateMatrixWorld();
+          S.render();
+          return { e: cam[0], y: cam[1], n: cam[2], heading };
+        }, { heading, cam });
+        addShot({ group: 'clothing', id: `potawatomi-woman-${v}`, kind: 'still', file: await grab(page, fileFor('clothing', `potawatomi-woman-${v}`)), year: 1812, place: stagePlace,
+          person: p.label, asset: p.asset, camera: { ...got, note: 'stage camera level at the waist, the figure turned to the heading; light stage ground and sky behind' },
+          time_of_day: 'day (stage)', light: 'stage sun from behind the camera\'s right, sky' });
       }
     } finally { await page.close(); }
   });
@@ -1071,10 +1110,11 @@ async function leg1933Queue() {
 
 async function leg1812() {
   if (groups.includes('groups')) await leg1933Queue();
-  if (!groups.includes('collars')) return;
+  if (!groups.includes('collars') && !groups.includes('clothing') && !groups.includes('riders')) return;
   const page = await bootTown(1812, '1812-08-10', '10:00');
   try {
-    await attempt('collars', 'soldier-crossbelts-1812', async () => {
+    if (groups.includes('clothing')) await potawatomiTown(page);
+    if (groups.includes('collars')) await attempt('collars', 'soldier-crossbelts-1812', async () => {
       await page.evaluate(() => window.__chicago4d.goTo('first_fort_parade'));
       await settle(page, 30);
       const sol = await page.evaluate(() => {
@@ -1089,10 +1129,57 @@ async function leg1812() {
         ['front', 0, 1.6, 0.35, -0.05, 38, 'in front, 1.6 m, aimed at the chest where the crossbelts cross'],
         ['back', 180, 1.6, 0.35, -0.05, 38, 'behind, 1.6 m, aimed at the crossbelts on the back'],
         ['three-quarter', 40, 2.2, 0.5, -0.1, 40, 'three-quarter front, 2.2 m'],
+        // T-4729 (round 14): the belts' ends at each hip and their edges at the shoulder, close.
+        ['side-90', 90, 1.5, 0.55, -0.1, 38, 'side (heading + 90), 1.5 m, aimed at the hip where the belt ends'],
+        ['side-270', 270, 1.5, 0.55, -0.1, 38, 'side (heading + 270), 1.5 m, aimed at the hip where the belt ends'],
+        ['hip-back-140', 140, 1.1, 0.62, -0.2, 36, 'back quarter (heading + 140), 1.1 m, aimed at the belt end over the box'],
+        ['hip-back-220', 220, 1.1, 0.62, -0.2, 36, 'back quarter (heading + 220), 1.1 m, aimed at the belt end over the scabbard'],
+        ['shoulders-front', 20, 1.0, 0.22, -0.05, 36, 'front, a little to one side, 1.0 m, aimed at the shoulders by the collar'],
+        ['shoulders-back', 200, 1.0, 0.22, -0.05, 36, 'behind, a little to one side, 1.0 m, aimed at the shoulders by the collar'],
       ], { year: 1812, place: 'Fort Dearborn, about the parade (scene anchor first_fort_parade)', person: `${sol.pick.id} (${sol.pick.asset}${sol.pick.name ? `, ${sol.pick.name}` : ''})`,
         time_of_day: '1812-08-10 10:00 (sun clock)', light: 'the town\'s sun and sky at that hour' });
     });
+    await attempt('riders', 'rider-hooves-1812', () => hoofShots(page, 1812, '1812-08-10 10:00 (sun clock)'));
   } finally { await page.close(); }
+}
+
+/** T-4745 (round 14): a Potawatomi woman of the middle camp in the town at 1280x800 and at a phone's 390x780, her
+ *  blanket seen against the light: low cameras with the sky and the open ground behind her. */
+async function potawatomiTown(page) {
+  await attempt('clothing', 'potawatomi-woman-town-1812', async () => {
+    const camp = { e: 765.3, n: -182.6 };
+    // The middle camp's women are in the town from 12 August (their presence rows); at 10:00 the first pounds corn at her yard.
+    await setSun(page, '1812-08-12', '10:00');
+    await page.evaluate(({ c }) => window.__rv.stand(c.e + 8, c.n - 6, c.e, c.n), { c: camp });
+    await settle(page, 150, (c) => window.__rv.near(c.e, c.n, 150).some((x) => x.asset === 'potawatomi_woman_1812'), camp);
+    const near = await page.evaluate(({ e, n }) => window.__rv.near(e, n, 150), camp);
+    const all = await page.evaluate(() => (window.__chicago4d.humans?.actors ?? []).length);
+    note(`1812 people near the middle camp (of ${all} actors): ${near.slice(0, 30).map((x) => `${x.id}:${x.asset}:${x.state}:${x.d.toFixed(1)}`).join(', ')}`);
+    const pick = near.find((x) => x.asset === 'potawatomi_woman_1812' && x.state !== 'seated') ?? near.find((x) => x.asset === 'potawatomi_woman_1812');
+    if (!pick) throw Error('no Potawatomi woman drawn within 150 m of the middle camp at 10:00 on 12 August');
+    // cloth14b: the name tags hidden (they covered her head and shoulders), eight bearings close in, the
+    // camera at her knee aimed at her chest so the sky, not a wall, stands behind the blanket.
+    await page.addStyleTag({ content: 'body *:not(canvas):not(:has(canvas)) { visibility: hidden !important; }' });
+    const list = [
+      ['front', 0, 3.0, 0.35, -1.05, 40, 'in front, 3 m, the camera at her knee looking up at her chest: the sky behind her shoulders'],
+      ['front-left', 45, 3.0, 0.35, -1.05, 40, 'front and her left, 3 m, low, looking up'],
+      ['side', 90, 3.0, 0.35, -1.05, 40, 'her left side, 3 m, low, looking up'],
+      ['back-left', 135, 3.0, 0.35, -1.05, 40, 'behind and her left, 3 m, low, looking up'],
+      ['back', 180, 3.0, 0.35, -1.05, 40, 'behind, 3 m, low, looking up'],
+      ['back-right', 225, 3.0, 0.35, -1.05, 40, 'behind and her right, 3 m, low, looking up'],
+      ['side-right', 270, 3.0, 0.35, -1.05, 40, 'her right side, 3 m, low, looking up'],
+      ['front-right', 315, 3.0, 0.35, -1.05, 40, 'front and her right, 3 m, low, looking up'],
+    ];
+    const meta = { year: 1812, place: 'the middle Potawatomi camp (about e 765, n -183)', person: `${pick.id} (${pick.asset})`, time_of_day: '1812-08-12 10:00 (sun clock)', light: 'the town\'s sun and sky at that hour' };
+    for (const [size, w, h] of [['phone', 390, 780], ['desktop', 1280, 800]]) {
+      await page.setViewportSize({ width: w, height: h });
+      await step(page, 6);
+      await personStills(page, 'clothing', `potawatomi-woman-town-${size}`, pick, list, { ...meta, viewport: `${w}x${h}` });
+    }
+    await page.setViewportSize({ width: W, height: H });
+    await setSun(page, '1812-08-10', '10:00');
+    await step(page, 4);
+  });
 }
 
 async function followStrip(page, group, id, pid, o, meta) {
@@ -1160,6 +1247,236 @@ async function riderShots(page, year, label, hourWords) {
     out.push(sid);
   }
   return out;
+}
+
+// ---- T-4739 (round 15, h26r15): each ridden horse's hooves against the ground ------------------
+// The round 14 review could not judge the 1904 horse's float: no frame showed its hooves at road
+// level, and the dappled tree shade hid any contact shadow. These shots follow one town rider in
+// each riding year (1812, 1835, 1904) and draw: a strip through a stride from the flat side with
+// the camera 3 cm over the highest drawn ground between it and the hooves (a gap under a hoof shows
+// the far road or sky through it, a sunk hoof loses its sole under the ground line); one frame a
+// side from 0.5 m up; and a diagnosis with everything but the horse, its rider and the ground under
+// the hooves hidden, so the horse's own shadow is the only one on that ground. Before the strip the
+// rider is followed (up to 20 s of scene time) until all four hooves stand in sunlight, so the
+// horse's shadow can fall on open ground. Each frame records every hoof's clearance over the drawn
+// ground, measured in the page: the hoof's own skinned vertices (SkinnedMesh.getVertexPosition, the
+// CPU twin of the drawn skinning) against a ray cast straight down onto the town's drawn, unskinned
+// meshes. Close crops of the fore and hind pair go into the previews (<frame>-fore-hq, -hind-hq).
+const HQ = {};
+async function installHooves(page) {
+  await page.evaluate(async () => {
+    if (window.__rv.hooves) return;
+    const THREE = window.__rvTHREE ??= await import('three');
+    const a = window.__chicago4d;
+    const shown = (o) => { for (let x = o; x; x = x.parent) if (x.visible === false) return false; return true; };
+    const under = (o, roots) => { for (let x = o; x; x = x.parent) if (roots.includes(x)) return true; return false; };
+    const ray = new THREE.Raycaster(), down = new THREE.Vector3(0, -1, 0), v = new THREE.Vector3();
+    ray.camera = a.camera;   // a Sprite's raycast reads the camera
+    const matOf = (h) => { const m = [].concat(h.object.material); return m[h.face?.materialIndex ?? 0] ?? m[0]; };
+    const skip = (h, roots) => { const o = h.object, m = matOf(h);
+      return !o.isMesh || o.isSkinnedMesh || !shown(o) || under(o, roots) || m?.visible === false || m?.colorWrite === false
+        || (m?.transparent && ((m.opacity ?? 1) < 0.5 || m.depthWrite === false)); };
+    const rider = (id) => a.riding?.riders?.find((r) => r.row.id === id) ?? null;
+    const rootsOf = (r) => [r?.built?.root, r?.built?.rider?.actor?.root].filter(Boolean);
+    /** The drawn ground at (e, n): the first shown, opaque, unskinned mesh straight down from `top`, not the rider's. */
+    const drawnGround = (e, n, top, roots = []) => {
+      ray.set(new THREE.Vector3(e, top, -n), down); ray.near = 0; ray.far = 60;
+      for (const h of ray.intersectObject(a.scene3d, true)) {
+        if (skip(h, roots)) continue;
+        const o = h.object;
+        return { y: h.point.y, obj: o, what: `${o.name || o.type}${o.parent?.name ? `<${o.parent.name}` : ''}`.slice(0, 70) };
+      }
+      return null;
+    };
+    // Each hoof's vertices on the drawn (shown) skinned meshes: skin weight of at least half on a *_hoof bone.
+    const hoofVerts = (root) => {
+      const out = new Map();
+      root.traverse((m) => {
+        if (!m.isSkinnedMesh || !shown(m)) return;
+        const { skinIndex, skinWeight } = m.geometry.attributes;
+        for (let i = 0; i < skinIndex.count; i++) for (let c = 0; c < 4; c++) {
+          const bone = m.skeleton.bones[skinIndex.getComponent(i, c)];
+          if (skinWeight.getComponent(i, c) >= 0.5 && bone?.name.endsWith('_hoof')) {
+            if (!out.has(bone.name)) out.set(bone.name, []);
+            out.get(bone.name).push([m, i]); break;
+          }
+        }
+      });
+      return out;
+    };
+    window.__rv.rider = rider;
+    /** The first built thing (not skinned, not the sky) between camera `c` and point `t`, but for `keep` m at t's end, else null. */
+    window.__rv.hoofBlocked = (c, t, keep = 1.0) => {
+      const from = new THREE.Vector3(c.e, c.y, -c.n), to = new THREE.Vector3(t.e, t.y, -t.n), d = from.distanceTo(to);
+      if (d <= keep) return null;
+      const r2 = new THREE.Raycaster(from, to.clone().sub(from).normalize(), 0.05, d - keep); r2.camera = a.camera;
+      const h = r2.intersectObject(a.scene3d, true).find((q) => !skip(q, []) && matOf(q)?.side !== THREE.BackSide);
+      return h ? `${h.object.name || h.object.type}@${h.distance.toFixed(1)}m` : null;
+    };
+    window.__rv.drawnGroundAt = (e, n, top, id) => { const g = drawnGround(e, n, top, rootsOf(rider(id))); return g ? { y: g.y, what: g.what } : null; };
+    /** Every hoof of rider `id`'s horse as drawn now: its lowest point, its tread (points within 1 cm of
+     *  that), and its clearance over the drawn ground under the tread (negative: into it). */
+    window.__rv.hooves = (id) => {
+      const r = rider(id), root = r?.built?.root;
+      if (!root) return null;
+      const roots = rootsOf(r);
+      root.updateMatrixWorld(true);
+      for (const x of roots) x.updateMatrixWorld(true);
+      const verts = hoofVerts(root);
+      const hooves = [...verts].map(([name, list]) => {
+        const pts = list.map(([m, i]) => m.getVertexPosition(i, v).applyMatrix4(m.matrixWorld).clone());
+        const low = Math.min(...pts.map((p) => p.y));
+        const tread = pts.filter((p) => p.y <= low + 0.01);
+        const every = Math.max(1, Math.floor(tread.length / 10));
+        let clear = Infinity, on = null, gy = null;
+        for (let k = 0; k < tread.length; k += every) {
+          const p = tread[k], g = drawnGround(p.x, -p.z, p.y + 1.0, roots);
+          if (!g) continue;
+          if (p.y - g.y < clear) { clear = p.y - g.y; on = g.what; gy = g.y; }
+        }
+        const ce = tread.reduce((s, p) => s + p.x, 0) / tread.length, cn = -tread.reduce((s, p) => s + p.z, 0) / tread.length;
+        return { hoof: name, front: /^fore|front/.test(name), e: ce, n: cn, sole_y: low, ground_y: gy, clear_mm: Number.isFinite(clear) ? clear * 1000 : null, on,
+          tread: tread.filter((p, k) => k % every === 0).map((p) => [p.x, p.y, p.z]) };
+      });
+      const g = r.built.gait;
+      return { hooves, gait: !g.moving ? 'standing' : g.name ?? null, pose: { e: r.pose.e, n: r.pose.n, bearing: r.pose.bearing, y: r.pose.y }, speed: r.speed };
+    };
+    /** Is the drawn ground under each hoof in the sun? A ray from it toward the sun light, clear of all but the rider. */
+    window.__rv.sunlit = (id) => {
+      const r = rider(id), h = window.__rv.hooves(id), L = a.world?.light;
+      if (!h || !L) return { lit: 0, why: !L ? 'no sun light (world.light)' : 'rider not built' };
+      const dir = L.position.clone().sub(L.target.position).normalize(), roots = rootsOf(r);
+      let lit = 0; const by = [];
+      for (const x of h.hooves) {
+        ray.set(new THREE.Vector3(x.e, (x.ground_y ?? x.sole_y) + 0.03, -x.n), dir); ray.near = 0.05; ray.far = 150;
+        const hit = ray.intersectObject(a.scene3d, true).find((q) => !skip(q, roots) && matOf(q)?.side !== THREE.BackSide && !/sky/i.test(`${q.object.name} ${q.object.parent?.name ?? ''}`));
+        if (!hit) lit++; else by.push(`${hit.object.name || hit.object.type}@${hit.distance.toFixed(1)}`);
+      }
+      let casts = 0, meshes = 0; r.built.root.traverse((m) => { if (m.isMesh) { meshes++; if (m.castShadow) casts++; } });
+      return { lit, by: by.slice(0, 4), sun: { intensity: +L.intensity.toFixed(3), castShadow: !!L.castShadow, elevation_deg: +(Math.asin(dir.y) * 180 / Math.PI).toFixed(1),
+        azimuth_deg: +(((Math.atan2(dir.x, -dir.z) * 180 / Math.PI) + 360) % 360).toFixed(1) }, shadowMap: !!a.renderer.shadowMap.enabled, horse_meshes_cast: `${casts}/${meshes}` };
+    };
+    /** Draw from camera `c` with a fresh shadow map, and where each hoof pair's tread falls in a 960-wide preview. */
+    window.__rv.drawHooves = (c, id) => {
+      a.renderer.shadowMap.needsUpdate = true;
+      const cam = window.__rv.draw(c), h = window.__rv.hooves(id);
+      const pc = a.camera.clone(); pc.fov = c.fov; pc.updateProjectionMatrix(); pc.updateMatrixWorld(true);
+      const W = 960, H = Math.round(960 * a.camera.aspect ** -1);
+      const box = (front) => {
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        for (const x of h?.hooves ?? []) if (x.front === front) for (const [px, py, pz] of x.tread) {
+          const p = new THREE.Vector3(px, py, pz).project(pc);
+          if (p.z > 1) continue;
+          const sx = (p.x + 1) / 2 * W, sy = (1 - p.y) / 2 * H;
+          x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
+        }
+        if (!Number.isFinite(x0)) return null;
+        const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, w = Math.max(240, x1 - x0 + 90), hh = Math.max(150, y1 - y0 + 90, w * 0.62);
+        const bx0 = Math.max(0, Math.round(cx - w / 2)), by0 = Math.max(0, Math.round(cy - hh * 0.6));
+        return [bx0, by0, Math.min(W, Math.round(bx0 + w)), Math.min(H, Math.round(by0 + hh))];
+      };
+      return { cam, fore: box(true), hind: box(false) };
+    };
+    /** Diagnosis: hide everything but the rider, his horse and the ground meshes under its hooves (and the lights). */
+    window.__rv.isolateHorse = (id, on) => {
+      if (!on) { for (const o of window.__rvHidH ?? []) o.visible = true; window.__rvHidH = []; return null; }
+      const r = rider(id), h = window.__rv.hooves(id), roots = rootsOf(r), keep = [...roots];
+      for (const x of h.hooves) { const g = drawnGround(x.e, x.n, x.sole_y + 1.0, roots); if (g && !keep.includes(g.obj)) keep.push(g.obj); }
+      const chain = new Set(); for (const k of keep) for (let x = k; x; x = x.parent) chain.add(x);
+      window.__rvHidH = [];
+      for (const k of keep) for (let p = k; p.parent; p = p.parent) for (const sib of p.parent.children)
+        if (!chain.has(sib) && sib.visible && !sib.isLight && !sib.isCamera) { sib.visible = false; window.__rvHidH.push(sib); }
+      return keep.map((o) => o.name || o.type).slice(0, 8);
+    };
+  });
+}
+
+async function hoofShots(page, year, hourWords) {
+  await installHooves(page);
+  const now = await page.evaluate(() => window.__chicago4d.riding?.ridersNow?.() ?? null);
+  if (!now) throw Error('the scene has no riding layer (api.riding)');
+  let pick = now.find((x) => x.out && x.built) ?? now.find((x) => x.out);
+  if (!pick) throw Error(`no rider of ${year} is out at ${hourWords}`);
+  const id = pick.id;
+  const riderNow = (id) => ({ ...window.__chicago4d.riding.ridersNow().find((x) => x.id === id), seated: !!window.__rv.rider(id)?.built?.rider });
+  let pose = pick;
+  for (let k = 0; k < 40; k++) {
+    const c = around(pose, (pose.bearing + 180) % 360, 10);
+    await page.evaluate(({ c, p }) => window.__rv.stand(c.e, c.n, p.e, p.n), { c, p: pose });
+    await settle(page, 3);
+    pose = await page.evaluate(riderNow, id);
+    if (pose?.built && pose.seated) break;
+  }
+  if (!pose?.built || !pose.seated) throw Error(`rider ${id} was not built near the camera (last ${JSON.stringify(pose)})`);
+  // Follow him (the visitor 4 m behind) until the ground under all four hooves is in the sun.
+  let sun = null, seek = 0;
+  for (; seek < 40; seek++) {
+    sun = await page.evaluate((id) => window.__rv.sunlit(id), id);
+    if (sun.lit === 4 || !(sun.sun?.intensity > 0.05)) break;
+    pose = await page.evaluate(riderNow, id);
+    const c = around(pose, (pose.bearing + 180) % 360, 4);
+    await page.evaluate(({ c, p }) => window.__rv.stand(c.e, c.n, p.e, p.n), { c, p: pose });
+    await step(page, 10);
+  }
+  note(`T-4739 ${year} ${id}: sun after ${(seek * 0.5).toFixed(1)} s of following: ${JSON.stringify(sun)}`);
+  const sidBase = `${year}-${id.replace(/^rider_/, '').replace(/_\d{4}$/, '')}-hooves`;
+  const meta = { year, place: 'on the rider\'s round (lay_town_riders.mjs), where the hooves first stood in sunlight', person: `${id} (data/transport/riding/saddle_horses.json)`,
+    time_of_day: hourWords, light: 'the town\'s sun and sky at that hour', sun };
+  const mm = (h) => h.hooves.map((x) => `${x.hoof.replace(/_hoof$/, '')} ${x.clear_mm == null ? 'no ground' : `${x.clear_mm >= 0 ? '+' : ''}${x.clear_mm.toFixed(1)}`}`).join(', ');
+  /** One frame from the flat side (`side` 90 the rider's right, -90 his left), `up` m over the highest drawn ground between. */
+  const frame = async (file, side, up, o = {}) => {
+    const h = await page.evaluate((id) => window.__rv.hooves(id), id);
+    if (!h) throw Error(`rider ${id} went out of the riding layer`);
+    const mid = { e: h.hooves.reduce((s, x) => s + x.e, 0) / h.hooves.length, n: h.hooves.reduce((s, x) => s + x.n, 0) / h.hooves.length };
+    const gs = h.hooves.map((x) => x.ground_y).filter(Number.isFinite), gy = gs.length ? gs.reduce((s, y) => s + y, 0) / gs.length : h.pose.y;
+    let c = null, line = gy, dist = o.dist ?? 4.5, why = null;
+    for (const d of [dist, dist - 1, dist + 1.5]) {
+      c = around(mid, (h.pose.bearing + side + 360) % 360, d);
+      line = gy;
+      for (let k = 0; k <= 6; k++) {
+        const f = k / 6 * (d - 0.7) / d, q = { e: c.e + (mid.e - c.e) * f, n: c.n + (mid.n - c.n) * f };
+        const g = await page.evaluate(({ q, top, id }) => window.__rv.drawnGroundAt(q.e, q.n, top, id), { q, top: gy + 0.6, id });
+        if (g && Number.isFinite(g.y)) line = Math.max(line, g.y);
+      }
+      why = await page.evaluate(({ c, t }) => window.__rv.hoofBlocked(c, t, 1.2), { c: { ...c, y: line + up }, t: { ...mid, y: gy + 0.15 } }).catch((e) => `raycast failed: ${e.message}`);
+      if (!why) { dist = d; break; }
+    }
+    const y = line + up, aimUp = o.aim ?? 0.45;
+    const got = await page.evaluate(({ c, id }) => window.__rv.drawHooves(c, id), { c: { e: c.e, n: c.n, y, le: mid.e, ln: mid.n, ly: gy + aimUp, fov: o.fov ?? 26 }, id });
+    const rel = await grab(page, fileFor('riders', file));
+    if (o.crops !== false) HQ[rel] = [['-fore-hq', got.fore], ['-hind-hq', got.hind]].filter(([, b]) => b);
+    note(`T-4739 ${year} ${file}: clearance mm over the drawn ground ${mm(h)}; gait ${h.gait}; camera ${up} m over ${line > gy + 0.005 ? `ground ${(line - gy).toFixed(3)} m above the hooves' ground` : 'the hooves\' ground'}, ${dist} m off${why ? `, view blocked: ${why}` : ''}; on ${[...new Set(h.hooves.map((x) => x.on))].join(' | ')}`);
+    return { file: rel, camera: { ...got.cam, distance_m: dist, side_deg: side, up_m: up, line_y: line, blocked: why }, hooves: h.hooves.map(({ tread, ...x }) => x), gait: h.gait, rider_pose: h.pose };
+  };
+  // The strip: his right side at road level, 6 frames 0.2 s apart (a walk's stride is about 1.1 s).
+  const frames = [];
+  for (let i = 0; i < 6; i++) {
+    if (i) await step(page, 4);
+    frames.push({ ...(await frame(`${sidBase}-road-right-f${String(i).padStart(2, '0')}`, 90, 0.03)), scene_time_s: +(i * 0.2).toFixed(2) });
+  }
+  addShot({ group: 'riders', id: `${sidBase}-road-right`, kind: 'strip', frames, frame_interval_s: 0.2, ...meta,
+    camera: { note: 'his right side (bearing + 90), 4.5 m off the middle of his four hooves (3.5 or 6 m where that is blocked), the camera 3 cm over the highest drawn ground between it and the hooves, aimed 0.45 m over their ground; 26 degree lens; 6 frames 0.2 s apart. A gap under a hoof shows what is beyond through it; a sunk sole is cut by the ground line.' } });
+  const left = [];
+  for (let i = 0; i < 3; i++) {
+    if (i) await step(page, 7);
+    left.push({ ...(await frame(`${sidBase}-road-left-f${String(i).padStart(2, '0')}`, -90, 0.03)), scene_time_s: +(i * 0.35).toFixed(2) });
+  }
+  addShot({ group: 'riders', id: `${sidBase}-road-left`, kind: 'strip', frames: left, frame_interval_s: 0.35, ...meta,
+    camera: { note: 'his left side (bearing - 90), as the right-side strip; 3 frames 0.35 s apart' } });
+  for (const [v, side] of [['low-right', 90], ['low-left', -90]]) {
+    const f = await frame(`${sidBase}-${v}`, side, 0.5, { aim: 0.2, fov: 32, crops: false });
+    addShot({ group: 'riders', id: `${sidBase}-${v}`, kind: 'still', ...f, ...meta, camera: { ...f.camera, note: `${v}: 0.5 m over the ground, aimed 0.2 m over the hooves' ground, 32 degree lens: the ground and any shadow about the hooves` } });
+  }
+  // Diagnosis: only the horse, the rider and the ground under the hooves; the sun's shadow of the horse alone.
+  const kept = await page.evaluate((id) => window.__rv.isolateHorse(id, true), id);
+  try {
+    const f = await frame(`${sidBase}-diag-isolate-road`, 90, 0.03);
+    addShot({ group: 'riders', id: `${sidBase}-diag-isolate-road`, kind: 'still', ...f, ...meta, kept,
+      camera: { ...f.camera, note: 'diagnosis: all hidden but the rider, the horse and the ground meshes under its hooves; as the right-side road frame' } });
+    const g = await frame(`${sidBase}-diag-isolate-above`, 135, 2.6, { aim: 0, fov: 40, dist: 4.5, crops: false });
+    addShot({ group: 'riders', id: `${sidBase}-diag-isolate-above`, kind: 'still', ...g, ...meta, kept,
+      camera: { ...g.camera, note: 'diagnosis: as isolate-road; from behind his right, 2.6 m up, looking down at the hooves and the horse\'s own shadow' } });
+  } finally { await page.evaluate((id) => window.__rv.isolateHorse(id, false), id); }
 }
 
 /** The walking person of the town's human layer nearest the walker, the walker taken to 6 m off
@@ -1246,6 +1563,7 @@ async function leg1835() {
           camera: { note: 'standing 9.5 m east and 3 m south of the door at eye height (1.62 m), aimed 1 m above the ground at the door; 55 degree lens; 10 frames 1 s apart' },
           time_of_day: '1835-07-01 12:20 (sun clock)', light: 'the town\'s sun and sky' });
     });
+    await attempt('riders', 'rider-hooves-1835', () => hoofShots(page, 1835, '1835-07-01 10:00 (sun clock)'));
   } finally { await page.close(); }
 }
 
@@ -1277,28 +1595,6 @@ async function leg1871() {
       addShot({ group: 'groups', id: 'state-street-sunday-1871-south', kind: 'still', file: await grab(page, fileFor('groups', 'state-street-sunday-1871-south')), year: 1871,
         place: 'State Street at Madison, looking south', person: 'the street\'s passers-by', walking_people_built_within_60m: near.length,
         camera: { ...cam2, note: 'the same spot, turned to look south (bearing 184), after the strip' }, time_of_day: 'Sunday 1871-10-01 15:34 (sun clock)', light: 'the town\'s sun and sky' });
-    });
-    // T-4741: put the visitor at the lens too. Their position drives the walkers' glances.
-    await attempt('groups', 'state-street-passing-1871', async () => {
-      const anchor = JSON.parse(fs.readFileSync('data/scenes/1871.json', 'utf8')).anchors.find(a => a.id === 'sunday_state_street');
-      const streets = await page.evaluate(() => window.__chicago4d.contextCity.doc.streets.filter(s => s.name === 'State Street'));
-      const { cam, look } = stateStreetPassing(streets, anchor);
-      await page.evaluate(({ cam, look }) => window.__rv.stand(cam.e, cam.n, look.e, look.n), { cam, look });
-      await settle(page, 25);
-      const ground = await page.evaluate(({ e, n }) => window.__rv.ground(e, n), cam);
-      const frames = [];
-      for (let i = 0; i < 10; i++) {
-        if (i) await step(page, 10);
-        const camera = await draw(page, { ...cam, y: ground + 1.62, le: look.e, ln: look.n, ly: ground + 1.45, fov: 30 });
-        if (Math.hypot(camera.visitor_at.e - cam.e, camera.visitor_at.n - cam.n) > 0.3) throw Error('Visitor moved away from the passing camera');
-        const frame = String(i).padStart(2, '0');
-        await whoNear(page, `1871 west walk passing f${frame}`, 18);
-        frames.push({ file: await grab(page, fileFor('groups', `state-street-passing-1871-f${frame}`)), scene_time_s: i * 0.5, camera });
-      }
-      addShot({ group: 'groups', id: 'state-street-passing-1871', kind: 'strip', frames, frame_interval_s: 0.5, year: 1871,
-        place: 'State Street north of Madison, facing north on the west walk', person: 'Walkers approaching and passing the visitor',
-        camera: { note: 'Standing 1.1 m from the kerb, 10 m north of the State and Madison anchor. Eye height 1.62 m, 30 degree lens.' },
-        time_of_day: 'Sunday 1871-10-01 15:30 (sun clock)', light: 'the town’s sun and sky' });
     });
   } finally { await page.close(); }
 }
@@ -1617,6 +1913,7 @@ async function leg1904() {
           camera: { note: `standing 8 m off their middle at the start (bearing ${ap.bearing}) at eye height, aimed 1 m above the ground there; 55 degree lens; 10 frames 1 s apart` },
           time_of_day: '1904-06-15 16:20 (sun clock): his and her afternoon walks', light: 'the town\'s sun and sky' });
     });
+    await attempt('riders', 'rider-hooves-1904', () => hoofShots(page, 1904, '1904-06-15 15:00 (sun clock)'));
   } finally { await page.close(); }
 }
 
@@ -1645,6 +1942,28 @@ try {
           return c.toDataURL('image/jpeg', 0.74).split(',')[1];
         }, b64);
         const dest = path.join(PREVIEWS, rel.replace(/\.png$/, '.jpg'));
+        fs.mkdirSync(path.dirname(dest), { recursive: true });
+        fs.writeFileSync(dest, Buffer.from(jpg, 'base64'));
+      }
+      // T-4725 round 14 (h12r14, after h11h12r13): close crops of the eyes at near-full JPEG quality,
+      // three times over by nearest pixel (box in 960 space).
+      const CROPS = { 'eyes/3m-open.png': [300, 270, 660, 450], 'eyes/3m-open-level.png': [300, 250, 660, 370], 'eyes/3m-mid-blink.png': [300, 270, 660, 450], 'eyes/1m-gaze-down.png': [0, 0, 960, 600] };
+      const jobs = [];
+      for (const rel of files) {
+        if (CROPS[rel]) jobs.push([rel, '-hq', CROPS[rel]]);
+        for (const [suffix, box] of HQ[rel] ?? []) jobs.push([rel, suffix, box]);
+      }
+      for (const [rel, suffix, box] of jobs) {
+        const b64 = fs.readFileSync(path.join(OUT, rel)).toString('base64');
+        const jpg = await page.evaluate(async ([b64, box]) => {
+          const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
+          const k = img.width / 960, [x0, y0, x1, y1] = box, z = Math.max(1, Math.min(3, Math.floor(1440 / (x1 - x0))));
+          const c = document.createElement('canvas'); c.width = (x1 - x0) * z; c.height = (y1 - y0) * z;
+          const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+          g.drawImage(img, x0 * k, y0 * k, (x1 - x0) * k, (y1 - y0) * k, 0, 0, c.width, c.height);
+          return c.toDataURL('image/jpeg', 0.97).split(',')[1];
+        }, [b64, box]);
+        const dest = path.join(PREVIEWS, rel.replace(/\.png$/, `${suffix}.jpg`));
         fs.mkdirSync(path.dirname(dest), { recursive: true });
         fs.writeFileSync(dest, Buffer.from(jpg, 'base64'));
       }
