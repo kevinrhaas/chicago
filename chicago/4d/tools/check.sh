@@ -11561,6 +11561,7 @@ step "Door approaches, waiting points, freight and fair benches across six years
 step "The Windows release check handles slow starts and only stops its own Chrome (T-4828)" \
   node --test tools/test_pc_32bit_check.mjs
 
+
 step "Corn stalks and vegetable rows keep their solid parts on approach (T-4896)" node tools/test_garden_crop_parts.mjs
 step "Street tree soil respects the 1871 boxes and 1904 planting space (T-4897)" node tools/test_tree_planting.mjs
 step "Both fair flowerbeds keep solid soil through seasonal and detail changes (T-4898)" node tools/test_flowerbed_soil.mjs
@@ -11585,6 +11586,30 @@ step "John's lapels move with the chest (no shear at the notch) and the sleeve s
 # at the end to keep earlier steps in their --part k/N slots.
 step "The 1812 private's crossbelts lie on his coat (median 4.5 mm), smooth over the shoulder, and end in tongues, not square cuts, at the waist and back (T-4729)" \
   node tools/test_human_h22_belts.mjs
+
+# T-4743 (People H23 follow-up; the people reviews of rounds 10 to 13, clothing/six-roles-seated): sat on
+# the review's box, Frances Glessner kept her standing silhouette and the box stood bare beside her skirt,
+# from the front and the side: every panel of a seated skirt turned back along the seat, so a skirt cut
+# close at the hip lay no wider than the hips. On a seat that gives its side edges (humans.js
+# setPosture's `seat`), a skirt now lies out along the seat the way its panel faces and falls at the
+# seat's side or back (human-skirt.js seatPlan). On the real exports of ten women in long skirts
+# dressed by dress()'s own passes (Frances at every level), `bench_feet` on the box held on the CPU:
+# the box no more than BOX_CM2 (120 cm2) beside the skirt from the front, above, the sides and behind, and no
+# skirt deeper than IN_DEEP_MM into the seat; round 14 (the review of run 53147207411): and no shelf, the
+# skirt standing no more than SHELF_MM further past the seat's sides at its top than lower down, and (run
+# 53207412722) no more than TEAR_CM2 of the seat's top seen through the skirt. Node only, not a visual review. Added at the end to keep earlier steps in their --part k/N slots.
+step "Seated in a long skirt, the skirt drapes over the seat's sides and back, with no shelf past them, and the seat does not show beside it or through it (T-4743)" \
+  node tools/test_seated_skirt_spill_t4743.mjs
+
+# T-4745 (People H23 follow-up; the review of round 14's run 53147207411, clothing/potawatomi-woman-blanket-
+# close): with her hands clasped in front the Potawatomi woman's red calico sleeve cut a notch up into the
+# lower edge of her trade blanket: the clasp drew her elbows out and back, from under the blanket. A woman
+# wearing a wrap over her shoulders clasps with her elbows down at her sides (human-actions.js
+# SHOULDER_WRAP). On the real export at every level, the clasp held on the CPU: the upper sleeve seen in
+# front of the blanket at most NOTCH_CM2 from the front, quarters and sides. Node only, not a visual review.
+# Added at the end to keep earlier steps in their --part k/N slots.
+step "The Potawatomi woman's blanket stays over her sleeve with her hands clasped in front, at every level (T-4745)" \
+  node tools/test_wrap_clasp_t4745.mjs
 
 
 # T-4739 (People H26 follow-up, round 14): the 1904 ridden horse floated above the road, and the
