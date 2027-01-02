@@ -1,0 +1,392 @@
+{
+ "place": "Ferris Wheel",
+ "record": "ferris_wheel",
+ "method": "Cameras solved against the wheel itself: car joints on the inner and outer crowns, then the tower legs, fitted together with the wheel's turn. Each view has its own position of the wheel (wheel_phase_rad).",
+ "views": [
+  {
+   "id": "official-views-91",
+   "title": "The Ferris Wheel, from the south-west",
+   "year": "1893",
+   "date": "1893",
+   "source_url": "https://www.gutenberg.org/files/22847/22847-h/images/091.jpg",
+   "credit": "C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian Exposition, 1893, plate 91",
+   "photo_sha256": "bd8ede81fcbed740996c22f6f0c00ab6e23c147b0974b01d72c426557576cd1d",
+   "image_px": [4546, 3614],
+   "principal_px": [2320.28, 2632.26],
+   "focal_px": 6645.98,
+   "eye_en": [3032.869, -11225.796, 22.054],
+   "basis_right_up_forward": [
+    [0.5750686, -0.8179255, 0.0171442],
+    [0.022727, 0.0369198, 0.9990598],
+    [0.8177894, 0.5741383, -0.0398204]
+   ],
+   "wheel_phase_rad": -0.00069,
+   "points": [
+    {
+     "car_joint": -4,
+     "crown": "inner",
+     "face": "south",
+     "px": [2257, 865]
+    },
+    {
+     "car_joint": -5,
+     "crown": "inner",
+     "face": "south",
+     "px": [2192, 960]
+    },
+    {
+     "car_joint": -6,
+     "crown": "inner",
+     "face": "south",
+     "px": [2135, 1070]
+    },
+    {
+     "car_joint": -7,
+     "crown": "inner",
+     "face": "south",
+     "px": [2092, 1215]
+    },
+    {
+     "car_joint": -8,
+     "crown": "inner",
+     "face": "south",
+     "px": [2065, 1370]
+    },
+    {
+     "car_joint": -9,
+     "crown": "inner",
+     "face": "south",
+     "px": [2055, 1540]
+    },
+    {
+     "car_joint": -10,
+     "crown": "inner",
+     "face": "south",
+     "px": [2055, 1710]
+    },
+    {
+     "car_joint": -11,
+     "crown": "inner",
+     "face": "south",
+     "px": [2075, 1865]
+    },
+    {
+     "car_joint": -12,
+     "crown": "inner",
+     "face": "south",
+     "px": [2120, 2020]
+    },
+    {
+     "car_joint": -13,
+     "crown": "inner",
+     "face": "south",
+     "px": [2172, 2155]
+    },
+    {
+     "car_joint": -14,
+     "crown": "inner",
+     "face": "south",
+     "px": [2235, 2290]
+    },
+    {
+     "car_joint": 8,
+     "crown": "inner",
+     "face": "north",
+     "px": [2752, 1582]
+    },
+    {
+     "car_joint": 9,
+     "crown": "inner",
+     "face": "north",
+     "px": [2756, 1720]
+    },
+    {
+     "car_joint": 10,
+     "crown": "inner",
+     "face": "north",
+     "px": [2754, 1854]
+    },
+    {
+     "car_joint": 11,
+     "crown": "inner",
+     "face": "north",
+     "px": [2742, 1976]
+    }
+   ],
+   "residual_px": {
+    "median": 5,
+    "max": 12.5
+   }
+  },
+  {
+   "id": "street-south-west",
+   "title": "The wheel from the Midway, south-west of it",
+   "year": "1893",
+   "date": "1893",
+   "source_url": "https://chicagology.com/wp-content/themes/revolution-20/columbian2/ferriswheelgroundview.jpg",
+   "credit": "Chicagology, photographer not named",
+   "photo_sha256": "0791ce24cba46b0e02b30579fb0a7012f6cbeb327ad4d3d8e09c7f8ab1912f9e",
+   "image_px": [1383, 1932],
+   "principal_px": [790.86, 1165.45],
+   "focal_px": 2479.01,
+   "eye_en": [3182.77, -11159.747, 3.978],
+   "basis_right_up_forward": [
+    [0.7143451, -0.6994966, 0.020389],
+    [-0.1165495, -0.0901937, 0.989081],
+    [0.6900198, 0.7089215, 0.1459554]
+   ],
+   "wheel_phase_rad": -0.22794,
+   "points": [
+    {
+     "car_joint": 11,
+     "crown": "inner",
+     "face": "south",
+     "px": [868, 168]
+    },
+    {
+     "car_joint": 12,
+     "crown": "inner",
+     "face": "south",
+     "px": [838, 300]
+    },
+    {
+     "car_joint": 13,
+     "crown": "inner",
+     "face": "south",
+     "px": [795, 428]
+    },
+    {
+     "car_joint": 14,
+     "crown": "inner",
+     "face": "south",
+     "px": [727, 545]
+    },
+    {
+     "car_joint": 15,
+     "crown": "inner",
+     "face": "south",
+     "px": [630, 630]
+    },
+    {
+     "car_joint": 16,
+     "crown": "inner",
+     "face": "south",
+     "px": [508, 710]
+    },
+    {
+     "car_joint": 11,
+     "crown": "outer",
+     "face": "south",
+     "px": [1137, 350]
+    },
+    {
+     "car_joint": 12,
+     "crown": "outer",
+     "face": "south",
+     "px": [1112, 547]
+    },
+    {
+     "car_joint": 13,
+     "crown": "outer",
+     "face": "south",
+     "px": [1060, 725]
+    },
+    {
+     "car_joint": 14,
+     "crown": "outer",
+     "face": "south",
+     "px": [965, 895]
+    },
+    {
+     "car_joint": 15,
+     "crown": "outer",
+     "face": "south",
+     "px": [862, 1050]
+    },
+    {
+     "car_joint": 16,
+     "crown": "outer",
+     "face": "south",
+     "px": [705, 1180]
+    },
+    {
+     "car_joint": 10,
+     "crown": "inner",
+     "face": "north",
+     "px": [657, 138]
+    },
+    {
+     "car_joint": 11,
+     "crown": "inner",
+     "face": "north",
+     "px": [650, 276]
+    },
+    {
+     "car_joint": 12,
+     "crown": "inner",
+     "face": "north",
+     "px": [622, 402]
+    },
+    {
+     "car_joint": 13,
+     "crown": "inner",
+     "face": "north",
+     "px": [575, 525]
+    },
+    {
+     "car_joint": 14,
+     "crown": "inner",
+     "face": "north",
+     "px": [505, 625]
+    }
+   ],
+   "residual_px": {
+    "median": 4,
+    "max": 11.9
+   }
+  },
+  {
+   "id": "official-views-105",
+   "title": "Ferris Wheel, from the west",
+   "year": "1893",
+   "date": "1893",
+   "source_url": "https://www.gutenberg.org/files/22847/22847-h/images/105.jpg",
+   "credit": "C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian Exposition, 1893, plate 105",
+   "photo_sha256": "0a43bc5f259090abb0c8f3b305970ee0f3b0accbadad724e60c2603a674a1d66",
+   "image_px": [4568, 3631],
+   "principal_px": [1953.09, 3395.12],
+   "focal_px": 7305.5,
+   "eye_en": [2976.512, -11086.446, 5.032],
+   "basis_right_up_forward": [
+    [-0.0831493, -0.9965335, -0.0026839],
+    [0.0572441, -0.0074651, 0.9983323],
+    [0.9948916, -0.082857, -0.0576664]
+   ],
+   "wheel_phase_rad": -0.01115,
+   "points": [
+    {
+     "car_from_top": 0,
+     "px": [
+      [2091, 529],
+      [2385, 533]
+     ]
+    },
+    {
+     "car_from_top": 1,
+     "px": [
+      [2108, 650],
+      [2410, 655]
+     ]
+    },
+    {
+     "car_from_top": 2,
+     "px": [
+      [2120, 827],
+      [2430, 831]
+     ]
+    },
+    {
+     "car_from_top": 3,
+     "px": [
+      [2131, 1030],
+      [2448, 1037]
+     ]
+    },
+    {
+     "car_from_top": 4,
+     "px": [
+      [2141, 1270],
+      [2457, 1280]
+     ]
+    },
+    {
+     "car_from_top": 5,
+     "px": [
+      [2140, 1540],
+      [2460, 1538]
+     ]
+    },
+    {
+     "car_from_top": 6,
+     "px": [
+      [2135, 1810],
+      [2457, 1805]
+     ]
+    },
+    {
+     "car_from_top": 7,
+     "px": [
+      [2128, 2072],
+      [2448, 2072]
+     ]
+    },
+    {
+     "hub": "north",
+     "px": [1979, 1690]
+    },
+    {
+     "hub": "south",
+     "px": [2275, 1688]
+    }
+   ],
+   "residual_px": {
+    "median": 4.2,
+    "max": 12.3
+   }
+  }
+ ],
+ "differences": [
+  {
+   "what": "Tower bases drawn 50 ft along the wheel; the photographs and the Tribune give 40 ft along it and 50 ft across it",
+   "status": "fixed"
+  },
+  {
+   "what": "Outer crown drawn as a smooth round hoop; it is straight lengths bending at each car's bearing",
+   "status": "fixed"
+  },
+  {
+   "what": "Cogs filled the whole outer face; they run down the inner half of a solid plate",
+   "status": "fixed"
+  },
+  {
+   "what": "Inner crowns, struts, portal knees, paired rods, crossing rods and the small middle ring missing or too thick",
+   "status": "fixed"
+  },
+  {
+   "what": "Tower legs open on the west and east faces; those faces are plate and the north and south faces are laced",
+   "status": "fixed"
+  },
+  {
+   "what": "Arched plate girders with stiffeners, fans and an oval missing at the tower bases",
+   "status": "fixed"
+  },
+  {
+   "what": "Vaulted canopy, apron and overhead lettering that no photograph shows",
+   "status": "fixed"
+  },
+  {
+   "what": "Cars too solid; lights run most of the height over a low band of boards, with a darker upper sash",
+   "status": "fixed"
+  },
+  {
+   "what": "The street photograph shows an unbroken board fence by the south-east leg; the model opens it for the exit stairs the visitor walks down",
+   "status": "open"
+  },
+  {
+   "what": "The south-east exit stair shows beside the leg in the model and not in the street photograph",
+   "status": "open"
+  },
+  {
+   "what": "Spoke rods a little heavier than the photograph, so they hold at a distance on a screen",
+   "status": "within tolerance"
+  },
+  {
+   "what": "Underside machinery, platform stairs and the north side of the station",
+   "status": "not shown"
+  },
+  {
+   "what": "Colours of the steel, cars and roofs",
+   "status": "not shown"
+  }
+ ]
+}

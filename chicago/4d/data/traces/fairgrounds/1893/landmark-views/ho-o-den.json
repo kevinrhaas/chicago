@@ -1,0 +1,139 @@
+{
+ "place": "Ho-o-den and the Wooded Island shore",
+ "record": "foreign_japan",
+ "method": "Plate 54 is solved on the ridges, eaves and wall corners with the building free to turn. Plates 55 and 57 are placed by hand near a partial fit, close enough to read the outline of roofs, screens and planting but not to measure.",
+ "views": [
+  {
+   "id": "official-views-54",
+   "title": "United States Government Building and Japanese Ho-o-den",
+   "year": "1893",
+   "date": "1893",
+   "source_url": "https://www.gutenberg.org/files/22847/22847-h/images/054.jpg",
+   "credit": "C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian Exposition, 1893, plate 54",
+   "photo_sha256": "40a6f4741c51ba39a1121a3ace3450cbb2339d7ab9de1495c6436bbc609dd681",
+   "image_px": [4546, 3596],
+   "principal_px": [2273.0, 1798.0],
+   "focal_px": 11004.6,
+   "eye_en": [4271.818, -11139.645, 17.839],
+   "basis_right_up_forward": [
+    [-0.2018229, -0.9793769, 0.0094069],
+    [0.0241779, 0.0046196, 0.999697],
+    [0.9791236, -0.2019892, -0.0227469]
+   ],
+   "points": 14,
+   "residual_px": {
+    "median": 18
+   },
+   "note": "Taken from the roof garden of the Woman's Building. Clip everything nearer than 60 m when drawing this view."
+  },
+  {
+   "id": "official-views-55",
+   "title": "The Japanese Ho-o-den, from the south walk",
+   "year": "1893",
+   "date": "1893",
+   "source_url": "https://www.gutenberg.org/files/22847/22847-h/images/055.jpg",
+   "credit": "C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian Exposition, 1893, plate 55",
+   "photo_sha256": "b48be0f8769e589001acac3053f211e16df1986aaea2f80c4f71174c6c8e7726",
+   "image_px": [4596, 3618],
+   "principal_px": [2298.0, 1809.0],
+   "focal_px": 6000,
+   "eye_en": [4496.206, -11233.666, 4.334],
+   "basis_right_up_forward": [
+    [0.945276, 0.3262713, -0.00066],
+    [0.0134898, -0.0370616, 0.9992219],
+    [-0.3259929, 0.9445494, 0.0394348]
+   ],
+   "points": 9,
+   "residual_px": {
+    "note": "approximate; roof line within about 100 px, ground line not fitted"
+   }
+  },
+  {
+   "id": "official-views-57",
+   "title": "Wooded Island near Horticultural Building, from the north-east shore",
+   "year": "1893",
+   "date": "1893",
+   "source_url": "https://www.gutenberg.org/files/22847/22847-h/images/057.jpg",
+   "credit": "C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian Exposition, 1893, plate 57",
+   "photo_sha256": "685bf89ca99d234dc39b6bc1af36365b33496c2dee56fd82aacd1b19318be751",
+   "image_px": [4596, 3618],
+   "principal_px": [2298.0, 1809.0],
+   "focal_px": 8198.9,
+   "eye_en": [4560.0, -11116.0, 5.04],
+   "basis_right_up_forward": [
+    [-0.7867489, 0.6172731, 0.0],
+    [0.006249, 0.0079647, 0.9999488],
+    [-0.6172415, -0.7867086, 0.0101235]
+   ],
+   "points": 9,
+   "residual_px": {
+    "note": "approximate; within about 180 px"
+   }
+  }
+ ],
+ "plan": {
+  "finding": "Plates 54 and 55 both show a larger building than the six registered quadrilaterals allow. In plate 54 the hall eave, the hall bays and the end pavilion fronts come out 1.2 to 1.3 times too short while the heights agree, and the whole building sits about 21 degrees counter-clockwise of its registered axis. The plot was not moved."
+ },
+ "differences": [
+  {
+   "what": "End pavilion gables too narrow and steep; the photograph shows a broad low triangle three quarters as wide as the eave, set back in shadow",
+   "status": "fixed"
+  },
+  {
+   "what": "Ridges too thin; they are tall, with dark courses between two pale lines",
+   "status": "fixed"
+  },
+  {
+   "what": "Hall and second hall lacked ribs down the hips, rolls across the gable verges and folds on the side aprons",
+   "status": "fixed"
+  },
+  {
+   "what": "End pavilion corners turned up too far, with dark bands on hips that the photograph shows smooth",
+   "status": "fixed"
+  },
+  {
+   "what": "Eaves of the end pavilions projected one bay; the photographs show about one and a quarter",
+   "status": "fixed"
+  },
+  {
+   "what": "North pavilion: pale west side and screened north side were the wrong way round",
+   "status": "fixed"
+  },
+  {
+   "what": "Shore one third planted, with lawn running to the water; the plates show a closed thicket two to five metres high above a line of rushes",
+   "status": "fixed"
+  },
+  {
+   "what": "Tall trees hid the end pavilions from the west and the Horticultural dome from the north-east",
+   "status": "fixed"
+  },
+  {
+   "what": "Shrubs and willows more than 26 m away were drawn with a few very large leaves",
+   "status": "fixed"
+  },
+  {
+   "what": "Size and heading of the building",
+   "status": "open"
+  },
+  {
+   "what": "Trees on the island have bare trunks where the plates show branches lower down",
+   "status": "open"
+  },
+  {
+   "what": "Brick edging on the island paths; plate 55 shows lawn meeting plain gravel, with a chain on low posts",
+   "status": "open"
+  },
+  {
+   "what": "White tent, tall flag poles, strings of small lanterns and the lamp posts with pointed globes (plate 55)",
+   "status": "open"
+  },
+  {
+   "what": "Canopied launch at the landing (plate 57)",
+   "status": "open"
+  },
+  {
+   "what": "East front behind the large tree, species of the planting",
+   "status": "not shown"
+  }
+ ]
+}

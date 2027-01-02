@@ -412,3 +412,77 @@ def island_borders(rows):
         for kind, sites in [('deciduous', 'trees'), ('shrub', 'shrubs')]:
             for e, n, h in group.get(sites, []):
                 rows.append([kind, e, n, h, round(137.5*(e+n)) % 360, None, 0, 0])
+
+
+# Official Views plates 54 and 57 show the island's bank as one continuous
+# thicket, two to five metres high, that comes down to the rushes at the
+# water. Lawn meets the lagoon only at short breaks. About a third of the
+# bank was covered before. Spacing is set from the crown, which is about 1.5
+# times as wide as the stool is high. Heights follow plate 54, where the
+# thicket reaches the eaves of the Ho-o-den (T-4953).
+def island_thickets(context, water, planted):
+    """Close the gaps along the shore after the local groups are fitted."""
+    island, clear, views = garden_plan(context, water)
+    ring = island.exterior
+    crossings = crossing_bands()
+    # The low fan of plate 43 stays as fitted.
+    groups = [Polygon(g['outline']) for g in read(TRACES / 'wooded-island.json')['borders']
+              if g['caps'].get('willow', [9, 9])[1] < 1.8]
+    low = unary_union(groups).buffer(3)
+    furniture = [outline(k, e, n, h, y, w, d).buffer(.4) for k, e, n, h, y, _, w, d in planted
+                 if k not in ('deciduous', 'shrub', 'willow', 'rush', 'elm', 'poplar')
+                 and island.contains(Point(e, n))]
+    clear = unary_union([clear, *furniture])
+    # Spread of the crowns against a path, and how close two stools may stand.
+    roots = [(k, e, n, h) for k, e, n, h, *_ in planted
+             if k in ('deciduous', 'shrub', 'willow', 'rush') and island.contains(Point(e, n))]
+    rng = Random(18930754)
+    sign = 1 if ring.is_ccw else -1
+    rows = []
+
+    def place(kind, t, inset, h):
+        p, q = ring.interpolate(t), ring.interpolate((t+1) % ring.length)
+        a = atan2(q.y-p.y, q.x-p.x) + sign*tau/4
+        e, n = round(p.x+inset*cos(a), 2), round(p.y+inset*sin(a), 2)
+        yaw = round(180-degrees(a)+rng.uniform(-28, 28)) % 360
+        root = Point(e, n)
+        if not island.contains(root) or ring.distance(root) < .8 or low.contains(root):
+            return
+        # Keep the recorded view lines open over a low fringe.
+        if kind == 'willow' and views.distance(root) < h:
+            h = .9+.35*rng.random()
+        h = round(h, 2)
+        if clear.distance(root) < 1.18*h+.32:
+            return
+        if any(line.distance(root) <= w/2+h+.3 for line, w in crossings):
+            return
+        for k, x, y, other in roots:
+            gap = hypot(e-x, n-y)
+            if k == 'deciduous':
+                reach = .5
+            elif k == 'rush' or kind == 'rush':
+                reach = .42 if k == kind else .3
+            else:
+                reach = .36*(h+other)
+            if gap < reach:
+                return
+        rows.append([kind, e, n, h, yaw, None, 0, 0])
+        roots.append((kind, e, n, h))
+
+    # Short breaks, where the lawn runs down to the water.
+    s, breaks = rng.uniform(20, 50), []
+    while s < ring.length:
+        breaks.append((s, s+rng.uniform(4, 8)))
+        s += rng.uniform(55, 95)
+    def broken(t):
+        return any(a <= t <= b for a, b in breaks)
+
+    for step, inset, height in [(2.1, (1.0, 2.5), (1.9, 3.5)), (2.6, (3.8, 7.5), (3.1, 5.0)),
+                                (3.6, (8.0, 13.0), (2.6, 4.4))]:
+        for j in range(int(ring.length/step)):
+            t, d, h = (j+rng.random())*step, rng.uniform(*inset), rng.uniform(*height)
+            if not broken(t):
+                place('willow', t, d, h)
+    for j in range(int(ring.length/.85)):
+        place('rush', (j+rng.random())*.85, rng.uniform(.85, 1.7), rng.uniform(.8, 1.5))
+    return rows

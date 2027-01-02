@@ -10,44 +10,58 @@
   "note": "The paths and Rose Garden follow Union News. Official Views plate 57 shows a low rush fringe, dense shrubby banks and taller crowns framing the Japanese roofs. Flinn pp. 81–82 identifies the winding walks and July flowering program. Olmsted's August 2 report, pp. 678–679, describes planting and losses around the lagoons as a whole. The July distribution, openings, plant heights, colors and species at a given spot are estimates.",
   "plate": "https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_57",
   "approach_note": "Keep an eight-metre corridor clear at the ends of the island walks facing the opposite banks. These are planting setbacks, not surveyed bridge alignments.",
-  "approaches": [
-    [[4411.59, -11220.74], [4443.16, -11220.52]],
-    [[4411.8, -11543.31], [4438.01, -11543.72]],
-    [[4575.804, -11731.237], [4539.7, -11645.82]],
-    [[4548.68, -11105.78], [4485.65, -11129.84]],
-    [[4614.34, -11551.37], [4645, -11562]]
-  ],
+  "approaches": [[[4411.59, -11220.74], [4443.16, -11220.52]], [[4411.8, -11543.31], [4438.01, -11543.72]], [[4575.804, -11731.237], [4539.7, -11645.82]], [[4548.68, -11105.78], [4485.65, -11129.84]], [[4614.34, -11551.37], [4645, -11562]]],
   "views_note": "Keep the foliage low in front of the Ho-o-den and leave breaks out from the meadow paths and rose beds.",
-  "views": [
-    [[4485, -11181], [4550, -11199]],
-    [[4522, -11409], [4598, -11378]],
-    [[4478, -11342], [4440, -11320]],
-    [[4532, -11595], [4485, -11656]]
-  ],
+  "views": [[[4485, -11181], [4550, -11199]], [[4522, -11409], [4598, -11378]], [[4478, -11342], [4440, -11320]], [[4532, -11595], [4485, -11656]]],
   "border_note": "Apply these July planting sketches after the seeded groves. Each polygon describes a local planting group in metres east and north. Cap heights vary within the listed metre ranges. Where trees are given, those local groups replace the generated trees. New stems are east, north and height in metres. All are estimates from the relative heights, gaps and overlap in Official Views, not individual trees identified in a survey.",
   "borders": [
     {
+      "note": "Plate 54. From the Woman's Building roof the whole roof of each end pavilion stands clear above the west bank. Young trees and shrubs in front of it stop near the eaves.",
+      "outline": [[4434, -11139], [4479, -11145], [4479, -11216], [4434, -11216]],
+      "caps": {
+        "deciduous": [4.2, 6.6]
+      }
+    },
+    {
+      "note": "Plate 57. The Horticultural dome rises behind the south pavilion, seen from the north-east shore. Trees in that line stay below the lower third of the dome.",
+      "outline": [[4552.1, -11132.8], [4449.1, -11283.6], [4418.8, -11258.9], [4545.2, -11127.1]],
+      "caps": {
+        "deciduous": [4.4, 7.2]
+      }
+    },
+    {
       "note": "Plate 43. Keep a low break between the thickets on the west bank. Two fan-shaped openings follow the west garden walk, with younger trees toward their edges.",
       "outline": [[4482, -11407], [4478, -11401], [4480, -11397], [4455, -11382.5], [4455, -11414]],
-      "caps": {"willow": [0.84, 1.62], "rush": [0.68, 1.05], "shrub": [0.48, 1.03]},
+      "caps": {
+        "willow": [0.84, 1.62],
+        "rush": [0.68, 1.05],
+        "shrub": [0.48, 1.03]
+      },
       "trees": [[4471.28, -11410.3, 6.4], [4476.2, -11393.2, 6.2], [4471.5, -11386.8, 7.2], [4471.63, -11391.04, 7.35], [4468.3, -11388.7, 8.5], [4477.6, -11422.25, 12.23]]
     },
     {
       "note": "Plate 54. The west thicket partly screens the walls but falls below the main ridge. Keep taller crowns on both flanks.",
       "outline": [[4440, -11169], [4470, -11172], [4470, -11190], [4440, -11193]],
-      "caps": {"deciduous": [4.6, 7.3]}
+      "caps": {
+        "deciduous": [4.6, 7.3]
+      }
     },
     {
       "note": "Plate 55. A tall tree frames the walk, a younger tree stands by the veranda and low foliage follows the south wing. Leave the walk and sight of both galleries open.",
       "outline": [[4476, -11217], [4499, -11217], [4499, -11200], [4476, -11200]],
-      "caps": {"shrub": [0.55, 0.96]},
+      "caps": {
+        "shrub": [0.55, 0.96]
+      },
       "trees": [[4477.6, -11213.7, 12.8], [4493.7, -11210.96, 5.7], [4497.1, -11215.5, 11.5]],
       "shrubs": [[4479.6, -11212.45, 1.02], [4480.7, -11212.3, 0.82], [4481.4, -11212.05, 0.74], [4489.7, -11211.95, 0.68], [4490.5, -11212.14, 0.84], [4491.5, -11212.27, 1.01]]
     },
     {
-      "note": "Plates 54 and 57. Keep the willow thickets on either side and let rushes emerge below a short low patch of willow at the bend.",
+      "note": "Plates 54 and 57. The bank at the bend carries a closed willow thicket with rushes at its foot.",
       "outline": [[4434, -11178], [4456, -11178], [4456, -11170], [4434, -11170]],
-      "caps": {"willow": [0.76, 1.22], "rush": [0.53, 0.88]}
+      "caps": {
+        "willow": [1.9, 3.2],
+        "rush": [0.8, 1.3]
+      }
     }
   ]
 }

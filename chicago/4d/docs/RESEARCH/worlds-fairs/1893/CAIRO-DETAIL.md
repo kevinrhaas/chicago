@@ -14,11 +14,20 @@ The Tribune places the formal opening on May 27. Commons lists May 1 for the par
 
 The 44 shop bays are the renderer’s subdivisions of the two inner rows. Their number is not a historical count. The timber jambs, counter openings, draped and hanging textiles, colors, dimensions and lettering profiles are reconstructions. Broader striped canvas continues elsewhere. Light retains the different shade heights, tabbed hems, recessed openings and projecting counters. It omits the small type, textile displays and bracket detail. The displays, street and roofs share the existing material. No people, animals or temporary procession decorations were added.
 
+## Matched to the photographs (T-4953)
+
+The cameras, the plan and the differences are in `data/traces/fairgrounds/1893/landmark-views/street-in-cairo.json`.
+
+* **Minaret** (`cairo-minaret-1893.js`). Every level and width is read off [Official Views plate 103](https://www.gutenberg.org/files/22847/22847-h/images/103.jpg) at one scale. It has a banded square base cut back to eight sides, an arched storey with balconies, two galleries on stalactite tiers, a drum of carved stars, an open lantern of eight columns and a pear-shaped crown. The scale keeps it inside its registered height; the true height is not known.
+* **House fronts** (`cairo-fronts-1893.js`). The [view down the street](https://chicagology.com/wp-content/themes/revolution-20/columbian2/picturesquechicagostreetofcairo.jpg) gives the kinds of house: pale storeys carried out on dark timber, plain piers, tiled hoods with pierced edging on struts, tall lattice windows, deep screened bays and plank shutters folded back by the doors. Numbers 50 and 51 stay as the parade slide shows them. Which house stands where is made up, and so are the goods and colours.
+* **Paving.** The same view shows small blocks in broken courses right up to the walls.
+* **The plan is still wrong.** The [coloured plan of 1893](https://chicagology.com/wp-content/themes/revolution-20/columbian2/streetsofcairo1893map.jpg) shows a bent street in one wedge-shaped plot, with the mosque near its east end and two gates to the south. The model keeps its four registered lots and a straight lane.
+
 ## Checks
 
 Run `node tools/test_cairo_detail_1893.mjs`. Both tiers keep every vertex inside the four registered parts, with the same footprints, four stair surfaces, and a single pickable district piece for the isolated site. The test checks the two valances, lettering relief, shop depth on both sides, and the clear return walk at grade from the Midway approach through the bend and along the lane. It turns east before the recorded survey line ends at the north wall. These checks use flat terrain.
 
 | Site geometry | Before | After |
 | --- | ---: | ---: |
-| Full triangles | 34,354 | 37,672 |
-| Light triangles | 11,388 | 12,568 |
+| Full triangles | 34,354 | 86,489 |
+| Light triangles | 11,388 | 17,243 |

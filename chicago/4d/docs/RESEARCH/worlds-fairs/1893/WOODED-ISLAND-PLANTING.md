@@ -10,7 +10,11 @@ T-4362. These plantings follow L-1893-exhibition-districts. The routes and refer
 
 [Official Views, plate 57](https://www.gutenberg.org/files/22847/22847-h/images/057.jpg) shows a low, irregular fringe meeting the water, projecting sprays, patches of exposed channel and taller crowns behind. [Plate 43](https://www.gutenberg.org/files/22847/22847-h/images/043.jpg) shows the layered foreground looking back toward Horticulture. The existing shoreline planting study uses Olmsted’s account, pp. 678–679. Keep its positions and species interpretation. The photos alone cannot establish the exact species, July 1 colors or the number of individual stems.
 
-Willow stems share a root and lean outward, with a shaded core and arching sprays of narrow leaves. Rush blades rise in uneven fans around the existing cattail spikes. The garden shader supplies the leaf outlines, veins, dew, wind and droop. Distant willows group leaves into broader sprays. Dense foliage should frame views across the water while leaving the footpaths and landings open.
+Willow stems share a root and lean outward, with a shaded core and arching sprays of narrow leaves. Rush blades rise in uneven fans around the existing cattail spikes. The garden shader supplies the leaf outlines, veins, dew, wind and droop. Distant willows and shrubs are soft mounds of many short leaves. Dense foliage should frame views across the water while leaving the footpaths and landings open.
+
+### A closed shore
+
+Plates 54 and 57 show a continuous thicket two to five metres high along the island, with rushes at its foot and only short breaks of lawn. `island_thickets` in `tools/fair_island_1893.py` closes the gaps. Willows now cover about 86% of the shore instead of 33%. The walks, landings and recorded view lines stay open. Trees in front of the Ho-o-den stop near its eaves (plate 54). Those between the north-east shore and the Horticultural dome stay below the dome (plate 57). The place of each plant is a reconstruction.
 
 ## Shrub and hedge layers
 

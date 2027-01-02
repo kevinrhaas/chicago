@@ -404,6 +404,21 @@ function grandFinishes(geometry, families) {
   }
 }
 
+// The Cairo houses were plastered smooth: the view down the street shows no
+// masonry courses on them. They share one mesh with other Midway buildings,
+// so pick out their wall tints (cairo-fronts-1893.js), used nowhere else.
+const CAIRO = new THREE.Vector3(3321, 6, 11044);
+function cairoPlaster(geometry) {
+  const colour = geometry.attributes.color, families = new Uint8Array(colour.count);
+  const tints = ['#efe7d5', '#e6d8bd', '#b58f76', '#b98a72', '#cdb08a', '#cdb198'].map((t) => new THREE.Color(t).toArray().map(Math.fround));
+  let found = 0;
+  for (let i = 0; i < colour.count; i++) {
+    const r = colour.getX(i), g = colour.getY(i), b = colour.getZ(i);
+    if (tints.some((t) => t[0] === r && t[1] === g && t[2] === b)) { families[i] = FAMILY.carved; found++; }
+  }
+  return found ? families : null;
+}
+
 /**
  * Lay the photographed surfaces over every eligible 1893 piece under `root`. Call once the
  * fair's pieces are assembled (context.js addFairMassing). Returns what it did, for a test.
@@ -426,6 +441,10 @@ export function finishPhotoSurfaces1893(root, { assetBase = null, detail = 'full
     const family = familyOf(mesh.name || '');
     counts[family] = (counts[family] ?? 0) + 1;
     const geometry = mesh.geometry;
+    if ((mesh.name || '').startsWith('context:fair:district:') && geometry.boundingSphere?.containsPoint(CAIRO) && geometry.attributes.color && !geometry.attributes.aFairFamily) {
+      const families = cairoPlaster(geometry);
+      if (families) geometry.setAttribute('aFairFamily', new THREE.BufferAttribute(families, 1));
+    }
     if (family && !geometry.attributes.aFairFamily) {
       const n = geometry.attributes.position.count;
       const families = new Uint8Array(n).fill(family);

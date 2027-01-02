@@ -50,6 +50,36 @@ export function rushes(light,close,{tri,quad,taper}) {
   }
 }
 
+// Beyond walking range the lagoon plates show soft, fine-grained mounds
+// that reach down to the rushes. Wrap each stem in many short leaves over
+// a dark spindle, in the same place and height as its close model.
+function thicket(x,z,h,i,light,tri) {
+  const sides=light?3:4, r=.245+.05*cos(i*5), foot=.05+.04*sin(i*3);
+  const ring=j=>{
+    const b=i+turn*j/sides;
+    return [x*.9+.6*r*cos(b),h*(.5+.05*sin(3*b)),z*.9+.6*r*sin(b)];
+  };
+  for(let j=0;j<sides;j++) {
+    const u=ring(j),v=ring(j+1);
+    tri(v,u,[x,h-.1,z],j%2?'#3b5430':'#334b30');
+    tri(u,v,[x*.8+.5*r*cos(i),foot-.07,z*.8+.5*r*sin(i)],'#2b402a');
+  }
+  const count=light?12:60;
+  for(let j=0;j<count;j++) {
+    const t=(j+.5)/count, a=j*gold+i*1.7, k=sin(j*12.9+i*78.2);
+    const c=cos(a), s=sin(a), y=foot+.07+(h-.03-foot)*t;
+    // Full to the ground, closing to a leafy tip.
+    const d=r*(1+.2*k)*Math.sqrt(Math.max(.02,1-((t-.36)/.68)**2));
+    const pull=.84+.16*Math.min(1,t/.5);
+    const at=(out,side,up)=>[x*pull+(d+out)*c-side*s,y+up,z*pull+(d+out)*s+side*c];
+    const length=(light?.22:.118)*(1+.24*k), width=(light?.066:.027)*(1-.2*k);
+    const sweep=.6*sin(j*7.3+i), up=t>.72&&j%3?.8:-.55;
+    const tint=t>.42+.3*k?leaves:shade;
+    tri([...at(-.03,-width,0),-1,0],[...at(-.03,width,.02*k),1,0],
+      [...at(length*.5,sweep*length,up*length),0,1],tint[(i+j)%5]);
+  }
+}
+
 // Several stems rise from one stool. Preserve the broad outline in the
 // distance, then resolve each outer tuft into sprays within walking range.
 export function willows(light,close,{tri,quad,taper}) {
@@ -58,31 +88,30 @@ export function willows(light,close,{tri,quad,taper}) {
     const a=i*gold, c=cos(a), s=sin(a), r=.14+i*.048;
     const h=.89-.69*r+.086*sin(i*4.7);
     const x=.13+r*c,z=r*s;
-    taper(.08*c,.08*s,-.1,h+.1,.019,.019,.28,'#635738',3,
+    if(close||!light) taper(.08*c,.08*s,-.1,h+.1,.019,.019,.28,'#635738',3,
       x-.08*c,z-.08*s,false);
+
+    if(!close) { thicket(x,z,h,i,light,tri); continue; }
 
     // Keep a compact shadow core around the stem. Stagger its lower
     // fringe and leave the wood exposed below the outer shoots.
     const spread=.21+.052*cos(i*5);
-    const sides=close?6:3;
+    const sides=6;
     const shoulder=(j,t)=>{
       const b=a+turn*(j%sides)/sides;
-      const d=spread*((close?.69:.91)+.14*cos(4*b+t));
+      const d=spread*(.69+.14*cos(4*b+t));
       return [x*(1-.13*t)+d*cos(b),h-.166*t+.038*sin(5*b+2*t),z*(1-.13*t)+d*sin(b)];
     };
     for(let j=0;j<sides;j++) {
       const u=shoulder(j,0),v=shoulder(j+1,0);
       tri(u,v,[x,h+.054,z],shade[(i+j+1)%5]);
-      if(close) {
-        const l=shoulder(j,1),m=shoulder(j+1,1);
-        quad(l,m,v,u,shade[(i+j)%4]);
-        tri(l,m,[x*.59,h*.42,z*.59],'#334b30');
-      } else tri(u,v,[x*.59,h*.42,z*.59],'#334b30');
+      const l=shoulder(j,1),m=shoulder(j+1,1);
+      quad(l,m,v,u,shade[(i+j)%4]);
+      tri(l,m,[x*.59,h*.42,z*.59],'#334b30');
     }
 
     // Plate 57 shows light upright tips above darker hanging skirts.
-    // Keep the first nine shoots in every tier, so the silhouette holds.
-    const sprays=close?(light?11:15):9;
+    const sprays=light?11:15;
     for(let j=0;j<sprays;j++) {
       const b=gold*j+a,u=cos(b),v=sin(b);
       const upright=(3*i+j)%7===0;
@@ -93,19 +122,6 @@ export function willows(light,close,{tri,quad,taper}) {
         const d=reach*t*(1.83-.83*t);
         return [x+u*d-v*w,y+.093*sin(t*PI)-fall*t*t,z+v*d+u*w];
       };
-      if(!close) {
-        // Each broad blade stands in for an entire spray. Root it
-        // at the same point on the stem and tilt it across the rib.
-        const w=.102+.026*sin(i+4*j);
-        const tint=upright||j%3?leaves:shade;
-        const blade=(t,side)=>{
-          const p=path(t,w*side);
-          p[1]+=t*(upright?.045:-.109)+.065*side*cos(3*b);
-          return [...p,side,t];
-        };
-        quad(blade(0,-1),blade(0,1),blade(1,1),blade(1,-1),tint[(i+j)%5]);
-        continue;
-      }
       // Alternate the leaves along the actual wood segments so the
       // petioles stay attached even at sharp bends. Spacing is wider
       // on the two-segment twigs, with an extra leaf on every other one.

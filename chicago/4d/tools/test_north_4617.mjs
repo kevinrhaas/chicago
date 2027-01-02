@@ -130,7 +130,7 @@ const count = (meshes) => meshes.reduce((s, m) => s + m.geometry.attributes.posi
   for (const mesh of meshes) { const { uv } = mesh.geometry.attributes; for (let i = 0; i < uv.count; i++) if (uv.getX(i) < .4375) glass++; }
   assert.equal(glass, 0, 'paper screens, no window glass');
   const source = read('renderers/web/js/japanese-tea-1893.js');
-  assert.match(source, /'JAPANESE TEA HOUSE'/, "the pavilion's board is lettered as plate 49 shows it");
+  assert.match(source, /'JAPANESE TEA HOUSE\.'/, "the pavilion's board is lettered as plate 49 shows it");
   assert.match(source, /plate 49/); assert.match(source, /plate 50/);
 }
 

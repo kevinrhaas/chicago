@@ -131,10 +131,17 @@ for (const detail of ['full', 'light']) {
     assert.match(piece.name, /^context:fair:.*:grade$/, 'it wears the ground of the walks');
     assert.equal(pick().confidence, 'reconstructed');
     const { position } = piece.geometry.attributes;
-    let area = 0;
+    let area = 0, margin = 0;
     for (let i = 0; i < position.count; i += 3) {
       const p = [0, 1, 2].map((k) => [position.getX(i + k), -position.getZ(i + k)]);
-      for (let k = 0; k < 3; k++) assert.ok(Math.abs(position.getY(i + k) - DATUM - CAIRO_STREET.lift) < 1e-4, 'it lies on the ground');
+      const rise = position.getY(i) - DATUM, step = Math.abs(rise - CAIRO_STREET.margins[0].lift) < 1e-4;
+      for (let k = 0; k < 3; k++) assert.ok(Math.abs(position.getY(i + k) - DATUM - (step ? rise : CAIRO_STREET.lift)) < 1e-4, 'it lies on the ground');
+      // T-4953: the paving runs on over each row's own low step (0.12 m), up to the shop fronts
+      if (step) {
+        for (const q of p) assert.ok(record.parts.some((part) => inside(part.pts, q)), `${detail}: the paved margin stays on the row's step`);
+        margin += Math.abs((p[1][0] - p[0][0]) * (p[2][1] - p[0][1]) - (p[2][0] - p[0][0]) * (p[1][1] - p[0][1])) / 2;
+        continue;
+      }
       const mid = [(p[0][0] + p[1][0] + p[2][0]) / 3, (p[0][1] + p[1][1] + p[2][1]) / 3];
       for (const part of record.parts) {
         const c = part.pts.reduce((s, q) => [s[0] + q[0] / part.pts.length, s[1] + q[1] / part.pts.length], [0, 0]);
@@ -144,6 +151,7 @@ for (const detail of ['full', 'light']) {
       }
       area += Math.abs((p[1][0] - p[0][0]) * (p[2][1] - p[0][1]) - (p[2][0] - p[0][0]) * (p[1][1] - p[0][1])) / 2;
     }
+    assert.ok(margin > 250 && margin < 320, `${detail}: the margins before the shops (${margin.toFixed(0)} m²)`);
     assert.ok(area > 1200 && area < 1700, `${detail}: the lane and the court (${area.toFixed(0)} m²)`);
   }
   const cairo = read('renderers/web/js/cairo-1893.js');
@@ -175,4 +183,4 @@ for (const detail of ['full', 'light']) {
   assert.equal(rides.match(/nameBoard\(k,'ICE RAILWAY',3144,-11157\.8,y0\+3\.5,4\.7,\.4,-?1,TRIM\)/g)?.length, 2, 'lettered on both faces');
 }
 
-console.log('ok — T-4618: Venice and Murano in plaster with its lion, the Persian Palace glazed on three more sides, the Vienna Café in timber, the Street in Cairo on bare ground, the Midway bridge on girders and posts, the Ice Railway board lettered both ways');
+console.log('ok — T-4618: Venice and Murano in plaster with its lion, the Persian Palace glazed on three more sides, the Vienna Café in timber, the Street in Cairo paved to its fronts, the Midway bridge on girders and posts, the Ice Railway board lettered both ways');
