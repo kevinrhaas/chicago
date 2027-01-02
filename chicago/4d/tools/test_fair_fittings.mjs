@@ -24,7 +24,7 @@ for (const year of ['1893','1933']) {
     assert.deepEqual(seats.map(m=>m.count).sort((a,b)=>a-b),historic?[3,243]:[386]);
     const count=lights.reduce((total,m)=>total+m.count,0);
     // T-4953: 507 with the lamp that plate 103 shows beside the lecture hall on the Midway;
-    // 508 with the lamp that the Court's canal plates show (court-details.json).
+    // 508 with the lamp that the Court's canal plates show (honor-details.json).
     assert.equal(count,historic?508:84);
     const seat=seats.find(m=>m.count>3), cast=probe(seat);
     assert(seat.geometry.attributes.position.count/3<=(light?110:142));
