@@ -6658,6 +6658,19 @@ async function boot() {
   // (trains-1871.js). Read without holding up the boot.
   api.trains1871 = null;
   api.trainRide = null;
+  // T-4935: the wagons, street cars and trains of Englewood, Ashland Boulevard and the stock yards
+  // (district-traffic-1893.js), on the 1871 city's own horses, drivers and rolling stock.
+  if (isCity1893(daysScene) && contextCity?.doc?.district?.traffic && draws('context')) {
+    import('./district-traffic-1893.js').then(({ mountDistrictTraffic }) => mountDistrictTraffic({
+      district: contextCity.doc.district, batches: contextCity.doc.batches, ground: (e, n) => terrain.surfaceHeight(e, n),
+      dataBase: bases.dataBase, confidence, problems, coarse: lowMem, renderer, detail: () => detailLevel, humans: () => api.humans ?? null,
+      hour: sunHour, hidden: () => confidence.hidden.reconstructed || !shownLayers.vehicles,
+      visitor: () => (walker.state.flying ? null : walker.state),
+    })).then((traffic) => {
+      api.districtTraffic = traffic; api.horseRailway = traffic.road; api.trains1871 = traffic.rails; scene3d.add(traffic.group);
+      api.humans?.setKeepOff?.(keepOffWay); api.crowd?.setSolid?.(keepOffWay);
+    }).catch((error) => { problems.push(`district traffic: ${error.message}`); });
+  }
   // T-4629 (the owner's audit, 2026-12-24: the works were "plain two-storey brick sheds with one or
   // two stacks"): the smoke standing over the works' stacks, where the scene's structures mark one
   // as smoking (data/landmarks/1871.json smoke_stacks). Not during the fire or after it.

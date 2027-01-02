@@ -18,6 +18,13 @@ export function placed(place, [u, v]) {
   return [place.e + u * Math.cos(a) - v * Math.sin(a), place.n + u * Math.sin(a) + v * Math.cos(a)];
 }
 
+/** The ground on past the measured box, which the terrain's skirt carries out at the height of its edge. */
+export function carried(district, ground) {
+  const g = district?.grid;
+  if (!g) return ground;
+  return (e, n) => ground(Math.min(g[2] - 0.05, Math.max(g[0] + 0.05, e)), Math.min(g[3] - 0.05, Math.max(g[1] + 0.05, n)));
+}
+
 export async function createCityPlaces(places, ground, confidence, detail) {
   const pieces = [], footprints = [], decks = [];
   for (const place of places) {
