@@ -1,0 +1,25 @@
+{
+ "id": "postcard_union_stock_yards_water_tower",
+ "type": "photograph",
+ "citation": "'Union Stock Yards'. Tinted postcard, about 1905 to 1910.",
+ "author": "unknown publisher",
+ "date": "about 1905 to 1910",
+ "describes_date": "about 1905 to 1910",
+ "repository": "chicagopc.info (collector's scan)",
+ "url": "https://chicagopc.info/wp-content/uploads/2026/04/union-stock-yards-brown.jpg",
+ "locator": "The whole card, 818 x 529 px.",
+ "rights_status": "public_domain",
+ "rights_note": "A commercial postcard of a style and date before 1931. The collector's page gives no publisher.",
+ "access_notes": "Read on 2027-01-02.",
+ "note": "Across the pens to the water tower, a covered drive on trestles and the Exchange Building.",
+ "what_it_supplies": [
+  "the proportions of the water tower",
+  "the covered drive, its bents, boards and roof"
+ ],
+ "what_it_does_not_supply": [
+  "a date"
+ ],
+ "tier": 1,
+ "asset_use": "cross_check",
+ "verified": true
+}

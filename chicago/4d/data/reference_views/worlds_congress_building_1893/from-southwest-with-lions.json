@@ -1,0 +1,51 @@
+{
+ "structure_id": "worlds_congress_building_1893",
+ "module": "art-institute",
+ "photo": "from-southwest-with-lions.jpg",
+ "source": "Johnson, A History of the World's Columbian Exposition (1898), vol. IV, frontispiece; lions, carved pedestals and lawn posts are later than July 1893",
+ "sky": "overcast",
+ "sun_uvy": [
+  -0.3,
+  -0.5,
+  0.9
+ ],
+ "solve": "One solution of this picture with the other two (82 points in the front elevation, 87 in the 1898 frontispiece, 38 here or there) scaled by the 98.1 m front gave the building; then this camera alone, without lens distortion, was fitted to 50 corners of the model as built (on a vertical edge only its place across the picture was read): mean 1.9 px, worst 7.0 px. Heights are over the walk before the steps, 1.1 m below the lawn at the wall. The print bends its straight lines a little (k 0.05), which one plain lens cannot follow: that is the worst miss. LIGHT: soft; no edge of sun on the walls.",
+ "image_px": [
+  1800,
+  1166
+ ],
+ "principal_px": [
+  821.83,
+  767.48
+ ],
+ "focal_px": 1559.02,
+ "eye": [
+  -50.405,
+  -72.372,
+  1.202
+ ],
+ "basis_right_up_forward": [
+  [
+   0.68193,
+   -0.731414,
+   0.002409
+  ],
+  [
+   0.019227,
+   0.021219,
+   0.99959
+  ],
+  [
+   0.731165,
+   0.681604,
+   -0.028532
+  ]
+ ],
+ "fit": {
+  "points": 50,
+  "mean_px": 1.9,
+  "worst_px": 7.0
+ },
+ "source_id": "johnson_1898_columbian_exposition_v4",
+ "credit": "frontispiece, 1898"
+}

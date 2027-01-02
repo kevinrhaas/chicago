@@ -1,0 +1,44 @@
+{
+  "structure_id": "rookery_1893",
+  "view": "lasalle_gable_1888",
+  "model": "renderers/web/js/city-1893/rookery.js",
+  "model_sha256": "05bd30197f546945591c1b3bde97d44112847be5b544d0ba511596bc558292d7",
+  "camera_sha256": "98d407bec65ab7318c8c93cb1696e15dde1d0b5114f9e0749cf6dc69a2f5a350",
+  "photo_sha256": "09bfc92124c6360395ee7bb44a929450fd5799ed04f17787aea7fd7b0495f0d6",
+  "side_by_side": "docs/RESEARCH/photo-match/rookery_1893/lasalle_gable_1888-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The hollows under the caps of the parapet crest were nearly black against the sky; now they are the colour of the wall",
+      "status": "fixed"
+    },
+    {
+      "what": "The band at the neck of the turrets was nearly black with pale leaves; now it is stone-coloured, with pointed leaves between capped bosses",
+      "status": "fixed"
+    },
+    {
+      "what": "The gable scrolls were bent ribbons with cut ends; they are retraced from the plate as rounded rolls that curl to a boss",
+      "status": "fixed"
+    },
+    {
+      "what": "The reeds of the turrets were uneven; now even flutes all round, scalloped at the top",
+      "status": "fixed"
+    },
+    {
+      "what": "The drops of the leaf crest hung under the caps; now they hang between them, each with its round bead, and a stem under every cap spreads at its foot",
+      "status": "fixed"
+    },
+    {
+      "what": "A few tendrils of the gable, hidden in shadow in the plate, are left out",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The plate is overexposed; the brown follows the Tribune of 1888",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Blinds, open sashes and what stands behind the glass differ from window to window",
+      "status": "within tolerance"
+    }
+  ]
+}

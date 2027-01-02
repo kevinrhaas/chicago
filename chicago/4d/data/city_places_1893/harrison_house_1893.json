@@ -1,0 +1,427 @@
+{
+ "id": "harrison_house_1893",
+ "module": "harrison-house",
+ "scene": "1893_ashland",
+ "label": "Mayor Carter H. Harrison's house",
+ "note": "Carter Harrison, the mayor who welcomed the world to the fair, lived here in July 1893. On the evening of 28 October, as the fair was about to close, a caller named Patrick Prendergast shot him in the hall, and he died in the house. The front, the porch, the belvedere, the fence and the horse block with his name follow a photograph; the north side follows a drawing made for Harper's Weekly. No picture shows the rear wing or the coach house, so their forms are guesses.",
+ "confidence": "documented",
+ "source_ids": [
+  "chicagology_harrison_residence_photo",
+  "harpers_weekly_1893_11_11_harrison_house",
+  "inter_ocean_1893_10_29_harrison_plan",
+  "sanborn_1917_chicago_v7_ashland"
+ ],
+ "corner": "south-west corner of Ashland and Jackson boulevards; the origin is the lot corner at the intersection",
+ "address": "231 Ashland Boulevard (old numbering)",
+ "gate_open": true,
+ "parts": [
+  {
+   "ring": [
+    [
+     -24,
+     -32.35
+    ],
+    [
+     -10,
+     -32.35
+    ],
+    [
+     -10,
+     -17.85
+    ],
+    [
+     -24,
+     -17.85
+    ]
+   ],
+   "top": 11.2,
+   "label": "house"
+  },
+  {
+   "ring": [
+    [
+     -10,
+     -27.380000000000003
+    ],
+    [
+     -7.7,
+     -27.380000000000003
+    ],
+    [
+     -7.7,
+     -22.82
+    ],
+    [
+     -10,
+     -22.82
+    ]
+   ],
+   "top": 5.2,
+   "label": "front porch"
+  },
+  {
+   "ring": [
+    [
+     -7.7,
+     -26.75
+    ],
+    [
+     -5.7,
+     -26.75
+    ],
+    [
+     -5.7,
+     -23.450000000000003
+    ],
+    [
+     -7.7,
+     -23.450000000000003
+    ]
+   ],
+   "top": 1,
+   "label": "steps"
+  },
+  {
+   "ring": [
+    [
+     -17.7,
+     -35.2
+    ],
+    [
+     -13.75,
+     -35.2
+    ],
+    [
+     -13.75,
+     -32.35
+    ],
+    [
+     -17.7,
+     -32.35
+    ]
+   ],
+   "top": 5,
+   "label": "side porch"
+  },
+  {
+   "ring": [
+    [
+     -28,
+     -35.85
+    ],
+    [
+     -20,
+     -35.85
+    ],
+    [
+     -20,
+     -32.35
+    ],
+    [
+     -28,
+     -32.35
+    ]
+   ],
+   "top": 7.1,
+   "label": "rear wing (reconstructed)"
+  },
+  {
+   "ring": [
+    [
+     -52.3,
+     -43.1
+    ],
+    [
+     -44,
+     -43.1
+    ],
+    [
+     -44,
+     -31.5
+    ],
+    [
+     -52.3,
+     -31.5
+    ]
+   ],
+   "top": 8,
+   "label": "coach house (reconstructed)"
+  },
+  {
+   "ring": [
+    [
+     -0.17,
+     -43.3
+    ],
+    [
+     0.17,
+     -43.3
+    ],
+    [
+     0.17,
+     -23.2
+    ],
+    [
+     -0.17,
+     -23.2
+    ]
+   ],
+   "top": 1.25,
+   "label": "fence"
+  },
+  {
+   "ring": [
+    [
+     -0.17,
+     -21.1
+    ],
+    [
+     0.17,
+     -21.1
+    ],
+    [
+     0.17,
+     0
+    ],
+    [
+     -0.17,
+     0
+    ]
+   ],
+   "top": 1.25,
+   "label": "fence"
+  },
+  {
+   "ring": [
+    [
+     -52.3,
+     -0.17
+    ],
+    [
+     0,
+     -0.17
+    ],
+    [
+     0,
+     0.17
+    ],
+    [
+     -52.3,
+     0.17
+    ]
+   ],
+   "top": 1.25,
+   "label": "fence on Jackson"
+  },
+  {
+   "ring": [
+    [
+     -52.3,
+     -43.47
+    ],
+    [
+     0,
+     -43.47
+    ],
+    [
+     0,
+     -43.13
+    ],
+    [
+     -52.3,
+     -43.13
+    ]
+   ],
+   "top": 1.45,
+   "label": "south fence"
+  },
+  {
+   "ring": [
+    [
+     -52.45,
+     -31.4
+    ],
+    [
+     -52.15,
+     -31.4
+    ],
+    [
+     -52.15,
+     0
+    ],
+    [
+     -52.45,
+     0
+    ]
+   ],
+   "top": 1.45,
+   "label": "alley fence"
+  },
+  {
+   "ring": [
+    [
+     7.2,
+     -21.76
+    ],
+    [
+     7.7,
+     -21.76
+    ],
+    [
+     7.7,
+     -20.84
+    ],
+    [
+     7.2,
+     -20.84
+    ]
+   ],
+   "top": 0.49,
+   "label": "horse block"
+  },
+  {
+   "ring": [
+    [
+     7.47,
+     -24.74
+    ],
+    [
+     7.71,
+     -24.74
+    ],
+    [
+     7.71,
+     -24.5
+    ],
+    [
+     7.47,
+     -24.5
+    ]
+   ],
+   "top": 1.32,
+   "label": "hitching post"
+  },
+  {
+   "ring": [
+    [
+     7.47,
+     -18.08
+    ],
+    [
+     7.71,
+     -18.08
+    ],
+    [
+     7.71,
+     -17.84
+    ],
+    [
+     7.47,
+     -17.84
+    ]
+   ],
+   "top": 1.32,
+   "label": "hitching post"
+  }
+ ],
+ "ground": [
+  {
+   "ring": [
+    [
+     -52.3,
+     -43.3
+    ],
+    [
+     -0.17,
+     -43.3
+    ],
+    [
+     -0.17,
+     -0.17
+    ],
+    [
+     -52.3,
+     -0.17
+    ]
+   ],
+   "y": -0.35,
+   "color": "#5d6b3f"
+  }
+ ],
+ "trees": [
+  {
+   "u": 5.5,
+   "v": -38.4,
+   "height": 14
+  },
+  {
+   "u": 2.0,
+   "v": -35.4,
+   "height": 17
+  },
+  {
+   "u": 2.2,
+   "v": -25.8,
+   "height": 12
+  },
+  {
+   "u": 5.0,
+   "v": -16.8,
+   "height": 13
+  },
+  {
+   "u": 3.0,
+   "v": -8.9,
+   "height": 15
+  }
+ ],
+ "shrubs": [
+  {
+   "u": -3,
+   "v": -41,
+   "height": 4
+  },
+  {
+   "u": -4,
+   "v": -38.5,
+   "height": 3.5
+  },
+  {
+   "u": -9,
+   "v": -29.2,
+   "height": 1.8
+  },
+  {
+   "u": -6,
+   "v": -12,
+   "height": 6
+  },
+  {
+   "u": -12,
+   "v": -8,
+   "height": 9
+  }
+ ],
+ "scene_supplies": "The yard lies 0.35 m under the sidewalk: cut the scene ground inside `ground`. Curb at u 8.0; sidewalk about 1.6 m wide along the fence, grass to the curb; a stone cross-walk from the gate (v -22.2) to the horse block; a boulevard lamp about 3.9 m high at (6.9, -26.5).",
+ "stand": {
+  "u": 22,
+  "v": -33,
+  "look": [
+   -10,
+   -25,
+   5.5
+  ],
+  "label": "across Ashland, near where the photographer stood"
+ },
+ "liberties": [
+  "The slope of the main roof, which both pictures hide behind the eave.",
+  "The rear wall, the rear wing and its windows: the photograph shows only a strip of the wing beside the side porch.",
+  "The coach house on the alley: a house of this size kept horses and no map found shows its stable; place, size and brick are chosen from the stables of the neighbouring lots on the 1917 insurance sheet.",
+  "The depth of the house (14 m): from the proportions of the Inter Ocean plan and the two window pairs on the north side in Harper's Weekly.",
+  "The side porch's depth, and the south wall behind the trees.",
+  "The colours: cream painted brick, drab trim and grey stone, chosen to give the photograph's greys.",
+  "The fence on Jackson repeats the one on Ashland; the board fences at the alley are chosen.",
+  "The chimneys follow the drawing; the photograph hides both behind leaves.",
+  "The walks away from the gate beyond what the photograph shows."
+ ]
+}

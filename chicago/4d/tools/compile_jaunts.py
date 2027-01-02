@@ -311,6 +311,13 @@ class Compiler:
         stops, ends = unique(doc['stops'], 'stop'), unique(doc['endings'], 'ending')
         require(not (set(stops) & set(ends) or {'Previous', '$end'} & (set(stops) | set(ends))), 'duplicate/reserved node id')
         claims = unique(doc['evidence'], 'evidence')
+        # A story told in two places names its next part: a jaunt of another scene, by id.
+        for end in ends.values():
+            then = end.get('then')
+            if then:
+                part = read(self.data / f"jaunts/{then['jaunt']}.json")
+                require(part and part['scene'] == then['scene'] and part['id'] != doc['id'],
+                        f"{end['id']}: its next part {then['jaunt']} is not a jaunt of {then['scene']}")
         variables, inventory = doc.get('variables', {}), doc.get('inventory', {'items': [], 'initial': [], 'capacity': 0})
         for name, v in variables.items():
             require(v['min'] <= v['initial'] <= v['max'], f'unbounded variable {name}')

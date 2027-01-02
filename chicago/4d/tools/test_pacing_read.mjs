@@ -233,6 +233,15 @@ function footprints(scene) {
   const contextPath = join(ROOT, 'data/context', `${scene}.json`);
   if (existsSync(contextPath)) {
     const context = JSON.parse(readFileSync(contextPath, 'utf8'));
+    // T-4935: an 1893 district's buildings are named places and the plan round them, each in its own frame.
+    const ring = (place, pts) => pts.map(([u, v]) => {
+      const a = (place.deg ?? 0) * Math.PI / 180;
+      return [place.e + u * Math.cos(a) - v * Math.sin(a), place.n + u * Math.sin(a) + v * Math.cos(a)];
+    });
+    for (const place of context.city_places ?? []) for (const part of place.parts ?? [])
+      if (part.solid !== false) out.push({ id: place.id, context: true, pts: ring(place, part.ring) });
+    for (const b of context.district?.buildings ?? []) if (b.use !== 'porch')
+      out.push({ id: context.district.id, context: true, pts: ring(context.district, b.ring) });
     const columns = Object.fromEntries((context.fields?.buildings ?? []).map((key, i) => [key, i]));
     const value = (row, key, fallback) => Array.isArray(row)
       ? (columns[key] == null ? fallback : row[columns[key]]) : (row[key] ?? fallback);

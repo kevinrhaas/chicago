@@ -1,0 +1,241 @@
+{
+ "image_px": [
+  845,
+  675
+ ],
+ "free": [
+  "focal",
+  "rise"
+ ],
+ "start": {
+  "eye": [
+   -50,
+   -50,
+   10
+  ],
+  "look": [
+   0,
+   -30,
+   20
+  ],
+  "focal_px": 700
+ },
+ "points": [
+  {
+   "name": "SW arris, granite cornice",
+   "uvy": [
+    -0.15,
+    -54.0,
+    9.1
+   ],
+   "px": [
+    698,
+    577
+   ]
+  },
+  {
+   "name": "SW arris, string 5th floor",
+   "uvy": [
+    -0.15,
+    -54.0,
+    17.45
+   ],
+   "px": [
+    698,
+    463
+   ]
+  },
+  {
+   "name": "SW arris, string 8th floor",
+   "uvy": [
+    -0.15,
+    -54.0,
+    29.25
+   ],
+   "px": [
+    697,
+    297
+   ]
+  },
+  {
+   "name": "NW arris, string 8th floor",
+   "uvy": [
+    -0.15,
+    0.1,
+    29.25
+   ],
+   "px": [
+    70,
+    343
+   ]
+  },
+  {
+   "name": "NW arris, string 5th floor",
+   "uvy": [
+    -0.15,
+    0.1,
+    17.45
+   ],
+   "px": [
+    69,
+    482
+   ]
+  },
+  {
+   "name": "NW arris, granite cornice",
+   "uvy": [
+    -0.15,
+    0.1,
+    9.1
+   ],
+   "px": [
+    68,
+    578
+   ]
+  },
+  {
+   "name": "upper arch crown, bay 8",
+   "uvy": [
+    0,
+    -50,
+    39.72
+   ],
+   "px": [
+    640,
+    161
+   ]
+  },
+  {
+   "name": "upper arch crown, bay 5",
+   "uvy": [
+    0,
+    -35.95,
+    39.72
+   ],
+   "px": [
+    459.2,
+    181
+   ]
+  },
+  {
+   "name": "upper arch crown, bay 4",
+   "uvy": [
+    0,
+    -17.95,
+    39.72
+   ],
+   "px": [
+    254.8,
+    206
+   ]
+  },
+  {
+   "name": "upper arch crown, bay 1",
+   "uvy": [
+    0,
+    -3.9,
+    39.72
+   ],
+   "px": [
+    111.2,
+    224
+   ]
+  },
+  {
+   "name": "lower arch crown, bay 8",
+   "uvy": [
+    0,
+    -50,
+    28.1
+   ],
+   "px": [
+    640.8,
+    320.8
+   ]
+  },
+  {
+   "name": "lower arch crown, bay 1",
+   "uvy": [
+    0,
+    -3.9,
+    28.1
+   ],
+   "px": [
+    109.2,
+    358.8
+   ]
+  },
+  {
+   "name": "entrance arch, outer crown",
+   "uvy": [
+    -0.3,
+    -26.95,
+    7.45
+   ],
+   "px": [
+    351,
+    607
+   ]
+  },
+  {
+   "name": "SE corner, string 8th floor",
+   "uvy": [
+    50.9,
+    -53.9,
+    29.25
+   ],
+   "px": [
+    772,
+    396
+   ]
+  },
+  {
+   "name": "SE corner, string 5th floor",
+   "uvy": [
+    50.9,
+    -53.9,
+    17.45
+   ],
+   "px": [
+    772,
+    502
+   ]
+  },
+  {
+   "name": "SE corner, granite cornice",
+   "uvy": [
+    50.9,
+    -53.9,
+    9.1
+   ],
+   "px": [
+    774,
+    576
+   ]
+  },
+  {
+   "name": "SW turret tip",
+   "uvy": [
+    0.52,
+    -53.4,
+    51.6
+   ],
+   "px": [
+    681,
+    7
+   ]
+  },
+  {
+   "name": "NW turret tip",
+   "uvy": [
+    0.52,
+    -0.52,
+    51.6
+   ],
+   "px": [
+    87,
+    99
+   ]
+  }
+ ]
+}

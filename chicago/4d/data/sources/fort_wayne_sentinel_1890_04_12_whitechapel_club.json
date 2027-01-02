@@ -1,0 +1,28 @@
+{
+  "id": "fort_wayne_sentinel_1890_04_12_whitechapel_club",
+  "type": "newspaper",
+  "citation": "\"Whitechapel Club.\" Fort Wayne Sentinel, April 12, 1890, reprinting the Chicago Times, with the cut \"A Whitechapel Corner.\" Transcribed and reproduced on the Casebook message boards.",
+  "author": "unknown reporter and artist",
+  "date": "1890-04-12",
+  "describes_date": "early 1890, the first rooms",
+  "repository": "Casebook (secondary reproduction)",
+  "url": "https://casebook.org/forum/messages/4920/5863.html",
+  "locator": "The cut and the transcription on the page.",
+  "rights_status": "check_required",
+  "rights_note": "First printed in the United States in 1890. The page is a secondary reproduction with no rights statement. Forms and counts are read from the cut; the reference copy covers the human remains.",
+  "access_notes": "Read at full size on 2027-01-02.",
+  "note": "A reporter's visit to the L-shaped banquet room and a pen sketch of its fireplace corner. It lists masks, a slipper, shackles, knives and pistols on the walls. The sketch is freehand: its lines do not meet at true vanishing points.",
+  "what_it_supplies": [
+    "the L shape of the room and table",
+    "the arched fireplace, its shelf and the rail of long pipes",
+    "crossed knives on the table, plain bow-back chairs"
+  ],
+  "what_it_does_not_supply": [
+    "true measurements",
+    "the house of 1892",
+    "colour"
+  ],
+  "tier": 1,
+  "asset_use": "cross_check",
+  "verified": true
+}

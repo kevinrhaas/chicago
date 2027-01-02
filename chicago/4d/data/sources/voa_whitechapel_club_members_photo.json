@@ -1,0 +1,29 @@
+{
+  "id": "voa_whitechapel_club_members_photo",
+  "type": "photograph",
+  "citation": "[Members of the Whitechapel Club at Koster's Saloon, Chicago, about 1890-1895.] Reproduced by VOA News, \"What Happened to Native American Skull Looted by Chicago Reporter?\"",
+  "author": "unknown photographer",
+  "date": "about 1890-1895 by the page; the room is the club's first one, which it left early in 1892",
+  "describes_date": "1889 to early 1892",
+  "repository": "VOA News (secondary reproduction)",
+  "url": "https://www.voanews.com/a/what-happened-to-native-american-skull-looted-by-chicago-reporter-/7581935.html",
+  "locator": "The picture captioned as the club's members at Koster's Saloon, 1597 px wide, marked public domain by the page.",
+  "rights_status": "check_required",
+  "rights_note": "The page marks the picture \"Public domain\" but names no photographer, date or holder. Forms, counts and places are read from it; no texture or traced mesh is taken from it. The reference copy covers the human remains.",
+  "access_notes": "Read at full size on 2027-01-02.",
+  "note": "The only photograph found of the club's rooms. It shows the first clubroom, behind Koster's saloon, not the house of March 1892. The article also records that one skull kept by the club was a Hunkpapa Lakota woman's, taken by a reporter who was a member.",
+  "what_it_supplies": [
+    "the L of two plank tables, their edges, aprons and legs",
+    "two deep windows with shutters and reeded casings",
+    "the patterned paper",
+    "bow-back chairs, steins, and what hung on the wall"
+  ],
+  "what_it_does_not_supply": [
+    "colour",
+    "the house at 173 Calhoun Place",
+    "any outside view"
+  ],
+  "tier": 1,
+  "asset_use": "cross_check",
+  "verified": true
+}

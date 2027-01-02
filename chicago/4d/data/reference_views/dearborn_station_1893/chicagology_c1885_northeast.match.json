@@ -1,0 +1,44 @@
+{
+  "structure_id": "dearborn_station_1893",
+  "view": "chicagology_c1885_northeast",
+  "model": "renderers/web/js/city-1893/dearborn-station.js",
+  "model_sha256": "020844c66cd6e65468ff4341d7fa78163b7ce8780b3593d57b9c43002e900fd5",
+  "camera_sha256": "2bb5eb8f302624a3d94a2862d441c3616f265e88af881b638d090fcf4fa99a31",
+  "photo_sha256": "5e1ea8b02f282021774ac21112fff750fcfd232f28dcfc8b0ba7ea4afe9b89f9",
+  "side_by_side": ".landmark-review/dearborn_station_1893/chicagology_c1885_northeast-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "Colour: a monochrome picture; brick, granite and slate tones come from two hand-tinted postcards",
+      "status": "not shown"
+    },
+    {
+      "what": "Carved terracotta (gable panels, capitals, cornice leaves, string courses) is drawn as plain bosses and pearls in the right places, not as the carved foliage",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Windows show pale blinds and interiors from the shared window shader; the picture shows darker glass",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Bench and fence in the square, wagon, people and paving are not part of the building",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The vane over the tower fades out of the halftone above its foot; built after Harper's Weekly",
+      "status": "not shown"
+    },
+    {
+      "what": "Tower door reads as round-headed here; built with the flat lintel and colonnettes the glass negative shows",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Paler bands across the east pavilion's north slates: drawn at the heights read on this picture, softened for eight years of soot",
+      "status": "fixed"
+    },
+    {
+      "what": "Judged against the picture side by side over three rounds and passed; the last point checked was the slate bands on the east pavilion's north slope",
+      "status": "fixed"
+    }
+  ]
+}

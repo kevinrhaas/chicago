@@ -1,0 +1,26 @@
+{
+  "id": "loc_det_4a24000_dearborn_station",
+  "type": "photograph",
+  "citation": "Detroit Publishing Co. Dearborn Street station, Chicago, Ill. Between 1910 and 1920. Glass negative. Library of Congress Prints and Photographs Division, LC-D4-72294; LC-DIG-det-4a24000; item 2016815632.",
+  "author": "Detroit Publishing Co., publisher",
+  "date": "between 1910 and 1920",
+  "describes_date": "between 1910 and 1920 (the station of 1885, before the fire of December 1922)",
+  "locator": "The whole negative: the Polk Street front, the clock tower and the east side on Plymouth Place, from the north-east.",
+  "url": "https://www.loc.gov/pictures/item/2016815632/",
+  "tier": 1,
+  "rights_status": "no_known_restrictions",
+  "rights_note": "The Library's statement: No known restrictions on publication.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Catalog record and the full 10,212 px scan read 2027-01-02.",
+  "note": "A later view than the scene's July 1893. It is used for the shape of the 1885 building, checked against the engraving of 1885 and a photograph of about 1885. What only the later view shows (skylights, electric arc lamps, two stacks, a wide arch in the west pavilion) is not built.",
+  "what_it_supplies": [
+    "the widths, heights and openings of the Polk Street front, the clock tower and the east side, through a solved camera",
+    "the string courses, gables, dormers and tower roof"
+  ],
+  "what_it_does_not_supply": [
+    "the station's look in 1893 where it was altered later",
+    "colour",
+    "the train shed"
+  ]
+}

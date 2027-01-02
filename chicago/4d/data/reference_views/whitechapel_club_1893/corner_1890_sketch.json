@@ -1,0 +1,45 @@
+{
+  "structure_id": "whitechapel_club_1893",
+  "module": "whitechapel-club",
+  "source_id": "fort_wayne_sentinel_1890_04_12_whitechapel_club",
+  "photo": "corner_1890_sketch.jpg",
+  "sky": "overcast",
+  "near_m": 3.0,
+  "image_px": [
+    1400,
+    1688
+  ],
+  "principal_px": [
+    700.0,
+    1061.08
+  ],
+  "focal_px": 2524.63,
+  "eye": [
+    -0.757,
+    -4.149,
+    1.419
+  ],
+  "basis_right_up_forward": [
+    [
+      -0.989643,
+      0.143548,
+      0.0
+    ],
+    [
+      -0.021419,
+      -0.147662,
+      0.988806
+    ],
+    [
+      -0.141942,
+      -0.978565,
+      -0.149207
+    ]
+  ],
+  "fit": {
+    "points": 7,
+    "mean_px": 25.3,
+    "worst_px": 75.4
+  },
+  "solve": "A freehand newspaper cut, so no camera fits it exactly. With the tilt limited, 7 points on the fireplace, table and floor give a mean miss of 25.3 px, 1.81% of the width; worst 75.4 px. Use it for which things stood in the corner and their shapes, not for measurements. Parts within 3 m of the eye are cut away, because the artist drew from beyond a wall. Grey patches cover human remains."
+}

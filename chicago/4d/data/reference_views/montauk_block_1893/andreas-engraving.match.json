@@ -1,0 +1,48 @@
+{
+ "structure_id": "montauk_block_1893",
+ "view": "andreas-engraving",
+ "model": "renderers/web/js/city-1893/montauk-block.js",
+ "model_sha256": "34b200a811dd11e0372e7aa50818627d840867c9b78fb409c4784a6244edba8b",
+ "camera_sha256": "e0ae867043f46de8beff0d4089abe1345b0885a899ae20a90bbd6bcee2daa67d",
+ "photo_sha256": "990a349e0dde8ef98c6224acda8a3851a5c6a61864a28535174b436ab122e944",
+ "side_by_side": "docs/RESEARCH/photo-match/montauk_block_1893/andreas-engraving-side-by-side.jpg",
+ "verdict": "matches",
+ "differences": [
+  {
+   "what": "Panels beside the arch: one bold pair of leafy scrolls on a plain ground, a leaf at the arch end",
+   "status": "fixed"
+  },
+  {
+   "what": "The basement shows its sunk courses as level lines, as engraved",
+   "status": "fixed"
+  },
+  {
+   "what": "The moulded ornament is simple scrolls, leaves and rosettes, not the exact models",
+   "status": "within tolerance"
+  },
+  {
+   "what": "People, carriages and the neighbouring buildings",
+   "status": "not shown"
+  },
+  {
+   "what": "The engraver drew the two lowest storeys about 1 m taller than the photograph does, so the lowest courses miss by up to 33 px of 1,600; the photograph is followed",
+   "status": "within tolerance"
+  },
+  {
+   "what": "The engraving has a second balcony a storey higher; the photograph shows that place without one",
+   "status": "not shown"
+  },
+  {
+   "what": "A flagpole with a flag lettered MONTAUK BLOCK; the photograph shows clear sky there",
+   "status": "not shown"
+  },
+  {
+   "what": "The fire ladder and standpipe, awnings and roof vents come from the photograph and are not in the engraving",
+   "status": "not shown"
+  },
+  {
+   "what": "The steps in the east passage rise about 1 m here, lower than drawn, to fit the storey height in the photograph",
+   "status": "within tolerance"
+  }
+ ]
+}

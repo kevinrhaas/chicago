@@ -1,0 +1,134 @@
+{
+  "id": "1893_englewood",
+  "title": "Englewood, 1893",
+  "target_date": "1893-07-01",
+  "terrain_epoch": "e1893_englewood",
+  "released": false,
+  "lighting": {
+    "local_time": "10:30"
+  },
+  "layers": [
+    "terrain",
+    "water",
+    "context",
+    "street_trees"
+  ],
+  "structure_ids": [],
+  "spawn": {
+    "local_e": -246.71,
+    "local_n": -11861.82,
+    "yaw_deg": 219.3
+  },
+  "roam_starts": {
+    "default": "holmes_63rd_wallace",
+    "ids": [
+      "holmes_63rd_wallace",
+      "sixty_third_west",
+      "englewood_station",
+      "holton_drugstore"
+    ]
+  },
+  "anchors": [
+    {
+      "id": "holmes_63rd_wallace",
+      "label": "H. H. Holmes’s building at 63rd and Wallace",
+      "short": "Holmes’s corner",
+      "local_e": -246.71,
+      "local_n": -11861.82,
+      "yaw_deg": 219.3,
+      "pitch_deg": 9
+    },
+    {
+      "id": "holton_drugstore",
+      "label": "The Holton drugstore corner",
+      "short": "Holton’s drugstore",
+      "local_e": -254.35,
+      "local_n": -11865.81,
+      "yaw_deg": 323.0,
+      "pitch_deg": 6
+    },
+    {
+      "id": "sixty_third_west",
+      "label": "63rd Street, looking west from the tracks",
+      "short": "63rd Street shops",
+      "local_e": -256.13,
+      "local_n": -11874.55,
+      "yaw_deg": 273.3,
+      "pitch_deg": 1
+    },
+    {
+      "id": "englewood_station",
+      "label": "Englewood Station",
+      "short": "Englewood Station",
+      "local_e": -245.0,
+      "local_n": -11872.5,
+      "yaw_deg": 118.0,
+      "pitch_deg": 4
+    },
+    {
+      "id": "sixty_third_east",
+      "label": "63rd Street, looking east past the station",
+      "short": "63rd Street, east",
+      "local_e": -235.03,
+      "local_n": -11874.26,
+      "yaw_deg": 86.2,
+      "pitch_deg": 1
+    },
+    {
+      "id": "wallace_row",
+      "label": "The shops of Wallace Street, south of the corner",
+      "short": "Wallace Street",
+      "local_e": -241.86,
+      "local_n": -11930.76,
+      "yaw_deg": 326.1,
+      "pitch_deg": 4
+    },
+    {
+      "id": "englewood_from_above",
+      "label": "Englewood from above",
+      "short": "From above",
+      "local_e": -164.83,
+      "local_n": -11779.69,
+      "yaw_deg": 221.4,
+      "pitch_deg": -23,
+      "altitude_m": 62
+    },
+    {
+      "id": "holmes_63rd_street_front",
+      "label": "Shop windows of the Holmes building on 63rd Street",
+      "short": "Shop windows",
+      "local_e": -268.21,
+      "local_n": -11868.82,
+      "yaw_deg": 171.0,
+      "pitch_deg": 7
+    },
+    {
+      "id": "holmes_wallace_side",
+      "label": "The stair door on Wallace Street",
+      "short": "Wallace Street side",
+      "local_e": -247.92,
+      "local_n": -11897.44,
+      "yaw_deg": 298.4,
+      "pitch_deg": 9
+    },
+    {
+      "id": "holmes_drugstore_door",
+      "label": "The corner drugstore door",
+      "short": "Corner drugstore",
+      "local_e": -253.98,
+      "local_n": -11870.82,
+      "yaw_deg": 222.0,
+      "pitch_deg": 8
+    },
+    {
+      "id": "holmes_across_wallace",
+      "label": "The Holmes building from across Wallace Street",
+      "short": "Across Wallace Street",
+      "local_e": -245.67,
+      "local_n": -11908.01,
+      "yaw_deg": 325.1,
+      "pitch_deg": 9
+    }
+  ],
+  "note": "The crossing of 63rd and Wallace streets on 1 July 1893. H. H. Holmes’s block, the row beside it and the drugstore corner follow photographs; the blocks about them follow the insurance map of 1895. The railroad still crossed 63rd Street at grade."
+}

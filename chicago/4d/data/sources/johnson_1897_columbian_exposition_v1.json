@@ -1,0 +1,26 @@
+{
+ "id": "johnson_1897_columbian_exposition_v1",
+ "type": "book",
+ "citation": "Rossiter Johnson, ed. A History of the World's Columbian Exposition Held in Chicago in 1893. Volume I, Narrative. New York, D. Appleton and Company, 1897.",
+ "author": "Rossiter Johnson (editor)",
+ "date": "1897",
+ "describes_date": "1890-1893",
+ "repository": "Internet Archive, item 11796283bsb",
+ "url": "https://archive.org/details/11796283bsb",
+ "locator": "Printed p. 94 (the viaduct and loop planned at Van Buren Street), p. 95 (stub tracks used instead of the loop), p. 173 (C. B. Atwood's list: 'sheds on Van Buren Street pier'), p. 177 (E. C. Shankland's list: 'Van Buren Street Pier'). For the jaunts: pp. 77-78 (Ferris Wheel), 153-155 (old Service Building, dredging), 313-314 (snow on the great roof), 349 (opening day), 401-402 (Cold Storage fire), 451-455 (Chicago Day), 462 (28 October), 486-490 (closing). Plates facing or at pp. 368 and 376 (the Service Building, from the yard and in its court).",
+ "tier": 1,
+ "rights_status": "public_domain",
+ "rights_note": "Published in the United States before 1931, so in the public domain. Facts, and measurements read from two plates.",
+ "asset_use": "text_only",
+ "verified": true,
+ "access_notes": "Read 2027-01-02.",
+ "what_it_supplies": [
+  "that the Exposition designed a pier at Van Buren Street with sheds on it, and who designed them",
+  "how the express trains turned at the city end",
+  "the building, opening, great days, disaster and closing of the fair, as its directors recorded them",
+  "two photographs of the Service Building, whose cameras were solved for its model"
+ ],
+ "what_it_does_not_supply": [
+  "any size, plan or picture of the viaduct or the pier"
+ ]
+}

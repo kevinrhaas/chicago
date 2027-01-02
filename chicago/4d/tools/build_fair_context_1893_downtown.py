@@ -19,6 +19,7 @@ from south_additions_1893 import indiana_returns, south_additions
 from congress_terminal_1893 import congress_terminal
 from downtown_transit_1893 import compile_transit
 from downtown_fronts_1893 import compile_fronts
+from downtown_west_1893 import alley_batch, compile_west, west_batches
 from prairie_houses_1893 import compile_prairie
 from prairie_yards_1893 import prairie_yards
 from prairie_streets_1893 import prairie_streets, prairie_walks, PRAIRIE_SOURCES
@@ -28,6 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SCENE = '1893_downtown'
 EPOCH = 'e1893_downtown'
 STREETS = ROOT / 'docs/RESEARCH/worlds-fairs/1893/downtown/street_centerlines.geojson'
+WEST = STREETS.with_name('street_centerlines_west.geojson')
 MASSING = STREETS.with_name('auditorium_massing.json')
 TERRAIN = ROOT / 'data/terrain/epochs' / EPOCH
 OUTPUT = ROOT / 'data/context' / f'{SCENE}.json'
@@ -67,7 +69,8 @@ def compile_massing(record, land_box, water, roads):
     return massing
 
 
-def compile_context(streets, mask, heightfield, massing):
+def compile_context(streets, mask, heightfield, massing, west=None):
+    west = west or read(WEST)
     if streets['coordinate_system'] != mask['coordinate_system'] or streets['datum'] != mask['datum']:
         raise ValueError('Period centerlines and water geometry must use the same local datum')
     if heightfield['epoch'] != EPOCH or not heightfield['bounded_walk']:
@@ -117,6 +120,20 @@ def compile_context(streets, mask, heightfield, massing):
             strips.append(strip)
             strip_length += line.length
             map_names.add(name)
+    # T-4936. Clark, LaSalle, Fifth and Franklin, and every cross street carried on from Dearborn.
+    for batch in west_batches(west):
+        batches[batch['id']] = batch
+        for x, y, e, n, key, name in batch['rows']:
+            line = LineString([(x, y), (e, n)])
+            strip = line.buffer(batch['width_m']/2, cap_style='flat')
+            if not land_box.covers(strip) or water.distance(strip) < heightfield['cell_m']:
+                raise ValueError(f'{key} leaves the district or comes within one cell of water')
+            minimum_clearance = min(minimum_clearance, strip.distance(water))
+            strips.append(strip)
+            strip_length += line.length
+            map_names.add(name)
+    if len(west['features']) != 17 or not {'Clark Street', 'LaSalle Street', 'Fifth Avenue', 'Quincy Street'} <= map_names:
+        raise ValueError('A street west of Dearborn was lost')
     road_bands = unary_union(strips)
     houses = compile_prairie(land_box, water, road_bands)
     sources = ['rm_1892_chicago_ne', 'greeley_carlson_1891_92_volume_1',
@@ -132,6 +149,9 @@ def compile_context(streets, mask, heightfield, massing):
     sources.extend(terminal["source_ids"])
     fronts = compile_fronts(streets, land_box, water, road_bands)
     sources.extend(source for front in fronts for source in front['source_ids'])
+    lasalle = compile_west(streets, west, land_box, water, road_bands, fronts)
+    sources.extend(lasalle['sources'])
+    batches['downtown_west_alleys'] = alley_batch(lasalle['alleys'])
     southern = south_fronts(south_nodes(batches.values()), land_box, water, road_bands, fronts, terminal)
     southern.extend(sixteenth_fronts(batches.values(), land_box, water, road_bands, southern))
     southern.extend(south_additions(batches.values(), land_box, water, road_bands, southern))
@@ -149,10 +169,17 @@ def compile_context(streets, mask, heightfield, massing):
         'prairie_yards': yards,
         'prairie_walks': prairie_walks(),
         'downtown_fronts': fronts,
+        'west_fronts': lasalle['fronts'],
+        'west_signs': lasalle['signs'],
+        'west_walks': lasalle['walks'],
+        'west_ground': {'id': 'downtown_1893_west_walks', 'label': 'Sidewalks and lamps west of Dearborn', 'confidence': 'conjectural',
+                        'source_ids': ['rand_mcnally_1893_west_views'],
+                        'note': 'Stone walks run from the building line to the curb. Their width, slabs, curbs and gas lamps are reconstructed.'},
+        'city_places': lasalle['places'],
         'south_fronts': southern,
         'south_station': central,
         'liberty': 'L-1893-downtown-street-bands', 'alignment_confidence': 'inferred',
-        'note': 'Period centerlines from Dearborn to Michigan and South Water to Congress, continuing past Central Station and the southern blocks to Prairie Avenue and 22nd Street. The widths and surface colours are reconstructed.',
+        'note': 'Period centerlines from Franklin to Michigan and South Water to Van Buren and Congress, continuing past Central Station and the southern blocks to Prairie Avenue and 22nd Street. The widths and surface colours are reconstructed.',
         'fields': ['e0', 'n0', 'e1', 'n1', 'route_id', 'name'],
         'batches': list(batches.values()),
         'buildings': [],

@@ -1,0 +1,60 @@
+{
+ "structure_id": "transit_house_1893",
+ "module": "stock-yards-hotel",
+ "source_id": "postcard_transit_house_northeast",
+ "photo": "hotel_northeast.jpg",
+ "solve": "Corners, eaves, gables and windows of the east front and the north gable on the atlas plan. Mean error 7.2 px, worst 18.8 px. A tinted card.",
+ "image_px": [
+  1600,
+  1007
+ ],
+ "principal_px": [
+  800.0,
+  -769.21
+ ],
+ "focal_px": 2790.77,
+ "eye": [
+  242.585,
+  28.376,
+  1.814
+ ],
+ "basis_right_up_forward": [
+  [
+   -0.770002,
+   0.636694,
+   -0.041436
+  ],
+  [
+   0.28926,
+   0.406233,
+   0.866778
+  ],
+  [
+   -0.568705,
+   -0.655435,
+   0.496971
+  ]
+ ],
+ "fit": {
+  "points": 21,
+  "mean_px": 7.2,
+  "worst_px": 18.8
+ },
+ "sun_uvy": [
+  0.8,
+  0.1,
+  0.75
+ ],
+ "aim": [
+  180,
+  -60
+ ],
+ "others": [
+  {
+   "module": "stock-yards-town",
+   "e": 0,
+   "n": 0,
+   "deg": 0
+  }
+ ]
+}

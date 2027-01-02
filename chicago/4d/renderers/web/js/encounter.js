@@ -273,7 +273,7 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
   title.id = 'encounter-name';
   const header = make('header', 'ec-header');
   const line = make('div', 'ec-id');
-  const year = scene.id === '1893_downtown' ? 'Downtown · 1893' : scene.id;
+  const year = ({ '1893_downtown': 'Downtown · 1893', '1893_englewood': 'Englewood · 1893', '1893_ashland': 'Ashland Boulevard · 1893', '1893_stock_yards': 'Union Stock Yards · 1893' })[scene.id] ?? scene.id;
   line.append(make('div', 'ec-era', year + '  /  Reconstructed conversation'), title);
   const closeKey = button('ec-close', '×', () => close());
   closeKey.setAttribute('aria-label', 'Leave conversation');

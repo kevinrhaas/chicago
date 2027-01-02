@@ -1,0 +1,44 @@
+{
+  "structure_id": "whitechapel_club_1893",
+  "module": "whitechapel-club",
+  "source_id": "voa_whitechapel_club_members_photo",
+  "photo": "clubroom_1890s.jpg",
+  "sky": "overcast",
+  "image_px": [
+    1576,
+    1032
+  ],
+  "principal_px": [
+    766.15,
+    287.15
+  ],
+  "focal_px": 1349.54,
+  "eye": [
+    -5.106,
+    -8.034,
+    1.942
+  ],
+  "basis_right_up_forward": [
+    [
+      0.083124,
+      -0.996515,
+      0.006988
+    ],
+    [
+      0.08571,
+      0.014136,
+      0.99622
+    ],
+    [
+      0.992847,
+      0.082211,
+      -0.086586
+    ]
+  ],
+  "fit": {
+    "points": 17,
+    "mean_px": 2.3,
+    "worst_px": 10.3
+  },
+  "solve": "Solved on 17 points: table corners and legs, the window casings and sills, and the floor. The table height was set at 0.76 m and gives the scale, since nothing in the room is measured. Mean miss 2.3 px, 0.15% of the width; worst 10.3 px. Overcast light, because the room was lit by lamp or flash. The picture shows the first clubroom; the model hangs its furnishings in the sitting room of the 1892 house. Grey patches cover human remains."
+}

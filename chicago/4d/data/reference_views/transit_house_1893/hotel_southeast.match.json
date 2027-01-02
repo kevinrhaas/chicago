@@ -1,0 +1,60 @@
+{
+ "structure_id": "transit_house_1893",
+ "view": "hotel_southeast",
+ "model": "renderers/web/js/city-1893/stock-yards-hotel.js",
+ "model_sha256": "f5c982369086116f720a5a8fde332d77929e02b52c58043cfb349fe559195842",
+ "camera_sha256": "6980af764d45b71f4386b92908a1b50dd7101f34ff4e21daf532b279ac9e9b78",
+ "photo_sha256": "a12fbff64d835f809694537016e48938fe0451b4b83d79792ce889e7559ae50a",
+ "side_by_side": "docs/RESEARCH/photo-match/transit_house_1893/hotel_southeast-side-by-side.jpg",
+ "verdict": "matches",
+ "differences": [
+  {
+   "what": "Basement in brick under the stone band, with pale lintels; window heads keep a keystone only",
+   "status": "fixed"
+  },
+  {
+   "what": "Curb of the cupola raised by 0.9 m with a wider flare",
+   "status": "fixed"
+  },
+  {
+   "what": "TRANSIT HOUSE sign twice as long, with a rail under it; the band under the top storey projects",
+   "status": "fixed"
+  },
+  {
+   "what": "Front steps are one flight; loose roof edges closed",
+   "status": "fixed"
+  },
+  {
+   "what": "Cornice: a dark frieze over one pale moulding, five evenly spaced pairs of plain scrolled brackets on each east wing with small pale end blocks, one dark panel between pairs",
+   "status": "fixed"
+  },
+  {
+   "what": "Cupola: the dome sweeps out to the eave in one dark curve, with a collar under the spire",
+   "status": "fixed"
+  },
+  {
+   "what": "TRANSIT HOUSE letters a fifth smaller and lower, clear of the window sills",
+   "status": "fixed"
+  },
+  {
+   "what": "Fire escapes: each landing hangs on the brick south of its window with a straight ladder beside the glass, a fourth landing under the cornice, and rails that turn over the eave",
+   "status": "fixed"
+  },
+  {
+   "what": "The balustrade on the curb is drawn from the other card; here it is painted out",
+   "status": "within tolerance"
+  },
+  {
+   "what": "The iron entrance arch and brick posts are later",
+   "status": "not shown"
+  },
+  {
+   "what": "Ridge chimneys: painted out on this card, present on the other and in the lithograph of 1866",
+   "status": "within tolerance"
+  },
+  {
+   "what": "The red of the brick is deeper than the card's tint",
+   "status": "within tolerance"
+  }
+ ]
+}

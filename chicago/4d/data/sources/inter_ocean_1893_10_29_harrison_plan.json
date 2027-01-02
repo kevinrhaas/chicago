@@ -1,0 +1,26 @@
+{
+ "id": "inter_ocean_1893_10_29_harrison_plan",
+ "type": "newspaper",
+ "citation": "[Plan of the first floor of the Harrison residence.] The Daily Inter Ocean, Chicago, 29 October 1893.",
+ "author": "The Inter Ocean",
+ "date": "1893-10-29",
+ "describes_date": "1893-10-28",
+ "repository": "Chicagology (reproduction)",
+ "url": "https://chicagology.com/wp-content/themes/revolution-20/chicagoimages/columbian/interocean29oct1893diagram.jpg",
+ "locator": "The whole diagram; printed on https://chicagology.com/notorious-chicago/harrisonmurder/",
+ "rights_status": "public_domain",
+ "rights_note": "Published in the United States before 1931.",
+ "access_notes": "Read at full size on 2027-01-02.",
+ "note": "A sketch plan, not to scale: Ashland below, Jackson on the right; a hall runs from the front door to the back with rooms on both sides.",
+ "what_it_supplies": [
+  "the house stands on the south-west corner, with Jackson on its north",
+  "the centre hall and the back door",
+  "a width and a depth nearly equal (1182 to 1315 on the drawing)"
+ ],
+ "what_it_does_not_supply": [
+  "measurements"
+ ],
+ "tier": 1,
+ "asset_use": "cross_check",
+ "verified": true
+}

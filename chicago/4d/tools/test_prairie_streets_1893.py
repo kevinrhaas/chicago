@@ -26,7 +26,11 @@ def main():
     south = [b for b in context['batches'] if b['id'].startswith('south_')]
     assert sum(len(b['rows']) for b in south) == 41
     west, = [b for b in context['batches'] if b['id']=='indiana_returns']
-    assert len(segments) == 96 + 41 + 4
+    # T-4936: LaSalle, Clark and the cross streets west of Dearborn are checked in
+    # test_downtown_west_1893.py and counted from their own batches here.
+    added = [b for b in context['batches'] if b['id'].startswith('downtown_west_')]
+    lasalle = len(list(compare_streets({'batches': added}, contexts)))
+    assert lasalle > 0 and len(segments) == 96 + 41 + 4 + lasalle
     returns = list(compare_streets({'batches':[west]}, contexts))
     assert len(returns) == 4
     junctions = {tuple(row[2:4]) for batch in batches for row in batch['rows']

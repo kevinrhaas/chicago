@@ -1,0 +1,28 @@
+{
+ "id": "chicagology_harrison_residence_photo",
+ "type": "photograph",
+ "citation": "[Residence of Carter H. Harrison, Ashland Boulevard.] Photograph from across Ashland Boulevard, south-east of the house; photographer, date and holder not named. Reproduced by Chicagology, 'Harrison Assassination'.",
+ "author": "unknown photographer",
+ "date": "undated",
+ "describes_date": "before October 1893 or near it (the horse block carries the mayor's name)",
+ "repository": "Chicagology (secondary reproduction)",
+ "url": "https://chicagology.com/wp-content/themes/revolution-20/chicagoimages/carterharrisonresidence.jpg",
+ "locator": "The whole picture, 1899 x 1109 px; printed on https://chicagology.com/notorious-chicago/harrisonmurder/",
+ "rights_status": "check_required",
+ "rights_note": "A secondary web reproduction with no rights statement. Forms, counts, places and proportions are read from it; no texture or traced mesh is taken from it.",
+ "access_notes": "Read at full size on 2027-01-02.",
+ "note": "The front on Ashland in summer, half behind street trees: three bays, a belvedere with a finial, paired eave brackets with panels between, round-headed pairs upstairs, three-light windows below, the porch on paired posts, a side porch over lattice on the south, an iron fence with two gate posts, a horse block lettered C. H. Harrison, two hitching posts and a boulevard lamp.",
+ "what_it_supplies": [
+  "the front and its dimensions through the solved camera (data/reference_views/harrison_house_1893/ashland_front.json)",
+  "the fence, gate, horse block and hitching posts",
+  "the places and sizes of the trees"
+ ],
+ "what_it_does_not_supply": [
+  "colour",
+  "a date",
+  "the north flank, the rear and the stable"
+ ],
+ "tier": 1,
+ "asset_use": "cross_check",
+ "verified": true
+}

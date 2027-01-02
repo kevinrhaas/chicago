@@ -1,0 +1,28 @@
+{
+ "id": "chicago_of_today_1891_stock_yards_gate",
+ "type": "photograph",
+ "citation": "'Entrance to Stock Yards'. Chicago of To-day: the Metropolis of the West. Chicago, Acme Publishing and Engraving Company, 1891, page 64.",
+ "author": "Acme Publishing and Engraving Company; photographer not named",
+ "date": "1891",
+ "describes_date": "1891 or a little before",
+ "repository": "University of Illinois Urbana-Champaign Digital Collections; also Internet Archive, chicagooftodayme00acme",
+ "url": "https://digital.library.illinois.edu/items/efac24b0-1a05-0134-1d6d-0050569601ca-3",
+ "locator": "The whole picture, page 64.",
+ "access_notes": "Read on 2027-01-02. The roof over the middle arch is printed almost white against the sky.",
+ "note": "A half-tone from the street, a little north of the arch: the gate, the police station on its south end, and the east pavilion of the Exchange Building through the arch.",
+ "what_it_supplies": [
+  "the gate and station through a solved camera (data/reference_views/stock_yards_gate_1893/gate_1891.json)",
+  "the grille, turrets and station, which are gone or changed now",
+  "the four bays of the east wall of the Exchange's east pavilion and its two long signboards"
+ ],
+ "what_it_does_not_supply": [
+  "colour",
+  "the middle roof clearly",
+  "readable words on the signboards"
+ ],
+ "rights_status": "public_domain",
+ "rights_note": "Published in the United States before 1931.",
+ "tier": 1,
+ "asset_use": "cross_check",
+ "verified": true
+}

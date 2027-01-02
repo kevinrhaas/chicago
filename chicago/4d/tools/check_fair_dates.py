@@ -180,6 +180,11 @@ def check_site(year, site, target):
                     # triplicate ticket only. The 1933 guide p. 145 corroborates
                     # booth intake. Keep the building on the April plan.
                     require(site, PLANS[year][0], GUIDES[year])
+                elif (year, key, source, when) == (
+                        "1893", "service_building", "johnson_1897_columbian_exposition_v1", "1897"):
+                    # T-4954. The fair's official history prints two photographs of the building
+                    # taken while it was in use. Its outline and place stay with the plan.
+                    require(site, PLANS[year][0])
                 elif (year, key, source, when) == ("1933", "leif_eriksen_concession", "lohr_fair_management_sky_ride", "1952"):
                     # Lohr names and describes the Cactus Pergola only; the footprint
                     # and its 50 ft height stay with the April 1933 plan. See LAWNS.md.
@@ -264,7 +269,7 @@ def check(scene_id, show_sites):
     context = read(f"context/{scene_id}.json")
     if scene["target_date"] != target.isoformat() or context["date"] != target.isoformat():
         raise ValueError(f"{scene_id}: scene and context must both represent {target}")
-    if scene_id == "1893_downtown":
+    if scene_id.startswith("1893_"):
         return
     plan, edition = PLANS[year]
     if evidence(plan) != edition or evidence(GUIDES[year]) != year:
@@ -289,6 +294,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--list-plan-only", action="store_true", help="Print the sites needing corroboration")
     args = parser.parse_args()
-    for scene_id in ("1893", "1893_downtown", "1933"):
+    for scene_id in ("1893", "1893_downtown", "1893_englewood", "1893_ashland", "1893_stock_yards", "1933"):
         check(scene_id, args.list_plan_only)
     check_photos()
