@@ -52,8 +52,15 @@ def review_site(row, record, lifetime):
     if sid == "sears_meeker_house_1815_prairie":
         raise ValueError(f"{sid}: keep the earlier frontage")
     offset = row.get("north_offset_m", 0)
-    if not -1.5 <= offset <= 1.5 or (offset and not row.get("placement_note", "").strip()):
+    # Only the long Sixteenth Street return needs a deeper setback.
+    if ((not -1.5 <= offset <= 1.5 and (sid, offset) != ("house_209_e16th", -2.9))
+            or (offset and not row.get("placement_note", "").strip())):
         raise ValueError(f"{sid}: review the frontage adjustment")
+    if "east_offset_m" in row:
+        if (sid not in {"house_1836_calumet_coach_house", "shed_1834_1900_prairie"}
+                or not 0 < row["east_offset_m"] <= 0.4 or offset or row.get("face_yard")
+                or not row.get("placement_note", "").strip()):
+            raise ValueError(f"{sid}: review the alley clearance")
 
 
 def model_footprint(row, source):
@@ -78,13 +85,15 @@ def model_footprint(row, source):
             rectangles[f"pier_{i}"] = (x, min(pier["v_m"]), x + depth, max(pier["v_m"]))
             a, b = sorted(pier["wing_v_m"])
             rectangles[f"return_{i}"] = (start, a, start + gate["wing"]["thickness_m"], b)
+    elif row["id"] == "house_1601_prairie":
+        blocks = source["attributes"]["frame_house"]["value"]["blocks"]
+        rectangles = {b["id"]: b["rect_uv"] for b in blocks if b["id"] != "main"}
     else:
-        # The stable's south block is the core. The north block and
-        # service wing near the house have separate wall lines.
+        # Draft wings and attached ranges have separate wall lines.
         plan = source["attributes"]["draft_plan"]["value"]
         if plan.get("skew_per_m"):
             raise ValueError(f"{row['id']}: expected rectangular wings")
-        rectangles = {p["id"]: p["rect"] for p in plan["parts"] if p["role"] in ("wing", "range")}
+        rectangles = {p["id"]: p["rect"] for p in plan["parts"] if p["role"] in ("wing", "range", "bay")}
     if list(rectangles) != row["occupied_parts"]:
         raise ValueError(f"{row['id']}: review the occupied wings")
     footprint["additional_polygons"] = []
@@ -174,6 +183,9 @@ def period_models(scene, records, sources, resolve, build, root: Path):
             placement["position_note"] = row["placement_note"]
         if "north_offset_m" in row:
             placement["local_n"] = round(placement["local_n"] + row["north_offset_m"], 3)
+            placement["position_note"] = row["placement_note"]
+        if "east_offset_m" in row:
+            placement["local_e"] = round(placement["local_e"] + row["east_offset_m"], 3)
             placement["position_note"] = row["placement_note"]
         name = address + " Prairie Avenue" if address.isdigit() else address
         models.append({

@@ -1,6 +1,6 @@
 # Chicago 4D · Local voice rehearsal
 
-T-4836 and T-4867 • Mac handoff
+T-4836, T-4867 and T-4875 • Mac handoff
 
 ## Try it
 
@@ -15,7 +15,21 @@ Use an Apple silicon Mac running macOS 13.3 or later, or Linux x86-64, with Pyth
 
 Ask Alexander N. Fullerton “What do you do?” and choose **Tell me more** twice. He can go from his profession to his 1833 sign to the newspaper notice. Ask “Which paper?” Ask Frances M. Glessner “Where were you born?” then “And when?” The previous topic can disambiguate a follow-up. Switching speakers, clearing the conversation or getting an unsupported answer resets that context. **Hear again** replays the last question in its original context. Try a different delivery before replaying. You can stop a reply without losing the words you already typed.
 
-Setup saves default conversational performances and a short response to unsupported questions in `reviewed-speech.bank` in the model cache. On the first Linux run, preparing 70 clips took about 75 seconds and used 5.9 MiB. Repeating setup with the downloads present took about six seconds. It reuses unchanged clips and replaces damaged audio. Delete the file to remove the library. The printed lab command uses `--library` to read it. If a clip is missing, corrupt, out of date, or requested in a different style, Piper renders it locally. Library matches require the same voice weights and configuration, rendering code, speaker, words, delivery and emotion.
+For two questions together, try “What is your name and your profession?” with John S. C. Hogan. **Ask both** or **Ask first two** fills in two examples. Each answer keeps its natural delivery and the last subject carries into the next turn. Swap the order of the questions to check both the speech and the follow-up. A manual emotion applies to the whole answer.
+
+## Choose how much speech to prepare
+
+| Setup command | Saved locally |
+| --- | --- |
+| `bash tools/setup_encounter_voice.sh` | Chat in the speaker’s natural direction, 266 clips |
+| `bash tools/setup_encounter_voice.sh --all-deliveries` | Chat, Discuss, Whisper, Shout and Yell in the natural direction, 1,330 clips |
+| `bash tools/setup_encounter_voice.sh --no-library` | Skip the build and use live synthesis |
+
+On the test Linux CPU with weights already downloaded, a fresh Chat build took 4 minutes and 21 MiB. Extending that to all five deliveries took another 17 minutes and brought the file to 105 MiB.
+
+Each build includes a short reply to unsupported questions. The file is `reviewed-speech.bank` in the model cache. The printed lab command uses `--library` to read it. Rerun the same build command after an update. A default build replaces the expanded set with Chat only. Setup reuses matching clips, repairs corrupt ones and needs temporary space for a second copy. Stop the server before rebuilding and restart it afterward. Delete the file to remove the library.
+
+Library matches require the same voice weights and configuration, rendering code, speaker, words, delivery and emotion. A changed voice renderer requires a new build. With an old or missing clip, or a custom emotion, Piper may have to render speech while you wait. Leave emotion at **Natural** for the fastest playback. The transcript identifies library hits and live synthesis.
 
 ## In the game
 
@@ -23,13 +37,27 @@ Use **Nearby → Talk** with someone within reach. The normal **Ask** button, st
 
 For a **source checkout**, run `bash tools/publish.sh`, append `--walk` to the second server command, then open [the Sauganash meeting](http://127.0.0.1:8312/4d/walk/?year=1835&anchor=sauganash&meet=fullerton_alexander&voice-lab=1). Choose Free roam. Ask Alexander N. Fullerton “When did you put out your sign?” with **Ask live**. The ordinary Ask button remains available for scene dialogue. The separate live action sends only the question and a small set of identifiers to the loopback lab. It cannot trigger orders, change the journal or give out items. The standalone kit includes the listening room only.
 
-The extra button appears only for the selected adult speakers on their reviewed day. For [the 1893 wheel](http://127.0.0.1:8312/4d/1893/?voice-lab=1&day=1893-07-01) use 1 July. The ordinary fair opens on 8 July. The [passenger at Congress Street](http://127.0.0.1:8312/4d/walk/?year=1893_downtown&day=1893-07-01&voice-lab=1) uses the same reviewed date. If Narration is muted, read the reply or enable sound to listen. In the stands a seated person can turn to listen. Instanced spectators do not have individual facial rigs.
+The extra button appears only for selected adults on a reviewed day. Try [the 1893 wheel](http://127.0.0.1:8312/4d/1893/?voice-lab=1) on the default 8 July visit or on 1 July. The [passengers at Congress Street](http://127.0.0.1:8312/4d/walk/?year=1893_downtown&day=1893-07-01&voice-lab=1) use 1 July only. Riders on the elevated share two seated passenger roles. This leaves their individual game identities intact. If Narration is muted, read the reply or enable sound to listen. In the stands a seated person can turn to listen. Instanced spectators do not have individual facial rigs.
 
 ## What is proved
 
-Thirteen synthetic voices cover seven scenes from 1812 to 1933. The cast export contains 39 reviewed topics, including jobs, family connections, directions, fares and attractions. The server first checks the speaker, date and relevant topics. With one clear match it can play the approved line immediately. With several matches a local Qwen3-0.6B Q4_K_M model through llama.cpp helps select up to two topics, phrasing and emotion. If the director is unavailable, the service falls back to reviewed wording. It can still misunderstand questions. The lab has one topic of conversational context and accepts typed questions. The game’s separate Free chat mode can improvise.
+The lab offers 52 distinct synthetic voices with 133 reviewed question and answer pairs. Use **Time and place** to narrow the list.
 
-On a shared Linux CPU the same 12 questions across chat, discussion, whisper and shout went from 4.57 s to 0.46 s median time to the first complete audio packet on loopback. Six used prepared audio (2–7 ms), four used live synthesis (0.91–1.77 s) and two combined questions used the model and synthesis (3.26–3.87 s). This is a small mixed sample. The median for the 39 default prompts with the library was 2.2 ms. These numbers exclude installation, browser decoding, audio startup and frame delays. They do not measure Mac performance.
+| Scene | Voices | Try asking |
+| --- | ---: | --- |
+| 1812 Fort Dearborn | 8 | Rebekah Wells Heald about her family |
+| 1835 Early Chicago | 9 | John S. C. Hogan about his name and occupation |
+| 1871 Before the fire | 8 | A watchmaker where he lives |
+| 1893 World’s Fair | 6 | The cider server about the balloon or the volcano |
+| 1893 Downtown | 5 | A seated passenger about the fare or the cable cars |
+| 1904 Prairie Avenue | 9 | Frances M. Glessner about her birthplace and husband |
+| 1933 Century of Progress | 7 | The Midway vendor about the alligators |
+
+The server accepts typed questions, checks the speaker and date, then looks for subjects in that speaker’s record. It plays up to two clear answers in question order. Only competing readings of a question go to local Qwen3-0.6B Q4_K_M via llama.cpp. A one-letter selection chooses among eligible answers. A slow, invalid or unavailable model falls back to the first eligible reading. The pilot can misunderstand a question and may answer only the supported part. It retains one topic of conversational context. Free chat in the game is a separate improvisation mode.
+
+**First text** and **Audio ready** are server times. **Play start** measures from submitting a question until the browser schedules the first audible sentence to begin playback. Output hardware can add delay. Measure a fresh question first, then repeat. Stop and restart the lab for a fresh session. A first use of live synthesis may take several seconds.
+
+With the default library, the two formerly slow questions above went from 3,865 and 3,264 ms to 6.2 and 3.5 ms to the first complete audio packet on Linux loopback. In a separate run, Chromium detected the first speech signal after 290 and 186 ms from submission. Across 11 browser cases covering all seven scenes, the median was 96 ms. The five-delivery library took a median 2.9 ms to first packet on the previous 12-question mixed-delivery sample. These measurements used running services and prepared audio. They exclude installation and hardware output latency. They do not measure the Mac, improvised dialogue or GPU frame times.
 
 Piper speaks one sentence at a time, enabling playback while the next sentence is prepared. Each character has a stable casting. Delivery and emotion use timing, energy, phoneme variation and signal processing. They approximate acting. The voices and accents are creative choices. All dialogue is dramatized. No cloning or claim of historical authenticity is intended.
 
@@ -45,4 +73,4 @@ For a shared pilot, first measure listener-hours, unique speech seconds, concurr
 
 Run `python3 tools/test_encounter_server.py`, `node tools/test_voice_lab.mjs`, `node tools/test_stand_audience.mjs` and the [street conversation checks](PEOPLE-ENCOUNTERS.md#verification) from the checkout. The stream test uses simulated audio and split packets. The server test exercises the contract without downloading a model. To export the cast run `node tools/encounter_cast.mjs > /tmp/cast.json`.
 
-[Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B) (Apache 2.0), [Unsloth GGUF](https://huggingface.co/unsloth/Qwen3-0.6B-GGUF), [llama.cpp](https://github.com/ggml-org/llama.cpp) (MIT), [Piper](https://github.com/OHF-Voice/piper1-gpl) (GPL 3.0), [LibriTTS high voice](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/libritts/high) trained on [LibriTTS](https://openslr.org/60/) by Heiga Zen, Viet Dang, Rob Clark, Yu Zhang, Ron J. Weiss, Ye Jia, Zhifeng Chen and Yonghui Wu ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Audio examples use synthetic performances with altered timing, prosody, level and delivery. Review model, source and performance rights before distribution.
+[Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B) (Apache 2.0), [Unsloth GGUF](https://huggingface.co/unsloth/Qwen3-0.6B-GGUF), [llama.cpp](https://github.com/ggml-org/llama.cpp) (MIT), [Piper](https://github.com/OHF-Voice/piper1-gpl) (GPL 3.0), [LibriTTS high voice](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/libritts/high) trained on [LibriTTS](https://openslr.org/60/) by Heiga Zen, Viet Dang, Rob Clark, Yu Zhang, Ron J. Weiss, Ye Jia, Zhifeng Chen and Yonghui Wu ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Audio examples use synthetic performances with altered timing, prosody, level and delivery. Voice selection also used speaker categories from [LibriSpeech](https://openslr.org/12/) by Vassil Panayotov, Guoguo Chen, Daniel Povey and Sanjeev Khudanpur ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The categories guided casting alongside pace and pitch. They do not establish period, age or accent. Review model, source and performance rights before distribution.

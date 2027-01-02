@@ -55281,3 +55281,30 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **How to resolve:** Compare room photographs, surviving fittings, samples and specifications with the finishes shown at walking distance in daylight and under the lamps.
 **Ticket:** T-4895.
 **Recorded:** 2027-01-01.
+
+### L-waterfront-timbers-4915 — Boards at the river and lake landings
+
+**Decision:** Close the ends and undersides of the first fort's wharf boards. Show separate boards and water stains on the South Water docks. Fit the Illinois Central timbers across the lakefront bends and set the supports beneath the cap. Draw the joints on the fair landings in the walking surface.
+**Evidence:** The fort wharf follows L-first-fort-water-2508. The river landings keep the warehouse and bank outlines in the wharf records. The lakefront uses the existing crib and track plans. The two fairs use their boat routes and landing dimensions.
+**What is reconstructed:** The grain, changes in colour, damp marks and cuts where boards meet are visual estimates. The angle of a timber joint follows the bend in the recorded edge.
+**How to resolve:** Compare period photographs taken along each edge with the board ends, joints and marks left by the water.
+**Ticket:** T-4915, T-4916, T-4917.
+**Recorded:** 2027-01-01.
+
+### L-1893-downtown-four-4919 — Van Buren, Madison and the two warehouse corners
+
+**Decision:** Show furnished rooms at 53 Van Buren and bicycle repairs at 5 Madison. Join 45 South Water to the 2–12 Wabash warehouse and 63 Michigan to McCormick’s building on Lake. Keep each address selectable.
+**Evidence:** [Directory entries, atlas lots, engravings and later checks](RESEARCH/worlds-fairs/1893/downtown/FOUR-ADDRESSES.md). Greeley and Carlson’s 1891–92 atlas and Industrial Chicago supply the storeys. The 1892 Lakeside directory distinguishes the two Van Buren addresses and Michigan Street from Michigan Avenue.
+**What is reconstructed:** Occupancy in July, the exact shop divisions, window groups, roof details, sign wording and wheel emblem are inferred. The 1906 Sanborn checks address relationships only. No separate business is assumed at either warehouse return.
+**How to resolve:** Compare leases or a fair-season directory with street photographs from before the Rothschild and Ward rebuilds. Check dated surveys against the registered street dimensions.
+**Ticket:** T-4919.
+**Recorded:** 2027-01-01.
+
+### L-1893-prairie-cross-streets-4920 — Houses, cross streets and service yards near Prairie Avenue
+
+**Decision:** Borrow fourteen more 1904 exteriors in the July 1893 downtown scene. These include the probable house beside the Sixteenth Street station, two cross-street rows, four Indiana houses, the livery and six rear buildings.
+**Evidence:** Greeley and Carlson’s 1891–92 section 16, the 1892–94 Chicago Blue Books, Flinn’s 1893 city guide, the 1886–87 Marquis directory, the 1892 telephone directory and the Doane photograph. [Site readings and offsets](RESEARCH/worlds-fairs/1893/PRAIRIE-CROSS-STREETS.md).
+**What is reconstructed:** Sanborn sheets 20, 27, 28 and 35 of 1911 inform the later shapes. The directory supports 1601 Prairie, 1819 and 1821 Indiana where the early atlas is incomplete. The later draft called 1901 supplies the north half of the pair at 1907 and 1909 Indiana. The church outbuilding is lower than the earlier plan suggests. Set two rows back to clear the public walks and two rear buildings east to clear the lanes.
+**How to resolve:** Check permits, early insurance maps and dated street photographs for the three directory sites, the return frontages and the precise height of the church outbuilding.
+**Ticket:** T-4920.
+**Recorded:** 2027-01-01.

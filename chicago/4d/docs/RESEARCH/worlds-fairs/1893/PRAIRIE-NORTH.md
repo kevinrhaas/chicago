@@ -24,7 +24,7 @@ The thirteen additional entries in `data/traces/fairgrounds/1893/prairie-models.
 
 The [follow-up review](PRAIRIE-EARLIER-FRONTS.md) adds a reconstructed Spalding exterior at 1637. It treats the earlier forms at 1600, 1613, 1615, 1619 and 1702 separately.
 
-- The atlas marks three levels on the west corner at 1600. The later model has two. The station lot lacks a separate house at 1601. The next west-side number drawn after 1600 is 1608, leaving 1604 unresolved.
+- The atlas marks three levels on the west corner at 1600. The later model has two. The station lot lacks a separate house on the atlas. The [directory review](PRAIRIE-CROSS-STREETS.md) supports a reconstructed 1601 beside the station. The next west-side number drawn after 1600 is 1608, leaving 1604 unresolved.
 - East lot 7 shows a two-storey pair at 1613 and 1615. Each 1904 model has four floors. The earlier building on lot 12 at 1619 has three levels and the later model has a four-storey bow. Resolve the replacement dates first.
 - The two-storey house at 1637 appears on the earlier atlas. [Glessner House Museum](https://glessnerhouse.blogspot.com/2020/07/the-early-history-of-prairie-avenue.html) illustrates Spalding’s remodeled front. The remodeling date remains uncertain.
 - West lot 2 in the next block has a single house numbered 1702. The [1901 construction photograph](https://glessnerhouse.blogspot.com/2015/01/george-glessner-photographer.html) places the Glessner townhouses at 1700 and 1706 after the fair. The adjacent 1708 infill also lacks 1893 support.

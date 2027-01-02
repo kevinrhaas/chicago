@@ -151,6 +151,43 @@ function seatNeckband(mesh, under, scarf) {
   writeBack(W, graphNormals(P, W.tris, G));
 }
 
+/** T-4542: a neckerchief lies over the working waistcoat cut under it (human-trim.js cutWaistcoat),
+ * every level. It is raised where either one's points come nearer the other than SCARF_GAP_M, all
+ * one way, out from the neck, and evenly along its edge: the cloth below tore that edge before. */
+export const SCARF_GAP_M = 0.0025;
+function overWaistcoat(scarf, vest) {
+  const W = weldMeshes([scarf]), U = weldMeshes([vest]), { P, G, nb } = W, un = graphNormals(U.P, U.tris, U.G), cast = triangleGrid(U.P, U.tris, 0.03), from = 0.014;
+  // (a long flat face sags between its points: the coarse levels lie further off)
+  let long = 0, sides = 0;
+  for (let g = 0; g < G; g++) for (const h of nb[g]) { long += Math.hypot(P[g * 3] - P[h * 3], P[g * 3 + 1] - P[h * 3 + 1], P[g * 3 + 2] - P[h * 3 + 2]); sides++; }
+  const room = from + SCARF_GAP_M + Math.min(0.006, Math.max(0, 0.2 * (long / (sides || 1) - 0.022)));
+  // (one way out for all the passes, evened, so the edge neither curls under nor crosses itself)
+  let N = graphNormals(P, W.tris, G), moved = 0, most = 0, foot = Infinity;
+  for (let it = 0; it < 4; it++) { const Q = Float64Array.from(N); for (let g = 0; g < G; g++) { for (const h of nb[g]) for (let k = 0; k < 3; k++) Q[g * 3 + k] += N[h * 3 + k]; const l = Math.hypot(Q[g * 3], Q[g * 3 + 1], Q[g * 3 + 2]) || 1; for (let k = 0; k < 3; k++) Q[g * 3 + k] /= l; } N = Q; }
+  for (let i = 1; i < P.length; i += 3) foot = Math.min(foot, P[i]);
+  for (let pass = 0; pass < 3; pass++) {
+    const need = new Float64Array(G), own = triangleGrid(P, W.tris, 0.03), near = pointGrid(P, 0.02);
+    for (let g = 0; g < G; g++) {
+      const [x, y, z] = [N[g * 3], N[g * 3 + 1], N[g * 3 + 2]], d = cast(P[g * 3] + x * from, P[g * 3 + 1] + y * from, P[g * 3 + 2] + z * from, -x, -y, -z, room);
+      if (Number.isFinite(d)) need[g] = Math.max(0, room - d);
+    }
+    for (let i = 0; i < U.P.length; i += 3) {
+      if (U.P[i + 1] < foot - 0.01) continue;
+      const [x, y, z] = [un[i], un[i + 1], un[i + 2]], a = U.P[i] - x * from, b = U.P[i + 1] - y * from, c = U.P[i + 2] - z * from, d = own(a, b, c, x, y, z, room);
+      if (!Number.isFinite(d)) continue;
+      const g = near(a + x * d, b + y * d, c + z * d, 2); if (g >= 0) need[g] = Math.max(need[g], room - d);
+    }
+    let lift = need, any = 0;
+    for (let it = 0; it < 8; it++) { const q = lift; lift = Float64Array.from(need, (m, g) => { let a = 0; for (const h of nb[g]) a += q[h]; return Math.max(m, 0.94 * a / (nb[g].length || 1)); }); }
+    for (let it = 0; it < 2; it++) { const q = lift; lift = Float64Array.from(q, (m, g) => { let a = m; for (const h of nb[g]) a += q[h]; return a / (nb[g].length + 1); }); }
+    for (let g = 0; g < G; g++) if (lift[g] > 1e-5) { any++; most = Math.max(most, lift[g]); for (let k = 0; k < 3; k++) P[g * 3 + k] += N[g * 3 + k] * lift[g]; }
+    if (!any) break;
+    moved = Math.max(moved, any);
+  }
+  if (moved) writeBack(W, graphNormals(P, W.tris, G));
+  return { points: moved, max: most };
+}
+
 export function* layOverSteps(root) {
   const skinned = []; root.updateMatrixWorld(true);
   root.traverse((o) => { if (o.isSkinnedMesh && !shapedAsWorn(o) && o.geometry?.attributes?.position && o.geometry.index && o.visible !== false && overRank(o) >= 0 && opaque(o)) skinned.push(o); });
@@ -161,7 +198,8 @@ export function* layOverSteps(root) {
   for (const mesh of skinned.filter((m) => BRACES.test(m.name ?? ''))) {
     yield;
     const under = skinned.filter((u) => u !== mesh && overRank(u) < overRank(mesh));
-    const r = under.length ? layBraces(mesh, under) : 0;
+    // (T-4542: higher at the farthest level under a working waistcoat, whose shirt's long faces bit into the strap beside its edge)
+    const lod = +(/_lod(\d)$/.exec(mesh.name)?.[1] ?? 0), r = under.length ? layBraces(mesh, under, BRACES_GAP_M + (skinned.some((m) => m.geometry.userData.vestCut) ? [0, 0, 0, 0.003][lod] : 0)) : 0;
     if (r) (report.braces ??= []).push({ mesh: mesh.name, points: r });
   }
   // Outlines.
@@ -258,6 +296,10 @@ export function* layOverSteps(root) {
     const under = skinned.find((m) => m.name === name);
     if (under) { yield; seatNeckband(mesh, under, scarf); }
   }
+  for (const vest of skinned.filter((m) => m.geometry.userData.vestCut)) for (const scarf of skinned.filter((m) => /_neckerchief_[a-z]+_lod\d+$/.test(m.name))) {
+    yield;
+    const { points, max } = overWaistcoat(scarf, vest); if (points) report.laid.push({ mesh: scarf.name, over: [vest.name], points, max });
+  }
   for (const strap of skinned) {
     if (strap.userData.hem && /_(maid|cook)_apron_skirt_lod\d+$/.test(strap.name)) easeApron(strap);
     if (!/_apron_straps_lod\d+$/.test(strap.name)) continue;
@@ -311,7 +353,7 @@ function tuckApronEnds(strap, skirt) {
  * cloth under it, BRACES_GAP_M over it, looking in along that cloth's own normal. Twice, so a
  * point straightened off the curve of the chest is laid back on it. Returns the points moved. */
 export const BRACES_STRAIGHTEN = 40, BRACES_REACH_M = 0.03;
-function layBraces(mesh, under) {
+function layBraces(mesh, under, gap = BRACES_GAP_M) {
   const W = weldMeshes([mesh]), { P, G, nb, edgeNb } = W;
   const casts = under.map((u) => { const U = weldMeshes([u]); return { cast: triangleGrid(U.P, U.tris, 0.03), N: graphNormals(U.P, U.tris, U.G), near: pointGrid(U.P, 0.02) }; });
   // Held: a side point where the outline turns sharply (an end, a corner), or where sides meet.
@@ -337,7 +379,7 @@ function layBraces(mesh, under) {
         if (d < best) { best = d; bn = [nx, ny, nz]; }
       }
       if (!bn) continue;
-      const k = BRACES_REACH_M - best + BRACES_GAP_M;
+      const k = BRACES_REACH_M - best + gap;
       P[g * 3] += bn[0] * k; P[g * 3 + 1] += bn[1] * k; P[g * 3 + 2] += bn[2] * k;
     }
   };

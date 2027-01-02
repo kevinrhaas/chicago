@@ -240,6 +240,18 @@ function dropReadBacks(attrs) {
   }
 }
 
+/**
+ * T-4738: three's InstancedMesh.raycast reads every instance's matrix off the
+ * page copy once a ray crosses the mesh's sphere (and it tests no far limit), so
+ * after the release a ray cast over the whole scene threw in Matrix4.fromArray
+ * (the review tool's waist-line probe beside Mr. Glessner's brougham crossed the
+ * 1904 railway's). The railway answers a tap by marching to the ground
+ * (railway.js pickAt), never by these matrices, so a released mesh meets no ray.
+ */
+function releasedMatrixRaycast(raycaster, intersects) {
+  if (this.instanceMatrix?.array) THREE.InstancedMesh.prototype.raycast.call(this, raycaster, intersects);
+}
+
 /** Railway alone opts in after its last matrix write. Shared near/far users
  * must all have full-capacity bounds before the shared upload array can go. */
 function markRailwayStaticMatrices(layer) {
@@ -283,6 +295,7 @@ function markRailwayStaticMatrices(layer) {
       previousUpload.call(this);
       this.array = null;
       this.onUploadCallback = previousUpload;
+      for (const mesh of meshes) mesh.raycast = releasedMatrixRaycast;
     });
   }
 }

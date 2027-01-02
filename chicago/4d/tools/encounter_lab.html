@@ -31,8 +31,8 @@ h1{margin:26px 0 22px;font:normal clamp(34px,4vw,49px)/1.1 var(--serif);letter-s
 aside{background:#123c3a;color:#fbf7e8;padding:27px;min-width:0;display:flex;flex-direction:column;gap:18px}
 aside label{color:#c3ded2}
 select{display:block;width:100%;border:1px solid var(--line);border-radius:7px;background:#fffef9;padding:8px;font-size:14px}
-#person{margin-top:8px;background:#214e4b;color:#fff;border-color:#658981}
-#person option{color:#fff;background:#214e4b}
+#person,#district{margin-top:8px;background:#214e4b;color:#fff;border-color:#658981}
+#person option,#district option{color:#fff;background:#214e4b}
 .vignette{display:flex;flex-direction:column;justify-content:center;flex:1}
 .vignette svg{display:block;width:100%;max-height:130px;color:#89b8a7}
 #date{color:var(--gold);margin-top:21px}
@@ -118,6 +118,10 @@ footer b{color:var(--ink)}
   <div class="spread">
     <aside>
       <div>
+        <label for="district" class="small">Time and place</label>
+        <select id="district" disabled><option>All scenes</option></select>
+      </div>
+      <div>
         <label for="person" class="small">Who would you like to meet?</label>
         <select id="person" disabled><option>Loading speakers…</option></select>
       </div>
@@ -163,14 +167,14 @@ footer b{color:var(--ink)}
         </select></label>
         <label class="sound"><input type="checkbox" id="audio" checked>Voice</label>
       </div>
-      <dl class="meter" aria-label="Server timing">
+      <dl class="meter" aria-label="Response timing">
         <div><dt>First text</dt><dd id="line-time">—</dd></div>
-        <div><dt>First audio</dt><dd id="audio-time">—</dd></div>
-        <div><dt>Reply ready</dt><dd id="total-time">—</dd></div>
+        <div><dt>Audio ready</dt><dd id="audio-time">—</dd></div>
+        <div><dt>Play start</dt><dd id="play-time">—</dd></div>
       </dl>
     </section>
   </div>
-  <footer><b>Synthetic voices and dramatized dialogue.</b> These are interpretations, never original recordings. The pilot can misunderstand a question. Switching speakers or clearing the chat resets the last topic. Questions go to the local server. Times show server processing, excluding playback.</footer>
+  <footer><b>Synthetic voices and dramatized dialogue.</b> These are interpretations, never original recordings. The pilot can misunderstand a question. Switching speakers or clearing the chat resets the last topic. Questions go to the local server. Text and audio times come from the server. Play start estimates the time from asking to browser playback. Your speakers can add delay.</footer>
 </main>
 <script type="module">
 import { playTurn } from '/lab/js/conversation-stream.js';
@@ -205,7 +209,7 @@ function busy(turn) {
   history.setAttribute('aria-busy', String(!!turn));
 }
 function clocks() {
-  for (const id of ['line-time','audio-time','total-time']) byId(id).textContent = '—';
+  for (const id of ['line-time','audio-time','play-time']) byId(id).textContent = '—';
 }
 function stop() {
   if (!active) return;
@@ -225,6 +229,23 @@ function reset() {
   clocks();
   message('Ready');
 }
+const district = byId('district');
+const scenes = {
+  '1812':'Fort Dearborn', '1835':'Early Chicago', '1871':'Before the fire',
+  '1893':'World’s Fair', '1893_downtown':'Downtown', '1904':'Prairie Avenue', '1933':'Century of Progress',
+};
+function filterCast() {
+  const keep = speaker();
+  const options = [];
+  for (const scene of district.value ? [district.value] : Object.keys(scenes).sort()) {
+    for (const [i,p] of cast.entries()) {
+      if (p.scene === scene) options.push(new Option(p.date.slice(0,4)+' · '+p.name, String(i), false, p === keep));
+    }
+  }
+  person.replaceChildren(...options);
+  person.disabled = false;
+  selectSpeaker();
+}
 function selectSpeaker() {
   const p = speaker();
   reset();
@@ -240,12 +261,22 @@ function selectSpeaker() {
     button.onclick = () => ask(r.question);
     return button;
   }));
+  const pair = p.replies.slice(0,2).map(r => r.question).join(' ');
+  if (p.replies.length >= 2 && pair.length <= question.maxLength) {
+    const label = p.replies.length === 2 ? 'Ask both' : 'Ask first two';
+    const both = node('button', '', label);
+    both.title = pair;
+    both.setAttribute('aria-label', label + '. ' + pair);
+    both.onclick = () => ask(pair);
+    suggestions.append(both);
+  }
   byId('clear').disabled = question.disabled = false;
   busy(null);
 }
 async function ask(input, repeat = null) {
   const q = input.trim(), p = speaker();
   if (!p || !q || active) return;
+  const askedAt = performance.now();
   const context = repeat ? repeat.context : previous;
   const turn = new AbortController();
   busy(turn);
@@ -263,6 +294,7 @@ async function ask(input, repeat = null) {
   if (history.childElementCount > 18) history.firstElementChild.remove();
   history.scrollTop = history.scrollHeight;
   let output = null, spoke = false, line = false, note;
+  const emotion = byId('emotion').value;
   try {
     if (sound.checked) {
       try {
@@ -275,16 +307,17 @@ async function ask(input, repeat = null) {
     if (!output) byId('audio-time').textContent = 'Text only';
     await playTurn({
       scene:p.scene, id:p.id, date:p.date, question:q, previous:context,
-      delivery:byId('delivery').value, emotion:byId('emotion').value, output, signal:turn.signal,
+      delivery:byId('delivery').value, emotion, output, signal:turn.signal,
       onLine(packet) {
         if (active !== turn) return;
         line = true;
-        const fact = p.facts.find(f => f.topic === packet.topic);
-        previous = fact ? packet.topic : '';
+        const topics = packet.topics ?? [packet.topic];
+        const grades = new Set(p.facts.filter(f => topics.includes(f.topic)).map(f => title(f.grade)));
+        previous = grades.size ? topics.at(-1) : '';
         last = {q, context, entry};
         replay.hidden = false;
         suggestions.querySelector('.more')?.remove();
-        for (const topic of packet.topics ?? [packet.topic]) heard.add(topic);
+        for (const topic of topics) heard.add(topic);
         if (packet.continuation && !heard.has(packet.continuation)) {
           const more = node('button', 'more', 'Tell me more');
           more.disabled = true;
@@ -292,8 +325,9 @@ async function ask(input, repeat = null) {
           suggestions.prepend(more);
         }
         if (repeat) entry.replaceChildren(entry.firstElementChild);
-        const label = fact ? title(fact.grade) + ' detail · ' + packet.basis + ' reply' : packet.basis;
-        note = node('p','note',[label,packet.delivery,packet.emotion].filter(Boolean).join(' · '));
+        const label = grades.size ? [...grades].join(' / ') + ' detail · ' + packet.basis + ' reply' : packet.basis;
+        const direction = topics.length > 1 && !emotion ? 'Natural' : packet.emotion;
+        note = node('p','note',[label,packet.delivery,direction].filter(Boolean).join(' · '));
         entry.append(node('span','speaker small',p.name), node('p','reply',packet.text), note);
         byId('line-time').textContent = ms(packet.ms);
         history.scrollTop = history.scrollHeight;
@@ -303,11 +337,11 @@ async function ask(input, repeat = null) {
         if (active !== turn || spoke) return;
         spoke = true;
         byId('audio-time').textContent = ms(elapsed);
+        byId('play-time').textContent = ms(performance.now()-askedAt);
         message('Speaking…','playing');
       },
       onDone(packet) {
         if (active !== turn) return;
-        byId('total-time').textContent = ms(packet.ms);
         if (output && note) note.append(packet.prepared ? ' · Voice library' : ' · Local synthesis');
         history.scrollTop = history.scrollHeight;
       },
@@ -337,9 +371,14 @@ try {
   if (!response.ok) throw Error('Cast unavailable');
   cast = await response.json();
   if (!cast.length) throw Error('No speakers');
-  person.replaceChildren(...cast.map((p,i) => new Option(p.date.slice(0,4)+' · '+p.name, String(i))));
-  person.disabled = false;
-  selectSpeaker();
+  district.replaceChildren(new Option('All scenes · ' + cast.length + ' speakers', ''));
+  for (const scene of Object.keys(scenes).sort()) {
+    const n = cast.filter(p => p.scene === scene).length;
+    if (n) district.add(new Option(scene.slice(0,4) + ' · ' + scenes[scene] + ' (' + n + ')', scene));
+  }
+  district.onchange = filterCast;
+  district.disabled = false;
+  filterCast();
 } catch {
   message('Unable to load speakers. Check the server and reload.', 'error');
 }

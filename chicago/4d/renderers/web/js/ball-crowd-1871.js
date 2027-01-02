@@ -74,9 +74,9 @@ export function layGrounds(doc) {
   const [c0, c1] = (doc.hours?.come ?? ['14:00', '15:00']).map(minutesOf);
   const [g0, g1] = (doc.hours?.go ?? ['17:00', '17:30']).map(minutesOf);
   const out = [];
-  const add = (u, v, f0, f1, key) => {
+  const add = (u, v, f0, f1, key, jitter = 0.18) => {
     const r = (salt) => hash01(`ball:${key}:${salt}`);
-    const ju = u + (r('ju') - 0.5) * 0.18, jv = v + (r('jv') - 0.5) * 0.18;
+    const ju = u + (r('ju') - 0.5) * jitter, jv = v + (r('jv') - 0.5) * jitter;
     const [e, n] = P.at(ju, jv);
     let gate = null, best = Infinity;
     for (const [gu, gv] of gates) { const d = Math.hypot(gu - ju, gv - jv); if (d < best) { best = d; gate = P.at(gu, gv); } }
@@ -109,11 +109,36 @@ export function layGrounds(doc) {
     const [u0, v0, u1, v1] = z.box;
     const want = Math.round((u1 - u0) * (v1 - v0) * (z.per_m2 ?? 0.5));
     const [f0, f1] = z.fill ?? [0.5, 1];
+    // T-4931. Keep the original guest list and try each person's old spot
+    // first. If shoulders would overlap, look for a gap in this same strip.
+    // The grid is temporary and only built when laying out the grounds.
+    const gap = 0.6, margin = gap / 2;
+    const pitch = Math.ceil((u1 - u0) / gap) + 2;
+    const occupied = new Map();
+    const reserved = (u, v, pad) => (z.clear ?? []).some(([a, b, c, d]) =>
+      u > a - pad && u < c + pad && v > b - pad && v < d + pad);
+    function take(u, v) {
+      if (u < u0 + margin || u > u1 - margin || v < v0 + margin || v > v1 - margin || reserved(u, v, margin)) return false;
+      const cell = Math.floor((u - u0) / gap) + pitch * Math.floor((v - v0) / gap);
+      for (let row = -1; row <= 1; row++) for (let col = -1; col <= 1; col++) {
+        const nearby = occupied.get(cell + row * pitch + col);
+        if (nearby?.some(([x, y]) => (x - u) ** 2 + (y - v) ** 2 < gap * gap)) return false;
+      }
+      if (!occupied.has(cell)) occupied.set(cell, []);
+      occupied.get(cell).push([u, v]);
+      return true;
+    }
     for (let k = 0; k < want; k++) {
       const key = `${z.name}:${k}`;
-      const u = u0 + (u1 - u0) * hash01(`ball:${key}:u`), v = v0 + (v1 - v0) * hash01(`ball:${key}:v`);
-      if ((z.clear ?? []).some(([a, b, c, d]) => u > a && u < c && v > b && v < d)) continue;
-      add(u, v, f0, f1, key);
+      const r = salt => hash01(`ball:${key}:${salt}`);
+      const u = u0 + (u1 - u0) * r('u'), v = v0 + (v1 - v0) * r('v');
+      if (reserved(u, v, 0)) continue;
+      let x = u + (r('ju') - 0.5) * 0.18, y = v + (r('jv') - 0.5) * 0.18;
+      for (let attempt = 0; attempt < 48; attempt++) {
+        if (take(x, y)) { add(x, y, f0, f1, key, 0); break; }
+        x = u0 + margin + (u1 - u0 - gap) * r(`u:${attempt}`);
+        y = v0 + margin + (v1 - v0 - gap) * r(`v:${attempt}`);
+      }
     }
   }
   return out;

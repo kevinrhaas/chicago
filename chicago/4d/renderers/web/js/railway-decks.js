@@ -298,6 +298,46 @@ export function buildDecks({ tracks, paths, spec, terrain, maps, confidence = nu
 }
 
 /**
+ * T-4916. A station's cross section says which side to build on; it can be
+ * almost parallel to a return in the wall. Measure width square to each
+ * actual segment. The intersection of the two offset lines at a joint is
+ * the sum of the unit normals divided by 1 + their dot product.
+ * Positive widths run towards the guides, negative widths behind them.
+ */
+export function timberSections(line, guides, width) {
+  const normals = [];
+  for (let i = 0; i + 1 < line.length; i++) {
+    const [e, n] = line[i], [ee, nn] = line[i + 1];
+    const de = ee - e, dn = nn - n, length = Math.hypot(de, dn);
+    const a = guides[i], b = guides[i + 1];
+    const hand = dn * (a[0] + b[0]) - de * (a[1] + b[1]) < 0 ? -1 : 1;
+    normals.push(length ? [hand * dn / length, -hand * de / length] : a);
+  }
+  const offsets = line.map((_, i) => {
+    const a = normals[i - 1] ?? normals[0], b = normals[i] ?? a;
+    const d = 1 + a[0] * b[0] + a[1] * b[1];
+    // A hairpin must not throw a spike more than four widths beyond the face.
+    return d < .125 ? [...a] : [(a[0] + b[0]) / d, (a[1] + b[1]) / d];
+  });
+  // A sample just before the bend (64 mm on the 1904 shore) can fall
+  // beyond the inside corner. Slide its inner joint back along the timber
+  // so the back edge runs forward too. The surveyed front never moves.
+  for (let i = 0; i < normals.length; i++) {
+    const de = line[i+1][0] - line[i][0], dn = line[i+1][1] - line[i][1];
+    const len = Math.hypot(de, dn);
+    if (!len) continue;
+    const a = offsets[i], b = offsets[i+1];
+    const back = len + width * ((b[0] - a[0]) * de + (b[1] - a[1]) * dn) / len;
+    if (back <= 0) {
+      const move = (back - len) / (len * width);
+      a[0] += move * de;
+      a[1] += move * dn;
+    }
+  }
+  return { normals, offsets };
+}
+
+/**
  * The made ground's edge against the lake (T-3944, the owner's 2026-12-01 note): a wall of
  * timber cribs filled with stone along the line tools/lay_railways_1871.py traces as `face`,
  * its top level with the yard back to `inner`, so the heightfield's raw bank is behind it and
@@ -357,6 +397,7 @@ export function buildCribs({ edge, maps, confidence = null, earth = null }) {
   const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
   for (const r of runs) {
     const F = r.face; const I = r.inner; const O = r.outward;
+    const { normals, offsets } = timberSections(F, O, -0.36);
     // T-4005: a run may carry its own top (the breakwater's, below the rails)
     const top = r.top_m ?? topAll;
     let run = 0;
@@ -365,8 +406,8 @@ export function buildCribs({ edge, maps, confidence = null, earth = null }) {
       const seg = Math.hypot(eb - ea, nb - na);
       if (seg < 0.05) continue;
       toCell(ea, na);
-      const oa = O[i]; const ob = O[i + 1];
-      const on = [(oa[0] + ob[0]) / 2, (oa[1] + ob[1]) / 2];
+      const oa = offsets[i]; const ob = offsets[i + 1];
+      const on = normals[i];
       const nOut = [on[0], 0, -on[1]];            // three's z is -n
       flip = on[0] * (nb - na) - on[1] * (eb - ea) < 0;   // the face's own right hand is not the water's side
       const at = (e, n, back, o, y) => [e - o[0] * back, y, -(n - o[1] * back)];
@@ -378,13 +419,14 @@ export function buildCribs({ edge, maps, confidence = null, earth = null }) {
       // the courses of squared timber, front and top, the cap first
       for (let y = top, k = 0; y - course > toe - 0.05; y -= pitch, k += 1) {
         const h = k === 0 ? course + 0.04 : course;
-        const v0 = (k % 3) * 0.33; const v1 = v0 + h / span(timberLib, 3);
+        const across = timberLib?.across ?? 0.3;
+        const v0 = (k % 3) * 0.33; const v1 = v0 + h / across;
         quad(timber, [at(ea, na, 0, oa, y - h), at(eb, nb, 0, ob, y - h), at(eb, nb, 0, ob, y), at(ea, na, 0, oa, y)],
           nOut, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]);
         quad(timber, [at(ea, na, 0, oa, y), at(eb, nb, 0, ob, y), at(eb, nb, 0.36, ob, y), at(ea, na, 0.36, oa, y)],
-          [0, 1, 0], [[u0, v0], [u1, v0], [u1, v0 + 0.1], [u0, v0 + 0.1]]);
+          [0, 1, 0], [[u0, v0], [u1, v0], [u1, v0 + 0.36 / across], [u0, v0 + 0.36 / across]]);
         // a cross-tie's end in the gap under this course, at every station
-        if (y - h - gap > toe) headers.push({ e: ea, n: na, o: oa, y: y - h - gap / 2 });
+        if (y - h - gap > toe) headers.push({ e: ea, n: na, o: O[i], y: y - h - gap / 2 });
       }
       // the made ground on the crib's top, back to where the yard is at grade
       const [ia, ja] = I[i]; const [ib, jb] = I[i + 1];
@@ -395,10 +437,12 @@ export function buildCribs({ edge, maps, confidence = null, earth = null }) {
       // T-4630: the yard's made land is warm earth (landmarks.js draws the fill round the depots
       // so); a breakwater's top is its stone. One tint a corner, so the top meets the yard in its tone.
       if (!asYard) for (let k = 0; k < 6; k++) made.col.push(...(r.kind === 'breakwater' ? MADE_TOP_STONE : MADE_TOP_EARTH));
-      piles.push({ e: ea + oa[0] * 0.32, n: na + oa[1] * 0.32, k: piles.length, top });
+      piles.push({ e: ea + O[i][0] * 0.32, n: na + O[i][1] * 0.32, k: piles.length, top });
+      // The dumped stone keeps its original scatter along the surveyed cross sections.
+      const rockE = (O[i][0] + O[i+1][0]) / 2, rockN = (O[i][1] + O[i+1][1]) / 2;
       for (let c = Math.round(seg * (edge.riprap_per_m ?? 0.8) * (0.6 + rand() * 0.8)); c > 0; c -= 1) {
         const f = rand(); const out = 0.5 + rand() * 2.6;
-        const e = ea + (eb - ea) * f + on[0] * out; const n = na + (nb - na) * f + on[1] * out;
+        const e = ea + (eb - ea) * f + rockE * out; const n = na + (nb - na) * f + rockN * out;
         rocks.push({ e, n, y: -0.35 + rand() * 0.55 - out * 0.12, s: 0.45 + rand() ** 1.5 * 0.75, yaw: rand() * 6.283, tilt: (rand() - 0.5) * 0.6, tone: 0.72 + rand() * 0.28 });
       }
       run += seg;
@@ -432,9 +476,13 @@ export function buildCribs({ edge, maps, confidence = null, earth = null }) {
     group.add(mesh); meshes.push(mesh); geos.push(g);
   };
   const geos = [];
-  const timberMat = mat('railway-crib-timber', timberLib, 0x6b6153, { color: timberLib ? 0xcfc6b8 : 0x6b6153 });
+  // The yard crosses the timber at tight returns. Give both the same
+  // depth bias so the fill 10 mm below cannot advance through the top
+  // as the view tilts. The yard's cribEarth uses the same settings.
+  const topBias = { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 };
+  const timberMat = mat('railway-crib-timber', timberLib, 0x6b6153, { ...topBias, color: timberLib ? 0xcfc6b8 : 0x6b6153 });
   const fillMat = mat('railway-crib-fill', stoneLib, 0x8a8476, { color: stoneLib ? 0x9a958c : 0x8a8476 });
-  const topMat = mat('railway-crib-top', madeLib, 0x7d7566, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, vertexColors: true });
+  const topMat = mat('railway-crib-top', madeLib, 0x7d7566, { ...topBias, vertexColors: true });
   if (earth) mats.push(earth.material);
   for (const [key, c] of cellBufs) {
     merged(`railway-crib-timber:${key}`, c.timber, timberMat);
@@ -471,9 +519,24 @@ export function buildCribs({ edge, maps, confidence = null, earth = null }) {
     m4.compose(v3.set(h.e + h.o[0] * 0.02, h.y, -(h.n + h.o[1] * 0.02)), q, s3.set(0.5, gap * 0.92, 0.3));
   });
   const pr = (edge.pile_d_m ?? 0.3) / 2;
-  const fender = (sides) => { const g = new THREE.CylinderGeometry(pr * 0.92, pr, 1, sides, 1, false); g.translate(0, 0.5, 0); return g; };
+  // Carry the same upright grain through both pile levels. Darken the
+  // foot and leave the cut head lighter, without adding another draw.
+  const fender = (sides) => {
+    const g = new THREE.CylinderGeometry(pr * 0.92, pr, 1, sides, 1, false);
+    g.translate(0, 0.5, 0);
+    const { position, normal, uv } = g.attributes;
+    const colour = new Uint8Array(3 * position.count);
+    for (let i = 0; i < position.count; i++) {
+      const end = Math.abs(normal.getY(i)) > 0.99;
+      if (!end) uv.setXY(i, position.getY(i) * (topAll + 2.78) / span(timberLib, 3), 3 * uv.getX(i));
+      const tint = end ? 255 : position.getY(i) > 0 ? 198 : 56;
+      colour.fill(tint, i * 3, i * 3 + 3);
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(colour, 3, true));
+    return g;
+  };
   const pGeo = fender(8);
-  inst('railway-crib-piles', pGeo, mat('railway-crib-piles', null, 0x5a5146), piles, (p) => {
+  inst('railway-crib-piles', pGeo, mat('railway-crib-piles', timberLib, 0x5a5146, { vertexColors: true }), piles, (p) => {
     q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), (p.k * 2.399) % 6.283);
     m4.compose(v3.set(p.e, -2.5, -p.n), q, s3.set(1, p.top + 2.5 + 0.22 + ((p.k * 7) % 5) * 0.03, 1));
   }, null, fender(PILE_FINE_SIDES));   // the near cells' fenders (closePiles)
