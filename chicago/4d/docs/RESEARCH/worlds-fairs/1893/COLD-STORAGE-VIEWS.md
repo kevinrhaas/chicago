@@ -8,6 +8,8 @@ A distant view in [*Campbell's Illustrated History*, vol. 1, p. 316](https://arc
 
 The three cameras and the differences found are in [the view record](../../../../data/traces/fairgrounds/1893/landmark-views/cold-storage.json). Campbell's camera is fixed by the Court's halls, so it measures Cold Storage directly: the central tower is **69 m** high in three stages with an open lantern, where the model had 46 m. The fire views fitted to the mapped width of 42.29 m put the cornice at 19.4 m and give the belt, sill and string courses, the open corner lanterns with their domes, and the sign across the front. The long side carries 48 upper lights.
 
+In the comparison the tower still stands about 1.6° left of the photograph. The camera is fixed by Manufactures and the Administration Building, and the bearing from it to the surveyed Cold Storage plot differs by that much. The building stays on its plot.
+
 ## Reading the elevation
 
 The [drawing reproduced by Chicagology](https://chicagology.com/wp-content/themes/revolution-20/columbian/coldstoragebldg.jpg) shows steps up to a concentric arch in a tall rectangular surround. A lower pair of arches stands on each side. The drawing also shows three vertical slits on each projecting corner block.

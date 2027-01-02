@@ -12,8 +12,8 @@
    "date": "1893, before 10 July",
    "photo_sha256": "f2fe0068c54d5e42232c752e1339e7c0b7d941dcdf60488bfc50823d63e91c38",
    "camera": {
-    "image_px": [1800, 1225],
-    "principal_px": [1564.35, 722.76],
+    "image_px": [1880, 1225],
+    "principal_px": [1644.35, 722.76],
     "focal_px": 2323.08,
     "eye_en": [5243.477, -11793.738, 5.739],
     "basis_right_up_forward": [
@@ -30,6 +30,7 @@
     "median": 5.6,
     "max": 47.5
    },
+   "compare_time": "10:00",
    "solve": "The camera comes from the corners of Manufactures and the Court; Cold Storage was then measured through it."
   },
   {
@@ -41,16 +42,17 @@
    "photo_sha256": "1bbd30ec7652b98b9eda3da0d9a1dda6fd9b83198e9b08693333534a8f55ff8a",
    "camera": {
     "image_px": [769, 804],
-    "principal_px": [351.96, 676.34],
-    "focal_px": 774.4,
-    "pixel_aspect": 1.342,
-    "eye_en": [4231.565, -11998.953, 3.247],
+    "principal_px": [357.01, 675.44],
+    "focal_px": 758.19,
+    "pixel_aspect": 1.3507,
+    "eye_en": [4231.721, -11999.843, 3.246],
     "basis_right_up_forward": [
-     [-0.9694854, -0.2529576, 0.0229769],
-     [0.0273987, -0.0145414, 0.9995148],
-     [0.2429743, -0.9675287, -0.0210294]
+     [-0.9704175, -0.2492264, 0.0229427],
+     [0.0271794, -0.0141343, 0.9995268],
+     [0.2392495, -0.9685026, -0.020491]
     ]
    },
+   "compare_time": "10:00",
    "solve": "Fitted together with the other fire view to the mapped width of 42.29 m; the copy is stretched, so the pixels are not square."
   },
   {
@@ -62,16 +64,17 @@
    "photo_sha256": "d6ea76e7aefcd0c608daca9bb5c9ea8333b6327f8b83f13863ca661382be861d",
    "camera": {
     "image_px": [1077, 1097],
-    "principal_px": [417.53, 547.27],
-    "focal_px": 2235.33,
+    "principal_px": [413.12, 599.01],
+    "focal_px": 1784.88,
     "pixel_aspect": 1.0,
-    "eye_en": [4250.583, -11966.102, 3.195],
+    "eye_en": [4247.389, -11984.184, 4.788],
     "basis_right_up_forward": [
-     [-0.9952768, 0.0833199, 0.0215159],
-     [0.0313987, 0.1064917, 0.9938516],
-     [-0.0901521, -0.9909734, 0.10861]
+     [-0.9970761, 0.0605549, 0.0243137],
+     [0.0301898, 0.0841705, 0.9960194],
+     [-0.0679481, -0.994766, 0.0857566]
     ]
    },
+   "compare_time": "10:00",
    "solve": "Fitted together with the north view."
   }
  ],
@@ -81,6 +84,14 @@
   "use": "East portal and the long front. It differs from the photographs at the corner blocks; the photographs are followed there."
  },
  "differences": [
+  {
+   "what": "Camera of the near views moved outside the Transportation Annex, whose wall it stood in.",
+   "status": "fixed"
+  },
+  {
+   "what": "Campbell shows the tower about 1.6 degrees to the right of its surveyed bearing from the camera fitted to Manufactures.",
+   "status": "not settled"
+  },
   {
    "what": "Central tower: 69 m high in three stages with an open lantern, not a 46 m shaft.",
    "status": "fixed"
