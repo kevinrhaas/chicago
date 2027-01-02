@@ -381,26 +381,20 @@ function model(kind, tint, light, {historic, serving=false, close=true, tagFairC
       }
     };
     turning(light ?
-      [[0,.052],[.065,.034],[.202,.026],[.217,.016],[.771,.012],[.801,.027],[.827,.014]] :
-      [[0,.052],[.023,.052],[.082,.033],[.106,.027],[.192,.023],[.2,.033],[.217,.016],
-        [.716,.012],[.73,.02],[.772,.012],[.799,.03],[.827,.014]]);
+      [[0,.052],[.065,.034],[.214,.017],[.765,.013],[.795,.036],[.806,.018]] :
+      [[0,.052],[.023,.052],[.082,.033],[.196,.025],[.217,.016],[.745,.013],[.757,.022],[.795,.038],[.806,.018]]);
     turning([[.827,.014],[.845,.027],[.868,.029],[.884,.018]],'#f5f1e1');
-    // Forked supports and a flared hood above the arc mechanism.
-    for(const s of [-1,1]) {
-      // Clear the bowl and meet the hood. On Light the right fork seats
-      // against a flat on the five-sided turning, the left against a corner.
-      const flat=light && s>0;
-      taper((flat?.024:.0256)*s,0,.799,.161,.005,.006,1,iron,4,(flat?.015:.0174)*s,0,false);
+    // An open cage of bowed bars carries a crown with a spiked rim and a low cone (plates 1 and 5).
+    const bow=light ? [[.797,.028],[.85,.043],[.908,.033]] : [[.797,.028],[.834,.0425],[.873,.0425],[.908,.033]];
+    for(const [u,v] of light ? [[-1,0],[1,0]] : [[-1,0],[1,0],[0,-1],[0,1]]) for(let i=1;i<bow.length;i++) {
+      const [y,r]=bow[i-1], [end,out]=bow[i];
+      taper(r*u,r*v,y,end-y,light?.0055:.0046,light?.0055:.0046,1,iron,4,(out-r)*u,(out-r)*v,false);
     }
-    turning(light ?
-      [[.88,.023],[.933,.023],[.96,.046],[1,0]] :
-      [[.88,.022],[.932,.024],[.942,.038],[.962,.046],[.971,.043],[.989,.009],[1,0]]);
-    if (!light) {
-      for(let j=0;j<6;j++) {
-        const t=j*PI/3;
-        pole(.037*Math.cos(t),.037*Math.sin(t),.968,.015,.006,iron,0,4);
-      }
-      turning([[.943,.04],[.95,.043]],'#8b7753');
+    turning(light ? [[.905,.037],[.948,.05],[1,0]] :
+      [[.9045,.012],[.905,.039],[.946,.049],[.969,.015],[.984,.016],[1,0]]);
+    if (fine) for(let j=0;j<12;j++) {
+      const t=j*PI/6;
+      taper(.048*Math.cos(t),.048*Math.sin(t),.943,.017,.006,.006,0,iron,4,.003*Math.cos(t),.003*Math.sin(t));
     }
   } else if (['globe','cluster','lantern','standard','speaker'].includes(kind)) {
     const modern=kind==='standard'||kind==='speaker';
