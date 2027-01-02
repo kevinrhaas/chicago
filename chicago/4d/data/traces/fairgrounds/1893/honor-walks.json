@@ -219,8 +219,8 @@
           -11682.3
         ],
         [
-          4709.727,
-          -11687.761
+          4707.075,
+          -11688.818
         ],
         [
           4710.066,
@@ -847,8 +847,8 @@
           -12072.606
         ],
         [
-          4879.825,
-          -12068.266
+          4880.272,
+          -12075.217
         ]
       ]
     },
@@ -1010,12 +1010,12 @@
       "width_m": 12,
       "line": [
         [
-          4879.825,
-          -12068.266
+          4880.272,
+          -12075.217
         ],
         [
-          4877.463,
-          -12073.681
+          4879.39,
+          -12078.295
         ],
         [
           4883.629,
@@ -1030,12 +1030,20 @@
           -12139.768
         ],
         [
-          4923.189,
-          -12168.373
+          4918.95,
+          -12158.223
         ],
         [
-          4923.596,
-          -12176.873
+          4914.987,
+          -12166.38
+        ],
+        [
+          4928.091,
+          -12197.754
+        ],
+        [
+          4934.002,
+          -12201.787
         ],
         [
           4940.814,
@@ -1066,12 +1074,20 @@
       "width_m": 6,
       "line": [
         [
-          4883.512,
-          -12086.868
+          4884.09,
+          -12088.252
         ],
         [
-          4900.86,
-          -12079.623
+          4892.903,
+          -12085.222
+        ],
+        [
+          4894.567,
+          -12088.428
+        ],
+        [
+          4903.982,
+          -12087.097
         ],
         [
           4919.628,
@@ -1082,20 +1098,8 @@
           -12131.071
         ],
         [
-          4930.956,
-          -12166.213
-        ],
-        [
-          4938.436,
-          -12169.591
-        ],
-        [
-          4955.578,
-          -12210.115
-        ],
-        [
-          4958.211,
-          -12230.69
+          4916.903,
+          -12139.571
         ]
       ]
     },
@@ -1195,20 +1199,20 @@
           -12110.409
         ],
         [
-          4958.508,
-          -12072.343
+          4958.692,
+          -12072.266
         ],
         [
-          4954.773,
-          -12058.731
+          4957.454,
+          -12064.113
         ],
         [
-          4957.7,
-          -12052.5
+          4960.755,
+          -12055.149
         ],
         [
-          4957.3,
-          -12049
+          4959.365,
+          -12049.227
         ],
         [
           4954.768,
@@ -1489,12 +1493,36 @@
           -11834.048
         ],
         [
-          5222.529,
-          -11847.918
+          5235.266,
+          -11841.878
         ],
         [
-          5225.016,
-          -11872.123
+          5237.578,
+          -11849.066
+        ],
+        [
+          5236.688,
+          -11860.893
+        ],
+        [
+          5232.308,
+          -11875.042
+        ],
+        [
+          5224.565,
+          -11887.668
+        ],
+        [
+          5213.938,
+          -11897.985
+        ],
+        [
+          5201.089,
+          -11905.353
+        ],
+        [
+          5188.676,
+          -11917.148
         ],
         [
           5173.347,
@@ -1729,8 +1757,16 @@
           -11852.207
         ],
         [
-          4869.457,
-          -11874.559
+          4862.18,
+          -11867.655
+        ],
+        [
+          4866.805,
+          -11878.728
+        ],
+        [
+          4871.759,
+          -11878.394
         ]
       ],
       "bank_clearance_m": 4
@@ -1970,12 +2006,40 @@
           -11793.678
         ],
         [
-          5137.147,
-          -11798.876
+          5138.189,
+          -11796.268
         ],
         [
-          5239.034,
-          -11808.222
+          5155.304,
+          -11795.73
+        ],
+        [
+          5169.576,
+          -11791.77
+        ],
+        [
+          5184.384,
+          -11791.465
+        ],
+        [
+          5198.808,
+          -11794.832
+        ],
+        [
+          5211.95,
+          -11801.663
+        ],
+        [
+          5220.988,
+          -11809.343
+        ],
+        [
+          5224.475,
+          -11816.041
+        ],
+        [
+          5238.992,
+          -11808.244
         ],
         [
           5262.19,
@@ -2296,8 +2360,8 @@
           -11677.129
         ],
         [
-          4715.48,
-          -11675.21
+          4718.97,
+          -11674.746
         ]
       ]
     },
@@ -2311,8 +2375,8 @@
           -11639.408
         ],
         [
-          4757.718,
-          -11653.188
+          4760.033,
+          -11657.596
         ]
       ]
     },
@@ -2326,8 +2390,8 @@
           -11901.621
         ],
         [
-          4809.994,
-          -11896.825
+          4812.815,
+          -11899.436
         ]
       ]
     },
@@ -2341,8 +2405,8 @@
           -11874.559
         ],
         [
-          4850.419,
-          -11879.415
+          4854.302,
+          -11884.601
         ]
       ]
     },
@@ -2352,12 +2416,12 @@
       "width_m": 15,
       "line": [
         [
-          4879.825,
-          -12068.266
+          4880.272,
+          -12075.217
         ],
         [
-          4898.257,
-          -12061.05
+          4901.146,
+          -12067.853
         ]
       ]
     },
@@ -2371,8 +2435,8 @@
           -12044.712
         ],
         [
-          4947.007,
-          -12040.63
+          4947.653,
+          -12048.429
         ]
       ]
     },
@@ -2422,12 +2486,16 @@
           -11693.884
         ],
         [
-          4709.727,
-          -11687.761
+          4706.259,
+          -11688.941
         ],
         [
-          4712.252,
-          -11686.114
+          4704.547,
+          -11683.804
+        ],
+        [
+          4710.114,
+          -11681.046
         ]
       ]
     },
@@ -2494,6 +2562,40 @@
           -11939.75
         ]
       ]
+    },
+    {
+      "name": "Cold Storage north yard",
+      "kind": "promenade",
+      "polygon": [
+        [
+          4220.6,
+          -12003.4
+        ],
+        [
+          4247,
+          -12005.4
+        ],
+        [
+          4284,
+          -11992
+        ],
+        [
+          4291,
+          -12031
+        ],
+        [
+          4268.6,
+          -12052.6
+        ],
+        [
+          4224.4,
+          -12053.4
+        ],
+        [
+          4221.5,
+          -12027
+        ]
+      ]
     }
   ],
   "notes": [
@@ -2505,6 +2607,9 @@
     "The two north canal walks turn behind the restored bridge rail ends. The east landing skirts the South Canal stair. On South Pond the eastern walk rounds Agriculture’s restored corner, the Casino terrace joins the timber apron by a short stair and the La Rábida branch follows the head of the inlet. These offsets and the width of the exposed paving are reconstruction estimates for the present shoreline.",
     "At façades the line marks where a visitor can stand. Paving continues to the wall or beneath the steps. Terminal offsets are estimates from the modeled elevations and landings. See the entrance survey in docs/RESEARCH/worlds-fairs/1893/ENTRANCE-WALKS.md.",
     "At the Casino the terrace passes south of the four waiting chairs and turns toward the pier stair. The reconstructed chair stand occupies a level apron beside the path. The Leather crossing meets the southeast wall of the Krupp Pavilion. The apron, bend and wall clearance are estimates.",
-    "T-4505. Official Views, plate 38, lower right. The Terminal court follows the two lawns, with a paved spur to the three-bay refreshment stand and an open return around its west side. Limits, widths and surface are estimated."
+    "T-4505. Official Views, plate 38, lower right. The Terminal court follows the two lawns, with a paved spur to the three-bay refreshment stand and an open return around its west side. Limits, widths and surface are estimated.",
+    "Two photographs of the fire of 10 July 1893 (https://chicagology.com/columbiaexpo/fair058/) show bare, pale street on the north side of the Cold Storage House, from its wall to where the photographers stood. Its limits to east and west and its surface are estimated.",
+    "Official Views, plate 21. South of the two horses the walk on Machinery's side of the South Canal is the paved quay itself, so the line of the South Canal west landing ends at the steps.",
+    "Two courts at the lake end of the Grand Basin stop at the back of the paved quay, which carries the walk from there to the water (Official Views, plate 15)."
   ]
 }

@@ -10,7 +10,7 @@ import { applySurface1933, ASPHALT, CONCRETE, GRAVEL, CLAY } from './ground-mate
 const palette = {
   // T-4417: asphalt, macadam, gravel, brick gutter, plank and trodden earth.
   '1893': { edging:'#b3a58c', court:'#e4d6bb', terrace:'#cfb891', promenade:'#dbc39c', path:'#c4aa80',
-    asphalt:'#c9c3b7', macadam:'#dcccae', gravel:'#d2b98f', plank_ns:'#b39f84', plank_ew:'#b39f84',
+    asphalt:'#d8d0c0', macadam:'#dcccae', gravel:'#d2b98f', plank_ns:'#b39f84', plank_ew:'#b39f84',
     worn:'#a48d6c' },
   '1933': { edging:'#ac6240', court:'#e2d2b8', terrace:'#dcc5a3', promenade:'#c7bcaa', path:'#c2ad90' }
 };

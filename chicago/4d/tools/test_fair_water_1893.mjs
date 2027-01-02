@@ -138,7 +138,9 @@ assert.equal(level, field.water_surface_m, 'the Basin and the terrain agree on t
     let beyond = -Infinity;
     for (let i = 0; i < box.count; i++) {
       // The Basin's own banks end short of the canals, where the beds, booths and the tiled kiosk stand (plate 3).
-      if (Math.abs(frame.of(box.getX(i), -box.getZ(i))[1]) < 84) top = Math.max(top, box.getY(i)); else beyond = Math.max(beyond, box.getY(i));
+      // One booth stands on the Basin's bank, by the balustrade at its east end (plate 15).
+      const [a, r] = frame.of(box.getX(i), -box.getZ(i)), booth = Math.hypot(a - 547.9, r - 9.8) < 2.2;
+      if (Math.abs(r) < 84 && !booth) top = Math.max(top, box.getY(i)); else beyond = Math.max(beyond, box.getY(i));
       bottom = Math.min(bottom, box.getY(i));
     }
     assert.ok(beyond < QUAY_TOP_M + 4.8, 'and nothing along the canals above the kiosk');

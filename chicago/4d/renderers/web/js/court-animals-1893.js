@@ -44,15 +44,17 @@ export function courtTeam(frame, plan, top, light, confidence, stag, more = []) 
   // [along, across, kind, the way it faces, along, across, where its driver walks]
   const groups = [-1, 1].flatMap((side) => plan.teams.map((a) => [a, side * 51.15, side < 0 ? 'horse' : 'bull', 0, -side, side < 0 || a === plan.teams[0] ? -1 : 1]));
   for (const [a, r, kind, fa, fr, by] of [...groups, ...more.map(([a, r]) => [a, r, 'horse', 1, 0, -1])]) {
-    const base = top, turnSize = (la, lr) => (fa ? [lr, la] : [la, lr]);
-    for (const [h, sa, sr, y, c] of [[.34, 4, 8, 0, 0xe2d8c3], [.16, 3.8, 7.8, .34, STAFF], [.62, 3.45, 7.45, .5, 0xe9e0cd], [.2, 3.75, 7.75, 1.12, PALE], [.24, 3.1, 6.9, 1.32, STAFF]]) { const [la, lr] = turnSize(sa, sr); block(a, r, h, la, lr, base + y, c); }
+    // The pair on Machinery's bank stand smaller, on a lower block (plate 21).
+    const k = fa ? .82 : 1, low = fa ? .7 : 1, base = top, turnSize = (la, lr) => (fa ? [lr * k, la * k] : [la, lr]);
+    for (const [h, sa, sr, y, c] of [[.34, 4, 8, 0, 0xe2d8c3], [.16, 3.8, 7.8, .34, STAFF], [.62, 3.45, 7.45, .5, 0xe9e0cd], [.2, 3.75, 7.75, 1.12, PALE], [.24, 3.1, 6.9, 1.32, STAFF]]) { const [la, lr] = turnSize(sa, sr); block(a, r, h * low, la, lr, base + y * low, c); }
     const [ha, hr] = turnSize(2, 4);
     solids.push([[a - ha, r - hr], [a + ha, r - hr], [a + ha, r + hr], [a - ha, r + hr]]);
     // Local forward is toward the water; the keeper walks on the side away from the landing.
     const [e, n] = frame.at(a, r), f = frame.at(a + fa, r + fr), s = fa ? frame.at(a, r + 1) : frame.at(a + 1, r), m = new THREE.Matrix4();
     m.makeBasis(new THREE.Vector3(f[0] - e, 0, n - f[1]), new THREE.Vector3(0, 1, 0), new THREE.Vector3().crossVectors(new THREE.Vector3(f[0] - e, 0, n - f[1]), new THREE.Vector3(0, 1, 0)));
-    m.setPosition(e, base + 1.56, -n);
+    m.setPosition(e, base + 1.56 * low, -n);
     const z = new THREE.Vector3().setFromMatrixColumn(m, 2).dot(new THREE.Vector3(s[0] - e, 0, n - s[1])) > 0 ? 1 : -1;
+    if (fa) m.scale(new THREE.Vector3(k, k, k));
     const add = (geo, c) => { const p = geo.getAttribute('position').count, rgb = new Float32Array(p * 3); color.set(c);
       for (let i = 0; i < p; i++) color.toArray(rgb, i * 3); geo.setAttribute('color', new THREE.BufferAttribute(rgb, 3)); geo.applyMatrix4(m); parts.push(geo); };
     beast(add, kind, light);

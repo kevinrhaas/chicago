@@ -8,7 +8,7 @@ const corners=Array.from({length:8},(_,i)=>{
   return [radius*Math.cos(a),radius*Math.sin(a)];
 });
 const stone='#e6dbc4', white='#f9efd7', wash='#c9bba6', shade='#978972';
-const bronze='#70553c', roof='#45433b', dark='#393b35', oak='#654732';
+const bronze='#70553c', rim='#57524a', tin='#bdb6a6', dark='#393b35', oak='#654732';
 
 export function bandstand1893({quad,pole,box,globe,light}) {
   const course=(y,h,r,color,end=r)=>pole(0,0,y,h,r,color,end/r,8);
@@ -89,12 +89,12 @@ export function bandstand1893({quad,pole,box,globe,light}) {
   course(.661,.009,.689,white);
   course(.670,.009,.68,stone);
   course(.679,.008,.682,white);
-  // Plates 25 and 26: a shallow pale eave, and on it a dark roof that bulges almost
-  // straight up from its foot and rounds over to the lantern.
+  // Plates 17, 23, 24, 25 and 26: a shallow pale eave, and on it a roof that bulges almost
+  // straight up from its foot, dark round that edge, and rounds over pale to the lantern.
   course(.687,.022,.659,wash,.49);
   const bulge=light?[[.706,.478],[.748,.49],[.795,.36],[.834,.12]]
     :[[.706,.474],[.718,.49],[.738,.495],[.758,.478],[.777,.437],[.796,.366],[.813,.27],[.826,.18],[.834,.12]];
-  for(let i=1;i<bulge.length;i++)course(bulge[i-1][0],bulge[i][0]-bulge[i-1][0],bulge[i-1][1],roof,bulge[i][1]);
+  for(let i=1;i<bulge.length;i++)course(bulge[i-1][0],bulge[i][0]-bulge[i-1][0],bulge[i-1][1],bulge[i][0]<.76?rim:tin,bulge[i][1]);
   course(.834,.016,.136,stone);
   course(.85,.04,.117,dark);
   for(let i=0;i<24;i++) {
@@ -102,7 +102,8 @@ export function bandstand1893({quad,pole,box,globe,light}) {
     pole(.118*Math.cos(a),.118*Math.sin(a),.85,.04,.004,stone,1,4);
   }
   course(.89,.013,.132,white);
-  course(.903,.039,.12,roof,.039);
+  course(.903,.017,.12,tin,.106);
+  course(.92,.022,.106,tin,.03);
   pole(0,0,.942,.012,.022,bronze);
   globe(0,.976,0,.024,bronze);
 }

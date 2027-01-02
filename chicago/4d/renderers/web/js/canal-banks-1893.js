@@ -19,34 +19,35 @@ const { PI, sin, cos, hypot, atan2, round } = Math;
 /** Lengths of canal quay in the Court's frame (metres along, across), each walked with the water on its left. */
 export const CANALS = Object.freeze({
   // Manufactures' bank of the North Canal, from the Basin bridge's landing to the north bridge's.
-  northEast: [[184.3, -113.3, 197, -113.3, 'post'], [184.6, -180, 196.5, -180, 'post'], [186.6, -250, 198, -250, 'post'],
+  northEast: [[184.2, -100.4, 197, -100.4, 'post'], [184.3, -113.3, 197, -113.3, 'post'], [184.6, -180, 196.5, -180, 'post'], [186.6, -250, 198, -250, 'post'],
     [187.5, -302, 198.8, -302, 'steps'], [187.9, -320, 199, -320, 'post'], [188.6, -328, 200, -329, 'post'], [188.7, -331.4, 199.6, -333.3, null]],
   // The last of that wall runs on past the foot of the bridge's own steps.
   northEastEnd: [[188.7, -331.4, 189.35, -331.4, null], [188.7, -334.6, 189.35, -334.6, null]],
   // Electricity's bank.
   northWest: [[145.9, -320.1, 134.5, -318, 'post'], [145.8, -316.5, 134.3, -316, 'steps'], [145.4, -299, 133.8, -299, 'post'],
-    [144.6, -210, 133.6, -210, 'post'], [144.3, -112, 133.4, -112, 'post'], [145.4, -105.4, 136.5, -105.4, null]],
+    [144.6, -210, 133.6, -210, 'post'], [144.3, -112, 133.4, -112, 'post'], [145.4, -102.8, 136.5, -102.8, null]],
   // Machinery's bank of the South Canal, round its head and back along Agriculture.
-  south: [[162.2, 101.4, 153.6, 101.3, 'post'], [162.3, 150, 153.3, 150, 'post'], [162.4, 167.4, 148, 156, 'steps'], [162.9, 184.2, 148, 184.2, 'post'],
-    [163.4, 199, 148.4, 198, 'post'], [163.2, 203, 153.6, 203, 'post'], [161.9, 236, 152.6, 236, 'post'], [161.6, 254, 152.4, 256, 'post'], [165.9, 263, 158, 270, 'post'],
+  south: [[162.2, 108, 153.6, 108, 'post'], [162.3, 150, 153.3, 150, 'post'], [162.3, 174, 148, 163, 'steps'], [163.1, 190.8, 148, 190.8, 'post'],
+    [163.4, 199, 150.4, 198, 'post'], [163.2, 203, 150.4, 203, 'post'], [161.9, 236, 150.4, 236, 'post'], [161.6, 254, 150.4, 256, 'post'], [165.9, 263, 158, 270, 'post'],
     [173.5, 268.8, 168, 277, 'post'], [184, 271.2, 184, 279, 'post'], [194.5, 269.5, 199, 277.5, 'post'], [201.4, 262, 208.6, 268, 'post'],
     [202.4, 250, 211, 250, 'post'], [200.9, 226, 210.4, 226, 'post'], [200.8, 198, 209.8, 198, 'post'], [203.8, 160, 212.6, 160, 'post'],
-    [207.6, 120, 216.6, 120, 'post'], [210, 99.3, 218.6, 99.2, null]],
+    [207.6, 120, 216.6, 120, 'post'], [208.9, 106.6, 217.8, 106.6, null]],
   // Plate 2: the terrace before Manufactures' north-west pavilion, with a broad flight to the boats.
   northWestTerrace: [[206.2, -588, 222, -588, null], [205.6, -604, 222, -604, 'steps'], [205.6, -610.6, 222, -610.6, null], [205.6, -634.6, 222, -622, null], [222, -634.6, 223.4, -627, null]],
 });
 export const canalOutline = () => Object.values(CANALS).map((rows) => ({ side: 1, canal: true,
   rows: rows.map(([a, r, b, s, top]) => ({ edge: [a, r], inland: [b, s], top })) }));
 
-/** The two draught horses of plate 21, each facing the canal. [along, across] */
-export const CANAL_TEAMS = Object.freeze([[157.6, 162.6], [157.8, 189]]);
+/** The two draught horses of plate 21, each facing the canal, as far along the bank as that plate puts them. [along, across] */
+export const CANAL_TEAMS = Object.freeze([[158.2, 171.8], [158.6, 193.1]]);
 
 /** Walled beds with a balustrade: from, to, which way the bed lies from the wall, its width, and the pots on the posts. */
 export const TERRACES = Object.freeze([
-  { from: [231, 89.2], to: [308, 89.2], bed: -1, wide: 6.2, pots: 'urn', walk: 1 }, { from: [382, 89.2], to: [466, 89.2], bed: -1, wide: 6.2, pots: 'urn', walk: 1 },
-  { from: [231, -89.2], to: [308, -89.2], bed: 1, wide: 6.2, pots: 'urn', walk: 1 }, { from: [382, -89.2], to: [466, -89.2], bed: 1, wide: 6.2, pots: 'urn', walk: 1 },
+  { from: [231, 89.2], to: [313, 89.2], bed: -1, wide: 6.2, pots: 'palm', walk: 1 }, { from: [377, 89.2], to: [466, 89.2], bed: -1, wide: 6.2, pots: 'palm', walk: 1 },
+  { from: [231, -89.2], to: [313, -89.2], bed: 1, wide: 6.2, pots: 'palm', walk: 1 }, { from: [377, -89.2], to: [466, -89.2], bed: 1, wide: 6.2, pots: 'palm', walk: 1 },
   { from: [213.3, -286], to: [213.3, -128], bed: -1, wide: 4.6, pots: 'urn' }, { from: [213.3, -322], to: [213.3, -296], bed: -1, wide: 4.6, pots: 'urn' },
-  { from: [145.4, 203], to: [145.4, 246], bed: 1, wide: 4.4, pots: 'palm', grass: true },
+  // Machinery's side steps back half way along; a tub of palm stands on every post (plate 21).
+  { from: [144.6, 222], to: [144.6, 246], bed: 1, wide: 4.8, pots: 'palm', grass: true }, { from: [140.2, 192], to: [140.2, 222], wide: 0, pots: 'palm' }, { from: [140.9, 222], to: [143.9, 222], wide: 0, pots: 'none' },
   // Along the lagoon before Manufactures, and round the terrace at its north end (plates 2 and 3).
   { from: [209, -519], to: [209, -372], wide: 0, pots: 'urn', lamps: 1 }, { from: [201.6, -372], to: [209, -372], wide: 0, pots: 'urn' },
   { from: [212, -588], to: [212, -531], wide: 0, pots: 'urn', lamps: 1 },
@@ -54,24 +55,24 @@ export const TERRACES = Object.freeze([
   { from: [217.3, 128], to: [217.3, 240], bed: -1, wide: 3.1, pots: 'palm' },
 ]);
 /** Open grass beside the quay walks, within a chain: along from, to; across from, to. */
-export const CANAL_LAWNS = Object.freeze([[131.9, 136.9, -288, -150]]);
+export const CANAL_LAWNS = Object.freeze([[131.9, 136.9, -288, -150], [140.7, 149.4, 204, 221.5]]);
 
-/** Ticket booths at the landings (plates 3, 15 and 21): [along, across]. */
-export const BOOTHS = Object.freeze([[152.6, 176], [142.6, -310.5], [200.8, -308.5], [212.4, -606.4]]);
+/** Ticket booths at the landings (plates 3 and 21), and one by the east balustrade (plate 15): [along, across]. */
+export const BOOTHS = Object.freeze([[151.8, 184.4], [547.9, 9.8], [142.6, -310.5], [200.8, -308.5], [212.4, -606.4]]);
 /** The polar bears either side of the flight in plate 2: [along, across], facing the lagoon. */
 export const LAGOON_BEARS = Object.freeze([[207.2, -613], [207.2, -601.6]]);
 /** Rough shrubbery running down to the lagoon (plates 1, 2 and 3): from, to, how wide, how tall. */
 export const SHORE_BEDS = Object.freeze([
   { from: [208.6, -519], to: [208.6, -373], out: [-1, 0], wide: 13, tall: 1.15 }, { from: [211.6, -587], to: [211.6, -531], out: [-1, 0], wide: 8, tall: 1.15 },
   { from: [226.5, -706], to: [225, -637], out: [-1, 0], wide: 10, tall: 2.3 },
-  { from: [10.2, -969], to: [20, -934], out: [-.963, .27], wide: 11, tall: 2.1 }, { from: [24, -935], to: [26.5, -905], out: [-.9965, .083], wide: 4.6, tall: 1.1 }, { from: [-.6, -969], to: [6.5, -946], out: [-.956, .295], wide: 4.5, tall: 2 },
+  { from: [10.2, -969], to: [15.6, -950], out: [-.963, .27], wide: 9, tall: 1.7 }, { from: [15.6, -950], to: [21, -930], out: [-.963, .27], wide: 4.2, tall: 1.5 }, { from: [24, -935], to: [25, -921], out: [-.9965, .083], wide: 3.4, tall: .9 }, { from: [-.6, -969], to: [6.5, -946], out: [-.956, .295], wide: 4.5, tall: 2 },
 ]);
 /** Posts and pipe rails along the walk behind that growth, before the stags' bridge (plate 1). */
 const WALK_RAIL = Object.freeze([[-8.6, -958], [1, -945.2], [8.4, -938], [16.2, -926.8], [20, -918.8], [22.2, -907.5]]);
 /** The small eight-sided kiosk with a tiled roof behind the balustrade (plate 3). */
 export const KIOSK = Object.freeze([212.5, -388]);
 
-const WALL = .62, STAFF = 0xeee4cb, COPING = 0xf6eeda, WHITE = 0xf3ecdc, GLASS = 0x4b504b, ROOF = 0xe9e0cc;
+const WALL = .62, HIGH = 1.05, STAFF = 0xeee4cb, COPING = 0xf6eeda, WHITE = 0xf3ecdc, GLASS = 0x4b504b, ROOF = 0xe9e0cc;
 
 /** What stands on the banks: walls, beds, booths and the furnishing rows with them. */
 export function courtSetting(frame, top, light, dry = () => true) {
@@ -82,14 +83,16 @@ export function courtSetting(frame, top, light, dry = () => true) {
     const l = hypot(t.to[0] - t.from[0], t.to[1] - t.from[1]), u = [(t.to[0] - t.from[0]) / l, (t.to[1] - t.from[1]) / l];
     // The bed lies to one side: `bed` gives the sign along whichever axis crosses the wall.
     const out = Math.abs(u[0]) > .5 ? [0, t.bed ?? 1] : [t.bed ?? 1, 0];
-    const bays = round(l / 7.4), step = l / bays, at = (s, d = 0) => [t.from[0] + u[0] * s + out[0] * d, t.from[1] + u[1] * s + out[1] * d];
-    strips.push({ from: t.from, to: t.to, mid: at(l / 2), long: l });
+    const bays = Math.max(1, round(l / 7.4)), step = l / bays, at = (s, d = 0) => [t.from[0] + u[0] * s + out[0] * d, t.from[1] + u[1] * s + out[1] * d];
+    // Beside the lawns of the Court the wall stands higher and whiter (plates 15 and 115).
+    const high = t.walk ? HIGH : WALL;
+    strips.push({ from: t.from, to: t.to, mid: at(l / 2), long: l, high });
     const yaw = turnTo(t.from, t.to) + 90;
     for (let i = 0; i < bays; i++) put('balustrade', at((i + .5) * step), 1.02, yaw, step - .78, .42);
-    for (let i = 0; i <= bays; i++) { perches.push([...at(i * step), top + WALL + 1.14]); if (i % 2 === 0) put(t.pots, at(i * step), t.pots === 'palm' ? 2.3 : 1.5, yaw); }
+    for (let i = 0; i <= bays; i++) { perches.push([...at(i * step), top + high + 1.14]); if (t.pots !== 'none' && (i % 2 === 0 || t.pots === 'palm')) put(t.pots, at(i * step), t.pots === 'palm' ? 2.3 : 1.5, yaw); }
     const w = .5;
     solids.push([at(0, -w), at(l, -w), at(l, .36), at(0, .36)]);
-    if (t.wide) (t.grass ? lawns : beds).push({ from: at(.4, .42), u, out, long: l - .8, wide: t.wide });
+    if (t.wide) (t.grass ? lawns : beds).push({ from: at(.4, .42), u, out, long: l - .8, wide: t.wide, low: t.walk ? .5 : 1 });
     if (t.lamps) for (let s = 9; s < l; s += 22) put('lantern', at(s, 2.2), 5.9, yaw);
     if (t.grass) for (let s = 0; s < 3; s++) put('rope', at(l * (s + .5) / 3, t.wide + .7), .58, yaw, l / 3, .14);
   }
@@ -109,11 +112,10 @@ export function courtSetting(frame, top, light, dry = () => true) {
   }
   // Lamps and benches on the quay walks: plates 3, 21 and 22 have both between the rail and the grass.
   const lamps = [...[-130, -152, -174, -196, -218, -240, -262, -284, -326].flatMap((r) => [[138.4, r], [192.6, r]]),
-    ...[112, 134, 156, 198, 220, 242].map((r) => [154.6, r]), ...[112, 134, 156, 178, 200, 222, 244].map((r) => [212.9 - Math.max(0, r - 112) * .075, r])];
+    ...[112, 134, 156, 198].map((r) => [154.6, r]), ...[164, 180, 196, 213, 230, 246].map((r) => [138.9, r]), ...[112, 134, 156, 178, 200, 222, 244].map((r) => [212.9 - Math.max(0, r - 112) * .075, r])];
   for (const p of lamps) put('lantern', p, 5.9, turnTo([0, 0], [0, 1]));
   const east = turnTo([0, 0], [1, 0]), west = east + 180;
   for (let r = -280; r <= -124; r += 6.5) { put('bench', [188.6 + (r < -230 ? 1.3 : 0), r], .97, west); if (round(r) % 2) put('bench', [141.4, r], .97, east); }
-  for (let r = 204; r < 246; r += 6.5) put('bench', [158.3, r], .97, east);
   for (let r = 112; r < 240; r += 6.5) put('bench', [213.6 - (r - 112) * .075, r + 2], .97, west);
   // A wooden booth with a low pyramid roof and sashes above a boarded front.
   const booth = (g, [a, r]) => {
@@ -157,10 +159,10 @@ export function courtSetting(frame, top, light, dry = () => true) {
     railing(g);
     kiosk(g, KIOSK);
     for (const p of LAGOON_BEARS) bear(g, animal, p);
-    for (const { mid, long, from, to } of strips) {
+    for (const { mid, long, from, to, high } of strips) {
       const along = Math.abs(to[0] - from[0]) > Math.abs(to[1] - from[1]), [e, n] = frame.at(...mid), turn = -(frame.bearing - 90) * PI / 180;
       const size = (d, h, w) => (along ? [d, h, w] : [w, h, d]);
-      g.box([e, top + WALL / 2 - .2, -n], size(long + .5, WALL + .2, .56), STAFF, turn); g.box([e, top + WALL - .05, -n], size(long + .6, .1, .68), COPING, turn);
+      g.box([e, top + high / 2 - .2, -n], size(long + .5, high + .2, .56), high > WALL ? COPING : STAFF, turn); g.box([e, top + high - .05, -n], size(long + .6, .1, .68), COPING, turn);
       g.box([e, top + .06, -n], size(long + .66, .24, .74), COPING, turn);
     }
     for (const [a, r, y] of perches) {
@@ -171,5 +173,5 @@ export function courtSetting(frame, top, light, dry = () => true) {
     }
     for (const p of BOOTHS) booth(g, p);
   };
-  return { rows, beds, shore, lawns, solids, perches, wallTop: top + WALL, strips, build };
+  return { rows, beds, shore, lawns, solids, perches, strips, build };
 }

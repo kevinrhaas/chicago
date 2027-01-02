@@ -15,7 +15,11 @@ export function drawRepublic(g, light) {
   const quad = (a,b,c,d,tint) => g.quad(point(a),point(b),point(c),point(d),tint);
   const tri = (a,b,c,tint) => g.tri(point(a),point(b),point(c),tint);
   const gold='#b98a40', glint='#f0d898', gilding='#cfa557', ochre='#86602f';
-  const ivory='#ecd5ac', pale='#fae3bf', warm='#cdab7a', recess='#845133';
+  // Flinn, pp. 40-41: old ivory for the face, neck and arms, bronze and gilt for the drapery.
+  const ivory='#dbc497', pale='#ead6ab', warm='#bd9c69', recess='#845133';
+  // The gilt catches the light on the crown of a fold and the bronze shows in the trough, as plate 17 has it.
+  const shades=['#4b3315','#6b4a20','#8d6530','#b0843d','#cfa557','#ecd08c'];
+  const sheen=t=>shades[Math.max(0,Math.min(5,Math.round(t*5)))];
 
   // Sections run from top to bottom. Each row gives elevation, centre x,z,
   // then half width and half depth. Deform at corresponding meridians to
@@ -127,9 +131,10 @@ export function drawRepublic(g, light) {
       const hem=(4.6*cos(8.6*a+.5)+2.4*cos(15*a-1.2))*w*Math.min(1,Math.max(0,(v-690)/110));
       const flare=4*sin(9*a-3*t)*Math.max(0,1-2*t)*(1-w);
       row.push([218+(r+flare)*tuck*sin(a),v,-(d+flare+hem)*tuck*cos(a)]);
+      row.at(-1).tone=.56+.045*(ripple+flare+hem);
     }
     if(prev) for(let j=0;j<across;j++){
-      quad(prev[j],prev[j+1],row[j+1],row[j],gold);
+      quad(prev[j],prev[j+1],row[j+1],row[j],sheen((prev[j].tone+row[j+1].tone)/2));
     }
     prev=row;
   }
@@ -179,8 +184,12 @@ export function drawRepublic(g, light) {
       // The lowest folds sink back into the gown, so no hem shows across the back.
       const out=i>down ? -14 : (loops+sheaf+sleeve-pinch)*Math.min(1,(206-p)/24)-10*smooth(182,197,p)*hang;
       row.push([218+(w+out*.8)*sin(a),v+(i>down?-5:0),-(d+out)*cos(a)*(Math.abs(a)>pi/2?1.6:1)+4]);
+      // How far up its own fold this point stands: a loop, the sheaf or the sleeve, whichever rules here.
+      const crest=[[swag(Math.min(716,inner)),held],[.5+.5*cos(4.6*fan+.5*sin(p*.05)),Math.exp(-((fan/2)**2))*(1-.85*held)],[.5+.5*cos(2*pi*p/29),arm*.7]];
+      let sum=.25,tone=.25*.62; for(const [h,k] of crest){ sum+=k; tone+=h*k; }
+      row.at(-1).tone=i>down?0:tone/sum;
     }
-    if(course)for(let j=0;j<wide;j++) quad(course[j],course[j+1],row[j+1],row[j],i>down?ochre:gold);
+    if(course)for(let j=0;j<wide;j++) quad(course[j],course[j+1],row[j+1],row[j],i>down?ochre:sheen((course[j].tone+course[j+1].tone+row[j+1].tone+row[j].tone)/4));
     course=row;
   }
   // The trailing edges turn out and frame the inner gown. Swept hems
@@ -438,9 +447,12 @@ export function drawRepublic(g, light) {
   oval([213,316,-9],[35,33,32],ochre,0,16,9);
   oval([213,298,-5],[27,16,32],gilding,0,12,7);
   oval([213,319,-32],[20,23,20],gold,0,14,8);
-  for(let i=0;i<(light?7:11);i++){
-    const a=i*2*pi/(light?7:11);
-    oval([213+13*sin(a),318+17*cos(a),-40],[7,12,10],gilding,-a);
+  // Plate 17: loose short locks all over the back of the head, inside the laurel.
+  const locks=light?11:58;
+  for(let i=0;i<locks;i++){
+    const t=(i+.5)/locks, r=Math.sqrt(t), a=i*2.39996;
+    const u=31*r*sin(a), v=27*r*cos(a), z=-8-36*Math.sqrt(Math.max(0,1-.86*r*r));
+    oval([213+u,317+v,z],light?[11,10,7]:[4.3+1.6*((i*7)%3),5.8,5],[gold,gilding,ochre,gold,glint][(i*3)%5],a+.9*(i%2?1:-1),light?8:7,light?5:4);
   }
   for(const s of [-1,1]){
     const x=d=>213+s*d;

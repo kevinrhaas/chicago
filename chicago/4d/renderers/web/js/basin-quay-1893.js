@@ -30,7 +30,7 @@ import { courtAnimal } from './island-crossings-1893.js';
 export const QUAY_TOP_M = 1.83;
 export const QUAY = Object.freeze({ half: 47.3, west: 204.5, east: 492, centre: 500, radius: 43.8, gate: 6.5,
   landing: [335, 369], teams: [329, 375], lamp: 53.7, lawns: [[217, 311], [379, 469]], lawnIn: 57, lawnOut: 77.4, lawnCut: 10.5 });
-const STAFF = 0xeee4cb, COPING = 0xf6eeda, WET = 0xa9a48f, PAVING = 0xd9cfb6, TREAD = 0xe4dac2, IRON = 0x34342f, SHOAL = 0x3c4a4c;
+const STAFF = 0xeee4cb, COPING = 0xf6eeda, WET = 0xa9a48f, PAVING = 0xdcd4c2, TREAD = 0xe4dac2, IRON = 0x34342f, SHOAL = 0x3c4a4c;
 const FACE = .34, LIP = .43, STEPS = 9, TREAD_M = .36, LANDING_M = 1.8;
 const { PI, sin, cos, hypot, atan2, round: near } = Math;
 
@@ -47,7 +47,7 @@ export function courtFrame(basin) {
 /** One bank's wall, west to east: [along, across, inland along, inland across, what stands on it]. */
 function bank(side) {
   const back = side < 0 ? 94 : 80.5, q = QUAY, rows = [
-    ...(side < 0 ? [[185.6, 86.2, 204, 86.4, 'post']] : []), [188, side < 0 ? 79 : 78, 206, side < 0 ? 84 : 80.5, 'post'], [188, 72, 208, side < 0 ? 84 : 80.5, 'post'],
+    ...(side < 0 ? [[185.6, 86.2, 199.6, 86.2, 'post']] : [[199, 86.2, 206, 86.2, 'post']]), [188, side < 0 ? 79 : 78, side < 0 ? 199.6 : 206, side < 0 ? 82 : 80.5, 'post'], [188, 72, 208, side < 0 ? 84 : 80.5, 'post'],
     [191, 61, 214, back, 'post'], [q.west, q.half, 219, back, 'post'],
     [q.landing[0], q.half, q.landing[0], back, null], [q.landing[1], q.half, q.landing[1], back, 'post'],
     [q.east - 12, q.half, q.east - 12, back, 'post'], [q.east, q.half, q.east, 67, 'rail'],
@@ -55,15 +55,16 @@ function bank(side) {
   const end = Math.acos(q.gate / q.radius), n = 9;
   for (let i = 1; i <= n; i++) {
     const t = end * i / n;
-    rows.push([q.centre + q.radius * sin(t), q.radius * cos(t), q.centre + 61 * sin(t), i < n ? 61 * cos(t) : 19, 'rail']);
+    const back2 = i < n - 1 ? 61 : 56.5;                              // the paving narrows to meet the Peristyle's quay
+    rows.push([q.centre + q.radius * sin(t), q.radius * cos(t), i < n ? q.centre + back2 * sin(t) : 551, i < n ? back2 * cos(t) : 13, 'rail']);
   }
-  rows.push([550, q.gate, 550, 19, null]);                            // the Peristyle's own quay begins here
+  rows.push([550, q.gate, 550.2, 12, null]);                            // the Peristyle's own quay begins here
   return rows;
 }
 /** The west bank keeps to the surveyed shore, from the fountain to the electric fountains' terraces. */
 const westBank = (side) => (side < 0
-  ? [[120, 22.5, 96, 23.2, 'rail'], [120, 28.6, 97, 30, null], [123.5, 31.5, 106, 37, 'rail'], [128.5, 35.5, 113, 43, 'rail'], [142, 47.5, 127, 57, 'rail'], [148, 56, 133, 64, null]]
-  : [[117, 23.5, 96, 23.5, 'rail'], [117, 29.2, 97, 30, null], [118, 31.5, 99, 32, 'rail'], [125, 31.5, 106, 37, 'rail'], [127, 37.5, 112, 43, 'rail'], [135.5, 53.5, 121, 60, 'rail'], [141, 58.5, 131, 68, null]]);
+  ? [[120, 22.5, 96, 23.2, null], [120, 28.6, 97, 30, null], [123.5, 31.5, 106, 37, null], [128.5, 35.5, 113, 43, null], [142, 47.5, 127, 57, 'rail'], [148, 56, 133, 64, null]]
+  : [[117, 23.5, 96, 23.5, null], [117, 29.2, 97, 30, null], [118, 31.5, 99, 32, 'rail'], [125, 31.5, 106, 37, 'rail'], [127, 37.5, 112, 43, 'rail'], [135.5, 53.5, 121, 60, 'rail'], [141, 58.5, 131, 68, null]]);
 
 /** Lengths of quay in the plan's frame, each walked with the water on its right. */
 export function quayOutline() {
@@ -139,6 +140,7 @@ function superseded(frame, fountain) {
     if (a > 130 && a < 228 && ((r > -345 && r < -86) || (r > 95 && r < 262)) && kind !== 'us_flag') return true;   // the canals' banks
     if (a >= 500 && a < 590 && hypot(a - 500, r) < 62 && (s > 2 || a < 545)) return true;
     if (hypot(a - fa, r) < (kind === 'us_flag' ? 46 : 34) && a > 78) return true;                // round the Columbian Fountain
+    if (kind === 'urn' && a > 118 && a < 130 && r > -36 && r < -26) return true;                 // the open shore beside the fountain's steps (plate 24)
     return a > 100 && a < 186 && s < 64 && kind === 'balustrade';
   };
 }
@@ -187,7 +189,7 @@ function lawns(frame, confidence, light, setting) {
     const at = spot(b), m = Math.round(b.long / (light ? 3.6 : .46)), n = light ? 2 : Math.round(b.wide / .46), start = xyz.length / 3;
     for (let i = 0; i <= m; i++) for (let j = 0; j <= n; j++) {
       const x = b.long * i / m, y = b.wide * j / n, rim = !i || !j || i === m || j === n;
-      const h = rim ? -.14 : light ? .95 + .25 * sin(i * 2.4) : shrubs(x + b.from[0] + b.from[1], y, b.wide);
+      const h = rim ? -.14 : (light ? .95 + .25 * sin(i * 2.4) : shrubs(x + b.from[0] + b.from[1], y, b.wide)) * b.low;
       put(...at(x, y), QUAY_TOP_M + h, mix.copy(tone.deep).lerp(tone.leaf, Math.max(0, Math.min(1, h * .95 - .1))), x, y + h);
     }
     for (let i = 0; i < m; i++) for (let j = 0; j < n; j++) { const p = start + i * (n + 1) + j; index.push(p, p + 1, p + n + 2, p, p + n + 2, p + n + 1); }
@@ -380,7 +382,7 @@ export function basinQuay1893(rows, ground, basin, confidence, detail) {
     for (const p of pedestals) { const q = frame.at(...p); if (hypot(q[0] - e, q[1] - n) < .2) return top + 1.13; }
     for (const [a, r, y] of setting.perches) { const q = frame.at(a, r); if (hypot(q[0] - e, q[1] - n) < .2) return y; }
     const [x, y] = frame.of(e, n);
-    for (const { from: [a, r], to: [b, t] } of setting.strips) if (x > Math.min(a, b) - .3 && x < Math.max(a, b) + .3 && y > Math.min(r, t) - .3 && y < Math.max(r, t) + .3) return setting.wallTop;
+    for (const { from: [a, r], to: [b, t], high } of setting.strips) if (x > Math.min(a, b) - .3 && x < Math.max(a, b) + .3 && y > Math.min(r, t) - .3 && y < Math.max(r, t) + .3) return top + high;
     for (const quad of terraces) if (insideDeck(e, n, quad)) return top;
     return ground(e, n);
   };

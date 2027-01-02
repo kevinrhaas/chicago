@@ -13,7 +13,7 @@ const { PI, sin, cos } = Math;
 /** [along, across] of each column. Plate 25 puts the south-west column just north of the bridge, where
  *  the plan leaves no room beside the electric fountain; it stands at the nearest free ground, eight metres west. Two more stood at the lake end, before the corners of Manufactures and
  *  Agriculture (plates 12, 16 and 115; the north one is sighted from plate 115 and Campbell's view). */
-export const ROSTRAL = Object.freeze([[141, -87], [215.5, -91], [134.9, 82], [213.8, 77.5], [499, -88.7], [499, 91]]);
+export const ROSTRAL = Object.freeze([[141, -87], [215.5, -91], [143.5, 79.5], [212.5, 83.2], [499, -88.7], [499, 91]]);
 
 function column(g, light) {
   const square = (rows, color = STAFF) => {

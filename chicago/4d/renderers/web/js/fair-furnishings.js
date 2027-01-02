@@ -1077,7 +1077,7 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
     const xform=mat.compose(pos.set(e,floor,-n),q.setFromAxisAngle(up,-angle),scale.set(w,h,d)).clone();
     const closeM=34+.5*Math.hypot(w,d);
     groups.get(key).instances.push({e,n,xform,range,closeM,petals:bed?new THREE.Color(tint):null,
-      reach:esplanade ? (light?230:300) : kind.startsWith('lido')?(light?180:255):clamp(h*(light?57:85),light?115:175,light?650:980)});
+      reach:esplanade ? (light?230:300) : kind.startsWith('lido')?(light?180:255):historic&&kind==='balustrade'?(light?175:430):clamp(h*(light?57:85),light?115:175,light?650:980)});
     if (historic && !light && kind==='balustrade') {
       // T-4576: the run's fifteen balusters as turned pieces of their own, shown while
       // the run is within walking range (the same closeM as its near model below).

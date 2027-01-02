@@ -313,13 +313,46 @@
   "fountain_centre_a": 112,
   "rostral_columns_a_r": [
    [144, -87],
-   [144, 87],
+   [143.5, 79.5],
    [205.6, -79],
-   [213.8, 89.6],
+   [212.5, 83.2],
    [499, -88.7]
   ],
-  "flagstaffs_a": 60.5
+  "flagstaffs_a": 60.5,
+  "bandstands_a_r": [
+   [71.5, 66],
+   [71.5, -66]
+  ]
  },
+ "moved": [
+  {
+   "what": "South-west rostral column",
+   "from_a_r": [134.9, 82],
+   "to_a_r": [143.5, 79.5],
+   "plates": [21, 24, 25],
+   "agreement_m": 0.5
+  },
+  {
+   "what": "South-east rostral column",
+   "from_a_r": [213.8, 77.5],
+   "to_a_r": [212.5, 83.2],
+   "note": "The sight lines of the fitted plates cross at 211.9, 87.6; the bridge end takes that ground."
+  },
+  {
+   "what": "Bandstands",
+   "from_a_r": [
+    [71, 76],
+    [71, -76]
+   ],
+   "to_a_r": [
+    [71.5, 66],
+    [71.5, -66]
+   ],
+   "plates": [17, 23, 24, 25],
+   "agreement_m": 3,
+   "note": "Plate 23 alone shows the north one."
+  }
+ ],
  "differences": [
   {
    "what": "Six rostral columns, not four: plates 12, 16 and 115 show two more at the lake end, one sighted again in Campbell. Three tiers of prows on two sides and eagles on the pedestal, from plates 5 and 25.",
@@ -390,8 +423,16 @@
    "status": "open"
   },
   {
-   "what": "The south pair of columns stands 11 to 12 m from the photographed place, to clear the bridge the model already has.",
-   "status": "within tolerance"
+   "what": "Machinery: the ribbed vault shows beside the corner dome, the upper roof is pale tin, winged figures stand on the gables and a dark loggia lies behind the columns (plate 24).",
+   "status": "fixed"
+  },
+  {
+   "what": "Agriculture: the north portico stands 2.5 m forward and the roof groups are as tall as the attic (plates 15 and 115).",
+   "status": "fixed"
+  },
+  {
+   "what": "The shore beside the fountain and the canals: plate 24 shows water against the steps and plates 3, 5 and 21 show the canals about 40 m wide and up to 17 m farther west. The water of the scene follows the survey plan and was not changed.",
+   "status": "open"
   },
   {
    "what": "Manufactures stands about 4 m and Agriculture 6 to 14 m nearer or farther from the axis in the plates than on the surveyed plan. Neither was moved.",

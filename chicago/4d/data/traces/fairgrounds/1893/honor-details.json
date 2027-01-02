@@ -79,29 +79,34 @@
       "title": "Official Views of the World’s Columbian Exposition, plate 35. Venetian Boat On The Lagoon At North Entrance Of Mines Building",
       "url": "https://commons.wikimedia.org/wiki/File:Venetian_Boat_On_The_Lagoon_At_North_Entrance_Of_Mines_Building_%E2%80%94_Official_Views_Of_The_World%27s_Columbian_Exposition_%E2%80%94_35_(cropped).jpg",
       "reading": "The Mines gate faces a small stone landing. Planters, lamps, benches, low rails and leafy margins interrupt the open stone frontage."
+    },
+    {
+      "title": "Cold Storage House during the fire of 10 July 1893, north-west corner",
+      "url": "https://chicagology.com/columbiaexpo/fair058/",
+      "reading": "A tall street lamp stands right of the north-west corner tower. Its distance is estimated from a height of 6.9 m."
     }
   ],
   "notes": [
     "Locations use the Union News plan in the registered Jackson Park frame. The photographs guide shapes, groupings, sight lines and relative abundance. Object counts, spacing, dimensions, species, cloth colors and exact sides of individual walks are estimates. The views do not all record the same day.",
     "The open basin lawns and arrival square are deliberate. Tall leafy planting belongs along the lagoon, away from the formal courts. Tub palms and upright urn plants stand in for the photographed foliage. Most lanterns and benches follow the basin. The food booth and café awnings are inferred along the terminal approach from plate 38.",
     "Balustrades trace the reconstructed banks except at landings, possible bridge approaches and the water monuments. Around the fountains, fifteen straight rail sections would have crossed the pools or aprons. The new rims take their place. Paired seating, flags, urns and lamps follow the open forecourt arrangement in plate 115. The seating rows leave a broad aisle down the middle.",
-    "Plates 26 and 28 show a raised bandstand on the Administration forecourt and its relation to the Electricity Building. Compare the two round symbols with short approaches inland on Drawing 489. The round marks nearest the water on Union News correspond to electric fountains on the Raymond plan. The two octagonal bandstands now face Administration, 71 m along the court from its center and 76 m to either side. These offsets and the 10.5 m height are estimates.",
+    "Plates 26 and 28 show a raised bandstand on the Administration forecourt and its relation to the Electricity Building. Compare the two round symbols with short approaches inland on Drawing 489. The round marks nearest the water on Union News correspond to electric fountains on the Raymond plan. The two octagonal bandstands now face Administration, 71.5 m along the court from its center and 66 m to either side. Plates 17, 24 and 25 meet on the southern one within three metres, ten metres nearer the axis than it first stood, and plate 23 sets the northern one to match. The same four plates give a height of 12 to 14 m; 13 m is used.",
     "T-4505. Plate 38 shows three single lights along the east verge of the promenade. Spacing and height are estimated from the booth and the other court standards. The nearest light shares its verge with a plank box."
   ],
   "sites": [
     {
       "kind": "bandstand",
-      "e": 4753.046,
-      "n": -11945.748,
-      "height": 10.5,
+      "e": 4757.169,
+      "n": -11954.321,
+      "height": 13,
       "yaw": 247.332,
       "ref": 8
     },
     {
       "kind": "bandstand",
-      "e": 4811.627,
-      "n": -12086.006,
-      "height": 10.5,
+      "e": 4808.234,
+      "n": -12076.586,
+      "height": 13,
       "yaw": 247.332,
       "ref": 8
     },
@@ -5139,6 +5144,14 @@
       "height": 6.2,
       "yaw": 337,
       "ref": 6
+    },
+    {
+      "kind": "lantern",
+      "e": 4239.7,
+      "n": -12006.9,
+      "height": 6.9,
+      "yaw": 0,
+      "ref": 16
     }
   ],
   "views": [

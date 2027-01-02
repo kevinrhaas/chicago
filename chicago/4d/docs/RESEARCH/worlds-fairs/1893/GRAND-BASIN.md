@@ -123,6 +123,10 @@ From the Colonnade between Agriculture and Machinery Hall, look north along the 
 
 In [plate 115](https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_115), the fountain and statue align between the wings of the Peristyle, with a gap to each electric terrace. The oblique image leaves too much uncertainty to revise the plan-based positions. [Plate 24](https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_24) shows the projecting column ribs and light between the turned balusters. The stepped spillway faces the water, with a continuous raised promenade on its reverse. The jets now break the pool surface where they land. Their glints are illustrative. Jackson’s view of the Republic shows a plain square pier with a dark waterline and a narrow broken shadow under its cornice. The dentils, paired laurel leaves and raised sockets around the diadem interpret this photograph and Flinn’s text. The lamp count and moulding sections are estimated.
 
+## Places corrected in January 2027
+
+Plates 21, 24 and 25 agree within half a metre on the south-west rostral column, which moved about nine metres. Plates 17, 23, 24 and 25 place the two bandstands ten metres nearer the axis. Plate 21 places the two draught horses, the ticket booth, the lamps, the stepped balustrade and the tubs of palm on Machinery's bank. Plate 15 shows a second booth by the east balustrade. The old and new places are in `data/traces/fairgrounds/1893/landmark-views/court-of-honor.json`. Plate 24 shows open water against the lower steps of the Columbian Fountain. The surveyed shore lies farther out on both sides, and it was not changed.
+
 ## Checking the scene
 
 From Administration, turn toward the gilded figure at the far end of the water. Look to either side of Columbia for the rock terraces. Choose Night for the illuminated fountains. They run after the sun drops three degrees below the horizon until 23:00, from 1 June, when the fair first kept open every evening (Report of the President, 1898, pp. 246-248; T-4416, see [NIGHT.md](NIGHT.md)). The display is illustrative. Its timing and jet animation do not reconstruct an individual performance.

@@ -33,7 +33,9 @@ for (const key of ['local_e', 'local_n']) assert.equal(scene.spawn[key], basin[k
 const route = [
   [4413.125, -11987.571], [4454.772, -11977.243], [4500.649, -11981.064],
   [4522.185, -12002.775], [4581.814, -12018.909], [4642.036, -12034.448],
-  [4674.639, -11998.777], [4745.436, -11980.568], [basin.local_e, basin.local_n],
+  [4674.639, -11998.777], [4745.436, -11980.568],
+  // south of the north bandstand, which plate 23 sets ten metres nearer the axis than the plan
+  [4778.368, -11962.265], [basin.local_e, basin.local_n],
   [4800.204, -11974.285],
   // round the west of the Columbian Fountain, where the photographs place it
   [4787.699, -11989.796], [4802.963, -12028.937], [4832.697, -12050.865],
@@ -41,8 +43,8 @@ const route = [
   [4866.997, -12069.382], [4874.846, -12072.606], [4879.825, -12068.266],
   // and round the rostral column at the bridge's foot
   [4877.463, -12073.681], [4883.629, -12088.445],
-  // between Machinery's east porch and the balustraded bed beside the canal (plate 21)
-  [4904.592, -12136.043], [4911.242, -12139.768], [4923.189, -12168.373], [4923.596, -12176.873],
+  // between Machinery's east porch and the balustrade that steps back beside it (plate 21)
+  [4904.592, -12136.043], [4911.242, -12139.768], [4918.950, -12158.223], [4914.987, -12166.380], [4921.154, -12181.144],
   [4940.814, -12216.281], [4958.982, -12232.535], [4969.347, -12236.334],
   [4997.843, -12226.970], [5019.202, -12207.919], [5023.563, -12192.557], [5008.223, -12154.532], [4966.986, -12055.797],
   [4954.768, -12044.712], [4957.040, -12019.292], [5179.315, -11909.065],
