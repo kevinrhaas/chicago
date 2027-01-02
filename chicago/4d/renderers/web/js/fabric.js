@@ -1107,7 +1107,11 @@ export function armOf(mesh) {
   };
   const sh = at('upperarm_l') ?? at('upperarm_r'), hand = at('hand_l') ?? at('hand_r');
   if (!sh || !hand || Math.abs(hand.y - sh.y) > .1 * Math.abs(hand.x - sh.x)) return null;
-  return [Math.max(Math.abs(sh.x), LAY.armFloor), sh.y, sh.z, 1];
+  // T-4542: under a working waistcoat the sleeve's lay begins where the waistcoat covers it (human-pits.js
+  // easeArmholes). From the shoulder on, what its armhole showed behind the joint lay round the body, where
+  // the cloth faces up, and a check was drawn out there into slanting streaks.
+  const from = mesh.userData?.sleeveFrom;
+  return [from > 0 ? Math.abs(sh.x) * from : Math.max(Math.abs(sh.x), LAY.armFloor), sh.y, sh.z, 1];
 }
 /**
  * T-4309 round 11 (LAY): a lapel's lay: the coat front turned back over its roll line, as a lapel

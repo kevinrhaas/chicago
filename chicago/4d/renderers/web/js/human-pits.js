@@ -95,6 +95,80 @@ function easeSleeveSeam(W, moved, poses, si, sw, scale, THREE) {
   }
 }
 
+/** T-4542: a shirt's sleeve where it comes out of a working waistcoat's armhole (human-trim.js
+ * cutWaistcoat). The tuck above is for a sleeve that hides the pit behind it; here the armhole
+ * shows it, and the tucked cloth stood there in a dark crumpled pocket, like a hole. So a shirt
+ * under such a waistcoat is not tucked. Its cloth under the waistcoat stays as it is, the sleeve
+ * below `out` past the joint stays too, and what lies between, in front of the arm, under it and
+ * behind it, is drawn smooth from the one to the other as the figure stands: first its weights,
+ * which passed from chest to arm within a face or two, then its points, then its shading (each
+ * point's normal is the smoothed cloth's own there, carried back through its bones). */
+export const ARMHOLE = Object.freeze({ lay: 0.6, leave: 0.03, under: [0.003, 0.012, 0.003, 0.003], above: 0.035, below: 0.02, out: [0.07, 0.15], weigh: [30, 16, 6, 1], ease: [36, 20, 8, 1] });
+function easeArmholes(W, mesh, vest, poses, lod, scale, THREE) {
+  const sk = mesh.skeleton, bindAt = (n) => new THREE.Vector3().setFromMatrixPosition(sk.boneInverses[sk.bones.findIndex((b) => b.name === n)].clone().invert());
+  const jl = bindAt('upperarm_l'), jr = bindAt('upperarm_r'), { P, G, nb } = W, span = (jl.x - jr.x) / 2, jy = (jl.y + jr.y) / 2;
+  const V = kit.weldMeshes([vest], 'surface'), cast = kit.triangleGrid(V.P, V.tris, 0.03), N0 = kit.graphNormals(P, W.tris, G);
+  // How far each point is free to move: not under the waistcoat, not over the shoulder, not down the sleeve.
+  const free = new Float64Array(G), under = new Float64Array(G), list = [];
+  for (let g = 0; g < G; g++) {
+    const x = Math.abs(P[g * 3]), y = P[g * 3 + 1] - jy; if (x < 0.5 * span || x > span + ARMHOLE.out[1] * scale || y < -0.25 * scale) continue;
+    const a = (1 - smooth((y / scale + ARMHOLE.below) / (ARMHOLE.above + ARMHOLE.below))) * (1 - smooth(((x - span) / scale - ARMHOLE.out[0]) / (ARMHOLE.out[1] - ARMHOLE.out[0])));
+    if (!(a > 0.01)) continue;
+    const n = [N0[g * 3], N0[g * 3 + 1], N0[g * 3 + 2]];
+    if (Number.isFinite(cast(P[g * 3] - n[0] * 0.01, P[g * 3 + 1] - n[1] * 0.01, P[g * 3 + 2] - n[2] * 0.01, ...n, 0.05))) { under[g] = a; continue; }
+    free[g] = a; list.push(g);
+  }
+  // (and it leaves the waistcoat's edge as it lay under it, or a long face of it came out over that edge)
+  const edge = kit.distanceFrom(W, Array.from({ length: G }, (_, g) => g).filter((g) => !(free[g] > 0) && nb[g].some((h) => free[h] > 0) && under[g]));
+  for (const g of list) free[g] *= Math.max(0.02, smooth(edge[g] / (ARMHOLE.leave * scale)));
+  if (!list.length) return { moved: [], max: 0 };
+  mesh.userData.sleeveFrom = ARMHOLE.lay;   // (fabric.js armOf: a check on it runs down the arm from under the waistcoat)
+  // The bones' shares, evened.
+  const si = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.skinWeight, near = new Map();
+  // (and two points' depth of what lies round them: the first is shaded with them, by the second)
+  let rim = list, ring = list; for (const k of [0, 1, 2]) { const next = []; for (const g of rim) for (const h of k ? nb[g] : [g]) if (!near.has(h)) { near.set(h, near.size); next.push(h); } if (k === 1) ring = next; rim = next; }
+  const ids = [...near.keys()], used = new Map(), row = (g) => { const i = W.members[g][0][1], o = []; for (let q = 0; q < 4; q++) { const w = sw.getComponent(i, q); if (w > 0) o.push([si.getComponent(i, q), w]); } return o; };
+  for (const g of ids) for (const [b] of row(g)) if (!used.has(b)) used.set(b, used.size);
+  const K = used.size, names = [...used.keys()]; let D = new Float64Array(ids.length * K);
+  ids.forEach((g, a) => { for (const [b, w] of row(g)) D[a * K + used.get(b)] = w; });
+  const own = list.map((g) => near.get(g)), nbs = list.map((g) => Array.from(nb[g], (h) => near.get(h)));
+  const even = (A, k, passes, pull) => { for (let it = 0; it < passes; it++) { const Q = Float64Array.from(A); for (let a = 0; a < own.length; a++) { const f = pull * free[list[a]], m = f / nbs[a].length; for (let c = 0; c < k; c++) { let t = 0; for (const j of nbs[a]) t += Q[j * k + c]; A[own[a] * k + c] = (1 - f) * Q[own[a] * k + c] + m * t; } } } };
+  even(D, K, ARMHOLE.weigh[lod], 0.6);
+  const full = sw.normalized ? (sw.array.BYTES_PER_ELEMENT === 2 ? 65535 : 255) : 0;
+  for (const g of list) {
+    const a = near.get(g) * K, heavy = names.map((b, k) => [b, D[a + k]]).sort((p, q) => q[1] - p[1]).slice(0, 4).filter((e) => e[1] > 1e-4), sum = heavy.reduce((t, e) => t + e[1], 0);
+    for (let k = 0; k < K; k++) D[a + k] = 0;
+    let rest = 1; heavy.forEach(([b, w], k) => { let s = w / sum; if (full) s = Math.round(s * full) / full; if (k) { rest -= s; D[a + used.get(b)] = s; } }); D[a + used.get(heavy[0][0])] = rest;
+    for (const [part, i] of W.members[g]) if (part.mesh === mesh) for (let q = 0; q < 4; q++) { const b = heavy[q]?.[0] ?? 0, w = heavy[q] ? D[a + used.get(b)] : 0; si.setComponent(i, q, b); if (full) sw.array[i * sw.itemSize + q] = Math.round(w * full); else sw.setComponent(i, q, w); }
+  }
+  si.needsUpdate = sw.needsUpdate = true;
+  // The points, as the figure stands (its idle and walk, averaged), and back.
+  const mean = names.map((b) => { const M = new Float64Array(16); for (const B of poses) for (let k = 0; k < 16; k++) M[k] += B[b][k] / poses.length; return M; });
+  const mats = ids.map((_, a) => { const m = new THREE.Matrix4(); m.elements.fill(0); for (let k = 0; k < K; k++) { const w = D[a * K + k]; if (w) for (let e = 0; e < 16; e++) m.elements[e] += w * mean[k][e]; } return m; });
+  const A = new Float64Array(ids.length * 3), v = new THREE.Vector3();
+  ids.forEach((g, a) => v.fromArray(P, g * 3).applyMatrix4(mats[a]).toArray(A, a * 3));
+  even(A, 3, ARMHOLE.ease[lod], 0.6);
+  let max = 0;
+  const posed = P.slice(); ids.forEach((g, a) => posed.set(A.subarray(a * 3, a * 3 + 3), g * 3));
+  const faces = []; for (let t = 0; t < W.tris.length; t += 3) if (near.has(W.tris[t]) && near.has(W.tris[t + 1]) && near.has(W.tris[t + 2])) faces.push(W.tris[t], W.tris[t + 1], W.tris[t + 2]);
+  const Np = kit.graphNormals(posed, faces, G), turned = new Map(), m3 = new THREE.Matrix3();
+  const shade = (g, back) => turned.set(g, v.fromArray(Np, g * 3).applyMatrix3(m3.setFromMatrix4(back)).normalize().toArray());
+  list.forEach((g, k) => {
+    const back = mats[own[k]].clone().invert(); v.fromArray(A, own[k] * 3).applyMatrix4(back);
+    max = Math.max(max, Math.hypot(v.x - P[g * 3], v.y - P[g * 3 + 1], v.z - P[g * 3 + 2])); v.toArray(P, g * 3);
+    shade(g, back);
+  });
+  for (const g of ring) shade(g, mats[near.get(g)].clone().invert());
+  // Under the waistcoat it lies a little deeper, or its faces cut the armhole's lower corner at the coarser levels.
+  const inset = kit.distanceFrom(W, list), set = [];
+  for (let g = 0; g < G; g++) {
+    const d = under[g] && ARMHOLE.under[lod] * scale * under[g] * smooth(inset[g] / (0.02 * scale)) * smooth((0.1 * scale - inset[g]) / (0.05 * scale)) * smooth((jy - 0.075 * scale - P[g * 3 + 1]) / (0.03 * scale)); if (!(d > 1e-5)) continue;
+    for (let k = 0; k < 3; k++) P[g * 3 + k] -= N0[g * 3 + k] * d;
+    if (!turned.has(g)) turned.set(g, [N0[g * 3], N0[g * 3 + 1], N0[g * 3 + 2]]); set.push(g);   // (shaded as it was: the edge of it shows)
+  }
+  return { moved: [...new Set([...list, ...ring, ...set])], max, normals: turned };
+}
+
 /** T-3553 round 13 (HEEL): the shoe under the hem of trousers cut to a pattern (human-pattern.js,
  * #3403). Mid-stride the foot rolls and the shoe's back, rigid on the foot and hidden under the trouser
  * leg standing, swings out through the back of the leg above the hem, which hangs from the calf: a small
@@ -396,7 +470,7 @@ const NOT_CAP = /frock_coat/;
  * through his collar on a reach once the skin under it lay deeper (tools/test_human_neckwear_motion.mjs). */
 export const CAP_LODS = 1;
 
-function sinkShoulderSkin(body, coats, armOf, THREE) {
+function sinkShoulderSkin(body, coats, armOf, THREE, through = 0) {   // `through`: skin standing out of the cloth by this much sinks too
   const sk = body.skeleton, at = (n) => { const k = sk.bones.findIndex((b) => b.name === n); return k < 0 ? null : new THREE.Vector3().setFromMatrixPosition(sk.boneInverses[k].clone().invert()); };
   const S = { l: [at('upperarm_l'), at('lowerarm_l')], r: [at('upperarm_r'), at('lowerarm_r')] };
   if (!S.l[0] || !S.l[1] || !S.r[0] || !S.r[1]) return { points: 0, max: 0 };
@@ -413,9 +487,9 @@ function sinkShoulderSkin(body, coats, armOf, THREE) {
     if (far >= reach + fade) continue;
     const i = W.members[g][0][1];
     let arm = 0; for (let k = 0; k < 4; k++) if (armOf[si.getComponent(i, k)]) arm += sw.getComponent(i, k);
-    if (!(arm > CAP.arm)) continue;
+    if (!(arm > CAP.arm) && !through) continue;
     const nx = N[g * 3], ny = N[g * 3 + 1], nz = N[g * 3 + 2];
-    if (!casts.some((cast) => Number.isFinite(cast(p.x + nx * 6e-4, p.y + ny * 6e-4, p.z + nz * 6e-4, nx, ny, nz, CAP.cover)))) continue;
+    const from = through ? -through : 6e-4; if (!casts.some((cast) => Number.isFinite(cast(p.x + nx * from, p.y + ny * from, p.z + nz * from, nx, ny, nz, CAP.cover)))) continue;
     line.set(S[side][0], S[side][1]).closestPointToPoint(p, true, q);
     const d = Math.min(CAP.sink * scale * (1 - smooth((far - reach) / fade)), CAP.axis * p.distanceTo(q));
     if (!(d > 1e-4)) continue;
@@ -484,6 +558,7 @@ export function* tuckPitsSteps(root, clips = [], THREE = null) {
     return false;
   };
   const sleeves = new Map(meshes.map((m) => [m, m.material?.name !== 'skin' && sleeved(m)]));
+  const vests = meshes.filter((m) => m.geometry.userData.vestCut);
   const outerSleeve = Math.max(-1, ...meshes.filter((m) => sleeves.get(m)).map((m) => layerRank(m)));
   yield;
   for (const mesh of meshes) {
@@ -497,10 +572,11 @@ export function* tuckPitsSteps(root, clips = [], THREE = null) {
     // blanket in through the shirt in front of the arm (tools/test_human_fit_layers.mjs).
     const overFitted = meshes.some((m) => m !== mesh && m.geometry.userData.bodiceFit && layerRank(m) < layerRank(mesh));
     const tuck = PIT.tuck * (mesh.geometry.userData.bodiceFit || overFitted ? .26 : 1);
-    const W = kit.weldMeshes([mesh]), G = W.G, moved = [];
-    let max = 0;
+    const W = kit.weldMeshes([mesh]), G = W.G; let moved = [], max = 0, turned = null;
+    const lod = +((/_lod(\d+)$/.exec(mesh.name) ?? [0, 0])[1]), vest = sleeves.get(mesh) ? vests.find((m) => layerRank(mesh) < layerRank(m)) : null;
     yield;
-    for (let g = 0; g < G; g++) {
+    if (vest) { ({ moved, max, normals: turned } = easeArmholes(W, mesh, vest, poses, lod, scale, THREE)); yield; }
+    else for (let g = 0; g < G; g++) {
       if ((g & 2047) === 2047) yield;
       const i = W.members[g][0][1];
       let arm = 0, tot = 0, side = null;
@@ -540,10 +616,12 @@ export function* tuckPitsSteps(root, clips = [], THREE = null) {
     const Binv = mesh.bindMatrix.clone().invert(), nBack = new THREE.Matrix3().getNormalMatrix(Binv);
     const clampN = pos.normalized ? (x) => Math.max(-1, Math.min(1, x)) : (x) => x;
     const N = kit.graphNormals(W.P, W.tris, G);
+    if (turned) for (const [g, n] of turned) N.set(n, g * 3);
     // At the near levels the tuck can be let go again (a morph target that carries each point
     // back where it was drawn, PIT_OPEN): human-actions.js lets it go while the hands are held
     // behind the back, where the arm goes back and the tucked cloth caved in in front of it.
-    const lod = +((/_lod(\d+)$/.exec(mesh.name) ?? [0, 0])[1]), open = lod <= PIT_OPEN.lods ? new Float32Array(pos.count * 3) : null;
+    // (A shirt eased under a working waistcoat has no tuck to let go, and lies well there as it is.)
+    const open = lod <= PIT_OPEN.lods && !vest ? new Float32Array(pos.count * 3) : null;
     for (const g of moved) for (const [, i] of W.members[g]) {
       if (open) { open[i * 3] = pos.getX(i); open[i * 3 + 1] = pos.getY(i); open[i * 3 + 2] = pos.getZ(i); }
       v.set(W.P[g * 3], W.P[g * 3 + 1], W.P[g * 3 + 2]).applyMatrix4(Binv); pos.setXYZ(i, clampN(v.x), clampN(v.y), clampN(v.z));
@@ -563,7 +641,14 @@ export function* tuckPitsSteps(root, clips = [], THREE = null) {
   const body = meshes.find((m) => m.material?.name === 'skin');
   const coats = meshes.filter((m) => m !== body && sleeves.get(m) && layerRank(m) === 4 && CAP_COATS.test(m.name ?? '') && !NOT_CAP.test(m.name ?? '') && !HIDEABLE.test(m.name ?? '')
     && !m.material?.transparent && !(m.material?.alphaTest > 0) && m.material?.opacity !== 0);
-  if (body && coats.length && +(/_lod(\d+)$/.exec(body.name ?? '')?.[1] ?? 0) <= CAP_LODS && !body.skeleton.bones.some((b, i) => sk.bones[i] !== b)) {
+  // T-4542: and under a shirt's sleeve below a working waistcoat, at every level: a corner of the arm's
+  // skin came through the sleeve at the armhole's edge.
+  const shirts = vests.length ? meshes.filter((m) => m !== body && sleeves.get(m) && layerRank(m) === 1) : [];
+  if (body && shirts.length && !body.skeleton.bones.some((b, i) => sk.bones[i] !== b)) {
+    yield;
+    const sunk = sinkShoulderSkin(body, shirts, armOf, THREE, 0.02);
+    if (sunk.points) report.sunk = [{ mesh: body.name, ...sunk }];
+  } else if (body && coats.length && +(/_lod(\d+)$/.exec(body.name ?? '')?.[1] ?? 0) <= CAP_LODS && !body.skeleton.bones.some((b, i) => sk.bones[i] !== b)) {
     yield;
     const sunk = sinkShoulderSkin(body, coats, armOf, THREE);
     if (sunk.points) report.sunk = [{ mesh: body.name, ...sunk }];

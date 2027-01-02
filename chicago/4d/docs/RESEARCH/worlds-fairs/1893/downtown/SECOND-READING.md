@@ -2,9 +2,9 @@
 
 The first survey left 93 of 189 sections identified mainly by their position on the 1891–92 Greeley–Carlson atlas. The [survey table](survey.csv) now includes a Sanborn sheet and an individual observation for each of the 93. Five sections belong to one millinery house. A row can also represent a return around a corner or part of a shop.
 
-The [northern directory notes](NORTH-DIRECTORIES.md) cover 44 sections. The [southern notes](SOUTH-DIRECTORIES.md) cover 49. Of the 93, 89 have additional written evidence, including 64 with readings from the 1886–87 Marquis directory. Some of these listings identify a previous use, an upstairs office or the building next door. At 6–8 Dearborn, for example, Marquis places Falker & Stern at 8. The 1892 telephone directory puts the firm at 144 Lake. The earlier listing helps explain the shop frontage but gives poor grounds for a July 1893 sign.
+The [northern directory notes](NORTH-DIRECTORIES.md) cover 44 sections. The [southern notes](SOUTH-DIRECTORIES.md) cover 49. All 93 now have additional written evidence, including 64 with readings from the 1886–87 Marquis directory. Some of these listings identify a previous use, an upstairs office or the building next door. At 6–8 Dearborn, for example, Marquis places Falker & Stern at 8. The 1892 telephone directory puts the firm at 144 Lake. The earlier listing helps explain the shop frontage but gives poor grounds for a July 1893 sign.
 
-Four addresses still depend on maps for identification. At **53 Van Buren** the 1886 numbering precedes the consolidation of the block. **63 Michigan** stands north of McCormick's corner. **45 South Water** falls at the eastern end of the Wabash group. At **5 Madison** even the street number is an estimate. All four retain address labels.
+The [last four address readings](FOUR-ADDRESSES.md) locate furnished rooms at 53 Van Buren and bicycle repairs at 5 Madison. At 45 South Water and 63 Michigan, the written evidence identifies the adjoining warehouses. Individual occupants at those two numbers remain unknown.
 
 ## Comparing the maps
 

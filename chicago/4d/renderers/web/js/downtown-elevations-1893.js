@@ -10,6 +10,15 @@ const fiskCenter={...fiskEnd,pediment:true};
 const bostonFront={plainLight:true,1:[2,3],arches:[6],belts:[2,4,5]};
 const boyce={plainLight:true,arches:[4],hoods:[3,5],belts:[2]};
 const elevations={
+  // Repeated groups across the surveyed parts of each building. See
+  // downtown/FOUR-ADDRESSES.md for the outer limits and inferred bays.
+  mccormick_lake:{0:[2,2,2],1:[3,3,3,3],belts:[2]},
+  front_2_0_e_6_1:{1:[3],belts:[2]},
+  beach:{2:[2,2],3:[3,3,3,3,3,3],belts:[]},
+  front_2_0_n_1_1:{2:[2],belts:[]},
+  front_2_3_s_2_1:{0:[3,3,3,3,3],belts:[2,5]},
+  front_2_3_s_3_1:{0:[2,2],belts:[2,5]},
+  front_2_3_e_7_0:{0:[2],1:[2,3],belts:[2,5]},
   // Dore Block at the time of the Dairy Kitchen, with the Boston
   // sign next door. The later demolition notice stays off the street.
   front_0_3_e_5_0:bostonFront,

@@ -1,4 +1,14 @@
 export const CHANGELOG = [ // newest first
+  { v: 4479, ts: '2027-01-02T00:38:29.862Z', date: 'Jan 1, 2027, 6:38 PM CT', title: 'Ridden horses stand on the road in every year', kind: 'fix',
+    items: [
+      'A saddle horse\'s hooves now meet the ground at a walk, a trot and a stand.',
+      'The 1904 groom and coachman keep to the carriageway instead of cutting across the parkway.',
+    ] },
+  { v: 4478, ts: '2027-01-02T00:28:54.097Z', date: 'Jan 1, 2027, 6:28 PM CT', title: 'Bicycle repairs on Madison and homes near Prairie Avenue', kind: 'improvement',
+    items: [
+      'Find the repair shop by its spoked wheel. Select the furnished rooms on Van Buren or follow two warehouse fronts around their corners.',
+      'Fourteen more buildings from the 1904 models fill out the 1893 Prairie district, from Indiana Avenue houses to a livery and rear service buildings.',
+    ] },
   { v: 4477, ts: '2027-01-01T23:17:47.126Z', date: 'Jan 1, 2027, 5:17 PM CT', title: '1871 streetlights, shop signs and baseball', kind: 'fix',
     items: [
       'Extinguished lamps stop lighting passersby.',
@@ -21,7 +31,7 @@ export const CHANGELOG = [ // newest first
     ] },
   { v: 4474, ts: '2027-01-01T22:12:49.646Z', date: 'Jan 1, 2027, 4:12 PM CT', title: '1812 soldiers\' crossbelts lie flat and end naturally', kind: 'fix',
     items: [
-      'The white crossbelts lie close on the coat, clean over the shoulder instead of ragged.',
+      'The white crossbelts lie closer on the coat, with no white rim standing off it.',
       'Each belt end tapers to a tongue at the waist and back, not a square cut.',
     ] },
   { v: 4473, ts: '2027-01-01T21:38:24.519Z', date: 'Jan 1, 2027, 3:38 PM CT', title: 'Along the 1871 railroad and wharves', kind: 'fix',
