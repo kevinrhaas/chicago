@@ -3,6 +3,7 @@
 import json
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "generators"))
@@ -30,6 +31,8 @@ assert W.resolve([BOX], depth=20.0, width=10.0)
 for bad in ({"colour": "red"}, {"mat": "gold"}, {"boxes": None}, {"boxes": [[1, 0, 0, 1, 0, 1]]},
             {"prism": {"outline": [[0, 0], [1, 0], [1, 1]], "d": [0, 1]}}, {"boxes": [[0, 1, 0, 60, 0, 1]]},
             {"repeat": {"n": 60, "s_m": 1.0}}, {"repeat": {"n": 0, "s_m": 1.0}},
+            {"boxes": None, "mesh": {"pts": [[0, 0, 0], [1, 0, 0], [0, 1, 0]], "faces": [[0, 1, 3]]}},
+            {"boxes": None, "mat": None, "clear": [[1, 0, 0, 1, 0, 1]]},
             {"boxes": None, "fence": {"s": [0, 2], "y": [0, 0.3], "panel_m": 0.6, "band_m": 0.2}}):
     assert refused(**bad), bad
 
@@ -40,6 +43,16 @@ assert R[0] == -1.0 and N[2] == -1.0
 
 boxes, bars = W.fence_parts({"s": [0, 1.24], "y": [0.5, 1.12], "panel_m": 0.62, "band_m": 0.17})
 assert len(boxes) == 3 + 3 and len(bars) == 2 * (2 + 4), "two panels: three posts, four arches, eight rings"
+
+# a `clear` leaves out the kits' faces inside its box, with their points, and never the record's own
+prim = lambda *tris: SimpleNamespace(pos=[p for t in tris for p in t], idx=list(range(3 * len(tris))),
+                                     **{k: [0] * 3 * len(tris) for k in ("nrm", "uv", "conf", "tone")})
+tri = lambda u, y=1.0: [(u, y, -5.0), (u + 0.1, y, -5.0), (u, y + 0.1, -5.0)]
+slab = SimpleNamespace(prims={"brick": prim(tri(1.0), tri(1.0), tri(9.0))})
+W._clear(slab, [[0, 2, 4, 6, 0, 3]], {"brick": (3, 6)})
+left = slab.prims["brick"]
+assert left.pos == tri(1.0) + tri(9.0) and left.idx == list(range(6)) and len(left.tone) == 6
+assert W._newell([(0, 0, 0), (1, 0, 0), (1, 1, 0)]) == (0.0, 0.0, 1.0)
 
 # the record's pieces are built, and only its mesh hashes the module that builds them
 p = params("sherman_house_2100_prairie")
