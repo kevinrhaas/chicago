@@ -76,6 +76,9 @@ the code that draws a layer is the code that exports it, and nothing is placed h
   the levels further out by it (`instance_lod_distance_scale`). Without that a tuft's nearest level ended at 2 m instead of
   6.7, and a card then meant for 31 m and more stood from 8 to 12: dark posts on open sand. A single plant is still up to a fifth off.
   A plant nearer than `clear_m` to a walking visitor is not drawn, as on the web (`crowdsTheWalker`).
+  A card's three blades are worked out in the surface with `flora.js`'s own sum (`import_plants.py`, `CARD`), its shade with them: the web keeps
+  each blade at least about a third of a pixel to either side of its middle, so that a field of cards stays closed afar. Cut from a picture of the
+  three blades, the same cards were thin spikes on bare ground, and half as bright as they should be, for that picture was black where it is cut away.
 - **The ground's pictures** are drawn once each, from a page opened with `warm=0`: otherwise
   the web leaves a mesh out of a draw while its program is built for a new kind of target
   (`program-warm.js`). Each draped layer is then drawn again without that layer. An empty
