@@ -56,8 +56,8 @@ export async function loadPrairie() {
     const terrain = {surfaceHeight:field.sample, walkHeight:field.sample,
       isWater:(e,n) => !field.contains(e,n) || field.sample(e,n)<=field.meta.water_surface_m};
     const buildings = await createBuildings({registry, terrain, confidence:createConfidenceView()});
-    assert.equal(buildings.roll.indexed, 151);
-    assert.equal(buildings.roll.standing, 151, buildings.roll.missing.join(', '));
+    assert.equal(buildings.roll.indexed, 165);
+    assert.equal(buildings.roll.standing, 165, buildings.roll.missing.join(', '));
     assert.deepEqual(buildings.problems.filter(x => x.includes('GLB is phase')), []);
     const footprints = footprintsFrom(registry);
     const doors = await read('humans/doors_1904');
@@ -144,8 +144,8 @@ async function test() {
   const {scene, registry, buildings} = loaded;
   const index = await read('sidecars/'+sceneId+'/index');
   const {models} = await read('traces/fairgrounds/1893/prairie-models');
-  assert.equal(models.length, 147);
-  assert.equal(index.context_models.length, 147);
+  assert.equal(models.length, 161);
+  assert.equal(index.context_models.length, 161);
   assert.equal(index.structures.length, 4);
   assert.deepEqual(new Set(scene.structure_ids), new Set(index.structures.map(s => s.id)));
   assert.equal(scene.target_date, '1893-07-01');
@@ -271,7 +271,7 @@ async function test() {
   const fallback = await makeDistrict({...loaded,registry:copy},'light',new Set(['house_1608_prairie']));
   checkShells(fallback,houses,[...retained,'marshall_field_house_1905_prairie','house_1609_prairie','prairie_1893_address_1608'],loaded.terrain);
   fallback.dispose();
-  console.log('151 structures picked, 53 duplicate shells suppressed, 11 retained, 3 failure fallbacks restored');
+  console.log('165 structures picked, 53 duplicate shells suppressed, 11 retained, 3 failure fallbacks restored');
 }
 
 if (import.meta.url===pathToFileURL(process.argv[1]).href) await test();

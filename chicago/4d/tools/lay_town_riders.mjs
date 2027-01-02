@@ -26,7 +26,7 @@
  * WHERE. In 1835 each rider goes round a ring of the worked streets clockwise, 3.5 m right of
  * the crown, on the kerb side of the wagons (which keep 1 m right, lay_driven_wagons_1835.mjs),
  * so a wagon and a rider on the same street pass side by side. In 1812 and 1904 a rider takes a
- * wagon's or carriage's own round, 2.5 m to the right of it. A rider gives way to the teams, the
+ * wagon's or carriage's own round, 2.5 m to the right of it (1.5 m in 1904, whose carriageways are narrower). A rider gives way to the teams, the
  * other riders and the visitor (riding.js); the rounds are checked on the scene's own ground by
  * `api.riding.auditRounds()` in the browser.
  *
@@ -88,14 +88,18 @@ const RIDERS = [
   { id: 'rider_settler_1812', scene: '1812', name: 'A settler riding the shore road', asset: 'settler_1812',
     follow: 'shore_road_wagon_haul_1812', offset_m: 2.5, hours: [6, 17], seasons: OPEN, pace: 1.4, at: .05,
     why: 'The families south of the fort came up the shore road on horseback.' },
+  // T-4739: in 1904 1.5 m right of the carriage, not 2.5: the streets are narrower than the
+  // carriage's round is from its kerb, and at 2.5 m the groom rode 30 m of the north leg up on
+  // the parkway and both riders cut the kerb corners (no hoof off the drawn carriageway at 1.5 m,
+  // tools/test_saddle_hoof_ground.mjs).
   { id: 'rider_groom_1904', scene: '1904', name: 'A groom exercising a carriage horse', asset: 'anonymous_working_driver_1904',
-    follow: 'prairie_driven_brougham_north_loop_1904', offset_m: 2.5, hours: [6.5, 12], seasons: ALL, pace: 1.4, at: .5,
+    follow: 'prairie_driven_brougham_north_loop_1904', offset_m: 1.5, hours: [6.5, 12], seasons: ALL, pace: 1.4, at: .5,
     why: 'Prairie Avenue went in carriages; its grooms rode the carriage horses out in the morning, the year round.' },
   // Kevin, 2026-11-17: "People in long coats or blankets should be able to ride horses" (their
   // cloth lies on the horse, rider-drape.js), and "Maybe there would be someone on a circuit on a
   // horse in 1904?".
   { id: 'rider_coachman_1904', scene: '1904', name: 'A coachman exercising a horse in the afternoon', asset: 'anonymous_working_driver_1904',
-    follow: 'prairie_driven_brougham_south_loop_1904', offset_m: 2.5, hours: [13.5, 17.5], seasons: OPEN, pace: 1.45, at: .3,
+    follow: 'prairie_driven_brougham_south_loop_1904', offset_m: 1.5, hours: [13.5, 17.5], seasons: OPEN, pace: 1.45, at: .3,
     why: 'A carriage horse that stood in the stable all day was ridden out in the afternoon to keep it fit.' },
   { id: 'rider_potawatomi_1835', scene: '1835', name: 'A Potawatomi man riding in to trade', asset: 'potawatomi_man_1812', tack: 'potawatomi',
     ring: ['franklin', 'lasalle', 'lake', 'washington'], hours: [9, 17], seasons: ['summer', 'fall'], pace: 1.4, at: .62,

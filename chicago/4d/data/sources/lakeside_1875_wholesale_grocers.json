@@ -1,0 +1,24 @@
+{
+  "id": "lakeside_1875_wholesale_grocers",
+  "type": "book",
+  "citation": "Lakeside annual directory of the city of Chicago, 1875–6.",
+  "author": "Donnelley, Loyd and Company",
+  "date": "1875",
+  "describes_date": "1875",
+  "repository": "Newberry Library",
+  "url": "https://collections.newberry.org/asset-management/2KXJ8ZSLUK1R9&page=605",
+  "locator": "Wholesale grocers, printed p. 1200, PDF leaf 605, first column.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "Published in Chicago in 1875. Only factual directory readings are used.",
+  "asset_use": "geometry",
+  "verified": true,
+  "access_notes": "Newberry scan SHA-256 c5abf39aaa48089888b4f4df05fcde77156163766d0e2d239ec357c9de6f3562. Read the classified entries on the scan.",
+  "what_it_supplies": [
+    "Wholesale grocers at 2, 6 and 10 Wabash and 4, 6 and 8 Lake in the years after the fire."
+  ],
+  "what_it_does_not_supply": [
+    "Occupancy on July 1, 1893",
+    "Exterior decoration, exact door positions or signs"
+  ]
+}

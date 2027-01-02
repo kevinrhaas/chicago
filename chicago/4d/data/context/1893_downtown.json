@@ -43,7 +43,10 @@
     "boyce_state_madison_1872",
     "page_block_wabash_1873",
     "select_chicago_1889_downtown",
+    "lakeside_1892_downtown",
     "robinson_chicago_1886_van_buren",
+    "tribune_1872_wabash_water",
+    "lakeside_1875_wholesale_grocers",
     "blue_book_1894_downtown_addresses",
     "jevne_almini_1866_plymouth_congregational_plate",
     "andreas_1885_v2",
@@ -23093,13 +23096,14 @@
     },
     {
       "id": "downtown_1893_front_1_7_w_8_1",
-      "label": "279 State · Van Buren corner",
-      "note": "Atlas section 9, block 7. Four-storey northeast corner at the end of the odd-numbered row. The 1886–87 directory listed a Winter restaurant at 279 South State with conflicting given names in the two entries (73679, 133839). Robinson’s 1886 map marks 279 at the south end of block 7 on State Street. Sanborn, 1906, sheet 59S: Rothschild then held the State side down to the corner of Van Buren. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "Philip Winter · 279 State",
+      "note": "Atlas section 9, block 7. Four-storey northeast corner at the end of the odd-numbered row. Lakeside 1892 confirms Philip Winter’s restaurant at 279 State (leaves 821, 1010). The 1886–87 directory listed a Winter restaurant at 279 South State with conflicting given names in the two entries (73679, 133839). Robinson’s 1886 map marks 279 at the south end of block 7 on State Street. Sanborn, 1906, sheet 59S: Rothschild then held the State side down to the corner of Van Buren. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
         "greeley_carlson_1891_92_volume_1",
+        "lakeside_1892_downtown",
         "marquis_business_directory_1886_87_downtown",
         "robinson_chicago_1886_van_buren",
         "sanborn_1906_chicago_v1s_downtown"
@@ -23413,35 +23417,36 @@
     },
     {
       "id": "downtown_1893_front_1_7_s_1_1",
-      "label": "53 Van Buren",
-      "note": "Atlas section 9, block 7. Four-storey strip immediately west of 51 on lot 2. The occupant remains unidentified. Robinson’s 1886 map marks 53 between the corner premises and 51 in block 7. Sanborn, 1906, sheet 59S: the later Rothschild department store extended from State to the alley at 51 Van Buren. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "Furnished rooms · 53 Van Buren",
+      "note": "Atlas section 9, block 7. Four-storey premises west of 51. Both partners in the cigar firm give West Van Buren, across the river. Lakeside 1892 lists Margaret Veall’s furnished rooms at 53 Van Buren (leaves 776 and 922) and W. R. McDowell living there (489). Robinson’s 1886 map marks 53 between the corner premises and 51 in block 7. Sanborn, 1906, sheet 59S: the later Rothschild department store extended from State to the alley at 51 Van Buren. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
         "greeley_carlson_1891_92_volume_1",
+        "lakeside_1892_downtown",
         "robinson_chicago_1886_van_buren",
         "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
-      "e": 874.379,
-      "n": -1064.145,
+      "e": 873.153,
+      "n": -1065.291,
       "pts": [
         [
           868.891,
           -1073.837
         ],
         [
-          879.964,
-          -1073.799
+          877.502,
+          -1073.808
         ],
         [
-          879.845,
-          -1054.376
+          877.401,
+          -1056.692
         ],
         [
-          868.789,
-          -1054.557
+          868.801,
+          -1056.82
         ]
       ],
       "faces": [
@@ -23450,28 +23455,29 @@
       "stories": 4,
       "height_m": 15.92,
       "style": "brick",
-      "profile": "shop"
+      "profile": "hotel"
     },
     {
       "id": "downtown_1893_front_1_7_s_2_1",
-      "label": "49–51 Van Buren",
-      "note": "Atlas section 9, block 7. East end of the frontage west of the alley. Only 49 has a directory identification. The 1886–87 directory listed R. C. Foster’s gilt picture frames at 49 East Van Buren between State and Wabash (128698–714). Robinson’s 1886 map shows 51 and 49 in succession toward the alley in block 7. Sanborn, 1906, sheet 59S: the later Rothschild department store extended from State to the alley at 51 Van Buren. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "Decorators’ Supply Co. · 49–51 Van Buren",
+      "note": "Atlas section 9, block 7. The four-storey building immediately west of the alley. Lakeside 1892 gives 49 and 51 Van Buren together, separately from the company’s West Van Buren premises (leaves 207 and 873). The 1886–87 directory listed R. C. Foster’s gilt picture frames at 49 East Van Buren between State and Wabash (128698–714). Robinson’s 1886 map shows 51 and 49 in succession toward the alley in block 7. Sanborn, 1906, sheet 59S: the later Rothschild department store extended from State to the alley at 51 Van Buren. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
         "greeley_carlson_1891_92_volume_1",
+        "lakeside_1892_downtown",
         "marquis_business_directory_1886_87_downtown",
         "robinson_chicago_1886_van_buren",
         "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
-      "e": 886.789,
-      "n": -1064.021,
+      "e": 885.563,
+      "n": -1064.034,
       "pts": [
         [
-          880.184,
-          -1073.798
+          877.722,
+          -1073.807
         ],
         [
           893.503,
@@ -23482,8 +23488,8 @@
           -1054.154
         ],
         [
-          880.065,
-          -1054.372
+          877.607,
+          -1054.413
         ]
       ],
       "faces": [
@@ -23496,14 +23502,15 @@
     },
     {
       "id": "downtown_1893_front_1_7_s_4_1",
-      "label": "J. J. G. Burghoffer",
-      "note": "Atlas section 9, block 7. Antique store · 47 Van Buren between Wabash and State. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "Antiques and plumbing · 47–45 Van Buren",
+      "note": "Atlas section 9, block 7. Two low shops east of the alley. Antique store · 47 Van Buren between Wabash and State. Lakeside 1892 lists J. J. G. Burghoffer at 47 and plumbers Watson & Davidson at 45 (leaves 847, 793). Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
         "greeley_carlson_1891_92_volume_1",
-        "blue_book_1893_downtown_addresses"
+        "blue_book_1893_downtown_addresses",
+        "lakeside_1892_downtown"
       ],
       "guide_pages": "",
       "e": 908.309,
@@ -23529,21 +23536,22 @@
       "faces": [
         0
       ],
-      "stories": 2,
-      "height_m": 8.46,
+      "stories": 1,
+      "height_m": 4.73,
       "style": "brick",
       "profile": "shop"
     },
     {
       "id": "downtown_1893_front_1_7_s_5_1",
-      "label": "Pearson Manufacturing Co.",
-      "note": "Atlas section 9, block 7. Pearson Mfg. Co. at 39 Van Buren. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "Van Buren · 41–39",
+      "note": "Atlas section 9, block 7. Pearson Mfg. Co. at 39 Van Buren. Lakeside 1892 lists Sandmeyer & Klassen, cigars, at 41 Van Buren (425, 878) but gives 447 Wabash for Pearson (598). The location of the mantel business is uncertain. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
         "greeley_carlson_1891_92_volume_1",
-        "chicago_telephone_1892_downtown"
+        "chicago_telephone_1892_downtown",
+        "lakeside_1892_downtown"
       ],
       "guide_pages": "",
       "e": 927.411,
@@ -23737,32 +23745,35 @@
     {
       "id": "downtown_1893_mccormick_lake",
       "label": "McCormick Building",
-      "note": "A wholesale grocer occupied the brick building. The footprint and detailing are approximate.",
+      "note": "The guide gives 60 by 100 feet. Industrial Chicago pp. 125 and 152 gives 64 to 64½ by 120 feet, including the north section at 63 Michigan. John A. Tolman Co. appears at 4–8 Lake in the 1892 telephone directory (50378). The brick building has a stone front on Lake. The footprint and detailing are approximate.",
       "confidence": "reconstructed",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown",
+        "industrial_chicago_1891_rebuilding",
+        "lakeside_1892_downtown"
       ],
-      "guide_pages": "126",
-      "e": 1095.64,
-      "n": -94.303,
+      "guide_pages": "125–126",
+      "e": 1094.946,
+      "n": -92.777,
       "pts": [
         [
-          1087.207,
-          -109.31
+          1085.968,
+          -109.335
         ],
         [
           1105.556,
           -108.928
         ],
         [
-          1104.013,
-          -79.349
+          1103.852,
+          -76.278
         ],
         [
-          1085.819,
-          -79.536
+          1084.448,
+          -76.456
         ]
       ],
       "faces": [
@@ -23771,7 +23782,10 @@
       ],
       "stories": 5,
       "height_m": 22.86,
-      "style": "brick"
+      "style": "brick",
+      "partitions": [
+        2
+      ]
     },
     {
       "id": "downtown_1893_loyal",
@@ -23814,30 +23828,34 @@
     },
     {
       "id": "downtown_1893_beach",
-      "label": "4–6 Wabash",
-      "note": "Atlas section 5, block 7. Beach, Wells & Co. at 4 Wabash and Kinsella Glass Co. at 6. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "2–12 Wabash · warehouse",
+      "note": "Atlas section 5, block 7. Knight at 2–4, Beach, Wells & Co. at 4, Kinsella Glass Co. at 6 and Delaney & Murphy at 10–12 Wabash (58226, 58200, 64616, 80263). The Tribune reported a change of frontage to Wabash on March 10, 1872. The 1875 directory places two grocers in the same range (p. 1200). Industrial Chicago p. 127 describes a four-storey brick building on lots 1–3, returning to 45 South Water. See Lakeside 1892, leaves 86 and 885. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
         "greeley_carlson_1891_92_volume_1",
-        "chicago_telephone_1892_downtown"
+        "chicago_telephone_1892_downtown",
+        "tribune_1872_wabash_water",
+        "lakeside_1875_wholesale_grocers",
+        "industrial_chicago_1891_rebuilding",
+        "lakeside_1892_downtown"
       ],
       "guide_pages": "",
-      "e": 990.724,
-      "n": -24.547,
+      "e": 987.171,
+      "n": -24.514,
       "pts": [
         [
           980.366,
           -51.067
         ],
         [
-          1002.118,
-          -51.065
+          994.943,
+          -51.066
         ],
         [
-          1000.945,
-          1.906
+          993.877,
+          2.039
         ],
         [
           979.516,
@@ -23850,7 +23868,10 @@
       ],
       "stories": 4,
       "height_m": 15.92,
-      "style": "brick"
+      "style": "brick",
+      "partitions": [
+        1
+      ]
     },
     {
       "id": "downtown_1893_quan",
@@ -24055,77 +24076,85 @@
     },
     {
       "id": "downtown_1893_front_2_0_e_6_1",
-      "label": "63 Michigan · north of McCormick",
-      "note": "Atlas section 5, block 7. Short frontage at the 63 mark, north of the separate corner building. No tenant identified. The 1886 Robinson atlas shows narrow masonry divisions north of the corner, west side of Michigan Avenue, block 7. Sanborn, 1906, sheet 11S: a single large footprint then reaches the corner of Lake and Michigan. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "McCormick Building · 63 Michigan",
+      "note": "Atlas section 5, block 7. The 63 mark is on the north end of the five-storey corner building on lots 18–22. A separate tenant at 63 is unconfirmed. Lakeside 1892 places wholesale grocers John A. Tolman Co. at 4 Lake (leaf 761). Industrial Chicago pp. 125 and 152 gives a 120-foot Michigan frontage for the building at 4–8 Lake, close to 118 feet on the atlas. The 1886 Robinson atlas shows narrow masonry divisions north of the corner, west side of Michigan Avenue, block 7. Sanborn, 1906, sheet 11S: 63 appears on the east wall of the wholesale building extending north from Lake. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
         "greeley_carlson_1891_92_volume_1",
+        "lakeside_1892_downtown",
+        "industrial_chicago_1891_rebuilding",
         "robinson_chicago_1886_commercial_blocks",
         "sanborn_1906_chicago_v1s_downtown"
       ],
-      "guide_pages": "",
-      "e": 1092.668,
-      "n": -71.996,
+      "guide_pages": "125–126",
+      "e": 1093.926,
+      "n": -72.04,
       "pts": [
         [
-          1081.935,
-          -76.371
+          1084.448,
+          -76.456
         ],
         [
-          1103.847,
-          -76.171
+          1103.852,
+          -76.278
         ],
         [
           1103.402,
           -67.65
         ],
         [
-          1081.545,
-          -67.783
+          1084.046,
+          -67.768
         ]
       ],
       "faces": [
         1
       ],
       "stories": 5,
-      "height_m": 19.65,
+      "height_m": 22.86,
       "style": "brick",
+      "partitions": [
+        0
+      ],
       "profile": "loft"
     },
     {
       "id": "downtown_1893_front_2_0_n_1_1",
-      "label": "45 South Water",
-      "note": "Atlas section 5, block 7. Lot 3 at the 45 mark, east end of the Wabash corner group. Occupant unconfirmed. Pictorial Chicago, n18, looking west from Dearborn along South Water, provides an analogy for gathered and extended market awnings. The 1886 Robinson atlas groups the three west lots along South Water in block 7. Sanborn, 1906, sheet 11S: 45 South Water falls in the corner range ending at the wall beside 43. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "Wabash warehouse · 45 South Water",
+      "note": "Atlas section 5, block 7. The 45 mark falls on the east end of the four-storey brick warehouse on lots 1–3. No separate business at 45 is confirmed. Lakeside 1892 places W. S. Knight & Co. at 2 Wabash and Edmund G. Beach of Beach, Wells & Co. at 4 (leaves 885 and 86). Industrial Chicago p. 127 describes a four-storey brick building at 2–12 Wabash. The 1886 Robinson atlas groups the three west lots along South Water in block 7. Sanborn, 1906, sheet 11S: 45 and 49 South Water turn the corner to 2 and 4 Wabash, with a common wall at 43. The Tribune reported a change of frontage to Wabash on March 10, 1872. The 1875 directory places two grocers in the same range (p. 1200). Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
         "greeley_carlson_1891_92_volume_1",
-        "rand_mcnally_pictorial_1893_commercial_streets",
+        "lakeside_1892_downtown",
+        "industrial_chicago_1891_rebuilding",
         "robinson_chicago_1886_commercial_blocks",
-        "sanborn_1906_chicago_v1s_downtown"
+        "sanborn_1906_chicago_v1s_downtown",
+        "tribune_1872_wabash_water",
+        "lakeside_1875_wholesale_grocers"
       ],
       "guide_pages": "",
-      "e": 1004.272,
-      "n": -8.171,
+      "e": 998.0,
+      "n": -24.614,
       "pts": [
         [
-          1001.498,
-          -18.136
+          994.943,
+          -51.066
         ],
         [
-          1007.51,
-          -18.205
+          1002.176,
+          -51.065
         ],
         [
-          1007.031,
-          1.792
+          1001.003,
+          1.905
         ],
         [
-          1001.054,
-          1.904
+          993.877,
+          2.039
         ]
       ],
       "faces": [
@@ -24133,8 +24162,11 @@
       ],
       "stories": 4,
       "height_m": 15.92,
-      "style": "mansard",
-      "profile": "produce"
+      "style": "brick",
+      "partitions": [
+        3
+      ],
+      "profile": "works"
     },
     {
       "id": "downtown_1893_mauran",
@@ -24148,24 +24180,24 @@
         "chicago_telephone_1892_downtown"
       ],
       "guide_pages": "",
-      "e": 1012.817,
-      "n": -8.301,
+      "e": 1007.375,
+      "n": -8.218,
       "pts": [
         [
-          1007.727,
-          -18.208
+          1001.664,
+          -18.138
         ],
         [
-          1018.423,
-          -18.332
+          1013.573,
+          -18.275
         ],
         [
-          1017.883,
-          1.588
+          1013.06,
+          1.679
         ],
         [
-          1007.248,
-          1.788
+          1001.219,
+          1.901
         ]
       ],
       "faces": [
@@ -24188,24 +24220,24 @@
         "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
-      "e": 1023.096,
-      "n": -8.457,
+      "e": 1020.07,
+      "n": -8.411,
       "pts": [
         [
-          1018.641,
-          -18.334
+          1013.79,
+          -18.278
         ],
         [
-          1028.124,
-          -18.444
+          1026.911,
+          -18.43
         ],
         [
-          1027.528,
-          1.407
+          1026.322,
+          1.43
         ],
         [
-          1018.099,
-          1.584
+          1013.276,
+          1.675
         ]
       ],
       "faces": [
@@ -24228,12 +24260,12 @@
         "chicago_telephone_1892_downtown"
       ],
       "guide_pages": "",
-      "e": 1034.58,
-      "n": -8.631,
+      "e": 1033.974,
+      "n": -8.621,
       "pts": [
         [
-          1028.341,
-          -18.446
+          1027.129,
+          -18.432
         ],
         [
           1041.462,
@@ -24244,8 +24276,8 @@
           1.158
         ],
         [
-          1027.745,
-          1.403
+          1026.539,
+          1.426
         ]
       ],
       "faces": [
@@ -26047,13 +26079,14 @@
     {
       "id": "downtown_1893_front_2_3_e_4_0",
       "label": "113 Michigan",
-      "note": "Atlas section 5, block 15. Shared address range, tenancy by floor unknown. Ward at 111–115 and American Copper, Brass & Iron Works at 113–119 Michigan (62311–15, 79157–59). Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 5, block 15. 113 Michigan Avenue falls within the Ward address range. Montgomery Ward & Co. office at 111–115 Michigan Avenue and departments at 111–116 (62311–15). Lakeside 1892 puts American Copper, Brass & Iron Works on Michigan Street, a different street north of the river (leaves 57, 408 and 521). Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
         "greeley_carlson_1891_92_volume_1",
-        "chicago_telephone_1892_downtown"
+        "chicago_telephone_1892_downtown",
+        "lakeside_1892_downtown"
       ],
       "guide_pages": "",
       "e": 1098.456,
@@ -26087,13 +26120,14 @@
     {
       "id": "downtown_1893_front_2_3_e_5_0",
       "label": "115 Michigan",
-      "note": "Atlas section 5, block 15. South end of the overlapping ranges. Ward at 111–115 and American Copper, Brass & Iron Works at 113–119 Michigan (62311–15, 79157–59). Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 5, block 15. 115 Michigan Avenue falls within the Ward address range. Montgomery Ward & Co. office at 111–115 Michigan Avenue and departments at 111–116 (62311–15). Lakeside 1892 puts American Copper, Brass & Iron Works on Michigan Street, a different street north of the river (leaves 57, 408 and 521). Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
         "greeley_carlson_1891_92_volume_1",
-        "chicago_telephone_1892_downtown"
+        "chicago_telephone_1892_downtown",
+        "lakeside_1892_downtown"
       ],
       "guide_pages": "",
       "e": 1098.659,
@@ -26126,26 +26160,27 @@
     },
     {
       "id": "downtown_1893_front_2_3_e_6_0",
-      "label": "American Copper, Brass & Iron Works",
-      "note": "Atlas section 5, block 15. Southern part of the listed range. American Copper, Brass & Iron Works at 113–119 Michigan (79157–59). Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "Consolidated Fireworks Co. · 117 Michigan",
+      "note": "Atlas section 5, block 15. The two-storey building on lot 6 north of the Madison corner. Lakeside 1892 lists Consolidated Fireworks Co., successors to Charles Morris Co., at 117 Michigan Avenue (leaf 917). Charles Morris at 117 Michigan Avenue in 1886–87 (49216, 97174). Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
         "greeley_carlson_1891_92_volume_1",
-        "chicago_telephone_1892_downtown"
+        "lakeside_1892_downtown",
+        "marquis_business_directory_1886_87_downtown"
       ],
       "guide_pages": "",
-      "e": 1098.861,
-      "n": -489.499,
+      "e": 1098.891,
+      "n": -491.923,
       "pts": [
         [
-          1088.053,
-          -496.476
+          1088.113,
+          -501.312
         ],
         [
-          1109.831,
-          -496.84
+          1109.891,
+          -501.697
         ],
         [
           1109.654,
@@ -26159,51 +26194,55 @@
       "faces": [
         1
       ],
-      "stories": 5,
-      "height_m": 19.65,
-      "style": "stone",
+      "stories": 2,
+      "height_m": 8.46,
+      "style": "brick",
       "profile": "works"
     },
     {
       "id": "downtown_1893_front_2_3_e_7_0",
       "label": "119–120 Michigan · Madison corner",
-      "note": "Atlas section 5, block 15. South end of lot 7, near the 119 and 120 marks. Marquis lists McCully & Miles, stained glass, at 119 Michigan Avenue in 1886–87 (44834–35, 99907). Sanborn, 1906, sheet 26S: the later Montgomery Ward office range covered the Madison corner east of Garland Court. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 5, block 15. East end of the six-storey premises on lot 7 at 119 and 120 Michigan Avenue. Lakeside 1892 lists H. W. Galt & Co. at 119 Michigan Avenue in the saloon trade (leaf 1015). Marquis lists McCully & Miles, stained glass, at 119 Michigan Avenue in 1886–87 (44834–35, 99907). Sanborn, 1906, sheet 26S: the later Montgomery Ward office range covered the Madison corner east of Garland Court. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
         "greeley_carlson_1891_92_volume_1",
+        "lakeside_1892_downtown",
         "marquis_business_directory_1886_87_downtown",
         "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
-      "e": 1099.072,
-      "n": -506.462,
+      "e": 1106.322,
+      "n": -509.024,
       "pts": [
         [
-          1088.293,
-          -515.82
+          1102.748,
+          -516.118
         ],
         [
           1110.072,
           -516.268
         ],
         [
-          1109.834,
-          -497.063
+          1109.894,
+          -501.92
         ],
         [
-          1088.056,
-          -496.698
+          1102.571,
+          -501.79
         ]
       ],
       "faces": [
         0,
         1
       ],
-      "stories": 5,
-      "height_m": 19.65,
+      "stories": 6,
+      "height_m": 23.38,
       "style": "brick",
+      "partitions": [
+        3
+      ],
       "profile": "loft"
     },
     {
@@ -26341,8 +26380,8 @@
         "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
-      "e": 1023.145,
-      "n": -504.643,
+      "e": 1023.179,
+      "n": -507.432,
       "pts": [
         [
           1008.29,
@@ -26353,12 +26392,12 @@
           -514.79
         ],
         [
-          1037.969,
-          -495.051
+          1038.039,
+          -500.647
         ],
         [
-          1008.044,
-          -494.555
+          1008.113,
+          -500.117
         ]
       ],
       "faces": [
@@ -26372,34 +26411,35 @@
     {
       "id": "downtown_1893_front_2_3_s_2_1",
       "label": "7 Madison · Dearborn Place",
-      "note": "Atlas section 5, block 15. Western part of lot 7, east of Dearborn Place. The number is inferred. Marquis lists Joseph Fish & Co., cloaks, at 7 E. Madison in 1886–87 (25566, 87342). Sanborn, 1906, sheet 26S: the later Montgomery Ward office range covered the Madison corner east of Garland Court. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "note": "Atlas section 5, block 15. West end of six-storey lot 7 on Madison east of Dearborn Place. The exact division is inferred. Lakeside 1892 lists two bookkeepers and a clerk in room 30 at 7 Madison (leaves 177, 238, 567). Marquis lists Joseph Fish & Co., cloaks, at 7 E. Madison in 1886–87 (25566, 87342). Sanborn, 1906, sheet 26S: the later Montgomery Ward office range covered the Madison corner east of Garland Court. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
         "greeley_carlson_1891_92_volume_1",
+        "lakeside_1892_downtown",
         "marquis_business_directory_1886_87_downtown",
         "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
-      "e": 1062.997,
-      "n": -505.383,
+      "e": 1068.676,
+      "n": -508.304,
       "pts": [
         [
           1047.108,
           -514.973
         ],
         [
-          1079.099,
-          -515.631
+          1090.359,
+          -515.863
         ],
         [
-          1078.852,
-          -495.729
+          1090.182,
+          -501.571
         ],
         [
-          1046.861,
-          -495.199
+          1046.931,
+          -500.805
         ]
       ],
       "faces": [
@@ -26407,40 +26447,44 @@
       ],
       "stories": 6,
       "height_m": 23.38,
-      "style": "stone",
-      "profile": "shop"
+      "style": "brick",
+      "partitions": [
+        1
+      ],
+      "profile": "office"
     },
     {
       "id": "downtown_1893_front_2_3_s_3_1",
-      "label": "5 Madison",
-      "note": "Atlas section 5, block 15. Estimated number toward the east end of lot 7 near Michigan. No door or separate tenant confirmed. The 1886 Robinson atlas shows lot 7 running east from Dearborn to Michigan along Madison before the later six-storey atlas reading. Sanborn, 1906, sheet 26S: the later Montgomery Ward office range covered the Madison corner east of Garland Court. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "label": "John Hoyle · 5 Madison",
+      "note": "Atlas section 5, block 15. The atlas marks 5 on the Madison side of six-storey lot 7 near Michigan Avenue. The position of the bicycle shop within it is approximate. Lakeside 1892 lists John Hoyle, bicycle repairer, at 5 Madison in the alphabetical and bicycle sections (leaves 372 and 857). The 1886 Robinson atlas shows lot 7 running east from Dearborn to Michigan along Madison before the later six-storey atlas reading. Sanborn, 1906, sheet 26S: the later Montgomery Ward office range covered the Madison corner east of Garland Court. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
         "greeley_carlson_1891_92_volume_1",
+        "lakeside_1892_downtown",
         "robinson_chicago_1886_commercial_blocks",
         "sanborn_1906_chicago_v1s_downtown"
       ],
       "guide_pages": "",
-      "e": 1083.629,
-      "n": -505.766,
+      "e": 1096.468,
+      "n": -508.836,
       "pts": [
         [
-          1079.319,
-          -515.635
+          1090.359,
+          -515.863
         ],
         [
-          1088.183,
-          -515.818
+          1102.748,
+          -516.118
         ],
         [
-          1087.936,
-          -495.88
+          1102.571,
+          -501.79
         ],
         [
-          1079.072,
-          -495.733
+          1090.182,
+          -501.571
         ]
       ],
       "faces": [
@@ -26448,7 +26492,11 @@
       ],
       "stories": 6,
       "height_m": 23.38,
-      "style": "mansard",
+      "style": "brick",
+      "partitions": [
+        1,
+        3
+      ],
       "profile": "shop"
     },
     {
