@@ -516,22 +516,34 @@ under it. The skin surface adds what is missing from the level's own sky light, 
 
 | | |
 |---|---|
-| place, at eight held clocks and while flying 830 m | at most 3.3 cm from `people.json`, 0.04 degrees |
-| doubled or missing | nobody, in 2,483 pictures of the flight |
+| place, at eight held clocks and while flying 830 m | at most 3.2 cm from `people.json`, 0.04 degrees |
+| doubled or missing | nobody, in 2,461 pictures of the flight |
+| nearest two who stand | over 0.6 m; 33 pairs were nearer before, counting who stood in a walker's way; 30 people were moved for it by at most 0.8 m |
+| what plays | the movement, and the moment in it within 3 ms, read back from the engine and not worked out again |
+| drawn smeared at rest | 208 of 158,019 pictures of a walker at rest: one each when somebody 70 m off or farther stops, told one picture late, under a third of a pixel |
+| a resting walker close up | 0.88 as sharp as with the clock held; 0.72 before they were sent once more |
 | a shoe that is down | at most 1.9 cm in a whole stride, 1.35 cm more than in the file |
 | own colours, read off pictures without light | 35 of 36 people match their own best; the last stands behind a fence |
-| cost along `lake_street` | 0.8 ms of graphics time in 13.2 at 3840x2160, 0.07 ms of the game thread; two runs each way. At 1600x900 the app keeps to 120 pictures a second, the chip idles and the cost does not show |
+| cost along `lake_street` | 0.7 to 1.1 ms of graphics time in 13 to 16 at 3840x2160, 0.07 ms of the game thread; four runs each way, in neighbouring pairs 0.74, 0.74 and 1.08 ms. The fourth pair gave 3.3 and does not count: between its two runs the whole Mac grew 3 ms slower, and stayed so without people too. At 1600x900 the app keeps to 120 pictures a second, the chip idles and the cost does not show |
 
-A few stand where the app's solid ground is not what is drawn under them: 17 of 400 are 5 to 12 cm off it, mostly on a board walk, and three stand
-where something solid rises 27 to 59 cm above their feet. The web has them there too.
+A few stand where the app's solid ground is not what is drawn under them: 19 of 400. 17 of them are where the web has them: most 5 to 12 cm off, on a board walk, and three
+where something solid rises 27 to 59 cm above their feet. Two came there when they were moved for room: `taylor_augustine` has a shoe over the edge of a plank walk, 11 cm up,
+and `rinhart_james_h` is 6 cm over a dip. `hold` wants 97% within 5 cm and finds 96.97%, so **this one check fails**; the exporter should ask for a floor under both shoes.
 
-**Measure the cost where the chip is busy**: `life_app.py cost --res 3840x2160 --also ',r.ScreenPercentage 100'`. Each run with people had one picture of 28 to 48 ms,
-the runs without none over 16; which one it is was not looked for.
+**Measure the cost where the chip is busy**: `life_app.py cost --res 3840x2160 --also ',r.ScreenPercentage 100'`. Compare runs next to each other, not
+days apart. **Single slow pictures come with and without people**: the slowest of a run was 21 to 38 ms with them and 16 to 34 without here, and up to 118 ms with them in another reader's
+runs. What makes them is not known.
 
 **Not the web's yet**: everybody in a dress has its one face, build and cut of hair; `looks.build` and `looks.hair_cut` are in the export
 and are not drawn. Cloth is plain: no weave, pattern, fold or braces as on the web's nearest figures. Work is shown as standing. What a haul
-has in hand, and whoever is on or with a wagon, are not there. Nobody looks at the visitor or steps aside. A walker whom the web has made a whole figure
-runs on a clock of their own there, so in a pair of pictures such a one stands elsewhere on the same way.
+has in hand, and whoever is on or with a wagon, are not there. Nobody looks at the visitor or steps aside. The vest leaves a little of the shoulder bare under the arm, which a visitor sees from two metres.
+
+**Do not look for the same people in the same places** in a pair of pictures. Walkers whom the web has made whole figures run on a clock of their own there. Who stands is moved
+there too, near the visitor: along Lake Street, at 19 spots, 45 stood where the app has them, 23 elsewhere, most of them a step forward, and 21 were on the web only.
+
+**Two things come from the web's own formula and were left**: about 34 to 41 s after the start nearly all walkers are in step, and a walker turns half round on the spot at the end of a rest.
+
+**Not shown: shadows.** 1835 is overcast and no sun comes through, so no picture here has a person's shadow in it. Look at a sunny year before relying on `chicago.People.ShadowM`.
 
 ## A year as a Mac app
 

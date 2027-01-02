@@ -262,7 +262,18 @@ def hold(a):
     check('everybody is there once, at every moment', bool(moments) and all(sorted(r['id'] for r in v) == sorted(by) for v in moments.values()) and all(int(c['copies']) == len(by) for c in counts) and 'CHICAGO_LIFE_MISSING' not in text,
           f"{len(by)} people; copies drawn {sorted({c['copies'] for c in counts})}")
     garments = life_year.garments_of(a.life, m)
-    worst, turned, high, size, dyed, wrong_play, phase = (0, ''), (0, ''), (0, ''), 0, 0, [], 0
+    worst, turned, high, size, dyed, wrong_play, phase, late = (0, ''), (0, ''), (0, ''), 0, 0, [], 0, 0
+    # The test looks before the people are moved on, so what plays is one picture ahead of their clock: by the same for everybody, which those who never walk tell.
+    ahead = {}
+    for k, v in moments.items():
+        offs = []
+        for r in v:
+            p = by[r['id']]
+            if not p.get('path'):
+                long = m['dresses'][p['dress']]['movements'][p['plays']]['seconds']
+                offs.append((float(r['position']) - life_year.start_of(r['id']) * long - float(k[1]) + long / 2) % long - long / 2)
+        ahead[k] = sorted(offs)[len(offs) // 2] if offs else 0
+    check('what plays is at most one picture ahead of the clock', all(abs(x) < .001 if k[0] == 'held' else -.001 < x < .05 for k, x in ahead.items()), f'at most {max(map(abs, ahead.values()), default=0) * 1000:.1f} ms')
     for r in rows:
         p, t = by[r['id']], float(r['clock'])
         w = p.get('path')
@@ -281,18 +292,24 @@ def hold(a):
         size = max(size, abs(float(r['height']) - p['looks']['height']))
         want = life_year.numbers(p['looks'], garments[p['dress']])
         dyed = max(dyed, max(abs(float(x) - y) for x, y in zip(r['own'].split(','), want)))
+        back = 0
+        if w and r['how'] != 'held' and walks != (life_year.PLAYS[int(r['plays'])] == 'walk'):
+            # Somebody far off is put somewhere new only every 3 cm (ShiftCm): so much later they may stop.
+            back = .03 / w['speed_m_s']
+            before = where(w, t - back)[3]
+            walks, late = before, late + (before != walks)
         plays = 'walk' if walks else 'stand' if w else p['plays']
         if life_year.PLAYS[int(r['plays'])] != plays:
             wrong_play.append((r['id'], t, r['plays']))
         if not walks:       # who stands began at a moment of their own
             long = m['dresses'][p['dress']]['movements'][plays]['seconds']
-            off = (life_year.start_of(r['id']) * long + t - float(r['position'])) % long
+            off = (life_year.start_of(r['id']) * long + t + ahead[r['how'], r['clock']] - float(r['position'])) % long
             phase = max(phase, min(off, long - off))
         else:       # the legs go with the ground: a clip's second for every 1.25 m of somebody as tall as their dress
-            x = (t + w['start_s']) % w['round_s']
-            x -= 0 if x < w['length_m'] / w['speed_m_s'] else w['length_m'] / w['speed_m_s'] + w['rest_at_to_s']
+            x = (t - back + w['start_s']) % w['round_s']
+            x += back - (0 if x < w['length_m'] / w['speed_m_s'] else w['length_m'] / w['speed_m_s'] + w['rest_at_to_s'])
             clip = m['dresses'][p['dress']]['movements']['walk']
-            off = (x * w['speed_m_s'] / (clip['speed_m_s'] * p['looks']['height']) - float(r['position'])) % clip['seconds']
+            off = ((x + ahead[r['how'], r['clock']]) * w['speed_m_s'] / (clip['speed_m_s'] * p['looks']['height']) - float(r['position'])) % clip['seconds']
             # The engine keeps a pace to one part in 2048: over a long way that adds up, and is no slide anybody sees.
             phase = max(phase, min(off, clip['seconds'] - off) - (x * 1.5 / 2048 if r['how'] != 'held' else 0))
     still = [(r['id'], float(r['e']), float(r['n'])) for r in next(iter(moments.values()), []) if not by[r['id']].get('path')]
@@ -302,7 +319,7 @@ def hold(a):
     check('within 5 cm of the ground that was exported', high[0] < .05, f'at most {high[0] * 100:.2f} cm: {high[1]}')
     check('and turned within a degree', turned[0] < 1, f'at most {turned[0]:.3f} degrees: {turned[1]}')
     check('as tall as the list has them, in their own colours', size < 1e-3 and dyed < 1e-3, f'heights within {size:.5f}, colours within {dyed:.5f}')
-    check('each does what the list says, and legs keep step with the ground', not wrong_play and phase < .004, f'read back from what plays; {len(wrong_play)} wrong {wrong_play[:3]}; steps within {phase * 1000:.1f} ms')
+    check('each does what the list says, and legs keep step with the ground', not wrong_play and phase < .004, f'read back from what plays; {len(wrong_play)} wrong {wrong_play[:3]}; steps within {phase * 1000:.1f} ms; {late} far off about to stop')
     held = [r for r in rows if r['how'] == 'held' and r['ground'] != 'none']
     off = sorted((abs(float(r['ground']) - float(r['up'])), r['id']) for r in held)
     beside = collections.Counter(k for d, k in off if d > .05)
@@ -310,7 +327,14 @@ def hold(a):
     check('and the ground the app is solid with lies under their feet', share > .97, f"{len(off)} of {len([r for r in rows if r['how'] == 'held'])} places have something solid under them; {100 * share:.1f}% within 5 cm; not: {beside.most_common(6)}")
     flown = next((walker.fields(l) for l in text.splitlines() if 'CHICAGO_LIFE_FLOWN' in l), None)
     check('nobody is doubled or lost while the visitor flies down the street', flown and flown['wrong'] == '0' and float(flown['worst_cm']) < 5, json.dumps(flown))
-    check('and nobody at rest is drawn as if they still walked', flown and int(flown.get('rests', 0)) > 1000 and flown.get('smeared') == '0', f"{(flown or {}).get('smeared', 'not told')} of {(flown or {}).get('rests', 0)}")
+    # Whoever is farther than some 70 m may be told one picture late that they stopped (see above), less than a third of a pixel: so at most once for every time somebody stops.
+    span = [float(k[1]) for k in moments if k[0] == 'running']
+    stops = 0
+    for w in (p['path'] for p in m['people'] if p.get('path')):
+        go = w['length_m'] / w['speed_m_s']
+        for stop in (go, 2 * go + w['rest_at_to_s']):
+            stops += len([1 for k in range(int((max(span, default=0) + w['start_s']) / w['round_s']) + 1) if min(span, default=0) < k * w['round_s'] + stop - w['start_s'] <= max(span, default=0)])
+    check('and nobody at rest is drawn as if they still walked', flown and int(flown.get('rests', 0)) > 1000 and int(flown.get('smeared', 1e9)) <= stops, f"{(flown or {}).get('smeared', 'not told')} of {(flown or {}).get('rests', 0)} pictures of somebody at rest; they stopped {stops} times")
     gone = next((walker.fields(l) for l in text.splitlines() if 'CHICAGO_LIFE_OFF' in l), None)
     check('they go away when they are told to, and come back', gone and gone['copies'] == '0' and any(k[0] == 'again' for k in moments), json.dumps(gone))
     wanted = {n: set(range(1, len(g) + 1)) for n, g in garments.items()}
