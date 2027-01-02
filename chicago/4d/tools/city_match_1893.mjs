@@ -116,7 +116,7 @@ try {
     if (photo && fs.existsSync(photo)) {
       const side = path.join(out, `${name}${suffix}-side-by-side.jpg`), png = fs.readFileSync(render).toString('base64');
       await page.setViewportSize({ width: 2 * W + 24, height: H });
-      await page.goto(base + '/__photo');
+      await page.goto(base + '/__blank');
       await page.setContent(`<body style="margin:0;background:#fff;display:flex;gap:24px"><img src="${base}/__photo" style="width:${W}px;height:${H}px${cam.mirrored ? ';transform:scaleX(-1)' : ''}"><img src="data:image/jpeg;base64,${png}" style="width:${W}px;height:${H}px"></body>`);
       await page.waitForFunction(() => [...document.images].every((i) => i.complete && i.naturalWidth));
       await page.screenshot({ path: side, type: 'jpeg', quality: 82 });

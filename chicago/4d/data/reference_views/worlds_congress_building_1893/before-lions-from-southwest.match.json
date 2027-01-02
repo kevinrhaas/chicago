@@ -1,0 +1,11 @@
+{
+  "structure_id": "worlds_congress_building_1893",
+  "view": "before-lions-from-southwest",
+  "model": "renderers/web/js/city-1893/art-institute.js",
+  "model_sha256": "23225abab65d185202b5c461df582b31993b9a6580deef30131df8f939ddc51c",
+  "camera_sha256": "962101c163e86a3cf988e11b0b2539277097585d82597e6720a5ac689ad7da60",
+  "photo_sha256": "aeb45514e69a852968f81424355beb15edb80940ee8741ac62e75f9f9b830f03",
+  "side_by_side": ".landmark-review/worlds_congress_building_1893/before-lions-from-southwest-side-by-side.jpg",
+  "verdict": "unreviewed",
+  "differences": []
+}

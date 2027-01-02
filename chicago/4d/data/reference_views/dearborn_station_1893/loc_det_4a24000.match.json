@@ -1,0 +1,40 @@
+{
+  "structure_id": "dearborn_station_1893",
+  "view": "loc_det_4a24000",
+  "model": "renderers/web/js/city-1893/dearborn-station.js",
+  "model_sha256": "311191dd4e0a9480cf25548847218120ebea7e11cc277c943df382cc0c18db7b",
+  "camera_sha256": "2614636228b6965f31b4d90604c21d30c51f4aa7b6393f5472e6e7a45dde53b9",
+  "photo_sha256": "ab5b4b509962787e7f7120b2c9c53774d0fb787bb14be3c4af38bab6b4bfecae",
+  "side_by_side": ".landmark-review/dearborn_station_1893/loc_det_4a24000-side-by-side.jpg",
+  "verdict": "unreviewed",
+  "differences": [
+    {
+      "what": "Colour: a monochrome picture; brick, granite and slate tones come from two hand-tinted postcards",
+      "status": "not shown"
+    },
+    {
+      "what": "Carved terracotta (gable panels, capitals, cornice leaves, string courses) is drawn as plain bosses and pearls in the right places, not as the carved foliage",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Windows show pale blinds and interiors from the shared window shader; the picture shows darker glass",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Skylights, arc lamps, smoke stacks and the one wide arch in the west pavilion are later than 1885 and not in the c. 1885 photograph; the earlier state is built",
+      "status": "within tolerance"
+    },
+    {
+      "what": "A plain pole stands where Harper's Weekly and the model have a vane",
+      "status": "within tolerance"
+    },
+    {
+      "what": "No chimney shows at the south end of the near wing; Harper's Weekly draws one, which is built",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Doors under the canopy are altered here; built as arched oak fronts",
+      "status": "within tolerance"
+    }
+  ]
+}
