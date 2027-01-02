@@ -9,6 +9,7 @@ name: Chicago 4D — Unreal build machine
 #   {"action": "linux"} or {"action": "windows"}   one build on a Spot machine
 #   {"action": "linux", "rehearse": true}     a few cents: the same machine, stopping short of the engine
 #   {"action": "windows", "resume": true}      from the disk kept when the last Windows build failed
+#   {"action": "windows", "world": "1835"}    a whole year as the Mac imported it, copied to worlds/<year>/ first
 #   {"action": "linux", "model": "STANDARD"}   the same on demand, when Spot keeps being taken back
 # Needs the secret GCP_STREAM_KEY, and Epic's files in the private bucket gs://chicago-stream-unreal
 # (engine/ for Linux, source/ for Windows), which the owner copies with copy_from_link.sh.
@@ -60,6 +61,10 @@ jobs:
           if action not in ('check', 'copy-test', 'linux', 'windows') or model not in ('SPOT', 'STANDARD'):
               sys.exit(f'unknown request: {r}')
           print(f'action={action}\nmodel={model}\nrehearse={"yes" if r.get("rehearse") else ""}\nresume={"yes" if r.get("resume") else ""}')
+          world = r.get('world', '')
+          if world not in ('', '1835') or (world and action != 'windows'):
+              sys.exit(f'no such build yet: {r}')
+          print(f'world={world}')
           PY
       - if: steps.ask.outputs.action != 'none'
         uses: google-github-actions/auth@v2
@@ -104,6 +109,7 @@ jobs:
           MODEL: ${{ steps.ask.outputs.model }}
           REHEARSE: ${{ steps.ask.outputs.rehearse }}
           RESUME: ${{ steps.ask.outputs.resume }}
+          WORLD: ${{ steps.ask.outputs.world }}
         # 16 processors: the project may run 32 in all, and the streaming service's players need theirs.
         run: |
           name="unreal-$ACTION-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"; out="$BUCKET/builds/$name"
@@ -128,7 +134,14 @@ jobs:
             echo "::error::Epic's zip is not in $BUCKET/$from/ yet."; exit 1; }
           python3 "$CLOUD/pack_source.py" --list | git sparse-checkout add --stdin
           node chicago/4d/renderers/unreal/places/build_places.mjs --year 1835 --out "$RUNNER_TEMP/places"
-          python3 "$CLOUD/pack_source.py" --out "$RUNNER_TEMP/source.tgz" --places "$RUNNER_TEMP/places"
+          year=(); from_world=none
+          if [ -n "$WORLD" ]; then
+            gcloud storage cp "$BUCKET/worlds/$WORLD/ChicagoTiles/$WORLD.json" "$RUNNER_TEMP/ledger.json"
+            python3 -m pip install --quiet --break-system-packages numpy
+            from_world="$BUCKET/worlds/$WORLD"
+            year=(--world "$RUNNER_TEMP/ledger.json" --year "$WORLD")
+          fi
+          python3 "$CLOUD/pack_source.py" --out "$RUNNER_TEMP/source.tgz" --places "$RUNNER_TEMP/places" "${year[@]}"
           gcloud storage cp "$RUNNER_TEMP/source.tgz" "$out/source.tgz"
           ledger="$RUNNER_TEMP/ledger.json"
           if [ -n "$(gcloud storage ls "$BUCKET/" | grep -x "$BUCKET/ledger.json" || true)" ]; then gcloud storage cp "$BUCKET/ledger.json" "$ledger"; fi
@@ -140,7 +153,7 @@ jobs:
                  --provisioning-model "$MODEL" --instance-termination-action DELETE --max-run-duration "$hours" \
                  --maintenance-policy TERMINATE --network-tier STANDARD \
                  --scopes cloud-platform --labels "purpose=unreal-build,run=$GITHUB_RUN_ID" \
-                 --metadata "results=$out,engine=$engine,commit=$GITHUB_SHA" "${system[@]}"; then
+                 --metadata "results=$out,engine=$engine,commit=$GITHUB_SHA,world=$from_world" "${system[@]}"; then
               echo "$MODEL machine in $zone"; echo "zone=$zone" >> "$GITHUB_OUTPUT"; exit 0
             fi
           done
