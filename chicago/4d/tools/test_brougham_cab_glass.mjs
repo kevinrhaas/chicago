@@ -147,8 +147,8 @@ for (const file of [row.vehicle_file, row.vehicle_file_light].filter(Boolean)) {
   const qb = quarter(before), qa = quarter(after);
   const mb = qb.material, ma = qa.material;
   ok(!mb.transparent && mb.opacity === 1, `${tag}: on dev the rear quarter is ${mb.name}, opaque (opacity ${mb.opacity}, colour ${mb.color.r.toFixed(3)}): the black window`);
-  ok(after.inside.glazed >= 1 && ma.transparent && ma.opacity <= .35 && !(ma.transmission > 0) && ma.depthWrite === false && ma.side === THREE.FrontSide,
-    `${tag}: glazed with the coach's cabin glass ${ma.name} (blended, opacity ${ma.opacity}, transmission ${ma.transmission}, no depth write, its outer face; round 10, test_brougham_passenger_sides.mjs): drawn after the opaque figure, never hiding him`);
+  ok(after.inside.glazed >= 1 && ma.transparent && ma.opacity <= .35 && !(ma.transmission > 0) && ma.depthWrite === false && ma.side === THREE.DoubleSide,
+    `${tag}: glazed with the coach's cabin glass ${ma.name} (blended, opacity ${ma.opacity}, transmission ${ma.transmission}, no depth write, clear, both faces; T-4736): drawn after the opaque figure, never hiding him`);
   ok(after.inside.opened_m2 > .2, `${tag}: the inner wall behind the two quarters opened above the waist, ${after.inside.opened_m2.toFixed(3)} m2`);
   const sb = seen(before), sa = seen(after);
   ok(sb.clear <= sb.of * .02, `${tag}: on dev ${sb.clear} of ${sb.of} sight lines from the review cameras and walk eyes reach Mr. Glessner`);
