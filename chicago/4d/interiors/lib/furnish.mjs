@@ -30,7 +30,7 @@
 //
 // Pure: no three.js, no file access, no bare imports, so it runs in node, a worker or the page.
 
-import { bakeWalk, reach, CLEAR_M } from './walk.mjs';
+import { bakeWalk, cellOf, reach, CLEAR_M } from './walk.mjs';
 import { PORTALS } from './plan.mjs';
 import { wallFaceInset, SKIRTING, CASING, CASED } from './assemble.mjs';
 import { area, signedArea, onSegment, strictlyInside, interiorPoint } from './geometry.mjs';
@@ -78,6 +78,21 @@ function corners(c, u, w, d) {
 }
 
 /**
+ * T-4950: when the street and yard lead into one interior, keep them connected.
+ * Flooding from both at once can hide a chair that cuts the hall in two.
+ * Use the same starting door before and after placement. Independent entrances
+ * into separate parts of a building still need all their starting points.
+ */
+export function furnishingWalk(plan, bake) {
+  if (plan.year === 1871 && plan.generator && bake.doors.length > 1) {
+    const doors = [bake.doors[0]];
+    const base = reach({ ...bake, doors });
+    if (bake.doors.every((d) => base.seen.get(d.key)?.[cellOf(bake, ...d.out)])) return { base, doors };
+  }
+  return { base: reach(bake), doors: bake.doors };
+}
+
+/**
  * Furnish a plan. opts: library (the plan's room library, required), kit (the period kit,
  * required), template / templateOf (as bakeWalk takes them), bake (a bake of this plan, to
  * save baking it again). Answers { plan (a copy with slots and lamps), bake, report }:
@@ -91,7 +106,7 @@ export function furnishPlan(plan, opts) {
   const bases = kit.bases ?? {};
   const rules = kit.rules ?? {};
   const bake = opts.bake ?? bakeWalk(plan, { template: opts.template ?? null, templateOf: opts.templateOf });
-  const base = reach(bake);
+  const { base, doors } = furnishingWalk(plan, bake);
   const N = bake.columns * bake.rows;
   const layers = bake.layers, layerIx = new Map(layers.map((L, i) => [L.key, i]));
   const baseKind = layers.map((L) => L.kind.slice());
@@ -429,7 +444,7 @@ export function furnishPlan(plan, opts) {
     for (const q of cells) if (work[li][q] === WALK) work[li][q] = BLOCK;
   }
   function walks() {
-    const view = { ...bake, layers: layers.map((L, i) => ({ ...L, kind: work[i] })) };
+    const view = { ...bake, doors, layers: layers.map((L, i) => ({ ...L, kind: work[i] })) };
     const now = reach(view);
     for (const id of base.rooms) if (!now.rooms.has(id)) return false;
     for (const id of base.flights) if (!now.flights.has(id)) return false;

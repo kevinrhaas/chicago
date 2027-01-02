@@ -245,6 +245,8 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
   // T-4116: the shared model kit (built a model at a time as buildings need them), when the libs carry the kits
   const FD = libs.furniture && libs.kits ? libs.furniture : null;
   let modelKit = null;
+  const landmarkDetail = (r, res) => !!r.landmark && res.plan.year === 1871;
+  let detailedEntries = 0;
   // A4 (interiors/lib/finish.mjs): glass, metal and glaze answer the eye in 1871's rooms only
   const finishes = library?.year === 1871;
   let letGo = null;   // a phone lets the painted papers go once the GPU has them
@@ -429,11 +431,14 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       // T-4599: a visit that draws the period-furniture collection takes an authored fitting's drawn piece for its blocks
       const drawn = !!(FD && generated && (typeof generated.on !== 'function' || generated.on()));
       const res = await run({ building, template, library, kits: FD ? libs.kits : null, lighting, drawn, ...payload });
+      if (disposed) return;
       // the generated pieces its rooms hold, fetched before it is installed (they fall back to the
       // procedural models on their own: this never fails the building)
       // and its drawn lamps (T-4569: lamp-draw.mjs lampBodyModels; without them the lamps keep their rods)
       const lampBodies = res?.ok && FD && generated && libs.lampDraw?.lampBodyModels ? libs.lampDraw.lampBodyModels(res.plan, libs.kits.models) : [];
-      if (res?.ok && FD && generated && (res.furniture?.models?.length || lampBodies.length)) await modelKitOf().preload([...(res.furniture?.models ?? []), ...lampBodies]);
+      if (res?.ok && FD && generated && (res.furniture?.models?.length || lampBodies.length)) {
+        await modelKitOf().preload([...(res.furniture?.models ?? []), ...lampBodies], landmarkDetail(r, res));
+      }
       return res;
     });
     pending = { id: r.id, promise };
@@ -499,7 +504,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     }
     // T-4116: its furniture and dressing, instanced from the shared kit (none drawn until the first cull, as the rooms)
     if (FD && res.furniture?.draws?.length) {
-      entry.furniture = FD.furnitureOf(THREE, modelKitOf(), res.furniture, materialFor, ROOM_ORDER);
+      entry.furniture = FD.furnitureOf(THREE, modelKitOf(), res.furniture, materialFor, ROOM_ORDER, landmarkDetail(r, res));
       for (const m of entry.furniture.meshes) group.add(m);
       if (entry.furniture.contact) group.add(entry.furniture.contact);   // T-4075: the patches under what stands on the floor
       if (entry.graph) entry.furniture.show(new Set());
@@ -513,6 +518,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     scene.add(group);
     lightUp(entry);   // T-4072: use the worker’s bake or finish it a slice a frame
     entries.set(r.id, entry);
+    if (entry.furniture?.detail) detailedEntries++;
     cutGround();
     cutShells();
     census.installed++;
@@ -819,6 +825,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
   }
   function release(x) {
     entries.delete(x.id);
+    if (x.furniture?.detail) detailedEntries--;
     for (const id of x.bound ?? []) { try { vestibule?.(id, true); } catch { /* the layer is gone */ } }   // T-4440
     for (const f of x.unbind ?? []) f();
     cutGround();
@@ -854,6 +861,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
   // seenFrom() last had it; [0, 0, 0] in the ordinary walk.
   const away = [0, 0, 0];
   let culledAt = null;
+  let roomDraws = 0, drawCeiling = 0;
   /** The visitor's eye where walker.js apply() puts the camera (its bob and step ease included). */
   function ownEye() {
     const s = visitor();
@@ -927,6 +935,8 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       census.furnitureMax = Math.max(census.furnitureMax, made);
       census.furnitureDroppedMax = Math.max(census.furnitureDroppedMax, x.furniture.dropped.length);
     }
+    roomDraws = drawn;
+    drawCeiling = ceiling;
     census.drawnMax = Math.max(census.drawnMax, drawn);
     census.cullMsMax = Math.max(census.cullMsMax, now() - t0);
   }
@@ -1377,7 +1387,15 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
      * the openings (and anything whose picture is on its way back); afterRender() shows it again.
      * Returns how many were hidden.
      */
-    beforeRender() {
+    beforeRender(camera = null) {
+      // T-4912: a turn or a zoom changes which furniture is in frame even
+      // when the eye stays in the same room. Both held buildings share the
+      // draws left after the last room cull. A null camera restores the room view.
+      if (detailedEntries) {
+        const balanced = drawCeiling === FD.DRAWS_INSIDE_BY_TIER?.balanced;
+        const extra = FD.fitLandmarkView(THREE, camera, live(), Math.max(0, drawCeiling - roomDraws), balanced ? 300000 : undefined);
+        census.drawnMax = Math.max(census.drawnMax, roomDraws + extra);
+      }
       if (!ST?.cull) return 0;
       const draw = look.at ? look.draw : null, rel = ST.release ?? null;
       const pending = !!rel && rel.census.released > 0;
@@ -1429,6 +1447,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       if (landmarkRows.length) walker.setFootprintSkip?.(null);
       ST?.cull?.restore(); outside(); ST?.release?.dispose?.();   // T-4070
       for (const x of live()) release(x);
+      modelKit?.dispose(); modelKit = null;
       people?.dispose(); people = null;   // T-4094
       figures.dispose();
       walker.setSubsurface(prior);

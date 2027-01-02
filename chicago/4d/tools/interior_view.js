@@ -94,7 +94,7 @@ async function shoot({ x, z, y = null, level = 0, eye = 1.6, yaw = 0, pitch = 0,
   camera.position.set(e, f.y + floor + eye, -n);
   camera.lookAt(le, f.y + floor + eye + Math.sin(pr), -ln);
   for (let i = 0; i < 90; i++) tick();
-  entry.beforeRender?.();
+  entry.beforeRender?.(camera);
   renderer.render(scene, camera);
   entry.afterRender?.();
   return renderer.domElement.toDataURL('image/png');

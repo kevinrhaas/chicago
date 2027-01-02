@@ -201,6 +201,13 @@ const PIT_OPEN_MORPH = 'pit_open';
 // both the hand sinks into the skirt's bell. She stands with them clasped in front at the
 // waist, over the apron, or held at the waist behind.
 export const SKIRT_POSES = Object.freeze(['clasp', 'behind']);
+// T-4745 (People H23 follow-up; the review of round 14's run 53147207411, clothing/potawatomi-woman-
+// blanket-close): the clasp's elbows, drawn out to the sides and back, took the upper arm out from under
+// the Potawatomi woman's trade blanket, which hangs from her shoulders and back (weighted to the spine
+// below the arm), and the red calico sleeve cut a notch up into its lower edge. A woman wearing a wrap
+// over her shoulders (`piece`, by the garment's name) clasps with her elbows down at her sides, `out` and
+// `back` of the pole's pull against straight down, so the upper arm stays under the wrap.
+export const SHOULDER_WRAP = Object.freeze({ piece: /_(trade_blanket|blanket_wrap)(_lod\d+)?$/, out: 0.1, back: 0 });
 
 /**
  * The arm swing on the gait layer's walk, read from motion capture rather than drawn as a
@@ -331,13 +338,17 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
 
   // T-3553: the pieces whose armpit tuck can be let go (human-pits.js PIT_OPEN, its morph's name).
   let pitOpen = [];
+  // T-4745: a wrap worn over the shoulders (SHOULDER_WRAP).
+  let wrapped = false;
   function bind(next) {
     const found = {};
     pitOpen = [];
+    wrapped = false;
     let skinVertices = 0;
     next.traverse((o) => {
       if (o.isBone) found[o.name] = o;
       if (o.morphTargetDictionary?.[PIT_OPEN_MORPH] !== undefined && o.morphTargetInfluences) pitOpen.push(o);
+      if (o.isSkinnedMesh && SHOULDER_WRAP.piece.test(o.name ?? '') && o.visible !== false) wrapped = true;
       // Drawn teeth share the body's skin material and skeleton. Their
       // small, separate mesh can come last even while the mouth is closed.
       if (o.isSkinnedMesh && o.userData?.chiTeeth !== true && /^skin($|__)/.test(o.material?.name ?? '')) {
@@ -1704,7 +1715,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
       // T-4367. Stagger the wrists by a palm's depth. Let the fingers fall diagonally
       // across the other hand, well short of the opposite cuff.
       const over = s === 'r', H = L.handLen;
-      return { wrist: new THREE.Vector3(sx * H * 0.5, L.waistY - H * (over ? 0.03 : 0.06), L.frontZ + (over ? 0.26 * H : 0)), pole: new THREE.Vector3(sx, -0.3, -0.3),
+      return { wrist: new THREE.Vector3(sx * H * 0.5, L.waistY - H * (over ? 0.03 : 0.06), L.frontZ + (over ? 0.26 * H : 0)), pole: wrapped ? new THREE.Vector3(sx * SHOULDER_WRAP.out, -1, SHOULDER_WRAP.back) : new THREE.Vector3(sx, -0.3, -0.3),
         fingers: new THREE.Vector3(-sx * (over ? 0.7 : 0.6), -0.68, 0.13), palm: new THREE.Vector3(0, 0.22, -1), curl: over ? 0.5 : 0.48 };
     }
     if (name === 'behind') {
