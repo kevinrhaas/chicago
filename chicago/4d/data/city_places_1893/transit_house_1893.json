@@ -1,0 +1,33 @@
+{
+ "id": "transit_house_1893",
+ "module": "stock-yards-hotel",
+ "scene": "1893_stock_yards",
+ "label": "Transit House",
+ "note": "The hotel of the yards, built with them in 1865 and first called the Hough House. Drovers and shippers slept here while their stock was sold. The fronts on Halsted Street and toward the south follow postcard photographs of a few years after the fair, and the plan follows the atlas of 1891. The long north wing on later cards had not been built.",
+ "confidence": "documented",
+ "source_ids": [
+  "postcard_transit_house_southeast",
+  "postcard_transit_house_northeast",
+  "hough_house_1866_lithograph",
+  "rascher_1891_stock_yards_atlas"
+ ],
+ "corner": "Halsted Street, south of Exchange Avenue; the origin is the middle of the main arch on the line of the gate's east face; u east, v north, for all six records of the yards",
+ "address": "Halsted Street at the Union Stock Yards",
+ "parts": [
+  {"ring": [[176.2, -82.2], [190.7, -82.2], [190.7, -44.2], [176.2, -44.2]], "top": 19, "label": "east front"},
+  {"ring": [[149, -82.2], [176.2, -82.2], [176.2, -70.1], [149, -70.1]], "top": 18, "label": "south front"},
+  {"ring": [[190.7, -70.1], [193.5, -70.1], [193.5, -55.6], [190.7, -55.6]], "top": 5, "label": "front porch"},
+  {"ring": [[158.8, -84.9], [180.9, -84.9], [180.9, -80.9], [158.8, -80.9]], "top": 5, "label": "south porch"},
+  {"ring": [[153.8, -55.4], [176.2, -55.4], [176.2, -45.6], [153.8, -45.6]], "top": 8.8, "label": "dining room"},
+  {"ring": [[137.7, -52.1], [153.7, -52.1], [153.7, -39.8], [137.7, -39.8]], "top": 8.6, "label": "laundry"},
+  {"ring": [[146, -63.4], [164.9, -63.4], [164.9, -55.45], [146, -55.45]], "top": 5, "label": "kitchen"},
+  {"ring": [[172.7, -69.9], [176.2, -69.9], [176.2, -55.45], [172.7, -55.45]], "top": 5, "label": "passage"},
+  {"ring": [[137, -68.7], [146, -68.7], [146, -55.9], [137, -55.9]], "top": 4, "label": "sheds"}
+ ],
+ "stand": {"u": 222, "v": -96, "look": [178, -64, 11], "label": "across Halsted Street, near where the photographer stood"},
+ "liberties": [
+  "The north and west sides, the dining room, laundry and kitchens: outlines and storeys from the atlas, openings chosen.",
+  "The ridge chimneys follow the lithograph of 1866 and one of the two cards; the other card was retouched and has none.",
+  "The colours: the cards are tinted by hand."
+ ]
+}

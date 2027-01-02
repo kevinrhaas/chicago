@@ -1,0 +1,49 @@
+{
+  "structure_id": "montauk_block_1893",
+  "module": "montauk-block",
+  "source_id": "andreas_1886_v3_montauk_block_plate",
+  "photo": "andreas-engraving.jpg",
+  "sun_uvy": [
+    -0.25,
+    -0.85,
+    0.45
+  ],
+  "solve": "A wood engraving, not a photograph. Solved on the belts and cornice at the corners and the bay. The engraver drew the lowest storeys taller than they were, so the fit is loose there and those points carry less weight.",
+  "credit": "Wood engraving in A. T. Andreas, History of Chicago, volume III, 1886",
+  "image_px": [
+    1209,
+    1600
+  ],
+  "principal_px": [
+    1596.34,
+    1194.4
+  ],
+  "focal_px": 2776.84,
+  "eye": [
+    77.215,
+    -85.459,
+    14.481
+  ],
+  "basis_right_up_forward": [
+    [
+      0.965065,
+      0.261056,
+      0.022356
+    ],
+    [
+      -0.037509,
+      0.053208,
+      0.997879
+    ],
+    [
+      -0.259313,
+      0.963856,
+      -0.061142
+    ]
+  ],
+  "fit": {
+    "points": 35,
+    "mean_px": 10.5,
+    "worst_px": 32.7
+  }
+}

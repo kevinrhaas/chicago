@@ -1,0 +1,27 @@
+{
+ "id": "rookery_photograph_c1912",
+ "type": "photograph",
+ "citation": "'The Rookery, About 1912.' Photograph of the LaSalle and Quincy fronts from the south-west, taken from an upper window.",
+ "author": "not named",
+ "date": "c. 1912 (caption of the reproduction)",
+ "describes_date": "c. 1912",
+ "repository": "Chicagology, Golden Age page 103 (reproduction)",
+ "url": "https://chicagology.com/goldenage/goldenage103/",
+ "locator": "rookery1912.jpg.",
+ "tier": 2,
+ "rights_status": "check_required",
+ "rights_note": "Photographer and first publication not stated. Read for forms and proportions.",
+ "asset_use": "cross_check",
+ "verified": true,
+ "access_notes": "Read 2027-01-02.",
+ "note": "Later than the scene date, but the outside matches the pictures of 1888-93. Awnings, motor cars and the bank across Quincy Street are later.",
+ "what_it_supplies": [
+  "the iron front of Quincy Street, light by light",
+  "the plain baluster panels of the Quincy windows",
+  "the bracketed lamp at the corner"
+ ],
+ "what_it_does_not_supply": [
+  "colour",
+  "the awnings of 1893"
+ ]
+}

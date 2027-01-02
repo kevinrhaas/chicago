@@ -1,0 +1,25 @@
+{
+  "id": "whitechapel_club_letter_1892_01_08",
+  "type": "manuscript",
+  "citation": "Whitechapel Club, letter to members, January 8, 1892. Club papers, Newberry Library, Chicago, as transcribed on Casebook.",
+  "author": "Whitechapel Club",
+  "date": "1892-01-08",
+  "describes_date": "January 1892",
+  "repository": "Casebook (transcription); Newberry Library",
+  "url": "https://www.casebook.org/ripper_media/rps.wc.html",
+  "locator": "Page 15 of the transcribed typescript.",
+  "rights_status": "check_required",
+  "rights_note": "A transcription on a secondary site, of papers held at the Newberry Library, Chicago. Cited for facts only; nothing is copied.",
+  "access_notes": "Read at full size on 2027-01-02.",
+  "note": "The club tells its members that it will move on or before 1 February to 173 Calhoun Place. The one paper of the time found for the address.",
+  "what_it_supplies": [
+    "the address, 173 Calhoun Place",
+    "the planned date of the move"
+  ],
+  "what_it_does_not_supply": [
+    "what the building looked like"
+  ],
+  "tier": 1,
+  "asset_use": "cross_check",
+  "verified": true
+}

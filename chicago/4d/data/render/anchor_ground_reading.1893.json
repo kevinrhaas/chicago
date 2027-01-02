@@ -142,8 +142,8 @@
       "inside": true,
       "ground_m": 1.718,
       "dry": true,
-      "stands_on": null,
-      "deck_m": null,
+      "stands_on": "great_pier_1893",
+      "deck_m": 1.77,
       "margin_m": 15,
       "inside_a_roof": null
     },
@@ -315,14 +315,118 @@
       "deck_m": null,
       "margin_m": 35,
       "inside_a_roof": null
+    },
+    {
+      "id": "service_building_corner",
+      "local_e": 4296.4,
+      "local_n": -11668.3,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 1.718,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 110,
+      "inside_a_roof": null
+    },
+    {
+      "id": "cold_storage_front",
+      "local_e": 4313.3,
+      "local_n": -12098.4,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 1.718,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 382.5,
+      "inside_a_roof": null
+    },
+    {
+      "id": "music_hall_front",
+      "local_e": 5128.6,
+      "local_n": -11741.3,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 1.718,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 62.5,
+      "inside_a_roof": null
+    },
+    {
+      "id": "manufactures_south_door",
+      "local_e": 5002.3,
+      "local_n": -11818.3,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 1.718,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 32.5,
+      "inside_a_roof": null
+    },
+    {
+      "id": "administration_plaza",
+      "local_e": 4790.3,
+      "local_n": -11975.4,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 1.718,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 32.5,
+      "inside_a_roof": null
+    },
+    {
+      "id": "grand_basin_head",
+      "local_e": 4824.08,
+      "local_n": -11954.1,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 0.632,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 2.5,
+      "inside_a_roof": null
+    },
+    {
+      "id": "grand_basin_east_end",
+      "local_e": 5221.3,
+      "local_n": -11874.6,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 1.621,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 10,
+      "inside_a_roof": null
+    },
+    {
+      "id": "jackson_park_pier",
+      "local_e": 5350.4,
+      "local_n": -11861.6,
+      "aerial": false,
+      "inside": true,
+      "ground_m": -2.807,
+      "dry": true,
+      "stands_on": "great_pier_1893",
+      "deck_m": 1.77,
+      "margin_m": 2.5,
+      "inside_a_roof": null
     }
   ],
   "totals": {
-    "anchors": 23,
+    "anchors": 31,
     "outside_the_box": 0,
     "wet": 0,
     "in_a_roof": 0,
-    "on_a_deck": 0,
-    "southernmost_n": -12054
+    "on_a_deck": 2,
+    "southernmost_n": -12098.4
   }
 }

@@ -5,7 +5,7 @@
   "epoch": "e1893_downtown",
   "box_local_enu_m": {
     "e": [
-      650,
+      198,
       2206
     ],
     "n": [
@@ -26,7 +26,7 @@
       "dry": true,
       "stands_on": null,
       "deck_m": null,
-      "margin_m": 228,
+      "margin_m": null,
       "inside_a_roof": null
     },
     {
@@ -104,7 +104,7 @@
       "dry": true,
       "stands_on": null,
       "deck_m": null,
-      "margin_m": 336,
+      "margin_m": 340,
       "inside_a_roof": null
     },
     {
@@ -117,7 +117,7 @@
       "dry": true,
       "stands_on": null,
       "deck_m": null,
-      "margin_m": 184,
+      "margin_m": null,
       "inside_a_roof": null
     },
     {
@@ -169,7 +169,7 @@
       "dry": true,
       "stands_on": null,
       "deck_m": null,
-      "margin_m": 224,
+      "margin_m": null,
       "inside_a_roof": null
     },
     {
@@ -182,7 +182,7 @@
       "dry": true,
       "stands_on": null,
       "deck_m": null,
-      "margin_m": 356,
+      "margin_m": null,
       "inside_a_roof": null
     },
     {
@@ -197,10 +197,127 @@
       "deck_m": null,
       "margin_m": 328,
       "inside_a_roof": null
+    },
+    {
+      "id": "van_buren_viaduct_foot",
+      "local_e": 1144.3,
+      "local_n": -1085.3,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 4.322,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 172,
+      "inside_a_roof": null
+    },
+    {
+      "id": "art_institute_adams",
+      "local_e": 1118.3,
+      "local_n": -851.4,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 4.312,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 196,
+      "inside_a_roof": null
+    },
+    {
+      "id": "rookery_lasalle",
+      "local_e": 454.27,
+      "local_n": -804.64,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 4.182,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 260,
+      "inside_a_roof": null
+    },
+    {
+      "id": "montauk_monroe",
+      "local_e": 651.47,
+      "local_n": -678.82,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 4.182,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": null,
+      "inside_a_roof": null
+    },
+    {
+      "id": "womans_temple_lasalle",
+      "local_e": 473.91,
+      "local_n": -668.39,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 4.202,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 276,
+      "inside_a_roof": null
+    },
+    {
+      "id": "city_hall_lasalle",
+      "local_e": 448.51,
+      "local_n": -400.57,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 4.242,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 252,
+      "inside_a_roof": null
+    },
+    {
+      "id": "county_building_clark",
+      "local_e": 594.52,
+      "local_n": -402.24,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 4.252,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 400,
+      "inside_a_roof": null
+    },
+    {
+      "id": "whitechapel_alley",
+      "local_e": 403.18,
+      "local_n": -462.7,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 4.232,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 208,
+      "inside_a_roof": null
+    },
+    {
+      "id": "rookery_light_court",
+      "local_e": 499.21,
+      "local_n": -850.31,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 4.172,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 304,
+      "inside_a_roof": null
     }
   ],
   "totals": {
-    "anchors": 14,
+    "anchors": 23,
     "outside_the_box": 0,
     "wet": 0,
     "in_a_roof": 0,

@@ -1,0 +1,306 @@
+{
+ "image_px": [
+  1068,
+  1600
+ ],
+ "points": [
+  {
+   "name": "ground at u 0.45 v 0.45",
+   "uvy": [
+    0.45,
+    0.45,
+    0.0
+   ],
+   "px": [
+    481.4,
+    1331.0
+   ]
+  },
+  {
+   "name": "belt course at u 0.1 v 0.1",
+   "uvy": [
+    0.12,
+    0.12,
+    4.59
+   ],
+   "px": [
+    481.4,
+    1224.8
+   ]
+  },
+  {
+   "name": "granite coping at u 0.1 v 0.1",
+   "uvy": [
+    0.2,
+    0.2,
+    10.31
+   ],
+   "px": [
+    484.1,
+    1084.1
+   ]
+  },
+  {
+   "name": "granite coping at u 0 v -5.1",
+   "uvy": [
+    0.2,
+    -5.1,
+    10.31
+   ],
+   "px": [
+    413.8,
+    1056.6
+   ]
+  },
+  {
+   "name": "granite coping at u 0 v -12.43",
+   "uvy": [
+    0.2,
+    -12.43,
+    10.31
+   ],
+   "px": [
+    344.8,
+    1051.0
+   ]
+  },
+  {
+   "name": "string course over the third floor at u 0 v -12.43",
+   "uvy": [
+    0.12,
+    -12.43,
+    18.18
+   ],
+   "px": [
+    344.8,
+    906.2
+   ]
+  },
+  {
+   "name": "string course over the third floor at u 0 v -5.1",
+   "uvy": [
+    0.12,
+    -5.1,
+    18.18
+   ],
+   "px": [
+    420.7,
+    910.3
+   ]
+  },
+  {
+   "name": "string course under the ninth floor at u 0 v -5.1",
+   "uvy": [
+    0.15,
+    -5.1,
+    37.62
+   ],
+   "px": [
+    424.8,
+    492.4
+   ]
+  },
+  {
+   "name": "string course under the ninth floor at u 0 v -12.43",
+   "uvy": [
+    0.15,
+    -12.43,
+    37.62
+   ],
+   "px": [
+    344.8,
+    542.1
+   ]
+  },
+  {
+   "name": "granite coping at u -4.82 v 0",
+   "uvy": [
+    -4.82,
+    0.2,
+    10.31
+   ],
+   "px": [
+    573.8,
+    1075.9
+   ]
+  },
+  {
+   "name": "string course over the third floor at u -4.82 v 0",
+   "uvy": [
+    -4.82,
+    0.12,
+    18.18
+   ],
+   "px": [
+    576.6,
+    914.5
+   ]
+  },
+  {
+   "name": "string course under the ninth floor at u -4.82 v 0",
+   "uvy": [
+    -4.82,
+    0.15,
+    37.62
+   ],
+   "px": [
+    580.7,
+    471.7
+   ]
+  },
+  {
+   "name": "granite coping at u -23.7 v 0",
+   "uvy": [
+    -23.7,
+    0.2,
+    10.31
+   ],
+   "px": [
+    820.7,
+    1044.1
+   ]
+  },
+  {
+   "name": "string course over the third floor at u -23.7 v 0",
+   "uvy": [
+    -23.7,
+    0.12,
+    18.18
+   ],
+   "px": [
+    827.6,
+    914.5
+   ]
+  },
+  {
+   "name": "string course under the ninth floor at u -23.7 v 0",
+   "uvy": [
+    -23.7,
+    0.15,
+    37.62
+   ],
+   "px": [
+    829.0,
+    577.9
+   ]
+  },
+  {
+   "name": "eaves cornice at u -23.7 v 0",
+   "uvy": [
+    -23.7,
+    0.35,
+    42.42
+   ],
+   "px": [
+    827.6,
+    489.7
+   ]
+  },
+  {
+   "name": "crown of the arch at u -8.33 v 0",
+   "uvy": [
+    -8.33,
+    0.0,
+    37.05
+   ],
+   "px": [
+    627.6,
+    525.5
+   ]
+  },
+  {
+   "name": "crown of the arch at u -14.57 v 0",
+   "uvy": [
+    -14.57,
+    0.0,
+    37.05
+   ],
+   "px": [
+    718.6,
+    562.8
+   ]
+  },
+  {
+   "name": "crown of the arch at u -20.76 v 0",
+   "uvy": [
+    -20.76,
+    0.0,
+    37.05
+   ],
+   "px": [
+    797.2,
+    594.5
+   ]
+  },
+  {
+   "name": "crown of the arch at u 0 v -8.65",
+   "uvy": [
+    0.0,
+    -8.65,
+    37.05
+   ],
+   "px": [
+    390.3,
+    542.1
+   ]
+  },
+  {
+   "name": "star of the first Monroe Street gable",
+   "uvy": [
+    -8.33,
+    0.0,
+    52.1
+   ],
+   "px": [
+    633.1,
+    234.5
+   ],
+   "weight": 0.5
+  },
+  {
+   "name": "star of the second Monroe Street gable",
+   "uvy": [
+    -14.57,
+    0.0,
+    52.1
+   ],
+   "px": [
+    718.6,
+    273.1
+   ],
+   "weight": 0.5
+  },
+  {
+   "name": "star of the third Monroe Street gable",
+   "uvy": [
+    -20.76,
+    0.0,
+    52.1
+   ],
+   "px": [
+    793.1,
+    318.6
+   ],
+   "weight": 0.5
+  }
+ ],
+ "free": [
+  "focal",
+  "rise",
+  "shift",
+  "roll"
+ ],
+ "start": {
+  "eye": [
+   30,
+   30,
+   14
+  ],
+  "look": [
+   -8,
+   -12,
+   24
+  ],
+  "focal_px": 1172.4137931034484
+ }
+}

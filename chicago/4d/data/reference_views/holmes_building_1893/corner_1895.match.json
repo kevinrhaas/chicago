@@ -1,0 +1,44 @@
+{
+  "structure_id": "holmes_building_1893",
+  "view": "corner_1895",
+  "model": "renderers/web/js/city-1893/holmes-building.js",
+  "model_sha256": "ae06b20490e724b64c84749b4e55710a997fde7cdbaa052382efdcc345ed19d9",
+  "camera_sha256": "d6ed1131aaa4d5f9166aa70a32e796961ec3ccf2c92138d3dd3431dfeb971fba",
+  "photo_sha256": "50b144d0216f05cab5c8c121fe2272956d8e6da1decf8d8f2e5e2f8c2c2871d5",
+  "side_by_side": "docs/RESEARCH/photo-match/holmes_building_1893/corner_1895-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "Telegraph poles, wires, the railroad gates, tracks, sidewalk, curb and people: the scene draws them",
+      "status": "not shown"
+    },
+    {
+      "what": "The pale flared dish at the corner entrance: sight lines from both 1895 cameras put it at about e 0.3, n 1.0, 4.2 m up, over the 63rd Street sidewalk and 1.2 m clear of the column. It is street furniture, not part of the building, and is not drawn",
+      "status": "not shown"
+    },
+    {
+      "what": "Brick: paler work from about 9.1 m up, with a level joint against the darker wall below, measured on this picture",
+      "status": "fixed"
+    },
+    {
+      "what": "The stamped grid between the storeys: rows and tone follow the picture, single blocks are not counted",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Top storey in the burnt state: height, brick piers and stud frames follow the picture; single laths and soot patches do not match one by one",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Blinds and curtains differ from window to window",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Small cards and letters in the windows of 703, and an upright word on the corner post, cannot be read and are left out",
+      "status": "not shown"
+    },
+    {
+      "what": "Frame shops south of the brick row: in the block plan, not in this module",
+      "status": "not shown"
+    }
+  ]
+}

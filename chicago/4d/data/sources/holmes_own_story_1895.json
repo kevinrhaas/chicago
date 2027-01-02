@@ -1,0 +1,26 @@
+{
+ "id": "holmes_own_story_1895",
+ "type": "book",
+ "citation": "Herman W. Mudgett (H. H. Holmes), Holmes' Own Story. Philadelphia, Burk & McFetridge, 1895.",
+ "author": "Herman W. Mudgett",
+ "date": "1895",
+ "describes_date": "1886-1895",
+ "repository": "Internet Archive",
+ "url": "https://archive.org/details/HolmesOwnStory1895",
+ "locator": "The passages on Englewood, the jewelry store of 1890 and the vault in the drug store (searchable text)",
+ "rights_status": "public_domain",
+ "rights_note": "Published in the United States before 1931.",
+ "access_notes": "The machine-read text was read on 2027-01-02. Holmes lied freely; only plain business facts are taken from it.",
+ "note": "He says he bought a small store from a physician in poor health who wished to sell, then the vacant land opposite, and built there; added a jewelry store in 1890 under I. L. Connor; and that the drug and jewelry store had for years been under the control of tenants.",
+ "what_it_supplies": [
+  "the jewelry counter in the corner store",
+  "that tenants kept the corner store before 1895"
+ ],
+ "what_it_does_not_supply": [
+  "dates that can be trusted without support",
+  "which corner the first store stood on"
+ ],
+ "tier": 2,
+ "asset_use": "text_only",
+ "verified": true
+}

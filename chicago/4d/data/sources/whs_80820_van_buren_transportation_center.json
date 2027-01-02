@@ -1,0 +1,29 @@
+{
+ "id": "whs_80820_van_buren_transportation_center",
+ "type": "photograph",
+ "citation": "'World's Fair Transportation Center', Chicago, 1893. Albertype Co. Wisconsin Historical Society, Classified File, Image ID 80820.",
+ "author": "Albertype Co.",
+ "date": "1893",
+ "describes_date": "1893",
+ "repository": "Wisconsin Historical Society",
+ "url": "https://www.wisconsinhistory.org/Records/Image/IM80820",
+ "locator": "The whole picture: an elevated view of the Illinois Central's transportation centre at Van Buren Street, from the Michigan Avenue side toward the lake.",
+ "tier": 1,
+ "rights_status": "restricted",
+ "rights_note": "The Society marks the copyright 'not evaluated' and allows no use of the image without its written permission. Looked at on its own page only. No copy is kept, and nothing is traced, measured on a copy or reproduced.",
+ "asset_use": "cross_check",
+ "verified": true,
+ "access_notes": "Looked at 2027-01-02 on the Society's page.",
+ "note": "The Society's caption: several pedestrians cross a bridge leading to trains and lake steamers.",
+ "what_it_supplies": [
+  "the broad plank ramp on timber bents, its flags and its plain rails",
+  "one truss with a flat top and sloping ends over the tracks",
+  "the parallel stairs, the low sheds, the pale kiosks and the long building with a level row of posts beyond"
+ ],
+ "what_it_does_not_supply": [
+  "any dimension",
+  "colour",
+  "the pier east of the tracks",
+  "permission to copy it"
+ ]
+}

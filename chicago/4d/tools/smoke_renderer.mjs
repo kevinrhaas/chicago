@@ -22738,8 +22738,8 @@ for (const [label, viewport, touch] of [
       count: document.getElementById('sources')?.dataset.count ?? null,
       cited: window.__chicago4d.sources.rows.some((r) => r.source_id === 'kinzie_waubun_1856') }));
     check(`${label}: the stop's source opens in Sources, whose count is the published catalog's`,
-      !!catalog && shown.rows === catalog.sources.length && shown.count === String(catalog.sources.length) && shown.cited,
-      `${shown.rows} rows, data-count ${shown.count}; index.json ${catalog ? catalog.sources.length : 'unreadable'}`, true);
+      !!catalog && shown.rows === catalog.columns.source_id.length && shown.count === String(catalog.columns.source_id.length) && shown.cited,
+      `${shown.rows} rows, data-count ${shown.count}; index.json ${catalog ? catalog.columns.source_id.length : 'unreadable'}`, true);
     await tap('#jaunt-panel [data-action="return"]');
     await atStop();
     check(`${label}: Return from the source comes back to the same stop with the drawer shut`,

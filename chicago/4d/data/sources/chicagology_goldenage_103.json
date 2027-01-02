@@ -1,0 +1,27 @@
+{
+ "id": "chicagology_goldenage_103",
+ "type": "website",
+ "citation": "Chicagology, 'The Rookery' (Golden Age page 103): reprinted newspaper reports of 1885-1958, pictures, a first-floor plan and map extracts.",
+ "author": "Chicagology (compiler)",
+ "date": "read 2027-01-02",
+ "describes_date": "1885-1958",
+ "repository": "Chicagology",
+ "url": "https://chicagology.com/goldenage/goldenage103/",
+ "locator": "Chicago Tribune of 4 December 1885, 21 February 1886, 21 August 1887 and 17 June 1888; the picture dated 1893 (rookery1893.jpg); the first-floor plan; the Inland Architect plates of September 1907 showing the rebuilt lobby.",
+ "tier": 2,
+ "rights_status": "check_required",
+ "rights_note": "Reprints of newspapers and pictures made before 1931, with modern editorial text that is not copied here. The 1893 picture names no photographer.",
+ "asset_use": "cross_check",
+ "verified": true,
+ "access_notes": "Read 2027-01-02.",
+ "note": "The Tribune of 17 June 1888 gives 'brick of a dark brown color, with brown terra cotta ornamentation', 176 ft on LaSalle, 167 ft on Adams, 160 ft high, and a white marble entrance with carvings 'brought out in gold'. The reports of 1885-86 describe the design before it was built: glass roofs over the Quincy Street walk are in them, and no photograph shows any.",
+ "what_it_supplies": [
+  "colours in words",
+  "size and use of the building",
+  "both fronts from Adams and LaSalle in 1893",
+  "the date of the rebuilt lobby"
+ ],
+ "what_it_does_not_supply": [
+  "the east front on Rookery Place"
+ ]
+}

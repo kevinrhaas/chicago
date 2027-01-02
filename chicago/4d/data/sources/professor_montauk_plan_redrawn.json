@@ -1,0 +1,26 @@
+{
+ "id": "professor_montauk_plan_redrawn",
+ "type": "illustration",
+ "citation": "The Montauk Block, typical floor plan, modern redrawing on The Architecture Professor's page.",
+ "author": "not named on the picture",
+ "date": "not dated; modern",
+ "describes_date": "1882",
+ "repository": "thearchitectureprofessor.com",
+ "url": "https://thearchitectureprofessor.com/wp-content/uploads/2021/02/img_3648.jpg",
+ "locator": "The whole drawing; about 24 px a metre when its front is taken as 89 ft.",
+ "tier": 3,
+ "rights_status": "check_required",
+ "rights_note": "A modern drawing. Read for proportions only; nothing is copied from it.",
+ "asset_use": "cross_check",
+ "verified": true,
+ "access_notes": "Read 2027-01-02.",
+ "note": "The page does not say what it was redrawn from. Its depth of 19.1 m on the west agrees with the photograph, which was solved without it.",
+ "what_it_supplies": [
+  "the rear wall and its windows",
+  "the court and its skylight"
+ ],
+ "what_it_does_not_supply": [
+  "its own source",
+  "the roof"
+ ]
+}

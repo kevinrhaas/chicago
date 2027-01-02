@@ -1,0 +1,25 @@
+{
+ "id": "sanborn_1917_chicago_v7_ashland",
+ "type": "map",
+ "citation": "Insurance Maps of Chicago, Illinois, volume 7. New York, Sanborn Map Company, 1917. Sheets 24 and 25.",
+ "author": "Sanborn Map Company",
+ "date": "1917",
+ "describes_date": "1917",
+ "repository": "Library of Congress, Geography and Map Division",
+ "url": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd410m:g4104m:g4104cm:g01790191707:01790_07_1917-0024/full/pct:50/0/default.jpg",
+ "locator": "Images 0024 and 0025: both sides of Ashland from Adams to Van Buren.",
+ "rights_status": "public_domain",
+ "rights_note": "Published in the United States before 1931.",
+ "access_notes": "Read at full size (5879 x 7323 px, 19.79 px to the metre) on 2027-01-02. No 1890s sheet in the Library of Congress set covers this block.",
+ "what_it_supplies": [
+  "street widths, lot lines and alleys",
+  "the outlines, storeys and materials of the houses still standing in 1917"
+ ],
+ "what_it_does_not_supply": [
+  "the Harrison house: flats stood on its lots by 1917",
+  "proof that a building stood in 1893"
+ ],
+ "tier": 1,
+ "asset_use": "geometry",
+ "verified": true
+}

@@ -1,0 +1,72 @@
+{
+  "structure_id": "rookery_1893",
+  "view": "lasalle_entrance_1888",
+  "model": "renderers/web/js/city-1893/rookery.js",
+  "model_sha256": "05bd30197f546945591c1b3bde97d44112847be5b544d0ba511596bc558292d7",
+  "camera_sha256": "95a4885bf780e7fddb0d22d8e4eb0202f90a412d48d0357f3ebe80705bfd4f5b",
+  "photo_sha256": "bc86211eaea8e6d0c94d94604a9816a1ee096dfef0ee32978df9e0f72ea01bef",
+  "side_by_side": "docs/RESEARCH/photo-match/rookery_1893/lasalle_entrance_1888-side-by-side.jpg",
+  "verdict": "unreviewed",
+  "differences": [
+    {
+      "what": "The doors stood flat and deep in the arch; now an oak porch comes forward to the line of the plinth, with slanting carved sides and a flat top",
+      "status": "fixed"
+    },
+    {
+      "what": "Shafts at the corners of the LaSalle entrance block and beside the corner piers, which no picture shows, are gone; one slim jointed shaft stands beside the block",
+      "status": "fixed"
+    },
+    {
+      "what": "The bays had no heads; now a pale pierced ledge runs over each, with the column capitals between",
+      "status": "fixed"
+    },
+    {
+      "what": "The stones of the block stopped short of its corners; now they meet there",
+      "status": "fixed"
+    },
+    {
+      "what": "The arched glass stands a little way behind the porch and not at the back of the vault: the 1912 view shows the roof of the porch ending against it",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The iron grille before the glass is lost in shadow in the plate; its spokes and scrolls are kept general",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The edges of the bay at the third storey were plain brick; now carved feet with ringed crosses carry its shafts",
+      "status": "fixed"
+    },
+    {
+      "what": "The arch stones had wedge gaps and a kinked edge; now tight joints, a clean curve, and a small stone at the foot of every other one",
+      "status": "fixed"
+    },
+    {
+      "what": "The beasts at the cornice ends were jointed tubes on a black box; now each is one rough worn mass at the corner of the centre, with a heavy paw hanging, and the box is gone",
+      "status": "fixed"
+    },
+    {
+      "what": "The underside of the arch had a strip of other stone along its crown; now one granite",
+      "status": "fixed"
+    },
+    {
+      "what": "Courses beside the arch and the pierced screen are cut to them",
+      "status": "fixed"
+    },
+    {
+      "what": "The beasts are blurred in the plate; their shape is kept general",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The middle doors stand open here to let visitors in",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The plate is far darker than the model, with the vault lost in shadow",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Blinds, open sashes and what stands behind the glass differ from window to window",
+      "status": "within tolerance"
+    }
+  ]
+}

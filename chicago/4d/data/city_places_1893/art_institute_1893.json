@@ -1,0 +1,224 @@
+{
+ "id": "art_institute_1893",
+ "module": "art-institute",
+ "scene": "1893_downtown",
+ "label": "World's Congress Building (Art Institute)",
+ "note": "The World's Congresses, the great series of meetings held alongside the Fair, filled this new building from May to October 1893, though it was finished only about July 1. Two temporary halls behind it, named for Columbus and Washington, seated nearly three thousand people each. The Art Institute opened its museum here on December 8, 1893. Its bronze lions had not yet come.",
+ "confidence": "documented",
+ "source_ids": [
+  "johnson_1898_columbian_exposition_v4",
+  "artic_2019_early_years_michigan_avenue",
+  "inland_architect_1893_12_art_institute_plans",
+  "rand_mcnally_1893_downtown_views"
+ ],
+ "corner": "east side of Michigan Avenue at the foot of Adams Street; the origin is the middle of the west front on the line of the wings; u east, v north",
+ "address": "Michigan Avenue at the foot of Adams Street",
+ "e": 1151.5,
+ "n": -814,
+ "deg": 0,
+ "parts": [
+  {
+   "ring": [
+    [
+     0,
+     49.1
+    ],
+    [
+     0,
+     14.8
+    ],
+    [
+     0,
+     -14.8
+    ],
+    [
+     0,
+     -49.1
+    ],
+    [
+     14,
+     -49.1
+    ],
+    [
+     14,
+     49.1
+    ]
+   ],
+   "top": 18.8,
+   "label": "west range"
+  },
+  {
+   "ring": [
+    [
+     -4.5,
+     -14.8
+    ],
+    [
+     0,
+     -14.8
+    ],
+    [
+     0,
+     14.8
+    ],
+    [
+     -4.5,
+     14.8
+    ]
+   ],
+   "top": 21,
+   "label": "entrance pavilion"
+  },
+  {
+   "ring": [
+    [
+     14,
+     31.8
+    ],
+    [
+     53.05,
+     31.8
+    ],
+    [
+     53.05,
+     49.1
+    ],
+    [
+     14,
+     49.1
+    ]
+   ],
+   "top": 18.8,
+   "label": "north wing"
+  },
+  {
+   "ring": [
+    [
+     14,
+     -49.1
+    ],
+    [
+     53.05,
+     -49.1
+    ],
+    [
+     53.05,
+     -31.8
+    ],
+    [
+     14,
+     -31.8
+    ]
+   ],
+   "top": 18.8,
+   "label": "south wing"
+  },
+  {
+   "ring": [
+    [
+     14,
+     -8.2
+    ],
+    [
+     19.5,
+     -8.2
+    ],
+    [
+     19.5,
+     8.2
+    ],
+    [
+     14,
+     8.2
+    ]
+   ],
+   "top": 22,
+   "label": "central block"
+  },
+  {
+   "ring": [
+    [
+     14,
+     9.2
+    ],
+    [
+     49.2,
+     9.2
+    ],
+    [
+     49.2,
+     29.4
+    ],
+    [
+     14,
+     29.4
+    ]
+   ],
+   "top": 12,
+   "label": "Hall of Columbus (temporary)"
+  },
+  {
+   "ring": [
+    [
+     14,
+     -29.4
+    ],
+    [
+     49.2,
+     -29.4
+    ],
+    [
+     49.2,
+     -9.2
+    ],
+    [
+     14,
+     -9.2
+    ]
+   ],
+   "top": 12,
+   "label": "Hall of Washington (temporary)"
+  },
+  {
+   "ring": [
+    [
+     -15.3,
+     -18.3
+    ],
+    [
+     -4.5,
+     -18.3
+    ],
+    [
+     -4.5,
+     18.3
+    ],
+    [
+     -15.3,
+     18.3
+    ]
+   ],
+   "top": 2.2,
+   "label": "steps and terrace",
+   "solid": false
+  }
+ ],
+ "scene_supplies": "Michigan Avenue, its walks and lamps, and the park north, south and east. The module draws the steps, the terrace and the raised lawn against the walls.",
+ "stand": {
+  "u": -34,
+  "v": -8,
+  "look": [
+   0,
+   0,
+   8
+  ],
+  "label": "across Michigan Avenue, at the corner of Adams"
+ },
+ "liberties": [
+  "The stone's exact colour, the door leaves and the rooms seen through the glass are chosen.",
+  "The carved panels are modelled after the Parthenon frieze they copy; single figures are simplified.",
+  "The north side repeats the south side, as the plans have it.",
+  "The walls of the court and the outsides of the two temporary halls: no picture shows them.",
+  "The frieze is left without names: the only picture of 1893 is too small to read."
+ ]
+}

@@ -489,6 +489,10 @@ def read_tree():
     downtown = SIDECARS / DOWNTOWN / "index.json"
     if downtown.exists():
         scenes[DOWNTOWN] = downtown_structure_ids(load_json(downtown))
+    # T-4935: the other 1893 districts have no structure records; their buildings are place records.
+    for d in sorted(SIDECARS.glob("1893_*")):
+        if d.name != DOWNTOWN and (d / "index.json").exists():
+            scenes[d.name] = []
     views = {}
     if VIEWS.exists():
         for f in sorted(VIEWS.glob("*/*.json")):

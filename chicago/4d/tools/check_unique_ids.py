@@ -114,6 +114,12 @@ IDENTICAL_ONLY = [("tools/research_spend_baseline.json", "raised"),
 # leaves the same key elsewhere held, and an entry whose key has left its file is
 # reported so it is deleted rather than left to excuse a later list.
 MULTISETS: dict[tuple[str, str], str] = {
+    ("data/sidecars/1835/sources/index.json", "citation"):
+        "one source's citation, parallel to columns.source_id: two records of one book read alike (T-4954)",
+    ("data/sidecars/1835/sources/index.json", "type"):
+        "one source's type, parallel to columns.source_id: sources share a type (T-4954)",
+    ("data/sidecars/1835/sources/index.json", "use"):
+        "one source's use, parallel to columns.source_id: sources share a use (T-4954)",
     ("data/narration/street/1812.json", "m"):
         "one stand-in's voice, parallel to data/tales/1812.json stand_ins.m: stand-ins share a voice (T-3553)",
     ("data/narration/street/1812.json", "f"):

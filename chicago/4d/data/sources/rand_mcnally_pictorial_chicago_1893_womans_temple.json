@@ -1,0 +1,26 @@
+{
+ "id": "rand_mcnally_pictorial_chicago_1893_womans_temple",
+ "type": "photograph",
+ "citation": "'The Woman's Temple, LaSalle and Monroe Streets.' Halftone plate in Rand, McNally & Co.'s Pictorial Chicago (Chicago: Rand, McNally & Co., 1893).",
+ "author": "Rand, McNally & Co. (publisher); photographer not named",
+ "date": "1893 (publication)",
+ "describes_date": "by 1893",
+ "repository": "Internet Archive, randmcnallycospi00rand_0",
+ "url": "https://archive.org/details/randmcnallycospi00rand_0",
+ "locator": "Scan leaf 38.",
+ "tier": 1,
+ "rights_status": "public_domain",
+ "rights_note": "Published in the United States before 1931, so in the public domain. The reference copy for the image gate is a reduced copy of the plate; no texture or traced mesh is taken from it.",
+ "asset_use": "cross_check",
+ "verified": true,
+ "access_notes": "Read 2027-01-02.",
+ "note": "A heavily retouched print of a photograph by J. W. Taylor (taylor_womans_temple_c1892): the same carriages and signs, with the sky and shadows painted in.",
+ "what_it_supplies": [
+  "both street fronts, storey by storey, the corner turret, gables, dormers and roofs",
+  "heights and plan through its solved camera"
+ ],
+ "what_it_does_not_supply": [
+  "colour",
+  "the west and south walls"
+ ]
+}

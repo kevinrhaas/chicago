@@ -1,0 +1,24 @@
+{
+ "id": "robinson_1886_v4_plate8_ashland",
+ "type": "map",
+ "citation": "Robinson's Atlas of the City of Chicago, Illinois. New York, E. Robinson, 1886. Volume 4, plate 8 (W. 1/2 of N.W. 1/4, Section 17-39-14).",
+ "author": "E. Robinson",
+ "date": "1886",
+ "describes_date": "1886",
+ "repository": "Curtis Wright Maps (dealer scan)",
+ "url": "https://curtiswrightmaps.com/product/w-1-2-of-n-w-1-4-section-17-39-14/",
+ "locator": "Plate 8: the east side of Ashland from Madison to Harrison.",
+ "rights_status": "public_domain",
+ "rights_note": "Published in the United States before 1931.",
+ "access_notes": "Read from the dealer's preview scan on 2027-01-02. The west side of the street falls on another plate, not found.",
+ "what_it_supplies": [
+  "the old even numbers 222 to 248 on the east side south of Jackson",
+  "lot widths and outlines opposite the Harrison house"
+ ],
+ "what_it_does_not_supply": [
+  "the Harrison lot"
+ ],
+ "tier": 1,
+ "asset_use": "cross_check",
+ "verified": true
+}

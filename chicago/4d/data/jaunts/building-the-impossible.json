@@ -1,0 +1,364 @@
+{
+  "schema_version": 1,
+  "content_version": 1,
+  "id": "building-the-impossible",
+  "title": "Building the Impossible, Part 1: The Partners",
+  "premise": "Daniel Burnham could sell anything. John Root could draw it. In 1890 the two partners took on a world's fair with no site, no plans and almost no time. Follow them through the Chicago they built, to the week one of them died.",
+  "category": "World’s Fair 1893",
+  "menu_group": "Architecture",
+  "grade_band": "6-8",
+  "audience": "adults",
+  "content_warning": "A death from illness and one swear word.",
+  "scene": "1893_downtown",
+  "opening": {
+    "text": "JAUNT: BUILDING THE IMPOSSIBLE. Downtown Chicago, where the towers are new. Two men put up more of them than anyone else. Daniel Burnham is big, blue-eyed and sure of himself. John Root plays the piano, talks in pictures and draws faster than other men think. They have been partners for eighteen years.\n\nIn 1890 Congress gives Chicago the World's Fair, and the fair gives Burnham and Root the job: raise a city of palaces on a swamp, in about two years. This is the story of how it began, and what it cost. Six stops downtown, then on to Jackson Park.",
+    "read_s": 29
+  },
+  "default_mode": "fly",
+  "allowed_modes": [
+    "walk",
+    "fly",
+    "instantly"
+  ],
+  "long_form": true,
+  "ambience": {
+    "hour": "morning",
+    "season": "winter"
+  },
+  "stops": [
+    {
+      "id": "the-montauk",
+      "destination": {
+        "kind": "anchor",
+        "id": "montauk_monroe"
+      },
+      "text": "The Montauk Block, 1882: ten storeys of plain brick, the building that made Burnham and Root famous. It sits on a raft of iron rails buried in concrete, because Chicago is built on mud and a tall building has to float. The partners were so sure of it that they moved their own office in. Not everyone loved the look. Years later a very polite client told Root that he admired his work immensely, except for one thing. He did not like the Montauk Block. Root clapped him on the shoulder. 'My dear Mr. X.,' he said, 'who in h— does?' That was on 10 January 1891. It was Root's forty-first birthday. He had five days to live.",
+      "evidence": [
+        "montauk",
+        "raft",
+        "mr-x",
+        "stands"
+      ],
+      "read_s": 34,
+      "next": "the-office"
+    },
+    {
+      "id": "the-office",
+      "destination": {
+        "kind": "anchor",
+        "id": "rookery_lasalle"
+      },
+      "text": "When the Rookery was finished the firm moved up in the world, to an office on its top floor. From there, on 12 December 1890, Burnham wrote to five of the best architects in the East and offered them a World's Fair. They were not impressed. In New York, the word was that Chicago would put on a cattle show. The Easterners met to talk it over, and when one of them began with some careful opening remarks, Richard Hunt, the oldest of them, cut him off: 'Damn your preliminaries, get down to facts!' Burnham took the train east, sat them down to dinner, and talked. It took everything he had, but all five agreed to come. Now they would have to be shown the swamp.",
+      "evidence": [
+        "office",
+        "letter",
+        "hunt",
+        "cattle-show",
+        "stands"
+      ],
+      "read_s": 36,
+      "next": "the-meeting"
+    },
+    {
+      "id": "the-meeting",
+      "destination": {
+        "kind": "anchor",
+        "id": "rookery_light_court"
+      },
+      "text": "Walk in under the glass. On Saturday, 10 January 1891, the architects gathered upstairs for their first meeting. Root was just off the train from Georgia, tired and cheerful. Burnham drove the visitors out to Jackson Park. It was bitterly cold. That night the directors gave them a dinner, and Burnham stood up. Twice before, he said, the country had called on its people to put themselves last: in 1776 and in 1861. Now it was calling again. 'The success of this undertaking depends upon team work: if you work for the Exposition as a whole, it will be a great success.' He meant it. He needed ten proud men to build one thing together. He thought he had John Root to help him.",
+      "evidence": [
+        "first-meeting",
+        "speech",
+        "stands"
+      ],
+      "read_s": 35,
+      "next": "the-cold"
+    },
+    {
+      "id": "the-cold",
+      "destination": {
+        "kind": "anchor",
+        "id": "womans_temple_lasalle"
+      },
+      "text": "On Sunday Root had the visitors to his house on the North Side. When they left he went out into the wind in his evening clothes to see them to their carriages. On Monday he had a cold. By that afternoon it was pneumonia. Burnham hardly left him for three days. 'You won't leave me again, will you?' Root asked. On Thursday evening, Burnham stepped out to see Root's wife. An aunt came to tell them. At the end Root had moved his hands over the blanket as if it were a keyboard. 'Do you hear that; isn't it wonderful? That is what I call music.' This tower, the Woman's Temple, was one of the last he designed. Its walls were only just rising when he died.",
+      "evidence": [
+        "roots-house",
+        "last-days",
+        "temple",
+        "stands"
+      ],
+      "read_s": 36,
+      "next": "the-dream"
+    },
+    {
+      "id": "the-dream",
+      "destination": {
+        "kind": "anchor",
+        "id": "rookery_lasalle"
+      },
+      "text": "February 1891, the Rookery again. Burnham has lost his partner, and his friends have had to talk him into staying. Now the architects come back with their drawings. One by one they pin them to the wall. George Post unrolls a dome four hundred and fifty feet high. A murmur goes round. Post turns. 'I don't think I shall advocate that dome; probably I shall modify the building.' Charles McKim quietly pulls back his great porch. Nobody orders them to. The light goes. The room is silent except for the man speaking. In the corner the sculptor Saint-Gaudens has not said a word all day. He crosses to Burnham and takes both his hands. 'Look here, old fellow, do you realize that this is the greatest meeting of artists since the fifteenth century!'",
+      "evidence": [
+        "stay-on",
+        "february",
+        "stands"
+      ],
+      "read_s": 38,
+      "next": "the-trains"
+    },
+    {
+      "id": "the-trains",
+      "destination": {
+        "kind": "anchor",
+        "id": "van_buren_viaduct_foot"
+      },
+      "text": "Van Buren Street, the summer of 1893. The drawings have become a city, and this is how you reach it. Climb the long wooden ramp over the Illinois Central tracks. On the far side a World's Fair train is waiting, with another close behind it, eight cars or so to a train. Ten cents, fifteen minutes, no stops. Before the season is out more than forty thousand of them will have left from here for Jackson Park. They run to a place where, on that January afternoon, there was nothing but sand, foam and a few crippled oaks, and a man on a pier shouting that it could not be done. Go and see what he was shouting at.",
+      "evidence": [
+        "viaduct",
+        "trains",
+        "stands"
+      ],
+      "read_s": 34,
+      "next": "finish"
+    }
+  ],
+  "legs": [
+    {
+      "story": "South to LaSalle Street and the building they moved to next.",
+      "evidence": [
+        "office"
+      ],
+      "story_evidence": [
+        "office"
+      ]
+    },
+    {
+      "story": "In through the doors, to the court under the glass roof.",
+      "evidence": [
+        "first-meeting"
+      ],
+      "story_evidence": [
+        "first-meeting"
+      ]
+    },
+    {
+      "story": "Up LaSalle Street to the Woman's Temple.",
+      "evidence": [
+        "temple"
+      ],
+      "story_evidence": [
+        "temple"
+      ]
+    },
+    {
+      "story": "Back to the Rookery, a month later.",
+      "evidence": [
+        "february"
+      ],
+      "story_evidence": [
+        "february"
+      ]
+    },
+    {
+      "story": "East to the lakefront, and on to the summer of 1893.",
+      "evidence": [
+        "viaduct"
+      ],
+      "story_evidence": [
+        "viaduct"
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "finish",
+      "text": "Burnham finished the fair without his partner. He told people that in eighteen years together they had never had a written agreement, or a quick word. At the grand dinner given for him when the work was nearly done, he would not take the credit alone. Root's 'busy hands', he said, 'had shaped a plan which we have followed ever since'.\n\nPart 2 begins in Jackson Park, on the day of the cold.",
+      "read_s": 21,
+      "completion_eligible": true,
+      "default": true,
+      "then": {
+        "scene": "1893",
+        "jaunt": "building-the-impossible-jackson-park",
+        "label": "On to Part 2: Jackson Park"
+      }
+    }
+  ],
+  "keepsake": {
+    "family": "Livelihood",
+    "id": "building-impossible-letter",
+    "title": "An invitation, December 1890",
+    "text": "Burnham to the Eastern architects: 'I can assure you that your intents and purposes of design, once agreed upon by the Committee, shall be carried out as you wish'."
+  },
+  "evidence": [
+    {
+      "id": "montauk",
+      "text": "The Montauk Block, ten storeys, was finished in 1882 to the design of Burnham & Root, who had their offices there.",
+      "confidence": "attested",
+      "sources": [
+        "moore_1921_daniel_burnham_v1",
+        "chicagology_goldenage_012"
+      ],
+      "locator": "Moore, the pages on the Montauk Building; Chicagology, Montauk Block."
+    },
+    {
+      "id": "raft",
+      "text": "In the Montauk, metal was first used in the foundations: iron rails bedded in concrete spread the load on Chicago's soft clay.",
+      "confidence": "attested",
+      "sources": [
+        "moore_1921_daniel_burnham_v1",
+        "monroe_1896_john_wellborn_root"
+      ],
+      "locator": "Moore, the passage on the Montauk foundations; Monroe, the pages on the Montauk and the Rookery foundations."
+    },
+    {
+      "id": "mr-x",
+      "text": "On Saturday 10 January 1891, his forty-first birthday, Root went to the office 'in a gay humor'. A client told him, 'I like most of your buildings immensely, but I do not like the Montauk Block.' Root answered, 'My dear Mr. X., who in h— does?' He died on Thursday the fifteenth.",
+      "confidence": "attested",
+      "sources": [
+        "monroe_1896_john_wellborn_root"
+      ],
+      "locator": "Printed pp. 257-260."
+    },
+    {
+      "id": "office",
+      "text": "When the Rookery was finished the firm moved into larger offices there.",
+      "confidence": "attested",
+      "sources": [
+        "moore_1921_daniel_burnham_v1"
+      ],
+      "locator": "The passage following the account of the Montauk Building."
+    },
+    {
+      "id": "letter",
+      "text": "Burnham's letter of 12 December 1890 invited Hunt, McKim Mead & White, Post, Peabody & Stearns and Van Brunt & Howe: 'I can assure you that your intents and purposes of design, once agreed upon by the Committee, shall be carried out as you wish'.",
+      "confidence": "attested",
+      "sources": [
+        "moore_1921_daniel_burnham_v1"
+      ],
+      "locator": "Printed pp. 40-41."
+    },
+    {
+      "id": "hunt",
+      "text": "At the meeting in McKim, Mead & White's office Hunt interrupted McKim's preliminary remarks: 'Damn your preliminaries, get down to facts!' Burnham dined with the Eastern men in New York on 22 December and won them over.",
+      "confidence": "attested",
+      "sources": [
+        "moore_1921_daniel_burnham_v1"
+      ],
+      "locator": "Printed pp. 41-42."
+    },
+    {
+      "id": "cattle-show",
+      "text": "The Eastern architects shared 'the general Eastern feeling that a Columbian Exposition in Chicago would be little more than a cattle-show'.",
+      "confidence": "attested",
+      "sources": [
+        "monroe_1896_john_wellborn_root"
+      ],
+      "locator": "Printed p. 249."
+    },
+    {
+      "id": "first-meeting",
+      "text": "The first meeting was held on 10 January 1891 in the office of Burnham & Root with Hunt in the chair. Root, who had been in Georgia, arrived that day and stayed at the office while Burnham drove the visitors to Jackson Park.",
+      "confidence": "attested",
+      "sources": [
+        "moore_1921_daniel_burnham_v1"
+      ],
+      "locator": "Printed p. 43."
+    },
+    {
+      "id": "speech",
+      "text": "At the dinner that night Burnham compared the fair to 1776 and 1861: 'So the times now demand self-sacrifice. The success of this undertaking depends upon team work: if you work for the Exposition as a whole, it will be a great success.'",
+      "confidence": "attested",
+      "sources": [
+        "moore_1921_daniel_burnham_v1"
+      ],
+      "locator": "Printed p. 43."
+    },
+    {
+      "id": "roots-house",
+      "text": "Root received the visitors on Sunday at his home on Astor Street and 'went out into the cold wind to see them into their carriages'.",
+      "confidence": "attested",
+      "sources": [
+        "moore_1921_daniel_burnham_v1"
+      ],
+      "locator": "Printed pp. 43-44. Monroe makes it an informal supper (p. 260)."
+    },
+    {
+      "id": "last-days",
+      "text": "Burnham's account of the three days, of Root's 'You won't leave me again, will you?' and of his last words as his aunt reported them: 'Do you hear that; isn't it wonderful? That is what I call music.'",
+      "confidence": "attested",
+      "sources": [
+        "moore_1921_daniel_burnham_v1"
+      ],
+      "locator": "Printed p. 44."
+    },
+    {
+      "id": "temple",
+      "text": "Burnham & Root designed the Woman's Temple. The underground walls were being built in July 1890 and its owners moved in during April 1892; Root died in January 1891.",
+      "confidence": "inferred",
+      "sources": [
+        "chicagology_goldenage_100",
+        "monroe_1896_john_wellborn_root"
+      ],
+      "reasoning": "The dates put his death between the foundations and the opening."
+    },
+    {
+      "id": "stay-on",
+      "text": "'When he died I remained with the Exposition only in deference to the judgment and wishes of my friends among the directors.'",
+      "confidence": "attested",
+      "sources": [
+        "moore_1921_daniel_burnham_v1"
+      ],
+      "locator": "Printed p. 45."
+    },
+    {
+      "id": "tribute",
+      "text": "At the dinner given in his honour Burnham said that Root 'fell just when his busy hands had shaped a plan which we have followed ever since; then Codman passed away, but until we also go, they will dwell with us; their shining faces scarce out of sight'.",
+      "confidence": "attested",
+      "sources": [
+        "moore_1921_daniel_burnham_v1"
+      ],
+      "locator": "Printed p. 74."
+    },
+    {
+      "id": "february",
+      "text": "The February meeting at Burnham's office: the drawings put on the wall one by one, Post's dome of 450 feet, McKim's portico, the silence, and Post's words, 'I don't think I shall advocate that dome; probably I shall modify the building.' Saint-Gaudens took both of Burnham's hands: 'Look here, old fellow, do you realize that this is the greatest meeting of artists since the fifteenth century!'",
+      "confidence": "attested",
+      "sources": [
+        "moore_1921_daniel_burnham_v1"
+      ],
+      "locator": "Printed pp. 46-47."
+    },
+    {
+      "id": "viaduct",
+      "text": "A viaduct at Van Buren Street carried passengers over the Illinois Central tracks to the fair trains and the boat pier.",
+      "confidence": "attested",
+      "sources": [
+        "johnson_1897_columbian_exposition_v1"
+      ],
+      "locator": "Printed pp. 94-95."
+    },
+    {
+      "id": "trains",
+      "text": "Special World's Fair trains ran from the pier at the foot of Van Buren Street to the Exposition 'without stopping': fifteen minutes, every five or ten minutes, ten cents each way. In the season 40,116 express trains ran, usually of eight cars.",
+      "confidence": "attested",
+      "sources": [
+        "official_directory_columbian_1893",
+        "higinbotham_1898_fair_report"
+      ],
+      "locator": "Official Directory, the directions for reaching the grounds by the Illinois Central; the President's report, printed p. 307, for the count of trains."
+    },
+    {
+      "id": "stands",
+      "text": "The places the visitor stands in the streets and the Rookery court.",
+      "confidence": "reconstructed",
+      "sources": [
+        "rand_mcnally_1893_downtown_views"
+      ],
+      "liberty": "L-1893-jaunt-building-the-impossible",
+      "reasoning": "A standing place chosen for the story."
+    }
+  ],
+  "review_required": false,
+  "liberties": [
+    "L-1893-jaunt-building-the-impossible"
+  ]
+}

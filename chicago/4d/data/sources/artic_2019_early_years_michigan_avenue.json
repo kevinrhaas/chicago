@@ -1,0 +1,27 @@
+{
+ "id": "artic_2019_early_years_michigan_avenue",
+ "type": "website",
+ "citation": "James Allan, '125 Years on Michigan Avenue: The Early Years', Art Institute of Chicago, 4 January 2019, with photographs from the museum's archives.",
+ "author": "James Allan; photographers not stated",
+ "date": "2019-01-04",
+ "describes_date": "c. 1893 to after 1894",
+ "repository": "Art Institute of Chicago",
+ "url": "https://www.artic.edu/articles/726/125-years-on-michigan-avenue-the-early-years",
+ "locator": "The view from the southwest before the lions; the square front elevation with the lions; the platform in one of the temporary halls.",
+ "tier": 4,
+ "rights_status": "check_required",
+ "rights_note": "The page does not state the photographs' authors or rights. They are compared with and measured, never reproduced.",
+ "asset_use": "cross_check",
+ "verified": true,
+ "access_notes": "Read 2027-01-02.",
+ "note": "The view from the southwest has no lions. The Trocadero sign to the north places it in 1893. The front elevation is of 1894 or later.",
+ "what_it_supplies": [
+  "the entrance without lions or lamp standards",
+  "the proportions of the west front",
+  "the opening of the museum on 8 December 1893"
+ ],
+ "what_it_does_not_supply": [
+  "the lettering of the frieze in July 1893",
+  "colour"
+ ]
+}

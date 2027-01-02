@@ -1,0 +1,72 @@
+{
+ "structure_id": "stock_yards_gate_1893",
+ "module": "stock-yards-gate",
+ "source_id": "chicago_of_today_1891_stock_yards_gate",
+ "photo": "gate_1891.jpg",
+ "solve": "Twenty-four points of the gate and station (the survey drawing of the gate; the station triangulated with the other photograph) and ten points of the Exchange Building seen through the arch. Focal length, rise and roll were free. Mean error 3.8 px, worst 8.8 px.",
+ "image_px": [
+  1600,
+  1096
+ ],
+ "principal_px": [
+  800.0,
+  790.84
+ ],
+ "focal_px": 1816.94,
+ "eye": [
+  29.338,
+  4.258,
+  1.658
+ ],
+ "basis_right_up_forward": [
+  [
+   -0.294881,
+   0.955465,
+   -0.011498
+  ],
+  [
+   0.023683,
+   0.019338,
+   0.999532
+  ],
+  [
+   -0.955241,
+   -0.29447,
+   0.02833
+  ]
+ ],
+ "fit": {
+  "points": 34,
+  "mean_px": 3.8,
+  "worst_px": 8.8
+ },
+ "sun_uvy": [
+  0.62,
+  -0.42,
+  1.05
+ ],
+ "aim": [
+  0,
+  -4
+ ],
+ "others": [
+  {
+   "module": "stock-yards-exchange",
+   "e": 0,
+   "n": 0,
+   "deg": 0
+  },
+  {
+   "module": "stock-yards",
+   "e": 0,
+   "n": 0,
+   "deg": 0
+  },
+  {
+   "module": "stock-yards-packing",
+   "e": 0,
+   "n": 0,
+   "deg": 0
+  }
+ ]
+}

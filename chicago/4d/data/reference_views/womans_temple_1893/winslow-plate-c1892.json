@@ -1,0 +1,49 @@
+{
+  "structure_id": "womans_temple_1893",
+  "module": "womans-temple",
+  "source_id": "inland_architect_winslow_plate_womans_temple",
+  "photo": "winslow-plate-c1892.jpg",
+  "sun_uvy": [
+    0.66,
+    -0.1,
+    0.75
+  ],
+  "solve": "Plan and heights as for the 1893 Rand McNally view; the points are the corner, the string courses and cornice at the turrets of both wings, arch crowns and the gable stars.",
+  "credit": "photographer not named; plate of the Winslow Brothers Company's ironwork, \"The Temple, Chicago. Burnham & Root, Architects\"; the page's date of August 1890 is earlier than the finished building it shows",
+  "image_px": [
+    1127,
+    1600
+  ],
+  "principal_px": [
+    512.72,
+    1094.83
+  ],
+  "focal_px": 1043.94,
+  "eye": [
+    32.771,
+    17.722,
+    12.745
+  ],
+  "basis_right_up_forward": [
+    [
+      -0.663677,
+      0.748019,
+      4.2e-05
+    ],
+    [
+      -0.002048,
+      -0.001874,
+      0.999996
+    ],
+    [
+      -0.748017,
+      -0.663674,
+      -0.002775
+    ]
+  ],
+  "fit": {
+    "points": 24,
+    "mean_px": 5.4,
+    "worst_px": 16.2
+  }
+}

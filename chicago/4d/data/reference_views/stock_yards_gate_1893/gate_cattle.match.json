@@ -1,0 +1,44 @@
+{
+ "structure_id": "stock_yards_gate_1893",
+ "view": "gate_cattle",
+ "model": "renderers/web/js/city-1893/stock-yards-gate.js",
+ "model_sha256": "0c1b9baa07edcd112e5d233ff6af568795bbfa12c48a6a3c40a30496d5294ff2",
+ "camera_sha256": "ffcd4312de870ce5dad00d10d8504365a699580d39f6ee1754d26a3c20a55c6b",
+ "photo_sha256": "c87546eb9ca04ad04bca95cf7ac6fe7d39bb40e9c4f642bbc40307a703abeb7c",
+ "side_by_side": "docs/RESEARCH/photo-match/stock_yards_gate_1893/gate_cattle-side-by-side.jpg",
+ "verdict": "matches",
+ "differences": [
+  {
+   "what": "Arches, gable panel, rock-faced walls, seamed roofs, oriel and turret shafts recut as in the 1891 view",
+   "status": "fixed"
+  },
+  {
+   "what": "Rock-faced walls: every block now stands 5 to 12 cm off the wall with a tilted, broken face and a ragged lower edge, in paler stone; blocks are cut to the curve over the arches",
+   "status": "fixed"
+  },
+  {
+   "what": "Belt courses: thin ledges 0.3 to 0.4 m out with a hollow under them and sooty stones below, so the dark band under each has the photograph's depth",
+   "status": "fixed"
+  },
+  {
+   "what": "Made later than 1891: finial on the gable, plain grille, lamp bracket and picket gate are not drawn",
+   "status": "not shown"
+  },
+  {
+   "what": "The large elevated structure behind the gate is later than the 1891 atlas",
+   "status": "not shown"
+  },
+  {
+   "what": "The pen beside the gate is fenced with tight boards here and slightly open planks in the render",
+   "status": "within tolerance"
+  },
+  {
+   "what": "The grille with scrolls follows the 1891 picture",
+   "status": "within tolerance"
+  },
+  {
+   "what": "Cattle, wagon and people",
+   "status": "not shown"
+  }
+ ]
+}

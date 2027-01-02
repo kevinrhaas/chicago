@@ -230,6 +230,77 @@
       "local_n": -10606,
       "yaw_deg": 183,
       "pitch_deg": 9
+    },
+    {
+      "id": "service_building_corner",
+      "label": "Service Building, the south-east corner",
+      "short": "Service Building",
+      "local_e": 4296.4,
+      "local_n": -11668.3,
+      "yaw_deg": 308,
+      "pitch_deg": 5
+    },
+    {
+      "id": "cold_storage_front",
+      "label": "Cold Storage House, the east front",
+      "short": "Cold Storage",
+      "local_e": 4313.3,
+      "local_n": -12098.4,
+      "yaw_deg": 270,
+      "pitch_deg": 12
+    },
+    {
+      "id": "music_hall_front",
+      "label": "Music Hall, the landward front",
+      "short": "Music Hall",
+      "local_e": 5128.6,
+      "local_n": -11741.3,
+      "yaw_deg": 62,
+      "pitch_deg": 6
+    },
+    {
+      "id": "manufactures_south_door",
+      "label": "Manufactures and Liberal Arts, the south door",
+      "short": "Manufactures door",
+      "local_e": 5002.3,
+      "local_n": -11818.3,
+      "yaw_deg": 337,
+      "pitch_deg": 12
+    },
+    {
+      "id": "administration_plaza",
+      "label": "The plaza before the Administration Building",
+      "short": "Administration plaza",
+      "local_e": 4790.3,
+      "local_n": -11975.4,
+      "yaw_deg": 228,
+      "pitch_deg": 14
+    },
+    {
+      "id": "grand_basin_head",
+      "label": "Head of the Grand Basin, beside the Columbian Fountain",
+      "short": "Head of the basin",
+      "local_e": 4824.08,
+      "local_n": -11954.1,
+      "yaw_deg": 67
+    },
+    {
+      "id": "grand_basin_east_end",
+      "label": "Court of Honor from the foot of the Grand Basin",
+      "short": "Court of Honor",
+      "local_e": 5221.3,
+      "local_n": -11874.6,
+      "yaw_deg": 250,
+      "pitch_deg": 4
+    },
+    {
+      "id": "jackson_park_pier",
+      "label": "The great pier, looking back at the park",
+      "short": "Pier, looking back",
+      "local_e": 5350.4,
+      "local_n": -11861.6,
+      "yaw_deg": 262,
+      "pitch_deg": 5
     }
   ],
   "note": "Walk the fairgrounds, the Midway and the surrounding streets. Open the ground evidence for the map registration, working lake stage and reconstructed grades."

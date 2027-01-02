@@ -1,0 +1,182 @@
+{
+ "image_px": [
+  1600,
+  882
+ ],
+ "points": [
+  {
+   "name": "bank gable stack",
+   "uvy": [
+    -122.45,
+    -6,
+    17.66
+   ],
+   "px": [
+    258.5,
+    319.5
+   ]
+  },
+  {
+   "name": "bank N front, W corner shoulder",
+   "uvy": [
+    -131.1,
+    -6,
+    10.25
+   ],
+   "px": [
+    386.5,
+    419.9
+   ]
+  },
+  {
+   "name": "bank N front, E corner shoulder",
+   "uvy": [
+    -113.8,
+    -6,
+    10.25
+   ],
+   "px": [
+    149.9,
+    419.9
+   ]
+  },
+  {
+   "name": "bank N front, W corner foot",
+   "uvy": [
+    -131.1,
+    -6,
+    0
+   ],
+   "px": [
+    386.5,
+    557.6
+   ]
+  },
+  {
+   "name": "bank N front, E corner foot",
+   "uvy": [
+    -113.8,
+    -6,
+    0
+   ],
+   "px": [
+    151.6,
+    559.8
+   ]
+  },
+  {
+   "name": "bank window 1",
+   "uvy": [
+    -116.3,
+    -6,
+    8.1
+   ],
+   "px": [
+    184.4,
+    452.8
+   ]
+  },
+  {
+   "name": "bank window 6",
+   "uvy": [
+    -128.7,
+    -6,
+    8.1
+   ],
+   "px": [
+    349.5,
+    452.8
+   ]
+  },
+  {
+   "name": "offices gable stack",
+   "uvy": [
+    -198.35,
+    -6,
+    17.66
+   ],
+   "px": [
+    1346.5,
+    323.2
+   ]
+  },
+  {
+   "name": "offices E corner shoulder",
+   "uvy": [
+    -189.7,
+    -6,
+    10.25
+   ],
+   "px": [
+    1217.7,
+    412.6
+   ]
+  },
+  {
+   "name": "offices W corner shoulder",
+   "uvy": [
+    -207,
+    -6,
+    10.25
+   ],
+   "px": [
+    1469.5,
+    416.9
+   ]
+  },
+  {
+   "name": "offices E corner foot",
+   "uvy": [
+    -189.7,
+    -6,
+    0
+   ],
+   "px": [
+    1213.5,
+    577.4
+   ]
+  },
+  {
+   "name": "offices W corner foot",
+   "uvy": [
+    -207,
+    -6,
+    0
+   ],
+   "px": [
+    1475.4,
+    584.7
+   ]
+  },
+  {
+   "name": "main wall foot W",
+   "uvy": [
+    -189.7,
+    -27.25,
+    0
+   ],
+   "px": [
+    1157.9,
+    522.4
+   ]
+  }
+ ],
+ "free": [
+  "focal",
+  "rise",
+  "roll"
+ ],
+ "start": {
+  "eye": [
+   -168,
+   87,
+   18
+  ],
+  "look": [
+   -165,
+   -10,
+   6
+  ],
+  "focal_px": 1335
+ }
+}

@@ -1,0 +1,54 @@
+{
+ "structure_id": "worlds_congress_building_1893",
+ "module": "art-institute",
+ "photo": "before-lions-from-southwest.jpg",
+ "source": "Art Institute of Chicago archives, c. 1893, before the lions; the 700 px copy enlarged twice",
+ "sun_uvy": [
+  -0.28,
+  -0.58,
+  1
+ ],
+ "aim": [
+  10,
+  -20
+ ],
+ "solve": "One solution of this picture with the other two (82 points in the front elevation, 87 in the 1898 frontispiece, 38 here or there) scaled by the 98.1 m front gave the building; then this camera alone, without lens distortion, was fitted to 27 corners of the model as built (on a vertical edge only its place across the picture was read): mean 1.1 px, worst 2.3 px. Heights are over the walk before the steps, 1.1 m below the lawn at the wall. LIGHT: sun high in the south-south-west: the front cornice shades the wall to the arches' springing (3.4 m for 0.9 m out), the south cornice only the frieze; read off the picture.",
+ "image_px": [
+  1400,
+  1024
+ ],
+ "principal_px": [
+  735.77,
+  602.32
+ ],
+ "focal_px": 912.91,
+ "eye": [
+  -43.129,
+  -63.253,
+  0.841
+ ],
+ "basis_right_up_forward": [
+  [
+   0.623793,
+   -0.781589,
+   -0.000979
+  ],
+  [
+   -0.027798,
+   -0.023437,
+   0.999339
+  ],
+  [
+   0.781095,
+   0.623353,
+   0.036347
+  ]
+ ],
+ "fit": {
+  "points": 27,
+  "mean_px": 1.1,
+  "worst_px": 2.3
+ },
+ "source_id": "artic_2019_early_years_michigan_avenue",
+ "credit": "photographer not named; before the lions of 1894"
+}

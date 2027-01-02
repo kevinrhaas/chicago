@@ -1,10 +1,11 @@
 import { fieldNotebook, LIMITS, safeNotebookURL } from './field-notebook.js';
+import { SCENES_1893, isDistrict1893 } from './districts-1893.js';
 import { classSession, handInControl } from './classes-view.js';
 import { t } from './strings/index.js';
 import './strings/notebook.js';
 const tr = (key) => t(`notebook.${key}`);
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const districtName = e => e.year === '1893' && ['fair', 'downtown'].includes(e.district) ? tr(e.district) : '';
+const districtName = e => e.year === '1893' && Object.values(SCENES_1893).some((s) => s.name === e.district) ? tr(e.district) : '';
 const meta = e => [e.year, districtName(e), e.place, e.grade].filter(Boolean).join(' · ');
 const scopeOf = e => e.district ? e.year + '-' + e.district : e.year || 'undated';
 const filtered = (entries, scope) => scope ? entries.filter(e => scopeOf(e) === scope) : entries;
@@ -78,7 +79,7 @@ export function mountFieldNotebook(container, { notebook = fieldNotebook, contex
     e.preventDefault();
     const c = context() || {};
     const scene = typeof c.scene === 'object' ? c.scene?.id ?? c.scene?.target_date?.slice(0, 4) : c.scene;
-    const r = notebook.add({ kind: 'note', title: title.value.trim(), text: text.value, year: scene === '1893_downtown' ? scene : c.year ?? scene, place: c.place ?? '' });
+    const r = notebook.add({ kind: 'note', title: title.value.trim(), text: text.value, year: isDistrict1893(scene) ? scene : c.year ?? scene, place: c.place ?? '' });
     result(r);
     if (r.ok) {
       if (filter.value && filter.value !== scopeOf(r.entry)) { filter.value = ''; paint(); }
