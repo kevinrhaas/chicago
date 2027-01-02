@@ -31,7 +31,7 @@ export function drawCairoSouth({ face, box, lathe, lettering, light }) {
   const cope = (a, b, f, t, h) => box(a - 0.06, b + 0.06, f - 0.06, t, h, h + 0.1, C.cope, C.cope);
 
   // One floor of street paving under the mosque and its yard.
-  box(0.25, 19.3, 0.06, 26.3, 0, 0.125, '#d3b795', '#d3b795');
+  box(0.01, 19.37, 0.06, 26.57, 0, 0.125, '#d3b795', '#d3b795');
   // The yard wall, blank to the Midway, steps up once toward the houses.
   const Y = SOUTH.yard;
   box(0.06, 19.4, 0.03, 0.5, 0.1, Y, C.wall, C.cope);

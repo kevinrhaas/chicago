@@ -1368,6 +1368,7 @@ export function drawCairo(record,datum,bottom,{light,strip,vertex,stair}) {
   box(-width/2+.05,width/2-.05,1.38,4.35,8.57,8.73,sand,stone);
   fronts.jetty(-width/2+.1,-.4,1.5,8.6,0); fronts.kiosk(-.4,width/2-.1,1.5,8.6,1);
   orient([shops[2],shops[3],[shops[3][0],shops[3][1]-1.4],[shops[2][0],shops[2][1]-1.4]]);
+  box(-width/2+.02,width/2-.02,.01,.55,0,.125,'#d3b795','#d3b795');     // the paving runs up to these fronts
   box(-width/2+.05,width/2-.05,.5,1.3,.1,8.3,ivory,roof);
   for (const x of [-4,0,4]) { fronts.door(x,.49,1.25,2.5,x/4+2); fronts.grille(x,.49,.9,4.6,6.6); }
   // East side: the long pale building that closes the street, its arcade
