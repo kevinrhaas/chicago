@@ -60,7 +60,10 @@ const BASE = mat('#dcd6c9', F.carved), SHADE = mat('#6f685c', F.carved), DEEP = 
 const UNDER = mat('#8d8474', F.carved), SOOT = mat('#a0967f', F.carved), LIGHTS = mat('#b3b6ae', F.iron);
 const CREST = mat('#777165', F.carved), COPPER = mat('#80766a', F.iron);
 const CARVING = range(13, (i) => { const t = i / 2, k = Math.min(5, Math.floor(t)), S = [[106, 97, 80], [133, 123, 104], [160, 149, 127], [185, 174, 152], [202, 191, 169], [216, 205, 184], [226, 217, 198]]; return mat('#' + S[k].map((v, c) => Math.round(v + (S[k + 1][c] - v) * (t - k)).toString(16).padStart(2, '0')).join(''), F.carved); });
-const CUPRUM = mat('#705d50', F.signpaint), SEAM = mat('#5d4a3d', F.signpaint), PANE = mat('#99a19f', F.signpaint), ASTRAGAL = mat('#4c585b', F.signpaint), 
+// The roofs. Both photographs from the southwest show the pavilion's slope pale, close to the sky in tone,
+// from the gable back; Flinn (1893) calls the roof copper and glass. So: pale sheet metal and glass. No
+// photograph shows the wings' roofs, which lie behind the cresting: they are given the pavilion's.
+const SHEET = mat('#c2c5c0', F.signpaint), SEAM = mat('#a2a6a1', F.signpaint), RIDGE = mat('#85877f', F.signpaint), PANE = mat('#b3bdbd', F.signpaint), ASTRAGAL = mat('#87908f', F.signpaint), 
   GLASS = mat('#56616a', F.signpaint), DIM = mat('#404344', F.signpaint), WALLS = mat('#7d7568', F.signpaint), CHEEK = mat('#6b6458', F.signpaint), DADO = mat('#4b4339', F.signpaint), CEIL = mat('#8f887b', F.signpaint), BOARDS = mat('#5a4d3f', F.signpaint);
 const BASES = ['#dcd6c9', '#d5cfc1', '#e0dbcf', '#d1cabb'].map((c) => mat(c, F.carved)), DUSKS = ['#5d5548', '#60584b', '#5a5346'].map((c) => mat(c, F.carved)), DUSK = mat('#4a443a', F.carved);
 // the front loggia's back wall: even stone, darker towards its ceiling as the pictures have it
@@ -238,24 +241,28 @@ function building(kit, place) {
   const plate = { type: 'plate', frame: SASH, lights: [1], bar: 0.07, glass: GLASS };
   const openings = [...plain(GW, flats.map((o) => ({ ...o, sash: o.v === -BAY[0] || o.v === -BAY[6] ? { type: 'none' } : plate })), -0.045, DIM), ...arches.map((o) => ({ ...o, sash: { type: 'none' } }))];
   GW.hide({ y0: 1.0, y1: TOP + 0.05 }, JT, openings, { z: -0.045 });
+  // a room behind the plate glass, 3.6 m deep, so the pane has something in it and the eye moves past it
+  const room = (s, w, y, h, z0) => kit.fine(() => {
+    const z1 = z0 - 3.6, l = s - w / 2 - 0.85, r = s + w / 2 + 0.85, y0 = y - 0.9, y1 = y + h + 0.45, d = l + 0.4 + 1.9 * (Math.abs(Math.sin(s * 7.3)) % 1);
+    GW.rect(l, r, y0 + 1.1, y1, z1, WALLS); GW.rect(l, r, y0, y0 + 1.1, z1, DADO); GW.rect(d - 0.1, d + 1.2, y0, y0 + 2.75, z1 + 0.03, CEIL); GW.rect(d, d + 1.1, y0, y0 + 2.65, z1 + 0.05, DADO);
+    for (const x of [l, r]) { GW.poly([[x, y0 + 1.1, z1], [x, y0 + 1.1, z0], [x, y1, z0], [x, y1, z1]], CHEEK); GW.poly([[x, y0, z1], [x, y0, z0], [x, y0 + 1.1, z0], [x, y0 + 1.1, z1]], DADO); }
+    GW.poly([[l, y0, z0], [r, y0, z0], [r, y0, z1], [l, y0, z1]], BOARDS); GW.poly([[l, y1, z1], [r, y1, z1], [r, y1, z0], [l, y1, z0]], CEIL);
+  });
+  // a sheet of plate glass [s0, s1, y0, y1] on a wall, `z` back from its face
+  const sheet = (W, s0, s1, y0, y1, z) => W.skin({ s0, s1, y0, y1 }, SASH, [{ s: (s0 + s1) / 2, w: s1 - s0, y: y0, h: y1 - y0, reveal: 0.01, jamb: SASH, sash: { type: 'plate', frame: SASH, lights: [1], glass: GLASS } }], { z: z + 0.04 });
   for (const o of flats) {
     const a = o.s - o.w / 2, b = o.s + o.w / 2;
-    // a room behind the plate glass, 3.6 m deep, so the pane has something in it and the eye moves past it
-    kit.fine(() => {
-      const z0 = -0.17 - o.reveal, z1 = z0 - 3.6, l = a - 0.85, r = b + 0.85, y0 = o.y - 0.9, y1 = o.y + o.h + 0.45, d = l + 0.4 + 1.9 * (Math.abs(Math.sin(o.s * 7.3)) % 1);
-      GW.rect(l, r, y0 + 1.1, y1, z1, WALLS); GW.rect(l, r, y0, y0 + 1.1, z1, DADO); GW.rect(d - 0.1, d + 1.2, y0, y0 + 2.75, z1 + 0.03, CEIL); GW.rect(d, d + 1.1, y0, y0 + 2.65, z1 + 0.05, DADO);
-      for (const x of [l, r]) { GW.poly([[x, y0 + 1.1, z1], [x, y0 + 1.1, z0], [x, y1, z0], [x, y1, z1]], CHEEK); GW.poly([[x, y0, z1], [x, y0, z0], [x, y0 + 1.1, z0], [x, y0 + 1.1, z1]], DADO); }
-      GW.poly([[l, y0, z0], [r, y0, z0], [r, y0, z1], [l, y0, z1]], BOARDS); GW.poly([[l, y1, z1], [r, y1, z1], [r, y1, z0], [l, y1, z0]], CEIL);
-    });
+    room(o.s, o.w, o.y, o.h, -0.17 - o.reveal);
     for (const [x0, x1] of [[a, a + 0.1], [b - 0.1, b]]) kit.fine(() => GW.box(x0, x1, o.y, o.y + o.h, -o.reveal - 0.11, -o.reveal + 0.02, SASH));
     stone(GW, [[a - 0.03, FOOT], [b + 0.03, FOOT], [b, o.y], [a, o.y]], LSN, 0.03, -0.3);
     GW.box(a, b, o.y, o.y + 0.13, -o.reveal - 0.11, -o.reveal + 0.05, SASH); GW.box(a, b, o.y + o.h - 0.12, o.y + o.h, -o.reveal - 0.11, -o.reveal + 0.05, SASH);
     if (o.v === -BAY[0] || o.v === -BAY[6]) {       // open on the pivot, seen edge on
       const [deg, off] = o.v === -BAY[0] ? [66, 0.32] : [43, -0.15], turn = deg * Math.PI / 180, c = o.s + off, half = 1.1, paint = mat('#a89f8d', F.signpaint), y0 = o.y + 0.13, y1 = o.y + o.h - 0.13;
       const Q = (t, y, d = 0) => GW.point(c + t * Math.cos(turn) - d * Math.sin(turn), y, -o.reveal + 0.03 + t * Math.sin(turn) + d * Math.cos(turn));
+      kit.fine(() => sheet(kit.wall([Q(-half + 0.05, 0).slice(0, 2), Q(half - 0.05, 0).slice(0, 2)]), 0, 2 * half - 0.1, y0 + 0.05, y1 - 0.05, -0.004));
       for (const d of [-1, 1]) {
         const face = (t0, t1, h0, h1, m, k) => { const q = [Q(t0, h0, k), Q(t1, h0, k), Q(t1, h1, k), Q(t0, h1, k)]; kit.quad(...(d > 0 ? q : q.reverse()), m); };
-        face(-half + 0.09, half - 0.09, y0 + 0.1, y1 - 0.1, mat('#1f1c19', F.signpaint), d * 0.004);
+        if (light) face(-half + 0.09, half - 0.09, y0 + 0.1, y1 - 0.1, DIM, d * 0.004);
         for (const [t0, t1, h0, h1] of [[-half, -half + 0.09, y0, y1], [half - 0.09, half, y0, y1], [-half + 0.09, half - 0.09, y0, y0 + 0.1], [-half + 0.09, half - 0.09, y1 - 0.1, y1]]) face(t0, t1, h0, h1, paint, d * 0.028);
         const e = [Q(d * half, y0, -0.028), Q(d * half, y0, 0.028), Q(d * half, y1, 0.028), Q(d * half, y1, -0.028)]; kit.quad(...(d > 0 ? e.reverse() : e), paint);
       }
@@ -315,7 +322,7 @@ function building(kit, place) {
   for (const v of [10.8, -10.8]) {
     const s = pav(v), z = -0.55, a = s - 1.34, b = s + 1.34;
     GW.rect(a, b, 1.0, 1.82, -0.3, LS); GW.box(a, b, 1.72, 1.84, -0.6, -0.22, LSN);
-    GW.face([[a, 1.8], [b, 1.8], ...arcPts(s, YC, 1.34, 0, 180, steps)], z - 0.2, BLACK);
+    if (light) GW.face([[a, 1.8], [b, 1.8], ...arcPts(s, YC, 1.34, 0, 180, steps)], z - 0.2, DIM); else { room(s, 2.68, 1.8, 2.7, z - 0.1); sheet(GW, a + 0.1, b - 0.1, 2.15, 4.35, z - 0.01); }
     for (const x of [a, b - 0.13]) GW.box(x, x + 0.13, 1.84, YC, z, z + 0.12, SASH);
     GW.box(a, b, 1.84, 2.2, z, z + 0.12, SASH); GW.box(a, b, 4.33, 4.45, z, z + 0.12, SASH);
     GW.face([[a + 0.13, 2.2], [b - 0.13, 2.2], [b - 0.13, 3.0], [a + 0.13, 3.0]], z, BLIND);
@@ -712,8 +719,8 @@ function building(kit, place) {
   for (const sd of [1, -1]) {
     const e = PE - 0.02, P = (x, v) => [x, sd * v, yl(v) - 0.03];
     const quad = (a, b, c, d, m) => (sd > 0 ? kit.quad(a, b, c, d, m) : kit.quad(d, c, b, a, m));
-    quad(P(f - 0.9, 0), P(f - 0.9, e), P(ROOF_BACK, e), P(ROOF_BACK, 0), CUPRUM);
-    quad(P(ROOF_BACK, 0), P(ROOF_BACK, KV + 0.35), P(KU + 0.3, KV + 0.35), P(KU + 0.3, 0), CUPRUM);
+    quad(P(f - 0.9, 0), P(f - 0.9, e), P(ROOF_BACK, e), P(ROOF_BACK, 0), SHEET);
+    quad(P(ROOF_BACK, 0), P(ROOF_BACK, KV + 0.35), P(KU + 0.3, KV + 0.35), P(KU + 0.3, 0), SHEET);
     const Q = (x, v, h = 0.05) => [x, sd * v, yl(v) + h];   // standing glass over the stair hall and the front rooms
     quad(Q(0.5, 1), Q(0.5, 8.5), Q(12.4, 8.5), Q(12.4, 1), PANE);
     kit.fine(() => { for (let i = 0; i <= 16; i++) { const x = 0.5 + 11.9 * i / 16, w = i % 4 ? 0.022 : 0.04; quad(Q(x - w, 1, 0.08), Q(x - w, 8.5, 0.08), Q(x + w, 8.5, 0.08), Q(x + w, 1, 0.08), ASTRAGAL); } });
@@ -723,11 +730,11 @@ function building(kit, place) {
     });
     for (const x of [TU, WU]) kit.bar([x, sd * valley(x), yl(valley(x))], [MID_U, sd * valley(MID_U), yl(valley(MID_U))], 0.07, SEAM, 4);   // the valley where the wing's roof meets it
   }
-  kit.bar([f - 0.8, 0, AP - 0.02], [KU + 0.3, 0, AP - 0.02], 0.09, SEAM, 4);
-  // behind the cresting: low copper hips with glass along the ridge
+  kit.bar([f - 0.8, 0, AP - 0.02], [KU + 0.3, 0, AP - 0.02], 0.09, RIDGE, 4);
+  // behind the cresting: low hips of the same metal with glass along the ridge
   const hip = (e0, e1, n0, n1, h, along, glazed) => {
     const pts = along ? [[e0, n0], [e1, n0], [e1, n1], [e0, n1]] : [[e1, n0], [e1, n1], [e0, n1], [e0, n0]], half = (along ? n1 - n0 : e1 - e0) / 2;
-    kit.gable(...pts, eave, eave + h, CUPRUM, { hip: half });
+    kit.gable(...pts, eave, eave + h, SHEET, { hip: half });
     const g = 0.06, at = (x, t) => { const c = along ? (n0 + n1) / 2 : (e0 + e1) / 2; return along ? [x, c + t] : [c + t, x]; }, [a, b] = glazed;
     // on each long slope: standing seams from eave to ridge, and a glazed light with its bars
     for (const k of [-1, 1]) {
@@ -745,7 +752,7 @@ function building(kit, place) {
     const [a, b] = sd > 0 ? [CV, hu] : [-hu, -CV];
     hip(TU, D - TU, a, b, 2, true, [11, D - TU - 9.1]);
     const [c, d] = sd > 0 ? [3, hu] : [-hu, -3]; hip(TU, WU, c, d, PITCH * (WU - TU) / 2, false, sd > 0 ? [16.5, 34] : [-34, -16.5]);
-    kit.flat([[WU, sd * 28.8], [16.6, sd * 32.2], [WU, sd * 32.2]], eave, CUPRUM);
+    kit.flat([[WU, sd * 28.8], [16.6, sd * 32.2], [WU, sd * 32.2]], eave, SHEET);
   }
 
   // ---------------------------------------------------------------- the court side

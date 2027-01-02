@@ -63,6 +63,7 @@ import { drawLeather } from './leather-1893.js';
 import { drawCliffDwellers } from './cliff-dwellers-1893.js';
 import { drawYucatan } from './yucatan-ruins-1893.js';
 import { drawTransportAnnex } from './transport-annex-1893.js';
+import { drawServiceBuilding } from './service-building-1893.js';
 
 export { tagFairCloth } from './fair-wind-1893.js';
 
@@ -91,6 +92,7 @@ export const halls = new Map([
   ...westForkMidway,
   ['lowney_pavilion', drawLowney],
   ['choral_hall', drawChoralHall],
+  ['service_building', drawServiceBuilding],
   ['exposition_music_hall', drawMusicHall],
   ['exposition_casino', drawMusicHall],
   ['merchant_tailors', drawMerchantTailors],

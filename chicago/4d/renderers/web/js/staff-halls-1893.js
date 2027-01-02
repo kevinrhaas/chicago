@@ -11,7 +11,8 @@
 // Court, which the guide describes as one staff group, and the Stock Pavilion, white in the
 // Field Museum's print (SOUTH-ELEVATIONS.md). The two annexes behind Machinery and
 // Agriculture, the state houses and the Midway, where no source gives the facing or timber,
-// brick and stone were real, are left to the colour rules.
+// brick and stone were real, are left to the colour rules. The Service Building's two plates
+// (Johnson 1897, vol. I, pp. 368 and 376) show smooth plaster close to, with no joint or lap.
 export const STAFF_HALLS_1893 = new Set([
   'manufactures_liberal_arts',
   'electricity_building',
@@ -22,6 +23,7 @@ export const STAFF_HALLS_1893 = new Set([
   'exposition_music_hall',
   'exposition_casino',
   'stock_pavilion',
+  'service_building',
 ]);
 
 /** The byte a staff hall's otherwise untagged vertex carries in `aFairObject`. Its low three

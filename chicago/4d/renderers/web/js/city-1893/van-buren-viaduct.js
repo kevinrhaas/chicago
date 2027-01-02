@@ -15,10 +15,13 @@
  * kept and there is no side-by-side. Rough proportions (the ramp's width and rise, the span's
  * length and height, the spacing of bents and stairs) were reckoned from it by perspective and
  * the people standing on the deck. Taken from it: a broad plank deck climbing steadily out
- * of the park on timber bents, the post-and-rail sides, tall flag poles at every bent, one
- * camelback truss with a flat top, sloping ends, a latticed portal and lattice over the deck,
- * stairs falling south in parallel flights with two landings each, pale square kiosks with low
- * hipped roofs, and a low dark shed and booth at the foot of the stairs.
+ * of the park on timber bents, sides of stout and slim posts with a cap rail and a low rail
+ * set in from the deck's edge, tall flag poles at every bent, one camelback truss about half the
+ * ramp's width, its south side standing in from the deck's, with a flat top, sloping ends, a
+ * deep near portal and lattice over the deck, stairs falling south in parallel flights with two
+ * landings each, pale square kiosks with low hipped roofs, a low dark shed at the foot of the
+ * stairs with an open front of posts under its eave, and beyond the stairs a long flat-topped
+ * building with a row of upright posts (its place on the pier and its depth are guesses).
  * INFERRED: where the span stands (over the scene's Illinois Central tracks, about u 155), and
  * the headroom of about 5.4 m over the rails that sets the deck's height.
  * RECONSTRUCTED, for no source gives them: every figure in metres, the number of stairs beyond the
@@ -39,19 +42,20 @@ const C = {
   post: mat('#7d6b56', F.signpaint), beam: mat('#8b7962', F.wood), under: mat('#a3927b', F.wood),
   edge: mat('#b3a58f', F.wood), rail: mat('#8f8069', F.signpaint), pile: mat('#62543f', F.signpaint),
   tread: mat('#a2937e', F.wood), stairRail: mat('#c3b9a4', F.signpaint),
-  iron: mat('#5f5a53', F.iron), ironLight: mat('#6b665e', F.iron), rod: mat('#4c4843', F.iron),
+  iron: mat('#5f5a53', F.iron), ironLight: mat('#6b665e', F.iron), rod: mat('#4c4843', F.iron), web: mat('#99928a', F.iron),
   white: mat('#dcd6c8', F.signpaint), panel: mat('#726d61', F.signpaint), roof: mat('#8b867a', F.iron), cap: mat('#cfc9bb', F.signpaint),
   dark: mat('#201e1c', F.signpaint), shed: mat('#75624f', F.wood), shedTrim: mat('#8d7c66', F.signpaint), tar: mat('#4d4a46', F.ground),
-  door: mat('#5e4f41', F.signpaint), lake: mat('#bdb29c', F.frame), lamp: mat('#2c2b29', F.iron), paper: mat('#cfc8b6', F.signpaint),
+  door: mat('#5e4f41', F.signpaint), lake: mat('#9f9684', F.frame), lakeDark: mat('#6f695d', F.frame), gloom: mat('#37302a', F.signpaint), lamp: mat('#2c2b29', F.iron), paper: mat('#cfc8b6', F.signpaint),
   pole: mat('#b9ad97', F.signpaint), gilt: mat('#b08d45', F.signpaint),
 };
 const flagColour = (c) => mat(c, F.cloth);
 const K = { red: flagColour('#a2323a'), blue: flagColour('#2e3f6b'), white: flagColour('#ddd8ca'), black: flagColour('#26252a'), yellow: flagColour('#cfa23c'), green: flagColour('#3f6b4a') };
 
 /* ---- the plan, in metres ------------------------------------------------------------------- */
-const TOE = 36, CREST = 123.5, SPAN = [128, 184], TOP = 6.2, HALF = 7, NORTH = 6;   // ramp: 1 in 14, 13 m wide
-const TRUSS_V = [-6.72, 0.12];                                           // the two truss planes
-const LAND = { u0: 184, u1: 196, v0: -7, v1: 0.4 };                      // landing past the span
+const TOE = 36, CREST = 123.5, SPAN = [128, 184], TOP = 6.2, HALF = 7, NORTH = 9;   // ramp: 1 in 14, 16 m wide
+const LEDGE = 0.4;                                                       // the deck runs on past its rails
+const TRUSS_V = [-4.9, 1.95];                                            // the two truss planes; a footway passes south of them
+const LAND = { u0: 184, u1: 196, v0: -7, v1: 2.3 };                      // landing past the span
 const WALKWAY = { u0: 121, u1: 149.2, v0: -22, v1: -18, top: 0.18 };     // boards at the west stair feet
 const PLATFORM = { u0: 136, u1: 149.2, v0: -66, v1: -22, top: 0.18 };  // and on along the rails, behind the shed
 const HEAD = { u0: 163, u1: 204, v0: -30, v1: 3, top: 0 };               // the pier's landward part
@@ -85,19 +89,19 @@ const box4 = (u0, u1, v0, v1) => [[u0, v0], [u1, v0], [u1, v1], [u0, v1]];
 /* ---- kiosks, sheds and booths --------------------------------------------------------------- */
 // side, centre, ground, painted white or dark
 const KIOSKS = [
-  { u: 25.6, v: -6.2, size: 2.8, y: 0 }, { u: 109.5, v: -14.2, size: 3, y: 0 }, { u: 118, v: -10.2, size: 2.6, y: 0 },
+  { u: 25.6, v: -6.2, size: 2.8, y: 0 }, { u: 109.5, v: -14.2, size: 3, y: 0 }, { u: 118, v: -10.4, size: 2.6, y: 0 },
   { u: 127, v: -32, size: 2.8, y: 0, dark: true },
   { u: 200.6, v: -3.2, size: 2.4, y: 0 }, { u: 200.6, v: -9.5, size: 2.4, y: 0 }, { u: 200.6, v: -15.8, size: 2.4, y: 0 },
 ];
-const DEPOT = { u0: 131, u1: 136, v0: -66, v1: -22.6, eaves: 3.3 };
-const BOATSHED = { u0: 246, u1: 336, v0: -13.6, v1: -5.4, eaves: 3.4, ridge: 5.3, office: 9 };
+const DEPOT = { front: 131, u0: 132.7, u1: 136, v0: -66, v1: -22.6, eaves: 2.45, top: 3.6, posts: 26 };
+const BOATSHED = { u0: 246, u1: 306, v0: -13.9, v1: -5.1, floor: 1.9, roof: 5.7, office: 9 };
 
 /* ---- what the walker needs -------------------------------------------------------------------- */
 const walk = { noFall: true, allowUnder: true };
 export const DECKS = [
   { id: 'ramp', ring: box4(TOE, SPAN[0], -HALF, NORTH), top: TOP, kind: 'bridge', ...walk, figuresBelow: true, heightAt: (u) => ramp(u) },
   { id: 'span', ring: box4(SPAN[0], SPAN[1], TRUSS_V[0], TRUSS_V[1]), top: TOP, kind: 'bridge', ...walk, figuresBelow: true },
-  { id: 'span_gate', ring: box4(FLIGHTS[1].u0, FLIGHTS[1].u1, -HALF, TRUSS_V[0]), top: TOP, kind: 'bridge', ...walk },
+  { id: 'footway', ring: box4(SPAN[0], SPAN[1], -HALF, TRUSS_V[0]), top: TOP, kind: 'bridge', ...walk, figuresBelow: true },
   { id: 'landing', ring: box4(LAND.u0, LAND.u1, LAND.v0, LAND.v1), top: TOP, kind: 'bridge', ...walk, figuresBelow: true },
   ...FLIGHTS.map((f) => ({
     id: f.id, ring: box4(f.u0, f.u1, f.v1, f.v0), top: TOP, kind: 'step', ...walk,
@@ -113,10 +117,11 @@ const along = (u0, u1, v, top, deck) => ({ ring: box4(u0, u1, v - 0.08, v + 0.08
 const across = (u, v0, v1, top, deck) => ({ ring: box4(u - 0.08, u + 0.08, v0, v1), top, deck });
 const g = FLIGHTS;
 export const RAILS = [
-  along(TOE + 0.3, g[0].u0, -HALF + 0.1, TOP + 1.1, 'ramp'), along(g[0].u1, SPAN[0], -HALF + 0.1, TOP + 1.1, 'ramp'),
-  along(TOE + 0.3, SPAN[0], NORTH - 0.1, TOP + 1.1, 'ramp'), across(SPAN[0], TRUSS_V[1], NORTH, TOP + 1.1, 'ramp'),
-  along(SPAN[0], g[1].u0, TRUSS_V[0], TOP + 1.1, 'span'), along(g[1].u1, SPAN[1], TRUSS_V[0], TOP + 1.1, 'span'),
-  along(SPAN[0], SPAN[1], TRUSS_V[1], TOP + 1.1, 'span'),
+  along(TOE + 0.3, g[0].u0, -HALF + LEDGE, TOP + 1.1, 'ramp'), across(g[0].u0 - 0.06, -HALF, -HALF + LEDGE, TOP + 1.1, 'ramp'),
+  along(g[0].u1, SPAN[0], -HALF + 0.1, TOP + 1.1, 'ramp'),
+  along(TOE + 0.3, SPAN[0], NORTH - LEDGE, TOP + 1.1, 'ramp'), across(SPAN[0] - 0.1, TRUSS_V[1], NORTH, TOP + 1.1, 'ramp'),
+  along(SPAN[0], g[1].u0, -HALF + 0.1, TOP + 1.1, 'footway'), along(g[1].u1, SPAN[1], -HALF + 0.1, TOP + 1.1, 'footway'),
+  along(SPAN[0], SPAN[1], TRUSS_V[0], TOP + 1.1, 'span'), along(SPAN[0], SPAN[1], TRUSS_V[1], TOP + 1.1, 'span'),
   along(LAND.u0, LAND.u1, LAND.v1 - 0.08, TOP + 1.1, 'landing'), across(LAND.u1 - 0.08, LAND.v0, LAND.v1, TOP + 1.1, 'landing'),
   along(LAND.u0, g[2].u0, LAND.v0 + 0.08, TOP + 1.1, 'landing'), along(g[2].u1, g[3].u0, LAND.v0 + 0.08, TOP + 1.1, 'landing'),
   along(g[3].u1, LAND.u1, LAND.v0 + 0.08, TOP + 1.1, 'landing'),
@@ -125,15 +130,17 @@ export const RAILS = [
   across(HEAD.u1 - 0.1, HEAD.v0, PIER.v0, 1.1), across(HEAD.u1 - 0.1, PIER.v1, HEAD.v1, 1.1),
   along(PIER.u0, PIER.slope, PIER.v0 + 0.1, 1.1), along(PIER.u0, PIER.slope, PIER.v1 - 0.1, 1.1),
 ];
-const POSTS = [-6.7, -3.6, -0.5, 2.6, 5.7];
+const POSTS = [-6.7, -3.62, -0.54, 2.54, 5.62, 8.7];
 const bents = Array.from({ length: BAYS }, (_, i) => TOE + (i + 1) * BAY);
+const depotPost = (i) => DEPOT.v0 + 0.1 + (DEPOT.v1 - DEPOT.v0 - 0.2) * i / DEPOT.posts;
 export const PARTS = [
   ...KIOSKS.map((k) => ({ ring: box4(k.u - k.size / 2, k.u + k.size / 2, k.v - k.size / 2, k.v + k.size / 2), top: k.y + 3.1 })),
-  { ring: box4(DEPOT.u0, DEPOT.u1, DEPOT.v0, DEPOT.v1), top: 3.9 },
-  { ring: box4(BOATSHED.u0, BOATSHED.u0 + BOATSHED.office, BOATSHED.v0, BOATSHED.v1), top: PIER.top + BOATSHED.ridge },
+  { ring: box4(DEPOT.u0, DEPOT.u1, DEPOT.v0, DEPOT.v1), top: 3.7 },
+  ...Array.from({ length: DEPOT.posts + 1 }, (_, i) => depotPost(i)).map((v) => ({ ring: box4(DEPOT.front - 0.1, DEPOT.front + 0.1, v - 0.1, v + 0.1), top: 2.4 })),
+  { ring: box4(BOATSHED.u0, BOATSHED.u0 + BOATSHED.office, BOATSHED.v0, BOATSHED.v1), top: BOATSHED.roof },
   // the braced outer bays of each bent, and its middle post: passed over on the deck, met below it
-  ...bents.flatMap((u) => [[-6.85, -3.45], [-0.65, -0.35], [2.45, 5.85]].map(([a, b]) => ({ ring: box4(u - 0.16, u + 0.16, a, b), top: Math.max(0.05, ramp(u) - 0.75), clearAbove: true }))),
-  { ring: box4(184.1, 184.7, -7, 0.4), top: TOP - 0.9, clearAbove: true }, { ring: box4(195.3, 195.9, -7, 0.4), top: TOP - 0.9, clearAbove: true },
+  ...bents.flatMap((u) => [[-6.85, -3.47], [-0.69, -0.39], [2.39, 2.69], [5.47, 8.85]].map(([a, b]) => ({ ring: box4(u - 0.16, u + 0.16, a, b), top: Math.max(0.05, ramp(u) - 0.75), clearAbove: true }))),
+  { ring: box4(184.1, 184.7, -7, 2.3), top: TOP - 0.9, clearAbove: true }, { ring: box4(195.3, 195.9, -7, 2.3), top: TOP - 0.9, clearAbove: true },
 ];
 
 /* ---- timber -------------------------------------------------------------------------------------- */
@@ -228,12 +235,30 @@ function flagpole(kit, u, v, y, high, kind) {
 // which flag flies on the nth pole; some poles are bare, as the picture has them
 const flagOf = (n) => (n % 5 === 3 ? null : [0, 1, 2, 7, 4, 0, 5, 3, 6, 8][n % 10]);
 
+/** The ramp's own sides: a stout post at every bent with a slim one between, a cap rail, and the
+ *  lower rail just clear of the planks. The flag poles stand on the stout posts. */
+function rampRail(kit, v, end) {
+  const stops = [[TOE + 0.3, false], [TOE + BAY / 2, false]];
+  bents.forEach((u, i) => { stops.push([u, true]); if (i < BAYS - 1) stops.push([u + BAY / 2, false]); });
+  const line = stops.filter(([u]) => u < end - 0.3).concat([[end, true]]);
+  if (line.length > 1 && line[line.length - 2][0] > end - 1.2) line.splice(line.length - 2, 1);
+  for (const [u, stout] of line) post(kit, u, v, ramp(u) - 0.02, ramp(u) + (stout ? 1.2 : 1.05), stout ? 0.24 : 0.09, C.rail, stout);
+  // the rails break where the slope does
+  const turns = [line[0][0], ...line.slice(1, -1).map(([u]) => u), CREST, end].filter((u) => u <= end).sort((a, b) => a - b);
+  for (let i = 1; i < turns.length; i++) {
+    const [a, b] = [turns[i - 1], turns[i]]; if (b - a < 0.02) continue;
+    beam(kit, [a, v, ramp(a) + 1.1], [b, v, ramp(b) + 1.1], 0.13, 0.09, C.rail);
+    beam(kit, [a, v, ramp(a) + 0.24], [b, v, ramp(b) + 0.24], 0.06, 0.1, C.rail);
+  }
+  bents.forEach((u, i) => { const at = Math.min(u, end); if (at < end + 0.01 && (u <= end || i === BAYS - 1)) flagpole(kit, at, v, ramp(at) + 1.1, 4.7, flagOf(i * 2 + (v > 0 ? 1 : 0))); });
+}
+
 /* ---- the ramp ------------------------------------------------------------------------------------- */
 function drawRamp(kit) {
   const edgeY = (u, drop) => ramp(u) - drop;
   for (const [a, b] of [[TOE, CREST], [CREST, SPAN[0]]]) planks(kit, a, b, -HALF, NORTH, ramp, 0.09);
   // stringers: the outer pair show as the deck's dark edge
-  const inner = kit.light ? [] : [-5.3, -3.6, -2, -0.5, 1, 2.6, 4.3];
+  const inner = kit.light ? [] : [-5.2, -3.62, -2.1, -0.54, 1, 2.54, 4.1, 5.62, 7.2];
   for (const v of [-HALF + 0.12, NORTH - 0.12, ...inner]) {
     const from = TOE + 1.9;     // where the ramp is high enough to have one
     beam(kit, [from, v, edgeY(from, 0.085)], [CREST, v, edgeY(CREST, 0.085)], 0.16, 0.34, C.beam);
@@ -243,13 +268,12 @@ function drawRamp(kit) {
     const last = i === BAYS - 1;
     bent(kit, last ? u - 0.35 : u, edgeY(u, 0.42), POSTS);
     // a long brace between the outside posts of every other bay, seen on the park side
-    if (i % 2 === 1 && ramp(u) > 1.8 && !last) for (const v of [POSTS[0] - 0.17, POSTS[4] + 0.17]) beam(kit, [u, v, ramp(u) - 0.8], [u + BAY, v, 0.5], 0.06, 0.2, C.beam);
+    if (i % 2 === 1 && ramp(u) > 1.8 && !last) for (const v of [POSTS[0] - 0.17, POSTS[POSTS.length - 1] + 0.17]) beam(kit, [u, v, ramp(u) - 0.8], [u + BAY, v, 0.5], 0.06, 0.2, C.beam);
   });
-  const rail = (a, b, v, o) => railing(kit, [a, v, ramp(a)], [b, v, ramp(b)], o);
-  rail(TOE + 0.4, CREST, -HALF + 0.1); rail(CREST, g[0].u0 - 0.1, -HALF + 0.1, { first: false }); rail(g[0].u1 + 0.1, SPAN[0] - 0.1, -HALF + 0.1);
-  rail(TOE + 0.4, CREST, NORTH - 0.1); rail(CREST, SPAN[0] - 0.1, NORTH - 0.1, { first: false });
-  railing(kit, [SPAN[0] - 0.1, NORTH - 0.1, TOP], [SPAN[0] - 0.1, TRUSS_V[1] + 0.35, TOP], { first: false });
-  bents.forEach((u, i) => { for (const s of [-1, 1]) { const at = Math.min(u, CREST); flagpole(kit, at - 0.02, s > 0 ? NORTH + 0.03 : -HALF - 0.03, ramp(at), 5.6, flagOf(i * 2 + (s > 0 ? 1 : 0))); } });
+  rampRail(kit, -HALF + LEDGE, g[0].u0 - 0.06); rampRail(kit, NORTH - LEDGE, SPAN[0] - 0.1);
+  railing(kit, [g[0].u0 - 0.06, -HALF + LEDGE, TOP], [g[0].u0 - 0.06, -HALF + 0.05, TOP], { step: 3, last: false });
+  railing(kit, [g[0].u1 + 0.06, -HALF + 0.1, TOP], [SPAN[0], -HALF + 0.1, TOP], { step: 3 });
+  railing(kit, [SPAN[0] - 0.1, NORTH - LEDGE, TOP], [SPAN[0] - 0.1, TRUSS_V[1] + 0.35, TOP], { first: false });
 }
 
 /* ---- the span -------------------------------------------------------------------------------------- */
@@ -285,7 +309,11 @@ function drawSpan(kit) {
     box(at(i, a, y), at(i, b, y), 0.13);
     const low = end ? y - 0.95 : TOP + 5.35;
     box(at(i, a, low), at(i, b, low), 0.1);
-    const n = end ? 8 : 3;
+    if (i === 1) {        // the near portal: a deep band, nearly solid, its flanges dark against it
+      kit.box(SPAN[0] + PANEL, (a + b) / 2, 0.06, b - a - 0.3, low, y, C.web, { bottom: C.web });
+      kit.fine(() => { for (let k = 0; k < 12; k++) for (const o of [-0.045, 0.045]) { const p = a + 0.2 + (b - a - 0.4) * k / 12, q = a + 0.2 + (b - a - 0.4) * (k + 1) / 12, up = k % 2; const f = (v, h) => [SPAN[0] + PANEL + o, v, h]; kit.bar(f(p, up ? y - 0.12 : low + 0.12), f(q, up ? low + 0.12 : y - 0.12), 0.035, C.ironLight, 3); } });
+    }
+    const n = i === 1 ? 0 : end ? 8 : 3;
     for (let k = 0; k < n; k++) {
       if (kit.light && k % 2) continue;
       const p = a + (b - a) * k / n, q = a + (b - a) * (k + 1) / n;
@@ -301,29 +329,30 @@ function drawSpan(kit) {
   // the floor, and what carries it
   const in0 = a + 0.24, in1 = b - 0.24;
   planks(kit, SPAN[0], SPAN[1], in0, in1, () => TOP, 0.09);
-  for (let i = 0; i <= PANELS; i++) { const u = SPAN[0] + Math.min(PANELS * PANEL - 0.2, Math.max(0.2, i * PANEL)); kit.box(u, (a + b) / 2, 0.24, b - a + 0.5, TOP - 0.82, TOP - 0.34, C.iron, { bottom: C.iron }); }
-  for (const v of kit.light ? [in0 + 0.1, in1 - 0.1] : [in0 + 0.1, -5, -3.3, -1.6, in1 - 0.1]) beam(kit, [SPAN[0], v, TOP - 0.085], [SPAN[1], v, TOP - 0.085], 0.14, 0.27, C.beam);
+  for (let i = 0; i <= PANELS; i++) { const u = SPAN[0] + Math.min(PANELS * PANEL - 0.2, Math.max(0.2, i * PANEL)); kit.box(u, (b + 0.25 - HALF) / 2, 0.24, b + 0.25 + HALF, TOP - 0.82, TOP - 0.34, C.iron, { bottom: C.iron }); }
+  for (const v of kit.light ? [in0 + 0.1, in1 - 0.1] : [in0 + 0.1, -3.1, -1.5, 0.1, in1 - 0.1]) beam(kit, [SPAN[0], v, TOP - 0.085], [SPAN[1], v, TOP - 0.085], 0.14, 0.27, C.beam);
   const gate = g[1];
   railing(kit, [SPAN[0] + 0.1, in1 - 0.06, TOP], [SPAN[1] - 0.1, in1 - 0.06, TOP], { step: 2.33 });
-  railing(kit, [SPAN[0] + 0.1, in0 + 0.06, TOP], [gate.u0 - 0.06, in0 + 0.06, TOP], { step: 2.33 });
-  railing(kit, [gate.u1 + 0.06, in0 + 0.06, TOP], [SPAN[1] - 0.1, in0 + 0.06, TOP], { step: 2.33 });
-  // the way out through the truss to the platform stairs
-  kit.box((gate.u0 + gate.u1) / 2, (-HALF + in0) / 2, gate.u1 - gate.u0, in0 + HALF, TOP - 0.09, TOP, plank[0], { bottom: C.under });
-  for (const u of [gate.u0 + 0.06, gate.u1 - 0.06]) railing(kit, [u, in0 + 0.05, TOP], [u, -HALF + 0.05, TOP], { step: 3, last: false });
+  railing(kit, [SPAN[0] + 0.1, in0 + 0.06, TOP], [SPAN[1] - 0.1, in0 + 0.06, TOP], { step: 2.33 });
+  // the footway outside the south truss, from which the stairs to the platform fall
+  planks(kit, SPAN[0], SPAN[1], -HALF, a - 0.24, () => TOP, 0.09);
+  for (const v of [-HALF + 0.12, a - 0.36]) beam(kit, [SPAN[0], v, TOP - 0.085], [SPAN[1], v, TOP - 0.085], 0.14, 0.27, C.beam);
+  railing(kit, [SPAN[0], -HALF + 0.1, TOP], [gate.u0 - 0.06, -HALF + 0.1, TOP], { step: 2.33, first: false });
+  railing(kit, [gate.u1 + 0.06, -HALF + 0.1, TOP], [SPAN[1], -HALF + 0.1, TOP], { step: 2.33 });
   // bearings: a timber pier under each end; the west one is the ramp's last bent, doubled
   for (const u of [SPAN[0] + 0.25, SPAN[1] - 0.25]) {
     const low = u > 160 ? BED : -0.12;
-    beam(kit, [u, a - 0.45, TOP - 0.8], [u, b + 0.45, TOP - 0.8], 0.5, 0.35, C.beam);
-    for (const v of [a, -5, -3.3, -1.6, b]) post(kit, u, v, low, TOP - 1.13, 0.34, C.post, false);
-    for (const [p, q] of [[a, -3.3], [b, -3.3]]) { beam(kit, [u - 0.2, p, 0.4], [u - 0.2, q, TOP - 1.3], 0.06, 0.2, C.beam); beam(kit, [u + 0.2, q, 0.4], [u + 0.2, p, TOP - 1.3], 0.06, 0.2, C.beam); }
+    beam(kit, [u, -HALF, TOP - 0.8], [u, b + 0.45, TOP - 0.8], 0.5, 0.35, C.beam);
+    for (const v of [-6.7, a, -2.6, -0.3, b]) post(kit, u, v, low, TOP - 1.13, 0.34, C.post, false);
+    for (const [p, q] of [[a, -2.6], [b, -0.3]]) { beam(kit, [u - 0.2, p, 0.4], [u - 0.2, q, TOP - 1.3], 0.06, 0.2, C.beam); beam(kit, [u + 0.2, q, 0.4], [u + 0.2, p, TOP - 1.3], 0.06, 0.2, C.beam); }
   }
 }
 
 /* ---- landing and stairs ------------------------------------------------------------------------------ */
 function drawLanding(kit) {
   planks(kit, LAND.u0, LAND.u1, LAND.v0, LAND.v1, () => TOP, 0.09);
-  for (const v of [LAND.v0 + 0.12, -4.5, -2.1, LAND.v1 - 0.12]) beam(kit, [LAND.u0, v, TOP - 0.085], [LAND.u1, v, TOP - 0.085], 0.16, 0.34, C.beam);
-  for (const u of [189.8, 195.6]) bent(kit, u, TOP - 0.42, [-6.7, -4.5, -2.1, 0.1], BED);
+  for (const v of [LAND.v0 + 0.12, -4.6, -2.3, 0, LAND.v1 - 0.12]) beam(kit, [LAND.u0, v, TOP - 0.085], [LAND.u1, v, TOP - 0.085], 0.16, 0.34, C.beam);
+  for (const u of [189.8, 195.6]) bent(kit, u, TOP - 0.42, [-6.7, -3.8, -0.9, 2], BED);
   const y = TOP, s = LAND.v0 + 0.1, n = LAND.v1 - 0.1;
   railing(kit, [LAND.u0 + 0.1, n, y], [LAND.u1 - 0.1, n, y], { step: 3 });
   railing(kit, [LAND.u1 - 0.1, n, y], [LAND.u1 - 0.1, s, y], { step: 2.4, first: false });
@@ -370,8 +399,7 @@ function kiosk(kit, { u, v, size, y, dark }) {
     for (let i = 0; i <= n; i++) { const s = -h + 0.05 + (size - 0.1) * i / n; if (i < n || kit.light === false) kit.box(s, -h + 0.05, 0.1, 0.1, y + 0.34, y + 2.16, trim, { top: null }); }
     kit.fine(() => {
       for (let i = 0; i < n; i++) {
-        const s0 = -h + 0.1 + (size - 0.1) * i / n, s1 = -h + (size - 0.1) * (i + 1) / n, z = -h + 0.045;
-        for (const [a, b] of [[0.42, 0.9], [0.9, 0.42]]) kit.bar([s0, z, y + a], [s1, z, y + b], 0.02, trim, 3);       // crossed slats on the panels
+        const s0 = -h + 0.1 + (size - 0.1) * i / n;
         if (!dark && i === 0) kit.quad([s0 + 0.15, -h + 0.14, y + 1.45], [s0 + 0.45, -h + 0.14, y + 1.45], [s0 + 0.45, -h + 0.14, y + 1.85], [s0 + 0.15, -h + 0.14, y + 1.85], C.paper);
       }
     });
@@ -386,21 +414,40 @@ function drawStation(kit) {
   // boards at the foot of the west stairs, edged pale
   const w = WALKWAY; planks(kit, w.u0, w.u1, w.v0, w.v1, () => w.top, 0.3, 0.5);
   const t = PLATFORM; planks(kit, t.u0, t.u1, t.v0, t.v1, () => t.top, 0.3, 0.5);
-  // the long low shed beside the tracks, its doors to the park
+  // the long low shed beside the tracks. To the park it is an open front: posts under a low
+  // pale-edged eave, and a dark wall of openings behind them; to the platform it has doors.
   const d = DEPOT, W = kit.wall(box4(d.u0, d.u1, d.v0, d.v1), { closed: true }), long = d.v1 - d.v0, wide = d.u1 - d.u0;
-  const doors = [], n = 11;
-  for (const start of [wide, 2 * wide + long]) for (let i = 0; i < n; i++) doors.push(start + long * (i + 0.5) / n);
-  const hole = (s) => [[s - 0.85, 0.02], [s + 0.85, 0.02], [s + 0.85, 2.7], [s - 0.85, 2.7]];
-  W.face([[0, -0.15], [W.length, -0.15], [W.length, d.eaves], [0, d.eaves]], 0, C.shed, doors.map(hole));
-  doors.forEach((s, i) => {
-    W.box(s - 0.85, s + 0.85, 0.02, 2.7, -0.22, -0.16, i % 3 === 1 ? C.dark : C.door);
-    for (const e of [s - 0.92, s + 0.92]) W.box(e - 0.07, e + 0.07, -0.1, 2.84, -0.14, 0.05, C.shedTrim);
-    W.box(s - 0.99, s + 0.99, 2.7, 2.86, -0.14, 0.07, C.shedTrim);
-    kit.fine(() => { if (i % 3 !== 1) { W.box(s - 0.02, s + 0.02, 0.1, 2.65, -0.16, -0.14, C.dark); for (const x of [-0.43, 0.43]) W.box(s + x - 0.27, s + x + 0.27, 1.25, 2.4, -0.16, -0.145, C.dark); } });
+  const doors = [], gaps = [], n = 9, bay = long / d.posts;
+  for (let i = 0; i < n; i++) doors.push(wide + long * (i + 0.5) / n);
+  for (let i = 0; i < d.posts; i++) if (i % 4 !== 3) gaps.push(2 * wide + long + bay * (i + 0.5));
+  const hole = (s, w, y0, y1) => [[s - w, y0], [s + w, y0], [s + w, y1], [s - w, y1]];
+  W.face([[0, -0.15], [W.length, -0.15], [W.length, d.top - 0.2], [0, d.top - 0.2]], 0, C.shed, [...doors.map((s) => hole(s, 0.85, 0.02, 2.5)), ...gaps.map((s) => hole(s, 0.66, 0.02, 2.3))]);
+  doors.forEach((s) => {
+    W.box(s - 0.85, s + 0.85, 0.02, 2.5, -0.22, -0.16, C.door);
+    for (const e of [s - 0.92, s + 0.92]) W.box(e - 0.07, e + 0.07, -0.1, 2.64, -0.14, 0.05, C.shedTrim);
+    W.box(s - 0.99, s + 0.99, 2.5, 2.66, -0.14, 0.07, C.shedTrim);
+    kit.fine(() => { W.box(s - 0.02, s + 0.02, 0.1, 2.45, -0.16, -0.14, C.dark); for (const x of [-0.43, 0.43]) W.box(s + x - 0.27, s + x + 0.27, 1.2, 2.25, -0.16, -0.145, C.dark); });
   });
-  const eave = [d.u0 - 0.9, d.u1 + 0.9, d.v0 - 0.5, d.v1 + 0.5];
-  kit.prism(box4(...eave), d.eaves, d.eaves + 0.22, C.shedTrim, { top: null, bottom: C.under });
-  kit.gable([eave[1], eave[2]], [eave[1], eave[3]], [eave[0], eave[3]], [eave[0], eave[2]], d.eaves + 0.22, d.eaves + 0.75, C.tar, { ends: C.shed });
+  // bays standing open to a dim room, and one in three shut with a pair of doors
+  gaps.forEach((s, i) => {
+    W.box(s - 0.66, s + 0.66, 0.02, 2.3, -0.4, -0.32, i % 3 ? C.gloom : C.door);
+    for (const e of [s - 0.63, s + 0.63]) W.box(e - 0.05, e + 0.05, 0.02, 2.3, -0.32, 0.03, C.shedTrim);
+    if (i % 3 === 0) W.box(s - 0.02, s + 0.02, 0.1, 2.25, -0.32, -0.3, C.dark); else W.box(s - 0.66, s + 0.66, 1.78, 1.85, -0.25, -0.18, C.shedTrim);
+  });
+  for (let i = 0; i <= d.posts; i++) { const v = depotPost(i); post(kit, d.front, v, -0.12, d.eaves + 0.04, 0.16, C.shedTrim, false); kit.fine(() => { if (i < d.posts) beam(kit, [d.front, v, d.eaves - 0.5], [d.front, v + 0.45, d.eaves - 0.04], 0.07, 0.1, C.shedTrim); }); }
+  beam(kit, [d.front, d.v0, d.eaves + 0.16], [d.front, d.v1, d.eaves + 0.16], 0.18, 0.2, C.shedTrim);
+  // the roof: a steep skirt over the posts, then nearly flat to the platform side
+  const v0 = d.v0 - 0.5, v1 = d.v1 + 0.5, sec = [[d.front - 0.55, d.eaves], [d.u0 - 0.1, d.top], [d.u1 + 0.9, d.top - 0.28]], t2 = 0.14;
+  for (let i = 0; i < 2; i++) {
+    const [p, q] = [sec[i], sec[i + 1]];
+    kit.quad([p[0], v1, p[1] + t2], [p[0], v0, p[1] + t2], [q[0], v0, q[1] + t2], [q[0], v1, q[1] + t2], C.tar);
+    kit.quad([p[0], v0, p[1]], [p[0], v1, p[1]], [q[0], v1, q[1]], [q[0], v0, q[1]], C.under);
+    for (const [v, k] of [[v0, 1], [v1, -1]]) { const f = [[p[0], v, p[1]], [q[0], v, q[1]], [q[0], v, q[1] + t2], [p[0], v, p[1] + t2]]; kit.quad(...(k > 0 ? f : f.reverse()), C.shedTrim); }
+  }
+  kit.box(sec[0][0], (v0 + v1) / 2, 0.05, v1 - v0, d.eaves - 0.05, d.eaves + t2 + 0.03, C.stairRail, { bottom: C.stairRail });
+  kit.box(sec[2][0], (v0 + v1) / 2, 0.05, v1 - v0, sec[2][1] - 0.05, sec[2][1] + t2 + 0.02, C.shedTrim, { bottom: C.shedTrim });
+  // its closed ends, under the skirt
+  for (const v of [d.v0, d.v1]) { const e = [[d.front, v, -0.12], [d.u0, v, -0.12], [d.u0, v, d.top], [d.front, v, d.eaves + 0.2]]; kit.quad(...(v === d.v0 ? e : e.reverse()), C.shed); }
 }
 
 /* ---- the pier -------------------------------------------------------------------------------------------- */
@@ -436,40 +483,47 @@ function drawPier(kit) {
   drawBoatShed(kit);
 }
 function drawBoatShed(kit) {
-  const s = BOATSHED, y = PIER.top, split = s.u0 + s.office, mid = (s.v0 + s.v1) / 2;
-  // a closed ticket office at the landward end, then an open waiting shed on posts
-  const ring = box4(s.u0, split, s.v0, s.v1), W = kit.wall(ring, { closed: true }), deep = s.v1 - s.v0, west = 2 * s.office + deep, north = s.office + deep;
-  const wickets = [...[1.5, 3.3, 5.1, 6.9].map((d) => west + d * deep / 8.2), ...[2.2, 4.5, 6.8].flatMap((d) => [d, north + d])];
+  // Two floors under a flat roof, its upright posts closely set on both, as the long building
+  // beyond the stairs shows in the picture. What stood behind the posts is not seen: a ticket
+  // office and an open waiting floor below, a closed room behind a gallery above.
+  const s = BOATSHED, y = PIER.top, split = s.u0 + s.office, deep = s.v1 - s.v0, outer = box4(s.u0, s.u1, s.v0, s.v1);
+  const W = kit.wall(box4(s.u0 + 0.5, split, s.v0 + 0.5, s.v1 - 0.5), { closed: true }), wide = s.office - 0.5, d0 = deep - 1, west = 2 * wide + d0, north = wide + d0;
+  const under = s.floor - 0.34, wickets = [...[0.16, 0.39, 0.61, 0.84].map((t) => west + t * d0), ...[2, 4.25, 6.5].flatMap((d) => [d, north + d])];
   const hole = (c) => [[c - 0.55, y + 1.05], [c + 0.55, y + 1.05], [c + 0.55, y + 2.3], [c - 0.55, y + 2.3]];
-  W.face([[0, y - 0.02], [W.length, y - 0.02], [W.length, y + s.eaves], [0, y + s.eaves]], 0, C.lake, wickets.map(hole));
+  W.face([[0, y - 0.02], [W.length, y - 0.02], [W.length, under], [0, under]], 0, C.lake, wickets.map(hole));
   for (const c of wickets) {
-    W.box(c - 0.55, c + 0.55, y + 1.05, y + 2.3, -0.3, -0.2, C.dark);
+    W.box(c - 0.55, c + 0.55, y + 1.05, y + 2.3, -0.3, -0.2, kit.M.glass);
     W.box(c - 0.7, c + 0.7, y + 0.93, y + 1.05, -0.2, 0.28, C.white); W.box(c - 0.65, c + 0.65, y + 2.3, y + 2.42, -0.2, 0.06, C.white);
     for (const e of [c - 0.6, c + 0.6]) W.box(e - 0.05, e + 0.05, y + 1.05, y + 2.3, -0.2, 0.05, C.white);
-    kit.fine(() => { for (let k = 1; k < 5; k++) W.box(c - 0.55 + k * 0.22 - 0.012, c - 0.55 + k * 0.22 + 0.012, y + 1.05, y + 2.3, -0.1, -0.08, C.lamp); });
   }
-  const bays = light3(kit, 9), step = (s.u1 - 0.3 - split) / bays;
-  for (let i = 1; i <= bays; i++) for (const v of [s.v0 + 0.15, mid, s.v1 - 0.15]) {
-    const u = split + i * step; post(kit, u, v, y - 0.02, y + s.eaves + (v === mid ? 1.5 : 0), 0.2, C.shedTrim, false);
-    kit.fine(() => { for (const k of v === mid ? [] : [-1, 1]) if (i < bays || k < 0) beam(kit, [u + k * 0.08, v, y + s.eaves - 0.95], [u + k * 0.9, v, y + s.eaves - 0.08], 0.08, 0.12, C.shedTrim); });
+  // the upper floor, the room on it, the flat roof and its railing of short uprights
+  kit.prism(outer, under, s.floor, C.white, { top: plank[1], bottom: C.under });
+  const R = kit.wall(box4(s.u0 + 1.9, s.u1 - 1.9, s.v0 + 1.9, s.v1 - 1.9), { closed: true });
+  const lights = []; for (let i = 0; i < R.at.length - 1; i++) { const l = R.at[i + 1] - R.at[i], n = Math.max(1, Math.round(l / 3)); for (let k = 0; k < n; k++) lights.push(R.at[i] + l * (k + 0.5) / n); }
+  const pane = (c) => [[c - 0.6, s.floor + 0.8], [c + 0.6, s.floor + 0.8], [c + 0.6, s.floor + 2.5], [c - 0.6, s.floor + 2.5]];
+  R.face([[0, s.floor], [R.length, s.floor], [R.length, s.roof - 0.4], [0, s.roof - 0.4]], 0, C.lakeDark, lights.map(pane));
+  for (const c of lights) { R.box(c - 0.6, c + 0.6, s.floor + 0.8, s.floor + 2.5, -0.2, -0.12, kit.M.glass); R.box(c - 0.7, c + 0.7, s.floor + 0.7, s.floor + 0.8, -0.12, 0.08, C.white); }
+  const lip = box4(s.u0 - 0.5, s.u1 + 0.5, s.v0 - 0.5, s.v1 + 0.5);
+  kit.prism(lip, s.roof - 0.4, s.roof, C.white, { top: C.tar, bottom: C.under });
+  const sides = outer.map((p, i) => [p, outer[(i + 1) % 4]]);
+  for (const [p, q] of sides) {
+    const l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.round(l / 1.47), k = [(q[0] - p[0]) / l, (q[1] - p[1]) / l], in1 = [-k[1] * 0.14, k[0] * 0.14];
+    const at = (t, h) => [p[0] + k[0] * t + in1[0], p[1] + k[1] * t + in1[1], h];
+    for (let i = 0; i < n; i++) {
+      const t = i === 0 ? 0.14 : l * i / n, [u, v] = at(t, 0);
+      post(kit, u, v, s.floor, s.roof - 0.4, 0.15, C.white, false);
+      if (i % 2 === 0) post(kit, u, v, y - 0.02, under, 0.2, C.white, false);
+      post(kit, u, v, s.roof, s.roof + 0.72, 0.09, C.white, false);
+    }
+    for (const [h, w, d] of [[s.floor + 1.02, 0.1, 0.07], [s.floor + 0.2, 0.05, 0.08], [s.roof + 0.78, 0.1, 0.07]]) beam(kit, at(0.14, h), at(l - 0.14, h), w, d, C.white);
   }
-  for (const v of [s.v0 + 0.15, s.v1 - 0.15]) beam(kit, [split, v, y + s.eaves + 0.12], [s.u1, v, y + s.eaves + 0.12], 0.2, 0.26, C.shedTrim);
-  for (const u of [split + 0.1, ...Array.from({ length: bays }, (_, i) => split + (i + 1) * step)]) beam(kit, [u, s.v0 + 0.15, y + s.eaves + 0.1], [u, s.v1 - 0.15, y + s.eaves + 0.1], 0.12, 0.22, C.shedTrim);
+  // posts down the middle of the waiting floor, and benches
+  const bays = 8, step = (s.u1 - split) / bays, mid = (s.v0 + s.v1) / 2;
+  for (let i = 1; i < bays; i++) post(kit, split + i * step, mid, y - 0.02, under, 0.22, C.shedTrim, false);
   kit.fine(() => { for (let i = 0; i < bays; i++) for (const off of [-0.55, 0.55]) { const u = split + (i + 0.5) * step; beam(kit, [u - 1.6, mid + off, y + 0.46], [u + 1.6, mid + off, y + 0.46], 0.42, 0.05, C.beam); for (const e of [-1.4, 0, 1.4]) kit.box(u + e, mid + off, 0.07, 0.36, y, y + 0.41, C.beam, { top: null }); } });
-  // the roof, gabled at both ends, with a pale edge; slabs so its underside is boards
-  const e0 = s.u0 - 0.7, e1 = s.u1 + 0.5, over = 0.85, lo = y + s.eaves - 0.02, hi = y + s.ridge, run = (s.v1 - s.v0) / 2 + over, drop = (hi - lo) / ((s.v1 - s.v0) / 2) * over;
-  for (const k of [-1, 1]) {
-    const q = (u, t, d) => [u, mid + k * run * (1 - t), lo - drop + (hi + 0.16 - lo + drop) * t - d], quad = (a, b, c, d, m) => (k < 0 ? kit.quad(a, b, c, d, m) : kit.quad(d, c, b, a, m));
-    quad(q(e0, 0, 0), q(e1, 0, 0), q(e1, 1, 0), q(e0, 1, 0), C.tar);
-    quad(q(e0, 1, 0.1), q(e1, 1, 0.1), q(e1, 0, 0.1), q(e0, 0, 0.1), C.under);
-    quad(q(e0, 0, 0.1), q(e1, 0, 0.1), q(e1, 0, 0), q(e0, 0, 0), C.white);
-    for (const e of [e0, e1]) quad(...(e === e0 ? [q(e, 1, 0.24), q(e, 0, 0.24), q(e, 0, -0.01), q(e, 1, -0.01)] : [q(e, 0, 0.24), q(e, 1, 0.24), q(e, 1, -0.01), q(e, 0, -0.01)]), C.white);
-  }
-  const peak = hi + 0.02;
-  for (const [u, m] of [[s.u0, C.lake], [split, C.lake]]) { const t = [[u, s.v0, y + s.eaves], [u, s.v1, y + s.eaves], [u, mid, peak]]; u === s.u0 ? kit.tri(t[1], t[0], t[2], m) : kit.tri(...t, m); }
-  W.sign({ text: "WORLD'S FAIR STEAMERS", s: west + deep / 2, y: y + 2.95, w: 6.6, h: 0.62, z: 0.08, thick: 0.07, color: '#efe6d0', bg: '#2d3c55', font: '700 Georgia, "Times New Roman", serif' });
+  const N = kit.wall([[s.u0, s.v1], [s.u0, s.v0]]);
+  N.sign({ text: "WORLD'S FAIR STEAMERS", s: deep / 2, y: under - 0.02, w: 6.6, h: 0.62, z: 0.1, thick: 0.08, color: '#efe6d0', bg: '#2d3c55', font: '700 Georgia, "Times New Roman", serif' });
 }
-const light3 = (kit, n) => (kit.light ? n : n * 2);
 
 export function draw(kit) {
   drawRamp(kit);

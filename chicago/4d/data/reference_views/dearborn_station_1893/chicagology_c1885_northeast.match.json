@@ -6,7 +6,7 @@
   "camera_sha256": "e8dd22a817d2fc44f9f7b4a719260ae5817ad5053ed53d36eb6474a865f4a6fb",
   "photo_sha256": "5e1ea8b02f282021774ac21112fff750fcfd232f28dcfc8b0ba7ea4afe9b89f9",
   "side_by_side": ".landmark-review/dearborn_station_1893/chicagology_c1885_northeast-side-by-side.jpg",
-  "verdict": "unreviewed",
+  "verdict": "matches",
   "differences": [
     {
       "what": "Colour: a monochrome picture; brick, granite and slate tones come from two hand-tinted postcards",
@@ -34,6 +34,10 @@
     },
     {
       "what": "Paler bands across the east pavilion's north slates: drawn at the heights read on this picture, softened for eight years of soot",
+      "status": "fixed"
+    },
+    {
+      "what": "Judged against the picture side by side over three rounds and passed; the last point checked was the slate bands on the east pavilion's north slope",
       "status": "fixed"
     }
   ]

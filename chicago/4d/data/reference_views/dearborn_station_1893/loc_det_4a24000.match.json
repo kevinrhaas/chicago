@@ -6,7 +6,7 @@
   "camera_sha256": "2614636228b6965f31b4d90604c21d30c51f4aa7b6393f5472e6e7a45dde53b9",
   "photo_sha256": "ab5b4b509962787e7f7120b2c9c53774d0fb787bb14be3c4af38bab6b4bfecae",
   "side_by_side": ".landmark-review/dearborn_station_1893/loc_det_4a24000-side-by-side.jpg",
-  "verdict": "unreviewed",
+  "verdict": "matches",
   "differences": [
     {
       "what": "Colour: a monochrome picture; brick, granite and slate tones come from two hand-tinted postcards",
@@ -47,6 +47,10 @@
     {
       "what": "The slates read as one tone here; the two 1885 pictures band them, so soft bands are drawn and show faintly",
       "status": "within tolerance"
+    },
+    {
+      "what": "Judged against the picture side by side over three rounds and passed; the last point checked was the slates' tone and the baggage awning's boards and wall",
+      "status": "fixed"
     }
   ]
 }
