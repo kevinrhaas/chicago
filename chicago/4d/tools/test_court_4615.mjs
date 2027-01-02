@@ -49,7 +49,7 @@ const sites = city.fair_districts.flatMap((d) => d.buildings);
   const coat = read('renderers/web/js/fair-materials-1893.js'), photo = read('renderers/web/js/fair-photo-1893.js');
   assert.match(coat, /tagStaffRuns\(faces,geometry\.userData\.staffRuns1893\)/);
   assert.match(coat, /vFairStaffHall=step\(63\.5,aFairObject\)/);
-  assert.match(photo, /hallWall && vFairStaffHall > 0\.5\)\) fairLayer = -1/, 'a staff wall takes no photographed surface');
+  assert.match(photo, /vFairStaffHall > 0\.5 && normalize\(vFairWN\)\.y <= 0\.22\)\) fairLayer = -1/, 'a staff wall or soffit takes no photographed surface');
 }
 
 // ---- 2. Music Hall and the Casino ---------------------------------------------------------
