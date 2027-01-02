@@ -1,0 +1,36 @@
+{
+  "structure_id": "holmes_row_1893",
+  "view": "wallace_1895",
+  "model": "renderers/web/js/city-1893/holmes-row.js",
+  "model_sha256": "e0b2ccb0bf1347566556103285837f890b0984260288c2495192acd4594dc0de",
+  "camera_sha256": "574db42d0e6df1f583bff1d517de168dcd3c766178e6c4b0ac2542fc2095ae5e",
+  "photo_sha256": "887a5bd0046d807addac053d6f28fd84d4c7f7ce64f276f7ae76aa834662c3cb",
+  "side_by_side": "docs/RESEARCH/photo-match/holmes_row_1893/wallace_1895-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "Telegraph poles, wires, the railroad gates, tracks, sidewalk, curb and people: the scene draws them",
+      "status": "not shown"
+    },
+    {
+      "what": "Corbel table: a plain pier about 0.5 m wide between the panels, flush with the wall below it; a shelf of blocks over one shallow step; dark coping",
+      "status": "fixed"
+    },
+    {
+      "what": "The joint with Holmes's building is lapped; no light or pale line shows",
+      "status": "fixed"
+    },
+    {
+      "what": "The crowd, the hammock and the loose boards hide the foot of both shop fronts; the sills and steps are plain",
+      "status": "within tolerance"
+    },
+    {
+      "what": "A poster in the window of 6310 is drawn as blank sheets; it cannot be read",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Signs read GOOKIN, VAL. BLATZ, TABLE BEERS and FOR RENT, in place and size; letter shapes are close, not traced",
+      "status": "within tolerance"
+    }
+  ]
+}

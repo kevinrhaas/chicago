@@ -1,4 +1,15 @@
 export const CHANGELOG = [ // newest first
+  { v: 4494, ts: '2027-01-02T11:26:44.503Z', date: 'Jan 2, 2027, 5:26 AM CT', title: 'Three 1893 jaunts: Holmes, the builders, the last days', kind: 'feature',
+    items: [
+      'The Devil in the White City walks Holmes\'s corner in Englewood.',
+      'Building the Impossible and The Last Days of the Fair each cross from one part of the city to another.',
+      'All three are marked for mature visitors.',
+    ] },
+  { v: 4493, ts: '2027-01-02T11:26:44.503Z', date: 'Jan 2, 2027, 5:26 AM CT', title: 'Four places from The Devil in the White City', kind: 'feature',
+    items: [
+      'Downtown in 1893 gains the World\'s Congress building, Dearborn Station and the Van Buren Street viaduct to the fair trains.',
+      'Burnham\'s Service Building in Jackson Park now follows its two photographs, courtyard and all.',
+    ] },
   { v: 4492, ts: '2027-01-02T05:35:25.199Z', date: 'Jan 1, 2027, 11:35 PM CT', title: 'The maid\'s apron straps are back as they were', kind: 'fix',
     items: [
       'The last change to her straps drew a darker seam line, so it is out until it looks right.',

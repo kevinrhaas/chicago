@@ -1,6 +1,7 @@
 /** A small notebook kept only in this browser. No account, network, or background capture.
  * Writes either persist completely or return a visible error; existing work is never evicted.
  */
+import { SCENES_1893, isDistrict1893, districtName1893 } from './districts-1893.js';
 export const NOTEBOOK_KEY = 'chicago4d.notebook.v1';
 // A source's title is its full citation: the longest a case cites (Moses and Kirkland, the
 // Whistler draught) run to about a thousand characters, so it is kept whole (T-3765).
@@ -19,9 +20,9 @@ const routeRefOf = (r) => (r && typeof r.id === 'string' && /^[A-Za-z0-9]{1,40}$
 // inferring a year for older notes whose location was never recorded.
 function notebookLocation(value, creating) {
   const scene = String(value.year);
-  if (scene === '1893_downtown') return { year: '1893', district: 'downtown' };
+  if (isDistrict1893(scene)) return { year: '1893', district: districtName1893(scene) };
   if (scene === '1893') {
-    const district = ['downtown', 'fair'].includes(value.district) ? value.district : (creating ? 'fair' : null);
+    const district = Object.values(SCENES_1893).some((s) => s.name === value.district) ? value.district : (creating ? 'fair' : null);
     return district ? { year: scene, district } : { year: scene };
   }
   return { year: ['1812', '1835', '1871', '1904', '1933'].includes(scene) ? scene : '' };

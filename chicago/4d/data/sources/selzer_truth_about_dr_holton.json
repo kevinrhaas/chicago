@@ -1,0 +1,26 @@
+{
+ "id": "selzer_truth_about_dr_holton",
+ "type": "article",
+ "citation": "Adam Selzer, 'H. H. Holmes: The Truth About Dr. Holton', Mysterious Chicago, 15 November 2013.",
+ "author": "Adam Selzer",
+ "date": "2013-11-15",
+ "describes_date": "1885-1910s",
+ "repository": "Mysterious Chicago",
+ "url": "https://mysteriouschicago.com/?p=275",
+ "locator": "The whole article; also at https://adamchicago.com/h-h-holmes-the-shocking-truth-about-dr-holton/",
+ "rights_status": "check_required",
+ "rights_note": "Modern text; facts only.",
+ "access_notes": "Read on 2027-01-02.",
+ "note": "City directories list E. S. Holton's pharmacy at 63rd and Wallace in 1885. Dr. Elizabeth Sarah Holton was born in 1859 and graduated from the Woman's Medical College of Chicago in 1883; her husband William was a railroad man. Both long outlived Holmes, so he did not kill them. The store was across the street from his later building; the article does not name the corner.",
+ "what_it_supplies": [
+  "who Dr. Holton was",
+  "that the drugstore was across the street from the Holmes building"
+ ],
+ "what_it_does_not_supply": [
+  "the corner",
+  "a picture of the store"
+ ],
+ "tier": 3,
+ "asset_use": "text_only",
+ "verified": true
+}

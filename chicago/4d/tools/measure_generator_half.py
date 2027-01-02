@@ -814,8 +814,10 @@ TABLE_CLOSE = "<!-- end T-0252 layer export table -->"
 # 1871 landmark with its phone twin.
 # 1725 -> 1731 on 2026-12-25 (T-4629): the Cathedral of SS. Peter and Paul, the McCormick reaper
 # works and the North Chicago Rolling Mill, three 1871 landmarks with their phone twins.
+# 1731 -> 1737 on 2027-01-02 (T-4935): the ground and water of the three new 1893 districts,
+# Englewood, Ashland Boulevard and the Union Stock Yards.
 STATED = {
-    "assets": 1731,
+    "assets": 1737,
     "restales": {
         "generators/common/*.py": 820,
         "generators/common/__init__.py": 0,
@@ -823,9 +825,10 @@ STATED = {
         "generators/emit.py": 814,
         "generators/build.py": 0,
         "generators/terrain_gen.py": 10,
-        "generators/city_1871_emit.py": 8,
-        "generators/fair_terrain_emit.py": 6,
+        "generators/city_1871_emit.py": 14,
+        "generators/fair_terrain_emit.py": 12,
         "generators/downtown_1893_emit.py": 2,
+        "generators/district_1893_emit.py": 6,
         "generators/archetypes/pier_crib.py": 3,
     },
     "layers_drawn_at_load": 10,
@@ -936,6 +939,8 @@ def restale_reach() -> tuple[dict, int, list]:
             names = ("fair_terrain_emit.py", "terrain_gen.py", "city_1871_emit.py")
         elif entry.get("generator") == "generators/downtown_1893_emit.py":
             names = ("downtown_1893_emit.py", "fair_terrain_emit.py", "city_1871_emit.py")
+        elif entry.get("generator") == "generators/district_1893_emit.py":
+            names = ("district_1893_emit.py", "fair_terrain_emit.py", "city_1871_emit.py")
         elif entry.get("terrain_epoch"):
             names = terrain_inputs._code_shas()           # noqa: SLF001
         else:

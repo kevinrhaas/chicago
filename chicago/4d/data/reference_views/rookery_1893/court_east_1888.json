@@ -1,0 +1,46 @@
+{
+  "image_px": [
+    1600,
+    1231
+  ],
+  "principal_px": [
+    800,
+    838.7
+  ],
+  "focal_px": 1168.1,
+  "eye": [
+    15.36,
+    -26.83,
+    1.919
+  ],
+  "basis_right_up_forward": [
+    [
+      -0.018582,
+      -0.999809,
+      0.006016
+    ],
+    [
+      0.016667,
+      0.005706,
+      0.999845
+    ],
+    [
+      0.999688,
+      -0.01868,
+      -0.016558
+    ]
+  ],
+  "fit": {
+    "points": 11,
+    "mean_px": 5.0,
+    "worst_px": 9.4
+  },
+  "structure_id": "rookery_1893",
+  "module": "rookery",
+  "photo": "court_east_1888.jpg",
+  "sky": "overcast",
+  "near_m": 3.4,
+  "source_id": "inland_architect_1888_07_rookery_plates",
+  "credit": "photographer not named; photogravure, Inland Architect and News Record, volume XI, number 8, July 1888",
+  "solve": "Solved together with court_west_1888: the rings of the roof girders, the hanging bosses and the stair lamps stand where the plan and section of 1967 put them. Mean miss 5.0 px, worst 9.4 px. The eye solves about 2 m behind the edge of the gallery, so things nearer than 3.4 m are cut away."
+}

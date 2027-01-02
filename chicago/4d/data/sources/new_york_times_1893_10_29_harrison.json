@@ -1,0 +1,24 @@
+{
+  "id": "new_york_times_1893_10_29_harrison",
+  "type": "newspaper",
+  "citation": "\"Mayor Harrison murdered\" (report dated Chicago, Oct. 28). The New York Times, 29 October 1893. Transcribed by Chicagology, \"Carter Harrison Murder\".",
+  "author": "The New York Times",
+  "date": "1893-10-29",
+  "describes_date": "1893-10-28",
+  "repository": "Chicagology (transcription)",
+  "url": "https://chicagology.com/notorious-chicago/harrisonmurder/",
+  "locator": "The report under the heading New York Times, October 29, 1893.",
+  "access_notes": "Read in transcription on 2027-01-02; the newspaper page itself was not seen, and its headline is described, not quoted.",
+  "what_it_supplies": [
+    "the hours, the callers, the neighbours and the words spoken on the night of the murder",
+    "Prendergast's statements to the police"
+  ],
+  "what_it_does_not_supply": [
+    "a sworn account: it was written within hours"
+  ],
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published in the United States before 1931. Facts and short quotations only.",
+  "asset_use": "text_only",
+  "verified": true
+}

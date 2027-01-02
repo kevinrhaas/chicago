@@ -1,0 +1,24 @@
+{
+ "id": "postcard_transit_house_northeast",
+ "type": "photograph",
+ "citation": "'Transit House, Chicago'. Tinted postcard, about 1905 to 1910.",
+ "author": "unknown publisher",
+ "date": "about 1905 to 1910",
+ "describes_date": "about 1905 to 1910",
+ "repository": "chicagopc.info (collector's scan)",
+ "url": "https://chicagopc.info/wp-content/uploads/2026/04/transit-house-hotel-stock-yards-1.jpg",
+ "locator": "Data view hotel_northeast.",
+ "rights_status": "public_domain",
+ "rights_note": "A commercial postcard of a style and date before 1931. The collector's page gives no publisher.",
+ "access_notes": "Read on 2027-01-02.",
+ "note": "From Halsted Street, north-east of the hotel. A long five-storey north wing stands where the 1891 atlas has a low dining room.",
+ "what_it_supplies": [
+  "the north gable, the chimneys and the curb round the cupola"
+ ],
+ "what_it_does_not_supply": [
+  "the north side as it stood in 1893"
+ ],
+ "tier": 1,
+ "asset_use": "cross_check",
+ "verified": true
+}

@@ -1,0 +1,16 @@
+{
+  "structure_id": "worlds_congress_building_1893",
+  "view": "before-lions-from-southwest",
+  "model": "renderers/web/js/city-1893/art-institute.js",
+  "model_sha256": "9668d6bee240416e8c1556c0bb75863f41cd5a7ba624ab20022e27d00dc91a58",
+  "camera_sha256": "f02ee9b4f0617f777495837ae9a6fb48c029b43b0176ed16000477e65f7499c1",
+  "photo_sha256": "aeb45514e69a852968f81424355beb15edb80940ee8741ac62e75f9f9b830f03",
+  "side_by_side": ".landmark-review/worlds_congress_building_1893/before-lions-from-southwest-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "Judged against the picture side by side over four rounds and passed; the last point checked was the pavilion roof's pale slope past the gable and the glass in the open sashes",
+      "status": "fixed"
+    }
+  ]
+}

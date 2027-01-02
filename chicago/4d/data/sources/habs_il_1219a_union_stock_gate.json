@@ -1,0 +1,24 @@
+{
+ "id": "habs_il_1219a_union_stock_gate",
+ "type": "illustration",
+ "citation": "Union Stock Yards, Union Stock Gate, Exchange Avenue and Peoria Street, Chicago. Historic American Buildings Survey, HABS IL-1219-A, four sheets, 2004.",
+ "author": "Historic American Buildings Survey",
+ "date": "2004",
+ "describes_date": "2004",
+ "repository": "Library of Congress, Prints and Photographs Division",
+ "url": "https://www.loc.gov/item/il0909",
+ "locator": "Sheets 1 to 4: plan, elevations, section and details.",
+ "rights_status": "public_domain",
+ "rights_note": "A work of the United States government.",
+ "access_notes": "Read on 2027-01-02.",
+ "what_it_supplies": [
+  "every dimension of the standing gate"
+ ],
+ "what_it_does_not_supply": [
+  "the police station, grille and turret bowls, which were gone",
+  "the old roof: its drawn width differs from both photographs, which are followed"
+ ],
+ "tier": 1,
+ "asset_use": "geometry",
+ "verified": true
+}

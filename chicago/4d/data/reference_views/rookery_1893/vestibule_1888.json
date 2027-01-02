@@ -1,0 +1,46 @@
+{
+  "image_px": [
+    1600,
+    1236
+  ],
+  "principal_px": [
+    800,
+    729.3
+  ],
+  "focal_px": 907.3,
+  "eye": [
+    4.352,
+    -32.267,
+    3.118
+  ],
+  "basis_right_up_forward": [
+    [
+      0.81352,
+      -0.581537,
+      -0.000805
+    ],
+    [
+      0.020253,
+      0.026948,
+      0.999432
+    ],
+    [
+      0.581185,
+      0.813073,
+      -0.033701
+    ]
+  ],
+  "near_m": 0.35,
+  "fit": {
+    "points": 8,
+    "mean_px": 2.5,
+    "worst_px": 7.4
+  },
+  "structure_id": "rookery_1893",
+  "module": "rookery",
+  "photo": "vestibule_1888.jpg",
+  "sky": "overcast",
+  "source_id": "inland_architect_1888_07_rookery_plates",
+  "credit": "photographer not named; photogravure, Inland Architect and News Record, volume XI, number 8, July 1888",
+  "solve": "Scale from the doorway and the lift piers on the plan of 1967. Points: the jambs and head of the opening, the first lift pier and the corners of the bridge. Mean miss 2.5 px, worst 7.4 px."
+}

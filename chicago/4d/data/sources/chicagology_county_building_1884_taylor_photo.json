@@ -1,0 +1,28 @@
+{
+  "id": "chicagology_county_building_1884_taylor_photo",
+  "type": "photograph",
+  "citation": "[Cook County Court House from Clark and Washington streets.] Photograph credited to J. W. Taylor, about 1883-84. Reproduced by Chicagology, \"City Hall VI\".",
+  "author": "J. W. Taylor",
+  "date": "about 1883-84",
+  "describes_date": "about 1884, soon after the County half opened",
+  "repository": "Chicagology (secondary reproduction)",
+  "url": "https://chicagology.com/goldenage/goldenage126/",
+  "locator": "File cityhall1883jameswtaylor.jpg on the page.",
+  "rights_status": "check_required",
+  "rights_note": "A secondary web reproduction with no rights statement. Forms, counts, places and proportions are read from it; no texture or traced mesh is taken from it.",
+  "access_notes": "Read at full size on 2027-01-02.",
+  "note": "The same corner as the 1898 picture from farther back and nearer the pavement, sharp enough to read the sculpture over the second cornice: a draped woman on each Clark Street pier.",
+  "what_it_supplies": [
+    "the Clark Street statues and their canopies",
+    "the arched Washington Street entrance",
+    "the rope and guilloche bands of the lower storeys"
+  ],
+  "what_it_does_not_supply": [
+    "colour",
+    "the state of the stone in 1893",
+    "the City half beyond its Washington Street end"
+  ],
+  "tier": 1,
+  "asset_use": "cross_check",
+  "verified": true
+}

@@ -36,6 +36,7 @@
  * and scheduling choices, not records.
  */
 import { wallsHeard } from './sound-walls.js';
+import { CITY_1893, isDistrict1893 } from './districts-1893.js';
 
 export const FAIR_AUDIO_LIMITS = Object.freeze({ sourceSeconds: 28, decodedBytes: 18 * 1024 * 1024, evictBytes: 9 * 1024 * 1024,
   loops: 8, bandVoices: 2 });
@@ -53,11 +54,12 @@ const visitors = { ...gatherings, 'fair-footsteps-1893': 'fair-footsteps' };
 const district = {
   '1812': gatherings, '1835': gatherings,
   '1893_downtown': { ...visitors, 'train-cable-1893': 'train-run' },
+  ...Object.fromEntries(CITY_1893.map((id) => [id, visitors])),
   '1933': { ...visitors, 'launch-hum-1893': 'launch-hum', 'train-intramural-1893': 'train-run' },
 };
 export function fairPlacements(catalog, year) {
   const out = { music: [], bands: [], fireworks: {}, trains: [] };
-  const scene = year === '1893_downtown' ? '1893' : String(year);
+  const scene = isDistrict1893(year) ? '1893' : String(year);
   if (scene !== '1893' && !Object.hasOwn(district, year)) return out;
   const shared = district[year];
   for (const a of catalog?.assets ?? []) {
@@ -385,7 +387,7 @@ export function createFairAudio({ ctx, output, catalog, environment, decodeAudio
       if (!enabled || (year !== '1893' && !Object.hasOwn(district, year))) { if (active) reset(); return; }
       const env = environment() ?? {}, eye = env.camera?.position;
       const fair = year === '1893' ? env.fair1893 : year === '1933' ? env.fair1933
-        : year === '1893_downtown' ? env.fairDowntown : env.settlementCrowd;
+        : isDistrict1893(year) ? env.fairDowntown : env.settlementCrowd;
       if (!point(eye) || !fair) { if (active) reset(); return; }
       active = true;
       const placements = fairPlacements(catalog(), year), wanted = new Set();

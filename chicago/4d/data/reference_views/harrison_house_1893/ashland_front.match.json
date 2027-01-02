@@ -1,0 +1,56 @@
+{
+ "structure_id": "harrison_house_1893",
+ "view": "ashland_front",
+ "model": "renderers/web/js/city-1893/harrison-house.js",
+ "model_sha256": "ed4558b6f414b1fcd16a62aac8aa587958b77904a80c90034577122896ca409d",
+ "camera_sha256": "1dc630b78542c291bba6b02ea82e58b436b66ed89c25aa0a00ba81d64a2e8741",
+ "photo_sha256": "b733f2b9e59070c47370897af8ce4528f33cdae994cd361ee7fa53b6a230950d",
+ "side_by_side": "docs/RESEARCH/photo-match/harrison_house_1893/ashland_front-side-by-side.jpg",
+ "verdict": "matches",
+ "differences": [
+  {
+   "what": "Gate posts were solid black boxes; now slender openwork iron with an urn",
+   "status": "fixed"
+  },
+  {
+   "what": "Ground-floor triple windows: round shafts with leaf capitals at the sides and a scalloped hood over the three lights",
+   "status": "fixed"
+  },
+  {
+   "what": "Window glass: every light of the triples and the basement windows is now a sash with its meeting rail; no upright bar in the upper sashes",
+   "status": "fixed"
+  },
+  {
+   "what": "Upper hoods: one bold roll round a hollow band, on small carved corbels",
+   "status": "fixed"
+  },
+  {
+   "what": "Horse block moved 0.45 m and the north hitching post 0.35 m north; both posts 0.2 m taller",
+   "status": "fixed"
+  },
+  {
+   "what": "Roof lowered under the line of the eave and the belvedere's metal curb carried down to it; neither foot shows in the photograph",
+   "status": "fixed"
+  },
+  {
+   "what": "Street trees, lawn strip, sidewalk, cross-walk, curb, lamp and the shrubs in the yard: the scene draws them",
+   "status": "not shown"
+  },
+  {
+   "what": "Chimneys stand clear of the eave in the render; leaves and haze hide that part of the photograph (they are in Harper's drawing)",
+   "status": "within tolerance"
+  },
+  {
+   "what": "A small pointed object above the tree north of the belvedere could not be identified; it is not on the house in the drawing",
+   "status": "not shown"
+  },
+  {
+   "what": "Blinds and curtains differ a little in drop from window to window",
+   "status": "within tolerance"
+  },
+  {
+   "what": "Porch balustrade: solid slotted ends and arched corner panels as photographed; balusters across the middle come from the drawing, where leaves hide the photograph",
+   "status": "fixed"
+  }
+ ]
+}

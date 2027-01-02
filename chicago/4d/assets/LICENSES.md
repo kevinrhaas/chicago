@@ -27,6 +27,14 @@ The model uses the coordinate readings and reconstructed grades.
 original generated project geometry from dated map readings and US government
 records. Source scans remain with the holding libraries.
 
+The terrain and water of the other 1893 districts are original generated project
+geometry, flat grades from US Geological Survey elevation readings set on the US
+Census Bureau's street lines (T-4935):
+`gltf/terrain__e1893_englewood.glb`, `gltf/water__e1893_englewood.glb`,
+`gltf/terrain__e1893_ashland.glb`, `gltf/water__e1893_ashland.glb`,
+`gltf/terrain__e1893_stock_yards.glb` and `gltf/water__e1893_stock_yards.glb`,
+with a `web/` derivative of each under the same name.
+
 ## Rights gating
 
 A source whose `rights_status` is `check_required` or `restricted` in `data/sources/`

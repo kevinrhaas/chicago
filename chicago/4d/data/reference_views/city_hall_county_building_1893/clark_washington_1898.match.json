@@ -1,0 +1,128 @@
+{
+  "structure_id": "city_hall_county_building_1893",
+  "view": "clark_washington_1898",
+  "model": "renderers/web/js/city-1893/city-hall.js",
+  "model_sha256": "7984e185b577e7c675ee46f6b6aff1d99b1343c104c4518af159c99fccc5a2bc",
+  "camera_sha256": "4836f2cca48cfab75d333cc4f75efea3d8cf05135e390ca5aebf91789cadc28c",
+  "photo_sha256": "b3daa6f79c9f84b6672ba6571677ff34085b146f97108ea370e21620226f2be8",
+  "side_by_side": "docs/RESEARCH/photo-match/city_hall_county_building_1893/clark_washington_1898-side-by-side.jpg",
+  "verdict": "differs",
+  "differences": [
+    {
+      "what": "People, carriages, cable cars, lamps, poles, wires, pavement and neighbours: the scene draws them",
+      "status": "not shown"
+    },
+    {
+      "what": "The pediments on all six fronts are one clean triangle set back in its frame, down to the cornice; the parapet stops at each side and runs on only a little way behind",
+      "status": "fixed"
+    },
+    {
+      "what": "Attic windows on Clark Street: small gables with a spray inside in the bays beside the corner pavilion and the portico, a round hood over each window of the two-window bays, and hoods over the three windows of the portico",
+      "status": "fixed"
+    },
+    {
+      "what": "The three hoods in the portico attic are all drawn round, as the 1884 picture reads at full size; one or more may have been a small gable",
+      "status": "within tolerance"
+    },
+    {
+      "what": "By 1898 the entablature of the County's Washington Street porch is cut back in the middle and stands forward only over each pair of columns. In 1884 it runs straight across. No picture dates the change, so the model keeps the earlier state",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The bracket course under the pedestals: broad flat blocks side by side with thin joints, in the pale tone of the stone. The frieze between the piers comes as far forward, in plain blocks on the City half and a carved vine on the County half",
+      "status": "fixed"
+    },
+    {
+      "what": "One long pedestal carries both columns of each Clark Street bay, with two baluster panels at its full height",
+      "status": "fixed"
+    },
+    {
+      "what": "Capitals: two tiers of dense leaves with dark gaps, blunt curled tips and rolled corner scrolls; the attic pilasters have full leafy capitals that flare wider than the shaft",
+      "status": "fixed"
+    },
+    {
+      "what": "City Hall's corner pier by the gap now turns onto the court with its second pair of columns, pedestal, basement pier and attic pilasters; the plain wall starts behind it",
+      "status": "fixed"
+    },
+    {
+      "what": "The bottom storey between the two bay piers has its third, lower pier, a ledge carried forward over all three, and windows in dark recesses",
+      "status": "fixed"
+    },
+    {
+      "what": "The two columns of each corner pair stand about 1.6 m apart between centres, with a dark gap between the shafts",
+      "status": "fixed"
+    },
+    {
+      "what": "Flat raised panels between small square blocks fill the space between the second-floor pediments and the belt",
+      "status": "fixed"
+    },
+    {
+      "what": "The middle piers of the Clark Street bays were flat strips. They now stand full depth on panelled pedestals, with capitals that turn the corner and sills that stop against the shaft. They are round columns standing three quarters clear of a pier, not square ones: at full size this picture shows curved neck rings, a curved base and a highlight down the shaft (1884: 1075-1195, 490-760)",
+      "status": "fixed"
+    },
+    {
+      "what": "Stone surface: bevelled basement blocks with clean margins, two or three to a face, tone that changes from block to block, dark friezes and belts, paler polished shafts and pale polished pilasters behind them",
+      "status": "fixed"
+    },
+    {
+      "what": "Carving: sprays of leaves above them on every face of the piers, a low vine in the stone's own tone round the basement piers, deeply twisted rope courses on the County half, leafy spandrels and keystones on the arches, solid scrolled brackets beside the windows",
+      "status": "fixed"
+    },
+    {
+      "what": "The carved band, panel and courses now run round the sides of the basement piers",
+      "status": "fixed"
+    },
+    {
+      "what": "The strip between the paired corner piers is narrow and set back, with small separate blocks in the basement, and broken upstairs by a small cornice and panel at mid-height",
+      "status": "fixed"
+    },
+    {
+      "what": "The Washington Street arches stand about 1 m farther back, dark inside, with the coursing carried along the pier sides",
+      "status": "fixed"
+    },
+    {
+      "what": "Attic: a moulded cornice without heavy blocks, a carved-panel parapet between posts on every long stretch, smooth pilasters on the County half",
+      "status": "fixed"
+    },
+    {
+      "what": "The sides of the end pavilions that face the wings are coursed stone from the ground to the parapet",
+      "status": "fixed"
+    },
+    {
+      "what": "Slits of light beside the porch, and belt ends passing through the portico piers",
+      "status": "fixed"
+    },
+    {
+      "what": "The draped women on the Clark Street piers are not modelled. Their pedestals stand bare, because a likeness that did not read as carved figures would be worse than none",
+      "status": "not shown"
+    },
+    {
+      "what": "The animal in the low groups over the second cornice is not modelled; the scroll it lay against, with its carved vine, is",
+      "status": "not shown"
+    },
+    {
+      "what": "Leaf tips, scrolls and brackets are cut; flatter relief (the leaves on the capitals, vines, sprays, parapet panels) is drawn on the stone in its own light and shade. Size and place follow the photographs; single leaves do not match one by one",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The awning over the basement shop, the newsstand at the corner and the round kiosk: this picture is five years after the scene, and they belong to the street",
+      "status": "not shown"
+    },
+    {
+      "what": "Attic pilasters at the middle of the Clark Street front stand up to 1.5 m along from this plate. The 1884 picture puts them elsewhere; the two do not agree",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The flag on the staff",
+      "status": "not shown"
+    },
+    {
+      "what": "Blinds, open sashes and awnings differ from window to window",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Stone tone: both pictures are black and white. The warm grey and the soot follow the 1893 guide book, not the photograph",
+      "status": "within tolerance"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "structure_id": "whitechapel_club_1893",
+  "view": "clubroom_1890s",
+  "model": "renderers/web/js/city-1893/whitechapel-club.js",
+  "model_sha256": "b3a19bab8d84f6c5a009e60aa0341a27db09906fac69accec92b0f997c7445f0",
+  "camera_sha256": "1df50e54936717c3058fa304431120e8f331561adb7ffbd533073a87dc8d23e4",
+  "photo_sha256": "efd709bb0dd690bac9a825e1af8fbadc69b7d68cf15638b4161feaa67fb90c70",
+  "side_by_side": "docs/RESEARCH/photo-match/whitechapel_club_1893/clubroom_1890s-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The seated and standing members: this project draws people only in its crowd",
+      "status": "not shown"
+    },
+    {
+      "what": "Skulls and bones on the walls and tables are left out by choice and covered in the reference copy; the card tells of them",
+      "status": "not shown"
+    },
+    {
+      "what": "The stuffed bird and the hat above the tables",
+      "status": "not shown"
+    },
+    {
+      "what": "Wallpaper: small slanting strokes, three and three, on pale paper at the photographed scale, on clean unspotted ground",
+      "status": "fixed"
+    },
+    {
+      "what": "The door at the left stands about 0.14 m farther over, hard by the corner, with its casing in the photographed place and a strip of patterned paper between it and the window",
+      "status": "fixed"
+    },
+    {
+      "what": "The two drawings are painted from the photograph's own tones; the bill has its stamp and faint writing. A man's head hides the foot of the larger drawing, which follows the smaller",
+      "status": "fixed"
+    },
+    {
+      "what": "The floor is even and dark",
+      "status": "fixed"
+    },
+    {
+      "what": "The armchairs have slim bows that stand on the seat, and thin arms that end at the bow",
+      "status": "fixed"
+    },
+    {
+      "what": "The middle chair is slim and armless, with a tall bow on a square seat and upright legs",
+      "status": "fixed"
+    },
+    {
+      "what": "The door and window casings are as pale as the wallpaper's ground, with fine grooves",
+      "status": "fixed"
+    },
+    {
+      "what": "Sword grips, bottles, chairs, irons, pipe and hide are rounded and toned, with a light edge on the bottles",
+      "status": "fixed"
+    },
+    {
+      "what": "The writing on the bill cannot be read in the photograph; the lines are a likeness",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Shutters: four leaves, the middle ones slatted, as photographed. The tone of each leaf is approximate",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Bow-back chairs show behind the tables, where the sitters hide whatever stood there",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Light: the photograph is lit from beside the camera and falls off to the right; the model is evenly lit",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Colour: the picture is black and white, and every colour is chosen",
+      "status": "within tolerance"
+    }
+  ]
+}

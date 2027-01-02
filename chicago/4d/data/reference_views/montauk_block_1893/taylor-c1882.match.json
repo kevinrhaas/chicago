@@ -1,0 +1,60 @@
+{
+ "structure_id": "montauk_block_1893",
+ "view": "taylor-c1882",
+ "model": "renderers/web/js/city-1893/montauk-block.js",
+ "model_sha256": "34b200a811dd11e0372e7aa50818627d840867c9b78fb409c4784a6244edba8b",
+ "camera_sha256": "a59c6044b85fb02afe9009293796fb15404b6d3989ebe113eb81c1756e6ce688",
+ "photo_sha256": "9404a736cc0a4b7e4bc060e5575c3f9d6b370ff5a775e010711d688bb9efaa5e",
+ "side_by_side": "docs/RESEARCH/photo-match/montauk_block_1893/taylor-c1882-side-by-side.jpg",
+ "verdict": "matches",
+ "differences": [
+  {
+   "what": "Awnings: thin scalloped edge, and long narrow striped sides that hang straight",
+   "status": "fixed"
+  },
+  {
+   "what": "The carved panel beside the arch: one continuous pair of leafy scrolls on a plain ground",
+   "status": "fixed"
+  },
+  {
+   "what": "Basement jambs and the corners of the bay run clean; the sunk courses stop at the edge",
+   "status": "fixed"
+  },
+  {
+   "what": "Faint strokes stand left of the flue where older words have worn away; they cannot be read and are not meant as letters",
+   "status": "within tolerance"
+  },
+  {
+   "what": "The rosettes, crosses and iron sprays stay near the size of this photograph (pixels 595 to 612 across, 225 to 255 down), a little smaller than the engraver drew them",
+   "status": "within tolerance"
+  },
+  {
+   "what": "The moulded ornament is simple scrolls, leaves and rosettes, not the exact models",
+   "status": "within tolerance"
+  },
+  {
+   "what": "Blinds stand at other heights in some windows",
+   "status": "within tolerance"
+  },
+  {
+   "what": "People, carriages, sandwich boards and the neighbouring buildings",
+   "status": "not shown"
+  },
+  {
+   "what": "The far end of the cornice stands about 0.3 m off the photograph, where the edge is blurred",
+   "status": "within tolerance"
+  },
+  {
+   "what": "The words on the small white board at the corner of the bay cannot be read; the board is blank",
+   "status": "not shown"
+  },
+  {
+   "what": "One small window on the west wall has an awning in the photograph",
+   "status": "within tolerance"
+  },
+  {
+   "what": "The lower west wall is hidden by the house next door; it is drawn plain",
+   "status": "not shown"
+  }
+ ]
+}

@@ -35,7 +35,10 @@ import { photoStrip, PHOTO_LAYER as L, PHOTO_TILE_M, PHOTO_STRENGTH, PHOTO_RELIE
 import { paneQuads, paneVertex, paneProject, paneHead, paneGlsl } from './fair-openings-1893.js';
 import { treadGlsl, treadLibrary } from './fair-paving-1893.js';
 
-export const FAMILY = Object.freeze({ mixed: 0, wood: 1, iron: 2, stone: 3, staff: 4, ground: 5, vehicle: 6, brick: 7, frame: 8, cloth: 9, signpaint: 10, carved: 11 });
+export const FAMILY = Object.freeze({ mixed: 0, wood: 1, iron: 2, stone: 3, staff: 4, ground: 5, vehicle: 6, brick: 7, frame: 8, cloth: 9, signpaint: 10, carved: 11,
+  // the city buildings' own (city-kit-1893.js): windows whose vertex colour is the sash paint and whose pane the
+  // kit measures itself (one sash over one, one fixed light, two over two), smooth pressed brick, rock-faced stone
+  sash: 12, light: 13, sash4: 14, pressed: 15, rock: 16 });
 
 /** Mesh name → family, first match wins. The record's own material where it states one
  *  (data/context/1893.json: the Grand "buff brick", Hotel Ingram "brick", the Epworth "staff"),
@@ -51,6 +54,9 @@ const NAMED = [
   // T-4619: the Ferris Wheel car's inside is painted joinery seen from an arm's length; by colour
   // alone its cream posts took clapboard and its ochre lining coursed stone, magnified.
   [/fair_directions_1893|tea_boards_1893|midway_services_1893|basin_lawn_notice_1893|ferris-wheel-1893:cabin$/, FAMILY.signpaint],
+  // The Service Building's plaster and painted trim are smooth close to in the plate of its court
+  // (Johnson 1897, vol. I, p. 376): no courses, no laps.
+  [/^context:fair:service-building-1893:plaster$/, FAMILY.signpaint],
   [/wild_west_1893:camp$/, FAMILY.cloth],
   [/crossing:timber|context:fair:boat:|gondola|viking|landing|context:fair:lake:|edges1893:(stands|fence|gate)|yards:shed|villages1893|australian|rolling-chair-stations|rolling_chair_office|terminal-sheds|intramural-stations|wild_west|siam/, FAMILY.wood],
   [/captive-balloon/, FAMILY.cloth],
@@ -146,7 +152,33 @@ float fpNoise(vec2 p) {
   vec2 i = floor(p); vec2 f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
   return mix(mix(fpHash(i), fpHash(i + vec2(1.0, 0.0)), u.x), mix(fpHash(i + vec2(0.0, 1.0)), fpHash(i + vec2(1.0, 1.0)), u.x), u.y);
 }
+// A quarry face: broad hollows meeting in sharp arrises, smaller breaks in them, then the grain.
+// Metres in, height about 0 to 1 out, with its slope. The slope is worked out, not read back from
+// neighbouring pixels: that came in blocks two pixels square and showed as a weave close up. The
+// breaks run through the block itself (x, y and z), so they carry on round an arris and line up
+// with no course. Each size goes flat as it nears a pixel (m), so a distant wall is even stone and
+// not speckle.
+vec3 fpLean(vec3 i) { vec3 h = fract(i * vec3(0.1031, 0.1030, 0.0973)); h += dot(h, h.yxz + 33.33); return fract((h.xxy + h.yxx) * h.zyx) * 2.0 - 1.0; }
+// leaning noise on a lattice of tetrahedra, about -1 to 1: its slope, then its value
+vec4 fpBreak(vec3 p) {
+  vec3 i = floor(p + dot(p, vec3(1.0 / 3.0))), a = p - i + dot(i, vec3(1.0 / 6.0));
+  vec3 g = step(a.yzx, a.xyz), l = 1.0 - g, i1 = min(g.xyz, l.zxy), i2 = max(g.xyz, l.zxy);
+  vec3 b = a - i1 + 1.0 / 6.0, c = a - i2 + 1.0 / 3.0, d = a - 0.5;
+  vec3 ga = fpLean(i), gb = fpLean(i + i1), gc = fpLean(i + i2), gd = fpLean(i + 1.0);
+  vec4 w = max(0.6 - vec4(dot(a, a), dot(b, b), dot(c, c), dot(d, d)), 0.0), v = vec4(dot(ga, a), dot(gb, b), dot(gc, c), dot(gd, d));
+  vec4 w3 = w * w * w, w4 = w3 * w, k = -8.0 * w3 * v;
+  return 36.0 * vec4(w4.x * ga + w4.y * gb + w4.z * gc + w4.w * gd + k.x * a + k.y * b + k.z * c + k.w * d, dot(w4, v));
+}
+vec4 fairRockFace(vec3 p, float px) {
+  vec4 a = fpBreak(p * 1.9 + 5.3), b = fpBreak(p * 5.1 + 1.7), c = fpBreak(p * 15.0);
+  float ra = sqrt(a.w * a.w + 0.004), rb = sqrt(b.w * b.w + 0.01);
+  a = vec4(-a.xyz * a.w / ra * 1.9, 0.27 - ra); b = vec4(b.xyz * b.w / rb * 5.1, rb - 0.27);
+  c.xyz *= 15.0;
+  return vec4(0.0, 0.0, 0.0, 0.5) + 0.75 * a * (1.0 - smoothstep(0.03, 0.14, px)) + 0.3 * b * (1.0 - smoothstep(0.012, 0.05, px)) + 0.08 * c * (1.0 - smoothstep(0.005, 0.02, px));
+}
 float fairPhotoHeight = 0.5;
+vec2 fairRockDh = vec2(0.0);
+float fairRockOn = 0.0;
 float fairPhotoRelief = 0.0;
 ${treadLibrary}
 // The face's own plane: u level along it, v up it (up the slope on a roof).
@@ -169,6 +201,9 @@ int fairPhotoLayer(int family, vec3 c, float ny, out float k) {
   bool pale = lum > 0.3 && sat < 0.35;
   bool roof = ny > 0.22 && ny < 0.96;
   bool top = ny >= 0.96;
+  if (family >= 12 && family <= 14) return -1;
+  if (family == 15) { k = 0.5; return ${L.brick}; }
+  if (family == 16) { k = 0.4; return ${L.stone}; }
   if (green) return -1;
   if (family == 5) return ${L.dirt};
   if (family == 4) {
@@ -288,6 +323,8 @@ ${paneGlsl}
         float fairGrain = fpNoise(fairUv * 310.0) * 0.65 + fpNoise(fairUv * 720.0 + 9.3) * 0.35 - 0.5;
         fairTone += fairGrain * ${NEAR_GRAIN.toFixed(2)} * min(1.0, fairNear * 0.5);
       }
+      // the scan's own joints would read as cuts across a quarry-faced block
+      if (vFairFamily > 15.5) fairTone = mix(0.5, fairTone, smoothstep(0.006, 0.03, max(fairPx.x, fairPx.y)));
       diffuseColor.rgb *= clamp(1.0 + (fairTone - 0.5) * 2.6 * FAIR_STRENGTH[fairLayer] * fairK, 0.3, 1.7);
       float fairLine = 0.0;
       if (fairLayer == ${L.clapboard}) {
@@ -304,7 +341,7 @@ ${paneGlsl}
         fairLine = 0.45 * fpGroove(fpRepeat(fairUv.y, pitch), 0.008, fairPx.y)
           + 0.3 * fpGroove(fpRepeat(u, pitch * 1.6), 0.005, fairPx.x);
         diffuseColor.rgb *= 0.88 + 0.24 * fpHash(vec2(floor(u / (pitch * 1.6)), course));
-      } else if (fairLayer == ${L.stone}) {
+      } else if (fairLayer == ${L.stone} && vFairFamily < 15.5) {
         float course = floor(fairUv.y / 0.56);
         float u = fairUv.x + 0.55 * mod(course, 2.0);
         fairLine = 0.4 * (fpGroove(fpRepeat(fairUv.y, 0.56), 0.006, fairPx.y) + fpGroove(fpRepeat(u, 1.1), 0.006, fairPx.x));
@@ -323,6 +360,14 @@ ${paneGlsl}
       float fairPitch = tile / fairTexels;
       fairPhotoRelief = min(0.035, 0.6 * fairPitch) * FAIR_RELIEF[fairLayer] * fairK
         * max(${NEAR_RELIEF_FLOOR.toFixed(2)}, 1.0 / (1.0 + fairNear));
+      if (vFairFamily > 15.5) {
+        // rock-faced work: the builder draws the joints, this breaks the face
+        vec4 fairRock = fairRockFace(vFairP, max(fairPx.x, fairPx.y));
+        float rock = fairRock.w;
+        fairRockDh = vec2(dot(fairRock.xyz, dFdx(vFairP)), dot(fairRock.xyz, dFdy(vFairP))); fairRockOn = 1.0;
+        fairPhotoRelief = 0.085;
+        diffuseColor.rgb *= 0.86 + 0.28 * rock;
+      }
       // the broad wander, two octaves (about 6 m and 1.5 m), and on walls the runs of wash and
       // grime down from sills and cornices: long up the face, narrow along it
       float fairWander = fpNoise(fairUv * 0.17 + 3.1) * 0.6 + fpNoise(fairUv * 0.7 + 7.7) * 0.4;
@@ -342,7 +387,7 @@ ${treadGlsl('macadam', false, 'fairEn', 'fairEnPx')}
 const relief = /* glsl */`
   {
     // the photograph's own slope bends the light, as a bump map would (three's perturbNormalArb)
-    vec2 fairDh = vec2(dFdx(fairPhotoHeight), dFdy(fairPhotoHeight));
+    vec2 fairDh = mix(vec2(dFdx(fairPhotoHeight), dFdy(fairPhotoHeight)), fairRockDh, fairRockOn);
     vec3 fairSx = dFdx(-vViewPosition), fairSy = dFdy(-vViewPosition);
     if (fairPhotoRelief > 0.0) {
       vec2 fairD = fairDh * fairPhotoRelief;
@@ -368,7 +413,7 @@ function patch(material, uniforms, bump) {
     if (bump) frag = frag.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>' + relief);
     shader.fragmentShader = frag;
   };
-  material.customProgramCacheKey = () => `${priorKey}|fair-photo-1893-4:${bump ? 1 : 0}`;
+  material.customProgramCacheKey = () => `${priorKey}|fair-photo-1893-5:${bump ? 1 : 0}`;
   material.needsUpdate = true;
 }
 

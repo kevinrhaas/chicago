@@ -1,0 +1,50 @@
+{
+ "structure_id": "dearborn_station_1893",
+ "module": "dearborn-station",
+ "photo": "loc_det_4a24000.jpg",
+ "image_px": [
+  1740,
+  1390
+ ],
+ "principal_px": [
+  1105.53,
+  1316.07
+ ],
+ "focal_px": 1461.48,
+ "eye": [
+  48.289,
+  47.213,
+  1.244
+ ],
+ "basis_right_up_forward": [
+  [
+   -0.776086,
+   0.630454,
+   -0.014805
+  ],
+  [
+   -0.024564,
+   -0.006763,
+   0.999675
+  ],
+  [
+   -0.630149,
+   -0.776197,
+   -0.020735
+  ]
+ ],
+ "sun_uvy": [
+  0.8,
+  0.1,
+  0.6
+ ],
+ "sky": "overcast",
+ "fit": {
+  "points": 20,
+  "mean_px": 1.1,
+  "worst_px": 3.0
+ },
+ "solve": "Library of Congress, Detroit Publishing Co. glass negative LC-D4 (det 4a24000), dated by the Library between 1910 and 1920: crop x 600 to 7560, y 620 to 6180 of the 10,212 px scan at a quarter scale. Camera and building lines fitted together (bundle adjustment) to 20 corners and string courses; scaled by the 212 ft Polk Street front; the tower ridge then lands at 51 m, its published 166 ft. Residuals in the full scan 4 px mean, 12 px worst. No cast shadow shows, so the sky is overcast; the east faces are slightly the lighter. Later than 1885: the skylights, electric arc lamps, two stacks, and a wide arch in the west pavilion are in it and are not built.",
+ "source_id": "loc_det_4a24000_dearborn_station",
+ "credit": "Detroit Publishing Co., between 1910 and 1920"
+}

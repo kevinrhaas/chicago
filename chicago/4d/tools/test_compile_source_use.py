@@ -30,7 +30,7 @@ class SourceUseTests(unittest.TestCase):
         p.write_text(json.dumps(value))
 
     def rows(self, c):
-        return {r['source_id']: r for r in json.loads(c.outputs()['index.json'])['sources']}
+        return {r['source_id']: r for r in compile_source_use.catalog_rows(json.loads(c.outputs()['index.json']))}
 
     def test_exact_typed_edges_mixed_confidence_and_counts(self):
         c = Compiler(self.root)

@@ -1,0 +1,25 @@
+{
+ "id": "inland_architect_1893_12_art_institute_plans",
+ "type": "illustration",
+ "citation": "The Art Institute, Chicago. First and second floor plans, with text. The Inland Architect and News Record, volume XXII, number 5, December 1893.",
+ "author": "Shepley, Rutan & Coolidge, architects",
+ "date": "1893-12",
+ "describes_date": "1893",
+ "repository": "Internet Archive, item sim_inland-architect-and-news-record_1893-12_22_5",
+ "url": "https://archive.org/details/sim_inland-architect-and-news-record_1893-12_22_5",
+ "locator": "The two floor plans, built walls solid and planned walls in outline, and the note on the building.",
+ "tier": 1,
+ "rights_status": "public_domain",
+ "rights_note": "Published in the United States before 1931, so in the public domain.",
+ "asset_use": "geometry",
+ "verified": true,
+ "access_notes": "Read 2027-01-02.",
+ "what_it_supplies": [
+  "which walls stood in 1893: two wings and no range on the east",
+  "that the pediment and the sides of the entrance still wanted their sculpture"
+ ],
+ "what_it_does_not_supply": [
+  "the two temporary halls in the court",
+  "heights"
+ ]
+}

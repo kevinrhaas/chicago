@@ -1,0 +1,29 @@
+{
+ "id": "chicagology_holmes_castle_corner_photo_1895",
+ "type": "photograph",
+ "citation": "[H. H. Holmes's building, 63rd and Wallace streets, Chicago, after the fire.] Halftone from the north-east; photographer not named. Reproduced by Chicagology, 'Herman Webster Mudgett, aka H. H. Holmes'.",
+ "author": "unknown photographer",
+ "date": "about August 1895",
+ "describes_date": "between the fire of August 1895 and the repair of the top storey",
+ "repository": "Chicagology (secondary reproduction); the same picture is File:H. H. Holmes Castle.jpg on Wikimedia Commons, printed there with the caption \"Holmes' 'Castle' (63d St, Chicago, Ill.)\"",
+ "url": "https://chicagology.com/wp-content/themes/revolution-20/chicagoimages2/holmescastle1895.jpg",
+ "locator": "The whole picture, 2010 x 1400 px; printed on https://chicagology.com/notorious-chicago/mudgett/",
+ "rights_status": "check_required",
+ "rights_note": "A secondary web reproduction with no rights statement and no photographer named. Forms, counts, places and proportions are read from it; no texture or traced mesh is taken from it.",
+ "access_notes": "Read at full size on 2027-01-02. The committed reference is 1600 px wide.",
+ "note": "Both street fronts from across the crossing. The sheet metal is off the top of every bay and the cornice is gone; the brick, the second storey and the shops stand. Lettering read: E. H. ROBINSON and DRUGGIST on the corner windows, JEWELRY on the Wallace awning, 703 twice on the next awning, ICE CREAM and SODA on a board under the window of 703, GREGS... and SCHE... on the one-storey shop to the west. Telegraph poles, a lowered railroad gate, tracks and people stand in front.",
+ "what_it_supplies": [
+  "heights, bays, windows, corner entrance, shop fronts and awnings of both fronts through the solved camera",
+  "the signs of August 1895",
+  "the false front of 705 W. 63rd"
+ ],
+ "what_it_does_not_supply": [
+  "the cornice and the metal of the top storey as they were in July 1893",
+  "colour",
+  "the signs of 1893",
+  "the west and south walls"
+ ],
+ "tier": 1,
+ "asset_use": "cross_check",
+ "verified": true
+}

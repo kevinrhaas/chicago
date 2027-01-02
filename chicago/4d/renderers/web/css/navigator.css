@@ -238,6 +238,9 @@ html[data-theme="light"] .nav-rail, html[data-skin="worlds-fair"]:not([data-them
 /* Jump (SCR 08). */
 .nav-jump-list { display: grid; gap: 10px; }
 .nav-district { display: flex; flex-direction: column; min-height: 44px; margin-bottom: 10px; color: var(--accent); text-decoration: none; }
+.nav-districts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.nav-districts > p { grid-column: 1 / -1; margin: 0; }
+.nav-districts .nav-district { margin-bottom: 0; }
 .nav-district span { color: var(--ink-dim); font-size: 14px; }
 a.nav-jump { color: inherit; text-decoration: none; }
 a.nav-jump:hover, .nav-district:hover { border-color: var(--accent); }

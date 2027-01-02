@@ -1,0 +1,36 @@
+{
+  "structure_id": "holmes_row_1893",
+  "view": "corner_1895",
+  "model": "renderers/web/js/city-1893/holmes-row.js",
+  "model_sha256": "e0b2ccb0bf1347566556103285837f890b0984260288c2495192acd4594dc0de",
+  "camera_sha256": "aac193876dd763d5e3b49d6c0e0f5ff082b37f306576ea2b3b01ede67fc3b4d0",
+  "photo_sha256": "50b144d0216f05cab5c8c121fe2272956d8e6da1decf8d8f2e5e2f8c2c2871d5",
+  "side_by_side": "docs/RESEARCH/photo-match/holmes_row_1893/corner_1895-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "Telegraph poles, wires, the railroad gates, tracks, sidewalk, curb and people: the scene draws them",
+      "status": "not shown"
+    },
+    {
+      "what": "The pale flared dish at the corner entrance: sight lines from both 1895 cameras put it at about e 0.3, n 1.0, 4.2 m up, over the 63rd Street sidewalk and 1.2 m clear of the column. It is street furniture, not part of the building, and is not drawn",
+      "status": "not shown"
+    },
+    {
+      "what": "The board at 705: GREGSON and SCHE stand where the photograph has them; the letters behind the pole are not drawn",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The notices in 705's window are blank cards; they cannot be read",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The brick row on Wallace is small here; its windows, cornice and shop line fall where the photograph has them",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The low frame shops beyond the brick row: in the block plan, not in this module",
+      "status": "not shown"
+    }
+  ]
+}

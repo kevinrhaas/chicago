@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { is1893 } from './districts-1893.js';
+
 export function isFairScene(id) {
-  return id === '1893' || id === '1893_downtown' || id === '1933';
+  return is1893(id) || id === '1933';
 }
 
 // T-4232. After a long jump (Northerly Island to Burnham Park), the near

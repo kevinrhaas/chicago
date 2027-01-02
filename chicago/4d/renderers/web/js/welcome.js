@@ -48,6 +48,15 @@ export const QUICK_STARTS = {
     ['state_south_water', 'State & South Water', 'corner'], ['state_cable', 'Cable cars', 'street'],
     ['central_station_approach', 'Central Station', 'arch'], ['prairie_1800', '1800 Prairie', 'mansion'],
     ['lake_park', 'Lake Park', 'park']],
+  '1893_englewood': [['holmes_63rd_wallace', 'Holmes building', 'corner'], ['holton_drugstore', 'Drugstore corner', 'door'],
+    ['sixty_third_west', '63rd Street', 'street'], ['englewood_station', 'Englewood station', 'train'],
+    ['wallace_row', 'Wallace Street', 'street'], ['englewood_from_above', 'From above', 'aerial']],
+  '1893_ashland': [['harrison_house', 'Harrison house', 'mansion'], ['harrison_gate', 'Front gate', 'gate'],
+    ['ashland_boulevard_north', 'The boulevard', 'street'], ['epiphany_church', 'Epiphany Church', 'church'],
+    ['ashland_from_above', 'From above', 'aerial']],
+  '1893_stock_yards': [['stock_yards_gate', 'The stone gate', 'gate'], ['stock_yards_exchange', 'The Exchange', 'arch'],
+    ['stock_yards_pens', 'The pens', 'view'], ['transit_house', 'Transit House', 'door'],
+    ['packing_houses', 'Packing houses', 'street'], ['stock_yards_from_above', 'From above', 'aerial']],
   // T-3436: the owner, 2026-11-06: "they are all eyes and a long text that takes up too much
   // space and we have new interesting viewpoints like pullman and the church".
   1904: [['prairie_from_above', 'From above', 'aerial'], ['glessner_house', 'Glessner', 'arch'],

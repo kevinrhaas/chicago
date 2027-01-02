@@ -1,0 +1,25 @@
+{
+ "id": "postcard_cattle_pens_runways",
+ "type": "photograph",
+ "citation": "'Cattle Pens and Runways, Union Stock Yards, Chicago'. Tinted postcard, about 1910.",
+ "author": "unknown publisher",
+ "date": "about 1910",
+ "describes_date": "about 1910",
+ "repository": "chicagopc.info (collector's scan)",
+ "url": "https://chicagopc.info/wp-content/uploads/2026/04/cattle-pens-and-runways.jpg",
+ "locator": "The whole card.",
+ "rights_status": "public_domain",
+ "rights_note": "A commercial postcard of a style and date before 1931. The collector's page gives no publisher.",
+ "access_notes": "Read on 2027-01-02.",
+ "note": "Pens, a lane with a hung gate, and an elevated drive on braced posts.",
+ "what_it_supplies": [
+  "how the drives were framed, floored, boarded and roofed",
+  "the pen gate and its brace"
+ ],
+ "what_it_does_not_supply": [
+  "the yard as it stood in 1893"
+ ],
+ "tier": 1,
+ "asset_use": "cross_check",
+ "verified": true
+}

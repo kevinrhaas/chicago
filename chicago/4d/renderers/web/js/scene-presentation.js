@@ -2,6 +2,7 @@
 import { EARLY_ENTRIES } from './loading-early.js';
 import { t, LANG } from './strings/index.js';
 import './strings/arrival.js';
+import { districtName1893 } from './districts-1893.js';
 export function arrivalTitles(year) {
   return Array.from({ length: 8 }, (_, i) => t(`arrival.title.${i}`, { year }));
 }
@@ -40,6 +41,21 @@ const arrivals = {
     ['Cable cars ran along State Street and Wabash Avenue.', 'Los tranvías de cable recorrían State Street y Wabash Avenue.', 'rand_mcnally_1893_downtown_transport', 'Rand McNally, 1893', '44–45'],
     ['Look up to find the elevated tracks near Congress Street.', 'Mira hacia arriba para ver las vías elevadas cerca de Congress Street.'],
   ],
+  '1893_englewood': [
+    ['H. H. Holmes added a third floor in 1892 and said it would be a hotel for the fair.', 'H. H. Holmes añadió un tercer piso en 1892 y dijo que sería un hotel para la feria.', 'chicago_tribune_1893_03_31_holmes_hotel', 'Chicago Tribune, 1893', '31 March 1893'],
+    ['An insurance map drew every shop and house on these blocks.', 'Un mapa de seguros dibujó cada tienda y cada casa de estas manzanas.', 'sanborn_1895_englewood_volume15', 'Sanborn, 1895', 'Volume 15'],
+    ['Look for the trains that crossed 63rd Street at Wallace.', 'Busca las vías que cruzaban la calle 63 junto a Wallace.'],
+  ],
+  '1893_ashland': [
+    ['Mayor Carter Harrison lived at 231 Ashland Boulevard.', 'El alcalde Carter Harrison vivía en el 231 del bulevar Ashland.', 'inter_ocean_1893_10_29_harrison_plan', 'Inter Ocean, 1893', '29 October 1893'],
+    ['Photographs show an iron fence and a horse block with his name.', 'Las fotografías muestran una verja de hierro y un apeadero con su nombre.', 'chicagology_harrison_residence_photo', 'Harrison residence photograph', 'front view'],
+    ['Look for the glass room on top of the mayor’s house.', 'Busca el mirador en lo alto de la casa del alcalde.'],
+  ],
+  '1893_stock_yards': [
+    ['An atlas of 1891 mapped the pens, lanes and raised drives.', 'Un atlas de 1891 trazó los corrales, los pasillos y las rampas elevadas.', 'rascher_1891_stock_yards_atlas', 'Rascher, 1891', 'Stock Yards atlas'],
+    ['The stone gate still stands at Exchange Avenue.', 'La puerta de piedra sigue en pie en Exchange Avenue.', 'habs_il_1219a_union_stock_gate', 'HABS IL-1219-A', 'Union Stock Yard Gate'],
+    ['Look up for the carved steer over the arch.', 'Mira hacia arriba: hay un buey tallado sobre el arco.'],
+  ],
   '1933': [
     ['The Field Museum stood west of the north entrance.', 'El Museo Field quedaba al oeste de la entrada norte.', 'sanborn_1933_century_progress', 'Sanborn, 1933', '1'],
     ['White signs helped fair visitors find their way.', 'Los letreros blancos orientaban a los visitantes de la feria.', 'century_progress_visitor_guide_june_1933', 'Visitor Guide, 1933', '9'],
@@ -69,7 +85,7 @@ export function scenePresentation(value, targetDate) {
   const dated = date ? new Intl.DateTimeFormat(es ? 'es' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`)) : when;
   // T-2613: where the Navigator lands, said the same way on its Home, in its ARRIVED
   // stamp and in the line a screen reader hears.
-  const fair = year === 1893 ? (value === '1893_downtown' ? 'downtown' : 'fair') : year === 1933 ? 'century' : null;
+  const fair = year === 1893 ? districtName1893(value) ?? 'fair' : year === 1933 ? 'century' : null;
   const place = fair ? t(`arrival.place.${fair}`) : es
     ? (year === 1904 ? 'Prairie Avenue' : year === 1812 ? 'el fuerte Dearborn' : year === 1871 ? 'el Gran Incendio' : 'Chicago')
     : (year === 1904 ? 'Prairie Avenue' : year === 1812 ? 'Fort Dearborn' : year === 1871 ? 'The Great Fire' : 'Chicago');

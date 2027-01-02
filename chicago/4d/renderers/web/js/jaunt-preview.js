@@ -202,6 +202,12 @@ export function createJauntPreview({ root, scene = '1835', dataBase, destination
         // The teen playtest (2026-12-05: "stuck 144 ft in the air" after Finish): three plain ways
         // on, in sight without opening anything: another jaunt, the town where you stand, another year.
         const ways = node('div', '', 'jaunt-outcome-next');
+        // A story told in two places: its next part stands in another scene, offered first.
+        const part = fallback ? null : session.outcome.then;
+        if (part) {
+          const on = node('a', part.label, 'welcome-link jaunt-outcome-then'); on.href = `../walk/?year=${part.scene}&jaunt=${part.jaunt}`;
+          on.dataset.action = 'outcome-then'; on.prepend(icon('jaunts', 14)); ways.append(on);
+        }
         const another = button('Play another jaunt', () => { onDismiss(); list(api.catalog, null, true); });
         another.dataset.action = 'outcome-another'; another.prepend(icon('jaunts', 14));
         ways.append(another);

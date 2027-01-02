@@ -1,0 +1,26 @@
+{
+ "id": "chicago_tribune_1893_03_31_holmes_hotel",
+ "type": "newspaper",
+ "citation": "Chicago Tribune, 31 March 1893: report on the furniture H. H. Holmes bought on credit for his World's Fair hotel. Transcribed by Chicagology.",
+ "author": "Chicago Tribune",
+ "date": "1893-03-31",
+ "describes_date": "March 1893",
+ "repository": "Chicagology (transcription)",
+ "url": "https://chicagology.com/notorious-chicago/mudgett/",
+ "locator": "First item on the page",
+ "rights_status": "public_domain",
+ "rights_note": "Published in the United States before 1931.",
+ "access_notes": "Read in transcription on 2027-01-02; the newspaper page itself was not seen.",
+ "note": "Nos. 701 and 703 Sixty-third Street are 'an old hotel or flat building remodeled into a World's Fair hotel' with 'a forty-foot front', 'four stories high', and 'a large restaurant is on the ground floor'. A room had been 'walled in half way between the first and second floors', and a dealer's furniture was found hidden in it.",
+ "what_it_supplies": [
+  "a restaurant on the ground floor three months before the scene date",
+  "a room between the floors, reported two years before the murder stories"
+ ],
+ "what_it_does_not_supply": [
+  "which shop the restaurant had or its sign",
+  "the fourth storey it claims: the insurance sheet and every photograph show three"
+ ],
+ "tier": 1,
+ "asset_use": "text_only",
+ "verified": true
+}
