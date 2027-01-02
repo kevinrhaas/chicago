@@ -1306,6 +1306,8 @@ step "Six speaking, blinking heads reach neutral, greeting, smile, concentration
   node tools/test_human_face_articulation.mjs
 step "Near people grow strand-card hair, beards and whiskers from their own scalp and face, cut under a hat, and their eyes a cornea: no texture (T-3414)" \
   node tools/test_human_hair.mjs
+step "Near people's strands stop at their ears, and a hat cuts them along its own brim (T-3553)" \
+  node tools/test_human_hair_ears.mjs
 step "Scalp undercoats follow their strand palette without changing skin, hairlines or source assets (T-3905)" \
   node tools/test_human_scalp_coverage.mjs
 step "Hair secondary motion is stable at low frame rates, bounded across a crowd and disabled on Light without hiding people (T-3792)" \

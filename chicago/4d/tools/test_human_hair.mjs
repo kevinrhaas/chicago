@@ -387,17 +387,17 @@ for (const name of ['moustache','beard_short','side_whiskers_short']) {
   // Shader: spliced once at each anchor, a key of its own, under any prior hook.
   const shader = { uniforms: {}, vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: THREE.ShaderLib.standard.fragmentShader };
   mesh.material.onBeforeCompile(shader, null);
-  for (const marker of ['if ( vChiSkinP.y > chiCards.z ) discard;', 'void chiHairDirect(', 'normal = normalize( normal * faceDirection );', 'float tipAt = 1.0 - h * 0.45;'])
+  for (const marker of ['if ( vChiSkinP.y > hatY ) discard;', 'void chiHairDirect(', 'normal = normalize( normal * faceDirection );', 'float tipAt = 1.0 - h * 0.45;'])
     assert.equal(shader.fragmentShader.split(marker).length, 2, `once: ${marker}`);
   const fragment = shader.fragmentShader;
-  assert(fragment.indexOf('fwidth( s )') >= 0 && fragment.indexOf('fwidth( s )') < fragment.indexOf('if ( vChiSkinP.y > chiCards.z ) discard;'),
+  assert(fragment.indexOf('fwidth( s )') >= 0 && fragment.indexOf('fwidth( s )') < fragment.indexOf('if ( vChiSkinP.y > hatY ) discard;'),
     'sample the strand footprint before hat clipping');
   assert(fragment.includes('mix( tipAt, 0.775, unresolved )') && fragment.includes('1.075, unresolved )'),
     'subpixel strands average both taper and pigment');
-  assert(fragment.includes('chiCards.z - vChiSkinP.y'), 'shade follows the active hat band');
+  assert(fragment.includes('hatY - vChiSkinP.y'), 'shade follows the active hat band');
   assert(shader.vertexShader.includes('attribute vec3 chiStrandT;') && shader.vertexShader.includes('tObj = ( skinMatrix * vec4( tObj, 0.0 ) ).xyz;'));
   // T-4324 round 3: the filtered strand edge (human-strand-edge.js) is on by default, so its samples uniform and key ride along.
-  assert.deepEqual(Object.keys(shader.uniforms).sort(), ['chiCards', 'chiHair', 'chiHairMotion', 'chiHairRoot', 'chiSkinRest', 'chiStrandSamples']);
+  assert.deepEqual(Object.keys(shader.uniforms).sort(), ['chiCards', 'chiHair', 'chiHairMotion', 'chiHairRoot', 'chiHatAt', 'chiHatRim', 'chiSkinRest', 'chiStrandSamples']);
   assert.equal(mesh.material.customProgramCacheKey(), '|chicago-strands-v3-motion|strand-edge-h39-v1');
   assert(shader.uniforms.chiHairMotion, 'the near scalp has its own motion uniform');
   // A hat put on later: strands above its band are cut; taken off, none are.

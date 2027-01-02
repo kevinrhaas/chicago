@@ -113,7 +113,7 @@ assert.equal(shader.uniforms.chiStrandSamples, ma.userData.chiStrandEdge, 'the u
 assert.equal((frag.match(/uniform float chiStrandSamples;/g) ?? []).length, 1);
 const rateAt = frag.indexOf('float chiStrandRate = fwidth( vChiCard.x * chiCards.x );');
 assert(rateAt > 0 && rateAt < frag.indexOf('#include <color_fragment>'), 'the rate is read before the colour');
-assert(rateAt < frag.indexOf('if ( vChiSkinP.y > chiCards.z ) discard;'), "the rate is read before the hat brim's non-uniform discard");
+assert(rateAt < frag.indexOf('if ( vChiSkinP.y > hatY ) discard;'), "the rate is read before the hat brim's non-uniform discard");
 assert(rateAt > frag.indexOf('varying vec4 vChiCard;') && rateAt > frag.indexOf('uniform vec3 chiCards;'), 'after its declarations');
 assert(frag.includes(edge.STRAND_ALPHATEST_FILTERED), 'the filtered edge replaces the alpha test');
 assert.equal((frag.match(/#include <alphatest_fragment>/g) ?? []).length, 1, "three's chunk stays as the one fallback");
