@@ -165,7 +165,9 @@ function checkVerges(city) {
   for(const [host,title,sub,key,m,e,n,angle,side] of visitorBoards) {
     const id='visitor_board_'+host;
     assert.ok(title && sub && Math.abs(side)===1 && Number.isFinite(m));
-    verify(id,e,n,id,angle,1.61);
+    // The Columbian Fountain, set where the photographs show it, covers the verge by Electricity;
+    // that one board stands on the gravel beside the path.
+    verify(id,e,n,id,angle,1.61,host==='electricity_building');
     const path=paths.find(p=>p.district[0]+p.row===key);
     const route=new THREE.CurvePath();
     for(let i=1;i<path.line.length;i++) route.add(new THREE.LineCurve(

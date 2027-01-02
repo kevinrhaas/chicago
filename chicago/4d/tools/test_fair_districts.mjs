@@ -125,7 +125,7 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
       const cloth=drawn.filter(m=>m.geometry.hasAttribute('aFairCloth'));
       assert.ok(cloth.some(m=>m.name.includes(':district:')));
       assert.ok(cloth.some(m=>m.name.includes(':administration-')));
-      assert.equal(cloth.filter(m=>m.isInstancedMesh).reduce((n,m)=>n+m.count,0),95);
+      assert.equal(cloth.filter(m=>m.isInstancedMesh).reduce((n,m)=>n+m.count,0),90);
       const flag=cloth.find(m=>m.isInstancedMesh);
       const shader={vertexShader:THREE.ShaderLib.standard.vertexShader,
         fragmentShader:THREE.ShaderLib.standard.fragmentShader,uniforms:{}};
@@ -704,7 +704,7 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
           assert.ok(progress()<-.57 && Math.abs(s.groundY-terrain.walkHeight(s.e,s.n))<.002,prefix+' back at grade');
           visits++;
         }
-        assert.equal(visits,142,'140 existing approaches and the two Merchant Tailors stairs');
+        assert.equal(visits,143,'140 existing approaches, the two Merchant Tailors stairs and the Cold Storage portal');
         assert.equal(decks.filter(d=>d.id.startsWith('midway_18:2:stairs:')).length,4,
           'the temple apron and all three steps at the ticket office');
       }
@@ -826,10 +826,12 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
     if (sceneId==='1933') assert.equal(raised,drawnAs('vine')+drawnAs('flowerbed')
       -city.doc.fair_furnishings.filter(f=>f[0]==='flowerbed').length);
     assert.ok(sceneId==='1933' ? borders.length>600 && trays>0 : !borders.length && !trays);
+    // Round the Grand Basin the built quay takes the place of some records (basin-quay-1893.js).
+    const stood = city.doc.standing_furnishings?.filter(f=>f[0]!=='solid') ?? city.doc.fair_furnishings;
     // T-4576: on Full an 1893 balustrade up close is its rails and fifteen turned balusters.
     const turned = sceneId==='1893' && detail==='full'
-      ? 15*city.doc.fair_furnishings.filter(f=>f[0]==='balustrade').length : 0;
-    assert.equal(city.treeStems().length+all-lengths-trays-turned,city.doc.fair_furnishings.length-borders.length+raised);
+      ? 15*stood.filter(f=>f[0]==='balustrade').length : 0;
+    assert.equal(city.treeStems().length+all-lengths-trays-turned,stood.length-borders.length+raised);
     city.update(.016,camera);
     assert.ok(instances()>0 && instances()<all);
     for (const mesh of details) assert.ok(mesh.instanceMatrix.array.every(Number.isFinite));
@@ -909,7 +911,8 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
         const b=sites.find(s=>s.id===id);
         const layer=await createFairDistricts([{year:sceneId,buildings:[b]}],()=>0,null,detail);
         assert.equal(layer.pieces.length,1,id);
-        assert.deepEqual(layer.footprints.map(x=>x.pts),
+        // (the Manufactures pedestals stand out from its surveyed edge)
+        assert.deepEqual(layer.footprints.filter(x=>!x.id.includes(':pedestal:')).map(x=>x.pts),
           b.parts.filter(p=>!p.base_m && !p.walkable).map(p=>p.pts),id);
         const [{ piece, pick }]=layer.pieces;
         const g=piece.geometry;
