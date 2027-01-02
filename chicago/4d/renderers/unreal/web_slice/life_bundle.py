@@ -172,6 +172,8 @@ def checked(export: Path, scene: str | None, source: Path | None) -> dict:
     for name, d in m['dresses'].items():
         if d['file'] not in listed:
             raise Refused(f"the dress {name} is not among the files")
+        if len(d['farther']) != 2 or not set(d['farther']) <= listed:
+            raise Refused(f"the dress {name} has not both its farther levels among the files")
         if lacks := set(MOVES) - movements(export / d['file']):
             raise Refused(f"the dress {name} has no movement called {', '.join(sorted(lacks))}")
         if not numbers(d['movements']['walk']['speed_m_s'], *(d['movements'][k]['seconds'] for k in MOVES)) or min(d['movements']['walk']['speed_m_s'], *(d['movements'][k]['seconds'] for k in MOVES)) <= 0:
@@ -205,14 +207,16 @@ def small(folder: Path, source: Path) -> dict:
     path = {'from': [0, 0], 'to': [0, 5], 'length_m': 5, 'speed_m_s': 1.25, 'rest_at_to_s': 4, 'rest_at_from_s': 5, 'turn_s': .9, 'turns': 'left', 'round_s': 17, 'start_s': 3, 'ground': [[0, 1], [5, 1]]}
     people = [{'id': 'a', 'dress': 'smock', 'does': 'work', 'plays': 'stand', 'place': [1, 2, 3], 'heading_deg': 90, 'looks': looks},
               {'id': 'b', 'dress': 'smock', 'does': 'walk', 'plays': 'walk', 'place': [0, 0, 1], 'heading_deg': 0, 'looks': looks, 'path': path}]
+    for k in (2, 3):
+        shutil.copy(folder / 'life/dresses/figure_smock.glb', folder / f'life/dresses/figure_smock.lod{k}.glb')
     (folder / 'life/people.json').write_text(json.dumps({'scene': '1835', 'people': people}))
     return stamp(folder, source)
 
 
 def stamp(folder: Path, source: Path, people: int = 2) -> dict:
     row = lambda root, p: {'path': p, 'bytes': (root / p).stat().st_size, 'sha256': sha256(root / p)}
-    files, inputs = [row(folder, 'life/dresses/figure_smock.glb'), row(folder, 'life/people.json')], [row(source, 'data/a.json')]
-    m = {'schema': SCHEMA, 'scene': {'id': '1835'}, 'source': {'inputs_digest': payload_digest(inputs)}, 'totals': {'people': people}, 'dresses': {'smock': {'file': files[0]['path'], 'colours': {'linen': [.5, .5, .5]}, 'movements': {'stand': {'seconds': 8}, 'talk': {'seconds': 10}, 'walk': {'seconds': 2, 'speed_m_s': 1.25}}}}, 'route': [[0, 0], [50, 0]], 'options': {'reach_m': 20},
+    files, inputs = [row(folder, f'life/dresses/figure_smock{k}.glb') for k in ('', '.lod2', '.lod3')] + [row(folder, 'life/people.json')], [row(source, 'data/a.json')]
+    m = {'schema': SCHEMA, 'scene': {'id': '1835'}, 'source': {'inputs_digest': payload_digest(inputs)}, 'totals': {'people': people}, 'dresses': {'smock': {'file': files[0]['path'], 'farther': [f['path'] for f in files[1:3]], 'colours': {'linen': [.5, .5, .5]}, 'movements': {'stand': {'seconds': 8}, 'talk': {'seconds': 10}, 'walk': {'seconds': 2, 'speed_m_s': 1.25}}}}, 'route': [[0, 0], [50, 0]], 'options': {'reach_m': 20},
          'files': files, 'payload_digest': payload_digest(files), 'inputs': inputs, 'absent': ['data/b.json']}
     (folder / 'LIFE.json').write_text(json.dumps(m))
     return m
@@ -288,6 +292,7 @@ def self_test() -> int:
         shutil.copytree(whole, bald)
         one(lambda p: p['looks'].update(hair=None))(bald)
         ok('a person whose hair is that of their dress is taken', verify(bald, '1835', source)['people'][0]['looks']['hair'] is None)
+        refuses('a dress with one farther level', 'farther levels', edit('LIFE.json', lambda m: m['dresses']['smock']['farther'].pop()))
         refuses('a dress without movements', "lacks 'movements'", edit('LIFE.json', lambda m: m['dresses']['smock'].pop('movements')))
         refuses('a dress whose walk has no pace', 'without a length or a pace', edit('LIFE.json', lambda m: m['dresses']['smock']['movements']['walk'].update(speed_m_s=0)))
 
@@ -303,7 +308,7 @@ def self_test() -> int:
 
         def unlisted(at):
             m = json.loads((at / 'LIFE.json').read_text())
-            m['files'] = m['files'][:1]
+            m['files'] = m['files'][:3]
             (at / 'LIFE.json').write_text(json.dumps({**m, 'payload_digest': payload_digest(m['files'])}))
         refuses('people left off the list of files', 'not among the files', unlisted)
         (source / 'data/b.json').write_text('{}')

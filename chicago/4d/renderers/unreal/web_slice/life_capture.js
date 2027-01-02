@@ -307,17 +307,38 @@ function inOrder(glb) {
 
 const put = async (name, bytes) => { const res = await fetch(`/__tiles/put/${name}`, { method: 'POST', body: bytes }); if (!res.ok) throw new Error(`${name} was not taken: ${res.status}`); };
 
-/** One dress: its figure at detail `level`, and its stand, talk and walk. Sends life/dresses/figure_<dress>.glb. */
-export async function dress(asset, { level = 1, hair = null, stand_s = 8, talk_s = 10, strides = 2 } = {}) {
-  const a = town(), renderer = a.renderer, f = a.humans.createActor(instance(`life:${asset}`, asset, a.year, { policy: 'fixed', fixed: level }), { identity: { kind: 'extra', personId: null, person: null, profile: null, role: null }, variationRecord: hair ? { looks: { hair } } : null });
+/** A figure of the page's own at one level of detail, as the page has tailored it (humans.js does that in the browser, for every level: the files hold the cloth as it came). */
+async function figure(asset, level, hair) {
+  const a = town(), f = a.humans.createActor(instance(`life:${asset}`, asset, a.year, { policy: 'fixed', fixed: level }), { identity: { kind: 'extra', personId: null, person: null, profile: null, role: null }, variationRecord: hair ? { looks: { hair } } : null });
   f.hairBudget?.unregister(f); f.hairBudget = null;      // its strips of hair are drawn whatever the page can afford just now
   f.heightAt = () => 0; f.variationScope = 'none'; f.standY = null;      // level ground, and the body as it was drawn: nobody's own height or build
   // Its age and sex it must have: a child of three walks as one, and not on a man's stride.
   const body = (await a.humans.assets.variation()).kit.header.assets[asset]; f.variation = { age: body.base_age_years, sex: body.sex === 'either' ? undefined : body.sex, values: {}, option: {} };
-  const stage = new THREE.Group(), eye = new THREE.Vector3(0, 1.6, 20), step = (dt) => { f.update(dt, eye, dt); }; stage.add(f.root); f.place();
+  const stage = new THREE.Group(); stage.add(f.root); f.place();
   await f.setLod(level); await f.whenSettled(); const until = performance.now() + 120_000; while (!f.body && performance.now() < until) await new Promise((k) => setTimeout(k, 50));
   if (f.body?.lod !== level) throw new Error(`${asset}: its figure never came at detail ${level}`);
   const scene = f.body.scene, bones = []; scene.traverse((o) => { if (o.isBone) bones.push(o); });
+  return { f, scene, bones };
+}
+
+/** What of a figure is drawn, by its own rule of what shows: [mesh, whether]. */
+const drawnOf = (scene) => { const out = []; scene.traverse((o) => { if (!o.isMesh) return; let on = o.isSkinnedMesh === true; for (let p = o; p && p !== scene.parent; p = p.parent) on &&= p.visible; out.push([o, on]); }); return out; };
+
+/** A figure as a .glb in the pose it holds now, each piece in what `material` gives for its own. */
+async function packed(name, asset, scene, animations, material) {
+  const holder = new THREE.Group(), info = scene.userData.chicago4d_human;
+  for (const [o, on] of drawnOf(scene)) { if (!on) { o.visible = false; continue; } const m = [o.material].flat(); if (m.length > 1) throw new Error(`${asset}: ${o.name} wears ${m.length} materials`); o.material = await material(m[0]); }
+  holder.name = name; holder.add(scene); scene.position.set(0, 0, 0); scene.quaternion.identity(); scene.scale.set(1, 1, 1);
+  scene.userData = { chicago4d_human: info }; scene.updateMatrixWorld(true); bindAsItStands(scene);
+  return inOrder(await new GLTFExporter().parseAsync(holder, { binary: true, animations, maxTextureSize: 2048, onlyVisible: true }));
+}
+
+/**
+ * One dress: its figure at detail `level`, and its stand, talk and walk, as life/dresses/figure_<dress>.glb; and the same dress at the `farther` levels, in
+ * the same pose and with the names of its materials only (the joiner gives them the first one's pictures), as figure_<dress>.lod<k>.glb.
+ */
+export async function dress(asset, { level = 1, farther = [2, 3], hair = null, stand_s = 8, talk_s = 10, strides = 2 } = {}) {
+  const { f, scene, bones } = await figure(asset, level, hair), eye = new THREE.Vector3(0, 1.6, 20), step = (dt) => { f.update(dt, eye, dt); };
   const record = (n, dt, before = () => {}) => { const out = [pose(bones)]; for (let i = 0; i < n; i++) { before(); step(dt); out.push(pose(bones)); } return out; };
   const clips = [], told = {};
   // Standing and talking go on for ever without coming round: a stretch of each, its first two seconds faded in from what came after its end.
@@ -337,15 +358,19 @@ export async function dress(asset, { level = 1, hair = null, stand_s = 8, talk_s
   clips.push(clip('walk', bones, loop(frames, steps, per), steps * dt)); told.walk = { seconds: r(steps * dt, 1e6), strides, stride_m: r(stride, 1e6), speed_m_s: PACE_M_S, steps_a_minute: r(120 * PACE_M_S / stride, 10), own_speed_m_s: r(f.gait.speed, 1e6), starts: `left heel down, ${r(phase, 1e3)} of a stride on` };
   f.tow = null; f.setState('standing'); for (let i = 0; i < 5 * FPS; i++) step(1 / FPS);
   // The file: materials as glTF has them, one bind pose, the three movements.
-  const { port } = materialPort(renderer, { shaderPatched: new Set() }), worn = [], made = new Map(), meshes = []; scene.traverse((o) => { if (o.isMesh) meshes.push(o); });
-  const shown = (o) => { for (let p = o; p && p !== scene.parent; p = p.parent) if (!p.visible) return false; return true; };
+  const { port } = materialPort(town().renderer, { shaderPatched: new Set() }), made = new Map(), shown = drawnOf(scene), left_out = shown.filter(([, on]) => !on).map(([o]) => o.name).sort();
   // Between the strips of hair the cap shows as the web has it under a photographed face (human-hair.js): the strips' own colour, near their roots.
-  const strips = meshes.find((o) => o.name === 'hair_cards')?.material.color.toArray().map((v) => v * (0.5 + 0.5 * CARDS.cap_root));
-  for (const o of meshes) { worn.push([o, o.material, o.visible]); if (!shown(o) || !o.isSkinnedMesh) { o.visible = false; continue; } const m = [o.material].flat(); if (m.length > 1) throw new Error(`${asset}: ${o.name} wears ${m.length} materials`); if (!made.has(m[0])) made.set(m[0], await plain(port, m[0], /^hair__/.test(m[0].name) ? strips : null)); o.material = made.get(m[0]); }
-  const holder = new THREE.Group(), info = scene.userData.chicago4d_human; holder.name = `figure_${asset}`; holder.add(scene); scene.position.set(0, 0, 0); scene.quaternion.identity(); scene.scale.set(1, 1, 1);
-  scene.userData = { chicago4d_human: info }; scene.updateMatrixWorld(true); bindAsItStands(scene);
-  const glb = inOrder(await new GLTFExporter().parseAsync(holder, { binary: true, animations: clips, maxTextureSize: 2048, onlyVisible: true }));
+  const strips = shown.find(([o]) => o.name === 'hair_cards')?.[0].material.color.toArray().map((v) => v * (0.5 + 0.5 * CARDS.cap_root));
+  const glb = await packed(`figure_${asset}`, asset, scene, clips, async (m) => { if (!made.has(m)) made.set(m, await plain(port, m, /^hair__/.test(m.name) ? strips : null)); return made.get(m); });
   await put(`life/dresses/figure_${asset}.glb`, glb);
-  const left_out = worn.filter(([o]) => !o.visible).map(([o]) => o.name).sort(); f.dispose();
-  return { file: `life/dresses/figure_${asset}.glb`, detail_level: level, parts: meshes.length - left_out.length, ...(left_out.length ? { parts_not_shown: left_out } : {}), movements: told };
+  const names = new Set([...made.values()].map((m) => m.name)), joints = (o) => { const out = []; o.traverse((x) => { if (!x.isMesh && x !== o) out.push(x); }); return out; }, stood = new Map(joints(scene).map((b) => [b.name, b])), levels = [];      // a joint no piece of a level hangs on is no bone there, and moves its children all the same
+  for (const k of farther) {
+    const g = await figure(asset, k, hair), blank = new Map();
+    for (const b of joints(g.scene)) { const as = stood.get(b.name); if (!as) { if (!b.isBone) continue; throw new Error(`${asset}: its level ${k} has a bone the nearest has not, ${b.name}`); } b.position.copy(as.position); b.quaternion.copy(as.quaternion); b.scale.copy(as.scale); }
+    const far = await packed(`figure_${asset}_lod${k}`, asset, g.scene, [], async (m) => { if (!names.has(m.name)) throw new Error(`${asset}: its level ${k} wears ${m.name}, which the nearest does not`); if (!blank.has(m.name)) blank.set(m.name, new THREE.MeshStandardMaterial({ name: m.name })); return blank.get(m.name); });
+    for (const b of g.bones) if (b.matrixWorld.elements.some((v, i) => Math.abs(v - stood.get(b.name).matrixWorld.elements[i]) > 1e-4)) throw new Error(`${asset}: its level ${k} does not stand as the nearest does, by ${b.name}: ${b.getWorldPosition(new THREE.Vector3()).distanceTo(stood.get(b.name).getWorldPosition(new THREE.Vector3()))} m`);
+    await put(`life/dresses/figure_${asset}.lod${k}.glb`, far); levels.push(`life/dresses/figure_${asset}.lod${k}.glb`); g.f.dispose();
+  }
+  f.dispose();
+  return { file: `life/dresses/figure_${asset}.glb`, farther: levels, detail_level: level, parts: shown.length - left_out.length, ...(left_out.length ? { parts_not_shown: left_out } : {}), movements: told };
 }

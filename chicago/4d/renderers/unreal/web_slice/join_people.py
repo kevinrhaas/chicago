@@ -22,7 +22,9 @@ colour because Interchange drops those. The hair's picture holds its shades as s
 colour is the material's factor: in the file it looks as it did, and another colour can take its place.
 
 Farther off the web draws the same dress from <dress>.lod2.glb and .lod3.glb. They are joined the same way, in this
-person's colours, as <person>.lod1.glb and .lod2.glb. They have no hair strips.
+person's colours, as <person>.lod1.glb and .lod2.glb. They have no hair strips. The page tailors every level in the browser
+(a waistcoat is cut anew there, 2027-01), so a dress brings its own two beside it, figure_<dress>.lod2.glb and .lod3.glb, as
+the page had them; only a single person from export_web_slice.mjs is joined with the levels in --assets, as they were made.
 """
 import argparse
 import io
@@ -319,7 +321,8 @@ def sources(figure, assets):
     """The name a figure's file gets here, and the files it is joined from: itself, and its dress's two farther levels."""
     name = Path(figure).stem.replace('figure_hi_inside_', 'person_').replace('figure_', 'dress_')
     dress = Glb(figure).j['nodes'][1]['extras']['chicago4d_human']['asset_id']
-    return name, dress, [Path(figure), *(Path(assets) / f'{dress}.lod{k}.glb' for k in (2, 3))]
+    own = name.startswith('dress_')
+    return name, dress, [Path(figure), *(Path(figure).with_suffix(f'.lod{k}.glb') if own else Path(assets) / f'{dress}.lod{k}.glb' for k in (2, 3))]
 
 
 def join(figure, out, assets):
@@ -354,7 +357,7 @@ def main():
     a = p.parse_args()
     a.out.mkdir(parents=True)
     report = []
-    for f in sorted(a.figures.glob('*.glb')):
+    for f in sorted(f for f in a.figures.glob('*.glb') if '.lod' not in f.name):
         report.append(join(f, a.out, a.assets))
         print(json.dumps(report[-1]), flush=True)
     (a.out / 'people.json').write_text(json.dumps(report, indent=1) + '\n')

@@ -8,7 +8,7 @@
  * <dir> can be a finished year export (export_tiles.mjs): the life lies beside it in files of its own, and the town is not read again.
  *   LIFE.json           the stamp: which of the web's files it was made from, and the hash of every file below. Written last.
  *   life/people.json    each person: dress, place, heading, what they do, a walker's round, their own colours, height and build.
- *   life/dresses/       each dress once, with the movements stand, talk and walk. join_people.py takes this folder.
+ *   life/dresses/       each dress once, with the movements stand, talk and walk, and its two farther levels. join_people.py takes this folder.
  *
  * Exit: 0 written or unchanged; 1 refused (nothing written); with --check, 3 when stale.
  */
@@ -63,7 +63,7 @@ if (!args.witness) {
 
 /* ---- serve and open: as export_tiles.mjs does ---- */
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
-const read = new Set(), absent = new Set(), got = new Map(), HELPERS = /^\/__tiles\/((?:life_capture|tile_capture|web_drawing|texture_positions|still_layers)\.js|life_walk\.mjs)$/, TAKES = /^life\/dresses\/figure_[a-z0-9_]+\.glb$/;
+const read = new Set(), absent = new Set(), got = new Map(), HELPERS = /^\/__tiles\/((?:life_capture|tile_capture|web_drawing|texture_positions|still_layers)\.js|life_walk\.mjs)$/, TAKES = /^life\/dresses\/figure_[a-z0-9_]+(\.lod\d)?\.glb$/;
 const server = http.createServer((req, res) => {
   const url = decodeURIComponent(req.url.split('?')[0]), put = url.startsWith('/__tiles/put/') && req.method === 'POST' && url.slice('/__tiles/put/'.length), own = url.match(HELPERS);
   if (put) { if (!TAKES.test(put)) { res.writeHead(400).end(); return; } const parts = []; req.on('data', (d) => parts.push(d)); req.on('end', () => { got.set(put, Buffer.concat(parts)); res.writeHead(204).end(); }); return; }
@@ -104,13 +104,11 @@ try {
     const { people, lost, problems, pace_m_s, raised, apart } = await call('places', list, route, laid);
     if (lost.length) throw new Error(`the crowd never showed ${lost.length} of them: ${lost.slice(0, 5).join(', ')}`);
     if (problems.length) throw new Error(`the crowd: ${problems.slice(0, 3).map(String).join('; ')}`);
-    console.log(`${people.length} people placed after ${secs()} s, ${raised.people} of them raised to what is drawn, at most ${raised.most_m} m; ${apart.moved} set aside from others, at most ${apart.most_m} m`);
+    console.log(`${people.length} people placed after ${secs()} s, ${raised.people} of them raised to what is drawn, at most ${raised.most_m} m; ${apart.moved} set aside from others or for a floor (${apart.for_a_floor}), at most ${apart.most_m} m`);
     const looks = await call('looks', people), dresses = {};
     for (const p of people) Object.assign(p, { looks: looks.people[p.id] });
     for (const name of Object.keys(looks.dresses)) { dresses[name] = { worn_by: people.filter((p) => p.dress === name).length, ...await call('dress', name, { level: options.detail_level, hair: looks.dresses[name].hair }), ...looks.dresses[name] }; console.log(`${name} after ${secs()} s`); }
     for (const p of people) { const has = dresses[p.dress].movements; p.plays = has[p.does] ? p.does : 'stand'; if (p.does === 'work') p.work_not_recorded = true; }
-    // The joiner takes the web's own coarser levels of each dress: they are sources too.
-    for (const name of Object.keys(dresses)) for (const k of [2, 3]) { const f = `assets/humans/web/${name}.lod${k}.glb`; if (!fs.existsSync(path.join(ROOT, f))) throw new Error(`${f} is not in this source tree`); read.add(f); }
     got.set('life/people.json', Buffer.from(JSON.stringify({ scene: YEAR, when: list.when, frame: 'place is metres east, metres north, metres up, the feet on the ground as the tiles draw it; world x = east, y = up, z = -north as in the tiles; heading_deg is clockwise from north', clock: 'everybody sets off at nought; start_s is how far into their round a walker is then', people }, null, 1) + '\n'));
 
     const files = [...got].map(([p, b]) => ({ path: p, bytes: b.length, sha256: sha256(b) })).sort(byPath), inputs = [...read].sort().map((f) => fileOf(ROOT, f)), count = (k) => people.reduce((m, p) => ({ ...m, [p[k]]: (m[p[k]] ?? 0) + 1 }), {});
