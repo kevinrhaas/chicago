@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { lettering } from './fair-signs-1893.js';
+import { drawMinaret } from './cairo-minaret-1893.js';
+import { createFronts } from './cairo-fronts-1893.js';
 
 // Street in Cairo. The temple occupies the west end, the mosque stands to
 // the left of the exhibit walk and the two-storey kiosk faces down it.
@@ -26,6 +28,15 @@ export function drawCairo(record,datum,bottom,{light,strip,vertex,stair}) {
   function face(color,a,b,c,d) {
     v(a,color); v(b,color); v(c,color);
     if (d) { v(a,color); v(c,color); v(d,color); }
+  }
+  // For the curved work: leave out a triangle that closes to a line.
+  function solid(color,...p) {
+    const wide=(a,b,c)=>{
+      const u=a.map((q,i)=>b[i]-q),w=a.map((q,i)=>c[i]-q);
+      return hypot(u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0])>2e-6;
+    };
+    if (wide(p[0],p[1],p[2])) face(color,p[0],p[1],p[2]);
+    if (p[3]&&wide(p[0],p[2],p[3])) face(color,p[0],p[2],p[3]);
   }
   function panel(a,b,z,y,h,color) { strip(xy(a,z),xy(b,z),datum+y,datum+h,color); }
   function lid(a,b,f,t,y,color) {
@@ -965,122 +976,7 @@ export function drawCairo(record,datum,bottom,{light,strip,vertex,stair}) {
   box(.8,6.53,6.09,6.31,11.09,11.17,stone);
   box(6.37,6.536,6.3,14.03,11.08,11.175,stone);
   const mx=-1.55,mz=10.64;
-  box(mx-1.24,mx+1.24,mz-1.24,mz+1.24,11,13.17,sand);
-  lathe(mx,mz,[[13.16,1.76],[13.88,1.414,stucco],[13.892,0,sand]],4,PI/4);
-  lathe(mx,mz,[[13.74,1.21],[14.29,1.28,ivory],[15.52,1.24,stucco],
-    [15.75,1.32,sand],[15.92,1.32,ivory],[15.94,1.14,stone],[16.94,1.16,stucco],
-    [17.05,1.24,ivory],[18.06,1.71,sand],[18.19,1.76,ivory],[18.22,0,roof]]);
-  lathe(mx,mz,[[18.19,1.05],[20.99,1.01,sand],[21.23,1.09,ivory],[21.94,1.45,stone],
-    [22.12,1.51,ivory],[22.17,0,roof]]);
-  lathe(mx,mz,[[24.12,.79],[24.78,1.13,sand],[24.94,1.21,ivory],[24.97,0,roof]]);
-  lathe(mx,mz,swell([[24.94,.54],[25.92,.49,stucco],[26.01,.65,stone],
-    [26.46,.81,ivory],[26.89,.72,stucco],[27.49,.11,ivory],[29.21,.045,gilt]],2,5),light?10:20);
-  lathe(mx,mz,[[14.22,1.259],[14.28,1.34,stone],[14.37,1.344,ivory],[14.47,1.264,stucco]]);
-  lathe(mx,mz,[[20.45,1.037],[20.53,1.097,stucco],[20.61,1.067,ivory],[20.66,1,stone]]);
-  for (let j=0;j<4;j++) {
-    const y=11.37+.48*j;
-    box(mx-1.257,mx+1.257,mz-1.257,mz+1.257,y,y+.16,j===3?stone:stucco);
-  }
-  const radial=(theta,r,y)=>[mx+r*sin(theta),y,mz-r*cos(theta)];
-  for (let j=0;j<8;j++) {
-    const t=j*PI/4;
-    const [x,,z]=radial(t,.719,0);
-    lathe(x,z,[[22.11,.132],[24.02,.127,ivory],[24.28,.22,sand]],light?4:6);
-    const p=(angle,y)=>radial(t+angle,1.176,y);
-    face(wood,p(-.102,15.96),p(.102,15.96),p(.102,16.52),p(-.102,16.52));
-    face(wood,p(-.102,16.52),p(.102,16.52),p(0,16.72));
-    if (!(j%2)) {
-      // Short balconies spring from alternate bays below the first gallery.
-      const rim=(u,r,y)=>radial(t+u*.274,r,y);
-      face(ochre,rim(-1,1.27,15.05),rim(1,1.27,15.05),rim(1,1.468,15.73),rim(-1,1.468,15.73));
-      face(sand,rim(-1,1.468,15.73),rim(1,1.468,15.73),rim(1,1.468,15.91),rim(-1,1.468,15.91));
-      face(stone,rim(-1,1.468,15.91),rim(1,1.468,15.91),rim(1,1.09,15.91),rim(-1,1.09,15.91));
-      face(umber,rim(-1,1.468,16.09),rim(1,1.468,16.09),rim(1,1.468,16.136),rim(-1,1.468,16.136));
-      for(const s of [-1,1]) {
-        const a1=rim(s,1.468,15.73),a2=rim(s,1.23,15.73),a3=rim(s,1.27,15.05);
-        face(sand,a1,a2,a3);
-        face(sand,a1,a3,a2);
-        const b1=rim(s,1.468,15.91),b2=rim(s,1.23,15.91);
-        face(stucco,a1,a2,b2,b1);
-        face(stucco,a1,b1,b2,a2);
-        const [a,,b]=rim(s,1.46,0);
-        lathe(a,b,[[15.69,.041],[16.23,.059,umber]],4);
-      }
-      if (!light) {
-        for(let k=-3;k<=3;k++) {
-          const u=k/3.5;
-          face(wood,rim(u-.094,1.42,15.91),rim(u+.094,1.42,15.91),rim(u,1.42,16.12));
-          face(ivory,rim(u-.122,1.38,15.22),rim(u+.12,1.38,15.22),rim(u,1.52,15.78));
-        }
-      }
-    }
-    if (!light) {
-      for (const a of [-.24,.24]) {
-        const [e,,n]=radial(t+a,1.137,0);
-        lathe(e,n,[[15.9,.068],[16.83,.06,ivory],[16.94,.103,sand]],5);
-      }
-    }
-    for (let j=0;j<3;j++) {
-      const y=18.99+j*.574;
-      const q=(angle,h)=>radial(t+angle,1.067,y+h);
-      for (const u of (light?[0]:[0,PI/8])) {
-        const a=u+(j%2)*PI/16;
-        face(stone,q(a,-.28),q(a+.19,0),q(a,.28),q(a-.19,0));
-        if (!light) {
-          const inset=(dt,h)=>radial(t+a+dt,1.083,y+h);
-          face(stucco,inset(0,-.17),inset(.115,0),inset(0,.17),inset(-.115,0));
-        }
-      }
-    }
-  }
-  for (const [y,r] of [[18.2,1.71],[22.14,1.45],[24.95,1.14]]) {
-    const n=light?8:16;
-    for (let i=0;i<n;i++) {
-      const t=i*2*PI/n,b=t+2*PI/n;
-      const p=(angle,dr,h)=>radial(angle,r+dr,y+h);
-      // The gallery rail is a run of pierced screens, each divided by
-      // a dark post. Flared pendants step down below the stone ledge.
-      const [x,,z]=p(t,0,0);
-      lathe(x,z,[[y-.04,.051],[y+.73,.042,umber]],4);
-      const point=(u,h)=>p(t+u*(b-t),0,h);
-      const d=(u,h)=>point(.5+u,.33+h);
-      const border=[[-.5,-.296],[.5,-.296],[.5,.296],[-.5,.296]];
-      for(let j=0;j<4;j++) {
-        const a=j*PI/2-PI*.75,b=a+PI/2;
-        const slot=v=>d(.29*cos(v),.172*sin(v));
-        face(stucco,d(...border[j]),d(...border[(j+1)%4]),slot(b),slot(a));
-      }
-      if (light) continue;
-      for (const s of [-1,1]) {
-        const k=(u,h)=>p((t+b)/2+s*u,.018+s*.01,.33+h);
-        const l=k(-.122,-.138),m=k(-.083,-.161),r=k(.122,.138),h=k(.083,.161);
-        face(sand,l,s>0?m:h,r,s>0?h:m);
-      }
-      if (y<23 && !(i%2)) {
-        const [e,,n]=p(t,.196,.57);
-        face(umber,p(t,0,.44),p(t,.21,.67),p(t,0,.67));
-        face(umber,p(t,0,.67),p(t,.21,.67),p(t,0,.44));
-        lathe(e,n,[[y+.31,.061],[y+.414,.043,ochre],[y+.664,.015,umber]],4);
-      }
-      lathe(x,z,[[y+.685,.042],[y+.78,.078,wood],[y+.843,0,umber]],4);
-      for (const a of [t,(t+b)/2]) {
-        const drop=p(a,-.17,-.78), l=p(a-.09,.027,-.18), h=p(a+.09,.027,-.18);
-        const tip=p(a,.076,-.36);
-        face(sand,drop,tip,l);
-        face(ivory,drop,h,tip);
-        face(stucco,l,tip,h);
-      }
-    }
-  }
-  for (let j=0;j<3;j++) {
-    const y=27.52+.42*j,r=.183-.029*j;
-    lathe(mx,mz,[[y,.07],[y+r,r,gilt],[y+2*r,0,gilt]],6);
-  }
-  for (let j=0;j<10;j++) {
-    const point=(i,r)=>[mx+r*cos(i*PI/5),29.39+r*sin(i*PI/5),mz];
-    const a=point(j,.20),b=point(j,.27),c=point(j+1,.27),d=point(j+1,.20);
-    face(gilt,a,b,c,d); face(gilt,d,c,b,a);
-  }
+  drawMinaret({face:solid,box,lathe,light,mx,mz});
   // Neither portal covers the path. The flanking signs and sloping canvas
   // stop at the edges of the surveyed solids.
   function awning(a,b,f,t,y,tint) {
@@ -1391,6 +1287,7 @@ export function drawCairo(record,datum,bottom,{light,strip,vertex,stair}) {
     panel(x+1.16,j===1?width/2-.056:x+1.88,.064,.1,4.83,stucco);
     screen(x,.045,5.66,7.49,.5);
   }
+  const fronts=createFronts({face:solid,box,panel,light,stall});
   // North row. The central kiosk stands opposite the promenade entrance.
   orient(0);
   plinth();
@@ -1401,6 +1298,15 @@ export function drawCairo(record,datum,bottom,{light,strip,vertex,stair}) {
     box(a,b,f,depth-.06,.1,h,[stucco,ivory,sand][j%3],roof);
     box(a,b,f-.18,depth-.11,h-.07,h+.16,sand,stone);
     if (j===5||j===4) continue;
+    // T-4953: the houses follow the view down the street (cairo-fronts-1893.js).
+    if (j===2) { fronts.jetty(a,b,f,h,1); continue; }
+    if (j===3) { fronts.pier(a+.1,a+3.1,f,h,0); fronts.jetty(a+3.1,b,f,h,2); continue; }
+    if (j===6) { fronts.kiosk(a,b,f,h,0); continue; }
+    if (j===7) { fronts.jetty(a,b,f,h,0,[a+(b-a)/4,a+(b-a)*3/4]); continue; }
+    if (j===8) { fronts.pier(a+.1,a+3.3,f,h,1); fronts.kiosk(a+3.3,b,f,h,2); continue; }
+    if (j===9) { fronts.jetty(a,b,f,h,2); continue; }
+    if (j===10) { fronts.kiosk(a,b,f,h,1); continue; }
+    if (j===11) { fronts.pier(a+.1,a+3.1,f,h,2); fronts.jetty(a+3.1,b-.1,f,h,0); continue; }
     const bays=Math.floor((b-a)/3.38);
     for (let i=0;i<bays;i++) {
       const x=a+(b-a)*(i+.5)/bays;
@@ -1524,10 +1430,17 @@ export function drawCairo(record,datum,bottom,{light,strip,vertex,stair}) {
     screen(x,1.534,7.48,9,.53);
   }
   orient(3,2);
-  for (let i=0;i<19;i++) {
-    const number=i===16?50:i===17?51:null;
-    shop(-33.21+i*3.55,1.5,i,8.35,number);
-  }
+  // Roof height over a stretch of the south row, which the other front of this wing sets.
+  const over=(a,b)=>Math.min(...roofs.filter((_,i)=>ends[i]< -a-.3&&ends[i+1]> -b+.3));
+  const south=(kind,a,b,k)=>fronts[kind](a,b,1.5,over(a,b),k);
+  south('jetty',-34.9,-25.9,1);
+  south('pier',-25.8,-22.6,0);
+  south('kiosk',-22.6,-9.9,2);
+  south('jetty',-9.9,-.2,0);
+  south('pier',-.1,3.1,1);
+  south('great',3.1,21.7,0);
+  // Numbers 50 and 51 of the parade slide, and the narrower bay beyond them.
+  for (let i=16;i<19;i++) shop(-33.21+i*3.55,1.5,i,8.35,i===16?50:i===17?51:null);
   // The return walls of the west court and the small temple furnishings.
   orient(1,1);
   for (let i=0;i<5;i++) {

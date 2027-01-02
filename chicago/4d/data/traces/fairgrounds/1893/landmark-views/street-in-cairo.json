@@ -1,0 +1,122 @@
+{
+ "place": "Street in Cairo",
+ "record": "midway_18",
+ "method": "Plate 103 is fitted to the minaret. The view down the street cannot be solved: the street in it bends and the four registered lots do not. Its house fronts are read from it one by one.",
+ "views": [
+  {
+   "id": "official-views-103",
+   "title": "A Minaret in the Cairo Street, from the Midway",
+   "year": "1893",
+   "date": "1893",
+   "source_url": "https://www.gutenberg.org/files/22847/22847-h/images/103.jpg",
+   "credit": "C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian Exposition, 1893, plate 103",
+   "photo_sha256": "07dff6ed19d1f310f5ca0589f541e4c084b5d388f4eb25e2b087772ae0d389f0",
+   "image_px": [4623, 3659],
+   "principal_px": [2311.5, 2932.8],
+   "focal_px": 9873.6,
+   "eye_en": [3253.56, -11147.92, 5.0],
+   "basis_right_up_forward": [
+    [1, 0, 0],
+    [0, 0, 1],
+    [0, 1, 0]
+   ],
+   "points": [
+    {
+     "what": "roof line behind the base",
+     "height_m": 11.17,
+     "px": [1715, 2100]
+    },
+    {
+     "what": "top of the square base",
+     "height_m": 12.62,
+     "px": [1715, 1947]
+    },
+    {
+     "what": "lower gallery rail",
+     "height_m": 18.3,
+     "px": [1715, 1353]
+    },
+    {
+     "what": "upper gallery rail",
+     "height_m": 22.24,
+     "px": [1715, 938]
+    },
+    {
+     "what": "lantern gallery rail",
+     "height_m": 25.4,
+     "px": [1715, 602]
+    },
+    {
+     "what": "collar of the crown",
+     "height_m": 26.5,
+     "px": [1715, 480]
+    },
+    {
+     "what": "point of the crown",
+     "height_m": 28.06,
+     "px": [1715, 316]
+    }
+   ],
+   "residual_px": {
+    "median": 9,
+    "max": 20
+   },
+   "note": "Scaled on the minaret alone, which stands inside its registered height. The camera is set level at 93.5 m, an estimate; the other buildings are not placed by it."
+  },
+  {
+   "id": "picturesque-chicago-street",
+   "title": "Street of Cairo, looking along it",
+   "year": "1893",
+   "date": "1893",
+   "source_url": "https://chicagology.com/wp-content/themes/revolution-20/columbian2/picturesquechicagostreetofcairo.jpg",
+   "credit": "Picturesque Chicago, print with colour added by hand, reproduced by Chicagology",
+   "photo_sha256": "a12ce3e02d7d9d4ae00e52746a81aa47fe868dd97dac4b0811707b6bfbfea00a",
+   "image_px": [2576, 3225],
+   "camera": "not solved",
+   "note": "Used for shapes, counts and where light and dark fall. Its colours were added to the print and are not evidence."
+  }
+ ],
+ "plan": {
+  "source_url": "https://chicagology.com/wp-content/themes/revolution-20/columbian2/streetsofcairo1893map.jpg",
+  "sha256": "a0350116d561e2d33b1a5dbd3fb640f09d51f916a8b2abbe569868e28eb47e55",
+  "finding": "The coloured plan shows one wedge-shaped concession: a long north row, a south block with the mosque near its east end, a street bending between them with gates at the south-west and south-east, and stables along the east side. The four registered lots keep a straight lane and set the mosque about 58 m farther west. The plot was not moved."
+ },
+ "differences": [
+  {
+   "what": "Minaret too thick, round where it is eight-sided, with short galleries and a small round dome for its tall pear-shaped crown",
+   "status": "fixed"
+  },
+  {
+   "what": "Stalactite tiers, pierced rails with bells, strapwork drum, open eight-column lantern, arched storey with balconies, cut-back base",
+   "status": "fixed"
+  },
+  {
+   "what": "House fronts all alike; the view shows storeys carried out on timber, piers, tiled hoods on struts, tall lattice windows and deep screened bays",
+   "status": "fixed"
+  },
+  {
+   "what": "Shops open with striped awnings throughout; the view shows plank shutters folded back beside plain doors",
+   "status": "fixed"
+  },
+  {
+   "what": "Street drawn as bare ground; the view shows small blocks in broken courses up to the walls",
+   "status": "fixed"
+  },
+  {
+   "what": "Plan of the street, the place of the mosque and the two south gates",
+   "status": "open"
+  },
+  {
+   "what": "Striped tent with its CAIRO STREET banner before the south-east gate (plate 103)",
+   "status": "open"
+  },
+  {
+   "what": "Low building with a tiled porch and arches that closes the far end of the street",
+   "status": "open"
+  },
+  {
+   "what": "Which house stood where, shop goods, colours of plaster and timber",
+   "status": "not shown"
+  }
+ ]
+}
