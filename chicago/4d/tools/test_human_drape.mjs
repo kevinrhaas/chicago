@@ -557,8 +557,10 @@ for (const [asset, lods] of BODIES) for (const lod of lods) {
       let checked = 0, outward = 0;
       for (let c = 0; c <= K; c++) {
         const root = (first + c * cols) * 3;
+        // (round 15, T-4728: the strap is narrowed over the top of the shoulder, its outer edge there 9.4 cm from her middle
+        // in the bind pose, so the frill sewn along it comes as far in, at the two near levels; was 0.1)
         if (c > K * T.RUFFLE.ends && c < K * (1 - T.RUFFLE.ends))
-          assert(P[root] * side > 0.1, `${tag}: frill ${side} drifts across its strap at ${c}`);
+          assert(P[root] * side > (lod <= 1 ? 0.09 : 0.1), `${tag}: frill ${side} drifts across its strap at ${c}`);
         for (let i = root; i < root + 3 * cols; i += 3) {
           if (Math.abs(P[i + 2]) < 0.085) continue;
           checked++;

@@ -1684,9 +1684,11 @@ export const RUFFLE = Object.freeze({ piece: /apron_strap_frills(_lod\d+)?$/, st
  * its full width. At the levels in `clearAt` (the nearest, whose rebuilt collar lies close over the
  * strap at the neck) a point within `clear` of the collar is left where it was: narrowed there the
  * strap came through the collar on a turn, a breath and a reach (up to 22% of its points against the
- * bound of 5%, tools/test_human_neckwear_motion.mjs); the coarser levels keep the whole narrowing
- * and pass without it. */
-export const STRAP_NARROW = Object.freeze({ narrow: 0.55, full: 15, none: 40, bin: 2.5 * Math.PI / 180, over: /collar(_lod\d+)?$/, clear: [0.01, 0.03], clearAt: [0] });
+ * bound of 5%, tools/test_human_neckwear_motion.mjs); the balanced level keeps the whole narrowing
+ * and passes without it. Only the `levels` seen close are narrowed: at the light level (10 m) the
+ * coarse frill, gathered along a narrowed strap, stood 37 mm past it (the bound is 24,
+ * tools/test_human_h22_round11.mjs). */
+export const STRAP_NARROW = Object.freeze({ narrow: 0.55, full: 15, none: 40, bin: 2.5 * Math.PI / 180, over: /collar(_lod\d+)?$/, clear: [0.01, 0.03], clearAt: [0], levels: [0, 1] });
 function narrowStrap(strap, under, yc, over = []) {
   const C = STRAP_NARROW, W = weldMeshes([strap]), G = W.G, P0 = Float64Array.from(W.P), S = surfaceOf(under);
   // a collar over the strap: the strap is left as it was within `clear` of it
@@ -2560,7 +2562,7 @@ export function* refineTrimsSteps(root, opts = {}) {
   if (body) { const yc = bindJoints(body).clavicle_l?.[1] - 0.23 || 1.2;
     for (const strap of skinned.filter((m) => RUFFLE.strap.test(m.name))) {
       const lod = (/_lod(\d+)$/.exec(strap.name) ?? [0, 0])[1], under = skinned.find((m) => RUFFLE.on.test(m.name) && (/_lod(\d+)$/.exec(m.name) ?? [0, 0])[1] == lod);
-      if (!under) continue;
+      if (!under || !STRAP_NARROW.levels.includes(+lod)) continue;
       yield;
       const k = narrowStrap(strap, under, yc, STRAP_NARROW.clearAt.includes(+lod) ? skinned.filter((m) => STRAP_NARROW.over.test(m.name) && (/_lod(\d+)$/.exec(m.name) ?? [0, 0])[1] == lod) : []); if (k) (report.strapNarrowed ??= []).push({ mesh: strap.name, sides: k });
     } }
