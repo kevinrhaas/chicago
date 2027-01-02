@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4496, ts: '2027-01-02T14:18:14.483Z', date: 'Jan 2, 2027, 8:18 AM CT', title: 'Cars, trains and old photographs in the new 1893 districts', kind: 'feature',
+    items: [
+      'The Rookery, the Woman\'s Temple, City Hall and Holmes\'s building follow their photographs more closely.',
+      'Electric cars, trains, wagons and carriages now run in the new districts.',
+      'Each building\'s card shows its old photographs, what is known and what we chose.',
+    ] },
   { v: 4495, ts: '2027-01-02T13:26:33.601Z', date: 'Jan 2, 2027, 7:26 AM CT', title: 'Woodpiles, pumps and fair booths rest on proper supports', kind: 'fix',
     items: [
       'Cordwood in the 1812 and 1835 yards sits on timber skids.',
