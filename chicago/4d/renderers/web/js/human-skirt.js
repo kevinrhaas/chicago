@@ -223,6 +223,19 @@ export const SEAT_SIDE_CLEAR_M = 0.01;
 // ring lay 2 mm under the seat's top to 5 mm over it (dev: 3 to 12 over), and the box's top showed through
 // in wedges behind her (Mary Reynolds, run 53207412722, six-roles-seated-frances-back-quarter).
 export const SEAT_SPILL = Object.freeze({ least: 0.1, fwd: 0.3, gate: 0.08, corner: 1.35, ahead: 0.5, lift: 0.006 });
+// T-4743 round 15 (the reviews of round 14's run 53207412722 against dev: the box no longer shows, but seated
+// on it Frances Glessner is still a box wrapped in cloth: a squared block at her side at the seat's height
+// from the front, and from behind a flat shelf at the seat's top, wider than her, with vertical sides). The
+// cloth lay level out to the seat's edge and hung straight down from it (its own flare pressed to SEAT.press
+// of it, 3 to 5 cm over the whole fall), so the seat's top corner and its straight sides were the skirt's.
+// Now on a seat with side edges a skirt rounds over the edge and falls with its own flare:
+// `round`: the cloth lies this much over the seat (in place of `lift`) and hangs this much out past the edge,
+// and goes from the one to the other over twice that along the cloth (seatWeights), a rounded corner about
+// the seat's edge rather than a square one on it; `flare`: the share of the skirt's own widening below the
+// fall's top (its radius at rest, seatPlan) that the fall keeps, out from the edge (round 14: SEAT.press,
+// 0.3). Frances at her finest level: 74 mm further out past the seat 30 cm under its top than 5 cm under it,
+// the least of her sides and back (dev 21; tools/test_seated_skirt_spill_t4743.mjs, Node).
+export const SEAT_ROUND = Object.freeze({ round: 0.03, flare: 1 });
 // T-3553 round 11 (the MacBook check of 27 December, John Glessner on the review's box: "standing, it
 // reaches the knee; seated, it stops at the top of the thigh and flares out at the side"; the review:
 // Frances Glessner keeps her standing silhouette, the box beside her skirt). Round 10's lap took the
@@ -1033,7 +1046,15 @@ function seatPlan(b, reach, side = Infinity) {
   if (spill) for (let k = 0; k < N_PANELS; k++) Lg = Math.min(Lg, L[k]);
   Lg = Number.isFinite(Lg) ? Math.max(SEAT_SPILL.least, Lg) : Infinity;
   const S = Float64Array.from(L, (l) => (Number.isFinite(Lg) && Number.isFinite(l) ? l / Lg : 1));
-  b.seat = { reach, side, spill, yFold, x, z, dx, dz, L, Lg, S };
+  // T-4743 round 15 (SEAT_ROUND): how far the cloth at the fall's top (Lg under the fold, at rest) stands out
+  // past the fold's line along the way it lies, so that the fall can hang from the edge by its top and keep
+  // its own flare below it (poseSeat).
+  const top = new Float64Array(N_PANELS);
+  if (spill) for (let k = 0; k < N_PANELS; k++) {
+    const th = b.theta[k], along = Math.sin(th) * dx[k] + Math.cos(th) * dz[k], r = b.radiusAt(th, clamp(yFold - Lg, b.yHem, b.yTop));
+    top[k] = Number.isFinite(r) ? Math.max(0, along * r - Math.hypot(x[k], z[k])) : 0;
+  }
+  b.seat = { reach, side, spill, yFold, x, z, dx, dz, L, Lg, S, top };
   for (const o of b.own) o.seat = null;
   return b.seat;
 }
@@ -1137,7 +1158,10 @@ function seatWeights(b, o, plan) {
         // under the fold for every panel (plan.Lg; each lay stretched to its own edge), so both panels a point
         // is shared by put it on the seat, or both hang it from the seat's edge; and the seat's share ends by
         // Lg (the band before it), as a lay stretched past that stood out past its edge (a corner's 4 cm).
-        const d = fall(plan.spill ? plan.Lg - band / 2 : Lv), d0 = d, d1 = d;
+        // T-4743 round 15 (SEAT_ROUND): on a seat with side edges, from SEAT_ROUND.round before Lg to as far
+        // past it, so the cloth goes round the edge (the lay over the seat, the fall out past its side).
+        const rr = SEAT_ROUND.round;
+        const d = plan.spill ? smooth((yFold - plan.Lg + rr - y) / (2 * rr)) : fall(Lv), d0 = d, d1 = d;
         pelvisPart(g * (1 - a));
         ids.push(nb + 2 * N_PANELS + k0, nb + 2 * N_PANELS + k1, nb + 3 * N_PANELS + k0, nb + 3 * N_PANELS + k1);
         ws.push(g * a * (1 - d0) * (1 - s), g * a * (1 - d1) * s, g * a * d0 * (1 - s), g * a * d1 * s);
@@ -1859,7 +1883,7 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
       if (backL.lengthSq() < 1e-9) backL.copy(b.Fw).multiplyScalar(plan.dz[k]).addScaledVector(b.Lf, plan.dx[k]); backL.normalize();
       qLay.setFromUnitVectors(down0, backL);
       pk.copy(b.O).addScaledVector(b.U, plan.yFold).addScaledVector(b.Fw, plan.z[k]).addScaledVector(b.Lf, plan.x[k]);
-      pv.copy(pk).addScaledVector(upL, h0 + (plan.spill ? SEAT_SPILL.lift : 0) - tmp.subVectors(pk, b.O).dot(upL));
+      pv.copy(pk).addScaledVector(upL, h0 + (plan.spill ? SEAT_ROUND.round : 0) - tmp.subVectors(pk, b.O).dot(upL));
       // T-3553 round 12: what stood off behind the fold's line lies that far over the seat once turned (a
       // tail's flare: 3 to 5 cm over the review's box, a tongue in the air), so its height over the seat is
       // pressed to SEAT.press of it, about the seat's line: the layers keep their order, a hair apart.
@@ -1872,14 +1896,17 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
       const Lk = plan.L[k];
       if (!Number.isFinite(Lk)) { b.drop[k].matrix.copy(sG); b.drop[k].matrixWorldNeedsUpdate = true; continue; }
       dk.copy(b.O).addScaledVector(b.U, plan.yFold - (plan.spill ? plan.Lg : Lk)).addScaledVector(b.Fw, plan.z[k]).addScaledVector(b.Lf, plan.x[k]);
-      ek.copy(pv).addScaledVector(backL, Lk);
-      const long = plan.yFold - Lk - b.yHem, room = tmp.subVectors(ek, b.O).dot(upL) - ground - 0.01;
+      // T-4743 round 15 (SEAT_ROUND): on a seat with side edges the fall's top hangs SEAT_ROUND.round out past
+      // the edge (what stood out past the fold's line there, plan.top, taken back), its own flare kept below.
+      const press = plan.spill ? SEAT_ROUND.flare : SEAT.press;
+      ek.copy(pv).addScaledVector(backL, plan.spill ? Lk + SEAT_ROUND.round - press * plan.top[k] : Lk);
+      const long = plan.yFold - (plan.spill ? plan.Lg : Lk) - b.yHem, room = tmp.subVectors(ek, b.O).dot(upL) - ground - 0.01;
       const ks = long > 0.01 ? clamp(room / long, 0.05, 1) : 1;
       // Squashed along the world's up about the edge: S = I + (ks - 1) up up^T. T-3553 round 12: and what
       // stood off behind the fold's line hangs that far out from the edge (Philip Peck's tails 6 to 8 cm
       // out past the box's back), so its distance out is pressed to SEAT.press of it: it hangs down the
       // seat's back, not off it.
-      sG.makeTranslation(ek.x, ek.y, ek.z).multiply(squash(sS, upL, ks)).multiply(squash(sS2, backL, SEAT.press))
+      sG.makeTranslation(ek.x, ek.y, ek.z).multiply(squash(sS, upL, ks)).multiply(squash(sS2, backL, press))
         .multiply(sRot.makeRotationFromQuaternion(qDrop)).multiply(sT.makeTranslation(-dk.x, -dk.y, -dk.z));
       b.drop[k].matrix.copy(sG); b.drop[k].matrixWorldNeedsUpdate = true;
     }

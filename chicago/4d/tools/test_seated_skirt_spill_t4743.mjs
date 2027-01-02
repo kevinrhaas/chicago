@@ -100,6 +100,13 @@ export const TEAR_M = 0.06, TEAR_CM2 = 2;
 // A frock to the knee does not reach the seat's back: the seat's top behind the girl is bare between the
 // frock at her sides, not torn (dev 72 cm2, now 86, the frock lying out further at her sides). Her own gate.
 export const TEAR_CM2_OF = Object.freeze({ teen_girl_1904: 100 });
+// Round 15 (the reviews of round 14's run 53207412722: from behind Frances is still a rectangular block, a
+// flat shelf at the seat's top and vertical sides; from the front a squared block at her side): the skirt
+// falls past the seat's sides and back with its own fullness, at least FLARE_MM further out FLARE_LOW_M
+// under the seat's top than FLARE_TOP_M under it, the least of its left, right and back (dev 1962d787d1:
+// Frances 21 / 20 / 15 / 14 mm at L0 to L3, every other woman 18 to 30; now Frances 74 / 67 / 56 / 59, the
+// rest 54 to 89 but the 1812 working and country women's 34 and 35). Measured within 3 cm of each height.
+export const FLARE_TOP_M = 0.05, FLARE_LOW_M = 0.3, FLARE_MM = 30;
 
 const loader = await gltfLoader();
 const folder = new URL('assets/humans/web/', root);
@@ -234,6 +241,19 @@ async function measure(actor, label, seated) {
       else if (Math.abs(below - SHELF_LOW_M) < 0.03) low = Math.max(low, over);
     }
     out.shelf = Math.max(0, Math.round((top - Math.max(0, low)) * 1000));
+    // Round 15, the flare: how much further out past the seat's sides and its back the skirt stands
+    // FLARE_LOW_M under the seat's top than FLARE_TOP_M under it, the least of the three (a box wrapped in
+    // cloth: 0 or less; a skirt falling with its own fullness: more). Null where the skirt does not reach.
+    const far = { l: [-Infinity, -Infinity], r: [-Infinity, -Infinity], b: [-Infinity, -Infinity] };
+    for (const m of meshes.filter(isSkirt)) for (const p of posed.get(m)) {
+      const d = p.clone().sub(B.c), u = d.dot(B.fwd), w = d.dot(B.side), below = B.c.y + B.hy - p.y;
+      const at = Math.abs(below - FLARE_TOP_M) < 0.03 ? 0 : Math.abs(below - FLARE_LOW_M) < 0.03 ? 1 : -1;
+      if (at < 0) continue;
+      if (Math.abs(u) < B.hx) { const k = w > 0 ? 'l' : 'r'; far[k][at] = Math.max(far[k][at], Math.abs(w) - B.hz); }
+      if (u < 0 && Math.abs(w) < B.hz) far.b[at] = Math.max(far.b[at], -u - B.hx);
+    }
+    const f = Object.values(far).map(([a, b]) => (Number.isFinite(a) && Number.isFinite(b) ? b - a : null));
+    out.flare = f.some((x) => x === null) ? null : Math.round(Math.min(...f) * 1000);
   }
   out.worst = Math.max(...Object.values(out.box));
   out.tear ??= 0;
@@ -248,9 +268,10 @@ for (const [asset, lods, record] of BODIES) {
     const s = await measure(sat, `${asset}${lod}-seated`, true);
     sat.dispose();
     rows.push({ asset, lod, seated: s });
-    if (REPORT) console.log(`${asset} lod${lod}: the box seen beside her seated ${JSON.stringify(s.box)} cm2; skirt points in the box ${s.in} (deepest ${s.deep} mm); torn ${s.tear} cm2; shelf past the seat's sides ${s.shelf} mm`);
+    if (REPORT) console.log(`${asset} lod${lod}: the box seen beside her seated ${JSON.stringify(s.box)} cm2; skirt points in the box ${s.in} (deepest ${s.deep} mm); torn ${s.tear} cm2; shelf past the seat's sides ${s.shelf} mm; flare ${s.flare} mm`);
     const shelfMax = lod >= 3 ? SHELF_FAR_MM : SHELF_MM;
     if (s.shelf > shelfMax) fails.push(`${asset} lod${lod}: seated, the skirt stands ${s.shelf} mm further past the seat's sides at its top than lower down (at most ${shelfMax})`);
+    if (s.flare !== null && s.flare < FLARE_MM) fails.push(`${asset} lod${lod}: seated, the skirt stands only ${s.flare} mm further out past the seat's sides or back ${FLARE_LOW_M * 100} cm under its top than ${FLARE_TOP_M * 100} cm under it (at least ${FLARE_MM}): a box wrapped in cloth`);
     const boxMax = BOX_CM2_OF[asset] ?? BOX_CM2;
     if (s.worst > boxMax) fails.push(`${asset} lod${lod}: seated, ${s.worst} cm2 of the seat shows beside her skirt (at most ${boxMax}): ${JSON.stringify(s.box)}`);
     const tearMax = TEAR_CM2_OF[asset] ?? TEAR_CM2;

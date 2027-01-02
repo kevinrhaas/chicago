@@ -11608,8 +11608,11 @@ step "Every ridden horse's hooves meet the ground at walk, trot and stand in 181
 # the box no more than BOX_CM2 (120 cm2) beside the skirt from the front, above, the sides and behind, and no
 # skirt deeper than IN_DEEP_MM into the seat; round 14 (the review of run 53147207411): and no shelf, the
 # skirt standing no more than SHELF_MM further past the seat's sides at its top than lower down, and (run
-# 53207412722) no more than TEAR_CM2 of the seat's top seen through the skirt. Node only, not a visual review. Added at the end to keep earlier steps in their --part k/N slots.
-step "Seated in a long skirt, the skirt drapes over the seat's sides and back, with no shelf past them, and the seat does not show beside it or through it (T-4743)" \
+# 53207412722) no more than TEAR_CM2 of the seat's top seen through the skirt; round 15 (the reviews of
+# round 14: a box wrapped in cloth, flat on top with straight sides): and the skirt falls with its own
+# fullness, at least FLARE_MM further out past the seat's sides and back 30 cm under its top than 5 cm
+# under it. Node only, not a visual review. Added at the end to keep earlier steps in their --part k/N slots.
+step "Seated in a long skirt, the skirt drapes over the seat's sides and back, rounds over them and widens toward the floor, with no shelf past them, and the seat does not show beside it or through it (T-4743)" \
   node tools/test_seated_skirt_spill_t4743.mjs
 
 # T-4745 (People H23 follow-up; the review of round 14's run 53147207411, clothing/potawatomi-woman-blanket-
