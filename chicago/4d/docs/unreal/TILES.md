@@ -603,6 +603,7 @@ over two ramps every street's. Models of buildings count with all their triangle
 | boards of the few houses that come from the web's drawing instead of their model | `wall-relief.js` | 1812: 3,000; 1835: 2,000 |
 | Glessner House's roof tiles, calmed from afar | `glessner-roof-filter.js` | 1904: 1,000 |
 | putty, bars and a broken sky in the panes of the glasshouses, within 35 m | `glasshouse-finish.js` | 1904: 988; 1893 downtown: 28 |
+| boards, grain, cut ends and the damp line at the water on the wharves' timber | `wharves.js` | 1835: 2,500 and more; the others not counted yet |
 | water of the Cascades of the Months, and the light in them | `esplanade-1933.js` | 1933: 734 |
 | water of the Chrysler pool and what it mirrors | `chrysler-pool-1933.js` | 1933: 657 |
 | water of the small pools | `fair-furnishings.js` | 1933: 572 |

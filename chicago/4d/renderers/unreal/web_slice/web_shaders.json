@@ -549,6 +549,11 @@
    {
     "gap": "shade behind the panes and worn edges, grooves and nail heads on the early towns' windows and doors, within 24 m"
    }
+  ],
+  "wharves.js": [
+   {
+    "gap": "boards, grain, cut ends and the damp line at the water on the wharves' timber"
+   }
   ]
  }
 }
