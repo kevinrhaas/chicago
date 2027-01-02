@@ -1,0 +1,52 @@
+{
+  "structure_id": "whitechapel_club_1893",
+  "view": "corner_1890_sketch",
+  "model": "renderers/web/js/city-1893/whitechapel-club.js",
+  "model_sha256": "b3a19bab8d84f6c5a009e60aa0341a27db09906fac69accec92b0f997c7445f0",
+  "camera_sha256": "f3043f6794ae1180300c39832de1da62a9b0d8fcf0edd74fd8800248e594f65a",
+  "photo_sha256": "e3c58b1b3d6f640ca65b489cd99aedc2b09ee87b286c4b6cd49d39b7b241bc1c",
+  "side_by_side": "docs/RESEARCH/photo-match/whitechapel_club_1893/corner_1890_sketch-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The seated and standing members: this project draws people only in its crowd",
+      "status": "not shown"
+    },
+    {
+      "what": "Skulls and bones on the walls and tables are left out by choice and covered in the reference copy; the card tells of them",
+      "status": "not shown"
+    },
+    {
+      "what": "Pipes: two crowded rows of long clay pipes, the lower one reaching the shelf",
+      "status": "fixed"
+    },
+    {
+      "what": "The edges of the chimney breast and the shaded board above the shelf",
+      "status": "fixed"
+    },
+    {
+      "what": "Fireplace: a deep moulded arch with a key block, and framed panels whose lower side follows the curve",
+      "status": "fixed"
+    },
+    {
+      "what": "The horned mask beside the fireplace is left out on purpose. The club kept Native belongings on its walls, and nothing says what this mask was or where it came from",
+      "status": "not shown"
+    },
+    {
+      "what": "The artist's lines do not share vanishing points, so edges miss by 25 px on average and up to 75 px. Shapes and order agree; positions cannot",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The small side table at the far left and the curved end of the near table. The photograph shows plank tables with square ends, and is followed",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The sketch sets the table along the right wall, while the photograph leaves a passage there. The model follows the photograph",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Pen hatching on walls and floor; the model has its own materials",
+      "status": "not shown"
+    }
+  ]
+}

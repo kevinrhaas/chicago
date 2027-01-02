@@ -1,0 +1,25 @@
+{
+ "id": "postcard_transit_house_southeast",
+ "type": "photograph",
+ "citation": "'Transit House, Stock Yards, Chicago'. Tinted postcard, about 1905 to 1910.",
+ "author": "unknown publisher",
+ "date": "about 1905 to 1910",
+ "describes_date": "about 1905 to 1910",
+ "repository": "chicagopc.info (collector's scan)",
+ "url": "https://chicagopc.info/wp-content/uploads/2026/04/transit-house-stock-yards.jpg",
+ "locator": "Data view hotel_southeast.",
+ "rights_status": "public_domain",
+ "rights_note": "A commercial postcard of a style and date before 1931. The collector's page gives no publisher.",
+ "access_notes": "Read on 2027-01-02.",
+ "note": "From Halsted Street, south-east of the hotel. Retouched: the ridge chimneys have been painted out. The entrance arch in front is later than 1893.",
+ "what_it_supplies": [
+  "the south and east fronts, porches, cornice and cupola through a solved camera"
+ ],
+ "what_it_does_not_supply": [
+  "the chimneys",
+  "true colour"
+ ],
+ "tier": 1,
+ "asset_use": "cross_check",
+ "verified": true
+}

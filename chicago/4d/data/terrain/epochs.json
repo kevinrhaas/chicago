@@ -208,6 +208,71 @@
         "terrain_spec": "e1933_burnham_park/terrain_spec.json",
         "heightfield": "e1933_burnham_park/heightfield.json"
       }
+    },
+    {
+      "id": "e1893_englewood",
+      "area": "chicago_englewood_1893",
+      "from": "1893-07-01",
+      "to": "1893-07-01",
+      "representative_date": "1893-07-01",
+      "title": "Englewood round 63rd and Wallace in July 1893",
+      "status": "planned",
+      "note": "A flat reconstructed grade under the crossing of 63rd and Wallace, its railroad tracks and the blocks about it.",
+      "sources": [
+        "sanborn_1895_englewood_volume15",
+        "census_tiger_1893_districts_2027",
+        "usgs_3dep_1m_dem",
+        "noaa_milwaukee_igld85_historical_levels",
+        "noaa_vdatum_downtown_1893"
+      ],
+      "layers": {
+        "terrain_spec": "e1893_englewood/terrain_spec.json",
+        "heightfield": "e1893_englewood/heightfield.json"
+      }
+    },
+    {
+      "id": "e1893_ashland",
+      "area": "chicago_ashland_boulevard_1893",
+      "from": "1893-07-01",
+      "to": "1893-07-01",
+      "representative_date": "1893-07-01",
+      "title": "Ashland Boulevard at Jackson in July 1893",
+      "status": "planned",
+      "note": "A flat reconstructed grade under the boulevard, with the sunk yard of the Harrison house.",
+      "sources": [
+        "sanborn_1917_chicago_v7_ashland",
+        "census_tiger_1893_districts_2027",
+        "chicagology_harrison_residence_photo",
+        "usgs_3dep_1m_dem",
+        "noaa_milwaukee_igld85_historical_levels",
+        "noaa_vdatum_downtown_1893"
+      ],
+      "layers": {
+        "terrain_spec": "e1893_ashland/terrain_spec.json",
+        "heightfield": "e1893_ashland/heightfield.json"
+      }
+    },
+    {
+      "id": "e1893_stock_yards",
+      "area": "chicago_union_stock_yards_1893",
+      "from": "1893-07-01",
+      "to": "1893-07-01",
+      "representative_date": "1893-07-01",
+      "title": "The Union Stock Yards in July 1893",
+      "status": "planned",
+      "note": "A flat reconstructed grade under the yards, placed by the gate that still stands.",
+      "sources": [
+        "rascher_1891_stock_yards_atlas",
+        "osm_union_stock_yards_gate_2027",
+        "census_tiger_1893_districts_2027",
+        "usgs_3dep_1m_dem",
+        "noaa_milwaukee_igld85_historical_levels",
+        "noaa_vdatum_downtown_1893"
+      ],
+      "layers": {
+        "terrain_spec": "e1893_stock_yards/terrain_spec.json",
+        "heightfield": "e1893_stock_yards/heightfield.json"
+      }
     }
   ]
 }

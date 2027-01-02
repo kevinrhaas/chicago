@@ -1,0 +1,44 @@
+{
+ "structure_id": "harrison_house_1893",
+ "view": "harpers_night",
+ "model": "renderers/web/js/city-1893/harrison-house.js",
+ "model_sha256": "ed4558b6f414b1fcd16a62aac8aa587958b77904a80c90034577122896ca409d",
+ "camera_sha256": "31ab9d1e5b9bbadf94cb503e2643e2f03853f99a1c732c9d2d73033658efc6ce",
+ "photo_sha256": "ae5976f336881077e88ac2475f62e3549b9f3d80d50e2f47f86cc7719a9d8526",
+ "side_by_side": "docs/RESEARCH/photo-match/harrison_house_1893/harpers_night-side-by-side.jpg",
+ "verdict": "matches",
+ "differences": [
+  {
+   "what": "Camera: solved again with the eye at a standing man's height, 1.7 m; the eave hides the roof as in the drawing",
+   "status": "fixed"
+  },
+  {
+   "what": "North windows: dark arched hood over each upper pair, half-round brackets under the sills",
+   "status": "fixed"
+  },
+  {
+   "what": "North windows: both tall lights of each pair now show their glass from this low angle; the sashes stand 2 cm behind the wall face and the lights are a little wider",
+   "status": "fixed"
+  },
+  {
+   "what": "The belvedere stands clear of the eave in the render and half behind it in the drawing: the artist set it about 70 px lower and a quarter smaller than the photograph makes it, and no eye height closes that gap (fits tried from 0.8 to 4 m); the photograph is followed",
+   "status": "within tolerance"
+  },
+  {
+   "what": "Night, the crowd, the carriage and the bare trees",
+   "status": "not shown"
+  },
+  {
+   "what": "The drawing leaves out the fence and gate, which the photograph has",
+   "status": "not shown"
+  },
+  {
+   "what": "The porch steps are drawn narrower and hidden by the crowd",
+   "status": "within tolerance"
+  },
+  {
+   "what": "The artist opens the north wall out more than the camera does, so its lights are drawn about twice as wide as they can appear",
+   "status": "within tolerance"
+  }
+ ]
+}

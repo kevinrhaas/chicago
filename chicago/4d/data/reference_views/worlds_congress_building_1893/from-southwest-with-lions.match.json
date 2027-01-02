@@ -1,0 +1,16 @@
+{
+  "structure_id": "worlds_congress_building_1893",
+  "view": "from-southwest-with-lions",
+  "model": "renderers/web/js/city-1893/art-institute.js",
+  "model_sha256": "9668d6bee240416e8c1556c0bb75863f41cd5a7ba624ab20022e27d00dc91a58",
+  "camera_sha256": "cb938e8bd073330c37106961804a874359fff885397f91fc2f23525026e5c3bf",
+  "photo_sha256": "b1deeff38dfb5e8daaca220a84ae017c736ac3d6cafa01f8ed963c077982b180",
+  "side_by_side": ".landmark-review/worlds_congress_building_1893/from-southwest-with-lions-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "Judged against the picture side by side over four rounds and passed; the last point checked was the pavilion roof's pale slope past the gable and the glass in the open sashes",
+      "status": "fixed"
+    }
+  ]
+}

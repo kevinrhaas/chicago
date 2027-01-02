@@ -2688,6 +2688,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/build_district_contexts_1893.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/build_fair_context_1893.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -6434,6 +6438,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_city_places_decks_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_city_rail_joinery.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6631,6 +6639,10 @@
       "wrote_ignored": []
     },
     "tools/test_downtown_transit_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_downtown_west_1893.py": {
       "wrote": [],
       "wrote_ignored": []
     },

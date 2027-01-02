@@ -1,0 +1,84 @@
+{
+ "structure_id": "womans_temple_1893",
+ "view": "postcard-c1907",
+ "model": "renderers/web/js/city-1893/womans-temple.js",
+ "model_sha256": "d4d3710453c9b4c234e46f72266f9518991230a3fd2aa0658a605d270b675804",
+ "camera_sha256": "933d6f2ba36710ddb760fb5e102a52438ca3e07d4b36e614cd5d3941d3f419a5",
+ "photo_sha256": "bf7200ee527f0f7c110e27cf1e15a9511d43d5c7b8279043e4d3dd03095bc0bc",
+ "side_by_side": "docs/RESEARCH/photo-match/womans_temple_1893/postcard-c1907-side-by-side.jpg",
+ "verdict": "matches",
+ "differences": [
+  {
+   "what": "The eave runs as one overhanging line between the gables and sweeps out into each turret roof",
+   "status": "fixed"
+  },
+  {
+   "what": "The attic dormers have broad flat flared hoods",
+   "status": "fixed"
+  },
+  {
+   "what": "First-floor arches are smooth curves, with moulding, reveal and glass on the same points",
+   "status": "fixed"
+  },
+  {
+   "what": "First-floor arches lie flat in the wall, with fine radial joints only round the crown",
+   "status": "fixed"
+  },
+  {
+   "what": "Close to, the rough stone breaks in irregular facets with no stepped patches",
+   "status": "fixed"
+  },
+  {
+   "what": "Tenth-floor windows run evenly round every turret at full height, sills on the belt, in jointed brick",
+   "status": "fixed"
+  },
+  {
+   "what": "A pale band with a light rail lies under the ridge crest",
+   "status": "fixed"
+  },
+  {
+   "what": "The smooth battered stones of the ground-floor piers are the brightest stone",
+   "status": "fixed"
+  },
+  {
+   "what": "Rock-faced courses: blocks stand out 5 to 12 cm with broken lower edges, so the shadow lies under each course",
+   "status": "fixed"
+  },
+  {
+   "what": "The rings under the turrets are sooty on their undersides",
+   "status": "fixed"
+  },
+  {
+   "what": "The stone below the ground-floor windows is pale",
+   "status": "fixed"
+  },
+  {
+   "what": "The carving follows the size, place and density of the original, not its exact leaves",
+   "status": "within tolerance"
+  },
+  {
+   "what": "Blinds, open sashes and the tint of the glass differ from window to window",
+   "status": "within tolerance"
+  },
+  {
+   "what": "The turret cones are slightly slimmer and the gable crosses slightly thinner than the pictures show",
+   "status": "within tolerance"
+  },
+  {
+   "what": "People, carriages, lamps and the neighbouring buildings",
+   "status": "not shown"
+  },
+  {
+   "what": "The window of the Willard Hall gable has no readable division in the card; it is drawn as one dark recess",
+   "status": "within tolerance"
+  },
+  {
+   "what": "The card colours the brick strong red; the brick here follows the words of 1893, a darker pink than the granite",
+   "status": "within tolerance"
+  },
+  {
+   "what": "The card was drawn over, and its fit is looser than the photographs: mean 7 px of 1,600",
+   "status": "within tolerance"
+  }
+ ]
+}

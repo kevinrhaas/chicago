@@ -143,6 +143,24 @@ def read(path, default=None):
     return json.loads(path.read_text()) if path.exists() else default
 
 
+# The index keeps one list per field, not one object per source: the field names are then
+# written once instead of once a source (2027-01-02, T-4954: the same 1453 rows fell from
+# 531 996 to about 447 000 bytes and from 120 500 to about 109 000 gzipped, with every
+# citation and count kept). `catalogRows` in renderers/web/js/sources.js is the same reader.
+CATALOG_FIELDS = ('source_id', 'citation', 'type', 'date', 'tier', 'use', 'counts', 'has_archive_link')
+
+
+def catalog_columns(rows):
+    return {field: [row.get(field) for row in rows] for field in CATALOG_FIELDS}
+
+
+def catalog_rows(index):
+    """The catalog's rows as objects; a null archive flag means it was never set."""
+    columns = index['columns']
+    return [{f: v for f, v in zip(CATALOG_FIELDS, row) if f != 'has_archive_link' or v}
+            for row in zip(*(columns[f] for f in CATALOG_FIELDS))]
+
+
 def packed(value):
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(',', ':')) + '\n'
 
@@ -574,7 +592,7 @@ class Compiler:
             if source.get('archived_url'):
                 index[-1]['has_archive_link'] = True
             outputs[f'{sid}.json'] = packed(self.reader_detail(citation, uses, edges))
-        outputs['index.json'] = packed({'schema_version': 1, 'scene': '1835', 'sources': index})
+        outputs['index.json'] = packed({'schema_version': 2, 'scene': '1835', 'columns': catalog_columns(index)})
         size = len(outputs['index.json'].encode())
         # THE BUDGET WAS 120 000 BYTES (T-1248) AND IS 128 000 SINCE 2026-09-29 (T-1728). A
         # conscious re-budget, not a weakened assertion: the index grows about 375 bytes per
@@ -680,7 +698,7 @@ class Compiler:
         exclusion/research/unused reading, which no scene changes. A copy of the whole index
         per scene was tried first and stood at 127 866 of INDEX_BUDGET's 128 000 bytes; the
         map is about a tenth of that, and Sources fetches it only when the topic opens."""
-        rows = json.loads(outputs['index.json'])['sources']
+        rows = catalog_rows(json.loads(outputs['index.json']))
         drawn = set().union(*self.scene_sources.values()) if self.scene_sources else set()
         result = {}
         for scene in sorted(getattr(self, 'others', {})):

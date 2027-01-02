@@ -1,0 +1,692 @@
+{
+ "type": "FeatureCollection",
+ "coordinate_system": "local_enu_m",
+ "datum": {
+  "horizontal": "EPSG:26916",
+  "origin_utm_e_n_m": [
+   447072.7,
+   4637395.8
+  ],
+  "vertical": "Summer 1835 Lake Michigan surface at project Z 0; 580 ft ASL is a working reference. No ground heights are adopted in this slice."
+ },
+ "note": "Streets west of Dearborn for July 1893. The surveyed centre lines of the 1871 plan, moved by one offset fitted at eight Dearborn crossings. See WEST.md.",
+ "fit": {
+  "offset_en_m": [
+   2.66,
+   1.92
+  ],
+  "rms_m": 4.37,
+  "residuals_en_m": {
+   "South Water": [
+    3.99,
+    23.28
+   ],
+   "Lake": [
+    -1.35,
+    -5.42
+   ],
+   "Randolph": [
+    -0.61,
+    -4.98
+   ],
+   "Washington": [
+    -0.95,
+    4.22
+   ],
+   "Madison": [
+    1.75,
+    5.12
+   ],
+   "Monroe": [
+    0.47,
+    -5.25
+   ],
+   "Adams": [
+    0.45,
+    -0.05
+   ],
+   "Jackson": [
+    0.28,
+    2.69
+   ],
+   "Van Buren": [
+    -0.06,
+    3.66
+   ]
+  },
+  "left_out": [
+   "South Water"
+  ],
+  "south_water_let_out": "The remaining difference at Dearborn is let out evenly over the three blocks to Fifth Avenue."
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "id": "west_franklin",
+   "properties": {
+    "grade": "inferred",
+    "basis": "chicago_1871_plan_registered_at_dearborn",
+    "represents": "period roadway centreline",
+    "street": "Franklin",
+    "describes": "1893-07-01"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      211.86,
+      -1.08
+     ],
+     [
+      212.66,
+      -109.08
+     ],
+     [
+      214.16,
+      -250.08
+     ],
+     [
+      216.16,
+      -389.98
+     ],
+     [
+      217.66,
+      -531.18
+     ],
+     [
+      219.16,
+      -674.78
+     ],
+     [
+      221.86,
+      -816.08
+     ],
+     [
+      223.46,
+      -956.48
+     ],
+     [
+      224.66,
+      -1098.38
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "west_fifth",
+   "properties": {
+    "grade": "inferred",
+    "basis": "chicago_1871_plan_registered_at_dearborn",
+    "represents": "period roadway centreline",
+    "street": "Fifth",
+    "describes": "1893-07-01"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      333.76,
+      -1.08
+     ],
+     [
+      335.45,
+      -110.68
+     ],
+     [
+      337.37,
+      -250.48
+     ],
+     [
+      339.16,
+      -390.38
+     ],
+     [
+      341.16,
+      -530.78
+     ],
+     [
+      342.26,
+      -673.48
+     ],
+     [
+      344.86,
+      -814.98
+     ],
+     [
+      345.86,
+      -955.68
+     ],
+     [
+      347.77,
+      -1096.68
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "west_lasalle",
+   "properties": {
+    "grade": "inferred",
+    "basis": "chicago_1871_plan_registered_at_dearborn",
+    "represents": "period roadway centreline",
+    "street": "LaSalle",
+    "describes": "1893-07-01"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      456.7,
+      7.18
+     ],
+     [
+      458.46,
+      -110.58
+     ],
+     [
+      458.46,
+      -251.08
+     ],
+     [
+      459.66,
+      -391.38
+     ],
+     [
+      462.56,
+      -529.98
+     ],
+     [
+      464.16,
+      -672.48
+     ],
+     [
+      466.16,
+      -814.28
+     ],
+     [
+      468.16,
+      -954.98
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "west_clark",
+   "properties": {
+    "grade": "inferred",
+    "basis": "chicago_1871_plan_registered_at_dearborn",
+    "represents": "period roadway centreline",
+    "street": "Clark",
+    "describes": "1893-07-01"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      579.43,
+      14.94
+     ],
+     [
+      580.56,
+      -111.08
+     ],
+     [
+      582.86,
+      -251.48
+     ],
+     [
+      584.16,
+      -392.08
+     ],
+     [
+      585.16,
+      -529.08
+     ],
+     [
+      586.66,
+      -671.28
+     ],
+     [
+      588.36,
+      -813.68
+     ],
+     [
+      590.16,
+      -954.28
+     ],
+     [
+      592.06,
+      -1094.58
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "west_south_water",
+   "properties": {
+    "grade": "inferred",
+    "basis": "chicago_1871_plan_registered_at_dearborn",
+    "represents": "period roadway centreline, from Dearborn west to Franklin",
+    "street": "South Water",
+    "describes": "1893-07-01"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      705.56,
+      22.7
+     ],
+     [
+      579.43,
+      14.94
+     ],
+     [
+      456.7,
+      7.18
+     ],
+     [
+      333.76,
+      -1.08
+     ],
+     [
+      211.86,
+      -1.08
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "west_lake",
+   "properties": {
+    "grade": "inferred",
+    "basis": "chicago_1871_plan_registered_at_dearborn",
+    "represents": "period roadway centreline, from Dearborn west to Franklin",
+    "street": "Lake",
+    "describes": "1893-07-01"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      701.81,
+      -117.0
+     ],
+     [
+      580.56,
+      -111.08
+     ],
+     [
+      458.46,
+      -110.58
+     ],
+     [
+      335.45,
+      -110.68
+     ],
+     [
+      212.66,
+      -109.08
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "west_randolph",
+   "properties": {
+    "grade": "inferred",
+    "basis": "chicago_1871_plan_registered_at_dearborn",
+    "represents": "period roadway centreline, from Dearborn west to Franklin",
+    "street": "Randolph",
+    "describes": "1893-07-01"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      704.95,
+      -256.86
+     ],
+     [
+      582.86,
+      -251.48
+     ],
+     [
+      458.46,
+      -251.08
+     ],
+     [
+      337.37,
+      -250.48
+     ],
+     [
+      214.16,
+      -250.08
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "west_washington",
+   "properties": {
+    "grade": "inferred",
+    "basis": "chicago_1871_plan_registered_at_dearborn",
+    "represents": "period roadway centreline, from Dearborn west to Franklin",
+    "street": "Washington",
+    "describes": "1893-07-01"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      705.31,
+      -388.26
+     ],
+     [
+      584.16,
+      -392.08
+     ],
+     [
+      459.66,
+      -391.38
+     ],
+     [
+      339.16,
+      -390.38
+     ],
+     [
+      216.16,
+      -389.98
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "west_madison",
+   "properties": {
+    "grade": "inferred",
+    "basis": "chicago_1871_plan_registered_at_dearborn",
+    "represents": "period roadway centreline, from Dearborn west to Franklin",
+    "street": "Madison",
+    "describes": "1893-07-01"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      709.81,
+      -522.56
+     ],
+     [
+      585.16,
+      -529.08
+     ],
+     [
+      462.56,
+      -529.98
+     ],
+     [
+      341.16,
+      -530.78
+     ],
+     [
+      217.66,
+      -531.18
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "west_monroe",
+   "properties": {
+    "grade": "inferred",
+    "basis": "chicago_1871_plan_registered_at_dearborn",
+    "represents": "period roadway centreline, from Dearborn west to Franklin",
+    "street": "Monroe",
+    "describes": "1893-07-01"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      710.23,
+      -674.93
+     ],
+     [
+      586.66,
+      -671.28
+     ],
+     [
+      464.16,
+      -672.48
+     ],
+     [
+      342.26,
+      -673.48
+     ],
+     [
+      219.16,
+      -674.78
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "west_adams",
+   "properties": {
+    "grade": "inferred",
+    "basis": "chicago_1871_plan_registered_at_dearborn",
+    "represents": "period roadway centreline, from Dearborn west to Franklin",
+    "street": "Adams",
+    "describes": "1893-07-01"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      710.61,
+      -811.93
+     ],
+     [
+      588.36,
+      -813.68
+     ],
+     [
+      466.16,
+      -814.28
+     ],
+     [
+      344.86,
+      -814.98
+     ],
+     [
+      221.86,
+      -816.08
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "west_jackson",
+   "properties": {
+    "grade": "inferred",
+    "basis": "chicago_1871_plan_registered_at_dearborn",
+    "represents": "period roadway centreline, from Dearborn west to Franklin",
+    "street": "Jackson",
+    "describes": "1893-07-01"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      713.74,
+      -950.39
+     ],
+     [
+      590.16,
+      -954.28
+     ],
+     [
+      468.16,
+      -954.98
+     ],
+     [
+      345.86,
+      -955.68
+     ],
+     [
+      223.46,
+      -956.48
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "west_van_buren",
+   "properties": {
+    "grade": "inferred",
+    "basis": "chicago_1871_plan_registered_at_dearborn",
+    "represents": "period roadway centreline, from Dearborn west to Franklin",
+    "street": "Van Buren",
+    "describes": "1893-07-01"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      715.5,
+      -1090.22
+     ],
+     [
+      592.06,
+      -1094.58
+     ],
+     [
+      347.77,
+      -1096.68
+     ],
+     [
+      224.66,
+      -1098.38
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "west_quincy",
+   "properties": {
+    "grade": "inferred",
+    "basis": "chicago_1871_plan_registered_at_dearborn",
+    "represents": "period roadway centreline, Clark to Franklin",
+    "street": "Quincy",
+    "describes": "1893-07-01"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      589.25,
+      -883.48
+     ],
+     [
+      467.16,
+      -885.38
+     ],
+     [
+      344.56,
+      -888.18
+     ],
+     [
+      222.96,
+      -890.28
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "west_sherman",
+   "properties": {
+    "grade": "inferred",
+    "basis": "chicago_1871_plan_registered_at_dearborn",
+    "represents": "period roadway centreline, Jackson to Van Buren",
+    "street": "Sherman",
+    "describes": "1893-07-01"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      428.36,
+      -955.21
+     ],
+     [
+      430.76,
+      -1095.97
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "west_pacific",
+   "properties": {
+    "grade": "inferred",
+    "basis": "chicago_1871_plan_registered_at_dearborn",
+    "represents": "period roadway centreline, Jackson to Van Buren",
+    "street": "Pacific",
+    "describes": "1893-07-01"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      504.86,
+      -954.77
+     ],
+     [
+      507.26,
+      -1095.31
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "west_custom_house",
+   "properties": {
+    "grade": "inferred",
+    "basis": "chicago_1871_plan_registered_at_dearborn",
+    "represents": "period roadway centreline, Jackson to Van Buren",
+    "street": "Custom House",
+    "describes": "1893-07-01"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      673.96,
+      -951.64
+     ],
+     [
+      673.67,
+      -1091.7
+     ]
+    ]
+   }
+  }
+ ]
+}

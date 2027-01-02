@@ -1,0 +1,76 @@
+{
+  "structure_id": "rookery_1893",
+  "view": "sw_1912",
+  "model": "renderers/web/js/city-1893/rookery.js",
+  "model_sha256": "05bd30197f546945591c1b3bde97d44112847be5b544d0ba511596bc558292d7",
+  "camera_sha256": "d21278cbc9cca59165aeb8ef03502f2397765dab99394bfae53fc8469e7839f9",
+  "photo_sha256": "259a2fb4ecd9c1bdbc6ed982f1c792f8a85f2a7080f8203402833abbbbeb34d7",
+  "side_by_side": "docs/RESEARCH/photo-match/rookery_1893/sw_1912-side-by-side.jpg",
+  "verdict": "unreviewed",
+  "differences": [
+    {
+      "what": "The doors stood flat and deep in the arch; now an oak porch comes forward to the line of the plinth, with slanting carved sides and a flat top",
+      "status": "fixed"
+    },
+    {
+      "what": "A dressed band ran over the columns; now one rough course of full-width stones goes down to the capitals and on round the corner piers",
+      "status": "fixed"
+    },
+    {
+      "what": "The bays had no heads; now a pale pierced ledge runs over each, with the column capitals between",
+      "status": "fixed"
+    },
+    {
+      "what": "The heights of the iron bays on the street were too low; they are measured again on this view",
+      "status": "fixed"
+    },
+    {
+      "what": "Shafts at the corners of the LaSalle entrance block and beside the corner piers, which no picture shows, are gone; one slim jointed shaft stands beside the block",
+      "status": "fixed"
+    },
+    {
+      "what": "The bosses at the ends of the tie rods beside the bowed bay were too small; now about 0.55 m across on a thicker rod",
+      "status": "fixed"
+    },
+    {
+      "what": "The crest of the parapet was a row of separate dark prongs; now a solid band in shallow relief, with a square merlon between each leaf and the next",
+      "status": "fixed"
+    },
+    {
+      "what": "The lower band under the top windows on Quincy Street was blank; both bands are carved",
+      "status": "fixed"
+    },
+    {
+      "what": "Arched heads were bare glass; now a heavy rail over the springing and a thin bar in the light above",
+      "status": "fixed"
+    },
+    {
+      "what": "The bowed bay on LaSalle Street had no shafts; now a ringed shaft runs up each edge, with the tie-rod bosses outside it",
+      "status": "fixed"
+    },
+    {
+      "what": "The four arches of the bay at the fourth storey now stand under a raised hood, with a dark space over it",
+      "status": "fixed"
+    },
+    {
+      "what": "The cornice and crest now run into the corner turrets, with no sky between",
+      "status": "fixed"
+    },
+    {
+      "what": "Blinds, open sashes and what stands behind the glass differ from window to window",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The brick reads paler in the print, through haze; the brown follows the Tribune of 1888",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Quincy Street falls about 0.5 m toward the east in the picture; the scene keeps it level",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Awnings, motor cars, the bank across Quincy Street and other neighbours, all later or outside the building",
+      "status": "not shown"
+    }
+  ]
+}

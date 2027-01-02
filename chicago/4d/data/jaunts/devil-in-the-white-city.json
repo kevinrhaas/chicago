@@ -1,0 +1,424 @@
+{
+  "schema_version": 1,
+  "content_version": 1,
+  "id": "devil-in-the-white-city",
+  "title": "The Devil in the White City",
+  "premise": "Englewood, 1893. H. H. Holmes's block of shops and flats stands at 63rd and Wallace. Follow the swindler, the women who vanished and the hunt that caught him, and find out where the Murder Castle of the newspapers came from.",
+  "category": "World’s Fair 1893",
+  "menu_group": "Stories",
+  "grade_band": "6-8",
+  "audience": "adults",
+  "content_warning": "The murders of H. H. Holmes, told plainly.",
+  "scene": "1893_englewood",
+  "opening": {
+    "text": "JAUNT: THE DEVIL IN THE WHITE CITY. Englewood, the summer of 1893. Three miles east, the white palaces of the World's Fair shine beside the lake. Here at Sixty-third and Wallace there is a railroad station, a cable car, and a plain block of shops with flats upstairs. Its owner is well dressed, good-looking and never pays his bills. He calls himself Dr. H. H. Holmes.\n\nIn three years he will hang for murder. By then the newspapers will have turned this corner into a Murder Castle with trap doors, gas chambers and a cellar full of bones. Real people did vanish here. Much of the castle never existed. Eight stops, from the drugstore where he found work to the night the building burned.",
+    "read_s": 35
+  },
+  "default_mode": "fly",
+  "allowed_modes": [
+    "walk",
+    "fly",
+    "instantly"
+  ],
+  "long_form": true,
+  "ambience": {
+    "hour": "afternoon",
+    "season": "summer"
+  },
+  "stops": [
+    {
+      "id": "the-drugstore",
+      "destination": {
+        "kind": "anchor",
+        "id": "holton_drugstore"
+      },
+      "text": "It starts at a drugstore. In the summer of 1886 a young man from New Hampshire, trained as a doctor, comes to this crossing looking for work. His real name is Herman Mudgett. The sign says E. S. Holton. People who tell the story later will say Holton was a sick old man, that Holmes poisoned him, and that his widow disappeared. None of it happened. Dr. Holton was Elizabeth Holton, twenty-seven years old, a graduate of the Woman's Medical College. She gave Holmes work, sold him the store, and outlived him by many years. So before we have met a single victim, we have crossed one off. Keep count. It matters which of these deaths are real.",
+      "evidence": [
+        "arrival",
+        "holton",
+        "stands"
+      ],
+      "read_s": 34,
+      "next": "the-building"
+    },
+    {
+      "id": "the-building",
+      "destination": {
+        "kind": "anchor",
+        "id": "holmes_63rd_wallace"
+      },
+      "text": "Holmes bought the empty lot across the street, and in 1887 this building began to rise: two storeys, shops below, flats above. He did not pay his architects. He did not pay the company that sold him the iron. They took him to court, and he carried on. In 1892 he added the third floor and told his lenders it would be a hotel for the World's Fair. The hotel was never finished. What he was really building was credit. Suppliers looked at a big corner block, trusted the man who owned it, and sent the goods. Nothing about the place looked sinister. It looked like a good customer.",
+      "evidence": [
+        "building",
+        "stands"
+      ],
+      "read_s": 31,
+      "next": "the-hidden-room"
+    },
+    {
+      "id": "the-hidden-room",
+      "destination": {
+        "kind": "anchor",
+        "id": "holmes_63rd_street_front"
+      },
+      "text": "March 1893, with the fair about to open. The Tobey Furniture Company has sent Holmes a load of furniture and wants its money. The sheriff comes with a writ and finds empty rooms. Then a porter gets a tip. He goes through the restaurant on the ground floor, climbs into the lift that carries dishes, and rides up with the next load. Ten feet above the floor he steps off on a narrow ledge, lights his lantern, and pulls aside an old door. There, in a room walled up between two floors, is the furniture, with a dozen mattresses from another unpaid firm. The Tribune printed the whole story. So Holmes's secret room was real, and the whole city could read about it. It was for hiding beds.",
+      "evidence": [
+        "hidden-room",
+        "stands"
+      ],
+      "read_s": 37,
+      "next": "the-women-upstairs"
+    },
+    {
+      "id": "the-women-upstairs",
+      "destination": {
+        "kind": "anchor",
+        "id": "holmes_wallace_side"
+      },
+      "text": "One door on the street led upstairs. A detective who climbed in two years later remembered 'a dark winding stairway'. Julia Conner came here to keep the books. Her husband ran the jewelry counter until he learned that Holmes was sleeping with his wife, and left. Around Christmas of 1891, Julia and her little girl, Pearl, were gone. Holmes said they had travelled to see family. Emeline Cigrand, twenty-three, came in May 1892 as his secretary. By the end of that year she was gone too, off to be married, her parents were told, to a Mr. Phelps. Holmes had an answer for everyone who asked. They were women working far from home, in a city full of strangers, and a good answer was usually enough.",
+      "evidence": [
+        "stairway",
+        "julia",
+        "emeline",
+        "stands"
+      ],
+      "read_s": 36,
+      "next": "the-sisters"
+    },
+    {
+      "id": "the-sisters",
+      "destination": {
+        "kind": "anchor",
+        "id": "englewood_station"
+      },
+      "text": "Across from the building is Englewood Station. In the summer of 1893 every train brings people for the fair, and one of the visitors is Anna Williams from Texas. Her older sister Minnie works for Holmes and has signed over her land in Fort Worth to a man who does not exist. Anna calls him Brother Harry. In the first days of July she writes to her aunt with wonderful news. He is taking them to Europe. 'Brother Harry says you need never trouble any more about me, financially or otherwise. He and sister will see to me. I hope our hard days are over.' Nobody who loved Anna or Minnie Williams ever heard from them again. Holmes kept the land.",
+      "evidence": [
+        "sisters",
+        "station",
+        "stands"
+      ],
+      "read_s": 35,
+      "next": "the-detective"
+    },
+    {
+      "id": "the-detective",
+      "destination": {
+        "kind": "anchor",
+        "id": "holmes_drugstore_door"
+      },
+      "text": "Angry creditors and an insurance company drove Holmes out of Chicago, not the police. What caught him was an insurance fraud. His partner, Benjamin Pitezel, was supposed to fake his own death in Philadelphia for ten thousand dollars. Holmes killed him and collected. Then he travelled from city to city with three of Pitezel's children, Alice, Nellie and Howard, writing cheerful lies to their mother. In the summer of 1895 a Philadelphia detective named Frank Geyer followed the trail from hotel to hotel. He found the girls buried in a cellar in Toronto, and what was left of Howard in a house near Indianapolis. Then Geyer came to this corner to question the janitor, Pat Quinlan, who called Holmes 'a dirty, lying scoundrel'.",
+      "evidence": [
+        "pitezel",
+        "children",
+        "quinlan",
+        "stands"
+      ],
+      "read_s": 35,
+      "next": "the-castle"
+    },
+    {
+      "id": "the-castle",
+      "destination": {
+        "kind": "anchor",
+        "id": "holmes_63rd_wallace"
+      },
+      "text": "Now the police open the building, and the reporters come in behind them. In the cellar they find a piece of bone, a child's remains, a burned watch chain that may have been Minnie's. That is terrible enough. It does not fill a newspaper every day. So the rooms multiply on the page: gas chambers, a stretching rack, a maze of a hundred doors, a chute to the cellar. The closet for stolen furniture becomes a death trap. Some say he killed more than a hundred people who came for the fair. Then, one night in August 1895, two men are seen going in at the back. Half an hour later they come out running. There are explosions, and the building burns. No one ever learned who they were.",
+      "evidence": [
+        "cellar",
+        "press",
+        "fire",
+        "stands"
+      ],
+      "read_s": 37,
+      "next": "what-is-left"
+    },
+    {
+      "id": "what-is-left",
+      "destination": {
+        "kind": "anchor",
+        "id": "holmes_across_wallace"
+      },
+      "text": "Holmes sold his confession to a newspaper: twenty-seven murders. Several of the dead turned out to be alive. On 7 May 1896, on the scaffold in Philadelphia, he took most of it back. He was convicted of one murder, Benjamin Pitezel's. Most writers now believe there were about nine: Pitezel and his three children, Julia and Pearl Conner, Emeline Cigrand, and Minnie and Anna Williams. Nobody has shown that he ever killed a stranger who came to see the fair. The castle itself was repaired after the fire. For years people bought stamps in it. It came down in 1938, and the neighborhood's post office stands there today.",
+      "evidence": [
+        "confession",
+        "hanging",
+        "count",
+        "after",
+        "stands"
+      ],
+      "read_s": 31,
+      "next": "finish"
+    }
+  ],
+  "legs": [
+    {
+      "story": "Across Wallace Street to the corner he built on.",
+      "evidence": [
+        "building"
+      ],
+      "story_evidence": [
+        "building"
+      ]
+    },
+    {
+      "story": "A few steps west along Sixty-third, past the shop windows.",
+      "evidence": [
+        "hidden-room"
+      ],
+      "story_evidence": [
+        "hidden-room"
+      ]
+    },
+    {
+      "story": "Back round the corner, along the Wallace Street side.",
+      "evidence": [
+        "stairway"
+      ],
+      "story_evidence": [
+        "stairway"
+      ]
+    },
+    {
+      "story": "Across to the railroad, where the trains for the fair stop.",
+      "evidence": [
+        "station"
+      ],
+      "story_evidence": [
+        "station"
+      ]
+    },
+    {
+      "story": "Back to the drugstore on the corner, two years later.",
+      "evidence": [
+        "quinlan"
+      ],
+      "story_evidence": [
+        "quinlan"
+      ]
+    },
+    {
+      "story": "Out into the crossing to see the whole front.",
+      "evidence": [
+        "press"
+      ],
+      "story_evidence": [
+        "press"
+      ]
+    },
+    {
+      "story": "Over Wallace Street for a last look back.",
+      "evidence": [
+        "after"
+      ],
+      "story_evidence": [
+        "after"
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "finish",
+      "text": "So who was the devil in the White City? The newspapers drew a monster in a maze, with trap doors and levers, because a monster is easy to spot. The man was harder to see. He had good manners and a good address. He borrowed from everyone, and when women trusted him he used them, and when they were in the way he killed them. Shopkeepers knew what he was. The story of the hidden room had been in the Tribune for anyone to read.\n\nRemember them by name: Julia and Pearl Conner. Emeline Cigrand. Minnie and Anna Williams. Benjamin Pitezel, and Alice, Nellie and Howard.",
+      "read_s": 30,
+      "completion_eligible": true,
+      "default": true
+    }
+  ],
+  "keepsake": {
+    "family": "News & Knowledge",
+    "id": "devil-white-city-clipping",
+    "title": "The hidden room, March 1893",
+    "text": "From the Tribune, 31 March 1893: 'No doors led to it, and the space could not be located in the buildings.'"
+  },
+  "evidence": [
+    {
+      "id": "arrival",
+      "text": "Holmes, born Herman Webster Mudgett in Gilmanton, New Hampshire, came to Chicago in the summer of 1886 and worked in a drugstore at 63rd and Wallace. His own book gives July 1886.",
+      "confidence": "attested",
+      "sources": [
+        "wikipedia_h_h_holmes",
+        "holmes_own_story_1895"
+      ],
+      "locator": "Wikipedia, 'H. H. Holmes', early life and arrival in Chicago; Holmes' Own Story, the passage on reaching Englewood."
+    },
+    {
+      "id": "holton",
+      "text": "Dr. Elizabeth Sarah Holton, born 1859, graduated from the Woman's Medical College of Chicago in 1883, kept the pharmacy at 63rd and Wallace, and long outlived Holmes, as did her husband.",
+      "confidence": "attested",
+      "sources": [
+        "selzer_truth_about_dr_holton",
+        "wikipedia_h_h_holmes"
+      ],
+      "locator": "Selzer, the whole article; Wikipedia, the paragraph on the drugstore."
+    },
+    {
+      "id": "building",
+      "text": "Construction began in 1887 on a two-storey building of shops and flats. Holmes did not pay the architects or the Aetna Iron and Steel company and was taken to court in 1888. He added a third floor in 1892, telling investors and suppliers it would be a hotel for the fair; it was not completed.",
+      "confidence": "attested",
+      "sources": [
+        "wikipedia_h_h_holmes"
+      ],
+      "locator": "The paragraphs on the building."
+    },
+    {
+      "id": "hidden-room",
+      "text": "The Tribune, 31 March 1893: writs and search warrants failed; a room was 'walled in half way between the first and second floors. No doors led to it, and the space could not be located in the buildings.' a porter of the Tobey company went through the restaurant to the dining-room elevator, rode up with the dishes, stepped off ten feet up onto a narrow platform, lit his lantern, pulled aside an old door and found the furniture, with twelve mattresses and six springs belonging to Schultz & Hirsch.",
+      "confidence": "attested",
+      "sources": [
+        "chicago_tribune_1893_03_31_holmes_hotel"
+      ],
+      "locator": "The sections from the head of the report to 'Hidden in Secret Rooms'."
+    },
+    {
+      "id": "stairway",
+      "text": "Geyer found 'only one entrance to the upstairs of the big building' and went up 'a dark winding stairway' to the second storey.",
+      "confidence": "attested",
+      "sources": [
+        "geyer_holmes_pitezel_case_1896"
+      ],
+      "locator": "Printed p. 195."
+    },
+    {
+      "id": "julia",
+      "text": "Julia Conner's husband worked at the jewelry counter and left when he learned of her affair with Holmes. She kept Pearl and stayed. Both disappeared at Christmas 1891; Holmes gave shifting accounts, at first a visit to a dying sister. The Tribune of 1896 calls her his bookkeeper.",
+      "confidence": "attested",
+      "sources": [
+        "wikipedia_h_h_holmes",
+        "new_york_times_1896_05_08_holmes"
+      ],
+      "locator": "Wikipedia, the section on Julia Smythe; the Chicagology page that carries the Times report also carries the Tribune's list of 8 May 1896."
+    },
+    {
+      "id": "emeline",
+      "text": "Emeline Cigrand, 23, began work in May 1892 and was last seen in December 1892. Her parents were told she had left to marry a Robert Phelps.",
+      "confidence": "attested",
+      "sources": [
+        "wikipedia_h_h_holmes"
+      ],
+      "locator": "The section on Emeline Cigrand."
+    },
+    {
+      "id": "sisters",
+      "text": "Minnie Williams was Holmes's stenographer and transferred the deed to her Fort Worth property to 'Alexander Bond', an alias of his. Her sister Anna wrote to their aunt in the first days of July 1893 that she was to go with them to Europe: 'Brother Harry says you need never trouble any more about me, financially or otherwise. He and sister will see to me. I hope our hard days are over.' Neither was seen again.",
+      "confidence": "attested",
+      "sources": [
+        "wikipedia_h_h_holmes"
+      ],
+      "locator": "The section on Minnie Williams, with the letter."
+    },
+    {
+      "id": "station",
+      "text": "Geyer places the block at Sixty-third and Wallace Streets 'opposite Englewood Station'.",
+      "confidence": "attested",
+      "sources": [
+        "geyer_holmes_pitezel_case_1896"
+      ],
+      "locator": "Printed p. 195."
+    },
+    {
+      "id": "pitezel",
+      "text": "Pitezel agreed to fake his death so that his wife could collect $10,000, to be shared. Holmes killed him in Philadelphia in September 1894 and collected on the policy.",
+      "confidence": "attested",
+      "sources": [
+        "wikipedia_h_h_holmes",
+        "geyer_holmes_pitezel_case_1896"
+      ],
+      "locator": "Wikipedia, the section on Pitezel; Geyer, the opening chapters."
+    },
+    {
+      "id": "children",
+      "text": "Geyer traced Holmes and the children through several cities in the summer of 1895 and found Alice and Nellie in a cellar in Toronto and Howard's remains at Irvington, near Indianapolis.",
+      "confidence": "attested",
+      "sources": [
+        "geyer_holmes_pitezel_case_1896"
+      ],
+      "locator": "The chapters on Toronto and Irvington."
+    },
+    {
+      "id": "quinlan",
+      "text": "Geyer called on Pat Quinlan, the janitor, who 'denounced Holmes as a dirty, lying scoundrel'.",
+      "confidence": "attested",
+      "sources": [
+        "geyer_holmes_pitezel_case_1896"
+      ],
+      "locator": "Printed pp. 195-197."
+    },
+    {
+      "id": "cellar",
+      "text": "The search of 1895 turned up a piece of human bone, possibly Julia Conner's, remains of a child, possibly Pearl, a burned gold watch chain and dress buttons thought to be Minnie's, and hair in a flue. None of it could have convicted him in Chicago.",
+      "confidence": "attested",
+      "sources": [
+        "wikipedia_h_h_holmes"
+      ],
+      "locator": "The section on the investigation."
+    },
+    {
+      "id": "press",
+      "text": "The claims of torture chambers, trap doors, gas chambers and a maze of over a hundred rooms are called untrue; the third floor was moderately sized, largely unremarkable and unfinished, and its hidden rooms hid furniture bought on credit. Some accounts put the dead as high as 133 or more.",
+      "confidence": "attested",
+      "sources": [
+        "wikipedia_h_h_holmes"
+      ],
+      "locator": "The introduction and the section on the building."
+    },
+    {
+      "id": "fire",
+      "text": "In August 1895 two men were seen entering the back of the building at 9 p.m. and about half an hour later running away; explosions followed and the building burned. A half-empty gas can was found under the back steps.",
+      "confidence": "attested",
+      "sources": [
+        "wikipedia_h_h_holmes"
+      ],
+      "locator": "The section on the building's fate."
+    },
+    {
+      "id": "confession",
+      "text": "Holmes was paid by the Hearst papers for a confession to twenty-seven murders, including people who were verifiably still alive.",
+      "confidence": "attested",
+      "sources": [
+        "wikipedia_h_h_holmes"
+      ],
+      "locator": "The introduction and the section on his confession."
+    },
+    {
+      "id": "hanging",
+      "text": "He was hanged in Philadelphia on 7 May 1896 for the murder of Pitezel, and on the scaffold denied every crime but the deaths of two women by malpractice.",
+      "confidence": "attested",
+      "sources": [
+        "new_york_times_1896_05_08_holmes"
+      ],
+      "locator": "The opening paragraphs."
+    },
+    {
+      "id": "count",
+      "text": "He is believed to have killed Pitezel, three of the Pitezel children, three mistresses, the child of one and the sister of another. There is no evidence that he killed fairgoers on the premises.",
+      "confidence": "attested",
+      "sources": [
+        "wikipedia_h_h_holmes"
+      ],
+      "locator": "The introduction and the section on the building."
+    },
+    {
+      "id": "after",
+      "text": "The building survived the fire, was repaired and remained in use, with a post office, until it was torn down in 1938. The Englewood post office occupies the site.",
+      "confidence": "attested",
+      "sources": [
+        "wikipedia_h_h_holmes"
+      ],
+      "locator": "The section on the building's fate."
+    },
+    {
+      "id": "stands",
+      "text": "The places the visitor stands round the corner of 63rd and Wallace.",
+      "confidence": "reconstructed",
+      "sources": [
+        "sanborn_1895_englewood_volume15"
+      ],
+      "liberty": "L-1893-jaunt-devil-white-city",
+      "reasoning": "A standing place chosen for the story."
+    }
+  ],
+  "review_required": false,
+  "liberties": [
+    "L-1893-jaunt-devil-white-city"
+  ]
+}

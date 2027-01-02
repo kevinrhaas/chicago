@@ -1,0 +1,44 @@
+{
+  "structure_id": "rookery_1893",
+  "view": "court_east_1888",
+  "model": "renderers/web/js/city-1893/rookery.js",
+  "model_sha256": "05bd30197f546945591c1b3bde97d44112847be5b544d0ba511596bc558292d7",
+  "camera_sha256": "39c2ccebf42e57fd26912f099137ca1e2c4967b0021a5490902cdadfa0534910",
+  "photo_sha256": "8e3023b6a5ddee689562353b550c6da5ca0092c307a2c1542ccc3b90a166ae5f",
+  "side_by_side": "docs/RESEARCH/photo-match/rookery_1893/court_east_1888-side-by-side.jpg",
+  "verdict": "unreviewed",
+  "differences": [
+    {
+      "what": "The dim ceiling of the passage at the right jutted past the edge of the gallery as a dark sheet; it now follows the curve of the gallery",
+      "status": "fixed"
+    },
+    {
+      "what": "The shop fronts along the south side were missing; they are back",
+      "status": "fixed"
+    },
+    {
+      "what": "The marble piers poked through the edge of the gallery; now they stand under it",
+      "status": "fixed"
+    },
+    {
+      "what": "Lamps, leading and ribs as in the view west",
+      "status": "fixed"
+    },
+    {
+      "what": "The opening at the right was an empty black box; now a dim passage with a ceiling, a marble pier seen past a low marble block, and a second pier with a wider base",
+      "status": "fixed"
+    },
+    {
+      "what": "Two surfaces no longer share a plane beside the passage to Adams Street",
+      "status": "fixed"
+    },
+    {
+      "what": "The print shows gloss on the floor and is darker under the gallery",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Furniture and signs behind the shop glass",
+      "status": "not shown"
+    }
+  ]
+}

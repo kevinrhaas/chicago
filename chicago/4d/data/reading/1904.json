@@ -1254,24 +1254,6 @@
    }
   },
   {
-   "card": "leads:Built other work (2026-11-12): the monument stands in the 19…",
-   "text": "Built other work (2026-11-12): the monument stands in the 1904 scene, on the new pure-Python monument archetype. Refined other work (2026-11-13): the pedestal's depths read through a camera on Taylor's 1893 view (base 2.85 m, plinth 1.8, die 1.6, were 3.3, 2.3 and 1.9 reconstructed); cameras on ICHi-19208, Taylor 1893 and Detroit LC-D4-12552.",
-   "own": "16-17",
-   "levels": {
-    "8-10": "This is the statue that stood here in 1904. Its stone base was checked against old photos from 1893 and other years. Now the base is 2.85 meters deep. The next stone up is 1.8 meters, and the one above that is 1.6. Before, they were 3.3, 2.3 and 1.9. Those were guesses.",
-    "11-13": "The monument as it stands in 1904. The depths of its stone base were measured from old photos, such as Taylor's view of 1893. Now the base is 2.85 meters deep, the next stone 1.8 and the one above it 1.6. Before, they were 3.3, 2.3 and 1.9, which were best guesses.",
-    "14-15": "The monument as it stands in the 1904 scene. The depths of its pedestal were measured from old photographs, including Taylor's view of 1893 and two others. The base is now 2.85 meters deep, the plinth 1.8 and the die 1.6. Before, they were 3.3, 2.3 and 1.9, which were reconstructed."
-   }
-  },
-  {
-   "card": "leads:It was a four-storey stone-fronted brick residence.",
-   "text": "It was a four-storey stone-fronted brick residence.",
-   "own": "11-13",
-   "levels": {
-    "8-10": "It was a brick house four floors high, with a stone front."
-   }
-  },
-  {
    "card": "leads:It was a one-storey brick outbuilding.",
    "text": "It was a one-storey brick outbuilding.",
    "own": "11-13",
@@ -5121,14 +5103,6 @@
   },
   {
    "card": "notes:Rectangles fitted inside the traced parts by the rules' fit…",
-   "text": "Rectangles fitted inside the traced parts by the rules' fit (cell 0.25 m, at most 3 a part, to 90% cover): s35fp-2013-b2 outline (main, brick), rectangle 1 of that part; the part's rectangles cover 65% of its fill. Roles: the main part's largest rectangle is the main body; a shallow rectangle at the front is a bay; the sheet's ranges, porches and stone fronts keep their roles. Storeys per piece and roof per piece are the draft rules' (reconstructed).",
-   "own": "16-17",
-   "levels": {
-    "8-10": "The shape is a box fitted inside the outline drawn from the 1911 map. The box covers most of it. How many floors it has, and its roof, are our guesses."
-   }
-  },
-  {
-   "card": "notes:Rectangles fitted inside the traced parts by the rules' fit…",
    "text": "Rectangles fitted inside the traced parts by the rules' fit (cell 0.25 m, at most 3 a part, to 90% cover): s35fp-2026-b2 outline (main, brick), rectangle 1 of that part; the part's rectangles cover 90% of its fill. Roles: the main part's largest rectangle is the main body; a shallow rectangle at the front is a bay; the sheet's ranges, porches and stone fronts keep their roles. Storeys per piece and roof per piece are the draft rules' (reconstructed).",
    "own": "16-17",
    "levels": {
@@ -5137,47 +5111,7 @@
   },
   {
    "card": "notes:Rectangles fitted inside the traced parts by the rules' fit…",
-   "text": "Rectangles fitted inside the traced parts by the rules' fit (cell 0.25 m, at most 3 a part, to 90% cover): s35fp-2035-b2 outline (main, brick), rectangle 1 of that part; the part's rectangles cover 81% of its fill. Roles: the main part's largest rectangle is the main body; a shallow rectangle at the front is a bay; the sheet's ranges, porches and stone fronts keep their roles. Storeys per piece and roof per piece are the draft rules' (reconstructed).",
-   "own": "16-17",
-   "levels": {
-    "8-10": "The shape is a box fitted inside the outline drawn from the 1911 map. The box covers most of it. How many floors it has, and its roof, are our guesses."
-   }
-  },
-  {
-   "card": "notes:Rectangles fitted inside the traced parts by the rules' fit…",
-   "text": "Rectangles fitted inside the traced parts by the rules' fit (cell 0.25 m, at most 3 a part, to 90% cover): s35fp-2036-b2 outline (main, brick), rectangle 1 of that part; the part's rectangles cover 71% of its fill; s35fp-2036-b2 outline (main, brick), rectangle 2 of that part; the part's rectangles cover 71% of its fill. Roles: the main part's largest rectangle is the main body; a shallow rectangle at the front is a bay; the sheet's ranges, porches and stone fronts keep their roles. Storeys per piece and roof per piece are the draft rules' (reconstructed).",
-   "own": "16-17",
-   "levels": {
-    "8-10": "The shape is made of two boxes fitted inside the outline drawn from the 1911 map. They cover most of it. How many floors each box has, and its roof, are our guesses."
-   }
-  },
-  {
-   "card": "notes:Rectangles fitted inside the traced parts by the rules' fit…",
    "text": "Rectangles fitted inside the traced parts by the rules' fit (cell 0.25 m, at most 3 a part, to 90% cover): s35fp-2126-b1 p1 (main, brick), rectangle 1 of that part; the part's rectangles cover 84% of its fill; s35fp-2126-b1 p1 (main, brick), rectangle 2 of that part; the part's rectangles cover 84% of its fill. Roles: the main part's largest rectangle is the main body; a shallow rectangle at the front is a bay; the sheet's ranges, porches and stone fronts keep their roles. Storeys per piece and roof per piece are the draft rules' (reconstructed).",
-   "own": "16-17",
-   "levels": {
-    "8-10": "The shape is made of boxes fitted inside the outlines drawn from the 1911 map. The boxes cover most of each part. The biggest box is the main house. How many floors each box has, and its roof, are our guesses."
-   }
-  },
-  {
-   "card": "notes:Rectangles fitted inside the traced parts by the rules' fit…",
-   "text": "Rectangles fitted inside the traced parts by the rules' fit (cell 0.25 m, at most 3 a part, to 90% cover): s35fp-2126-b2 outline (main, brick), rectangle 1 of that part; the part's rectangles cover 77% of its fill. Roles: the main part's largest rectangle is the main body; a shallow rectangle at the front is a bay; the sheet's ranges, porches and stone fronts keep their roles. Storeys per piece and roof per piece are the draft rules' (reconstructed).",
-   "own": "16-17",
-   "levels": {
-    "8-10": "The shape is a box fitted inside the outline drawn from the 1911 map. The box covers most of it. How many floors it has, and its roof, are our guesses."
-   }
-  },
-  {
-   "card": "notes:Rectangles fitted inside the traced parts by the rules' fit…",
-   "text": "Rectangles fitted inside the traced parts by the rules' fit (cell 0.25 m, at most 3 a part, to 90% cover): s35fp-2140-b2 outline (main, brick), rectangle 1 of that part; the part's rectangles cover 76% of its fill. Roles: the main part's largest rectangle is the main body; a shallow rectangle at the front is a bay; the sheet's ranges, porches and stone fronts keep their roles. Storeys per piece and roof per piece are the draft rules' (reconstructed).",
-   "own": "16-17",
-   "levels": {
-    "8-10": "The shape is a box fitted inside the outline drawn from the 1911 map. The box covers most of it. How many floors it has, and its roof, are our guesses."
-   }
-  },
-  {
-   "card": "notes:Rectangles fitted inside the traced parts by the rules' fit…",
-   "text": "Rectangles fitted inside the traced parts by the rules' fit (cell 0.25 m, at most 3 a part, to 90% cover): s35fp-2140-b3 outline (main, brick), rectangle 1 of that part; the part's rectangles cover 70% of its fill; s35fp-2140-b3 outline (main, brick), rectangle 2 of that part; the part's rectangles cover 70% of its fill. Roles: the main part's largest rectangle is the main body; a shallow rectangle at the front is a bay; the sheet's ranges, porches and stone fronts keep their roles. Storeys per piece and roof per piece are the draft rules' (reconstructed).",
    "own": "16-17",
    "levels": {
     "8-10": "The shape is made of boxes fitted inside the outlines drawn from the 1911 map. The boxes cover most of each part. The biggest box is the main house. How many floors each box has, and its roof, are our guesses."
@@ -5633,14 +5567,6 @@
   },
   {
    "card": "notes:The 1911 sheet reads '2-storey brick building on the alley l…",
-   "text": "The 1911 sheet reads '2-storey brick building on the alley lettered GARAGE'. 1911 labels it a garage or barn; for 1904 the envelope is backcast and its use reconstructed as a stable/coach house.",
-   "own": "11-13",
-   "levels": {
-    "8-10": "The 1911 map shows a brick building two floors high on the alley, with the word GARAGE. In 1911 it was a garage or barn. For 1904, its size is worked back from that map. That it was a stable for horses and carriages is our guess."
-   }
-  },
-  {
-   "card": "notes:The 1911 sheet reads '2-storey brick building on the alley l…",
    "text": "The 1911 sheet reads '2-storey brick building on the alley lettered GARAGE, a small frame box drawn inside it'. A 1911 garage label is a 1911 use (study ruling 11): backcast as the lot's stable.",
    "own": "11-13",
    "levels": {
@@ -5717,14 +5643,6 @@
    "own": "11-13",
    "levels": {
     "8-10": "The 1911 map shows a brick stable two floors high, on the alley. For 1904 it is shown as a building in the back yard."
-   }
-  },
-  {
-   "card": "notes:The 1911 sheet reads '2-storey brick stable (crossed) on the…",
-   "text": "The 1911 sheet reads '2-storey brick stable (crossed) on the alley'. Drawn as a stable in 1911. Nothing says whether it is the Hamill stable kept through the rebuilding or new with the Robbins house; it stands in the working state.",
-   "own": "11-13",
-   "levels": {
-    "8-10": "The 1911 map shows a brick stable two floors high, on the alley. It was a stable in 1911. Nothing says if it was the old stable, kept when the house was rebuilt, or a new one. It is shown in use."
    }
   },
   {
@@ -6361,14 +6279,6 @@
   },
   {
    "card": "notes:The census reading '2-storey brick stable (crossed) on the a…",
-   "text": "The census reading '2-storey brick stable (crossed) on the alley at the 21st Street end': 2 storeys.",
-   "own": "11-13",
-   "levels": {
-    "8-10": "The 1911 map shows a brick stable two floors high, on the alley at the 21st Street end. So it has 2 floors."
-   }
-  },
-  {
-   "card": "notes:The census reading '2-storey brick stable (crossed) on the a…",
    "text": "The census reading '2-storey brick stable (crossed) on the alley lettered GARAGE': 2 storeys.",
    "own": "11-13",
    "levels": {
@@ -6416,27 +6326,11 @@
    }
   },
   {
-   "card": "notes:The census reading '2-storey brick stable (crossed) standing…",
-   "text": "The census reading '2-storey brick stable (crossed) standing free in the yard, north of the house': 2 storeys.",
-   "own": "11-13",
-   "levels": {
-    "8-10": "The 1911 map shows a brick stable two floors high, standing on its own in the yard north of the house. So it has 2 floors."
-   }
-  },
-  {
    "card": "notes:The census reading '2-storey frame (yellow) building lettere…",
    "text": "The census reading '2-storey frame (yellow) building lettered ILLINOIS CENTRAL R.R. 16TH ST. STATION': 2 storeys.",
    "own": "11-13",
    "levels": {
     "8-10": "The 1911 map shows a wood building two floors high. It is the train station at 16th Street, for the Illinois Central Railroad. So it has 2 floors."
-   }
-  },
-  {
-   "card": "notes:The census reading '3-storey brick building at the alley cor…",
-   "text": "The census reading '3-storey brick building at the alley corner, numbered 220 (old 76) East 22nd Street and lettered CATERER and PORTABLE STEEL OVENS 1ST, with an elevator': 3 storeys.",
-   "own": "16-17",
-   "levels": {
-    "8-10": "The 1911 map shows a brick building three floors high at the alley corner, on 22nd Street. Its words say a cook for parties used it, and that it sold steel ovens. It had a lift. So it has 3 floors."
    }
   },
   {
@@ -6565,14 +6459,6 @@
    "own": "11-13",
    "levels": {
     "8-10": "The 1911 map shows a small wood shed, one floor high, near the alley. So it has 1 floor."
-   }
-  },
-  {
-   "card": "notes:The census reading 'A rear building of brick first storey an…",
-   "text": "The census reading 'A rear building of brick first storey and frame above (lettered BRICK 1ST), two and three storeys, joined to a 2-storey brick building on the alley at the corner': 2 storeys.",
-   "own": "16-17",
-   "levels": {
-    "8-10": "The 1911 map shows a back building with a brick first floor and wood above. It has two and three floors. It is joined to a brick building two floors high on the alley, at the corner. So it has 2 floors."
    }
   },
   {
@@ -15090,14 +14976,6 @@
   },
   {
    "card": "why:RECONSTRUCTED by the draft rules, family row '(default)' ove…",
-   "text": "RECONSTRUCTED by the draft rules, family row '(default)' overlaid with the frontage row: A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. 3B on a cross plan, the plan Robinson 1886 draws on the same lot: the main body under the hip, the cross's arms as the fitted plan's wings; the sheet's dashed inner line is not read as a material, and the small frame porch is the refining piece of work's. Heights are the rules' starting values inside the project's notes on reconstruction rules's ranges; bays, entrance side, chimneys and dormers are counts the family rules choose, and the seed 1635014981 only tints the fabric inside +-6 %. Liberty “The background behind Prairie Avenue carried north: Indiana Avenue's east frontage, 16th to 18th Street, and the row at 209-217 East Sixteenth Street, stood up as drafts where the 1911 sheet and Robinson 1886 agree”.",
-   "own": "16-17",
-   "levels": {
-    "8-10": "Our rules for this part of town built it. No paper names this house, so we built it from the old fire map alone. It is brick, three floors high, shaped like a cross. An atlas of 1886 draws the same shape on this lot. The main part is under the sloped roof, and the arms of the cross are its wings. We will add the small wood porch later. Every height, roof, window and other part is our guess. We change its color a little so the houses do not all match."
-   }
-  },
-  {
-   "card": "why:RECONSTRUCTED by the draft rules, family row '(default)' ove…",
    "text": "RECONSTRUCTED by the draft rules, family row '(default)' overlaid with the frontage row: A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. 3B on the 20th Street corner: the canted bay on the Calumet front stands as the draft's projecting bay; the frame porch and the frame strip along the rear part are the refining piece of work's. Heights are the rules' starting values inside the project's notes on reconstruction rules's ranges; bays, entrance side, chimneys and dormers are counts the family rules choose, and the seed 857554193 only tints the fabric inside +-6 %. Liberty “The background behind Prairie Avenue carried south: Calumet Avenue's west frontage, 20th to 22nd Street, stood up as drafts beside the Hanford and Wheeler-Kohn houses”.",
    "own": "16-17",
    "levels": {
@@ -15494,14 +15372,6 @@
    "own": "16-17",
    "levels": {
     "8-10": "Our rules for this part of town built it. The wood house at 1727 to 1731, from 1886. A for-rent notice in 1883 says two floors over a basement under a steep-sided roof. So it has that roof over two floors. Every height, roof, window and other part is our guess. We change its color a little so the houses do not all match."
-   }
-  },
-  {
-   "card": "why:RECONSTRUCTED by the draft rules, family row 'service' overl…",
-   "text": "RECONSTRUCTED by the draft rules, family row 'service' overlaid with the frontage row: 2035, the 21st Street corner of the 1869 limestone row, Mrs. H. O. Stone's in February 1904: the register's family ('corner of limestone row') matches no draft family, so the row's bracketed flat cornice is set here to keep the shared line; its door toward the corner. Its mixed brick-and-frame rear building stands as the sheet traces it. The census does not read that building's use, so it stands as an outbuilding, not a stable. Heights are the rules' starting values inside the project's notes on reconstruction rules's ranges; bays, entrance side, chimneys and dormers are counts the family rules choose, and the seed 1723291861 only tints the fabric inside +-6 %. Liberty “The east side of Prairie Avenue, 20th to 22nd, stood up as a district draft: every height, roof, opening and feature reconstructed, and 2141 left open”.",
-   "own": "16-17",
-   "levels": {
-    "8-10": "Our rules for this part of town built it. This is 2035, at the 21st Street end of a row of stone houses built in 1869. Mrs. H. O. Stone lived here in February 1904. None of our house types fit it, so we gave it the row's flat roof edge with brackets, to keep the row's line. Its door faces the corner. The building behind it, part brick and part wood, stands as the map draws it. No paper says what that building was for, so we call it a shed, not a stable. Every height, roof, window and other part is our guess. We change its color a little so the houses do not all match."
    }
   },
   {
@@ -15958,46 +15828,6 @@
    "own": "16-17",
    "levels": {
     "8-10": "Our rules for this part of town built it. Our list says a rough brown sandstone front over brick sides and back. So the front is brownstone and the walls behind are brick. A steep roof stands for its top. Its arched windows we will add later. Every height, roof, window and other part is our guess. We change its color a little so the houses do not all match."
-   }
-  },
-  {
-   "card": "why:RECONSTRUCTED by the draft rules, family row 'service' overl…",
-   "text": "RECONSTRUCTED by the draft rules, family row 'service' overlaid with the frontage row: The Ebenezer Buckingham house at the 21st Street corner (the register's 'mapped substantial brick house, basement, corner-facing elevation'): a low hip over the 3S.B. body with the sheet's bays as projections, the entrance central where the 1888 Inland Architect's portico stands. Its 6-ft walls along 21st Street are not drawn: the draft archetype has no boundary walls, and other work builds them. Heights are the rules' starting values inside the project's notes on reconstruction rules's ranges; bays, entrance side, chimneys and dormers are counts the family rules choose, and the seed 2891065020 only tints the fabric inside +-6 %. Liberty “The west side of Prairie Avenue, 20th to 22nd, stood up as a district draft: every height, roof, opening and feature reconstructed, the Robbins house rising, one coach house for 2108 and 2110, and 2140's towers in one roof state”.",
-   "own": "16-17",
-   "levels": {
-    "8-10": "Our rules for this part of town built it. The Ebenezer Buckingham house, at the 21st Street corner. Our list calls it a big brick house with a basement, facing the corner. We gave it a low sloped roof over its stone and brick body, with the map's bays sticking out. The door is in the middle, where a magazine of 1888 shows a porch. Its tall walls along 21st Street are not built yet. Every height, roof, window and other part is our guess. We change its color a little so the houses do not all match."
-   }
-  },
-  {
-   "card": "why:RECONSTRUCTED by the draft rules, family row 'service' overl…",
-   "text": "RECONSTRUCTED by the draft rules, family row 'service' overlaid with the frontage row: The Robbins house (Mann, MacNeille & Lindeberg) RISING on 1 July 1904, in the one working phase census ruling r35-robbins-2126 declares: the brick shell two storeys up over its stone basement, the street wall and its returns 1.6 m into the third, openings empty, no roof, a deck at the principal floor and a pole scaffold along the street and the open side. The five-bay front and central entrance are the register's for the finished house (its 'five-bay red-brick front... fanlit central entry'), laid out as openings only. The May 1905 plate is the finished design and is not read as July 1904 evidence; a 1904 permit or a dated progress photograph replaces this phase. Heights are the rules' starting values inside the project's notes on reconstruction rules's ranges; bays, entrance side, chimneys and dormers are counts the family rules choose, and the seed 2729365160 only tints the fabric inside +-6 %. Liberty “The west side of Prairie Avenue, 20th to 22nd, stood up as a district draft: every height, roof, opening and feature reconstructed, the Robbins house rising, one coach house for 2108 and 2110, and 2140's towers in one roof state”.",
-   "own": "16-17",
-   "levels": {
-    "8-10": "Our rules for this part of town built it. The Robbins house, being built on 1 July 1904. Its brick walls rise two floors over a stone basement, and the front wall goes a little higher. The window holes are empty and there is no roof yet. There is a floor of boards inside and a pole frame for the workers along the street. Our list gives the finished house a red brick front, five windows wide, with a door in the middle under a fan of glass. We show those only as holes. A picture of 1905 shows the finished house, not July 1904. Every height, roof, window and other part is our guess. We change its color a little so the houses do not all match."
-   }
-  },
-  {
-   "card": "why:RECONSTRUCTED by the draft rules, family row 'service' overl…",
-   "text": "RECONSTRUCTED by the draft rules, family row 'service' overlaid with the frontage row: The Tucker/Smith house (Van Osdel, 1876), Byron L. Smith's in 1904: the register's 'mansard/dormers, tall stacks' over the 3S.B. brick body and the sheet's round bay at the 22nd Street corner as a round tower. ONE ROOF STATE, as the register requires: its towers are drawn FLAT-TOPPED AND CRESTED, the house's first state (the pre-1881 stereo, under Tucker's name), because the conical spires are dated only by a 1928 photograph and nothing puts them on the house by 1904; a dated view showing spires by July 1904 replaces this state. The three-storey building at the alley corner is no one's stable: its 1911 use (CATERER) is not carried back, and it stands as an outbuilding. Heights are the rules' starting values inside the project's notes on reconstruction rules's ranges; bays, entrance side, chimneys and dormers are counts the family rules choose, and the seed 2059395824 only tints the fabric inside +-6 %. Liberty “The west side of Prairie Avenue, 20th to 22nd, stood up as a district draft: every height, roof, opening and feature reconstructed, the Robbins house rising, one coach house for 2108 and 2110, and 2140's towers in one roof state”.",
-   "own": "16-17",
-   "levels": {
-    "8-10": "Our rules for this part of town built it. The Tucker and Smith house, by Van Osdel, built in 1876. Byron L. Smith lived here in 1904. Our list gives it a tall roof with windows and tall chimneys over a stone and brick body. The map's round bay at the 22nd Street corner is a round tower. Its towers have flat tops with a railing, as in the oldest photo. A photo from 1928 shows pointed tops, but nothing says they were there by 1904. The building at the alley corner, three floors high, was not a stable. In 1911 a caterer used it, but that is not carried back. It stands as a back building. Every height, roof, window and other part is our guess. We change its color a little so the houses do not all match."
-   }
-  },
-  {
-   "card": "why:RECONSTRUCTED by the draft rules, family row 'service' overl…",
-   "text": "RECONSTRUCTED by the draft rules, family row 'service' overlaid with the frontage row: The Tucker/Smith house (Van Osdel, 1876), Byron L. Smith's in 1904: the register's 'mansard/dormers, tall stacks' over the 3S.B. brick body and the sheet's round bay at the 22nd Street corner as a round tower. ONE ROOF STATE, as the register requires: its towers are drawn FLAT-TOPPED AND CRESTED, the house's first state (the pre-1881 stereo, under Tucker's name), because the conical spires are dated only by a 1928 photograph and nothing puts them on the house by 1904; a dated view showing spires by July 1904 replaces this state. The three-storey building at the alley corner is no one's stable: its 1911 use (CATERER) is not carried back, and it stands as an outbuilding. Heights are the rules' starting values inside the project's notes on reconstruction rules's ranges; bays, entrance side, chimneys and dormers are counts the family rules choose, and the seed 3166452188 only tints the fabric inside +-6 %. Liberty “The west side of Prairie Avenue, 20th to 22nd, stood up as a district draft: every height, roof, opening and feature reconstructed, the Robbins house rising, one coach house for 2108 and 2110, and 2140's towers in one roof state”.",
-   "own": "16-17",
-   "levels": {
-    "8-10": "Our rules for this part of town built it. The Tucker and Smith house, by Van Osdel, built in 1876. Byron L. Smith lived here in 1904. Our list gives it a tall roof with windows and tall chimneys over a stone and brick body. The map's round bay at the 22nd Street corner is a round tower. Its towers have flat tops with a railing, as in the oldest photo. A photo from 1928 shows pointed tops, but nothing says they were there by 1904. The building at the alley corner, three floors high, was not a stable. In 1911 a caterer used it, but that is not carried back. It stands as a back building. Every height, roof, window and other part is our guess. We change its color a little so the houses do not all match."
-   }
-  },
-  {
-   "card": "why:RECONSTRUCTED by the draft rules, family row 'service' overl…",
-   "text": "RECONSTRUCTED by the draft rules, family row 'service' overlaid with the frontage row: The William H. Reid house (Beers, Clay & Dutton, 1894): the register's 'heavy cornice, roof balustrade' as a flat roof behind a plain heavy cornice over three storeys, the classical portico as a central entrance. The sheet's 'Fire Proof Construction' is a construction class, not a facade material (census note), and its colour reads as frame on the coarse copy; the record keeps the register's construction. Rustication, surrounds and urns are other work's. Heights are the rules' starting values inside the project's notes on reconstruction rules's ranges; bays, entrance side, chimneys and dormers are counts the family rules choose, and the seed 1368636754 only tints the fabric inside +-6 %. Liberty “The east side of Prairie Avenue, 20th to 22nd, stood up as a district draft: every height, roof, opening and feature reconstructed, and 2141 left open”.",
-   "own": "16-17",
-   "levels": {
-    "8-10": "Our rules for this part of town built it. The William H. Reid house, by Beers, Clay and Dutton, built in 1894. Our list says a heavy roof edge and a rail around the roof. So it has a flat roof behind a heavy plain edge over three floors, and a door with columns in the middle. The map's words mean it was built to stand fire, not what its front was made of. We kept our list's building stuff. The stone details we will add later. Every height, roof, window and other part is our guess. We change its color a little so the houses do not all match."
    }
   },
   {
@@ -16771,14 +16601,6 @@
   {
    "card": "why:Rectangles fitted inside the traced parts by the rules' fit…",
    "text": "Rectangles fitted inside the traced parts by the rules' fit (cell 0.25 m, at most 3 a part, to 90% cover): s20wfp-indiana 1623 1637 c-b1 p1 (main, brick), rectangle 1 of that part; the part's rectangles cover 86% of its fill. Roles: the main part's largest rectangle is the main body; a shallow rectangle at the front is a bay; the sheet's ranges, porches and stone fronts keep their roles. Storeys per piece and roof per piece are the draft rules' (reconstructed).",
-   "own": "16-17",
-   "levels": {
-    "8-10": "We fit simple boxes inside the building's outline from the old fire map. The biggest box is the main part. A shallow box at the front is a bay. The porches and other parts keep the kind the map gives them. How many floors each part has, and its roof, are our guesses."
-   }
-  },
-  {
-   "card": "why:Rectangles fitted inside the traced parts by the rules' fit…",
-   "text": "Rectangles fitted inside the traced parts by the rules' fit (cell 0.25 m, at most 3 a part, to 90% cover): s20wfp-indiana 1623-b1 p1 (main, brick), rectangle 1 of that part; the part's rectangles cover 88% of its fill; s20wfp-indiana 1623-b1 p1 (main, brick), rectangle 2 of that part; the part's rectangles cover 88% of its fill; s20wfp-indiana 1623-b1 p1 (main, brick), rectangle 3 of that part; the part's rectangles cover 88% of its fill. Roles: the main part's largest rectangle is the main body; a shallow rectangle at the front is a bay; the sheet's ranges, porches and stone fronts keep their roles. Storeys per piece and roof per piece are the draft rules' (reconstructed).",
    "own": "16-17",
    "levels": {
     "8-10": "We fit simple boxes inside the building's outline from the old fire map. The biggest box is the main part. A shallow box at the front is a bay. The porches and other parts keep the kind the map gives them. How many floors each part has, and its roof, are our guesses."
@@ -17790,14 +17612,6 @@
    "own": "16-17",
    "levels": {
     "8-10": "We think this building stood in 1904, from the 1911 map. An atlas from 1886 shows a wooden building here, about 7 by 11 meters. The 1911 map shows a brick one in its place."
-   }
-  },
-  {
-   "card": "why:STANDING IN 1904 rests on the 1911 sheet carried back seven…",
-   "text": "STANDING IN 1904 rests on the 1911 sheet carried back seven years, as every building on sheets 20, 28 and 35 is read (the census rules it present as mapped, census row s20-1736-r1). FROM: nothing read here dates the building, so the record claims the 1904 target and no earlier day; the house was built in 1864 or 1875 (1736 Prairie Avenue — the Ingraham/McBirney house, its veranda front from the c. 1890 photograph built) and its stable is not dated with it. TO: the last day of the year the sheet was published, the latest date anything here shows it standing; it is not a demolition date.",
-   "own": "14-15",
-   "levels": {
-    "8-10": "We think this building stood in 1904, from the 1911 map. Nothing tells us when it was built. The house was built in 1864 or 1875. Its stable may not be as old."
    }
   },
   {
@@ -19161,27 +18975,11 @@
    }
   },
   {
-   "card": "why:The 1911 sheet reads '2-storey brick stable (crossed) standi…",
-   "text": "The 1911 sheet reads '2-storey brick stable (crossed) standing free in the yard, north of the house'. Drawn as a stable in 1911; the 1904 envelope is the 1911 one. The trace assigned this building s35-2140-alley; read again on the raster, it is the crossed two-storey stable standing free in the yard, numbered 2, and the draft gives it s35-2140-rear (block 35's census fix).",
-   "own": "11-13",
-   "levels": {
-    "8-10": "The 1911 map shows a brick stable of two floors, marked with an X. It stands on its own in the yard, north of the house. We use its 1911 shape for 1904. We read the map again and fixed its name."
-   }
-  },
-  {
    "card": "why:The 1911 sheet reads '2-storey frame (yellow) building lette…",
    "text": "The 1911 sheet reads '2-storey frame (yellow) building lettered ILLINOIS CENTRAL R.R. 16TH ST. STATION'. Robinson 1886 shows a frame building lettered 16TH ST. STATION, I.C.R.R. here, so the station use is carried to 1904. Carried to 1904 on the census ruling (present as mapped).",
    "own": "11-13",
    "levels": {
     "8-10": "The 1911 map shows a wooden building of two floors. It is the Illinois Central railroad's 16th Street station. An atlas from 1886 shows the same station here. So it was a station in 1904 too."
-   }
-  },
-  {
-   "card": "why:The 1911 sheet reads '3-storey brick building at the alley c…",
-   "text": "The 1911 sheet reads '3-storey brick building at the alley corner, numbered 220 (old 76) East 22nd Street and lettered CATERER and PORTABLE STEEL OVENS 1ST, with an elevator'. The caterer is a 1911 use (study ruling 11). For 1904 it stands as a three-storey brick building on the rear of the corner lot; its use, and whether it was let apart from the house, are not read. Carried to 1904 on the census ruling (present as mapped). The trace assigned this building s35-2140-rear; read again on the raster, it is the three-storey building along the alley lettered CATERER and numbered 3, and the draft gives it s35-2140-alley (block 35's census fix).",
-   "own": "14-15",
-   "levels": {
-    "8-10": "The 1911 map shows a brick building of three floors at the alley corner, on 22nd Street. It is called a caterer, with an elevator. That is a use from 1911. In 1904 it stands as a brick building at the back of the corner lot. Its use then is not known."
    }
   },
   {
@@ -19214,14 +19012,6 @@
    "own": "16-17",
    "levels": {
     "8-10": "The 1911 map shows a stable for hiring horses. It has a wooden wagon shed and a brick stable, 80 feet long, from Indiana Avenue to the alley. We think it stood in 1904 too."
-   }
-  },
-  {
-   "card": "why:The 1911 sheet reads 'A rear building of brick first storey…",
-   "text": "The 1911 sheet reads 'A rear building of brick first storey and frame above (lettered BRICK 1ST), two and three storeys, joined to a 2-storey brick building on the alley at the corner'. Mixed fabric drawn in 1911, backcast to 1904; its use is not read. Carried to 1904 on the census ruling (present as mapped).",
-   "own": "11-13",
-   "levels": {
-    "8-10": "The 1911 map shows a back building with a brick first floor and wood above. It joins a brick building on the alley. Its use is not known. We think it stood in 1904 too."
    }
   },
   {
@@ -20658,14 +20448,6 @@
   },
   {
    "card": "why:The middle of the building's alley (west) wall at grade, rea…",
-   "text": "The middle of the building's alley (west) wall at grade, read off the committed sheet 20 raster (the sanborn 1911 vol3 sheet 20 image) at pixel (2227, 5986.75): the alley wall's line by median darkness profile over rows 5915-6055 (column 2227 at rows 5930-5960 and 6000-6040 alike), halfway between the north wall line (row 5910.5) and the south one on the 18th Street line (row 6063). Carried to the local frame by the sheet's fitted similarity (the sanborn 1911 v3 sheet 20 gcps data): local E 1336.489, N -3193.250. The bearing is the parcel's and the house's (1736 Prairie Avenue — the Ingraham/McBirney house, its veranda front from the c. 1890 photograph, -0.618 degrees), so the building stands square on its lot and with the house; the sheet's own fit rotation (0.815 degrees) would turn it 0.2 degrees, under 0.1 m over its depth. The fit's own residual, 3.08 m RMS on its control crossings, holds for this building as for the house, so the two stand right against each other.",
-   "own": "16-17",
-   "levels": {
-    "8-10": "This says where the building stands. We read the middle of the wall on the alley off the old fire map of 1911. It could be off by about 3 meters."
-   }
-  },
-  {
-   "card": "why:The middle of the building's alley (west) wall at grade, rea…",
    "text": "The middle of the building's alley (west) wall at grade, read off the committed sheet 20 raster (the sanborn 1911 vol3 sheet 20 image) at pixel (2229, 1967): the alley wall's line by median darkness profile over rows 1850-2090 (peak at column 2229, the column 1616's reading found below it), halfway between the north wall line (row 1817) and the south one (row 2117; 1616's own north wall line is at 2124.5, 0.38 m beyond it), each the peak of a median darkness profile over columns 2260-2480. Carried to the local frame by the sheet's fitted similarity (the sanborn 1911 v3 sheet 20 gcps data): local E 1333.689, N -2989.151. The bearing is the parcel's and the house's (1612 Prairie Avenue — Joseph Goodman house, Italianate stone front, -0.578 degrees). The fit's own residual, 3.08 m RMS on its control crossings, is all that is claimed; the draft stood the building inside a 13.5 by 14.5 m rectangle fitted to its trace.",
    "own": "16-17",
    "levels": {
@@ -21706,14 +21488,6 @@
   },
   {
    "card": "why:The rear corner of the main body's rectangle (lot frame u 0.…",
-   "text": "The rear corner of the main body's rectangle (lot frame u 0.000, v -13.750 m from the middle of the rear lot line), through the fit of the sheet: the sheet's georeference carries no independent check: its own fit residual is 0.05 m RMS on its control crossings, a similarity on two degrees of freedom that says little away from them, plus about a pixel (0.19 m) of trace on this coarser copy. Rotation -0.751 degrees turns the plan's u axis onto the lot's own rear-to-street line.",
-   "own": "16-17",
-   "levels": {
-    "8-10": "This says where the back corner of the main part of the building stands. We read it off an old fire map. That map lines up very closely with the real ground. We turned the plan to face the street."
-   }
-  },
-  {
-   "card": "why:The rear corner of the main body's rectangle (lot frame u 0.…",
    "text": "The rear corner of the main body's rectangle (lot frame u 0.000, v -3.250 m from the middle of the rear lot line), through the fit of the sheet: the sheet's georeference carries no independent check: its own fit residual is 0.05 m RMS on its control crossings, a similarity on two degrees of freedom that says little away from them, plus about a pixel (0.19 m) of trace on this coarser copy. Rotation -0.682 degrees turns the plan's u axis onto the lot's own rear-to-street line.",
    "own": "16-17",
    "levels": {
@@ -21874,14 +21648,6 @@
   },
   {
    "card": "why:The rear corner of the main body's rectangle (lot frame u 0.…",
-   "text": "The rear corner of the main body's rectangle (lot frame u 0.750, v -3.250 m from the middle of the rear lot line), through the fit of the sheet: the sheet's georeference carries no independent check: its own fit residual is 0.05 m RMS on its control crossings, a similarity on two degrees of freedom that says little away from them, plus about a pixel (0.19 m) of trace on this coarser copy. Rotation 179.364 degrees turns the plan's u axis onto the lot's own rear-to-street line.",
-   "own": "16-17",
-   "levels": {
-    "8-10": "This says where the back corner of the main part of the building stands. We read it off an old fire map. That map lines up very closely with the real ground. We turned the plan to face the street."
-   }
-  },
-  {
-   "card": "why:The rear corner of the main body's rectangle (lot frame u 0.…",
    "text": "The rear corner of the main body's rectangle (lot frame u 0.750, v -3.500 m from the middle of the rear lot line), through the fit of the sheet: the sheet's georeference carries no independent check, so its own fit residual, 3.08 m RMS on its control crossings, is all that is claimed. Rotation 179.446 degrees turns the plan's u axis onto the lot's own rear-to-street line.",
    "own": "16-17",
    "levels": {
@@ -21986,14 +21752,6 @@
   },
   {
    "card": "why:The rear corner of the main body's rectangle (lot frame u 1.…",
-   "text": "The rear corner of the main body's rectangle (lot frame u 1.000, v -1.750 m from the middle of the rear lot line), through the fit of the sheet: the sheet's georeference carries no independent check: its own fit residual is 0.05 m RMS on its control crossings, a similarity on two degrees of freedom that says little away from them, plus about a pixel (0.19 m) of trace on this coarser copy. Rotation 179.383 degrees turns the plan's u axis onto the lot's own rear-to-street line.",
-   "own": "16-17",
-   "levels": {
-    "8-10": "This says where the back corner of the main part of the building stands. We read it off an old fire map. That map lines up very closely with the real ground. We turned the plan to face the street."
-   }
-  },
-  {
-   "card": "why:The rear corner of the main body's rectangle (lot frame u 1.…",
    "text": "The rear corner of the main body's rectangle (lot frame u 1.000, v -11.000 m from the middle of the rear lot line), through the fit of the sheet: the sheet's georeference carries no independent check: its own fit residual is 0.05 m RMS on its control crossings, a similarity on two degrees of freedom that says little away from them, plus about a pixel (0.19 m) of trace on this coarser copy. Rotation -0.753 degrees turns the plan's u axis onto the lot's own rear-to-street line.",
    "own": "16-17",
    "levels": {
@@ -22090,14 +21848,6 @@
   },
   {
    "card": "why:The rear corner of the main body's rectangle (lot frame u 1.…",
-   "text": "The rear corner of the main body's rectangle (lot frame u 1.000, v -5.500 m from the middle of the rear lot line), through the fit of the sheet: the sheet's georeference carries no independent check: its own fit residual is 0.05 m RMS on its control crossings, a similarity on two degrees of freedom that says little away from them, plus about a pixel (0.19 m) of trace on this coarser copy. Rotation -0.632 degrees turns the plan's u axis onto the lot's own rear-to-street line.",
-   "own": "16-17",
-   "levels": {
-    "8-10": "This says where the back corner of the main part of the building stands. We read it off an old fire map. That map lines up very closely with the real ground. We turned the plan to face the street."
-   }
-  },
-  {
-   "card": "why:The rear corner of the main body's rectangle (lot frame u 1.…",
    "text": "The rear corner of the main body's rectangle (lot frame u 1.000, v -5.750 m from the middle of the rear lot line), through the fit of the sheet: the sheet is tied to sheets 20 and 28 where it meets them: 0.67 m RMS over its six control components, with no independent check of its own, plus about a pixel (0.05 m) of trace. Rotation 179.399 degrees turns the plan's u axis onto the lot's own rear-to-street line.",
    "own": "16-17",
    "levels": {
@@ -22174,14 +21924,6 @@
    "own": "16-17",
    "levels": {
     "8-10": "This says where the back north corner of the main part of the building stands. We read it off an old fire map. We looked again at the full-size map, and the corner is where our first guess put it. That map lines up very closely with the real ground. We turned the plan to face the street."
-   }
-  },
-  {
-   "card": "why:The rear corner of the main body's rectangle (lot frame u 1.…",
-   "text": "The rear corner of the main body's rectangle (lot frame u 1.250, v -7.250 m from the middle of the rear lot line), through the fit of the sheet: the sheet's georeference carries no independent check: its own fit residual is 0.05 m RMS on its control crossings, a similarity on two degrees of freedom that says little away from them, plus about a pixel (0.19 m) of trace on this coarser copy. Rotation -0.685 degrees turns the plan's u axis onto the lot's own rear-to-street line.",
-   "own": "16-17",
-   "levels": {
-    "8-10": "This says where the back corner of the main part of the building stands. We read it off an old fire map. That map lines up very closely with the real ground. We turned the plan to face the street."
    }
   },
   {
@@ -22313,14 +22055,6 @@
    }
   },
   {
-   "card": "why:The rear corner of the main body's rectangle (lot frame u 15…",
-   "text": "The rear corner of the main body's rectangle (lot frame u 15.750, v -8.500 m from the middle of the rear lot line), through the fit of the sheet: the sheet's georeference carries no independent check: its own fit residual is 0.05 m RMS on its control crossings, a similarity on two degrees of freedom that says little away from them, plus about a pixel (0.19 m) of trace on this coarser copy. Rotation -0.751 degrees turns the plan's u axis onto the lot's own rear-to-street line.",
-   "own": "16-17",
-   "levels": {
-    "8-10": "This says where the back corner of the main part of the building stands. We read it off an old fire map. That map lines up very closely with the real ground. We turned the plan to face the street."
-   }
-  },
-  {
    "card": "why:The rear corner of the main body's rectangle (lot frame u 17…",
    "text": "The rear corner of the main body's rectangle (lot frame u 17.000, v -12.750 m from the middle of the rear lot line), through the fit of the sheet: the sheet's georeference carries no independent check, so its own fit residual, 3.08 m RMS on its control crossings, is all that is claimed. Rotation 179.447 degrees turns the plan's u axis onto the lot's own rear-to-street line.",
    "own": "16-17",
@@ -22347,14 +22081,6 @@
   {
    "card": "why:The rear corner of the main body's rectangle (lot frame u 18…",
    "text": "The rear corner of the main body's rectangle (lot frame u 18.250, v -4.250 m from the middle of the rear lot line), through the fit of the sheet: the sheet's georeference carries no independent check, so its own fit residual, 3.08 m RMS on its control crossings, is all that is claimed. Rotation 179.447 degrees turns the plan's u axis onto the lot's own rear-to-street line.",
-   "own": "16-17",
-   "levels": {
-    "8-10": "This says where the back corner of the main part of the building stands. We read it off an old fire map. It could be off by about 3 meters. We turned the plan to face the street."
-   }
-  },
-  {
-   "card": "why:The rear corner of the main body's rectangle (lot frame u 19…",
-   "text": "The rear corner of the main body's rectangle (lot frame u 19.000, v -5.250 m from the middle of the rear lot line), through the fit of the sheet: the sheet's georeference carries no independent check, so its own fit residual, 3.08 m RMS on its control crossings, is all that is claimed. Rotation 179.451 degrees turns the plan's u axis onto the lot's own rear-to-street line.",
    "own": "16-17",
    "levels": {
     "8-10": "This says where the back corner of the main part of the building stands. We read it off an old fire map. It could be off by about 3 meters. We turned the plan to face the street."
@@ -25489,14 +25215,6 @@
    }
   },
   {
-   "card": "why:Everything the 1911 sheet draws behind the front block, as K…",
-   "text": "Everything the 1911 sheet draws behind the front block, as K01 wings (traced parts s35fp-2021-b1 p2-p3). THE SOUTH WING: the broad side wing with a secondary gable the register names, the sheet's projection on the south flank 7.8 m behind the front, 5.2 m along the flank and 4.15 m out, seen in the photograph from x 1287 px to the picture's edge through the photograph's solved camera (the chicagology photo data): a light a storey in its west face (a low broad light of small panes at 3.35-4.25 m, then 6.25-8.35 m and 9.8-10.9 m, built in the wing's one row of sizes a storey, so its lowest light is 2.8-4.3 m and its top light 9.15-10.65 m: each within about half a metre), its eave at 11.0 m (y 590 px) and its slate gable facing south to an apex at about 14.6 m (y 290 px), 54 degrees over its 2.6 m half-width; the light at its south-west corner (x 1610-1700 px) is set in its south face, since the sheet's cut corner there (about a metre) is not built. THE BODY BEHIND IT, 5.4 m to the rear wall and 11.2 m across, two storeys under a slate hip continuing the front's 49 degrees, its lights RECONSTRUCTED. THE '2B' AND '1B' RANGES behind that: the two-storey range 4.1 m deep and the one-storey range 3.6 m behind it, a little narrower, their floors, flat roofs and lights RECONSTRUCTED: no picture sees them. THE THIRD STACK: the photograph's short stack on the ridge about 10.4 m behind the front (x 1010-1090 px, its cap at about y 310 px), placed through the solved camera on the south wing's ridge 5.0 m south of the north flank, 0.8 x 0.7 m in plan (narrower than the front's stacks in the print), its top at 15.6 m, about a metre over the 14.6 m ridge; from this camera its south half stands behind the tall south stack, as the photograph's meets that stack's edge.",
-   "own": "16-17",
-   "levels": {
-    "8-10": "The 1911 map draws more parts behind the front of the house. The list of the street's houses names a wide side wing with its own pointed roof. It sticks out about 14 feet from the south side. It starts about 26 feet behind the front and is about 17 feet long. The photo shows it. It has one window on each floor in its west side. Its roof edge is about 36 feet up. Its pointed slate roof faces south and rises to about 48 feet. Behind it is a part with two floors under a slate roof. Behind that are two back parts. One has two floors and one has one floor. Both have flat roofs. No picture shows them. So their floors, roofs and windows are guesses. The photo shows a third, short chimney on the side wing's roof, about 34 feet behind the front. Its top is about 51 feet up, about 3 feet over the roof's peak."
-   }
-  },
-  {
    "card": "why:Read off the photograph through the photograph's solved came…",
    "text": "Read off the photograph through the photograph's solved camera (the chicagology photo data): the string course under the second-floor lights at about 5.9 m, the second-floor lights from 6.25 to 8.45 m and the eave over the south flank at 9.8-9.9 m (y 610 px at the front corner, 730 px at the side wing), so 2.2 + 3.8 + 3.8 m.",
    "own": "16-17",
@@ -25650,14 +25368,6 @@
   },
   {
    "card": "why:Rectangles fitted inside the traced parts by the rules' fit…",
-   "text": "Rectangles fitted inside the traced parts by the rules' fit (cell 0.25 m, at most 3 a part, to 90% cover): s35fp-2036-b2 outline (main, brick), rectangle 1 of that part; the part's rectangles cover 71% of its fill; s35fp-2036-b2 outline (main, brick), rectangle 2 of that part; the part's rectangles cover 71% of its fill. Roles: the main part's largest rectangle is the main body; a shallow rectangle at the front is a bay; the sheet's ranges, porches and stone fronts keep their roles. Storeys per piece and roof per piece are the draft rules' (reconstructed).",
-   "own": "16-17",
-   "levels": {
-    "8-10": "The shape is made of boxes fitted inside the outlines drawn from the 1911 map. The boxes cover most of each part. The biggest box is the main house. How many floors each box has, and its roof, are our guesses."
-   }
-  },
-  {
-   "card": "why:Rectangles fitted inside the traced parts by the rules' fit…",
    "text": "Rectangles fitted inside the traced parts by the rules' fit (cell 0.25 m, at most 3 a part, to 90% cover): s35fp-2026-b2 outline (main, brick), rectangle 1 of that part; the part's rectangles cover 90% of its fill. Roles: the main part's largest rectangle is the main body; a shallow rectangle at the front is a bay; the sheet's ranges, porches and stone fronts keep their roles. Storeys per piece and roof per piece are the draft rules' (reconstructed).",
    "own": "16-17",
    "levels": {
@@ -25670,38 +25380,6 @@
    "own": "16-17",
    "levels": {
     "8-10": "The shape is made of boxes fitted inside the outlines drawn from the 1911 map. The boxes cover most of each part. The biggest box is the main house. How many floors each box has, and its roof, are our guesses."
-   }
-  },
-  {
-   "card": "why:Rectangles fitted inside the traced parts by the rules' fit…",
-   "text": "Rectangles fitted inside the traced parts by the rules' fit (cell 0.25 m, at most 3 a part, to 90% cover): s35fp-2035-b2 outline (main, brick), rectangle 1 of that part; the part's rectangles cover 81% of its fill. Roles: the main part's largest rectangle is the main body; a shallow rectangle at the front is a bay; the sheet's ranges, porches and stone fronts keep their roles. Storeys per piece and roof per piece are the draft rules' (reconstructed).",
-   "own": "16-17",
-   "levels": {
-    "8-10": "The shape is a box fitted inside the outline drawn from the 1911 map. The box covers most of it. How many floors it has, and its roof, are our guesses."
-   }
-  },
-  {
-   "card": "why:Rectangles fitted inside the traced parts by the rules' fit…",
-   "text": "Rectangles fitted inside the traced parts by the rules' fit (cell 0.25 m, at most 3 a part, to 90% cover): s35fp-2013-b2 outline (main, brick), rectangle 1 of that part; the part's rectangles cover 65% of its fill. Roles: the main part's largest rectangle is the main body; a shallow rectangle at the front is a bay; the sheet's ranges, porches and stone fronts keep their roles. Storeys per piece and roof per piece are the draft rules' (reconstructed).",
-   "own": "16-17",
-   "levels": {
-    "8-10": "The shape is a box fitted inside the outline drawn from the 1911 map. The box covers most of it. How many floors it has, and its roof, are our guesses."
-   }
-  },
-  {
-   "card": "why:Rectangles fitted inside the traced parts by the rules' fit…",
-   "text": "Rectangles fitted inside the traced parts by the rules' fit (cell 0.25 m, at most 3 a part, to 90% cover): s35fp-2140-b2 outline (main, brick), rectangle 1 of that part; the part's rectangles cover 76% of its fill. Roles: the main part's largest rectangle is the main body; a shallow rectangle at the front is a bay; the sheet's ranges, porches and stone fronts keep their roles. Storeys per piece and roof per piece are the draft rules' (reconstructed).",
-   "own": "16-17",
-   "levels": {
-    "8-10": "The shape is a box fitted inside the outline drawn from the 1911 map. The box covers most of it. How many floors it has, and its roof, are our guesses."
-   }
-  },
-  {
-   "card": "why:The 1911 sheet reads '2-storey brick building on the alley l…",
-   "text": "The 1911 sheet reads '2-storey brick building on the alley lettered GARAGE'. 1911 labels it a garage or barn; for 1904 the envelope is backcast and its use reconstructed as a stable/coach house.",
-   "own": "11-13",
-   "levels": {
-    "8-10": "The 1911 map shows a brick building two floors high on the alley, with the word GARAGE. In 1911 it was a garage or barn. For 1904, its size is worked back from that map. That it was a stable for horses and carriages is our guess."
    }
   },
   {

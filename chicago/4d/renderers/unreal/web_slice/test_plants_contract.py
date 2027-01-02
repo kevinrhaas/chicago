@@ -8,6 +8,7 @@ what must change the plants alone, and what must be refused. Each check has one 
 fail. Needs a browser and the editor (-nullrhi).
 """
 import argparse
+import collections
 import json
 import math
 import os
@@ -118,13 +119,16 @@ r, err = bring(W / 'one-less')
 check('an export with another packed file than it names is refused', r is None and 'not the bytes' in err and not (PROJ / 'ChicagoTiles/1835.json').exists(), err.strip()[-160:])
 r, err = bring()
 check('a first import brings the plants in', r and r['imported_units']['plants'] == 1 and tb.sha256(PLANTS / f'{KEY}.bin') == before[f'plants/{KEY}.bin'], err.strip()[-300:])
-look, want = held(), {s['id']: [m['prototypes'][s['id']]['levels'][0]['triangles'], int(s['gone_m'] * 100), False, *((5, 'NoCollision', ['M_Year_Sward_Far']) if s['set'] == 'flora-far' else (3, 'NoCollision', ['M_Year_Sward']))] for s in m['plants']['shapes']}
+look, want = held(), {s['id']: [m['prototypes'][s['id']]['levels'][0]['triangles'], int(s['gone_m'] * 100), False, *((5, 'NoCollision', ['M_Year_Sward_Far']) if s.get('fades_m') else (3, 'NoCollision', ['M_Year_Sward']))] for s in m['plants']['shapes']}
 check('the level holds every shape once, and it draws as far, casts no shadow and stops nobody', look == [want], f'{len(want)} shapes' if look == [want] else f"{len(look or [])} holders; {[(k, v, want.get(k)) for k, v in (look or [{}])[0].items() if v != want.get(k)][:3]}")
 size = {s['id']: s['size'] for s in m['plants']['shapes']}
 check("a plant changes its level where the web changes it, however small it stands", off(size) < 0.002, f'{off(size) * 100:.2f}% off at most; a plant stands at {min(x for v in size.values() for x in v)} of its mesh and more')
-clear = {s['id']: s.get('clear_m') or [] for s in m['plants']['shapes']}
+clear = {s['id']: [*(s.get('clear_m') or (0, 0)), *(s.get('ends_m') or (0, 0))] for s in m['plants']['shapes']}
 told = {k: v['clear'] for k, v in json.loads((W / 'look.json.levels').read_text())[0].items()}
-check('each shape knows how close a visitor comes before it goes', set(told) == set(clear) and any(clear.values()) and all(len(told[k]) == len(v) and all(abs(x - y) < 1e-5 for x, y in zip(told[k], v)) for k, v in clear.items()), f'{sum(map(bool, clear.values()))} of {len(clear)}')
+check('each shape knows how close a visitor comes before it goes, and a tuft where it ends', set(told) == set(clear) and all(any(any(v[i:i + 2]) for v in clear.values()) for i in (0, 2)) and all(len(told[k]) == len(v) and all(abs(x - y) < 1e-5 for x, y in zip(told[k], v)) for k, v in clear.items()), f'{sum(any(v[:2]) for v in clear.values())} and {sum(any(v[2:]) for v in clear.values())} of {len(clear)}')
+kinds = collections.Counter(s['set'] for s in m['plants']['shapes'])
+mid = sum(t['plants'].get('flora-mid|', 0) for t in m['plants']['tiles'].values())
+check("the web's middle cards stand among its tufts", kinds['flora-mid'] >= 1 and mid > 2000, f'{mid} cards of {kinds["flora-mid"]} shapes')
 state = rt.tree(PROJ, '1835')
 r, err = bring()
 check('the same import again does nothing', r and r.get('unchanged') and rt.tree(PROJ, '1835') == state, err.strip()[-160:])

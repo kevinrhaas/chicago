@@ -1,0 +1,51 @@
+{
+ "structure_id": "worlds_congress_building_1893",
+ "module": "art-institute",
+ "photo": "front-elevation-with-lions.jpg",
+ "source": "Art Institute of Chicago archives, after May 1894; for measuring: lions, lamps, carved pedestals, names, statues and flagpole are later than July 1893",
+ "sky": "overcast",
+ "sun_uvy": [
+  -0.6,
+  -0.1,
+  0.8
+ ],
+ "solve": "One solution of this picture with the other two (82 points in the front elevation, 87 in the 1898 frontispiece, 38 here or there) scaled by the 98.1 m front gave the building; then this camera alone, without lens distortion, was fitted to 35 corners of the model as built (on a vertical edge only its place across the picture was read): mean 2.3 px, worst 5.6 px. Heights are over the walk before the steps, 1.1 m below the lawn at the wall. LIGHT: soft, from the front; no cast sun shadows on the wall.",
+ "image_px": [
+  2048,
+  1365
+ ],
+ "principal_px": [
+  1003.67,
+  915.34
+ ],
+ "focal_px": 1052.78,
+ "eye": [
+  -53.327,
+  1.909,
+  1.922
+ ],
+ "basis_right_up_forward": [
+  [
+   -0.014691,
+   -0.999888,
+   -0.002693
+  ],
+  [
+   -0.010505,
+   -0.002538,
+   0.999942
+  ],
+  [
+   0.999837,
+   -0.014718,
+   0.010466
+  ]
+ ],
+ "fit": {
+  "points": 35,
+  "mean_px": 2.3,
+  "worst_px": 5.6
+ },
+ "source_id": "artic_2019_early_years_michigan_avenue",
+ "credit": "photographer not named"
+}

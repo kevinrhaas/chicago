@@ -1,0 +1,50 @@
+{
+ "structure_id": "dearborn_station_1893",
+ "module": "dearborn-station",
+ "photo": "harpers_weekly_1885_11_07.jpg",
+ "sun_uvy": [
+  -0.3,
+  0.85,
+  0.7
+ ],
+ "image_px": [
+  900,
+  1120
+ ],
+ "principal_px": [
+  466.95,
+  957.83
+ ],
+ "focal_px": 1005.75,
+ "pixel_aspect": 0.9618,
+ "eye": [
+  46.926,
+  51.979,
+  1.53
+ ],
+ "basis_right_up_forward": [
+  [
+   -0.82633,
+   0.563089,
+   -0.010429
+  ],
+  [
+   -0.037616,
+   -0.036705,
+   0.998618
+  ],
+  [
+   -0.561928,
+   -0.825581,
+   -0.051511
+  ]
+ ],
+ "fit": {
+  "points": 25,
+  "mean_px": 2.8,
+  "worst_px": 7.6
+ },
+ "solve": "Wood engraving, Harper's Weekly, 7 November 1885 (cover), cropped x 50 to 1850, y 590 to 2830 of the 1898 by 2966 scan and halved. A drawing, not a photograph: it fits one viewpoint to a few pixels, near the c. 1885 photograph's own; used for what is there, not to measure.",
+ "source_id": "chicagology_goldenage_018",
+ "credit": "Harper's Weekly, 7 November 1885, cover engraving"
+}

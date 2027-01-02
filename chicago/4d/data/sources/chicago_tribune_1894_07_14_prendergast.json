@@ -1,0 +1,24 @@
+{
+  "id": "chicago_tribune_1894_07_14_prendergast",
+  "type": "newspaper",
+  "citation": "Report of the execution of Patrick Eugene Prendergast. Chicago Tribune, 14 July 1894. Excerpted by Chicagology, \"Carter Harrison Murder\".",
+  "author": "Chicago Tribune",
+  "date": "1894-07-14",
+  "describes_date": "1894-07-13",
+  "repository": "Chicagology (excerpt)",
+  "url": "https://chicagology.com/notorious-chicago/harrisonmurder/",
+  "locator": "The excerpt headed Chicago Tribune July 14, 1894, and the page's notes on the verdict of 29 December 1893 and the appeal.",
+  "access_notes": "Read in transcription on 2027-01-02.",
+  "what_it_supplies": [
+    "the time and manner of the hanging",
+    "the verdict date and Clarence Darrow's part, in the page's own notes"
+  ],
+  "what_it_does_not_supply": [
+    "the trial record"
+  ],
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published in the United States before 1931. Facts and short quotations only.",
+  "asset_use": "text_only",
+  "verified": true
+}

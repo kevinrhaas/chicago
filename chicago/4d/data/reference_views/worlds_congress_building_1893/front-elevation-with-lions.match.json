@@ -1,0 +1,16 @@
+{
+  "structure_id": "worlds_congress_building_1893",
+  "view": "front-elevation-with-lions",
+  "model": "renderers/web/js/city-1893/art-institute.js",
+  "model_sha256": "9668d6bee240416e8c1556c0bb75863f41cd5a7ba624ab20022e27d00dc91a58",
+  "camera_sha256": "97133c64888797c549c86f59c099b84fec5d78781bea84a646c3030651c2b6ae",
+  "photo_sha256": "38cfe27957543316eaccf6c2790f34425f31a0ebfe6ac62d312b6059a400c7e5",
+  "side_by_side": ".landmark-review/worlds_congress_building_1893/front-elevation-with-lions-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "Judged against the picture side by side over four rounds and passed; the last point checked was the grey glass in the arched windows beside the doors",
+      "status": "fixed"
+    }
+  ]
+}

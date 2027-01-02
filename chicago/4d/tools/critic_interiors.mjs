@@ -48,7 +48,7 @@ const plan = placeBusiness(generated.plan, business, trades, { kit: building.kit
 const planDigest = crypto.createHash('sha256').update(JSON.stringify(plan)).digest('hex');
 
 const rights = read('data/source.schema.json').properties.rights_status.enum;
-const indexed = new Set(read('data/sidecars/1835/sources/index.json').sources.map((s) => s.source_id));
+const indexed = new Set(read('data/sidecars/1835/sources/index.json').columns.source_id);
 const sources = new Map(references.references
   .filter((r) => fs.existsSync(path.join(ROOT, `data/sources/${r.source_id}.json`)))
   .map((r) => [r.source_id, read(`data/sources/${r.source_id}.json`)]));

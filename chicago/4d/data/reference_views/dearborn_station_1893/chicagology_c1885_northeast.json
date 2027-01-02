@@ -1,0 +1,50 @@
+{
+ "structure_id": "dearborn_station_1893",
+ "module": "dearborn-station",
+ "photo": "chicagology_c1885_northeast.jpg",
+ "sun_uvy": [
+  -0.55,
+  0.75,
+  0.8
+ ],
+ "image_px": [
+  694,
+  891
+ ],
+ "principal_px": [
+  275.12,
+  769.97
+ ],
+ "focal_px": 803.96,
+ "eye": [
+  46.257,
+  34.707,
+  1.11
+ ],
+ "basis_right_up_forward": [
+  [
+   -0.808286,
+   0.588775,
+   -0.004163
+  ],
+  [
+   -0.011502,
+   -0.00872,
+   0.999896
+  ],
+  [
+   -0.588678,
+   -0.80825,
+   -0.013821
+  ]
+ ],
+ "fit": {
+  "points": 19,
+  "mean_px": 1.0,
+  "worst_px": 2.2
+ },
+ "pixel_aspect": 0.9726,
+ "solve": "Wall corners, strings and openings read on the halftone, against the plan and heights measured on the glass negative (loc_det_4a24000); the reproduction is 2.7 per cent narrower than it is tall, so the pixel aspect is solved too.",
+ "source_id": "chicagology_goldenage_018",
+ "credit": "photographer not named; about 1885"
+}

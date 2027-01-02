@@ -1,0 +1,23 @@
+{
+ "id": "hough_house_1866_lithograph",
+ "type": "illustration",
+ "citation": "[The Hough House, Union Stock Yards.] Lithograph, 1866.",
+ "author": "lithographer not read",
+ "date": "1866",
+ "describes_date": "1866",
+ "repository": "chicagopc.info (collector's scan)",
+ "url": "https://chicagopc.info/wp-content/uploads/2026/04/hough.jpg",
+ "locator": "The whole print.",
+ "access_notes": "Read on 2027-01-02.",
+ "what_it_supplies": [
+  "the row of ridge chimneys and the curb and rail round the cupola when the hotel was new"
+ ],
+ "what_it_does_not_supply": [
+  "measured proportions"
+ ],
+ "rights_status": "public_domain",
+ "rights_note": "Published in the United States before 1931.",
+ "tier": 1,
+ "asset_use": "cross_check",
+ "verified": true
+}

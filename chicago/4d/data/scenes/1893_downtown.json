@@ -156,6 +156,87 @@
       "local_n": -3203,
       "yaw_deg": 217,
       "pitch_deg": 18
+    },
+    {
+      "id": "van_buren_viaduct_foot",
+      "label": "Foot of Van Buren Street, the viaduct to the World’s Fair trains",
+      "short": "World’s Fair trains",
+      "local_e": 1144.3,
+      "local_n": -1085.3,
+      "yaw_deg": 88,
+      "pitch_deg": 4
+    },
+    {
+      "id": "art_institute_adams",
+      "label": "The World’s Congress building at Adams Street",
+      "short": "World’s Congress",
+      "local_e": 1118.3,
+      "local_n": -851.4,
+      "yaw_deg": 52,
+      "pitch_deg": 7
+    },
+    {
+      "id": "rookery_lasalle",
+      "label": "The Rookery at LaSalle and Adams",
+      "short": "The Rookery",
+      "local_e": 454.27,
+      "local_n": -804.64,
+      "yaw_deg": 134,
+      "pitch_deg": 19
+    },
+    {
+      "id": "montauk_monroe",
+      "label": "Montauk Block on Monroe Street",
+      "short": "Montauk Block",
+      "local_e": 651.47,
+      "local_n": -678.82,
+      "yaw_deg": 343,
+      "pitch_deg": 25
+    },
+    {
+      "id": "womans_temple_lasalle",
+      "label": "Woman’s Temple at LaSalle and Monroe",
+      "short": "Woman’s Temple",
+      "local_e": 473.91,
+      "local_n": -668.39,
+      "yaw_deg": 224,
+      "pitch_deg": 22
+    },
+    {
+      "id": "city_hall_lasalle",
+      "label": "City Hall at LaSalle and Washington",
+      "short": "City Hall",
+      "local_e": 448.51,
+      "local_n": -400.57,
+      "yaw_deg": 37,
+      "pitch_deg": 11
+    },
+    {
+      "id": "county_building_clark",
+      "label": "County Building at Clark and Washington",
+      "short": "County Building",
+      "local_e": 594.52,
+      "local_n": -402.24,
+      "yaw_deg": 323,
+      "pitch_deg": 11
+    },
+    {
+      "id": "whitechapel_alley",
+      "label": "Whitechapel Club on Calhoun Place",
+      "short": "Whitechapel Club",
+      "local_e": 403.18,
+      "local_n": -462.7,
+      "yaw_deg": 162,
+      "pitch_deg": 1
+    },
+    {
+      "id": "rookery_light_court",
+      "label": "The light court of the Rookery",
+      "short": "Rookery light court",
+      "local_e": 499.21,
+      "local_n": -850.31,
+      "yaw_deg": 95.9,
+      "pitch_deg": 16
     }
   ],
   "note": "Downtown and Prairie Avenue on July 1, 1893. The Congress waypoint is at street grade. The two Prairie Avenue stops face west. The alley stop looks north.",

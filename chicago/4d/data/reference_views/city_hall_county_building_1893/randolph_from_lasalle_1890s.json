@@ -1,0 +1,48 @@
+{
+  "structure_id": "city_hall_county_building_1893",
+  "module": "city-hall",
+  "source_id": "city_hall_randolph_cable_cars_plate",
+  "photo": "randolph_from_lasalle_1890s.jpg",
+  "image_px": [
+    600,
+    754
+  ],
+  "principal_px": [
+    334.88,
+    458.21
+  ],
+  "focal_px": 1207.06,
+  "eye": [
+    -52.357,
+    138.619,
+    7.651
+  ],
+  "basis_right_up_forward": [
+    [
+      -0.297682,
+      -0.954652,
+      0.004958
+    ],
+    [
+      -0.025541,
+      0.013155,
+      0.999587
+    ],
+    [
+      0.954323,
+      -0.297433,
+      0.028299
+    ]
+  ],
+  "fit": {
+    "points": 16,
+    "mean_px": 1.7,
+    "worst_px": 4.6
+  },
+  "solve": "One joint fit of six photographs (these five and a 1908 wrecking view) gave the heights, the depths of the piers and every camera together. The block is 321.2 by 373.4 ft between the lot lines on the 1886 atlas and the 1906 insurance sheet. This camera was then solved alone on 16 points. Mean miss 1.7 px, 0.28% of the width; worst 4.6 px. The picture is small, 600 px wide. Evening light from the west-north-west, read from the lit sides.",
+  "sun_uvy": [
+    -0.75,
+    0.6,
+    0.42
+  ]
+}

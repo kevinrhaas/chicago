@@ -1,0 +1,72 @@
+{
+ "structure_id": "harrison_house_1893",
+ "module": "harrison-house",
+ "source_id": "harpers_weekly_1893_11_11_harrison_house",
+ "photo": "harpers_night.jpg",
+ "solve": "A drawing, not a photograph: 'In front of Mayor Harrison's house on the night of the assassination', Harper's Weekly, 11 November 1893. The eye is held at a standing man's height, 1.7 m, because the drawing looks up at the eave and shows no roof; the rest of the camera is fitted to 16 points whose places come from the photograph (window sills, hoods, balustrade, porch deck, eaves, the two north-flank window pairs). The artist's perspective is not rigid: mean miss of those points 8.8 px, worst 21; an eye at 4 m fits no better (8.1 px). The belvedere is drawn about 70 px lower and a quarter smaller than the photograph makes it, so it was given half weight; the photograph governs its size.",
+ "image_px": [
+  1118,
+  855
+ ],
+ "principal_px": [
+  -364.62,
+  197.57
+ ],
+ "focal_px": 1947.28,
+ "eye": [
+  49.382,
+  -6.391,
+  1.7
+ ],
+ "basis_right_up_forward": [
+  [
+   -0.690181,
+   0.723224,
+   0.02445
+  ],
+  [
+   0.11755,
+   0.078712,
+   0.989943
+  ],
+  [
+   -0.714026,
+   -0.686113,
+   0.139341
+  ]
+ ],
+ "fit": {
+  "points": 18,
+  "mean_px": 15.7,
+  "worst_px": 75.6
+ },
+ "sky": "overcast",
+ "aim": [
+  -10,
+  -25
+ ],
+ "ground": [
+  {
+   "ring": [
+    [
+     -0.17,
+     -43.3
+    ],
+    [
+     -0.17,
+     -0.17
+    ],
+    [
+     -52.4,
+     -0.17
+    ],
+    [
+     -52.4,
+     -43.3
+    ]
+   ],
+   "y": -0.35,
+   "color": "#5d6b3f"
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "id": "harpers_weekly_1893_11_11_harrison_house",
+ "type": "illustration",
+ "citation": "'In Front of Mayor Harrison's House on the Night of the Assassination'. Harper's Weekly, 11 November 1893.",
+ "author": "Harper's Weekly",
+ "date": "1893-11-11",
+ "describes_date": "1893-10-28",
+ "repository": "Chicagology (reproduction of the printed page)",
+ "url": "https://chicagology.com/wp-content/themes/revolution-20/chicagoimages/columbian/harpers11nov1893harrisondeath1.jpg",
+ "locator": "The upper picture of the page; printed on https://chicagology.com/notorious-chicago/harrisonmurder/",
+ "rights_status": "public_domain",
+ "rights_note": "Published in the United States before 1931.",
+ "access_notes": "Read at 1128 x 1900 px on 2027-01-02.",
+ "note": "A wash drawing from the north-east: the whole front without leaves, both chimneys, the balustrade over the porch, and two pairs of narrow lights on each storey of the north flank.",
+ "what_it_supplies": [
+  "the north flank's openings",
+  "the chimneys and their panels",
+  "the balustrade and the scalloped lintel of the porch"
+ ],
+ "what_it_does_not_supply": [
+  "measured perspective: the belvedere is drawn lower and smaller than in the photograph"
+ ],
+ "tier": 1,
+ "asset_use": "cross_check",
+ "verified": true
+}

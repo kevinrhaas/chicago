@@ -1,0 +1,27 @@
+{
+ "id": "nelson_chicago_1906_womans_temple",
+ "type": "photograph",
+ "citation": "The Woman's Temple from the south-east. Halftone plate in Chicago (Portland, Maine: L. H. Nelson Company, 1906).",
+ "author": "L. H. Nelson Company (publisher); photographer not named",
+ "date": "1906 (publication)",
+ "describes_date": "by 1906",
+ "repository": "University of Illinois Library digital collections; also Internet Archive, chicago00lhne",
+ "url": "https://digital.library.illinois.edu/items/e7668b60-1a05-0134-1d6d-0050569601ca-5",
+ "locator": "Page 14 of the book.",
+ "tier": 1,
+ "rights_status": "public_domain",
+ "rights_note": "Published in the United States before 1931, so in the public domain. The reference copy for the image gate is a reduced copy of the plate; no texture or traced mesh is taken from it.",
+ "asset_use": "cross_check",
+ "verified": true,
+ "access_notes": "Read 2027-01-02.",
+ "note": "The only picture found of the south front over the alley. It also shows the low two-storey building that stood south of the alley.",
+ "what_it_supplies": [
+  "the south front and its bays",
+  "the roof from the south-east",
+  "the LaSalle front at a slant"
+ ],
+ "what_it_does_not_supply": [
+  "colour",
+  "the first two storeys of the south wall west of the corner, hidden by the next building"
+ ]
+}
