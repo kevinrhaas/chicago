@@ -2,26 +2,30 @@
   "structure_id": "rookery_1893",
   "view": "adams_entrance_1888",
   "model": "renderers/web/js/city-1893/rookery.js",
-  "model_sha256": "e4eeb2cb6a7abbfab6cc550f257a7b2e107ba0a0ec83d2ac123e410b91883dc5",
+  "model_sha256": "e1a2e1db246e4c2d1102c4b3a538252250f35f49ddd67db4c57fabfebd22b2b2",
   "camera_sha256": "d5158071050dbda0450f741a8cd8a5eba421c4a20439c7f5cb3d235b9f03de0d",
   "photo_sha256": "7f4eee3114459b5143765019d20262be848f046a63cc57c7ae31b143e73e0950",
   "side_by_side": "docs/RESEARCH/photo-match/rookery_1893/adams_entrance_1888-side-by-side.jpg",
   "verdict": "unreviewed",
   "differences": [
     {
-      "what": "Rock-faced stones were large facets; now flat blocks with a fine split face in near tones",
+      "what": "The stones were flat and streaky, with stray seams and loose shards; now each is one split face of chips that stands out 6 to 13 cm unevenly, with one tight joint and a shaded foot",
       "status": "fixed"
     },
     {
-      "what": "Pier capitals and the window column have leaf carving, with rough panels beside and below",
+      "what": "The flanking shafts stopped under leaf capitals; now they run up, jointed and unbroken, to the eight-sided caps",
       "status": "fixed"
     },
     {
-      "what": "The mullions above carry ringed crosses over leaves",
+      "what": "The plinth was rock-faced; now smooth and moulded",
       "status": "fixed"
     },
     {
-      "what": "Single leaves of the capitals are not traced one by one",
+      "what": "The small stones at the back of the arch discs, and the two rough stones below the springing on each side, are added",
+      "status": "fixed"
+    },
+    {
+      "what": "Single leaves of the capitals, and the break of single stones, are not traced one by one",
       "status": "within tolerance"
     },
     {
@@ -29,7 +33,7 @@
       "status": "within tolerance"
     },
     {
-      "what": "The plate has much harder light",
+      "what": "The plate has much harder light, and shows the sky reflected in the low windows",
       "status": "within tolerance"
     },
     {

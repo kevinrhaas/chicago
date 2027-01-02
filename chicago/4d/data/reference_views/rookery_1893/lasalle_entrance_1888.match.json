@@ -2,30 +2,30 @@
   "structure_id": "rookery_1893",
   "view": "lasalle_entrance_1888",
   "model": "renderers/web/js/city-1893/rookery.js",
-  "model_sha256": "e4eeb2cb6a7abbfab6cc550f257a7b2e107ba0a0ec83d2ac123e410b91883dc5",
+  "model_sha256": "e1a2e1db246e4c2d1102c4b3a538252250f35f49ddd67db4c57fabfebd22b2b2",
   "camera_sha256": "95a4885bf780e7fddb0d22d8e4eb0202f90a412d48d0357f3ebe80705bfd4f5b",
   "photo_sha256": "bc86211eaea8e6d0c94d94604a9816a1ee096dfef0ee32978df9e0f72ea01bef",
   "side_by_side": "docs/RESEARCH/photo-match/rookery_1893/lasalle_entrance_1888-side-by-side.jpg",
   "verdict": "unreviewed",
   "differences": [
     {
-      "what": "Rock-faced stones were large facets; now flat blocks with a fine split face in near tones",
+      "what": "The edges of the bay at the third storey were plain brick; now carved feet with ringed crosses carry its shafts",
       "status": "fixed"
     },
     {
-      "what": "The arch ring and the pierced stone over it now carry a full, close pattern",
+      "what": "The arch stones had wedge gaps and a kinked edge; now tight joints, a clean curve, and a small stone at the foot of every other one",
       "status": "fixed"
     },
     {
-      "what": "Capitals and the stones at the ends of the cornice are carved with leaves and a crouching beast",
+      "what": "The beasts at the cornice ends were blocky; now worn creatures whose backs rise from the cornice and whose open mouths look along the street",
       "status": "fixed"
     },
     {
-      "what": "The plinth is rock-faced under a smooth cap",
+      "what": "Courses beside the arch and the pierced screen are cut to them",
       "status": "fixed"
     },
     {
-      "what": "The beasts at the cornice ends are blurred in the plate; their shape is kept general",
+      "what": "The beasts are blurred in the plate; their shape is kept general",
       "status": "within tolerance"
     },
     {

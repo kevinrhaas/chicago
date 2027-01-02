@@ -85,7 +85,22 @@ const PAINT = {
   pendant: [1.1, 1.72, (g, w, h) => foliage(g, w, h, TONES.soft, { cell: 0.43, stem: 0.058 })],
   /** Leaf and vine of the spandrel over the great window, its right half; clear below the arch. */
   spandrel: [3.72, 2.0, (g, w, h, t = TONES.tc) => foliage(g, w, h, t, { cell: 0.52, stem: 0.06 })],
+  /** One flute of a turret, hollow between its fillets, with a round head and foot. */
+  flute: [0.22, 3.28, (g, w, h, t = TONES.brick) => { ground(g, w, h, t[2]); const r = w * 0.36, c = w / 2, s = g.createLinearGradient(c - r, 0, c + r, 0); for (const [q, v] of [[0, '#3f2f26'], [0.3, '#5e493c'], [0.62, '#77604f'], [1, '#8f7363']]) s.addColorStop(q, v); g.fillStyle = s; g.beginPath(); g.arc(c, 0.06 + r, r, Math.PI, 0); g.lineTo(c + r, h - 0.06 - r); g.arc(c, h - 0.06 - r, r, 0, Math.PI); g.closePath(); g.fill(); g.strokeStyle = '#35261e'; g.lineWidth = 0.014; g.beginPath(); g.arc(c, 0.064 + r, r, Math.PI, 0); g.stroke(); }, 130],
+  /** The necking of the centre turrets: pointed buds between curled leaves. */
+  neck: [0.46, 0.33, (g, w, h, t = TONES.tc) => { // a pointed leaf between each pair of capped bosses on spread wings
+    ground(g, w, h, t[2]); const c = w / 2;
+    for (const x of [0, w]) { g.fillStyle = t[1]; g.beginPath(); g.moveTo(x - 0.035, 0); g.lineTo(x + 0.035, 0); for (const d of [1, -1]) { const y = d > 0 ? [0, h * 0.35, h * 0.62, h * 0.9] : [h * 0.9, h * 0.62, h * 0.35, 0], q = d > 0 ? [0.035, 0.05, 0.13, 0.135] : [0.135, 0.13, 0.05, 0.035]; g.bezierCurveTo(x + d * q[1], y[1], x + d * q[2], y[2], x + d * q[3], y[3]); if (d > 0) g.lineTo(x - 0.135, h * 0.9); } g.fill();
+      g.fillStyle = t[2]; g.beginPath(); g.moveTo(x, h * 0.1); g.bezierCurveTo(x + 0.02, h * 0.4, x + 0.1, h * 0.55, x + 0.108, h * 0.96); g.lineTo(x - 0.108, h * 0.96); g.bezierCurveTo(x - 0.1, h * 0.55, x - 0.02, h * 0.4, x, h * 0.1); g.fill(); }
+    g.fillStyle = t[1]; g.beginPath(); g.moveTo(c - 0.066, h * 0.5); g.bezierCurveTo(c - 0.07, h * 0.22, c + 0.07, h * 0.22, c + 0.066, h * 0.5); g.quadraticCurveTo(c + 0.03, h * 0.42, c, h * 0.56); g.quadraticCurveTo(c - 0.03, h * 0.42, c - 0.066, h * 0.5); g.fill();
+    g.beginPath(); g.moveTo(c, h * 0.68); for (const [a, b, e, f] of [[0.05, 0.78, 0.125, 0.76], [0.14, 0.84, 0.135, 0.95], [0.1, 0.86, 0, 0.88], [-0.1, 0.86, -0.135, 0.95], [-0.14, 0.84, -0.125, 0.76], [-0.05, 0.78, 0, 0.68]]) g.quadraticCurveTo(c + a, h * b, c + e, h * f); g.fill();
+    g.fillStyle = t[2]; g.fillRect(0, h * 0.95, w, h * 0.05);
+  }],
+  /** One leaf of the parapet: a shallow drop with a bossed foot, in the tone of the wall. */
+  crest: [0.615, 0.94, (g, w, h) => { const t = ['#745b4d', '#614b3e', '#82675a', '#92776a'], c = w / 2; ground(g, w, h, t[2]); g.strokeStyle = t[1]; g.lineWidth = 0.02; g.beginPath(); for (const x of [0, w]) { g.moveTo(x, 0); g.lineTo(x, h * 0.72); } g.stroke(); relief(g, t, 0.05, (k) => { k.moveTo(c - 0.2, 0.05); k.bezierCurveTo(c - 0.27, h * 0.6, c - 0.16, h * 0.92, c, h * 0.93); k.bezierCurveTo(c + 0.16, h * 0.92, c + 0.27, h * 0.6, c + 0.2, 0.05); }); bulge(g, t, 0.012, (k) => { dot(k, c, h * 0.76, 0.075); leaf(k, c, h * 0.6, -Math.PI / 2, h * 0.46, 0.05); }); g.fillStyle = t[1]; g.beginPath(); for (const d of [-1, 1]) dot(g, c + d * 0.105, h * 0.42, 0.028); g.fill(); }],
   // ------------------------------------------------------------------ granite
+  /** Split faces of red granite, broken by the wedge: bright upper arrises, hollows in shadow. */
+  split0: [1.3, 0.62, (g, w, h) => splitStone(g, w, h, 11, [114, 91, 81])], split1: [1.3, 0.62, (g, w, h) => splitStone(g, w, h, 37, [105, 83, 74])], split2: [1.3, 0.62, (g, w, h) => splitStone(g, w, h, 83, [119, 95, 84])], split3: [1.3, 0.62, (g, w, h) => splitStone(g, w, h, 59, [127, 103, 92])],
   /** One eye of the entrance cornices, with its curling brows. */
   eye: [0.585, 0.44, (g, w, h, t = TONES.granite) => {
     ground(g, w, h, t[0]); const c = w / 2, y = h * 0.54;
@@ -115,7 +130,7 @@ const PAINT = {
   }],
   leafy: [0.64, 0.56, (g, w, h) => foliage(g, w, h, TONES.granite, { cell: 0.3, stem: 0.04 })],
   /** The roundel of the Adams Street arch: a ring, and a square cut cornerwise in a disc. */
-  medal: [0.36, 0.36, (g, w, h, t = TONES.granite) => { ground(g, w, h, t[0]); const c = w / 2; relief(g, t, 0.026, (k) => dot(k, c, c, 0.15)); bulge(g, t, 0.008, (k) => dot(k, c, c, 0.11)); g.fillStyle = t[1]; g.beginPath(); for (let i = 0; i < 4; i++) { const a = i * TAU / 4; (i ? g.lineTo : g.moveTo).call(g, c + 0.066 * Math.cos(a), c + 0.066 * Math.sin(a)); } g.fill(); bulge(g, t, 0.006, (k) => { for (const a of [0.785, 2.356, 3.927, 5.498]) leaf(k, c + 0.16 * Math.cos(a), c + 0.16 * Math.sin(a), a, 0.09, 0.035); }); }],
+  medal: [0.36, 0.36, (g, w, h, t = TONES.granite) => { ground(g, w, h, t[0]); const c = w / 2; relief(g, t, 0.022, (k) => dot(k, c, c, 0.158)); g.fillStyle = t[1]; g.beginPath(); dot(g, c, c, 0.14); g.fill(); bulge(g, t, 0.009, (k) => { for (let i = 0; i < 4; i++) { const a = i * TAU / 4, b = a + TAU / 4; if (!i) k.moveTo(c + 0.135 * Math.cos(a - 0.16), c + 0.135 * Math.sin(a - 0.16)); k.lineTo(c + 0.135 * Math.cos(a + 0.16), c + 0.135 * Math.sin(a + 0.16)); k.quadraticCurveTo(c + 0.05 * Math.cos(a + TAU / 8), c + 0.05 * Math.sin(a + TAU / 8), c + 0.135 * Math.cos(b - 0.16), c + 0.135 * Math.sin(b - 0.16)); } k.closePath(); }); g.fillStyle = t[1]; g.beginPath(); for (let i = 0; i < 4; i++) { const a = i * TAU / 4; (i ? g.lineTo : g.moveTo).call(g, c + 0.045 * Math.cos(a), c + 0.045 * Math.sin(a)); } g.fill(); }],
   /** Linked bars and eyes over the low window on Adams Street. */
   links: [0.28, 0.32, (g, w, h, t = TONES.granite) => { ground(g, w, h, t[1]); relief(g, t, 0.04, (k) => { k.moveTo(-0.05, h * 0.3); k.lineTo(w + 0.05, h * 0.3); k.moveTo(w / 2, 0.01); k.lineTo(w / 2, h * 0.6); }); relief(g, t, 0.03, (k) => { dot(k, 0, h * 0.62, 0.062); dot(k, w, h * 0.62, 0.062); k.moveTo(w / 2 - 0.07, h * 0.94); k.quadraticCurveTo(w / 2, h * 0.7, w / 2 + 0.07, h * 0.94); }); }],
   /** Mullions over the Adams door: ringed crosses between leaves. */
@@ -128,45 +143,62 @@ const PAINT = {
   /** A panel of the court's wrought balustrades: scrolls springing from a stem, and filled between. */
   lace: [0.56, 0.56, (g, w, h) => { const t = ['', '#2a2520', '#4d443a', '#756b5d']; foliage(g, w, h, t, { cell: 0.28, stem: 0.03 }); g.strokeStyle = t[2]; g.lineWidth = 0.022; g.strokeRect(0.005, 0.008, w - 0.01, h - 0.016); }, 200],
   /** The same work, closed in front of a dark ground: strings and fronts of the stairs. */
-  string: [0.72, 0.4, (g, w, h) => foliage(g, w, h, ['#1b1815', '#120f0d', '#443c33', '#62584b'], { cell: 0.2, stem: 0.022 })],
+  string: [0.72, 0.4, (g, w, h) => foliage(g, w, h, DARK, { cell: 0.2, stem: 0.022 })],
+  /** Great scrolls in low relief on the apron under the grand stair. */
+  scroll: [1.2, 0.6, (g, w, h) => foliage(g, w, h, DARK, { cell: 0.6, stem: 0.04 })],
+  /** Close stippled relief of the stair's side, the gallery posts and the lamps' drums. */
+  stipple: [0.3, 0.3, (g, w, h) => { ground(g, w, h, DARK[0]); for (let j = 0; j < 5; j++) for (let i = -1; i < 5; i++) bulge(g, DARK, 0.005, (k) => dot(k, (i + 0.5 + (j & 1) / 2) * w / 5, (j + 0.5) * h / 5, 0.02)); }],
+  /** Upright reeds and leaves of the iron frieze under the roof. */
+  reed: [0.24, 0.47, (g, w, h) => { ground(g, w, h, DARK[0]); bulge(g, DARK, 0.008, (k) => { leaf(k, w / 2, h * 0.97, -Math.PI / 2, h * 0.9, 0.06); for (const x of [0, w]) leaf(k, x, h * 0.97, -Math.PI / 2, h * 0.66, 0.045); }); }],
+  /** Pierced web of the ribs that carry the upper roof: round holes, and small ones between. */
+  web: [0.42, 0.42, (g, w, h) => { ground(g, w, h, '#5d564c'); g.globalCompositeOperation = 'destination-out'; g.beginPath(); for (const [x, y, r] of [[w / 2, h / 2, 0.13], [0, h * 0.24, 0.045], [w, h * 0.24, 0.045], [0, h * 0.76, 0.045], [w, h * 0.76, 0.045]]) dot(g, x, y, r); g.fill(); g.globalCompositeOperation = 'source-over'; g.strokeStyle = '#8a8274'; g.lineWidth = 0.012; g.beginPath(); dot(g, w / 2, h / 2, 0.138); g.stroke(); }],
   /** Pierced lattice of the stair risers. */
   riser: [0.3, 0.15, (g, w, h) => { ground(g, w, h, '#2b2621'); g.strokeStyle = '#8a816f'; g.lineWidth = 0.011; g.beginPath(); for (let i = -4; i < 9; i++) { g.moveTo(i * 0.0375, 0); g.lineTo(i * 0.0375 + h, h); g.moveTo(i * 0.0375 + h, 0); g.lineTo(i * 0.0375, h); } g.stroke(); g.fillStyle = '#9a917e'; g.fillRect(-0.02, 0, w + 0.04, 0.014); g.fillRect(-0.02, h - 0.014, w + 0.04, 0.02); }, 220],
   /** Crossed bars of the screen under the grand stair, clear between. */
   grille: [0.36, 0.36, (g, w, h) => { g.strokeStyle = '#3b342c'; g.lineWidth = 0.02; g.beginPath(); for (let i = -3; i < 7; i++) { g.moveTo(i * 0.09, 0); g.lineTo(i * 0.09 + h, h); g.moveTo(i * 0.09 + h, 0); g.lineTo(i * 0.09, h); } g.stroke(); g.fillStyle = '#5a5044'; g.beginPath(); for (let j = 0; j <= 8; j++) for (let i = 0; i <= 8; i++) if (!((i + j) & 1)) dot(g, i * 0.045, j * 0.045, 0.017); g.fill(); }],
-  /** Basket of the lamps. */
-  basket: [0.5, 0.56, (g, w, h) => { lacework(g, w, h, TONES.iron, 2); g.fillStyle = '#4a4239'; g.fillRect(-0.02, 0, w + 0.04, 0.035); g.fillRect(-0.02, h - 0.03, w + 0.04, 0.05); }],
   /** Fascia of the gallery and the head of the walls: upright leaves in two heights. */
-  fascia: [0.34, 0.3, (g, w, h, t = ['#2b2621', '#1c1815', '#857c6c', '#aaa08e']) => { ground(g, w, h, t[0]); bulge(g, t, 0.009, (k) => { for (const x of [0, w]) leaf(k, x, h * 0.96, -Math.PI / 2, h * 0.86, 0.055); leaf(k, w / 2, h * 0.96, -Math.PI / 2, h * 0.62, 0.05); }); relief(g, t, 0.016, (k) => { for (const x of [0, w / 2, w]) for (const d of [-1, 1]) spiral(k, x + d * 0.045, h * 0.3, 0.032, d > 0 ? 2.6 : 0.5, d * 1.1); }); }],
+  fascia: [0.34, 0.3, (g, w, h, t = ['#4f483e', '#3c362e', '#766d5e', '#8f8675']) => { ground(g, w, h, t[0]); bulge(g, t, 0.009, (k) => { for (const x of [0, w]) leaf(k, x, h * 0.96, -Math.PI / 2, h * 0.86, 0.055); leaf(k, w / 2, h * 0.96, -Math.PI / 2, h * 0.62, 0.05); }); relief(g, t, 0.016, (k) => { for (const x of [0, w / 2, w]) for (const d of [-1, 1]) spiral(k, x + d * 0.045, h * 0.3, 0.032, d > 0 ? 2.6 : 0.5, d * 1.1); }); }],
   // ------------------------------------------------------------------ glass, floors and marble
   /** Leaded roof glass: the lines only, clear between. Squares set cornerwise in squares. */
-  leads: [0.88, 0.88, (g, w, h) => { const n = 4, p = w / n; g.strokeStyle = '#8b867c'; g.lineWidth = 0.016; g.beginPath(); for (let i = 0; i <= n; i++) { g.moveTo(i * p, 0); g.lineTo(i * p, h); g.moveTo(0, i * p); g.lineTo(w, i * p); } g.stroke(); g.lineWidth = 0.014; g.beginPath(); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = (i + 0.5) * p, y = (j + 0.5) * p, d = (i + j) & 1 ? 1 : -1; g.moveTo(x - d * p / 2, y + p / 2); g.bezierCurveTo(x - d * p * 0.5, y - p * 0.2, x + d * p * 0.5, y + p * 0.2, x + d * p / 2, y - p / 2); } g.stroke(); }],
+  leads: [0.9, 0.9, (g, w, h) => { const n = 6, p = w / n; g.strokeStyle = '#f2eee4'; g.lineWidth = 0.013; g.beginPath(); for (let i = 0; i <= n; i++) { g.moveTo(i * p, 0); g.lineTo(i * p, h); g.moveTo(0, i * p); g.lineTo(w, i * p); } g.stroke(); g.strokeStyle = '#ffffff'; g.lineWidth = 0.009; g.beginPath(); for (let j = 0; j < n; j++) for (let i = (j & 1); i < n; i += 2) { const x = (i + 0.5) * p, y = (j + 0.5) * p; g.moveTo(x - p / 2, y); g.lineTo(x, y - p / 2); g.lineTo(x + p / 2, y); g.lineTo(x, y + p / 2); g.closePath(); } g.stroke(); }, 210],
   /** The court floor: small marble mosaic, mottled, worn paler in the walks. */
   mosaic: [1.8, 1.8, (g, w, h) => { const r = seeded(77), n = 72, p = w / n; ground(g, w, h, '#98917f'); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = Math.sin(TAU * i / n) * Math.cos(TAU * j / n) * 7 + Math.sin(TAU * (2 * i + j) / n) * 5 + Math.cos(TAU * (i - 3 * j) / n) * 5, k = Math.round(176 + a + (r() - 0.5) * 46); g.fillStyle = r() < 0.06 ? '#8b8272' : `rgb(${k},${Math.round(k * 0.965)},${Math.round(k * 0.9)})`; g.fillRect(i * p + 0.0015, j * p + 0.0015, p - 0.003, p - 0.003); } }, 130],
-  /** A dark border of the same mosaic. */
-  border: [0.9, 0.3, (g, w, h) => { ground(g, w, h, '#a9a292'); g.fillStyle = '#5c5548'; g.fillRect(-0.02, 0.02, w + 0.04, 0.035); g.fillRect(-0.02, h - 0.055, w + 0.04, 0.035); g.strokeStyle = '#6d6556'; g.lineWidth = 0.02; g.beginPath(); for (let i = 0; i < 4; i++) { const x = i * w / 3; g.moveTo(x - 0.1, h / 2); g.lineTo(x, h / 2 - 0.07); g.lineTo(x + 0.1, h / 2); g.lineTo(x, h / 2 + 0.07); g.closePath(); } g.stroke(); }, 110],
   carpet: [1.5, 1.5, (g, w, h) => { const r = seeded(19), n = 60, p = w / n; ground(g, w, h, '#47413a'); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = Math.round(82 + (r() - 0.5) * 34); g.fillStyle = `rgb(${k},${Math.round(k * 0.93)},${Math.round(k * 0.82)})`; g.fillRect(i * p + 0.002, j * p + 0.002, p - 0.004, p - 0.004); } }, 110],
   slab0: [1.1, 1.4, (g, w, h) => marble(g, w, h, 5), 110], slab1: [1.1, 1.4, (g, w, h) => marble(g, w, h, 23), 110], slab2: [1.1, 1.4, (g, w, h) => marble(g, w, h, 61), 110],
+  /** A gathered muslin half curtain, hung on a rod. */
+  curtain: [0.9, 1.3, (g, w, h) => { const r = seeded(7); ground(g, w, h, '#6b6558'); let x = -0.02; while (x < w) { const b = 0.045 + r() * 0.06, s = g.createLinearGradient(x, 0, x + b, 0), k = Math.round(112 + r() * 34); s.addColorStop(0, '#4d483e'); s.addColorStop(0.45, `rgb(${k},${Math.round(k * 0.95)},${Math.round(k * 0.84)})`); s.addColorStop(1, '#575145'); g.fillStyle = s; g.fillRect(x, 0, b + 0.002, h); x += b; } const d = g.createLinearGradient(0, 0, 0, h); d.addColorStop(0, 'rgba(30,26,20,0.45)'); d.addColorStop(0.12, 'rgba(30,26,20,0)'); d.addColorStop(1, 'rgba(30,26,20,0.3)'); g.fillStyle = d; g.fillRect(0, 0, w, h); }, 110],
   /** Fine gilt and marble mosaic of the vestibule borders. */
-  gilt: [0.84, 0.42, (g, w, h) => { foliage(g, w, h, ['#614b25', '#4d3a1b', '#cdc4ae', '#ebe5d5'], { cell: 0.21, stem: 0.022 }); }, 200],
+  gilt: [0.84, 0.42, (g, w, h) => { // close-set curling leaves that fill the whole band, no two alike
+    const r = seeded(19), t = ['#614b25', '#4d3a1b', '#cdc4ae', '#ebe5d5'], nx = 8, ny = 4, C = []; ground(g, w, h, t[0]);
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) C.push([(i + 0.5 + (j & 1) * 0.5 + (r() - 0.5) * 0.4) * w / nx, (j + 0.5 + (r() - 0.5) * 0.36) * h / ny, 0.046 + r() * 0.016, r() * TAU, r() < 0.5 ? 1 : -1]);
+    const each = (f) => { for (const a of [-w, 0, w]) for (const b of [-h, 0, h]) for (const [x, y, q, e, d] of C) if (x + a > -0.15 && x + a < w + 0.15 && y + b > -0.15 && y + b < h + 0.15) f(x + a, y + b, q, e, d); };
+    for (const [c, off] of [[t[1], 0.005], [t[2], 0]]) { g.fillStyle = c; each((x, y, q, e, d) => { // a leaf that swells and winds into an eye, with two lobes at its back
+      const N = 16, L = [], R = []; for (let k = 0; k <= N; k++) { const v = k / N, a = e + d * v * 4.6, m = q * (1.15 - v * 0.82), b = 0.014 * Math.sin(Math.PI * Math.min(1, v * 1.15 + 0.08)) ** 0.7 + 0.002; L.push([x + off + (m + b) * Math.cos(a), y + off + (m + b) * Math.sin(a)]); R.push([x + off + (m - b) * Math.cos(a), y + off + (m - b) * Math.sin(a)]); }
+      g.beginPath(); [...L, ...R.reverse()].forEach((p, k) => (k ? g.lineTo(...p) : g.moveTo(...p))); g.closePath(); g.fill(); g.beginPath(); dot(g, x + off, y + off, q * 0.24); g.fill();
+      g.beginPath(); for (const v of [0.05, 0.9]) { const a = e + d * v; leaf(g, x + off + q * 1.1 * Math.cos(a), y + off + q * 1.1 * Math.sin(a), a - d * 0.9, q * 0.95, q * 0.26); } g.fill(); }); }
+  }, 200],
 };
+/** Low relief in the court's dark iron. */
+const DARK = ['#2f2923', '#241f1a', '#3d362e', '#4f473c'];
+/** The broken face of a granite block: a rough height, lit from the upper left, with fine grit over it. */
+function splitStone(g, w, h, seed, [R, G, B]) { // flat chips that meet at sharp edges, a pale pitched top and a dark foot
+  const r = seeded(seed), N = 64, T = Array.from({ length: N * N }, r), at = (x, y) => T[((y % N + N) % N) * N + ((x % N + N) % N)], ease = (t) => t * t * (3 - 2 * t);
+  const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = ease(x - i), v = ease(y - j); return (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v; };
+  const chips = (size) => { const nx = Math.ceil(w / size) + 1, ny = Math.ceil(h / size) + 1, c = Array.from({ length: nx * ny }, (_, i) => [((i % nx) + r() - 0.3) * size, (Math.floor(i / nx) + r() - 0.3) * size, r() * 2 - 1]);
+    return (x, y) => { const X = Math.floor(x / size), Y = Math.floor(y / size); let b = 9, v = 0; for (let j = Y - 1; j <= Y + 1; j++) for (let i = X - 1; i <= X + 1; i++) { if (i < 0 || j < 0 || i >= nx || j >= ny) continue; const q = c[j * nx + i], e = Math.hypot((q[0] - x) * 0.75 + (q[1] - y) * 0.3, q[1] - y); if (e < b) { b = e; v = q[2] * 0.55 + Math.max(-1, Math.min(1, (q[1] - y) / size * 1.5)) * 0.75; } } return v; }; };
+  const big = chips(0.24), mid = chips(0.1), small = chips(0.04), d = 1 / 150;
+  for (let y = 0; y < h; y += d) for (let x = 0; x < w; x += d) {
+    const a = (noise(x * 14, y * 14) - 0.5) * 0.07, b = (noise(x * 14 + 31, y * 14 + 17) - 0.5) * 0.07, e = (noise(x * 6 + 3, 4) - 0.5) * 0.1, q = y / h;
+    const edge = q < 0.16 + e ? 0.2 : q > 0.8 + e ? -0.34 * Math.min(1, (q - 0.8 - e) / 0.1) : 0;
+    const k = Math.max(0.42, Math.min(1.5, 1 + big(x + a, y + b) * 0.1 + mid(x + a, y + b) * 0.14 + small(x + a * 0.5, y + b * 0.5) * 0.1 + edge + (noise(x * 5, y * 5) - 0.5) * 0.16)) * (0.91 + 0.18 * r());
+    g.fillStyle = `rgb(${Math.min(255, Math.round(R * k))},${Math.min(255, Math.round(G * k))},${Math.min(255, Math.round(B * k))})`; g.fillRect(x, y, d * 1.05, d * 1.05); }
+}
 function frame(g, w, h, t) { g.strokeStyle = t[2]; g.lineWidth = 0.05; g.strokeRect(0.02, 0.02, w - 0.04, h - 0.04); g.strokeStyle = t[1]; g.lineWidth = 0.008; g.strokeRect(0.003, 0.003, w - 0.006, h - 0.006); }
 /** A carved stone with an oval boss in crossing straps. */
 function strap(g, w, h, ry, t = TONES.granite) {
   ground(g, w, h, t[0]); frame(g, w, h, t); const c = w / 2, y = h / 2;
   relief(g, t, 0.046, (k) => { k.moveTo(c + 0.14, y); k.ellipse(c, y, 0.14, ry, 0, 0, TAU); for (const a of [-1, 1]) for (const b of [-1, 1]) { k.moveTo(c + a * 0.05, y + b * (ry + 0.01)); k.lineTo(c + a * 0.12, y + b * 0.25); k.moveTo(c + a * 0.14, y + b * 0.05); k.bezierCurveTo(c + a * 0.26, y + b * 0.05, c + a * 0.16, y + b * 0.2, c + a * 0.27, y + b * 0.25); } });
   bulge(g, t, 0.014, (k) => { k.ellipse(c, y, 0.08, ry * 0.62, 0, 0, TAU); k.closePath(); }); bulge(g, t, 0.008, (k) => { for (const a of [-1, 1]) for (const b of [-1, 1]) dot(k, c + a * 0.235, y + b * 0.12, 0.03); });
-}
-/** Wrought scrollwork on a clear ground, dense as in the 1888 plates. */
-function lacework(g, w, h, t, n = 2) {
-  const p = w / n; g.lineCap = 'round';
-  const trace = (k) => { for (let i = -1; i <= n; i++) { const x = (i + 0.5) * p, d = 1;
-    k.moveTo(x - p / 2, 0); k.lineTo(x - p / 2, h);
-    for (const s of [-1, 1]) { k.moveTo(x, h); k.bezierCurveTo(x + s * p * 0.1, h * 0.72, x + s * p * 0.46, h * 0.8, x + s * p * 0.42, h * 0.56); spiral(k, x + s * p * 0.21, h * 0.6, p * 0.21, s > 0 ? 0 : Math.PI, -s * 1.35); k.moveTo(x, 0); k.bezierCurveTo(x + s * p * 0.1, h * 0.28, x + s * p * 0.46, h * 0.18, x + s * p * 0.42, h * 0.38); spiral(k, x + s * p * 0.21, h * 0.3, p * 0.21, s > 0 ? 0 : Math.PI, s * 1.35); spiral(k, x + s * p * 0.3, h * 0.93, p * 0.14, s > 0 ? 3 : 0.1, s * 1.1); spiral(k, x + s * p * 0.3, h * 0.07, p * 0.14, s > 0 ? 3 : 0.1, -s * 1.1); }
-    k.moveTo(x, h * 0.3); k.lineTo(x, h * 0.7); void d; } };
-  g.strokeStyle = t[2]; g.lineWidth = 0.019; g.beginPath(); trace(g); g.stroke();
-  g.fillStyle = t[2]; g.beginPath(); for (let i = -1; i <= n; i++) { const x = (i + 0.5) * p; for (const s of [-1, 1]) { leaf(g, x, h * 0.47, s > 0 ? -0.5 : Math.PI + 0.5, p * 0.42, 0.024); leaf(g, x, h * 0.47, s > 0 ? 0.5 : Math.PI - 0.5, p * 0.42, 0.024); dot(g, x + s * p * 0.21, h * 0.6, 0.022); dot(g, x + s * p * 0.21, h * 0.3, 0.022); } dot(g, x, h * 0.47, 0.03); } g.fill();
-  g.strokeStyle = t[3]; g.lineWidth = 0.0055; g.save(); g.translate(-0.004, -0.004); g.beginPath(); trace(g); g.stroke(); g.restore();
-  g.fillStyle = t[2]; g.fillRect(-0.02, 0, w + 0.04, 0.02); g.fillRect(-0.02, h - 0.02, w + 0.04, 0.03);
 }
 /** One slab of veined white marble with its joint. */
 function marble(g, w, h, seed) {

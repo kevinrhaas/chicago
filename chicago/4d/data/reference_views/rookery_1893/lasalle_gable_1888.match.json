@@ -2,30 +2,30 @@
   "structure_id": "rookery_1893",
   "view": "lasalle_gable_1888",
   "model": "renderers/web/js/city-1893/rookery.js",
-  "model_sha256": "e4eeb2cb6a7abbfab6cc550f257a7b2e107ba0a0ec83d2ac123e410b91883dc5",
+  "model_sha256": "e1a2e1db246e4c2d1102c4b3a538252250f35f49ddd67db4c57fabfebd22b2b2",
   "camera_sha256": "98d407bec65ab7318c8c93cb1696e15dde1d0b5114f9e0749cf6dc69a2f5a350",
   "photo_sha256": "09bfc92124c6360395ee7bb44a929450fd5799ed04f17787aea7fd7b0495f0d6",
   "side_by_side": "docs/RESEARCH/photo-match/rookery_1893/lasalle_gable_1888-side-by-side.jpg",
   "verdict": "unreviewed",
   "differences": [
     {
-      "what": "Windows had centre bars and a high meeting rail; now one pane over one, meeting at mid height",
+      "what": "The band at the neck of the turrets was nearly black with pale leaves; now it is stone-coloured, with pointed leaves between capped bosses",
       "status": "fixed"
     },
     {
-      "what": "Brick was mottled; it is now smooth, in fine even courses",
+      "what": "The gable scrolls were bent ribbons with cut ends; they are retraced from the plate as rounded rolls that curl to a boss",
       "status": "fixed"
     },
     {
-      "what": "The frieze is now an interlaced strand with volutes and eyes; a border of waves and leafy spandrels frame the great window",
+      "what": "The reeds of the turrets were uneven; now even flutes all round, scalloped at the top",
       "status": "fixed"
     },
     {
-      "what": "The gable scrolls are rounder, with bosses at their ends",
+      "what": "The leaves of the parapet have round lips",
       "status": "fixed"
     },
     {
-      "what": "The vine in the gable follows the main stems; small tendrils are left out",
+      "what": "A few tendrils of the gable, hidden in shadow in the plate, are left out",
       "status": "within tolerance"
     },
     {

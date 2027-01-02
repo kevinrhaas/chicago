@@ -2,27 +2,39 @@
   "structure_id": "rookery_1893",
   "view": "vestibule_1888",
   "model": "renderers/web/js/city-1893/rookery.js",
-  "model_sha256": "e4eeb2cb6a7abbfab6cc550f257a7b2e107ba0a0ec83d2ac123e410b91883dc5",
+  "model_sha256": "e1a2e1db246e4c2d1102c4b3a538252250f35f49ddd67db4c57fabfebd22b2b2",
   "camera_sha256": "6770d3f3665c7e2330447776859d6b5b8a7a8bc1418441f5286018c265e48259",
   "photo_sha256": "7ee07113e39df67ef60481cc403eb33ed3fccbe9319b0776b0ccce4db633b3ee",
   "side_by_side": "docs/RESEARCH/photo-match/rookery_1893/vestibule_1888-side-by-side.jpg",
   "verdict": "unreviewed",
   "differences": [
     {
-      "what": "The ceiling beams had no undersides; it is now boarded under crossing pairs of solid beams",
+      "what": "The balustrade was a thin lattice; now a slab 21 cm thick with two rows of small square holes under a deep rail",
       "status": "fixed"
     },
     {
-      "what": "Walls are veined marble in jointed slabs",
+      "what": "The windows had stripes; now gathered curtains below the sash rail",
       "status": "fixed"
     },
     {
-      "what": "The gilt borders are fine leafy work and follow the arch without steps",
+      "what": "The gilt borders keep one scale everywhere; the strip at the right stands clear of the arch and the one at the left is parted from the corner field",
       "status": "fixed"
     },
     {
-      "what": "Slivers over the side arches and beside the first lift are closed",
+      "what": "Side-arch ceilings are marble and the slit beside the first lift is closed",
       "status": "fixed"
+    },
+    {
+      "what": "The beams of the lift hall, the way under the bridge and the court end run on in the same lines",
+      "status": "fixed"
+    },
+    {
+      "what": "The glass over the street doors is dark from outside and bright from within, in a full half-round frame; the door lights show inside too",
+      "status": "fixed"
+    },
+    {
+      "what": "The great arch stands about 0.2 m short of the plate at its right side",
+      "status": "within tolerance"
     },
     {
       "what": "A pale handrail beside the round post at the lower right is not drawn; where it leads is not clear",
