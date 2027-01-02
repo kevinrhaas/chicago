@@ -31,7 +31,7 @@ export const FAR_FADE_M = 8;
 export const FAR_EYES_M = 32, farSeen = (b) => [b.inner + b.in_m + 0.1, b.outer - b.out_m - 0.1];
 /** Which band a card's ring belongs to, and its rank there. */
 export function farBand([outer, fade, inner, fadeIn]) {
-  for (const b of FAR_BANDS) { const rank = (inner - b.inner) / b.in_m; if (rank > -1e-4 && rank < 1 && Math.abs(b.outer - b.out_m * rank - outer) < 1e-2 && fade === FAR_FADE_M && fadeIn === FAR_FADE_M) return [b, rank]; }
+  for (const b of FAR_BANDS) { const rank = (inner - b.inner) / b.in_m; if (rank > -1e-4 && rank < 1 + 1e-4 && Math.abs(b.outer - b.out_m * rank - outer) < 1e-2 && fade === FAR_FADE_M && fadeIn === FAR_FADE_M) return [b, rank]; }
   throw new Error(`the web stands a far card from ${inner} to ${outer} m, which is none of its bands as we know them`);
 }
 

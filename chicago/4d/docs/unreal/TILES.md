@@ -487,6 +487,7 @@ as the blue of the web's stem picture says (carried as a normal picture). Left o
 from before says nothing of this light (no `plants.glow_most`), and its plants keep the year's leaves. Measured on 1812's
 prairie, same eye, web then Unreal (1 January 2027): lightness near 85 and 87, in the middle 86 and 93, the darkest twentieth 42
 and 39, hue 85 and 79 degrees, saturation 0.82 and 0.71. 1835 is not measured with it yet.
+Still different: the grass is slightly yellower and less saturated than the web's, and a few blades close to the eye stay dark.
 
 Open: 1871's leaves stand at about a third of the web's brightness. The web multiplies that year's
 sky by six, which its scene file calls a grade and not a measurement, and that is not copied here.

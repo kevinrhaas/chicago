@@ -36,7 +36,10 @@ for (const b of FAR_BANDS.slice(1)) {
   check(`${b.kin}: each spot is seen by ${least} eyes or more, between ${lo} and ${hi} m`, least >= 2);
   const [got, rank] = farBand([b.outer - b.out_m * 0.3, 8, b.inner + b.in_m * 0.3, 8]); check(`${b.kin}: its ring tells it`, got === b && Math.abs(rank - 0.3) < 1e-6);
 }
+// The page keeps a ring as 32-bit numbers, so the last card of a band can come back a hair past it (1812 has one: 34 to 52.0000038 m).
+for (const b of FAR_BANDS) for (const k of [0, 1]) { const ring = [...new Float32Array([b.outer - b.out_m * k + (k ? 4e-6 : 0), 8, b.inner + b.in_m * k, 8])]; check(`${b.kin ?? 'first'}: the ${k ? 'last' : 'first'} card of the band is one of it`, farBand(ring)[0] === b); }
 refuses('a ring the web did not have', () => farBand([90, 8, 22, 8]));
+refuses('a ring past the last card of its band', () => farBand([51.9, 8, 34.1, 8]));
 const [dir, name] = process.argv.slice(2);
 if (dir) {
   const m = JSON.parse(fs.readFileSync(path.join(dir, 'MANIFEST.json'))), [i, j] = name.match(/^e(-?\d+)_n(-?\d+)$/).slice(1).map(Number), at = m.tiles[name].origin, reach = [62, 28, 140], real = { east: i * TILE_M, north: j * TILE_M, reach, shapes: [], plants: [] };
