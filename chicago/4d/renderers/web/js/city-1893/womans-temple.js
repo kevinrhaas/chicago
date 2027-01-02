@@ -497,7 +497,7 @@ function base(kit, { orders, ringOf, boss, scroll, leaf, lunette, turned }) {
     }
   });
   /** Rock-faced stones laid over a stretch of wall, clear of the openings. */
-  function rock(W, p, q, y0, y1, z, rows, holes, phase = 0, lines = null, run = 1) {
+  function rock(W, p, q, y0, y1, z, rows, holes, phase = 0, lines = null, run = 1, upper = [p, q]) {
     // broad courses with a thin one laid in after every second, as the entrance photograph shows them
     const size = Array.from({ length: rows }, (_, r) => (rows > 3 && (r + phase) % 3 === 2 ? 0.5 : rows > 3 ? 1.2 : 1)), all = size.reduce((a, b) => a + b, 0);
     const beds = lines ? lines.slice() : [y0]; if (!lines) size.forEach((v) => beds.push(beds[beds.length - 1] + v * (y1 - y0) / all));
@@ -514,7 +514,7 @@ function base(kit, { orders, ringOf, boss, scroll, leaf, lunette, turned }) {
         W.poly(t, tint); }
     }
     for (let r = 0; r < rows; r++) {
-      const y = beds[r], h = beds[r + 1] - y, mid = y + h / 2; let runs = [[p, q, p, q]];     // ends at the lower bed, then at the upper
+      const y = beds[r], h = beds[r + 1] - y, mid = y + h / 2; let runs = [[p, q, ...upper]];     // ends at the lower bed, then at the upper
       const cut = (s, lo, hi) => { runs = runs.flatMap(([a, b, c, d]) => [[a, Math.min(b, s - lo), c, Math.min(d, s - hi)], [Math.max(a, s + lo), b, Math.max(c, s + hi), d]].filter(([a2, b2, c2, d2]) => b2 - a2 + d2 - c2 > 0.24 && b2 > a2 && d2 > c2)); };
       for (const o of holes) {
         if (mid < o.y - 0.1) continue;
@@ -562,7 +562,7 @@ function base(kit, { orders, ringOf, boss, scroll, leaf, lunette, turned }) {
   /* ---- the porch across the court ---- */
   const X = kit.wall([[0.02, 2 * MID - IN], [0.02, IN]]), c = X.length / 2, half2 = X.length / 2;
   // The arch, measured on both entrance pictures: its sides rise straight to 5.02 m, and the curve over them rises 0.95 m less than half its width.
-  const RO = 4.66, YS = 5.02, YT = 4.42, CAP = 3.81, LESS = 0.95, arched = (r, a) => [r * Math.cos(a), YS + (r - LESS) * Math.sin(a)];
+  const RO = 4.66, YS = 5.02, YT = 4.42, CAP = 3.81, FACE = 4.8, LESS = 0.95, arched = (r, a) => [r * Math.cos(a), YS + (r - LESS) * Math.sin(a)];
   // the beds beside the arch: four tall courses, a thin one level with the windows' transom, and a tall one; the pedestals' joints meet them
   const COURSES = [0.41, 1.08, 1.7, 2.28, 2.86, 3.11, 3.8];
   const past = (x, y, r) => (y < YS ? Math.abs(x) - r : (Math.hypot(x / r, (y - YS) / (r - LESS)) - 1) * (r - 0.5));      // how far outside the curve of half-width r
@@ -585,10 +585,11 @@ function base(kit, { orders, ringOf, boss, scroll, leaf, lunette, turned }) {
       const own = wins.filter((o) => o.s > p && o.s < q);
       const up = own.filter((o) => o.y > 4), low = own.filter((o) => o.y < 4), head = up[0].y + up[0].h, lintel = (o, t) => [{ s: o.s, w: o.w + 0.6, y: o.y + o.h, h: t }];
       rock(X, p, q, Y.belt + 0.2, head, 0, 7, up); rock(X, p, q, head, head + 0.52, 0, 1, lintel(up[0], 0.52)); rock(X, p, q, head + 0.52, 9.24, 0, 2, [], 1);
-      const [l, e] = k < 0 ? [p, c - 4.95] : [c + 4.95, q], far = (x) => x + k * 0.14; rock(X, l, e, 0.41, 3.8, 0.03, 6, low, 1, COURSES); rock(X, k < 0 ? l : far(l), k < 0 ? far(e) : e, 3.8, 4.33, 0.03, 1, lintel(low[0], 0.53));
+      const [l, e] = k < 0 ? [p, c - 4.95] : [c + 4.95, q], far = (x) => x + k * 0.14; rock(X, l, e, 0.41, 3.8, 0.03, 6, low, 1, COURSES); 
+      // over the pedestal the two rough courses run right in to the carved band, cut to its slant
+      const course = (y0, y1, z, out, d0, d1, holes) => (k < 0 ? rock(X, out, c - d0, y0, y1, z, 1, holes, 0, null, 1, [out, c - d1]) : rock(X, c + d0, out, y0, y1, z, 1, holes, 0, null, 1, [c + d1, out]));
+      course(3.8, 4.33, 0.04, k < 0 ? l : e, 4.93, 4.7, lintel(low[0], 0.53)); course(4.33, FACE, 0.02, c + k * (K + 0.4), 4.672, RO, []);
       for (const [o, t, z] of [[up[0], 0.52, 0], [low[0], 0.53, 0.03]]) rock(X, o.s - o.w / 2 - 0.3, o.s + o.w / 2 + 0.3, o.y + o.h, o.y + o.h + t, z, 1, [], 3, null, 4);   // one great lintel stone
-      // the rough course the spandrel's carving stands on
-      const [g, j] = k < 0 ? [c - K - 0.4, c - 5.09] : [c + 5.09, c + K + 0.4]; rock(X, g, j, 4.33, 4.8, 0.01, 1, []);
     }
     rock(X, 0.05, X.length - 0.05, 9.46, 10.1, 0.02, 2, [], 0, null, 2.2);
   });
@@ -634,8 +635,10 @@ function base(kit, { orders, ringOf, boss, scroll, leaf, lunette, turned }) {
     if (!side) { const t = l - LEG; let i = 1; while (i < 400 && steps[i] < t) i++; [x, y] = arched(r, Math.PI * (i - 1 + (t - steps[i - 1]) / (steps[i] - steps[i - 1])) / 400); }
     const q = X.point(c + x, 0, z, 0); return [q[0], q[1], y];
   };
-  const sweep = (r0, z0, r1, z1, m, n = NS) => { for (let i = 0; i < n; i++) { const a = Math.PI * i / n, b = Math.PI * (i + 1) / n; kit.quad(at(r0, a, z0), at(r1, a, z1), at(r1, b, z1), at(r0, b, z0), m); } };
-  sweep(RO + 0.42, Z[0], RO, Z[0], graniteCut); sweep(RO + 0.42, 0, RO + 0.42, Z[0], graniteCut); sweep(RO, Z[0], RO - 0.06, Z[1], graniteCut);
+  const sweep = (r0, z0, r1, z1, m, n = NS, cut = 0) => { for (let i = 0; i < n; i++) { const a = Math.max(cut, Math.PI * i / n), b = Math.min(Math.PI - cut, Math.PI * (i + 1) / n); if (b <= a) continue; kit.quad(at(r0, a, z0), at(r1, a, z1), at(r1, b, z1), at(r0, b, z0), m); } };
+  // the ring's smooth face ends level with the foot of the spandrel carving; rough stone carries on below it
+  const END = (FACE - YT) / ALONG * Math.PI;
+  sweep(RO + 0.42, Z[0], RO, Z[0], graniteCut, NS, END); sweep(RO + 0.42, 0, RO + 0.42, Z[0], graniteCut, NS, END); sweep(RO, Z[0], RO - 0.06, Z[1], graniteCut, NS, light ? 0 : END);
   sweep(RO - 0.06, Z[1], RI, Z[2], graniteCut); sweep(RI, Z[2], RI, Z[3], graniteCut);
   kit.fine(() => {
     // the soffit's carving: a winding stem in each edge band and mirrored leaves in the broad one, plain fillets between
@@ -647,7 +650,7 @@ function base(kit, { orders, ringOf, boss, scroll, leaf, lunette, turned }) {
     // the ring's joints: stones of half a metre up the sides, narrow ones of uneven width over the head
     const wide = [0.3, 0.23, 0.36, 0.27, 0.4, 0.22, 0.33, 0.26, 0.37, 0.29];
     for (const [side, from, end] of [[1, 0, ALONG / 2], [-1, 4, ALONG / 2 - 0.2]]) for (let l = 0, i = from; l < end; i++) {
-      const g = l / ALONG, a = (side > 0 ? l : ALONG - l) / ALONG * Math.PI; kit.bar(at(RO + 0.01, a, Z[0] + 0.004), at(RO + 0.41, a, Z[0] + 0.004), 0.008, graniteDark, 3);
+      const g = l / ALONG, a = (side > 0 ? l : ALONG - l) / ALONG * Math.PI; if (l > 0.5) kit.bar(at(RO + 0.01, a, Z[0] + 0.004), at(RO + 0.41, a, Z[0] + 0.004), 0.008, graniteDark, 3);
       l += (g < 0.2 ? 0.5 : g < 0.28 ? 0.42 : wide[i % 10]) / 1.14;
     }
     // joints of the plain arch within
@@ -663,10 +666,17 @@ function base(kit, { orders, ringOf, boss, scroll, leaf, lunette, turned }) {
     // (two walls, splay and jamb: one wall would mitre the frame back at the corner between them)
     const wallOf = (q) => kit.wall((k < 0 ? q : q.reverse()).map(([z, d]) => [0.02 + z, MID + k * d])), J = wallOf(light ? [[0.08, 4.93], [Z[2], RI]] : [[0, 5.019], [-1.411, 3.739]]), jamb = wallOf([[Z[2], RI], [-2.65, RI]]), face = J.length;
     J.rect(0, J.length, 0, CAP, 0, graniteCut); jamb.rect(0, jamb.length, 0, YT, 0, graniteCut);
-    // the ring's last stone tapers down onto the pedestal's cap, and the soffit beside it turns to meet the frame, in one surface
-    const on = (d, z, y) => X.point(c + k * d, y, z), put = (...q) => kit.quad(...(k < 0 ? q : q.reverse()), graniteCut), turn = (q) => on(...q, YT);
+    // the soffit turns down onto the pedestal's cap to meet the frame, in one surface; outside it stands the bed of the rough courses
+    const on = (d, z, y) => X.point(c + k * d, y, z), put = (...q) => kit.quad(...(k < 0 ? q : q.reverse()), graniteCut), both = (q, m) => { const t = q.map(([d, z, y]) => on(d, z, y)); for (const w of [t, t.slice().reverse()]) if (t.length === 3) kit.tri(...w, m); else kit.quad(...w, m); }, turn = (q) => on(...q, YT);
     const ring = [[RO + 0.42, 0], [RO + 0.42, Z[0]], [RO, Z[0]], [RO - 0.06, Z[1]], [RI, Z[2]]], sill = [[RO + 0.42, 0], [RO + 0.42, 0.08], [4.93, 0.08], [4.9, 0.047], [RI, Z[2]]];
-    for (let i = 0; i < 4; i++) for (let j = 0, n = i === 3 && !light ? 6 : 1; j < n; j++) { const mix = (q, t) => [0, 1].map((e) => q[i][e] + (q[i + 1][e] - q[i][e]) * t); put(turn(mix(ring, j / n)), on(...mix(sill, j / n), CAP), on(...mix(sill, (j + 1) / n), CAP), turn(mix(ring, (j + 1) / n))); }
+    if (light) X.poly([[RO + 0.42, FACE], [RO + 0.42, CAP], [4.93, CAP], [RO, YT], [RO, FACE]].map(([d, y]) => [c + k * d, y, y < 4 ? 0.08 : 0.06])[k > 0 ? 'slice' : 'reverse'](), granite);
+    else {
+      both([[4.93, 0.06, CAP], [5.1, 0.04, CAP], [5.1, 0.04, 4.33], [4.7, 0.04, 4.33]], granite); both([[4.7, 0.04, 4.33], [5.1, 0.02, 4.33], [5.1, 0.02, FACE], [RO, 0.03, FACE]], granite); both([[4.7, 0.04, 4.33], [RO, 0.03, FACE], [RO, 0.03, YT]], granite);
+      // the turn from the rough stone to the carved band, and the underside of the ring's face
+      both([[4.93, 0.06, CAP], [RO, 0.03, YT], [RO - 0.06, Z[1], YT], [4.9, 0.047, CAP]], granite); both([[RO, 0.03, YT], [RO, 0.03, FACE], [RO - 0.06, Z[1], FACE], [RO - 0.06, Z[1], YT]], granite);
+      both([[RO + 0.42, 0, FACE], [RO + 0.42, Z[0], FACE], [RO, Z[0], FACE], [RO, 0, FACE]], graniteCut); both([[RO, Z[0], FACE], [RO - 0.06, Z[1], FACE], [RO, 0, FACE]], graniteCut);
+    }
+    for (let i = light ? 2 : 3; i < 4; i++) for (let j = 0, n = i === 3 && !light ? 6 : 1; j < n; j++) { const mix = (q, t) => [0, 1].map((e) => q[i][e] + (q[i + 1][e] - q[i][e]) * t); put(turn(mix(ring, j / n)), on(...mix(sill, j / n), CAP), on(...mix(sill, (j + 1) / n), CAP), turn(mix(ring, (j + 1) / n))); }
     for (const q of [[RO + 0.42, 0], [RO + 0.42, 0.08], [4.93, 0.08], [4.93, 0]].map(([d, z]) => on(d, z, CAP)).reduce((l, p, i, all) => (i ? l : [all, all.slice().reverse()]), 0)) kit.quad(...q, graniteCut);   // the little return under it
     /** A place on that soffit: t from front to back, e from the cap up to the arch, z out of it. */
     const last = (t, e, z) => { const q = [0, 1].map((i) => sill[3][i] + (sill[4][i] - sill[3][i]) * t), w = [0, 1].map((i) => ring[3][i] + (ring[4][i] - ring[3][i]) * t); return on(q[0] + (w[0] - q[0]) * e - 0.75 * z, q[1] + (w[1] - q[1]) * e + 0.66 * z, CAP + (YT - CAP) * e); };
@@ -686,7 +696,7 @@ function base(kit, { orders, ringOf, boss, scroll, leaf, lunette, turned }) {
     { const q = work.panel, kx = (2 * P.w - 0.23) / q.w, ky = (P.t - P.b - 0.23) / q.h; lay(kit, q, sheet.panel, (x, y, z) => J.point(s + (x - q.w / 2) * kx, P.b + 0.115 + y * ky, 0.006 + z), { step: 0.06 }); }
     // courses across the frame and the jamb
     for (const y of COURSES.slice(1, 6)) { for (const [a, b] of [[l, s - P.w], [s + P.w, h]]) J.rect(a, b, y, y + 0.014, 0.122, graniteDark); jamb.rect(0, jamb.length, y, y + 0.014, 0.003, graniteDark); }
-    J.rect(l, h, CAP - 0.007, CAP + 0.007, 0.123, graniteDark); X.rect(Math.min(c + k * 4.93, c + k * (RO + 0.42)), Math.max(c + k * 4.93, c + k * (RO + 0.42)), CAP - 0.007, CAP + 0.007, 0.084, graniteDark);   // and under the ring's last stone
+    J.rect(l, h, CAP - 0.007, CAP + 0.007, 0.123, graniteDark);
     lay(kit, work.hem, sheet.hem, (x, y, z) => last(k < 0 ? x / work.hem.w : 1 - x / work.hem.w, y / work.hem.h, 0.006 + z), { step: 0.06 });
   }
   // the base course runs on round the pedestals

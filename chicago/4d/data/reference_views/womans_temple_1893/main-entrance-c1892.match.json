@@ -2,7 +2,7 @@
  "structure_id": "womans_temple_1893",
  "view": "main-entrance-c1892",
  "model": "renderers/web/js/city-1893/womans-temple.js",
- "model_sha256": "90bd1602a429dcb06e691e45617592531794c77b6d84455c22920890dec58f41",
+ "model_sha256": "9a1b1f42f357d7d942a8fc166e730baf1bb103fab40f9bca631871d13af86d17",
  "camera_sha256": "80f3e9113f2c3644ce9a435c3cd685a93214451032ae89c0c0d50dcfb5b64c6d",
  "photo_sha256": "0761357c1cd98589083a87091cecc17e9d1899e37007c0741965e6e84f9744e8",
  "side_by_side": "docs/RESEARCH/photo-match/womans_temple_1893/main-entrance-c1892-side-by-side.jpg",
@@ -33,7 +33,7 @@
    "status": "fixed"
   },
   {
-   "what": "The outer ring runs down in one piece to the pedestal cap, with no stub, slot or fin",
+   "what": "The smooth face of the ring ends level with the foot of the spandrel carving, and two rough courses run on below it to the edge of the carved band",
    "status": "fixed"
   },
   {

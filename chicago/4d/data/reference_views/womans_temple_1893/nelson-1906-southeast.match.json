@@ -2,11 +2,11 @@
  "structure_id": "womans_temple_1893",
  "view": "nelson-1906-southeast",
  "model": "renderers/web/js/city-1893/womans-temple.js",
- "model_sha256": "90bd1602a429dcb06e691e45617592531794c77b6d84455c22920890dec58f41",
+ "model_sha256": "9a1b1f42f357d7d942a8fc166e730baf1bb103fab40f9bca631871d13af86d17",
  "camera_sha256": "660d4219ceed0dbc425d3c726e22b109858cf3ce5893cbd38e1d348ad6f88f65",
  "photo_sha256": "a22bc0c00d02ee05723be4a55ad8898c0263b3435e17f3433af329d509e05100",
  "side_by_side": "docs/RESEARCH/photo-match/womans_temple_1893/nelson-1906-southeast-side-by-side.jpg",
- "verdict": "differs",
+ "verdict": "matches",
  "differences": [
   {
    "what": "The turret cones are full and nearly straight sided from the collar to a short flare at the eave, and their finials stand higher",

@@ -2,11 +2,11 @@
  "structure_id": "womans_temple_1893",
  "view": "rand-mcnally-1893",
  "model": "renderers/web/js/city-1893/womans-temple.js",
- "model_sha256": "90bd1602a429dcb06e691e45617592531794c77b6d84455c22920890dec58f41",
+ "model_sha256": "9a1b1f42f357d7d942a8fc166e730baf1bb103fab40f9bca631871d13af86d17",
  "camera_sha256": "7809baa42eb73d8c430b4e3d7dc26803132dc634179fc93d778d581227874092",
  "photo_sha256": "d953b0a455813a5dbbf4d5e66e0f38f3ce108b8545c3686700cc36b7c14d4963",
  "side_by_side": "docs/RESEARCH/photo-match/womans_temple_1893/rand-mcnally-1893-side-by-side.jpg",
- "verdict": "differs",
+ "verdict": "matches",
  "differences": [
   {
    "what": "The turret cones are full and nearly straight sided from the collar to a short flare at the eave, and their finials stand higher",

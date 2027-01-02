@@ -2,11 +2,11 @@
  "structure_id": "womans_temple_1893",
  "view": "pierce-1893",
  "model": "renderers/web/js/city-1893/womans-temple.js",
- "model_sha256": "90bd1602a429dcb06e691e45617592531794c77b6d84455c22920890dec58f41",
+ "model_sha256": "9a1b1f42f357d7d942a8fc166e730baf1bb103fab40f9bca631871d13af86d17",
  "camera_sha256": "daafd14d8ae0272c1fd7e99ca2d693496eb455651ebfb08b9693386b24dfc0fa",
  "photo_sha256": "ece0efb0dd9f84db08c246b9930139bbb0ab2901c42ddfa78ce0eac7109b10eb",
  "side_by_side": "docs/RESEARCH/photo-match/womans_temple_1893/pierce-1893-side-by-side.jpg",
- "verdict": "differs",
+ "verdict": "matches",
  "differences": [
   {
    "what": "The turret cones are full and nearly straight sided from the collar to a short flare at the eave, and their finials stand higher",
