@@ -447,7 +447,7 @@ function skinNear(skin) {
  */
 export function fairEdges(mesh, skin = null, { around = null, strap = false } = {}) {
   if (!mesh?.isSkinnedMesh) return null;
-  const W = weld(mesh), { P, loops, G } = W;
+  const W = weld(mesh), { P, N, loops, G } = W;
   const out = skinNear(skin);
   const shift = new Float64Array(G * 3), onLoop = new Uint8Array(G);
   // a grid of the piece's points, for the side the cloth lies on and the slab's thickness
@@ -479,6 +479,11 @@ export function fairEdges(mesh, skin = null, { around = null, strap = false } = 
       const c = [0, 0, 0]; let cn = 0;
       near(x, y, z, FAIR_W * 1.5, (q) => { c[0] += P[q * 3]; c[1] += P[q * 3 + 1]; c[2] += P[q * 3 + 2]; cn++; });
       let b = [x - c[0] / cn, y - c[1] / cn, z - c[2] / cn];
+      // A strap's across is kept in its own cloth's plane: where the two crossbelts cross, the other
+      // belt's points 2 mm over it pulled this middle off the cloth, and run along that the point where
+      // their edges meet tipped, its normal swung flat and the riders' lift raised it in a white crease
+      // (T-4729, round 15's first picture run, soldier-crossbelts-1812-back).
+      if (strap) { const o = b[0] * N[g * 3] + b[1] * N[g * 3 + 1] + b[2] * N[g * 3 + 2]; b = [b[0] - o * N[g * 3], b[1] - o * N[g * 3 + 1], b[2] - o * N[g * 3 + 2]]; }
       const t = b[0] * T[i * 3] + b[1] * T[i * 3 + 1] + b[2] * T[i * 3 + 2];
       b = [b[0] - t * T[i * 3], b[1] - t * T[i * 3 + 1], b[2] - t * T[i * 3 + 2]];
       const bl = Math.hypot(...b) || 1; b = b.map((v) => v / bl);
@@ -494,11 +499,12 @@ export function fairEdges(mesh, skin = null, { around = null, strap = false } = 
         const w = Math.exp(-(d * d) / (2 * FAIR_SIGMA * FAIR_SIGMA));
         for (let k = 0; k < 3; k++) acc[k] += w * B[j * 3 + k];
       }
+      const g = loop[i];
+      if (strap) { const o = acc[0] * N[g * 3] + acc[1] * N[g * 3 + 1] + acc[2] * N[g * 3 + 2]; for (let k = 0; k < 3; k++) acc[k] -= o * N[g * 3 + k]; }
       const t = acc[0] * T[i * 3] + acc[1] * T[i * 3 + 1] + acc[2] * T[i * 3 + 2];
       for (let k = 0; k < 3; k++) acc[k] -= t * T[i * 3 + k];
       const l = Math.hypot(...acc) || 1;
       for (let k = 0; k < 3; k++) Bs[i * 3 + k] = acc[k] / l;
-      const g = loop[i];
       e[i] = (P[g * 3] - C[i * 3]) * Bs[i * 3] + (P[g * 3 + 1] - C[i * 3 + 1]) * Bs[i * 3 + 1] + (P[g * 3 + 2] - C[i * 3 + 2]) * Bs[i * 3 + 2];
     }
     // The outermost the edge reaches near each point (smoothed); corners held.

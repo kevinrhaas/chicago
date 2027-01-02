@@ -11638,9 +11638,11 @@ step "Coat armpits no longer fold or shade as a nick (T-4727)" \
 # sides run along their smoothed line (human-collar.js STRAP_FAIR). On the real exports dressed by
 # dress()'s own passes (CPU, about 10 s), idle, walking, turning and with the arms out, forward and
 # back: over the shoulder no belt point stands out from its place on the coat, the outline runs on,
-# and the coat stays under them. Not a visual review. Added at the end to keep earlier steps in
-# their --part k/N slots.
-step "The 1812 private's crossbelts keep clean edges over the shoulder as he moves, no shards, the coat under them (T-4729)" \
+# and the coat stays under them. And where the two belts cross on the back no point stands out off
+# the coat in a crease (round 15's first picture run saw a white one there: the strap fairing now
+# keeps its across in the belt's own plane). Not a visual review. Added at the end to keep earlier
+# steps in their --part k/N slots.
+step "The 1812 private's crossbelts keep clean edges over the shoulder as he moves, no shards, no crease where they cross, the coat under them (T-4729)" \
   node tools/test_human_h22_belt_shoulders.mjs
 
 check_summary

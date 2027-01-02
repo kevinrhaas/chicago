@@ -19,6 +19,15 @@
  *  - the outline there runs on: boundary points turning sharper than 120 degrees;
  *  - the coat does not come out through them: the share of belt points there more than 0.5 mm
  *    inside the coat (its nearest face, as wound).
+ * And where the two belts cross on the back (round 15, second picture run): no point there stands
+ * out off the coat in a crease. The review of r15-belts15-1 (collars/soldier-crossbelts-1812-back)
+ * saw a bright white crease under the crossing: run along a direction that leaned off the cloth
+ * (the other belt's points, 2 mm over it, pulled its neighbours' middle), the strap fairing
+ * tipped a point where the two belts' edges meet, its normal swung into the cloth's plane and the
+ * riders' lift (human-layover.js) cast along it into the coat beside it and raised it and its
+ * neighbours by up to 13 mm. Measured at bind, dressed: the largest distance off the coat of the
+ * belts' points within 5 cm of the crossing (found as the middle of the points of either belt
+ * within 8 mm of the other, on the back).
  * LOD3 (far) is recorded, not gated. Node evidence only; no GPU render.
  */
 import fs from 'node:fs/promises';
@@ -179,8 +188,9 @@ function figure(g) {
 const LODS = [0, 1, 2];
 const SHOULDER_Y = 1.38;
 // Before (dev 1962d787d1, LOD0/1/2): drift at most 27.2/18.3/38.0 mm, 31/40/17 points over 5 mm; 31/29/17
-// sharp turns; 5.8/10.5/11.9% inside the coat. After (round 15): 6.2/4.8/4.6 mm, 2/0/0; 4/4/3; 4.5/5.2/5.3%.
-const LIMIT = Object.freeze({ driftMaxMm: [8, 8, 8], drift5: [4, 4, 4], sharp: [8, 8, 8], inside: [0.07, 0.07, 0.07] });
+// sharp turns; 5.8/10.5/11.9% inside the coat. After (round 15, second run): 4.8/6.6/3.9 mm, 0/1/0; 4/4/3; 4.2/5.5/5.3%.
+// The back crossing, off the coat: dev 6.5/6.3/7.5 mm; round 15's first run (the crease) 10.7/6.2/7.4; now 6.0/5.7/7.4.
+const LIMIT = Object.freeze({ driftMaxMm: [8, 8, 8], drift5: [4, 4, 4], sharp: [8, 8, 8], inside: [0.07, 0.07, 0.07], crossMm: [8, 8, 8] });
 
 // ---- measures -------------------------------------------------------------------------------
 const bindOf = (m) => { const p = m.geometry.attributes.position, out = new Float64Array(p.count * 3), v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m.bindMatrix); out[i * 3] = v.x; out[i * 3 + 1] = v.y; out[i * 3 + 2] = v.z; } return out; };
@@ -238,8 +248,27 @@ for (const lod of only) {
     rowOf.worst[name] = { driftMaxMm: +(most * 1000).toFixed(1), drift5: n5, sharp, inside: +inside.toFixed(3) };
     rowOf.driftMaxMm = Math.max(rowOf.driftMaxMm, +(most * 1000).toFixed(1)); rowOf.drift5 = Math.max(rowOf.drift5, n5); rowOf.sharp = Math.max(rowOf.sharp, sharp); rowOf.inside = Math.max(rowOf.inside, +inside.toFixed(3));
   }
+  // The back crossing: the two belts (the largest two pieces of the mesh, welded at 0.05 mm).
+  {
+    const par = Int32Array.from({ length: rep.length }, (_, i) => i), f = (x) => { while (par[x] !== x) x = par[x] = par[par[x]]; return x; };
+    for (const [a, b] of edges) par[f(a)] = f(b);
+    const size = new Map(); for (let w = 0; w < rep.length; w++) size.set(f(w), (size.get(f(w)) ?? 0) + 1);
+    const two = [...size].sort((a, b) => b[1] - a[1]).slice(0, 2).map((x) => x[0]);
+    const at = (w) => [B[rep[w] * 3], B[rep[w] * 3 + 1], B[rep[w] * 3 + 2]];
+    const back = [...rep.keys()].filter((w) => two.includes(f(w)) && at(w)[2] < -0.05);   // behind the body (bind: it faces +z)
+    const c = [0, 0, 0]; let nc = 0;
+    for (const w of back) { const p = at(w); if (back.some((v) => f(v) !== f(w) && Math.hypot(...at(v).map((x, k) => x - p[k])) < 0.008)) { for (let k = 0; k < 3; k++) c[k] += p[k]; nc++; } }
+    let most = 0;
+    if (nc) {
+      for (let k = 0; k < 3; k++) c[k] /= nc;
+      for (const w of back) { const p = at(w); if (Math.hypot(...p.map((x, k) => x - c[k])) > 0.05) continue; const r = SB.near(p, 0.04); if (r.q) most = Math.max(most, r.d); }
+    }
+    rowOf.crossMm = +(most * 1000).toFixed(1); rowOf.crossPoints = nc;
+  }
   out[`lod${lod}`] = rowOf;
   if (!LODS.includes(lod)) continue;
+  check(rowOf.crossPoints > 0, `LOD${lod}: no crossing of the two belts found on the back`);
+  check(rowOf.crossMm <= LIMIT.crossMm[lod], `LOD${lod}: a belt point where the belts cross on the back stands ${rowOf.crossMm} mm off the coat (at most ${LIMIT.crossMm[lod]}): a crease`);
   check(rowOf.driftMaxMm <= LIMIT.driftMaxMm[lod], `LOD${lod}: a belt point over the shoulder stands ${rowOf.driftMaxMm} mm further from its place on the coat than at bind (at most ${LIMIT.driftMaxMm[lod]})`);
   check(rowOf.drift5 <= LIMIT.drift5[lod], `LOD${lod}: ${rowOf.drift5} belt points over the shoulder stand more than 5 mm further from their place on the coat than at bind (at most ${LIMIT.drift5[lod]})`);
   check(rowOf.sharp <= LIMIT.sharp[lod], `LOD${lod}: ${rowOf.sharp} points of the belts' outline over the shoulder turn sharper than 120 degrees (at most ${LIMIT.sharp[lod]})`);
