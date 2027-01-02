@@ -515,6 +515,8 @@ def make(name, blend, two_sided, water=False, leaves=False, matt=False, street=N
             day = node('Add', -300, 1600)
             join(sky, '', day, 'A')
             join(sun, '', day, 'B')
+            if crown:      # the web gives a tree's leaf this light as a bare number, white at every hour: under 1871's low sun it had come out orange
+                day = custom(web_leaves.WHITE, -250, 1600, 'CMOT_FLOAT1', Day=(day, ''))
             share = node('ScalarParameter', -300, 1750, parameter_name='LeafWithin', default_value=1.0 if grown else CROWN_WITHIN if crown else LEAF_WITHIN)
             # In a crown only the sun's beam is yellowed; the sky's light keeps the leaf's own hue. Reeds and grass get much more
             # of the beam on the web (leaf-light.js, `lowSpec`), under a dull sky too, so what they hand on stays yellowed.

@@ -713,6 +713,17 @@ class WhatASurfaceIsBuiltOf(unittest.TestCase):
         self.assertEqual(dusty.props['into']['Membrane'], (self.crown('leaf', 'MP_BASE_COLOR'), 'Membrane'))
         self.assertEqual(lit.props['into']['Membrane'], (dusty, 'Left'))
 
+    def test_the_light_a_leaf_has_in_any_shade_is_white_at_every_hour(self):
+        for master, white in ((self.LEAVES, True), ('M_Year_Leaves_Tree', True), ('M_Year_Leaves', False)):      # reeds and grass hand on the sun's own colour
+            with self.subTest(master):
+                nodes = self.engine.behind(master, 'MP_EMISSIVE_COLOR')
+                self.assertEqual(len([e for e in nodes if e.props.get('code') == web_leaves.WHITE]), int(white))
+                for e in nodes:
+                    self.assertFalse(white and e.kind == 'Multiply' and any(a.kind in ('SkyLightEnvMapSample', 'Add') for a, _ in e.props['into'].values()))
+        orange, white = (LeavesTest.run_ours(web_leaves.WHITE, Day=d)[1] for d in ((1.6, 1.0, 0.5), (1.0, 1.0, 1.0)))
+        self.assertAlmostEqual(orange, 1.6 * 0.2126 + 0.7152 + 0.5 * 0.0722, 4)
+        self.assertAlmostEqual(white, 1.0, 4)
+
     def test_a_branch_is_measured_from_its_tree_and_before_the_wind(self):
         limb = self.crown('reach', 'MP_BASE_COLOR').props['into']['Limb'][0].props['into'][''][0]
         here, root = (limb.props['into'][k][0] for k in 'AB')

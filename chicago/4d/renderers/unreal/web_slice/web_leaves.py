@@ -62,6 +62,9 @@ def in_days_light():
     return math.pi / (web_light.sun() * SKY_AND_SUN)
 
 
+WHITE = 'return dot(Day, float3(0.2126, 0.7152, 0.0722));'        # the day round a crown by its lightness alone: `uLeafSky` is one number, whatever the sun's colour
+
+
 def sky_share(through, source=DAY):
     """How much of the day round it a leaf inside a crown sends on. The web gives every leaf a fixed share of its colour as light from the
     sky, however deep it sits; without it the shaded side of a crown is black. `through` is the lightness of what passes a leaf."""
