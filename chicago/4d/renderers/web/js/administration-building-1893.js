@@ -15,7 +15,8 @@ import { lettering } from './fair-signs-1893.js';
 const quarter = Math.PI / 2, TAN = Math.tan(Math.PI / 8);
 const plaster = 0xf3e9d6, trim = 0xfff8e9, cornice = 0xd5c6ac;
 const shade = 0xb4a896, glazing = 0x454446, recess = 0x232224;
-const gilt = 0xd9a147, highlight = 0xffde91, bronze = 0x876036;
+// The fields between the ribs read clearly darker than the ribs in plates 23, 25 and 33.
+const gilt = 0xd9a147, field = 0xa06d2a, highlight = 0xffde91, bronze = 0x876036;
 
 // Metres above the ground, and out from the centre, read from the three plates together.
 const Y = { base: 3.39, belt: 4.42, sill: 4.52, spring: 12.9, architrave: 16.31, frieze: 16.95, corona: 18.1,
@@ -241,9 +242,10 @@ export function createAdministrationBuilding(spec, ground, confidence, detail, w
       const l = Math.hypot(d - a, e - b), u = -(e - b)/l*.022, v = (d - a)/l*.022;
       facet(cornice, [x + a - u, b - v, z + .06], [x + d - u, e - v, z + .06], [x + d + u, e + v, z + .06], [x + a + u, b + v, z + .06]);
     };
-    for (const [b, t] of [[6.2, 7.64], [10.2, 11.9], [spring, spring + 1.39]]) for (let i = 0; i < 4; i++) {
+    // Plate 25: stars in every light of the lowest row, in one light above it, and none in the arch.
+    for (const [b, t] of [[6.2, 7.64], [10.2, 11.9]]) for (let i = 0; i < 4; i++) {
+      if (b > 9 && i !== (open < 0 ? 1 : 2)) continue;
       const l = (i - 2)*R/2 + .1, r = l + R/2 - .2, m = (l + r)/2, y = (b + t)/2;
-      if (b === spring && (i === 0 || i === 3)) { rib(i ? l : l + .5, b + .1, i ? r - .5 : r, t - .2); continue; }
       rib(l, b + .04, r, t - .04); rib(l, t - .04, r, b + .04); rib(m, b + .04, m, t - .04); rib(l, y, r, y);
     }
     // Three hinged lights stand partly open, as on the day of plate 23.
@@ -313,6 +315,11 @@ export function createAdministrationBuilding(spec, ground, confidence, detail, w
     for (let i = 0; i < 4; i++) {
       mould(5.7 + i*.24, 16.92 - i*.25, 9.36 - i*.17, 13.49 - i*.64,
         .238, .294, -1.02 + i*.14, i%2 ? cornice : plaster);
+    }
+    // The relief fills the whole corner: a second wing toward the keystone and blown drapery down the pier.
+    for (let i = 0; i < 4; i++) {
+      mould(5.5 - i*.1, 16.98 - i*.11, 1.9 + i*.62, 17.12 - i*.17, .17, .26, -.3 + i*.09, i%2 ? trim : plaster);
+      mould(8.1 + i*.24, 16.9 - i*.5, 9.25 - i*.06, 12.6 - i*1.1, .2, .26, -.5 + i*.12, i%2 ? plaster : cornice);
     }
     mould(6.44, 14.98, 8.93, 9.54, .42, .43, -.44, cornice);
     mould(6.22, 14.77, 8.52, 10.18, .286, .55, -.37, trim);
@@ -425,11 +432,11 @@ export function createAdministrationBuilding(spec, ground, confidence, detail, w
     });
     if (wings) for (const k of [-1, 1]) {
       const o = [sway(top) + k*.07, top - .05, -.1];
-      put(limb([o, [o[0] + k*.3, top + .28, -.2], [o[0] + k*.74, top + 1.24, -.16]], [.07, .065, .03], 5, { dome: .6, poles: 1 }), cornice);
-      for (let i = 0; i < 6; i++) {
-        const t = i/5;
-        put(limb([[o[0] + k*(.1 + .22*(1 - t)), top + .22*(1 - t) - .04, -.14], [o[0] + k*(.5 - .1*t), top + .66 - .52*t, -.16],
-          [o[0] + k*(.76 - .22*t), top + 1.24 - .98*t, -.13]], [.05, .1, .035], 5, { dome: .8, poles: 1, flat: .22 }), i % 2 ? plaster : trim);
+      put(limb([o, [o[0] + k*.42, top + .42, -.2], [o[0] + k*1.28, top + 1.02, -.12]], [.09, .085, .035], 5, { dome: .6, poles: 1 }), cornice);
+      for (let i = 0; i < 8; i++) {
+        const t = i/7;
+        put(limb([[o[0] + k*(.1 + .4*(1 - t)), top + .36*(1 - t) - .04, -.14], [o[0] + k*(.95 - .45*t), top + .66 - .66*t, -.16],
+          [o[0] + k*(1.3 - .5*t), top + 1.02 - 1.42*t, -.1]], [.07, .14, .04], 5, { dome: .8, poles: 1, flat: .22 }), i % 2 ? plaster : trim);
       }
     }
   }
@@ -447,10 +454,10 @@ export function createAdministrationBuilding(spec, ground, confidence, detail, w
   // Two boys with trumpets crouch at the feet of each winged figure beside the small domes.
   function wingedGroup(x, y, z, k) {
     if (light) return crest(x, y, z, 2.5, true);
-    figure(x, y + .25, z, 2.6, -k*.25, { wings: true, horn: k, hands: k > 0 ? [[-.42, 1.1, .2], [.62, 1.62, .24]] : [[-.62, 1.62, .24], [.42, 1.1, .2]], lean: k*.1 });
+    figure(x, y + .25, z, 2.9, -k*.25, { wings: true, horn: k, hands: k > 0 ? [[-.42, 1.1, .2], [.62, 1.62, .24]] : [[-.62, 1.62, .24], [.42, 1.1, .2]], lean: k*.1 });
     block(x, y + .13, z, 2.3, .26, 1.9, plaster);
-    figure(x - k*1.05, y + .2, z + .35, 1.75, -k*.9, { bare: true, seat: true, horn: -1, hands: [[-.5, 1.02, .3], [.24, .74, .32]], lean: -.1 });
-    figure(x + k*.95, y + .1, z + .5, 1.7, k*.7, { bare: true, seat: true, hands: [[-.3, .8, .32], [.36, 1.12, .2]], lean: .12 });
+    figure(x - k*1.05, y + .2, z + .4, 2.1, -k*.9, { bare: true, seat: true, horn: -1, hands: [[-.5, 1.02, .3], [.24, .74, .32]], lean: -.1 });
+    figure(x + k*.95, y + .1, z + .55, 2.05, k*.7, { bare: true, seat: true, hands: [[-.3, .8, .32], [.36, 1.12, .2]], lean: .12 });
   }
   // The seated groups on the pavilion corners: a large draped figure, one arm out, a youth at its side.
   function seatedGroup(x, y, z, facing, k) {
@@ -467,6 +474,12 @@ export function createAdministrationBuilding(spec, ground, confidence, detail, w
       [[0, .2, cornice], [.5, .2, cornice], [.6, 0, plaster], [3.5, 0, trim], [3.6, .18, trim], [4.1, .18, trim], [4.2, -1.3]]);
     if (light) return crest(x, 4.1, z, 4.9, false);
     carve(skin([[[0, 0, 0], [1.45, 0, 0], [0, 0, 1.1]], [[.1*k, 1.3, -.1], [1.15, 0, 0], [0, 0, .9]], [[0, 2.5, -.3], [.55, 0, 0], [0, 0, .5]]], 10, { sub: 2, dome: .25, poles: 1 }), cornice, x, 4, z, 1);
+    // Plate 33: the group rises to a point, a great swept cloth behind the standing figure and others crowded below.
+    for (let i = 0; i < 5; i++) {
+      const t = i/4, a = -k*(.25 + 1.5*t);
+      carve(limb([[-a*.3, 1.2 + .5*t, -.35], [a*.6, 3.2 - .5*t, -.5], [a + k*.5*(1 - t), 6.3 - 2.9*t, -.3], [a*1.05, 6.9 - 3.5*t, -.15]], [.34, .5, .36, .08], 8, { dome: .7, poles: 1, flat: .4 }), i % 2 ? plaster : cornice, x, 4, z, 1);
+    }
+    figure(x + k*.35, 4.55, z + 1.05, 2.3, k*.1, { bare: true, seat: true, hands: [[-.42, .5, .36], [.4, 1.3, .16]], lean: k*.1 });
     figure(x, 6.1, z - .1, 3.25, -k*.2, { hands: k > 0 ? [[-.34, 1.95, .12], [.44, .95, .22]] : [[-.44, .95, .22], [.34, 1.95, .12]], lean: k*.08 });
     figure(x - k*.95, 5.0, z + .55, 2.5, -k*.5, { bare: true, seat: true, hands: [[-.44, .6, .4], [.3, .98, .3]], lean: -k*.16 });
     figure(x + k*.95, 4.25, z + .75, 2.5, k*.45, { bare: true, seat: true, hands: [[-.3, .62, .42], [.5, .74, .3]], lean: k*.18 });
@@ -780,8 +793,8 @@ export function createAdministrationBuilding(spec, ground, confidence, detail, w
         [f + 2*w - .5, -.02], [f + 2*w - .42, .06], [f + 2*w - .05, .02], [f + 2*w, -.16], [o, -.16], [o + .05, .02], [o + .3*k, .06], [o + .34*k, 0],
         [e - .92*k, 0], [e - .86*k, .15], [e - .62*k, .17], [e - .55*k, .04], [e - .4*k, .26], [e, .36]];
     };
-    const tones = light ? [gilt, bronze, highlight, gilt, highlight]
-      : [gilt, bronze, highlight, gilt, gilt, gilt, highlight, highlight, gilt, gilt, gilt, highlight, bronze, gilt, gilt, highlight, gilt, gilt, gilt, highlight, gilt, highlight, highlight];
+    const tones = light ? [field, highlight, highlight, field, highlight]
+      : [field, bronze, highlight, gilt, highlight, highlight, highlight, highlight, highlight, highlight, gilt, highlight, bronze, field, gilt, highlight, gilt, gilt, gilt, highlight, gilt, highlight, highlight];
     for (const way of [-1, 1]) {
       const strips = profile(60).length - 1;
       for (let i = way < 0 ? 1 : 0; i < strips; i++) {
