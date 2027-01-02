@@ -43,9 +43,9 @@ def said(text, old, new, what, file='leaf-soft.js'):
     return text.replace(old, new)
 
 
-# For the near trees whose leaves and trunk share one sheet: what leaf-light.js leaves of that share, by estimated means: the fill by where the blade faces (0.86), the sky it sees
-# (0.85), the cooler light under the branches (0.8) make about 0.6. At 0.61 the share is the 0.6 the stills were judged with.
-KEPT_INSIDE = 0.61
+# For the near trees whose leaves and trunk share one sheet: what leaf-light.js leaves of that share, by estimated means: the fill by where the blade faces, the sky it sees,
+# the cooler light under the branches. Until January 2027 this was 0.61, rounded up to fit stills whose far leaves were 13 to 17% too dark (texture_positions.js, colourUnderCut).
+KEPT_INSIDE = 0.86 * 0.85 * 0.8
 SKY_AND_SUN = 0.40              # Unreal's day round a crown (tile_materials.py `day`) over its sun's own light / pi: 0.395 to 0.40 from 15 to 63 degrees
 
 

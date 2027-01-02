@@ -316,6 +316,10 @@ const back = await unpacked(fs.readFileSync(process.argv[2])); if (back.length !
         self.assertLess(np.abs(broad(lit) - broad(old)).max() / broad(old)[0].min(), 0.02, said)
         self.assertGreater(np.abs(broad(web) - broad(old)).max() / broad(old)[0].min(), 0.3)      # the web's own light would light the year otherwise
         self.assertTrue((lit[d[..., 2] <= 0] == old[d[..., 2] <= 0]).all())
+        # What the grass, the cards and a crown ask of it (SkyLightEnvMapSample straight up at full roughness): every way's light by how high it stands.
+        asked = lambda p: np.einsum('fuv,fuvc->c', share * np.maximum(d[..., 2] / np.linalg.norm(d, axis=-1), 0), p)
+        self.assertLess(np.abs(asked(lit) / asked(old) - 1).max(), 0.01)
+        self.assertGreater(np.abs(asked(web) / asked(old) - 1).max(), 0.3)
         there = (d / np.linalg.norm(d, axis=-1, keepdims=True)) @ self.way(*self.CLOUD)
         cloud, beside = (lit[(there > math.cos(math.radians(a))) & (there <= math.cos(math.radians(b)))].mean(0) for a, b in ((3, 0), (25, 20)))
         self.assertGreater(cloud[0], 2 * beside[0])      # the web's cloud stands in the mirror, and is no colour of its own
@@ -1876,12 +1880,12 @@ class LeavesTest(unittest.TestCase):
 
     def test_a_crown_gets_the_webs_share_of_the_sky(self):
         through = sum(w * c for w, c in zip((0.2126, 0.7152, 0.0722), rules.LEAF_THROUGH))
-        self.assertAlmostEqual(web_leaves.sky_share(through), 0.6, 2)
+        self.assertAlmostEqual(web_leaves.sky_share(through), 0.58, 2)
         whole = web_leaves.DAY.read_text()
         with tempfile.TemporaryDirectory() as d:
             f = Path(d) / 'time-of-day.js'
             f.write_text(whole.replace('const LEAF_SKY_DAY = 0.22;', 'const LEAF_SKY_DAY = 0.11;'))
-            self.assertAlmostEqual(web_leaves.sky_share(through, f), 0.3, 2)
+            self.assertAlmostEqual(web_leaves.sky_share(through, f), 0.29, 2)
             f.write_text(whole.replace('const LEAF_SKY_DAY', 'const LEAF_SKY_NOON'))
             with self.assertRaises(ValueError):
                 web_leaves.sky_share(through, f)

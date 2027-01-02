@@ -518,7 +518,8 @@ once, at the import, into a cube picture on the dome, as `slice_rules.SKIES` `ca
 the shadow of the deck (M5 Max, 1920x1080, on Lake Street). `sky_picture.py` refuses a black one. Either way the step draws off screen, so
 it needs a graphics chip, and under a deck that hides the sun, the sun lights the air and nothing that stands in the year. It is part
 of `frame/year`: another sky in the export brings in that one unit. A level whose hour changes while it runs would need its own step; the
-engine's live clouds are still in it, switched off (`Year_Clouds`).
+engine's live clouds are still in it, switched off (`Year_Clouds`). Caught are all skies but a clear one, which no year has; the live clouds of a broken sky took 19 of 30 ms
+by 1904's lake (editor binary, 1920x1080). Such a picture cannot hold the light of the sun's disc, so unless the sky is closed the dome adds the engine's own where the picture has the sun in clear air.
 
 Not measured, or not checked:
 
@@ -526,9 +527,13 @@ Not measured, or not checked:
   without the web's blue, above, would explain the grey; that was not tried. Shade in 1933 is lighter and greener than the web's (a wall 80/76/69 and 97/106/99), and was so under the engine's sky too.
 - Written after the last pictures were taken, so tested but not drawn yet: the far street trees without the crown's light, the leaves by their day in 1871, the floors of the boats, and the clusters
   by `web_levels.py`. The texts of the leaves compile with the engine's own shader compiler.
+- The web's sky and the crown light have not been seen together with what came to the prairie at the same time: the cards, the far prairie laid by distance, the sand
+  underfoot, and the mended pictures of thickets and garden leaves. By the sums they do not move each other. What the grass and the cards ask of the sky, its light from straight up at full roughness,
+  is the engine's within a hundredth (tested), and the ground stands in the same light. But `SURROUND` and `GAIN`, which set the sky's brightness, stand for
+  the mean of a whole view and were fitted over the older ground. All four want a look in 1812 and 1835.
 - The engine's own clouds, which still make the sky light, have a cover and density set by eye. A `clear` sky was never drawn.
-- What a leaf keeps and passes on, and what reeds and grass hand to their inside, was tuned at four views, before the crown light and
-  the web's sky came. Neither changed those numbers.
+- What a leaf keeps and passes on, and what reeds and grass hand to their inside (`LEAF_KEEPS`, `LEAF_DEPTH`, `LEAF_WITHIN`, `LEAF_THROUGH`), was tuned at four views, before the crown light and
+  the web's sky came, and with leaf pictures that were 12 to 17% too dark afar. The numbers are still those, and are to be judged anew on new exports: crowns are likely too bright by them, as the sunlit ones below are.
 
 Light comes through leaves, reeds and grass (`slice_rules.is_leaf`), yellower where the leaf is
 green; a petal passes on its own colour. Under a closed sky the inside of a stand of reeds
@@ -545,8 +550,8 @@ size and before the wind. The web multiplies its sun and its sky apart. Here wha
 beam's numbers, Lumen's sky with it, and the light the web gives a leaf whatever its shadow (0.22 of its colour, more on the sunward side and
 around a gap) glows by itself, as a share of Unreal's day round the crown: 1/(the web's sun x 0.40) of it for one unit of the web's light.
 That day is the sun and the sky light, which keeps its strength under the web's sky (above), so the one does not move the other.
-An estimated 0.61 stood for those terms before; only a near tree on one sheet keeps that, 0.60 with its leaf's share (`web_leaves.sky_share`),
-because the web gives it no crown light either. The crown's own fill, a leaf's two sides and its view of the sky change only that small share:
+An estimate stood for those terms before; only a near tree on one sheet keeps one, 0.58 with its leaf's share (`web_leaves.sky_share`),
+because the web gives it no crown light either. It is the plain product of three estimated means (`KEPT_INSIDE`), and no longer rounded up to fit stills with leaves that were too dark. The crown's own fill, a leaf's two sides and its view of the sky change only that small share:
 the sky's light itself comes with Lumen and is multiplied by the beam's numbers instead. A change in the web's lines stops the import, another number comes along by itself.
 
 **A street tree far off is lit as the web's picture of it.** Past 44 m the web draws the trees of streets and fairs as pictures
@@ -566,7 +571,8 @@ edge (its shadow would thin with it), and the ridges of a leaf within 18 m.
 Under the web's own sky, in small exports of 1812 (nine tiles) and 1904 (eight), colour as red/green/blue (0 to 255), web then Unreal: the sunlit fifth of
 the leaves 92/117/23 and 107/127/34 with the sun behind, 63/90/31 and 68/92/34 toward it, 54/85/26 and 68/96/19 in a street of 1904; the
 shaded fifth 7/32/6 and 14/27/4, 5/28/7 and 7/20/5, 6/28/6 and 7/20/3. The sky changed nothing of the street's shade: the front of a house under the trees of 1904 had
-18/17/9 before and has 17/17/6, where the web has 47/47/46 (the known fault at the end).
+18/17/9 before and has 17/17/6, where the web has 47/47/46 (the known fault at the end). In those exports the trees' leaf pictures already kept their colour where they
+are cut; that the web's smaller copies now colour what is cut away changes them by less than a hundredth. Thickets and garden leaves were still 13 to 17% too dark afar.
 
 **Far trees change their detail where the web's do.** A wood 170 to 225 m away stood less than half as bright as on the web. It still
 wore the cards of the middle distance, whose leaves face every way, where the web has its tufts, which face outward. The engine
@@ -574,10 +580,6 @@ multiplies the distance by the size of the trees and changes a whole cluster whe
 mesh: a lamp of 5,160 corners is one by itself, a garden flower of 60 stands with a hundred others. `web_levels.py` builds the engine's tree of clusters
 from the same places and gives every group the one number (`InstanceLODDistanceScale`) with which nine pieces in ten change no sooner
 than on the web; past 100 m half of them, and changes past 200 m are not weighed. One number serves all the changes of a group, so some come later than the web's.
-
-**A picture with holes keeps its colour under them.** The exporter wrote these through a canvas, which makes transparent points black, and
-every smaller copy of the leaves mixed that black in: crowns had a fifth less colour than on the web. `tile_capture.js`, `exactPng`, writes
-them itself.
 
 Trees differ from reeds and grass, as in the web's `leaf-light.js`: what their leaves hand on of the sky's light keeps
 the leaf's own hue. A near tree or bush of 1812 and 1835 has bark and leaves on one sheet (`tree-surface.js`), and light
@@ -884,6 +886,8 @@ fine, of how much of each spot the layer covers at its fullest: paths and wet gr
 (`sward/ground.bin`), its distances, its gain and the ground's own colour stand in the manifest as `far_layer`; `ground_grain.py` has the
 formula and stops if one of its lines in `terrain.js` has moved. In the GLB the second picture hangs in the slot for occlusion at
 strength 0, so that another viewer shows nothing of it. An export with the layer in its pictures is refused: export that year again.
+Only 1812 and 1835 have this layer. The web lays it from the plants' record, and the scenes of the other years list no `flora`: their ground has nothing of it on the web either, `far_layer` is
+null there, and their areas, once in the list of what is missing, were never a gap.
 
 Not carried, besides the list above: which bare ground in the 1835 town is worn turf and which is road, so all of it has the road's
 grit; the prairie's gold and green runners.

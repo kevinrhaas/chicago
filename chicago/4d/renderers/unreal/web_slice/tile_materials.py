@@ -50,6 +50,7 @@ WHITE_LINEAR = unreal.load_asset('/InterchangeAssets/gltf/Textures/T_White_Linea
 FLAT = unreal.load_asset('/InterchangeAssets/gltf/Textures/T_Generic_N')
 # --- What a leaf does with light. One rule for crowns, reeds, grass and seed heads (T-3910).
 # These three, and rules.LEAF_THROUGH, are tuned until four views stood near the web's; none is measured from a real leaf.
+# That was before leaf pictures kept their colour where they are cut (texture_positions.js, colourUnderCut): far leaves were 12 to 17% darker then, so all four are to be judged anew.
 LEAF_KEEPS = 0.65                    # of its colour, sent back on the side it is lit from: what goes through is not also sent back
 LEAF_DEPTH = 0.1                     # how fast the sun is lost with the depth of leaves behind a leaf; 1 is a solid thing's shadow
 # Of the day's light round a crown, what is handed from leaf to leaf to its inside. Under a closed sky the web still sends
