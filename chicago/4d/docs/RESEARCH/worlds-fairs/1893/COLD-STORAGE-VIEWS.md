@@ -28,3 +28,5 @@ See [the dimensions and conflicting accounts](STOCK-YARDS.md#cold-storage-house)
 ## Verification
 
 Run `node tools/test_cold_views_1893.mjs` from `chicago/4d` to check the short arcades, window proportions, corner lanterns, doors, steps and tower in Full and Light. Run `node tools/test_stock_yards_1893.mjs` for the 49 nearby walks and all four corner roof profiles.
+
+The two fire-day photographs show bare street on the north side and a tall lamp by the north-west corner. Both are laid out now. The limits of the street and the distance of the lamp are estimates. The frieze carries a continuous raised scroll; its pattern is ours, because the prints show only an unbroken band of ornament.

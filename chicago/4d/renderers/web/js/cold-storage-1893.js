@@ -156,17 +156,20 @@ export function drawColdStorage(record,datum,bottom,{ light,strip,vertex,slab,ro
         box(x-.085,x+.085,H.frieze+.05,H.frieze+.23,z-.24,z-.1,chalk);
       }
       const m=Math.round((b-a)/1.02), q=(b-a)/m;
+      // The ornament fills the whole band: a shaded ground, a stem that runs through, curls and leaves.
+      band(a+.02,b-.02,H.fillet+.09,H.frieze-.02,z-.012,shade);
+      const ribbon=(f,n2,w,z2,tint)=>{
+        for(let k=0;k<n2;k++) {
+          const [x0,h0]=f(k/n2),[x1,h1]=f((k+1)/n2),dx=x1-x0,dh=h1-h0,len=Math.hypot(dx,dh)||1;
+          const w0=w*(1-.6*k/n2)/len,w1=w*(1-.6*(k+1)/n2)/len;
+          quad(tint,pt(x0+dh*w0,z2,h0-dx*w0),pt(x1+dh*w1,z2,h1-dx*w1),pt(x1-dh*w1,z2,h1+dx*w1),pt(x0-dh*w0,z2,h0+dx*w0));
+        }
+      };
       for(let j=0;j<m;j++) {
         const x=a+(j+.5)*q, flip=j%2?1:-1, yc=(H.fillet+H.frieze)/2+.02;
-        const curl=t=>{ const r=.33-.2*t, w=PI*(1.9*t-.15);
-          return [x-flip*(.04+r*cos(w)),yc+flip*r*sin(w),r]; };
-        for(let k=0;k<7;k++) {
-          const [x0,h0]=curl(k/7),[x1,h1]=curl((k+1)/7);
-          const dx=x1-x0,dh=h1-h0,len=Math.hypot(dx,dh)||1,ox=-.045*dh/len,oh=.045*dx/len;
-          const v=[pt(x0-ox,z-.05,h0-oh),pt(x1-ox,z-.05,h1-oh),pt(x1+ox,z-.05,h1+oh),pt(x0+ox,z-.05,h0+oh)];
-          const turn=(x1-x0)*(oh)-(h1-h0)*(ox)>0;
-          quad(stone,...(turn?v:[v[0],v[3],v[2],v[1]]));
-        }
+        ribbon(t=>{ const r=.36-.25*t, w=PI*(1.9*t-.15); return [x-flip*(.04+r*cos(w)),yc+flip*r*sin(w)]; },9,.085,z-.06,chalk);
+        ribbon(t=>[x+q*(t-.5),yc-flip*.37*cos(PI*(t-.5))],4,.07,z-.05,chalk);
+        for(const s of [-1,1]) ribbon(t=>[x+s*q*(.12+.3*t),yc+flip*(.1+.28*t*(2-t))],2,.1,z-.07,stone);
       }
     }
 
