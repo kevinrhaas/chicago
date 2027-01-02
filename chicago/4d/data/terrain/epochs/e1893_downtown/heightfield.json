@@ -6,14 +6,14 @@
   "encoding": "int16",
   "scale": 0.01,
   "offset": 0.192,
-  "cols": 390,
+  "cols": 503,
   "rows": 1124,
   "cell_m": 4.0,
-  "origin_e": 650.0,
+  "origin_e": 198.0,
   "origin_n": -4148.0,
   "box_local_enu_m": {
     "e": [
-      650.0,
+      198.0,
       2206.0
     ],
     "n": [
@@ -24,11 +24,11 @@
   "min_m": -1.808,
   "max_m": 4.322,
   "water_surface_m": 0.192,
-  "water_fraction": 0.45532,
+  "water_fraction": 0.35625,
   "preserve_relief": true,
   "bounded_walk": true,
   "mesh_max_interpolation_error_m": 0.025,
-  "inputs_sha256": "3e578400917461c2ce959503dee6f23a2f54dfdcc1e6a208e6db22ee9786db65",
+  "inputs_sha256": "49185b2a3a5f271d61bdb474d54a44f62a2dd0414fcaeb792550e6d7a98bffd5",
   "controls": [
     {
       "id": "dearborn_south_bank_land",
@@ -246,6 +246,62 @@
       "local_n": -4050,
       "surface": "wet",
       "ground_m": -1.808
+    },
+    {
+      "id": "clark_south_water",
+      "local_e": 579,
+      "local_n": 14,
+      "surface": "dry",
+      "ground_m": 4.282
+    },
+    {
+      "id": "main_stem_clark_water",
+      "local_e": 575,
+      "local_n": 88,
+      "surface": "wet",
+      "ground_m": -1.808
+    },
+    {
+      "id": "main_stem_wells_water",
+      "local_e": 334,
+      "local_n": 82,
+      "surface": "wet",
+      "ground_m": -1.808
+    },
+    {
+      "id": "main_stem_wells_north_bank",
+      "local_e": 330,
+      "local_n": 200,
+      "surface": "dry",
+      "ground_m": 4.262
+    },
+    {
+      "id": "lasalle_randolph",
+      "local_e": 458,
+      "local_n": -251,
+      "surface": "dry",
+      "ground_m": 4.252
+    },
+    {
+      "id": "lasalle_monroe",
+      "local_e": 464,
+      "local_n": -672,
+      "surface": "dry",
+      "ground_m": 4.202
+    },
+    {
+      "id": "lasalle_jackson",
+      "local_e": 468,
+      "local_n": -955,
+      "surface": "dry",
+      "ground_m": 4.172
+    },
+    {
+      "id": "franklin_van_buren",
+      "local_e": 224,
+      "local_n": -1098,
+      "surface": "dry",
+      "ground_m": 4.192
     }
   ],
   "skirt": {

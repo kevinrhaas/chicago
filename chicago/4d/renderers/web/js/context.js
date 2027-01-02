@@ -395,6 +395,19 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       (out.fairTrains ??= []).push({ kind: 'cable', service: downtownTransit.cable.service });
     }
   }
+  // T-4936: LaSalle Street and the blocks west of Dearborn.
+  if (out.doc.west_fronts?.length) {
+    const { createDowntownWest } = await import('./downtown-west-1893.js');
+    const west = createDowntownWest(out.doc, ground, confidence, detail);
+    for (const { piece, pick } of west.pieces) {
+      out.group.add(piece);
+      meshes.push(piece);
+      pickable.set(piece, pick);
+      out.census.triangles += piece.geometry.attributes.position.count / 3;
+    }
+    out.census.buildings += west.buildings;
+    footprints.push(...west.footprints);
+  }
   // The 1893 city buildings matched to their photographs, one module each (city-places-1893.js).
   if (out.doc.city_places?.length) {
     const { createCityPlaces } = await import('./city-places-1893.js');
@@ -1345,7 +1358,8 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
   }
   for (const site of approachSites) fairSites.set(site.id, site);
   for (const site of [...(out.doc.prairie_houses ?? []), ...(out.doc.prairie_yards ?? []), ...(out.doc.downtown_fronts ?? []), ...(out.doc.downtown_transit ?? []),
-    ...(out.doc.south_fronts ?? []), ...(out.doc.central_elevators ?? []), ...(out.doc.city_places ?? [])])
+    ...(out.doc.south_fronts ?? []), ...(out.doc.central_elevators ?? []), ...(out.doc.city_places ?? []), ...(out.doc.west_fronts ?? []),
+    ...(out.doc.west_ground ? [out.doc.west_ground] : [])])
     fairSites.set(site.id,site);
   if (out.doc.south_station) fairSites.set(out.doc.south_station.id, out.doc.south_station);
   if (out.doc.congress_terminal) fairSites.set(out.doc.congress_terminal.id,out.doc.congress_terminal);

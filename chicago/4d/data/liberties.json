@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 2005,
+  "count": 2011,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -115654,6 +115654,210 @@
       ],
       "work_refs": [
         "T-4920"
+      ]
+    },
+    {
+      "id": "L-1893-downtown-west-4936",
+      "title": "LaSalle Street and the blocks west of Dearborn",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-02",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Carry the downtown scene west to Franklin Street with its river, streets, alleys, walks and building fronts."
+        },
+        {
+          "label": "Evidence",
+          "text": "The streets are the surveyed centre lines of the 1871 plan, moved to the 1893 lines at Dearborn. Rand McNally's guide of 1893 gives the place, size and height of 74 buildings. Readings and fit (the project's notes on west)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Ground heights west of State, the river banks west of Clark, the width of the carriageways, walks, alleys and curbs, the gas lamps, chimneys and skylights. The 535 fronts between the named buildings are conjectural. Named buildings have standard window patterns, and their signs carry a name without evidence of its lettering. Courts, bays and turrets are left out at the Tacoma, the Insurance Exchange, the Royal Insurance and the Grand Pacific. The Board of Trade's tower follows its printed height only."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Read street grades, lots and storeys from the Greeley–Carlson plates west of Dearborn, and compare street photographs of 1892 and 1893."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-02."
+        }
+      ],
+      "work_refs": [
+        "T-4936"
+      ]
+    },
+    {
+      "id": "L-1893-downtown-rookery-4936",
+      "title": "The Rookery in 1893",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-02",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Show the Rookery at LaSalle and Adams with its light court open to visitors."
+        },
+        {
+          "label": "Evidence",
+          "text": "LaSalle Street, south-east corner of Adams (217 LaSalle in the 1904 directory; 209 South LaSalle Street after the renumbering). The pictures and plans are named in the rookery 1893 data and compared with the model in the research notes on photo match."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Colours: the Tribune of 1888 gives dark brown brick, brown terra cotta and white marble with gold; the exact shades are chosen. The carving, ironwork and mosaic follow the plates of 1888 in kind, scale and place; single leaves and scrolls repeat, and are not traced one by one. Rookery Place, on the east: no picture shows it. It repeats the Quincy Street front, with its one arch on the seventh storey put at the Adams Street end. The walls of the light court above the glass: their windows follow the survey of 1967 and the white glazed brick is the usual account; a report of the design in 1886 says buff. The Adams Street hall and the west side of the LaSalle vestibule: the plan is known, their finish is matched to the east side. The leads of the roof glass keep the small squares of the plate; the diagonal lines inside them stand for a figure the plate does not resolve. The veins and joints of the marble, and the grain of the mosaic floors, are made up. The lettering above BANK in the court is cut off in the plate at '-VINGS'; SAVINGS is a reading, and the line over it is left out. The beasts at the ends of the LaSalle cornice are blurred in the plate of 1888; only their outline and pose follow it. The split faces of the granite are made up, stone by stone; courses, arch stones and smooth parts follow the plates. The passage at the south-east corner of the court is dark in the plate; its two piers and the low block follow it, its walls and ceiling are plain guesses. Rooms behind the shop and office windows are guesses. The flagpole's height above its cap is estimated from the photographs."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare the original drawings and the finishes uncovered in later restorations."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-02."
+        }
+      ],
+      "work_refs": [
+        "T-4936"
+      ]
+    },
+    {
+      "id": "L-1893-downtown-montauk-4936",
+      "title": "The Montauk Block in 1893",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-02",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Show the Montauk Block on Monroe Street as the pictures of the 1880s have it."
+        },
+        {
+          "label": "Evidence",
+          "text": "111 to 117 Monroe Street (1893 numbering). The pictures and plans are named in the montauk block 1893 data and compared with the model in the research notes on photo match."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The brick's exact shade: the Tribune of 1882 says dark red without a shade of variation; the colour and the soot are chosen. The moulded ornament is simple scrolls, leaves and rosettes in the places the engraving shows. The back wall: no picture shows it. Plain brick with windows placed from a modern redrawing of the plan whose source is not given. The steps in the east passage are from the engraving, with their rise cut to about 1 m. That they stand 1.3 m clear of the wall is a reading of it: the doorway and windows beside them reach the pavement. The roof: the skylight and tank house are in the 1882 report and a small view of 1893; their sizes are guesses. The doors, the stair behind the arch and the lower west wall behind the next house are guesses. The awnings, fire ladder and HARTFORD lettering are in a photograph labelled 1882; that they still hung in July 1893 is assumed. The faint strokes on the west wall left of the flue mark where older words have worn away. They cannot be read."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Find a photograph of the rear, the roof and the west wall, and a plan with a stated source."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-02."
+        }
+      ],
+      "work_refs": [
+        "T-4937"
+      ]
+    },
+    {
+      "id": "L-1893-downtown-womans-temple-4936",
+      "title": "The Woman’s Temple in 1893",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-02",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Show the Woman’s Temple at LaSalle and Monroe."
+        },
+        {
+          "label": "Evidence",
+          "text": "184 LaSalle Street (1893 numbering). The pictures and plans are named in the womans temple 1893 data and compared with the model in the research notes on photo match."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Brick, terra cotta, granite and slate colours: a book of 1893 gives gray granite with a dash of pink and brick and terra cotta of a darker pink; the exact shades are chosen. The carving is built from curled heads and leaves of the right size and spacing; the photographs do not settle each leaf. The west wall and the back of the court: no picture shows them. Plain brick with windows placed from the plans of 1891. The hall behind the glass doors: its depth is from the plan; its marble and ceiling are guesses. The iron doors and screen follow one plate; their colour is a guess. The smoke stack behind the middle roof: its place is from the 1891 plans, its height is a guess. The bank sign's small last line is read as CAPITAL TWO MILLIONS; no picture shows it sharply. The tablets on the entrance pedestals carry lettering in the plate that cannot be read; they are left blank."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare photographs of the west side and the court, and samples of its brick and terra cotta."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-02."
+        }
+      ],
+      "work_refs": [
+        "T-4938"
+      ]
+    },
+    {
+      "id": "L-1893-downtown-city-hall-4936",
+      "title": "City Hall and the County Building in 1893",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-02",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Show both halves of the building between LaSalle, Clark, Washington and Randolph."
+        },
+        {
+          "label": "Evidence",
+          "text": "City Hall: LaSalle Street side. County Building: Clark Street side. The pictures and plans are named in the city hall county building 1893 data and compared with the model in the research notes on photo match."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The walls and windows facing the court, the rotunda's elevation and the roofs behind the parapets: only the outline of the rotunda is on a map. The carving. Capitals, vines, panels and brackets follow the photographs in size, place and depth; the single leaves are drawn to a pattern, and the lowest relief is painted on the stone instead of cut. Left out on purpose: the draped women on the Clark Street piers, whose pedestals stand bare, and the animals in the low groups, where only the carved scroll is drawn. The warm grey of the two stones and the depth of the soot: the guide book of 1893 says which was paler and how black it had turned, and no colour picture exists. The doors and steps inside the arches, and the back wall of each portico. The court wall of City Hall behind its corner pier. The pictures of 1884 and 1898 show the pier turning onto the court at Washington Street and plain wall behind it, without detail. The Randolph Street corner is drawn the same way, and no picture shows it. The Randolph Street ends, where the one picture is too small for detail, repeat the Washington Street ends."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare construction drawings and photographs of the court, the roofs and the Randolph Street side."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-02."
+        }
+      ],
+      "work_refs": [
+        "T-4936"
+      ]
+    },
+    {
+      "id": "L-1893-downtown-whitechapel-4936",
+      "title": "The Whitechapel Club in 1893",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-02",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Show the club’s house on Calhoun Place with its bar and ground floor rooms."
+        },
+        {
+          "label": "Evidence",
+          "text": "173 Calhoun Place, the alley between Washington and Madison west of LaSalle. The pictures and plans are named in the whitechapel club 1893 data and compared with the model in the research notes on photo match."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The alley front. Its width, height, setback and two windows a floor come from the 1906 insurance map, drawn fourteen years after the club came. The place of the door, the window heads, the brick colour and the cornice are chosen. The iron straps and studs on the door. An account gives wrought iron to the club's first door, at Koster's; the oak door of this house is described without them. The lamp beside the door and the painted number 173. The address is in the club's own letter; neither fitting is described. The drawing of the raven and the pen. Only the subject of the glass was written down. The sitting room has the tables, windows and wall trophies of the one photograph, which shows the first clubroom behind Koster's saloon. What came to this house and where it hung is not recorded in detail. The fireplace comes from a sketch of the first rooms, made in 1890. The library was on the second floor. Its shingled walls and the coffin-shaped table are drawn in the back room on the ground floor, so that a visitor can reach them without stairs. The upper floor is not built inside. Sizes and colours of the rooms, the buffet's fittings and the passage between them. The red and black of the buffet were written down. Left out on purpose: skulls, skeletons, nooses, the horned mask of the 1890 sketch, and the Native belongings that hung in the library."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Look for a picture of the alley front or the rooms of 1892 to 1894."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-02."
+        }
+      ],
+      "work_refs": [
+        "T-4936"
       ]
     },
     {

@@ -1,0 +1,75 @@
+key,label,block,corner,dx_ft,dy_ft,ew_ft,ns_ft,height_ft,stories,style,profile,sign,pages,reading
+ashland,Ashland Block,A1,SW,0,0,80,140,200,16,steel,,ASHLAND BLOCK,116; 135,Steel frame under terra cotta at the northeast corner of Clark and Randolph. Built in 1892 with 16 stories and basement.
+schiller,Schiller Theater Building,A1,SW,80,0,80,180,211,16,stone,,SCHILLER THEATER,116; 136,"At 103–109 Randolph, just east of the Ashland Block. Gray stone, 16 stories. The tower is drawn as one block."
+kedzie,Kedzie Building,A2,NW,0,0,60,80,,9,steel,,,136,"At 120–124 Randolph, opposite the Ashland Block. Nine stories in light terra cotta with bay windows, 1892. Its lot size is not given."
+reaper,Reaper Block,A2,SW,0,0,75,90,65,6,mansard,,REAPER BLOCK,142,Stone front with a mansard at the northeast corner of Clark and Washington. Erected in 1873.
+methodist,Methodist Church Block,A3,NW,0,0,80,130,55,4,stone,,,142,Stone front of 1872 at the southeast corner of Clark and Washington with stores below the church hall.
+title_trust,Title and Trust Building,A3,NW,80,0,80,165,,16,steel,,TITLE & TRUST,136; 142,"At 98–102 Washington near Clark, erected in 1892 on a lot of 80 by 165 feet. The height is reckoned from its 16 stories."
+willoughby,"Willoughby, Hill & Co.",A4,NW,0,0,90,100,,4,stone,,WILLOUGHBY HILL & CO.,142,Four story stone front of 1872 at the southeast corner of Madison and Clark.
+montauk_west_house,"Monroe Street, west of the Montauk",montauk,origin,-22.69,0,22.69,60,69,4,brick,shop,,,"The pictures of the Montauk show a four story house against its west wall, with a cornice near 21 m."
+montauk_row_1,"Monroe Street row, east shop",montauk,origin,-52.5,0,29.81,60,,3,brick,shop,,,The pictures show a three story brick row with shop awnings between the Montauk's neighbor and Clark.
+montauk_row_2,"Monroe Street row, middle shop",montauk,origin,-82.5,0,30,60,,3,brick,shop,,,The pictures show a three story brick row with shop awnings between the Montauk's neighbor and Clark.
+montauk_row_3,"Monroe Street row, Clark corner",montauk,origin,-113,0,30.5,60,,3,brick,shop,,,The pictures show a three story brick row with shop awnings between the Montauk's neighbor and Clark.
+quincy_building,Quincy Building,A5,SW,0,0,80,60,70,5,stone,,,46,Five stories and basement at the northeast corner of Clark and Adams. Erected in 1873.
+kinsley,Kinsley's,A5,SE,105,0,55,180,65,5,pavilions,,KINSLEY’S,46; 70; 152,"The caterer's restaurant at 105–107 Adams, opposite the Post Office. Five stories and basement on a lot of 55 by 180 feet. Its place along the block is fitted."
+post_office,Post Office and Custom House,A6,C,0,0,212.5,305.2,102,4,pavilions,,,22; 24,"The government building stands alone in the middle of its square. Buena Vista sandstone, four stories and basement, 102 feet to the roof. Its pavilions and roof are simplified."
+union_league,Union League Club,A7,NE,0,0,45%,60,100,6,brick,,,24; 102,"At 110–114 Jackson. Granite and brick, five stories and basement, 100 feet with the roof. Erected in 1887."
+hotel_grace,Hotel Grace,A7,NW,0,0,55%,80,100,8,brick,,HOTEL GRACE,16,European hotel of 1887 at the southeast corner of Clark and Jackson. Its 120 feet on Jackson and the club's 100 are scaled to the block. The printed Clark frontage is not clear and is read as 80 feet.
+sherman_house,Sherman House,B1,SE,0,0,150,160,85,7,mansard,,SHERMAN HOUSE,50; 116,"Six stories, basement and mansard of cut stone at the northwest corner of Clark and Randolph. Erected in 1872."
+fidelity,Fidelity Building,B1,SE,150,0,60,50,60,4,stone,,,116,Four stories and basement of cut stone at 143–147 Randolph. Erected in 1872.
+hooley,Hooley's Theater,B1,SE,210,0,20,180,,4,stone,,HOOLEY’S,116,Twenty foot front at 149 Randolph with the theater behind it. Cut stone and iron. Erected in 1872.
+opera_house,Chicago Opera House Block,B3,NE,0,0,107,187,130,10,brick,,CHICAGO OPERA HOUSE,136; 142,Ten stories of plain brick at the southwest corner of Clark and Washington. Erected in 1885.
+chamber_commerce,Chamber of Commerce,B3,NW,0,0,95,185,190,13,steel,,CHAMBER OF COMMERCE,136; 137; 142,"Southeast corner of LaSalle and Washington. Thirteen stories raised in 1890 above the older walls. The old porch columns, which the guide says still stood, are not drawn."
+tacoma,Tacoma Building,B3,SW,0,0,101,80,165,13,steel,,TACOMA,142,Steel and terra cotta at the northeast corner of LaSalle and Madison. Erected in 1888. Its projecting bays are not drawn.
+brevoort,Hotel Brevoort,B3,SW,119,0,40,100,,6,brick,hotel,HOTEL BREVOORT,50,European hotel at 143–145 Madison. The place along the block and the height are fitted.
+ymca,Young Men's Christian Association,B4,NW,0,210,187,54,190,13,brick,,Y. M. C. A.,40; 150,Twelve stories and basement on the east side of LaSalle at Arcade Court. Erected in 1893. The lot widens behind and is drawn straight.
+nixon,Nixon Building,B4,SW,0,0,46,80,65,6,stone,office,,38,"Northeast corner of Monroe and LaSalle. Nearly finished in October 1871, it came through the fire."
+kent,Kent Block,B4,SW,46,0,40,60,85,7,brick,office,,38,Old style brick front at 151–153 Monroe. Six stories and basement. Erected in 1871.
+home_insurance,Home Insurance Building,B5,SW,0,0,97,140,180,12,steel,,HOME INSURANCE,38; 151,"Northeast corner of LaSalle and Adams. Ten stories in 1884, twelve from 1891, over two stories of granite blocks."
+calumet,Calumet Building,B5,SW,0,140,100,62,,9,brick,,CALUMET,143,"At 187–191 LaSalle, next to the Home Insurance. Erected in 1883. Its stories and lot are fitted."
+edison,Edison Company's power house,B5,SW,140,0,50,200,40,2,brick,works,,38,Sixteen engines at 139–141 Adams. Erected in 1887. Its chimneys are not drawn.
+porter_block,Porter Block,B5,SE,0,0,80,100,75,5,stone,,,38,"Four stories and basement at the northwest corner of Clark and Adams, with railway ticket offices. Erected in 1873."
+lakeside,Lakeside Building,B6n,NE,0,0,125,125,110,6,mansard,,LAKESIDE BUILDING,14,Stone and iron with pavilions and mansards at the southwest corner of Clark and Adams. Publishers and printers.
+grand_pacific,Grand Pacific Hotel,B6s,NW,0,0,100%,100%,110,7,palmer,,GRAND PACIFIC HOTEL,16; 50,"Six stories and basement on the whole block between Clark, Jackson, LaSalle and Quincy. Rebuilt after the fire. Its court is not drawn."
+phenix,Phenix Building,P7,NW,0,0,100%,50,,13,steel,,WESTERN UNION,16; 145,"Southwest corner of Clark and Jackson with 217 feet on Jackson. Sold to Western Union in 1892. The guide counts 13 stories and says two were added, and the model stops at 13."
+imperial,Imperial Building,P7,NE,0,68,80,100,55,4,brick,,IMPERIAL,74,Four stories and basement at 252–260 Clark. Erected in 1885.
+gore,Gore's Hotel,P7,NE,0,186,80,100,110,8,steel,,GORE’S HOTEL,72; 74,"Eight stories and basement of stone, brick and steel at 266–274 Clark."
+mccoy,McCoy's European Hotel,P7,SE,0,0,100,80,100,8,brick,,MCCOY’S HOTEL,70; 72,Seven stories and basement at the northwest corner of Clark and Van Buren. Erected in 1884.
+board_of_trade,Board of Trade,S7,N,0,0,175,225,120,9,stone,,,16; 143; 144,"Maine granite at the head of LaSalle Street. The tower rises 322 feet. The guide gives no height for the main walls, which are drawn at 120 feet."
+rialto,Rialto Building,S7,S,0,0,175,144,160,10,brick,,RIALTO,74; 144,"South of the Board of Trade, with 175 feet on Van Buren and 144 on each side street. Nine stories and basement, 160 feet. Erected in 1886. The bridge to the Board of Trade is not drawn."
+metropolitan_block,Metropolitan Block,C1,SE,0,0,80,180,,5,stone,,,134,Stone front of 1872 at the northwest corner of LaSalle and Randolph. The guide gives 200 feet on LaSalle and the lot holds 180.
+briggs,Briggs House,C1,SW,0,0,80,140,95,6,stone,,BRIGGS HOUSE,50; 134,Hotel of six stories at the northeast corner of Randolph and Fifth Avenue.
+lafayette,Lafayette Building,C2,NE,0,0,40,100,70,6,stone,,,140,Old style front of 1872 at the southwest corner of LaSalle and Randolph. Renovated in 1890.
+oxford,Oxford Building,C2,NE,0,100,165,43,80,8,stone,office,,134,"At 84–86 LaSalle, remodeled in 1891. An old stone front of 43 feet on a deep lot."
+merchants,Merchants' Building,C2,SE,0,0,100,100,60,5,stone,,MERCHANTS’ BUILDING,132,Stone front at the northwest corner of LaSalle and Washington.
+staats_zeitung,Staats-Zeitung Building,C2,SW,0,0,40,110,90,6,mansard,,STAATS-ZEITUNG,132,The German daily at the northeast corner of Washington and Fifth Avenue. Its statues are not drawn.
+central_bank,Central Bank Building,C2,SE,118,0,40,102,85,7,stone,office,,132,At 155–157 Washington beside an alley. Rebuilt in 1872 and refronted in 1892.
+union_building,Union Building,C3,NE,0,0,80,80,90,5,stone,,,136; 140,Built in 1872 at the southwest corner of LaSalle and Washington. The guide says it gives way to the Stock Exchange. Whether it still stood on July 1 is not settled.
+herald,Chicago Herald,C3,NW,120,0,61,181,124,7,stone,,CHICAGO HERALD,136; 140,"At 154–158 Washington, erected in 1891. Seven stories of granite, brick and terra cotta. Its front gable is not drawn."
+evening_post,Evening Post Building,C3,NW,80,0,40,181,65,5,stone,office,EVENING POST,140,"At 164–166 Washington, next to the Teutonic Building. Rebuilt in 1891."
+teutonic,Teutonic Building,C3,NW,0,0,80,60,130,10,steel,,TEUTONIC,140; 143,Southeast corner of Washington and Fifth Avenue. Built in 1892–93. The guide counts ten stories in one place and thirteen in another.
+lasalle_building,LaSalle Building,C3,SE,0,0,80,40,85,6,stone,,,40,Ornate stone front of 1874 at the northwest corner of LaSalle and Madison.
+daily_news_rear,"Chicago Daily News, rear on Calhoun Place",whitechapel,origin,-87.9,-65,70,65,,4,brick,,,,The 1906 insurance map has a four story rear of the Daily News against the club's west side.
+calhoun_east,"Calhoun Place, east of the Whitechapel Club",whitechapel,origin,1.48,-60,45,54.5,,3,brick,,,,The 1906 insurance map has a three story building across a narrow gap from the club.
+security_deposit,Security Deposit Company,C4,NW,0,0,47,100,147,14,steel,,SECURITY DEPOSIT,40; 139,Southeast corner of Madison and Fifth Avenue. Fourteen stories and basement. Erected in 1892.
+lees,Lees Building,C4,NW,0,112,115,80,165,12,steel,,LEES,40; 143,"At 147–153 Fifth Avenue, with an alley on three sides. Pressed brick and terra cotta. Erected in 1892."
+bryan,Bryan Block,C4,SE,0,0,50,190,55,4,stone,,BRYAN BLOCK,38,Stone front of 1872 with 190 feet on LaSalle at the northwest corner of Monroe.
+schloesser,Schloesser Block,C5,SE,0,0,60,120,65,5,stone,,,38,High basement and four stories of stone at the northwest corner of LaSalle and Adams. Erected in 1872. The guide spells it Schlossser.
+insurance_exchange,Insurance Exchange,C6n,NE,0,0,60,165,,10,brick,,INSURANCE EXCHANGE,14,"Red pressed brick from Adams to Quincy, opposite the Rookery. Nine stories and basement. Erected in 1884. Its small turrets are not drawn."
+rand_mcnally,"Rand, McNally & Co.",C6n,NE,75,0,150,100%,,10,steel,,RAND MCNALLY & CO.,14; 16,"At 160–174 Adams and 105–119 Quincy. Ten stories of steel, erected in 1889. The Exposition had its offices here. The width is fitted to the house numbers."
+mallers,Mallers Building,C6s,NE,0,0,59,22%,175,12,brick,,MALLERS,16,"Southwest corner of LaSalle and Quincy, 38 feet on LaSalle. Twelve stories and basement. Erected in 1884."
+gaff,Gaff Building,C6s,NE,0,22%,60,46%,,9,brick,,GAFF,16,"At 230–236 LaSalle, between the Mallers and Counselman buildings. Nine stories. Erected in 1884."
+counselman,Counselman Building,C6s,SE,0,0,60,32%,145,9,brick,,COUNSELMAN,16,Northwest corner of LaSalle and Jackson. Nine stories and basement. Erected in 1884.
+royal_insurance,Royal Insurance Building,C6s,NE,62,0,100,100%,,10,brick,,ROYAL INSURANCE,16; 144,"At 165–173 Jackson and through to Quincy. Nine stories and basement of steel, stone and red brick. Erected in 1884. Its court is not drawn."
+medinah,Medinah Temple,C6s,SW,0,0,115,110,,12,steel,,MEDINAH TEMPLE,16; 151,Northeast corner of Jackson and Fifth Avenue. Yellow brick and terra cotta in a Moorish manner. Twelve stories.
+brother_jonathan,Brother Jonathan Building,C7,NE,0,0,100,50,100,7,stone,,BROTHER JONATHAN,16; 145,Southwest corner of Jackson and Sherman. Six stories and basement. Erected in 1887.
+garden_city,Garden City Block,D1,SE,0,0,80,180,90,7,stone,,GARDEN CITY BLOCK,134,Stone front of 1873 at the northwest corner of Randolph and Fifth Avenue. Remodeled in 1892.
+metropolitan_hotel,Old Metropolitan Hotel,D2,NE,0,0,80,80,,5,stone,,METROPOLITAN HOTEL,50; 69,Southwest corner of Randolph and Fifth Avenue. At least five stories. The lot is fitted.
+greenebaum,Greenebaum Building,D2,NE,0,98,100,80,65,5,stone,loft,,134,At 76–82 Fifth Avenue. Four stories and high basement. Erected in 1872.
+times,Times Building,D2,SE,0,0,80,180,75,5,stone,,THE CHICAGO TIMES,132,Northwest corner of Washington and Fifth Avenue. Five stories. Erected in 1872.
+wells_building,Wells Building,D4,SE,0,0,80,80,110,7,brick,,M. D. WELLS & CO.,40,"Boot and shoe house at the northwest corner of Monroe and Fifth Avenue. Brick and iron, erected in 1884."
+williams,Williams Block,D5,NE,0,0,100,180,95,6,stone,,WILLIAMS BLOCK,104; 106,Southwest corner of Monroe and Fifth Avenue. Wholesale clothing. Erected in 1874.
+phelps_dodge,"Phelps, Dodge & Palmer",D5,SE,0,0,80,180,95,6,brick,,PHELPS DODGE & PALMER,104,Boots and shoes at the northwest corner of Adams and Fifth Avenue. Pressed brick and terra cotta. Erected in 1888.
+field_wholesale,Marshall Field & Co. Wholesale,D6n,NE,0,0,100%,100%,130,7,music,,MARSHALL FIELD & CO.,104; 151,"Richardson's store of 1886 fills the block between Adams, Fifth Avenue, Quincy and Franklin. Red granite and stone. The great arches are simplified."
+owings_fifth,Owings Building on Fifth Avenue,D6s,NE,0,0,100,80,120,7,stone,,MANDEL BROS. WHOLESALE,104,"At 232–236 Fifth Avenue, owned by Mandel Brothers. Cut stone and steel. Erected in 1886. Its place south of Quincy is read from the numbers."
+van_buren_station,Van Buren Street Station,V8,N,0,0,180,400,,4,brick,,,27; 74,"The Rock Island and Lake Shore station, 180 feet on Van Buren and 400 feet deep. Rebuilt in 1873 and raised two stories in 1887. Its towers are not drawn."
