@@ -4,7 +4,7 @@
  "model": "renderers/web/js/city-1893/stock-yards-exchange.js",
  "model_sha256": "8748c87007ed81c3a3fe92ad68f7b6b3e9187c7ebe6e79ab18cb8345225e6a95",
  "camera_sha256": "5180ff4d0862fbd76701ec53a094c9362f10224f132631772682cb9ce21f48bd",
- "photo_sha256": "462d91a88a414382b6599cd0a213dfcf5ebec661aebb6b468a8ee697ccebb06a",
+ "photo_sha256": "9616a1ea397963c868afcbe074b5f48f3b56bb8f2fbbaece6efa415e85950310",
  "side_by_side": "docs/RESEARCH/photo-match/stock_yards_exchange_1893/exchange_1893-side-by-side.jpg",
  "verdict": "differs",
  "differences": [
