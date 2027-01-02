@@ -79,7 +79,9 @@ export function createSound({ audio = () => null, unlock = null, early = false,
   const offJourney = journey?.on?.(sync);
   const effectsFrameActive = () => !disposed && active && ctx?.state === 'running'
     && levels.effects > 0 && !doc?.hidden && doc?.visibilityState !== 'hidden'
-    && (!journey || ['exploring', 'inspecting', 'on-jaunt', 'touring'].includes(journey.state));
+    // T-4956: 'landed' too. A direct link goes into the world while the page still says it is landing, and
+    // every hoof, tool and step stayed silent; main.js passes nothing active while the gate is open.
+    && (!journey || ['landed', 'exploring', 'inspecting', 'on-jaunt', 'touring'].includes(journey.state));
   if (early && mayStartEarly({ transfer: doc?.documentElement?.dataset?.transfer === 'true' }) && stored().soundMaster > 0) unlock?.();
   sync();
   const timer = every(sync, 250);
