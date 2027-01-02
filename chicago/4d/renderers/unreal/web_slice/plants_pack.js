@@ -20,7 +20,7 @@ export const TILE_M = 200, SIDE = 10, CELL_M = TILE_M / SIDE;
 /*
  * The far prairie. Past its near tufts the web stands a clump here and there that turns its face to the visitor, each on a ring of
  * its own: it shows from `inner` + `in_m` x its rank to `outer` - `out_m` x its rank (flora.js, TUNE.far.bands and farSlot). The
- * first of the web's three bands ends at 62 m, where our own grasses still stand, so the other two are carried. The numbers are
+ * first of the web's three bands is left out: one wide clump to 11.6 m2 among some twenty cards, and no few eyes see all of it. The numbers are
  * the web's and every card's ring is held against them: one that fits none stops the export.
  */
 export const FAR = 'flora-far';
@@ -33,6 +33,22 @@ export const FAR_EYES_M = 32, farSeen = (b) => [b.inner + b.in_m + 0.1, b.outer 
 export function farBand([outer, fade, inner, fadeIn]) {
   for (const b of FAR_BANDS) { const rank = (inner - b.inner) / b.in_m; if (rank > -1e-4 && rank < 1 + 1e-4 && Math.abs(b.outer - b.out_m * rank - outer) < 1e-2 && fade === FAR_FADE_M && fadeIn === FAR_FADE_M) return [b, rank]; }
   throw new Error(`the web stands a far card from ${inner} to ${outer} m, which is none of its bands as we know them`);
+}
+
+/*
+ * The middle cards. Among its tufts the web stands a lattice of cards that turn to the visitor; the tufts end at the middle ring's
+ * ragged edge and the cards go on alone. `tufts` and `cards`: metres to which they show, and over how many they fade; `ragged`, by
+ * how much one card's edge may lie off that; `plain_m`, where the card's fine form has half gone over to its plain one.
+ */
+export const MID = 'flora-mid';
+/** These distances out of flora.js itself: each is there once, or the export stops. */
+export function midRings(text) {
+  const from = text.indexOf('\nconst TUNE = {'), own = text.slice(from, text.indexOf('\n};', from)); if (from < 0) throw new Error('flora.js: no TUNE');
+  const one = (what, where, re) => { const m = [...where.matchAll(re)]; if (m.length !== 1) throw new Error(`flora.js: ${what} is there ${m.length} times, not once`); return m[0].slice(1).map(Number); }, n = '([\\d.]+)', say = (s) => new RegExp(s.replaceAll('#', n), 'gm');
+  const [radius, cell, perCell, band, fringe] = one('the middle ring', own, say('^  mid: \\{ inner: [\\d.]+, radius: #, cell: #, perCell: #, band: #, innerBand: [\\d.]+, fringe: #,')), [step] = one('the step of the rings', own, say('^  step: \\{ near: #,'));
+  const [last] = one('the first far band', own, say('^    bands: \\[\\n +\\{ inner: [\\d.]+, innerRamp: [\\d.]+, radius: #,')), [, less, near, mid] = one('the fade of what is carried on', text, say('band: Math\\.min\\((radius) - #, kind === \'near\' \\? # : #\\)')), [most] = one('the ragged edge of what is carried on', text, say('const carryFringe = Math\\.min\\(#, original\\.fringe\\);'));
+  one('how far each is carried on', text, /const radius = kind === 'near' \? tune\.mid\.radius \+ tune\.mid\.fringe : tune\.far\.bands\[0\]\.radius;/g);
+  const tufts = radius + fringe; return { tufts: { to_m: tufts, over_m: Math.min(tufts - less, near) }, cards: { to_m: last, over_m: Math.min(last - less, mid), ragged_m: Math.min(most, fringe), plain_m: radius - step - band / 2, per_m2: perCell / cell ** 2 } };
 }
 
 const part = (v, lo, hi) => (hi > lo ? Math.round(255 * Math.min(1, Math.max(0, (v - lo) / (hi - lo)))) : 0);

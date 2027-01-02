@@ -57,7 +57,7 @@ the code that draws a layer is the code that exports it, and nothing is placed h
 - **A year's ground plants** (T-4699) are packed beside a finished export and joined to it:
   `--plants 5` packs for five minutes, says how many tiles are left (exit 3), and the next run goes
   on; the one that finishes writes `plants/<tile>.bin` and the shared shapes. A plant is about 13
-  bytes: a place, a turn, a size, a tint and the number of its shape; a far clump has two more, its ring. Nothing is placed or chosen
+  bytes: a place, a turn, a size, a tint and the number of its shape; a card that turns to the visitor has two more, its ring. Nothing is placed or chosen
   here. The grasses, sedges and reeds are the web's own deal (`nearField.deal`), asked square after
   square; flowers, rosettes, shrubs and their heads are read from what the page draws, from above,
   since round a visitor on the ground it leaves out the plants that would touch him.
@@ -74,7 +74,7 @@ the code that draws a layer is the code that exports it, and nothing is placed h
   A plant changes its level at the web's metres, however small it stands. The engine goes by the plant's own size, and most
   stand at a quarter to half of their shared mesh, so each shape brings the mean `size` of its plants, and the importer puts
   the levels further out by it (`instance_lod_distance_scale`). Without that a tuft's nearest level ended at 2 m instead of
-  6.7, and the card for 31 m and more stood from 8 to 12: dark posts on open sand. A single plant is still up to a fifth off.
+  6.7, and a card then meant for 31 m and more stood from 8 to 12: dark posts on open sand. A single plant is still up to a fifth off.
   A plant nearer than `clear_m` to a walking visitor is not drawn, as on the web (`crowdsTheWalker`).
 - **The ground's pictures** are drawn once each, from a page opened with `warm=0`: otherwise
   the web leaves a mesh out of a draw while its program is built for a new kind of target
@@ -769,7 +769,18 @@ Known fault: the shade under close rows of trees is too dark, 1904's Glessner bl
 approved slice. Lumen's simplified shape of a crown lets too little of the sky's light through. Leaving the trees out of those
 shapes makes the same walls four to seven times brighter than the web's, so they stay in.
 
-**The far prairie** of 1812 and 1835. Past the near grasses (62 m) the web stands a wide clump here and there, one to a cell of 2.3 m
+**The middle cards** (`flora-mid`). Among its tufts the web stands a lattice of cards that turn their face to the visitor, four to a
+cell of 1.55 m; the tufts end at 31 m, going over their last 9, and the cards go on alone to about 62, going over their last 20. The
+packing reads these distances out of `flora.js` (`midRings` in `plants_pack.js`; a text that says them otherwise stops the export),
+takes the cards from the page and holds each tuft's and card's ring against them. Each card shows from the visitor on: the web holds
+back those nearer than 4.5 to 7.5 m, by a rank of each card's own, and ours stand there too, among the tufts. A card has its full
+blades to 22.9 m and the web's three-bladed form from there. `import_plants.py` gives them `M_Year_Sward_Mid`. It turns its face,
+but the sun and the sky light it by the normal it had before, leaning south, as on the web; only what shines through goes by the turned
+face. The far clumps had both turned until January 2027, and stood too dark wherever the visitor looked towards the sun. Until January 2027 the
+tufts went on to 62 m as upright cards that did not turn, and no card stood among them. Left out: the first band of far clumps, one to
+11.6 m2 from 16 to 62 m, which no few eyes see whole.
+
+**The far prairie** of 1812 and 1835. Past the middle cards (62 m) the web stands a wide clump here and there, one to a cell of 2.3 m
 out to 88 m and one to 9.5 m out to 175 m (`TUNE.far.bands` in `flora.js`). They come with the packed plants: each has a ring of its
 own, the metres to which and from which it shows, read from the page and held against the web's numbers, and each is seen by three
 eyes or more, which must agree that it is there. In Unreal a clump turns its face to the visitor and comes and goes over 8 m, as on

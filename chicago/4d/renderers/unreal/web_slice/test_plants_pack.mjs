@@ -1,6 +1,6 @@
 /** The packed plants of a tile, there and back (T-4699): node test_plants_pack.mjs [<export dir> <tile>] */
 import fs from 'node:fs'; import path from 'node:path';
-import { pack, unpack, TILE_M, FAR_BANDS, FAR_EYES_M, farBand, farSeen } from './plants_pack.js';
+import { pack, unpack, TILE_M, FAR_BANDS, FAR_EYES_M, farBand, farSeen, midRings } from './plants_pack.js';
 let bad = 0; const check = (what, ok) => { console.log(`${ok ? 'ok   ' : 'FAIL '} ${what}`); bad += !ok; };
 const refuses = (what, f) => { let said = null; try { f(); } catch (e) { said = e.message; } check(`${what} is refused${said ? `: ${said}` : ''}`, said); };
 const unit = (q) => { const l = Math.hypot(...q); return q.map((v) => v / l); };
@@ -38,6 +38,12 @@ for (const b of FAR_BANDS.slice(1)) {
 }
 // The page keeps a ring as 32-bit numbers, so the last card of a band can come back a hair past it (1812 has one: 34 to 52.0000038 m).
 for (const b of FAR_BANDS) for (const k of [0, 1]) { const ring = [...new Float32Array([b.outer - b.out_m * k + (k ? 4e-6 : 0), 8, b.inner + b.in_m * k, 8])]; check(`${b.kin ?? 'first'}: the ${k ? 'last' : 'first'} card of the band is one of it`, farBand(ring)[0] === b); }
+// The middle cards: their distances are flora.js's own, and a text that says them otherwise, twice or not at all stops the export.
+const web = fs.readFileSync(new URL('../../web/js/flora.js', import.meta.url), 'utf8'), rings = midRings(web), cell = 'cell: 1.55, perCell: 4';
+check(`tufts go to ${rings.tufts.to_m} m and cards to ${rings.cards.to_m}, ${rings.cards.per_m2.toFixed(2)} to a square metre`, rings.tufts.to_m < rings.cards.to_m && rings.cards.plain_m < rings.tufts.to_m && Object.values({ ...rings.tufts, ...rings.cards }).every((v) => v > 0));
+check('a finer lattice in flora.js is read as one', midRings(web.replace(cell, 'cell: 1.1, perCell: 4')).cards.per_m2 > rings.cards.per_m2 * 1.9);
+refuses('a middle ring told otherwise', () => midRings(web.replace(cell, 'grid: 1.55, perCell: 4')));
+refuses('a fade told twice', () => midRings(web + "\nband: Math.min(radius - 9.5, kind === 'near' ? 9 : 20)"));
 refuses('a ring the web did not have', () => farBand([90, 8, 22, 8]));
 refuses('a ring past the last card of its band', () => farBand([51.9, 8, 34.1, 8]));
 const [dir, name] = process.argv.slice(2);

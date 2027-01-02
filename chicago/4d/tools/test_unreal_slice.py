@@ -1483,6 +1483,13 @@ class TownTurf(unittest.TestCase):
             self.assertEqual(web.count(line), 1, f'flora.js says it otherwise now: {line}')
             self.assertIn(own, ours[name])
         self.assertNotIn('GLOW_SHARE', ours['import_plants.py'])      # no share set by eye
+        # A card (kind 4) turns its face in <begin_vertex>, when three.js has its normal, and is not among the kinds whose normal is set again.
+        for line in ("if ((vChiBotany.z > .5 && vChiBotany.z < 3.5) || (vChiBotany.z > 4.5 && vChiBotany.z < 5.5)) {\n  normal =", 'objectNormal.xz = vec2(objectNormal.x * chiF.y + objectNormal.z * chiF.x,'):
+            self.assertEqual(web.count(line), 1, f'flora.js says it otherwise now: {line}')
+        self.assertLess(web.index(".replace('#include <begin_vertex>'"), web.index('objectNormal.xz = vec2(objectNormal.x * chiF.y'))
+        turned = ours['import_plants.py'].split('def far_sward')[1].split('\ndef ')[0]
+        self.assertRegex(turned, r"custom\(FAR_LIES,.*P\.MP_NORMAL\)")
+        self.assertRegex(turned, r"custom\(FAR_FACES,.*MP_EMISSIVE_COLOR\), 'N'\)")
 
     def test_a_blade_is_cut_out_where_the_web_cuts_it(self):
         """A lower cut makes every blade of a tuft wider and its tip longer, and a plant on the visitor's own feet fills the picture."""

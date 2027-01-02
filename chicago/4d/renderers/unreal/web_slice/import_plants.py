@@ -63,6 +63,7 @@ return float4(n, (0.84 + (0.062 * sin(x * 94.248) + 0.22 * keel + 0.18 * fold) *
 # tip longer. `Kind` is 1 for a tuft's sheet, 2 for a leaf (juniper's row is cut lower), 0 for what has hard edges of its own. The answer is yes or no.
 # And no plant stands where the visitor does: the web deals none whose clump overlaps a walking body (flora.js, `crowdsTheWalker`). `Clear` is that
 # distance and `Top` the height of the eye over its root from which it is seen all the same, in metres, each mesh's own (plants_year.js, `clears`).
+# A tuft goes grain by grain over its last `Over` metres before `Ends`, where the web's middle cards go on alone.
 CUTS = """
 float cut = 0.5;
 float2 wide = fwidth(UV);
@@ -70,10 +71,13 @@ if (Kind > 1.5) {
     float2 a = ddx(UV) * float2(2, 8), b = ddy(UV) * float2(2, 8);
     cut = lerp(floor(UV.y * 8) == 2 ? 0.15 : 0.35, 0.08, smoothstep(0.04, 0.25, max(length(a), length(b))));
 } else if (Kind > 0.5) cut = lerp(0.46, 0.25, smoothstep(0.012, 0.12, max(wide.x, wide.y)));
-if (Clear > 0 && length((Cam - O).xy) < Clear * 100 && Cam.z - O.z < Top * 100) return 0;
+float far = length((Cam - O).xy) / 100;
+if (Clear > 0 && far < Clear && Cam.z - O.z < Top * 100) return 0;
+if (Over > 0 && saturate((Ends - far) / Over) <= frac(52.9829189 * frac(dot(Parameters.SvPosition.xy + 5.588238 * View.StateFrameIndexMod8, float2(0.06711056, 0.00583715))))) return 0;
 return Shows < cut ? 0 : 1;
 """
 CUT_KIND = {'sward': 1.0, 'leaf': 2.0}
+OWN = ('Clear', 'Top', 'Ends', 'Over')      # a shape's own numbers, in the order its component holds them
 
 
 # How open a corner stands (`vChiLit`) over the root the corner carries of it: a drawn blade, and a tuft's sheet, which keeps 0.68 of its glow.
@@ -81,13 +85,18 @@ BETWEEN = {'solid': round(GLOW_MOST ** 0.5, 2), 'sward': round((GLOW_MOST / 0.68
 
 
 # The far prairie's clumps (flora.js, plantMaterial with `billboard`, and `chiFade`): each turns its face to the visitor round its own
-# root, and shows on a ring of its own, coming and going over 8 m grain by grain. Outside its ring it is folded to a point.
-FADE_M = 8
+# root, and shows on a ring of its own, going and coming grain by grain over the metres the export names for its kind (`fades_m`: 8 and 8 for a
+# clump, and 20 for a card of the middle distance, which stands from the visitor on). Outside its ring it is folded to a point.
+RINGED = {'flora-far': '_Far', 'flora-mid': '_Mid'}
 RING = 'float2 To = (Cam - O).xy; float D = length(To) / 100;\n'
 TURNED = 'float2 A = normalize(F.xy), B = To / max(length(To), 1); float C = dot(A, B), S = A.x * B.y - A.y * B.x;\n'
 FAR_STANDS = RING + 'if (D >= Out || D <= In) return O - P;\n' + TURNED + 'float2 R = (P - O).xy; return float3(C * R.x - S * R.y - R.x, S * R.x + C * R.y - R.y, 0);'
-FAR_FACES = RING + TURNED + 'return float3(C * N.x - S * N.y, S * N.x + C * N.y, N.z) * Side;'
-FAR_FADES = RING + f'return saturate((Out - D) / {FADE_M}) * saturate((D - In) / {FADE_M});'
+# The web turns a card's face to the visitor after three.js has taken its normal, and leaves that one to the sun and the sky: wherever the visitor
+# stands, a card is lit as one that leans south (flora.js: kinds 3.5 to 4.5 are not among those whose `normal` is set again). What shines
+# through the card goes by the face as it is turned.
+FAR_LIES = 'float2 A = normalize(F.xy); return float3(A.y * N.x - A.x * N.y, A.x * N.x + A.y * N.y, N.z) * Side;'
+FAR_FACES = RING + TURNED + 'return float3(C * N.x - S * N.y, S * N.x + C * N.y, N.z);'
+FAR_FADES = RING + 'return saturate((Out - D) / max(Goes, 0.001)) * saturate((D - In) / max(Comes, 0.001));'
 DITHER = '/Engine/Functions/Engine_MaterialFunctions02/Utility/DitherTemporalAA'
 
 
@@ -168,7 +177,7 @@ def sward():
     join(root, '', foot, '')
     join(node('CameraPositionWS', 1250), '', eye, '')
     cuts = {'UV': place, 'Shows': MEL.get_material_property_input_node(m, P.MP_OPACITY_MASK), 'Kind': node('ScalarParameter', 960, parameter_name='Kind', default_value=0.0), 'O': foot, 'Cam': eye,
-            **{k: node('ScalarParameter', 1350 + 50 * i, parameter_name=k, default_value=0.0, use_custom_primitive_data=True, primitive_data_index=i) for i, k in enumerate(('Clear', 'Top'))}}
+            **{k: node('ScalarParameter', 1350 + 50 * i, parameter_name=k, default_value=0.0, use_custom_primitive_data=True, primitive_data_index=i) for i, k in enumerate(OWN)}}
     cut, pins = node('Custom', 950, code=CUTS, output_type=unreal.CustomMaterialOutputType.CMOT_FLOAT1), []
     for k in cuts:
         pins.append(unreal.CustomInput())
@@ -219,11 +228,14 @@ def far_sward():
     turned = {k: ring[k] for k in ('O', 'Cam')}
     where = plain(node('WorldPosition', 550, world_position_shader_offset=unreal.WorldPositionIncludedOffsets.WPT_EXCLUDE_ALL_SHADER_OFFSETS), 600)
     MEL.connect_material_property(custom(FAR_STANDS, 700, 'CMOT_FLOAT3', F=face, P=where, **ring), '', P.MP_WORLD_POSITION_OFFSET)
-    MEL.connect_material_property(custom(FAR_FACES, 800, 'CMOT_FLOAT3', F=face, N=node('VertexNormalWS', 750), Side=node('TwoSidedSign', 780), **turned), '', P.MP_NORMAL)
+    stands = node('VertexNormalWS', 750)
+    MEL.connect_material_property(custom(FAR_LIES, 800, 'CMOT_FLOAT3', F=face, N=stands, Side=node('TwoSidedSign', 780)), '', P.MP_NORMAL)
+    join(custom(FAR_FACES, 860, 'CMOT_FLOAT3', F=face, N=stands, **turned), '', MEL.get_material_property_input_node(m, P.MP_EMISSIVE_COLOR), 'N')
     grain, cut = node('MaterialFunctionCall', 950), node('Multiply', 1000)
     if not grain.set_material_function(unreal.load_asset(DITHER)):
         errors.append(f'{DITHER} is not there')
-    join(custom(FAR_FADES, 900, 'CMOT_FLOAT1', **ring), '', grain, 'Alpha Threshold')
+    fades = {k: node('ScalarParameter', 850 + 50 * i, parameter_name=k, default_value=0.0) for i, k in enumerate(('Goes', 'Comes'))}
+    join(custom(FAR_FADES, 900, 'CMOT_FLOAT1', **ring, **fades), '', grain, 'Alpha Threshold')
     join(MEL.get_material_property_input_node(m, P.MP_OPACITY_MASK), '', cut, 'A')
     join(grain, '', cut, 'B')
     MEL.connect_material_property(cut, '', P.MP_OPACITY_MASK)
@@ -231,12 +243,14 @@ def far_sward():
     return m
 
 
-def dressed(was, far):
+def dressed(was, far, fades=()):
     """The same surface as this unit's own, hung from M_Year_Sward, or from the far prairie's."""
-    name = was.get_name() + ('_Far' if far else '')
+    name = was.get_name() + far
     if name not in worn:
         mi = worn[name] = fresh(was.get_path_name(), name)
         MEL.set_material_instance_parent(mi, clump if far else blade)
+        for k, metres in zip(('Goes', 'Comes'), fades):
+            MEL.set_material_instance_scalar_parameter_value(mi, k, float(metres))
         for kind, which in CUT_KIND.items():
             if f'flora_{kind}_' in name:
                 MEL.set_material_instance_scalar_parameter_value(mi, 'Kind', which)
@@ -261,11 +275,11 @@ holder.set_folder_path(unreal.Name(f'{YEAR}/{UNIT}'))
 holder.set_editor_property('tags', [unreal.Name(t) for t in ('Chicago4D', 'ChicagoTiles', 'ChicagoPlants', f'year:{YEAR}', f'unit:{UNIT}')])
 holder.set_editor_property('is_spatially_loaded', False)
 blade, worn = sward() if GLOW_MOST else None, {}
-clump = far_sward() if blade and any(s['set'] == 'flora-far' for s in JOB['plant_shapes']) else None
+clump = far_sward() if blade and any(s['set'] in RINGED for s in JOB['plant_shapes']) else None
 root = parts.k2_gather_subobject_data_for_instance(holder)[0]
 held = 0
 for s in JOB['plant_shapes']:
-    far = s['set'] == 'flora-far'
+    far = RINGED.get(s['set'], '')
     mesh = unreal.load_asset(f"{ROOT}/prototypes/{s['id']}/{s['id']}_L0")
     if mesh is None:
         errors.append(f"{s['id']} is not in the project")
@@ -275,7 +289,7 @@ for s in JOB['plant_shapes']:
     comp.set_static_mesh(mesh)
     for i, slot in enumerate(mesh.static_materials if blade else []):
         if isinstance(slot.material_interface, unreal.MaterialInstanceConstant):
-            comp.set_material(i, dressed(slot.material_interface, far))
+            comp.set_material(i, dressed(slot.material_interface, far, s['fades_m'] if far else ()))
         else:
             errors.append(f"{s['id']} wears {slot.material_interface}, which is no surface of the year")
     comp.set_collision_profile_name('NoCollision')
@@ -286,8 +300,8 @@ for s in JOB['plant_shapes']:
     if s.get('size') and mesh.get_num_lods() > 1:
         b, (wide, high) = mesh.get_bounds(), s['size']
         comp.set_editor_property('instance_lod_distance_scale', b.sphere_radius / math.hypot(b.box_extent.x * wide, b.box_extent.y * wide, b.box_extent.z * high))
-    comp.set_num_custom_data_floats(5 if far else 3)    # the web's own tint of each plant, and a far clump's ring
-    for i, v in enumerate(s.get('clear_m') or ()):
+    comp.set_num_custom_data_floats(5 if far else 3)    # the web's own tint of each plant, and a card's ring
+    for i, v in enumerate([*(s.get('clear_m') or (0, 0)), *(s.get('ends_m') or (0, 0))]):
         comp.set_default_custom_primitive_data_float(i, v)
     comp.set_editor_property('component_tags', [unreal.Name('plant:' + s['id'])])
     held += 1

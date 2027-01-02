@@ -82,7 +82,7 @@ export function join(here, out, payloadDigest) {
   Object.assign(m.totals, { prototypes: Object.keys(m.prototypes).length, materials: Object.keys(m.materials).length, bytes: m.files.reduce((n, f) => n + f.bytes, 0) });
   // What a corner's full alpha says of the light it sends on: flora_corridor.js `glows`, read from the file the stamp names.
   const glow_most = Number(/^export const GLOW_MOST = ([\d.]+);/m.exec(fs.readFileSync(path.join(here, 'flora_corridor.js'), 'utf8'))[1]);
-  m.plants = { stamp, glow_most, sward, files: own.sort(), materials: mine, shapes: used.map((s) => ({ id: s.id, set: s.set, kin: s.kin, gone_m: s.gone_m, clear_m: s.clear_m, size: sizes[s.id].map((x) => Math.round(x / count[s.id] * 1000) / 1000) })).sort((a, b) => (a.id < b.id ? -1 : 1)), tiles };
+  m.plants = { stamp, glow_most, sward, files: own.sort(), materials: mine, shapes: used.map((s) => ({ id: s.id, set: s.set, kin: s.kin, gone_m: s.gone_m, clear_m: s.clear_m, fades_m: s.fades_m, ends_m: s.ends_m, size: sizes[s.id].map((x) => Math.round(x / count[s.id] * 1000) / 1000) })).sort((a, b) => (a.id < b.id ? -1 : 1)), tiles };
   writeWhole(file, JSON.stringify(m, null, 1) + '\n');
   return { joined: true, tiles: Object.keys(tiles).length, plants: Object.values(count).reduce((x, y) => x + y, 0), shapes: used.length, compared: proved, drawn_otherwise: odd, at_an_edge: edge, bytes: Object.values(tiles).reduce((n, t) => n + t.bytes, 0), wrote, payload_digest: m.payload_digest };
 }
