@@ -157,7 +157,12 @@ class Ground {
     for (const [key, list, size] of [['position', this.p, 3], ['normal', this.n, 3], ['color', this.c, 3], ['aPave', this.w, 2]]) g.setAttribute(key, new THREE.Float32BufferAttribute(list, size));
     g.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(this.p.length / 3).fill(1), 1));
     g.setIndex(this.i);
-    const mesh = new THREE.Mesh(projectWalk(g), material);
+    projectWalk(g);
+    if (name.startsWith('context:fair:')) { // the same scale and direction as the scene's other roadways
+      const uv = g.getAttribute('uv');
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 2, -uv.getY(i) / 2);
+    }
+    const mesh = new THREE.Mesh(g, material);
     mesh.name = name; mesh.receiveShadow = true;
     return mesh;
   }

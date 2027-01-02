@@ -25,7 +25,8 @@ for(const detail of ['full','light']) {
     city=await createContext({sceneId:'1893_downtown',dataBase,terrain,detail});
   } finally { globalThis.fetch=original; }
   for(const batch of city.doc.batches) {
-    const strip=city.group.children.find(m=>m.name==='context:fair:'+batch.id);
+    // The downtown rows share one roadway (downtown-paving-1893.js); every other batch has its own.
+    const strip=city.group.children.find(m=>m.name==='context:fair:'+(/^(prairie|south|indiana)_/.test(batch.id)||!batch.map_street?batch.id:'downtown_streets'));
     assert.ok(strip.material.map.isDataTexture && strip.material.normalMap.isDataTexture);
     const {position,uv}=strip.geometry.attributes;
     assert.equal(position.count,uv.count);
