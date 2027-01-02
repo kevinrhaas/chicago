@@ -25,6 +25,8 @@ export const REACH = [10, 31, GRASS_M, 88, 132, 175];
 const SHAPES = (set) => (set === 'flora-near' ? 8 : set === FAR ? 1 : SETS.find((s) => s.set === set).shapes);
 const SQUARE = 10, EYE = 25, RIM = 0.28;
 
+/** A visitor's half width on the web (flora.js, WALKER_RADIUS_M). */
+const WALKER_M = 0.34;
 const FAR_FROM_M = GRASS_M - FAR_FADE_M;      // where the near grasses end, a far card stands whole
 
 /* flora.js's own numbers: a slot's stream (scatter, slotStream) and a grass's head (maybeHead, PEDUNCLE). `prove` holds them against the page. */
@@ -41,6 +43,17 @@ export class YearOfPlants {
     this.bends = new Map(); this.kinds = new Map(); this.bloom = uniforms.uBladeFlowers?.value ?? 1; this.last = performance.now(); this.lift = 0; this.unlike = null; this.proved = 0; this.odd = 0; this.edge = 0; this.F.dealOnCpu(true);
     // An eye must be this far over the ground for the web to clear no plant from round it (flora.js, crowdsTheWalker), with some metres for a slope.
     const t = this.F.nearField.table(); this.over = 12 + Math.max(...[...t.items, ...t.forbItems].map(({ sp }) => sp.height[1])) * 1.25;
+  }
+  /**
+   * How close a walking visitor comes before the web leaves this plant out, and how high over its root an eye sees it all the same, metres
+   * (flora.js, crowdsTheWalker and clumpRadiusOf: a body's half width and the clump's own). A flower's record does not reach us, only what is
+   * drawn of it; it gets the least of its kind, so that nothing goes that the web shows. A far card is never near.
+   */
+  clears(set, kin) {
+    if (set === FAR) return null; const t = this.F.nearField.table(), all = [...t.items, ...t.forbItems].map(({ sp }) => sp), id = kin.replace(/^on /, '');
+    const some = all.filter((sp) => (id ? sp.id === id : set === 'flora-shrub' ? sp.form === 'shrub_low' : set === 'flora-rosette' ? sp.form === 'forb_basal_scape' : FORB_FORMS.has(sp.form))), mid = (r) => (r[0] + r[1]) / 2;
+    if (!some.length) throw new Error(`no record of ${set} ${kin} among the web's plants`);
+    return [Math.min(...some.map((sp) => WALKER_M + (sp.width ? mid(sp.width) * 0.5 : Math.min(0.35, mid(sp.height) * 0.16)))), Math.min(...some.map((sp) => sp.height[1] * 1.25 + WALKER_M))].map((x) => Math.round(x * 1000) / 1000);
   }
   async rest() { if (performance.now() - this.last > 400) { await new Promise((k) => setTimeout(k)); this.last = performance.now(); } }
   bend(name) { if (!this.bends.has(name)) this.bends.set(name, bender(this.a, this.meshes.get(name))); return this.bends.get(name); }
@@ -224,7 +237,7 @@ export class Shapes {
       // It turns its face to the visitor, and its light with it: a normal beside the face would be lit from the wrong side.
       if (set === FAR) for (const { d } of levels[0].parts) for (let v = 0; v < d.N.length; v += 3) if (Math.abs(d.N[v]) > 0.02 || !(d.N[v + 2] > 0)) throw new Error(`a far card's light does not face the way it does: ${[...d.N.slice(v, v + 3)].map((x) => x.toFixed(2))}`);
       const id = await this.prototype(`flora ${this.slug(set.replace('flora-', ''))}${q.kin ? ` ${q.kin}` : ''}`, levels, gone);
-      this.hold({ id, group, band, gone_m: gone, set, kin: q.kin, matrix: q.matrix.toArray(), flora: q.flora, colour: q.colour, family: q.family, rise: q.rise, confidence: q.confidence }); if (worst < 0.003) break;
+      this.hold({ id, group, band, gone_m: gone, set, kin: q.kin, clear_m: year.clears(set, q.kin), matrix: q.matrix.toArray(), flora: q.flora, colour: q.colour, family: q.family, rise: q.rise, confidence: q.confidence }); if (worst < 0.003) break;
     }
   }
 }
@@ -248,12 +261,13 @@ export async function sampleYear({ year, shapes, tiles, tell = () => {} }) {
 
 /** Step two: one tile's plants as a packed file. Returns { bytes, plants: { 'set|species': n }, folded, proved, error_mm }, or null where nothing grows. */
 export async function packTile({ year, shapes, i, j }) {
-  const E = i * TILE_M, N = j * TILE_M, rows = [], count = {}, standing = {}, folded = {}, hist = new Uint32Array(1000), strange = new Map(), wait = new Map(); let proved = 0;
+  const E = i * TILE_M, N = j * TILE_M, rows = [], count = {}, standing = {}, sizes = {}, folded = {}, hist = new Uint32Array(1000), strange = new Map(), wait = new Map(); let proved = 0;
   const turn = new THREE.Matrix4(), T = new THREE.Matrix4(), at = new THREE.Vector3(), way = new THREE.Quaternion(), size = new THREE.Vector3();
   const stand = (q, p, choice) => {
     let best = null, least = Infinity; for (const c of choice) { const few = new Float32Array(c.few.length); for (let v = 0, w = 0; w < few.length; v += 3 * c.step, w += 3) { few[w] = p[v]; few[w + 1] = p[v + 1]; few[w + 2] = p[v + 2]; } const m = fitted(few, c.few, q.flora).mean; if (m < least) { least = m; best = c; } }
     const f = fitted(p, best.p, q.flora); T.copy(q.matrix).multiply(turn.makeRotationY(q.flora[3] + f.turn)).decompose(at, way, size); hist[Math.min(999, Math.floor(f.mean * 1000))]++;
     rows.push({ shape: best.k, e: at.x, n: -at.z, up: at.y, turn: way.toArray(), spread: q.flora[1] * f.w, height: q.flora[0] * f.h, tint: q.colour.map((c) => c * 1.6), ring: q.ring }); const s = `${q.set}|${q.kin}`, id = shapes.list[best.k].id; count[s] = (count[s] || 0) + 1; standing[id] = (standing[id] || 0) + 1;
+    const as = sizes[id] ??= [0, 0], put = rows[rows.length - 1]; as[0] += put.spread; as[1] += put.height;
   };
   const flush = (set) => {
     const list = wait.get(set); if (!list?.length) return; wait.set(set, []);
@@ -268,7 +282,7 @@ export async function packTile({ year, shapes, i, j }) {
   for (const [g, all] of [...strange].sort((p, q) => (p[0] < q[0] ? -1 : 1))) { await shapes.choose(g, all); for (const [q, p] of all) stand(q, p, shapes.by.get(g)); }
   if (!rows.length) return null;
   const nth = (q) => { let left = q * rows.length; for (let k = 0; k < hist.length; k++) { left -= hist[k]; if (left <= 0) return k + 1; } return hist.length; };
-  return { bytes: pack({ east: E, north: N, reach: REACH, shapes: shapes.list, plants: rows }), plants: count, standing, folded, new_shapes_for: [...strange.keys()].length, proved, error_mm: { median: nth(0.5), p95: nth(0.95) } };
+  return { bytes: pack({ east: E, north: N, reach: REACH, shapes: shapes.list, plants: rows }), plants: count, standing, sizes: Object.fromEntries(Object.entries(sizes).map(([k, v]) => [k, v.map((x) => Math.round(x * 1000) / 1000)])), folded, new_shapes_for: [...strange.keys()].length, proved, error_mm: { median: nth(0.5), p95: nth(0.95) } };
 }
 
 /** What plants_export.mjs talks to. `held` is what an earlier run told: { shapes, materials }. */

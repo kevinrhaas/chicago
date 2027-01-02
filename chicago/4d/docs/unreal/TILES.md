@@ -71,6 +71,11 @@ the code that draws a layer is the code that exports it, and nothing is placed h
   In the level one actor, tagged ChicagoPlants, holds an empty mesh for each shape, and `ChicagoPlants.cpp` stands
   up the plants near the visitor from the packed files. They cast no shadow and stop nobody; a level without that
   actor or without files is left alone. Wind is not included.
+  A plant changes its level at the web's metres, however small it stands. The engine goes by the plant's own size, and most
+  stand at a quarter to half of their shared mesh, so each shape brings the mean `size` of its plants, and the importer puts
+  the levels further out by it (`instance_lod_distance_scale`). Without that a tuft's nearest level ended at 2 m instead of
+  6.7, and the card for 31 m and more stood from 8 to 12: dark posts on open sand. A single plant is still up to a fifth off.
+  A plant nearer than `clear_m` to a walking visitor is not drawn, as on the web (`crowdsTheWalker`).
 - **The ground's pictures** are drawn once each, from a page opened with `warm=0`: otherwise
   the web leaves a mesh out of a draw while its program is built for a new kind of target
   (`program-warm.js`). Each draped layer is then drawn again without that layer. An empty
@@ -483,11 +488,17 @@ on is the root of its share of `GLOW_MOST` in the corner's alpha (`flora_corrido
 shade, under a tree or a cloud, and neither does Unreal. A card, which stands for many blades, has 0.3 of it, as there. The web's
 grass is a Lambert surface that its sky never reaches, so this one takes no light from the sky either, only the little that
 flora.js hands on between blades. Long blades roll from edge to edge, and the stems of a tuft's sheet each turn to the side as far
-as the blue of the web's stem picture says (carried as a normal picture). Left out is the brighter rim of a wild petal. An export
+as the blue of the web's stem picture says (carried as a normal picture). A sheet is cut out at the web's own share of its
+alpha, 0.46 for a tuft near by and less once a blade is a pixel wide. Left out is the brighter rim of a wild petal. An export
 from before says nothing of this light (no `plants.glow_most`), and its plants keep the year's leaves. Measured on 1812's
 prairie, same eye, web then Unreal (1 January 2027): lightness near 85 and 87, in the middle 86 and 93, the darkest twentieth 42
 and 39, hue 85 and 79 degrees, saturation 0.82 and 0.71. 1835 is not measured with it yet.
-Still different: the grass is slightly yellower and less saturated than the web's, and a few blades close to the eye stay dark.
+Still different, both measured on 1 January 2027 and not mended yet. The grass is paler and greyer than the web's, and the blades are not
+the reason: their own colour is close to the web's. On a computer with full detail the web shows its picture through three's neutral
+tone curve (`street-realism.js`, since 27 December 2026), which takes the same small amount from red, green and blue and so deepens every
+green; Unreal shows its film curve. And open sand between the tufts is green where the web's is brown: the ground's picture is taken from
+40 m up, and from 31 m on the web lays its far prairie's green over the ground, so near the visitor the picture is the far one (1812's
+sand, red to green: 1.01 without that layer, 0.80 with it, 0.80 in the picture). A few blades close to the eye stay dark.
 
 Open: 1871's leaves stand at about a third of the web's brightness. The web multiplies that year's
 sky by six, which its scene file calls a grade and not a measurement, and that is not copied here.
@@ -592,6 +603,7 @@ over two ramps every street's. Models of buildings count with all their triangle
 | boards of the few houses that come from the web's drawing instead of their model | `wall-relief.js` | 1812: 3,000; 1835: 2,000 |
 | Glessner House's roof tiles, calmed from afar | `glessner-roof-filter.js` | 1904: 1,000 |
 | putty, bars and a broken sky in the panes of the glasshouses, within 35 m | `glasshouse-finish.js` | 1904: 988; 1893 downtown: 28 |
+| boards, grain, cut ends and the damp line at the water on the wharves' timber | `wharves.js` | 1835: 2,500 and more; the others not counted yet |
 | water of the Cascades of the Months, and the light in them | `esplanade-1933.js` | 1933: 734 |
 | water of the Chrysler pool and what it mirrors | `chrysler-pool-1933.js` | 1933: 657 |
 | water of the small pools | `fair-furnishings.js` | 1933: 572 |

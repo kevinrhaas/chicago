@@ -6,6 +6,7 @@ those near the visitor in these meshes. The surfaces they wear are the year's le
 sends through a blade, and belong to this unit too. Only the packages made here are saved.
 """
 import json
+import math
 import os
 import time
 from pathlib import Path
@@ -55,6 +56,24 @@ across /= max(length(across), 1e-9);
 n = normalize(n + across * (x - 0.5) * (0.32 + 0.5 * fold) * seen);
 return float4(n, (0.84 + (0.062 * sin(x * 94.248) + 0.22 * keel + 0.18 * fold) * seen) / 0.922);
 """
+
+
+# Where a sheet is cut out round its blades, as flora.js's fragment shader does it: near by at one share of the picture's alpha, and lower once a
+# blade is only a pixel or so wide, so that a far clump does not thin out. At the year's 0.333 each blade of a tuft is a fifth wider and its drooping
+# tip longer. `Kind` is 1 for a tuft's sheet, 2 for a leaf (juniper's row is cut lower), 0 for what has hard edges of its own. The answer is yes or no.
+# And no plant stands where the visitor does: the web deals none whose clump overlaps a walking body (flora.js, `crowdsTheWalker`). `Clear` is that
+# distance and `Top` the height of the eye over its root from which it is seen all the same, in metres, each mesh's own (plants_year.js, `clears`).
+CUTS = """
+float cut = 0.5;
+float2 wide = fwidth(UV);
+if (Kind > 1.5) {
+    float2 a = ddx(UV) * float2(2, 8), b = ddy(UV) * float2(2, 8);
+    cut = lerp(floor(UV.y * 8) == 2 ? 0.15 : 0.35, 0.08, smoothstep(0.04, 0.25, max(length(a), length(b))));
+} else if (Kind > 0.5) cut = lerp(0.46, 0.25, smoothstep(0.012, 0.12, max(wide.x, wide.y)));
+if (Clear > 0 && length((Cam - O).xy) < Clear * 100 && Cam.z - O.z < Top * 100) return 0;
+return Shows < cut ? 0 : 1;
+"""
+CUT_KIND = {'sward': 1.0, 'leaf': 2.0}
 
 
 # How open a corner stands (`vChiLit`) over the root the corner carries of it: a drawn blade, and a tuft's sheet, which keeps 0.68 of its glow.
@@ -143,6 +162,21 @@ def sward():
     for k, (n, out) in feeds.items():
         join(n, out, glow, k)
     MEL.connect_material_property(glow, '', P.MP_EMISSIVE_COLOR)
+    root, eye, foot = (node('TransformPosition', 1200, transform_source_type=unreal.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_INSTANCE, transform_type=unreal.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_WORLD),
+                       node('TruncateLWC', 1250), node('TruncateLWC', 1300))
+    join(node('Constant3Vector', 1200, constant=unreal.LinearColor(0, 0, 0, 1)), '', root, '')
+    join(root, '', foot, '')
+    join(node('CameraPositionWS', 1250), '', eye, '')
+    cuts = {'UV': place, 'Shows': MEL.get_material_property_input_node(m, P.MP_OPACITY_MASK), 'Kind': node('ScalarParameter', 960, parameter_name='Kind', default_value=0.0), 'O': foot, 'Cam': eye,
+            **{k: node('ScalarParameter', 1350 + 50 * i, parameter_name=k, default_value=0.0, use_custom_primitive_data=True, primitive_data_index=i) for i, k in enumerate(('Clear', 'Top'))}}
+    cut, pins = node('Custom', 950, code=CUTS, output_type=unreal.CustomMaterialOutputType.CMOT_FLOAT1), []
+    for k in cuts:
+        pins.append(unreal.CustomInput())
+        pins[-1].set_editor_property('input_name', k)
+    cut.set_editor_property('inputs', pins)
+    for k, n in cuts.items():
+        join(n, '', cut, k)
+    MEL.connect_material_property(cut, '', P.MP_OPACITY_MASK)
     MEL.recompile_material(m)
     return m
 
@@ -203,6 +237,9 @@ def dressed(was, far):
     if name not in worn:
         mi = worn[name] = fresh(was.get_path_name(), name)
         MEL.set_material_instance_parent(mi, clump if far else blade)
+        for kind, which in CUT_KIND.items():
+            if f'flora_{kind}_' in name:
+                MEL.set_material_instance_scalar_parameter_value(mi, 'Kind', which)
         for kind, share in BETWEEN.items():
             if f'flora_{kind}_' in name:
                 MEL.set_material_instance_scalar_parameter_value(mi, 'Between', share)
@@ -244,7 +281,14 @@ for s in JOB['plant_shapes']:
     comp.set_collision_profile_name('NoCollision')
     comp.set_editor_property('cast_shadow', False)      # none of them casts one on the web
     comp.set_cull_distances(0, int(s['gone_m'] * 100))
+    # The web changes a plant's level at so many metres, however small the plant. The engine measures the plant as it stands, and most stand at a
+    # quarter to half of their shared mesh: unmended, a tuft's nearest level ended at 2 m instead of 6.7, and the card for 31 m came at 8 to 12.
+    if s.get('size') and mesh.get_num_lods() > 1:
+        b, (wide, high) = mesh.get_bounds(), s['size']
+        comp.set_editor_property('instance_lod_distance_scale', b.sphere_radius / math.hypot(b.box_extent.x * wide, b.box_extent.y * wide, b.box_extent.z * high))
     comp.set_num_custom_data_floats(5 if far else 3)    # the web's own tint of each plant, and a far clump's ring
+    for i, v in enumerate(s.get('clear_m') or ()):
+        comp.set_default_custom_primitive_data_float(i, v)
     comp.set_editor_property('component_tags', [unreal.Name('plant:' + s['id'])])
     held += 1
 package = holder.get_outermost()

@@ -651,6 +651,25 @@ class TownTurf(unittest.TestCase):
             self.assertIn(own, ours[name])
         self.assertNotIn('GLOW_SHARE', ours['import_plants.py'])      # no share set by eye
 
+    def test_a_blade_is_cut_out_where_the_web_cuts_it(self):
+        """A lower cut makes every blade of a tuft wider and its tip longer, and a plant on the visitor's own feet fills the picture."""
+        web = (ground_grain.WEB / 'flora.js').read_text()
+        slice_ = Path(ground_grain.__file__).parent
+        ours = {n: (slice_ / n).read_text() for n in ('import_plants.py', 'plants_year.js')}
+        for line, name, own in (
+                ('float distant = smoothstep(.012,.12,max(fwidth(uv.x),fwidth(uv.y)));', 'import_plants.py', 'smoothstep(0.012, 0.12, max(wide.x, wide.y))'),
+                ('if (stem.a < mix(.46,.25,distant)) discard;', 'import_plants.py', 'cut = lerp(0.46, 0.25,'),
+                ('float chiClip = mix(abs(vChiFamily - 5.0) < 0.1 ? 0.15 : 0.35,', 'import_plants.py', 'cut = lerp(floor(UV.y * 8) == 2 ? 0.15 : 0.35,'),
+                ('0.08, smoothstep(0.04, 0.25, chiFootprint));', 'import_plants.py', '0.08, smoothstep(0.04, 0.25, max(length(a), length(b))))'),
+                ('if (eyeAboveRoot > sp.height[1] * 1.25 + WALKER_RADIUS_M) return false;', 'plants_year.js', 'sp.height[1] * 1.25 + WALKER_M'),
+                ('const WALKER_RADIUS_M = 0.34;', 'plants_year.js', 'const WALKER_M = 0.34;'),
+                ('return sp.width ? mid(sp.width) * 0.5 : Math.min(0.35, mid(sp.height) * 0.16);', 'plants_year.js', 'sp.width ? mid(sp.width) * 0.5 : Math.min(0.35, mid(sp.height) * 0.16)')):
+            self.assertEqual(web.count(line), 1, f'flora.js says it otherwise now: {line}')
+            self.assertIn(own, ours[name])
+        surfaces = (slice_ / 'flora_corridor.js').read_text()
+        for kind, cut in (('leaf', '0.35'), ('sward', '0.46'), ('mask', '0.5')):      # what the export says of the same three
+            self.assertRegex(surfaces, rf"{kind}: await mk\('flora_{kind}'.*?, {cut}[,)]")
+
 
 class YearApp(unittest.TestCase):
     """build_year_app.py takes a year only as the importer left it."""

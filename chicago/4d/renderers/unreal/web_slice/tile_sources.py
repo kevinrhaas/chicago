@@ -572,7 +572,8 @@ def stretched(root, m):
 
 
 def lies_folded(root, m):
-    """Surfaces and shared shapes of which more than half the triangles have no area: only the web's shader opens those. {name: (without area, all)}"""
+    """Surfaces and shared shapes of which more than half the triangles have no area: only the web's shader opens those. {name: (without area, all)}
+    Left out of a shape's count are the triangles the export calls `closed`: no shader can open them (texture_positions.js, oneCorner)."""
     n, dead = collections.Counter(), collections.Counter()
     for key in m['tiles']:
         for _, mat, t in parts(root, key, lambda layer, mat: True):
@@ -580,8 +581,9 @@ def lies_folded(root, m):
             dead[mat] += flat(t)
     for k in m['prototypes']:
         t = shape(os.path.join(root, 'prototypes', k + '.glb'))
-        n[k], dead[k] = len(t), flat(t)
-    return {k: (dead[k], n[k]) for k in n if dead[k] * 2 > n[k]}
+        shut = m['prototypes'][k]['levels'][0].get('closed', 0)
+        n[k], dead[k] = len(t) - shut, flat(t) - shut
+    return {k: (dead[k], n[k]) for k in n if dead[k] * 2 > n[k] or n[k] == 0}
 
 
 def fronts(root, m):
