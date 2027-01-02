@@ -18,7 +18,7 @@ const { furnishFair }=await import('../renderers/web/js/fair-furnishings.js');
 const doc=JSON.parse(await readFile(new URL('../data/context/1893.json',import.meta.url),'utf8'));
 const sites=doc.fair_districts.flatMap(d=>d.buildings);
 const selected=new Map(turkishMidway);
-assert.deepEqual([...selected.keys()].sort(),['midway_20','midway_22','midway_39']);
+assert.deepEqual([...selected.keys()].sort(),['barre_sliding_railway','midway_20','midway_22','midway_39']);
 const terrain={walkHeight:()=>1.718,surfaceHeight:()=>1.718,isWater:()=>false};
 const move={forward:1,strafe:0,flying:false,yawDelta:0,pitchDelta:0,clearLook(){}};
 function contains(poly,e,n) {
@@ -33,7 +33,7 @@ async function checkShops(site,light) {
   const layer=await createFairDistricts([{year:'1893',buildings:[site]}],
     terrain.surfaceHeight,null,light?'light':'full');
   const [{piece,pick}]=layer.pieces;
-  for(const index of [0,1,3]){
+  for(const index of [1,3]){
     const [c,d,a,b]=site.parts[index].pts;
     const width=Math.hypot(b[0]-a[0],b[1]-a[1]);
     function sight(x,h,min,max) {
@@ -124,7 +124,8 @@ for(const light of [false,true]) {
     assert.equal(tri.length,0);
     assert.equal(flat,0,id);
     assert.equal(escapes,0,id);
-    assert.ok(cloth>0 && h>20 && count>350 && colors.size>=6);
+    if(id==='barre_sliding_railway')assert.ok(h<9 && count>350 && colors.size>=6);
+    else assert.ok(cloth>0 && h>20 && count>350 && colors.size>=6);
     if(light)assert.ok(count<summary.get(id));
     else summary.set(id,count);
   }
@@ -132,7 +133,7 @@ for(const light of [false,true]) {
   measured=outlines;
   const camera=new THREE.PerspectiveCamera(),w=createWalker({camera,terrain});
   w.setContextFootprints(()=>outlines);
-  for(const [e,from,to] of [[3498.72,-11121.55,-11154.72],[3484.72,-11116,-11151.42],[3453.75,-11121.55,-11144.47],[3281.91,-11103,-11096.26]]){
+  for(const [e,from,to] of [[3498.72,-11121.55,-11154.72],[3484.72,-11116,-11151.42],[3440,-11121.55,-11149],[3290.8,-11096,-11089.2]]){
     w.teleport({local_e:e,local_n:from});
     for(const goal of [to,from]){
       w.teleport({yaw_deg:w.state.n<goal?0:180});

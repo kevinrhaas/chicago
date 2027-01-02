@@ -2,6 +2,7 @@
 // The five registered quads and a rotunda. See TURKISH-MIDWAY.md for the
 // plate readings and the limits of the inferred street and court interiors.
 import { lettering } from './fair-signs-1893.js';
+import { panoramaAnnex, slidingRailway, slidingStation, turkishPlate98 } from './midway-plate98-1893.js';
 import { roofFlag } from './roof-cloth-1893.js';
 
 const ivory='#f2e4c7', buff='#d7b887', nut='#936546', wood='#613b2b', dark='#382828';
@@ -395,6 +396,7 @@ function lantern(k,x) {
   }
 }
 
+const TILES='#8d5f49';
 function entrance(k) {
   const {W,D,box,panel,wall,gate,hip,light,text,opening,mast}=k;
   // 1893 view of the visitor gate. Align its opening with the clear
@@ -419,7 +421,13 @@ function entrance(k) {
   for(const [a,b,n] of [[.12,left,2],[right,l,3],[r,W-.12,7]]){
     const roof=a<1?5.36:8.18;
     box(a,b,2.37,D-.18,.046,roof,ivory);
-    hip(a-.11,b+.11,2.21,D-.07,roof,roof+1.11,nut);
+    if(a<r)hip(a-.11,b+.11,2.21,D-.07,roof,roof+1.11,TILES);
+    else {
+      // Plate 98: the café's own block is flat, behind a tiled parapet.
+      box(a-.11,b+.11,2.21,D-.07,roof,roof+.24,pale);
+      for(const [z,e] of [[2.21,2.5],[D-.36,D-.07]])box(a-.11,b+.11,z,e,roof+.24,roof+1.3,ivory);
+      for(const u of [a-.11,b-.18])box(u,u+.29,2.5,D-.36,roof+.24,roof+1.3,ivory);
+    }
     box(a,b,2.26,2.68,.046,.46,nut);
     for(let i=0;i<n;i++) {
       const x=a+(b-a)*(i+.5)/n;
@@ -435,6 +443,7 @@ function entrance(k) {
     }
     for(let i=0;i<7;i++) {
       const x=a<1?a-.024:b+.024,z=3.6+i*2.43;
+      if(z>D-.8 || b>r+1)break;
       for(const y of [1,5])wall(x,x,z-.52,z+.52,y,y+1.99,glass);
     }
   }
@@ -487,11 +496,12 @@ function entrance(k) {
   // court at both tiers. The soffit and trusses stay above the walker.
   box(l,r,7.47,D-.17,4.29,4.58,wood,lead);
   for(const x of [l+.023,r-.023])for(let j=0;j<5;j++){
-    const z=4.21+3.23*j,s=x<(l+r)/2?1:-1;
+    const z=4.21+3.23*j;if(z>D-1.3)break;
+    const s=x<(l+r)/2?1:-1;
     wall(x,x,z-s*1.18,z+s*1.18,.2,3.51,j%2?wood:dark);
     if(!light)for(let h=.81;h<3.5;h+=.42)wall(x+s*.009,x+s*.009,z-s*1.14,z+s*1.14,h,h+.037,gold);
   }
-  for(let i=0;i<5;i++)box(l,r,4+3.9*i,4.22+3.9*i,3.92,4.29,nut);
+  for(let i=0;4.3+3.9*i<D;i++)box(l,r,4+3.9*i,4.22+3.9*i,3.92,4.29,nut);
   mast(10.14,2.74,8.18,12.36,1.88);
   mast(32,5.28,8.24,12.78,-2.49);
   for(const x of [10.93,29.07])lantern(k,x);
@@ -698,21 +708,21 @@ function constantinople(k,x) {
 
 function bazaar(k){
   k.frontage();
-  const {W,D,box,hip,panel,wall,opening,mast,light,bar}=k;
+  const {W,D,box,panel,wall,light,bar}=k;
   const count=Math.floor(W/5.43);
   for(let j=0;j<count;j++){
-    const a=j*W/count,b=(j+1)*W/count,x=(a+b)/2,h=7.33+(j*5%7)*.29;
+    const a=j*W/count,b=(j+1)*W/count,x=(a+b)/2,h=5.05;
     const special=W>60&&j===1;
     // Set the rear display behind the outer gallery, returning both
     // jambs to it. The public edge still follows the hanging textiles.
     const coat=j%3?ivory:buff;
-    box(a+.12,b-.12,4.17,D-.12,.046,h,coat);
+    box(a+.12,b-.12,4.17,12.1,.046,h,coat);
     box(a+.12,b-.12,2.45,4.17,3.41,h,coat);
-    hip(a+.025,b-.025,2.18,D-.02,h,h+.94,j%3?nut:red);
-    box(a+.015,b-.015,2.06,D-.01,h-.24,h,wood);
+    // Plate 98: one long lean-to roof over the shops, under the bazaar hall's eave.
+    k.face('#5d5149',[a,h,2.06],[b,h,2.06],[b,h+.62,12.3],[a,h+.62,12.3]);
+    box(a+.015,b-.015,2.06,12.1,h-.24,h,wood);
     panel(a+.12,b-.12,4.14,.046,3.41,black);
     for(const u of [a+.31,b-.31])box(u-.19,u+.19,1.32,4.17,.046,3.75,wood);
-    for(const u of [x-.92,x+.92])opening(u,2.381,h-2.98,h-.65,1.18);
     if(special){constantinople(k,x);continue;}
     else if(j%4===2)bay(k,x,2.39,3.98);
     else shade(k,x,2.365,b-a-.33,2.87,3.78,1.62,light?9:15);
@@ -738,52 +748,48 @@ function bazaar(k){
       }
     }
   }
-  for(const x of [.095,W-.095])for(let z=4;z<D-.7;z+=2.35){
-    wall(x,x,z-.6,z+.6,1,3.14,glass);wall(x,x,z-.6,z+.6,4.32,6.51,wood);
-  }
-  if(W>60) {
-    const x=W*.72;
-    k.spin(x,9.65,k.dome([[7.46,5.26],[9.42,5.16],[9.68,5.38,nut],[10.97,4.93],
-      [12.26,3.92],[13.51,2.25],[14.14,0]],2,6),lead,light?16:32);
-    mast(x,9.65,14,15.02);
-  }
+  for(const x of [.095,W-.095])for(let z=5;z<11.5;z+=2.35)wall(x,x,z-.6,z+.6,1,3.14,glass);
 }
 
 function turkey(rec,datum,bottom,api) {
   const frame=(i,t)=>kit(rec,datum,bottom,api,i,t);
-  bazaar(frame(0,2)); // east-facing shops on the west side of the court
   bazaar(frame(1,2));
-  mosque(frame(2,3));
   entrance(frame(3,2));
+  turkishPlate98(rec,datum,bottom,api,lettering);
 }
 
 // The cylinder rising beyond the Turkish Village. Keep each of its
 // sixteen survey facets, even at the reduced detail level.
-function bernese(record,y,bottom,{light,strip,vertex}) {
+function bernese(record,y,bottom,api) {
+  const {light,strip,vertex}=api;
+  panoramaAnnex(record,y,bottom,api);
   const pts=record.parts[0].pts, n=pts.length;
   const c=[0,1].map(j=>pts.reduce((sum,p)=>sum+p[j]/n,0));
   const at=(angle,r)=>{
     const i=Math.floor(angle), f=angle-i;
     return c.map((u,k)=>u+r*((1-f)*pts[i%n][k]+f*pts[(i+1)%n][k]-u));
   };
+  // Plate 98 stands the eave near 21 m. The doors and the base below 5 m keep their own size.
+  const lift=h=>h<=5.2?h:5.2+(h-5.2)*1.82;
   const band=(l,r,scale,b,h,color,upper=scale)=>
-    strip(at(l,scale),at(r,scale),y+b,y+h,color,at(r,upper),at(l,upper));
+    strip(at(l,scale),at(r,scale),y+lift(b),y+lift(h),color,at(r,upper),at(l,upper));
   for(let i=0;i<n;i++) {
     const end=i+1;
     band(i,end,.941,bottom-y,1.04,nut);
     band(i,end,.948,.93,1.35,wood);
-    band(i,end,.94,1.3,13.41,'#b59173');
-    band(i+.14,i+.86,.943,11.82,13.26,wood);
-    band(i+.19,i+.81,.945,11.94,13.12,dark);
+    band(i,end,.94,1.3,13.41,'#7c6d5d');
+    band(i,end,.965,9.02,9.16,'#54493f');       // the iron ring round the drum, plate 98
     if(!light)for(let j=0;j<6;j++){
       const u=i+.19+j*.12;
-      band(u,u+.02,.952,11.84,13.25,buff);
       band(u,u+.073,.955,13.29,13.78,nut,.985);
     }
     for(const p of [i,i+.5]) {
-      band(p+.009,p+.061,.958,1.13,13.42,buff);
-      strip(at(p+.009,.94),at(p+.009,.958),y+1.14,y+13.41,nut);
-      strip(at(p+.061,.958),at(p+.061,.94),y+1.14,y+13.41,nut);
+      if(p!==i)continue;
+      band(p+.009,p+.071,.958,1.13,13.42,'#b3a58f');
+      strip(at(p+.009,.94),at(p+.009,.958),y+1.14,y+lift(13.41),nut);
+      strip(at(p+.071,.958),at(p+.071,.94),y+1.14,y+lift(13.41),nut);
+      // Painted quoins step out on either side of each pilaster.
+      for(let j=0;j<(light?6:14);j++){const h=1.5+j*11.6/(light?6:14);band(p+.071,p+.125,.9405,h,h+.42,'#b3a58f');band(p-.045+(p?0:n),p+.009+(p?0:n),.9405,h,h+.42,'#b3a58f');}
     }
     band(i,end,.96,13.3,13.86,dark,.995);
     band(i,end,.995,13.86,14.13,ivory);
@@ -811,12 +817,13 @@ function bernese(record,y,bottom,{light,strip,vertex}) {
       band(i+.08,i+.9,.948,4.69,5.12,nut,.998);
     }
   }
-  const top=y+25.68;
-  strip([c[0]-.056,c[1]],[c[0]+.056,c[1]],y+21.03,top,wood);
-  strip([c[0],c[1]-.056],[c[0],c[1]+.056],y+21.03,top,wood);
+  const top=y+lift(25.68);
+  strip([c[0]-.056,c[1]],[c[0]+.056,c[1]],y+lift(21.03),top,wood);
+  strip([c[0],c[1]-.056],[c[0],c[1]+.056],y+lift(21.03),top,wood);
   roofFlag(vertex,c,[c[0]+3.18,c[1]],top-.11,1.68,light,{colors:[red,ivory]});
 }
 
 export const turkishMidway=[
   ['midway_20',turkey],['midway_39',persia],['midway_22',bernese],
+  ['barre_sliding_railway',(...a)=>{slidingRailway(...a);slidingStation(...a);}],
 ];

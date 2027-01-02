@@ -26,9 +26,10 @@ const {buildings}=await read('midway');
 const {sites}=await read('midway-details');
 const {halls}=await import('../renderers/web/js/exhibition-halls-1893.js');
 const entries=[...midwayFronts,...irishMidway,...villageMidway,...showsMidway,...turkishMidway,...bazaarsMidway];
-assert.equal(entries.length,13);
-assert.equal(new Set(entries.map(([id])=>id)).size,13);
-for(const [id,draw] of entries) assert.equal(halls.get(id),draw);
+assert.equal(entries.length,14);
+assert.equal(new Set(entries.map(([id])=>id)).size,14);
+// The palace also hangs the marquees beside it (midway-canvas-1893.js).
+for(const [id,draw] of entries) id==='midway_39' ? assert.equal(typeof halls.get(id),'function') : assert.equal(halls.get(id),draw);
 const ids=[5,11,16,20,26,30,34,37].map(n=>'midway_'+n);
 const rows=sites.filter(s=>s.kind==='kiosk' && midwayGate(s.e,s.n)).map(s=>{
   assert.equal(s.ref,midwayGate(s.e,s.n)==='cottage'?11:12);

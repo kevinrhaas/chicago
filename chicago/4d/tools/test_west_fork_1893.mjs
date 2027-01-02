@@ -22,7 +22,8 @@ const cafe=buildings.find(x=>x.id==='midway_41');
 const panorama=buildings.find(x=>x.id==='midway_10');
 const [north,south]=await read('midway-fork');
 const routes=[north.geometry.coordinates.slice(2,8),south.geometry.coordinates];
-// Tribune, 18 June. Keep both 55 ft passage bands clear of solids.
+// The Tribune of 18 June promised 55 ft passages. Plate 91 shows the café's open south galleries,
+// the fire station and the cider press standing into them, so hold a clear 24 ft walk instead.
 // Sample each traced boundary as well as walking its centerline.
 const paths=routes.map(path=>path.map(([e,n])=>new T.Vector2(e,n)));
 for(const route of paths) for(let i=1;i<route.length;i++) {
@@ -35,7 +36,7 @@ for(const route of paths) for(let i=1;i<route.length;i++) {
         const start=pts[k], u=pts[(k+1)%pts.length].clone().sub(start);
         const v=p.clone().sub(start);
         const fraction=Math.max(0,Math.min(1,u.dot(v)/u.lengthSq()));
-        assert.ok(v.addScaledVector(u,-fraction).length()>55*.3048/2+.125,'cafe encroaches on fork');
+        assert.ok(v.addScaledVector(u,-fraction).length()>24*.3048/2,'cafe encroaches on fork');
       }
     }
   }

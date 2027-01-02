@@ -43,7 +43,7 @@ def compile_districts(year, context, water):
                 raise ValueError(f"Missing sources for {key}: {ids}")
             parts, walls = [], []
             for raw in item["parts"]:
-                part = {k: raw[k] for k in ("pts", "height_m", "base_m", "style", "wall", "roof", "accent") if k in raw}
+                part = {k: raw[k] for k in ("pts", "height_m", "base_m", "style", "wall", "roof", "accent", "plate98") if k in raw}
                 part.setdefault("style", "hall" if year == "1893" else "artdeco")
                 if part["style"] not in STYLES or not 0 <= part.get("base_m", 0) < part["height_m"] < 250:
                     raise ValueError(f"Unknown style or invalid levels at {key}")

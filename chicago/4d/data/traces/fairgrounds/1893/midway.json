@@ -1293,7 +1293,7 @@
     {
       "id": "midway_39",
       "label": "Persian concession",
-      "note": "Spiral bands climbed the two towers at the Persian Palace. A photograph shows a lion and sun above the entrance. Its place and the towers' spacing are measured from Official Views plate 91. The depth of the vestibule and the colors are estimated.",
+      "note": "Spiral bands climbed the two towers at the Persian Palace. A photograph shows a lion and sun above the entrance. Its place and the towers' spacing are measured from Official Views plates 91 and 98. The depth of the vestibule and the colors are estimated.",
       "source_ids": [
         "union_news_jackson_park_1893",
         "flinn_1893_official_guide"
@@ -1302,20 +1302,20 @@
         {
           "pts": [
             [
-              3264.406,
-              -11098.587
+              3273.406,
+              -11091.587
             ],
             [
-              3290.612,
-              -11098.408
+              3299.612,
+              -11091.408
             ],
             [
-              3290.52,
-              -11077.14
+              3299.52,
+              -11071.75
             ],
             [
-              3264.314,
-              -11077.319
+              3273.314,
+              -11071.93
             ]
           ],
           "height_m": 22.38,
@@ -1400,7 +1400,7 @@
     {
       "id": "midway_21",
       "label": "German Village",
-      "note": "The eagle gateway and timbered wings face the Midway. The village also included a museum and concert garden. The castle and garden-facing wings are fitted to the mapped enclosure.",
+      "note": "The eagle gateway and timbered wings face the Midway. Official Views plate 98 shows, from the Ferris Wheel, a pale-roofed hall set at an angle, dark sheds, the white lookout tower, the castle with its spire and a thatched house. Plate 100 shows the same castle and tower from the walk. Places are measured from plate 98, to within about ten metres at the far end. The garden fronts are estimates.",
       "source_ids": [
         "union_news_jackson_park_1893",
         "flinn_1893_official_guide"
@@ -1409,8 +1409,8 @@
         {
           "pts": [
             [
-              3387.608,
-              -11046.382
+              3453.506,
+              -11045.931
             ],
             [
               3608.567,
@@ -1421,74 +1421,39 @@
               -11026.555
             ],
             [
-              3387.529,
-              -11028.068
+              3453.427,
+              -11027.617
             ]
           ],
           "height_m": 11,
           "style": "gable",
           "wall": "#bf905f",
-          "roof": "#754f3c",
-          "pixels": [
-            [
-              1706,
-              1393
-            ],
-            [
-              2077,
-              1393
-            ],
-            [
-              2077,
-              1362
-            ],
-            [
-              1706,
-              1362
-            ]
-          ]
+          "roof": "#754f3c"
         },
         {
           "pts": [
             [
-              3387.611,
-              -11046.973
+              3399.5,
+              -11050.5
             ],
             [
-              3387.779,
-              -11085.964
+              3429.309,
+              -11079.372
             ],
             [
-              3415.771,
-              -11085.772
+              3444.963,
+              -11063.21
             ],
             [
-              3415.603,
-              -11046.781
+              3415.153,
+              -11034.338
             ]
           ],
-          "height_m": 13,
+          "height_m": 10.4,
           "style": "gable",
-          "wall": "#bf905f",
-          "roof": "#754f3c",
-          "pixels": [
-            [
-              1706,
-              1394
-            ],
-            [
-              1706,
-              1460
-            ],
-            [
-              1753,
-              1460
-            ],
-            [
-              1753,
-              1394
-            ]
-          ]
+          "wall": "#ece5d6",
+          "roof": "#9a8d7c",
+          "plate98": "concert hall"
         },
         {
           "pts": [
@@ -1536,44 +1501,27 @@
         {
           "pts": [
             [
-              3573.431,
-              -11045.7
+              3594.2,
+              -11061.4
             ],
             [
-              3573.599,
-              -11084.691
+              3594.2,
+              -11085
             ],
             [
-              3608.738,
-              -11084.45
+              3609,
+              -11085
             ],
             [
-              3608.57,
-              -11045.459
+              3609,
+              -11061.4
             ]
           ],
-          "height_m": 15,
-          "style": "gable",
-          "wall": "#bf905f",
-          "roof": "#754f3c",
-          "pixels": [
-            [
-              2018,
-              1394
-            ],
-            [
-              2018,
-              1460
-            ],
-            [
-              2077,
-              1460
-            ],
-            [
-              2077,
-              1394
-            ]
-          ]
+          "height_m": 13.6,
+          "style": "flat",
+          "wall": "#ece5d6",
+          "roof": "#7b6a54",
+          "plate98": "peasant"
         },
         {
           "pts": [
@@ -1620,6 +1568,156 @@
           "height_m": 3.18,
           "style": "flat",
           "note": "Reconstructed gate footprint from the Midway entrance survey."
+        },
+        {
+          "pts": [
+            [
+              3391,
+              -11062.3
+            ],
+            [
+              3391,
+              -11070.3
+            ],
+            [
+              3402,
+              -11070.3
+            ],
+            [
+              3402,
+              -11062.3
+            ]
+          ],
+          "height_m": 4.2,
+          "style": "flat",
+          "wall": "#ddd0b8",
+          "roof": "#5d5149",
+          "plate98": "shed"
+        },
+        {
+          "pts": [
+            [
+              3392,
+              -11072.5
+            ],
+            [
+              3392,
+              -11080.5
+            ],
+            [
+              3403.5,
+              -11080.5
+            ],
+            [
+              3403.5,
+              -11072.5
+            ]
+          ],
+          "height_m": 4.2,
+          "style": "flat",
+          "wall": "#ddd0b8",
+          "roof": "#5d5149",
+          "plate98": "shed"
+        },
+        {
+          "pts": [
+            [
+              3406,
+              -11076.6
+            ],
+            [
+              3406,
+              -11084.6
+            ],
+            [
+              3418,
+              -11084.6
+            ],
+            [
+              3418,
+              -11076.6
+            ]
+          ],
+          "height_m": 4.2,
+          "style": "flat",
+          "wall": "#ddd0b8",
+          "roof": "#5d5149",
+          "plate98": "shed"
+        },
+        {
+          "pts": [
+            [
+              3554.4,
+              -11069.9
+            ],
+            [
+              3590.6,
+              -11069.9
+            ],
+            [
+              3590.6,
+              -11049.4
+            ],
+            [
+              3554.4,
+              -11049.4
+            ]
+          ],
+          "height_m": 25,
+          "style": "flat",
+          "wall": "#e4d5b9",
+          "roof": "#837762",
+          "plate98": "castle"
+        },
+        {
+          "pts": [
+            [
+              3543.6,
+              -11050.6
+            ],
+            [
+              3543.6,
+              -11067.6
+            ],
+            [
+              3552.6,
+              -11067.6
+            ],
+            [
+              3552.6,
+              -11050.6
+            ]
+          ],
+          "height_m": 5.8,
+          "style": "flat",
+          "wall": "#ece5d6",
+          "roof": "#4f453d",
+          "plate98": "shed"
+        },
+        {
+          "pts": [
+            [
+              3433.4,
+              -11079.2
+            ],
+            [
+              3433.4,
+              -11085.8
+            ],
+            [
+              3442.8,
+              -11085.8
+            ],
+            [
+              3442.8,
+              -11079.2
+            ]
+          ],
+          "height_m": 4.3,
+          "style": "flat",
+          "wall": "#ece5d6",
+          "roof": "#4f453d",
+          "plate98": "shed"
         }
       ]
     },
@@ -3252,7 +3350,7 @@
     {
       "id": "midway_20",
       "label": "Turkish Village",
-      "note": "The guide describes free access to the bazaar and no public entry into the mosque. Three passages lead past a mosque and shops with striped awnings. A fair photograph shows the projecting upper bay and street entrance. The layout beyond them is a reconstruction.",
+      "note": "Official Views plate 98 looks down on the village from the Ferris Wheel: the domed mosque, the white minaret, an obelisk, a long hall with skylights and the gabled bazaar hall. Their places are measured from that plate. Plates 102 and 171 show the shops and the gate. Colors, sides turned away from the camera and interiors are estimates.",
       "source_ids": [
         "union_news_jackson_park_1893",
         "flinn_1893_official_guide",
@@ -3262,146 +3360,95 @@
         {
           "pts": [
             [
-              3387.378,
-              -11130.867
+              3397.3,
+              -11150.3
             ],
             [
-              3387.56,
-              -11172.811
+              3397.3,
+              -11183.2
             ],
             [
-              3404.236,
-              -11172.697
+              3414.3,
+              -11183.2
             ],
             [
-              3404.054,
-              -11130.752
+              3414.3,
+              -11150.3
             ]
           ],
-          "height_m": 10.01,
+          "height_m": 9,
+          "style": "flat",
+          "wall": "#ddd0b8",
+          "roof": "#5d5149",
+          "plate98": "skylit"
+        },
+        {
+          "pts": [
+            [
+              3423.0,
+              -11173.2
+            ],
+            [
+              3493.6,
+              -11173.2
+            ],
+            [
+              3493.6,
+              -11152.6
+            ],
+            [
+              3423.0,
+              -11152.6
+            ]
+          ],
+          "height_m": 10.4,
           "style": "flat",
           "wall": "#e5c390",
           "roof": "#a85c46",
-          "pixels": [
-            [
-              1705,
-              1536
-            ],
-            [
-              1705,
-              1607
-            ],
-            [
-              1733,
-              1607
-            ],
-            [
-              1733,
-              1536
-            ]
-          ]
+          "plate98": "bazaar"
         },
         {
           "pts": [
             [
-              3404.831,
-              -11172.693
+              3401.4,
+              -11127.3
             ],
             [
-              3493.572,
-              -11172.085
+              3401.4,
+              -11141.2
             ],
             [
-              3493.488,
-              -11152.59
+              3415.3,
+              -11141.2
             ],
             [
-              3404.747,
-              -11153.198
+              3415.3,
+              -11127.3
             ]
           ],
-          "height_m": 15.11,
+          "height_m": 18.2,
           "style": "flat",
-          "wall": "#e5c390",
-          "roof": "#a85c46",
-          "pixels": [
-            [
-              1734,
-              1607
-            ],
-            [
-              1883,
-              1607
-            ],
-            [
-              1883,
-              1574
-            ],
-            [
-              1734,
-              1574
-            ]
-          ]
+          "wall": "#ece5d6",
+          "roof": "#5d5149",
+          "plate98": "mosque"
         },
         {
           "pts": [
             [
-              3445.737,
-              -11128.694
+              3461.888,
+              -11141.766
             ],
             [
-              3445.796,
-              -11142.282
-            ],
-            [
-              3456.516,
-              -11142.209
-            ],
-            [
-              3456.457,
-              -11128.621
-            ]
-          ],
-          "height_m": 21.69,
-          "style": "tower",
-          "wall": "#e5c390",
-          "roof": "#a85c46",
-          "pixels": [
-            [
-              1803,
-              1533
-            ],
-            [
-              1803,
-              1556
-            ],
-            [
-              1821,
-              1556
-            ],
-            [
-              1821,
-              1533
-            ]
-          ]
-        },
-        {
-          "pts": [
-            [
-              3461.915,
-              -11151.034
-            ],
-            [
-              3504.796,
-              -11150.74
+              3504.769,
+              -11141.472
             ],
             [
               3504.704,
-              -11129.472
+              -11126.472
             ],
             [
               3461.823,
-              -11129.766
+              -11126.766
             ]
           ],
           "height_m": 12.87,
@@ -3426,6 +3473,344 @@
               1535
             ]
           ]
+        },
+        {
+          "pts": [
+            [
+              3446,
+              -11129.6
+            ],
+            [
+              3446,
+              -11133.6
+            ],
+            [
+              3450,
+              -11133.6
+            ],
+            [
+              3450,
+              -11129.6
+            ]
+          ],
+          "height_m": 24.4,
+          "style": "flat",
+          "wall": "#ddd0b8",
+          "roof": "#5d5149",
+          "plate98": "minaret"
+        },
+        {
+          "pts": [
+            [
+              3454.9,
+              -11145
+            ],
+            [
+              3454.9,
+              -11148.2
+            ],
+            [
+              3458.1,
+              -11148.2
+            ],
+            [
+              3458.1,
+              -11145
+            ]
+          ],
+          "height_m": 19.8,
+          "style": "flat",
+          "wall": "#ddd0b8",
+          "roof": "#5d5149",
+          "plate98": "obelisk"
+        },
+        {
+          "pts": [
+            [
+              3512.3,
+              -11139.6
+            ],
+            [
+              3512.3,
+              -11182.5
+            ],
+            [
+              3526.5,
+              -11182.5
+            ],
+            [
+              3526.5,
+              -11139.6
+            ]
+          ],
+          "height_m": 12,
+          "style": "flat",
+          "wall": "#ddd0b8",
+          "roof": "#5d5149",
+          "plate98": "striped"
+        },
+        {
+          "pts": [
+            [
+              3435.1,
+              -11174.2
+            ],
+            [
+              3423.4,
+              -11174.2
+            ],
+            [
+              3423.4,
+              -11184.2
+            ],
+            [
+              3435.1,
+              -11184.2
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "flat",
+          "wall": "#ddd0b8",
+          "roof": "#5d5149",
+          "plate98": "hut"
+        },
+        {
+          "pts": [
+            [
+              3448.6,
+              -11174.2
+            ],
+            [
+              3436.4,
+              -11174.2
+            ],
+            [
+              3436.4,
+              -11184.2
+            ],
+            [
+              3448.6,
+              -11184.2
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "flat",
+          "wall": "#ddd0b8",
+          "roof": "#5d5149",
+          "plate98": "hut"
+        },
+        {
+          "pts": [
+            [
+              3460.1,
+              -11174.2
+            ],
+            [
+              3449.4,
+              -11174.2
+            ],
+            [
+              3449.4,
+              -11184.2
+            ],
+            [
+              3460.1,
+              -11184.2
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "flat",
+          "wall": "#ddd0b8",
+          "roof": "#5d5149",
+          "plate98": "hut"
+        },
+        {
+          "pts": [
+            [
+              3473.6,
+              -11174.2
+            ],
+            [
+              3461.4,
+              -11174.2
+            ],
+            [
+              3461.4,
+              -11184.2
+            ],
+            [
+              3473.6,
+              -11184.2
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "flat",
+          "wall": "#ddd0b8",
+          "roof": "#5d5149",
+          "plate98": "hut"
+        },
+        {
+          "pts": [
+            [
+              3486.6,
+              -11174.2
+            ],
+            [
+              3475.4,
+              -11174.2
+            ],
+            [
+              3475.4,
+              -11184.2
+            ],
+            [
+              3486.6,
+              -11184.2
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "flat",
+          "wall": "#ddd0b8",
+          "roof": "#5d5149",
+          "plate98": "hut"
+        },
+        {
+          "pts": [
+            [
+              3499.1,
+              -11174.2
+            ],
+            [
+              3488.4,
+              -11174.2
+            ],
+            [
+              3488.4,
+              -11184.2
+            ],
+            [
+              3499.1,
+              -11184.2
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "flat",
+          "wall": "#ddd0b8",
+          "roof": "#5d5149",
+          "plate98": "hut"
+        },
+        {
+          "pts": [
+            [
+              3461.35,
+              -11126.95
+            ],
+            [
+              3461.45,
+              -11141.6
+            ],
+            [
+              3461.85,
+              -11141.6
+            ],
+            [
+              3461.75,
+              -11126.95
+            ]
+          ],
+          "height_m": 9.8,
+          "base_m": 4.2,
+          "style": "flat",
+          "wall": "#ece5d6",
+          "roof": "#5d5149",
+          "plate98": "cafe"
+        },
+        {
+          "pts": [
+            [
+              3460.4,
+              -11127.4
+            ],
+            [
+              3452.6,
+              -11127.4
+            ],
+            [
+              3452.6,
+              -11133.2
+            ],
+            [
+              3460.4,
+              -11133.2
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "flat",
+          "wall": "#ddd0b8",
+          "roof": "#5d5149",
+          "plate98": "hut"
+        }
+      ]
+    },
+    {
+      "id": "barre_sliding_railway",
+      "label": "Barre Sliding Railway",
+      "note": "An elevated railway whose cars slid on shoes along water-filmed rails, with no wheels. The Rand McNally handbook puts it at the extreme southern edge of the Midway, with a station southeast of the Moorish Palace. Official Views plate 98 shows the railed way running east behind the Turkish Village. The supports, steps and height are estimates.",
+      "source_ids": [
+        "wade_rand_mcnally_handbook_wce_1893",
+        "official_views_columbian_1893"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              3720,
+              -11184.9
+            ],
+            [
+              3394,
+              -11187.4
+            ],
+            [
+              3394,
+              -11192.4
+            ],
+            [
+              3720,
+              -11189.9
+            ]
+          ],
+          "height_m": 5.7,
+          "style": "flat",
+          "wall": "#ddd0b8",
+          "roof": "#5d5149",
+          "plate98": "railway",
+          "base_m": 4.0
+        },
+        {
+          "pts": [
+            [
+              3422,
+              -11184.3
+            ],
+            [
+              3396,
+              -11184.4
+            ],
+            [
+              3396,
+              -11187.3
+            ],
+            [
+              3422,
+              -11187.2
+            ]
+          ],
+          "height_m": 5.7,
+          "style": "flat",
+          "wall": "#ddd0b8",
+          "roof": "#5d5149",
+          "plate98": "station"
         }
       ]
     },
@@ -3575,6 +3960,31 @@
               1578.48
             ]
           ]
+        },
+        {
+          "pts": [
+            [
+              3571.5,
+              -11174.4
+            ],
+            [
+              3571.5,
+              -11184.1
+            ],
+            [
+              3583,
+              -11184.1
+            ],
+            [
+              3583,
+              -11174.4
+            ]
+          ],
+          "height_m": 15,
+          "style": "flat",
+          "wall": "#e8e0d0",
+          "roof": "#6d6359",
+          "plate98": "annex"
         }
       ]
     },
@@ -9561,19 +9971,19 @@
         {
           "pts": [
             [
-              3262.5,
+              3268.0,
               -11094.8
             ],
             [
-              3249.0,
+              3254.5,
               -11094.8
             ],
             [
-              3249.0,
+              3254.5,
               -11078.3
             ],
             [
-              3262.5,
+              3268.0,
               -11078.3
             ]
           ],

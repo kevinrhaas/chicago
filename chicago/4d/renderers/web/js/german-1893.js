@@ -3,8 +3,10 @@
 // Plate 100 and Fiedler's corner view inform the castle silhouette. Retain
 // the four mapped masses and leave the intervening courts open.
 import { lettering } from './fair-signs-1893.js';
+import { germanHall, germanPeasantHouse, germanShed } from './midway-plate98-1893.js';
 
-export function drawGerman(record, datum, bottom, { light, strip, vertex }) {
+export function drawGerman(record, datum, bottom, api) {
+  const { light, strip, vertex } = api;
   const [range, west, entrance, east] = record.parts;
   const base=bottom-datum, tau=2*Math.PI;
   const {sin,cos}=Math;
@@ -366,7 +368,11 @@ export function drawGerman(record, datum, bottom, { light, strip, vertex }) {
     cone(x,z,y+h+.29,y+h+.55,.16,.037,6,bronze);
   }
   function lookout(x,z) {
-    box(x-3.61,x+3.61,z-3.61,z+3.61,base,19.73,tan);
+    // Plate 98 shows the tower white, slimmer and lower than the castle's spire.
+    const plan=xy,drop=2.8,white='#e3dac7';
+    xy=(u,v)=>plan(x+(u-x)*.86,z+(v-z)*.86);
+    datum-=drop;
+    box(x-3.61,x+3.61,z-3.61,z+3.61,base+drop,19.73,white);
     for(const [u,h] of [[-1.64,13.72],[.9,15.26],[1.7,9.31]])panel(x+u-.19,x+u+.19,z-3.74,h,h+1.13,timber);
     for(let i=0;i<4;i++) {
       const a=i*tau/4;
@@ -394,6 +400,7 @@ export function drawGerman(record, datum, bottom, { light, strip, vertex }) {
     }
     slope(x-3.43,x+3.43,z-3.43,z+3.43,23.47,30.68,x-.95,x+.95,z-.95,z+.95,slate);
     lantern(x,z,30.66,1.16,4.93);
+    datum+=drop;xy=plan;
   }
   function timberwork(l,r,z,y,h,count) {
     panel(l,r,z,y,y+.21,oak);
@@ -470,7 +477,19 @@ export function drawGerman(record, datum, bottom, { light, strip, vertex }) {
         gable(u-1.58,u+1.58,z-.24,z+3.91,y+1.76,y+3.62,slate);
       }
     }
-    lantern(x,9.28,17.23,1.13,5.41);
+    // The west end as the wheel saw it: three dormers under a wide louver.
+    const run=.37*(r-l),back=(z,t,y,h,u,c)=>strip(xy(u,t),xy(u,z),datum+y,datum+h,c);
+    const on=y=>l-.91+run*(y-10.47)/6.94;
+    for(const t of [-3.9,0,3.9]) {
+      const z=D/2+t,u=on(11.2);
+      box(u,u+3.1,z-.95,z+.95,11.2,12.9,oak);
+      back(z-.75,z+.75,11.4,12.7,u-.03,lime);back(z-.6,z+.6,11.5,12.6,u-.05,dark);
+      slope(u-.35,u+3.4,z-1.25,z+1.25,12.8,14.5,u+1,u+3.3,z-.05,z+.05,slate);
+    }
+    box(on(14.2),on(15.9),D/2-2.1,D/2+2.1,14.2,15.9,timber,true);
+    back(D/2-1.9,D/2+1.9,14.4,15.7,on(14.2)-.03,dark);
+    for(let i=-3;i<=3;i++)back(D/2+i*.6-.05,D/2+i*.6+.05,14.4,15.7,on(14.2)-.05,lime);
+    lantern(x,D/2,17.23,1.3,6.9);
     oriel(r-.57,1.67,6.26);
     side(l,-1,2,D-.99,5.59);
     side(r,1,2,D-.99,5.59);
@@ -578,17 +597,19 @@ export function drawGerman(record, datum, bottom, { light, strip, vertex }) {
       strip(xy(x,z+s*.63),xy(x,z-s*.63),datum+1.21,datum+2.81,oak);
     }
   }
-  frame(west,1);
-  lodge(.02,W-.02,.08,D-.14,west.height_m,true);
-  frame(east,1);
-  lodge(.02,W-.02,.08,D-.14,east.height_m,true);
-  frame(range,0);
-  lodge(.12,29,.08,D-.12,range.height_m);
-  lodge(29.07,66,.08,D-.12,9.65);
-  lodge(66.1,98,.08,D-.12,11.5);
-  lookout(105.46,7.14);
-  castle(113,146);
-  castleDoor(126.58);
-  lodge(148.36,177,.08,D-.12,10.5,true);
-  lodge(177.09,W-.16,.08,D-.12,range.height_m);
+  // Official Views plate 98, from the Ferris Wheel: see midway-plate98-1893.js.
+  germanHall(west,datum,api);
+  germanPeasantHouse(east,datum,api);
+  record.parts.filter(p=>p.plate98==='shed').forEach((p,i)=>germanShed(p,datum,api,i));
+  // Keep the long range's own measure: x = 0 at the village's west corner.
+  frame(range,0,-65.9);
+  const end=65.9+W-.16;
+  lodge(66.1,98,.08,D-.12,9.65);
+  lookout(161,10.6);
+  lodge(165,177,.08,D-.12,8.2,true);
+  lodge(177.09,end,.08,D-.12,8.6);
+  // Plate 98 sets the castle south-east of its tower, its long front to the Midway as in plate 100.
+  frame(record.parts.find(p=>p.plate98==='castle'),0);
+  castle(1.2,W-2.7);
+  castleDoor(14.8);
 }

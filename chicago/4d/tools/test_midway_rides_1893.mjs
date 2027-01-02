@@ -32,7 +32,7 @@ function build(fn,id,light) {
   return {v,decks,ride};
 }
 const rides={
-  ice:{fn:iceRailway,id:'midway_35',box:[3115,3243.5,-11187,-11157]},
+  ice:{fn:iceRailway,id:'midway_35',box:[3113,3243.5,-11187,-11152]},
   balloon:{fn:captiveBalloon,id:'midway_8',box:[2888.5,2956.5,-11094,-11011]},
 };
 for(const [name,{fn,id,box}] of Object.entries(rides)) {
@@ -78,7 +78,7 @@ for(const [name,{fn,id,box}] of Object.entries(rides)) {
   const boards=[...tints].filter(([tint])=>reads(tint)==='boards').reduce((sum,[,k])=>sum+k,0);
   assert.ok(boards>full.v.length*.5,`${name}: most of the ride reads as sawn boards (${boards} of ${full.v.length})`);
   // The stacks are round flues: a ring of at least eight (Light) or twelve (Full) corners at the mouth.
-  const [fe,fnn,fr]=name==='ice' ? [3123.6,-11173.4,.72*1.08] : [2922.5+16,-11062+12,.29*1.08];
+  const [fe,fnn,fr]=name==='ice' ? [3122.8,-11169.8,.53*1.08] : [2922.5+16,-11062+12,.29*1.08];
   for(const [tier,least] of [[full,12],[light,8]]){
     const top=Math.max(...tier.v.filter(([e,n])=>Math.hypot(e-fe,n-fnn)<fr+.01).map(q=>q[2]));
     const mouth=new Set(tier.v.filter(([e,n,y])=>y===top && Math.abs(Math.hypot(e-fe,n-fnn)-fr)<1e-6)

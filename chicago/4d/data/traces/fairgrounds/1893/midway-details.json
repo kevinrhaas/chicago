@@ -129,6 +129,11 @@
       "title": "The Ferris Wheel, Official Views of the World’s Columbian Exposition, plate 91",
       "url": "https://www.gutenberg.org/files/22847/22847-h/images/091.jpg",
       "reading": "Young street trees stand in a row before the fire and guard station. More foliage shows above the Ice Railway fence on its south side. Places and heights were measured with the plate’s solved camera."
+    },
+    {
+      "title": "Official Views of the World’s Columbian Exposition, plate 98",
+      "url": "https://www.gutenberg.org/files/22847/22847-h/images/098.jpg",
+      "reading": "Looking down from the Ferris Wheel. Trees stand between the domed mosque and the long hall with skylights, and behind the mosque. Across the walk the German garden is full of large trees, which hide everything but the roofs. Places were measured with the plate’s solved camera."
     }
   ],
   "notes": [
@@ -471,8 +476,8 @@
     },
     {
       "kind": "awning",
-      "e": 3349.24,
-      "n": -11125.81,
+      "e": 3340.3,
+      "n": -11127.6,
       "height": 3.35,
       "yaw": 0,
       "ref": 3,
@@ -594,8 +599,8 @@
     },
     {
       "kind": "lantern",
-      "e": 3362.21,
-      "n": -11096.18,
+      "e": 3344.1,
+      "n": -11097.8,
       "height": 6.1,
       "yaw": 180,
       "ref": 3,
@@ -628,8 +633,8 @@
     },
     {
       "kind": "lantern",
-      "e": 3300.38,
-      "n": -11121.42,
+      "e": 3319.5,
+      "n": -11121.2,
       "height": 6.1,
       "yaw": 0,
       "ref": 3,
@@ -645,8 +650,8 @@
     },
     {
       "kind": "lantern",
-      "e": 3336.71,
-      "n": -11121.17,
+      "e": 3340.6,
+      "n": -11120.9,
       "height": 6.1,
       "yaw": 0,
       "ref": 3,
@@ -697,16 +702,16 @@
     },
     {
       "kind": "deciduous",
-      "e": 3352.6,
-      "n": -11086.5,
+      "e": 3354.4,
+      "n": -11087,
       "height": 13.2,
       "yaw": 0,
       "ref": 24
     },
     {
       "kind": "deciduous",
-      "e": 3349.6,
-      "n": -11082.5,
+      "e": 3355.6,
+      "n": -11079.6,
       "height": 11.5,
       "yaw": 0,
       "ref": 24
@@ -1631,24 +1636,24 @@
     },
     {
       "kind": "deciduous",
-      "e": 3421.0,
-      "n": -11055.02,
+      "e": 3396.5,
+      "n": -11055.6,
       "height": 10.7,
       "yaw": 0,
       "ref": 2
     },
     {
       "kind": "deciduous",
-      "e": 3422.26,
-      "n": -11070.96,
+      "e": 3430.4,
+      "n": -11084.2,
       "height": 12.2,
       "yaw": 0,
       "ref": 2
     },
     {
       "kind": "deciduous",
-      "e": 3438.9,
-      "n": -11063.75,
+      "e": 3456.4,
+      "n": -11053.6,
       "height": 9.3,
       "yaw": 0,
       "ref": 2
@@ -1719,24 +1724,24 @@
     },
     {
       "kind": "deciduous",
-      "e": 3546.1,
-      "n": -11060.07,
+      "e": 3538.4,
+      "n": -11061.6,
       "height": 10.5,
       "yaw": 0,
       "ref": 2
     },
     {
       "kind": "deciduous",
-      "e": 3552.1,
-      "n": -11071.25,
+      "e": 3549.4,
+      "n": -11073.6,
       "height": 12.3,
       "yaw": 0,
       "ref": 2
     },
     {
       "kind": "deciduous",
-      "e": 3566.38,
-      "n": -11067.02,
+      "e": 3571.2,
+      "n": -11075.6,
       "height": 10.5,
       "yaw": 0,
       "ref": 2
@@ -5408,12 +5413,204 @@
     },
     {
       "kind": "lantern",
-      "e": 3337.6,
-      "n": -11090.8,
+      "e": 3313.3,
+      "n": -11098.9,
       "height": 6.1,
       "yaw": 0,
       "ref": 24,
       "color": "#32403d"
+    },
+    {
+      "kind": "deciduous",
+      "e": 3404.6,
+      "n": -11145.8,
+      "height": 6.4,
+      "yaw": 0,
+      "ref": 26
+    },
+    {
+      "kind": "deciduous",
+      "e": 3411.2,
+      "n": -11145.4,
+      "height": 7.2,
+      "yaw": 0,
+      "ref": 26
+    },
+    {
+      "kind": "deciduous",
+      "e": 3419.6,
+      "n": -11146.6,
+      "height": 7.6,
+      "yaw": 0,
+      "ref": 26
+    },
+    {
+      "kind": "deciduous",
+      "e": 3421.3,
+      "n": -11138.9,
+      "height": 5.8,
+      "yaw": 0,
+      "ref": 26
+    },
+    {
+      "kind": "deciduous",
+      "e": 3430.2,
+      "n": -11135.6,
+      "height": 6.2,
+      "yaw": 0,
+      "ref": 26
+    },
+    {
+      "kind": "deciduous",
+      "e": 3440.8,
+      "n": -11050.6,
+      "height": 11.8,
+      "yaw": 0,
+      "ref": 26
+    },
+    {
+      "kind": "deciduous",
+      "e": 3449.6,
+      "n": -11054.4,
+      "height": 12.4,
+      "yaw": 0,
+      "ref": 26
+    },
+    {
+      "kind": "deciduous",
+      "e": 3462.5,
+      "n": -11053.2,
+      "height": 11.2,
+      "yaw": 0,
+      "ref": 26
+    },
+    {
+      "kind": "deciduous",
+      "e": 3476.3,
+      "n": -11051.8,
+      "height": 12.6,
+      "yaw": 0,
+      "ref": 26
+    },
+    {
+      "kind": "deciduous",
+      "e": 3489.2,
+      "n": -11052.4,
+      "height": 11.5,
+      "yaw": 0,
+      "ref": 26
+    },
+    {
+      "kind": "deciduous",
+      "e": 3503.1,
+      "n": -11051.1,
+      "height": 12.2,
+      "yaw": 0,
+      "ref": 26
+    },
+    {
+      "kind": "deciduous",
+      "e": 3518.4,
+      "n": -11050.9,
+      "height": 11.4,
+      "yaw": 0,
+      "ref": 26
+    },
+    {
+      "kind": "deciduous",
+      "e": 3531.2,
+      "n": -11052.3,
+      "height": 10.6,
+      "yaw": 0,
+      "ref": 26
+    },
+    {
+      "kind": "deciduous",
+      "e": 3481.5,
+      "n": -11075.6,
+      "height": 10.4,
+      "yaw": 0,
+      "ref": 26
+    },
+    {
+      "kind": "deciduous",
+      "e": 3524.6,
+      "n": -11071.8,
+      "height": 11.1,
+      "yaw": 0,
+      "ref": 26
+    },
+    {
+      "kind": "deciduous",
+      "e": 3558.7,
+      "n": -11076.4,
+      "height": 8.8,
+      "yaw": 0,
+      "ref": 26
+    },
+    {
+      "kind": "deciduous",
+      "e": 3586.4,
+      "n": -11076.9,
+      "height": 9.2,
+      "yaw": 0,
+      "ref": 26
+    },
+    {
+      "kind": "deciduous",
+      "e": 3394.2,
+      "n": -11085.2,
+      "height": 8.6,
+      "yaw": 0,
+      "ref": 26
+    },
+    {
+      "kind": "deciduous",
+      "e": 3436.2,
+      "n": -11047.9,
+      "height": 11.9,
+      "yaw": 0,
+      "ref": 26
+    },
+    {
+      "kind": "deciduous",
+      "e": 3421.6,
+      "n": -11036.2,
+      "height": 11.5,
+      "yaw": 0,
+      "ref": 26
+    },
+    {
+      "kind": "deciduous",
+      "e": 3433.9,
+      "n": -11037.8,
+      "height": 12.2,
+      "yaw": 0,
+      "ref": 26
+    },
+    {
+      "kind": "deciduous",
+      "e": 3446.3,
+      "n": -11037.1,
+      "height": 11.7,
+      "yaw": 0,
+      "ref": 26
+    },
+    {
+      "kind": "deciduous",
+      "e": 3406.6,
+      "n": -11035.2,
+      "height": 10.8,
+      "yaw": 0,
+      "ref": 26
+    },
+    {
+      "kind": "deciduous",
+      "e": 3395.4,
+      "n": -11041.3,
+      "height": 9.9,
+      "yaw": 0,
+      "ref": 26
     }
   ],
   "views": [

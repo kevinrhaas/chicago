@@ -681,27 +681,71 @@
           -11098.592
         ]
       ],
-      "width_m": 24
+      "width_m": 21
     },
     {
-      "name": "Persian concession and lecture hall frontage",
+      "name": "Persian concession frontage",
       "kind": "court",
       "polygon": [
         [
-          3265.73,
-          -11096.843
+          3256.5,
+          -11089.5
         ],
         [
-          3360.426,
-          -11096.195
+          3300.5,
+          -11089.5
         ],
         [
-          3360.475,
-          -11107.419
+          3300.5,
+          -11107.5
         ],
         [
-          3265.778,
-          -11108.068
+          3256.5,
+          -11107.9
+        ]
+      ]
+    },
+    {
+      "name": "Lecture hall portico walk",
+      "kind": "court",
+      "polygon": [
+        [
+          3309.8,
+          -11089.7
+        ],
+        [
+          3320.6,
+          -11089.7
+        ],
+        [
+          3320.6,
+          -11100.5
+        ],
+        [
+          3309.8,
+          -11100.5
+        ]
+      ]
+    },
+    {
+      "name": "Cross walk to the Cairo street",
+      "kind": "court",
+      "polygon": [
+        [
+          3343.8,
+          -11077
+        ],
+        [
+          3351.6,
+          -11077
+        ],
+        [
+          3351.6,
+          -11100.3
+        ],
+        [
+          3343.8,
+          -11100.3
         ]
       ]
     },
@@ -714,16 +758,38 @@
           -11118.254
         ],
         [
-          3355.158,
-          -11117.499
+          3303.2,
+          -11117.9
         ],
         [
-          3355.235,
-          -11135.222
+          3303.2,
+          -11135.6
         ],
         [
           3245.053,
           -11135.977
+        ]
+      ]
+    },
+    {
+      "name": "Cross walk beside the Moorish Palace",
+      "kind": "court",
+      "polygon": [
+        [
+          3337,
+          -11117.5
+        ],
+        [
+          3343.6,
+          -11117.5
+        ],
+        [
+          3343.6,
+          -11135
+        ],
+        [
+          3337,
+          -11135
         ]
       ]
     },
@@ -3810,6 +3876,7 @@
     "The boarding court joins the two branches of the Midway around the six platforms on either side of the wheel. The broad paving and estimated limits of the apron are guided by the ground photograph.",
     "At façades the line marks where a visitor can stand. Paving continues to the wall or beneath the steps. Terminal offsets are estimates from the modeled elevations and landings. See the entrance survey in docs/RESEARCH/worlds-fairs/1893/ENTRANCE-WALKS.md.",
     "The walks use reconstructed lanes at Cottage Grove, both Madison gates and the southwest corner. The paired approaches east of the Illinois Central follow the entrances marked on the Union News plan. The fence openings, bends and distances between booths are estimates. See MIDWAY-GATE-WALKS.md.",
-    "The 67th Street service walk begins at the mapped south wall of the Green House. The standing distance on the paved side is an estimate. No public entrance is assumed."
+    "The 67th Street service walk begins at the mapped south wall of the Green House. The standing distance on the paved side is an estimate. No public entrance is assumed.",
+    "Official Views plate 98 shows lawns on both sides of the promenade east of the Ferris Wheel, cut by pale cross walks to the lecture hall, the Cairo street and the Moorish Palace. Their edges are measured with the plate’s solved camera."
   ]
 }
