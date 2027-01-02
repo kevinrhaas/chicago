@@ -153,18 +153,30 @@ both['sha256'] = '0' * 64
 got, said = bring(export=TOWN)
 check('a town made from other records is refused, though the people lie in a folder of their own', got is None and 'different records' in said and both['path'] in said and files() == was, said.strip()[-170:])
 
-# ---------------------------------------------------------------- what must change one dress alone
 name = min(m['dresses'], key=lambda d: m['dresses'][d]['worn_by'])
 glb = LIFE / m['dresses'][name]['file']
 data = glb.read_bytes()
 n = struct.unpack('<I', data[12:16])[0]
+
+
+def cut_anew(doc):
+    text = json.dumps(doc, separators=(',', ':')).encode()
+    text += b' ' * (-len(text) % 4)
+    glb.write_bytes(struct.pack('<4sII', b'glTF', 2, len(data) - n + len(text)) + struct.pack('<I4s', len(text), b'JSON') + text + data[20 + n:])
+    stamped()
+
+
 doc = json.loads(data[20:20 + n])
+cut_anew({**doc, 'materials': doc['materials'] + [{'name': f'garment_upper__more_{k}', 'pbrMetallicRoughness': {'roughnessFactor': 1}} for k in range(10)]})
+LOG = W / 'refused.log'
+got, said = bring('--log', str(LOG))
+check('a dress with more garments than there is room for is refused in plain words, before an editor starts', got is None and said.startswith('NOT IMPORTED') and f'the dress {name} cannot be joined' in said and 'Traceback' not in said and not LOG.exists(), said.strip()[-200:])
+check('and leaves the project as it was, and no staging copy', files() == was and not (W / f'project.staging-{YEAR}').exists())
+
+# ---------------------------------------------------------------- what must change one dress alone
 hair = next(x for x in doc['materials'] if x['name'] == 'hair_cards')
 hair['pbrMetallicRoughness']['baseColorFactor'][:3] = [.5, .3, .1]
-text = json.dumps(doc, separators=(',', ':')).encode()
-text += b' ' * (-len(text) % 4)
-glb.write_bytes(struct.pack('<4sII', b'glTF', 2, len(data) - n + len(text)) + struct.pack('<I4s', len(text), b'JSON') + text + data[20 + n:])
-stamped()
+cut_anew(doc)
 got, said = bring()
 now, after = ledger(), files()
 changed = {u for u in now['units'] if now['units'][u]['stamp'] != led['units'].get(u, {}).get('stamp')}

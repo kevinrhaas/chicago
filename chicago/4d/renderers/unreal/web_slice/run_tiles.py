@@ -510,17 +510,32 @@ def plant(a, m: dict, plan: dict, res: dict, export: Path, staging: Path, job: d
     res['seconds']['plants'] = got['seconds']
 
 
-def people(a, life: dict | None, plan: dict, res: dict, staging: Path, job: dict, job_dir: Path, log: Path) -> None:
-    """The year's people: each changed dress joined and imported, the actor that holds them all, and the packed list."""
+def dressed_people(life: dict | None, plan: dict, job_dir: Path) -> dict | None:
+    """What the people need before an editor starts: each changed dress joined, and the packed list. So a dress that cannot be joined is refused before the town is imported."""
     todo = [u for u in plan['import'] if u.startswith(LIFE)]
     if not todo:
-        return
+        return None
     import join_people
-    t1, out, joined = time.time(), job_dir / 'life.json', job_dir / 'joined'
+    t1, joined, rows = time.time(), job_dir / 'joined', []
     joined.mkdir()
-    dresses = sorted(life['dresses'])
-    rows = [join_people.join(life['folder'] / life['dresses'][d]['file'], joined, join_people.ASSETS) for d in dresses if f'life/dresses/{d}' in todo]
-    (job_dir / 'job6.json').write_text(json.dumps({**job, 'import': todo, 'life': {'folder': str(joined), 'joined': rows, 'dresses': dresses, 'result': str(out)}}, indent=1))
+    try:
+        for d in sorted(life['dresses']):
+            if f'life/dresses/{d}' in todo:
+                what = f'the dress {d} cannot be joined'
+                rows.append(join_people.join(life['folder'] / life['dresses'][d]['file'], joined, join_people.ASSETS))
+        what = 'the list of the people cannot be packed'
+        packed = life_year.packed(life, life_year.garments_of(life['folder'], life)) if life_year.HOLDER in todo else None
+    except ValueError as e:
+        raise Kept(f'{what}: {e}') from None
+    return {'todo': todo, 'folder': joined, 'joined': rows, 'packed': packed, 'seconds': time.time() - t1}
+
+
+def people(a, life: dict | None, ready: dict | None, res: dict, staging: Path, job: dict, job_dir: Path, log: Path) -> None:
+    """The year's people: each changed dress imported, the actor that holds them all, and the packed list."""
+    if not ready:
+        return
+    t1, out, todo = time.time() - ready['seconds'], job_dir / 'life.json', ready['todo']
+    (job_dir / 'job6.json').write_text(json.dumps({**job, 'import': todo, 'life': {'folder': str(ready['folder']), 'joined': ready['joined'], 'dresses': sorted(life['dresses']), 'result': str(out)}}, indent=1))
     said = f'{log.stem}.life-%d.log'
     for turn in range(1, TRIES + 1):
         code = commandlet(a, staging, 'import_life.py', job_dir / 'job6.json', log.with_name(said % turn))
@@ -543,9 +558,9 @@ def people(a, life: dict | None, plan: dict, res: dict, staging: Path, job: dict
         to = f"{life_year.life_dir(job['year'])}/people.bin"
         (staging / to).unlink(missing_ok=True)
         (staging / to).parent.mkdir(parents=True, exist_ok=True)
-        (staging / to).write_bytes(life_year.packed(life, life_year.garments_of(life['folder'], life)))
+        (staging / to).write_bytes(ready['packed'])
         res['units'][life_year.HOLDER].update(data=[to], people=len(life['people']))
-    res['seconds']['people'], res['people'] = round(time.time() - t1, 1), {'people': len(life['people']), 'dresses_imported': len(rows), 'editor_starts': turn}
+    res['seconds']['people'], res['people'] = round(time.time() - t1, 1), {'people': len(life['people']), 'dresses_imported': len(ready['joined']), 'editor_starts': turn}
 
 
 def as_it_was(project: Path, staging: Path, units: dict) -> list[str]:
@@ -638,10 +653,11 @@ def update(a) -> dict:
     (job_dir / 'job.json').write_text(json.dumps(job, indent=1))
     log = a.log or project.parent / f'{project.name}.import-{year}.log'
     shared = engine_pipelines(a.engine)
-    t1 = time.time()
-    code = commandlet(a, staging, 'import_tiles.py', job_dir / 'job.json', log)
-    editor_s = round(time.time() - t1, 1)
     try:
+        ready = dressed_people(life, plan, job_dir)
+        t1 = time.time()
+        code = commandlet(a, staging, 'import_tiles.py', job_dir / 'job.json', log)
+        editor_s = round(time.time() - t1, 1)
         if engine_pipelines(a.engine) != shared:
             changed = [f for f, h in engine_pipelines(a.engine).items() if shared.get(f) != h]
             raise Kept(f"ENGINE FILES CHANGED while this import ran ({', '.join(changed)}): tell everyone who shares this engine")
@@ -657,7 +673,7 @@ def update(a) -> dict:
         plant(a, m, plan, res, export, staging, job, job_dir, log)
         if engine_pipelines(a.engine) != shared:
             raise Kept('ENGINE FILES CHANGED while the plants were imported: tell everyone who shares this engine')
-        people(a, life, plan, res, staging, job, job_dir, log)
+        people(a, life, ready, res, staging, job, job_dir, log)
         if engine_pipelines(a.engine) != shared:
             raise Kept('ENGINE FILES CHANGED while the people were imported: tell everyone who shares this engine')
         far_form(a, m, plan, res, staging, job, job_dir, log)
