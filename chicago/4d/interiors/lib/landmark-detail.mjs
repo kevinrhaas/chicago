@@ -52,7 +52,7 @@ export function parseLandmarkDetail(buffer) {
     const media = 'media/' + Array.from(bytes.subarray(at, at + 32), n => n.toString(16).padStart(2, '0')).join('') + '.glb';
     at += 32;
     const vertices = word(), triangles = word(), depth = word(), levels = [];
-    check(!records.has(media) && vertices >= 3 && triangles > 0 && depth > 0 && depth <= 3);
+    check(!records.has(media) && vertices >= 3 && triangles > 0 && depth > 0 && depth <= 4);
     let previous = triangles;
     for (let l = 0; l < depth; l++) {
       const n = word();

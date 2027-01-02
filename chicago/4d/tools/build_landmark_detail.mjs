@@ -21,7 +21,7 @@ const folder = new URL('../interiors/furniture/', import.meta.url);
 const models = JSON.parse(fs.readFileSync(new URL('models.json', folder))).models;
 const output = new URL('landmark-detail.bin', folder);
 // These seats repeat in hundreds at Crosby's and in the hotel dining rooms.
-const seats = new Set(['parlor_chair_aic36520.glb', 'chair_aic154050.glb', 'settee_aic103857.glb']);
+const seats = new Set(['chair_aic154050.glb', 'settee_aic103857.glb']);
 
 // These thin frames lose rails at 360 triangles (under 75% silhouette
 // overlap across three orthographic views at 64 pixels). Keep more at range.
@@ -129,8 +129,14 @@ function donors({ pos, idx }) {
   };
 }
 
-function level({ pos, uv, idx }, { locks, chart, bounds }, donor, target) {
-  const [kept] = simplify.simplifyWithAttributes(idx, pos, 3, uv, 2, [0.1, 0.1], locks, target * 3, 0.2, ['Permissive']);
+function level({ pos, uv, idx }, { locks, chart, bounds }, donor, target, meeks) {
+  // Keep the Meeks chair's carved crest separate from the red upholstery.
+  // More regular triangles help across the aisle. At distance give the
+  // texture boundary more weight while retaining a light silhouette.
+  const weight = meeks && target === 360 ? 0.225 : 0.1;
+  const flags = ['Permissive'];
+  if (meeks && (target === 1450 || target === 815)) flags.push('RegularizeLight');
+  const [kept] = simplify.simplifyWithAttributes(idx, pos, 3, uv, 2, [weight, weight], locks, target * 3, 0.2, flags);
   const vertices = [], faces = [];
   for (let i = 0; i < kept.length; i += 3) {
     const f = face(pos, kept, i);
@@ -187,8 +193,10 @@ for (const media of [...specs.keys()].sort()) {
   assert.ok(vertices <= 0xffff && triangles <= 0xffff && mesh.uv.length === vertices * 2);
   const layout = prepare(mesh), donor = donors(mesh);
   const name = spec.glb.file.slice(5);
-  const targets = seats.has(name) ? [4500, 1450, 360] : [1450, frames.has(name) ? 900 : 360];
-  const levels = targets.filter(t => t < triangles).map(t => level(mesh, layout, donor, t));
+  const meeks = name === 'parlor_chair_aic36520.glb';
+  const targets = meeks ? [4500, 1450, 815, 360]
+    : seats.has(name) ? [4500, 1450, 360] : [1450, frames.has(name) ? 900 : 360];
+  const levels = targets.filter(t => t < triangles).map(t => level(mesh, layout, donor, t, meeks));
   const chunks = [mesh.hash, words([vertices, triangles, levels.length])];
   for (const l of levels) chunks.push(words([l.faces.length]), words(l.vertices), words(l.faces));
   records.push(Buffer.concat(chunks));
