@@ -1,0 +1,36 @@
+{
+  "structure_id": "city_hall_county_building_1893",
+  "view": "randolph_from_lasalle_1890s",
+  "model": "renderers/web/js/city-1893/city-hall.js",
+  "model_sha256": "7bb7631cc00f4d335659d2db16b980eccdd221761be0953d809bfa627dcfd634",
+  "camera_sha256": "954ed9f024113c44b72fd52dba0888a1cfb97db94a24d59acf365d59a0b86532",
+  "photo_sha256": "d6169ed19efa45e25646dbf232998cd8801d130a87d0f5efa988c7252542f537",
+  "side_by_side": "docs/RESEARCH/photo-match/city_hall_county_building_1893/randolph_from_lasalle_1890s-side-by-side.jpg",
+  "verdict": "differs",
+  "differences": [
+    {
+      "what": "People, carriages, cable cars, lamps, poles, wires, pavement and neighbours: the scene draws them",
+      "status": "not shown"
+    },
+    {
+      "what": "Carved stone (capitals, the scroll band over the columns, spandrels, attic friezes) is drawn in its masses; single leaves and scrolls do not match one by one",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The low groups over the second cornice are a scroll, a crouching lion and leaves of the photographed size; the carving itself cannot be read and is a likeness only",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The awning in the gap between the halves",
+      "status": "not shown"
+    },
+    {
+      "what": "Anything under about 10 cm: the plate is 600 px wide",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Stone tone: both pictures are black and white. The warm grey and the soot follow the 1893 guide book, not the photograph",
+      "status": "within tolerance"
+    }
+  ]
+}

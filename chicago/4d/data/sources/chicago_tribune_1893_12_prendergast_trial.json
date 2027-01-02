@@ -1,0 +1,26 @@
+{
+  "id": "chicago_tribune_1893_12_prendergast_trial",
+  "type": "newspaper",
+  "citation": "\"Testimony for the Defense\" and \"Trude Asks for Justice.\" Chicago Tribune, December 1893, as cited in Wikipedia, \"Testimony in the trial of Patrick Eugene Prendergast\".",
+  "author": "Chicago Tribune",
+  "date": "1893-12-30",
+  "describes_date": "spring to October 1893",
+  "repository": "Wikipedia (secondary account citing the newspaper)",
+  "url": "https://en.wikipedia.org/wiki/Testimony_in_the_trial_of_Patrick_Eugene_Prendergast",
+  "locator": "The passages on Walter Cooley and Adolph Kraus. The newspaper pages were not opened; the facts are taken from the secondary account.",
+  "rights_status": "check_required",
+  "rights_note": "Cited for facts only.",
+  "access_notes": "The encyclopedia article was read on 2027-01-02. The Tribune pages themselves were not seen.",
+  "note": "Cooley swore that Prendergast spoke to him in the waiting room of the mayor's office in City Hall shortly after Harrison's election in April 1893. Adolph Kraus, the corporation counsel, swore that Prendergast came to his office about four weeks before the murder and told him to resign.",
+  "what_it_supplies": [
+    "that Prendergast came to the mayor's waiting room in City Hall and to the corporation counsel's office",
+    "about when"
+  ],
+  "what_it_does_not_supply": [
+    "which rooms of the building these were",
+    "the exact words"
+  ],
+  "tier": 2,
+  "asset_use": "text_only",
+  "verified": true
+}

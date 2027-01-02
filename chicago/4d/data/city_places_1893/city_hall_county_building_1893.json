@@ -1,0 +1,302 @@
+{
+  "id": "city_hall_county_building_1893",
+  "module": "city-hall",
+  "scene": "1893_downtown",
+  "label": "City Hall and the County Building",
+  "note": "Two public buildings back to back: the city had the LaSalle Street half, Cook County the Clark Street half. They were drawn as a pair, but the county built in soft limestone that soot had blackened by 1893 and the city in a harder, darker stone. Mayor Carter Harrison had his office in the City Hall half. Patrick Prendergast, who believed he was owed the post of corporation counsel, came to the mayor's waiting room that spring and told the corporation counsel to resign about four weeks before he shot Harrison at home on 28 October. This is 1 July, and none of that last part has happened yet.",
+  "confidence": "documented",
+  "source_ids": [
+    "chicagology_county_building_1898_martin_photo",
+    "chicagology_county_building_1884_taylor_photo",
+    "select_chicago_1889_court_house_plate",
+    "chicago_indelible_1892_city_hall_plate",
+    "city_hall_randolph_cable_cars_plate",
+    "chicagology_city_hall_vi_page",
+    "chicago_tribune_1893_12_prendergast_trial",
+    "andreas_1886_v3",
+    "rand_mcnally_1893_downtown_views",
+    "sanborn_1906_chicago_v1s_downtown",
+    "robinson_chicago_1886_commercial_blocks"
+  ],
+  "corner": "the block between Washington, Clark, Randolph and LaSalle; the origin is its south-west lot corner, at LaSalle and Washington",
+  "address": "City Hall: LaSalle Street side. County Building: Clark Street side.",
+  "parts": [
+    {
+      "ring": [
+        [
+          3.95,
+          3.63
+        ],
+        [
+          43.05,
+          3.63
+        ],
+        [
+          43.05,
+          110.17
+        ],
+        [
+          3.95,
+          110.17
+        ]
+      ],
+      "top": 37.1,
+      "label": "City Hall"
+    },
+    {
+      "ring": [
+        [
+          54.84,
+          3.63
+        ],
+        [
+          93.94,
+          3.63
+        ],
+        [
+          93.94,
+          110.17
+        ],
+        [
+          54.84,
+          110.17
+        ]
+      ],
+      "top": 37.1,
+      "label": "County Building"
+    },
+    {
+      "ring": [
+        [
+          1.83,
+          46.66
+        ],
+        [
+          3.95,
+          46.66
+        ],
+        [
+          3.95,
+          67.14
+        ],
+        [
+          1.83,
+          67.14
+        ]
+      ],
+      "top": 14.2,
+      "label": "LaSalle Street portico"
+    },
+    {
+      "ring": [
+        [
+          93.94,
+          46.66
+        ],
+        [
+          96.06,
+          46.66
+        ],
+        [
+          96.06,
+          67.14
+        ],
+        [
+          93.94,
+          67.14
+        ]
+      ],
+      "top": 14.2,
+      "label": "Clark Street portico"
+    },
+    {
+      "ring": [
+        [
+          -1.25,
+          43.83
+        ],
+        [
+          1.83,
+          43.83
+        ],
+        [
+          1.83,
+          69.97
+        ],
+        [
+          -1.25,
+          69.97
+        ]
+      ],
+      "top": 1.06,
+      "label": "LaSalle Street steps"
+    },
+    {
+      "ring": [
+        [
+          96.06,
+          43.83
+        ],
+        [
+          99.14,
+          43.83
+        ],
+        [
+          99.14,
+          69.97
+        ],
+        [
+          96.06,
+          69.97
+        ]
+      ],
+      "top": 1.06,
+      "label": "Clark Street steps"
+    },
+    {
+      "ring": [
+        [
+          15.2,
+          0.99
+        ],
+        [
+          31.8,
+          0.99
+        ],
+        [
+          31.8,
+          3.63
+        ],
+        [
+          15.2,
+          3.63
+        ]
+      ],
+      "top": 27.6,
+      "label": "Washington Street porch, City Hall"
+    },
+    {
+      "ring": [
+        [
+          66.1,
+          0.99
+        ],
+        [
+          82.7,
+          0.99
+        ],
+        [
+          82.7,
+          3.63
+        ],
+        [
+          66.1,
+          3.63
+        ]
+      ],
+      "top": 27.6,
+      "label": "Washington Street porch, County Building"
+    },
+    {
+      "ring": [
+        [
+          15.2,
+          110.17
+        ],
+        [
+          31.8,
+          110.17
+        ],
+        [
+          31.8,
+          112.81
+        ],
+        [
+          15.2,
+          112.81
+        ]
+      ],
+      "top": 27.6,
+      "label": "Randolph Street porch, City Hall"
+    },
+    {
+      "ring": [
+        [
+          66.1,
+          110.17
+        ],
+        [
+          82.7,
+          110.17
+        ],
+        [
+          82.7,
+          112.81
+        ],
+        [
+          66.1,
+          112.81
+        ]
+      ],
+      "top": 27.6,
+      "label": "Randolph Street porch, County Building"
+    },
+    {
+      "ring": [
+        [
+          39.85,
+          49.75
+        ],
+        [
+          43.05,
+          46.5
+        ],
+        [
+          54.84,
+          46.5
+        ],
+        [
+          58.04,
+          49.75
+        ],
+        [
+          58.04,
+          64.05
+        ],
+        [
+          54.84,
+          67.3
+        ],
+        [
+          43.05,
+          67.3
+        ],
+        [
+          39.85,
+          64.05
+        ]
+      ],
+      "top": 33.5,
+      "label": "rotunda"
+    }
+  ],
+  "stand": {
+    "u": 122,
+    "v": -24,
+    "look": [
+      74,
+      40,
+      17
+    ],
+    "label": "the corner of Clark and Washington, near where the photographers stood"
+  },
+  "liberties": [
+    "The walls and windows facing the court, the rotunda's elevation and the roofs behind the parapets: only the outline of the rotunda is on a map.",
+    "The sculpture. The draped women on Clark Street follow the 1884 photograph in size and stance. The low groups elsewhere are a lion, a scroll and leaves of the right size, because no picture shows what they were.",
+    "The warm grey of the two stones and the depth of the soot: the guide book of 1893 says which was paler and how black it had turned, and no colour picture exists.",
+    "The doors and steps inside the arches, and the back wall of each portico.",
+    "The City Hall side of the unfinished joint at the court: a picture shows the County side only.",
+    "The Randolph Street ends, where the one picture is too small for detail, repeat the Washington Street ends."
+  ],
+  "scene_supplies": "A wide stone sidewalk to the curb on all four sides. The LaSalle and Clark Street steps come about 5.2 m out from the street face (to u -1.3 and u 99.2) and stand on it. Ranks of waiting carriages along LaSalle and Washington, street lamps, the gap between the halves open to Washington and Randolph as a paved alley about 11.8 m wide."
+}

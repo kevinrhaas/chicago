@@ -1,0 +1,27 @@
+{
+  "id": "select_chicago_1889_court_house_plate",
+  "type": "photograph",
+  "citation": "\"Court House. Clark and Randolph Streets.\" Plate in Select Chicago. Illustrated in Albertype. New York, A. Wittemann, 1889.",
+  "author": "unknown photographer; plate by the Albertype Company",
+  "date": "1889",
+  "describes_date": "about 1889",
+  "repository": "Internet Archive",
+  "url": "https://archive.org/details/selectchicagoill00unse",
+  "locator": "Leaf 24.",
+  "rights_status": "public_domain",
+  "rights_note": "Published in the United States before 1931. Forms, counts, places and proportions are read from it; no texture or traced mesh is taken from it.",
+  "access_notes": "Read at full size on 2027-01-02.",
+  "note": "The printed caption names the wrong corner. The plate looks north-east at LaSalle and Washington: the pavement, the sun, the low sculpture on the piers and the second half beyond the court agree with no other corner.",
+  "what_it_supplies": [
+    "the LaSalle Street front and the Washington Street end of the City half",
+    "the railings, steps and arched entrances on that side",
+    "the glazed lantern on the City half's roof"
+  ],
+  "what_it_does_not_supply": [
+    "colour",
+    "the inside of the court"
+  ],
+  "tier": 1,
+  "asset_use": "cross_check",
+  "verified": true
+}
