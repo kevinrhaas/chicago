@@ -10,7 +10,7 @@ $ProgressPreference = 'SilentlyContinue'
 function Meta($name) {
   Invoke-RestMethod -Headers @{'Metadata-Flavor' = 'Google'} "http://metadata.google.internal/computeMetadata/v1/instance/attributes/$name"
 }
-$out = Meta 'results'; $source = Meta 'engine'; $commit = Meta 'commit'
+$out = Meta 'results'; $source = Meta 'engine'; $commit = Meta 'commit'; $world = Meta 'world'
 $rehearsal = $source -eq 'rehearsal'   # everything but the engine
 $work = 'C:\w'; $engine = 'C:\ue'; $log = "$work\machine.log"
 New-Item -ItemType Directory -Force $work | Out-Null
@@ -37,7 +37,7 @@ if ((Test-Path "$work\started") -and "$(Get-Content "$work\started")" -eq $me) {
 $resume = Test-Path "$work\engine-ready"
 if ($resume -and -not (Test-Path "$work\started-$me")) {
   New-Item "$work\started-$me" | Out-Null
-  foreach ($old in 'project', 'package', '4d', 'source.tgz', 'build.log', 'machine.log') {
+  foreach ($old in 'project', 'package', 'world', '4d', 'source.tgz', 'build.log', 'machine.log') {
     if (Test-Path "$work\$old") { Remove-Item -Recurse -Force "$work\$old" }
   }
 }
@@ -115,6 +115,14 @@ Remove-Item "$work\engine.zip"
 New-Item "$work\engine-ready" | Out-Null
 }
 
+$which = @()
+if ($world -ne 'none') {
+  Say 'copying the imported year'
+  New-Item -ItemType Directory -Force "$work\world" | Out-Null
+  gcloud storage rsync -r $world "$work\world" 2>&1 | Select-Object -Last 3 | Out-File -Append -Encoding ascii $log; Must 'copying the imported year'
+  $which = "--world $work\world"
+}
+
 Say 'building'
 # Copies what is known so far each minute, so a machine Google takes back still leaves its logs.
 $beat = Start-Job -ArgumentList $work, $out {
@@ -126,7 +134,7 @@ $beat = Start-Job -ArgumentList $work, $out {
   }
 }
 $python = "$engine\Engine\Binaries\ThirdParty\Python3\Win64\python.exe"
-cmd /c "`"$python`" -X utf8 -u $work\4d\renderers\unreal\cloud\build_native.py --platform Win64 --engine $engine --commit $commit --project-dir $work\project --archive-dir $work\package > $work\build.log 2>&1"
+cmd /c "`"$python`" -X utf8 -u $work\4d\renderers\unreal\cloud\build_native.py --platform Win64 --engine $engine --commit $commit --project-dir $work\project --archive-dir $work\package $which > $work\build.log 2>&1"
 $code = $LASTEXITCODE
 Stop-Job $beat
 Get-Content "$work\build.log" -Tail 120 | Out-File -Append -Encoding ascii $log

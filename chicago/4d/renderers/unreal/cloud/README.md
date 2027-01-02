@@ -19,6 +19,9 @@ a half in all, most of it compiling Unreal from source, and $3.15 with the tries
    If a Windows build fails after the engine started compiling, the workflow keeps one copy of the
    machine's disk, and `{"action": "windows", "resume": true}` starts from it. The next Windows build
    that passes deletes the copy.
+   `{"action": "windows", "world": "1835"}` packages a whole year as the Mac imported it, the app
+   `../web_slice/build_year_app.py` makes for the Mac. First copy that tiles project's four year folders
+   (`run_tiles.year_dirs`) and its `ChicagoTiles/1835.json` to `gs://chicago-stream-unreal/worlds/1835/`.
 3. The package, its checksum, `build-receipt.json` and the logs land in
    `gs://chicago-stream-unreal/builds/`. Delete `request.json` before the branch merges.
 

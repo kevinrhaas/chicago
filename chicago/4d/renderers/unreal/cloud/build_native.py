@@ -54,6 +54,29 @@ def with_plugin(uproject, name):
     return {**uproject, 'Plugins': plugins + [{'Name': name, 'Enabled': True}]}
 
 
+def world_problems(world, ledger):
+    """Why this copy of an imported year is not the one the importer wrote (web_slice/build_year_app.py asks the same)."""
+    files = {**ledger['level_files'], **{f: h for u in ledger['units'].values() for f, h in u['files'].items()}}
+    wrong = [f for f, h in files.items()
+             if not (world/f).is_file() or hashlib.sha256((world/f).read_bytes()).hexdigest() != h]
+    if wrong:
+        return f'{len(wrong)} of {len(files)} files are not what the importer wrote, first {wrong[0]}'
+    return '' if any(u.startswith('tiles/') and Path(u).name == 'outer' for u in ledger['units']) else 'it was imported in part only'
+
+
+def import_scene(run, editor, uproject, project, headless):
+    """The plain 1835 scene from the record's own models, and what the checks of it said."""
+    run('import', [editor, uproject, '-run=pythonscript', f'-script={project}/Scripts/import_scene.py', *headless])
+    report = json.loads((project/'Scripts/import_report.json').read_text())
+    if report['errors'] or not report.get('level'):
+        raise SystemExit('Import did not complete; no app will be packaged.')
+    run('verify', [editor, uproject, '-run=pythonscript', f'-script={project}/Scripts/verify_scene.py', *headless])
+    verification = project/'Scripts/verification.json'
+    if not verification.exists():
+        raise SystemExit('Scene verification did not finish.')
+    return {'scene_verification': json.loads(verification.read_text()), 'imported': len(report['imported']), 'skipped': len(report['skipped'])}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--platform', choices=PLATFORMS, required=True)
@@ -63,6 +86,8 @@ def main():
     parser.add_argument('--project-dir', type=Path, required=True, help='NEW generated project directory')
     parser.add_argument('--archive-dir', type=Path, required=True, help='NEW packaged output directory')
     parser.add_argument('--streaming', action='store_true', help='package with Pixel Streaming')
+    parser.add_argument('--world', type=Path, help='a whole imported year: its Content folders; packages that year as it is')
+    parser.add_argument('--year', default='1835')
     args = parser.parse_args()
     target = PLATFORMS[args.platform]
     template = Path(__file__).resolve().parent.parent
@@ -78,7 +103,7 @@ def main():
     build, uat = engine/target['build'], engine/target['uat']
     if editor is None:
         parser.error(f"No Unreal Editor for {args.platform} in {engine}")
-    for required in (build, uat, source/'data/scenes/1835.json', source/'places/places_1835.json'):
+    for required in (build, uat, source/'data/scenes/1835.json', source/f'places/places_{args.year}.json'):
         if not required.exists():
             parser.error(f'Missing prerequisite: {required}')
     version = json.loads((engine/'Engine/Build/Build.version').read_text())
@@ -91,9 +116,15 @@ def main():
 
     project.mkdir(parents=True)
     for name in ('Source', 'Config', 'Scripts'):
-        shutil.copytree(template/name, project/name)
+        shutil.copytree(source/'world/Config' if args.world and name == 'Config' else template/name, project/name)
+    if args.world:
+        ledger = json.loads((source/'world/ledger.json').read_text())
+        said = world_problems(args.world, ledger)
+        if said:
+            raise SystemExit(f'The copied {args.year}: {said}')
+        shutil.move(args.world/'Content', project/'Content')
     # The map and place cards read this year file; Chicago4D.Build.cs stages it.
-    shutil.copytree(source/'places', project/'Content/ChicagoData')
+    shutil.copytree(source/'places', project/'Content/ChicagoData', dirs_exist_ok=True)
     uproject = project/'Chicago4D.uproject'
     data = json.loads((template/'Chicago4D.uproject').read_text())
     uproject.write_text(json.dumps(with_plugin(data, plugin) if plugin else data, indent=2)+'\n')
@@ -127,14 +158,9 @@ def main():
         for tool in ('ShaderCompileWorker', 'UnrealPak'):
             run(tool, [build, tool, args.platform, 'Development', '-waitmutex'])
     run('editor-build', [build, 'Chicago4DEditor', args.platform, 'Development', f'-project={uproject}', '-waitmutex'])
-    run('import', [editor, uproject, '-run=pythonscript', f'-script={project}/Scripts/import_scene.py', *headless])
-    report = json.loads((project/'Scripts/import_report.json').read_text())
-    if report['errors'] or not report.get('level'):
-        raise SystemExit('Import did not complete; no app will be packaged.')
-    run('verify', [editor, uproject, '-run=pythonscript', f'-script={project}/Scripts/verify_scene.py', *headless])
-    verification = project/'Scripts/verification.json'
-    if not verification.exists():
-        raise SystemExit('Scene verification did not finish.')
+    imported = {}
+    if not args.world:
+        imported = import_scene(run, editor, uproject, project, headless)
     run('package', [uat, 'BuildCookRun', f'-project={uproject}', '-noP4', f'-platform={args.platform}',
                     '-clientconfig=Development', '-build', '-cook', '-stage', '-pak', '-package', '-archive',
                     f'-archivedirectory={archive}', '-unattended', '-utf8output',
@@ -149,17 +175,23 @@ def main():
     # A Windows app need not write to the console that started it, so its own log file is read too.
     own_log = project/'Scripts/walk-app.log'
     starter = binary if args.platform == 'Win64' else launcher
-    walked = run('walk', [starter, '-ChicagoWalkTest', f'-abslog={own_log}', '-nullrhi', '-unattended', '-nosound', '-stdout',
-                          '-FullStdOutLogOutput'], check=False, timeout=900)
+    route = [f"-ChicagoWalkRoute={source/'world/route.txt'}"] if args.world else []
+    walked = run('walk', [starter, '-ChicagoWalkTest', *route, f'-abslog={own_log}', '-nullrhi', '-unattended', '-nosound', '-stdout',
+                          '-FullStdOutLogOutput'], check=False, timeout=2400)
     if own_log.exists():
         walked += own_log.read_text(errors='replace')
+    said = {name: next((line.split('Display: ')[-1].strip() for line in reversed(walked.splitlines()) if mark in line), None)
+            for name, mark in (('map', 'CHICAGO_PLACES level='), ('walk', 'CHICAGO_WALK_ROUTE_SUMMARY '))}
+    passed = WALK_PASS in walked and (not args.world or f' scene={args.year} ' in f"{said['map']} ")
+    if args.world:
+        imported = {'level': ledger['level'], 'export_payload_digest': ledger['payload_digest'],
+                    'exported_from_commit': ledger['source_commit'], 'walk_said': said}
     receipt = {
         'source_commit': args.commit, 'platform': args.platform, 'engine': found, 'configuration': 'Development',
         'pixel_streaming': plugin, 'binary_sha256': hashlib.sha256(binary.read_bytes()).hexdigest(),
-        'scene_verification': json.loads(verification.read_text()),
-        'walk_test': 'PASS' if WALK_PASS in walked else 'FAIL',
+        'year': args.year, 'walk_test': 'PASS' if passed else 'FAIL',
         'walk_test_mode': 'no graphics card (-nullrhi); drawing is not checked',
-        'minutes': minutes, 'imported': len(report['imported']), 'skipped': len(report['skipped']),
+        'minutes': minutes, **imported,
     }
     (archive/'build-receipt.json').write_text(json.dumps(receipt, indent=2)+'\n')
     print(json.dumps(receipt, indent=2), flush=True)
