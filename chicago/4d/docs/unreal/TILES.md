@@ -478,6 +478,9 @@ mirrored or turned by one degree is refused, and so is one that holds no light.
 - **The clouds stand still, where the web's drift.** The picture could be pushed along for next to nothing, but the web marches its clouds
   anew after 160 m, half a minute of 1812's wind. Without that they stretch, and in some minutes one stands before the sun; two copies faded into each
   other show every cloud double. The mirrored clouds would stand still all the same.
+  They are also the clouds as seen from the start: the web marches them again where the visitor goes, and 230 m away one high up in 1835 stood some five degrees off.
+- **Measured** in 1812 at 3840x2160 (M5 Max, editor binary, three runs each way by turns): 10.2 ms of the graphics chip with the web's sky, 10.05 with the engine's
+  picture, and runs of the same build 0.4 apart, so no cost can be seen. Mean colour of the sky in 22 views of 1812, 1835 and 1933: within 13 levels of 255, most within 6; the share of cloud in 1812 within 0.02.
 
 An export from before T-4699 has no `sky`. It still imports: the sky is then the engine's, and the import says so in a line. That sky is drawn
 once, at the import, into a cube picture on the dome, as `slice_rules.SKIES` `caught` says; marched in every frame, 1835's took 11.2 ms of 20.9, and 2.3 more for
