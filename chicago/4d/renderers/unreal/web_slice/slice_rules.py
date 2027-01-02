@@ -191,7 +191,7 @@ def year_surface(name, was, record=None):
     if fair := web_fair93.surface_of(name):      # the 1893 fair's photographs and coats, web_fair93.py
         return fair, two
     if name.startswith('fair_street_'):      # the 1893 fair's pavings, web_paving.py
-        return 'FairStreet', two
+        return ('FairStreetWorn' if name.startswith('fair_street_worn_') else 'FairStreet'), two      # trodden ground is cut away toward its rim
     # Seed heads, stalks and flower eyes: the web draws them without gloss (flora.js, Lambert). With
     # the usual gloss a dull sky lay as a grey film on a cattail's dark brown.
     if name.replace('-', '_').startswith('flora_solid'):

@@ -69,7 +69,11 @@ const NOT_TILED_LIKE = /^interior:/;
 /** Layers that move, but for the part that lies still. */
 const STILL_PART = { 'horse-railways-1871': /^horse-railway:track/, 'trains-1871': /country-track/ };
 /** Meshes the renderer keeps beside the real ones: far merges, contact shade, the painted horizon. */
-const STAND_IN = /^railway-(rails|ties)-far-|far-merge|far-walk-tops|root-shade|^horizon-|-cards$/;
+const STAND_IN = /^railway-(rails|ties)-far-|far-merge|far-walk-tops|^horizon-|-cards$/;
+/** Soil, roots and fallen leaves at the foot of the plants within 15 m of the eye (plant-ground.js): one mesh of 64 patches that follows the visitor, drawn wholly in its shader. Not carried: web_shaders.json says so, and the manifest. */
+const AT_THE_FOOT = /root-shade$/;
+/** Why a mesh is left out by its name alone, or null. */
+export const leftByName = (name) => (AT_THE_FOOT.test(name) ? 'bare earth, roots and fallen leaves at the foot of near plants' : STAND_IN.test(name) ? `${name.replace(/\d+/g, '#')} (a far stand-in)` : null);
 /** Layers whose chunks the renderer hides by distance or behind a far merge: read them all. */
 const EVERY_CHUNK = new Set(['enclosures', 'yard', 'frontage', 'signage', 'wharves', 'terrain']);
 /** How far the railways' small pieces are drawn, metres: ties and weeds as in the web. It drops the stones along the
@@ -218,6 +222,18 @@ function materialPort(renderer, notes) {
   return { port, read, byId };
 }
 
+/** The sheet of street names on the corner lamps: how many columns and rows it has. They stand in the program's key only (street-furniture.js), and confidence.js writes its own words before that. */
+export function sheetOfNames(m) {
+  const k = String(m.customProgramCacheKey()), got = /(?:^|[|:])street-names\|(\d+(?:\.\d+)?)\|(\d+(?:\.\d+)?)(?=\||$)/.exec(k), sheet = got ? [Number(got[1]), Number(got[2])] : [];
+  if (!got || !sheet.every((v) => v > 0)) throw new Error(`the sheet of street names: its key reads ${k.slice(0, 120)}`); return sheet;
+}
+/** How many names are not drawn because the lamp's glass broke in Saturday's fire (street-furniture.js, brokenPane). `lamps`: those the file gives a name; `met`: [e, n] of each name the web drew. Any other name that is missing stops the export. */
+export function namesBurnt(layer, lamps, met, wanted, burnt) {
+  const at = (e, n) => `${Math.round(e * 20)},${Math.round(n * 20)}`, have = new Set(met.map(([e, n]) => at(e, n))), lost = lamps.filter((it) => !have.has(at(it.e, it.n))), took = lost.filter((it) => burnt(it.e, it.n)).length;
+  if (met.length + took !== wanted || took !== lost.length) throw new Error(`${layer}: ${met.length} of ${wanted} street names were met, and ${took} were on lamps that stood where Saturday's fire was (${lost.filter((it) => !burnt(it.e, it.n)).slice(0, 3).map((it) => it.id).join(' ')})`);
+  return took;
+}
+
 /** The working yards and lanes: their shader frays them where a corner's fourth number falls under 1, though the web does not call them see-through (landmarks.js, groundMaterial). */
 const FRAYS = /^context-ground/;
 /** What a photographed surface (photo-surfaces-1871.js) was given: the size of its photographs, their relief and the soot. It says so in its
@@ -230,8 +246,8 @@ export function photoOf(m) {
   return { scale: Number(got[1]), bump: got[2] === '1', soot: got[3] === '1', ...(edge ? { edge: Number(edge[1]) } : {}) };
 }
 /** Another number, or two, that a surface's shader reads at a corner and that has no name in a glTF: the program's key, the attribute, and its
- *  unit. A heap's kind and how far its spill has run out (heap-surfaces-1871.js); where a place lies across a roadway (street-grid.js, in millimetres); how deep a pond is (ponds-1871.js). */
-const SECONDS = [[/chicago4d-heap-4136/, 'aHeap', 1], [/chicago4d-street-grid-\w+-wear/, 'roadMM', 0.001], [/pond-1871/, 'aPhoto', 1]];
+ *  unit. A heap's kind and how far its spill has run out (heap-surfaces-1871.js); where a place lies across a roadway (street-grid.js, in millimetres); how near the rim of trodden ground it is, 0 on it and 1 within (fair-walks.js); how deep a pond is (ponds-1871.js). */
+const SECONDS = [[/fair-worn-1893/, 'fairEdge', 1], [/chicago4d-heap-4136/, 'aHeap', 1], [/chicago4d-street-grid-\w+-wear/, 'roadMM', 0.001], [/pond-1871/, 'aPhoto', 1]];
 export function secondOf(m) {
   if (!Object.hasOwn(m, 'customProgramCacheKey') || photoOf(m)) return null;      // a photographed landmark says its heaps in the photograph's number
   const k = String(m.customProgramCacheKey()), s = SECONDS.find(([word]) => word.test(k)); return s ? { of: s[1], times: s[2] } : null;
@@ -290,7 +306,28 @@ export async function sameButRounded(img, url, name) {
   let off = 0; for (let i = 0; i < old.length; i += 4) { if (old[i + 3] !== img.px[i + 3]) return null; let d = 0; for (let c = 0; c < 3; c++) d = Math.max(d, Math.abs(old[i + c] - img.px[i + c])); if (d > ROUNDING) return null; if (d) off++; }
   return { px: old, off };
 }
+/** Does a canvas lose colour of this picture? It keeps a colour times its alpha, so a pixel nearly clear comes back black, red or yellow. The pavings of 1893 keep their wear in alpha and are not see-through at all. */
+export function losesColour(px) {
+  for (let i = 0; i < px.length; i += 4) { const a = px[i + 3]; if (a !== 255 && (a || px[i] || px[i + 1] || px[i + 2])) return true; }
+  return false;
+}
+const CRC = Uint32Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+/** A PNG of exactly these bytes: 8 bits, four channels, each row as its difference from the one above it or from the pixel before, whichever is smaller. */
+async function exactPng({ w, h, px }) {
+  const n = w * 4, raw = new Uint8Array((n + 1) * h);
+  for (let y = 0; y < h; y++) {
+    const at = y * n, to = y * (n + 1) + 1; let up = 0, left = 0;
+    for (let i = 0; i < n; i++) { const u = (px[at + i] - (y ? px[at + i - n] : 0)) & 255, l = (px[at + i] - (i > 3 ? px[at + i - 4] : 0)) & 255; up += Math.min(u, 256 - u); left += Math.min(l, 256 - l); }
+    const way = up < left ? 2 : 1; raw[to - 1] = way; for (let i = 0; i < n; i++) raw[to + i] = px[at + i] - (way === 2 ? (y ? px[at + i - n] : 0) : i > 3 ? px[at + i - 4] : 0);
+  }
+  const packed = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
+  const head = new Uint8Array(13), dv = new DataView(head.buffer); dv.setUint32(0, w); dv.setUint32(4, h); head.set([8, 6, 0, 0, 0], 8);
+  const parts = [[...'IHDR'], [...'IDAT'], [...'IEND']].map((name, i) => { const body = [head, packed, new Uint8Array(0)][i], o = new Uint8Array(12 + body.length), v = new DataView(o.buffer); v.setUint32(0, body.length); o.set(name.map((c) => c.charCodeAt(0)), 4); o.set(body, 8);
+    let c = 0xffffffff; for (let q = 4; q < 8 + body.length; q++) c = CRC[(c ^ o[q]) & 255] ^ (c >>> 8); v.setUint32(8 + body.length, (c ^ 0xffffffff) >>> 0); return o; });
+  return new Uint8Array(await new Blob([new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]), ...parts]).arrayBuffer());
+}
 export async function encodePng({ w, h, px, opaque }) {
+  if (!opaque && losesColour(px)) return exactPng({ w, h, px });
   const cv = new OffscreenCanvas(w, h), ctx = cv.getContext('2d', { alpha: !opaque, willReadFrequently: true });
   const id = ctx.createImageData(w, h); id.data.set(px); ctx.putImageData(id, 0, 0);
   return new Uint8Array(await (await cv.convertToBlob({ type: 'image/png' })).arrayBuffer());
@@ -477,6 +514,8 @@ export function leanOf(parts, stretches) {
   return all ? sum / all : 0;
 }
 const LEANS = 10;
+/** Is a shape set down so drawn out that its light has to be set right (`stretched` in the manifest, web_fair33.STRETCHED)? */
+export const leans = (parts, stretches) => leanOf(parts, stretches) >= LEANS;
 /** `d` with the faces that begin at `list` once more, turned to the other side: the closed rest of the shape stays one-sided. */
 export function withTurned(d, list) {
   if (!list.length) return d;
@@ -484,6 +523,32 @@ export function withTurned(d, list) {
   for (let t = 0; t < more.I.length; t += 3) { const k = more.I[t + 1]; more.I[t + 1] = more.I[t + 2]; more.I[t + 2] = k; }
   return joinParts([d, more]);
 }
+
+/** The draws of a tile with their inside-out roofs turned, in place; `note(draw, kept, faces, m2)` hears of each. Not where a corner also carries its face's own way to look (1893): that is counted only. */
+export function roofsTurned(draws, isGround, note) {
+  const all = draws.flatMap((g) => g.parts.map((d, i) => ({ g, i, d, both: !!g.mat.json?.doubleSided || g.mat.id === 'drape', ground: isGround(g) })));
+  insideOut(all).forEach((list, q) => { if (!list.length) return; const { g, i, d } = all[q];
+    note(g, d.UV2 ? 'left_as_the_web_has_them' : 'turned', list.length, sizeOf({ P: d.P, I: list.flatMap((c) => [d.I[c], d.I[c + 1], d.I[c + 2]]) })); if (!d.UV2) g.parts[i] = withTurned(d, list); });
+}
+
+/** Which faces of a draw run out over their corners, by the fourth number of the corner's colour, and which are whole. None where that number is something else: a fair's kind of surface
+ *  (`coded`), what a shop front of 1871 has above 1 (`over`), the fraying of a photographed yard; nor on a surface that is see-through as a whole. */
+export function runsOut(src, mat, d) {
+  const thin = [], full = []; if (!d.C || d.coded || mat.over || mat.json?.alphaMode === 'BLEND' || (mat.photo && FRAYS.test(src.name || ''))) return { thin, full };
+  for (let t = 0; t < d.I.length / 3; t++) ([0, 1, 2].some((c) => d.C[d.I[t * 3 + c] * 4 + 3] < 65200) ? thin : full).push(t);
+  return { thin, full };
+}
+
+/** What the web lays in one surface and tells apart by the order it draws in, an engine tells
+ *  apart by depth. In metres, by that order (street-surfaces-1871.js, landmarks.js): a working
+ *  ground, its worn edges, the lanes over it (laidOn); 1871's setts, wood block, crossings and walks.
+ *  Each is less than the gap to what the web lays above it: Lake Street's paving is 4 mm over the wood
+ *  block, 1871's streets 9 mm over the lanes.
+ *  A level of road (1904's crossings) is 5 mm. */
+const LAID = [[0.2, 0.0015], [0.5, 0.003], [1, 0.0015], [10.01, 0.00125], [10.02, 0.0025], [10.2, 0.0015], [10.3, 0.0015]];
+/** A pavement of a fair that ends in the open ground at the ground's own height, to the millimetre: the terrace behind the Grand Basin's wall (basin-quay-1893.js). The web draws it over the lawn; two sheets in one place are drawn in teeth by an engine. */
+const LEVEL = [[/^context:fair:basin:quay$/, 0.003]];
+export const laidOver = (o, src) => 0.005 * (o.userData.roadLevel || 0) + (/^(1871_|context-ground)/.test(src?.name || '') ? LAID.find(([order]) => Math.abs(order - o.renderOrder) < 1e-6)?.[1] ?? 0 : 0) + (LEVEL.find(([name]) => name.test(o.name || ''))?.[1] ?? 0);
 
 /** Keep the triangles `keep(t)` names, compacted. */
 function subset(d, tris) {
@@ -577,10 +642,7 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
    * reads it; the middle of the strip stays an ordinary solid one.
    */
   async function partsOf(layer, src, mat, d) {
-    if (!d) return []; if (!d.C || d.coded || mat.json?.alphaMode === 'BLEND' || (mat.photo && FRAYS.test(src.name || ''))) return [{ mat, d }];   // coded: a kind of surface stands there, not an opacity
-    const thin = [], full = [], less = (t) => [0, 1, 2].some((c) => d.C[d.I[t * 3 + c] * 4 + 3] < 65200);
-    for (let t = 0; t < d.I.length / 3; t++) (less(t) ? thin : full).push(t);
-    if (!thin.length) return [{ mat, d }];
+    if (!d) return []; const { thin, full } = runsOut(src, mat, d); if (!thin.length) return [{ mat, d }];
     if (mat.json?.alphaMode === 'MASK') { for (let i = 3; i < d.C.length; i += 4) d.C[i] = 65535; return [{ mat, d }]; }   // cut out by its picture
     const k = `${layer}: ${slug(src.name || src.type)}`; (notes.softEdges ??= {})[k] = (notes.softEdges[k] || 0) + thin.length;
     return [...(full.length ? [{ mat, d: subset(d, full) }] : []), { mat: await port(src, true, null, true), d: subset(d, thin) }];
@@ -760,8 +822,9 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
     }
     if (sign) {
       // Each board shows two cells of one sheet of names, picked in the shader: written out in its UVs.
-      if (signs.size !== sign.userData.max) throw new Error(`${layer}: ${signs.size} of ${sign.userData.max} street names were met`);
-      const [, cols, rows] = sign.material.customProgramCacheKey().split('|').map(Number), mat = await port(sign.material, false), axis = sign.geometry.attributes.aAxis;
+      const took = namesBurnt(layer, items.filter((it) => sign.userData.cells.has(it.id)), [...signs.values()].map(({ M: m }) => [m[12], -m[14]]), sign.userData.max, burnt);
+      if (took) omit(`${layer}: street names on lamps whose glass broke in Saturday night's fire`, took);
+      const [cols, rows] = sheetOfNames(sign.material), mat = await port(sign.material, false), axis = sign.geometry.attributes.aAxis;
       for (const { M: m, cells } of signs.values()) { const d = readDraw(sign, M.fromArray(m), sign.material, { notes }); for (let i = 0; i < d.UV.length / 2; i++) { const c = cells[axis.getX(i) > 0.5 ? 1 : 0], col = c % cols, row = Math.floor(c / cols + 0.001); d.UV[i * 2] = (col + d.UV[i * 2]) / cols; d.UV[i * 2 + 1] = 1 - (row + 1 - d.UV[i * 2 + 1]) / rows; } file(layer, mat, d); }
       tell.web(layer, signs.size * drawn(sign, { one: true })); tally['street-names'] = signs.size;
     }
@@ -802,6 +865,7 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
   async function wood(layer, group, pooled = null, extra = [], bare = null) {
     const named = (s) => group.children.find((c) => c.name?.endsWith(s));
     const sw = named('-shade-wood'), sl = named('-shade-leaves'), fw = named('-far-wood'), fl = named('-far-leaves');
+    const foot = named('-root-shade'); if (foot) { cover(`foot of the plants: ${layer}`, foot.material.patchedBy, 0); omit(`${layer}: ${leftByName(foot.name)}`); }
     const active = sw._instanceInfo.filter((i) => i.active).length, A = new THREE.Matrix4(), B = new THREE.Matrix4();
     // A fading wood holds a ghost beside every stem (T-2948): the same matrix twice.
     let ghosts = active > 1 && active % 2 === 0;
@@ -983,14 +1047,6 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
   /** The surrounding city's facades: a building wears another row of its picture (city-context.js aFacade). */
   const facadeOf = (o) => { const f = o.geometry.attributes.aFacade; return f?.isInstancedBufferAttribute ? (i) => { const from = f.getX(i), to = f.getY(i); return from === to ? null : [from, to]; } : null; };
   const refaced = (d, row) => { if (!d?.UV || !row) return d; const UV = new Float32Array(d.UV); for (let i = 1; i < UV.length; i += 2) if (Math.floor(d.UV[i] * 8) === row[0]) UV[i] += (row[1] - row[0]) / 8; return { ...d, UV }; };
-  /** What the web lays in one surface and tells apart by the order it draws in, an engine tells
-   *  apart by depth. In metres, by that order (street-surfaces-1871.js, landmarks.js): a working
-   *  ground, its worn edges, the lanes over it (laidOn); 1871's setts, wood block, crossings and walks.
-   *  Each is less than the gap to what the web lays above it: Lake Street's paving is 4 mm over the wood
-   *  block, 1871's streets 9 mm over the lanes.
-   *  A level of road (1904's crossings) is 5 mm. */
-  const LAID = [[0.2, 0.0015], [0.5, 0.003], [1, 0.0015], [10.01, 0.00125], [10.02, 0.0025], [10.2, 0.0015], [10.3, 0.0015]];
-  const laidOver = (o, src) => 0.005 * (o.userData.roadLevel || 0) + (/^(1871_|context-ground)/.test(src?.name || '') ? LAID.find(([order]) => Math.abs(order - o.renderOrder) < 1e-6)?.[1] ?? 0 : 0);
   const workingGrounds = () => { const out = [], M = new THREE.Matrix4(); scene.traverse((q) => { if (!q.isMesh || q.material?.name !== 'context-grounds') return; M.copy(q.matrixWorld); M.elements[13] += laidOver(q, q.material); const d = readDraw(q, M, q.material); if (d) out.push(d); }); if (!out.length) throw new Error('lanes, and no working ground under them'); return out; };
   /** The ground of the yards as it is filed, for what the web draws after it and nearer by a depth offset
    *  (the beds of the town's kitchen gardens, gardens.js): an engine needs those to lie on it. */
@@ -1028,7 +1084,7 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
       if (!o.isMesh) return;
       const leave = (why) => { omit(`${layer}: ${why}`); const n = drawn(o); tell.web(layer, n); tell.less(layer, why, n); };
       if (STILL_PART[layer] && !STILL_PART[layer].test(o.name || '')) { leave('what moves'); return; }
-      if (STAND_IN.test(o.name || '')) { leave(`${(o.name || '').replace(/\d+/g, '#')} (a far stand-in)`); return; }
+      const left = leftByName(o.name || ''); if (left) { if (AT_THE_FOOT.test(o.name)) cover(`foot of the plants: ${layer}`, o.material.patchedBy, 0); leave(left); return; }
       if (yardStandIns.has(o)) { leave('a plain wagon whose better drawing is in parked-transport'); return; }
       if (!EVERY_CHUNK.has(layer) && !shown(o)) { omit(`${layer}: hidden: ${(o.name || o.parent?.name || 'mesh').replace(/[-\d,.]+/g, '#')}`); hidden.push([layer, top, o]); return; }
       if (o.isSkinnedMesh) { leave('skinned figure'); return; }
@@ -1302,12 +1358,8 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
       const s = rect.span * (1 + 2 * MARGIN), x0 = rect.x - ox - s / 2, z1 = rect.z - oz + s / 2;
       for (const p of g.parts) { p.UV = new Float32Array(p.P.length / 3 * 2); for (let i2 = 0, q = 0; i2 < p.P.length; i2 += 3, q += 2) { p.UV[q] = (p.P[i2] - x0) / s; p.UV[q + 1] = (z1 - p.P[i2 + 2]) / s; } }
     }
-    // A roof wound inside out is drawn from above too. Not where a corner also carries its face's own way to look (1893): that is counted only.
-    if (k !== 'outer') {
-      const all = [...t.draws.values()].flatMap((g) => g.parts.map((d, i) => ({ g, i, d, both: !!g.mat.json?.doubleSided || g.mat.id === 'drape', ground: groundish.includes(g) })));
-      insideOut(all).forEach((list, q) => { if (!list.length) return; const { g, i, d } = all[q], kept = d.UV2 ? 'left_as_the_web_has_them' : 'turned', m2 = sizeOf({ P: d.P, I: list.flatMap((c) => [d.I[c], d.I[c + 1], d.I[c + 2]]) });
-        const e = ((notes.insideOut ??= {})[kept] ??= {})[`${g.layer}: ${g.mat.id}`] ??= { faces: 0, m2: 0 }; e.faces += list.length; e.m2 = r5(e.m2 + m2); if (!d.UV2) g.parts[i] = withTurned(d, list); });
-    }
+    // A roof wound inside out is drawn from above too.
+    if (k !== 'outer') roofsTurned([...t.draws.values()], (g) => groundish.includes(g), (g, kept, faces, m2) => { const e = ((notes.insideOut ??= {})[kept] ??= {})[`${g.layer}: ${g.mat.id}`] ??= { faces: 0, m2: 0 }; e.faces += faces; e.m2 = r5(e.m2 + m2); });
     // One mesh per layer and material, parts in the order of their own hashes.
     const names = new Map(), rows = [];
     for (const g of [...t.draws.values()].sort((p, q) => (p.layer + p.mat.id < q.layer + q.mat.id ? -1 : 1))) {
@@ -1347,7 +1399,7 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
   mark('tiles');
   for (const p of [...prototypes.values()].filter((q) => q.count).sort((x, y) => (x.id < y.id ? -1 : 1))) {
     const mats = [...new Set(p.levels.flatMap((l) => l.parts.map((q) => q.mat.id)))].sort(); for (const l of p.levels) for (const q of l.parts) { materials.set(q.mat.id, q.mat); cover(q.mat.id, q.mat.patched, l === p.levels[0] ? (sized.get(p.id) ?? 0) * sizeOf(q.d) : 0); }
-    if (leanOf(p.levels[0].parts.map((q) => q.d), stretches.get(p.id) ?? []) >= LEANS) for (const l of p.levels) for (const q of l.parts) stretched.add(q.mat.id);
+    if (leans(p.levels[0].parts.map((q) => q.d), stretches.get(p.id) ?? [])) for (const l of p.levels) for (const q of l.parts) stretched.add(q.mat.id);
     await put(`prototypes/${p.id}.glb`, writeGlb({ meshes: p.levels.map((l, i) => ({ name: `${p.id}_L${i}`, primitives: l.parts.map((q) => ({ ...q.d, material: mats.indexOf(q.mat.id) })) })), materials: mats.map((name) => ({ name })) }));
     out.prototypes[p.id] = { kind: p.kind, instances: p.count, gone_beyond_m: p.gone, ...(/^flora |railway-tufts/.test(p.kind) ? { casts_shadow: false } : {}), ...(p.solid ? { solid: true } : {}), materials: mats, levels: p.levels.map((l) => ({ distance_m: l.distance_m, triangles: l.parts.reduce((n, q) => n + q.d.I.length / 3, 0) })) };
   }

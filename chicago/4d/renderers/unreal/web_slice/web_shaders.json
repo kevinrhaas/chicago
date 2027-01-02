@@ -45,6 +45,11 @@
     "gap": "the coarse grain of the far prairie, long streaks at a flat angle; its colour is in the ground's picture"
    }
   ],
+  "plant-ground.js": [
+   {
+    "gap": "bare earth, roots and fallen leaves at the foot of every tree and garden plant, within 15 m of the eye"
+   }
+  ],
   "batch-instance.js": [
    {
     "by": "one draw for many trees; the export places each tree"
@@ -201,6 +206,10 @@
   ],
   "fair-walks.js": [
    {
+    "name": "^fair_street_worn_",
+    "as": "FairStreetWorn"
+   },
+   {
     "name": "^fair_street_",
     "as": "FairStreet"
    },
@@ -284,6 +293,10 @@
    }
   ],
   "fair-paving-1893.js": [
+   {
+    "name": "^fair_street_worn_",
+    "as": "FairStreetWorn"
+   },
    {
     "name": "^fair_street_",
     "as": "FairStreet"
@@ -700,6 +713,11 @@
   "crossings.js": [
    {
     "gap": "grain of the boats' wood"
+   }
+  ],
+  "wharves.js": [
+   {
+    "gap": "boards, grain and the damp line on the docks' timber, which stands here in one even brown"
    }
   ],
   "working-bank.js": [

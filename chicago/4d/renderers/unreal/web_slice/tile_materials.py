@@ -470,7 +470,8 @@ def make(name, blend, two_sided, water=False, leaves=False, matt=False, street=N
             colour, lie = grained(ground, node, join, custom, colour)
             MEL.connect_material_property(colour, '', P.MP_BASE_COLOR)
         if blend != B.BLEND_OPAQUE:
-            shows = keep if photo or south else times(base, 'A', factor, 'A', -400, 200)
+            # A street's fourth channel is its dust, never an opacity.
+            shows = keep if photo or south else custom(web_paving.rim_code(street), -400, 200, 'CMOT_FLOAT1', Edge=(custom('return UV.x;', -600, 200, 'CMOT_FLOAT1', UV=(node('TextureCoordinate', -800, 200, coordinate_index=1), '')), ''), Dust=worked['dust'], Grit=worked['grit']) if street else times(base, 'A', factor, 'A', -400, 200)
             if soft and photo:      # a strip over two grounds: its own shader says how much of it is there
                 grain = node('MaterialFunctionCall', -200, 200)
                 if not grain.set_material_function(unreal.load_asset(DITHER)):
@@ -578,6 +579,9 @@ STREET = web_paving.read() if any('paving' in m for m in PAVINGS.values()) else 
 if STREET:
     KINDS['FairStreet', False] = make('M_Year_FairStreet', B.BLEND_OPAQUE, False, street=STREET)
     KINDS['FairStreet', True] = make('M_Year_FairStreet_DS', B.BLEND_OPAQUE, True, street=STREET)
+    if any(k_.startswith('fair_street_worn_') for k_ in PAVINGS):
+        for ds_ in (False, True):
+            KINDS['FairStreetWorn', ds_] = make(f"M_Year_FairStreetWorn{'_DS' if ds_ else ''}", B.BLEND_MASKED, ds_, street=STREET)
 for start_, kind_ in rules.FRONTS.items():
     if any(k_.startswith(start_) for k_ in PAVINGS):
         for ds_ in (False, True):
@@ -666,7 +670,7 @@ for unit in JOB['dress']:
         mi.set_editor_property('base_property_overrides', over)
         if fair:
             tile_fair33.given(mi, name, PAVINGS[name], FAIR)
-        if kind_two[0] == 'FairStreet':
+        if kind_two[0] in ('FairStreet', 'FairStreetWorn'):
             for k, v in zip(('StoneM', 'StoneK', 'Board'), (*web_paving.stone(STREET, PAVINGS[name]['paving']), web_paving.boards(PAVINGS[name]['paving']))):
                 MEL.set_material_instance_scalar_parameter_value(mi, k, v)
             if PAVINGS[name].get('joints'):

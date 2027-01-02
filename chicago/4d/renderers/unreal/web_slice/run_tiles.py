@@ -157,6 +157,11 @@ def leaves_rule() -> str:
     return tb.digest_of([tb.sha256(HERE / 'web_leaves.py'), web_leaves.read(), web_leaves.sky_share(1.0)])
 
 
+def stretched_rule() -> str:
+    """A shape set down drawn out: the sum that sets its light right."""
+    return tb.digest_of([web_fair33.STRETCHED])
+
+
 @functools.lru_cache(None)
 def lagoon_of(year):
     """The basin in Lake Park, as the web lays it on 1871's water (web_lagoon.py)."""
@@ -214,7 +219,7 @@ def wanted_units(m: dict, importer: str, options: dict, surfaces: bool) -> dict[
     if surfaces:
         grain = grain_rule(m['scene']['id'])
         kinds = {u: [slice_rules.year_surface(u[10:], w, m['materials'].get(u[10:]))[0] for w in ('Opaque', '_Mask')] for u in units if u.startswith('materials/')}      # tile_materials.py goes by the same rule
-        rules = {k: rule() for k, rule in (('FairStreet', paving_rule), *((k, fronts_rule) for k in slice_rules.FRONTS.values()), *((k, lambda k=k: south_rule(k)) for k in slice_rules.SOUTH.values() if k not in web_south.LOTS), *((k, lambda k=k: fair93_rule(k)) for k in web_fair93.KINDS), *((k, lambda: fair33_rule(m['materials'])) for k in web_fair33.KINDS.values()), ('Photo', photos_rule), ('PhotoGround', photos_rule), ('PhotoEdge', photos_rule), ('Crown', leaves_rule), ('Water', lambda: water_rule(m['scene']['id'])),
+        rules = {k: rule() for k, rule in (('FairStreet', paving_rule), ('FairStreetWorn', paving_rule), ('Stretched', stretched_rule), *((k, fronts_rule) for k in slice_rules.FRONTS.values()), *((k, lambda k=k: south_rule(k)) for k in slice_rules.SOUTH.values() if k not in web_south.LOTS), *((k, lambda k=k: fair93_rule(k)) for k in web_fair93.KINDS), *((k, lambda: fair33_rule(m['materials'])) for k in web_fair33.KINDS.values()), ('Photo', photos_rule), ('PhotoGround', photos_rule), ('PhotoEdge', photos_rule), ('Crown', leaves_rule), ('Water', lambda: water_rule(m['scene']['id'])),
                                                   *((k, lambda k=k: web_patches.stamps(m['scene']['id'])[k]) for k in web_patches.NAMED.values())) if any(k in v for v in kinds.values())}
         if slice_rules.numbered(m['materials']):
             rules['numbered'] = 'with caps' if slice_rules.capped(m['materials']) else True      # the houses of 1933 bring their own numbers, and the surface reads them (tile_materials.py `fronted`)
