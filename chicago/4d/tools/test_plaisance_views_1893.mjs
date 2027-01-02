@@ -97,12 +97,14 @@ for(const detail of ['light','full']) {
       assert.equal(pick(hit.faceIndex).id,wheel.id);
       return 20-hit.distance;
     };
-    close(depth(0,6.26),17.65,'central apron');
-    close(depth(0,6.56),17.678,'oval centre');
+    // The street photograph (landmark-views/ferris-wheel.json) shows the tower's own arched girder here,
+    // with its oval, and no canopy in front of it.
+    assert.ok(Math.abs(depth(0,6.26)-18.716)<.03,'arched girder');
+    assert.ok(Math.abs(depth(0,6.56)-18.62)<.03,'oval');
     for(const s of [-1,1]) {
       close(depth(s*4.76,1.783),17.6235,'recessed sash');
       close(depth(s*4.76,1.483),18.218,'counter');
-      assert.ok(depth(s*5.56,4.683)>17.6,'side fan');
+      assert.ok(Math.abs(depth(s*5.37,4.683)-19.43)<.35,'outer leg of the tower '+depth(s*5.37,4.683));
     }
   }
 
