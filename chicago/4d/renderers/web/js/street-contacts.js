@@ -15,11 +15,12 @@ export const GAP_S = .125, JUMP_M = 1.6;
 
 const NONE = [];
 const parts = new WeakMap();
-/** The hoof bones and wheel hubs under one moving root, found once. */
+/** The hoof bones, wheel hubs and travelling body under one mover's root, found once. A town
+ *  team's root stays at the origin and its wagon goes about inside it (teamster-assembly). */
 export function contactParts(root) {
   let found = parts.get(root);
   if (found) return found;
-  found = { hooves: [], hubs: [] };
+  found = { hooves: [], hubs: [], body: root.getObjectByName('vehicle_root') ?? root };
   root.traverse(node => { if (node.isBone && /_hoof$/.test(node.name)) found.hooves.push(node); });
   const hubs = WHEELS.map(name => root.getObjectByName(name));
   if (hubs.every(Boolean)) found.hubs = hubs;
@@ -43,7 +44,7 @@ export function createStreetContacts({ hoof, wheel, wheelStep_m = .085, cap = 4 
   const near = []; // { m, d }, reused
   for (let i = 0; i < cap; i++) near.push({ m:null, d:0 });
   const reset = () => tracks.clear();
-  const place = m => m.root ? m.root.matrixWorld.elements : null;
+  const place = m => m.root ? (m.horses ? m.root : contactParts(m.root).body).matrixWorld.elements : null;
 
   /** After this frame's poses. `movers` in any order; the nearest `cap` within `reach_m` are read. */
   function sync(dt, eye, movers, reach_m) {

@@ -44,15 +44,16 @@ assert(paceLift(3) > 1.3*paceLift(1.3), 'more at a trot');
 // A team whose stance hooves stand still and whose others overtake it.
 const feet = ['fore_l','hind_r','fore_r','hind_l'];
 function team(id, speed) {
-  const root = new T.Group(); root.position.set(-4,0,-23);
+  // As the town builds one: the assembly stays at the origin and its wagon goes about inside it.
+  const whole = new T.Group(), root = new T.Group(); root.name = 'vehicle_root'; whole.add(root); root.position.set(-4,0,-23);
   ['rear_left','rear_right','front_left','front_right'].forEach((side,i) => {
     const w = new T.Group(); w.name = 'vehicle_wheel_' + side; w.position.set(i%2 ? -.67 : .67,.6,i<2 ? -1.15 : 1.15); root.add(w); });
   const bones = feet.map((name,i) => { const b = new T.Bone(); b.name = name+'_hoof'; b.position.set(i%2 ? -.2 : .2,.08,3); root.add(b); return b; });
   let gone = 0;
-  return { id, visible:true, assembly:{ root }, speed, step(dt) {
+  return { id, visible:true, assembly:{ root:whole, body:root }, speed, step(dt) {
     gone += this.speed*dt; root.position.z += this.speed*dt;
     bones.forEach((b,i) => { const p = (gone + i*.25) % 1; b.position.z = 3 + (p < .6 ? .3-p : -.3 + (p-.6)*1.5); });
-    root.updateMatrixWorld(true);
+    whole.updateMatrixWorld(true);
   } };
 }
 const sunLight = new T.DirectionalLight(0xffffff,3); sunLight.position.set(1,2,1);
@@ -82,13 +83,13 @@ for (const coarse of [false,true]) {
   a.speed = 0; go(3); const still = at.version; go(40); assert.equal(at.version,still,'a standing team raises none and uploads nothing');
   assert(still >= version); go(Math.ceil((life+6)/dt)); assert(!m.visible,'and the air clears');
   // Rain: the dust goes, marks and spray come, only in a pool.
-  a.assembly.root.position.z = -24; a.speed = 1.3; water.set(1,0,0,0); go(20);
+  a.assembly.body.position.z = -24; a.speed = 1.3; water.set(1,0,0,0); go(20);
   assert(!traces.dust.active,'no dust on a wet road');
   const wet = scene.children.find(c => c.name === 'wet-carriage'), g = wet.geometry, c = g.attributes.centre;
   const live = () => Array.from({length:g.instanceCount},(_,i) => c.getW(i));
   assert.equal(c.count,coarse ? 70 : 156);
   assert(wet.visible && live().every(v => v < 0),'a wet road is marked without spray');
-  a.assembly.root.position.z = -24; water.y = 1; go(40);
+  a.assembly.body.position.z = -24; water.y = 1; go(40);
   assert(live().some((v,i) => v > 0 && c.getY(i) > .02),'water in the air over a pool');
   a.speed = 0; go(30); assert(live().every(v => v < 0)); go(60); assert(!wet.visible);
   a.speed = 1.3; go(20); assert(wet.visible); water.set(0,0,0,0); go(1); assert(!wet.visible,'dry clears it');
@@ -109,7 +110,7 @@ for (const why of ['grass','light']) {
 }
 { // A team in the tunnel under the street raises nothing on the street.
   water.set(0,0,0,0);
-  const { go, a, scene } = setup(); a.assembly.root.position.y = -6; go(40); assert.equal(scene.children.length,0);
+  const { go, a, scene } = setup(); a.assembly.body.position.y = -6; go(40); assert.equal(scene.children.length,0);
 }
 { // A 1933 car: four tyres and no hooves, at its own height.
   water.set(1,1,0,0);
