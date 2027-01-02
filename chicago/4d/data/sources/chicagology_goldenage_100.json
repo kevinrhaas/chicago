@@ -1,0 +1,26 @@
+{
+ "id": "chicagology_goldenage_100",
+ "type": "website",
+ "citation": "Chicagology, 'Woman's Temple' (Golden Age page 100): reprinted newspaper reports of 1890-1926, pictures and maps.",
+ "author": "Chicagology (compiler)",
+ "date": "read 2027-01-02",
+ "describes_date": "1890-1926",
+ "repository": "Chicagology",
+ "url": "https://chicagology.com/goldenage/goldenage100/",
+ "locator": "The Inter Ocean of 19 July 1890 and 29 April 1892; the Tribune of 12 August and 8 October 1926; the Goodspeed woodcut of 1893; the roof photograph taken while the building was being wrecked in 1926; map extracts.",
+ "tier": 2,
+ "rights_status": "check_required",
+ "rights_note": "Reprints of newspapers and prints made before 1931, with modern editorial text that is not copied here. The 1926 photograph is unsigned.",
+ "asset_use": "cross_check",
+ "verified": true,
+ "access_notes": "Read 2027-01-02.",
+ "note": "The woodcut draws a thin spire with an angel over the middle of the roof. No photograph has it. One further picture on the page, dated 1892, looks digitally restored and was not used.",
+ "what_it_supplies": [
+  "the opening in April 1892 and the wrecking of 1926",
+  "the roofs, ridges and dormer hoods close to (1926)",
+  "the spire as proposed"
+ ],
+ "what_it_does_not_supply": [
+  "any proof that the spire was built"
+ ]
+}

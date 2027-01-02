@@ -1,0 +1,310 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+/**
+ * The Union Stock Gate, Exchange Avenue, with the police station built against its south end.
+ *
+ * Origin: the middle of the main arch on the line of the gate's east face; u east, v north. The
+ * gate's figures are the Historic American Buildings Survey's measured drawings (IL-1219-A), with
+ * the street 0.12 m lower as the 1891 photograph shows it. The same photograph gives what is gone
+ * now: the hanging grille, the turrets' bowls and finials, and the whole station; Rascher's atlas
+ * of August 1891 gives the station's plan.
+ */
+import { mat, M, FAMILY as F, offsetRing } from '../city-kit-1893.js';
+
+const G = 0.12, H = (h) => h + G;                     // the survey's heights, from the street of 1893
+const ROCK = [mat('#b3a78d', F.carved), mat('#a69a80', F.carved), mat('#beb398', F.carved), mat('#968b73', F.carved)];
+const BED = mat('#8b806a', F.carved), SMOOTH = mat('#c0b59b', F.carved), BAND = mat('#aa9f86', F.carved), PANEL = mat('#6c6352', F.carved);
+const METAL = mat('#5b5955', F.iron), TIN = mat('#817f79', F.iron), SEAM = mat('#3b3a37', F.iron), SOOT = mat('#4a443b', F.carved), TURRET = mat('#b7ac92', F.carved), IRON = mat('#25231f', F.iron), SLATE = mat('#4b4a4c', F.stone);
+const SASH = mat('#3b3129', F.signpaint), DOOR = mat('#33261c', F.signpaint), LEAF = [mat('#33422a', F.cloth), mat('#3d4d30', F.cloth), mat('#2a3723', F.cloth)];
+const hash = (i) => { const x = Math.sin(i * 127.1 + 3.7) * 43758.5453; return x - Math.floor(x); };
+
+/** Rock-faced courses over part of a wall. `gaps(y)` lists the [s0, s1] runs to leave bare at that height. */
+export function rock(kit, W, s0, s1, y0, y1, gaps = () => [], { course = .2, long = .42, seed = 1, out = .05 } = {}) {
+  if (kit.light) return;
+  const rows = Math.max(1, Math.round((y1 - y0) / course)), lines = [y0];
+  for (let r = 1; r < rows; r++) lines.push(y0 + (y1 - y0) * (r + (hash(seed + r * 7.7) - .5) * .5) / rows);
+  lines.push(y1);
+  for (let r = 0; r < rows; r++) {
+    const a = lines[r], b = lines[r + 1], j = .006, cut = [...gaps(a + .02), ...gaps(b - .02), ...gaps((a + b) / 2)].sort((p, q) => p[0] - q[0]);
+    let runs = [[s0, s1]];
+    for (const [c, d] of cut) runs = runs.flatMap(([p, q]) => (d <= p || c >= q ? [[p, q]] : [[p, c], [d, q]].filter(([m, n]) => n - m > .05)));
+    runs.forEach(([p, q], k) => {
+      const n = Math.max(1, Math.round((q - p) / (long * (.75 + .5 * hash(seed + r * 3.3))))), cuts = [p];
+      for (let i = 1; i < n; i++) cuts.push(p + (q - p) * (i + (hash(seed + r * 31 + i * 7 + k * 13) - .5) * .75) / n);
+      cuts.push(q);
+      for (let i = 0; i < n; i++) {
+        const g = (c) => hash(seed + r * 17.3 + i * 5.1 + k * 2.9 + c * 1.37), l = cuts[i] + j, e = cuts[i + 1] - j, lo = a + j, hi = b - j, w = e - l, h = hi - lo, m = ROCK[Math.floor(g(9) * 4)];
+        // pitched edges, then broken faces meeting along a crooked ridge
+        const z = out * (.35 + .9 * g(0)), rim = [[l, lo], [e, lo], [e, hi], [l, hi]], t = Math.min(.035, w * .15), top = rim.map(([s, y], c) => [s + (c === 0 || c === 3 ? 1 : -1) * t * (.5 + g(c)), y + (c < 2 ? 1 : -1) * Math.min(t, h * .2) * (.5 + g(c + 4)), z * (.35 + .6 * g(c + 11))]);
+        for (let c = 0; c < 4; c++) { const d = (c + 1) % 4; W.poly([[...rim[c], .002], [...rim[d], .002], top[d], top[c]], m); }
+        const p0 = [l + w * (.2 + .2 * g(20)), lo + h * (.3 + .45 * g(21)), z * (1 + .7 * g(22))], p1 = [l + w * (.6 + .2 * g(23)), lo + h * (.3 + .45 * g(24)), z * (1 + .7 * g(25))];
+        W.poly([top[0], p0, top[3]], m); W.poly([top[1], top[2], p1], m); W.poly([top[0], top[1], p1, p0], m); W.poly([top[3], p0, p1, top[2]], m);
+      }
+    });
+  }
+}
+
+/** Half the clear width of a segmental arch ring (chord half `c`, spring `y`, rise `r`, ring `w`) at height q; 0 above it. */
+function halfAt(c, y, r, w, q) {
+  if (q <= y) return c;
+  const R = (c * c + r * r) / (2 * r), cy = y + r - R, e = R + w, d = e * e - (q - cy) * (q - cy);
+  return d > 0 ? Math.sqrt(d) : 0;
+}
+
+/** Four sloping faces between two rings with the same corners. */
+function loft(kit, a, y0, b, y1, m) { a.forEach((p, i) => { const j = (i + 1) % a.length; kit.quad([...p, y0], [...a[j], y0], [...b[j], y1], [...b[i], y1], m); }); }
+const box4 = (u0, v0, u1, v1) => [[u0, v0], [u1, v0], [u1, v1], [u0, v1]];
+
+/** The curled horn at a ridge's end, in the plane of the ridge. `d` is the way it curls. */
+function horn(kit, u, v, y, d, k = 1) {
+  const pts = [[0, 0], [-.46, 0], [-.45, .1], [-.38, .14], [-.34, .23], [-.24, .27], [-.19, .37], [-.1, .42], [-.03, .52], [.07, .58], [.02, .46], [.02, .3], [.05, .14], [.04, 0]];
+  const at = pts.map(([a, b]) => [v + d * a * k, y + b * k]), w = .1;
+  const c = [v - d * .18 * k, y + .05 * k];
+  for (const e of [-w, w]) for (let i = 0; i < at.length - 1; i++) { const t = [[u + e, ...c], [u + e, ...at[i]], [u + e, ...at[i + 1]]]; kit.tri(...(e > 0 ? t : [t[0], t[2], t[1]]), METAL); }
+  for (let i = 0; i < at.length - 1; i++) kit.quad([u - w, ...at[i]], [u + w, ...at[i]], [u + w, ...at[i + 1]], [u - w, ...at[i + 1]], METAL);
+}
+
+/** A steep metal roof on a wing or the middle: standing seams, a roll, an upright crest and its horns. */
+function metalRoof(kit, lo, y0, hi, y1, crest, ends, seam = .66, skin = METAL) {
+  loft(kit, lo, y0, hi, y1, skin); kit.flat(hi, y1, skin);
+  const [u0, v0] = hi[0], [u1, v1] = hi[2], mid = (u0 + u1) / 2;
+  kit.fine(() => {
+    for (const [i, j, e] of [[1, 2, 1], [0, 3, -1]]) { const n = Math.round(Math.abs(hi[j][1] - hi[i][1]) / seam); for (let k = 0; k <= n; k++) { const t = k / n, f = (r, a) => r[i][a] + (r[j][a] - r[i][a]) * t; const b = [f(hi, 0) + e * .012, f(hi, 1), y1]; const s = lo[i][0] + (lo[j][0] - lo[i][0]) * t, run = Math.min(Math.max(f(hi, 1), Math.min(lo[i][1], lo[j][1])), Math.max(lo[i][1], lo[j][1])); kit.bar([s + e * .012, run, y0], b, .016, SEAM); } }
+  });
+  kit.bar([mid, v0 - .04, y1 + .03], [mid, v1 + .04, y1 + .03], .075 + (u1 - u0) * .25, METAL, 8);
+  // the crest is a cove that flares to its top edge
+  const cove = [[.1, y1 + .05], [.07, y1 + .12], [.08, y1 + (crest - y1) * .6], [.13, crest - .03], [.15, crest]].map(([w, y]) => [box4(mid - w, v0 + .1 - w * .8, mid + w, v1 - .1 + w * .8), y]);
+  for (let i = 1; i < cove.length; i++) loft(kit, cove[i - 1][0], cove[i - 1][1], cove[i][0], cove[i][1], skin);
+  kit.flat(cove.at(-1)[0], crest, skin);
+  for (const [v, d] of ends) horn(kit, mid, v, y1 + .08, d);
+}
+
+/** A round corner turret on its bowl, with a cone of overlapping courses and a finial. */
+function turret(kit, u, v) {
+  const q = kit.light ? 8 : 20;
+  kit.lathe(u, v, [[.43, H(4.27)], [.43, H(6.1)]], BAND, q);
+  kit.fine(() => { for (let i = 0; i < 6; i++) { const y = H(4.3 + i * .3); kit.lathe(u, v, [[.43, y], [.44, y + .012], [.442, y + .285], [.43, y + .297]], i % 2 ? SMOOTH : TURRET, q); } });
+  kit.lathe(u, v, [[.43, H(6.06)], [.475, H(6.1)], [.49, H(6.18)], [.45, H(6.21)], [.465, H(6.58)], [.5, H(6.62)]], SMOOTH, q);
+  const cone = [[6.62, .505, .46], [6.9, .445, .37], [7.17, .36, .28], [7.45, .27, .195], [7.73, .185, .115], [7.99, .105, .04]];
+  cone.forEach(([y, a, b], i) => { const up = cone[i + 1], t = H(up?.[0] ?? 8.17); kit.lathe(u, v, [[b * .8, H(y)], [a, H(y)], [a, H(y) + .03], [(a + b) / 2 + .012, H(y) + .16], [up ? up[1] - .03 : .035, t]], SMOOTH, q); });
+  kit.lathe(u, v, [[.035, H(8.16)], [.03, H(8.19)], [.07, H(8.23)], [.07, H(8.29)], [0, H(8.35)]], BAND, kit.light ? 5 : 9);
+  // ring, roll and bowl
+  kit.lathe(u, v, [[0, H(3.44)], [.07, H(3.46)], [.09, H(3.52)], [.06, H(3.57)], [.16, H(3.6)], [.3, H(3.68)], [.39, H(3.8)], [.41, H(3.9)], [.46, H(3.92)], [.46, H(3.99)], [.42, H(4.02)], [.43, H(4.08)], [.5, H(4.12)], [.5, H(4.22)], [.43, H(4.29)]], SMOOTH, q);
+}
+
+/** The steer's head: a relief worked as one modelled surface in the roundel. */
+function steer(kit, W, s, y, r) {
+  W.hood({ s, w: 2 * r, y: y - r, h: 2 * r, head: 'round' }, { m: SMOOTH, w: .07, out: .09 }); // upper half of the roundel's ring
+  const ring = (a, b, n) => { for (let i = 0; i < n; i++) { const t0 = Math.PI + Math.PI * i / n, t1 = Math.PI + Math.PI * (i + 1) / n, p = (q, t, z) => [s + q * Math.cos(t), y + q * Math.sin(t), z]; W.poly([p(a, t0, .09), p(b, t0, .09), p(b, t1, .09), p(a, t1, .09)], SMOOTH); W.poly([p(b, t0, 0), p(b, t1, 0), p(b, t1, .09), p(b, t0, .09)], SMOOTH); W.poly([p(a, t1, 0), p(a, t0, 0), p(a, t0, .09), p(a, t1, .09)], SMOOTH); } };
+  ring(r, r + .07, kit.light ? 6 : 14);
+  const bump = (x, q, cx, cy, a, b, k) => k * Math.exp(-(((x - cx) / a) ** 2) - (((q - cy) / b) ** 2));
+  const z = (x, q) => {
+    const e = Math.abs(x), head = Math.max(0, 1 - (x / (.15 + .1 * Math.max(0, q + .05))) ** 2 - ((q + .03) / .37) ** 2);
+    return .03 + .2 * Math.sqrt(head) + bump(x, q, 0, -.27, .11, .09, .1) + bump(e, q, .13, .07, .05, .045, .05) - bump(e, q, .125, .05, .018, .02, .06) - bump(e, q, .05, -.29, .018, .022, .05)
+      + bump(e, q, .27, .07, .085, .05, .09) + bump(e, q - .55 * (e - .2), .25, .2, .09, .035, .12) + bump(x, q, 0, .17, .12, .07, .05);
+  };
+  const n = kit.light ? 9 : 30, m = mat('#d3c8ae', F.carved), P = (i, j) => { const x = (-1 + 2 * i / n) * .42, q = (-1 + 2 * j / n) * .42, l = Math.hypot(x, q), f = l > r - .01 ? (r - .01) / l : 1; return [s + x * f, y + q * f, l > r - .01 ? .02 : z(x, q)]; };
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const c = [P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)]; W.poly([c[0], c[1], c[2]], m); W.poly([c[0], c[2], c[3]], m); }
+}
+
+const MAIN = { c: 2.47, y: H(4.16), r: .83, w: .72 }, SOUTH = { v: -4.675, c: .925, y: H(1.87), r: .41, w: .48 }, NORTH = { v: 4.92, c: 1.245, y: H(1.93), r: .42, w: .56 };
+const S_END = -6.88, N_END = 6.94, WEST = -1.5, T0 = -3.64, T1 = 3.71, LOW = -.35;
+
+function gate(kit) {
+  for (const east of [true, false]) {
+    const W = east ? kit.wall([[0, S_END], [0, N_END]]) : kit.wall([[WEST, N_END], [WEST, S_END]]), L = W.length;
+    const S = (v) => (east ? v - S_END : N_END - v), arches = [{ v: 0, ...MAIN }, SOUTH, NORTH];
+    const ops = arches.map((a) => ({ s: S(a.v), w: 2 * a.c, y: LOW, h: a.y + a.r - LOW, head: 'seg', rise: a.r, reveal: .751, jamb: BAND, sash: { type: 'none' } }));
+    const c = [S(T0), S(T1)].sort((a, b) => a - b), top = H(6.9);
+    W.skin({ ring: [[0, LOW], [L, LOW], [L, H(4.3)], [c[1], H(4.3)], [c[1], top], [c[0], top], [c[0], H(4.3)], [0, H(4.3)]] }, BED, ops);
+    const gap = (q) => arches.map((a) => [a, halfAt(a.c, a.y, a.r, a.w + .1, q + .02)]).filter(([a, h]) => q < a.y + a.r + a.w && h).map(([a, h]) => { const wide = q > a.y - .35 && q < a.y + a.w * .55 + .1 ? Math.max(h, a.c + a.w * .98) : h; return [S(a.v) - wide, S(a.v) + wide]; });
+    rock(kit, W, 0, L, H(.5), H(3.27), gap, { seed: east ? 3 : 91 }); rock(kit, W, 0, L, LOW, .03, gap, { seed: 5 });
+    rock(kit, W, c[0], c[1], H(4.34), H(6.04), (q) => [...gap(q), [S(0) - (8.35 - q) - .05, S(0) - (8.35 - q) + .05]], { seed: east ? 41 : 57, long: .55 });
+    rock(kit, W, c[0], c[1], H(6.32), H(6.6), () => [], { seed: east ? 7 : 19, long: .7, course: .28, out: .02 });
+    // arch rings with their label mouldings, dropped and returned at the ends
+    for (const a of arches) {
+      const o = { s: S(a.v), w: 2 * a.c, y: 0, h: a.y + a.r, head: 'seg', rise: a.r };
+      W.hood(o, { m: SMOOTH, w: a.w, out: .07 });
+      const R = (a.c * a.c + a.r * a.r) / (2 * a.r), k = (R + a.w) / R, O = { s: o.s, w: o.w * k, y: 0, h: o.h + a.w, head: 'seg', rise: a.r * k };
+      W.hood(O, { m: BAND, w: .1, out: .2 });
+      const end = a.c * k, foot = a.y + a.w * .55;
+      for (const d of [-1, 1]) {
+        const p = [S(a.v) + d * end, S(a.v) + d * (end + .1)].sort((m, n) => m - n), drop = a === arches[0] ? .5 : .42; W.box(p[0], p[1], foot - drop, foot + .08, 0, .17, BAND);
+        const q = [S(a.v) + d * a.c, S(a.v) + d * end].sort((m, n) => m - n); W.rect(q[0], q[1], a.y - .02, foot + .02, .07, SMOOTH);
+        const t = (a === arches[0] ? [S(a.v) + d * (a.c + .02), S(a.v) + d * (end + .1)] : [S(a.v) + d * end, S(a.v) + d * (end + .34)]).sort((m, n) => m - n); W.box(t[0], t[1], foot - drop - .09, foot - drop, 0, .17, BAND);
+      }
+    }
+    if (east) {
+      // the legend, letter by letter round the ring
+      const text = 'UNION-STOCK-YARD-CHARTERED-1865', R = (MAIN.c ** 2 + MAIN.r ** 2) / (2 * MAIN.r), cy = MAIN.y + MAIN.r - R, q = R + .36, span = 2 * 2.86 / q;
+      [...text].forEach((ch, i) => { const t = -span / 2 + span * (i + .5) / text.length; W.sign({ text: ch, s: S(0) + q * Math.sin(t), y: cy + q * Math.cos(t), w: .23, h: .36, tilt: -t * 180 / Math.PI, z: .078, color: '#574d3c', font: '400 Georgia, "Times New Roman", serif' }); });
+    }
+    // string course from turret to turret, and the gable over the arch
+    W.moulding(c[0], c[1], [[H(6.05), 0], [H(6.08), .07], [H(6.13), .07], [H(6.16), .12], [H(6.25), .12], [H(6.29), 0]], SMOOTH);
+    const t = (v, h, z) => [S(0) + (east ? v : -v), H(h), z], face = (p) => W.poly(east ? p : p.slice().reverse(), SMOOTH);
+    W.face([[S(0) - 2.1, H(6.05)], [S(0) + 2.1, H(6.05)], [S(0), H(8.14)]], .06, BED);
+    rock(kit, W, S(0) - 2, S(0) + 2, H(6.3), H(8.0), (q) => { const w = 8.06 + G - q; return [[S(0) - 3, S(0) - Math.max(0, w - .42)], [S(0) + Math.max(0, w - .42), S(0) + 3], ...(east && q < H(7.3) ? [[S(0) - .68, S(0) + .68]] : [])]; }, { seed: 77, course: .3, out: .1 });
+    for (const d of [-1, 1]) {
+      // the rakes: a broad band with a moulded outer edge, down to a carved boss
+      const run = (a, b, z0, z1, m) => {
+        const p = [[d * 3.22, 4.94], [0, 8.16]], n = [-d * Math.SQRT1_2, -Math.SQRT1_2], q = (i, w) => [p[i][0] + n[0] * w, p[i][1] + n[1] * w];
+        const A = q(0, a), B = [0, 8.16 - a * Math.SQRT2], C = [0, 8.16 - b * Math.SQRT2], D = q(0, b), order = (x) => (d > 0 ? x : x.slice().reverse()), g = ([x, h], z) => t(x, h, z);
+        face(order([g(D, z1), g(A, z1), g(B, z1), g(C, z1)])); face(order([g(A, z0), g(B, z0), g(B, z1), g(A, z1)].reverse())); face(order([g(D, z0), g(C, z0), g(C, z1), g(D, z1)])); face(order([g(D, z0), g(A, z0), g(A, z1), g(D, z1)]));
+      };
+      run(-.02, .08, 0, .24, SMOOTH); run(.08, .24, 0, .17, SMOOTH); run(.24, .29, 0, .21, SMOOTH);
+      const [e, n] = W.point(S(0) + d * 3.1, 0, .12); kit.lathe(e, n, [[.05, H(4.64)], [.17, H(4.7)], [.2, H(4.8)], [.17, H(4.9)], [.08, H(4.97)]], BAND, 9);
+    }
+    if (east) {
+      W.box(S(0) - .68, S(0) + .68, H(6.3), H(7.3), .06, .1, PANEL);
+      const Z = { ...W, poly: (p, m) => W.poly(p.map(([a, b, z]) => [a, b, z + .1]), m), hood: (o, k) => W.hood(o, k, .1) };
+      steer(kit, Z, S(0), H(6.8), .42);
+    }
+  }
+  // ends
+  for (const [a, b] of [[[0, N_END], [WEST, N_END]], [[WEST, S_END], [0, S_END]]]) { const W = kit.wall([a, b]); W.skin({ y0: LOW, y1: H(4.3) }, BED); rock(kit, W, 0, 1.5, LOW, H(3.27), () => [], { seed: a[1] > 0 ? 21 : 33 }); }
+  // plinth blocks, string, smooth band and cornice, returned round each end
+  for (const [v0, v1] of [[MAIN.c, NORTH.v - NORTH.c], [-(4.675 - .925), -MAIN.c]]) { kit.prism(box4(WEST - .06, v0 - .05, .06, v1 + .05), LOW, H(.14), BAND); kit.prism(box4(WEST - .05, v0 - .03, .05, v1 + .03), H(.14), H(.46), SMOOTH); kit.slope(box4(WEST - .05, v0 - .03, .05, v1 + .03), H(.46), H(.52), .05, SMOOTH); }
+  for (const ring of [[[0, MAIN.c], [0, N_END], [WEST, N_END], [WEST, MAIN.c]], [[WEST, -MAIN.c], [WEST, S_END], [0, S_END], [0, -MAIN.c]]]) {
+    const W = kit.wall(ring), L = W.length, e = 1.15;
+    W.moulding(0, L, [[H(3.26), 0], [H(3.29), .1], [H(3.36), .15], [H(3.44), .14], [H(3.51), .05], [H(3.52), .02], [H(4.14), .03]], SMOOTH);
+    W.moulding(e, L - e, [[H(4.12), .03], [H(4.15), .1], [H(4.24), .1], [H(4.27), .15], [H(4.35), .15], [H(4.36), 0]], SMOOTH, { caps: false });
+  }
+  const C = kit.wall([[0, T0], [0, T1], [WEST, T1], [WEST, T0]], { closed: true });
+  C.skin({ s0: T1 - T0, s1: T1 - T0 + 1.5, y0: H(4.3), y1: H(6.9) }, BAND); C.skin({ s0: 2 * (T1 - T0) + 1.5, s1: C.length, y0: H(4.3), y1: H(6.9) }, BAND);
+  C.moulding(0, C.length, [[H(6.6), 0], [H(6.63), .05], [H(6.82), .07], [H(6.87), .12], [H(6.96), .14], [H(6.97), 0]], SOOT, { caps: false });
+  // roofs
+  const m = WEST / 2;
+  metalRoof(kit, box4(WEST - .1, S_END - .1, .1, T0 - .2), H(4.34), box4(m - .1, -6.18, m + .1, T0 - .2), H(5.9), H(6.33), [[-6.18, -1]]);
+  metalRoof(kit, box4(WEST - .1, T1 + .2, .1, N_END + .1), H(4.34), box4(m - .1, T1 + .2, m + .1, 6.24), H(5.9), H(6.33), [[6.24, 1]]);
+  metalRoof(kit, box4(m - .84, -3.6, m + .84, 3.64), H(6.94), box4(m - .17, -2.58, m + .17, 2.64), H(9.13), H(9.6), [], .67, TIN);
+  // the gable's own ridge runs through the roof from face to face
+  for (const d of [-1, 1]) { const p = [[WEST - .06, d * 2.1, H(6.05)], [.06, d * 2.1, H(6.05)], [.06, 0, H(8.14)], [WEST - .06, 0, H(8.14)]]; kit.quad(...(d > 0 ? p : p.slice().reverse()), SMOOTH); }
+  for (const u of [.12, WEST - .12]) for (const v of [T0, T1]) turret(kit, u, v);
+
+  ironwork(kit);
+  buttress(kit);
+}
+
+/** The grille hung in the slot of the main arch, the north arch's closed leaves, the south arch's folded back, and the fence. */
+function ironwork(kit) {
+  const u = WEST / 2, a = MAIN, R = (a.c ** 2 + a.r ** 2) / (2 * a.r), cy = a.y + a.r - R, soffit = (v) => cy + Math.sqrt(R * R - v * v), rod = (p, q, r = .012) => kit.bar(p, q, r, IRON, 4);
+  const rails = [H(3.76), H(3.98)], n = kit.light ? 11 : 27;
+  for (const y of rails) kit.box(u, 0, .05, 2 * a.c, y - .022, y + .022, IRON, { bottom: IRON });
+  kit.box(u, 0, .035, 2 * 2.1, H(4.44) - .015, H(4.44) + .015, IRON, { bottom: IRON });
+  for (let i = 0; i < n; i++) { const v = -a.c + 2 * a.c * (i + .5) / n; rod([u, v, rails[0]], [u, v, soffit(v) - .01], .011); }
+  kit.fine(() => {
+    for (let i = 0; i < 18; i++) scroll(kit, u, -a.c + 2 * a.c * (i + .5) / 18, H(3.87), .088, i % 2 ? 1 : -1);
+    for (let i = 0; i < 9; i++) { const v = -a.c + 2 * a.c * (i + .5) / 9; kit.lathe(u, v, [[0, H(3.66)], [.022, H(3.7)], [.012, rails[0]]], IRON, 5); }
+    for (const d of [-1, 1]) { rod([u, d * 2.2, H(4.0)], [u, d * .5, H(4.93)], .014); rod([u, d * 2.2, H(4.44)], [u, d * 1.2, H(4.0)], .01); }
+  });
+  const leaf = (e, n0, deg, w, h) => kit.at(e, n0, deg, () => {
+    for (const [y, t] of [[.14, .02], [.34, .014], [h - .2, .014], [h - .02, .02]]) kit.box(w / 2, 0, w, .034, y - t, y + t, IRON, { bottom: IRON });
+    for (const x of [.02, w - .02]) kit.box(x, 0, .045, .045, .05, h + .06, IRON);
+    const k = Math.round(w / (kit.light ? .3 : .105));
+    for (let i = 1; i < k; i++) { kit.bar([w * i / k, 0, .14], [w * i / k, 0, h + .05], .0095, IRON, 4); }
+    kit.fine(() => { for (let i = 0; i < k; i += 1) scroll(kit, 0, w * (i + .5) / k, h - .11, .04, i % 2 ? 1 : -1, true); });
+    kit.bar([.03, 0, .2], [w - .03, 0, h - .25], .012, IRON, 4);
+  });
+  leaf(u, NORTH.v - NORTH.c + .03, 90, NORTH.c - .04, H(1.34)); leaf(u, NORTH.v + NORTH.c - .03, -90, NORTH.c - .04, H(1.34));
+  leaf(u, SOUTH.v - SOUTH.c + .04, 176, 1.75, H(1.34));
+  // the fence from the buttress to the pens
+  const W = kit.wall([[.02, 7.55], [.02, 10.6]]), L = W.length, k = Math.round(L / (kit.light ? .4 : .12));
+  for (const [y, t] of [[.14, .016], [H(1.04), .014], [H(1.24), .018]]) W.box(0, L, y - t, y + t, -t, t, IRON, { back: true });
+  for (let i = 0; i <= k; i++) { const [e, n1] = W.point(L * i / k, 0, 0); kit.bar([e, n1, .02], [e, n1, H(1.36)], i % 12 ? .009 : .02, IRON, 4); }
+  kit.fine(() => { for (let i = 0; i < k; i++) { const [e, n1] = W.point(L * (i + .5) / k, 0, 0); scroll(kit, e, n1, H(1.14), .045, i % 2 ? 1 : -1); } });
+}
+/** One flat iron scroll in the plane of v and y (or of the frame's first axis). */
+function scroll(kit, e, n, y, r, d, along = false) {
+  let was = null;
+  for (let i = 0; i <= 11; i++) { const t = Math.PI * 2 * 1.35 * i / 11, q = r * (1 - .55 * i / 11), a = q * Math.cos(t) * d, b = q * Math.sin(t), p = along ? [n + a, e, y + b] : [e, n + a, y + b]; if (was) kit.bar(was, p, .008, IRON, 3); was = p; }
+}
+
+/** The stepped buttress at the north end, under its ivy. */
+function buttress(kit) {
+  const m = WEST / 2, steps = [[2.97, 2.42, .02, .3], [2.42, 1.86, .18, .5], [1.86, .36, .5, .5], [.36, .12, 1.0, 1.15], [.12, -.45, 1.3, 1.3]], half = .44;
+  steps.forEach(([y1, y0, a, b], i) => { const w = half + i * .02, top = [[m - w, N_END], [m + w, N_END], [m + w, N_END + a], [m - w, N_END + a]], foot = [[m - w, N_END], [m + w, N_END], [m + w, N_END + b], [m - w, N_END + b]]; loft(kit, foot, H(y0), top, H(y1), ROCK[i % 4]); kit.flat(top, H(y1), ROCK[(i + 1) % 4]); });
+  const side = kit.wall([[m + half, N_END], [m + half, N_END + .5]]); rock(kit, side, .02, .5, H(.4), H(1.86), () => [], { seed: 8, long: .4 });
+  const end = kit.wall([[m + half, N_END + .5], [m - half, N_END + .5]]); rock(kit, end, 0, .88, H(.4), H(1.86), () => [], { seed: 18, long: .45 });
+  // ivy: leaves laid over the end wall, the corner and the lower roof, thick at the top as photographed
+  const count = kit.light ? 320 : 3400;
+  for (let i = 0; i < count; i++) {
+    const a = hash(i * 3.1), b = hash(i * 5.7 + 2), c = hash(i * 9.3 + 5), y = H(.2 + 4.3 * Math.sqrt(a)), r = (kit.light ? .17 : .075) * (.7 + .6 * c);
+    const spread = y > H(3.3) ? .42 : y > H(2.4) ? .2 : .08, out = .04 + .2 * hash(i * 2.3), k = Math.floor(c * 3);
+    let p; // most on the end, some round the two corners
+    if (b < .62) p = [m + (b / .62 - .5) * 1.75, N_END + out + (y < H(2.9) && Math.abs(b / .62 - .5) < .27 ? Math.min(.52, (H(2.97) - y) * .5) : 0)]; else if (b < .86) p = [out, N_END - spread * ((b - .62) / .24) + .1]; else p = [WEST - out, N_END - spread * ((b - .86) / .14)];
+    const t = hash(i * 7.7) * 6.283, tilt = (hash(i * 4.9) - .5) * .9, face = b < .62 ? [0, 1] : b < .86 ? [1, 0] : [-1, 0], side2 = [-face[1], face[0]];
+    const q = (ang) => { const x = r * Math.cos(t + ang), w = r * Math.sin(t + ang); return [p[0] + side2[0] * x + face[0] * tilt * w, p[1] + side2[1] * x + face[1] * tilt * w, y + w]; };
+    kit.tri(q(0), q(2.2), q(4.1), LEAF[k]);
+  }
+}
+
+/** A small carved boss. */
+function rosette(W, s, y) { const r = .055, m = mat('#857a66', F.carved); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, b = a + Math.PI / 4; W.poly([[s, y, .06], [s + r * Math.cos(a), y + r * Math.sin(a), .022], [s + r * Math.cos(b), y + r * Math.sin(b), .022]], m); } }
+
+/** The police station: rock-faced below, a slate mansard over, and the oriel on the corner nearest the gate. */
+function station(kit) {
+  const UE = 2.28, V0 = -15.05, V1 = -8.78, N = -7.06, uN = 1.1, UW = -3.3, LS = 1.8, LW = -2.3, V2 = -18.5;
+  const GUTTER = mat('#847d6f', F.carved), Y = { plinth: H(.41), belt: H(3.14), band: H(3.48), eave: H(3.84), top: H(6.34) }, low = { belt: H(2.95), band: H(3.27), eave: H(3.57), top: H(5.7) };
+  const win = (s, w = 1.1) => ({ s, w, y: H(.5), h: 2.27, reveal: .3, jamb: SMOOTH, sash: { type: 'plate', frame: SASH, transom: 1.15 } });
+  const wall = (path, y, ops, seed) => {
+    const W = kit.wall(path), L = W.length;
+    W.skin({ y0: LOW, y1: y.eave }, BED, ops);
+    const gap = (q) => ops.filter((o) => q > o.y - .05 && q < o.y + o.h + .02).map((o) => [o.s - o.w / 2 - .07, o.s + o.w / 2 + .07]);
+    rock(kit, W, 0, L, Y.plinth, y.belt - .02, gap, { seed }); rock(kit, W, 0, L, LOW + .1, H(.28), () => [], { seed: seed + 9, long: .9, course: .3 });
+    for (const o of ops) { const t = Math.min(y.belt, o.y + o.h + .02); W.box(o.s - o.w / 2 - .07, o.s - o.w / 2, Y.plinth, t, 0, .03, SMOOTH); W.box(o.s + o.w / 2, o.s + o.w / 2 + .07, Y.plinth, t, 0, .03, SMOOTH); }
+    W.moulding(0, L, [[H(.28), 0], [H(.28), .09], [H(.38), .09], [H(.43), 0]], SMOOTH);
+    return W;
+  };
+  const E = wall([[UE, V0], [UE, V1]], Y, [win(-13.66 - V0), win(-10.14 - V0)], 101);
+  const corner = [[UE, V1], [uN, N]], K = kit.wall(corner), L = K.length;
+  K.skin({ y0: LOW, y1: Y.eave }, BED, [{ s: L / 2, w: 1.3, y: .02, h: 2.5, reveal: .35, jamb: SMOOTH, sash: { type: 'board', frame: DOOR } }]);
+  for (const s of [.22, L - .22]) { K.box(s - .2, s + .2, LOW, H(2.35), 0, .1, SMOOTH); }
+  K.box(L / 2 - .8, L / 2 + .8, LOW, .03, 0, .45, BAND);
+  wall([[uN, N], [UW, N]], Y, [], 111);
+  const Wt = wall([[UW, N], [UW, V0 + .55]], Y, [win(1.6), win(4), win(6.3)], 121), sR = wall([[UW, V0 + .55], [LW, V0 + .55]], Y, [], 131), sE = wall([[LS, V0], [UE, V0]], Y, [], 141);
+  const LE = wall([[LS, V2], [LS, V0]], low, [win(-16.87 - V2, 1.05)], 151), LSo = wall([[LW, V2], [LS, V2]], low, [win(1.95, 1)], 161), LWe = wall([[LW, V0 + .55], [LW, V2]], low, [win(2, 1)], 171);
+  for (const [W, y] of [[E, Y], [K, Y], [Wt, Y], [sR, Y], [sE, Y], [LE, low], [LSo, low], [LWe, low]]) {
+    const l = W.length, a = y.belt, b = y.band, c = y.eave;
+    W.moulding(0, l, [[a - .03, 0], [a, .08], [a + .05, .1], [a + .08, .05], [b, .05]], SMOOTH, { caps: false });
+    W.moulding(0, l, [[b - .02, .05], [b + .04, .12], [b + .12, .14], [b + .2, .14], [b + .24, .22], [c, .24], [c + .01, 0]], GUTTER, { caps: false });
+  }
+  const main = [[UE, V0], [UE, V1], [uN, N], [UW, N], [UW, V0]], lower = [[LS, V2], [LS, V0 + .1], [LW, V0 + .1], [LW, V2]];
+  for (const [ring, y] of [[main, Y], [lower, low]]) {
+    const r = kit.slope(offsetRing(ring, .2), y.eave, y.top, 1.05, SLATE), q = offsetRing(r, .05);
+    kit.prism(q, y.top - .05, y.top + .07, METAL, { bottom: METAL }); kit.flat(offsetRing(r, -.2), y.top + .09, M.gravel);
+  }
+  // dormer on the street side
+  const d0 = -12.56, d1 = -10.68, du = UE + .3, dw = kit.wall([[du, d0], [du, d1]]), mid = (d1 - d0) / 2;
+  dw.skin({ y0: Y.eave - .02, y1: H(5.96) }, M.paintWhite, [{ s: mid, w: 1.28, y: H(4.05), h: 1.6, reveal: .12, sash: { type: 'plate', frame: SASH, transom: .8 } }]);
+  for (const s of [.13, 2 * mid - .13]) { dw.box(s - .13, s + .13, Y.eave, H(5.3), 0, .03, M.paintWhite); dw.box(s - .15, s + .15, H(5.3), H(5.9), 0, .06, M.paintWhite); }
+  dw.box(-.04, 2 * mid + .04, H(3.9), H(4.02), 0, .1, M.paintWhite);
+  for (const v of [d0, d1]) { const p = [[du, v, Y.eave], [UE - 1.1, v, Y.eave], [UE - 1.1, v, H(5.96)], [du, v, H(5.96)]]; kit.quad(...(v === d1 ? p : p.slice().reverse()), SLATE); }
+  kit.prism(box4(UE - 1.4, d0 - .1, du + .16, d1 + .1), H(5.92), H(6.02), METAL, { bottom: METAL }); kit.slope(box4(UE - 1.4, d0 - .06, du + .12, d1 + .06), H(6.02), H(6.42), .08, METAL); kit.prism(box4(UE - 1.3, d0 - .04, du + .1, d1 + .04), H(6.42), H(6.54), METAL);
+  // oriel
+  const [ax, ay] = K.point(L / 2, 0, 0), deg = Math.atan2(uN - UE, V1 - N) * 180 / Math.PI; // the chamfer's own frame: first axis out
+  kit.at(ax, ay, Math.atan2(UE - uN, N - V1) * 180 / Math.PI, () => {
+    const out = .62, hw = 1.03, leg = .38, P = kit.wall([[-.9, -hw], [out, -hw], [out, hw], [-.9, hw]]), l = .9 + out, f = 2 * hw;
+    P.skin({ y0: H(2.34), y1: H(5.86) }, SMOOTH, [{ s: l + hw, w: f - 2 * leg, y: H(3.5), h: 2.03, reveal: .14, sash: { type: 'plate', frame: SASH, transom: 1 } }]);
+    for (const s of [l + leg / 2, l + f - leg / 2]) {
+      P.moulding(s - leg / 2, s + leg / 2, [[H(2.2), -.25], [H(2.3), .02], [H(2.62), .06], [H(2.64), .1], [H(3.38), .1], [H(3.42), .05], [H(5.2), .05], [H(5.25), .1], [H(5.84), .1], [H(5.86), 0]], SMOOTH);
+      kit.fine(() => { for (let i = 0; i < 9; i++) P.box(s - leg / 2, s + leg / 2, H(3.55 + i * .19), H(3.555 + i * .19), .05, .052, BED); });
+    }
+    P.box(l + leg, l + f - leg, H(3.38), H(3.5), 0, .1, SMOOTH); P.box(l + leg, l + f - leg, H(2.72), H(3.36), -.02, .02, mat('#5d5343', F.carved));
+    kit.fine(() => { for (let i = 0; i < 8; i++) rosette(P, l + leg + .07 + (f - 2 * leg - .14) * (i + .5) / 8, H(3.04)); });
+    kit.flat([[-.9, -hw], [out, -hw], [out, hw], [-.9, hw]], H(2.34), BAND, { down: true });
+    const roof = [[-1.3, -hw - .2], [out + .22, -hw - .2], [out + .22, hw + .2], [-1.3, hw + .2]], up = [[-.75, -.68], [out - .32, -.68], [out - .32, .68], [-.75, .68]];
+    kit.prism(roof, H(5.82), H(5.9), BAND, { bottom: BAND }); const half = roof.map(([x, y], i) => [x + (up[i][0] - x) * .66, y + (up[i][1] - y) * .66]); loft(kit, roof, H(5.9), half, H(6.3), SLATE); loft(kit, half, H(6.3), up, H(6.76), SLATE); kit.prism(offsetRing(up, .07), H(6.74), H(6.82), METAL); kit.prism(up, H(6.82), H(6.96), METAL);
+    for (const d of [-1, 1]) for (const x of [out - .36]) horn(kit, x, d * .68, H(6.8), d, .62);
+  });
+  // chimney where the two roofs meet, hopper and rain pipe, lamp
+  const cu = UE - .28, cv = V0 - .22;
+  kit.lathe(cu, cv, [[0, H(2.3)], [.2, H(2.42)], [.335, H(2.75)]], SMOOTH, 4, .5); kit.box(cu, cv, .6, .47, H(2.72), H(6.3), SMOOTH);
+  kit.slope(box4(cu - .3, cv - .235, cu + .3, cv + .235), H(6.3), H(6.42), -.07, SOOT); kit.box(cu, cv, .78, .65, H(6.42), H(6.56), SOOT); kit.slope(box4(cu - .39, cv - .325, cu + .39, cv + .325), H(6.56), H(6.68), -.06, SOOT); kit.box(cu, cv, .92, .8, H(6.68), H(6.86), SOOT); kit.slope(box4(cu - .46, cv - .4, cu + .46, cv + .4), H(6.86), H(7.02), .14, SOOT, { top: M.dark });
+  kit.lathe(cu, cv, [[.2, H(7.0)], [.2, H(7.1)], [.155, H(7.15)], [.14, H(7.78)], [.18, H(7.82)], [.18, H(7.92)], [.13, H(8.05)], [.1, H(8.05)]], mat('#6b4a3b', F.carved), kit.light ? 7 : 14);
+  const pipe = mat('#4b4038', F.iron); kit.slope(box4(UE + .06, -11.97, UE + .34, -11.63), H(3.62), H(3.2), 0, pipe); kit.lathe(UE + .2, -11.8, [[.06, H(3.02)], [.08, H(3.22)], [.19, H(3.5)], [.21, H(3.72)]], pipe, 8); kit.lathe(UE + .2, -11.8, [[.075, LOW], [.075, H(3.05)]], pipe, 8);
+  kit.bar([.62, N + .02, H(3.05)], [.62, N + .5, H(3.18)], .018, IRON); kit.lathe(.62, N + .5, [[.03, H(3.2)], [.08, H(3.05)], [.13, H(2.9)], [.11, H(2.78)], [.03, H(2.72)]], mat('#e6dfc9', F.signpaint), 10);
+  // the frame shed behind
+  const shed = [[-2.45, -22.8], [-.1, -22.8], [-.1, V2], [-2.45, V2]], Bd = mat('#8d8069', F.frame);
+  const Z = kit.wall(shed.slice(0, 3).concat([shed[3]])); Z.skin({ y0: 0, y1: 2.5 }, Bd); kit.wall([shed[3], shed[0]]).skin({ y0: 0, y1: 2.5 }, Bd, [{ s: 2, w: .9, y: .02, h: 2, sash: { type: 'board', frame: DOOR } }]); kit.slope(offsetRing(shed, .15), 2.5, 2.8, 1.2, METAL, { top: METAL });
+}
+
+export function draw(kit) { gate(kit); station(kit); }

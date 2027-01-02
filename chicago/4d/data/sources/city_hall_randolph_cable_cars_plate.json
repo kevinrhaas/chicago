@@ -1,0 +1,26 @@
+{
+  "id": "city_hall_randolph_cable_cars_plate",
+  "type": "photograph",
+  "citation": "[Randolph Street looking east past City Hall, with cable trains.] Halftone plate, 1890s. Reproduced on the Towns and Nature weblog.",
+  "author": "unknown photographer",
+  "date": "undated, 1890s",
+  "describes_date": "the 1890s, by the cable trains",
+  "repository": "towns-and-nature.blogspot.com (secondary reproduction)",
+  "url": "https://towns-and-nature.blogspot.com/",
+  "locator": "600 x 754 px halftone; the page does not name the book it came from.",
+  "rights_status": "check_required",
+  "rights_note": "A secondary web reproduction with no rights statement. Forms, counts, places and proportions are read from it; no texture or traced mesh is taken from it.",
+  "access_notes": "Read on 2027-01-02.",
+  "note": "Read as Randolph Street looking east from LaSalle: the near corner carries the low sculpture of the City half, and the second half stands beyond the court. That reading is inferred; the page gives no caption for the corner.",
+  "what_it_supplies": [
+    "the Randolph Street ends of both halves, which no other picture shows from the street"
+  ],
+  "what_it_does_not_supply": [
+    "a date",
+    "colour",
+    "anything finer than about 10 cm"
+  ],
+  "tier": 1,
+  "asset_use": "cross_check",
+  "verified": true
+}

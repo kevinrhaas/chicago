@@ -1,0 +1,40 @@
+{
+  "structure_id": "city_hall_county_building_1893",
+  "view": "lasalle_washington_1892",
+  "model": "renderers/web/js/city-1893/city-hall.js",
+  "model_sha256": "7bb7631cc00f4d335659d2db16b980eccdd221761be0953d809bfa627dcfd634",
+  "camera_sha256": "68f7c0f9e117d5167f8ae80269f4b04d10f08258d024a0da5f1b3aef380b6296",
+  "photo_sha256": "4502537491726f950ece6dffdd42169d03a2ed18d4f51b2a7cd6652ecdf9eee6",
+  "side_by_side": "docs/RESEARCH/photo-match/city_hall_county_building_1893/lasalle_washington_1892-side-by-side.jpg",
+  "verdict": "differs",
+  "differences": [
+    {
+      "what": "People, carriages, cable cars, lamps, poles, wires, pavement and neighbours: the scene draws them",
+      "status": "not shown"
+    },
+    {
+      "what": "Carved stone (capitals, the scroll band over the columns, spandrels, attic friezes) is drawn in its masses; single leaves and scrolls do not match one by one",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The low groups over the second cornice are a scroll, a crouching lion and leaves of the photographed size; the carving itself cannot be read and is a likeness only",
+      "status": "within tolerance"
+    },
+    {
+      "what": "A low booth and stored wagons in the gap between the halves",
+      "status": "not shown"
+    },
+    {
+      "what": "The LaSalle Street steps: this plate and the 1889 one disagree by 1 to 2 m on how far they come out",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Shutters standing open on two first-floor windows",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Stone tone: both pictures are black and white. The warm grey and the soot follow the 1893 guide book, not the photograph",
+      "status": "within tolerance"
+    }
+  ]
+}

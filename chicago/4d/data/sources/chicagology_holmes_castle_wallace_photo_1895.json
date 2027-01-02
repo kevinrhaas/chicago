@@ -1,0 +1,28 @@
+{
+ "id": "chicagology_holmes_castle_wallace_photo_1895",
+ "type": "photograph",
+ "citation": "[H. H. Holmes's building and the brick row south of it, Wallace Street, August 1895.] Photographer not named. Upper half of a page printed by the Chicago Tribune, 14 January 1938; reproduced by Chicagology.",
+ "author": "unknown photographer",
+ "date": "about August 1895",
+ "describes_date": "between the fire of August 1895 and the repair of the top storey",
+ "repository": "Chicagology (secondary reproduction)",
+ "url": "https://chicagology.com/wp-content/themes/revolution-20/chicagoimages6/chicagotribunegraphic14jan1938holmescastle.jpg",
+ "locator": "The upper of two pictures, 1446 x 1130 px of 1446 x 2200; the page is on https://chicagology.com/notorious-chicago/mudgett/",
+ "rights_status": "check_required",
+ "rights_note": "A secondary web reproduction with no rights statement and no photographer named. Forms, counts, places and proportions are read from it; no texture or traced mesh is taken from it. The photograph shows 1895; the only printing found so far is of 1938, so whether it was published before 1931 is not established.",
+ "access_notes": "Read at full size on 2027-01-02. The lower picture on the page, the building in the 1930s, was read for form only and is not committed.",
+ "note": "The Wallace Street side from the south-east with a crowd at the alley. Lettering read: B. M. GOOKIN, VAL. BLATZ, TABLE BEERS on a board at 6310; FOR RENT at 6312; GARBAGE BOXES, ASH BOXES and CARPET RENOVATORS at 6306-6308. A script board over the awning at 6304 cannot be read.",
+ "what_it_supplies": [
+  "the whole Wallace front, the five windows a floor beside the bays, the alley passage",
+  "the two-storey brick row, its shop fronts and signs",
+  "the state of the fire damage"
+ ],
+ "what_it_does_not_supply": [
+  "the signs of 1893",
+  "colour",
+  "the first 6 m of the 63rd Street front"
+ ],
+ "tier": 1,
+ "asset_use": "cross_check",
+ "verified": true
+}

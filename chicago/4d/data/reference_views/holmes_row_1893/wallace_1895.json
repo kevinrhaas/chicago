@@ -1,0 +1,66 @@
+{
+  "structure_id": "holmes_row_1893",
+  "module": "holmes-row",
+  "source_id": "chicagology_holmes_castle_wallace_photo_1895",
+  "photo": "../holmes_building_1893/wallace_1895.jpg",
+  "state": "aug_1895",
+  "sun_uvy": [
+    1,
+    -0.9,
+    2.7
+  ],
+  "others": [
+    {
+      "module": "holmes-building",
+      "e": 0,
+      "n": 0,
+      "deg": 0,
+      "state": "aug_1895"
+    },
+    {
+      "module": "holton-drugstore",
+      "e": -1.7,
+      "n": 20.12,
+      "deg": 0,
+      "grade_m": -0.43,
+      "state": "aug_1895"
+    }
+  ],
+  "image_px": [
+    1446,
+    1130
+  ],
+  "principal_px": [
+    614.56,
+    694.42
+  ],
+  "focal_px": 2768.2,
+  "eye": [
+    25.922,
+    -68.468,
+    1.302
+  ],
+  "basis_right_up_forward": [
+    [
+      0.807411,
+      0.58936,
+      -0.027238
+    ],
+    [
+      0.060151,
+      -0.036304,
+      0.997529
+    ],
+    [
+      -0.586915,
+      0.807055,
+      0.064763
+    ]
+  ],
+  "fit": {
+    "points": 20,
+    "mean_px": 3.2,
+    "worst_px": 5.1
+  },
+  "solve": "Scale from sheet 65 of the 1895 Sanborn, with the heights solved jointly from three photographs. Twenty points on the three Wallace bays, the corner bay and the brick row. Mean miss 3.2 px, 0.22% of the width; worst 5.1 px. Roll and the optical centre are free: the plate is not level."
+}

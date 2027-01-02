@@ -1,0 +1,48 @@
+{
+  "structure_id": "city_hall_county_building_1893",
+  "view": "clark_washington_1898",
+  "model": "renderers/web/js/city-1893/city-hall.js",
+  "model_sha256": "7bb7631cc00f4d335659d2db16b980eccdd221761be0953d809bfa627dcfd634",
+  "camera_sha256": "4836f2cca48cfab75d333cc4f75efea3d8cf05135e390ca5aebf91789cadc28c",
+  "photo_sha256": "b3daa6f79c9f84b6672ba6571677ff34085b146f97108ea370e21620226f2be8",
+  "side_by_side": "docs/RESEARCH/photo-match/city_hall_county_building_1893/clark_washington_1898-side-by-side.jpg",
+  "verdict": "differs",
+  "differences": [
+    {
+      "what": "People, carriages, cable cars, lamps, poles, wires, pavement and neighbours: the scene draws them",
+      "status": "not shown"
+    },
+    {
+      "what": "Carved stone (capitals, the scroll band over the columns, spandrels, attic friezes) is drawn in its masses; single leaves and scrolls do not match one by one",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The draped women on the Clark Street piers have the height, stance and place of the photographed ones; faces, folds and what each held are not copied",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The low groups over the second cornice are a scroll, a crouching lion and leaves of the photographed size; the carving itself cannot be read and is a likeness only",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The awning over the basement shop, the newsstand at the corner and the round kiosk: this picture is five years after the scene, and they belong to the street",
+      "status": "not shown"
+    },
+    {
+      "what": "Attic pilasters at the middle of the Clark Street front stand up to 1.5 m along from this plate. The 1884 picture puts them elsewhere; the two do not agree",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The flag on the staff",
+      "status": "not shown"
+    },
+    {
+      "what": "Blinds, open sashes and awnings differ from window to window",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Stone tone: both pictures are black and white. The warm grey and the soot follow the 1893 guide book, not the photograph",
+      "status": "within tolerance"
+    }
+  ]
+}

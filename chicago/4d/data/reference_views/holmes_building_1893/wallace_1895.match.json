@@ -1,0 +1,40 @@
+{
+  "structure_id": "holmes_building_1893",
+  "view": "wallace_1895",
+  "model": "renderers/web/js/city-1893/holmes-building.js",
+  "model_sha256": "c4270894d425b22c6641cec4a7eca18e2c7af4819105e02bc29b7d60ce1c4bed",
+  "camera_sha256": "b9dd37e9b8488f4c8f974d80aa4b4ef0dca1929fa7e1a38f1b44f9932e583695",
+  "photo_sha256": "887a5bd0046d807addac053d6f28fd84d4c7f7ce64f276f7ae76aa834662c3cb",
+  "side_by_side": "docs/RESEARCH/photo-match/holmes_building_1893/wallace_1895-side-by-side.jpg",
+  "verdict": "differs",
+  "differences": [
+    {
+      "what": "Telegraph poles, wires, the railroad gates, tracks, sidewalk, curb and people: the scene draws them",
+      "status": "not shown"
+    },
+    {
+      "what": "Top storey in the burnt state: the height, the surviving brick piers and the stud frames follow the picture; which single laths hang, and the soot patches, do not match one by one",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Window sashes: the photograph's sash bars are darker than the render's. The shared window shader fixes that paint for every building",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Blinds and curtains differ from window to window",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The dark board with a line of script over the awning at 6304 cannot be read and is left out",
+      "status": "not shown"
+    },
+    {
+      "what": "Goods, papers and the crowd in and before the shop windows",
+      "status": "not shown"
+    },
+    {
+      "what": "The brick reads redder and a little darker than the photograph's grey; its real colour is not known",
+      "status": "within tolerance"
+    }
+  ]
+}

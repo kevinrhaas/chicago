@@ -1,0 +1,26 @@
+{
+ "id": "postcard_womans_temple_c1907",
+ "type": "photograph",
+ "citation": "'Woman's Temple, Chicago, Ill.' Coloured postcard from the north-east, over the crossing.",
+ "author": "publisher not read",
+ "date": "undated; about 1907 by its style",
+ "describes_date": "c. 1900-1907",
+ "repository": "Preservation Chicago, essay on the Woman's Temple (secondary reproduction)",
+ "url": "https://preservationchicago.org/wp-content/uploads/2022/01/1439.jpg",
+ "locator": "The whole card.",
+ "tier": 1,
+ "rights_status": "check_required",
+ "rights_note": "A secondary web reproduction that names no photographer or date, so its rights are not settled here. Only forms, counts, places and proportions are read from it; no asset is taken from the image.",
+ "asset_use": "cross_check",
+ "verified": true,
+ "access_notes": "Read 2027-01-02.",
+ "note": "The only picture found that shows the Monroe Street front square enough to read, with the door of Willard Hall at its west end. The colours were added by the printer and are not evidence.",
+ "what_it_supplies": [
+  "the Monroe Street front, its three great bays and the Willard Hall porch",
+  "the slate roofs and the ridge from the north"
+ ],
+ "what_it_does_not_supply": [
+  "true colour",
+  "a date"
+ ]
+}

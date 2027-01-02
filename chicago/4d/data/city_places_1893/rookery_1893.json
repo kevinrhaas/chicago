@@ -1,0 +1,420 @@
+{
+ "id": "rookery_1893",
+ "module": "rookery",
+ "scene": "1893_downtown",
+ "label": "The Rookery",
+ "note": "Burnham & Root built these offices in 1886-88 and had their own offices here. The middle doors on LaSalle Street stand open: walk through the marble vestibule, past the lifts, into the court under its roof of iron and glass. The stairs, lamps and balustrades follow three photographs of 1888. Frank Lloyd Wright covered much of this ironwork in white marble and gold in 1905-07, so that lobby is not shown.",
+ "confidence": "documented",
+ "source_ids": [
+  "inland_architect_1888_07_rookery_plates",
+  "chicago_architectural_photographing_rookery_1891",
+  "chicagology_goldenage_103",
+  "rookery_photograph_c1912",
+  "habs_rookery_il_1030_drawings"
+ ],
+ "corner": "south-east corner of LaSalle and Adams streets; the origin is the lot corner at the crossing, the building's north-west corner",
+ "address": "LaSalle Street, south-east corner of Adams (217 LaSalle in the 1904 directory; 209 South LaSalle Street after the renumbering)",
+ "parts": [
+  {
+   "ring": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     -24.1
+    ],
+    [
+     1.45,
+     -24.1
+    ],
+    [
+     1.45,
+     -26.2
+    ],
+    [
+     1.75,
+     -26.2
+    ],
+    [
+     1.75,
+     -24.3
+    ],
+    [
+     9.4,
+     -24.3
+    ],
+    [
+     9.4,
+     -24.65
+    ],
+    [
+     15.05,
+     -24.65
+    ],
+    [
+     15.05,
+     -22.25
+    ],
+    [
+     18.05,
+     -22.25
+    ],
+    [
+     18.05,
+     -19.35
+    ],
+    [
+     19.75,
+     -17.65
+    ],
+    [
+     28.4,
+     -17.65
+    ],
+    [
+     28.4,
+     -5.2
+    ],
+    [
+     33.9,
+     -5.2
+    ],
+    [
+     33.9,
+     -1.62
+    ],
+    [
+     34.6,
+     -1.62
+    ],
+    [
+     34.6,
+     -1.35
+    ],
+    [
+     33.2,
+     -1.35
+    ],
+    [
+     33.2,
+     0
+    ]
+   ],
+   "top": 47,
+   "label": "building, north-west part"
+  },
+  {
+   "ring": [
+    [
+     38.9,
+     0
+    ],
+    [
+     38.9,
+     -1.35
+    ],
+    [
+     36.0,
+     -1.35
+    ],
+    [
+     36.0,
+     -1.62
+    ],
+    [
+     39.3,
+     -1.62
+    ],
+    [
+     39.3,
+     -5.2
+    ],
+    [
+     41.2,
+     -5.2
+    ],
+    [
+     41.2,
+     -9.5
+    ],
+    [
+     30.7,
+     -9.5
+    ],
+    [
+     30.7,
+     -17.65
+    ],
+    [
+     33.65,
+     -17.65
+    ],
+    [
+     33.65,
+     -36.45
+    ],
+    [
+     19.75,
+     -36.45
+    ],
+    [
+     18.05,
+     -34.75
+    ],
+    [
+     18.05,
+     -31.85
+    ],
+    [
+     15.05,
+     -31.85
+    ],
+    [
+     15.05,
+     -29.75
+    ],
+    [
+     9.4,
+     -29.75
+    ],
+    [
+     9.4,
+     -30.1
+    ],
+    [
+     1.75,
+     -30.1
+    ],
+    [
+     1.75,
+     -27.7
+    ],
+    [
+     1.45,
+     -27.7
+    ],
+    [
+     1.45,
+     -29.9
+    ],
+    [
+     0,
+     -29.9
+    ],
+    [
+     0,
+     -53.9
+    ],
+    [
+     50.9,
+     -53.9
+    ],
+    [
+     50.9,
+     0
+    ]
+   ],
+   "top": 47,
+   "label": "building, south and east part"
+  },
+  {
+   "ring": [
+    [
+     27.4,
+     -28.8
+    ],
+    [
+     33.65,
+     -28.8
+    ],
+    [
+     33.65,
+     -25.3
+    ],
+    [
+     27.4,
+     -25.3
+    ]
+   ],
+   "top": 3.5,
+   "label": "grand stair"
+  },
+  {
+   "ring": [
+    [
+     25.75,
+     -29.8
+    ],
+    [
+     27.4,
+     -29.8
+    ],
+    [
+     27.4,
+     -24.3
+    ],
+    [
+     25.75,
+     -24.3
+    ]
+   ],
+   "top": 1,
+   "label": "foot of the grand stair"
+  },
+  {
+   "ring": [
+    [
+     17.7,
+     -24.83
+    ],
+    [
+     18.3,
+     -24.83
+    ],
+    [
+     18.3,
+     -24.23
+    ],
+    [
+     17.7,
+     -24.23
+    ]
+   ],
+   "top": 3.2,
+   "label": "column under the gallery"
+  },
+  {
+   "ring": [
+    [
+     17.7,
+     -29.87
+    ],
+    [
+     18.3,
+     -29.87
+    ],
+    [
+     18.3,
+     -29.27
+    ],
+    [
+     17.7,
+     -29.27
+    ]
+   ],
+   "top": 3.2,
+   "label": "column under the gallery"
+  },
+  {
+   "ring": [
+    [
+     15.7,
+     -24.72
+    ],
+    [
+     16.3,
+     -24.72
+    ],
+    [
+     16.3,
+     -24.12
+    ],
+    [
+     15.7,
+     -24.12
+    ]
+   ],
+   "top": 3.2,
+   "label": "column under the gallery"
+  },
+  {
+   "ring": [
+    [
+     15.7,
+     -29.98
+    ],
+    [
+     16.3,
+     -29.98
+    ],
+    [
+     16.3,
+     -29.38
+    ],
+    [
+     15.7,
+     -29.38
+    ]
+   ],
+   "top": 3.2,
+   "label": "column under the gallery"
+  },
+  {
+   "ring": [
+    [
+     17.8,
+     -20.92
+    ],
+    [
+     18.4,
+     -20.92
+    ],
+    [
+     18.4,
+     -20.32
+    ],
+    [
+     17.8,
+     -20.32
+    ]
+   ],
+   "top": 3.2,
+   "label": "column under the gallery"
+  },
+  {
+   "ring": [
+    [
+     17.8,
+     -33.78
+    ],
+    [
+     18.4,
+     -33.78
+    ],
+    [
+     18.4,
+     -33.18
+    ],
+    [
+     17.8,
+     -33.18
+    ]
+   ],
+   "top": 3.2,
+   "label": "column under the gallery"
+  }
+ ],
+ "scene_supplies": "Sidewalks, curbs, streets and gas lamps. The two lamps on iron brackets at the LaSalle corners belong to the building. Floors inside are level with the walk. Quincy Street runs along v -53.9 and the alley called Rookery Place along u 50.9. The ways open to a visitor are the middle doors on LaSalle Street and the west pair on Adams.",
+ "stand": {
+  "u": -24,
+  "v": 20,
+  "look": [
+   10,
+   -14,
+   18
+  ],
+  "label": "across the crossing of LaSalle and Adams"
+ },
+ "liberties": [
+  "Colours: the Tribune of 1888 gives dark brown brick, brown terra cotta and white marble with gold; the exact shades are chosen.",
+  "Carving is built from simple scrolls, studs and leaves where the plates show finer work.",
+  "Rookery Place, on the east: no picture shows it. It repeats the Quincy Street front.",
+  "The walls of the light court above the glass: their windows follow the survey of 1967 and the white glazed brick is the usual account; a report of the design in 1886 says buff.",
+  "The Adams Street hall and the west side of the LaSalle vestibule: the plan is known, their finish is matched to the east side.",
+  "The leaded pattern of the roof glass is drawn as plain squares.",
+  "Rooms behind the shop and office windows are guesses.",
+  "The flagpole's height above its cap is estimated from the photographs."
+ ]
+}

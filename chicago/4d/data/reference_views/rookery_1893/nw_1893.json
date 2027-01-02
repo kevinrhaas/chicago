@@ -1,0 +1,45 @@
+{
+  "image_px": [
+    440,
+    682
+  ],
+  "principal_px": [
+    220.0,
+    388.87
+  ],
+  "focal_px": 387.49,
+  "eye": [
+    -27.572,
+    23.02,
+    17.179
+  ],
+  "basis_right_up_forward": [
+    [
+      -0.683614,
+      -0.729844,
+      0.0
+    ],
+    [
+      0.002155,
+      -0.002019,
+      0.999996
+    ],
+    [
+      0.72984,
+      -0.683611,
+      -0.002953
+    ]
+  ],
+  "fit": {
+    "points": 15,
+    "mean_px": 2.9,
+    "worst_px": 7.4
+  },
+  "structure_id": "rookery_1893",
+  "module": "rookery",
+  "photo": "nw_1893.jpg",
+  "sky": "overcast",
+  "source_id": "chicagology_goldenage_103",
+  "credit": "photographer not named; picture dated 1893 on the Chicagology page",
+  "solve": "Scale from the lot and the survey of 1967 (HABS IL-1030): 53.9 m on LaSalle Street and 50.9 m on Adams. The heights of the strings, cornices and turret tips were found from the 1888-1912 views together. Points: the north-west and north-east corners at each string, and the turrets. Mean miss 2.9 px, worst 7.4 px."
+}

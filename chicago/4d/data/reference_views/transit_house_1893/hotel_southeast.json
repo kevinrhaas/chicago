@@ -1,0 +1,66 @@
+{
+ "structure_id": "transit_house_1893",
+ "module": "stock-yards-hotel",
+ "source_id": "postcard_transit_house_southeast",
+ "photo": "hotel_southeast.jpg",
+ "solve": "Corners, eaves, gables and windows of the south and east fronts on the atlas plan. Mean error about 5 px. A tinted, retouched card.",
+ "image_px": [
+  1600,
+  1011
+ ],
+ "principal_px": [
+  800.0,
+  894.66
+ ],
+ "focal_px": 1974.65,
+ "eye": [
+  232.385,
+  -112.591,
+  1.595
+ ],
+ "basis_right_up_forward": [
+  [
+   0.633595,
+   0.773618,
+   0.008546
+  ],
+  [
+   -0.006305,
+   -0.005882,
+   0.999963
+  ],
+  [
+   -0.773639,
+   0.633625,
+   -0.001151
+  ]
+ ],
+ "fit": {
+  "points": 41,
+  "mean_px": 5.0,
+  "worst_px": 18.9
+ },
+ "sun_uvy": [
+  0.8,
+  0.25,
+  0.75
+ ],
+ "aim": [
+  180,
+  -70
+ ],
+ "others": [
+  {
+   "module": "stock-yards-town",
+   "e": 0,
+   "n": 0,
+   "deg": 0
+  },
+  {
+   "module": "stock-yards",
+   "e": 0,
+   "n": 0,
+   "deg": 0
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+  "structure_id": "womans_temple_1893",
+  "module": "womans-temple",
+  "source_id": "rand_mcnally_pictorial_chicago_1893_womans_temple",
+  "photo": "rand-mcnally-1893.jpg",
+  "sun_uvy": [
+    0.66,
+    -0.24,
+    0.71
+  ],
+  "solve": "Plan points come from the architects' second-floor plan of July 1891 at 25.1 px a metre, heights from solving this view and the 1906 view together; the points are string courses and the cornice at the turrets, arch crowns and the corner from the walk to the coping.",
+  "credit": "photographer not named; Rand, McNally & Co.'s Pictorial Chicago, 1893, leaf 38, \"The Woman's Temple, LaSalle and Monroe Streets\"; retouched",
+  "image_px": [
+    1249,
+    1600
+  ],
+  "principal_px": [
+    641.68,
+    1067.99
+  ],
+  "focal_px": 1048.23,
+  "eye": [
+    31.958,
+    19.868,
+    13.548
+  ],
+  "basis_right_up_forward": [
+    [
+      -0.669272,
+      0.742994,
+      0.00586
+    ],
+    [
+      0.009509,
+      0.000679,
+      0.999955
+    ],
+    [
+      -0.742956,
+      -0.669298,
+      0.007519
+    ]
+  ],
+  "fit": {
+    "points": 24,
+    "mean_px": 3.4,
+    "worst_px": 7.9
+  }
+}

@@ -35,7 +35,10 @@ import { photoStrip, PHOTO_LAYER as L, PHOTO_TILE_M, PHOTO_STRENGTH, PHOTO_RELIE
 import { paneQuads, paneVertex, paneProject, paneHead, paneGlsl } from './fair-openings-1893.js';
 import { treadGlsl, treadLibrary } from './fair-paving-1893.js';
 
-export const FAMILY = Object.freeze({ mixed: 0, wood: 1, iron: 2, stone: 3, staff: 4, ground: 5, vehicle: 6, brick: 7, frame: 8, cloth: 9, signpaint: 10, carved: 11 });
+export const FAMILY = Object.freeze({ mixed: 0, wood: 1, iron: 2, stone: 3, staff: 4, ground: 5, vehicle: 6, brick: 7, frame: 8, cloth: 9, signpaint: 10, carved: 11,
+  // the city buildings' own (city-kit-1893.js): windows whose vertex colour is the sash paint and whose pane the
+  // kit measures itself (one sash over one, one fixed light, two over two), smooth pressed brick, rock-faced stone
+  sash: 12, light: 13, sash4: 14, pressed: 15, rock: 16 });
 
 /** Mesh name → family, first match wins. The record's own material where it states one
  *  (data/context/1893.json: the Grand "buff brick", Hotel Ingram "brick", the Epworth "staff"),
@@ -146,6 +149,11 @@ float fpNoise(vec2 p) {
   vec2 i = floor(p); vec2 f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
   return mix(mix(fpHash(i), fpHash(i + vec2(1.0, 0.0)), u.x), mix(fpHash(i + vec2(0.0, 1.0)), fpHash(i + vec2(1.0, 1.0)), u.x), u.y);
 }
+// A quarry face: broad hollows with sharp arrises, then the grain. Metres, about 0 to 1.
+float fairRockFace(vec2 p) {
+  float a = abs(fpNoise(p * 3.1 + 5.3) * 2.0 - 1.0), b = abs(fpNoise(p * 8.3 + 1.7) * 2.0 - 1.0);
+  return a * 0.55 + b * 0.3 + fpNoise(p * 27.0) * 0.15;
+}
 float fairPhotoHeight = 0.5;
 float fairPhotoRelief = 0.0;
 ${treadLibrary}
@@ -169,6 +177,9 @@ int fairPhotoLayer(int family, vec3 c, float ny, out float k) {
   bool pale = lum > 0.3 && sat < 0.35;
   bool roof = ny > 0.22 && ny < 0.96;
   bool top = ny >= 0.96;
+  if (family >= 12 && family <= 14) return -1;
+  if (family == 15) { k = 0.5; return ${L.brick}; }
+  if (family == 16) return ${L.stone};
   if (green) return -1;
   if (family == 5) return ${L.dirt};
   if (family == 4) {
@@ -304,7 +315,7 @@ ${paneGlsl}
         fairLine = 0.45 * fpGroove(fpRepeat(fairUv.y, pitch), 0.008, fairPx.y)
           + 0.3 * fpGroove(fpRepeat(u, pitch * 1.6), 0.005, fairPx.x);
         diffuseColor.rgb *= 0.88 + 0.24 * fpHash(vec2(floor(u / (pitch * 1.6)), course));
-      } else if (fairLayer == ${L.stone}) {
+      } else if (fairLayer == ${L.stone} && vFairFamily < 15.5) {
         float course = floor(fairUv.y / 0.56);
         float u = fairUv.x + 0.55 * mod(course, 2.0);
         fairLine = 0.4 * (fpGroove(fpRepeat(fairUv.y, 0.56), 0.006, fairPx.y) + fpGroove(fpRepeat(u, 1.1), 0.006, fairPx.x));
@@ -323,6 +334,14 @@ ${paneGlsl}
       float fairPitch = tile / fairTexels;
       fairPhotoRelief = min(0.035, 0.6 * fairPitch) * FAIR_RELIEF[fairLayer] * fairK
         * max(${NEAR_RELIEF_FLOOR.toFixed(2)}, 1.0 / (1.0 + fairNear));
+      if (vFairFamily > 15.5) {
+        // rock-faced work: the builder draws the joints, this breaks the face
+        float rockFade = 1.0 - smoothstep(0.02, 0.12, max(fairPx.x, fairPx.y));
+        float rock = fairRockFace(fairUv);
+        fairPhotoHeight = mix(0.5, rock, rockFade);
+        fairPhotoRelief = 0.075;
+        diffuseColor.rgb *= 0.74 + 0.5 * mix(0.5, rock, max(rockFade, 0.35));
+      }
       // the broad wander, two octaves (about 6 m and 1.5 m), and on walls the runs of wash and
       // grime down from sills and cornices: long up the face, narrow along it
       float fairWander = fpNoise(fairUv * 0.17 + 3.1) * 0.6 + fpNoise(fairUv * 0.7 + 7.7) * 0.4;

@@ -1,0 +1,32 @@
+{
+  "structure_id": "stock_yards_gate_1893",
+  "view": "gate_1891",
+  "model": "renderers/web/js/city-1893/stock-yards-gate.js",
+  "model_sha256": "d0780eccab9c53de0e2d17e539ba80ac473a6eb4c67c7aa13c802f27468d590b",
+  "camera_sha256": "30cfe98a2781a3212ed3eaeaf20964a257ccfce335a6496a1eb5dc12c367f982",
+  "photo_sha256": "045dd2b424c4f8c07a8413138981964517a59168b58e6cf62929f104385d506f",
+  "side_by_side": "docs/RESEARCH/photo-match/stock_yards_gate_1893/gate_1891-side-by-side.jpg",
+  "verdict": "differs",
+  "differences": [
+    {
+      "what": "The Exchange Building through the arch stood with its bays at the wrong spacing; moved to this picture and now within 9 px",
+      "status": "fixed"
+    },
+    {
+      "what": "The middle roof is printed almost white in the half-tone and only its foot can be seen; the later photograph gives its shape",
+      "status": "not shown"
+    },
+    {
+      "what": "People, a hand truck, telegraph poles and trees",
+      "status": "not shown"
+    },
+    {
+      "what": "The grille's scrolls and the wall's broken stone faces differ piece by piece",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The carved marks on the oriel panel cannot be read",
+      "status": "within tolerance"
+    }
+  ]
+}

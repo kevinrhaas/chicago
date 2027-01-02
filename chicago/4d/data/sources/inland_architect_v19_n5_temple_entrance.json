@@ -1,0 +1,26 @@
+{
+ "id": "inland_architect_v19_n5_temple_entrance",
+ "type": "photograph",
+ "citation": "'Entrance, The Temple, Chicago. Burnham & Root, Architects.' Photogravure plate, The Inland Architect and News Record, volume XIX, number 5.",
+ "author": "Inland Architect Press; photographer not named",
+ "date": "volume XIX, number 5 (1892)",
+ "describes_date": "c. 1892",
+ "repository": "Preservation Chicago, essay on the Woman's Temple (secondary reproduction)",
+ "url": "https://preservationchicago.org/wp-content/uploads/2022/01/1441.jpg",
+ "locator": "The whole plate with its printed title, 693 x 992 px.",
+ "tier": 1,
+ "rights_status": "public_domain",
+ "rights_note": "Published in the United States before 1931, so in the public domain. The reference copy for the image gate is a reduced copy of the plate; no texture or traced mesh is taken from it.",
+ "asset_use": "cross_check",
+ "verified": true,
+ "access_notes": "Read 2027-01-02.",
+ "note": "The clearest picture of the stonework at street level. METROPOLITAN ... BANK is lettered on the glass over the doors.",
+ "what_it_supplies": [
+  "the entrance arch, its carving, pedestals, corbels and balustrade",
+  "the coursing of the rough granite"
+ ],
+ "what_it_does_not_supply": [
+  "colour",
+  "the iron screen, lost in shadow"
+ ]
+}

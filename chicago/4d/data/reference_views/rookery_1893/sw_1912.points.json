@@ -1,0 +1,232 @@
+{
+ "image_px": [
+  1280,
+  1637
+ ],
+ "free": [
+  "focal",
+  "rise",
+  "shift",
+  "roll"
+ ],
+ "start": {
+  "eye": [
+   -35,
+   -90,
+   28
+  ],
+  "look": [
+   5,
+   -50,
+   25
+  ],
+  "focal_px": 1400
+ },
+ "points": [
+  {
+   "name": "SW turret tip",
+   "uvy": [
+    0.52,
+    -53.4,
+    51.6
+   ],
+   "px": [
+    627,
+    126
+   ]
+  },
+  {
+   "name": "SW arris, string 8th",
+   "uvy": [
+    -0.15,
+    -54.05,
+    29.25
+   ],
+   "px": [
+    638.7,
+    657
+   ]
+  },
+  {
+   "name": "SW arris, string 5th",
+   "uvy": [
+    -0.15,
+    -54.05,
+    17.45
+   ],
+   "px": [
+    645,
+    948
+   ]
+  },
+  {
+   "name": "SW arris, granite cornice",
+   "uvy": [
+    -0.15,
+    -54.05,
+    9.1
+   ],
+   "px": [
+    644,
+    1148
+   ]
+  },
+  {
+   "name": "SW plinth foot",
+   "uvy": [
+    -0.25,
+    -54.15,
+    0
+   ],
+   "px": [
+    655,
+    1387
+   ],
+   "weight": 0.5
+  },
+  {
+   "name": "pavilion turret S tip",
+   "uvy": [
+    -0.05,
+    -32.75,
+    54.9
+   ],
+   "px": [
+    389,
+    343
+   ]
+  },
+  {
+   "name": "pavilion turret N tip",
+   "uvy": [
+    -0.05,
+    -21.15,
+    54.9
+   ],
+   "px": [
+    314,
+    446
+   ]
+  },
+  {
+   "name": "SE turret tip",
+   "uvy": [
+    50.4,
+    -53.4,
+    51.6
+   ],
+   "px": [
+    1100.7,
+    543.3
+   ]
+  },
+  {
+   "name": "arch crown Quincy 1",
+   "uvy": [
+    4.2,
+    -53.9,
+    39.72
+   ],
+   "px": [
+    704,
+    446.7
+   ]
+  },
+  {
+   "name": "arch crown Quincy triple",
+   "uvy": [
+    25.4,
+    -53.9,
+    39.72
+   ],
+   "px": [
+    950,
+    595
+   ]
+  },
+  {
+   "name": "arch crown Quincy 9",
+   "uvy": [
+    46.4,
+    -53.9,
+    39.72
+   ],
+   "px": [
+    1093,
+    682.7
+   ]
+  },
+  {
+   "name": "arch crown LaSalle 8",
+   "uvy": [
+    0,
+    -50,
+    39.72
+   ],
+   "px": [
+    580,
+    448.6
+   ]
+  },
+  {
+   "name": "lower arch LaSalle 8",
+   "uvy": [
+    0,
+    -50,
+    28.1
+   ],
+   "px": [
+    588,
+    720
+   ]
+  },
+  {
+   "name": "lower arch LaSalle 5",
+   "uvy": [
+    0,
+    -35.95,
+    28.1
+   ],
+   "px": [
+    429,
+    796
+   ]
+  },
+  {
+   "name": "entrance arch, outer crown",
+   "uvy": [
+    -0.3,
+    -26.95,
+    7.45
+   ],
+   "px": [
+    362.7,
+    1140
+   ]
+  },
+  {
+   "name": "NW arris, string 5th",
+   "uvy": [
+    -0.15,
+    0.1,
+    17.45
+   ],
+   "px": [
+    231.7,
+    997
+   ]
+  },
+  {
+   "name": "NW arris, granite cornice",
+   "uvy": [
+    -0.15,
+    0.1,
+    9.1
+   ],
+   "px": [
+    232.7,
+    1092
+   ]
+  }
+ ]
+}

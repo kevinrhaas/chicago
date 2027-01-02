@@ -1,0 +1,25 @@
+{
+  "id": "chicagology_city_hall_vi_page",
+  "type": "website",
+  "citation": "\"City Hall VI.\" Chicagology, with transcriptions from Andreas, the Chicago Tribune and the Inter Ocean.",
+  "author": "Chicagology",
+  "date": "undated web page",
+  "describes_date": "1877-1908",
+  "repository": "Chicagology",
+  "url": "https://chicagology.com/goldenage/goldenage126/",
+  "locator": "The whole page.",
+  "rights_status": "check_required",
+  "rights_note": "Cited for facts only.",
+  "access_notes": "Read at full size on 2027-01-02.",
+  "note": "Gathers the building's history and pictures, including the atlas plan, the 1908 wrecking photograph used in the joint camera fit and the contract history of the two halves.",
+  "what_it_supplies": [
+    "the dates and architects of the two halves",
+    "the wrecking photograph of 1908, used only to fix heights"
+  ],
+  "what_it_does_not_supply": [
+    "measured drawings"
+  ],
+  "tier": 2,
+  "asset_use": "cross_check",
+  "verified": true
+}

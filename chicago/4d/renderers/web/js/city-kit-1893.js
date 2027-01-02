@@ -19,6 +19,7 @@
  */
 import * as THREE from 'three';
 import { FAMILY as F } from './fair-photo-1893.js';
+import { paneQuads } from './fair-openings-1893.js';
 import { roundNormals, CREASE_DEG } from './round-normals-1893.js';
 
 /** A surface: a colour and the family that chooses its photograph. */
@@ -26,6 +27,10 @@ export const mat = (c, f) => Object.freeze({ c, f });
 export const M = Object.freeze({
   brickRed: mat('#8d4a37', F.brick), brickDark: mat('#6f3a2e', F.brick), brickBuff: mat('#b98f63', F.brick),
   commonBrick: mat('#a8795a', F.brick),
+  // smooth pressed brick: fine joints, an even tone
+  pressedRed: mat('#8d4a37', F.pressed), pressedBrown: mat('#6f4334', F.pressed), pressedBuff: mat('#b98f63', F.pressed),
+  // rock-faced (quarry-faced) stone: the face is broken by the shader, the joints are yours to draw
+  rockLimestone: mat('#b3a78f', F.rock), rockGranite: mat('#7f5348', F.rock), rockBrown: mat('#6d4b3c', F.rock),
   brownstone: mat('#6d4b3c', F.stone), sandstone: mat('#a98f6f', F.stone), limestone: mat('#cfc4ad', F.stone),
   granite: mat('#9a938a', F.stone), redGranite: mat('#7f5348', F.stone),
   // carved or moulded work: a faint wander and no courses
@@ -102,20 +107,21 @@ function dedupe(pts) {
 }
 
 class Buffer {
-  constructor() { this.p = []; this.c = []; this.f = []; this.uv = []; }
+  constructor() { this.p = []; this.c = []; this.f = []; this.uv = []; this.panes = []; }
 }
 
 export function cityKit({ detail = 'full', name = 'building' } = {}) {
   const light = detail === 'light';
-  const solid = new Buffer(), plate = new Buffer(), signs = new Buffer();
+  const solid = new Buffer(), plate = new Buffer(), daylit = new Buffer(), signs = new Buffer();
   const colours = new Map();
   const stack = [];
   let frame = null;
   const rgb = (c) => { let v = colours.get(c); if (!v) { const k = new THREE.Color(c); colours.set(c, v = [k.r, k.g, k.b]); } return v; };
   const place = (q) => (frame ? [frame[0] + q[0] * frame[2] - q[1] * frame[3], frame[1] + q[0] * frame[3] + q[1] * frame[2], frame[4] + q[2]] : q);
 
-  function push(buffer, q, m, uv) {
+  function push(buffer, q, m, uv, pane) {
     const [e, n, y] = place(q);
+    if (pane) buffer.panes.push(buffer.f.length, ...pane);
     buffer.p.push(e, y, -n);
     buffer.c.push(...rgb(m.c)); buffer.f.push(m.f);
     if (uv) buffer.uv.push(uv[0], uv[1]);
@@ -133,6 +139,8 @@ export function cityKit({ detail = 'full', name = 'building' } = {}) {
   /** Triangles and quads in [e, n, y], wound counter-clockwise seen from outside. */
   kit.tri = (a, b, c, m) => { push(solid, a, m); push(solid, b, m); push(solid, c, m); };
   kit.quad = (a, b, c, d, m) => { kit.tri(a, b, c, m); kit.tri(a, c, d, m); };
+  /** Figured roof glass through 3 or more points in any plane: daylight comes through it, no shadow. */
+  kit.pane = (pts, m = M.glass) => { for (let i = 1; i < pts.length - 1; i++) for (const q of [pts[0], pts[i], pts[i + 1]]) push(daylit, q, m); };
   const fan = (pts, m, flip) => { for (let i = 1; i < pts.length - 1; i++) flip ? kit.tri(pts[0], pts[i + 1], pts[i], m) : kit.tri(pts[0], pts[i], pts[i + 1], m); };
   function triangles(ring, holes = []) {
     const V = (r) => r.map(([x, y]) => new THREE.Vector2(x, y));
@@ -212,14 +220,22 @@ export function cityKit({ detail = 'full', name = 'building' } = {}) {
     for (let i = 1; i < path.length; i++) at.push(at[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]));
     const W = { length: at[at.length - 1], at, points: path };
     const segment = (s) => { let i = 0; while (i < at.length - 2 && s > at[i + 1] - 1e-9) i++; return i; };
+    // z runs square to the wall's own face; only the corner itself stands on the mitre, and a
+    // recessed point stops there.
     W.point = (s, y, z = 0, i = segment(s)) => {
-      const t = (s - at[i]) / (at[i + 1] - at[i]), a = path[i], b = path[i + 1], m = miters[i], k = miters[i + 1];
-      return [lerp(a[0] + z * m[0], b[0] + z * k[0], t), lerp(a[1] + z * m[1], b[1] + z * k[1], t), y];
+      const a = path[i], b = path[i + 1], l = at[i + 1] - at[i], d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], m = miters[i], k = miters[i + 1];
+      const lo = z * (m[0] * d[0] + m[1] * d[1]), hi = l + z * (k[0] * d[0] + k[1] * d[1]);
+      let t = s - at[i];
+      if (Math.abs(t) < 1e-6) t = lo;
+      else if (Math.abs(t - l) < 1e-6) t = hi;
+      else if (lo < hi) t = Math.min(Math.max(t, t > 0 ? Math.min(lo, l) : t), t < l ? Math.max(hi, 0) : t);
+      return [a[0] + d[0] * t + d[1] * z, a[1] + d[1] * t - d[0] * z, y];
     };
     /** Plan path of this wall's own line between s0 and s1, pushed out by z. */
     W.run = (s0, s1, z = 0) => [s0, ...at.filter((v) => v > s0 + 1e-4 && v < s1 - 1e-4), s1].map((s) => W.point(s, 0, z).slice(0, 2));
     /** A convex polygon of [s, y, z], split where the path turns. */
-    function poly(pts, m, buffer = solid) {
+    // `pane` [s, y, w, h]: this polygon is part of that window light (its lower left corner and size)
+    function poly(pts, m, buffer = solid, pane = null) {
       const s0 = Math.min(...pts.map((p) => p[0])), s1 = Math.max(...pts.map((p) => p[0]));
       for (let i = 0; i < at.length - 1; i++) {
         const lo = i === 0 ? -Infinity : at[i], hi = i === at.length - 2 ? Infinity : at[i + 1];
@@ -239,7 +255,8 @@ export function cityKit({ detail = 'full', name = 'building' } = {}) {
         }
         if (q.length < 3) continue;
         const v = q.map((p) => W.point(p[0], p[1], p[2], i));
-        for (let j = 1; j < v.length - 1; j++) { push(buffer, v[0], m); push(buffer, v[j], m); push(buffer, v[j + 1], m); }
+        const in_ = pane ? q.map((p) => [p[0] - pane[0], p[1] - pane[1], pane[2], pane[3]]) : q;
+        for (let j = 1; j < v.length - 1; j++) for (const k of [0, j, j + 1]) push(buffer, v[k], m, null, pane ? in_[k] : null);
       }
     }
     W.poly = poly;
@@ -299,49 +316,72 @@ export function cityKit({ detail = 'full', name = 'building' } = {}) {
     };
     /**
      * Sash and glass inside an opening, set back `reveal` from depth z.
-     * type: 'sash' (double hung, drawn by the pane shader), 'plate' (one clear sheet), 'door',
-     * 'louvre', 'board', 'none'. lights: shares across, e.g. [1, 2, 1]. transom: height of a
-     * bar measured down from the spring of the head.
+     * type: 'sash' (drawn by the pane shader: `frame` is the sash's paint), 'plate' (one clear
+     * sheet), 'door', 'louvre', 'board', 'none'. lights: shares across, e.g. [1, 2, 1].
+     * transom: height of a bar measured down from the spring of the head; without one an arched
+     * sash fills its head in one sheet. panes: '1/1' (the default), '1' (one fixed light) or '2/2'.
      */
+    const PANES = { '1/1': F.sash, 1: F.light, '2/2': F.sash4 };
+    function clipTo(ring, x0, x1, y0, y1) {
+      let q = ring;
+      for (const [k, edge, sign] of [[0, x0, 1], [0, x1, -1], [1, y0, 1], [1, y1, -1]]) {
+        const out = [];
+        q.forEach((a, j) => {
+          const b = q[(j + 1) % q.length], da = (a[k] - edge) * sign, db = (b[k] - edge) * sign;
+          if (da >= 0) out.push(a);
+          if ((da > 0 && db < 0) || (da < 0 && db > 0)) { const t = da / (da - db); out.push([lerp(a[0], b[0], t), lerp(a[1], b[1], t)]); }
+        });
+        q = out; if (q.length < 3) return null;
+      }
+      return dedupe(q);
+    }
     function fill(o, z) {
-      const { type = 'sash', frame: fm = M.paintWhite, lights = [1], transom = 0, bar = 0.07, panel = 0, glass = M.glass } = o.sash ?? {};
+      const { type = 'sash', frame: fm = M.paintWhite, lights = [1], transom = 0, bar = 0.07, panel = 0, glass = M.glass, panes = '1/1' } = o.sash ?? {};
       if (type === 'none') return;
       const ring = outline(o), l = o.s - o.w / 2, r = o.s + o.w / 2, top = o.y + o.h;
       const spring = o.head && o.head !== 'flat' ? Math.min(...ring.slice(2).map((p) => p[1])) : top;
-      const jamb = Math.min(0.07, o.w * 0.06), g = z - 0.03;
-      const sheet = (ringPts) => { if (type === 'plate') { for (const t of triangles(ringPts)) poly(t.map(([s, y]) => [s, y, g]), glass, plate); } else if (type === 'louvre') W.face(ringPts, g, fm); else if (type === 'board') W.face(ringPts, g, fm); else W.face(ringPts, g, glass); };
+      const arched = spring < top - 1e-4, jamb = Math.min(0.07, o.w * 0.06), g = z - 0.03;
+      // one light: the part of the opening between x0 and x1, y0 and y1
+      const sheet = (x0, x1, y0, y1, kind) => {
+        const q = clipTo(ring, x0, x1, y0, y1);
+        if (!q) return;
+        if (type === 'plate') poly(q.map(([s, y]) => [s, y, g]), glass, plate);
+        else if (type === 'louvre' || type === 'board') W.face(q, g, fm);
+        else poly(q.map(([s, y]) => [s, y, g]), mat(fm.c, PANES[kind] ?? F.sash), solid, [x0, y0, x1 - x0, Math.min(y1, top) - y0]);
+      };
       const inner = (a, b, y0, y1) => {
         if (type === 'door') {
-          const k = y0 + (y1 - y0) * (o.sash.solid ?? 0.42);
+          const k = y0 + (Math.min(y1, spring) - y0) * (o.sash.solid ?? 0.42);
           W.rect(a, b, y0, k, g + 0.02, fm);
-          if (!light) for (const [u, v] of [[a + 0.1, b - 0.1]]) W.box(u, v, y0 + 0.14, k - 0.1, g + 0.02, g + 0.045, fm);
-          if (o.sash.solid !== 1) poly([[a + 0.08, k, g], [b - 0.08, k, g], [b - 0.08, y1 - 0.08, g], [a + 0.08, y1 - 0.08, g]], M.glass);
-          if (!light) { W.box(a, a + 0.08, k, y1, g, g + 0.03, fm); W.box(b - 0.08, b, k, y1, g, g + 0.03, fm); W.box(a, b, y1 - 0.08, y1, g, g + 0.03, fm); }
+          if (!light) W.box(a + 0.1, b - 0.1, y0 + 0.14, k - 0.1, g + 0.02, g + 0.045, fm);
+          if (o.sash.solid !== 1) sheet(a, b, k, y1, '1');
           return;
         }
         if (panel) { W.rect(a, b, y0, y0 + panel, g + 0.03, fm); if (!light) W.box(a + 0.1, b - 0.1, y0 + 0.08, y0 + panel - 0.08, g + 0.03, g + 0.05, fm); y0 += panel; }
-        sheet([[a, y0], [b, y0], [b, y1], [a, y1]]);
-        if (type === 'louvre' && !light) for (let y = y0 + 0.06; y < y1 - 0.04; y += 0.12) poly([[a, y, g + 0.05], [b, y, g + 0.05], [b, y + 0.07, g + 0.005], [a, y + 0.07, g + 0.005]], fm);
+        sheet(a, b, y0, y1, panes);
+        if (type === 'louvre' && !light) for (let y = y0 + 0.06; y < Math.min(y1, spring) - 0.04; y += 0.12) poly([[a, y, g + 0.05], [b, y, g + 0.05], [b, y + 0.07, g + 0.005], [a, y + 0.07, g + 0.005]], fm);
       };
-      const bodyTop = transom ? spring - transom : spring;
+      const bodyTop = transom ? spring - transom : top;
       const total = lights.reduce((a, b) => a + b, 0);
       let x = l + jamb; const span = o.w - 2 * jamb - bar * (lights.length - 1);
       lights.forEach((share, i) => {
         const w = span * share / total;
-        inner(x, x + w, o.y, bodyTop - (transom ? bar : spring < top ? 0 : 0.04));
-        if (transom) sheet([[x, bodyTop], [x + w, bodyTop], [x + w, spring - (spring < top ? 0 : 0.04)], [x, spring - (spring < top ? 0 : 0.04)]]);
-        if (i < lights.length - 1) W.box(x + w, x + w + bar, o.y, spring, g, z + 0.01, fm);
+        inner(x, x + w, o.y, transom ? bodyTop - bar : arched ? top : top - 0.04);
+        if (transom) sheet(x, x + w, bodyTop, arched ? top : top - 0.04, '1');
+        if (i < lights.length - 1) W.box(x + w, x + w + bar, o.y, arched ? Math.min(top, archTop(ring, x + w + bar / 2)) : top, g, z + 0.01, fm);
         x += w + bar;
       });
       if (transom) W.box(l, r, bodyTop - bar, bodyTop, g, z + 0.02, fm);
       W.box(l, l + jamb, o.y, spring, g, z, fm); W.box(r - jamb, r, o.y, spring, g, z, fm);
-      if (spring >= top - 1e-4) W.box(l, r, top - 0.04, top, g, z, fm);
+      if (!arched) W.box(l, r, top - 0.04, top, g, z, fm);
       else {
-        const headRing = ring.filter((p) => p[1] >= spring - 1e-6);
-        sheet(dedupe(headRing));
-        W.box(l, r, spring - bar / 2, spring + bar / 2, g, z, fm);
+        // the sash follows the head
+        const head = ring.filter((p) => p[1] >= spring - 1e-6), mid = [o.s, spring], f = Math.max(0.055, jamb);
+        const inset = head.map((p) => { const d = Math.hypot(p[0] - mid[0], p[1] - mid[1]) || 1, t = Math.max(0, 1 - f / d); return [mid[0] + (p[0] - mid[0]) * t, mid[1] + (p[1] - mid[1]) * t]; });
+        for (let i = 0; i < head.length - 1; i++) poly([head[i], head[i + 1], inset[i + 1], inset[i]].map(([s, y]) => [s, y, g + 0.03]), fm);
       }
     }
+    const archTop = (ring, s) => { let best = -Infinity; ring.forEach((a, i) => { const b = ring[(i + 1) % ring.length]; if ((a[0] - s) * (b[0] - s) <= 0 && Math.abs(a[0] - b[0]) > 1e-9) best = Math.max(best, lerp(a[1], b[1], (s - a[0]) / (b[0] - a[0]))); }); return best; };
     /**
      * The wall's skin with openings cut through it. Region: {s0, s1, y0, y1} or a `ring` of
      * [s, y] for a gable. Each opening: {s, w, y, h, head, rise, reveal, sash, jamb, sill, hood}.
@@ -412,12 +452,18 @@ export function cityKit({ detail = 'full', name = 'building' } = {}) {
       if (sides) for (const s of [s0, s1]) poly([[s, y - drop, z], [s, y - drop, z + reach], [s, y, z]], mat(stripes[0], F.cloth));
       kit.fine(() => { for (const s of [s0 + 0.05, s1 - 0.05]) kit.bar(W.point(s, y - drop, z), W.point(s, y - drop, z + reach), 0.014, M.iron); });
     };
-    /** Lettering. Give a ground colour `bg` for a board, or leave it out for cut or painted letters. */
-    W.sign = ({ text, s, y, w, h, z = 0.04, color = '#e9dfc4', bg = null, font = '700 Georgia, "Times New Roman", serif', border = null, thick = 0, spacing = 0, lines = null }) => {
+    /** Lettering. Give a ground colour `bg` for a board, or leave it out for cut or painted letters.
+     *  `tilt` turns it on the wall, degrees counter-clockwise (letters round an arch). */
+    W.sign = ({ text, s, y, w, h, tilt = 0, z = 0.04, color = '#e9dfc4', bg = null, font = '700 Georgia, "Times New Roman", serif', border = null, thick = 0, spacing = 0, lines = null }) => {
       if (thick && bg) W.box(s - w / 2, s + w / 2, y - h / 2, y + h / 2, z - thick, z - 0.004, mat(bg, F.signpaint));
       const uv = letter({ lines: lines ?? [text], w, h, color, bg, font, border, spacing });
       if (!uv) return;
       const [u0, v0, u1, v1] = uv, q = [[s - w / 2, y - h / 2, u0, v0], [s + w / 2, y - h / 2, u1, v0], [s + w / 2, y + h / 2, u1, v1], [s - w / 2, y + h / 2, u0, v1]];
+      if (tilt) {
+        const c = Math.cos(tilt * Math.PI / 180), n = Math.sin(tilt * Math.PI / 180);
+        for (const k of [0, 1, 2, 0, 2, 3]) { const ds = q[k][0] - s, dy = q[k][1] - y; push(signs, W.point(s + ds * c - dy * n, y + ds * n + dy * c, z), SIGN, [q[k][2], q[k][3]]); }
+        return q;
+      }
       // split where the wall turns, so a board on a round corner follows it
       const cuts = [s - w / 2, ...at.filter((v) => v > s - w / 2 + 1e-4 && v < s + w / 2 - 1e-4), s + w / 2];
       for (let i = 0; i < cuts.length - 1; i++) {
@@ -473,6 +519,13 @@ export function cityKit({ detail = 'full', name = 'building' } = {}) {
       g.setAttribute('_confidence', new THREE.BufferAttribute(new Float32Array(n).fill(tier), 1));
       if (uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(b.uv, 2));
       g.computeVertexNormals();
+      if (b.panes.length) {
+        // plain M.glass rectangles are still found by size; the kit's own lights are measured here
+        paneQuads(g);
+        const data = g.attributes.aFairPane?.array ?? new Int16Array(n * 4);
+        for (let i = 0; i < b.panes.length; i += 5) for (let k = 0; k < 4; k++) data[4 * b.panes[i] + k] = Math.round(b.panes[i + 1 + k] * 1000);
+        g.setAttribute('aFairPane', new THREE.BufferAttribute(data, 4));
+      }
       // curves shade round; a canted bay's corners stay corners
       const round = roundNormals(g, { corner: CREASE_DEG });
       g.setAttribute('aRoundNormal', new THREE.BufferAttribute(round?.normals ?? new Int8Array(n * 3), 3, true));
@@ -489,6 +542,12 @@ export function cityKit({ detail = 'full', name = 'building' } = {}) {
     };
     add('solid', solid, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, side: THREE.DoubleSide }));
     add('plate', plate, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide }));
+    if (daylit.p.length) { // both faces take the light that falls on the top one
+      const glass = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide });
+      glass.onBeforeCompile = (shader) => { shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_begin>', 'normal = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);\n#include <lights_fragment_begin>'); };
+      glass.customProgramCacheKey = () => 'daylit-roof-glass';
+      add('daylit', daylit, glass);
+    }
     if (canvas && signs.p.length) {
       // keep only the rows used
       let high = 64; while (high < Math.min(SIZE, cy + row)) high *= 2;

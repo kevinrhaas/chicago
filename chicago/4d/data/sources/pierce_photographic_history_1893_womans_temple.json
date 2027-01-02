@@ -1,0 +1,26 @@
+{
+ "id": "pierce_photographic_history_1893_womans_temple",
+ "type": "photograph",
+ "citation": "'The Temple.' Halftone plate and page of text in Photographic History of the World's Fair and Sketch of the City of Chicago (1893).",
+ "author": "photographer not named",
+ "date": "1893 (publication)",
+ "describes_date": "by 1893",
+ "repository": "Internet Archive, photographichist00pier",
+ "url": "https://archive.org/details/photographichist00pier",
+ "locator": "Scan leaf 72 (plate) and the text of leaves 73-74.",
+ "tier": 1,
+ "rights_status": "public_domain",
+ "rights_note": "Published in the United States before 1931, so in the public domain. The reference copy for the image gate is a reduced copy of the plate; no texture or traced mesh is taken from it.",
+ "asset_use": "cross_check",
+ "verified": true,
+ "access_notes": "Read 2027-01-02.",
+ "note": "The text gives two storeys of gray granite with a dash of pink, pressed brick and terra cotta of a darker pink above, 190 ft on LaSalle and 90 on Monroe, an entrance court 70 by 30 ft, thirteen storeys and eight elevators.",
+ "what_it_supplies": [
+  "both street fronts, storey by storey, the corner turret, gables, dormers and roofs",
+  "the materials and their colours in words",
+  "the size of the court"
+ ],
+ "what_it_does_not_supply": [
+  "the rear"
+ ]
+}

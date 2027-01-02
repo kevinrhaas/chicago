@@ -1,0 +1,52 @@
+{
+  "structure_id": "holmes_building_1893",
+  "view": "corner_1895",
+  "model": "renderers/web/js/city-1893/holmes-building.js",
+  "model_sha256": "c4270894d425b22c6641cec4a7eca18e2c7af4819105e02bc29b7d60ce1c4bed",
+  "camera_sha256": "d6ed1131aaa4d5f9166aa70a32e796961ec3ccf2c92138d3dd3431dfeb971fba",
+  "photo_sha256": "50b144d0216f05cab5c8c121fe2272956d8e6da1decf8d8f2e5e2f8c2c2871d5",
+  "side_by_side": "docs/RESEARCH/photo-match/holmes_building_1893/corner_1895-side-by-side.jpg",
+  "verdict": "differs",
+  "differences": [
+    {
+      "what": "Telegraph poles, wires, the railroad gates, tracks, sidewalk, curb and people: the scene draws them",
+      "status": "not shown"
+    },
+    {
+      "what": "Top storey in the burnt state: the height, the surviving brick piers and the stud frames follow the picture; which single laths hang, and the soot patches, do not match one by one",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Window sashes: the photograph's sash bars are darker than the render's. The shared window shader fixes that paint for every building",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Blinds and curtains differ from window to window",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Stamped scrolls under the 63rd Street bays are simple raised lumps; the halftone shows no clear pattern",
+      "status": "within tolerance"
+    },
+    {
+      "what": "703's entry: the photograph shows only a dark recess; the render's door glass is paler",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Small cards and letters in the windows of 703, and an upright word on the corner post, cannot be read and are left out",
+      "status": "not shown"
+    },
+    {
+      "what": "FRUITS on 703's awning: added from its last four letters",
+      "status": "fixed"
+    },
+    {
+      "what": "A black board drawn under the first 63rd Street bay: now a mid tone",
+      "status": "fixed"
+    },
+    {
+      "what": "Frame shops south of the brick row: in the block plan, not in this module",
+      "status": "not shown"
+    }
+  ]
+}

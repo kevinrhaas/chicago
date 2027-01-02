@@ -1,0 +1,32 @@
+{
+  "structure_id": "rookery_1893",
+  "view": "lasalle_entrance_1888",
+  "model": "renderers/web/js/city-1893/rookery.js",
+  "model_sha256": "2396282eb622e5cc62a9e030c7a4693a78bd156dbd31c537eefa868d1d1ba22f",
+  "camera_sha256": "95a4885bf780e7fddb0d22d8e4eb0202f90a412d48d0357f3ebe80705bfd4f5b",
+  "photo_sha256": "bc86211eaea8e6d0c94d94604a9816a1ee096dfef0ee32978df9e0f72ea01bef",
+  "side_by_side": "docs/RESEARCH/photo-match/rookery_1893/lasalle_entrance_1888-side-by-side.jpg",
+  "verdict": "unreviewed",
+  "differences": [
+    {
+      "what": "The leaf and heart carving of the inner arch and the birds and beasts at the cornice ends are simple blocks and scrolls",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The rough faces of single stones are invented; the courses follow the plate",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The middle doors stand open here to let visitors in",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The plate is far darker than the model, with the vault lost in shadow",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Blinds, open sashes and what stands behind the glass differ from window to window",
+      "status": "within tolerance"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "structure_id": "holton_drugstore_1893",
+  "module": "holton-drugstore",
+  "source_id": "drloihjournal_holmes_wallace_photo_1895",
+  "photo": "wallace_far_1895.jpg",
+  "image_px": [
+    910,
+    1300
+  ],
+  "principal_px": [
+    -3098.8,
+    304.4
+  ],
+  "focal_px": 10259.8,
+  "eye": [
+    26.769,
+    -86.407,
+    2.483
+  ],
+  "basis_right_up_forward": [
+    [
+      0.770506,
+      0.637334,
+      -0.011213
+    ],
+    [
+      0.045133,
+      -0.037,
+      0.998296
+    ],
+    [
+      -0.635833,
+      0.769699,
+      0.057274
+    ]
+  ],
+  "fit": {
+    "points": 20,
+    "mean_px": 2.7,
+    "worst_px": 4.5
+  },
+  "solve": "Solved on the whole print (1222 x 864) from twenty points on the Holmes building and the brick row, then cut to the part that shows this corner. Mean miss 2.7 px on the print, 0.22% of its width; worst 4.5 px. At this distance, 108 m, one print pixel is 5 cm, and the two prints' cameras disagree by about 0.3 m here.",
+  "state": "aug_1895",
+  "sun_uvy": [
+    1,
+    -0.9,
+    2.7
+  ],
+  "others": [
+    {
+      "module": "holmes-building",
+      "e": 1.7,
+      "n": -20.12,
+      "deg": 0,
+      "grade_m": 0.43,
+      "state": "aug_1895"
+    }
+  ]
+}

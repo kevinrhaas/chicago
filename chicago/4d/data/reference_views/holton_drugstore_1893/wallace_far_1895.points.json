@@ -1,0 +1,268 @@
+{
+ "note": "The whole print (1222 x 864) was solved on the Holmes building and the brick row, whose sizes are known; the reference picture is the part x 1040-1222, y 440-700 of it, enlarged five times. Frame: the lot corner of 700 W. 63rd, 20.12 m north and 1.7 m west of the Holmes building's; heights from this corner's sidewalk, 0.43 m below the other.",
+ "image_px": [
+  1222,
+  864
+ ],
+ "free": [
+  "focal",
+  "rise",
+  "shift",
+  "roll"
+ ],
+ "start": {
+  "eye": [
+   27.6,
+   -88.6,
+   1.7
+  ],
+  "look": [
+   2,
+   -46,
+   5
+  ],
+  "focal_px": 2200
+ },
+ "points": [
+  {
+   "name": "third bay, south front corner, third-floor sill",
+   "uvy": [
+    2.617,
+    -48.747,
+    9.003
+   ],
+   "px": [
+    665.6,
+    319.3
+   ]
+  },
+  {
+   "name": "third bay, south front corner, second-floor head",
+   "uvy": [
+    2.617,
+    -48.747,
+    7.78
+   ],
+   "px": [
+    665.7,
+    372.6
+   ]
+  },
+  {
+   "name": "third bay, south front corner, soffit",
+   "uvy": [
+    2.617,
+    -48.747,
+    5.124
+   ],
+   "px": [
+    667.1,
+    490.9
+   ]
+  },
+  {
+   "name": "third bay, north front corner, soffit",
+   "uvy": [
+    2.617,
+    -46.826,
+    5.124
+   ],
+   "px": [
+    712.5,
+    495.3
+   ]
+  },
+  {
+   "name": "third bay, south front corner, third-floor head",
+   "uvy": [
+    2.617,
+    -48.747,
+    11.162
+   ],
+   "px": [
+    663.2,
+    214.3
+   ]
+  },
+  {
+   "name": "third bay, north front corner, top plate",
+   "uvy": [
+    2.617,
+    -46.826,
+    13.209
+   ],
+   "px": [
+    708.9,
+    141.1
+   ]
+  },
+  {
+   "name": "second bay meets the wall, second-floor head",
+   "uvy": [
+    1.7,
+    -39.574,
+    8.079
+   ],
+   "px": [
+    830.4,
+    395.0
+   ]
+  },
+  {
+   "name": "second bay, soffit",
+   "uvy": [
+    2.485,
+    -38.842,
+    5.124
+   ],
+   "px": [
+    872.7,
+    506.8
+   ]
+  },
+  {
+   "name": "second bay, third-floor head",
+   "uvy": [
+    2.485,
+    -38.842,
+    11.162
+   ],
+   "px": [
+    872.1,
+    273.3
+   ]
+  },
+  {
+   "name": "second bay, north front corner, top plate",
+   "uvy": [
+    2.485,
+    -36.754,
+    13.209
+   ],
+   "px": [
+    904.2,
+    204.9
+   ]
+  },
+  {
+   "name": "first bay meets the wall, third-floor sill",
+   "uvy": [
+    1.7,
+    -30.994,
+    9.003
+   ],
+   "px": [
+    974.9,
+    387.1
+   ]
+  },
+  {
+   "name": "first bay, second-floor head",
+   "uvy": [
+    2.547,
+    -29.982,
+    7.892
+   ],
+   "px": [
+    1019.1,
+    422.8
+   ]
+  },
+  {
+   "name": "first bay, north front corner, second-floor sill",
+   "uvy": [
+    2.547,
+    -27.746,
+    5.661
+   ],
+   "px": [
+    1052.2,
+    502.6
+   ]
+  },
+  {
+   "name": "first bay, foot",
+   "uvy": [
+    2.547,
+    -29.982,
+    3.069
+   ],
+   "px": [
+    1024.6,
+    592.1
+   ]
+  },
+  {
+   "name": "first bay, north front corner, top plate",
+   "uvy": [
+    2.547,
+    -27.746,
+    13.209
+   ],
+   "px": [
+    1040.7,
+    252.6
+   ]
+  },
+  {
+   "name": "row, belt at the alley",
+   "uvy": [
+    1.7,
+    -55.12,
+    5.169
+   ],
+   "px": [
+    454.3,
+    481.3
+   ]
+  },
+  {
+   "name": "row, party pier, foot",
+   "uvy": [
+    1.7,
+    -62.02,
+    0.43
+   ],
+   "px": [
+    199.2,
+    745.4
+   ]
+  },
+  {
+   "name": "row, north corner, foot",
+   "uvy": [
+    1.7,
+    -55.12,
+    0.43
+   ],
+   "px": [
+    449.2,
+    722.7
+   ]
+  },
+  {
+   "name": "row, parapet at the alley",
+   "uvy": [
+    1.7,
+    -55.12,
+    9.503
+   ],
+   "px": [
+    444.7,
+    262.7
+   ]
+  },
+  {
+   "name": "round bay meets Wallace, foot of belt",
+   "uvy": [
+    1.7,
+    -22.6,
+    8.011
+   ],
+   "px": [
+    1089.0,
+    441.2
+   ]
+  }
+ ]
+}

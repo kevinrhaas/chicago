@@ -1,0 +1,45 @@
+{
+  "image_px": [
+    1255,
+    1578
+  ],
+  "principal_px": [
+    627.5,
+    1195.94
+  ],
+  "focal_px": 2900.0,
+  "eye": [
+    33.979,
+    18.672,
+    1.807
+  ],
+  "basis_right_up_forward": [
+    [
+      -0.994443,
+      -0.105243,
+      -0.002688
+    ],
+    [
+      -0.005342,
+      0.024945,
+      0.999675
+    ],
+    [
+      0.105141,
+      -0.994134,
+      0.025369
+    ]
+  ],
+  "fit": {
+    "points": 12,
+    "mean_px": 6.6,
+    "worst_px": 11.3
+  },
+  "structure_id": "rookery_1893",
+  "module": "rookery",
+  "photo": "adams_entrance_1888.jpg",
+  "sky": "overcast",
+  "source_id": "inland_architect_1888_07_rookery_plates",
+  "credit": "photographer not named; photogravure, Inland Architect and News Record, volume XI, number 8, July 1888 (printed under the LaSalle Street caption)",
+  "solve": "Scale from the arch, its jambs and the windows over it, set by the survey of 1967 and the whole-front views. Mean miss 6.6 px, worst 11.3 px."
+}

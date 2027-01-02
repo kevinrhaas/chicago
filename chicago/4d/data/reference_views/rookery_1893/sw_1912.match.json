@@ -1,0 +1,32 @@
+{
+  "structure_id": "rookery_1893",
+  "view": "sw_1912",
+  "model": "renderers/web/js/city-1893/rookery.js",
+  "model_sha256": "2396282eb622e5cc62a9e030c7a4693a78bd156dbd31c537eefa868d1d1ba22f",
+  "camera_sha256": "d21278cbc9cca59165aeb8ef03502f2397765dab99394bfae53fc8469e7839f9",
+  "photo_sha256": "259a2fb4ecd9c1bdbc6ed982f1c792f8a85f2a7080f8203402833abbbbeb34d7",
+  "side_by_side": "docs/RESEARCH/photo-match/rookery_1893/sw_1912-side-by-side.jpg",
+  "verdict": "unreviewed",
+  "differences": [
+    {
+      "what": "Carving is built from simple scrolls, studs and leaves, not the exact ornament",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Blinds, open sashes and what stands behind the glass differ from window to window",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The brick reads paler in the print, through haze; the brown follows the Tribune of 1888",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Quincy Street falls about 0.5 m toward the east in the picture; the scene keeps it level",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Awnings, motor cars, the bank across Quincy Street and other neighbours, all later or outside the building",
+      "status": "not shown"
+    }
+  ]
+}

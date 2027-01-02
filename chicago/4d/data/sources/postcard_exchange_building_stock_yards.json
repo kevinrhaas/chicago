@@ -1,0 +1,26 @@
+{
+ "id": "postcard_exchange_building_stock_yards",
+ "type": "photograph",
+ "citation": "'Exchange Building, Union Stock Yards, Chicago'. Tinted postcard, about 1905 to 1910.",
+ "author": "unknown publisher",
+ "date": "about 1905 to 1910",
+ "describes_date": "about 1905 to 1910",
+ "repository": "chicagopc.info (collector's scan)",
+ "url": "https://chicagopc.info/wp-content/uploads/2026/04/exchange-building-at-stock-yards-pens.jpg",
+ "locator": "Data view exchange_air, stored at 1600 x 882 to undo the stretch.",
+ "rights_status": "public_domain",
+ "rights_note": "A commercial postcard of a style and date before 1931. The collector's page gives no publisher.",
+ "access_notes": "Read on 2027-01-02.",
+ "note": "From a height north of Exchange Avenue. The card is printed about 1.15 times too tall. The middle had been raised to three full storeys and annexes added at both ends.",
+ "what_it_supplies": [
+  "both gabled pavilions from the front and above, their roofs and dormers",
+  "the forecourt"
+ ],
+ "what_it_does_not_supply": [
+  "the middle as it stood in 1893",
+  "true colour"
+ ],
+ "tier": 1,
+ "asset_use": "cross_check",
+ "verified": true
+}
