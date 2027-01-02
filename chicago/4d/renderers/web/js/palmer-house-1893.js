@@ -13,9 +13,9 @@ export const PALMER_ROOF=28.7;
 // The photographs put the Monroe Street wall this far inside the plot's north line.
 const SETBACK=3.4, TOWER={s:8.28,e:4.88,r:4.75};
 
-const stone=finish('#938d81'), field=finish('#635e55','dressed'), stoneDark=finish('#4f4a43','dressed'), pale=finish('#aba495');
+const stone=finish('#938d81'), field=finish('#8b8579','dressed'), stoneDark=finish('#6b655b','dressed'), pale=finish('#9d968a');
 const slate=finish('#6a645c','slate'), lead=finish('#77726a'), sash=finish('#3b2f25'), iron=finish('#3b3c3a','metal');
-const wood=finish('#4c3626'), rear=finish('#857763','brick'), chimney=finish('#a0978a','brick'), pot=finish('#c6bdac'), granite=finish('#625d55','dressed'), block=finish('#87817a');
+const wood=finish('#4c3626'), rear=finish('#857763','brick'), chimney=finish('#a0978a','brick'), pot=finish('#c6bdac'), granite=finish('#777167','dressed'), block=finish('#87817a');
 const canvas=finish('#f0ebde'), board=finish('#3a3129'), signboard=finish('#d8d0bd'), gilt='#cfae62';
 // Floor by floor: sill and head of the four hotel floors under the mansard.
 const TIERS=[{base:8.42,cap:14.7,top:15.5,rows:[[8.5,11.15],[12.3,14.6]]},{base:16.5,cap:21.6,top:22.4,rows:[[16.6,18.8],[19.85,21.72]]}];
@@ -83,7 +83,7 @@ const mould=(y,h,out,light,dent=0)=>light?[[0,y],[out,y+h*.75],[0,y+h]]:
   [[0,y],[.05,y+.02],[.05,y+h*.16],[.09,y+h*.18],[.09,y+h*.3],[.04,y+h*.33],[.04,y+h*.55],[.1,y+h*.58],[.12+dent,y+h*.66],[out*.72,y+h*.7],[out*.72,y+h*.8],[out*.85,y+h*.86],[out,y+h*.93],[out,y+h*.97],[0,y+h]];
 
 /** The rounded upper corners of a window opening. */
-function corners(kit,F,l,r,t,d,q=.24){
+function corners(kit,F,l,r,t,d,q=.34){
   const k=5,at=i=>[q*(1-Math.sin(PI*i/k/2)),q*(1-Math.cos(PI*i/k/2))];
   for(let i=0;i<k;i++){const [a,b]=at(i),[c,e]=at(i+1);
     // Each corner is a fan from the square angle to the curve.
@@ -393,20 +393,31 @@ function statue(kit,F,s,d,y,size,{turn=0,lean=0,hands}){
   put(limb([[at(.97),.97,.08],[.05,.74,.17],[-.17,.5,.11],[-.25,.12,.06]],[.07,.1,.11,.06],6,{dome:.8,poles:1}));
   hands.forEach(([a,b,z],i)=>{const k=i?1:-1,x=at(.92)+k*.18;put(limb([[x,.92,0],[(x+a)/2+k*.07,(.92+b)/2-.05,z/2],[a,b,z]],[.066,.054,.04],6,{dome:.7,poles:1}));});
 }
-/** A half figure growing out of leaves, its arms lifted to the block above: one stands between each
- *  pair of arched windows round the tower. */
+function bill(kit,G){
+  const w=G.w,cloth=finish('#191817');
+  kit.face(G,[[0,1.5,0],[w,1.5,0],[w,3.75,0],[0,3.75,0]],cloth);kit.face(G,[[w,1.5,-.02],[0,1.5,-.02],[0,3.75,-.02],[w,3.75,-.02]],cloth);
+  const white='#efe9db',ink=finish(white);
+  for(const [t,y,h] of [['ALTERATION',3.3,.24],['SALE',2.95,.28],['DISCOUNT',2.02,.27]])letters(kit,G,t,w/2,y,.02,w-.16,h,white);
+  letters(kit,G,'25',w/2-.14,2.4,.02,w*.5,.44,white);
+  kit.face(G,[[w/2+.14,2.42,.02],[w/2+.19,2.42,.02],[w/2+.37,2.82,.02],[w/2+.32,2.82,.02]],ink);
+  for(const [x,y] of [[w/2+.16,2.72],[w/2+.35,2.51]])kit.face(G,Array.from({length:8},(_,i)=>[x+.06*Math.cos(i*PI/4),y+.08*Math.sin(i*PI/4),.02]),ink);
+  for(const y of [1.6,1.78,3.62])kit.box(G,.1,w-.1,y,y+.04,0,.01,signboard);
+}
+/** A half figure that grows out of a bracket hung with garlands: one stands between each pair of
+ *  arched windows round the tower, its head level with the sill of the windows above. */
 function bearer(kit,G,y){
   const put=(geo,m=pale)=>carve(kit,G,geo,G.w/2,.34,y,1,0,m);
-  // The tapering foot, hung with leaves, then the hips, chest, neck and bearded head.
-  put(mass([[0,0,-.02,.13,.12],[.3,0,.05,.27,.22],[.7,0,.06,.33,.27],[1.05,0,.03,.42,.32],[1.3,0,.02,.44,.3],[1.5,0,.02,.36,.26]],18,{dome:.2,poles:1,folds:9,depth:.2}));
-  put(mass([[1.36,0,0,.35,.25],[1.62,0,.03,.37,.27],[2.02,0,.07,.47,.33],[2.28,0,.03,.47,.26],[2.42,0,.02,.22,.19],[2.52,0,.05,.16,.17],[2.66,0,.1,.19,.22],[2.9,0,.1,.22,.24],[3.06,0,.06,.16,.18]],12,{dome:.5,poles:1}));
-  put(mass([[2.5,0,-.02,.24,.17],[2.8,0,0,.3,.24],[3.08,0,.02,.26,.24],[3.16,0,.02,.14,.14]],12,{dome:.5,poles:1,folds:6,depth:.12}),stone);
-  put(mass([[2.42,0,.2,.05,.06],[2.58,0,.25,.13,.11],[2.72,0,.24,.12,.1]],7,{dome:.6,poles:1,folds:3,depth:.12}),stone);
+  // The bracket: a narrow foot, a bunch of leaves and fruit, a scrolled neck.
+  put(mass([[0,0,-.04,.1,.1],[.22,0,.04,.24,.2],[.5,0,.08,.3,.25],[.78,0,.04,.2,.17],[.98,0,.06,.3,.24],[1.25,0,.1,.38,.3],[1.5,0,.07,.34,.27],[1.66,0,.04,.27,.22]],18,{dome:.2,poles:1,folds:9,depth:.22}));
+  // Hips, chest, neck and bearded head, bowed a little over the street.
+  put(mass([[1.58,0,.02,.3,.24],[1.8,0,.05,.31,.25],[2.14,0,.1,.41,.31],[2.38,0,.09,.43,.26],[2.52,0,.1,.21,.19],[2.62,0,.15,.16,.17],[2.76,0,.21,.19,.22],[3,0,.21,.22,.24],[3.16,0,.16,.16,.18]],12,{dome:.5,poles:1}));
+  put(mass([[2.6,0,.08,.24,.17],[2.9,0,.1,.3,.24],[3.18,0,.12,.26,.24],[3.26,0,.12,.14,.14]],12,{dome:.5,poles:1,folds:6,depth:.12}),stone);
+  put(mass([[2.46,0,.32,.06,.07],[2.66,0,.37,.14,.11],[2.82,0,.35,.12,.1]],7,{dome:.6,poles:1,folds:3,depth:.12}),stone);
   for(const k of [-1,1]){
-    put(limb([[k*.38,2.12,.03],[k*.66,2.3,.18],[k*.64,2.8,.25],[k*.42,3.28,.26]],[.2,.18,.145,.11],8,{dome:.7,poles:1}));
-    // Cloth swings from the elbow down to the hip, and a scroll curls by the foot.
-    put(limb([[k*.7,2.3,.12],[k*.72,1.85,.14],[k*.6,1.35,.12],[k*.46,.85,.1]],[.08,.16,.15,.05],8,{dome:.6,poles:1,folds:3,depth:.2}));
-    put(limb([[k*.1,.5,.16],[k*.42,.42,.1],[k*.5,.14,.08],[k*.3,.02,.12]],[.09,.11,.1,.05],6,{dome:.7,poles:1}),stone);
+    // The arms come down and fold over the waist; a swag falls from each elbow to the bracket.
+    put(limb([[k*.36,2.3,.1],[k*.58,2,.16],[k*.52,1.72,.3],[k*.1,1.78,.42]],[.18,.15,.13,.08],8,{dome:.7,poles:1}));
+    put(limb([[k*.6,2.1,.1],[k*.66,1.6,.14],[k*.54,1.1,.16],[k*.3,.75,.2]],[.07,.15,.16,.06],8,{dome:.6,poles:1,folds:4,depth:.22}));
+    put(limb([[k*.08,.42,.16],[k*.36,.36,.1],[k*.42,.12,.08],[k*.26,0,.12]],[.08,.1,.09,.05],6,{dome:.7,poles:1}),stone);
   }
 }
 
@@ -512,7 +523,7 @@ function tower(c){
       const holes=open?[...rows,arched,upper]:[];
       kit.wall(G,0,G.w,8.4,29.5,0,field,holes);
       if(!open)return;
-      for(const h of rows){kit.window(G,h.l,h.r,h.b,h.t,0,{wallFinish:stoneDark,sash,depth:.3,blinds:.3});if(!light)corners(kit,G,h.l,h.r,h.t,0,.2);}
+      for(const h of rows){kit.window(G,h.l,h.r,h.b,h.t,0,{wallFinish:stoneDark,sash,depth:.3,blinds:.3});if(!light)corners(kit,G,h.l,h.r,h.t,0,.3);}
       kit.archedWindow(G,arched.l,arched.r,arched.b,arched.t-(arched.r-arched.l)/2,0,{wallFinish:stoneDark,sash,ring:pale,ringWidth:.13,ringOut:.07,depth:.3,blinds:.3});
       kit.window(G,upper.l,upper.r,upper.b,upper.t,0,{wallFinish:stoneDark,sash,depth:.28,blinds:.3});
     });
@@ -553,21 +564,14 @@ function tower(c){
     // Carved half figures between the arched windows carry the cornice.
     const G=frame(at(u+.07,R),at(u-.07,R));
     bearer(kit,G,24.15);
-    kit.bracket(G,0,G.w,[[0,27.5],[.3,27.55],[.36,27.8],[.3,28.3],[.42,28.8],[.8,29.2],[.9,29.45],[0,29.5]],stone);
+    kit.bracket(G,0,G.w,[[0,27.5],[.52,27.52],[.56,27.64],[.4,27.72],[.3,27.95],[.3,28.35],[.44,28.75],[.66,28.9],[.8,29.12],[.9,29.45],[0,29.5]],stone);
+    for(const s of [.12,G.w-.12])kit.bracket(G,s-.1,s+.1,[[.3,28],[.44,28.02],[.5,28.16],[.4,28.34],[.5,28.56],[.6,28.72],[.3,28.74]],pale);
   }
   // Dark inside the drum, behind the glass.
   kit.turned([cx,cz],[[R-.5,foot],[R-.5,29.5]],finish('#191817'),{segments:light?10:24,cap:false});
-  // Sale bills of black cloth hung beside the corner windows in the photograph of 1888.
-  if(!light)for(const u of [.36,.14]){
-    const G=frame(at(u+.07,R+.74),at(u-.07,R+.74)),w=G.w;
-    kit.face(G,[[0,1.5,0],[w,1.5,0],[w,3.75,0],[0,3.75,0]],finish('#191817'));kit.face(G,[[w,1.5,-.02],[0,1.5,-.02],[0,3.75,-.02],[w,3.75,-.02]],finish('#191817'));
-    const white='#efe9db',ink=finish(white);
-    for(const [t,y,h] of [['ALTERATION',3.3,.24],['SALE',2.95,.28],['DISCOUNT',2.02,.27]])letters(kit,G,t,w/2,y,.02,w-.16,h,white);
-    letters(kit,G,'25',w/2-.14,2.4,.02,w*.5,.44,white);
-    kit.face(G,[[w/2+.14,2.42,.02],[w/2+.19,2.42,.02],[w/2+.37,2.82,.02],[w/2+.32,2.82,.02]],ink);
-    for(const [x,y] of [[w/2+.16,2.72],[w/2+.35,2.51]])kit.face(G,Array.from({length:8},(_,i)=>[x+.06*Math.cos(i*PI/4),y+.08*Math.sin(i*PI/4),.02]),ink);
-    for(const y of [1.6,1.78,3.62])kit.box(G,.1,w-.1,y,y+.04,0,.01,signboard);
-  }
+  // Four sale bills of black cloth hang along the corner in the photograph of 1888: two on the
+  // tower and two on Monroe Street.
+  if(!light)for(const G of [.36,.14].map(u=>frame(at(u+.07,R+.74),at(u-.07,R+.74))).concat([9.4,12.15].map(e=>frame(along(N,N.w-e-.55,.96),along(N,N.w-e+.55,.96)))))bill(kit,G);
   // The round entablatures, deep enough to stand over the columns.
   const over=(y,h,out)=>light?[[0,y],[.62,y],[.62,y+h*.6],[out,y+h*.8],[out,y+h*.95],[0,y+h]]:
     [[0,y],[.62,y],[.62,y+h*.16],[.66,y+h*.18],[.66,y+h*.32],[.61,y+h*.35],[.61,y+h*.56],[.7,y+h*.6],[.74,y+h*.68],[out-.12,y+h*.74],[out-.1,y+h*.84],[out,y+h*.92],[out,y+h*.97],[0,y+h]];

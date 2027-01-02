@@ -61,7 +61,7 @@
    },
    "differences": [
     {
-     "what": "State front: great arched entrance, arched second-floor windows, stone to the fourth-floor sills and lighter brick and terracotta above.",
+     "what": "State front: great arched entrance, upright round-headed windows between broad piers on the second floor, one smooth stone wall to the course over the fourth floor and lighter brick and terracotta above.",
      "status": "fixed"
     },
     {
@@ -81,7 +81,7 @@
      "status": "fixed"
     },
     {
-     "what": "A round shaft climbs the street corner from the sidewalk to a broad iron cup.",
+     "what": "A round shaft climbs the street corner from the sidewalk to a lantern: a slim stem, a glass bowl and a broad flat cap.",
      "status": "fixed"
     },
     {
@@ -97,8 +97,20 @@
      "status": "open"
     },
     {
-     "what": "Carriages and the crowd are not copied. State Street has one cable track here and Randolph has none, as in the scene record; the photograph shows more.",
-     "status": "open"
+     "what": "Double car tracks run on State and on Randolph, as in the photograph and the 1893 guide. Carriages and the crowd are not copied.",
+     "status": "fixed"
+    },
+    {
+     "what": "Between the gables the State Street roof stands nearly upright, 7.9 m tall, with four hooded windows near its top and a dark edge.",
+     "status": "fixed"
+    },
+    {
+     "what": "The clock tower of the Central Music Hall is narrower, and its two dials show numerals and hands.",
+     "status": "fixed"
+    },
+    {
+     "what": "The plot between the painted wall and the temple is open ground behind a board fence, in place of a one-storey shop. The letters on the boards in the print cannot be read.",
+     "status": "within tolerance"
     }
    ]
   }

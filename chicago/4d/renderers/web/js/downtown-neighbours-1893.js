@@ -89,26 +89,26 @@ export function drawCentralMusicHall(record,foot,{light=false,lift=0}={}){
   const at=(s,x,y)=>{const p=along(W,s,-x);return [p[0],y,p[1]];};
   const ring=(s0,s1,x0,x1,y)=>[at(s0,x0,y),at(s1,x0,y),at(s1,x1,y),at(s0,x1,y)];
   const skirt=(A,B,m)=>{for(let i=0;i<4;i++){const j=(i+1)%4;kit.poly([A[i],A[j],B[j],B[i]],m);}};
-  const T=[1.7,5.2,6,10.5];
+  const T=[1.13,4.1,6,10];
   skirt(ring(.3,15.5,.35,17,31.62),ring(T[0]-1.1,T[1]+1.6,T[2]-1.1,T[3]+1.5,36.6),slate);
   const low=ring(T[0]-1.1,T[1]+1.6,T[2]-1.1,T[3]+1.5,36.6);kit.poly(low,slate);
   const plan=[along(W,T[0],-T[2]),along(W,T[1],-T[2]),along(W,T[1],-T[3]),along(W,T[0],-T[3])];
-  const body=finish('#8a7c6a','dressed');
+  const body=finish('#62584c','dressed');
   plan.forEach((p,i)=>{
     const F=frame(p,plan[(i+1)%4]),m=F.w/2;
     kit.wall(F,0,F.w,36.6,41.2,0,body);
     const disc=(q,d,n=light?10:28)=>Array.from({length:n},(_,j)=>[m+q*Math.cos(2*PI*j/n),39.45+q*Math.sin(2*PI*j/n),d]);
-    kit.face(F,disc(1.28,.05),moulding);kit.face(F,disc(1.08,.07),glassDark);
+    kit.face(F,disc(1.16,.05),moulding);kit.face(F,disc(1.06,.07),glassDark);
     if(light)return;
-    for(let j=0;j<12;j++){const t=PI*j/6,u=[Math.sin(t),Math.cos(t)],v=[u[1],-u[0]],q=(r,w)=>[m+u[0]*r+v[0]*w,39.45+u[1]*r+v[1]*w,.085];kit.face(F,[q(.8,-.05),q(.8,.05),q(1,.05),q(1,-.05)].reverse(),moulding);}
-    for(const [t,l] of [[PI*.3,.55],[PI*1.28,.85]]){const u=[Math.sin(t),Math.cos(t)],v=[u[1],-u[0]],q=(r,w)=>[m+u[0]*r+v[0]*w,39.45+u[1]*r+v[1]*w,.09];kit.face(F,[q(-.12,-.045),q(-.12,.045),q(l,.03),q(l,-.03)].reverse(),moulding);}
-    for(const s of [.25,F.w-.25])kit.box(F,s-.22,s+.22,37.8,40.9,0,.14,body,{foot:false});
+    for(let j=0;j<12;j++){const t=PI*j/6,u=[Math.sin(t),Math.cos(t)],v=[u[1],-u[0]],q=(r,w)=>[m+u[0]*r+v[0]*w,39.45+u[1]*r+v[1]*w,.085];kit.face(F,[q(.7,-.07),q(.7,.07),q(1.03,.1),q(1.03,-.1)],moulding);}
+    for(const [t,l] of [[PI*.3,.55],[PI*1.28,.85]]){const u=[Math.sin(t),Math.cos(t)],v=[u[1],-u[0]],q=(r,w)=>[m+u[0]*r+v[0]*w,39.45+u[1]*r+v[1]*w,.09];kit.face(F,[q(-.14,-.075),q(-.14,.075),q(l,.045),q(l,-.045)],moulding);}
+    for(const s of [.17,F.w-.17])kit.box(F,s-.16,s+.16,37.8,40.9,0,.14,body,{foot:false});
   });
   for(const [y,h,o] of light?[[40.6,.6,.35]]:[[36.6,.5,.4],[37.4,.35,.3],[40.45,.75,.45]])kit.sweep(plan,[[0,y],[o*.5,y+h*.2],[o,y+h*.7],[o,y+h*.92],[0,y+h]],body,{closed:true});
-  const e=.75,eaves=ring(T[0]-e,T[1]+e,T[2]-e,T[3]+e,41.2),tip=at((T[0]+T[1])/2,(T[2]+T[3])/2,46);
+  const e=.75,eaves=ring(T[0]-e,T[1]+e,T[2]-e,T[3]+e,41.2),tip=at((T[0]+T[1])/2,(T[2]+T[3])/2,46.4);
   for(let i=0;i<4;i++)kit.poly([eaves[i],eaves[(i+1)%4],tip],slate);
   kit.poly([...eaves].reverse(),dark);
-  kit.turned([tip[0],tip[2]],[[.34,45.2],[.42,45.6],[.2,46.1],[.26,46.35],[.03,47]],dark,{segments:light?5:10});
+  kit.turned([tip[0],tip[2]],[[.5,45.35],[.48,45.5],[.26,46.1],[.2,46.5],[.26,46.7],[.03,47.2]],dark,{segments:light?5:10});
   for(const [s,x] of [[.9,3],[12.6,4]]){const q=[along(W,s-.5,-x+.5),along(W,s+.5,-x+.5),along(W,s+.5,-x-.5),along(W,s-.5,-x-.5)];
     kit.sweep(q,[[0,31.6],[0,35.7],[.2,35.85],[.2,36.2],[-.1,36.3]],body,{closed:true});kit.poly(q.map(p=>[p[0],36.25,p[1]]),dark);}
   // The strip between the wall and the edge of the plot is sidewalk.
@@ -119,17 +119,17 @@ export function drawCentralMusicHall(record,foot,{light=false,lift=0}={}){
 // ---- the block north of the Masonic Temple ----------------------------------------------------
 
 export const SHIELDS_TOP=26.8;
-// The tall row stops here, well short of the temple; a one-storey shop fills the rest of the plot.
-const ROW=29.2;
+// The tall row stops here, well short of the temple.
+const ROW=29.2, FENCE=2.6;
 
 export function drawShields(record,foot,{light=false,lift=0}={}){
   const kit=createFacadeKit({light,lift}),P=record.pts.map(([e,n])=>[e,-n]);
   const S=frame(P[0],P[1]),E=frame(P[1],P[2]),N=frame(P[2],P[3]),W=frame(P[3],P[0]);
-  const wall=finish('#b9ad97','brick'),paint=finish('#dcd6c8','brick');
-  const rows=[{b:7.6,t:11},{b:12.7,t:16.1},{b:17.9,t:21},{b:22.6,t:25.3}].map(r=>({...r,w:1.05,head:'hood'}));
+  const wall=finish('#a6997f','brick'),paint=finish('#dcd6c8','brick');
+  const rows=[{b:7.6,t:11},{b:12.7,t:16.1},{b:17.9,t:21},{b:22.6,t:25.3}].map(r=>({...r,w:1.2,head:'round'}));
   const n=14,cols=centres(ROW/n/2,ROW/n,n),across=centres(1.1,(N.w-2.2)/9,10);
   for(const [F,a,cs] of [[W,ROW,cols],[N,N.w,across]]){
-    grid(kit,F,0,a,6.9,SHIELDS_TOP,cs,rows,wall);
+    grid(kit,F,0,a,6.9,SHIELDS_TOP,cs,rows,wall,{glass:0});
     const shop=shopfronts(kit,F,.3,a-.3,Math.round(a/3.6),5,{awnings:i=>F===W&&[4,6].includes(i)});
     kit.wall(F,0,a,foot,6.9,0,dark,shop.holes);shop.draw();
     band(kit,F,0,a,6.1,.9,.55,dark);band(kit,F,0,a,25.75,1.15,.85,dark);
@@ -151,11 +151,14 @@ export function drawShields(record,foot,{light=false,lift=0}={}){
   for(const [t,y,h,w] of light?[]:[['CONFECTIONERY',14.9,1.25,15],['THE',12.6,1.2,4],['SUPPLIES',9.2,1.3,11]])letters(kit,G,t,m,y,.03,w,h,ink);
   // Flues on the ridge.
   for(const [s,h,w] of [[20,4,1],[25.5,5,.55]]){const q=[[s-w,-3],[s+w,-3],[s+w,-4.4],[s-w,-4.4]].map(([a,d])=>along(W,a,d));kit.sweep(q,[[0,SHIELDS_TOP],[0,SHIELDS_TOP+h-.5],[.15,SHIELDS_TOP+h-.35],[.15,SHIELDS_TOP+h]],brick,{closed:true});kit.poly(q.map(p=>[p[0],SHIELDS_TOP+h,p[1]]),dark);}
-  // The low shop.
-  const a=ROW,b=W.w,low=shopfronts(kit,W,a+.3,b-.3,6,3.6,{awnings:i=>i===1||i===4});
-  kit.wall(W,a,b,foot,5.4,0,wall,low.holes);low.draw();band(kit,W,a,b,4.5,.9,.45,dark);
-  kit.wall(S,0,S.w,foot,5.4,0,brick);kit.wall(E,0,back,foot,5.4,0,brick);
-  kit.poly([inner[0],P[0],P[1],inner[1]].map(p=>[p[0],5.4,p[1]]),gravel);
+  // The photograph shows open ground from the painted wall to the temple. A board fence closes the plot.
+  kit.poly([inner[0],P[0],P[1],inner[1]].map(p=>[p[0],.03,p[1]]),finish('#9b958a','stone'));
+  const board=finish('#8d7f6a');
+  for(const [F,a,b] of [[W,ROW,W.w],[S,0,S.w],[E,0,back]]){
+    for(const [d,f] of [[0,false],[-.08,true]])kit.face(F,f?[[b,foot,d],[a,foot,d],[a,FENCE,d],[b,FENCE,d]]:[[a,foot,d],[b,foot,d],[b,FENCE,d],[a,FENCE,d]],board);
+    kit.box(F,a,b,FENCE,FENCE+.08,-.12,.05,dark);
+    if(!light)for(let s=a+.2;s<b;s+=2.2)kit.box(F,s-.06,s+.06,foot,FENCE,0,.07,dark);
+  }
   return kit;
 }
 

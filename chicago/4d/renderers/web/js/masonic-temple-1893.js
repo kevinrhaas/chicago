@@ -44,12 +44,13 @@ function front({kit,foot,light},F,columns,main){
     // Street floor: wide shop windows between granite piers, and a round arch over each.
     const beside=main?(i===3?[15.45,18.45]:i===7?[33.47,36.47]:null):null;
     if(!overDoor||beside){
-      const [a,b]=beside??[l-.35,r+.35],c=(a+b)/2,R=(b-a)/2-.12,spring=9.2-R;
-      low.push({l:a,r:b,b:.75,t:5.05},{l:c-R,r:c+R,b:6.35,t:9.2});
+      // The arches stand upright between broad piers, narrower than the windows under them.
+      const [a,b]=beside??[l-.1,r+.05],c=(a+b)/2,R=Math.min(1.5,(b-a)/2-.16),spring=9.05-R;
+      low.push({l:a,r:b,b:.75,t:5.05},{l:c-R,r:c+R,b:6.2,t:9.05});
       const corner=main?i===columns.length-1:i===0;
       put.push(()=>{
         kit.window(F,a,b,.75,5.05,0,{wallFinish:dressedDark,sash:bronze,sill:dressed,lights:1,split:[.24,.52,.24],hung:false,transom:3.85,bar:.07,mullion:.14,depth:.42,blinds:0});
-        kit.archedWindow(F,c-R,c+R,6.35,spring,0,{wallFinish:dressedDark,sash,ring:dressed,ringWidth:.42,ringOut:.1,depth:.6,lights:3,blinds:0});
+        kit.archedWindow(F,c-R,c+R,6.2,spring,0,{wallFinish:dressedDark,sash,ring:dressed,ringWidth:.42,ringOut:.1,depth:.6,lights:3,blinds:0});
         if(!light&&(main?[3,7]:[4,6]).includes(i)&&!corner)kit.awning(F,a+.05,b-.05,5.0,1.5,1.7,finish('#d6cfbc'),0);
       });
     }
@@ -108,8 +109,9 @@ function front({kit,foot,light},F,columns,main){
   const door=main?[{l:DOOR-7.05,r:DOOR+7.05,b:foot,t:13.5,through:true}]:[];
   const levels=[0,...(light?[]:[.02])];
   kit.wall(F,0,F.w,foot,10.75,0,granite,[...low,...door.map(h=>({...h,t:10.75}))],levels);
-  kit.wall(F,0,F.w,10.75,15.55,0,dressed,[...holes.filter(h=>h.b<15.5),...door]);
-  kit.wall(F,0,F.w,15.55,71.5,0,brick,holes.filter(h=>h.t>15.6));
+  // Smooth stone to the course over the fourth floor, on the flat wall and the bays alike.
+  kit.wall(F,0,F.w,10.75,19.15,0,dressed,[...holes.filter(h=>h.b<19),...door]);
+  kit.wall(F,0,F.w,19.15,71.5,0,brick,holes.filter(h=>h.t>19.2));
   kit.wall(F,0,F.w,71.5,76.2,0,brick,pairs);
   kit.wall(F,0,F.w,76.2,EAVE,0,terra,attic);
   put.forEach(f=>f());
@@ -139,9 +141,8 @@ function front({kit,foot,light},F,columns,main){
     const rows=[...(centre?[]:[[11.9,14.3]]),[16,18.6],...ROWS.map(y=>[y,y+HIGH]),[62,64.6]];
     for(let i=0;i<3;i++){
       const H=frame(path[i],path[i+1]),pier=i===1?.2:.17,wins=rows.map(([b,t])=>({l:pier,r:H.w-pier,b,t}));
-      if(centre)kit.wall(H,0,H.w,first,15.55,0,dressed);
-      else kit.wall(H,0,H.w,first+.9,15.55,0,dressed,wins.filter(h=>h.t<15));
-      kit.wall(H,0,H.w,15.55,66.4,0,terra,wins.filter(h=>h.t>15));
+      kit.wall(H,0,H.w,centre?first:first+.9,19.15,0,dressed,wins.filter(h=>h.t<19));
+      kit.wall(H,0,H.w,19.15,66.4,0,terra,wins.filter(h=>h.t>19));
       for(const h of wins)kit.window(H,h.l,h.r,h.b,h.t,0,{wallFinish:terraDark,sash,depth:.17,lights:1});
       if(!light)for(const y of [61.02,64.85])arcade(H,.08,H.w-.08,y,0);
     }
@@ -201,10 +202,13 @@ function courses({kit,S,W,light}){
   kit.sweep([along(W,15.2),along(W,36.6)],[[0,EAVE-.35],[.16,EAVE-.25],[.22,EAVE-.08],[.22,EAVE+.12],[0,EAVE+.2]],copper);
   kit.sweep([along(S,0),along(S,S.w)],[[0,EAVE-.35],[.16,EAVE-.25],[.22,EAVE-.08],[.22,EAVE+.12],[0,EAVE+.2]],copper);
   if(light)return;
-  // A round shaft runs up the street corner from the pavement, and carries a slim stem with a broad cup.
+  // A round shaft runs up the street corner from the pavement, and carries a lantern: a slim stem, a glass bowl and a broad flat cap.
   const q=along(S,.16,-.16);
   kit.turned(q,[[.5,0],[.5,.5],[.42,.62],[.36,.8],[.36,5.3],[.46,5.4],[.46,6.1],[.36,6.24],[.36,9.7],[.48,9.9],[.52,10.15],[.3,10.35]],dressed,{segments:20});
-  kit.turned(q,[[.3,10.35],[.34,10.5],[.2,10.7],[.2,12.1],[.26,12.3],[.55,12.75],[.84,13.35],[.92,14.2],[1,14.3],[1,14.72],[.02,14.78]],bronze,{segments:24});
+  kit.turned(q,[[.3,10.35],[.34,10.5],[.17,10.7],[.14,12.1],[.3,12.25],[.36,12.4]],bronze,{segments:16});
+  kit.turned(q,[[.36,12.4],[.58,12.75],[.7,13.2],[.72,13.75]],finish('#5d6462'),{segments:24});
+  for(let i=0;i<6;i++){const t=Math.PI*i/3+.3;kit.turned([q[0]+.69*Math.cos(t),q[1]+.69*Math.sin(t)],[[.045,12.95],[.045,13.8]],bronze,{segments:5,cap:false});}
+  kit.turned(q,[[.72,13.72],[1.02,13.78],[1.06,13.9],[1.06,14.16],[.98,14.26],[.3,14.4],[.02,14.42]],bronze,{segments:24});
 }
 
 // The granite arch, over twelve metres high, with its carved rings and the frieze of emblems.
@@ -366,13 +370,15 @@ function roof({kit,S,E,W,light}){
     kit.poly([P(-w,hi,z0),P(w,hi,z0),P(w,hi,z1),P(-w,hi,z1)],copper);
     kit.poly([P(-w,lo,z0),P(w,lo,z0),P(w,hi,z0),P(-w,hi,z0)],copper);kit.poly([P(w,lo,z1),P(-w,lo,z1),P(-w,hi,z1),P(w,hi,z1)],copper);
   }
-  // The middle: a steep slope on State, a flat, and the glass over the court.
-  const a=RUN*2,b=W.w-RUN*2,rim=89.2,back=6.2;
+  // The middle: on State a tall slope that stands nearly upright, a flat, and the glass over the court.
+  const a=RUN*2,b=W.w-RUN*2,rim=87.9,back=1.3;
   kit.poly([at(a,0,EAVE),at(b,0,EAVE),at(b,back,rim),at(a,back,rim)],slate);
   kit.poly([at(b,width,EAVE),at(a,width,EAVE),at(a,width-back,rim),at(b,width-back,rim)],slate);
   kit.poly([at(a,back,rim),at(b,back,rim),at(b,width-back,rim),at(a,width-back,rim)],copper);
+  // A dark edge along the top of the slope.
+  for(const [F,l] of [[W,a],[E,E.w-b]])kit.sweep([along(F,l,-back),along(F,l+b-a,-back)],light?[[-.1,rim-.7],[.2,rim-.5],[.2,rim+.3],[-.3,rim+.3]]:[[-.14,rim-.85],[.1,rim-.8],[.16,rim-.1],[.3,rim],[.3,rim+.3],[-.3,rim+.36]],copper);
   // Glass vault.
-  const n=light?6:18,mid=(a+b)/2,half=5.4,spring=rim+.55,rise=MASONIC_ROOF-.07-spring,x0=back+1,x1=width-back-1;
+  const n=light?6:18,mid=(a+b)/2,half=5.4,spring=89.75,rise=MASONIC_ROOF-.07-spring,x0=7.2,x1=width-7.2;
   const V=(i,x)=>{const t=Math.PI*i/n;return at(mid-half*Math.cos(t),x,spring+rise*Math.sin(t));};
   const glass=finish('#a7b4b4');
   for(let i=0;i<n;i++)kit.poly([V(i,x0),V(i+1,x0),V(i+1,x1),V(i,x1)],glass);
@@ -384,12 +390,12 @@ function roof({kit,S,E,W,light}){
     const w=.05,A=V(i,x-w),B=V(i+1,x-w),C=V(i+1,x+w),D=V(i,x+w);
     kit.poly([A,B,C,D].map(up),iron);
   }
-  // Hooded dormers, seven over Randolph and five over State, and five toward the court side.
-  const hood=(G,s,base,slope)=>{
+  // Hooded dormers, seven over Randolph and four over State.
+  const hood=(G,s,base,slope,h=1.25)=>{
     // s along the eave, set where the slope reaches `base`; the hood is a steep tent over a low window.
     const inset=(base-EAVE)/slope, half=1, F2=G;
     const P=(x,y,z)=>{const p=along(F2,s+x,-inset+z);return [p[0],y,p[1]];};
-    const h=1.25,peak=base+4.9,far=-(peak-base)/slope-.02,out=.75;
+    const peak=base+4.9,far=-(peak-base)/slope-.02,out=.75;
     kit.poly([P(-half,base,0),P(half,base,0),P(half,base+h,0),P(-half,base+h,0)],copper);
     kit.poly([P(-half+.22,base+.2,.02),P(half-.22,base+.2,.02),P(half-.22,base+h-.12,.02),P(-half+.22,base+h-.12,.02)],finish('#22282b'));
     if(!light)kit.poly([P(-.05,base+.2,.04),P(.05,base+.2,.04),P(.05,base+h-.12,.04),P(-.05,base+h-.12,.04)],terra);
@@ -403,5 +409,5 @@ function roof({kit,S,E,W,light}){
   };
   const south=(RIDGE-EAVE)/RUN, west=(rim-EAVE)/back;
   for(let i=0;i<7;i++)hood(S,2.1+i*4.5,84.3,south);
-  for(let i=0;i<5;i++)hood(W,a+(i+.5)*(b-a)/5,83.6,west);
+  for(const s of [21.7,25.9,30.1,34.3])hood(W,s,81.6,west,1.85);
 }

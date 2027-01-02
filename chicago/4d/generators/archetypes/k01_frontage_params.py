@@ -340,6 +340,7 @@ def panel_default_of(val) -> str:
 
 
 CONSUMED = frozenset({
+    "applied_work",
     "stories", "construction", "principal_floor_m", "storey_heights_m",
     "wall_thickness_front_m", "wall_thickness_side_m", "roof_form", "roof_pitch_deg",
     "eave_overhang_m", "stair_tread_m", "stair_landing_depth_m", "stoop_width_m",
@@ -10555,6 +10556,12 @@ def from_phase(phase: dict, record: dict | None = None) -> K01FrontageParams:
         side_base.append({"wall": sb["wall"], "to_m": y1, "proud_m": d,
                           **({"rustic": _rustic(sb["rustic"], y1, f"side_base[{j}]")} if "rustic" in sb else {})})
     street_iron = _street_iron(val("street_front_iron") or {}, openings, val("entrance_kit") or {})
+    if val("applied_work"):   # T-4953: parts no kit draws, laid off the house's own picture
+        from . import k01_applied_work
+        try:
+            street_iron = {**street_iron, "applied": k01_applied_work.resolve(val("applied_work"), depth=depth, width=width)}
+        except k01_applied_work.ParamError as e:
+            raise ParamError(str(e)) from e
     shutters = _window_shutters(val("window_shutters") or {}, openings,
                                 [round(pf + sum(heights[:k]), 4) for k in range(len(heights))], depth, width)
     # T-3292: the rear wings (and the side pieces after them) drop the openings behind them

@@ -14604,9 +14604,9 @@
     "sherman_house_2100_prairie__as_mapped_1904.glb": {
       "archetype": "k01_frontage",
       "baked_ao": false,
-      "bytes": 11172660,
+      "bytes": 10689204,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "8a8ba5bc0c9c1e33bfa5e352c3b84c20038f69a7cc5737ddfab23bec8a12a433",
+      "inputs_sha256": "823dbb89d6f8c2cfbdd395696d34d0cccddef49674bf39a504cc80ebf6353641",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "sherman_house_2100_prairie"
