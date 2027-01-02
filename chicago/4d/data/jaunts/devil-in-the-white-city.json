@@ -262,7 +262,7 @@
     },
     {
       "id": "hidden-room",
-      "text": "The Tribune, 31 March 1893: writs and search warrants failed; a room 'walled in half way between the first and second floors' had no doors; a porter of the Tobey company went through the restaurant to the dining-room elevator, rode up with the dishes, stepped off ten feet up onto a narrow platform, lit his lantern, pulled aside an old door and found the furniture, with twelve mattresses and six springs belonging to Schultz & Hirsch.",
+      "text": "The Tribune, 31 March 1893: writs and search warrants failed; a room was 'walled in half way between the first and second floors. No doors led to it, and the space could not be located in the buildings.' a porter of the Tobey company went through the restaurant to the dining-room elevator, rode up with the dishes, stepped off ten feet up onto a narrow platform, lit his lantern, pulled aside an old door and found the furniture, with twelve mattresses and six springs belonging to Schultz & Hirsch.",
       "confidence": "attested",
       "sources": [
         "chicago_tribune_1893_03_31_holmes_hotel"
@@ -299,7 +299,7 @@
     },
     {
       "id": "sisters",
-      "text": "Minnie Williams was Holmes's stenographer and transferred the deed to her Fort Worth property to 'Alexander Bond', an alias of his. Her sister Anna wrote to their aunt in the first days of July 1893 that Brother Harry would take them to Europe, in the words quoted. Neither was seen again.",
+      "text": "Minnie Williams was Holmes's stenographer and transferred the deed to her Fort Worth property to 'Alexander Bond', an alias of his. Her sister Anna wrote to their aunt in the first days of July 1893 that she was to go with them to Europe: 'Brother Harry says you need never trouble any more about me, financially or otherwise. He and sister will see to me. I hope our hard days are over.' Neither was seen again.",
       "confidence": "attested",
       "sources": [
         "wikipedia_h_h_holmes"

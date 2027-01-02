@@ -11651,3 +11651,5 @@ exit $CHECK_FAILED
 # --part k/N slots.
 step "1871 walk ends that ran past a block are spread before its corner, not piled at it (T-4322)" \
   node tools/test_group_keep_behind.mjs
+step "1893 west downtown, Englewood, Ashland Boulevard and the stock yards stand on their surveyed lots and build in both details (T-4935, T-4936)" \
+  sh -c 'python3 tools/test_downtown_west_1893.py && node tools/test_downtown_west_1893.mjs && python3 tools/build_district_contexts_1893.py --check'

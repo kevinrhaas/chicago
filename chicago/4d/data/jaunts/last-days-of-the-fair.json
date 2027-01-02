@@ -93,12 +93,12 @@
         "kind": "anchor",
         "id": "administration_plaza"
       },
-      "text": "Monday, 30 October. There were to be fireworks, and Columbus landing from his ships, and bands. Instead, the flags are at half mast. Everyone has known since Saturday night. The mayor has been shot dead in his own front hall. The officers of the fair meet for a prayer and a few words. President Palmer of the Commission says what they had planned and what they will do now: 'Only the firing of the gun and the lowering of the flag will signify the end.' He declares the Exposition officially closed. The people file out to Beethoven's Funeral March. At sunset the guns fire, the flags come down, and that is all.",
+      "text": "Monday, 30 October. There were to be fireworks, and Columbus landing from his ships, and bands. Instead, the flags are at half mast. Everyone has known since Saturday night. The mayor has been shot dead in his own front hall. The officers of the fair meet for a prayer and a few words. President Palmer of the Commission says what they had planned and what they will do now: 'Only the firing of the gun and the lowering of the flag will signify the end of the World's Columbian Exposition this evening at sunset.' He declares the Exposition officially closed. The people file out to Beethoven's Funeral March. At sunset the guns fire, the flags come down, and that is all.",
       "evidence": [
         "closing",
         "stands"
       ],
-      "read_s": 32,
+      "read_s": 35,
       "hour": "sunset",
       "hour_evidence": [
         "closing"
@@ -251,7 +251,7 @@
     },
     {
       "id": "closing",
-      "text": "The programme was abandoned; the meeting of 30 October, Palmer's words, the benediction by Dr. Barrows, Beethoven's Funeral March, and the salute and lowering of flags at sunset.",
+      "text": "The programme was abandoned; the meeting of 30 October, Palmer's words, 'Only the firing of the gun and the lowering of the flag will signify the end of the World's Columbian Exposition this evening at sunset.'; Higinbotham's speech, read for him, 'We are turning our backs on the fairest dream of civilization and are about to consign it to the dust. It is like the death of a dear friend.'; the benediction by Dr. Barrows, Beethoven's Funeral March, and the salute and lowering of flags at sunset.",
       "confidence": "attested",
       "sources": [
         "johnson_1897_columbian_exposition_v1"
@@ -269,7 +269,7 @@
     },
     {
       "id": "wreck",
-      "text": "The Tribune, 20 November: 'Jackson Park is today the wreck of a dream', with the flower pots, bonfires, gondolas and the Liberty Bell 'with its tongue tied'. The item of 16 November has the wheel's cars fitted with oil stoves.",
+      "text": "The Tribune, 20 November: 'Jackson Park is today the wreck of a dream.' With it are the flower pots, bonfires, gondolas and the Liberty Bell 'with its tongue tied'. The item of 16 November has the wheel's cars fitted with oil stoves.",
       "confidence": "attested",
       "sources": [
         "chicago_tribune_1893_11_after_the_fair"

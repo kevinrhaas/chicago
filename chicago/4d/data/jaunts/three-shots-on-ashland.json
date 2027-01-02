@@ -112,7 +112,7 @@
         "kind": "anchor",
         "id": "ashland_adams_corner"
       },
-      "text": "This is the way he ran. He caught a streetcar and rode downtown with the other passengers. About half an hour after the shooting, a hollow-cheeked young man walked into the police station on Desplaines Street. The sergeant was on the telephone, hearing that the mayor was dead. 'I am the man who did the shooting,' said the visitor. He was shaking, and the revolver was still in his hand. The police were afraid of what the city would do. They put him in a carriage with four officers and hid him at City Hall, the building where the man he had killed had gone to work. Why did you do it? He gave one reason, and then a different one. 'I was justified,' he said.",
+      "text": "This is the way he ran. He caught a streetcar and rode downtown with the other passengers. About half an hour after the shooting, a hollow-cheeked young man walked into the police station on Desplaines Street. The sergeant was on the telephone, hearing that the mayor was dead. 'I am the man who did the shooting!' said the visitor. He was shaking, and the revolver was still in his hand. The police were afraid of what the city would do. They put him in a carriage with four officers and hid him at City Hall, the building where the man he had killed had gone to work. Why did you do it? He gave one reason, and then a different one. 'I was justified in doing it.'",
       "evidence": [
         "streetcar",
         "surrender",
@@ -183,6 +183,15 @@
   },
   "evidence": [
     {
+      "id": "address",
+      "text": "Harrison to the visiting mayors at the Music Hall on the day he died: 'Genius is but audacity, and the audacity of Chicago has chosen a star.'",
+      "confidence": "attested",
+      "sources": [
+        "new_york_times_1893_10_29_harrison"
+      ],
+      "locator": "The words of 28 October 1893 printed at the head of the transcription page."
+    },
+    {
       "id": "dinner",
       "text": "He reached home at five, dined at six, lay down in the back parlor and asked to be woken if anyone called. Preston and Sophie Harrison were in the house.",
       "confidence": "attested",
@@ -238,7 +247,7 @@
     },
     {
       "id": "chalmers",
-      "text": "W. J. Chalmers of 234 Ashland Boulevard, directly opposite, crossed at the sound of the shots, made a pillow of his overcoat and heard the last words as quoted. Harrison died at 8:47.",
+      "text": "W. J. Chalmers of 234 Ashland Boulevard, directly opposite, crossed at the sound of the shots, made a pillow of his overcoat and heard the last words. 'I have been shot and cannot live,' said the mayor. 'You won't die,' said Mr. Chalmers. 'You have only been shot in the abdomen.' 'No, I have been shot in the heart and I know I cannot live.' Harrison died at 8:47.",
       "confidence": "attested",
       "sources": [
         "new_york_times_1893_10_29_harrison"
