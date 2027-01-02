@@ -9,16 +9,18 @@
  * its angel, shown in the publishers' woodcut, were never built and stand in no photograph.
  */
 import { arc, outline, mat, M as STOCK, FAMILY as F } from '../city-kit-1893.js';
+import { lay } from './carved-relief.js';
+import * as carving from './womans-temple-carving.js';
 
 const brick = mat('#a5887b', F.pressed), terra = mat('#a6877a', F.carved), terraDeep = mat('#80665b', F.carved), leafGround = mat('#8b7065', F.carved), terraPale = mat('#bb9f93', F.carved), quoin = mat('#957a6e', F.carved);
-const granite = mat('#8d857c', F.carved), rocks = ['#b1a89e', '#a59c93', '#b8afa5', '#aca299', '#9f978e'].map((c) => mat(c, F.rock)), carve = mat('#8a8177', F.carved), graniteCut = mat('#b6ada3', F.carved), graniteDark = mat('#756b64', F.carved);
+const beds = mat('#7b736a', F.carved), rocks = ['#a89f95', '#9c938a', '#aea59b', '#a2998f', '#978e85'].map((c) => mat(c, F.rock)), under = mat('#756b62', F.rock), carve = mat('#8a8177', F.carved), graniteCut = mat('#b6ada3', F.carved), graniteDark = mat('#756b64', F.carved), granitePale = mat('#a0978d', F.carved);
 const slate = mat('#6f7579', F.stone), tile = mat('#9f7a6d', F.carved), crest = mat('#827c71', F.carved), lead = mat('#5d6062', F.iron);
 const common = mat('#8d7568', F.brick), sash = mat('#33261f', F.signpaint), ironwork = mat('#3a3631', F.iron), soffit = mat('#7c665b', F.carved), pane = mat('#3d4140', F.signpaint);
 
 const GLASS = STOCK.glass;
 
 // The storeys, metres over the LaSalle sidewalk.
-const Y = { belt: 4.6, cope: 10.35, s1: 18.1, band: 37.8, eave: 42.45, roof: 44.55, deck: 58.4, ridge: 61.4 };
+const Y = { belt: 4.6, cope: 10.35, s1: 18.1, band: 37.8, eave: 42.45, roof: 44.55, deck: 59.05, ridge: 61.4 };
 const FLOORS = [[18.28, 20.84], [22.05, 24.58], [25.88, 28.42], [29.67, 32.27], [33.48, 36.06]]; // fourth to eighth, turret sills and heads
 const LOW = [[10.5, 12.9], [13.75, 16.87]];
 const MID = -27.49;                       // the entrance's centre line
@@ -138,18 +140,8 @@ export function draw(kit) {
     w.poly([[s, y, z], rr, top], m); w.poly([rr, [...tip, z + len * 0.05], top], m); w.poly([[...tip, z + len * 0.05], l, top], m); w.poly([l, [s, y, z], top], m);
   };
   /** Dense leafwork over an area, kept out of `taken(s, y)`: curled heads close together with leaves between. */
-  const foliage = (w, s0, s1, y0, y1, taken = () => false, z = 0.02, step = 0.5, m = terra) => kit.fine(() => {
-    const g = step * 0.24, gx = Math.max(1, Math.round((s1 - s0) / g)), gy = Math.max(1, Math.round((y1 - y0) / g));
-    // the sunk ground, in strips run together as far as the carving goes
-    for (let j = 0; j < gy; j++) { const a = y0 + j * (y1 - y0) / gy, b = a + (y1 - y0) / gy; let from = -1;
-      for (let i = 0; i <= gx; i++) { const open = i < gx && !taken(s0 + (i + 0.5) * (s1 - s0) / gx, (a + b) / 2); if (open && from < 0) from = i; if (!open && from >= 0) { w.rect(s0 + from * (s1 - s0) / gx, s0 + i * (s1 - s0) / gx, a, b, z - 0.008, leafGround); from = -1; } } }
-    step *= 0.9; const nx = Math.max(1, Math.round((s1 - s0) / step)), ny = Math.max(1, Math.round((y1 - y0) / (step * 0.84)));
-    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
-      const dx = (s1 - s0) / nx, k = (i * 5 + j * 3) % 7, r = step * (0.55 + 0.02 * (k % 4)), s = Math.min(s1 - r, Math.max(s0 + r, s0 + (i + 0.5 + (j % 2 ? 0.25 : -0.25)) * dx)), y = Math.min(y1 - r * 0.8, Math.max(y0 + r * 0.8, y0 + (j + 0.5) * (y1 - y0) / ny));
-      if (taken(s, y)) { const q = s + dx * (taken(s + dx * 0.3, y) ? -0.3 : 0.3); if (!taken(q, y) && q > s0 && q < s1) for (let t = 0; t < 3; t++) lobe(w, q, y + (t - 1) * r * 0.5, step * 0.4, step * 0.28, 0.8 + t * 1.9 + k, z, m); continue; }
-      curl(w, s, y, r, z, m, (i + j) % 2 ? 1 : -1, k * 0.9, 5);
-    }
-  });
+  const friezeWork = light ? null : carving.frieze(), friezeAt = friezeWork && kit.figure(friezeWork.w, friezeWork.h, friezeWork.paint(carving.TERRA), { res: friezeWork.res });
+  const foliage = (w, s0, s1, y0, y1, taken = () => false) => kit.fine(() => lay(kit, friezeWork, friezeAt, (x, y, z) => w.point(x, y, 0.014 + z), { x0: s0, x1: s1, y0, y1, step: 0.15, keep: (x, y) => !taken(x, y) }));
   /** The lozenge bands between the windows of the tall bays. */
   const lozenges = (w, s0, s1, y0, y1, z) => kit.fine(() => {
     const k = Math.round((s1 - s0) / 0.36), d = (s1 - s0) / k, t = 0.055; w.rect(s0, s1, y0, y1, z + 0.012, mat('#5e4a41', F.carved));
@@ -227,12 +219,12 @@ export function draw(kit) {
       for (let j = -2; j <= 2; j++) boss(W, s + j * 0.2, y8 + 0.46, 0.07, 0.02, terraDeep);
       const e0 = i ? (s8[i - 1] + s) / 2 : p, next = i < s8.length - 1 ? (s8[i + 1] + s) / 2 : q;
       if (i) stars(W, s8[i - 1] + 0.82, s - 0.82, FLOORS[4][0] + 0.1, y8);
-      foliage(W, e0, next, y8 + 0.05, Y.band - 0.3, (x, y) => Math.abs(x - s) < 1.0 && y < y8 + 0.95 - 0.55 * ((x - s) / 1.0) ** 2, 0.02, 0.42);
+      foliage(W, e0, next, y8 + 0.05, Y.band - 0.3, (x, y) => Math.abs(x - s) < 0.94 && y < y8 + 0.88 - 0.55 * ((x - s) / 1.0) ** 2, 0.02, 0.42);
     });
   }));
   // foliage in the spandrels of the arches, dropping to a point between them
   kit.fine(() => {
-    const clear = (s, y) => arches.some((o) => Math.hypot(s - o.s, Math.max(0, y - o.spring)) < o.rad + 0.62);
+    const clear = (s, y) => arches.some((o) => Math.hypot(s - o.s, Math.max(0, y - o.spring)) < o.rad + 0.46);
     const fill = (p, q) => foliage(W, p, q, 34.0, Y.band - 0.3, clear, 0.02, 0.5);
     fill(L - tBack, L + tBack); span(b1, a2, fill); span(b2, a3, fill);
     for (const t of [tBack, tDiag]) void t;
@@ -270,11 +262,12 @@ export function draw(kit) {
   W.moulding(0, W.length, thin([[top9 - 0.02, 0], [top9, 0.34], [top9 + 0.1, 0.36], [top9 + 0.17, 0.46], [Y.eave, 0.5], [Y.eave + 0.06, 0.48], [Y.eave + 0.08, -1]]), terra, { caps: false });
 
   /* ------------------------------------------------------------------ tenth floor: a plain wall under the eaves, and a band of windows round each turret */
-  const para = (p, q) => W.face([[p, Y.eave + 0.06], [q, Y.eave + 0.06], [q, Y.roof], [p, Y.roof]], 0, terra);
+  const para = (p, q) => W.face([[p, Y.eave + 0.06], [q, Y.eave + 0.06], [q, Y.roof], [p, Y.roof]], 0, brick);
   const TEN = [42.55, 44.34];
-  const loft = (p, q, list, round = false) => { wallWith(W, p, q, Y.eave + 0.06, Y.roof, list, terra); list.forEach((o) => win(W, o, { round, edge: 0.05 })); };
+  const loft = (p, q, list, round = false) => { wallWith(W, p, q, Y.eave + 0.06, Y.roof, list, brick); list.forEach((o) => win(W, o, { round, edge: 0.05 })); };
   const ten = (s, w = 1.16) => ({ s, w, y: TEN[0], h: TEN[1] - TEN[0] });
-  [0, 1, 2].forEach((k) => span(...turretSpan[k], (p, q, side) => loft(p, q, NINE[k].map((a) => ten(L + side * onTurret(k, a), 1.36)), true)));
+  // evenly round each turret, thin piers between, none cut by the turret's ends
+  [0, 1, 2].forEach((k) => span(...turretSpan[k], (p, q) => { const n = k === 2 ? 3 : 6, d = (q - p) / n; loft(p, q, Array.from({ length: n }, (_, i) => ten(p + (i + 0.5) * d, d - 0.34)), true); }));
   span(tDiag, a1, (p, q, k) => loft(p, q, [ten(L + k * (tDiag + 1.4), 1.3)]));
   span(b3, tEnd, (p, q) => W.face([[p, Y.eave], [q, Y.eave], [q, Y.roof], [p, Y.roof]], 0, brick));
 
@@ -328,8 +321,8 @@ export function draw(kit) {
   const face = (T, flipIt, pts, m) => { const q = pts.map(T); if (flipIt) q.reverse(); for (let i = 1; i < q.length - 1; i++) kit.tri(q[0], q[i], q[i + 1], m); };
   const H = (d) => Y.roof + d * SL;       // height over the eaves line, d metres in from the wall
   mirror((T, f) => {
-    const deckD = (Y.deck - Y.roof) / SL, rings = [[-out, slate], [deckD, mat('#666a6b', F.stone)], [8.6, null]];
-    for (let i = 0; i < 2; i++) {
+    const deckD = (Y.deck - Y.roof) / SL, rings = [[-out, slate], [deckD, mat('#c0b6a3', F.carved)], [deckD + 0.62, mat('#565a5b', F.stone)], [8.6, null]];
+    for (let i = 0; i < 3; i++) {
       const a = rings[i][0], b = rings[i + 1][0], m = rings[i][1];
       const e = (d) => -0.1 - d * 8.3 / 8.6, w = (d) => W1 + d, nn = (d) => -0.1 - d, ss = (d) => -17.3 + d;
       const ya = H(a), yb = H(b);
@@ -348,6 +341,8 @@ export function draw(kit) {
     // eaves: a boxed soffit back to the wall
     face(T, f, [[out - 0.1, out - 0.1, H(-out)], [out - 0.1, -17.3 - out, H(-out)], [-1.2, -17.3 + 1, H(-out)], [-1.2, -1.2, H(-out)]], soffit);
     face(T, f, [[W1, out - 0.1, H(-out)], [out - 0.1, out - 0.1, H(-out)], [-1.2, -1.2, H(-out)], [W1, -1.2, H(-out)]], soffit);
+    // the floors within, as one dark core: no sun crosses the building from window to window
+    kit.fine(() => { const q = [[-1.7, -1.7], [-28.6, -1.7], [-28.6, -12.2], [-22.7, -12.2], [-22.7, MID], [-10.6, MID], [-10.6, -15.7], [-1.7, -15.7]]; q.forEach((a, i) => { const b = q[(i + 1) % q.length]; face(T, f, [[...a, 0.2], [...b, 0.2], [...b, 42], [...a, 42]], kit.M.dark); }); });
     // walls over the rear court
     face(T, f, [[-25, -13.03, Y.roof - 0.5], [W1, -13.03, Y.roof - 0.5], [W1 + 4.27, -13.03, H(4.27)], [-25, -13.03, H(4.27)]], common);
     face(T, f, [[-25, -17.6, Y.roof - 0.5], [-25, -13.03, Y.roof - 0.5], [-25, -13.03, H(4.27)], [-25, -17.3, Y.roof]], common);
@@ -357,11 +352,11 @@ export function draw(kit) {
     for (const u of RIDGE) finial(u, axis, Y.ridge - 0.1, 1.9);
     kit.fine(() => {
       for (let i = 1; i < 10; i++) { const u = RIDGE[0] + (RIDGE[1] - RIDGE[0]) * i / 10; kit.lathe(u, axis, [[0.17, Y.ridge], [0.1, Y.ridge + 0.14], [0.18, Y.ridge + 0.26], [0.03, Y.ridge + 0.5]], crest, 6); }
-      const q = 1.55, c = [[RIDGE[0] + q, axis - q], [RIDGE[0] + q, axis + q], [RIDGE[1] - q, axis + q], [RIDGE[1] - q, axis - q]], y = Y.deck;
+      const railing = mat('#8b887f', F.iron), q = 1.3, c = [[RIDGE[0] + q, axis - q], [RIDGE[0] + q, axis + q], [RIDGE[1] - q, axis + q], [RIDGE[1] - q, axis - q]], y = Y.deck;
       c.forEach((p, i) => { const r = c[(i + 1) % 4], l = Math.hypot(r[0] - p[0], r[1] - p[1]), k = Math.round(l / 0.95), pt = (t, h) => [p[0] + (r[0] - p[0]) * t, p[1] + (r[1] - p[1]) * t, y + h];
-        for (const h of [0.03, 0.72]) kit.bar([...p, y + h], [...r, y + h], h < 0.1 ? 0.045 : 0.025, lead, 3);
-        for (let j = 0; j < k; j++) { const t = (j + 0.5) / k, d = 0.3 / l; kit.bar(pt(t - d, 0.05), pt(t, 0.35), 0.02, lead, 3); kit.bar(pt(t, 0.35), pt(t + d, 0.45), 0.02, lead, 3); kit.bar(pt(t + d, 0.45), pt(t + d * 0.4, 0.7), 0.02, lead, 3); }
-        kit.bar(pt(0, 0.2), pt(-0.45 / l, 0.35), 0.03, lead, 3); });
+        for (const h of [0.03, 0.72]) kit.bar([...p, y + h], [...r, y + h], h < 0.1 ? 0.05 : 0.035, railing, 3);
+        for (let j = 0; j < k; j++) { const t = (j + 0.5) / k, d = 0.3 / l; kit.bar(pt(t - d, 0.05), pt(t, 0.35), 0.028, railing, 3); kit.bar(pt(t, 0.35), pt(t + d, 0.45), 0.028, railing, 3); kit.bar(pt(t + d, 0.45), pt(t + d * 0.4, 0.7), 0.028, railing, 3); }
+        kit.bar(pt(0, 0.2), pt(-0.45 / l, 0.35), 0.03, railing, 3); });
     });
   });
   function finial(u, v, y, h) {
@@ -437,7 +432,7 @@ export function draw(kit) {
 
 /** Ground and first floors in rock-faced granite, the entrance, the balustraded terrace. */
 function base(kit, { orders, ringOf, boss, scroll, curl, leaf, lunette, turned }) {
-  const { light } = kit;
+  const { light } = kit, granite = light ? rocks[0] : beds;
   const IN = -17.41, sashes = { frame: sash, lights: [1] };
   // north half: terrace wall, wing front, Monroe front. Mirrored for the south.
   const half = [[-0.01, IN], [0, IN], [0, 0], [-29.44, 0]], flip = ([u, v]) => [u, 2 * MID - v];
@@ -464,7 +459,7 @@ function base(kit, { orders, ringOf, boss, scroll, curl, leaf, lunette, turned }
       G.poly([[o.s - o.w / 2, o.y, 0.06], [o.s + o.w / 2, o.y, 0.06], [o.s + o.w / 2, o.y + 0.28, -0.75], [o.s - o.w / 2, o.y + 0.28, -0.75]], graniteCut);
       if (big && !light) { // voussoirs: rough stones on edge, running out into the courses
         const r0 = o.w / 2, yc = o.y + o.h - r0, n = 19;
-        for (let i = 0; i < n; i++) { const a = Math.PI * i / n + 0.006, b = Math.PI * (i + 1) / n - 0.006, r1 = r0 + [0.95, 0.8, 0.88][i % 3], z = 0.05 + 0.012 * (i * 5 % 4), pt = (r, x, d) => [o.s + r * Math.cos(x), yc + r * Math.sin(x), d], e = 0.045, f = 0.03 / r0;
+        for (let i = 0; i < n; i++) { const a = Math.PI * i / n + 0.006, b = Math.PI * (i + 1) / n - 0.006, r1 = r0 + [0.95, 0.8, 0.88][i % 3], z = 0.075 + 0.014 * (i * 5 % 4), pt = (r, x, d) => [o.s + r * Math.cos(x), yc + r * Math.sin(x), d], e = 0.045, f = 0.03 / r0;
           const q = [pt(r0 + 0.01, a, 0), pt(r1, a, 0), pt(r1, b, 0), pt(r0 + 0.01, b, 0)], t = [pt(r0 + e, a + f, z), pt(r1 - e, a + f * 0.7, z), pt(r1 - e, b - f * 0.7, z), pt(r0 + e, b - f, z)], m = rocks[(i * 7 + 2) % 5];
           G.poly(t, m); for (let j = 0; j < 4; j++) G.poly([q[j], q[(j + 1) % 4], t[(j + 1) % 4], t[j]], m); }
       }
@@ -480,14 +475,14 @@ function base(kit, { orders, ringOf, boss, scroll, curl, leaf, lunette, turned }
       G.box(o.s - o.w / 2, o.s + o.w / 2, 2.9, 3.06, -back, -0.1, graniteCut);
       if (wide) { G.box(o.s - 0.15, o.s + 0.15, 0.45, 3.73, -back, -0.12, graniteCut); }
       G.poly([[o.s - o.w / 2, 0.32, 0.36], [o.s + o.w / 2, 0.32, 0.36], [o.s + o.w / 2, 0.48, -back], [o.s - o.w / 2, 0.48, -back]], graniteCut);
-      G.rect(o.s - o.w / 2, o.s + o.w / 2, 0, 0.32, 0.36, graniteDark);
+      G.rect(o.s - o.w / 2, o.s + o.w / 2, 0, 0.32, 0.36, granitePale);
     });
     if (!light) rock(G, gs + 0.05, ge - 0.05, 3.75, 4.27, 0, 1, []);
     // the piers' feet: three rough courses standing out, a smooth stone hollowed back, rough courses again
     const edges = list.map((o) => [o.s - o.w / 2, o.s + o.w / 2]).sort((a, b) => a[0] - b[0]);
     let s = gs; const feet = []; for (const [p, q] of edges) { feet.push([s, p]); s = q; } feet.push([s, ge]);
     for (const [p, q] of feet) if (q - p > 0.1) {
-      G.moulding(p, q, light ? [[0, 0.44], [0.3, 0.36], [1.85, 0.36], [2.5, 0.12], [2.82, 0]] : [[0, 0.44], [0.3, 0.44], [0.31, 0.3], [1.84, 0.3], [1.85, 0.37], [1.95, 0.355], [2.25, 0.225], [2.55, 0.105], [2.74, 0.05], [2.8, 0.045], [2.81, 0]], light ? graniteCut : mat('#8a8279', F.carved));
+      G.moulding(p, q, light ? [[0, 0.44], [0.3, 0.36], [1.85, 0.36], [2.5, 0.12], [2.82, 0]] : [[0, 0.44], [0.3, 0.44], [0.31, 0.3], [1.84, 0.3], [1.85, 0.37], [1.95, 0.355], [2.25, 0.225], [2.55, 0.105], [2.74, 0.05], [2.8, 0.045], [2.81, 0]], light ? graniteCut : mat('#c6bdb1', F.carved));
       if (!light) { rock(G, p, q, 0.32, 1.84, 0.3, 3, []); rock(G, p, q, 2.83, 3.72, 0, 1, [], 1); }
     }
   });
@@ -500,18 +495,20 @@ function base(kit, { orders, ringOf, boss, scroll, curl, leaf, lunette, turned }
       for (const o of holes) {
         if (mid < o.y - 0.1 || mid > o.y + o.h + 0.9) continue;
         let w = o.w / 2; const sp = o.y + o.h - o.w / 2;
-        if (o.head === 'round' && mid > sp - 0.3) { const d = mid - sp, rr = o.w / 2 + 0.95; if (Math.abs(d) >= rr) continue; w = Math.sqrt(rr * rr - d * d); } else if (o.head !== 'round' && mid > o.y + o.h) { if (mid > o.y + o.h + 0.02) continue; }
+        if (o.head === 'round' && mid > sp) { const d = mid - sp, rr = o.w / 2 + 0.95; if (Math.abs(d) >= rr) continue; w = Math.sqrt(rr * rr - d * d); } else if (o.head !== 'round' && mid > o.y + o.h) { if (mid > o.y + o.h + 0.02) continue; }
         runs = runs.flatMap(([a, b]) => [[a, Math.min(b, o.s - w)], [Math.max(a, o.s + w), b]].filter(([a2, b2]) => b2 - a2 > 0.12));
       }
       for (const [a, b] of runs) {
-        const n = Math.max(1, Math.round((b - a) / run / (1.25 + 0.4 * ((r * 7 + phase) % 3)))), shift = (r % 2 ? 0.28 : -0.18) * (b - a) / n;
+        const n = Math.max(1, Math.round((b - a) / run / (1.55 + 0.45 * ((r * 7 + phase) % 3)))), shift = (r % 2 ? 0.28 : -0.18) * (b - a) / n;
         for (let i = 0; i < n; i++) {
           const x0 = i ? a + i * (b - a) / n + (n > 1 ? shift : 0) : a, x1 = i < n - 1 ? a + (i + 1) * (b - a) / n + (n > 1 ? shift : 0) : b;
-          const k = (i * 13 + r * 29 + phase * 7) % 11, tint = rocks[k % 5], m = Math.max(2, Math.min(4, Math.round((x1 - x0) / 0.45))), g = 0.012, d = Math.min(0.045 + 0.006 * k, h * 0.28);
-          void m; void d;
-          // a block broken off square: drafted edges, one bold face (the shader breaks it)
-          const e = Math.min(0.05, h * 0.16), zf = z + (bold ? 0.07 : 0.035) + 0.006 * (k % 7), f = [[x0 + g, y + g], [x1 - g, y + g], [x1 - g, y + h - g], [x0 + g, y + h - g]], t = [[x0 + e, y + e], [x1 - e, y + e], [x1 - e, y + h - e], [x0 + e, y + h - e]];
-          W.poly(t.map((a) => [...a, zf]), tint); for (let j = 0; j < 4; j++) { const q = (j + 1) % 4; W.poly([[...f[j], z], [...f[q], z], [...t[q], zf], [...t[j], zf]], tint); }
+          // a block split off square, swelling to an off-centre ridge; no two stand out alike
+          const k = (i * 13 + r * 29 + phase * 7) % 11, tint = rocks[k % 5], g = 0.008, v = Math.min(0.02, h * 0.06), L = x1 - x0, e = Math.min(0.11, h * 0.22), zs = z + 0.02, zi = z + Math.min(0.035 + 0.006 * (k * 3 % 7), h * 0.16), zt = z + Math.min(0.07 + 0.0065 * (k * 5 % 8), h * 0.28);
+          const f = [[x0 + g, y + v, zs], [x1 - g, y + v, zs], [x1 - g, y + h - v, zs], [x0 + g, y + h - v, zs]], j0 = 0.4 + 0.02 * (k % 6), u = Math.min(e * 1.2, L * 0.3);
+          const t = [[x0 + u * 0.8, y + e * 0.8, zi + 0.012], [x1 - u * 0.7, y + e * 0.7, zi + 0.014], [x1 - u, y + h - e, zi], [x0 + u * 0.7, y + h - e * 0.8, zi]], m0 = [x0 + L * (0.2 + 0.02 * (k % 5)), y + h * j0, zt], m1 = [x1 - L * (0.18 + 0.03 * (k % 4)), y + h * (j0 + 0.06 - 0.02 * (k % 7)), zt - 0.01 * (k % 3)];
+          const c1 = [x0 + L * (0.3 + 0.02 * (k % 4)), y + e * (0.35 + 0.1 * (k * 7 % 8)), zi + 0.01], c2 = [x1 - L * (0.25 + 0.03 * (k % 3)), y + e * (0.3 + 0.1 * (k * 3 % 9)), zi + 0.012];   // the broken lower edge
+          for (let j = 0; j < 4; j++) { const q = (j + 1) % 4; W.poly([[f[j][0], f[j][1], z], [f[q][0], f[q][1], z], f[q], f[j]], tint); if (j) W.poly([f[j], f[q], t[q], t[j]], tint); }
+          W.poly([f[0], f[1], t[1], c2, c1, t[0]], under); W.poly([t[0], c1, m0], tint); W.poly([c1, c2, m1, m0], tint); W.poly([c2, t[1], m1], tint); W.poly([t[2], t[3], m0, m1], tint); W.poly([t[1], t[2], m1], tint); W.poly([t[3], t[0], m0], tint);
         }
       }
     }
@@ -531,7 +528,8 @@ function base(kit, { orders, ringOf, boss, scroll, curl, leaf, lunette, turned }
     const away = i === 2 ? 2.77 : 2.55, ringAt = (j) => { const t = (j + 0.3) / 5.6; return Math.hypot(away, 2.1 * Math.sqrt(1 - (1 - t) ** 2)); };
     // six rings, each standing out past the one below, drawn in to the window's head; then two rough courses
     const prof = [[away - 0.1, 7.66], ...[0, 1, 2, 3, 4, 5].flatMap((j) => [[ringAt(j) - 0.04, 7.68 + j * 0.215], [ringAt(j), 7.73 + j * 0.215], [ringAt(j), 7.84 + j * 0.215]]), [3.38, 8.98], [3.42, 9.04], [3.42, 10.1], [3.62, 10.16], [3.64, 10.42], [3.3, 10.5]];
-    turned(u, v, light ? [[away - 0.1, 7.66], [3.2, 8.5], [3.42, 9.1], [3.62, 10.16], [3.64, 10.42], [3.3, 10.5]] : prof, graniteCut, light ? 10 : 48);
+    if (light) turned(u, v, [[away - 0.1, 7.66], [3.2, 8.5], [3.42, 9.1], [3.62, 10.16], [3.64, 10.42], [3.3, 10.5]], graniteCut, 10);
+    else prof.slice(1).forEach((q, j) => turned(u, v, [prof[j], q], q[0] - prof[j][0] > 0.05 && j < 14 ? under : graniteCut, 48));   // the undersides stay sooty
     kit.fine(() => { const rb = ringAt(4); for (let a = 0; a < 360; a += 4) { const d = deg(a), x = u + (rb + 0.03) * Math.cos(d), z = v + (rb + 0.03) * Math.sin(d); if (x < -0.02 && (k > 0 ? z < -0.02 : z > 2 * MID + 0.02)) continue; if (x < -29.3) continue; kit.box(x, z, 0.1, 0.1, 8.6, 8.7, graniteCut, { deg: a }); }
       const [p, q] = [[-49, 49], [-38, 128], [50, 130]][i], T = kit.wall(k > 0 ? arc(u, v, 3.42, p, Math.min(q, 126), 12) : arc(u, v, 3.42, -Math.min(q, 126), -p, 12)); rock(T, 0, T.length, 9.06, 10.1, 0, 2, [], i); });
   });
@@ -546,59 +544,62 @@ function base(kit, { orders, ringOf, boss, scroll, curl, leaf, lunette, turned }
   wins.forEach((o) => { const st = orders(X, o, 1, 0.05, 0.1, graniteCut); dress(X, { ...st.inner, reveal: 0.35, sash: { frame: sash, lights: [1], transom: o.y < 2 ? 0.75 : 0 } }, graniteCut, st.depth);
     X.poly([[o.s - o.w / 2, o.y - 0.02, 0.08], [o.s + o.w / 2, o.y - 0.02, 0.08], [o.s + o.w / 2, o.y + 0.16, -0.6], [o.s - o.w / 2, o.y + 0.16, -0.6]], graniteCut); });
   const tone = ['#b2a99f', '#a69d93', '#bab1a7'].map((q) => mat(q, F.carved));
-  const spand = mat('#5f5850', F.carved);
+  const work = light ? null : { spandrel: carving.spandrel({ w: 5.82, h: 5.0, y0: 4.2, yc: YC, ro: RO + 0.42, round: [4.9, 8.2, 0.76] }), panel: carving.panel(), hem: carving.hem(2.277), leaves: carving.mirrored(), vine: carving.vine(), bracket: carving.bracket(), stone: carving.roughStone() };
+  const sheet = work && Object.fromEntries(Object.entries(work).map(([n, q]) => [n, kit.figure(q.w, q.h, q.paint(n === 'leaves' || n === 'vine' || n === 'stone' ? carving.DIM : carving.STONE), { res: q.res })]));
   const K = 6.2;            // the two pilasters, off the centre line
   kit.fine(() => {
     for (const k of [-1, 1]) {
       const p = k < 0 ? 0.05 : c + K + 0.4, q = k < 0 ? c - K - 0.4 : X.length - 0.05;
       const own = wins.filter((o) => o.s > p && o.s < q);
-      rock(X, p, q, Y.belt + 0.2, 9.3, 0, 9, own.filter((o) => o.y > 4)); rock(X, p, q, 0.55, 4.1, 0.03, 6, own.filter((o) => o.y < 4), 1, true);
-      const r = k < 0 ? [c - K - 0.4, c - 4.9] : [c + 4.9, c + K + 0.4]; rock(X, r[0], r[1], 0.55, 4.1, 0.03, 6, [], 1, true);
+      rock(X, p, q, Y.belt + 0.2, 9.3, 0, 9, own.filter((o) => o.y > 4)); rock(X, k < 0 ? p : c + 4.9, k < 0 ? c - 4.9 : q, 0.41, 4.1, 0.03, 6, own.filter((o) => o.y < 4), 1, true);
     }
     rock(X, 0.05, X.length - 0.05, 9.46, 10.1, 0.02, 2, [], 0, false, 2.2);
   });
-  X.moulding(0, c - 4.95, [[0, 0.22], [0.5, 0.2], [0.54, 0.02]], graniteCut); X.moulding(c + 4.95, X.length, [[0, 0.22], [0.5, 0.2], [0.54, 0.02]], graniteCut);
   for (const [p, q] of [[0, c - K - 0.4], [c + K + 0.4, X.length]]) X.moulding(p, q, [[Y.belt - 0.3, 0], [Y.belt - 0.26, 0.07], [Y.belt - 0.16, 0.07], [Y.belt - 0.13, 0.15], [Y.belt + 0.02, 0.17], [Y.belt + 0.05, 0.1], [Y.belt + 0.12, 0.02]], graniteCut);
   X.moulding(0, X.length, [[9.29, 0], [9.33, 0.1], [9.41, 0.1], [9.45, 0]], graniteCut);
-  X.moulding(0, X.length, [[Y.cope - 0.25, 0], [Y.cope - 0.15, 0.12], [Y.cope, 0.2], [Y.cope + 0.12, 0.18], [Y.cope + 0.16, -0.7]], graniteCut);
-  kit.fine(() => { for (let x = c - K + 0.42; x < c + K - 0.42; x += 0.12) X.poly([[x, 9.19, 0.02], [x + 0.06, 9.19, 0.02], [x + 0.12, 9.28, 0.07], [x + 0.06, 9.28, 0.07]], graniteCut); });
+  X.moulding(0, X.length, light ? [[Y.cope - 0.25, 0], [Y.cope, 0.2], [Y.cope + 0.12, 0.18], [Y.cope + 0.16, -0.7]] : [[Y.cope - 0.25, 0], [Y.cope - 0.21, 0.07], [Y.cope - 0.13, 0.07], [Y.cope - 0.1, 0.03], [Y.cope - 0.04, 0.05], [Y.cope + 0.01, 0.2], [Y.cope + 0.11, 0.2], [Y.cope + 0.16, -0.7]], graniteCut);
+  kit.fine(() => { X.rect(0, X.length, 9.2, 9.29, 0.03, graniteDark); for (let x = 0.02; x < X.length - 0.05; x += 0.085) X.poly([[x, 9.215, 0.05], [x + 0.05, 9.215, 0.05], [x + 0.065, 9.285, 0.08], [x + 0.015, 9.285, 0.08]], graniteCut); });
   // ornamented spandrels with a rough roundel each side
   for (const k of [-1, 1]) {
     const s = c + k * 4.9, y = 8.2;
     kit.at(X.point(s, 0, 0.02)[0], X.point(s, 0, 0.02)[1], 0, () => {
       const turn = (r0, r1, z0, z1, m, n = light ? 10 : 24) => { for (let i = 0; i < n; i++) { const a = 2 * Math.PI * i / n, b = 2 * Math.PI * (i + 1) / n; kit.quad([z0, r0 * Math.cos(a), y + r0 * Math.sin(a)], [z0, r0 * Math.cos(b), y + r0 * Math.sin(b)], [z1, r1 * Math.cos(b), y + r1 * Math.sin(b)], [z1, r1 * Math.cos(a), y + r1 * Math.sin(a)], m); } };
-      turn(0.78, 0.74, 0, 0.13, graniteCut); turn(0.74, 0.64, 0.13, 0.11, graniteCut); turn(0.64, 0.6, 0.11, 0.02, graniteCut); turn(0.6, 0.35, 0.02, 0.07, rocks[1], light ? 10 : 12); turn(0.35, 0.001, 0.07, 0.05, rocks[1], light ? 10 : 12);
+      turn(0.75, 0.73, 0, 0.1, graniteCut); turn(0.73, 0.68, 0.1, 0.12, graniteCut); turn(0.68, 0.665, 0.12, 0.05, graniteDark); turn(0.665, 0.64, 0.05, 0.085, graniteCut); turn(0.64, 0.6, 0.085, 0.085, graniteCut); turn(0.6, 0.57, 0.085, 0.01, graniteDark); if (light) turn(0.57, 0.001, 0.02, 0.05, rocks[1], 10);
     });
-    kit.fine(() => { for (let i = 0; i < 19; i++) for (let j = 0; j < 22; j++) {
-      const x = c + k * (0.2 + i * 0.32 + (j % 2) * 0.16), yy = 4.2 + j * 0.245, d = Math.hypot(x - c, yy - YC) - RO - 0.42, e = Math.hypot(x - s, yy - y) - 0.8, q = Math.min(d, e, K - 0.38 - Math.abs(x - c), 9.3 - yy), t = (i * 5 + j * 3) % 7;
-      if (q < 0.03) continue;
-      const a = Math.min(0.18, q + 0.03); X.rect(x - a, x + a, yy - Math.min(0.14, a), yy + Math.min(0.14, a), 0.012, spand);
-      (q > 0.09 ? curl : scroll)(X, x, yy, Math.min(0.165 + 0.012 * t, q + 0.03), 0.014, tone[t % 3], (i + j) % 2 ? 1 : -1, t, q > 0.09 ? 5 : 6);
-    } });
+    kit.fine(() => {
+      lay(kit, work.spandrel, sheet.spandrel, (x, yy, z) => X.point(c + k * x, yy + 4.2, 0.014 + z), { step: 0.08, flip: k < 0, keep: (x, yy) => Math.hypot(x, yy + 4.2 - YC) > RO + 0.3 && Math.hypot(x - 4.9, yy + 4.2 - y) > 0.62 });
+      lay(kit, work.stone, sheet.stone, (x, yy, z) => X.point(s + k * (x - work.stone.w / 2), y + yy - work.stone.h / 2, 0.02 + z), { step: 0.1, flip: k < 0, keep: (x, yy) => Math.hypot(x - work.stone.w / 2, yy - work.stone.h / 2) < 0.62 });
+    });
     // pilaster on its corbel
     const p = c + k * K;
-    X.box(p - 0.38, p + 0.38, Y.belt - 0.1, Y.cope + 0.05, 0, 0.22, granite); kit.fine(() => { rock(X, p - 0.38, p + 0.38, Y.belt + 0.1, 9.25, 0.2, 11, []); rock(X, p - 0.38, p + 0.38, 9.48, 10.1, 0.2, 2, []); });
-    X.box(p - 0.4, p + 0.4, 4.2, 4.62, 0, 0.26, graniteCut); for (const [h, z, a, b] of [[0.34, 0.2, 4.12, 4.2], [0.36, 0.23, 4.06, 4.12], [0.31, 0.17, 4.0, 4.06], [0.24, 0.1, 3.86, 4.0], [0.15, 0.05, 3.76, 3.86]]) X.box(p - h, p + h, a, b, 0, z, graniteCut, { bottom: graniteCut });
-    kit.fine(() => { for (let i = 0; i < 5; i++) { scroll(X, p - 0.34 + i * 0.17, 4.5, 0.1, 0.262, graniteCut, i % 2 ? 1 : -1, i, 6); boss(X, p - 0.34 + i * 0.17, 4.34, 0.07, 0.262, graniteCut); boss(X, p - 0.26 + i * 0.13, 4.25, 0.05, 0.262, graniteCut); } });
-    X.moulding(p - 0.42, p + 0.42, [[9.29, 0.2], [9.35, 0.32], [9.45, 0.3], [9.47, 0.2]], graniteCut); X.moulding(p - 0.45, p + 0.45, [[Y.cope - 0.25, 0.2], [Y.cope - 0.1, 0.34], [Y.cope + 0.12, 0.34], [Y.cope + 0.14, 0]], graniteCut);
-    X.box(p - 0.42, p + 0.42, Y.cope + 0.12, 11.64, -0.42, 0.24, graniteCut, { back: true });
+    X.box(p - 0.38, p + 0.38, Y.belt - 0.1, Y.cope + 0.05, 0, 0.22, granite);
+    kit.fine(() => { const T = kit.wall([[p - 0.38, 0], [p - 0.38, 0.22], [p + 0.38, 0.22], [p + 0.38, 0]].map(([a, z]) => X.point(a, 0, z).slice(0, 2)));
+      for (const [a, b] of [[0, 0.22], [0.22, 0.98], [0.98, 1.2]]) { rock(T, a, b, Y.belt + 0.12, 9.25, 0, 11, []); rock(T, a, b, 9.48, 10.1, 0, 2, []); } });
+    // the bracket under it: two rows of leaves drawing in to a moulded foot
+    X.box(p - 0.45, p + 0.45, 4.6, 4.72, 0, 0.36, graniteCut, { bottom: graniteCut }); X.box(p - 0.33, p + 0.33, 4.2, 4.6, 0, 0.19, granite);
+    for (const [h, z, a, b] of [[0.34, 0.21, 4.17, 4.24], [0.29, 0.16, 4.1, 4.17], [0.31, 0.18, 4.04, 4.1], [0.23, 0.11, 3.94, 4.04], [0.14, 0.05, 3.84, 3.94]]) X.box(p - h, p + h, a, b, 0, z, graniteCut, { bottom: graniteCut });
+    kit.fine(() => {
+      const wide = (q) => 0.32 + 0.1 * (q / 0.36) ** 1.4, out = (q) => 0.19 + 0.14 * (q / 0.36) ** 1.4;
+      lay(kit, work.bracket, sheet.bracket, (x, q, z) => X.point(p + (x / 0.4 - 1) * (wide(q) + z * Math.abs(x / 0.4 - 1)), 4.24 + q, out(q) + z), { step: 0.04 });
+      for (const q0 of [-1, 1]) lay(kit, work.bracket, sheet.bracket, (x, q, z) => X.point(p + q0 * (wide(q) + z), 4.24 + q, (x / 0.32) * out(q)), { x1: 0.32, step: 0.04, flip: q0 < 0 });
+    });
+    X.moulding(p - 0.42, p + 0.42, [[9.29, 0.2], [9.35, 0.32], [9.45, 0.3], [9.47, 0.2]], graniteCut); { const T = kit.wall([[p - 0.4, 0], [p - 0.4, 0.22], [p + 0.4, 0.22], [p + 0.4, 0]].map(([a, z]) => X.point(a, 0, z).slice(0, 2))); T.moulding(0, T.length, light ? [[Y.cope - 0.25, 0], [Y.cope, 0.15], [Y.cope + 0.12, 0.15], [Y.cope + 0.16, 0]] : [[Y.cope - 0.25, 0], [Y.cope - 0.21, 0.05], [Y.cope - 0.13, 0.05], [Y.cope - 0.1, 0.02], [Y.cope - 0.04, 0.04], [Y.cope + 0.01, 0.15], [Y.cope + 0.11, 0.15], [Y.cope + 0.16, 0]], graniteCut); }
+    X.box(p - 0.42, p + 0.42, Y.cope + 0.12, 11.5, -0.42, 0.24, granitePale, { back: true });
+    { const T = kit.wall([[p - 0.42, -0.42], [p - 0.42, 0.24], [p + 0.42, 0.24], [p + 0.42, -0.42]].map(([a, z]) => X.point(a, 0, z).slice(0, 2)), { closed: true }); T.moulding(0, T.length, light ? [[11.44, 0], [11.5, 0.13], [11.6, 0.13], [11.66, -0.42]] : [[11.4, 0], [11.42, 0.03], [11.46, 0.05], [11.5, 0.12], [11.52, 0.14], [11.6, 0.14], [11.62, 0.1], [11.67, -0.42]], graniteCut, { caps: false }); }
   }
   // the arch: a plain ring of voussoirs, a broad carved soffit drawing in, and a plain inner arch
-  const NS = light ? 10 : 30, RI = 3.55, Z = [0.06, -0.1, -1.55, -2.35];
+  const NS = light ? 10 : 30, RI = 3.55, Z = [0.06, -0.1, -1.85, -2.62];
   const at = (r, a, z) => { const q = X.point(c + r * Math.cos(a), 0, z, 0); return [q[0], q[1], YC + r * Math.sin(a)]; };
   const sweep = (r0, z0, r1, z1, m, n = NS) => { for (let i = 0; i < n; i++) { const a = Math.PI * i / n, b = Math.PI * (i + 1) / n; kit.quad(at(r0, a, z0), at(r1, a, z1), at(r1, b, z1), at(r0, b, z0), m); } };
   sweep(RO + 0.42, Z[0], RO, Z[0], graniteCut); sweep(RO + 0.42, 0, RO + 0.42, Z[0], graniteCut); sweep(RO, Z[0], RO - 0.06, Z[1], graniteCut);
-  sweep(RO - 0.06, Z[1], RI + 0.3, Z[2] + 0.3, graniteCut); sweep(RI + 0.3, Z[2] + 0.3, RI, Z[2], graniteCut); sweep(RI, Z[2], RI, Z[3], graniteCut);
+  sweep(RO - 0.06, Z[1], RI, Z[2], graniteCut); sweep(RI, Z[2], RI, Z[3], graniteCut);
   kit.fine(() => {
-    // the soffit's carving: a winding stem between two rolls at each edge, and a broad band of leaves and buds between
-    const dr = RI + 0.3 - (RO - 0.06), dz = Z[2] + 0.3 - Z[1], LN = Math.hypot(dr, dz);
-    const S = { poly: (ps, m) => { const q = ps.map(([a, t, d]) => at(RO - 0.06 + (dr * t + d * dz) / LN, a / 4.2, Z[1] + (dz * t - d * dr) / LN)); if (q.length === 3) kit.tri(...q, m); else kit.quad(...q, m); } };
-    const end = Math.PI * 4.2, dim = ['#8f867c', '#9a9187', '#857c72'].map((q) => mat(q, F.carved)), ground = mat('#5f5850', F.carved);
-    for (let k = 0; k < 40; k++) S.poly([[end * k / 40, 0.02, 0.004], [end * (k + 1) / 40, 0.02, 0.004], [end * (k + 1) / 40, LN - 0.02, 0.004], [end * k / 40, LN - 0.02, 0.004]], ground);
-    for (const t of [0.05, 0.36, LN - 0.36, LN - 0.05]) for (let k = 0; k < 40; k++) { const a = end * k / 40, b = end * (k + 1) / 40; S.poly([[a, t - 0.035, 0], [b, t - 0.035, 0], [b, t, 0.05], [a, t, 0.05]], dim[1]); S.poly([[a, t, 0.05], [b, t, 0.05], [b, t + 0.035, 0], [a, t + 0.035, 0]], dim[1]); }
-    for (let k = 0, n = 48; k < n; k++) for (const [t, q] of [[0.205, 0], [LN - 0.205, 1]]) curl(S, end * (k + 0.5) / n, t, 0.145, 0.008, dim[(k + q) % 3], (k + q) % 2 ? 1 : -1, k % 5, 5);
-    for (let k = 0, n = 42, w = LN - 0.8, m = Math.round(w / 0.29); k < n; k++) for (let i = 0; i < m; i++) { const a = end * (k + 0.5) / n, t = Math.min(LN - 0.5, Math.max(0.5, 0.4 + w * (i + (k % 2 ? 0.75 : 0.25)) / m)), q = (i * 5 + k * 3) % 7;
-      curl(S, a, t, 0.155 + 0.008 * (q % 3), 0.008, dim[q % 3], (i + k) % 2 ? 1 : -1, q, 5); if (q % 2) leaf(S, a + 0.12, t + 0.06, 0.2, q, 0.04, dim[(q + 1) % 3]); }
+    // the soffit's carving: a winding stem in each edge band and mirrored leaves in the broad one, plain fillets between
+    const dr = RI - (RO - 0.06), dz = Z[2] - Z[1], LN = Math.hypot(dr, dz), on = (x, t, d) => at(RO - 0.06 + (dr * t + d * dz) / LN, x / 4.2, Z[1] + (dz * t - d * dr) / LN), round = Math.PI * 4.2, v = work.vine, m = work.leaves;
+    const t1 = 0.035 + v.h, t2 = LN - 0.035 - v.h, mid = (t1 + t2 - m.h) / 2;
+    lay(kit, v, sheet.vine, (x, y, z) => on(x, 0.035 + y, 0.005 + z), { x1: round, step: 0.075, stepY: 0.06, flip: true }); lay(kit, v, sheet.vine, (x, y, z) => on(x, LN - 0.035 - y, 0.005 + z), { x1: round, step: 0.075, stepY: 0.06 });
+    lay(kit, m, sheet.leaves, (x, y, z) => on(x, mid + y, 0.005 + z), { x1: round, step: 0.085, flip: true });
+    for (const [a, b] of [[0, 0.035], [t1, mid], [mid + m.h, t2], [LN - 0.035, LN]]) for (let k = 0; k < 36; k++) { const p = round * k / 36, q = round * (k + 1) / 36, c2 = (a + b) / 2; for (const [e, f, g, h] of [[a, c2, 0, 0.045], [c2, b, 0.045, 0]]) kit.quad(on(p, e, g), on(p, f, h), on(q, f, h), on(q, e, g), graniteCut); }
     for (let i = 0; i <= 29; i++) { const a = Math.PI * i / 29, p = at(RO + 0.01, a, Z[0] + 0.004), q = at(RO + 0.41, a, Z[0] + 0.004); kit.bar(p, q, 0.008, graniteDark, 3); }
     // joints of the plain arch within
     for (let i = 1; i < 18; i++) { const a = Math.PI * i / 18; kit.bar(at(RI - 0.004, a, Z[2]), at(RI - 0.004, a, Z[3]), 0.008, graniteDark, 3); }
@@ -607,26 +608,24 @@ function base(kit, { orders, ringOf, boss, scroll, curl, leaf, lunette, turned }
   for (const k of [-1, 1]) {
     const J = kit.wall((k < 0 ? [[0.02, MID - 4.85], [-1.85, MID - RI], [-2.65, MID - RI]] : [[-2.65, MID + RI], [-1.85, MID + RI], [0.02, MID + 4.85]]));
     J.rect(0, J.length, 0, YC, 0, graniteCut);
-    const s = k < 0 ? 1.01 : J.length - 1.01;
-    J.moulding(k < 0 ? 0 : 0.8, k < 0 ? J.length - 0.8 : J.length, light ? [[0, 0.22], [0.5, 0.2], [0.54, 0]] : [[0, 0.34], [0.3, 0.34], [0.34, 0.32], [0.5, 0.27], [0.7, 0.19], [0.92, 0.135], [1.13, 0.12]], graniteCut);
-    const [l, h] = k < 0 ? [0, J.length - 0.8] : [0.8, J.length], P = { b: 1.22, t: 3.3, w: 0.5 };
+    const s = k < 0 ? 1.1385 : J.length - 1.1385;
+    J.moulding(k < 0 ? 0 : 0.8, k < 0 ? J.length - 0.8 : J.length, light ? [[0, 0.22], [0.5, 0.2], [0.54, 0]] : [[0.36, -0.06], [0.42, -0.055], [0.55, -0.01], [0.7, 0.045], [0.86, 0.088], [1.02, 0.113], [1.13, 0.12]], graniteCut);
+    const [l, h] = k < 0 ? [0, J.length - 0.8] : [0.8, J.length], P = { b: 1.27, t: 3.35, w: 0.8 };
     if (light) { J.box(s - 0.62, s + 0.62, 1.15, 3.55, 0, 0.05, graniteCut); continue; }
     // the frame stands out round the panel
-    for (const [a, b, y0, y1] of [[l, h, 1.12, P.b], [l, h, P.t, 3.62], [l, s - P.w, P.b, P.t], [s + P.w, h, P.b, P.t]]) J.box(a, b, y0, y1, 0, 0.12, graniteCut);
-    J.rect(s - P.w, s + P.w, P.b, P.t, 0.004, carve);
-    for (const [a, b, y0, y1] of [[-P.w, P.w, P.b, P.b + 0.04], [-P.w, P.w, P.t - 0.04, P.t], [-P.w, -P.w + 0.04, P.b, P.t], [P.w - 0.04, P.w, P.b, P.t]]) J.box(s + a, s + b, y0, y1, 0, 0.08, graniteDark);
-    for (const [row, y] of [[0, P.b + 0.17], [1, P.b + 0.39], [0, P.t - 0.17], [1, P.t - 0.39]]) for (let i = -2; i <= 2; i++) { curl(J, s + i * 0.19, y, 0.115, 0.008, tone[(i + row + 3) % 3], i < 0 ? -1 : 1, i + 3 + row, 5); if (i) leaf(J, s + i * 0.19 - 0.09, y + 0.1, 0.16, i, 0.03, tone[1]); }
-    J.box(s - 0.33, s + 0.33, P.b + 0.56, P.t - 0.56, 0, 0.05, graniteCut); for (const y of [P.b + 0.52, P.t - 0.54]) J.box(s - 0.36, s + 0.36, y, y + 0.03, 0, 0.065, graniteCut);
-    for (let y = P.b + 0.62; y < P.t - 0.56; y += 0.1) for (const q of [-1, 1]) boss(J, s + q * 0.4, y, 0.035, 0.006, graniteCut);
+    for (const [a, b, y0, y1] of [[l, h, 1.12, P.b], [l, h, P.t, 3.56], [l, s - P.w, P.b, P.t], [s + P.w, h, P.b, P.t]]) J.box(a, b, y0, y1, 0, 0.12, graniteCut);
+    // a moulded frame, stepping in to the carved panel
+    for (const [d, e, z, m] of [[0, 0.035, 0.03, graniteDark], [0.035, 0.085, 0.075, graniteCut], [0.085, 0.115, 0.02, graniteDark]]) for (const [a, b, y0, y1] of [[-P.w + d, P.w - d, P.b + d, P.b + e], [-P.w + d, P.w - d, P.t - e, P.t - d], [-P.w + d, -P.w + e, P.b + e, P.t - e], [P.w - e, P.w - d, P.b + e, P.t - e]]) J.box(s + a, s + b, y0, y1, 0, z, m);
+    { const q = work.panel, kx = (2 * P.w - 0.23) / q.w, ky = (P.t - P.b - 0.23) / q.h; lay(kit, q, sheet.panel, (x, y, z) => J.point(s + (x - q.w / 2) * kx, P.b + 0.115 + y * ky, 0.006 + z), { step: 0.06 }); }
     // courses across the frame and the jamb
-    for (const y of [0.62, 1.16, 1.9, 2.62, 3.3]) { for (const [a, b, z] of y > 1.12 && y < 3.62 ? [[l, s - P.w, 0.122], [s + P.w, h, 0.122], [k < 0 ? h : 0, k < 0 ? J.length : l, 0.003]] : [[k < 0 ? h : 0, k < 0 ? J.length : l, 0.003]]) J.rect(a, b, y, y + 0.014, z, graniteDark); }
-    // the hem: three ogee scallops with a drop between each, hanging from the carved soffit
-    const nH = 3, wH = (h - l - 0.1) / nH;
-    J.rect(l, h, 3.62, YC + 0.06, 0.02, carve);
-    for (let i = 0; i < nH; i++) { const x = l + 0.05 + (i + 0.5) * wH; for (let j = 0; j < 6; j++) { const a0 = Math.PI * j / 6, a1 = Math.PI * (j + 1) / 6, pt = (r, a, z) => [x + r * wH * 0.5 * Math.cos(a), 3.66 + r * 0.3 * Math.sin(a), z]; J.poly([pt(0.72, a0, 0.03), pt(1, a0, 0.1), pt(1, a1, 0.1), pt(0.72, a1, 0.03)], tone[0]); J.poly([pt(1, a0, 0.1), pt(1.15, a0, 0.02), pt(1.15, a1, 0.02), pt(1, a1, 0.1)], tone[1]); }
-      boss(J, x, 3.72, 0.07, 0.03, tone[2]); scroll(J, x, 3.98, 0.1, 0.03, tone[2], i % 2 ? 1 : -1, i, 6); }
-    for (let i = 0; i <= nH; i++) { const [u, v] = J.point(Math.min(h - 0.06, Math.max(l + 0.06, l + 0.05 + i * wH)), 0, 0.07); kit.lathe(u, v, [[0.01, 3.5], [0.055, 3.57], [0.035, 3.66], [0.07, 3.74], [0.02, 3.86]], tone[0], 6); }
+    for (const y of [1.13, 1.78, 2.42, 2.98, 3.55]) { for (const [a, b, z] of y > 1.12 && y < 3.62 ? [[l, s - P.w, 0.122], [s + P.w, h, 0.122], [k < 0 ? h : 0, k < 0 ? J.length : l, 0.003]] : [[k < 0 ? h : 0, k < 0 ? J.length : l, 0.003]]) J.rect(a, b, y, y + 0.014, z, graniteDark); }
+    // the impost under the arch's outer ring
+    { const q = [c + k * (RO + 0.235), c + k * (RO + 0.42)].sort((x, y) => x - y); X.box(q[0], q[1], 3.72, YC + 0.01, -0.12, 0.06, graniteCut, { bottom: graniteCut }); J.box(l, h, 3.56, 4.05, 0, 0.086, graniteCut); }
+    // the carved bands end in cusped arches on small drops, flush with the stone
+    lay(kit, work.hem, sheet.hem, (x, y, z) => J.point(l + x, 3.56 + y, 0.09 + z), { step: 0.06, flip: false });
   }
+  // the base course runs on round the pedestals
+  for (const k of [-1, 1]) { const q = [[0.02, MID + k * 10.05], [0.02, MID + k * 4.85], [-1.85, MID + k * RI], [-2.62, MID + k * RI]], T = kit.wall(k < 0 ? q : q.reverse()); T.moulding(0, T.length, light ? [[0, 0.22], [0.5, 0.2], [0.54, 0]] : [[0, 0.16], [0.33, 0.16], [0.38, 0.12], [0.4, -0.08]], graniteCut); }
   kit.flat([[0.02, MID - 4.8], [0.02, MID + 4.8], [-2.6, MID + RI], [-2.6, MID - RI]], 0.06, graniteDark);
   // the iron and glass screen: three pairs of doors between narrow lights, two tiers of glass and the great lunette
   const D = kit.wall([[-2.62, MID - RI], [-2.62, MID + RI]]), m0 = RI, dv = [-3.55, -2.68, -0.9, 0.9, 2.68, 3.55];
@@ -718,12 +717,14 @@ function base(kit, { orders, ringOf, boss, scroll, curl, leaf, lunette, turned }
 
 /** The ten-foot strip along the alley: a low stone front set back from LaSalle, roofed up to the Temple's side. */
 function strip(kit, rock) {
+  const granite = kit.light ? rocks[0] : beds;
   const v0 = 2 * MID, v1 = v0 - 3.05, u1 = -4.7, u2 = -11.0;
   const S = kit.wall([[-29.44, v1], [u1, v1], [u1, v0]]), k = S.at[1];
   S.rect(k - 6.3, k, 5.0, 6.7, 0, common); S.rect(k, S.length, 0, 6.7, 0, granite);
   kit.fine(() => rock(S, k + 0.02, S.length - 0.02, 0.5, Y.belt - 0.45, 0, 9, [])); kit.fine(() => rock(S, k + 0.02, S.length - 0.02, Y.belt + 0.2, 6.5, 0, 4, []));
   S.moulding(k - 1.2, S.length, [[Y.belt - 0.4, 0], [Y.belt - 0.1, 0.14], [Y.belt + 0.06, 0.16], [Y.belt + 0.1, 0]], graniteCut); S.moulding(k - 6.3, S.length, [[6.5, 0], [6.6, 0.12], [6.75, 0.12], [6.78, -0.2]], graniteCut);
   const ws = Array.from({ length: 6 }, (_, i) => ({ s: 2.2 + i * 2.7, w: 1, y: 1.22, h: 2.08, reveal: 0.2, sash: { frame: sash }, sill: { h: 0.12, out: 0.08, m: graniteCut } })); if (kit.light) { S.rect(0, k, 0, 5.0, 0, common); ws.forEach((o) => S.rect(o.s - 0.5, o.s + 0.5, o.y, o.y + o.h, 0.01, kit.M.glass)); } else S.skin({ s0: 0, s1: k, y0: 0, y1: 5 }, common, ws);
+  kit.quad([-29.44, v0, 0], [-29.44, v1, 0], [-29.44, v1, 5.0], [-29.44, v0, 5.0], common);
   kit.quad([u2, v1, 6.75], [u1, v1, 6.75], [u1, v0, 9.5], [u2, v0, 9.5], slate); kit.tri([u1, v1, 6.75], [u1, v0, 6.75], [u1, v0, 9.5], granite); kit.tri([u2, v0, 6.75], [u2, v1, 6.75], [u2, v0, 9.5], common);
   kit.quad([u2, v0, 5.0], [u2, v1, 5.0], [u2, v1, 6.75], [u2, v0, 6.75], common);
   kit.flat([[-29.44, v1], [u2, v1], [u2, v0], [-29.44, v0]], 5.0, kit.M.gravel);

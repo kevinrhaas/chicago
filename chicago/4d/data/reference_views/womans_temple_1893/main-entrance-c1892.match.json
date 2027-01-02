@@ -2,34 +2,50 @@
  "structure_id": "womans_temple_1893",
  "view": "main-entrance-c1892",
  "model": "renderers/web/js/city-1893/womans-temple.js",
- "model_sha256": "f5d7a4112df5b1e0c5aa948a68a0bdc8649210afbda3760175f3b4f1eaeed4af",
+ "model_sha256": "77e1ae20e54fae9dcceb7411a79d2c4699ff773f2dc80c4db1d8da1d7927ac8b",
  "camera_sha256": "80f3e9113f2c3644ce9a435c3cd685a93214451032ae89c0c0d50dcfb5b64c6d",
  "photo_sha256": "0761357c1cd98589083a87091cecc17e9d1899e37007c0741965e6e84f9744e8",
  "side_by_side": "docs/RESEARCH/photo-match/womans_temple_1893/main-entrance-c1892-side-by-side.jpg",
  "verdict": "differs",
  "differences": [
   {
-   "what": "Balustrade: stout beaded shafts about 0.56 m apart between leafy bands",
+   "what": "Spandrels: close curling leaves, scrolls with closed centres and drilled rosettes",
    "status": "fixed"
   },
   {
-   "what": "Spandrels and the underside of the arch: packed curled leaves, ending in a scalloped hem over each pedestal",
+   "what": "Underside of the arch: two narrow winding stems with a broad band of mirrored leaves between plain fillets",
    "status": "fixed"
   },
   {
-   "what": "Pedestals: stone courses round a sunk panel with carving at its head and foot",
+   "what": "The bands end in three thin cusped arches, narrow, broad and narrow, flush with the stone",
    "status": "fixed"
   },
   {
-   "what": "Rough blocks beside the porch are large and run up to the pilasters",
+   "what": "Pedestal panels fill about three quarters of the face inside a moulded frame",
    "status": "fixed"
   },
   {
-   "what": "Medallions have a sunk rough face",
+   "what": "The pedestal foot curves in onto a low base course, which runs on round the splay",
    "status": "fixed"
   },
   {
-   "what": "Doors and screen are near black",
+   "what": "Pilasters stand on leafy brackets that draw in to a moulded foot",
+   "status": "fixed"
+  },
+  {
+   "what": "Balustrade posts carry a projecting moulded cap, and the cornice breaks round them",
+   "status": "fixed"
+  },
+  {
+   "what": "Medallions: one rough stone in a double ring",
+   "status": "fixed"
+  },
+  {
+   "what": "Pilasters are rock-faced on their sides too",
+   "status": "fixed"
+  },
+  {
+   "what": "A fine beaded strip lies under the upper moulding",
    "status": "fixed"
   },
   {
@@ -37,12 +53,16 @@
    "status": "within tolerance"
   },
   {
-   "what": "People and the lettering of the shop windows",
-   "status": "not shown"
+   "what": "The plate shows lines of lettering on the pedestal tablets that cannot be read; the tablets are blank",
+   "status": "within tolerance"
   },
   {
    "what": "The rough faces of the single stones are invented; the courses follow the plates",
    "status": "within tolerance"
+  },
+  {
+   "what": "People and the lettering of the shop windows",
+   "status": "not shown"
   },
   {
    "what": "The walk rises about 0.27 m toward the porch; the scene keeps it level",
