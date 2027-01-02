@@ -1,0 +1,102 @@
+{
+ "record_id": "downtown_1893_masonic",
+ "scene": "1893_downtown",
+ "frame": "Scene metres, east / north / up; the eye's height includes the 4.1 m ground level of the downtown scene.",
+ "views": [
+  {
+   "id": "from_state_and_randolph",
+   "source_url": "https://chicagology.com/goldenage/goldenage026/",
+   "credit": "Reynolds Photo Co. card, reproduced by Chicagology",
+   "date": "about 1892 to 1893",
+   "photo_sha256": "4d047a5e268e819718bd1991498468f8d0d5599319c051752b0e69a1d378b11e",
+   "original_sha256": "a054e2392d18196a88630cd3dde406ec8d6fa4d73af64c164497a670639d6643",
+   "crop": "1191x1620 from the card",
+   "camera": {
+    "image_px": [
+     1191,
+     1620
+    ],
+    "principal_px": [
+     612.66,
+     982.11
+    ],
+    "focal_px": 1115.95,
+    "pixel_aspect": 1.1041,
+    "eye_en": [
+     795.034,
+     -301.91,
+     33.451
+    ],
+    "basis_right_up_forward": [
+     [
+      0.7953912,
+      -0.6060754,
+      0.0050392
+     ],
+     [
+      0.0041858,
+      0.0138068,
+      0.9998959
+     ],
+     [
+      0.6060819,
+      0.7952873,
+      -0.0135187
+     ]
+    ],
+    "near_m": 50
+   },
+   "solve": "Fitted to the plot corner, the verticals of both street fronts, sills and arch crowns. The print is stretched by 1.104.",
+   "points_used": 46,
+   "residual_px": {
+    "median": 2.7,
+    "max": 6.8
+   },
+   "differences": [
+    {
+     "what": "State front: great arched entrance, arched second-floor windows, stone to the fourth-floor sills and lighter brick and terracotta above.",
+     "status": "fixed"
+    },
+    {
+     "what": "Both fronts: oriels between flat bays, a top arcade, a belt of paired windows, a dentilled cornice and an attic storey.",
+     "status": "fixed"
+    },
+    {
+     "what": "Two steep gables on State with mullioned windows and carved edges, and rows of hooded roof windows on both streets.",
+     "status": "fixed"
+    },
+    {
+     "what": "The gable windows in the photograph are a little taller and sit closer to the carved edge.",
+     "status": "open"
+    },
+    {
+     "what": "The carved foliage of the gable edges and oriel aprons is simplified to rolls, bosses and leaf forms.",
+     "status": "open"
+    },
+    {
+     "what": "Carriages and the crowd are not copied. Grass stands along the Randolph side where the photograph has pavement.",
+     "status": "open"
+    }
+   ]
+  }
+ ],
+ "measured": {
+  "gable_apex_m": 92.05,
+  "eave_m": 80,
+  "catalogue_height_m": 92.659
+ },
+ "supporting_sources": [
+  {
+   "what": "Entrance drawing, arch about 40 ft high and 38 ft wide, materials",
+   "source_url": "https://chicagology.com/goldenage/goldenage026/",
+   "photo_sha256": "fdeead3bca3d8cb0f4c6cbedf38b019196fd05918ba35a2fb9afc740f55c8011",
+   "credit": "Inland Architect, 1892, reproduced by Chicagology"
+  },
+  {
+   "what": "The same corner about 1901, for the roof and gables",
+   "source_url": "https://chicagology.com/goldenage/goldenage026/",
+   "photo_sha256": "3e452215c99f97016805e9edf9c1567932690928b010bfb3e4472bf5b69db7be"
+  }
+ ],
+ "not_shown": "The north and east walls, the exact shape of the rooftop glass and the colours of the stone and brick."
+}

@@ -11,9 +11,9 @@ export const MONADNOCK_TOP=67;
 export const MONADNOCK_ROOF=65.2;
 
 const INSET=.46, NORTH=59.83, ARCH=62.1;
-const brick=finish('#665049','brick'), brickDark=finish('#5a4640','brick'), granite=finish('#3d3b3a','stone');
+const brick=finish('#706662','brick'), brickDark=finish('#615955','brick'), granite=finish('#3d3b3a','stone');
 const iron=finish('#47403b','metal'), sash=finish('#33291f'), lead=finish('#55534f','metal');
-const southBrick=finish('#7a6154','brick'), terra=finish('#8f776a','dressed'), terraDark=finish('#7a665a','dressed'), pale=finish('#97836f','dressed');
+const southBrick=finish('#877365','brick'), terra=finish('#95857a','dressed'), terraDark=finish('#7e6f65','dressed'), pale=finish('#9f9080','dressed');
 const southSash=finish('#3a2c22'), door=finish('#3b2819'), canvas=finish('#b9ad92');
 
 const smooth=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};

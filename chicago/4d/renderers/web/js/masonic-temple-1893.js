@@ -10,9 +10,9 @@ export const MASONIC_ROOF=92;
 const APEX=92.05, RIDGE=90.7, EAVE=80, RUN=7.6;
 
 const granite=finish('#b5ae9f','stone'), dressed=finish('#bab3a5','dressed'), dressedDark=finish('#968e80','dressed');
-const brick=finish('#b6aa91','brick'), brickDark=finish('#9a8e76','brick'), terra=finish('#bcb198','dressed'), terraDark=finish('#978c75','dressed');
-const slate=finish('#83817b','slate'), copper=finish('#5f6059','metal'), sash=finish('#3a3027'), bronze=finish('#4a3c2c','metal');
-const rear=finish('#a2967e','brick'), iron=finish('#3f4344','metal');
+const brick=finish('#b3aa9a','brick'), brickDark=finish('#978e7e','brick'), terra=finish('#b8b0a1','dressed'), terraDark=finish('#938a7b','dressed');
+const slate=finish('#706e6a','slate'), copper=finish('#5f6059','metal'), sash=finish('#3a3027'), bronze=finish('#4a3c2c','metal');
+const rear=finish('#a2967e','brick'), crest=finish('#857c6e','dressed'), iron=finish('#3f4344','metal');
 
 // The plans' piers and openings in metres from the left-hand corner as seen from the street.
 const STATE=51.815/1836, RAND=34.52/1219;
@@ -96,7 +96,7 @@ function front({kit,foot,light},F,columns,main){
     for(const q of [-1,1])for(const [b,t] of [[72.0,73.95],[74.13,75.02]])pairs.push({l:c+(q<0?-h:.17),r:c+(q<0?-.17:h),b,t});
   }
   // The eighteenth floor: a window over each of those pairs, and plain panels between, under the eaves.
-  const attic=columns.map(([l,r])=>({l:(l+r)/2-.8,r:(l+r)/2+.8,b:76.55,t:79.2}));
+  const attic=columns.map(([l,r])=>({l:(l+r)/2-1.12,r:(l+r)/2+1.12,b:76.5,t:79.3}));
   const door=main?[{l:DOOR-7.05,r:DOOR+7.05,b:foot,t:13.5,through:true}]:[];
   const levels=[0,...(light?[]:[.02])];
   kit.wall(F,0,F.w,foot,10.75,0,granite,[...low,...door.map(h=>({...h,t:10.75}))],levels);
@@ -106,10 +106,10 @@ function front({kit,foot,light},F,columns,main){
   kit.wall(F,0,F.w,76.2,EAVE,0,terra,attic);
   put.forEach(f=>f());
   for(const h of pairs)kit.window(F,h.l,h.r,h.b,h.t,0,{wallFinish:terraDark,sash,sill:h.b>74?terra:null,hung:false,depth:.34,sillOut:.04});
-  for(const h of attic)kit.window(F,h.l,h.r,h.b,h.t,0,{wallFinish:terraDark,sash,sill:terra,depth:.28});
+  for(const h of attic)kit.window(F,h.l,h.r,h.b,h.t,0,{wallFinish:terraDark,sash,sill:terra,depth:.28,lights:2,mullion:.14});
   if(light)return;
   // Raised panels between the attic windows.
-  const ends=[0,...columns.flatMap(([l,r])=>[(l+r)/2-.8,(l+r)/2+.8]),F.w];
+  const ends=[0,...columns.flatMap(([l,r])=>[(l+r)/2-1.12,(l+r)/2+1.12]),F.w];
   for(let i=0;i<ends.length;i+=2)if(ends[i+1]-ends[i]>1)kit.box(F,ends[i]+.22,ends[i+1]-.22,76.85,78.95,0,.07,terra);
   // Headers set out from the face make the pattern over the arches and up the belt's piers.
   const stud=(s,y)=>kit.box(F,s-.1,s+.1,y-.07,y+.07,0,.05,terraDark,{foot:false});
@@ -303,7 +303,7 @@ function roof({kit,S,E,W,light}){
         const holes=[],y0=EAVE+.35;
         const rows=[y0,y0+2.5,y0+4.9,y0+7.1,y0+8.9];
         for(let i=0;i<4;i++){
-          const b0=rows[i]+.12,t0=rows[i+1]-.12,half=RUN*line(t0)-.95,k=Math.floor((half+.02)/1.28);
+          const b0=rows[i]+.12,t0=rows[i+1]-.12,half=RUN*line(t0)-1.2,k=Math.floor((half+.02)/1.28);
           for(let j=-k;j<k;j++)holes.push({l:q[2]+j*1.28+.13,r:q[2]+(j+1)*1.28-.13,b:b0,t:t0});
         }
         kit.wall(F,L,R,EAVE,APEX,0,terra,holes,rows);
@@ -317,14 +317,20 @@ function roof({kit,S,E,W,light}){
       const C=(s0,y0,s1,y1)=>{
         const l=Math.hypot(s1-s0,y1-y0),u=[(s1-s0)/l,(y1-y0)/l],v=[-u[1],u[0]];
         const p=(t,h,d)=>[s0+u[0]*t+v[0]*h,y0+u[1]*t+v[1]*h,d];
-        const h0=-.55,h1=.28,d1=.24,d0=-.42;
+        const h0=-.95,h1=.3,d1=.42,d0=-.42,face=plain?rear:crest;
         kit.face(F,[p(0,h0,d1),p(l,h0,d1),p(l,h1,d1),p(0,h1,d1)],face);
         kit.face(F,[p(0,h1,d1),p(l,h1,d1),p(l,h1,d0),p(0,h1,d0)],face);
         kit.face(F,[p(0,h0,0),p(l,h0,0),p(l,h0,d1),p(0,h0,d1)],face);
         kit.face(F,[p(l,h1,d0),p(l,h0,d0),p(0,h0,d0),p(0,h1,d0)],face);
         kit.face(F,[p(0,h0,d0),p(0,h0,d1),p(0,h1,d1),p(0,h1,d0)],face);
         kit.face(F,[p(l,h0,d1),p(l,h0,d0),p(l,h1,d0),p(l,h1,d1)],face);
-        if(!light&&!plain)for(let t=.7;t<l-.5;t+=.95){const c=p(t,h1,-.08),o=along(F,c[0],c[2]);kit.turned(o,[[.13,c[1]-.1],[.2,c[1]+.1],[.13,c[1]+.3],[.03,c[1]+.42]],terra,{segments:8});}
+        if(!light&&!plain){
+          for(let t=.7;t<l-.5;t+=1.05){const c=p(t,h1,-.02),o=along(F,c[0],c[2]);kit.turned(o,[[.2,c[1]-.15],[.33,c[1]+.1],[.24,c[1]+.3],[.3,c[1]+.44],[.03,c[1]+.68]],crest,{segments:9});}
+          // A roll along either edge of the band, and a row of bosses between.
+          for(const [a,b] of [[h0,h0+.14],[h1-.16,h1-.02]]){kit.face(F,[p(0,a,d1+.07),p(l,a,d1+.07),p(l,b,d1+.07),p(0,b,d1+.07)],terra);
+            kit.face(F,[p(0,a,d1),p(l,a,d1),p(l,a,d1+.07),p(0,a,d1+.07)],terra);kit.face(F,[p(0,b,d1+.07),p(l,b,d1+.07),p(l,b,d1),p(0,b,d1)],terra);}
+          for(let t=.5;t<l-.3;t+=.52){const c=p(t,-.33,d1),o=along(F,c[0],c[2]);kit.turned(o,[[.02,c[1]-.19],[.15,c[1]-.1],[.19,c[1]+.02],[.12,c[1]+.14],[.02,c[1]+.2]],terra,{segments:8});}
+        }
       };
       C(q[0],EAVE,q[2],APEX);C(q[2],APEX,q[1],EAVE);
       if(!light)for(const [s,y,k] of [[q[2],APEX+.1,1.15],[q[0]+.1,EAVE+.1,.9],[q[1]-.1,EAVE+.1,.9]]){
@@ -342,17 +348,17 @@ function roof({kit,S,E,W,light}){
   kit.poly([at(b,width,EAVE),at(a,width,EAVE),at(a,width-back,rim),at(b,width-back,rim)],slate);
   kit.poly([at(a,back,rim),at(b,back,rim),at(b,width-back,rim),at(a,width-back,rim)],copper);
   // Glass vault.
-  const n=light?6:18,mid=(a+b)/2,half=5.4,spring=rim+.55,rise=MASONIC_ROOF-spring,x0=back+1,x1=width-back-1;
+  const n=light?6:18,mid=(a+b)/2,half=5.4,spring=rim+.55,rise=MASONIC_ROOF-.07-spring,x0=back+1,x1=width-back-1;
   const V=(i,x)=>{const t=Math.PI*i/n;return at(mid-half*Math.cos(t),x,spring+rise*Math.sin(t));};
   const glass=finish('#a7b4b4');
-  for(let i=0;i<n;i++)kit.poly([V(i,x0),V(i+1,x0),V(i+1,x1),V(i,x1)].reverse(),glass);
+  for(let i=0;i<n;i++)kit.poly([V(i,x0),V(i+1,x0),V(i+1,x1),V(i,x1)],glass);
   for(const x of [x0,x1]){const q=Array.from({length:n+1},(_,i)=>V(i,x));kit.poly(x===x0?q:q.reverse(),glass);}
   for(const [s,k] of [[mid-half,1],[mid+half,-1]]){const p=[at(s,x0,rim),at(s,x1,rim),at(s,x1,spring),at(s,x0,spring)];kit.poly(k>0?p.reverse():p,copper);}
   for(const x of [x0,x1]){const p=[at(mid-half,x,rim),at(mid+half,x,rim),at(mid+half,x,spring),at(mid-half,x,spring)];kit.poly(x===x0?p:p.reverse(),copper);}
   if(!light)for(let j=0;j<=8;j++)for(let i=0;i<n;i++){ // ribs
     const x=x0+(x1-x0)*j/8,up=v=>[v[0],v[1]+.07,v[2]];
     const w=.05,A=V(i,x-w),B=V(i+1,x-w),C=V(i+1,x+w),D=V(i,x+w);
-    kit.poly([A,B,C,D].map(up).reverse(),iron);
+    kit.poly([A,B,C,D].map(up),iron);
   }
   // Hooded dormers, seven over Randolph and five over State, and five toward the court side.
   const hood=(G,s,base,slope)=>{

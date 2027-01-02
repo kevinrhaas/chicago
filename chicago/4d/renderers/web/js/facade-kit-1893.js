@@ -43,6 +43,25 @@ function patchDressed(material){
   material.customProgramCacheKey=()=>key+'|dressed-1893';
 }
 
+// A wall out of the sun is lit by the pale street and the fronts across the way, not by blue sky
+// alone, and the underside of a ledge sees only the shaded wall below it.
+function patchShade(material){
+  const prior=material.onBeforeCompile, key=String(material.customProgramCacheKey());
+  material.onBeforeCompile=(shader,renderer)=>{
+    prior.call(material,shader,renderer);
+    shader.vertexShader='varying vec3 vShadeN;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n  vShadeN=mat3(modelMatrix)*objectNormal;');
+    shader.fragmentShader='varying vec3 vShadeN;\n'+shader.fragmentShader.replace('#include <aomap_fragment>',`#include <aomap_fragment>
+  {
+    vec3 own=max(diffuseColor.rgb,vec3(.015)), fill=reflectedLight.indirectDiffuse/own;
+    float up=normalize(vShadeN).y, upright=1.0-smoothstep(.45,.75,abs(up));
+    float side=clamp(1.0+.42*normalize(vShadeN).z,.6,1.5);
+    fill=mix(fill,dot(fill,vec3(.2126,.7152,.0722))*vec3(1.01,1.0,.97),.85);
+    reflectedLight.indirectDiffuse=own*fill*mix(1.0,3.1*side,upright)*(1.0-.5*smoothstep(.3,.9,-up));
+  }`);
+  };
+  material.customProgramCacheKey=()=>key+'|shade-1893';
+}
+
 class Buffer {
   constructor(lift){this.lift=lift;this.p=[];this.n=[];this.c=[];this.l=[];this.i=[];}
   vertex(p,n,m){this.p.push(p[0],p[1]+this.lift,p[2]);this.n.push(...n);this.c.push(...m.color);this.l.push(m.layer);return this.l.length-1;}
@@ -119,12 +138,12 @@ export function createFacadeKit({light=false,lift=0}={}){
     }
   }
 
-  const GLASS=['#3d4446','#494f50','#575c5c','#696d6b','#303739'].map(linear);
-  const SKY=['#939c9d','#aab0ae','#c2c5be'].map(linear), BLIND=['#b9ae93','#a79b80','#8f866f'].map(linear);
+  const GLASS=['#565f61','#666d6e','#7a807f','#929693','#434c4f'].map(linear);
+  const SKY=['#aeb6b7','#c3c8c6','#d8dad4'].map(linear), BLIND=['#b9ae93','#a79b80','#8f866f'].map(linear);
   /** One pane: darker at the foot, the sky in its head, and sometimes a blind drawn part way. */
   function pane(F,l,r,b,t,d,{blinds=.42}={}){
     if(blinds===0){ // a doorway or a shop: the dark of the room, with a little of the street in it
-      const k=.55+.3*chance(l,F.o[1],b), a={color:GLASS[4].map(x=>x*k),layer:NONE}, c={color:GLASS[0].map(x=>x*(k+.3)),layer:NONE};
+      const k=.3+.2*chance(l,F.o[1],b), a={color:GLASS[4].map(x=>x*k),layer:NONE}, c={color:GLASS[0].map(x=>x*(k+.3)),layer:NONE};
       poly([[l,b,d],[r,b,d],[r,t,d],[l,t,d]].map(p=>at(F,p)),[a,a,c,c],null,glass);return;
     }
     const k=chance(F.o[0]+l,F.o[1]+F.u[0],b), j=chance(b,F.o[1]+l,F.o[0]);
@@ -280,7 +299,7 @@ export function createFacadeKit({light=false,lift=0}={}){
       const e=light?0:.07, inner=arch(c,spring+e*.6,R-e,rise-e*1.6,steps), g=light?z:z-.045;
       const k=chance(F.o[0]+l,b,7), low={color:GLASS[Math.floor(k*5)],layer:NONE}, high={color:SKY[Math.floor(k*3)],layer:NONE};
       const mid={color:low.color.map((v,i)=>(v+high.color[i])/2),layer:NONE};
-      poly([[c,spring+e*.6,g],...[...inner].reverse().map(([x,y])=>[x,y,g])].map(p=>at(F,p)),[mid,...inner.map(()=>k<.3?high:mid)].map(x=>blinds===0?{color:GLASS[4].map(v=>v*.7),layer:NONE}:x),null,glass);
+      poly([[c,spring+e*.6,g],...[...inner].reverse().map(([x,y])=>[x,y,g])].map(p=>at(F,p)),[mid,...inner.map(()=>k<.3?high:mid)].map(x=>blinds===0?{color:GLASS[4].map(v=>v*.4),layer:NONE}:x),null,glass);
       if(!light){
         for(let i=0;i<steps;i++)face(F,[[inner[i][0],inner[i][1],z],[inner[i+1][0],inner[i+1][1],z],[pts[i+1][0],pts[i+1][1],z],[pts[i][0],pts[i][1],z]],sash);
         face(F,[[l,spring,z],[r,spring,z],[r-e,spring+e*.6,z],[l+e,spring+e*.6,z]],sash);
@@ -340,9 +359,10 @@ export function createFacadeKit({light=false,lift=0}={}){
     try{base=resolveBases().assetBase;}catch{base=null;}
     const masonry=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9});
     patchPhotoSurface(masonry,{assetBase:base,bump:!light&&detail!=='light',soot:true});
-    patchDressed(masonry);
+    patchDressed(masonry);patchShade(masonry);
     confidence?.patch(masonry);
     const panes=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.22,metalness:.12});
+    patchShade(panes);
     confidence?.patch(panes);
     const out=[solid.mesh(masonry,name)];
     if(glass.l.length)out.push(glass.mesh(panes,name+':glass'));

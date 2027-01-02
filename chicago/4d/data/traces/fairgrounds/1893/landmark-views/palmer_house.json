@@ -1,0 +1,167 @@
+{
+ "record_id": "downtown_1893_palmer",
+ "scene": "1893_downtown",
+ "frame": "Scene metres, east / north / up; the eye's height includes the 4.1 m ground level of the downtown scene.",
+ "views": [
+  {
+   "id": "from_state_street_1888",
+   "source_url": "https://chicagology.com/rebuilding/rebuilding001/",
+   "credit": "State Street and the Palmer House, reproduced by Chicagology",
+   "date": "1888",
+   "photo_sha256": "507e0e4f62ec6e2b9107fdb61f6e78a7717e17a315eeca1a623f820fd61644e5",
+   "camera": {
+    "image_px": [
+     930,
+     696
+    ],
+    "principal_px": [
+     483.5,
+     127.15
+    ],
+    "focal_px": 1542.37,
+    "pixel_aspect": 1.0015,
+    "eye_en": [
+     805.869,
+     -621.367,
+     9.593
+    ],
+    "basis_right_up_forward": [
+     [
+      -0.9232838,
+      -0.3841114,
+      -0.0023284
+     ],
+     [
+      -0.100762,
+      0.236342,
+      0.9664313
+     ],
+     [
+      0.370667,
+      -0.892525,
+      0.2569146
+     ]
+    ],
+    "near_m": 24
+   },
+   "solve": "Fitted jointly with the other Palmer House view to the State and Monroe wall planes, with the floor lines and bay positions shared between them.",
+   "points_used": 47,
+   "residual_px": {
+    "median": 2.3,
+    "max": 13.5
+   },
+   "differences": [
+    {
+     "what": "Round corner tower with columns in two tiers, balustrades over the shops and the third floor, and a stone balcony at each window between.",
+     "status": "fixed"
+    },
+    {
+     "what": "State front: four window bays, a pavilion with paired columns and a pediment, four more bays and an end pavilion.",
+     "status": "fixed"
+    },
+    {
+     "what": "The second and fourth floor windows reach down to the column bases, with no balustrade along the straight front.",
+     "status": "fixed"
+    },
+    {
+     "what": "The entablature between the column tiers is one narrow moulding, not a deep belt.",
+     "status": "fixed"
+    },
+    {
+     "what": "Shop signs and window posters are not copied, except for blank boards and awnings.",
+     "status": "open"
+    },
+    {
+     "what": "Carved leaves on capitals and window heads are simplified.",
+     "status": "open"
+    }
+   ]
+  },
+  {
+   "id": "corner_of_state_and_monroe",
+   "source_url": "https://chicagology.com/rebuilding/rebuilding001/",
+   "credit": "The Palmer House from State and Monroe, reproduced by Chicagology",
+   "date": "about 1920, used only for the unaltered upper floors",
+   "photo_sha256": "ec7c9dcf33c74c0ff142c06ddae845de9c53739d84acf53e5ff07e7ed08a1c73",
+   "camera": {
+    "image_px": [
+     920,
+     717
+    ],
+    "principal_px": [
+     287.82,
+     446.73
+    ],
+    "focal_px": 688.5,
+    "pixel_aspect": 0.9988,
+    "eye_en": [
+     812.909,
+     -659.515,
+     15.504999999999999
+    ],
+    "basis_right_up_forward": [
+     [
+      -0.5783397,
+      -0.8155786,
+      0.0188338
+     ],
+     [
+      -0.0180818,
+      0.0358959,
+      0.9991919
+     ],
+     [
+      0.8155956,
+      -0.5775319,
+      0.0355072
+     ]
+    ],
+    "near_m": 8
+   },
+   "solve": "Fitted jointly with the other Palmer House view to the State and Monroe wall planes, with the floor lines and bay positions shared between them.",
+   "points_used": 45,
+   "residual_px": {
+    "median": 2.5,
+    "max": 15.4
+   },
+   "differences": [
+    {
+     "what": "Slate dome with ribs, round windows, balls and a lantern on the corner tower. The earlier model had a flat block.",
+     "status": "fixed"
+    },
+    {
+     "what": "Slate roof with two-tier windows over every bay, tall chimneys and stone stacks beside the pavilion.",
+     "status": "fixed"
+    },
+    {
+     "what": "Half figures carry the tower cornice. They are smooth turned forms with lifted arms, less detailed than the carving.",
+     "status": "open"
+    },
+    {
+     "what": "Long scrolls divide the arched windows under the State pediment.",
+     "status": "fixed"
+    },
+    {
+     "what": "Shopfronts, banners, electric signs and the fire escape are later additions and are omitted.",
+     "status": "not shown"
+    }
+   ]
+  }
+ ],
+ "measured": {
+  "mansard_base_m": 23.5,
+  "roof_m": 28.7,
+  "dome_top_m": 39.7,
+  "catalogue_height_m": 30.48,
+  "state_front_m": 76.85
+ },
+ "footprint": "The photographs and the 1906 insurance map give a State front of about 253 ft. The plot is about 3.4 m longer at Monroe Street. The wall is drawn 3.4 m inside that line, with paving on the strip. The plot and its collision line are unchanged.",
+ "supporting_sources": [
+  {
+   "what": "The Monroe Street ladies entrance, canopy and lamps",
+   "source_url": "https://chicagology.com/rebuilding/rebuilding001/",
+   "photo_sha256": "b5440b9ff8374182b51ec7eee6baff7d321f2cf45088165077515f2a3b3853da"
+  }
+ ],
+ "not_shown": "The Monroe front east of its first section, the wing toward Wabash, the rear and the colour of the stone."
+}
