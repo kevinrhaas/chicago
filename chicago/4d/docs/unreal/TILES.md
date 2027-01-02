@@ -463,7 +463,9 @@ finished export, or in a folder of their own; the town is not read again. So far
 python3 run_tiles.py --engine <UE> --project-dir <dir> --export <tiles export> --source <chicago/4d> [--life <life export>]
 python3 build_year_app.py ...                                         # as for any year
 python3 life_app.py hold  --app <app> --life <life export> --out <dir>         # everybody read back and compared
+python3 life_app.py dyed  --app <app> --life <life export> --out <dir>         # everybody's own colours, found in pictures
 python3 life_app.py shots | film | cost ...                                    # pictures, a film, what they cost
+node life_views.mjs --life <life export> --spots <spots.json> --out <dir>      # the web's side of a pair, and the eye and the moment for `shots`
 python3 test_join_people.py --export <life export>
 python3 test_life_import.py --engine <UE> --source <chicago/4d> --project <dir> --export <tiles export> --life <life export> --work <empty dir>
 ```
@@ -497,8 +499,29 @@ them. Who stands costs nothing once they stand; a walker is moved when they woul
 | `chicago.People.Level1M`, `Level2M` | where the second and third level of detail begin, 30 and 60 m |
 | `chicago.People.GoneM` | beyond it nobody is drawn, 600 m |
 
-**Not the web's yet**: everybody in a dress has its one face, build and cut of hair; `looks.build` and `looks.hair_cut` are in the list
-and are not drawn. Work is shown as standing. What a haul has in hand, and whoever is on or with a wagon, are not there.
+**Skin gets more of the sky.** The web lights skin with 2.1 times the sky's share (`human-skin.js`); without that a face was half as bright as the coat
+under it. The skin surface adds what is missing from the level's own sky light, as light of its own.
+
+**How it was held, on 1 January 2027** (the 18 tiles along Lake Street, 400 people, a packaged app, M5 Max):
+
+| | |
+|---|---|
+| place, at eight held clocks and while flying 830 m | at most 3.3 cm from `people.json`, 0.04 degrees |
+| doubled or missing | nobody, in 2,483 pictures of the flight |
+| a shoe that is down | at most 1.9 cm in a whole stride, 1.35 cm more than in the file |
+| own colours, read off pictures without light | 35 of 36 people match their own best; the last stands behind a fence |
+| cost along `lake_street` | 0.8 ms of graphics time in 13.2 at 3840x2160, 0.07 ms of the game thread; two runs each way. At 1600x900 the app keeps to 120 pictures a second, the chip idles and the cost does not show |
+
+A few stand where the app's solid ground is not what is drawn under them: 17 of 400 are 5 to 12 cm off it, mostly on a board walk, and three stand
+where something solid rises 27 to 59 cm above their feet. The web has them there too.
+
+**Measure the cost where the chip is busy**: `life_app.py cost --res 3840x2160 --also ',r.ScreenPercentage 100'`. Each run with people had one picture of 28 to 48 ms,
+the runs without none over 16; which one it is was not looked for.
+
+**Not the web's yet**: everybody in a dress has its one face, build and cut of hair; `looks.build` and `looks.hair_cut` are in the export
+and are not drawn. Cloth is plain: no weave, pattern, fold or braces as on the web's nearest figures. Work is shown as standing. What a haul
+has in hand, and whoever is on or with a wagon, are not there. Nobody looks at the visitor or steps aside. A walker whom the web has made a whole figure
+runs on a clock of their own there, so in a pair of pictures such a one stands elsewhere on the same way.
 
 ## A year as a Mac app
 

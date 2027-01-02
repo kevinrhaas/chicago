@@ -86,13 +86,15 @@ def film(a):
 
 def cost(a):
     rows = []
-    route = inline(a.route)
+    route = f'-ChicagoWalkPoints={inline(a.route)}'
     for i, how in enumerate(a.order.split(',')):
         code, text = walker.run_app(a.app, a.out / f'{i}-{how}.log', [route, f'-ExecCmds=t.MaxFPS 0,r.VSync 0,chicago.People {int(how == "on")}' + a.also], 1500, a.res)
         said = walker.parse_log(text)
         times = {f['of']: {k: float(v) for k, v in f.items() if k != 'of'} for f in (walker.fields(l) for l in text.splitlines() if 'CHICAGO_WALK_TIMES' in l)}
         rows.append({'people': how, 'exit': code, 'result': said['result'], 'frames': said.get('frames'), **times})
         print(json.dumps(rows[-1]), flush=True)
+    if not all(r['result'] == 'PASS' and r['frames'] and r.get('gpu') for r in rows):
+        sys.exit('a run did not go through the route, or says nothing of its times: nothing is compared')
     of = lambda how, what, k: [r[what][k] for r in rows if r['people'] == how and r.get(what)]
     more = {f'{w}_{k}': round(statistics.mean(of('on', w, k)) - statistics.mean(of('off', w, k)), 3) for w in ('gpu', 'game', 'render', 'frames') for k in ('p50_ms', 'p95_ms', 'p99_ms') if of('on', w, k) and of('off', w, k)}
     (a.out / 'cost.json').write_text(json.dumps({'app': str(a.app), 'route': a.route.name, 'resolution': '%dx%d' % a.res, 'also': a.also, 'mac': walker.the_mac(), 'more_with_people': more, 'owner': owner(), 'runs': rows}, indent=1) + '\n')
