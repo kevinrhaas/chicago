@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4478, ts: '2027-01-02T00:28:54.097Z', date: 'Jan 1, 2027, 6:28 PM CT', title: 'Bicycle repairs on Madison and homes near Prairie Avenue', kind: 'improvement',
+    items: [
+      'Find the repair shop by its spoked wheel. Select the furnished rooms on Van Buren or follow two warehouse fronts around their corners.',
+      'Fourteen more buildings from the 1904 models fill out the 1893 Prairie district, from Indiana Avenue houses to a livery and rear service buildings.',
+    ] },
   { v: 4477, ts: '2027-01-01T23:17:47.126Z', date: 'Jan 1, 2027, 5:17 PM CT', title: '1871 streetlights, shop signs and baseball', kind: 'fix',
     items: [
       'Extinguished lamps stop lighting passersby.',
