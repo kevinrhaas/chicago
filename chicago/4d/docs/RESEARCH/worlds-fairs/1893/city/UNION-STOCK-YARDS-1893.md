@@ -43,6 +43,8 @@ houses were read from the index map, which is good to a few metres.
 
 - The buildings between the gate and Halsted Street: no street photograph was found.
 - The backs of the gate station, the Exchange wings and the hotel.
+- The windows and doors of the packing houses. Their number follows the storeys in the atlas's drawings; their
+  shape and spacing are chosen.
 - The colours of anything; the postcards are tinted by hand.
 - Which pens held which stock on a given day. The counts in `pens` are chosen.
 

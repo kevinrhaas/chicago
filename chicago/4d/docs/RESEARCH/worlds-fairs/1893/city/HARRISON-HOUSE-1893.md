@@ -16,7 +16,7 @@ house itself. Ashland is 100 ft wide there, Jackson 66 ft; the lots run 172 ft t
 | picture | what it gives | camera |
 |---|---|---|
 | Undated summer photograph from the south-east (Chicagology) | the front, porch, belvedere, side porch, fence, gate, horse block, hitching posts, trees | `ashland_front`, mean miss 1.7 px on 1600 |
-| Harper's Weekly, 11 November 1893, from the north-east | the north flank's window pairs, both chimneys, porch balustrade | `harpers_night`, a drawing; mean miss about 7 px on 1118 without the belvedere |
+| Harper's Weekly, 11 November 1893, from the north-east | the north flank's window pairs, both chimneys, porch balustrade | `harpers_night`, a drawing; eye held at 1.7 m, mean miss about 9 px on 1118 without the belvedere |
 | Inter Ocean plan, 29 October 1893 | centre hall, back door, width to depth about 9 to 10 | not a view |
 
 Scale: the brick courses of the front measure about 2.75 px each, near 40 px to the metre. The
@@ -29,10 +29,15 @@ The yard reads 0.35 m below the sidewalk, which fits an older grade than the bou
 The drawing makes the belvedere about 2 m lower and a quarter smaller than the photograph does.
 The photograph is followed. The drawing leaves out the fence and the gate.
 
+The drawing looks up at the eave and shows no roof, so its eye is held at a standing man's height. Fits with the
+eye anywhere from 0.8 to 4 m miss the measured points by nearly the same amount, and none brings the belvedere
+down to where the artist put it. Neither picture shows the roof itself: it is kept low enough to hide behind the eave.
+
 ## Not settled by any picture
 
 - The rear wall, the rear wing beyond the strip beside the side porch, and the coach house.
 - The date of the photograph. The horse block carries the name C. H. Harrison, so it shows the house in his time.
+- The slope of the main roof, hidden in both pictures.
 - Colours. Cream, drab and grey are chosen to give the photograph's greys.
 - A small pointed object above the tree north of the belvedere. The drawing has nothing there.
 

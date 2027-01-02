@@ -3,42 +3,42 @@
  "module": "harrison-house",
  "source_id": "harpers_weekly_1893_11_11_harrison_house",
  "photo": "harpers_night.jpg",
- "solve": "A drawing, not a photograph: 'In front of Mayor Harrison's house on the night of the assassination', Harper's Weekly, 11 November 1893. Camera fitted to 16 points whose places come from the photograph (window sills, hoods, balustrade, porch deck, eaves, the two north-flank window pairs). The artist's perspective is not rigid: mean miss of those points about 7 px, 0.7% of the width, worst 19. The belvedere is drawn about 80 px lower and a quarter smaller than the photograph makes it, so it was given almost no weight; the photograph governs its size.",
+ "solve": "A drawing, not a photograph: 'In front of Mayor Harrison's house on the night of the assassination', Harper's Weekly, 11 November 1893. The eye is held at a standing man's height, 1.7 m, because the drawing looks up at the eave and shows no roof; the rest of the camera is fitted to 16 points whose places come from the photograph (window sills, hoods, balustrade, porch deck, eaves, the two north-flank window pairs). The artist's perspective is not rigid: mean miss of those points 8.8 px, worst 21; an eye at 4 m fits no better (8.1 px). The belvedere is drawn about 70 px lower and a quarter smaller than the photograph makes it, so it was given half weight; the photograph governs its size.",
  "image_px": [
   1118,
   855
  ],
  "principal_px": [
-  -405.24,
-  221.3
+  -364.62,
+  197.57
  ],
- "focal_px": 2013.76,
+ "focal_px": 1947.28,
  "eye": [
-  51.584,
-  -5.439,
-  4.669
+  49.382,
+  -6.391,
+  1.7
  ],
  "basis_right_up_forward": [
   [
-   -0.696123,
-   0.717922,
-   0.0
+   -0.690181,
+   0.723224,
+   0.02445
   ],
   [
-   0.059557,
-   0.057748,
-   0.996553
+   0.11755,
+   0.078712,
+   0.989943
   ],
   [
-   -0.715448,
-   -0.693724,
-   0.082957
+   -0.714026,
+   -0.686113,
+   0.139341
   ]
  ],
  "fit": {
   "points": 18,
   "mean_px": 15.7,
-  "worst_px": 86.8
+  "worst_px": 75.6
  },
  "sky": "overcast",
  "aim": [

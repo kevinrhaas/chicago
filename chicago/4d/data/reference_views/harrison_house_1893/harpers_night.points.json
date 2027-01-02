@@ -135,7 +135,7 @@
     565,
     119
    ],
-   "weight": 0.1
+   "weight": 0.5
   },
   {
    "name": "belvedere eave, north-east corner",
@@ -148,7 +148,7 @@
     695,
     104
    ],
-   "weight": 0.1
+   "weight": 0.5
   },
   {
    "name": "porch deck, south corner",
