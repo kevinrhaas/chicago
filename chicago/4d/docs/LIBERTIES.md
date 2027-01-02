@@ -55529,7 +55529,7 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 ### L-1893-dearborn-station-4954 — The clock tower at the foot of Dearborn Street
 
 **Decision:** Draw Dearborn Station with the steep roofs and tower top it lost after the fire of 1922, and its long shed behind.
-**Evidence:** Three period views, Rand McNally's guide of 1893 and the federal survey of the train shed.
+**Evidence:** Two views of 1885, a Library of Congress negative made between 1910 and 1920 and used for the shape of the 1885 building only, Rand McNally's guide of 1893 and the federal survey of the train shed.
 **What is reconstructed:** Parts of the west side on Custom House Place, every south wall, the tracks and the platforms. The shed takes its section from a survey made after it was altered and its 600 ft length from the guide. The shades come from two hand tinted views.
 **How to resolve:** A view from the south or the railroad's drawings would settle the back of the station.
 **Ticket:** T-4954.

@@ -61,6 +61,7 @@
     "chicagology_city_hall_vi_page",
     "chicago_tribune_1893_12_prendergast_trial",
     "andreas_1886_v3",
+    "loc_det_4a24000_dearborn_station",
     "chicagology_goldenage_018",
     "rand_mcnally_1893_guide_chicago",
     "haer_dearborn_trainshed_il_6",
@@ -55228,6 +55229,7 @@
       "note": "Dearborn Station opened in 1885 and closed the south end of Dearborn Street with a clock tower 166 feet high. Cyrus L. W. Eidlitz designed it, with a long train shed behind. Visitors to the Fair arrived here by train in 1893. The steep roofs and the top of the tower were lost after a fire in December 1922.",
       "confidence": "attested",
       "source_ids": [
+        "loc_det_4a24000_dearborn_station",
         "chicagology_goldenage_018",
         "rand_mcnally_1893_guide_chicago",
         "rand_mcnally_1893_downtown_views",

@@ -6,6 +6,7 @@
  "note": "Dearborn Station opened in 1885 and closed the south end of Dearborn Street with a clock tower 166 feet high. Cyrus L. W. Eidlitz designed it, with a long train shed behind. Visitors to the Fair arrived here by train in 1893. The steep roofs and the top of the tower were lost after a fire in December 1922.",
  "confidence": "documented",
  "source_ids": [
+  "loc_det_4a24000_dearborn_station",
   "chicagology_goldenage_018",
   "rand_mcnally_1893_guide_chicago",
   "rand_mcnally_1893_downtown_views",

@@ -4,8 +4,8 @@
  *
  * Frame: origin on the ground line of the Polk Street (north) front, midway along its 212 ft;
  * u east, v north, metres. Plan: the 1906 Sanborn sheet, scaled by the 212 ft front. Heights and
- * openings: measured by ray and plane on the Library of Congress glass negative det 4a24000
- * (camera solved to 4 px in 10,000; the tower ridge then lands at 166 ft, its published height).
+ * openings: measured by ray and plane on the Library of Congress glass negative det 4a24000,
+ * made between 1910 and 1920 (camera solved to 4 px in 10,000; the tower ridge then lands at 166 ft, its published height).
  * The state is the one in the c. 1885 photograph and Harper's Weekly, 7 Nov 1885.
  *
  * ATTESTED by pictures: the north front whole, the east pavilion's and the near wing's Plymouth
