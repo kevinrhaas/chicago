@@ -101,12 +101,35 @@ for (const tier of ['full','light']) {
       } else assert.ok(dist(back,here())>=14 && close(state.groundY,ground),door.id+' exit');
     }
   }
+  // T-4885. A level ray under the wing should encounter each of the
+  // three projecting blades and return to the recessed face between them.
+  const wing=building.parts[0], a=wing.pts[3], b=wing.pts[0], [dx,dn]=unit(a,b);
+  const [e,n]=blend(a,b,.29);
+  for(const y of [-1.70,-1.26,-.82]) {
+    for(const [level,projection] of [[y+.16,.79],[y+.38,.19]]){
+      const origin=new THREE.Vector3(e+dn,datum+wing.height_m+level,-n+dx);
+      const ray=new THREE.Raycaster(origin,new THREE.Vector3(-dn,0,-dx),0,.95);
+      const hits=ray.intersectObject(piece,false);
+      assert.equal(hits.length,1,'one eave face per ray');
+      assert.ok(close(hits[0].distance,1-projection),'eave profile at '+level);
+    }
+  }
   // Walk along both heights of the parapet. The 1.2 m level landing
   // previously allowed a sideways exit through the end of the handrail.
   for(const d of [ramp[1],ramp[11],ramp.at(-1)]) {
     const [a,b,c,f]=d.pts;
     for(const edge of [mid([a,f]),mid([b,c])]) {
       const dir=unit(mid(d.pts),edge);
+      // The narrow reveal is recessed between two solid courses on
+      // each side. The coping rises with the walk, then stays level.
+      const [e,n]=offset(edge,dir,-.2);
+      for(const [h,depth] of [[.25,0],[.52,.03],[.65,0]]){
+        const ray=new THREE.Raycaster(new THREE.Vector3(e,d.y+h,-n),
+          new THREE.Vector3(dir[0],0,-dir[1]),0,.33);
+        const hits=ray.intersectObject(piece,false);
+        assert.equal(hits.length,1,'solid parapet at '+d.id);
+        assert.ok(close(hits[0].distance,.2+depth),'inner reveal at '+d.id);
+      }
       start(mid(d.pts),dir);
       for(let i=0;i<15;i++)walker.update(.05,{...move,sprint:true});
       assert.ok(close(toPlane(here(),edge,dir),WALK.radius,.025) && close(state.groundY,d.y,.01),d.id+' rail stop');

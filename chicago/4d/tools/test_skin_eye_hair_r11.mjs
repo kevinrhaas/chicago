@@ -287,15 +287,20 @@ const lining = () => EYE_SOCKET.lining.slice();
     // Down positive: the eyes' pitch down in the head, the head's own.
     rows.push({ what, look_deg: deg, eyes_deg: [+(-eb / DEG).toFixed(1), +(-ea / DEG).toFixed(1)], head_deg: [+((tp - eb) / DEG).toFixed(1), +((tp - ea) / DEG).toFixed(1)], lid: [r4(lidBefore(eb)), r4(lidAfter(ea))] });
   }
+  // Round 14 (T-4725, test_skin_eye_r14.mjs): the glances at the ground are shallower (the ground a
+  // few metres ahead), the eyes take .6 of a look past its first 10 deg and the lids follow less, so
+  // at 3 m the lower lid no longer takes the iris; the eyes still take at least round 10's share of
+  // every glance and the lids still drop with them.
   for (const row of rows.slice(0, 5)) {
-    assert(row.eyes_deg[1] >= 12 && row.eyes_deg[1] <= EYE_DOWN.most_deg, `${row.what}: the eyes take ${row.eyes_deg[1]} deg of it`);
-    assert(row.lid[1] > row.lid[0], `${row.what}: the upper lid follows further`);
+    assert(row.eyes_deg[1] >= row.eyes_deg[0] && row.eyes_deg[1] <= EYE_DOWN.most_deg, `${row.what}: the eyes take ${row.eyes_deg[1]} deg of it (round 10: ${row.eyes_deg[0]})`);
+    assert(row.lid[1] > 0, `${row.what}: the upper lid follows`);
   }
   const mid = rows[3];
   // Round 12: the eyes stop at EYE_DOWN.most_deg (22 deg), past which the iris went under the lower lid.
-  assert(mid.eyes_deg[1] >= 18 && mid.eyes_deg[1] <= EYE_DOWN.most_deg, `a standing glance at the ground: eyes ${mid.eyes_deg[1]} deg down in the head (18-${EYE_DOWN.most_deg})`);
+  // Round 14: a standing glance at the ground carries them 7-11 deg (the stop itself unchanged).
+  assert(mid.eyes_deg[1] >= 7 && rows[4].eyes_deg[1] <= 11 && rows[4].eyes_deg[1] >= 10, `a standing glance at the ground: eyes ${mid.eyes_deg[1]} deg down in the head (7 or more), the deepest ${rows[4].eyes_deg[1]} (10-11)`);
   // The review's predicate for its gaze-down shot (people_review_shots.mjs): the head past -9 deg.
-  assert(rows[2].head_deg[1] < -9, `the shallowest standing ground glance still tips the head past -9 deg (${rows[2].head_deg[1]})`);
+  assert(mid.head_deg[1] < -9, `a middling standing ground glance still tips the head past -9 deg (${mid.head_deg[1]})`);
   assert(Math.abs(eyeShareOf(10 * DEG) - 3.5 * DEG) < 1e-9 && Math.abs(eyeShareOf(30 * DEG) - 6 * DEG) < 1e-9, 'looking up unchanged');
   out.gaze_down = rows;
   for (const r of rows) console.log(`  ${r.what} (${r.look_deg} deg): eyes ${r.eyes_deg[0]} -> ${r.eyes_deg[1]} deg, head ${r.head_deg[0]} -> ${r.head_deg[1]} deg, lid follow ${r.lid[0]} -> ${r.lid[1]}`);

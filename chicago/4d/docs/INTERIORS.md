@@ -690,20 +690,11 @@ and 1280 x 800, failing if the eye's path or the near plane passes through any w
 well, flight, floor or ceiling of the assembled interior; batters it at random sprints in
 frames up to 0.1 s; and reads every layer back through `walkGrid`.
 
-**Not yet walkable throughout.** Of 102 plans sampled across every 1871 kit (6 a kit), 3 have
-rooms or flights a visitor cannot reach; of 408 (24 a kit), 28. The test holds the sample's
-count and must only fall. Each is the planners', not the walk's:
-
-- **Dog-leg halls** (`generate.mjs`, commercial_3 to commercial_6, and some brick rowhouses):
-  every flight stands at one end of the hall in two lanes 0.15 m apart, so an upper flight's
-  foot or head ends on a 0.15 m strip beside the next flight's well.
-- **A door onto a well.** A room's door opens over the high end of a flight's well, leaving
-  0.15-0.2 m of floor beside it (brick rowhouses, mansards).
-- **A garret's well across its standing strip** (`roof.mjs`, timber and brick cottages and
-  houses): the well is cut where the ridge gives standing height, cutting off the rest.
-
-Putting the foot in the contract (a `from` end on each flight) would let the planners state
-the way up rather than the assembler guess it.
+**Walking the generated plans (T-4950).** The first survey found rooms or flights cut off
+in three of 102 plans and 28 of 408. Dog-leg halls, doors over wells and garrets with no
+standing room beside a flight all contributed. The walk test now requires every room and
+every flight in the six-per-kit sample and every form chosen from a Sanborn sheet. The
+sample follows the hash of the building ID. It does not cover every generated plan.
 
 **A hung piece stops short of a door's casing (T-4183).** `furnish.mjs` `wallRuns` keeps a hung
 piece (a stair rail, a lamp) off the casing of a door on the neighbouring wall, which stands
@@ -727,6 +718,31 @@ next (the shop's front room to the first side room; a house's rooms one to the n
 to the back room and the first to the front), so the floor is a loop from either end. Plans
 with no dog-leg are unchanged. The sheet forms' stranded plans fell from 69 to 2 (two frame
 stores whose half storey's room lies beyond its flight), and dev's one stranded rowhouse walks.
+
+**Reaching the second garret room (T-4950).** In a half-storey shop with a flight
+across the ridge, a door centred on the ridge can face a well just 0.35 m away.
+Where the passage is narrower than 0.6 m, the planner slides the opening along that
+same partition to the nearest clear end of the flight if the whole door fits under
+the roof. In a narrow gable or hip roof the well can run along the only strip with
+standing height. The stair then climbs towards the partition if there is landing
+space upstairs and the foot still has a passage downstairs. Changing the foot
+requires a full landing clear of any lower well. The flight and both rooms stay
+in place. The test walks one shop and six houses with no furniture and with each
+furniture layout, including the return journey.
+
+**Turning at both ends (T-4950).** In a tall shop the first flight can fill so much
+of the hall that the return flights leave no landing to cross. For four storeys or more
+the planner first tries the existing legal tread and rise choices with 0.25 m at each
+end, one 5 cm walk cell beyond the 20 cm wall clearance. If no legal flight fits this way,
+it still tries the original space. The five- and six-storey regression plans now keep
+a step clear at both ends of the first stair. An internal doorway beside a stair can
+move or disappear when the stair moves. The rooms still open into one another.
+
+**Keeping the street and yard connected (T-4950).** In a generated 1871 building with
+multiple entrances, furniture and dressing checks start from a single entrance when it
+reaches every other entrance before placement. Starting from both sides let a hall chair
+divide a house in two. The existing checks now catch the break and remove the blocking
+piece. Where entrances serve separate parts of a building, the checks start from all of them.
 
 ## Furnishing a plan (T-4073)
 
@@ -1753,11 +1769,41 @@ these ceilings fit under it or they say by how much they do not.
 | tier | one building | shared kit | draws inside | triangles inside |
 |---|---|---|---|---|
 | phone (light) | 25 MiB | 40 MiB | 60 | 150,000 |
-| Chromebook, shared | 25 MiB | 40 MiB | 60 | 300,000 |
-| desktop | 25 MiB | 80 MiB | 60 | 500,000 |
+| Chromebook, shared | 25 MiB | 40 MiB | 100 | 300,000 |
+| desktop | 25 MiB | 80 MiB | 160 | 500,000 |
 
 Two buildings are held at once (interior-entry.js `HELD`: the one walked and the next), and the
 kit is resident before a door opens, so outside = street + 2 x building + kit.
+
+**Detailed 1871 landmark furniture (T-4912).** A room can include hundreds of chairs.
+A turn at the dress circle changes the rows in sight even when the visitor stays put.
+After the portal walk, `furniture-view.mjs` tests the bounds of each fitted piece
+against the camera. Both held buildings share the allowance. People share the draw allowance.
+The shell, lamps, contact patches and other visible meshes in the room group take their
+share of the triangle budget first. Each in-frame
+piece gets at least its coarsest mesh. Apparent size and the cost of each finer mesh
+then decide which pieces get more detail. A small preference for the previous level
+keeps similar pieces steady during slow turns. A split between levels needs a spare draw.
+If the coarsest meshes alone cost too much,
+the room keeps all visible pieces.
+
+The original room matrices and colours still determine placement, seating and inspection.
+Each level uses the same textured material, including its lighting and tint mask.
+Light keeps its procedural models. XR and other views without a single perspective
+camera use the original room packs. If the optional detail file is missing or a model
+has changed, that model keeps its original geometry.
+
+Rebuild `interiors/furniture/landmark-detail.bin` after changing a generated model.
+The builder reads the original GLBs and checks their recorded media hashes. It stores
+indices into those models, with UV references for triangles crossing a texture seam.
+The browser expands only levels it draws. The builder uses the offline copy of
+meshoptimizer 1.2.0 in `tools/vendor`. From `chicago/4d`, run
+
+```sh
+node tools/build_landmark_detail.mjs
+node tools/build_landmark_detail.mjs --check
+node --test --test-name-pattern=T-4912 tools/test_interiors_models.mjs tools/test_interiors_landmark.mjs
+```
 
 **Modelled** (Node, `tools/test_interiors_ceilings.mjs`, every kit's largest building installed
 and lit by the page's own module): the slice building holds 5.2 MiB empty, 3.4 of it the walk

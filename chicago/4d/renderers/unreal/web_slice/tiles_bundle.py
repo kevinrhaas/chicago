@@ -42,6 +42,12 @@ def canon(value) -> str:
     return json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=False)
 
 
+def lies_flat(material: str) -> bool:
+    """The ground, water and the trodden patches of 1893's lawns: none casts a shadow on the web. The patches lie 8 cm over the
+    grass, as every walk does; with a shadow they would seem to float."""
+    return '_baked_from_above' in material or 'water_surface' in material or 'fair_street_worn_' in material
+
+
 def digest_of(value) -> str:
     return hashlib.sha256(canon(value).encode()).hexdigest()
 

@@ -198,6 +198,24 @@ export const SCENE_POSES = Object.freeze({
     turn: { at: [874.88, -1235.04], yaw_deg: 90 },
     flight: { from: [950, -1155], yaw_deg: 26, altitude_m: 180, pitch_deg: -30 },
   },
+  '1893_englewood': {
+    // West along the middle of 63rd Street, past Holmes's building.
+    walk: { from: [-256, -11866.9], legs: [[269.21, 100]] },
+    turn: { at: [-256, -11866.9], yaw_deg: 219 },
+    flight: { from: [-120, -11760], yaw_deg: 225, altitude_m: 120, pitch_deg: -30 },
+  },
+  '1893_ashland': {
+    // North up the middle of Ashland Boulevard, past the Harrison house.
+    walk: { from: [-2391.36, -1056], legs: [[359.15, 100]] },
+    turn: { at: [-2391.36, -1056], yaw_deg: 283 },
+    flight: { from: [-2290, -1120], yaw_deg: 311, altitude_m: 120, pitch_deg: -30 },
+  },
+  '1893_stock_yards': {
+    // West along Exchange Avenue, from Halsted Street towards the gate.
+    walk: { from: [-725, -7554.8], legs: [[269.4, 100]] },
+    turn: { at: [-725, -7554.8], yaw_deg: 269.4 },
+    flight: { from: [-820, -7710], yaw_deg: 305, altitude_m: 140, pitch_deg: -28 },
+  },
   1904: {
     // Prairie Avenue's east walk, south from 18th Street along the middle of the
     // walk band (data/street_grid/1904.json, face prairie__prairie_calumet_18_20),

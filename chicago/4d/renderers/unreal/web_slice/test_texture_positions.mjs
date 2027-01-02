@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // T-3910: a repeating picture's positions near nought look the same and keep every triangle in its place.
-import { stepOf, nearNought, strayed, toHorizon } from './texture_positions.js';
+import { stepOf, nearNought, oneCorner, strayed, toHorizon, colourUnderCut } from './texture_positions.js';
 let bad = 0; const check = (what, ok) => { console.log(`${ok ? 'ok  ' : 'FAIL'}  ${what}`); if (!ok) bad++; };
 const R = 10497, M = 33648, CLAMP = 33071;
 check('a plain repeat moves by one', stepOf([{ scale: 1, wrap: R }]).step === 1);
@@ -40,4 +40,22 @@ check('the way to the horizon closes round the sheet, faces up and leaves the sh
 check('it keeps the height of the rim it starts from', Math.max(...hills.h.P.filter((_, i) => i % 3 === 1)) === 2 && Math.min(...hills.h.P.filter((_, i) => i % 3 === 1)) === 0);
 check('a level sheet goes on from its four corners', lake.over === 0 && near(lake.area, whole) && lake.h.I.length < hills.h.I.length);
 check('ground under water at the rim is not carried', shore.over === 0 && shore.area < whole * 0.9 && Math.min(...shore.h.P.filter((_, i) => i % 3 === 1)) === -3);
+// Two rings of a garden's ridge lie in one another; a cornice's do too, and its shader is told by aCorn which of them goes out.
+const list = (...rows) => ({ itemSize: rows[0].length, getComponent: (i, k) => rows[i][k] });
+const ridge = { position: list([1, 0, 0], [1, 0, 0]), normal: list([1, 0, 0], [1, 0, 0]), color: list([.2, .1, 0], [.3, .2, .1]), aGardenWind: list([0], [0]) };
+check('two corners alike in all but their colour are one, and no shader parts them', oneCorner(ridge, 0, 1));
+check('a number of its own is enough to part them', !oneCorner({ ...ridge, aCorn: list([0, 0], [0, 1]) }, 0, 1) && !oneCorner({ ...ridge, aGardenWind: list([0], [1]) }, 0, 1));
+check('corners in two places are two', !oneCorner({ ...ridge, position: list([1, 0, 0], [1, 0.001, 0]) }, 0, 1));
+// A made-up cut-out picture, 8 x 4, black where it does not show, with two smaller copies that keep their colour: only what does not show may change.
+{
+  const W = 8, H = 4, leaf = new Uint8Array(W * H * 4), put = (px, w, x, y, v) => px.set(v, (y * w + x) * 4), at = (px, w, x, y) => [...px.slice((y * w + x) * 4, (y * w + x) * 4 + 4)].join();
+  put(leaf, W, 0, 0, [90, 120, 40, 255]); put(leaf, W, 1, 0, [0, 0, 0, 1]); put(leaf, W, 5, 3, [80, 110, 30, 200]);
+  const half = { w: 4, h: 2, px: new Uint8Array(4 * 2 * 4) }, least = { w: 2, h: 1, px: Uint8Array.of(70, 100, 20, 60, 60, 90, 10, 50) }; put(half.px, 4, 0, 0, [88, 118, 38, 130]); put(half.px, 4, 1, 0, [9, 9, 9, 0]);
+  const kept = leaf.slice(), filled = colourUnderCut(leaf, W, H, [half, least]), pixels = Array.from({ length: W * H }, (_, i) => i * 4);
+  check('a pixel that does not show takes the colour of the finest copy that has something there', at(filled, W, 1, 1) === '88,118,38,0');
+  check('a copy with nothing to show there is passed over, whatever colour it has', at(filled, W, 2, 0) === '70,100,20,0' && at(filled, W, 7, 0) === '60,90,10,0');
+  check('no alpha changes, and no pixel that shows, be it ever so faint', pixels.every((i) => filled[i + 3] === kept[i + 3] && (!kept[i + 3] || [0, 1, 2].every((c) => filled[i + c] === kept[i + c]))) && at(filled, W, 1, 0) === '0,0,0,1');
+  check('the picture that was read is left as it was', leaf.every((v, i) => v === kept[i]));
+  check('without a copy that shows anything the picture is handed back itself', colourUnderCut(leaf, W, H, []) === leaf && colourUnderCut(leaf, W, H, [{ w: 1, h: 1, px: Uint8Array.of(5, 5, 5, 0) }]) === leaf);
+}
 process.exit(bad ? 1 : 0);

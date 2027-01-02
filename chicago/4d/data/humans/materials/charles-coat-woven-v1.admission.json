@@ -52,7 +52,7 @@
     "tools/human_export.sh": "520bc004711e0125d7a2b231cc6fdb6be061aad4895a36f67b164b3e2a99a68e"
   },
   "runtime_sha256": {
-    "renderers/web/js/fabric.js": "1586cb2ef43be9a470c96c95b88b4fc45ca45254e9fac61efbc3a61aba89d3d0",
+    "renderers/web/js/fabric.js": "4d8958538b9578abfadb1dabae1d184cd3980d933748b6ddf17fa0164b8ef196",
     "renderers/web/js/human-looks.js": "9fef317be35346c35c018458bddc4d41680d99e7278fb1ba4a0af47f8ae4377b"
   },
   "actual_reproduction_proof_sha256": "fc94f3a36c0631686be63299f4f073d1fda8b2ac9978aa9d850cbc0ef4d6cd6f",
@@ -132,6 +132,11 @@
       "ticket": "T-4542",
       "date": "2027-01-01",
       "basis": "fabric.js armOf begins a sleeve's lay nearer the shoulder on a shirt under a working waistcoat (userData.sleeveFrom, set by human-pits.js easeArmholes only there). Charles wears no working waistcoat. Dressed by the modules before and after the change, every one of his meshes at levels 0 to 3 is the same to the byte, and armOf gives each the same lay. The coat's recipe, colours and admission evidence are unchanged."
+    },
+    {
+      "ticket": "T-4732",
+      "date": "2027-01-01",
+      "basis": "fabric.js round 14 lowers the lean at which a stripe is laid along the surface (LAY.lean .45), so stripes follow the sleeve head and the new chest hold keeps them continuous across the lapel notch. Charles's coat uses the wool profile but has no stripe, so his cloth is unchanged; the recipe, colours and admission evidence are unchanged."
     }
   ]
 }

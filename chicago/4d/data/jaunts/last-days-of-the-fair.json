@@ -1,0 +1,294 @@
+{
+  "schema_version": 1,
+  "content_version": 1,
+  "id": "last-days-of-the-fair",
+  "title": "The Last Days of the Fair, Part 1: The White City",
+  "premise": "A tower on fire, three quarters of a million people in one day, a mayor's last speech and a closing day with no music. Follow the World's Fair from its worst afternoon to the night the lights went out.",
+  "category": "World’s Fair 1893",
+  "menu_group": "Stories",
+  "grade_band": "6-8",
+  "audience": "adults",
+  "content_warning": "A deadly fire and a murder are described.",
+  "scene": "1893",
+  "opening": {
+    "text": "JAUNT: THE LAST DAYS OF THE FAIR. By the summer of 1893 the White City looks as if it has always been here. It is plaster on wooden frames, and it has less than four months left.\n\nThis is the story of how it ended. It has a fire that thirty thousand people watched and could not stop. It has the biggest day any world's fair had ever known. It has a mayor about to be married, making his last speech, and a young man with a newspaper route who believes the mayor has cheated him. Five stops, beginning under the tower of the Cold Storage house.",
+    "read_s": 31
+  },
+  "default_mode": "fly",
+  "allowed_modes": [
+    "walk",
+    "fly",
+    "instantly"
+  ],
+  "long_form": true,
+  "ambience": {
+    "hour": "afternoon",
+    "season": "fall"
+  },
+  "stops": [
+    {
+      "id": "the-tower",
+      "destination": {
+        "kind": "anchor",
+        "id": "cold_storage_front"
+      },
+      "text": "Monday, 10 July 1893. This is the Cold Storage house, which makes the ice for the whole fair. Inside that handsome tower is a smokestack, and it has never been finished properly. It has set the wood alight before, and the firemen have climbed up and put it out. This afternoon it is burning again. Captain James Fitzpatrick leads about twenty men up to the gallery with a hose. Then the fire breaks out underneath them. The stairs are gone. Thirty thousand people see them come to the edge, one at a time, and jump for the main roof. One slides down a burning hose. Seventeen men died that day, Fitzpatrick among them. Before the building was ashes, people in the crowd were giving money for the widows.",
+      "evidence": [
+        "cold-storage",
+        "relief",
+        "stands"
+      ],
+      "read_s": 37,
+      "hour": "afternoon",
+      "hour_evidence": [
+        "cold-storage"
+      ],
+      "date": "1893-07-10",
+      "next": "chicago-day"
+    },
+    {
+      "id": "chicago-day",
+      "destination": {
+        "kind": "anchor",
+        "id": "grand_basin_head"
+      },
+      "text": "Monday, 9 October, twenty-two years to the day since the Great Fire. Schools and factories are shut. Chicago has been told to come and see its own fair, and it has come: 716,881 paid, more than three quarters of a million in all. From the Administration Building to the Peristyle there is no ground to be seen, only hats. In some of the halls, the people inside cannot move, and the guards have to turn the doors into exits. At noon, they stop to listen to the Liberty Bell. Tonight there will be floats and fireworks. It is twice the biggest day any fair has ever had, and the guards find almost nothing to do. Today, too, the fair pays off the last of its debts.",
+      "evidence": [
+        "chicago-day",
+        "debts",
+        "stands"
+      ],
+      "read_s": 36,
+      "hour": "12:00",
+      "hour_evidence": [
+        "chicago-day"
+      ],
+      "date": "1893-10-09",
+      "next": "the-mayor"
+    },
+    {
+      "id": "the-mayor",
+      "destination": {
+        "kind": "anchor",
+        "id": "music_hall_front"
+      },
+      "text": "Saturday, 28 October. Two days to go. It is cold, and the Music Hall is full of mayors, fifty-four cities' worth, all guests of Carter Harrison. He is sixty-eight, five times mayor, and he has enjoyed this summer more than any man in Chicago. In ten days he is to marry Annie Howard, from Mississippi, and a special train is ordered for the wedding. 'Genius is but audacity,' he says, 'and the audacity of Chicago has chosen a star.' The wind off the lake is too sharp for the outdoor programme, so the party goes to hear music in the Manufactures Building. In the afternoon, tired out, he goes home.",
+      "evidence": [
+        "mayors",
+        "harrison",
+        "speech",
+        "stands"
+      ],
+      "read_s": 31,
+      "hour": "10:00",
+      "hour_evidence": [
+        "mayors"
+      ],
+      "date": "1893-10-28",
+      "next": "the-gavel"
+    },
+    {
+      "id": "the-gavel",
+      "destination": {
+        "kind": "anchor",
+        "id": "administration_plaza"
+      },
+      "text": "Monday, 30 October. There were to be fireworks, and Columbus landing from his ships, and bands. Instead, the flags are at half mast. Everyone has known since Saturday night. The mayor has been shot dead in his own front hall. The officers of the fair meet for a prayer and a few words. President Palmer of the Commission says what they had planned and what they will do now: 'Only the firing of the gun and the lowering of the flag will signify the end of the World's Columbian Exposition this evening at sunset.' He declares the Exposition officially closed. The people file out to Beethoven's Funeral March. At sunset the guns fire, the flags come down, and that is all.",
+      "evidence": [
+        "closing",
+        "stands"
+      ],
+      "read_s": 35,
+      "hour": "sunset",
+      "hour_evidence": [
+        "closing"
+      ],
+      "date": "1893-10-30",
+      "next": "the-dark"
+    },
+    {
+      "id": "the-dark",
+      "destination": {
+        "kind": "anchor",
+        "id": "grand_basin_head"
+      },
+      "text": "Wednesday, 1 November. For the first time since it opened, the Court of Honor has no lights. A few lamps are left for the guards. All day there has been hammering. Men laid railroad tracks across the plaza to carry the crates away, and bargain hunters went out through the gates with their arms full. In three weeks a reporter will stand here and write, 'Jackson Park is today the wreck of a dream.' He will see the flowerpots torn from the walls, bonfires burning on the lake shore, the gondolas huddled under a bridge, and the Liberty Bell with its tongue tied. Out on the Midway the great wheel is still turning, with oil stoves in its cars, for the few people who come.",
+      "evidence": [
+        "dark",
+        "wreck",
+        "stands"
+      ],
+      "read_s": 36,
+      "hour": "night",
+      "hour_evidence": [
+        "dark"
+      ],
+      "date": "1893-11-01",
+      "next": "finish"
+    }
+  ],
+  "legs": [
+    {
+      "story": "North past the railroad yard and Machinery Hall to the head of the basin, and on to October.",
+      "evidence": [
+        "chicago-day"
+      ],
+      "story_evidence": [
+        "chicago-day"
+      ]
+    },
+    {
+      "story": "Down the side of the water to the lake end.",
+      "evidence": [
+        "mayors"
+      ],
+      "story_evidence": [
+        "mayors"
+      ]
+    },
+    {
+      "story": "Back to the plaza, two days later.",
+      "evidence": [
+        "closing"
+      ],
+      "story_evidence": [
+        "closing"
+      ]
+    },
+    {
+      "story": "A few steps to the water, after dark.",
+      "evidence": [
+        "dark"
+      ],
+      "story_evidence": [
+        "dark"
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "finish",
+      "text": "At the last meeting a clergyman read out the speech the fair's president had written for a happier day. 'We are turning our backs on the fairest dream of civilization and are about to consign it to the dust. It is like the death of a dear friend.'\n\nBut one thing was missing from that closing day, and everybody in the hall was thinking of him. Part 2 goes back two days, to a front door on Ashland Boulevard, at eight o'clock in the evening.",
+      "read_s": 24,
+      "completion_eligible": true,
+      "default": true,
+      "then": {
+        "scene": "1893_ashland",
+        "jaunt": "three-shots-on-ashland",
+        "label": "On to Part 2: Ashland Boulevard"
+      }
+    }
+  ],
+  "keepsake": {
+    "family": "News & Knowledge",
+    "id": "last-days-closing-card",
+    "title": "Closing day, 1893",
+    "text": "President Palmer, 30 October 1893: 'Only the firing of the gun and the lowering of the flag will signify the end of the World's Columbian Exposition this evening at sunset.'"
+  },
+  "evidence": [
+    {
+      "id": "cold-storage",
+      "text": "The fire of 10 July 1893: an unfinished smokestack in the tower, an earlier fire put out there, Captain Fitzpatrick and about twenty men cut off above, the jumps to the main roof before thirty thousand people, the man on the burning hose, seventeen killed and nineteen injured.",
+      "confidence": "attested",
+      "sources": [
+        "johnson_1897_columbian_exposition_v1"
+      ],
+      "locator": "Printed pp. 401-402. Other counts of the dead differ."
+    },
+    {
+      "id": "relief",
+      "text": "A subscription was begun on the spot, headed by a cheque for $1,000, before the building was in ashes. The fund reached $104,138.02 and kept the widows and orphans.",
+      "confidence": "attested",
+      "sources": [
+        "johnson_1897_columbian_exposition_v1"
+      ],
+      "locator": "Printed p. 402."
+    },
+    {
+      "id": "chicago-day",
+      "text": "Chicago Day, 9 October, the anniversary of the fire: business suspended, schools and factories closed, paid attendance of 716,881 with about 40,000 passes, the plaza and the basin packed, guards using doors for exit only, the Columbian Liberty Bell at noon, floats in the evening. The crowd showed a 'total lack' of disorder.",
+      "confidence": "attested",
+      "sources": [
+        "johnson_1897_columbian_exposition_v1"
+      ],
+      "locator": "Printed pp. 451-455 and the table of attendance."
+    },
+    {
+      "id": "debts",
+      "text": "The Exposition 'had paid off its bonded indebtedness'; the last instalment was paid on 9 October.",
+      "confidence": "attested",
+      "sources": [
+        "johnson_1897_columbian_exposition_v1"
+      ],
+      "locator": "Printed p. 451 and the chapter on finance."
+    },
+    {
+      "id": "mayors",
+      "text": "More than a thousand officials of fifty-four cities and towns went to Jackson Park behind Mayor Harrison. At Music Hall at 10 a.m. Alderman Madden introduced him; it was his last address. The chilly weather sent the mayors to the Liberal Arts Building for music.",
+      "confidence": "attested",
+      "sources": [
+        "johnson_1897_columbian_exposition_v1"
+      ],
+      "locator": "Printed p. 462."
+    },
+    {
+      "id": "harrison",
+      "text": "He was to marry Miss Howard at Biloxi, Mississippi, on 7 November. He went home at five o'clock very weary.",
+      "confidence": "attested",
+      "sources": [
+        "new_york_times_1893_10_29_harrison"
+      ],
+      "locator": "The paragraphs on the day and on Miss Howard. He was born in February 1825."
+    },
+    {
+      "id": "speech",
+      "text": "'Genius is but audacity, and the audacity of Chicago has chosen a star.'",
+      "confidence": "attested",
+      "sources": [
+        "new_york_times_1893_10_29_harrison"
+      ],
+      "locator": "The words of 28 October 1893 printed at the head of the transcription page."
+    },
+    {
+      "id": "closing",
+      "text": "The programme was abandoned; the meeting of 30 October, Palmer's words, 'Only the firing of the gun and the lowering of the flag will signify the end of the World's Columbian Exposition this evening at sunset.'; Higinbotham's speech, read for him, 'We are turning our backs on the fairest dream of civilization and are about to consign it to the dust. It is like the death of a dear friend.'; the benediction by Dr. Barrows, Beethoven's Funeral March, and the salute and lowering of flags at sunset.",
+      "confidence": "attested",
+      "sources": [
+        "johnson_1897_columbian_exposition_v1"
+      ],
+      "locator": "Printed pp. 486-490."
+    },
+    {
+      "id": "dark",
+      "text": "The Tribune, 2 November 1893: 'Last night, for the first time since the Exposition opened, the Court of Honor was dark.' Tracks were being laid, and buyers left loaded with bundles.",
+      "confidence": "attested",
+      "sources": [
+        "chicago_tribune_1893_11_after_the_fair"
+      ],
+      "locator": "The item of November 2."
+    },
+    {
+      "id": "wreck",
+      "text": "The Tribune, 20 November: 'Jackson Park is today the wreck of a dream.' With it are the flower pots, bonfires, gondolas and the Liberty Bell 'with its tongue tied'. The item of 16 November has the wheel's cars fitted with oil stoves.",
+      "confidence": "attested",
+      "sources": [
+        "chicago_tribune_1893_11_after_the_fair"
+      ],
+      "locator": "The items of November 16 and 20."
+    },
+    {
+      "id": "stands",
+      "text": "The places the visitor stands in the grounds.",
+      "confidence": "reconstructed",
+      "sources": [
+        "union_news_jackson_park_1893"
+      ],
+      "liberty": "L-1893-jaunt-last-days",
+      "reasoning": "A standing place chosen for the story."
+    }
+  ],
+  "review_required": false,
+  "liberties": [
+    "L-1893-jaunt-last-days"
+  ]
+}

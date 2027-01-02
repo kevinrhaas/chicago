@@ -1,4 +1,62 @@
 export const CHANGELOG = [ // newest first
+  { v: 4494, ts: '2027-01-02T11:26:44.503Z', date: 'Jan 2, 2027, 5:26 AM CT', title: 'Three 1893 jaunts: Holmes, the builders, the last days', kind: 'feature',
+    items: [
+      'The Devil in the White City walks Holmes\'s corner in Englewood.',
+      'Building the Impossible and The Last Days of the Fair each cross from one part of the city to another.',
+      'All three are marked for mature visitors.',
+    ] },
+  { v: 4493, ts: '2027-01-02T11:26:44.503Z', date: 'Jan 2, 2027, 5:26 AM CT', title: 'Four places from The Devil in the White City', kind: 'feature',
+    items: [
+      'Downtown in 1893 gains the World\'s Congress building, Dearborn Station and the Van Buren Street viaduct to the fair trains.',
+      'Burnham\'s Service Building in Jackson Park now follows its two photographs, courtyard and all.',
+    ] },
+  { v: 4492, ts: '2027-01-02T05:35:25.199Z', date: 'Jan 1, 2027, 11:35 PM CT', title: 'The maid\'s apron straps are back as they were', kind: 'fix',
+    items: [
+      'The last change to her straps drew a darker seam line, so it is out until it looks right.',
+    ] },
+  { v: 4491, ts: '2027-01-02T04:55:49.396Z', date: 'Jan 1, 2027, 10:55 PM CT', title: 'Reach garrets and upper shop floors in 1871', kind: 'fix',
+    items: [
+      'Climb past the stairwell to the second garret room, turn on the landings in tall shops and walk through furnished halls to the yard.',
+    ] },
+  { v: 4490, ts: '2027-01-02T04:55:49.396Z', date: 'Jan 1, 2027, 10:55 PM CT', title: 'Lighter views across the opera house and hotel tables', kind: 'improvement',
+    items: [
+      'In 1871, nearby chairs keep their fine carving while distant rows use simpler shapes with the same fabrics and wood grain.',
+    ] },
+  { v: 4489, ts: '2027-01-02T04:55:49.396Z', date: 'Jan 1, 2027, 10:55 PM CT', title: 'Seated skirts drape over narrow seats; blankets cover sleeves', kind: 'fix',
+    items: [
+      'On a narrow seat, a close-cut skirt now lies out over it and falls at its sides and corners as well as its back.',
+      'The Potawatomi woman\'s sleeve no longer cuts through her blanket when she clasps her hands.',
+    ] },
+  { v: 4488, ts: '2027-01-02T04:55:49.396Z', date: 'Jan 1, 2027, 10:55 PM CT', title: 'Coat armpits and apron straps sit smoother on people', kind: 'fix',
+    items: [
+      'The front of a coat\'s armhole no longer shows a light nick as people walk and turn.',
+      'A maid\'s apron strap lies on her shoulder instead of standing up past it from the front.',
+    ] },
+  { v: 4487, ts: '2027-01-02T04:55:49.396Z', date: 'Jan 1, 2027, 10:55 PM CT', title: 'Eyes stay open when people glance at the ground', kind: 'fix',
+    items: [
+      'People glance at the ground a few metres ahead, not at their feet, so the whole pupil and most of the iris stay in view.',
+      'Their heads tip no further than before.',
+    ] },
+  { v: 4486, ts: '2027-01-02T04:24:13.515Z', date: 'Jan 1, 2027, 10:24 PM CT', title: 'Street and yard details in 1871', kind: 'fix',
+    items: [
+      'Garden bench backs now have supports.',
+      'Pigpen roofs fit their walls and troughs sit on the ground.',
+      'Crate boards meet without flickering at the corners.',
+      'Animals and their shadows stay solid as you approach.',
+      'Omnibus baggage rails and springs now meet the coach.',
+    ] },
+  { v: 4485, ts: '2027-01-02T04:24:13.515Z', date: 'Jan 1, 2027, 10:24 PM CT', title: 'See the 1933 fair from historic viewpoints', kind: 'feature',
+    items: [
+      'Spot Shedd’s dark skylight, Havoline’s stepped crown and the ledges under Sinclair’s dinosaurs.',
+      'Look for clearer signs, the Tavern café and locomotive bells.',
+      'Cross the 23rd Street viaduct, approach the pay phones or walk to Byrd’s ship.',
+      'Compare two probable poultry houses with the Newberry aerial.',
+    ] },
+  { v: 4484, ts: '2027-01-02T04:04:32.065Z', date: 'Jan 1, 2027, 10:04 PM CT', title: 'Pinstripes meet cleanly at the lapel and shoulder', kind: 'fix',
+    items: [
+      'On W. W. Kimball\'s pinstripe coat in 1904, the stripes no longer jog where the lapel meets the collar.',
+      'Sleeve seams on striped coats now sit at the shoulder, where a tailored sleeve is set in.',
+    ] },
   { v: 4483, ts: '2027-01-02T02:49:13.910Z', date: 'Jan 1, 2027, 8:49 PM CT', title: 'Along the Chicago River in 1871', kind: 'fix',
     items: [
       'Ship wakes fade smoothly when you change detail.',
@@ -56,7 +114,7 @@ export const CHANGELOG = [ // newest first
     ] },
   { v: 4474, ts: '2027-01-01T22:12:49.646Z', date: 'Jan 1, 2027, 4:12 PM CT', title: '1812 soldiers\' crossbelts lie flat and end naturally', kind: 'fix',
     items: [
-      'The white crossbelts lie close on the coat, clean over the shoulder instead of ragged.',
+      'The white crossbelts lie closer on the coat, with no white rim standing off it.',
       'Each belt end tapers to a tongue at the waist and back, not a square cut.',
     ] },
   { v: 4473, ts: '2027-01-01T21:38:24.519Z', date: 'Jan 1, 2027, 3:38 PM CT', title: 'Along the 1871 railroad and wharves', kind: 'fix',

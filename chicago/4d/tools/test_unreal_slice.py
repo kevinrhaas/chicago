@@ -2,10 +2,15 @@
 """The Unreal web slice's rules that need no engine: surfaces, light, Nanite, doubled street strips, pairs."""
 import json
 import math
+import random
 import re
+import runpy
+import shutil
 import sys
 import struct
+import subprocess
 import tempfile
+import types
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -13,18 +18,30 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 SLICE = ROOT / 'renderers/unreal/web_slice'
 sys.path.insert(0, str(SLICE))
+sys.path.insert(0, str(ROOT / 'tools'))
 import ground_grain  # noqa: E402
 import run_tiles  # noqa: E402
+import shader_basin  # noqa: E402
+import shader_fair93  # noqa: E402
+import shader_run_1871  # noqa: E402
+import shader_run_1893  # noqa: E402
 import sky_picture  # noqa: E402
 import slice_rules as rules  # noqa: E402
+import tiles_bundle  # noqa: E402
+import web_basin  # noqa: E402
+import web_fair93  # noqa: E402
 import web_fronts  # noqa: E402
+import web_lagoon  # noqa: E402
+import web_patches  # noqa: E402
 import web_photos  # noqa: E402
 import web_paving  # noqa: E402
 import web_south  # noqa: E402
+import web_fair33  # noqa: E402
 import web_leaves  # noqa: E402
 import web_light  # noqa: E402
 import web_water  # noqa: E402
 import web_relief  # noqa: E402
+import shader_run_1933 as sums  # noqa: E402
 
 try:
     import numpy as np
@@ -225,6 +242,8 @@ class YearPlants(unittest.TestCase):
         for was in ('M_Default_Mask', 'M_Default_Mask_DS'):
             self.assertEqual(rules.year_surface('railway_cinders_softedge_0123456789ab', was), ('SoftEdge', was.endswith('_DS')))
         self.assertEqual(rules.year_surface('railway_cinders_0123456789ab', 'M_Default')[0], 'Opaque')
+        self.assertEqual(rules.year_surface('mat_0123456789ab', 'M_Default_DS', {'stretched': True}), ('Stretched', True))
+        self.assertEqual(rules.year_surface('mat_0123456789ab', 'M_Default_Mask', {'stretched': True})[0], 'Mask')
 
     def test_heads_wear_no_gloss_and_leaves_let_light_through(self):
         for name, was, want in (('flora_solid_2e74830fca62', 'M_Default_DS', ('Matt', True)), ('flora_sward_6068d5005851', 'M_Default_Mask_DS', ('Leaves', True)),
@@ -303,6 +322,14 @@ class FairPaving(unittest.TestCase):
         self.assertTrue(all(0 < share <= 1 for _, share in r['trod']))
         self.assertEqual(web_paving.stone(r, 'path'), (0.0, 0.0))        # laid without stones or tread
 
+    def test_trodden_ground_casts_no_shadow_on_the_grass_under_it(self):
+        for name in ('fair_street_worn_9361c8c3d251', 'ground_e24_nm60_baked_from_above', 'water_surface_1a27d2f377fa'):
+            self.assertTrue(tiles_bundle.lies_flat(name), name)
+        for name in ('fair_street_94edde0707fc', 'fair_photo_b3c770f85791'):
+            self.assertFalse(tiles_bundle.lies_flat(name), name)
+        for file in ('import_tiles.py', 'verify_tiles.py'):
+            self.assertIn('tb.lies_flat(', (SLICE / file).read_text())
+
     def test_the_shader_is_whole_and_in_unreals_words(self):
         code = web_paving.code(web_paving.read())
         self.assertEqual(code.count('{'), code.count('}'))
@@ -323,7 +350,167 @@ class FairPaving(unittest.TestCase):
 
     def test_a_street_of_the_fair_wears_it(self):
         self.assertEqual(rules.year_surface('fair_street_2a31a572f375', 'M_Default_Opaque'), ('FairStreet', False))
+        self.assertEqual(rules.year_surface('fair_street_worn_2a31a572f375', 'M_Default_Opaque'), ('FairStreetWorn', False))
         self.assertEqual(rules.year_surface('street-grid-walk', 'M_Default_Opaque'), ('Opaque', False))
+
+    def test_trodden_ground_is_left_out_where_the_web_leaves_it_out(self):
+        self.assertEqual(web_paving.rim_code(web_paving.read()), 'return Edge < 0.55 + 0.9 * Dust + 0.35 * Grit ? 0.0 : 1.0;')
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / 'fair-paving-1893.js'
+            f.write_text(web_paving.SOURCE.read_text().replace('vFairEdge < .55', 'vFairEdge < RIM'))
+            with self.assertRaises(ValueError):
+                web_paving.read(f)
+
+
+class Name(str):
+    """Whatever the engine has a name for: its words hang together by dots, and called it makes a Thing."""
+    def __getattr__(self, k):
+        if k.startswith('__'):
+            raise AttributeError(k)
+        return Name(k)
+
+    def __call__(self, *a, **k):
+        return Thing(str(self))
+
+
+class Thing:
+    """A piece of a pretended engine: keeps what it is told."""
+    def __init__(self, kind, name='', **props):
+        self.kind, self.name, self.props = kind, name, props
+
+    def set_editor_property(self, k, v):
+        self.props[k] = v
+
+    def get_editor_property(self, k):
+        return self.props.get(k) or self.props.setdefault(k, Thing(k))
+
+    def __getattr__(self, k):
+        if k.startswith('__'):
+            raise AttributeError(k)
+        if k in ('get_name', 'get_path_name', 'get_class'):
+            return lambda: self if k == 'get_class' else self.name or self.kind
+        return lambda *a, **kw: Thing(k)
+
+
+class Engine:
+    """tile_materials.py run as it stands in an engine that only writes down what it is asked to build: {surface: its nodes and joins} and what
+    each instance is given. What a pixel comes to is not seen here; that a surface asks for something, and that it reaches the light, is."""
+    def __init__(self, year, materials, patches=None):
+        self.masters, self.given = {}, {}
+        engine = types.ModuleType('unreal')
+        engine.__getattr__ = lambda k: Name(k)
+        engine.load_asset = lambda path: Thing('asset', str(path).split('/')[-1])
+        engine.log = engine.log_warning = lambda *a: None
+        engine.LinearColor = lambda *a: tuple(a)
+        made = lambda name, *a: self.masters.setdefault(name, Thing('material', name, nodes=[], joins=[], ends={}))
+        engine.AssetToolsHelpers = types.SimpleNamespace(get_asset_tools=lambda: types.SimpleNamespace(create_asset=made, import_asset_tasks=lambda tasks: None))
+
+        class Edits:
+            @staticmethod
+            def create_material_expression(m, kind, x, y):
+                e = Thing(str(kind).replace('MaterialExpression', ''), m=m, into={})
+                m.props['nodes'].append(e)
+                return e
+
+            @staticmethod
+            def connect_material_expressions(a, out, b, pin):
+                b.props['into'][pin] = (a, out)
+                return True
+
+            @staticmethod
+            def connect_material_property(e, out, prop):
+                e.props['m'].props['ends'][str(prop)] = (e, out)
+                return True
+
+            @staticmethod
+            def get_material_instance_scalar_parameter_value(mi, k):
+                return 0.0
+        for what in ('scalar', 'vector', 'texture'):
+            setattr(Edits, f'set_material_instance_{what}_parameter_value', staticmethod(lambda mi, k, v: self.given.setdefault(mi.name, {}).update({str(k): v})))
+        Edits.set_material_instance_parent = staticmethod(lambda mi, m: self.given.setdefault(mi.name, {}).update(parent=m.name))
+        Edits.update_material_instance = Edits.recompile_material = staticmethod(lambda m: None)
+        engine.MaterialEditingLibrary = Edits
+        instance = lambda path: types.SimpleNamespace(asset_class_path=types.SimpleNamespace(asset_name='MaterialInstanceConstant'), get_asset=lambda: Thing('instance', path.split('/')[-1], parent=Thing('material', 'M_Default_Opaque')))
+        engine.EditorAssetLibrary = types.SimpleNamespace(does_asset_exist=lambda p: False, list_assets=lambda p, **k: [f'{p}/{p.split("/")[-1]}'], find_asset_data=instance, load_asset=engine.load_asset)
+        engine.EditorLoadingAndSavingUtils = types.SimpleNamespace(save_packages=lambda *a: True)
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / 'MANIFEST.json').write_text(json.dumps({'materials': materials, 'grid': {'tile_m': 200}}))
+            job = Path(d) / 'job.json'
+            job.write_text(json.dumps({'root': '/Game/WebSlice/x', 'year': year, 'export': d, 'surfaces_result': f'{d}/result.json', 'dress': [f'materials/{k}' for k in materials], 'web_patches': patches}))
+            kept = {k: v for k, v in sys.modules.items() if k not in ('tile_fair33', 'tile_patches')}
+            with mock.patch.dict(sys.modules, {**kept, 'unreal': engine}, clear=True), mock.patch.dict('os.environ', TILES_JOB=str(job)):
+                runpy.run_path(str(SLICE / 'tile_materials.py'))
+            self.errors = json.loads((Path(d) / 'result.json').read_text())['errors']
+
+    def behind(self, master, prop):
+        """Every node that what the surface gives as `prop` is worked out from, the last one first."""
+        got, ask = [], [self.masters[master].props['ends'][prop][0]]
+        while ask:
+            e = ask.pop(0)
+            if e not in got:
+                got.append(e)
+                ask += [a for a, _ in e.props['into'].values()]
+        return got
+
+
+class WhatASurfaceIsBuiltOf(unittest.TestCase):
+    """tile_materials.py in a pretended engine: a helper that nobody calls, or whose answer goes nowhere, is seen here."""
+    BARK, FRONT, GABLE, WALL, TRODDEN, WALK = 'bark_012345678010', 'fronts_brick_0123456789ab', 'mat_1123456789ab', 'mat_2123456789ab', 'fair_street_worn_0123456789ab', 'fair_street_1123456789ab'
+
+    @classmethod
+    def setUpClass(cls):
+        with tempfile.TemporaryDirectory() as d:
+            patches = web_patches.read(Path(d), '1871')
+            cls.engine = Engine('1871', {cls.BARK: {'corner_times': 2}, cls.FRONT: {'over': {'match': [1.5, 1.25, 1.1], 'lift': 1 / 45}}, cls.GABLE: {'stretched': True}, cls.WALL: {},
+                                         cls.TRODDEN: {'paving': 'worn', 'second': 'fairEdge'}, cls.WALK: {'paving': 'worn'}}, patches)
+
+    def test_nothing_is_refused(self):
+        self.assertEqual(self.engine.errors, [])
+
+    def test_a_bright_corner_counts_as_often_as_the_export_says(self):
+        self.assertEqual(self.engine.given[self.BARK]['CornerTimes'], 2.0)
+        self.assertNotIn('CornerTimes', self.engine.given[self.WALL])
+        reads = [e for e in self.engine.behind('M_Year_Opaque', 'MP_BASE_COLOR') if e.props.get('parameter_name') == 'CornerTimes']
+        self.assertEqual([e.props['default_value'] for e in reads], [1.0])
+
+    def test_a_shop_front_is_told_its_match_and_its_lift(self):
+        self.assertEqual(self.engine.given[self.FRONT]['CornerOver'], (1.5, 1.25, 1.1, 1 / 45))
+        self.assertEqual(self.engine.given[self.FRONT]['parent'], 'M_Year_Front1871Brick')
+        self.assertTrue(any(e.props.get('parameter_name') == 'CornerOver' for e in self.engine.behind('M_Year_Front1871Brick', 'MP_BASE_COLOR')))
+
+    def test_a_piece_drawn_out_has_its_light_set_right_to_the_end(self):
+        self.assertEqual(self.engine.given[self.GABLE]['parent'], 'M_Year_Stretched')
+        last, sum_, *_ = lies = self.engine.behind('M_Year_Stretched', 'MP_NORMAL')
+        self.assertEqual((last.kind, last.props['transform_type'], sum_.props.get('code')), ('Transform', 'TRANSFORM_TANGENT', web_fair33.STRETCHED))
+        self.assertEqual(sorted(sum_.props['into']), ['N', 'X', 'Y', 'Z'])
+        self.assertTrue(any(e.props.get('parameter_name') == 'NormalTexture' for e in lies))
+        self.assertFalse(any(e.props.get('code') == web_fair33.STRETCHED for e in self.engine.behind('M_Year_Opaque', 'MP_NORMAL')))
+
+    def test_trodden_ground_is_cut_by_how_near_its_rim_it_is(self):
+        self.assertEqual((self.engine.given[self.TRODDEN]['parent'], self.engine.given[self.WALK]['parent']), ('M_Year_FairStreetWorn', 'M_Year_FairStreet'))
+        self.assertEqual(self.engine.given[self.TRODDEN]['StoneM'], web_paving.read()['stone_m']['worn'])
+        m = self.engine.masters['M_Year_FairStreetWorn']
+        self.assertEqual(m.props['blend_mode'], 'BLEND_MASKED')
+        cut = self.engine.behind('M_Year_FairStreetWorn', 'MP_OPACITY_MASK')
+        self.assertEqual(cut[0].props['code'], web_paving.rim_code(web_paving.read()))
+        self.assertEqual(sorted(cut[0].props['into']), ['Dust', 'Edge', 'Grit'])
+        self.assertTrue(any(e.kind == 'TextureCoordinate' and e.props.get('coordinate_index') == 1 for e in cut))
+        self.assertNotIn('MP_OPACITY_MASK', self.engine.masters['M_Year_FairStreet'].props['ends'])
+
+
+class WhatRenewsAMaterial(unittest.TestCase):
+    """run_tiles.py: a year that is already imported is made anew where something it is drawn by has changed."""
+    def test_a_changed_sum_of_a_drawn_out_piece_renews_it_and_the_surfaces_alone(self):
+        ids = {'mat_1123456789ab': {'stretched': True}, 'mat_2123456789ab': {}}
+        m = {'scene': {'id': '1835'}, 'tiles': {}, 'prototypes': {}, 'masters': [], 'files': [], 'materials': ids}
+        units = lambda *_: {run_tiles.SURFACES: 's', **{f'materials/{k}': k for k in ids}}
+        with mock.patch.object(run_tiles.tb, 'importable', units), mock.patch.object(run_tiles, 'frame_digest', lambda: 'f'), mock.patch.object(run_tiles, 'soft_rule', lambda: 'l'), \
+                mock.patch.object(run_tiles, 'grain_rule', lambda y: 'g'), mock.patch.object(run_tiles.slice_rules, 'sky_of', lambda s: ['fair']):
+            before = run_tiles.wanted_units(m, 'i', {}, True)
+            self.assertEqual(before, run_tiles.wanted_units(m, 'i', {}, True))
+            with mock.patch.object(web_fair33, 'STRETCHED', web_fair33.STRETCHED + ' '):
+                after = run_tiles.wanted_units(m, 'i', {}, True)
+        self.assertEqual({k for k in before if before[k] != after[k]}, {run_tiles.SURFACES, 'materials/mat_1123456789ab'})
 
 
 class GroundGrain(unittest.TestCase):
@@ -462,7 +649,7 @@ class Photographs(unittest.TestCase):
         cls.r = web_photos.read()
 
     def test_nothing_of_the_webs_language_is_left(self):
-        for ground in (None, False, True):
+        for ground in (None, False, True, 'edges'):
             code = web_photos.code(self.r, ground)
             for a, b in ('{}', '()', '[]'):
                 self.assertEqual(code.count(a), code.count(b))
@@ -495,8 +682,222 @@ class Photographs(unittest.TestCase):
     def test_only_a_material_whose_export_says_so_wears_them(self):
         said = {'photo': {'scale': 1.6, 'bump': 1, 'soot': 0}}
         self.assertEqual(rules.year_surface('context_grounds_x', 'M_Default_Opaque_DS', said), ('PhotoGround', True))
-        self.assertEqual(rules.year_surface('context_landmarks_x', 'M_Default_Opaque', said), ('Photo', False))
+        self.assertEqual(rules.year_surface('context_sheds_x', 'M_Default_Opaque', said), ('Photo', False))
+        self.assertEqual(rules.year_surface('context_ground_edges_x', 'M_Default_Opaque', {'photo': {**said['photo'], 'edge': .75}}), ('PhotoEdge', False))
         self.assertEqual(rules.year_surface('context_grounds_x', 'M_Default_Opaque', {}), ('Opaque', False))
+
+
+    def test_a_strip_over_two_grounds_says_how_much_of_it_is_there(self):
+        edge = web_photos.code(self.r, 'edges')
+        self.assertIn('diffuseColor.a = max(chiCover, 0.8 * chiStray) * Edge;', edge)
+        self.assertIn('Keep = saturate(diffuseColor.a);', edge)
+        self.assertNotIn('chiFray)', edge)
+
+
+# The same things, worn another way, in the files that make them.
+WORN_OTHERWISE = {
+    'landmarks.js': [("weather(material, doc.scene === '1871' ? 'structure1871' : 'structure');", "weather(material, 'goods');")], 'dock-heaps-1871.js': [("weather(material, 'heap');", "weather(material, 'goods');")],
+    'swing-bridges-1871.js': [("weather(m, 'structure');", "weather(m, 'goods');"), ("weather(material, 'structure');", "weather(material, 'goods');")], 'city-context.js': [("const closeRelief=detail!=='light';", 'const closeRelief=false;')]}
+
+
+class SurfacesOf1871(unittest.TestCase):
+    """What the web's own functions add to a material of 1871 and 1904, in Unreal's language (web_patches.py)."""
+    @classmethod
+    def setUpClass(cls):
+        cls.dir = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.dir.cleanup)
+        cls.got = {y: web_patches.read(Path(cls.dir.name) / y, y) for y in ('1871', '1904')}
+
+    def test_nothing_of_the_webs_language_is_left(self):
+        for year, n in (('1871', 27), ('1904', 7)):
+            self.assertEqual(len(self.got[year]['surfaces']), n)
+            for name, s in self.got[year]['surfaces'].items():
+                for a, b in ('{}', '()', '[]'):
+                    self.assertEqual(s['code'].count(a), s['code'].count(b), name)
+                self.assertIsNone(re.search(r'\b([bi]?vec[234]|mat[234]|fract|mix|mod|varying|uniform|dFdx|dFdy|discard|texture(2D)?)\b|#include|[`$]', s['code']), name)
+
+    def test_every_picture_a_surface_reads_is_there(self):
+        for got in self.got.values():
+            for name, s in got['surfaces'].items():
+                for pin in s['pins']:
+                    self.assertTrue(Path(got['pictures'][pin]['file']).is_file(), (name, pin))
+
+    def test_each_surface_has_the_webs_own_wear(self):
+        city, mud, coal, road = (self.got[y]['surfaces'][k]['code'] for y, k in (('1871', 'City1871'), ('1871', 'Street1871Dirt'), ('1871', 'Heap1871'), ('1904', 'Macadam1904')))
+        self.assertIn('cwAo', city)
+        self.assertNotEqual(mud, self.got['1871']['surfaces']['Street1871Plank']['code'])
+        self.assertIn('Keep', coal)
+        self.assertIn('uChiLimestone = 1.0;', road)
+        self.assertIn('uChiLimestone = 0.0;', self.got['1904']['surfaces']['Asphalt1904']['code'])
+        self.assertNotIn('chiSeason(', road)      # snow and fallen leaves stay out
+        self.assertEqual([k for k, s in self.got['1871']['surfaces'].items() if s['cut']], ['Heap1871'])
+
+    def test_which_materials_wear_them(self):
+        n, photo = '_' + 'a' * 12, {'photo': {'scale': 1, 'bump': True, 'soot': True}}
+        for name, said, kind in (('city_context_1871_atlas', {}, 'City1871'), ('fronts_brick', {}, 'Front1871Brick'), ('1871_plank_raised', {}, 'Street1871PlankRaised'), ('context_landmarks', photo, 'Landmark'),
+                                 ('context_1871_dock_heaps', {'second': 'aHeap'}, 'Heap1871'), ('street_grid_carriageway_macadam', {'second': 'roadMM'}, 'Macadam1904'), ('rail_swing_piers_1871', {}, 'Bridge1871'), ('tree_box', {}, 'TreeBox1871'), ('swing_span_1871', {}, 'Opaque')):      # a span is there only while its bridge stands open
+            self.assertEqual(rules.year_surface(name + n, 'M_Default_Opaque', said), (kind, False))
+        for name in ('context_1871_dock_heaps', 'context_landmarks', 'street_grid_carriageway_macadam', 'street_grid_carriageway_vitrified_brick'):      # a mesh without the number would answer with another
+            self.assertEqual(rules.year_surface(name + n, 'M_Default_Opaque', {}), ('Opaque', False))
+        self.assertEqual((web_patches.built('1871'), web_patches.built('1904')), ('Works1871', None))
+        self.assertEqual([web_patches.finished(y, k) for y, k in (('1904', 'k12_brick'), ('1871', 'k12_brick'), ('1904', 'k12_slate'))], ['Alley1904Brick', None, None])
+        self.assertEqual(web_patches.kits(web_patches.TOWN / 'assets/gltf/house_1628_prairie_coach_house__as_standing_1904.glb'), set(web_patches.FINISH.values()))
+
+    def test_a_pond_is_its_bed_and_a_share_of_the_sky(self):
+        pond = self.got['1871']['surfaces']['Pond1871']
+        self.assertTrue(pond['shines'] and pond['second'])
+        self.assertEqual((pond['code'].count('float3 pond = '), pond['code'].count('uPondSky;')), (2, 1))      # mixed twice; the web's one colour of sky is not looked at
+        with self.assertRaises(ValueError):
+            web_patches.mirrored('vec3 bed = outgoingLight;', 'a pond')
+
+    def test_a_row_of_the_table_names_a_surface_that_is_made(self):
+        said = json.loads((Path(web_patches.__file__).parent / 'web_shaders.json').read_text())['files']
+        mine = {r['as'] for f in ('city-weather-1871.js', 'street-surfaces-1871.js', 'weathering.js', 'heap-surfaces-1871.js', 'street-grid.js', 'ponds-1871.js', 'street-trees.js') for r in said[f] if 'as' in r}
+        self.assertEqual(mine, {k for g in self.got.values() for k in g['surfaces']} - {'Works1871', *web_patches.FINISH.values()})      # those are worn inside whole models, which are no materials of an export
+
+    # What a surface comes to, in the web's language and in Unreal's, from the corner's numbers to the colour (tools/shader_run_1871.py).
+    def both(self, year, name):
+        said = self.said(year)
+        return shader_run_1871.Both(said['surfaces'][name], said['pictures'], self.got[year]['surfaces'][name], self.three())
+
+    def said(self, year):
+        said = json.loads((Path(self.dir.name) / year / 'patches.json').read_text())
+        said['pictures']['strip'] = {'wrap': True, 'smooth': True, 'mips': True}
+        return said
+
+    def three(self):
+        return next((web_patches.WEB / 'vendor').glob('three-*/three.module.js')).read_text()
+
+    def places(self, name, n, seed=7):
+        r = random.Random(seed)
+        for i in range(n):
+            face = ((0, 1, 0), (0, 0, 1), (1, 0, 0), (0, 0, -1), (-.6, 0, .8), (.1, .9, .2))[i % 6]
+            at = (r.uniform(-900, 900), r.uniform(3.2, 16), r.uniform(-900, 900))
+            eye = tuple(p + 5 * q + u for p, q, u in zip(at, face, (r.uniform(-3, 3), r.uniform(0, 2), r.uniform(-3, 3))))
+            first = r.choice((-1., 0., 1., 2., 3., 17., 18.)) if name == 'Landmark' else r.choice((1., 2., 3.)) if name == 'Heap1871' else r.uniform(0, 5)
+            yield at, face, eye, {'uv': ((6 + r.random()) / 8, (1 + r.random()) / 8) if i % 3 == 1 else (r.random(), r.random()), 'own': tuple(r.randint(90, 255) / 255 for _ in range(3)), 'second': (first, r.random()), 'time': r.uniform(0, 200)}
+
+    def assertSame(self, got, what):
+        for k, v in got.items():
+            if k in ('seen', 'bent', 'rough', 'sky', 'kept'):
+                a, b = (x if isinstance(x, tuple) else (x,) for x in v)
+                self.assertLess(max(abs(p - q) for p, q in zip(a, b)), 1e-4, (what, k, v))
+
+    def test_every_surface_comes_to_what_the_web_draws(self):
+        """Axes, metres, pictures turned over, the relief's frame, a remainder below nought, the corner's numbers, a lump left out: whatever is turned round in the translation shows here."""
+        for year, got in self.got.items():
+            for name in got['surfaces']:
+                if name != 'Pond1871':
+                    both = self.both(year, name)
+                    for at, face, eye, more in self.places(name, 24 if name in ('City1871', 'Heap1871', 'Front1871Brick') else 9):
+                        self.assertSame(both.at(at, face, eye, **more), (name, at, face))
+
+    def test_a_tree_box_has_its_earth_and_its_boards(self):
+        """The plank frame round a street tree of 1871, in the box's own metres: dark earth between the boards, grain along them (street-trees.js)."""
+        box, both, seen = self.got['1871']['surfaces']['TreeBox1871'], self.both('1871', 'TreeBox1871'), {}
+        self.assertTrue(box['local'])
+        for what, at, face in (('middle', (0.1, 0.03, -0.06), (0, 1, 0)), ('beside a board', (0.395, 0.03, 0.1), (0, 1, 0)), ('top', (0.43, 0.14, 0.2), (0, 1, 0)), ('side', (0.45, 0.1, -0.2), (1, 0, 0)), ('foot', (-0.2, 0.01, 0.45), (0, 0, 1))):
+            for step in (0.0005, 0.02):      # at arm's length and from across the street
+                got = both.at(at, face, tuple(p + q for p, q in zip(at, (0.4, 1.5, 0.7))), (0, 0), step=step)
+                self.assertSame(got, (what, step))
+                seen[what, step] = got['seen'][1][0]
+        self.assertLess(seen['beside a board', 0.02], 0.7 * seen['middle', 0.02])
+        self.assertLess(seen['foot', 0.02], 0.8 * seen['side', 0.02])
+
+    def test_a_remainder_is_never_below_nought(self):
+        """GLSL's mod, not C's: west and north of the town's nought a board or a brick is counted as anywhere."""
+        for hlsl, glsl, size, v in (('float', 'float', 1, -7.3), ('float2', 'vec2', 2, (-7.3, 2.6)), ('float4', 'vec4', 4, (-7.3, 2.6, -0.2, 5.0))):
+            a = shader_run_1871.Shader(f'struct F {{ {web_patches.LIBRARY} }}; F S; return S.gmod(A, 1.7);', 'hlsl', {'A': size}, None, {'strip': None}).run([{'A': v}] * 3, ())[1]
+            b = shader_run_1871.Shader(f'{glsl} B = mod(A, 1.7);', 'glsl', {'A': size}, None).run([{'A': v}] * 3, ('B',))[0]['B']
+            self.assertEqual((a, min(a if size > 1 else (a,)) >= 0), (b, True))
+
+    def test_the_relief_is_lit_from_above_as_the_webs(self):
+        loader = next((web_patches.WEB / 'vendor').glob('three-*/addons/loaders/GLTFLoader.js')).read_text()
+        self.assertIn('if ( cachedMaterial.normalScale ) cachedMaterial.normalScale.y *= - 1;', loader)      # where a mesh brings no tangents, and so Both() is given (0.8, -0.8)
+        b = (web_patches.TOWN / 'data/context/1871/kit.glb').read_bytes()
+        kit = json.loads(b[20:20 + int.from_bytes(b[12:16], 'little')])
+        self.assertFalse([1 for m in kit['meshes'] for p in m['primitives'] if 'TANGENT' in p['attributes']])
+        self.assertEqual({m['normalTexture']['scale'] for m in kit['materials'] if 'normalTexture' in m}, {0.8})
+
+    def test_a_shop_fronts_corner_is_put_together_again(self):
+        """Three bytes of its house's tint, and how far each is above 1 in the fourth (overOf in tile_capture.js): the colour and the seed of its age are the web's."""
+        for name in ('Front1871Brick', 'Front1871Stone', 'Front1871Clapboard', 'Front1871Painted'):
+            both, match, lift = self.both('1871', name), self.said('1871')['surfaces'][name]['uniforms']['uCwMatch'], 1 / 45
+            for i, (at, face, eye, more) in enumerate(self.places(name, 6, 3)):
+                tint, steps = ((255, 201 + i, 255), (i % 6, 0, 5 - i % 6)) if i % 2 else ((140 + i, 97, 88), (0, 0, 0))
+                more['own'] = tuple((t / 255 + lift * k) * m for t, k, m in zip(tint, steps, match))
+                code = (*(t / 255 for t in tint), (steps[0] + 6 * steps[1] + 36 * steps[2]) / 255)
+                self.assertSame(both.at(at, face, eye, vertex=code, more={'CornerOver': (*match, lift)}, **more), (name, tint, steps))
+        self.assertIn("'CornerOver', unreal.LinearColor(*PAVINGS[name]['over']['match'], PAVINGS[name]['over']['lift'])", (SLICE / 'tile_materials.py').read_text())
+        self.assertIn('LIFT = 1 / 45', (SLICE / 'tile_capture.js').read_text())
+
+    def test_a_ponds_shore_runs_on_between_its_corners(self):
+        """Without the sky the web's water is the colour here, and what a white sky adds is the share the node asks Unreal to mirror."""
+        self.assertIn('aPhoto = Second.x;', self.got['1871']['surfaces']['Pond1871']['code'])
+        said, got = self.said('1871'), self.got['1871']['surfaces']['Pond1871']
+        dark, white = (shader_run_1871.Both({**said['surfaces']['Pond1871'], 'uniforms': {**said['surfaces']['Pond1871']['uniforms'], 'uPondSky': [v] * 3}}, said['pictures'], got, self.three()) for v in (0, 1))
+        for i, (at, _, eye, more) in enumerate(self.places('Pond1871', 12)):
+            more['second'] = (-2 - 16 * (0.13 + 0.31 * i), 0)      # metres from the shore, as ponds-1871.js writes them
+            a, b = (x.at(at, (0, 1, 0), eye, **more) for x in (dark, white))
+            self.assertLess(max(abs(p - q) for p, q in zip(*a['light'])), 1e-4, i)
+            share, head, n = b['light'][0][0] - a['light'][0][0], a['shine'] * 0.08, a['bent'][1]
+            v = shader_run_1871.unit(tuple(p - q for p, q in zip(eye, at)))
+            edge = (1 - max(0.0, shader_run_1871.dot(v, n))) ** 5
+            if 0.0006 < head < 0.0799:
+                self.assertAlmostEqual(head + (min(1, 50 * head) - head) * edge, share, 3, i)
+
+    def copied(self, d, changes):
+        """The web's scripts with some of their lines changed: {file: [(was, now)]}."""
+        js = Path(d) / 'web'
+        shutil.copytree(web_patches.WEB / 'js', js / 'js')
+        (js / 'index.html').write_text((web_patches.WEB / 'index.html').read_text())
+        (js / 'vendor').symlink_to(web_patches.WEB / 'vendor')
+        for name, rows in changes.items():
+            f = js / 'js' / name
+            text = f.read_text()
+            for was, now in rows:
+                self.assertEqual(text.count(was), 1, (name, was))
+                text = text.replace(was, now)
+            f.write_text(text)
+        return js
+
+    def test_what_a_thing_wears_is_read_where_the_web_lays_it_on(self):
+        """Another wear in the file that makes the thing is another surface here; a way this cannot read stops the import."""
+        with tempfile.TemporaryDirectory() as d:
+            web = self.copied(d, WORN_OTHERWISE)
+            got, mine = web_patches.read(Path(d) / 'out', '1871', web=web)['surfaces'], self.got['1871']['surfaces']
+            self.assertEqual({k for k in got if got[k] != mine[k]}, {'City1871', 'Front1871Stone', 'Landmark', 'Heap1871', 'Bridge1871'})
+        for name, was, now in (('dock-heaps-1871.js', "weather(material, 'heap');", "if (!light) weather(material, 'heap');"), ('swing-bridges-1871.js', "weather(m, 'structure');", "weather(m, 'goods');")):      # now and then; one pier otherwise than the next
+            with tempfile.TemporaryDirectory() as d:
+                with self.assertRaisesRegex(ValueError, name):
+                    web_patches.read(Path(d) / 'out', '1871', web=self.copied(d, {name: [(was, now)]}))
+
+    def test_the_lots_are_drawn_from_every_row_that_stands(self):
+        rows = self.said('1871')['rows']
+        doc = json.loads((web_patches.TOWN / 'data/context/1871.json').read_text())
+        self.assertGreater(rows['stand'] + rows['dropped'], len(doc['buildings']))      # the river's lots and the closed street walls with the town's
+        self.assertTrue(rows['dropped'] > 0 and rows['named'] > 0, rows)      # those under a named building are gone, and its own ground is there
+        with tempfile.TemporaryDirectory() as d:
+            web = self.copied(d, {'city-context.js': [('out.containsBuilding = ', 'out.holdsBuilding = ')]})
+            with self.assertRaisesRegex(ValueError, 'city-context.js'):
+                web_patches.read(Path(d) / 'out', '1871', web=web)
+
+    def test_a_part_the_web_changed_stops_the_import(self):
+        said = json.loads((Path(self.dir.name) / '1871/patches.json').read_text())
+        for line in ('diffuseColor.rgb *= someNewThing(1.0);', 'diffuseColor.rgb *= texture2DLodEXT(uNew, vMapUv, 0.0).rgb;', '#include <lights_fragment_begin>'):
+            s = json.loads(json.dumps(said['surfaces']['Street1871Dirt']))
+            s['fragment']['main'] = s['fragment']['main'].rstrip().rstrip('}') + line + '\n}'
+            with self.assertRaises(ValueError, msg=line):
+                web_patches.surface('Street1871Dirt', s, said['pictures'])
+        with tempfile.TemporaryDirectory() as d:
+            js = Path(d) / 'web'
+            shutil.copytree(web_patches.WEB / 'js', js / 'js')
+            (js / 'index.html').write_text((web_patches.WEB / 'index.html').read_text())
+            (js / 'vendor').symlink_to(web_patches.WEB / 'vendor')
+            f = js / 'js/structure-wear-1871.js'
+            f.write_text(f.read_text().replace(f'!(m.metalness > {web_patches.METAL})', '!(m.metalness > 0.4)'))
+            with self.assertRaisesRegex(ValueError, 'leaves other metals out'):
+                web_patches.read(Path(d) / 'out', '1871', web=js)
 
 
 class HouseFronts(unittest.TestCase):
@@ -567,7 +968,7 @@ class SouthSide1933(unittest.TestCase):
     """The South Side's walls, steps, yards, weeds and posters are the web's own shaders, word by word (web_south.py)."""
     def test_nothing_of_the_webs_language_is_left(self):
         got = web_south.read()
-        self.assertEqual(set(got), set(rules.SOUTH.values()))
+        self.assertEqual(set(got) | set(web_south.LOTS), set(rules.SOUTH.values()))      # steps, lawns and yards lie over the web's ground: Fair1933
         for kind, code in got.items():
             for a, b in ('{}', '()', '[]'):
                 self.assertEqual(code.count(a), code.count(b), kind)
@@ -580,7 +981,7 @@ class SouthSide1933(unittest.TestCase):
 
     def test_a_line_that_moved_stops_the_import(self):
         with tempfile.TemporaryDirectory() as d:
-            for name, old in (('HALLS', 'float glass = seen * (1. - bar);'), ('FABRIC', 'function tufts('), ('CHURCHES', '(viewMatrix*vec4(0.,1.,0.,0.)).xyz')):
+            for name, old in (('HALLS', 'float glass = seen * (1. - bar);'), ('CHURCHES', '(viewMatrix*vec4(0.,1.,0.,0.)).xyz')):
                 real, f = getattr(web_south, name), Path(d) / name
                 self.assertEqual(real.read_text().count(old), 1, name)
                 f.write_text(real.read_text().replace(old, 'somethingElse('))
@@ -593,7 +994,6 @@ class SouthSide1933(unittest.TestCase):
 
     def test_which_materials_wear_them(self):
         self.assertEqual(rules.year_surface('fair_hall33_03df13f02d80', 'M_Default_Opaque')[0], 'Hall1933')
-        self.assertEqual(rules.year_surface('fair_steps33_surface33_ab12_03df13f02d80', 'M_Default_Opaque')[0], 'Steps1933')
         self.assertEqual(rules.year_surface('fair_plain_03df13f02d80', 'M_Default_Opaque')[0], 'Opaque')
 
     def test_a_surface_the_export_promises_and_the_import_does_not_make(self):
@@ -602,6 +1002,439 @@ class SouthSide1933(unittest.TestCase):
         lost = {'materials': {'fair_plain_1': {}}, 'web_shaders': {'claims': {'fair_plain_1': 'Hall1933'}}}
         self.assertEqual(len(rules.broken_promises(lost)), 1)
         self.assertEqual(rules.broken_promises({'materials': {}}), [])      # an export from before
+
+
+class Fair1893(unittest.TestCase):
+    """The 1893 fair's photographs, coats and brick edging are the web's own shaders, word by word (web_fair93.py)."""
+    def test_nothing_of_the_webs_language_is_left(self):
+        r = web_fair93.read()
+        for kind in web_fair93.KINDS:
+            code = web_fair93.code(r, kind)
+            for a, b in ('{}', '()', '[]'):
+                self.assertEqual(code.count(a), code.count(b), kind)
+            self.assertIsNone(re.search(r'\b(vec[234]|mat[234]|fract|mix|mod|varying|uniform|dFdx|dFdy|texture2D|textureGrad|viewMatrix|instanceMatrix|aFair\w+|FAIR_(HALL|ADMIN|STONE|RIDE|SHOPS|FURNITURE))\b|[`$#]', code), kind)
+
+    def test_a_pixel_comes_out_as_on_the_web(self):
+        """Both shaders run, on pieces the web's own code finished and the export wrote: colour, lie, roughness and metal of a pixel."""
+        pixels, cases, metal = shader_fair93.Pixels(), shader_fair93.cases(), set()
+        cases.pop('round')
+        for name, case in cases.items():
+            for w in ((0.313, 0.427, 0.26), (0.553, 0.157, 0.29), (0.117, 0.241, 0.642)):
+                web, here = pixels.both(case, w, 0.3 if 'sash' in name else 1.0)
+                self.assertLess(shader_run_1893.unlike(web, here), 0.001, f'{name}: {web} on the web, {here} here')
+                metal.add(here[3] > 0.2)
+        self.assertEqual(metal, {True, False})      # the gilt of the halls is among them
+        self.assertEqual({c['coat'] for c in cases.values()}, {None, *(f'FAIR_{k.upper()}' for k in web_fair93.COATS)})
+
+    def test_glass_stays_glass_all_over_a_pane(self):
+        """T-4675: a crystal's kind and corner came in one number, and between corners that number named wood and gilt."""
+        pixels, cases = shader_fair93.Pixels(), shader_fair93.cases()
+        for name in ('hall: a crystal strip', 'hall: its second half', 'hall: a long crystal strip'):
+            for i in range(1, 9):
+                for k in range(1, 9 - i):
+                    web, here = pixels.both(cases[name], ((i + 0.13) / 9.4, (k + 0.07) / 9.4, 1 - (i + k + 0.2) / 9.4))      # clear of the joints, where a rounding decides
+                    self.assertEqual(here[3], 0.0, name)
+                    self.assertLess(here[2], 0.3, name)      # smooth as glass: wood has 0.69, gilt 0.46
+                    self.assertLess(shader_run_1893.unlike(web, here), 0.001, name)
+        with self.assertRaises(ValueError):      # an export with the packed number
+            web_fair93.numbers_of('fair_coat_hall_0123', {'corners': 'uv1 [aFairObject, aFairCloth.w * 255]'})
+
+    def test_a_round_piece_is_lit_round(self):
+        corner = shader_fair93.cases()['round']['corners'][0]      # its own normal is (0, 0, 1), its round one (.6, 0, .8), and it stands a quarter turn round
+        for got, want in zip(corner['tile']['N'], (0.8, 0, -0.6)):
+            self.assertAlmostEqual(got, want, 5)
+
+    def test_a_hall_wears_both_and_its_coat_lies_on_top(self):
+        code = web_fair93.code(web_fair93.read(), 'Hall1893')
+        photo, coat = code.index('float2 fairUv'), code.index('cast(Cast, CastSampler,', code.index('float3 seen('))
+        self.assertLess(photo, coat)
+        self.assertNotIn('strip(Strip', web_fair93.code(web_fair93.read(), 'Stone1893'))
+
+    def test_a_line_that_moved_stops_the_import(self):
+        moved = ((web_fair93.PHOTO, 'const float '), (web_fair93.PHOTO, 'const colour = /* glsl */`'), (web_fair93.COAT, 'const bump=/* glsl */`'),
+                 (web_fair93.COAT, 'p.xz-=vec2(4500.,11500.);'), (web_fair93.COAT, 'if(uv.y>900.)'), (web_fair93.OPENINGS, 'ROOM_FAMILIES = '))
+        with tempfile.TemporaryDirectory() as d:
+            for real, old in moved:
+                f = Path(d) / real.name
+                self.assertIn(old, real.read_text(), real.name)
+                f.write_text(real.read_text().replace(old, 'somethingElse '))
+                with self.assertRaises(ValueError, msg=old):
+                    r = web_fair93.read([f if x == real else x for x in (web_fair93.PHOTO, web_fair93.COAT, web_fair93.OPENINGS)])
+                    for kind in web_fair93.KINDS:
+                        web_fair93.code(r, kind)
+
+    def test_the_bricks_of_the_edging(self):
+        bond, code = web_fair93.edging()
+        self.assertEqual([round(v, 4) for v in bond['edging']], [0.2222, 0.1111, 0.5, 0.42])
+        at = [float(v) for v in re.search(r'EN\.y \+ ([\d.]+), .* \+ ([\d.]+)\);', code).groups()]
+        a, e, n = -math.pi / 180, 4500.0, -11500.0      # where the web's own coordinate is at the place the metres are counted from, whole pictures of eight metres aside
+        self.assertAlmostEqual((math.cos(a) * e - math.sin(a) * n) / 8 % 1, at[0], 4)
+        self.assertAlmostEqual((math.sin(a) * e + math.cos(a) * n) / 8 % 2, at[1], 4)
+        with tempfile.TemporaryDirectory() as d:
+            for old in ('vec2 joint=.0045/fairBond.xy;', "(year === '1893' ? -1 : 2)", 'edging:[8/36,8/72,.5,.42]'):
+                f = Path(d) / 'fair-walks.js'
+                self.assertEqual(web_fair93.WALKS.read_text().count(old), 1, old)
+                f.write_text(web_fair93.WALKS.read_text().replace(old, 'fairNew();'))
+                with self.assertRaises(ValueError, msg=old):
+                    web_fair93.edging(f)
+
+    def test_the_coats_picture_is_the_webs(self):
+        with tempfile.TemporaryDirectory() as d:
+            a, b = (Path(web_fair93.cast(Path(d) / f'{k}.png')).read_bytes() for k in 'ab')
+            self.assertEqual(a, b)
+            self.assertEqual(struct.unpack('>II', a[16:24]), (256, 256))
+            f = Path(d) / 'moved.js'
+            f.write_text(web_fair93.COAT.read_text().replace('function surfaceTile() {', 'function otherTile() {'))
+            with self.assertRaises(ValueError):
+                web_fair93.cast(Path(d) / 'c.png', f)
+
+    def test_which_materials_wear_them_and_what_they_are_told(self):
+        for name, kind in (('fair_photo_6a3ce747440e', 'Photo1893'), ('fair_coat_photo_hall_0123', 'Hall1893'), ('fair_coat_hall_0123', 'Hall1893'), ('fair_coat_admin_56b2_0123', 'Admin1893'),
+                           ('fair_coat_furniture_many_0123', 'Furniture1893'), ('fair_plain_0123', 'Opaque'), ('fair_front_0123', 'Opaque')):
+            self.assertEqual(rules.year_surface(name, 'M_Default_Opaque')[0], kind)
+        turned = [0.6, 0, -0.8, 0, 0, 1, 0, 0, 0.8, 0, 0.6, 0, 10, 2, 30, 1]
+        said = web_fair93.numbers_of('fair_coat_admin_56b2_0123', {'corners': 'x', 'frame': turned})
+        self.assertEqual((said['scalars']['Placed'], said['vectors']['Origin'], said['vectors']['Turn0']), (1.0, (1000, 3000, 200), (0.6, 0, -0.8)))
+        self.assertEqual(web_fair93.numbers_of('fair_coat_hall_0123', {'corners': 'x, how far across it, how far along it', 'atlas': [768, 512]})['vectors']['Atlas'], (768, 512, 0))
+        self.assertEqual(web_fair93.numbers_of('fair_coat_furniture_many_0123', {'corners': 'x', 'frame': 'many'})['scalars'], {'Placed': 2.0})
+        for name, record in (('fair_photo_0123', {}), ('fair_coat_stone_0123', {'face': 'x'}), ('fair_coat_admin_0123', {'corners': 'x', 'frame': [2 * v for v in turned]})):
+            with self.assertRaises(ValueError):      # an export from before, or a frame that stretches
+                web_fair93.numbers_of(name, record)
+
+
+class Basins1893(unittest.TestCase):
+    """The waters of the 1893 fair are the web's water with the web's own additions (web_basin.py)."""
+    BOX = {'box': [0.0, 0.0, 0.01, 0.01]}
+
+    def test_nothing_of_the_webs_language_is_left(self):
+        code = web_water.code(web_water.read(False, basin={**web_basin.read(), **self.BOX}))
+        for a, b in ('{}', '()', '[]'):
+            self.assertEqual(code.count(a), code.count(b))
+        self.assertIsNone(re.search(r'\b(vec[234]|fract|mix|mod|texture2D|viewMatrix|uniform)\b|[`$#]', code))
+        for part in ('max(0.3, ', 'palFine * palChop', 'Bed.SampleLevel(BedSampler, shoalUv, 0)', 'Metal = '):
+            self.assertIn(part, code)
+        self.assertNotIn('Metal', web_water.code(web_water.read(False)))
+
+    def test_the_water_mirrors_what_the_webs_bent_ray_meets(self):
+        water, furthest = shader_basin.Water(), 0
+        for i in range(36):
+            high, turn = (0.16, 0.3, 0.6, 0.95)[i % 4], i * 1.1
+            flat = math.sqrt(1 - high * high)
+            v = shader_run_1893.V((flat * math.cos(turn), high, flat * math.sin(turn)))
+            (ray, _), (_, lie, _, _) = water.both((4800 + 7.3 * i, 0.19, 11900 + 3.1 * i), v, (15.0, 60.0, 150.0)[i % 3], (0.1 * math.sin(i), 0.1 * math.cos(i)), 1.7 * i)
+            sees = shader_run_1893.WORKS['reflect'](shader_run_1893.V(-x for x in v.v), lie)
+            still = shader_run_1893.V((-v.v[0], v.v[1], -v.v[2]))
+            self.assertLess(math.dist(ray.v, sees.v), 0.004 + 0.25 * math.dist(ray.v, still.v), (i, high))
+            furthest = max(furthest, math.dist(ray.v, still.v))
+        self.assertGreater(furthest, 0.05)
+
+    def test_the_small_ripple_is_the_webs_tenth_and_ends_far_out(self):
+        """T-4675: whole, it threw the image of a hall up into the clouds."""
+        water, lies = shader_basin.Water(), lambda fine, far: water.both((4850, 0.19, 11920), (0.9, 0.3, 0.2), far, fine)[1][1]
+        near, out = (math.dist(lies((0.1, 0), far).v, lies((0, 0), far).v) for far in (10.0, 150.0))
+        self.assertAlmostEqual(near, 0.01, 3)
+        self.assertEqual(out, 0)
+
+    def test_the_metal_gives_back_the_webs_share(self):
+        """A colour at a time the light sent back and the mirror add up to the web's. Each alone leans: one number of metal serves three colours."""
+        water, v = shader_basin.Water(), (0.2, 0.95, 0.1)
+        for deep, body in ((1.0, shader_basin.BODY), (0.1, shader_basin.BODY), (1.0, (0.02, 0.09, 0.05))):
+            _, (colour, lie, metal, specular) = water.both((4850, 0.19, 11920), v, deep=deep, body=body)
+            self.assertEqual(specular, 0)
+            back, mirror = shader_basin.parts(colour, metal, specular)
+            share = sum(mirror) / 3      # exact as a mean
+            own = [c - share for c in colour]
+            self.assertAlmostEqual(sum(back) / 3, sum(own) / 3, 5)
+            for b, m, o in zip(back, mirror, own):
+                self.assertAlmostEqual(b + m, o + share, 6)
+                self.assertAlmostEqual(b - o, (sum(own) / 3 - o) * metal, 5)      # so much of the water's hue moves over into the mirror
+            if deep == 1:
+                self.assertAlmostEqual(share, 0.3 + 0.04 * 0.7, 2)      # the sky kept from above, and what any water mirrors
+
+    def test_a_line_that_moved_stops_the_import(self):
+        with tempfile.TemporaryDirectory() as d:
+            for old in ('SKY_FROM_ABOVE = 0.3', 'float palCalm = ', 'texture2D(uShoalBed, shoalUv)', 'vec3(0.30, 0.285, 0.20) *', 'mirror + hook + shoal + wake', 'chiF = max(chiF, uPalFloor);'):
+                f = Path(d) / 'fair-water-1893.js'
+                self.assertEqual(web_basin.WATER.read_text().count(old), 1, old)
+                f.write_text(web_basin.WATER.read_text().replace(old, 'somethingElse'))
+                with self.assertRaises(ValueError, msg=old):
+                    web_basin.read(f)
+
+    def test_the_basins_get_mirrored_rays_and_the_glass_of_the_halls_none(self):
+        """T-4675: a door of glass filling the screen cost two milliseconds of rays nobody saw."""
+        until, pixels, water = rules.MIRRORS_UNTIL['1893'], shader_fair93.Pixels(), web_water.code(web_water.read(False, basin={**web_basin.read(), **self.BOX}))
+        _, (_, _, glass, _) = pixels.both(shader_fair93.cases()['hall: a crystal strip'])
+        keen = float(re.search(r'keen = min\(Rough, ([\d.]+)\)', water).group(1))
+        self.assertLess(keen, until - 0.1)      # the engine lets the rays fade over the last tenth
+        self.assertGreater(glass, until)
+        self.assertEqual(set(rules.MIRRORS_UNTIL), {'1893'})
+
+    def test_the_bed_is_the_webs_and_lies_over_the_fair(self):
+        with tempfile.TemporaryDirectory() as d:
+            got = web_basin.depth(Path(d) / 'bed.png')
+            w, h = struct.unpack('>II', Path(got['file']).read_bytes()[16:24])
+        x, z, kx, kz = got['box']
+        self.assertTrue(x < 4716 < x + 1 / kx and z < 12043 < z + 1 / kz)      # the Administration Building
+        self.assertTrue(500 < w <= 1024 and 500 < h <= 1024)
+
+
+GROUND33 = {'ground': True, 'strength': 1.0, 'relief': 1.0, 'rough': 1.0, 'broad': 0.5, 'crack': 0.0, 'oil': 0.2, 'seam': 0.0, 'layer': 2}
+
+
+class Fair1933(unittest.TestCase):
+    """1933's grounds, walks, finishes, fence and show windows are the text the web's own functions end up with (web_fair33.py)."""
+    MATERIALS = {
+        'fair_surface33_aa_1': {'surface': {**GROUND33, 'wear': True}}, 'fair_surface33_bb_1': {'surface': {**GROUND33, 'ground': False, 'codes': True, 'light': True}},
+        'fair_surface33_cc_1': {'surface': {**GROUND33, 'ground': False, 'codes': True, 'uv': True}}, 'fair_yard33_surface33_dd_1': {'surface': GROUND33}, 'fair_lawn33_surface33_dd_1': {'surface': GROUND33},
+        'fair_steps33_surface33_dd_1': {'surface': {**GROUND33, 'ground': False}}, 'fair_fence33_surface33_ee_1': {'surface': {**GROUND33, 'ground': False}},
+        'fair_finish33_1': {'numbers': 'x'}, 'fair_finish33_2': {'numbers': 'x', 'sheet': True}, 'showroom_glass_1933_1': {},
+        **{f'fair_walk33_surface33_{k}_1': {'paving': k, 'surface': {**GROUND33, 'wear': k not in ('path', 'edging')}} for k in ('court', 'terrace', 'promenade', 'path', 'edging', 'sidewalk', 'road', 'drive')}}
+
+    @classmethod
+    def setUpClass(cls):
+        cls.got = web_fair33.build(cls.MATERIALS)
+
+    def test_each_is_whole_and_in_unreals_words(self):
+        self.assertEqual({k.split('_')[0] for k in self.got['codes']}, set(web_fair33.KINDS.values()))
+        for kind, c in self.got['codes'].items():
+            web_fair33.checked(c['code'], kind)
+            self.assertNotRegex(c['code'], r'\bmod\(|#')
+            for t in c['textures']:
+                self.assertIn(f'Texture2D{"Array" if t in web_fair33.STACKS else ""} {t}', c['code'], kind)
+
+    def test_what_a_walk_is_given(self):
+        w = {k.split('_')[3]: v for k, v in self.got['walks'].items()}
+        self.assertEqual(w['road']['Tint'][3], 0.0)
+        self.assertNotEqual(w['drive']['Tint'], w['road']['Tint'])      # the drive by the lake is another tar
+        self.assertEqual(w['road']['Walk'][3], 0.0)                     # a street brings its relief as a picture
+        self.assertGreater(w['court']['Walk'][3], 0.0)                  # cement takes its bumps from its own colours
+
+    def test_a_line_that_moved_stops_the_import(self):
+        said, fin = web_fair33.asked('ground'), web_fair33.asked('finish')
+        tried = ((web_fair33.ground, ({**said, 'surface': {**said['surface'], 'fragment': said['surface']['fragment'] + '\n#if S33_NEW > 2\n#endif'}}, ['ground'])),
+                 (web_fair33.ground, (said, ['ground', 'light'], 'road')),
+                 (web_fair33.finish, ({'finish': {**fin['finish'], 'fragment': fin['finish']['fragment'].replace(web_fair33.GLOW, '')}}, False)),
+                 (web_fair33.finish, ({'finish': {**fin['finish'], 'fragment': fin['finish']['fragment'].replace(web_fair33.NIGHT[0], 'if(true) {')}}, False)))
+        for f, given in tried:
+            with self.assertRaises(ValueError):
+                f(*given)
+        with tempfile.TemporaryDirectory() as d:
+            for of, name, old in ((web_fair33, 'EDGES', 'varying vec3 vSheet;'), (web_fair33, 'SHOWROOMS', "'#include <opaque_fragment>'"), (web_south, 'FABRIC', 'function tufts(')):
+                real, f = getattr(of, name), Path(d) / name
+                self.assertIn(old, real.read_text(), name)
+                f.write_text(real.read_text().replace(old, 'somethingElse('))
+                try:
+                    setattr(of, name, f)
+                    with self.assertRaises(ValueError):
+                        web_fair33.build(self.MATERIALS)
+                finally:
+                    setattr(of, name, real)
+
+    def test_which_materials_wear_them(self):
+        for name, r in self.MATERIALS.items():
+            parent = 'M_Default_Blend' if name.startswith('showroom') else 'M_Default_Opaque'
+            self.assertEqual(rules.year_surface(name, parent, r)[0], web_fair33.look(name, r).split('_')[0])
+        # an export from before its numbers keeps the plain colour, and a promise of it is broken
+        self.assertEqual(rules.year_surface('fair_finish33_1', 'M_Default_Opaque', {})[0], 'Opaque')
+        kept = {'materials': {'fair_finish33_1': {'numbers': 'x'}}, 'web_shaders': {'claims': {'fair_finish33_1': 'Finish1933'}}}
+        self.assertEqual(rules.broken_promises(kept), [])
+        self.assertEqual(len(rules.broken_promises({**kept, 'materials': {'fair_finish33_1': {}}})), 1)
+
+    # Both texts worked out for one spot (shader_run_1933.py): a body that leans, turned and stretched, seen from an eye that is turned too.
+    def spot(self, normal=(0.2, 0.3, 0.93), stretch=(2.0, 3.0, 1.5), at=(0.31, -0.22, 0.41), turn=0.6, lies=(1990.0, 2.0, 5260.0), colour=(0.8, 0.7, 0.6)):
+        D, vec3, unit = sums.D, sums.made(3), sums.WORDS['normalize']
+        n = unit(vec3(*normal))
+        a = unit(sums.cross(n, vec3(0.3, 0.8, 0.1)))      # a pixel to the right and one up, on the face
+        b = sums.cross(n, a)
+        place = vec3(*(D(p, a.c[i].v * 0.004 + b.c[i].v * 0.001, b.c[i].v * 0.005) for i, p in enumerate(at)))
+        c, s = math.cos(turn), math.sin(turn)
+        axes = [vec3(c, 0, -s) * stretch[0], vec3(0, 1, 0) * stretch[1], vec3(s, 0, c) * stretch[2]]
+        world = sums.M(axes) * place + vec3(*lies)
+        out = unit(sums.M([unit(x) for x in axes]) * vec3(*(n.c[i] / stretch[i] for i in range(3))))
+        e, f = unit(vec3(0.8, 0.1, -0.5)), vec3(0.1, 1, 0.2)
+        g = unit(sums.cross(e, f))
+        view = sums.M([e, sums.cross(g, e), g]).turned()      # from the town to the eye
+        eye = world + out * 3 + vec3(1.1, 1.6, -0.7)
+        return dict(n=n, place=place, axes=axes, stretch=vec3(*stretch), world=world, out=out, view=view, eye=vec3(*(x.v for x in eye.c)), lies=vec3(*lies), colour=vec3(*colour))
+
+    FACTOR, SHINE = (0.5, 0.4, 0.3), (0.83, 0.2)
+
+    def on_the_web(self, text, q, on, **more):
+        """The web's shader with three's own parts put back, run at the spot: (colour, normal in the town's frame, gloss, metal)."""
+        vec3, vec4, three = sums.made(3), sums.made(4), web_fair33.asked('ground')['three']
+        put = {'begin_vertex': 'vec3 transformed = position;', 'map_fragment': '#ifdef USE_MAP\nvec4 sampledDiffuseColor = vec4(mapSeen, 1.); diffuseColor *= sampledDiffuseColor;\n#endif',
+               'color_fragment': 'diffuseColor.rgb *= vColor;', 'roughnessmap_fragment': 'float roughnessFactor = gloss;', 'metalnessmap_fragment': 'float metalnessFactor = metal;',
+               'normal_fragment_maps': three['normal'] if 'USE_BUMPMAP' in on else '', 'emissivemap_fragment': '', 'opaque_fragment': '', 'pars': three['pars']}
+        def whole(s, before, after):
+            s = before + re.sub(r'#include <(\w+)>', lambda m: put[m[1]], s).replace('void main() {', 'float started = 0.;').rstrip()
+            self.assertTrue(s.endswith('}'))
+            return web_fair33.resolved(s[:-1] + after, on, 'the web')
+        to_eye = lambda v: q['view'] * v      # noqa: E731
+        turned = sums.M([*(vec4(x, 0) for x in q['axes']), vec4(q['lies'], 1)])
+        given = {'position': q['place'], 'normal': q['n'], 'instanceMatrix': turned, 'modelMatrix': sums.mat(4)(1), 'uv': sums.made(2)(0), 'aSurface33': 0,
+                 'viewMatrix': sums.M([*(vec4(c, 0) for c in q['view'].columns), vec4(0, 0, 0, 1)]), 'normalMatrix': q['view'], 'texture': sums.picture, 'texture2D': sums.picture, 'textureGrad': lambda n, a, x, y: sums.picture(n, a),
+                 **{k: k for k in ('uS33', 'fairWear', 'fairGrit', 'bumpMap', 'uFairSurfaces')}, **more}
+        corner = sums.run(whole(text['vertex'], '', ''), **given)
+        here = {**given, **{k: v for k, v in corner.items() if k.startswith(('vS33', 'vFair', 'fairEN', 'vAcross'))}, 'vColor': q['colour'], 'gloss': self.SHINE[0], 'metal': self.SHINE[1], 'faceDirection': 1,
+                'vViewPosition': to_eye(q['eye'] - q['world']), 'vNormal': to_eye(q['out']), 'cameraPosition': q['eye'], 'totalEmissiveRadiance': vec3(0), 'mapSeen': more.get('mapSeen', vec3(1)), 'vMapUv': given['uv'], 'vBumpMapUv': given['uv']}
+        here['normal'] = to_eye(more.get('laid', q['out']))
+        got = sums.run(whole(text['fragment'], (three['pars'] if 'USE_BUMPMAP' in on else '') + f'\nvec4 diffuseColor = vec4({self.FACTOR[0]}, {self.FACTOR[1]}, {self.FACTOR[2]}, 1.);\n', ''), **here)
+        return got['diffuseColor'].rgb, q['view'].turned() * got['normal'], got['roughnessFactor'], got['metalnessFactor']
+
+    def in_unreal(self, code, q, numbers=None, turned_over=(), told=(0, 0, 0), uv=(0, 0), laid=None, seen=(1, 1, 1), walk=None):
+        """The node's text at the same spot, fed as tile_fair33.py feeds it: centimetres, z up, y to the south."""
+        vec3, vec4 = sums.made(3), sums.made(4)
+        said = numbers or {}
+        def sample(name, sampler, at, *more):
+            self.assertEqual(sampler, name + 'Sampler')
+            return sums.picture(name, sums.made(2)(at.x, -at.y) if name in turned_over else at)      # the engine's pictures begin at the top
+        body = code['code'].replace('(Fair33)0', '0').replace('Lie, Rough, Metal);', '0, 0, 0);')
+        inside = body[body.index('{') + 1:body.index('};\nFair33 S')]
+        inside = re.sub(r',?\s*(out )?(Texture2D\w*|SamplerState) (\w+)', r', \3', inside)
+        pins = {'Base': vec3(*self.FACTOR) * vec3(*seen), 'Map': vec3(*seen), 'Own': q['colour'], 'Told': vec3(*told), 'UV': sums.made(2)(*uv), 'P': (q['world'] - q['eye']).xzy * 100, 'W': q['world'].xzy * 100, 'N': q['out'].xzy,
+                'Laid': (laid or q['out']).xzy, 'L': q['place'] * q['stretch'], 'X': q['axes'][0], 'Y': q['axes'][1], 'Z': q['axes'][2], 'Side': 1, 'Shine': sums.made(2)(*self.SHINE), **{k: vec4(*v) for k, v in (walk or {}).items()}}
+        k = [said.get(x, 0) for x in web_fair33.NUMBERS]
+        space = sums.run(inside + '\nKn = First; Km = Second;\nfloat3 Seen = seen(' + re.search(r'S\.seen\((.*), Lie', code['code'])[1] + ', 0, 0, 0);',
+                         First=vec4(*k[:4]), Second=vec4(*k[4:]), Texture2DArraySampleBias=sample, Texture2DSampleBias=sample, Texture2DSampleGrad=sample,
+                         View=mock.Mock(MaterialTextureMipBias=0), **pins, **{n + s: n + s for n in code['textures'] for s in ('', 'Sampler')})
+        return space['Seen'], space['Bent'].xzy, space['Rough'], space['Metal']
+
+    def test_a_stretched_piece_is_lit_by_the_slope_it_has(self):
+        """A gable of one by one by one is drawn out to a shed's low roof. Unreal turns its normal and forgets the stretch; the web does not."""
+        for normal, stretch in (((-0.887, 0.46, 0.0), (4.2, 1.1, 6.0)), ((0.887, 0.46, 0.0), (9.0, 3.5, 14.0)), ((0.2, 0.3, 0.93), (2.0, 3.0, 1.5)), ((0.3, 0.9, 0.1), (1.0, 1.0, 1.0))):
+            q = self.spot(normal=normal, stretch=stretch)
+            engine = sums.M([sums.WORDS['normalize'](x) for x in q['axes']]) * q['n']
+            got = sums.run('float3 Lit = ' + web_fair33.STRETCHED[len('return '):], N=engine.xzy, **{k: x.xzy for k, x in zip('XYZ', q['axes'])})['Lit'].xzy
+            self.assertTrue(all(abs(float(a) - float(b)) < 1e-6 for a, b in zip(got.c, q['out'].c)), (normal, stretch))
+            self.assertEqual(float(sums.WORDS['dot'](engine, q['out'])) < 0.99, stretch != (1.0, 1.0, 1.0))
+        self.assertIn('web_fair33.STRETCHED', (SLICE / 'tile_fair33.py').read_text())
+
+    def same(self, web, here, within=2e-3):
+        for what, a, b in zip(('colour', 'normal', 'gloss', 'metal'), web, here):
+            a, b = ([float(x) for x in (v.c if isinstance(v, sums.V) else [v])] for v in (a, b))
+            self.assertTrue(all(abs(p - q) < within for p, q in zip(a, b)), f'{what}: {a} on the web, {b} in Unreal')
+
+    FACES = {'across': (0.2, 0.3, 0.93), 'along': (0.93, 0.3, 0.2), 'above': (0.2, 0.93, 0.3)}
+
+    def test_a_ground_or_a_body_comes_to_what_the_web_comes_to(self):
+        for project, more in (('object', {}), ('object', {'codes': True}), ('object', {'light': True}), ('ground', {}), ('ground', {'wear': True}), ('ground', {'codes': True, 'wear': True}), ('ground', {'light': True, 'wear': True}), ('uv', {'codes': True})):
+            opts = {'project': project, **more, 'layer': 4, 'strength': 0.8, 'relief': 0.9, 'rough': 0.6, 'broad': 0.2, 'crack': 0.45, 'oil': 0.3, 'seam': 0.25}
+            got = subprocess.run(['node', '--no-warnings', str(web_fair33.SCRIPT), str(web_fair33.WEB.parent), 'surface', json.dumps(opts)], capture_output=True, text=True, check=True)
+            web, flags = json.loads(got.stdout), [k for k in (project, *more) if k != 'object']
+            code = web_fair33.ground(web_fair33.asked('ground'), flags)
+            for face, normal in self.FACES.items():
+                for layer in (0, 1, 2, 4) if not more.get('codes') else (1, 2, 6, 7, 20, -1):
+                    for lies in ((1990.0, 2.0, 5260.0), (1918.0, 2.0, 5233.0)):      # a patch; a patch, a crack and oil at once
+                        with self.subTest(project=project, face=face, layer=layer, lies=lies, **more):
+                            q, D = self.spot(normal, lies=lies), sums.D
+                            uv = (D(3.3, 0.004, 0.001), D(1.7, 0.0005, 0.006))
+                            code_ = layer + 2 if more.get('codes') else 0
+                            on = {'USE_INSTANCING': True, **({} if more.get('codes') else {'S33_LAYER': layer})}
+                            self.same(self.on_the_web(web, q, on, uv=sums.made(2)(uv[0] + 8 * 5, uv[1]) if project == 'uv' else sums.made(2)(*uv), aSurface33=code_),
+                                      self.in_unreal(code, q, {**opts, 'layer': layer}, told=(5 if project == 'uv' else 0, code_, 0), uv=uv))
+
+    def test_a_body_has_its_grain_along_its_own_sides(self):
+        # the fault of 1 January: a wall, a car or a coach took the ground's map, and so streaks down every upright face
+        for flags in ([], ['codes']):
+            code = web_fair33.ground(web_fair33.asked('ground'), flags)['code']
+            self.assertIn('vS33P = s33Pos.zy', code)
+            self.assertNotIn('s33World', code)
+            self.assertNotIn('s33Two', code)
+        self.assertIn('metalnessFactor = .8', code)
+        said = web_fair33.asked('ground')
+        for part in ('vertex', 'fragment'):
+            with self.assertRaisesRegex(ValueError, 'S33_GROUND'):
+                web_fair33.ground({**said, 'surface': {**said['surface'], part: '#define S33_GROUND\n' + said['surface'][part]}}, [])
+
+    def test_a_walk_comes_to_what_the_web_comes_to(self):
+        said, D = web_fair33.asked('ground'), sums.D
+        over = {k for w in said['walks'].values() for k, u in w['uniforms'].items() if isinstance(u, dict) and 'picture' in u and u['flipY']}
+        self.assertEqual(over, {'fairGrit'})
+        for paving in web_fair33.WALKS:
+            w = said['walks'][web_fair33.ASKED.get(paving, paving)]
+            flags = [f.lower() for f in re.findall(r'^#define S33_(GROUND|WEAR)$', w['fragment'], re.M)]
+            code, u = web_fair33.ground(said, flags, paving), web_fair33.walk_numbers(said, paving)
+            numbers = {k.lower(): float(v) for k, v in re.findall(r'^#define S33_([A-Z]+) ([\d.]+)$', w['fragment'], re.M)}
+            on = {'USE_BUMPMAP' if w['bump'] else 'USE_NORMALMAP': True, **({} if paving == 'drive' else {'USE_MAP': True})}
+            for lies in ((1990.0, 0.0, 5260.0), (2223.4, 0.0, 4480.3), (2240.9, 0.0, 4391.2), (2101.3, 0.0, 3822.7)):
+                for normal in ((0, 1, 0), (0.28, 0, 0.96)) if paving == 'edging' else ((0, 1, 0),):
+                    with self.subTest(paving=paving, lies=lies, normal=normal):
+                        down = D(0.04, 0.001, 0.003) if not normal[1] else 0      # metres below the head of the lip
+                        q = self.spot(normal, (1, 1, 1), turn=0, lies=lies)
+                        f, (c, s) = said['fold'], said['grid']
+                        if not normal[1]:
+                            shade = f['top'] - (f['top'] - f['low']) * down / f['drop']
+                            q['colour'] = sums.made(3)(shade, shade, shade)
+                        e, north = q['world'].x + q['out'].x * down, -q['world'].z - q['out'].z * down      # where fair-curbs.js puts the picture
+                        uv = sums.made(2)(c * e - s * north, s * e + c * north)
+                        laid = sums.WORDS['normalize'](q['out'] + sums.made(3)(0.1, 0.02, -0.07))      # a street brings a relief of its own
+                        seen = sums.made(3)(0.9, 0.85, 0.8)
+                        given = {k: (sums.made(len(v))(*v) if isinstance(v, list) else k) for k, v in w['uniforms'].items()}
+                        self.same(self.on_the_web(w, {**q, 'place': q['world']}, on, **given, instanceMatrix=sums.mat(4)(1), uv=uv, aAcross=0.4, mapSeen=seen, bumpScale=w['bump'], laid=laid),
+                                  self.in_unreal(code, q, numbers, over, told=(0.4, 0, 0), uv=uv.c, laid=laid, seen=(1, 1, 1) if paving == 'drive' else [float(x) for x in seen.c], walk=u), 4e-3)
+
+    def test_a_finish_comes_to_what_the_web_comes_to(self):
+        said, D = web_fair33.asked('finish'), sums.D
+        # what the export puts at a corner, by its own line
+        pair = re.search(r'const pair = \(v\) => (\[.*?\]);', (SLICE / 'tile_capture_fair33.js').read_text())[1]
+        for sheet in (False, True):
+            code = web_fair33.finish(said, sheet)
+            for face, normal in self.FACES.items():
+                for layer, role, facing, tilt in ((0, 0, 200, 63), (1, 2, 17, 90), (5, 9, 130, 191), (6, 0, 64, 20), (7, 1, 3, 126), (9, 3, 255, 0), (10, 15, 99, 63), (13, 0, 0, 128 + 40), (15, 4, 31, 100)):
+                    with self.subTest(sheet=sheet, face=face, layer=layer):
+                        q = self.spot(normal)
+                        finish, height = role * 16 + layer, 9
+                        x, y = eval(pair, {'v': finish * 65536 + facing * 256 + tilt, 'HALF': web_fair33.HALF})      # noqa: S307
+                        self.assertTrue(-2048 < x < 2049 and -2048 < y < 2049)
+                        uv = (D(0.2, 0.001, 0.0002), D(0.7, 0.0001, 0.002))
+                        on = {'USE_INSTANCING': True, 'USE_COLOR': True, **({'USE_MAP': True} if sheet else {})}
+                        given = {**{k: 0 for k in said['finish']['uniforms']}, 'uFairSurfaces': 'uFairSurfaces', 'uFairGain': 1}
+                        vec2 = sums.made(2)
+                        web = self.on_the_web(said['finish'], q, on, **given, uv=vec2(*uv), aFairFinish=vec2(finish, height), aFairFrame=vec2(facing, tilt))
+                        self.same(web, self.in_unreal(code, q, told=(x, y, height / 255), uv=uv))
+
+    def test_the_sums_see_a_slip(self):
+        # a text that is wrong in one sign, one matrix, one axis or one number must not pass for the web's
+        said, D, numbers = web_fair33.asked('ground'), sums.D, {'strength': 1, 'relief': 1, 'rough': 1, 'layer': 1}
+        flat, leans = self.spot((0, 1, 0), (1, 1, 1), turn=0, lies=(2223.4, 0.0, 4480.3)), self.spot()
+        court = (web_fair33.ground(said, ['ground', 'wear'], 'court'), flat, dict(numbers=numbers, turned_over={'fairGrit'}, uv=(flat['world'].x / 8, flat['world'].z / 8), walk=web_fair33.walk_numbers(said, 'court')))
+        rails = (web_fair33.ground(said, ['uv', 'codes']), leans, dict(numbers=numbers, told=(5, 3, 0), uv=(D(3.3, 0.004, 0.001), D(1.7, 0.0005, 0.006))))
+        wall = (web_fair33.ground(said, []), leans, dict(numbers=numbers))
+        brick = (web_fair33.finish(web_fair33.asked('finish'), False), leans, dict(told=(-2035, 64, 9 / 255)))
+        for name, (code, q, given), change in (
+                ('down for up', rails, lambda s: s.replace('-ddy(', 'ddy(')), ('eights of metres lost', rails, lambda s: s.replace('UV.x += 8', 'UV.x += 7')),
+                ('a matrix turned round', court, lambda s: re.sub(r'mul\(([\w.]+), (float2x2\([^)]*\))\)', r'mul(\2, \1)', s)), ('up for south', court, lambda s: s.replace('W.xzy / 100', 'W.xyz / 100')),
+                ('a photograph head down', court, lambda s: s.replace('float2(1, -1) * ', '')), ('another axis', wall, lambda s: s.replace('s33Pos.xy', 's33Pos.xz')),
+                ('a number unpacked otherwise', brick, lambda s: s.replace('* 4096', '* 4095')), ('the finish turned round', brick, lambda s: s.replace('mul(fairTurn, fairFine.gb-.5)', 'mul(fairFine.gb-.5, fairTurn)'))):
+            with self.subTest(name):
+                new = change(code['code'])
+                self.assertNotEqual(new, code['code'])
+                with self.assertRaises(AssertionError):
+                    self.same(self.in_unreal(code, q, **given), self.in_unreal({**code, 'code': new}, q, **given), 1e-3)
+
+    def test_a_lip_laid_otherwise_stops_the_import(self):
+        whole = (web_fair33.WEB / 'fair-curbs.js').read_text()
+        for old, new in (('const du=(uv[2*j+1]-uv[2*i+1])', 'const du=2*(uv[2*j+1]-uv[2*i+1])'), ('const shade=lower?.34:.92;', 'const shade=.9;'), ('colors.push(shade,shade,shade);', 'colors.push(shade,.5,shade);')):
+            with self.subTest(old), tempfile.TemporaryDirectory() as t:
+                self.assertEqual(whole.count(old), 1)
+                web = Path(t) / 'web'
+                web.mkdir()
+                for p in web_fair33.WEB.parent.iterdir():
+                    if p.name != 'js':
+                        (web / p.name).symlink_to(p)
+                (web / 'js').mkdir()
+                for p in web_fair33.WEB.iterdir():
+                    if p.suffix == '.js':
+                        (web / 'js' / p.name).write_text(whole.replace(old, new) if p.name == 'fair-curbs.js' else p.read_text())
+                with mock.patch.object(web_fair33, 'WEB', web / 'js'), self.assertRaisesRegex(ValueError, 'lip otherwise'):
+                    web_fair33.node('ground')
+
+    def test_a_stack_of_pictures_is_one_file(self):
+        raw = bytes(range(256)) * 4
+        f = web_fair33.dds(raw, 8, 8, 4)
+        self.assertEqual((len(f), f[:4], f[84:88], int.from_bytes(f[140:144], 'little')), (148 + 1024, b'DDS ', b'DX10', 4))
+        with self.assertRaises(ValueError):
+            web_fair33.dds(raw, 8, 8, 3)
 
 
 class TownTurf(unittest.TestCase):
@@ -613,6 +1446,98 @@ class TownTurf(unittest.TestCase):
         self.assertTrue(0.2 < t['mean'] < 0.6 and all(a < b for a, b in zip(t['dark'], t['light'])))
         self.assertTrue(ground_grain.turf_files(1835))
         self.assertEqual(ground_grain.turf_files(1904), [])
+
+    def test_the_far_prairie_takes_its_streaks_from_the_web(self):
+        """The large blades past the near grasses: by the web's own map, and refused when the map or the web's lines are not what they were."""
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            sward = {'file': 'far.bin', 'w': 2, 'h': 1, 'box': [0, 0, 32, 16], 'start_m': 7.6, 'full_m': 31, 'streak': 0.7, 'grain_m': 18}
+            (d / 'far.bin').write_bytes(bytes((0, 200)))
+            got = ground_grain.far(d, sward, d)
+            self.assertEqual((got['grain_m'], Path(got['file']).read_bytes()[:4]), (18, b'\x89PNG'))
+            for wrong in (b'\0\0', b'\1'):
+                (d / 'far.bin').write_bytes(wrong)
+                with self.assertRaises(ValueError):
+                    ground_grain.far(d, sward, d)
+            (d / 'far.bin').write_bytes(bytes((0, 200)))
+            (d / 'terrain.js').write_text((ground_grain.WEB / 'terrain.js').read_text().replace('smoothstep(0.12, 0.34,', 'smoothstep(0.12, 0.35,'))
+            with self.assertRaises(ValueError):
+                ground_grain.far(d, sward, d, web=d)
+
+    def test_the_grass_is_lit_as_the_web_lights_it(self):
+        """Every number of the grass's light against the line of flora.js it comes from: a change there must be carried, not pass unseen."""
+        web = (ground_grain.WEB / 'flora.js').read_text()
+        slice_ = Path(ground_grain.__file__).parent
+        ours = {n: (slice_ / n).read_text() for n in ('import_plants.py', 'flora_corridor.js')}
+        pairs = (   # the web's line, our file, our line
+            ('const cardMat = plantMaterial({ uniforms, billboard: true, membrane: 0.30 });', 'flora_corridor.js', 'export const CARD_MEMBRANE = 0.3;'),
+            ('const mat = new THREE.MeshLambertMaterial({', 'import_plants.py', 'for what in (P.MP_AMBIENT_OCCLUSION, P.MP_SPECULAR):'),
+            ('transmit: 0.74,', 'import_plants.py', '0.74 * max(-nl, 0)'), ('scatter: 0.34,', 'import_plants.py', '0.34 * max(nl, 0)'), ('skyTransmit: 0.05,', 'import_plants.py', 'PI * Sky * 0.05 * filtered'),
+            ('tint: [0.66, 1.0, 0.42],', 'import_plants.py', 'float3(0.66, 1.0, 0.42)'),
+            ('chiExtra += vec3(.073,.054,.035)*uChiSky*chiHue*min(.47,vChiLit);', 'import_plants.py', 'float3(0.073, 0.054, 0.035) * PI * Sky * hue * min(0.47, Shows * Between)'),
+            ('if (vChiBotany.z > 3.05 && vChiBotany.z < 3.5) chiOpen *= .68;', 'flora_corridor.js', 'z > 3.05 && z < 3.5 ? 0.68 : 1'),
+            ('chiRoundedN.xz += lean*(stem.b-.5)*.90;', 'import_plants.py', 'float2(n.y, -n.x) * Stem.x * 0.5 * 0.90'),
+            ('chiRoundedN = normalize(chiRoundedN + across*(vChiBotany.x-.5)*(.32+.5*fold)*chiResolvable);', 'import_plants.py', 'across * (x - 0.5) * (0.32 + 0.5 * fold) * seen'),
+            ('chiLeafSurface *= .84 + (.062*chiRidges+.22*keel+.18*fold)*chiResolvable;', 'import_plants.py', '(0.84 + (0.062 * sin(x * 94.248) + 0.22 * keel + 0.18 * fold) * seen) / 0.922'))
+        for line, name, own in pairs:
+            self.assertEqual(web.count(line), 1, f'flora.js says it otherwise now: {line}')
+            self.assertIn(own, ours[name])
+        self.assertNotIn('GLOW_SHARE', ours['import_plants.py'])      # no share set by eye
+        # A card (kind 4) turns its face in <begin_vertex>, when three.js has its normal, and is not among the kinds whose normal is set again.
+        for line in ("if ((vChiBotany.z > .5 && vChiBotany.z < 3.5) || (vChiBotany.z > 4.5 && vChiBotany.z < 5.5)) {\n  normal =", 'objectNormal.xz = vec2(objectNormal.x * chiF.y + objectNormal.z * chiF.x,'):
+            self.assertEqual(web.count(line), 1, f'flora.js says it otherwise now: {line}')
+        self.assertLess(web.index(".replace('#include <begin_vertex>'"), web.index('objectNormal.xz = vec2(objectNormal.x * chiF.y'))
+        turned = ours['import_plants.py'].split('def far_sward')[1].split('\ndef ')[0]
+        self.assertRegex(turned, r"custom\(FAR_LIES,.*P\.MP_NORMAL\)")
+        self.assertRegex(turned, r"custom\(FAR_FACES,.*MP_EMISSIVE_COLOR\), 'N'\)")
+
+    def test_a_blade_is_cut_out_where_the_web_cuts_it(self):
+        """A lower cut makes every blade of a tuft wider and its tip longer, and a plant on the visitor's own feet fills the picture."""
+        web = (ground_grain.WEB / 'flora.js').read_text()
+        slice_ = Path(ground_grain.__file__).parent
+        ours = {n: (slice_ / n).read_text() for n in ('import_plants.py', 'plants_year.js')}
+        for line, name, own in (
+                ('float distant = smoothstep(.012,.12,max(fwidth(uv.x),fwidth(uv.y)));', 'import_plants.py', 'smoothstep(0.012, 0.12, max(wide.x, wide.y))'),
+                ('if (stem.a < mix(.46,.25,distant)) discard;', 'import_plants.py', 'cut = lerp(0.46, 0.25,'),
+                ('float chiClip = mix(abs(vChiFamily - 5.0) < 0.1 ? 0.15 : 0.35,', 'import_plants.py', 'cut = lerp(floor(UV.y * 8) == 2 ? 0.15 : 0.35,'),
+                ('0.08, smoothstep(0.04, 0.25, chiFootprint));', 'import_plants.py', '0.08, smoothstep(0.04, 0.25, max(length(a), length(b))))'),
+                ('if (eyeAboveRoot > sp.height[1] * 1.25 + WALKER_RADIUS_M) return false;', 'plants_year.js', 'sp.height[1] * 1.25 + WALKER_M'),
+                ('const WALKER_RADIUS_M = 0.34;', 'plants_year.js', 'const WALKER_M = 0.34;'),
+                ('return sp.width ? mid(sp.width) * 0.5 : Math.min(0.35, mid(sp.height) * 0.16);', 'plants_year.js', 'sp.width ? mid(sp.width) * 0.5 : Math.min(0.35, mid(sp.height) * 0.16)')):
+            self.assertEqual(web.count(line), 1, f'flora.js says it otherwise now: {line}')
+            self.assertIn(own, ours[name])
+        surfaces = (slice_ / 'flora_corridor.js').read_text()
+        for kind, cut in (('leaf', '0.35'), ('sward', '0.46'), ('mask', '0.5')):      # what the export says of the same three
+            self.assertRegex(surfaces, rf"{kind}: await mk\('flora_{kind}'.*?, {cut}[,)]")
+
+    def test_a_card_is_cut_by_the_webs_own_sum(self):
+        """Its three blades are never thinner than a share of a pixel. Cut from a picture of them, a field of cards is thin spikes on bare ground."""
+        web = (ground_grain.WEB / 'flora.js').read_text()
+        ours = (Path(ground_grain.__file__).parent / 'import_plants.py').read_text()
+        card = ours.split('\nCARD = ')[1].split('\nCUT_KIND')[0]
+        for line, own in (
+                ('} else if (vChiBotany.z > 3.5 && vChiBotany.z < 4.5) {', 'for (int i = 0; i < 3; i++) {'),
+                ('vChiDither = fract(sin(dot(floor(chiInst.xz * 64.0), vec2(12.9898, 78.233))) * 43758.5453);', 'frac(sin(dot(floor(O.xy * 0.64), float2(12.9898, 78.233))) * 43758.5453)'),
+                ('float bladeX = .5+(vChiBotany.x-.5)/max(.001,1.-vChiBotany.y);', 'x = 0.5 + (UV.x * 2 - 0.5) / max(0.001, 1 - UV.y)'),
+                ('float chiPixel = min(0.16, 0.35 * fwidth(bladeX));', 'thin = min(0.16, 0.35 * fwidth(x))'),
+                ('float turn = fract(vChiDither*3.71+j*.38);', 'turn = frac(own * 3.71 + i * 0.38)'),
+                ('float top = i == 1 ? 1.0 : .71+.23*turn;', 't = UV.y / (i == 1 ? 1.0 : 0.71 + 0.23 * turn)'),
+                ('+ .11 * sin(t * 3.14159 + j * 2.1 + turn*2.) * t * t;', '(i + 0.5) / 3 + 0.11 * sin(t * 3.14159 + i * 2.1 + turn * 2) * t * t;'),
+                ('float halfWidth = 0.13 * pow(max(0.0, 1.0 - t), 0.55)', 'halfWidth = 0.13 * pow(max(0, 1 - t), 0.55) * smoothstep(0, 0.08, t);'),
+                ('float edge = abs(bladeX - centre) - max(halfWidth, chiPixel);', 'abs(x - centre) - max(halfWidth, thin)'),
+                ('if (chiBladeEdge > 0.0) discard;', 'if (edge > 0) return 0;'),
+                ('chiLeafSurface *= 0.84 + 0.16 * smoothstep(0.0, 0.08, -chiBladeEdge);', '(0.84 + 0.16 * smoothstep(0, 0.08, -edge)) / 1.25')):
+            self.assertEqual(web.count(line), 1, f'flora.js says it otherwise now: {line}')
+            self.assertIn(own, card)
+        self.assertRegex(ours, r"CUT_KIND = \{[^}]*'mask': 3\.0")
+
+    def test_a_ground_plant_is_no_lamp_and_no_wall_to_lumen(self):
+        """Each plant that is large enough takes a picture in Lumen's store, and the web's plants neither throw light nor keep it off."""
+        ours = (Path(ground_grain.__file__).parent / 'import_plants.py').read_text().split("for s in JOB['plant_shapes']:")[1]
+        self.assertRegex(ours, r"for what in \('affect_dynamic_indirect_lighting', 'affect_distance_field_lighting'\):\n +comp\.set_editor_property\(what, False\)")
+        surfaces = (Path(ground_grain.__file__).parent / 'flora_corridor.js').read_text()
+        self.assertIn("return ['mask', (u, v) => [u / 2, v], [FLORET_GAIN, FLORET_GAIN, FLORET_GAIN]]", surfaces)      # a card's half of the picture, and its lift
+        self.assertIn('FLORET_GAIN = 1.25;', surfaces)
 
 
 class YearApp(unittest.TestCase):
@@ -648,6 +1573,35 @@ class WaterTest(unittest.TestCase):
         self.assertIn('chiRivPlume', code)
         self.assertNotIn('chiRiv', lake)
         self.assertEqual(code.count('{'), code.count('}'))
+
+    def test_every_year_mirrors_what_the_webs_ray_meets(self):
+        """T-4675: the whole of the small ripple threw the houses on the far bank up into the sky; the web's mirror takes a tenth of it, and none past 120 m."""
+        water, V, works = shader_basin.Water(web_water.read(False)), shader_run_1893.V, shader_run_1893.WORKS
+        for i in range(36):
+            high, turn, far = (0.05, 0.16, 0.4, 0.9)[i % 4], i * 1.1, (8.0, 60.0, 150.0)[i % 3]
+            flat, fine = math.sqrt(1 - high * high), (0.2 * math.sin(i), 0.2 * math.cos(i))
+            (ray, _), (_, lie, _, _) = water.both((1100 + 7.3 * i, 0.0, -250 + 3.1 * i), (flat * math.cos(turn), high, flat * math.sin(turn)), far, fine)
+            sees = works['reflect'](V((-flat * math.cos(turn), -high, -flat * math.sin(turn))), lie)
+            if sees.v[1] > 0.004:      # the web holds a ray that dips under the water at its edge; Unreal mirrors none such
+                self.assertLess(math.dist(ray.v, sees.v), 1e-6, (i, far))
+        lies = lambda fine, far: water.both((1100, 0.0, -250), (0.9, 0.3, 0.2), far, fine)[1][1]
+        self.assertAlmostEqual(math.dist(lies((0.2, 0), 10.0).v, lies((0, 0), 10.0).v), 0.1 * 0.2, 3)
+        self.assertEqual(math.dist(lies((0.2, 0), 130.0).v, lies((0, 0), 130.0).v), 0)
+        for river in (False, True):
+            self.assertIn(web_water.hlsl(web_water.read(river)['ripple']), web_water.code(web_water.read(river)))
+
+    def test_the_lagoon_lies_on_1871s_water_where_the_web_finds_it(self):
+        basin = web_lagoon.read()
+        code = web_water.code(web_water.read(True, lagoon=basin))
+        self.assertEqual(code.count('{'), code.count('}'))
+        self.assertIsNone(re.search(r'\b(vec[234]|mat2|fract|mix|mod|uniform|cameraPosition|fwidth)\b|CALM|CHOP', code))
+        self.assertIn('body = outgoingLight;', code)
+        self.assertNotIn('chiLag', web_water.code(web_water.read(True)))
+        west = [v for k in basin['uniforms']['uLagoonKnots'] for v in k[::2] if v]
+        self.assertTrue(1150 < min(west) < max(west) < 1300)      # Michigan Avenue's made ground to the trestle
+        for a, b in (('chiLagCol = mix(chiLagCol, chiLagSky', 'chiLagCol = blend(chiLagCol, uSky'), ('vec2 chiLagP = ', 'vec2 lagP = '), ('float chiLagF = ', 'float chiLagG = ')):
+            with self.assertRaises(ValueError, msg=b):
+                web_lagoon.code({**basin, 'fragment': basin['fragment'].replace(a, b)})
 
     def test_a_river_written_otherwise_stops_the_import(self):
         with tempfile.TemporaryDirectory() as d:

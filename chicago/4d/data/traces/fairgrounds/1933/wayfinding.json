@@ -169,7 +169,7 @@
     {"e":2252.38,"n":-2291.83,"stacks":[{"bearing":273,"targets":["north_bridge_1933","north_entrance_booths"]},{"bearing":91,"targets":["adler_planetarium"]},{"bearing":153,"targets":["dairy_exhibit","foods_agriculture"]}]},
     {"e":2335.79,"n":-2288.94,"stacks":[{"bearing":272,"targets":["north_bridge_1933","north_entrance_booths"]},{"bearing":91,"targets":["adler_planetarium"]},{"bearing":158,"targets":["dairy_exhibit","foods_agriculture","states_building"]}]},
     {"e":2444.37,"n":-2287.03,"stacks":[{"bearing":272,"targets":["north_bridge_1933","north_entrance_booths"]},{"bearing":93,"targets":["adler_planetarium"]},{"bearing":186,"targets":["foods_agriculture","states_building"]}]},
-    {"e":2504.34,"n":-2294.6,"stacks":[{"bearing":272,"targets":["north_bridge_1933","north_entrance_booths"]},{"bearing":198,"targets":["foods_agriculture_toilet","states_building","federal_building"]}]},
+    {"e":2508.1,"n":-2308.8,"stacks":[{"bearing":272,"targets":["north_bridge_1933","north_entrance_booths"]},{"bearing":198,"targets":["foods_agriculture_toilet","states_building","federal_building"]}]},
     {"e":2315.03,"n":-2369.55,"stacks":[{"bearing":42,"targets":["adler_planetarium"]},{"bearing":164,"targets":["foods_agriculture","states_building"]},{"bearing":308,"targets":["north_bridge_1933","north_entrance_booths"]}]},
     {"e":2478.64,"n":-2433.67,"stacks":[{"bearing":26,"targets":["adler_planetarium"]},{"bearing":263,"targets":["dairy_exhibit","foods_agriculture"]},{"bearing":182,"targets":["foods_agriculture_toilet","states_building"]}]},
     {"e":2335.36,"n":-2532.22,"stacks":[{"bearing":357,"targets":["dairy_exhibit","north_bridge_1933"]},{"bearing":161,"targets":["states_building","federal_building","picnic_grounds_1933"]}]},

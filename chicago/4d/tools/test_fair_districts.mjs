@@ -968,6 +968,7 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
         midway_show_fronts: 3,
         carters_mystery_show: 1,
         rutledge_tavern_1933: 1,
+        national_poultry_council_1933: 2,
         wigwam_1933: 1,
         entrance_31st_north: 1,
         entrance_31st_south: 1,
@@ -1001,6 +1002,28 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
         for (const index of [0,Math.floor(faces/2),faces-1]) assert.equal(pick(index).id,id);
         geometry.computeBoundingBox();
         const height=geometry.boundingBox.max.y;
+        if(id==='national_poultry_council_1933') {
+          assert.ok(height>=3.69&&height<3.82);
+          assert.ok(building.source_ids.includes('newberry_rail_display_2791'));
+          // Cast across each opening and its adjoining pier, in both sheds.
+          piece.updateMatrixWorld();
+          for(const {pts:[a,b]} of building.parts) {
+            const dx=b[0]-a[0], dn=b[1]-a[1], w=Math.hypot(dx,dn);
+            assert.ok(w>24 && w<25);
+            const out=new THREE.Vector3(dn/w,0,dx/w);
+            const depth=(t)=>{
+              const origin=new THREE.Vector3(a[0]+dx*t,1.15,-a[1]-dn*t).add(out);
+              const ray=new THREE.Raycaster(origin,out.clone().negate(),0,1.1);
+              const hit=ray.intersectObject(piece,false)[0];
+              assert.ok(hit,id+' open wall');
+              return 1-hit.distance;
+            };
+            for(let bay=0;bay<10;bay++) {
+              assert.ok(depth((bay+.5)/10)>.014,id+' missing opening '+bay);
+              assert.ok(Math.abs(depth((bay+.09)/10))<.003,id+' missing pier '+bay);
+            }
+          }
+        }
         if (id==='midway_show_fronts') {
           // Only the applied letters stand this far out from Wilson's
           // pole screen above the awning. Check each run in both tiers.

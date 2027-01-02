@@ -57,15 +57,15 @@
     },
     {
       "id": "englewood_station",
-      "local_e": -238.8,
-      "local_n": -11869.51,
+      "local_e": -245,
+      "local_n": -11872.5,
       "aerial": false,
       "inside": true,
-      "ground_m": 4.585,
+      "ground_m": 4.68,
       "dry": true,
       "stands_on": null,
       "deck_m": null,
-      "margin_m": 194,
+      "margin_m": 198,
       "inside_a_roof": null
     },
     {
@@ -107,10 +107,62 @@
       "deck_m": null,
       "margin_m": 104,
       "inside_a_roof": null
+    },
+    {
+      "id": "holmes_63rd_street_front",
+      "local_e": -268.21,
+      "local_n": -11868.82,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 4.545,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 194,
+      "inside_a_roof": null
+    },
+    {
+      "id": "holmes_wallace_side",
+      "local_e": -247.92,
+      "local_n": -11897.44,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 4.702,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 194,
+      "inside_a_roof": null
+    },
+    {
+      "id": "holmes_drugstore_door",
+      "local_e": -253.98,
+      "local_n": -11870.82,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 4.621,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 196,
+      "inside_a_roof": null
+    },
+    {
+      "id": "holmes_across_wallace",
+      "local_e": -245.67,
+      "local_n": -11908.01,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 4.702,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 182,
+      "inside_a_roof": null
     }
   ],
   "totals": {
-    "anchors": 7,
+    "anchors": 11,
     "outside_the_box": 0,
     "wet": 0,
     "in_a_roof": 0,

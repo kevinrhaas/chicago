@@ -49,7 +49,7 @@ These isolated-render cameras use local east and north in metres, yaw clockwise 
 | Elevated rear | 1957.5 | −3639 | 12° | −16.5° | 8.6 | 42° |
 | Facing pair | 1950 | −3629 | 36° | 4.5° | 2.5 | 47° |
 
-The isolated district renderer emits 34,618 triangles in Full and 13,387 in Light (T-4604). Both retained two footprints and resolved the first and last face to Sinclair. Checks found no degenerate triangles or vertices outside the two outlines at centimetre tolerance.
+With the ledge lips and separate sprays of leaves, the isolated district now uses 38,780 triangles in Full and 15,539 in Light (T-4884). See the [entrance comparison](FOREGROUNDS.md). Both retained two footprints and resolved the first and last face to Sinclair. Checks found no degenerate triangles or vertices outside the two outlines at centimetre tolerance.
 
 ## Entrance signs
 

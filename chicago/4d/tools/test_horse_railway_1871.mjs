@@ -408,6 +408,35 @@ assert.ok(bl > 4.4 && bl < 5.6, `omnibus length ${bl.toFixed(2)}`);
 assert.ok(bw > 1.9 && bw < 2.3, `omnibus width ${bw.toFixed(2)}`);
 assert.ok(bh > 2.6 && bh < 3.1, `omnibus height ${bh.toFixed(2)}`);
 assert.ok(bg.boundingBox.min.y >= -0.05, 'the omnibus stands on its wheels');
+
+// T-4949: cast through the actual joints on the still coach and on the
+// body used with spinning wheels. The post must overlap both the rail
+// and the arched roof, and the suspension must reach both axle and sill.
+const probe = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+const runningCoach = R.omnibusGeometry(bus, bus.proprietor.livery, { wheels: false });
+for (const geometry of [bg, runningCoach]) {
+  const coach = new THREE.Mesh(geometry, probe);
+  const joined = (x, z, from, to, label) => {
+    const ray = new THREE.Raycaster(new THREE.Vector3(x, from, z), new THREE.Vector3(0, -1, 0));
+    const hits = ray.intersectObject(coach);
+    let depth = 0;
+    for (const hit of hits) {
+      if (hit.point.y < to) break;
+      if (hit.face.normal.y > 0) depth++;
+      else if (--depth === 0) assert.fail(`${label} detached at height ${hit.point.y.toFixed(3)} m`);
+    }
+    assert.ok(depth > 0, `${label} reaches ${to} m`);
+  };
+  for (const sign of [-1, 1]) {
+    // Slightly off centre so the ray misses the diagonal of each box face.
+    for (let i = 0; i < 6; i++) joined(sign * (bus.width_m / 2 - .117),
+      -bus.body_m / 2 + .2 + i * (bus.body_m - .7) / 5, bus.roof_m + .25, bus.eaves_m + .025, 'baggage post');
+    joined(sign * .56, -bus.wheelbase_m / 2 - .045, bus.floor_m + .02, bus.wheel_d_m[1] / 2, 'rear spring');
+  }
+  joined(.21, bus.wheelbase_m / 2 - .045, bus.floor_m + .02, bus.wheel_d_m[0] / 2, 'fore carriage');
+}
+probe.dispose();
+runningCoach.dispose();
 assert.ok(bg.getAttribute('position').count / 3 < 8000, `the omnibus is cheap (${bg.getAttribute('position').count / 3})`);
 
 // The coach and both horses follow the same loop at different distances. Sweep the coach-sized

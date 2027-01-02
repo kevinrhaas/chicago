@@ -851,34 +851,40 @@ function shedd(ctx) {
     }
   }
 
-  // Four rows of glass and narrow mullions running up the pitch.
-  // Split the faces at the steelwork to avoid two skins at long range.
-  const edge=2.5, rise=4.88, bars=api.light?1:16;
-  const radius=u=>.87-.804*u;
-  const rings=Array.from({length:5},(_,i)=>ring(radius(i/4)));
-  for(let k=0;k<4;k++){
-    const low=rings[k], high=rings[k+1], y=cornice+edge+rise*k/4;
-    const z=y+rise/4, ledge=ring(radius((k+.94)/4));
-    course(api,ledge,high,z-.015*rise,z,'#393d3b');
-    for (let j=0;j<8;j++) {
-      const n=(j+1)%8;
-      const pane=(u,v,tint)=>api.strip(mix(low[j],low[n],u),mix(low[j],low[n],v),
-        y,z-.015*rise,tint,mix(ledge[j],ledge[n],v),mix(ledge[j],ledge[n],u));
-      for(let i=0;i<bars;i++) {
-        const u=i/bars, v=(i+1)/bars, inset=i===0?.012:.0023;
-        pane(u,u+inset,bronze);
-        pane(u+inset,v,(i+j)%3===0?'#456271':'#506a75');
+  // T-4884. In the September 1933 aerial (NARA 23939593) four
+  // crossbars divide each skylight face into five courses. The dark
+  // panes scatter daylight. See SHEDD.md for the glazing and trident.
+  const edge=2.5, rise=4.88, rows=5, bays=api.light?4:16;
+  const sillY=cornice+edge, tipY=sillY+rise, hip=.012;
+  const base=ring(.87), apex=ring(.066);
+  for(let j=0;j<8;j++){
+    const n=(j+1)%8;
+    const point=(t,u)=>mix(mix(base[j],apex[j],t),mix(base[n],apex[n],t),u);
+    // Meet the panes at the feet of the raised hips. Leave no overlapping
+    // layer of glass or steel beneath the ridge to flash in a distant view.
+    // Cap the open ends at the eaves and taper into the trident seat.
+    const ridge=[base[j],sillY+.14], tip=[apex[j],tipY];
+    for(const side of [-1,1]){
+      const k=(j+8+side)%8;
+      const foot=[mix(base[j],base[k],hip),sillY], end=[mix(apex[j],apex[k],hip),tipY];
+      const face=side<0?[foot,ridge,tip,foot,tip,end]:[ridge,foot,end,ridge,end,tip];
+      for(const [pt,h] of face)api.vertex(pt,h,bronze);
+      for(const [pt,h] of [foot,ridge,[base[j],sillY]])api.vertex(pt,h,bronze);
+    }
+    for(let k=0;k<rows;k++){
+      const t=k/rows, top=(k+1)/rows, bar=k===rows-1?top:top-.014;
+      const strip=(u,v,lo,hi,tint)=>api.strip(point(lo,u),point(lo,v),
+        sillY+rise*lo,sillY+rise*hi,tint,point(hi,v),point(hi,u));
+      if(bar<top)strip(hip,1-hip,bar,top,'#373e40');
+      for(let i=0;i<bays;i++){
+        const u=i/bays, v=(i+1)/bays;
+        if(i)strip(u-.004,u+.004,t,bar,'#373e40');
+        strip(i?u+.004:hip,i===bays-1?1-hip:v-.004,t,bar,
+          (i+j)%3===0?'#314449':'#35494d');
       }
-      // Standing corner ribs have a raised ridge and sloping returns.
-      const a=low[j], b=high[j], p=(j+7)%8;
-      const raised=(l,r,u,v)=>{
-        for(const [pt,h] of [l,r,u,l,u,v])api.vertex(pt,h,bronze);
-      };
-      raised([mix(a,low[p],.012),y],[a,y+.14],[b,z+.14],[mix(b,high[p],.012),z]);
-      raised([a,y+.14],[mix(a,low[n],.012),y],[mix(b,high[n],.012),z],[b,z+.14]);
     }
   }
-  api.peak(rings[4],cornice+edge+rise,c,cornice+7.55,bronze);
+  api.peak(apex,tipY,c,cornice+7.55,bronze);
   // The tall bronze finial carries Poseidon's trident. Resolve the
   // fork in silhouette from both the entrance and the lake.
   const sides=api.light ? 6 : 12;

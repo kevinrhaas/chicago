@@ -10,7 +10,8 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s, 
   if (s.startsWith('three/addons/')) return { url: '${vendor}addons/' + s.slice(13), shortCircuit: true };
   return next(s, c);
 }`)}`, import.meta.url);
-const { hitchGeometry, hydrantGeometry, lampGeometry } = await import('../renderers/web/js/street-furniture.js');
+const T = await import('three');
+const { crateGeometry, hitchGeometry, hydrantGeometry, lampGeometry } = await import('../renderers/web/js/street-furniture.js');
 const kinds = year => JSON.parse(readFileSync(new URL(`../data/street_furniture/${year}.json`, import.meta.url))).kinds;
 
 function vertices(g, maxTriangles) {
@@ -20,6 +21,26 @@ function vertices(g, maxTriangles) {
   g.computeBoundingBox();
   assert.ok(Math.abs(g.boundingBox.min.y) < 1e-6, 'foot touches grade');
   return Array.from({ length: p.count }, (_, i) => [p.getX(i), p.getY(i), p.getZ(i)]);
+}
+
+// T-4947. On each side of each post-to-rail joint, one visible face even
+// at an angle. Overlapping pine and dark pine triangles fight for depth.
+const crate = new T.Mesh(crateGeometry());
+assert.equal(vertices(crate.geometry, 204).length, 204 * 3);
+const bounds = crate.geometry.boundingBox;
+assert.ok(bounds.min.distanceTo(new T.Vector3(-.36,0,-.25)) < 1e-6);
+assert.ok(bounds.max.distanceTo(new T.Vector3(.36,.5,.25)) < 1e-6);
+for (const side of [-1,1]) for (const edge of [-1,1]) {
+  for (const inset of [.043,.052]) for (const y of [.009,.081,.247,.431]) {
+    for (const [x,z,dx,dz] of [[side*.36,edge*(.25-inset),-side,0], [edge*(.36-inset),side*.25,0,-side]]) {
+      for (const angle of [0,.45]) {
+        const direction = new T.Vector3(dx + angle*dz,0,dz - angle*dx).normalize();
+        const origin = new T.Vector3(x,y,z).addScaledVector(direction,-1);
+        const ray = new T.Raycaster(origin,direction,1 - 1e-6,1 + 1e-6);
+        assert.equal(ray.intersectObject(crate).length,1,'one crate face at ' + [x,y,z]);
+      }
+    }
+  }
 }
 
 const post = kinds(1871).hitching_post.model_m;

@@ -363,13 +363,17 @@ test('every plan of one rectangle is drawn as it was before buildings of several
     // and the re-laid lots move the shops' occupancy readings.
     // North Clark Street drawn past the cemetery and the lines cleared (2026-12-25): seven lots set
     // back, a few taken off the tracks, so the sampled houses and works and their occupancy move.
-    '1871 shops': [9862, '971e76dfcdddcec01add2adab38511fcab0faeae077e50d3750891c22b32a6cb'],
+    // T-4950 (2027-01-02): 19 shops' stairs (and nine's doors beside them) leave a turn at both
+    // ends, or a garret door moves clear of the well; no room moved and no plan was lost.
+    '1871 shops': [9862, 'f5369212b0573a9ce0d2cff090859c2b17fe3fa3bdf432d952a75d9444319e04'],
     // T-4078: a kitchen ell partitioned off the back range of 1,919 of these houses, and over it
     // a servant's room or a water closet; a house without an ell is planned byte for byte as before.
     // T-4080: closets, chimney breasts, coves and double parlours' archways and sliding doors
     // in about 2,800 of these houses (counted before T-4169), from their own seed
     // The street back on its own line, with houses west of it to LaSalle Street (2026-12-26): only the houses move.
-    '1871 houses': [5045, '5804ab7cdb13c5f5647865df2aa219187cb378fc61a56224438037532211e5af'],
+    // T-4950 (2027-01-02): in 1,003 of these houses only the garret flight changes: it climbs
+    // towards the partition door, so both garret rooms are reached.
+    '1871 houses': [5045, '64bae0e52fb197b4ea6a2c716a45cffb254f0a6b53e1dfa92b18001535397536'],
     '1871 works': [9918, '361a9274a1383d841e35475dfbd77cf8656e681269a45afdb3015636d28550b8'],
   });
 });

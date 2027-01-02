@@ -104,27 +104,142 @@ export function drawMiniature(record,datum,bottom,api) {
     }
   }
 
+  // T-4885. Kaufmann & Fabry (kf_miniature_1933) show pale round
+  // tabletops and dark folding chairs to either side of the counter.
+  // The groups and sizes are estimates, kept on the paved court apron.
+  function cafe({xy}) {
+    const iron='#413937', enamel='#f4ebcf', slat='#835b42';
+    const chair = (x,z,angle) => {
+      const sn=Math.sin(angle), cs=Math.cos(angle);
+      const local=(u,v)=>xy(x+u*cs+v*sn,z-u*sn+v*cs);
+      // The side frames cross below the seat. Give each rail a square
+      // section so it stays visible when seen from the front.
+      for(const s of [-1,1]) {
+        const u=s*.204;
+        for(const k of [-1,1]) {
+          const rise=k===1?.941:.535, foot=.202*k, tip=k===1?-.254:.178;
+          const section=v=>[local(u-.015,v+.036),local(u+.015,v+.036),
+            local(u+.015,v),local(u-.015,v)];
+          band(section(foot),.07,rise,iron,section(tip));
+        }
+      }
+      const seat=[local(-.19,.18),local(.19,.18),local(.19,-.18),local(-.19,-.18)];
+      band(seat,.493,.531,slat);
+      slab(seat,at(.531),slat);
+      const back=frame(local(-.201,-.23),local(.201,-.23));
+      back.ledge(0,.402,.829,.951,slat,.029);
+      strip(local(.201,-.23),local(-.201,-.23),at(.829),at(.951),slat);
+      if(!light) strip(local(-.204,.2),local(.204,.2),at(.169),at(.2),iron);
+    };
+    for(const [x,z,a] of [[-.24,1.07,.27],[7.81,1.14,-.41],[9.7,1.02,.16]]) {
+      const sides=light?8:12;
+      const rim=Array.from({length:sides},(_,j)=>{
+        const t=j*2*Math.PI/sides;
+        return xy(x+.436*Math.sin(t),z+.436*Math.cos(t));
+      });
+      slab(rim,at(.826),enamel);
+      band(rim,.779,.826,'#c8bda6');
+      for(const u of [-.19,.19]) {
+        for(const k of [-1,1]) {
+          const brace=frame(xy(x-.302,z+u),xy(x+.302,z+u));
+          diagonal(brace,.302+k*.28,.067,.302-k*.25,.783,.038,iron,0);
+          diagonal(brace,.302-k*.25,.783,.302+k*.28,.067,.038,iron,0);
+        }
+      }
+      for(const k of [-1,1]) chair(x+k*.65*Math.cos(a),z+k*.65*Math.sin(a),-a-k*Math.PI/2);
+    }
+    // The round flowering shrub on the left stands in a tapered tub.
+    const bush=xy(1.11,1.21);
+    const rim=Array.from({length:8},(_,j)=>xy(1.11+.255*Math.sin(j*Math.PI/4),1.21+.255*Math.cos(j*Math.PI/4)));
+    band(inset(rim,bush,.76),.071,.41,copper,rim);
+    band(inset(rim,bush,1.07),.36,.425,wood);
+    // Break up the crown with small clumps and flecks of blossom.
+    const foliage=inset(rim,bush,1.27);
+    band(rim,.41,.639,'#3f552b',foliage);
+    peak(foliage,at(.639),bush,at(.871),'#61713b');
+    for(let i=0;i<9;i++) {
+      const a=i*2.4, r=.33*Math.sqrt(i/9), h=.779-.17*r+.034*Math.sin(i*5);
+      const x=1.11+r*Math.cos(a),z=1.21+r*Math.sin(a);
+      const leaves=Array.from({length:5},(_,j)=>{
+        const t=a+j*2*Math.PI/5;
+        return xy(x+.149*Math.sin(t),z+.149*Math.cos(t));
+      });
+      const stem=xy(x,z);
+      const crown=inset(leaves,stem,.77), green=i%2?'#42612f':'#6c803f';
+      band(leaves,h-.11,h+.052,green,crown);
+      peak(crown,at(h+.052),stem,at(h+.108),'#708444');
+      peak([...leaves].reverse(),at(h-.11),stem,at(h-.237),'#394c2d');
+      if(!light || i%2) for(const j of [1,3]) {
+        const p=mix(crown[j],crown[j+1],.42);
+        const petals=Array.from({length:5},(_,k)=>{
+          const t=.4*Math.PI*k+j;
+          return [p[0]-.046*Math.sin(t),p[1]+.046*Math.cos(t)];
+        });
+        peak(petals,at(h+.046),p,at(h+.109),j===1?cream:'#dda981');
+      }
+    }
+    // The district index keeps the mapped part. Close its perimeter and
+    // the ends of the two table groups, leaving the counter face open.
+    const part=record.parts[2], p=part.pts;
+    api.walkEdges(part,[...p,p[0]],
+      [xy(0,0),xy(-1.23,.45),xy(-1.23,1.6),xy(1.56,1.66),xy(1.56,0)],
+      [xy(6.79,0),xy(6.79,1.72),xy(8.57,1.72),xy(10.71,1.43),xy(10.71,0)]);
+  }
+
   // Kaufmann & Fabry's tavern view shows a clipped gable flanked by
   // faceted window bays. Both bays project above the ground-floor counter.
   function tavern(f,width,h) {
     const {xy,panel,ledge}=f, m=width/2, y=3.76;
+    cafe(f);
     panel(0,width,0,y,cream,.011);
     panel(0,width,0,2.18,shade,.026);
-    if (!light) {
-      for(let i=0;i<8;i++) {
-        const u=.63+i*.345;
-        panel(u-.053,u+.053,1.08,1.34+.089*(i%3),'#816652',.048);
-        panel(u-.024,u+.024,1.32+.089*(i%3),1.45+.089*(i%3),ash,.049);
+    // The light grille at the left end, timber brackets and shallow
+    // serving sill are legible in the print. The display is conjectural.
+    for(let i=0;i<6;i++) panel(.12+i*.17,.148+i*.17,.28,1.66,ash,.075);
+    for(const y of [.66,1.11,1.54]) panel(.08,1.05,y,y+.032,ash,.073);
+    ledge(1.16,m+.09,0,.954,'#614336',.29);
+    ledge(1.1,m+.17,.954,1.026,wood,.402);
+    ledge(1.1,m+.17,1.026,1.05,ash,.408);
+    ledge(1.4,2.09,.49,.845,ash,.301);
+    panel(1.55,1.94,.567,.763,dark,.313);
+    if(!light) {
+      for(let i=0;i<6;i++) {
+        const u=1.56+i*.326;
+        panel(u-.053,u+.053,1.05,1.26+.064*(i%3),'#816652',.099);
+        panel(u-.024,u+.024,1.26+.064*(i%3),1.36+.064*(i%3),ash,.099);
       }
-      panel(m+.75,width-.66,.46,1.76,'#aa9772',.042);
-      panel(m+.86,width-.77,.56,1.66,'#dbbd8b',.054);
-      for(let i=0;i<6;i++) panel(m+1.04,width-1.02,.75+i*.14,.79+i*.14,wood,.066);
+      for(let i=1;i<11;i++) panel(1.19+i*.22,1.204+i*.22,.14,.94,wood,.295);
+      ledge(1.17,m+.1,.082,.147,wood,.316);
     }
-    panel(.13,m+.08,0,.94,'#614336',.058);
-    ledge(.1,m+.1,.91,1.01,wood,.21);
-    for(const x of [.11,m+.12,width-.11]) ledge(x-.09,x+.09,0,2.08,wood,.15);
-    for(const x of [.78,width-.78]) {
-      for(const side of [-1,1]) diagonal(f,x,1.28,x+side*.48,2.09,.093,wood,.162);
+    for(const x of [1.16,m+.12,width-.11]) ledge(x-.09,x+.09,0,2.08,wood,.275);
+    for(const x of [1.16,m+.12,width-.11]) {
+      for(const side of [-1,1]) diagonal(f,x,1.34,x+side*.436,2.09,.106,wood,.28);
+    }
+    // Recessed timber reveal at the right. The print shows a bright
+    // opening under canvas, but its depth and use are unresolved.
+    for(const x of [4.37,6.39]) ledge(x-.08,x+.08,0,2.043,wood,.182);
+    ledge(4.45,6.31,.07,.14,ash,.227);
+    panel(4.46,6.3,.14,1.995,'#484139',.032);
+    for(const x of [4.55,6.21]) {
+      ledge(x-.075,x+.075,.14,2,wood,.102);
+      panel(x-.05,x+.05,.26,1.87,pane,.114);
+    }
+    // Sloped canvas and short scalloped valances just under the right
+    // bay and at the next counter. Keep the lettering above unobscured.
+    for (const [l,r] of [[4.47,6.28],[7.53,9.12]]) {
+      const lo=xy(l,.83), hi=xy(r,.83), a=xy(l,.07), b=xy(r,.07);
+      strip(lo,hi,at(1.876),at(2.049),cream,b,a);
+      strip(hi,lo,at(1.876),at(2.049),ash,a,b);
+      panel(l,r,1.81,1.876,cream,.83);
+      const w=(r-l)/12;
+      const pieces=light?2:4;
+      for(let i=0;i<12;i++) {
+        const u=l+i*w;
+        for(let k=0;k<pieces;k++) {
+          const edge=t=>point(xy(u+t*w,.83),1.81-.048*Math.sin(t*Math.PI),cream);
+          point(xy(u+w*.5,.83),1.81,cream); edge(k/pieces); edge((k+1)/pieces);
+        }
+      }
     }
     ledge(0,width,2.04,2.12,dark,.28);
     // Official Pictures, top plate on n29. Small plain capitals flank

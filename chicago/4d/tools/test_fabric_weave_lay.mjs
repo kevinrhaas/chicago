@@ -60,7 +60,7 @@ for (const s of [
   'return vec3( mix( plain, twill * 0.75, twl ), mix( plainS, twillS * 0.75, twl ) * dws + ( 1.0 - twl ) * plainD * dwd );',
   'chiFabric.y * ${WEAVE.tint.toFixed(3)} * weave',
   'float rad = max( length( p.xz ), 0.05 * upm ); vec2 ru = vec2( atan( p.x, p.z ) * rad, p.y ); if ( an.y > 0.75 ) ru = p.xz;',
-  'vec3 chiArm = vec3( abs( p.x ) - chiFinArm.x, p.y - chiFinArm.y, p.z - chiFinArm.z );',
+  'vec3 chiArm = vec3( abs( p.x ) - chiFinArm.x + ${LAY.lean.toFixed(2)} * max( p.y - chiFinArm.y, 0.0 ), p.y - chiFinArm.y, p.z - chiFinArm.z );',
   'if ( chiFinArm.w > 0.5 && chiArm.x > 0.0 && chiArmR < ${LAY.armReach.toFixed(2)} * upm ) rp = vec2( atan( chiArm.z, chiArm.y ) * max( chiArmR, 0.02 * upm ), abs( p.x ) );',
   'if ( chiFinLay[ 0 ].w > 0.5 ) { vec3 m = vec3( abs( p.x ), p.y, p.z ); rp = vec2( dot( m, chiFinLay[ 0 ].xyz ), dot( m, chiFinLay[ 1 ].xyz ) ); }',
   'vec2 q = rp / max( chiFinPat.y, 1e-4 );',
@@ -327,7 +327,7 @@ const ruOf = (v, n) => (Math.abs(n[1]) > 0.75 ? v[0] : round(v));
 function rpOf(v, n, arm, lay, upm = 1.09) {
   if (lay) return dot([Math.abs(v[0]), v[1], v[2]], lay[0]);
   if (arm) {
-    const c = [Math.abs(v[0]) - arm[0], v[1] - arm[1], v[2] - arm[2]], r = Math.hypot(c[1], c[2]);
+    const c = [Math.abs(v[0]) - arm[0] + F.LAY.lean * Math.max(v[1] - arm[1], 0), v[1] - arm[1], v[2] - arm[2]], r = Math.hypot(c[1], c[2]);
     if (c[0] > 0 && r < F.LAY.armReach * upm) return Math.atan2(c[2], c[1]) * Math.max(r, 0.02 * upm);
   }
   return round(v);

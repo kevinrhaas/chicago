@@ -281,7 +281,7 @@ out.silk.neck_silk_unchanged = true;
       if (k === 'frock_coat_body') {
         // the shader's own way across: round the body, or round the arm's line on the sleeve (armOf)
         const m = [0, 1, 2].map((c) => (A[c] + B[c] + C[c]) / 3), n = norm(x);
-        const d = arm && [Math.abs(m[0]) - arm[0], m[1] - arm[1], m[2] - arm[2]];
+        const d = arm && [Math.abs(m[0]) - arm[0] + F.LAY.lean * Math.max(m[1] - arm[1], 0), m[1] - arm[1], m[2] - arm[2]];
         const across = norm(arm && d[0] > 0 && Math.hypot(d[1], d[2]) < F.LAY.armReach ? [0, -d[2], d[1]] : [m[2], 0, -m[0]]);
         if (Math.abs(dot(n, across)) > EDGE) edge += area;
       }

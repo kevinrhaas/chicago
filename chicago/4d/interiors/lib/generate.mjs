@@ -21,6 +21,7 @@ export const GENERATOR = 'shop-block/1';
 const SLAB_M = 0.3;
 const RISER = [0.14, 0.22];
 const TREAD = [0.22, 0.34];
+const TURN_M = 0.25;       // 0.20 m clear of the end wall plus one walk cell
 const EDGE_GAP_M = 0.15;   // a flight stands this far off the hall's end walls
 
 /** A 32-bit hash of a string (FNV-1a), the seed of a building's plan. */
@@ -107,7 +108,10 @@ function layout(building, t, library, year, seed) {
   let dogleg = false;
   for (let k = 0; k < n - 1; k++) {
     const rise = levels[k + 1].floor_m - levels[k].floor_m;
-    const f = flightFor(rise, hallLen - 2 * EDGE_GAP_M);
+    // T-4950: three or more dog-leg flights must turn at both ends.
+    // Prefer a legal shorter run over a flight that crowds the end wall.
+    const f = (n >= 4 && flightFor(rise, hallLen - 2 * TURN_M))
+      || flightFor(rise, hallLen - 2 * EDGE_GAP_M);
     if (!f) return { reason: `no flight of legal risers fits a ${hallLen.toFixed(2)} m hall` };
     flights.push({ k, ...f });
   }

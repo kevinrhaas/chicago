@@ -191,30 +191,33 @@ function searsApproach(record,datum,bottom,api,{xy,w}) {
     }
     for(const x of [-half,half-.24])course(x,x+.24,'#d6cbb9');
   }
-  // Tiered coping, shadow joint and continuous rail around the head of
-  // the ramp. Close both sides of the 1.2 m landing against a sideways fall.
+  // T-4885. The guide and the Kaufmann & Fabry avenue view both show a
+  // solid pale cheek with a dark line running just below its lip. Return
+  // the coping round the foot, following the slope up to the level landing.
+  // Keep the inside face on the tested clear width for the whole length.
   for (const side of [-1,1]) {
-    const x=side*half, outer=x+side*.26, rail=x+side*.13;
+    const x=side*half, outer=x+side*.26;
     api.walkEdges(record.parts[2],[point(x,1.12),point(x,0),point(outer,0),point(outer,1.12)]);
-    const beam=(width,lo,hi,tint)=>{
-      const l=rail-width/2,r=rail+width/2;
-      const floor=(x,t)=>lo===null ? [point(x,t),bottom] : row(x,t,lo);
-      for(const [a,b] of [[0,1],[1,1.12]]) {
-        quad(floor(r,a),floor(r,b),row(r,b,hi),row(r,a,hi),tint);
-        quad(floor(l,b),floor(l,a),row(l,a,hi),row(l,b,hi),tint);
-        quad(row(l,a,hi),row(r,a,hi),row(r,b,hi),row(l,b,hi),tint);
-        if(lo!==null) quad(floor(l,b),floor(r,b),floor(r,a),floor(l,a),tint);
+    // Section across a wall, in metres from its inside foot. The narrow
+    // inset and sloping wash are estimates. No overlapping horizontal caps.
+    const profile=[[null,0,.26],[.135,0,.26,ash],[.48,0,.26,ivory],
+      [.495,.03,.26,bronze],[.558,.03,.26,shade],[.567,0,.26,bronze],
+      [.58,0,.286,ivory,bronze],[.675,0,.286,ivory],[.70,.022,.25,ash]];
+    const section=profile.map(([h,l,r])=>t=>[l,r].map(d=>h===null ?
+      [point(x+side*d,t),bottom] : row(x+side*d,t,h)));
+    // Pair the two edges of each course at the toe. This keeps the
+    // recessed line closed without a fan spanning its undercut.
+    const skin=(a,b,c,d,tint)=>side===1 ? quad(a,b,c,d,tint) : quad(d,c,b,a,tint);
+    for(let i=1;i<section.length;i++){
+      const low=section[i-1],high=section[i];
+      const [,,,inset,outerTint=ivory]=profile[i];
+      skin(low(0)[0],low(0)[1],high(0)[1],high(0)[0],ivory);
+      for(const [t,u] of [[0,1],[1,1.12]]) {
+        const [a,b]=low(t),[c,d]=low(u),[e,f]=high(t),[g,h]=high(u);
+        skin(c,a,e,g,inset);
+        skin(b,d,h,f,outerTint);
+        if(i===section.length-1)skin(e,f,h,g,ivory);
       }
-      quad(floor(l,0),floor(r,0),row(r,0,hi),row(l,0,hi),tint);
-    };
-    beam(.26,null,.485,ivory);
-    beam(.244,.485,.545,bronze);
-    beam(.32,.545,.62,ivory);
-    beam(.078,.82,.897,'#806c52');
-    for (const t of [.025,.34,.66,.975,1.104]) {
-      const post=[point(rail-.04,t-.004),point(rail+.04,t-.004),
-        point(rail+.04,t+.004),point(rail-.04,t+.004)];
-      around(post,(p,q)=>strip(p,q,row(rail,t,.606)[1],row(rail,t,.86)[1],bronze));
     }
   }
 }
@@ -286,15 +289,19 @@ function searsFascia(pts,h,datum,api) {
       api.strip(p,base[j],datum+h+lo,datum+h+hi,tint,top[j],top[i]);
     });
   };
-  band(-1.78,-1.67,0,.245,'#766b5e');
-  band(-1.67,-.4,.245,.245,'#383533');
-  for(const y of [-1.64,-1.22,-.8]) {
-    band(y,y+.012,.245,.56,shade);
-    band(y+.012,y+.142,.56,.56,'#5d5249');
-    band(y+.142,y+.16,.56,.54,'#90785e');
-    band(y+.16,y+.17,.54,.245,bronze);
+  // The guide shows three separate blades projecting past the rounded
+  // end in silhouette. Fold each nose into a deep, dark recess. The back
+  // of each recess ends exactly where the next projecting blade starts.
+  band(-1.78,-1.70,0,.19,'#605f60');
+  for(const y of [-1.70,-1.26,-.82]) {
+    band(y,y+.07,.19,.19,'#252527');
+    band(y+.07,y+.075,.19,.79,'#303034');
+    band(y+.075,y+.26,.79,.79,'#48494d');
+    band(y+.26,y+.29,.79,.75,'#787676');
+    band(y+.29,y+.32,.75,.19,'#55575c');
+    band(y+.32,y+.44,.19,.19,'#252527');
   }
-  band(-.4,-.36,.245,0,ash);
+  band(-.38,-.36,.19,0,ash);
 }
 
 // The guide describes a roof lunchroom. The small clipped crowns just
@@ -393,8 +400,13 @@ export function drawSears(record,datum,bottom,api) {
           const center=w/2+dx, l=center-1.46, r=center+1.46;
           strip(xy(end),xy(l),bottom,datum+h,wall);
           strip(xy(l),xy(r),datum+head,datum+h,wall);
-          strip(xy(l),xy(l,depth),bottom,datum+head,'#92877a');
-          strip(xy(r,depth),xy(r),bottom,datum+head,'#81776d');
+          // Pale returns above the darker service panels. In the avenue
+          // photograph the script sits at the head of the shaded panels.
+          for(const [lo,hi,tint] of [[bottom,datum+3.94,'#56575a'],
+            [datum+3.94,datum+3.98,bronze],[datum+3.98,datum+head,'#b9b7ae']]){
+            strip(xy(l),xy(l,depth),lo,hi,tint);
+            strip(xy(r,depth),xy(r),lo,hi,tint);
+          }
           strip(xy(l,depth),xy(r,depth),bottom,datum+1.14,'#645e57');
           strip(xy(l,depth),xy(r,depth),datum+3.27,datum+head,'#645e57');
           searsServices(face,frame,word,datum,api,center,depth,dx);
@@ -1168,36 +1180,69 @@ export function drawElectrical(record,datum,bottom,api) {
 
 // Three graduated faces. The ten-foot figures are compressed horizontally
 // to fit the April hexagon. There is no recorded reading for this visit.
+// T-4884. Official Guide p.103. Numerals alternate across each neon column.
+// Extra digits for the intervening tens on the right. Stroke profiles estimated.
+const thermometerDigits={
+  3:[[[.08,.84],[.23,.96],[.61,.96],[.78,.85],[.78,.66],[.59,.51],[.31,.51]],
+     [[.59,.51],[.81,.37],[.81,.17],[.64,.04],[.22,.04],[.07,.17]]],
+  5:[[[.8,.96],[.17,.96],[.12,.52],[.31,.61],[.61,.61],[.8,.47],[.8,.18],[.6,.04],[.23,.04],[.07,.17]]],
+  7:[[[.04,.95],[.83,.95],[.31,.03]]],
+  9:[[[.78,.66],[.61,.54],[.28,.54],[.1,.66],[.1,.84],[.28,.96],[.61,.96],[.78,.84],[.78,.26],[.62,.06],[.35,.03]]],
+};
+
 export function drawHavoline(record,datum,bottom,api) {
-  const [base,tower]=record.parts;
+  const tower=record.parts[1];
   const frame=facadeFrame(datum,api), word=signWriter(datum,api);
-  const h=tower.height_m;
+  // The Guide gives the overall height (200 ft), numeral height (10 ft)
+  // and three scales. Setbacks and the spacing of ribs, louvres and
+  // graduations are estimates from the night photograph on the same page.
+  const h=tower.height_m, eave=h-4.1, hood=h-8.8;
+  const cap=[], ink='#252b2c', reveal='#625e56';
   havolineBase(record.parts,frame,datum,bottom,api);
   around(tower.pts,(a,b,j)=>{
-    const face=frame(a,b), {w,panel,ledge}=face;
-    api.strip(a,b,datum+tower.base_m,datum+h,ivory);
+    const face=frame(a,b), {w,panel,ledge,xy}=face, c=w/2;
+    api.strip(a,b,datum+tower.base_m,datum+eave,ivory);
     if (j%2) {
-      ledge(.38,w-.38,tower.base_m,h,ash,.35,bronze);
-      ledge(w/2-.19,w/2+.19,tower.base_m,h,tower.wall,.48);
+      // The blind sides carry a recessed bank of lights below the mast.
+      // Use the lettering circuit for the slot lights, keeping the
+      // numerals on the shaft dark against the floodlit wall.
+      for(const u of [c-.37,c,c+.37])ledge(u-.11,u+.11,tower.base_m+3.9,hood,ash,.24,reveal);
+      panel(.3,w-.3,hood,eave-.34,shade,.04);
+      for(let i=0;i<4;i++){
+        const y=hood+.37+i*.97;
+        panel(.5,w-.5,y,y+.23,'#253439',.09);
+        ledge(.32,w-.32,y+.25,y+.46,ivory,.36,reveal);
+      }
+      for(const x of [.05,w-.32])ledge(x,x+.27,hood,eave,ivory,.42,ash);
+      ledge(.32,w-.32,eave-.34,eave,ivory,.42,ash);
       return;
     }
-    panel(w-.55,w-.12,6,h-.5,shade,.04);
-    panel(w-.41,w-.25,6,h-.5,tower.wall,.08);
-    for (let i=0;i<=120;i+=api.light ? 5 : 1) {
-      const y=12+i*.38;
-      const len=i%10===0 ? .85 : i%5===0 ? .56 : .3;
-      panel(w-.55-len,w-.55,y-.042,y+.042,bronze,.055);
-      if (i%20===0) {
-        const label=String(i);
-        const size=10*.3048, scale=.24;
-        const xy=(x,d)=>face.xy(w-1.52-size*scale*1.07*label.length+x*scale,d);
-        word({xy},label,0,y-size/2,size);
+
+    // Each scale runs into a projecting three-rib hood. Above the
+    // louvres the three bays return to a narrow shared core.
+    cap.push(xy(c+.79,-1.55),xy(c+.79),xy(c-.79),xy(c-.79,-1.55));
+    for(const u of [c-.47,c,c+.47])
+      ledge(u-.16,u+.16,hood,h-.08,ivory,.38,reveal);
+
+    panel(c-.37,c+.37,6,hood,shade,.04);
+    panel(c-.07,c+.07,6,hood,tower.wall,.09);
+    for(let i=0;i<=120;i+=api.light ? 5 : 1){
+      const y=16.4+i*.28;
+      const len=i%10===0 ? .41 : i%5===0 ? .27 : .18;
+      for(const side of [-1,1]){
+        const x=c+side*(.09+len/2);
+        panel(x-len/2,x+len/2,y-.042,y+.042,i%10===0 ? ink : ash,.075);
       }
+      if(i%10!==0)continue;
+      const label=String(i), size=10*.3048, width=Math.min(1.27,label.length*.59);
+      word(face,label,i%20===0 ? c-.55-width : c+.55,y-size/2,size,ink,
+        {width,gap:.08,glyphs:thermometerDigits,depth:.1,radius:.068});
     }
     ledge(0,w,6,6.42,ash,.28);
-    ledge(0,w,h-.4,h,bronze,.12);
   });
-  api.slab(tower.pts,datum+h,bronze);
+  api.slab(tower.pts,datum+eave,ash);
+  around(cap,(a,b,i)=>api.strip(a,b,datum+eave,datum+h,i%4===3 ? reveal : ivory));
+  api.slab(cap,datum+h,reveal);
 }
 
 // Guide pp. 4 (alternate issue), 51 and 223. See GM.md for the relationship

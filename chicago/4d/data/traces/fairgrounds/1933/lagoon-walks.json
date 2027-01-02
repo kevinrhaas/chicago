@@ -2043,6 +2043,7 @@
         ]
       ],
       "width_m": 7,
+      "bank_clearance_m": 7,
       "bend_radius_m": 11
     },
     {

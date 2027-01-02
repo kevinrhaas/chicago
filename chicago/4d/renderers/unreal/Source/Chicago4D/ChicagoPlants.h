@@ -14,13 +14,13 @@
 struct FChicagoPlantRun {
 	int32 Shape = 0;
 	TArray<FTransform> At;	// centimetres, world space
-	TArray<float> Tint;	// three to a plant
+	TArray<float> Tint;	// three to a plant; five where it shows on a ring: then to how many metres, and from how many
 };
 
 /** One tile's packed file. Every place in it is of the web's own deal; nothing is dealt here. */
 class CHICAGO4D_API FChicagoPlantTile {
 public:
-	struct FShape { FString Id; float Wide[2], High[2], TintMost; uint32 Leans; };	// a flower head leans, whatever has a root stands upright
+	struct FShape { FString Id; float Wide[2], High[2], TintMost; uint32 How; bool Leans() const { return How & 1; } bool Rings() const { return How & 2; } };	// a flower head leans, whatever has a root stands upright; a far card shows on a ring of its own
 	struct FPatch { uint32 At = 0, Bytes = 0, Plants = 0; };
 	/** How far off each band of plants is still needed, metres: a flower goes long before a shrub. */
 	TArray<float> Reach;

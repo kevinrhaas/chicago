@@ -1,0 +1,317 @@
+{
+  "schema_version": 1,
+  "content_version": 1,
+  "id": "three-shots-on-ashland",
+  "title": "The Last Days of the Fair, Part 2: Three Shots",
+  "premise": "Saturday evening, 28 October 1893. Mayor Carter Harrison is asleep on his couch on Ashland Boulevard. At eight o'clock the doorbell rings. Follow the next hour from the front gate to the police station.",
+  "category": "World’s Fair 1893",
+  "menu_group": "Stories",
+  "grade_band": "6-8",
+  "audience": "adults",
+  "content_warning": "A murder at home, told from the reports of that night.",
+  "scene": "1893_ashland",
+  "opening": {
+    "text": "JAUNT: THE LAST DAYS OF THE FAIR, PART TWO. Ashland Boulevard, on the West Side, two days before the World's Fair closes. It is a street of lawns and carriage steps. The mayor's house is the old-fashioned one with the wide porch, number 231. Anyone may ring the bell and ask for him.\n\nHe came home at five, very tired. He has dined with his family. He is asleep in the back parlor, and has told the maid to wake him if anybody comes. Five stops, and less than an hour on the clock.",
+    "read_s": 27
+  },
+  "default_mode": "fly",
+  "allowed_modes": [
+    "walk",
+    "fly",
+    "instantly"
+  ],
+  "long_form": true,
+  "ambience": {
+    "hour": "night",
+    "season": "fall"
+  },
+  "stops": [
+    {
+      "id": "the-gate",
+      "destination": {
+        "kind": "anchor",
+        "id": "harrison_gate"
+      },
+      "text": "Six o'clock. Behind those windows the family is at dinner: the mayor, his son Preston, his daughter Sophie, and Annie Howard, who is going to marry him on 7 November. A special train has been ordered to take the party to Mississippi. Afterwards, Annie goes out with his daughter-in-law, and the mayor lies down on a couch. Across the city, a young man has put a revolver in his pocket. Patrick Eugene Prendergast is twenty-five. He hands out bundles of newspapers for a living. He says he worked for Harrison in the spring election, and he has convinced himself that the mayor promised to make him the city's chief lawyer. He has never studied law. Yesterday he paid five dollars for the gun.",
+      "evidence": [
+        "dinner",
+        "howard",
+        "prendergast",
+        "stands"
+      ],
+      "read_s": 35,
+      "hour": "18:00",
+      "hour_evidence": [
+        "dinner"
+      ],
+      "date": "1893-10-28",
+      "next": "the-door"
+    },
+    {
+      "id": "the-door",
+      "destination": {
+        "kind": "anchor",
+        "id": "harrison_front_door"
+      },
+      "text": "Just after eight. He comes up this walk between the lawns and rings. The maid sees a small, thin, clean-shaven man. He asks for the mayor and gives his name. She knows it, lets him into the hall, and goes to wake Mr. Harrison. Then she goes back downstairs to her work. Prendergast does not wait where she left him. He walks toward the back of the hall. The mayor comes to the parlor door, and they meet face to face. Neither of them says a word. Prendergast fires three times. Then he runs back down the hall and out through this door. The gardener comes round the side of the house after him, and he fires once more over his shoulder.",
+      "evidence": [
+        "the-hall",
+        "gardener",
+        "stands"
+      ],
+      "read_s": 35,
+      "hour": "20:05",
+      "hour_evidence": [
+        "the-hall"
+      ],
+      "date": "1893-10-28",
+      "next": "the-lilacs"
+    },
+    {
+      "id": "the-lilacs",
+      "destination": {
+        "kind": "anchor",
+        "id": "harrison_front_walk"
+      },
+      "text": "A neighbour, Earle Smith, had seen the man go in and not liked the look of him. When he heard shots he jumped into the lilac bushes beside the walk to catch him coming out. He sprang, and missed. Prendergast cleared the fence and ran for Adams Street. Smith chased him to the corner, heard more shots from the house, and turned back to help. It nearly killed him. The butler pointed a revolver at him in the dark and shouted, 'Here is the murderer!' In a moment there were hands all over him, and voices calling for a rope. A policeman dragged him into the house, where somebody at last said that they knew him. He lived up the street.",
+      "evidence": [
+        "smith",
+        "stands"
+      ],
+      "read_s": 35,
+      "hour": "20:10",
+      "hour_evidence": [
+        "smith"
+      ],
+      "date": "1893-10-28",
+      "next": "the-neighbour"
+    },
+    {
+      "id": "the-neighbour",
+      "destination": {
+        "kind": "anchor",
+        "id": "chalmers_house_front"
+      },
+      "text": "William Chalmers was standing at his own front door, straight across the street, when he heard the shots. He ran over and reached the hall with the mayor's son. They lifted Harrison to the couch he had just got up from. Chalmers folded his overcoat and put it under the old man's head. 'I have been shot and cannot live,' said the mayor. 'You won't die,' said Chalmers. 'You have only been shot in the abdomen.' 'No, I have been shot in the heart and I know I cannot live.' He asked for Annie. By the time she came back from her evening out, and wondered why there was a crowd on the lawn, he was dead. It was thirteen minutes to nine.",
+      "evidence": [
+        "chalmers",
+        "annie",
+        "stands"
+      ],
+      "read_s": 35,
+      "hour": "20:47",
+      "hour_evidence": [
+        "chalmers"
+      ],
+      "date": "1893-10-28",
+      "next": "the-corner"
+    },
+    {
+      "id": "the-corner",
+      "destination": {
+        "kind": "anchor",
+        "id": "ashland_adams_corner"
+      },
+      "text": "This is the way he ran. He caught a streetcar and rode downtown with the other passengers. About half an hour after the shooting, a hollow-cheeked young man walked into the police station on Desplaines Street. The sergeant was on the telephone, hearing that the mayor was dead. 'I am the man who did the shooting!' said the visitor. He was shaking, and the revolver was still in his hand. The police were afraid of what the city would do. They put him in a carriage with four officers and hid him at City Hall, the building where the man he had killed had gone to work. Why did you do it? He gave one reason, and then a different one. 'I was justified in doing it.'",
+      "evidence": [
+        "streetcar",
+        "surrender",
+        "justified",
+        "stands"
+      ],
+      "read_s": 36,
+      "hour": "21:00",
+      "hour_evidence": [
+        "surrender"
+      ],
+      "date": "1893-10-28",
+      "next": "finish"
+    }
+  ],
+  "legs": [
+    {
+      "story": "Up the walk between the lawns to the front door.",
+      "evidence": [
+        "the-hall"
+      ],
+      "story_evidence": [
+        "the-hall"
+      ]
+    },
+    {
+      "story": "Back down the walk to the lilacs.",
+      "evidence": [
+        "smith"
+      ],
+      "story_evidence": [
+        "smith"
+      ]
+    },
+    {
+      "story": "Over the boulevard to the house opposite.",
+      "evidence": [
+        "chalmers"
+      ],
+      "story_evidence": [
+        "chalmers"
+      ]
+    },
+    {
+      "story": "North along Ashland to the corner of Adams Street.",
+      "evidence": [
+        "streetcar"
+      ],
+      "story_evidence": [
+        "streetcar"
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "finish",
+      "text": "The jury took the case in December and found Prendergast guilty. His brother begged for his life and said that he was insane. A young lawyer named Clarence Darrow made the last appeal. It was his first murder case, and he lost it. Prendergast was hanged on 13 July 1894. He said nothing.\n\nFour years after the murder, Chicago elected another mayor named Carter Harrison. It was his son. He won five times too.\n\nAnd at Jackson Park, on the Monday, they fired the guns and lowered the flags, and turned out the lights.",
+      "read_s": 27,
+      "completion_eligible": true,
+      "default": true
+    }
+  ],
+  "keepsake": {
+    "family": "News & Knowledge",
+    "id": "three-shots-clipping",
+    "title": "The mayor's last address",
+    "text": "Carter Harrison at the Music Hall, 28 October 1893: 'Genius is but audacity, and the audacity of Chicago has chosen a star.'"
+  },
+  "evidence": [
+    {
+      "id": "address",
+      "text": "Harrison to the visiting mayors at the Music Hall on the day he died: 'Genius is but audacity, and the audacity of Chicago has chosen a star.'",
+      "confidence": "attested",
+      "sources": [
+        "new_york_times_1893_10_29_harrison"
+      ],
+      "locator": "The words of 28 October 1893 printed at the head of the transcription page."
+    },
+    {
+      "id": "dinner",
+      "text": "He reached home at five, dined at six, lay down in the back parlor and asked to be woken if anyone called. Preston and Sophie Harrison were in the house.",
+      "confidence": "attested",
+      "sources": [
+        "new_york_times_1893_10_29_harrison"
+      ],
+      "locator": "The paragraphs on the evening and on those in the house."
+    },
+    {
+      "id": "howard",
+      "text": "Miss Howard was to marry him at Biloxi on 7 November and a special train was arranged. She went out after dinner with Mr. Carter H. Harrison, Jr.; the report goes on to name her companion on the return as Mrs. Harrison.",
+      "confidence": "attested",
+      "sources": [
+        "new_york_times_1893_10_29_harrison"
+      ],
+      "locator": "The paragraph on Miss Howard. The report names Mr. Harrison, Jr. at one point and Mrs. Harrison, Jr. at others; it also says he was down town, so the companion is taken as his wife."
+    },
+    {
+      "id": "prendergast",
+      "text": "Prendergast, twenty-five, worked as a distributor for the Inter Ocean and the Evening Post. He claimed a promise of the post of Corporation Counsel, had never studied law, and had bought a second-hand revolver for $5 at a pawn shop on Milwaukee Avenue.",
+      "confidence": "attested",
+      "sources": [
+        "new_york_times_1893_10_29_harrison"
+      ],
+      "locator": "His answers to the sergeant and to Inspector Shea."
+    },
+    {
+      "id": "the-hall",
+      "text": "Soon after eight the maid let him in on his name and woke the mayor. Prendergast moved toward the rear of the hall, met Harrison at the parlor door and fired three times. 'I didn't say a word to the Mayor, nor he to me.' The report gives 8:07 for the shooting.",
+      "confidence": "attested",
+      "sources": [
+        "new_york_times_1893_10_29_harrison"
+      ],
+      "locator": "The paragraphs on the shooting and his examination."
+    },
+    {
+      "id": "gardener",
+      "text": "The gardener ran round the house after him and was fired on.",
+      "confidence": "attested",
+      "sources": [
+        "new_york_times_1893_10_29_harrison"
+      ],
+      "locator": "The paragraph on the escape."
+    },
+    {
+      "id": "smith",
+      "text": "R. Earle Smith of 359 Ashland Avenue hid in the lilac bushes, missed his grip, followed Prendergast to the corner of Adams Street, came back, was held at gunpoint by the butler with the cry 'Here is the murderer!' and was threatened with lynching until he was identified.",
+      "confidence": "attested",
+      "sources": [
+        "new_york_times_1893_10_29_harrison"
+      ],
+      "locator": "The paragraphs on Smith."
+    },
+    {
+      "id": "chalmers",
+      "text": "W. J. Chalmers of 234 Ashland Boulevard, directly opposite, crossed at the sound of the shots, made a pillow of his overcoat and heard the last words. 'I have been shot and cannot live,' said the mayor. 'You won't die,' said Mr. Chalmers. 'You have only been shot in the abdomen.' 'No, I have been shot in the heart and I know I cannot live.' Harrison died at 8:47.",
+      "confidence": "attested",
+      "sources": [
+        "new_york_times_1893_10_29_harrison"
+      ],
+      "locator": "The opening line and the paragraphs on Mr. and Mrs. Chalmers."
+    },
+    {
+      "id": "annie",
+      "text": "Harrison asked, 'Where is Annie?' Miss Howard came home to a crowd at the door after he had died.",
+      "confidence": "attested",
+      "sources": [
+        "new_york_times_1893_10_29_harrison"
+      ],
+      "locator": "The paragraphs on his last minutes and on her return."
+    },
+    {
+      "id": "streetcar",
+      "text": "'I jumped on a street car and rode down to Desplaines Street Station.'",
+      "confidence": "attested",
+      "sources": [
+        "new_york_times_1893_10_29_harrison"
+      ],
+      "locator": "His examination by Inspector Shea."
+    },
+    {
+      "id": "surrender",
+      "text": "Sergeant McDonald was on the telephone when Prendergast said, 'I am the man who did the shooting!' He still carried the revolver. Four policemen took him by carriage to the Central Station in the City Hall.",
+      "confidence": "attested",
+      "sources": [
+        "new_york_times_1893_10_29_harrison"
+      ],
+      "locator": "The paragraphs on the surrender."
+    },
+    {
+      "id": "justified",
+      "text": "He told the sergeant it was the post he had been promised, and told Inspector Shea that the mayor had failed to elevate the railroad tracks. 'I was justified in doing it.'",
+      "confidence": "attested",
+      "sources": [
+        "new_york_times_1893_10_29_harrison"
+      ],
+      "locator": "The two statements."
+    },
+    {
+      "id": "verdict",
+      "text": "The verdict of 29 December 1893, the appeal argued by Clarence Darrow, and the hanging on 13 July 1894 without a speech.",
+      "confidence": "attested",
+      "sources": [
+        "chicago_tribune_1894_07_14_prendergast"
+      ],
+      "locator": "The excerpt and the page's notes."
+    },
+    {
+      "id": "stands",
+      "text": "The places the visitor stands on Ashland Boulevard.",
+      "confidence": "reconstructed",
+      "sources": [
+        "chicagology_harrison_residence_photo"
+      ],
+      "liberty": "L-1893-jaunt-last-days",
+      "reasoning": "A standing place chosen for the story."
+    }
+  ],
+  "review_required": false,
+  "liberties": [
+    "L-1893-jaunt-last-days"
+  ]
+}

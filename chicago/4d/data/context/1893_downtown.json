@@ -50,6 +50,9 @@
     "blue_book_1894_downtown_addresses",
     "rand_mcnally_1893_west_views",
     "andreas_1886_v3_montauk_block_plate",
+    "johnson_1898_columbian_exposition_v4",
+    "artic_2019_early_years_michigan_avenue",
+    "inland_architect_1893_12_art_institute_plans",
     "chicagology_county_building_1898_martin_photo",
     "chicagology_county_building_1884_taylor_photo",
     "select_chicago_1889_court_house_plate",
@@ -58,6 +61,10 @@
     "chicagology_city_hall_vi_page",
     "chicago_tribune_1893_12_prendergast_trial",
     "andreas_1886_v3",
+    "loc_det_4a24000_dearborn_station",
+    "chicagology_goldenage_018",
+    "rand_mcnally_1893_guide_chicago",
+    "haer_dearborn_trainshed_il_6",
     "taylor_montauk_block_c1882",
     "professor_montauk_plan_redrawn",
     "chicagology_goldenage_012",
@@ -66,6 +73,11 @@
     "chicagology_goldenage_103",
     "rookery_photograph_c1912",
     "habs_rookery_il_1030_drawings",
+    "whs_80820_van_buren_transportation_center",
+    "official_directory_columbian_1893",
+    "higinbotham_1898_fair_report",
+    "johnson_1897_columbian_exposition_v1",
+    "flinn_1893_official_guide",
     "voa_whitechapel_club_members_photo",
     "fort_wayne_sentinel_1890_04_12_whitechapel_club",
     "williamson_1929_whitechapel_club",
@@ -54742,6 +54754,202 @@
   },
   "city_places": [
     {
+      "id": "art_institute_1893",
+      "module": "art-institute",
+      "label": "World's Congress Building (Art Institute)",
+      "note": "The World's Congresses, the great series of meetings held alongside the Fair, filled this new building from May to October 1893, though it was finished only about July 1. Two temporary halls behind it, named for Columbus and Washington, seated nearly three thousand people each. The Art Institute opened its museum here on December 8, 1893. Its bronze lions had not yet come.",
+      "confidence": "attested",
+      "source_ids": [
+        "johnson_1898_columbian_exposition_v4",
+        "artic_2019_early_years_michigan_avenue",
+        "inland_architect_1893_12_art_institute_plans",
+        "rand_mcnally_1893_downtown_views"
+      ],
+      "e": 1151.5,
+      "n": -814,
+      "deg": 0,
+      "address": "Michigan Avenue at the foot of Adams Street",
+      "parts": [
+        {
+          "ring": [
+            [
+              0,
+              49.1
+            ],
+            [
+              0,
+              14.8
+            ],
+            [
+              0,
+              -14.8
+            ],
+            [
+              0,
+              -49.1
+            ],
+            [
+              14,
+              -49.1
+            ],
+            [
+              14,
+              49.1
+            ]
+          ],
+          "top": 18.8
+        },
+        {
+          "ring": [
+            [
+              -4.5,
+              -14.8
+            ],
+            [
+              0,
+              -14.8
+            ],
+            [
+              0,
+              14.8
+            ],
+            [
+              -4.5,
+              14.8
+            ]
+          ],
+          "top": 21
+        },
+        {
+          "ring": [
+            [
+              14,
+              31.8
+            ],
+            [
+              53.05,
+              31.8
+            ],
+            [
+              53.05,
+              49.1
+            ],
+            [
+              14,
+              49.1
+            ]
+          ],
+          "top": 18.8
+        },
+        {
+          "ring": [
+            [
+              14,
+              -49.1
+            ],
+            [
+              53.05,
+              -49.1
+            ],
+            [
+              53.05,
+              -31.8
+            ],
+            [
+              14,
+              -31.8
+            ]
+          ],
+          "top": 18.8
+        },
+        {
+          "ring": [
+            [
+              14,
+              -8.2
+            ],
+            [
+              19.5,
+              -8.2
+            ],
+            [
+              19.5,
+              8.2
+            ],
+            [
+              14,
+              8.2
+            ]
+          ],
+          "top": 22
+        },
+        {
+          "ring": [
+            [
+              14,
+              9.2
+            ],
+            [
+              49.2,
+              9.2
+            ],
+            [
+              49.2,
+              29.4
+            ],
+            [
+              14,
+              29.4
+            ]
+          ],
+          "top": 12
+        },
+        {
+          "ring": [
+            [
+              14,
+              -29.4
+            ],
+            [
+              49.2,
+              -29.4
+            ],
+            [
+              49.2,
+              -9.2
+            ],
+            [
+              14,
+              -9.2
+            ]
+          ],
+          "top": 12
+        },
+        {
+          "ring": [
+            [
+              -15.3,
+              -18.3
+            ],
+            [
+              -4.5,
+              -18.3
+            ],
+            [
+              -4.5,
+              18.3
+            ],
+            [
+              -15.3,
+              18.3
+            ]
+          ],
+          "top": 2.2,
+          "solid": false
+        }
+      ]
+    },
+    {
       "id": "city_hall_county_building_1893",
       "module": "city-hall",
       "label": "City Hall and the County Building",
@@ -55011,6 +55219,265 @@
             ]
           ],
           "top": 33.5
+        }
+      ]
+    },
+    {
+      "id": "dearborn_station_1893",
+      "module": "dearborn-station",
+      "label": "Dearborn Station",
+      "note": "Dearborn Station opened in 1885 and closed the south end of Dearborn Street with a clock tower 166 feet high. Cyrus L. W. Eidlitz designed it, with a long train shed behind. Visitors to the Fair arrived here by train in 1893. The steep roofs and the top of the tower were lost after a fire in December 1922.",
+      "confidence": "attested",
+      "source_ids": [
+        "loc_det_4a24000_dearborn_station",
+        "chicagology_goldenage_018",
+        "rand_mcnally_1893_guide_chicago",
+        "rand_mcnally_1893_downtown_views",
+        "haer_dearborn_trainshed_il_6"
+      ],
+      "e": 720,
+      "n": -1624,
+      "deg": 0,
+      "address": "Polk Street at the head of Dearborn Street",
+      "parts": [
+        {
+          "ring": [
+            [
+              17,
+              -20.24
+            ],
+            [
+              32.31,
+              -20.24
+            ],
+            [
+              32.31,
+              0
+            ],
+            [
+              17,
+              0
+            ]
+          ],
+          "top": 26.1
+        },
+        {
+          "ring": [
+            [
+              -23.84,
+              -14.5
+            ],
+            [
+              17,
+              -14.5
+            ],
+            [
+              17,
+              -0.9
+            ],
+            [
+              -23.84,
+              -0.9
+            ]
+          ],
+          "top": 20
+        },
+        {
+          "ring": [
+            [
+              -7.09,
+              -0.9
+            ],
+            [
+              -0.53,
+              -0.9
+            ],
+            [
+              -0.53,
+              1.8
+            ],
+            [
+              -7.09,
+              1.8
+            ]
+          ],
+          "top": 51.2
+        },
+        {
+          "ring": [
+            [
+              -12.9,
+              -0.9
+            ],
+            [
+              -11.7,
+              -0.9
+            ],
+            [
+              -11.7,
+              0.3
+            ],
+            [
+              -12.9,
+              0.3
+            ]
+          ],
+          "top": 6.9
+        },
+        {
+          "ring": [
+            [
+              -32.31,
+              -14.6
+            ],
+            [
+              -23.84,
+              -14.6
+            ],
+            [
+              -23.84,
+              0
+            ],
+            [
+              -32.31,
+              0
+            ]
+          ],
+          "top": 23.3
+        },
+        {
+          "ring": [
+            [
+              17.1,
+              -20.24
+            ],
+            [
+              17.1,
+              -40.42
+            ],
+            [
+              32.37,
+              -40.42
+            ],
+            [
+              32.37,
+              -34.28
+            ],
+            [
+              31.1,
+              -34.28
+            ],
+            [
+              31.1,
+              -20.24
+            ]
+          ],
+          "top": 20
+        },
+        {
+          "ring": [
+            [
+              18.7,
+              -128.9
+            ],
+            [
+              31.15,
+              -128.9
+            ],
+            [
+              31.15,
+              -40.42
+            ],
+            [
+              18.7,
+              -40.42
+            ]
+          ],
+          "top": 10.7
+        },
+        {
+          "ring": [
+            [
+              18.7,
+              -135.6
+            ],
+            [
+              30.85,
+              -135.6
+            ],
+            [
+              30.85,
+              -128.9
+            ],
+            [
+              18.7,
+              -128.9
+            ]
+          ],
+          "top": 8.3
+        },
+        {
+          "ring": [
+            [
+              30.27,
+              -41.9
+            ],
+            [
+              30.97,
+              -41.9
+            ],
+            [
+              30.97,
+              -41.2
+            ],
+            [
+              30.27,
+              -41.2
+            ]
+          ],
+          "top": 14.95
+        },
+        {
+          "ring": [
+            [
+              -32.31,
+              -56.8
+            ],
+            [
+              -22.7,
+              -56.8
+            ],
+            [
+              -22.7,
+              -14.6
+            ],
+            [
+              -32.31,
+              -14.6
+            ]
+          ],
+          "top": 11.6
+        },
+        {
+          "ring": [
+            [
+              -32.51,
+              -195.1
+            ],
+            [
+              -31.91,
+              -195.1
+            ],
+            [
+              -31.91,
+              -56.8
+            ],
+            [
+              -32.51,
+              -56.8
+            ]
+          ],
+          "top": 3.1
         }
       ]
     },
@@ -55619,6 +56086,27 @@
           "top": 3.2
         }
       ]
+    },
+    {
+      "id": "van_buren_viaduct_1893",
+      "module": "van-buren-viaduct",
+      "label": "Van Buren Street viaduct and pier",
+      "note": "Visitors to the Fair crossed this plank viaduct over the Illinois Central tracks to reach the trains and boats at the lake. Express trains ran from here to Jackson Park without a stop, every five or ten minutes, in fifteen minutes and for ten cents each way. Steamers also left from the lake front here, at twenty-five cents for the round trip.",
+      "confidence": "inferred",
+      "source_ids": [
+        "whs_80820_van_buren_transportation_center",
+        "official_directory_columbian_1893",
+        "higinbotham_1898_fair_report",
+        "johnson_1897_columbian_exposition_v1",
+        "flinn_1893_official_guide",
+        "rand_mcnally_1893_downtown_views"
+      ],
+      "e": 1140,
+      "n": -1086,
+      "deg": 0,
+      "grade_m": 4.32,
+      "address": "Foot of Van Buren Street, at Michigan Avenue",
+      "parts": []
     },
     {
       "id": "whitechapel_club_1893",

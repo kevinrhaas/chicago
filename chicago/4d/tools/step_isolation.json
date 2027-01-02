@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "_doc": "MEASURED by tools/measure_step_isolation.mjs --build (T-1339). One row per tool the gate ran, listing every file it opened for writing INSIDE the repo. A row with an empty `wrote` was measured and wrote nothing here; a tool absent from this file was never measured, which is what the coverage half of tools/audit_step_isolation.mjs refuses. Writes to a tempdir are not recorded and are not findings — that is the distinction the measurement turns on. Each in-repo write is then CLASSIFIED by `git check-ignore` at measure time (T-2075): an ignored path is a build product and is listed under `wrote_ignored`; any other path is a tree mutation and is listed under `wrote`, which the audit refuses. A tracked path is never ignored, so no write to one is excused. An ignored build product is still SHARED STATE a concurrent step can read mid-write, and its regeneration is idempotent rather than atomic: classifying it says which question the gate may ask, not that it is safe. Regenerate when a tool changes; this is too slow for a per-commit gate and does not belong in one, the same call T-1302 made for writer_inventory.json. WHAT THIS DOES NOT PROVE: it is one tree state, so a CONDITIONAL writer is invisible to it. ticket.mjs check was one — it wrote nothing on a consistent tree and REPAIRED tickets.json on a stale one — until T-1341 made it compare instead of write (probed both ways: wrote [] on each). So this file says no tool wrote on the tree it was measured on, which is weaker than saying no tool writes, and the difference is the conditional case.",
-  "measured": "2027-01-01",
+  "measured": "2027-01-02",
   "gate_verdict": "CHECK FAIL",
   "declared_steps": 861,
   "tools": {
@@ -2688,15 +2688,15 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/build_district_contexts_1893.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/build_fair_context_1893.py": {
       "wrote": [],
       "wrote_ignored": []
     },
     "tools/build_fair_context_1893_downtown.py": {
-      "wrote": [],
-      "wrote_ignored": []
-    },
-    "tools/build_district_contexts_1893.py": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -2709,6 +2709,10 @@
       "wrote_ignored": []
     },
     "tools/build_goto_places.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/build_landmark_detail.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6434,6 +6438,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_city_places_decks_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_city_rail_joinery.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6771,6 +6779,10 @@
       "wrote_ignored": []
     },
     "tools/test_fabric_swatches.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fabric_t4732_notch_seam.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7615,6 +7627,10 @@
       "wrote_ignored": []
     },
     "tools/test_human_h22_round13.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_human_h22_round14.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -9206,6 +9222,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_seated_skirt_spill_t4743.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_second_fort_commandants_gallery.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -9299,6 +9319,10 @@
       "wrote_ignored": []
     },
     "tools/test_skin_eye_hair_r13.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_skin_eye_r14.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -9943,6 +9967,10 @@
       "wrote_ignored": []
     },
     "tools/test_world_smoke_contracts.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_wrap_clasp_t4745.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

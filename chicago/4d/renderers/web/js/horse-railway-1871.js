@@ -1157,8 +1157,10 @@ export function omnibusGeometry(bus, livery, { wheels = true } = {}) {
   if (wheels) for (const x of [-tx, tx]) { wheel(dr, x, zr); wheel(df, x * .82, zf); }
   cyl(.04, bus.track_m + .1, 0, dr / 2, zr, iron, 'x', 6);
   cyl(.04, bus.track_m * .82 + .1, 0, df / 2, zf, iron, 'x', 6);
-  box(.9, .08, .5, 0, df / 2 + .12, zf, wood);                                     // the fore carriage
-  for (const x of [-.55, .55]) box(.07, .12, 1.0, x, dr / 2 + .14, zr, iron);     // the hind springs
+  // T-4949: seat each member on its axle and let it into the sill by 1 cm.
+  const sill = y0 - .08, front = df / 2, rear = dr / 2 - .02;
+  box(.9, sill - front, .5, 0, (front + sill) / 2, zf, wood);
+  for (const x of [-.55, .55]) box(.07, sill - rear, 1, x, (rear + sill) / 2, zr, iron);
   box(W - .1, .1, L, 0, y0 - .04, 0, trim);                                       // the floor and sills
   // the sides: lower panel, belt, window posts and glass, letter board, eaves moulding
   const yBelt = 1.45, yHead = 2.0, n = bus.windows, end = .2, post = .09, ww = (L - 2 * end - (n - 1) * post) / n;
@@ -1193,12 +1195,15 @@ export function omnibusGeometry(bus, livery, { wheels = true } = {}) {
       g.rotateZ(Math.atan2(by - ay, xb - xa)); g.translate((xa + xb) / 2, (ay + by) / 2, 0); paint(g, roof); parts.push(g);
     }
   }
-  const yRail = yR + .2;
+  // Follow the first flat section of the arch at the post centre.
+  const inset = .12, yRail = yR + .2;
+  const foot = yE + (yR - yE) * Math.sin(Math.PI / 8) * inset / (hw / 4);
   for (const sx of [-1, 1]) {
-    box(.03, .03, L - .3, sx * (hw - .12), yRail, -.15, iron);
-    for (let i = 0; i < 6; i++) box(.025, .2, .025, sx * (hw - .12), yR + .1 - .04, -L / 2 + .2 + i * (L - .7) / 5, iron);
+    const x = sx * (hw - inset);
+    box(.03, .03, L - .3, x, yRail, -.15, iron);
+    for (let i = 0; i < 6; i++) box(.025, yRail - foot, .025, x, (foot + yRail) / 2, -L / 2 + .2 + i * (L - .7) / 5, iron);
   }
-  box(W - .24, .03, .03, 0, yRail, -L / 2 + .05, iron);
+  box(W - 2 * inset, .03, .03, 0, yRail, -L / 2 + .05, iron);
   // the driver's box at the front of the roof: the seat, its back rail, the footboard and the dash
   const yBox = bus.box_m, zBox = L / 2 - .35;
   box(W - .3, yBox - yR + .05, .55, 0, (yR + yBox) / 2 - .02, zBox, body);

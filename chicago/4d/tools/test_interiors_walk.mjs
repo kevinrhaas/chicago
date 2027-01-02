@@ -18,8 +18,8 @@
  *      stands on a held-off cell, never passes through a wall and never drops down a well.
  *   4. A layer as a Places walk record reads back through places.js walkGrid at the bake's heights.
  *   5. Every 1871 kit, sampled: every plan bakes with a way in, nothing walkable is too low to
- *      stand in, and the plans whose rooms or flights cannot all be walked (generator defects
- *      written up in docs/INTERIORS.md) do not grow in number.
+ *      stand in and every room and flight must be reachable. Also check all sheet forms.
+ *   6. Seven split garrets and two tall shops (T-4950): replay the walk bare and in both furniture layouts.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -378,17 +378,10 @@ test('a baked layer reads back through places.js walkGrid at the bake\'s heights
   }
 });
 
-/**
- * Plans of the sample whose rooms or flights are not all walkable from the street, by cause,
- * every one a planner's (docs/INTERIORS.md, "Walking a plan"): a dog-leg hall whose upper
- * flights end on the 0.15 m strip beside another flight's well, a door that opens onto the high
- * end of a well, a garret's well cut across its standing strip under the ridge. A ratchet:
- * lower it as the planners are mended, never raise it.
- */
-const STRANDED_MAX = 3;
+// T-4950: no stranded rooms or flights in either the sample or the sheet forms.
 const PER_KIT = 6;
 
-test(`every 1871 kit, ${PER_KIT} a kit: a way in, nothing walkable too low, the stranded plans held`, () => {
+test(`every 1871 kit, ${PER_KIT} a kit: a way in, nothing walkable too low, every room and flight reached`, () => {
   const stranded = [];
   let n = 0;
   for (const t of kit.templates) {
@@ -415,7 +408,7 @@ test(`every 1871 kit, ${PER_KIT} a kit: a way in, nothing walkable too low, the 
   }
   if (stranded.length) console.log(`# ${stranded.length} of ${n} plans not walkable throughout:\n# ${stranded.join('\n# ')}`);
   assert.ok(n > 100, `${n} plans sampled`);
-  assert.ok(stranded.length <= STRANDED_MAX, `${stranded.length} plans stranded, the ratchet holds ${STRANDED_MAX}`);
+  assert.deepEqual(stranded, []);
 });
 
 // --- T-4114: the walk as the page holds it ---------------------------------------------------------
@@ -451,7 +444,61 @@ test('T-4114: the walk the page holds (packWalk) answers as baked, in 6 bytes a 
   assert.ok(n >= 20, `${n} plans compared`);
 });
 
-const STRANDED_SHEET_MAX = 2;
+test('T-4950: every room and flight from the street in split garrets and tall shops, bare and furnished', async () => {
+  const { prepareEntry, entryWalk } = await import('../interiors/lib/door.mjs');
+  const kits = {
+    period: read('interiors/furniture/period-kit.json'), dressing: read('interiors/furniture/dressing-kit.json'),
+    models: read('interiors/furniture/models.json'),
+  };
+  const shopRooms = (...counts) => ['g_sales', 'g_back_store', ...counts.flatMap((n, i) =>
+    ['front', 'hall', ...Array.from({ length: n }, (_, j) => 'room' + (j + 1)), 'back'].map((room) => `f${i + 1}_${room}`))].join(' ');
+  for (const [id, rooms, flights] of [
+    ['context1871_core_0033_001_s_r04', shopRooms(4, 3, 3, 2), 's0 s1 s2 s3'],
+    ['context1871_core_0164_004_n_r04', shopRooms(3, 3, 5, 3, 4), 's0 s1 s2 s3 s4'],
+    ['context1871_sanborn_s6_t0914', 'g_sales g_back_store g_counting r1 r2', 's0'],
+    ['context1871_curve_0265_r_070', 'g_front g_back g_hall g_room1 f1_front f1_back f1_hall f1_room1 r1 r2', 's0 s1'],
+    ['context1871_core_0096_024_s_04', 'g_front g_back g_room1 r1 r2', 's0'],
+    ['context1871_core_0224_012_n_02', 'g_front g_back g_room1 g_room2 g_ell g_room1_closet g_room2_closet r1 r2', 's0'],
+    ['context1871_core_0654_005_s_09', 'g_front g_back g_hall g_room1 g_room2 f1_front f1_back f1_hall f1_room1 f1_room2 f1_back_closet f1_room2_closet r1 r2', 's0 s1'],
+    ['context1871_core_0157_014_s_14', 'g_front g_back g_hall g_room1 g_room2 f1_front f1_back f1_hall f1_room1 f1_room2 g_ell f1_ell f1_front_closet r1 r2', 's0 s1'],
+    ['context1871_core_0598_021_n_12', 'g_front g_back g_room1 g_ell r1 r2', 's0'],
+  ]) {
+    const building = buildings.find((b) => b.id === id), bare = baked(building);
+    if (building.kit === 'commercial_5' || building.kit === 'commercial_6') {
+      const hall = bare.plan.rooms.find((r) => r.id === 'f1_hall').polygon.map((p) => p[1]);
+      const first = bare.plan.stairs[0].polygon.map((p) => p[1]);
+      assert.ok(Math.min(...first) - Math.min(...hall) >= 0.25 && Math.max(...hall) - Math.max(...first) >= 0.25,
+        `${id}: keep a step clear of the wall at each end`);
+    }
+    for (const L of bare.bake.layers) {
+      for (let c = 0; c < L.kind.length; c++) {
+        if (L.kind[c] === 1) assert.ok(L.ceil[c] - L.h[c] >= W.HEADROOM_M - 1e-6, `${id} ${L.key}: low headroom`);
+      }
+    }
+    for (const drawn of [null, false, true]) {
+      const label = `${id} ${drawn === null ? 'bare' : 'drawn=' + drawn}`;
+      const entry = drawn === null ? bare : prepareEntry({ building, template: template(building.kit), library, kits, drawn });
+      if (drawn !== null) assert.ok(entry.ok && entry.furniture?.instances.room.length, `${label}: furnished`);
+      assert.deepEqual(entry.bake.notes, [], label);
+      const { rc, nodes } = tourOf(entry);
+      assert.deepEqual(rc.rooms, new Set(rooms.split(' ')), `${label}: original rooms reached`);
+      assert.deepEqual(rc.flights, new Set(flights.split(' ')), `${label}: stairs climbed`);
+      // These buildings are through routes. A flood from both sides can miss a blocked hall.
+      for (const d of entry.bake.doors) {
+        assert.ok(rc.seen.get(d.key)[W.cellOf(entry.bake, ...d.out)], `${label}: entrance ${d.portal} cut off`);
+      }
+      // Replay the tour through the entry's wall and step checks, including the descent.
+      const walk = entryWalk(entry, bare.frame, { isOpen: () => true });
+      let last;
+      for (const node of nodes) {
+        const p = nodePoint(entry.bake, node), [e, n] = W.toWorld(bare.frame, p.x, p.z);
+        if (last) assert.ok(walk.passable(last.e, last.n, e, n, last.y), `${label}: blocked at ${p.x},${p.z}`);
+        last = { e, n, y: bare.frame.y + p.y };
+      }
+    }
+  }
+});
+
 test('T-4113: every building drawn with a sheet\'s form has a way in, nothing walkable too low, every room walked', () => {
   // The forms drawn only where an 1868-9 Sanborn sheet reads a building's storeys (kit-recipe.json
   // `when: {sheet_storeys}`): one-storey stores, a three-storey frame store, the half storeys
@@ -478,7 +525,5 @@ test('T-4113: every building drawn with a sheet\'s form has a way in, nothing wa
   }
   if (stranded.length) console.log(`# ${stranded.length} of ${n} sheet forms not walkable throughout:\n# ${stranded.join('\n# ')}`);
   assert.ok(n > 60, `${n} buildings drawn with a sheet's form`);
-  // the planners' own faults that STRANDED_MAX holds for the sample (a dog-leg hall's upper
-  // flights): a ratchet too, lowered as the planners are mended, never raised
-  assert.ok(stranded.length <= STRANDED_SHEET_MAX, `${stranded.length} sheet forms stranded, the ratchet holds ${STRANDED_SHEET_MAX}`);
+  assert.deepEqual(stranded, []);
 });

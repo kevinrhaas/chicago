@@ -1272,12 +1272,14 @@ step "Figures do not stripe themselves in a stage's light: normal bias per shado
   node tools/test_figure_shadow_acne.mjs
 step "One normal across the skin's neck seam, so no line in the light from chin to ear; no red light through a face in front of the ears, the ears keep theirs; Node only (T-4297/T-4298)" \
   node tools/test_skin_light_edges.mjs
-step "The eye's inner corner a moist pink, not the socket's red paint; the eyes carry most of a look down and the lids follow; no pale outline at a photographed child's hairline; the neck the face's colour; Node only (T-4297/T-4298)" \
+step "The eye's inner corner a moist pink, not the socket's red paint; the eyes carry a look down and the lids follow; no pale outline at a photographed child's hairline; the neck the face's colour; Node only (T-4297/T-4298)" \
   node tools/test_skin_eye_hair_r11.mjs
 step "The photograph's lamp-lit brow taken back under a child's hairline; the eye's corner a pale pink; looking down the lids leave the pupil; the review stage's sky glints in the cornea; Node only (T-4297/T-4298)" \
   node tools/test_skin_eye_hair_r12.mjs
 step "A child's solid cap drawn with a smoother outline; skin lit from behind glows at its silhouette; Node only (T-4297)" \
   node tools/test_skin_eye_hair_r13.mjs
+step "Glancing at the ground the eyes at 3 m keep the whole pupil, the iris and a catchlight, the look landing a few metres ahead, the head no further down at any draw; Node only (T-4725)" \
+  node tools/test_skin_eye_r14.mjs
 step "Where a person's hair stands out of their skin the near levels draw it finer: the body's rows kept, closed across seams, freed with its source (T-3553)" \
   node tools/test_human_fine.mjs
 step "A mouth that opens: the teeth a strip of their own behind the lips, the smile given to a visitor in front, the jaw moving with talk (T-3553)" \
@@ -10471,6 +10473,8 @@ starts_first step "Every room is dressed with textiles, wall pieces, small objec
 # shared kit, the slice inside T-4056's phone allowances (kit 40 MiB, 60 draws, 150,000 triangles).
 step "Every furniture and dressing piece has a dated, referenced model, drawn instanced inside the phone's allowances (T-4116)" \
   node --test tools/test_interiors_models.mjs
+step "1871 landmark furniture detail levels rebuild from the credited models (T-4912)" \
+  node tools/build_landmark_detail.mjs --check
 # T-4083: every 1871 shop block is put to the use of the business its card names (firm, listing,
 # sign, estimate): its street rooms furnished and dressed from that trade's recipe, the keeper's
 # home above a small shop; the shop index the page reads is what the occupancy layer gives today.
@@ -11542,6 +11546,7 @@ step "Bench frames and lamps fit both fairs on Full and Light (T-4768)" node too
 step "The grain and weathering follow each upright of both Fort Dearborn stockades (T-4868)" node tools/test_stockade_timber.mjs
 step "Pickets meet their rails in 1871 and handrails follow the 1904 rear steps (T-4869)" node tools/test_city_rail_joinery.mjs
 step "Fence rails at the 1893 fair and stair rails at the 1933 footbridge meet their supports (T-4870)" node tools/test_fair_edge_rails.mjs
+step "1893 city places: decks and rails turn with their building and carry a walker (T-4954)" node tools/test_city_places_decks_1893.mjs
 
 # T-4719 (the owner, on an iPad, 1933 dev, 2026-12-27: "a second walk surface shows through the paving as
 # we walk", on Leif Eriksen Drive by Chrysler Motors and at the Burlington locomotive). Two flat layers a
@@ -11568,6 +11573,16 @@ step "The Windows release check handles slow starts and only stops its own Chrom
 step "Corn stalks and vegetable rows keep their solid parts on approach (T-4896)" node tools/test_garden_crop_parts.mjs
 step "Street tree soil respects the 1871 boxes and 1904 planting space (T-4897)" node tools/test_tree_planting.mjs
 step "Both fair flowerbeds keep solid soil through seasonal and detail changes (T-4898)" node tools/test_flowerbed_soil.mjs
+# T-4732 (People H24 follow-up), round 14: round 13's review still saw John's pinstripes jog into a
+# Z at the lapel notch (materials/wool-r13-lapel) and the new sleeve seam a little low. The lapels
+# took the coat's pull of the upper arm and slid past their roll line when the arms came down;
+# the frock coat's chest panel, the waistcoat under it and the lapels over it are now carried on the
+# collarbone (human-trim.js holdChest), and the
+# seam's plane leans in over the arm's line to the shoulder point (fabric.js LAY.lean). Node only
+# (John's coat dressed by the page's passes, bind to idle pose), about 5 s. Not a visual review.
+# Added at the end to keep earlier steps in their --part k/N slots.
+step "John's lapels move with the chest (no shear at the notch) and the sleeve seam crosses the shoulder point (T-4732)" \
+  node tools/test_fabric_t4732_notch_seam.mjs
 
 # T-4729 (People H22 follow-up, round 14): the 1812 private's crossbelts stood about 7 mm off his
 # coat, ragged over the shoulder where the red collar came through, and ended in a band cut square
@@ -11579,6 +11594,7 @@ step "Both fair flowerbeds keep solid soil through seasonal and detail changes (
 step "The 1812 private's crossbelts lie on his coat (median 4.5 mm), smooth over the shoulder, and end in tongues, not square cuts, at the waist and back (T-4729)" \
   node tools/test_human_h22_belts.mjs
 
+
 # T-4739 (People H26 follow-up, round 14): the 1904 ridden horse floated above the road, and the
 # 1812 and 1835 ones stood a hoof up or in. The saddle horse now stands on its own drawn hoof soles
 # (riding.js placeSaddleHorse): the planted hooves meet the ground under each, and a lifted one never
@@ -11589,6 +11605,37 @@ step "The 1812 private's crossbelts lie on his coat (median 4.5 mm), smooth over
 # at the end to keep earlier steps in their --part k/N slots.
 step "Every ridden horse's hooves meet the ground at walk, trot and stand in 1812, 1835 and 1904, and 1904's stay on the carriageway (T-4739)" \
   node tools/test_saddle_hoof_ground.mjs
+# T-4743 (People H23 follow-up; the people reviews of rounds 10 to 13, clothing/six-roles-seated): sat on
+# the review's box, Frances Glessner kept her standing silhouette and the box stood bare beside her skirt,
+# from the front and the side: every panel of a seated skirt turned back along the seat, so a skirt cut
+# close at the hip lay no wider than the hips. On a seat that gives its side edges (humans.js
+# setPosture's `seat`), a skirt now lies out along the seat the way its panel faces and falls at the
+# seat's side or back (human-skirt.js seatPlan). On the real exports of ten women in long skirts
+# dressed by dress()'s own passes (Frances at every level), `bench_feet` on the box held on the CPU:
+# the box no more than BOX_CM2 (120 cm2) beside the skirt from the front, above, the sides and behind, and no
+# skirt deeper than IN_DEEP_MM into the seat; round 14 (the review of run 53147207411): and no shelf, the
+# skirt standing no more than SHELF_MM further past the seat's sides at its top than lower down, and (run
+# 53207412722) no more than TEAR_CM2 of the seat's top seen through the skirt. Node only, not a visual review. Added at the end to keep earlier steps in their --part k/N slots.
+step "Seated in a long skirt, the skirt drapes over the seat's sides and back, with no shelf past them, and the seat does not show beside it or through it (T-4743)" \
+  node tools/test_seated_skirt_spill_t4743.mjs
+
+# T-4745 (People H23 follow-up; the review of round 14's run 53147207411, clothing/potawatomi-woman-blanket-
+# close): with her hands clasped in front the Potawatomi woman's red calico sleeve cut a notch up into the
+# lower edge of her trade blanket: the clasp drew her elbows out and back, from under the blanket. A woman
+# wearing a wrap over her shoulders clasps with her elbows down at her sides (human-actions.js
+# SHOULDER_WRAP). On the real export at every level, the clasp held on the CPU: the upper sleeve seen in
+# front of the blanket at most NOTCH_CM2 from the front, quarters and sides. Node only, not a visual review.
+# Added at the end to keep earlier steps in their --part k/N slots.
+step "The Potawatomi woman's blanket stays over her sleeve with her hands clasped in front, at every level (T-4745)" \
+  node tools/test_wrap_clasp_t4745.mjs
+# T-4727 (People H22 round 14, the round 13 review's pictures, collars/john-turn-f04..f06): a nick at
+# the front of John Glessner's armhole. On the real exports dressed by dress()'s own passes (CPU): in
+# the pit of every sleeved coat's arm (John, the coachman, Peck, the 1812 private; LOD0 and LOD1) few
+# edges folded over, the shading normal near its posed surface and evened along the cloth in every
+# pose. Mary Reynolds' apron strap (T-4728) is measured and printed, not gated. Not a visual review.
+# Added at the end to keep earlier steps in their --part k/N slots.
+step "Coat armpits no longer fold or shade as a nick (T-4727)" \
+  node tools/test_human_h22_round14.mjs
 
 check_summary
 exit $CHECK_FAILED
@@ -11604,3 +11651,5 @@ exit $CHECK_FAILED
 # --part k/N slots.
 step "1871 walk ends that ran past a block are spread before its corner, not piled at it (T-4322)" \
   node tools/test_group_keep_behind.mjs
+step "1893 west downtown, Englewood, Ashland Boulevard and the stock yards stand on their surveyed lots and build in both details (T-4935, T-4936)" \
+  sh -c 'python3 tools/test_downtown_west_1893.py --check && node tools/test_downtown_west_1893.mjs && python3 tools/build_district_contexts_1893.py --check'

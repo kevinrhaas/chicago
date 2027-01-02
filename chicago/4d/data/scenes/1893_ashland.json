@@ -73,6 +73,41 @@
       "yaw_deg": 310.6,
       "pitch_deg": -26,
       "altitude_m": 55
+    },
+    {
+      "id": "harrison_front_door",
+      "label": "Mayor Harrison’s front door",
+      "short": "The front door",
+      "local_e": -2411.63,
+      "local_n": -1027.27,
+      "yaw_deg": 269.1,
+      "pitch_deg": 9
+    },
+    {
+      "id": "harrison_front_walk",
+      "label": "The walk from Mayor Harrison’s door to the gate",
+      "short": "The front walk",
+      "local_e": -2412.18,
+      "local_n": -1023.87,
+      "yaw_deg": 95.3
+    },
+    {
+      "id": "chalmers_house_front",
+      "label": "Opposite Mayor Harrison’s house",
+      "short": "Across the boulevard",
+      "local_e": -2384.7,
+      "local_n": -1022.37,
+      "yaw_deg": 261.2,
+      "pitch_deg": 7
+    },
+    {
+      "id": "ashland_adams_corner",
+      "label": "Ashland Boulevard at Adams Street",
+      "short": "Adams Street",
+      "local_e": -2404.6,
+      "local_n": -863.1,
+      "yaw_deg": 82.9,
+      "pitch_deg": 2
     }
   ],
   "note": "Ashland Boulevard at Jackson on 1 July 1893, where Mayor Carter Harrison lived. His house follows a photograph; its neighbours follow later insurance maps, an atlas of 1886 and bird’s-eye views of 1898."

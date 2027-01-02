@@ -70,6 +70,10 @@ Measure the first walk separately from a return along the same route. Check near
 
 Compare party sizes and gaps on the two Midways with dated views. Keep the visible sample separate from the historical attendance tables. Watch a whole turn on a narrow passage before widening a party there.
 
+## Photographic comparisons and approaches at the 1933 fair (T-4884, T-4885, T-4886, T-4894)
+
+Check the 27 remaining bare shoreline stretches against period views, starting with Administration, Shedd and the Dairy Building. Verify the western streetcar connection at 23rd Street and the South Entrance position separately. A dated photograph or lease plan could identify the two probable poultry houses and settle their dimensions. See the [paired views](RESEARCH/worlds-fairs/1933/FOREGROUNDS.md) and [poultry lot research](RESEARCH/worlds-fairs/1933/POULTRY.md).
+
 ## Admission and boarding at the 1933 fair (T-4755)
 
 Seek a July 1 Adler programme, an Electrical Building plan showing the GE auditorium entrance and a promenade photograph of pageant admission. Check the four inferred gate lanes and Soldier Field boarding positions against ground-level photographs before extending the fences. See [the five sites and their sources](RESEARCH/worlds-fairs/1933/FAIR-LINES.md).

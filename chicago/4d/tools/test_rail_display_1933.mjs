@@ -58,6 +58,30 @@ for(const tier of ['full','light']) {
  assert.equal(pieces[1].piece.name,'context:fair:showroom-glass');
  assert.equal(decks.length,49);
  const {piece,pick}=pieces[0],v=piece.geometry.attributes.position;
+ // T-4885. Probe the two different bell heights in NBY 2768, then
+ // look across the rails at each exposed crank pin and the main rod.
+ for (const [part,bellT,bellTop,driver,cross,radius] of [
+   [2,1.43,4.432,6.44,4.34,.9906],[3,.401,1.78,5.24,3.83,.99]
+ ]) {
+   const [a,b,,c]=rec.parts[part].pts;
+   const dir=new THREE.Vector3(b[0]-a[0],0,a[1]-b[1]).normalize();
+   const across=new THREE.Vector3(dir.z,0,-dir.x);
+   const world=(t,u,z)=>new THREE.Vector3((a[0]+c[0])/2,datum+z,-(a[1]+c[1])/2)
+     .addScaledVector(dir,t).addScaledVector(across,u);
+   const surface=(p,normal)=>{
+     const hit=new THREE.Raycaster(p.clone().addScaledVector(normal,.035),normal.clone().negate(),0,.07)
+       .intersectObject(piece,false)[0];
+     assert(hit && hit.point.distanceTo(p)<.002,tier+' missing locomotive fitting '+part+' at '+p.toArray());
+     assert.equal(pick(hit.faceIndex).id,rec.id);
+   };
+   surface(world(bellT,.03,bellTop),new THREE.Vector3(0,1,0));
+   for(const s of [-1,1]){
+     const t=driver+(s>0 ? .21 : -.29), z=.245+radius-(s>0 ? .29 : .21);
+     const side=across.clone().multiplyScalar(s);
+     surface(world(t,s*1.101,z+.04),side);
+     surface(world((cross+t+2.12)/2,s*1.22,(1.04+z)/2),side);
+   }
+ }
  // T-4720. This small triangle fell between samples of the metre grid.
  const apronAt=(e,n)=>new THREE.Raycaster(new THREE.Vector3(e,datum+.3,-n),
    new THREE.Vector3(0,-1,0),0,.4).intersectObject(piece,false)[0];

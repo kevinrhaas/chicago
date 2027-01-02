@@ -63,7 +63,8 @@ def frame(scene, put, looking):
     pp = post.get_editor_property('settings')
     for k, v in {'auto_exposure_method': unreal.AutoExposureMethod.AEM_HISTOGRAM, 'auto_exposure_bias': 0.0,
                  'auto_exposure_min_brightness': day['ev100_min'], 'auto_exposure_max_brightness': day['ev100_max'],
-                 'local_exposure_highlight_contrast_scale': HIGHLIGHT, 'local_exposure_shadow_contrast_scale': SHADE}.items():
+                 'local_exposure_highlight_contrast_scale': HIGHLIGHT, 'local_exposure_shadow_contrast_scale': SHADE,
+                 **({'lumen_max_roughness_to_trace_reflections': rules.MIRRORS_UNTIL[scene['id']]} if scene['id'] in rules.MIRRORS_UNTIL else {})}.items():
         pp.set_editor_property('override_' + k, True)
         pp.set_editor_property(k, v)
     post.set_editor_property('settings', pp)

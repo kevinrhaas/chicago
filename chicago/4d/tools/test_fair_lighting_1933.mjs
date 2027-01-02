@@ -45,7 +45,8 @@ assert.equal(fairSpray([],ground,'light'),null);
 for(const tier of ['light','full']){
   relight(60);
   const pack=await createFairDistricts([{year:'1933',buildings:sites}],ground,null,tier,createFairFlags(null,tier));
-  const seen=new Map(),court=new Set();
+  const seen=new Map(),court=new Set(),louvers=new Map();
+  let thermometerTop=0,mercury=0;
   const pylons=sites.find(b=>b.id==='federal_building').parts.filter(p=>p.style==='tower')
     .map(({pts})=>({x:pts.reduce((s,p)=>s+p[0]/pts.length,0),
                    z:pts.reduce((s,p)=>s-p[1]/pts.length,0),faces:new Set()}));
@@ -99,6 +100,19 @@ for(const tier of ['light','full']){
       assert.ok((byte&15)<16); // T-4451: sixteen finishes
       if(!seen.has(id))seen.set(id,new Set());
       seen.get(id).add(byte>>4);
+      if(id==='havoline_thermometer'){
+        // The three neon columns stop below the hoods. In the Guide,
+        // p.103, the numerals are dark and only the upper slots shine.
+        const y=[0,1,2].map(k=>at.getY(i+k)-4);
+        const low=Math.min(...y),high=Math.max(...y);
+        thermometerTop=Math.max(thermometerTop,high);
+        if((byte>>4)===11){
+          assert.ok(low>52 && high<57,'no glowing scale numerals');
+          const level=low.toFixed(2);
+          louvers.set(level,(louvers.get(level)??0)+1);
+        }
+        if((byte>>4)===6 && high>50 && low<7)mercury++;
+      }
       if(id==='federal_building'){
         const {position:p,color}=mesh.geometry.attributes;
         const y=[0,1,2].map(k=>p.getY(i+k)-4);
@@ -148,6 +162,10 @@ for(const tier of ['light','full']){
     inspect(piece,i=>pick(i).id);
   }
   assert.equal(pack.pieces.filter(p=>p.piece.name==='context:fair:showroom-glass').length,1);
+  assert.equal(louvers.size,4,'four banks of light above the thermometer scales');
+  for(const n of louvers.values())assert.equal(n,6,'one slot in each of three faces');
+  assert.equal(mercury,6,'three tall neon columns');
+  assert.ok(Math.abs(thermometerTop-200*.3048)<.001,'the crown is included in the Guide height');
   assert.equal(pylons.length,3);
   for(const tower of pylons)assert.deepEqual(tower.faces,new Set(['gold','white']));
   assert.deepEqual(court,new Set(['stairs','water','jets','canopy']));

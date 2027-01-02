@@ -109,12 +109,15 @@ def main():
         print(f'STEP {label}', flush=True)
         began = time.time()
         with log.open('w') as output:
-            done = subprocess.run([str(x) for x in command], env=environment, stdout=output,
-                                  stderr=subprocess.STDOUT, timeout=timeout)
+            try:
+                code = subprocess.run([str(x) for x in command], env=environment, stdout=output,
+                                      stderr=subprocess.STDOUT, timeout=timeout).returncode
+            except subprocess.TimeoutExpired:
+                code = f'none: stopped after {timeout} s'
         minutes[label] = round((time.time()-began)/60, 1)
-        if check and done.returncode:
+        if check and code:
             print('\n'.join(log.read_text(errors='replace').splitlines()[-60:]), flush=True)
-            raise SystemExit(f'{label} failed with code {done.returncode}')
+            raise SystemExit(f'{label} failed with code {code}')
         return log.read_text(errors='replace')
 
     # A crashed unattended editor otherwise sends its logs to Epic.
@@ -143,8 +146,13 @@ def main():
             raise SystemExit(f'The package has no {made}')
     # No graphics card on a build machine: this proves the packaged app loads the town and walks,
     # not that it draws.
-    walked = run('walk', [launcher, '-ChicagoWalkTest', '-nullrhi', '-unattended', '-nosound', '-stdout',
+    # A Windows app need not write to the console that started it, so its own log file is read too.
+    own_log = project/'Scripts/walk-app.log'
+    starter = binary if args.platform == 'Win64' else launcher
+    walked = run('walk', [starter, '-ChicagoWalkTest', f'-abslog={own_log}', '-nullrhi', '-unattended', '-nosound', '-stdout',
                           '-FullStdOutLogOutput'], check=False, timeout=900)
+    if own_log.exists():
+        walked += own_log.read_text(errors='replace')
     receipt = {
         'source_commit': args.commit, 'platform': args.platform, 'engine': found, 'configuration': 'Development',
         'pixel_streaming': plugin, 'binary_sha256': hashlib.sha256(binary.read_bytes()).hexdigest(),

@@ -121,7 +121,7 @@ function checkShells(city, houses, expected, terrain) {
   const other = 2+4+city.doc.central_elevators.length+city.doc.background_massing.masses.length;
   // T-4936: the blocks west of Dearborn and the city buildings matched to photographs.
   assert.equal(city.doc.west_fronts.length,609);
-  const west = city.doc.west_fronts.length+city.doc.city_places.length;
+  const west = city.doc.west_fronts.length+city.doc.city_places.filter((p) => p.parts?.length).length;   // the Van Buren viaduct is no building
   assert.equal(city.census.buildings,470+739+100+other+west+expected.length);
   city.group.updateMatrixWorld(true);
   checkYards(city,terrain);

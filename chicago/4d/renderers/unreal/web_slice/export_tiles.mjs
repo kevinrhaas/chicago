@@ -37,7 +37,7 @@ import { packer, join as joinPlants } from './plants_export.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const args = Object.fromEntries(process.argv.slice(2).reduce((a, v, i, all) => {
-  if (v.startsWith('--')) a.push([v.slice(2), all[i + 1] && !all[i + 1].startsWith('--') ? all[i + 1] : 'true']);
+  if (/^--[\w-]+=/.test(v)) a.push([v.slice(2, v.indexOf('=')), v.slice(v.indexOf('=') + 1)]); else if (v.startsWith('--')) a.push([v.slice(2), all[i + 1] && !all[i + 1].startsWith('--') ? all[i + 1] : 'true']);
   return a;
 }, []));
 export const SCHEMA = 'chicago4d-tiles/1';
@@ -67,7 +67,7 @@ if (args.day) { if (!/^\d{4}-\d\d-\d\d$/.test(args.day)) { console.error('--day 
 const ahead = clockAhead(scene);
 const fieldMeta = `data/terrain/epochs/${scene.terrain_epoch}/heightfield.json`, fieldBin = fieldMeta.replace('.json', '.bin');
 const hashOf = (rel) => { const b = fs.readFileSync(path.join(ROOT, rel)); return { path: rel, bytes: b.length, sha256: sha256(b) }; };
-const exporterFiles = ['export_tiles.mjs', 'tile_capture.js', 'web_drawing.js', 'texture_positions.js', 'still_layers.js', 'scene_day.mjs', 'tile_capture_fairs.js', 'web_shaders.mjs', 'web_shaders.json', ...(args.flora ? ['flora_corridor.js'] : [])].map((f) => { const b = fs.readFileSync(path.join(HERE, f)); return { path: `renderers/unreal/web_slice/${f}`, bytes: b.length, sha256: sha256(b) }; });
+const exporterFiles = ['export_tiles.mjs', 'tile_capture.js', 'web_drawing.js', 'texture_positions.js', 'still_layers.js', 'scene_day.mjs', 'tile_capture_fairs.js', 'tile_capture_1893.js', 'tile_capture_fair33.js', 'web_shaders.mjs', 'web_shaders.json', ...(args.flora ? ['flora_corridor.js'] : [])].map((f) => { const b = fs.readFileSync(path.join(HERE, f)); return { path: `renderers/unreal/web_slice/${f}`, bytes: b.length, sha256: sha256(b) }; });
 const exporterDigest = payloadDigest(exporterFiles);
 
 /* ---- is anything different? ---- */
@@ -102,7 +102,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
 const read = new Set(), absent = new Set(), got = new Map(), coming = new Map();
 // Every file goes to a staging folder beside the export first: a failed run changes nothing.
 const STAGE = `${OUT}.staging-${process.pid}`;
-const safe = /^((tiles\/(e-?\d+_n-?\d+|outer)|prototypes|materials)\/[A-Za-z0-9_-]+\.(glb|json)|plants\/e-?\d+_n-?\d+\.bin)$/;
+const safe = /^((tiles\/(e-?\d+_n-?\d+|outer)|prototypes|materials)\/[A-Za-z0-9_-]+\.(glb|json)|plants\/e-?\d+_n-?\d+\.bin|sward\/far\.bin)$/;
 const plants = args.plants && packer({ here: HERE, out: OUT, manifest: prev, minutes: Number(args.plants) || 5, only: prev.partial ? new Set(Object.keys(prev.tiles)) : null });
 if (plants && !plants.left().length) { const done = joinPlants(HERE, OUT, payloadDigest); console.log(JSON.stringify({ year: YEAR, plants: done, seconds: secs() })); process.exit(done.joined ? 0 : 1); }
 let victim = null, opened = 0, planted = null;
@@ -124,7 +124,7 @@ const server = http.createServer((req, res) => {
     });
     return;
   }
-  const own = url.match(/^\/__tiles\/(tile_capture|tile_capture_fairs|web_drawing|texture_positions|still_layers|flora_corridor|plants_year|plants_pack)\.js$/);
+  const own = url.match(/^\/__tiles\/(tile_capture|tile_capture_fairs|tile_capture_1893|tile_capture_fair33|web_drawing|texture_positions|still_layers|flora_corridor|plants_year|plants_pack)\.js$/);
   if (own) { res.writeHead(200, { 'content-type': 'text/javascript' }); fs.createReadStream(path.join(HERE, `${own[1]}.js`)).pipe(res); return; }
   if (url === '/renderers/web/index.html') opened++;
   let file = path.join(ROOT, url);

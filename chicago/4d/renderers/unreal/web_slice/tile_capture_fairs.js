@@ -14,6 +14,8 @@
  * Nothing is placed or shaped here by a rule of its own.
  */
 import * as THREE from 'three';
+import { SAYS as SAYS93, photoCorners, coatCorners, faceCorners, coatRecord } from './tile_capture_1893.js';
+import { fair33Numbers, second33 } from './tile_capture_fair33.js';
 
 /** Layers of these pages that are people. */
 export const PEOPLE_LAYERS = new Set(['fair sitters', 'fair riders', 'fair crowd far (T-4430)']);
@@ -170,6 +172,7 @@ const RECIPES = [
   [/fair-(?:tread|worn|plank)-1893|shader=>\{\s*if \((?:plank|worn)\)/, 'fair_street', 'fair-paving-1893.js'],
   [/1933-finish/, 'fair_finish33', 'fair-materials-1933.js'],
   [/1933-paving/, 'fair_walk33', 'fair-walks.js'],
+  [/fair-fence-4624/, 'fair_fence33', 'edges-1933.js'],
   [/surface-1933/, 'fair_surface33', 'ground-materials-1933.js'],
   [/fair-hedges-1933/, 'fair_hedge33', 'hedges-1933.js'],
   [/fair-flags-1933/, 'fair_flag33', 'fair-flags-1933.js'],
@@ -183,33 +186,35 @@ export function recipeOf(m, mesh = '') {
   const record = { recipe: by.map(([, n]) => n), files: by.map(([, , f]) => f) };
   // finish1893's kind of paving: in the key for loose and sheet surfaces, else the walk's own name. Every street of context.js is 'path', and its walks go by a number.
   if (record.recipe.includes('fair_street')) record.paving = /fair-tread-1893:(\w+)/.exec(key)?.[1] ?? (/fair-worn-1893/.test(key) ? 'worn' : /walk:([a-z]\w*)/.exec(mesh)?.[1] ?? 'path');
+  if (record.paving && /fair-joints/.test(key)) record.joints = true;      // fair-walks.js cuts bricks or slabs into it
   const mode = /fair-finish-1893-\d+:(?:atlas:)?(\w+)/.exec(key)?.[1]; if (mode) record.coat = mode;
   const bump = /fair-photo-1893-\d+:(\d)/.exec(key)?.[1]; if (bump) record.photo_relief = bump === '1';
   // 1933: a walk by its finish (the web tints and grinds each its own way), a hedge by its mass or its sprays, and what
   // applySurface1933 was given, word for word. Two surfaces alike but for that are kept apart by its mark in the name.
-  const kind = /1933-paving-\d+:(\w+)/.exec(key)?.[1]; if (kind) Object.assign(record, { paving: /walk:(\w+)/.exec(mesh)?.[1] ?? kind, frame: kind });
+  const kind = /1933-paving-\d+:(\w+)/.exec(key)?.[1]; if (kind) Object.assign(record, { paving: /walk:(\w+)/.exec(mesh)?.[1] ?? (/:leif_eriksen$/.test(mesh) ? 'drive' : kind), frame: kind });
+  if (record.recipe.includes('fair_finish33')) { if (!m.vertexColors) throw new Error(`${mesh}: a finish of 1933 without a colour at its corners`); if (m.map) record.sheet = true; }
   const leaf = /fair-hedges-1933-(\d)/.exec(key)?.[1]; if (leaf) record.leaf = leaf === '0' ? 'mass' : 'sprays';
   const given = /surface-1933-\d+:([^|]*)/.exec(key)?.[1].trim();
   if (given) record.surface = Object.fromEntries(given.split(/ (?=[A-Z])/).map((q) => q.split(' ')).map(([k, v]) => [k.toLowerCase(), v ? Number(v) : true]));
   const mark = given && [...given].reduce((h, q) => Math.imul(h ^ q.charCodeAt(0), 16777619) >>> 0, 2166136261).toString(16).padStart(8, '0').slice(0, 4);
-  return { name: [record.recipe.join('_').replace(/_fair_/g, '_'), kind && record.paving, record.leaf, mark, mode?.replace('FAIR_', '').toLowerCase()].filter(Boolean).join('_'), record };
+  return { name: [record.recipe.join('_').replace(/_fair_/g, '_'), (kind || record.paving === 'worn') && record.paving, record.leaf, mark, mode?.replace('FAIR_', '').toLowerCase()].filter(Boolean).join('_'), record };
 }
 
 const numbered33 = (record) => record.frame === 'road' || !!record.surface?.codes;
 
 /** What a face is made of, for the two recipes that choose by face: the photograph's family stays the attribute
  *  aFairFamily (written as the vertex colour's alpha, value / 255), and the coat's kind goes into the second UV's x as
- *  it stands, its packed corners too. 0 where the web gives none, which is what its shader reads there.
+ *  it stands, the packed corners of a crystal strip taken apart. 0 where the web gives none, which is what its shader reads there. The rest: tile_capture_1893.js.
  *  1933 has two numbers a corner: where it lies across a road (x, -1 to 1) and the code of its ground material (y). */
 export function faceKinds(g, record) {
   const n = g.attributes.position?.count; if (!n) return;
-  if (record.recipe.includes('fair_photo')) { if (!g.attributes.aFairFamily) g.setAttribute('aFairFamily', new THREE.BufferAttribute(new Uint8Array(n), 1)); record.family = 'COLOR_0.a * 255: aFairFamily'; }
-  if (record.recipe.includes('fair_coat') && !g.attributes.uv1) { const o = g.attributes.aFairObject, U = new Float32Array(n * 2); if (o) for (let i = 0; i < n; i++) U[i * 2] = o.getX(i); g.setAttribute('uv1', new THREE.BufferAttribute(U, 2)); }
-  if (record.recipe.includes('fair_coat')) record.face = 'TEXCOORD_1.x: aFairObject (low three bits the kind, bits 3 and 4 the corner of a crystal strip, 64 and up a staff hall)';
-  if (!numbered33(record)) return;
+  if (record.recipe.includes('fair_photo')) { if (!g.attributes.aFairFamily) g.setAttribute('aFairFamily', new THREE.BufferAttribute(new Uint8Array(n), 1)); record.family = 'COLOR_0.a * 255: aFairFamily'; if (!record.recipe.includes('fair_coat')) { g.userData.corners = photoCorners; record.corners = SAYS93.photo; } }
+  if (record.recipe.includes('fair_coat')) { if (!g.attributes.uv1) g.setAttribute('uv1', new THREE.BufferAttribute(coatCorners(g, record), 2)); record.corners = SAYS93.coat; g.userData.corners = faceCorners; g.userData.paved = record.coat === 'FAIR_STONE'; g.userData.crystal = record.coat === 'FAIR_HALL'; }
+  if (!numbered33(record)) { fair33Numbers(g, record); return; }
   const { aAcross: x, aSurface33: y, uv1 } = g.attributes; if (uv1 && !g.userData.numbers33) throw new Error('a surface of 1933 with a second UV of its own: its two numbers have no place');
   if (!uv1) { const U = new Float32Array(n * 2); for (let i = 0; i < n; i++) { U[i * 2] = x ? x.getX(i) : 0; U[i * 2 + 1] = y ? y.getX(i) : 0; } g.setAttribute('uv1', new THREE.BufferAttribute(U, 2)); g.userData.numbers33 = true; }
   record.corner = 'TEXCOORD_1.x: aAcross (0 where the web gives none); TEXCOORD_1.y: aSurface33 (the layer + 2, 0 for the layer of the record)';
+  fair33Numbers(g, record);
 }
 
 /** The numbers the shaders of 1933's South Side read at a corner, where web_south.py looks for them: the kind of surface
@@ -439,19 +444,24 @@ export async function fairLayer(layer, top, { a, scene, port, prototype, place, 
   }
   /* -- write them down -- */
   // A surface with no name of its own goes by its recipe, and its record says what the recipe was given.
-  const made = new Map(), sort = async (m, name, shapes) => {
+  const made = new Map(), sort = async (m, name, shapes, o = null) => {
     if (!/^Mesh/.test(m?.type ?? '') || (m.name && !made.has(m))) return;
-    const r = made.get(m) ?? recipeOf(m, name); made.set(m, r); m.name = r.name;
+    const r = made.get(m) ?? recipeOf(m, name);
+    if (o && r.record.recipe.includes('fair_coat')) {      // a coat asks where its piece stands: one that stands elsewhere is another material
+      const more = coatRecord(r.record, o, m), said = JSON.stringify(more); if (r.coat && r.coat !== said) throw new Error(`${name}: one coat on pieces that stand in two ways`);
+      if (!r.coat) { r.coat = said; Object.assign(r.record, more); if (more.frame) r.name += more.frame === 'many' ? '_many' : `_${[...JSON.stringify(more.frame)].reduce((h, q) => Math.imul(h ^ q.charCodeAt(0), 16777619) >>> 0, 2166136261).toString(16).padStart(8, '0').slice(0, 4)}`; }
+    }
+    made.set(m, r); m.name = r.name;
     if (softShade(m)) { m.userData.seeThroughPicture = true; if (!out.soft.includes(name)) out.soft.push(name); }
     // The surf along the shore of 1933 drifts with the clock (lake-shore-1933.js): it is held where it starts, or no two exports are alike.
     if (/:lake_shore_1933:wash$/.test(name) && m.map) m.map.offset.set(0, -0.05);
-    const ported = await port(m, m.vertexColors), { id } = ported; if (r.record.recipe.includes('fair_coat') || r.record.recipe.includes('fair_wall33') || numbered33(r.record) || r.record.recipe.some((k) => SOUTH[k] || PIECES[k])) ported.channels.add(1);
+    const ported = await port(m, m.vertexColors), { id } = ported; if (r.record.recipe.includes('fair_coat') || r.record.recipe.includes('fair_wall33') || numbered33(r.record) || second33(r.record) || r.record.recipe.some((k) => SOUTH[k] || PIECES[k])) ported.channels.add(1);
     for (const g of shapes) { faceKinds(g, r.record); southNumbers(g, m, r.record); }
     const was = out.recipes[id], now = JSON.stringify(r.record);
     if (was && JSON.stringify(was) !== now) throw new Error(`${id} is made in two ways: ${JSON.stringify(was)} and ${now} (${name})`);
     out.recipes[id] = r.record;
   };
-  for (const o of meshes) if (shownOnce.has(o)) for (const m of [o.material, lists.get(o)?.swap?.near[1], lists.get(o)?.swap?.far[1]].flat()) if (m) await sort(m, o.name || '', [o.geometry]);
+  for (const o of meshes) if (shownOnce.has(o)) for (const m of [o.material, lists.get(o)?.swap?.near[1], lists.get(o)?.swap?.far[1]].flat()) if (m) await sort(m, o.name || '', [o.geometry], o);
   const M = new THREE.Matrix4(), plain = [], folds = new Map(), extra = [], put = (o, name) => { (out.moving[name] ??= []).push(o); };
   for (const o of meshes) {
     const name = o.name || 'mesh', list = lists.get(o);

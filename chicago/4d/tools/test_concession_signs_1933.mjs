@@ -57,5 +57,29 @@ for(const tier of ['light','full']){
   check(mills,0,0,.246,1.191,1.41,30);
   check(mills,0,0,.246,1.42,1.63,26);
   check(gate,5,4,.191,3.42,3.97,16);
-  console.log(tier,'Paris, Duke Mills and the village gate verified');
+  // T-4885. Count horizontal enamel tops, folding seats and the two
+  // sloping awnings in the local frame of the south row of the court.
+  const south=footprints.find(q=>q.id===gate.id+':3');
+  const [,,b,a]=south.pts;
+  const dx=b[0]-a[0],dn=b[1]-a[1],w=Math.hypot(dx,dn);
+  const local=([e,n,h])=>[((e-a[0])*dx+(n-a[1])*dn)/w,((e-a[0])*dn-(n-a[1])*dx)/w,h];
+  const cafe=walls.get(gate.id).map(t=>t.map(local)).filter(t=>
+    t.every(([x,z])=>x>-1.3&&x<10.8&&z>.01&&z<1.8));
+  const level=y=>cafe.filter(t=>t.every(([,z,h])=>z>.45&&Math.abs(h-y)<.001));
+  assert.equal(level(.826).length,3*(tier==='light'?6:10),'three café tables');
+  assert.equal(level(.531).length,12,'six folding chairs');
+  assert.equal(cafe.filter(t=>t.every(([,z,h])=>Math.abs(z-.83)<.001&&h>=1.76&&h<=1.811)).length,
+    24*(tier==='light'?2:4),'twelve scallops on each awning');
+  for(const [p,q] of south.pts.map((p,i)=>[p,south.pts[(i+1)%south.pts.length]]))
+    assert(south.walls.some(({a,b})=>a===p&&b===q),'original south wall retained');
+  const guards=south.walls.map(({a,b})=>[local(a),local(b)]).filter(t=>t.some(([,z])=>z>.01));
+  assert(guards.some(t=>t.every(([x,z])=>x<2&&z>1.45))&&
+    guards.some(t=>t.every(([x,z])=>x>6&&z>1.42)),'table groups have collision boundaries');
+  assert(guards.every(t=>t.every(([x,z])=>z<1.8&&(x<1.6||x>6.7))),'five metres clear at the counter');
+  for (const {piece} of pieces) {
+    const normals=piece.geometry.getAttribute('normal');
+    for(let i=0;i<normals.count;i++)
+      assert(Math.hypot(normals.getX(i),normals.getY(i),normals.getZ(i))>.99,'degenerate face');
+  }
+  console.log(tier,'Paris, Duke Mills, the village gate and Tavern café verified');
 }

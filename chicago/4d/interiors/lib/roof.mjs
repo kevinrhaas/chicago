@@ -300,7 +300,7 @@ export function layoutRoof(ctx) {
       if (shut.some((dr) => !dr.id)) continue;
       const without = new Set(shut.map((dr) => dr.id));
       if (shut.length && !allReached(ids, portals, links, without)) continue;
-      return { ...c, shut: without, moved };
+      return { ...c, foot, shut: without, moved };
     }
     return null;
   };
@@ -383,9 +383,21 @@ export function layoutRoof(ctx) {
     made.push(ctx.room(`r${i + 1}`, L, kind, poly, { form: kinds[kind].ceiling.form, height_m: Math.min(peak, round(level.height_m - ROOF_M)) }));
   });
   if (made.length !== pieces.length) return { reason: 'a room under the roof is not a simple outline' };
+  const [west, , east] = boxOf(chosen.poly);
   zs.forEach((z, i) => {
-    const c = clamp(0, zd.x[0] + 0.4, zd.x[1] - 0.4);
-    ctx.portal('doorway', made[i], made[i + 1], [[c - 0.375, z], [c + 0.375, z]], { head_m: DOOR_HEAD_M });
+    const lo = zd.x[0] + 0.4, hi = zd.x[1] - 0.4;
+    let c = clamp(0, lo, hi);
+    // T-4950: a partition close to a transverse stair can leave the door
+    // opening straight onto the well. Keep the whole opening under the
+    // gable and move it to the nearer clear end of the flight.
+    const gap = Math.max(chosen.zr[0] - z, z - chosen.zr[1]);
+    if (t.shop && t.half_storey && chosen.across && gap < WELL_PASSAGE_M) {
+      if (c > west - 0.4 && c < east + 0.4) {
+        const ends = [west - 0.4, east + 0.4].filter((x) => x >= lo && x <= hi);
+        if (ends.length) c = round(ends.sort((a, b) => Math.abs(a) - Math.abs(b))[0]);
+      }
+    }
+    ctx.portal('doorway', made[i], made[i + 1], [[round(c - 0.375), z], [round(c + 0.375), z]], { head_m: DOOR_HEAD_M });
   });
   const head = made[pieces.findIndex((pc) => chosen.zr[0] >= pc.z[0] - 1e-6 && chosen.zr[1] <= pc.z[1] + 1e-6)];
   if (!head) return { reason: 'the flight crosses a wall under the roof' };
@@ -396,5 +408,22 @@ export function layoutRoof(ctx) {
     polygon: chosen.poly, width_m: chosen.fw, risers: chosen.fl.risers, tread_m: chosen.fl.tread_m,
     grade: 'reconstructed', sources: [],
   };
+  // T-4950: along a narrow ridge the well can divide the only strip
+  // with standing height. Arrive on the side with the partition door.
+  // Check the new foot still connects to the passage tested downstairs.
+  if (zs.length && !chosen.across && (t.roof === 'gable' || t.roof === 'hip')
+      && Math.max(west - z2.x[0], z2.x[1] - east) < WELL_PASSAGE_M) {
+    const dir = Math.sign(zs[0] - chosen.c[1]), foot = dir > 0 ? 0 : 1;
+    const landing = chosen.lands[foot], room = chosen.host.polygon;
+    const gap = Math.max(chosen.zr[0] - zs[0], zs[0] - chosen.zr[1]);
+    // The fallback search can use a short landing at its tested foot.
+    // A change of foot needs the full landing and a path to the tested one.
+    const start = chosen.ends[foot];
+    const usable = start === chosen.foot || (contains(room, landing)
+      && reachedFrom(room, chosen.poly, start, [{ at: chosen.foot }], chosen.margin, below)?.[0]);
+    if (gap >= WELL_PASSAGE_M && usable && !below.some((well) => overlap(well, landing))) {
+      stair.climbs = [0, dir];
+    }
+  }
   return { level, stair };
 }

@@ -22,9 +22,9 @@ The fair's [Official Guide, Book of the Fair](https://archive.org/details/offici
 
 ## Remaining evidence gaps
 
-Several labels on the insurance plan describe lots or open attractions. The Pueblo, Ernest Thompson Seton and American Legion parcels, bus station, Pal-Waukee Airport, Goodyear, All Africa, National Poultry Council and Days of ’49 need stronger building evidence. The scan ends near the South Entrance. The approach to Oakwood extends beyond its coverage.
+Several labels on the insurance plan describe lots or open attractions. The Pueblo, Ernest Thompson Seton and American Legion parcels, bus station, Pal-Waukee Airport, Goodyear, All Africa and Days of ’49 need stronger building evidence. The scan ends near the South Entrance. The approach to Oakwood extends beyond its coverage.
 
-The guide’s foldout (scan leaf 8) identifies further exhibits. The [Whiting–Nash tower](NASH.md) (90) follows the plan on guide p. 221. Check Casino de Alex (106) and Advertising Cinema (107) against a later engineering plan first. Farther south, check the poultry exhibit (93), Days of ’49 (94), Great Beyond (96), Ukrainian Pavilion (97) and Mexican Village (100). In a trial affine fit, leaving out one common point at a time produced differences of roughly 5–15 m near the transport group and 22–122 m toward the gate. That uncertainty can exceed the width of individual buildings. These symbols remain leads for research.
+The guide’s foldout (scan leaf 8) identifies further exhibits. The [Whiting–Nash tower](NASH.md) (90) follows the plan on guide p. 221. Check Casino de Alex (106) and Advertising Cinema (107) against a later engineering plan first. Farther south, check Days of ’49 (94), Great Beyond (96), Ukrainian Pavilion (97) and Mexican Village (100). In a trial affine fit, leaving out one common point at a time produced differences of roughly 5–15 m near the transport group and 22–122 m toward the gate. That uncertainty can exceed the width of individual buildings. These symbols remain leads for research.
 
 ## Checks
 
@@ -95,4 +95,4 @@ See [Model homes and building exhibits](MODEL-HOMES.md) for the guide photograph
 
 ## The open field south of Travel and Transport (T-4435)
 
-The round-4 audit asked to fill the bare field between the Illinois Central and Leif Eriksen Drive, south of Travel and Transport, only with what the April Sanborn plan shows. Image 5 (x 0-5200, y 4000-7605) draws there only dashed allotments, lettered NATIONAL POULTRY COUNCIL, DAYS OF '49 and MACHINERY DEMONSTRATION FIELD, with no building outline in them. Everything it does draw is already in the model: the toilets and transformer house, the Domestic Animals hall and the concession row. So the field is left open: nothing on the plan places a structure, and filling the allotments would be invention.
+The round-4 audit asked to fill the bare field between the Illinois Central and Leif Eriksen Drive, south of Travel and Transport, only with what the April Sanborn plan shows. Image 5 (x 0-5200, y 4000-7605) draws there only dashed allotments, lettered NATIONAL POULTRY COUNCIL, DAYS OF '49 and MACHINERY DEMONSTRATION FIELD, with no building outline in them. Everything it does draw is already in the model: the toilets and transformer house, the Domestic Animals hall and the concession row. The [two probable poultry houses](POULTRY.md) on lot 93 now follow the Newberry aerial and the guide. The other open lots still need evidence.

@@ -348,6 +348,8 @@ const planks=pigments([0xba966b,0xb59065]); // Dance Ship
 // mortar and clear doorway glazing separate. Role 15 preserves their
 // unlit night surface without taking a new texture layer or attribute.
 const bricks=pigments([0x6c9896,0xb9cfb9,0xc2cc8d,0x467477,0x608885,0xf5ba50,0xe2a13f]);
+// The translucent panes above Shedd's drum diffuse the sky as well.
+const sheddSkylight=pigments([0x314449,0x35494d]);
 const DIFFUSE_GLASS=15;
 const canvas=pigments([0xf8bb30,0x201e23,0xdfb252]);
 const masonry=new Set(['prairie_1801','prairie_1900','adler_planetarium','field_museum_natural_history','john_g_shedd_aquarium',
@@ -688,7 +690,8 @@ function assign(geometry,records) {
       // lit as glass by night and painted board by day.
       else if ((id==='pabst_casino_1933' && pabstGlass.has(paint)) ||
                (id==='time_fortune_1933' && fortuneEnds.has(paint))) layer=GLASS;
-      else if (id==='owens_illinois_glass' && bricks.has(paint)) layer=GLASS+16*DIFFUSE_GLASS;
+      else if ((id==='owens_illinois_glass' && bricks.has(paint)) ||
+               (id==='john_g_shedd_aquarium' && sheddSkylight.has(paint))) layer=GLASS+16*DIFFUSE_GLASS;
       else if (id==='seminole_village_1933' && floridaWater.has(paint)) layer=GLASS;
       else if (id==='seminole_village_1933' && floridaCurb.has(paint)) layer=CONCRETE;
       else if (id==='seminole_village_1933' && floridaSand.has(paint)) layer=PLASTER;

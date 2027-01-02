@@ -15,6 +15,34 @@ const {createHedges}=await import('../renderers/web/js/hedges-1933.js');
 const read=p=>JSON.parse(fs.readFileSync(new URL('../data/'+p,import.meta.url)));
 const doc=read('context/1933.json'), survey=read('traces/fairgrounds/1933/grounds-details.json');
 const rows=doc.fair_furnishings, beds=rows.filter(r=>r[0]==='border');
+
+// T-4885. Check the important part of each plate from the registered
+// camera, independently of the chosen positions of individual plantings.
+// Across is signed distance right of the camera axis. The angular interval
+// protects the subject only in the foreground, not beyond its facade.
+const views=[
+  // name, east, north, bearing, subject distance, left/right angles, objects
+  ['ITALIA',1984.87,-2709,153.23,37,-11,11,['poplar','deciduous']],
+  ['Sears entrance',1949,-2601,339.7,34,-13,13,['poplar','deciduous']],
+  ['Adler doors',2405.03,-2314.82,77.57,108,-3.8,3.8,['deciduous','fingerpost']],
+  ['Burlington nose',2536.6,-5812.4,192.86,10,-16,16,['shrub']],
+  ['BUICK',2492,-5422.9,35.4,38,-31,-26,['standard']],
+];
+const street=[...rows,...doc.fair_directions.map(({e,n})=>['fingerpost',e,n])];
+for(const [name,x,y,yaw,limit,left,right,kinds] of views){
+  const a=yaw*Math.PI/180, u=Math.sin(a), v=Math.cos(a);
+  for(const [kind,e,n,h] of street){
+    if(!kinds.includes(kind))continue;
+    const along=(e-x)*u+(n-y)*v, across=(e-x)*v-(n-y)*u;
+    if(along<=0||along>=limit)continue;
+    const radius=kind==='fingerpost'?1.4:kind==='standard' ? .45 : kind==='shrub' ? .7 :
+      h*(kind==='poplar' ? .145 : .35);
+    assert.ok(across+radius<along*Math.tan(left*Math.PI/180) ||
+      across-radius>along*Math.tan(right*Math.PI/180),
+      `${name} blocked by ${kind} at ${e}, ${n}`);
+  }
+}
+
 const parts=new Map(doc.fair_districts.flatMap(d=>d.buildings).map(b=>[b.id,b.parts.filter(p=>!p.base_m)]));
 
 const inside=(e,n,pts)=>{let yes=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){

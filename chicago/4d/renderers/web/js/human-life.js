@@ -173,8 +173,25 @@ const EYE_YAW = 28 * DEG, EYE_PITCH = 18 * DEG;
  * the eyes stop there (the head takes the rest of a glance at the ground) and the lids follow
  * .3 of it to .18 of a blink: 69% of the iris and 77% of the pupil stay in sight, the lids
  * still drop with the eyes.
+ * Round 14 (T-4725; rounds 11-13's pictures: "at 3 m the upper lids cover 40-50% of the eye, no
+ * catchlight, the iris reads as a slot"): that frame is a glance at the ground seen from level, and
+ * the glance was steep: the ground 1.5-2.9 m in front of a standing person (28-44 deg), the head 17-22
+ * deg down and the eyes at their 22 deg stop. Drawn as the review's camera sees it (3 m, level, a 5
+ * degree lens; tools/test_skin_eye_r14.mjs), these heads' lower lid rests at the iris's lower edge,
+ * so the eyes that far down put a third of the iris and a tenth of the pupil under the lower lid
+ * (more on John Glessner), the lids following (.18 of a blink, which brings the lower lid up to
+ * meet the upper) lifted it further, and the upper lid hid the top of the cornea, where it mirrors
+ * the sky. Round 13 stopped the eyes at 16 deg and let the head take the rest, and the heads tipped
+ * further down (hair/peck-walk, eyes/3m-open). Now the look itself is shallower, so neither has to
+ * take it: a glance at the ground lands 3.7-7 m ahead of a standing person (`ground_deg` 12-22 deg,
+ * the eyes 1.5 m up) and 4.5-9.5 m ahead of a walking one (`walk_ground_deg` 9-19 deg: on level
+ * ground walkers look some strides ahead), the eyes take `share` .6 of a look past `free_deg` (at
+ * most 10.7 deg in those glances; the stop `most_deg` is unchanged) and the lids follow `lid` .15 of
+ * their pitch. At every draw of a glance the head tips less than it did (standing 7-11 deg, was 9-22;
+ * walking 6-10, was 8-12). A look down at someone below (attention) takes the same share, so there
+ * the head takes more of it than before.
  */
-export const EYE_DOWN = Object.freeze({ free_deg: 10, share: .85, most_deg: 22, ground_deg: Object.freeze([-44, -28]), walk_ground_deg: Object.freeze([-34, -20]), lid: .3, lid_most: .18 });
+export const EYE_DOWN = Object.freeze({ free_deg: 10, share: .6, most_deg: 22, ground_deg: Object.freeze([-22, -12]), walk_ground_deg: Object.freeze([-19, -9]), lid: .15, lid_most: .18 });
 /** How much of a look `tp` (radians, + up) the eyes take in the head: the head takes the rest. */
 export function eyeShareOf(tp) {
   if (!(tp < 0)) return clampShare(tp * .35, 0, 6 * DEG);

@@ -127,6 +127,10 @@ In 1893 and 1933, the renderer samples about half the visitors while keeping the
 
 The party assignments and bends are illustrative. Individual visitors can still travel alone. Queues, ride passengers, workers and special demonstrations retain their own arrangements. The visible numbers cannot be read as attendance estimates. A reduction in listed people measures work avoided in the crowd layer. Frame time also depends on the device and the scenery.
 
+## Photographic comparisons and approaches at the 1933 fair (T-4884, T-4885, T-4886, T-4894)
+
+Five repeat photographs now show the Italian pavilion, Adler steps, Sears, Buick lettering and the display locomotives with clearer foregrounds. Shedd, Havoline, Sinclair and the Miniature Tavern have new detail. Visitors follow the sidewalks on the 23rd Street viaduct. The paved approach reaches the Byrd gangway. Two probable poultry houses stand beside the railway exhibition. The aerial dates to 1933–34 and their identification remains uncertain. See the [paired views](RESEARCH/worlds-fairs/1933/FOREGROUNDS.md) and [poultry lot research](RESEARCH/worlds-fairs/1933/POULTRY.md).
+
 ## Admission and boarding at the 1933 fair (T-4755)
 
 Visitors step through four new collection lanes at the North and 31st Street gates and queue beside the Greyhound express lane at Soldier Field. Lines form before Adler lectures and the evening pageant. Visitors also wait at the Electrical court for GE’s House of Magic. See [the five sites and their sources](RESEARCH/worlds-fairs/1933/FAIR-LINES.md).

@@ -86,3 +86,31 @@ export function toHorizon(d, far = 200_000) {
   if (!I.length) throw new Error('a sheet without a rim: nothing to carry to the horizon');
   return { UV: null, UV1: null, C: null, ...Object.fromEntries(keys.map((k) => [k, new d[k].constructor(out[k])])), I: Uint32Array.from(I) };
 }
+
+/**
+ * Whether two corners of a mesh stand in one place and bring a shader the same numbers, so that it has to leave them there: a triangle
+ * that has two such corners shows nothing, whatever its shader does (the flat half of a garden's ridge of earth). A colour moves nothing.
+ */
+export function oneCorner(attributes, i, j) {
+  if (i === j) return true;
+  for (const [name, a] of Object.entries(attributes)) {
+    if (name === 'color') continue;
+    for (let k = 0; k < a.itemSize; k++) { const x = a.getComponent(i, k), y = a.getComponent(j, k); if (!(Math.abs(x - y) <= 1e-6 * Math.max(1, Math.abs(x)))) return false; }
+  }
+  return true;
+}
+
+/** A cut-out picture whose maker brought smaller copies of it along, in which a colour does not fade into the black of what is cut away. Unreal makes
+ *  its own copies from the whole picture alone, by plain averaging. So each pixel of it that does not show at all (alpha 0) takes the colour of the finest copy
+ *  that has something to show at that place. Nothing else changes: no alpha, and no pixel that shows. `mips`: [{ w, h, px }], finest first. */
+export function colourUnderCut(px, w, h, mips) {
+  let out = px;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const at = (y * w + x) * 4; if (px[at + 3]) continue;
+    for (const m of mips) {
+      const from = (Math.min(m.h - 1, Math.floor((y + 0.5) / h * m.h)) * m.w + Math.min(m.w - 1, Math.floor((x + 0.5) / w * m.w))) * 4; if (!m.px[from + 3]) continue;
+      if (out === px) out = px.slice(); for (let c = 0; c < 3; c++) out[at + c] = m.px[from + c]; break;
+    }
+  }
+  return out;
+}

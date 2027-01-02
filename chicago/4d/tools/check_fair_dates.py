@@ -180,6 +180,11 @@ def check_site(year, site, target):
                     # triplicate ticket only. The 1933 guide p. 145 corroborates
                     # booth intake. Keep the building on the April plan.
                     require(site, PLANS[year][0], GUIDES[year])
+                elif (year, key, source, when) == (
+                        "1893", "service_building", "johnson_1897_columbian_exposition_v1", "1897"):
+                    # T-4954. The fair's official history prints two photographs of the building
+                    # taken while it was in use. Its outline and place stay with the plan.
+                    require(site, PLANS[year][0])
                 elif (year, key, source, when) == ("1933", "leif_eriksen_concession", "lohr_fair_management_sky_ride", "1952"):
                     # Lohr names and describes the Cactus Pergola only; the footprint
                     # and its 50 ft height stay with the April 1933 plan. See LAWNS.md.

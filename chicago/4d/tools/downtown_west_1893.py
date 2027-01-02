@@ -13,7 +13,7 @@ from pathlib import Path
 from shapely.geometry import LineString, Polygon, box
 from shapely.ops import unary_union
 
-from city_places_1893 import at, city_places
+from city_places_1893 import at, city_places, records
 
 HERE = Path(__file__).resolve().parents[1] / 'docs/RESEARCH/worlds-fairs/1893/downtown'
 SCENE = '1893_downtown'
@@ -137,7 +137,11 @@ def _corners(blocks, fronts):
     u, v = 48.95, 56.9        # middle of the building's own plan
     bank = next(r for r in fronts if r['id'] == 'downtown_1893_first_national')['pts']
     news = blocks['C3']
+    # Three places away from the western blocks carry their own corner, set against the street lines.
+    own = records(SCENE)
     return {
+        **{key: (own[key]['e'], own[key]['n'], own[key]['deg'])
+           for key in ('art_institute_1893', 'dearborn_station_1893', 'van_buren_viaduct_1893')},
         'city_hall_county_building_1893': (middle[0]-u*cos(a)+v*sin(a), middle[1]-u*sin(a)-v*cos(a), hall.deg),
         'rookery_1893': block_corner('B6n', 0, 0),
         'womans_temple_1893': block_corner('C5', blocks['C5'].width, 0),
