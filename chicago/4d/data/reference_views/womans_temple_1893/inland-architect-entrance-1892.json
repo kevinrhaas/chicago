@@ -1,0 +1,45 @@
+{
+  "structure_id": "womans_temple_1893",
+  "module": "womans-temple",
+  "source_id": "inland_architect_v19_n5_temple_entrance",
+  "photo": "inland-architect-entrance-1892.jpg",
+  "credit": "photographer not named; \"Entrance, The Temple, Chicago. Burnham & Root, Architects\", Inland Architect and News Record, volume XIX, number 5, Inland Architect Press",
+  "sky": "overcast",
+  "solve": "Solved together with the other photograph of the entrance (main-entrance-c1892): the coping, belt and court wall stand where the whole-building views and the July 1891 plan put them, and the porch's own pilasters, roundels, string and arch were found from the two pictures at once.",
+  "image_px": [
+    1314,
+    1600
+  ],
+  "principal_px": [
+    852.13,
+    1331.53
+  ],
+  "focal_px": 3042.87,
+  "eye": [
+    23.177,
+    -7.648,
+    1.913
+  ],
+  "basis_right_up_forward": [
+    [
+      -0.582629,
+      0.812733,
+      -0.002927
+    ],
+    [
+      -0.041728,
+      -0.026317,
+      0.998782
+    ],
+    [
+      -0.811666,
+      -0.582042,
+      -0.049247
+    ]
+  ],
+  "fit": {
+    "points": 20,
+    "mean_px": 7.3,
+    "worst_px": 21.1
+  }
+}

@@ -1,0 +1,25 @@
+{
+ "id": "geyer_holmes_pitezel_case_1896",
+ "type": "book",
+ "citation": "Frank P. Geyer, The Holmes-Pitezel Case. Philadelphia, Publishers' Union, 1896.",
+ "author": "Frank P. Geyer",
+ "date": "1896",
+ "describes_date": "1893-1895",
+ "repository": "Internet Archive",
+ "url": "https://archive.org/details/holmespitezelcas00geye",
+ "locator": "The chapters on Geyer's visit to Chicago in 1895 (searchable text)",
+ "rights_status": "public_domain",
+ "rights_note": "Published in the United States before 1931.",
+ "access_notes": "The machine-read text was read on 2027-01-02.",
+ "note": "Geyer interviewed 'Dr. Robinson, the proprietor of the drug store on the first floor in the Castle', who had seen Minnie Williams and her sister at the block in June of a year printed '1804'. The sisters were last heard of in July 1893.",
+ "what_it_supplies": [
+  "Robinson as druggist in the corner store, and a reason to put him there by the summer of 1893"
+ ],
+ "what_it_does_not_supply": [
+  "the day Robinson took the store",
+  "his sign"
+ ],
+ "tier": 1,
+ "asset_use": "text_only",
+ "verified": true
+}

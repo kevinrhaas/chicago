@@ -1,0 +1,25 @@
+{
+ "id": "art_institute_womans_temple_plans_1891",
+ "type": "illustration",
+ "citation": "Burnham & Root, Woman's Christian Temperance Union Building (Woman's Temple), Chicago: second-floor and ninth-floor plans, July 1891.",
+ "author": "Burnham & Root",
+ "date": "July 1891",
+ "describes_date": "1891 design",
+ "repository": "Art Institute of Chicago, 1998.421.1-9",
+ "url": "https://www.artic.edu/artworks/151149",
+ "locator": "The second-floor plan (artwork 151149) and the ninth-floor plan (artwork 239632).",
+ "tier": 1,
+ "rights_status": "public_domain",
+ "rights_note": "Published in the United States before 1931, so in the public domain. The reference copy for the image gate is a reduced copy of the plate; no texture or traced mesh is taken from it.",
+ "asset_use": "geometry",
+ "verified": true,
+ "access_notes": "Read 2027-01-02.",
+ "note": "The drawn plans fix the outline, the court, the turrets, the windows and the alley strip. Scale taken from the lot: 25.1 px a metre on the copy read.",
+ "what_it_supplies": [
+  "the plan at the second and ninth floors"
+ ],
+ "what_it_does_not_supply": [
+  "the ground floor as built",
+  "changes made after July 1891"
+ ]
+}

@@ -1074,7 +1074,7 @@ python3 - "$SITE/data/street/"*.json "$SITE/data/humans" "$SITE/data/sidecars" "
   "$SITE/interiors/landmarks" "$SITE/interiors/library" "$SITE/interiors/furniture" "$SITE/interiors/shells" \
   "$SITE/data/flora" "$SITE/data/yard/town_woodpiles.json" "$SITE/data/yard/town_trade_goods.json" \
   "$SITE/data/enclosures/"*.json "$SITE/data/gardens" "$SITE/data/reconstruction/"*.json \
-  "$SITE/data/context/1893_downtown.json" "$SITE/data/context/1933.json" <<'COMPACT_PEOPLE'
+  "$SITE"/data/context/1893_*.json "$SITE/data/context/1933.json" <<'COMPACT_PEOPLE'
 import json, sys
 from pathlib import Path
 for source in map(Path, sys.argv[1:]):

@@ -1,0 +1,16 @@
+{
+  "id": "osm_union_stock_yards_gate_2027",
+  "type": "dataset",
+  "citation": "OpenStreetMap contributors. Outline of the Union Stock Yards Gate, Chicago (National Register 72000451), with Halsted Street and Exchange Avenue. Read through the Overpass API, 2 January 2027.",
+  "date": "2027-01-02",
+  "describes_date": "2026",
+  "repository": "OpenStreetMap",
+  "url": "https://www.openstreetmap.org/",
+  "tier": 4,
+  "rights_status": "no_known_restrictions",
+  "rights_note": "OpenStreetMap data is (c) OpenStreetMap contributors, licensed ODbL 1.0. One outline is read as a control position and carries this attribution.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "locator": "the way tagged historic=city_gate, ref:nrhp=72000451; east face at 930.5 m west and 7548.0 to 7561.5 m south of the project origin",
+  "note": "MODERN control, not historical evidence. The stone gate is still on its first site, so its present outline places the whole plan of the yards."
+}

@@ -1,0 +1,56 @@
+{
+  "structure_id": "dearborn_station_1893",
+  "view": "loc_det_4a24000",
+  "model": "renderers/web/js/city-1893/dearborn-station.js",
+  "model_sha256": "020844c66cd6e65468ff4341d7fa78163b7ce8780b3593d57b9c43002e900fd5",
+  "camera_sha256": "65b3047ac2b377d377483896caec71fd7332c33fe8d658dc58179106485b8d5c",
+  "photo_sha256": "ab5b4b509962787e7f7120b2c9c53774d0fb787bb14be3c4af38bab6b4bfecae",
+  "side_by_side": ".landmark-review/dearborn_station_1893/loc_det_4a24000-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "Colour: a monochrome picture; brick, granite and slate tones come from two hand-tinted postcards",
+      "status": "not shown"
+    },
+    {
+      "what": "Carved terracotta (gable panels, capitals, cornice leaves, string courses) is drawn as plain bosses and pearls in the right places, not as the carved foliage",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Windows show pale blinds and interiors from the shared window shader; the picture shows darker glass",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Skylights, arc lamps, smoke stacks and the one wide arch in the west pavilion are later than 1885 and not in the c. 1885 photograph; the earlier state is built",
+      "status": "within tolerance"
+    },
+    {
+      "what": "A plain pole stands where Harper's Weekly and the model have a vane",
+      "status": "within tolerance"
+    },
+    {
+      "what": "No chimney shows behind the near wing; Harper's Weekly draws one, which is built where its sightline meets the baggage building",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Doors under the canopy are altered here; built as arched oak fronts",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Two funnel vents on the baggage building's roof belong with the later skylights and stacks; the 1885 pictures do not reach them, and they are not built",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Under the baggage awning the picture is black; the boards, rafters and brick wall there are drawn in ordinary materials, the doors are inferred, and an overcast render throws no shade",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The slates read as one tone here; the two 1885 pictures band them, so soft bands are drawn and show faintly",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Judged against the picture side by side over three rounds and passed; the last point checked was the slates' tone and the baggage awning's boards and wall",
+      "status": "fixed"
+    }
+  ]
+}

@@ -1,0 +1,242 @@
+{
+  "epoch": "e1893_ashland",
+  "describes": "1893-07-01",
+  "generator": "generators/district_1893_emit.py",
+  "liberty": "L-1893-districts-ground-4935",
+  "scope": "Ashland Boulevard from Van Buren Street to Adams Street, with Jackson Boulevard from Marshfield Avenue to the alley east of Ashland.",
+  "critical_caveat": "The ground is reconstructed as one flat grade. The registration is good to about 2 m.",
+  "vertical": {
+    "datum": "July regional mean stage from Milwaukee gage 7058, transformed near downtown with NOAA VDatum. The project interprets its 580 ft working zero as NAVD88.",
+    "exaggeration_note": "One metre of modeled relief equals one metre in the scene."
+  },
+  "registration": {
+    "local_e": -2407.4,
+    "local_n": -1002.1,
+    "deg": 0.85,
+    "accuracy_m": 2.0,
+    "sources": [
+      "census_tiger_1893_districts_2027",
+      "sanborn_1917_chicago_v7_ashland"
+    ],
+    "note": "The origin is the lot corner south-west of Ashland and Jackson. Both streets still run at their platted width, so the corner is set from their present centrelines and turned with Jackson (0.85 degrees). Adams and Van Buren streets then fall within 2 m of their present lines."
+  },
+  "grid": {
+    "e_min_m": -2575.0,
+    "e_max_m": -2240.0,
+    "n_min_m": -1160.0,
+    "n_max_m": -838.0,
+    "cell_m": 1.0,
+    "note": "The walkable box. Its outer apron supplies horizon scenery."
+  },
+  "reconstruction": {
+    "water_surface_m": 0.192,
+    "scale_m": 0.01,
+    "grade_m": 3.9
+  },
+  "lake_surface": {
+    "label": "July 1893 water stage",
+    "confidence": "reconstructed",
+    "sources": [
+      "noaa_milwaukee_igld85_historical_levels",
+      "noaa_vdatum_downtown_1893"
+    ],
+    "note": "The stage of the downtown scene, carried here so the heights of the two scenes share one zero. No open water lies inside this district."
+  },
+  "graded_ground": {
+    "label": "The blocks round Ashland and Jackson",
+    "confidence": "reconstructed",
+    "sources": [
+      "usgs_3dep_1m_dem"
+    ],
+    "note": "One grade, the mean of three present street readings by the 3D Elevation Program (3.77 to 4.19 m above the working zero), taken at the sidewalk. The carriageways lie 0.15 m under the walks and the Harrison yard 0.35 m, as its photograph shows. No survey of 1893 was read."
+  },
+  "cuts": [
+    {
+      "name": "Ashland Boulevard",
+      "ring": [
+        [
+          7.0,
+          -162
+        ],
+        [
+          23.5,
+          -162
+        ],
+        [
+          23.5,
+          172
+        ],
+        [
+          7.0,
+          172
+        ]
+      ],
+      "drop_m": 0.15
+    },
+    {
+      "name": "Jackson Boulevard, west",
+      "ring": [
+        [
+          -172,
+          3.4
+        ],
+        [
+          7.0,
+          3.4
+        ],
+        [
+          7.0,
+          16.8
+        ],
+        [
+          -172,
+          16.8
+        ]
+      ],
+      "drop_m": 0.15
+    },
+    {
+      "name": "Jackson Boulevard, east",
+      "ring": [
+        [
+          23.5,
+          3.4
+        ],
+        [
+          172,
+          3.4
+        ],
+        [
+          172,
+          16.8
+        ],
+        [
+          23.5,
+          16.8
+        ]
+      ],
+      "drop_m": 0.15
+    },
+    {
+      "name": "Marshfield Avenue",
+      "ring": [
+        [
+          -97.1,
+          -162
+        ],
+        [
+          -85.7,
+          -162
+        ],
+        [
+          -85.7,
+          3.4
+        ],
+        [
+          -97.1,
+          3.4
+        ]
+      ],
+      "drop_m": 0.15
+    },
+    {
+      "name": "West Adams Street",
+      "ring": [
+        [
+          -172,
+          143.9
+        ],
+        [
+          172,
+          143.9
+        ],
+        [
+          172,
+          155.3
+        ],
+        [
+          -172,
+          155.3
+        ]
+      ],
+      "drop_m": 0.15
+    },
+    {
+      "name": "West Van Buren Street",
+      "ring": [
+        [
+          -172,
+          -136.7
+        ],
+        [
+          172,
+          -136.7
+        ],
+        [
+          172,
+          -125.3
+        ],
+        [
+          -172,
+          -125.3
+        ]
+      ],
+      "drop_m": 0.15
+    },
+    {
+      "name": "the yard of the Harrison house",
+      "ring": [
+        [
+          -52.3,
+          -43.3
+        ],
+        [
+          -0.9,
+          -43.3
+        ],
+        [
+          -0.9,
+          -0.9
+        ],
+        [
+          -52.3,
+          -0.9
+        ]
+      ],
+      "drop_m": 0.35,
+      "note": "The photograph shows the lawn a step under the sidewalk."
+    }
+  ],
+  "controls": [
+    {
+      "id": "harrison_gate",
+      "local_e": -2402.07,
+      "local_n": -1024.22,
+      "surface": "dry"
+    },
+    {
+      "id": "ashland_jackson",
+      "local_e": -2392.55,
+      "local_n": -991.88,
+      "surface": "dry"
+    },
+    {
+      "id": "harrison_yard",
+      "local_e": -2426.83,
+      "local_n": -1040.39,
+      "surface": "dry"
+    },
+    {
+      "id": "ashland_adams",
+      "local_e": -2394.48,
+      "local_n": -861.89,
+      "surface": "dry"
+    },
+    {
+      "id": "marshfield",
+      "local_e": -2497.5,
+      "local_n": -1063.44,
+      "surface": "dry"
+    }
+  ]
+}

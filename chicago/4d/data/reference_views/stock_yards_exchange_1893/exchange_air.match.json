@@ -1,0 +1,32 @@
+{
+ "structure_id": "stock_yards_exchange_1893",
+ "view": "exchange_air",
+ "model": "renderers/web/js/city-1893/stock-yards-exchange.js",
+ "model_sha256": "c578e4182a49a5bf7886e29f155858cedac541cb37399b2cda72d0b38752f14d",
+ "camera_sha256": "0153acf94430662cb6dee39ada49dfc3fae39d0a11d870546e33a8fe8a0c8ee3",
+ "photo_sha256": "fd8ee16a00b1440b5b60c4f8deb23522b463f86f079ebb5324f79e053e479bd0",
+ "side_by_side": "docs/RESEARCH/photo-match/stock_yards_exchange_1893/exchange_air-side-by-side.jpg",
+ "verdict": "matches",
+ "differences": [
+  {
+   "what": "Eaves closed, arched heads glazed, dormers on the eave",
+   "status": "fixed"
+  },
+  {
+   "what": "Ground-floor windows: square heads in the west pavilion, thin pale bars in both pavilions",
+   "status": "fixed"
+  },
+  {
+   "what": "The middle had been raised to three storeys and annexes built at both ends by the time of the card; the 1893 photograph is followed",
+   "status": "not shown"
+  },
+  {
+   "what": "The long shed and covered walk in the foreground are later than 1891",
+   "status": "not shown"
+  },
+  {
+   "what": "The card hides the join of pavilion and main roof behind tinting",
+   "status": "within tolerance"
+  }
+ ]
+}

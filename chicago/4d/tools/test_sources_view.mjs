@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { packSourceEdges } from './pack_source_edges.mjs';
-import {unpackSourceEdges,gradeCounts,selectSources,issueGroups,terrainCardId,sceneRows,edgeUse} from '../renderers/web/js/sources.js';
+import {unpackSourceEdges,gradeCounts,selectSources,issueGroups,terrainCardId,sceneRows,edgeUse,catalogRows} from '../renderers/web/js/sources.js';
 const e=(claim,confidence,locator=null)=>({entity_type:'structure',entity_id:'a',claim,confidence,locator});
 assert.deepEqual(gradeCounts([e('roof','attested'),e('size','inferred'),e('size','inferred','another issue'),e('size','reconstructed')]),[[1,1,0],[1,0,0]]);
-const rows=JSON.parse(fs.readFileSync(new URL('../data/sidecars/1835/sources/index.json',import.meta.url))).sources;
+const rows=catalogRows(JSON.parse(fs.readFileSync(new URL('../data/sidecars/1835/sources/index.json',import.meta.url))));
 const base={all:false,query:'',type:'',tier:'',use:'',sort:'claims'};
 assert.equal(selectSources(rows,base).length,rows.filter(r=>r.use==='scene').length);
 assert.equal(selectSources(rows,{...base,all:true}).length,rows.length);

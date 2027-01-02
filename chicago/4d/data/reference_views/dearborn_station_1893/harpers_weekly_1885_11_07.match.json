@@ -1,0 +1,44 @@
+{
+  "structure_id": "dearborn_station_1893",
+  "view": "harpers_weekly_1885_11_07",
+  "model": "renderers/web/js/city-1893/dearborn-station.js",
+  "model_sha256": "020844c66cd6e65468ff4341d7fa78163b7ce8780b3593d57b9c43002e900fd5",
+  "camera_sha256": "af48fbbf9f82993d985bc7e806323e1be51a5be4df502ca1f6605e9dc439baf0",
+  "photo_sha256": "df96a4e39eae6057a053232d3f40828413a50e879b7bb7ec5d22f08c41a6308c",
+  "side_by_side": ".landmark-review/dearborn_station_1893/harpers_weekly_1885_11_07-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "Colour: a monochrome picture; brick, granite and slate tones come from two hand-tinted postcards",
+      "status": "not shown"
+    },
+    {
+      "what": "Carved terracotta (gable panels, capitals, cornice leaves, string courses) is drawn as plain bosses and pearls in the right places, not as the carved foliage",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Windows show pale blinds and interiors from the shared window shader; the picture shows darker glass",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The engraver's canopy brackets meet as full arches; built at the smaller size the glass negative shows",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The engraver draws the west pavilion's cornice about 0.5 m lower than both photographs",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Paler bands across the slates of the pavilions and the middle roof: drawn where this engraving puts them, softer than engraved",
+      "status": "fixed"
+    },
+    {
+      "what": "The ventilator on the east wing's south hip and the one high on the east pavilion are in the glass negative and not in the engraving; both are built",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Judged against the picture side by side over three rounds and passed; the last point checked was the slate bands on the pavilions and middle roof",
+      "status": "fixed"
+    }
+  ]
+}

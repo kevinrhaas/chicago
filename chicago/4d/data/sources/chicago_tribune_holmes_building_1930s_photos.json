@@ -1,0 +1,25 @@
+{
+ "id": "chicago_tribune_holmes_building_1930s_photos",
+ "type": "photograph",
+ "citation": "[The Holmes building at 63rd and Wallace before its demolition.] Chicago Tribune photographs, 1930s, reproduced in A. Selzer, 'The Murder Castle Sign Shop Kidnapping (Updated)', Mysterious Chicago.",
+ "author": "Chicago Tribune",
+ "date": "1930s",
+ "describes_date": "about 1937, before the building was razed in 1938",
+ "repository": "Mysterious Chicago (secondary reproduction)",
+ "url": "https://mysteriouschicago.com/the-murder-castle-sign-shop-kidnapping-updated/",
+ "locator": "Three pictures; for example http://1.bp.blogspot.com/-AdXTIH3Az3A/VF6g9scZHgI/AAAAAAAAC2M/1TEuTtyxWmE/s1600/chi-holmes-3-20141023.jpeg",
+ "rights_status": "check_required",
+ "rights_note": "Later than 1930 and possibly still in copyright. Read for form only; no copy is committed.",
+ "access_notes": "Read on 2027-01-02.",
+ "note": "The repaired building: a pressed-metal cornice with brackets and an egg course running round every bay, blank metal friezes over the top windows, a chimney on the 63rd Street side, and a frieze on the corner bay where a name has been taken off before the word BLOCK. The cornice's foot falls where the brick stops in the photographs of 1895.",
+ "what_it_supplies": [
+  "the form of the cornice and frieze used for July 1893"
+ ],
+ "what_it_does_not_supply": [
+  "proof that the cornice is the one of 1892-93 and not a copy made after the fire",
+  "the name on the frieze"
+ ],
+ "tier": 2,
+ "asset_use": "cross_check",
+ "verified": true
+}

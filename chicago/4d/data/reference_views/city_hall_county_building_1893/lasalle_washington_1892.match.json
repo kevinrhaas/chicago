@@ -1,0 +1,116 @@
+{
+  "structure_id": "city_hall_county_building_1893",
+  "view": "lasalle_washington_1892",
+  "model": "renderers/web/js/city-1893/city-hall.js",
+  "model_sha256": "7984e185b577e7c675ee46f6b6aff1d99b1343c104c4518af159c99fccc5a2bc",
+  "camera_sha256": "68f7c0f9e117d5167f8ae80269f4b04d10f08258d024a0da5f1b3aef380b6296",
+  "photo_sha256": "4502537491726f950ece6dffdd42169d03a2ed18d4f51b2a7cd6652ecdf9eee6",
+  "side_by_side": "docs/RESEARCH/photo-match/city_hall_county_building_1893/lasalle_washington_1892-side-by-side.jpg",
+  "verdict": "differs",
+  "differences": [
+    {
+      "what": "People, carriages, cable cars, lamps, poles, wires, pavement and neighbours: the scene draws them",
+      "status": "not shown"
+    },
+    {
+      "what": "The pediments on all six fronts are one clean triangle set back in its frame, down to the cornice; the parapet stops at each side and runs on only a little way behind",
+      "status": "fixed"
+    },
+    {
+      "what": "Attic windows on LaSalle Street: a deep flat shelf on scrolled brackets, dark beneath, over the middle window of each three and over each window of the two-window bays",
+      "status": "fixed"
+    },
+    {
+      "what": "The pale strip on the County's court side is about 2.8 m wide at the fourth floor and a little less near the basement",
+      "status": "fixed"
+    },
+    {
+      "what": "The bracket course under the pedestals: broad flat blocks side by side with thin joints, in the pale tone of the stone. The frieze between the piers comes as far forward, in plain blocks on the City half and a carved vine on the County half",
+      "status": "fixed"
+    },
+    {
+      "what": "The corner pier's rusticated courses run on round the County's court side to the edge of the pale strip",
+      "status": "fixed"
+    },
+    {
+      "what": "Long raised panels divided by small square posts fill the wall above the second-floor window heads in every bay",
+      "status": "fixed"
+    },
+    {
+      "what": "The City walls and pedestals are paler, about a third of the way to the columns",
+      "status": "fixed"
+    },
+    {
+      "what": "The bottom storey between the two bay piers has its third, lower pier, a ledge carried forward over all three, and windows in dark recesses",
+      "status": "fixed"
+    },
+    {
+      "what": "The two columns of each corner pair stand about 1.6 m apart between centres, with a dark gap between the shafts",
+      "status": "fixed"
+    },
+    {
+      "what": "Flat raised panels between small square blocks fill the space between the second-floor pediments and the belt",
+      "status": "fixed"
+    },
+    {
+      "what": "The middle piers of the LaSalle Street bays were flat strips. They are now square granite piers, pale on front and side, on panelled pedestals, with capitals that turn the corner",
+      "status": "fixed"
+    },
+    {
+      "what": "Stone surface: bevelled basement blocks with clean margins, two or three to a face, tone that changes from block to block, dark friezes and belts, paler polished shafts and pale polished pilasters behind them",
+      "status": "fixed"
+    },
+    {
+      "what": "Carving: sprays of leaves above them on every face of the piers, a low vine in the stone's own tone round the basement piers, deeply twisted rope courses on the County half, leafy spandrels and keystones on the arches, solid scrolled brackets beside the windows",
+      "status": "fixed"
+    },
+    {
+      "what": "The carved band, panel and courses now run round the sides of the basement piers",
+      "status": "fixed"
+    },
+    {
+      "what": "The strip between the paired corner piers is narrow and set back, with small separate blocks in the basement, and broken upstairs by a small cornice and panel at mid-height",
+      "status": "fixed"
+    },
+    {
+      "what": "Attic: a moulded cornice without heavy blocks and a carved-panel parapet between posts on every long stretch. The City pilasters stay finely reeded, because this half shows reeding at full size (1889: 800-850, 200-280)",
+      "status": "fixed"
+    },
+    {
+      "what": "The sides of the end pavilions that face the wings are coursed stone from the ground to the parapet",
+      "status": "fixed"
+    },
+    {
+      "what": "The unfinished joint on the County side: pale courses and moulded, broken cornices round a pale strip",
+      "status": "fixed"
+    },
+    {
+      "what": "Slits of light beside the porch, and belt ends passing through the portico piers",
+      "status": "fixed"
+    },
+    {
+      "what": "The animal in the low groups over the second cornice is not modelled; the scroll it lay against, with its carved vine, is",
+      "status": "not shown"
+    },
+    {
+      "what": "Leaf tips, scrolls and brackets are cut; flatter relief (the leaves on the capitals, vines, sprays, parapet panels) is drawn on the stone in its own light and shade. Size and place follow the photographs; single leaves do not match one by one",
+      "status": "within tolerance"
+    },
+    {
+      "what": "A low booth and stored wagons in the gap between the halves",
+      "status": "not shown"
+    },
+    {
+      "what": "The LaSalle Street steps: this plate and the 1889 one disagree by 1 to 2 m on how far they come out",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Shutters standing open on two first-floor windows",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Stone tone: both pictures are black and white. The warm grey and the soot follow the 1893 guide book, not the photograph",
+      "status": "within tolerance"
+    }
+  ]
+}

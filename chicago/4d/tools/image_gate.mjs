@@ -56,6 +56,8 @@ import {testRenderGroups} from './test_photo_match_group.mjs';
 const ROOT = path.resolve(import.meta.dirname, '..');
 export let VIEWS_DIR = path.join(ROOT, 'data/reference_views');   // the self-test points it at a temp copy
 const CAMERA_KEYS = ['structure_id', 'photo', 'image_px', 'principal_px', 'focal_px', 'eye', 'yaw_deg', 'solve'];
+// a city module's camera (tools/solve_city_camera.py) writes its three directions, not a yaw
+const missingKeys = (cam) => CAMERA_KEYS.filter((k) => cam[k] === undefined && !(k === 'yaw_deg' && cam.module && cam.basis_right_up_forward));
 const VERDICTS = ['unreviewed', 'differs', 'matches'];
 const DIFF_STATUS = ['open', 'fixed', 'not shown', 'within tolerance', 'owner ruling'];
 
@@ -73,7 +75,7 @@ export function glbFor(structureId) {
 export function viewsOf(structureId) {
   const dir = path.join(VIEWS_DIR, structureId);
   if (!fs.existsSync(dir)) return [];
-  return fs.readdirSync(dir).filter((f) => f.endsWith('.json') && !f.endsWith('.match.json')).sort()
+  return fs.readdirSync(dir).filter((f) => f.endsWith('.json') && !f.endsWith('.match.json') && !f.endsWith('.points.json')).sort()   // .points.json: the corners a camera was solved from
     .map((f) => {
       const cameraFile = path.join(dir, f);
       return { view: f.replace(/\.json$/, ''), cameraFile, matchFile: cameraFile.replace(/\.json$/, '.match.json') };
@@ -85,7 +87,7 @@ function malformed(structureId, v) {
   const out = [];
   let cam;
   try { cam = JSON.parse(fs.readFileSync(v.cameraFile, 'utf8')); } catch (e) { return [`${rel(v.cameraFile)}: not JSON (${e.message})`]; }
-  for (const k of CAMERA_KEYS) if (cam[k] === undefined) out.push(`${rel(v.cameraFile)}: no "${k}"`);
+  for (const k of missingKeys(cam)) out.push(`${rel(v.cameraFile)}: no "${k}"`);
   if (cam.structure_id && cam.structure_id !== structureId) out.push(`${rel(v.cameraFile)}: structure_id ${cam.structure_id} is not its folder's ${structureId}`);
   if (cam.photo && !fs.existsSync(path.resolve(path.dirname(v.cameraFile), cam.photo))) out.push(`${rel(v.cameraFile)}: photo ${cam.photo} is not in the tree`);
   if (!cam.source_id && !cam.library_image) out.push(`${rel(v.cameraFile)}: names neither a source_id nor a library_image — whose picture is it?`);
@@ -115,11 +117,24 @@ function malformed(structureId, v) {
   return out;
 }
 
+/** The same question for an 1893 city building, drawn by js/city-1893/<module>.js and matched by city_match_1893.mjs. */
+function moduleBlocker(v, m, camera) {
+  const again = `rerun node tools/city_match_1893.mjs ${rel(v.cameraFile)} and look again`;
+  const model = path.join(ROOT, 'renderers/web/js/city-1893', `${camera.module}.js`);
+  if (!fs.existsSync(model)) return `${v.view}: there is no renderers/web/js/city-1893/${camera.module}.js`;
+  if (m.model_sha256 !== sha(model)) return `${v.view}: the building changed after the match — ${again}`;
+  if (m.camera_sha256 !== sha(v.cameraFile)) return `${v.view}: the camera changed after the match — ${again}`;
+  if (m.photo_sha256 !== sha(path.resolve(path.dirname(v.cameraFile), camera.photo))) return `${v.view}: the reference picture changed after the match — ${again}`;
+  const open = (m.differences || []).filter((d) => d.status === 'open');
+  return m.verdict === 'matches' ? null : `${v.view}: verdict "${m.verdict}"${open.length ? `, ${open.length} difference(s) open: ${open.map((d) => d.what).join('; ')}` : ''}`;
+}
+
 /** Why one view does not (yet) close its building, or null when it does. */
 function blocker(structureId, v) {
   if (!fs.existsSync(v.matchFile)) return `${v.view}: never matched — run node tools/photo_match.mjs ${rel(v.cameraFile)}`;
   const m = JSON.parse(fs.readFileSync(v.matchFile, 'utf8'));
   const camera = JSON.parse(fs.readFileSync(v.cameraFile, 'utf8'));
+  if (camera.module) return moduleBlocker(v, m, camera);
   const members = camera.also_render?.length ? renderGroup(ROOT, camera) : null;
   const glb = members ? members[0].glb : camera.version !== undefined ? cameraGlb(ROOT, camera) : glbFor(structureId);
   if (!glb || !fs.existsSync(path.join(ROOT, glb))) return `${v.view}: ${structureId} has no GLB in assets/manifest.json`;

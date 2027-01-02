@@ -3,19 +3,19 @@
   "describes": "1893-07-01",
   "generator": "generators/downtown_1893_emit.py",
   "liberty": "L-1893-downtown-ground",
-  "scope": "The Main Stem, Congress Street and Prairie Avenue beyond 22nd Street, including Lake Park and the Illinois Central rail waterfront.",
+  "scope": "The Main Stem from Franklin Street to the lake, LaSalle Street, Congress Street and Prairie Avenue beyond 22nd Street, including Lake Park and the Illinois Central rail waterfront.",
   "critical_caveat": "River and dock positions are approximate. Dry land elevations, bank slopes and the wet bed are reconstructed.",
   "vertical": {
     "datum": "July regional mean stage from Milwaukee gage 7058, transformed near downtown with NOAA VDatum. The project interprets its 580 ft working zero as NAVD88.",
     "exaggeration_note": "One metre of modeled relief equals one metre in the scene."
   },
   "grid": {
-    "e_min_m": 650.0,
+    "e_min_m": 198.0,
     "e_max_m": 2206.0,
     "n_min_m": -4148.0,
     "n_max_m": 344.0,
     "cell_m": 4.0,
-    "note": "The downtown river and lakefront field continues south to include the Prairie Avenue walks. Its outer apron supplies horizon scenery."
+    "note": "The downtown river and lakefront field continues south to include the Prairie Avenue walks. Its outer apron supplies horizon scenery. West of E 650 it keeps the same four metre lattice as far as Franklin Street."
   },
   "reconstruction": {
     "water_surface_m": 0.192,
@@ -41,7 +41,7 @@
       "census_1890_first_ward",
       "cpl_chicago_elevation"
     ],
-    "note": "Fourteen atlas grades of fourteen or fifteen feet in Chicago City Datum constrain this interpolated surface. The dry fill and piers borrow the nearby street grades for this first pass. South of Congress the same interpolation extrapolates the street grades. No surveyed Prairie heights are claimed."
+    "note": "Fourteen atlas grades of fourteen or fifteen feet in Chicago City Datum constrain this interpolated surface. The dry fill and piers borrow the nearby street grades for this first pass. South of Congress the same interpolation extrapolates the street grades. No surveyed Prairie heights are claimed. West of Dearborn the same fourteen grades are carried on. No street grade west of State has been read."
   },
   "bank": {
     "label": "Main Stem and rail waterfront",
@@ -51,7 +51,7 @@
       "greeley_carlson_1891_92_volume_1",
       "tribune_1893_souvenir"
     ],
-    "note": "The bank and rail embankment use the registered maps. Atlas plates 6 and 7 supply dock and slip shapes. An eight metre transition joins dry ground and the wet profiles. The Rand McNally 1892 northeast sheet supplies the Illinois Central shop and rail edge south of Congress, adjusted at the 16th, 18th and 22nd Street crossings of Prairie Avenue."
+    "note": "The bank and rail embankment use the registered maps. Atlas plates 6 and 7 supply dock and slip shapes. An eight metre transition joins dry ground and the wet profiles. The Rand McNally 1892 northeast sheet supplies the Illinois Central shop and rail edge south of Congress, adjusted at the 16th, 18th and 22nd Street crossings of Prairie Avenue. West of Clark the banks are carried on from the 1871 plan, 65 m apart."
   },
   "lake_shelf": {
     "label": "Submerged Main Stem and Lake Michigan",
@@ -248,6 +248,54 @@
       "local_e": 1930,
       "local_n": -4050,
       "surface": "wet"
+    },
+    {
+      "id": "clark_south_water",
+      "local_e": 579,
+      "local_n": 14,
+      "surface": "dry"
+    },
+    {
+      "id": "main_stem_clark_water",
+      "local_e": 575,
+      "local_n": 88,
+      "surface": "wet"
+    },
+    {
+      "id": "main_stem_wells_water",
+      "local_e": 334,
+      "local_n": 82,
+      "surface": "wet"
+    },
+    {
+      "id": "main_stem_wells_north_bank",
+      "local_e": 330,
+      "local_n": 200,
+      "surface": "dry"
+    },
+    {
+      "id": "lasalle_randolph",
+      "local_e": 458,
+      "local_n": -251,
+      "surface": "dry"
+    },
+    {
+      "id": "lasalle_monroe",
+      "local_e": 464,
+      "local_n": -672,
+      "surface": "dry"
+    },
+    {
+      "id": "lasalle_jackson",
+      "local_e": 468,
+      "local_n": -955,
+      "surface": "dry"
+    },
+    {
+      "id": "franklin_van_buren",
+      "local_e": 224,
+      "local_n": -1098,
+      "surface": "dry"
     }
   ]
 }

@@ -35,8 +35,8 @@ export const LOG_LIMITS = Object.freeze({ perKind: 2000, years: 12, awards: 500,
 /** The scenes a Log book looks for records of (data/scenes/). */
 export const LOG_YEARS = Object.freeze(['1812', '1835', '1871', '1893', '1904', '1933']);
 
-// The two 1893 districts share one year in the visitor's summary.
-const logYear = value => value === '1893_downtown' ? '1893' : String(value ?? '');
+// The 1893 districts share one year in the visitor's summary.
+const logYear = value => /^1893_[a-z_]+$/.test(String(value)) ? '1893' : String(value ?? '');
 const YEAR_RE = /^\d{4}$/;
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const validId = (id) => typeof id === 'string' && id.length > 0 && id.length <= LOG_LIMITS.idChars;

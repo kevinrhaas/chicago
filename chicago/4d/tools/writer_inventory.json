@@ -394,6 +394,13 @@
       "finding": "Reproduces: the bare writer produced the staged 11232-byte streets-only data/context/1893_downtown.json and the 12339-byte Auditorium variant byte for byte. The private indexed fixture for the latter had no other changed byte. The subsequent --check and canonical step isolation probe wrote nothing in-tree.",
       "placed": "After the Jackson Park context and before the resident second pass and contiguous compile-scene tail. The street centerlines, downtown mask, committed field bounds and measured Auditorium envelope are the inputs (T-4043)."
     },
+    "build_district_contexts_1893.py": {
+      "placement": "manifest",
+      "write_mode": "(bare)",
+      "measured": "2027-01-02",
+      "finding": "Reproduces: a second run rewrote the three context outputs byte for byte, and --check wrote nothing in-tree.",
+      "placed": "After the 1893 downtown context and before the compile-scene tail. The plans and place records in data/city_places_1893 and the three terrain specs are the inputs (T-4935)."
+    },
     "build_fair_context_1933.py": {
       "placement": "manifest",
       "write_mode": "(bare)",
@@ -2886,6 +2893,12 @@
       "measured": "2026-12-25",
       "finding": "Reproduces: a bare run rewrote data/street_trees/1893.json with the same md5 (8742cd7e) and changed no other file; a perturbed output (y_m set to 1.73) failed --check, and the bare write repaired it byte for byte (T-4620).",
       "placed": "Reads data/context/1893.json (the neighbourhood, its outskirts, the fair's walks, furnishings and districts), renderers/web/js/edges-1893-data.js and the existing data/street_trees/1893.json head, so it must follow build_fair_context_1893.py and edges_1893.py; its slot in the manifest order is not yet measured."
+    },
+    "test_downtown_west_1893.py": {
+      "placement": "not_a_writer",
+      "write_mode": null,
+      "measured": "2027-01-02",
+      "finding": "Run bare or with --check it is the same test: it reads the 1893 downtown context, its plan readings and place records, runs derive_west.py --check, and writes nothing (git status --porcelain identical before and after). It declares no write mode (T-4936)."
     }
   }
 }

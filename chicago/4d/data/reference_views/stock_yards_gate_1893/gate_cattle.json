@@ -1,0 +1,78 @@
+{
+ "structure_id": "stock_yards_gate_1893",
+ "module": "stock-yards-gate",
+ "source_id": "chicagology_union_stock_gate_photo",
+ "photo": "gate_cattle.jpg",
+ "solve": "Points of the gate from the survey drawing and of the station from the other photograph. Mean error 3.7 px, worst 12.1 px.",
+ "image_px": [
+  1600,
+  617
+ ],
+ "principal_px": [
+  800.0,
+  290.9
+ ],
+ "focal_px": 1975.11,
+ "eye": [
+  40.607,
+  10.424,
+  4.454
+ ],
+ "basis_right_up_forward": [
+  [
+   -0.264769,
+   0.964297,
+   -0.005453
+  ],
+  [
+   0.01476,
+   0.009706,
+   0.999844
+  ],
+  [
+   -0.964199,
+   -0.264647,
+   0.016803
+  ]
+ ],
+ "fit": {
+  "points": 23,
+  "mean_px": 3.7,
+  "worst_px": 12.1
+ },
+ "sun_uvy": [
+  0.45,
+  -0.7,
+  0.55
+ ],
+ "aim": [
+  0,
+  -4
+ ],
+ "others": [
+  {
+   "module": "stock-yards-exchange",
+   "e": 0,
+   "n": 0,
+   "deg": 0
+  },
+  {
+   "module": "stock-yards",
+   "e": 0,
+   "n": 0,
+   "deg": 0
+  },
+  {
+   "module": "stock-yards-town",
+   "e": 0,
+   "n": 0,
+   "deg": 0
+  },
+  {
+   "module": "stock-yards-packing",
+   "e": 0,
+   "n": 0,
+   "deg": 0
+  }
+ ]
+}

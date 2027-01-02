@@ -1,0 +1,28 @@
+{
+ "id": "andreas_1886_v3_montauk_block_plate",
+ "type": "illustration",
+ "citation": "'Montauk Block', wood engraving in A. T. Andreas, History of Chicago, vol. 3 (Chicago: A. T. Andreas, 1886), p. 66.",
+ "author": "A. T. Andreas (publisher); engraver not read",
+ "date": "1886",
+ "describes_date": "c. 1882-1886",
+ "repository": "Internet Archive, item historyofchicago03andruoft (printed page 66); picture read at Chicagology",
+ "url": "https://archive.org/details/historyofchicago03andruoft",
+ "locator": "P. 66: the whole building from the south-east, with a flag lettered MONTAUK BLOCK. Page found from the book's own list of illustrations.",
+ "tier": 1,
+ "rights_status": "public_domain",
+ "rights_note": "Published in the United States before 1931, so in the public domain. The reference copy for the image gate is a reduced copy of the plate; no texture or traced mesh is taken from it.",
+ "asset_use": "cross_check",
+ "verified": true,
+ "access_notes": "Read 2027-01-02.",
+ "note": "Andreas had his offices in the building. The engraver drew the two lowest storeys about a metre taller than the photograph shows, and a second balcony that the photograph does not have.",
+ "what_it_supplies": [
+  "the recessed and flush storeys, arched heads, cornice and moulded ornament",
+  "the east wall and the steps in the passage",
+  "the doorway and its panels"
+ ],
+ "what_it_does_not_supply": [
+  "colour",
+  "true heights of the lowest storeys",
+  "the west wall and the rear"
+ ]
+}

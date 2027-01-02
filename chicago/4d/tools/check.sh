@@ -5464,6 +5464,10 @@ step "July 1893 downtown ground rederives from dated readings" \
   python3 generators/downtown_1893_emit.py --check
 step "July 1893 downtown context rederives from dated readings" \
   python3 tools/build_fair_context_1893_downtown.py --check
+step "July 1893 Englewood, Ashland Boulevard and stock yards ground rederives from its specs (T-4935)" \
+  python3 generators/district_1893_emit.py --check
+step "July 1893 Englewood, Ashland Boulevard and stock yards contexts rederive from the plans (T-4935)" \
+  python3 tools/build_district_contexts_1893.py --check
 
 # T-3686. The 1871 streetscape (owner, 2026-11-21): the lamps, telegraph poles and wires and
 # hitching posts on the walks, and the street trees on the house streets, are laid from the
@@ -5484,6 +5488,8 @@ step "Chicago streets from Congress to Prairie meet the earlier street network a
   python3 tools/test_prairie_streets_1893.py
 step "South cross streets join Congress and Sixteenth without entering Prairie lots (T-4279)" \
   python3 tools/test_south_streets_1893.py
+step "July 1893 blocks west of Dearborn stand clear of the streets, the river and the matched buildings (T-4936)" \
+  python3 tools/test_downtown_west_1893.py
 step "South State, Wabash and Michigan retain historical addresses, dated footprints and openings (T-4279)" \
   python3 tools/test_south_fronts_1893.py
 step "Southern downtown elevations keep their profiles and inspection targets in both detail settings (T-4279)" \
@@ -11540,6 +11546,7 @@ step "Bench frames and lamps fit both fairs on Full and Light (T-4768)" node too
 step "The grain and weathering follow each upright of both Fort Dearborn stockades (T-4868)" node tools/test_stockade_timber.mjs
 step "Pickets meet their rails in 1871 and handrails follow the 1904 rear steps (T-4869)" node tools/test_city_rail_joinery.mjs
 step "Fence rails at the 1893 fair and stair rails at the 1933 footbridge meet their supports (T-4870)" node tools/test_fair_edge_rails.mjs
+step "1893 city places: decks and rails turn with their building and carry a walker (T-4954)" node tools/test_city_places_decks_1893.mjs
 
 # T-4719 (the owner, on an iPad, 1933 dev, 2026-12-27: "a second walk surface shows through the paving as
 # we walk", on Leif Eriksen Drive by Chrysler Motors and at the Burlington locomotive). Two flat layers a
@@ -11652,3 +11659,5 @@ exit $CHECK_FAILED
 # --part k/N slots.
 step "1871 walk ends that ran past a block are spread before its corner, not piled at it (T-4322)" \
   node tools/test_group_keep_behind.mjs
+step "1893 west downtown, Englewood, Ashland Boulevard and the stock yards stand on their surveyed lots and build in both details (T-4935, T-4936)" \
+  sh -c 'python3 tools/test_downtown_west_1893.py --check && node tools/test_downtown_west_1893.mjs && python3 tools/build_district_contexts_1893.py --check'

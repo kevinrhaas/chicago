@@ -3453,7 +3453,7 @@ def compile_scene(scene_id: str, sources: dict, exclusions: dict) -> int:
     layers = scene.get("layers", [])
     # Preserve the published joins for existing scenes. The three fair scenes
     # only carry a layer's evidence when the scene actually draws that layer.
-    fair_scene = scene_id in {"1893", "1893_downtown", "1933"}
+    fair_scene = scene_id == "1933" or scene_id == "1893" or scene_id.startswith("1893_")
     draw_fauna = not fair_scene or "fauna" in layers
     draw_flora = not fair_scene or "flora" in layers
     fauna_cites = compile_fauna_sources(scene_id, sources, outdir, enabled=draw_fauna)

@@ -233,7 +233,7 @@ assert.match(paneGlsl, /fairShut/, 'the drawn blind has its own branch');
   assert.match(photo, /fairTone \+= fairGrain/, 'colour retains the fine grain');
   assert.doesNotMatch(photo, /fairPhotoHeight \+= fairGrain/, 'pigment is not a bump map');
   assert.match(photo, /fairPhotoRelief = min\(0\.035, 0\.6 \* fairPitch\)/, 'relief scales with the texel pitch');
-  assert.match(photo, /fair-photo-1893-4:/, 'a new program key');
+  assert.match(photo, /fair-photo-1893-5:/, 'a new program key');
 }
 
 // ---- the ground -----------------------------------------------------------------------------

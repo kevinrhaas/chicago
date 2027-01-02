@@ -35,6 +35,7 @@
 
 import * as THREE from 'three';
 import { inertContext } from './inert-layers.js';
+import { isDistrict1893 } from './districts-1893.js';
 
 const FADE_TO = [0.86, 0.87, 0.88];   // a pale, faintly cool grey, in sRGB
 // T-3388: a drawn building (one `group`) gives way whole when placed structures touch at
@@ -393,6 +394,58 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       fairRuns.push(downtownTransit.cable);
       // T-4441: heard while they move (fair-audio-1893.js trainHeard)
       (out.fairTrains ??= []).push({ kind: 'cable', service: downtownTransit.cable.service });
+    }
+  }
+  // T-4936: LaSalle Street and the blocks west of Dearborn.
+  if (out.doc.west_fronts?.length) {
+    const { createDowntownWest } = await import('./downtown-west-1893.js');
+    const west = createDowntownWest(out.doc, ground, confidence, detail);
+    for (const { piece, pick } of west.pieces) {
+      out.group.add(piece);
+      meshes.push(piece);
+      pickable.set(piece, pick);
+      out.census.triangles += piece.geometry.attributes.position.count / 3;
+    }
+    out.census.buildings += west.buildings;
+    footprints.push(...west.footprints);
+  }
+  // The 1893 city buildings matched to their photographs, one module each (city-places-1893.js).
+  if (out.doc.city_places?.length) {
+    const { createCityPlaces } = await import('./city-places-1893.js');
+    const city = await createCityPlaces(out.doc.city_places, ground, confidence, detail);
+    for (const { piece, pick } of city.pieces) {
+      out.group.add(piece);
+      meshes.push(piece);
+      pickable.set(piece, pick);
+      out.census.triangles += piece.geometry.attributes.position.count / 3;
+    }
+    out.census.buildings += city.buildings;
+    footprints.push(...city.footprints);
+    (out.decks ??= []).push(...city.decks);
+  }
+  // T-4935: the streets, houses and shops round those buildings in the smaller 1893 districts.
+  if (out.doc.district) {
+    const { createCityFabric } = await import('./city-fabric-1893.js');
+    const fabric = createCityFabric(out.doc.district, ground, confidence, detail);
+    for (const { piece, pick } of fabric.pieces) {
+      out.group.add(piece);
+      meshes.push(piece);
+      pickable.set(piece, pick);
+      out.census.triangles += piece.geometry.attributes.position.count / 3;
+    }
+    out.census.buildings += fabric.buildings;
+    out.census.trees = fabric.stems.length;
+    out.treeStems = () => fabric.stems;
+    footprints.push(...fabric.footprints);
+    (out.decks ??= []).push(...fabric.decks);
+    for (const place of (out.doc.city_places ?? []).filter((p) => p.pens?.length)) {
+      const { createStockYardHerds } = await import('./stock-yards-herds-1893.js');
+      for (const { piece, pick, triangles } of createStockYardHerds(place, ground, confidence, detail).pieces) {
+        out.group.add(piece);
+        meshes.push(piece);
+        pickable.set(piece, pick);
+        out.census.triangles += triangles;
+      }
     }
   }
   const approachSites=[];
@@ -1331,7 +1384,8 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
   }
   for (const site of approachSites) fairSites.set(site.id, site);
   for (const site of [...(out.doc.prairie_houses ?? []), ...(out.doc.prairie_yards ?? []), ...(out.doc.downtown_fronts ?? []), ...(out.doc.downtown_transit ?? []),
-    ...(out.doc.south_fronts ?? []), ...(out.doc.central_elevators ?? [])])
+    ...(out.doc.south_fronts ?? []), ...(out.doc.central_elevators ?? []), ...(out.doc.city_places ?? []), ...(out.doc.district ? [out.doc.district] : []), ...(out.doc.west_fronts ?? []),
+    ...(out.doc.west_ground ? [out.doc.west_ground] : [])])
     fairSites.set(site.id,site);
   if (out.doc.south_station) fairSites.set(out.doc.south_station.id, out.doc.south_station);
   if (out.doc.congress_terminal) fairSites.set(out.doc.congress_terminal.id,out.doc.congress_terminal);
@@ -1346,7 +1400,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       research_note: description.note,
     };
     if (!fairSites.has(massing.id)) return { id: massing.id, sidecar };
-    if (out.doc.terrain_epoch === 'e1893_downtown') {
+    if (isDistrict1893(out.doc.id)) {
       sidecar.placement.local_e = massing.e;
       sidecar.placement.local_n = massing.n;
       return {id:massing.id, sidecar};
@@ -1396,7 +1450,7 @@ async function fairNeighborhood(out, terrain, confidence, detail) {
   let streetLength = 0;
   // Keep the aggregate continuous across adjacent street strips. A single
   // colour can serve several batches without allocating another texture.
-  const paving = doc.terrain_epoch === 'e1893_downtown'
+  const paving = isDistrict1893(doc.id)
     ? (await import('./fair-paving-1893.js')).finish1893 : null;
   const streetMaterials = new Map();
   const retain=doc.fair_landmark?.id==='hall_of_science_1933'

@@ -1,0 +1,23 @@
+{
+  "id": "new_york_times_1896_05_08_holmes",
+  "type": "newspaper",
+  "citation": "Report of the execution of H. H. Holmes (dated Philadelphia, May 7). The New York Times, 8 May 1896. Transcribed by Chicagology.",
+  "author": "The New York Times",
+  "date": "1896-05-08",
+  "describes_date": "1896-05-07",
+  "repository": "Chicagology (transcription)",
+  "url": "https://chicagology.com/notorious-chicago/mudgett/",
+  "locator": "The report headed New York Times May 8, 1896.",
+  "access_notes": "Read in transcription on 2027-01-02.",
+  "what_it_supplies": [
+    "the hanging, his calm and his last denial"
+  ],
+  "what_it_does_not_supply": [
+    "the trial record"
+  ],
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published in the United States before 1931. Facts and short quotations only.",
+  "asset_use": "text_only",
+  "verified": true
+}

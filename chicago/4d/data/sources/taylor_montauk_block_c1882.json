@@ -1,0 +1,29 @@
+{
+ "id": "taylor_montauk_block_c1882",
+ "type": "photograph",
+ "citation": "John Taylor, photographer, 'Montauk Building, 1882'. Photograph from a high window across Monroe Street, looking north-east; number 11030 on the negative.",
+ "author": "John Taylor, photographer (as the page names him)",
+ "date": "1882, as the page labels it",
+ "describes_date": "c. 1882-1890s",
+ "repository": "Chicagology (secondary reproduction; the holder is not named)",
+ "url": "https://chicagology.com/goldenage/goldenage012/",
+ "locator": "The whole photograph, 1184 x 1608 px.",
+ "tier": 1,
+ "rights_status": "check_required",
+ "rights_note": "The page names John Taylor and 1882; the print it was copied from is not named. Made in the 1880s. Only forms, counts, places and proportions are read from it.",
+ "asset_use": "cross_check",
+ "verified": true,
+ "access_notes": "Read 2027-01-02.",
+ "note": "The only photograph of the whole building found. HARTFORD FIRE INS. CO. and OFFICES are on the west wall, where the 1886 atlas also prints Hartford Fire Ins. Building.",
+ "what_it_supplies": [
+  "the heights of every storey, the cornice and the chimneys through its solved camera",
+  "the west wall, its shutters, flue and lettering",
+  "the Monroe Street front, its doorway, balcony, awnings and fire ladder",
+  "the four-storey house to the west and the First National Bank across the passage"
+ ],
+ "what_it_does_not_supply": [
+  "colour",
+  "the east wall and the rear",
+  "the roof"
+ ]
+}
