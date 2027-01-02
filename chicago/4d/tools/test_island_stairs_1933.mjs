@@ -59,6 +59,29 @@ for(const tier of ['full','light']) for(const [id,flights,count,height,extra] of
   assert(hit && close(hit.point.y,y),id+' rendered surface '+hit?.point.y+' vs '+y);
   assert(close(walker.surfaceAt(e,n),y),id+' surface');
  }
+ if(id==='italian_pavilion') {
+  // Guide p. 93 and R-9339. Check visible faces from the west, north
+  // and south, not glass hidden behind an opaque wall or a mullion.
+  function glass(e,n,h,x=1,z=0) {
+   const hit=new THREE.Raycaster(new THREE.Vector3(e,datum+h,-n),new THREE.Vector3(x,0,z),0,6)
+    .intersectObjects(pieces.map(p=>p.piece),false)[0];
+   assert(hit,tier+' Italian pavilion face '+[e,n,h]);
+   return (hit.object.geometry.attributes.aFairFinish.getX(hit.face.a)&15)===6;
+  }
+  // Two columns per face, four tall lights divided by fine transoms.
+  for(let i=0;i<8;i++) {
+   const y=12.85+i*1.02;
+   for(const side of [-1,1]) {
+    assert(glass(2007,-2788.22+side*.5,y),tier+' Italian west pane '+i);
+    assert(glass(2010.23+side*.55,-2785,y,0,1),tier+' Italian north pane '+i);
+    assert(glass(2010.23+side*.55,-2791,y,0,-1),tier+' Italian south pane '+i);
+   }
+  }
+  // The clerestory ends over the third port at the north and
+  // leaves the first port clear of its southern return.
+  assert(glass(2013,-2768.8,4.5) && !glass(2013,-2772.1,4.5),tier+' Italian north strip');
+  assert(glass(2013,-2805.4,4.5) && !glass(2013,-2800.8,4.5),tier+' Italian south strip');
+ }
  for(let j=0;j<flights;j++) {
   const treads=stair.slice(j*count,(j+1)*count);
   if (id==='florida_tropical_house') {

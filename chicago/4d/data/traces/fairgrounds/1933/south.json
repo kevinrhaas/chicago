@@ -5079,6 +5079,72 @@
       ]
     },
     {
+      "id": "national_poultry_council_1933",
+      "label": "National Poultry Council",
+      "note": "The Council ran an international egg-laying contest here. The 1933 guide lists the exhibition as number 93. The April insurance plan identifies the lot. Two long, pale sheds with repeated openings appear on a Newberry aerial dated 1933–34. Their identification, positions and details on July 1 are estimates.",
+      "entry": [
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              2637.6,
+              -6067
+            ],
+            [
+              2660.6,
+              -6059
+            ],
+            [
+              2658.629,
+              -6053.333
+            ],
+            [
+              2635.629,
+              -6061.333
+            ]
+          ],
+          "height_m": 3.7,
+          "style": "gable",
+          "wall": "#ede5ce",
+          "roof": "#888574",
+          "accent": "#4f5444"
+        },
+        {
+          "pts": [
+            [
+              2651.2,
+              -6095.7
+            ],
+            [
+              2674.1,
+              -6088.1
+            ],
+            [
+              2672.21,
+              -6082.405
+            ],
+            [
+              2649.31,
+              -6090.005
+            ]
+          ],
+          "height_m": 3.7,
+          "style": "gable",
+          "wall": "#ede5ce",
+          "roof": "#888574",
+          "accent": "#4f5444"
+        }
+      ],
+      "source_ids": [
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide",
+        "newberry_rail_display_2791"
+      ]
+    },
+    {
       "id": "domestic_animals",
       "label": "Domestic Animals Building",
       "note": "Holton and Johns ran the Progress of Domestic Animals show on Leif Eriksen Drive. Adults paid 10 cents to see animals including horses, dogs and cattle. The April insurance plan shows a single story with 14-foot plasterboard walls. The final roof profile and colors remain uncertain.",
@@ -5798,7 +5864,7 @@
       "reason": "A dashed outline does not establish an airport building footprint."
     },
     {
-      "label": "Goodyear, All Africa, National Poultry Council and Days of ’49",
+      "label": "Goodyear, All Africa and Days of ’49",
       "reason": "The registered plan mainly gives land allocations. No unsupported structures are placed on these lots."
     },
     {

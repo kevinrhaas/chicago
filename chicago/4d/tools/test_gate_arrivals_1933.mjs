@@ -33,7 +33,7 @@ const original=globalThis.fetch;
 let city;
 try{
   globalThis.fetch=async url=>new Response(await readFile(url));
-  city=await createContext({sceneId:'1933',dataBase,terrain,detail:'light'});
+  city=await createContext({sceneId:'1933',dataBase,terrain,detail:process.argv.includes('--full')?'full':'light'});
 }finally{globalThis.fetch=original;}
 
 // T-4810: from the Rocket Car start, the 75° approach should stop
@@ -49,6 +49,18 @@ try{
     visitor.teleport({local_e:2040,local_n:-3808,yaw_deg:yaw,pitch_deg:0});
     for(let i=0;i<310;i++)visitor.update(.05,move);
     return visitor.state.e;
+  }
+  // The same bank has two public telephones on its street face.
+  // Approach each straight on, stop at the jambs and back out again.
+  for(const offset of [-.362,.362]){
+    const yaw=266.11, a=yaw*Math.PI/180;
+    const e=2071.335+Math.cos(a)*offset, n=-3810.332-Math.sin(a)*offset;
+    visitor.teleport({local_e:e-3.2*Math.sin(a),local_n:n-3.2*Math.cos(a),yaw_deg:yaw,pitch_deg:0});
+    for(let i=0;i<45;i++)visitor.update(.05,move);
+    const gap=()=>Math.hypot(visitor.state.e-e,visitor.state.n-n);
+    assert.ok(gap()>.25 && gap()<.65,'public telephone at arm’s reach, stopped at '+gap());
+    for(let i=0;i<24;i++)visitor.update(.05,{...move,forward:-1});
+    assert.ok(gap()>2.5,'leave the pay phone');
   }
   const stop=approach(75);
   assert.ok(stop>2060&&stop<2065.5,'leave room before the booth, stopped at '+stop);
@@ -94,7 +106,7 @@ city.group.updateMatrixWorld(true);
 city.group.traverse(mesh=>{
   const name=mesh.name??'';
   const walk=name.startsWith('context:fair:walk:')&&!name.endsWith(':edging');
-  if(!mesh.isMesh||!(walk||/gate-23rd-forecourt|inner-drive|south-side-sidewalks|context:fair:streets$/.test(name)))return;
+  if(!mesh.isMesh||!(walk||/gate-23rd-forecourt|gate-23rd-transfer|crt_motor_turnaround|inner-drive|south-side-sidewalks|context:fair:streets$/.test(name)))return;
   const g=mesh.geometry,p=g.attributes.position,count=g.index?g.index.count:p.count;
   for(let j=0;j<count;j+=3){
     const tri=[0,1,2].map(k=>{const i=g.index?g.index.getX(j+k):j+k;return [p.getX(i),-p.getZ(i)];});
@@ -119,16 +131,44 @@ const frame=(e,n)=>{const x=(e-ae)*u[0]+(n-an)*u[1], y=(e-ae)*u[1]-(n-an)*u[0];r
 // The fence line, except at the opening.
 const fence=EDGES.fence, gaps=new Set(EDGES.fence_gaps);
 
+// The inside and outside files share most of the approach. Preserve the
+// quarter-metre samples while checking only nearby surfaces and footprints.
+function nearby(items,r=0){
+  const map=new Map(), cell=x=>Math.floor(x/12);
+  for(const item of items){
+    const pts=item.pts??item, xs=pts.map(p=>p[0]), ys=pts.map(p=>p[1]);
+    for(let i=cell(Math.min(...xs)-r);i<=cell(Math.max(...xs)+r);i++)
+      for(let j=cell(Math.min(...ys)-r);j<=cell(Math.max(...ys)+r);j++){
+        const key=i+':'+j;
+        if(!map.has(key))map.set(key,[]);
+        map.get(key).push(item);
+      }
+  }
+  return (e,n)=>map.get(cell(e)+':'+cell(n))??[];
+}
+const pavingAt=nearby(surface), wallsAt=nearby(walls,.3);
+const decksAt=nearby(city.decks.filter(d=>String(d.id).startsWith('twentythird_viaduct_1933')));
 let checked=0;
 const failures=[];
 const fail=(ok,why)=>{if(!ok)failures.push(why);};
-const stretches=gateStretches1933();
-assert.equal(stretches.length,5);
+const insideTracks=gateStretches1933(), outsideTracks=gateStretches1933(6.1);
+assert.equal(insideTracks.length,5);
+assert.equal(outsideTracks.length,5);
+const stretches=[...insideTracks,...outsideTracks];
 for(const s of stretches){
   const path=s.path, points=[path[0]];
   for(let i=1;i<path.length;i++){
     const [e,n]=path[i-1],[x,y]=path[i],steps=Math.ceil(Math.hypot(x-e,y-n)/.25);
     for(let k=1;k<=steps;k++)points.push([e+(x-e)*k/steps,n+(y-n)*k/steps]);
+  }
+  // T-4886. The viaduct decks' reported heights follow the raised edge
+  // walks. The former paths were 1.2 m inside the asphalt, 16 cm too high.
+  const span=points.filter(([e,n])=>e>1708&&e<1974&&Math.abs(n-via.axis[0][1])<via.width/2);
+  assert.ok(span.length>1000,s.id+' missing deck crossing');
+  for(const [,n] of span){
+    const offset=(n-via.axis[0][1])*(s.way==='in'?-1:1);
+    assert.ok(offset>via.width/2-2.2+.3 && offset<via.width/2-.4-.3,
+      s.id+' must walk between the curb and parapet');
   }
   // Each end: the bus stop, or 6 m inside the luncheonette past its door.
   const [bus,door]=s.way==='in'?[path[0],path.at(-1)]:[path.at(-1),path[0]];
@@ -143,11 +183,15 @@ for(const s of stretches){
     assert.ok(!terrain.isWater(e,n),at+' in the water');
     const fromDoor=s.way==='in'?total-along:along;
     if(fromDoor<GATE_ENDS_M+.5)continue;   // going in at the luncheonette's door
-    if(!surface.some(t=>inside(e,n,t))){grass+=.25;if(process.env.GRASS)console.log('G',s.id,e.toFixed(1),n.toFixed(1));}
+    if(!pavingAt(e,n).some(t=>inside(e,n,t))){
+      grass+=.25;
+      fail(e>1979||n> -3898,s.id+' break in approach '+at);
+      if(process.env.GRASS)console.log('G',s.id,e.toFixed(1),n.toFixed(1));
+    }
     // Standing on the viaduct, what is drawn under its deck is not in the way.
-    const deck=city.decks.filter(d=>String(d.id).startsWith('twentythird_viaduct_1933')&&inside(e,n,d.pts));
+    const deck=decksAt(e,n).filter(d=>inside(e,n,d.pts));
     const stand=Math.max(field.sample(e,n),...deck.map(d=>d.y));
-    for(const w of walls)if(!(Number.isFinite(w.top)&&w.top<stand+.2))fail(!near(e,n,w.pts,.3),at+' against '+w.id);
+    for(const w of wallsAt(e,n))if(!(Number.isFinite(w.top)&&w.top<stand+.2))fail(!near(e,n,w.pts,.3),at+' against '+w.id);
   }
   // The fence is passed once, inside the opening: a lane or the exit gate.
   for(let i=1;i<path.length;i++){
@@ -164,8 +208,8 @@ for(const s of stretches){
     }
   }
   fail(through===1,s.id+' passes the fence '+through+' times');
-  // The 32 m from the stop to the stair's foot is grass in the model, and a few
-  // metres at the ramp's foot, the fence and the luncheonette's door.
+  // Short gaps at the fence and the luncheonette's door are outside the
+  // viaduct approaches. Keep the original whole-route bound as well.
   fail(grass<=52,s.id+' walks '+grass+' m of grass');
   console.log(s.id,Math.round(total),'m,',grass,'m on grass');
 }
@@ -177,6 +221,15 @@ assert.ok(people.filter(p=>p.gate==='in').length>=80&&people.filter(p=>p.gate===
 for(const p of people){
   assert.ok(p.oneWay&&p.ends===GATE_ENDS_M&&p.phase>=0&&p.phase<1&&p.speed>1&&p.speed<1.5,p.id);
   assert.ok(p.role==='visitor',p.id);
+  assert.ok(stretches.some(s=>JSON.stringify(s.path)===JSON.stringify(p.path)),p.id+' follows a checked path');
+  if(p.child)assert.equal(p.walkingParty?.order,1,p.id+' needs a companion');
+  if(p.walkingParty?.order===1){
+    const leader=people.find(r=>r.id===p.walkingParty.id);
+    assert.ok(leader&&!leader.child&&leader.gate===p.gate,p.id+' follows an adult');
+    assert.equal(leader.speed,p.speed);
+    assert.ok(leader.phase>p.phase&&leader.phase-p.phase<.003,p.id+' within a step');
+    assert.notDeepEqual(leader.path,p.path,p.id+' has room alongside');
+  }
 }
 // T-4575: the ticket queues and the waiting knots stand on the forecourt's crushed
 // stone, 0.3 m off every wall, booth and lamp, a body's width from one another and

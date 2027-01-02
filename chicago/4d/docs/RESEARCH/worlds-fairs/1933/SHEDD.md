@@ -27,7 +27,7 @@ The camera fits use the terrace as the local datum and place the outer coping 40
 | Peak of glass | 29.37 | 28.80 | 29.420 |
 | Tip of trident | 33.42 | 33.36 | 33.420 |
 
-The decimal places allow a check of the mesh. The two glass-base estimates differ by 1.36 m. Both depend on the same registered outline and assumed coping height, so their agreement elsewhere cannot establish survey accuracy. Perspective, occlusion, lens distortion and the choice of which lip to measure all affect the readings. The 2015 red light makes the exact tip difficult to locate. The glass color, four horizontal courses and sixteen divisions per face in Full are estimates informed by the photographs.
+The decimal places allow a check of the mesh. The two glass-base estimates differ by 1.36 m. Both depend on the same registered outline and assumed coping height, so their agreement elsewhere cannot establish survey accuracy. Perspective, occlusion, lens distortion and the choice of which lip to measure all affect the readings. The 2015 red light makes the exact tip difficult to locate. Four transverse bars in the September 1933 aerial divide the dark glass into five courses. The model shows sixteen divisions across each face in Full and four in Light. The glass tint and the profiles of the raised hip seams are estimates. The skylight diffuses the sky reflection that appears in the clear windows below.
 
 ## The terrace and west forecourt
 

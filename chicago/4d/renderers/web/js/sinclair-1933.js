@@ -154,18 +154,28 @@ export function drawSinclair(record,datum,bottom,api) {
   };
   function crag(x,y,z,rx,ry,rz,seed) {
     const big=Math.max(rx,rz)*Math.sqrt(Math.max(1,ry/2));
-    const count=light ? big>1.9 ? 11 : 8 : big>1.9 ? 20 : 14;
-    const levels=[[-.95,.86],[-.7,.95],[-.35,.99],[0,1],[.32,.97],[.58,.88],[.78,.71],[.92,.47]];
-    const rings=(light ? levels.filter((_,i)=>[0,2,4,6].includes(i)) : levels).map(([h,r],l)=>
+    const high=z<-15;
+    const count=high ? (light?9:16) : light ? big>1.9 ? 11 : 8 : big>1.9 ? 20 : 14;
+    // T-4884. In the guide view the high ridge behind SINCLAIR breaks
+    // into projecting shelves. Pair a darker recess with a rolled upper
+    // lip. Each bump breaks at its own height. Profiles are inferred.
+    const levels=high ? (light ?
+      [[-.95,.85],[-.4,.76,-.6],[-.31,1,.7],[.24,.78,-.6],[.35,.97,.7],[.82,.62]] :
+      [[-.95,.86],[-.66,.95],[-.44,.76,-.7],[-.35,1,-.3],[-.27,.96,.8],
+        [.12,.9],[.23,.78,-.75],[.32,1,-.3],[.39,.95,.85],[.75,.73],[.91,.47]]) :
+      [[-.95,.86],[-.7,.95],[-.35,.99],[0,1],[.32,.97],[.58,.88],[.78,.71],[.92,.47]];
+    const rings=(light && !high ? levels.filter((_,i)=>i%2===0) : levels).map(([h,r,lip],l)=>
       Array.from({length:count},(_,i)=>{
         const u=(i+.5*(l%2))*tau/count+seed*.71;
         // Blocky in plan, as the lumps on the entrance view are.
         const box=1/Math.pow(Math.abs(Math.cos(u+seed))**3.2+Math.abs(Math.sin(u+seed))**3.2,1/3.2);
         const px=x+rx*r*Math.cos(u), py=y+ry*h, pz=z+rz*r*Math.sin(u);
-        const w=wear(px,py,pz,seed), k=r*Math.min(1.04,.86+.14*box)*(.955-.27*w);
+        const w=wear(px,py,pz,seed);
+        const lipStrength=high ? .08+.88*noise(px*.64,seed,pz*.64) : 1;
+        const k=(lip==null ? r : .88+(r-.88)*lipStrength)*Math.min(1.04,.86+.14*box)*(.955-.27*w);
         const q=[x+rx*k*Math.cos(u),py+ry*.09*(noise(px*.8,seed,pz*.8)-.5),z+rz*k*Math.sin(u)];
         keep(q);
-        q.push(stoneAt(...q,w,h));
+        q.push(stoneAt(...q,w,lip==null?h:h+(lip-h)*lipStrength));
         return q;
       }));
     const lift=noise(seed*1.7,1,2)-.5;
@@ -331,26 +341,39 @@ export function drawSinclair(record,datum,bottom,api) {
     [-1.49,2.2,2.52],[-1.19,2.32,2.7],[-.91,2.31,2.61],[-.53,2.24,2.59],
     [-.16,2.31,2.62],[.27,2.32,2.57],[.63,2.26,2.51],[.85,2.31,2.41],
     [1.09,2.18,2.62],[1.33,2.11,2.47],[1.49,1.92,2.32]];
-  // Two stations are put between each pair and the face is worn like the rest,
-  // so the bank the visitor stands against shades as one swelling mass.
-  const bank=shelf.map(([x,y,z],i)=>{
-    const fold=Math.cos(i*5)*.07, step=Math.cos(i*2.19)*.13;
-    return [[x,Math.min(2.31,y),.84],[x,y,z-.38],[x+fold,y-.07+fold,z-.06],[x+step*.5,y*.9+fold,z+.09],[x+step,y*.74,z+.14],
-      [x-step*.3,y*.58,z+.13+fold],[x-step,y*.4+step,z+.15+fold],[x+fold,.45+fold,z+.12+step*.6],[x,.12,z+.23]];
-  });
-  const fine=bank.flatMap((row,i)=>i ? (light ? [1/2,1] : [1/3,2/3,1]).map(t=>row.map((q,k)=>
-    q.map((v,c)=>bank[i-1][k][c]+(v-bank[i-1][k][c])*t))) : [row]);
+  // In the low entrance photograph there is a bright shelf above a
+  // deep shadow beside the cave. Two weaker edges die out towards the
+  // tail. Carry each lip in the bank itself so it holds up at grazing
+  // angles. Exact courses, relief and colours are estimates.
+  const fine=shelf.flatMap((row,i)=>i ? (light ? [.5,1] : [1/3,2/3,1]).map(t=>
+    row.map((v,c)=>shelf[i-1][c]+(v-shelf[i-1][c])*t)) : [row]);
   round(()=>{
     let prior;
-    fine.forEach((raw,i)=>{
-      const row=raw.map(([x,y,z],k)=>{
-        const w=k<2||k===raw.length-1 ? .1 : wear(x*1.3,y*1.2,z,2);
-        return [x,y,z-.26*w,stoneAt(x,y,z,w,k<3 ? .7 : .35-.09*k)];
-      });
+    fine.forEach(([x,y,z])=>{
+      const point=(h,r,up)=>{
+        const w=wear(x*1.3,h*1.2,z,2);
+        return [x,h,z+r-.23*w,stoneAt(x,h,z,w,up)];
+      };
+      const row=[[x,Math.min(2.31,y),.84,rock[5]], point(y,-.35,.92),point(y-.07,.04,.86)];
+      const course=(level,depth)=>{
+        const h=y*level;
+        row.push(point(h+.1,.06,.1),point(h,.06+depth,3*depth),
+          point(h-.07,.07+depth,.03),point(h-.125,.06-.5*depth,-3.6*depth));
+      };
+      const edge=(center,width)=>Math.max(0,1-Math.abs(x-center)/width);
+      const sway=.04*Math.sin(3*x)+.024*Math.cos(5*x+1);
+      // Leave room for the full return under each lip on the low end.
+      const top=Math.min(.79+sway,1-.22/y), toe=.26+.032*Math.sin(4*x);
+      const lip=.53+.074*Math.sin(2.55*x)+.032*Math.cos(7*x);
+      course(top,.24*edge(-3.67,1.3)+.09*edge(-1.8,.55));
+      course(Math.max(toe+.24/y,Math.min(lip,top-.24/y)),
+        .34*edge(.57,1.06)+.1*edge(-2.75,.65)+.14*edge(-4.7,1.28));
+      course(toe,.14*edge(-.02,.69)+.21*edge(-4.49,.98));
+      row.push(point(.12,.22,-.28));
       if (prior) for (let k=1;k<row.length;k++) quad(prior[k-1],prior[k],row[k],row[k-1]);
       prior=row;
     });
-  },74,180);
+  },62,180);
   plaque(-1.21,-.43,3.09,.78,1.31,'#fbe8c2');
   const face={xy:(x,d)=>en(-1.144+x*.754,3.09+d*.06)};
   for (const x of [-1.14,-.552]) plaque(x,x+.057,3.07,.12,.86,'#4a3c30');
@@ -393,39 +416,60 @@ export function drawSinclair(record,datum,bottom,api) {
   // The guide frame catches two low branches over the information card.
   // The hidden trunk, species and exact extent of the foliage are inferred.
   const bark='#54422e';
-  sweep([[8.1,.13,-.65,.16],[8.16,1.68,-.47,.13],[8.24,2.8,-.68,.091],
-    [7.82,4.08,-.38,.067],[7.95,4.64,-.35,.028]],bark,6);
-  sweep([[8.22,2.59,-.58,.103],[7.1,3.56,.06,.085],[5.91,3.78,.81,.06],
-    [5.47,3.93,1.07,.044],[4.98,4.21,1.12,.021]],bark,6);
-  sweep([[6.45,3.68,.48,.036],[6.43,4.05,.51,.012]],bark,5);
-  sweep([[8.21,2.17,-.58,.108],[6.89,2.54,.12,.091],[5.41,2.78,.93,.071],
+  const trunk=[[8.1,.13,-.65,.16],[8.16,1.68,-.47,.13],[8.24,2.8,-.68,.091],
+    [7.82,4.08,-.38,.067],[7.95,4.64,-.35,.028]];
+  sweep(trunk,bark,6);
+  const topLimb=[[8.22,2.59,-.58,.103],[7.1,3.56,.06,.085],[5.91,3.78,.81,.06],
+    [5.47,3.93,1.07,.044],[4.98,4.21,1.12,.021],[4.54,4.24,1.24,.01]];
+  sweep(topLimb,bark,6);
+  const lowLimb=[[8.21,2.17,-.58,.108],[6.89,2.54,.12,.091],[5.41,2.78,.93,.071],
     [4.73,2.83,1.46,.062],[4.18,2.68,1.73,.046],[3.54,2.73,2.04,.029],
-    [3.19,2.4,2.3,.015]],bark,6);
+    [3.19,2.4,2.3,.015]];
+  sweep(lowLimb,bark,6);
   const sprays=[[7.9,4.42,-.38],[7.1,3.68,.27],[6.43,4.05,.51],[5.79,4.04,1.13],
     [5.35,4.17,1.04],[4.87,4.28,1.23],[4.61,4.24,1.27],[5.79,3.76,1.12],
     [7.17,2.44,.06],[6.44,2.58,.44],[5.87,2.71,.67],[5.12,2.83,1.11],
     [4.67,2.84,1.42],[4.16,2.69,1.7],[3.62,2.64,2.06],[3.16,2.42,2.32]];
-  const leaves=['#465134','#616636','#777944'];
-  for (const [x,h,z] of sprays) {
-    for(let i=0;i<(light?2:5);i++) {
-      const d=i*2.4+x, r=i===0?0:.27;
-      const a=x+r*Math.sin(d), b=z+r*Math.cos(d), y=h+.17*Math.cos(d*2);
-      const radius=(i===0?.36:.216)+.072*Math.cos(d*4);
-      const limb=Array.from({length:5},(_,k)=>{
-        const t=tau*k/5+d;
-        return [a+radius*Math.cos(t),y+.082*Math.sin(t*3),b+radius*Math.sin(t)];
-      });
-      for(let k=0;k<5;k++) {
-        const u=limb[k],v=limb[(k+1)%5];
-        tri(v,u,[a,y+radius*.92,b],leaves[(k+i)%3]);
-        tri(u,v,[a+.06,y-radius,b],leaves[0]);
-      }
+  // T-4884. Both arms show through the sprays, with a hanging fringe
+  // off each in the guide view. Tie the foliage to twigs on those arms.
+  // Model creased tufts with uneven tips, dark bases and paler outer
+  // growth. The species cannot be identified from the reproduction.
+  const leaves=['#313b28','#445232','#536038','#68723e','#818749'];
+  const tuft=(base,tip,width,shade)=>{
+    const axis=unit(add(tip,base,-1));
+    const u=unit(cross(axis,Math.abs(axis[1])>.9 ? [1,0,0] : [0,1,0]));
+    const v=cross(axis,u), mid=add(base,add(tip,base,-1),.56);
+    const tipColor=leaves[shade+1], fold=add(mid,v,width*.64);
+    const a=add(mid,u,-width), b=add(mid,u,width);
+    quad([...base,leaves[0]],a,[...tip,tipColor],fold,leaves[shade]);
+    quad([...base,leaves[0]],fold,[...tip,tipColor],b,leaves[shade-1]);
+  };
+  for (const [i,[x,h,z]] of sprays.entries()) {
+    const arm=i<8 ? topLimb : lowLimb;
+    const j=arm.findIndex(p=>p[0]<=x);
+    // The last tuft extends past the limb tip. Keep its twig there.
+    const root=i===0 ? trunk.at(-1).slice(0,3) : j<1 ? arm.at(-1).slice(0,3) :
+      add(arm[j-1].slice(0,3),add(arm[j],arm[j-1],-1),(x-arm[j-1][0])/(arm[j][0]-arm[j-1][0]));
+    const end=[x-.10,h,z];
+    sweep([[...root,.034],[...end,.012]],bark,4);
+    const count=light ? 13 : 38;
+    for (let k=0;k<count;k++) {
+      const d=k*2.4+i, r=.26+.32*cell(i,1,k);
+      const dy=.59*Math.sin(1.61*k+i)+.17*Math.cos(i*3);
+      const tip=[end[0]+r*Math.cos(d),h+dy*r+.048,end[2]+r*Math.sin(d)];
+      tuft(end,tip,(light ? .175 : .13)*(.8+.42*cell(i,2,k)),dy>.28?3:dy>0?2:1);
     }
   }
-  if (!light) for(const [x,y,z] of [[3.19,2.4,2.3],[4.17,2.68,1.73],[5.43,3.93,1.07]]) {
-    for (let i=0;i<15;i++) {
-      const h=y-i*.075, u=x+.08*Math.sin(i*.46),d=z+.017*i;
-      tri([u,h,d],[u-.08,h-.14,d+.03],[u+.04,h-.19,d+.07],leaves[i%3]);
+  for (const i of [5,7,13,15]) {
+    const [x,y,z]=sprays[i];
+    let q=[x-.1,y,z];
+    const n=light?7:13;
+    for (let k=1;k<=n;k++) {
+      const f=k/n, end=[x-.1+.084*Math.sin(f*6+i),y-(i===5?1.64:1.09)*f,z+.31*f];
+      sweep([[...q,.017-.008*f],[...end,.015-.008*f]],bark,3);
+      const dx=(k%2?1:-1)*(.07+.14*cell(i,3,k));
+      tuft(q,add(end,[dx,-.13,.08*Math.cos(k*2)]),light ? .078 : .057,k%3+1);
+      q=end;
     }
   }
 
