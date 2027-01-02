@@ -25,6 +25,7 @@ import argparse
 import ast
 import contextlib
 import fcntl
+import functools
 import json
 import os
 import re
@@ -41,10 +42,15 @@ import sky_picture  # noqa: E402
 import web_fronts  # noqa: E402
 import web_paving  # noqa: E402
 import web_south  # noqa: E402
+import web_fair33  # noqa: E402
 import web_photos  # noqa: E402
+import web_fair93  # noqa: E402
+import web_patches  # noqa: E402
+import web_lagoon  # noqa: E402
 import web_leaves  # noqa: E402
 import web_light  # noqa: E402
 import web_water  # noqa: E402
+import web_basin  # noqa: E402
 import web_relief  # noqa: E402
 import ground_grain  # noqa: E402
 import tile_floors  # noqa: E402
@@ -117,7 +123,12 @@ def soft_rule() -> str:
 
 def paving_rule() -> str:
     """The 1893 fair's pavings: how they are built here, and the web's file that holds their numbers."""
-    return tb.digest_of([tb.sha256(HERE / 'web_paving.py'), tb.sha256(web_paving.SOURCE)])
+    return tb.digest_of([tb.sha256(HERE / 'web_paving.py'), tb.sha256(web_paving.SOURCE), web_fair93.edging()])
+
+
+def fair93_rule(kind: str) -> str:
+    """The 1893 fair's finishes: how the web's code is turned, what it is turned into today, and its two pictures."""
+    return tb.digest_of(web_fair93.rule(kind))
 
 
 def fronts_rule() -> str:
@@ -130,10 +141,15 @@ def south_rule(kind: str) -> str:
     return tb.digest_of([tb.sha256(HERE / 'web_south.py'), tb.sha256(HERE / 'web_fronts.py'), web_south.read()[kind]])
 
 
+def fair33_rule(materials: dict) -> str:
+    """1933's grounds, walks, finishes, fence and show windows: how the web's code is turned, what it is turned into today, and what its pictures are baked from."""
+    return tb.digest_of([*(tb.sha256(f) for f in web_fair33.sources()), web_fair33.build(materials)])
+
+
 def photos_rule() -> str:
     """The photographed walls and grounds: how the web's code is turned, what it is turned into today, and the photographs."""
     r = web_photos.read()
-    return tb.digest_of([tb.sha256(HERE / 'web_photos.py'), tb.sha256(web_photos.STRIP), *(web_photos.code(r, g) for g in (None, False, True))])
+    return tb.digest_of([tb.sha256(HERE / 'web_photos.py'), tb.sha256(web_photos.STRIP), *(web_photos.code(r, g) for g in (None, False, True, 'edges'))])
 
 
 def leaves_rule() -> str:
@@ -141,9 +157,20 @@ def leaves_rule() -> str:
     return tb.digest_of([tb.sha256(HERE / 'web_leaves.py'), web_leaves.read(), web_leaves.sky_share(1.0)])
 
 
+def stretched_rule() -> str:
+    """A shape set down drawn out: the sum that sets its light right."""
+    return tb.digest_of([web_fair33.STRETCHED])
+
+
+@functools.lru_cache(None)
+def lagoon_of(year):
+    """The basin in Lake Park, as the web lays it on 1871's water (web_lagoon.py)."""
+    return web_lagoon.read() if str(year) == '1871' else None
+
+
 def water_rule(year) -> str:
     """The river and the lake: how the web's code is turned, and what it is turned into today."""
-    return tb.digest_of([tb.sha256(HERE / 'web_water.py'), web_water.code(web_water.read(year == '1871'))])
+    return tb.digest_of([tb.sha256(HERE / 'web_water.py'), web_water.code(web_water.read(year == '1871', lagoon=lagoon_of(year))), *(web_basin.rule() if year == web_basin.YEAR else [])])
 
 
 def grain_rule(year) -> str:
@@ -194,7 +221,8 @@ def wanted_units(m: dict, importer: str, options: dict, surfaces: bool) -> dict[
         if sward := (m.get('plants') or {}).get('sward'):
             grain = tb.digest_of([grain, sward, next(f['sha256'] for f in m['files'] if f['path'] == sward['file'])])
         kinds = {u: [slice_rules.year_surface(u[10:], w, m['materials'].get(u[10:]))[0] for w in ('Opaque', '_Mask')] for u in units if u.startswith('materials/')}      # tile_materials.py goes by the same rule
-        rules = {k: rule() for k, rule in (('FairStreet', paving_rule), *((k, fronts_rule) for k in slice_rules.FRONTS.values()), *((k, lambda k=k: south_rule(k)) for k in slice_rules.SOUTH.values()), ('Photo', photos_rule), ('PhotoGround', photos_rule), ('Crown', leaves_rule), ('Water', lambda: water_rule(m['scene']['id']))) if any(k in v for v in kinds.values())}
+        rules = {k: rule() for k, rule in (('FairStreet', paving_rule), ('FairStreetWorn', paving_rule), ('Stretched', stretched_rule), *((k, fronts_rule) for k in slice_rules.FRONTS.values()), *((k, lambda k=k: south_rule(k)) for k in slice_rules.SOUTH.values() if k not in web_south.LOTS), *((k, lambda k=k: fair93_rule(k)) for k in web_fair93.KINDS), *((k, lambda: fair33_rule(m['materials'])) for k in web_fair33.KINDS.values()), ('Photo', photos_rule), ('PhotoGround', photos_rule), ('PhotoEdge', photos_rule), ('Crown', leaves_rule), ('Water', lambda: water_rule(m['scene']['id'])),
+                                                  *((k, lambda k=k: web_patches.stamps(m['scene']['id'])[k]) for k in web_patches.NAMED.values())) if any(k in v for v in kinds.values())}
         if slice_rules.numbered(m['materials']):
             rules['numbered'] = 'with caps' if slice_rules.capped(m['materials']) else True      # the houses of 1933 bring their own numbers, and the surface reads them (tile_materials.py `fronted`)
         # A surface is built once, so what one is built from belongs to the stamp of them all.
@@ -202,6 +230,11 @@ def wanted_units(m: dict, importer: str, options: dict, surfaces: bool) -> dict[
         units.update({u: tb.digest_of([d, grain]) for u, d in units.items() if u.startswith('tiles/')})
         sheets = tb.digest_of([tb.sha256(HERE / 'web_relief.py'), web_relief.sheets()])
         units.update({f'masters/{k}': tb.digest_of([units[f'masters/{k}'], sheets, worn]) for k, worn in relief_of(m, units).items()})
+        if str(m['scene']['id']) == '1904':      # the finish of the coach houses' walls
+            files = {f'masters/{tb.master_name(p)}': HERE.parents[2] / p for p in m['masters']}
+            units.update({u: tb.digest_of([units[u], {k: web_patches.stamps('1904')[k] for k in sorted(kit)}]) for u, p in files.items() if u in units and (kit := web_patches.kits(p))})
+        if worn := web_patches.built(m['scene']['id']):
+            units.update({u: tb.digest_of([d, web_patches.stamps(m['scene']['id'])[worn]]) for u, d in units.items() if u.startswith('masters/')})
         for u, two in kinds.items():
             if two != ['Opaque', 'Mask']:
                 units[u] = tb.digest_of([units[u], two, *(rules[k] for k in two if k in rules)])
@@ -324,6 +357,21 @@ def check_result(m: dict, plan: dict, res: dict, staging: Path) -> None:
                 raise Kept(f"{u}: {got['lods']} detail levels of {len(want)}")
 
 
+def patches_of(m: dict, job_dir: Path) -> dict:
+    """The surfaces the web lays on this export's materials (web_patches.py), and the pictures they ask for."""
+    asked = {*(web_patches.worn(k, r) for k, r in m['materials'].items()), web_patches.built(m['scene']['id']) if m.get('masters') else None, *(k for p in m.get('masters') or () if str(m['scene']['id']) == '1904' for k in web_patches.kits(HERE.parents[2] / p))} - {None}
+    if not asked:
+        return {}
+    got = web_patches.read(job_dir / 'patches', m['scene']['id'])
+    surfaces = {k: v for k, v in got['surfaces'].items() if k in asked}
+    if lost := asked - set(surfaces):
+        raise Kept(f'the web has no {sorted(lost)} in this year')
+    for k, r in m['materials'].items():      # web_patches.mjs asks for the landmarks' photographs as landmarks.js does
+        if web_patches.worn(k, r) == 'Landmark' and r.get('photo') != {'scale': 1, 'bump': True, 'soot': True}:
+            raise Kept(f"{k} lays its photographs another way than web_patches.mjs: {r.get('photo')}")
+    return {'surfaces': surfaces, 'pictures': {k: v for k, v in got['pictures'].items() if any(k in s['pins'] for s in surfaces.values())}}
+
+
 def dress(a, m: dict, plan: dict, res: dict, staging: Path, job: dict, job_dir: Path, log: Path) -> None:
     """The second run, over the units just imported."""
     new = SURFACES in plan['import']
@@ -332,7 +380,8 @@ def dress(a, m: dict, plan: dict, res: dict, staging: Path, job: dict, job_dir: 
         return
     out = job_dir / 'surfaces.json'
     grain = ground_grain.write(job_dir / 'grain', year=m['scene']['id'], sward=(m.get('plants') or {}).get('sward'), export=a.export.resolve())
-    (job_dir / 'job2.json').write_text(json.dumps({**job, 'ground_grain': grain, 'relief_sheets': web_relief.sheets(), 'relief_worn': relief_of(m, units), 'dress': sorted(units), 'surfaces_result': str(out)}, indent=1))
+    fair33 = web_fair33.write(job_dir / 'fair33', m['materials'])
+    (job_dir / 'job2.json').write_text(json.dumps({**job, 'ground_grain': grain, 'fair33': fair33, 'relief_sheets': web_relief.sheets(), 'relief_worn': relief_of(m, units), 'web_patches': patches_of(m, job_dir), 'web_lagoon': lagoon_of(m['scene']['id']), 'dress': sorted(units), 'surfaces_result': str(out)}, indent=1))
     code = commandlet(a, staging, 'tile_materials.py', job_dir / 'job2.json', log.with_name(log.stem + '.surfaces.log'))
     if not out.is_file():
         raise Kept(f'the surfaces were not finished (exit {code}); see {log.stem}.surfaces.log')
