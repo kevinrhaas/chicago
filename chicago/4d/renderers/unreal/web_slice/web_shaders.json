@@ -169,12 +169,34 @@
   ],
   "ground-materials-1933.js": [
    {
-    "gap": "cement, asphalt and gravel of 1933: joints, patches, cracks, oil and the grain of ten made pictures"
+    "name": "^fair_fence33_",
+    "as": "Fence1933"
+   },
+   {
+    "name": "^fair_steps33_",
+    "as": "Steps1933"
+   },
+   {
+    "name": "^fair_lawn33_",
+    "as": "Lawn1933"
+   },
+   {
+    "name": "^fair_yard33_",
+    "as": "Yard1933"
+   },
+   {
+    "name": "^fair_walk33_",
+    "as": "Walk1933"
+   },
+   {
+    "name": "^fair_surface33_",
+    "as": "Surface1933"
    }
   ],
   "fair-materials-1933.js": [
    {
-    "gap": "finishes of the fair's buildings, viaduct and bridges: board joints, paint, stone and metal, window bars and door handles"
+    "name": "^fair_finish33_",
+    "as": "Finish1933"
    }
   ],
   "fair-walks.js": [
@@ -183,7 +205,8 @@
     "as": "FairStreet"
    },
    {
-    "gap": "1933's walks and roads: tread, dust and wheel marks, the tooled edge of a joint, and the grit in the paving"
+    "name": "^fair_walk33_",
+    "as": "Walk1933"
    }
   ],
   "fair-lighting-1933.js": [
@@ -227,8 +250,8 @@
   ],
   "edges-1933.js": [
    {
-    "name": "^fair_surface33_2ac3",
-    "gap": "sheets of the steel fence, their seams and streaks"
+    "name": "^fair_fence33_",
+    "as": "Fence1933"
    },
    {
     "by": "a parked car's paint, put on by the export"
@@ -256,7 +279,8 @@
   ],
   "showrooms-1933.js": [
    {
-    "gap": "panes that turn whiter where one looks along them"
+    "name": "^showroom_glass_1933",
+    "as": "Pane1933"
    }
   ],
   "fair-paving-1893.js": [

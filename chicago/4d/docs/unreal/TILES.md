@@ -538,8 +538,28 @@ import, and a number that has moved stops the import.
   (`south-halls-1933.js`, `south-hospitals-1933.js`, `south-churches-1933.js`, `south-landmarks-1933.js`), and the risers of the
   steps, the yards, lawns, posters and weeds of `south-fabric-1933.js`. The formulas are the web's text, turned into Unreal's
   language at import. What the web hangs on each corner for them travels as `COLOR_0.a` (the family) and `TEXCOORD_0` to `_3`; the
-  material's record says which number lies where (`numbers`). By day only: lit windows stay out. The grain of the ground pictures
-  under yards and lawns is their mean until 1933's ground itself is carried.
+  material's record says which number lies where (`numbers`). By day only: lit windows stay out. The steps, yards and lawns
+  lie over 1933's ground, the next point.
+- **1933's grounds, walks, finishes, steel fence and show windows** (`web_fair33.py`, `web_fair33.mjs`, `tile_fair33.py`): cement, asphalt,
+  cinders and gravel with their joints, patches, cracks and oil (`ground-materials-1933.js`), the tread, dust, wheel marks and grit of the
+  walks and roads (`fair-walks.js`), boards, paint, stone, metal and window bars of the fair's buildings (`fair-materials-1933.js`), the
+  sheets of the fence (`edges-1933.js`) and the panes of the showrooms (`showrooms-1933.js`). The import runs the web's own functions in
+  node, takes the shader text they end up with, leaves out the parts that a surface does not switch on and turns the rest into one Unreal
+  node. The pictures are the web's as well: ten grounds of 256 pixels and sixteen finishes of 512 that it makes as a page loads, each
+  one stack in Unreal. One master stands for each set of switches; strength, relief, tint and bond are numbers on the material's instance.
+  A finish has four bytes a corner. Three are the same all over a face and travel as two whole numbers in `TEXCOORD_0`, or in `TEXCOORD_1`
+  where the finish wears the sheet of windows; the fourth, the height over the ground, is `COLOR_0.a` (`tile_capture_fair33.js`). By day only. A pane
+  mirrors the sky here; the web paints half of that light on, which is left out.
+  The car tracks run to 5.7 km, more than a coordinate of 16 bits holds to the centimetre, so each triangle is moved back by whole eights of
+  metres and `TEXCOORD_1.x` says how many. Cars, coaches, fences, walls and steps have their grain along their own sides, as on the web; steps
+  are written out where they stand, so theirs begins at another spot. On the upright lip of the brick edging the web carries its picture on
+  down the face; the import takes how far down from the shade the web gives the lip (`fair-curbs.js`), and stops when that shade or fold is
+  another. `test_unreal_slice.py` works out both texts, the web's and Unreal's, for the same spots (`tools/shader_sums.py`) and compares
+  colour, slope, gloss and metal. The finishes are baked from four photographs, which the import opens with Pillow; without it the import stops and says so.
+  Cost, against the same nine tiles with the shaders' work taken out, runs of the two taken in turn (one run differs from the next by more
+  than the cost): standing at two spots 0.5 and 0.6 ms of the GPU's time a frame at 1920 by 1080, 0.6 and 1.0 ms at 3840 by 2160; walking
+  0.1 to 0.6 ms. The shaders themselves are 0.1 to 0.2 ms of it, the rest is the engine's gathering of bounced light. One hipped roof is black (east 2125,
+  north -4030): the web winds its slopes downwards, so both show their undersides, which Unreal leaves in the dark.
 - **Strips that run out** (names with `_softedge_`): the corner's share of the strip, as a grain that successive frames smooth out.
   A still picture magnified shows the grain.
 - **glTF's `normalTexture.scale` and `occlusionTexture`**, which the year's surfaces used to drop: 1904's
@@ -581,13 +601,10 @@ over two ramps every street's. Models of buildings count with all their triangle
 | the opening in the street over the tunnels' ramps, and the lamplight inside | `tunnels-1871.js` | 1871: 80 M |
 | soot, rain streaks and mud on the town's walls | `city-weather-1871.js` | 1871: 52 M |
 | mud, dung and grime on the streets, walks and yards | `street-surfaces-1871.js` | 1871: 22 M |
-| cement, asphalt and gravel of 1933: joints, patches, cracks, oil and the grain of ten made pictures | `ground-materials-1933.js` | 1933: 10 M |
 | relief of the bark within arm's reach | `bark-detail.js` | 1812: 610,000; 1835: 367,000; 1871: 4.7 M; 1893: 863,000; 1904: 225,000; 1933: 50,000; 1893 downtown: 13,000 |
 | soot, greying wood and dirt at the foot of the named buildings and works | `structure-wear-1871.js` | 1871: 4.1 M |
-| 1933's walks and roads: tread, dust and wheel marks, the tooled edge of a joint, and the grit in the paving | `fair-walks.js` | 1933: 2.3 M |
 | soot, rain streaks and rust on the great works and sheds | `weathering.js` | 1871: 2.0 M; 1904: 2.0 M |
 | single lumps and grains on heaps of coal, ore, sand and stone, and the courses of stacked timber | `heap-surfaces-1871.js` | 1871: 1.9 M; 1904: 2.0 M |
-| finishes of the fair's buildings, viaduct and bridges: board joints, paint, stone and metal, window bars and door handles | `fair-materials-1933.js` | 1933: 1.7 M |
 | single bricks swapped and tinted, so that the brick sheet does not repeat | `brick-bond.js` | 1812: 288; 1835: 1,000; 1871: 593,000; 1904: 59,000; 1933: 1,000; 1893 downtown: 48,000 |
 | wheel cuts in a dirt street and their banks, finer than the ground's picture; the street itself is in it, and ground_grain.py lays the grit | `streets.js` | 1835: 235,000 |
 | leaves in the mass of a hedge, and its sprays in the wind | `hedges-1933.js` | 1933: 203,000 |
@@ -601,9 +618,7 @@ over two ramps every street's. Models of buildings count with all their triangle
 | the tracks of wheels on asphalt and macadam | `street-grid.js` | 1904: 36,000 |
 | the ponds' sky, ripple and gusts | `ponds-1871.js` | 1871: 30,000 |
 | shade behind the panes and worn edges, grooves and nail heads on the early towns' windows and doors, within 24 m | `early-architecture.js` | 1812: 146; 1835: 18,000 |
-| sheets of the steel fence, their seams and streaks | `edges-1933.js` | 1933: 15,000 |
 | grain of the planks and lit cabins of the vessels | `vessel-model.js` | 1812: 136; 1835: 4,000; 1893: 1,000 |
-| panes that turn whiter where one looks along them | `showrooms-1933.js` | 1933: 3,000 |
 | boards of the few houses that come from the web's drawing instead of their model | `wall-relief.js` | 1812: 3,000; 1835: 2,000 |
 | Glessner House's roof tiles, calmed from afar | `glessner-roof-filter.js` | 1904: 1,000 |
 | putty, bars and a broken sky in the panes of the glasshouses, within 35 m | `glasshouse-finish.js` | 1904: 988; 1893 downtown: 28 |
@@ -622,6 +637,9 @@ And what the table promises and Unreal draws:
 | `Front1904` | 1904: 10 M |
 | `Front1933` | 1933: 5.7 M |
 | `Yard1933` | 1933: 4.4 M |
+| `Surface1933` | 1933: 3.4 M |
+| `Walk1933` | 1933: 2.3 M |
+| `Finish1933` | 1933: 1.7 M |
 | `PhotoGround` | 1871: 4.2 M; 1904: 4.2 M |
 | `Photo` | 1871: 1.8 M; 1904: 2.0 M |
 | `FairStreet` | 1893: 796,000; 1893 downtown: 340,000 |
@@ -633,9 +651,11 @@ And what the table promises and Unreal draws:
 | `Card` | 1871: 36,000; 1904: 55,000 |
 | `Steps1933` | 1933: 52,000 |
 | `Church1933` | 1933: 15,000 |
+| `Fence1933` | 1933: 15,000 |
 | `Weeds1933` | 1933: 10,000 |
 | `Landmark1933` | 1933: 7,000 |
 | `Poster1933` | 1933: 2,000 |
+| `Pane1933` | 1933: 3,000 |
 
 Known fault: the shade under close rows of trees is too dark, 1904's Glessner block about 1.5 to 6 times against the
 approved slice. Lumen's simplified shape of a crown lets too little of the sky's light through. Leaving the trees out of those
@@ -648,13 +668,3 @@ no streaks. Until both are carried, the prairie of 1812 and 1835 is a smooth fie
 
 Not carried, besides the list above: which bare ground in the 1835 town is worn turf and which is road, so all of it has the road's
 grit; the prairie's gold and green runners.
-
-Why 1933's pavements have no joints: there is no picture of them to bring. The web's shader draws them where it paints the cement
-(`ground-materials-1933.js`, `S33_WEAR`): a line every 2 m one way and 4 m the other, thinned as it goes away, and each flag a shade of
-its own. Asphalt gets patches, seams and short cracks from the same code; the grain comes from a picture made as the page loads. The export
-records which walk takes which of these and how strongly (the material's `surface`: `layer`, `wear`, `crack`, `broad`). To bring the
-joints, that formula must be read from the web's file as `web_south.py` does for the South Side, as a surface of its own.
-
-The same holds for 1893's stone: the quay's flags, the courses of the halls' walls and the bond of the brick edging are photographs
-the web lays on in its shader, one for each kind of surface (`fair-photo-1893.js`). The export carries the kind in each corner's alpha
-(`family` in the material's record) but not the pictures, so these surfaces stand in their plain colour.

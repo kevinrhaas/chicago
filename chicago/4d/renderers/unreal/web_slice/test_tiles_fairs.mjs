@@ -49,6 +49,23 @@ ok('a walk with neither number gets no second UV', (() => { const g = new THREE.
 ok('a second UV of its own under such a surface stops it', throws(() => { const g = new THREE.PlaneGeometry(1, 1); g.setAttribute('uv1', g.attributes.uv); F.faceKinds(g, coded.record); }, /no place/));
 ok('a surface with no recipe is plain', F.recipeOf(plain()).name === 'fair_plain');
 
+/* 1933's finishes, fence and rails: the web's own shapes, and the numbers the import reads */
+const { applyFairFinish } = await import(pathToFileURL(path.join(WEB, 'js/fair-materials-1933.js')).href), { fair33Numbers, second33, unpaired } = await import('./tile_capture_fair33.js');
+const clad = (m = plain(), g = new THREE.BoxGeometry(4, 6, 3).toNonIndexed()) => { m.vertexColors = true; g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(0.5), 3)); g.translate(0, 3, 0); applyFairFinish(g, m, 'electrical_building'); return { g, r: F.recipeOf(m, 'context:fair:hall') }; };
+const wall33 = clad(), sheet33 = clad(Object.assign(plain(), { map: new THREE.Texture() })), before33 = sheet33.g.attributes.uv; for (const w of [wall33, sheet33]) { F.faceKinds(w.g, w.r.record); F.faceKinds(w.g, w.r.record); }
+const backs = ({ g }, at) => { const A = g.attributes; for (let i = 0; i < A.position.count; i++) { const [f, c, t] = unpaired(A[at].getX(i), A[at].getY(i)); if (f !== A.aFairFinish.getX(i) || c !== A.aFairFrame.getX(i) || t !== A.aFairFrame.getY(i) || A.aFairFamily.getX(i) !== A.aFairFinish.getY(i)) return false; } return true; };
+const half = (a) => [...a.array].every((v) => Number.isInteger(v) && v >= -2047 && v <= 2048);
+ok("1933's finish: four bytes a corner come back whole, in numbers of sixteen bits", backs(wall33, 'uv') && backs(sheet33, 'uv1') && half(wall33.g.attributes.uv) && half(sheet33.g.attributes.uv1));
+ok('its windows keep their own coordinates, and only there is there a second pair', sheet33.g.attributes.uv === before33 && sheet33.r.record.sheet === true && second33(sheet33.r.record) && !wall33.g.attributes.uv1 && !second33(wall33.r.record));
+ok('the height over the ground runs up the wall', Math.max(...wall33.g.attributes.aFairFamily.array) === 24 && Math.min(...wall33.g.attributes.aFairFamily.array) === 0);
+ok('a finish without its numbers stops the export', throws(() => F.faceKinds(new THREE.BoxGeometry(1, 1, 1).toNonIndexed(), structuredClone(wall33.r.record)), /no aFairFinish/));
+ok('and a face of two finishes', throws(() => { const w = clad(); w.g.attributes.aFairFinish.setX(1, 99); F.faceKinds(w.g, w.r.record); }, /two finishes/));
+const fence = F.recipeOf(keyed('x|fair-fence-4624|surface-1933-2:LAYER 6 STRENGTH 0.8000'), 'context:fair:fence'), fenceG = new THREE.PlaneGeometry(1, 1); fenceG.setAttribute('aSheet', new THREE.BufferAttribute(new Float32Array([0, 2, 1, 7.5, 2, 1, 0, 0, 1, 7.5, 0, 0]), 3)); F.faceKinds(fenceG, fence.record);
+ok('the steel fence goes by its own name, with its sheets', /^fair_fence33_surface33_/.test(fence.name) && [...fenceG.attributes.uv.array].join() === '0,2,7.5,2,0,0,7.5,0' && fenceG.attributes.uv1.getY(2) === 1 && fenceG.attributes.uv1.getY(3) === 0 && second33(fence.record), fence.name);
+const rails = F.recipeOf(over({ project: 'uv', codes: true })), railG = new THREE.PlaneGeometry(1, 1).toNonIndexed(), along = Float32Array.from({ length: 12 }, (_, i) => (i % 2 ? 1.5 : 5700 + i)); railG.setAttribute('uv', new THREE.BufferAttribute(along.slice(), 2)); railG.setAttribute('aSurface33', new THREE.BufferAttribute(new Float32Array(6).fill(4), 1)); F.faceKinds(railG, rails.record);
+ok('a track 5.7 km along is kept near nought, and how far it is goes with it', rails.record.surface.uv === true && [0, 1, 2, 3, 4, 5].every((i) => Math.abs(railG.attributes.uv.getX(i)) < 16 && railG.attributes.uv.getX(i) + 8 * railG.attributes.uv1.getX(i) === along[i * 2] && railG.attributes.uv1.getY(i) === 4));
+ok('the drive by the lake goes by its own name', F.recipeOf(keyed('x|1933-paving-3:road'), 'context:fair:leif_eriksen').record.paving === 'drive');
+
 const hallG = new THREE.BoxGeometry(1, 1, 1); hallG.setAttribute('aFairObject', new THREE.BufferAttribute(new Uint8Array(24).fill(29), 1)); F.faceKinds(hallG, hall.record);
 ok('a pane of a crystal roof brings its kind, and each corner its place on the pane beside it (T-4675)', hallG.attributes.uv1.getX(3) === 5 && hallG.attributes.uv1.getY(3) === -1 && hallG.attributes.aFairFamily.getX(0) === 0);
 

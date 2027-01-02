@@ -4,6 +4,7 @@ checks it without an engine; materials.py, import_masters.py and dress_slice.py 
 """
 import math
 
+import web_fair33
 import web_fair93
 import web_south
 
@@ -170,6 +171,8 @@ def year_surface(name, was, record=None):
         return 'GroundMask' if '_Mask' in was else 'Ground', two
     if '_softedge_' in name:      # where a strip runs out: its corners carry how much of it is left (tile_capture.js)
         return 'SoftEdge', two
+    if (fair := web_fair33.kind_of(name, record)) and '_Mask' not in was:      # 1933's grounds, walks, finishes, fence and show windows, some of them see-through
+        return fair, two
     if '_Mask' in was:
         if name.startswith('timber_'):      # trees: crowns by themselves, or trunk, twigs and leaves on one sheet (tree-surface.js)
             return 'Crown' if is_leaf(name) else 'Tree', True
@@ -180,7 +183,7 @@ def year_surface(name, was, record=None):
     if '_Blend' in was:
         return 'Blend', two
     for start, kind in {**FRONTS, **SOUTH}.items():
-        if name.startswith(start):
+        if name.startswith(start) and kind not in web_south.LOTS:
             return kind, two
     if fair := web_fair93.surface_of(name):      # the 1893 fair's photographs and coats, web_fair93.py
         return fair, two

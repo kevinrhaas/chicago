@@ -303,7 +303,8 @@ export function readDraw(mesh, M, material, { range = null, group = null, tint =
     for (let i = 0; i < N.length; i += 3) { const l = Math.hypot(N[i], N[i + 1], N[i + 2]) || 1; N[i] /= l; N[i + 1] /= l; N[i + 2] /= l; }
   }
   let photo = null; const pair = (a) => { if (!a) return null; const o = new Float32Array(n * 2); for (let i = 0; i < n; i++) { o[i * 2] = a.getX(order[i]); o[i * 2 + 1] = a.getY(order[i]); } return o; };
-  // A photographed surface: which photograph a corner wears. A file cannot have a second set without a first, so that is nought where there is none.
+  // A photographed surface: which photograph a corner wears. A file cannot have a second set without a first (the engine counts the sets and takes
+  // them from the first on), so that is nought where there is none; a coded ground of 1933 too.
   if (uv1 === 'photo') { const f = g.attributes.aPhoto; uv1 = false; photo = new Float32Array(n * 2); for (let i = 0; i < n; i++) photo[i * 2] = f ? f.getX(order[i]) : -1; }
   // The fourth number of a corner's colour is how much of a see-through surface is there: the soft edge of a strip on the ground.
   const ca = material.vertexColors ? g.attributes.color : null, alpha = ca?.itemSize === 4 && (material.transparent || FRAYS.test(material.name || ''));
@@ -322,7 +323,7 @@ export function readDraw(mesh, M, material, { range = null, group = null, tint =
     order.forEach((q, i) => { const x = Math.abs(na.getX(q)) > 0.5; at.set([x ? pos.getZ(q) : pos.getX(q), pos.getY(q)], i * 2); wall.set([x ? 1 : 0, f.getX(q)], i * 2); });
     return { P, N, UV: at, UV1: wall, C, I };
   }
-  const d = { P, N, UV: pair(g.attributes.uv) ?? (photo && new Float32Array(n * 2)), UV1: photo ?? (uv1 ? pair(g.attributes.uv1) : null), C, I, ...(face ? { coded: true } : {}), ...(face && g.attributes.uv2 ? { UV2: pair(g.attributes.uv2), UV3: pair(g.attributes.uv3) } : {}) };
+  const d = { P, N, UV: pair(g.attributes.uv) ?? (photo || (uv1 && g.attributes.uv1) ? new Float32Array(n * 2) : null), UV1: photo ?? (uv1 ? pair(g.attributes.uv1) : null), C, I, ...(face ? { coded: true } : {}), ...(face && g.attributes.uv2 ? { UV2: pair(g.attributes.uv2), UV3: pair(g.attributes.uv3) } : {}) };
   return g.userData?.corners ? g.userData.corners(g, d, order, M, !mesh.isMesh) : d;   // tile_capture_1893.js
 }
 

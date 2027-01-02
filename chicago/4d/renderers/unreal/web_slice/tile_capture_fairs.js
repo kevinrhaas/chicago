@@ -15,6 +15,7 @@
  */
 import * as THREE from 'three';
 import { SAYS as SAYS93, photoCorners, coatCorners, faceCorners, coatRecord } from './tile_capture_1893.js';
+import { fair33Numbers, second33 } from './tile_capture_fair33.js';
 
 /** Layers of these pages that are people. */
 export const PEOPLE_LAYERS = new Set(['fair sitters', 'fair riders', 'fair crowd far (T-4430)']);
@@ -171,6 +172,7 @@ const RECIPES = [
   [/fair-(?:tread|worn|plank)-1893|shader=>\{\s*if \((?:plank|worn)\)/, 'fair_street', 'fair-paving-1893.js'],
   [/1933-finish/, 'fair_finish33', 'fair-materials-1933.js'],
   [/1933-paving/, 'fair_walk33', 'fair-walks.js'],
+  [/fair-fence-4624/, 'fair_fence33', 'edges-1933.js'],
   [/surface-1933/, 'fair_surface33', 'ground-materials-1933.js'],
   [/fair-hedges-1933/, 'fair_hedge33', 'hedges-1933.js'],
   [/fair-flags-1933/, 'fair_flag33', 'fair-flags-1933.js'],
@@ -189,7 +191,8 @@ export function recipeOf(m, mesh = '') {
   const bump = /fair-photo-1893-\d+:(\d)/.exec(key)?.[1]; if (bump) record.photo_relief = bump === '1';
   // 1933: a walk by its finish (the web tints and grinds each its own way), a hedge by its mass or its sprays, and what
   // applySurface1933 was given, word for word. Two surfaces alike but for that are kept apart by its mark in the name.
-  const kind = /1933-paving-\d+:(\w+)/.exec(key)?.[1]; if (kind) Object.assign(record, { paving: /walk:(\w+)/.exec(mesh)?.[1] ?? kind, frame: kind });
+  const kind = /1933-paving-\d+:(\w+)/.exec(key)?.[1]; if (kind) Object.assign(record, { paving: /walk:(\w+)/.exec(mesh)?.[1] ?? (/:leif_eriksen$/.test(mesh) ? 'drive' : kind), frame: kind });
+  if (record.recipe.includes('fair_finish33')) { if (!m.vertexColors) throw new Error(`${mesh}: a finish of 1933 without a colour at its corners`); if (m.map) record.sheet = true; }
   const leaf = /fair-hedges-1933-(\d)/.exec(key)?.[1]; if (leaf) record.leaf = leaf === '0' ? 'mass' : 'sprays';
   const given = /surface-1933-\d+:([^|]*)/.exec(key)?.[1].trim();
   if (given) record.surface = Object.fromEntries(given.split(/ (?=[A-Z])/).map((q) => q.split(' ')).map(([k, v]) => [k.toLowerCase(), v ? Number(v) : true]));
@@ -207,10 +210,11 @@ export function faceKinds(g, record) {
   const n = g.attributes.position?.count; if (!n) return;
   if (record.recipe.includes('fair_photo')) { if (!g.attributes.aFairFamily) g.setAttribute('aFairFamily', new THREE.BufferAttribute(new Uint8Array(n), 1)); record.family = 'COLOR_0.a * 255: aFairFamily'; if (!record.recipe.includes('fair_coat')) { g.userData.corners = photoCorners; record.corners = SAYS93.photo; } }
   if (record.recipe.includes('fair_coat')) { if (!g.attributes.uv1) g.setAttribute('uv1', new THREE.BufferAttribute(coatCorners(g, record), 2)); record.corners = SAYS93.coat; g.userData.corners = faceCorners; g.userData.paved = record.coat === 'FAIR_STONE'; g.userData.crystal = record.coat === 'FAIR_HALL'; }
-  if (!numbered33(record)) return;
+  if (!numbered33(record)) { fair33Numbers(g, record); return; }
   const { aAcross: x, aSurface33: y, uv1 } = g.attributes; if (uv1 && !g.userData.numbers33) throw new Error('a surface of 1933 with a second UV of its own: its two numbers have no place');
   if (!uv1) { const U = new Float32Array(n * 2); for (let i = 0; i < n; i++) { U[i * 2] = x ? x.getX(i) : 0; U[i * 2 + 1] = y ? y.getX(i) : 0; } g.setAttribute('uv1', new THREE.BufferAttribute(U, 2)); g.userData.numbers33 = true; }
   record.corner = 'TEXCOORD_1.x: aAcross (0 where the web gives none); TEXCOORD_1.y: aSurface33 (the layer + 2, 0 for the layer of the record)';
+  fair33Numbers(g, record);
 }
 
 /** The numbers the shaders of 1933's South Side read at a corner, where web_south.py looks for them: the kind of surface
@@ -451,7 +455,7 @@ export async function fairLayer(layer, top, { a, scene, port, prototype, place, 
     if (softShade(m)) { m.userData.seeThroughPicture = true; if (!out.soft.includes(name)) out.soft.push(name); }
     // The surf along the shore of 1933 drifts with the clock (lake-shore-1933.js): it is held where it starts, or no two exports are alike.
     if (/:lake_shore_1933:wash$/.test(name) && m.map) m.map.offset.set(0, -0.05);
-    const ported = await port(m, m.vertexColors), { id } = ported; if (r.record.recipe.includes('fair_coat') || r.record.recipe.includes('fair_wall33') || numbered33(r.record) || r.record.recipe.some((k) => SOUTH[k] || PIECES[k])) ported.channels.add(1);
+    const ported = await port(m, m.vertexColors), { id } = ported; if (r.record.recipe.includes('fair_coat') || r.record.recipe.includes('fair_wall33') || numbered33(r.record) || second33(r.record) || r.record.recipe.some((k) => SOUTH[k] || PIECES[k])) ported.channels.add(1);
     for (const g of shapes) { faceKinds(g, r.record); southNumbers(g, m, r.record); }
     const was = out.recipes[id], now = JSON.stringify(r.record);
     if (was && JSON.stringify(was) !== now) throw new Error(`${id} is made in two ways: ${JSON.stringify(was)} and ${now} (${name})`);

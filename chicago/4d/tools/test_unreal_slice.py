@@ -5,6 +5,7 @@ import math
 import re
 import sys
 import struct
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -13,6 +14,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 SLICE = ROOT / 'renderers/unreal/web_slice'
 sys.path.insert(0, str(SLICE))
+sys.path.insert(0, str(ROOT / 'tools'))
 import ground_grain  # noqa: E402
 import run_tiles  # noqa: E402
 import shader_basin  # noqa: E402
@@ -26,10 +28,12 @@ import web_fronts  # noqa: E402
 import web_photos  # noqa: E402
 import web_paving  # noqa: E402
 import web_south  # noqa: E402
+import web_fair33  # noqa: E402
 import web_leaves  # noqa: E402
 import web_light  # noqa: E402
 import web_water  # noqa: E402
 import web_relief  # noqa: E402
+import shader_sums as sums  # noqa: E402
 
 try:
     import numpy as np
@@ -572,7 +576,7 @@ class SouthSide1933(unittest.TestCase):
     """The South Side's walls, steps, yards, weeds and posters are the web's own shaders, word by word (web_south.py)."""
     def test_nothing_of_the_webs_language_is_left(self):
         got = web_south.read()
-        self.assertEqual(set(got), set(rules.SOUTH.values()))
+        self.assertEqual(set(got) | set(web_south.LOTS), set(rules.SOUTH.values()))      # steps, lawns and yards lie over the web's ground: Fair1933
         for kind, code in got.items():
             for a, b in ('{}', '()', '[]'):
                 self.assertEqual(code.count(a), code.count(b), kind)
@@ -585,7 +589,7 @@ class SouthSide1933(unittest.TestCase):
 
     def test_a_line_that_moved_stops_the_import(self):
         with tempfile.TemporaryDirectory() as d:
-            for name, old in (('HALLS', 'float glass = seen * (1. - bar);'), ('FABRIC', 'function tufts('), ('CHURCHES', '(viewMatrix*vec4(0.,1.,0.,0.)).xyz')):
+            for name, old in (('HALLS', 'float glass = seen * (1. - bar);'), ('CHURCHES', '(viewMatrix*vec4(0.,1.,0.,0.)).xyz')):
                 real, f = getattr(web_south, name), Path(d) / name
                 self.assertEqual(real.read_text().count(old), 1, name)
                 f.write_text(real.read_text().replace(old, 'somethingElse('))
@@ -598,7 +602,6 @@ class SouthSide1933(unittest.TestCase):
 
     def test_which_materials_wear_them(self):
         self.assertEqual(rules.year_surface('fair_hall33_03df13f02d80', 'M_Default_Opaque')[0], 'Hall1933')
-        self.assertEqual(rules.year_surface('fair_steps33_surface33_ab12_03df13f02d80', 'M_Default_Opaque')[0], 'Steps1933')
         self.assertEqual(rules.year_surface('fair_plain_03df13f02d80', 'M_Default_Opaque')[0], 'Opaque')
 
     def test_a_surface_the_export_promises_and_the_import_does_not_make(self):
@@ -781,6 +784,255 @@ class Basins1893(unittest.TestCase):
         x, z, kx, kz = got['box']
         self.assertTrue(x < 4716 < x + 1 / kx and z < 12043 < z + 1 / kz)      # the Administration Building
         self.assertTrue(500 < w <= 1024 and 500 < h <= 1024)
+
+
+GROUND33 = {'ground': True, 'strength': 1.0, 'relief': 1.0, 'rough': 1.0, 'broad': 0.5, 'crack': 0.0, 'oil': 0.2, 'seam': 0.0, 'layer': 2}
+
+
+class Fair1933(unittest.TestCase):
+    """1933's grounds, walks, finishes, fence and show windows are the text the web's own functions end up with (web_fair33.py)."""
+    MATERIALS = {
+        'fair_surface33_aa_1': {'surface': {**GROUND33, 'wear': True}}, 'fair_surface33_bb_1': {'surface': {**GROUND33, 'ground': False, 'codes': True, 'light': True}},
+        'fair_surface33_cc_1': {'surface': {**GROUND33, 'ground': False, 'codes': True, 'uv': True}}, 'fair_yard33_surface33_dd_1': {'surface': GROUND33}, 'fair_lawn33_surface33_dd_1': {'surface': GROUND33},
+        'fair_steps33_surface33_dd_1': {'surface': {**GROUND33, 'ground': False}}, 'fair_fence33_surface33_ee_1': {'surface': {**GROUND33, 'ground': False}},
+        'fair_finish33_1': {'numbers': 'x'}, 'fair_finish33_2': {'numbers': 'x', 'sheet': True}, 'showroom_glass_1933_1': {},
+        **{f'fair_walk33_surface33_{k}_1': {'paving': k, 'surface': {**GROUND33, 'wear': k not in ('path', 'edging')}} for k in ('court', 'terrace', 'promenade', 'path', 'edging', 'sidewalk', 'road', 'drive')}}
+
+    @classmethod
+    def setUpClass(cls):
+        cls.got = web_fair33.build(cls.MATERIALS)
+
+    def test_each_is_whole_and_in_unreals_words(self):
+        self.assertEqual({k.split('_')[0] for k in self.got['codes']}, set(web_fair33.KINDS.values()))
+        for kind, c in self.got['codes'].items():
+            web_fair33.checked(c['code'], kind)
+            self.assertNotRegex(c['code'], r'\bmod\(|#')
+            for t in c['textures']:
+                self.assertIn(f'Texture2D{"Array" if t in web_fair33.STACKS else ""} {t}', c['code'], kind)
+
+    def test_what_a_walk_is_given(self):
+        w = {k.split('_')[3]: v for k, v in self.got['walks'].items()}
+        self.assertEqual(w['road']['Tint'][3], 0.0)
+        self.assertNotEqual(w['drive']['Tint'], w['road']['Tint'])      # the drive by the lake is another tar
+        self.assertEqual(w['road']['Walk'][3], 0.0)                     # a street brings its relief as a picture
+        self.assertGreater(w['court']['Walk'][3], 0.0)                  # cement takes its bumps from its own colours
+
+    def test_a_line_that_moved_stops_the_import(self):
+        said, fin = web_fair33.asked('ground'), web_fair33.asked('finish')
+        tried = ((web_fair33.ground, ({**said, 'surface': {**said['surface'], 'fragment': said['surface']['fragment'] + '\n#if S33_NEW > 2\n#endif'}}, ['ground'])),
+                 (web_fair33.ground, (said, ['ground', 'light'], 'road')),
+                 (web_fair33.finish, ({'finish': {**fin['finish'], 'fragment': fin['finish']['fragment'].replace(web_fair33.GLOW, '')}}, False)),
+                 (web_fair33.finish, ({'finish': {**fin['finish'], 'fragment': fin['finish']['fragment'].replace(web_fair33.NIGHT[0], 'if(true) {')}}, False)))
+        for f, given in tried:
+            with self.assertRaises(ValueError):
+                f(*given)
+        with tempfile.TemporaryDirectory() as d:
+            for of, name, old in ((web_fair33, 'EDGES', 'varying vec3 vSheet;'), (web_fair33, 'SHOWROOMS', "'#include <opaque_fragment>'"), (web_south, 'FABRIC', 'function tufts(')):
+                real, f = getattr(of, name), Path(d) / name
+                self.assertIn(old, real.read_text(), name)
+                f.write_text(real.read_text().replace(old, 'somethingElse('))
+                try:
+                    setattr(of, name, f)
+                    with self.assertRaises(ValueError):
+                        web_fair33.build(self.MATERIALS)
+                finally:
+                    setattr(of, name, real)
+
+    def test_which_materials_wear_them(self):
+        for name, r in self.MATERIALS.items():
+            parent = 'M_Default_Blend' if name.startswith('showroom') else 'M_Default_Opaque'
+            self.assertEqual(rules.year_surface(name, parent, r)[0], web_fair33.look(name, r).split('_')[0])
+        # an export from before its numbers keeps the plain colour, and a promise of it is broken
+        self.assertEqual(rules.year_surface('fair_finish33_1', 'M_Default_Opaque', {})[0], 'Opaque')
+        kept = {'materials': {'fair_finish33_1': {'numbers': 'x'}}, 'web_shaders': {'claims': {'fair_finish33_1': 'Finish1933'}}}
+        self.assertEqual(rules.broken_promises(kept), [])
+        self.assertEqual(len(rules.broken_promises({**kept, 'materials': {'fair_finish33_1': {}}})), 1)
+
+    # Both texts worked out for one spot (shader_sums.py): a body that leans, turned and stretched, seen from an eye that is turned too.
+    def spot(self, normal=(0.2, 0.3, 0.93), stretch=(2.0, 3.0, 1.5), at=(0.31, -0.22, 0.41), turn=0.6, lies=(1990.0, 2.0, 5260.0), colour=(0.8, 0.7, 0.6)):
+        D, vec3, unit = sums.D, sums.made(3), sums.WORDS['normalize']
+        n = unit(vec3(*normal))
+        a = unit(sums.cross(n, vec3(0.3, 0.8, 0.1)))      # a pixel to the right and one up, on the face
+        b = sums.cross(n, a)
+        place = vec3(*(D(p, a.c[i].v * 0.004 + b.c[i].v * 0.001, b.c[i].v * 0.005) for i, p in enumerate(at)))
+        c, s = math.cos(turn), math.sin(turn)
+        axes = [vec3(c, 0, -s) * stretch[0], vec3(0, 1, 0) * stretch[1], vec3(s, 0, c) * stretch[2]]
+        world = sums.M(axes) * place + vec3(*lies)
+        out = unit(sums.M([unit(x) for x in axes]) * vec3(*(n.c[i] / stretch[i] for i in range(3))))
+        e, f = unit(vec3(0.8, 0.1, -0.5)), vec3(0.1, 1, 0.2)
+        g = unit(sums.cross(e, f))
+        view = sums.M([e, sums.cross(g, e), g]).turned()      # from the town to the eye
+        eye = world + out * 3 + vec3(1.1, 1.6, -0.7)
+        return dict(n=n, place=place, axes=axes, stretch=vec3(*stretch), world=world, out=out, view=view, eye=vec3(*(x.v for x in eye.c)), lies=vec3(*lies), colour=vec3(*colour))
+
+    FACTOR, SHINE = (0.5, 0.4, 0.3), (0.83, 0.2)
+
+    def on_the_web(self, text, q, on, **more):
+        """The web's shader with three's own parts put back, run at the spot: (colour, normal in the town's frame, gloss, metal)."""
+        vec3, vec4, three = sums.made(3), sums.made(4), web_fair33.asked('ground')['three']
+        put = {'begin_vertex': 'vec3 transformed = position;', 'map_fragment': '#ifdef USE_MAP\nvec4 sampledDiffuseColor = vec4(mapSeen, 1.); diffuseColor *= sampledDiffuseColor;\n#endif',
+               'color_fragment': 'diffuseColor.rgb *= vColor;', 'roughnessmap_fragment': 'float roughnessFactor = gloss;', 'metalnessmap_fragment': 'float metalnessFactor = metal;',
+               'normal_fragment_maps': three['normal'] if 'USE_BUMPMAP' in on else '', 'emissivemap_fragment': '', 'opaque_fragment': '', 'pars': three['pars']}
+        def whole(s, before, after):
+            s = before + re.sub(r'#include <(\w+)>', lambda m: put[m[1]], s).replace('void main() {', 'float started = 0.;').rstrip()
+            self.assertTrue(s.endswith('}'))
+            return web_fair33.resolved(s[:-1] + after, on, 'the web')
+        to_eye = lambda v: q['view'] * v      # noqa: E731
+        turned = sums.M([*(vec4(x, 0) for x in q['axes']), vec4(q['lies'], 1)])
+        given = {'position': q['place'], 'normal': q['n'], 'instanceMatrix': turned, 'modelMatrix': sums.mat(4)(1), 'uv': sums.made(2)(0), 'aSurface33': 0,
+                 'viewMatrix': sums.M([*(vec4(c, 0) for c in q['view'].columns), vec4(0, 0, 0, 1)]), 'normalMatrix': q['view'], 'texture': sums.picture, 'texture2D': sums.picture, 'textureGrad': lambda n, a, x, y: sums.picture(n, a),
+                 **{k: k for k in ('uS33', 'fairWear', 'fairGrit', 'bumpMap', 'uFairSurfaces')}, **more}
+        corner = sums.run(whole(text['vertex'], '', ''), **given)
+        here = {**given, **{k: v for k, v in corner.items() if k.startswith(('vS33', 'vFair', 'fairEN', 'vAcross'))}, 'vColor': q['colour'], 'gloss': self.SHINE[0], 'metal': self.SHINE[1], 'faceDirection': 1,
+                'vViewPosition': to_eye(q['eye'] - q['world']), 'vNormal': to_eye(q['out']), 'cameraPosition': q['eye'], 'totalEmissiveRadiance': vec3(0), 'mapSeen': more.get('mapSeen', vec3(1)), 'vMapUv': given['uv'], 'vBumpMapUv': given['uv']}
+        here['normal'] = to_eye(more.get('laid', q['out']))
+        got = sums.run(whole(text['fragment'], (three['pars'] if 'USE_BUMPMAP' in on else '') + f'\nvec4 diffuseColor = vec4({self.FACTOR[0]}, {self.FACTOR[1]}, {self.FACTOR[2]}, 1.);\n', ''), **here)
+        return got['diffuseColor'].rgb, q['view'].turned() * got['normal'], got['roughnessFactor'], got['metalnessFactor']
+
+    def in_unreal(self, code, q, numbers=None, turned_over=(), told=(0, 0, 0), uv=(0, 0), laid=None, seen=(1, 1, 1), walk=None):
+        """The node's text at the same spot, fed as tile_fair33.py feeds it: centimetres, z up, y to the south."""
+        vec3, vec4 = sums.made(3), sums.made(4)
+        said = numbers or {}
+        def sample(name, sampler, at, *more):
+            self.assertEqual(sampler, name + 'Sampler')
+            return sums.picture(name, sums.made(2)(at.x, -at.y) if name in turned_over else at)      # the engine's pictures begin at the top
+        body = code['code'].replace('(Fair33)0', '0').replace('Lie, Rough, Metal);', '0, 0, 0);')
+        inside = body[body.index('{') + 1:body.index('};\nFair33 S')]
+        inside = re.sub(r',?\s*(out )?(Texture2D\w*|SamplerState) (\w+)', r', \3', inside)
+        pins = {'Base': vec3(*self.FACTOR) * vec3(*seen), 'Map': vec3(*seen), 'Own': q['colour'], 'Told': vec3(*told), 'UV': sums.made(2)(*uv), 'P': (q['world'] - q['eye']).xzy * 100, 'W': q['world'].xzy * 100, 'N': q['out'].xzy,
+                'Laid': (laid or q['out']).xzy, 'L': q['place'] * q['stretch'], 'X': q['axes'][0], 'Y': q['axes'][1], 'Z': q['axes'][2], 'Side': 1, 'Shine': sums.made(2)(*self.SHINE), **{k: vec4(*v) for k, v in (walk or {}).items()}}
+        k = [said.get(x, 0) for x in web_fair33.NUMBERS]
+        space = sums.run(inside + '\nKn = First; Km = Second;\nfloat3 Seen = seen(' + re.search(r'S\.seen\((.*), Lie', code['code'])[1] + ', 0, 0, 0);',
+                         First=vec4(*k[:4]), Second=vec4(*k[4:]), Texture2DArraySampleBias=sample, Texture2DSampleBias=sample, Texture2DSampleGrad=sample,
+                         View=mock.Mock(MaterialTextureMipBias=0), **pins, **{n + s: n + s for n in code['textures'] for s in ('', 'Sampler')})
+        return space['Seen'], space['Bent'].xzy, space['Rough'], space['Metal']
+
+    def same(self, web, here, within=2e-3):
+        for what, a, b in zip(('colour', 'normal', 'gloss', 'metal'), web, here):
+            a, b = ([float(x) for x in (v.c if isinstance(v, sums.V) else [v])] for v in (a, b))
+            self.assertTrue(all(abs(p - q) < within for p, q in zip(a, b)), f'{what}: {a} on the web, {b} in Unreal')
+
+    FACES = {'across': (0.2, 0.3, 0.93), 'along': (0.93, 0.3, 0.2), 'above': (0.2, 0.93, 0.3)}
+
+    def test_a_ground_or_a_body_comes_to_what_the_web_comes_to(self):
+        for project, more in (('object', {}), ('object', {'codes': True}), ('object', {'light': True}), ('ground', {}), ('ground', {'wear': True}), ('ground', {'codes': True, 'wear': True}), ('ground', {'light': True, 'wear': True}), ('uv', {'codes': True})):
+            opts = {'project': project, **more, 'layer': 4, 'strength': 0.8, 'relief': 0.9, 'rough': 0.6, 'broad': 0.2, 'crack': 0.45, 'oil': 0.3, 'seam': 0.25}
+            got = subprocess.run(['node', '--no-warnings', str(web_fair33.SCRIPT), str(web_fair33.WEB.parent), 'surface', json.dumps(opts)], capture_output=True, text=True, check=True)
+            web, flags = json.loads(got.stdout), [k for k in (project, *more) if k != 'object']
+            code = web_fair33.ground(web_fair33.asked('ground'), flags)
+            for face, normal in self.FACES.items():
+                for layer in (0, 1, 2, 4) if not more.get('codes') else (1, 2, 6, 7, 20, -1):
+                    for lies in ((1990.0, 2.0, 5260.0), (1918.0, 2.0, 5233.0)):      # a patch; a patch, a crack and oil at once
+                        with self.subTest(project=project, face=face, layer=layer, lies=lies, **more):
+                            q, D = self.spot(normal, lies=lies), sums.D
+                            uv = (D(3.3, 0.004, 0.001), D(1.7, 0.0005, 0.006))
+                            code_ = layer + 2 if more.get('codes') else 0
+                            on = {'USE_INSTANCING': True, **({} if more.get('codes') else {'S33_LAYER': layer})}
+                            self.same(self.on_the_web(web, q, on, uv=sums.made(2)(uv[0] + 8 * 5, uv[1]) if project == 'uv' else sums.made(2)(*uv), aSurface33=code_),
+                                      self.in_unreal(code, q, {**opts, 'layer': layer}, told=(5 if project == 'uv' else 0, code_, 0), uv=uv))
+
+    def test_a_body_has_its_grain_along_its_own_sides(self):
+        # the fault of 1 January: a wall, a car or a coach took the ground's map, and so streaks down every upright face
+        for flags in ([], ['codes']):
+            code = web_fair33.ground(web_fair33.asked('ground'), flags)['code']
+            self.assertIn('vS33P = s33Pos.zy', code)
+            self.assertNotIn('s33World', code)
+            self.assertNotIn('s33Two', code)
+        self.assertIn('metalnessFactor = .8', code)
+        said = web_fair33.asked('ground')
+        for part in ('vertex', 'fragment'):
+            with self.assertRaisesRegex(ValueError, 'S33_GROUND'):
+                web_fair33.ground({**said, 'surface': {**said['surface'], part: '#define S33_GROUND\n' + said['surface'][part]}}, [])
+
+    def test_a_walk_comes_to_what_the_web_comes_to(self):
+        said, D = web_fair33.asked('ground'), sums.D
+        over = {k for w in said['walks'].values() for k, u in w['uniforms'].items() if isinstance(u, dict) and 'picture' in u and u['flipY']}
+        self.assertEqual(over, {'fairGrit'})
+        for paving in web_fair33.WALKS:
+            w = said['walks'][web_fair33.ASKED.get(paving, paving)]
+            flags = [f.lower() for f in re.findall(r'^#define S33_(GROUND|WEAR)$', w['fragment'], re.M)]
+            code, u = web_fair33.ground(said, flags, paving), web_fair33.walk_numbers(said, paving)
+            numbers = {k.lower(): float(v) for k, v in re.findall(r'^#define S33_([A-Z]+) ([\d.]+)$', w['fragment'], re.M)}
+            on = {'USE_BUMPMAP' if w['bump'] else 'USE_NORMALMAP': True, **({} if paving == 'drive' else {'USE_MAP': True})}
+            for lies in ((1990.0, 0.0, 5260.0), (2223.4, 0.0, 4480.3), (2240.9, 0.0, 4391.2), (2101.3, 0.0, 3822.7)):
+                for normal in ((0, 1, 0), (0.28, 0, 0.96)) if paving == 'edging' else ((0, 1, 0),):
+                    with self.subTest(paving=paving, lies=lies, normal=normal):
+                        down = D(0.04, 0.001, 0.003) if not normal[1] else 0      # metres below the head of the lip
+                        q = self.spot(normal, (1, 1, 1), turn=0, lies=lies)
+                        f, (c, s) = said['fold'], said['grid']
+                        if not normal[1]:
+                            shade = f['top'] - (f['top'] - f['low']) * down / f['drop']
+                            q['colour'] = sums.made(3)(shade, shade, shade)
+                        e, north = q['world'].x + q['out'].x * down, -q['world'].z - q['out'].z * down      # where fair-curbs.js puts the picture
+                        uv = sums.made(2)(c * e - s * north, s * e + c * north)
+                        laid = sums.WORDS['normalize'](q['out'] + sums.made(3)(0.1, 0.02, -0.07))      # a street brings a relief of its own
+                        seen = sums.made(3)(0.9, 0.85, 0.8)
+                        given = {k: (sums.made(len(v))(*v) if isinstance(v, list) else k) for k, v in w['uniforms'].items()}
+                        self.same(self.on_the_web(w, {**q, 'place': q['world']}, on, **given, instanceMatrix=sums.mat(4)(1), uv=uv, aAcross=0.4, mapSeen=seen, bumpScale=w['bump'], laid=laid),
+                                  self.in_unreal(code, q, numbers, over, told=(0.4, 0, 0), uv=uv.c, laid=laid, seen=(1, 1, 1) if paving == 'drive' else [float(x) for x in seen.c], walk=u), 4e-3)
+
+    def test_a_finish_comes_to_what_the_web_comes_to(self):
+        said, D = web_fair33.asked('finish'), sums.D
+        # what the export puts at a corner, by its own line
+        pair = re.search(r'const pair = \(v\) => (\[.*?\]);', (SLICE / 'tile_capture_fair33.js').read_text())[1]
+        for sheet in (False, True):
+            code = web_fair33.finish(said, sheet)
+            for face, normal in self.FACES.items():
+                for layer, role, facing, tilt in ((0, 0, 200, 63), (1, 2, 17, 90), (5, 9, 130, 191), (6, 0, 64, 20), (7, 1, 3, 126), (9, 3, 255, 0), (10, 15, 99, 63), (13, 0, 0, 128 + 40), (15, 4, 31, 100)):
+                    with self.subTest(sheet=sheet, face=face, layer=layer):
+                        q = self.spot(normal)
+                        finish, height = role * 16 + layer, 9
+                        x, y = eval(pair, {'v': finish * 65536 + facing * 256 + tilt, 'HALF': web_fair33.HALF})      # noqa: S307
+                        self.assertTrue(-2048 < x < 2049 and -2048 < y < 2049)
+                        uv = (D(0.2, 0.001, 0.0002), D(0.7, 0.0001, 0.002))
+                        on = {'USE_INSTANCING': True, 'USE_COLOR': True, **({'USE_MAP': True} if sheet else {})}
+                        given = {**{k: 0 for k in said['finish']['uniforms']}, 'uFairSurfaces': 'uFairSurfaces', 'uFairGain': 1}
+                        vec2 = sums.made(2)
+                        web = self.on_the_web(said['finish'], q, on, **given, uv=vec2(*uv), aFairFinish=vec2(finish, height), aFairFrame=vec2(facing, tilt))
+                        self.same(web, self.in_unreal(code, q, told=(x, y, height / 255), uv=uv))
+
+    def test_the_sums_see_a_slip(self):
+        # a text that is wrong in one sign, one matrix, one axis or one number must not pass for the web's
+        said, D, numbers = web_fair33.asked('ground'), sums.D, {'strength': 1, 'relief': 1, 'rough': 1, 'layer': 1}
+        flat, leans = self.spot((0, 1, 0), (1, 1, 1), turn=0, lies=(2223.4, 0.0, 4480.3)), self.spot()
+        court = (web_fair33.ground(said, ['ground', 'wear'], 'court'), flat, dict(numbers=numbers, turned_over={'fairGrit'}, uv=(flat['world'].x / 8, flat['world'].z / 8), walk=web_fair33.walk_numbers(said, 'court')))
+        rails = (web_fair33.ground(said, ['uv', 'codes']), leans, dict(numbers=numbers, told=(5, 3, 0), uv=(D(3.3, 0.004, 0.001), D(1.7, 0.0005, 0.006))))
+        wall = (web_fair33.ground(said, []), leans, dict(numbers=numbers))
+        brick = (web_fair33.finish(web_fair33.asked('finish'), False), leans, dict(told=(-2035, 64, 9 / 255)))
+        for name, (code, q, given), change in (
+                ('down for up', rails, lambda s: s.replace('-ddy(', 'ddy(')), ('eights of metres lost', rails, lambda s: s.replace('UV.x += 8', 'UV.x += 7')),
+                ('a matrix turned round', court, lambda s: re.sub(r'mul\(([\w.]+), (float2x2\([^)]*\))\)', r'mul(\2, \1)', s)), ('up for south', court, lambda s: s.replace('W.xzy / 100', 'W.xyz / 100')),
+                ('a photograph head down', court, lambda s: s.replace('float2(1, -1) * ', '')), ('another axis', wall, lambda s: s.replace('s33Pos.xy', 's33Pos.xz')),
+                ('a number unpacked otherwise', brick, lambda s: s.replace('* 4096', '* 4095')), ('the finish turned round', brick, lambda s: s.replace('mul(fairTurn, fairFine.gb-.5)', 'mul(fairFine.gb-.5, fairTurn)'))):
+            with self.subTest(name):
+                new = change(code['code'])
+                self.assertNotEqual(new, code['code'])
+                with self.assertRaises(AssertionError):
+                    self.same(self.in_unreal(code, q, **given), self.in_unreal({**code, 'code': new}, q, **given), 1e-3)
+
+    def test_a_lip_laid_otherwise_stops_the_import(self):
+        whole = (web_fair33.WEB / 'fair-curbs.js').read_text()
+        for old, new in (('const du=(uv[2*j+1]-uv[2*i+1])', 'const du=2*(uv[2*j+1]-uv[2*i+1])'), ('const shade=lower?.34:.92;', 'const shade=.9;'), ('colors.push(shade,shade,shade);', 'colors.push(shade,.5,shade);')):
+            with self.subTest(old), tempfile.TemporaryDirectory() as t:
+                self.assertEqual(whole.count(old), 1)
+                web = Path(t) / 'web'
+                web.mkdir()
+                for p in web_fair33.WEB.parent.iterdir():
+                    if p.name != 'js':
+                        (web / p.name).symlink_to(p)
+                (web / 'js').mkdir()
+                for p in web_fair33.WEB.iterdir():
+                    if p.suffix == '.js':
+                        (web / 'js' / p.name).write_text(whole.replace(old, new) if p.name == 'fair-curbs.js' else p.read_text())
+                with mock.patch.object(web_fair33, 'WEB', web / 'js'), self.assertRaisesRegex(ValueError, 'lip otherwise'):
+                    web_fair33.node('ground')
+
+    def test_a_stack_of_pictures_is_one_file(self):
+        raw = bytes(range(256)) * 4
+        f = web_fair33.dds(raw, 8, 8, 4)
+        self.assertEqual((len(f), f[:4], f[84:88], int.from_bytes(f[140:144], 'little')), (148 + 1024, b'DDS ', b'DX10', 4))
+        with self.assertRaises(ValueError):
+            web_fair33.dds(raw, 8, 8, 3)
 
 
 class TownTurf(unittest.TestCase):
