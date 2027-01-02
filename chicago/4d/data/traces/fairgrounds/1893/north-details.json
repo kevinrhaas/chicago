@@ -129,6 +129,11 @@
       "title": "View of Japanese Tea Garden, from Lagoon, Official Views of the World’s Columbian Exposition, plate 49",
       "url": "https://www.gutenberg.org/files/22847/22847-h/images/049.jpg",
       "reading": "Tall dense trees stand behind the pavilion at the left. One broad round crown closes the view behind the house at the right and hides what lies beyond it."
+    },
+    {
+      "title": "United States Government Building and Japanese Ho-o-den, Official Views plate 54",
+      "url": "https://www.gutenberg.org/files/22847/22847-h/images/054.jpg",
+      "reading": "Young trees stand thick along the west bank before the hall, their tops near the eaves of the end pavilions. Each stem here is set on a crown in the plate; which were trees and which tall shrubs is ours."
     }
   ],
   "notes": [
@@ -6978,6 +6983,134 @@
       "height": 11.9,
       "yaw": 151,
       "ref": 25
+    },
+    {
+      "kind": "deciduous",
+      "e": 4460.6,
+      "n": -11152.4,
+      "height": 6.4,
+      "yaw": 0,
+      "ref": 26
+    },
+    {
+      "kind": "deciduous",
+      "e": 4457.0,
+      "n": -11154.6,
+      "height": 5.6,
+      "yaw": 0,
+      "ref": 26
+    },
+    {
+      "kind": "deciduous",
+      "e": 4461.4,
+      "n": -11157.7,
+      "height": 6.8,
+      "yaw": 0,
+      "ref": 26
+    },
+    {
+      "kind": "deciduous",
+      "e": 4456.8,
+      "n": -11159.7,
+      "height": 6.1,
+      "yaw": 0,
+      "ref": 26
+    },
+    {
+      "kind": "deciduous",
+      "e": 4461.2,
+      "n": -11162.9,
+      "height": 5.3,
+      "yaw": 0,
+      "ref": 26
+    },
+    {
+      "kind": "deciduous",
+      "e": 4456.2,
+      "n": -11166.5,
+      "height": 6.0,
+      "yaw": 0,
+      "ref": 26
+    },
+    {
+      "kind": "deciduous",
+      "e": 4452.6,
+      "n": -11168.4,
+      "height": 6.6,
+      "yaw": 0,
+      "ref": 26
+    },
+    {
+      "kind": "deciduous",
+      "e": 4450.0,
+      "n": -11175.2,
+      "height": 5.4,
+      "yaw": 0,
+      "ref": 26
+    },
+    {
+      "kind": "deciduous",
+      "e": 4452.2,
+      "n": -11178.6,
+      "height": 6.2,
+      "yaw": 0,
+      "ref": 26
+    },
+    {
+      "kind": "deciduous",
+      "e": 4454.4,
+      "n": -11182.2,
+      "height": 6.9,
+      "yaw": 0,
+      "ref": 26
+    },
+    {
+      "kind": "deciduous",
+      "e": 4449.9,
+      "n": -11183.7,
+      "height": 6.0,
+      "yaw": 0,
+      "ref": 26
+    },
+    {
+      "kind": "deciduous",
+      "e": 4449.8,
+      "n": -11188.7,
+      "height": 5.8,
+      "yaw": 0,
+      "ref": 26
+    },
+    {
+      "kind": "deciduous",
+      "e": 4452.9,
+      "n": -11192.7,
+      "height": 6.6,
+      "yaw": 0,
+      "ref": 26
+    },
+    {
+      "kind": "deciduous",
+      "e": 4447.5,
+      "n": -11193.9,
+      "height": 5.9,
+      "yaw": 0,
+      "ref": 26
+    },
+    {
+      "kind": "deciduous",
+      "e": 4450.6,
+      "n": -11198.2,
+      "height": 6.7,
+      "yaw": 0,
+      "ref": 26
+    },
+    {
+      "kind": "deciduous",
+      "e": 4447.0,
+      "n": -11199.9,
+      "height": 7.1,
+      "yaw": 0,
+      "ref": 26
     }
   ],
   "views": [
