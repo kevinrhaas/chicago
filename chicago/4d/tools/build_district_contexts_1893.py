@@ -420,6 +420,9 @@ def back_fences(alleys, built, roads):
     return out
 
 
+ASHLAND_LOTS = {'epiphany_church_1893': (32.3, 140.2)}  # the foot of its tower, a little into Adams Street's walk as the engraving has it
+
+
 def ashland():
     scene = '1893_ashland'
     spec = read('data/terrain/epochs/e1893_ashland/terrain_spec.json')
@@ -434,7 +437,7 @@ def ashland():
         Street('van_buren', 'West Van Buren Street', (-162, -131), (162, -131), 20.12, color='#7a7166', **quiet),
     ]
     walks, grass, curbs, roads = ground_plan(streets, area)
-    modelled = footprint(scene)
+    modelled = footprint(scene, ASHLAND_LOTS)
     buildings, dropped = plan_buildings(plan, modelled, roads, area)
     built = unary_union([Polygon(b['ring']).buffer(0) for b in buildings]).union(modelled)
     record = records(scene)['harrison_house_1893']
@@ -458,7 +461,7 @@ def ashland():
                              box(-170, -160, 170, 172), 600, 'ashland', [box(-600, 0, -162, 20.1), box(162, 0, 600, 20.1), box(-600, 139.5, -162, 159.7), box(162, 139.5, 600, 159.7)])
     rows += [[u0, v, u1, v, w] for v, w in ((10.06, 10.6), (149.6, 9)) for u0, u1 in ((-600, -162), (162, 600))]
     district = {
-        'note': 'The houses, flats, stables and the church of this part of the West Side. No insurance map of the 1890s was found for it. The outlines are those of 1917, kept where the atlas of 1886, a view of 1898 or the form of the house allows 1893. Fronts, roofs and colours are reconstructions.',
+        'note': 'The houses, flats and stables of this part of the West Side. No insurance map of the 1890s was found for it. The outlines are those of 1917, kept where the atlas of 1886, a view of 1898 or the form of the house allows 1893. Fronts, roofs and colours are reconstructions.',
         'source_ids': plan['source_ids'], 'liberty': LIBERTY, 'buildings': buildings, 'walks': walks, 'grass': grass, 'curbs': curbs,
         'earth': bare(alleys, roads), 'lamps': lamps, 'fences': back_fences(alleys, built.union(yard), roads), 'trees': trees, 'crosswalks': [[1.8, -23.0, 7.9, -21.4]],
         'sunk': [{'ring': record['ground'][0]['ring'], 'y': record['ground'][0]['y']}],
@@ -468,8 +471,8 @@ def ashland():
     }
     sources = [*plan['source_ids'], 'census_tiger_1893_districts_2027', 'usgs_3dep_1m_dem']
     note = ('Ashland Boulevard from Van Buren to Adams Street, from later insurance sheets checked against an atlas of 1886 and views of 1898. '
-            f'{dropped} plan outlines give way to the Harrison house or fall outside the district.')
-    return scene_context(scene, 'Ashland Boulevard at Jackson', streets, district, spec, place_all(scene, spec), sorted(set(sources)), note)
+            f'{dropped} plan outlines give way to the Harrison house and the Church of the Epiphany or fall outside the district.')
+    return scene_context(scene, 'Ashland Boulevard at Jackson', streets, district, spec, place_all(scene, spec, ASHLAND_LOTS), sorted(set(sources)), note)
 
 
 def stock_yards():

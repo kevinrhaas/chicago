@@ -1,0 +1,33 @@
+{
+ "structure_id": "epiphany_church_1893",
+ "module": "epiphany-church",
+ "source_id": "melville_engraving_church_of_the_epiphany",
+ "photo": "melville-engraving.jpg",
+ "sun_uvy": [
+  -0.45,
+  -0.6,
+  0.66
+ ],
+ "solve": "Plan points off the measured first-floor plan; verticals kept upright, the horizon and every height read back through the camera.",
+ "credit": "Geo. W. Melville, engraver, undated; reproduced in the Commission on Chicago Landmarks staff summary, 1995",
+ "image_px": [
+  1388,
+  1228
+ ],
+ "principal_px": [
+  791.21,
+  1009.8
+ ],
+ "focal_px": 1931.09,
+ "eye": [
+  -43.851,
+  13.844,
+  1.5
+ ],
+ "yaw_deg": 118.649,
+ "fit": {
+  "points": 17,
+  "mean_px": 3.6,
+  "worst_px": 17.6
+ }
+}

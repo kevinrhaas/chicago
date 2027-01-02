@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 2032,
+  "count": 2033,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -116650,6 +116650,40 @@
       ],
       "work_refs": [
         "T-4954"
+      ]
+    },
+    {
+      "id": "L-1893-epiphany-church-4958",
+      "title": "The Church of the Epiphany",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-02",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Draw the church on Ashland Boulevard and Adams Street with its bell tower finished, as the engraving shows it."
+        },
+        {
+          "label": "Evidence",
+          "text": "An undated engraving by Geo. W. Melville, the measured plan and text of the National Register nomination, and the Chicago Landmarks booklet of 1995. The view is compared with the model in the research notes on photo match."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The east wall, the south side and the parish house behind its front block, which no picture shows. The leaded glass, doors, bell, louvres and slate. The colour of each stone, picked from later photographs of a weathered building. The carved scrolls and the diamond band are simplified. Basement windows, dormers and the chancel's shed dormer are counted from the text and sized by estimate."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A view from the alley or from the south, or the architects' drawings, would settle the hidden sides."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-02."
+        }
+      ],
+      "work_refs": [
+        "T-4958"
       ]
     },
     {

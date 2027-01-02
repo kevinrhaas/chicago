@@ -55561,3 +55561,12 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **How to resolve:** Another view of the yard or the working drawings would give the west and north fronts.
 **Ticket:** T-4954.
 **Recorded:** 2027-01-02.
+
+### L-1893-epiphany-church-4958 — The Church of the Epiphany
+
+**Decision:** Draw the church on Ashland Boulevard and Adams Street with its bell tower finished, as the engraving shows it.
+**Evidence:** An undated engraving by Geo. W. Melville, the measured plan and text of the National Register nomination, and the Chicago Landmarks booklet of 1995. The view is compared with the model in `docs/RESEARCH/photo-match/epiphany_church_1893`.
+**What is reconstructed:** The east wall, the south side and the parish house behind its front block, which no picture shows. The leaded glass, doors, bell, louvres and slate. The colour of each stone, picked from later photographs of a weathered building. The carved scrolls and the diamond band are simplified. Basement windows, dormers and the chancel's shed dormer are counted from the text and sized by estimate.
+**How to resolve:** A view from the alley or from the south, or the architects' drawings, would settle the hidden sides.
+**Ticket:** T-4958.
+**Recorded:** 2027-01-02.

@@ -1,0 +1,171 @@
+{
+ "id": "epiphany_church_1893",
+ "module": "epiphany-church",
+ "scene": "1893_ashland",
+ "label": "Church of the Epiphany",
+ "note": "Carter Harrison's funeral service was held in this Episcopal church, a block up the boulevard from his house, in November 1893. Burling & Whitehouse built it in 1885 of red-brown Lake Superior sandstone, and the bell tower was finished by 1888. The Ashland and Adams fronts follow a period engraving and a measured plan. No picture shows the east and south sides, so they are plain guesses. The church still stands.",
+ "confidence": "documented",
+ "source_ids": [
+  "melville_engraving_church_of_the_epiphany",
+  "nrhp_church_of_the_epiphany_nomination",
+  "chicago_landmarks_1995_epiphany",
+  "red_cloud_chief_1893_11_10_harrison_funeral",
+  "sanborn_1917_chicago_v7_ashland"
+ ],
+ "corner": "south-east corner of Ashland Boulevard and West Adams Street; the origin is the north-west corner of the tower's foot",
+ "address": "Ashland Boulevard, south-east corner of Adams Street (201 South Ashland today)",
+ "stand": {
+  "u": -31,
+  "v": 9,
+  "look": [
+   10,
+   -9,
+   8
+  ],
+  "label": "across Ashland at Adams Street, on the engraver's line"
+ },
+ "liberties": [
+  "The east wall and the south side, which no picture shows: common brick with one shallow arch, from the nomination's words.",
+  "The parish house behind its front block: its flat rear, windows and heights.",
+  "The leaded glass: dark panes in a made-up pattern, not the church's own windows.",
+  "The doors, the bell, the wooden louvres and the slate's colour.",
+  "The colour of each stone, picked from modern photographs of the same sandstone, which has weathered since 1893.",
+  "The carved scrolls and the diamond band on the tower: their places follow photographs, the patterns are simplified.",
+  "Basement windows, dormers and the chancel's shed dormer: counted from the nomination's text and later photographs, their sizes estimated."
+ ],
+ "documented": "The plan is scaled off the measured first-floor drawing in the National Register nomination. The two street fronts and every height follow the period engraving.",
+ "pictures": {
+  "melville-engraving": {
+   "caption": "The church from across Ashland Boulevard, engraved by Geo. W. Melville after the tower was finished. The engraving is undated.",
+   "date": "undated"
+  }
+ },
+ "parts": [
+  {
+   "ring": [
+    [
+     0,
+     -4.7
+    ],
+    [
+     4.5,
+     -4.7
+    ],
+    [
+     4.5,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "top": 17.3
+  },
+  {
+   "ring": [
+    [
+     0.35,
+     -17.1
+    ],
+    [
+     4,
+     -17.1
+    ],
+    [
+     4,
+     -4.7
+    ],
+    [
+     0.35,
+     -4.7
+    ]
+   ],
+   "top": 7.5
+  },
+  {
+   "ring": [
+    [
+     4,
+     -18.95
+    ],
+    [
+     39.7,
+     -18.95
+    ],
+    [
+     39.7,
+     -1.35
+    ],
+    [
+     4,
+     -1.35
+    ]
+   ],
+   "top": 12
+  },
+  {
+   "ring": [
+    [
+     11.8,
+     -1.35
+    ],
+    [
+     30.1,
+     -1.35
+    ],
+    [
+     30.1,
+     -0.6
+    ],
+    [
+     11.8,
+     -0.6
+    ]
+   ],
+   "top": 12
+  },
+  {
+   "ring": [
+    [
+     4,
+     -21.5
+    ],
+    [
+     37.9,
+     -21.5
+    ],
+    [
+     37.9,
+     -18.95
+    ],
+    [
+     4,
+     -18.95
+    ]
+   ],
+   "top": 6
+  },
+  {
+   "ring": [
+    [
+     3.7,
+     -29.1
+    ],
+    [
+     37.9,
+     -29.1
+    ],
+    [
+     37.9,
+     -21.5
+    ],
+    [
+     3.7,
+     -21.5
+    ]
+   ],
+   "top": 9
+  }
+ ]
+}

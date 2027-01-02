@@ -1,0 +1,36 @@
+{
+ "structure_id": "epiphany_church_1893",
+ "view": "melville-engraving",
+ "model": "renderers/web/js/city-1893/epiphany-church.js",
+ "model_sha256": "c924d5698fcb98843d99732ac75e954106555fefcd17bcbc0d2e14c027434856",
+ "camera_sha256": "9218cea8ad32f2e97915aeb43b1823abafc00c9dcf72e3b71ad749c679028b82",
+ "photo_sha256": "b7e670b2fc685790f48eae1d921cb9625bf622e9e0bc3b0783960fd2ab05f025",
+ "side_by_side": "docs/RESEARCH/photo-match/epiphany_church_1893/melville-engraving-side-by-side.jpg",
+ "verdict": "matches",
+ "differences": [
+  {
+   "what": "Gable copings drew as a saw-tooth; now straight courses with joints, as engraved",
+   "status": "fixed"
+  },
+  {
+   "what": "The stone was too dark and too red; lightened toward weathered Lake Superior sandstone",
+   "status": "fixed"
+  },
+  {
+   "what": "Window groups, arches, string courses, gables, dormer and crosses counted and placed from the engraving",
+   "status": "fixed"
+  },
+  {
+   "what": "Street trees, lamps, people and the house south of the church: the scene draws the street",
+   "status": "not shown"
+  },
+  {
+   "what": "The engraver draws the tower roof a little narrower at the eaves than the plan allows",
+   "status": "within tolerance"
+  },
+  {
+   "what": "Carved scrolls and diamond bands are simpler than the engraver's hatching suggests",
+   "status": "within tolerance"
+  }
+ ]
+}
