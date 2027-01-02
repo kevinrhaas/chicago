@@ -263,7 +263,8 @@ def furniture(c):
                 why=lambda i: "burnt in Saturday night's fire" if fire(i['e'], i['n']) else None)
     if c.has(f'street_furniture/{c.year}.signs.json'):
         at = {i['id']: i for i in d['items']}
-        c.stand('street-furniture', 'street names on corner lamps', [at[r[0]] for r in c.doc(f'street_furniture/{c.year}.signs.json')['rows']], .5, kind='^$')
+        c.stand('street-furniture', 'street names on corner lamps', [at[r[0]] for r in c.doc(f'street_furniture/{c.year}.signs.json')['rows']], .5, kind='^$',
+                why=lambda i: "its lamp's glass broke in Saturday night's fire" if fire(i['e'], i['n']) else None)
     c.named('street-furniture', 'wires', len(d['wires']), 'lines one pixel wide, which a mesh cannot carry')
 
 

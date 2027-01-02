@@ -67,7 +67,7 @@ if (args.day) { if (!/^\d{4}-\d\d-\d\d$/.test(args.day)) { console.error('--day 
 const ahead = clockAhead(scene);
 const fieldMeta = `data/terrain/epochs/${scene.terrain_epoch}/heightfield.json`, fieldBin = fieldMeta.replace('.json', '.bin');
 const hashOf = (rel) => { const b = fs.readFileSync(path.join(ROOT, rel)); return { path: rel, bytes: b.length, sha256: sha256(b) }; };
-const exporterFiles = ['export_tiles.mjs', 'tile_capture.js', 'web_drawing.js', 'texture_positions.js', 'still_layers.js', 'scene_day.mjs', 'tile_capture_fairs.js', 'web_shaders.mjs', 'web_shaders.json', ...(args.flora ? ['flora_corridor.js'] : [])].map((f) => { const b = fs.readFileSync(path.join(HERE, f)); return { path: `renderers/unreal/web_slice/${f}`, bytes: b.length, sha256: sha256(b) }; });
+const exporterFiles = ['export_tiles.mjs', 'tile_capture.js', 'web_drawing.js', 'texture_positions.js', 'still_layers.js', 'scene_day.mjs', 'tile_capture_fairs.js', 'tile_capture_1893.js', 'tile_capture_fair33.js', 'web_shaders.mjs', 'web_shaders.json', ...(args.flora ? ['flora_corridor.js'] : [])].map((f) => { const b = fs.readFileSync(path.join(HERE, f)); return { path: `renderers/unreal/web_slice/${f}`, bytes: b.length, sha256: sha256(b) }; });
 const exporterDigest = payloadDigest(exporterFiles);
 
 /* ---- is anything different? ---- */
@@ -124,7 +124,7 @@ const server = http.createServer((req, res) => {
     });
     return;
   }
-  const own = url.match(/^\/__tiles\/(tile_capture|tile_capture_fairs|web_drawing|texture_positions|still_layers|flora_corridor|plants_year|plants_pack)\.js$/);
+  const own = url.match(/^\/__tiles\/(tile_capture|tile_capture_fairs|tile_capture_1893|tile_capture_fair33|web_drawing|texture_positions|still_layers|flora_corridor|plants_year|plants_pack)\.js$/);
   if (own) { res.writeHead(200, { 'content-type': 'text/javascript' }); fs.createReadStream(path.join(HERE, `${own[1]}.js`)).pipe(res); return; }
   if (url === '/renderers/web/index.html') opened++;
   let file = path.join(ROOT, url);
