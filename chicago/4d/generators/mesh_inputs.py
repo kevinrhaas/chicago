@@ -183,6 +183,9 @@ def _code_shas(archetype: str, params=None) -> dict[str, str]:
             wanted += [gen / "archetypes" / "k06_windows.py", gen / "archetypes" / "k07_entrances.py"]
             # T-2308: a record's bays are built by the K08 kit, so its module moves vertices
             wanted += [gen / "archetypes" / "k08_bays.py"]
+            # T-4953: a house with parts laid off its own picture is built by that module too
+            if (getattr(params, "street_iron", None) or {}).get("applied"):
+                wanted += [gen / "archetypes" / "k01_applied_work.py"]
         # T-3386: a draft laid in a K03 recipe resolves it through k03_brick
         if archetype == "prairie_draft" and getattr(params, "elevation", {}).get("brick_recipe"):
             wanted += [gen / "archetypes" / "k03_brick.py"]

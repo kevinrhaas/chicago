@@ -101,7 +101,7 @@
     },
     "stone_front": {
      "value": {
-      "fabric": "sandstone_fawn",
+      "fabric": "limestone_bedford",
       "dressing": "smooth",
       "trim_fabric": "dressed_trim",
       "rusticated_base_courses": 2,
@@ -141,14 +141,17 @@
         7.35,
         7.7
        ]
-      ]
+      ],
+      "trim_in_walling": true,
+      "carving_in_walling": true,
+      "steps_in_walling": true
      },
      "confidence": "inferred",
      "sources": [
       "chicagology_2100_sherman_photo",
       "aabn_1876_09_30_sherman_2100_plate"
      ],
-     "note": "The photograph shows smooth pale stone up to the principal floor's sill, under the dark brick of the storeys, on the front and the 21st Street flank alike; the register reads it as sandstone (the print is monochrome: K01's fawn sandstone is the kit's colour for it, liberty L-k01-2100-sherman-1919). T-3699: the brick between is banded in the same pale stone, three bands read off the photograph through its solved camera (data/reference_views/sherman_house_2100_prairie/chicagology_photo.json) on the parlour's bay (x 700-800 px): the stone runs on over the principal floor to the principal lights' sills (y 1270-1350 px, the panels under the lights in it), laid as belts from the basement's top to the sills (2.3 m); a deep band from the principal lights' heads to the second-storey sills (y 905-1060 px, about 5.8-7.8 m through the camera; the arches over the principal lights and the balcony's string course stand in it), laid from the heads (5.6 m) to the sills (7.7 m); and the frieze under the cornice (y 650-710 px), which is wall_head's frieze, over the dark brick band the photograph draws just above the second-storey heads (y 710-730 px). Each band is laid in courses of of 0.35 m or less (K01 lays none deeper than 0.40 m)'s deepest belt, so the joints between them are the kit's, not read."
+     "note": "The photograph shows smooth pale stone up to the principal floor's sill, under the dark brick of the storeys, on the front and the 21st Street flank alike; the register reads it as sandstone (the print is monochrome: K01's fawn sandstone is the kit's colour for it, liberty L-k01-2100-sherman-1919). T-3699: the brick between is banded in the same pale stone, three bands read off the photograph through its solved camera (data/reference_views/sherman_house_2100_prairie/chicagology_photo.json) on the parlour's bay (x 700-800 px): the stone runs on over the principal floor to the principal lights' sills (y 1270-1350 px, the panels under the lights in it), laid as belts from the basement's top to the sills (2.3 m); a deep band from the principal lights' heads to the second-storey sills (y 905-1060 px, about 5.8-7.8 m through the camera; the arches over the principal lights and the balcony's string course stand in it), laid from the heads (5.6 m) to the sills (7.7 m); and the frieze under the cornice (y 650-710 px), which is wall_head's frieze, over the dark brick band the photograph draws just above the second-storey heads (y 710-730 px). Each band is laid in courses of of 0.35 m or less (K01 lays none deeper than 0.40 m)'s deepest belt, so the joints between them are the kit's, not read. T-4953: the print shows one pale stone in every dressing, the porch, the oriel, the dormers and the basement alike, where the kit's fawn beside its pale trim read as two; the record now lays all of it in one pale ashlar. K02's pale fabric is its Bedford limestone: that is the kit's nearest tone, not a reading of the quarry, and the register's sandstone stands."
     },
     "side_base": {
      "value": [
@@ -296,7 +299,7 @@
        },
        {
         "face": "north",
-        "along_m": 9.0,
+        "along_m": 19.75,
         "sash": {
          "variant": "k06.opening.sash_2over2_flat",
          "width_m": 0.8,
@@ -306,11 +309,28 @@
         "surround_m": 0.3,
         "face_setback_m": 0.05,
         "head": "gable",
-        "gable_pitch_deg": 60
+        "gable_pitch_deg": 60,
+        "ornament": {
+         "coping": {
+          "width_m": 0.15,
+          "proud_m": 0.06,
+          "back_m": 0.3
+         },
+         "pinnacles": {
+          "shaft_m": 0.22,
+          "rise_m": 0.3,
+          "cap_m": 0.08,
+          "spire_m": 0.35
+         },
+         "finial": {
+          "height_m": 0.5,
+          "radius_m": 0.1
+         }
+        }
        },
        {
         "face": "north",
-        "along_m": 12.5,
+        "along_m": 15.75,
         "sash": {
          "variant": "k06.opening.sash_2over2_flat",
          "width_m": 0.8,
@@ -320,7 +340,24 @@
         "surround_m": 0.3,
         "face_setback_m": 0.05,
         "head": "gable",
-        "gable_pitch_deg": 60
+        "gable_pitch_deg": 60,
+        "ornament": {
+         "coping": {
+          "width_m": 0.15,
+          "proud_m": 0.06,
+          "back_m": 0.3
+         },
+         "pinnacles": {
+          "shaft_m": 0.22,
+          "rise_m": 0.3,
+          "cap_m": 0.08,
+          "spire_m": 0.35
+         },
+         "finial": {
+          "height_m": 0.5,
+          "radius_m": 0.1
+         }
+        }
        }
       ],
       "deck": {
@@ -336,7 +373,7 @@
       "chicagology_2100_sherman_photo",
       "aabn_1876_09_30_sherman_2100_plate"
      ],
-     "note": "The photograph: the slated faces rise from the cornice (y 600 px) to the crested curb (y 300-380, about 3.6 m) at about 76 degrees; on the front a small dormer over the entrance (x 445-585) and a larger stone dormer with a roundel in its gable over the parlour (x 670-850); on the 21st Street face two tall gabled stone dormers behind the great stack (x 1170-1255 and 1290-1380), the plate showing the same pair. T-3702: the small dormer over the entrance is the photograph's stone face under a projecting stone shelf (its cornice, crop y 430 px at x 445-585), its light about 0.7 m across (38 px on the front's foreshortened plane at about 77 px a metre), and over the shelf a slated hood about 1.1 m high (y 345-430) leaning back into the mansard, K01's `hood` head; the large dormer over the parlour keeps its 55 degree gable and takes the photograph's stone coping up both rakes, the short engaged pinnacle with its spike at each shoulder (y 365) and the finial at its apex (y 220-240), K01's dormer ornament. The roundel in the large dormer's gable (y 290-330) is not built: K01's lower-face dormer has no roundel, and the match record keeps it open."
+     "note": "The photograph: the slated faces rise from the cornice (y 600 px) to the crested curb (y 300-380, about 3.6 m) at about 76 degrees; on the front a small dormer over the entrance (x 445-585) and a larger stone dormer with a roundel in its gable over the parlour (x 670-850); on the 21st Street face two tall gabled stone dormers behind the great stack (x 1170-1255 and 1290-1380), the plate showing the same pair. T-3702: the small dormer over the entrance is the photograph's stone face under a projecting stone shelf (its cornice, crop y 430 px at x 445-585), its light about 0.7 m across (38 px on the front's foreshortened plane at about 77 px a metre), and over the shelf a slated hood about 1.1 m high (y 345-430) leaning back into the mansard, K01's `hood` head; the large dormer over the parlour keeps its 55 degree gable and takes the photograph's stone coping up both rakes, the short engaged pinnacle with its spike at each shoulder (y 365) and the finial at its apex (y 220-240), K01's dormer ornament. T-4953: the two 21st Street dormers were counted from the rear of the house; they now stand 6.5 and 10.5 m behind the front, just behind the great stack, as the photograph's do, with the large dormer's coping and finial. The photograph's second is a wider one with a pair of lights and both carry crockets, which are not built. The large front dormer's roundel is applied (`applied_work`)."
     },
     "roof_covering": {
      "value": {
@@ -492,10 +529,11 @@
        "variant": "k06.opening.area_light",
        "well": false
       },
-      "k01.opening.balcony_door": "k06.opening.french_pair_transom"
+      "k01.opening.balcony_door": "k06.opening.french_pair_transom",
+      "k01.opening.sash_round_plain": "k06.opening.sash_round_fanlight"
      },
      "confidence": "reconstructed",
-     "note": "RECONSTRUCTED (L-k01-2100-sherman-1919): the kit's two-over-two sash; the photograph's lights are mostly single panes, T-1920's to refine. T-3701: the light over the hall's door, opening onto the porch's balcony, is K06's French window (two casement leaves to the floor under a transom), the kit's own reconstruction of a balcony door (1816's, T-1886); the photograph shows its head and upper glass over the balcony's guard only."
+     "note": "RECONSTRUCTED (L-k01-2100-sherman-1919): the kit's two-over-two sash; the photograph's lights are mostly single panes, T-1920's to refine. T-3701: the light over the hall's door, opening onto the porch's balcony, is K06's French window (two casement leaves to the floor under a transom), the kit's own reconstruction of a balcony door (1816's, T-1886); the photograph shows its head and upper glass over the balcony's guard only. T-4953: the arched flank light takes K06's round-headed sash."
     },
     "side_bays": {
      "value": [
@@ -509,9 +547,60 @@
     },
     "north_bays": {
      "value": [
-      3.6,
-      5.6,
-      7.4,
+      {
+       "s_m": 3.4,
+       "sill_m": 7.85,
+       "width_m": 0.42,
+       "height_m": 1.85,
+       "head": "plain",
+       "why_not_ordinary": "the flank's first narrow light in the photograph (x 1126-1141 px, y 774-920) in a stone strip two storeys high"
+      },
+      {
+       "s_m": 3.4,
+       "sill_m": 3.3,
+       "width_m": 0.42,
+       "height_m": 2.1,
+       "head": "plain",
+       "why_not_ordinary": "the same strip's light in the principal storey (x 1115-1130 px, y 1115-1255)"
+      },
+      {
+       "s_m": 5.35,
+       "sill_m": 7.85,
+       "width_m": 0.5,
+       "height_m": 1.7,
+       "head": "plain",
+       "why_not_ordinary": "the second, short and narrow light (x 1190-1211 px, y 805-935) under a carved stone block"
+      },
+      {
+       "s_m": 7.45,
+       "sill_m": 7.5,
+       "width_m": 0.85,
+       "height_m": 2.6,
+       "head": "plain"
+      },
+      {
+       "s_m": 7.45,
+       "sill_m": 3.2,
+       "width_m": 0.85,
+       "height_m": 3.2,
+       "head": "round"
+      },
+      {
+       "s_m": 5.35,
+       "sill_m": 0.15,
+       "width_m": 0.7,
+       "height_m": 1.3,
+       "head": "plain",
+       "why_not_ordinary": "a basement light between the sloped hoods (x 1188-1213 px, y 1395-1515)"
+      },
+      {
+       "s_m": 7.65,
+       "sill_m": 0.15,
+       "width_m": 0.7,
+       "height_m": 1.3,
+       "head": "plain",
+       "why_not_ordinary": "the second basement light (x 1265-1290 px, y 1390-1500)"
+      },
       16.0,
       19.0,
       22.5
@@ -521,7 +610,7 @@
       "chicagology_2100_sherman_photo",
       "aabn_1876_09_30_sherman_2100_plate"
      ],
-     "note": "The 21st Street flank (s from the front): three narrow lights a storey behind the corner (photograph x 1120-1300 px), the bay window of the plan's sitting room, and the rear part's lights, which only the plate's far end shows."
+     "note": "The 21st Street flank (s from the front). T-4953, read off the photograph: behind the corner a stone strip two storeys high with one narrow light a storey; a short narrow light with a carved block over it; a taller square light in the second storey over a round-arched one in the principal storey; and two basement lights between sloped stone hoods. The camera prints this flank about 146 px left of the photograph's, so each place along the wall is read after that shift. The last three, behind the bay, stand at the kit's spacing as before: the print stops short of them (reconstructed)."
     },
     "rear_bays": {
      "value": [
@@ -572,101 +661,53 @@
            "clear_height_m": 3.2,
            "sill_m": 0.6,
            "at": [
-            0.3,
-            0.7
+            0.33,
+            0.67
            ],
            "recess_m": 0.33,
-           "why_not_ordinary": "the library's tall pair under its stone arch in the photograph (x 60-215 px, y 750-940): about 3.2 m of light in a 5.4 m principal storey",
-           "surround": {
-            "band_m": 0.12,
-            "proud_m": 0.03,
-            "head_m": 0.15,
-            "head_proud_m": 0.08
-           },
-           "tympanum": {
-            "spring_m": 0.1,
-            "rise_m": 0.5,
-            "proud_m": 0.04,
-            "band_m": 0.1,
-            "band_proud_m": 0.08,
-            "relief_m": 0.02,
-            "span_m": 4.4
-           }
+           "why_not_ordinary": "the library's tall pair under its stone arch in the photograph (x 75-222 px, y 1075-1345): about 3.2 m of light in the 5.4 m storey, with a narrow pier between"
           }
          ]
         },
         {
-         "height_m": 5.0,
+         "height_m": 5.3,
          "windows": [
           {
            "opening": "k06.opening.sash_2over2_flat",
-           "clear_width_m": 1.0,
-           "clear_height_m": 2.6,
-           "sill_m": 0.6,
+           "clear_width_m": 1.05,
+           "clear_height_m": 2.85,
+           "sill_m": 0.55,
            "at": [
-            0.3,
-            0.7
+            0.33,
+            0.67
            ],
            "recess_m": 0.33,
-           "why_not_ordinary": "the pavilion's second-storey pair in the photograph (x 55-200 px, y 540-660 behind the tree), about 2.6 m tall in a 5.0 m storey"
-          }
-         ]
-        },
-        {
-         "height_m": 2.2,
-         "windows": [
-          {
-           "opening": "k06.opening.sash_2over2_flat",
-           "clear_width_m": 0.8,
-           "clear_height_m": 1.6,
-           "sill_m": 0.3,
-           "at": [
-            0.5
-           ],
-           "recess_m": 0.33
+           "why_not_ordinary": "the pavilion's second-storey pair in the photograph (x 76-210 px, y 740-960 behind the tree), about 2.9 m tall under one broad segmental arch"
           }
          ]
         }
        ],
        "roof": {
         "kind": "gable",
-        "pitch": 1.9,
+        "pitch": 1.6,
         "covering": "slate_pennsylvania",
         "gable": {
          "inset_m": [
-          0.0,
-          0.0
+          0.3,
+          0.3
          ],
-         "upstand_m": 0.15,
+         "upstand_m": 0.1,
          "coping": {
           "width_m": 0.95,
-          "height_m": 0.18,
-          "proud_m": 0.08
+          "height_m": 0.1,
+          "proud_m": 0.0
          },
          "kneeler": {
           "width_m": 0.4,
           "out_m": 0.03
-         },
-         "finial": {
-          "width_m": 0.25,
-          "shaft_m": 0.4,
-          "cap_m": 0.35
-         },
-         "panel": {
-          "border_m": 0.12,
-          "base_m": 0.1,
-          "proud_m": 0.03,
-          "relief": {
-           "proud_m": 0.03,
-           "stem_m": 0.06,
-           "leaf_m": 0.35,
-           "pitch_m": 0.22,
-           "margin_m": 0.05
-          }
          }
         }
-       },
-       "cornice_across": true
+       }
       },
       {
        "id": "corner_oriel",
@@ -675,7 +716,7 @@
        "s_m": 14.2,
        "across_corner": "right",
        "base_m": 7.2,
-       "fabric": "stone",
+       "fabric": "front_stone",
        "plan": {
         "radius_m": 1.55,
         "centre_proud_m": -0.46,
@@ -748,70 +789,100 @@
       },
       {
        "id": "sitting_room_bay",
-       "variant": "k08.bay.canted",
+       "variant": "k08.oriel.canted_corbelled",
        "wall": "k01.wall.side.north",
        "s_m": 11.0,
-       "fabric": "brick",
+       "fabric": "front_stone",
        "plan": {
         "kind": "polyline",
         "points": [
          [
-          -1.7,
-          0.0
+          -2.1,
+          0
          ],
          [
-          -1.0,
-          0.9
+          -1.3,
+          0.95
          ],
          [
-          1.0,
-          0.9
+          1.3,
+          0.95
          ],
          [
-          1.7,
-          0.0
+          2.1,
+          0
          ]
         ]
        },
        "storeys": [
         {
-         "height_m": 1.8,
-         "windows": []
-        },
-        {
-         "height_m": 5.4,
+         "height_m": 5.2,
          "windows": [
           {
            "opening": "k06.opening.sash_2over2_flat",
-           "clear_width_m": 0.55,
-           "clear_height_m": 3.1,
-           "sill_m": 0.5,
+           "clear_width_m": 0.6,
+           "clear_height_m": 3.0,
+           "sill_m": 0.9,
            "at": [
             0.13,
             0.87
            ],
            "recess_m": 0.33,
-           "why_not_ordinary": "a canted bay's cheek light, narrower than an ordinary sash so it fits the cheek, as tall as the sitting room's front light"
+           "why_not_ordinary": "the bay's cheek light in the photograph (x 1335-1362 px, y 1075-1290 px), narrow so that it fits the cheek"
           },
           {
            "opening": "k06.opening.sash_2over2_flat",
-           "clear_width_m": 1.0,
-           "clear_height_m": 3.1,
-           "sill_m": 0.5,
+           "clear_width_m": 0.8,
+           "clear_height_m": 3.0,
+           "sill_m": 0.9,
            "at": [
-            0.5
+            0.385,
+            0.615
            ],
-           "why_not_ordinary": "the sitting room's principal light, the full height of the principal storey's other lights (about 3.1 m in 5.4 m), as the plan's bay window"
+           "recess_m": 0.33,
+           "why_not_ordinary": "the bay's pair toward 21st Street, of which the photograph's edge shows the first light (y 1075-1290 px)"
+          }
+         ]
+        },
+        {
+         "height_m": 4.15,
+         "windows": [
+          {
+           "opening": "k06.opening.sash_2over2_flat",
+           "clear_width_m": 0.6,
+           "clear_height_m": 2.6,
+           "sill_m": 0.6,
+           "at": [
+            0.13,
+            0.87
+           ],
+           "recess_m": 0.33,
+           "why_not_ordinary": "the bay's cheek light in the photograph (x 1335-1362 px, y 790-960 px), narrow so that it fits the cheek"
+          },
+          {
+           "opening": "k06.opening.sash_2over2_flat",
+           "clear_width_m": 0.8,
+           "clear_height_m": 2.6,
+           "sill_m": 0.6,
+           "at": [
+            0.385,
+            0.615
+           ],
+           "recess_m": 0.33,
+           "why_not_ordinary": "the bay's pair toward 21st Street, of which the photograph's edge shows the first light (y 790-960 px)"
           }
          ]
         }
        ],
        "roof": {
         "kind": "hip",
-        "pitch": 0.15,
+        "pitch": 0.1,
         "covering": "tin_flat_seam_painted"
        },
-       "plinth_m": 0.05
+       "base_m": 1.8,
+       "corbel": {
+        "courses": 3
+       }
       }
      ],
      "confidence": "inferred",
@@ -820,7 +891,7 @@
       "chicagology_2100_sherman_photo",
       "sanborn_1911_chicago_v3_sheet_35"
      ],
-     "note": "Three projections. The LIBRARY PAVILION at the front's south end: the plan's library stands about 1.25 m before the parlour's face (built 0.8 m, K08's ceiling for a pavilion carried up past the eave) and about 5 m wide, its north cheek against the porch as the photograph shows it; the photograph carries it up through the cornice into a steep slated gable with a finial (apex at y 290 px, about 17 m through the solved camera), two tall lights a storey and one in the gable. The CORNER at the parlour's north-east angle: the plan's cut corner with the oriel's dashed square over it, and the photograph's oriel on the second storey (x 905-1100 px) under the steep slated pyramid with its finial (apex at y 100 px, about 20 m through the solved camera); T-3700: built as the photograph's and the plate's oriel, K08's turned square set across the corner on five stone corbel courses at the second floor (7.2 m), in stone, 1.55 m in radius so its face to the corner is about 2.2 m as the photograph's (x 935-1095 px), its storey 4.6 m so its cornice stands under the main cornice as the photograph's gable foot does; a narrow light on each cheek and the pair on its face (2.3 m, the photograph's y 690-860 px); under its face the plate's stone column, a shaft 0.36 m across with a base and a capital stopped under the corbels, on a pedestal from grade to the principal floor (the photograph's tree hides it; the plate draws it whole); over its face the small coped stone gable with its rose roundel (1.3 m high, the photograph's y 560-655 px); and behind the gable the slated pyramid springing from its eaves on the main cornice's line, flared at its foot (eave pitch 0.5 over its first 0.8 m) and steep above (4.2), its finial's foot at about y 130 px against the photograph's 130. The plan's cut corner is not made under it: the parlour's corner stands square behind the column (K01 lays no cut there; liberty L-k01-2100-sherman-1919). The SITTING ROOM's canted bay on the 21st Street flank, from the plan (3.4 m wide, 0.9 m out, about 11 m behind the front), one storey over the basement as the plan draws it; its height is reconstructed. T-3699: the library's tall pair (x 60-215 px) stands in moulded stone surrounds under one broad carved segmental tympanum spanning both lights (its crown at y 990 px), K09's tympanum with span_m over the pair; T-3702: the pavilion gable's carved panel (the photograph's pale carved field filling the apex over the gable's light, crop x 170-290, y 150-290 of the pavilion) is K08's gable panel with its leaf relief; the photograph's carving reads as a diaper lattice, a pattern K08 does not carve."
+     "note": "Three projections. The LIBRARY PAVILION at the front's south end: the plan's library stands about 1.25 m before the parlour's face (built 0.8 m, K08's ceiling for a pavilion carried up past the eave) and about 5 m wide, its north cheek against the porch as the photograph shows it; the photograph carries it up through the cornice into a steep slated gable with a finial (apex at y 290 px, about 17 m through the solved camera), two tall lights a storey and one in the gable. The CORNER at the parlour's north-east angle: the plan's cut corner with the oriel's dashed square over it, and the photograph's oriel on the second storey (x 905-1100 px) under the steep slated pyramid with its finial (apex at y 100 px, about 20 m through the solved camera); T-3700: built as the photograph's and the plate's oriel, K08's turned square set across the corner on five stone corbel courses at the second floor (7.2 m), in stone, 1.55 m in radius so its face to the corner is about 2.2 m as the photograph's (x 935-1095 px), its storey 4.6 m so its cornice stands under the main cornice as the photograph's gable foot does; a narrow light on each cheek and the pair on its face (2.3 m, the photograph's y 690-860 px); under its face the plate's stone column, a shaft 0.36 m across with a base and a capital stopped under the corbels, on a pedestal from grade to the principal floor (the photograph's tree hides it; the plate draws it whole); over its face the small coped stone gable with its rose roundel (1.3 m high, the photograph's y 560-655 px); and behind the gable the slated pyramid springing from its eaves on the main cornice's line, flared at its foot (eave pitch 0.5 over its first 0.8 m) and steep above (4.2), its finial's foot at about y 130 px against the photograph's 130. The plan's cut corner is not made under it: the parlour's corner stands square behind the column (K01 lays no cut there; liberty L-k01-2100-sherman-1919). The SITTING ROOM's canted bay on the 21st Street flank, from the plan (3.4 m wide, 0.9 m out, about 11 m behind the front), one storey over the basement as the plan draws it; its height is reconstructed. T-3699: the library's tall pair (x 60-215 px) stands in moulded stone surrounds under one broad carved segmental tympanum spanning both lights (its crown at y 990 px), K09's tympanum with span_m over the pair; T-3702: the pavilion gable's carved panel (the photograph's pale carved field filling the apex over the gable's light, crop x 170-290, y 150-290 of the pavilion) is K08's gable panel with its leaf relief; the photograph's carving reads as a diaper lattice, a pattern K08 does not carve. T-4953, the photograph read again at full size: the pavilion's walls now rise 12.5 m with no cornice across them, as the photograph's do (a fourth storey stood inside the gable before), its second-storey pair taller, its gable a low core behind the stone gable that `applied_work` lays with the photograph's flared rakes; its facing, bands, arches and carved panel are applied pieces too. The sitting room's bay is now the photograph's: stone, two storeys, 4.2 m wide at the wall and 0.95 m out, carried on corbel courses from the principal floor over a pair of narrow basement lights, under a balustraded parapet (applied). The print's edge cuts the bay off after its first face light, so its west half repeats its east half (reconstructed), and its width is K08's fit to that half. Every stone bay is in the front's own stone."
     },
     "chimneys": {
      "value": {
@@ -832,18 +903,6 @@
       "cap_proud_m": 0.05,
       "cap_depth_m": 0.15,
       "stacks": [
-       {
-        "u_m": 19.8,
-        "v_m": 13.2,
-        "plan_m": [
-         1.3,
-         0.9
-        ],
-        "top_m": 17.9,
-        "across": "x",
-        "flues": 3,
-        "pot": "long"
-       },
        {
         "u_m": 13.0,
         "v_m": 2.0,
@@ -888,7 +947,7 @@
       "chicagology_2100_sherman_photo",
       "aabn_1876_09_30_sherman_2100_plate"
      ],
-     "note": "The great stack on the 21st Street flank behind the corner (photograph x 1050-1145 px, its clustered flues' tops at y 185, about 19 m through the solved camera), which the plate also draws; the other two stacks are the plan's fireplaces on the south wall and the kitchen's, their heights the kit's. T-3702: the great stack's head off the photograph (crop at x 1020-1180, y 170-620 px): a dark brick shaft from a stone base, a stone head over corbel courses under a projecting cap (y 320-370), and on it a row of three round flue shafts with moulded tops about 1.9 m high (y 185-320, at about 70 px a metre at the stack), seen in a row running back from the street, so they stand in a row along the stack's long side (`across: x`). Built as the K15 carved Sherman stack (its corbel blocks under a corbelled head; its string bands and sunk panels omitted, the photograph's shaft showing neither) with the kit's slender 1.1 m `long` shaft on each flue, its cap at 17.9 m so the flues' tops stand at the photograph's 19.0 m: the kit has no 1.9 m flue shaft (adding one to the shared K15 kit would restale every house that reads it), so the head stands about 0.8 m higher than the photograph's and its shafts that much shorter. The two stacks the photograph does not see take the same head without shafts (RECONSTRUCTED, L-k01-2100-sherman-1919). The carved gablet on the head's street face is not built."
+     "note": "The great stack on the 21st Street flank behind the corner (photograph x 1050-1145 px, its clustered flues' tops at y 185, about 19 m through the solved camera), which the plate also draws; the other two stacks are the plan's fireplaces on the south wall and the kitchen's, their heights the kit's. T-3702: the great stack's head off the photograph (crop at x 1020-1180, y 170-620 px): a dark brick shaft from a stone base, a stone head over corbel courses under a projecting cap (y 320-370), and on it a row of three round flue shafts with moulded tops about 1.9 m high (y 185-320, at about 70 px a metre at the stack), seen in a row running back from the street, so they stand in a row along the stack's long side (`across: x`). Built as the K15 carved Sherman stack (its corbel blocks under a corbelled head; its string bands and sunk panels omitted, the photograph's shaft showing neither) with the kit's slender 1.1 m `long` shaft on each flue, its cap at 17.9 m so the flues' tops stand at the photograph's 19.0 m: the kit has no 1.9 m flue shaft (adding one to the shared K15 kit would restale every house that reads it), so the head stands about 0.8 m higher than the photograph's and its shafts that much shorter. The two stacks the photograph does not see take the same head without shafts (RECONSTRUCTED, L-k01-2100-sherman-1919). T-4953: the great stack no longer comes from K15. Read after the flank's 146 px shift it stands at the flank's face about 3.4 m behind the front, over the stone strip, not 6.5 m behind; its brick head stops about level with the roof's curb, which the kit refuses for a stack; so `applied_work` lays its stone shoulder, its brick shaft, its stone head with a gablet, and its three collared round flue shafts. The other two stacks, which it does not show, keep K15's head, drawn lighter to match (reconstructed)."
     },
     "rainwater": {
      "value": {
@@ -1048,33 +1107,38 @@
     },
     "boundary": {
      "value": {
+      "layout": "stone_coping_wall",
       "street_line_m": 7.05,
       "lot_s_m": [
        -7.655,
        15.555
       ],
-      "fence": "k11.fence.scroll_band",
-      "entrance_gate": {
-       "variant": "k11.gate.walk_gate_on_piers",
-       "leaves": 2,
-       "clear_m": 1.3,
-       "drawn_deg": 70
-      },
-      "side_gate": {
-       "variant": "k11.gate.walk_gate_on_piers",
-       "pier_s_m": -3.0,
-       "drawn_deg": 0
-      },
-      "posts": {
-       "section_m": 0.12,
-       "height_m": 1.2
+      "thickness_m": 0.35,
+      "chamfer_m": 0.05,
+      "runs": [
+       {
+        "to_s_m": 6.75,
+        "height_m": 0.5
+       },
+       {
+        "to_s_m": 8.45,
+        "opening": true
+       },
+       {
+        "to_s_m": 15.555,
+        "height_m": 0.5
+       }
+      ],
+      "side_return": {
+       "to_x_m": 26.85,
+       "height_m": 0.5
       }
      },
      "confidence": "inferred",
      "sources": [
       "chicagology_2100_sherman_photo"
      ],
-     "note": "The photograph's low iron fence of scrolled panels on a stone curb between square stone piers with pyramidal caps, along the walk (y 1480-1545 px); K11's scroll band. The fence turning along 21st Street is not built: K11 lays no side-street iron yet (liberty L-k01-2100-sherman-1919)."
+     "note": "T-4953: the photograph's fence: a low stone curb between square stone piers with pyramidal caps, along Prairie Avenue and turning along 21st Street to the house, with low iron panels of arched bars over a band of rings (`applied_work`), about 1.2 m over the walk. The gate at the stoop's walk stands open so that visitors can walk in, where the photograph's is shut, and its leaves take the fence's own pattern, not the photograph's scrolls. The print's walk lies about 0.9 m below the house's grade; the scene's ground is level there, so the fence prints higher than the photograph's. The kit's shut side gate, which no picture shows, is gone."
     },
     "yard": {
      "value": {
@@ -1087,11 +1151,12 @@
        "surface": "stone_flags",
        "flag_m": 0.6,
        "top_m": 0.06,
-       "wear_tone": 0.9
+       "wear_tone": 0.9,
+       "width_m": 1.5
       }
      },
      "confidence": "reconstructed",
-     "note": "RECONSTRUCTED (L-k01-2100-sherman-1919): the kit's yard: a flagged walk to the stoop. The house stood empty in 1904 after Sherman's death (the register); its upkeep is not read."
+     "note": "RECONSTRUCTED (L-k01-2100-sherman-1919): the kit's yard: a flagged walk to the stoop. The house stood empty in 1904 after Sherman's death (the register); its upkeep is not read. T-4953: the walk is 1.5 m wide, the gate's opening in the photograph."
     },
     "side_belts": {
      "value": [
@@ -1108,42 +1173,6 @@
        "proud_m": 0.03
       },
       {
-       "wall": "k01.wall.side.north",
-       "from_m": 5.6,
-       "to_m": 5.95,
-       "proud_m": 0.03
-      },
-      {
-       "wall": "k01.wall.side.north",
-       "from_m": 5.95,
-       "to_m": 6.3,
-       "proud_m": 0.03
-      },
-      {
-       "wall": "k01.wall.side.north",
-       "from_m": 6.3,
-       "to_m": 6.65,
-       "proud_m": 0.03
-      },
-      {
-       "wall": "k01.wall.side.north",
-       "from_m": 6.65,
-       "to_m": 7.0,
-       "proud_m": 0.03
-      },
-      {
-       "wall": "k01.wall.side.north",
-       "from_m": 7.0,
-       "to_m": 7.35,
-       "proud_m": 0.03
-      },
-      {
-       "wall": "k01.wall.side.north",
-       "from_m": 7.35,
-       "to_m": 7.7,
-       "proud_m": 0.03
-      },
-      {
        "wall": "k01.wall.side.south",
        "from_m": 1.8,
        "to_m": 2.15,
@@ -1196,7 +1225,176 @@
      "sources": [
       "chicagology_2100_sherman_photo"
      ],
-     "note": "T-3699: the front's three pale stone bands carried round the 21st Street flank (K01's north wall), where the photograph draws them at the same lines as the front (x 1100-1428 px: the stone to the principal sills at y 1260-1340, the deep band from the principal heads to the second-storey sills at y 970-1060, and the frieze over the second-storey heads, which is wall_head's), 0.03 m proud as the basement's side_base is, in courses of 0.35 m or less (K01's side belt). The south flank's are carried round the same way, which no picture shows (liberty L-k01-2100-sherman-1919)."
+     "note": "T-3699: the front's three pale stone bands carried round the 21st Street flank (K01's north wall), where the photograph draws them at the same lines as the front (x 1100-1428 px: the stone to the principal sills at y 1260-1340, the deep band from the principal heads to the second-storey sills at y 970-1060, and the frieze over the second-storey heads, which is wall_head's), 0.03 m proud as the basement's side_base is, in courses of 0.35 m or less (K01's side belt). The south flank's are carried round the same way, which no picture shows (liberty L-k01-2100-sherman-1919). T-4953: the 21st Street flank's deep band is laid as `applied_work` now, cut round the arched light; the south flank's belts are as they were."
+    },
+    "applied_work": {
+     "value": [
+      {"id": "pavilion_face.base", "part": "pavilion_face", "face": "front", "out_m": 0.8, "mat": "dress_stone", "prism": {"outline": [[0.6, 0], [5.6, 0], [5.6, 1.85], [0.6, 1.85]], "holes": [[[1.7, 0.5], [2.5, 0.5], [2.5, 1.2], [1.7, 1.2]], [[3.7, 0.5], [4.5, 0.5], [4.5, 1.2], [3.7, 1.2]]], "d": [0, 0.12]}},
+      {"id": "pavilion_face.sill_band", "part": "pavilion_face", "face": "front", "out_m": 0.8, "mat": "dress_stone", "boxes": [[0.6000000000000001, 1.7, 1.85, 3.25, 0, 0.12], [1.7, 2.8, 1.85, 2.4, 0, 0.12], [2.8, 3.4, 1.85, 3.25, 0, 0.12], [3.4, 4.5, 1.85, 2.4, 0, 0.12], [4.5, 5.6, 1.85, 3.25, 0, 0.12]]},
+      {"id": "pavilion_face.principal_brick", "part": "pavilion_face", "face": "front", "out_m": 0.8, "mat": "bay_brick", "boxes": [[0.6000000000000001, 1.7, 3.25, 5.85, 0, 0.11], [1.7, 2.8, 5.6, 5.85, 0, 0.11], [2.8, 3.4, 3.25, 5.85, 0, 0.11], [3.4, 4.5, 5.6, 5.85, 0, 0.11], [4.5, 5.6, 3.25, 5.85, 0, 0.11]]},
+      {"id": "pavilion_face.deep_band", "part": "pavilion_face", "face": "front", "out_m": 0.8, "mat": "dress_stone", "boxes": [[0.6000000000000001, 1.725, 5.85, 7.95, 0, 0.12], [1.725, 2.775, 5.85, 7.75, 0, 0.12], [2.775, 3.425, 5.85, 7.95, 0, 0.12], [3.425, 4.475, 5.85, 7.75, 0, 0.12], [4.475, 5.6, 5.85, 7.95, 0, 0.12]]},
+      {"id": "pavilion_face.second_brick", "part": "pavilion_face", "face": "front", "out_m": 0.8, "mat": "bay_brick", "boxes": [[0.6000000000000001, 1.725, 7.95, 10.3, 0, 0.11], [2.775, 3.425, 7.95, 10.3, 0, 0.11], [4.475, 5.6, 7.95, 10.3, 0, 0.11]]},
+      {"id": "pavilion_face.head_band", "part": "pavilion_face", "face": "front", "out_m": 0.8, "mat": "dress_stone", "boxes": [[0.6000000000000001, 1.725, 10.3, 12.5, 0, 0.12], [1.725, 2.775, 10.6, 12.5, 0, 0.12], [2.775, 3.425, 10.3, 12.5, 0, 0.12], [3.425, 4.475, 10.6, 12.5, 0, 0.12], [4.475, 5.6, 10.3, 12.5, 0, 0.12]]},
+      {"id": "pavilion_face.returns_north", "part": "pavilion_face", "face": {"from": [27.05, 5.6], "to": [26.25, 5.6]}, "mat": "dress_stone", "boxes": [[-0.12, 0.8, 0, 3.25, 0, 0.03], [-0.12, 0.8, 5.85, 7.95, 0, 0.03], [-0.12, 0.8, 10.3, 12.5, 0, 0.03]]},
+      {"id": "pavilion_cornice.return_north", "part": "pavilion_cornice", "face": {"from": [27.05, 5.6], "to": [26.25, 5.6]}, "mat": "dress_stone", "extrude": {"section": [[0, 11.66], [0.1, 11.7], [0.14, 11.8], [0.14, 12.28], [0.44, 12.48], [0.48, 12.48], [0.48, 12.66], [0.5, 12.66], [0.5, 12.8], [0, 12.9]], "s": [-0.12, 0.8]}},
+      {"id": "pavilion_cornice.boss_north_0", "part": "pavilion_cornice", "face": {"from": [27.05, 5.6], "to": [26.25, 5.6]}, "out_m": 0.14, "mat": "backing", "prism": {"outline": [[0.07, 12.03], [0.061, 12.065], [0.035, 12.091], [0.0, 12.1], [-0.035, 12.091], [-0.061, 12.065], [-0.07, 12.03], [-0.061, 11.995], [-0.035, 11.969], [-0.0, 11.96], [0.035, 11.969], [0.061, 11.995]], "d": [0, 0.012]}},
+      {"id": "pavilion_cornice.boss_north_1", "part": "pavilion_cornice", "face": {"from": [27.05, 5.6], "to": [26.25, 5.6]}, "out_m": 0.14, "mat": "backing", "prism": {"outline": [[0.26, 12.03], [0.251, 12.065], [0.225, 12.091], [0.19, 12.1], [0.155, 12.091], [0.129, 12.065], [0.12, 12.03], [0.129, 11.995], [0.155, 11.969], [0.19, 11.96], [0.225, 11.969], [0.251, 11.995]], "d": [0, 0.012]}},
+      {"id": "pavilion_cornice.boss_north_2", "part": "pavilion_cornice", "face": {"from": [27.05, 5.6], "to": [26.25, 5.6]}, "out_m": 0.14, "mat": "backing", "prism": {"outline": [[0.45, 12.03], [0.441, 12.065], [0.415, 12.091], [0.38, 12.1], [0.345, 12.091], [0.319, 12.065], [0.31, 12.03], [0.319, 11.995], [0.345, 11.969], [0.38, 11.96], [0.415, 11.969], [0.441, 11.995]], "d": [0, 0.012]}},
+      {"id": "pavilion_cornice.boss_north_3", "part": "pavilion_cornice", "face": {"from": [27.05, 5.6], "to": [26.25, 5.6]}, "out_m": 0.14, "mat": "backing", "prism": {"outline": [[0.64, 12.03], [0.631, 12.065], [0.605, 12.091], [0.57, 12.1], [0.535, 12.091], [0.509, 12.065], [0.5, 12.03], [0.509, 11.995], [0.535, 11.969], [0.57, 11.96], [0.605, 11.969], [0.631, 11.995]], "d": [0, 0.012]}},
+      {"id": "pavilion_face.returns_south", "part": "pavilion_face", "face": {"from": [26.25, 0.6000000000000001], "to": [27.05, 0.6000000000000001]}, "mat": "dress_stone", "boxes": [[0, 0.92, 0, 3.25, 0, 0.03], [0, 0.92, 5.85, 7.95, 0, 0.03], [0, 0.92, 10.3, 12.5, 0, 0.03]]},
+      {"id": "pavilion_cornice.return_south", "part": "pavilion_cornice", "face": {"from": [26.25, 0.6000000000000001], "to": [27.05, 0.6000000000000001]}, "mat": "dress_stone", "extrude": {"section": [[0, 11.66], [0.1, 11.7], [0.14, 11.8], [0.14, 12.28], [0.44, 12.48], [0.48, 12.48], [0.48, 12.66], [0.5, 12.66], [0.5, 12.8], [0, 12.9]], "s": [0, 0.92]}},
+      {"id": "pavilion_cornice.boss_south_0", "part": "pavilion_cornice", "face": {"from": [26.25, 0.6000000000000001], "to": [27.05, 0.6000000000000001]}, "out_m": 0.14, "mat": "backing", "prism": {"outline": [[0.87, 12.03], [0.861, 12.065], [0.835, 12.091], [0.8, 12.1], [0.765, 12.091], [0.739, 12.065], [0.73, 12.03], [0.739, 11.995], [0.765, 11.969], [0.8, 11.96], [0.835, 11.969], [0.861, 11.995]], "d": [0, 0.012]}},
+      {"id": "pavilion_cornice.boss_south_1", "part": "pavilion_cornice", "face": {"from": [26.25, 0.6000000000000001], "to": [27.05, 0.6000000000000001]}, "out_m": 0.14, "mat": "backing", "prism": {"outline": [[0.68, 12.03], [0.671, 12.065], [0.645, 12.091], [0.61, 12.1], [0.575, 12.091], [0.549, 12.065], [0.54, 12.03], [0.549, 11.995], [0.575, 11.969], [0.61, 11.96], [0.645, 11.969], [0.671, 11.995]], "d": [0, 0.012]}},
+      {"id": "pavilion_cornice.boss_south_2", "part": "pavilion_cornice", "face": {"from": [26.25, 0.6000000000000001], "to": [27.05, 0.6000000000000001]}, "out_m": 0.14, "mat": "backing", "prism": {"outline": [[0.49, 12.03], [0.481, 12.065], [0.455, 12.091], [0.42, 12.1], [0.385, 12.091], [0.359, 12.065], [0.35, 12.03], [0.359, 11.995], [0.385, 11.969], [0.42, 11.96], [0.455, 11.969], [0.481, 11.995]], "d": [0, 0.012]}},
+      {"id": "pavilion_cornice.boss_south_3", "part": "pavilion_cornice", "face": {"from": [26.25, 0.6000000000000001], "to": [27.05, 0.6000000000000001]}, "out_m": 0.14, "mat": "backing", "prism": {"outline": [[0.3, 12.03], [0.291, 12.065], [0.265, 12.091], [0.23, 12.1], [0.195, 12.091], [0.169, 12.065], [0.16, 12.03], [0.169, 11.995], [0.195, 11.969], [0.23, 11.96], [0.265, 11.969], [0.291, 11.995]], "d": [0, 0.012]}},
+      {"id": "pavilion_belts.water_table", "part": "pavilion_belts", "face": "front", "out_m": 0.8, "mat": "dress_stone", "extrude": {"section": [[0.12, 1.78], [0.22, 1.82], [0.22, 1.92], [0.12, 2.0]], "s": [0.55, 5.699999999999999]}},
+      {"id": "pavilion_belts.floor_belt", "part": "pavilion_belts", "face": "front", "out_m": 0.8, "mat": "dress_stone", "extrude": {"section": [[0.12, 7.1], [0.2, 7.14], [0.26, 7.28], [0.26, 7.38], [0.12, 7.5]], "s": [0.5000000000000001, 5.72]}},
+      {"id": "pavilion_arches.principal_arch", "part": "pavilion_arches", "face": "front", "out_m": 0.8, "mat": "dress_stone", "prism": {"outline": [[1.38, 5.85], [1.579, 6.041], [1.799, 6.207], [2.037, 6.346], [2.29, 6.456], [2.554, 6.536], [2.825, 6.584], [3.1, 6.6], [3.375, 6.584], [3.646, 6.536], [3.91, 6.456], [4.163, 6.346], [4.401, 6.207], [4.621, 6.041], [4.82, 5.85], [4.732, 5.85], [4.53, 6.002], [4.314, 6.133], [4.086, 6.242], [3.848, 6.328], [3.603, 6.39], [3.353, 6.427], [3.1, 6.44], [2.847, 6.427], [2.597, 6.39], [2.352, 6.328], [2.114, 6.242], [1.886, 6.133], [1.67, 6.002], [1.468, 5.85]], "d": [0.12, 0.24]}},
+      {"id": "pavilion_arches.second_arch", "part": "pavilion_arches", "face": "front", "out_m": 0.8, "mat": "dress_stone", "prism": {"outline": [[1.15, 10.85], [1.4, 11.011], [1.662, 11.149], [1.936, 11.263], [2.219, 11.353], [2.509, 11.418], [2.803, 11.457], [3.1, 11.47], [3.397, 11.457], [3.691, 11.418], [3.981, 11.353], [4.264, 11.263], [4.538, 11.149], [4.8, 11.011], [5.05, 10.85], [4.962, 10.85], [4.713, 10.97], [4.456, 11.073], [4.193, 11.158], [3.924, 11.224], [3.652, 11.272], [3.376, 11.3], [3.1, 11.31], [2.824, 11.3], [2.548, 11.272], [2.276, 11.224], [2.007, 11.158], [1.744, 11.073], [1.487, 10.97], [1.238, 10.85]], "d": [0.12, 0.24]}},
+      {"id": "pavilion_arches.principal_tympanum", "part": "pavilion_arches", "face": "front", "out_m": 0.8, "mat": "carved_trim", "prism": {"outline": [[1.65, 5.74], [1.832, 5.869], [2.025, 5.98], [2.229, 6.073], [2.439, 6.145], [2.656, 6.198], [2.877, 6.229], [3.1, 6.24], [3.323, 6.229], [3.544, 6.198], [3.761, 6.145], [3.971, 6.073], [4.175, 5.98], [4.368, 5.869], [4.55, 5.74]], "d": [0.12, 0.15]}},
+      {"id": "pavilion_arches.second_tympanum", "part": "pavilion_arches", "face": "front", "out_m": 0.8, "mat": "carved_trim", "prism": {"outline": [[1.6, 10.74], [1.798, 10.844], [2.004, 10.934], [2.216, 11.007], [2.433, 11.065], [2.653, 11.107], [2.876, 11.132], [3.1, 11.14], [3.324, 11.132], [3.547, 11.107], [3.767, 11.065], [3.984, 11.007], [4.196, 10.934], [4.402, 10.844], [4.6, 10.74]], "d": [0.12, 0.15]}},
+      {"id": "pavilion_columns.principal_column", "part": "pavilion_columns", "face": "front", "out_m": 0.8, "mat": "dress_stone", "lathe": {"at": [3.1, 0.2], "sides": 12, "profile": [[0.2, 2.3], [0.2, 2.75], [0.13, 2.8], [0.13, 5.199999999999999], [0.14, 5.239999999999999], [0.22, 5.52], [0.22, 5.6]]}},
+      {"id": "pavilion_columns.principal_column_base", "part": "pavilion_columns", "face": "front", "out_m": 0.8, "mat": "dress_stone", "boxes": [[2.8600000000000003, 3.34, 1.9499999999999997, 2.3, 0.12, 0.42]]},
+      {"id": "pavilion_columns.second_column", "part": "pavilion_columns", "face": "front", "out_m": 0.8, "mat": "dress_stone", "lathe": {"at": [3.1, 0.2], "sides": 12, "profile": [[0.2, 7.6], [0.2, 8.049999999999999], [0.13, 8.1], [0.13, 10.2], [0.14, 10.24], [0.22, 10.52], [0.22, 10.6]]}},
+      {"id": "pavilion_columns.second_column_base", "part": "pavilion_columns", "face": "front", "out_m": 0.8, "mat": "dress_stone", "boxes": [[2.8600000000000003, 3.34, 7.25, 7.6, 0.12, 0.42]]},
+      {"id": "pavilion_columns.sill_panels", "part": "pavilion_columns", "face": "front", "out_m": 0.8, "mat": "carved_trim", "boxes": [[1.8, 1.93, 2.06, 2.28, 0.12, 0.16], [2.06, 2.19, 2.06, 2.28, 0.12, 0.16], [2.32, 2.45, 2.06, 2.28, 0.12, 0.16], [2.58, 2.71, 2.06, 2.28, 0.12, 0.16], [3.5, 3.63, 2.06, 2.28, 0.12, 0.16], [3.76, 3.89, 2.06, 2.28, 0.12, 0.16], [4.02, 4.15, 2.06, 2.28, 0.12, 0.16], [4.28, 4.41, 2.06, 2.28, 0.12, 0.16]]},
+      {"id": "pavilion_gable.gable", "part": "pavilion_gable", "face": "front", "out_m": 0.8, "mat": "dress_stone", "prism": {"outline": [[0.6000000000000001, 12.5], [5.6, 12.5], [5.6, 12.93], [5.4, 12.97], [5.18, 13.12], [4.88, 13.5], [3.1, 16.4], [1.32, 13.5], [1.02, 13.12], [0.8, 12.97], [0.6000000000000001, 12.93]], "holes": [[[2.6, 12.55], [3.6, 12.55], [3.6, 14.4], [2.6, 14.4]]], "d": [-0.02, 0.12]}},
+      {"id": "pavilion_gable.gable_light", "part": "pavilion_gable", "face": "front", "out_m": 0.8, "light": {"s": [2.6, 3.6], "y": [12.55, 14.4], "d": 0.0, "rows": 2, "blind": 0.45}},
+      {"id": "pavilion_gable.brick_north", "part": "pavilion_gable", "face": "front", "out_m": 0.8, "mat": "bay_brick", "prism": {"outline": [[3.78, 12.75], [5.05, 12.75], [5.05, 13.14], [4.76, 13.5], [4.27, 14.3], [3.78, 14.3]], "d": [0.12, 0.126]}},
+      {"id": "pavilion_gable.coping_north", "part": "pavilion_gable", "face": "front", "out_m": 0.8, "mat": "dress_stone", "prism": {"outline": [[3.1, 16.4], [4.88, 13.5], [5.18, 13.12], [5.4, 12.97], [5.72, 12.9], [5.76, 13.18], [5.46, 13.26], [5.28, 13.4], [5.03, 13.74], [3.1, 16.88]], "d": [-0.42, 0.2]}},
+      {"id": "pavilion_gable.kneeler_north", "part": "pavilion_gable", "face": "front", "out_m": 0.8, "mat": "dress_stone", "lathe": {"at": [5.66, -0.1], "sides": 4, "turn_deg": 45, "profile": [[0.17, 12.75], [0.17, 13.3], [0.22, 13.34], [0, 13.85]]}},
+      {"id": "pavilion_gable.brick_south", "part": "pavilion_gable", "face": "front", "out_m": 0.8, "mat": "bay_brick", "prism": {"outline": [[2.42, 12.75], [1.15, 12.75], [1.15, 13.14], [1.44, 13.5], [1.93, 14.3], [2.42, 14.3]], "d": [0.12, 0.126]}},
+      {"id": "pavilion_gable.coping_south", "part": "pavilion_gable", "face": "front", "out_m": 0.8, "mat": "dress_stone", "prism": {"outline": [[3.1, 16.4], [1.32, 13.5], [1.02, 13.12], [0.8, 12.97], [0.48, 12.9], [0.44, 13.18], [0.74, 13.26], [0.92, 13.4], [1.17, 13.74], [3.1, 16.88]], "d": [-0.42, 0.2]}},
+      {"id": "pavilion_gable.kneeler_south", "part": "pavilion_gable", "face": "front", "out_m": 0.8, "mat": "dress_stone", "lathe": {"at": [0.54, -0.1], "sides": 4, "turn_deg": 45, "profile": [[0.17, 12.75], [0.17, 13.3], [0.22, 13.34], [0, 13.85]]}},
+      {"id": "pavilion_gable.roof_behind", "part": "pavilion_gable", "face": "front", "mat": "mansard_slate", "prism": {"outline": [[0.020000000000000018, 12.8], [6.18, 12.8], [6.18, 12.9], [5.4, 13.75], [3.15, 15.95], [3.0500000000000003, 15.95], [0.8000000000000003, 13.75], [0.020000000000000018, 12.9]], "d": [-3.2, 0.37]}},
+      {"id": "pavilion_gable.panel_sill", "part": "pavilion_gable", "face": "front", "out_m": 0.8, "mat": "dress_stone", "boxes": [[2.38, 3.8200000000000003, 15.0, 15.1, 0.12, 0.17]]},
+      {"id": "pavilion_gable.light_head", "part": "pavilion_gable", "face": "front", "out_m": 0.8, "mat": "dress_stone", "boxes": [[2.48, 3.72, 14.42, 14.56, 0.12, 0.2], [2.54, 3.66, 14.56, 14.62, 0.12, 0.25]]},
+      {"id": "pavilion_gable_panel.diaper_row_1", "part": "pavilion_gable_panel", "face": "front", "out_m": 0.8, "mat": "carved_trim", "repeat": {"n": 9, "s_m": 0.13}, "prism": {"outline": [[2.635, 15.22], [2.58, 15.275], [2.525, 15.22], [2.58, 15.165]], "d": [0.12, 0.16]}},
+      {"id": "pavilion_gable_panel.diaper_row_2", "part": "pavilion_gable_panel", "face": "front", "out_m": 0.8, "mat": "carved_trim", "repeat": {"n": 7, "s_m": 0.13}, "prism": {"outline": [[2.765, 15.35], [2.71, 15.405], [2.655, 15.35], [2.71, 15.295]], "d": [0.12, 0.16]}},
+      {"id": "pavilion_gable_panel.diaper_row_3", "part": "pavilion_gable_panel", "face": "front", "out_m": 0.8, "mat": "carved_trim", "repeat": {"n": 7, "s_m": 0.13}, "prism": {"outline": [[2.765, 15.48], [2.71, 15.535], [2.655, 15.48], [2.71, 15.425]], "d": [0.12, 0.16]}},
+      {"id": "pavilion_gable_panel.diaper_row_4", "part": "pavilion_gable_panel", "face": "front", "out_m": 0.8, "mat": "carved_trim", "repeat": {"n": 5, "s_m": 0.13}, "prism": {"outline": [[2.895, 15.61], [2.84, 15.665], [2.785, 15.61], [2.84, 15.555]], "d": [0.12, 0.16]}},
+      {"id": "pavilion_gable_panel.diaper_row_5", "part": "pavilion_gable_panel", "face": "front", "out_m": 0.8, "mat": "carved_trim", "repeat": {"n": 3, "s_m": 0.13}, "prism": {"outline": [[3.025, 15.74], [2.97, 15.795], [2.915, 15.74], [2.97, 15.685]], "d": [0.12, 0.16]}},
+      {"id": "pavilion_gable_panel.diaper_row_6", "part": "pavilion_gable_panel", "face": "front", "out_m": 0.8, "mat": "carved_trim", "repeat": {"n": 3, "s_m": 0.13}, "prism": {"outline": [[3.025, 15.87], [2.97, 15.925], [2.915, 15.87], [2.97, 15.815]], "d": [0.12, 0.16]}},
+      {"id": "pavilion_gable_panel.diaper_row_7", "part": "pavilion_gable_panel", "face": "front", "out_m": 0.8, "mat": "carved_trim", "repeat": {"n": 1, "s_m": 0.13}, "prism": {"outline": [[3.155, 16.0], [3.1, 16.055], [3.045, 16.0], [3.1, 15.945]], "d": [0.12, 0.16]}},
+      {"id": "pavilion_gable.finial", "part": "pavilion_gable", "face": "front", "out_m": 0.8, "mat": "dress_stone", "lathe": {"at": [3.1, -0.1], "sides": 8, "profile": [[0.17, 16.7], [0.1, 16.95], [0.07, 17.05], [0.11, 17.12], [0.06, 17.2], [0.06, 17.55], [0.12, 17.62], [0, 17.78]]}},
+      {"id": "pavilion_gable.finial_leaf_0", "part": "pavilion_gable", "face": "front", "out_m": 0.8, "mat": "dress_stone", "lathe": {"at": [3.3, -0.1], "sides": 6, "profile": [[0, 17.2], [0.13, 17.3], [0.11, 17.44], [0, 17.5]]}},
+      {"id": "pavilion_gable.finial_leaf_1", "part": "pavilion_gable", "face": "front", "out_m": 0.8, "mat": "dress_stone", "lathe": {"at": [2.9, -0.1], "sides": 6, "profile": [[0, 17.2], [0.13, 17.3], [0.11, 17.44], [0, 17.5]]}},
+      {"id": "pavilion_gable.finial_leaf_2", "part": "pavilion_gable", "face": "front", "out_m": 0.8, "mat": "dress_stone", "lathe": {"at": [3.1, 0.1], "sides": 6, "profile": [[0, 17.2], [0.13, 17.3], [0.11, 17.44], [0, 17.5]]}},
+      {"id": "pavilion_gable.finial_leaf_3", "part": "pavilion_gable", "face": "front", "out_m": 0.8, "mat": "dress_stone", "lathe": {"at": [3.1, -0.3], "sides": 6, "profile": [[0, 17.2], [0.13, 17.3], [0.11, 17.44], [0, 17.5]]}},
+      {"id": "pavilion_gable.finial_arms", "part": "pavilion_gable", "face": "front", "out_m": 0.8, "mat": "dress_stone", "boxes": [[2.9, 3.3000000000000003, 17.3, 17.4, -0.16, -0.04], [3.04, 3.16, 17.3, 17.4, -0.3, 0.1]]},
+      {"id": "cornice_dentils.front_cornice", "part": "cornice_dentils", "face": "front", "mat": "dress_stone", "repeat": {"n": 44, "s_m": 0.16}, "boxes": [[5.95, 6.04, 11.87, 12.0, 0.03, 0.15]]},
+      {"id": "cornice_dentils.north_cornice", "part": "cornice_dentils", "face": {"from": [26.25, 14.2], "to": [0, 14.2]}, "mat": "dress_stone", "repeat": {"n": 48, "s_m": 0.16}, "boxes": [[1.15, 1.24, 11.87, 12.0, 0.03, 0.15]]},
+      {"id": "cornice_dentils.north_cornice_rear", "part": "cornice_dentils", "face": {"from": [26.25, 14.2], "to": [0, 14.2]}, "mat": "dress_stone", "repeat": {"n": 81, "s_m": 0.16}, "boxes": [[13.2, 13.29, 11.87, 12.0, 0.03, 0.15]]},
+      {"id": "dormer_roundel.ring", "part": "dormer_roundel", "face": {"from": [26.65, 0], "to": [26.65, 14.2]}, "mat": "dormer_stone", "prism": {"outline": [[11.07, 14.78], [11.061, 14.85], [11.034, 14.915], [10.991, 14.971], [10.935, 15.014], [10.87, 15.041], [10.8, 15.05], [10.73, 15.041], [10.665, 15.014], [10.609, 14.971], [10.566, 14.915], [10.539, 14.85], [10.53, 14.78], [10.539, 14.71], [10.566, 14.645], [10.609, 14.589], [10.665, 14.546], [10.73, 14.519], [10.8, 14.51], [10.87, 14.519], [10.935, 14.546], [10.991, 14.589], [11.034, 14.645], [11.061, 14.71]], "holes": [[[10.99, 14.78], [10.984, 14.829], [10.965, 14.875], [10.934, 14.914], [10.895, 14.945], [10.849, 14.964], [10.8, 14.97], [10.751, 14.964], [10.705, 14.945], [10.666, 14.914], [10.635, 14.875], [10.616, 14.829], [10.61, 14.78], [10.616, 14.731], [10.635, 14.685], [10.666, 14.646], [10.705, 14.615], [10.751, 14.596], [10.8, 14.59], [10.849, 14.596], [10.895, 14.615], [10.934, 14.646], [10.965, 14.685], [10.984, 14.731]]], "d": [0, 0.07]}},
+      {"id": "dormer_roundel.field", "part": "dormer_roundel", "face": {"from": [26.65, 0], "to": [26.65, 14.2]}, "mat": "carved_trim", "prism": {"outline": [[10.99, 14.78], [10.984, 14.829], [10.965, 14.875], [10.934, 14.914], [10.895, 14.945], [10.849, 14.964], [10.8, 14.97], [10.751, 14.964], [10.705, 14.945], [10.666, 14.914], [10.635, 14.875], [10.616, 14.829], [10.61, 14.78], [10.616, 14.731], [10.635, 14.685], [10.666, 14.646], [10.705, 14.615], [10.751, 14.596], [10.8, 14.59], [10.849, 14.596], [10.895, 14.615], [10.934, 14.646], [10.965, 14.685], [10.984, 14.731]], "d": [0, 0.02]}},
+      {"id": "dormer_roundel.band", "part": "dormer_roundel", "face": {"from": [26.65, 0], "to": [26.65, 14.2]}, "mat": "dormer_stone", "boxes": [[10.12, 11.48, 14.36, 14.42, 0, 0.05]]},
+      {"id": "flank_bands.deep_band", "part": "flank_bands", "face": {"from": [26.25, 14.2], "to": [0, 14.2]}, "mat": "dress_stone", "boxes": [[0, 6.85, 5.6, 7.7, 0, 0.035], [8.05, 9.2, 5.6, 7.7, 0, 0.035], [12.8, 26.25, 5.6, 7.7, 0, 0.035], [6.85, 7.0, 6.9, 7.7, 0, 0.035], [7.9, 8.05, 6.9, 7.7, 0, 0.035], [7.0, 7.9, 6.9, 7.48, 0, 0.035]]},
+      {"id": "flank_bands.arch_field", "part": "flank_bands", "face": {"from": [26.25, 14.2], "to": [0, 14.2]}, "mat": "dress_stone", "prism": {"outline": [[6.85, 5.6], [7.0, 5.6], [7.0, 5.975], [7.015, 6.091], [7.06, 6.2], [7.132, 6.293], [7.225, 6.365], [7.334, 6.41], [7.45, 6.425], [7.566, 6.41], [7.675, 6.365], [7.768, 6.293], [7.84, 6.2], [7.885, 6.091], [7.9, 5.975], [7.9, 5.6], [8.05, 5.6], [8.05, 6.9], [6.85, 6.9]], "d": [0, 0.035]}},
+      {"id": "flank_bands.sill_course", "part": "flank_bands", "face": {"from": [26.25, 14.2], "to": [0, 14.2]}, "mat": "dress_stone", "boxes": [[0, 9.2, 2.28, 2.95, 0, 0.035]]},
+      {"id": "front_bands.corner", "part": "front_bands", "face": "front", "mat": "dress_stone", "boxes": [[8.9, 12.9, 1.8, 2.28, 0, 0.035], [12.9, 14.2, 1.8, 2.95, 0, 0.035], [13.0, 14.2, 11.2, 11.87, 0, 0.03], [5.6, 6.0, 11.2, 12.1, 0, 0.03], [12.9, 14.2, 5.6, 7.7, 0, 0.035], [11.66, 12.9, 2.28, 2.95, 0, 0.035], [8.9, 10.54, 2.28, 2.95, 0, 0.035]]},
+      {"id": "flank_base.bay_base", "part": "flank_base", "face": {"from": [26.25, 14.2], "to": [0, 14.2]}, "mat": "dress_stone", "prism": {"outline": [[8.9, 0], [13.3, 0], [13.3, 1.85], [8.9, 1.85]], "holes": [[[10.34, 0.2], [10.76, 0.2], [10.76, 1.3], [10.34, 1.3]], [[11.04, 0.2], [11.46, 0.2], [11.46, 1.3], [11.04, 1.3]]], "d": [0, 0.14]}},
+      {"id": "flank_base.bay_light_0", "part": "flank_base", "face": {"from": [26.25, 14.2], "to": [0, 14.2]}, "light": {"s": [10.34, 10.76], "y": [0.2, 1.3], "d": 0.0, "rows": 1}},
+      {"id": "flank_base.bay_light_1", "part": "flank_base", "face": {"from": [26.25, 14.2], "to": [0, 14.2]}, "light": {"s": [11.04, 11.46], "y": [0.2, 1.3], "d": 0.0, "rows": 1}},
+      {"id": "flank_bands.belt", "part": "flank_bands", "face": {"from": [26.25, 14.2], "to": [0, 14.2]}, "mat": "dress_stone", "extrude": {"section": [[0, 7.1], [0.08, 7.14], [0.14, 7.26], [0.14, 7.34], [0, 7.45]], "s": [0, 8.9]}},
+      {"id": "flank_lights.arch_ring", "part": "flank_lights", "face": {"from": [26.25, 14.2], "to": [0, 14.2]}, "mat": "dress_stone", "prism": {"outline": [[6.85, 5.975], [6.87, 6.13], [6.93, 6.275], [7.026, 6.399], [7.15, 6.495], [7.295, 6.555], [7.45, 6.575], [7.605, 6.555], [7.75, 6.495], [7.874, 6.399], [7.97, 6.275], [8.03, 6.13], [8.05, 5.975], [7.89, 5.975], [7.875, 6.089], [7.831, 6.195], [7.761, 6.286], [7.67, 6.356], [7.564, 6.4], [7.45, 6.415], [7.336, 6.4], [7.23, 6.356], [7.139, 6.286], [7.069, 6.195], [7.025, 6.089], [7.01, 5.975]], "d": [0, 0.1]}},
+      {"id": "flank_lights.narrow_strip", "part": "flank_lights", "face": {"from": [26.25, 14.2], "to": [0, 14.2]}, "mat": "dress_stone", "boxes": [[2.93, 3.19, 1.85, 11.2, 0, 0.07], [3.61, 3.87, 1.85, 11.2, 0, 0.07], [3.19, 3.61, 1.85, 3.3, 0, 0.07], [3.19, 3.61, 5.4, 7.85, 0, 0.07], [3.19, 3.61, 9.7, 11.2, 0, 0.07]]},
+      {"id": "flank_lights.second_head", "part": "flank_lights", "face": {"from": [26.25, 14.2], "to": [0, 14.2]}, "mat": "dress_stone", "boxes": [[4.98, 5.72, 9.55, 10.05, 0, 0.06]]},
+      {"id": "flank_lights.second_boss", "part": "flank_lights", "face": {"from": [26.25, 14.2], "to": [0, 14.2]}, "mat": "carved_trim", "prism": {"outline": [[5.45, 9.8], [5.437, 9.85], [5.4, 9.887], [5.35, 9.9], [5.3, 9.887], [5.263, 9.85], [5.25, 9.8], [5.263, 9.75], [5.3, 9.713], [5.35, 9.7], [5.4, 9.713], [5.437, 9.75]], "d": [0.06, 0.09]}},
+      {"id": "flank_lights.third_surround", "part": "flank_lights", "face": {"from": [26.25, 14.2], "to": [0, 14.2]}, "mat": "dress_stone", "boxes": [[6.8, 8.1, 10.1, 11.2, 0, 0.05], [6.86, 7.025, 9.75, 10.1, 0, 0.05], [7.875, 8.04, 9.75, 10.1, 0, 0.05]]},
+      {"id": "flank_base.hood_1", "part": "flank_base", "face": {"from": [26.25, 14.2], "to": [0, 14.2]}, "mat": "dress_stone", "extrude": {"section": [[0, 0], [0.18, 0], [0.18, 0.8], [0.24, 0.8], [0.24, 0.86], [0.13, 1.13], [0.18, 1.13], [0.18, 1.18], [0.04, 1.52], [0, 1.52]], "s": [1.3, 2.9]}},
+      {"id": "flank_base.strip_foot", "part": "flank_base", "face": {"from": [26.25, 14.2], "to": [0, 14.2]}, "mat": "dress_stone", "extrude": {"section": [[0, 0], [0.28, 0], [0.28, 0.95], [0.14, 1.5], [0.14, 1.85], [0, 1.85]], "s": [2.9, 3.95]}},
+      {"id": "flank_base.hood_2", "part": "flank_base", "face": {"from": [26.25, 14.2], "to": [0, 14.2]}, "mat": "dress_stone", "extrude": {"section": [[0, 0], [0.18, 0], [0.18, 0.8], [0.24, 0.8], [0.24, 0.86], [0.13, 1.13], [0.18, 1.13], [0.18, 1.18], [0.04, 1.52], [0, 1.52]], "s": [3.95, 4.9]}},
+      {"id": "flank_base.hood_3", "part": "flank_base", "face": {"from": [26.25, 14.2], "to": [0, 14.2]}, "mat": "dress_stone", "extrude": {"section": [[0, 0], [0.18, 0], [0.18, 0.8], [0.24, 0.8], [0.24, 0.86], [0.13, 1.13], [0.18, 1.13], [0.18, 1.18], [0.04, 1.52], [0, 1.52]], "s": [5.8, 7.2]}},
+      {"id": "flank_base.hood_4", "part": "flank_base", "face": {"from": [26.25, 14.2], "to": [0, 14.2]}, "mat": "dress_stone", "extrude": {"section": [[0, 0], [0.18, 0], [0.18, 0.8], [0.24, 0.8], [0.24, 0.86], [0.13, 1.13], [0.18, 1.13], [0.18, 1.18], [0.04, 1.52], [0, 1.52]], "s": [8.1, 9.0]}},
+      {"id": "flank_lights.reveal_strip_low", "part": "flank_lights", "face": {"from": [26.25, 14.2], "to": [0, 14.2]}, "mat": "dress_stone", "boxes": [[3.19, 3.215, 3.3, 5.4, -0.3, 0.03], [3.585, 3.61, 3.3, 5.4, -0.3, 0.03]]},
+      {"id": "flank_lights.reveal_strip_high", "part": "flank_lights", "face": {"from": [26.25, 14.2], "to": [0, 14.2]}, "mat": "dress_stone", "boxes": [[3.19, 3.215, 7.85, 9.7, -0.3, 0.03], [3.585, 3.61, 7.85, 9.7, -0.3, 0.03]]},
+      {"id": "flank_lights.reveal_second", "part": "flank_lights", "face": {"from": [26.25, 14.2], "to": [0, 14.2]}, "mat": "dress_stone", "boxes": [[5.1, 5.125, 7.85, 9.55, -0.3, 0.03], [5.575, 5.6, 7.85, 9.55, -0.3, 0.03]]},
+      {"id": "flank_lights.reveal_third", "part": "flank_lights", "face": {"from": [26.25, 14.2], "to": [0, 14.2]}, "mat": "dress_stone", "boxes": [[7.025, 7.05, 7.5, 10.1, -0.3, 0.03], [7.85, 7.875, 7.5, 10.1, -0.3, 0.03]]},
+      {"id": "flank_lights.reveal_round", "part": "flank_lights", "face": {"from": [26.25, 14.2], "to": [0, 14.2]}, "mat": "dress_stone", "boxes": [[7.025, 7.05, 3.2, 5.975, -0.3, 0.03], [7.85, 7.875, 3.2, 5.975, -0.3, 0.03]]},
+      {"id": "flank_lights.reveal_base_1", "part": "flank_lights", "face": {"from": [26.25, 14.2], "to": [0, 14.2]}, "mat": "dress_stone", "boxes": [[5.0, 5.025, 0.15, 1.45, -0.3, 0.03], [5.675, 5.7, 0.15, 1.45, -0.3, 0.03]]},
+      {"id": "flank_lights.reveal_base_2", "part": "flank_lights", "face": {"from": [26.25, 14.2], "to": [0, 14.2]}, "mat": "dress_stone", "boxes": [[7.3, 7.325, 0.15, 1.45, -0.3, 0.03], [7.975, 8.0, 0.15, 1.45, -0.3, 0.03]]},
+      {"id": "flank_bay.parapet_foot_east", "part": "flank_bay", "face": {"from": [17.35, 14.2], "to": [16.55, 15.15]}, "mat": "bay_stone", "extrude": {"section": [[-0.02, 11.5], [0.06, 11.5], [0.18, 11.68], [0.18, 11.78], [-0.02, 11.8]], "s": [-0.06, 1.302]}},
+      {"id": "flank_bay.entablature_east", "part": "flank_bay", "face": {"from": [17.35, 14.2], "to": [16.55, 15.15]}, "mat": "bay_stone", "boxes": [[0.0, 1.242, 11.0, 11.6, -0.25, 0.03]]},
+      {"id": "flank_bay.parapet_east", "part": "flank_bay", "face": {"from": [17.35, 14.2], "to": [16.55, 15.15]}, "mat": "bay_stone", "prism": {"outline": [[0, 11.78], [1.242, 11.78], [1.242, 12.34], [0, 12.34]], "holes": [[[0.083, 12.02], [0.092, 12.081], [0.119, 12.133], [0.159, 12.168], [0.207, 12.18], [0.255, 12.168], [0.295, 12.133], [0.322, 12.081], [0.331, 12.02], [0.331, 11.9], [0.083, 11.9]], [[0.497, 12.02], [0.506, 12.081], [0.533, 12.133], [0.573, 12.168], [0.621, 12.18], [0.669, 12.168], [0.709, 12.133], [0.736, 12.081], [0.745, 12.02], [0.745, 11.9], [0.497, 11.9]], [[0.911, 12.02], [0.92, 12.081], [0.947, 12.133], [0.987, 12.168], [1.035, 12.18], [1.083, 12.168], [1.123, 12.133], [1.15, 12.081], [1.159, 12.02], [1.159, 11.9], [0.911, 11.9]]], "d": [0.02, 0.14]}},
+      {"id": "flank_bay.parapet_shade_east", "part": "flank_bay", "face": {"from": [17.35, 14.2], "to": [16.55, 15.15]}, "mat": "backing", "boxes": [[0.02, 1.222, 11.8, 12.3, 0.0, 0.03]]},
+      {"id": "flank_bay.parapet_cap_east", "part": "flank_bay", "face": {"from": [17.35, 14.2], "to": [16.55, 15.15]}, "mat": "bay_stone", "extrude": {"section": [[-0.05, 12.34], [0.2, 12.34], [0.24, 12.42], [0.24, 12.5], [-0.05, 12.56]], "s": [-0.08, 1.322]}},
+      {"id": "flank_bay.floor_belt_east", "part": "flank_bay", "face": {"from": [17.35, 14.2], "to": [16.55, 15.15]}, "mat": "bay_stone", "extrude": {"section": [[-0.02, 7.1], [0.06, 7.14], [0.14, 7.26], [0.14, 7.34], [-0.02, 7.45]], "s": [-0.05, 1.292]}},
+      {"id": "flank_bay.parapet_dentils_east", "part": "flank_bay", "face": {"from": [17.35, 14.2], "to": [16.55, 15.15]}, "mat": "bay_stone", "boxes": [[0.05, 0.15, 11.4, 11.52, 0, 0.1], [0.25, 0.35, 11.4, 11.52, 0, 0.1], [0.45, 0.55, 11.4, 11.52, 0, 0.1], [0.65, 0.75, 11.4, 11.52, 0, 0.1], [0.85, 0.95, 11.4, 11.52, 0, 0.1], [1.05, 1.15, 11.4, 11.52, 0, 0.1]]},
+      {"id": "flank_bay.parapet_foot_face", "part": "flank_bay", "face": {"from": [16.55, 15.15], "to": [13.95, 15.15]}, "mat": "bay_stone", "extrude": {"section": [[-0.02, 11.5], [0.06, 11.5], [0.18, 11.68], [0.18, 11.78], [-0.02, 11.8]], "s": [-0.06, 2.66]}},
+      {"id": "flank_bay.entablature_face", "part": "flank_bay", "face": {"from": [16.55, 15.15], "to": [13.95, 15.15]}, "mat": "bay_stone", "boxes": [[0.0, 2.6, 11.0, 11.6, -0.25, 0.03]]},
+      {"id": "flank_bay.parapet_face", "part": "flank_bay", "face": {"from": [16.55, 15.15], "to": [13.95, 15.15]}, "mat": "bay_stone", "prism": {"outline": [[0, 11.78], [2.6, 11.78], [2.6, 12.34], [0, 12.34]], "holes": [[[0.104, 12.02], [0.116, 12.081], [0.15, 12.133], [0.2, 12.168], [0.26, 12.18], [0.32, 12.168], [0.37, 12.133], [0.404, 12.081], [0.416, 12.02], [0.416, 11.9], [0.104, 11.9]], [[0.624, 12.02], [0.636, 12.081], [0.67, 12.133], [0.72, 12.168], [0.78, 12.18], [0.84, 12.168], [0.89, 12.133], [0.924, 12.081], [0.936, 12.02], [0.936, 11.9], [0.624, 11.9]], [[1.144, 12.02], [1.156, 12.081], [1.19, 12.133], [1.24, 12.168], [1.3, 12.18], [1.36, 12.168], [1.41, 12.133], [1.444, 12.081], [1.456, 12.02], [1.456, 11.9], [1.144, 11.9]], [[1.664, 12.02], [1.676, 12.081], [1.71, 12.133], [1.76, 12.168], [1.82, 12.18], [1.88, 12.168], [1.93, 12.133], [1.964, 12.081], [1.976, 12.02], [1.976, 11.9], [1.664, 11.9]], [[2.184, 12.02], [2.196, 12.081], [2.23, 12.133], [2.28, 12.168], [2.34, 12.18], [2.4, 12.168], [2.45, 12.133], [2.484, 12.081], [2.496, 12.02], [2.496, 11.9], [2.184, 11.9]]], "d": [0.02, 0.14]}},
+      {"id": "flank_bay.parapet_shade_face", "part": "flank_bay", "face": {"from": [16.55, 15.15], "to": [13.95, 15.15]}, "mat": "backing", "boxes": [[0.02, 2.58, 11.8, 12.3, 0.0, 0.03]]},
+      {"id": "flank_bay.parapet_cap_face", "part": "flank_bay", "face": {"from": [16.55, 15.15], "to": [13.95, 15.15]}, "mat": "bay_stone", "extrude": {"section": [[-0.05, 12.34], [0.2, 12.34], [0.24, 12.42], [0.24, 12.5], [-0.05, 12.56]], "s": [-0.08, 2.68]}},
+      {"id": "flank_bay.floor_belt_face", "part": "flank_bay", "face": {"from": [16.55, 15.15], "to": [13.95, 15.15]}, "mat": "bay_stone", "extrude": {"section": [[-0.02, 7.1], [0.06, 7.14], [0.14, 7.26], [0.14, 7.34], [-0.02, 7.45]], "s": [-0.05, 2.65]}},
+      {"id": "flank_bay.parapet_dentils_face", "part": "flank_bay", "face": {"from": [16.55, 15.15], "to": [13.95, 15.15]}, "mat": "bay_stone", "boxes": [[0.05, 0.15, 11.4, 11.52, 0, 0.1], [0.25, 0.35, 11.4, 11.52, 0, 0.1], [0.45, 0.55, 11.4, 11.52, 0, 0.1], [0.65, 0.75, 11.4, 11.52, 0, 0.1], [0.85, 0.95, 11.4, 11.52, 0, 0.1], [1.05, 1.15, 11.4, 11.52, 0, 0.1], [1.25, 1.35, 11.4, 11.52, 0, 0.1], [1.45, 1.55, 11.4, 11.52, 0, 0.1], [1.65, 1.75, 11.4, 11.52, 0, 0.1], [1.85, 1.95, 11.4, 11.52, 0, 0.1], [2.05, 2.15, 11.4, 11.52, 0, 0.1], [2.25, 2.35, 11.4, 11.52, 0, 0.1], [2.45, 2.55, 11.4, 11.52, 0, 0.1]]},
+      {"id": "flank_bay.parapet_foot_west", "part": "flank_bay", "face": {"from": [13.95, 15.15], "to": [13.15, 14.2]}, "mat": "bay_stone", "extrude": {"section": [[-0.02, 11.5], [0.06, 11.5], [0.18, 11.68], [0.18, 11.78], [-0.02, 11.8]], "s": [-0.06, 1.302]}},
+      {"id": "flank_bay.entablature_west", "part": "flank_bay", "face": {"from": [13.95, 15.15], "to": [13.15, 14.2]}, "mat": "bay_stone", "boxes": [[0.0, 1.242, 11.0, 11.6, -0.25, 0.03]]},
+      {"id": "flank_bay.parapet_west", "part": "flank_bay", "face": {"from": [13.95, 15.15], "to": [13.15, 14.2]}, "mat": "bay_stone", "prism": {"outline": [[0, 11.78], [1.242, 11.78], [1.242, 12.34], [0, 12.34]], "holes": [[[0.083, 12.02], [0.092, 12.081], [0.119, 12.133], [0.159, 12.168], [0.207, 12.18], [0.255, 12.168], [0.295, 12.133], [0.322, 12.081], [0.331, 12.02], [0.331, 11.9], [0.083, 11.9]], [[0.497, 12.02], [0.506, 12.081], [0.533, 12.133], [0.573, 12.168], [0.621, 12.18], [0.669, 12.168], [0.709, 12.133], [0.736, 12.081], [0.745, 12.02], [0.745, 11.9], [0.497, 11.9]], [[0.911, 12.02], [0.92, 12.081], [0.947, 12.133], [0.987, 12.168], [1.035, 12.18], [1.083, 12.168], [1.123, 12.133], [1.15, 12.081], [1.159, 12.02], [1.159, 11.9], [0.911, 11.9]]], "d": [0.02, 0.14]}},
+      {"id": "flank_bay.parapet_shade_west", "part": "flank_bay", "face": {"from": [13.95, 15.15], "to": [13.15, 14.2]}, "mat": "backing", "boxes": [[0.02, 1.222, 11.8, 12.3, 0.0, 0.03]]},
+      {"id": "flank_bay.parapet_cap_west", "part": "flank_bay", "face": {"from": [13.95, 15.15], "to": [13.15, 14.2]}, "mat": "bay_stone", "extrude": {"section": [[-0.05, 12.34], [0.2, 12.34], [0.24, 12.42], [0.24, 12.5], [-0.05, 12.56]], "s": [-0.08, 1.322]}},
+      {"id": "flank_bay.floor_belt_west", "part": "flank_bay", "face": {"from": [13.95, 15.15], "to": [13.15, 14.2]}, "mat": "bay_stone", "extrude": {"section": [[-0.02, 7.1], [0.06, 7.14], [0.14, 7.26], [0.14, 7.34], [-0.02, 7.45]], "s": [-0.05, 1.292]}},
+      {"id": "flank_bay.parapet_dentils_west", "part": "flank_bay", "face": {"from": [13.95, 15.15], "to": [13.15, 14.2]}, "mat": "bay_stone", "boxes": [[0.05, 0.15, 11.4, 11.52, 0, 0.1], [0.25, 0.35, 11.4, 11.52, 0, 0.1], [0.45, 0.55, 11.4, 11.52, 0, 0.1], [0.65, 0.75, 11.4, 11.52, 0, 0.1], [0.85, 0.95, 11.4, 11.52, 0, 0.1], [1.05, 1.15, 11.4, 11.52, 0, 0.1]]},
+      {"id": "flank_bay.mullion", "part": "flank_bay", "face": {"from": [16.55, 15.15], "to": [13.95, 15.15]}, "mat": "bay_stone", "boxes": [[1.2, 1.4, 2.7, 6.0, 0, 0.05]]},
+      {"id": "flank_bay.colonnettes", "part": "flank_bay", "face": {"from": [16.55, 15.15], "to": [13.95, 15.15]}, "mat": "bay_stone", "lathe": {"at": [1.3, 0.09], "sides": 10, "profile": [[0.13, 2.9], [0.13, 3.2], [0.08, 3.25], [0.08, 5.6], [0.15, 5.9], [0.15, 6.0]]}},
+      {"id": "stoop_roundel.ring", "part": "stoop_roundel", "face": {"from": [30.0, 9.345], "to": [28.45, 9.125]}, "out_m": 0.02, "mat": "dress_stone", "prism": {"outline": [[0.98, 0.72], [0.968, 0.813], [0.932, 0.9], [0.875, 0.975], [0.8, 1.032], [0.713, 1.068], [0.62, 1.08], [0.527, 1.068], [0.44, 1.032], [0.365, 0.975], [0.308, 0.9], [0.272, 0.813], [0.26, 0.72], [0.272, 0.627], [0.308, 0.54], [0.365, 0.465], [0.44, 0.408], [0.527, 0.372], [0.62, 0.36], [0.713, 0.372], [0.8, 0.408], [0.875, 0.465], [0.932, 0.54], [0.968, 0.627]], "holes": [[[0.87, 0.72], [0.861, 0.785], [0.837, 0.845], [0.797, 0.897], [0.745, 0.937], [0.685, 0.961], [0.62, 0.97], [0.555, 0.961], [0.495, 0.937], [0.443, 0.897], [0.403, 0.845], [0.379, 0.785], [0.37, 0.72], [0.379, 0.655], [0.403, 0.595], [0.443, 0.543], [0.495, 0.503], [0.555, 0.479], [0.62, 0.47], [0.685, 0.479], [0.745, 0.503], [0.797, 0.543], [0.837, 0.595], [0.861, 0.655]]], "d": [0, 0.07]}},
+      {"id": "stoop_roundel.opening", "part": "stoop_roundel", "face": {"from": [30.0, 9.345], "to": [28.45, 9.125]}, "out_m": 0.02, "mat": "backing", "prism": {"outline": [[0.87, 0.72], [0.861, 0.785], [0.837, 0.845], [0.797, 0.897], [0.745, 0.937], [0.685, 0.961], [0.62, 0.97], [0.555, 0.961], [0.495, 0.937], [0.443, 0.897], [0.403, 0.845], [0.379, 0.785], [0.37, 0.72], [0.379, 0.655], [0.403, 0.595], [0.443, 0.543], [0.495, 0.503], [0.555, 0.479], [0.62, 0.47], [0.685, 0.479], [0.745, 0.503], [0.797, 0.543], [0.837, 0.595], [0.861, 0.655]], "d": [0, 0.01]}},
+      {"id": "stoop_roundel.cusp_0", "part": "stoop_roundel", "face": {"from": [30.0, 9.345], "to": [28.45, 9.125]}, "out_m": 0.02, "mat": "carved_trim", "prism": {"outline": [[0.9, 0.72], [0.882, 0.762], [0.84, 0.78], [0.798, 0.762], [0.78, 0.72], [0.798, 0.678], [0.84, 0.66], [0.882, 0.678]], "d": [0.01, 0.05]}},
+      {"id": "stoop_roundel.cusp_1", "part": "stoop_roundel", "face": {"from": [30.0, 9.345], "to": [28.45, 9.125]}, "out_m": 0.02, "mat": "carved_trim", "prism": {"outline": [[0.79, 0.911], [0.772, 0.953], [0.73, 0.971], [0.688, 0.953], [0.67, 0.911], [0.688, 0.869], [0.73, 0.851], [0.772, 0.869]], "d": [0.01, 0.05]}},
+      {"id": "stoop_roundel.cusp_2", "part": "stoop_roundel", "face": {"from": [30.0, 9.345], "to": [28.45, 9.125]}, "out_m": 0.02, "mat": "carved_trim", "prism": {"outline": [[0.57, 0.911], [0.552, 0.953], [0.51, 0.971], [0.468, 0.953], [0.45, 0.911], [0.468, 0.869], [0.51, 0.851], [0.552, 0.869]], "d": [0.01, 0.05]}},
+      {"id": "stoop_roundel.cusp_3", "part": "stoop_roundel", "face": {"from": [30.0, 9.345], "to": [28.45, 9.125]}, "out_m": 0.02, "mat": "carved_trim", "prism": {"outline": [[0.46, 0.72], [0.442, 0.762], [0.4, 0.78], [0.358, 0.762], [0.34, 0.72], [0.358, 0.678], [0.4, 0.66], [0.442, 0.678]], "d": [0.01, 0.05]}},
+      {"id": "stoop_roundel.cusp_4", "part": "stoop_roundel", "face": {"from": [30.0, 9.345], "to": [28.45, 9.125]}, "out_m": 0.02, "mat": "carved_trim", "prism": {"outline": [[0.57, 0.529], [0.552, 0.571], [0.51, 0.589], [0.468, 0.571], [0.45, 0.529], [0.468, 0.487], [0.51, 0.469], [0.552, 0.487]], "d": [0.01, 0.05]}},
+      {"id": "stoop_roundel.cusp_5", "part": "stoop_roundel", "face": {"from": [30.0, 9.345], "to": [28.45, 9.125]}, "out_m": 0.02, "mat": "carved_trim", "prism": {"outline": [[0.79, 0.529], [0.772, 0.571], [0.73, 0.589], [0.688, 0.571], [0.67, 0.529], [0.688, 0.487], [0.73, 0.469], [0.772, 0.487]], "d": [0.01, 0.05]}},
+      {"id": "porch_boss.ring", "part": "porch_boss", "face": {"from": [28.47, 0], "to": [28.47, 14.2]}, "mat": "bay_stone", "prism": {"outline": [[9.6, 6.55], [9.59, 6.628], [9.56, 6.7], [9.512, 6.762], [9.45, 6.81], [9.378, 6.84], [9.3, 6.85], [9.222, 6.84], [9.15, 6.81], [9.088, 6.762], [9.04, 6.7], [9.01, 6.628], [9.0, 6.55], [9.01, 6.472], [9.04, 6.4], [9.088, 6.338], [9.15, 6.29], [9.222, 6.26], [9.3, 6.25], [9.378, 6.26], [9.45, 6.29], [9.512, 6.338], [9.56, 6.4], [9.59, 6.472]], "d": [0, 0.05]}},
+      {"id": "porch_boss.rose", "part": "porch_boss", "face": {"from": [28.47, 0], "to": [28.47, 14.2]}, "mat": "carved_trim", "prism": {"outline": [[9.41, 6.55], [9.395, 6.605], [9.355, 6.645], [9.3, 6.66], [9.245, 6.645], [9.205, 6.605], [9.19, 6.55], [9.205, 6.495], [9.245, 6.455], [9.3, 6.44], [9.355, 6.455], [9.395, 6.495]], "d": [0.05, 0.12]}},
+      {"id": "porch_boss.leaf_0", "part": "porch_boss", "face": {"from": [28.47, 0], "to": [28.47, 14.2]}, "mat": "carved_trim", "prism": {"outline": [[9.545, 6.55], [9.526, 6.596], [9.48, 6.615], [9.434, 6.596], [9.415, 6.55], [9.434, 6.504], [9.48, 6.485], [9.526, 6.504]], "d": [0.05, 0.1]}},
+      {"id": "porch_boss.leaf_1", "part": "porch_boss", "face": {"from": [28.47, 0], "to": [28.47, 14.2]}, "mat": "carved_trim", "prism": {"outline": [[9.492, 6.677], [9.473, 6.723], [9.427, 6.742], [9.381, 6.723], [9.362, 6.677], [9.381, 6.631], [9.427, 6.612], [9.473, 6.631]], "d": [0.05, 0.1]}},
+      {"id": "porch_boss.leaf_2", "part": "porch_boss", "face": {"from": [28.47, 0], "to": [28.47, 14.2]}, "mat": "carved_trim", "prism": {"outline": [[9.365, 6.73], [9.346, 6.776], [9.3, 6.795], [9.254, 6.776], [9.235, 6.73], [9.254, 6.684], [9.3, 6.665], [9.346, 6.684]], "d": [0.05, 0.1]}},
+      {"id": "porch_boss.leaf_3", "part": "porch_boss", "face": {"from": [28.47, 0], "to": [28.47, 14.2]}, "mat": "carved_trim", "prism": {"outline": [[9.238, 6.677], [9.219, 6.723], [9.173, 6.742], [9.127, 6.723], [9.108, 6.677], [9.127, 6.631], [9.173, 6.612], [9.219, 6.631]], "d": [0.05, 0.1]}},
+      {"id": "porch_boss.leaf_4", "part": "porch_boss", "face": {"from": [28.47, 0], "to": [28.47, 14.2]}, "mat": "carved_trim", "prism": {"outline": [[9.185, 6.55], [9.166, 6.596], [9.12, 6.615], [9.074, 6.596], [9.055, 6.55], [9.074, 6.504], [9.12, 6.485], [9.166, 6.504]], "d": [0.05, 0.1]}},
+      {"id": "porch_boss.leaf_5", "part": "porch_boss", "face": {"from": [28.47, 0], "to": [28.47, 14.2]}, "mat": "carved_trim", "prism": {"outline": [[9.238, 6.423], [9.219, 6.469], [9.173, 6.488], [9.127, 6.469], [9.108, 6.423], [9.127, 6.377], [9.173, 6.358], [9.219, 6.377]], "d": [0.05, 0.1]}},
+      {"id": "porch_boss.leaf_6", "part": "porch_boss", "face": {"from": [28.47, 0], "to": [28.47, 14.2]}, "mat": "carved_trim", "prism": {"outline": [[9.365, 6.37], [9.346, 6.416], [9.3, 6.435], [9.254, 6.416], [9.235, 6.37], [9.254, 6.324], [9.3, 6.305], [9.346, 6.324]], "d": [0.05, 0.1]}},
+      {"id": "porch_boss.leaf_7", "part": "porch_boss", "face": {"from": [28.47, 0], "to": [28.47, 14.2]}, "mat": "carved_trim", "prism": {"outline": [[9.492, 6.423], [9.473, 6.469], [9.427, 6.488], [9.381, 6.469], [9.362, 6.423], [9.381, 6.377], [9.427, 6.358], [9.473, 6.377]], "d": [0.05, 0.1]}},
+      {"id": "terrace_north.front", "part": "terrace_north", "face": {"from": [28.4, 0], "to": [28.4, 14.2]}, "mat": "dress_stone", "extrude": {"section": [[-0.3, 0], [0.3, 0], [0.3, 0.52], [0.15, 0.66], [0.15, 1.14], [0.02, 1.28], [0.02, 1.66], [0.08, 1.68], [0.08, 1.8], [-0.3, 1.8]], "s": [10.28, 13.0]}},
+      {"id": "terrace_north.side", "part": "terrace_north", "face": {"from": [28.4, 13.0], "to": [26.25, 13.0]}, "mat": "dress_stone", "extrude": {"section": [[-0.3, 0], [0.3, 0], [0.3, 0.52], [0.15, 0.66], [0.15, 1.14], [0.02, 1.28], [0.02, 1.66], [0.08, 1.68], [0.08, 1.8], [-0.3, 1.8]], "s": [0, 2.1]}},
+      {"id": "terrace_north.corner", "part": "terrace_north", "face": {"from": [28.4, 0], "to": [28.4, 14.2]}, "mat": "dress_stone", "boxes": [[13.0, 13.3, 0, 0.52, -0.3, 0.3], [13.0, 13.15, 0.52, 1.14, -0.3, 0.15], [13.0, 13.08, 1.14, 1.8, -0.3, 0.08]]},
+      {"id": "terrace_north.floor", "part": "terrace_north", "face": {"from": [28.4, 0], "to": [28.4, 14.2]}, "mat": "dress_stone", "boxes": [[10.28, 13.0, 1.6, 1.8, -2.1, -0.3]]},
+      {"id": "terrace_north.pier", "part": "terrace_north", "face": {"from": [28.4, 0], "to": [28.4, 14.2]}, "mat": "dress_stone", "boxes": [[12.8, 13.06, 1.8, 2.62, -0.2, 0.06], [12.77, 13.09, 2.62, 2.72, -0.23, 0.09]]},
+      {"id": "terrace_north.rail", "part": "terrace_north", "face": {"from": [28.4, 0], "to": [28.4, 14.2]}, "mat": "dress_stone", "boxes": [[10.28, 12.8, 2.52, 2.6, -0.1, -0.02]]},
+      {"id": "terrace_north.parapet", "part": "terrace_north", "face": {"from": [28.4, 13.0], "to": [26.25, 13.0]}, "mat": "dress_stone", "prism": {"outline": [[0.26, 1.8], [2.1, 1.8], [2.1, 2.6], [0.26, 2.6]], "holes": [[[1.47, 2.24], [1.457, 2.305], [1.42, 2.36], [1.365, 2.397], [1.3, 2.41], [1.235, 2.397], [1.18, 2.36], [1.143, 2.305], [1.13, 2.24], [1.143, 2.175], [1.18, 2.12], [1.235, 2.083], [1.3, 2.07], [1.365, 2.083], [1.42, 2.12], [1.457, 2.175]], [[1.89, 2.24], [1.877, 2.305], [1.84, 2.36], [1.785, 2.397], [1.72, 2.41], [1.655, 2.397], [1.6, 2.36], [1.563, 2.305], [1.55, 2.24], [1.563, 2.175], [1.6, 2.12], [1.655, 2.083], [1.72, 2.07], [1.785, 2.083], [1.84, 2.12], [1.877, 2.175]]], "d": [-0.16, 0.0]}},
+      {"id": "stack_base.shoulder", "part": "stack_base", "face": {"from": [23.5, 13.4], "to": [23.5, 14.299999999999999]}, "mat": "dress_stone", "boxes": [[-0.07, 0.97, 12.2, 13.55, -1.37, 0.07]]},
+      {"id": "stack_base.weathering", "part": "stack_base", "face": {"from": [23.5, 13.4], "to": [23.5, 14.299999999999999]}, "mat": "dress_stone", "extrude": {"section": [[0.07, 13.55], [0.1, 13.55], [0.1, 13.62], [0.0, 13.85], [-0.02, 13.55]], "s": [-0.08, 0.98]}},
+      {"id": "stack_base.weathering_north", "part": "stack_base", "face": {"from": [23.5, 14.299999999999999], "to": [22.200000000000003, 14.299999999999999]}, "mat": "dress_stone", "extrude": {"section": [[0.07, 13.55], [0.1, 13.55], [0.1, 13.62], [0.0, 13.85], [-0.02, 13.55]], "s": [-0.08, 1.38]}},
+      {"id": "stack_base.shaft", "part": "stack_base", "face": {"from": [23.5, 13.4], "to": [23.5, 14.299999999999999]}, "mat": "bay_brick", "boxes": [[0, 0.9, 12.95, 14.79, -1.3, 0]]},
+      {"id": "stack_base.head", "part": "stack_base", "face": {"from": [23.5, 13.4], "to": [23.5, 14.299999999999999]}, "mat": "dress_stone", "boxes": [[-0.03, 0.93, 14.69, 14.79, -1.33, 0.03], [-0.09, 0.99, 14.79, 14.89, -1.39, 0.09], [-0.05, 0.95, 14.89, 14.97, -1.35, 0.05]]},
+      {"id": "stack_flues.gablet", "part": "stack_flues", "face": {"from": [23.5, 13.4], "to": [23.5, 14.299999999999999]}, "mat": "dress_stone", "prism": {"outline": [[0, 14.95], [0.9, 14.95], [0.9, 15.05], [0.45, 15.67], [0, 15.05]], "d": [-0.12, 0.06]}},
+      {"id": "stack_flues.block", "part": "stack_flues", "face": {"from": [23.5, 13.4], "to": [23.5, 14.299999999999999]}, "mat": "dress_stone", "boxes": [[0.06, 0.84, 14.95, 15.53, -1.28, -0.1]]},
+      {"id": "stack_flues.gablet_diamond", "part": "stack_flues", "face": {"from": [23.5, 13.4], "to": [23.5, 14.299999999999999]}, "mat": "carved_trim", "prism": {"outline": [[0.6, 15.23], [0.45, 15.39], [0.3, 15.23], [0.45, 15.07]], "d": [0.06, 0.1]}},
+      {"id": "stack_flues.shaft_1", "part": "stack_flues", "face": {"from": [23.25, 12.85], "to": [23.25, 14.85]}, "mat": "bay_brick", "lathe": {"at": [1, 0], "sides": 14, "profile": [[0.3, 15.45], [0.3, 15.59], [0.23, 15.65], [0.23, 16.83], [0.29, 16.88], [0.29, 16.97], [0.24, 17.01], [0.24, 17.07], [0.3, 17.13], [0.3, 17.21]]}},
+      {"id": "stack_flues.top_1", "part": "stack_flues", "face": {"from": [23.25, 12.85], "to": [23.25, 14.85]}, "mat": "dress_stone", "lathe": {"at": [1, 0], "sides": 14, "profile": [[0.3, 17.21], [0.25, 17.23], [0.22, 17.35], [0.25, 17.39], [0.17, 17.39], [0.17, 17.25], [0, 17.25]]}},
+      {"id": "stack_flues.shaft_2", "part": "stack_flues", "face": {"from": [22.85, 12.85], "to": [22.85, 14.85]}, "mat": "bay_brick", "lathe": {"at": [1, 0], "sides": 14, "profile": [[0.3, 15.45], [0.3, 15.59], [0.23, 15.65], [0.23, 16.83], [0.29, 16.88], [0.29, 16.97], [0.24, 17.01], [0.24, 17.07], [0.3, 17.13], [0.3, 17.21]]}},
+      {"id": "stack_flues.top_2", "part": "stack_flues", "face": {"from": [22.85, 12.85], "to": [22.85, 14.85]}, "mat": "dress_stone", "lathe": {"at": [1, 0], "sides": 14, "profile": [[0.3, 17.21], [0.25, 17.23], [0.22, 17.35], [0.25, 17.39], [0.17, 17.39], [0.17, 17.25], [0, 17.25]]}},
+      {"id": "stack_flues.shaft_3", "part": "stack_flues", "face": {"from": [22.450000000000003, 12.85], "to": [22.450000000000003, 14.85]}, "mat": "bay_brick", "lathe": {"at": [1, 0], "sides": 14, "profile": [[0.3, 15.45], [0.3, 15.59], [0.23, 15.65], [0.23, 16.83], [0.29, 16.88], [0.29, 16.97], [0.24, 17.01], [0.24, 17.07], [0.3, 17.13], [0.3, 17.21]]}},
+      {"id": "stack_flues.top_3", "part": "stack_flues", "face": {"from": [22.450000000000003, 12.85], "to": [22.450000000000003, 14.85]}, "mat": "dress_stone", "lathe": {"at": [1, 0], "sides": 14, "profile": [[0.3, 17.21], [0.25, 17.23], [0.22, 17.35], [0.25, 17.39], [0.17, 17.39], [0.17, 17.25], [0, 17.25]]}},
+      {"id": "fence_piers.gate_south", "part": "fence_piers", "face": {"from": [33.125, 0], "to": [33.125, 14]}, "mat": "dress_stone", "boxes": [[6.41, 6.89, 0, 1.35, -0.24, 0.24], [6.37, 6.93, 1.35, 1.43, -0.28, 0.28]]},
+      {"id": "fence_piers.gate_south_cap", "part": "fence_piers", "face": {"from": [33.125, 0], "to": [33.125, 14]}, "mat": "dress_stone", "lathe": {"at": [6.65, 0], "sides": 4, "turn_deg": 45, "profile": [[0.396, 1.43], [0, 1.66]]}},
+      {"id": "fence_piers.gate_north", "part": "fence_piers", "face": {"from": [33.125, 0], "to": [33.125, 14]}, "mat": "dress_stone", "boxes": [[8.31, 8.79, 0, 1.35, -0.24, 0.24], [8.27, 8.83, 1.35, 1.43, -0.28, 0.28]]},
+      {"id": "fence_piers.gate_north_cap", "part": "fence_piers", "face": {"from": [33.125, 0], "to": [33.125, 14]}, "mat": "dress_stone", "lathe": {"at": [8.549999999999999, 0], "sides": 4, "turn_deg": 45, "profile": [[0.396, 1.43], [0, 1.66]]}},
+      {"id": "fence_piers.corner", "part": "fence_piers", "face": {"from": [33.125, 0], "to": [33.125, 14]}, "mat": "dress_stone", "boxes": [[15.09, 15.57, 0, 1.35, -0.24, 0.24], [15.05, 15.61, 1.35, 1.43, -0.28, 0.28]]},
+      {"id": "fence_piers.corner_cap", "part": "fence_piers", "face": {"from": [33.125, 0], "to": [33.125, 14]}, "mat": "dress_stone", "lathe": {"at": [15.33, 0], "sides": 4, "turn_deg": 45, "profile": [[0.396, 1.43], [0, 1.66]]}},
+      {"id": "fence_piers.south_lot", "part": "fence_piers", "face": {"from": [33.125, 0], "to": [33.125, 14]}, "mat": "dress_stone", "boxes": [[-7.64, -7.16, 0, 1.35, -0.24, 0.24], [-7.68, -7.12, 1.35, 1.43, -0.28, 0.28]]},
+      {"id": "fence_piers.south_lot_cap", "part": "fence_piers", "face": {"from": [33.125, 0], "to": [33.125, 14]}, "mat": "dress_stone", "lathe": {"at": [-7.4, 0], "sides": 4, "turn_deg": 45, "profile": [[0.396, 1.43], [0, 1.66]]}},
+      {"id": "fence_iron.south", "part": "fence_iron", "face": {"from": [33.125, 0], "to": [33.125, 14]}, "mat": "iron", "fence": {"s": [-7.1, 6.35], "y": [0.5, 1.12], "panel_m": 0.62, "band_m": 0.17}},
+      {"id": "fence_iron.north", "part": "fence_iron", "face": {"from": [33.125, 0], "to": [33.125, 14]}, "mat": "iron", "fence": {"s": [8.85, 15.03], "y": [0.5, 1.12], "panel_m": 0.62, "band_m": 0.17}},
+      {"id": "fence_iron.return", "part": "fence_iron", "face": {"from": [33.125, 15.38], "to": [26.25, 15.38]}, "mat": "iron", "fence": {"s": [0.3, 6.15], "y": [0.5, 1.12], "panel_m": 0.62, "band_m": 0.17}},
+      {"id": "fence_iron.gate_leaf_south", "part": "fence_iron", "face": {"from": [33.05, 6.95], "to": [32.3, 6.95]}, "mat": "iron", "fence": {"s": [0, 0.66], "y": [0.12, 1.12], "panel_m": 0.62, "band_m": 0.17}},
+      {"id": "fence_iron.gate_leaf_north", "part": "fence_iron", "face": {"from": [33.05, 8.25], "to": [32.3, 8.25]}, "mat": "iron", "fence": {"s": [0, 0.66], "y": [0.12, 1.12], "panel_m": 0.62, "band_m": 0.17}}
+     ],
+     "confidence": "inferred",
+     "sources": [
+      "chicagology_2100_sherman_photo",
+      "aabn_1876_09_30_sherman_2100_plate"
+     ],
+     "note": "T-4953. The parts of the photograph that no kit draws, each laid at the place and size the photograph gives through its solved camera (the flank's after the 146 px shift its solve records): the library pavilion's stone gable with its flared rakes, lattice panel and cross finial, its slated roof behind, and the cornice on its cheek; its stone base, bands, arches and colonnettes; the cornice's dentils; the large dormer's roundel; the 21st Street flank's strip, arched light, sloped basement hoods and bay parapet; the roundel on the stoop's north cheek; the carved boss on the porch's entablature; the landing carried on north of the cluster before the parlour on its stepped stone base, with its rail, its post and its parapet pierced with two rings; the great stack; and the iron fence with its piers. RECONSTRUCTED (liberty L-k01-2100-sherman-1919): the carving's patterns, which the print is too coarse to draw; the pavilion's south side and the bay's west half, which it does not show; the depth of every part that is seen from one side only; and the far end of the 21st Street fence."
     }
    }
   }

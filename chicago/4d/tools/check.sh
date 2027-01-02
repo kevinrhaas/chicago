@@ -2618,6 +2618,11 @@ step "a K01 front block rounds a corner in its own stone (T-3006)" \
 # its window column, and the cornice, the mansard, the gutter and the curb's cresting turn it.
 step "a K01 main body cuts a corner on a canted face, carried through the cornice and the mansard (T-3186)" \
   python3 tools/test_k01_cant_corner.py
+# T-4953: parts a record lays off its own picture, which no kit draws (2100 Prairie's flared
+# stone gable, its great stack, its fence on a stone curb): each refusal, the fence's parts, and
+# only the houses that use the module carry it in their mesh hash.
+step "a K01 record lays applied pieces off its own photograph (T-4953)" \
+  python3 tools/test_k01_applied_work.py
 # T-3186: a portico's columns carved at the capital (1901's Corinthian shafts, the 1898
 # photograph) and a scrolled stoop beside open terraces, its sweep falling straight by `bow`.
 step "a K01 portico's capitals carved and a scrolled stoop beside its open terraces (T-3186)" \

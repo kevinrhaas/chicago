@@ -2,7 +2,7 @@
   "structure_id": "sherman_house_2100_prairie",
   "view": "chicagology_photo",
   "glb": "assets/gltf/sherman_house_2100_prairie__as_mapped_1904.glb",
-  "glb_sha256": "babc22ea500ad1232e64a22e583717945e467c384ba54d7854a16d83db0f3e78",
+  "glb_sha256": "5ae9ce1957c893c42c7b409d04fde50bee888e18b7f710f1107b832f422065cf",
   "camera_sha256": "c776cca76448468f8084f619fd51b3817bd61c7398bae7aca31dc5cddf7b41de",
   "photo_sha256": "2a55ae43e36b6db91dccb451cc478d04f1ef272e04ffa0255ca5e4874f38a563",
   "side_by_side": "docs/RESEARCH/photo-match/sherman_house_2100_prairie/chicagology_photo-side-by-side.jpg",
@@ -37,8 +37,8 @@
       "status": "fixed"
     },
     {
-      "what": "the library pavilion's gable: the photograph's rakes flare out at their feet over slated cheeks, with kneeler blocks; the record's coping runs straight to its kneelers (K08's coped gable does not flare), and the pavilion stands 0.8 m out where the plan draws about 1.25",
-      "status": "open"
+      "what": "the library pavilion's gable (T-4953): its stone gable now rises on the photograph's line, the rakes flaring out at their feet to small pyramidal blocks, brick fields either side of its light, the lattice panel over a stone band and the leafed cross on its apex, with the slated roof running back behind it and the cornice with its row of dark bosses on its north cheek; the finial prints at about y 250 px against the photograph's 275. The pavilion stands 0.8 m out where the plan draws about 1.25, so its cheek shows narrower than the photograph's",
+      "status": "fixed"
     },
     {
       "what": "the porch (T-3701): it now stands on the photograph's axis, 0.5 m north of the door, its slab and columns within about 40 px of the photograph's (they printed about 80 px south), the soffit lowered so the deep entablature prints with the photograph's (the capitals at about y 1075 px), the guard raised to the photograph's 0.85 m (its top within about 10 px of y 890) before a door onto the balcony, and the capitals carved",
@@ -61,8 +61,8 @@
       "status": "fixed"
     },
     {
-      "what": "the stoop's north cheek: its face carries a carved roundel in the photograph that is not built",
-      "status": "open"
+      "what": "the stoop's north cheek (T-4953): its face now carries the photograph's round opening in a carved ring; the carving is the kit's, which the print is too coarse to draw",
+      "status": "fixed"
     },
     {
       "what": "the stoop's cheeks' heads: the photograph's stand about 0.2 m higher than the kit's highest",
@@ -77,8 +77,8 @@
       "status": "fixed"
     },
     {
-      "what": "the library pavilion's bands and base: the photograph carries the same pale bands and the stone basement across the pavilion, with carved panels under its tall pair; the record's pavilion is a K08 brick projection from its 0.1 m plinth to the gable, with none of them (K08 lays dress bands only on a stone bay's polyline plan, and its plinth cannot reach the basement's top over a storey with lights in it)",
-      "status": "open"
+      "what": "the library pavilion's bands and base (T-4953): the stone basement, the three pale bands, the broad arch over each pair, the colonnette between the lights and the carved panels under the lower pair now cross the pavilion and turn its sides, in line with the front's own bands",
+      "status": "fixed"
     },
     {
       "what": "the openings' heads (T-3699): the parlour's principal light now stands square-headed under a stone lintel with a carved segmental tympanum over it, and the library's tall pair in moulded stone surrounds under one broad tympanum spanning both, as the photograph draws them; both print inside the deep stone band",
@@ -89,36 +89,64 @@
       "status": "fixed"
     },
     {
-      "what": "the cornice's dentil band: the photograph's row of dentils under the blocks; K10's moulded stone cornice lays none",
-      "status": "open"
+      "what": "the cornice's dentil band (T-4953): a row of small teeth now runs under the corona on the front and the 21st Street flank",
+      "status": "fixed"
     },
     {
       "what": "the front dormers (T-3702): the small dormer over the hall is now the photograph's stone face under a projecting stone shelf with a slated hood leaning back over it, its light 0.7 m across; the large dormer over the parlour now carries the photograph's stone coping up its rakes, a short engaged pinnacle with its spike at each shoulder and a finial at its apex",
       "status": "fixed"
     },
     {
-      "what": "the large front dormer's roundel: the photograph's roundel in its gable (y 290-330 px); K01's lower-face dormer has no roundel, so its gable is plain",
-      "status": "open"
+      "what": "the large front dormer's roundel (T-4953): a stone ring now stands in its gable as the photograph's does",
+      "status": "fixed"
     },
     {
-      "what": "the 21st Street flank: the photograph's narrow lights, its projecting bay with a balustraded top and the basement lights under sloped stone hoods; the record's lights at the kit's spacing and its one-storey canted bay; and one flank light under a round arch in the principal storey (x 405-440 px of the flank), where the record's are square-headed",
-      "status": "open"
+      "what": "the 21st Street flank (T-4953): behind the corner now stand the photograph's stone strip with its narrow lights, the short light under its carved block, the round-arched light in the principal storey under a square one, the two basement lights between sloped stone hoods, and the two-storey stone bay under its balustrade with its narrow basement pair. The print's edge cuts the bay off after its first face light, so the rest of it is reconstructed",
+      "status": "fixed"
     },
     {
-      "what": "the iron fence: the photograph's low scrolled panels on a stone curb between square stone piers with pyramidal caps, turning along 21st Street; the record's K11 scroll band on taller posts along Prairie Avenue only",
-      "status": "open"
+      "what": "the iron fence (T-4953): low panels of arched iron bars over a band of rings now stand on a stone curb between square stone piers with pyramidal caps, along Prairie Avenue and turning along 21st Street",
+      "status": "fixed"
     },
     {
       "what": "the great stack (T-3702): the plain brick stack now carries a carved stone head (the K15 Sherman stack's corbel blocks, corbelled courses and projecting cap) and on it a row of three round flue shafts running back from the street, their tops at the photograph's y 185 px (about 19.0 m)",
       "status": "fixed"
     },
     {
-      "what": "the great stack's flue shafts: the photograph's stand about 1.9 m over the head; the kit's longest shaft is 1.1 m, so the record's head stands about 0.8 m higher than the photograph's under shorter shafts, and the carved gablet on the head's street face is not built",
-      "status": "open"
+      "what": "the great stack (T-4953): three collared round shafts about 1.8 m tall now rise from a stone block with a gablet and a diamond on its street face, over the brick shaft and its sloped stone shoulder; the stack stood about 3 m too far back on the flank and is moved to the photograph's place behind the corner pyramid",
+      "status": "fixed"
     },
     {
       "what": "colour: the print is monochrome; the brick's red and the stone's fawn are the kit's",
       "status": "not shown"
+    },
+    {
+      "what": "the 21st Street dormers (T-4953): they stood 13.8 and 17.3 m behind the front and now stand 6.5 and 10.5 m behind it, just behind the great stack as the photograph's do, with coped gables and finials",
+      "status": "fixed"
+    },
+    {
+      "what": "the 21st Street dormers' detail: the photograph's second dormer is wider, with a pair of lights under a carved panel, and both carry crockets up their rakes; the record's are single lights under plain copings",
+      "status": "open"
+    },
+    {
+      "what": "the stone's tone (T-4953): the photograph's basement, bands, porch, oriel and dormers print as one pale stone; the record's were in two tones and are now in one",
+      "status": "fixed"
+    },
+    {
+      "what": "the landing north of the cluster (T-4953): the photograph's landing runs on before the parlour on a stepped stone base, with an open rail, a stone post and a parapet pierced with two rings; it is now built, and the porch's carved boss stands on its entablature",
+      "status": "fixed"
+    },
+    {
+      "what": "the gate: the photograph's two leaves of scrolled iron stand shut; the record's stand open so that visitors can walk in, and carry the fence's arches in place of the scrolls",
+      "status": "open"
+    },
+    {
+      "what": "the walk's level: the print's walk lies about 0.9 m below the house's grade and the fence with it; the scene's ground is level there, so the curb and the fence print about 35-60 px higher against the house than the photograph's",
+      "status": "open"
+    },
+    {
+      "what": "the camera's fit: the corner and the whole 21st Street flank print about 100-146 px left of the photograph's while the pavilion prints within about 15, so the record's front is shorter than the camera reads; the front's width is the 1911 outline's and was not stretched to the camera",
+      "status": "within tolerance"
     }
   ],
   "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."

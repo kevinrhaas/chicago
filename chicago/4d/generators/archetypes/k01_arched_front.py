@@ -1234,7 +1234,10 @@ def side_lintel(a, frame, fl):
 def street_iron(a, frame, si, conf):
     """T-3184: a brick front's iron (k01_frontage_params._street_iron), read off 1834's
     photograph: the stoop's rails as `_rails` lays them on an arched front, and each
-    balconette."""
+    balconette. T-4953: and the parts a record lays off its own picture (`applied_work`)."""
+    if si.get("applied"):
+        from . import k01_applied_work
+        k01_applied_work.dress(a, si["applied"], a.p.conf("applied_work"))
     if si.get("stoop_rails"):
         _rails(a, frame, si["stoop_rails"], conf)
     for b in si.get("balconettes", ()):
