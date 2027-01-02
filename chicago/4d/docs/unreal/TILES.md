@@ -513,7 +513,8 @@ Every year, or several:
   streets, walks and yards and the railway's ballast have both.
 - **The river and the lake** (`web_water.py`): colour, waves and wind patches come from `terrain.js` and 1871's `river-water-1871.js`,
   its brown river with the plume in the harbour included. Unreal mirrors the real bank and sky, as strongly as the web's formula
-  gives its picture of the sky; a wave too small for a pixel makes the water rougher.
+  gives its picture of the sky; a wave too small for a pixel makes the water rougher. The small ripple shakes the mirror by the web's
+  tenth, and not at all past 120 m: whole, as every year but 1893 had it, it threw the houses on the far bank up into the sky.
 - **Photographed surfaces** (`web_photos.py`; `photo-surfaces-1871.js` and `groundMaterial` in `landmarks.js`: the stand-in grounds of
   1871 and 1904, 1871's landmarks): brick, boards, dirt, cinders and the rest, and in 1871 the mud, coal and shore stones of the yards.
   `TEXCOORD_1.x` is a corner's photograph: -1 is none, 16 to 31 a heap (`heap-surfaces-1871.js`), 32 more the shore's stones on top
@@ -582,8 +583,8 @@ Every year, or several:
   waves that shake the picture in the water, and the bed in the shallows with its wet edge, from the web's own picture of the depth,
   made in node from the terrain. The palaces in the water are Unreal's own mirror, not the web's twelve boxes. The surface is part
   metal there, because a plain one mirrors eight hundredths at most; what it mirrors and what it sends back add up to the web's in every
-  colour, but what it sends back is nearly grey: the water's green tints the mirror instead, by some three hundredths. The small ripple shakes the mirror by the web's tenth, and not at all
-  past 120 m. Not carried: the wakes of craft under way.
+  colour, but what it sends back is nearly grey: the water's green tints the mirror instead, by some three hundredths.
+  Not carried: the wakes of craft under way.
 
 1933:
 

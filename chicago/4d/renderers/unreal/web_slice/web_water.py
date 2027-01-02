@@ -6,7 +6,9 @@ the lake's long swells, are read from those files and turned into HLSL word by w
 
 What differs, because Unreal mirrors the real bank and sky and the web only a sky colour: the share the web's formula
 gives to its mirror picture is what the surface reflects here, set through the specular value; and waves too small for
-a pixel make the surface rougher by the slope they had, where the web takes a middle colour. The basins of 1893's fair have
+a pixel make the surface rougher by the slope they had, where the web takes a middle colour. The small ripple shakes the
+mirror by the web's own tenth, and not at all past 120 m; the sun's glitter on it, which the web draws with the whole, is
+weaker here for that. The basins of 1893's fair have
 more (web_basin.py), the park's lagoon of 1871 is laid over the lake (web_lagoon.py), and the ponds of 1871 are a surface of
 their own (web_patches.py). Not carried: the waters of 1933's fair, the Moon, the current round the piers (PIER_FLOW). The web's
 moving sunlight (riverGlint) needs nothing here: Unreal lights the same waves already.
@@ -44,9 +46,9 @@ def read(river, sources=(LAKE, RIVER, WIND), lagoon=None, basin=None):
          'waves': between(water, 'vec2 chiWv = ', 'chiWv += ', 'terrain.js: the long waves'),
          'mirror': [float(v) for v in one(water, rf'chiF = pow\(1\.0 - clamp\(dot\(chiV, vec3\(0\.0, 1\.0, 0\.0\)\), 0\.0, 1\.0\), ({NUM})\);.*?clamp\(chiF, 0\.0, ({NUM})\)', 'terrain.js: the share of sky')],
          'river': None, 'lagoon': lagoon, 'basin': basin}
-    if basin:      # what is mirrored leans by a tenth of the small ripple, and far out by none: whole, it throws the picture of a palace up into the sky
-        line = one(water, r'(chiWv \+= [^;]*;)', 'terrain.js: the ripple in the mirror')
-        r['ripple'] = once(line, 'inverseTransformDirection(normal, viewMatrix).xz', 'normalize(vec3(Fine.x, 1.0, Fine.y)).xz', 'terrain.js: the ripple in the mirror')
+    # What is mirrored leans by a tenth of the small ripple, and far out by none: whole, it throws the picture of a house up into the sky.
+    line = one(water, r'(chiWv \+= [^;]*;)', 'terrain.js: the ripple in the mirror')
+    r['ripple'] = once(line, 'inverseTransformDirection(normal, viewMatrix).xz', 'normalize(vec3(Fine.x, 1.0, Fine.y)).xz', 'terrain.js: the ripple in the mirror')
     if not river:
         return r
     said = lambda pattern: [float(v) for v in re.findall(NUM, one(brown, pattern, f'river-water-1871.js: {pattern[6:16]}'))]
@@ -132,8 +134,8 @@ unseen = mix(unseen, gust * gust * ({spread}) + {(1 - CALM) ** 2} * dot(facet.xz
 vec3 vChiWorld = At;
 float chiDist = Far, chiPx = Px;
 {r['swells']}{r['waves']}
-{r['ripple'] if basin else ''}
-vec2 tilt = chiWv{'' if basin else ' + Fine'};
+{r['ripple']}
+vec2 tilt = chiWv;
 {only(basin and web_basin.leaning(basin))}
 float f0 = clamp({sky}pow(1.0 - clamp(V.y, 0.0, 1.0), {power})), 0.0, {most});
 vec3 body = Body * (1.0 - f0);

@@ -1287,6 +1287,22 @@ class WaterTest(unittest.TestCase):
         self.assertNotIn('chiRiv', lake)
         self.assertEqual(code.count('{'), code.count('}'))
 
+    def test_every_year_mirrors_what_the_webs_ray_meets(self):
+        """T-4675: the whole of the small ripple threw the houses on the far bank up into the sky; the web's mirror takes a tenth of it, and none past 120 m."""
+        water, V, works = shader_basin.Water(web_water.read(False)), shader_run_1893.V, shader_run_1893.WORKS
+        for i in range(36):
+            high, turn, far = (0.05, 0.16, 0.4, 0.9)[i % 4], i * 1.1, (8.0, 60.0, 150.0)[i % 3]
+            flat, fine = math.sqrt(1 - high * high), (0.2 * math.sin(i), 0.2 * math.cos(i))
+            (ray, _), (_, lie, _, _) = water.both((1100 + 7.3 * i, 0.0, -250 + 3.1 * i), (flat * math.cos(turn), high, flat * math.sin(turn)), far, fine)
+            sees = works['reflect'](V((-flat * math.cos(turn), -high, -flat * math.sin(turn))), lie)
+            if sees.v[1] > 0.004:      # the web holds a ray that dips under the water at its edge; Unreal mirrors none such
+                self.assertLess(math.dist(ray.v, sees.v), 1e-6, (i, far))
+        lies = lambda fine, far: water.both((1100, 0.0, -250), (0.9, 0.3, 0.2), far, fine)[1][1]
+        self.assertAlmostEqual(math.dist(lies((0.2, 0), 10.0).v, lies((0, 0), 10.0).v), 0.1 * 0.2, 3)
+        self.assertEqual(math.dist(lies((0.2, 0), 130.0).v, lies((0, 0), 130.0).v), 0)
+        for river in (False, True):
+            self.assertIn(web_water.hlsl(web_water.read(river)['ripple']), web_water.code(web_water.read(river)))
+
     def test_the_lagoon_lies_on_1871s_water_where_the_web_finds_it(self):
         basin = web_lagoon.read()
         code = web_water.code(web_water.read(True, lagoon=basin))
