@@ -56,7 +56,8 @@ public:
 		FTransform At, Was;	// Was: where the engine takes them to have been one picture ago, which is what smears or sharpens them
 		int32 Sequence = INDEX_NONE;
 		double Position = 0;
-		bool bNear = false;
+		bool bNear = false;	// with a shadow
+		int32 Level = 0;	// of detail, 0 the nearest: the only one their component draws
 		TArray<float> Own;
 	};
 	/** False when they are not drawn, or are drawn more than once. */
@@ -73,7 +74,8 @@ public:
 
 private:
 	struct FKind { USkeletalMesh* Mesh = nullptr; UAnimSequenceTransformProviderData* Movements = nullptr; };
-	/** Everybody in one dress who is near, with shadows, or far, without. */
+	/** Everybody in one dress, at one level of detail, with shadows or without. The component draws that level and no other: left to choose by itself, the engine
+	    draws a copy that is alone in its component, or in its square of 41 m, in every level whose distances that square touches, one over the other. */
 	struct FGroup {
 		UInstancedSkinnedMeshComponent* Draws = nullptr;
 		UAnimSequenceTransformProviderDataInstance* Plays = nullptr;
@@ -94,11 +96,13 @@ private:
 	void Search(UWorld& World);
 	void StandUp();
 	void TakeAway();
-	void SetLevels(float Fov, float Aspect);
+	void Draw(FGroup& G, int32 Index);
+	/** The group somebody belongs to at this many centimetres. Who is in one stays a little longer than somebody new would. */
+	int32 GroupAt(int32 Dress, double Off, int32 Was) const;
 	void SetGone();
 	FPlay PlayOf(const FChicagoPerson& P, const FChicagoPerson::FAt& At) const;
 	void Play(const FChicagoPerson& P, FState& S, const FChicagoPerson::FAt& At, float Blend);
-	void Enter(int32 Person, bool bNear, const FChicagoPerson::FAt& At);
+	void Enter(int32 Person, int32 Group, const FChicagoPerson::FAt& At);
 	void Leave(FState& S);
 	void Update(const FVector& Eye, bool bAll, float Delta);
 
@@ -106,10 +110,11 @@ private:
 	UPROPERTY(Transient) TArray<TObjectPtr<UObject>> Kept;
 	FChicagoPeople Here;
 	TArray<FKind> Kinds;
-	TArray<FGroup> Groups;	// two to a dress: far, near
+	static constexpr int32 Levels = 3;
+	TArray<FGroup> Groups;	// for a dress, each level without shadows and with them
 	TArray<FState> States;
 	double Now = 0, Cost = 0;
 	float FixedWas = -1;
-	FVector4f LevelsWas = FVector4f(0, 0, 0, 0);
+	FBox Town = FBox(ForceInit);	// all the ways and places
 	bool bSearched = false, bUp = false;
 };

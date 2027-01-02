@@ -7,6 +7,7 @@
     python3 life_app.py film  --app <app> --views <views.json> --out <new dir> --seconds 12
     python3 life_app.py rest  --app <app> --life <life export> --out <new dir> [--who <id>]
     python3 life_app.py gone  --app <app> --views <views.json> --out <new dir>
+    python3 life_app.py levels --app <app> --life <life export> --out <new dir>
     python3 life_app.py cost  --app <app> --route <routes/...txt> --out <new dir> [--order on,off,off,on]
 
 `hold` reads back from the running app what is drawn of everybody (ChicagoLifeTest.h) and compares it with people.json, which the
@@ -15,6 +16,7 @@ binary and the same cooked town, and delete it: a packaged app can save no pictu
 metres and degrees.
 `rest` films a walker who stands still between two ways, and holds the running picture against the same man with the clock held: a smear shows in no held picture.
 `gone` says whether nobody is drawn beyond chicago.People.GoneM when it is set in the running app.
+`levels` takes people from close by as the app shows them and in each farther level alone, and says whether one level is drawn over another.
 `dyed` takes pictures without light and looks for everybody's own colours in them. `cost` runs the app as it was packaged along one route with the people and without, and compares the medians.
 """
 import argparse
@@ -320,6 +322,10 @@ def hold(a):
     check('and turned within a degree', turned[0] < 1, f'at most {turned[0]:.3f} degrees: {turned[1]}')
     check('as tall as the list has them, in their own colours', size < 1e-3 and dyed < 1e-3, f'heights within {size:.5f}, colours within {dyed:.5f}')
     check('each does what the list says, and legs keep step with the ground', not wrong_play and phase < .004, f'read back from what plays; {len(wrong_play)} wrong {wrong_play[:3]}; steps within {phase * 1000:.1f} ms; {late} far off about to stop')
+    begins = (0, 30, 60, 1e9)       # chicago.People.Level1M and Level2M; who is in a level stays until a tenth farther than it ends, while the clock runs
+    apart = lambda r: max(begins[int(r['level'])] - float(r['off']), float(r['off']) - begins[int(r['level']) + 1] * (1.1 if r['how'] != 'held' else 1))
+    wrong = [(r['id'], r['level'], r['off']) for r in rows if apart(r) > .1]
+    check('and each in the level of detail of their distance', not wrong, f"{dict(sorted(collections.Counter(r['level'] for r in rows).items()))}; not: {wrong[:3]}")
     held = [r for r in rows if r['how'] == 'held' and r['ground'] != 'none']
     off = sorted((abs(float(r['ground']) - float(r['up'])), r['id']) for r in held)
     beside = collections.Counter(k for d, k in off if d > .05)
@@ -383,6 +389,57 @@ def along_the_street(m, clock, most, near=3.5, far=15, wide=60):
         seen.update(best[5])
         views.append({'name': f'dyed_{len(views):02d}', 'e': round(best[1], 2), 'n': round(best[2], 2), 'eye': round(best[4], 2), 'heading': round(best[3], 2), 'pitch': -2, 'hfov': wide, 'clock': clock})
     return views
+
+
+def portraits(m, most, far=3.2):
+    """People of every dress from close by, in the middle of their way or where they stand: [view]. Those who are alone in their dress come first."""
+    from life_read import where
+    tall = {'child_toddler_1812': .56, 'child_boy_1812': .72, 'child_girl_1812': .72}
+    place = lambda p, t: where(p['path'], t)[:3] if p.get('path') else (*p['place'][:2], p['heading_deg'])
+    rows = []
+    for p in m['people']:
+        w, t = p.get('path'), 20.
+        if w:
+            t = round((w['length_m'] / w['speed_m_s'] * .45 - w['start_s']) % w['round_s'], 3)
+        e, n, face = place(p, t)
+        alone = min((math.dist((e, n), place(q, t)[:2]) for q in m['people'] if q['dress'] == p['dress'] and q is not p), default=999)
+        size = p['looks']['height'] * tall.get(p['dress'], 1)
+        ground = p['place'][2] if not w else w['ground'][len(w['ground']) // 2][1]
+        a, off = math.radians(face + 12), far * max(size, .6)
+        rows.append((-alone, p['dress'], {'name': p['id'], 'e': round(e + off * math.sin(a), 3), 'n': round(n + off * math.cos(a), 3), 'eye': round(ground + size, 3), 'heading': round((math.degrees(a) + 180) % 360, 2), 'pitch': -2, 'hfov': 60, 'clock': t}))
+    views, had = [], collections.Counter()
+    for _, dress, view in sorted(rows, key=lambda r: r[:2]):
+        if had[dress] < math.ceil(most / len(m['dresses'])):
+            views.append(view)
+            had[dress] += 1
+    return views[:most]
+
+
+def levels(a):
+    """Is one level of detail drawn, and no other over it? Where a farther level alone shows somebody and the picture as shipped shows the street, that level is not in it."""
+    import numpy as np
+    from PIL import Image
+    top, views = a.out, a.out / 'views.json'
+    views.write_text(json.dumps(portraits(lb.verify(a.life), a.most), indent=1))
+    a.views, more = views.resolve(), a.also + UNLIT
+    for name, also in (('shipped', ''), ('again', ''), ('middle', ',chicago.People.Level1M .1,chicago.People.Level2M 99999'), ('farthest', ',chicago.People.Level1M .1,chicago.People.Level2M .1'),
+                       ('nobody', ',ShowFlag.SkeletalMeshes 0,ShowFlag.InstancedSkinnedMeshes 0')):
+        a.out, a.also = top / name, more + also
+        a.out.mkdir(exist_ok=True)
+        shots(a)
+    rows = []
+    for v in json.loads(views.read_text()):
+        at = {k: np.asarray(Image.open(top / k / f"{v['name']}.png").convert('RGB')).astype(int) for k in ('shipped', 'again', 'middle', 'farthest', 'nobody')}
+        high, wide = at['nobody'].shape[:2]
+        box = slice(int(high * .08), int(high * .97)), slice(int(wide * .34), int(wide * .66))
+        there = {k: (abs(x - at['nobody']).max(2) > 24)[box] for k, x in at.items() if k != 'nobody'}
+        rows.append({'id': v['name'], 'fill': int(there['shipped'].sum()), 'moved': int((abs(at['shipped'] - at['again']).max(2) > 24)[box].sum()), **{k: int((there[k] & ~there['shipped']).sum()) for k in ('middle', 'farthest')}})
+    seen = [r for r in rows if r['fill'] > 2000]
+    over = [r['id'] for r in seen if min(r['middle'], r['farthest']) < a.least]
+    out = {'people': len(rows), 'seen': len(seen), 'drawn_in_two_levels': over, 'least_outside_the_shipped_picture_px': {k: min((r[k] for r in seen), default=0) for k in ('middle', 'farthest')}}
+    (top / 'levels.json').write_text(json.dumps({**out, 'rows': rows}, indent=1) + '\n')
+    print(json.dumps(out))
+    sys.exit(len(seen) < .8 * len(rows) or bool(over))
 
 
 def dyed(a):
@@ -449,7 +506,7 @@ def dyed(a):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     does = p.add_subparsers(dest='do', required=True)
-    for name, run in (('hold', hold), ('shots', shots), ('dyed', dyed), ('film', film), ('rest', rest), ('gone', gone), ('cost', cost)):
+    for name, run in (('hold', hold), ('shots', shots), ('dyed', dyed), ('film', film), ('rest', rest), ('gone', gone), ('levels', levels), ('cost', cost)):
         q = does.add_parser(name)
         q.set_defaults(run=run)
         q.add_argument('--app', type=Path, required=True)
@@ -470,7 +527,11 @@ def main():
             q.add_argument('--life', type=Path, required=True)
             q.add_argument('--views', type=Path, help='made from the list when it is left out')
             q.add_argument('--most', type=int, default=12)
-        if name in ('shots', 'dyed', 'gone'):
+        if name == 'levels':
+            q.add_argument('--life', type=Path, required=True)
+            q.add_argument('--most', type=int, default=40)
+            q.add_argument('--least', type=int, default=40, help='pixels of a farther outline that must be street in the shipped picture')
+        if name in ('shots', 'dyed', 'gone', 'levels'):
             q.add_argument('--hold', type=float, default=4, help='seconds before each picture')
         if name == 'film':
             q.add_argument('--seconds', type=float, default=12)

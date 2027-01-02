@@ -3,6 +3,7 @@
 #include "Animation/AnimSequenceTransformProviderData.h"
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
+#include "Camera/PlayerCameraManager.h"
 #include "ChicagoLife.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/World.h"
@@ -64,6 +65,8 @@ void UChicagoLifeTest::Look(const FVector& At, const FRotator& Turn, float Wide)
 
 void UChicagoLifeTest::Tell(const UChicagoLife& Life, const TCHAR* How) const {
 	const TArray<FChicagoPerson>& People = Life.List().People;
+	const APlayerController* PC = GetWorld()->GetFirstPlayerController();
+	const FVector Eye = PC && PC->PlayerCameraManager ? PC->PlayerCameraManager->GetCameraLocation() : FVector::ZeroVector;
 	for (int32 I = 0; I < People.Num(); ++I) {
 		UChicagoLife::FShown S;
 		if (!Life.Shown(I, S)) { UE_LOG(LogTemp, Display, TEXT("CHICAGO_LIFE_MISSING clock=%.4f id=%s"), Life.Clock(), *People[I].Id); continue; }
@@ -73,8 +76,8 @@ void UChicagoLifeTest::Tell(const UChicagoLife& Life, const TCHAR* How) const {
 		const bool bHit = GetWorld()->LineTraceSingleByObjectType(Hit, At + FVector(0, 0, 60), At - FVector(0, 0, 60), FCollisionObjectQueryParams(ECC_WorldStatic));
 		FString Own;
 		for (float V : S.Own) Own += FString::Printf(TEXT("%.4f,"), V);
-		UE_LOG(LogTemp, Display, TEXT("CHICAGO_LIFE_AT how=%s clock=%.4f id=%s dress=%s e=%.4f n=%.4f up=%.4f heading=%.3f height=%.4f plays=%d position=%.4f near=%d ground=%s own=%s"), How, Life.Clock(), *People[I].Id,
-			*Life.List().Dresses[People[I].Dress].Name, At.X / 100, -At.Y / 100, At.Z / 100, Mod360(S.At.Rotator().Yaw + 180), S.At.GetScale3D().Z, S.Sequence, S.Position, S.bNear,
+		UE_LOG(LogTemp, Display, TEXT("CHICAGO_LIFE_AT how=%s clock=%.4f id=%s dress=%s e=%.4f n=%.4f up=%.4f heading=%.3f height=%.4f plays=%d position=%.4f near=%d level=%d off=%.3f ground=%s own=%s"), How, Life.Clock(), *People[I].Id,
+			*Life.List().Dresses[People[I].Dress].Name, At.X / 100, -At.Y / 100, At.Z / 100, Mod360(S.At.Rotator().Yaw + 180), S.At.GetScale3D().Z, S.Sequence, S.Position, S.bNear, S.Level, FVector::Dist(Eye, At) / 100,
 			bHit ? *FString::Printf(TEXT("%.4f"), Hit.ImpactPoint.Z / 100) : TEXT("none"), *Own);
 	}
 	UE_LOG(LogTemp, Display, TEXT("CHICAGO_LIFE_COUNT how=%s clock=%.4f people=%d copies=%d"), How, Life.Clock(), People.Num(), Life.Copies());

@@ -3,7 +3,6 @@
 #include "Animation/AnimSequenceTransformProviderData.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/InstancedSkinnedMeshComponent.h"
-#include "Engine/GameViewportClient.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -12,12 +11,11 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Serialization/MemoryReader.h"
-#include "UnrealClient.h"
 
 namespace {
 constexpr uint32 Magic = 0x464C4843;	// "CHLF"
 constexpr float BlendS = .25f;	// from standing into walking and back
-constexpr float LateShare = 1.1f;	// how much farther than where shadows begin somebody must go to lose theirs again
+constexpr float LateShare = 1.1f;	// how much farther than where shadows or a level begin somebody must go to lose them again
 /** A walker is put somewhere new as soon as they have gone this far across the picture (about a third of a pixel). */
 constexpr double ShiftRad = .0003;
 constexpr double ShiftCm = 3;	// and never stand farther than this behind where they are, however far off
@@ -162,32 +160,38 @@ void UChicagoLife::StandUp() {
 	USceneComponent* Root = NewObject<USceneComponent>(Home);
 	Home->SetRootComponent(Root);
 	Root->RegisterComponent();
-	FBox All(ForceInit);
+	Town = FBox(ForceInit);
 	for (const FChicagoPerson& P : Here.People) {
-		All += FVector(P.E, -P.N, P.Up) * 100;
-		if (P.bWalks) for (const FVector2f& X : {P.From, P.To}) for (const FVector2f& G : {P.Ground[0], P.Ground.Last()}) All += FVector(X.X, -X.Y, G.Y) * 100;
+		Town += FVector(P.E, -P.N, P.Up) * 100;
+		if (P.bWalks) for (const FVector2f& X : {P.From, P.To}) for (const FVector2f& G : {P.Ground[0], P.Ground.Last()}) Town += FVector(X.X, -X.Y, G.Y) * 100;
 	}
-	Groups.SetNum(Kinds.Num() * 2);
-	for (int32 I = 0; I < Groups.Num(); ++I) {
-		const FKind& K = Kinds[I / 2];
-		FGroup& G = Groups[I];
-		// The order matters: the movements are bound to the mesh the component holds, and both before it is drawn.
-		G.Draws = NewObject<UInstancedSkinnedMeshComponent>(Home);
-		G.Draws->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		G.Draws->SetCanEverAffectNavigation(false);
-		G.Draws->SetSkinnedAssetAndUpdate(K.Mesh);
-		G.Draws->SetCastShadow(I % 2 == 1);
-		G.Draws->SetNumCustomDataFloats(Here.Numbers);
-		G.Draws->SetHasPerInstancePrevTransforms(true);
-		G.Draws->SetPrimitiveBoundsOverride(All.ExpandBy(400));	// the same whoever is where: nobody's step makes the engine measure it anew
-		G.Plays = UAnimSequenceTransformProviderDataInstance::CreateAnimSequenceTransformProviderDataInstance(K.Movements, G.Draws);
-		G.Draws->SetTransformProvider(G.Plays);
-		G.Draws->SetupAttachment(Root);
-		Kept.Add(G.Plays);
-	}
+	Groups.SetNum(Kinds.Num() * Levels * 2);
+	for (int32 I = 0; I < Groups.Num(); ++I) Draw(Groups[I], I);
 	SetGone();
 	States.SetNum(Here.People.Num());
 	bUp = true;
+}
+
+void UChicagoLife::Draw(FGroup& G, int32 Index) {
+	const FKind& K = Kinds[Index / (Levels * 2)];
+	// The order matters: the movements are bound to the mesh the component holds, and both before it is drawn.
+	G.Draws = NewObject<UInstancedSkinnedMeshComponent>(Home);
+	G.Draws->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	G.Draws->SetCanEverAffectNavigation(false);
+	G.Draws->SetSkinnedAssetAndUpdate(K.Mesh);
+	G.Draws->SetCastShadow(Index % 2 == 1);
+	// One level for all its copies. The engine keeps the switch from code, but not from the editor or from its property.
+	const FBoolProperty* Choose = FindFProperty<FBoolProperty>(UInstancedSkinnedMeshComponent::StaticClass(), TEXT("bUseGpuLodSelection"));
+	if (Choose) Choose->SetPropertyValue_InContainer(G.Draws, false);
+	else UE_LOG(LogTemp, Error, TEXT("CHICAGO_LIFE this engine has no bUseGpuLodSelection: people would be drawn in several levels at once"));
+	G.Draws->SetForcedLOD(FMath::Min(Index / 2 % Levels + 1, K.Mesh->GetLODNum()));	// 1 is the nearest: 0 would leave the choice to the engine
+	G.Draws->SetNumCustomDataFloats(Here.Numbers);
+	G.Draws->SetHasPerInstancePrevTransforms(true);
+	G.Draws->SetPrimitiveBoundsOverride(Town.ExpandBy(400));	// the same whoever is where: nobody's step makes the engine measure it anew
+	G.Plays = UAnimSequenceTransformProviderDataInstance::CreateAnimSequenceTransformProviderDataInstance(K.Movements, G.Draws);
+	G.Draws->SetTransformProvider(G.Plays);
+	G.Draws->SetupAttachment(Home->GetRootComponent());
+	Kept.Add(G.Plays);
 }
 
 void UChicagoLife::TakeAway() {
@@ -196,7 +200,6 @@ void UChicagoLife::TakeAway() {
 	for (const FGroup& G : Groups) Kept.Remove(G.Plays);
 	Groups.Reset();
 	States.Reset();
-	LevelsWas = FVector4f(0, 0, 0, 0);
 	bUp = false;
 }
 
@@ -206,17 +209,14 @@ void UChicagoLife::SetGone() {
 	for (const FGroup& G : Groups) G.Draws->SetCullDistances(0, Gone);
 }
 
-void UChicagoLife::SetLevels(float Fov, float Aspect) {
-	// The engine changes to the next level at a size on the screen, which it measures with the diagonal of the mesh's box.
-	// Worked out from metres and the view, a level stands for the same metres in any view.
-	const FVector4f Is(Fov, Aspect, CVarLevel1.GetValueOnGameThread(), CVarLevel2.GetValueOnGameThread());
-	if (Is.Equals(LevelsWas, .01f)) return;
-	LevelsWas = Is;
-	const float Wide = Aspect / FMath::Tan(FMath::DegreesToRadians(Fov / 2));
-	for (const FKind& K : Kinds)
-		for (int32 L = 1; L < K.Mesh->GetLODNum(); ++L)
-			K.Mesh->GetLODInfo(L)->ScreenSize = FPerPlatformFloat(Wide * float(K.Mesh->GetBounds().BoxExtent.Length() / 100) / FMath::Max(1.f, L == 1 ? Is.Z : Is.W));
-	for (const FGroup& G : Groups) if (G.Draws->IsRegistered()) G.Draws->MarkRenderStateDirty();
+int32 UChicagoLife::GroupAt(int32 Dress, double Off, int32 Was) const {
+	const int32 WasLevel = Was == INDEX_NONE ? 0 : Was / 2 % Levels;
+	const bool bWasNear = Was != INDEX_NONE && Was % 2 == 1;
+	const double Starts[] = {CVarLevel1.GetValueOnGameThread() * 100., CVarLevel2.GetValueOnGameThread() * 100.};
+	int32 Level = 0;
+	for (int32 L = 1; L < Levels; ++L) if (Off >= Starts[L - 1] * (Was != INDEX_NONE && WasLevel < L ? LateShare : 1)) Level = L;
+	const bool bNear = Off < CVarShadow.GetValueOnGameThread() * 100. * (bWasNear ? LateShare : 1);
+	return (Dress * Levels + Level) * 2 + bNear;
 }
 
 /* ---- what they do ---- */
@@ -260,10 +260,10 @@ void UChicagoLife::Play(const FChicagoPerson& P, FState& S, const FChicagoPerson
 	G.bMoved = true;
 }
 
-void UChicagoLife::Enter(int32 Person, bool bNear, const FChicagoPerson::FAt& At) {
+void UChicagoLife::Enter(int32 Person, int32 Group, const FChicagoPerson::FAt& At) {
 	const FChicagoPerson& P = Here.People[Person];
 	FState& S = States[Person];
-	S.Group = P.Dress * 2 + bNear;
+	S.Group = Group;
 	FGroup& G = Groups[S.Group];
 	S.Track = G.Free.Num() ? G.Free.Pop() : G.Plays->AllocateTrack();
 	Play(P, S, At, 0);
@@ -284,32 +284,32 @@ void UChicagoLife::Leave(FState& S) {
 }
 
 void UChicagoLife::Update(const FVector& Eye, bool bAll, float Delta) {
-	const double Shade = CVarShadow.GetValueOnGameThread() * 100;
 	for (int32 I = 0; I < Here.People.Num(); ++I) {
 		const FChicagoPerson& P = Here.People[I];
 		FState& S = States[I];
 		const bool bNew = S.Group == INDEX_NONE;
 		const double Off = bNew ? 0 : FVector::Dist(Eye, S.Last.GetLocation());
 		const bool bDue = bNew || bAll || P.bWalks && (!S.bMoves || (Now - S.Moved) * P.Pace * 100 >= FMath::Min(Off * ShiftRad, ShiftCm));	// who rests may be turning
-		if (!bNew && !bDue && (Off < Shade) == (S.Group % 2 == 1)) continue;
+		// Where the clock is held still a picture is the same whichever way the visitor came.
+		const int32 Was = FixedWas >= 0 ? INDEX_NONE : S.Group;
+		if (!bDue && GroupAt(P.Dress, Off, Was) == S.Group) continue;
 		const FChicagoPerson::FAt At = P.Where(Now);
 		const FTransform To = FChicagoPerson::Place(At, P.Height);
-		const double Far = FVector::Dist(Eye, To.GetLocation());
-		const bool bWasNear = !bNew && S.Group % 2 == 1, bNear = Far < (bWasNear ? Shade * LateShare : Shade);
-		if (bNew || bNear != bWasNear) {
+		const int32 Group = GroupAt(P.Dress, FVector::Dist(Eye, To.GetLocation()), Was);
+		if (Group != S.Group) {
 			if (!bNew) Leave(S);
-			Enter(I, bNear, At);
+			Enter(I, Group, At);
 			continue;
 		}
 		if (bAll || At.Leg != S.Leg) Play(P, S, At, bAll ? 0.f : BlendS);
 		if (!bAll && !P.bWalks) continue;
 		// Where they were one picture ago, for the blur: they may not have been moved in every one.
 		const double Ago = Now - S.Moved;
-		const FTransform Was = bAll || Ago <= 0 ? To : Ago <= Delta * 1.01 ? S.Last : FTransform(To.GetRotation(), FMath::Lerp(To.GetLocation(), S.Last.GetLocation(), Delta / Ago), To.GetScale3D());
+		const FTransform Before = bAll || Ago <= 0 ? To : Ago <= Delta * 1.01 ? S.Last : FTransform(To.GetRotation(), FMath::Lerp(To.GetLocation(), S.Last.GetLocation(), Delta / Ago), To.GetScale3D());
 		// Who has just stopped is sent once more: the engine keeps the place before until it is told another, and would smear them all through their rest.
-		const bool bGoes = !To.Equals(Was, .001);
+		const bool bGoes = !To.Equals(Before, .001);
 		if (bAll || bGoes || S.bGoing || !To.Equals(S.Last, .001)) {
-			Groups[S.Group].Draws->SetInstanceTransforms(S.Copy, To, Was, true);
+			Groups[S.Group].Draws->SetInstanceTransforms(S.Copy, To, Before, true);
 			Groups[S.Group].bMoved = true;
 			S.bGoing = bGoes;
 		}
@@ -317,7 +317,7 @@ void UChicagoLife::Update(const FVector& Eye, bool bAll, float Delta) {
 		S.Moved = Now;
 	}
 	for (FGroup& G : Groups) {
-		if (!G.Draws->IsRegistered()) G.Draws->RegisterComponent();
+		if (!G.Draws->IsRegistered()) { if (G.Draws->GetInstanceCount()) G.Draws->RegisterComponent(); }
 		else if (G.bMoved) G.Draws->MarkRenderInstancesDirty();
 		G.bMoved = false;
 	}
@@ -341,9 +341,6 @@ void UChicagoLife::Tick(float Delta) {
 	FixedWas = Fixed;
 	Now = Fixed >= 0 ? double(Fixed) : World->GetTimeSeconds();
 	if (!bUp) StandUp();
-	FVector2D Screen(16, 9);
-	if (const UGameViewportClient* V = World->GetGameViewport()) V->GetViewportSize(Screen);
-	SetLevels(PC->PlayerCameraManager->GetFOVAngle(), Screen.Y > 0 ? float(Screen.X / Screen.Y) : 16.f / 9);
 	SetGone();
 	Update(PC->PlayerCameraManager->GetCameraLocation(), bAll, Delta);
 	Cost = (FPlatformTime::Seconds() - Began) * 1000;
@@ -367,6 +364,8 @@ bool UChicagoLife::Shown(int32 Person, FShown& Out) const {
 	Out.Sequence = Plays->GetSequenceIndex(S.Track, 0);
 	Out.Position = Plays->GetPosition(S.Track, 0).TargetPosition;
 	Out.bNear = S.Group % 2 == 1;
+	// As the component has it, not as it was worked out.
+	Out.Level = C->GetForcedLOD() - 1;
 	Out.Own.SetNumZeroed(Here.Numbers);
 	return C->GetCustomData(S.Copy, Out.Own);
 }

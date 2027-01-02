@@ -479,6 +479,7 @@ python3 life_app.py hold  --app <app> --life <life export> --out <dir>         #
 python3 life_app.py dyed  --app <app> --life <life export> --out <dir>         # everybody's own colours, found in pictures
 python3 life_app.py rest  --app <app> --life <life export> --out <dir>         # a walker at rest: as sharp as with the clock held?
 python3 life_app.py gone  --app <app> --views <views.json> --out <dir>         # is nobody drawn beyond chicago.People.GoneM?
+python3 life_app.py levels --app <app> --life <life export> --out <dir>        # is everybody drawn in one level of detail, and not in two at once?
 python3 life_app.py shots | film | cost ...                                    # pictures, a film, what they cost
 node life_views.mjs --life <life export> --spots <spots.json> --out <dir>      # the web's side of a pair, and the eye and the moment for `shots`
 python3 test_join_people.py --export <life export>
@@ -502,7 +503,19 @@ hair, three for each of up to nine garments. Below nought the dress keeps its ow
 **The packed list** is `Content/ChicagoData/Life/<year>/people.bin`; `life_year.py` has its form. One that is missing, cut short or changed is brought again by the same command. The 10 cm steps of the board walks are eased over
 30 cm there, and stay within 3 cm of the exported ground.
 
-**In the app** (`ChicagoLife.cpp`) each dress has two components of its own, near with shadows and far without, outside every level that streams. Walkers follow the
+**What lies under a garment is cut away** (`cut_under` in `join_people.py`). The pieces of a dress have weights of their own, so in a stride a frock came out through the pinafore
+over it, 130 to 420 square centimetres at the worst, a knee or a hip through trousers, a shirt through their seat. Nobody can see a face with cloth over all its corners and all round them, so it goes;
+along every edge of the outer piece a strip of 3 cm of the inner one stays and is pressed 5 to 10 mm under it, with its long faces split there first. Between the legs no cloth lies along the skin's
+own normal, and at the farther levels the thighs stand out through the trousers: skin with half of all directions round it filled by one garment goes too. An apron or a pinafore hangs on the weights of the
+cloth right under it. All ten dresses together have 4% fewer faces by it at the first level, 3% more at the second and 15% more at the third. `test_join_people.py` moves each dress and measures what still comes out,
+and how much skin shows between knee and hip from twelve sides: 12 square centimetres in the worst picture is the limit of both, and `--uncut` shows that they fail without the cut. The first looks at cloth and skin
+of the trunk and legs, not at arms, collars, hats or shoes.
+A pinafore can no longer be taken off somebody by hiding it: there is no frock behind it.
+
+**In the app** (`ChicagoLife.cpp`) each dress has six components of its own, one for each level of detail with shadows and one without, outside every level that streams. Each draws its one level,
+and the code puts everybody into the one for their distance. Until 2 January 2027 a dress had two, and the engine chose the level copy by copy: it asks no copy that is alone in its component, or alone in its square of 41 m there,
+and draws it in every level whose distances that square touches, one over the other (`InstanceCullingContext.cpp`, `SingleInstanceProcessingMode`). So it was with at least half the people close up: one reading found 21 of 40, `life_app.py levels` all 35 it saw.
+For the same reason a copy that is alone is not held to `chicago.People.GoneM`. Walkers follow the
 formula above with the world's clock, `walk` runs at pace / (the dress's pace x their height), and every leg and rest starts its movement anew with a quarter of a second between
 them. Who stands costs nothing once they stand; a walker is moved when they would have gone a third of a pixel. No ray is cast.
 The engine keeps for each copy where it was one picture ago, and keeps it until it is told another: who has stopped is therefore sent once more, or they would be drawn smeared,
@@ -525,16 +538,18 @@ under it. The skin surface adds what is missing from the level's own sky light, 
 
 | | |
 |---|---|
-| place, at eight held clocks and while flying 830 m | at most 3.2 cm from `people.json`, 0.04 degrees |
-| doubled or missing | nobody, in 2,467 pictures of the flight |
+| place, at eight held clocks and while flying 830 m | at most 3.4 cm from `people.json`, 0.04 degrees |
+| doubled or missing | nobody, in 2,486 pictures of the flight |
 | nearest two who stand | over 0.6 m; 33 pairs were nearer before, counting who stood in a walker's way; 26 people were moved for it, and 29 for a floor, by at most 1.2 m |
 | a floor under both shoes, by the export | all 271 who stand; 21 had a shoe over or under it before |
 | the app's solid ground under their feet | 98.2% of 3,200 places within 5 cm; `hold` wants 97% |
 | the waistcoat over the shoulder, at its narrowest | 5.1, 2.7 and 3.0 cm at the three levels; before, 2.1, 0 and 0 |
 | what plays | the movement, and the moment in it within 3 ms, read back from the engine and not worked out again |
-| drawn smeared at rest | 172 of 158,511 pictures of somebody at rest (121 and 208 in other runs): one each when somebody 70 m off or farther stops, told one picture late, under a third of a pixel |
-| a resting walker close up | 0.89 as sharp as with the clock held; 0.72 before they were sent once more |
+| drawn smeared at rest | 75 of 159,094 pictures of somebody at rest (68 to 208 in other runs): one each when somebody 70 m off or farther stops, told one picture late, under a third of a pixel |
+| a resting walker close up | 0.88 as sharp as with the clock held; 0.72 before they were sent once more |
 | a shoe that is down | at most 1.9 cm in a whole stride, 1.35 cm more than in the file |
+| drawn in one level of detail | all 35 people seen of 38 tried close up; in the app before this, none of the same 35 |
+| cloth torn open, or skin between knee and hip, walking or talking | at most 11.9 and 1.1 square centimetres in the worst picture; before, 417 and 75 |
 | own colours, read off pictures without light | 35 of 36 people match their own best; the last stands behind a fence |
 | cost along `lake_street` | 0.7 to 1.1 ms of graphics time in 13 to 16 at 3840x2160, 0.07 ms of the game thread; four runs each way, in neighbouring pairs 0.74, 0.74 and 1.08 ms. The fourth pair gave 3.3 and does not count: between its two runs the whole Mac grew 3 ms slower, and stayed so without people too. At 1600x900 the app keeps to 120 pictures a second, the chip idles and the cost does not show |
 
@@ -542,8 +557,7 @@ At some moment 14 of 400 are where the app's solid ground is not what is drawn u
 their middle over a gap between two boards, which bear both shoes. `milow_john` stands in a fence, as on the web, whose rail is 27 cm above his feet; the others walk, and pass an edge
 or something solid that rises 46 to 59 cm.
 
-**To see a farther level close up** use the engine's `r.ForceLOD 1` or `2`, not `Level1M`: set to a metre or two that left the dresses with a hat at the nearest level,
-probably because the engine holds such a size on the screen only up to 8.
+**To see a farther level close up** set `chicago.People.Level1M 0.1` and `chicago.People.Level2M` to 99999 for the second or 0.1 for the third. The engine's `r.ForceLOD` does not reach these components.
 
 **Measure the cost where the chip is busy**: `life_app.py cost --res 3840x2160 --also ',r.ScreenPercentage 100'`. Compare runs next to each other, not
 days apart. **Single slow pictures come with and without people**: the slowest of a run was 21 to 38 ms with them and 16 to 34 without here, and up to 118 ms with them in another reader's
@@ -551,9 +565,16 @@ runs. What makes them is not known.
 
 **Not the web's yet**: everybody in a dress has its one face, build and cut of hair; `looks.build` and `looks.hair_cut` are in the export
 and are not drawn. Cloth is plain: no weave, pattern, fold or braces as on the web's nearest figures. Work is shown as standing. What a haul
-has in hand, and whoever is on or with a wagon, are not there. Nobody looks at the visitor or steps aside. Under a raised arm
-a little skin shows at the armhole; at the farthest level a patch of it, some 4 cm, comes through a talker's sleeve; and the dress `settler` shows a thin line of its shirt through the seat of the trousers
-(on the web too, at its farthest level).
+has in hand, and whoever is on or with a wagon, are not there. Nobody looks at the visitor or steps aside. `not_worn` is exported and not read: four girls wear a pinafore and five women in the
+dress of `flynn_mary` an apron that they have put off on the web. The shoe of `child_boy` comes out through the back of his trouser leg in part of the stride, a few centimetres near by and a patch at the
+farthest level, and so does the heel of `flynn_mary` through her frock at the farthest. Specks of the frock, 1 to 3 cm, still show by the side fold of a pinafore in part of the stride, a patch of the collar on the neck of
+`peck_philip`, and a thin gap may show over the apron's band of the working women.
+The web has the frock through the pinafore and the shirt through the seat of `settler` (a gash some 10 cm wide, at its levels 1, 2 and 3) as well; here they are mended.
+
+**What the web's own places and ways do, and was left.** `milow_john` stands in a fence and `rc_abrams_john_wife` touches a woodpile. Eleven walkers pass through something solid in part of their
+way: `fullerton_alexander`, `rc_fisk_anna_2` and `rc_murphy_thomas` a post of a shop front, `rc_crandall_benjamin`, `rc_forsyth_william_child_1` and `rc_woodruff_eliza_4` a fence,
+`rc_bourassa_madeleine_4` and `rc_lyman_ruth_1` a woodpile, `rc_chapman_george_child_1` and `rc_ingersoll_chester_child_2` goods in a yard, `rc_kinzie_james_child_3` the corner of the Green Tree Tavern.
+One pair of children walk through each other where their ways cross. `life_ground.py` and the room that is made for everybody look at who stands, not at ways.
 
 **Do not look for the same people in the same places** in a pair of pictures. Walkers whom the web has made whole figures run on a clock of their own there. Who stands is moved
 there too, near the visitor: along Lake Street, at 19 spots, 45 stood where the app has them, 23 elsewhere, most of them a step forward, and 21 were on the web only.
