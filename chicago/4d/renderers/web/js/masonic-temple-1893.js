@@ -9,10 +9,10 @@ import { createFacadeKit, finish, tone, frame, along } from './facade-kit-1893.j
 export const MASONIC_ROOF=92;
 const APEX=92.05, RIDGE=90.7, EAVE=80, RUN=7.6;
 
-const granite=finish('#b5ae9f','stone'), dressed=finish('#bab3a5','dressed'), dressedDark=finish('#968e80','dressed');
-const brick=finish('#b3aa9a','brick'), brickDark=finish('#978e7e','brick'), terra=finish('#b8b0a1','dressed'), terraDark=finish('#938a7b','dressed');
-const slate=finish('#706e6a','slate'), copper=finish('#5f6059','metal'), sash=finish('#3a3027'), bronze=finish('#4a3c2c','metal');
-const rear=finish('#a2967e','brick'), crest=finish('#857c6e','dressed'), iron=finish('#3f4344','metal');
+const granite=finish('#cbc5b7','dressed'), dressed=finish('#d2ccbe'), dressedDark=finish('#8f8778','dressed');
+const brick=finish('#c4bdae','brick'), brickDark=finish('#978e7e','brick'), terra=finish('#c2bbac','dressed'), terraDark=finish('#877e6f','dressed');
+const slate=finish('#9a9891','slate'), hoodSlate=finish('#55534f','slate'), copper=finish('#5f6059','metal'), sash=finish('#3a3027'), bronze=finish('#4a3c2c','metal');
+const rear=finish('#a2967e','brick'), crest=finish('#6a6257'), header=finish('#4f473c'), pale=finish('#d3ccbc'), glazed=finish('#3b3934'), iron=finish('#3f4344','metal');
 
 // The plans' piers and openings in metres from the left-hand corner as seen from the street.
 const STATE=51.815/1836, RAND=34.52/1219;
@@ -42,14 +42,15 @@ function front({kit,foot,light},F,columns,main){
   columns.forEach(([l,r,kind],i)=>{
     const c=(l+r)/2, oriel=kind==='o', overDoor=nearDoor(l,r);
     // Street floor: wide shop windows between granite piers, and a round arch over each.
-    if(!overDoor){
-      const a=l-.35,b=r+.35,R=(b-a)/2-.12,spring=9.2-R;
+    const beside=main?(i===3?[15.45,18.45]:i===7?[33.47,36.47]:null):null;
+    if(!overDoor||beside){
+      const [a,b]=beside??[l-.35,r+.35],c=(a+b)/2,R=(b-a)/2-.12,spring=9.2-R;
       low.push({l:a,r:b,b:.75,t:5.05},{l:c-R,r:c+R,b:6.35,t:9.2});
       const corner=main?i===columns.length-1:i===0;
       put.push(()=>{
         kit.window(F,a,b,.75,5.05,0,{wallFinish:dressedDark,sash:bronze,sill:dressed,lights:1,split:[.24,.52,.24],hung:false,transom:3.85,bar:.07,mullion:.14,depth:.42,blinds:0});
-        kit.archedWindow(F,c-R,c+R,6.35,spring,0,{wallFinish:dressedDark,sash,ring:dressed,ringWidth:.42,ringOut:.1,depth:.55,lights:3,blinds:.2});
-        if((i*5+(main?1:2))%3===0&&!corner)kit.awning(F,a+.05,b-.05,5.0,1.5,1.7,finish('#a89a78'),0);
+        kit.archedWindow(F,c-R,c+R,6.35,spring,0,{wallFinish:dressedDark,sash,ring:dressed,ringWidth:.42,ringOut:.1,depth:.6,lights:3,blinds:0});
+        if(!light&&(main?[3,7]:[4,6]).includes(i)&&!corner)kit.awning(F,a+.05,b-.05,5.0,1.5,1.7,finish('#d6cfbc'),0);
       });
     }
     // The third and fourth floors, then the tall bays of brick that end in arches at the sixteenth.
@@ -60,7 +61,11 @@ function front({kit,foot,light},F,columns,main){
     }else for(const [b,t] of overDoor?[[16,18.6]]:[[11.9,14.3],[16,18.6]]){
       const a=l+.18,z=r-.18;
       holes.push({l:a,r:z,b,t});
-      put.push(()=>kit.window(F,a,z,b,t,0,{wallFinish:b<15?dressedDark:terraDark,sash,sill:terra,lights:2,mullion:.24,depth:.34}));
+      put.push(()=>{
+        kit.window(F,a,z,b,t,0,{wallFinish:b<15?dressedDark:terraDark,sash,sill:terra,lights:2,mullion:.24,depth:.34});
+        // Small awnings let down along the fourth floor of State Street in the photograph.
+        if(!light&&main&&b>15&&i<8)kit.awning(F,a,z,t-.05,1.05,.75,finish('#cfc8b6'),0);
+      });
     }
     const R=(r-l)/2, spring=70.05-R, from=oriel?66.9:20.25;
     holes.push({l,r,b:from,t:70.05});
@@ -80,7 +85,7 @@ function front({kit,foot,light},F,columns,main){
       }
       kit.wall(F,l,r,from,70.06,back,brick,[...inner,arched]);
       for(const h of inner)kit.window(F,h.l,h.r,h.b,h.t,back,{wallFinish:terraDark,sash,sill:terra,lights:2,mullion:.26,depth:.2,sillOut:.08});
-      kit.archedWindow(F,a,z,arched.b,arched.t-Q,back,{wallFinish:brickDark,sash,lights:2,depth:.22});
+      kit.archedWindow(F,a,z,arched.b,arched.t-Q,back,{wallFinish:brickDark,sash,lights:2,depth:.5,blinds:0});
       if(!oriel){
         // Moulded rounds up the jambs, and small arcaded panels under the two top floors.
         const t=Math.atan2(F.n[0],F.n[1]);
@@ -96,7 +101,10 @@ function front({kit,foot,light},F,columns,main){
     for(const q of [-1,1])for(const [b,t] of [[72.0,73.95],[74.13,75.02]])pairs.push({l:c+(q<0?-h:.17),r:c+(q<0?-.17:h),b,t});
   }
   // The eighteenth floor: a window over each of those pairs, and plain panels between, under the eaves.
-  const attic=columns.map(([l,r])=>({l:(l+r)/2-1.12,r:(l+r)/2+1.12,b:76.5,t:79.3}));
+  const attic=columns.filter(([l,r])=>!main||((l+r)/2>RUN*2&&(l+r)/2<F.w-RUN*2)).map(([l,r])=>({l:(l+r)/2-.8,r:(l+r)/2+.8,b:76.5,t:79.4}));
+  // Under each gable a rank of six tall openings fills that storey.
+  if(main)for(const m of [RUN,F.w-RUN])for(let j=-3;j<3;j++)attic.push({l:m+j*2.14+.2,r:m+j*2.14+1.94,b:76.45,t:79.45});
+  attic.sort((a,b)=>a.l-b.l);
   const door=main?[{l:DOOR-7.05,r:DOOR+7.05,b:foot,t:13.5,through:true}]:[];
   const levels=[0,...(light?[]:[.02])];
   kit.wall(F,0,F.w,foot,10.75,0,granite,[...low,...door.map(h=>({...h,t:10.75}))],levels);
@@ -105,18 +113,18 @@ function front({kit,foot,light},F,columns,main){
   kit.wall(F,0,F.w,71.5,76.2,0,brick,pairs);
   kit.wall(F,0,F.w,76.2,EAVE,0,terra,attic);
   put.forEach(f=>f());
-  for(const h of pairs)kit.window(F,h.l,h.r,h.b,h.t,0,{wallFinish:terraDark,sash,sill:h.b>74?terra:null,hung:false,depth:.34,sillOut:.04});
-  for(const h of attic)kit.window(F,h.l,h.r,h.b,h.t,0,{wallFinish:terraDark,sash,sill:terra,depth:.28,lights:2,mullion:.14});
+  for(const h of pairs)kit.window(F,h.l,h.r,h.b,h.t,0,{wallFinish:terraDark,sash,sill:h.b>74?terra:null,hung:false,depth:.5,sillOut:.04,blinds:0});
+  for(const h of attic)kit.window(F,h.l,h.r,h.b,h.t,0,{wallFinish:terraDark,sash,sill:terra,depth:.5,lights:1,hung:false,blinds:0});
   if(light)return;
   // Raised panels between the attic windows.
-  const ends=[0,...columns.flatMap(([l,r])=>[(l+r)/2-1.12,(l+r)/2+1.12]),F.w];
-  for(let i=0;i<ends.length;i+=2)if(ends[i+1]-ends[i]>1)kit.box(F,ends[i]+.22,ends[i+1]-.22,76.85,78.95,0,.07,terra);
-  // Headers set out from the face make the pattern over the arches and up the belt's piers.
-  const stud=(s,y)=>kit.box(F,s-.1,s+.1,y-.07,y+.07,0,.05,terraDark,{foot:false});
+  const ends=[0,...attic.flatMap(h=>[h.l,h.r]),F.w];
+  for(let i=0;i<ends.length;i+=2)if(ends[i+1]-ends[i]>1.5)kit.box(F,ends[i]+.22,ends[i+1]-.22,76.85,78.95,0,.07,terra);
+  // Dark headers in rows, every other row shifted half a step, make the pattern over the arches and up the belt's piers.
+  const stud=(s,y)=>kit.box(F,s-.24,s+.24,y-.085,y+.085,0,.045,header,{foot:false});
   const inArch=(s,y)=>columns.some(([l,r])=>{const c=(l+r)/2,R=(r-l)/2+.56;return Math.hypot(s-c,Math.max(0,y-(70.05-(r-l)/2)))<R;});
-  for(let y=68.5,k=0;y<71.2;y+=.34,k++)for(let s=.35+(k%2)*.24;s<F.w-.2;s+=.48)if(!inArch(s,y))stud(s,y);
-  const inPair=x=>pairs.some(h=>x>h.l-.16&&x<h.r+.16);
-  for(let y=72,k=0;y<75;y+=.34,k++)for(let s=.25+(k%2)*.24;s<F.w-.15;s+=.48)if(!inPair(s))stud(s,y);
+  for(let y=68.3,k=0;y<71.2;y+=.36,k++)for(let s=.4+(k%2)*.36;s<F.w-.25;s+=.72)if(!inArch(s-.24,y)&&!inArch(s+.24,y))stud(s,y);
+  const inPair=x=>pairs.some(h=>x>h.l-.34&&x<h.r+.34);
+  for(let y=72,k=0;y<75;y+=.36,k++)for(let s=.3+(k%2)*.36;s<F.w-.25;s+=.72)if(!inPair(s))stud(s,y);
 
   function arcade(G,a,b,y,d){
     // A shelf on little arches: the terra cotta panels below the topmost windows.
@@ -141,10 +149,14 @@ function front({kit,foot,light},F,columns,main){
       kit.sweep(path,[[0,b-.22],[.06,b-.18],[.1,b-.08],[0,b]],terra,{caps:false});
       kit.sweep(path,[[0,t+.05],[.05,t+.09],[.05,t+.22],[0,t+.26]],terra,{caps:false});
     }
-    // The console it stands on, and its own little cornice.
-    const steps=light?2:7,from=centre?13.45:first-.25,to=centre?first:first+.9;
-    const ring=k=>{const t=k/steps*Math.PI/2,f=.25+.75*Math.sin(t);return plan.map(([s,d],j)=>{
-      const mid=(l+r)/2, x=mid+(s-mid)*(.62+.38*Math.sin(t));const p=along(G,x,j===0||j===3?0:d*f);return [p[0],from+(to-from)*(1-Math.cos(t)),p[1]];});};
+    // The bands of the street fronts break round the bays as well.
+    if(!light)for(const [y,h,o] of [[15.3,.3,.14],[19.05,.28,.14],[19.95,.3,.2]])
+      kit.sweep(path,[[0,y],[o*.5,y+h*.12],[o*.6,y+h*.4],[o,y+h*.55],[o,y+h*.85],[0,y+h]],y<16?dressed:terra,{caps:false});
+    // The moulded corbel it stands on, and its own little cornice.
+    const from=centre?first-.95:first+.02,to=centre?first:first+.9;
+    const shape=light?[[.1,0],[1,.8],[1,1]]:[[.1,0],[.3,.06],[.3,.2],[.62,.3],[.7,.4],[.7,.52],[.95,.68],[1.05,.78],[1.05,.92],[1,1]], steps=shape.length-1;
+    const ring=k=>{const [f,t]=shape[k];return plan.map(([s,d],j)=>{
+      const mid=(l+r)/2,p=along(G,mid+(s-mid)*(.84+.16*Math.min(1,f)),j===0||j===3?0:d*f);return [p[0],from+(to-from)*t,p[1]];});};
     const lowest=ring(0);kit.poly([...lowest].reverse(),dressed);
     for(let k=0;k<steps;k++){const a=ring(k),b=ring(k+1);for(let i=0;i<3;i++)kit.poly([a[i],a[i+1],b[i+1],b[i]],dressed);}
     kit.sweep(path,light?[[0,66.3],[.3,66.7],[0,66.9]]:[[0,66.3],[.07,66.34],[.07,66.44],[.2,66.52],[.28,66.62],[.28,66.76],[.2,66.84],[0,66.9]],terra,{caps:false});
@@ -189,44 +201,46 @@ function courses({kit,S,W,light}){
   kit.sweep([along(W,15.2),along(W,36.6)],[[0,EAVE-.35],[.16,EAVE-.25],[.22,EAVE-.08],[.22,EAVE+.12],[0,EAVE+.2]],copper);
   kit.sweep([along(S,0),along(S,S.w)],[[0,EAVE-.35],[.16,EAVE-.25],[.22,EAVE-.08],[.22,EAVE+.12],[0,EAVE+.2]],copper);
   if(light)return;
-  // The corbelled shaft on the street corner at the third floor.
-  const q=along(S,.05,.05);
-  kit.turned(q,[[.05,10.1],[.2,10.3],[.24,10.5],[.15,10.7],[.13,10.9],[.13,13],[.2,13.1],[.22,13.3],[.4,13.6],[.48,13.8],[.48,14.5],[.55,14.58],[.55,14.72],[.3,14.95],[.03,15.3]],bronze,{segments:24});
+  // A round shaft runs up the street corner from the pavement, and carries a slim stem with a broad cup.
+  const q=along(S,.16,-.16);
+  kit.turned(q,[[.5,0],[.5,.5],[.42,.62],[.36,.8],[.36,5.3],[.46,5.4],[.46,6.1],[.36,6.24],[.36,9.7],[.48,9.9],[.52,10.15],[.3,10.35]],dressed,{segments:20});
+  kit.turned(q,[[.3,10.35],[.34,10.5],[.2,10.7],[.2,12.1],[.26,12.3],[.55,12.75],[.84,13.35],[.92,14.2],[1,14.3],[1,14.72],[.02,14.78]],bronze,{segments:24});
 }
 
 // The granite arch, over twelve metres high, with its carved rings and the frieze of emblems.
 function entrance({kit,W,foot,light}){
-  const c=DOOR,F=W,l=c-7.05,r=c+7.05,top=13.5,d=.12;
+  const doors=finish('#332a20','metal');
+  const c=DOOR,F=W,l=c-7.05,r=c+7.05,top=13.5,d=.06;
   // The frame round the arch stands a hand's breadth out from the wall.
   const arch={l:c-WIDE,r:c+WIDE,b:foot,t:SPRING+WIDE,through:true};
   kit.wall(F,l,r,foot,top,d,granite,[arch],[.02]);
   for(const s of [l,r])kit.face(F,s===l?[[l,foot,0],[l,foot,d],[l,top,d],[l,top,0]]:[[r,foot,d],[r,foot,0],[r,top,0],[r,top,d]],granite);
   kit.face(F,[[l,top,d],[r,top,d],[r,top,0],[l,top,0]],dressed);
-  const n=light?10:36, deep=3.1;
+  const n=light?10:36, deep=1.2;
   const at=(t,R,o)=>[c-R*Math.cos(t),SPRING+R*Math.sin(t),o];
   for(let i=0;i<n;i++){
     const a=Math.PI*i/n,b=Math.PI*(i+1)/n,A=at(a,WIDE,d),B=at(b,WIDE,d);
     kit.face(F,[A,B,[B[0],arch.t,d],[A[0],arch.t,d]],granite);
     kit.face(F,[A,[A[0],A[1],-deep],[B[0],B[1],-deep],B],dressedDark);
   }
-  kit.face(F,[[arch.l,foot,d],[arch.l,foot,-deep],[arch.l,SPRING,-deep],[arch.l,SPRING,d]],granite);
-  kit.face(F,[[arch.r,foot,-deep],[arch.r,foot,d],[arch.r,SPRING,d],[arch.r,SPRING,-deep]],granite);
-  kit.face(F,[[arch.l,.03,d+.02],[arch.r,.03,d+.02],[arch.r,.03,-deep],[arch.l,.03,-deep]],dressed);
-  // Five pairs of bronze doors under lights, a carved rail and the glazed fan.
+  kit.face(F,[[arch.l,foot,d],[arch.l,foot,-deep],[arch.l,SPRING,-deep],[arch.l,SPRING,d]],dressedDark);
+  kit.face(F,[[arch.r,foot,-deep],[arch.r,foot,d],[arch.r,SPRING,d],[arch.r,SPRING,-deep]],dressedDark);
+  kit.face(F,[[arch.l,.03,d+.02],[arch.r,.03,d+.02],[arch.r,.03,-deep],[arch.l,.03,-deep]],dressedDark);
+  // Five pairs of bronze doors doors under lights, a carved rail and the glazed fan.
   const z=-deep,w=WIDE*2/5,rail=4.35;
   for(let i=0;i<5;i++){
     const a=c-WIDE+i*w;
-    kit.sashes(F,a,a+w,foot,2.55,z,{sash:bronze,lights:2,hung:false,bar:.16,mullion:.12,blinds:0});
-    kit.sashes(F,a,a+w,2.55,rail,z,{sash:bronze,lights:1,hung:false,bar:.08,blinds:0});
+    kit.sashes(F,a,a+w,foot,2.55,z,{sash:doors,lights:2,hung:false,bar:.16,mullion:.12,blinds:0});
+    kit.sashes(F,a,a+w,2.55,rail,z,{sash:doors,lights:1,hung:false,bar:.08,blinds:0});
   }
-  kit.box(F,arch.l,arch.r,rail,rail+.62,z,z+.22,bronze,{ends:false});
-  kit.dentils(F,arch.l,arch.r,rail+.12,rail+.46,z+.22,z+.28,.09,.2,bronze);
-  kit.sashes(F,arch.l,arch.r,rail+.62,SPRING,z,{sash:bronze,lights:5,hung:false,bar:.06,blinds:0});
+  kit.box(F,arch.l,arch.r,rail,rail+.62,z,z+.22,doors,{ends:false});
+  kit.dentils(F,arch.l,arch.r,rail+.12,rail+.46,z+.22,z+.28,.09,.2,doors);
+  kit.sashes(F,arch.l,arch.r,rail+.62,SPRING,z,{sash:doors,lights:5,hung:false,bar:.06,blinds:0});
   const fan=[];for(let i=0;i<=n;i++)fan.push(at(Math.PI*i/n,WIDE,z));
   kit.face(F,fan.reverse(),finish('#1b1f20'));
   if(!light){
-    kit.archRing(F,c,SPRING,2.35,2.35,z+.01,bronze,{width:.16,out:.12,steps:28});
-    for(const a of [.25,.5,.75]){const t=Math.PI*a;kit.face(F,[[c-Math.cos(t)*2.5-.05,SPRING+Math.sin(t)*2.5,z+.03],[c-Math.cos(t)*2.5+.05,SPRING+Math.sin(t)*2.5,z+.03],[c-Math.cos(t)*WIDE+.05,SPRING+Math.sin(t)*WIDE*.98,z+.03],[c-Math.cos(t)*WIDE-.05,SPRING+Math.sin(t)*WIDE*.98,z+.03]],bronze);}
+    kit.archRing(F,c,SPRING,2.35,2.35,z+.01,doors,{width:.16,out:.12,steps:28});
+    for(const a of [.25,.5,.75]){const t=Math.PI*a;kit.face(F,[[c-Math.cos(t)*2.5-.05,SPRING+Math.sin(t)*2.5,z+.03],[c-Math.cos(t)*2.5+.05,SPRING+Math.sin(t)*2.5,z+.03],[c-Math.cos(t)*WIDE+.05,SPRING+Math.sin(t)*WIDE*.98,z+.03],[c-Math.cos(t)*WIDE-.05,SPRING+Math.sin(t)*WIDE*.98,z+.03]],doors);}
   }
   // Rings: a plain inner order, two bands of foliage, a fluted band and a beaded edge.
   kit.archRing(F,c,SPRING,WIDE,WIDE,d,light?dressed:[dressed,dressed,terraDark,dressed,dressed,dressed,dressed,dressed,dressed,dressed,dressed,dressed,dressed],{steps:n,rows:light?[[0,0],[0,.25],[2.45,.45],[2.45,0]]:
@@ -296,51 +310,61 @@ function roof({kit,S,E,W,light}){
       const q=flip?[E.w-b,E.w-a,E.w-m]:[a,b,m];
       const plain=flip;
       const face=plain?rear:terra;
-      const line=y=>1-(y-EAVE)/(APEX-EAVE), L=y=>q[2]-RUN*line(y), R=y=>q[2]+RUN*line(y);
-      if(plain||light){kit.face(F,[[q[0],EAVE,0],[q[1],EAVE,0],[q[2],APEX,0]],face);}
+            if(plain||light){kit.face(F,[[q[0],EAVE,0],[q[1],EAVE,0],[q[2],APEX,0]],face);}
       else{
-        // The gable is a screen of mullions: three tall lights in the middle, shorter ones beside.
-        const holes=[],y0=EAVE+.35;
-        const rows=[y0,y0+2.5,y0+4.9,y0+7.1,y0+8.9];
-        for(let i=0;i<4;i++){
-          const b0=rows[i]+.12,t0=rows[i+1]-.12,half=RUN*line(t0)-1.2,k=Math.floor((half+.02)/1.28);
-          for(let j=-k;j<k;j++)holes.push({l:q[2]+j*1.28+.13,r:q[2]+(j+1)*1.28-.13,b:b0,t:t0});
+        // Dark patterned panels behind a light frame: a rail at the eaves, another half-way up,
+        // three mullions, and a round window under the point.
+        const SL=(APEX-EAVE)/RUN, m0=q[2], foot1=EAVE-.4, half=(top,y)=>(top-y)/SL;
+        kit.face(F,[[q[0],EAVE,0],[q[1],EAVE,0],[q[2],APEX,0]],glazed);
+        const prism=(pts,d1,m)=>{kit.face(F,pts.map(([x,y])=>[x,y,d1]),m);
+          pts.forEach((p,i)=>{const n=pts[(i+1)%pts.length];kit.face(F,[[...p,0],[...n,0],[...n,d1],[...p,d1]],m);});};
+        for(const k of [-1,1]){
+          const band=[[m0+k*half(86.8,EAVE),EAVE],[m0+k*half(88.7,EAVE),EAVE],[m0,88.7],[m0,86.8]];
+          prism(k>0?band:band.reverse(),.3,pale);
+          // Bosses up the light band.
+          for(let y=EAVE+.5;y<87;y+=.72)kit.turned(along(F,m0+k*half(87.75,y),.3),[[.02,y-.17],[.14,y-.08],[.14,y+.08],[.02,y+.17]],header,{segments:8});
+          // Knobs along the dark band outside it.
+          for(let y=EAVE+.9;y<90.4;y+=.62)kit.turned(along(F,m0+k*half(90.55,y),.42),[[.02,y-.15],[.13,y-.06],[.13,y+.06],[.02,y+.15]],terra,{segments:7});
         }
-        kit.wall(F,L,R,EAVE,APEX,0,terra,holes,rows);
-        for(const h of holes)kit.window(F,h.l,h.r,h.b,h.t,0,{wallFinish:terraDark,sash,hung:false,depth:.3,blinds:.15});
-        kit.archRing(F,q[2],89.1,.4,.4,0,terra,{width:.24,out:.16,steps:14});
-        for(let i=1;i<4;i++)kit.box(F,q[2]-RUN*line(rows[i])+1,q[2]+RUN*line(rows[i])-1,rows[i]-.09,rows[i]+.09,0,.1,terra);
+        const mid=83.3,wide=half(86.8,mid)+.12;
+        kit.box(F,q[0]+.6,q[1]-.6,EAVE-.1,EAVE+.16,0,.36,pale);
+        kit.box(F,m0-wide,m0+wide,mid-.13,mid+.13,0,.26,pale);
+        for(const x of [-2.2,0,2.2]){const t=Math.min(mid-.13,86.8-Math.abs(x)*SL);kit.box(F,m0+x-.2,m0+x+.2,EAVE+.16,t,0,.24,pale,{top:false});}
+        // A cartouche in each panel, and the round window.
+        for(const x of [-1.1,1.1]){const y=81.7;kit.turned(along(F,m0+x,.0),[[.04,y-1.15],[.3,y-.75],[.16,y-.35],[.36,y],[.16,y+.35],[.28,y+.75],[.04,y+1.15]],terraDark,{segments:8});}
+        for(const k of [1,-1]){const a=[];for(let i=0;i<=12;i++)a.push([m0+.72*Math.cos(Math.PI*i/12),84.75+k*.72*Math.sin(Math.PI*i/12),.06]);kit.face(F,k>0?a:a.reverse(),finish('#14171a'));}
+        for(let i=0;i<24;i++){const P=(t,R,d)=>[m0+R*Math.cos(t),84.75+R*Math.sin(t),d],a=Math.PI*i/12,b=Math.PI*(i+1)/12;
+          kit.face(F,[P(a,.72,.14),P(a,.92,.14),P(b,.92,.14),P(b,.72,.14)],terraDark);kit.face(F,[P(a,.92,.14),P(a,.92,0),P(b,.92,0),P(b,.92,.14)],terraDark);}
       }
       // Its back shows above the roof behind.
       kit.face(F,[[q[1],EAVE,-.4],[q[0],EAVE,-.4],[q[2],APEX,-.4]],face);
-      // A raised coping with crockets, and ball finials at the foot and the point.
-      const C=(s0,y0,s1,y1)=>{
-        const l=Math.hypot(s1-s0,y1-y0),u=[(s1-s0)/l,(y1-y0)/l],v=[-u[1],u[0]];
-        const p=(t,h,d)=>[s0+u[0]*t+v[0]*h,y0+u[1]*t+v[1]*h,d];
-        const h0=-.95,h1=.3,d1=.42,d0=-.42,face=plain?rear:crest;
-        kit.face(F,[p(0,h0,d1),p(l,h0,d1),p(l,h1,d1),p(0,h1,d1)],face);
-        kit.face(F,[p(0,h1,d1),p(l,h1,d1),p(l,h1,d0),p(0,h1,d0)],face);
-        kit.face(F,[p(0,h0,0),p(l,h0,0),p(l,h0,d1),p(0,h0,d1)],face);
-        kit.face(F,[p(l,h1,d0),p(l,h0,d0),p(0,h0,d0),p(0,h1,d0)],face);
-        kit.face(F,[p(0,h0,d0),p(0,h0,d1),p(0,h1,d1),p(0,h1,d0)],face);
-        kit.face(F,[p(l,h0,d1),p(l,h0,d0),p(l,h1,d0),p(l,h1,d1)],face);
-        if(!light&&!plain){
-          for(let t=.7;t<l-.5;t+=1.05){const c=p(t,h1,-.02),o=along(F,c[0],c[2]);kit.turned(o,[[.2,c[1]-.15],[.33,c[1]+.1],[.24,c[1]+.3],[.3,c[1]+.44],[.03,c[1]+.68]],crest,{segments:9});}
-          // A roll along either edge of the band, and a row of bosses between.
-          for(const [a,b] of [[h0,h0+.14],[h1-.16,h1-.02]]){kit.face(F,[p(0,a,d1+.07),p(l,a,d1+.07),p(l,b,d1+.07),p(0,b,d1+.07)],terra);
-            kit.face(F,[p(0,a,d1),p(l,a,d1),p(l,a,d1+.07),p(0,a,d1+.07)],terra);kit.face(F,[p(0,b,d1+.07),p(l,b,d1+.07),p(l,b,d1),p(0,b,d1)],terra);}
-          for(let t=.5;t<l-.3;t+=.52){const c=p(t,-.33,d1),o=along(F,c[0],c[2]);kit.turned(o,[[.02,c[1]-.19],[.15,c[1]-.1],[.19,c[1]+.02],[.12,c[1]+.14],[.02,c[1]+.2]],terra,{segments:8});}
-        }
-      };
-      C(q[0],EAVE,q[2],APEX);C(q[2],APEX,q[1],EAVE);
-      if(!light)for(const [s,y,k] of [[q[2],APEX+.1,1.15],[q[0]+.1,EAVE+.1,.9],[q[1]-.1,EAVE+.1,.9]]){
-        const o=along(F,s,-.05);kit.turned(o,[[.26*k,y-.25],[.3*k,y],[.18*k,y+.2*k],[.32*k,y+.55*k],[.2*k,y+.9*k],[.02,y+1.15*k]],terra,{segments:12});
+      // A broad dark coping, straight to the point, with a scrolled stop at each foot.
+      const slope=(APEX-EAVE)/RUN,skin=plain?rear:crest;
+      const strip=(t0,t1,d0,d1,m)=>{for(const k of [-1,1]){
+        const reach=t=>q[2]+k*(t-EAVE)/slope, pts=[[reach(t0),EAVE],[reach(t1),EAVE],[q[2],t1],[q[2],t0]];
+        if(k<0)pts.reverse();
+        kit.face(F,pts.map(([x,y])=>[x,y,d1]),m);
+        if(d0<0)kit.face(F,[...pts].reverse().map(([x,y])=>[x,y,d0]),m);
+        pts.forEach((p,i)=>{const n=pts[(i+1)%4];if(Math.abs(p[0]-q[2])+Math.abs(n[0]-q[2])>.01)kit.face(F,[[...p,d0],[...n,d0],[...n,d1],[...p,d1]],m);});
+      }};
+      strip(plain?APEX-1.8:88.7,APEX+.22,-.42,.42,skin);
+      // A light roll along either edge.
+      if(!light&&!plain){strip(88.78,89.06,.42,.5,pale);strip(APEX-.1,APEX+.16,.42,.5,terra);}
+      if(!light&&!plain)for(const [x,k] of [[q[0],-1],[q[1],1]]){
+        const w=[[x-k*1.15,EAVE-.35],[x+k*.2,EAVE-.35],[x+k*.34,EAVE+.1],[x+k*.34,EAVE+.5],[x+k*.16,EAVE+.78],[x-k*.15,EAVE+.72],[x-k*.5,EAVE+.5]];
+        const pts=k>0?w:[...w].reverse();
+        for(const [d,rev] of [[.5,false],[-.42,true]])kit.face(F,(rev?[...pts].reverse():pts).map(([a,b])=>[a,b,d]),crest);
+        pts.forEach((p,i)=>{const n=pts[(i+1)%pts.length];kit.face(F,[[...p,-.42],[...n,-.42],[...n,.5],[...p,.5]],crest);});
       }
     }
     // Slopes either side of the ridge.
     kit.poly([at(b,0,EAVE),at(b,width,EAVE),at(m,width,RIDGE),at(m,0,RIDGE)],slate);
     kit.poly([at(a,width,EAVE),at(a,0,EAVE),at(m,0,RIDGE),at(m,width,RIDGE)],slate);
-    if(!light)kit.sweep([along(W,m+.12,-.3),along(W,m+.12,-width+.3)].reverse(),[[0,RIDGE-.12],[.12,RIDGE-.06],[.12,RIDGE+.2],[-.36,RIDGE+.2],[-.36,RIDGE-.06],[-.24,RIDGE-.12]],copper);
+    // A low dark curb along the ridge, begun a little behind the gable.
+    const P=(x,y,z)=>at(m+x,z,y),z0=2.6,z1=width-2.6,lo=RIDGE-.9,hi=RIDGE+.55,w=.62;
+    kit.poly([P(w,lo,z0),P(w,lo,z1),P(w,hi,z1),P(w,hi,z0)],copper);kit.poly([P(-w,lo,z1),P(-w,lo,z0),P(-w,hi,z0),P(-w,hi,z1)],copper);
+    kit.poly([P(-w,hi,z0),P(w,hi,z0),P(w,hi,z1),P(-w,hi,z1)],copper);
+    kit.poly([P(-w,lo,z0),P(w,lo,z0),P(w,hi,z0),P(-w,hi,z0)],copper);kit.poly([P(w,lo,z1),P(-w,lo,z1),P(-w,hi,z1),P(w,hi,z1)],copper);
   }
   // The middle: a steep slope on State, a flat, and the glass over the court.
   const a=RUN*2,b=W.w-RUN*2,rim=89.2,back=6.2;
@@ -363,9 +387,9 @@ function roof({kit,S,E,W,light}){
   // Hooded dormers, seven over Randolph and five over State, and five toward the court side.
   const hood=(G,s,base,slope)=>{
     // s along the eave, set where the slope reaches `base`; the hood is a steep tent over a low window.
-    const inset=(base-EAVE)/slope, half=1.05, F2=G;
+    const inset=(base-EAVE)/slope, half=1, F2=G;
     const P=(x,y,z)=>{const p=along(F2,s+x,-inset+z);return [p[0],y,p[1]];};
-    const h=1.35,peak=base+4.3,far=-(peak-base)/slope-.02,out=1.0;
+    const h=1.25,peak=base+4.9,far=-(peak-base)/slope-.02,out=.75;
     kit.poly([P(-half,base,0),P(half,base,0),P(half,base+h,0),P(-half,base+h,0)],copper);
     kit.poly([P(-half+.22,base+.2,.02),P(half-.22,base+.2,.02),P(half-.22,base+h-.12,.02),P(-half+.22,base+h-.12,.02)],finish('#22282b'));
     if(!light)kit.poly([P(-.05,base+.2,.04),P(.05,base+.2,.04),P(.05,base+h-.12,.04),P(-.05,base+h-.12,.04)],terra);
@@ -373,11 +397,11 @@ function roof({kit,S,E,W,light}){
     kit.poly([P(half,base,0),P(half,base+h,zs),P(half,base+h,0)],copper);
     kit.poly([P(-half,base,0),P(-half,base+h,0),P(-half,base+h,zs)],copper);
     const e=half+.3,y=base+h-.28;
-    const A=P(-e,y,out),B=P(e,y,out),K=P(0,peak,-.75),T=P(0,peak,far),C=P(e,y,(y-base)/-slope-.3),D=P(-e,y,(y-base)/-slope-.3);
-    kit.poly([A,B,K],slate);kit.poly([B,C,T,K],slate);kit.poly([D,A,K,T],slate);
+    const A=P(-e,y,out),B=P(e,y,out),K=P(0,peak,far*.5),T=P(0,peak,far),C=P(e,y,(y-base)/-slope-.3),D=P(-e,y,(y-base)/-slope-.3);
+    kit.poly([A,B,K],hoodSlate);kit.poly([B,C,T,K],hoodSlate);kit.poly([D,A,K,T],hoodSlate);
     kit.poly([D,C,B,A],copper);
   };
   const south=(RIDGE-EAVE)/RUN, west=(rim-EAVE)/back;
-  for(let i=0;i<7;i++)hood(S,2.1+i*4.5,83.9,south);
+  for(let i=0;i<7;i++)hood(S,2.1+i*4.5,84.3,south);
   for(let i=0;i<5;i++)hood(W,a+(i+.5)*(b-a)/5,83.6,west);
 }
