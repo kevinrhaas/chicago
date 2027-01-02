@@ -340,28 +340,31 @@ export function createAdministrationBuilding(spec, ground, confidence, detail, w
   }
 
   // The entrance glazing: three stout uprights, two transoms and a close lattice (plate 33), over the doors.
-  function entranceSash(r, base, y, z) {
-    const n = light ? 14 : 40, glass = 0x48474a, lower = 5.1;
+  // On the court and the canal sides the arch stands almost black, with the bars barely showing (plates 23
+  // and 25); through the north one the light of the hall comes from behind and the lattice reads pale.
+  function entranceSash(r, base, y, z, lit) {
+    const n = light ? 14 : 40, glass = lit ? 0x9a968b : 0x171618, lower = 5.1;
+    const bar = lit ? trim : 0x5d574e, mesh = lit ? cornice : 0x35322e;
     facet(glass, ...Array.from({ length: n + 1 }, (_, i) => [r*Math.cos(Math.PI*i/n), y + r*Math.sin(Math.PI*i/n), z]));
     face(-r, r, base, y, z, glass);
     const top = x => y + Math.sqrt(r*r - x*x);
     for (const i of [-3, -2, -1, 0, 1, 2, 3]) {
       const x = i*1.48, w = Math.abs(i) < 2 ? .2 : .13;
-      block(x, (lower + top(Math.abs(x) + w/2) - .02)/2, z + .1, w, top(Math.abs(x) + w/2) - .02 - lower, .2, trim, true);
+      block(x, (lower + top(Math.abs(x) + w/2) - .02)/2, z + .1, w, top(Math.abs(x) + w/2) - .02 - lower, .2, bar, true);
     }
     block(0, 8.5, z + .2, 2*r - .01, .8, .4, trim, true);
     block(0, lower, z + .2, 2*r - .01, .44, .4, trim, true);
     const half = Math.sqrt(r*r - 2.6*2.6);
-    block(0, y + 2.6, z + .09, 2*half - .1, .13, .18, trim, true);
+    block(0, y + 2.6, z + .09, 2*half - .1, .13, .18, bar, true);
     if (!light) {
-      for (let x = -5.18; x < 5.3; x += .37) if (Math.abs(x/1.48 - Math.round(x/1.48)) > .1) face(x - .022, x + .022, lower + .2, top(Math.abs(x) + .03) - .05, z + .03, cornice);
+      for (let x = -5.18; x < 5.3; x += .37) if (Math.abs(x/1.48 - Math.round(x/1.48)) > .1) face(x - .022, x + .022, lower + .2, top(Math.abs(x) + .03) - .05, z + .03, mesh);
       for (let h = 5.7; h < 14.2; h += .47) {
         const e = h > y ? Math.sqrt(r*r - (h - y)**2) - .08 : r - .03;
-        if (Math.abs(h - 8.5) > .5) face(-e, e, h - .022, h + .022, z + .035, cornice);
+        if (Math.abs(h - 8.5) > .5) face(-e, e, h - .022, h + .022, z + .035, mesh);
       }
     }
     // Closed doors with glazed upper halves, in four leaves between the uprights.
-    for (const i of [-2, -1, 0, 1, 2]) block(i*1.48, (base + lower - .2)/2, z + .1, .18, lower - .2 - base, .2, trim, true);
+    for (const i of [-2, -1, 0, 1, 2]) block(i*1.48, (base + lower - .2)/2, z + .1, .18, lower - .2 - base, .2, bar, true);
     for (const i of [-1.5, -.5, .5, 1.5]) {
       const x = i*1.48;
       face(x - .64, x + .64, base, base + 1.3, z + .08, 0x574538);
@@ -473,16 +476,18 @@ export function createAdministrationBuilding(spec, ground, confidence, detail, w
     sweep([[x - 1.5, z - 1.5], [x - 1.5, z + 1.25], [x + 1.5, z + 1.25], [x + 1.5, z - 1.5]],
       [[0, .2, cornice], [.5, .2, cornice], [.6, 0, plaster], [3.5, 0, trim], [3.6, .18, trim], [4.1, .18, trim], [4.2, -1.3]]);
     if (light) return crest(x, 4.1, z, 4.9, false);
-    carve(skin([[[0, 0, 0], [1.45, 0, 0], [0, 0, 1.1]], [[.1*k, 1.3, -.1], [1.15, 0, 0], [0, 0, .9]], [[0, 2.5, -.3], [.55, 0, 0], [0, 0, .5]]], 10, { sub: 2, dome: .25, poles: 1 }), cornice, x, 4, z, 1);
-    // Plate 33: the group rises to a point, a great swept cloth behind the standing figure and others crowded below.
-    for (let i = 0; i < 5; i++) {
-      const t = i/4, a = -k*(.25 + 1.5*t);
-      carve(limb([[-a*.3, 1.2 + .5*t, -.35], [a*.6, 3.2 - .5*t, -.5], [a + k*.5*(1 - t), 6.3 - 2.9*t, -.3], [a*1.05, 6.9 - 3.5*t, -.15]], [.34, .5, .36, .08], 8, { dome: .7, poles: 1, flat: .4 }), i % 2 ? plaster : cornice, x, 4, z, 1);
+    carve(skin([[[0, 0, 0], [1.45, 0, 0], [0, 0, 1.1]], [[.1*k, 1.3, -.1], [1.15, 0, 0], [0, 0, .9]], [[0, 2.5, -.3], [.55, 0, 0], [0, 0, .5]]], 10, { sub: 2, dome: .25, poles: 1 }), trim, x, 4, z, 1);
+    // Plate 33: the group is one rough pyramid, eight metres from pedestal to point, of cloth and figures
+    // crowded together, with deep hollows between them.
+    for (let i = 0; i < 11; i++) {
+      const b = (i/10 - .5)*3.1, m = Math.abs(b), fore = i % 2 ? .62 : .25, w = .22*Math.sin(i*2.4);
+      carve(limb([[b, .1, fore + .25], [b*.92 + w, 2, fore + .2], [b*.84 - w, 4.3 - .2*m, fore + .15], [b*.56 + w*.7, 6.3 - .7*m, fore], [b*.24 + k*.25, 8.2 - 1.3*m, .1]],
+        [.44, .52, .5, .4, .1], 9, { sub: 2, dome: .7, poles: 1, flat: .8 }), trim, x, 4, z, 1);          // the trim colour alone is drawn without joints
     }
-    figure(x + k*.35, 4.55, z + 1.05, 2.3, k*.1, { bare: true, seat: true, hands: [[-.42, .5, .36], [.4, 1.3, .16]], lean: k*.1 });
-    figure(x, 6.1, z - .1, 3.25, -k*.2, { hands: k > 0 ? [[-.34, 1.95, .12], [.44, .95, .22]] : [[-.44, .95, .22], [.34, 1.95, .12]], lean: k*.08 });
-    figure(x - k*.95, 5.0, z + .55, 2.5, -k*.5, { bare: true, seat: true, hands: [[-.44, .6, .4], [.3, .98, .3]], lean: -k*.16 });
-    figure(x + k*.95, 4.25, z + .75, 2.5, k*.45, { bare: true, seat: true, hands: [[-.3, .62, .42], [.5, .74, .3]], lean: k*.18 });
+    figure(x + k*.35, 4.5, z + 1.2, 2.75, k*.1, { bare: true, seat: true, hands: [[-.42, .5, .36], [.4, 1.3, .16]], lean: k*.1 });
+    figure(x, 6.1, z + .95, 3.7, -k*.2, { hands: k > 0 ? [[-.34, 1.95, .12], [.44, .95, .22]] : [[-.44, .95, .22], [.34, 1.95, .12]], lean: k*.08 });
+    figure(x - k*.95, 5.5, z + .9, 3, -k*.5, { bare: true, seat: true, hands: [[-.44, .6, .4], [.3, .98, .3]], lean: -k*.16 });
+    figure(x + k*.95, 4.25, z + .95, 3, k*.45, { bare: true, seat: true, hands: [[-.3, .62, .42], [.5, .74, .3]], lean: k*.18 });
   }
 
   const mirror = path => path.map(([x, z]) => [-x, z]).reverse();
@@ -637,7 +642,7 @@ export function createAdministrationBuilding(spec, ground, confidence, detail, w
     archWall(-front, front, .28, Y.architrave, e.wall, 0, e.r, .28, e.centre, deep, plaster, light
       ? [[0, .3, trim], [1.3, .3, trim], [1.45, 0]]
       : [[0, .03, shade], [0, .28, trim], [.42, .28, shade], [.48, .4, trim], [1.02, .4, shade], [1.08, .5, trim], [1.38, .5, cornice], [1.45, .02]], n);
-    entranceSash(e.r, .28, e.centre, e.wall - deep);
+    entranceSash(e.r, .28, e.centre, e.wall - deep, k === 2);
     block(0, .14, 27.2, 2*front, .28, 3, cornice);
     block(0, .07, 29.05, 13.5, .14, .7, cornice);
     for (const side of [-1, 1]) {
@@ -659,7 +664,16 @@ export function createAdministrationBuilding(spec, ground, confidence, detail, w
         const wing = [[side*a, b + 2.6, e.wall + .05], [side*(a + 1.5), b, e.wall + .05], [side*(a + 1.9), b + 2.2, e.wall + .3]];
         facet(cornice, ...(side > 0 ? wing : wing.reverse()));
       }
-      else statuary(side);
+      else {
+        statuary(side);
+        // The spandrel round each winged figure is filled with scrolled leaf (plates 23 and 33).
+        for (let i = 0; i < 9; i++) {
+          const q = .32 + i*.125, r0 = e.r + .95 + .5*(i % 2), a = side*r0*Math.cos(q), y = e.centre + r0*Math.sin(q);
+          if (y > 15.6 || Math.abs(a) > 7.7) continue;
+          const w = Math.min(.85, 7.75 - Math.abs(a)), h = Math.min(.95, 15.9 - y);
+          carve(limb([[0, 0, .04], [side*w*.45, h*.3, .16], [side*w, h*.95, .1], [side*w*.5, h*1.02, .2], [side*w*.45, h*.7, .08]], [.1, .2, .17, .14, .05], 6, { dome: .7, poles: 1, flat: .5 }), trim, a, y, e.wall, 1);
+        }
+      }
     }
     const key = [[-.36, 14.5], [.36, 14.5], [.6, Y.architrave], [-.6, Y.architrave]];
     facet(trim, ...key.map(([x, y]) => [x, y, e.wall + .78]));

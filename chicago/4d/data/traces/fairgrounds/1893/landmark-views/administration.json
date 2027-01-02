@@ -273,8 +273,16 @@
    "status": "fixed"
   },
   {
-   "what": "Plate 25: the rostral column and the bridge stand about eight metres from where the plate puts them, because the surveyed canal bridge and the south electric fountain take the ground.",
-   "status": "open"
+   "what": "Plate 25: the bison, the rostral column and the bandstand stand where the plate puts them, within about three metres; the south canal bridge, the column and both bandstands were moved (old and new places in manufactures.json and court-of-honor.json).",
+   "status": "fixed"
+  },
+  {
+   "what": "The court and canal entrances are almost black with faint bars, as in plates 23 and 25; only the north one, plate 33, shows pale lights.",
+   "status": "fixed"
+  },
+  {
+   "what": "Plate 33: the groups beside the entrance rise eight metres from their pedestals as one dense mass.",
+   "status": "fixed"
   },
   {
    "what": "The dome is fuller and taller: 39.2 m across the gilt and 82.3 m to the crest, against the printed 120 ft and 250 to 264 ft.",
