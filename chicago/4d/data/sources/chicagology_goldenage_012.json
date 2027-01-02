@@ -1,0 +1,27 @@
+{
+ "id": "chicagology_goldenage_012",
+ "type": "website",
+ "citation": "Chicagology, 'Montauk Block' (Golden Age page 12): reprinted newspaper and directory notices, pictures and maps.",
+ "author": "Chicagology (compiler)",
+ "date": "read 2027-01-02",
+ "describes_date": "1882-1904",
+ "repository": "Chicagology",
+ "url": "https://chicagology.com/goldenage/goldenage012/",
+ "locator": "Tribune, 15 October 1882 and 20 June 1902; directories of 1884, 1885 and 1904; Rand, McNally guide, 1890; Journal of the Western Society of Engineers, October 1904; extracts of the Robinson atlas of 1886 and the Rand, McNally view of 1893.",
+ "tier": 2,
+ "rights_status": "check_required",
+ "rights_note": "Reprints of newspapers and maps made before 1931, with modern editorial text that is not copied here.",
+ "asset_use": "cross_check",
+ "verified": true,
+ "access_notes": "Read 2027-01-02.",
+ "note": "The Tribune of 1882 gives 146 ft to the highest point of the roof, dark-red St. Louis pressed brick of one shade, terra cotta that blends with it, a central court under a skylight and tanks on the roof. The guide of 1890 gives 130 ft and ten storeys; the engineers' journal of 1904 says nine storeys.",
+ "what_it_supplies": [
+  "the materials and colour in words",
+  "the overall height",
+  "the lot widths along Monroe Street: 95.73 ft bank, 24 ft passage, 89 ft Montauk Block, 22.69 ft, 90.45 ft",
+  "the date of wrecking, 1902"
+ ],
+ "what_it_does_not_supply": [
+  "a drawing of the ground floor"
+ ]
+}
