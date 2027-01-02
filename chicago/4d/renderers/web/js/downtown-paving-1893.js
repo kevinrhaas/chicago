@@ -229,7 +229,7 @@ export function layDowntown(doc, ground, confidence, detail) {
     const s = (j) => from + (to - from) * j / count, face = [d * r.t[1], -d * r.t[0]];
     const reach = Array.from({ length: count }, (_, j) => {
       const seen = [.08, .35, .65, .92].map(k => hits(plots, r.at(s(j + k), 0), face, REACH)).filter(x => x !== null);
-      return seen.length ? Math.max(...seen) + .06 : null;
+      return seen.length ? Math.max(...seen, seen.length < 4 ? WALL : 0) + .06 : null; // past a corner, the usual line
     });
     // A corner takes the line of the nearest front, and an open lot the usual building line.
     const line = (j) => { for (let k = 0; k < 4; k++) for (const i of [j - k, j + k]) if (reach[i] != null) return k ? Math.max(WALL, reach[i]) : reach[i]; return WALL; };
