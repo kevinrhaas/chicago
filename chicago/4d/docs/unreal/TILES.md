@@ -470,6 +470,7 @@ Not measured, or not checked:
 - The cover and density of each kind of cloud are set by eye against the web.
   A `clear` sky was never drawn.
 - What a leaf keeps and passes on, and what reeds and grass hand to their inside, is tuned at four views.
+  What a leaf passes on was not set anew when the crown light came.
 
 Light comes through leaves, reeds and grass (`slice_rules.is_leaf`), yellower where the leaf is
 green; a petal passes on its own colour. Under a closed sky the inside of a stand of reeds
@@ -478,9 +479,29 @@ not: it sends its full sun through every blade in all weathers, which is half of
 1835's reeds. Its cattail heads are orange for the same reason; here they have the same colour and less
 light, and look dark brown. Seed heads and stalks have no gloss, as in the web.
 
-**The inside of a crown gets the web's own share of the sky.** The web adds 0.22 of a leaf's colour as light from the sky, however deep the
-leaf sits (`LEAF_SKY_DAY` in `time-of-day.js`). `web_leaves.sky_share` reads that number and turns it into a share of Unreal's day round the crown:
-0.60, for near and far trees and under every sky, where it was 0.06 near and 0.10 far on a clear day. The conversion rests on estimated means. Reeds and grass keep theirs.
+**A crown is lit as the web lights it (T-4705).** The further out on its sunward side a branch of a grown tree sits, the more and the
+yellower the light on it; deep in its shade the light is less and bluer. `web_leaves.crown` reads the web's own lines for that
+(`CROWN_VERTEX`, `CROWN_SHADE` and the sky's share before them in `leaf-light.js`) and `web_leaves.read` the colour a spray has from twig to
+tip (`leaf-soft.js`); `M_Year_Leaves_Crown` wears both. The branch's reach is measured from the tree's foot after the tree's own turn and
+size and before the wind. The web multiplies its sun and its sky apart. Here what a leaf sends back and lets through is multiplied by the
+beam's numbers, Lumen's sky with it, and the light the web gives a leaf whatever its shadow (0.22 of its colour, more on the sunward side and
+around a gap) glows by itself, as a share of Unreal's day round the crown: 1/(the web's sun x 0.40) of it for one unit of the web's light.
+An estimated 0.61 stood for those terms before; only a near tree on one sheet keeps that, 0.60 with its leaf's share (`web_leaves.sky_share`),
+because the web gives it no crown light either. Street trees wear the crown light at every distance; past 44 m the web draws
+them as a picture with a shade of its own, which has none. The sunlit leaves of 1904's rows are a fifth to a half brighter than the web's there. A change in the web's lines stops the import, another number comes along by itself.
+
+Left out: the pigment the sky's light takes up in a shaded spray (a material here does not know its shadow), the lobes and the warm core
+of the light through a leaf (Unreal has its own, set by eye), the halo round a leaf before the sun, a card that thins out when seen from its
+edge (its shadow would thin with it), and the ridges of a leaf within 18 m.
+
+**Far trees change their detail where the web's do.** A wood 170 to 225 m away stood less than half as bright as on the web. It still
+wore the cards of the middle distance, whose leaves face every way, where the web has its tufts, which face outward. The engine
+multiplies the distance by the size of the trees and changes a whole cluster when its nearest edge is there.
+`slice_rules.levels_as_on_the_web` gives every group of trees the number that undoes both (`InstanceLODDistanceScale`).
+
+**A picture with holes keeps its colour under them.** The exporter wrote these through a canvas, which makes transparent points black, and
+every smaller copy of the leaves mixed that black in: crowns had a fifth less colour than on the web. `tile_capture.js`, `wholePng`, writes
+them itself.
 
 Trees differ from reeds and grass, as in the web's `leaf-light.js`: what their leaves hand on of the sky's light keeps
 the leaf's own hue. A near tree or bush of 1812 and 1835 has bark and leaves on one sheet (`tree-surface.js`), and light
@@ -490,7 +511,7 @@ The web packs two shapes of leaf into the picture coordinate of a grown tree: fr
 within 14 m single blades (`U` under -0.5). `M_Year_Leaves_Crown` unpacks both with the text of the web's `leaf-soft.js`
 (`web_leaves.py`, which stops when that file is written otherwise). Read as plain coordinates, the far trees of 1812, 1835 and
 a few of 1904 stood bare in play; stills did not show it, because they drew the finest level at every distance, and no longer do.
-Not carried: a blade's own number (its holes, lean and teeth vary with it), its raised veins and its thinner tissue, and the
+Not carried: a blade's own number (its holes, lean and teeth vary with it), its raised veins, and the
 web's `foliageMipmaps`, which keep each kind of leaf as dense in a small picture as in a large one.
 
 The ground plants of 1812 and 1835 (T-4699) wear a surface of their own, `M_Year_Sward`, made with their holder by
@@ -657,6 +678,13 @@ answers for stops the export, with its name and area. A ground that is baked fro
 (`unsupported.shader_patches_not_carried`), the promises in `web_shaders.claims`. The importer refuses a promise it has no surface for, and
 stops when a promised surface was not put on.
 
+A surface's name alone says little: `leaf-light.js` was called carried by `Crown` while nothing of its crown light was. A row with `as` may
+therefore say what of the file the surface has (`carried`), what it has not (`without`, counted with the gaps), and the mark of the
+text this was written for (`read`). When the web changes that text, other than in its remarks, the export stops until somebody has looked
+and set the new mark. `hand` names a surface for which nothing of the file is read. So far only the two leaf files have a mark. By hand are the
+near trees on one sheet, reeds, hedges, gardens and crops (`leaf-light.js`), the tufts between the rails (`railway.js`) and the Midway's west
+end (`west-grounds-1893.js`).
+
 What each year still lacks, from the seven whole years as the web stood on 1 January 2027. The number is the area in square metres of
 all material that the file changes, not of the spot where the effect shows: the lagoon's file changes the whole lake's material, a cut
 over two ramps every street's. Models of buildings count with all their triangles.
@@ -678,6 +706,7 @@ over two ramps every street's. Models of buildings count with all their triangle
 | boards, hoops and sacks drawn on the goods along the river | `river-front-1871.js` | 1871: 61,000 |
 | the pressed lines of cart trails and footpaths, finer than the ground's picture; the yards are in it, and ground_grain.py lays the grit | `yards.js` | 1812: 60,000; 1835: 61,000 |
 | paint, wood and metal of the trains' cars | `train-stock-1871.js` | 1893: 40,000 |
+| of a grown tree's leaves: a shaded spray's pigment, the web's own lobes of light from behind, the halo before the sun, a card thin from its edge, near ridges | `leaf-light.js`, `leaf-soft.js` | as `Crown` in the table below |
 | light through petals, the vines on a house and the mass of a hedge | `leaf-light.js` | 1904: 13; 1933: 40,000 |
 | shade behind the panes and worn edges, grooves and nail heads on the early towns' windows and doors, within 24 m | `early-architecture.js` | 1812: 146; 1835: 18,000 |
 | grain of the planks and lit cabins of the vessels | `vessel-model.js` | 1812: 136; 1835: 4,000; 1893: 1,000 |

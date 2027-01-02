@@ -291,9 +291,40 @@ export async function sameButRounded(img, url, name) {
   return { px: old, off };
 }
 export async function encodePng({ w, h, px, opaque }) {
+  if (!opaque) return wholePng(w, h, px);
   const cv = new OffscreenCanvas(w, h), ctx = cv.getContext('2d', { alpha: !opaque, willReadFrequently: true });
   const id = ctx.createImageData(w, h); id.data.set(px); ctx.putImageData(id, 0, 0);
   return new Uint8Array(await (await cv.convertToBlob({ type: 'image/png' })).arrayBuffer());
+}
+
+const CRC = Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+/** A PNG of a picture with holes, its colour kept where nothing of it shows. A canvas multiplies by the opacity and writes black
+ *  there; each smaller copy Unreal makes then mixes that black into the leaf beside it, and every crown came out a fifth too dark. */
+export async function wholePng(w, h, px) {
+  const line = w * 4, raw = new Uint8Array((line + 1) * h), rows = [1, 2, 4].map(() => new Uint8Array(line));
+  for (let y = 0; y < h; y++) {
+    const at = y * line; let best = null, least = Infinity, kind = 0;
+    [1, 2, 4].forEach((f, k) => {      // PNG's own filters: the point to the left, the one above, or the nearer guess of three
+      const out = rows[k]; let sum = 0;
+      for (let i = 0; i < line; i++) {
+        const a = i > 3 ? px[at + i - 4] : 0, b = y ? px[at + i - line] : 0, c = i > 3 && y ? px[at + i - line - 4] : 0;
+        let p = f === 1 ? a : b;
+        if (f === 4) { const pa = Math.abs(b - c), pb = Math.abs(a - c), pc = Math.abs(a + b - 2 * c); p = pa <= pb && pa <= pc ? a : pb <= pc ? b : c; }
+        const v = (px[at + i] - p) & 255; out[i] = v; sum += v < 128 ? v : 256 - v;
+      }
+      if (sum < least) { least = sum; best = out; kind = f; }
+    });
+    raw[y * (line + 1)] = kind; raw.set(best, y * (line + 1) + 1);
+  }
+  const packed = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
+  const chunk = (name, body) => {
+    const out = new Uint8Array(body.length + 12), dv = new DataView(out.buffer); dv.setUint32(0, body.length);
+    for (let i = 0; i < 4; i++) out[4 + i] = name.charCodeAt(i); out.set(body, 8);
+    let c = 0xffffffff; for (let i = 4; i < body.length + 8; i++) c = CRC[(c ^ out[i]) & 255] ^ (c >>> 8); dv.setUint32(body.length + 8, (c ^ 0xffffffff) >>> 0); return out;
+  };
+  const head = new Uint8Array(13), dv = new DataView(head.buffer); dv.setUint32(0, w); dv.setUint32(4, h); head[8] = 8; head[9] = 6;
+  const parts = [Uint8Array.of(137, 80, 78, 71, 13, 10, 26, 10), chunk('IHDR', head), chunk('IDAT', packed), chunk('IEND', new Uint8Array(0))];
+  const all = new Uint8Array(parts.reduce((s, q) => s + q.length, 0)); let o = 0; for (const q of parts) { all.set(q, o); o += q.length; } return all;
 }
 
 /* ---------------------------------------------------------------- geometry */

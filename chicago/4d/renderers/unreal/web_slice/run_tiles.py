@@ -26,6 +26,7 @@ import ast
 import contextlib
 import fcntl
 import functools
+import inspect
 import json
 import os
 import re
@@ -111,7 +112,7 @@ def engine_pipelines(engine: Path) -> dict[str, str]:
 
 
 def importer_digest(surfaces: bool) -> str:
-    return tb.digest_of([[f, tb.sha256(HERE / f)] for f in ('import_tiles.py', 'tiles_bundle.py', 'tile_floors.py', '../Scripts/ground_contact.py', 'tile_far.py', *(['tile_materials.py'] if surfaces else []))])
+    return tb.digest_of([[f, tb.sha256(HERE / f)] for f in ('import_tiles.py', 'tiles_bundle.py', 'tile_floors.py', '../Scripts/ground_contact.py', 'tile_far.py', *(['tile_materials.py'] if surfaces else []))] + [inspect.getsource(slice_rules.levels_as_on_the_web)])
 
 
 def soft_rule() -> str:
@@ -154,7 +155,7 @@ def photos_rule() -> str:
 
 def leaves_rule() -> str:
     """A grown tree's leaves: how the web's code is turned, and what it is turned into today."""
-    return tb.digest_of([tb.sha256(HERE / 'web_leaves.py'), web_leaves.read(), web_leaves.sky_share(1.0)])
+    return tb.digest_of([tb.sha256(HERE / 'web_leaves.py'), web_leaves.read(), web_leaves.crown(), web_leaves.sky_share(1.0)])
 
 
 @functools.lru_cache(None)

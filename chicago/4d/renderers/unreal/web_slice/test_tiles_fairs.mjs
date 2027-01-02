@@ -288,6 +288,16 @@ ok('it says what was never drawn', Object.keys(omitted).some((k) => /shut.*not d
   const both = withTurned(bad, insideOut([{ d: bad }])[0]), half = bad.I.length, up = (t) => { const [a, b, c] = [0, 1, 2].map((k) => new THREE.Vector3().fromArray(both.P, both.I[t + k] * 3)); return b.sub(a).cross(c.sub(a)).y > 0 && both.N[both.I[t] * 3 + 1] > 0; };
   ok('they are laid on once more, turned: the web\'s own faces first, then the ones seen from above', both.I.length === 2 * half && [...Array(half / 3).keys()].every((t) => !up(t * 3) && up(half + t * 3)));
 }
+/* a picture with holes keeps its colour under them */
+{
+  const { wholePng } = await import('./tile_capture.js'), { inflateSync } = await import('node:zlib'), w = 7, h = 5, px = Uint8Array.from({ length: w * h * 4 }, (_, i) => (i % 4 === 3 ? [0, 9, 255][(i >> 2) % 3] : (i * 37 + (i >> 3) * 11) & 255));
+  const png = Buffer.from(await wholePng(w, h, px)), at = png.indexOf('IDAT'), raw = inflateSync(png.subarray(at + 4, at + 4 + png.readUInt32BE(at - 4))), got = new Uint8Array(w * h * 4), line = w * 4;
+  for (let y = 0; y < h; y++) for (let i = 0; i < line; i++) {
+    const a = i > 3 ? got[y * line + i - 4] : 0, b = y ? got[(y - 1) * line + i] : 0, c = i > 3 && y ? got[(y - 1) * line + i - 4] : 0, p = a + b - c, [pa, pb, pc] = [a, b, c].map((v) => Math.abs(p - v));
+    got[y * line + i] = raw[y * (line + 1) + 1 + i] + [0, a, b, 0, pa <= pb && pa <= pc ? a : pb <= pc ? b : c][raw[y * (line + 1)]];
+  }
+  ok('a picture with holes keeps the colour where nothing shows', png.readUInt32BE(16) === w && png.readUInt32BE(20) === h && Buffer.compare(Buffer.from(got), Buffer.from(px)) === 0);
+}
 /* what the web's shaders change is carried, or named as missing */
 {
   const { judge, table } = await import('./web_shaders.mjs'), rules = { 'halls.js': [{ name: '^hall', as: 'Hall1933' }], 'soot.js': [{ gap: 'no soot' }], 'night.js': [{ gone: 'by day' }], 'both.js': [{ name: '^hall', as: 'Front1933' }] };
@@ -298,7 +308,12 @@ ok('it says what was never drawn', Object.keys(omitted).some((k) => /shut.*not d
   { const said = judge({ water_surface_1: { files: ['terrain.js'], m2: 5 }, 'baked from above: terrain': { files: ['terrain.js'], m2: 9 }, 'baked from above: streets': { files: ['new.js'], m2: 3 } }, table());
     ok('a ground baked from above is asked too, and its far prairie is a gap', Object.values(said.gaps['terrain.js']).join() === '9' && said.claims.water_surface_1 === 'Water' && said.unknown.length === 1, said); }
   ok('nor can one material be promised two surfaces', /promised two/.test(judge({ hall_1: { files: ['halls.js', 'both.js'], m2: 1 } }, rules).unknown.join()));
-  const rows = Object.entries(table()).flatMap(([f, r]) => r.map((x) => [f, x])), odd = rows.filter(([, x]) => ['as', 'by', 'gone', 'gap'].filter((k) => x[k]).length !== 1 || Object.keys(x).some((k) => !['name', 'as', 'by', 'gone', 'gap'].includes(k)));
+  const rows = Object.entries(table()).flatMap(([f, r]) => r.map((x) => [f, x])), odd = rows.filter(([, x]) => ['as', 'by', 'gone', 'gap'].filter((k) => x[k]).length !== 1 || Object.keys(x).some((k) => !['name', 'as', 'by', 'gone', 'gap', ...(x.as ? ['carried', 'without', 'read', 'hand'] : [])].includes(k) || (x.read && !x.carried?.length)));
+  ok('a surface says what it has not of a file, and that is a gap', judge({ timber_leaves_1: { files: ['leaf-light.js'], m2: 6 } }, table()).gaps['leaf-light.js']["the pigment the sky's light takes up in a shaded spray"] === 6);
+  { const { mark } = await import('./web_shaders.mjs'), fs = await import('node:fs'), web = (f) => fs.readFileSync(path.join(WEB, 'js', f), 'utf8'), one = { timber_leaves_1: { files: ['leaf-light.js', 'leaf-soft.js'], m2: 6 } };
+    ok('the leaves of the web read as when their rows were written', !judge(one, table()).unknown.length, judge(one, table()).unknown.join());
+    const now = judge(one, table(), (f) => web(f).replace('vec3(1.94,1.49,.88)', 'vec3(1.94,1.49,.98)')).unknown;
+    ok('one number changed in them stops the export, a remark does not', now.length === 1 && /^leaf-light\.js reads otherwise/.test(now[0]) && mark('a = 1; // one\n /* two */ b') === mark('a=1;b') && !judge(one, table(), (f) => `// new\n${web(f)}`).unknown.length, now.join()); }
   ok('every row of the table says one thing', rows.length > 0 && !odd.length, JSON.stringify(odd.slice(0, 3)));
 }
 console.log(bad.length ? `${bad.length} FAILED` : 'all passed'); process.exit(bad.length ? 1 : 0);

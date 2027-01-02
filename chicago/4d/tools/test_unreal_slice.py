@@ -1361,6 +1361,105 @@ class LeavesTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 web_leaves.sky_share(through, f)
 
+    # A crown's light, in the web's own language and in the one Unreal gets, at the same branch under the same sun.
+    SUN = (-0.6724, 0.6840, 0.2828)
+    PLACES = (((3.0, 6.0, -1.2), 1.1, 1), ((-4.0, 7.0, 1.5), 1.3, 1), ((-4.0, 7.0, 1.5), 0.55, -1), ((0.2, 9.0, 0.1), 0.9, -1), ((-1.0, 12.0, 2.0), 1.44, 1), ((0.05, 0.1, 0.0), 0.3, 1))
+    COLOUR, NORMAL = (0.12, 0.23, 0.045), (-0.36, 0.48, 0.8)
+
+    def web_crown(self, limb, thin, front, near, text=None):
+        """What leaf-light.js itself makes of it: its lines as they stand, with a name for each thing three.js hands them."""
+        text = text or web_leaves.LIGHT.read_text()
+        vertex = text.split('defined(USE_INSTANCING)\n')[1].split('#else')[0]
+        end = text.split('float chiLeafFill = 1.0;')[1].split('  // Smoothly darken')[0]
+        end = end.replace("${useCrown ? CROWN_SHADE : ''}", text.split('const CROWN_SHADE = /* glsl */ `')[1].split('`;')[0]).replace("${lowSpec ? '' : `", '').replace('${mask}', 'chiMembrane')
+        gloss = 'float chiSpray' + text.split('float chiSpray')[1].split('  reflectedLight.indirectSpecular')[0]
+        body = 'vec3 chiCrownSide = vec3(0.);\n' + vertex + 'float chiLeafFill = 1.0;' + end + gloss
+        for a, b in (('reflectedLight.', ''), ('directionalLights[0].direction', 'Ray'), ('directionalLights[0].color', 'Lit'), ('chiWindFrame * position', 'position'),
+                     ('#if NUM_DIR_LIGHTS > 0', ''), ('#endif', ''), ('* mat3(viewMatrix)', ''), ('chiCrownActive', 'true')):
+            body = body.replace(a, b)
+        have = {'position': limb, 'chiMembrane': thin, 'gl_FrontFacing': front > 0, 'normal': self.NORMAL, 'diffuseColor': (*self.COLOUR, 1.0), 'uLeafSky': 0.22, 'Ray': self.SUN, 'Lit': (3.0, 2.7, 2.1),
+                # a sun this strong on the leaf leaves nothing of `chiInterior`, which Unreal does not have
+                'directDiffuse': (9.0, 9.0, 9.0), 'indirectDiffuse': (0.0,) * 3, 'directSpecular': (1.0,) * 3, 'vViewPosition': near}
+        kinds = {k: len(v) if isinstance(v, tuple) else 1 for k, v in have.items()}
+        return shader_run_1871.Shader(shader_run_1871.bare(body), 'glsl', kinds, None).run([dict(have)] * 3, ('directDiffuse', 'indirectDiffuse', 'directSpecular'))[0]
+
+    def our_crown(self, limb, thin, front, near, said=None):
+        said, run = said or web_leaves.crown(), lambda code, **have: shader_run_1871.Shader(shader_run_1871.bare(code), 'hlsl', {k: len(v) if isinstance(v, tuple) else 1 for k, v in have.items()}, None).run([dict(have)] * 3, tuple(k for k in have if k == 'Within'))
+        x = lambda v, k=1: (v[0] * k, v[2] * k, v[1] * k)      # noqa: E731, Unreal counts centimetres, and its third number is the height
+        side = run(said['reach'], Limb=x(limb, 100))[1]
+        out, beam = run(said['lit'], Colour=self.COLOUR, Membrane=thin, chiCrownSide=side, N=x(self.NORMAL), L=x(self.SUN), Front=front, Within=(0.0,) * 3)
+        rough, shine = run(said['gloss'], Membrane=thin, Near=x(near, 100), Front=front)[1]
+        return beam, tuple(v / web_leaves.in_days_light() for v in out['Within']), rough, shine * 2
+
+    def crowns_apart(self, **more):
+        worst = 0
+        for limb, thin, front in self.PLACES:
+            for near in ((4.0, 1.0, 2.0), (20.0, 3.0, -6.0), (300.0, 5.0, 40.0)):
+                web, (beam, inner, _, shine) = self.web_crown(limb, thin, front, near), self.our_crown(limb, thin, front, near, **more)
+                worst = max(worst, *(abs(a / 9 - b) for a, b in zip(web['directDiffuse'], beam)), *(abs(a - b) for a, b in zip(web['indirectDiffuse'], inner)), abs(web['directSpecular'][0] - shine))
+        return worst
+
+    def test_a_crown_is_lit_as_on_the_web(self):
+        self.assertLess(self.crowns_apart(), 1e-3)
+        sunny, shady = (self.our_crown(p, 1.3, 1, (20.0, 0.0, 0.0)) for p in ((-6.0, 6.0, 2.5), (6.0, 6.0, -2.5)))
+        self.assertAlmostEqual(sunny[0][0], 1.94, 2)        # the sunward edge: the web's own numbers for the beam, red and blue
+        self.assertAlmostEqual(sunny[0][2], 0.88, 2)
+        self.assertLess(shady[0][0], shady[0][2])           # the far side of it is cooler
+        self.assertGreater(sunny[1][1], 2 * shady[1][1])
+
+    def test_a_crown_lit_otherwise_is_noticed(self):
+        said = web_leaves.crown()
+        for part, a, b in (('lit', 'float3(1.94,1.49,.88)', 'float3(1.94,1.49,.98)'), ('lit', 'side+.31*reach', 'side'), ('reach', 'Limb.xzy', 'Limb.xyz'), ('reach', '/ 100', '/ 1'), ('lit', 'N.xzy', 'N.xyz'), ('gloss', '.54', '.5')):
+            with self.subTest(a):
+                self.assertIn(a, said[part])
+                self.assertGreater(self.crowns_apart(said={**said, part: said[part].replace(a, b)}), 1e-3)
+
+    def test_a_crown_follows_the_web_or_stops(self):
+        whole = web_leaves.LIGHT.read_text()
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / 'leaf-light.js'
+            f.write_text(whole.replace('vec3(1.94,1.49,.88)', 'vec3(1.5,1.2,.9)'))
+            self.assertIn('float3(1.5,1.2,.9)', web_leaves.crown(f)['lit'])      # another number comes along by itself
+            for line in ("mask === 'chiMembrane'", "includes('mat3 chiWindFrame =')", 'chiWindFrame * position', 'if (chiCrownActive && chiCrownSide.z > 0.)', 'directionalLights[0].direction * mat3(viewMatrix)',
+                         'float chiLeafFill = 1.0;', 'float chiBladeWeight', 'float chiSpray = ', 'reflectedLight.directDiffuse *='):
+                with self.subTest(line):
+                    self.assertIn(line, whole)
+                    f.write_text(whole.replace(line, 'x'))
+                    with self.assertRaises(ValueError):
+                        web_leaves.crown(f)
+            f.write_text(whole.replace('    vec3 beam = mix(', '    reflectedLight.indirectSpecular *= 2.;\n    vec3 beam = mix('))      # something new in the crown's light
+            with self.assertRaises(ValueError):
+                web_leaves.crown(f)
+
+    def test_a_spray_is_graded_as_on_the_web(self):
+        text = web_leaves.SOURCE.read_text()
+        grade = text.split('// a spray darkens toward its twig')[1].split('\n', 1)[1].split('#endif\n}\n${at}')[0]
+        for a, b in (('${LEAF_ROWS.toFixed(1)}', '6.0'), ("${!lowSpec ? `", ''), ("${relief ? 'vMapUv.x<-.5 ? chiBladeId :' : ''}", 'vMapUv.x<-.5 ? chiBladeId :'), ("` : ''}", ''), ('${relief ? `', '')):
+            self.assertIn(a, grade)
+            grade = grade.replace(a, b)
+        said = web_leaves.read()['leaf']
+        for uv, seen in (((0.13, 0.55), (0.2, 0.3, 0.1, 0.9)), ((0.61, 0.34), (0.02, 0.03, 0.01, 0.6)), ((0.9, 0.97), (0.5, 0.6, 0.4, 1.0))):
+            have = {'vMapUv': uv, 'sampledDiffuseColor': seen, 'diffuseColor': seen, 'chiMembrane': 1.0, 'chiBladeId': 0.5, 'chiTissue': 1.0, 'chiVeinHeight': 0.0, 'bumpScale': 0.0, **{k: 0.0 for k in ('chiCanopyTurn', 'chiCanopyHeat', 'chiCanopyLife')}}
+            web = shader_run_1871.Shader(shader_run_1871.bare(grade), 'glsl', {k: len(v) if isinstance(v, tuple) else 1 for k, v in have.items()}, None).run([dict(have)] * 3, ('diffuseColor', 'chiMembrane'))[0]
+            ours = {'Seen': seen, 'vMapUv': uv, 'chiTuft': (-1.0, -1.0), 'Wide': 0.01, 'Front': 1, 'Membrane': 0.0}
+            for code, same in ((said, True), (said.replace('lerp(.46,1.08,exposed)', 'lerp(.56,1.08,exposed)'), False)):
+                out, colour = shader_run_1871.Shader(shader_run_1871.bare(code), 'hlsl', {k: len(v) if isinstance(v, tuple) else 1 for k, v in ours.items()}, None).run([dict(ours)] * 3, ('Membrane',))
+                apart = max(*(abs(a - b) for a, b in zip(web['diffuseColor'], colour)), abs(web['chiMembrane'] - out['Membrane']))
+                self.assertEqual(apart < 1e-6, same, (uv, apart))
+
+    def test_a_tree_changes_its_detail_where_the_webs_does(self):
+        levels, one = [0, 14, 42, 170, 620], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]
+        at = lambda rows, r=8.0: rules.levels_as_on_the_web(rows, r, levels)      # noqa: E731
+        for size in (0.6, 1.0, 1.4):      # Unreal: the change falls at 170 m x size x this, and the near edge of the cluster has to be there
+            scale = at([[*one, size, size, size]])
+            self.assertAlmostEqual(170 * size * scale + 8 * size, 170, 6)
+            self.assertGreaterEqual(14 * size * scale + 8 * size, 14)      # a near tree is never poorer than the web's
+        wood = [[x * 13.0, 0.0, z * 13.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0] for x in range(10) for z in range(10)]
+        self.assertLess(at(wood), at([wood[0]]))           # a cluster of six trees is wider than one tree
+        self.assertEqual(at([[*one, 9.0, 9.0, 9.0]], 40.0), 0.5 / 9)
+        self.assertEqual(rules.levels_as_on_the_web([[*one, 2.0, 2.0, 2.0]], 1.0, [0]), 0.5)
+        self.assertAlmostEqual(rules.WEB_LENS, 16 / 9 / math.tan(math.radians(85.566) / 2), 3)      # the eye of the walk and of the stills
+
     def test_leaves_written_otherwise_stop_the_import(self):
         whole = web_leaves.SOURCE.read_text()
         for line in ('chiCutTuft = true;', 'if (uv.x > 1.5) {', 'if (vMapUv.x < -.5) {', 'fwidth(t)'):
