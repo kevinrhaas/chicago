@@ -136,6 +136,9 @@ export function yearFiles(files, year, owners) {
     if (pre) return pre === year;
     const contextYear = rel.match(/^data\/context\/(\d{4})(?:_[a-z0-9_-]+)?(?:\/|\.json$|-kit\.json$)/)?.[1];
     if (contextYear) return contextYear === year;
+    // The card pictures published with a scene are read in that scene's year only.
+    const plates = rel.match(/^data\/pictures\/(\d{4})(?:_[a-z_]+)?-plates\//)?.[1];
+    if (plates) return plates === year;
     if (/^data\/gltf\/.+\.(glb|ktx2|bin)$/.test(rel)) {
       const o = owners.get(rel);
       return !o || o.has('*') || o.has(year);
@@ -378,6 +381,9 @@ function selfTest() {
   ok(yearFiles(district, '1893', districtOwners).length === district.length
     && yearFiles(district, '1933', districtOwners).length === 0,
   'the 1893 pack holds its downtown sidecars, context and referenced GLBs');
+  const plate = ['data/pictures/1893_englewood-plates/a.jpg'];
+  ok(yearFiles(plate, '1893', owners).length === 1 && yearFiles(plate, '1904', owners).length === 0,
+    'a district\'s card pictures are in the 1893 pack and no other');
   const shared = ['walk/index.html', 'same', 6];
   const oldPack = { year: '1904', id: 'before', files: [['1904/index.html', 'old', 5], shared,
     ['walk/js/year-pack.js', 'old', 3]], assetAliases: { id: 'aliases' } };

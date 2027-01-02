@@ -967,5 +967,13 @@
   "The sheep houses, scale houses, offices and sheds: outlines and storeys from the atlas, walls and windows chosen.",
   "The loading chutes: one to each shipping pen, in a common form.",
   "Weathered grey-brown for all boards."
- ]
+ ],
+ "documented": "The pens, lanes, sheds and drives stand where the insurance atlas of August 1891 puts them. The fences follow a photograph printed in 1893.",
+ "pictures": {
+  "stock_yards_exchange_1893/exchange_1893": {"caption": "Cattle pens, a lane and gates before the Exchange Building, printed in 1893."},
+  "stock_yards_exchange_1893/exchange_air": {"caption": "The pens and a roofed drive from above, a hand-tinted postcard of about 1910.", "date": "about 1910"},
+  "postcard_union_stock_yards_water_tower": {"caption": "The water tower over the yards, a tinted postcard of about 1905 to 1910."},
+  "postcard_cattle_pens_runways": {"caption": "Cattle pens and raised runways, a tinted postcard of about 1910."},
+  "postcard_union_stock_yards_exchange_1910": {"caption": "The pens and the Exchange Building, a postcard of about 1910."}
+ }
 }

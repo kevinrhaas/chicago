@@ -1609,10 +1609,10 @@ export function createPopup(root, { docBase = DOSSIER_BASE, onBusiness = null, o
         households: (Array.isArray(residents.residents) ? residents.residents : [])
           .map((h) => ({ household: h.household ?? null, name: h.name ?? '' })),
         design: `${shapeSection(s)}
-          <section class="pop-sec">
+          ${attributeRows(s.attributes) ? `<section class="pop-sec">
             <h3>Attributes and evidence</h3>
             <table class="attrs"><tbody>${attributeRows(s.attributes)}</tbody></table>
-          </section>`,
+          </section>` : ''}`,
         story: presenceSection(s),
         // T-2643: the fire limit's side, for Inspect's Story tab, where it is a dated row. Null
         // where the limits did not load (every scene but 1835) or the record places nothing.

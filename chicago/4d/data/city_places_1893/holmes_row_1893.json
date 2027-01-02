@@ -118,5 +118,10 @@
   "The fronts, heights and colours of 707 to 715: the insurance sheet gives one storey, frame, and a store in each.",
   "The backs, the roofs, the galleries' railings and stairs, and the chimneys. The two-storey galleries themselves are on the insurance sheet.",
   "All colours and the goods in the windows."
- ]
+ ],
+ "documented": "The brick pair and the nearest wooden shop follow photographs of August 1895. The outlines of the others follow an insurance map of 1895.",
+ "pictures": {
+  "wallace_1895": {"caption": "The brick pair stands at the left, south of the alley on Wallace Street, about August 1895."},
+  "corner_1895": {"caption": "The nearest wooden shop shows at the right edge, along 63rd Street, about August 1895."}
+ }
 }

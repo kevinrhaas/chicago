@@ -43,6 +43,12 @@ export default register('inspect-sources', {
   'liberties.unread': 'Our list of liberties could not be read just now.',
   'liberties.researchers': 'The full entry is written for researchers. It is in the full record.',
   'liberty.untitled': 'A choice written down in the full record',
+  // The Overview of a place in an 1893 district: what is known, what is only a story, what we chose.
+  'place.documented': 'What our sources show',
+  'place.disputed': 'Disputed: {title}',
+  'place.disputed.from': 'Read in: {titles}',
+  'place.liberties': 'Liberties taken',
+  'place.more': '{count} more',
   'open.k': 'Is this settled?',
   'open.lead': 'No. This building is on our list of open questions.',
   'open.change': 'What it would change',

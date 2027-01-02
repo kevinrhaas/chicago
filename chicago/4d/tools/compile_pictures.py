@@ -35,6 +35,10 @@ WHAT JOINS A PICTURE TO A BUILDING, and nothing else does:
     picture actually shows, named one by one. A whole-fort bird's-eye is a picture of each
     blockhouse and range in it, not only of the anchor its camera hangs on; a member left out
     (hidden behind another, or not drawn) gets nothing. Members never get the camera's spot.
+  - a place of the 1893 districts (data/city_places_1893/<id>.json: a building drawn by its own
+    module, with no structure record): the picture of every solved camera of it, from the
+    committed copy beside the camera, and a link to every other photograph or illustration its
+    `source_ids` name. See `add_city_places` for its captions, credit and rights.
   - an accessory (coach house, conservatory, rear or alley building, shed) shows only the
     pictures whose title names that kind of building.
 
@@ -643,6 +647,38 @@ def self_test():
     cards = prairie_pictures({field, glass}, {image: plate(image, 1893)}, store)
     expect(set(cards) == {field, glass} and cards[field] == cards[glass],
            "the 1893 plate shows the house and its conservatory together")
+    # The 1893 districts' places: a committed copy with credit, a link where the record says so.
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp) / "shop"
+        folder.mkdir()
+        (folder / "front.jpg").write_bytes(b"x")
+        src = {k: {"id": k, "type": t, "rights_status": r, "rights_note": n, "citation": f"The {k} picture of the shop.",
+                   "author": "A. Maker", "date": "1895", "repository": "Holder", "url": f"https://holder.test/{k}"}
+               for k, t, r, n in (("open", "photograph", "public_domain", ""),
+                                  ("unsettled", "photograph", "check_required", "Read for forms only."),
+                                  ("kept", "photograph", "check_required", "Read for form only; no copy is committed."),
+                                  ("page", "website", "check_required", ""), ("book", "book", "public_domain", ""))}
+        def cam(view, source):
+            return {"_view": f"shop/{view}", "source_id": source, "photo": "front.jpg", "eye": [1, 2, 3], "yaw_deg": 5}
+        def cards(**more):
+            made = {"1893_x": {"scene": "1893_x", "by_structure": {}}}
+            shop = {"id": "shop", "module": "shop", "scene": "1893_x", "label": "The shop", "source_ids": ["open", "book", "kept"]}
+            add_city_places(made, [{**shop, **more}], src, {"shop": [cam("a", more.pop("shows", "open"))]}, root=Path(tmp))
+            return made["1893_x"]["by_structure"]["shop"]
+        first, link = cards(pictures={"a": {"caption": "The front."}})
+        expect(first["held"] == {"f": "1893_x-plates/shop--front.jpg", "t": "1893_x-plates/shop--front-thumb.jpg"}
+               and first["caption"] == "The front." and first["holder"] == "Holder" and "spot" not in first,
+               f"a place shows its camera's committed copy, captioned and credited ({first})")
+        expect(link["id"] == "kept" and "held" not in link, "a source that keeps no copy is a link")
+        expect(any(p.get("reference_copy") and p["rights"] == "rights not settled" for p in cards(shows="unsettled")),
+               "an unsettled source's copy is marked a reference copy")
+        expect(not any("held" in p for p in cards(shows="kept")), "a committed copy is not shown against its record")
+        expect("date" not in cards(shows="page")[0], "a web page's date is not its picture's")
+        try:
+            cards(pictures={"no-such-view": {}})
+            fails.append("a caption for a view that does not exist is refused")
+        except ValueError:
+            pass
     for fail in fails:
         print(f"FAIL: {fail}")
     if fails:
@@ -979,7 +1015,133 @@ def add_landmarks(doc, sources, write=False):
             write_scan(path, full, thumb)
 
 
-def write_scan(path, full, thumb):
+PLACES = ROOT / "data" / "city_places_1893"
+# A committed copy is shown unless its own record says it may not be.
+LINK_ONLY = re.compile(r"\blink[- ]only\b|\bno copy (?:is|may be)\b|\bnot (?:to )?be (?:copied|reproduced|shown)\b", re.I)
+PLACE_COPY_PX, PLACE_COPY_QUALITY = 1280, 78
+
+
+def link_only(source):
+    return (source.get("rights_status") == "restricted"
+            or bool(LINK_ONLY.search(str(source.get("rights_note") or ""))))
+
+
+def read_places(folder=PLACES):
+    """The buildings drawn one module each; the folder's map plans carry no module."""
+    found = [load_json(p) for p in sorted(Path(folder).glob("*.json"))]
+    return [p for p in found if isinstance(p, dict) and p.get("module")]
+
+
+def plain_date(text):
+    """'1888-07' and '1893-11-11' as a visitor writes them."""
+    text = re.sub(r"\s*\(publication\)", "", str(text or "")).strip()
+    m = re.fullmatch(r"(\d{4})-(\d\d)(?:-(\d\d))?", text)
+    if not m:
+        return text or None
+    month = ("January", "February", "March", "April", "May", "June", "July", "August",
+             "September", "October", "November", "December")[int(m.group(2)) - 1]
+    return " ".join(filter(None, (str(int(m.group(3))) if m.group(3) else "", month, m.group(1))))
+
+
+def place_entry(source, note):
+    """One picture of a place: its source's credit, with the caption and date the place gives it."""
+    e = source_entry(source)
+    e.pop("_sort")
+    e["date"] = plain_date(e["date"])
+    e["title"] = clip(str(source.get("citation") or "").replace("[", "").replace("]", ""), 200)
+    if e["holder"] and e["holder"].count("(") > e["holder"].count(")"):
+        e["holder"] += ")"   # cut at a semicolon inside its brackets
+    if source.get("type") not in SOURCE_PICTURE_TYPES:
+        # A page or newspaper that prints the picture: its own date is not the picture's.
+        e["kind"] = KIND_LABEL["illustration" if source.get("type") == "newspaper" else "photograph"]
+        if source.get("type") != "newspaper":
+            e["creator"], e["date"] = "photographer not named", None
+            e.pop("years", None)
+    if source.get("rights_status") == "check_required":
+        e["rights"] = "rights not settled"
+    for key in ("caption", "date", "years"):
+        if key in note:
+            e[key] = note[key]
+    return e
+
+
+def add_city_places(out, places, sources, views, *, write=False, root=VIEWS):
+    """The 1893 districts' places, general over data/city_places_1893/: a new record with a
+    solved camera needs nothing here.
+
+    A camera names its picture's source (`source_id`) and the committed copy (`photo`). That copy
+    is published with its scene, small enough to send, with the source's credit. A source whose
+    rights are not settled is marked as a reference copy, as the Prairie library's are (owner,
+    2026-10-11: pictures are brought in with their attribution), and one whose record
+    says link only, or that no copy is kept, is a link to its holder. The place may say more in
+    `pictures`: {view: {caption, date, years}}, whose order is the card's; "<other place>/<view>"
+    there borrows a picture that also shows this one, and a source's id captions its link. No picture carries a camera spot: these
+    frames turn with their building and many of the cameras stood at windows."""
+    files = {}
+    for place in places:
+        doc = out.get(place.get("scene"))
+        if doc is None:
+            raise ValueError(f"{place['id']}: no pictures file for scene {place.get('scene')}")
+        notes = place.get("pictures") or {}
+        cams = {}
+        for cam in views.get(place["id"], []):
+            view = cam["_view"].split("/")[1]
+            if "." not in view:   # <view>.points.json is the camera's working, not a camera
+                cams[view] = cam
+        own_sources = place.get("source_ids", [])
+        for key in notes:
+            if key in own_sources:
+                continue
+            if "/" in key:
+                cams[key] = next((c for c in views.get(key.split("/")[0], []) if c["_view"] == key), None)
+            if cams.get(key) is None:
+                raise ValueError(f"{place['id']}: pictures names no such view: {key}")
+        order = [k for k in notes if k in cams] + sorted(set(cams) - set(notes))
+        entries, used, shown = [], set(), set()
+        for key in order:
+            cam = cams[key]
+            source = sources.get(cam.get("source_id"))
+            if not source:
+                raise ValueError(f"{cam['_view']}: no source record for its picture")
+            used.add(source["id"])
+            photo = (root / cam["_view"]).parent / str(cam.get("photo") or "")
+            if link_only(source) or not photo.is_file():
+                used.discard(source["id"])
+                continue
+            photo = photo.resolve()
+            if photo in shown:
+                continue
+            shown.add(photo)
+            # The copy is named for the folder that holds it, so two places share one file.
+            name = re.sub(r"[^a-z0-9_-]+", "-", f"{photo.parent.name}--{photo.stem}".lower())
+            full, thumb = (f"{place['scene']}-plates/{name}{end}.jpg" for end in ("", "-thumb"))
+            entry = place_entry(source, notes.get(key, {}))
+            entry.update(id=f"{source['id']}--{cam['_view'].split('/')[1]}", held={"f": full, "t": thumb})
+            if not (entry.get("holder") or entry.get("creator")):
+                raise ValueError(f"{cam['_view']}: a picture is never shown without its credit")
+            if entry["rights"] == "rights not settled":
+                entry["reference_copy"] = True
+            entries.append(entry)
+            files[full] = (photo, thumb)
+        for sid in own_sources:
+            source = sources.get(sid)
+            if source and source.get("type") in SOURCE_PICTURE_TYPES and sid not in used:
+                used.add(sid)
+                entries.append(place_entry(source, notes.get(sid, {})))
+        if entries:
+            doc["by_structure"][place["id"]] = [
+                {k: v for k, v in e.items() if v is not None and v is not False} for e in entries]
+        doc.setdefault("archiveNames", {})[place["id"]] = place["label"]
+    if write:
+        import shutil
+        for folder in {f.split("/")[0] for f in files}:
+            shutil.rmtree(OUT / folder, ignore_errors=True)
+        for full, (photo, thumb) in files.items():
+            write_scan(photo, full, thumb, PLACE_COPY_PX)
+    return files
+
+
+def write_scan(path, full, thumb, full_px=None):
     (OUT / full).parent.mkdir(parents=True, exist_ok=True)
     (OUT / full).write_bytes(path.read_bytes())
     # The standalone publish and frame checks run with system Python.
@@ -989,6 +1151,13 @@ def write_scan(path, full, thumb):
     except ImportError:
         (OUT / thumb).write_bytes(path.read_bytes())
     else:
+        if full_px:
+            with Image.open(path) as image:
+                image.thumbnail((full_px, full_px), getattr(Image, "Resampling", Image).LANCZOS)
+                small = OUT / full
+                image.convert("RGB").save(small, quality=PLACE_COPY_QUALITY, optimize=True, progressive=True)
+                if small.stat().st_size > path.stat().st_size:
+                    small.write_bytes(path.read_bytes())
         with Image.open(path) as image:
             image.thumbnail((480, 480), getattr(Image, "Resampling", Image).LANCZOS)
             image.convert("RGB").save(OUT / thumb, quality=85)
@@ -1211,10 +1380,14 @@ def main():
         add_fair_pictures(out, scene)
     if DOWNTOWN in out:
         downtown_comparisons(out[DOWNTOWN])
+    places = read_places()
+    add_city_places(out, places, inputs[2], inputs[5], write=not a.check)
+    # A place record names its maps and papers the way a structure record does.
+    texts = {**inputs[3], **{p["id"]: json.dumps(p.get("source_ids", [])) for p in places}}
     # Other years can be searched without loading their whole structure registry.
     # Leave the short titles used for navigation and camera ownership untouched.
     for scene, doc in out.items():
-        add_documents(doc, inputs[2], inputs[3])
+        add_documents(doc, inputs[2], texts)
         add_reading(doc)
         labels = doc.get("archiveNames", {})
         if scene == DOWNTOWN:

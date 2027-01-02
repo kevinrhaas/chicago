@@ -11,8 +11,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  BEST, yearLabel, captionOf, creditOf, spotTarget, chooseBest, photosTab, renderPhotos, byDate,
+  BEST, yearLabel, captionOf, creditOf, spotTarget, chooseBest, photosTab, renderPhotos, byDate, storeUrl,
 } from '../renderers/web/js/photos-tab.js';
+import { detailsPaneHtml } from '../renderers/web/js/inspect-sources.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -283,6 +284,44 @@ ok('Glessner House: more than 12 pictures, 12 best by date, every one credited, 
     const at = spotTarget(taylor, sc.placement);
     assert.ok(at.e > sc.placement.local_e + 49 && at.yaw > 180 && at.yaw < 270, JSON.stringify(at));
   }
+});
+
+// ---- the 1893 districts' places -----------------------------------------------------------------
+ok('Every 1893 district place shows its committed pictures with credit, keeps link-only ones as links, and says what is known', () => {
+  const py = [
+    'import sys, json; sys.path.insert(0, "tools"); import compile_pictures as cp, compile_summaries as cs',
+    'tree = cp.read_tree(); made = cp.derive(*tree); cp.add_city_places(made, cp.read_places(), tree[2], tree[5])',
+    'cards = cs.compile_all({}, cs.load_world())',
+    'print(json.dumps({s: {"pictures": d["by_structure"], "card": cards[s]} for s, d in made.items() if s.startswith("1893_")}))',
+  ].join('\n');
+  const out = JSON.parse(execFileSync('python3', ['-c', py], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 }));
+  const dir = path.join(ROOT, 'data/city_places_1893');
+  const places = fs.readdirSync(dir).filter((f) => f.endsWith('.json'))
+    .map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'))).filter((p) => p.module);
+  assert.ok(places.length >= 15);
+  for (const place of places) {
+    const scene = out[place.scene];
+    const mine = scene.pictures[place.id] ?? [];
+    const views = path.join(ROOT, 'data/reference_views', place.id);
+    const committed = fs.existsSync(views) ? fs.readdirSync(views).filter((f) => /^[^.]+\.json$/.test(f)) : [];
+    if (committed.length) assert.ok(mine.some((p) => p.held || p.url), `${place.id} has pictures on file and shows none`);
+    for (const p of mine) {
+      assert.ok(creditOf(p), `${place.id}: ${p.id} has no credit`);
+      if (p.held) assert.ok(storeUrl({ scene: place.scene }, p.held.f), `${place.id}: ${p.held.f} has no address`);
+      else assert.match(String(p.url), /^https?:/, `${place.id}: ${p.id} is neither shown nor linked`);
+    }
+    const card = scene.card.places[place.id];
+    assert.ok(card.documented, `${place.id} does not say what is known`);
+    for (const id of place.source_ids) assert.ok(scene.card.sources[id]?.citation, `${place.id}: ${id} has no title for Sources`);
+  }
+  // Holmes: the outside is what the sources show; the murder rooms are a disputed story, apart from it.
+  const holmes = out['1893_englewood'].card.places.holmes_building_1893;
+  assert.match(holmes.documented, /^The outside\./);
+  assert.doesNotMatch(holmes.documented, /murder|maze|trap/i);
+  assert.match(holmes.disputed.text, /murder rooms.*newspapers of summer 1895/);
+  assert.ok(holmes.disputed.source_ids.every((id) => out['1893_englewood'].card.sources[id]?.citation));
+  const details = detailsPaneHtml({ liberties: [], taken: holmes.liberties });
+  assert.equal(details.match(/src-taken/g).length, holmes.liberties.length);
 });
 
 // ---- the wiring ----------------------------------------------------------------------------------

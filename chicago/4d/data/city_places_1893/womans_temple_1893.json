@@ -85,5 +85,17 @@
   "The smoke stack behind the middle roof: its place is from the 1891 plans, its height is a guess.",
   "The bank sign's small last line is read as CAPITAL TWO MILLIONS; no picture shows it sharply.",
   "The tablets on the entrance pedestals carry lettering in the plate that cannot be read; they are left blank."
- ]
+ ],
+ "documented": "The outside follows seven photographs and plates, and the architects' plans of 1891.",
+ "pictures": {
+  "rand-mcnally-1893": {"caption": "Woman's Temple from LaSalle and Monroe Streets, printed in 1893."},
+  "pierce-1893": {"caption": "Woman's Temple, printed in 1893."},
+  "taylor-c1892": {"caption": "Woman's Temple about 1892.", "date": "about 1892", "years": [1892, 1892]},
+  "winslow-plate-c1892": {"caption": "Woman's Temple, an undated plate of 1892 or a little later.", "date": "1892 or later", "years": [1892, null]},
+  "main-entrance-c1892": {"caption": "The arched entrance on LaSalle Street.", "date": "undated", "years": null},
+  "inland-architect-entrance-1892": {"caption": "The arched entrance on LaSalle Street, printed in 1892.", "date": "1892"},
+  "nelson-1906-southeast": {"caption": "Woman's Temple from the south-east, printed in 1906."},
+  "postcard-c1907": {"caption": "Woman's Temple, a hand-tinted postcard of about 1907.", "date": "about 1907"},
+  "art_institute_womans_temple_plans_1891": {"caption": "The architects' floor plans of July 1891."}
+ }
 }

@@ -231,6 +231,69 @@ def fair_sources(data):
     return {source for site in sites for source in site.get("source_ids", [])}
 
 
+def district_sources(data):
+    """Every source a card of an 1893 district names. Those cards are picked in the context layer too."""
+    found = {}
+    for path in sorted((data / "context").glob("1893_*.json")):
+        ids, stack = set(), [load_json(path)]
+        while stack:
+            item = stack.pop()
+            if isinstance(item, dict):
+                ids.update(i for i in item.get("source_ids") or [] if isinstance(i, str))
+                stack.extend(item.values())
+            elif isinstance(item, list):
+                stack.extend(v for v in item if isinstance(v, (dict, list)))
+        found[path.stem] = ids
+    return found
+
+
+PLACE_GRADE = {"documented": "attested"}
+
+
+def place_basis(place, sources):
+    """What is known, for a place record that does not say it in its own `documented` line: how
+    many pictures and maps of which years its source list holds."""
+    def years(kinds):
+        mine = [sources[s] for s in place.get("source_ids", []) if sources.get(s, {}).get("type") in kinds]
+        ys = [int(y) for s in mine for y in re.findall(r"\b(1[6-9]\d\d|20\d\d)\b", str(s.get("date") or ""))]
+        span = f" dated {min(ys)}" + (f" to {max(ys)}" if max(ys) > min(ys) else "") if ys else ""
+        return len(mine), span
+    parts = []
+    for kinds, one, many in ((("photograph", "illustration"), "picture", "pictures"), (("map",), "map", "maps")):
+        n, span = years(kinds)
+        if n:
+            parts.append(f"{n} {one if n == 1 else many}{span}")
+    if not parts:
+        return "We have no picture or map of it. It follows written accounts." if place.get("source_ids") else ""
+    return f"We worked from {' and '.join(parts)}."
+
+
+def compile_places(places, sources):
+    """{scene: {id: what the card says beside the place's note}}, and every refusal. The card
+    keeps three things apart: what is documented, what is only a disputed story, and the
+    liberties taken."""
+    out, errs = {}, []
+    for place in places:
+        pid = place["id"]
+        told = place.get("disputed") or {}
+        row = {"address": place.get("address") or "", "grade": PLACE_GRADE.get(place["confidence"], place["confidence"]),
+               "documented": place.get("documented") or place_basis(place, sources),
+               "liberties": list(place.get("liberties") or [])}
+        if told:
+            row["disputed"] = {k: told.get(k) for k in ("title", "text", "source_ids")}
+            if not (told.get("title") and told.get("text") and told.get("source_ids")):
+                errs.append(f"{pid}: a disputed story needs its title, its text and a source")
+        for sid in [*place.get("source_ids", []), *(told.get("source_ids") or [])]:
+            if sid not in sources:
+                errs.append(f"{pid}: source `{sid}` does not resolve in data/sources/")
+        if row["grade"] not in GRADES:
+            errs.append(f"{pid}: confidence `{place['confidence']}` is off the scale")
+        for text in [row["address"], row["documented"], *row["liberties"], str(told.get("title") or ""), str(told.get("text") or "")]:
+            errs += [f"{pid}: {what} in a string a visitor reads" for what in lint_string(text)]
+        out.setdefault(place["scene"], {})[pid] = {k: v for k, v in row.items() if v}
+    return out, errs
+
+
 def load_world(root=ROOT):
     """What a record's ids resolve against, read from the tree."""
     data = Path(root) / "data"
@@ -274,7 +337,8 @@ def load_world(root=ROOT):
         liberties = {e["id"] for e in load_json(lib).get("liberties", []) if "id" in e}
     return {"sources": sources, "scenes": scenes, "standing": standing,
             "people": people, "liberties": liberties, "cited_in": cited_in,
-            "context_sources": {"1933": fair_sources(data)}}
+            "places": [p for p in map(load_json, sorted((data / "city_places_1893").glob("*.json"))) if p.get("module")],
+            "context_sources": {"1933": fair_sources(data), **district_sources(data)}}
 
 
 def load_schema():
@@ -572,12 +636,14 @@ def cited(rec):
 def compile_all(records, world):
     """records: {stem: record}, all already through the gate. -> {scene: document}."""
     docs = {}
+    places, _ = compile_places(world.get("places", []), world["sources"])
     for scene in world["scenes"]:
         mine = {stem: r for stem, r in sorted(records.items()) if r["scene"] == scene}
         # A context card supplies a label and note but no compiled sidecar
         # citations. Its Sources tab resolves the IDs in this scene's index.
         ids = sorted(set(world.get("context_sources", {}).get(scene, ())).union(
-            *(cited(r) for r in mine.values())))
+            *(cited(r) for r in mine.values()),
+            *(p.get("source_ids", []) for p in world.get("places", []) if p["scene"] == scene)))
         docs[scene] = {
             "scene": scene,
             "standard": ("The Inspect app's building summaries for this scene, compiled from "
@@ -585,7 +651,9 @@ def compile_all(records, world):
                          "not listed here takes the templated fallback."),
             "count": len(mine),
             "summaries": {stem: compile_record(r, world) for stem, r in mine.items()},
-            "sources": {s: world["sources"][s] for s in ids},
+            # An 1893 district's buildings: what is documented, disputed and taken as a liberty.
+            **({"places": places[scene]} if scene in places else {}),
+            "sources": {s: world["sources"][s] for s in ids if s in world["sources"]},
             # The recorded date of every source this scene's structures or summaries cite, as
             # the source record writes it (T-2644). Undated sources are absent, never guessed.
             "source_dates": {s: world["sources"][s]["date"]
@@ -619,6 +687,7 @@ def run(write, summaries=SUMMARIES, out_dir=OUT, root=ROOT, quiet=False, world=N
             refusals.append(f"styles/{stem}.json: {e}")
     records, more = read_records(summaries)
     refusals += more
+    refusals += compile_places(world.get("places", []), world["sources"])[1]
     _, no_validator = schema_errors({}, schema)
     for stem, rec in records.items():
         for e in gate(stem, rec, world, schema):
@@ -742,6 +811,19 @@ def self_test():
         expect(fair["sources"].get(source, {}).get("url"), f"missing 1933 fair citation link for {source}")
         expect(fair["source_dates"].get(source) == real["sources"][source]["date"],
                f"wrong 1933 fair citation date for {source}")
+
+    # The 1893 districts' places: every one says what is documented, and its sources resolve.
+    for scene in ("1893_englewood", "1893_ashland", "1893_stock_yards", "1893_downtown"):
+        doc = compile_all({}, real)[scene]
+        expect(doc.get("places") and all(p.get("documented") for p in doc["places"].values()),
+               f"every place of {scene} says what is documented")
+    shop = {"id": "shop", "scene": "1904", "confidence": "documented", "source_ids": ["pic", "plan"], "liberties": ["The roof."]}
+    have = {"pic": {"type": "photograph", "date": "about 1885"}, "plan": {"type": "map", "date": "1891"}}
+    made, errs = compile_places([shop], have)
+    expect(not errs and made["1904"]["shop"] == {"grade": "attested", "documented": "We worked from 1 picture dated 1885 and 1 map dated 1891.",
+                                                  "liberties": ["The roof."]}, f"a place with no line of its own gets one ({made}, {errs})")
+    _, errs = compile_places([{**shop, "source_ids": ["gone"], "liberties": ["See state aug_1895."], "disputed": {"title": "A tale"}}], have)
+    expect(len(errs) == 3, f"a missing source, a builder's word and an unsourced tale are refused ({errs})")
 
     ok = minimal_record()
     errs = gate("fixture_house", ok, world, schema)

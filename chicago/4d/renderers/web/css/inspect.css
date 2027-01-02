@@ -55,6 +55,11 @@
 .insp-sec { padding-top: 10px; border-top: 1px solid var(--edge); }
 .insp-h { margin: 0 0 6px; font: var(--label-weight, 400) 0.6875rem/1.4 var(--font-label, var(--font-mono, ui-monospace, monospace));
   letter-spacing: .08em; text-transform: uppercase; color: var(--ink-dim); }
+.insp-place-text { margin: 0; font: 400 1rem/1.5 var(--font-body, inherit); color: var(--ink); max-width: 65ch; }
+.insp-list > .insp-place-text { padding-left: 12px; border-left: 2px solid var(--edge); }
+/* A disputed story stands in a box of its own, apart from what is documented. */
+.insp-disputed { padding: 10px 12px; border: 1px dashed var(--ink-dim); border-radius: 8px; }
+.insp-disputed .nav-sub { margin: 6px 0 0; }
 .insp-list { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .insp-person { display: flex; flex-direction: column; gap: 1px; }
 .insp-person strong { font: 500 1rem/1.35 var(--font-body, inherit); color: var(--ink); }
@@ -306,6 +311,7 @@ button.insp-hot-row:focus-visible { outline: 2px solid var(--accent, currentColo
 .src-gloss { margin: 0 0 8px; }
 .src-facts { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 .src-facts > li + li { border-top: 1px solid var(--edge); }
+.src-taken { padding: 8px 0; font: 400 0.9375rem/1.5 var(--font-body, inherit); color: var(--ink); }
 .src-fact > summary, .src-lib > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px;
   min-height: 44px; padding: 10px 24px 10px 0; position: relative; cursor: pointer; list-style: none; }
 .src-fact > summary::-webkit-details-marker, .src-lib > summary::-webkit-details-marker,

@@ -106,5 +106,11 @@
   "The doors, the stair behind the arch and the lower west wall behind the next house are guesses.",
   "The awnings, fire ladder and HARTFORD lettering are in a photograph labelled 1882; that they still hung in July 1893 is assumed.",
   "The faint strokes on the west wall left of the flue mark where older words have worn away. They cannot be read."
- ]
+ ],
+ "documented": "The Monroe Street front and the west wall follow a photograph of the 1880s. The east wall follows an engraving printed in 1886.",
+ "pictures": {
+  "taylor-c1882": {"caption": "The Montauk Block from a high window across Monroe Street. The page that prints it dates it 1882.", "date": "1882"},
+  "andreas-engraving": {"caption": "The Montauk Block from the south-east, an engraving printed in 1886. The artist made the two lowest storeys too tall."},
+  "professor_montauk_plan_redrawn": {"caption": "A floor plan of the block, redrawn in our own time. It does not say what it was drawn from."}
+ }
 }

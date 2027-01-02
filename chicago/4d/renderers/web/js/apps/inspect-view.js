@@ -41,7 +41,7 @@ import { rovingTabs, wireToggles, flipToggle } from '../card-a11y.js';
 import { t, LANG } from '../strings/index.js';
 import { hasFairRoles } from './people.js';
 import '../strings/guide-about.js';
-import { renderPhotos } from '../photos-tab.js';
+import { renderPhotos, storeUrl } from '../photos-tab.js';
 import { cameraOf } from '../show-me.js';
 import { buildingFacts, factCounts, sourcesPaneHtml, detailsPaneHtml, sourceTitle } from '../inspect-sources.js';
 import { storyTimeline, renderStory } from '../inspect-story.js';
@@ -58,6 +58,7 @@ const GLOSS = { attested: 'a source says so', inferred: 'worked out from clues',
 const SHOWN_RIGHTS = /^(public domain|no known restrictions)/i;
 const MAX_RESIDENTS = 3;
 const MAX_NOTABLE = 3;
+const MAX_LIBERTIES = 3;
 
 let host = null;
 let drawnFor = null;
@@ -122,15 +123,47 @@ function heading(doc, text) {
 /** The plate: the first picture whose rights allow display and that the store holds. */
 function plateFor(pictures, id) {
   const list = pictures?.by_structure?.[id] ?? [];
-  const base = pictures?.image_store?.base_url;
-  if (!base) return null;
   const p = list.find((x) => x.held?.f && SHOWN_RIGHTS.test(String(x.rights ?? '')));
   if (!p) return null;
-  try {
-    return { src: new URL(p.held.f, base).href, p };
-  } catch {
-    return null;
+  const src = storeUrl(pictures, p.held.f); // a district's plates travel with the scene, not in the store
+  return src ? { src, p } : null;
+}
+
+/** A place of an 1893 district: what is documented, a disputed story if one is told of it (in a
+ *  box of its own, with where we read it), and the liberties taken. Plain lines of its record. */
+function placeSections(doc, place, sources) {
+  const out = [];
+  const section = (cls, head, text) => {
+    const sec = el(doc, 'section', `insp-sec ${cls}`);
+    sec.append(heading(doc, head));
+    if (text) sec.append(el(doc, 'p', 'insp-place-text', text));
+    out.push(sec);
+    return sec;
+  };
+  if (place.documented) section('insp-documented', t('inspect-sources.place.documented'), place.documented);
+  const told = place.disputed;
+  if (told) {
+    const sec = section('insp-disputed', t('inspect-sources.place.disputed', { title: told.title }), told.text);
+    const titles = told.source_ids.map((id) => sourceTitle(sources?.[id]?.citation ?? '')).filter(Boolean);
+    if (titles.length) sec.append(el(doc, 'p', 'nav-sub', t('inspect-sources.place.disputed.from', { titles: titles.join(' · ') })));
   }
+  const taken = place.liberties ?? [];
+  if (taken.length) {
+    const sec = section('insp-liberties', t('inspect-sources.place.liberties'));
+    const list = (rows) => {
+      const ul = el(doc, 'ul', 'insp-list');
+      for (const text of rows) ul.append(el(doc, 'li', 'insp-place-text', text));
+      return ul;
+    };
+    sec.append(list(taken.slice(0, MAX_LIBERTIES)));
+    const rest = taken.slice(MAX_LIBERTIES);
+    if (rest.length) {
+      const fold = el(doc, 'details', 'insp-fold');
+      fold.append(el(doc, 'summary', null, t('inspect-sources.place.more', { count: rest.length })), list(rest));
+      sec.append(fold);
+    }
+  }
+  return out;
 }
 
 /** The fallback's chips: only what the sidecar states. */
@@ -195,6 +228,7 @@ function render(root, ctx) {
   const s = record?.sidecar ?? null;
   const summaries = ctx.inspectDoc ?? null;
   const sum = summaries?.summaries?.[id] ?? null;
+  const place = summaries?.places?.[id] ?? null;
   const called = displayName(s ?? {}, id);
   const opening = openingFor(s, called);
 
@@ -211,13 +245,13 @@ function render(root, ctx) {
     img.loading = 'lazy';
     img.src = plate.src;
     const cap = el(doc, 'figcaption', 'insp-credit',
-      [plate.p.date, plate.p.creator ?? plate.p.holder, plate.p.exhibit_caption && plate.p.creator && plate.p.holder].filter(Boolean).join(' · '));
+      [place && plate.p.caption, plate.p.date, plate.p.creator ?? plate.p.holder, plate.p.exhibit_caption && plate.p.creator && plate.p.holder].filter(Boolean).join(' · '));
     fig.append(img, cap);
     page.append(fig);
   }
 
   // 2. Address line, name, status chips.
-  const address = sum?.address ?? opening.address;
+  const address = sum?.address ?? place?.address ?? opening.address;
   if (address) page.append(el(doc, 'p', 'insp-address', address));
   page.append(el(doc, 'h2', 'insp-name', sum?.name ?? opening.title));
   const chips = el(doc, 'ul', 'insp-chips');
@@ -227,7 +261,8 @@ function render(root, ctx) {
     ? [{ text: sum.status.text, grade: sum.status.grade },
       { text: `Built ${sum.built.phrase ?? sum.built.year}`, grade: sum.built.grade },
       { text: sum.use, grade: useGrade }]
-    : [...fallbackChips(s), ...(opening.kind[0] ? [{ text: opening.kind[0], grade: useGrade }] : [])];
+    : [...fallbackChips(s), ...(opening.kind[0] ? [{ text: opening.kind[0], grade: useGrade }] : []),
+      ...(WORD[place?.grade] ? [{ text: WORD[place.grade], grade: place.grade }] : [])];
   for (const c of chipList.filter((x) => x.text)) chips.append(line(doc, 'li', 'insp-chip', c.text, c.grade));
   if (chips.children.length) page.append(chips);
   for (const schedule of record?.showtimes ?? []) {
@@ -262,8 +297,10 @@ function render(root, ctx) {
     page.append(p);
   }
 
+  if (place) page.append(...placeSections(doc, place, summaries.sources));
+
   const objectFacts = fairNote ? null : ctx.actions?.objectFacts?.(id);
-  if (objectFacts) {
+  if (objectFacts?.trim()) {
     const facts = el(doc, 'section', 'insp-sec');
     facts.innerHTML = objectFacts;
     page.append(facts);
@@ -585,6 +622,7 @@ async function fillPane(root, pane, key) {
       summary: sum ?? null,
       docSources: ctx.inspectDoc?.sources ?? null,
       liberties: sec.liberties ?? null,
+      taken: ctx.inspectDoc?.places?.[id]?.liberties ?? [],
       questions: sec.questions ?? null,
       dossier: sec.dossier ?? null,
       // T-2644: "from the time" only of a source dated by the scene's year.
