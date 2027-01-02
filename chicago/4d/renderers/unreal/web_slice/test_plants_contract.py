@@ -137,6 +137,22 @@ mine.write_text('mine')
 (PLANTS / f'{KEY}.bin').unlink()
 r, err = bring()
 check('a packed file that went missing comes back, and nothing else is imported', r and r['import'] == 1 and tb.sha256(PLANTS / f'{KEY}.bin') == before[f'plants/{KEY}.bin'] and held() == [want], err.strip()[-160:] or str(r and r['import']))
+def far_apart(root, m, key):
+    """The far prairie beside the ground and not in it: what the export says of it, and how many of the tile's own grounds bring their share of it."""
+    b = (root / f'tiles/{key}/ground.glb').read_bytes()
+    grounds = json.loads(b[20:20 + struct.unpack_from('<I', b, 12)[0]])['materials']
+    far = m.get('far_layer') or {}
+    return 0 < far.get('start_m', 0) < far.get('full_m', 0) and far['file'] in {f['path'] for f in m['files']}, sum(g.get('occlusionTexture', {}).get('strength') == 0 for g in grounds)
+
+
+told, shares = far_apart(EXP, m, KEY)
+check("the ground comes without the web's far prairie, which lies beside it with its distances", told and shares >= 1, f"from {m['far_layer']['start_m']} m, whole at {m['far_layer']['full_m']} m, {shares} grounds" if told else 'not told')
+near = json.loads((EXP / 'MANIFEST.json').read_text())
+del near['far_layer']
+shutil.copytree(EXP, W / 'painted-far')
+(W / 'painted-far/MANIFEST.json').write_text(json.dumps(near))
+r, err = bring(W / 'painted-far')
+check('an export with the far prairie painted into its ground is refused', r is None and 'export the year again' in err, err.strip()[-160:])
 shutil.copytree(EXP, W / 'dull')
 dull = json.loads((W / 'dull/MANIFEST.json').read_text())
 del dull['plants']['glow_most']
