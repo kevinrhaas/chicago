@@ -134,7 +134,7 @@ function kit(record,datum,bottom,api,index,turn) {
 // flanking the painted lion-and-sun board. The central roof is set back.
 function persia(rec,datum,bottom,api) {
   // The 1893 photograph by the wheel's street fence shows smooth pale walls, dark roofs and a pale dome.
-  const ivory='#dcd5c6', buff='#cfc6b4', lead='#514a43', shell='#d9d4c8';
+  const ivory='#c9b99e', buff='#bfae93', lead='#514a43', shell='#d9d4c8';
   const {D,W,light,face,panel,box,wall,hip,bar,eye,opening,spin,dome,mast,text,gate}=kit(rec,datum,bottom,api,0,0);
   const l=8,r=16,c=12;
   gate(9.91,14.09,3);
@@ -231,7 +231,7 @@ function persia(rec,datum,bottom,api) {
   for(const x of [11.4,11.73,12.34,12.71])bar(x,4.59,x+.06,4.05,.598,.16,black);
   bar(12.62,4.82,13.12,5.39,.61,.075,black);bar(13.12,5.39,12.91,5.69,.61,.075,black);
   panel(10.86,13.18,.608,3.94,4.08,black);
-  for(const x of [8.91,15.09]) {
+  for(const x of [8.15,15.85]) {
     box(x-1,x+1,.63,3.035,.046,7.65,ivory);
     box(x-1.02,x+1.02,.48,3.16,.06,.57,wood);
     box(x-1.08,x+1.08,.44,3.21,7.53,7.84,wood);
@@ -256,12 +256,12 @@ function persia(rec,datum,bottom,api) {
       }
       text(x>c?'CAFE':'ICES',x,x>c?2.06:1.44,.54,1.22,.354,wood,'roman');
     }
-    const z=1.82;
-    // Helical paint wraps continuously even on the back.
+    const z=1.07;
+    // Helical paint wraps continuously even on the back; plates 91 and 98 show it dark and pale.
     const m=light?10:18;
-    const at=(i,j)=>[x+.613*cos(tau*(i/m+j/12)),7.82+9.87*j/32,z+.613*sin(tau*(i/m+j/12))];
+    const at=(i,j)=>[x+.613*cos(tau*(i/m+j/12)),7.84+9.85*j/32,z+.613*sin(tau*(i/m+j/12))];
     for(let j=0;j<32;j++) for(let i=0;i<m;i++) {
-      face(Math.floor(i/(m/2))?buff:ivory,at(i,j),at(i+1,j),at(i+1,j+1),at(i,j+1));
+      face(Math.floor(i/(m/2))?'#8d7355':'#e2d8c4',at(i,j),at(i+1,j),at(i+1,j+1),at(i,j+1));
     }
     spin(x,z,[[17.67,.623],[18.23,1.16],[18.44,1.16,wood],[18.45,.446],[19.91,.446],
       [20.05,.563],[20.38,.701],[20.71,.61],[21.02,.31],[21.37,0]],ivory);

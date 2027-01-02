@@ -7,7 +7,7 @@
  * clapboard front; a dark draped portal under a white board; short flights climbing to the gallery
  * from either side behind slanted white parapets; lower wings; an eight-sided lantern tower at the
  * corner. Plate 91 shows the long roof, the corner towers and the small end gable from the
- * south-west. Heights are the mean of the two fitted cameras, which differ by about a metre.
+ * south-west, and the south end's two open galleries, linen awnings and railed terrace. Heights are the mean of the two fitted cameras, which differ by about a metre.
  * The east side, the rooms, the tread sizes and every colour are ours.
  */
 import { facadeKit } from './facade-frame-1893.js';
@@ -115,8 +115,8 @@ export function viennaCafe(record, datum, bottom, api) {
     const x = s * (h - .25), [p, q] = [[x, gallery + 1.6], [x, depth - .3]].map(([a, z]) => xy(a, z)), g = kit.frame(...(s > 0 ? [p, q] : [q, p])), n = 5, w = g.len / n;
     for (let k = 0; k < n; k++) {
       const c = (k + .5) * w;
-      g.wall(k * w, (k + 1) * w, low, floor, BOARD, 0, { x: c, w: .68, y0: 1, y1: 3.4, fill: 'glass', rec: .16, jamb: CREAM });
-      g.wall(k * w, (k + 1) * w, floor, eave, BOARD, 0, { x: c, w: .68, y0: 6.1, y1: 8.5, fill: 'glass', rec: .16, jamb: CREAM });
+      g.wall(k * w, (k + 1) * w, low, floor, BOARD, 0, { x: c, w: .68, y0: 1, y1: 3.4, fill: s > 0 ? SHADE : 'glass', rec: .16, jamb: CREAM });
+      g.wall(k * w, (k + 1) * w, floor, eave, BOARD, 0, { x: c, w: .68, y0: 6.1, y1: 8.5, fill: s > 0 ? SHADE : 'glass', rec: .16, jamb: CREAM });
       if (!light) for (const y of [1, 6.1]) { g.block(c - .8, c + .8, 0, .09, y - .12, y, CREAM, true); g.block(c - .8, c + .8, 0, .09, y + 2.4, y + 2.54, CREAM, true); for (const t of [-.8, .68]) g.block(c + t, c + t + .12, 0, .05, y, y + 2.4, CREAM); }
       g.block(k * w - .09, k * w + .09, 0, .08, low, eave, TIMBER);
     }
@@ -155,6 +155,37 @@ export function viennaCafe(record, datum, bottom, api) {
   }
   for (const [l, r] of [[-post, -mid], [-mid, mid], [mid, post]]) awning(l + .06, r - .06, gallery - 2.1, gallery - .22, 9.9, 2, LINEN);
   for (const s of sides) awning(...span(s * (post + .2), s * (ends - .1)), gallery - 1.5, gallery - .05, 9.1, 1.65, LINEN);
+  { // ---- the south end: two open galleries under a railed roof terrace, with awnings (plate 91)
+    const reach = 2.1, g = kit.frame(xy(h + reach - .1, gallery + .2), xy(h + reach - .1, depth - .2)), L = g.len, n = 7, w = L / n, deckY = eave;
+    g.block(-.1, L + .1, -reach, .1, floor - .3, floor, TIMBER, true);
+    g.up(-.2, L + .2, deckY, -reach - .2, 0, ROOF2); g.down(-.2, L + .2, deckY - .3, -reach - .2, 0, TIMBER);
+    for (const [a, b, c, d] of [[[-1.1, 10.05, 1.1], [L + 1.1, 10.05, 1.1], [L + .2, deckY + .02, 0], [-.2, deckY + .02, 0]]]) { g.face(ROOF, a, b, c, d); g.face(TIMBER, [b[0], b[1] - .05, b[2]], [a[0], a[1] - .05, a[2]], [d[0], d[1] - .08, d[2]], [c[0], c[1] - .08, c[2]]); }
+    for (const [x, o] of [[-.2, -1.1], [L + .2, L + 1.1]]) { const q = [[x, deckY + .02, 0], [x, deckY + .02, -reach - .2], [o, 10.05, -reach - .2], [o, 10.05, 1.1]]; if (x < 0) q.reverse(); g.face(ROOF, ...q); g.face(TIMBER, ...q.reverse().map(([a, y, z]) => [a, y - .05, z])); }
+    g.panel(-1.1, L + 1.1, 9.85, 10.05, TIMBER, 1.1);
+    for (let k = 0; k <= n; k++) {
+      const x = k * w;
+      g.box(x - .1, x + .1, -.2, 0, low, deckY - .3, TIMBER);
+      kit.turned(g.P(x, -.1), [[deckY, .07], [deckY + 1.12, .07], [deckY + 1.14, .11], [deckY + 1.2, .05], [deckY + 1.28, .1], [deckY + 1.38, .07], [deckY + 1.42, 0]], light ? 4 : 8, TIMBER);
+    }
+    for (const y of [.3, .62, .98]) g.box(0, L, -.14, -.06, deckY + y, deckY + y + .07, TIMBER);
+    for (const x of [0, L]) for (const y of [.3, .62, .98]) g.box(x - .04, x + .04, -reach, -.1, deckY + y, deckY + y + .07, TIMBER);
+    const boards = light ? 1 : 6;                          // the clapboard front of the upper gallery
+    for (let k = 0; k < boards; k++) g.panel(0, L, floor + k * .96 / boards, floor + (k + 1) * .96 / boards, BOARD, .012 * (boards - k));
+    g.panel(L, 0, floor, floor + .96, BOARD, -.04); g.box(-.05, L + .05, -.12, .16, floor + .96, floor + 1.06, TIMBER);
+    g.panel(0, L, 9.3, deckY - .3, TIMBER, -.05); g.panel(L, 0, 9.3, deckY - .3, TIMBER, -.07);
+    if (!light) for (let x = .17; x < L; x += .34) g.face(FRET, [x - .11, 9.12, -.03], [x + .11, 9.12, -.03], [x + .15, 9.3, -.03], [x - .15, 9.3, -.03]);
+    // linen awnings on the upper gallery, and lower ones over the west half of the ground storey
+    const shade = (a, b, hi, lo, out) => {
+      const m = light ? 1 : 9, v = (b - a) / m;
+      for (let j = 0; j < m; j++) {
+        const x = a + j * v, t = j % 2 ? LINEN : CREAM;
+        g.face(t, [x, lo, out], [x + v, lo, out], [x + v, hi, .02], [x, hi, .02]); g.face(t, [x + v, lo - .01, out], [x, lo - .01, out], [x, hi - .01, .02], [x + v, hi - .01, .02]);
+        if (!light) g.face(t, [x, lo - .12, out], [x + v * .25, lo - .24, out], [x + v * .75, lo - .24, out], [x + v, lo - .12, out], [x + v, lo, out], [x, lo, out]);
+      }
+    };
+    for (let k = 1; k < n; k++) shade(k * w + .12, (k + 1) * w - .12, 8.3, 6.45, 1.25);
+    for (let k = 2; k < 5; k++) shade(k * w + .12, (k + 1) * w - .12, 4.6, 3.3, 1.05);
+  }
   // ---- the long roof, with a small gable at each end between the towers
   const rz = (gallery - 1 + depth) / 2, ez = gallery - 1;
   face(ROOF, [-h, eave, ez], [h, eave, ez], [h - 1.4, ridge, rz], [-h + 1.4, ridge, rz]);
@@ -164,10 +195,10 @@ export function viennaCafe(record, datum, bottom, api) {
   for (const s of sides) {
     const e = s * h, i = s * (h - 1.4);
     sided(s, ROOF, [e, eave, ez], [e, eave, depth], [i, ridge, rz]);
-    sided(s, BOARD, [e - s * .02, eave + .1, rz - 2.6], [e - s * .02, eave + .1, rz + 2.6], [e - s * .02, eave + 2.3, rz]);
-    sided(s, ROOF2, [e, eave, rz - 2.9], [e, eave + 2.45, rz], [s * (h - 1.1), eave + 2.45, rz], [s * (h - .1), eave, rz - 2.9]);
-    sided(-s, ROOF2, [e, eave, rz + 2.9], [e, eave + 2.45, rz], [s * (h - 1.1), eave + 2.45, rz], [s * (h - .1), eave, rz + 2.9]);
-    if (!light) for (let k = -5; k <= 5; k++) { const z = rz + k * .45, g = kit.frame(...[xy(e, z - .04), xy(e, z + .04)][s > 0 ? 'slice' : 'reverse']()); g.panel(0, g.len, eave + .1, eave + 2.3 - Math.abs(k) * .38, TIMBER, .0); }
+    sided(s, BOARD, [e - s * .02, eave + .1, rz - 3.3], [e - s * .02, eave + .1, rz + 3.3], [e - s * .02, eave + 2.9, rz]);
+    sided(s, ROOF2, [e, eave, rz - 3.6], [e, eave + 3.05, rz], [s * (h - 1.3), eave + 3.05, rz], [s * (h - .1), eave, rz - 3.6]);
+    sided(-s, ROOF2, [e, eave, rz + 3.6], [e, eave + 3.05, rz], [s * (h - 1.3), eave + 3.05, rz], [s * (h - .1), eave, rz + 3.6]);
+    if (!light) for (let k = -6; k <= 6; k++) { const z = rz + k * .45, g = kit.frame(...[xy(e, z - .04), xy(e, z + .04)][s > 0 ? 'slice' : 'reverse']()); g.panel(0, g.len, eave + .1, eave + 2.9 - Math.abs(k) * .4, TIMBER, .0); }
   }
   // ---- the front gable
   const gz = gallery - .36, slope = (apex - eave) / gable, top = (x) => apex - slope * Math.abs(x), kz = rz;
@@ -235,6 +266,21 @@ export function viennaCafe(record, datum, bottom, api) {
       const ao = at(k, tower), bo = at(k + 1, tower); for (const q of [[b, 14.12], [a, 14.12], [ao, 14.12], [b, 14.12], [ao, 14.12], [bo, 14.12]]) put(...q, TIMBER);
     }
     kit.turned(xy(...c), [[16.7, .24], [16.82, .28], [16.92, .1], [17.15, .16], [17.3, .05], [17.7, .02]], light ? 5 : 8, FRET);
+  }
+  // ---- the low shingled house behind, its ridge north and south (plate 91)
+  if (record.parts[1]) {
+    const q = record.parts[1], ring = kit.frames(q.pts), g = ring[3], L = g.len, D = ring[0].len, hi = q.height_m, lo = 4.05;
+    ring.forEach((e, i) => {
+      const m = Math.round(e.len / 2.6), v = e.len / m;
+      for (let k = 0; k < m; k++) e.wall(k * v, (k + 1) * v, low, lo, '#7a6750', 0, { x: (k + .5) * v, w: i === 3 && k === 1 ? .6 : .5, y0: i === 3 && k === 1 ? .05 : 1, y1: i === 3 && k === 1 ? 2.3 : 2.4, fill: i === 3 && k === 1 ? 'door' : 'glass', rec: .14, jamb: CREAM });
+      if (i % 2 === 0) e.face('#7a6750', [0, lo, 0], [e.len, lo, 0], [e.len / 2, hi - .05, 0]);
+    });
+    const rows = light ? 1 : 12;
+    for (const [e, flip] of [[g, 1], [ring[1], 1]]) for (let k = 0; k < rows; k++) {
+      const a = k / rows, b = (k + 1) / rows, y = (t) => lo - .25 + (hi - lo + .25) * t, z = (t) => .6 - (D / 2 + .6) * t, c = light ? 0 : .03;
+      e.face(['#75654a', '#71614a', '#78684d'][k % 3], [-.5, y(a) + c, z(a)], [L + .5, y(a) + c, z(a)], [L + .5, y(b), z(b)], [-.5, y(b), z(b)]);
+    }
+    for (const e of [g, ring[1]]) { e.face('#4a4034', [L + .5, lo - .33, .6], [-.5, lo - .33, .6], [-.5, hi - .08, -D / 2], [L + .5, hi - .08, -D / 2]); e.panel(-.5, L + .5, lo - .35, lo - .22, TIMBER, .6); }
   }
   // ---- flagstaffs rising from the gable's posts
   const high = part.height_m;

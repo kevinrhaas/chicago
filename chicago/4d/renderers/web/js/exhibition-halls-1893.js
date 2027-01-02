@@ -59,6 +59,7 @@ import { yardFacades } from './stock-yards-1893.js';
 import { drawColdStorage } from './cold-storage-1893.js';
 import { drawForestry } from './forestry-1893.js';
 import { iceRailway, captiveBalloon } from './midway-rides-1893.js';
+import { midwayCanvas } from './midway-canvas-1893.js';
 import { drawRabida } from './la-rabida-1893.js';
 import { drawKrupp } from './krupp-1893.js';
 import { drawLeather } from './leather-1893.js';
@@ -151,4 +152,10 @@ for (const [id, ride] of [['midway_35', iceRailway], ['midway_8', captiveBalloon
     else for (const part of record.parts) api.draw(part, datum, bottom);
     ride(record, datum, api);
   });
+}
+
+// The two marquees and the kiosk Official Views plate 91 shows before the Persian concession.
+{
+  const palace = halls.get('midway_39');
+  halls.set('midway_39', (record, datum, bottom, api) => { palace(record, datum, bottom, api); midwayCanvas(record, datum, bottom, api); });
 }

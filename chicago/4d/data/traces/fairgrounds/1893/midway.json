@@ -697,7 +697,7 @@
     {
       "id": "midway_41",
       "label": "Vienna Café",
-      "note": "Official Views plates 105 and 91 show a broad front gable, an upper gallery behind awnings, short flights on either side of a dark portal and eight-sided corner towers. The outline is centred on the coloured ground plan and widened to the two photographs. Stair dimensions, the rear and the colors are estimates.",
+      "note": "Official Views plates 105 and 91 show a broad front gable, an upper gallery behind awnings, short flights on either side of a dark portal and eight-sided corner towers. The outline is centred on the coloured ground plan and widened north and west to the two photographs, which place its three towers. Stair dimensions, the rear and the colors are estimates. Behind it plate 91 shows a low shingled house whose use is not named; it is drawn as the café’s service house.",
       "source_ids": [
         "union_news_jackson_park_1893",
         "flinn_1893_official_guide",
@@ -709,11 +709,11 @@
         {
           "pts": [
             [
-              3129,
-              -11096.1
+              3125.6,
+              -11092.6
             ],
             [
-              3129,
+              3125.6,
               -11129.1
             ],
             [
@@ -722,7 +722,7 @@
             ],
             [
               3146.5,
-              -11096.1
+              -11092.6
             ]
           ],
           "height_m": 19.6,
@@ -747,6 +747,30 @@
               522
             ]
           ]
+        },
+        {
+          "pts": [
+            [
+              3154.5,
+              -11130.2
+            ],
+            [
+              3165.5,
+              -11130.2
+            ],
+            [
+              3165.5,
+              -11120.6
+            ],
+            [
+              3154.5,
+              -11120.6
+            ]
+          ],
+          "height_m": 5.7,
+          "style": "gable",
+          "wall": "#7a6750",
+          "roof": "#75654a"
         }
       ]
     },
@@ -1269,7 +1293,7 @@
     {
       "id": "midway_39",
       "label": "Persian concession",
-      "note": "Spiral bands climbed the two towers at the Persian Palace. A photograph shows a lion and sun above the entrance. The depth of the vestibule and the colors are estimated.",
+      "note": "Spiral bands climbed the two towers at the Persian Palace. A photograph shows a lion and sun above the entrance. Its place and the towers' spacing are measured from Official Views plate 91. The depth of the vestibule and the colors are estimated.",
       "source_ids": [
         "union_news_jackson_park_1893",
         "flinn_1893_official_guide"
@@ -1278,19 +1302,19 @@
         {
           "pts": [
             [
-              3269.906,
+              3264.406,
               -11098.587
             ],
             [
-              3296.112,
+              3290.612,
               -11098.408
             ],
             [
-              3296.02,
+              3290.52,
               -11077.14
             ],
             [
-              3269.814,
+              3264.314,
               -11077.319
             ]
           ],
@@ -2809,7 +2833,7 @@
     {
       "id": "midway_17",
       "label": "Fire and Guard Station",
-      "note": "Official Views plates 91 and 105 show a white two-storey building with a bracketed cornice and a balustrade. The outline follows the coloured ground plan. The east side, the interior and the colors are estimates.",
+      "note": "Official Views plates 91 and 105 show a white two-storey building with a bracketed cornice and a balustrade. The outline follows the coloured ground plan. The east side, the interior and the colors are estimates. Plate 91 gives its height and sets its west wall 2.2 m inside the plan.",
       "source_ids": [
         "union_news_jackson_park_1893",
         "flinn_1893_official_guide",
@@ -2820,7 +2844,7 @@
         {
           "pts": [
             [
-              3089.6,
+              3091.8,
               -11149.2
             ],
             [
@@ -2832,11 +2856,11 @@
               -11127.6
             ],
             [
-              3089.6,
+              3091.8,
               -11127.6
             ]
           ],
-          "height_m": 14.6,
+          "height_m": 12,
           "style": "gable",
           "wall": "#efe7d5",
           "roof": "#8b8678",
@@ -2864,7 +2888,7 @@
     {
       "id": "midway_13",
       "label": "French Cider Press",
-      "note": "The coloured ground plan gives an oval. Official Views plate 91 shows its great shingled roof, with an eave that lifts over the openings. The press, the counter, the sign and the colors are estimates.",
+      "note": "The coloured ground plan gives an oval. Official Views plate 91 shows its great shingled roof, with an eave that lifts over the openings. The press, the counter, the sign and the colors are estimates. Plate 91 also sets its middle, its breadth and its height.",
       "source_ids": [
         "union_news_jackson_park_1893",
         "flinn_1893_official_guide",
@@ -2875,103 +2899,103 @@
         {
           "pts": [
             [
-              3135.8,
-              -11151.4
+              3139.4,
+              -11149.65
             ],
             [
-              3135.575,
-              -11149.109
+              3139.131,
+              -11147.748
             ],
             [
-              3134.916,
-              -11146.975
+              3138.342,
+              -11145.975
             ],
             [
-              3133.867,
-              -11145.142
+              3137.086,
+              -11144.453
             ],
             [
-              3132.5,
-              -11143.736
+              3135.45,
+              -11143.285
             ],
             [
-              3130.908,
-              -11142.852
-            ],
-            [
-              3129.2,
+              3133.545,
               -11142.55
             ],
             [
-              3127.492,
-              -11142.852
+              3131.5,
+              -11142.3
             ],
             [
-              3125.9,
-              -11143.736
+              3129.455,
+              -11142.55
             ],
             [
-              3124.533,
-              -11145.142
+              3127.55,
+              -11143.285
             ],
             [
-              3123.484,
-              -11146.975
+              3125.914,
+              -11144.453
             ],
             [
-              3122.825,
-              -11149.109
+              3124.658,
+              -11145.975
             ],
             [
-              3122.6,
-              -11151.4
+              3123.869,
+              -11147.748
             ],
             [
-              3122.825,
-              -11153.691
+              3123.6,
+              -11149.65
             ],
             [
-              3123.484,
-              -11155.825
+              3123.869,
+              -11151.552
             ],
             [
-              3124.533,
-              -11157.658
+              3124.658,
+              -11153.325
             ],
             [
-              3125.9,
-              -11159.064
+              3125.914,
+              -11154.847
             ],
             [
-              3127.492,
-              -11159.948
+              3127.55,
+              -11156.015
             ],
             [
-              3129.2,
-              -11160.25
+              3129.455,
+              -11156.75
             ],
             [
-              3130.908,
-              -11159.948
+              3131.5,
+              -11157.0
             ],
             [
-              3132.5,
-              -11159.064
+              3133.545,
+              -11156.75
             ],
             [
-              3133.867,
-              -11157.658
+              3135.45,
+              -11156.015
             ],
             [
-              3134.916,
-              -11155.825
+              3137.086,
+              -11154.847
             ],
             [
-              3135.575,
-              -11153.691
+              3138.342,
+              -11153.325
+            ],
+            [
+              3139.131,
+              -11151.552
             ]
           ],
-          "height_m": 8,
+          "height_m": 7.4,
           "style": "pavilion",
           "wall": "#bf905f",
           "roof": "#754f3c",
@@ -2999,7 +3023,7 @@
     {
       "id": "midway_35",
       "label": "St. Peter’s model",
-      "note": "This building displayed a miniature of the church in Rome. It follows the coloured ground plan and Official Views plate 91, which shows its white pilasters, cornice and balustrade. The plan marks lawn east of it. The entrance, the interior and the colors are estimates.",
+      "note": "This building displayed a miniature of the church in Rome. It follows the coloured ground plan and Official Views plate 91, which shows its white pilasters, cornice and balustrade. The plan marks lawn east of it. The entrance, the interior and the colors are estimates. Plate 91 sets it one metre west and 2.2 m north of the plan.",
       "source_ids": [
         "union_news_jackson_park_1893",
         "flinn_1893_official_guide",
@@ -3010,20 +3034,20 @@
         {
           "pts": [
             [
-              3141.2,
-              -11160.7
+              3140.2,
+              -11158.5
             ],
             [
-              3159.6,
-              -11160.7
+              3158.6,
+              -11158.5
             ],
             [
-              3159.6,
-              -11145.2
+              3158.6,
+              -11143
             ],
             [
-              3141.2,
-              -11145.2
+              3140.2,
+              -11143
             ]
           ],
           "height_m": 9.25,
@@ -9537,19 +9561,19 @@
         {
           "pts": [
             [
-              3268.0,
+              3262.5,
               -11094.8
             ],
             [
-              3254.5,
+              3249.0,
               -11094.8
             ],
             [
-              3254.5,
+              3249.0,
               -11078.3
             ],
             [
-              3268.0,
+              3262.5,
               -11078.3
             ]
           ],

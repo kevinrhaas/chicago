@@ -3,6 +3,7 @@
 // grid. See WEST-GROUNDS.md for dated evidence and registration limits.
 import * as THREE from 'three';
 import { sculpture } from './basin-mesh.js';
+import { FOSTER, WOMENS_HALLS, fosterHall } from './campus-women-1893.js';
 import { PEN, YARD, penRails } from './wild-west-props-1893.js';
 
 const stone='#a99d87', trim='#dfd4bb', slate='#625e55', recess='#443e39', glass='#33444a';
@@ -422,6 +423,22 @@ export function addWestGrounds(pieces,footprints,ground,material,light) {
       top:mesh.position.y+mesh.geometry.boundingBox.max.y});
     north-=length;
   }
+  // The women's halls at the campus's south-east corner; see campus-women-1893.js.
+  const women=(id,label,e,n,w,d,draw,note)=>{
+    const g=sculpture();
+    draw(g);
+    const owner={id:id+'_hall_1893',label:'University of Chicago · '+label,
+      source_ids:['goodspeed_university_1916','raymond_whitcomb_jackson_park_1893'],confidence:'reconstructed',note};
+    const mesh=add(g,owner,e,n);
+    mesh.geometry.computeBoundingBox();
+    footprints.push({id:owner.id,pts:[[e-w/2,n+d/2],[e+w/2,n+d/2],[e+w/2,n-d/2],[e-w/2,n-d/2]],
+      top:mesh.position.y+mesh.geometry.boundingBox.max.y});
+  };
+  women('foster','Foster Hall',FOSTER.e,FOSTER.n,FOSTER.w+.6,FOSTER.d+1,g=>fosterHall(g,light),
+    'The south front, its two turrets and its place follow Official Views plate 91. Foster was finished in October 1893. Its walls and roof are shown complete on a summer day, which is inferred. The sides and back are estimates.');
+  for(const [id,label,e,n] of WOMENS_HALLS) women(id,label,e,n,14.6,28,
+    g=>campus(g,sculpture(),28,13,4,3,false,light),
+    'One of two equal four-storey dormitories finished in summer 1893. Its place along the avenue, size and elevations are estimates.');
   const g=sculpture(), {e,n}=WILD_WEST_ORIGIN, y=ground(e,n);
   const owner={id:'wild_west_1893',label:'Buffalo Bill’s Wild West · grandstand and camp',
     source_ids:['tribune_wild_west_1893','wild_west_advertisement_1893','wild_west_indians_chicago_1893_photo','raymond_whitcomb_jackson_park_1893'],confidence:'reconstructed',

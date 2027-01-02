@@ -47,7 +47,7 @@ const NAMED = [
   [/rail:intramural-train|rail:alley-train|rail:exhibit|cottage_grove_cable_(north|south):train|rolling-chairs$|ice-railway-sleds/, FAMILY.vehicle],
   [/hotel_59th|hotel_ingram|yards:brick|neighbors:[^:]+:\d+:\d+:brick/, FAMILY.brick],
   [/neighbors:[^:]+:\d+:\d+:frame|neighbors:cottage|yards:frame|worlds_inn/, FAMILY.frame],
-  [/cobb_lecture_hall|divinity_hall|graduate_hall|hotel_epworth/, FAMILY.stone],
+  [/cobb_lecture_hall|divinity_hall|graduate_hall|foster_hall|kelly_hall|beecher_hall|hotel_epworth/, FAMILY.stone],
   // T-4619: the Ferris Wheel car's inside is painted joinery seen from an arm's length; by colour
   // alone its cream posts took clapboard and its ochre lining coursed stone, magnified.
   [/fair_directions_1893|tea_boards_1893|midway_services_1893|basin_lawn_notice_1893|ferris-wheel-1893:cabin$/, FAMILY.signpaint],

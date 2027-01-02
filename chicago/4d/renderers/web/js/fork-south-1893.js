@@ -18,8 +18,9 @@
  */
 import { facadeKit } from './facade-frame-1893.js';
 import { lettering } from './fair-signs-1893.js';
+import { roofFlag } from './roof-cloth-1893.js';
 
-const WHITE = '#efe7d5', PALE = '#e6d8bd', SHADE = '#cdb08a', DARK = '#3a3430', ROOF = '#7f7a70', TAR = '#8b8678';
+const WHITE = '#f4f0e5', PALE = '#ebe4d3', SHADE = '#cfc2a8', DARK = '#3a3430', ROOF = '#7f7a70', TAR = '#8b8678';
 
 /** Cornice, modillions and a balustrade with pedestals round a ring of frames. */
 function crown(kit, f, { y, top, out = .55, step = 3.2, ball = false, tall = false, light }) {
@@ -35,8 +36,16 @@ function crown(kit, f, { y, top, out = .55, step = 3.2, ball = false, tall = fal
     const x = i * f.len / n, next = (i + 1) * f.len / n;
     f.box(x - .22, x + .22, -.37, .07, y, top, WHITE);
     f.box(x - .28, x + .28, -.43, .13, top - .1, top + .02, WHITE);
-    if (tall && i % 2) {
-      kit.turned(f.P(x, -.15), light ? [[top, .34], [top + .9, .3], [top + 1.5, .05], [top + 5, .03]] : [[top, .3], [top + .1, .46], [top + .28, .46], [top + .36, .26], [top + .62, .2], [top + .7, .4], [top + .86, .42], [top + .94, .22], [top + 1.1, .18], [top + 1.3, .3], [top + 1.48, .24], [top + 1.62, .07], [top + 5, .035], [top + 5.1, 0]], light ? 5 : 12, WHITE);
+    if (tall && (i === 1 || i === 3)) {
+      // a broad pedestal, a turned base in leaves and a tall flagpole (plate 91)
+      f.box(x - .46, x + .46, -.61, .31, y, top + .1, WHITE); f.box(x - .54, x + .54, -.69, .39, top + .1, top + .24, WHITE);
+      kit.turned(f.P(x, -.15), light ? [[top + .24, .44], [top + 1, .4], [top + 1.9, .07], [top + 7.2, .04]]
+        : [[top + .24, .36], [top + .4, .5], [top + .66, .56], [top + .8, .4], [top + 1, .3], [top + 1.12, .46], [top + 1.3, .44], [top + 1.5, .22], [top + 1.72, .16], [top + 1.86, .2], [top + 1.98, .08], [top + 7.1, .045], [top + 7.16, .11], [top + 7.3, .11], [top + 7.38, 0]], light ? 6 : 12, WHITE);
+      if (!light) for (let k = 0; k < 8; k++) {             // leaves curling out of the base
+        const a = Math.PI * k / 4, c0 = f.P(x, -.15), at = (r, q) => [c0[0] + r * Math.cos(a) - q * Math.sin(a), c0[1] + r * Math.sin(a) + q * Math.cos(a)];
+        const g = kit.frame(at(.5, -.11), at(.5, .11));
+        g.face(PALE, [0, top + .44, 0], [.22, top + .44, 0], [.18, top + .86, .16], [.04, top + .86, .16]); g.face(SHADE, [.04, top + .86, .16], [.18, top + .86, .16], [.11, top + .72, .26]);
+      }
     } else if (ball && !i) kit.turned(f.P(x, -.15), [[top, .1], [top + .08, .2], [top + .26, .32], [top + .46, .32], [top + .62, .18], [top + .68, 0]], light ? 6 : 12, WHITE);
     if (light) { for (let k = 1; k < 5; k++) { const c = x + .22 + (next - x - .44) * k / 5; f.panel(c - .07, c + .07, y + .28, rail - .1, WHITE, -.15); f.panel(c + .07, c - .07, y + .28, rail - .1, WHITE, -.16); } continue; }
     const m = Math.round((next - x - .44) / .31), h = rail - .1 - y - .28;
@@ -61,18 +70,19 @@ function column(kit, c, lo, hi, r, light, leafed = true) {
 }
 
 function fireStation(record, datum, bottom, api) {
-  // Drawn to the proportions of plate 105 at 12.9 m high, then stretched to the recorded height.
-  const k0 = record.parts[0].height_m / 12.9, up = (y) => datum + (y - datum) * k0;
+  // Drawn at the twelve metres plate 91 gives its balustrade, and stretched if the record differs.
+  const k0 = record.parts[0].height_m / 12, up = (y) => datum + (y - datum) * k0;
   const { light } = api, slab = (pts, y, t) => api.slab(pts, up(y), t), low = bottom - datum;
   const kit = facadeKit({ ...api, strip: (a, b, lo, hi, ...rest) => api.strip(a, b, up(lo), up(hi), ...rest), vertex: (p, y, ...rest) => api.vertex(p, up(y), ...rest) }, datum);
   const sides = kit.frames(record.parts[0].pts);      // south, east, north, west
-  const mid = 5, eaves = 10.7, top = 11.8;
+  const mid = 5, eaves = 10.6, top = 11.95;
   slab(record.parts[0].pts, kit.Y(eaves - .02), TAR);
   sides.forEach((f, i) => {
     const north = i === 2, south = i === 0, L = f.len;
     f.block(-.14, L + .14, 0, .14, low, .7, PALE);
     f.block(-.1, L + .1, 0, .1, mid - .12, mid + .2, WHITE, true);
-    f.block(-.06, L + .06, 0, .06, 6, 6.16, WHITE, true);
+    f.block(-.06, L + .06, 0, .06, 5.3, 5.46, WHITE, true);
+    f.block(-.08, L + .08, 0, .08, 9.02, 9.1, WHITE, true); f.block(-.11, L + .11, 0, .11, 9.1, 9.2, WHITE, true);   // the moulding under the plain frieze
     // the ground storey is channelled like stone
     if (!light) for (let y = 1.12; y < mid - .3; y += .42) for (const [a, b] of north ? [] : [[0, L]]) f.panel(a, b, y, y + .035, SHADE, .006);
     if (north) {
@@ -100,25 +110,29 @@ function fireStation(record, datum, bottom, api) {
         f.block(c - 1.42, c + 1.42, 0, .18, 6.1, 6.28, WHITE, true);
       }
     } else {
-      const n = south ? 8 : 4, w = L / n;
+      const n = south ? 8 : 4, w = L / n, lo1 = 5.75, hi1 = 8.5;
       for (let k = 0; k < n; k++) {
         const a = k * w, c = a + w / 2;
-        f.wall(a, a + w, mid - .12, eaves - .4, WHITE, 0, { x: c, w: .48, y0: south ? 6.5 : 5.9, y1: 8.85, arch: true, fill: 'glass', rec: .28 });
+        f.wall(a, a + w, mid - .12, eaves - .4, WHITE, 0, { x: c, w: .44, y0: lo1, y1: hi1, arch: true, fill: 'glass', rec: .28 });
         if (!light) {
           const m = 9; // a moulded label follows the arch
-          for (let j = 0; j < m; j++) { const p = (q, r) => { const t = Math.PI * (j + q) / m; return [c + r * Math.cos(t), 8.37 + r * Math.sin(t), .07]; }; f.face(PALE, p(0, .6), p(0, .78), p(1, .78), p(1, .6)); }
+          for (let j = 0; j < m; j++) { const p = (q, r) => { const t = Math.PI * (j + q) / m; return [c + r * Math.cos(t), hi1 - .44 + r * Math.sin(t), .07]; }; f.face(PALE, p(0, .54), p(0, .72), p(1, .72), p(1, .54)); }
         }
-        for (const q of [-.78, .6]) f.block(c + q, c + q + .18, 0, .07, south ? 6.5 : 5.9, 8.37, PALE);
+        for (const q of [-.72, .54]) f.block(c + q, c + q + .18, 0, .07, lo1, hi1 - .44, PALE);
         f.wall(a, a + w, low, mid - .12, WHITE, 0, { x: c, w: .55, y0: 1.5, y1: 3.5, fill: 'glass', rec: .24 });
         f.block(c - .75, c + .75, 0, .12, 1.34, 1.5, PALE, true); f.block(c - .68, c + .68, 0, .09, 3.5, 3.68, PALE, true);
       }
     }
-    if (!light) for (let k = 0, n = Math.round(L / 2.9); k <= n; k++) kit.turned(f.P(.3 + k * (L - .6) / n, .05), [[9.62, 0], [9.62, .2], [9.72, .2], [9.72, 0]], 8, PALE);
-    crown(kit, f, { y: eaves, top, ball: true, tall: i === 2, light });
+    crown(kit, f, { y: eaves, top, step: i % 2 ? 3.2 : 2.9, ball: true, tall: i === 2, light });
   });
-  // hatches over the stalls
-  const f = sides[0];
-  for (const [x, d] of [[5, -6], [12, -7], [18, -12]]) { f.box(x - .8, x + .8, d - .8, d + .8, eaves, eaves + .9, PALE); f.cap(x - 1.1, x + 1.1, d - 1.1, d + 1.1, eaves + .9, eaves + 1.4, ROOF, 1); }
+  // Two low hatches under pyramid roofs, and the iron arms that stand out of the cornice (plate 91).
+  const f = sides[0], d0 = -sides[1].len;
+  for (const [x, d] of [[12.6, d0 + 3.2], [19.7, d0 + 3.6]]) { f.box(x - .75, x + .75, d - .75, d + .75, eaves, eaves + .55, PALE); f.cap(x - 1.15, x + 1.15, d - 1.15, d + 1.15, eaves + .55, eaves + 1.15, ROOF, .2); }
+  if (!light) {
+    const arm = (x, h, r) => { f.box(x - .035, x + .035, -.68, -.61, eaves, h, '#4a443d'); f.box(x - r, x + r, -.68, -.61, h, h + .07, '#4a443d'); };
+    for (const x of [6.9, 10.7, 14.9]) arm(x, eaves + .95, .8);
+    arm(11.5, eaves + 2.5, .12); f.face('#4a443d', [10, eaves + 2.05, -.64], [12.7, eaves + 2.75, -.64], [12.7, eaves + 2.83, -.64], [10, eaves + 2.13, -.64]); f.face('#4a443d', [10, eaves + 2.13, -.65], [12.7, eaves + 2.83, -.65], [12.7, eaves + 2.75, -.65], [10, eaves + 2.05, -.65]);
+  }
 }
 
 function stPeters(record, datum, bottom, api) {
@@ -133,7 +147,6 @@ function stPeters(record, datum, bottom, api) {
       if (k === door) f.wall(a, a + w, low, eaves - .6, WHITE, 0, { x: c, w: .95, y0: .1, y1: 4.2, arch: true, fill: 'door', rec: .4 });
       else {
         f.wall(a, a + w, low, eaves - .6, WHITE);
-        f.block(c - 1, c + 1, 0, .06, 1.9, 5.4, PALE); f.panel(c - .84, c + .84, 2.06, 5.24, WHITE, .066);
       }
     }
     for (let k = 0; k <= n; k++) {
@@ -148,9 +161,14 @@ function stPeters(record, datum, bottom, api) {
     f.block(-.14, L + .14, 0, .14, 6.86, 7.25, WHITE, true);
     crown(kit, f, { y: eaves, top, out: .5, step: 3.5, light });
   });
+  // Behind the balustrade: a low hipped roof over most of the hall, a dark pyramid at the
+  // north-west corner and four flagpoles.
   const f = sides[0], D = sides[1].len;
-  f.cap(3, f.len - 3, -D + 3, -3.4, eaves, top, ROOF, f.len - 10);
-  const c = f.P(f.len - 3.2, -D + 3.1); kit.turned(c, [[eaves, 1.5], [eaves + .5, 1.5], [eaves + .5, 1.75], [top, 0]], 4, ROOF, Math.PI / 4);
+  f.box(4.6, f.len - 1.6, -D + 3.2, -2.6, eaves, eaves + .5, WHITE);
+  f.cap(4.2, f.len - 1.2, -D + 2.8, -2.2, eaves + .5, eaves + 2, ROOF, f.len - 11);
+  f.box(1.2, 3.8, -D + 1.6, -D + 4.2, eaves, eaves + .7, PALE); f.cap(.9, 4.1, -D + 1.3, -D + 4.5, eaves + .7, eaves + 2.35, '#5d5348');
+  for (const [x, d, y] of [[.9, -D + .5, 15.2], [f.len - .5, -D + .5, 15.6], [6.2, -D + 1.1, 14.6], [10.4, -D + 1.1, 14.8]])
+    kit.turned(f.P(x, d), [[eaves, .07], [y, .035], [y, .08], [y + .14, .08], [y + .2, 0]], light ? 4 : 6, WHITE);
 }
 
 function ciderPress(record, datum, bottom, api) {
@@ -159,8 +177,8 @@ function ciderPress(record, datum, bottom, api) {
   const A = Math.max(...ring.map((p) => p[0])) - C[0], B = Math.max(...ring.map((p) => p[1])) - C[1];
   const at = (t, k, spine = 0) => { const s = Math.sin(t); return [C[0] + A * k * Math.cos(t), C[1] + B * k * s + spine * Math.sign(s) * Math.min(1, Math.abs(s) * 3)]; };
   // The eave stands low and lifts in an eyebrow over each of six openings.
-  const lift = (t) => .85 * Math.pow(Math.max(0, Math.cos(3 * t)), 1.5), eave = 3.3;
-  const P = (t, s) => { const k = .985 * (1 - s) + .012, h = eave + lift(t) * Math.pow(1 - s, 2.2) + (apex - eave) * (.55 * s + .45 * s * s); return [at(t, k, 1.5 * s), h]; };
+  const lift = (t) => .95 * Math.pow(Math.max(0, Math.cos(3 * (t + .7))), 1.5), eave = 3.3;
+  const P = (t, s) => { const k = .985 * (1 - s) + .012, h = eave + lift(t) * Math.pow(1 - s, 2.2) + (apex - eave) * (.86 * s + .14 * s * s); return [at(t, k, 1.9 * s), h]; };
   const put = (tint, ...q) => { for (const [p, h] of q) api.vertex(p, datum + h, tint); };
   const n = light ? 18 : 60, m = light ? 3 : 17, TILES = ['#7a6a4b', '#857560', '#6f6049'];
   for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) {
@@ -191,6 +209,33 @@ function ciderPress(record, datum, bottom, api) {
     const s = kit.frame(at(Math.PI / 2 - .3, .84), at(Math.PI / 2 + .3, .84));
     s.block(0, s.len, -.04, .04, 3.1, 3.62, PALE, true); s.panel(s.len, 0, 3.1, 3.62, PALE, -.05);
     lettering((c, ...ps) => s.face(c, ...ps), 'CIDER', s.len / 2, 3.2, .055, Math.min(2, s.len - .3), .32, '#44302b', 'block');
+  }
+  // Two eyebrow vents high on the roof, and flags on slender poles round it (plate 91).
+  if (!light) for (const t of [-2.05, -.75]) {
+    const q = (x, s) => { const [p, h] = P(t + x, s); return [p, h]; }, n = 8;
+    for (let i = 0; i < n; i++) {
+      const a = -1 + 2 * i / n, b = -1 + 2 * (i + 1) / n, y = (x) => .42 * Math.cos(x * Math.PI / 2);
+      const A0 = q(a * .17, .56), B0 = q(b * .17, .56), A1 = q(a * .17, .74), B1 = q(b * .17, .74), up = (v, z) => [v[0], v[1] + z + .07];
+      put('#2f2b28', up(A0, 0), up(B0, 0), up(B0, y(b))); put('#2f2b28', up(A0, 0), up(B0, y(b)), up(A0, y(a)));
+      put(TILES[i % 3], up(A0, y(a)), up(B0, y(b)), up(B1, 0)); put(TILES[i % 3], up(A0, y(a)), up(B1, 0), up(A1, 0));
+    }
+  }
+  const poles = [[-4.6, 7.2, 10.4, 0], [5.2, 7.4, 11.6, 1], [-7.4, -2.6, 8.2, 2], [6.6, -5.6, 8.6, 1]];
+  for (const [e, v, y, kind] of poles) {
+    const p = [C[0] + e, C[1] + v]; kit.turned(p, [[low, .06], [y, .03], [y, .06], [y + .1, 0]], light ? 4 : 6, '#d9cfb8');
+    roofFlag(api.vertex, p, [p[0] + .62, p[1] - .78], datum + y - .1, .72, light, kind === 2 ? { colors: ['#a03e35', '#e9dbbb'], bands: 13, canton: '#294062', stars: true } : { colors: kind ? ['#31466d', '#e9dbbb', '#a03e35'] : ['#a03e35', '#e9dbbb'], bands: kind ? 3 : 2 });
+  }
+  {
+    // a refreshment booth across the walk, before the café's terrace; the plate shows ICE COL...
+    const f = kit.frame([C[0] - 1, C[1] + 14.25], [C[0] + 6, C[1] + 14.25]), L = f.len, back = -2.4;
+    for (const x of [.15, L / 2, L - .15]) f.box(x - .07, x + .07, -.14, 0, low, 2.5, '#6a5a45');
+    for (const x of [.15, L - .15]) f.box(x - .07, x + .07, back, back + .14, low, 3.1, '#6a5a45');
+    f.panel(.1, L - .1, low, 1.05, '#8a745a', -.05); f.panel(L - .1, .1, low, 1.05, '#6a5a45', -.08); f.box(0, L, -.5, .12, 1.05, 1.12, '#a38d6e');
+    f.panel(L, 0, low, 3, '#7a6750', back); f.panel(0, L, low, 3, '#4a4034', back + .02);
+    f.face('#75654a', [-.3, 2.5, .5], [L + .3, 2.5, .5], [L + .3, 3.35, back - .2], [-.3, 3.35, back - .2]);
+    f.face('#4a4034', [L + .3, 2.44, .5], [-.3, 2.44, .5], [-.3, 3.29, back - .2], [L + .3, 3.29, back - .2]);
+    f.panel(-.3, L + .3, 2.06, 2.5, WHITE, .5); f.panel(L + .3, -.3, 2.06, 2.5, WHITE, .48);
+    if (!light) lettering((c, ...ps) => f.face(c, ...ps), 'ICE COLD DRINKS', L / 2, 2.13, .512, L - .6, .3, '#44302b', 'block');
   }
 }
 

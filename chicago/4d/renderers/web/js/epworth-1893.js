@@ -155,7 +155,10 @@ export function epworthHotel(site,ground,material,light,corners) {
   mesh.castShadow=!light;
   mesh.receiveShadow=true;
   mesh.position.set(e,ground(e,n),-n);
+  // The long front faces Monroe: bearing 90 turns it east.
+  const turn=site.bearing_deg??0;
+  mesh.rotation.y=turn*Math.PI/180;
   mesh.geometry.computeBoundingBox();
-  return {piece:{mesh,owner:site},footprint:{id:site.id,pts:corners(e,n,w,d,0),
+  return {piece:{mesh,owner:site},footprint:{id:site.id,pts:corners(e,n,w,d,turn),
     top:mesh.position.y+mesh.geometry.boundingBox.max.y}};
 }
