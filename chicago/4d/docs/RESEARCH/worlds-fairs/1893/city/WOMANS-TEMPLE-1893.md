@@ -25,6 +25,8 @@ first used its rooms on 28 April 1892 (Inter Ocean, 29 April 1892). Wrecked in 1
 | Photograph of the wrecking, 1926 (Chicagology) | slates, ridges and dormer hoods close to | read for form, no camera |
 
 The two entrance plates were solved together, because either alone left the porch's depth loose.
+Traced on both, the arch is not a half circle: its sides rise straight to about 5.0 m and the head over
+them is flatter, crown 8.7 m, 9.3 m wide. The carved splay is 1.3 m deep and a plain arch runs on behind it.
 A picture dated 1892 on the Chicagology page looks digitally restored and was not used. Winslow's
 plates are filed there under August 1890; they show the finished building, so that date is wrong.
 

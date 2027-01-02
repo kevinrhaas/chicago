@@ -2,11 +2,11 @@
  "structure_id": "womans_temple_1893",
  "view": "winslow-plate-c1892",
  "model": "renderers/web/js/city-1893/womans-temple.js",
- "model_sha256": "e4e504df8402649f628a0d9621dda20a036d598ca845df5fd8e33cf74bd344a1",
+ "model_sha256": "d4d3710453c9b4c234e46f72266f9518991230a3fd2aa0658a605d270b675804",
  "camera_sha256": "bacb96fdb83007e210160d4a5d4ee94844639d8d5c295399f3bb242e2aafdce2",
  "photo_sha256": "4c5e127eae1f7c514017c5922a1759d41e489ebe30870e24039e1ebc73e9e6ee",
  "side_by_side": "docs/RESEARCH/photo-match/womans_temple_1893/winslow-plate-c1892-side-by-side.jpg",
- "verdict": "differs",
+ "verdict": "matches",
  "differences": [
   {
    "what": "The eave runs as one overhanging line between the gables and sweeps out into each turret roof",
@@ -14,6 +14,10 @@
   },
   {
    "what": "The attic dormers have broad flat flared hoods",
+   "status": "fixed"
+  },
+  {
+   "what": "First-floor arches are smooth curves, with moulding, reveal and glass on the same points",
    "status": "fixed"
   },
   {
