@@ -20,7 +20,7 @@ const flight = {
   coleman_ames_house_1811_prairie:[[11.35,7.9],[7.29,7.9],1.35],
   doane_house_1827_prairie:[[30.2,3.6],[25.12,3.6],1.30],
   house_1918_prairie:[[20,15.6],[20,10.8],1.83],
-  sherman_house_2100_prairie:[[32.2,7.6],[26.8,7.6],1.8],
+  sherman_house_2100_prairie:[[32.2,7.6],[26.8,7.6],2.4],
   mark_kimball_house_2108_prairie:[[17.9,5.6],[12.9,5.6],2.2],
   house_2125_prairie:[[14.4,1.3],[11.3,1.3],1.15],
   murdoch_house_2130_prairie:[[25.9,1.6],[20,1.6],1.4],

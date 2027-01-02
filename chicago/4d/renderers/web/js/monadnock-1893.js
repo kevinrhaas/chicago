@@ -91,13 +91,13 @@ function north(kit,{E,N,W,cut,foot,light}){
     const facets=[0,1,2].map(i=>frame(path[i],path[i+1]));
     facets.forEach((G,i)=>{
       const a=i?R:0,b=G.w-(i<2?R:0), holes=[], list=[];
-      const k=i===1&&!light?lights:1, pier=i===1?(lights>1?.24:.3):lights>1?.16:.26, w=(b-a-2*pier+(k-1)*-.3)/k;
+      const k=i===1&&!light?lights:1, pier=i===1?(lights>1?.24:.3):lights>1?.12:.26, w=(b-a-2*pier+(k-1)*-.3)/k;
       for(let n=3;n<=15;n++)for(let j=0;j<k;j++){
         const x=a+pier+j*(w+.3);
         const h={l:x,r:x+w,b:sill(n),t:sill(n)+high};holes.push(h);list.push(h);
       }
       kit.wall(G,a,b,8.6,59.1,0,brick,holes);
-      if(glazed)for(const h of list)kit.window(G,h.l,h.r,h.b,h.t,0,{wallFinish:brickDark,sash,sill:iron,depth:.2,sillOut:.06});
+      if(glazed)for(const h of list)kit.window(G,h.l,h.r,h.b,h.t,0,{wallFinish:brickDark,sash,sill:iron,depth:i===1?.2:.1,sillOut:.06,...(i===1?{}:{blinds:0})});
       if(i<2&&R){
         // The bay's moulded brick corners.
         const H=facets[i+1], q=path[i+1], bend=Math.acos(G.n[0]*H.n[0]+G.n[1]*H.n[1]), t=Math.tan(bend/2), c=R/t;

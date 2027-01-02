@@ -20,15 +20,10 @@ function grid(kit,F,a,b,y0,y1,cols,rows,wall,{glass=.2}={}){
   kit.wall(F,a,b,y0,y1,0,wall,holes);
   for(const r of rows)for(const x of cols){
     const l=x-r.w/2,z=x+r.w/2;
-    if(r.head==='round')kit.archedWindow(F,l,z,r.b,r.t-r.w/2,0,{wallFinish:reveal,sash,ring:moulding,ringWidth:.22,ringOut:.1,depth:.4,blinds:glass});
+    if(r.head==='segment')kit.archedWindow(F,l,z,r.b,r.t-r.w*.26,0,{rise:r.w*.26,wallFinish:reveal,sash,ring:moulding,ringWidth:.24,ringOut:.12,depth:.4,blinds:glass});
+    else if(r.head==='round')kit.archedWindow(F,l,z,r.b,r.t-r.w/2,0,{wallFinish:reveal,sash,ring:moulding,ringWidth:.22,ringOut:.1,depth:.4,blinds:glass});
     else kit.window(F,l,z,r.b,r.t,0,{wallFinish:reveal,sash,sill:moulding,lights:r.lights??1,mullion:.2,depth:.38,blinds:glass});
     if(light)continue;
-    if(r.head==='hood'){ // a curved stone lintel
-      const k=6,h=i=>r.t+.34+.18*Math.sin(PI*i/k),s=i=>l-.16+(r.w+.32)*i/k;
-      for(let i=0;i<k;i++){kit.face(F,[[s(i),r.t-.02,.12],[s(i+1),r.t-.02,.12],[s(i+1),h(i+1),.12],[s(i),h(i),.12]],moulding);
-        kit.face(F,[[s(i),h(i),.12],[s(i+1),h(i+1),.12],[s(i+1),h(i+1),0],[s(i),h(i),0]],moulding);}
-      kit.face(F,[[l-.16,r.t-.02,0],[z+.16,r.t-.02,0],[z+.16,r.t-.02,.12],[l-.16,r.t-.02,.12]],reveal);
-    }
     if(r.shade)kit.awning(F,l,z,r.t-.05,.75,.3,canvas,0);
   }
 }
@@ -59,23 +54,22 @@ export function drawCentralMusicHall(record,foot,{light=false,lift=0}={}){
   // Four windows, a broad pier, and the rest of the front on the same spacing.
   const end=centres(3.35,2.57,4),west=[...end,W.w/2-1.3,W.w/2+1.3,...end.map(x=>W.w-x).reverse()],wp=[1,13.25,W.w-13.25,W.w-1];
   const k=Math.round((N.w-6.7)/2.57),north=centres(3.35,(N.w-6.7)/k,k+1),np=[1,N.w*.27,N.w*.5,N.w*.73,N.w-1];
-  const rows=[{b:14.1,t:16.9,w:1.36},{b:18.3,t:20.7,w:1.36,head:'hood'},{b:22.6,t:25,w:1.36,shade:true},{b:26.1,t:28.5,w:1.36,head:'round'}];
+  const rows=[{b:12.4,t:15.2,w:1.36},{b:16.9,t:19.7,w:1.36,head:'segment'},{b:21.9,t:24.3,w:1.36,shade:true},{b:25.9,t:28.5,w:1.36,head:'round'}];
   for(const [F,cols,piers] of [[W,west,wp],[N,north,np]]){
-    grid(kit,F,0,F.w,12.9,29.6,cols,rows,limestone);
-    // Dark iron shop storeys, with a low row of windows under the heavy course.
-    const n=Math.round(F.w/3.7),shop=shopfronts(kit,F,.5,F.w-.5,n,4.4,{awnings:i=>i%4!==2});
-    const upper=Array.from({length:n},(_,i)=>({l:.5+(i+.5)*(F.w-1)/n-1.3,r:.5+(i+.5)*(F.w-1)/n+1.3}));
-    const low=upper.flatMap(h=>[{...h,b:5.9,t:8.7},{...h,b:9.75,t:12}]);
-    kit.wall(F,0,F.w,foot,12.9,0,metal,[...shop.holes,...low]);shop.draw();
-    for(const h of low)kit.window(F,h.l,h.r,h.b,h.t,0,{wallFinish:dark,sash:dark,lights:2,mullion:.24,depth:.3,blinds:h.b>9?.5:.1});
-    band(kit,F,0,F.w,4.85,.55,.3,metal);band(kit,F,0,F.w,9.05,.45,.25,metal);
-    band(kit,F,0,F.w,12.2,1.2,.45,dark);band(kit,F,0,F.w,21.3,.55,.3,dark);
+    grid(kit,F,0,F.w,11.3,29.6,cols,rows,limestone);
+    // The dark iron front: shops, then one storey of tall windows set close together.
+    const n=Math.round(F.w/3.7),shop=shopfronts(kit,F,.5,F.w-.5,n,5.6,{awnings:i=>i%4!==2});
+    const m=Math.round((F.w-1)/1.75),low=Array.from({length:m},(_,i)=>{const c=.5+(i+.5)*(F.w-1)/m;return {l:c-.6,r:c+.6,b:7.35,t:10.05};});
+    kit.wall(F,0,F.w,foot,11.3,0,metal,[...shop.holes,...low]);shop.draw();
+    for(const h of low)kit.window(F,h.l,h.r,h.b,h.t,0,{wallFinish:dark,sash:dark,depth:.3,blinds:.35});
+    band(kit,F,0,F.w,6.4,.65,.35,metal);
+    band(kit,F,0,F.w,10.4,1.25,.45,dark);band(kit,F,0,F.w,20.5,.6,.3,dark);
     if(!light){
       // Courses join the lintels and the springing of the arches.
-      for(const [y,h,m] of [[13.75,.2,moulding],[17.5,.22,moulding],[22.2,.2,moulding],[25.5,.24,moulding],[28.95,.25,moulding]])band(kit,F,0,F.w,y,h,.12,m);
+      for(const [y,h,m] of [[12.05,.2,moulding],[16.3,.22,moulding],[21.5,.2,moulding],[25.2,.24,moulding],[28.95,.25,moulding]])band(kit,F,0,F.w,y,h,.12,m);
       const edges=[0,...cols.flatMap(x=>[x-.95,x+.95]),F.w];
-      for(let i=0;i<edges.length;i+=2)if(edges[i+1]-edges[i]>.3)for(const y of [19.9,27.5])band(kit,F,edges[i],edges[i+1],y,.3,.14,moulding);
-      for(const s of piers)kit.box(F,s-.36,s+.36,13.4,29.5,0,.2,limestone,{foot:false});
+      for(let i=0;i<edges.length;i+=2)if(edges[i+1]-edges[i]>.3)for(const y of [19.15,27.5])band(kit,F,edges[i],edges[i+1],y,.3,.14,moulding);
+      for(const s of piers)kit.box(F,s-.36,s+.36,11.7,29.5,0,.2,limestone,{foot:false});
     }
     // The dark cornice on paired blocks, and a low parapet.
     kit.wall(F,0,F.w,29.6,31.6,0,dark);

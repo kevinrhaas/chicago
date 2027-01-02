@@ -11,8 +11,13 @@ sets its frame, a material slot, and one solid:
   prism    {outline: [[s, y], ...], holes: [[[s, y], ...], ...], d: [d0, d1]}
   extrude  {section: [[d, y], ...], s: [s0, s1]}      a moulding or a weathering along the face
   lathe    {at: [s, d], profile: [[r, y], ...], sides, turn_deg}
-  light    {s: [s0, s1], y: [y0, y1], d, rows, blind} a sash window on a face with no opening
+  light    {s: [s0, s1], y: [y0, y1], d, rows, blind, frame_m, frame} a sash window: its frame
+           0.06 m wide in the house's own sash paint unless the record says otherwise
   fence    {s: [s0, s1], y: [y0, y1], panel_m, band_m} iron panels: arched bars over a band of rings
+  mesh     {pts: [[s, y, d], ...], faces: [[i, j, k, ...], ...]} flat faces, each wound
+           anticlockwise as it is seen: a roof's slopes, a swept moulding
+  clear    [[u0, u1, v0, v1, y0, y1], ...] no fabric of its own: inside these boxes of the
+           footprint frame the kits' faces are left out, and this record's pieces stand instead
 
 `repeat` {n, s_m} lays a piece n times, each s_m along the face from the last.
 
@@ -20,18 +25,18 @@ s runs along the face, y is metres over grade, d is metres out of it. A face is 
 the south corner) or {from: [u, v], to: [u, v]} in the footprint frame, its s running from the
 one point to the other as seen from outside, left to right. `out_m` moves a face out.
 
-Nothing is cut: every piece stands on or before what the kits built. The record states what
-each was read from, and docs/LIBERTIES.md what was not.
+The pieces stand on or before what the kits built, unless a `clear` takes that away. The record
+states what each was read from, and docs/LIBERTIES.md what was not.
 """
 
 from __future__ import annotations
 
 import math
 
-SOLIDS = ("boxes", "prism", "extrude", "lathe", "light", "fence")
+SOLIDS = ("boxes", "prism", "extrude", "lathe", "light", "fence", "mesh", "clear")
 KEYS = {"id", "part", "face", "out_m", "mat", "repeat", *SOLIDS}
 #: slots outside the envelope's materials: these parts stand proud of the walls it reads
-SLOTS = ("dress_stone", "carved_trim", "bay_brick", "iron", "dormer_stone", "chimney_pot", "bay_slate", "bay_stone", "mansard_slate", "backing")
+SLOTS = ("dress_stone", "carved_trim", "bay_brick", "iron", "dormer_stone", "chimney_pot", "bay_slate", "bay_stone", "mansard_slate", "slate_covering", "k04_zinc_sheet", "backing")
 
 
 class ParamError(ValueError):
@@ -51,8 +56,14 @@ def resolve(spec, *, depth: float, width: float, top: float = 24.0) -> tuple:
         if len(kinds) != 1 or q["id"] in seen:
             raise ParamError(f"{what} ({q['id']}): one solid and an id of its own")
         seen.add(q["id"])
-        if kinds[0] != "light" and q.get("mat") not in SLOTS:
+        if kinds[0] not in ("light", "clear") and q.get("mat") not in SLOTS:
             raise ParamError(f"{what} ({q['id']}): mat is one of {SLOTS}")
+        if "clear" in q:
+            for b in q["clear"]:
+                if len(b) != 6 or not all(lo < hi for lo, hi in zip(b[::2], b[1::2])):
+                    raise ParamError(f"{what} ({q['id']}): a clear box runs low to high in u, v and y: {b}")
+            out.append(q)
+            continue
         O, R, N = frame_of(q["face"], float(q.get("out_m", 0.0)), depth)
         rep = q.get("repeat", {"n": 1, "s_m": 0.0})
         if set(rep) != {"n", "s_m"} or not 1 <= rep["n"] <= 200:
@@ -86,6 +97,11 @@ def _points(q):
         if not (g["s"][0] < g["s"][1] and g["y"][0] + g["band_m"] + 0.2 < g["y"][1] and 0.3 <= g["panel_m"] <= 2.0):
             raise ParamError(f"{q['id']}: a fence runs s0-s1 and y0-y1, its panels 0.3-2.0 m over a ring band")
         yield from ((s, y, 0.0) for s in g["s"] for y in g["y"])
+    elif "mesh" in q:
+        n = len(q["mesh"]["pts"])
+        if any(len(f) < 3 or not all(0 <= i < n for i in f) for f in q["mesh"]["faces"]):
+            raise ParamError(f"{q['id']}: a mesh face names three or more of its points")
+        yield from (tuple(p) for p in q["mesh"]["pts"])
     else:
         L = q["light"]
         yield from ((s, y, L["d"]) for s in L["s"] for y in L["y"])
@@ -115,6 +131,22 @@ def fence_parts(g) -> tuple[list, list]:
     return boxes, prisms
 
 
+def _newell(pts):
+    """A polygon's unit normal by its own winding, or None where it has no area."""
+    n = [0.0, 0.0, 0.0]
+    for p, q in zip(pts, pts[1:] + pts[:1]):
+        for j in range(3):
+            k, m = (j + 1) % 3, (j + 2) % 3
+            n[j] += (p[k] - q[k]) * (p[m] + q[m])
+    ln = math.sqrt(sum(x * x for x in n))
+    return None if ln < 1e-9 else tuple(x / ln for x in n)
+
+
+def _flat(pts) -> bool:
+    n = _newell(pts)
+    return n is not None and all(abs(sum(n[j] * (p[j] - pts[0][j]) for j in range(3))) < 1e-3 for p in pts)
+
+
 def frame_of(face, out: float, depth: float):
     """(origin, along, outward) in the model's axes: +x is u, -z is v."""
     if face == "front":
@@ -131,7 +163,43 @@ def frame_of(face, out: float, depth: float):
     return tuple(o + out * n for o, n in zip(O, N)), R, N
 
 
+def _clear(a, boxes, laid):
+    """Leave out of every slot the faces the kits laid inside `boxes`, and the points only they
+    used. `laid` gives the run of each slot's index list that the record's own pieces wrote."""
+    def inside(x, y, z):
+        return any(b[0] <= x <= b[1] and b[2] <= -z <= b[3] and b[4] <= y <= b[5] for b in boxes)
+    for name, pr in a.prims.items():
+        lo, hi = laid.get(name, (0, 0))
+        keep = []
+        for i in range(0, len(pr.idx), 3):
+            tri = pr.idx[i:i + 3]
+            if lo <= i < hi or not inside(*(sum(pr.pos[k][j] for k in tri) / 3 for j in range(3))):
+                keep += tri
+        new = {}
+        for k in keep:
+            new.setdefault(k, len(new))
+        for what in ("pos", "nrm", "uv", "conf", "tone"):
+            have = getattr(pr, what)
+            getattr(pr, what)[:] = [have[k] for k in new]
+        pr.idx[:] = [new[k] for k in keep]
+
+
 def dress(a, pieces, conf):
+    before = {name: len(pr.idx) for name, pr in a.prims.items()}
+    _lay(a, [q for q in pieces if "clear" not in q], conf)
+    boxes = [b for q in pieces for b in q.get("clear", ())]
+    if boxes:
+        # the kits lay on after this: the build's last call is the one that may leave things out
+        laid = {name: (before.get(name, 0), len(pr.idx)) for name, pr in a.prims.items()}
+        last = a.condition_tones
+
+        def clear_then_tone():
+            _clear(a, boxes, laid)
+            last()
+        a.condition_tones = clear_then_tone
+
+
+def _lay(a, pieces, conf):
     from .k01_frontage import Y, _add, _mul, _unit, _cross
     from .k09_trim import area2, triangulate
     D = a.p.depth_m
@@ -185,6 +253,13 @@ def dress(a, pieces, conf):
                 box(q["mat"], *b)
             for outer, holes in bars:
                 prism(outer, holes, -0.009, 0.009)
+        elif "mesh" in q:
+            P = [at(*p) for p in q["mesh"]["pts"]]
+            for f in q["mesh"]["faces"]:
+                for tri in ([f] if _flat([P[i] for i in f]) else [[f[0], f[i], f[i + 1]] for i in range(1, len(f) - 1)]):
+                    n = _newell([P[i] for i in tri])
+                    if n is not None:
+                        face(q["mat"], [P[i] for i in tri], n)
         elif "extrude" in q:
             sec, (s0, s1) = [tuple(p) for p in q["extrude"]["section"]], q["extrude"]["s"]
             turn = 1.0 if area2(sec) > 0 else -1.0
@@ -209,12 +284,12 @@ def dress(a, pieces, conf):
         else:
             L = q["light"]
             (s0, s1), (y0, y1), d = L["s"], L["y"], L["d"]
-            f, rows = 0.06, L.get("rows", 2)
-            box("sash", s0, s0 + f, y0, y1, d, d + 0.05)
-            box("sash", s1 - f, s1, y0, y1, d, d + 0.05)
+            f, rows, fr = L.get("frame_m", 0.06), L.get("rows", 2), L.get("frame", "sash")
+            box(fr, s0, s0 + f, y0, y1, d, d + 0.05)
+            box(fr, s1 - f, s1, y0, y1, d, d + 0.05)
             for k in range(rows + 1):
                 y = y0 + (y1 - y0 - f) * k / rows
-                box("sash", s0 + f, s1 - f, y, y + f, d, d + 0.05)
+                box(fr, s0 + f, s1 - f, y, y + f, d, d + 0.05)
             quad = lambda ya, yb, dd: [at(s0 + f, ya, dd), at(s1 - f, ya, dd), at(s1 - f, yb, dd), at(s0 + f, yb, dd)]
             face("backing", quad(y0 + f, y1 - f, d + 0.004), N)
             if L.get("blind"):
