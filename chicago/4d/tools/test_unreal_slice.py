@@ -1447,22 +1447,35 @@ class TownTurf(unittest.TestCase):
         self.assertTrue(ground_grain.turf_files(1835))
         self.assertEqual(ground_grain.turf_files(1904), [])
 
-    def test_the_far_prairie_takes_its_streaks_from_the_web(self):
-        """The large blades past the near grasses: by the web's own map, and refused when the map or the web's lines are not what they were."""
+    def test_the_far_prairie_takes_its_colours_from_the_web(self):
+        """What the web lays over the ground with the distance: by its own map, numbers and patches, and refused when the map or the web's lines are not what they were."""
         with tempfile.TemporaryDirectory() as d:
             d = Path(d)
-            sward = {'file': 'far.bin', 'w': 2, 'h': 1, 'box': [0, 0, 32, 16], 'start_m': 7.6, 'full_m': 31, 'streak': 0.7, 'grain_m': 18}
-            (d / 'far.bin').write_bytes(bytes((0, 200)))
+            sward = {'file': 'ground.bin', 'w': 2, 'h': 1, 'box': [0, 0, 32, 16], 'start_m': 7.6, 'full_m': 31, 'streak': 0.7, 'grain_m': 18, 'gain': [0.82, 0.88, 0.64], 'tint': [1, 1, 1]}
+            good = bytes((0, 0, 0, 0, 120, 140, 90, 200))
+            (d / 'ground.bin').write_bytes(good)
             got = ground_grain.far(d, sward, d)
-            self.assertEqual((got['grain_m'], Path(got['file']).read_bytes()[:4]), (18, b'\x89PNG'))
-            for wrong in (b'\0\0', b'\1'):
-                (d / 'far.bin').write_bytes(wrong)
+            self.assertEqual((got['grain_m'], *(Path(x['file']).read_bytes()[:4] for x in (got, got['patches'], got['none']))), (18, *[b'\x89PNG'] * 3))
+            self.assertEqual(got['patches']['metres'], int(re.search(r'MACRO_M = (\d+)', (ground_grain.WEB / 'prairie-macro.js').read_text())[1]))
+            for wrong in (bytes((9, 9, 9, 0)) * 2, good[:4]):
+                (d / 'ground.bin').write_bytes(wrong)
                 with self.assertRaises(ValueError):
                     ground_grain.far(d, sward, d)
-            (d / 'far.bin').write_bytes(bytes((0, 200)))
-            (d / 'terrain.js').write_text((ground_grain.WEB / 'terrain.js').read_text().replace('smoothstep(0.12, 0.34,', 'smoothstep(0.12, 0.35,'))
-            with self.assertRaises(ValueError):
-                ground_grain.far(d, sward, d, web=d)
+            (d / 'ground.bin').write_bytes(good)
+            web = (ground_grain.WEB / 'terrain.js').read_text()
+            for was, now in (('smoothstep(0.12, 0.34,', 'smoothstep(0.12, 0.35,'), ('vec3(0.07, 0.035, -0.13) * chiMacro.a)', 'vec3(0.07, 0.035, -0.12) * chiMacro.a)')):
+                self.assertIn(was, web)
+                (d / 'terrain.js').write_text(web.replace(was, now))
+                with self.assertRaises(ValueError):
+                    ground_grain.far(d, sward, d, web=d)
+
+    def test_an_export_with_the_far_prairie_in_its_pictures_is_refused(self):
+        """Such a year shows the far prairie's green at the visitor's feet: it is exported again, not imported as it is."""
+        import run_tiles
+        self.assertIsNone(run_tiles.far_layer({}))
+        self.assertEqual(run_tiles.far_layer({'far_layer': {'w': 1}, 'plants': {'sward': {}}}), {'w': 1})
+        with self.assertRaises(run_tiles.tb.Refused):
+            run_tiles.far_layer({'plants': {'sward': {'file': 'sward/far.bin'}}})
 
     def test_the_grass_is_lit_as_the_web_lights_it(self):
         """Every number of the grass's light against the line of flora.js it comes from: a change there must be carried, not pass unseen."""

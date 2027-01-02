@@ -102,7 +102,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
 const read = new Set(), absent = new Set(), got = new Map(), coming = new Map();
 // Every file goes to a staging folder beside the export first: a failed run changes nothing.
 const STAGE = `${OUT}.staging-${process.pid}`;
-const safe = /^((tiles\/(e-?\d+_n-?\d+|outer)|prototypes|materials)\/[A-Za-z0-9_-]+\.(glb|json)|plants\/e-?\d+_n-?\d+\.bin|sward\/far\.bin)$/;
+const safe = /^((tiles\/(e-?\d+_n-?\d+|outer)|prototypes|materials)\/[A-Za-z0-9_-]+\.(glb|json)|plants\/e-?\d+_n-?\d+\.bin|sward\/ground\.bin)$/;
 const plants = args.plants && packer({ here: HERE, out: OUT, manifest: prev, minutes: Number(args.plants) || 5, only: prev.partial ? new Set(Object.keys(prev.tiles)) : null });
 if (plants && !plants.left().length) { const done = joinPlants(HERE, OUT, payloadDigest); console.log(JSON.stringify({ year: YEAR, plants: done, seconds: secs() })); process.exit(done.joined ? 0 : 1); }
 let victim = null, opened = 0, planted = null;
@@ -246,7 +246,7 @@ try {
     source: { repository: 'kevinrhaas/chicago', commit, modified: dirty.sort(), inputs_digest: payloadDigest(inputs), heightfield_sha256: sha256(field), records_sha256: under(/^data\/(?!terrain\/)/), code_sha256: under(/^renderers\//), assets_sha256: under(/^assets\//) },
     exporter: { files: exporterFiles, digest: exporterDigest }, options, partial: !!(options.tiles || options.layers), frame: 'renderer world: x=east, y=up, z=-north, metres; a tile\'s geometry is relative to its origin',
     grid: { tile_m: T, ...bounds }, totals: { tiles: Object.keys(tiles).length, prototypes: Object.keys(result.prototypes).length, materials: Object.keys(result.materials).length, bytes: files.reduce((n, f) => n + f.bytes, 0), web_scene: result.census },
-    payload_digest: payloadDigest(files), layers: result.layers, unsupported: { shader_patches_not_carried: shaders.gaps, omitted: notes.omitted, layers_not_tiled: notes.layersSkipped }, notes, tiles, web_shaders: { files: shaders.files, claims: shaders.claims }, prototypes: result.prototypes, materials: result.materials, files, inputs, absent: [...absent].sort() };
+    payload_digest: payloadDigest(files), layers: result.layers, unsupported: { shader_patches_not_carried: shaders.gaps, omitted: notes.omitted, layers_not_tiled: notes.layersSkipped }, notes, tiles, web_shaders: { files: shaders.files, claims: shaders.claims }, prototypes: result.prototypes, materials: result.materials, ...(result.far_layer ? { far_layer: result.far_layer } : {}), files, inputs, absent: [...absent].sort() };
   /* ---- write: only what changed, the manifest last ---- */
   let wrote = 0, bytes = 0; const keep = new Set(files.map((f) => f.path));
   for (const e of got.values()) if (e.changed) { const to = path.join(OUT, e.path); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.renameSync(path.join(STAGE, e.path), to); wrote++; bytes += e.bytes; }

@@ -173,6 +173,13 @@ def water_rule(year) -> str:
     return tb.digest_of([tb.sha256(HERE / 'web_water.py'), web_water.code(web_water.read(year == '1871', lagoon=lagoon_of(year))), *(web_basin.rule() if year == web_basin.YEAR else [])])
 
 
+def far_layer(m: dict) -> dict | None:
+    """What the web lays over this year's ground with the distance. An export from before January 2027 has it in its pictures of the ground, where it lies at the visitor's feet too."""
+    if 'far_layer' not in m and (m.get('plants') or {}).get('sward'):
+        raise tb.Refused('the pictures of this ground have the far prairie in them: export the year again')
+    return m.get('far_layer')
+
+
 def grain_rule(year) -> str:
     """The grain on a tile's own ground: how it is built here, the web's two tiles, how strongly it shows them, and the town's turf in a year that has one."""
     return tb.digest_of([tb.sha256(HERE / 'ground_grain.py'), ground_grain.numbers(),
@@ -218,8 +225,8 @@ def wanted_units(m: dict, importer: str, options: dict, surfaces: bool) -> dict[
     units.update({u: tb.digest_of([d, soft]) for u, d in units.items() if u.startswith('masters/')})
     if surfaces:
         grain = grain_rule(m['scene']['id'])
-        if sward := (m.get('plants') or {}).get('sward'):
-            grain = tb.digest_of([grain, sward, next(f['sha256'] for f in m['files'] if f['path'] == sward['file'])])
+        if layer := far_layer(m):
+            grain = tb.digest_of([grain, layer, next(f['sha256'] for f in m['files'] if f['path'] == layer['file']), tb.sha256(ground_grain.WEB / 'prairie-macro.js')])
         kinds = {u: [slice_rules.year_surface(u[10:], w, m['materials'].get(u[10:]))[0] for w in ('Opaque', '_Mask')] for u in units if u.startswith('materials/')}      # tile_materials.py goes by the same rule
         rules = {k: rule() for k, rule in (('FairStreet', paving_rule), ('FairStreetWorn', paving_rule), ('Stretched', stretched_rule), *((k, fronts_rule) for k in slice_rules.FRONTS.values()), *((k, lambda k=k: south_rule(k)) for k in slice_rules.SOUTH.values() if k not in web_south.LOTS), *((k, lambda k=k: fair93_rule(k)) for k in web_fair93.KINDS), *((k, lambda: fair33_rule(m['materials'])) for k in web_fair33.KINDS.values()), ('Photo', photos_rule), ('PhotoGround', photos_rule), ('PhotoEdge', photos_rule), ('Crown', leaves_rule), ('Water', lambda: water_rule(m['scene']['id'])),
                                                   *((k, lambda k=k: web_patches.stamps(m['scene']['id'])[k]) for k in web_patches.NAMED.values())) if any(k in v for v in kinds.values())}
@@ -379,7 +386,7 @@ def dress(a, m: dict, plan: dict, res: dict, staging: Path, job: dict, job_dir: 
     if not units and not new:
         return
     out = job_dir / 'surfaces.json'
-    grain = ground_grain.write(job_dir / 'grain', year=m['scene']['id'], sward=(m.get('plants') or {}).get('sward'), export=a.export.resolve())
+    grain = ground_grain.write(job_dir / 'grain', year=m['scene']['id'], layer=far_layer(m), export=a.export.resolve())
     fair33 = web_fair33.write(job_dir / 'fair33', m['materials'])
     (job_dir / 'job2.json').write_text(json.dumps({**job, 'ground_grain': grain, 'fair33': fair33, 'relief_sheets': web_relief.sheets(), 'relief_worn': relief_of(m, units), 'web_patches': patches_of(m, job_dir), 'web_lagoon': lagoon_of(m['scene']['id']), 'dress': sorted(units), 'surfaces_result': str(out)}, indent=1))
     code = commandlet(a, staging, 'tile_materials.py', job_dir / 'job2.json', log.with_name(log.stem + '.surfaces.log'))

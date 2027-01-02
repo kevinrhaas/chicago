@@ -42,7 +42,7 @@
    },
    {
     "name": "^baked from above: terrain",
-    "by": "its colour is in the ground's picture, and ground_grain.py lays the far prairie's long streaks by the web's own map, which comes with the year's packed plants"
+    "by": "the ground's picture is taken without it, and ground_grain.py lays it by distance with the web's own map, numbers and patches; how much of each spot it covers is a picture of the tile's own"
    }
   ],
   "plant-ground.js": [
