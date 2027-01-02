@@ -1,7 +1,7 @@
 {
-  "title": "Seated long skirts fall in a bell, not a box",
+  "title": "Seated long skirts round over the seat's edge and fall close to it",
   "kind": "fix",
   "items": [
-    "On a narrow seat, a long skirt now rounds over the seat's edge and widens toward the floor, keeping its own folds."
+    "On a narrow seat, a long skirt now rounds over the seat's edge and falls close to it, and an apron over it keeps to the skirt instead of the skirt showing through it."
   ]
 }
