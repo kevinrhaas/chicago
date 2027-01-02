@@ -14,6 +14,7 @@ export const TONES = {
   // the small work seen from across the street is shallower than the great arches' carving
   soft: ['#5d483b', '#46352a', '#82675a', '#9b8073'],
   granite: ['#543f37', '#382823', '#7a5f55', '#98796d'], gilt: ['#7b6132', '#8d7342', '#cfc6b0', '#e6dfcd'],
+  oak: ['#2b1b12', '#1c110b', '#4a3021', '#6d4b36'],
   iron: ['#201c18', '#14110f', '#4a4239', '#7d7364'], girder: ['#5d564c', '#4b453d', '#9a9284', '#b9b1a2'],
 };
 
@@ -144,6 +145,13 @@ const PAINT = {
   }],
   /** The close cut leaves of the cushions beside the window over the Adams door. */
   cushion: [0.32, 0.3, (g, w, h) => foliage(g, w, h, TONES.soft, { cell: 0.1, stem: 0.016 })],
+  /** The oak porches at the street doors: carved leaves, square rosettes, a pierced grille, and the band over the doors. */
+  oakleaf: [0.42, 0.4, (g, w, h) => foliage(g, w, h, TONES.oak, { cell: 0.14, stem: 0.022 })],
+  oakrose: [0.2, 0.19, (g, w, h, t = TONES.oak) => { ground(g, w, h, t[0]); relief(g, t, 0.014, (k) => { k.rect(0.015, 0.015, w - 0.03, h - 0.03); }); relief(g, t, 0.016, (k) => { spiral(k, w * 0.34, h * 0.5, 0.045, 0, 1.3); spiral(k, w * 0.66, h * 0.5, 0.045, Math.PI, -1.3); }); }],
+  oakgrid: [0.09, 0.07, (g, w, h, t = TONES.oak) => { ground(g, w, h, t[2]); g.fillStyle = t[1]; g.fillRect(0.02, 0.016, w - 0.036, h - 0.03); g.fillStyle = t[3]; g.fillRect(0.02, h - 0.014, w - 0.036, 0.006); }],
+  oakband: [0.3, 0.2, (g, w, h) => foliage(g, w, h, TONES.oak, { cell: 0.1, stem: 0.016 })],
+  /** The dressed ledge over an iron bay: a row of ringed piercings under a row of short cuts. */
+  pierced: [0.17, 0.24, (g, w, h, t = TONES.granite) => { ground(g, w, h, t[3]); g.fillStyle = t[1]; g.fillRect(w * 0.18, 0.012, w * 0.64, 0.022); g.strokeStyle = t[1]; g.lineWidth = 0.022; g.beginPath(); g.ellipse(w / 2, h * 0.6, 0.036, 0.046, 0, 0, TAU); g.stroke(); }],
   /** Linked bars and eyes over the low window on Adams Street. */
   links: [0.28, 0.32, (g, w, h, t = TONES.granite) => { ground(g, w, h, t[1]); relief(g, t, 0.04, (k) => { k.moveTo(-0.05, h * 0.3); k.lineTo(w + 0.05, h * 0.3); k.moveTo(w / 2, 0.01); k.lineTo(w / 2, h * 0.6); }); relief(g, t, 0.03, (k) => { dot(k, 0, h * 0.62, 0.062); dot(k, w, h * 0.62, 0.062); k.moveTo(w / 2 - 0.07, h * 0.94); k.quadraticCurveTo(w / 2, h * 0.7, w / 2 + 0.07, h * 0.94); }); }],
   /** Mullions over the Adams door: ringed crosses between leaves. */

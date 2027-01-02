@@ -81,6 +81,8 @@ and the LaSalle vestibule with its bridge and stairs.
 - The smooth strips above the carved cushions beside the window over the Adams Street door: cut off by the plate, run here to the window head.
 - The beasts at the ends of the LaSalle cornice, blurred in the plate: outline and pose only.
 - The split face of each granite stone.
+- The iron grille behind each oak porch, lost in shadow in the plates: spokes and scrolls of a general pattern. The arched glass stands where the 1912 view shows the porch roof ending.
+- The joints on the sides of the corner piers and of the LaSalle entrance block: one stone to a course.
 - The walls and ceiling of the dark passage at the south-east corner of the court.
 - The veining of the marble and the grain of the mosaic floors.
 - The height of the flagpole.

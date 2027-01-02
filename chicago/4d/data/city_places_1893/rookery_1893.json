@@ -23,19 +23,11 @@
     ],
     [
      0,
-     -24.1
-    ],
-    [
-     1.45,
-     -24.1
-    ],
-    [
-     1.45,
-     -26.2
+     -24.05
     ],
     [
      1.75,
-     -26.2
+     -24.05
     ],
     [
      1.75,
@@ -83,22 +75,14 @@
     ],
     [
      33.9,
-     -1.62
+     -1.8
     ],
     [
-     34.6,
-     -1.62
+     34.03,
+     -1.8
     ],
     [
-     34.6,
-     -1.35
-    ],
-    [
-     33.2,
-     -1.35
-    ],
-    [
-     33.2,
+     34.03,
      0
     ]
    ],
@@ -108,24 +92,16 @@
   {
    "ring": [
     [
-     38.9,
+     38.07,
      0
     ],
     [
-     38.9,
-     -1.35
-    ],
-    [
-     36.0,
-     -1.35
-    ],
-    [
-     36.0,
-     -1.62
+     38.07,
+     -1.8
     ],
     [
      39.3,
-     -1.62
+     -1.8
     ],
     [
      39.3,
@@ -189,19 +165,11 @@
     ],
     [
      1.75,
-     -27.7
-    ],
-    [
-     1.45,
-     -27.7
-    ],
-    [
-     1.45,
-     -29.9
+     -29.85
     ],
     [
      0,
-     -29.9
+     -29.85
     ],
     [
      0,
@@ -218,6 +186,170 @@
    ],
    "top": 47,
    "label": "building, south and east part"
+  },
+  {
+   "ring": [
+    [
+     -0.2,
+     -24.0
+    ],
+    [
+     -0.34,
+     -24.05
+    ],
+    [
+     -0.96,
+     -24.6
+    ],
+    [
+     -0.96,
+     -26.2
+    ],
+    [
+     -0.05,
+     -26.2
+    ],
+    [
+     -0.05,
+     -26.12
+    ],
+    [
+     -0.7,
+     -26.12
+    ],
+    [
+     -0.7,
+     -24.7
+    ],
+    [
+     -0.1,
+     -24.12
+    ]
+   ],
+   "top": 2.9,
+   "label": "oak porch on LaSalle Street, north doors"
+  },
+  {
+   "ring": [
+    [
+     -0.1,
+     -29.78
+    ],
+    [
+     -0.7,
+     -29.2
+    ],
+    [
+     -0.7,
+     -27.78
+    ],
+    [
+     -0.05,
+     -27.78
+    ],
+    [
+     -0.05,
+     -27.7
+    ],
+    [
+     -0.96,
+     -27.7
+    ],
+    [
+     -0.96,
+     -29.3
+    ],
+    [
+     -0.34,
+     -29.85
+    ],
+    [
+     -0.2,
+     -29.9
+    ]
+   ],
+   "top": 2.9,
+   "label": "oak porch on LaSalle Street, south doors"
+  },
+  {
+   "ring": [
+    [
+     38.0,
+     0.1
+    ],
+    [
+     37.45,
+     0.5
+    ],
+    [
+     36.08,
+     0.5
+    ],
+    [
+     36.08,
+     -0.1
+    ],
+    [
+     36.0,
+     -0.1
+    ],
+    [
+     36.0,
+     0.76
+    ],
+    [
+     37.53,
+     0.76
+    ],
+    [
+     38.07,
+     0.3
+    ],
+    [
+     38.12,
+     0.15
+    ]
+   ],
+   "top": 2.3,
+   "label": "oak porch on Adams Street, east doors"
+  },
+  {
+   "ring": [
+    [
+     33.98,
+     0.15
+    ],
+    [
+     34.03,
+     0.3
+    ],
+    [
+     34.57,
+     0.76
+    ],
+    [
+     34.68,
+     0.76
+    ],
+    [
+     34.68,
+     -0.1
+    ],
+    [
+     34.6,
+     -0.1
+    ],
+    [
+     34.6,
+     0.5
+    ],
+    [
+     34.1,
+     0.1
+    ]
+   ],
+   "top": 2.3,
+   "label": "oak porch on Adams Street, west side"
   },
   {
    "ring": [
@@ -417,6 +549,8 @@
   "The veins and joints of the marble, and the grain of the mosaic floors, are made up.",
   "The lettering above BANK in the court is cut off in the plate at '-VINGS'; SAVINGS is a reading, and the line over it is left out.",
   "The smooth strips above the carved cushions beside the window over the Adams Street door run to the head of that window; the plate of 1888 cuts them off.",
+  "The iron grille of spokes and scrolls before the arched glass over the street doors: the plate of 1888 shows parts of it, so its plan is general. The glass over the LaSalle doors is set where the view of about 1912 puts it.",
+  "Stones on the sides of the corner piers and of the LaSalle Street entrance: only their courses are seen; each course is one stone here.",
   "The beasts at the ends of the LaSalle cornice are blurred in the plate of 1888; only their outline and pose follow it.",
   "The split faces of the granite are made up, stone by stone; courses, arch stones and smooth parts follow the plates.",
   "The passage at the south-east corner of the court is dark in the plate; its two piers and the low block follow it, its walls and ceiling are plain guesses.",
