@@ -15,10 +15,10 @@ import { figures } from './rookery-figures.js';
 const LA = 53.9, AD = 50.9;                          // 177 ft on LaSalle, 167 ft on Adams
 const S = { west: 0, south: LA, east: LA + AD, north: 2 * LA + AD };   // where each front starts on the ring
 const C = { // the Tribune, 17 June 1888: brick 'of a dark brown color', brown terra cotta; 1886: dark red granite below
-  brick: mat('#7a5f50', F.carved), brickDark: mat('#4e3c32', F.carved), tc: mat('#876b59', F.carved), tcLight: mat('#927463', F.carved), tcMid: mat('#664d3f', F.carved), tcDark: mat('#463329', F.carved),
+  brick: mat('#927260', F.carved), brickDark: mat('#5e483c', F.carved), tc: mat('#a2806b', F.carved), tcLight: mat('#af8b77', F.carved), tcMid: mat('#7a5c4c', F.carved), tcDark: mat('#543d31', F.carved),
   // red granite of the street storey: rock-faced blocks in near tones, a dark joint, and dressed work
-  rocks: ['#705b51', '#665148', '#776157', '#6b564c', '#5f4b43', '#735d53'].map((c) => mat(c, F.rock)), rock: mat('#6b564c', F.rock), joint: mat('#33251f', F.carved), bed: mat('#57443b', F.carved),
-  granite: mat('#7a5f55', F.carved), soffit: mat('#7a5f55', F.signpaint), polished: mat('#6a4f46', F.carved), shade: mat('#3c2b25', F.carved),
+  rocks: ['#7f675c', '#735c51', '#866e62', '#796156', '#6b554c', '#82695e'].map((c) => mat(c, F.rock)), rock: mat('#796156', F.rock), joint: mat('#33251f', F.carved), bed: mat('#624d43', F.carved),
+  granite: mat('#8a6b60', F.carved), soffit: mat('#8a6b60', F.signpaint), polished: mat('#78594f', F.carved), shade: mat('#44312a', F.carved),
   sash: mat('#3b2d26', F.sash), light: mat('#3b2d26', F.light), daylight: mat('#dfe4e2', F.signpaint), iron: mat('#65544a', F.signpaint), ironDark: mat('#37302d', F.iron), frame: mat('#3b2d26', F.signpaint), bar: mat('#2a2c2e', F.signpaint), pane: mat('#2d2a27', F.iron),
   dim: mat('#4a5350', F.signpaint), common: mat('#8f6c56', F.brick), oak: mat('#4a3021', F.signpaint), oakDark: mat('#35231a', F.signpaint),
   plaster: mat('#6e6557', F.carved), dado: mat('#4a3526', F.signpaint), blind: mat('#b3aa94', F.cloth), floor: mat('#57483a', F.signpaint), tin: mat('#8a867c', F.iron), lamp: mat('#4a443d', F.signpaint), lampGlass: mat('#8f897b', F.signpaint),

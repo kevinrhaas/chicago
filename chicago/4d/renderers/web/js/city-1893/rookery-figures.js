@@ -10,10 +10,10 @@ const TAU = 2 * Math.PI;
 
 /** Brown terra cotta, red granite, gilt marble: [ground, shadow, tone, light]. */
 export const TONES = {
-  tc: ['#4b382d', '#35261e', '#82675a', '#a3877a'], brick: ['#5b463a', '#47362d', '#7a5f50', '#8a6e5e'],
+  tc: ['#5a4336', '#402e24', '#9c7c6c', '#c4a292'], brick: ['#6d5446', '#554136', '#927260', '#a68471'],
   // the small work seen from across the street is shallower than the great arches' carving
-  soft: ['#5d483b', '#46352a', '#82675a', '#9b8073'],
-  granite: ['#543f37', '#382823', '#7a5f55', '#98796d'], gilt: ['#7b6132', '#8d7342', '#cfc6b0', '#e6dfcd'],
+  soft: ['#705647', '#544032', '#9c7c6c', '#ba9a8a'],
+  granite: ['#5f473e', '#3f2d28', '#8a6b60', '#ac897b'], gilt: ['#7b6132', '#8d7342', '#cfc6b0', '#e6dfcd'],
   oak: ['#2b1b12', '#1c110b', '#4a3021', '#6d4b36'],
   iron: ['#201c18', '#14110f', '#4a4239', '#7d7364'], girder: ['#5d564c', '#4b453d', '#9a9284', '#b9b1a2'],
 };
