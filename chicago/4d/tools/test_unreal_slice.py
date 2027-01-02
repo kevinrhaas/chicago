@@ -38,6 +38,7 @@ import web_leaves  # noqa: E402
 import web_light  # noqa: E402
 import web_water  # noqa: E402
 import web_relief  # noqa: E402
+import web_sky  # noqa: E402
 import shader_run_1933 as sums  # noqa: E402
 
 try:
@@ -148,6 +149,153 @@ class YearSky(unittest.TestCase):
         self.assertTrue(all(v['cover'] < rules.SKIES['overcast']['cover'] for k, v in rules.SKIES.items() if k != 'overcast'))
 
 
+class WebSky(unittest.TestCase):
+    """The web's own sky on the dome (web_sky.js, web_sky.py): its file, which way it lies, its colours and its light. Each case has a break that it has to see."""
+    SIZE, SUN, CLOUD = (4096, 1280), (247.0, 43.0), (67.0, 20.0)      # bearing and height in degrees
+
+    @staticmethod
+    def way(bearing, high):
+        a, h = math.radians(bearing), math.radians(high)
+        return web_sky.np.array([math.sin(a) * math.cos(h), -math.cos(a) * math.cos(h), math.sin(h)])      # east, south, up
+
+    @classmethod
+    def setUpClass(cls):
+        np = web_sky.np
+        def light(d):
+            near = lambda spot, wide: np.exp((d @ cls.way(*spot) - 1) / (1 - math.cos(math.radians(wide))))[..., None]
+            blue = np.array([0.02, 0.06, 0.15]) * (1 + 2 * (1 - np.clip(d[..., 2:], 0, 1))) * (1 + 0.3 * d[..., :1] + 0.2 * d[..., 1:2])
+            return blue + near(cls.SUN, 9) * [1.7, 3.2, 4.9] + near(cls.CLOUD, 6) * [0.5, 0.5, 0.5]
+        with np.errstate(all='ignore'):
+            up, round_ = web_sky.ways(cls.SIZE, web_sky.layout())
+            d = np.stack([np.cos(up)[:, None] * np.sin(round_), -np.cos(up)[:, None] * np.cos(round_), np.repeat(np.sin(up)[:, None], len(round_), 1)], -1)
+            cls.picture = light(d).astype(np.float16)
+            marks = [cls.way(i * 15, (8, 16, 28)[i % 3]) for i in range(24)]
+            cls.sky = {'size': list(cls.SIZE), 'marks': [{'toward': [m[0], m[2], m[1]], 'light': light(m[None])[0].tolist()} for m in marks],
+                       'shown': {'curve': 'NeutralToneMapping', 'exposure': 0.95, 'veil': 0, 'veil_tint': [1, 1, 1], 'band': 0, 'haze': [0, 0, 0]}}
+        cls.table = web_sky.film_back(17)
+
+    def wrong(self, picture, **sky):
+        return '; '.join(web_sky.check(picture, {**self.sky, **sky}, web_sky.layout()))
+
+    def test_north_is_north(self):
+        np, p = web_sky.np, self.picture
+        self.assertEqual(self.wrong(p), '')
+        for name, turned in (('mirrored', p[:, ::-1]), ('turned by two degrees', np.roll(p, self.SIZE[0] // 180, 1)), ('south for north', np.roll(p, self.SIZE[0] // 2, 1)), ('upside down', p[::-1])):
+            self.assertIn('another way round', self.wrong(turned), name)
+
+    def test_the_sun_and_the_cloud_stand_where_they_stood(self):
+        """In the picture, on the dome, and in the sky light's cube."""
+        np = web_sky.np
+        f = self.picture.astype(np.float32)
+        faces, _ = web_sky.face_ways(64)
+        cube = web_sky.seen(self.picture, faces, web_sky.layout())
+        text = (SLICE / 'tile_sky.py').read_text()
+        u, v = re.search(r'float2 uv = float2\((atan2.*? \+ 0\.5), (1 - sqrt.*)\);', text).groups()
+        spell = lambda t: t.replace("({f(sky['lowest'])})", 'lowest').replace('d.x', 'x').replace('d.y', 'y').replace('d.z', 'z')
+        for spot, ink in ((self.SUN, f[..., 2]), (self.CLOUD, f[..., 0])):
+            e, s, h = self.way(*spot)
+            at = {'x': e, 'y': s, 'z': h, 'lowest': web_sky.layout(), 'atan2': math.atan2, 'asin': math.asin, 'sqrt': math.sqrt, 'clamp': lambda a, b, c: min(max(a, b), c), 'saturate': lambda a: min(max(a, 0), 1)}
+            x, y = eval(spell(u), at), eval(spell(v), at)
+            part = np.where(np.abs(np.arange(self.SIZE[0]) / self.SIZE[0] - spot[0] / 360 - 0.5 + (spot[0] > 180)) < 0.1, ink, 0)
+            row, column = np.unravel_index(part.argmax(), part.shape)
+            self.assertLess(abs(column / self.SIZE[0] - x) * 360, 1.5, spot)
+            self.assertLess(abs(row / self.SIZE[1] - y), 0.02, spot)
+            k = 2 if spot == self.SUN else 0
+            near = (faces / np.linalg.norm(faces, axis=-1, keepdims=True)) @ self.way(*spot)
+            self.assertGreater(near.ravel()[np.where(near > 0.8, cube[..., k], 0).argmax()], math.cos(math.radians(3)), spot)
+            self.assertLess(eval(spell(u), {**at, 'x': -e}) - x if spot == self.CLOUD else x - eval(spell(u), {**at, 'x': -e}), -0.1, 'east for west is seen')
+
+    def test_a_picture_that_is_none(self):
+        np, p = web_sky.np, self.picture
+        self.assertIn('it is 2048 by 640', self.wrong(p[::2, ::2], size=[2048, 640]))      # no finer than the web's own
+        for bad in (np.nan, -1.0, np.inf):
+            q = p.copy()
+            q[700, 9, 1] = bad
+            self.assertIn('light that is none', self.wrong(q), bad)
+        self.assertIn('in the middle', self.wrong(p * np.float16(0)))
+
+    def test_the_page_and_the_import_pack_it_alike(self):
+        np = web_sky.np
+        half = self.picture[::160, ::512].copy()
+        h, w = half.shape[:2]
+        js = (SLICE / 'web_sky.js').read_text()
+        js = js[js.index('export function spread('):] + f"""
+import fs from 'node:fs';
+const px = new Uint16Array({half.view(np.uint16).ravel().tolist()});
+fs.writeFileSync(process.argv[2], await packed(px, [{w}, {h}]));
+const back = await unpacked(fs.readFileSync(process.argv[2])); if (back.length !== px.length * 2) process.exit(2);"""
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / 'pack.mjs').write_text(js)
+            subprocess.run(['node', str(Path(d) / 'pack.mjs'), str(Path(d) / 'web.gz')], check=True)
+            self.assertTrue((web_sky.read(Path(d) / 'web.gz', [w, h]) == half).all())
+            self.assertFalse((web_sky.read(Path(d) / 'web.gz', [w // 2, h * 2]) == half.reshape(h * 2, w // 2, 3)).all())      # read by other rows
+            with self.assertRaisesRegex(ValueError, 'are no'):
+                web_sky.read(Path(d) / 'web.gz', [w, h + 1])
+
+    def test_the_screen_shows_the_webs_colour(self):
+        np = web_sky.np
+        want = np.array([[23, 69, 104], [39, 77, 106], [150, 150, 155], [205, 210, 218], [120, 170, 220]], np.float32) / 255
+        light = web_sky.sent(want, self.table, 15.4, web_sky.scales())
+        self.assertLess(np.abs(web_sky.screen(light, 15.4, web_sky.scales()) - want).max(), 2.5 / 255)
+        self.assertGreater(np.abs(web_sky.screen(want / web_sky.exposed(15.4), 15.4, web_sky.scales()) - want).max(), 20 / 255)      # the web's numbers sent as they are
+        self.assertLess(np.abs(web_sky.film(np.array([[0.18] * 3])) - 0.18).max(), 0.001)
+
+    def test_the_webs_numbers_are_read(self):
+        text, curves = web_sky.THREE.read_text(), web_sky.curves()
+        self.assertEqual(curves['NeutralToneMapping']['foot'], (0.08, 6.25, 0.04))
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / 'three.js'
+            f.write_text(text.replace('StartCompression = 0.8 - 0.04', 'StartCompression = 0.9 - 0.04'))
+            self.assertAlmostEqual(web_sky.curves(f)['NeutralToneMapping']['bend'], curves['NeutralToneMapping']['bend'] + 0.1)
+            f.write_text(text.replace('color *= newPeak / peak', 'color *= newPeak'))
+            with self.assertRaisesRegex(ValueError, 'neutral curve'):
+                web_sky.curves(f)
+            f.write_text(web_sky.WORLD.read_text().replace('1.0 - smoothstep( 0.0, uHazeBand', '1.0 - smoothstep( 0.1, uHazeBand'))
+            with self.assertRaisesRegex(ValueError, 'band at the horizon'):
+                web_sky.veil(f)
+
+    def test_the_smoke_of_1871_lies_over_it(self):
+        np = web_sky.np
+        smoke = {**self.sky, 'shown': {**self.sky['shown'], 'veil': 0.6, 'band': 0.1, 'haze': [0.5, 0.45, 0.4]}}
+        show = lambda sky, high: web_sky.shown(np.array([0.02, 0.06, 0.15], np.float32), high, sky, web_sky.curves(), web_sky.veil())
+        self.assertLess(np.abs(show(smoke, 0.0) - [0.5, 0.45, 0.4]).max(), 0.13)
+        self.assertGreater(np.abs(show(self.sky, 0.0) - [0.5, 0.45, 0.4]).max(), 0.3)
+        smoke['shown']['haze'] = [[0.1, 0.1, 0.1]] * 18 + [[0.7, 0.7, 0.7]] * 18      # it has the colour of the horizon the visitor faces: dark in the east, light in the west
+        east, west = (web_sky.shown(np.zeros(3, np.float32), 0.0, smoke, web_sky.curves(), web_sky.veil(), math.radians(b)).mean() for b in (90, 270))
+        self.assertTrue(east < 0.2 < 0.6 < west, (east, west))
+
+    def test_the_years_light_is_kept(self):
+        np = web_sky.np
+        d, share = web_sky.face_ways(32)
+        web, old = web_sky.seen(self.picture, d, web_sky.layout()) * 40000, np.maximum(d[..., 2:], 0) * [3000.0, 4000.0, 6000.0] + 900
+        lit, said = web_sky.kept_light(web, old, d, share, 30000)
+        broad = lambda p: np.einsum('fuv,fuvi,fuvc->ic', share * (d[..., 2] > 0), web_sky.broad(d), p)
+        self.assertLess(np.abs(broad(lit) - broad(old)).max() / broad(old)[0].min(), 0.02, said)
+        self.assertGreater(np.abs(broad(web) - broad(old)).max() / broad(old)[0].min(), 0.3)      # the web's own light would light the year otherwise
+        self.assertTrue((lit[d[..., 2] <= 0] == old[d[..., 2] <= 0]).all())
+        there = (d / np.linalg.norm(d, axis=-1, keepdims=True)) @ self.way(*self.CLOUD)
+        cloud, beside = (lit[(there > math.cos(math.radians(a))) & (there <= math.cos(math.radians(b)))].mean(0) for a, b in ((3, 0), (25, 20)))
+        self.assertGreater(cloud[0], 2 * beside[0])      # the web's cloud stands in the mirror, and is no colour of its own
+        self.assertLess(cloud.max() / cloud.min(), 2)
+        self.assertGreater(lit[d[..., 2] > 0].min(), 100)      # and nothing round it is black
+
+    def test_the_engines_python_has_no_numpy(self):
+        """measure_year.py loads run_tiles.py inside the engine."""
+        said = lambda what: subprocess.run([sys.executable, '-c', f"import sys; sys.modules['numpy'] = None; sys.path.insert(0, {str(SLICE)!r}); import {what}"], capture_output=True, text=True)
+        self.assertEqual(said('run_tiles, measure_year').stderr, '')
+        self.assertIn('numpy', said('web_sky').stderr)
+
+    def test_the_engine_gets_the_picture_it_can_read(self):
+        np = web_sky.np
+        with tempfile.TemporaryDirectory() as d:
+            web_sky.dds(Path(d) / 'a.dds', self.picture[:8, :16])
+            web_sky.dds(Path(d) / 'b.dds', np.zeros((6, 4, 4, 3)), cube=True)
+            a, b = (Path(d) / 'a.dds').read_bytes(), (Path(d) / 'b.dds').read_bytes()
+        self.assertEqual((a[:4], struct.unpack_from('<2I', a, 12), struct.unpack_from('<I', a, 84)[0], len(a)), (b'DDS ', (8, 16), 113, 128 + 8 * 16 * 8))
+        self.assertEqual((struct.unpack_from('<I', b, 112)[0], len(b)), (0xFE00, 128 + 6 * 4 * 4 * 8))
+        self.assertTrue((np.frombuffer(a, np.float16, offset=128).reshape(8, 16, 4)[..., :3] == self.picture[:8, :16]).all())
+
+
 class CaughtSky(unittest.TestCase):
     """A closed sky is drawn once at the import (tile_sky.py), and black is not taken for one (sky_picture.py)."""
     def picture(self, d, pixel):
@@ -174,8 +322,9 @@ class CaughtSky(unittest.TestCase):
     def test_the_frame_is_renewed_with_the_step_that_catches_it(self):
         said, real = run_tiles.frame_digest(), run_tiles.tb.sha256
         try:
-            run_tiles.tb.sha256 = lambda f: 'changed' if Path(f).name == 'tile_sky.py' else real(f)
-            self.assertNotEqual(run_tiles.frame_digest(), said)
+            for step in ('tile_sky.py', 'web_sky.py'):
+                run_tiles.tb.sha256 = lambda f: 'changed' if Path(f).name == step else real(f)
+                self.assertNotEqual(run_tiles.frame_digest(), said, step)
         finally:
             run_tiles.tb.sha256 = real
 

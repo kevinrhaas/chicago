@@ -183,7 +183,8 @@ def relief_of(m: dict, units) -> dict:
 
 def frame_digest() -> str:
     """What only the unit frame/year is made by."""
-    return tb.digest_of([[f, tb.sha256(HERE / f)] for f in ('tile_frame.py', 'tile_sky.py', 'slice_rules.py', 'web_light.py')] + [web_light.read()])
+    import web_sky  # here and not above: measure_year.py reads this file inside the engine, whose Python has no numpy
+    return tb.digest_of([[f, tb.sha256(HERE / f)] for f in ('tile_frame.py', 'tile_sky.py', 'slice_rules.py', 'web_light.py', 'web_sky.py')] + [web_light.read(), web_sky.read_web()])
 
 
 # What a visitor stands on or is stopped by; plants and loose goods are looked at only.
@@ -394,17 +395,26 @@ def dress(a, m: dict, plan: dict, res: dict, staging: Path, job: dict, job_dir: 
 def catch_sky(a, m: dict, plan: dict, res: dict, staging: Path, job: dict, job_dir: Path, log: Path) -> None:
     """The last run: a sky that is caught once is drawn here, off screen, and its files are the frame's own."""
     rule = slice_rules.sky_of(m['scene'])[1]
-    if 'frame/year' not in plan['import'] or not rule['caught']:
+    web = m.get('sky')
+    if 'frame/year' not in plan['import'] or not (rule['caught'] or web):
         return
+    if web:
+        import web_sky
+        try:
+            web = web_sky.dome(Path(job['export']), web, res['daylight']['ev100'], job_dir)
+        except ValueError as e:
+            raise Kept(str(e))
+    else:
+        print("THE SKY IS THE ENGINE'S OWN: this export carries none of the web's. Export the year again to have it.", file=sys.stderr)
     out = job_dir / 'sky.json'
-    (job_dir / 'job3.json').write_text(json.dumps({**job, 'sky_rule': rule, 'sky_result': str(out)}, indent=1))
+    (job_dir / 'job3.json').write_text(json.dumps({**job, 'sky_rule': rule, 'sky_result': str(out), 'web_sky': web, 'python': sys.executable}, indent=1))
     code = commandlet(a, staging, 'tile_sky.py', job_dir / 'job3.json', log.with_name(log.stem + '.sky.log'), draws=True)
     if not out.is_file():
         raise Kept(f'the sky was not finished (exit {code}); see {log.stem}.sky.log')
     got = json.loads(out.read_text())
     if got['error']:
         raise Kept(f"the sky could not be caught: {got['error']}")
-    said = [sky_picture.look(job_dir / f'{n}.hdr') for n in ('T_Year_Sky', 'T_Year_SkyLight')]
+    said = [sky_picture.look(job_dir / f'{n}.hdr') for n in (['T_Year_SkyLight'] if web else ['T_Year_Sky', 'T_Year_SkyLight'])]
     if bad := [s for s in said if s['wrong']]:
         raise Kept(f'the caught sky is no sky: {bad}')
     missing = [p for p in got['packages'] if not package_files(staging, p)]
@@ -412,6 +422,8 @@ def catch_sky(a, m: dict, plan: dict, res: dict, staging: Path, job: dict, job_d
         raise Kept(f'the sky was not saved: {missing}')
     frame = res['units']['frame/year']
     frame['packages'] = sorted({*frame['packages'], *got['packages']})
+    if web:
+        said.append({**{k: web[k] for k in ('picture', 'size', 'mean')}, 'light': json.loads((job_dir / 'web_light.json').read_text())})
     res['seconds']['sky'], res['sky'] = got['seconds'], said
 
 

@@ -120,6 +120,8 @@ look1 = commandlet(LOOK)
 m = tb.load(EXP)
 shown = ((m['scene'].get('shown') or {}).get('weather') or {}).get('cloud')
 check("the year stands under the export's own weather", shown and (first['daylight']['sky'], first['daylight']['sky_from']) == (shown, 'the export'), f"{shown}; {first['daylight']}")
+sky = [s['picture'] for s in first['caught_sky'] or []]
+check("the dome shows the web's own sky", m['sky']['file'] in {f['path'] for f in m['files']} and 'T_Year_WebSky' in sky, f'{sky}')
 check('no actor stands twice', all(len(v) == 1 for v in ours(look1).values()), f'{len(ours(look1))} actors')
 check('every placed piece is in the level', sum(r[2] for v in ours(look1).values() for r in v) == sum(sum(t['instances'].values()) for t in m['tiles'].values()))
 shapes = {p.stem for p in (PROJ / 'Content/WebSlice/1835/prototypes').rglob('*.uasset')}

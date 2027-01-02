@@ -24,6 +24,7 @@ the code that draws a layer is the code that exports it, and nothing is placed h
 | `tiles/<key>/instances.json` | placements of prototypes, and of building masters |
 | `prototypes/<id>.glb` | a tree or plant once, one mesh for each of the web's detail levels |
 | `materials/<id>.glb` | a shared material and its textures |
+| `sky/web.gz` | the web's finished sky all round, half floats in linear light; the manifest's `sky` says how it is read |
 | `tiles/<key>/flora.json` | with `--flora`: one row for each plant of the corridor |
 
 - **Tile `e<i>_n<j>`** covers east `[200i, 200i+200)`, north `[200j, 200j+200)` in local ENU
@@ -442,33 +443,52 @@ Brightness of the six views, darkest tenth / middle / brightest tenth (0 to 255;
 
 What is left: places under a roof are darker than the web's, whose light from the sky no roof holds back. The engine's own remedy,
 Skylight Leaking, was measured on a grey card on a porch and left out: the card asks for a share of 0.05 to 0.3, at which the darkest tenth of
-that view rises from 11 to 12 to 18 against the web's 23, and 0.4, where the card is too light already, gives 19. White clouds are duller than the web's
-(149 against 184). Shade is bluish here and brownish in the web's 1933: an 18% card by the church 21/23/28 against 16/11/10; the stone's own colour is the same.
+that view rises from 11 to 12 to 18 against the web's 23, and 0.4, where the card is too light already, gives 19. White clouds were duller than the web's
+(149 against 184) until the sky was the web's own. Shade is bluish here and brownish in the web's 1933: an 18% card by the church 21/23/28 against 16/11/10; the stone's own colour is the same.
 
 The camera keeps the engine's white (6500 K). A neutral grey plate in the sun has red over blue of 1.19 in 1812, 1.14 in 1904 and 1.61 in 1871; in shade 0.39, 0.60 and 0.63.
 A street that looks yellower than the web's has that colour itself (downtown's: 1.99 before any light), and the web's light is bluer.
 
-The sky light catches the sky once, when the level opens. Refreshed all the time, as before, it drew the
-clouds into its picture every 16th frame, and those frames took about 16 ms longer (1904, M5 Max,
+The sky light keeps one picture. Refreshed all the time, as at first, it drew the
+clouds into it every 16th frame, and those frames took about 16 ms longer (1904, M5 Max,
 1920x1080). Whatever changes the hour, the weather or the clouds in a running level must call Recapture
 Sky on `SkyLight` (`USkyLightComponent::RecaptureSky`, also a Blueprint node); nothing does so yet.
 
-**A sky with clouds is drawn once, at the import** (`tile_sky.py`), into a cube picture on a dome, as the web marches its
-clouds once into a picture (`sky-clouds.js`). Marched in every frame, 1835's took 11.2 ms of 20.9, and 2.3 more for the
-shadow of the deck on the ground (M5 Max, 1920x1080, standing on Lake Street). The sky light takes a second, smaller picture
-without the sun. Under a deck that hides the sun, the sun lights the air and nothing that stands in the year. The step
-draws off screen, so that import needs a graphics chip, and it is part of `frame/year`: another hour, day or
-weather in the export catches another sky. `sky_picture.py` refuses a black one. A level whose hour changes while it runs would need
-its own step: the live clouds are still in it, switched off (`Year_Clouds`). Which skies are caught says `caught` in `slice_rules.SKIES`:
-all but a clear one, which no year has. The live clouds of a broken sky took 19 of 30 ms by 1904's lake (editor binary, 1920x1080).
-**The clouds stand still, where the web's drift slowly with the wind**, and they do not shift against each other for one who flies.
-The picture cannot hold the light of the sun's disc, so unless the sky is closed the dome adds the engine's own where the picture
-has the sun in clear air.
+**The sky is the web's own** (T-4699: `web_sky.js`, `web_sky.py`, `tile_sky.py`). The export lets the page's own sky shader, with its
+clouds, draw one picture all round: linear light from before the tone curve, without the sun's disc, the town or 1871's smoke. It stands
+in every export, whatever tiles were asked for. The clouds are marched once more for it, from the visitor's start and before any wind, so
+that two exports give the same bytes. `manifest.sky` holds its size, the place, the sun, the light of its disc, the curve and the smoke the
+page wears, and what the page saw in 24 places without the picture's layout. The import looks those up in the picture: a sky that is
+mirrored or turned by one degree is refused, and so is one that holds no light.
+
+- **Size.** 8192 by 2048, laid out as the web lays out its clouds (2048 by 640): north in the middle, rows closer toward the horizon. That is
+  22.8 columns in a degree, and 75 rows at the horizon, 16 at 45 degrees up and 11 overhead; the web's own has 5.7, and 24, 5 and 3.5, and frays the edges in every frame.
+  12 MB in the export of 1812, 25 in 1933's. On the graphics chip 21 MB with its smaller copies, where the cube of before took 24.
+- **Colour.** Each point is taken to the colour the web's screen shows, with the curve read from three.js (a full visit wears the neutral
+  one) and 1871's smoke from `world.js`, and from there back through Unreal's curve to the light that gives this colour here. The engine's
+  curve is written down in `web_sky.py`, with its source. Its local exposure depends on the whole view, which a picture cannot know: `SURROUND` and
+  `GAIN` hold its mean, fitted in 16 stills of 1812 and 1933, and checked in 1835. A view of deep blue comes out some levels too light, one
+  toward the sun some too dark, and the lens darkens the corners, which the web's does not.
+- **The sun's disc** is drawn over it by the web's own rule and size. No cloud stands before it, since the web keeps them away.
+- **The light is not the web's.** The sky light keeps what it gave: the engine's own sky is still caught for it (`T_Year_SkyLight`). Its picture is
+  the web's clouds before the engine's clear air, and over both a slow factor that brings the broad light in each colour, nearly all that a matt surface gets
+  from a sky, back to the engine's (`kept_light`: within 0.5 percent; a matt surface 1 percent apart on average and 7 at the worst angle, 1812). So water and panes mirror the web's
+  clouds, and walls and grass stand in the light they were judged in. What the mirror does not have is the web's deeper blue: with it, the light turned blue or the mirror green.
+- **The haze** ends 50 km out: laid over the picture, which has the web's own, it turned the lowest degrees dark blue.
+- **The clouds stand still, where the web's drift.** The picture could be pushed along for next to nothing, but the web marches its clouds
+  anew after 160 m, half a minute of 1812's wind. Without that they stretch, and in some minutes one stands before the sun; two copies faded into each
+  other show every cloud double. The mirrored clouds would stand still all the same.
+
+An export from before T-4699 has no `sky`. It still imports: the sky is then the engine's, and the import says so in a line. That sky is drawn
+once, at the import, into a cube picture on the dome, as `slice_rules.SKIES` `caught` says; marched in every frame, 1835's took 11.2 ms of 20.9, and 2.3 more for
+the shadow of the deck (M5 Max, 1920x1080, on Lake Street). `sky_picture.py` refuses a black one. Either way the step draws off screen, so
+it needs a graphics chip, and under a deck that hides the sun, the sun lights the air and nothing that stands in the year. It is part
+of `frame/year`: another sky in the export brings in that one unit. A level whose hour changes while it runs would need its own step; the
+engine's live clouds are still in it, switched off (`Year_Clouds`).
 
 Not measured, or not checked:
 
-- The cover and density of each kind of cloud are set by eye against the web.
-  A `clear` sky was never drawn.
+- The engine's own clouds, which still make the sky light, have a cover and density set by eye. A `clear` sky was never drawn.
 - What a leaf keeps and passes on, and what reeds and grass hand to their inside, is tuned at four views.
   What a leaf passes on was not set anew when the crown light came.
 
