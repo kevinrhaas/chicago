@@ -1510,6 +1510,27 @@ class TownTurf(unittest.TestCase):
         for kind, cut in (('leaf', '0.35'), ('sward', '0.46'), ('mask', '0.5')):      # what the export says of the same three
             self.assertRegex(surfaces, rf"{kind}: await mk\('flora_{kind}'.*?, {cut}[,)]")
 
+    def test_a_card_is_cut_by_the_webs_own_sum(self):
+        """Its three blades are never thinner than a share of a pixel. Cut from a picture of them, a field of cards is thin spikes on bare ground."""
+        web = (ground_grain.WEB / 'flora.js').read_text()
+        ours = (Path(ground_grain.__file__).parent / 'import_plants.py').read_text()
+        card = ours.split('if (Kind > 2.5 && UV.x < 0.5) {')[1].split('} else if')[0]
+        for line, own in (
+                ('} else if (vChiBotany.z > 3.5 && vChiBotany.z < 4.5) {', 'for (int i = 0; i < 3; i++) {'),
+                ('vChiDither = fract(sin(dot(floor(chiInst.xz * 64.0), vec2(12.9898, 78.233))) * 43758.5453);', 'frac(sin(dot(floor(O.xy * 0.64), float2(12.9898, 78.233))) * 43758.5453)'),
+                ('float bladeX = .5+(vChiBotany.x-.5)/max(.001,1.-vChiBotany.y);', 'x = 0.5 + (UV.x * 2 - 0.5) / max(0.001, 1 - UV.y)'),
+                ('float chiPixel = min(0.16, 0.35 * fwidth(bladeX));', 'thin = min(0.16, 0.35 * fwidth(x))'),
+                ('float turn = fract(vChiDither*3.71+j*.38);', 'turn = frac(own * 3.71 + i * 0.38)'),
+                ('float top = i == 1 ? 1.0 : .71+.23*turn;', 't = UV.y / (i == 1 ? 1.0 : 0.71 + 0.23 * turn)'),
+                ('+ .11 * sin(t * 3.14159 + j * 2.1 + turn*2.) * t * t;', '(i + 0.5) / 3 + 0.11 * sin(t * 3.14159 + i * 2.1 + turn * 2) * t * t;'),
+                ('float halfWidth = 0.13 * pow(max(0.0, 1.0 - t), 0.55)', 'halfWidth = 0.13 * pow(max(0, 1 - t), 0.55) * smoothstep(0, 0.08, t);'),
+                ('float edge = abs(bladeX - centre) - max(halfWidth, chiPixel);', 'abs(x - centre) - max(halfWidth, thin)'),
+                ('if (chiBladeEdge > 0.0) discard;', 'if (edge > 0) return 0;')):
+            self.assertEqual(web.count(line), 1, f'flora.js says it otherwise now: {line}')
+            self.assertIn(own, card)
+        self.assertRegex(ours, r"CUT_KIND = \{[^}]*'mask': 3\.0")
+        self.assertIn("return ['mask', (u, v) => [u / 2, v]", (Path(ground_grain.__file__).parent / 'flora_corridor.js').read_text())      # a card's half of the picture
+
 
 class YearApp(unittest.TestCase):
     """build_year_app.py takes a year only as the importer left it."""

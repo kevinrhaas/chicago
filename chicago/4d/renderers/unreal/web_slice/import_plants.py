@@ -61,22 +61,35 @@ return float4(n, (0.84 + (0.062 * sin(x * 94.248) + 0.22 * keel + 0.18 * fold) *
 # Where a sheet is cut out round its blades, as flora.js's fragment shader does it: near by at one share of the picture's alpha, and lower once a
 # blade is only a pixel or so wide, so that a far clump does not thin out. At the year's 0.333 each blade of a tuft is a fifth wider and its drooping
 # tip longer. `Kind` is 1 for a tuft's sheet, 2 for a leaf (juniper's row is cut lower), 0 for what has hard edges of its own. The answer is yes or no.
+# 3 is a card: its three blades are worked out here as the web does it, each card's its own, and never thinner than about a third of a pixel to either
+# side. From the picture of them (left half; the right half is a floret's and is cut as it is) a card 40 m off kept only thin spikes of its sward.
 # And no plant stands where the visitor does: the web deals none whose clump overlaps a walking body (flora.js, `crowdsTheWalker`). `Clear` is that
 # distance and `Top` the height of the eye over its root from which it is seen all the same, in metres, each mesh's own (plants_year.js, `clears`).
 # A tuft goes grain by grain over its last `Over` metres before `Ends`, where the web's middle cards go on alone.
 CUTS = """
 float cut = 0.5;
 float2 wide = fwidth(UV);
-if (Kind > 1.5) {
+if (Kind > 2.5 && UV.x < 0.5) {
+    float x = 0.5 + (UV.x * 2 - 0.5) / max(0.001, 1 - UV.y), thin = min(0.16, 0.35 * fwidth(x)), edge = 1;
+    float own = frac(sin(dot(floor(O.xy * 0.64), float2(12.9898, 78.233))) * 43758.5453);
+    for (int i = 0; i < 3; i++) {
+        float turn = frac(own * 3.71 + i * 0.38), t = UV.y / (i == 1 ? 1.0 : 0.71 + 0.23 * turn);
+        float centre = (i + 0.5) / 3 + 0.11 * sin(t * 3.14159 + i * 2.1 + turn * 2) * t * t;
+        float halfWidth = 0.13 * pow(max(0, 1 - t), 0.55) * smoothstep(0, 0.08, t);
+        if (t <= 1) edge = min(edge, abs(x - centre) - max(halfWidth, thin));
+    }
+    if (edge > 0) return 0;
+    cut = -1;
+} else if (Kind > 1.5 && Kind < 2.5) {
     float2 a = ddx(UV) * float2(2, 8), b = ddy(UV) * float2(2, 8);
     cut = lerp(floor(UV.y * 8) == 2 ? 0.15 : 0.35, 0.08, smoothstep(0.04, 0.25, max(length(a), length(b))));
-} else if (Kind > 0.5) cut = lerp(0.46, 0.25, smoothstep(0.012, 0.12, max(wide.x, wide.y)));
+} else if (Kind > 0.5 && Kind < 1.5) cut = lerp(0.46, 0.25, smoothstep(0.012, 0.12, max(wide.x, wide.y)));
 float far = length((Cam - O).xy) / 100;
 if (Clear > 0 && far < Clear && Cam.z - O.z < Top * 100) return 0;
 if (Over > 0 && saturate((Ends - far) / Over) <= frac(52.9829189 * frac(dot(Parameters.SvPosition.xy + 5.588238 * View.StateFrameIndexMod8, float2(0.06711056, 0.00583715))))) return 0;
 return Shows < cut ? 0 : 1;
 """
-CUT_KIND = {'sward': 1.0, 'leaf': 2.0}
+CUT_KIND = {'sward': 1.0, 'leaf': 2.0, 'mask': 3.0}
 OWN = ('Clear', 'Top', 'Ends', 'Over')      # a shape's own numbers, in the order its component holds them
 
 
