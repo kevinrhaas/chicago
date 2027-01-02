@@ -55543,3 +55543,48 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **How to resolve:** Another view of the yard or the working drawings would give the west and north fronts.
 **Ticket:** T-4954.
 **Recorded:** 2027-01-02.
+
+### L-steps-and-passing-4956 — Your own footsteps, and teams heard going by
+
+**Decision:** Sound the visitor's own steps, and the two nearest walkers', by the ground covered and what is underfoot, and let a team's wheels and hoofs move across, swell and trail off as it passes.
+**Evidence:** None of the town's own sound survives. Seven modern CC0 recordings of one person walking, with their licences in `assets/audio/catalog.json`.
+**What is reconstructed:** Modern recordings stand for period shoes and ground: wet grass for prairie and lawn, concrete for stone, brick and asphalt. Stride, levels, and when snow or mud is heard are our choices. One wagon recording, filtered, stands for wheels on every street; its harness and wheels also stand for 1871's horse cars and carriages.
+**How to resolve:** Recordings of period shoes and iron tyres on plank, wood block, macadam and stone.
+**Ticket:** T-4956.
+**Recorded:** 2027-01-02.
+
+### L-street-dust-4957 — Street dust, puddle spray and 1904's haze
+
+**Decision:** Raise low dust behind hooves and wheels on dry earth, throw drops from drawn puddles, and lay a thin coal haze along Prairie Avenue in 1904.
+**Evidence:** Dust rises only where the scene already draws earth, macadam or cinders, and spray only from the puddles of L-weather-auto-4035. No source measures either.
+**What is reconstructed:** The amount, height, colour and life of the dust, the size of the splashes, where water stands on 1933's asphalt, and the density and colour of 1904's haze.
+**How to resolve:** Dated photographs of teams on each street in dry and wet weather, and of Prairie Avenue looking down its length about 1904.
+**Ticket:** T-4957.
+**Recorded:** 2027-01-02.
+
+### L-street-neighbours-4740 — Who looks like whom on a walk, and how parties and queues keep apart
+
+**Decision:** Amends L-1871-street-crowd-4141, L-1933-fair-people-dress, L-1933-gate-queues-4575 and L-human-tasks-3553. Dress dealt to unnamed people is dealt so that neighbours differ. Recorded people keep their own look.
+**Evidence:** The dress itself stays as those entries record it. No source says who walked beside whom.
+**What is reconstructed:** Which townsperson's dress an unnamed 1871 passer-by wears, which outfit a 1933 visitor wears, the spacing of parties, the order of turns at marbles and the pace of the ticket queue.
+**How to resolve:** Street photographs close enough to read the dress of a whole passing crowd.
+**Ticket:** T-4740, T-4742.
+**Recorded:** 2027-01-02.
+
+### L-rider-mount-4737 — Riders getting on and off their horses
+
+**Decision:** Draw the whole move for the visitor's rider and, now and then, for a rider in town.
+**Evidence:** How any rider here got up and down is not recorded. The move follows ordinary horsemanship.
+**What is reconstructed:** The move (near side, left foot in the stirrup, right leg over), its timing, the town riders' stops and how a skirt lies astride. Side-saddle riders are drawn stepping up unaided; a block or a helper's hand was usual.
+**How to resolve:** A period riding manual for each year's saddle and habit.
+**Ticket:** T-4735, T-4737.
+**Recorded:** 2027-01-02.
+
+### L-brougham-inside-4736 — The Glessner brougham seen from its seat
+
+**Decision:** Adds to L-glessner-ride-3557. Close the cab's corners, show its drab brown lining and make its glass clear, the back windows kept as glass (the owner, 2027-01-01).
+**Evidence:** The coach's outside is as L-glessner-ride-3557 records. No view of its inside is known.
+**What is reconstructed:** The window frames, quarter linings and seat board that close the cab, what its glass mirrors, and the light the lining takes from the seat.
+**How to resolve:** A photograph of the inside of this brougham or of another by its maker.
+**Ticket:** T-4736.
+**Recorded:** 2027-01-02.
