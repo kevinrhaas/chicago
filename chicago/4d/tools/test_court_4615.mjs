@@ -9,7 +9,8 @@
 //   2. Music Hall and the Casino are drawn by their own drawer on their traced footprints, to
 //      their recorded heights, with a loggia on the Court end, at both detail levels;
 //   3. the Terminal yard's cinders reach from track to track across the fan;
-//   4. the Peristyle bridge's approaches carry no metal rail.
+//   4. the Peristyle bridge's approaches carry white posts with two dark pipe rails, as plate 13 and
+//      Campbell's view from the gate both show (T-4953; an earlier reading had balusters to the plaza).
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { register } from 'node:module';
@@ -159,11 +160,12 @@ assert.equal(MUSIC_HALL_LOGGIA.columns, 4, 'four columns in the loggia (Official
 
 // ---- 4. the Peristyle bridge's approaches -------------------------------------------------
 for (const light of [false, true]) {
-  const metal = 0x63513b, pieces = [];
+  const iron = 0x3b352d, white = 0xfff5df, pieces = [];
   addCrossings((geo, x, y, z, tint) => { pieces.push({ x, y, z, tint, n: geo.getAttribute('position').count }); geo.dispose(); }, light);
   const slope = pieces.filter((p) => Math.abs(p.x) > 5.4 && Math.abs(Math.abs(p.z - outerBridge.z) - outerBridge.rail) < .01);
-  assert.ok(slope.length >= (light ? 20 : 100), `the approaches have a balustrade (${slope.length} pieces, light ${light})`);
-  assert.ok(slope.every((p) => p.tint !== metal), 'and no metal rail (Official Views, plate 13)');
+  assert.ok(slope.length >= 72, `the approaches have a rail (${slope.length} pieces, light ${light})`);
+  assert.ok(slope.filter((p) => p.tint === iron).length >= 48, 'two pipe rails on each approach');
+  assert.ok(slope.filter((p) => p.tint === white).length >= 24, 'between white posts');
   assert.ok(Math.max(...slope.map((p) => Math.abs(p.x))) > outerBridge.halfLength - .5, 'down to the plaza');
 }
 console.log('court 4615 ok');

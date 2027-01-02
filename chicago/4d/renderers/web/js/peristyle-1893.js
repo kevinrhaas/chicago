@@ -28,11 +28,13 @@ function addQuays(add, light, box) {
       const far = inner ? b - 0.25 : a + 0.25;
       const mid = (a + b) / 2;
       // Set the paving flush against a narrow band of darker border stone.
-      if (light) box(s * 9.5, quayTop - 1, mid, 11, 2, b - a, 0xe2d4bc);
+      // Turf lies behind the quay walk between the gate and the outer bridge (Campbell, vol. 1, p. 316).
+      const turf = inner ? [[5.1, 6.3, 0xe2d4bc], [6.3, 14.2, 0x5d7440], [14.2, 15, 0xe2d4bc]] : [[5.1, 15, 0xe2d4bc]];
+      for (const [u, v, tint] of turf) box(s * (u + v) / 2, quayTop - 1, mid, v - u, 2, b - a, tint);
+      if (light) box(s * 4.55, quayTop - 1, mid, 1.1, 2, b - a, 0xe2d4bc);
       else {
         box(s * 4.35, quayTop - 1, mid, 0.7, 2, b - a, stone);
         box(s * 4.9, quayTop - 1, mid, 0.4, 2, b - a, 0xcdbda5);
-        box(s * 10.05, quayTop - 1, mid, 9.9, 2, b - a, 0xe2d4bc);
         box(s * 4, -1.39, mid, 0.17, 0.75, b - a, 0x988d79);
         const bays = inner ? 9 : 7;
         const pitch = (b - a) / bays;
@@ -60,12 +62,18 @@ function addQuays(add, light, box) {
           for (let k = 1; k <= count; k++) {
             const u = t - span * k / (bays * (count + 1));
             // T-4576: turned balusters on eight sides (were square in plan at arm's length).
-            const shaft = new THREE.CylinderGeometry(0.095, 0.19, 0.74, 8, 1, true);
+            const shaft = new THREE.LatheGeometry([[0.11, -0.37], [0.11, -0.3], [0.07, -0.25], [0.125, -0.08], [0.11, 0.02], [0.055, 0.2], [0.055, 0.27], [0.1, 0.32], [0.1, 0.37]].map(([r, h]) => new THREE.Vector2(r, h)), 8);
             add(shaft, s * (across ? 4.25 + u : 4.25), 0.63, across ? turn : turn + u, stone);
           }
         }
       }
-      rail(false, far - turn, inner ? 3 : 2, inner ? 5 : 6);
+      rail(false, far - turn, light ? (inner ? 3 : 2) : inner ? 8 : 6, 6);
+      // Campbell: a great dark tub on one block of the quay, and turf behind the walk.
+      if (inner) {
+        const pot = [[0, 0], [0.42, 0], [0.45, 0.06], [0.44, 0.12], [0.6, 0.62], [0.72, 0.68], [0.72, 0.8], [0.64, 0.8], [0.58, 0.68], [0, 0.66]];
+        box(s * 4.25, 0.62, 18.15, 0.96, 1.08, 0.96, stone); box(s * 4.25, 1.19, 18.15, 1.08, 0.12, 1.08, trim);
+        add(new THREE.LatheGeometry(pot.map(([r, h]) => new THREE.Vector2(r, h)), light ? 6 : 16), s * 4.25, 1.25, 18.15, 0x3a342c);
+      }
       rail(true, limit - 4.5, inner ? 1 : 2, inner ? 2 : 5);
     }
   }
