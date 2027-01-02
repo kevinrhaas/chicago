@@ -197,7 +197,7 @@ export function recipeOf(m, mesh = '') {
   const given = /surface-1933-\d+:([^|]*)/.exec(key)?.[1].trim();
   if (given) record.surface = Object.fromEntries(given.split(/ (?=[A-Z])/).map((q) => q.split(' ')).map(([k, v]) => [k.toLowerCase(), v ? Number(v) : true]));
   const mark = given && [...given].reduce((h, q) => Math.imul(h ^ q.charCodeAt(0), 16777619) >>> 0, 2166136261).toString(16).padStart(8, '0').slice(0, 4);
-  return { name: [record.recipe.join('_').replace(/_fair_/g, '_'), kind && record.paving, record.leaf, mark, mode?.replace('FAIR_', '').toLowerCase()].filter(Boolean).join('_'), record };
+  return { name: [record.recipe.join('_').replace(/_fair_/g, '_'), (kind || record.paving === 'worn') && record.paving, record.leaf, mark, mode?.replace('FAIR_', '').toLowerCase()].filter(Boolean).join('_'), record };
 }
 
 const numbered33 = (record) => record.frame === 'road' || !!record.surface?.codes;

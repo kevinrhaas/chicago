@@ -4,11 +4,13 @@ import json
 import math
 import random
 import re
+import runpy
 import shutil
 import sys
 import struct
 import subprocess
 import tempfile
+import types
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -25,6 +27,7 @@ import shader_run_1871  # noqa: E402
 import shader_run_1893  # noqa: E402
 import sky_picture  # noqa: E402
 import slice_rules as rules  # noqa: E402
+import tiles_bundle  # noqa: E402
 import web_basin  # noqa: E402
 import web_fair93  # noqa: E402
 import web_fronts  # noqa: E402
@@ -468,6 +471,14 @@ class FairPaving(unittest.TestCase):
         self.assertTrue(all(0 < share <= 1 for _, share in r['trod']))
         self.assertEqual(web_paving.stone(r, 'path'), (0.0, 0.0))        # laid without stones or tread
 
+    def test_trodden_ground_casts_no_shadow_on_the_grass_under_it(self):
+        for name in ('fair_street_worn_9361c8c3d251', 'ground_e24_nm60_baked_from_above', 'water_surface_1a27d2f377fa'):
+            self.assertTrue(tiles_bundle.lies_flat(name), name)
+        for name in ('fair_street_94edde0707fc', 'fair_photo_b3c770f85791'):
+            self.assertFalse(tiles_bundle.lies_flat(name), name)
+        for file in ('import_tiles.py', 'verify_tiles.py'):
+            self.assertIn('tb.lies_flat(', (SLICE / file).read_text())
+
     def test_the_shader_is_whole_and_in_unreals_words(self):
         code = web_paving.code(web_paving.read())
         self.assertEqual(code.count('{'), code.count('}'))
@@ -488,7 +499,167 @@ class FairPaving(unittest.TestCase):
 
     def test_a_street_of_the_fair_wears_it(self):
         self.assertEqual(rules.year_surface('fair_street_2a31a572f375', 'M_Default_Opaque'), ('FairStreet', False))
+        self.assertEqual(rules.year_surface('fair_street_worn_2a31a572f375', 'M_Default_Opaque'), ('FairStreetWorn', False))
         self.assertEqual(rules.year_surface('street-grid-walk', 'M_Default_Opaque'), ('Opaque', False))
+
+    def test_trodden_ground_is_left_out_where_the_web_leaves_it_out(self):
+        self.assertEqual(web_paving.rim_code(web_paving.read()), 'return Edge < 0.55 + 0.9 * Dust + 0.35 * Grit ? 0.0 : 1.0;')
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / 'fair-paving-1893.js'
+            f.write_text(web_paving.SOURCE.read_text().replace('vFairEdge < .55', 'vFairEdge < RIM'))
+            with self.assertRaises(ValueError):
+                web_paving.read(f)
+
+
+class Name(str):
+    """Whatever the engine has a name for: its words hang together by dots, and called it makes a Thing."""
+    def __getattr__(self, k):
+        if k.startswith('__'):
+            raise AttributeError(k)
+        return Name(k)
+
+    def __call__(self, *a, **k):
+        return Thing(str(self))
+
+
+class Thing:
+    """A piece of a pretended engine: keeps what it is told."""
+    def __init__(self, kind, name='', **props):
+        self.kind, self.name, self.props = kind, name, props
+
+    def set_editor_property(self, k, v):
+        self.props[k] = v
+
+    def get_editor_property(self, k):
+        return self.props.get(k) or self.props.setdefault(k, Thing(k))
+
+    def __getattr__(self, k):
+        if k.startswith('__'):
+            raise AttributeError(k)
+        if k in ('get_name', 'get_path_name', 'get_class'):
+            return lambda: self if k == 'get_class' else self.name or self.kind
+        return lambda *a, **kw: Thing(k)
+
+
+class Engine:
+    """tile_materials.py run as it stands in an engine that only writes down what it is asked to build: {surface: its nodes and joins} and what
+    each instance is given. What a pixel comes to is not seen here; that a surface asks for something, and that it reaches the light, is."""
+    def __init__(self, year, materials, patches=None):
+        self.masters, self.given = {}, {}
+        engine = types.ModuleType('unreal')
+        engine.__getattr__ = lambda k: Name(k)
+        engine.load_asset = lambda path: Thing('asset', str(path).split('/')[-1])
+        engine.log = engine.log_warning = lambda *a: None
+        engine.LinearColor = lambda *a: tuple(a)
+        made = lambda name, *a: self.masters.setdefault(name, Thing('material', name, nodes=[], joins=[], ends={}))
+        engine.AssetToolsHelpers = types.SimpleNamespace(get_asset_tools=lambda: types.SimpleNamespace(create_asset=made, import_asset_tasks=lambda tasks: None))
+
+        class Edits:
+            @staticmethod
+            def create_material_expression(m, kind, x, y):
+                e = Thing(str(kind).replace('MaterialExpression', ''), m=m, into={})
+                m.props['nodes'].append(e)
+                return e
+
+            @staticmethod
+            def connect_material_expressions(a, out, b, pin):
+                b.props['into'][pin] = (a, out)
+                return True
+
+            @staticmethod
+            def connect_material_property(e, out, prop):
+                e.props['m'].props['ends'][str(prop)] = (e, out)
+                return True
+
+            @staticmethod
+            def get_material_instance_scalar_parameter_value(mi, k):
+                return 0.0
+        for what in ('scalar', 'vector', 'texture'):
+            setattr(Edits, f'set_material_instance_{what}_parameter_value', staticmethod(lambda mi, k, v: self.given.setdefault(mi.name, {}).update({str(k): v})))
+        Edits.set_material_instance_parent = staticmethod(lambda mi, m: self.given.setdefault(mi.name, {}).update(parent=m.name))
+        Edits.update_material_instance = Edits.recompile_material = staticmethod(lambda m: None)
+        engine.MaterialEditingLibrary = Edits
+        instance = lambda path: types.SimpleNamespace(asset_class_path=types.SimpleNamespace(asset_name='MaterialInstanceConstant'), get_asset=lambda: Thing('instance', path.split('/')[-1], parent=Thing('material', 'M_Default_Opaque')))
+        engine.EditorAssetLibrary = types.SimpleNamespace(does_asset_exist=lambda p: False, list_assets=lambda p, **k: [f'{p}/{p.split("/")[-1]}'], find_asset_data=instance, load_asset=engine.load_asset)
+        engine.EditorLoadingAndSavingUtils = types.SimpleNamespace(save_packages=lambda *a: True)
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / 'MANIFEST.json').write_text(json.dumps({'materials': materials, 'grid': {'tile_m': 200}}))
+            job = Path(d) / 'job.json'
+            job.write_text(json.dumps({'root': '/Game/WebSlice/x', 'year': year, 'export': d, 'surfaces_result': f'{d}/result.json', 'dress': [f'materials/{k}' for k in materials], 'web_patches': patches}))
+            kept = {k: v for k, v in sys.modules.items() if k not in ('tile_fair33', 'tile_patches')}
+            with mock.patch.dict(sys.modules, {**kept, 'unreal': engine}, clear=True), mock.patch.dict('os.environ', TILES_JOB=str(job)):
+                runpy.run_path(str(SLICE / 'tile_materials.py'))
+            self.errors = json.loads((Path(d) / 'result.json').read_text())['errors']
+
+    def behind(self, master, prop):
+        """Every node that what the surface gives as `prop` is worked out from, the last one first."""
+        got, ask = [], [self.masters[master].props['ends'][prop][0]]
+        while ask:
+            e = ask.pop(0)
+            if e not in got:
+                got.append(e)
+                ask += [a for a, _ in e.props['into'].values()]
+        return got
+
+
+class WhatASurfaceIsBuiltOf(unittest.TestCase):
+    """tile_materials.py in a pretended engine: a helper that nobody calls, or whose answer goes nowhere, is seen here."""
+    BARK, FRONT, GABLE, WALL, TRODDEN, WALK = 'bark_012345678010', 'fronts_brick_0123456789ab', 'mat_1123456789ab', 'mat_2123456789ab', 'fair_street_worn_0123456789ab', 'fair_street_1123456789ab'
+
+    @classmethod
+    def setUpClass(cls):
+        with tempfile.TemporaryDirectory() as d:
+            patches = web_patches.read(Path(d), '1871')
+            cls.engine = Engine('1871', {cls.BARK: {'corner_times': 2}, cls.FRONT: {'over': {'match': [1.5, 1.25, 1.1], 'lift': 1 / 45}}, cls.GABLE: {'stretched': True}, cls.WALL: {},
+                                         cls.TRODDEN: {'paving': 'worn', 'second': 'fairEdge'}, cls.WALK: {'paving': 'worn'}}, patches)
+
+    def test_nothing_is_refused(self):
+        self.assertEqual(self.engine.errors, [])
+
+    def test_a_bright_corner_counts_as_often_as_the_export_says(self):
+        self.assertEqual(self.engine.given[self.BARK]['CornerTimes'], 2.0)
+        self.assertNotIn('CornerTimes', self.engine.given[self.WALL])
+        reads = [e for e in self.engine.behind('M_Year_Opaque', 'MP_BASE_COLOR') if e.props.get('parameter_name') == 'CornerTimes']
+        self.assertEqual([e.props['default_value'] for e in reads], [1.0])
+
+    def test_a_shop_front_is_told_its_match_and_its_lift(self):
+        self.assertEqual(self.engine.given[self.FRONT]['CornerOver'], (1.5, 1.25, 1.1, 1 / 45))
+        self.assertEqual(self.engine.given[self.FRONT]['parent'], 'M_Year_Front1871Brick')
+        self.assertTrue(any(e.props.get('parameter_name') == 'CornerOver' for e in self.engine.behind('M_Year_Front1871Brick', 'MP_BASE_COLOR')))
+
+    def test_a_piece_drawn_out_has_its_light_set_right_to_the_end(self):
+        self.assertEqual(self.engine.given[self.GABLE]['parent'], 'M_Year_Stretched')
+        last, sum_, *_ = lies = self.engine.behind('M_Year_Stretched', 'MP_NORMAL')
+        self.assertEqual((last.kind, last.props['transform_type'], sum_.props.get('code')), ('Transform', 'TRANSFORM_TANGENT', web_fair33.STRETCHED))
+        self.assertEqual(sorted(sum_.props['into']), ['N', 'X', 'Y', 'Z'])
+        self.assertTrue(any(e.props.get('parameter_name') == 'NormalTexture' for e in lies))
+        self.assertFalse(any(e.props.get('code') == web_fair33.STRETCHED for e in self.engine.behind('M_Year_Opaque', 'MP_NORMAL')))
+
+    def test_trodden_ground_is_cut_by_how_near_its_rim_it_is(self):
+        self.assertEqual((self.engine.given[self.TRODDEN]['parent'], self.engine.given[self.WALK]['parent']), ('M_Year_FairStreetWorn', 'M_Year_FairStreet'))
+        self.assertEqual(self.engine.given[self.TRODDEN]['StoneM'], web_paving.read()['stone_m']['worn'])
+        m = self.engine.masters['M_Year_FairStreetWorn']
+        self.assertEqual(m.props['blend_mode'], 'BLEND_MASKED')
+        cut = self.engine.behind('M_Year_FairStreetWorn', 'MP_OPACITY_MASK')
+        self.assertEqual(cut[0].props['code'], web_paving.rim_code(web_paving.read()))
+        self.assertEqual(sorted(cut[0].props['into']), ['Dust', 'Edge', 'Grit'])
+        self.assertTrue(any(e.kind == 'TextureCoordinate' and e.props.get('coordinate_index') == 1 for e in cut))
+        self.assertNotIn('MP_OPACITY_MASK', self.engine.masters['M_Year_FairStreet'].props['ends'])
+
+
+class WhatRenewsAMaterial(unittest.TestCase):
+    """run_tiles.py: a year that is already imported is made anew where something it is drawn by has changed."""
+    def test_a_changed_sum_of_a_drawn_out_piece_renews_it_and_the_surfaces_alone(self):
+        ids = {'mat_1123456789ab': {'stretched': True}, 'mat_2123456789ab': {}}
+        m = {'scene': {'id': '1835'}, 'tiles': {}, 'prototypes': {}, 'masters': [], 'files': [], 'materials': ids}
+        units = lambda *_: {run_tiles.SURFACES: 's', **{f'materials/{k}': k for k in ids}}
+        with mock.patch.object(run_tiles.tb, 'importable', units), mock.patch.object(run_tiles, 'frame_digest', lambda: 'f'), mock.patch.object(run_tiles, 'soft_rule', lambda: 'l'), \
+                mock.patch.object(run_tiles, 'grain_rule', lambda y: 'g'), mock.patch.object(run_tiles.slice_rules, 'sky_of', lambda s: ['fair']):
+            before = run_tiles.wanted_units(m, 'i', {}, True)
+            self.assertEqual(before, run_tiles.wanted_units(m, 'i', {}, True))
+            with mock.patch.object(web_fair33, 'STRETCHED', web_fair33.STRETCHED + ' '):
+                after = run_tiles.wanted_units(m, 'i', {}, True)
+        self.assertEqual({k for k in before if before[k] != after[k]}, {run_tiles.SURFACES, 'materials/mat_1123456789ab'})
 
 
 class GroundGrain(unittest.TestCase):

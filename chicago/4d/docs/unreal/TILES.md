@@ -171,7 +171,8 @@ the code that draws a layer is the code that exports it, and nothing is placed h
   broken walls, chimneys, charred timber, coal and lumber burnt low. The burnt streets, walks and lots get a picture
   from above, as the ground does (`burnt_<tile>_baked_from_above`), because the web chars them in
   their shader. The working yards there are not charred on the web and wear their photograph, like all others.
-  Smoke, flame, sparks and the glow in the coal are not carried.
+  Smoke, flame, sparks and the glow in the coal are not carried. The web draws no street name on the 8 lamps whose glass the
+  fire broke; they are named in `unsupported`, and any other name that is missing stops the export.
 - **Roads that overlap** (1904's crossings) lie within a millimetre of each other, and the web
   draws the higher-ranked one last. Here each is raised 5 mm for each level it has. 1871's setts,
   wood block, walks, working grounds and lanes are raised a few millimetres in the web's order too
@@ -188,6 +189,12 @@ the code that draws a layer is the code that exports it, and nothing is placed h
   own `aStyle` (kind, frame and flat top, seed, width of a lot; nothing is painted above kind 4.5) and the house's width, height
   and depth in metres, all unrounded. `tile_sources.py` counts them and `verify_tiles.py` reads them back from the level.
   The surface that draws from them belongs to `tile_materials.py`.
+- **What lies at the foot of a plant is not carried**: bare earth, roots and fallen leaves, which the web draws round the 64 nearest plants
+  within 15 m of the eye, wholly in a shader (`plant-ground.js`). It shows most as a brown ring under the trees of 1871's parks and 1904's
+  verges. The manifest names it, among the layers' left-out pieces and among the shader patches.
+- **Pictures keep every colour.** A browser's canvas multiplies a colour by its alpha and loses it where that is near nought. The pavings
+  of 1893 keep their dust in alpha and are not see-through, and came out with black, red and yellow specks. A picture that a canvas would
+  change is written by the exporter itself (`exactPng`); all others keep the bytes they had.
 - **The weeds by the rails.** 1904's tufts (`railway-tufts`, 202,160) are crossed cards whose normal points up on both faces, so the
   web lights them as it lights the ground they stand on, and it draws no shadow of them. Here they had worn the leaf surface,
   whose normal turns with the face that is seen: most of them stood nearly black. They have a surface of their own,
@@ -196,7 +203,8 @@ the code that draws a layer is the code that exports it, and nothing is placed h
   the cinders, verges, beds and made ground of a railway, so 1871 (367,048 triangles) and 1904 (208,472). Those triangles get a material of their own,
   `<name>_softedge_<digest>`, with `soft_edges` in the manifest and the opacity in the fourth
   number of the corner's colour; the middle of the strip stays solid. `notes.softEdges` counts
-  them, `tile_sources.py` fails when a file has fewer, and `--fixture edges` tests it.
+  them, `tile_sources.py` fails when a file has fewer, and `--fixture edges` tests it. Where the fourth number says something else
+  (a fair's kind of surface, the light above 1 of 1871's shop fronts) no face is taken for a soft edge (`runsOut`).
 - **Ground the web cuts away**, for a layer that draws its own surface, is a hole here too. The
   test of a picture leaves those points out (`cut_by_the_web`) and holds the rest to 90%.
 - **The house lots of 1871** (fences, sheds, yards, gardens) are also dealt round the visitor,
@@ -251,6 +259,11 @@ reads it and `tile_sources_fairs.py` counts it; the older years take only the op
 - **Every building is held to the web's own shape of it.** `fair_lists.mjs` runs the web's building code without a
   browser, and each corner it draws must be in the tiles within a centimetre. The streets are held the same way. Each
   building's record is then asked for its roof; where the web draws a part lower than the record says, the count names it.
+- **The terrace behind the Grand Basin's wall** runs out into the lawn at the lawn's own height (1.718 m). It is raised 3 mm
+  (`LEVEL` in `tile_capture.js`), or the two sheets are drawn in teeth.
+- **Trodden ground** (`fair_street_worn_...`, 1893) ends in rags: the web leaves a place out by its dust and by how near the patch's rim it
+  is. That number, `fairEdge`, travels as `TEXCOORD_1.x`, and `M_Year_FairStreetWorn` leaves out the same places
+  (`web_paving.rim_code`). It casts no shadow (`tiles_bundle.lies_flat`): it lies 8 cm over the grass, as on the web.
 - **What the web works out and writes in no record** (hedges in arcs, fences in bays, ramps, the quay's
   balustrades) comes from the web's own code too, and each piece is looked for at its place.
 - **Surfaces the web makes in a shader** are carried by name with their numbers (`notes.fair.recipes`), for
@@ -531,7 +544,7 @@ multiplies the distance by the size of the trees and changes a whole cluster whe
 `slice_rules.levels_as_on_the_web` gives every group of trees the number that undoes both (`InstanceLODDistanceScale`).
 
 **A picture with holes keeps its colour under them.** The exporter wrote these through a canvas, which makes transparent points black, and
-every smaller copy of the leaves mixed that black in: crowns had a fifth less colour than on the web. `tile_capture.js`, `wholePng`, writes
+every smaller copy of the leaves mixed that black in: crowns had a fifth less colour than on the web. `tile_capture.js`, `exactPng`, writes
 them itself.
 
 Trees differ from reeds and grass, as in the web's `leaf-light.js`: what their leaves hand on of the sky's light keeps
@@ -744,6 +757,8 @@ over two ramps every street's. Models of buildings count with all their triangle
 | boards of the few houses that come from the web's drawing instead of their model | `wall-relief.js` | 1812: 3,000; 1835: 2,000 |
 | Glessner House's roof tiles, calmed from afar | `glessner-roof-filter.js` | 1904: 1,000 |
 | putty, bars and a broken sky in the panes of the glasshouses, within 35 m | `glasshouse-finish.js` | 1904: 988; 1893 downtown: 28 |
+| boards, grain and the damp line on the docks' timber, which stands here in one even brown | `wharves.js` | 1835: 2,500 in the tiles tried |
+| bare earth, roots and fallen leaves at the foot of every tree and garden plant, within 15 m of the eye | `plant-ground.js` | all years with plants: not measured, it goes with the eye |
 | water of the Cascades of the Months, and the light in them | `esplanade-1933.js` | 1933: 734 |
 | water of the Chrysler pool and what it mirrors | `chrysler-pool-1933.js` | 1933: 657 |
 | water of the small pools | `fair-furnishings.js` | 1933: 572 |
@@ -769,7 +784,7 @@ And what the table promises and Unreal draws:
 | `Works1871`, on the building models | 1871: 2.2 M |
 | `Landmark` | 1871: 1.9 M; 1904: 2.0 M |
 | `Finish1933` | 1933: 1.7 M |
-| `FairStreet` | 1893: 796,000; 1893 downtown: 340,000 |
+| `FairStreet` and `FairStreetWorn` | 1893: 796,000; 1893 downtown: 340,000 |
 | `Tree` | 1812: 524,000; 1835: 672,000 |
 | `Lawn1933` | 1933: 239,000 |
 | `Leaves` | 1812: 189,000; 1835: 10,000; 1904: 494; 1933: 180,000 |
