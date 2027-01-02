@@ -10,7 +10,8 @@
  * and east along the south terrace to the Peristyle's south end (by the Casino). A chair goes
  * out along it on one side of the walk and comes back on the other.
  *
- * It is laid on a half-metre grid of the published context (data/context/1893.json): the fair's
+ * It is laid on a half-metre grid of the published context (data/context/1893.json) with the
+ * Court's furnishings as basin-quay-1893.js sets them out: the fair's
  * paving inside its fence, less every furnishing (each balustrade, rope and bed by its own
  * length and heading; urns, lamps, benches round), plus the two canal bridges' carriageways
  * (fair-crossings-1893.js). A* through the WAYPOINTS keeps the chair's middle CLEAR_M from
@@ -32,6 +33,8 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c
 const js = (f) => import(new URL('../renderers/web/js/' + f, import.meta.url).href);
 const T = await js('fair-throng-1893.js');
 const { canalCrossings } = await js('fair-crossings-1893.js');
+const { insideDeck } = await js('deck-surface.js');
+const { basinQuay1893 } = await js('basin-quay-1893.js');
 const OUT = new URL('../renderers/web/js/rolling-chairs-1893-route.js', import.meta.url);
 
 const STEP = 0.5, E0 = 4740, E1 = 5320, N0 = -12110, N1 = -11720;
@@ -52,9 +55,12 @@ const STATIONS = [
 ];
 const ROUND = { bandstand: 6.4, kiosk: 2.1, awning: 2.6, urn: 0.75, planter: 0.8, palm: 0.7, lantern: 0.3, flag: 0.35,
   us_flag: 0.45, banner: 0.35, globe: 1.6, deciduous: 0.5, bench: 1.0 };
-const RECT = new Set(['balustrade', 'rope', 'flowerbed', 'hedge']);
+const RECT = new Set(['balustrade', 'rope', 'flowerbed', 'hedge', 'solid']);
 
 const doc = JSON.parse(await readFile(new URL('../data/context/1893.json', import.meta.url), 'utf8'));
+// the Court's furnishings as the scene sets them out, its monuments among them (basin-quay-1893.js)
+const court = basinQuay1893(doc.fair_furnishings, () => 1.718, doc.fair_basin, null, 'light');
+const furnishings = [...court.rows, ...court.solids];
 const paving = T.pavingOf(doc.fair_walks);
 const W = Math.round((E1 - E0) / STEP), H = Math.round((N1 - N0) / STEP);
 const free = new Uint8Array(W * H);
@@ -63,6 +69,15 @@ const at = (x, y) => (x >= 0 && y >= 0 && x < W && y < H ? y * W + x : -1);
 for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
   const e = E0 + (x + 0.5) * STEP, n = N1 - (y + 0.5) * STEP;
   free[y * W + x] = T.insideFair(e, n) && paving.at(e, n) > 0 ? 1 : 0;
+}
+// the Grand Basin's promenades, which the quay carries past the surveyed bank
+for (const { pts, kind } of court.decks) {
+  if (kind !== 'terrace') continue;
+  const es = pts.map((p) => p[0]), ns = pts.map((p) => p[1]);
+  for (let e = Math.min(...es); e <= Math.max(...es); e += STEP) for (let n = Math.min(...ns); n <= Math.max(...ns); n += STEP) {
+    const k = at(...cell(e, n));
+    if (k >= 0 && insideDeck(e, n, pts)) free[k] = 1;
+  }
 }
 // the canal bridges' carriageways (their parapets kept a metre off)
 for (const { a, b, width } of canalCrossings) {
@@ -73,7 +88,7 @@ for (const { a, b, width } of canalCrossings) {
   }
 }
 const block = (e, n) => { const k = at(...cell(e, n)); if (k >= 0) free[k] = 0; };
-for (const [kind, e, n, , yaw, , width, depth] of doc.fair_furnishings) {
+for (const [kind, e, n, , yaw, , width, depth] of furnishings) {
   if (e < E0 - 20 || e > E1 + 20 || n < N0 - 20 || n > N1 + 20) continue;
   if (RECT.has(kind) && width > 0) {
     // a row's width runs across its heading (the way its face looks): along the bearing yaw - 90

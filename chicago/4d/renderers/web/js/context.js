@@ -617,16 +617,20 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       const pts = pier ? corners(site.e,site.n,2*site.radius_m,2*site.radius_m,site.bearing) : [];
       if (!pier) for (let i=0;i<48;i++) {
         const a=i*Math.PI/24;
-        pts.push([site.e+site.radius_m*Math.cos(a),site.n+site.radius_m*Math.sin(a)]);
+        if (site.model==='columbia') {
+          // The pool is wider between its columns than it is deep (columbian-fountain-1893.js).
+          const b=site.bearing*Math.PI/180, x=23.3*Math.cos(a), z=21.1*Math.sin(a);
+          pts.push([site.e+x*Math.cos(b)+z*Math.sin(b),site.n-x*Math.sin(b)+z*Math.cos(b)]);
+        } else pts.push([site.e+site.radius_m*Math.cos(a),site.n+site.radius_m*Math.sin(a)]);
       }
       mesh.geometry.computeBoundingBox();
       footprints.push({id:site.id,pts,top:mesh.position.y+mesh.geometry.boundingBox.max.y});
       if (site.model==='columbia') {
-        // Two three-metre-square eagle plinths straddle the outer edge of the basin.
+        // The eagle columns' square steps stand at the two ends of the pool.
         for (const sign of [-1,1]) {
           const a=site.bearing*Math.PI/180;
-          const e=site.e+sign*site.radius_m*Math.cos(a), n=site.n-sign*site.radius_m*Math.sin(a);
-          footprints.push({id:site.id+':column:'+sign,pts:corners(e,n,3,3,site.bearing),top:mesh.position.y+15.24});
+          const e=site.e+sign*23.6*Math.cos(a)-1.4*Math.sin(a), n=site.n-sign*23.6*Math.sin(a)-1.4*Math.cos(a);
+          footprints.push({id:site.id+':column:'+sign,pts:corners(e,n,3.6,3.6,site.bearing),top:mesh.position.y+15.24});
         }
       }
     }
@@ -641,6 +645,8 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
   if (historic && out.doc.fair_basin && out.doc.fair_furnishings?.length) {
     const { basinQuay1893 } = await import('./basin-quay-1893.js');
     basinQuay = basinQuay1893(out.doc.fair_furnishings, ground, out.doc.fair_basin, confidence, detail);
+    // what the day's crowd keeps clear of (fair-throng-1893.js)
+    out.doc.standing_furnishings = [...basinQuay.rows, ...basinQuay.solids];
   }
   if (historic && out.doc.fair_districts?.length) {
     const { createFairIllumination1893 } = await import('./fair-lighting-1893.js');
@@ -679,7 +685,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       extraSearchlights = ship.illinoisSearchlights(ILLINOIS, water);
     }
     const lights = createFairIllumination1893({ doc: out.doc, ground, detail, confidence,
-      standing: basinQuay?.mesh ? { rows: basinQuay.rows, ground: basinQuay.ground } : null,
+      standing: basinQuay?.mesh ? { rows: basinQuay.rows, ground: basinQuay.ground, lampLine: basinQuay.lampLine } : null,
       bridgeLamps: crossings?.lamps ?? [], ferris: ferris.wheel && ferris.station ? ferris : null,
       extraLamps, extraSearchlights,
       // T-4441: the halls' own lamps glow through their windows and glass roofs.
@@ -786,9 +792,9 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
   if (historic && out.doc.fair_walks) {
     const [{ rollingChairs }, { insideDeck, deckHeightAt }, { WALK_LIFT }] = await Promise.all([import('./rolling-chairs-1893.js'),
       import('./deck-surface.js'), import('./fair-walks.js')]);
-    const bridges = (out.decks ?? []).filter((d) => d.kind === 'bridge' && d.profile);
+    const bridges = (out.decks ?? []).filter((d) => d.kind === 'bridge' && d.profile || d.kind === 'terrace' && d.id.startsWith('basin-quay:'));
     // on the walks' top (the round is laid on the paving, which stands WALK_LIFT over the ground),
-    // and on the canal bridges, their carriageway's own rise
+    // on the Basin's promenades, and on the canal bridges, their carriageway's own rise
     const chairGround = (e, n) => {
       let y = ground(e, n) + WALK_LIFT;
       for (const d of bridges) if (insideDeck(e, n, d.pts)) { const h = deckHeightAt(d, e, n); if (Number.isFinite(h) && h > y) y = h; }
@@ -928,9 +934,11 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     if (basinQuay) {
       const quay = basinQuay;
       if (quay.mesh) {
-        out.group.add(quay.mesh);
-        meshes.push(quay.mesh);
-        out.census.triangles += quay.mesh.geometry.index.count / 3;
+        for (const piece of quay.meshes) {
+          out.group.add(piece);
+          meshes.push(piece);
+          out.census.triangles += piece.geometry.index.count / 3;
+        }
         (out.decks ??= []).push(...quay.decks);
         footprints.push(...quay.footprints);
         quayGround = quay.ground;

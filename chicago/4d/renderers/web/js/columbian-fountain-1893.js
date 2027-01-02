@@ -1,12 +1,13 @@
 import { Euler, Matrix4, Vector3 } from 'three';
 
 // MacMonnies' Columbian Fountain. Local +Z points toward the Republic.
-// The basin dimensions follow Flinn's Official Guide, pp. 38–40. Hull sheer,
+// The pool keeps Flinn's 150 ft (Official Guide, pp. 38–40); the steps, balustrade and
+// columns follow Official Views plates 15, 17, 23 and 24. Hull sheer,
 // poses and ornament are estimates from the south and rear Jackson views.
 const STONE = '#ded9ca', WHITE = '#f2ecdc', RECESS = '#b0ac9f';
 const STAFF = '#ece6d7', CLOTH = '#d4cebe', HAIR = '#c2bba9';
-const SPRAY = '#c3d8d5', POOL = '#48716f';
-const LEVEL = 2.35, RIM = 22.86;
+const POOL = '#48544f';
+const LEVEL = 2.35;
 const { sin, cos, PI } = Math;
 const sides = [-1, 1];
 
@@ -29,60 +30,84 @@ function strip(g, rows, color) {
   }
 }
 
+// Plan from plates 24 and 115 of the Official Views: the pool is 45.4 m across between the two
+// columns but 41 m from front to back. Round its lakeward half go four steps, a broad landing,
+// four more steps, a second landing, and a low wall standing in the water. They end against the
+// terrace that carries the stags, a little sooner on the south bank than the north.
+const ACROSS = 22.7, ALONG = 20.5, OUTER = 6.8, RISE = .155, END = { 1: 8, [-1]: 5 };
+const RIMS = [0,.42,.84,1.26,2.95,3.37,3.79,4.21];
+/** A point on the pool's outline moved out by d, at angle a from the lakeward axis. */
+const rim = (d,h,a) => [(ACROSS+d)*sin(a), h, (ALONG+d)*cos(a)];
+
 function basin(g, light) {
-  const steps = [22.86,21.9,21.4,20.9,19.65,19.15,18.65,18.15];
-  const count = light ? 36 : 72;
-  let base = .34;
-  for (let i=0; i<steps.length; i++) {
-    const h = LEVEL - .272 * (steps.length-1-i), r = steps[i];
-    // Pale sheets of falling water over broad and narrow treads.
-    const foot = i ? r+.06 : r;
-    if (i) g.lathe([0,0,0], [[base,steps[i-1]-.038],[base,foot]],SPRAY,count);
-    g.lathe([0,0,0], [[base,foot],[h-.045,r]], i===4 ? '#719291' : '#8fa7a4',count);
-    g.lathe([0,0,0], [[h-.045,r],[h,r-.038]],'#e8ede6',count);
-    base = h;
+  const count = light ? 20 : 64;
+  const ring = (d,h,i) => {
+    const from = -Math.acos(END[-1]/(ALONG+d)), to = Math.acos(END[1]/(ALONG+d));
+    return rim(d, h, from + (to-from)*i/count);
+  };
+  // [distance out, height] down the steps, from the lip of the pool to below the water.
+  const section = [[-.42,LEVEL-.06],[-.42,LEVEL+.04]], tints = [RECESS];
+  let h = LEVEL+.04;
+  for (let i=0; i<RIMS.length; i++) {
+    const r=RIMS[i];
+    if (light) { section.push([r,h],[r,h-RISE]); tints.push(WHITE,STAFF); }
+    else {
+      // A rounded nosing over each riser, which the thin water darkens toward its foot.
+      section.push([r+.03,h],[r+.05,h-.035],[r,h-.055],[r-.03,h-RISE]);
+      tints.push(i%4 ? WHITE : STAFF,WHITE,RECESS,STAFF);
+    }
+    h -= RISE;
   }
-  g.lathe([0,0,0], [[-.25,RIM],[.34,RIM]], STONE, count);
-  g.lathe([0,0,0], [[LEVEL,18.112],[LEVEL,0]], POOL, count);
+  section.push([OUTER,h],[OUTER+.04,h-.05],[OUTER+.04,h-.24],[OUTER-.03,h-.29],[OUTER-.03,-.1],[OUTER-.03,-.55]);
+  tints.push(STAFF,WHITE,WHITE,RECESS,STAFF,'#a59f8c');
+  for (let j=1; j<section.length; j++) for (let i=0; i<count; i++) {
+    const p=section[j-1], q=section[j];
+    g.quad(ring(...q,i),ring(...q,i+1),ring(...p,i+1),ring(...p,i),tints[j-1]);
+  }
+  const sheet = light ? 36 : 72;
+  for (let i=0; i<sheet; i++) g.tri(rim(-.3,LEVEL,2*PI*i/sheet),rim(-.3,LEVEL,2*PI*(i+1)/sheet),[0,LEVEL,0],POOL);
+  // A dry shelf widens toward each column, between the water and the top step (plate 115).
+  for (const s of sides) {
+    const shelf=[[21.6,-5.5],[20.1,-4.4],[19.2,-3],[18.9,0],[18.6,4],[18.2,8],[17.4,11.5],[16.3,13.9]];
+    for (let i=1; i<shelf.length; i++) {
+      const at = ([x,z]) => { const t=Math.atan2(x/ACROSS,z/ALONG), o=rim(-.4,LEVEL+.05,t); return [[s*x,LEVEL+.05,z],[s*o[0],o[1],o[2]],[s*x,LEVEL-.02,z]]; };
+      const a=at(shelf[i-1]), b=at(shelf[i]);
+      if (s>0) { g.quad(a[0],b[0],b[1],a[1],STAFF); g.quad(a[2],b[2],b[0],a[0],STONE); }
+      else { g.quad(a[1],b[1],b[0],a[0],STAFF); g.quad(a[0],b[0],b[2],a[2],STONE); }
+    }
+  }
+  // Arcs of foam where the jets fall.
   if (!light) {
     for (let i=0; i<94; i++) {
       const a = (i+1)*2.98/95 - 1.49;
       const r = 4.3 + 12.9 * ((i*37)%91)/91;
       const w = (.18 + .21 * (1+sin(i*4))) / r;
       g.tri(polar(r, LEVEL+.012, a-w), polar(r, LEVEL+.012, a+w),
-        polar(r-.06, LEVEL+.012, a), i%3 ? '#658885' : '#3a6161');
+        polar(r-.06, LEVEL+.012, a), i%3 ? '#5b6f68' : '#2f4039');
     }
   }
 
-  // The promenade is on the west only. A broad rim here hides the steps
-  // and supports the balustrade above the paving, clear of the shoreline.
-  const n = light ? 18 : 36;
-  const arc = (r,h,i) => polar(r, h, PI*(.5+i/n));
+  // Round the west a balustrade stands on the paving, before the pool's own wall (plates 23 and 24).
+  const ends = [Math.acos(END[1]/ALONG), 2*PI-Math.acos(END[-1]/ALONG)];
+  const n = light ? 20 : 44;
+  const arc = (d,h,i) => rim(d, h, ends[0] + (ends[1]-ends[0])*i/n);
+  const band = (rows,colors) => {
+    for (let i=0; i<n; i++) for (let j=1; j<rows.length; j++) {
+      const a=rows[j-1], b=rows[j];
+      g.quad(arc(...a,i),arc(...a,i+1),arc(...b,i+1),arc(...b,i),colors[j-1]);
+    }
+  };
+  band([[-.02,1.2],[-.02,LEVEL],[-.06,LEVEL+.07],[-.24,LEVEL+.07],[-.24,LEVEL-.06]],[RECESS,STONE,STONE,RECESS]);
+  band([[.56,1],[.56,1.72],[.5,1.76],[-.02,1.76]],[STAFF,WHITE,WHITE]);
+  band([[.12,2.5],[.54,2.5],[.54,2.63],[.48,2.68],[.18,2.68],[.12,2.63],[.12,2.5]],[RECESS,WHITE,WHITE,WHITE,WHITE,WHITE]);
+  const turns = light ? 2 : 6, posts = light ? 5 : 4;
   for (let i=0; i<n; i++) {
-    const rows = [[RIM,.34],[RIM,2.28],[RIM-.04,2.4],[18,2.4],[18,2.32]];
-    for (let j=1; j<rows.length; j++) {
-      const a = rows[j-1], b = rows[j];
-      g.quad(arc(...a,i),arc(...a,i+1),arc(...b,i+1),arc(...b,i), j===3 ? STONE : WHITE);
+    for (let j=0; j<turns; j++) {
+      if (!light && !(i%posts) && !j) continue;
+      const at = arc(.33,0,i+j/turns);
+      g.lathe(at, light ? [[1.76,.11],[2.5,.08]] : [[1.76,.1],[1.84,.1],[1.98,.125],[2.18,.062],[2.38,.055],[2.5,.1]],STONE,light ? 4 : 6);
     }
-    // Plate 24 shows daylight between turned balusters on the promenade.
-    g.quad(arc(22.65,2.4,i),arc(22.65,2.4,i+1),arc(22.65,2.47,i+1),arc(22.65,2.47,i),RECESS);
-    g.quad(arc(22.78,2.71,i),arc(22.78,2.71,i+1),arc(22.78,2.78,i+1),arc(22.78,2.78,i),STONE);
-    g.quad(arc(22.78,2.78,i),arc(22.78,2.78,i+1),arc(22.35,2.78,i+1),arc(22.35,2.78,i),WHITE);
-    const turns=light ? 2 : 5;
-    for (let j=0;j<turns;j++) {
-      const t=i+(j+.5)/turns;
-      if (light) g.rod(arc(22.7,2.4,t),arc(22.7,2.78,t),.13,.08,STONE,4,false);
-      else g.lathe(arc(22.61,0,t),[[2.4,.12],[2.46,.12],[2.53,.094],[2.64,.048],
-        [2.72,.091],[2.78,.091]],STONE,5);
-    }
-    if (i % (n/9) === 0) g.box(arc(22.59,2.63,i),[.53,.52,.54],WHITE,PI*(.5+i/n));
-  }
-  for (const s of sides) {
-    const end = steps.map((r,i)=>[r*s,LEVEL-.272*(7-i),0]);
-    for (let i=1; i<end.length; i++) {
-      const a=end[i-1], b=end[i];
-      g.quad(a,b,[b[0],2.4,0],[a[0],2.4,0],STONE);
-    }
+    if (i%posts===0) { const t=ends[0]+(ends[1]-ends[0])*i/n; g.box(arc(.33,2.24,i),[.52,1.02,.56],WHITE,Math.atan2(sin(t)*ALONG,cos(t)*ACROSS)); }
   }
 
   // Perimeter arcs and higher plumes between the horse groups.
@@ -98,51 +123,89 @@ function basin(g, light) {
   }
 }
 
+// The two columns flanking the barge, set out and proportioned from plates 15, 17 and 24.
+const COLUMN = [23.6, -1.4];
 function columns(g, light) {
   for (const s of sides) {
-    const x=s*RIM;
-    g.box([x,1.18,0],[3,2.6,3],STONE);
-    g.box([x,3.43,0],[2.41,2.3,2.41],STONE);
-    g.box([x,2.6,0],[2.75,.27,2.75],WHITE);
-    g.box([x,4.53,0],[2.7,.31,2.7],WHITE);
-    g.lathe([x,0,0], [[4.65,1.22],[4.84,1.2],[4.94,.94],[5.10,1.06],
-      [5.28,.87],[15.17,.69],[15.27,.83],[15.48,.74],[16.25,1.04],[16.32,1.1]],STAFF,light?10:18);
-    g.box([x,16.45,0],[2.22,.28,2.22],WHITE);
-    g.lathe([x,0,0], [[16.59,.9],[16.8,.74],[17.08,.59],[17.08,0]],STONE,10);
+    const [x,z]=[s*COLUMN[0],COLUMN[1]];
+    // Square mouldings: [height, half width] pairs, walked up one shaft of four faces.
+    const square = (rows,color) => {
+      for (let j=1; j<rows.length; j++) for (let k=0; k<4; k++) {
+        const at = ([h,w],q) => [x+w*[1,-1,-1,1][q%4],h,z+w*[1,1,-1,-1][q%4]];
+        if (rows[j][1]) g.quad(at(rows[j-1],k+1),at(rows[j-1],k),at(rows[j],k),at(rows[j],k+1),color);
+        else g.tri(at(rows[j-1],k+1),at(rows[j-1],k),at(rows[j],k),color);
+      }
+    };
+    square([[1,1.8],[2,1.8],[2.05,1.77],[2.05,1.52]],STAFF);
+    square([[2.05,1.52],[2.5,1.52],[2.54,1.5],[2.54,1.3],[3.5,1.3],[3.55,1.38],[3.62,1.38],[3.68,1.27],[4.06,1.27],[4.1,1.34],[4.18,1.34],[4.18,1.02]],STAFF);
+    square([[4.18,1.02],[4.42,1],[4.48,.9],[4.64,.9],[4.74,.78],[4.9,.7]],WHITE);
+    square([[4.9,.7],[5.98,.61],[6,.66],[6.06,.66],[6.06,.62],[6.48,.62],[6.52,.69],[6.64,.77],[6.72,.77],[6.76,.66],[6.76,0]],STAFF);
     if (!light) {
-      // Plate 24. Highlight the long flutes below the leafy capital.
-      for (let i=0;i<18;i++) {
-        const a=i*PI/9;
-        g.rod([x+.86*sin(a),5.28,.86*cos(a)],[x+.68*sin(a),15.17,.68*cos(a)],
-          .048,.036,WHITE,5,false);
-      }
-      for (let i=0;i<10;i++) {
-        const a=i*PI/5;
-        g.rod([x+.73*sin(a),15.39,.73*cos(a)],[x+1.06*sin(a),16.20,1.06*cos(a)],.11,.18,WHITE,5);
-      }
-    }
-    // Eagles perched on the capitals, wings partly raised.
-    g.oval([x,17.71,0],[.36,.76,.43],STAFF,7,4,[.52,0,0]);
-    g.oval([x,18.31,.41],[.22,.24,.26],WHITE,6,3);
-    g.rod([x,18.32,.58],[x-.15*s,18.22,.95],.14,.008,RECESS,5,false);
-    for (const d of sides) {
-      const wing = frame(x,17.8-LEVEL,0);
-      strip(g,[
-        [wing(.23*d,.39,.29),wing(.31*d,-.38,-.08)],
-        [wing(.77*d,.53,-.07),wing(.72*d,-.24,-.43)],
-        [wing(1.32*d,.04,-.78),wing(1.12*d,-.47,-.99)]
-      ],STAFF);
-      if (!light) for (let i=0;i<6;i++) {
-        g.rod(wing(.68*d,.46-.12*i,-.11-.07*i),wing((1.41-.05*i)*d,.07-.12*i,-.96-.05*i),
-          .10,.016,i%2 ? STONE : WHITE,4,false);
+      for (let k=0; k<4; k++) {
+        const a=k*PI/2, out=[sin(a),cos(a)], side=[cos(a),-sin(a)];
+        // Wreaths along the frieze of the pedestal and dentils under its cornice.
+        for (const u of [-.32,.32]) for (let i=0;i<10;i++) {
+          const t=i*PI/5, v=t+PI/5, q=(w)=>[x+out[0]*.63+side[0]*(u+.14*cos(w)),6.27+.16*sin(w),z+out[1]*.63+side[1]*(u+.14*cos(w))];
+          g.rod(q(t),q(v),.045,.045,WHITE,5,false);
+        }
+        for (let i=0;i<11;i++) { const u=(i-5)*.115; g.box([x+out[0]*.69+side[0]*u,6.57,z+out[1]*.69+side[1]*u],[.065,.08,.07],WHITE,a); }
+        // A shell stands at each corner of the cornice, round the foot of the shaft.
+        const b=a+PI/4, c=[sin(b),cos(b)];
+        for (let i=-2;i<=2;i++) g.rod([x+c[0]*.68,6.76,z+c[1]*.68],[x+c[0]*(.84-.03*Math.abs(i))+c[1]*i*.13,7.28-.07*Math.abs(i),z+c[1]*(.84-.03*Math.abs(i))-c[0]*i*.13],.05,.09,WHITE,5);
       }
     }
+    // A fluted shaft on a moulded base, its fillets catching the light.
+    g.lathe([x,0,z],[[6.76,.52],[6.88,.54],[6.96,.49],[7.04,.44],[7.14,.47],[7.2,.415]],WHITE,light?10:20);
+    if (light) g.lathe([x,0,z],[[7.2,.405],[13.48,.355]],STAFF,10);
+    else {
+      const flutes=20, per=4;
+      const flute=(t,k)=>{ const f=(k%per)/per, w=(.405-.05*t)*(f===0||f===.25?1:.925), a=2*PI*(Math.floor(k/per)+(f<=.25?f:f*1.1))/flutes; return [x+w*sin(a),7.2+6.28*t,z+w*cos(a)]; };
+      for (let k=0;k<flutes*per;k++) g.quad(flute(0,k),flute(0,k+1),flute(1,k+1),flute(1,k),k%per===0?WHITE:STAFF);
+    }
+    // The leafy capital: two rows of curling leaves and a volute under each corner.
+    g.lathe([x,0,z],[[13.48,.36],[13.52,.42],[13.57,.42],[13.61,.36],[14,.4],[14.22,.5]],STAFF,light?10:18);
+    if (!light) for (const [row,y,h,r,m] of [[0,13.61,.32,.37,8],[1,13.62,.54,.38,8]]) for (let i=0;i<m;i++) {
+      const a=(i+row/2)*2*PI/m, q=(d,t,v)=>[x+(r+d)*sin(a)+v*cos(a),y+h*t,z+(r+d)*cos(a)-v*sin(a)];
+      strip(g,[[0,.0,.13],[.03,.45,.15],[.08,.8,.12],[.19,1,.08],[.22,.86,.03]].map(([d,t,v])=>[q(d,t,-v),q(d,t,v)]),WHITE);
+    }
+    square([[14.22,.54],[14.29,.58],[14.34,.54],[14.34,0]],WHITE);
+    if (!light) for (let k=0;k<4;k++) { const a=k*PI/2+PI/4, c=[sin(a),cos(a)]; for (let i=0;i<7;i++) { const t=i*.95, r=.15-.019*i, q=(w,l)=>[x+c[0]*(.64+l*sin(w)),14.1+l*cos(w),z+c[1]*(.64+l*sin(w))]; g.rod(q(t,r),q(t+.95,r-.019),.045,.045,WHITE,5,false); } }
+    square([[14.34,.42],[14.4,.42],[14.45,.34],[14.88,.34],[14.92,.41],[15,.45],[15,0]],STAFF);
+    eagle(g,light,[x,15,z],s);
   }
 }
 
-// The west promenade looks directly at the name on the stern. Jackson's rear
-// view shows the narrowing panel, the rolls above and below it, and the
-// smaller sea horses with their forefeet over its upper edge.
+/** An eagle alighting on a globe, wings arched over and tail trailing (plate 24). It looks to the lake. */
+function eagle(g,light,[x,y,z],s) {
+  const q=(u,h,w)=>[x+u,y+h,z+w], n=light?6:10;
+  g.lathe([x,y,z],[[0,.4],[.07,.4],[.1,.3]],STONE,light?8:16);
+  g.oval(q(0,.37,0),[.33,.31,.33],STONE,n,light?4:7);
+  // Breast, back and neck drawn as one rounded form, leaning forward.
+  const body=[[-.52,.72,.07],[-.3,.82,.15],[-.08,.97,.23],[.14,1.16,.255],[.27,1.34,.2],[.33,1.49,.12],[.4,1.6,.115],[.47,1.63,.05]];
+  for (let i=1;i<body.length;i++) g.rod(q(0,body[i-1][1],body[i-1][0]),q(0,body[i][1],body[i][0]),body[i-1][2],body[i][2],STAFF,n,false);
+  g.rod(q(0,1.62,.47),q(-.02*s,1.52,.62),.055,.01,RECESS,5);
+  for (const d of sides) {
+    g.rod(q(.1*d,.95,.02),q(.12*d,.66,.1),.13,.06,STAFF,n);
+    if (!light) for (const t of [-.07,0,.07]) g.rod(q(.12*d,.67,.1),q(.12*d+t,.55,.24),.035,.02,STONE,5);
+    // Wing: an arched leading edge from the shoulder, long feathers falling behind it.
+    const lead=[[.13,1.28,.2],[.4,1.52,.24],[.72,1.58,.14],[1.0,1.44,-.02],[1.17,1.2,-.14]];
+    const trail=[[.1,.96,-.14],[.34,.98,-.3],[.62,.98,-.42],[.9,.93,-.46],[1.13,.98,-.34]];
+    strip(g,lead.map((a,i)=>[q(a[0]*d,a[1],a[2]),q(trail[i][0]*d,trail[i][1],trail[i][2])]),STAFF);
+    for (let i=1;i<lead.length;i++) { const a=lead[i-1],b=lead[i]; g.rod(q(a[0]*d,a[1],a[2]),q(b[0]*d,b[1],b[2]),.075-.01*i,.065-.01*i,WHITE,light?4:7); }
+    if (!light) for (let i=0;i<13;i++) {
+      const t=i/12*(lead.length-1), k=Math.min(lead.length-2,Math.floor(t)), f=t-k;
+      const mix=(r)=>r[k].map((v,m)=>v*(1-f)+r[k+1][m]*f), a=mix(lead), b=mix(trail);
+      const m=a.map((v,j)=>v*.62+b[j]*.38), e=a.map((v,j)=>v+(b[j]-v)*1.12);
+      g.rod(q(m[0]*d,m[1]+.02,m[2]+.02),q(e[0]*d,e[1],e[2]),.05,.03,i%2?STONE:WHITE,5);
+      const c=a.map((v,j)=>v*.95+b[j]*.05);
+      g.rod(q(c[0]*d,c[1]+.02,c[2]+.03),q(m[0]*d,m[1]-.03,m[2]+.03),.045,.04,i%2?WHITE:STONE,5);
+    }
+  }
+  // The tail, a narrow fan.
+  const fan=light?2:5;
+  for (let i=0;i<fan;i++) { const u=(i/(fan-1)-.5); g.rod(q(u*.12,.78,-.42),q(u*.44,.5,-1.02),.05,.045,i%2?WHITE:STAFF,5); }
+}
+
 function stern(g,light,p) {
   const rim=light?6:10;
   const pillar=(a,b,r,w,tint=WHITE)=>g.rod(a,b,r,w,tint,5,false);
@@ -925,10 +988,10 @@ function carved(g, light) {
 
 export function drawColumbia(g,light) {
   basin(g,light);
-  columns(g,light);
-  // Everything from here is modelled staff: the barge and its figures (grand-basin-1893.js
-  // marks these vertices carved, so they take no masonry courses; the basin and columns do).
+  // Everything from here is modelled staff: the fluted columns, the barge and its figures
+  // (grand-basin-1893.js marks these vertices carved, so they take no masonry courses).
   g.carvedFrom = g.count();
+  columns(g,light);
   const c = carved(g,light);
   barge(c,light);
   const f = sculptor(c,light);

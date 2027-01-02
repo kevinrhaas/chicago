@@ -16,7 +16,7 @@ const { grandBasin } = await import('../renderers/web/js/grand-basin-1893.js');
 const { fair_basin } = JSON.parse(await readFile(new URL('../data/context/1893.json', import.meta.url)));
 const targets = {
   republic: { summit: 38.4, check: republic },
-  columbia: { summit: 18.55, check: columbia },
+  columbia: { summit: 16.71, check: columbia },
   obelisk: { summit: 60*.3048, check: obelisk },
 };
 const sites = fair_basin.sites.filter(s => Object.hasOwn(targets, s.model));
@@ -40,7 +40,7 @@ assert.deepEqual(roundCount(.05,4,3,true), [6,3], 'Light small piece');
 // Republic's gilding and the lion fountain's obelisk keep the staff surface.
 const { familyOf, FAMILY } = await import('../renderers/web/js/fair-photo-1893.js');
 for (const id of ['republic','lion_fountain','north','columbia']) assert.equal(familyOf('context:fair:basin:grand_basin_'+id), FAMILY.staff, id);
-// ...and Columbia marks its own vertices: the basin and flanking columns staff, the barge
+// ...and Columbia marks its own vertices: the basin staff, the fluted columns, the barge
 // and every figure after them carved (checked per mesh below).
 function carvedBarge(mesh) {
   const f = mesh.geometry.attributes.aFairFamily;
@@ -50,6 +50,12 @@ function carvedBarge(mesh) {
   const from = a.indexOf(FAMILY.carved);
   assert.ok(from > 0 && a.slice(from).every(v => v === FAMILY.carved) && a.slice(0, from).every(v => v === FAMILY.staff));
   assert.ok((n - from) / n > .6, 'the barge and figures are most of the fountain');
+}
+// Plates 15 and 17: the Republic's pier is smooth plaster; her figure above it keeps its gilding.
+function smoothPier(mesh) {
+  const f = mesh.geometry.attributes.aFairFamily, y = mesh.geometry.attributes.position;
+  assert.ok(f, 'the Republic carries its own surface byte');
+  for (let i = 0; i < f.count; i++) assert.equal(f.getX(i), y.getY(i) < 11 || i < f.array.indexOf(FAMILY.staff) ? FAMILY.carved : FAMILY.staff, 'pier smooth, figure as before');
 }
 // T-4576: the lion fountain marks its own too. The podium, pier and obelisk come first and
 // stay staff (their courses); the lions, eagles, festoons and scrolls after them are carved.
@@ -147,9 +153,24 @@ function republic(mesh, site, detail) {
   }
 }
 
+/** Eight steps in two flights of four with a broad landing after each, read straight down (plate 24). */
+function columbiaPlan(mesh) {
+  const top = (z) => {
+    const from = mesh.localToWorld(new THREE.Vector3(6, 9, z));
+    const [hit] = new THREE.Raycaster(from, new THREE.Vector3(0,-1,0)).intersectObject(mesh);
+    return hit ? mesh.worldToLocal(hit.point).y : null;
+  };
+  const at = (d) => top((20.5 + d) * Math.sqrt(1 - (6 / (22.7 + d)) ** 2));
+  const treads = [-.2,.2,.62,1.04,2,3.16,3.58,4,5.5].map(at);
+  for (let i = 1; i < treads.length; i++) near(treads[i-1] - treads[i], .155, .02, 'riser ' + i);
+  near(at(1.4), at(2.8), .01, 'first landing');
+  near(at(4.4), at(6.7), .01, 'second landing');
+}
+
 function columbia(mesh, site) {
   const front = view(mesh, site);
-  for (const x of [-22.86,22.86]) near(front(x,18.2), .68, .2, 'eagle on flanking column');
+  for (const x of [-23.6,23.6]) near(front(x,15.95), -1.2, .2, 'eagle on flanking column');
+  for (const x of [-23.6,23.6]) near(front(x,10), -1.02, .08, 'slender shaft of a flanking column');
   near(front(0,14.6), -1.66, .3, 'seated Columbia');
   const stern = view(mesh, site, Math.PI);
   // Jackson's rear view. Both curled edges project past the hull.
@@ -205,17 +226,27 @@ for (const detail of ['full','light']) {
     assert.deepEqual(mesh.position.toArray(), [site.e, water, -site.n]);
     assert.equal(mesh.castShadow, detail === 'full', site.id);
     mesh.updateMatrixWorld();
-    // The Republic has a square foot. Columbia's 3 m square column
-    // bases extend past the 150 ft diameter of the fountain.
-    const width = site.radius_m + (site.model === 'columbia' ? 1.5 : 0);
-    for (const x of [-min.x,max.x]) near(x, width, .05, site.id + ' half-width');
-    for (const z of [-min.z,max.z]) near(z, site.radius_m, .05, site.id + ' half-depth');
+    if (site.model === 'columbia') {
+      // Plates 24 and 115: the steps reach 6.8 m past the pool toward the basin, where they end
+      // against the stags' terrace (8 m along on the north bank, 5 m on the south). On the
+      // paving the balustrade goes round the pool, and the columns' steps mark its two ends.
+      const reach = (z) => 29.54 * Math.sqrt(1 - (z / 27.34) ** 2);
+      near(max.x, reach(8), .1, 'north end of the steps');
+      near(-min.x, reach(5), .1, 'south end of the steps');
+      near(max.z, 27.34, .05, 'foot of the lakeward steps');
+      near(-min.z, 21.06, .05, 'balustrade on the paving');
+      columbiaPlan(mesh, site);
+    } else {
+      for (const x of [-min.x,max.x]) near(x, site.radius_m, .05, site.id + ' half-width');
+      for (const z of [-min.z,max.z]) near(z, site.radius_m, .05, site.id + ' half-depth');
+    }
     assert.ok(min.y < 0 && min.y > -.6, site.id + ' footing at waterline');
     const { summit, check } = targets[site.model];
     near(max.y, summit, .1, site.id + ' summit');
     check(mesh, site, detail);
     if (site.model === 'columbia') carvedBarge(mesh);
     else if (site.model === 'obelisk') carvedLions(mesh);
+    else if (site.model === 'republic') smoothPier(mesh);
     else assert.ok(!mesh.geometry.attributes.aFairFamily, site.id + ' takes its family from its name');
   }
   console.log('1893 basin', detail, total, 'triangles including spray');

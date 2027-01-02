@@ -14,7 +14,7 @@ export function drawRepublic(g, light) {
     g.rod(point(a),point(b),r*m,s*m,tint,light?Math.max(4,n-3):n,false);
   const quad = (a,b,c,d,tint) => g.quad(point(a),point(b),point(c),point(d),tint);
   const tri = (a,b,c,tint) => g.tri(point(a),point(b),point(c),tint);
-  const gold='#d49331', glint='#ffe096', gilding='#eab351', ochre='#a96c24';
+  const gold='#b98a40', glint='#f0d898', gilding='#cfa557', ochre='#86602f';
   const ivory='#ecd5ac', pale='#fae3bf', warm='#cdab7a', recess='#845133';
 
   // Sections run from top to bottom. Each row gives elevation, centre x,z,
@@ -36,21 +36,19 @@ export function drawRepublic(g, light) {
     }
   }
 
-  // Square pier with a flared foot, recessed shaft, cornice and metal step.
+  // The pier, from plates 15 and 17: smooth white walls that lean in very little, a spreading foot on
+  // one deep step, a narrow cornice, and a dark bronze plinth of two steps under the figure.
   const courses=[
-    [1424,200,'#92816c'],[1411,200,'#b1a18b'],[1409,200,'#ede0c8'],[1365,200,'#fbedd7'],
-    [1363,196,'#ad9879'],[1362,178,'#e4d0b1'],[1338,178,'#a89370'],
-    [1336,177,'#f7e6c8'],[1331,170,'#f2dfc1'],[1325,166,'#eedcc1'],
-    [1318,163,'#e8d8bd'],[1307,161,'#f1e0c7'],[1123,141,'#ad9876'],
-    [1121,144,'#ebdaba'],[1117,144,'#bfa681'],[1115,146,'#f4dfbd'],
-    [1112,146,'#bca47f'],[1110,143,'#f4dfbd'],[1086,143,'#bca47f'],
-    [1083,148,'#e7cc9a'],[1080,148,'#a99277'],[1079,156,'#aa9675'],
-    [1079,152,'#90785b'],
-    [1075,152,'#eddebe'],[1075,160,'#b59870'],[1073,160,'#f2e1bf'],
-    [1070,165,'#eadac2'],[1055,165,'#aa885c'],[1054,171,'#ebd9b9'],
-    [1048,171,'#fff1d7'],[1046,168,'#ae712c'],[1046,148,'#90622e'],
-    [1020,148,'#c28b3c'],[1018,144,'#895427'],[1017,140,'#c48938'],
-    [1004,140,'#ecc064']
+    [1424,182,'#a79a84'],[1410,182,'#d9cdb6'],[1372,182,'#fdf6e8'],[1369,179,'#f4ead8'],
+    [1362,176,'#f7eedd'],[1352,171,'#f9f1e1'],[1338,166.5,'#fbf4e6'],[1322,163.5,'#fcf5e8'],
+    [1306,162,'#fdf7eb'],[1123,152.5,'#d8ccb4'],
+    [1121,155.5,'#fbf3e4'],[1112,155.5,'#d8ccb4'],[1110,152.5,'#fbf3e4'],
+    [1079,152,'#a79a84'],
+    [1075,152,'#f4ead8'],[1075,157,'#cfc2a8'],[1073,157,'#fbf3e4'],
+    [1070,160,'#e9dec8'],[1066,163.5,'#fdf6e8'],[1052,163.5,'#fff9ee'],
+    [1048,161,'#fff9ee'],[1047,144,'#4b3a22'],
+    [1022,144,'#6d5531'],[1020,141,'#574325'],[1019,135.5,'#4b3a22'],
+    [1006,135.5,'#6d5531'],[1004,134,'#5d4829']
   ];
   const square=(v,r)=>[[-r,r],[r,r],[r,-r],[-r,-r]].map(([x,z])=>[218+x,v,z]);
   for(let i=1;i<courses.length;i++){
@@ -60,24 +58,28 @@ export function drawRepublic(g, light) {
       quad(a[j],a[k],b[k],b[j],courses[i-1][2]);
     }
   }
-  quad(...square(1004,140),'#c58a32');
+  quad(...square(1004,134),'#5d4829');
   if (!light) {
     // Jackson's photograph resolves a pitch of about 7.4 pixels over
     // 576 pixels. Three exposed faces per dentil under the projecting lip.
-    const pitch=290/78;
+    const pitch=300/78;
     for (let j=0;j<4;j++) {
       const a=j*pi/2;
       const p=(u,v,r)=>[218+u*cos(a)+r*sin(a),v,r*cos(a)-u*sin(a)];
       for (let i=0;i<78;i++) {
         const l=(i-38.8)*pitch, r=l+.6*pitch;
-        const ll=p(l,1079,156),lr=p(r,1079,156);
-        const ul=p(l,1075,156),ur=p(r,1075,156);
-        quad(ll,lr,ur,ul,'#efdbb6');
-        quad(p(l,1079,152),ll,ul,p(l,1075,152),'#cbb48e');
-        quad(lr,p(r,1079,152),p(r,1075,152),ur,'#cbb48e');
+        const ll=p(l,1079,156.5),lr=p(r,1079,156.5);
+        const ul=p(l,1075,156.5),ur=p(r,1075,156.5);
+        quad(ll,lr,ur,ul,'#fbf3e4');
+        quad(p(l,1079,152),ll,ul,p(l,1075,152),'#d8ccb4');
+        quad(lr,p(r,1079,152),p(r,1075,152),ur,'#d8ccb4');
       }
     }
   }
+
+  // Plates 15 and 17: the pier is smooth plaster, without masonry courses.
+  g.carvedFrom=0;
+  g.carvedTo=g.count();
 
   // A finely pleated chiton and the broader outer folds of the mantle.
   // Pull out the central right knee and bunch the hem on the top step.
@@ -102,15 +104,10 @@ export function drawRepublic(g, light) {
     const k=(3+2*u)*cos((light?11:18)*a+sin(5*u+3*a));
     return [x+k*sin(a),v+u*(16*cos(2*a+.72)+6*cos(5*a)),z+k*cos(a)];
   });
-  // Plate 17. The folds fan out from the clasps. The seven strongest
-  // ridges and the last shallow tuck merge into a broad vertical fall.
-  // Each course gives its centre height, its height at the side and depth.
+  // The back of the robe under the cape: a broad, nearly plain vertical fall (plates 15 and 17).
   const mantle=[
-    [401,391,31],[414,396,51],[423,401,66],[436,404,54],
-    [448,407,74],[462,411,58],[477,416,78],[495,422,57],
-    [519,431,82],[542,442,61],[568,456,84],[592,478,61],
-    [618,507,82],[636,542,64],[651,577,77],[667,614,65],
-    [682,651,72],[712,710,65],[792,785,66],[920,920,68],
+    [401,391,26],[423,401,48],[448,407,56],[495,422,60],
+    [568,456,62],[636,542,63],[682,651,64],[712,710,65],[792,785,66],[920,920,68],
     [969,969,71],[992,991,78],[1005,1005,76]
   ];
   let prev;
@@ -127,14 +124,53 @@ export function drawRepublic(g, light) {
       const d=61+7*t+ripple+(depth-61-7*t)*w;
       const v=side+(mid-side)*w+sin(5*a)*w*(mid-side)*.073;
       const tuck=i===0?.55:i===1?.84:1;
+      const hem=(4.6*cos(8.6*a+.5)+2.4*cos(15*a-1.2))*w*Math.min(1,Math.max(0,(v-690)/110));
       const flare=4*sin(9*a-3*t)*Math.max(0,1-2*t)*(1-w);
-      row.push([218+(r+flare)*tuck*sin(a),v,-(d+flare)*tuck*cos(a)]);
+      row.push([218+(r+flare)*tuck*sin(a),v,-(d+flare+hem)*tuck*cos(a)]);
     }
     if(prev) for(let j=0;j<across;j++){
-      const ridge=Math.abs(j+.5-across/2)<across*.19 && i<17 && i%2===0;
-      quad(prev[j],prev[j+1],row[j+1],row[j],ridge ? gilding : gold);
+      quad(prev[j],prev[j+1],row[j+1],row[j],gold);
     }
     prev=row;
+  }
+  // The cape. Its folds hang in deep swags from shoulder to shoulder, eight of them down the middle
+  // of the back, and its outer edges fall over the upper arms as far as the elbows.
+  const ridges=[385,423,448,477,519,568,618,650.5,682,716], hollows=[405,436,462.5,495,542,592,636,667,700];
+  const swag=v=>{
+    for(let i=0;i<hollows.length;i++) if(v<=ridges[i+1]){
+      const t=v<hollows[i] ? (v-ridges[i])/(hollows[i]-ridges[i]) : (ridges[i+1]-v)/(ridges[i+1]-hollows[i]);
+      return 1-sin(Math.min(1,Math.max(0,t))*pi/2)**.8;
+    }
+    return 0;
+  };
+  // Distance down the cape, then its half width and its depth behind the spine.
+  const spread=[[0,58,34],[8,78,47],[20,98,60],[40,116,68],[75,123,72],[115,121,74],[155,112,75],[197,98,75]];
+  const sample=p=>{
+    let i=1; while(i<spread.length-1&&spread[i][0]<p) i++;
+    const a=spread[i-1],b=spread[i],t=(p-a[0])/(b[0]-a[0]);
+    return [a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+  };
+  // Over the shoulders the folds crowd together, then the cape drops to the elbow.
+  const side=p=>p<60?392+.3*p:p<120?410+.7*(p-60):p<160?452+1.8*(p-120):524+1.9*(p-160);
+  // Light keeps one row to each ridge and each hollow.
+  const levels=light ? [...ridges,...hollows].sort((a,b)=>a-b).map(v=>(v-385)/1.68)
+    : Array.from({length:67},(_,i)=>197*i/66);
+  const wide=light?18:60, down=levels.length-1;
+  let course;
+  for(let i=0;i<=down+1;i++){
+    const row=[], p=levels[Math.min(i,down)], [w,d]=sample(p);
+    for(let j=0;j<=wide;j++){
+      const a=3.5*(j/wide-.5), u=a-.05, hang=Math.max(0,1-Math.abs(u/1.4)**1.35);
+      // The swags run up to the shoulders; out on the arms they turn into short falling folds.
+      const v=(385+p*1.68)*hang+side(p)*(1-hang)+(1-hang)*4*sin(6*a+p*.03);
+      const inner=385+p*1.68+5*sin(3*a+p*.045)*Math.min(1,2.5*Math.abs(a))+(a<0?4:-3)*a;
+      const relief=(light?8:13)*swag(inner)*(.45+.55*hang)*Math.min(1,p/16)*Math.min(1,(204-p)/24);
+      const fall=(1-hang)*(5*sin(11*a+1.6*sin(p*.03))+2.5*sin(23*a))*Math.min(1,p/50);
+      const out=i>down ? -9 : relief+fall;
+      row.push([218+(w+out*.8)*sin(a),v+(i>down?-5:0),-(d+out)*cos(a)**(1)*(Math.abs(a)>pi/2?1.6:1)+4]);
+    }
+    if(course)for(let j=0;j<wide;j++) quad(course[j],course[j+1],row[j+1],row[j],i>down?ochre:gold);
+    course=row;
   }
   // The trailing edges turn out and frame the inner gown. Swept hems
   // are deliberately asymmetrical, as in the view from the peristyle.
@@ -191,8 +227,8 @@ export function drawRepublic(g, light) {
         const t=(v-386)/184;
         const d=7*cos(5*a+t+.37*side)+4*sin(9*a+2*t)+3*cos(a*12+t*4);
         const puff=.55*sin(pi*t)*cos(4*pi*t+2*a);
-        return [u+(d+6*puff)*sin(a),v+(5+8*t)*sin(a+.5)-side*5*t,
-          z+(side<0?8:0)+(d+9*puff)*cos(a)];
+        return [218+side*Math.min(side*(u-218)+side*(d+6*puff)*sin(a),119),v+(5+8*t)*sin(a+.5)-side*5*t,
+          ((q)=>q<-6?-6+(q+6)*.25:q)(z+(side<0?8:0)+(d+9*puff)*cos(a))];
       });
     const cuff=[
       [393,61,110,42],[414,58,118,81],[470,53,113,94],
@@ -309,7 +345,7 @@ export function drawRepublic(g, light) {
   loft([[15,322,82,1,2],[18,324,82,9,8],[24,326,79,13,12],
     [37,333,77,12,16],[51,332,76,19,19],[62,330,77,25,23],
     [76,329,78,26,22],[80,329,78,23,19],[79,330,78,2,2]],light?10:18,gilding,
-    ([x,v,z],a)=>[x,v+(v>40?4*sin(a):0),z+cos(4*a)*1.8]);
+    ([x,v,z],a)=>[327+(x-327)*.84,v+(v>40?4*sin(a):0),z+cos(4*a)*1.8]);
   oval([321,24,91],[8,10,8],gold,.56);
   rod([314,65,81],[319,85,81],7,3,gold,6);
   // The ribbon is wider in plate 17. Let one twist open next to the pole.

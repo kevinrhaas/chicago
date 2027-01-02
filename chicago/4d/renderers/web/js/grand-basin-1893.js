@@ -117,7 +117,7 @@ export function grandBasin(plan,detail,confidence) {
         // T-4570: modelled figures take a carved grain, the basin and columns their stone
         // (fair-photo-1893.js reads this byte in place of the mesh name's family).
         const family=new Uint8Array(body.attributes.position.count).fill(FAMILY.staff);
-        family.fill(FAMILY.carved,g.carvedFrom);
+        family.fill(FAMILY.carved,g.carvedFrom,g.carvedTo);
         body.setAttribute('aFairFamily',new THREE.BufferAttribute(family,1));
       }
       models.set(site.model,{body,water:g.jets.length?streams(g.jets,light):null});

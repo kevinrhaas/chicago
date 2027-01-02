@@ -352,7 +352,9 @@ export function illuminationLamps(doc, ground, standing = null) {
       const de = bx[0] - ax[0], dn = bx[1] - ax[1], t = Math.max(0, Math.min(1, ((e - ax[0]) * de + (n - ax[1]) * dn) / (de * de + dn * dn)));
       return [ax[0] + de * t, ax[1] + dn * t];
     };
-    for (const row of rows) {
+    // On the masonry quay the line follows the wall itself, under its coping (`standing.lampLine`).
+    for (const line of standing?.lampLine ?? []) add('basin', along(line, LAMP_STEP.basin), WARM);
+    for (const row of standing?.lampLine ? [] : rows) {
       if (row[0] !== 'balustrade') continue;
       const [, e, n, , bearing, , length, depth] = row;
       const [qe, qn] = nearestAxis(e, n);

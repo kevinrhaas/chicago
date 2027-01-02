@@ -143,9 +143,13 @@ for (const [x, , z] of basinLamps) {
   const { basinQuay1893, QUAY_TOP_M } = await import('../renderers/web/js/basin-quay-1893.js');
   const quay = basinQuay1893(doc.fair_furnishings, ground, doc.fair_basin, null, 'full');
   assert.ok(quay.mesh, 'the Basin has its quay');
-  const standing = { rows: quay.rows, ground: quay.ground };
+  const standing = { rows: quay.rows, ground: quay.ground, lampLine: quay.lampLine };
   const on = L.illuminationLamps(doc, ground, standing);
-  assert.equal(on.groups.basin, groups.basin, 'the same lamps, set on the quay');
+  // one line along the whole of both walls, at the old line's spacing
+  const metres = quay.lampLine.reduce((sum, [a, b]) => sum + Math.hypot(a[0] - b[0], a[2] - b[2]), 0);
+  assert.ok(metres > 700 && metres < 900, `the line goes round the Basin (${metres.toFixed(0)} m)`);
+  assert.ok(Math.abs(on.groups.basin - metres / L.LAMP_STEP.basin - quay.lampLine.length) < quay.lampLine.length / 2, `a lamp every ${L.LAMP_STEP.basin} m (${on.groups.basin} over ${metres.toFixed(0)} m in ${quay.lampLine.length} lengths)`);
+  assert.ok(on.groups.basin > groups.basin, 'no fewer lamps than on the surveyed bank');
   const from = on.lamps.length - on.groups.midway - on.groups.basin;
   const line = on.lamps.slice(from, from + on.groups.basin);
   const lifted = line.filter((p) => Math.abs(p[1] - (QUAY_TOP_M + 0.12)) < 1e-6).length;

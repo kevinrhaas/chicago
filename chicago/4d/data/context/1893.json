@@ -20216,7 +20216,7 @@
           "raymond_whitcomb_jackson_park_1893",
           "flinn_1893_official_guide"
         ],
-        "radius_m": 5.488,
+        "radius_m": 4.994,
         "e": 5187.147,
         "n": -11846.803,
         "bearing": 247.33157,
@@ -20233,8 +20233,8 @@
           "flinn_1893_official_guide"
         ],
         "radius_m": 22.86,
-        "e": 4836.317,
-        "n": -11993.331,
+        "e": 4820.169,
+        "n": -12000.076,
         "bearing": 67.33157,
         "confidence": "reconstructed"
       },

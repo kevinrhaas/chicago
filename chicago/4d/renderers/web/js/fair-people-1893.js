@@ -31,8 +31,8 @@ const lanes = [
   [4803.13, -11906.6, 4803.23, -11929.98],
   [4803.29, -11943.91, 4803.41, -11970.28],
   [4796.97, -11970.3, 4796.68, -11905.63],
-  [4818.35, -12008.8, 4834.1, -12045.93],
-  [4828.17, -12048.44, 4798.8, -11979.22],
+  [4824.73, -12031.76, 4834.1, -12045.93],
+  [4806.58, -12035.01, 4785.77, -11985.18],
   [4837.56, -12049.22, 4866.01, -12059.73],
   [4874.97, -12069.91, 4835.33, -12055.26],
   // Machinery Hall north promenade
@@ -277,7 +277,7 @@ const children = [['child_boy_1904','field_henry'],['child_girl_1904','glessner_
 // Centres from ferris_wheel and fair_basin in data/context/1893.json.
 // Look up toward a passing car or a figure, without leaving the lane.
 const wheel = { e: 3202.36, n: -11110.866, height: 25 };
-const fountain = { e: 4836.317, n: -11993.331, height: 7 };
+const fountain = { e: 4820.169, n: -12000.076, height: 7 };
 const republic = { e: 5187.147, n: -11846.803, height: 16 };
 function fairSight({ e, n, heading }) {
   const h = heading * Math.PI / 180;

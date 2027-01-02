@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // T-4612. The 1893 fair's water and the Grand Basin's embankment, checked on the scene's own
 // records and terrain: which halls the water may mirror, where a wooded shore hides one, where
-// the shallows lie, and that the Basin's balustrades stand on a wall at the water with a paved
-// terrace behind them and landing stairs in the openings.
+// the shallows lie, and that the Basin's wall, landings, promenades and furniture follow the plan
+// measured on the Official Views (data/traces/fairgrounds/1893/landmark-views/court-of-honor.json).
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { register } from 'node:module';
@@ -11,10 +11,11 @@ import { register } from 'node:module';
 const vendor = new URL('../renderers/web/vendor/three-0.185.1/', import.meta.url).href;
 register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c,next) {
   if(s==='three')return {url:'${vendor}three.module.js',shortCircuit:true};
+  if(s.startsWith('three/addons/'))return {url:'${vendor}addons/'+s.slice(13),shortCircuit:true};
   return next(s,c);
 }`)}`, import.meta.url);
 const { partBox, mirroredBoxes, shoreBetween, shoalBed, fairWater1893, SKY_FROM_ABOVE } = await import('../renderers/web/js/fair-water-1893.js');
-const { basinRuns, quayChains, basinQuay1893, QUAY_TOP_M } = await import('../renderers/web/js/basin-quay-1893.js');
+const { QUAY, courtFrame, quayOutline, basinQuay1893, QUAY_TOP_M } = await import('../renderers/web/js/basin-quay-1893.js');
 const { insideDeck, deckHeightAt } = await import('../renderers/web/js/deck-surface.js');
 
 const data = (rel) => new URL('../data/' + rel, import.meta.url);
@@ -123,53 +124,84 @@ assert.equal(level, field.water_surface_m, 'the Basin and the terrain agree on t
 // ---- the Grand Basin's embankment ---------------------------------------------------------
 {
   const rows = doc.fair_furnishings;
-  const runs = basinRuns(rows, ground, doc.fair_basin, level);
-  assert.ok(runs.length >= 80, `the Basin's balustrades are found (got ${runs.length})`);
-  for (const r of runs) {
-    assert.ok(Math.abs(ground(r.e, r.n) - level) < 0.25, `a balustrade stands at the waterline (ground ${ground(r.e, r.n).toFixed(2)} m)`);
-    assert.ok(ground(r.e + 2 * r.fe, r.n + 2 * r.fn) < ground(r.e - 2 * r.fe, r.n - 2 * r.fn), 'and faces the water');
-  }
-  const chains = quayChains(runs);
-  assert.equal(chains.reduce((sum, c) => sum + c.pts.length / 2, 0), runs.length, 'every balustrade belongs to one length of quay');
+  const frame = courtFrame(doc.fair_basin);
+  const [fa, fr] = frame.of(...['e', 'n'].map((k) => doc.fair_basin.sites.find((s) => s.model === 'columbia')[k]));
+  assert.ok(Math.abs(fa - 112) < 0.01 && Math.abs(fr) < 0.01, 'the fountain stands on the axis, 112 m from Administration');
+  for (const detail of ['full', 'light']) {
+    const quay = basinQuay1893(rows, ground, doc.fair_basin, null, detail);
+    assert.equal(quay.mesh.name, 'context:fair:basin:quay');
+    assert.equal(quay.flights, 2, 'a landing on each side, between its two beasts (plates 15, 17 and 115)');
+    const box = quay.mesh.geometry.attributes.position;
+    let top = -Infinity, bottom = Infinity;
+    for (let i = 0; i < box.count; i++) { top = Math.max(top, box.getY(i)); bottom = Math.min(bottom, box.getY(i)); }
+    assert.ok(top > QUAY_TOP_M + 1 && top < QUAY_TOP_M + 1.3, 'nothing rises above the pedestals\' caps');
+    assert.ok(bottom < level - 0.5, 'the wall goes down into the water');
+    const count = quay.meshes.reduce((sum, m) => sum + m.geometry.index.count / 3, 0);
+    assert.ok(count < (detail === 'full' ? 150000 : 22000), `${detail}: ${count} triangles in the court's floor and monuments`);
+    // No empty face, and every vertex where it should be.
+    for (const mesh of quay.meshes) {
+      const p = mesh.geometry.attributes.position, q = mesh.geometry.index.array;
+      let empty = 0;
+      for (let i = 0; i < q.length; i += 3) {
+        const v = [0, 1, 2].map((k) => [p.getX(q[i + k]), p.getY(q[i + k]), p.getZ(q[i + k])]);
+        const a = v[1].map((x, k) => x - v[0][k]), b = v[2].map((x, k) => x - v[0][k]);
+        if (Math.hypot(a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]) < 1e-9) empty++;
+      }
+      assert.equal(empty, 0, `${detail} ${mesh.name}: empty faces`);
+      assert.ok(p.array.every(Number.isFinite), mesh.name);
+    }
 
-  const quay = basinQuay1893(rows, ground, doc.fair_basin, null, 'full');
-  assert.equal(quay.mesh.name, 'context:fair:basin:quay');
-  assert.equal(quay.flights, 3, 'a flight of landing steps in each opening of the balustrade');
-  const position = quay.mesh.geometry.attributes.position;
-  let top = -Infinity, bottom = Infinity;
-  for (let i = 0; i < position.count; i++) { top = Math.max(top, position.getY(i)); bottom = Math.min(bottom, position.getY(i)); }
-  assert.ok(top > QUAY_TOP_M + 1 && top < QUAY_TOP_M + 1.3, 'nothing rises above the pedestals\' caps');
-  assert.ok(bottom < level - 0.5, 'the wall goes down into the water');
-  assert.ok(quay.mesh.geometry.index.count / 3 < 6000, 'in a few thousand triangles');
+    // The long walls: 94.6 m apart, straight from the canals to the east end's round.
+    const walls = quayOutline().filter((o) => o.rows[0].edge[0] > 180);
+    assert.equal(walls.length, 2);
+    for (const { side, rows: line } of walls) {
+      const long = line.filter(({ edge: [a] }) => a > 200 && a < 485);
+      assert.ok(long.length >= 4 && long.every(({ edge: [, r] }) => Math.abs(r - side * QUAY.half) < 1e-9), 'a straight wall');
+      const round = line.filter(({ edge: [a] }) => a >= QUAY.centre && a < 545);
+      assert.ok(round.every(({ edge: [a, r] }) => Math.abs(Math.hypot(a - QUAY.centre, r) - QUAY.radius) < 1e-6), 'and a round end about one centre');
+    }
+    // The launches' water stays open between the walls.
+    for (const { edge: [a, r] } of walls.flatMap((o) => o.rows)) if (a > 204 && a < 500) assert.ok(Math.abs(r) > 43, 'nothing stands in the launches\' way');
 
-  // The balustrades and whatever stands behind them are set on the terrace, not on the bank.
-  assert.equal(quay.rows.length, rows.length);
-  assert.equal(quay.rows.filter((row, i) => row !== rows[i]).length, runs.length, 'only the Basin\'s balustrades are moved');
-  const terraces = quay.decks.filter((d) => d.kind === 'terrace');
-  const flights = quay.decks.filter((d) => d.heightAt);
-  assert.equal(flights.length, 3);
-  for (const r of runs) {
-    assert.equal(quay.ground(r.e - 0.4 * r.fe, r.n - 0.4 * r.fn), QUAY_TOP_M, 'a balustrade stands on the terrace');
-    assert.equal(quay.ground(r.e - 3 * r.fe, r.n - 3 * r.fn), QUAY_TOP_M, 'and so does a bench three metres behind it');
+    // Whatever stands by the water is set on the promenade, not on the bank beneath it.
+    const terraces = quay.decks.filter((d) => d.kind === 'terrace');
+    const flights = quay.decks.filter((d) => d.heightAt);
+    assert.equal(flights.length, 2);
+    assert.ok(terraces.length >= 30 && terraces.every((d) => d.y === QUAY_TOP_M), 'the promenades are level with the court\'s paving');
+    for (const side of [-1, 1]) for (const a of [230, 300, 400, 470]) for (const d of [0.4, 3, 9]) {
+      assert.equal(quay.ground(...frame.at(a, side * (QUAY.half + d))), QUAY_TOP_M, `paved ${d} m from the water at ${a}`);
+    }
+    assert.equal(quay.ground(4850, -11700), ground(4850, -11700), 'away from the Basin the ground is the terrain\'s');
+    // Furniture counted on the plates: lamps about every 18.7 m, benches in two ranks back to back,
+    // a chain round each of the four lawns, and no older row left standing in the water or the pool.
+    const inCourt = quay.rows.map((row) => [row[0], ...frame.of(row[1], row[2])]).filter(([, a, r]) => a > 186 && a < 500 && Math.abs(r) < 91);
+    const n = (kind) => inCourt.filter(([k]) => k === kind).length;
+    assert.ok(n('lantern') >= 22 && n('lantern') <= 30, `lamps along the water (${n('lantern')})`);
+    assert.ok(n('bench') >= 90, `benches (${n('bench')})`);
+    assert.equal(n('us_flag'), 4, 'four flagstaffs by the lawns');
+    for (const [kind, a, r] of quay.rows.map((row) => [row[0], ...frame.of(row[1], row[2])])) {
+      if (['lantern', 'bench', 'urn', 'palm', 'planter', 'balustrade', 'us_flag'].includes(kind)) {
+        assert.ok(((a - 112) / 20.6) ** 2 + (r / 22.8) ** 2 > 1, `${kind} in the fountain's pool at ${a.toFixed(0)}, ${r.toFixed(0)}`);
+        if (a > 206 && a < 490) assert.ok(Math.abs(r) > QUAY.half, `${kind} in the Basin at ${a.toFixed(0)}, ${r.toFixed(0)}`);
+      }
+    }
+    // A landing: from the terrace's level down to just over the water, never under it.
+    for (const flight of flights) {
+      const [a, b, c, d] = flight.pts;
+      const at = (t) => [(a[0] + b[0]) / 2 * (1 - t) + (c[0] + d[0]) / 2 * t, (a[1] + b[1]) / 2 * (1 - t) + (c[1] + d[1]) / 2 * t];
+      const heights = [0.02, 0.2, 0.4, 0.6, 0.8, 0.98].map((t) => deckHeightAt(flight, ...at(t)));
+      assert.ok(heights.every((h, k) => k === 0 || h <= heights[k - 1]), `a flight only goes down (${heights.map((h) => h.toFixed(2))})`);
+      assert.ok(heights[0] < QUAY_TOP_M && heights[0] > QUAY_TOP_M - 0.2, 'its first step is one riser under the terrace');
+      assert.ok(heights.at(-1) > level + 0.1 && heights.at(-1) < level + 0.4, 'its landing stands a hand over the water');
+      assert.ok(insideDeck(...at(0.5), flight.pts));
+      assert.ok(ground(...at(0.9)) < level, 'and stands out over the water');
+    }
+    assert.ok(quay.footprints.length > 30 && quay.footprints.every((f) => f.top >= QUAY_TOP_M + 1), 'rails, posts and pedestals stop a visitor');
   }
-  assert.ok(terraces.every((d) => d.y === QUAY_TOP_M), 'the terrace is level with the court\'s paving');
-  assert.equal(quay.ground(4850, -11700), ground(4850, -11700), 'away from the Basin the ground is the terrain\'s');
-  // A landing: from the terrace's level down to just over the water, never under it.
-  for (const flight of flights) {
-    const [a, b, c, d] = flight.pts;
-    const at = (t) => [(a[0] + b[0]) / 2 * (1 - t) + (c[0] + d[0]) / 2 * t, (a[1] + b[1]) / 2 * (1 - t) + (c[1] + d[1]) / 2 * t];
-    const heights = [0.02, 0.2, 0.4, 0.6, 0.8, 0.98].map((t) => deckHeightAt(flight, ...at(t)));
-    assert.ok(heights.every((h, k) => k === 0 || h <= heights[k - 1]), `a flight only goes down (${heights.map((h) => h.toFixed(2))})`);
-    assert.ok(heights[0] < QUAY_TOP_M && heights[0] > QUAY_TOP_M - 0.2, 'its first step is one riser under the terrace');
-    assert.ok(heights.at(-1) > level + 0.1 && heights.at(-1) < level + 0.4, 'its landing stands a hand over the water');
-    assert.ok(insideDeck(...at(0.5), flight.pts));
-    assert.ok(ground(...at(0.9)) < level, 'and stands out over the water');
-  }
-  assert.ok(quay.footprints.length > 20 && quay.footprints.every((f) => f.top > QUAY_TOP_M + 1), 'the pedestals between balustrades stop a visitor');
-
-  const none = basinQuay1893(rows.filter((row) => row[0] !== 'balustrade'), ground, doc.fair_basin, null, 'full');
-  assert.equal(none.mesh, null, 'no balustrades, no quay');
+  const none = basinQuay1893(rows, ground, { ...doc.fair_basin, sites: [] }, null, 'full');
+  assert.equal(none.mesh, null, 'no monuments to measure from, no quay');
   assert.equal(none.ground, ground);
+  assert.equal(none.rows, rows);
 }
 
 console.log('1893 water and Grand Basin embankment: ok');

@@ -38,7 +38,7 @@
         "flinn_1893_official_guide"
       ],
       "label": "Statue of the Republic",
-      "radius_m": 5.488,
+      "radius_m": 4.994,
       "note": "Daniel Chester French’s 65-foot figure looked west along the Grand Basin. Her raised hands bear an eagle on a globe and a staff with a liberty cap. The folds, features and pedestal are reconstructed from period photographs."
     },
     "columbia": {
@@ -50,10 +50,11 @@
         2513.5,
         1775
       ],
-      "along_m": 129.5,
+      "along_m": 112,
+      "along_basis": "Measured on Official Views plates 24 and 115 (1893), whose cameras are fitted to the court. The survey pixels above put the centre of the whole group, steps included, at 129.5.",
       "right_m": 0,
-      "e": 4836.317,
-      "n": -11993.331,
+      "e": 4820.169,
+      "n": -12000.076,
       "yaw": 67.33157,
       "union_residual_m": 5.66,
       "raymond_residual_m": 5.902,

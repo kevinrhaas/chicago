@@ -194,7 +194,7 @@ export function pavingOf(walks, crossings = []) {
 /** Sizes of the fair's furnishings a walker keeps clear of: a radius, or a rectangle (width x depth). */
 const ROUND = Object.freeze({ bandstand: 6.4, kiosk: 2.1, awning: 2.6, urn: 0.75, planter: 0.8, palm: 0.7, lantern: 0.3,
   flag: 0.35, us_flag: 0.45, banner: 0.35, globe: 1.6, deciduous: 0.5, bench: 1.0 });
-const RECT = new Set(['balustrade', 'rope', 'flowerbed', 'hedge']);
+const RECT = new Set(['balustrade', 'rope', 'flowerbed', 'hedge', 'solid']);
 /** The fair_furnishings rows ([kind, e, n, h, yaw, tint, width, depth]) as solids for a walk. */
 export function solidsOf(rows) {
   const grid = new Map();
@@ -272,7 +272,8 @@ export function glance(asset, dress, key) {
  */
 export function createFairThrong({ doc, day, hour, standable = null, crossings = [] }) {
   const paving = pavingOf(doc?.fair_walks, crossings);
-  const furnishings = solidsOf(doc?.fair_furnishings);
+  // The Court's furnishings as the scene sets them out, with its monuments (basin-quay-1893.js).
+  const furnishings = solidsOf(doc?.standing_furnishings ?? doc?.fair_furnishings);
   // `standable(e, n)`: false where a body would stand on something above the paving (a deck,
   // a gallery, an awning over a Midway walk) rather than on it; asked once a metre and kept.
   const footing = new Map();

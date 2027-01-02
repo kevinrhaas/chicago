@@ -52,8 +52,14 @@ const onBridge = (e, n) => canalCrossings.some(({ a, b, width }) => {
 });
 const ROUND = { bandstand: 6.4, kiosk: 2.1, awning: 2.6, urn: 0.75, planter: 0.8, palm: 0.7, lantern: 0.3, flag: 0.35,
   us_flag: 0.45, banner: 0.35, globe: 1.6, deciduous: 0.5, bench: 1.0 };
-const RECT = new Set(['balustrade', 'rope', 'flowerbed', 'hedge']);
-const solids = doc.fair_furnishings.filter(([, e, n]) => e > 4700 && e < 5360 && n > -12150 && n < -11680);
+const RECT = new Set(['balustrade', 'rope', 'flowerbed', 'hedge', 'solid']);
+// The Court as the scene sets it out: its furnishings, its monuments and the quay's promenades.
+const { basinQuay1893 } = await js('basin-quay-1893.js');
+const { insideDeck } = await js('deck-surface.js');
+const court = basinQuay1893(doc.fair_furnishings, () => 1.718, doc.fair_basin, null, 'light');
+const promenades = court.decks.filter((d) => d.kind === 'terrace');
+ok(court.solids.length > 20, `the pool, the landing groups, the columns and the lawns are kept clear of (${court.solids.length})`);
+const solids = [...court.rows, ...court.solids].filter(([, e, n]) => e > 4700 && e < 5360 && n > -12150 && n < -11680);
 const inSolid = (e, n) => solids.some(([kind, x, y, , yaw, , width, depth]) => {
   if (RECT.has(kind) && width > 0) {
     const r = (yaw - 90) * Math.PI / 180, ue = Math.sin(r), un = Math.cos(r);
@@ -62,7 +68,7 @@ const inSolid = (e, n) => solids.some(([kind, x, y, , yaw, , width, depth]) => {
   }
   return ROUND[kind] ? Math.hypot(e - x, n - y) <= ROUND[kind] : false;
 });
-const footing = (e, n) => (T.insideFair(e, n) && paving.at(e, n) > 0) || onBridge(e, n);
+const footing = (e, n) => (T.insideFair(e, n) && paving.at(e, n) > 0) || onBridge(e, n) || promenades.some((d) => insideDeck(e, n, d.pts));
 const round = C.chairRound();
 let offFooting = 0, inside = 0, samples = 0;
 for (let u = 0; u < round.length; u += 0.5) {
