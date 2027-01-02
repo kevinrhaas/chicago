@@ -624,7 +624,7 @@ def add_tails(S, cloth, spec):
 # ---------------------------------------------------------------- provenance
 def source_ids(scene):
     p = APP / 'data' / 'sidecars' / scene / 'sources' / 'index.json'
-    return {s['source_id'] if isinstance(s, dict) else s for s in json.loads(p.read_text())['sources']} if p.exists() else set()
+    return set(json.loads(p.read_text())['columns']['source_id']) if p.exists() else set()
 
 
 def liberty_ids():
