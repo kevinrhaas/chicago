@@ -2,12 +2,24 @@
  "structure_id": "womans_temple_1893",
  "view": "main-entrance-c1892",
  "model": "renderers/web/js/city-1893/womans-temple.js",
- "model_sha256": "1699e0e88060e29729e396297f00fa059f5640d8c66ae7d3d7ed392b03da28a2",
+ "model_sha256": "e4e504df8402649f628a0d9621dda20a036d598ca845df5fd8e33cf74bd344a1",
  "camera_sha256": "80f3e9113f2c3644ce9a435c3cd685a93214451032ae89c0c0d50dcfb5b64c6d",
  "photo_sha256": "0761357c1cd98589083a87091cecc17e9d1899e37007c0741965e6e84f9744e8",
  "side_by_side": "docs/RESEARCH/photo-match/womans_temple_1893/main-entrance-c1892-side-by-side.jpg",
  "verdict": "differs",
  "differences": [
+  {
+   "what": "A rough course separates the foot of the spandrel carving from the pilaster brackets",
+   "status": "fixed"
+  },
+  {
+   "what": "Windows beside the arch: higher heads under one large lintel stone, a stone transom over a single pane on the ground floor",
+   "status": "fixed"
+  },
+  {
+   "what": "Close to, the rough stone breaks in irregular facets with no stepped patches",
+   "status": "fixed"
+  },
   {
    "what": "Spandrels: close curling leaves, scrolls with closed centres and drilled rosettes",
    "status": "fixed"

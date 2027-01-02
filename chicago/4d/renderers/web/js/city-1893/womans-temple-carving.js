@@ -12,7 +12,7 @@ export const STONE = ['#4d443b', '#b0a79d', '#d9d1c6'], DIM = ['#463e36', '#a69d
 export function spandrel({ w, h, y0, yc, ro, round: [rx, ry, rr] }) {
   const R = relief(w, h, 130), room = (x, y) => Math.min(Math.hypot(x, y + y0 - yc) - ro, Math.hypot(x - rx, y + y0 - ry) - rr, w - x, h - y, y + 0.02);
   undergrowth(R, room, 17, { r: 0.1, n: 9000 });
-  const big = [[3.33, 8.68 - y0, 0.36], [5.28, 6.68 - y0, 0.35], [5.43, 4.62 - y0, 0.33]], placed = [];
+  const big = [[3.33, 8.68 - y0, 0.36], [5.28, 6.68 - y0, 0.35], [5.43, 5.24 - y0, 0.33]], placed = [];
   big.forEach(([x, y, r], i) => { volute(R, x, y, r, i % 2 ? 1 : -1, 1.2 + i * 2); placed.push([x, y, r]); });
   foliage(R, room, [[0.25, 400], [0.19, 2500], [0.145, 5000], [0.1, 8000], [0.06, 9000]], { seed: 41, placed });
   return R;

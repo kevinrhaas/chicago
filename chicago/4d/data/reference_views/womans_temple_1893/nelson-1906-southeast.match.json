@@ -2,12 +2,28 @@
  "structure_id": "womans_temple_1893",
  "view": "nelson-1906-southeast",
  "model": "renderers/web/js/city-1893/womans-temple.js",
- "model_sha256": "1699e0e88060e29729e396297f00fa059f5640d8c66ae7d3d7ed392b03da28a2",
+ "model_sha256": "e4e504df8402649f628a0d9621dda20a036d598ca845df5fd8e33cf74bd344a1",
  "camera_sha256": "660d4219ceed0dbc425d3c726e22b109858cf3ce5893cbd38e1d348ad6f88f65",
  "photo_sha256": "a22bc0c00d02ee05723be4a55ad8898c0263b3435e17f3433af329d509e05100",
  "side_by_side": "docs/RESEARCH/photo-match/womans_temple_1893/nelson-1906-southeast-side-by-side.jpg",
  "verdict": "differs",
  "differences": [
+  {
+   "what": "The eave runs as one overhanging line between the gables and sweeps out into each turret roof",
+   "status": "fixed"
+  },
+  {
+   "what": "The attic dormers have broad flat flared hoods",
+   "status": "fixed"
+  },
+  {
+   "what": "First-floor arches lie flat in the wall, with fine radial joints only round the crown",
+   "status": "fixed"
+  },
+  {
+   "what": "Close to, the rough stone breaks in irregular facets with no stepped patches",
+   "status": "fixed"
+  },
   {
    "what": "Tenth-floor windows run evenly round every turret at full height, sills on the belt, in jointed brick",
    "status": "fixed"

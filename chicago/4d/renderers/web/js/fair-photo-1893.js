@@ -149,14 +149,33 @@ float fpNoise(vec2 p) {
   vec2 i = floor(p); vec2 f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
   return mix(mix(fpHash(i), fpHash(i + vec2(1.0, 0.0)), u.x), mix(fpHash(i + vec2(0.0, 1.0)), fpHash(i + vec2(1.0, 1.0)), u.x), u.y);
 }
-// A quarry face: broad hollows with sharp arrises, then the grain. Metres, about 0 to 1.
-// Each size goes flat as it nears a pixel (m), so a distant wall is even stone and not speckle.
-float fairRockFace(vec2 p, float px) {
-  float a = abs(fpNoise(p * 3.1 + 5.3) * 2.0 - 1.0), b = abs(fpNoise(p * 8.3 + 1.7) * 2.0 - 1.0);
-  a = mix(a, 0.5, smoothstep(0.03, 0.14, px)); b = mix(b, 0.5, smoothstep(0.012, 0.05, px));
-  return a * 0.6 + b * 0.28 + mix(fpNoise(p * 27.0), 0.5, smoothstep(0.004, 0.016, px)) * 0.12;
+// A quarry face: broad hollows meeting in sharp arrises, smaller breaks in them, then the grain.
+// Metres in, height about 0 to 1 out, with its slope. The slope is worked out, not read back from
+// neighbouring pixels: that came in blocks two pixels square and showed as a weave close up. The
+// breaks run through the block itself (x, y and z), so they carry on round an arris and line up
+// with no course. Each size goes flat as it nears a pixel (m), so a distant wall is even stone and
+// not speckle.
+vec3 fpLean(vec3 i) { vec3 h = fract(i * vec3(0.1031, 0.1030, 0.0973)); h += dot(h, h.yxz + 33.33); return fract((h.xxy + h.yxx) * h.zyx) * 2.0 - 1.0; }
+// leaning noise on a lattice of tetrahedra, about -1 to 1: its slope, then its value
+vec4 fpBreak(vec3 p) {
+  vec3 i = floor(p + dot(p, vec3(1.0 / 3.0))), a = p - i + dot(i, vec3(1.0 / 6.0));
+  vec3 g = step(a.yzx, a.xyz), l = 1.0 - g, i1 = min(g.xyz, l.zxy), i2 = max(g.xyz, l.zxy);
+  vec3 b = a - i1 + 1.0 / 6.0, c = a - i2 + 1.0 / 3.0, d = a - 0.5;
+  vec3 ga = fpLean(i), gb = fpLean(i + i1), gc = fpLean(i + i2), gd = fpLean(i + 1.0);
+  vec4 w = max(0.6 - vec4(dot(a, a), dot(b, b), dot(c, c), dot(d, d)), 0.0), v = vec4(dot(ga, a), dot(gb, b), dot(gc, c), dot(gd, d));
+  vec4 w3 = w * w * w, w4 = w3 * w, k = -8.0 * w3 * v;
+  return 36.0 * vec4(w4.x * ga + w4.y * gb + w4.z * gc + w4.w * gd + k.x * a + k.y * b + k.z * c + k.w * d, dot(w4, v));
+}
+vec4 fairRockFace(vec3 p, float px) {
+  vec4 a = fpBreak(p * 1.9 + 5.3), b = fpBreak(p * 5.1 + 1.7), c = fpBreak(p * 15.0);
+  float ra = sqrt(a.w * a.w + 0.004), rb = sqrt(b.w * b.w + 0.01);
+  a = vec4(-a.xyz * a.w / ra * 1.9, 0.27 - ra); b = vec4(b.xyz * b.w / rb * 5.1, rb - 0.27);
+  c.xyz *= 15.0;
+  return vec4(0.0, 0.0, 0.0, 0.5) + 0.75 * a * (1.0 - smoothstep(0.03, 0.14, px)) + 0.3 * b * (1.0 - smoothstep(0.012, 0.05, px)) + 0.08 * c * (1.0 - smoothstep(0.005, 0.02, px));
 }
 float fairPhotoHeight = 0.5;
+vec2 fairRockDh = vec2(0.0);
+float fairRockOn = 0.0;
 float fairPhotoRelief = 0.0;
 ${treadLibrary}
 // The face's own plane: u level along it, v up it (up the slope on a roof).
@@ -301,6 +320,8 @@ ${paneGlsl}
         float fairGrain = fpNoise(fairUv * 310.0) * 0.65 + fpNoise(fairUv * 720.0 + 9.3) * 0.35 - 0.5;
         fairTone += fairGrain * ${NEAR_GRAIN.toFixed(2)} * min(1.0, fairNear * 0.5);
       }
+      // the scan's own joints would read as cuts across a quarry-faced block
+      if (vFairFamily > 15.5) fairTone = mix(0.5, fairTone, smoothstep(0.006, 0.03, max(fairPx.x, fairPx.y)));
       diffuseColor.rgb *= clamp(1.0 + (fairTone - 0.5) * 2.6 * FAIR_STRENGTH[fairLayer] * fairK, 0.3, 1.7);
       float fairLine = 0.0;
       if (fairLayer == ${L.clapboard}) {
@@ -338,8 +359,9 @@ ${paneGlsl}
         * max(${NEAR_RELIEF_FLOOR.toFixed(2)}, 1.0 / (1.0 + fairNear));
       if (vFairFamily > 15.5) {
         // rock-faced work: the builder draws the joints, this breaks the face
-        float rock = fairRockFace(fairUv, max(fairPx.x, fairPx.y));
-        fairPhotoHeight = rock;
+        vec4 fairRock = fairRockFace(vFairP, max(fairPx.x, fairPx.y));
+        float rock = fairRock.w;
+        fairRockDh = vec2(dot(fairRock.xyz, dFdx(vFairP)), dot(fairRock.xyz, dFdy(vFairP))); fairRockOn = 1.0;
         fairPhotoRelief = 0.085;
         diffuseColor.rgb *= 0.86 + 0.28 * rock;
       }
@@ -362,7 +384,7 @@ ${treadGlsl('macadam', false, 'fairEn', 'fairEnPx')}
 const relief = /* glsl */`
   {
     // the photograph's own slope bends the light, as a bump map would (three's perturbNormalArb)
-    vec2 fairDh = vec2(dFdx(fairPhotoHeight), dFdy(fairPhotoHeight));
+    vec2 fairDh = mix(vec2(dFdx(fairPhotoHeight), dFdy(fairPhotoHeight)), fairRockDh, fairRockOn);
     vec3 fairSx = dFdx(-vViewPosition), fairSy = dFdy(-vViewPosition);
     if (fairPhotoRelief > 0.0) {
       vec2 fairD = fairDh * fairPhotoRelief;
@@ -388,7 +410,7 @@ function patch(material, uniforms, bump) {
     if (bump) frag = frag.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>' + relief);
     shader.fragmentShader = frag;
   };
-  material.customProgramCacheKey = () => `${priorKey}|fair-photo-1893-4:${bump ? 1 : 0}`;
+  material.customProgramCacheKey = () => `${priorKey}|fair-photo-1893-5:${bump ? 1 : 0}`;
   material.needsUpdate = true;
 }
 
