@@ -165,7 +165,7 @@ const project=/* glsl */`
     wood=step(.4375,uv.x)*(1.0-step(.875,uv.x));
     pale*=step(.875,uv.x);
     kind=mod(aFairObject,8.);
-    vFairStaffHall=step(63.5,aFairObject);
+    vFairStaffHall=step(63.5,aFairObject)+step(127.5,aFairObject); // 2: no cast joints
     if(kind>.5) {
       pale=0.;
       if(kind<1.5 || kind>4.5) glass=1.;
@@ -355,6 +355,9 @@ if(vFairFace.w>=0.) {
       float course=fairRepeat(h-.32,.76);
       float stagger=floor((h-.32)/.76);
       staff*=1.-smoothstep(2.3,5.2,h);
+      #ifdef FAIR_HALL
+        staff*=1.-step(1.5,vFairStaffHall);
+      #endif
     #endif
     float foot=1.-smoothstep(0.,1.38,h);
     shade-=foot*(.235-.22*castField.r);

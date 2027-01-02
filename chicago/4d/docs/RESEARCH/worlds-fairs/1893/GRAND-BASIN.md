@@ -36,6 +36,17 @@ The water plane is 0.193 m, with flat paving at 1.718 m. Positive bank distances
 
 The Republic stands wholly in open water. All three fountains straddle the shoreline. Using the actual Columbian basin circle and two column squares increases the nearest walk gap to 2.95 m. As a separate plan check, clip the paved forecourt to 52–165 m along and ±100 m across. Exclude water, walls, the reserved circles and furnishing envelopes, allowing 0.7 m extra clearance around each. The remaining paving forms a single connected area containing all three western viewing positions. This checks access on the plan only.
 
+## Measured on five plates
+
+Plates 15, 17, 23 and 115 of Official Views were fitted together with the quays, columns and fountain left free and the surveyed halls fixed; plate 24 was fitted to the fountain. Cameras, residuals and differences are in [the view record](../../../../data/traces/fairgrounds/1893/landmark-views/court-of-honor.json). In metres along the axis and to the side:
+
+- The walls of the Basin stand 47.3 m either side of the axis from 205 to 492, step in to 43.8 and close in a half circle of that radius about 500.
+- The Columbian Fountain's centre is at **112**, not 129.5 as read from the plans. The model follows the photographs. Its stepped fall faces the lake.
+- Four columns with ships' prows stand at about (144, ±87), (205.6, −79) and (213.8, 89.6). The south pair is set 11 to 12 m from there to clear the bridge in the model.
+- Three great flagstaffs stand in a row at 60.5.
+
+The embankment described below was first built from Jackson's views. It now has the plates' plain wall, posts and rails, lawns, flower beds, lamps, landings and the beasts with their keepers. The west bank stays on the surveyed shore, up to 16 m nearer the lake than in plate 115. Manufactures and Agriculture appear 4 to 14 m from their surveyed fronts in these fits; neither was moved.
+
 ## The embankment
 
 The terrain carries every bank from the open ground to the bed over 8 m (`terrain_spec.json`, `bank_transition_m`), and its 2.5 m grid cannot hold a vertical face. So the Basin's balustrades stood at the foot of a lawn slope, about 0.2 m over the water, and the walkthrough audit of 2026-12-24 reported "grass slopes where it had a masonry embankment with balustrades and landings" (T-4612).

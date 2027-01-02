@@ -2,6 +2,12 @@
 
 Look south at the short wall from east 4246 m, north −12036 m, heading 180°, pitch 30°. Count the upper arches and look through the corner lanterns. For the principal entrance, stand at east 4285 m, north −12100 m, heading 270°, pitch 16°. The four treads stay inside the existing building outline. Visitors can walk past the doors.
 
+## What the photographs measure
+
+A distant view in [*Campbell's Illustrated History*, vol. 1, p. 316](https://archive.org/details/campbellsillust1camp) was taken from the Court before the fire and shows the whole upper part standing. It is the only photograph of the complete building found. No near view from before July 10 was found in Official Views, The Magic City, Campbell, Chicagology, Commons, the Internet Archive or Flickr. The two near views below were taken during the fire and are used for the walls and corner towers still standing in them. Both show the **north** end.
+
+The three cameras and the differences found are in [the view record](../../../../data/traces/fairgrounds/1893/landmark-views/cold-storage.json). Campbell's camera is fixed by the Court's halls, so it measures Cold Storage directly: the central tower is **69 m** high in three stages with an open lantern, where the model had 46 m. The fire views fitted to the mapped width of 42.29 m put the cornice at 19.4 m and give the belt, sill and string courses, the open corner lanterns with their domes, and the sign across the front. The long side carries 48 upper lights.
+
 ## Reading the elevation
 
 The [drawing reproduced by Chicagology](https://chicagology.com/wp-content/themes/revolution-20/columbian/coldstoragebldg.jpg) shows steps up to a concentric arch in a tall rectangular surround. A lower pair of arches stands on each side. The drawing also shows three vertical slits on each projecting corner block.
@@ -13,9 +19,9 @@ The [drawing reproduced by Chicagology](https://chicagology.com/wp-content/theme
 
 ## Limits
 
-The photographs do not identify which end they show. Both ends repeat the same arrangement. The long sides retain the earlier count of 42 upper lights. The corner posts, recess depths, oval grille pattern, fanlight, door panels, step count, finishes and colors are estimates. The four corner lanterns are open. The central one encloses the stack. The photographs do not establish the flags displayed on July 1.
+Both ends repeat the same arrangement. The long sides have 48 upper lights, and the south, east and west walls follow the arrangement of the north end. The corner posts, recess depths, oval grille pattern, fanlight, door panels, step count, finishes and colors are estimates. The four corner lanterns are open. The central one encloses the stack. The photographs do not establish the flags displayed on July 1.
 
-See [the dimensions and conflicting accounts](STOCK-YARDS.md#cold-storage-house) for the [Official Directory, p. 197](https://archive.org/details/officialdirector00worl/page/197/mode/1up), [Flinn, p. 164](https://archive.org/details/officialguidetow00flin/page/164/mode/1up) and Bancroft. The mapped outline and 46 m central height remain unchanged. That height is lower than either published figure and remains unresolved.
+See [the dimensions and conflicting accounts](STOCK-YARDS.md#cold-storage-house) for the [Official Directory, p. 197](https://archive.org/details/officialdirector00worl/page/197/mode/1up), [Flinn, p. 164](https://archive.org/details/officialguidetow00flin/page/164/mode/1up) and Bancroft. The mapped outline is unchanged: it is 88.6 m long against a published 255 ft (77.7 m). The central tower now has the height measured in Campbell's view.
 
 ## Verification
 

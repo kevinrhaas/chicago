@@ -308,6 +308,7 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab,ro
         if(!light) graded(p,at(i,skin_+.7),at(i+1,skin_+.7),q,stone,sill);
         if(!light) face(trim,[p[0],p[1],skin_-.07],[q[0],q[1],skin_-.07],[q[0],q[1]+.17,skin_-.07],[p[0],p[1]+.17,skin_-.07]);
       }
+      floor(f,l,t,z+.05,depth);
       face(sill,[l,5.1,depth],[t,5.1,depth],[t,5.1,skin_+.7],[l,5.1,skin_+.7]);
       if(!light) face(stone,[l,5.1,z],[l,5.1,skin_],[l,BAY.sill,skin_],[l,BAY.sill,z]);
       if(!light) face(stone,[t,5.1,skin_],[t,5.1,z],[t,BAY.sill,z],[t,BAY.sill,skin_]);
@@ -807,6 +808,7 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab,ro
       if(s>0) f.face(stone,[F,low,z],[F,low,2.3],[F,P.capital+.1,2.3],[F,P.capital+.1,z]);
       else f.face(stone,[-F,low,2.3],[-F,low,z],[-F,P.capital+.1,z],[-F,P.capital+.1,2.3]);
       reveal(f,c,R,low,P.spring,z,back,n,stone,sill);
+      floor(f,c-R,c+R,z+.05,back);
       bow(f,c,P.spring,back,[[PAV.room-c*s-1.52,0,sill],[R+.02,0]],0,PI,n);
       if(light) continue;
       bow(f,c,P.spring,z,[[R,0,stone],[R,.1],[R+.26,.1,sill],[R+.29,.2,trim],[R+.52,.2,sill],[R+.55,.3,trim],[R+.7,.36,trim],[R+.84,.28,sill],[R+.88,0]],0,PI,28);
@@ -870,7 +872,7 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab,ro
     const P=PAV, c=P.arch, h=P.room-c, cut=1.5, s=h-cut, near=c-h, far=c+h, sp=P.spring, R=s;
     const pt=(u,v,y)=>[-u,y,v];
     const inside=(color,...g)=>L.face(color,...g);
-    inside(stone,pt(far,near,low+.03),pt(near,near,low+.03),pt(near,far,low+.03),pt(far,far,low+.03));
+    inside(paved,pt(far+4.2,near,STEP),pt(near,near,STEP),pt(near,far+4.2,STEP),pt(far+4.2,far+4.2,STEP));
     // Walls are set out by w along them: [the wall's point at w and height y, set back k].
     const walls=[[(w,y,k=0)=>pt(far+k,c+w,y),-h,s],[(w,y,k=0)=>pt(c-w,far+k,y),-s,h]];
     const n=light?4:14, paint='#6d5a45', frieze='#8f7f68';
@@ -959,7 +961,7 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab,ro
     round(()=>{for(let i=0;i<rim.length;i++) for(let j=0;j<steps;j++) {
       const a=rim[i],b=rim[(i+1)%rim.length],t=j/steps,u=(j+1)/steps;
       const v=(p,k)=>{const [x,z,y]=sky(p,k);return pt(x,z,y);};
-      const tone=j===steps-1?'#8d7c62':j%2?'#7d6c55':'#857459';
+      const tone=j===steps-1?'#92938b':j%2?'#7e827d':'#868983';
       if(j===steps-1) inside(tone,v(a,t),v(b,t),v(b,1)); else inside(tone,v(a,t),v(b,t),v(b,u),v(a,u));
     }},50);
   }
@@ -1070,9 +1072,16 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab,ro
     f.face(trim,[r-t,y+t,z-.05],[r,y,z-.012],[r,h,z-.012],[r-t,h-t,z-.05]);
   }
   // Behind each smaller arch a high passage leads to the doors. Plate 3 sees daylight in it.
+  // A step up from the ground to a paved floor, across an opening.
+  const STEP=.12, paved='#d3c9b6';
+  function floor(f,l,r,z,back) {
+    if(!light) f.panel(l,r,z,low,STEP,stone);
+    f.face(paved,[l,STEP,z],[r,STEP,z],[r,STEP,back],[l,STEP,back]);
+  }
   function passage(f,c,r) {
     const z=3.0, back=8.2, w=r+.45, top=14.2, door=3.08;
-    f.face(stone,[c-w,.02,z],[c+w,.02,z],[c+w,.02,back],[c-w,.02,back]);
+    floor(f,c-r,c+r,GATE.wall+.05,z);
+    f.face(paved,[c-w,STEP,z],[c+w,STEP,z],[c+w,STEP,back],[c-w,STEP,back]);
     f.graded([c-w,low,z],[c-w,low,back],[c-w,top,back],[c-w,top,z],wall,sill);
     f.graded([c+w,low,back],[c+w,low,z],[c+w,top,z],[c+w,top,back],sill,wall);
     f.face(sill,[c-w,top,back],[c+w,top,back],[c+w,top,z],[c-w,top,z]);

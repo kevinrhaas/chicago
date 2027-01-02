@@ -28,13 +28,18 @@ export const STAFF_HALLS_1893 = new Set([
  *  bits are zero, so the halls' coat still reads kind 0 (plain painted face). */
 export const STAFF_TAG = 64;
 
-/** Tag the triangles of `runs` ([first, end) in triangles) in a per-vertex byte array, leaving
+/** The same coat without the cast joints near the ground. Official Views 3 and 5 show the piers and
+ *  pedestals of Manufactures smooth from the foot up. */
+export const SMOOTH_TAG = 128;
+export const SMOOTH_HALLS_1893 = new Set(['manufactures_liberal_arts']);
+
+/** Tag the triangles of `runs` ([first, end) in triangles, and the tag if not STAFF_TAG) in a per-vertex byte array, leaving
  *  every vertex that already carries a finish (glass, metal, wood, skylight) alone. */
 export function tagStaffRuns(faces, runs) {
   let tagged = 0;
-  for (const [first, end] of runs ?? []) {
+  for (const [first, end, tag = STAFF_TAG] of runs ?? []) {
     for (let v = first * 3; v < end * 3 && v < faces.length; v++) {
-      if (faces[v] === 0) { faces[v] = STAFF_TAG; tagged++; }
+      if (faces[v] === 0) { faces[v] = tag; tagged++; }
     }
   }
   return tagged;

@@ -66,7 +66,9 @@ The cameras are estimates. The pale edge below the crown is particularly uncerta
 
 The model uses the engineering account's **236 ft 6 in (72.085 m) summit**, 152 ft clerestory width and 21 ft rise. The 380 ft outside span contains 368 ft between bearings. Eighteen main arches stand 50 ft apart with a 73 ft 6 in middle bay. [Flinn, Official Guide, pp. 91–93](https://archive.org/details/officialguidetow00flin/page/91/mode/2up) reports a 245.6 ft roof, a 382 ft span and 27 trusses. The engineering account identifies individual truss types and gives sections through both axes. Its dimensions also bring the roof closer to two independent photographs, so they take precedence here.
 
-**Photograph checks.** Distances below compare the same photographed corners with the old and new upper eaves projected from unchanged cameras. The old and new points come from the mesh. The earlier plate 1 register used approximate control positions. These are checks on the visible corners of the clerestory, distinct from the higher centre of the ridge.
+**Superseded by measurement.** Six photographs (Official Views 1, 2, 3, 5 and 21, and Campbell, vol. 1, p. 316) were later fitted together with the walls, gates and roof free and the surveyed plan fixed. They put the lantern's sill at 59.0 m, its eave at 62.3 m and the ridge at **67.84 m, give or take 0.3 m** (222 ft 7 in). A ridge at the printed 72.085 m leaves errors many times larger, or needs walls about 4 m off the plot. The model now uses the measured heights and keeps the engineering account's arch spacing and profile. See [MANUFACTURES-VIEWS.md](MANUFACTURES-VIEWS.md#measured-on-six-photographs).
+
+**Earlier photograph checks.** Distances below compare the same photographed corners with the old and new upper eaves projected from unchanged cameras. The old and new points come from the mesh. The earlier plate 1 register used approximate control positions. These are checks on the visible corners of the clerestory, distinct from the higher centre of the ridge.
 
 | View | Former error (px) | Revised error (px) |
 | --- | --- | --- |
