@@ -92,7 +92,10 @@
    "residual_px": {
     "median": 1.4,
     "max": 9.2
-   }
+   },
+   "hide": ["basin:.*:spray"],
+   "hide_note": "The fountain jets are left out of the comparison: none is playing in this plate.",
+   "compare_time": "10:00"
   },
   {
    "id": "official-views-17",
@@ -161,7 +164,10 @@
    "residual_px": {
     "median": 1.6,
     "max": 8.2
-   }
+   },
+   "near_m": 20,
+   "near_note": "Things nearer than this are left out: small objects on the walk stand where the plate does not show them, and the surveyed canal bridge differs by a few metres from the plate.",
+   "compare_time": "10:00"
   },
   {
    "id": "official-views-15",
@@ -229,7 +235,10 @@
    "residual_px": {
     "median": 1.7,
     "max": 8.7
-   }
+   },
+   "near_m": 20,
+   "near_note": "Things nearer than this are left out: small objects on the walk stand where the plate does not show them, and the surveyed canal bridge differs by a few metres from the plate.",
+   "compare_time": "10:00"
   },
   {
    "id": "official-views-115",
@@ -270,7 +279,12 @@
    "residual_px": {
     "median": 1.2,
     "max": 5.1
-   }
+   },
+   "hide": ["basin:.*:spray"],
+   "hide_note": "The fountain jets are left out of the comparison: none is playing in this plate.",
+   "near_m": 20,
+   "near_note": "Things nearer than this are left out: small objects on the walk stand where the plate does not show them, and the surveyed canal bridge differs by a few metres from the plate.",
+   "compare_time": "10:00"
   },
   {
    "id": "official-views-24",
@@ -286,7 +300,10 @@
     "eye_en": [4792.765955948657, -11919.734108825576, 12.48502207723534],
     "yaw_deg": 159.0473009522893,
     "pitch_deg": 0.3885957983887736
-   }
+   },
+   "hide": ["basin:.*:spray"],
+   "hide_note": "The fountain jets are left out of the comparison: none is playing in this plate.",
+   "compare_time": "10:00"
   }
  ],
  "measured_m": {
@@ -298,11 +315,52 @@
    [144, -87],
    [144, 87],
    [205.6, -79],
-   [213.8, 89.6]
+   [213.8, 89.6],
+   [499, -88.7]
   ],
   "flagstaffs_a": 60.5
  },
  "differences": [
+  {
+   "what": "Six rostral columns, not four: plates 12, 16 and 115 show two more at the lake end, one sighted again in Campbell. Three tiers of prows on two sides and eagles on the pedestal, from plates 5 and 25.",
+   "status": "fixed"
+  },
+  {
+   "what": "Peristyle: twelve wide-set columns in each front rank, four ranks to a wing, with a figure over every column; the upper works carried to Music Hall and the Casino.",
+   "status": "fixed"
+  },
+  {
+   "what": "The Casino and Music Hall parapets meet the Peristyle parapet, as in plate 115; the Casino has a pitched roof and deep portico.",
+   "status": "fixed"
+  },
+  {
+   "what": "The chocolate pavilions are half as large again (plates 14 and 115).",
+   "status": "fixed"
+  },
+  {
+   "what": "The Republic’s cape hangs in narrow loops from two gathers, from plate 17.",
+   "status": "fixed"
+  },
+  {
+   "what": "Obelisk of the lion fountain about 50 m over the water by plate 24; Flinn prints sixty feet.",
+   "status": "fixed"
+  },
+  {
+   "what": "Machinery’s east porch, its columns and dated frieze, and the Colonnade with its station arch.",
+   "status": "fixed"
+  },
+  {
+   "what": "The halls stand unevenly either side of the axis by about 7.8 m on the survey, so no one camera fits both the halls and the Republic in plate 115.",
+   "status": "open"
+  },
+  {
+   "what": "Campbell’s foreground bridge stands about 14 m north of the surveyed Peristyle bridge and is not built there.",
+   "status": "open"
+  },
+  {
+   "what": "The orthochromatic plates make foliage darker than it looked; the colour of the lawns and trees is ours.",
+   "status": "not settled"
+  },
   {
    "what": "The Basin had earth banks and a balustrade at the water; it has a tall white wall with posts, landings with steps, lawns, flower beds and lamps.",
    "status": "fixed"

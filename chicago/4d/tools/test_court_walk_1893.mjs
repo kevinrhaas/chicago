@@ -36,10 +36,15 @@ const route = [
   [4674.639, -11998.777], [4745.436, -11980.568], [basin.local_e, basin.local_n],
   [4800.204, -11974.285],
   // round the west of the Columbian Fountain, where the photographs place it
-  [4787.699, -11989.796], [4802.963, -12028.937], [4832.697, -12050.865], [4879.825, -12068.266],
+  [4787.699, -11989.796], [4802.963, -12028.937], [4832.697, -12050.865],
+  // round the south of the prow column's pedestal, which plates 21 and 22 set at the bridge's foot
+  [4866.997, -12069.382], [4874.846, -12072.606], [4879.825, -12068.266],
   // and round the rostral column at the bridge's foot
-  [4877.463, -12073.681], [4883.629, -12088.445], [4937.486, -12180.121], [4950.151, -12216.663], [4968.693, -12234.850],
-  [4997.843, -12226.970], [5019.202, -12207.919], [4998.171, -12164.935],
+  [4877.463, -12073.681], [4883.629, -12088.445],
+  // between Machinery's east porch and the balustraded bed beside the canal (plate 21)
+  [4904.592, -12136.043], [4911.242, -12139.768], [4923.189, -12168.373], [4923.596, -12176.873],
+  [4940.814, -12216.281], [4958.982, -12232.535], [4969.347, -12236.334],
+  [4997.843, -12226.970], [5019.202, -12207.919], [5023.563, -12192.557], [5008.223, -12154.532], [4966.986, -12055.797],
   [4954.768, -12044.712], [4957.040, -12019.292], [5179.315, -11909.065],
   [5219.175, -11898.748], [finish.local_e, finish.local_n],
 ];
@@ -135,7 +140,7 @@ for (const detail of ['full', 'light']) {
       metres += before - distance();
     }
   }
-  assert.ok(metres > 1450 && metres < 1490);
+  assert.ok(metres > 1480 && metres < 1520, `the walk measures ${metres} m`);
 
   // Walk each approach, crossing and descent continuously. Compare the
   // walker's floor with the actual mesh, independent of the deck profile.

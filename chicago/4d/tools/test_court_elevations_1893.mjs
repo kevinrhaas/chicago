@@ -165,9 +165,9 @@ function machinery(mesh, site) {
     for (const dx of [-2.9,2.9]) near(depth(center+dx,2.55,25), 1.2, .5, 'Machinery pier');
     near(depth(center,9), 5.2, .5, 'Machinery open gallery above central arch');
     for (const dx of [-7.28,-2.9,2.9,7.28]) near(depth(center+dx,9), 1.3, .4, 'Machinery gallery column');
-    // Louvres and inset upper eave of the broadened roof monitor.
-    near(depth(s*70,22.63), 13, .35, 'Machinery roof louvres');
-    near(depth(s*70,25), 15.1, .35, 'Machinery upper eave');
+    // Louvres and inset upper eave of the broadened roof monitor, at the heights plate 24 gives the roofs.
+    near(depth(s*70,25.1), 13, .35, 'Machinery roof louvres');
+    near(depth(s*70,27.86), 15.1, .35, 'Machinery upper eave');
   }
 }
 
@@ -256,7 +256,7 @@ for (const [id, summit, inspect] of [
   ['administration_building_1893', 82.3, administration],
   ['electricity_building', 51.51, electricity],
   ['agriculture_hall', 46.13, agriculture],
-  ['machinery_hall', 60, machinery],
+  ['machinery_hall', 69.8, machinery], // towers 69.8 m in Official Views plate 24, fitted to the surveyed walls; they were drawn at 60
   ['mines_mining', 43.43, mines],
   ['manufactures_liberal_arts', 67.84, manufactures],
 ]) {

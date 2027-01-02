@@ -57,8 +57,9 @@ const ground = () => 180.4;
 for (const id of ['exposition_music_hall', 'exposition_casino']) {
   const record = sites.find((s) => s.id === id);
   assert.equal(halls.get(id), drawMusicHall, `${id} has its own drawer`);
-  assert.equal(record.parts[0].height_m, 21, 'the recorded parapet height stands');
-  assert.equal(record.parts[1].height_m, 26.3, 'the recorded lantern height stands');
+  // Plates 12 and 115: each hall's parapet runs level with the Peristyle's, and the Casino's roof rises higher.
+  assert.equal(record.parts[0].height_m, 23.6, 'the parapet height read from the plates stands');
+  assert.equal(record.parts[1].height_m, id === 'exposition_casino' ? 30.3 : 28.6, 'the lantern height read from the plates stands');
   const ring = courtFirst(record.parts[0].pts);
   const mid = (i) => [0, 1].map((k) => (ring[i][k] + ring[(i + 1) % 4][k]) / 2);
   const side = (i) => Math.hypot(ring[(i + 1) % 4][0] - ring[i][0], ring[(i + 1) % 4][1] - ring[i][1]);
@@ -88,9 +89,9 @@ for (const id of ['exposition_music_hall', 'exposition_casino']) {
     assert.ok(count > 4000, `${id} ${detail}: modelled, not a box (${count} vertices)`);
     assert.ok(glass > 300 && doors >= 30, `${id} ${detail}: windows and doors (${glass}, ${doors})`);
     assert.equal(tagged * 3, count, 'every triangle of the hall is in a staff run');
-    // the lantern at 26.3 m and the obelisks over the parapet set the top; nothing higher
-    const rise = top - 180.4;
-    assert.ok(rise > 26 && rise < 27.2, `${id} ${detail}: rises ${rise.toFixed(2)} m`);
+    // the lantern and the obelisks over the parapet set the top; nothing higher
+    const rise = top - 180.4, roof = record.parts[1].height_m;
+    assert.ok(rise > roof - .3 && rise < roof + 1.4, `${id} ${detail}: rises ${rise.toFixed(2)} m`);
     // the cornice, steps and balconies stay within 2.6 m of the traced footprint
     const es = record.parts[0].pts.map((p) => p[0]), ns = record.parts[0].pts.map((p) => p[1]);
     assert.ok(box.min.x > Math.min(...es) - 2.6 && box.max.x < Math.max(...es) + 2.6, `${id}: east-west bounds`);

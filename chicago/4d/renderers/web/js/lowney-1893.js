@@ -3,15 +3,30 @@
 // the fit, including how much of the circle on the plan is left as paving.
 import { lettering } from './fair-signs-1893.js';
 
+const scaled = ({vertex,strip,slab},up)=>({
+  vertex:(p,h,...rest)=>vertex(p,up(h),...rest),
+  strip:(p,q,lo,hi,...rest)=>strip(p,q,up(lo),up(hi),...rest),
+  slab:(pts,h,...rest)=>slab(pts,up(h),...rest),
+});
+
 export function drawLowney(record, datum, bottom, {light, vertex, strip, slab, walkEdges, decks}) {
   const part = record.parts[0];
   const center = [0,1].map(i => part.pts.reduce((s,p)=>s+p[i],0)/part.pts.length);
+  // Everything below is in the units of the plate 14 fit, which assumed a building ten
+  // metres high. The visitor in front of it and the Peristyle behind show that it stood
+  // half as high again, and that size fills the circle on the plan (LOWNEY.md).
+  const size = Math.hypot(part.pts[0][0]-center[0],part.pts[0][1]-center[1])/5.32;
+  const up = h=>datum+(h-datum)*size;
+  ({vertex,strip,slab} = scaled({vertex,strip,slab},up));
+  const named = record.id==='lowney_pavilion';
   const tau = 2*Math.PI, bays = 20, step = tau/bays, front = Math.PI-.145*step;
   const radius = 4.709, shop = 3.11, floor = .074;
   const plaster = part.wall, edge = '#fff4dc', shade = '#c6bba4', warm = '#dcd0b7';
   const glass = '#364147', shadow = '#46372b', bronze = '#66503a', ink = '#472f22';
-  const count = light ? 40 : 80;
-  const xy = (a,r,o=center) => [o[0]+r*Math.cos(a),o[1]+r*Math.sin(a)];
+  // The Menier house is only seen from afar: in Light it keeps its outline and its ring of columns.
+  const plain = light && !named;
+  const count = plain ? 20 : light ? 40 : 80;
+  const xy = (a,r,o=center) => [o[0]+r*size*Math.cos(a),o[1]+r*size*Math.sin(a)];
   const ring = (r,n,o=center) => Array.from({length:n},(_,i)=>xy(i*tau/n,r,o));
   // Coordinates on a curved panel are arc angle, radius, height.
   function face(color, a,b,c,d) {
@@ -38,13 +53,13 @@ export function drawLowney(record, datum, bottom, {light, vertex, strip, slab, w
   const apron=ring(5.32,count);
   turn(center,count,[[5.29,bottom-datum],[5.29,.038,shade],[5.32,.055,edge],[5.32,floor,warm]]);
   slab(apron,datum+floor,warm);
-  decks?.push({id:record.id+':apron',pts:apron,y:datum+floor});
+  decks?.push({id:record.id+':apron',pts:apron,y:up(datum+floor)});
   function obstacle(pts) { walkEdges(part,[...pts,pts[0]]); }
   obstacle(ring(shop+.106,40));
 
   // Small pots tucked beside the windows, as in the detail
   // at the foot of the photograph. Leave the inner circuit unobstructed.
-  for (const i of [-4,-3,.7,3]) {
+  if (!plain) for (const i of [-4,-3,.7,3]) {
     const o=xy(front+i*step,3.414);
     obstacle(ring(.15,8,o));
     turn(o,8,[[.115,floor],[.116,.149,shadow],[.083,.2,bronze],[.14,.454,shadow],
@@ -81,16 +96,16 @@ export function drawLowney(record, datum, bottom, {light, vertex, strip, slab, w
       if (door) panel(m+.017,m+.026,shop+.065,.98,1.33,'#b89956');
     }
   }
-  turn(center,40,[[shop+.07,floor],[shop+.07,.43,bronze],[shop+.095,.47,shade],
+  turn(center,plain?20:40,[[shop+.07,floor],[shop+.07,.43,bronze],[shop+.095,.47,shade],
     [shop,.47,edge]]);
-  turn(center,40,[[shop+.08,2.04],[shop+.08,2.1,bronze]]);
-  turn(center,40,[[shop,3.09],[shop+.12,3.09,shade],[shop+.12,3.17,plaster],
+  turn(center,plain?20:40,[[shop+.08,2.04],[shop+.08,2.1,bronze]]);
+  turn(center,plain?20:40,[[shop,3.09],[shop+.12,3.09,shade],[shop+.12,3.17,plaster],
     [shop+.07,3.2,edge],[shop+.07,3.82,warm],[shop+.13,3.85,shade],[shop+.13,3.97,edge],[shop,3.97,warm]]);
 
   for (let i=0;i<bays;i++) {
     const o=xy(front+i*step,radius);
     obstacle(ring(.37,12,o));
-    turn(o,light?8:16,light?
+    turn(o,plain?5:light?8:16,plain?[[.33,floor],[.25,4.5,plaster],[.37,5.136,warm]]:light?
       [[0.37,floor],[0.37,.24,warm],[0.27,.3,plaster],[0.23,4.53,plaster],[0.37,5.136,warm]]:
       [[0.37,floor],[0.37,.16,plaster],[0.29,.19,shade],[.37,.23,edge],[0.27,.3,plaster]]);
     if (light) continue;
@@ -155,15 +170,15 @@ export function drawLowney(record, datum, bottom, {light, vertex, strip, slab, w
       }
     },text,0,y,0,width,cap,ink);
   }
-  sign('CHOCOLATE BON BONS.',Math.PI-0.33,1.55);
-  sign('LOWNEY',Math.PI+0.425,0.82);
+  // No picture at hand reads the lettering on the Menier house by the Casino.
+  if (named) { sign('CHOCOLATE BON BONS.',Math.PI-0.33,1.55); sign('LOWNEY',Math.PI+0.425,0.82); }
 
   if (!light) {
     // The shop fascia shows CHOCO…ECTIONS. The intervening letters
     // are a reading of the gap, documented in LOWNEY.md.
-    sign('CHOCOLATE CONFECTIONS.',Math.PI+.432,1.41,shop+.07,3.54,.085);
-    turn(center,40,[[shop+.068,3.34],[shop+.086,3.375,edge],[shop+.068,3.396,shade]]);
-    turn(center,40,[[shop+.07,.16],[shop+.09,.18,warm],[shop+.07,.21,shade]]);
+    if (named) sign('CHOCOLATE CONFECTIONS.',Math.PI+.432,1.41,shop+.07,3.54,.085);
+    turn(center,plain?20:40,[[shop+.068,3.34],[shop+.086,3.375,edge],[shop+.068,3.396,shade]]);
+    turn(center,plain?20:40,[[shop+.07,.16],[shop+.09,.18,warm],[shop+.07,.21,shade]]);
     for (let j=0;j<120;j++) {
       const t=tau*j/120;
       panel(t-.016,t+.016,shop+.119,3.762,3.828,plaster);
@@ -172,7 +187,7 @@ export function drawLowney(record, datum, bottom, {light, vertex, strip, slab, w
 
   // The crest is a row of open scallops. The drum behind carries
   // round-headed lights alternating with recessed relief panels.
-  const scallops=light?72:108;
+  const scallops=plain?0:light?72:108;
   for (let i=0;i<scallops;i++) {
     const m=tau*i/scallops;
     const arc=(t,r)=>[m+r*Math.cos(t)/4.92,4.92,6.04+r*Math.sin(t)];
@@ -215,7 +230,7 @@ export function drawLowney(record, datum, bottom, {light, vertex, strip, slab, w
 
   // Seven staggered courses on a shallow cap. Each scale projects
   // beyond the conical backing and overlaps the course beneath it.
-  const cap = part.height_m-0.58, rim=3.19;
+  const tip = part.height_m/size, cap = tip-0.58, rim=3.19;
   const height = r=>cap-(cap-7.54)*Math.pow(r/rim,1.71);
   const sections=Array.from({length:9},(_,i)=>rim-i*(rim-.23)/8);
   turn(center,count,sections.map(r=>[r,height(r),part.roof]));
@@ -224,7 +239,7 @@ export function drawLowney(record, datum, bottom, {light, vertex, strip, slab, w
       const inner=.2+i*.418, outer=inner+.418, n=14+i*9;
       for (let j=0;j<n;j++) {
         const a=tau*(j+(i%2)*.5)/n, w=Math.PI/n;
-        const tint=(j+2*i)%3 ? '#acb4a7' : '#b7bcaf';
+        const tint=(j+2*i)%3 ? '#d6cebb' : '#e1dac8';
         const tile=(t,r)=>[t,r,height(r)+.035+.18*(r-inner)];
         const l=tile(a-w,outer-.13),r=tile(a+w,outer-.13);
         face(tint,l,r,tile(a+w,inner),tile(a-w,inner));
@@ -236,6 +251,6 @@ export function drawLowney(record, datum, bottom, {light, vertex, strip, slab, w
   }
   turn(center,12,[[.25,height(.26)],[.23,cap+.09,warm],[.17,cap+.18,plaster],
     [.32,cap+.29,shade],[.23,cap+.31,plaster],[.195,cap+.43,warm],[.25,cap+.51,plaster],
-    [.25,part.height_m,edge]]);
-  slab(ring(.25,12),datum+part.height_m,edge);
+    [.25,tip,edge]]);
+  slab(ring(.25,12),datum+tip,edge);
 }

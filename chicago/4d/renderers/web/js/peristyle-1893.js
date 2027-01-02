@@ -127,13 +127,52 @@ export function createCustom(building, ground, confidence, detail, route = null)
 
   // The bell flares into a square abacus above a tapered, fluted shaft.
   // Keep the taper of the 96 promenade supports for the shared staff finish.
-  function shaft(x, z, base, top, r, count) {
-    const h = top - base;
-    add(new THREE.CylinderGeometry(r - h * 0.01452, r, h, count, 1, true),
-      x, base + h / 2, z, stone);
-    add(new THREE.CylinderGeometry(r + 0.12, r - h * 0.01452, 1.12, light ? 5 : 12, 1, true),
-      x, top - 0.36, z, shadow);
-    if (!light) box(x, top - 0.1, z, 2 * r + 0.34, 0.24, 2 * r + 0.34, trim);
+  // Plate 14 shows the capitals close to: two ranks of leaves under corner scrolls.
+  function shaft(x, z, base, top, r, count, { rich = false, inner = false } = {}) {
+    const h = top - base, neck = r - h * 0.01452;
+    if (light) {
+      add(new THREE.CylinderGeometry(neck, r, h, count, 1, true), x, base + h / 2, z, stone);
+      add(new THREE.CylinderGeometry(r + 0.12, neck, 1.12, 5, 1, true), x, top - 0.36, z, shadow);
+      return;
+    }
+    // Twenty flutes: the section steps in between one arris and the next.
+    const flutes = new THREE.CylinderGeometry(neck, r, h, 40, 1, true), p = flutes.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const k = (i % 41) % 2 ? .93 : 1;
+      p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k);
+    }
+    flutes.computeVertexNormals();
+    add(flutes, x, base + h / 2, z, stone);
+    add(new THREE.LatheGeometry([[r * 1.32, 0], [r * 1.32, .16], [r * 1.12, .24], [r * 1.22, .38], [r * .9, .54]]
+      .map(q => new THREE.Vector2(...q)), 16), x, base + .02, z, trim);
+    const tall = rich ? 1.9 : 1.5, foot = top - tall;
+    add(new THREE.LatheGeometry([[neck * .9, 0], [neck * 1.12, .08], [neck * .96, .17], [neck * .98, tall * .6],
+      [neck * 1.42, tall - .2]].map(q => new THREE.Vector2(...q)), rich ? 16 : 12), x, foot, z, shadow);
+    if (inner) { box(x, top - 0.1, z, neck * 2.9, 0.24, neck * 2.9, trim); return; }
+    const leaves = [];
+    for (const [low, high, bow, off] of [[.17, tall * .5, .3, 0], [.3, tall * .76, .4, .5]]) for (let i = 0; i < 8; i++) {
+      const t = (i + off) * Math.PI / 4, c = Math.cos(t), q = Math.sin(t);
+      const at = (u, w, v) => [c * (neck + u) - q * w, v, q * (neck + u) + c * w];
+      const stem = [[.03, .24, low], [.09, .25, low + (high - low) * .6], [bow, .15, high], [bow * .95, .05, high - .2]];
+      for (let k = 1; k < stem.length; k++) {
+        const [a, w, v] = stem[k - 1], [b, m, g] = stem[k];
+        const [A, B, C, D] = [at(a, -w, v), at(a, w, v), at(b, m, g), at(b, -m, g)];
+        // Wound outward for the outer side of each leaf, and again for its curl.
+        leaves.push(...A, ...C, ...B, ...A, ...D, ...C);
+        if (k > 1) leaves.push(...A, ...B, ...C, ...A, ...C, ...D);
+      }
+    }
+    for (let i = 0; i < 4; i++) {
+      const t = Math.PI * (i + .5) / 2, g = new THREE.CylinderGeometry(.22, .22, .3, 10);
+      g.rotateX(Math.PI / 2).rotateY(-t);
+      add(g, x + Math.cos(t) * neck * 1.55, top - .44, z + Math.sin(t) * neck * 1.55, trim);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(leaves, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(leaves.length / 3 * 2), 2));
+    g.computeVertexNormals();
+    add(g, x, foot, z, stone);
+    box(x, top - 0.1, z, neck * 2.9, 0.24, neck * 2.9, trim);
   }
 
   // Plate 13 and Jackson show a dark round-headed doorway between two
@@ -271,18 +310,23 @@ export function createCustom(building, ground, confidence, detail, route = null)
     add(g, x, y, face * (z + depth / 2), color);
   }
 
-  // The present shoreline leaves unequal runs. Divide the guide's 96
-  // shafts into two facing ranks, with similar spacing on the two banks.
-  const first = Math.round(48 * (lengths[0] - pier) / (lengths[0] + lengths[1] - pier * 2));
-  for (const [side, length, bays] of [[-1, lengths[0], first], [1, lengths[1], 48 - first]]) {
+  // Plates 12 and 115 count twelve columns along each wing, widely spaced with
+  // daylight between, and plate 14 shows more ranks close behind them. Four ranks
+  // of twelve on each bank make the guide's 96. The shoreline leaves unequal runs,
+  // so the north bank's bays are wider. Each wing met the hall beyond it: carry the
+  // upper works over the gap left by the plan, with the passage open underneath.
+  const bays = 12, ranks = [-4.75, -1.6, 1.6, 4.75], parapet = walk + 2.05;
+  for (const [side, length, join] of [[-1, lengths[0], .9], [1, lengths[1], 5.9]]) {
     const run = length - pier;
     const centreX = side * (radius + pier + run / 2);
+    const long = run + join, topX = side * (radius + pier + long / 2);
     box(centreX, 0.65, 0, run, 1.3, 12, shadow);
     box(centreX, 1.43, 0, run, 0.3, 11.8, stone);
-    box(centreX, upper + 1.45, 0, run, 2.9, 11.8, stone);
-    box(centreX, upper + 0.18, 0, run, 0.36, 12.2, trim);
-    box(centreX, walk - 0.91, 0, run, 0.5, 12.24, shadow);
-    box(centreX, wingTrim.y, 0, run, 0.7, wingTrim.depth, trim);
+    if (!light) for (const [y, out] of [[.42, 13.1], [.84, 12.56]]) box(centreX, y - 1, 0, run, 2, out, stone);
+    box(topX, upper + 1.45, 0, long, 2.9, 11.8, stone);
+    box(topX, upper + 0.18, 0, long, 0.36, 12.2, trim);
+    box(topX, walk - 0.91, 0, long, 0.5, 12.24, shadow);
+    box(topX, wingTrim.y, 0, long, 0.7, wingTrim.depth, trim);
     const pierX = side * (radius + pier / 2);
     box(pierX, (attic - footing) / 2, 0, pier, attic + footing, 12.2, stone);
     box(pierX, spring - 0.34, 0, pier, 0.68, 12.88, trim);
@@ -295,17 +339,19 @@ export function createCustom(building, ground, confidence, detail, route = null)
     innerPortal(side);
     pierGroup(side, pierX);
 
-    // The facing rank in plate 12 has a figure over every other bay.
-    // The Republic hides part of the north rank. Repeat the spacing.
-    for (let i = 0; i < bays; i += 2) {
+    // A figure over every column (plates 12, 13, 14 and 115). Plate 12 also shows
+    // the lakeward row behind them.
+    for (let i = 0; i < bays; i++) {
       const x = side * (radius + pier + run * (i + 0.5) / bays);
-      addFigure(add, x, walk + 1.26, 5.25, i / 2 + (side < 0 ? 3 : 0), light);
+      addFigure(add, x, parapet + .12, 5.25, i * 3 + (side < 0 ? 3 : 0), light);
+      if (!light) addFigure((g, a, y, z, tint) => add(g.rotateY(Math.PI), 2 * x - a, y, -z, tint), x, parapet + .12, 5.25, i * 5 + 1, light);
     }
     // Plate 13 gives the paired engaged columns, tablet and dark line
     // beneath the parapet rail. The return towards the lake is inferred.
     for (const face of [-1, 1]) {
-      box(centreX, walk + 1.14, face * 5.25, run, 0.24, 0.73, trim);
-      if (light) box(centreX, walk + 0.5, face * 5.25, run, 1.04, 0.38, shadow);
+      box(topX, parapet - .14, face * 5.25, long, 0.28, 0.73, trim);
+      if (light) box(topX, walk + .95, face * 5.25, long, 1.9, 0.38, shadow);
+      else box(topX, walk + .2, face * 5.25, long, .4, .66, stone);
       tablet(face, pierX, 14.1, 6.12, 4.15, 6.62, 0.11, shadow);
       tablet(face, pierX, 14.07, 6.18, 3.81, 6.29, 0.1, stone);
       box(pierX, 10.86, face * 6.26, 4.55, 0.22, 0.35, trim);
@@ -316,21 +362,29 @@ export function createCustom(building, ground, confidence, detail, route = null)
           pierX, 17.48, face * 6.31, shadow);
       }
       for (const edge of [-1, 1]) {
-        shaft(pierX + edge * 3.48, face * 5.84, 3.56, walk - 1.20, 1.06, light ? 8 : 18);
+        shaft(pierX + edge * 3.48, face * 5.84, 3.56, walk - 1.20, 1.06, light ? 8 : 18, { rich: true });
       }
       for (let i = 0; i < bays; i++) {
         const x = side * (radius + pier + run * (i + 0.5) / bays);
-        // T-4576: sixteen sides in Full (were ten): the 96 shafts meet base and bell as circles.
-        shaft(x, face * 4.8, 1.48, upper, 0.69, light ? 6 : 16);
-        if (!light) {
-          box(x, 1.8, face * 4.8, 1.62, 0.6, 1.62, trim);
-          for (const dx of [-0.25, 0.25]) {
-            add(new THREE.CylinderGeometry(0.12, 0.22, 1.08, 8, 1, true),
-              x + dx * run / bays, walk + 0.51, face * 5.25, stone);
-          }
-          if (i % 2 === 0) box(x, walk + 0.72, face * 5.25, 0.64, 1.46, 0.83, trim);
+        for (const z of ranks) if (z * face > 0) {
+          shaft(x, z, light ? 1.48 : 2.02, upper, .86, 6, { inner: Math.abs(z) < 3 });
+          if (!light) box(x, 1.8, z, 2.3, 0.46, 2.3, trim);
         }
+        if (light) continue;
+        box(x, walk + 1.07, face * 5.25, 1.5, 2.1, 1.0, stone);
+        box(x, parapet - .02, face * 5.25, 1.7, .28, 1.2, trim);
+        // Balusters between this post and the next, then a round medallion below.
+        const pitch = run / bays, next = i === bays - 1 ? pitch / 2 + join : pitch, count = Math.round((next - 1.6) / .5);
+        for (let k = 0; k < count; k++) {
+          const u = side * (.8 + (next - 1.6) * (k + .5) / count);
+          add(new THREE.LatheGeometry([[.14, 0], [.08, .2], [.19, .55], [.08, 1.1], [.14, 1.4]]
+            .map(q => new THREE.Vector2(...q)), 7), x + u, walk + .39, face * 5.25, stone);
+        }
+        add(new THREE.CylinderGeometry(.72, .72, .16, 20).rotateX(Math.PI / 2), x, upper + 1.45, face * 5.96, trim);
+        add(new THREE.TorusGeometry(.5, .09, 5, 18), x, upper + 1.45, face * 6.04, shadow);
       }
+      // A row of blocks under the cornice.
+      if (!light) for (let x = -long / 2 + .4; x < long / 2; x += .8) box(topX + x, walk - 1.28, face * 6.06, .4, .28, .36, trim);
     }
   }
 

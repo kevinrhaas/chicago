@@ -20,7 +20,8 @@
 //    over each column and obelisks at the loggia's edges and, in pairs, at the corners.
 //  - plate 27 ("View from Electricity Building, looking southeast"): the same end with the
 //    north side beside it, and a pitched roof behind the balustrade.
-// The traced footprints and the recorded heights are kept.
+// The traced footprints are kept. The heights come from plates 12, 14 and 115, where both parapets
+// run level with the Peristyle's.
 //
 // Not read from a picture, and recorded in LIBERTIES.md (L-1893-music-hall-casino-4615): the
 // lake end and the Peristyle side repeat the Court end and the north side; every dimension
@@ -35,7 +36,7 @@ export const MUSIC_HALL_LEVELS = Object.freeze({
 /** Bays on a long side: three to each end pavilion, nine between. */
 export const MUSIC_HALL_BAYS = Object.freeze({ pavilion: 3, centre: 9 });
 /** The loggia's share of the Court end, and its columns. */
-export const MUSIC_HALL_LOGGIA = Object.freeze({ share: .45, columns: 4, depth: 3.6 });
+export const MUSIC_HALL_LOGGIA = Object.freeze({ share: .45, columns: 4, depth: 5 });
 
 const signedArea = (pts) => pts.reduce((s, p, i) => {
   const q = pts[(i + 1) % pts.length];
@@ -186,8 +187,8 @@ export function drawMusicHall(record, datum, bottom, { light, strip, vertex }) {
   function column(f, x, d) {
     const n = light ? 8 : 14;
     f.block(x - .98, x + .98, d - .98, d + .98, foot, 1.3, trim);
-    const rows = [[1.3, .86], [1.55, .84], [1.7, .76], [6, .74], [10.5, .7], [14, .66],
-      [14.15, .7], [14.6, .72], [15.05, .86], [15.3, .98]];
+    const rows = [[1.3, 1.02], [1.55, 1], [1.7, .92], [6, .9], [10.5, .85], [14, .78],
+      [14.15, .82], [14.6, .84], [15.05, .95], [15.3, 1.01]];
     const at = (r, i) => f.P(x + r * Math.cos(-2 * Math.PI * i / n), d + r * Math.sin(-2 * Math.PI * i / n));
     for (let j = 1; j < rows.length; j++) for (let i = 0; i < n; i++) {
       const [h0, r0] = rows[j - 1], [h1, r1] = rows[j];
@@ -203,7 +204,10 @@ export function drawMusicHall(record, datum, bottom, { light, strip, vertex }) {
       const [h0, r0] = rows[j - 1], [h1, r1] = rows[j];
       const c0 = [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([u, v]) => f.P(x + u * r0, d + v * r0));
       const c1 = [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([u, v]) => f.P(x + u * r1, d + v * r1));
-      for (let i = 0; i < 4; i++) strip(c0[i], c0[(i + 1) % 4], Y(h0), Y(h1), trim, c1[(i + 1) % 4], c1[i]);
+      for (let i = 0; i < 4; i++) {
+        if (r1) { strip(c0[i], c0[(i + 1) % 4], Y(h0), Y(h1), trim, c1[(i + 1) % 4], c1[i]); continue; }
+        vertex(c0[i], Y(h0), trim); vertex(c0[(i + 1) % 4], Y(h0), trim); vertex(c1[0], Y(h1), trim);
+      }
     }
   }
   function figure(f, x, turn) {
@@ -280,7 +284,7 @@ export function drawMusicHall(record, datum, bottom, { light, strip, vertex }) {
   function endSide(f) {
     const wide = f.len * MUSIC_HALL_LOGGIA.share, l0 = (f.len - wide) / 2, r0 = f.len - l0;
     const deep = -MUSIC_HALL_LOGGIA.depth, cols = MUSIC_HALL_LOGGIA.columns;
-    const first = l0 + 1.02, gap = (wide - 2.04) / (cols - 1);
+    const back = '#cabb9c', first = l0 + 1.02, gap = (wide - 2.04) / (cols - 1);
     for (const [l, r] of [[0, l0], [r0, f.len]]) {
       bay(f, l, r, 0, 'arch', false, true);
       quoin(f, l, l + .9); quoin(f, r - .9, r);
@@ -295,11 +299,12 @@ export function drawMusicHall(record, datum, bottom, { light, strip, vertex }) {
     f.panel(l0, first, L.plinth, L.architrave, wall, deep); f.panel(first + (cols - 1) * gap, r0, L.plinth, L.architrave, wall, deep);
     for (let i = 0; i < cols - 1; i++) {
       const l = first + i * gap, r = l + gap, x = (l + r) / 2;
-      storey(f, l, r, L.plinth, L.belt, deep, { x, w: 1.2, y0: L.plinth + .02, y1: 5.1, door: true });
-      storey(f, l, r, L.floor, L.string, deep, { x, w: .95, y0: 8.3, y1: 12 });
-      storey(f, l, r, L.attic, L.architrave, deep, { x, w: 1, y0: 14.05, y1: 15.2 });
-      if (!light) hood(f, x, .95, 12, deep);
-      f.block(x - 1.3, x + 1.3, deep, deep + .3, L.floor + .9, L.floor + 1.12, trim, true);
+      // Plate 115 shows these openings nearly filling the space between the columns.
+      storey(f, l, r, L.plinth, L.belt, deep, { x, w: 1.95, y0: L.plinth + .02, y1: 5.8, door: true }, back);
+      storey(f, l, r, L.floor, L.string, deep, { x, w: 1.35, y0: 8.3, y1: 11.9 }, back);
+      storey(f, l, r, L.attic, L.architrave, deep, { x, w: 1.95, y0: 13.85, y1: 15.4 }, back);
+      if (!light) hood(f, x, 1.35, 12, deep);
+      f.block(x - 2, x + 2, deep, deep + .5, L.floor + .1, L.floor + 1.12, trim, true);
     }
     f.block(l0, r0, deep, deep + .14, L.belt, L.floor, trim, true);
     f.block(l0, r0, deep, deep + .08, L.string, L.attic, trim, true);
@@ -324,6 +329,31 @@ export function drawMusicHall(record, datum, bottom, { light, strip, vertex }) {
   const A = [q[1][0] + R * u[0], q[1][1] + R * u[1]], B = [q[0][0] + R * u[0], q[0][1] + R * u[1]];
   const C = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
   const E = [(q[2][0] + q[3][0]) / 2 - R * u[0], (q[2][1] + q[3][1]) / 2 - R * u[1]];
+  // The Casino's roof is pitched, with a low pediment toward the Court (plates 27 and 115).
+  if (record.id === 'exposition_casino') {
+    const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], low = base + .24 * (ridge - base);
+    const over = (p, c, d) => [p[0] + u[0] * d + (p[0] - c[0]) * .03, p[1] + u[1] * d + (p[1] - c[1]) * .03];
+    const W = mid(q[0], q[1]), F = mid(q[2], q[3]);
+    for (let i = 0; i < 4; i++) strip(q[i], q[(i + 1) % 4], Y(base), Y(low), wall);
+    for (const [l, r, top, d] of [[q[0], q[1], W, -.7], [q[2], q[3], F, .7]]) {
+      vertex(l, Y(low), trim); vertex(r, Y(low), trim); vertex(top, Y(ridge - .3), trim);
+      // Raking cornice: a lip standing out from the pediment, and the shelf at its foot.
+      const L0 = over(l, top, d), R0 = over(r, top, d), T = over(top, top, d);
+      strip(L0, R0, Y(low - .3), Y(low + .15), trim);
+      strip(l, r, Y(low + .15), Y(low + .15), trim, over(r, top, 0), over(l, top, 0));
+      strip(L0, R0, Y(low + .15), Y(low + .15), trim, r, l);
+      strip(l, r, Y(low - .3), Y(low - .3), shade, R0, L0);
+      for (const [p0, p1] of [[L0, T], [T, R0]]) {
+        const h = (z) => z === T ? ridge : low;
+        vertex(p0, Y(h(p0) - .05), trim); vertex(p1, Y(h(p1) - .05), trim); vertex(p1, Y(h(p1) + .4), trim);
+        vertex(p0, Y(h(p0) - .05), trim); vertex(p1, Y(h(p1) + .4), trim); vertex(p0, Y(h(p0) + .4), trim);
+      }
+    }
+    const e = [over(q[0], W, -.7), over(q[1], W, -.7), over(q[2], F, .7), over(q[3], F, .7)], w0 = over(W, W, -.7), f0 = over(F, F, .7);
+    strip(e[1], e[2], Y(low + .4), Y(ridge + .4), lid, f0, w0);
+    strip(e[3], e[0], Y(low + .4), Y(ridge + .4), lid, w0, f0);
+    return;
+  }
   const turns = light ? 6 : 12, outline = [A, q[2], q[3], B];
   for (let i = 1; i < turns; i++) {
     const a = i * Math.PI / turns;

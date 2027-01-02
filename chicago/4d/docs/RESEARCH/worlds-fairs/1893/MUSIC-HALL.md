@@ -16,10 +16,12 @@ The halftones are small. They settle the arrangement, the count of bays and the 
 
 ## What the model draws
 
-`renderers/web/js/music-hall-1893.js` draws both records (`exposition_music_hall`, `exposition_casino`) from the traced footprints in `data/context/1893.json`, which do not move, to the recorded 21 m parapet and 26.3 m lantern.
+`renderers/web/js/music-hall-1893.js` draws both records (`exposition_music_hall`, `exposition_casino`) from the traced footprints in `data/context/1893.json`, which do not move, to a parapet at 23.6 m and roofs at 28.6 m (Music Hall) and 30.3 m (the Casino).
+
+The earlier 21 m parapet was an estimate. In plates 12 and 115 of Official Views both parapets run level with the Peristyle's, whose height is measured, and the same plates show the Casino under a pitched roof with a pediment where Music Hall has its round-ended lantern.
 
 - Long sides: a three-bay pavilion at each end, set forward, and nine bays between giant pilasters. Each bay has an arched ground opening, an arched principal window over a balcony, and a square attic light. The middle three ground bays are doors.
-- Court end: a loggia of four columns in antis, 45% of the width, 3.6 m deep, up three steps, with three doors and three hooded windows behind. Each flanking bay has two arched windows, the upper under a pediment.
+- Court end: a loggia of four columns in antis, 45% of the width, 5 m deep, up three steps, with three doors and three hooded windows behind. Each flanking bay has two arched windows, the upper under a pediment.
 - Crown: architrave, frieze, modillion cornice, and a balustrade whose pedestals carry draped figures over the columns and pilasters and obelisks at the corners.
 - Roof: a low slope from the parapet to a raised lantern with a round Court end, a band of lights and a hipped lid.
 
@@ -27,9 +29,10 @@ The halftones are small. They settle the arrangement, the count of bays and the 
 
 Recorded as `L-1893-music-hall-casino-4615` in [LIBERTIES.md](../../../LIBERTIES.md).
 
-- Every height below the recorded parapet is scaled from the Presto halftone against that 21 m.
+- Every height below the parapet is scaled from the Presto halftone against the parapet's.
 - The lake end repeats the Court end and the Peristyle side repeats the north side. No picture read here shows either.
-- The Casino takes Music Hall's lantern. Plate 27 shows a pitched roof behind the Casino's balustrade and no more.
+- The Casino's roof follows plates 12, 27 and 115 in outline. Its pediment's filling is not resolved.
+- The links carrying the Peristyle's upper works over to each hall. Plates 12 and 115 show them from a distance only.
 - The figures are plain draped forms about 3.7 m high. Their subjects are not identified.
 - Which openings were doors on the long sides.
 

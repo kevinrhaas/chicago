@@ -52,7 +52,7 @@
             ]
           ],
           "wall": "#f3e9ce",
-          "roof": "#869a94"
+          "roof": "#62726e"
         },
         {
           "pts": [
@@ -94,7 +94,7 @@
             ]
           ],
           "wall": "#d9ceb4",
-          "roof": "#8a9894",
+          "roof": "#64736d",
           "base_m": 19.717
         },
         {
@@ -3791,7 +3791,7 @@
               -11712.489
             ]
           ],
-          "height_m": 21,
+          "height_m": 23.6,
           "style": "hall",
           "pixels": [
             [
@@ -3833,7 +3833,7 @@
               -11714.502
             ]
           ],
-          "height_m": 26.3,
+          "height_m": 28.6,
           "style": "flat",
           "pixels": [
             [
@@ -3855,7 +3855,7 @@
           ],
           "wall": "#f3e9ce",
           "roof": "#7b806c",
-          "base_m": 20.7
+          "base_m": 23.3
         }
       ],
       "source_ids": [
@@ -3888,7 +3888,7 @@
               -11915.447
             ]
           ],
-          "height_m": 21,
+          "height_m": 23.6,
           "style": "hall",
           "pixels": [
             [
@@ -3930,7 +3930,7 @@
               -11913.734
             ]
           ],
-          "height_m": 26.3,
+          "height_m": 30.3,
           "style": "pavilion",
           "pixels": [
             [
@@ -3952,7 +3952,7 @@
           ],
           "wall": "#f3e9ce",
           "roof": "#7b806c",
-          "base_m": 20.7
+          "base_m": 23.3
         }
       ],
       "source_ids": [
@@ -4056,7 +4056,7 @@
     {
       "id": "lowney_pavilion",
       "label": "Walter M. Lowney Pavilion",
-      "note": "The plan places the shop between Music Hall and the basin. Plate 14 shows a fluted colonnade, glass shopfront, lettered cornice and scaled roof. The height, colors and unseen side are estimates.",
+      "note": "The plan places the shop between Music Hall and the basin. Plate 14 shows a fluted colonnade, glass shopfront, lettered cornice and scaled roof. Its size comes from the plan and that plate together. The colors and unseen side are estimates.",
       "parts": [
         {
           "pts": [
@@ -4109,7 +4109,7 @@
               -11769.032
             ]
           ],
-          "height_m": 10,
+          "height_m": 14.55,
           "style": "rotunda",
           "pixels": [
             [
@@ -4162,7 +4162,7 @@
             ]
           ],
           "wall": "#f3e9ce",
-          "roof": "#869a94"
+          "roof": "#ddd5c3"
         }
       ],
       "source_ids": [
@@ -4174,7 +4174,7 @@
     {
       "id": "menier_pavilion",
       "label": "Chocolat Menier Pavilion",
-      "note": "The map identifies a round pavilion north of the Casino. The elevation is approximate.",
+      "note": "The map identifies a round pavilion north of the Casino. Plates 12 and 115 show it from afar as the match of the Lowney pavilion, so it is drawn to that design. Its lettering is not recorded in them.",
       "parts": [
         {
           "pts": [
@@ -4227,7 +4227,7 @@
               -11874.773
             ]
           ],
-          "height_m": 9.5,
+          "height_m": 13.43,
           "style": "rotunda",
           "pixels": [
             [
@@ -4280,8 +4280,12 @@
             ]
           ],
           "wall": "#f3e9ce",
-          "roof": "#869a94"
+          "roof": "#ddd5c3"
         }
+      ],
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "official_views_columbian_1893"
       ]
     },
     {

@@ -13,11 +13,14 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c
 }`)}`, import.meta.url);
 const THREE = await import('three');
 const { grandBasin } = await import('../renderers/web/js/grand-basin-1893.js');
+const { OBELISK } = await import('../renderers/web/js/lion-fountain-1893.js');
 const { fair_basin } = JSON.parse(await readFile(new URL('../data/context/1893.json', import.meta.url)));
 const targets = {
   republic: { summit: 38.4, check: republic },
   columbia: { summit: 16.71, check: columbia },
-  obelisk: { summit: 60*.3048, check: obelisk },
+  // Flinn prints sixty feet, but plates 19, 20 and 24 show it overtopping the Colonnade beside
+  // it: about fifty metres above the water by plate 24's fitted camera.
+  obelisk: { summit: 50, check: obelisk },
 };
 const sites = fair_basin.sites.filter(s => Object.hasOwn(targets, s.model));
 const water = fair_basin.water_m;
@@ -55,7 +58,15 @@ function carvedBarge(mesh) {
 function smoothPier(mesh) {
   const f = mesh.geometry.attributes.aFairFamily, y = mesh.geometry.attributes.position;
   assert.ok(f, 'the Republic carries its own surface byte');
-  for (let i = 0; i < f.count; i++) assert.equal(f.getX(i), y.getY(i) < 11 || i < f.array.indexOf(FAMILY.staff) ? FAMILY.carved : FAMILY.staff, 'pier smooth, figure as before');
+  // Her bare arms and neck stand on the smooth surface too; robe, wreath and eagle do not.
+  const c = mesh.geometry.attributes.color, low = f.array.indexOf(FAMILY.staff);
+  let flesh = 0;
+  for (let i = 0; i < f.count; i++) {
+    if (i < low) continue;
+    if (f.getX(i) === FAMILY.carved) { flesh++; assert.ok(y.getY(i) > 24 && c.getZ(i) > c.getX(i) * .4, 'only bare skin is smooth above the pier'); }
+  }
+  for (let i = 0; i < low; i++) assert.equal(f.getX(i), FAMILY.carved, 'the pier is smooth');
+  assert.ok(flesh > 200 && flesh < f.count * .2, 'bare skin ' + flesh);
 }
 // T-4576: the lion fountain marks its own too. The podium, pier and obelisk come first and
 // stay staff (their courses); the lions, eagles, festoons and scrolls after them are carved.
@@ -67,8 +78,8 @@ function carvedLions(mesh) {
   assert.ok(from > 0 && a.slice(from).every(v => v === FAMILY.carved) && a.slice(0, from).every(v => v === FAMILY.staff));
   let shaft = 0;
   for (let i = 0; i < a.length; i++) {
-    if (y.getY(i) > 7.2) { shaft++; assert.equal(a[i], FAMILY.staff, 'the obelisk shaft keeps its courses'); }
-    else if (a[i] === FAMILY.carved) assert.ok(y.getY(i) > 1.5, 'carving stands on the podium');
+    if (y.getY(i) > 7.2*OBELISK.tall) { shaft++; assert.equal(a[i], FAMILY.staff, 'the obelisk shaft keeps its courses'); }
+    else if (a[i] === FAMILY.carved) assert.ok(y.getY(i) > 1.5*OBELISK.tall, 'carving stands on the podium');
   }
   assert.ok(shaft > 8 && (a.length - from) / a.length > .5, 'the lions and eagles are most of its vertices');
 }
@@ -180,9 +191,11 @@ function columbia(mesh, site) {
 }
 
 function obelisk(mesh, site) {
+  // The same probes as before the work was enlarged, in its own units.
+  const own = (see) => (x, y) => see(x*OBELISK.scale, y*OBELISK.tall) / OBELISK.scale;
   for (let i = 0; i < 4; i++) {
-    const face = view(mesh, site, i*Math.PI/2);
-    const corner = view(mesh, site, i*Math.PI/2 + Math.PI/4);
+    const face = own(view(mesh, site, i*Math.PI/2));
+    const corner = own(view(mesh, site, i*Math.PI/2 + Math.PI/4));
     near(corner(.1,2.9), 4.74, .25, 'lion muzzle');
     for (const x of [-.12,.12]) near(corner(x,1.74), 4.89, .14, 'lion overhanging paw');
     near(corner(.1,6.35), 1.65, .2, 'eagle above lion');
@@ -202,7 +215,8 @@ function obelisk(mesh, site) {
 // at roundCount, lofted mane locks, feathered eagles on round globes, round festoons),
 // restated as 275,427 / 45,551.
 // Allow 10% for carving and tessellation changes.
-const baseline = { full: 275427, light: 45551 };
+// Round 2 against the plates: the barge's curved hull and the Republic's finely folded cape.
+const baseline = { full: 290000, light: 45551 };
 const full = new Map();
 for (const detail of ['full','light']) {
   const { pieces } = grandBasin({ sites, water_m: water }, detail);

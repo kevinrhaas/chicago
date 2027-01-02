@@ -5,7 +5,7 @@ import { sculpture } from './basin-mesh.js';
 import { drawRepublic } from './republic-1893.js';
 import { drawColumbia } from './columbian-fountain-1893.js';
 import { drawElectric } from './electric-fountain-1893.js';
-import { drawLionFountain } from './lion-fountain-1893.js';
+import { drawLionFountain, OBELISK } from './lion-fountain-1893.js';
 import { illuminatedAt } from './fair-lighting-1893.js';
 import { FAMILY } from './fair-photo-1893.js';
 
@@ -113,11 +113,18 @@ export function grandBasin(plan,detail,confidence) {
       const g=sculpture();
       builders[site.model](g,light);
       const body=g.geometry();
+      if (site.model==='obelisk') {
+        // Enlarge the work above the waterline and leave the footing at its depth.
+        const y=body.attributes.position.array.slice();
+        body.scale(OBELISK.scale,OBELISK.tall,OBELISK.scale);
+        for (let i=1;i<y.length;i+=3) if (y[i]<0) body.attributes.position.array[i]=y[i];
+      }
       if (g.carvedFrom!=null) {
         // T-4570: modelled figures take a carved grain, the basin and columns their stone
         // (fair-photo-1893.js reads this byte in place of the mesh name's family).
         const family=new Uint8Array(body.attributes.position.count).fill(FAMILY.staff);
         family.fill(FAMILY.carved,g.carvedFrom,g.carvedTo);
+        if (g.carvedAlso) family.fill(FAMILY.carved,...g.carvedAlso);
         body.setAttribute('aFairFamily',new THREE.BufferAttribute(family,1));
       }
       models.set(site.model,{body,water:g.jets.length?streams(g.jets,light):null});

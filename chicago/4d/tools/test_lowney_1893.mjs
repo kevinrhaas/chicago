@@ -38,7 +38,9 @@ for (const detail of ['full','light']) {
     assert.ok(Math.hypot(normal.getX(i),normal.getY(i),normal.getZ(i))>.99,'degenerate triangle '+i/3);
   }
   const step=Math.PI/10;
-  function point(a,r) { return [e+r*Math.cos(a),n+r*Math.sin(a)]; }
+  // The building fills the circle on the plan: its measures in the plate 14 fit, times this.
+  const size=Math.hypot(pts[0][0]-e,pts[0][1]-n)/5.32;
+  function point(a,r) { return [e+r*size*Math.cos(a),n+r*size*Math.sin(a)]; }
   // At eye height every other probe looks through a gap to the shop.
   // Test the actual mesh and its picking range in both levels of detail.
   for (let i=0;i<40;i++) {
@@ -47,7 +49,7 @@ for (const detail of ['full','light']) {
     const ray=new THREE.Raycaster(eye,new THREE.Vector3(-Math.cos(a),0,Math.sin(a)));
     const [hit]=ray.intersectObject(piece);
     assert.equal(pick(hit.faceIndex).id,site.id);
-    const r=7-hit.distance;
+    const r=7-hit.distance/size;
     assert.ok(i%2 ? r>3 && r<3.21 : r>4.90 && r<5.01,'ray '+i+' at '+r);
   }
   // Enter from outside the trace, circle the counter, then return to the
@@ -56,7 +58,7 @@ for (const detail of ['full','light']) {
   w.setContextFootprints(()=>layer.footprints);
   function walk(a,r) {
     const [x,y]=point(a,r);
-    for (let k=0;k<300;k++) {
+    for (let k=0;k<450;k++) {
       const dx=x-w.state.e,dy=y-w.state.n;
       if (Math.hypot(dx,dy)<.03) return;
       w.update(1/90,{...move,yawDelta:-Math.atan2(dx,dy)-w.state.yaw});

@@ -57,9 +57,12 @@ perspective for comparing the pavilion in isolation. One view cannot
 determine its absolute height, the exact camera bearing or the count
 on the hidden side. The scale depends on the assumed height and eye.
 
+## The height, corrected
+
+The 10 m above was an assumption, and the fit only holds as a ratio to it. Two other measures agree on a building half as large again. The man at the counter in plate 14 is 1.7 m tall at about 1.45 times the assumed scale, and in plate 115 the pavilion reaches about 15 m against the Peristyle behind it. At that size the building also fills the circle on the plan, which the 10 m version left half empty. The model now multiplies everything in this section by the plan radius over 5.32, which makes it **14.55 m** high. Menier's pavilion, seen only from afar in plates 12 and 115 as its match, uses the same drawing at its own plan radius (13.43 m), without lettering.
+
 The photographed right edge of the apron near x 1093 gives a radius
-of about 5.3 m with that camera. The map symbol extends to about 7.7 m.
-Keep the map trace and place the smaller deck within it. The walker
+of about 5.3 m with that camera. The map symbol extends to about 7.7 m, which the enlarged building now fills. The walker
 meets the shop, columns, pots and placards individually. The surrounding
 plaza remains open.
 

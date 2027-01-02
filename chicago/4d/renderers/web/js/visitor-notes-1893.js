@@ -158,7 +158,7 @@ export const visitorBoards = [
   ["horticulture", "RESTAURANTS", "HORTICULTURE GALLERY", "n111", 37, 4323.37, -11209.32, 270.25, 1],
   ["electricity_building", "RESTAURANTS", "ELECTRICITY GALLERY", "h28", 70, 4802.69, -11971.61, 270.25, -1],
   ["fair_railway_terminal", "PUBLIC COMFORT", "TERMINAL STATION", "h24", 29, 4616.76, -12077.28, 25.32, -1],
-  ["exposition_casino", "PUBLIC COMFORT", "CASINO GROUND FLOOR", "h46", 278, 5205.73, -11891.8, 14.51, 1],
+  ["exposition_casino", "PUBLIC COMFORT", "CASINO GROUND FLOOR", "h46", 290, 5204.05, -11894.16, 32.41, 1],
   ["manufactures_liberal_arts", "LUNCH COUNTERS", "MANUFACTURES", "n176", 17, 4925.91, -11272.22, 113.49, -1],
   ["machinery_hall", "LUNCH COUNTERS", "MACHINERY HALL", "h31", 53, 4737.74, -12122.31, 114.32, -1],
   ["mines_mining", "TOILET ROOMS", "MINES & MINING", "h4", 129, 4489.63, -11901.31, 202.02, -1],

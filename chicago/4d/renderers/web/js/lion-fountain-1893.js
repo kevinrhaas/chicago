@@ -7,7 +7,7 @@ import { roundCount } from './columbian-fountain-1893.js';
 import { Vector3, Matrix4, Euler } from 'three';
 
 const {sin, cos, PI} = Math;
-const STONE='#d4bda1', CUT='#baa285', LIP='#ebd7b9', DARK='#927a60';
+const STONE='#e0d3bf', CUT='#cdbfa8', LIP='#efe3cd', DARK='#927a60';
 const MANE='#877466', FUR='#a59179', CHISEL='#c3ac8b', SHADE='#594e46';
 const signs=[-1,1];
 
@@ -277,6 +277,15 @@ function podium(g,light,carve) {
   }
 }
 
+/**
+ * The drawing above was proportioned to the 60 feet printed in Flinn's guide. Official Views plates
+ * 19, 20 and 24 show the shaft higher than the columns with ships' prows before it and more than twice
+ * the height of the Colonnade behind: about 50 m from the water through the camera fitted to plate 24.
+ * The whole is enlarged by `scale` and the shaft lengthened to `tip`. Its steps could be a fifth wider
+ * still; they are held inside the surveyed head of the canal.
+ */
+export const OBELISK=Object.freeze({ scale:1.82, tall:2.05, tip:50 });
+
 export function drawLionFountain(g,light) {
   // T-4576: the lions, eagles, festoons and scrolls are drawn last, so the
   // mesh can mark them carved (g.carvedFrom, as Columbia's barge, T-4570):
@@ -288,7 +297,7 @@ export function drawLionFountain(g,light) {
     [1.77,2.07,3.53,CUT],[2.07,2.21,3.37,LIP],[2.21,4.91,3.1,STONE],
     [4.91,5.03,3.26,CUT],[5.03,5.13,3.58,LIP]
   ]) g.box([0,(lo+hi)/2,0],[w,hi-lo,w],tint);
-  const tip=60*.3048;
+  const tip=OBELISK.tip/OBELISK.tall, neck=47/OBELISK.tall;
   // The return under the eagles sweeps down into the projecting
   // cornice. Its ledges cast a narrow dark line above the tablet.
   const cap=[[5.13,1.79],[5.19,1.73],[5.25,1.831],[5.30,1.831],
@@ -299,10 +308,10 @@ export function drawLionFountain(g,light) {
       const [lo,r]=cap[j-1], [hi,t]=cap[j];
       g.quad(p(-r,lo,r),p(r,lo,r),p(t,hi,t),p(-t,hi,t),j===2?CUT:STONE);
     }
-    g.quad(p(-1.516,5.63,1.516),p(1.516,5.63,1.516),p(.86,5.63,.86),p(-.86,5.63,.86),LIP);
+    g.quad(p(-1.516,5.63,1.516),p(1.516,5.63,1.516),p(1.09,5.63,1.09),p(-1.09,5.63,1.09),LIP);
     // Taper the shaft to a short pyramid below the round finial.
-    g.quad(p(-.86,5.63,.86),p(.86,5.63,.86),p(.47,17.17,.47),p(-.47,17.17,.47),STONE);
-    g.tri(p(-.47,17.17,.47),p(.47,17.17,.47),[0,17.45,0],LIP);
+    g.quad(p(-1.09,5.63,1.09),p(1.09,5.63,1.09),p(.7,neck,.7),p(-.7,neck,.7),STONE);
+    g.tri(p(-.7,neck,.7),p(.7,neck,.7),[0,neck+.62,0],LIP);
     carve.push(()=>eagle(g,light,a+PI/4));
     // Recessed inscription panel. The surviving views distinguish the frame.
     g.box(p(0,3.57,1.578),[1.93,2.38,.075],DARK,a);
@@ -332,7 +341,7 @@ export function drawLionFountain(g,light) {
       lines.forEach((text,j)=>lettering(face,text,0,4.32-.175*j,1.686,j===0?1.45:1.616,.126,DARK));
     }
   }
-  g.lathe([0,0,0],[[17.35,.09],[17.52,.19],[17.59,.10],[tip,0]],DARK,light?10:16);
+  g.lathe([0,0,0],[[neck+.5,.11],[neck+.72,.24],[neck+.82,.12],[tip,0]],DARK,light?10:16);
   g.carvedFrom=g.count();
   for (const draw of carve) draw();
 }

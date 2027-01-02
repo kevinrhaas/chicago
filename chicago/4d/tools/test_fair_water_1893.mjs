@@ -130,14 +130,23 @@ assert.equal(level, field.water_surface_m, 'the Basin and the terrain agree on t
   for (const detail of ['full', 'light']) {
     const quay = basinQuay1893(rows, ground, doc.fair_basin, null, detail);
     assert.equal(quay.mesh.name, 'context:fair:basin:quay');
-    assert.equal(quay.flights, 2, 'a landing on each side, between its two beasts (plates 15, 17 and 115)');
+    // One on each side of the Basin between its two beasts (plates 15, 17 and 115), and four along the canals and
+    // the lagoon: by Electricity, by Manufactures, before Machinery and at the north-west terrace (plates 2, 3 and 21).
+    assert.equal(quay.flights, 6, 'the landings of the Basin and the canals');
     const box = quay.mesh.geometry.attributes.position;
     let top = -Infinity, bottom = Infinity;
-    for (let i = 0; i < box.count; i++) { top = Math.max(top, box.getY(i)); bottom = Math.min(bottom, box.getY(i)); }
+    let beyond = -Infinity;
+    for (let i = 0; i < box.count; i++) {
+      // The Basin's own banks end short of the canals, where the beds, booths and the tiled kiosk stand (plate 3).
+      if (Math.abs(frame.of(box.getX(i), -box.getZ(i))[1]) < 84) top = Math.max(top, box.getY(i)); else beyond = Math.max(beyond, box.getY(i));
+      bottom = Math.min(bottom, box.getY(i));
+    }
+    assert.ok(beyond < QUAY_TOP_M + 4.8, 'and nothing along the canals above the kiosk');
     assert.ok(top > QUAY_TOP_M + 1 && top < QUAY_TOP_M + 1.3, 'nothing rises above the pedestals\' caps');
     assert.ok(bottom < level - 0.5, 'the wall goes down into the water');
     const count = quay.meshes.reduce((sum, m) => sum + m.geometry.index.count / 3, 0);
-    assert.ok(count < (detail === 'full' ? 150000 : 22000), `${detail}: ${count} triangles in the court's floor and monuments`);
+    // The same meshes now hold the canals' banks and beds, two more prow columns and the modelled prows, teams and lawns.
+    assert.ok(count < (detail === 'full' ? 370000 : 32000), `${detail}: ${count} triangles in the court's floor and monuments`);
     // No empty face, and every vertex where it should be.
     for (const mesh of quay.meshes) {
       const p = mesh.geometry.attributes.position, q = mesh.geometry.index.array;
@@ -152,7 +161,7 @@ assert.equal(level, field.water_surface_m, 'the Basin and the terrain agree on t
     }
 
     // The long walls: 94.6 m apart, straight from the canals to the east end's round.
-    const walls = quayOutline().filter((o) => o.rows[0].edge[0] > 180);
+    const walls = quayOutline().filter((o) => !o.canal && o.rows[0].edge[0] > 180);
     assert.equal(walls.length, 2);
     for (const { side, rows: line } of walls) {
       const long = line.filter(({ edge: [a] }) => a > 200 && a < 485);
@@ -165,8 +174,8 @@ assert.equal(level, field.water_surface_m, 'the Basin and the terrain agree on t
 
     // Whatever stands by the water is set on the promenade, not on the bank beneath it.
     const terraces = quay.decks.filter((d) => d.kind === 'terrace');
-    const flights = quay.decks.filter((d) => d.heightAt);
-    assert.equal(flights.length, 2);
+    const flights = quay.decks.filter((d) => d.heightAt && d.kind !== 'apron');
+    assert.equal(flights.length, 6);
     assert.ok(terraces.length >= 30 && terraces.every((d) => d.y === QUAY_TOP_M), 'the promenades are level with the court\'s paving');
     for (const side of [-1, 1]) for (const a of [230, 300, 400, 470]) for (const d of [0.4, 3, 9]) {
       assert.equal(quay.ground(...frame.at(a, side * (QUAY.half + d))), QUAY_TOP_M, `paved ${d} m from the water at ${a}`);
@@ -189,7 +198,8 @@ assert.equal(level, field.water_surface_m, 'the Basin and the terrain agree on t
     for (const flight of flights) {
       const [a, b, c, d] = flight.pts;
       const at = (t) => [(a[0] + b[0]) / 2 * (1 - t) + (c[0] + d[0]) / 2 * t, (a[1] + b[1]) / 2 * (1 - t) + (c[1] + d[1]) / 2 * t];
-      const heights = [0.02, 0.2, 0.4, 0.6, 0.8, 0.98].map((t) => deckHeightAt(flight, ...at(t)));
+      const lip = 0.12 / Math.hypot(d[0] - a[0], d[1] - a[1]);   // just past the coping's edge
+      const heights = [lip, 0.2, 0.4, 0.6, 0.8, 0.98].map((t) => deckHeightAt(flight, ...at(t)));
       assert.ok(heights.every((h, k) => k === 0 || h <= heights[k - 1]), `a flight only goes down (${heights.map((h) => h.toFixed(2))})`);
       assert.ok(heights[0] < QUAY_TOP_M && heights[0] > QUAY_TOP_M - 0.2, 'its first step is one riser under the terrace');
       assert.ok(heights.at(-1) > level + 0.1 && heights.at(-1) < level + 0.4, 'its landing stands a hand over the water');

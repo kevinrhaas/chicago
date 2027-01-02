@@ -20,7 +20,8 @@ import { stateHousesSix } from './state-houses-six-1893.js';
 import { drawManufactures, manufacturesPedestals } from './manufactures-1893.js';
 import { drawElectricity } from './electricity-1893.js';
 import { drawAgriculture } from './agriculture-1893.js';
-import { drawMachinery } from './machinery-1893.js';
+import { drawColonnade } from './court-colonnade-1893.js';
+import { drawMachinery, machineryPorch } from './machinery-1893.js';
 import { drawMines } from './mines-1893.js';
 import { drawTransportation } from './transportation-1893.js';
 import { drawHorticulture } from './horticulture-1893.js';
@@ -67,12 +68,13 @@ import { drawTransportAnnex } from './transport-annex-1893.js';
 export { tagFairCloth } from './fair-wind-1893.js';
 
 // Parts of a hall that stand out from its surveyed outline at the ground.
-export const outworks = new Map([['manufactures_liberal_arts', manufacturesPedestals]]);
+export const outworks = new Map([['manufactures_liberal_arts', manufacturesPedestals], ['machinery_hall', machineryPorch]]);
 export const halls = new Map([
   ['manufactures_liberal_arts', drawManufactures],
   ['electricity_building', drawElectricity],
   ['agriculture_hall', drawAgriculture],
   ['machinery_hall', drawMachinery],
+  ['agricultural_colonnade', drawColonnade],
   ['mines_mining', drawMines],
   ['transportation_building', drawTransportation],
   ['horticulture', drawHorticulture],
@@ -92,6 +94,7 @@ export const halls = new Map([
   ...stateHousesSix,
   ...westForkMidway,
   ['lowney_pavilion', drawLowney],
+  ['menier_pavilion', drawLowney],
   ['choral_hall', drawChoralHall],
   ['exposition_music_hall', drawMusicHall],
   ['exposition_casino', drawMusicHall],

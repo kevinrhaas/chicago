@@ -42,10 +42,21 @@ Plates 15, 17, 23 and 115 of Official Views were fitted together with the quays,
 
 - The walls of the Basin stand 47.3 m either side of the axis from 205 to 492, step in to 43.8 and close in a half circle of that radius about 500.
 - The Columbian Fountain's centre is at **112**, not 129.5 as read from the plans. The model follows the photographs. Its stepped fall faces the lake.
-- Four columns with ships' prows stand at about (144, ±87), (205.6, −79) and (213.8, 89.6). The south pair is set 11 to 12 m from there to clear the bridge in the model.
+- Four columns with ships' prows stand at about (144, ±87), (205.6, −79) and (213.8, 89.6). The south-west column stands about 8 m from its place, where the surveyed bridge and electric fountain leave room. Two more stood at the lake end (plates 12, 16, 115 and Campbell's view); the northern one is sighted, the southern one mirrors it.
 - Three great flagstaffs stand in a row at 60.5.
 
 The embankment described below was first built from Jackson's views. It now has the plates' plain wall, posts and rails, lawns, flower beds, lamps, landings and the beasts with their keepers. The west bank stays on the surveyed shore, up to 16 m nearer the lake than in plate 115. Manufactures and Agriculture appear 4 to 14 m from their surveyed fronts in these fits; neither was moved.
+
+## The canals' banks and the walks beside them
+
+`canal-banks-1893.js` holds what stands beside the two canals and along the lagoon before Manufactures. From Official Views:
+
+- Plate 21: the South Canal's wall with posts and two pipe rails, steps before Machinery, draft-horse groups, a ticket booth, and a walled bed with a balustrade and palms. The Colonnade between Agriculture and Machinery is in plates 19, 20 and 24.
+- Plates 3, 5, 25 and 27: the North Canal's walls, steps, booths and lamps, the lawns with low chains, the beds before the halls, and the seated cat and bears on the north bridge. The bridge has single tall lamps on its roadway. Its piers read 1492 and 1892.
+- Plate 2: the terrace at Manufactures' north-west pavilion with polar bears beside a broad flight.
+- Plate 1: the thickets and the posts with pipe rails on the lagoon's west walk.
+
+The walls follow the surveyed water. Plates 5, 21 and 25 put the bridges up to 20 m nearer Manufactures than the survey does, so the beds and booths are placed relative to the halls and banks that stand in the model. The ground is level behind each wall; a real drop of about 3 m to the water is 1.5 m here. Depths, intervals, planting and the side of each bank no plate shows are reconstructed.
 
 ## The embankment
 
@@ -103,6 +114,8 @@ The model treats 60 feet as the outer bed diameter. The 31 m terrace diameter, j
 From the Colonnade between Agriculture and Machinery Hall, look north along the canal. Four reclining lions extend their paws over the ends of stepped pedestals. An eagle perches above each one. The southern tablet copies the period inscription in [William Henry Jackson’s view from the Colonnade](https://commons.wikimedia.org/wiki/File:View_North_and_Colennade_Obelisk,_William_Henry_Jackson,_1893.jpg). On the 4,260 × 5,392 scan, look at the lettering near (3,090, 3,620), the bolsters beside it and the low trough below it. Compare [the view toward the Colonnade](https://commons.wikimedia.org/wiki/File:Lion_Fountain_and_Obelisk_-_Chicago_World%27s_Fair_1893.jpg) for the outward steps, animal positions and upper finial. [Werner, pp. 69 and 189](https://archive.org/details/aas8217.0001.001.umich.edu/page/69/mode/1up) identifies the lions and eagles.
 
 [Flinn, p. 85](https://archive.org/details/officialguidetow00flin/page/85/mode/1up) describes a 60-foot obelisk in the lagoon between the two halls. The trefoil-like tip of the South Canal on the Union News plan has a small fountain symbol at (4,380, 3,359). The registered reading is (4,985.206, −12,196.927) m. Rounding the Court coordinates to 188.4 m along and 245.2 m right places the center 5 cm from that reading. The accuracy of the map fit is still several meters. The entire 7.3 m radius is inside the water mask. The pier faces up the canal at 337.33°.
+
+**The height, corrected.** Plates 19, 20 and 24 show the shaft standing above the prow columns and at more than twice the height of the Colonnade behind it. Through the camera fitted to plate 24 its tip is about **50 m** over the water, and the model now follows that in place of the guide's 60 feet. The base is enlarged less than the plate suggests, to stay inside the surveyed head of the canal.
 
 **Liberties.** Treating the 60 feet as height above water gives a scale of about 3 cm per pixel on Jackson’s view reduced to 850 pixels high. The water, cornice and tip are near rows 692, 520 and 96. The footprint, fourfold symmetry, details of the animal carving, stone and metal colors, lettering style and water levels in the troughs are estimates. Only the south inscription is reproduced. No date-specific observation establishes that the jets played on July 1, so this fountain is quiet.
 

@@ -22,13 +22,14 @@ import { sculpture } from './basin-mesh.js';
 import { insideDeck } from './deck-surface.js';
 import { ROSTRAL, rostralColumns, STAFFS, courtStaffs } from './rostral-columns-1893.js';
 import { FAMILY } from './fair-photo-1893.js';
+import { canalOutline, courtSetting, CANAL_TEAMS, TERRACES } from './canal-banks-1893.js';
 import { courtTeam } from './court-animals-1893.js';
 import { courtAnimal } from './island-crossings-1893.js';
 
 /** The embankment's paving above the datum: it covers the older walks (WALK_LIFT over 1.718 m). */
 export const QUAY_TOP_M = 1.83;
 export const QUAY = Object.freeze({ half: 47.3, west: 204.5, east: 492, centre: 500, radius: 43.8, gate: 6.5,
-  landing: [335, 369], teams: [329, 375], lamp: 53.7, lawns: [[217, 309.5], [384.5, 468]], lawnIn: 57, lawnOut: 73, bed: [80.5, 86.5] });
+  landing: [335, 369], teams: [329, 375], lamp: 53.7, lawns: [[217, 311], [379, 469]], lawnIn: 57, lawnOut: 77.4, lawnCut: 10.5 });
 const STAFF = 0xeee4cb, COPING = 0xf6eeda, WET = 0xa9a48f, PAVING = 0xd9cfb6, TREAD = 0xe4dac2, IRON = 0x34342f, SHOAL = 0x3c4a4c;
 const FACE = .34, LIP = .43, STEPS = 9, TREAD_M = .36, LANDING_M = 1.8;
 const { PI, sin, cos, hypot, atan2, round: near } = Math;
@@ -46,7 +47,7 @@ export function courtFrame(basin) {
 /** One bank's wall, west to east: [along, across, inland along, inland across, what stands on it]. */
 function bank(side) {
   const back = side < 0 ? 94 : 80.5, q = QUAY, rows = [
-    [188, side < 0 ? 79 : 78, 206, side < 0 ? 84 : 80.5, 'post'], [188, 72, 208, side < 0 ? 84 : 80.5, 'post'],
+    ...(side < 0 ? [[185.6, 86.2, 204, 86.4, 'post']] : []), [188, side < 0 ? 79 : 78, 206, side < 0 ? 84 : 80.5, 'post'], [188, 72, 208, side < 0 ? 84 : 80.5, 'post'],
     [191, 61, 214, back, 'post'], [q.west, q.half, 219, back, 'post'],
     [q.landing[0], q.half, q.landing[0], back, null], [q.landing[1], q.half, q.landing[1], back, 'post'],
     [q.east - 12, q.half, q.east - 12, back, 'post'], [q.east, q.half, q.east, 67, 'rail'],
@@ -66,20 +67,17 @@ const westBank = (side) => (side < 0
 
 /** Lengths of quay in the plan's frame, each walked with the water on its right. */
 export function quayOutline() {
-  return [-1, 1].flatMap((side) => [bank(side), westBank(side)].map((rows) => ({ side,
-    rows: rows.map(([a, r, b, s, top]) => ({ edge: [a, side * r], inland: [b, side * s], top })) })));
+  return [...[-1, 1].flatMap((side) => [bank(side), westBank(side)].map((rows) => ({ side,
+    rows: rows.map(([a, r, b, s, top]) => ({ edge: [a, side * r], inland: [b, side * s], top })) }))), ...canalOutline()];
 }
 /** A lawn with cut and rounded corners (plates 12, 15 and 115), counterclockwise from above on the south bank. */
 export function lawnOutline(k, side, grow = 0) {
   const [a, b] = QUAY.lawns[k], c = QUAY.lawnIn - grow, d = QUAY.lawnOut + grow, pts = [];
   const corner = (x, y, from, r) => { for (let i = 0; i <= 6; i++) { const t = from + PI / 2 * i / 6; pts.push([x + r * cos(t), side * (y + r * sin(t))]); } };
-  corner(b + grow - 7.4, d - 7.4, 0, 7.4); corner(a - grow + 7.4, d - 7.4, PI / 2, 7.4);
-  corner(a - grow + 7.4, c + 7.4, PI, 7.4); corner(b + grow - 7.4, c + 7.4, 3 * PI / 2, 7.4);
+  const q = QUAY.lawnCut, x0 = a - grow + q, x1 = b + grow - q, y0 = c + q, y1 = Math.max(y0, d - q);
+  corner(x1, y1, 0, q); corner(x0, y1, PI / 2, q); corner(x0, y0, PI, q); corner(x1, y0, 3 * PI / 2, q);
   return pts;
 }
-
-/** The planted beds stop short of the canal bridges' landings, so a walker comes off them freely. */
-const bedStart = (k) => QUAY.lawns[k][0] + (k ? 3 : 14);
 
 /** Everything that stood on the court's floor in these photographs, as furnishing rows. */
 function furnish(frame, pedestals, fountain) {
@@ -93,9 +91,9 @@ function furnish(frame, pedestals, fountain) {
     const water = side < 0 ? 90 : 270;
     for (let a = 217; a < 488; a += 18.7) if (clear(a, -5)) put('lantern', a, side * q.lamp, 6.15, water);
     // Two ranks of benches, back to back, between the lamps and the grass.
-    for (let a = 222; a < 486; a += 5.6) if (clear(a, 2)) {
+    for (let a = 222, i = 0; a < 486; a += 2.9, i++) if (clear(a, 2)) {
       put('bench', a, side * (q.lamp + .9), .97, water);
-      if (near(a / 5.6) % 2) put('bench', a + 2, side * (q.lamp + 2.05), .97, water + 180);
+      if (i % 4 === 1) put('bench', a + 1, side * (q.lamp + 2.05), .97, water + 180);
     }
     for (let k = 0; k < 2; k++) {
       // A low chain on posts runs round the grass.
@@ -108,13 +106,9 @@ function furnish(frame, pedestals, fountain) {
           put('rope', a + (b - a) * t, r + (s - r) * t, .58, atan2(-(s - r), b - a) * -180 / PI + 90, l / parts, .14); }
       }
       const [a, b] = q.lawns[k];
-      put('palm', k ? a + 6 : b - 6, side * 65, 3.4, 0);
+      put('palm', k ? a + 6 : b - 6, side * 67, 3.4, 0);
+      if (side < 0 && !k) put('palm', 237, -67.5, 3.4, 0);   // the tub on the grass in plate 23
       put('us_flag', k ? a + 19 : b - 41, side * 79.7, 24, 0);
-      // The terrace wall before each hall carries a balustrade and pots of agave.
-      for (let x = bedStart(k); x < b - 2; x += 7.5) {
-        put('balustrade', x + 3.4, side * (q.bed[1] + .45), 1.02, water, 6.7, .42);
-        if (near((x - bedStart(k)) / 7.5) % 2) put('urn', x, side * (q.bed[1] + .45), 1.5, 0);
-      }
     }
     for (const t of [.22, .72, 1.3]) put('lantern', q.centre + 48.6 * sin(t), side * 48.6 * cos(t), 6.15, water);
     for (const t of [.38, .55, .9, 1.06]) put('bench', q.centre + 47 * sin(t), side * 47 * cos(t), .97, atan2(-side * cos(t), -sin(t)) * 180 / PI);
@@ -142,6 +136,7 @@ function superseded(frame, fountain) {
     const [a, r] = frame.of(e, n), s = Math.abs(r);
     for (const [x, y] of [...ROSTRAL, ...STAFFS]) if (hypot(a - x, r - y) < 3.4) return true;
     if (a > 186 && a < 500 && s < 91) return true;
+    if (a > 130 && a < 228 && ((r > -345 && r < -86) || (r > 95 && r < 262)) && kind !== 'us_flag') return true;   // the canals' banks
     if (a >= 500 && a < 590 && hypot(a - 500, r) < 62 && (s > 2 || a < 545)) return true;
     if (hypot(a - fa, r) < (kind === 'us_flag' ? 46 : 34) && a > 78) return true;                // round the Columbian Fountain
     return a > 100 && a < 186 && s < 64 && kind === 'balustrade';
@@ -163,26 +158,37 @@ function grassMap() {
   map.generateMipmaps = true; map.anisotropy = 4; map.colorSpace = THREE.SRGBColorSpace; map.needsUpdate = true;
   return map;
 }
-function lawns(frame, confidence, light) {
+/** Clipped shrubs standing close in a bed: domes of uneven size on a loose grid (plates 3, 20 and 27). */
+function shrubs(x, y, wide) {
+  const cell = 1.45, jot = (i, j, k) => { const v = sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
+  let h = .22;
+  for (let i = Math.floor(x / cell) - 1; i <= Math.floor(x / cell) + 1; i++) for (let j = Math.floor(y / cell) - 1; j <= Math.floor(y / cell) + 1; j++) {
+    const cx = (i + .25 + .5 * jot(i, j, 1)) * cell, cy = (j + .25 + .5 * jot(i, j, 2)) * cell, r = .72 + .36 * jot(i, j, 3);
+    if (cy < .3 || cy > wide - .3) continue;
+    const d = hypot(x - cx, y - cy) / r;
+    if (d < 1) h = Math.max(h, (.72 + .62 * jot(i, j, 4)) * Math.sqrt(1 - d * d) ** .7);
+  }
+  return h;
+}
+function lawns(frame, confidence, light, setting) {
   const xyz = [], uv = [], rgb = [], index = [], top = QUAY_TOP_M + .045;
-  const tone = { turf: new THREE.Color(0x5f8040), leaf: new THREE.Color(0x3c5a2c), deep: new THREE.Color(0x2c4522) };
+  const tone = { turf: new THREE.Color(0x4f7036), leaf: new THREE.Color(0x35532a), deep: new THREE.Color(0x1f3419) }, mix = new THREE.Color();
   const put = (a, r, y, c, u = a, v = r) => { const [e, n] = frame.at(a, r); xyz.push(e, y, -n); uv.push(u / 2.2, v / 2.2); rgb.push(c.r, c.g, c.b); return xyz.length / 3 - 1; };
   const flat = (pts, y, c) => {
     const first = xyz.length / 3;
     for (const [a, r] of pts) put(a, r, y, c);
     for (const t of THREE.ShapeUtils.triangulateShape(pts.map((p) => new THREE.Vector2(...p)), [])) index.push(...t.map((i) => first + i));
   };
-  for (const side of [-1, 1]) for (const k of [0, 1]) {
-    flat(lawnOutline(k, side), top, tone.turf);
-    // The bed under the terrace wall: close clipped shrubs in an uneven, rounded bank.
-    const [a, b] = QUAY.lawns[k], [c, d] = QUAY.bed, m = Math.round((b - a) / (light ? 4 : .85)), n = light ? 2 : 6;
-    const start = xyz.length / 3;
+  const spot = (b) => (x, y) => [b.from[0] + b.u[0] * x + b.out[0] * y, b.from[1] + b.u[1] * x + b.out[1] * y];
+  for (const side of [-1, 1]) for (const k of [0, 1]) flat(lawnOutline(k, side), top, tone.turf);
+  for (const b of setting.lawns) { const at = spot(b), m = Math.ceil(b.long / 12);
+    for (let i = 0; i < m; i++) flat([at(b.long * i / m, 0), at(b.long * (i + 1) / m, 0), at(b.long * (i + 1) / m, b.wide), at(b.long * i / m, b.wide)], top, tone.turf); }
+  for (const b of setting.beds) {
+    const at = spot(b), m = Math.round(b.long / (light ? 3.6 : .46)), n = light ? 2 : Math.round(b.wide / .46), start = xyz.length / 3;
     for (let i = 0; i <= m; i++) for (let j = 0; j <= n; j++) {
-      const t = j / n, x = bedStart(k) + (b - 3 - bedStart(k)) * i / m, r = c + (d - c) * t;
-      const end = Math.min(1, Math.min(i, m - i) * (b - a) / m / .9), swell = Math.sin(PI * Math.min(1, t * 1.25 + .02)) ** .5;
-      const bump = light ? .1 : .16 * sin(x * 2.1 + r * 1.3) * cos(r * 2.7 - x * .6) + .1 * sin(x * 5.3 + j * 2.2);
-      const h = j === 0 || j === n ? 0 : (.55 + bump + .25 * t) * swell * end;
-      put(x, side * r, QUAY_TOP_M - .02 + h, (i * 7 + j * 3) % 5 < 2 ? tone.deep : tone.leaf, x, r + h);
+      const x = b.long * i / m, y = b.wide * j / n, rim = !i || !j || i === m || j === n;
+      const h = rim ? -.14 : light ? .95 + .25 * sin(i * 2.4) : shrubs(x + b.from[0] + b.from[1], y, b.wide);
+      put(...at(x, y), QUAY_TOP_M + h, mix.copy(tone.deep).lerp(tone.leaf, Math.max(0, Math.min(1, h * .95 - .1))), x, y + h);
     }
     for (let i = 0; i < m; i++) for (let j = 0; j < n; j++) { const p = start + i * (n + 1) + j; index.push(p, p + 1, p + n + 2, p, p + n + 2, p + n + 1); }
   }
@@ -229,6 +235,7 @@ export function basinQuay1893(rows, ground, basin, confidence, detail) {
     else g.lathe([e, 0, -n], [[top, .43], [top + .13, .43], [top + .15, .36], [top + .67, .36], [top + .7, .44], [top + .8, .44], [top + .96, .3], [top + 1.05, 0]], STAFF, w); };
   const pedestal = ([a, r], h = 1.13) => {
     const [e, n] = frame.at(a, r), turn = -(frame.bearing - 90) * PI / 180;
+    if (light) return g.box([e, top + h / 2, -n], [.84, h, .84], STAFF, turn);
     g.box([e, top + h / 2 - .05, -n], [.78, h - .1, .78], STAFF, turn); g.box([e, top + .09, -n], [.9, .18, .9], COPING, turn); g.box([e, top + h - .05, -n], [.94, .1, .94], COPING, turn);
   };
   // One length of stone balusters between pedestals.
@@ -244,17 +251,38 @@ export function basinQuay1893(rows, ground, basin, confidence, detail) {
   };
   // The surveyed shore shelves out past the photographed wall in places; there it shows as a dark, wet toe.
   const shoal = (a, b, side) => {
-    const l = hypot(b[0] - a[0], b[1] - a[1]), m = Math.ceil(l / 3), u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], out = [side * u[1], -side * u[0]];
+    const l = hypot(b[0] - a[0], b[1] - a[1]), m = Math.ceil(l / (light ? 8 : 3)), deep = light ? 2.5 : 1.25, u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], out = [side * u[1], -side * u[0]];
     const at = (i, d) => { const t = l * i / m, q = [a[0] + u[0] * t + out[0] * d, a[1] + u[1] * t + out[1] * d]; return [q, ground(...frame.at(...q))]; };
-    for (let i = 0; i < m; i++) for (let d = 0; d < 6; d += 1.25) {
-      const c = [at(i, d), at(i + 1, d), at(i + 1, d + 1.25), at(i, d + 1.25)];
+    for (let i = 0; i < m; i++) for (let d = 0; d < 6; d += deep) {
+      const c = [at(i, d), at(i + 1, d), at(i + 1, d + deep), at(i, d + deep)];
       if (Math.max(...c.map((q) => q[1])) < level - .02) break;
       quad4(...c.map(([q, h]) => P(q, Math.min(Math.max(h, level - .3) + .05, top - .3))), SHOAL);
     }
   };
-  const outline = quayOutline();
+  // A flight of low steps out of a canal wall to the boats (plates 3 and 21), with pipe rails across it.
+  let flights = 0;
+  const flight = (p, q, out) => {
+    const n = 8, deep = .33, land = 1.25, lift = (top - level - .2) / n, at = ([a, r], d) => [a + out[0] * d, r + out[1] * d];
+    const reach = n * deep + land, l = hypot(q[0] - p[0], q[1] - p[1]), u = [(q[0] - p[0]) / l, (q[1] - p[1]) / l];
+    for (let s = 0; s < n; s++) {
+      const d0 = .09 + s * deep, d1 = s === n - 1 ? reach : d0 + deep, y = top - (s + 1) * lift;
+      wall(at(p, d0), at(q, d0), y + lift, y, STAFF);
+      quad4(P(at(p, d0), y), P(at(q, d0), y), P(at(q, d1), y), P(at(p, d1), y), TREAD);
+      for (const e of [p, q]) wall(at(e, d0), at(e, d1), y, foot, STAFF);
+    }
+    wall(at(p, reach), at(q, reach), level + .2, foot, WET);
+    const c = frame.at(...p), f = frame.at(p[0] + out[0], p[1] + out[1]), fe = f[0] - c[0], fn = f[1] - c[1];
+    decks.push({ id: 'basin-quay:steps:' + (serial++), pts: pad([p, q, at(q, reach), at(p, reach)]), y: level + .2,
+      heightAt: (x, y) => top - Math.min(n, Math.max(0, Math.floor(((x - c[0]) * fe + (y - c[1]) * fn - .09) / deep) + 1)) * lift });
+    flights++;
+    if (!light) for (const t of [.2, .4, .6, .8]) {
+      const e = [p[0] + u[0] * l * t, p[1] + u[1] * l * t], hi = P(at(e, .1), top + .86), lo = P(at(e, n * deep + .2), level + .2 + .86);
+      g.rod(hi, lo, .03, .03, IRON, 6, false); g.rod(P(at(e, .1), top - .02), hi, .03, .03, IRON, 6, false); g.rod(P(at(e, n * deep + .2), level + .18), lo, .03, .03, IRON, 6, false);
+    }
+  };
+  const outline = quayOutline(), setting = courtSetting(frame, top, light, (e, n) => ground(e, n) > level + .12);
   const lampLine = [];
-  for (const { side, rows: line } of outline) {
+  for (const { side, rows: line, canal } of outline) {
     mirror = side < 0;
     const unit = (p, q) => { const l = hypot(q[0] - p[0], q[1] - p[1]) || 1; return [(q[0] - p[0]) / l, (q[1] - p[1]) / l]; };
     const offset = (k, d) => { // mitred toward the water
@@ -268,7 +296,7 @@ export function basinQuay1893(rows, ground, basin, confidence, detail) {
       return [u - side * d[1] * 1.4, v + side * d[0] * 1.4];
     };
     // The evening's line of lamps ran at the foot of the balustrade, on the water's side.
-    if (line[0].edge[0] > 180) for (let k = 0; k + 1 < line.length; k++) if (line[k].top) lampLine.push([offset(k, .16), offset(k + 1, .16)].map((q) => P(q, top + .12)));
+    if (line[0].edge[0] > 180 && !canal) for (let k = 0; k + 1 < line.length; k++) if (line[k].top) lampLine.push([offset(k, .16), offset(k + 1, .16)].map((q) => P(q, top + .12)));
     for (let k = 0; k + 1 < line.length; k++) {
       const a = line[k], b = line[k + 1], lip = [offset(k, .09), offset(k + 1, .09)];
       quad4(P(a.inland, top), P(b.inland, top), P(lip[1], top), P(lip[0], top), PAVING);
@@ -279,28 +307,42 @@ export function basinQuay1893(rows, ground, basin, confidence, detail) {
       // The bank's edge turns down where it meets open ground.
       const quad = [a.inland, b.inland, b.edge, a.edge].map((p) => frame.at(...p));
       // The paving runs down to the court's own level with no kerb.
-      quad4(P(back(k), top - .16), P(back(k + 1), top - .16), P(b.inland, top), P(a.inland, top), PAVING);
+      // Along the canals and the lagoon the ground behind lies lower in places, and the paving slopes down to it.
+      const backs = [back(k), back(k + 1)], low = backs.map((p) => canal ? Math.min(top - .16, ground(...frame.at(...p))) : top - .16);
+      quad4(P(backs[0], low[0]), P(backs[1], low[1]), P(b.inland, top), P(a.inland, top), PAVING);
+      if (Math.min(...low) < top - .3) {
+        const c = frame.at(...a.inland), d = frame.at(...b.inland), long = hypot(d[0] - c[0], d[1] - c[1]), dn = [(d[1] - c[1]) / long, (c[0] - d[0]) / long];
+        decks.push({ id: 'basin-quay:' + (serial++), pts: [a.inland, b.inland, backs[1], backs[0]].map((p) => frame.at(...p)), y: top, kind: 'apron',
+          heightAt: (x, y) => { const t = Math.max(0, Math.min(1, ((x - c[0]) * (d[0] - c[0]) + (y - c[1]) * (d[1] - c[1])) / long ** 2)), m = Math.min(1, Math.abs((x - c[0]) * dn[0] + (y - c[1]) * dn[1]) / 1.4); return top - m * (top - low[0] * (1 - t) - low[1] * t); } });
+      }
       shoal(a.edge, b.edge, side);
       terraces.push(quad); decks.push({ id: 'basin-quay:' + (serial++), pts: quad, y: top, kind: 'terrace' });
       const inset = (p, d) => { const o = offset(line.indexOf(p), -d); return o; };
       const p = inset(a, .48), q = inset(b, .48), l = hypot(q[0] - p[0], q[1] - p[1]), u = unit(p, q);
       const along = (t) => [p[0] + u[0] * t, p[1] + u[1] * t];
       if (a.top === 'post') {
-        const count = Math.max(1, Math.round(l / 4.5));
-        for (let i = 0; i <= count; i++) if (i || !k) post(along(l * i / count));
-        for (let i = 0; i < count; i++) g.rod(P(along(l * i / count), top + .52), P(along(l * (i + 1) / count), top + .52), .055, .055, IRON, light ? 3 : 6, false);
+        const count = Math.max(1, Math.round(l / (canal ? (light ? 7.8 : 3.9) : 4.5)));
+        for (let i = 0; i <= count; i++) if (i || !k) {
+          post(along(l * i / count));
+          // Under each post the wall is built out in rough blocks down to the water (plates 5, 27 and 115).
+          if (!light) for (let c = 0; c < 4; c++) { const [x, y] = along(l * i / count), m = .3 + (c % 2 ? 0 : .07), [e, n] = frame.at(x + side * u[1] * m, y - side * u[0] * m);
+            g.box([e, band - .17 - c * .34, -n], [.86 - .1 * (c % 2), .29, .5], c % 2 ? STAFF : COPING, atan2(frame.at(u[0], u[1])[1] - frame.at(0, 0)[1], frame.at(u[0], u[1])[0] - frame.at(0, 0)[0])); }
+        }
+        for (let i = 0; i < count; i++) for (const h of light ? [.6] : [.3, .72]) g.rod(P(along(l * i / count), top + h), P(along(l * (i + 1) / count), top + h), .036, .036, IRON, light ? 3 : 6, false);
+      } else if (a.top === 'steps') {
+        flight(a.edge, b.edge, [u[1] * side, -u[0] * side]);
+        for (const t of [0, 1]) post(along(l * t));
       } else if (a.top === 'rail') {
         pedestal(p); pedestals.push(p);
         if (l > 1.2) balusters(p, q);
         if (line[k + 1].top === null) { pedestal(q); pedestals.push(q); }
       }
-      if (a.top) { const w = [u[1] * .3, -u[0] * .3]; solid([[p[0] + w[0], p[1] + w[1]], [q[0] + w[0], q[1] + w[1]], [q[0] - w[0], q[1] - w[1]], [p[0] - w[0], p[1] - w[1]]], 1.05); }
+      if (a.top && a.top !== 'steps') { const w = [u[1] * .3, -u[0] * .3]; solid([[p[0] + w[0], p[1] + w[1]], [q[0] + w[0], q[1] + w[1]], [q[0] - w[0], q[1] - w[1]], [p[0] - w[0], p[1] - w[1]]], 1.05); }
     }
     for (const k of [0, line.length - 1]) { wall(line[k].inland, line[k].edge, top, wet, STAFF); wall(line[k].inland, line[k].edge, wet, foot, WET); }
   }
   // The landings. Between the two beasts a broad flight goes down to the boats.
   const tall = top - (level + .22), rise = tall / STEPS;
-  let flights = 0;
   for (const side of [-1, 1]) {
     mirror = side < 0;
     const [l, r] = [QUAY.landing[0] + 7.6, QUAY.landing[1] - 7.6], at = (a, d) => [a, side * (QUAY.half - .09 - d)];
@@ -318,11 +360,13 @@ export function basinQuay1893(rows, ground, basin, confidence, detail) {
     for (const [a, b] of [[QUAY.landing[0], l], [r, QUAY.landing[1]]]) solid([[a, side * (QUAY.half + .1)], [b, side * (QUAY.half + .1)], [b, side * (QUAY.half + .7)], [a, side * (QUAY.half + .7)]], 1);
     for (const [a, b] of [[QUAY.landing[0] + 1, l], [r, QUAY.landing[1] - 1]]) { for (const t of [0, .5, 1]) post([a + (b - a) * t, side * (QUAY.half + .48)]); g.rod(P([a, side * (QUAY.half + .48)], top + .52), P([b, side * (QUAY.half + .48)], top + .52), .055, .055, IRON, light ? 3 : 6, false); }
   }
+  setting.build(g, courtAnimal);
+  for (const pts of setting.solids) solid(pts, 1.6);
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: .78, metalness: .02 });
   confidence?.patch(material);
   const mesh = new THREE.Mesh(g.geometry(), material);
   mesh.name = 'context:fair:basin:quay'; mesh.receiveShadow = true; mesh.castShadow = !light;
-  const teams = courtTeam(frame, QUAY, top, light, confidence, courtAnimal);
+  const teams = courtTeam(frame, QUAY, top, light, confidence, courtAnimal, CANAL_TEAMS);
   const rostral = rostralColumns(frame, 1.72, light, confidence);
   for (const pts of teams.solids) solid(pts, 3);
   for (const pts of rostral.solids) solid(pts, 20);
@@ -334,6 +378,9 @@ export function basinQuay1893(rows, ground, basin, confidence, detail) {
   const raised = (e, n) => {
     for (const q of posts) if (hypot(q[0] - e, q[1] - n) < .2) return level + 2.68;
     for (const p of pedestals) { const q = frame.at(...p); if (hypot(q[0] - e, q[1] - n) < .2) return top + 1.13; }
+    for (const [a, r, y] of setting.perches) { const q = frame.at(a, r); if (hypot(q[0] - e, q[1] - n) < .2) return y; }
+    const [x, y] = frame.of(e, n);
+    for (const { from: [a, r], to: [b, t] } of setting.strips) if (x > Math.min(a, b) - .3 && x < Math.max(a, b) + .3 && y > Math.min(r, t) - .3 && y < Math.max(r, t) + .3) return setting.wallTop;
     for (const quad of terraces) if (insideDeck(e, n, quad)) return top;
     return ground(e, n);
   };
@@ -343,11 +390,27 @@ export function basinQuay1893(rows, ground, basin, confidence, detail) {
   for (let d = -20; d <= 20; d += 4) row(frame.of(fountain.e, fountain.n)[0] + d, 0, 4, 2 * 23.3 * Math.sqrt(1 - Math.min(Math.abs(d) - 2, 19) ** 2 / 21.1 ** 2));
   for (const pts of [...teams.solids, ...rostral.solids, ...staffs.solids]) row((pts[0][0] + pts[1][0]) / 2, (pts[1][1] + pts[2][1]) / 2, pts[1][0] - pts[0][0], Math.abs(pts[2][1] - pts[1][1]));
   for (const side of [-1, 1]) row(frame.of(fountain.e, fountain.n)[0] - 1.4, side * 23.6, 3.6, 3.6);
-  for (const side of [-1, 1]) for (const [k, [a, b]] of QUAY.lawns.entries()) { row((a + b) / 2, side * 65, b - a, 16); row((bedStart(k) + b - 3) / 2, side * (QUAY.bed[0] + 3), b - 3 - bedStart(k), 6); }
+  for (const side of [-1, 1]) for (const [k, [a, b]] of QUAY.lawns.entries()) { row((a + b) / 2, side * 67.2, b - a, 20.4); }
+  for (const { from: p, u, out, long, wide } of [...setting.beds, ...setting.lawns]) row(p[0] + u[0] * long / 2 + out[0] * wide / 2, p[1] + u[1] * long / 2 + out[1] * wide / 2, Math.abs(u[0] * long + out[0] * wide), Math.abs(u[1] * long + out[1] * wide));
   for (const piece of [...teams.meshes, rostral.mesh, staffs.mesh]) {     // modelled plaster, without masonry courses
     piece.geometry.setAttribute('aFairFamily', new THREE.BufferAttribute(new Uint8Array(piece.geometry.attributes.position.count).fill(FAMILY.carved), 1));
   }
+  // Rushes and willows of the older shore do not grow through the paving or the modelled thickets.
+  const plants = new Set(['willow', 'rush', 'shrub', 'deciduous', 'flowerbed', 'elm']), paved = [...terraces, ...decks.filter((d) => d.heightAt && d.kind !== 'apron').map((d) => d.pts)];
+  const grown = setting.shore;
+  const buried = ([kind, e, n]) => {
+    if (!plants.has(kind)) return false;
+    if (paved.some((pts) => insideDeck(e, n, pts))) return true;
+    const [a, r] = frame.of(e, n);
+    return kind !== 'deciduous' && grown.some((b) => { const x = (a - b.from[0]) * b.u[0] + (r - b.from[1]) * b.u[1], y = (a - b.from[0]) * b.out[0] + (r - b.from[1]) * b.out[1]; return x > 0 && x < b.long && y > -.5 && y < b.wide; });
+  };
+  // The lamps of Agriculture's north walk keep beside its new balustrade, so that the walk stays open down the middle.
+  const aside = (row) => {
+    const [a, r] = frame.of(row[1], row[2]), wall = 89.2, over = Math.abs(r) - wall;
+    if (row[0] !== 'lantern' || !(over > 1.4 && over < 6) || !TERRACES.some((t) => t.walk && t.from[1] === Math.sign(r) * wall && a > t.from[0] && a < t.to[0])) return row;
+    return [row[0], ...frame.at(a, Math.sign(r) * (wall + 1.4)), ...row.slice(3)];
+  };
   const gone = superseded(frame, basin.sites.find((s) => s.model === 'columbia'));
-  return { mesh, meshes: [mesh, lawns(frame, confidence, light), ...teams.meshes, rostral.mesh, staffs.mesh], decks, footprints, ground: raised, frame, solids, lampLine,
-    rows: [...rows.filter((row) => !gone(row)), ...furnish(frame, pedestals, middle)], chains: outline.length, flights };
+  return { mesh, meshes: [mesh, lawns(frame, confidence, light, setting), ...teams.meshes, rostral.mesh, staffs.mesh], decks, footprints, ground: raised, frame, solids, lampLine,
+    rows: [...rows.filter((row) => !gone(row) && !buried(row)).map(aside), ...furnish(frame, pedestals, middle), ...setting.rows], chains: outline.length, flights };
 }

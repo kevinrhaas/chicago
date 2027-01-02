@@ -3,13 +3,42 @@ import { drawHoseReels } from './hose-reel-1893.js';
 import { hallInterior } from './hall-interiors-1893.js';
 // Machinery Hall. See the 1893 research notes and Official Views, plates 22
 // and 25. The two public fronts share a loggia but have different porches.
-export function drawMachinery(record, datum, bottom, {light, strip, vertex, slab, peak}) {
+const EAST_PORCH=Object.freeze({ front:-6.6, rows:[-6.6,-2.95,.8], half:11.4, plinth:1.14 });
+/** The feet of the east porch's columns, in plan: they stand clear of the surveyed wall. */
+export function machineryPorch(record) {
+  const [a,b,,d]=record.parts[0].pts, W=Math.hypot(b[0]-a[0],b[1]-a[1]), D=Math.hypot(d[0]-a[0],d[1]-a[1]), {rows,half,plinth:p}=EAST_PORCH;
+  const at=(x,z)=>{ const u=z/W,v=(D-x)/D; return [a[0]+u*(b[0]-a[0])+v*(d[0]-a[0]),a[1]+u*(b[1]-a[1])+v*(d[1]-a[1])]; };
+  const feet=[...Array.from({length:6},(_,j)=>[D/2+(j/2.5-1)*half,rows[0]]),...[-1,1].map(s=>[D/2+s*half,rows[1]])];
+  return feet.map(([x,z])=>[at(x-p,z-p),at(x+p,z-p),at(x+p,z+p),at(x-p,z+p)]);
+}
+/**
+ * Heights read in Official Views plate 24, [drawn, photographed] metres over the ground. The roofs,
+ * the corner domes and the towers were drawn 5 to 10 m too low.
+ */
+const TALLER=Object.freeze({
+  belfry:[[27.72,27.72],[36.4,42.2],[46.3,54],[56.05,65.6],[60,69.8]],
+  dome:[[20.04,23],[23.47,28.1],[29.42,34.6],[35.4,42.5]],
+  roof:[[18.2,18.2],[21.26,23.5],[25.72,28.7],[30.97,37.6],[40.86,49],[43,51.4]],
+});
+export function drawMachinery(record, datum, bottom, pen) {
+  const {light}=pen;
+  let lift=null;
+  const up=(y)=>{
+    if (!lift) return y;
+    const h=y-datum; let i=1;
+    if (h<=lift[0][0]) return y+lift[0][1]-lift[0][0];
+    while (i<lift.length-1 && h>lift[i][0]) i++;
+    const [a,b]=lift[i-1],[c,d]=lift[i];
+    return datum+b+(h-a)*(d-b)/(c-a);
+  };
+  const vertex=(p,y,...rest)=>pen.vertex(p,up(y),...rest), strip=(a,b,lo,hi,...rest)=>pen.strip(a,b,up(lo),up(hi),...rest);
+  const slab=(pts,y,tint)=>pen.slab(pts,up(y),tint), peak=(pts,y,c,high,tint)=>pen.peak(pts,up(y),c,up(high),tint);
   const [hall] = record.parts;
   const [a,b,,d] = hall.pts;
   const len = p => Math.hypot(p[0]-a[0],p[1]-a[1]);
   const W=len(b), D=len(d), base=bottom-datum, pi=Math.PI;
   const ivory=hall.wall, trim='#fff8e8', stone='#d4c5ac', line='#ac9981';
-  const back='#82705c', dark='#403935', ochre='#946c41';
+  const back='#a3937b', dark='#403935', ochre='#946c41';
   const metal='#6d7067', roof=hall.roof, rib='#606157', zinc='#b2b5a9', sash='#9ea8a2';
   const signs=[-1,1];
 
@@ -186,7 +215,7 @@ export function drawMachinery(record, datum, bottom, {light, strip, vertex, slab
     // Cut the arch through to a dark inner door. The outer fillet and
     // soffit follow the same curve. The raised gallery sits on its crown.
     panel(l,r,t,base,6.49,dark);
-    panel(l,r,t,6.49,17.6,corner?'#a89987':'#5c5148');
+    panel(l,r,t,6.49,17.6,corner?'#ded2bb':'#cfc4ae');
     for (let i=0;i<n;i++) {
       const x=l+(i+.5)*bay, w=corner?(i===1?1.95:1.64):bay*.36, spring=corner?3.54:3.82;
       glass(x-w,x+w,t-.036,.04,4.72,true,'#82654a');
@@ -450,7 +479,9 @@ export function drawMachinery(record, datum, bottom, {light, strip, vertex, slab
         face(trim,[u-.64,z-.18,24.81],[u,z-.2,24.51],[u+.64,z-.18,24.81]);
       }
     }
+    lift=TALLER.belfry;
     for (const sign of signs) belfry(x+sign*15.7,center,north);
+    lift=null;
     for (let i=-2;i<=2;i++) {
       const u=x+4.12*i;
       block(u-.66,u+.66,z-.37,z+.81,26.6,28.1,stone);
@@ -506,21 +537,105 @@ export function drawMachinery(record, datum, bottom, {light, strip, vertex, slab
       }
       for (let i=-2;i<=2;i++) statue(...arc(i*.62,.96),18.02,3.03);
     } else {
-      for (let j=0;j<6;j++) column(x+(j-2.5)*4.55,1.89,.44,16.83,.78,true);
-      block(x-13.03,x+13.03,.72,z,16.8,19.71,ivory);
-      block(x-13.52,x+13.52,.37,z,19.55,20.02,trim);
-      lettering('PALACE OF MECHANIC ARTS',20.19,.99,17.82,(u,y)=>[x+u,.68,y]);
-      // The dated return is visible from the north, plate 22.
-      lettering('MDCCCXCIII',5.77,.86,17.84,(u,y)=>[x+13.09,(z+.72)/2+u,y]);
-      face(stone,[x-13.34,.62,19.87],[x+13.34,.62,19.87],[x,.62,25.10]);
-      face(back,[x-11.4,.57,20.35],[x+11.4,.57,20.35],[x,.57,24.52]);
-      for (const sign of signs) {
-        const left=sign<0?x-13.34:x, right=sign<0?x:x+13.34;
-        const lo=sign<0?20.02:25.1, hi=sign<0?25.1:20.02;
-        face(metal,[left,.37,lo],[right,.37,hi],[right,z,hi],[left,z,lo]);
-        face(trim,[left,.37,lo-.41],[right,.37,hi-.41],[right,.37,hi],[left,.37,lo]);
+      eastPorch(x,z);
+    }
+  }
+
+  // The porch toward the South Canal stands two bays out from the hall, open at the sides, under a
+  // tiled gable with a bronze eagle on each front corner and the date on both returns (Official
+  // Views, plate 21, which also gives the column spacing and every height up to the ridge).
+  function eastPorch(x,back0) {
+    const {front,rows,half,plinth}=EAST_PORCH, F=front-.5, H=half+1.62, cap=15.42, eave=18.5, ridge=23;
+    const shafts=[], tile='#a89d89';
+    for (let j=0;j<6;j++) shafts.push([x+(j/2.5-1)*half,rows[0]]);
+    for (const s of signs) for (const z of rows.slice(1)) shafts.push([x+s*half,z]);
+    for (const [u,z] of shafts) {
+      block(u-plinth,u+plinth,z-plinth,z+plinth,base,.34,stone,trim);
+      block(u-plinth+.1,u+plinth-.1,z-plinth+.1,z+plinth-.1,.34,1.92,ivory,ivory);
+      block(u-plinth-.04,u+plinth+.04,z-plinth-.04,z+plinth+.04,1.92,2.14,trim,trim);
+      porchColumn(u,z,2.14,cap);
+    }
+    // Coffered ceiling, architrave in three bands, frieze and a bracketed cornice on three sides.
+    const tier=(o,y,h,tint,cover)=>block(x-H-o,x+H+o,F-o,back0,y,h,tint,cover);
+    tier(-.1,cap,15.72,ivory); tier(-.03,15.72,16.04,ivory); tier(.05,16.04,16.34,trim,trim);
+    tier(-.06,16.34,17.42,ivory,ivory); tier(.2,17.42,17.62,trim,trim); tier(.34,17.9,18.0,stone); tier(.98,18.0,18.34,ivory,ivory); tier(1.1,18.34,eave,trim,trim);
+    tier(.26,17.62,17.9,stone);
+    lettering('PALACE OF MECHANIC ARTS',20.19,.84,16.46,(u,y)=>[x+u,F+.04,y]);
+    const middle=rows[1];
+    lettering('MDCCCXCIII',6.9,.84,16.46,(u,y)=>[x+H-.04,middle+u,y]);
+    lettering('MDCCCXCIII',6.9,.84,16.46,(u,y)=>[x-H+.04,middle-u,y]);
+    if (!light) {
+      const bracket=(u,z,side3)=>side3?block(u-.16,u+.16,z,z+.66,17.66,17.98,trim):block(u,u+.66,z-.16,z+.16,17.66,17.98,trim);
+      for (let j=0;j<=28;j++) bracket(x-H-.5+j*(2*H+1)/28,F-.92,true);
+      for (let z=F+.3;z<back0-1;z+=.95) { bracket(x-H-.92,z); bracket(x+H+.26,z); }
+      for (let j=0;j<66;j++) { const u=x-H+.1+j*(2*H-.2)/65; block(u-.1,u+.1,F-.34,F-.2,17.44,17.6,ivory); }
+      for (let z=F+.1;z<back0-.6;z+=.45) for (const s of signs) block(x+s*(H+.27)-.07,x+s*(H+.27)+.07,z-.1,z+.1,17.44,17.6,ivory);
+      // Beams across the open porch.
+      for (let j=1;j<5;j++) block(x+(j/2.5-1)*half-.45,x+(j/2.5-1)*half+.45,rows[0],back0,15.1,cap,ivory);
+      for (const z of rows.slice(1)) block(x-half,x+half,z-.45,z+.45,15.14,cap,ivory);
+    }
+    // The gable: a recessed field with its crowd of figures, raking cornices and a tiled roof.
+    const e=H+1.1, out=F-1.1;
+    face(stone,[x-e,F+.3,eave],[x+e,F+.3,eave],[x,F+.3,ridge-.1]);
+    face(back,[x-e+2.2,F+.24,eave+.2],[x+e-2.2,F+.24,eave+.2],[x,F+.24,ridge-.75]);
+    if (!light) for(let j=-6;j<=6;j++) statue(x+j*1.5,F+.02,eave,3.5-.47*Math.abs(j),false,.5);
+    for (const s of signs) {
+      const E=x+s*(e+.1), n=light?1:22, turn=(...q)=>s>0?face(...q):face(q[0],...q.slice(1).reverse());
+      const at=(t,z,lift=0)=>[E+(x-E)*t,z,eave+.12+(ridge-eave)*t+lift];
+      turn(tile,at(0,out),at(0,back0),at(1,back0),at(1,out));
+      turn(trim,at(0,out,-.5),at(0,out),at(1,out),at(1,out,-.5)); turn(ivory,at(0,F+.3,-.5),at(0,out,-.5),at(1,out,-.5),at(1,F+.3,-.5));
+      turn(trim,at(0,out,-.12),at(0,back0,-.12),at(0,back0),at(0,out));
+      if (light) continue;
+      // Cover tiles every ninety centimetres, each ending in an upright leaf at the eave and the ridge.
+      for (let z=out+.35;z<back0-.2;z+=.92) {
+        turn('#b3a892',at(0,z-.11,.02),at(0,z,.17),at(1,z,.17),at(1,z-.11,.02)); turn('#9d927e',at(0,z,.17),at(0,z+.11,.02),at(1,z+.11,.02),at(1,z,.17));
+        for (const t of [0,1]) { const [u,,y]=at(t,z); profile(u,z,6,[[y,.12,trim],[y+.3,.2,trim],[y+.5,.13,trim],[y+.66,.02,trim]],false,.6); }
       }
-      if (!light) for(let j=-6;j<=6;j++) statue(x+j*1.56,.50,20.02,4-.53*Math.abs(j),false,.38);
+      for (let i=1;i<n;i++) turn('#8d8371',at(i/n,out+.1,.015),at(i/n,back0,.015),at(i/n+.008,back0,.015),at(i/n+.008,out+.1,.015));
+      eagle(x+s*(H+.2),F+.9,eave+.1,s);
+    }
+  }
+  // Fluted shafts under leafed capitals with corner scrolls.
+  function porchColumn(x,z,y,top) {
+    if (light) return column(x,z,y,top,.76,true);
+    const n=48, r=.76, neck=top-1.72, flute=(h,w,c=ivory)=>({h,w,c});
+    profile(x,z,20,[[y,r*1.38],[y+.2,r*1.38,stone],[y+.28,r*1.2,trim],[y+.42,r*1.16,stone],[y+.5,r*1.24,trim],[y+.64,r*1.2,stone],[y+.72,r*1.02,trim]],trim);
+    let prior;
+    for (const {h,w} of [flute(y+.72,r),flute(y+.9,r),flute(y+(neck-y)*.4,r*.975),flute(neck-.12,r*.85),flute(neck,r*.85)]) {
+      const next=Array.from({length:n},(_,i)=>{ const t=2*pi*i/n, q=w*([1,.945,.925,.945][i%4]===1?1:[1,.945,.925,.945][i%4]); return [x+q*Math.cos(t),z+q*Math.sin(t),h]; });
+      if (prior) for (let i=0;i<n;i++) { const j=(i+1)%n; face(i%4===1||i%4===2?'#ddd0b8':ivory,prior[i],next[i],next[j],prior[j]); }
+      prior=next;
+    }
+    profile(x,z,20,[[neck,r*.86],[neck+.07,r*.95,trim],[neck+.14,r*.86,trim],[neck+.9,r*.8,stone],[neck+1.35,r*.92,stone],[top-.2,r*1.2,stone]],false);
+    for (const [low,high,bow,count,off] of [[.12,.66,.34,8,0],[.3,1.12,.42,8,.5]]) for (let i=0;i<count;i++) {
+      const t=2*pi*(i+off)/count, c=Math.cos(t), q=Math.sin(t);
+      const at=(u,w,v)=>[x+c*(r*.9+u)-q*w,z+q*(r*.9+u)+c*w,neck+v];
+      const stem=[[.02,.25,low],[.08,.27,low+(high-low)*.55],[bow*.62,.2,high],[bow,.11,high-.08],[bow*.94,.05,high-.2]];
+      for (let k=1;k<stem.length;k++) { const [a,w,v]=stem[k-1],[b,m,g]=stem[k];
+        for (const s of signs) { const q4=[at(a,0,v),at(a-.05,s*w,v),at(b-.05,s*m,g),at(b,0,g)]; face(k%2?trim:ivory,...q4); face(stone,...q4.reverse()); } }
+    }
+    for (let i=0;i<4;i++) { const t=pi/4+i*pi/2, c=Math.cos(t), q=Math.sin(t), turn=[];
+      for (let k=0;k<=12;k++) { const a=k*.62, w=.27*(1-k/16); turn.push([r*1.34+w*Math.cos(a+1.4),top-.48+w*Math.sin(a+1.4)]); }
+      for (let k=1;k<=12;k++) { const [a,h]=turn[k-1],[b,g]=turn[k]; const at=(u,w,v)=>[x+c*u-q*w,z+q*u+c*w,v];
+        face(trim,at(a,-.1,h),at(a,.1,h),at(b,.1,g),at(b,-.1,g)); face(trim,at(b,-.1,g),at(b,.1,g),at(a,.1,h),at(a,-.1,h)); } }
+    block(x-r*1.4,x+r*1.4,z-r*1.4,z+r*1.4,top-.2,top,trim);
+  }
+  // A bronze eagle with lifted wings on a block, looking out over the canal (plate 21).
+  function eagle(x,z,y,s) {
+    block(x-.5,x+.5,z-.5,z+.5,y,y+.62,ivory,trim);
+    const n=light?6:12, rows=[[.62,.02,.1],[.75,.1,.2],[1.05,.06,.33],[1.45,-.04,.37],[1.85,-.12,.3],[2.15,-.16,.19],[2.3,-.2,.17],[2.48,-.24,.19],[2.62,-.27,.13],[2.68,-.28,.02]];
+    let prior;
+    for (const [h,d,r] of rows) {
+      const next=Array.from({length:n},(_,i)=>{ const t=2*pi*i/n; return [x+r*.86*Math.cos(t),z+d+r*Math.sin(t),y+h]; });
+      if (prior) for (let i=0;i<n;i++) { const j=(i+1)%n; face(dark,prior[i],prior[j],next[j],next[i]); }
+      prior=next;
+    }
+    face(dark,[x-.06,z-.4,y+2.52],[x+.06,z-.4,y+2.52],[x,z-.62,y+2.4]); face(dark,[x+.06,z-.4,y+2.52],[x-.06,z-.4,y+2.52],[x,z-.38,y+2.38]);
+    // Tail behind, and a pair of wings of three overlapping ranks of feathers.
+    for (const k of signs) {
+      face(dark,[x+k*.02,z+.2,y+1],[x+k*.2,z+.25,y+1],[x+k*.3,z+.75,y+.66],[x,z+.8,y+.62]);
+      const m=light?3:7, wing=(i,j)=>{ const t=i/m, f=j/3; return [x+k*(.26+.62*Math.sin(t*1.5)+.1*f),z-.1+f*(.55+.5*t),y+1.9+.75*t-.35*t*t-f*(.5+.55*t)]; };
+      for (let i=0;i<m;i++) for (let j=0;j<3;j++) { const q=[wing(i,j),wing(i+1,j),wing(i+1,j+1),wing(i,j+1)]; face(j%2?'#4a443b':dark,...q); face(dark,...q.reverse()); }
     }
   }
 
@@ -530,30 +645,34 @@ export function drawMachinery(record, datum, bottom, {light, strip, vertex, slab
     const n=light?12:20;
     block(x-9.55,x+9.55,z-9.55,z+9.55,18.47,19.83,ivory,stone);
     block(x-9.8,x+9.8,z-9.8,z+9.8,19.7,20.04,trim);
+    // A plain attic over the cornice, then the drum.
+    block(x-9.1,x+9.1,z-9.1,z+9.1,20.04,22.72,ivory); block(x-9.3,x+9.3,z-9.3,z+9.3,22.7,23.01,trim);
+    if (!light) for (const [dx,dz] of [[0,1],[0,-1],[1,0],[-1,0]]) { const q=dx?[x+dx*9.11,z]:[x,z+dz*9.11]; block(q[0]-(dx?.02:.62),q[0]+(dx?.02:.62),q[1]-(dz?.02:.62),q[1]+(dz?.02:.62),21.2,21.9,dark); }
+    lift=TALLER.dome;
     // Arched windows around the drum with a finial over each pier.
-    profile(x,z,n,[[20.02,8.85],[20.44,8.7,stone],[22.99,8.70,dark],[23.47,8.81,trim]],stone);
+    profile(x,z,n,[[20.02,7.7],[20.44,7.56,stone],[22.99,7.56,dark],[23.47,7.68,trim]],stone);
     for(let i=0;i<n;i++) {
       const a=(2*i+1)*pi/n;
-      const u=x+8.73*Math.cos(a),v=z+8.73*Math.sin(a);
+      const u=x+7.59*Math.cos(a),v=z+7.59*Math.sin(a);
       profile(u,v,4,[[20.4,.49],[23.45,.49,ivory],[24.98,.051,stone]]);
       if (!light) {
         const t=a+pi/n;
-        const p=(dx,h)=>[x+8.64*Math.cos(t)-dx*Math.sin(t),z+8.64*Math.sin(t)+dx*Math.cos(t),h];
-        const at=j=>p(.88*Math.cos(j*pi/4),21.89+.88*Math.sin(j*pi/4));
+        const p=(dx,h)=>[x+7.5*Math.cos(t)-dx*Math.sin(t),z+7.5*Math.sin(t)+dx*Math.cos(t),h];
+        const at=j=>p((.77)*Math.cos(j*pi/4),21.89+(.77)*Math.sin(j*pi/4));
         for (let j=0;j<4;j++) {
-          face(ivory,at(j+1),at(j),p(.88*Math.cos(j*pi/4),23),p(.88*Math.cos((j+1)*pi/4),23));
+          face(ivory,at(j+1),at(j),p((.77)*Math.cos(j*pi/4),23),p((.77)*Math.cos((j+1)*pi/4),23));
         }
         for(const s of signs) {
-          const dx=s*1.16;
+          const dx=s*1.01;
           face(ivory,p(dx-.28,20.44),p(dx+.28,20.44),p(dx+.28,23),p(dx-.28,23));
         }
       }
     }
-    let prev=ring(x,z,8.54,n),lo=23.44;
+    let prev=ring(x,z,7.4,n),lo=23.44;
     const steps=light?4:7;
     for (let i=1;i<=steps;i++) {
       const t=i*1.38/steps;
-      const curr=ring(x,z,8.54*Math.cos(t),n), hi=23.44+6.09*Math.sin(t);
+      const curr=ring(x,z,7.4*Math.cos(t),n), hi=23.44+6.09*Math.sin(t);
       for (let j=0;j<n;j++) {
         const k=(j+1)%n;
         strip(prev[j],prev[k],datum+lo,datum+hi,ivory,curr[k],curr[j]);
@@ -581,6 +700,7 @@ export function drawMachinery(record, datum, bottom, {light, strip, vertex, slab
           [24.71,.77,ivory],[25.09,.89,trim],[25.82,.18,stone]]);
       }
     }
+    lift=null;
   }
 
   // The three arched train-house roofs run east–west. The end screens
@@ -591,7 +711,7 @@ export function drawMachinery(record, datum, bottom, {light, strip, vertex, slab
     block(x-w,x+w,start,end,18.28,18.67,metal);
     function arch(i,z,r=1) {
       const t=pi*i/n;
-      return [x+w*r*Math.cos(t),z,18.67+9.43*r*Math.sin(t)];
+      return [x+w*r*Math.cos(t),z,18.67+15.5*r*Math.sin(t)];
     }
     for(let i=0;i<n;i++) {
       const p=arch(i,start), q=arch(i+1,start);
@@ -609,17 +729,18 @@ export function drawMachinery(record, datum, bottom, {light, strip, vertex, slab
     }
     const sections=light?14:22;
     for (let j=1;j<sections;j++) {
-      const u=2*j/sections-1, high=18.67+9.43*Math.sqrt(1-u*u);
+      const u=2*j/sections-1, high=18.67+15.5*Math.sqrt(1-u*u);
       const bar=j%3?.061:.164;
       panel(x+w*u-bar,x+w*u+bar,start-.06,18.67,high,rib);
     }
     for (const t of [.19,.44,.69,.91]) {
-      const r=w*Math.sqrt(1-t*t), h=18.67+t*9.43;
+      const r=w*Math.sqrt(1-t*t), h=18.67+t*15.5;
       panel(x-r,x+r,start-.055,h-.07,h+.07,rib);
     }
     // Goodyear 2226 resolves the louvres under a short apron, a second
     // eave, then the pitched sheets. The skirt intersects the curved
     // vault, leaving its ends exposed on both sides of the crossing.
+    lift=TALLER.roof;
     const half=w*.939, eave=half-2.06, ridge=30.97;
     for (const [a,b] of [[23,W/2-32],[W/2+32,W-23]]) {
       for(const s of signs) {
@@ -676,6 +797,7 @@ export function drawMachinery(record, datum, bottom, {light, strip, vertex, slab
         p(8.62,a+.007,35.53),p(8.62,a-.007,35.53));
     }
     statue(x,W/2,40.81,1.87,true);
+    lift=null;
   }
 
   // Return the core walls only as far as the two porticoes. The central

@@ -119,7 +119,7 @@ export function drawRepublic(g, light) {
       const a=3.6*(j/across-.5);
       const gather=Math.max(0,1-(a/.89)**2);
       const w=gather*gather;
-      const ripple=(5*sin(7*a+t)+3*sin(13*a-2*t))*(1-w);
+      const ripple=(5*sin(7*a+t)+3*sin(13*a-2*t))*(1-w)+(light?0:4.5)*cos(8.4*a+.6*sin(2*t))*w*Math.min(1,Math.max(0,(side-470)/160));
       const r=74+13*t+24*t**12+ripple;
       const d=61+7*t+ripple+(depth-61-7*t)*w;
       const v=side+(mid-side)*w+sin(5*a)*w*(mid-side)*.073;
@@ -133,8 +133,9 @@ export function drawRepublic(g, light) {
     }
     prev=row;
   }
-  // The cape. Its folds hang in deep swags from shoulder to shoulder, eight of them down the middle
-  // of the back, and its outer edges fall over the upper arms as far as the elbows.
+  // The cape (plate 17). The cloth is caught up at two points behind the shoulders. Between
+  // them it hangs in narrow nested loops; from each point a sheaf of fine folds falls nearly
+  // straight; outside them the sleeves drape over the upper arms.
   const ridges=[385,423,448,477,519,568,618,650.5,682,716], hollows=[405,436,462.5,495,542,592,636,667,700];
   const swag=v=>{
     for(let i=0;i<hollows.length;i++) if(v<=ridges[i+1]){
@@ -143,8 +144,9 @@ export function drawRepublic(g, light) {
     }
     return 0;
   };
+  const smooth=(a,b,x)=>{ const t=Math.min(1,Math.max(0,(x-a)/(b-a))); return t*t*(3-2*t); };
   // Distance down the cape, then its half width and its depth behind the spine.
-  const spread=[[0,58,34],[8,78,47],[20,98,60],[40,116,68],[75,123,72],[115,121,74],[155,112,75],[197,98,75]];
+  const spread=[[0,58,34],[8,80,46],[20,101,57],[40,117,64],[75,122,68],[115,117,70],[155,104,71],[197,88,71]];
   const sample=p=>{
     let i=1; while(i<spread.length-1&&spread[i][0]<p) i++;
     const a=spread[i-1],b=spread[i],t=(p-a[0])/(b[0]-a[0]);
@@ -154,20 +156,29 @@ export function drawRepublic(g, light) {
   const side=p=>p<60?392+.3*p:p<120?410+.7*(p-60):p<160?452+1.8*(p-120):524+1.9*(p-160);
   // Light keeps one row to each ridge and each hollow.
   const levels=light ? [...ridges,...hollows].sort((a,b)=>a-b).map(v=>(v-385)/1.68)
-    : Array.from({length:67},(_,i)=>197*i/66);
-  const wide=light?18:60, down=levels.length-1;
+    : Array.from({length:89},(_,i)=>197*i/88);
+  const wide=light?18:140, down=levels.length-1, knot=.44;
   let course;
   for(let i=0;i<=down+1;i++){
     const row=[], p=levels[Math.min(i,down)], [w,d]=sample(p);
     for(let j=0;j<=wide;j++){
-      const a=3.5*(j/wide-.5), u=a-.05, hang=Math.max(0,1-Math.abs(u/1.4)**1.35);
-      // The swags run up to the shoulders; out on the arms they turn into short falling folds.
-      const v=(385+p*1.68)*hang+side(p)*(1-hang)+(1-hang)*4*sin(6*a+p*.03);
-      const inner=385+p*1.68+5*sin(3*a+p*.045)*Math.min(1,2.5*Math.abs(a))+(a<0?4:-3)*a;
-      const relief=(light?8:13)*swag(inner)*(.45+.55*hang)*Math.min(1,p/16)*Math.min(1,(204-p)/24);
-      const fall=(1-hang)*(5*sin(11*a+1.6*sin(p*.03))+2.5*sin(23*a))*Math.min(1,p/50);
-      const out=i>down ? -9 : relief+fall;
-      row.push([218+(w+out*.8)*sin(a),v+(i>down?-5:0),-(d+out)*cos(a)**(1)*(Math.abs(a)>pi/2?1.6:1)+4]);
+      const a=3.5*(j/wide-.5), u=a-.02, hang=Math.max(0,1-Math.abs(u/1.4)**1.35);
+      // Loops between the knots, and wider ones from each knot to the arm. The rows of the
+      // mesh follow them, so each fold runs cleanly along its own curve.
+      const x=Math.abs(u), t=u/knot, loop=Math.max(0,1-t*t), far=Math.min(1,Math.max(0,(x-knot)/.95));
+      const sag=x<knot ? .5+.5*loop**.7 : .5+.5*sin(pi*Math.min(.62,far))**.8;
+      const v=(385+p*1.68*sag)*hang+side(p)*(1-hang)+(1-hang)*4*sin(6*a+p*.03);
+      const held=smooth(0,.34,loop), inner=385+p*1.68;
+      const loops=(light?8:13)*(inner<=716?swag(inner):0)*held*Math.min(1,p/12);
+      // The sheaf: folds fan from the knot, close together at the top and opening as they fall.
+      const fan=(x-knot)/(.15+.0016*p), rise=Math.min(1,p/7);
+      const sheaf=(light?5:12)*Math.exp(-((fan/2)**2))*(1-.85*held)*(.5+.5*cos(4.6*fan+.5*sin(p*.05)))*rise*(1-.3*p/197);
+      const arm=smooth(.62,.95,x);
+      const sleeve=arm*((light?4:10)*(.5+.5*cos(2*pi*p/29))*(1-.5*smooth(1.1,1.5,x))+2*sin(9*a+1.2*sin(p*.04)))*Math.min(1,p/16);
+      const pinch=6*Math.exp(-(((x-knot)/.12)**2)-((p/7)**2));
+      // The lowest folds sink back into the gown, so no hem shows across the back.
+      const out=i>down ? -14 : (loops+sheaf+sleeve-pinch)*Math.min(1,(206-p)/24)-10*smooth(182,197,p)*hang;
+      row.push([218+(w+out*.8)*sin(a),v+(i>down?-5:0),-(d+out)*cos(a)*(Math.abs(a)>pi/2?1.6:1)+4]);
     }
     if(course)for(let j=0;j<wide;j++) quad(course[j],course[j+1],row[j+1],row[j],i>down?ochre:gold);
     course=row;
@@ -253,6 +264,7 @@ export function drawRepublic(g, light) {
     }
   }
 
+  const flesh=g.count();
   // Shoulders and upraised arms. The elbow on the globe side comes farther
   // forward. The opposite hand closes around the long, nearly vertical staff.
   loft([[360,217,2,16,14],[378,216,3,19,20],[392,216,2,21,24],
@@ -295,6 +307,8 @@ export function drawRepublic(g, light) {
   oval([349,245,84],[4.9,5,5.6],ivory,0,7,3);
   rod([349,245,84],[340,237,78],4.9,4,pale);
 
+  // Bare skin is smooth too, without the joints of the staff.
+  g.carvedAlso=[flesh,g.count()];
   // Cuirass. Model the central eagle in relief above the arched girdle.
   loft([[404,217,0,26,17],[411,217,0,58,27],[415,217,0,63,40],[435,217,1,62,46],
     [455,217,3,61,55],[473,217,3,57,49],[492,217,1,52,39],

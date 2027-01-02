@@ -7,6 +7,8 @@ import { Euler, Matrix4, Vector3 } from 'three';
 const STONE = '#ded9ca', WHITE = '#f2ecdc', RECESS = '#b0ac9f';
 const STAFF = '#ece6d7', CLOTH = '#d4cebe', HAIR = '#c2bba9';
 const POOL = '#48544f';
+// The hull reads much darker than the white figures in plates 23 and 24; its hue is an estimate.
+const HULL = '#756c5e', HOLLOW = '#5c5448', BAND = '#9c917e';
 const LEVEL = 2.35;
 const { sin, cos, PI } = Math;
 const sides = [-1, 1];
@@ -365,8 +367,8 @@ function barge(g,light) {
     [-4.65,1.93,-5.37,2.19,4.28],[-3.92,2.15,-4.43,2.35,4.18],
     [-3.84,2.17,-3.94,2.42,2.46],[.73,2.17,.71,2.42,2.46],
     [1.73,2.07,1.75,2.2,1.99],[3.04,1.93,3.1,1.98,2.04],
-    [4.62,1.54,4.51,1.52,2.21],[6.37,.97,5.78,.81,2.67],
-    [7.47,.44,6.37,.41,3.01],[8.16,.06,6.53,.09,3.18]
+    [4.1,1.7,4,1.7,2.12],[5.2,1.36,4.9,1.32,2.32],[6.2,1,5.7,.93,2.62],
+    [7.1,.62,6.35,.58,3.02],[7.95,.32,6.85,.3,3.45],[8.75,.06,7.15,.1,3.85]
   ];
   const p = frame(0,0,0);
   const deck = [];
@@ -376,12 +378,12 @@ function barge(g,light) {
   strip(g,deck.reverse(),CLOTH);
   for (const s of sides) {
     const sections = stations.map(([keel, beam, rail, width, h]) => [
-      p(s*beam,-.08,keel),p(s*(width-.09),h-.92,rail+(keel-rail)*.26),
+      p(s*(beam+.1),-.08,keel+.06),p(s*(beam*.72+width*.28-.05),(h-.92)*.2,rail+(keel-rail)*.72),p(s*(beam*.35+width*.65-.14),(h-.92)*.55,rail+(keel-rail)*.42),p(s*(width-.09),h-.92,rail+(keel-rail)*.26),
       p(s*width,h-.86,rail+(keel-rail)*.26),p(s*width,h-.77,rail+(keel-rail)*.26),
       p(s*(width-.03),h-.73,rail+(keel-rail)*.23),
       p(s*width,h-.21,rail),p(s*(width+.1),h-.15,rail),p(s*(width+.1),h,rail),p(s*width,h,rail)
     ]);
-    const colors = [STONE,CLOTH,WHITE,RECESS,CLOTH,RECESS,WHITE,STAFF];
+    const colors = [HULL,HULL,HULL,HOLLOW,BAND,HOLLOW,HULL,HOLLOW,BAND,STAFF];
     for (let j=0;j<colors.length;j++) {
       strip(g,sections.map(row=>[row[j],row[j+1]]),colors[j]);
     }
@@ -390,8 +392,8 @@ function barge(g,light) {
     brackets(g,p,s,light);
     wreaths(g,light,p,s);
     if (!light) {
-      for (let i=6;i<11;i++) {
-        const a=sections[i][4], b=sections[i+1][4];
+      for (let i=6;i<13;i++) {
+        const a=sections[i][6], b=sections[i+1][6];
         const m=[(a[0]+b[0])*.5+s*.13,(a[1]+b[1])*.5+.07,(a[2]+b[2])*.5];
         for (const q of [a,b]) g.rod([q[0]+s*.07,q[1]+.4,q[2]],m,.065,.112,STAFF,5,false);
       }
@@ -403,9 +405,13 @@ function barge(g,light) {
     g.quad(p(-b,0,k),p(b,0,k),p(w,h,r),p(-w,h,r),STONE);
   }
   // Curled prow and oversize carved steering sweep at the stern.
-  g.rod(p(0,0,8.05),p(0,2.81,6.38),.23,.31,STAFF,7);
-  g.rod(p(0,2.99,6.27),p(0,3.47,7.75),.33,.05,WHITE,7);
-  g.rod(p(-.41,3,6.41),p(.41,3,6.41),.33,.33,STONE,10);
+  // The stem runs up from a foot well forward, back in a hollow curve, to a scroll (plate 24).
+  const stem=[[-.05,8.82],[.55,8.38],[1.2,8.02],[1.95,7.72],[2.8,7.46],[3.6,7.28],[4.02,7.3]];
+  for (let i=1;i<stem.length;i++) g.rod(p(0,...stem[i-1]),p(0,...stem[i]),.2-.008*i,.2-.008*(i+1),BAND,8);
+  let curl;
+  for (let i=0;i<=(light?6:14);i++) { const a=i*(light?.85:.42), r=.42*(1-i/(light?8:18)), q=[4.02+r*sin(a+.4),7.55-r*cos(a+.4)]; if (curl) g.rod(p(0,...curl),p(0,...q),.17,.15,STAFF,8); curl=q; }
+  g.rod(p(-.34,4.02,7.5),p(.34,4.02,7.5),.17,.17,BAND,10);
+  g.rod(p(0,3.95,7.8),p(0,4.16,8.5),.15,.03,STAFF,7);
   g.rod(p(0,.17,-6.43),p(0,4.41,-7.84),.17,.23,STONE,7);
   stern(g,light,p);
 }
@@ -651,28 +657,22 @@ function rowers(g,light,f) {
 function throne(g,light,f) {
   const {mass,link,joint,arm,head} = f;
   const p=frame(0,0,-1.91);
-  // Square pedestal with projecting courses, putti and festoons.
-  g.box(p(0,5.28,0),[1.91,5.72,1.98],STONE);
-  for (const [h,w,d] of [[3,2.4,.45],[5.94,2.4,.24],[6.21,2.12,.32],
-    [6.48,1.98,.19],[7.95,2.14,.18],[8.15,2.39,.23],[8.46,2.04,.42],[8.74,2.12,.15]]) {
-    g.box(p(0,h,0),[w,d,w],h===8.46 ? STONE : WHITE);
-  }
-  for (let i=0;i<4;i++) {
-    const a=i*PI/2, u=frame(0,0,-1.91,a);
-    const path = t=>u(.98*t,6.94+.56*t*t,1.12);
-    const n=light?4:8;
-    for (let j=0;j<n;j++) link(path(2*j/n-1),path(2*(j+1)/n-1),.135,.128,HAIR);
-    // Putti at the corners holding up the drooping swags.
-    mass(u(.96,7.61,1.036),[.213,.227,.201]);
-    mass(u(1,7.15,1.11),[.224,.337,.211]);
-    if (!light) {
-      for (const d of sides) {
-        link(u(1,7.32,1.09),u(.98+d*.33,7.61,1.07-d*.29),.103,.071);
-        joint(u(.99+.11*d,6.98,1.09),u(1.21+.091*d,6.78,1.19),u(.96+.14*d,6.5,1.08),.105);
-      }
-      g.box(u(0,4.62,1.006),[1.32,2.13,.09],CLOTH,a);
-      for (const d of sides) g.rod(u(.78*d,3.18,1.03),u(.78*d,5.87,1.03),.142,.127,WHITE,7);
+  // A round drum in courses, with children standing about it under hanging swags (plates 23 and 24).
+  const drum=[[2.42,1.62],[2.9,1.62,STONE],[3.02,1.44,WHITE],[3.34,1.28,STAFF],[3.9,1.14,STAFF],[5.3,1.06,STAFF],[5.5,1.2,WHITE],[5.66,1.46,WHITE],[5.86,1.46,STONE],[5.98,1.2,WHITE],[6.1,1.1,STAFF],
+    [7.7,1.06,STAFF],[7.84,1.2,WHITE],[8,1.5,WHITE],[8.22,1.5,STONE],[8.34,1.24,WHITE],[8.52,1.14,STAFF],[8.72,1.3,WHITE],[8.86,1.3,STONE]];
+  for (let i=1;i<drum.length;i++) g.rod(p(0,drum[i-1][0],0),p(0,drum[i][0],0),drum[i-1][1],drum[i][1],drum[i][2],light?10:28,false);
+  g.rod(p(0,8.8,0),p(0,8.87,0),1.28,1.28,STAFF,light?10:28);
+  for (let i=0;i<8;i++) {
+    const a=i*PI/4, u=frame(0,0,-1.91,a), n=light?3:8;
+    // A child at each place, arms up to the swag on either side.
+    mass(u(0,7.62,1.33),[.17,.19,.17]);
+    mass(u(0,7.12,1.3),[.185,.31,.17]);
+    for (const d of sides) {
+      if (!light) joint(u(d*.13,7.3,1.33),u(d*.32,7.36,1.36),u(d*.4,7.62,1.26),.065);
+      joint(u(d*.09,6.9,1.32),u(d*.12,6.5,1.38),u(d*.1,6.08,1.34),.1);
     }
+    const path=t=>{ const b=a+PI/8+t*PI/8*.8; return [1.3*sin(b),LEVEL+7.15+.42*t*t,-1.91+1.3*cos(b)]; };
+    for (let j=0;j<n;j++) link(path(2*j/n-1),path(2*(j+1)/n-1),.11,.11,HAIR);
   }
 
   // Columbia seated with both arms resting on the crescent-shaped back.
@@ -836,10 +836,22 @@ function lock(g,a,b,across,broad,thin,color,light) {
     light?6:10,light?3:5,[e.x,e.y,e.z,'XYZ']);
 }
 
-function outriders(g,light,f) {
-  const {mass,link,joint,arm,head}=f;
+// Each pair of horses and riders stood about as high as Columbia's rowers sat, on a low raft
+// (plate 24): drawn full, then reduced about its own place on the water.
+const TEAM = .68;
+function reduced(g) {
+  let c=[0,0,0];
+  const S=(q)=>q.map((v,i)=>c[i]+(v-c[i])*TEAM), z=(d)=>d.map((v)=>v*TEAM);
+  return { ...g, centre:(q)=>{ c=q; }, tri:(a,b,d,t)=>g.tri(S(a),S(b),S(d),t), quad:(a,b,d,e,t)=>g.quad(S(a),S(b),S(d),S(e),t),
+    rod:(a,b,r,w,...rest)=>g.rod(S(a),S(b),r*TEAM,w*TEAM,...rest), oval:(a,d,...rest)=>g.oval(S(a),z(d),...rest), box:(a,d,...rest)=>g.box(S(a),z(d),...rest) };
+}
+function outriders(full,light) {
+  const g=reduced(full), {mass,link,joint,arm,head}=sculptor(g,light);
   for (const s of sides) {
     for (const group of [0,1]) {
+      const at=s*(PI/8+group*PI/4), centre=polar(14.81,LEVEL,at);
+      g.centre(centre);
+      full.box([centre[0]-.55*sin(at*.54),LEVEL+.03,centre[2]-.55*cos(at*.54)],[3.3,.42,4],HOLLOW,at*.54);
       for (const d of sides) {
         const a=s*(PI/8+group*PI/4+d*.078), yaw=.54*a+s*d*.133;
         const origin=polar(14.81,0,a);
@@ -998,6 +1010,6 @@ export function drawColumbia(g,light) {
   rowers(c,light,f);
   throne(c,light,f);
   heralds(c,light,f);
-  outriders(c,light,f);
+  outriders(c,light);
   wake(c,light,f);
 }

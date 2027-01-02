@@ -30,7 +30,7 @@ const recipes = {
   gravel:{value:184,hue:13,stain:30,cloud:16,grit:34,fleck:.22,height:.62,rough:.98},
   path:{value:211,hue:17,stain:30,cloud:24,grit:26,fleck:.06,height:.48,rough:.98},
   worn:{value:150,hue:16,stain:40,cloud:22,grit:24,fleck:.08,height:.55,rough:1},
-  edging:{value:150,hue:30,stain:18,cloud:10,grit:14,fleck:.03,height:.3,rough:.95},
+  edging:{value:168,hue:9,stain:18,cloud:10,grit:14,fleck:.03,height:.3,rough:.95},
   plank_ns:{value:150,hue:7,stain:22,cloud:8,grit:10,fleck:0,height:.3,rough:.93},
   plank_ew:{value:150,hue:7,stain:22,cloud:8,grit:10,fleck:0,height:.3,rough:.93},
 };
@@ -197,7 +197,7 @@ export function finish1893(finish,light,material) {
         hue=recipe.hue+boards[(r+3)%52]*10;
         h=streak*.25+grain*.1;
       } else if (finish==='edging') {
-        // Brick: soft red-brown with a few overburnt headers.
+        // Stone setts, close to the gravel: no official view shows a dark kerb.
         hue=recipe.hue+tint[(x*7+y*3)%tint.length]*6;
       }
       for (const [pu,pv,pw,ph] of patches) {

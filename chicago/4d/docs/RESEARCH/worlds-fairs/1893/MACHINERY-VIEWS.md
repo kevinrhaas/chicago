@@ -12,6 +12,12 @@ In the 4670 × 3620 scan of plate 25, take a 1550 × 1420 crop starting 595 pixe
 
 Previously the square piers continued through the gallery and hid the two outside shafts. They now end below the gallery floor. The two adjoining faces share the corner shaft. Both detail settings show the three lower openings, the single high window, the hood, the balustrade and the six finials. Full also shows the roundel, keystones, swags and simplified parapet relief.
 
-Repeating these details across the other corner pavilions is an inference. The depth, colours, spacing of the balusters and forms of the carvings are estimates. The photographs do not establish the state of the glazing on July 1. The footprint and tower heights remain as in the [Court study](COURT-ELEVATIONS.md#machinery-hall).
+Repeating these details across the other corner pavilions is an inference. The depth, colours, spacing of the balusters and forms of the carvings are estimates. The photographs do not establish the state of the glazing on July 1. The footprint remains as in the [Court study](COURT-ELEVATIONS.md#machinery-hall).
+
+## Roofs, towers and the east porch
+
+The camera fitted to plate 24 against the surveyed walls puts the tower tops at 69.8 m, the corner domes' at 42.5 m and the glazed roofs' ridge at 51.4 m. They were drawn at 60, 35.4 and 43 m. Everything below the 18 m cornice stays. These heights rest on that one plate.
+
+[Plate 21](https://www.gutenberg.org/files/22847/22847-h/images/021.jpg) shows the porch toward the South Canal standing two bays out from the hall: six fluted columns, open sides, a modillion cornice, the lettering, a tiled gable with figures and a bronze eagle on each front corner. The far return, the coffered ceiling and the figures' subjects are reconstructed.
 
 Run `node tools/test_machinery_views_1893.mjs` to measure the openings and check the two adjoining elevations in Full and Light. The checks use the pickable building mesh in the district renderer.

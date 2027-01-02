@@ -156,7 +156,8 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
         assert.deepEqual(body.position.toArray(),[site.e,water_m,-site.n]);
         if (site.model==='obelisk') {
           const p=body.geometry.attributes.position;
-          assert.ok(Math.abs(body.geometry.boundingBox.max.y-60*.3048)<.001);
+          // The camera fitted to plate 24 gives the shaft about 50 m over the water, not the 60 feet of the guide.
+          assert.ok(Math.abs(body.geometry.boundingBox.max.y-50)<.001);
           for (let i=0;i<p.count;i++) {
             assert.ok(Math.hypot(p.getX(i),p.getZ(i))<=site.radius_m+.001,'lion fountain footprint');
           }
