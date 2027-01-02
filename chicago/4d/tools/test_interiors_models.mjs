@@ -874,3 +874,85 @@ test('what stands on a piece stands on its drawn top, not at its overall height 
   assert.deepEqual(got.fittings[1].at, [2, 3.13], 'the kettle stands on the front hob, clear of the stove\'s pots');
   assert.deepEqual(M.settleOn(plan, kit).fittings[1].at, [2, 2.9], 'a phone draws the procedural stove, whose top is its height');
 });
+
+test('T-4912: a turn in place, a different eye and a room repack preserve fitted colours and positions', async () => {
+  const THREE = await import('../renderers/web/vendor/three-0.185.1/three.module.js');
+  const { furnitureDetail, fitLandmarkView } = await import('../interiors/lib/furniture-view.mjs');
+  const group = new THREE.Group(), geometry = new THREE.BoxGeometry(), material = new THREE.MeshBasicMaterial();
+  group.position.set(25, 1, -9);
+  group.rotation.y = Math.PI / 2;
+  const source = new THREE.InstancedMesh(geometry, material, 3);
+  source.userData.furniture = { generated: true, model: 'chair' };
+  group.add(source);
+  const values = [[-12, 0x112233], [8, 0x009944], [-2, 0xff0077]];
+  for (const [i, [z, colour]] of values.entries()) {
+    source.setMatrixAt(i, new THREE.Matrix4().makeTranslation(0, 0, z));
+    source.setColorAt(i, new THREE.Color(colour));
+  }
+  const far = new THREE.PlaneGeometry();
+  const kit = { detailOf: () => [{ geometry: far, triangles: 2 }] };
+  const detail = furnitureDetail(THREE, [source], kit);
+  const camera = new THREE.PerspectiveCamera(65, 1.6, 0.05, 40);
+  camera.position.copy(group.position);
+  camera.rotation.copy(group.rotation);
+  const entries = [{ group, furniture: { detail } }];
+  const draw = (eye = camera, spare = 1) => fitLandmarkView(THREE, eye, entries, spare, 14);
+  const seen = () => group.children.filter(m => m.visible).flatMap(m => Array.from({ length: m.count }, (_, i) => {
+    const colour = new THREE.Color(), matrix = new THREE.Matrix4();
+    m.getColorAt(i, colour);
+    m.getMatrixAt(i, matrix);
+    return [matrix.elements[14], colour.getHex(), m.geometry === geometry];
+  })).sort((a, b) => a[0] - b[0]);
+  assert.equal(draw(), 1);
+  assert.deepEqual(seen(), [[...values[0], false], [...values[2], true]]);
+  const versions = group.children.map(m => m.instanceMatrix.version);
+  assert.equal(draw(), 1);
+  assert.deepEqual(group.children.map(m => m.instanceMatrix.version), versions);
+  // A held building's visible shell must spend the same frame allowance.
+  const next = new THREE.Group(), shell = new THREE.Mesh(far, material);
+  next.add(shell);
+  entries.push({ group: next });
+  assert.equal(draw(), 0);
+  assert.deepEqual(seen(), [[...values[0], false], [...values[2], false]]);
+  next.visible = false;
+  assert.equal(draw(), 1);
+  assert.equal(draw(camera, 0), 0);
+  assert.deepEqual(seen(), [[...values[0], false], [...values[2], false]]);
+  // A second camera may face the opposite direction from the walker.
+  const reverse = camera.clone();
+  reverse.rotateY(Math.PI);
+  assert.equal(draw(reverse), 0);
+  assert.deepEqual(seen(), [[...values[1], true]]);
+  draw(null);
+  assert.ok(source.visible);
+  assert.equal(seen().length, 3);
+  source.setMatrixAt(0, new THREE.Matrix4().makeTranslation(0, 0, -7));
+  source.setColorAt(0, new THREE.Color(0x771100));
+  detail.update(true);
+  draw();
+  assert.deepEqual(seen(), [[-7, 0x771100, false], [...values[2], true]]);
+  source.visible = false;
+  detail.update(false);
+  draw();
+  assert.deepEqual(seen(), []);
+  detail.dispose();
+  assert.deepEqual(group.children, [source]);
+  // A missing sidecar never drops a visible piece to make the ceiling.
+  source.visible = true;
+  const original = furnitureDetail(THREE, [source], { detailOf: () => [] });
+  entries[0].furniture.detail = original;
+  assert.equal(draw(), 0);
+  assert.deepEqual(seen(), [[-7, 0x771100, true], [...values[2], true]]);
+  original.dispose();
+  source.dispose(); geometry.dispose(); far.dispose(); material.dispose();
+});
+
+test('T-4912: the sidecar rejects truncated data and stale geometry without changing the original', async () => {
+  const { parseLandmarkDetail } = await import('../interiors/lib/landmark-detail.mjs');
+  const bytes = fs.readFileSync(path.join(ROOT, 'interiors/furniture/landmark-detail.bin'));
+  assert.throws(() => parseLandmarkDetail(bytes.subarray(0, -1)), /Invalid landmark detail/);
+  const lookup = parseLandmarkDetail(bytes);
+  const geometry = { attributes: { position: { count: 3 }, uv: { count: 3 } }, index: { count: 3 } };
+  assert.deepEqual(lookup({ glb: { media: 'missing' } }, geometry), []);
+  assert.deepEqual(lookup(mk.models.chair_windsor_gchair_aic154050, geometry), []);
+});

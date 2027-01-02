@@ -16,6 +16,9 @@
 // (the page's materialFor), copied once a class with vertex colours on, so a texture bound to a
 // class is the furniture's too.
 
+import { loadLandmarkDetail, makeLandmarkGeometry } from './landmark-detail.mjs';
+import { furnitureDetail } from './furniture-view.mjs';
+export { fitLandmarkView } from './furniture-view.mjs';
 import { CLOTH_KEY, CLOTH_NAMES, PRINT_NAMES, clothBytes, clothPatch } from './cloth-patterns.mjs';
 import { PRINT_BASE, PRINT_MAX, printLayout } from './prints.mjs';
 import { buildModel, drawsInView, DRAWS_INSIDE, DRAWS_INSIDE_BY_TIER, drawsInsideFor, CONTACT, CONTACT_MASK, CONTACT_SHAPE, WEAR, classesOf, tintOf, FIT_ACROSS, FIT_OUT, RUN_MIN } from './models.mjs';
@@ -281,21 +284,41 @@ export function createModelKit(THREE, kit, generated = null, { finishes = false,
     }
     return geos.get(id).get(cls) ?? null;
   }
+  // T-4912: reductions belong to the shared model, never to a single room.
+  // Expand a level only if it actually comes into view.
+  let reductions = null;
+  function detailOf(id) {
+    const g = generatedOf(id);
+    if (!g || !reductions) return [];
+    return g.levels ??= reductions(kit.models[id], g.geometry).map(indices => ({
+      triangles: indices.length / 3,
+      get geometry() {
+        if (!this.buffer) {
+          this.buffer = makeLandmarkGeometry(THREE, g.geometry, indices);
+          for (const a of Object.values(this.buffer.attributes)) glbBytes += a.array.byteLength;
+        }
+        return this.buffer;
+      },
+    }));
+  }
   /** Fetch the GLBs of these model ids (those that have one), once each; never rejects. */
-  function preload(ids) {
-    if (!drawsGenerated()) return Promise.resolve();
+  function preload(ids, landmark = false) {
+    if (disposed || !drawsGenerated()) return Promise.resolve();
     const wait = [];
+    if (landmark && !reductions) wait.push(loadLandmarkDetail().then(fn => { reductions = fn; }));
     for (const id of ids ?? []) {
       const spec = kit.models[id];
       if (!spec?.glb?.file) continue;
       if (!glbs.has(id)) {
         const url = glbUrl(spec);
         glbs.set(id, Promise.resolve().then(() => generated.load(url)).then((gltf) => {
+          if (disposed) return null;
           const g = fromGltf(gltf, spec);
           glbBytes += g.bytes; glbTriangles += g.triangles;
           glbs.set(id, g);
           return g;
         }).catch((error) => {
+          if (disposed) return null;
           generated.problems?.push(`interior generated piece ${id}: ${error?.message ?? error}`);
           glbs.set(id, null);
           return null;
@@ -325,7 +348,7 @@ export function createModelKit(THREE, kit, generated = null, { finishes = false,
     cloth = { texture, bytes: clothBytes(p.size) };
   }
   return {
-    kit, geometryOf, preload, generatedOf, setCloth, printUniforms,
+    kit, geometryOf, preload, generatedOf, detailOf, setCloth, printUniforms,
     /** Have the year's printed papers painted, once; the promise settles when they are drawn or cannot be. */
     wantPrints() {
       return (printsAsked ??= paintPrints ? Promise.resolve().then(() => paintPrints(year)).then(setPrints)
@@ -345,6 +368,7 @@ export function createModelKit(THREE, kit, generated = null, { finishes = false,
       for (const m of geos.values()) for (const g of m.values()) g.dispose();
       for (const v of glbs.values()) if (v && typeof v.then !== 'function') {
         v.geometry.dispose(); v.material.dispose();
+        for (const level of v.levels ?? []) level.buffer?.dispose();
         for (const g of v.companions.values()) g?.dispose();
       }
       cloth?.texture.dispose(); cloth = null;
@@ -360,7 +384,7 @@ export function createModelKit(THREE, kit, generated = null, { finishes = false,
  * page's material for a class. Answers { meshes, contact, show(rooms, eye, allowance) -> draws made,
  * dropped (the draws left out at the last show), dispose() }.
  */
-export function furnitureOf(THREE, modelKit, inst, materialFor, renderOrder = 0) {
+export function furnitureOf(THREE, modelKit, inst, materialFor, renderOrder = 0, landmark = false) {
   const own = new Map();
   const materialOf = (cls) => {
     if (!own.has(cls)) {
@@ -501,9 +525,10 @@ export function furnitureOf(THREE, modelKit, inst, materialFor, renderOrder = 0)
   // T-4075: the soft patches under what stands on the floor (models.mjs CONTACT): one draw of a
   // flat square whose darkness falls off to its rim, laid over the boards and any rug
   const contact = contactOf(THREE, inst.contact, renderOrder);
+  const detail = landmark ? furnitureDetail(THREE, meshes, modelKit) : null;
   let lastRooms = null, dropped = [], lastSelection = null, hasPatches = false;
   return {
-    meshes,
+    meshes, detail,
     /** T-4075: the patches' one InstancedMesh (null with nothing on the floor), drawn with the rest. */
     contact: contact?.mesh ?? null,
     get dropped() { return dropped; },
@@ -537,10 +562,12 @@ export function furnitureOf(THREE, modelKit, inst, materialFor, renderOrder = 0)
         lastSelection = reserve ? selection : null;
         contact.mesh.visible = !!reserve && contact.mesh.count > 0;
       }
+      detail?.update(key !== lastRooms);
       lastRooms = key;
       return on.size + (contact?.mesh.visible ? 1 : 0);
     },
     dispose() {
+      detail?.dispose();
       for (const mesh of meshes) mesh.dispose();   // its instance buffers; the geometry (and a generated piece's material) is the kit's
       for (const m of own.values()) m.dispose();
       own.clear();
