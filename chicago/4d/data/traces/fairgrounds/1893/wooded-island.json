@@ -13,6 +13,11 @@
   "approaches": [[[4411.59, -11220.74], [4443.16, -11220.52]], [[4411.8, -11543.31], [4438.01, -11543.72]], [[4575.804, -11731.237], [4539.7, -11645.82]], [[4548.68, -11105.78], [4485.65, -11129.84]], [[4614.34, -11551.37], [4645, -11562]]],
   "views_note": "Keep the foliage low in front of the Ho-o-den and leave breaks out from the meadow paths and rose beds.",
   "views": [[[4485, -11181], [4550, -11199]], [[4522, -11409], [4598, -11378]], [[4478, -11342], [4440, -11320]], [[4532, -11595], [4485, -11656]]],
+  "north_clear_note": "Ground the seeded trees of the north park leave open. Official Views plate 49, taken across the lagoon, shows the tower of the Sweden building over the tea garden and a bare bank south of its bamboo fence.",
+  "north_clear": [
+    [[4531, -10991], [4531, -10979], [4690, -10905], [4704, -10920]],
+    [[4508, -11004], [4518, -10984], [4536, -10991.5], [4530, -11002]]
+  ],
   "border_note": "Apply these July planting sketches after the seeded groves. Each polygon describes a local planting group in metres east and north. Cap heights vary within the listed metre ranges. Where trees are given, those local groups replace the generated trees. New stems are east, north and height in metres. All are estimates from the relative heights, gaps and overlap in Official Views, not individual trees identified in a survey.",
   "borders": [
     {

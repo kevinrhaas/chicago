@@ -13445,52 +13445,62 @@
     {
       "id": "japanese_tea_house",
       "label": "Japanese Tea House",
-      "note": "Union News mark q. The height, finishes and roof shape are approximate.",
+      "note": "Union News mark q, moved west to the bank. Official Views plate 49 shows the garden reaching the lagoon, with the tea pavilion standing in it on posts. The heights, finishes and depths are approximate.",
       "source_ids": [
-        "union_news_jackson_park_1893"
+        "union_news_jackson_park_1893",
+        "official_views_columbian_1893"
       ],
       "parts": [
         {
-          "pixels": [
-            [
-              3695,
-              1317
-            ],
-            [
-              3695,
-              1268
-            ],
-            [
-              3657,
-              1268
-            ],
-            [
-              3657,
-              1317
-            ]
-          ],
           "pts": [
             [
-              4572.016,
-              -10993.369
+              4531.2,
+              -10991
             ],
             [
-              4571.89,
-              -10964.421
+              4548.6,
+              -10991
             ],
             [
-              4549.259,
-              -10964.576
+              4548.6,
+              -10960.5
             ],
             [
-              4549.384,
-              -10993.524
+              4531.2,
+              -10960.5
             ]
           ],
           "height_m": 8,
           "style": "pavilion",
           "wall": "#936343",
-          "roof": "#505b6a"
+          "roof": "#505b6a",
+          "moved": "Official Views plate 49 shows the garden's buildings along the edge of the lagoon. Their places come from a camera fitted to the Brazil, Sweden and Turkey buildings behind them, then shifted about 11 m west so that the bank in the photograph meets the bank in this map."
+        },
+        {
+          "pts": [
+            [
+              4518.957,
+              -10969.495
+            ],
+            [
+              4527.114,
+              -10973.299
+            ],
+            [
+              4529.987,
+              -10967.136
+            ],
+            [
+              4521.831,
+              -10963.332
+            ]
+          ],
+          "base_m": 0.15,
+          "height_m": 5,
+          "style": "pavilion",
+          "wall": "#936343",
+          "roof": "#505b6a",
+          "note": "The open tea pavilion on posts over the lagoon, its name board toward the water (plate 49)."
         }
       ]
     },

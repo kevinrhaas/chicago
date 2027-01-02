@@ -241,7 +241,7 @@ const posts = [
   ['libbey-door', 'gate', 3875.25, -11077.84, 202],
   ['moorish-door', 'gate', 3284.95, -11131.01, 26],
   ['wheel-service', 'service', 3225.94, -11110.87, 270],
-  ['cider-press', 'refreshments', 3128.88, -11147.95, 23],
+  ['cider-press', 'refreshments', 3128.88, -11142.9, 23],
   ['awning1313-back', 'refreshments', 3152.551, -11106.47, 90],
   ['awning1438-back', 'refreshments', 3607.11, -11122.921, 0],
   ['awning472-back', 'refreshments', 4504.498, -11942.645, 250],

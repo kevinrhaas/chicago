@@ -324,6 +324,7 @@ def north_park_trees(context, water, planted):
     paved = prep(unary_union(walks).buffer(1.2))
     blocked = prep(unary_union([rail, stops, things, wet.buffer(1.5)]))
     houses = unary_union(north)
+    clear = prep(unary_union([Polygon(q) for q in read(TRACES / 'wooded-island.json')['north_clear']]))
     trees = [(e, n, h) for k, e, n, h, *_ in planted if k in ('deciduous', 'elm', 'poplar')]
     near = {}
     for e, n, h in trees:
@@ -335,7 +336,7 @@ def north_park_trees(context, water, planted):
     def place(kind, e, n, h, gap=.3):
         e, n, h = round(e, 2), round(n, 2), round(h, 2)
         p = Point(e, n)
-        if not inside.contains(p) or paved.intersects(p) or blocked.intersects(p.buffer(1)):
+        if not inside.contains(p) or paved.intersects(p) or blocked.intersects(p.buffer(1)) or clear.contains(p):
             return False
         # Trunks stand off the walls by more than the crown's half-width.
         if houses.distance(p) < .3*h + 1.5:

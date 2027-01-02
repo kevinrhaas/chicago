@@ -48,34 +48,40 @@ for(const tier of ['full','light']) {
 
   // Probe the shops from the lane. The two numbered valances differ in
   // height and projection. The counter and jambs stand proud of the recess.
-  function depth(e,y,north=false) {
-    const eye=new THREE.Vector3(e,y,11044);
-    const ray=new THREE.Raycaster(eye,new THREE.Vector3(0,0,north?-1:1),0,7);
+  // The wedge's front is set at an angle to the survey: measure square to it.
+  const [NE,NW]=[site.parts[3].pts[2],site.parts[3].pts[3]];
+  const run=Math.hypot(NW[0]-NE[0],NW[1]-NE[1]),ux=(NW[0]-NE[0])/run,un=(NW[1]-NE[1])/run;
+  // x is metres from the middle of the row, west positive, as cairo-1893.js counts them.
+  function depth(x,y,north=false) {
+    const u=run/2+x,at=north?[x,-11042]:[NE[0]+ux*u+un*3,NE[1]+un*u-ux*3];
+    const eye=new THREE.Vector3(at[0],y,-at[1]);
+    const ray=new THREE.Raycaster(eye,north?new THREE.Vector3(0,0,-1):new THREE.Vector3(-un,0,-ux),0,9.2);
     const [hit]=ray.intersectObject(piece);
-    assert.ok(hit,'missing shop face '+[e,y]);
+    assert.ok(hit,'missing shop face '+[x,y]);
     assert.equal(pick(hit.faceIndex).id,site.id);
     return hit.distance;
   }
-  for(const [e,north] of [[3297.91,false],[3294.36,false],[3294.48,true]]) {
-    const rear=depth(e,1.65,north);
-    assert.ok(rear-depth(e,.57,north)>.57,'projecting counter');
-    for(const dx of [-1.11,1.11]) assert.ok(rear-depth(e+dx,1.65,north)>.3,'jamb');
+  const north=site.parts[0].pts,middle=(north[0][0]+north[1][0])/2;
+  for(const [e,side] of [[5.1,false],[9,false],[middle-18.15,true]]) {
+    const rear=depth(e,1.65,side);
+    assert.ok(rear-depth(e,.57,side)>.57,'projecting counter');
+    for(const dx of [-1.11,1.11]) assert.ok(rear-depth(e+dx,1.65,side)>.3,'jamb');
   }
   // Above no. 51, the broad cove sweeps out to the shuttered bay.
   // The adjacent narrower bay has two knees separated by open space.
-  const bay=3294.36,next=3290.81;
+  const bay=9,next=12.9;
   assert.ok(depth(bay,3.84)-depth(bay,4.27)>.24,'swept cove');
   assert.ok(depth(bay,4.27)-depth(bay,4.8)>.4,'projecting shutters');
   assert.ok(depth(bay,4.8)-depth(bay,6.9)>.17,'overhanging hood');
   for(const dx of [-.48,.48]) {
     assert.ok(depth(next,4.03)-depth(next+dx,4.03)>.5,'separate curved knees');
   }
-  const low=depth(3297.91,2.35),raised=depth(3294.36,2.8);
-  assert.ok(low>3.55 && low<3.75 && raised>low+.24 && raised<low+.41,'paired shades');
-  assert.ok(depth(3294.36,2.35)>raised+1,'open below raised shade');
+  const low=depth(5.1,2.35),raised=depth(9,2.8);
+  assert.ok(low>2.9 && low<3.2 && raised>low+.24 && raised<low+.41,'paired shades');
+  assert.ok(depth(9,2.35)>raised+1,'open below raised shade');
   // Compare the centre line of the type with a blank strip at the top
   // of each valance. Full has raised painted strokes on both signs.
-  for(const [e,y] of [[3297.91,2.47],[3294.36,2.97]]) {
+  for(const [e,y] of [[5.1,2.47],[9,2.97]]) {
     let strokes=0;
     for(let i=-22;i<=22;i++) {
       const u=e+i*.063;
@@ -85,17 +91,17 @@ for(const tier of ['full','light']) {
     assert.ok(tier==='full'?strokes>7:strokes===0,'lettering at '+e+' ('+strokes+' hits)');
   }
 
-  // Follow the recorded approach to the bend, turn east along the inner
-  // shopfronts and retrace the route. The survey ends at the north wall.
+  // Follow the recorded walk in at the west gate and up the bent street,
+  // on past the mosque, out by the south-east gate, and back again.
   const walker=createWalker({terrain,decks:layer.decks,camera});
   walker.setContextFootprints(()=>layer.footprints);
-  const path=[...route.slice(0,-1),[3271.45,-11044],[3358,-11044]];
+  const path=[...route.slice(0,-1),[3300,-11040],[3340,-11040],[3347,-11053],[3351,-11069],[3351.3,-11074]];
   walker.teleport({local_e:path[0][0],local_n:path[0][1]});
   const s=walker.state;
   for(const [e,n] of [...path.slice(1),...path.slice(0,-1).reverse()]) {
     const delta=new THREE.Vector3(e-s.e,0,s.n-n);
     const sight=new THREE.Raycaster(new THREE.Vector3(s.e,1.65,-s.n),delta.clone().normalize(),0,delta.length());
-    assert.equal(sight.intersectObject(piece).length,0,'eye-level obstruction');
+    { const [hit]=sight.intersectObject(piece); assert.ok(!hit,'eye-level obstruction at '+(hit?[hit.point.x,-hit.point.z]:'')); }
     walker.teleport({yaw_deg:Math.atan2(e-s.e,n-s.n)*180/Math.PI});
     const distance=()=>Math.hypot(e-s.e,n-s.n);
     while(distance()>.2) {

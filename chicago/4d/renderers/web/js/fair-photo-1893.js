@@ -406,11 +406,13 @@ function grandFinishes(geometry, families) {
 
 // The Cairo houses were plastered smooth: the view down the street shows no
 // masonry courses on them. They share one mesh with other Midway buildings,
-// so pick out their wall tints (cairo-fronts-1893.js), used nowhere else.
-const CAIRO = new THREE.Vector3(3321, 6, 11044);
+// so pick out their wall tints (cairo-1893.js, cairo-fronts-1893.js and
+// cairo-south-1893.js), used nowhere else. The hall beside them draws its own
+// boards, and the Kilauea drum was smooth (Official Views plates 103 and 105).
+const SMOOTH = [[3321, 6, 11044], [3322, 5, 11083], [3062, 8, 11070]].map((p) => new THREE.Vector3(...p));
 function cairoPlaster(geometry) {
   const colour = geometry.attributes.color, families = new Uint8Array(colour.count);
-  const tints = ['#efe7d5', '#e6d8bd', '#b58f76', '#b98a72', '#cdb08a', '#cdb198'].map((t) => new THREE.Color(t).toArray().map(Math.fround));
+  const tints = ['#efe7d5', '#e6d8bd', '#b58f76', '#b98a72', '#cdb08a', '#7d5b49', '#9a7762', '#7a5b4b', '#8d6e5b', '#e8d0ae', '#f5e5c6', '#cba884', '#8b7e6d', '#6a5e50', '#a59a84'].map((t) => new THREE.Color(t).toArray().map(Math.fround));
   let found = 0;
   for (let i = 0; i < colour.count; i++) {
     const r = colour.getX(i), g = colour.getY(i), b = colour.getZ(i);
@@ -441,7 +443,7 @@ export function finishPhotoSurfaces1893(root, { assetBase = null, detail = 'full
     const family = familyOf(mesh.name || '');
     counts[family] = (counts[family] ?? 0) + 1;
     const geometry = mesh.geometry;
-    if ((mesh.name || '').startsWith('context:fair:district:') && geometry.boundingSphere?.containsPoint(CAIRO) && geometry.attributes.color && !geometry.attributes.aFairFamily) {
+    if ((mesh.name || '').startsWith('context:fair:district:') && SMOOTH.some((p) => geometry.boundingSphere?.containsPoint(p)) && geometry.attributes.color && !geometry.attributes.aFairFamily) {
       const families = cairoPlaster(geometry);
       if (families) geometry.setAttribute('aFairFamily', new THREE.BufferAttribute(families, 1));
     }

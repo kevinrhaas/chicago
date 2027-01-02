@@ -44,7 +44,7 @@ const inside = (pts, [e, n]) => {
 
 // ---- 1. the records stand as they were -------------------------------------------------------
 const DRAWN = [
-  ['japanese_tea_house', drawTeaGarden, [[4, 8]]],
+  ['japanese_tea_house', drawTeaGarden, [[4, 8], [4, 5]]],
   ['puck', drawPuck, [[9, 10]]],
   ['palace_fine_arts', drawArts, [[45, 15], [4, 21.336], [4, 21.336], [20, 38.1], [4, 12], [4, 12], [11, 9], [11, 9], [4, 18], [4, 18], [4, 18], [4, 18]]],
 ];
@@ -58,7 +58,8 @@ for (const [id, drawer, parts] of DRAWN) {
 // ---- 2. each is modelled, at both detail levels ---------------------------------------------
 // [id, least triangles full, most triangles light as a share, top lo, top hi, reach past the outline]
 const BUILT = [
-  ['japanese_tea_house', 2000, .7, 7, 8, .1],
+  // plate 49: the house's ridge stands about six metres up, the pavilion a second part over the water
+  ['japanese_tea_house', 2000, .7, 6, 8, .1],
   ['puck', 5000, .5, 10, 12.2, 1],
   ['palace_fine_arts', 26000, .55, 38.1, 41, 2.5],
 ];
@@ -105,7 +106,7 @@ const count = (meshes) => meshes.reduce((s, m) => s + m.geometry.attributes.posi
 // ---- 3. the Japanese Tea Garden --------------------------------------------------------------
 {
   const record = site('japanese_tea_house'), plan = teaPlan(record), outline = record.parts[0].pts;
-  const houses = [TEA.water, TEA.hall, TEA.house];
+  const houses = [TEA.hall, TEA.house];
   for (const h of houses) {
     const [x0, x1, y0, y1] = h.at;
     assert.ok(x1 - x0 >= 5 && y1 - y0 >= 5, 'each is a building, not a kiosk');
@@ -121,7 +122,12 @@ const count = (meshes) => meshes.reduce((s, m) => s + m.geometry.attributes.posi
     assert.ok(a[1] <= b[0] || b[1] <= a[0] || a[3] <= b[2] || b[3] <= a[2], 'the three stand apart');
   }
   assert.ok(TEA.house.eave > TEA.house.pent + 1.5, 'the house has an upper floor over its pent roof');
-  assert.ok(TEA.water.at[2] < 2 && TEA.water.deck > .5, 'the open pavilion stands on its posts at the water side');
+  // Plate 49: the open pavilion stands on posts in the lagoon, west of the garden's own ground.
+  const over = record.parts[1], pier = over.pts;
+  assert.ok(over.base_m > 0 && TEA.water.bed < -2, 'the pavilion is raised over the water on posts');
+  assert.ok(Math.max(...pier.map((p) => p[0])) < Math.min(...outline.map((p) => p[0])), 'and stands clear of the bank');
+  for (const p of plan.water) assert.ok(inside(pier, p), 'inside its own recorded outline');
+  assert.ok(TEA.water.eave + TEA.water.rise <= over.height_m, 'under the recorded height');
   for (const p of [...TEA.lanterns, ...TEA.fence]) assert.ok(inside(outline, plan.W(...p)), 'lanterns and fence inside the rectangle');
   const { meshes } = built.get('japanese_tea_house:full'), all = count(meshes);
   const brick = painted(meshes, (hsl) => hsl.h < .06 && hsl.s > .25 && hsl.s < .5 && hsl.l > .3 && hsl.l < .5);

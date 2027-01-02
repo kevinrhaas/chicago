@@ -82,7 +82,7 @@ for(const detail of ['full','light']) {
     const maxY=site.parts.map(()=>0);
     for(let i=0;i<position.count;i++) {
       assert.ok(Math.hypot(normal.getX(i),normal.getY(i),normal.getZ(i))>.99,site.id+' collapsed face '+i/3);
-      if(aFairCloth.getW(i)) continue;
+      if(aFairCloth?.getW(i)) continue; // Kilauea flies no flag from its base (plate 105)
       const x=position.getX(i),y=-position.getZ(i);
       const index=site.parts.findIndex(({pts})=>pts.every(([e,n],j)=>{
         const [u,v]=pts[(j+1)%pts.length];
