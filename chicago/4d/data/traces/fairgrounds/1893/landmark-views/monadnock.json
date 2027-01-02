@@ -75,7 +75,7 @@
      "status": "within tolerance"
     },
     {
-     "what": "Motor cars, lamps and rails on Dearborn belong to about 1910. The scene keeps its 1893 street.",
+     "what": "Motor cars and the tall lamp poles on Dearborn belong to about 1910. The scene keeps its 1893 street.",
      "status": "not shown"
     },
     {
@@ -83,12 +83,16 @@
      "status": "fixed"
     },
     {
-     "what": "The turreted building beyond the west side is missing, and grass shows there: the mapped streets end at Dearborn.",
-     "status": "open"
+     "what": "The low corniced roof at the near corner of Jackson, the gabled house beside it and the turreted Phenix are drawn west of Dearborn on lots the scene document leaves empty. The block north of Jackson is the post office and custom house of 1893, which stood back in its square. The building that lines the street in the print came after 1896.",
+     "status": "fixed"
     },
     {
-     "what": "Car tracks on Dearborn: the scene has no record of that line, so none are drawn.",
-     "status": "open"
+     "what": "Double car tracks run down Dearborn, as in both photographs. The 1893 guide sends the southwestern cable cars along this block. The second track is known only from these later prints.",
+     "status": "fixed"
+    },
+    {
+     "what": "The outer window of each Jackson bay is a narrow sash, not a slit.",
+     "status": "fixed"
     }
    ]
   },
@@ -167,10 +171,20 @@
      "status": "fixed"
     },
     {
-     "what": "Cable cars and their tracks on Dearborn, and the gabled row and tall block west of the building, are not drawn. The mapped streets and lots end at Dearborn.",
-     "status": "open"
+     "what": "Double car tracks run up Dearborn, and streets and built blocks continue west and south. Fronts named in the 1893 guide stand at their addresses; the lots between them are plain reconstructions, and the gabled row follows this print.",
+     "status": "fixed"
+    },
+    {
+     "what": "Single windows beside the bays of the long fronts, deep arches in the top storey and a dark bracketed cornice.",
+     "status": "fixed"
     }
-   ]
+   ],
+   "hidden_from_view": {
+    "records": [
+     "downtown_1893_beyond_old_colony"
+    ],
+    "why": "The eye stands 2.6 m inside this front, where the photographer was at a window."
+   }
   }
  ],
  "measured": {

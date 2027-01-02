@@ -25,7 +25,7 @@ export const LANDMARKS_1893={
 const colors = {
   monadnock:'#744533', brick:'#9a6045', cyclorama:'#b87951', stone:'#c2ab89', steel:'#ab8972', mansard:'#b68869',
   pavilions:'#d5c3a8', palmer:'#c8b696', temple:'#c7a367', music:'#977f6c',
-  memorial:'#d4ae85', leiter:'#c2b8a1', pullman:'#99553f',
+  soot:'#6b4d41', memorial:'#d4ae85', leiter:'#c2b8a1', pullman:'#99553f',
 };
 const signs = {
   // Trades in the 1892 directory. Exact wording and lettering inferred.

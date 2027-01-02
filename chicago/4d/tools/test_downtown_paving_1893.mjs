@@ -12,6 +12,7 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c
   return next(s,c);
 }`)}`, import.meta.url);
 const { layDowntown, subtract } = await import('../renderers/web/js/downtown-paving-1893.js');
+const { beyondDowntown, buildBeyond } = await import('../renderers/web/js/downtown-beyond-1893.js');
 const { walkAxes } = await import('../renderers/web/js/downtown-transit-1893.js');
 const doc = JSON.parse(await readFile(new URL('../data/context/1893_downtown.json', import.meta.url)));
 const square = [[0, 0], [10, 0], [10, 10], [0, 10]];
@@ -65,4 +66,45 @@ for (const detail of ['full', 'light']) {
   for (const p of laid.lamps) assert.equal(count(roads, p), 0, 'a lamp stands in the road');
   assert.ok(laid.triangles < (detail === 'full' ? 60000 : 20000));
   console.log('Downtown paving', detail, Math.round(laid.triangles), 'triangles,', laid.decks.length, 'walks,', laid.lamps.length, 'lamps');
+}
+
+// Past the edge of the document: the blocks that the photographs look over are built on lots the
+// document leaves empty, and every front there stands clear of the ones it holds.
+const near = (p, q) => Math.max(...p.map(a => a[0])) > Math.min(...q.map(a => a[0])) + .3 && Math.min(...p.map(a => a[0])) < Math.max(...q.map(a => a[0])) - .3
+  && Math.max(...p.map(a => a[1])) > Math.min(...q.map(a => a[1])) + .3 && Math.min(...p.map(a => a[1])) < Math.max(...q.map(a => a[1])) - .3;
+for (const detail of ['full', 'light']) {
+  const beyond = beyondDowntown(doc, detail), made = buildBeyond(beyond, () => 4, null, detail), laid = layDowntown(doc, () => 4, null, detail, beyond);
+  const fronts = beyondDowntown(doc, 'full').fronts;
+  assert.equal(new Set([...fronts, ...doc.downtown_fronts].map(f => f.id)).size, fronts.length + doc.downtown_fronts.length, 'no id is used twice');
+  for (const f of fronts) {
+    assert.ok(f.id.startsWith('downtown_1893_beyond_') && f.note && f.source_ids.length, f.id + ' says what it is');
+    for (const g of doc.downtown_fronts) assert.ok(!near(f.pts, g.pts), f.id + ' stands on ' + g.id);
+  }
+  const rails = laid.meshes.find(m => m.name === 'context:downtown-rails');
+  assert.ok(rails && rails.geometry.attributes.position.array.every(Number.isFinite), 'the street tracks are laid');
+  const tri = made.pieces.reduce((a, { piece }) => a + piece.geometry.attributes.position.count / 3, 0) + laid.triangles;
+  assert.ok(tri < (detail === 'full' ? 200000 : 32000), detail + ' ' + tri);
+  console.log('Beyond the edge', detail, fronts.length, 'fronts,', Math.round(tri), 'triangles with the paving');
+}
+// A document that maps those streets itself takes them over. Each is paved once, and a narrow
+// place between two streets is laid in rough stone from wall to wall, with no sidewalk.
+{
+  const west = structuredClone(doc), base = doc.batches.find(b => b.map_street && /^downtown_/.test(b.id));
+  west.batches.push({ ...structuredClone(base), id: 'downtown_1893_west_streets', rows: [[590, -256, 590, -820], [590, -393, 696, -391]] },
+    { ...structuredClone(base), id: 'downtown_1893_west_alleys', width_m: 5.5, rows: [[604, -325, 690, -324]] });
+  for (const detail of ['full', 'light']) {
+    const beyond = beyondDowntown(west, detail), laid = layDowntown(west, () => 4, null, detail, beyond);
+    assert.ok(!beyond.near.some(r => r.slice(0, 4).join() === '590,-256,590,-820'));
+    const alley = laid.meshes.find(m => m.name === 'context:downtown-alleys');
+    assert.ok(alley, 'the alley is laid');
+    const over = (mesh, [x, y]) => { const { position: p, normal: n } = mesh.geometry.attributes, i = mesh.geometry.index.array; let hits = 0;
+      for (let j = 0; j < i.length; j += 3) { if (n.getY(i[j]) < .5) continue; const t = [0, 1, 2].map(k => [p.getX(i[j + k]), -p.getZ(i[j + k])]);
+        const s = t.map((a, k) => { const b = t[(k + 1) % 3]; return (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]); }); if (s.every(v => v > 0) || s.every(v => v < 0)) hits++; } return hits; };
+    for (const e of [620.3, 651.7, 671.9]) for (const d of [-2.3, .4, 2.3]) {
+      const p = [e, -325 + (e - 604) / 86 + d];
+      assert.equal(over(alley, p), 1, 'stone in the alley'); for (const m of laid.meshes.slice(0, 2)) assert.equal(over(m, p), 0, m.name + ' in the alley');
+    }
+    const road = laid.meshes[0]; for (const n of [-300.7, -520.3, -777.1]) assert.equal(over(road, [591.3, n]), 1, 'the new street is paved once');
+  }
+  console.log('West streets and an alley: paved');
 }

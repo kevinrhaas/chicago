@@ -348,6 +348,13 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     pickable.set(facade, background);
     out.census.triangles += facade.geometry.getAttribute('position').count / 3;
   }
+  for (const { piece, pick } of out.beyond?.pieces ?? []) {
+    out.group.add(piece);
+    meshes.push(piece);
+    pickable.set(piece, pick);
+    out.census.triangles += piece.geometry.getAttribute('position').count / 3;
+  }
+  footprints.push(...(out.beyond?.footprints ?? []));
   if (out.doc.prairie_houses || out.doc.downtown_fronts) {
     const { createPrairieYards } = await import('./prairie-yards-1893.js');
     const { createPrairieHouses } = await import('./prairie-houses-1893.js');
@@ -1399,7 +1406,9 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
 async function fairNeighborhood(out, terrain, confidence, detail) {
   const { doc, group, census } = out;
   const at = Object.fromEntries(doc.fields.map((key, index) => [key, index]));
-  const ground = (e, n) => terrain.surfaceHeight(e, n);
+  // Downtown's streets run on past the west edge of the surveyed ground, at the height it ends with.
+  const edge = doc.downtown_fronts ? doc.area.terrain_bounds_local_en_m[0] : -Infinity;
+  const ground = (e, n) => terrain.surfaceHeight(Math.max(e, edge), n);
   const streets = [];
   const railLines = [];
   const railKey = new Map();
@@ -1413,7 +1422,10 @@ async function fairNeighborhood(out, terrain, confidence, detail) {
   const retain=doc.fair_landmark?.id==='hall_of_science_1933'
     ? (await import('./south-access-1933.js')).gradeStreet : null;
   // Downtown is paved from wall to wall in its own module; the map still reads the rows below.
-  const laid = doc.downtown_fronts ? (await import('./downtown-paving-1893.js')).layDowntown(doc, ground, confidence, detail) : null;
+  // The blocks past its edge give way to any street or lot the document holds (downtown-beyond-1893.js).
+  const past = doc.downtown_fronts ? await import('./downtown-beyond-1893.js') : null, beyond = past?.beyondDowntown(doc, detail);
+  const laid = past ? (await import('./downtown-paving-1893.js')).layDowntown(doc, ground, confidence, detail, beyond) : null;
+  if (past) out.beyond = past.buildBeyond(beyond, ground, confidence, detail);
   if (laid) {
     group.add(...laid.meshes);
     meshes.push(...laid.meshes);

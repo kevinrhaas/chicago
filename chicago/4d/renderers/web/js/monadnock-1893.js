@@ -13,7 +13,7 @@ export const MONADNOCK_ROOF=65.2;
 const INSET=.46, NORTH=59.83, ARCH=62.55;
 const brick=finish('#706662','brick'), brickDark=finish('#615955','brick'), granite=finish('#3d3b3a','stone');
 const iron=finish('#47403b','metal'), sash=finish('#33291f'), lead=finish('#55534f','metal');
-const southBrick=finish('#786a61','brick'), terra=finish('#7c6e65','dressed'), terraDark=finish('#66594f','dressed'), pale=finish('#8b7f74','dressed'), crown=finish('#544a43','dressed');
+const southBrick=finish('#786a61','brick'), terra=finish('#7c6e65','dressed'), terraDark=finish('#66594f','dressed'), pale=finish('#8b7f74','dressed'), crown=finish('#4a413b','dressed'), shade=finish('#2b2622'), under=finish('#3a322d','dressed');
 const hood=finish('#4c433f','brick'), plain=finish('#5a4f4a','dressed'), shopSash=finish('#8f8778');
 const southSash=finish('#3a2c22'), door=finish('#3b2819'), canvas=finish('#d3cab4');
 
@@ -143,7 +143,7 @@ function north(kit,{E,N,W,cut,foot,light}){
   const west=u=>u*unitE;west.end=NORTH;
   layout(E,singles,bays,bind(E,[small(69,117),small(162,208),entry(489,532),small(817,862),entry(1153,1211),small(1494,1538),...shops]),[false,true],east);
   layout(W,singles,bays,bind(W,[small(69,117),small(162,208),small(489,532),small(817,862),entry(1153,1211),small(1494,1538),...shops]),[true,false],west);
-  const nb=[[[106,270],[72,303]],[[339,503],[303,539]]].map(([at,above])=>({at,above,front:2.4,deep:1.02,lights:1}));
+  const nb=[[[106,270],[72,303]],[[339,503],[303,539]]].map(([at,above])=>({at,above,front:2.05,deep:.8,lights:1}));
   layout(N,[[56,88],[287,319],[523,554]],nb,bind(N,[small(56,88),entry(287,319),small(523,554),shop(112,264),shop(345,497)]),[true,true],u=>u*unitN);
 
   // The two corners on Jackson, sharp at the walk and round at the top.
@@ -184,7 +184,7 @@ function south(kit,{S,E,W,cut,foot,light}){
   const faces=[
     {F:S,from:0,to:WIDE,mirror:true,groups:[[1.3,6.45,2],[13.75,18.9,2]],bays:[[7.3,12.9]],piers:[[0,1.3],[6.45,7.3],[12.9,13.75],[18.9,WIDE]],doors:[[7.5,12.7]]},
     ...[E,W].map((F,i)=>({F,from:i?NORTH:0,to:i?F.w:cut,mirror:!!i,scale:k,
-      groups:[[1.95,4.65,1],[20.45,23.35,1],[40,42.8,1],[59,61.3,1]],
+      groups:[[1.95,4.65,1],[20.5,23.45,1],[40,42.8,1],[59,61.3,1]],
       bays:[[6,12.75],[13.2,20],[24.6,31.4],[32,38.9],[43.4,50.3],[51.2,58.2]],
       piers:[[0,1.95],[4.65,6],[20,20.45],[23.35,24.6],[38.9,40],[42.8,43.4],[58.2,59],[61.3,62.2]],
       // The stone piers of the base stand to their own spacing, with two arched doors side by side.
@@ -197,7 +197,7 @@ function south(kit,{S,E,W,cut,foot,light}){
     const holes=[],later=[];
     const open=(l,r,b,t,draw)=>{holes.push({l,r,b,t});later.push(draw);};
     for(const g of f.groups){
-      const [l,r]=span(g), n=g[2], m=n===1?.16:.56, panes=n===1?Math.max(1,Math.round((r-l-.6)/1.9)):2, back=light?0:n===1?-.3:-.42, gap=.42, w=(r-l-2*m-(panes-1)*gap)/panes, inner=[];
+      const [l,r]=span(g), n=g[2], m=n===1?.2:.56, panes=n===1?Math.max(1,Math.round((r-l-.6)/1.9)):2, back=light?0:n===1?-.06:-.42, gap=.42, w=(r-l-2*m-(panes-1)*gap)/panes, inner=[];
       for(const y of sills)for(let i=0;i<panes;i++)inner.push({l:l+m+i*(w+gap),r:l+m+i*(w+gap)+w,b:y,t:y+high+.12});
       if(light){if(F!==W)for(const h of inner)later.push(()=>kit.window(F,h.l,h.r,h.b,h.t,0));}
       else open(l+.16,r-.16,13.4,58.85,()=>{
@@ -237,7 +237,7 @@ function south(kit,{S,E,W,cut,foot,light}){
     if(!light||F!==W)for(let i=0;i<n;i++){
       const a=l+i*p+.11,b=l+(i+1)*p-.11,R=(b-a)/2,spring=ARCH-R;
       open(a,b,59.5,ARCH,()=>{
-        kit.archedWindow(F,a,b,59.5,spring,0,{wallFinish:crown,sash:southSash,ring:terra,ringWidth:.2,ringOut:.15,depth:.34,blinds:-1});
+        kit.archedWindow(F,a,b,59.5,spring,0,{wallFinish:shade,sash:southSash,ring:terra,ringWidth:.2,ringOut:.15,depth:.24,blinds:-1});
       });
       if(!light&&i)kit.turned(along(F,l+i*p,.02),[[.1,59.5],[.1,spring-.24],[.15,spring-.1],[.15,spring]],terra,{segments:10});
     }
@@ -320,7 +320,7 @@ function south(kit,{S,E,W,cut,foot,light}){
   for(const [F,a,b] of attic){
     const n=F===S?9:Math.round((b-a)/2.2),p=(b-a)/n,holes=[];
     for(let i=0;i<n;i++)holes.push({l:a+i*p+(i?.42:.72),r:a+(i+1)*p-(i<n-1?.42:.72),b:63.9,t:65.45});
-    kit.wall(F,a,b,63.5,66,0,crown,holes);
+    kit.wall(F,a,b,63.5,66,0,under,holes);
     if(!light||F!==W)for(const h of holes){
       kit.window(F,h.l,h.r,h.b,h.t,0,{wallFinish:terraDark,sash:southSash,depth:.2,hung:false,blinds:0});
       if(!light)kit.sweep([along(F,h.l-.12),along(F,h.r+.12)],[[0,65.55],[.07,65.58],[.07,65.7],[0,65.74]],terra);
@@ -329,7 +329,7 @@ function south(kit,{S,E,W,cut,foot,light}){
       // Long scrolled brackets carry the cornice.
       const at=Math.min(b-.15,Math.max(a+.15,a+i*p));
       // The corners carry two together.
-      for(const x of light?[at]:i===0?[at,at+.42]:i===n?[at-.42,at]:[at])kit.bracket(F,x-.1,x+.1,light?[[0,63.6],[.4,64.2],[1.25,65.9],[0,66]]:[[0,63.6],[.18,63.64],[.3,63.8],[.28,64.05],[.22,64.35],[.28,64.75],[.5,65.15],[.85,65.42],[1.2,65.52],[1.36,65.66],[1.36,65.9],[0,65.95]],crown);
+      for(const x of light?[at]:i===0?[at,at+.42]:i===n?[at-.42,at]:[at])kit.bracket(F,x-.1,x+.1,light?[[0,63.6],[.4,64.2],[1.25,65.9],[0,66]]:[[0,63.6],[.18,63.64],[.3,63.8],[.28,64.05],[.22,64.35],[.28,64.75],[.5,65.15],[.85,65.42],[1.2,65.52],[1.36,65.66],[1.36,65.9],[0,65.95]],under);
     }
   }
   kit.sweep(path,light?[[0,66],[1.5,66],[1.85,66.8],[1.85,67],[-.4,67],[-.4,65.2]]:
