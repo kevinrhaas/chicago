@@ -46,7 +46,7 @@ function patchDressed(material){
 }
 
 // A wall out of the sun is lit by the pale street and the fronts across the way, not by blue sky
-// alone, and the underside of a ledge sees only the shaded wall below it.
+// alone. The top of a ledge or an awning sees as much; the underside sees only the shaded wall below.
 function patchShade(material){
   const prior=material.onBeforeCompile, key=String(material.customProgramCacheKey());
   material.onBeforeCompile=(shader,renderer)=>{
@@ -58,7 +58,7 @@ function patchShade(material){
     float up=normalize(vShadeN).y, upright=1.0-smoothstep(.45,.75,abs(up));
     float side=clamp(1.0+.42*normalize(vShadeN).z,.6,1.5);
     fill=mix(fill,dot(fill,vec3(.2126,.7152,.0722))*vec3(1.01,1.0,.97),.85);
-    reflectedLight.indirectDiffuse=own*fill*mix(1.0,3.1*side,upright)*(1.0-.5*smoothstep(.3,.9,-up));
+    reflectedLight.indirectDiffuse=own*fill*mix(up>0.0?2.7:1.0,3.1*side,upright)*(1.0-.5*smoothstep(.3,.9,-up));
   }`);
   };
   material.customProgramCacheKey=()=>key+'|shade-1893';

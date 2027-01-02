@@ -36,7 +36,7 @@ function blocks(batches) {
   return result;
 }
 
-function lamp(g,base,full) {
+export function lamp(g,base,full) {
   const sides = full ? 8 : 5;
   const stem = full
     ? [[0,.21],[.1,.21],[.14,.17],[.72,.14],[.78,.18],[.85,.1],[3.44,.062],[3.5,.13],[3.55,.13],[3.6,.18]]

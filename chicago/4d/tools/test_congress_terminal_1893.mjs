@@ -96,7 +96,8 @@ for(const detail of ['full','light']) {
       assert.ok(Math.abs(state.groundY-y)<.26,'abrupt change of level');
       assert.ok(before-distance()>.01,'blocked at '+[state.e-e,n-state.n,state.groundY]);
     }
-    const expected = x===3.12 ? floor_m : z===8.3 ? 3.42 : 0;
+    // The walk starts on the flagged sidewalk of Congress Street, 8.5 cm over the ground.
+    const expected = x===3.12 ? floor_m : z===8.3 ? 3.42 : .085;
     assert.ok(Math.abs(state.groundY-field.sample(e,n)-expected)<.1);
   }
   console.log(detail+' Congress Street to platform and back, '+station.geometry.index.count/3+' station + '+train.geometry.index.count/3+' train triangles');
