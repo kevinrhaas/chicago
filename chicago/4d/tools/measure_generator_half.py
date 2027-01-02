@@ -814,8 +814,10 @@ TABLE_CLOSE = "<!-- end T-0252 layer export table -->"
 # 1871 landmark with its phone twin.
 # 1725 -> 1731 on 2026-12-25 (T-4629): the Cathedral of SS. Peter and Paul, the McCormick reaper
 # works and the North Chicago Rolling Mill, three 1871 landmarks with their phone twins.
+# 1731 -> 1737 on 2027-01-02 (T-4935): the ground and water of the three new 1893 districts,
+# Englewood, Ashland Boulevard and the Union Stock Yards.
 STATED = {
-    "assets": 1731,
+    "assets": 1737,
     "restales": {
         "generators/common/*.py": 820,
         "generators/common/__init__.py": 0,
