@@ -18,7 +18,7 @@
 import * as THREE from 'three';
 import { stepOf, nearNought, oneCorner, strayed, toHorizon, colourUnderCut } from '/__tiles/texture_positions.js';
 import { triangleCounter, buildingsDrawn, notDrawnBecause, modelTriangles, whyLess, whyHidden, burntBlocks, boxesLayer, stepsLayer, walkLayer, levelsLayer, coloursLayer, edgesLayer, housesLayer } from '/__tiles/web_drawing.js';
-import { ruinsLayer, chars, cutBox, charBaker, evenLight } from '/__tiles/still_layers.js';
+import { ruinsLayer, chars, cutBox, charBaker, evenLight, boatFloor } from '/__tiles/still_layers.js';
 
 const enc = new TextEncoder();
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -228,6 +228,19 @@ function materialPort(renderer, notes) {
     return out;
   }
   return { port, read, byId };
+}
+
+/** What the day did to the leaves, 0 to 1 each: the numbers that leaf-soft.js reads from season.js and rain-wet.js. 1871 is dated 8 October, after weeks without rain. */
+const LEAVES = { turn: 'uChiTurn', wilt: 'uChiWilt', fresh: 'uChiFresh', dry: 'uChiDry', snow: 'uChiBranchSnow', ice: 'uChiGlaze', dew: 'uChiDew', frost: 'uChiFrost' };
+export async function leavesNow(web = '/renderers/web/js/') {
+  const [{ seasonUniforms }, { WET_UNIFORMS }] = await Promise.all([import(`${web}season.js`), import(`${web}rain-wet.js`)]), out = {};
+  for (const [k, v] of [...Object.entries(LEAVES).map(([k, u]) => [k, seasonUniforms[u]?.value]), ['rain', WET_UNIFORMS.chiWetP?.value?.x]]) { if (!Number.isFinite(v)) throw new Error(`the leaves' day: season.js or rain-wet.js no longer says ${k}`); out[k] = Math.round(v * 1e4) / 1e4; }
+  return out;
+}
+/** The leaves of a wood whose far trees are pictures (tree-cards.js): a surface of its own, which says from how many metres on. The timber of 1812 wears the same leaves and is drawn as it is at every distance. */
+export async function cardedLeaves(mat, cards) {
+  const from = cards?.userData?.shapes?.[0]?.fromM; if (!cards) return mat; if (!(from > 0)) throw new Error(`${cards.name}: it no longer says from where its trees are pictures`);
+  const id = `${mat.id.slice(0, -12)}${(await sha(`${mat.id} a picture from ${from}`)).slice(0, 12)}`; return { ...mat, id, json: { ...mat.json, name: id }, of: mat.id, cardFrom: from };
 }
 
 /** The sheet of street names on the corner lamps: how many columns and rows it has. They stand in the program's key only (street-furniture.js), and confidence.js writes its own words before that. */
@@ -885,7 +898,7 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
     // `close, near, mid` in the shade set at full detail; `mid, far[, distant]` in the far one.
     const perShade = 3, nv = shadeG / perShade; if (!Number.isInteger(nv)) throw new Error(`${group.name}: ${shadeG} shade templates is not three a variant; export at full detail`);
     const perFar = fw ? fw._geometryInfo.length / nv : 0;
-    const woodMat = await port(sw.material, true), leafMat = await port(sl.material, true);
+    const woodMat = await port(sw.material, true), leafMat = await cardedLeaves(await port(sl.material, true), named('-cards'));
     const part = (b, gid, mat) => { const r = b.getGeometryRangeAt(gid); return { mat, d: readDraw(b, ident, b.material, { range: { indexStart: r.indexStart, indexCount: r.indexCount, vertexStart: r.vertexStart, vertexCount: r.vertexCount }, notes }) }; };
     const stand = async (v, noLeaves = false) => {
       const key = noLeaves ? `${v} bare` : v; if (variants.has(key)) return variants.get(key);
@@ -1102,6 +1115,14 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
       if (layer === 'street-grid' && o.geometry.attributes.seam) { leave('the worn fade between two pavings (its transparency is worked out in the shader)'); return; }
       const drape = DRAPED.has(layer), terrain = layer === 'terrain', water = terrain && /water/i.test(o.name);
       const mats = [].concat(o.material);
+      if (mats.every((m) => m.colorWrite === false)) {   // it hides what is behind it and is never seen: in Unreal it would be a white board
+        const boat = /water-lid$/.test(o.name || ''); leave(boat ? 'the unseen lid that keeps the river out of a boat' : 'an unseen mask'); if (!boat) return;
+        const lid = readDraw(o, o.matrixWorld, { vertexColors: false }), at = new Float32Array(lid.I.length * 3); lid.I.forEach((v, i) => at.set(lid.P.subarray(v * 3, v * 3 + 3), i * 3));
+        const hulls = []; o.parent.traverse((h) => { if (h.isMesh && h !== o && !h.isSkinnedMesh && !h.isInstancedMesh && !h.isBatchedMesh && shown(h) && h.material.colorWrite !== false) { const d = readDraw(h, h.matrixWorld, h.material); if (d) hulls.push({ P: d.P, I: d.I, C: h.material.map ? null : d.C }); } });
+        const floor = boatFloor(at, hulls, riverY()); notes.boats = { ...(notes.boats ?? {}), lids: (notes.boats?.lids ?? 0) + 1, floors: (notes.boats?.floors ?? 0) + (floor ? 1 : 0) };
+        if (floor) { tell.more(layer, 'the floor of a boat that lies in the water', floor.I.length / 3); file(layer, await port(boatWood ??= Object.assign(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide }), { name: 'boat-floor' }), true), floor); }
+        return;
+      }
       if (o.isBatchedMesh) {
         const info = o._instanceInfo, uses = new Map(), eye = byEye.get(o);
         const gidOf = (i) => (eye ? eye.gid[i] : o.getGeometryIdAt(i));
@@ -1231,6 +1252,9 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
   }
   const flatArea = (d) => { let s = 0; for (let t = 0; t < d.I.length; t += 3) { const [p, q, r] = [d.I[t] * 3, d.I[t + 1] * 3, d.I[t + 2] * 3]; s += Math.abs((d.P[q] - d.P[p]) * (d.P[r + 2] - d.P[p + 2]) - (d.P[r] - d.P[p]) * (d.P[q + 2] - d.P[p + 2])) / 2; } return s; };
   const bareDrape = (d, drape) => { if (d && drape) { d.UV = d.UV1 = d.C = null; for (let i = 1; i < d.P.length; i += 3) d.P[i] += DRAPE_LIFT_M; } return d; };
+
+  /** The height of the year's water, and the wood of the floors laid in its boats (boatFloor). */
+  let boatWood = null; const riverY = () => { let y = null; scene.traverse((o) => { if (y === null && /^water__/.test(o.name || '')) y = o.getWorldPosition(new THREE.Vector3()).y; }); if (y === null) throw new Error('a boat has its lid, and no water has a height (terrain.js, water__)'); return y; };
 
   /* -- vessels stand at their berths -- */
   function vesselsAtRest() {
@@ -1420,7 +1444,7 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
   }
   for (const [id, m] of [...materials].sort((p, q) => (p[0] < q[0] ? -1 : 1))) {
     await put(`materials/${id}.glb`, await materialFile(m));
-    out.materials[id] = { vertex_colours: m.vertexColours, textures: m.textures.length, ...(m.fades ? { soft_edges: true } : {}), ...(m.over ? { over: m.over } : {}), ...(m.times ? { corner_times: m.times } : {}), ...(stretched.has(id) ? { stretched: true } : {}), ...(m.photo ? { photo: m.photo, numbers: "TEXCOORD_1.x the photograph's layer, -1 for none" } : {}), ...(m.second ? { second: m.second.of, numbers: `TEXCOORD_1 ${m.second.of}, times ${m.second.times}` } : {}), ...notes.fair?.recipes[m.of ?? id] };
+    out.materials[id] = { vertex_colours: m.vertexColours, textures: m.textures.length, ...(m.fades ? { soft_edges: true } : {}), ...(m.over ? { over: m.over } : {}), ...(m.times ? { corner_times: m.times } : {}), ...(m.cardFrom ? { card_from_m: m.cardFrom } : {}), ...(stretched.has(id) ? { stretched: true } : {}), ...(m.photo ? { photo: m.photo, numbers: "TEXCOORD_1.x the photograph's layer, -1 for none" } : {}), ...(m.second ? { second: m.second.of, numbers: `TEXCOORD_1 ${m.second.of}, times ${m.second.times}` } : {}), ...notes.fair?.recipes[m.of ?? id] };
   }
   if (notes.ground && !notes.ground.points && (!ONLY_LAYERS || ONLY_LAYERS.includes('terrain'))) throw new Error('the check of the ground found no ground in any tile');
   if (notes.ground?.twice) throw new Error(`the ground is drawn at two heights at ${notes.ground.twice} of ${notes.ground.points} places in ${notes.ground.tiles} tiles, up to ${notes.ground.widest_m} m apart at e ${notes.ground.at[0]}, n ${notes.ground.at[1]}: it would stand above what the web lays on it`);

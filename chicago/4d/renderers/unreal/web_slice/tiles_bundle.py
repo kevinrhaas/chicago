@@ -111,6 +111,9 @@ def verify(export: Path, source: Path | None = None) -> dict:
             counts[i['layer']] = counts.get(i['layer'], 0) + len(i['rows'])
         if counts != t['instances'] or len(rows['structures']) != t['structures']:
             raise Refused(f'tile {key}: its placements do not add up to its counts')
+    skies = [n for n in by if n.startswith('sky/')]
+    if skies != ([m['sky']['file']] if m.get('sky') else []):
+        raise Refused(f"the export's sky is {(m.get('sky') or {}).get('file')}, and it holds {skies}")
     m['masters'] = {}
     for path, who in sorted(masters.items()):
         m['masters'][path] = read[path]['sha256']
@@ -141,7 +144,7 @@ def importable(m: dict, importer: str, options: dict, frame: str = '') -> dict[s
         units[f'masters/{master_name(path)}'] = digest_of([importer, path, sha])
     for key, t in m['tiles'].items():
         units[f'tiles/{key}'] = digest_of([importer, t['stamp']['digest'], t['origin']])
-    units['frame/year'] = digest_of([importer, frame, m['scene'], options])
+    units['frame/year'] = digest_of([importer, frame, m['scene'], options, *([m['sky'], by[m['sky']['file']]] if m.get('sky') else [])])
     return units
 
 
@@ -193,6 +196,10 @@ def self_test() -> int:
         assert difference(units, ledger)['import'] == [], 'an unchanged export imports nothing'
         assert difference(units, ledger, {'prototypes/p'})['import'] == ['prototypes/p'], 'a damaged unit is imported again'
         assert len(difference(importable(m, 'i2', {}), ledger)['import']) == 5, 'a changed importer imports all'
+        sky = {**m, 'sky': {'file': 'sky/web.gz'}, 'files': m['files'] + [{'path': 'sky/web.gz', 'sha256': 'one'}]}
+        had = {'units': {k: {'stamp': s} for k, s in importable(sky, 'i1', {}).items()}}
+        sky['files'][-1] = {'path': 'sky/web.gz', 'sha256': 'two'}
+        assert difference(importable(sky, 'i1', {}), had)['import'] == ['frame/year'], 'another sky brings in the frame alone'
         gone = {'units': {**ledger['units'], 'tiles/e9_n9': {'stamp': 's'}}}
         assert difference(units, gone)['retire'] == ['tiles/e9_n9']
 
@@ -218,8 +225,9 @@ def self_test() -> int:
         refused(lambda: edit(lambda m: m['tiles']['e0_n0']['stamp'].update(heightfield_sha256='z')), 'not the stamp')
         refused(lambda: edit(lambda m: m['tiles']['e0_n0']['uses'].append('prototypes/q.glb')), 'does not hold')
         refused(lambda: edit(lambda m: m.update(inputs=[])), 'never read')
+        refused(lambda: edit(lambda m: m.update(sky={'file': 'sky/web.gz'})), "the export's sky")
         refused(lambda: (src / 'assets/gltf/a.glb').write_bytes(b'other'), 'not the file the export read')
-    print('tiles_bundle self-test: 5 plan checks and 9 refusals hold')
+    print('tiles_bundle self-test: 6 plan checks and 10 refusals hold')
     return 0
 
 

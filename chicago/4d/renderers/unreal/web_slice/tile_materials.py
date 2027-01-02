@@ -56,8 +56,8 @@ LEAF_DEPTH = 0.1                     # how fast the sun is lost with the depth o
 # its full sun through every blade, about half of all the light on its reeds; the larger share stands for that. By eye and by numbers in 1835.
 LEAF_WITHIN = 0.60 if rules.SKIES[JOB.get('sky', 'fair')]['hides_sun'] else 0.10      # reeds, grass and seed heads
 LEAF_LIGHTNESS = sum(w * c for w, c in zip((0.2126, 0.7152, 0.0722), rules.LEAF_THROUGH))
-# A tree's crown, near or far, gets the web's own share of the sky for a leaf (web_leaves.sky_share), under every sky. With the 0.10 of the
-# grasses (near trees 0.06) the shaded side of a crown stood black at the web's exposure.
+# A near tree on one sheet gets the web's own share of the sky for a leaf (web_leaves.sky_share), under every sky. With the 0.06 it once had the
+# shaded side of a crown stood black at the web's exposure. A grown tree's crown has the web's whole sum instead, leaf by leaf (web_leaves.crown).
 CROWN_WITHIN = web_leaves.sky_share(LEAF_LIGHTNESS)
 # A baked ground whose green is this much of its red is taken for grass: nothing at the first, all at the second. Set by eye.
 GREEN_GROUND = (0.92, 1.06)
@@ -305,8 +305,8 @@ def watered(r, node, join, custom, colour, ripple):
 
 
 def unpacked(node, join, custom, picture):
-    """A grown tree's leaves (web_leaves.py): the picture, with the tufts and blades the web packs into its coordinate."""
-    said = web_leaves.read()
+    """A grown tree's leaves (web_leaves.py): the picture, with the tufts and blades the web packs into its coordinate, graded as the web grades it; and how thin they are."""
+    said = web_leaves.read(day=JOB.get('leaves'))
     seat = node('VertexInterpolator', -1500, 0)
     join(custom(said['seat'], -1700, 0, 'CMOT_FLOAT4', uv=(node('TextureCoordinate', -1900, 0), '')), '', seat, '')
     at, tuft = (node('ComponentMask', -1300, 120 * i, **{c: c in k for c in 'rgba'}) for i, k in enumerate(('rg', 'ba')))
@@ -320,7 +320,44 @@ def unpacked(node, join, custom, picture):
         join(along, '', s, '')
     wide = custom('return abs(X) + abs(Y);', -1000, 260, 'CMOT_FLOAT1', X=(steps[0], ''), Y=(steps[1], ''))
     whole = custom(said['leaf'], -750, 0, 'CMOT_FLOAT4', Seen=(seen, 'RGBA'), vMapUv=(at, ''), chiTuft=(tuft, ''), Wide=(wide, ''), Front=(node('TwoSidedSign', -1000, 380), ''))
-    return Parts(whole, node, join)
+    also(whole, 'Membrane', 'CMOT_FLOAT1')
+    return Parts(whole, node, join), (whole, 'Membrane')
+
+
+def also(e, name, kind):
+    """One more output for a Custom node."""
+    o = unreal.CustomOutput()
+    o.set_editor_property('output_name', name)
+    o.set_editor_property('output_type', getattr(unreal.CustomMaterialOutputType, kind))
+    e.set_editor_property('additional_outputs', [o])
+
+
+def crowned(node, join, custom, colour, thin):
+    """The light in a grown tree's crown (web_leaves.crown): its colour and thinness under the day's dust, what the sun's light is multiplied by, and the light from the sky and the neighbouring leaves;
+    how rough it is, and its highlight. A street tree past `CardFrom` is a picture on the web, which has none of a crown's light."""
+    said = web_leaves.crown(leaves=JOB.get('leaves'))
+    lies = {'N': (node('PixelNormalWS', -900, 2600), ''), 'Front': (node('TwoSidedSign', -900, 2800), '')}
+    dusty = custom(said['dusty'], -850, 2400, 'CMOT_FLOAT3', Colour=(colour, ''), Membrane=thin, **lies)
+    also(dusty, 'Left', 'CMOT_FLOAT1')
+    here, root, limb, plain, side = (node(c, -2100 + 200 * i, 2500, **k) for i, (c, k) in enumerate((
+        ('WorldPosition', {'world_position_shader_offset': unreal.WorldPositionIncludedOffsets.WPT_EXCLUDE_ALL_SHADER_OFFSETS}),      # before the wind, as on the web
+        ('TransformPosition', {'transform_source_type': unreal.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_INSTANCE, 'transform_type': unreal.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_WORLD}),
+        ('Subtract', {}), ('TruncateLWC', {}), ('VertexInterpolator', {}))))
+    join(node('Constant3Vector', -2100, 2650, constant=unreal.LinearColor(0, 0, 0, 1)), '', root, '')      # where the tree stands: its own nought
+    join(here, '', limb, 'A')
+    join(root, '', limb, 'B')
+    join(limb, '', plain, '')
+    join(custom(said['reach'], -1400, 2500, 'CMOT_FLOAT3', Limb=(plain, '')), '', side, '')
+    off, stand, far = (node(c, -2100 + 200 * i, 2800) for i, c in enumerate(('Subtract', 'TruncateLWC', 'VertexInterpolator')))
+    join(root, '', off, 'A')
+    join(node('CameraPositionWS', -2300, 2850), '', off, 'B')
+    join(off, '', stand, '')
+    join(custom(web_leaves.FAR, -1600, 2800, 'CMOT_FLOAT1', Stand=(stand, ''), CardFrom=(node('ScalarParameter', -1800, 2900, parameter_name='CardFrom', default_value=web_leaves.NEVER_M), '')), '', far, '')
+    lit = custom(said['lit'], -700, 2500, 'CMOT_FLOAT3', Colour=(dusty, ''), Membrane=(dusty, 'Left'), chiCrownSide=(side, ''), Far=(far, ''), L=(node('AtmosphericLightVector', -900, 2700), ''), **lies)
+    also(lit, 'Within', 'CMOT_FLOAT3')
+    near = node('WorldPosition', -1000, 2950, world_position_shader_offset=unreal.WorldPositionIncludedOffsets.WPT_CAMERA_RELATIVE)
+    gloss = custom(said['gloss'], -700, 2950, 'CMOT_FLOAT2', Membrane=thin, Near=(near, ''), Far=(far, ''), **lies)
+    return (dusty, ''), (dusty, 'Left'), (lit, ''), (lit, 'Within'), gloss
 
 
 class Parts:
@@ -410,7 +447,8 @@ def make(name, blend, two_sided, water=False, leaves=False, matt=False, street=N
     elif patch:
         tile_patches.surface(m, patch, PATCHED, {'white': WHITE, 'white_linear': WHITE_LINEAR, 'flat': FLAT}, node, join, custom, times, picture, placed, factor, own)
     else:
-        base = picture('BaseColorTexture', WHITE, S.SAMPLERTYPE_COLOR, 0) if not crown or tree else unpacked(node, join, custom, picture)
+        grown = crown and not tree      # the leaves of a grown tree on their own sheet; a near tree's one sheet has neither grading nor crown light on the web
+        base, thin = unpacked(node, join, custom, picture) if grown else (picture('BaseColorTexture', WHITE, S.SAMPLERTYPE_COLOR, 0), None)
         colour = times(times(base, 'RGB', factor, '', -650, 0), '', own, '', -400, 0)
         if front:
             colour, pane = fronted(front, node, join, custom, colour)
@@ -432,7 +470,11 @@ def make(name, blend, two_sided, water=False, leaves=False, matt=False, street=N
             join(node('Constant', -400, 160, r=1.0), '', keeps, 'A')
             join(wood, '', keeps, 'B')
             join(leafy, '', keeps, 'Alpha')
+        if grown:
+            (colour, _), thin, beam, inner, gloss = crowned(node, join, custom, colour, thin)
         kept = times(colour, '', keeps, '', -200, 50) if leaves else colour
+        if grown:
+            kept = times(kept, '', *beam, -100, 50)
         MEL.connect_material_property(kept, '', P.MP_BASE_COLOR)
         if leaves:   # sun comes through a leaf, yellower than it went in, as in materials.py
             m.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_TWO_SIDED_FOLIAGE)
@@ -458,6 +500,7 @@ def make(name, blend, two_sided, water=False, leaves=False, matt=False, street=N
             join(green, '', through, 'Alpha')
             passed = times(colour, '', through, '', -150, 250)
             passed = times(passed, '', leafy, '', -50, 250) if tree else passed
+            passed = times(times(passed, '', *beam, -100, 250), '', *thin, -50, 250) if grown else passed
             MEL.connect_material_property(passed, '', P.MP_SUBSURFACE_COLOR)
             MEL.connect_material_property(node('ScalarParameter', -150, 420, parameter_name='LeafDepth', default_value=LEAF_DEPTH), '', P.MP_OPACITY)
             # Daylight handed on from leaf to leaf. Lumen follows it to the first leaf only and leaves the inside of a crown black.
@@ -471,12 +514,12 @@ def make(name, blend, two_sided, water=False, leaves=False, matt=False, street=N
             day = node('Add', -300, 1600)
             join(sky, '', day, 'A')
             join(sun, '', day, 'B')
-            share = node('ScalarParameter', -300, 1750, parameter_name='LeafWithin', default_value=CROWN_WITHIN if crown else LEAF_WITHIN)
+            share = node('ScalarParameter', -300, 1750, parameter_name='LeafWithin', default_value=1.0 if grown else CROWN_WITHIN if crown else LEAF_WITHIN)
             # In a crown only the sun's beam is yellowed; the sky's light keeps the leaf's own hue. Reeds and grass get much more
             # of the beam on the web (leaf-light.js, `lowSpec`), under a dull sky too, so what they hand on stays yellowed.
-            hands = passed if not crown else times(colour, '', node('Constant', -300, 1850, r=LEAF_LIGHTNESS), '', -150, 1750)
+            hands = inner[0] if grown else passed if not crown else times(colour, '', node('Constant', -300, 1850, r=LEAF_LIGHTNESS), '', -150, 1750)
             hands = times(hands, '', leafy, '', -100, 1750) if tree else hands
-            within = times(times(day, '', share, '', -150, 1600), '', hands, '', -50, 1450)
+            within = times(times(day, '', share, '', -150, 1600), '', hands, 'Within' if grown else '', -50, 1450)
         if relief:
             colour, lie, rough = boarded(relief, node, join, custom, colour)
             MEL.connect_material_property(rough[0], 'R', P.MP_AMBIENT_OCCLUSION)      # a joint sees less of the sky: under a dull one that is what draws it
@@ -511,6 +554,11 @@ def make(name, blend, two_sided, water=False, leaves=False, matt=False, street=N
                 join(wall, '', got, 'A')
                 join(node('Constant', -450, y + 60, r=web_fronts.GLASS_ROUGH), '', got, 'B')
                 join(*pane, got, 'Alpha')
+            if grown and prop == P.MP_ROUGHNESS:
+                got, shine = (node('ComponentMask', -300, y + 80 * i, r=not i, g=bool(i), b=False, a=False) for i in (0, 1))
+                join(gloss, '', got, '')
+                join(gloss, '', shine, '')
+                MEL.connect_material_property(shine, '', P.MP_SPECULAR)
             if fair93:
                 MEL.connect_material_property(*(rough93 if prop == P.MP_ROUGHNESS else metal93), prop)
                 continue
@@ -707,6 +755,8 @@ for unit in JOB['dress']:
                 MEL.set_material_instance_vector_parameter_value(mi, k, unreal.LinearColor(*v))
         if kind == 'materials' and PAVINGS.get(name, {}).get('corner_times'):
             MEL.set_material_instance_scalar_parameter_value(mi, 'CornerTimes', float(PAVINGS[name]['corner_times']))
+        if kind == 'materials' and PAVINGS.get(name, {}).get('card_from_m'):
+            MEL.set_material_instance_scalar_parameter_value(mi, 'CardFrom', float(PAVINGS[name]['card_from_m']))
         if kind == 'materials' and PAVINGS.get(name, {}).get('over'):
             MEL.set_material_instance_vector_parameter_value(mi, 'CornerOver', unreal.LinearColor(*PAVINGS[name]['over']['match'], PAVINGS[name]['over']['lift']))
         if kind_two[0] in ('Photo', 'PhotoGround', 'PhotoEdge'):

@@ -349,6 +349,37 @@ ok('it says what was never drawn', Object.keys(omitted).some((k) => /shut.*not d
   ok('every colour of it comes back as it was, under a fourth number of nought too', read(await encodePng({ w, h, px, opaque: false })).join() === px.join());
   ok('a picture that a canvas keeps whole goes the old way', losesColour(px) && !losesColour(px.map((v, i) => (i % 4 === 3 ? 255 : v))) && !losesColour(px.map((v, i) => (i % 8 < 4 ? 0 : i % 4 === 3 ? 255 : v))));
 }
+/* the floor of a boat, where the web hides the river with a lid nobody sees */
+{
+  const { boatFloor } = await import('./still_layers.js'), X = await import('./tile_capture.js'), { buildBoat } = await import(pathToFileURL(path.join(WEB, 'js/crossings.js')).href), doc = JSON.parse((await import('node:fs')).readFileSync(path.join(WEB, '../../data/boats/crossings_1812.json'), 'utf8'));
+  const laid = (boat, lift, turn = 0.7, more = []) => {   // a boat of the record, turned and set down as the page does it
+    const built = buildBoat(boat), m = new THREE.Matrix4().makeRotationY(turn).setPosition(40, lift, -7), move = (a) => { const o = new Float32Array(a.length), v = new THREE.Vector3(); for (let i = 0; i < a.length; i += 3) { v.fromArray(a, i).applyMatrix4(m); v.toArray(o, i); } return o; };
+    const wood = { P: move(built.wood.pos), I: Uint32Array.from({ length: built.wood.pos.length / 3 }, (_, i) => i), C: Uint16Array.from({ length: built.wood.pos.length / 3 * 4 }, (_, i) => (i % 4 === 3 ? 65535 : Math.round(built.wood.col[Math.floor(i / 4) * 3 + i % 4] * 65535))) };
+    const lid = move(built.mask); return { lid, wood, floor: boatFloor(lid, [wood, ...more], 0) };
+  };
+  const area = (d) => { let s = 0; for (let t = 0; t < d.I.length; t += 3) { const [a, b, c] = [0, 1, 2].map((k) => new THREE.Vector3().fromArray(d.P, d.I[t + k] * 3)); s += b.sub(a).cross(c.sub(a)).y / 2; } return s; }, lidArea = (l) => Math.abs(area({ P: l, I: Uint32Array.from({ length: l.length / 3 }, (_, i) => i) }));
+  const skiff = doc.boats.find((b) => b.kind === 'skiff') ?? doc.boats[0], low = -(skiff.hull.draft_m ?? 0.15), afloat = laid(skiff, low), f = afloat.floor;
+  const ys = [...f.P].filter((_, i) => i % 3 === 1), red = [...f.C].filter((_, i) => i % 4 === 0), share = area(f) / lidArea(afloat.lid);
+  ok('a boat that floats gets a floor a finger over the water, whole and seen from above', ys.every((y) => y > 0.005 && y < 0.03) && share > 0.5 && share < 1, `${share.toFixed(2)} of its lid`);
+  ok('in the colour of its own wood, not white', Math.max(...red) < 0.6 * 65535 && red.every((v) => afloat.wood.C.includes(v)), Math.max(...red) / 65535);
+  ok('one that lies dry has none, and neither has one that is under the water', laid(skiff, 1.5).floor === null && laid(skiff, -5).floor === null);
+  const hit = new THREE.Raycaster(), hull = new THREE.BufferGeometry(); hull.setAttribute('position', new THREE.BufferAttribute(afloat.wood.P, 3)); const body = new THREE.Mesh(hull, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); body.updateMatrixWorld();
+  const out = new THREE.Vector3(Math.sin(0.7), 0, Math.cos(0.7)), closed = [1, -1].every((s) => { let n = 0; for (let i = 0; i < f.P.length; i += 3) { const p = new THREE.Vector3().fromArray(f.P, i), edge = new THREE.Vector3(40, p.y, -7).sub(p).dot(out) * s < 0; if (!edge) continue; hit.set(p, out.clone().multiplyScalar(s)); if (!hit.intersectObject(body).length) n++; } return n === 0; });
+  ok('its edges stay within the hull', closed);
+  const two = (() => { const a = laid(doc.boats[0], low), b = laid(skiff, low, -0.4); const far = (q) => q.map((v, i) => (i % 3 ? v : v + 9)); const lid = new Float32Array([...a.lid, ...far(b.lid)]); return boatFloor(lid, [a.wood, { ...b.wood, P: far(b.wood.P) }], 0); })();
+  ok('two boats under one lid get a floor each', two && new Set([...two.P].filter((_, i) => i % 3 === 0).map((x) => x > 44.5)).size === 2);
+  const src = (await import('node:fs')).readFileSync(path.join(HERE, 'tile_capture.js'), 'utf8'), at = src.indexOf('if (mats.every((m) => m.colorWrite === false)) {');
+  ok('nothing the web never shows is carried: it is asked before any mesh is read', at > 0 && at < src.indexOf('if (o.isBatchedMesh) {', at) && at < src.indexOf('const whole = drawn(o); tell.web(layer, whole);'));
+  const web = (await import('node:fs')).readFileSync(path.join(WEB, 'js/vessel-model.js'), 'utf8') + (await import('node:fs')).readFileSync(path.join(WEB, 'js/crossings.js'), 'utf8');
+  ok('the lids still go by their name', (web.match(/name = '(crossings-)?water-lid'/g) ?? []).length === 2);
+
+  // a wood whose far trees are pictures
+  const mat = { id: 'timber_leaves_0123456789ab', json: { name: 'timber_leaves_0123456789ab', doubleSided: true }, textures: [1] }, cards = { name: 'street-trees-cards', userData: { shapes: [{ fromM: 44 }] } }, own = await X.cardedLeaves(mat, cards);
+  ok('the leaves of street trees have a surface of their own that says from where they are a picture', own.cardFrom === 44 && own.id !== mat.id && /^timber_leaves_[0-9a-f]{12}$/.test(own.id) && own.json.name === own.id && own.json.doubleSided && mat.cardFrom === undefined && (await X.cardedLeaves(mat, null)) === mat && (await X.cardedLeaves(mat, cards)).id === own.id);
+  let stops = null; try { await X.cardedLeaves(mat, { name: 'x-cards', userData: {} }); } catch (e) { stops = e.message; } ok('a picture that does not say from where stops the export', /from where/.test(stops ?? ''));
+  const { seasonUniforms } = await import(pathToFileURL(path.join(WEB, 'js/season.js')).href), was = seasonUniforms.uChiTurn.value; seasonUniforms.uChiTurn.value = 0.763; const day = await X.leavesNow(pathToFileURL(path.join(WEB, 'js')).href + '/'); seasonUniforms.uChiTurn.value = was;
+  ok('the day of the leaves is read from season.js', day.turn === 0.763 && ['wilt', 'fresh', 'dry', 'snow', 'ice', 'dew', 'frost', 'rain'].every((k) => Number.isFinite(day[k])), JSON.stringify(day));
+}
 /* trodden ground that runs out into the grass */
 {
   const { finish1893 } = await import(pathToFileURL(path.join(WEB, 'js/fair-paving-1893.js')).href), { secondOf, readDraw } = await import('./tile_capture.js'), worn = plain(), path93 = plain(); finish1893('worn', false, worn); finish1893('path', false, path93); const g = new THREE.PlaneGeometry(1, 1);
@@ -366,7 +397,14 @@ ok('it says what was never drawn', Object.keys(omitted).some((k) => /shut.*not d
   { const said = judge({ water_surface_1: { files: ['terrain.js'], m2: 5 }, 'baked from above: terrain': { files: ['terrain.js'], m2: 9 }, 'baked from above: streets': { files: ['new.js'], m2: 3 } }, table());
     ok('a ground baked from above is asked too, and its far prairie is carried', !said.gaps['terrain.js'] && said.files['terrain.js'].carried.m2 === 9 && said.claims.water_surface_1 === 'Water' && said.unknown.length === 1, said); }
   ok('nor can one material be promised two surfaces', /promised two/.test(judge({ hall_1: { files: ['halls.js', 'both.js'], m2: 1 } }, rules).unknown.join()));
-  const rows = Object.entries(table()).flatMap(([f, r]) => r.map((x) => [f, x])), odd = rows.filter(([, x]) => ['as', 'by', 'gone', 'gap'].filter((k) => x[k]).length !== 1 || Object.keys(x).some((k) => !['name', 'as', 'by', 'gone', 'gap'].includes(k)));
+  const rows = Object.entries(table()).flatMap(([f, r]) => r.map((x) => [f, x])), odd = rows.filter(([, x]) => ['as', 'by', 'gone', 'gap'].filter((k) => x[k]).length !== 1 || Object.keys(x).some((k) => !['name', 'as', 'by', 'gone', 'gap', ...(x.as ? ['carried', 'without', 'read', 'hand'] : [])].includes(k) || (x.read && !x.carried?.length)));
+  ok('a surface says what it has not of a file, and that is a gap', judge({ timber_leaves_1: { files: ['leaf-light.js'], m2: 6 } }, table()).gaps['leaf-light.js']["the pigment the sky's light takes up in a shaded spray"] === 6);
+  { const row = table()['leaf-light.js'].find((x) => x.as === 'Crown'), claims = row.carried.join(' '), lit = (await import('node:fs')).readFileSync(path.join(HERE, 'web_leaves.py'), 'utf8');
+    ok("the crown's fill is promised for the fixed share of the sky alone: the sky's light that Lumen brings is named as missing", /fixed share of the sky .*uLeafSky.*fill on it/.test(claims) && !/to the beam and to the fill/.test(claims) && row.without.some((w) => /sky's light itself: Lumen/.test(w)) && /Within = lerp\(Inner, Plain, Far\)/.test(lit)); }
+  { const { mark } = await import('./web_shaders.mjs'), fs = await import('node:fs'), web = (f) => fs.readFileSync(path.join(WEB, 'js', f), 'utf8'), one = { timber_leaves_1: { files: ['leaf-light.js', 'leaf-soft.js'], m2: 6 } };
+    ok('the leaves of the web read as when their rows were written', !judge(one, table()).unknown.length, judge(one, table()).unknown.join());
+    const now = judge(one, table(), (f) => web(f).replace('vec3(1.94,1.49,.88)', 'vec3(1.94,1.49,.98)')).unknown;
+    ok('one number changed in them stops the export, a remark does not', now.length === 1 && /^leaf-light\.js reads otherwise/.test(now[0]) && mark('a = 1; // one\n /* two */ b') === mark('a=1;b') && !judge(one, table(), (f) => `// new\n${web(f)}`).unknown.length, now.join()); }
   ok('every row of the table says one thing', rows.length > 0 && !odd.length, JSON.stringify(odd.slice(0, 3)));
 }
 console.log(bad.length ? `${bad.length} FAILED` : 'all passed'); process.exit(bad.length ? 1 : 0);

@@ -7,7 +7,7 @@
   ],
   "season.js": [
    {
-    "gone": "snow, autumn and spring; every year is exported in its own summer or first days of October"
+    "gone": "snow and spring; every year is exported in its own summer or first days of October, and what those did to the leaves of the grown trees is with leaf-soft.js"
    }
   ],
   "night-lights.js": [
@@ -63,31 +63,67 @@
   "tree-surface.js": [
    {
     "name": "^timber_(leaves|a_card)",
-    "as": "Crown"
+    "gone": "leaves and branches in the wind; the export has them at rest"
    },
    {
     "name": "^timber_",
-    "by": "wind, and relief of the bark from its picture"
+    "by": "the relief of the bark from its picture; its sway in the wind is not carried"
    }
   ],
   "leaf-soft.js": [
    {
     "name": "^timber_(leaves|a_card)",
-    "as": "Crown"
+    "as": "Crown",
+    "read": "755d234add93",
+    "carried": [
+     "a far tuft: where it reads the picture, its outline and what is cut from it",
+     "a near blade: outline, veins, colour and how thin it is",
+     "the grading of a spray: dark at the twig, light at the tip, by rank, the tint where blades overlap",
+     "how thin a leaf is (chiMembrane)",
+     "how far the leaves have turned, what heat and a dry spell did to them and the dust on them, by the numbers season.js has on the scene's day",
+     "how rough it is, near and far"
+    ],
+    "without": [
+     "a card that thins out when it is seen from its edge",
+     "the raised veins and ridges of a leaf within 18 m",
+     "rain, snow, ice, dew and frost on a leaf: an export that has any is refused"
+    ]
    }
   ],
   "leaf-light.js": [
    {
     "name": "^timber_(leaves|a_card)",
-    "as": "Crown"
+    "as": "Crown",
+    "read": "324a1e3e48de",
+    "carried": [
+     "the crown light of T-4705: how far out on its sunward side a branch sits, and what that does to the sun's beam",
+     "the fixed share of the sky that the web gives every leaf (uLeafSky): the crown's fill on it, its two sides, and the light through the gaps",
+     "that share is more when the leaf is lit from behind, and by how much sky it sees",
+     "past 44 m a street tree's light without a crown in it, as tree-cards.js lights its picture (lowSpec)",
+     "the gloss of a near leaf and of a far spray"
+    ],
+    "without": [
+     "what the crown's fill, the two sides of a leaf and its view of the sky do to the sky's light itself: Lumen brings that, and here it is multiplied by the beam's numbers instead",
+     "the pigment the sky's light takes up in a shaded spray",
+     "the warm core and the lobes of the light that comes through a leaf; Unreal has one of its own, set by eye",
+     "the halo round a leaf before the sun"
+    ]
    },
    {
     "name": "^timber_[0-9a-f]{12}$",
-    "as": "Tree"
+    "as": "Tree",
+    "hand": "the light through a leaf is set by eye in tile_materials.py; only the share of the sky is read",
+    "without": [
+     "the thin leaves of a near tree on one sheet: their light from behind by the web's numbers"
+    ]
    },
    {
     "name": "^(fair_hedge33_sprays|plant_|back_yards_crop_leaves|garden_leaves)",
-    "as": "Leaves"
+    "as": "Leaves",
+    "hand": "the light through a leaf is set by eye in tile_materials.py",
+    "without": [
+     "reeds, hedges, gardens and crops: their light from behind by the web's numbers"
+    ]
    },
    {
     "name": "^timber_wood",
@@ -368,7 +404,8 @@
   "west-grounds-1893.js": [
    {
     "name": "^fair_photo_",
-    "as": "Photo1893"
+    "as": "Photo1893",
+    "hand": "the surface of fair-photo-1893.js, whose photographs these pieces wear; nothing of this file's own text is read"
    },
    {
     "gap": "paving of the Midway's west end"
@@ -448,7 +485,8 @@
   "railway.js": [
    {
     "name": "^railway_tufts_",
-    "as": "Card"
+    "as": "Card",
+    "hand": "lit from above on both faces, as the web does it; written in tile_materials.py, not read"
    },
    {
     "gone": "near rails and ties fading into their far shape; Unreal changes shapes by itself"
@@ -738,7 +776,7 @@
   ],
   "tree-cards.js": [
    {
-    "gone": "a far tree turned to the eye"
+    "gone": "a far tree as a picture turned to the eye, with a shade of its own; Unreal draws the tree's mesh at every distance, and past 44 m without the crown's light, as the picture is lit"
    }
   ],
   "alley-finish-1904.js": [

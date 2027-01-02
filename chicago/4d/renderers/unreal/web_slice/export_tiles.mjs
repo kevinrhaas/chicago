@@ -67,7 +67,7 @@ if (args.day) { if (!/^\d{4}-\d\d-\d\d$/.test(args.day)) { console.error('--day 
 const ahead = clockAhead(scene);
 const fieldMeta = `data/terrain/epochs/${scene.terrain_epoch}/heightfield.json`, fieldBin = fieldMeta.replace('.json', '.bin');
 const hashOf = (rel) => { const b = fs.readFileSync(path.join(ROOT, rel)); return { path: rel, bytes: b.length, sha256: sha256(b) }; };
-const exporterFiles = ['export_tiles.mjs', 'tile_capture.js', 'web_drawing.js', 'texture_positions.js', 'still_layers.js', 'scene_day.mjs', 'tile_capture_fairs.js', 'tile_capture_1893.js', 'tile_capture_fair33.js', 'web_shaders.mjs', 'web_shaders.json', ...(args.flora ? ['flora_corridor.js'] : [])].map((f) => { const b = fs.readFileSync(path.join(HERE, f)); return { path: `renderers/unreal/web_slice/${f}`, bytes: b.length, sha256: sha256(b) }; });
+const exporterFiles = ['export_tiles.mjs', 'tile_capture.js', 'web_drawing.js', 'web_sky.js', 'texture_positions.js', 'still_layers.js', 'scene_day.mjs', 'tile_capture_fairs.js', 'tile_capture_1893.js', 'tile_capture_fair33.js', 'web_shaders.mjs', 'web_shaders.json', ...(args.flora ? ['flora_corridor.js'] : [])].map((f) => { const b = fs.readFileSync(path.join(HERE, f)); return { path: `renderers/unreal/web_slice/${f}`, bytes: b.length, sha256: sha256(b) }; });
 const exporterDigest = payloadDigest(exporterFiles);
 
 /* ---- is anything different? ---- */
@@ -102,7 +102,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
 const read = new Set(), absent = new Set(), got = new Map(), coming = new Map();
 // Every file goes to a staging folder beside the export first: a failed run changes nothing.
 const STAGE = `${OUT}.staging-${process.pid}`;
-const safe = /^((tiles\/(e-?\d+_n-?\d+|outer)|prototypes|materials)\/[A-Za-z0-9_-]+\.(glb|json)|plants\/e-?\d+_n-?\d+\.bin|sward\/ground\.bin)$/;
+const safe = /^((tiles\/(e-?\d+_n-?\d+|outer)|prototypes|materials)\/[A-Za-z0-9_-]+\.(glb|json)|plants\/e-?\d+_n-?\d+\.bin|sward\/ground\.bin|sky\/web\.gz)$/;
 const plants = args.plants && packer({ here: HERE, out: OUT, manifest: prev, minutes: Number(args.plants) || 5, only: prev.partial ? new Set(Object.keys(prev.tiles)) : null });
 if (plants && !plants.left().length) { const done = joinPlants(HERE, OUT, payloadDigest); console.log(JSON.stringify({ year: YEAR, plants: done, seconds: secs() })); process.exit(done.joined ? 0 : 1); }
 let victim = null, opened = 0, planted = null;
@@ -124,7 +124,7 @@ const server = http.createServer((req, res) => {
     });
     return;
   }
-  const own = url.match(/^\/__tiles\/(tile_capture|tile_capture_fairs|tile_capture_1893|tile_capture_fair33|web_drawing|texture_positions|still_layers|flora_corridor|plants_year|plants_pack)\.js$/);
+  const own = url.match(/^\/__tiles\/(tile_capture|tile_capture_fairs|tile_capture_1893|tile_capture_fair33|web_drawing|web_sky|texture_positions|still_layers|flora_corridor|plants_year|plants_pack)\.js$/);
   if (own) { res.writeHead(200, { 'content-type': 'text/javascript' }); fs.createReadStream(path.join(HERE, `${own[1]}.js`)).pipe(res); return; }
   if (url === '/renderers/web/index.html') opened++;
   let file = path.join(ROOT, url);
@@ -186,7 +186,7 @@ try {
   while (still < 4) { await page.waitForTimeout(250); still = open.size ? 0 : still + 1; if (Date.now() - since > 120_000) await fail(`after two minutes the page still waits for ${[...open.keys()].map(name).slice(0, 5).join(', ')}`); }
   if (was.length) console.log(`waited ${Math.round((Date.now() - since) / 100) / 10} s more for ${was.length} file(s): ${was.slice(0, 5).join(', ')}`);
   if (dropped.size) await fail(`${dropped.size} file(s) the page asked for never arrived: ${[...dropped].slice(0, 5).join(', ')}`);
-  const shown = await page.evaluate(() => { const a = window.__chicago4d, w = a.weather?.current; return { date: a.world.sunDate, season: a.season?.current ?? null, season_date: a.season?.date ?? null, hour: a.timeOfDay?.current?.hhmm ?? null, sun: a.world.direction.toArray(),
+  const shown = await page.evaluate(async () => { const a = window.__chicago4d, w = a.weather?.current, { leavesNow } = await import('/__tiles/tile_capture.js'); return { date: a.world.sunDate, season: a.season?.current ?? null, season_date: a.season?.date ?? null, hour: a.timeOfDay?.current?.hhmm ?? null, sun: a.world.direction.toArray(), leaves: await leavesNow(),
     weather: w ? { cloud: w.cloud, precip: w.precip, haze: w.haze, basis: w.basis, record: w.record?.id ?? null, wind_mps: w.windMps, wind_from: w.windFrom } : null }; });
   const wrongDay = dayFaults(scene, shown); if (wrongDay.length) await fail(`not the scene's own day: ${wrongDay.join('; ')}`);
   const bootS = secs(), box = JSON.parse(fs.readFileSync(path.join(ROOT, fieldMeta))).box_local_enu_m;
@@ -198,9 +198,12 @@ try {
     console.log(JSON.stringify({ year: YEAR, plants: done, seconds: secs() })); clearInterval(watch); await browser.close(); server.close(); process.exit(left ? 3 : 0);
   }
   const result = await page.evaluate(async ({ T, bounds, tiles, layers, bakePx, spawn, walks, sabotage, fixture, stored, fair }) => {
-    const m = await import('/__tiles/tile_capture.js'); let only = null;
+    const m = await import('/__tiles/tile_capture.js'), { shownSky, skyPicture, packed } = await import('/__tiles/web_sky.js'); let only = null;
     if (tiles) { const [i0, j0, i1, j1] = tiles.split(',').map(Number); only = new Set(); for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) only.add(`e${i}_n${j}`); }
-    return m.capture({ tile: T, tiles: only, bounds, layers: layers?.split(',') ?? null, bakePx, spawn, sabotage, fixture, stored, fair, corridors: walks?.map((w) => ({ from: w.slice(0, 2), to: w.slice(2, 4), width_m: w[4] })) });
+    await m.hold(); const shown = shownSky();
+    const took = await m.capture({ tile: T, tiles: only, bounds, layers: layers?.split(',') ?? null, bakePx, spawn, sabotage, fixture, stored, fair, corridors: walks?.map((w) => ({ from: w.slice(0, 2), to: w.slice(2, 4), width_m: w[4] })) });
+    const at = performance.now(), { px, ...sky } = skyPicture({ spawn, sabotage }); await m.put('sky/web.gz', await packed(px, sky.size));   // last: the bakes need the page's own clouds
+    return { ...took, sky: { ...sky, shown }, skyMs: performance.now() - at };
   }, { T, bounds, tiles: options.tiles, layers: options.layers, bakePx: options.bake_px, spawn: scene.spawn, walks, sabotage, fixture, fair: FAIR ? { day: scene.target_date, eyes: recordSpots(ROOT, YEAR) } : null, stored: (prev?.files ?? []).map((f) => f.path.match(/^tiles\/(.+)\/ground\.glb$/)?.[1]).filter(Boolean) });
   if (errors.length) console.log('page errors:', [...new Set(errors)].slice(0, 5));
   if (result.notes.badBakes.length) await fail(`${result.notes.badBakes.length} bakes from above are not whole: ${result.notes.badBakes.slice(0, 5).join('; ')}`);
@@ -208,6 +211,7 @@ try {
   const named = new Set([...result.layers, ...result.notes.layersSkipped.map((l) => l.replace(/ \(hidden\)$/, ''))]), silent = result.notes.layersDrawn.filter((l) => !named.has(l));
   if (silent.length) await fail(`the page draws ${silent.join(', ')}, which this neither carries nor names as left out`);
   if (!Object.keys(result.tiles).length) await fail('no tile came back');
+  if (!got.has('sky/web.gz')) await fail("the picture of the web's sky did not come back");
   // What the web draws in a shader is carried, or named as missing with its area; a file nobody has spoken about stops it here.
   const { unknown, ...shaders } = judge(result.shaders, webShaders());
   if (unknown.length) { fs.writeFileSync(`${path.resolve(args.out)}.unspoken.json`, JSON.stringify({ unknown, covered: result.shaders }, null, 1)); await fail(`${unknown.length} shader change(s) of the web that web_shaders.json does not speak of: ${unknown.slice(0, 12).join('; ')}`); }
@@ -242,11 +246,11 @@ try {
   }
   const gone = Object.keys(prev?.tiles ?? {}).filter((k) => !tiles[k]);
   const { ms, rounded, ...notes } = result.notes;
-  const manifest = { schema: SCHEMA, scene: { id: YEAR, title: scene.title, target_date: scene.target_date, ...(asked ? { day_asked: asked } : {}), ...(ahead ? { clock: { ahead_of_local_mean_solar_min: ahead, why: 'the web keeps Central daylight time (renderers/web/js/fair-air-1933.js); the scene file says local mean solar time', scene_file_note: scene.lighting?.note ?? null } } : {}), terrain_epoch: scene.terrain_epoch, spawn: scene.spawn, lighting: scene.lighting ?? null, shown: { date: shown.date, season: shown.season, hour: shown.hour, weather: shown.weather }, sun: result.sun, places: result.places },
+  const manifest = { schema: SCHEMA, scene: { id: YEAR, title: scene.title, target_date: scene.target_date, ...(asked ? { day_asked: asked } : {}), ...(ahead ? { clock: { ahead_of_local_mean_solar_min: ahead, why: 'the web keeps Central daylight time (renderers/web/js/fair-air-1933.js); the scene file says local mean solar time', scene_file_note: scene.lighting?.note ?? null } } : {}), terrain_epoch: scene.terrain_epoch, spawn: scene.spawn, lighting: scene.lighting ?? null, shown: { date: shown.date, season: shown.season, hour: shown.hour, weather: shown.weather, leaves: shown.leaves }, sun: result.sun, places: result.places },
     source: { repository: 'kevinrhaas/chicago', commit, modified: dirty.sort(), inputs_digest: payloadDigest(inputs), heightfield_sha256: sha256(field), records_sha256: under(/^data\/(?!terrain\/)/), code_sha256: under(/^renderers\//), assets_sha256: under(/^assets\//) },
     exporter: { files: exporterFiles, digest: exporterDigest }, options, partial: !!(options.tiles || options.layers), frame: 'renderer world: x=east, y=up, z=-north, metres; a tile\'s geometry is relative to its origin',
     grid: { tile_m: T, ...bounds }, totals: { tiles: Object.keys(tiles).length, prototypes: Object.keys(result.prototypes).length, materials: Object.keys(result.materials).length, bytes: files.reduce((n, f) => n + f.bytes, 0), web_scene: result.census },
-    payload_digest: payloadDigest(files), layers: result.layers, unsupported: { shader_patches_not_carried: shaders.gaps, omitted: notes.omitted, layers_not_tiled: notes.layersSkipped }, notes, tiles, web_shaders: { files: shaders.files, claims: shaders.claims }, prototypes: result.prototypes, materials: result.materials, far_layer: result.far_layer ?? null, files, inputs, absent: [...absent].sort() };
+    payload_digest: payloadDigest(files), layers: result.layers, unsupported: { shader_patches_not_carried: shaders.gaps, omitted: notes.omitted, layers_not_tiled: notes.layersSkipped }, notes, tiles, web_shaders: { files: shaders.files, claims: shaders.claims }, prototypes: result.prototypes, materials: result.materials, far_layer: result.far_layer ?? null, sky: { file: 'sky/web.gz', ...result.sky }, files, inputs, absent: [...absent].sort() };
   /* ---- write: only what changed, the manifest last ---- */
   let wrote = 0, bytes = 0; const keep = new Set(files.map((f) => f.path));
   for (const e of got.values()) if (e.changed) { const to = path.join(OUT, e.path); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.renameSync(path.join(STAGE, e.path), to); wrote++; bytes += e.bytes; }
@@ -256,7 +260,7 @@ try {
   planted = joinPlants(HERE, OUT, payloadDigest); if (planted) console.log(`plants: ${JSON.stringify(planted)}`);
   peak = Math.max(peak, rss());
   // Times, sizes and the clock are a receipt, never part of the export's identity.
-  const receipt = { year: YEAR, ...(openedAgain.length ? { opened_again_without: openedAgain } : {}), tiles: Object.keys(tiles).length, tiles_changed: changedTiles.length, tiles_retired: gone.length, changed: changedTiles.slice(0, 40), pictures_kept_but_for_rounding: Object.keys(rounded).length, most_pixels_off_by_one: Math.max(0, ...Object.values(rounded)), files_written: wrote, bytes_written: bytes, files_removed: removed, files: files.length, bytes: manifest.totals.bytes, payload_digest: manifest.payload_digest, seconds: secs(), boot_seconds: bootS, capture_ms: ms, largest_browser_process_mb: Math.round(peak), at: new Date().toISOString() };
+  const receipt = { year: YEAR, ...(openedAgain.length ? { opened_again_without: openedAgain } : {}), tiles: Object.keys(tiles).length, tiles_changed: changedTiles.length, tiles_retired: gone.length, changed: changedTiles.slice(0, 40), pictures_kept_but_for_rounding: Object.keys(rounded).length, most_pixels_off_by_one: Math.max(0, ...Object.values(rounded)), files_written: wrote, bytes_written: bytes, files_removed: removed, files: files.length, bytes: manifest.totals.bytes, payload_digest: manifest.payload_digest, seconds: secs(), boot_seconds: bootS, capture_ms: ms, sky_ms: Math.round(result.skyMs), largest_browser_process_mb: Math.round(peak), at: new Date().toISOString() };
   fs.writeFileSync(args.receipt ? path.resolve(args.receipt) : `${OUT}.receipt.json`, JSON.stringify(receipt, null, 1));
   console.log(JSON.stringify(receipt));
 } catch (e) { await fail(e.stack || e.message); }

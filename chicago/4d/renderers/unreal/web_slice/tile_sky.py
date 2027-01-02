@@ -1,16 +1,19 @@
-"""A tiled year's sky, clouds and all, caught once into a picture on a dome (T-3910).
+"""The sky over a tiled year: a picture on a dome (T-3910, T-4699). Under 1835's closed sky the engine's clouds, marched in
+every frame, took 11.2 ms of 20.9, and 2.3 more for the shadow of the deck, which was there only to keep the sun off the ground.
 
-The web marches its clouds once into a picture and looks that up in every frame (sky-clouds.js); Unreal marched
-them in every frame. Under 1835's closed sky that was 11.2 ms of 20.9, and 2.3 more for the shadow of the deck,
-which was there only to keep the sun off the ground. run_tiles.py runs this as an import's last step, with drawing
-switched on, when the unit `frame/year` was made and slice_rules.SKIES says this sky is caught. The unit's stamp
-holds the scene's hour and weather and this file, so another hour or weather catches another sky.
+The picture is the web's own sky, brought by the export (`sky/web.gz`) and turned by web_sky.py into the light that looks here as
+it looks there. The engine's own sky is still drawn once and caught, for the light it gives: web_sky.light makes of both the sky
+light's picture, with the web's clouds for what mirrors it and the engine's light for what stands in it. An export from before
+T-4699 has no such picture; then the engine's sky is caught a second time, larger, and stands on the dome itself.
 
-What a visitor could miss: the clouds stand still (near the horizon they did before: 0 pixels in two minutes),
-and they do not shift against each other for one who flies up.
+run_tiles.py runs this as an import's last step, with drawing switched on, when the unit `frame/year` was made. The unit's stamp
+holds the scene's hour and weather, the web's picture and this file, so another sky makes it anew.
+
+What a visitor could miss: the clouds stand still, and they do not shift against each other for one who flies up.
 """
 import json
 import os
+import subprocess
 import time
 import traceback
 from pathlib import Path
@@ -19,6 +22,7 @@ import unreal
 
 JOB = json.loads(Path(os.environ['TILES_JOB']).read_text())
 HOME, DOME_M = JOB['root'] + '/frame', 60000
+CLEAR_OF_HAZE_M = 50000  # the haze over the ground ends short of the web's sky, which has its own: over it the lowest two degrees went dark blue
 SIZE = 2048              # of a side of the cube: a view of 90 degrees 1920 wide has a pixel of the picture for each of its own
 CLEAR = 30000            # cd/m2: what the picture holds at the sun's place in clear air (1812: 42,000); behind a cloud it is under 20,000
 LIGHT_SIZE = 256         # of the sky light's own picture, which has no sun in it: the sun is a light of its own
@@ -90,6 +94,55 @@ def dome_look(picture, sun_shows):
     return look
 
 
+def brought(name, size):
+    """A picture web_sky.py wrote, as a texture of the year: half floats packed four to one, and the dome's with smaller copies of itself, since 75 rows lie in a degree at the horizon."""
+    task = unreal.AssetImportTask()
+    for k, v in dict(filename=str(Path(JOB['sky_result']).with_name(name + '.dds')), destination_path=HOME, destination_name=name, automated=True, save=False, replace_existing=True).items():
+        task.set_editor_property(k, v)
+    tools.import_asset_tasks([task])
+    got = unreal.load_asset(f'{HOME}/{name}')
+    if not isinstance(got, unreal.TextureCube if size is None else unreal.Texture2D) or (size and [got.blueprint_get_size_x(), got.blueprint_get_size_y()] != size):
+        raise RuntimeError(f'{name} did not become the texture it is')
+    for k, v in (('srgb', False), ('compression_settings', unreal.TextureCompressionSettings.TC_HDR_COMPRESSED), ('never_stream', True),
+                 ('mip_gen_settings', unreal.TextureMipGenSettings.TMGS_NO_MIPMAPS if size is None else unreal.TextureMipGenSettings.TMGS_SIMPLE_AVERAGE)):
+        got.set_editor_property(k, v)
+    if size:
+        got.set_editor_property('address_x', unreal.TextureAddress.TA_WRAP)
+        got.set_editor_property('address_y', unreal.TextureAddress.TA_CLAMP)
+    return got
+
+
+def web_look(picture, sky):
+    """The web's own sky on the dome. The picture is laid out as the web lays out its clouds (web_sky.py); over it the sun's disc, as Sky.js draws it."""
+    look = tools.create_asset('M_Year_Sky', HOME, unreal.Material, unreal.MaterialFactoryNew())
+    for k, v in (('shading_model', unreal.MaterialShadingModel.MSM_UNLIT), ('two_sided', True), ('is_sky', True)):
+        look.set_editor_property(k, v)
+    here, eye, seen, light = (mel.create_material_expression(look, c, x, y) for c, x, y in (
+        (unreal.MaterialExpressionWorldPosition, -700, 0), (unreal.MaterialExpressionCameraPositionWS, -700, 200), (unreal.MaterialExpressionTextureObject, -700, 400), (unreal.MaterialExpressionCustom, -300, 0)))
+    seen.set_editor_property('texture', picture)
+    seen.set_editor_property('sampler_type', unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)
+    pins = [unreal.CustomInput() for _ in range(3)]
+    for pin, name in zip(pins, ('Here', 'Eye', 'Sky')):
+        pin.set_editor_property('input_name', name)
+    f, sun = (lambda *v: ', '.join(f'{x:.9g}' for x in v)), sky['sun']
+    code = f"""float3 d = normalize(Here - Eye);
+float2 uv = float2(atan2(d.x, -d.y) / 6.28318530718 + 0.5, 1 - sqrt(saturate((asin(clamp(d.z, -1, 1)) - ({f(sky['lowest'])})) / (1.57079632679 - ({f(sky['lowest'])})))));
+float2 dx = ddx(uv), dy = ddy(uv);      // north round by the east to north again: the step across the seam is no step
+dx.x -= round(dx.x);
+dy.x -= round(dy.x);
+float3 lit = Texture2DSampleGrad(Sky, SkySampler, uv, dx, dy).rgb;
+float3 off = d - normalize(float3({f(*sun['toward'])}));      // a cosine this near to 1 is too coarse for a disc's edge
+lit = lerp(lit, float3({f(*sun['light'])}), 1 - smoothstep({f(1 - sun['from_cos'] - sun['over'])}, {f(1 - sun['from_cos'])}, 0.5 * dot(off, off)));
+return lit * {f(2.0 ** sky['ev100'])};"""
+    for k, v in (('code', code), ('output_type', unreal.CustomMaterialOutputType.CMOT_FLOAT3), ('inputs', pins)):
+        light.set_editor_property(k, v)
+    joined = [mel.connect_material_expressions(a, '', light, b) for a, b in ((here, 'Here'), (eye, 'Eye'), (seen, 'Sky'))] + [mel.connect_material_property(light, '', unreal.MaterialProperty.MP_EMISSIVE_COLOR)]
+    if not all(joined):
+        raise RuntimeError(f"the dome's surface did not go together: {joined}")
+    mel.recompile_material(look)
+    return look
+
+
 def run():
     if not levels.load_level(JOB['level']):
         raise RuntimeError(f"{JOB['level']} did not open")
@@ -97,8 +150,17 @@ def run():
     deck, sun, fill, start = (mine[f'Year_{n}'] for n in ('Clouds', 'Sun', 'SkyLight', 'Start'))
     beam, hides = sun.light_component, JOB['sky_rule']['hides_sun']
     at = start.get_actor_location()
-    seen, soft = caught('T_Year_Sky', SIZE, beam, at, True), caught('T_Year_SkyLight', LIGHT_SIZE, beam, at, False)
-    look = dome_look(seen, not hides)
+    web = JOB.get('web_sky')
+    soft = caught('T_Year_SkyLight', LIGHT_SIZE, beam, at, False)      # the engine's own sky: the light everything in the year was judged in
+    if web:
+        seen = brought('T_Year_WebSky', web['size'])
+        subprocess.run([JOB['python'], str(Path(__file__).with_name('web_sky.py')), os.environ['TILES_JOB']], check=True, env={k: v for k, v in os.environ.items() if not k.startswith('PYTHON')})
+        lib.delete_loaded_asset(soft)
+        soft, look = brought('T_Year_WebLight', None), web_look(seen, web)
+    else:
+        unreal.log_warning("CHICAGO_SKY this export carries no sky of the web's: the engine's own clouds are drawn")
+        seen = caught('T_Year_Sky', SIZE, beam, at, True)
+        look = dome_look(seen, not hides)
     dome = actors.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(0, 0, 0))
     dome.set_actor_label('Year_SkyDome')
     dome.set_folder_path(sun.get_folder_path())
@@ -115,9 +177,11 @@ def run():
     fill.light_component.set_editor_property('source_type', unreal.SkyLightSourceType.SLS_SPECIFIED_CUBEMAP)
     fill.light_component.set_editor_property('cubemap', soft)
     beam.set_editor_property('cast_cloud_shadows', False)
+    if web:
+        mine['Year_Haze'].component.set_editor_property('fog_cutoff_distance', CLEAR_OF_HAZE_M * 100.0)
     if hides:      # it lights the air, and nothing that stands in the year
         beam.set_editor_property('lighting_channels', unreal.LightingChannels(channel0=False, channel1=True, channel2=False))
-    packs = {o.get_package().get_name(): o.get_package() for o in (seen, soft, look, dome, deck, sun, fill)}
+    packs = {o.get_package().get_name(): o.get_package() for o in (seen, soft, look, dome, deck, sun, fill, mine['Year_Haze'])}
     if not unreal.EditorLoadingAndSavingUtils.save_packages(list(packs.values()), False):
         raise RuntimeError('a package of the sky could not be saved')
     return sorted(packs)
