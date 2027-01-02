@@ -14,7 +14,7 @@ import { lettering } from './fair-signs-1893.js';
 
 const quarter = Math.PI / 2, TAN = Math.tan(Math.PI / 8);
 const plaster = 0xf3e9d6, trim = 0xfff8e9, cornice = 0xd5c6ac;
-const shade = 0xad9a82, glazing = 0x454446, recess = 0x232224;
+const shade = 0xb4a896, glazing = 0x454446, recess = 0x232224;
 const gilt = 0xd9a147, highlight = 0xffde91, bronze = 0x876036;
 
 // Metres above the ground, and out from the centre, read from the three plates together.
@@ -680,6 +680,8 @@ export function createAdministrationBuilding(spec, ground, confidence, detail, w
     if (!light) for (const side of [-1, 1]) face(side*14.85 - .03, side*14.85 + .03, Y.floor + .5, Y.soffit - .8, C + .012, shade);
   }
   turn(0);
+  // The plain wall of the telegraph office stands a hand's breadth forward; close its outer end.
+  block(H + .08, Y.base/2, A - .06, .23, Y.base - .01, .27, plaster);
 
   // The upper stage: a broad front on each side, splayed piers, and a bowed bay set back in every corner.
   const bend = Array.from({ length: (light ? 4 : 10) + 1 }, (_, i, a = quarter*i/(light ? 4 : 10)) =>

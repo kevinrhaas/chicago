@@ -182,6 +182,8 @@ const project=/* glsl */`
     gold=1.-step(.007,length(color-vec3(.4678,.2582,.0612)));
   #elif defined(FAIR_ADMIN)
     // The Administration builder uses uniform swatches per face.
+    // Only its plaster is coursed: columns, sashes and mouldings are smooth trim.
+    pale*=1.-smoothstep(.93,.97,color.r);
     // Match its three gray window panes and the deeply recessed entry.
     glass=float(color.g>.043 && color.g<.13 && abs(color.r-color.b)<.019);
     float depth=abs(dot(position.xz,normal.xz));

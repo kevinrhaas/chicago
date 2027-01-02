@@ -38,7 +38,7 @@ export function drawColdStorage(record,datum,bottom,{ light,strip,vertex,slab,ro
       for(let i=0;i<a.length;i++) {
         if(i===gap) continue;
         const j=(i+1)%a.length;
-        if(t===0) { vertex(a[i],y(lo),tint); vertex(a[j],y(lo),tint); vertex(b[i],y(hi),tint); }
+        if(Math.hypot(b[i][0]-b[j][0],b[i][1]-b[j][1])<1e-6) { vertex(a[i],y(lo),tint); vertex(a[j],y(lo),tint); vertex(b[i],y(hi),tint); }
         else strip(a[i],a[j],y(lo),y(hi),tint,b[j],b[i]);
       }
     }
