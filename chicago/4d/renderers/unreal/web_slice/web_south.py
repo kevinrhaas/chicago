@@ -17,13 +17,14 @@ from pathlib import Path
 
 from web_fronts import WEB, block, hlsl
 
-WALLS, HALLS, HOSPITALS, CHURCHES, LANDMARKS, FABRIC, GROUND = (WEB / f'{n}-1933.js' for n in (
-    'south-walls', 'south-halls', 'south-hospitals', 'south-churches', 'south-landmarks', 'south-fabric', 'ground-materials'))
+WALLS, HALLS, HOSPITALS, CHURCHES, LANDMARKS, FABRIC = (WEB / f'{n}-1933.js' for n in (
+    'south-walls', 'south-halls', 'south-hospitals', 'south-churches', 'south-landmarks', 'south-fabric'))
 # The recipe's name in an export -> the surface of tile_materials.py.
 KINDS = {'fair_hall33': 'Hall1933', 'fair_hospital33': 'Hospital1933', 'fair_church33': 'Church1933', 'fair_brick33': 'Landmark1933',
          'fair_steps33': 'Steps1933', 'fair_lawn33': 'Lawn1933', 'fair_yard33': 'Yard1933', 'fair_poster33': 'Poster1933', 'fair_weeds33': 'Weeds1933'}
 MASKED = ('Weeds1933',)
-NUMBERED = ('Hall1933', 'Hospital1933', 'Church1933', 'Poster1933', 'Weeds1933', 'Steps1933')      # their corners carry four sets of numbers; the others have the world's place alone
+LOTS = ('Steps1933', 'Lawn1933', 'Yard1933')      # they lie over the fair's own ground or concrete, and are built with it (web_fair33.py)
+NUMBERED = ('Hall1933', 'Hospital1933', 'Church1933', 'Poster1933', 'Weeds1933')      # their corners carry four sets of numbers; the others have the world's place alone
 INPUTS = 'float3 Colour, float Packed, float4 A, float4 B, float3 P, float3 W, float3 N, float Side'
 CALL = 'Colour, Packed, A, B, P, W, N, Side'
 # Unreal's x is the web's, its z the web's y and its y the web's z.
@@ -92,7 +93,7 @@ def node(name, functions, varyings, body, after=''):
 
 
 def read():
-    t = {p: Path(p).read_text() for p in (WALLS, HALLS, HOSPITALS, CHURCHES, LANDMARKS, FABRIC, GROUND)}
+    t = {p: Path(p).read_text() for p in (WALLS, HALLS, HOSPITALS, CHURCHES, LANDMARKS, FABRIC)}
     masonry = bare(block(t[WALLS], 'export const declarations = varying + `', 'south-walls-1933.js: its helpers'))
     out = {}
 
@@ -126,42 +127,40 @@ def read():
                                filled(js, ".replace('#include <color_fragment>', `", 'south-landmarks-1933.js: the bricks'))
 
     # The lots: each finish is a function of its own in one file.
+    parts = lot_functions(t[FABRIC])
+    paint = ".replace('#include <color_fragment>', `"
+    js = parts['posterPaper']
+    out['Poster1933'] = node('Poster', filled(js, 'shader.fragmentShader = `', 'south-fabric-1933.js: a poster\'s helpers'), '\nfloat4 vPoster = A;', filled(js, paint, 'south-fabric-1933.js: a poster'))
+    js = filled(parts['tufts'], paint, 'south-fabric-1933.js: the weeds')
+    out['Weeds1933'] = node('Weeds', '', '\nfloat3 vWeed = A.xyz;', once(js, 'discard;', 'Keep = 0;', 'south-fabric-1933.js: the weeds'))
+    if set(out) | set(LOTS) != set(KINDS.values()):
+        raise ValueError(f'surfaces without a text: {sorted(set(KINDS.values()) ^ set(out) ^ set(LOTS))}')
+    return out
+
+
+def lot_functions(js):
+    """The functions of south-fabric-1933.js that each finish one thing on a lot."""
     parts = {}
     for name in ('stepFlight', 'yardGround', 'tufts', 'posterPaper'):
-        got = t[FABRIC].split(f'function {name}(')
+        got = js.split(f'function {name}(')
         if len(got) != 2:
             raise ValueError(f'south-fabric-1933.js: {name} is there {len(got) - 1} times, not once')
         parts[name] = got[1][:got[1].index('\n}\n')]
-    paint = ".replace('#include <color_fragment>', `"
-    rise = said(t[FABRIC], 'STEP_RISE_M', 'south-fabric-1933.js')
-    js = parts['stepFlight'].replace('${STEP_RISE_M}', rise)
-    out['Steps1933'] = node('Steps', '', '\nfloat2 vStep = A.xy;', filled(js, paint, 'south-fabric-1933.js: the steps'))
-    noise = functions_of(t[GROUND], ('s33Hash', 's33Noise'))
+    return parts
+
+
+def lots():
+    """{kind: what the web adds to the ground or the concrete under it}, in the web's own language: web_fair33.py lays it over that ground."""
+    text = Path(FABRIC).read_text()
+    parts, rise = lot_functions(text), said(text, 'STEP_RISE_M', 'south-fabric-1933.js')
+    out = {'Steps1933': 'vec2 vStep = UV;\n' + filled(parts['stepFlight'].replace('${STEP_RISE_M}', rise), ".replace('#include <color_fragment>', `", 'south-fabric-1933.js: the steps').replace('#include <color_fragment>', '')}
     js = parts['yardGround']
-    for kind, i in (('Lawn1933', 1), ('Yard1933', 2)):
+    for kind, i in (('Lawn1933', 0), ('Yard1933', 1)):
         two = {}
         for k in ('cover', 'turf'):
             got = re.findall(rf"const {k} = lawn \? '([^']*)' : '([^']*)';", js)
             if len(got) != 1:
                 raise ValueError(f'south-fabric-1933.js: {k} is there {len(got)} times, not once')
-            two[k] = got[0][i - 1]
-        # The grain of the ground's own picture comes with the ground (ground-materials-1933.js); until then its mean, a half.
-        out[kind] = node(kind[:4], noise, '\nfloat2 vS33P = WebP.xz; float4 s33Tex = 0.5;', filled(js, ".replace('#include <roughnessmap_fragment>', `", 'south-fabric-1933.js: the yards', two))
-    js = parts['posterPaper']
-    out['Poster1933'] = node('Poster', filled(js, 'shader.fragmentShader = `', 'south-fabric-1933.js: a poster\'s helpers'), '\nfloat4 vPoster = A;', filled(js, paint, 'south-fabric-1933.js: a poster'))
-    js = filled(parts['tufts'], paint, 'south-fabric-1933.js: the weeds')
-    out['Weeds1933'] = node('Weeds', '', '\nfloat3 vWeed = A.xyz;', once(js, 'discard;', 'Keep = 0;', 'south-fabric-1933.js: the weeds'))
-    if set(out) != set(KINDS.values()):
-        raise ValueError(f'surfaces without a text: {sorted(set(KINDS.values()) ^ set(out))}')
+            two[k] = got[0][i]
+        out[kind] = filled(js, ".replace('#include <roughnessmap_fragment>', `", 'south-fabric-1933.js: the yards', two).replace('#include <roughnessmap_fragment>', '')
     return out
-
-
-def functions_of(js, names):
-    """Whole GLSL functions by their names."""
-    got = []
-    for n in names:
-        found = re.findall(rf'^float {n}\(.*?^\}}', js, re.S | re.M)
-        if len(found) != 1:
-            raise ValueError(f'ground-materials-1933.js: {n} is there {len(found)} times, not once')
-        got.append(found[0])
-    return '\n'.join(got)

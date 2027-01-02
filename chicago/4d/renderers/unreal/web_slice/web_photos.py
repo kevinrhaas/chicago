@@ -95,6 +95,7 @@ def read(sources=SOURCES):
               'WATER_Y.toFixed(3)': f"{float(one(terrain, rf'export const WATER_Y = ({NUM});', 'terrain.js: the water')):.3f}"}
     opens = "shader.fragmentShader.replace('#include <color_fragment>', `"
     r['ground'] = {muddy: text(ground, opens, 'landmarks.js: the grounds', muddy=muddy, edges=False, **{'edges.strength.toFixed(2)': 1}, **values) for muddy in (False, True)}
+    r['ground']['edges'] = text(ground, opens, 'landmarks.js: the worn edges of the grounds', muddy=True, edges=True, **{**values, 'edges.strength.toFixed(2)': 'Edge'})      # the web lays them in 1871 alone
     r['wet'] = float(one(ground, rf'mix\(roughnessFactor, ({NUM}), chiYardWet\)', 'landmarks.js: a wet yard'))
     return r
 
@@ -143,7 +144,8 @@ def body(glsl):
 def code(r, ground=None):
     """HLSL for one Custom node. In: Colour, Vertex (the corner's), Layer, P (cm, Unreal's axes), N, Near (from the camera, cm),
     Scale, Soot, Bump, Strip. Out: the colour; and more, Lie (the bent normal), Keep, Wet. `ground` is None for a
-    building, else whether the year's grounds are muddy."""
+    building, 'edges' for the strips blended over two grounds (Keep is then how much of the strip is there, and Edge its
+    strength), else whether the year's grounds are muddy."""
     row = {k: ', '.join(map(str, r[k])) for k in ('tile_m', 'strength', 'relief', 'soot')}
     n = len(r['tile_m'])
     return (f'struct FPhoto {{{LIBRARY}}}; FPhoto W;\n'
@@ -153,7 +155,7 @@ def code(r, ground=None):
             # Unreal's y is the web's z, south; its z is up
             'float3 vPhotoW = float3(P.x, P.z, P.y) / 100, vPhotoN = float3(N.x, N.z, N.y);\nfloat2 vChiYardXZ = vPhotoW.xz;\nfloat vPhotoLayer = Layer;\n'
             'float4 vColor = Vertex, diffuseColor = float4(Colour, Vertex.a);\nfloat photoHeight = 0.5, photoLayerK = -1, photoShore = 0, chiYardWet = 0;\nKeep = 1;\n'
-            f'{body(r["face"])}\n{body(r["ground"][ground]) if ground is not None else ""}\nWet = chiYardWet;\nLie = N;\n'
+            f'{body(r["face"])}\n{body(r["ground"][ground]) if ground is not None else ""}\nWet = chiYardWet;\nLie = N;\n{"Keep = saturate(diffuseColor.a);" if ground == "edges" else ""}\n'
             'float2 Dh = float2(ddx(photoHeight), ddy(photoHeight));\nfloat3 Sx = ddx(Near) / 100, Sy = ddy(Near) / 100;\n'
             f'if (photoLayerK > -0.5) {{\nfloat2 D = Dh * {r["bend"]} * PHOTO_RELIEF[int(photoLayerK + 0.5)] * Bump;\n'
             'float3 R1 = cross(Sy, N), R2 = cross(N, Sx);\nfloat Det = dot(Sx, R1);\n'
