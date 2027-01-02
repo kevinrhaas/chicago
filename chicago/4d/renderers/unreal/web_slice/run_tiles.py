@@ -42,9 +42,11 @@ import web_fronts  # noqa: E402
 import web_paving  # noqa: E402
 import web_south  # noqa: E402
 import web_photos  # noqa: E402
+import web_fair93  # noqa: E402
 import web_leaves  # noqa: E402
 import web_light  # noqa: E402
 import web_water  # noqa: E402
+import web_basin  # noqa: E402
 import web_relief  # noqa: E402
 import ground_grain  # noqa: E402
 import tile_floors  # noqa: E402
@@ -117,7 +119,12 @@ def soft_rule() -> str:
 
 def paving_rule() -> str:
     """The 1893 fair's pavings: how they are built here, and the web's file that holds their numbers."""
-    return tb.digest_of([tb.sha256(HERE / 'web_paving.py'), tb.sha256(web_paving.SOURCE)])
+    return tb.digest_of([tb.sha256(HERE / 'web_paving.py'), tb.sha256(web_paving.SOURCE), web_fair93.edging()])
+
+
+def fair93_rule(kind: str) -> str:
+    """The 1893 fair's finishes: how the web's code is turned, what it is turned into today, and its two pictures."""
+    return tb.digest_of(web_fair93.rule(kind))
 
 
 def fronts_rule() -> str:
@@ -143,7 +150,7 @@ def leaves_rule() -> str:
 
 def water_rule(year) -> str:
     """The river and the lake: how the web's code is turned, and what it is turned into today."""
-    return tb.digest_of([tb.sha256(HERE / 'web_water.py'), web_water.code(web_water.read(year == '1871'))])
+    return tb.digest_of([tb.sha256(HERE / 'web_water.py'), web_water.code(web_water.read(year == '1871')), *(web_basin.rule() if year == web_basin.YEAR else [])])
 
 
 def grain_rule(year) -> str:
@@ -192,7 +199,7 @@ def wanted_units(m: dict, importer: str, options: dict, surfaces: bool) -> dict[
     if surfaces:
         grain = grain_rule(m['scene']['id'])
         kinds = {u: [slice_rules.year_surface(u[10:], w, m['materials'].get(u[10:]))[0] for w in ('Opaque', '_Mask')] for u in units if u.startswith('materials/')}      # tile_materials.py goes by the same rule
-        rules = {k: rule() for k, rule in (('FairStreet', paving_rule), *((k, fronts_rule) for k in slice_rules.FRONTS.values()), *((k, lambda k=k: south_rule(k)) for k in slice_rules.SOUTH.values()), ('Photo', photos_rule), ('PhotoGround', photos_rule), ('Crown', leaves_rule), ('Water', lambda: water_rule(m['scene']['id']))) if any(k in v for v in kinds.values())}
+        rules = {k: rule() for k, rule in (('FairStreet', paving_rule), *((k, fronts_rule) for k in slice_rules.FRONTS.values()), *((k, lambda k=k: south_rule(k)) for k in slice_rules.SOUTH.values()), *((k, lambda k=k: fair93_rule(k)) for k in web_fair93.KINDS), ('Photo', photos_rule), ('PhotoGround', photos_rule), ('Crown', leaves_rule), ('Water', lambda: water_rule(m['scene']['id']))) if any(k in v for v in kinds.values())}
         if slice_rules.numbered(m['materials']):
             rules['numbered'] = 'with caps' if slice_rules.capped(m['materials']) else True      # the houses of 1933 bring their own numbers, and the surface reads them (tile_materials.py `fronted`)
         # A surface is built once, so what one is built from belongs to the stamp of them all.

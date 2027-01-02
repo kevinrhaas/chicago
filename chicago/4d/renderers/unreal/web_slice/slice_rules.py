@@ -4,6 +4,7 @@ checks it without an engine; materials.py, import_masters.py and dress_slice.py 
 """
 import math
 
+import web_fair93
 import web_south
 
 # --- Surfaces -----------------------------------------------------------------
@@ -181,6 +182,8 @@ def year_surface(name, was, record=None):
     for start, kind in {**FRONTS, **SOUTH}.items():
         if name.startswith(start):
             return kind, two
+    if fair := web_fair93.surface_of(name):      # the 1893 fair's photographs and coats, web_fair93.py
+        return fair, two
     if name.startswith('fair_street_'):      # the 1893 fair's pavings, web_paving.py
         return 'FairStreet', two
     # Seed heads, stalks and flower eyes: the web draws them without gloss (flora.js, Lambert). With
@@ -246,6 +249,11 @@ SKIES = {
 # calls a sky clear up to about 20. One number does for every sun height: against the clear-sky
 # curve in `daylight` the engine is short by nearly the same factor from 15 to 70 degrees.
 SKY_LIGHT = 1.3
+
+# How rough a surface may be and still get mirrored rays of its own, by year; the engine's 0.4 elsewhere. The glass of the
+# 1893 halls has the web's 0.25: a door that fills a screen of 3840 by 2160 took some 2 ms of rays, and without them no
+# picture looks different. The basins have 0.07. Above it the light that reaches the place still serves for its mirror.
+MIRRORS_UNTIL = {'1893': 0.2}
 
 
 def sky_of(scene):

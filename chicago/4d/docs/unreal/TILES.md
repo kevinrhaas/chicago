@@ -513,6 +513,22 @@ import, and a number that has moved stops the import.
   building's foot. Every picket is stained equally high, where the web varies it by up to 12 cm.
 - **The 1893 fair's and downtown's paving** (`web_paving.py`): dust, grit, single stones, the tread of the crowd with its
   scuffs, and a boardwalk's joints and nails. The web also tips each stone a little in the light; that is not carried.
+  The bricks of the edging and the slabs of the courts are `fair-walks.js`'s joints, laid out from where the point is in the town.
+- **The 1893 fair's finishes** (`web_fair93.py`, `tile_capture_1893.js`): the photographs, board and stone joints and the windows with a
+  room behind them (`fair-photo-1893.js`, `fair-openings-1893.js`), and the coats of the halls, the Administration Building, the
+  Peristyle with the stone bridges, the wheel, the shops and the benches (`fair-materials-1893.js`), each its own surface. A hall
+  wears both. On the live page it does not today: `fair-photo-1893.js` knows a hall by the key `fair-finish-1893-N:FAIR_HALL`, and
+  since the halls' openings have an atlas the key reads `...-N:atlas:FAIR_HALL`, so roofs and painted walls stay plain there. Unreal
+  shows what that file says it means to (T-4675). The export's name of a hall tells which page it came from (`fair_coat_hall`, or `fair_coat_photo_hall`
+  once the page puts them on), and a picture of the web taken beside Unreal has to say so if the photographs were switched on for it.
+  A pane of a crystal roof brings its kind and its corner's place on the pane as numbers of their own: packed into one they would blend
+  into other kinds between corners. The formulas are the web's text, with its `#ifdef`s settled for each
+  kind, and the coat's picture is made by the web's own function in node. The export's `corners` says what a corner holds; an export
+  without it is refused. What the web works out at a corner is worked out here at the point seen, with the face's own normal in two
+  more coordinates, because an imported normal has eight bits and a joint three hundred metres from the middle would tremble. Metres are counted from the middle of the fair, so the
+  grain of a photograph starts elsewhere than on the web. Round pieces are lit by the web's round normal, which the export writes as the corner's. By day only.
+  Cost, with the surface filling a picture of 3840 by 2160 (M5 Max): 0.2 ms to draw a hall's or a photographed wall. The glass of a hall's doors took 2 ms
+  more in mirrored rays nobody could see; `slice_rules.py`, `MIRRORS_UNTIL`, leaves them out in 1893.
 - **The painted house fronts of 1904 and 1933** (`web_fronts.py`): storeys, windows, doors, shop fronts and brick are
   arithmetic in the web's shaders (`context.js`, `south-walls-1933.js`), read from there and turned into Unreal's
   language word by word, never typed in again. One thing is added: a pane is smooth and mirrors the sky, where the
@@ -536,6 +552,12 @@ import, and a number that has moved stops the import.
 - **The river and the lake** (`web_water.py`): colour, waves and wind patches come from `terrain.js` and 1871's `river-water-1871.js`,
   its brown river with the plume in the harbour included. Unreal mirrors the real bank and sky, as strongly as the web's formula
   gives its picture of the sky; a wave too small for a pixel makes the water rougher.
+- **The waters of the 1893 fair** (`web_basin.py`, from `fair-water-1893.js`): a share of the sky kept from straight above, the short
+  waves that shake the picture in the water, and the bed in the shallows with its wet edge, from the web's own picture of the depth,
+  made in node from the terrain. The palaces in the water are Unreal's own mirror, not the web's twelve boxes. The surface is part
+  metal there, because a plain one mirrors eight hundredths at most; what it mirrors and what it sends back add up to the web's in every
+  colour, but what it sends back is nearly grey: the water's green tints the mirror instead, by some three hundredths. The small ripple shakes the mirror by the web's tenth, and not at all
+  past 120 m. Not carried: the wakes of craft under way.
 
 ### The list of what a shader adds
 
@@ -556,18 +578,13 @@ over two ramps every street's. Models of buildings count with all their triangle
 |---|---|---|
 | the lagoon's own silt brown, its shoals and its ragged shore | `lagoon-1871.js` | 1871: 2614 M |
 | the coarse grain of the far prairie, long streaks at a flat angle; its colour is in the ground's picture | `terrain.js` | 1812: 85 M; 1835: 79 M; 1871: 2594 M; 1893: 92 M; 1904: 103 M; 1933: 371 M; 1893 downtown: 220 M |
-| the basins' own colour and ripple | `fair-water-1893.js` | 1893: 92 M |
 | the opening in the street over the tunnels' ramps, and the lamplight inside | `tunnels-1871.js` | 1871: 80 M |
 | soot, rain streaks and mud on the town's walls | `city-weather-1871.js` | 1871: 52 M |
 | mud, dung and grime on the streets, walks and yards | `street-surfaces-1871.js` | 1871: 22 M |
 | cement, asphalt and gravel of 1933: joints, patches, cracks, oil and the grain of ten made pictures | `ground-materials-1933.js` | 1933: 10 M |
-| columns, domes and urns lit round instead of face by face | `round-normals-1893.js` | 1893: 7.5 M |
 | relief of the bark within arm's reach | `bark-detail.js` | 1812: 610,000; 1835: 367,000; 1871: 4.7 M; 1893: 863,000; 1904: 225,000; 1933: 50,000; 1893 downtown: 13,000 |
-| photographs on the fair's stone, brick, boards and roofs, and the grooves between them | `fair-photo-1893.js` | 1893: 4.7 M |
 | soot, greying wood and dirt at the foot of the named buildings and works | `structure-wear-1871.js` | 1871: 4.1 M |
-| staff, the fair's plaster coat: mottle, streaks and mouldings | `fair-materials-1893.js` | 1893: 3.5 M |
-| paving of the Midway's west end | `west-grounds-1893.js` | 1893: 2.8 M |
-| 1893's brick edging and 1933's walks and roads: tread, dust and wheel marks, the tooled edge of a joint, and the grit in the paving | `fair-walks.js` | 1893: 86,000; 1933: 2.3 M |
+| 1933's walks and roads: tread, dust and wheel marks, the tooled edge of a joint, and the grit in the paving | `fair-walks.js` | 1933: 2.3 M |
 | soot, rain streaks and rust on the great works and sheds | `weathering.js` | 1871: 2.0 M; 1904: 2.0 M |
 | single lumps and grains on heaps of coal, ore, sand and stone, and the courses of stacked timber | `heap-surfaces-1871.js` | 1871: 1.9 M; 1904: 2.0 M |
 | finishes of the fair's buildings, viaduct and bridges: board joints, paint, stone and metal, window bars and door handles | `fair-materials-1933.js` | 1933: 1.7 M |

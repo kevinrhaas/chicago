@@ -179,7 +179,11 @@
   ],
   "fair-walks.js": [
    {
-    "gap": "1893's brick edging and 1933's walks and roads: tread, dust and wheel marks, the tooled edge of a joint, and the grit in the paving"
+    "name": "^fair_street_",
+    "as": "FairStreet"
+   },
+   {
+    "gap": "1933's walks and roads: tread, dust and wheel marks, the tooled edge of a joint, and the grit in the paving"
    }
   ],
   "fair-lighting-1933.js": [
@@ -263,10 +267,42 @@
   ],
   "fair-photo-1893.js": [
    {
+    "name": "^fair_photo_",
+    "as": "Photo1893"
+   },
+   {
+    "name": "^fair_coat(_photo)?_hall_",
+    "as": "Hall1893"
+   },
+   {
     "gap": "photographs on the fair's stone, brick, boards and roofs, and the grooves between them"
    }
   ],
   "fair-materials-1893.js": [
+   {
+    "name": "^fair_coat(_photo)?_hall_",
+    "as": "Hall1893"
+   },
+   {
+    "name": "^fair_coat(_photo)?_admin_",
+    "as": "Admin1893"
+   },
+   {
+    "name": "^fair_coat(_photo)?_stone_",
+    "as": "Stone1893"
+   },
+   {
+    "name": "^fair_coat(_photo)?_ride_",
+    "as": "Ride1893"
+   },
+   {
+    "name": "^fair_coat(_photo)?_shops_",
+    "as": "Shops1893"
+   },
+   {
+    "name": "^fair_coat(_photo)?_furniture_",
+    "as": "Furniture1893"
+   },
    {
     "gap": "staff, the fair's plaster coat: mottle, streaks and mouldings"
    }
@@ -278,7 +314,8 @@
   ],
   "fair-water-1893.js": [
    {
-    "gap": "the basins' own colour and ripple"
+    "name": "^water_surface",
+    "as": "Water"
    }
   ],
   "fair-wind-1893.js": [
@@ -288,10 +325,14 @@
   ],
   "round-normals-1893.js": [
    {
-    "gap": "columns, domes and urns lit round instead of face by face"
+    "by": "the corner's normal: the export writes the round one where the web lights by it"
    }
   ],
   "west-grounds-1893.js": [
+   {
+    "name": "^fair_photo_",
+    "as": "Photo1893"
+   },
    {
     "gap": "paving of the Midway's west end"
    }

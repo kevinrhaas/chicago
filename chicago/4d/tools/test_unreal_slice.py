@@ -15,8 +15,13 @@ SLICE = ROOT / 'renderers/unreal/web_slice'
 sys.path.insert(0, str(SLICE))
 import ground_grain  # noqa: E402
 import run_tiles  # noqa: E402
+import shader_basin  # noqa: E402
+import shader_fair93  # noqa: E402
+import shader_run  # noqa: E402
 import sky_picture  # noqa: E402
 import slice_rules as rules  # noqa: E402
+import web_basin  # noqa: E402
+import web_fair93  # noqa: E402
 import web_fronts  # noqa: E402
 import web_photos  # noqa: E402
 import web_paving  # noqa: E402
@@ -602,6 +607,180 @@ class SouthSide1933(unittest.TestCase):
         lost = {'materials': {'fair_plain_1': {}}, 'web_shaders': {'claims': {'fair_plain_1': 'Hall1933'}}}
         self.assertEqual(len(rules.broken_promises(lost)), 1)
         self.assertEqual(rules.broken_promises({'materials': {}}), [])      # an export from before
+
+
+class Fair1893(unittest.TestCase):
+    """The 1893 fair's photographs, coats and brick edging are the web's own shaders, word by word (web_fair93.py)."""
+    def test_nothing_of_the_webs_language_is_left(self):
+        r = web_fair93.read()
+        for kind in web_fair93.KINDS:
+            code = web_fair93.code(r, kind)
+            for a, b in ('{}', '()', '[]'):
+                self.assertEqual(code.count(a), code.count(b), kind)
+            self.assertIsNone(re.search(r'\b(vec[234]|mat[234]|fract|mix|mod|varying|uniform|dFdx|dFdy|texture2D|textureGrad|viewMatrix|instanceMatrix|aFair\w+|FAIR_(HALL|ADMIN|STONE|RIDE|SHOPS|FURNITURE))\b|[`$#]', code), kind)
+
+    def test_a_pixel_comes_out_as_on_the_web(self):
+        """Both shaders run, on pieces the web's own code finished and the export wrote: colour, lie, roughness and metal of a pixel."""
+        pixels, cases, metal = shader_fair93.Pixels(), shader_fair93.cases(), set()
+        cases.pop('round')
+        for name, case in cases.items():
+            for w in ((0.313, 0.427, 0.26), (0.553, 0.157, 0.29), (0.117, 0.241, 0.642)):
+                web, here = pixels.both(case, w, 0.3 if 'sash' in name else 1.0)
+                self.assertLess(shader_run.unlike(web, here), 0.001, f'{name}: {web} on the web, {here} here')
+                metal.add(here[3] > 0.2)
+        self.assertEqual(metal, {True, False})      # the gilt of the halls is among them
+        self.assertEqual({c['coat'] for c in cases.values()}, {None, *(f'FAIR_{k.upper()}' for k in web_fair93.COATS)})
+
+    def test_glass_stays_glass_all_over_a_pane(self):
+        """T-4675: a crystal's kind and corner came in one number, and between corners that number named wood and gilt."""
+        pixels, cases = shader_fair93.Pixels(), shader_fair93.cases()
+        for name in ('hall: a crystal strip', 'hall: its second half', 'hall: a long crystal strip'):
+            for i in range(1, 9):
+                for k in range(1, 9 - i):
+                    web, here = pixels.both(cases[name], ((i + 0.13) / 9.4, (k + 0.07) / 9.4, 1 - (i + k + 0.2) / 9.4))      # clear of the joints, where a rounding decides
+                    self.assertEqual(here[3], 0.0, name)
+                    self.assertLess(here[2], 0.3, name)      # smooth as glass: wood has 0.69, gilt 0.46
+                    self.assertLess(shader_run.unlike(web, here), 0.001, name)
+        with self.assertRaises(ValueError):      # an export with the packed number
+            web_fair93.numbers_of('fair_coat_hall_0123', {'corners': 'uv1 [aFairObject, aFairCloth.w * 255]'})
+
+    def test_a_round_piece_is_lit_round(self):
+        corner = shader_fair93.cases()['round']['corners'][0]      # its own normal is (0, 0, 1), its round one (.6, 0, .8), and it stands a quarter turn round
+        for got, want in zip(corner['tile']['N'], (0.8, 0, -0.6)):
+            self.assertAlmostEqual(got, want, 5)
+
+    def test_a_hall_wears_both_and_its_coat_lies_on_top(self):
+        code = web_fair93.code(web_fair93.read(), 'Hall1893')
+        photo, coat = code.index('float2 fairUv'), code.index('cast(Cast, CastSampler,', code.index('float3 seen('))
+        self.assertLess(photo, coat)
+        self.assertNotIn('strip(Strip', web_fair93.code(web_fair93.read(), 'Stone1893'))
+
+    def test_a_line_that_moved_stops_the_import(self):
+        moved = ((web_fair93.PHOTO, 'const float '), (web_fair93.PHOTO, 'const colour = /* glsl */`'), (web_fair93.COAT, 'const bump=/* glsl */`'),
+                 (web_fair93.COAT, 'p.xz-=vec2(4500.,11500.);'), (web_fair93.COAT, 'if(uv.y>900.)'), (web_fair93.OPENINGS, 'ROOM_FAMILIES = '))
+        with tempfile.TemporaryDirectory() as d:
+            for real, old in moved:
+                f = Path(d) / real.name
+                self.assertIn(old, real.read_text(), real.name)
+                f.write_text(real.read_text().replace(old, 'somethingElse '))
+                with self.assertRaises(ValueError, msg=old):
+                    r = web_fair93.read([f if x == real else x for x in (web_fair93.PHOTO, web_fair93.COAT, web_fair93.OPENINGS)])
+                    for kind in web_fair93.KINDS:
+                        web_fair93.code(r, kind)
+
+    def test_the_bricks_of_the_edging(self):
+        bond, code = web_fair93.edging()
+        self.assertEqual([round(v, 4) for v in bond['edging']], [0.2222, 0.1111, 0.5, 0.42])
+        at = [float(v) for v in re.search(r'EN\.y \+ ([\d.]+), .* \+ ([\d.]+)\);', code).groups()]
+        a, e, n = -math.pi / 180, 4500.0, -11500.0      # where the web's own coordinate is at the place the metres are counted from, whole pictures of eight metres aside
+        self.assertAlmostEqual((math.cos(a) * e - math.sin(a) * n) / 8 % 1, at[0], 4)
+        self.assertAlmostEqual((math.sin(a) * e + math.cos(a) * n) / 8 % 2, at[1], 4)
+        with tempfile.TemporaryDirectory() as d:
+            for old in ('vec2 joint=.0045/fairBond.xy;', "(year === '1893' ? -1 : 2)", 'edging:[8/36,8/72,.5,.42]'):
+                f = Path(d) / 'fair-walks.js'
+                self.assertEqual(web_fair93.WALKS.read_text().count(old), 1, old)
+                f.write_text(web_fair93.WALKS.read_text().replace(old, 'fairNew();'))
+                with self.assertRaises(ValueError, msg=old):
+                    web_fair93.edging(f)
+
+    def test_the_coats_picture_is_the_webs(self):
+        with tempfile.TemporaryDirectory() as d:
+            a, b = (Path(web_fair93.cast(Path(d) / f'{k}.png')).read_bytes() for k in 'ab')
+            self.assertEqual(a, b)
+            self.assertEqual(struct.unpack('>II', a[16:24]), (256, 256))
+            f = Path(d) / 'moved.js'
+            f.write_text(web_fair93.COAT.read_text().replace('function surfaceTile() {', 'function otherTile() {'))
+            with self.assertRaises(ValueError):
+                web_fair93.cast(Path(d) / 'c.png', f)
+
+    def test_which_materials_wear_them_and_what_they_are_told(self):
+        for name, kind in (('fair_photo_6a3ce747440e', 'Photo1893'), ('fair_coat_photo_hall_0123', 'Hall1893'), ('fair_coat_hall_0123', 'Hall1893'), ('fair_coat_admin_56b2_0123', 'Admin1893'),
+                           ('fair_coat_furniture_many_0123', 'Furniture1893'), ('fair_plain_0123', 'Opaque'), ('fair_front_0123', 'Opaque')):
+            self.assertEqual(rules.year_surface(name, 'M_Default_Opaque')[0], kind)
+        turned = [0.6, 0, -0.8, 0, 0, 1, 0, 0, 0.8, 0, 0.6, 0, 10, 2, 30, 1]
+        said = web_fair93.numbers_of('fair_coat_admin_56b2_0123', {'corners': 'x', 'frame': turned})
+        self.assertEqual((said['scalars']['Placed'], said['vectors']['Origin'], said['vectors']['Turn0']), (1.0, (1000, 3000, 200), (0.6, 0, -0.8)))
+        self.assertEqual(web_fair93.numbers_of('fair_coat_hall_0123', {'corners': 'x, how far across it, how far along it', 'atlas': [768, 512]})['vectors']['Atlas'], (768, 512, 0))
+        self.assertEqual(web_fair93.numbers_of('fair_coat_furniture_many_0123', {'corners': 'x', 'frame': 'many'})['scalars'], {'Placed': 2.0})
+        for name, record in (('fair_photo_0123', {}), ('fair_coat_stone_0123', {'face': 'x'}), ('fair_coat_admin_0123', {'corners': 'x', 'frame': [2 * v for v in turned]})):
+            with self.assertRaises(ValueError):      # an export from before, or a frame that stretches
+                web_fair93.numbers_of(name, record)
+
+
+class Basins1893(unittest.TestCase):
+    """The waters of the 1893 fair are the web's water with the web's own additions (web_basin.py)."""
+    BOX = {'box': [0.0, 0.0, 0.01, 0.01]}
+
+    def test_nothing_of_the_webs_language_is_left(self):
+        code = web_water.code(web_water.read(False, basin={**web_basin.read(), **self.BOX}))
+        for a, b in ('{}', '()', '[]'):
+            self.assertEqual(code.count(a), code.count(b))
+        self.assertIsNone(re.search(r'\b(vec[234]|fract|mix|mod|texture2D|viewMatrix|uniform)\b|[`$#]', code))
+        for part in ('max(0.3, ', 'palFine * palChop', 'Bed.SampleLevel(BedSampler, shoalUv, 0)', 'Metal = '):
+            self.assertIn(part, code)
+        self.assertNotIn('Metal', web_water.code(web_water.read(False)))
+
+    def test_the_water_mirrors_what_the_webs_bent_ray_meets(self):
+        water, furthest = shader_basin.Water(), 0
+        for i in range(36):
+            high, turn = (0.16, 0.3, 0.6, 0.95)[i % 4], i * 1.1
+            flat = math.sqrt(1 - high * high)
+            v = shader_run.V((flat * math.cos(turn), high, flat * math.sin(turn)))
+            (ray, _), (_, lie, _, _) = water.both((4800 + 7.3 * i, 0.19, 11900 + 3.1 * i), v, (15.0, 60.0, 150.0)[i % 3], (0.1 * math.sin(i), 0.1 * math.cos(i)), 1.7 * i)
+            sees = shader_run.WORKS['reflect'](shader_run.V(-x for x in v.v), lie)
+            still = shader_run.V((-v.v[0], v.v[1], -v.v[2]))
+            self.assertLess(math.dist(ray.v, sees.v), 0.004 + 0.25 * math.dist(ray.v, still.v), (i, high))
+            furthest = max(furthest, math.dist(ray.v, still.v))
+        self.assertGreater(furthest, 0.05)
+
+    def test_the_small_ripple_is_the_webs_tenth_and_ends_far_out(self):
+        """T-4675: whole, it threw the image of a hall up into the clouds."""
+        water, lies = shader_basin.Water(), lambda fine, far: water.both((4850, 0.19, 11920), (0.9, 0.3, 0.2), far, fine)[1][1]
+        near, out = (math.dist(lies((0.1, 0), far).v, lies((0, 0), far).v) for far in (10.0, 150.0))
+        self.assertAlmostEqual(near, 0.01, 3)
+        self.assertEqual(out, 0)
+
+    def test_the_metal_gives_back_the_webs_share(self):
+        """A colour at a time the light sent back and the mirror add up to the web's. Each alone leans: one number of metal serves three colours."""
+        water, v = shader_basin.Water(), (0.2, 0.95, 0.1)
+        for deep, body in ((1.0, shader_basin.BODY), (0.1, shader_basin.BODY), (1.0, (0.02, 0.09, 0.05))):
+            _, (colour, lie, metal, specular) = water.both((4850, 0.19, 11920), v, deep=deep, body=body)
+            self.assertEqual(specular, 0)
+            back, mirror = shader_basin.parts(colour, metal, specular)
+            share = sum(mirror) / 3      # exact as a mean
+            own = [c - share for c in colour]
+            self.assertAlmostEqual(sum(back) / 3, sum(own) / 3, 5)
+            for b, m, o in zip(back, mirror, own):
+                self.assertAlmostEqual(b + m, o + share, 6)
+                self.assertAlmostEqual(b - o, (sum(own) / 3 - o) * metal, 5)      # so much of the water's hue moves over into the mirror
+            if deep == 1:
+                self.assertAlmostEqual(share, 0.3 + 0.04 * 0.7, 2)      # the sky kept from above, and what any water mirrors
+
+    def test_a_line_that_moved_stops_the_import(self):
+        with tempfile.TemporaryDirectory() as d:
+            for old in ('SKY_FROM_ABOVE = 0.3', 'float palCalm = ', 'texture2D(uShoalBed, shoalUv)', 'vec3(0.30, 0.285, 0.20) *', 'mirror + hook + shoal + wake', 'chiF = max(chiF, uPalFloor);'):
+                f = Path(d) / 'fair-water-1893.js'
+                self.assertEqual(web_basin.WATER.read_text().count(old), 1, old)
+                f.write_text(web_basin.WATER.read_text().replace(old, 'somethingElse'))
+                with self.assertRaises(ValueError, msg=old):
+                    web_basin.read(f)
+
+    def test_the_basins_get_mirrored_rays_and_the_glass_of_the_halls_none(self):
+        """T-4675: a door of glass filling the screen cost two milliseconds of rays nobody saw."""
+        until, pixels, water = rules.MIRRORS_UNTIL['1893'], shader_fair93.Pixels(), web_water.code(web_water.read(False, basin={**web_basin.read(), **self.BOX}))
+        _, (_, _, glass, _) = pixels.both(shader_fair93.cases()['hall: a crystal strip'])
+        keen = float(re.search(r'keen = min\(Rough, ([\d.]+)\)', water).group(1))
+        self.assertLess(keen, until - 0.1)      # the engine lets the rays fade over the last tenth
+        self.assertGreater(glass, until)
+        self.assertEqual(set(rules.MIRRORS_UNTIL), {'1893'})
+
+    def test_the_bed_is_the_webs_and_lies_over_the_fair(self):
+        with tempfile.TemporaryDirectory() as d:
+            got = web_basin.depth(Path(d) / 'bed.png')
+            w, h = struct.unpack('>II', Path(got['file']).read_bytes()[16:24])
+        x, z, kx, kz = got['box']
+        self.assertTrue(x < 4716 < x + 1 / kx and z < 12043 < z + 1 / kz)      # the Administration Building
+        self.assertTrue(500 < w <= 1024 and 500 < h <= 1024)
 
 
 class TownTurf(unittest.TestCase):

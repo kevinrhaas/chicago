@@ -286,10 +286,10 @@ export function readDraw(mesh, M, material, { range = null, group = null, tint =
   const map = new Map(), I = new Uint32Array(e - s), order = [];
   for (let t = s; t < e; t++) { const v = idx ? idx[t] : t; let r = map.get(v); if (r === undefined) { r = order.length; map.set(v, r); order.push(v); } I[t - s] = r; }
   const n = order.length, P = new Float32Array(n * 3), v = new THREE.Vector3(), nm = new THREE.Matrix3().getNormalMatrix(M);
-  const na = g.attributes.normal, N = new Float32Array(n * 3);
+  const na = g.attributes.normal, rn = g.attributes.aRoundNormal, N = new Float32Array(n * 3);   // rn: the normal a round piece of 1893 is lit by (round-normals-1893.js)
   for (let i = 0; i < n; i++) {
     v.fromBufferAttribute(pos, order[i]).applyMatrix4(M); P[i * 3] = v.x; P[i * 3 + 1] = v.y; P[i * 3 + 2] = v.z;
-    if (na) { v.fromBufferAttribute(na, order[i]).applyMatrix3(nm).normalize(); N[i * 3] = v.x; N[i * 3 + 1] = v.y; N[i * 3 + 2] = v.z; }
+    if (na) { (rn && rn.getX(order[i]) ** 2 + rn.getY(order[i]) ** 2 + rn.getZ(order[i]) ** 2 > 0.25 ? v.fromBufferAttribute(rn, order[i]) : v.fromBufferAttribute(na, order[i])).applyMatrix3(nm).normalize(); N[i * 3] = v.x; N[i * 3 + 1] = v.y; N[i * 3 + 2] = v.z; }
   }
   // A mirrored placement turns its triangles inside out: turn them back.
   if (M.determinant() < 0) for (let t = 0; t < I.length; t += 3) { const k = I[t + 1]; I[t + 1] = I[t + 2]; I[t + 2] = k; }
@@ -309,7 +309,7 @@ export function readDraw(mesh, M, material, { range = null, group = null, tint =
   const ca = material.vertexColors ? g.attributes.color : null, alpha = ca?.itemSize === 4 && (material.transparent || FRAYS.test(material.name || ''));
   let C = null;
   const face = g.attributes.aFairFamily;   // the World's Fair's kind of surface, a byte a vertex (tile_capture_fairs.js)
-  if (ca || tint) {
+  if (ca || tint || face) {
     C = new Uint16Array(n * 4);
     for (let i = 0; i < n; i++) {
       const r = (ca ? ca.getX(order[i]) : 1) * (tint?.[0] ?? 1), gg = (ca ? ca.getY(order[i]) : 1) * (tint?.[1] ?? 1), b = (ca ? ca.getZ(order[i]) : 1) * (tint?.[2] ?? 1);
@@ -322,7 +322,8 @@ export function readDraw(mesh, M, material, { range = null, group = null, tint =
     order.forEach((q, i) => { const x = Math.abs(na.getX(q)) > 0.5; at.set([x ? pos.getZ(q) : pos.getX(q), pos.getY(q)], i * 2); wall.set([x ? 1 : 0, f.getX(q)], i * 2); });
     return { P, N, UV: at, UV1: wall, C, I };
   }
-  return { P, N, UV: pair(g.attributes.uv) ?? (photo && new Float32Array(n * 2)), UV1: photo ?? (uv1 ? pair(g.attributes.uv1) : null), C, I, ...(face ? { coded: true } : {}), ...(face && g.attributes.uv2 ? { UV2: pair(g.attributes.uv2), UV3: pair(g.attributes.uv3) } : {}) };
+  const d = { P, N, UV: pair(g.attributes.uv) ?? (photo && new Float32Array(n * 2)), UV1: photo ?? (uv1 ? pair(g.attributes.uv1) : null), C, I, ...(face ? { coded: true } : {}), ...(face && g.attributes.uv2 ? { UV2: pair(g.attributes.uv2), UV3: pair(g.attributes.uv3) } : {}) };
+  return g.userData?.corners ? g.userData.corners(g, d, order, M, !mesh.isMesh) : d;   // tile_capture_1893.js
 }
 
 /**

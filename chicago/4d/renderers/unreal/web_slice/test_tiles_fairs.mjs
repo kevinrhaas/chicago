@@ -50,7 +50,38 @@ ok('a second UV of its own under such a surface stops it', throws(() => { const 
 ok('a surface with no recipe is plain', F.recipeOf(plain()).name === 'fair_plain');
 
 const hallG = new THREE.BoxGeometry(1, 1, 1); hallG.setAttribute('aFairObject', new THREE.BufferAttribute(new Uint8Array(24).fill(29), 1)); F.faceKinds(hallG, hall.record);
-ok('its two bytes a face are kept apart, and 0 where the web has none', hallG.attributes.uv1.getX(3) === 29 && hallG.attributes.uv1.getY(3) === 0 && hallG.attributes.aFairFamily.getX(0) === 0);
+ok('a pane of a crystal roof brings its kind, and each corner its place on the pane beside it (T-4675)', hallG.attributes.uv1.getX(3) === 5 && hallG.attributes.uv1.getY(3) === -1 && hallG.attributes.aFairFamily.getX(0) === 0);
+
+/* the finishes of 1893 (tile_capture_1893.js) */
+const C = await import('./tile_capture_1893.js');
+const corners93 = (g, M = new THREE.Matrix4(), many = false) => { const n = g.attributes.position.count, order = [...Array(n).keys()]; return g.userData.corners(g, { I: new Uint32Array(g.index.array) }, order, M, many); };
+const photo = F.recipeOf(keyed('x|fair-photo-1893-3:1')), paneG = new THREE.PlaneGeometry(0.8, 1.2); paneG.translate(3.1, 2.05, 0);
+paneG.setAttribute('aFairPane', new THREE.BufferAttribute(new Int16Array([-400, 600, -800, 1200, 400, 600, -800, 1200, -400, -600, -800, 1200, 400, -600, -800, 1200]), 4)); F.faceKinds(paneG, photo.record);
+const pane = corners93(paneG);
+ok("a window brings its size, its blind's sign and the place on it", pane.UV1[0] === Math.fround(-0.8) && pane.UV1[1] === Math.fround(1.2) && pane.UV2[0] === Math.fround(-0.4) && pane.UV2[7] === Math.fround(-0.6) && /TEXCOORD_3/.test(photo.record.corners));
+ok('and one number of its own at all four corners', [0, 1, 2, 3].every((i) => pane.UV3[i * 2] === 25 && pane.UV3[i * 2 + 1] === 16), [...pane.UV3].join());
+const boxG = new THREE.BoxGeometry(1, 1, 1); F.faceKinds(boxG, photo.record);
+ok('every corner brings the way its face looks in its own axes', (() => { const { UV2, UV3 } = corners93(boxG, new THREE.Matrix4().makeRotationY(0.5)), q = boxG.attributes.normal; return [...Array(q.count).keys()].every((i) => UV2[i * 2] === q.getX(i) && UV2[i * 2 + 1] === q.getZ(i) && UV3[i * 2] === q.getY(i)); })());
+ok('a piece without windows brings how far it is turned, and no more', Math.abs(corners93(boxG, new THREE.Matrix4().makeRotationY(0.5)).UV1[1] - 0.5) < 1e-6 && corners93(boxG).UV1[1] === 0 && !corners93(boxG).UV1.some((v, i) => i % 2 === 0 && v));
+ok('one that is set down many times says so', corners93(boxG, undefined, true).UV1[1] === C.MANY);
+const stone = F.recipeOf(keyed('x|fair-finish-1893-4:FAIR_STONE')), pavedG = new THREE.PlaneGeometry(1, 1); pavedG.setAttribute('uv', new THREE.BufferAttribute(new Float32Array([0.3, 0.4, 17.123, 1030.377, 0, 0, 0, 0]), 2)); F.faceKinds(pavedG, stone.record);
+const laid = corners93(pavedG);
+ok('the paving of the Peristyle lies to the millimetre', pavedG.attributes.uv1.getX(1) === 2 && pavedG.attributes.uv1.getX(0) === 0 && Math.abs(laid.UV2[2] + laid.UV3[2] - 17.123) < 1e-4 && Math.abs(laid.UV2[3] + laid.UV3[3] - 30.377) < 1e-4 && laid.UV2[2] * 4 % 1 === 0 && laid.UV[3] === 0);
+const clothG = new THREE.BoxGeometry(1, 1, 1), cloth = new Float32Array(96); cloth[3] = 2; clothG.setAttribute('aFairCloth', new THREE.BufferAttribute(cloth, 4)); F.faceKinds(clothG, F.recipeOf(keyed('x|fair-finish-1893-4:FAIR_ADMIN')).record);
+ok('a banner is told from the plaster', clothG.attributes.uv1.getY(0) === 1 && clothG.attributes.uv1.getY(1) === 0);
+const standing = new THREE.Mesh(clothG, plain()), moved = new THREE.Mesh(clothG, plain()); moved.position.set(4, 0, 7); moved.updateMatrixWorld();
+ok('a coat on a piece with a place of its own brings that place', C.coatRecord({ coat: 'FAIR_ADMIN' }, standing, plain()).frame === undefined && C.coatRecord({ coat: 'FAIR_ADMIN' }, moved, plain()).frame[14] === 7 && C.coatRecord({ coat: 'FAIR_FURNITURE' }, inst('b', clothG), plain()).frame === 'many');
+const { finishFairSurfaces } = await import(pathToFileURL(path.join(WEB, 'js/fair-materials-1893.js')).href), glassG = new THREE.BufferGeometry();
+glassG.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, 9, 0, 6, 9, 0, 6, 13, -3, 0, 9, 0, 6, 13, -3, 0, 13, -3]), 3)); glassG.computeVertexNormals(); const glassC = new THREE.Color(0x9db4ac);
+glassG.setAttribute('color', new THREE.BufferAttribute(new Float32Array(Array(6).fill(glassC.toArray()).flat()), 3)); glassG.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(12).fill(0.9), 2));
+const glassM = named(new THREE.Mesh(glassG, Object.assign(plain(), { map: new THREE.Texture() })), 'context:fair:district:x'); finishFairSurfaces([glassM], null); const packedKinds = new Set(glassG.attributes.aFairObject.array);
+F.faceKinds(glassG, hall.record); const kindsOf = glassG.attributes.uv1, glassOn = glassG.userData.corners(glassG, { I: new Uint32Array([0, 1, 2, 3, 4, 5]) }, [0, 1, 2, 3, 4, 5], new THREE.Matrix4(), false);
+ok('the two triangles the web makes of a pane keep one kind, and their corners are its four', packedKinds.size === 4 && [0, 1, 2, 3, 4, 5].every((i) => kindsOf.getX(i) === 5) && [0, 1, 2, 3, 4, 5].map((i) => `${glassOn.UV3[i * 2 + 1]}${-kindsOf.getY(i)}`).join() === '00,10,11,00,11,01', [...kindsOf.array, ...glassOn.UV3].join());
+const { finishPhotoSurfaces1893 } = await import(pathToFileURL(path.join(WEB, 'js/fair-photo-1893.js')).href), fairG = new THREE.Group(); fairG.add(glassM); finishPhotoSurfaces1893(fairG);
+const today = F.recipeOf(glassM.material, glassM.name), worn = glassM.material.userData.fairPhoto1893 === true;
+ok("a hall's name says whether the page's photographs are on it, and it keeps its coat either way (T-4675)", today.record.coat === 'FAIR_HALL' && /^fair_coat(_photo)?_hall/.test(today.name) && /^fair_coat_photo_/.test(today.name) === worn, `${today.name}: today the page puts ${worn ? 'them on' : 'none on'}`);
+ok('a hall without its picture of openings stops the export', throws(() => C.coatRecord({ coat: 'FAIR_HALL' }, standing, plain()), /picture of openings/));
+ok('the joints of a walk are told', F.recipeOf(keyed('over:shader=>{\n    if (plank) {|fair-joints'), 'context:fair:walk:edging').record.joints === true && !street.record.joints);
 
 /* what only a shader opens */
 const openG = new THREE.PlaneGeometry(2, 1, 4, 2), shut = openG.clone(); for (let i = 0; i < shut.attributes.position.count; i++) shut.attributes.position.setX(i, 0);
