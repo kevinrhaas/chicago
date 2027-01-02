@@ -231,8 +231,25 @@ export const JET = Object.freeze({
  *             the top of the shoulder where its slope turns down into the arm (the shoulder point,
  *             some 25 mm in from the upperarm joint on John's coat), as a tailored sleeve's head is
  *             set; at and below the arm's line (the armpit, the underarm) the plane is as it was.
+ * T-4732 round 15 (round 14's review, materials/wool-r14-lapel: "the stripes just right of the
+ * right-hand notch bend in sharp stepped chevrons across the upper chest"; wool-r14-shoulder-yaw60):
+ *   down      the body's pattern is laid with the arms down, as a coat is cut and worn, not in the
+ *             bind pose that holds them out level. The chest beside the armhole carries some of the
+ *             upper arm (a third to a half of it, 30 to 60 mm in from the armhole on John's coat),
+ *             so bringing the arm down moves each of its points by a different share of the arm's
+ *             sweep; the stripes, laid straight in the bind pose, came out bent at every triangle's
+ *             edge, a step a triangle (tools/test_fabric_t4732_chest_lay.mjs draws it in Node).
+ *             Each patterned garment's points are placed once as they stand with each upper arm
+ *             swung down this many degrees from level about the body's forward axis, the arm's
+ *             bones with it, the rest of the rig at its bind (`chiLayPos`, layDown), and the body's
+ *             stripes are laid round the body there; the sleeve's lay, its seam and a lapel's stay
+ *             on the bind pose. 78: John's idle clip at its first frame (the upper arm 78 degrees
+ *             below level, straight down the side). Levels past LAYDOWN_LODS, and garments with no
+ *             weight on an arm, lay as before (their own positions, shared: no new memory).
  */
-export const LAY = Object.freeze({ lapel: /(^|_)(lapels?|revers)(_|$)/, armFloor: .17, armReach: .14, seam: .8, edge: 0, fold: 0, lean: .45 });
+export const LAY = Object.freeze({ lapel: /(^|_)(lapels?|revers)(_|$)/, armFloor: .17, armReach: .14, seam: .8, edge: 0, fold: 0, lean: .45, down: 78 });
+/** T-4732 round 15: the levels whose garments are laid arms down on points of their own (LAY.down). */
+export const LAYDOWN_LODS = /_lod[01]$/;
 /**
  * T-4309 round 10 (an independent reviewer, 2026-12-27, on build-server pictures of dev: "moiré
  * across the wool pinstripe and the silk"): how fine a wave of the cloth may be drawn. Every wave
@@ -473,6 +490,7 @@ export function reliefOf(cloth) { return (cloth?.tilt ?? WEAVE.tilt) / (2 * Math
 const KEY = 'chicago-fabric-v3';
 const VERTEX = `
   vChiFabricP = position;
+  vChiLayP = chiLayPos;
   vChiFabricN = normal;
   {
     // T-4309 round 12 (SILK_LOOK): the warp's way, the body's own up carried through its skin.
@@ -497,7 +515,8 @@ uniform vec4 chiFinBand[ 4 ]; // centre y, half width (bind units), kind, a seco
 uniform vec3 chiFinBandRgb[ 4 ];
 uniform vec4 chiSilkLook;     // T-4309 round 13 (SILK_SHEEN): finery lustre, finery roughness drop, glow, grain
 uniform float chiSilkDeg;     // how much of a dress silk it is (glow and grain); 0 a wool, a tie
-uniform vec4 chiFinOpt;       // T-4309 round 13 (LAY): a sleeve's seam's depth, the edge fade's onset, the fold fade's onset
+uniform vec4 chiFinOpt;       // T-4309 round 13 (LAY): a sleeve's seam's depth, the edge fade's onset, the fold fade's onset; T-4732 round 15: laid arms down (chiLayPos)
+varying vec3 vChiLayP;        // T-4732 round 15 (LAY.down): the point with the arms down, bind units
 float chiSilkGrain = 0.5;     // the threads' streaks on the highlight, 0..1 (0.5: none)
 varying vec3 vChiFabricP;
 varying vec3 vChiFabricN;
@@ -698,6 +717,8 @@ const COLOR = `
     //    back over the roll line, as a lapel is cut: the stripes mirrored in it, flat across the
     //    lapel whatever way its facets face.
     vec2 rp = vec2( atan( p.x, p.z ) * rad, an.y > 0.75 ? p.z : p.y );
+    // T-4732 round 15 (LAY.down): round the body as it stands with the arms down (layDown).
+    if ( chiFinOpt.w > 0.5 ) { vec3 l = vChiLayP; float radL = max( length( l.xz ), 0.05 * upm ); rp = vec2( atan( l.x, l.z ) * radL, an.y > 0.75 ? l.z : l.y ); }
     vec3 chiArm = vec3( abs( p.x ) - chiFinArm.x + ${LAY.lean.toFixed(2)} * max( p.y - chiFinArm.y, 0.0 ), p.y - chiFinArm.y, p.z - chiFinArm.z );
     float chiArmR = length( chiArm.yz );
     if ( chiFinArm.w > 0.5 && chiArm.x > 0.0 && chiArmR < ${LAY.armReach.toFixed(2)} * upm ) rp = vec2( atan( chiArm.z, chiArm.y ) * max( chiArmR, 0.02 * upm ), abs( p.x ) );
@@ -989,14 +1010,14 @@ export function patchFabric(material) {
     chiFinLay: { value: [0, 1].map((i) => new THREE.Vector4(...(material.userData?.chiLay?.[i] ?? [0, 0, 0, 0]))) },
     chiSilkLook: { value: new THREE.Vector4(SILK_SHEEN.lustre, SILK_SHEEN.rough, SILK_SHEEN.glow, SILK_SHEEN.grain) },
     chiSilkDeg: { value: finSilk > 0 ? finSilk : cloth === SILK ? 1 : 0 },
-    chiFinOpt: { value: new THREE.Vector4(LAY.seam, LAY.edge, LAY.fold, 0) },
+    chiFinOpt: { value: new THREE.Vector4(LAY.seam, LAY.edge, LAY.fold, material.userData?.chiLaid ? 1 : 0) },
   };
   uniformsOf.set(material, uniforms);
   material.onBeforeCompile = (shader, renderer) => {
     if (typeof prior === 'function') prior(shader, renderer);
     if (!ANCHORS.every(a => shader.fragmentShader.includes(a)) || !shader.vertexShader.includes('#include <begin_vertex>')) return;
     Object.assign(shader.uniforms, uniforms);
-    shader.vertexShader = 'varying vec3 vChiFabricP;\nvarying vec3 vChiFabricN;\nvarying vec3 vChiWarp;\n'
+    shader.vertexShader = 'attribute vec3 chiLayPos;\nvarying vec3 vChiFabricP;\nvarying vec3 vChiFabricN;\nvarying vec3 vChiWarp;\nvarying vec3 vChiLayP;\n'
       + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>${VERTEX}`);
     shader.fragmentShader = DECLARE + shader.fragmentShader
       .replace(PHYSICAL, `${PHYSICAL}${SILK_LOBE}`)
@@ -1114,6 +1135,56 @@ export function armOf(mesh) {
   return [from > 0 ? Math.abs(sh.x) * from : Math.max(Math.abs(sh.x), LAY.armFloor), sh.y, sh.z, 1];
 }
 /**
+ * T-4732 round 15 (LAY.down): a garment's points as they stand with each upper arm swung down
+ * LAY.down degrees from level about the body's forward axis (z), at its upperarm joint, the arm's
+ * bones below it going with it, every other bone at its bind: each point moved by its own skin
+ * weights (linear blend, as the page skins it), in the mesh's own units, as an attribute of its own.
+ * Null for an unskinned mesh, a level past LAYDOWN_LODS, a rig without an upper arm, or a garment
+ * with no weight on an arm (no point moves). Kept by geometry.
+ */
+const downs = new WeakMap();
+/** A geometry's own points, copied (its position read through its accessors: quantized or interleaved alike). */
+export function ownPoints(geometry) {
+  const pos = geometry.attributes.position, L = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i++) { L[i * 3] = pos.getX(i); L[i * 3 + 1] = pos.getY(i); L[i * 3 + 2] = pos.getZ(i); }
+  return new THREE.BufferAttribute(L, 3);
+}
+export function layDown(mesh) {
+  const g = mesh?.geometry, pos = g?.attributes?.position;
+  if (!pos) return null;
+  if (downs.has(g)) return downs.get(g);
+  const bones = mesh.skeleton?.bones, inv = mesh.skeleton?.boneInverses, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
+  let out = null;
+  if (mesh.isSkinnedMesh && bones && inv && si && sw && LAYDOWN_LODS.test(mesh.name ?? '')) {
+    const arm = new Array(bones.length).fill(null);
+    for (const side of ['l', 'r']) {
+      const k = bones.findIndex((b) => b.name === `upperarm_${side}`);
+      if (k < 0) continue;
+      const J = new THREE.Vector3().setFromMatrixPosition(inv[k].clone().invert());
+      const a = (J.x >= 0 ? -1 : 1) * LAY.down * Math.PI / 180;
+      const A = new THREE.Matrix4().makeTranslation(J.x, J.y, J.z).multiply(new THREE.Matrix4().makeRotationZ(a)).multiply(new THREE.Matrix4().makeTranslation(-J.x, -J.y, -J.z));
+      const mark = (b) => { const i = bones.indexOf(b); if (i >= 0) arm[i] = A; for (const c of b.children) if (c.isBone) mark(c); };
+      mark(bones[k]);
+    }
+    const L = new Float32Array(pos.count * 3), v = new THREE.Vector3(), t = new THREE.Vector3(), acc = new THREE.Vector3();
+    let moved = false;
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i);
+      let onArm = 0;
+      for (let j = 0; j < 4; j++) if (arm[si.getComponent(i, j)] && sw.getComponent(i, j) > 0) onArm += sw.getComponent(i, j);
+      if (onArm > 0) {
+        v.applyMatrix4(mesh.bindMatrix); acc.set(0, 0, 0); let ws = 0;
+        for (let j = 0; j < 4; j++) { const w = sw.getComponent(i, j); if (!(w > 0)) continue; const A = arm[si.getComponent(i, j)]; t.copy(v); if (A) t.applyMatrix4(A); acc.addScaledVector(t, w); ws += w; }
+        v.copy(acc.multiplyScalar(1 / (ws || 1))).applyMatrix4(mesh.bindMatrixInverse); moved = true;
+      }
+      L[i * 3] = v.x; L[i * 3 + 1] = v.y; L[i * 3 + 2] = v.z;
+    }
+    if (moved) out = new THREE.BufferAttribute(L, 3);
+  }
+  downs.set(g, out);
+  return out;
+}
+/**
  * T-4309 round 11 (LAY): a lapel's lay: the coat front turned back over its roll line, as a lapel
  * is cut, so its stripes are the front's (upright) mirrored in that line. The roll line is the
  * lapel's inner edge, the least |x| at each height of its +x half (the shader mirrors |x|), fitted
@@ -1199,6 +1270,22 @@ export function facingLay(mesh) {
  */
 export function layPatterns(root) {
   const twins = [];
+  // T-4732 round 15 (LAY.down): a patterned material is laid arms down where some piece it draws
+  // moves with an arm and none is a far level; then every piece it draws carries its arms-down points
+  // (a piece no arm moves, its own points copied), before any material is passed over as patched.
+  const users = new Map();
+  root?.traverse((mesh) => {
+    if (!mesh.isMesh || !mesh.geometry?.attributes?.position) return;
+    for (const m of [mesh.material].flat()) if (m?.userData?.chiFinery?.pat?.[0] > .5) (users.get(m) ?? users.set(m, []).get(m)).push(mesh);
+  });
+  for (const [m, meshes] of users) {
+    if (!m.userData.chiLaid) {
+      if (meshes.some((o) => o.isSkinnedMesh && !LAYDOWN_LODS.test(o.name ?? '')) || !meshes.some((o) => layDown(o))) continue;
+      m.userData = { ...m.userData, chiLaid: true };
+      const u = uniformsOf.get(m); if (u) u.chiFinOpt.value.w = 1;
+    }
+    for (const o of meshes) if (!o.geometry.attributes.chiLayPos) o.geometry.setAttribute('chiLayPos', layDown(o) ?? ownPoints(o.geometry));
+  }
   root?.traverse((mesh) => {
     if (!mesh.isMesh || Array.isArray(mesh.material)) return;
     const m = mesh.material;

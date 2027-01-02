@@ -11644,3 +11644,14 @@ exit $CHECK_FAILED
 # --part k/N slots.
 step "1871 walk ends that ran past a block are spread before its corner, not piled at it (T-4322)" \
   node tools/test_group_keep_behind.mjs
+
+# T-4732 round 15 (People H24 follow-up): round 14's review still saw the pinstripes on John's coat
+# bend in stepped chevrons across the upper chest beside the lapel notch (materials/wool-r14-lapel).
+# That was the arm's skinning, not the lay: the chest beside the armhole carries part of the upper
+# arm, so lowering the arms from the bind pose turned the stripes at every triangle's edge. fabric.js
+# now lays the body's pattern on the garment as it stands with the arms down (LAY.down, layDown,
+# chiLayPos). Node only (John's coat and a driver's striped shirt dressed by the page's passes, bind
+# to idle pose), about 10 s. Not a visual review. Added at the end to keep earlier steps in their
+# --part k/N slots.
+step "John's chest pinstripes run straight across the triangles with the arms down, not in steps (T-4732)" \
+  node tools/test_fabric_t4732_chest_lay.mjs
