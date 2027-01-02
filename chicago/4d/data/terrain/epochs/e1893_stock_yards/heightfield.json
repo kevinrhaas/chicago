@@ -28,7 +28,7 @@
   "preserve_relief": true,
   "bounded_walk": true,
   "mesh_max_interpolation_error_m": 0.0,
-  "inputs_sha256": "49bc1376836f1f173714aac969bb45595d667b1c0ae89e7697133fbb45a3a338",
+  "inputs_sha256": "c57208b146149765b7cd46c5d5160f4380be23a15b128059acf6039cb7fd5a44",
   "controls": [
     {
       "id": "gate",

@@ -197,10 +197,10 @@ def _divide(a, b, seed):
     return [*pairwise([*cuts, b])]
 
 
-def compile_west(period, west, land_box, water, road_bands, fronts):
+def compile_west(period, west, land_box, water, road_bands, fronts, elsewhere=None):
     _, crossings = _streets(period, west)
     blocks = _blocks(crossings)
-    corners = _corners(blocks, fronts)
+    corners = {**_corners(blocks, fronts), **(elsewhere or {})}
     places = city_places(SCENE, corners, land_box, road_bands)
     placed = {p['id']: p for p in places}
     solid = [(p['id'], unary_union([Polygon([at(p, q) for q in part['ring']]).buffer(0) for part in p['parts']]).convex_hull)

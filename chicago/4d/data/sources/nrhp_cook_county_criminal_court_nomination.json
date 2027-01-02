@@ -1,0 +1,27 @@
+{
+ "id": "nrhp_cook_county_criminal_court_nomination",
+ "type": "legal",
+ "citation": "National Register of Historic Places Inventory, Nomination Form, 'Cook County Criminal Court Building', 54 West Hubbard Street, Chicago.",
+ "author": "National Park Service form",
+ "date": "1984",
+ "describes_date": "1851 to 1984",
+ "repository": "Internet Archive, National Register Nominations for Chicago",
+ "url": "https://archive.org/download/NationalRegisterNominationsForChicago/CookCo.CriminalCourtsNrNom.pdf",
+ "locator": "Items 7 and 8.",
+ "rights_status": "check_required",
+ "rights_note": "A public filing. Dimensions, materials and dates are read from it; nothing is copied.",
+ "access_notes": "The machine-read text was read on 2027-01-02.",
+ "note": "Gives about 205 feet on Hubbard Street and 75 on Dearborn, rusticated Bedford limestone, blue stone on the two lowest floors and buff above by an account of 1893, and the cornerstone: North Market Hall 1851, Criminal Court Building 1872, taken down and rebuilt 1892.",
+ "what_it_supplies": [
+  "size on the ground",
+  "materials and their colours in 1893",
+  "the architect and the dates"
+ ],
+ "what_it_does_not_supply": [
+  "heights",
+  "the yard side in 1893"
+ ],
+ "tier": 1,
+ "asset_use": "text_only",
+ "verified": true
+}

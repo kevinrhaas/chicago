@@ -1,0 +1,10 @@
+{
+  "_doc": "The district has no street trees on record: the drawing of 1893 shows none.",
+  "scene": "1893_north_side",
+  "ticket": "T-4958",
+  "placement": {
+    "variants": 3,
+    "liberty": "L-1893-north-side-4958"
+  },
+  "trees": []
+}

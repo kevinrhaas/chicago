@@ -1,0 +1,25 @@
+{
+ "id": "land_owner_1872_criminal_court",
+ "type": "illustration",
+ "citation": "'The New County Jail and Criminal Court Building.' Double-page plate and article. The Land Owner (Chicago), December 1872. Reproduced by Chicagology.",
+ "author": "The Land Owner; plate signed Baker Co.",
+ "date": "1872-12",
+ "describes_date": "1872",
+ "repository": "Chicagology (reproduction)",
+ "url": "https://chicagology.com/rebuilding/rebuilding033/",
+ "access_notes": "Read on 2027-01-02 from the reproduction on the Chicagology page.",
+ "locator": "The double-page plate and the article beside it.",
+ "rights_status": "public_domain",
+ "rights_note": "Printed in the United States in 1872.",
+ "note": "The first court house and the residence building of the jail from Dearborn and Michigan streets, drawn from Armstrong & Egan’s design before they were finished. It counts two round-headed windows in each end bay and four between, and a pediment over the door.",
+ "what_it_supplies": [
+  "the Dearborn front of the residence building, its bays, quoins, balustrades, urns and double stair"
+ ],
+ "what_it_does_not_supply": [
+  "the cell houses",
+  "changes made while building"
+ ],
+ "tier": 1,
+ "asset_use": "geometry",
+ "verified": true
+}

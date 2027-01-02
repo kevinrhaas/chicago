@@ -1,0 +1,29 @@
+{
+ "id": "chicagology_lexington_hotel_photos",
+ "type": "photograph",
+ "citation": "[Lexington Hotel, Michigan Avenue and Twenty-second Street, Chicago.] Two printed photographs, captioned 'About 1895' and 'About 1905'. Reproduced by Chicagology, 'Lexington Hotel'.",
+ "author": "unknown photographers",
+ "date": "about 1895 and about 1905, by the page’s captions",
+ "describes_date": "about 1895 and about 1905",
+ "repository": "Chicagology (reproduction)",
+ "url": "https://chicagology.com/goldenage/goldenage162/",
+ "access_notes": "Read on 2027-01-02 from the Chicagology page.",
+ "locator": "The two street views on the page.",
+ "rights_status": "public_domain",
+ "rights_note": "Halftone prints of about 1895 and 1905 by unnamed photographers, published before 1931.",
+ "note": "Both look from across Michigan Avenue and Twenty-second Street at the two fronts. The earlier has a frame bookstore and trees on the south side of Twenty-second; the later has awnings, a street car and the brick row past the alley. One plan of the hotel fits both cameras within about a pixel.",
+ "what_it_supplies": [
+  "every window, bay, band, arch and balcony of the two fronts",
+  "every height, through the two solved cameras (data/reference_views/lexington_hotel_1893)",
+  "the shops, awnings and entrance",
+  "the neighbours seen past it"
+ ],
+ "what_it_does_not_supply": [
+  "colour",
+  "the alley side and the north side",
+  "1893 itself"
+ ],
+ "tier": 1,
+ "asset_use": "geometry",
+ "verified": true
+}

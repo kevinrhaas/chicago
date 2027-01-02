@@ -1,0 +1,27 @@
+{
+ "id": "sanborn_1906_criminal_court",
+ "type": "map",
+ "citation": "Insurance Maps of Chicago, Illinois. New York, Sanborn Map Company, 1906. The sheet with the Criminal Court Building and Cook County Jail. Reproduced by Chicagology.",
+ "author": "Sanborn Map Company",
+ "date": "1906",
+ "describes_date": "1906",
+ "repository": "Chicagology (reproduction)",
+ "url": "https://chicagology.com/rebuilding/rebuilding033/",
+ "access_notes": "Read on 2027-01-02 from the reproduction on the Chicagology page.",
+ "locator": "The coloured map on the page: Clark to Dearborn, Kinzie to Indiana.",
+ "rights_status": "public_domain",
+ "rights_note": "Published in the United States before 1931.",
+ "note": "Outline, storeys, height and material of every building on three blocks, and the width of each street. It marks the court house 100 feet and its middle 110, where the drawing of 1893 works out at 135 and 151. By 1906 the residence building on Dearborn had given way to a taller jail.",
+ "what_it_supplies": [
+  "plan of the court house and cell houses",
+  "storeys and materials from Clark to Dearborn",
+  "street widths"
+ ],
+ "what_it_does_not_supply": [
+  "the Dearborn side of the jail as it was in 1893",
+  "proof that a shop stood in 1893"
+ ],
+ "tier": 1,
+ "asset_use": "geometry",
+ "verified": true
+}

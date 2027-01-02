@@ -57,15 +57,15 @@
     },
     {
       "id": "epiphany_church",
-      "local_e": -2404.56,
-      "local_n": -890.05,
+      "local_e": -2408.31,
+      "local_n": -852.9,
       "aerial": false,
       "inside": true,
-      "ground_m": 3.902,
+      "ground_m": 3.752,
       "dry": true,
       "stands_on": null,
       "deck_m": null,
-      "margin_m": 53,
+      "margin_m": 15,
       "inside_a_roof": null
     },
     {

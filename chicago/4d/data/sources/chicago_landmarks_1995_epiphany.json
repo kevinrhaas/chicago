@@ -1,0 +1,25 @@
+{
+ "id": "chicago_landmarks_1995_epiphany",
+ "type": "legal",
+ "citation": "Commission on Chicago Landmarks, 'Church of the Epiphany, 201 S. Ashland Ave.', staff summary of information, 1995.",
+ "author": "Commission on Chicago Landmarks staff",
+ "date": "1995",
+ "describes_date": "1885 to 1995",
+ "repository": "Chicago Landmark Reports",
+ "url": "https://reports.chicagolandmarkreports.org/church-of-the-epiphany.pdf",
+ "locator": "Cover and pages 1, 3, 6 and 16: the period engraving, the tower, the north wall and a view of about 1890.",
+ "rights_status": "check_required",
+ "rights_note": "A city report; most of its photographs name no photographer. Forms, counts and places are read from them. Only the period engraving on its cover is kept here, under its own record.",
+ "access_notes": "Read on 2027-01-02.",
+ "note": "Dates the church 1885-86 and the finished tower by 1888, shorter than first drawn. One picture shows it from the corner about 1890.",
+ "what_it_supplies": [
+  "the tower as finished",
+  "the north wall, its buttress and its flared foot"
+ ],
+ "what_it_does_not_supply": [
+  "the east and south sides"
+ ],
+ "tier": 1,
+ "asset_use": "text_only",
+ "verified": true
+}

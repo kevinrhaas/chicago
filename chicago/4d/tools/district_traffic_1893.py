@@ -188,6 +188,23 @@ def ashland_traffic():
             'hours': {'service_hours': [6, 23]}, 'wagons': wagons}
 
 
+def north_side_traffic():
+    DELIVERY, BUGGY, WAGON = paced(2.5, *VEHICLES[:3])
+    c, d, k, m, i, n, a = -111.25, 12.19, -101.16, -11.28, 77.69, 166.68, 3.4
+    court = circuit([(d, m, a), (d, i, a), (c, i, a), (c, m, a)])
+    south = circuit([(c, m, a), (c, k, a), (d, k, a), (d, m, a)])
+    long = circuit([(d, k, a), (d, n, a), (c, n, a), (c, k, a)])
+    east = circuit([(d, i, a), (d, m, a), (151, m, a), (151, i, a)])
+    wagons = [
+        fleet(DELIVERY, [run('delivery-a', 'delivery_green', 'Dearborn Avenue and Clark Street', long, (-50, k), (-50, n), 2, DELIVERY), run('delivery-b', 'delivery_red', 'Round the county’s block', court, (-60, i), (c, 30), 1, DELIVERY),
+                         run('delivery-c', 'delivery_blue', 'Michigan Street to State', east, (80, i), (80, m), 1, DELIVERY)]),
+        fleet(WAGON, [run('farm-a', 'farm_green', 'Kinzie and Michigan streets', south, (-50, k), (c, -55), 1, WAGON)]),
+        fleet(BUGGY, [run('buggy-a', 'buggy', 'Dearborn Avenue and Clark Street', long, (c, 120), (d, -60), 1, BUGGY), run('buggy-b', 'buggy', 'Michigan Street to State', east, (151, 30), (60, m), 1, BUGGY)]),
+    ]
+    return {'liberty': 'L-1893-north-side-4958', 'note': 'Wagons and buggies only. The cable cars of Clark Street are not drawn yet.', 'area': [-225, -115, 141, 180], 'rail_lift_m': 0, 'crew': DRIVERS,
+            'hours': {'service_hours': [5.5, 23]}, 'wagons': wagons}
+
+
 def yards_traffic():
     WAGON, VAN, BUGGY = paced(2.3, VEHICLES[2], VEHICLES[3], VEHICLES[1])
     # in by Exchange Avenue through the gate's main arch, round before the Exchange and out again; the round

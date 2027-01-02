@@ -1,0 +1,78 @@
+{
+  "_doc": "Generated district field. Columns east and rows north in project metres.",
+  "epoch": "e1893_north_side",
+  "spec": "terrain_spec.json",
+  "bin": "heightfield.bin",
+  "encoding": "int16",
+  "scale": 0.01,
+  "offset": 0.192,
+  "cols": 376,
+  "rows": 306,
+  "cell_m": 1.0,
+  "origin_e": 453.0,
+  "origin_n": 254.0,
+  "box_local_enu_m": {
+    "e": [
+      453.0,
+      828.0
+    ],
+    "n": [
+      254.0,
+      559.0
+    ]
+  },
+  "min_m": 4.252,
+  "max_m": 4.402,
+  "water_surface_m": 0.192,
+  "water_fraction": 0.0,
+  "preserve_relief": true,
+  "bounded_walk": true,
+  "mesh_max_interpolation_error_m": 0.009375,
+  "inputs_sha256": "98c1b3c54f4bba96d340b6cf75627ea688ee0f80e4ab8f10194259693acb95ff",
+  "controls": [
+    {
+      "id": "court_corner",
+      "local_e": 685.02,
+      "local_n": 372.73,
+      "surface": "dry",
+      "ground_m": 4.402
+    },
+    {
+      "id": "dearborn_michigan",
+      "local_e": 695.12,
+      "local_n": 363.56,
+      "surface": "dry",
+      "ground_m": 4.252
+    },
+    {
+      "id": "illinois_dearborn",
+      "local_e": 694.11,
+      "local_n": 452.52,
+      "surface": "dry",
+      "ground_m": 4.252
+    },
+    {
+      "id": "clark_michigan",
+      "local_e": 571.69,
+      "local_n": 362.16,
+      "surface": "dry",
+      "ground_m": 4.252
+    },
+    {
+      "id": "jail_yard",
+      "local_e": 652.46,
+      "local_n": 404.36,
+      "surface": "dry",
+      "ground_m": 4.402
+    }
+  ],
+  "skirt": {
+    "margin_m": 3908.375,
+    "position_rung_m": 0.125,
+    "terminations": {}
+  },
+  "glb": {
+    "ground": "gltf/terrain__e1893_north_side.glb",
+    "water": "gltf/water__e1893_north_side.glb"
+  }
+}

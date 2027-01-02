@@ -28,7 +28,7 @@
   "preserve_relief": true,
   "bounded_walk": true,
   "mesh_max_interpolation_error_m": 0.021875,
-  "inputs_sha256": "e9f24f38c169d7d9f6ebcc879575bdd50469c862ba5e23f2188dedb20bed8538",
+  "inputs_sha256": "bb1893d8ebb11d455914eb88ab05c0531013ba3f4e7e253d660e191596733efd",
   "controls": [
     {
       "id": "harrison_gate",

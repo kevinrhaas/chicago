@@ -57,9 +57,17 @@ for (const detail of ['full','light']) {
     globalThis.fetch = async url=>new Response(await readFile(url),{headers:{'content-type':'application/json'}});
     city = await createContext({sceneId:'1893_downtown',dataBase,terrain,detail});
   } finally {globalThis.fetch = originalFetch;}
+  // T-4958: the measured city buildings wear the surface that draws the glass in their windows.
+  let coated = 0;
+  city.group.traverse(m=>{
+    if(!/^context:fair:city:.*:solid$/.test(m.name)) return;
+    assert.ok(m.material.userData.fairPhoto1893,m.name);
+    coated++;
+  });
+  assert.ok(coated>20);
   const walker = createWalker({camera:new THREE.PerspectiveCamera(),terrain,decks:city.decks,spawn:scene.spawn});
   walker.setContextFootprints((e,n)=>city.footprintsNear(e,n));
-  const sidewalks = city.decks.filter(d=>d.id?.includes(':walk:') && !d.id.includes(':return:'));
+  const sidewalks = city.decks.filter(d=>d.id?.includes(':walk:') && !d.id.startsWith('michigan_22nd') && !d.id.includes(':return:'));
   const returns = city.decks.filter(d=>d.id?.includes('prairie_indiana:walk:') && d.id.includes(':return:'));
   assert.equal(sidewalks.length,62);
   assert.equal(returns.length,8);

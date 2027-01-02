@@ -1,0 +1,25 @@
+{
+ "id": "standard_guide_1893_lexington_hotel",
+ "type": "book",
+ "citation": "'Lexington Hotel Building.' Standard Guide to Chicago, 1893. Transcribed by Chicagology.",
+ "author": "Standard Guide Company",
+ "date": "1893",
+ "describes_date": "1893",
+ "repository": "Chicagology (reproduction)",
+ "url": "https://chicagology.com/goldenage/goldenage162/",
+ "access_notes": "Read on 2027-01-02 from the Chicagology page.",
+ "locator": "The entry as transcribed on the page.",
+ "rights_status": "public_domain",
+ "rights_note": "Printed in the United States in 1893.",
+ "note": "Names the hotel open in 1893 with 400 sleeping rooms, brick and terra cotta outside, a large rotunda, the cafe and billiard room on Twenty-second Street and a balcony over the boulevard from the parlours.",
+ "what_it_supplies": [
+  "that the hotel was open in 1893",
+  "its rooms and materials"
+ ],
+ "what_it_does_not_supply": [
+  "a picture"
+ ],
+ "tier": 1,
+ "asset_use": "text_only",
+ "verified": true
+}

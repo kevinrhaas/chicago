@@ -1,0 +1,245 @@
+{
+ "id": "lexington_hotel_1893",
+ "module": "lexington-hotel",
+ "scene": "1893_downtown",
+ "label": "Lexington Hotel",
+ "note": "Clinton J. Warren's hotel opened in 1892. President Cleveland had his quarters here when he came to open the World's Fair, and his procession of carriages formed here on the morning of 1 May 1893. It was taken down in 1995.",
+ "confidence": "documented",
+ "source_ids": [
+  "chicagology_lexington_hotel_photos",
+  "sanborn_1911_lexington_hotel",
+  "chicago_tribune_1891_04_24_lexington_hotel",
+  "standard_guide_1893_lexington_hotel",
+  "state_chronicle_1893_05_02_fair_opening"
+ ],
+ "corner": "north-east corner of Michigan Avenue and Twenty-second Street",
+ "address": "Michigan Avenue at Twenty-second Street (now Cermak Road)",
+ "stand": {
+  "u": -19.5,
+  "v": -16.5,
+  "look": [
+   6,
+   8,
+   17
+  ],
+  "label": "across Michigan Avenue and 22nd Street, on the side of both photographs"
+ },
+ "liberties": [
+  "The height, 131 feet, is worked out from the two photographs. The insurance map of 1911 gives 140.",
+  "The side on the alley and the north side, which no picture shows.",
+  "The shades of the brown brick and terra cotta, known from words.",
+  "The carving of the friezes and panels, which follows the pattern of the photographs, not each leaf.",
+  "What the shop windows hold, and the awnings that are out."
+ ],
+ "documented": "The two street fronts follow photographs of about 1895 and 1905. The plan is that of the insurance map of 1911.",
+ "pictures": {
+  "about-1895": {
+   "caption": "The Lexington Hotel about 1895, from across Michigan Avenue and Twenty-second Street.",
+   "date": "about 1895"
+  },
+  "about-1905": {
+   "caption": "The hotel about 1905. A cable or electric car passes on Twenty-second Street.",
+   "date": "about 1905"
+  }
+ },
+ "parts": [
+  {
+   "ring": [
+    [
+     0,
+     1.9
+    ],
+    [
+     2.03,
+     0
+    ],
+    [
+     47.3,
+     0
+    ],
+    [
+     49.07,
+     1.5
+    ],
+    [
+     49.07,
+     15.1
+    ],
+    [
+     0,
+     15.1
+    ]
+   ],
+   "top": 40
+  },
+  {
+   "ring": [
+    [
+     4.74,
+     1.9
+    ],
+    [
+     4.38,
+     3.25
+    ],
+    [
+     3.38,
+     4.25
+    ],
+    [
+     2.03,
+     4.61
+    ],
+    [
+     0.68,
+     4.25
+    ],
+    [
+     -0.32,
+     3.25
+    ],
+    [
+     -0.68,
+     1.9
+    ],
+    [
+     -0.32,
+     0.54
+    ],
+    [
+     0.67,
+     -0.45
+    ],
+    [
+     2.03,
+     -0.81
+    ],
+    [
+     3.38,
+     -0.45
+    ],
+    [
+     4.38,
+     0.54
+    ]
+   ],
+   "top": 40
+  },
+  {
+   "ring": [
+    [
+     49.02,
+     1.5
+    ],
+    [
+     48.79,
+     2.36
+    ],
+    [
+     48.16,
+     2.99
+    ],
+    [
+     47.3,
+     3.22
+    ],
+    [
+     46.44,
+     2.99
+    ],
+    [
+     45.81,
+     2.36
+    ],
+    [
+     45.58,
+     1.5
+    ],
+    [
+     45.81,
+     0.64
+    ],
+    [
+     46.44,
+     0.01
+    ],
+    [
+     47.3,
+     -0.22
+    ],
+    [
+     48.16,
+     0.01
+    ],
+    [
+     48.79,
+     0.64
+    ]
+   ],
+   "top": 40
+  },
+  {
+   "ring": [
+    [
+     0,
+     15.1
+    ],
+    [
+     17.2,
+     15.1
+    ],
+    [
+     17.2,
+     38.1
+    ],
+    [
+     0,
+     38.1
+    ]
+   ],
+   "top": 40
+  },
+  {
+   "ring": [
+    [
+     35.5,
+     15.1
+    ],
+    [
+     49.07,
+     15.1
+    ],
+    [
+     49.07,
+     38.1
+    ],
+    [
+     35.5,
+     38.1
+    ]
+   ],
+   "top": 40
+  },
+  {
+   "ring": [
+    [
+     17.2,
+     15.1
+    ],
+    [
+     35.5,
+     15.1
+    ],
+    [
+     35.5,
+     38.1
+    ],
+    [
+     17.2,
+     38.1
+    ]
+   ],
+   "top": 9
+  }
+ ]
+}

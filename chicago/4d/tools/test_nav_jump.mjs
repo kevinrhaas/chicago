@@ -160,7 +160,7 @@ const text = (el) => [el.textContent, ...el.children.map(text)].join('');
 
 // T-4935: every 1893 district is offered from the fair and from each of the others, and each offers the fair.
 {
-  const places = ['1893', '1893_downtown', '1893_englewood', '1893_stock_yards', '1893_ashland'];
+  const places = ['1893', '1893_downtown', '1893_englewood', '1893_stock_yards', '1893_ashland', '1893_north_side'];
   for (const from of places) {
     const doc = fakeDoc(), panel = doc.createElement('div');
     mount(panel, { scene: { id: from, target_date: '1893-07-01' }, actions: {} },

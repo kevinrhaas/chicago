@@ -1,0 +1,40 @@
+{
+ "structure_id": "cook_county_jail_1893",
+ "view": "land-owner",
+ "model": "renderers/web/js/city-1893/county-jail.js",
+ "model_sha256": "f6a7806d50dafaead097706936725dcf26309b79674bc47f858007927976b31c",
+ "camera_sha256": "4a8ce93146f7943af0cd3e1c6a1b8a46b13dae997640e595dfbbcf5c9eb667aa",
+ "photo_sha256": "555181246485e86a16fb8ef37a3dab42d26ef3780164659b38d4ed44140a25b8",
+ "side_by_side": "docs/RESEARCH/photo-match/cook_county_jail_1893/land-owner-side-by-side.jpg",
+ "verdict": "matches",
+ "differences": [
+  {
+   "what": "Four windows between the end bays and the middle on each side, not three",
+   "status": "fixed"
+  },
+  {
+   "what": "A single straight stair stood at the door; now a flight down each way from a landing, and the end door’s stair runs along the wall",
+   "status": "fixed"
+  },
+  {
+   "what": "Smooth stone over the rough footing, pilasters on the middle bay, wide low urns and window heights read through the camera",
+   "status": "fixed"
+  },
+  {
+   "what": "The plate draws its north bays wider than its south bays; the model shares the 137 feet out evenly, up to 50 px from the plate at the middle",
+   "status": "within tolerance"
+  },
+  {
+   "what": "The figures on the pediment are drawn as one plain finial",
+   "status": "within tolerance"
+  },
+  {
+   "what": "The court house of 1874 at the left gave way to the one of 1893",
+   "status": "not shown"
+  },
+  {
+   "what": "The people and wagons: the scene has its own",
+   "status": "not shown"
+  }
+ ]
+}

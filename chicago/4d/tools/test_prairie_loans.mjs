@@ -122,7 +122,10 @@ function checkShells(city, houses, expected, terrain) {
   // T-4936: the blocks west of Dearborn and the city buildings matched to photographs.
   assert.equal(city.doc.west_fronts.length,609);
   const west = city.doc.west_fronts.length+city.doc.city_places.filter((p) => p.parts?.length).length;   // the Van Buren viaduct is no building
-  assert.equal(city.census.buildings,470+739+100+other+west+expected.length);
+  // T-4958: the houses and stores on Michigan Avenue down to the Lexington Hotel.
+  const avenue=city.doc.district.buildings.filter(b=>b.use!=='porch').length;
+  assert.equal(avenue,180);
+  assert.equal(city.census.buildings,470+739+100+other+west+avenue+expected.length);
   city.group.updateMatrixWorld(true);
   checkYards(city,terrain);
   const camera = new THREE.PerspectiveCamera(60,1,.1,80);

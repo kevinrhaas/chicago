@@ -1,0 +1,27 @@
+{
+ "id": "nrhp_church_of_the_epiphany_nomination",
+ "type": "legal",
+ "citation": "National Register of Historic Places Registration Form, 'Church of the Epiphany', 201 South Ashland Avenue, Chicago, Illinois. National Park Service, 1998. With measured floor plans by Vinci/Hamp Architects.",
+ "author": "National Park Service form",
+ "date": "1998",
+ "describes_date": "1885 to 1998",
+ "repository": "Internet Archive, National Register Nominations for Chicago",
+ "url": "https://archive.org/download/NationalRegisterNominationsForChicago/ChurchOfTheEpiphanyNrNom_text.pdf",
+ "locator": "Section 7 (description) and the first-floor plan, sheet A-2, page 28 of the file.",
+ "rights_status": "check_required",
+ "rights_note": "A public filing; the floor plans carry their architects' title block. Dimensions, counts and materials are read from it and drawn anew. Nothing is copied.",
+ "access_notes": "Read on 2027-01-02.",
+ "note": "Describes the church as built in 1885 and its tower finished after it: a 96-foot frontage, the church 60 by 140 feet, the parish house 36 by 115 feet and an eighty-foot bell tower, of variegated red-brown Lake Superior sandstone.",
+ "what_it_supplies": [
+  "the plan",
+  "materials",
+  "the number and order of the windows, dormers, buttresses and gables"
+ ],
+ "what_it_does_not_supply": [
+  "heights other than the tower",
+  "the rear as it stood in 1893"
+ ],
+ "tier": 1,
+ "asset_use": "text_only",
+ "verified": true
+}

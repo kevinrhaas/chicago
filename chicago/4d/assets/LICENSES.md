@@ -32,7 +32,8 @@ geometry, flat grades from US Geological Survey elevation readings set on the US
 Census Bureau's street lines (T-4935):
 `gltf/terrain__e1893_englewood.glb`, `gltf/water__e1893_englewood.glb`,
 `gltf/terrain__e1893_ashland.glb`, `gltf/water__e1893_ashland.glb`,
-`gltf/terrain__e1893_stock_yards.glb` and `gltf/water__e1893_stock_yards.glb`,
+`gltf/terrain__e1893_stock_yards.glb`, `gltf/water__e1893_stock_yards.glb`,
+`gltf/terrain__e1893_north_side.glb` and `gltf/water__e1893_north_side.glb`,
 with a `web/` derivative of each under the same name.
 
 ## Rights gating

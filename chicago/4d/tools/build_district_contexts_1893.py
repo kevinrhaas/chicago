@@ -21,7 +21,7 @@ from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box
 from shapely.ops import unary_union
 
 from city_places_1893 import at, city_places, records
-from district_traffic_1893 import ashland_traffic, englewood_traffic, yards_traffic
+from district_traffic_1893 import ashland_traffic, englewood_traffic, north_side_traffic, yards_traffic
 
 ROOT = Path(__file__).resolve().parents[1]
 DATE = '1893-07-01'
@@ -118,8 +118,10 @@ def fronts(building, others):
     shape = Polygon(ring)
     if not shape.exterior.is_ccw:
         ring = ring[::-1]
-    way = {'n': (0, 1), 's': (0, -1), 'e': (1, 0), 'w': (-1, 0)}.get(building.get('front'), (0, -1))
+    ways = {'n': (0, 1), 's': (0, -1), 'e': (1, 0), 'w': (-1, 0)}
+    way = ways.get(building.get('front'), (0, -1))
     reach = max(p[0]*way[0]+p[1]*way[1] for p in ring)
+    corner = ways.get(building.get('corner'))
     code = ''
     for i, a in enumerate(ring):
         b = ring[(i+1) % len(ring)]
@@ -130,7 +132,7 @@ def fronts(building, others):
         facing = normal[0]*way[0]+normal[1]*way[1]
         if any(o.covers(out) for o in others):
             code += 'p'
-        elif facing > .6 and mid[0]*way[0]+mid[1]*way[1] > reach-3.2:
+        elif facing > .6 and mid[0]*way[0]+mid[1]*way[1] > reach-3.2 or corner and normal[0]*corner[0]+normal[1]*corner[1] > .6:
             code += 'f'
         elif l > 2.2 and facing < .4:
             clear = Point(mid[0]+normal[0]*2.2, mid[1]+normal[1]*2.2)
@@ -420,6 +422,9 @@ def back_fences(alleys, built, roads):
     return out
 
 
+ASHLAND_LOTS = {'epiphany_church_1893': (32.3, 140.2)}  # the foot of its tower, a little into Adams Street's walk as the engraving has it
+
+
 def ashland():
     scene = '1893_ashland'
     spec = read('data/terrain/epochs/e1893_ashland/terrain_spec.json')
@@ -434,7 +439,7 @@ def ashland():
         Street('van_buren', 'West Van Buren Street', (-162, -131), (162, -131), 20.12, color='#7a7166', **quiet),
     ]
     walks, grass, curbs, roads = ground_plan(streets, area)
-    modelled = footprint(scene)
+    modelled = footprint(scene, ASHLAND_LOTS)
     buildings, dropped = plan_buildings(plan, modelled, roads, area)
     built = unary_union([Polygon(b['ring']).buffer(0) for b in buildings]).union(modelled)
     record = records(scene)['harrison_house_1893']
@@ -458,7 +463,7 @@ def ashland():
                              box(-170, -160, 170, 172), 600, 'ashland', [box(-600, 0, -162, 20.1), box(162, 0, 600, 20.1), box(-600, 139.5, -162, 159.7), box(162, 139.5, 600, 159.7)])
     rows += [[u0, v, u1, v, w] for v, w in ((10.06, 10.6), (149.6, 9)) for u0, u1 in ((-600, -162), (162, 600))]
     district = {
-        'note': 'The houses, flats, stables and the church of this part of the West Side. No insurance map of the 1890s was found for it. The outlines are those of 1917, kept where the atlas of 1886, a view of 1898 or the form of the house allows 1893. Fronts, roofs and colours are reconstructions.',
+        'note': 'The houses, flats and stables of this part of the West Side. No insurance map of the 1890s was found for it. The outlines are those of 1917, kept where the atlas of 1886, a view of 1898 or the form of the house allows 1893. Fronts, roofs and colours are reconstructions.',
         'source_ids': plan['source_ids'], 'liberty': LIBERTY, 'buildings': buildings, 'walks': walks, 'grass': grass, 'curbs': curbs,
         'earth': bare(alleys, roads), 'lamps': lamps, 'fences': back_fences(alleys, built.union(yard), roads), 'trees': trees, 'crosswalks': [[1.8, -23.0, 7.9, -21.4]],
         'sunk': [{'ring': record['ground'][0]['ring'], 'y': record['ground'][0]['y']}],
@@ -468,8 +473,8 @@ def ashland():
     }
     sources = [*plan['source_ids'], 'census_tiger_1893_districts_2027', 'usgs_3dep_1m_dem']
     note = ('Ashland Boulevard from Van Buren to Adams Street, from later insurance sheets checked against an atlas of 1886 and views of 1898. '
-            f'{dropped} plan outlines give way to the Harrison house or fall outside the district.')
-    return scene_context(scene, 'Ashland Boulevard at Jackson', streets, district, spec, place_all(scene, spec), sorted(set(sources)), note)
+            f'{dropped} plan outlines give way to the Harrison house and the Church of the Epiphany or fall outside the district.')
+    return scene_context(scene, 'Ashland Boulevard at Jackson', streets, district, spec, place_all(scene, spec, ASHLAND_LOTS), sorted(set(sources)), note)
 
 
 def stock_yards():
@@ -526,13 +531,60 @@ def stock_yards():
     return scene_context(scene, 'The Union Stock Yards', streets, district, spec, places, sources, note)
 
 
+def north_side():
+    scene = '1893_north_side'
+    spec = read('data/terrain/epochs/e1893_north_side/terrain_spec.json')
+    plan = read('data/city_places_1893/north_side_plan.json')
+    liberty = 'L-1893-north-side-4958'
+    # city lots: trodden earth between the buildings, and no lawns
+    west, south, east, north = -225, -115, 141, 180
+    area = box(west, south, east, north)
+    wide, side = dict(carriage=14.6, walk=4.89, walk_kind='stone'), dict(carriage=13, walk=4.78, walk_kind='stone')
+    streets = [
+        Street('clark', 'North Clark Street', (-111.25, south), (-111.25, north), 24.38, color='#857c6e', lift=.06, **wide),
+        Street('dearborn', 'North Dearborn Avenue', (12.19, south), (12.19, north), 24.38, color='#857c6e', lift=.06, **wide),
+        Street('kinzie', 'Kinzie Street', (west, -101.16), (east, -101.16), 24.38, color='#7f7564', **wide),
+        Street('michigan', 'Michigan Street', (west, -11.28), (east, -11.28), 22.56, color='#7f7564', **side),
+        Street('illinois', 'Illinois Street', (west, 77.69), (east, 77.69), 22.56, color='#7f7564', **side),
+        Street('indiana', 'Indiana Street', (west, 166.68), (east, 166.68), 22.56, color='#7f7564', **side),
+    ]
+    walks, grass, curbs, roads = ground_plan(streets, area)
+    modelled = footprint(scene)
+    buildings, dropped = plan_buildings(plan, modelled, roads, area)
+    built = unary_union([Polygon(b['ring']).buffer(0) for b in buildings]).union(modelled)
+    lamps = []
+    for u, v0 in ((-119.2, 4), (-103.3, 24), (4.3, 20), (20.1, -6)):
+        lamps += [[u, v] for v in range(v0-112, 178, 42)]
+    for v, u0 in ((-93.2, -210), (-4.1, -196), (-18.4, -200), (70.5, -206), (84.9, -190), (159.5, -200)):
+        lamps += [[u, v] for u in range(u0, 140, 40)]
+    lamps = [p for p in lamps if not roads.buffer(.5).contains(Point(p)) and built.distance(Point(p)) > 1]
+    rows, houses = projected([-101.16, -11.28, 77.69, 166.68, 256, 345, 434, 523], [-235, -347, -459, -111.25, 12.19, 151, 264, 377, 490], area.buffer(6, join_style=2), 600, 'north', [box(-600, -600, 600, -185)])
+    houses = [[*h[:4], min(4, h[4]+1), *h[5:]] for h in houses]
+    rows = [r if r[0] != r[2] else [r[0], -170, r[2], r[3], r[4]] for r in rows]
+    alleys = plan['streets']
+    district = {
+        'note': 'The shops, flats, houses and stables round the court. Outlines from maps of 1886 and 1906. Storeys from the map of 1906 between Clark and Dearborn, a guess elsewhere. Fronts, roofs and colours are reconstructions.',
+        'source_ids': plan['source_ids'], 'liberty': liberty, 'buildings': buildings, 'walks': walks, 'grass': grass, 'curbs': curbs,
+        'earth': [[[a, c], [b, c], [b, d], [a, d]] for a, b in ((west, -123.44), (-99.06, 0), (24.38, 138.1)) for c, d in ((-88.97, -22.56), (0, 66.4), (88.97, 155.4)) if (a, c) != (-99.06, 0)] + [[[-99.06, 0], [-62.6, 0], [-62.6, 66.4], [-99.06, 66.4]]],
+        'lamps': lamps, 'fences': back_fences(alleys, built.union(box(-62.5, 0, 0, 66.4)), roads), 'trees': [],
+        'traffic': north_side_traffic(), 'far_streets': rows, 'far_houses': houses, 'road_y': -.15,
+        'walkers': [{'pts': [[2.4, -90], [2.4, -24]], 'n': 6}, {'pts': [[2.4, 2], [2.4, 64]], 'n': 7}, {'pts': [[21.9, -88], [21.9, -24]], 'n': 6}, {'pts': [[21.9, 2], [21.9, 64]], 'n': 6},
+                    {'pts': [[-96, -2.3], [-2, -2.3]], 'n': 10}, {'pts': [[-96, -20.2], [-2, -20.2]], 'n': 8}, {'pts': [[-101.4, 2], [-101.4, 64]], 'n': 8}, {'pts': [[-121, 2], [-121, 64]], 'n': 8},
+                    {'pts': [[-121, -86], [-121, -24]], 'n': 7}, {'pts': [[-96, 68.7], [-2, 68.7]], 'n': 5}, {'pts': [[28, -2.3], [136, -2.3]], 'n': 6}, {'pts': [[28, 86.6], [136, 86.6]], 'n': 4}],
+    }
+    sources = [*plan['source_ids'], 'census_tiger_1893_districts_2027', 'usgs_3dep_1m_dem']
+    note = ('The blocks round Dearborn Avenue and Michigan Street, now Hubbard, from an atlas of 1886 and an insurance map of 1906 set on streets that still run. '
+            f'{dropped} plan outlines fall outside the district.')
+    return {**scene_context(scene, 'The Criminal Court, North Side', streets, district, spec, place_all(scene, spec), sorted(set(sources)), note), 'liberty': liberty}
+
+
 def young_trees(modelled):
     """The 1893 photograph shows young trees in the forecourt of the Exchange."""
     return [[u, -4.4, round(5+1.5*hash01('exchange', u), 1)] for u in range(-200, -116, 9) if not modelled.intersects(Point(u, -4.4).buffer(.6))]
 
 
 def outputs():
-    return {ROOT / 'data/context' / f"{doc['id']}.json": doc for doc in (englewood(), ashland(), stock_yards())}
+    return {ROOT / 'data/context' / f"{doc['id']}.json": doc for doc in (englewood(), ashland(), stock_yards(), north_side())}
 
 
 def text(doc):

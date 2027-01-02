@@ -1,0 +1,27 @@
+{
+ "id": "inland_architect_1893_criminal_court",
+ "type": "illustration",
+ "citation": "'New Criminal Court Building, Chicago, Illinois.' Drawing of Otto H. Matz's design. The Inland Architect and News Record, March 1893. Reproduced by Chicagology.",
+ "author": "unsigned draughtsman for Otto H. Matz, architect",
+ "date": "1893-03",
+ "describes_date": "1893",
+ "repository": "Chicagology (reproduction)",
+ "url": "https://chicagology.com/rebuilding/rebuilding033/",
+ "access_notes": "Read on 2027-01-02 from the reproduction on the Chicagology page.",
+ "locator": "The drawing on the page, right half of the plate.",
+ "rights_status": "public_domain",
+ "rights_note": "Printed in the United States in 1893.",
+ "note": "The Michigan Street front and the Dearborn end of the new court house, with the jail’s residence building behind it and a four-storey corner on Clark Street. One camera fits its corners and level lines to a few pixels.",
+ "what_it_supplies": [
+  "the two street fronts, through the solved camera (data/reference_views/criminal_court_1893/inland-architect.json)",
+  "every height",
+  "the residence building of the jail, seen along Dearborn"
+ ],
+ "what_it_does_not_supply": [
+  "the alley and yard sides",
+  "colour"
+ ],
+ "tier": 1,
+ "asset_use": "geometry",
+ "verified": true
+}

@@ -1,0 +1,34 @@
+{
+ "structure_id": "lexington_hotel_1893",
+ "module": "lexington-hotel",
+ "source_id": "chicagology_lexington_hotel_photos",
+ "photo": "about-1905.jpg",
+ "sun_uvy": [
+  0.55,
+  -0.75,
+  0.8
+ ],
+ "solve": "Solved together on the insurance map's 161 by 125 foot plan: the nineteen and seventeen windows of the tenth floor on an even beat, the string courses, the two wall ends and the walk; verticals kept upright. Each photograph alone then gives every floor line within about 15 cm of the other.",
+ "credit": "Photograph of about 1905, from an upper window south-west of the corner",
+ "image_px": [
+  1700,
+  1427
+ ],
+ "principal_px": [
+  778.21,
+  1000.25
+ ],
+ "focal_px": 1082.97,
+ "eye": [
+  -26.881,
+  -20.35,
+  9.86
+ ],
+ "yaw_deg": 46.2091,
+ "fit": {
+  "points": 104,
+  "mean_px": 0.9,
+  "worst_px": 10.1
+ },
+ "others": []
+}

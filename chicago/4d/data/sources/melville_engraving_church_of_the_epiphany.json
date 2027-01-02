@@ -1,0 +1,27 @@
+{
+ "id": "melville_engraving_church_of_the_epiphany",
+ "type": "illustration",
+ "citation": "[Church of the Epiphany, Ashland Boulevard and Adams Street.] Engraving signed 'Used by permission of Geo. W. Melville, Engr.' Reproduced on the cover of the Commission on Chicago Landmarks staff summary, 1995.",
+ "author": "Geo. W. Melville, engraver",
+ "date": "undated",
+ "describes_date": "after the tower was finished, by 1888, and before 1900 by the look of the engraving",
+ "repository": "Commission on Chicago Landmarks (reproduction)",
+ "url": "https://reports.chicagolandmarkreports.org/church-of-the-epiphany.pdf",
+ "locator": "Cover of the report.",
+ "rights_status": "public_domain",
+ "rights_note": "A nineteenth-century commercial engraving, out of copyright by its age.",
+ "access_notes": "Read on 2027-01-02 at the resolution of the scanned report.",
+ "note": "The church from across Ashland Boulevard at Adams Street: the west front, the tower, the north gable in steep perspective and the parish house, with street trees, lamps and people on the steps. Its perspective fits the measured plan to a few pixels.",
+ "what_it_supplies": [
+  "every height, through the solved camera (data/reference_views/epiphany_church_1893/melville-engraving.json)",
+  "the fronts, gables, steps and crosses"
+ ],
+ "what_it_does_not_supply": [
+  "colour",
+  "a date",
+  "the sides away from the corner"
+ ],
+ "tier": 1,
+ "asset_use": "cross_check",
+ "verified": true
+}

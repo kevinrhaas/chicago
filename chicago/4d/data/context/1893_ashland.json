@@ -3,10 +3,10 @@
  "kind": "fair_neighborhood",
  "date": "1893-07-01",
  "terrain_epoch": "e1893_ashland",
- "source_ids": ["census_tiger_1893_districts_2027", "chicagology_harrison_residence_photo", "harpers_weekly_1893_11_11_harrison_house", "inter_ocean_1893_10_29_harrison_plan", "rand_mcnally_1898_ashland_view", "robinson_1886_v4_plate8_ashland", "sanborn_1917_chicago_v7_ashland", "usgs_3dep_1m_dem"],
+ "source_ids": ["census_tiger_1893_districts_2027", "chicago_landmarks_1995_epiphany", "chicagology_harrison_residence_photo", "harpers_weekly_1893_11_11_harrison_house", "inter_ocean_1893_10_29_harrison_plan", "melville_engraving_church_of_the_epiphany", "nrhp_church_of_the_epiphany_nomination", "rand_mcnally_1898_ashland_view", "red_cloud_chief_1893_11_10_harrison_funeral", "robinson_1886_v4_plate8_ashland", "sanborn_1917_chicago_v7_ashland", "usgs_3dep_1m_dem"],
  "liberty": "L-1893-districts-fabric-4935",
  "alignment_confidence": "inferred",
- "note": "Ashland Boulevard from Van Buren to Adams Street, from later insurance sheets checked against an atlas of 1886 and views of 1898. 0 plan outlines give way to the Harrison house or fall outside the district.",
+ "note": "Ashland Boulevard from Van Buren to Adams Street, from later insurance sheets checked against an atlas of 1886 and views of 1898. 2 plan outlines give way to the Harrison house and the Church of the Epiphany or fall outside the district.",
  "fields": ["e0", "n0", "e1", "n1", "route_id", "name"],
  "batches": [
   {"id": "ashland", "width_m": 14.5, "color": "#8c877d", "lift_m": 0.06, "map_street": true, "width_confidence": "reconstructed", "width_note": "The street line is the plan's; the width of the carriageway inside it is reconstructed.", "rows": [[-2389.91, -1153.86, -2394.62, -835.89, "ashland", "Ashland Boulevard"]]},
@@ -17,6 +17,7 @@
  ],
  "buildings": [],
  "city_places": [
+  {"id": "epiphany_church_1893", "module": "epiphany-church", "label": "Church of the Epiphany", "note": "Carter Harrison's funeral service was held in this Episcopal church, a block up the boulevard from his house, in November 1893. Burling & Whitehouse built it in 1885 of red-brown Lake Superior sandstone, and the bell tower was finished by 1888. The Ashland and Adams fronts follow a period engraving and a measured plan. No picture shows the east and south sides, so they are plain guesses. The church still stands.", "confidence": "attested", "source_ids": ["melville_engraving_church_of_the_epiphany", "nrhp_church_of_the_epiphany_nomination", "chicago_landmarks_1995_epiphany", "red_cloud_chief_1893_11_10_harrison_funeral", "sanborn_1917_chicago_v7_ashland"], "e": -2377.183, "n": -861.436, "deg": 0.85, "address": "Ashland Boulevard, south-east corner of Adams Street (201 South Ashland today)", "parts": [{"ring": [[0, -4.7], [4.5, -4.7], [4.5, 0], [0, 0]], "top": 17.3}, {"ring": [[0.35, -17.1], [4, -17.1], [4, -4.7], [0.35, -4.7]], "top": 7.5}, {"ring": [[4, -18.95], [39.7, -18.95], [39.7, -1.35], [4, -1.35]], "top": 12}, {"ring": [[11.8, -1.35], [30.1, -1.35], [30.1, -0.6], [11.8, -0.6]], "top": 12}, {"ring": [[4, -21.5], [37.9, -21.5], [37.9, -18.95], [4, -18.95]], "top": 6}, {"ring": [[3.7, -29.1], [37.9, -29.1], [37.9, -21.5], [3.7, -21.5]], "top": 9}]},
   {"id": "harrison_house_1893", "module": "harrison-house", "label": "Mayor Carter H. Harrison's house", "note": "Carter Harrison, the mayor who welcomed the world to the fair, lived here in July 1893. On the evening of 28 October, as the fair was about to close, a caller named Patrick Prendergast shot him in the hall, and he died in the house. The front, the porch, the belvedere, the fence and the horse block with his name follow a photograph; the north side follows a drawing made for Harper's Weekly. No picture shows the rear wing or the coach house, so their forms are guesses.", "confidence": "attested", "source_ids": ["chicagology_harrison_residence_photo", "harpers_weekly_1893_11_11_harrison_house", "inter_ocean_1893_10_29_harrison_plan", "sanborn_1917_chicago_v7_ashland"], "e": -2407.4, "n": -1002.1, "deg": 0.85, "address": "231 Ashland Boulevard (old numbering)", "trees": [{"u": 5.5, "v": -38.4, "height": 14}, {"u": 2.0, "v": -35.4, "height": 17}, {"u": 2.2, "v": -25.8, "height": 12}, {"u": 5.0, "v": -16.8, "height": 13}, {"u": 3.0, "v": -8.9, "height": 15}], "shrubs": [{"u": -3, "v": -41, "height": 4}, {"u": -4, "v": -38.5, "height": 3.5}, {"u": -9, "v": -29.2, "height": 1.8}, {"u": -6, "v": -12, "height": 6}, {"u": -12, "v": -8, "height": 9}], "ground": [{"ring": [[-52.3, -43.3], [-0.17, -43.3], [-0.17, -0.17], [-52.3, -0.17]], "y": -0.35, "color": "#5d6b3f"}], "parts": [{"ring": [[-24, -32.35], [-10, -32.35], [-10, -17.85], [-24, -17.85]], "top": 11.2}, {"ring": [[-10, -27.380000000000003], [-7.7, -27.380000000000003], [-7.7, -22.82], [-10, -22.82]], "top": 5.2}, {"ring": [[-7.7, -26.75], [-5.7, -26.75], [-5.7, -23.450000000000003], [-7.7, -23.450000000000003]], "top": 1}, {"ring": [[-17.7, -35.2], [-13.75, -35.2], [-13.75, -32.35], [-17.7, -32.35]], "top": 5}, {"ring": [[-28, -35.85], [-20, -35.85], [-20, -32.35], [-28, -32.35]], "top": 7.1}, {"ring": [[-52.3, -43.1], [-44, -43.1], [-44, -31.5], [-52.3, -31.5]], "top": 8}, {"ring": [[-0.17, -43.3], [0.17, -43.3], [0.17, -23.2], [-0.17, -23.2]], "top": 1.25}, {"ring": [[-0.17, -21.1], [0.17, -21.1], [0.17, 0], [-0.17, 0]], "top": 1.25}, {"ring": [[-52.3, -0.17], [0, -0.17], [0, 0.17], [-52.3, 0.17]], "top": 1.25}, {"ring": [[-52.3, -43.47], [0, -43.47], [0, -43.13], [-52.3, -43.13]], "top": 1.45}, {"ring": [[-52.45, -31.4], [-52.15, -31.4], [-52.15, 0], [-52.45, 0]], "top": 1.45}, {"ring": [[7.2, -21.76], [7.7, -21.76], [7.7, -20.84], [7.2, -20.84]], "top": 0.49}, {"ring": [[7.47, -24.74], [7.71, -24.74], [7.71, -24.5], [7.47, -24.5]], "top": 1.32}, {"ring": [[7.47, -18.08], [7.71, -18.08], [7.71, -17.84], [7.47, -17.84]], "top": 1.32}]}
  ],
  "district": {
@@ -29,7 +30,7 @@
   "grade_m": 3.9,
   "falls": [],
   "grid": [-2575.0, -1160.0, -2240.0, -838.0],
-  "note": "The houses, flats, stables and the church of this part of the West Side. No insurance map of the 1890s was found for it. The outlines are those of 1917, kept where the atlas of 1886, a view of 1898 or the form of the house allows 1893. Fronts, roofs and colours are reconstructions.",
+  "note": "The houses, flats and stables of this part of the West Side. No insurance map of the 1890s was found for it. The outlines are those of 1917, kept where the atlas of 1886, a view of 1898 or the form of the house allows 1893. Fronts, roofs and colours are reconstructions.",
   "source_ids": ["sanborn_1917_chicago_v7_ashland", "robinson_1886_v4_plate8_ashland", "rand_mcnally_1898_ashland_view", "chicagology_harrison_residence_photo"],
   "liberty": "L-1893-districts-fabric-4935",
   "buildings": [
@@ -136,8 +137,6 @@
    {"ring": [[36.2, 83.5], [37.0, 82.6], [44.5, 82.6], [44.5, 84.3], [50.0, 84.3], [50.0, 86.2], [55.2, 86.2], [55.2, 93.3], [50.0, 93.3], [50.0, 94.3], [42.5, 94.3], [36.2, 94.8]], "walls": "fbbwbwwwbwwf", "storeys": 3, "material": "brick", "use": "dwelling", "front": "w"},
    {"ring": [[35.0, 83.3], [36.2, 83.3], [36.2, 94.5], [35.0, 94.5]], "walls": "bpbf", "storeys": 1, "material": "frame", "use": "porch", "front": "w"},
    {"ring": [[36.2, 101.2], [43.0, 101.2], [44.0, 99.7], [47.0, 99.7], [48.0, 101.2], [53.8, 101.2], [53.8, 111.2], [35.5, 111.2], [35.5, 108.8], [36.2, 108.8]], "walls": "wwwbwwpfbf", "storeys": 3, "material": "brick", "use": "dwelling", "front": "w"},
-   {"ring": [[36.0, 111.5], [54.8, 111.5], [54.8, 119.8], [36.0, 119.8]], "walls": "pwwf", "storeys": 2, "material": "stone", "use": "church", "front": "w", "name": "Chapel of the Church of the Epiphany", "roof": [36.0, 111.5, 54.8, 119.8]},
-   {"ring": [[33.0, 125.0], [75.0, 125.0], [75.0, 139.5], [33.0, 139.5]], "walls": "wwwf", "storeys": 1, "material": "stone", "use": "church", "front": "w", "name": "Church of the Epiphany", "roof": [33.0, 125.0, 75.0, 139.5]},
    {"ring": [[79.6, 25.0], [87.4, 25.0], [87.4, 46.5], [79.6, 46.5]], "walls": "fpww", "storeys": 3, "material": "brick", "use": "dwelling", "front": "s"},
    {"ring": [[87.6, 25.0], [94.5, 25.0], [94.5, 41.0], [87.6, 41.0]], "walls": "fpwp", "storeys": 2.5, "material": "brick", "use": "dwelling", "front": "s", "roof": [87.6, 25.0, 94.5, 41.0]},
    {"ring": [[95.0, 25.0], [102.0, 25.0], [102.0, 42.5], [95.0, 42.5]], "walls": "fpwp", "storeys": 3, "material": "brick", "use": "dwelling", "front": "s"},
@@ -349,11 +348,12 @@
    [75.11, -16.22, 75.11, -2.1],
    [75.11, 21.16, 75.11, 34.92],
    [75.11, 35.95, 75.11, 49.71],
-   [75.11, 50.75, 75.11, 64.51],
-   [75.11, 65.54, 75.11, 79.3],
-   [75.11, 80.34, 75.11, 94.1],
-   [75.11, 95.13, 75.11, 108.89],
-   [75.11, 109.93, 75.11, 123.68],
+   [75.11, 50.74, 75.11, 64.5],
+   [75.11, 65.54, 75.11, 79.29],
+   [75.11, 80.33, 75.11, 94.09],
+   [75.11, 95.12, 75.11, 108.88],
+   [75.11, 109.91, 75.11, 123.67],
+   [75.11, 124.71, 75.11, 138.46],
    [80.89, -120.9, 80.89, -108.7],
    [80.89, -107.78, 80.89, -95.58],
    [80.89, -94.66, 80.89, -82.46],
@@ -2978,8 +2978,8 @@
   "terrain_bounds_local_en_m": [-2575.0, -1160.0, -2240.0, -838.0]
  },
  "counts": {
-  "places": 1,
-  "plan_buildings": 119,
+  "places": 2,
+  "plan_buildings": 117,
   "projected_houses": 2347,
   "streets": 5
  }

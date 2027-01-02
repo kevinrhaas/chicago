@@ -1,0 +1,40 @@
+{
+ "structure_id": "lexington_hotel_1893",
+ "view": "about-1895",
+ "model": "renderers/web/js/city-1893/lexington-hotel.js",
+ "model_sha256": "ec8fe3c77cba643c7a78f2fc2017f503d9fbc2fd74df919a1c5d34e62a57af30",
+ "camera_sha256": "55009aa0209412778965ed0f1df643dfb20d5499d7636d2642a08acf0d830d3e",
+ "photo_sha256": "edfcff22c8f5bdd8b86817e068e4f3a69d9860d994a0c5a94ac18c25dd41e34a",
+ "side_by_side": "docs/RESEARCH/photo-match/lexington_hotel_1893/about-1895-side-by-side.jpg",
+ "verdict": "matches",
+ "differences": [
+  {
+   "what": "The belt over the seventh floor and the top cornice stood out too far; drawn in to the photographs’ depth",
+   "status": "fixed"
+  },
+  {
+   "what": "Windows lay too deep in the wall and the bays’ windows were too narrow; both read again through the camera",
+   "status": "fixed"
+  },
+  {
+   "what": "The brick was too orange and the loggia and porch too light; now brown brick with darker terra cotta",
+   "status": "fixed"
+  },
+  {
+   "what": "Floors, window beats, bays, round corners, loggia, entrance and shop fronts counted and placed from both photographs",
+   "status": "fixed"
+  },
+  {
+   "what": "The frame bookstore, trees and lamp on the near side of Twenty-second Street: the scene draws the street",
+   "status": "not shown"
+  },
+  {
+   "what": "Carving in the friezes and panels keeps the pattern but not each leaf",
+   "status": "within tolerance"
+  },
+  {
+   "what": "People, carriages and window shades",
+   "status": "not shown"
+  }
+ ]
+}

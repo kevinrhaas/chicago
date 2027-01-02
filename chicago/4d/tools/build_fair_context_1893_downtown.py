@@ -19,6 +19,7 @@ from south_additions_1893 import indiana_returns, south_additions
 from congress_terminal_1893 import congress_terminal
 from downtown_transit_1893 import compile_transit
 from downtown_fronts_1893 import compile_fronts
+from michigan_22nd_1893 import HOTEL, SOURCES as MICHIGAN_SOURCES, hotel_corner, michigan_batches, michigan_district
 from downtown_west_1893 import alley_batch, compile_west, west_batches
 from prairie_houses_1893 import compile_prairie
 from prairie_yards_1893 import prairie_yards
@@ -109,6 +110,7 @@ def compile_context(streets, mask, heightfield, massing, west=None):
     extension = prairie_streets(streets)
     extension.extend(south_streets(streets, list(batches.values()) + extension))
     extension.append(indiana_returns(extension))
+    extension.extend(michigan_batches(extension))
     for batch in extension:
         batches[batch['id']] = batch
         for x, y, e, n, key, name in batch['rows']:
@@ -149,7 +151,8 @@ def compile_context(streets, mask, heightfield, massing, west=None):
     sources.extend(terminal["source_ids"])
     fronts = compile_fronts(streets, land_box, water, road_bands)
     sources.extend(source for front in fronts for source in front['source_ids'])
-    lasalle = compile_west(streets, west, land_box, water, road_bands, fronts)
+    lexington = hotel_corner(extension)
+    lasalle = compile_west(streets, west, land_box, water, road_bands, fronts, {HOTEL: lexington})
     sources.extend(lasalle['sources'])
     batches['downtown_west_alleys'] = alley_batch(lasalle['alleys'])
     southern = south_fronts(south_nodes(batches.values()), land_box, water, road_bands, fronts, terminal)
@@ -159,6 +162,8 @@ def compile_context(streets, mask, heightfield, massing, west=None):
     sources.extend(source for house in houses for source in house['source_ids'])
     yards = prairie_yards(land_box, water, road_bands, houses)
     sources.extend(s for yard in yards for s in yard['source_ids'])
+    district = michigan_district(extension, lexington, [p for p in lasalle['places'] if p['id'] == HOTEL])
+    sources.extend(MICHIGAN_SOURCES)
     return {
         'id': SCENE, 'kind': 'fair_neighborhood', 'date': '1893-07-01', 'terrain_epoch': EPOCH,
         'source_ids': list(dict.fromkeys(sources)),
@@ -176,6 +181,7 @@ def compile_context(streets, mask, heightfield, massing, west=None):
                         'source_ids': ['rand_mcnally_1893_west_views'],
                         'note': 'Stone walks run from the building line to the curb. Their width, slabs, curbs and gas lamps are reconstructed.'},
         'city_places': lasalle['places'],
+        'district': district,
         'south_fronts': southern,
         'south_station': central,
         'liberty': 'L-1893-downtown-street-bands', 'alignment_confidence': 'inferred',
@@ -202,7 +208,13 @@ def main():
     args = parser.parse_args()
     doc = compile_context(read(args.streets), read(args.epoch / 'water_mask.geojson'),
                           read(args.epoch / 'heightfield.json'), read(args.massing))
-    output = json.dumps(doc, indent=2, ensure_ascii=False, allow_nan=False) + '\n'
+    # The district's lists of rings and houses go one entry to a line.
+    flat = {**doc, 'district': {k: f'@{k}@' if isinstance(v, list) else v for k, v in doc['district'].items()}}
+    output = json.dumps(flat, indent=2, ensure_ascii=False, allow_nan=False) + '\n'
+    for key, rows in doc['district'].items():
+        if isinstance(rows, list):
+            lines = ',\n'.join('      '+json.dumps(row, ensure_ascii=False, allow_nan=False) for row in rows)
+            output = output.replace(f'"@{key}@"', f'[\n{lines}\n    ]')
     if args.check:
         if args.output.read_text(encoding='utf-8') != output:
             parser.error(f'{args.output} is stale')
