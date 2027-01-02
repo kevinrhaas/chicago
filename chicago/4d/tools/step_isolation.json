@@ -9202,6 +9202,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_seated_skirt_spill_t4743.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_second_fort_commandants_gallery.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -9943,6 +9947,10 @@
       "wrote_ignored": []
     },
     "tools/test_world_smoke_contracts.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_wrap_clasp_t4745.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
