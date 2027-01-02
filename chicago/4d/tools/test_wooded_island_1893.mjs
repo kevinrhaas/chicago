@@ -78,7 +78,8 @@ for (const detail of ['full','light']) {
   assert.equal(garden.footprints.length+garden.decks.length,0);
   const meshes=garden.meshes.filter(m=>m.name.startsWith('context:fair:furnishing:'));
   // Full draws the tall waterside willows of plates 54 and 57 as their own thicket.
-  assert.equal(meshes.length,detail==='full'?6:4,'each fringe plant in two instanced tiers');
+  // In Full, willows past eighty metres take a lighter third form.
+  assert.equal(meshes.length,detail==='full'?8:4,'each fringe plant in its instanced tiers');
   for (const m of meshes) {
     const {position,normal,fairPlant,gardenLeaf}=m.geometry.attributes;
     for (const attr of [position,normal,fairPlant,gardenLeaf]) {

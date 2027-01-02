@@ -119,6 +119,11 @@
       "title": "Choral Hall, Official Views of the World’s Columbian Exposition, plate 42",
       "url": "https://www.gutenberg.org/files/22847/22847-h/images/042.jpg",
       "reading": "Tall lamps flank the central stairs. Shorter lamps stand farther out. Positions and heights are estimated against the mapped portico."
+    },
+    {
+      "title": "Liberal Arts Building from Wooded Island, Official Views of the World’s Columbian Exposition, plate 56",
+      "url": "https://www.gutenberg.org/files/22847/22847-h/images/056.jpg",
+      "reading": "A low chain on dark posts runs along the far edge of a gravel walk, with a mown strip and then waist-high shrubs close behind it. The posts stand about four metres apart and 0.63 m high, scaled from eye height, as at Ho-o-den in plate 55."
     }
   ],
   "notes": [
@@ -6902,6 +6907,56 @@
       "n": -11142.6,
       "height": 4.6,
       "color": "#f4ead2"
+    },
+    {
+      "kind": "rope",
+      "e": 4549.48,
+      "n": -11338.32,
+      "height": 0.63,
+      "yaw": 78.2,
+      "ref": 24,
+      "width": 7.6,
+      "depth": 0.085
+    },
+    {
+      "kind": "rope",
+      "e": 4551.04,
+      "n": -11345.76,
+      "height": 0.63,
+      "yaw": 78.2,
+      "ref": 24,
+      "width": 7.6,
+      "depth": 0.085
+    },
+    {
+      "kind": "rope",
+      "e": 4552.6,
+      "n": -11353.2,
+      "height": 0.63,
+      "yaw": 78.2,
+      "ref": 24,
+      "width": 7.6,
+      "depth": 0.085
+    },
+    {
+      "kind": "rope",
+      "e": 4554.13,
+      "n": -11360.64,
+      "height": 0.63,
+      "yaw": 78.5,
+      "ref": 24,
+      "width": 7.6,
+      "depth": 0.085
+    },
+    {
+      "kind": "rope",
+      "e": 4555.43,
+      "n": -11368.12,
+      "height": 0.63,
+      "yaw": 81.8,
+      "ref": 24,
+      "width": 7.6,
+      "depth": 0.085
     }
   ],
   "views": [

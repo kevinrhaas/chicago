@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Official Views 55, the seats, chain, lamps, poles and strings of cup lamps round
-// Ho-o-den's south walk. Keep the locations and outlines in north-details, ref. 19.
+// Ho-o-den's south walk, and the chain of Official Views 56 on the island's east loop.
+// Keep the locations and outlines in north-details, refs. 19 and 24.
 export function islandFurniture(kind,e,n,h) {
+  if(kind==='rope' && e>4547 && e<4558 && n>-11374 && n<-11334) return 'rope';
   if(!(e>4452 && e<4516 && n>-11249 && n<-11135)) return null;
   if(kind==='rope') return h>5?'mast':h>2?'string':'rope';
   return kind==='bench'||kind==='globe' ? kind : null;
