@@ -131,6 +131,19 @@ const PAINT = {
   leafy: [0.64, 0.56, (g, w, h) => foliage(g, w, h, TONES.granite, { cell: 0.3, stem: 0.04 })],
   /** The roundel of the Adams Street arch: a ring, and a square cut cornerwise in a disc. */
   medal: [0.36, 0.36, (g, w, h, t = TONES.granite) => { ground(g, w, h, t[0]); const c = w / 2; relief(g, t, 0.022, (k) => dot(k, c, c, 0.158)); g.fillStyle = t[1]; g.beginPath(); dot(g, c, c, 0.14); g.fill(); bulge(g, t, 0.009, (k) => { for (let i = 0; i < 4; i++) { const a = i * TAU / 4, b = a + TAU / 4; if (!i) k.moveTo(c + 0.135 * Math.cos(a - 0.16), c + 0.135 * Math.sin(a - 0.16)); k.lineTo(c + 0.135 * Math.cos(a + 0.16), c + 0.135 * Math.sin(a + 0.16)); k.quadraticCurveTo(c + 0.05 * Math.cos(a + TAU / 8), c + 0.05 * Math.sin(a + TAU / 8), c + 0.135 * Math.cos(b - 0.16), c + 0.135 * Math.sin(b - 0.16)); } k.closePath(); }); g.fillStyle = t[1]; g.beginPath(); for (let i = 0; i < 4; i++) { const a = i * TAU / 4; (i ? g.lineTo : g.moveTo).call(g, c + 0.045 * Math.cos(a), c + 0.045 * Math.sin(a)); } g.fill(); }],
+  /** One cap of the leaf crest and half the drop on each side of it: a stem under the cap that spreads at the foot. */
+  crest: [0.79, 1.03, (g, w, h, t = TONES.tc) => {
+    ground(g, w, h, t[2]); const c = w / 2, X = (q) => c + q * c, Y = (b) => h * (1 - b / 0.87);
+    const fade = g.createLinearGradient(0, 0, 0, h * 0.42); fade.addColorStop(0, 'rgba(40,28,22,0.6)'); fade.addColorStop(0.35, 'rgba(40,28,22,0.18)'); fade.addColorStop(1, 'rgba(40,28,22,0)'); g.fillStyle = fade; g.fillRect(0, 0, w, h * 0.42);
+    g.fillStyle = t[0]; g.beginPath(); g.moveTo(X(-0.07), Y(0.8)); g.bezierCurveTo(X(-0.1), Y(0.4), X(-0.2), Y(0.16), X(-0.56), Y(-0.01)); g.lineTo(X(0.56), Y(-0.01)); g.bezierCurveTo(X(0.2), Y(0.16), X(0.1), Y(0.4), X(0.07), Y(0.8)); g.closePath(); g.fill();
+    for (const [col, wide, off] of [['#2a1e18', 0.026, 0], [t[3], 0.013, 0.06]]) for (const k of [-1, 1]) for (const [foot, top] of [[0.54, 0.8], [0.36, 0.6], [0.18, 0.44]]) { g.strokeStyle = col; g.lineWidth = wide; g.beginPath(); g.moveTo(X(k * 0.03), Y(top)); g.quadraticCurveTo(X(k * (foot * 0.22 + off * 0.5)), Y(0.16), X(k * (foot - off)), Y(-0.01)); g.stroke(); }
+    g.fillStyle = t[3]; g.beginPath(); leaf(g, c, Y(-0.01), -TAU / 4, h * 0.3, 0.02); g.fill();
+    for (const k of [-1, 1]) { const line = (d) => { g.moveTo(X(k * 1.02), Y(0.02)); g.lineTo(X(k * (0.8 - d)), Y(0.03)); g.quadraticCurveTo(X(k * (0.53 - d)), Y(0.08), X(k * (0.56 - d)), Y(0.27)); g.lineTo(X(k * (0.95 - d)), Y(0.86)); g.lineTo(X(k * 1.02), Y(0.87)); g.closePath(); };
+      g.fillStyle = t[1]; g.beginPath(); line(0.1); g.fill(); g.fillStyle = t[3]; g.beginPath(); line(0); g.fill();
+      g.fillStyle = '#1d1511'; g.beginPath(); g.arc(X(k), Y(0.17), 0.105, 0, TAU / 2); g.fill(); g.fillStyle = t[3]; g.beginPath(); g.arc(X(k), Y(0.185), 0.062, 0, TAU); g.fill(); }
+  }],
+  /** The close cut leaves of the cushions beside the window over the Adams door. */
+  cushion: [0.32, 0.3, (g, w, h) => foliage(g, w, h, TONES.soft, { cell: 0.1, stem: 0.016 })],
   /** Linked bars and eyes over the low window on Adams Street. */
   links: [0.28, 0.32, (g, w, h, t = TONES.granite) => { ground(g, w, h, t[1]); relief(g, t, 0.04, (k) => { k.moveTo(-0.05, h * 0.3); k.lineTo(w + 0.05, h * 0.3); k.moveTo(w / 2, 0.01); k.lineTo(w / 2, h * 0.6); }); relief(g, t, 0.03, (k) => { dot(k, 0, h * 0.62, 0.062); dot(k, w, h * 0.62, 0.062); k.moveTo(w / 2 - 0.07, h * 0.94); k.quadraticCurveTo(w / 2, h * 0.7, w / 2 + 0.07, h * 0.94); }); }],
   /** Mullions over the Adams door: ringed crosses between leaves. */

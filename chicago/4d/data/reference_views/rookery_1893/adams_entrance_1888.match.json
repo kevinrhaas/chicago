@@ -2,12 +2,28 @@
   "structure_id": "rookery_1893",
   "view": "adams_entrance_1888",
   "model": "renderers/web/js/city-1893/rookery.js",
-  "model_sha256": "e1a2e1db246e4c2d1102c4b3a538252250f35f49ddd67db4c57fabfebd22b2b2",
+  "model_sha256": "76b95affededb3aedc888ef22fa7e6cb25d3e6383dccc365faa7f2487ebcf28a",
   "camera_sha256": "d5158071050dbda0450f741a8cd8a5eba421c4a20439c7f5cb3d235b9f03de0d",
   "photo_sha256": "7f4eee3114459b5143765019d20262be848f046a63cc57c7ae31b143e73e0950",
   "side_by_side": "docs/RESEARCH/photo-match/rookery_1893/adams_entrance_1888-side-by-side.jpg",
   "verdict": "unreviewed",
   "differences": [
+    {
+      "what": "Light showed through a slit on each side of the entrance block; its returns now close against the wall behind",
+      "status": "fixed"
+    },
+    {
+      "what": "One disc stands below the springing, as in the plate, and the leaf cap has moved up under it",
+      "status": "fixed"
+    },
+    {
+      "what": "A carved leaf cushion on a block stands on each side of the window over the entrance, with a smooth shaft before the carved band",
+      "status": "fixed"
+    },
+    {
+      "what": "The plate cuts off the smooth strip above each cushion; here it runs to the head of the window",
+      "status": "within tolerance"
+    },
     {
       "what": "The stones were flat and streaky, with stray seams and loose shards; now each is one split face of chips that stands out 6 to 13 cm unevenly, with one tight joint and a shaded foot",
       "status": "fixed"

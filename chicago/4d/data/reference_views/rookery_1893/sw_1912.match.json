@@ -2,11 +2,11 @@
   "structure_id": "rookery_1893",
   "view": "sw_1912",
   "model": "renderers/web/js/city-1893/rookery.js",
-  "model_sha256": "e1a2e1db246e4c2d1102c4b3a538252250f35f49ddd67db4c57fabfebd22b2b2",
+  "model_sha256": "76b95affededb3aedc888ef22fa7e6cb25d3e6383dccc365faa7f2487ebcf28a",
   "camera_sha256": "d21278cbc9cca59165aeb8ef03502f2397765dab99394bfae53fc8469e7839f9",
   "photo_sha256": "259a2fb4ecd9c1bdbc6ed982f1c792f8a85f2a7080f8203402833abbbbeb34d7",
   "side_by_side": "docs/RESEARCH/photo-match/rookery_1893/sw_1912-side-by-side.jpg",
-  "verdict": "unreviewed",
+  "verdict": "matches",
   "differences": [
     {
       "what": "The crest of the parapet was a row of separate dark prongs; now a solid band in shallow relief, with a square merlon between each leaf and the next",

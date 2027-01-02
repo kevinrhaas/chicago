@@ -18,7 +18,7 @@ const C = { // the Tribune, 17 June 1888: brick 'of a dark brown color', brown t
   brick: mat('#7a5f50', F.carved), brickDark: mat('#4e3c32', F.carved), tc: mat('#876b59', F.carved), tcLight: mat('#927463', F.carved), tcMid: mat('#664d3f', F.carved), tcDark: mat('#463329', F.carved),
   // red granite of the street storey: rock-faced blocks in near tones, a dark joint, and dressed work
   rocks: ['#705b51', '#665148', '#776157', '#6b564c', '#5f4b43', '#735d53'].map((c) => mat(c, F.rock)), rock: mat('#6b564c', F.rock), joint: mat('#33251f', F.carved), bed: mat('#57443b', F.carved),
-  granite: mat('#7a5f55', F.carved), polished: mat('#6a4f46', F.carved), shade: mat('#3c2b25', F.carved),
+  granite: mat('#7a5f55', F.carved), soffit: mat('#7a5f55', F.signpaint), polished: mat('#6a4f46', F.carved), shade: mat('#3c2b25', F.carved),
   sash: mat('#3b2d26', F.sash), light: mat('#3b2d26', F.light), daylight: mat('#dfe4e2', F.signpaint), iron: mat('#65544a', F.signpaint), ironDark: mat('#37302d', F.iron), frame: mat('#3b2d26', F.signpaint), bar: mat('#2a2c2e', F.signpaint), pane: mat('#2d2a27', F.iron),
   dim: mat('#4a5350', F.signpaint), common: mat('#8f6c56', F.brick), oak: mat('#4a3021', F.signpaint), oakDark: mat('#35231a', F.signpaint),
   plaster: mat('#6e6557', F.carved), dado: mat('#4a3526', F.signpaint), blind: mat('#b3aa94', F.cloth), floor: mat('#57483a', F.signpaint), tin: mat('#8a867c', F.iron), lamp: mat('#4a443d', F.signpaint), lampGlass: mat('#8f897b', F.signpaint),
@@ -139,14 +139,6 @@ export function draw(whole, place) {
   };
   /** A round boss. */
   const knob = (s, y, r, z, d, m) => { const at = (q, h, i) => W.point(s + q * Math.cos(Math.PI * i / 5), y + q * Math.sin(Math.PI * i / 5), z + h), L = [[1, 0], [0.96, 0.5], [0.68, 0.85]]; for (let i = 0; i < 10; i++) { for (let j = 0; j < 2; j++) kit.quad(at(r * L[j][0], d * L[j][1], i), at(r * L[j][0], d * L[j][1], i + 1), at(r * L[j + 1][0], d * L[j + 1][1], i + 1), at(r * L[j + 1][0], d * L[j + 1][1], i), m); kit.tri(at(r * 0.68, d * 0.85, i), at(r * 0.68, d * 0.85, i + 1), W.point(s, y, z + d), m); } };
-  /** A worn carved limb: a tube through [[a, y, z, r], ...] from s, `a` counted away from the centre of the front. */
-  const limb = (s, k, path, m, n = 10) => {
-    const pt = (i) => path[Math.max(0, Math.min(path.length - 1, i))], pts = []; for (let i = 0; i < path.length - 1; i++) for (const u of [0, 1 / 3, 2 / 3]) { const [a, b, c, e] = [pt(i - 1), pt(i), pt(i + 1), pt(i + 2)]; pts.push(b.map((_, v) => 0.5 * (2 * b[v] + (c[v] - a[v]) * u + (2 * a[v] - 5 * b[v] + 4 * c[v] - e[v]) * u * u + (3 * b[v] - a[v] - 3 * c[v] + e[v]) * u ** 3))); } pts.push(path[path.length - 1]);
-    const P = pts.map(([a, y, z]) => W.point(s + k * a, y, z)), sub = (a, b) => a.map((v, i) => v - b[i]), unit = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-    const R = P.map((p, i) => { const t = unit(sub(P[Math.min(P.length - 1, i + 1)], P[Math.max(0, i - 1)])), x = unit(cross(t, Math.abs(t[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1])), y = cross(x, t); return Array.from({ length: n + 1 }, (_, j) => { const a = 2 * Math.PI * j / n; return p.map((v, c) => v + pts[i][3] * (x[c] * Math.cos(a) + y[c] * Math.sin(a))); }); });
-    for (let i = 0; i < R.length - 1; i++) for (let j = 0; j < n; j++) kit.quad(R[i][j], R[i + 1][j], R[i + 1][j + 1], R[i][j + 1], m);
-    for (const i of [0, R.length - 1]) for (let j = 0; j < n; j++) kit.tri(P[i], R[i][i ? j : j + 1], R[i][i ? j + 1 : j], m);
-  };
   /** Carved interlace read at street distance: the ground shows dark between light strands. */
   const lace = (s0, s1, y0, y1, z, m = C.tcDark, pitch = 0.26) => { const n = Math.max(1, Math.round((y1 - y0) / pitch)), h = (y1 - y0) / n; for (let j = 0; j < n; j++) row(s0, s1, h, (s, p, i) => { const y = y0 + (j + 0.5) * h, a = p * 0.43, b = h * ((i + j) % 2 ? 0.2 : 0.42), c = (i + j) % 2 ? a : a * 0.5; W.poly([[s - c, y, z], [s, y - b, z], [s + c, y, z], [s, y + b, z]], m); }); };
 
@@ -200,7 +192,8 @@ export function draw(whole, place) {
       if (i) spandrel(s0, s1, ROW[g.rows[i - 1]][1], y0, z, [null, 'arches', 'diaper', null][Math.floor(r / 3)]);
       else W.moulding(s0, s1, [[g.y0, z + Math.min(0.3, D + 0.04)], [y0, z + 0.1], [y0, z]], C.tc, { caps: false });
       const spring = y1 - (g.rise ?? b.w / 2);
-      if (!(last && g.arch)) { lights(s0, s1, y0, y1, b.n, z, { crosses: b.bow && r < 5 }); if (b.bow && r < 5) for (const q of [s0 - 0.27, s1 + 0.01]) { W.box(q, q + 0.26, y0 - 0.1, y1, 0, 0.05, C.tc); deck(q, q + 0.26, y0 - 0.1, y1, 0.055, 'cross'); } if (last) W.rect(s0, s1, y1, g.y1, z + 0.04, C.tc); return; }
+      // a smooth shaft stands before the outer half of the carved band at each side of the bowed bays
+      if (!(last && g.arch)) { lights(s0, s1, y0, y1, b.n, z, { crosses: b.bow && r < 5 }); if (b.bow && r < 5) for (const q of [s0 - 0.27, s1 + 0.01]) { W.box(q, q + 0.26, y0 - 0.1, y1, 0, 0.05, C.tc); deck(q, q + 0.26, y0 - 0.1, y1, 0.055, 'cross'); const o = q < s0 ? q - 0.01 : q + 0.15; W.box(o, o + 0.12, y0 - 0.1, y1, 0, 0.1, C.tc); } if (last) W.rect(s0, s1, y1, g.y1, z + 0.04, C.tc); return; }
       const head = (g.ring ?? outline({ s: b.s, w: b.w, y: y0, h: y1 - y0, head: 'round', steps: light ? 6 : 14 })), w = (s1 - s0 - 0.24 * (b.n - 1)) / b.n;
       const curve = head.filter((p) => p[1] >= spring - 1e-6);
       for (let k = 0; k < b.n; k++) {
@@ -319,16 +312,15 @@ export function draw(whole, place) {
   };
   /** A cupped leaf, hollow toward its curling top, with a long drop in it: the pavilion's parapet and every turret.
    *  `at(t, b, o)` gives the point t half-widths across, b of the height up and o metres out. */
-  const cup = (at, drop = true) => {
-    const L = [[-0.5, 0, 0], [-0.82, 0.14, 0.02], [-0.93, 0.42, 0.06], [-0.96, 0.74, 0.16], [-0.98, 0.86, 0.27]], R = L.map(([a, b, o]) => [-a, b, o]);
-    for (let i = 0; i < 4; i++) { const C0 = [0, L[i][1], L[i][2] - 0.02], C1 = [0, L[i + 1][1], L[i + 1][2] * 0.7]; kit.quad(at(...L[i]), at(...C0), at(...C1), at(...L[i + 1]), C.tc); kit.quad(at(...C0), at(...R[i]), at(...R[i + 1]), at(...C1), C.tc);
-      for (const k of [-1, 1]) { const f = (q, e) => at(k * (Math.abs(q[0]) - e), q[1] + e * 0.3, q[2] + 0.012); kit.quad(f(L[i], 0), f(L[i + 1], 0), f(L[i + 1], 0.13), f(L[i], 0.13), C.tcDark); } }
+  const cup = (at) => {
+    const uv = A.crest, O = [[0, 0], [0.14, 0.02], [0.42, 0.06], [0.74, 0.16], [0.87, 0.27]], cove = (b) => { const i = Math.max(1, O.findIndex(([q]) => q >= b)), [p, q] = [O[i - 1], O[i]]; return p[1] + (q[1] - p[1]) * (b - p[0]) / (q[0] - p[0]); };
+    const U = (a, b) => [uv[0] + (uv[2] - uv[0]) * (a + 1) / 2, uv[1] + (uv[3] - uv[1]) * b / 0.87], face = (...p) => (uv ? kit.figured(p.map((q) => at(...q)), p.map(([a, b]) => U(a, b))) : kit.quad(...p.map((q) => at(...q)), C.tc));
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const [a, b] = [-1 + j / 2, -0.5 + j / 2], [p, q] = [O[i], O[i + 1]]; face([a, ...p], [b, ...p], [b, ...q], [a, ...q]); }
+    // half of the drop that hangs between this cap and the next, on either side
+    const D = [[0.03, 0.2, 0.015], [0.08, 0.36, 0.05], [0.18, 0.46, 0.085], [0.32, 0.43, 0.085], [0.6, 0.23, 0.055], [0.85, 0.05, 0.02]];
+    for (const k of [-1, 1]) for (let i = 0; i < 5; i++) { const [p, q] = [D[i], D[i + 1]], f = ([b, w, o], e) => (e ? [k * (1 - w), b, cove(b) + o * 0.45] : [k, b, cove(b) + o]), g = ([b, w]) => [k * (1 - w), b, cove(b) - 0.02]; if (k < 0) { face(f(p, 0), f(p, 1), f(q, 1), f(q, 0)); kit.quad(at(...f(p, 1)), at(...g(p)), at(...g(q)), at(...f(q, 1)), C.tcDark); } else { face(f(p, 1), f(p, 0), f(q, 0), f(q, 1)); kit.quad(at(...g(p)), at(...f(p, 1)), at(...f(q, 1)), at(...g(q)), C.tcDark); } }
     const rim = [[-1, 0.86, 0.27], [-0.92, 0.95, 0.31], [-0.72, 1.02, 0.35], [-0.38, 1.07, 0.38], [0, 1.085, 0.39], [0.38, 1.07, 0.38], [0.72, 1.02, 0.35], [0.92, 0.95, 0.31], [1, 0.86, 0.27]];
-    for (let i = 0; i < 8; i++) { kit.tri(at(0, 0.86, 0.19), at(...rim[i + 1]), at(...rim[i]), C.tcMid); const top = (q) => [q[0] * 0.96, q[1] - 0.02, q[2] + 0.07]; kit.quad(at(...top(rim[i])), at(...top(rim[i + 1])), at(...rim[i + 1]), at(...rim[i]), C.tc); kit.quad(at(...rim[i]), at(...rim[i + 1]), at(rim[i + 1][0], rim[i + 1][1], -0.2), at(rim[i][0], rim[i][1], -0.2), C.tc); }
-    if (!drop) return;
-    const d = [[-0.2, 0.06, 0.05], [0.2, 0.06, 0.05], [0.36, 0.17, 0.07], [0.32, 0.38, 0.1], [0.06, 0.92, 0.2], [-0.06, 0.92, 0.2], [-0.32, 0.38, 0.1], [-0.36, 0.17, 0.07]], m = [0, 0.3, 0.11];
-    d.forEach((a, i) => { const b = d[(i + 1) % 8], f = ([x, y, o]) => [x * 1.45, y < 0.2 ? y - 0.05 : y, o - 0.015]; kit.tri(at(...m), at(...a), at(...b), C.tcLight); kit.quad(at(...f(a)), at(...f(b)), at(...b), at(...a), C.tcDark); });
-    const ball = Array.from({ length: 7 }, (_, i) => [0.17 * Math.cos(2 * Math.PI * i / 7), 0.17 + 0.075 * Math.sin(2 * Math.PI * i / 7), 0.1]); ball.forEach((a, i) => kit.tri(at(0, 0.17, 0.17), at(...a), at(...ball[(i + 1) % 7]), C.tcMid));
+    for (let i = 0; i < 8; i++) { kit.tri(at(0, 0.84, 0.19), at(...rim[i + 1]), at(...rim[i]), C.tcDark); const top = (q) => [q[0] * 0.96, q[1] - 0.02, q[2] + 0.07]; kit.quad(at(...top(rim[i])), at(...top(rim[i + 1])), at(...rim[i + 1]), at(...rim[i]), C.tc); kit.quad(at(...rim[i]), at(...rim[i + 1]), at(rim[i + 1][0], rim[i + 1][1], -0.2), at(rim[i][0], rim[i][1], -0.2), C.tc); }
   };
 
   // ---------------------------------------------------------------- turrets
@@ -436,7 +428,7 @@ export function draw(whole, place) {
   const arcade = (base, list) => { // [s0, s1, openings] of stone over the openings
     for (const [a, b, ops] of list) {
       // behind the columns: the plain piers that close the wall between one iron bay and the next
-      { const e = [a, ...[...ops].sort((p, q) => p[0] - q[0]).flatMap(([c, w]) => [c - w / 2 + 0.09, c + w / 2 - 0.09]), b]; for (let i = 0; i < e.length; i += 2) if (e[i + 1] > e[i]) { W.rect(base + e[i], base + e[i + 1], 0, 8.64, -0.94, light ? C.rock : C.bed); fine(() => { const l = base + e[i] + 0.17, r = base + e[i + 1] - 0.17, n = Math.max(1, Math.round((r - l) / 1.2)); if (r - l > 0.15) for (let j = 0; j < n; j++) pillow(l + (r - l) * j / n + 0.008, l + (r - l) * (j + 1) / n - 0.008, 7.72, 8.06, 0, 0.09, C.rock, i + j * 3 + 5); }); } if (light) W.rect(base + a, base + b, 0, 8.64, -0.98, C.pane); }
+      { const e = [a, ...[...ops].sort((p, q) => p[0] - q[0]).flatMap(([c, w]) => [c - w / 2 + 0.17, c + w / 2 - 0.17]), b]; for (let i = 0; i < e.length; i += 2) if (e[i + 1] > e[i]) { W.rect(base + e[i] - (i ? 0 : 0.12), base + e[i + 1] + (i + 2 < e.length ? 0 : 0.12), 0, 8.64, -0.94, light ? C.rock : C.bed); fine(() => { const l = base + e[i] + 0.25, r = base + e[i + 1] - 0.25, n = Math.max(1, Math.round((r - l) / 1.2)); if (r - l > 0.15) for (let j = 0; j < n; j++) pillow(l + (r - l) * j / n + 0.008, l + (r - l) * (j + 1) / n - 0.008, 7.72, 8.06, 0, 0.09, C.rock, i + j * 3 + 5); }); } if (light) W.rect(base + a, base + b, 0, 8.64, -0.98, C.pane); }
       W.face([[base + a, 7.7], [base + b, 7.7], [base + b, 8.64], [base + a, 8.64]], 0, (light ? C.rock : C.bed), ops.map(([c, w]) => [[base + c - w / 2 + 0.25, 7.702], [base + c + w / 2 - 0.25, 7.702], [base + c + w / 2 - 0.25, 8.05], [base + c - w / 2 + 0.25, 8.05]]));
       ops.forEach(([c, w]) => { W.rect(base + c - w / 2 - 0.1, base + c + w / 2 + 0.1, 7.7, 8.64, -0.9, C.shade); W.poly([[base + c - w / 2 + 0.25, 8.05, -0.9], [base + c + w / 2 - 0.25, 8.05, -0.9], [base + c + w / 2 - 0.25, 8.05, 0], [base + c - w / 2 + 0.25, 8.05, 0]], C.rock); fine(() => { const l = base + c - w / 2 + 0.1, q = (w - 0.2) / 3; for (let i = 0; i < 3; i++) pillow(l + i * q, l + (i + 1) * q - 0.02, 8.08, 8.6, 0, 0.09, C.rock, i + c * 3 | 0); }); });
     }
@@ -455,7 +447,7 @@ export function draw(whole, place) {
     const n = light ? 10 : 32, foot = spring, circle = (r, k = n) => Array.from({ length: k + 1 }, (_, i) => { const a = Math.PI * i / k; return [c + r * Math.cos(a), spring + r * Math.sin(a)]; });
     const hole = [[c - r0, 0.002], [c + r0, 0.002], ...circle(r0)];
     W.face([[c - half, 0], [c + half, 0], [c + half, top], [c - half, top]], z, (light ? C.rock : C.bed), [hole]);
-    reveal(hole.slice(1).concat([hole[0]]).filter(Boolean), z, z - 1.0, C.granite);
+    reveal(hole.slice(1).concat([hole[0]]).filter(Boolean), z, z - 1.0, C.soffit);
     const rc = jamb ? r0 + 0.68 : r0 + 0.32;
     const ch = (top - 0.62) / Math.round((top - 0.62) / 0.57), step = 0.62 + ch * (jamb ? Math.floor((foot - 0.64) / ch) : Math.round(0.93 / ch)), screen = 0.62 + ch * Math.round(foot / ch); // the joints at which the ring and the screen start
     const edge = (y, side) => { if (y < step) return c + side * (rc + 0.06); if (y < foot) return c + side * r1; const d = y - spring; return d < r1 ? c + side * Math.sqrt(r1 * r1 - d * d) : null; };
@@ -496,9 +488,9 @@ export function draw(whole, place) {
     ringOf(r0, rc, tiles, (a, b, i, ra, rb) => { W.poly([at(a, ra, z + 0.05), at(a, rb, z + 0.05), at(b, rb, z + 0.05), at(b, ra, z + 0.05)], C.granite); if (!i || light) return; W.poly([at(a - 0.003, ra, z + 0.054), at(a - 0.003, rb, z + 0.054), at(a + 0.003, rb, z + 0.054), at(a + 0.003, ra, z + 0.054)], C.joint); });
     fine(() => { const g = 0.005; for (let i = 0; i < tiles; i++) { const a = Math.PI * i / tiles + g, b = Math.PI * (i + 1) / tiles - g, m = z + 0.056, P = (t, q) => W.point(...at(t, q, m)), uv = A[jamb ? (i % 2 ? 'oval' : 'heart') : 'medal'];
       if (uv) { const h = (a + b) / 2, u = (uv[0] + uv[2]) / 2; kit.figured([P(b, r0 + 0.01), P(h, r0 + 0.01), P(h, rc - 0.01), P(b, rc - 0.01)], [uv[0], uv[1], u, uv[3]]); kit.figured([P(h, r0 + 0.01), P(a, r0 + 0.01), P(a, rc - 0.01), P(h, rc - 0.01)], [u, uv[1], uv[2], uv[3]]); } } });
-    if (!jamb) for (const k of [-1, 1]) { // the discs run two below the springing and end on a carved leaf
-      const s = c + k * (r0 + rc) / 2; W.rect(s - wide / 2, s + wide / 2, spring - 0.95, spring, z + 0.05, C.granite); W.rect(Math.min(c + k * r0, c + k * (rc + 0.05)), Math.max(c + k * r0, c + k * (rc + 0.05)), 0.62, spring - 0.93, z + 0.05, C.granite);
-      fine(() => { for (const y of [spring - 0.32, spring - 0.64]) W.figure(s - wide / 2, s + wide / 2, y, y + 0.31, z + 0.056, A.medal ?? [0, 0, 1, 1]); W.figure(s - wide / 2, s + wide / 2, spring - 0.95, spring - 0.65, z + 0.056, A.acanthus ?? [0, 0, 1, 1]); });
+    if (!jamb) for (const k of [-1, 1]) { // one disc stands below the springing, on a carved leaf over a plain smooth block
+      const s = c + k * (r0 + rc) / 2; W.rect(s - wide / 2, s + wide / 2, spring - 0.66, spring, z + 0.05, C.granite); W.rect(Math.min(c + k * r0, c + k * (rc + 0.05)), Math.max(c + k * r0, c + k * (rc + 0.05)), 0.62, spring - 0.64, z + 0.05, C.granite);
+      fine(() => { const l = s - wide / 2, r = s + wide / 2, y = spring - 0.335; W.figure(l, r, y + 0.01, spring - 0.005, z + 0.056, A.medal ?? [0, 0, 1, 1]); W.moulding(l, r, [[y - 0.33, z + 0.05], [y - 0.28, z + 0.07], [y - 0.16, z + 0.13], [y - 0.03, z + 0.16], [y, z + 0.16], [y, z + 0.05]], C.granite); slope(l, r, [y - 0.28, z + 0.074], [y - 0.16, z + 0.134], 'acanthus', { pitch: wide, v: [0, 0.45] }); slope(l, r, [y - 0.16, z + 0.134], [y - 0.03, z + 0.164], 'acanthus', { pitch: wide, v: [0.45, 1] }); });
     }
     if (lattice) { // the pierced screen carved over the haunches: pale tiles, dark piercings
       const n2 = light ? 8 : 24, out = [[c + lattice, screen], [c + lattice, top - 0.02], [c - lattice, top - 0.02], [c - lattice, screen]], R = r1 - 0.01, a0 = Math.asin((screen - spring) / R);
@@ -566,22 +558,26 @@ export function draw(whole, place) {
   entablature(gap[0], gap[1], PAV.z, true); eyes(PAV.c, 4.28, PAV.z);
   for (const s of gap) for (const [y0, y1, m] of [[0, 9.15, light ? C.rock : C.bed], [9.15, 29.4, C.brick]]) W.poly([[s, y0, -0.96], [s, y0, PAV.z], [s, y1, PAV.z], [s, y1, y0 ? -0.1 : -0.96]], m);
   doors(PAV.c, 2.9, 2.95, PAV.z - 2.2, 3, 4.5, 1);
-  { const z = PAV.z - 1.0, hole = [[PAV.c - 2.9, 0], [PAV.c - 2.9, 2.95], ...Array.from({ length: 33 }, (_, i) => { const a = Math.PI * (1 - i / 32); return [PAV.c + 2.9 * Math.cos(a), 2.95 + 2.9 * Math.sin(a)]; }), [PAV.c + 2.9, 0]]; for (let i = 0; i < hole.length - 1; i++) { const a = hole[i], b = hole[i + 1]; W.poly([[...a, z], [...b, z], [...b, z - 1.25], [...a, z - 1.25]], C.granite); } }
+  { const z = PAV.z - 1.0, hole = [[PAV.c - 2.9, 0], [PAV.c - 2.9, 2.95], ...Array.from({ length: 33 }, (_, i) => { const a = Math.PI * (1 - i / 32); return [PAV.c + 2.9 * Math.cos(a), 2.95 + 2.9 * Math.sin(a)]; }), [PAV.c + 2.9, 0]]; for (let i = 0; i < hole.length - 1; i++) { const a = hole[i], b = hole[i + 1]; W.poly([[...a, z], [...b, z], [...b, z - 1.25], [...a, z - 1.25]], C.soffit); } }
   fine(() => { for (const k of [-1, 1]) { const s = PAV.c + k * (PAV.half - 0.32); carvedEnd(s, k); } });
 
   /** The carved block that ends the cornice over the entrance: curled leaves, kept general. */
   function carvedEnd(s, k) {
-    const z = PAV.z; W.moulding(s - 0.27, s + 0.27, [[8.3, z], [8.36, z + 0.1], [8.55, z + 0.18], [8.72, z + 0.24], [9.0, z + 0.26], [9.12, z + 0.24], [9.16, z]], C.shade);
-    for (const q of [-0.27, 0.27]) W.poly([[s + q, 8.3, z], [s + q, 8.36, z + 0.1], [s + q, 8.72, z + 0.24], [s + q, 9.12, z + 0.24], [s + q, 9.12, z]], C.shade);
-    // a worn beast: the cornice runs out into its back, the open mouth looks along the street, and the breast curls down and in under the head
-    const put = (p, n) => limb(s, k, p.map(([a, y, d, r]) => [a, y, z + d, r]), C.granite, n);
-    put([[-0.52, 9.13, 0.2, 0.07], [-0.36, 9.17, 0.26, 0.1], [-0.18, 9.24, 0.32, 0.115], [-0.02, 9.3, 0.37, 0.12], [0.1, 9.31, 0.41, 0.115], [0.19, 9.265, 0.43, 0.085], [0.235, 9.2, 0.44, 0.05], [0.235, 9.155, 0.44, 0.02]], 12);
-    put([[-0.02, 9.26, 0.36, 0.11], [0.06, 9.16, 0.4, 0.105], [0.14, 9.07, 0.43, 0.085], [0.21, 8.995, 0.44, 0.055], [0.24, 8.97, 0.44, 0.02]]);
-    put([[0.1, 9.1, 0.38, 0.08], [0.1, 8.95, 0.4, 0.085], [0.07, 8.82, 0.38, 0.08], [0.01, 8.7, 0.34, 0.066], [-0.07, 8.61, 0.3, 0.045], [-0.13, 8.58, 0.28, 0.02]]);
-    put([[-0.28, 9.16, 0.25, 0.08], [-0.38, 9.05, 0.27, 0.105], [-0.37, 8.92, 0.28, 0.1], [-0.27, 8.83, 0.29, 0.07], [-0.19, 8.82, 0.29, 0.03]]);
-    put([[-0.14, 9.14, 0.27, 0.07], [-0.17, 9.02, 0.28, 0.085], [-0.12, 8.88, 0.28, 0.05]]);
-    for (const d of [0.34, 0.48]) put([[0.0, 9.36, d - 0.01, 0.045], [-0.05, 9.41, d, 0.04], [-0.1, 9.42, d, 0.015]], 7);
-    knob(s + k * 0.1, 9.33, 0.035, z + 0.5, 0.04, C.shade);
+    const z = PAV.z;
+    // a worn beast, one rough mass: the cornice runs out into its back, the head leans along the street over a heavy hanging paw.
+    // each part is a capsule [a0, y0, a1, y1, radius, how far it stands out], `a` counted away from the centre of the front
+    const PARTS = [[-0.56, 9.1, 0.02, 9.28, 0.15, 0.5], [-0.02, 9.24, 0.14, 9.23, 0.19, 0.6], [0.12, 9.18, 0.26, 9.1, 0.11, 0.58], [0.0, 9.1, 0.1, 8.86, 0.16, 0.52], [0.1, 8.86, 0.0, 8.62, 0.15, 0.48], [-0.34, 9.04, -0.26, 8.84, 0.2, 0.42], [-0.14, 9.1, -0.1, 8.84, 0.22, 0.44]];
+    const near = (a, y, [a0, y0, a1, y1]) => { const l = (a1 - a0) ** 2 + (y1 - y0) ** 2, t = Math.max(0, Math.min(1, ((a - a0) * (a1 - a0) + (y - y0) * (y1 - y0)) / l)); return [a0 + t * (a1 - a0), y0 + t * (y1 - y0)]; };
+    const rough = (i, j) => { const v = Math.sin(i * 12.9898 + j * 78.233 + k * 3.1) * 43758.5453; return v - Math.floor(v) - 0.5; }, step = 0.042, cols = 24, rows = 24;
+    const G = Array.from({ length: rows + 1 }, (_, j) => Array.from({ length: cols + 1 }, (_, i) => {
+      let a = -0.66 + i * step + rough(i, j) * 0.012, y = 8.46 + j * step + rough(j, i + 40) * 0.012, h = 0, best = [-9];
+      for (const p of PARTS) { const q = near(a, y, p), d = p[4] - Math.hypot(a - q[0], y - q[1]); if (d > best[0]) best = [d, q, p[4]]; if (d > 0) h += (p[5] * Math.sqrt(Math.min(1, 2.2 * d / p[4]) * 0.45 + 0.55 * (1 - (1 - d / p[4]) ** 2))) ** 6; }
+      if (best[0] <= 0) { if (best[0] < -step * 1.45) return null; const [d, q, r] = best, l = Math.hypot(a - q[0], y - q[1]), f = r / l; void d; return [q[0] + (a - q[0]) * f, q[1] + (y - q[1]) * f, q[0] + (a - q[0]) * f > -0.28 ? -0.52 : 0, true]; }
+      const gape = Math.hypot((a - 0.27) / 0.1, (y - 9.07) / 0.035), eye = Math.hypot(a - 0.1, y - 9.3);
+      return [a, y, h ** (1 / 6) + rough(i + 7, j) * 0.022 - (gape < 1 ? 0.13 : 0) - (eye < 0.035 ? 0.05 : 0)];
+    }));
+    const pt = ([a, y, h]) => W.point(s + k * (0.46 + 0.6 * a), 8.97 + 0.68 * (y - 9), z + (h > 0 ? h * 0.85 : h)); // it wraps the corner of the centre, half beyond it
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const q = [G[j][i], G[j][i + 1], G[j + 1][i + 1], G[j + 1][i]].filter(Boolean); if (q.length < 3 || q.every((p) => p[3])) continue; if (k < 0) q.reverse(); const p = q.map(pt); kit.tri(p[0], p[1], p[2], C.rocks[2]); if (p[3]) kit.tri(p[0], p[2], p[3], C.rocks[2]); }
   }
 
   // brick piers of the centre, third storey to the balcony
@@ -716,7 +712,7 @@ export function draw(whole, place) {
       wrap(a, b, q + 0.035, 49.33, q + 0.035, 49.66, 'neck', 9, { steps: 3 }); fluted(a, b, q - 0.06, 42.1, 47.3);
       kit.lathe(a, b, [[q - 0.06, 47.2], [q, 47.35], [q + 0.2, 47.55], [q + 0.22, 47.75], [q, 47.82], [q - 0.02, 49.1], [q + 0.03, 49.2], [q, 49.3], [q + 0.03, 49.68], [q + 0.17, 49.8], [q + 0.2, 50.0], [q + 0.04, 50.1]], C.tc, segs);
       kit.lathe(a, b, [[q, 50.06], [q, 51.1], [q + 0.06, 51.2]], C.tc, segs);
-      fine(() => { for (let i = 0; i < 8; i++) kit.at(a, b, 45 * i, () => { const w = Math.PI / 8 * 0.99; cup((t, v, o) => { const d = q + o * 0.75, f = t * w; return [d * Math.cos(f), d * Math.sin(f), 50.06 + v * 1.2]; }); }); });
+      fine(() => { for (let i = 0; i < 8; i++) kit.at(a, b, 45 * i + 22.5, () => { const w = Math.PI / 8; cup((t, v, o) => { const d = q + o * 0.75, f = t * w; return [d * Math.cos(f), d * Math.sin(f), 50.06 + v * 1.2]; }); }); });
       kit.flat(Array.from({ length: segs }, (_, i) => [a + q * Math.cos(2 * Math.PI * i / segs), b + q * Math.sin(2 * Math.PI * i / segs)]), 51.3, C.tc);
       kit.lathe(a, b, [[q - 0.04, 51.3], [q - 0.04, 51.72]], C.tc, segs);
       dome(a, b, 0.84, 51.9, 2.98);
@@ -755,10 +751,16 @@ export function draw(whole, place) {
     for (const k of [-1, 1]) { const [e, m] = W.point(c + k * 3.34, 0, z + 0.16); kit.lathe(e, m, [[0, 5.46], [0.12, 5.52], [0.15, 5.6], [0.12, 5.7], [0, 5.75]], C.granite, light ? 5 : 9); }
     fine(() => row(c - half, c + half, 1.0, (s, p, i) => { pillow(s - p / 2 + 0.01, s + p / 2 - 0.01, 7.88, 8.0, z, 0.05, C.rock, i); if (Math.abs(s - c) > 3.05) pillow(s - p / 2 + 0.01, s + p / 2 - 0.01, 8.08, 8.58, z, 0.08, C.rock, i + 7); }));
     eyes(c, 3.02, z);
-    for (const s of [c - half, c + half]) W.poly([[s, 0, -0.95], [s, 0, z], [s, 9.15, z], [s, 9.15, -0.1]], (light ? C.rock : C.bed));
+    for (const s of [c - half, c + half]) W.poly([[s, 0, -0.96], [s, 0, z], [s, 9.15, z], [s, 9.15, -0.96]], (light ? C.rock : C.bed));
     doors(c, 2.02, 2.5, z - 1.6, 2, 3.0, 1);
     rooms(b, [[entry[0], entry[1], true], [fromEast(46.3), entry[0] - 0.1], [entry[1] + 0.1, fromEast(4.6)]]);
-    { const q = z - 1.0, hole = [[c - 2.02, 0], [c - 2.02, 2.5], ...Array.from({ length: 33 }, (_, i) => { const a = Math.PI * (1 - i / 32); return [c + 2.02 * Math.cos(a), 2.5 + 2.02 * Math.sin(a)]; }), [c + 2.02, 0]]; for (let i = 0; i < hole.length - 1; i++) { const a = hole[i], d = hole[i + 1]; W.poly([[...a, q], [...d, q], [...d, q - 0.65], [...a, q - 0.65]], C.granite); } }
+    { const q = z - 1.0, hole = [[c - 2.02, 0], [c - 2.02, 2.5], ...Array.from({ length: 33 }, (_, i) => { const a = Math.PI * (1 - i / 32); return [c + 2.02 * Math.cos(a), 2.5 + 2.02 * Math.sin(a)]; }), [c + 2.02, 0]]; for (let i = 0; i < hole.length - 1; i++) { const a = hole[i], d = hole[i + 1]; W.poly([[...a, q], [...d, q], [...d, q - 0.65], [...a, q - 0.65]], C.soffit); } }
+    fine(() => { for (const k of [-1, 1]) { // beside the window over the entrance a carved leaf cushion on a block, and a smooth strip above it
+      const X = (q) => c + k * (2.63 + q * 0.3), box = (a, d, y0, y1, out, m) => W.box(Math.min(X(a), X(d)), Math.max(X(a), X(d)), y0, y1, 0, out, m); box(0, 1, 9.2, 9.58, 0.2, C.tc); box(0.04, 0.9, 9.58, 11.95, 0.03, C.tcLight);
+      const P = Array.from({ length: 9 }, (_, i) => { const t = Math.PI / 2 * i / 8; return [Math.sin(t), 9.58 + 0.29 * Math.cos(t) ** 0.8]; }), uv = A.cushion, U = ([a, y]) => [uv[0] + (uv[2] - uv[0]) * (k < 0 ? 1 - a : a), uv[1] + (uv[3] - uv[1]) * (y - 9.58) / 0.3];
+      for (let i = 0; i < 8; i++) { const [a, d] = [P[i], P[i + 1]], f = [[a[0], 9.58], [d[0], 9.58], d, a]; if (k < 0) f.reverse(); if (uv) kit.figured(f.map(([q, y]) => W.point(X(q), y, 0.19)), f.map(U)); W.poly([[X(a[0]), a[1], 0], [X(d[0]), d[1], 0], [X(d[0]), d[1], 0.19], [X(a[0]), a[1], 0.19]], C.tcMid); }
+      W.poly([[X(0), 9.58, 0], [X(0), 9.87, 0], [X(0), 9.87, 0.19], [X(0), 9.58, 0.19]], C.tcMid);
+    } });
     for (const v of [14.65, ENTRY]) { balcony(u(v), 2.85, 0, 0.95, [-1.6, 0, 1.6]); fine(() => { for (const y of [12.1, 12.95, 20.4, 21.35, 24.3, 25.1]) { const A = W.point(u(v) - 2.75, y, 0.06), E = W.point(u(v) + 2.75, y, 0.06); kit.bar(A, W.point(u(v) - 2.36, y, 0.06), 0.085, C.tc, 6); kit.bar(W.point(u(v) + 2.36, y, 0.06), E, 0.085, C.tc, 6); disc(u(v) - 2.8, y, 0.15, 0, 0.16, C.tc); disc(u(v) + 2.8, y, 0.15, 0, 0.16, C.tc); } }); }
   }
 

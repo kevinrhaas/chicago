@@ -2,11 +2,11 @@
   "structure_id": "rookery_1893",
   "view": "nw_1893",
   "model": "renderers/web/js/city-1893/rookery.js",
-  "model_sha256": "e1a2e1db246e4c2d1102c4b3a538252250f35f49ddd67db4c57fabfebd22b2b2",
+  "model_sha256": "76b95affededb3aedc888ef22fa7e6cb25d3e6383dccc365faa7f2487ebcf28a",
   "camera_sha256": "43578ffd74a0aca664347a1a3475bd1781d4450370630f186f6643d43acc3e8d",
   "photo_sha256": "336f044e3a2089f4afe2d7a7eec6ee578f9eea6ec485bdbc257a27793b8c66dd",
   "side_by_side": "docs/RESEARCH/photo-match/rookery_1893/nw_1893-side-by-side.jpg",
-  "verdict": "unreviewed",
+  "verdict": "matches",
   "differences": [
     {
       "what": "Arched heads, the crest of the parapet and the stones of the entrances were redrawn after this view was last judged",

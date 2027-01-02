@@ -78,6 +78,7 @@ and the LaSalle vestibule with its bridge and stairs.
 - The inside of the oriel stair above the glass roof.
 - The Adams Street hall, and the west side of the LaSalle vestibule.
 - Exact shades, and the exact pattern of the figured glass: small squares with a diamond in every other one stand for it.
+- The smooth strips above the carved cushions beside the window over the Adams Street door: cut off by the plate, run here to the window head.
 - The beasts at the ends of the LaSalle cornice, blurred in the plate: outline and pose only.
 - The split face of each granite stone.
 - The walls and ceiling of the dark passage at the south-east corner of the court.
