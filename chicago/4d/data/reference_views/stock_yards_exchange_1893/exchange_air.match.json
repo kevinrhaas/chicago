@@ -1,0 +1,11 @@
+{
+  "structure_id": "stock_yards_exchange_1893",
+  "view": "exchange_air",
+  "model": "renderers/web/js/city-1893/stock-yards-exchange.js",
+  "model_sha256": "c14114c74825fdfe41d99ca56ecfe17bc93d6d17a9561d2bef610408ddca9c91",
+  "camera_sha256": "75224fef1948c25942261c80d0c3816749ddd3c9885f067155b7e60dfd606b2b",
+  "photo_sha256": "fd8ee16a00b1440b5b60c4f8deb23522b463f86f079ebb5324f79e053e479bd0",
+  "side_by_side": "docs/RESEARCH/photo-match/stock_yards_exchange_1893/exchange_air-side-by-side.jpg",
+  "verdict": "unreviewed",
+  "differences": []
+}
