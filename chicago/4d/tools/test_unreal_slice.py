@@ -1483,6 +1483,13 @@ class TownTurf(unittest.TestCase):
             self.assertEqual(web.count(line), 1, f'flora.js says it otherwise now: {line}')
             self.assertIn(own, ours[name])
         self.assertNotIn('GLOW_SHARE', ours['import_plants.py'])      # no share set by eye
+        # A card (kind 4) turns its face in <begin_vertex>, when three.js has its normal, and is not among the kinds whose normal is set again.
+        for line in ("if ((vChiBotany.z > .5 && vChiBotany.z < 3.5) || (vChiBotany.z > 4.5 && vChiBotany.z < 5.5)) {\n  normal =", 'objectNormal.xz = vec2(objectNormal.x * chiF.y + objectNormal.z * chiF.x,'):
+            self.assertEqual(web.count(line), 1, f'flora.js says it otherwise now: {line}')
+        self.assertLess(web.index(".replace('#include <begin_vertex>'"), web.index('objectNormal.xz = vec2(objectNormal.x * chiF.y'))
+        turned = ours['import_plants.py'].split('def far_sward')[1].split('\ndef ')[0]
+        self.assertRegex(turned, r"custom\(FAR_LIES,.*P\.MP_NORMAL\)")
+        self.assertRegex(turned, r"custom\(FAR_FACES,.*MP_EMISSIVE_COLOR\), 'N'\)")
 
     def test_a_blade_is_cut_out_where_the_web_cuts_it(self):
         """A lower cut makes every blade of a tuft wider and its tip longer, and a plant on the visitor's own feet fills the picture."""
@@ -1502,6 +1509,35 @@ class TownTurf(unittest.TestCase):
         surfaces = (slice_ / 'flora_corridor.js').read_text()
         for kind, cut in (('leaf', '0.35'), ('sward', '0.46'), ('mask', '0.5')):      # what the export says of the same three
             self.assertRegex(surfaces, rf"{kind}: await mk\('flora_{kind}'.*?, {cut}[,)]")
+
+    def test_a_card_is_cut_by_the_webs_own_sum(self):
+        """Its three blades are never thinner than a share of a pixel. Cut from a picture of them, a field of cards is thin spikes on bare ground."""
+        web = (ground_grain.WEB / 'flora.js').read_text()
+        ours = (Path(ground_grain.__file__).parent / 'import_plants.py').read_text()
+        card = ours.split('\nCARD = ')[1].split('\nCUT_KIND')[0]
+        for line, own in (
+                ('} else if (vChiBotany.z > 3.5 && vChiBotany.z < 4.5) {', 'for (int i = 0; i < 3; i++) {'),
+                ('vChiDither = fract(sin(dot(floor(chiInst.xz * 64.0), vec2(12.9898, 78.233))) * 43758.5453);', 'frac(sin(dot(floor(O.xy * 0.64), float2(12.9898, 78.233))) * 43758.5453)'),
+                ('float bladeX = .5+(vChiBotany.x-.5)/max(.001,1.-vChiBotany.y);', 'x = 0.5 + (UV.x * 2 - 0.5) / max(0.001, 1 - UV.y)'),
+                ('float chiPixel = min(0.16, 0.35 * fwidth(bladeX));', 'thin = min(0.16, 0.35 * fwidth(x))'),
+                ('float turn = fract(vChiDither*3.71+j*.38);', 'turn = frac(own * 3.71 + i * 0.38)'),
+                ('float top = i == 1 ? 1.0 : .71+.23*turn;', 't = UV.y / (i == 1 ? 1.0 : 0.71 + 0.23 * turn)'),
+                ('+ .11 * sin(t * 3.14159 + j * 2.1 + turn*2.) * t * t;', '(i + 0.5) / 3 + 0.11 * sin(t * 3.14159 + i * 2.1 + turn * 2) * t * t;'),
+                ('float halfWidth = 0.13 * pow(max(0.0, 1.0 - t), 0.55)', 'halfWidth = 0.13 * pow(max(0, 1 - t), 0.55) * smoothstep(0, 0.08, t);'),
+                ('float edge = abs(bladeX - centre) - max(halfWidth, chiPixel);', 'abs(x - centre) - max(halfWidth, thin)'),
+                ('if (chiBladeEdge > 0.0) discard;', 'if (edge > 0) return 0;'),
+                ('chiLeafSurface *= 0.84 + 0.16 * smoothstep(0.0, 0.08, -chiBladeEdge);', '(0.84 + 0.16 * smoothstep(0, 0.08, -edge)) / 1.25')):
+            self.assertEqual(web.count(line), 1, f'flora.js says it otherwise now: {line}')
+            self.assertIn(own, card)
+        self.assertRegex(ours, r"CUT_KIND = \{[^}]*'mask': 3\.0")
+
+    def test_a_ground_plant_is_no_lamp_and_no_wall_to_lumen(self):
+        """Each plant that is large enough takes a picture in Lumen's store, and the web's plants neither throw light nor keep it off."""
+        ours = (Path(ground_grain.__file__).parent / 'import_plants.py').read_text().split("for s in JOB['plant_shapes']:")[1]
+        self.assertRegex(ours, r"for what in \('affect_dynamic_indirect_lighting', 'affect_distance_field_lighting'\):\n +comp\.set_editor_property\(what, False\)")
+        surfaces = (Path(ground_grain.__file__).parent / 'flora_corridor.js').read_text()
+        self.assertIn("return ['mask', (u, v) => [u / 2, v], [FLORET_GAIN, FLORET_GAIN, FLORET_GAIN]]", surfaces)      # a card's half of the picture, and its lift
+        self.assertIn('FLORET_GAIN = 1.25;', surfaces)
 
 
 class YearApp(unittest.TestCase):
