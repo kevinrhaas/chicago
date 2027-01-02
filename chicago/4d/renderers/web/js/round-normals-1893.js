@@ -39,16 +39,17 @@ const SKIP = /(^|[:_-])(figures?|attendants?|people|crowd|visitors?|trees?|palms
  * Each vertex's face is the triangle it belongs to (its first, when indexed); two faces at one
  * position are joined when their normals are within CREASE and the curve they make is tight:
  * centroid spacing / angle ≤ ROUND_M.
+ * `corner`: a turn sharper than this many degrees stays an edge (a canted bay, in city-kit-1893.js).
  */
-export function roundNormals(geometry) {
-  const steps = roundNormalsSteps(geometry);
+export function roundNormals(geometry, { corner = SMALL_DEG } = {}) {
+  const steps = roundNormalsSteps(geometry, Math.cos(corner * Math.PI / 180));
   let r = steps.next();
   while (!r.done) r = steps.next();
   return r.value;
 }
 
 /** The same, in slices: yields every few thousand cells so a caller can hand the frame back. */
-function* roundNormalsSteps(geometry) {
+function* roundNormalsSteps(geometry, sharp = COS) {
   const pos = geometry.attributes.position, nrm = geometry.attributes.normal;
   if (!pos || !nrm || pos.itemSize !== 3) return null;
   const n = pos.count, index = geometry.index;
@@ -92,7 +93,7 @@ function* roundNormalsSteps(geometry) {
         if (j === i) continue;
         if (Math.abs(px - P[3 * j]) > 0.004 || Math.abs(py - P[3 * j + 1]) > 0.004 || Math.abs(pz - P[3 * j + 2]) > 0.004) continue;
         const d = nx * N[3 * j] + ny * N[3 * j + 1] + nz * N[3 * j + 2];
-        if (d < COS || d > 0.99985) continue;          // a corner, or the same face's twin
+        if (d < sharp || d > 0.99985) continue;          // a corner, or the same face's twin
         if (!C) centroids();
         const angle = Math.acos(d);
         const gap = Math.hypot(C[3 * i] - C[3 * j], C[3 * i + 1] - C[3 * j + 1], C[3 * i + 2] - C[3 * j + 2]);
