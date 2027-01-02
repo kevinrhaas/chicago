@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4495, ts: '2027-01-02T13:26:33.601Z', date: 'Jan 2, 2027, 7:26 AM CT', title: 'Woodpiles, pumps and fair booths rest on proper supports', kind: 'fix',
+    items: [
+      'Cordwood in the 1812 and 1835 yards sits on timber skids.',
+      'The 1871 yard pumps have an open spout and a hinged handle, and 1904 clothes posts are finished underneath.',
+      'Tents at the 1893 Midway gate and awnings at the 1933 fair stalls have posts and struts that reach them.',
+    ] },
   { v: 4494, ts: '2027-01-02T11:26:44.503Z', date: 'Jan 2, 2027, 5:26 AM CT', title: 'Three 1893 jaunts: Holmes, the builders, the last days', kind: 'feature',
     items: [
       'The Devil in the White City walks Holmes\'s corner in Englewood.',
