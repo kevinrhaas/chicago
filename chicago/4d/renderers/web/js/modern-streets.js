@@ -127,6 +127,11 @@ export function createModernStreets(doc) {
   return {
     get segments() { return segs; },
     near,
+    /** Whether this map reaches the point: past its edge, silence is not "no street". */
+    covers(e, n) {
+      const b = doc?.box_local_m;
+      return !b || (e >= b[0] && e <= b[2] && n >= b[1] && n <= b[3]);
+    },
     /**
      * Where you are today: `{ mode: 'corner'|'on'|'near', street, cross?, number,
      * address, distance_m }`, or null with no street within NEAR_M.
@@ -178,8 +183,8 @@ export function withLotNumber(today, era) {
 }
 
 /** One line of text for the readout: the corner, the house number, or the street. */
-export function todayText(today) {
-  if (!today) return 'no street here today';
+export function todayText(today, covered = true) {
+  if (!today) return covered ? 'no street here today' : 'not on our map of today';
   if (today.mode === 'corner') return `${today.street} & ${today.cross}`;
   return today.address ?? today.street;
 }

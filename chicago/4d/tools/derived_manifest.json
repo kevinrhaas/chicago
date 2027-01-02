@@ -1459,6 +1459,18 @@
       ]
     },
     {
+      "why": "T-4935: Derive the Englewood, Ashland Boulevard and stock yards contexts from the plans and place records in data/city_places_1893 and the three districts' terrain specs. Source use reads the compiled contexts after this step.",
+      "command": [
+        "python3",
+        "tools/build_district_contexts_1893.py"
+      ],
+      "resolves": [
+        "chicago/4d/data/context/1893_englewood.json",
+        "chicago/4d/data/context/1893_ashland.json",
+        "chicago/4d/data/context/1893_stock_yards.json"
+      ]
+    },
+    {
       "why": "T-4042: Use the registered Prairie, April Sanborn and July Lake Survey readings with the committed Burnham Park field and water mask before compiling scene sources.",
       "command": [
         "python3",

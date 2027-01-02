@@ -1,0 +1,119 @@
+{
+  "scene": "1893_stock_yards",
+  "target_date": "1893-07-01",
+  "epoch": "e1893_stock_yards",
+  "scope": "The Union Stock Yards from Halsted Street to Centre Avenue, with the sides of the packing houses beyond.",
+  "standard": "The ground is reconstructed as one flat grade. The registration is good to about 2 m.",
+  "context": [
+    {
+      "label": "Zero",
+      "text": "July regional mean stage from Milwaukee gage 7058, transformed near downtown with NOAA VDatum. The project interprets its 580 ft working zero as NAVD88."
+    },
+    {
+      "label": "Vertical exaggeration",
+      "text": "One metre of modeled relief equals one metre in the scene."
+    },
+    {
+      "label": "The modelled box",
+      "text": "The walkable box. Its outer apron supplies horizon scenery."
+    }
+  ],
+  "claims": [
+    {
+      "id": "lake_surface",
+      "group": "the lake surface",
+      "label": "July 1893 water stage",
+      "confidence": "reconstructed",
+      "confidence_key": "confidence",
+      "fields": [],
+      "sources": [
+        "noaa_milwaukee_igld85_historical_levels",
+        "noaa_vdatum_downtown_1893"
+      ],
+      "citations": [
+        {
+          "source_id": "noaa_milwaukee_igld85_historical_levels",
+          "citation": "NOAA National Ocean Service. Milwaukee, Lake Michigan water level gage 7058, 1860–1969 monthly elevations, IGLD 1985.",
+          "url": "https://www.in.gov/dA/b505bee038/10HistoricalWaterLevelTable1860-1969MilwaukeeGageIGLD1985.pdf?language_id=1",
+          "archived_url": "",
+          "tier": 1,
+          "tier_label": "period/eyewitness",
+          "what_it_supplies": [
+            "Regional 1893 lake-stage check"
+          ],
+          "what_it_does_not_supply": [
+            "A contemporaneous Jackson Park gauge reading or completed fair lagoon water level"
+          ]
+        },
+        {
+          "source_id": "noaa_vdatum_downtown_1893",
+          "citation": "NOAA VDatum conversion of the 1893 Milwaukee monthly mean near the Chicago coast.",
+          "url": "https://vdatum.noaa.gov/vdatumweb/api/convert?s_x=-87.615&s_y=41.879&s_z=176.811432&s_v_frame=IGLD85&t_v_frame=NAVD88",
+          "archived_url": "",
+          "tier": 4,
+          "tier_label": "later scholarship",
+          "what_it_supplies": [
+            "The working regional July water height of +0.192 m in project Z"
+          ],
+          "what_it_does_not_supply": [
+            "A local July gauge reading or conversion uncertainty"
+          ]
+        }
+      ],
+      "notes": [
+        "The stage of the downtown scene, carried here so the heights of the two scenes share one zero. No open water lies inside this district."
+      ]
+    },
+    {
+      "id": "graded_ground",
+      "group": "the graded lots",
+      "label": "The Union Stock Yards, from Halsted Street to Centre Avenue",
+      "confidence": "reconstructed",
+      "confidence_key": "confidence",
+      "fields": [],
+      "sources": [
+        "usgs_3dep_1m_dem"
+      ],
+      "citations": [
+        {
+          "source_id": "usgs_3dep_1m_dem",
+          "citation": "U.S. Geological Survey. 3D Elevation Program (3DEP) 1-metre bare-earth digital elevation model, Cook County, Illinois (lidar acquired 3 June 2017), read through the USGS Elevation Point Query Service.",
+          "url": "https://epqs.nationalmap.gov/v1/docs",
+          "archived_url": "https://www.usgs.gov/3d-elevation-program",
+          "tier": 4,
+          "tier_label": "later scholarship",
+          "what_it_supplies": [
+            "The modern bare-earth elevation, to the nearest hundredth of a foot, at any point queried"
+          ],
+          "what_it_does_not_supply": [
+            "Any elevation as of 1904 on its own authority",
+            "Where the ground has been re-graded since, which only a standing building of the period can witness"
+          ]
+        }
+      ],
+      "notes": [
+        "One grade, the mean of three present readings by the 3D Elevation Program at the gate, at Halsted Street and west of the pens (3.56 to 3.87 m above the working zero). The plain was flat and its streets and lanes lay level with the pens. No survey of 1893 was read."
+      ]
+    },
+    {
+      "id": "datum.lake_stage",
+      "group": "the vertical datum",
+      "label": "How high the 1835 water surface stood",
+      "confidence": "reconstructed",
+      "confidence_key": "lake_stage_confidence",
+      "fields": [
+        {
+          "key": "export_offset_ft_asl",
+          "value": 580.0
+        }
+      ],
+      "sources": [],
+      "citations": [],
+      "notes": [
+        "No 1835 Lake Michigan stage record located. The mid-1830s fall in a high-water phase; 580 +/- 1.5 ft ASL is the working assumption. Check NOAA/GLERL historical Michigan-Huron reconstructions to narrow it.",
+        "Z = 0.0 ft at the summer-1835 lake and river water surface"
+      ]
+    }
+  ],
+  "not_modelled": []
+}

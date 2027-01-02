@@ -26,6 +26,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { registerKTX2 } from './ktx2.js';
 import { shareImageSources, releaseSharedImage } from './shared-images.js';
 import { resolveStructureVersion } from './structure-versions.js';
+import { DISTRICTS_1893, isDistrict1893 } from './districts-1893.js';
 
 const GLB_MAGIC = 0x46546c67;   // 'glTF', little-endian
 
@@ -50,7 +51,7 @@ export function resolveBases(loc = window.location) {
 
 // T-4524. Match the actual scene, the requested year and the entry route.
 // New scenes, custom data roots and the production domain stay excluded.
-const CAMERA_SCENES = new Set(['1812', '1835', '1871', '1893', '1893_downtown', '1904', '1933']);
+const CAMERA_SCENES = new Set(['1812', '1835', '1871', '1893', ...DISTRICTS_1893, '1904', '1933']);
 export function allowsWalkCamera(scene, { hostname, pathname, search }) {
   const params = new URLSearchParams(search);
   const id = String(scene?.id);
@@ -60,7 +61,7 @@ export function allowsWalkCamera(scene, { hostname, pathname, search }) {
   if (!(preview && (local || hostname === 'dev.chicago.polecat.live'))
       && !(local && /\/renderers\/web\/(?:index\.html)?$/.test(pathname))) return false;
   const door = preview?.[1] === 'walk' ? null : preview?.[1];
-  if (door && door !== id && !(door === '1893' && id === '1893_downtown')) return false;
+  if (door && door !== id && !(door === '1893' && isDistrict1893(id))) return false;
   return id === (params.get('year') || door || '1835');
 }
 

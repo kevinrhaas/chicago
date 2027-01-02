@@ -16,6 +16,9 @@ const scenes = {
   '1871': 'State Street, shops, horses and the tracks of the horse cars',
   '1893': 'the fair at Jackson Park, the Grand Basin and rolling chairs',
   '1893_downtown': 'downtown by Congress Street, the elevated railway and cable cars',
+  '1893_englewood': 'the railroad crossing at 63rd and Wallace in Englewood, with its shops and station',
+  '1893_ashland': 'Ashland Boulevard at Jackson, a street of large houses and young elms',
+  '1893_stock_yards': 'the Union Stock Yards, their gate, cattle pens and the Exchange Building',
   '1904': 'Prairie Avenue, Eighteenth Street, carriage doors and houses',
   '1933': 'the Century of Progress fair, the lagoon and the Sky Ride',
 };

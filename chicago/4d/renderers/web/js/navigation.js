@@ -1042,7 +1042,7 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
     if (!show) return;
     const era = eraState?.address ?? eraState?.place ?? (eraWhere?.empty ? 'no streets yet' : 'no street here');
     // Until today's streets have loaded, a dash rather than a claim that there are none.
-    const today = modern ? todayText(todayState) : '—';
+    const today = modern ? todayText(todayState, modern.covers?.(player.e, player.n) ?? true) : '—';
     setReadout(streetHistoric, era);
     setReadout(streetModern, today);
 

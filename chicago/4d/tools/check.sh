@@ -5462,6 +5462,10 @@ step "July 1893 downtown ground rederives from dated readings" \
   python3 generators/downtown_1893_emit.py --check
 step "July 1893 downtown context rederives from dated readings" \
   python3 tools/build_fair_context_1893_downtown.py --check
+step "July 1893 Englewood, Ashland Boulevard and stock yards ground rederives from its specs (T-4935)" \
+  python3 generators/district_1893_emit.py --check
+step "July 1893 Englewood, Ashland Boulevard and stock yards contexts rederive from the plans (T-4935)" \
+  python3 tools/build_district_contexts_1893.py --check
 
 # T-3686. The 1871 streetscape (owner, 2026-11-21): the lamps, telegraph poles and wires and
 # hitching posts on the walks, and the street trees on the house streets, are laid from the

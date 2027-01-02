@@ -158,6 +158,18 @@ const text = (el) => [el.textContent, ...el.children.map(text)].join('');
   assert.equal(panel.children.length, 0);
 }
 
+// T-4935: every 1893 district is offered from the fair and from each of the others, and each offers the fair.
+{
+  const places = ['1893', '1893_downtown', '1893_englewood', '1893_stock_yards', '1893_ashland'];
+  for (const from of places) {
+    const doc = fakeDoc(), panel = doc.createElement('div');
+    mount(panel, { scene: { id: from, target_date: '1893-07-01' }, actions: {} },
+      { doc, storage: { setItem() {} }, wait() {}, go() {} });
+    const to = walk(panel).filter((el) => el.className.includes('nav-district') && el.href).map((el) => el.dataset.scene);
+    assert.deepEqual([...to].sort(), places.filter((id) => id !== from).sort(), `the 1893 places offered from ${from}`);
+  }
+}
+
 // A district link keeps one HERE, uses its own anchor and keeps the visitor's day.
 for (const [from, to, label, anchor] of [
   ['1893', '1893_downtown', 'Downtown Chicago', 'congress_alley_elevated_approach'],
