@@ -412,6 +412,7 @@ node life_export.mjs --year 1835 --out <export>             # browser, needs a G
 python3 life_bundle.py verify <export> --scene 1835 --source <chicago/4d>
 python3 join_people.py --figures <export>/life/dresses --out <new dir>
 python3 test_life_contract.py --export <export> --source <chicago/4d> --ground <tiles export> --work <empty dir>
+/usr/bin/python3 life_ground.py --export <export> --ground <tiles export> --source <chicago/4d>      # who stands with a shoe over an edge?
 ```
 
 Who is out of doors within 250 m of the year's walking route (`routes/`), at the scene's hour. The files lie beside a
@@ -422,6 +423,7 @@ finished export, or in a folder of their own; the town is not read again. So far
 | `LIFE.json` | the stamp: the web's files it was made from, the exporter, the hash of every file below; written last |
 | `life/people.json` | one record for each person |
 | `life/dresses/figure_<dress>.glb` | each dress once, with the movements `stand`, `talk` and `walk` |
+| `life/dresses/figure_<dress>.lod2.glb`, `.lod3.glb` | the same dress at the web's two farther levels of detail, in the same pose, without pictures |
 
 - **Nobody is placed here, but some are set aside.** The list is the page's own day (`human-days.js`); where each one stands, and a walker's
   round, are read off a second crowd made with the page's own `crowd.js`, with its clock in our hands. Whole figures the
@@ -429,7 +431,11 @@ finished export, or in a folder of their own; the town is not read again. So far
 - **Room for everybody.** The day may set two people on one spot, or a worker in the middle of a ring of talkers. The web hides that near a visitor,
   where one works, steps up or goes aside; a list that is played back cannot. So whoever would stand nearer than 65 cm to another, or to the line
   a walker takes, is moved to the nearest free spot: a worker before a talker, at most 2 m, not through a wall, into water or off a step. `web_place` keeps where the
-  web had them, and `apart` in `LIFE.json` counts them. `life_bundle.py` refuses people nearer than 60 cm.
+  web had them, `moved_for` says why (`room` or `floor`), and `apart` in `LIFE.json` counts them. `life_bundle.py` refuses people nearer than 60 cm.
+- **A floor under both shoes.** The web stands a figure by one height, so a shoe may hang over the edge of a plank walk or stand in a dip, and on the web
+  the walk has no thickness to show it. Whoever stands with the heel, middle or ball of a shoe more than 4.5 cm over or under what is drawn there is moved like the
+  crowded, and every new spot has a floor under the whole stand. On a building's own steps the web's height for them counts. `life_ground.py` looks again, with the
+  shoes of each dress as its movement has them and the tiles as they were exported: 5 cm is its limit. Walkers are not asked; their way is the web's.
 - **Who is not in it**: whoever the page calls out of a door for the moment, to talk with a group or on the way home again.
   They are on no list, and another visit has others. In two visits these were six different people within reach of the route.
 - **A person**: `id`, `dress`, `does` (stand, talk, walk, work) and `plays`, the movement to show for it; `place`
@@ -454,6 +460,9 @@ finished export, or in a folder of their own; the town is not read again. So far
   of speed to go with the path; `stride_m`, `strides` and `seconds` say how long it is. A movement's last pose is its first:
   `walk` is two whole strides, `stand` and `talk` are 8 and 10 seconds whose first two are faded in from what came after the
   end. It moves on the spot and faces +z in the file.
+- **The farther levels come from the page too.** The web cuts waistcoats, collars and sleeves in the browser, at every level; the `.lod2.glb` and `.lod3.glb` among its
+  assets hold the cloth as it was before. A dress joined from those has a waistcoat that ends under the chest beyond 30 m. `test_join_people.py` measures the cloth over both
+  shoulders at all three levels: at least 2 cm wide from front to back, with no shirt, braces or skin through it.
 - **Work is not recorded**: those people have `plays: stand` and `work_not_recorded`. `carries` says what a haul has in hand.
   People on or with a wagon are in `left_out`.
 - **Unchanged sources write nothing**, as for the tiles; `--check` says what is stale, and a forced second export is the
@@ -512,23 +521,29 @@ All of them can be changed while the app runs.
 **Skin gets more of the sky.** The web lights skin with 2.1 times the sky's share (`human-skin.js`); without that a face was half as bright as the coat
 under it. The skin surface adds what is missing from the level's own sky light, as light of its own.
 
-**How it was held, on 1 January 2027** (the 18 tiles along Lake Street, 400 people, a packaged app, M5 Max):
+**How it was held, on 2 January 2027** (the 18 tiles along Lake Street, 400 people, a packaged app, M5 Max; the cost is that of 1 January and was not measured again):
 
 | | |
 |---|---|
 | place, at eight held clocks and while flying 830 m | at most 3.2 cm from `people.json`, 0.04 degrees |
-| doubled or missing | nobody, in 2,476 pictures of the flight |
-| nearest two who stand | over 0.6 m; 33 pairs were nearer before, counting who stood in a walker's way; 30 people were moved for it by at most 0.8 m |
+| doubled or missing | nobody, in 2,467 pictures of the flight |
+| nearest two who stand | over 0.6 m; 33 pairs were nearer before, counting who stood in a walker's way; 26 people were moved for it, and 29 for a floor, by at most 1.2 m |
+| a floor under both shoes, by the export | all 271 who stand; 21 had a shoe over or under it before |
+| the app's solid ground under their feet | 98.2% of 3,200 places within 5 cm; `hold` wants 97% |
+| the waistcoat over the shoulder, at its narrowest | 5.1, 2.7 and 3.0 cm at the three levels; before, 2.1, 0 and 0 |
 | what plays | the movement, and the moment in it within 3 ms, read back from the engine and not worked out again |
-| drawn smeared at rest | 121 of 158,549 pictures of a walker at rest (208 in another run): one each when somebody 70 m off or farther stops, told one picture late, under a third of a pixel |
-| a resting walker close up | 0.88 as sharp as with the clock held; 0.72 before they were sent once more |
+| drawn smeared at rest | 172 of 158,511 pictures of somebody at rest (121 and 208 in other runs): one each when somebody 70 m off or farther stops, told one picture late, under a third of a pixel |
+| a resting walker close up | 0.89 as sharp as with the clock held; 0.72 before they were sent once more |
 | a shoe that is down | at most 1.9 cm in a whole stride, 1.35 cm more than in the file |
 | own colours, read off pictures without light | 35 of 36 people match their own best; the last stands behind a fence |
 | cost along `lake_street` | 0.7 to 1.1 ms of graphics time in 13 to 16 at 3840x2160, 0.07 ms of the game thread; four runs each way, in neighbouring pairs 0.74, 0.74 and 1.08 ms. The fourth pair gave 3.3 and does not count: between its two runs the whole Mac grew 3 ms slower, and stayed so without people too. At 1600x900 the app keeps to 120 pictures a second, the chip idles and the cost does not show |
 
-A few stand where the app's solid ground is not what is drawn under them: 19 of 400. 17 of them are where the web has them: most 5 to 12 cm off, on a board walk, and three
-where something solid rises 27 to 59 cm above their feet. Two came there when they were moved for room: `taylor_augustine` has a shoe over the edge of a plank walk, 11 cm up,
-and `rinhart_james_h` is 6 cm over a dip. `hold` wants 97% within 5 cm and finds 96.97%, so **this one check fails**; the exporter should ask for a floor under both shoes.
+At some moment 14 of 400 are where the app's solid ground is not what is drawn under them, three who stand and eleven on a walker's way. `nelson_john_m` and `rc_sullivan_mary` (moved 20 cm for room) have
+their middle over a gap between two boards, which bear both shoes. `milow_john` stands in a fence, as on the web, whose rail is 27 cm above his feet; the others walk, and pass an edge
+or something solid that rises 46 to 59 cm.
+
+**To see a farther level close up** use the engine's `r.ForceLOD 1` or `2`, not `Level1M`: set to a metre or two that left the dresses with a hat at the nearest level,
+probably because the engine holds such a size on the screen only up to 8.
 
 **Measure the cost where the chip is busy**: `life_app.py cost --res 3840x2160 --also ',r.ScreenPercentage 100'`. Compare runs next to each other, not
 days apart. **Single slow pictures come with and without people**: the slowest of a run was 21 to 38 ms with them and 16 to 34 without here, and up to 118 ms with them in another reader's
@@ -536,7 +551,9 @@ runs. What makes them is not known.
 
 **Not the web's yet**: everybody in a dress has its one face, build and cut of hair; `looks.build` and `looks.hair_cut` are in the export
 and are not drawn. Cloth is plain: no weave, pattern, fold or braces as on the web's nearest figures. Work is shown as standing. What a haul
-has in hand, and whoever is on or with a wagon, are not there. Nobody looks at the visitor or steps aside. The vest leaves a little of the shoulder bare under the arm, which a visitor sees from two metres.
+has in hand, and whoever is on or with a wagon, are not there. Nobody looks at the visitor or steps aside. Under a raised arm
+a little skin shows at the armhole; at the farthest level a patch of it, some 4 cm, comes through a talker's sleeve; and the dress `settler` shows a thin line of its shirt through the seat of the trousers
+(on the web too, at its farthest level).
 
 **Do not look for the same people in the same places** in a pair of pictures. Walkers whom the web has made whole figures run on a clock of their own there. Who stands is moved
 there too, near the visitor: along Lake Street, at 19 spots, 45 stood where the app has them, 23 elsewhere, most of them a step forward, and 21 were on the web only.
