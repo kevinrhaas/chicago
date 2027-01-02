@@ -268,6 +268,26 @@ ok('it says what was never drawn', Object.keys(omitted).some((k) => /shut.*not d
   ok('that surface has a name of its own and the rest of the first, and the fourth number stays', parts[1].mat.id === 'bark_012345678010' && parts[1].mat.json.name === parts[1].mat.id && parts[1].mat.json.doubleSided && mat.json.name === mat.id && parts[0].d.C[3] === 9 * 257 && parts[1].d.C[3] === 7 * 257 && parts.every((p) => p.d.times === undefined && p.d.coded));
   ok('a shape with no such corner stays as it was, and one above 4 is counted', timesOf(1) === 1 && timesOf(1.05) === 1 && timesOf(1.06) === 1.25 && timesOf(9) === 4 && brightOnes(mat, { C: d.C, I: d.I })[0].mat === mat && (g.attributes.color.setX(0, 5), readDraw(new THREE.Mesh(g, m), at, m, { notes }), notes.coloursClamped === 1));
 }
+/* a piece stretched where it is set down */
+{
+  const { leanOf, readDraw } = await import('./tile_capture.js'), read = (g) => readDraw(new THREE.Mesh(g, plain()), new THREE.Matrix4(), plain()), slopes = new THREE.BufferGeometry();
+  slopes.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-0.5, 0, 0.5, 0, 1, 0.5, 0, 1, -0.5, 0, 1, 0.5, 0.5, 0, 0.5, 0.5, 0, -0.5]), 3)); slopes.computeVertexNormals(); const roof = [read(slopes)], box = [read(new THREE.BoxGeometry(1, 1, 1))];
+  const want = Math.atan2(2, 1) - Math.atan2(2 / 8, 1), got = leanOf(roof, [[8, 1, 12]]);
+  ok('a gable drawn out to a low roof is found by how far its light would lie wrong', Math.abs(got - want * 180 / Math.PI) < 0.01, got.toFixed(2));
+  ok('one only made larger is not, nor a box however it is drawn out', leanOf(roof, [[3, 3, 3]]) === 0 && leanOf(box, [[9, 1, 4]]) < 1e-4 && leanOf(roof, []) === 0);
+}
+/* a roof wound inside out */
+{
+  const { insideOut, withTurned, readDraw } = await import('./tile_capture.js'), at = new THREE.Matrix4(), read = (g) => readDraw(new THREE.Mesh(g, plain()), at, plain());
+  const turned = (g) => { const i = g.index.array; for (let t = 0; t < i.length; t += 3) [i[t + 1], i[t + 2]] = [i[t + 2], i[t + 1]]; const n = g.attributes.normal.array; for (let k = 0; k < n.length; k++) n[k] = -n[k]; return g; };
+  const roof = () => new THREE.ConeGeometry(8, 3, 4, 1, true).translate(0, 6, 0), walls = read(new THREE.BoxGeometry(8, 4, 8).translate(0, 2, 0)), ground = read(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2)), good = read(roof()), bad = read(turned(roof()));
+  const count = (...l) => insideOut(l.map((d) => ({ d, both: false, ground: d === ground }))).map((f) => f.length), faces = good.I.length / 3;
+  ok('the slopes of a roof that looks down under the open sky are found, every one', count(walls, bad, ground).join() === `0,${faces},0`, count(walls, bad, ground).join());
+  ok('a roof that looks up, a closed body and its underside over the air are left one-sided', count(walls, good, ground).join() === '0,0,0' && count(read(new THREE.BoxGeometry(4, 1, 4).translate(0, 9, 0))).join() === '0');
+  ok('so is a ceiling with a roof over it, and what is drawn from both sides already', count(bad, read(roof().translate(0, 0.3, 0)))[0] === 0 && insideOut([{ d: bad, both: true }])[0].length === 0);
+  const both = withTurned(bad, insideOut([{ d: bad }])[0]), half = bad.I.length, up = (t) => { const [a, b, c] = [0, 1, 2].map((k) => new THREE.Vector3().fromArray(both.P, both.I[t + k] * 3)); return b.sub(a).cross(c.sub(a)).y > 0 && both.N[both.I[t] * 3 + 1] > 0; };
+  ok('they are laid on once more, turned: the web\'s own faces first, then the ones seen from above', both.I.length === 2 * half && [...Array(half / 3).keys()].every((t) => !up(t * 3) && up(half + t * 3)));
+}
 /* what the web's shaders change is carried, or named as missing */
 {
   const { judge, table } = await import('./web_shaders.mjs'), rules = { 'halls.js': [{ name: '^hall', as: 'Hall1933' }], 'soot.js': [{ gap: 'no soot' }], 'night.js': [{ gone: 'by day' }], 'both.js': [{ name: '^hall', as: 'Front1933' }] };

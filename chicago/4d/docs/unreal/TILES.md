@@ -212,6 +212,17 @@ the code that draws a layer is the code that exports it, and nothing is placed h
   loses nothing of its 8 bits. Up to 1.05 is let go: most trunks have no more. What it shows is the blossom of front-yard shrubs (cut to half
   its light in 1904), hedge shoots and potted flowers in 1933, garden leaves in 1812. `notes.coloursAbove` counts the corners by surface over the whole town that was read, and
   `notes.coloursClamped` what even 4 does not hold (nothing in the exports made so far). 1871's shop fronts have a way of their own (`over`).
+- **Roofs wound inside out.** 1933 winds the slopes of one hipped roof (east 2125, north -4030) downwards on a one-sided surface. So the web
+  draws not the near slope but the underside of the far one, which its even light from below makes look like a roof; Unreal had it black.
+  A one-sided face that looks down with nothing above it is laid on once more, turned (`tile_capture.js` `insideOut`), without naming any
+  piece: a body that is closed above has no such face and stays one-sided. `notes.insideOut` counts them: 3,812 faces (2,582 m2) in six
+  tiles of 1933, 294 (76 m2) in nine of 1904, 61 (62 m2) in nine of 1893's downtown, none in four of 1812 and two of 1835.
+  In nine tiles of the 1893 fair 719 (851 m2) are counted but left: their corners also say which way a face looks. 1871 was not counted.
+- **Pieces drawn out where they stand.** One gable of 1 by 1 by 1 m is set down as every roof, 13 by 3 by 15 m say. Unreal turns its normals
+  and leaves the stretch out, where three.js divides by it, so a low roof was lit as a steep one: the side away from the sun was black.
+  1933's surfaces that know a piece's own sides set it right (`web_fair33.STRETCHED`). Of the others, the export marks those worn by a shape
+  whose normals would lie 10 degrees off or more (`stretched`: 1904's gable roofs), and they wear `M_Year_Stretched`. Trees (mostly 2 to 6 degrees) and
+  1871's houses (up to 7 on the whole of one, 20 on a slope) are left. The photographs, patches and masks of the other years do not look at the mark.
 
 ## The fair scenes
 
@@ -620,8 +631,6 @@ Every year, or several:
   - Cost, against the same nine tiles with the shaders' work taken out, runs of the two taken in turn (one run differs from the next by more
     than the cost): standing at two spots 0.5 and 0.6 ms of the GPU's time a frame at 1920 by 1080, 0.6 and 1.0 ms at 3840 by 2160; walking
     0.1 to 0.6 ms. The shaders themselves are 0.1 to 0.2 ms of it, the rest is the engine's gathering of bounced light.
-  - Known fault: one hipped roof is black (east 2125, north -4030). The web winds its slopes downwards, so both show their undersides, which
-    Unreal leaves in the dark.
 
 ### How a translated text is tested
 

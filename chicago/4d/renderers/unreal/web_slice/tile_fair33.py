@@ -73,10 +73,11 @@ def surface(variant, said, assets, tile_m, m, node, join, custom, picture, facto
     # middle of its tile, and its metres are the town's: the web does not know tiles, and a joint runs on from one to the next.
     ownframe = not has(variant, ('Ground', 'Uv', 'Walk1933'))
     if ownframe:
-        axes = []
+        axes, sides = [], {}
         for i, v in enumerate(((1, 0, 0), (0, 0, 1), (0, 1, 0))):
             t = node('Transform', -1600, 8800 + 100 * i, transform_source_type=V.TRANSFORMSOURCE_INSTANCE, transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_WORLD)
             join(node('Constant3Vector', -1900, 8800 + 100 * i, constant=unreal.LinearColor(*v, 1)), '', t, '')
+            sides['XYZ'[i]] = (t, '')
             axes.append((custom('return A.xzy;', -1400, 8800 + 100 * i, 'CMOT_FLOAT3', A=(t, '')), ''))
         within = node('TransformPosition', -1600, 9100, transform_source_type=PS.TRANSFORMPOSSOURCE_WORLD, transform_type=PS.TRANSFORMPOSSOURCE_INSTANCE)
         join(here, '', within, '')
@@ -86,6 +87,7 @@ def surface(variant, said, assets, tile_m, m, node, join, custom, picture, facto
         at = custom(f'''float3 Long = float3(length(X), length(Y), length(Z)), At = L.xzy / 100 * Long, From = O.xzy / 100;
 bool Tile = all(abs(Long - 1) < 0.001) && X.x > 0.99999 && Y.y > 0.99999 && all(abs(frac(From.xz / {tile_m}) - 0.5) < 0.0001) && abs(From.y) < 0.01;
 return Tile ? At + From : At;''', -1100, 9100, 'CMOT_FLOAT3', L=(within, ''), O=(origin, ''), X=axes[0], Y=axes[1], Z=axes[2])
+        normal = custom(web_fair33.STRETCHED, -1500, 8300, 'CMOT_FLOAT3', N=(normal, ''), **sides)
     else:
         axes = [(node('Constant3Vector', -1400, 8800 + 100 * i, constant=unreal.LinearColor(*v, 1)), '') for i, v in enumerate(((1, 0, 0), (0, 1, 0), (0, 0, 1)))]
         at = axes[0][0]

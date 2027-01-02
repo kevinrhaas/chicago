@@ -437,6 +437,54 @@ export function laidOn(d, grounds, near_by = () => true, { least = 0.002, near =
   return made;
 }
 
+/** Faces of one-sided shapes that look down with nothing over them, as corner lists by part: the slopes of a roof wound inside out. The web does not draw them from above; one sees through the near slope
+ *  to the underside of the far one, which the web's even light from below makes look like a roof and which in Unreal is black. In a shape that is closed above, every face that looks down has one over it that looks up.
+ *  `parts`: [{ d, both, ground }], `both` a surface drawn from both sides. What lies on the ground is left: the ground itself closes it. A face that lies level with a found one beside it goes with it. */
+export function insideOut(parts, { least = 0.05, over = 0.02, off = 0.5, cell = 4 } = {}) {
+  const found = parts.map(() => []), asked = [], grid = new Map(), at = (d, t) => [0, 1, 2].map((c) => { const v = d.I[t + c] * 3; return [d.P[v], d.P[v + 1], d.P[v + 2]]; });
+  const look = ([a, b, c]) => { const u = b.map((v, i) => v - a[i]), w = c.map((v, i) => v - a[i]), n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], l = Math.hypot(...n); return l > 0 ? { n: n.map((v) => v / l), m2: l / 2 } : null; };
+  const key = (x, z) => `${Math.floor(x / cell)},${Math.floor(z / cell)}`;
+  parts.forEach(({ d, both, ground }, i) => { if (!both && !ground) for (let t = 0; t < d.I.length; t += 3) { const T = at(d, t), f = look(T); if (f && f.m2 > least && f.n[1] < -0.3) asked.push({ i, t, T, n: f.n }); } });
+  if (!asked.length) return found;
+  for (const q of asked) { const mid = [0, 1, 2].map((c) => (q.T[0][c] + q.T[1][c] + q.T[2][c]) / 3); q.spots = [mid, ...q.T.map((p) => p.map((v, c) => (v + mid[c]) / 2))]; for (const [x, , z] of q.spots) grid.set(key(x, z), []); }
+  parts.forEach(({ d, both, ground }) => {
+    for (let t = 0; t < d.I.length; t += 3) {
+      const T = at(d, t), f = look(T); if (!f || (!both && !ground && f.n[1] <= 0)) continue;      // what itself looks down closes nothing
+      const [x0, x1, z0, z1] = [0, 2].flatMap((c) => { const v = T.map((p) => Math.floor(p[c] / cell)); return [Math.min(...v), Math.max(...v)]; }), D = (T[1][0] - T[0][0]) * (T[2][2] - T[0][2]) - (T[2][0] - T[0][0]) * (T[1][2] - T[0][2]);
+      if (Math.abs(D) < 1e-9) continue; const put = (l) => l.push({ T, D, ground });
+      if ((x1 - x0 + 1) * (z1 - z0 + 1) > grid.size) { for (const [k, l] of grid) { const [x, z] = k.split(',').map(Number); if (x >= x0 && x <= x1 && z >= z0 && z <= z1) put(l); } } else for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) { const l = grid.get(`${x},${z}`); if (l) put(l); }
+    }
+  });
+  const closed = ([x, y, z]) => grid.get(key(x, z)).some(({ T: [a, b, c], D, ground }) => {
+    const u = ((x - a[0]) * (c[2] - a[2]) - (c[0] - a[0]) * (z - a[2])) / D, v = ((b[0] - a[0]) * (z - a[2]) - (x - a[0]) * (b[2] - a[2])) / D;
+    return u > -1e-6 && v > -1e-6 && u + v < 1 + 1e-6 && a[1] + u * (b[1] - a[1]) + v * (c[1] - a[1]) > y + (ground ? -off : over);
+  });
+  const open = asked.filter((q) => q.spots.filter((p) => !closed(p)).length >= 2), beside = new Map(), corner = (p) => p.map((v) => Math.round(v * 1000)).join(',');
+  for (const q of asked) q.T.forEach((p, c) => { const e = [corner(p), corner(q.T[(c + 1) % 3])].sort().join('|'); if (!beside.has(e)) beside.set(e, []); beside.get(e).push(q); (q.edges ??= []).push(e); });
+  const have = new Set(open); for (const q of open) for (const e of q.edges) for (const r of beside.get(e)) if (!have.has(r) && r.i === q.i && r.n.reduce((s, v, c) => s + v * q.n[c], 0) > 0.999) { have.add(r); open.push(r); }
+  for (const { i, t } of open) found[i].push(t); for (const l of found) l.sort((p, q) => p - q);
+  return found;
+}
+/** By how many degrees a shape's normals lie wrong, over its faces and placements, when they are turned with the placement and its stretch is left out. three.js divides by the stretch; Unreal does not,
+ *  and a gable of one by one by one drawn out to a low roof keeps the steep one's light. `stretches`: [x, y, z] of its placements. */
+export function leanOf(parts, stretches) {
+  let sum = 0, all = 0; const odd = stretches.map((s) => s.map(Math.abs)).filter((s) => Math.min(...s) > 0);
+  for (const s of odd) { const even = Math.max(...s) < Math.min(...s) * 1.02;
+    for (const { P, N, I } of parts) for (let t = 0; t < I.length; t += 3) {
+      const [a, b, c] = [0, 1, 2].map((k) => [0, 1, 2].map((q) => P[I[t + k] * 3 + q] * s[q])), u = b.map((v, q) => v - a[q]), w = c.map((v, q) => v - a[q]), m2 = Math.hypot(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]) / 2; all += m2; if (even) continue;
+      const n = [0, 1, 2].map((q) => N[I[t] * 3 + q]), r = n.map((v, q) => v / s[q]), l = Math.hypot(...n) * Math.hypot(...r); if (l > 0) sum += m2 * Math.acos(Math.min(1, n.reduce((v, x, q) => v + x * r[q], 0) / l)) * 180 / Math.PI;
+    } }
+  return all ? sum / all : 0;
+}
+const LEANS = 10;
+/** `d` with the faces that begin at `list` once more, turned to the other side: the closed rest of the shape stays one-sided. */
+export function withTurned(d, list) {
+  if (!list.length) return d;
+  const more = subset(d, list.map((t) => t / 3)); for (let i = 0; i < more.N.length; i++) more.N[i] = -more.N[i];
+  for (let t = 0; t < more.I.length; t += 3) { const k = more.I[t + 1]; more.I[t + 1] = more.I[t + 2]; more.I[t + 2] = k; }
+  return joinParts([d, more]);
+}
+
 /** Keep the triangles `keep(t)` names, compacted. */
 function subset(d, tris) {
   const map = new Int32Array(d.P.length / 3).fill(-1); let used = 0; const I = new Uint32Array(tris.length * 3);
@@ -1222,7 +1270,7 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
     // A sliver of a layer may lie wholly under another; twenty triangles of one do not.
     if (n >= 20 && (rec.drawn < (k === 'outer' ? 0.5 : 0.9) || Math.max(...rec.mean ?? [0]) < 8 || changed === 0)) notes.badBakes.push(`${k} ${role} ${JSON.stringify(rec)}`);
   }
-  const materials = new Map(), sized = new Map(), out = { tiles: {}, prototypes: {}, materials: {}, census, notes, shaders: covered };
+  const materials = new Map(), sized = new Map(), stretches = new Map(), stretched = new Set(), out = { tiles: {}, prototypes: {}, materials: {}, census, notes, shaders: covered };
   for (const k of [...tiles.keys()].sort()) {
     const t = tiles.get(k), [ox, oz] = originOf(k), meshes = [], own = [], ownTex = [];
     const groundish = [...t.draws.values()].filter((g) => ['ground', 'ground_base', 'drape'].includes(g.mat.id));
@@ -1254,6 +1302,12 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
       const s = rect.span * (1 + 2 * MARGIN), x0 = rect.x - ox - s / 2, z1 = rect.z - oz + s / 2;
       for (const p of g.parts) { p.UV = new Float32Array(p.P.length / 3 * 2); for (let i2 = 0, q = 0; i2 < p.P.length; i2 += 3, q += 2) { p.UV[q] = (p.P[i2] - x0) / s; p.UV[q + 1] = (z1 - p.P[i2 + 2]) / s; } }
     }
+    // A roof wound inside out is drawn from above too. Not where a corner also carries its face's own way to look (1893): that is counted only.
+    if (k !== 'outer') {
+      const all = [...t.draws.values()].flatMap((g) => g.parts.map((d, i) => ({ g, i, d, both: !!g.mat.json?.doubleSided || g.mat.id === 'drape', ground: groundish.includes(g) })));
+      insideOut(all).forEach((list, q) => { if (!list.length) return; const { g, i, d } = all[q], kept = d.UV2 ? 'left_as_the_web_has_them' : 'turned', m2 = sizeOf({ P: d.P, I: list.flatMap((c) => [d.I[c], d.I[c + 1], d.I[c + 2]]) });
+        const e = ((notes.insideOut ??= {})[kept] ??= {})[`${g.layer}: ${g.mat.id}`] ??= { faces: 0, m2: 0 }; e.faces += list.length; e.m2 = r5(e.m2 + m2); if (!d.UV2) g.parts[i] = withTurned(d, list); });
+    }
     // One mesh per layer and material, parts in the order of their own hashes.
     const names = new Map(), rows = [];
     for (const g of [...t.draws.values()].sort((p, q) => (p.layer + p.mat.id < q.layer + q.mat.id ? -1 : 1))) {
@@ -1283,7 +1337,7 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
     if (own.length) await put(`tiles/${k}/ground.glb`, writeGlb({ meshes: [], ...swatches(own.map((m, i) => ({ name: m.name, pbrMetallicRoughness: { baseColorTexture: { index: i }, metallicFactor: 0, roughnessFactor: 1 }, alphaMode: 'MASK', alphaCutoff: 0.5, doubleSided: true }))), textures: ownTex }));
     if (t.instances.size || t.structures.length) {
       const inst = [...t.instances.values()].sort((p, q) => (p.layer + p.prototype < q.layer + q.prototype ? -1 : 1));
-      for (const i of inst) { i.rows.sort((p, q) => { for (let c = 0; c < p.length; c++) if (p[c] !== q[c]) return p[c] - q[c]; return 0; }); rec.instances[i.layer] = (rec.instances[i.layer] || 0) + i.rows.length; sized.set(i.prototype, (sized.get(i.prototype) ?? 0) + i.rows.reduce((m, r) => m + Math.abs(r[7] * r[8] * r[9]) ** (2 / 3), 0)); }
+      for (const i of inst) { i.rows.sort((p, q) => { for (let c = 0; c < p.length; c++) if (p[c] !== q[c]) return p[c] - q[c]; return 0; }); rec.instances[i.layer] = (rec.instances[i.layer] || 0) + i.rows.length; const some = stretches.get(i.prototype) ?? []; for (const r of i.rows) if (some.length < 200) some.push([r[7], r[8], r[9]]); stretches.set(i.prototype, some); sized.set(i.prototype, (sized.get(i.prototype) ?? 0) + i.rows.reduce((m, r) => m + Math.abs(r[7] * r[8] * r[9]) ** (2 / 3), 0)); }
       await put(`tiles/${k}/instances.json`, enc.encode(JSON.stringify({ frame: 'renderer world minus origin: x east, y up, z south, metres; [x,y,z, qx,qy,qz,qw, sx,sy,sz(, r,g,b)]', origin: [ox, 0, oz], instances: inst, structures: t.structures })));
     }
     if (plants.has(k)) await put(`tiles/${k}/flora.json`, enc.encode(JSON.stringify({ note: 'one row a plant: what the web dealt, and the shared shape it stands as here', scene_date_layer: 'flora.js, 1 July noon', plants: plants.get(k).sort((p, q) => p.e - q.e || p.n - q.n || (p.set < q.set ? -1 : 1)) })));
@@ -1293,12 +1347,13 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
   mark('tiles');
   for (const p of [...prototypes.values()].filter((q) => q.count).sort((x, y) => (x.id < y.id ? -1 : 1))) {
     const mats = [...new Set(p.levels.flatMap((l) => l.parts.map((q) => q.mat.id)))].sort(); for (const l of p.levels) for (const q of l.parts) { materials.set(q.mat.id, q.mat); cover(q.mat.id, q.mat.patched, l === p.levels[0] ? (sized.get(p.id) ?? 0) * sizeOf(q.d) : 0); }
+    if (leanOf(p.levels[0].parts.map((q) => q.d), stretches.get(p.id) ?? []) >= LEANS) for (const l of p.levels) for (const q of l.parts) stretched.add(q.mat.id);
     await put(`prototypes/${p.id}.glb`, writeGlb({ meshes: p.levels.map((l, i) => ({ name: `${p.id}_L${i}`, primitives: l.parts.map((q) => ({ ...q.d, material: mats.indexOf(q.mat.id) })) })), materials: mats.map((name) => ({ name })) }));
     out.prototypes[p.id] = { kind: p.kind, instances: p.count, gone_beyond_m: p.gone, ...(/^flora |railway-tufts/.test(p.kind) ? { casts_shadow: false } : {}), ...(p.solid ? { solid: true } : {}), materials: mats, levels: p.levels.map((l) => ({ distance_m: l.distance_m, triangles: l.parts.reduce((n, q) => n + q.d.I.length / 3, 0) })) };
   }
   for (const [id, m] of [...materials].sort((p, q) => (p[0] < q[0] ? -1 : 1))) {
     await put(`materials/${id}.glb`, await materialFile(m));
-    out.materials[id] = { vertex_colours: m.vertexColours, textures: m.textures.length, ...(m.fades ? { soft_edges: true } : {}), ...(m.over ? { over: m.over } : {}), ...(m.times ? { corner_times: m.times } : {}), ...(m.photo ? { photo: m.photo, numbers: "TEXCOORD_1.x the photograph's layer, -1 for none" } : {}), ...(m.second ? { second: m.second.of, numbers: `TEXCOORD_1 ${m.second.of}, times ${m.second.times}` } : {}), ...notes.fair?.recipes[m.of ?? id] };
+    out.materials[id] = { vertex_colours: m.vertexColours, textures: m.textures.length, ...(m.fades ? { soft_edges: true } : {}), ...(m.over ? { over: m.over } : {}), ...(m.times ? { corner_times: m.times } : {}), ...(stretched.has(id) ? { stretched: true } : {}), ...(m.photo ? { photo: m.photo, numbers: "TEXCOORD_1.x the photograph's layer, -1 for none" } : {}), ...(m.second ? { second: m.second.of, numbers: `TEXCOORD_1 ${m.second.of}, times ${m.second.times}` } : {}), ...notes.fair?.recipes[m.of ?? id] };
   }
   if (notes.ground && !notes.ground.points && (!ONLY_LAYERS || ONLY_LAYERS.includes('terrain'))) throw new Error('the check of the ground found no ground in any tile');
   if (notes.ground?.twice) throw new Error(`the ground is drawn at two heights at ${notes.ground.twice} of ${notes.ground.points} places in ${notes.ground.tiles} tiles, up to ${notes.ground.widest_m} m apart at e ${notes.ground.at[0]}, n ${notes.ground.at[1]}: it would stand above what the web lays on it`);

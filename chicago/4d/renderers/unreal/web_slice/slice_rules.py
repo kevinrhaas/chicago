@@ -194,7 +194,9 @@ def year_surface(name, was, record=None):
         return 'FairStreet', two
     # Seed heads, stalks and flower eyes: the web draws them without gloss (flora.js, Lambert). With
     # the usual gloss a dull sky lay as a grey film on a cattail's dark brown.
-    return ('Matt' if name.replace('-', '_').startswith('flora_solid') else 'Opaque'), two
+    if name.replace('-', '_').startswith('flora_solid'):
+        return 'Matt', two
+    return ('Stretched' if (record or {}).get('stretched') else 'Opaque'), two      # set down drawn out, so its light is set right (web_fair33.STRETCHED)
 
 
 # What light passed through a leaf keeps of the leaf's colour: greener leaves send on a yellower light.

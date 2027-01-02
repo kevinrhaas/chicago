@@ -317,7 +317,7 @@ class Parts:
             join(whole, '', e, '')
 
 
-def make(name, blend, two_sided, water=False, leaves=False, matt=False, street=None, ground=None, relief=None, soft=False, crown=False, tree=False, front=None, photo=None, card=False, south=None, fair93=None, fair33=None, patch=None):
+def make(name, blend, two_sided, water=False, leaves=False, matt=False, street=None, ground=None, relief=None, soft=False, crown=False, tree=False, front=None, photo=None, card=False, south=None, fair93=None, fair33=None, patch=None, stretched=False):
     path = f'{HOME}/{name}'
     if lib.does_asset_exist(path):
         return unreal.load_asset(path)
@@ -513,6 +513,15 @@ def make(name, blend, two_sided, water=False, leaves=False, matt=False, street=N
             join(node('Constant3Vector', -700, 900, constant=unreal.LinearColor(0, 0, 1, 1)), '', lies, 'A')
             join(picture('NormalTexture', FLAT, S.SAMPLERTYPE_NORMAL, 950), 'RGB', lies, 'B')
             join(node('ScalarParameter', -700, 1050, parameter_name='NormalScale', default_value=1.0), '', lies, 'Alpha')
+            if stretched:
+                way, to = unreal.MaterialVectorCoordTransformSource, unreal.MaterialVectorCoordTransform
+                turned, sides, back = node('Transform', -300, 950, transform_source_type=way.TRANSFORMSOURCE_TANGENT, transform_type=to.TRANSFORM_WORLD), {}, node('Transform', 0, 950, transform_source_type=way.TRANSFORMSOURCE_WORLD, transform_type=to.TRANSFORM_TANGENT)
+                join(lies, '', turned, '')
+                for i, k in enumerate('XYZ'):
+                    sides[k] = (node('Transform', -300, 1100 + 100 * i, transform_source_type=way.TRANSFORMSOURCE_INSTANCE, transform_type=to.TRANSFORM_WORLD), '')
+                    join(node('Constant3Vector', -500, 1100 + 100 * i, constant=unreal.LinearColor(*(float(i == q) for q in range(3)), 1)), '', sides[k][0], '')
+                join(custom(web_fair33.STRETCHED, -150, 950, 'CMOT_FLOAT3', N=(turned, ''), **sides), '', back, '')
+                lies = back
             MEL.connect_material_property(lies, '', P.MP_NORMAL)
         if not (relief or ground or leaves):      # how much of the sky a joint or a hollow sees: the web's paving and ballast bring a picture of it
             sees = node('LinearInterpolate', -500, 1150)
@@ -577,6 +586,9 @@ for start_, kind_ in rules.SOUTH.items():
     if kind_ not in web_south.LOTS and any(k_.startswith(start_) for k_ in PAVINGS):
         for ds_ in (False, True):
             KINDS[kind_, ds_] = make(f"M_Year_{kind_}{'_DS' if ds_ else ''}", B.BLEND_MASKED if kind_ in web_south.MASKED else B.BLEND_OPAQUE, ds_, south=kind_)
+if any(v_.get('stretched') for v_ in PAVINGS.values()):
+    for ds_ in (False, True):
+        KINDS['Stretched', ds_] = make(f"M_Year_Stretched{'_DS' if ds_ else ''}", B.BLEND_OPAQUE, ds_, stretched=True)
 WEAR93 = {k_: web_fair93.surface_of(k_) for k_ in PAVINGS if web_fair93.surface_of(k_)}      # the 1893 fair's finishes
 FAIR93 = None
 if WEAR93:

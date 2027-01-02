@@ -239,6 +239,8 @@ class YearPlants(unittest.TestCase):
         for was in ('M_Default_Mask', 'M_Default_Mask_DS'):
             self.assertEqual(rules.year_surface('railway_cinders_softedge_0123456789ab', was), ('SoftEdge', was.endswith('_DS')))
         self.assertEqual(rules.year_surface('railway_cinders_0123456789ab', 'M_Default')[0], 'Opaque')
+        self.assertEqual(rules.year_surface('mat_0123456789ab', 'M_Default_DS', {'stretched': True}), ('Stretched', True))
+        self.assertEqual(rules.year_surface('mat_0123456789ab', 'M_Default_Mask', {'stretched': True})[0], 'Mask')
 
     def test_heads_wear_no_gloss_and_leaves_let_light_through(self):
         for name, was, want in (('flora_solid_2e74830fca62', 'M_Default_DS', ('Matt', True)), ('flora_sward_6068d5005851', 'M_Default_Mask_DS', ('Leaves', True)),
@@ -1113,6 +1115,16 @@ class Fair1933(unittest.TestCase):
                          First=vec4(*k[:4]), Second=vec4(*k[4:]), Texture2DArraySampleBias=sample, Texture2DSampleBias=sample, Texture2DSampleGrad=sample,
                          View=mock.Mock(MaterialTextureMipBias=0), **pins, **{n + s: n + s for n in code['textures'] for s in ('', 'Sampler')})
         return space['Seen'], space['Bent'].xzy, space['Rough'], space['Metal']
+
+    def test_a_stretched_piece_is_lit_by_the_slope_it_has(self):
+        """A gable of one by one by one is drawn out to a shed's low roof. Unreal turns its normal and forgets the stretch; the web does not."""
+        for normal, stretch in (((-0.887, 0.46, 0.0), (4.2, 1.1, 6.0)), ((0.887, 0.46, 0.0), (9.0, 3.5, 14.0)), ((0.2, 0.3, 0.93), (2.0, 3.0, 1.5)), ((0.3, 0.9, 0.1), (1.0, 1.0, 1.0))):
+            q = self.spot(normal=normal, stretch=stretch)
+            engine = sums.M([sums.WORDS['normalize'](x) for x in q['axes']]) * q['n']
+            got = sums.run('float3 Lit = ' + web_fair33.STRETCHED[len('return '):], N=engine.xzy, **{k: x.xzy for k, x in zip('XYZ', q['axes'])})['Lit'].xzy
+            self.assertTrue(all(abs(float(a) - float(b)) < 1e-6 for a, b in zip(got.c, q['out'].c)), (normal, stretch))
+            self.assertEqual(float(sums.WORDS['dot'](engine, q['out'])) < 0.99, stretch != (1.0, 1.0, 1.0))
+        self.assertIn('web_fair33.STRETCHED', (SLICE / 'tile_fair33.py').read_text())
 
     def same(self, web, here, within=2e-3):
         for what, a, b in zip(('colour', 'normal', 'gloss', 'metal'), web, here):

@@ -44,6 +44,12 @@ ASKED = {'sidewalk': 'south-side-sidewalks', 'road': 'streets', 'drive': 'leif_e
 
 
 # --- from the web ---------------------------------------------------------------
+# Unreal turns a placed piece's normal with the piece and leaves out how it is stretched, where three.js divides by it (defaultnormal_vertex):
+# a gable of one by one by one drawn out to a shed's low roof kept the steep slope's normal, so the side away from the sun was black.
+# N as Unreal has it; X, Y and Z the piece's own sides in the world, as long as it is stretched along them.
+STRETCHED = 'return normalize(' + ' + '.join(f'{k} * dot(N, {k}) / (length({k}) * dot({k}, {k}))' for k in 'XYZ') + ');'
+
+
 def node(what: str, out: Path | None = None) -> dict:
     """What web_fair33.mjs says of `ground` or `finish`; with `out`, the pictures too."""
     got = subprocess.run(['node', '--no-warnings', str(SCRIPT), str(WEB.parent), what, *([str(out), sys.executable] if out else [])], capture_output=True, text=True)
