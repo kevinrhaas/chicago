@@ -179,6 +179,34 @@ export function createRiderPose(scene, root) {
       for (const q of pts) if (Math.abs(q.x - xc) <= ha && Math.abs(q.z - B.z) <= hb) low = Math.min(low, q.y);
       return Number.isFinite(low) ? new THREE.Vector3(xc, low, B.z) : B;
     },
+    /** T-4737: the sole under the ball of foot `s` as now posed, in `frame`'s space (it rides the ball; no single vertex moves it). */
+    soleAt(s, frame, out = new THREE.Vector3()) {
+      const S = solesOf(), ball = bones[`ball_${s}`];
+      if (!S.under[s] || !ball) return null;
+      return frame.worldToLocal(ball.localToWorld(out.copy(S.under[s])));
+    },
+    /** T-4737: bind the rein grip now (in the standing pose every frame starts from), not at the first rein held. */
+    bindGrip() { if (grip !== undefined) return; for (const [b, k] of base) b.quaternion.copy(k); root.updateMatrixWorld(true); gripOf(); },
+    /** T-4737: turn hand `s`, where the arm put it, so that its fingers lie along `along` and its palm faces `toward` (world), by `w` (0..1); each finger joint then bent `curl` radians round what it holds. */
+    palm(s, along, toward, w = 1, curl = 0) {
+      const ax = grip?.hands?.[s]?.ax, hand = bones[`hand_${s}`];
+      if (!ax || !(w > 0)) return;
+      const a = along.clone().normalize(), n = toward.clone().addScaledVector(a, -toward.dot(a)).normalize();
+      const want = new THREE.Matrix4().makeBasis(a, n, new THREE.Vector3().crossVectors(a, n))
+        .multiply(new THREE.Matrix4().makeBasis(ax.along, ax.palm, new THREE.Vector3().crossVectors(ax.along, ax.palm)).transpose());
+      hand.parent.getWorldQuaternion(_p);
+      hand.quaternion.slerp(_p.invert().multiply(_q.setFromRotationMatrix(want)), w);
+      hand.updateMatrixWorld(true);
+      if (!curl) return;
+      const axis = a.cross(n);
+      for (const f of ['index', 'middle', 'ring', 'pinky']) for (const k of ['01', '02', '03']) {
+        const b = bones[`${f}_${k}_${s}`];
+        if (!b) continue;
+        b.parent.getWorldQuaternion(_p);
+        b.quaternion.premultiply(_p.clone().invert().multiply(_q.setFromAxisAngle(axis, curl * w)).multiply(_p));
+        b.updateMatrixWorld(true);
+      }
+    },
     /** The bound rein grip (rein-grip.js), once a pose has asked for `reins`; else null. */
     get grip() { return grip ?? null; },
     /** What the last pose's rein grip did per hand (rein-grip.js apply), or null. */

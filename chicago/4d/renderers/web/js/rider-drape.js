@@ -65,6 +65,7 @@ const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a
 // move. `seatPoint` is the rule on the CPU; the shader's `drapeSeat` writes it out again.
 // Reconstructed: how far a given rider's seat spread is not recorded (liberty L-rider-drape-3560).
 export const SEAT_MARGIN_M = 0.005, SEAT_CLOTH_M = 0.008, SEAT_BLEND_M = 0.01, SEAT_DEPTH_M = 0.12;
+const UNDER_M = 0.05;
 export const SEAT_FADE_DEG = 6, SEAT_FADE_S = 0.03;
 /** How fully the seat press holds at (s, |phi| degrees): 1 over the seat leather, easing to 0 past it. */
 export function seatWeight(seat, s, a) {
@@ -147,7 +148,7 @@ export function drapes(mesh, kind = null) {
  * (x toward `env.side`, y toward `env.up`, z along `env.dir`); moved in place. Returns whether
  * it moved. `seatHalfDeg` is the saddle's seat half angle.
  */
-export function drapePoint(q, env, { seatHalfDeg = 45, s0 = -0.7, s1 = 1, margin = MARGIN_M, clampDeg = CLAMP_DEG, over = null, seat = null } = {}) {
+export function drapePoint(q, env, { seatHalfDeg = 45, s0 = -0.7, s1 = 1, margin = MARGIN_M, clampDeg = CLAMP_DEG, over = null, seat = null, beside = 0 } = {}) {
   // T-4311: over the seat, hanging cloth lies on the leather (`seat`, pressZone(S).seat).
   const sat = seatPoint(q, env, seat, SEAT_CLOTH_M, over ? (s, a) => overLift(over, s, a) : () => 0);
   const x = q.dot(env.side), y = q.dot(env.up), s = q.dot(env.dir);
@@ -162,7 +163,8 @@ export function drapePoint(q, env, { seatHalfDeg = 45, s0 = -0.7, s1 = 1, margin
   const under = a > clampDeg && Math.abs(x) < width + margin;
   if (!inside && !under) return sat;
   const p2 = sgn * Math.min(a, clampDeg), r2 = env.radius(s, p2) + margin;
-  const nx = Math.sin(p2 * DEG) * r2, ny = Math.cos(p2 * DEG) * r2;
+  let nx = Math.sin(p2 * DEG) * r2, ny = Math.cos(p2 * DEG) * r2;
+  if (a > clampDeg && beside) { nx += (sgn * (width + margin) - nx) * beside; ny += (y - ny) * beside; }
   q.copy(env.dir).multiplyScalar(s).addScaledVector(env.up, ny).addScaledVector(env.side, nx);
   return true;
 }
@@ -286,19 +288,35 @@ export function legBalls(bones, toEnv) {
 }
 
 /**
+ * T-4737: a woman astride (1812) had her skirt where the standing figure's skin put it: pushed up to
+ * the hip, her legs bare, strips of it through the saddle. It is laid on the same sheet as a habit,
+ * over both legs and down each side. A skirt is only so wide: nothing of the leg past REACH_M from
+ * her hips holds it out (a toe in its iron, or the leg swung over the horse as she gets up).
+ */
+export const REACH_M = 0.36;
+export function reachLegs(balls, hips) {
+  for (const { p } of balls) {
+    const d = Math.hypot(p.x - hips.x, p.z - hips.z), k = d > REACH_M ? REACH_M / d : 1;
+    p.x = hips.x + (p.x - hips.x) * k; p.z = hips.z + (p.z - hips.z) * k;
+  }
+  return balls;
+}
+
+/**
  * The habit's sheet from the legs (`balls`, legBalls) about her hips (`hips`, envelope frame):
  * HABIT.cols ways round (way j at j / cols of a turn from ahead toward her left, the near side),
  * HABIT.rows points each from the hips down to the hem. Into `out` (cols x rows x 2 RGBA floats:
- * the points, then their outward normals). Returns `out`.
+ * the points, then their outward normals). `floor`: the ground, the hem never in it. `turn`: how far
+ * she faces to the near side of ahead (way 0 is her own front; T-4737). Returns `out`.
  */
-export function habitSheet(balls, hips, H = HABIT, out = new Float32Array(H.cols * H.rows * 2 * 4)) {
+export function habitSheet(balls, hips, H = HABIT, out = new Float32Array(H.cols * H.rows * 2 * 4), floor = -Infinity, turn = 0) {
   const { cols, rows, margin_m: margin, waist_m: waist } = H;
   let low = Infinity;
   for (const b of balls) low = Math.min(low, b.p.y - Math.max(0, b.r));
-  const yHem = Math.min(hips.y - 0.3, low - H.below_foot_m);
+  const yHem = Math.max(floor + 0.03, Math.min(hips.y - 0.3, low - H.below_foot_m)); // T-4737: never in the ground
   const slack = Math.PI / cols;
   for (let j = 0; j < cols; j++) {
-    const th = (j / cols) * Math.PI * 2, sx = Math.sin(th), sz = Math.cos(th);
+    const th = (j / cols) * Math.PI * 2 + turn, sx = Math.sin(th), sz = Math.cos(th);
     const pts = [];
     let yStart = hips.y;
     for (const { p, r, wide = r } of balls) {
@@ -404,6 +422,7 @@ uniform vec4 drapeK; // s0, ds, ns, na
 uniform vec4 drapeP; // scale, margin, seat half angle, clamp angle (radians)
 uniform vec4 drapeZ; // a leg's press: s0, s1, the cloth's edge (radians), lift (0: a cloth's drape)
 uniform vec4 drapeS; // T-4311: the seat leather: cantle s, length, half angle (radians), thickness
+uniform float drapeBy; // T-4737: 1 while the rider is beside the horse, 0 seated
 uniform vec4 drapeT; // T-4311: cantle rise, pommel rise, 1 to press the seat onto it (0: none)
 float drapeSmooth(float a, float b, float x) { return smoothstep(0.0, 1.0, (x - a) / (b - a)); }
 float drapeTackLift(float s, float a) {
@@ -518,7 +537,9 @@ const glslBody = (over = false) => /* glsl */`
       if (inside || under) {
         float p2 = sgn * min(a, cl);
         float r2 = drapeRad(dq.z, p2 < 0.0 ? p2 + 6.28318530718 : p2) + dm;
-        dq.xy = vec2(sin(p2), cos(p2)) * r2;
+        vec2 laid = vec2(sin(p2), cos(p2)) * r2;
+        // T-4737: beside the horse, on the way up, cloth under the barrel's turn goes straight out by it.
+        dq.xy = a > cl ? mix(laid, vec2(sgn * (width + dm), dq.y), drapeBy) : laid;
         moved = true;
       }
     }
@@ -549,7 +570,8 @@ export function drapeRider({ meshes, kindOf = null, tack, seatHalfDeg = 45, pres
   // Root frame -> envelope frame (origin off, axes onto x side, y up, z along).
   const basis = new THREE.Matrix4().makeBasis(env.side, env.up, env.dir).transpose();
   const toEnv = basis.multiply(new THREE.Matrix4().makeTranslation(-env.origin.x, -env.origin.y, -env.origin.z));
-  // T-3644: `habit` = { bones } (rider-pose.js) on a side saddle: the hanging cloth on the sheet.
+  // T-3644: `habit` = { bones } (rider-pose.js) on a side saddle: the hanging cloth on the sheet;
+  // `astride` (T-4737, the women of 1812): over both legs, down each side (reachLegs).
   const habitOf = new Map();
   if (habit?.bones) {
     for (const mesh of meshes) {
@@ -563,27 +585,36 @@ export function drapeRider({ meshes, kindOf = null, tack, seatHalfDeg = 45, pres
   const sheet = habitOf.size ? new Float32Array(HABIT.cols * HABIT.rows * 2 * 4) : null;
   const sheetTex = sheet ? new THREE.DataTexture(sheet, HABIT.cols, HABIT.rows * 2, THREE.RGBAFormat, THREE.FloatType) : null;
   if (sheetTex) { sheetTex.magFilter = sheetTex.minFilter = THREE.NearestFilter; sheetTex.generateMipmaps = false; }
-  const heads = headBalls(tack);
+  // T-4737: cloth worn under an outer one that hangs (a shirt's tail under a blanket) is seen UNDER_M
+  // further off than it is while the rider gets up or down: the two swing on different bones and the
+  // inner came through the outer in patches. Seated, each lies as it is draped.
+  const hangs = (mesh) => drapes(mesh, kindOf?.(mesh) ?? null), outer = (mesh) => /^garment_outer/.test(materialName(mesh));
+  const worn = meshes.some((m) => hangs(m) && outer(m)) ? { value: 0 } : null;
+  const beside = { value: 0 }, heads = headBalls(tack), headsNow = headBalls(tack), faces = [];
   const items = [];
   for (const mesh of meshes) {
     const draped = drapes(mesh, kindOf?.(mesh) ?? null);
     if (!draped && !(Z && mesh?.isSkinnedMesh)) continue;
     const H = habitOf.get(mesh);
     // The habit's cloth lies over the saddle cloth (the press zone's lift) where there is one.
-    const body = draped ? (H ? GLSL_HABIT + (Z ? GLSL_BODY_OVER : GLSL_BODY) : GLSL_BODY) : GLSL_PRESS;
+    const body = draped ? (H ? GLSL_HABIT : '') + (Z ? GLSL_BODY_OVER : GLSL_BODY) : GLSL_PRESS;
     const habitU = H ? { habitRest: { value: H.rest.matrix }, habitK: { value: new THREE.Vector4(habitL, H.layer * HABIT.lift_m, HABIT.cols, HABIT.rows) },
       habitB: { value: new THREE.Vector4(HABIT.blend, HABIT.above_m / habitL, HABIT.rise_m, 0) }, habitG: { value: sheetTex }, habitN: { value: new THREE.Vector2(H.rest.face, 1) } } : null;
+    const under = worn && draped && !H && kindOf?.(mesh) === 'hang' && !outer(mesh);
+    if (habitU) faces.push(habitU.habitN.value);
     const uIn = { value: new THREE.Matrix4() }, uOut = { value: new THREE.Matrix4() };
     const was = mesh.material;
     // T-4311 (round 11): the copy's program is the material's as it stands now (confidence.js
     // cloneChained), never looked up on the original again when compiled.
     const list = (Array.isArray(was) ? was : [was]).map((m) => cloneChained(m, (shader) => {
       Object.assign(shader.uniforms, { drapeIn: uIn, drapeOut: uOut, drapeR: { value: tex }, drapeK: { value: K }, drapeP: { value: P },
-        drapeZ: { value: Z ?? new THREE.Vector4() }, drapeS: { value: SS }, drapeT: { value: ST } }, habitU ?? {});
+        drapeZ: { value: Z ?? new THREE.Vector4() }, drapeS: { value: SS }, drapeT: { value: ST }, drapeBy: beside }, habitU ?? {}, under ? { drapeUnder: worn } : {});
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', `#include <common>\n${GLSL_HEAD}${habitU ? GLSL_HABIT_HEAD : ''}`)
         .replace('#include <skinning_vertex>', `#include <skinning_vertex>\n${body}`);
-    }, `rider-${draped ? (H ? (Z ? 'habit-over' : 'habit') : 'drape') : 'press'}`));
+      if (under) shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nuniform float drapeUnder;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 dz = projectionMatrix * (mvPosition - vec4(0.0, 0.0, drapeUnder, 0.0)); gl_Position.z = dz.z / dz.w * gl_Position.w; }');
+    }, `rider-${draped ? (H ? (Z ? 'habit-over' : 'habit') : (under ? 'drape-under' : 'drape') + (Z ? '-over' : '')) : 'press'}`));
     mesh.material = Array.isArray(was) ? list : list[0];
     items.push({ mesh, was, list, uIn, uOut });
   }
@@ -594,18 +625,29 @@ export function drapeRider({ meshes, kindOf = null, tack, seatHalfDeg = 45, pres
     meshes: items.map((i) => i.mesh),
     /** The habit's sheet as last laid (envelope frame), or null off a side saddle. */
     get sheet() { return sheet; },
-    update() {
+    /** `laid`: how far a habit's cloth is on its sheet (T-4737: up from the ground it takes to it as she
+     * rises); `climb` (null riding): { over: how far it goes over the saddle's heads (0 till she comes
+     * to sit), beside: how far she is still beside the horse (1..0), yaw: how far she faces to the near side of ahead (radians) }. */
+    update(laid = 1, climb = null) {
+      if (worn) worn.value = climb ? UNDER_M : 0;
+      beside.value = climb?.beside ?? 0;
       // world -> the trunk's rest pose in the root frame -> the envelope's frame
       restNow.copy(tack.bodyRest).multiply(M.copy(body.matrixWorld).invert()).premultiply(toEnv);
       for (const it of items) {
         it.uIn.value.copy(restNow).multiply(it.mesh.matrixWorld);
         it.uOut.value.copy(it.uIn.value).invert();
       }
+      
       if (sheet) {
         const B = habit.bones;
         B.thigh_l.getWorldPosition(hips).applyMatrix4(restNow);
         B.thigh_r.getWorldPosition(hipR).applyMatrix4(restNow);
-        habitSheet(legBalls(B, restNow).concat(heads), hips.add(hipR).multiplyScalar(0.5), HABIT, sheet);
+        hips.add(hipR).multiplyScalar(0.5);
+        headsNow.forEach((b, i) => b.p.lerpVectors(hips, heads[i].p, climb?.over ?? 1));
+        const legs = legBalls(B, restNow);
+        if (habit.astride) reachLegs(legs, hips);
+        habitSheet(legs.concat(headsNow), hips, HABIT, sheet, -env.origin.y, climb?.yaw ?? 0);
+        faces.forEach((n) => { n.y = laid; });
         sheetTex.needsUpdate = true;
       }
     },

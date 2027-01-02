@@ -247,7 +247,7 @@ function drawnHabit({ meshes, asset, pose, bones, root, actorRoot, tack, S, H })
       m.getVertexPosition(i, p).applyMatrix4(m.matrixWorld).applyMatrix4(back);
       const qq = p.clone().sub(axis);
       if (hb) habitVertex(sheet, r.fromBufferAttribute(pos, i).applyMatrix4(hb.rest.matrix), qq, habitL, hb.lift, H);
-      if (draped) drapePoint(qq, env, { seatHalfDeg: S.seat_half_angle_deg, over: hb ? zone : null, seat: zone.seat }); else pressPoint(qq, env, zone);
+      if (draped) drapePoint(qq, env, { seatHalfDeg: S.seat_half_angle_deg, over: zone, seat: zone.seat }); else pressPoint(qq, env, zone);
       P.push(qq);
       leg.push(!!legsRest && r.fromBufferAttribute(pos, i).applyMatrix4(legsRest.matrix).y < -.15);
     }

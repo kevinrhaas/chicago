@@ -31,7 +31,7 @@ const THREE = await import(vendor + 'three.module.js');
 const { clone } = await import(vendor + 'addons/utils/SkeletonUtils.js');
 const { fitTack } = await import('../renderers/web/js/saddlery.js');
 const { createRiderPose, saddleTargets } = await import('../renderers/web/js/rider-pose.js');
-const { drapes, drapePoint, pressPoint, pressZone, pressLift, HABIT, habitCloth, habitRest, headBalls, habitSheet, habitVertex, legBalls } = await import('../renderers/web/js/rider-drape.js');
+const { drapes, drapePoint, pressPoint, pressZone, pressLift, HABIT, habitCloth, habitRest, headBalls, habitSheet, habitVertex, legBalls, reachLegs } = await import('../renderers/web/js/rider-drape.js');
 const { garmentKind } = await import('../renderers/web/js/human-skirt.js');
 const { createHorseGait, clipFromJson } = await import('../renderers/web/js/horse-rig.js');
 const riding = await import('../renderers/web/js/riding.js');
@@ -246,10 +246,11 @@ for (const y of [...YEARS, ...STAGE_YEARS]) for (const tk of tacksOf(y)) {
   let worstFoot = 0, worstHand = 0, worstShort = 0, inside = 0, worstInside = 0, sampled = 0, laid = 0, pressed = 0; const dbg = {};
   // T-3644: aside, her hanging cloth is laid on the habit (rider-drape.js, as the shader does),
   // and her legs must be under it: every point of her legs' skin and stockings inside the sheet.
-  const habitOf = new Map();
-  if (side) for (const m of skinned) { const kind = garmentKind(m, asset).kind; const rest = habitCloth(m, kind) && habitRest(m); if (rest) habitOf.set(m, { rest, lift: /garment_outer|apron/.test(m.material.name) || kind === 'ride' ? HABIT.lift_m : 0 }); }
+  // T-4737: a woman astride (1812) has her skirt laid on the sheet too, over both legs (reachLegs).
+  const skirted = side || womenOf(y).includes(asset), habitOf = new Map();
+  if (skirted) for (const m of skinned) { const kind = garmentKind(m, asset).kind; const rest = habitCloth(m, kind) && habitRest(m); if (rest) habitOf.set(m, { rest, lift: /garment_outer|apron/.test(m.material.name) || kind === 'ride' ? HABIT.lift_m : 0 }); }
   const habitL = Math.max(.3, ...[...habitOf.values()].map(h => h.rest.below));
-  if (side) ok(habitOf.size >= 1, `${yt} ${asset}: her skirt is laid on the habit (${habitOf.size} pieces)`);
+  if (skirted) ok(habitOf.size >= 1, `${yt} ${asset}: her skirt is laid on the habit (${habitOf.size} pieces)`);
   let bare = 0, legPts = 0, worstBare = 0, headIn = -Infinity, drawnLeg = 0, drawnWorst = '', drawnSeen = 0, habitUnder = 0, worstUnder = 0;
   const zone = pressZone(S);
   for (const [pace, cycle] of [[config.ride.walk_m_s, spec.stride_m], [config.ride.trot_m_s, spec.trot_stride_m],
@@ -295,9 +296,10 @@ for (const y of [...YEARS, ...STAGE_YEARS]) for (const tk of tacksOf(y)) {
       const back = bodyRest.clone().multiply(bones.horse_body.matrixWorld.clone().invert());
       const toEnv = new THREE.Matrix4().makeTranslation(0, -S.axis_y_m, 0).multiply(back);
       let sheet = null, hips = null;
-      if (side) {
+      if (skirted) {
         hips = pose.bones.thigh_l.getWorldPosition(new THREE.Vector3()).add(pose.bones.thigh_r.getWorldPosition(new THREE.Vector3())).multiplyScalar(.5).applyMatrix4(toEnv);
-        sheet = habitSheet(legBalls(pose.bones, toEnv).concat(headBalls(tack)), hips);
+        const legs = legBalls(pose.bones, toEnv);
+        sheet = habitSheet((side ? legs : reachLegs(legs, hips)).concat(headBalls(tack)), hips);
       }
       const rest = new THREE.Vector3();
       // Kevin, 2026-11-19: "you can see her leg through the riding habit". Every point of her
@@ -316,7 +318,7 @@ for (const y of [...YEARS, ...STAGE_YEARS]) for (const tk of tacksOf(y)) {
             m.getVertexPosition(i, p).applyMatrix4(m.matrixWorld).applyMatrix4(back);
             const qq = p.clone().sub(new THREE.Vector3(0, S.axis_y_m, 0));
             if (H) habitVertex(sheet, r.fromBufferAttribute(pos, i).applyMatrix4(H.rest.matrix), qq, habitL, H.lift);
-            if (draped) drapePoint(qq, env, { seatHalfDeg: S.seat_half_angle_deg, over: H ? zone : null, seat: zone.seat }); else pressPoint(qq, env, zone);
+            if (draped) drapePoint(qq, env, { seatHalfDeg: S.seat_half_angle_deg, over: zone, seat: zone.seat }); else pressPoint(qq, env, zone);
             P.push(qq);
             leg.push(!!legsRest && r.fromBufferAttribute(pos, i).applyMatrix4(legsRest.matrix).y < -.15);
           }
@@ -363,7 +365,7 @@ for (const y of [...YEARS, ...STAGE_YEARS]) for (const tk of tacksOf(y)) {
             if (out > .01) { bare++; worstBare = Math.max(worstBare, out); }
           }
           // The habit lies over the saddle cloth and flaps (rider-drape.js `over`), as the shader lays it.
-          if (draped && drapePoint(q, env, { seatHalfDeg: S.seat_half_angle_deg, over: H ? zone : null, seat: zone.seat })) {
+          if (draped && drapePoint(q, env, { seatHalfDeg: S.seat_half_angle_deg, over: zone, seat: zone.seat })) {
             laid++;
             // ...and so is never under the saddle cloth's outside, where it came through in patches.
             if (H) { const s = q.dot(env.dir), x = q.dot(env.side), yy = q.dot(env.up), a = Math.abs(Math.atan2(x, yy)) / Math.PI * 180;

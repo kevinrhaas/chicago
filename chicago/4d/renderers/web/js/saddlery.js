@@ -488,13 +488,22 @@ export function fitTack(root, spec, { body = 'Material_HorseMain4k00.png' } = {}
         const pitch = wood && turn ? turn.pitch : 0, yaw = wood && turn ? turn.yaw : 0;
         const ironAt = rider ? foot.clone().add(new THREE.Vector3(Math.sin(yaw) * Math.sin(pitch), -Math.cos(pitch), Math.cos(yaw) * Math.sin(pitch)).multiplyScalar(wood ? .025 : .015)) : clear(foot, .03);
         const centre = rider ? foot.clone().add(new THREE.Vector3(0, -IRON.tread_m / 2 - IRON.ends_y, 0)) : ironAt.clone().add(new THREE.Vector3(0, .06 - IRON.ring_m, 0));
+        let turned = wood ? yaw + Math.PI / 2 : rider ? rider.ironYaw?.[l.side] ?? 0 : Math.PI / 2, tip = wood ? -pitch : 0;
+        // T-4737: a rider on his way up or down: the iron hangs as it falls (1) till his foot is in it (0).
+        const hung = rider ? clamp01(rider.hung?.[l.side] ?? 0) : 0;
+        if (hung > 0) {
+          const fall = clear(api.hanging(l.side), .03);
+          ironAt.lerp(fall, hung); centre.lerp(fall.clone().add(new THREE.Vector3(0, .06 - IRON.ring_m, 0)), hung);
+          // (an iron is the same turned half about: the shorter way round)
+          const d = turned - Math.PI / 2; turned -= (d - Math.PI * Math.round(d / Math.PI)) * hung + Math.PI * Math.round(d / Math.PI); tip *= 1 - hung;
+        }
         const end = wood ? ironAt.clone().add(new THREE.Vector3(0, .06, 0)) : centre.clone().add(new THREE.Vector3(0, IRON.ring_m, 0)), way = [top];
-        if (!rider) clear(end, .016);
+        if (!rider || hung > 0) clear(end, .016);
         for (let i = 1; i < 8; i++) way.push(clear(top.clone().lerp(end, i / 8), .016));
         way.push(end);
         tubeThrough(way, .006, l.mesh.geometry, 4);
-        if (wood) { l.iron.position.copy(ironAt); l.iron.rotation.set(0, yaw + Math.PI / 2, -pitch, 'YXZ'); }
-        else { l.iron.position.copy(centre); l.iron.rotation.set(0, rider ? 0 : Math.PI / 2, -IRON.tilt); }
+        if (wood) { l.iron.position.copy(ironAt); l.iron.rotation.set(0, turned, tip, 'YXZ'); }
+        else { l.iron.position.copy(centre); l.iron.rotation.set(0, turned, -IRON.tilt, 'YXZ'); }
       }
       for (const r of lines.rein) {
         const from = bitAt[r.side]();
