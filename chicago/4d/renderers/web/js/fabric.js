@@ -253,8 +253,15 @@ export const JET = Object.freeze({
  *             shares of the upperarm joint's reach from the middle (|x|): faded in from [0] to [1]
  *             below the joint's height, and from [2] to [3] out toward the side (John's coat: 40 to
  *             100 mm below, 150 to 190 mm out).
+ *   figured   the pattern kinds (human-finery.js PATTERNS: dot 3, sprig 4, damask 5) whose figures are
+ *             printed or woven on the cloth and go with it, and so stay laid on the bind pose: laid
+ *             again round the arms-down body, a figure on the upper chest beside the neckline, where
+ *             the arm's weight swung down moves the cloth 12 to 30 mm, came out drawn out to twice its
+ *             height (round 15's second picture run, materials/cotton: a sprig on Kate Ryan's bodice
+ *             below the collar a vertical streak; tools/test_fabric_t4732_chest_lay.mjs part 4). Only
+ *             the lines (stripes, checks, plaids, pinstripes, herringbone, windowpane) are laid arms down.
  */
-export const LAY = Object.freeze({ lapel: /(^|_)(lapels?|revers)(_|$)/, armFloor: .17, armReach: .14, seam: .8, edge: 0, fold: 0, lean: .45, down: 78, pit: Object.freeze([.2, .5, .73, .93]) });
+export const LAY = Object.freeze({ lapel: /(^|_)(lapels?|revers)(_|$)/, armFloor: .17, armReach: .14, seam: .8, edge: 0, fold: 0, lean: .45, down: 78, pit: Object.freeze([.2, .5, .73, .93]), figured: Object.freeze([3, 4, 5]) });
 /** T-4732 round 15: the levels whose garments are laid arms down on points of their own (LAY.down). */
 export const LAYDOWN_LODS = /_lod[01]$/;
 /**
@@ -1290,10 +1297,11 @@ export function layPatterns(root) {
   // T-4732 round 15 (LAY.down): a patterned material is laid arms down where some piece it draws
   // moves with an arm and none is a far level; then every piece it draws carries its arms-down points
   // (a piece no arm moves, its own points copied), before any material is passed over as patched.
+  // A figured cloth (LAY.figured: dots, sprigs, a damask) keeps its figures on the bind pose.
   const users = new Map();
   root?.traverse((mesh) => {
     if (!mesh.isMesh || !mesh.geometry?.attributes?.position) return;
-    for (const m of [mesh.material].flat()) if (m?.userData?.chiFinery?.pat?.[0] > .5) (users.get(m) ?? users.set(m, []).get(m)).push(mesh);
+    for (const m of [mesh.material].flat()) { const k = m?.userData?.chiFinery?.pat?.[0]; if (k > .5 && !LAY.figured.includes(Math.round(k))) (users.get(m) ?? users.set(m, []).get(m)).push(mesh); }
   });
   for (const [m, meshes] of users) {
     if (!m.userData.chiLaid) {

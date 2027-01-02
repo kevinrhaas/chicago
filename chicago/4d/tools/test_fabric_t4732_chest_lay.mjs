@@ -21,7 +21,11 @@
  *     as a bright zigzag in the front crease (wool-r14-shoulder-yaw60/yawm60, side-yaw90);
  *  2. the same on a striped work shirt (the driver's body the review's stripeshirt frames draw);
  *  3. fabric.js carries it: layPatterns gives each patterned mesh its arms-down points (chiLayPos), a
- *     far level and an unskinned piece share their own positions, and the program lays by them.
+ *     far level and an unskinned piece share their own positions, and the program lays by them;
+ *  4. but a figured cloth (dots, a sprig, a damask: LAY.figured) keeps its figures on the bind pose:
+ *     round 15's second picture run (materials/cotton) showed a sprig on Kate Ryan's bodice below the
+ *     collar drawn out into a vertical streak, where the arm's weight moves the upper chest; measured on
+ *     her bodice, how each front triangle, posed, maps onto the pattern laid either way.
  *
  * Node evidence only: no GPU, no browser picture. `--json <file>` writes every number; `--png <dir>`
  * draws the coat front (a flat-shaded software raster of the posed meshes, the stripes at their pitch)
@@ -309,6 +313,62 @@ out.shirt = shirt.row;
   [coat, trousers, shirtMesh].forEach((m, i) => { m.material = keep[i]; });
   out.attribute = { mesh: coat.name, points: coat.geometry.attributes.chiLayPos.count, bytes: coat.geometry.attributes.chiLayPos.array.byteLength };
   console.log(`3. layPatterns: ${coat.name} carries ${out.attribute.points} arms-down points (${(out.attribute.bytes / 1024).toFixed(0)} KiB); trousers of its cloth a copy of their own; a far level's cloth and one no arm moves carry nothing`);
+}
+
+// ---- 4. a figured cloth keeps its figures on the bind pose (LAY.figured) ----------------------------
+// Round 15's second picture run (materials/cotton): a sprig on Kate Ryan's printed bodice, below the
+// collar, drawn out into a vertical streak. Measured: how each triangle of the bodice's front (the
+// sleeve's lay left out), posed, maps onto the pattern (the singular values of that map): a figure is
+// squashed where the smaller one falls, and drawn out where the two part.
+function figureMap(o, P, L) {
+  const q = P.posed.get(o), B = flat(o.geometry.attributes.position), idx = o.geometry.index.array, upm = upmOf(o), res = [];
+  const rp = (i, ay) => [Math.atan2(L[i * 3], L[i * 3 + 2]) * Math.max(Math.hypot(L[i * 3], L[i * 3 + 2]), 0.05 * upm), ay > 0.75 ? L[i * 3 + 2] : L[i * 3 + 1]];
+  for (let t = 0; t < idx.length; t += 3) {
+    const v = [idx[t], idx[t + 1], idx[t + 2]], X = v.map((i) => [q[i * 3], q[i * 3 + 1], q[i * 3 + 2]]);
+    const e1 = [0, 1, 2].map((c) => X[1][c] - X[0][c]), e2 = [0, 1, 2].map((c) => X[2][c] - X[0][c]);
+    const b1 = [0, 1, 2].map((c) => B[v[1] * 3 + c] - B[v[0] * 3 + c]), b2 = [0, 1, 2].map((c) => B[v[2] * 3 + c] - B[v[0] * 3 + c]);
+    const bn = [b1[1] * b2[2] - b1[2] * b2[1], b1[2] * b2[0] - b1[0] * b2[2], b1[0] * b2[1] - b1[1] * b2[0]], ay = Math.abs(bn[1] / (Math.hypot(...bn) || 1));
+    const R = v.map((i) => rp(i, ay)), l1 = Math.hypot(...e1);
+    if (!(l1 > 0)) { res.push(null); continue; }
+    const u = e1.map((x) => x / l1), d = e2[0] * u[0] + e2[1] * u[1] + e2[2] * u[2], wl = Math.hypot(...e2.map((x, c) => x - d * u[c]));
+    const du1 = [R[1][0] - R[0][0], R[1][1] - R[0][1]], du2 = [R[2][0] - R[0][0], R[2][1] - R[0][1]];
+    if (!(wl > 1e-12) || Math.abs(du1[0]) > 0.5 || Math.abs(du2[0]) > 0.5) { res.push(null); continue; }
+    const a = du1[0] / l1, b = du2[0] / wl - du1[0] * d / (l1 * wl), c = du1[1] / l1, e = du2[1] / wl - du1[1] * d / (l1 * wl);
+    const S = a * a + b * b + c * c + e * e, det = Math.abs(a * e - b * c), disc = Math.sqrt(Math.max(0, S * S / 4 - det * det));
+    const s1 = Math.sqrt(S / 2 + disc), s2 = Math.sqrt(Math.max(0, S / 2 - disc));
+    res.push({ s1, s2, ratio: s1 / Math.max(s2, 1e-12) });
+  }
+  return res;
+}
+{
+  const ASSET = 'ryan_kate_1904_cook', g = dress(await load(ASSET, 0), ASSET), P = poses(g, ASSET);
+  const bodice = meshOf(g, /cook_bodice_lod0$/), bib = meshOf(g, /cook_apron_bib_lod0$/);
+  assert(bodice && bib, 'Kate Ryan has a bodice and an apron bib at level 0');
+  const upm = upmOf(bodice), Bf = flat(bodice.geometry.attributes.position), D = F.layDown(bodice);
+  assert(D, 'an arm moves her bodice (it would be laid arms down, but for its figures)');
+  const Lf = flat(D), J = jointsOf(bodice), nk = new THREE.Vector3(...J.neck_01).applyMatrix4(bodice.bindMatrixInverse), arm = F.armOf(bodice);
+  const mb = figureMap(bodice, P, Bf), md = figureMap(bodice, P, Lf), idx = bodice.geometry.index.array, front = [];
+  for (let k = 0; k < idx.length / 3; k++) {
+    const vs = [idx[k * 3], idx[k * 3 + 1], idx[k * 3 + 2]];
+    if (!mb[k] || !md[k] || vs.some((i) => { const x = Bf[i * 3], y = Bf[i * 3 + 1], z = Bf[i * 3 + 2]; if (z < nk.z) return true; if (!arm) return false; const ax = Math.abs(x) - arm[0] + F.LAY.lean * Math.max(y - arm[1], 0); return ax > 0 && Math.hypot(y - arm[1], z - arm[2]) < F.LAY.armReach * upm; })) continue;
+    front.push(k);
+  }
+  const squashed = front.filter((k) => md[k].s2 < 0.6 * mb[k].s2), drawn = front.filter((k) => md[k].ratio > 1.5 * mb[k].ratio && md[k].ratio > 2);
+  const worst = squashed.reduce((w, k) => Math.min(w, md[k].s2 / mb[k].s2), 1), at = squashed.map((k) => { const i = idx[k * 3]; return [Math.abs(Bf[i * 3] - nk.x) * 1000 / upm, (Bf[i * 3 + 1] - nk.y) * 1000 / upm]; });
+  out.figured = { mesh: bodice.name, front: front.length, squashed: squashed.length, drawn_out: drawn.length, worst: +worst.toFixed(2), x_mm: at.length ? [Math.round(Math.min(...at.map((a) => a[0]))), Math.round(Math.max(...at.map((a) => a[0])))] : [], dy_mm: at.length ? [Math.round(Math.min(...at.map((a) => a[1]))), Math.round(Math.max(...at.map((a) => a[1])))] : [] };
+  console.log(`4. Kate Ryan's sprigged bodice (${bodice.name}), laid arms down it would have: ${squashed.length} of ${front.length} front triangles squash a figure below 0.6 of its bind lay (to ${out.figured.worst}), ${drawn.length} draw one out half as long again, ${out.figured.x_mm.join('-')} mm out from the middle, ${out.figured.dy_mm.join(' to ')} mm from the neck joint's height`);
+  assert(squashed.length > 10 && worst < 0.5, 'laid arms down, the bodice\'s figures beside the neckline were squashed (the picture run\'s streak)');
+  // layPatterns: the sprig stays on the bind pose (nothing added, not marked); the checked bib is laid
+  const sprig = new THREE.MeshStandardMaterial({ name: 'garment_upper__cook_print_dress' }); sprig.userData.chiFinery = { fin: [0, 1, 1.09, 0], pat: [4, 0.02, 1, 0], patRgb: [0.3, 0.35, 0.6], bands: [], bandRgb: [] };
+  const check = new THREE.MeshStandardMaterial({ name: 'garment_outer__cook_apron_check' }); check.userData.chiFinery = { fin: [0, 1, 1.09, 0], pat: [2, 0.02, 1, 0], patRgb: [0.5, 0.35, 0.2], bands: [], bandRgb: [] };
+  const sprigged = []; g.scene.traverse((o) => { if (o.isMesh && o.material?.name === 'garment_upper__cook_print_dress') { o.material = sprig; sprigged.push(o); } else if (o.isMesh && o.material?.name === 'garment_outer__cook_apron_check') o.material = check; });
+  assert(sprigged.length >= 2, 'her dress draws several pieces');
+  F.layPatterns(g.scene);
+  assert(!sprig.userData.chiLaid && sprigged.every((o) => !o.geometry.attributes.chiLayPos), 'a figured cloth (a sprig) keeps its figures on the bind pose: not laid, nothing added');
+  F.patchFabric(sprig); assert.equal(F.fabricUniforms(sprig).chiFinOpt.value.w, 0, 'its program lays by the bind pose');
+  assert(check.userData.chiLaid && bib.geometry.attributes.chiLayPos === F.layDown(bib), 'a check (lines) is laid arms down as before');
+  for (const k of F.LAY.figured) { const mm = new THREE.MeshStandardMaterial(); mm.userData.chiFinery = { ...sprig.userData.chiFinery, pat: [k, 0.02, 1, 0] }; const one = bodice.clone(); one.geometry = bodice.geometry.clone(); one.geometry.deleteAttribute('chiLayPos'); one.material = mm; const gr = new THREE.Group(); gr.add(one); F.layPatterns(gr); assert(!mm.userData.chiLaid, `kind ${k} is figured: not laid`); }
+  console.log(`   layPatterns: her sprig (and dots, a damask: kinds ${F.LAY.figured.join(', ')}) stays on the bind pose; her checked apron is laid arms down`);
 }
 
 // ---- optional: a look (flat-shaded software raster of the posed meshes) -----------------------------
