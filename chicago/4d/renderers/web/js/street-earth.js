@@ -7,7 +7,7 @@
 const DUST_1835 = { graded_earth:1, worn_earth:1, light_worn_earth:.65, unworn_prairie:0 };
 const YARD = { worn_earth:.85, trodden_earth:.7, road_earth:1 };
 const DUST_1904 = { macadam:.45, earth_and_cinders:.8 };
-const CELL = 32;
+const CELL = 32, SQUARE = 64;
 const ease = (a, b, x) => { const t = Math.min(1, Math.max(0, (x-a)/(b-a))); return t*t*(3-2*t); };
 
 /** Road lines filed on a grid. Each row { a, b, half, kind } in local E/N metres. */
@@ -58,9 +58,11 @@ const inside = (ring, e, n) => {
  * @param {() => object[]} [o.cityRows] city-context.js streetRows (1871)
  * @param {object} [o.grid] @param {object} [o.surfaces] street-grid.js (1904)
  * @param {(e:number, n:number) => boolean} [o.decked] a bridge, a plank floor or a tunnel there
+ * @param {(box:{e0:number,e1:number,n0:number,n1:number}) => object[]} [o.walks] the walks laid
+ *   in a box: of these the board crossings over the roadway (frontage.js, city-context.js)
  * @returns {(e:number, n:number) => {dust:number, pool:boolean, film:boolean}} the same object each call
  */
-export function createStreetEarth({ streets = [], yards = null, cityRows = null, grid = null, surfaces = null, decked = () => false } = {}) {
+export function createStreetEarth({ streets = [], yards = null, cityRows = null, grid = null, surfaces = null, decked = () => false, walks = null } = {}) {
   const out = { dust:0, pool:false, film:false };
   const lines = [];
   for (const s of streets) {
@@ -76,6 +78,23 @@ export function createStreetEarth({ streets = [], yards = null, cityRows = null,
     const p = w.rings.flat();
     w.box = [Math.min(...p.map(q => q[0])), Math.max(...p.map(q => q[0])), Math.min(...p.map(q => q[1])), Math.max(...p.map(q => q[1]))];
   }
+  // The crossings, asked for once for each square a team comes to, and the last few kept.
+  const squares = new Map();
+  const onBoards = (e, n) => {
+    const i = Math.floor(e/SQUARE), j = Math.floor(n/SQUARE), key = (i+32768)*65536 + j+32768;
+    let list = squares.get(key);
+    if (!list) {
+      if (squares.size >= 24) squares.clear();
+      list = walks({ e0:i*SQUARE, e1:(i+1)*SQUARE, n0:j*SQUARE, n1:(j+1)*SQUARE }).filter(w => w.kind === 'board_crossing');
+      squares.set(key, list);
+    }
+    for (const w of list) {
+      const [a, b] = w.centreline_local_enu_m, de = b[0]-a[0], dn = b[1]-a[1], len = Math.hypot(de, dn) || 1;
+      const u = ((e-a[0])*de + (n-a[1])*dn)/len, v = ((e-a[0])*dn - (n-a[1])*de)/len;
+      if (u > 0 && u < len && Math.abs(v) < (w.width_m ?? 1.22)/2) return true;
+    }
+    return false;
+  };
   let paved = false;
   const onTown = (r, k) => { if (r.dust > 0 && k > .3) { out.pool = out.film = true; out.dust = Math.max(out.dust, r.dust*k); } };
   const onCity = (r, k) => {
@@ -106,6 +125,7 @@ export function createStreetEarth({ streets = [], yards = null, cityRows = null,
       out.film = true; out.pool ||= !w.alley;
       out.dust = Math.max(out.dust, DUST_1904[w.m] ?? 0);
     }
+    if (walks && (out.dust > 0 || out.pool) && onBoards(e, n)) { out.dust = 0; out.pool = false; }
     return out;
   };
 }

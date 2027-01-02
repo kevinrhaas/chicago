@@ -6436,6 +6436,7 @@ async function boot() {
       heightAt: (e, n) => api.roadHeight1871?.(e, n) ?? ground(e, n),
       ground: { streets: loaded.index?.streets ?? [], yards: api.yards, grid: streetGrid.grid, surfaces: streetGrid.surfaces,
         cityRows: YEAR === '1871' ? () => api.contextCity?.streetRows?.() : null,
+        walks: YEAR === '1871' ? (box) => api.contextCity?.routeFeatures?.(box).walks ?? [] : () => api.frontage?.walks ?? [],
         // Off the earth: a bridge's planks, the river tunnels' floor.
         decked: (e, n) => (YEAR === '1871' ? api.contextCity?.viaductHeight?.(e, n) != null || api.bridgeHeight1871?.(e, n) != null
           : decks.length > 0 && ground(e, n) > terrain.surfaceHeight(e, n) + .12) },
