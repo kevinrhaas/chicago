@@ -75,7 +75,7 @@ export function glbFor(structureId) {
 export function viewsOf(structureId) {
   const dir = path.join(VIEWS_DIR, structureId);
   if (!fs.existsSync(dir)) return [];
-  return fs.readdirSync(dir).filter((f) => f.endsWith('.json') && !f.endsWith('.match.json')).sort()
+  return fs.readdirSync(dir).filter((f) => f.endsWith('.json') && !f.endsWith('.match.json') && !f.endsWith('.points.json')).sort()   // .points.json: the corners a camera was solved from
     .map((f) => {
       const cameraFile = path.join(dir, f);
       return { view: f.replace(/\.json$/, ''), cameraFile, matchFile: cameraFile.replace(/\.json$/, '.match.json') };

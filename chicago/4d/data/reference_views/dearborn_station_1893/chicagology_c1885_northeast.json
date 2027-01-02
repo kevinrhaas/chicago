@@ -1,7 +1,7 @@
 {
  "structure_id": "dearborn_station_1893",
  "module": "dearborn-station",
- "photo": "../../../.landmark-review/dearborn_station_1893/c1885.jpg",
+ "photo": "chicagology_c1885_northeast.jpg",
  "sun_uvy": [
   -0.55,
   0.75,
@@ -44,5 +44,7 @@
   "worst_px": 2.2
  },
  "pixel_aspect": 0.9726,
- "solve": "Wall corners, strings and openings read on the halftone, against the plan and heights measured on the glass negative (loc_det_4a24000); the reproduction is 2.7 per cent narrower than it is tall, so the pixel aspect is solved too."
+ "solve": "Wall corners, strings and openings read on the halftone, against the plan and heights measured on the glass negative (loc_det_4a24000); the reproduction is 2.7 per cent narrower than it is tall, so the pixel aspect is solved too.",
+ "source_id": "chicagology_goldenage_018",
+ "credit": "photographer not named; about 1885"
 }
