@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the flat ground of the three outlying 1893 districts: Englewood, Ashland Boulevard, the Stock Yards.
+"""Build the flat ground of the outlying 1893 districts: Englewood, Ashland Boulevard, the Stock Yards, the North Side.
 
 Each district has its own small terrain epoch (data/terrain/epochs/e1893_*). Its specification gives
 one grade for the district, the frame its buildings are measured in (an origin in the project datum and
@@ -24,7 +24,7 @@ from terrain_inputs import terrain_inputs_sha
 
 ROOT = Path(__file__).resolve().parents[1]
 GENERATOR = 'generators/district_1893_emit.py'
-EPOCHS = ('e1893_englewood', 'e1893_ashland', 'e1893_stock_yards')
+EPOCHS = ('e1893_englewood', 'e1893_ashland', 'e1893_stock_yards', 'e1893_north_side')
 
 
 def load(path):

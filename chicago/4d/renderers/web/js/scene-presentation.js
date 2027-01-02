@@ -56,6 +56,11 @@ const arrivals = {
     ['The stone gate still stands at Exchange Avenue.', 'La puerta de piedra sigue en pie en Exchange Avenue.', 'habs_il_1219a_union_stock_gate', 'HABS IL-1219-A', 'Union Stock Yard Gate'],
     ['Look up for the carved steer over the arch.', 'Mira hacia arriba: hay un buey tallado sobre el arco.'],
   ],
+  '1893_north_side': [
+    ['The new Criminal Court was drawn for The Inland Architect in March 1893.', 'El nuevo tribunal penal apareció dibujado en The Inland Architect en marzo de 1893.', 'inland_architect_1893_criminal_court', 'Inland Architect, 1893', 'March 1893'],
+    ['The cornerstone also names the market hall and the court that stood here before.', 'La piedra angular nombra también el mercado y el tribunal que hubo aquí antes.', 'nrhp_cook_county_criminal_court_nomination', 'National Register nomination', 'Item 7'],
+    ['Walk round to Illinois Street for the barred windows of the jail.', 'Da la vuelta hasta Illinois Street para ver las ventanas enrejadas de la cárcel.'],
+  ],
   '1933': [
     ['The Field Museum stood west of the north entrance.', 'El Museo Field quedaba al oeste de la entrada norte.', 'sanborn_1933_century_progress', 'Sanborn, 1933', '1'],
     ['White signs helped fair visitors find their way.', 'Los letreros blancos orientaban a los visitantes de la feria.', 'century_progress_visitor_guide_june_1933', 'Visitor Guide, 1933', '9'],

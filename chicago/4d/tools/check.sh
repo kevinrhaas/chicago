@@ -406,6 +406,8 @@ step "An 1871 room's own sound by its kind: a clock in a house's rooms and an of
   node tools/test_room_tone.mjs
 step "The town heard through walls: indoors, a stockade, a tunnel or a cab muffles the street, an open door toward it lets it in, walking out eases it back, a building between dulls a source, a few line tests a tick (T-4037)" \
   node --test tools/test_sound_walls.mjs
+step "Your own steps fall by ground covered and sound like what is underfoot; a team is heard through as it goes by (T-4956)" \
+  node tools/test_footsteps.mjs
 step "1812 nature follows actual seasonal habitats with sparse wildlife and cold-season silence (T-3551)" \
   node tools/test_habitat_audio_1812.mjs
 step "1904 nature sounds perch in the parkway elms by season: robins, afternoon cicadas, dusk crickets, silent winter (T-3585)" \
@@ -1128,6 +1130,10 @@ step "Nobody walks through a horse: walkers wait for a team going by at walk, tr
   node tools/test_team_bodies.mjs
 step "People see each other, the visitor and the horse teams coming and turn or slow before they meet: 100 seeded crossings at the garrison door (1812, 1835), a busy 1871 street and Prairie Avenue (1904) against the real spacing pass, with no overlaps, stand-offs or sideways skating (T-4320)" \
   node tools/test_people_anticipation.mjs
+step "Neighbours on a walk do not look alike, and nobody is hidden for it (T-4740)" \
+  node tools/test_street_alike.mjs
+step "Parties keep clear of themselves, children take turns at marbles, the 1933 queue walks up (T-4740, T-4742)" \
+  node tools/test_people_together.mjs
 step "People step up a kerb and off it over a pace, never turn more than a step's worth in one frame however long the frame, stand on the ground after a walk out of a door, and slide along a wall when pressed against it (T-3553)" \
   node tools/test_human_kerbs.mjs
 step "The visitor on foot never walks into a person: held off every drawn figure, sliding round them, never tunnelling at a sprint on a slow device, a wall winning over a person, and passers-by stepping round the visitor (T-3553)" \
@@ -1257,6 +1263,8 @@ step "The driven horse's mid and far levels ride its own bones through the trot,
   node tools/test_horse_rig.mjs
 step "Ride a horse: each year's saddle horse, its tack on the coat, the rider seated at walk and trot without going into the horse, the reins, holds and getting down (T-3560)" \
   node tools/test_riding.mjs
+step "Riders get on and off: foot in the stirrup, hands on saddle and reins, nobody through the horse, the horse still (T-4737)" \
+  node tools/test_rider_mount.mjs
 step "The visitor's own person: every choice one the renderer draws and a body the saddle seats, kept per year and sex, the chosen face drawn, kept with the account (T-3644)" \
   node tools/test_visitor_person.mjs
 # The gate's runners have no browser: the creator's walk-through (the You tab opens it full
@@ -1371,6 +1379,8 @@ step "Ask the Glessner coachman for a ride: in beside Mr. Glessner, round the bl
   node tools/test_glessner_ride.mjs
 step "The Glessner brougham's rear quarters are glazed so Mr. Glessner is seen, its cab lined inside, its waist rail no bright seam (T-4311)" \
   node tools/test_brougham_cab_glass.mjs
+step "The brougham from its seat: no sight line out past the corners, and panes that mirror the dark cab inside (T-4736)" \
+  node tools/test_brougham_cab_from_seat.mjs
 step "The Glessner brougham stays while the visitor looks in at Mr. Glessner, seen from both sides; its quarters one pane from outside (T-4311)" \
   node tools/test_brougham_passenger_sides.mjs
 step "Climb up and get down are drawn: the year's figure walks over, climbs by the hub and the rail and sits, its holds on the real vehicles, both sides, the eye watching (T-3560)" \

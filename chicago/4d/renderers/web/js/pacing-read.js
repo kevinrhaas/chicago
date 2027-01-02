@@ -216,6 +216,12 @@ export const SCENE_POSES = Object.freeze({
     turn: { at: [-725, -7554.8], yaw_deg: 269.4 },
     flight: { from: [-820, -7710], yaw_deg: 305, altitude_m: 140, pitch_deg: -28 },
   },
+  '1893_north_side': {
+    // North up the middle of Dearborn Avenue, past the court and the jail.
+    walk: { from: [695.44, 334.84], legs: [[359.35, 100]] },
+    turn: { at: [695.44, 334.84], yaw_deg: 320 },
+    flight: { from: [783.81, 285.84], yaw_deg: 310, altitude_m: 120, pitch_deg: -30 },
+  },
   1904: {
     // Prairie Avenue's east walk, south from 18th Street along the middle of the
     // walk band (data/street_grid/1904.json, face prairie__prairie_calumet_18_20),

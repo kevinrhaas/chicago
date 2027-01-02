@@ -164,5 +164,22 @@ M.wearCut(r2, { hide: [B.skirts] });
 ok(sk.visible === true, 'worn when the frock skirts are set aside');
 M.wearCut(r2, { hide: [] });
 ok(sk.visible === false, 'not with a frock coat');
+{ // T-4740: no leg skin under the suit's long trousers on the far levels (coverLegs).
+  const names = ['pelvis', 'thigh_l', 'calf_l', 'foot_l', 'spine_01'];
+  const man = (lod, trousers) => {
+    // A standing tube, one bone a band: foot to 0.1 m, calf to 0.5, thigh to 0.9, hips to 1.1, back above.
+    const geo = new THREE.CylinderGeometry(0.1, 0.1, 1.5, 8, 30, true).translate(0, 0.75, 0), p = geo.attributes.position, at = [], w = [];
+    for (let i = 0; i < p.count; i++) { const y = p.getY(i); at.push(y < 0.1 ? 3 : y < 0.5 ? 2 : y < 0.9 ? 1 : y < 1.1 ? 0 : 4, 0, 0, 0); w.push(1, 0, 0, 0); }
+    geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(at, 4)); geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(w, 4));
+    const bones = names.map((n) => { const b = new THREE.Bone(); b.name = n; return b; }), root = new THREE.Group(), skel = new THREE.Skeleton(bones);
+    for (const name of [`m_body_0_lod${lod}`, ...(trousers ? [`m_straight_trousers_lod${lod}`] : [])]) { const m = new THREE.SkinnedMesh(name.includes('body') ? geo : geo.clone(), new THREE.MeshStandardMaterial()); m.name = name; m.bind(skel); root.add(m); }
+    return { root, geo, n: geo.index.count, v: p.count };
+  };
+  const far = man(3, true); M.cutSackSkirts(far.root);
+  const left = [...far.geo.index.array].map((i) => far.geo.attributes.position.getY(i));
+  ok(far.geo.index.count < far.n && !left.some((y) => y > 0.2 && y < 1.0), 'no leg skin is drawn under far trousers');
+  ok(left.some((y) => y < 0.1) && left.some((y) => y > 1.3) && far.geo.attributes.position.count === far.v, 'the foot, the back and every vertex stay');
+  for (const [lod, trousers, why] of [[0, true, 'the near level keeps its legs'], [3, false, 'bare legs are never cut']]) { const o = man(lod, trousers); M.cutSackSkirts(o.root); ok(o.geo.index.count === o.n, why); }
+}
 
 console.log(`menswear: ${gentry} gentlemen of 1904 each his own (${sack} sack coats, ${figuredTies} figured ties, ${ownVests} waistcoats of their own, ${boaters} boaters, ${silk} silk hats), ${kept} men of 1871 as recorded, the lapels' silk its own, a sack coat's hem level: ${checks} checks PASS`);

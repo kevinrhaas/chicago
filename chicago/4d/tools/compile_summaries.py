@@ -813,7 +813,7 @@ def self_test():
                f"wrong 1933 fair citation date for {source}")
 
     # The 1893 districts' places: every one says what is documented, and its sources resolve.
-    for scene in ("1893_englewood", "1893_ashland", "1893_stock_yards", "1893_downtown"):
+    for scene in ("1893_englewood", "1893_ashland", "1893_stock_yards", "1893_north_side", "1893_downtown"):
         doc = compile_all({}, real)[scene]
         expect(doc.get("places") and all(p.get("documented") for p in doc["places"].values()),
                f"every place of {scene} says what is documented")

@@ -57,6 +57,9 @@ export const QUICK_STARTS = {
   '1893_stock_yards': [['stock_yards_gate', 'The stone gate', 'gate'], ['stock_yards_exchange', 'The Exchange', 'arch'],
     ['stock_yards_pens', 'The pens', 'view'], ['transit_house', 'Transit House', 'door'],
     ['packing_houses', 'Packing houses', 'street'], ['stock_yards_from_above', 'From above', 'aerial']],
+  '1893_north_side': [['criminal_court', 'Criminal Court', 'arch'], ['criminal_court_door', 'The court door', 'door'],
+    ['county_jail', 'County Jail', 'gate'], ['jail_cell_house', 'Cell house', 'street'],
+    ['clark_street_north', 'Clark Street', 'corner'], ['north_side_from_above', 'From above', 'aerial']],
   // T-3436: the owner, 2026-11-06: "they are all eyes and a long text that takes up too much
   // space and we have new interesting viewpoints like pullman and the church".
   1904: [['prairie_from_above', 'From above', 'aerial'], ['glessner_house', 'Glessner', 'arch'],

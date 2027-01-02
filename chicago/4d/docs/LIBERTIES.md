@@ -55570,3 +55570,76 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **How to resolve:** A view from the alley or from the south, or the architects' drawings, would settle the hidden sides.
 **Ticket:** T-4958.
 **Recorded:** 2027-01-02.
+
+### L-steps-and-passing-4956 — Your own footsteps, and teams heard going by
+
+**Decision:** Sound the visitor's own steps, and the two nearest walkers', by the ground covered and what is underfoot, and let a team's wheels and hoofs move across, swell and trail off as it passes.
+**Evidence:** None of the town's own sound survives. Seven modern CC0 recordings of one person walking, with their licences in `assets/audio/catalog.json`.
+**What is reconstructed:** Modern recordings stand for period shoes and ground: wet grass for prairie and lawn, concrete for stone, brick and asphalt. Stride, levels, and when snow or mud is heard are our choices. One wagon recording, filtered, stands for wheels on every street; its harness and wheels also stand for 1871's horse cars and carriages.
+**How to resolve:** Recordings of period shoes and iron tyres on plank, wood block, macadam and stone.
+**Ticket:** T-4956.
+**Recorded:** 2027-01-02.
+
+### L-street-dust-4957 — Street dust, puddle spray and 1904's haze
+
+**Decision:** Raise low dust behind hooves and wheels on dry earth, throw drops from drawn puddles, and lay a thin coal haze along Prairie Avenue in 1904.
+**Evidence:** Dust rises only where the scene already draws earth, macadam or cinders, and spray only from the puddles of L-weather-auto-4035. No source measures either.
+**What is reconstructed:** The amount, height, colour and life of the dust, the size of the splashes, where water stands on 1933's asphalt, and the density and colour of 1904's haze.
+**How to resolve:** Dated photographs of teams on each street in dry and wet weather, and of Prairie Avenue looking down its length about 1904.
+**Ticket:** T-4957.
+**Recorded:** 2027-01-02.
+
+### L-street-neighbours-4740 — Who looks like whom on a walk, and how parties and queues keep apart
+
+**Decision:** Amends L-1871-street-crowd-4141, L-1933-fair-people-dress, L-1933-gate-queues-4575 and L-human-tasks-3553. Dress dealt to unnamed people is dealt so that neighbours differ. Recorded people keep their own look.
+**Evidence:** The dress itself stays as those entries record it. No source says who walked beside whom.
+**What is reconstructed:** Which townsperson's dress an unnamed 1871 passer-by wears, which outfit a 1933 visitor wears, the spacing of parties, the order of turns at marbles and the pace of the ticket queue.
+**How to resolve:** Street photographs close enough to read the dress of a whole passing crowd.
+**Ticket:** T-4740, T-4742.
+**Recorded:** 2027-01-02.
+
+### L-rider-mount-4737 — Riders getting on and off their horses
+
+**Decision:** Draw the whole move for the visitor's rider and, now and then, for a rider in town.
+**Evidence:** How any rider here got up and down is not recorded. The move follows ordinary horsemanship.
+**What is reconstructed:** The move (near side, left foot in the stirrup, right leg over), its timing, the town riders' stops and how a skirt lies astride. Side-saddle riders are drawn stepping up unaided; a block or a helper's hand was usual.
+**How to resolve:** A period riding manual for each year's saddle and habit.
+**Ticket:** T-4735, T-4737.
+**Recorded:** 2027-01-02.
+
+### L-brougham-inside-4736 — The Glessner brougham seen from its seat
+
+**Decision:** Adds to L-glessner-ride-3557. Close the cab's corners, show its drab brown lining and make its glass clear, the back windows kept as glass (the owner, 2027-01-01).
+**Evidence:** The coach's outside is as L-glessner-ride-3557 records. No view of its inside is known.
+**What is reconstructed:** The window frames, quarter linings and seat board that close the cab, what its glass mirrors, and the light the lining takes from the seat.
+**How to resolve:** A photograph of the inside of this brougham or of another by its maker.
+**Ticket:** T-4736.
+**Recorded:** 2027-01-02.
+
+### L-1893-north-side-4958 — The ground, streets, shops and people round the Criminal Court
+
+**Decision:** Open the blocks from LaSalle to State and from Kinzie to Indiana Street, now Grand Avenue, on one flat grade of 4.4 m above the working zero, with the carriageways 0.15 m under the walks. Stand a plain building on every outline of the maps, and carry houses on past them to the north, east and west.
+**Evidence:** Robinson's atlas of 1886 gives the outlines and materials of all six blocks. The insurance map of 1906 gives storeys too for the three between Clark and Dearborn. The streets follow the Census Bureau's present lines at the widths the maps print. The ground is the mean of two readings of the 3D Elevation Program.
+**What is reconstructed:** That the ground of 1893 lay where today's does. Storeys west of Clark and east of Dearborn: two to four for shops, two or three for houses, one or two for stables. Lots open in 1886 are left open, though some were built on by 1893. Between Clark and Dearborn the buildings of 1906 stand for those of 1893, but not the theatre and hotel at Clark and Kinzie, nor the printing house on Dearborn. Every front, window, colour, lamp, fence, walk and roadway. Wagons, buggies, their rounds and the people on the walks. The cable cars of Clark Street, the tunnel under LaSalle Street, the railroad in Kinzie Street and the river to the south are left out.
+**Covers:** `terrain.e1893_north_side.graded_ground`, `terrain.e1893_north_side.lake_surface`.
+**How to resolve:** Read the insurance maps and the street railway plans of 1891 to 1894 for these blocks.
+**Ticket:** T-4958.
+**Recorded:** 2027-01-02.
+
+### L-1893-criminal-court-4958 — The Criminal Court House
+
+**Decision:** Draw the court house finished, as The Inland Architect printed it in March 1893, 41 m to its parapet.
+**Evidence:** That drawing, the National Register nomination for size and stone, and the insurance map of 1906 for the plan. The drawing is compared with the model in `docs/RESEARCH/photo-match/criminal_court_1893`. Its camera, solved from the plan, puts the parapet at 135 feet. A present photograph, solved apart, agrees within half a metre. The map of 1906 says 100 feet, and 110 for the middle; the drawing and the photograph are followed.
+**What is reconstructed:** The side on the alley, drawn like the Dearborn end, and the yard side in plain brick. The shades of the blue and buff stone, known from words only. The doors, the carving in the corners of the arch and along the bands, and the lettering of the cornerstone. That every window and finial of the drawing was built.
+**How to resolve:** A photograph of the 1890s from Dearborn and Kinzie, or the architect's sheets.
+**Ticket:** T-4958.
+**Recorded:** 2027-01-02.
+
+### L-1893-county-jail-4958 — The Cook County Jail
+
+**Decision:** Draw the outside of the jail behind the court: the residence building on Dearborn Avenue, the cell houses on Illinois Street and the yard. Show no cells and no gallows.
+**Evidence:** The Land Owner's plate of December 1872 and the drawing of March 1893 for the Dearborn front, the maps of 1886 and 1906 for the outlines, and the Chicago Tribune of 16 February 1874 for sizes and materials.
+**What is reconstructed:** The whole outside of the cell houses, which no picture shows: seven tall barred windows on Illinois Street, their sills 25 feet up as the newspaper says, with brick piers between. The widths of the bays on Dearborn, shared out from the plate over the 137 feet of the map. The drawing of 1893 spreads the residence building wider than the map allows; the map is followed. The floors of the yard wings, the guard room, its stair, the gates, skylights and chimneys. The iron bridge and the alley wall are on the map of 1906 and are carried back. The shades of brick and stone.
+**How to resolve:** A photograph from Illinois Street before 1900.
+**Ticket:** T-4958.
+**Recorded:** 2027-01-02.

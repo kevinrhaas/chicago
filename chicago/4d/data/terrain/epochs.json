@@ -253,6 +253,28 @@
       }
     },
     {
+      "id": "e1893_north_side",
+      "area": "chicago_north_side_1893",
+      "from": "1893-07-01",
+      "to": "1893-07-01",
+      "representative_date": "1893-07-01",
+      "title": "The Criminal Court and its blocks, North Side, in July 1893",
+      "status": "planned",
+      "note": "A flat reconstructed grade under the streets round the Criminal Court House and the County Jail.",
+      "sources": [
+        "robinson_1886_criminal_court",
+        "sanborn_1906_criminal_court",
+        "census_tiger_1893_districts_2027",
+        "usgs_3dep_1m_dem",
+        "noaa_milwaukee_igld85_historical_levels",
+        "noaa_vdatum_downtown_1893"
+      ],
+      "layers": {
+        "terrain_spec": "e1893_north_side/terrain_spec.json",
+        "heightfield": "e1893_north_side/heightfield.json"
+      }
+    },
+    {
       "id": "e1893_stock_yards",
       "area": "chicago_union_stock_yards_1893",
       "from": "1893-07-01",

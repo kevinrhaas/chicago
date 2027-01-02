@@ -2634,6 +2634,14 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
       for (const line of lines) for (const c of line.cars) if ((c.built || all) && c.pose) out.push({ id: `horse-car:${c.id}`, e: c.pose.e, n: c.pose.n, yaw: c.pose.yaw, env: envelopeOf(line) });
       return out;
     },
+    /** Each built car, omnibus and hack for street-traces.js: its horses' roots, and its wheels where
+     *  they run on the road (a horse car's run on its rails). Kept with the vehicle, one each. */
+    hauled(list) {
+      for (const line of lines) for (const c of line.cars) if (c.built && c.pose) {
+        const b = c.built;
+        list.push(b.trace ??= { id: `horse-car:${c.id}`, root: b.root, horses: b.horses, rails: !line.omnibus, hubs: (line.omnibus ? b.wheels : []).map(w => w.mesh) });
+      }
+    },
     /** What a team must not drive into: each built car, its horses and its platforms. */
     obstacles() {
       const out = [];

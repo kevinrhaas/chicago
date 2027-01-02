@@ -19,6 +19,7 @@ const scenes = {
   '1893_englewood': 'the railroad crossing at 63rd and Wallace in Englewood, with its shops and station',
   '1893_ashland': 'Ashland Boulevard at Jackson, a street of large houses and young elms',
   '1893_stock_yards': 'the Union Stock Yards, their gate, cattle pens and the Exchange Building',
+  '1893_north_side': 'Dearborn Avenue at Michigan Street, by the new Criminal Court and the County Jail',
   '1904': 'Prairie Avenue, Eighteenth Street, carriage doors and houses',
   '1933': 'the Century of Progress fair, the lagoon and the Sky Ride',
 };

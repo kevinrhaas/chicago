@@ -1,6 +1,6 @@
-# Englewood, Ashland Boulevard and the Union Stock Yards, 1893
+# Englewood, Ashland Boulevard, the Union Stock Yards and the North Side, 1893
 
-Three places outside the fair and outside downtown, each its own scene dated 1 July 1893
+Four places outside the fair and outside downtown, each its own scene dated 1 July 1893
 (T-4935). The buildings modelled one by one have their own records in `../city/`. This page
 records the ground, the streets and everything between those buildings.
 
@@ -9,10 +9,11 @@ records the ground, the streets and everything between those buildings.
 | `1893_englewood` | 63rd and Wallace streets | Sanborn, 1895, volume 15 | Holmes building, its row of shops, Holton drugstore |
 | `1893_ashland` | Ashland Boulevard and Jackson Street | Sanborn, 1917, volume 7, checked against Robinson 1886 and views of 1898 | Harrison house |
 | `1893_stock_yards` | The gate on Exchange Avenue | Rascher atlas, August 1891 | Gate, Exchange Building, pens, sales stables, Transit House, packing houses |
+| `1893_north_side` | Dearborn Avenue and Michigan (now Hubbard) Street | Sanborn, 1906, and Robinson, 1886 | Criminal Court House, County Jail |
 
 ## Where they stand
 
-All three use the project datum. Each plan is set on streets or a building that survive, from the
+All four use the project datum. Each plan is set on streets or a building that survive, from the
 Census street file (`census_tiger_1893_districts_2027`) or the present outline of the gate
 (`osm_union_stock_yards_gate_2027`).
 
@@ -21,6 +22,7 @@ Census street file (`census_tiger_1893_districts_2027`) or the present outline o
 | Englewood | Lot corner south-west of 63rd and Wallace | -259.5, -11877.0 | 0.79° | 3 m | 5.0 |
 | Ashland | Lot corner south-west of Ashland and Jackson | -2407.4, -1002.1 | 0.85° | 2 m | 3.9 |
 | Stock yards | Middle of the gate's main arch, east face | -930.5, -7554.75 | 0.60° | 2 m | 3.6 |
+| North Side | Lot corner north-west of Dearborn and Michigan | 682.8, 374.7 | 0.65° | 3 m | 4.4 |
 
 - **Englewood.** North and south, the plan follows the present centreline of 63rd Street. East and
   west it follows Lowe and Parnell avenues, which agree with the sheets within 3 m; 64th Street
@@ -34,6 +36,10 @@ a few blocks: 4.96 to 5.61 m in Englewood, 3.77 to 4.19 m on Ashland, 3.56 to 3.
 Each district is one flat plain. **No survey of 1893 was read.** In Englewood the walk north of 63rd
 Street lies 0.43 m lower than the walk in front of the Holmes building, as the photographs of 1895
 show.
+
+- **North Side** (T-4958). The widths of the streets are printed on both maps, so their present
+  centrelines fix the corner. Storeys between Clark and Dearborn are those of 1906; elsewhere they are
+  a guess. Its choices are in `L-1893-north-side-4958`. The downtown scene stops at the river.
 
 ## What the plans give and what is supplied
 

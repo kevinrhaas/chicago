@@ -1,0 +1,26 @@
+{
+ "id": "robinson_1886_criminal_court",
+ "type": "map",
+ "citation": "Robinson's Atlas of the City of Chicago, Illinois. New York, E. Robinson, 1886. The plate with the County Jail and Criminal Court. Reproduced by Chicagology.",
+ "author": "E. Robinson",
+ "date": "1886",
+ "describes_date": "1886",
+ "repository": "Chicagology (reproduction)",
+ "url": "https://chicagology.com/rebuilding/rebuilding033/",
+ "access_notes": "Read on 2027-01-02 from the reproduction on the Chicagology page.",
+ "locator": "The coloured map on the page: LaSalle to Cass streets, Kinzie to Indiana.",
+ "rights_status": "public_domain",
+ "rights_note": "Published in the United States before 1931.",
+ "note": "Outlines in pink for brick and yellow for frame, lot widths and street lines. It shows the court house of 1874, which the one of 1893 replaced.",
+ "what_it_supplies": [
+  "the outline of the jail and its residence building",
+  "lots, alleys and buildings from LaSalle to State"
+ ],
+ "what_it_does_not_supply": [
+  "storeys",
+  "what was built between 1886 and 1893"
+ ],
+ "tier": 1,
+ "asset_use": "geometry",
+ "verified": true
+}

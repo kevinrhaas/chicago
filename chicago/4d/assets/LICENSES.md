@@ -32,7 +32,8 @@ geometry, flat grades from US Geological Survey elevation readings set on the US
 Census Bureau's street lines (T-4935):
 `gltf/terrain__e1893_englewood.glb`, `gltf/water__e1893_englewood.glb`,
 `gltf/terrain__e1893_ashland.glb`, `gltf/water__e1893_ashland.glb`,
-`gltf/terrain__e1893_stock_yards.glb` and `gltf/water__e1893_stock_yards.glb`,
+`gltf/terrain__e1893_stock_yards.glb`, `gltf/water__e1893_stock_yards.glb`,
+`gltf/terrain__e1893_north_side.glb` and `gltf/water__e1893_north_side.glb`,
 with a `web/` derivative of each under the same name.
 
 ## Rights gating
@@ -4755,3 +4756,27 @@ Each row lists the 48 kHz PCM master, its script, creation settings and hashes, 
 ### Conversation voices and props
 
 The files in `renderers/web/encounter-voices/*.mp3` are original synthetic performances for Chicago 4D. The directions, words and seeds are in `tools/encounter_voices.json`. The corresponding file names, SHA-256 digests, measured durations and estimated speech timings are in `renderers/web/encounter-voices/index.json`. The six reference timbres were designed from text for this project. No person’s recording was used to design them. The tools use [VoxCPM](https://github.com/OpenBMB/VoxCPM) and locally held weights. The engine, weights and reference WAV files remain outside the distributed walk. The geometric keepsakes drawn by `renderers/web/js/human-offer.js` are original and use no scanned objects, historical facsimiles or external imagery. See L-people-encounters.
+
+Footsteps by surface, one person walking on each ground (T-4956):
+
+| File | Creator and source | Rights |
+|---|---|---|
+| `audio/originals/intake/264469_1042839-hq.mp3` | aglinder — https://freesound.org/people/aglinder/sounds/264469/ | CC0-1.0 |
+| `audio/originals/intake/880335_2825355-hq.mp3` | Guy_Personface — https://freesound.org/people/Guy_Personface/sounds/880335/ | CC0-1.0 |
+| `audio/originals/intake/521589_9395330-hq.mp3` | Fission9 — https://freesound.org/people/Fission9/sounds/521589/ | CC0-1.0 |
+| `audio/originals/intake/463668_6551032-hq.mp3` | alec_mackay — https://freesound.org/people/alec_mackay/sounds/463668/ | CC0-1.0 |
+| `audio/originals/intake/205748_770707-hq.mp3` | Yuval — https://freesound.org/people/Yuval/sounds/205748/ | CC0-1.0 |
+| `audio/originals/intake/559459_2679905-hq.mp3` | mshahen — https://freesound.org/people/mshahen/sounds/559459/ | CC0-1.0 |
+| `audio/originals/intake/770097_13973196-hq.mp3` | Vrymaa — https://freesound.org/people/Vrymaa/sounds/770097/ | CC0-1.0 |
+
+Project-authored evidence metadata:
+
+```text
+audio/evidence/step-earth.json
+audio/evidence/step-grass.json
+audio/evidence/step-plank.json
+audio/evidence/step-boards.json
+audio/evidence/step-stone.json
+audio/evidence/step-snow.json
+audio/evidence/step-mud.json
+```

@@ -5,6 +5,7 @@ export default register('moment', {
   englewood: '1893 · Englewood',
   ashland: '1893 · Ashland Boulevard',
   yards: '1893 · Union Stock Yards',
+  north: '1893 · North Side',
   chapterMissing: 'You reached the shared spot. The fire chapter could not load.',
   note: 'Save your view or share a link to this spot. Photos show the town without menus.',
   capture: 'Take photo',

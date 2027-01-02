@@ -294,6 +294,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--list-plan-only", action="store_true", help="Print the sites needing corroboration")
     args = parser.parse_args()
-    for scene_id in ("1893", "1893_downtown", "1893_englewood", "1893_ashland", "1893_stock_yards", "1933"):
+    for scene_id in ("1893", "1893_downtown", "1893_englewood", "1893_ashland", "1893_stock_yards", "1893_north_side", "1933"):
         check(scene_id, args.list_plan_only)
     check_photos()

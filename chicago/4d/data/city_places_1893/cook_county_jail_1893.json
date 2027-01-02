@@ -1,0 +1,150 @@
+{
+ "id": "cook_county_jail_1893",
+ "module": "county-jail",
+ "scene": "1893_north_side",
+ "label": "Cook County Jail",
+ "note": "Armstrong & Egan's jail opened in 1874 behind the first court house. The jailer and his staff lived and worked in the building on Dearborn Avenue. The cell houses stood behind it, round a paved yard. Patrick Prendergast, who murdered Mayor Harrison, was hanged here on 13 July 1894. The cells are not shown.",
+ "confidence": "documented",
+ "source_ids": [
+  "land_owner_1872_criminal_court",
+  "inland_architect_1893_criminal_court",
+  "robinson_1886_criminal_court",
+  "sanborn_1906_criminal_court",
+  "chicago_tribune_1874_02_16_county_jail",
+  "chicago_tribune_1894_04_01_county_jail",
+  "chicago_tribune_1894_07_14_prendergast"
+ ],
+ "corner": "south-west corner of Dearborn Avenue and Illinois Street",
+ "address": "Dearborn Avenue at Illinois Street",
+ "stand": {
+  "u": 21.8,
+  "v": 68,
+  "look": [
+   -2,
+   42,
+   6
+  ],
+  "label": "across Dearborn Avenue, near Illinois Street"
+ },
+ "liberties": [
+  "The outside of the cell houses, which no picture shows: tall barred windows, their height and the brick piers follow a newspaper’s words of 1874.",
+  "The yard, its gates and the brick wall on the alley, whose 15 feet come from the map of 1906.",
+  "The iron bridge to the court house: on the map of 1906, carried back to 1893.",
+  "The roofs, their skylights and the chimneys.",
+  "The shades of the red brick and of the stone."
+ ],
+ "documented": "The Dearborn front follows a plate of 1872 and the drawing of 1893. The cell houses stand on the outlines of the maps of 1886 and 1906.",
+ "pictures": {
+  "land-owner": {
+   "caption": "The residence building of the jail, from The Land Owner of December 1872. The plate was drawn from the architects’ design. The first court house, at the left, was taken down in 1892.",
+   "date": "1872-12"
+  }
+ },
+ "parts": [
+  {
+   "ring": [
+    [
+     -12.8,
+     24.85
+    ],
+    [
+     0,
+     24.85
+    ],
+    [
+     0,
+     66.4
+    ],
+    [
+     -12.8,
+     66.4
+    ]
+   ],
+   "top": 13
+  },
+  {
+   "ring": [
+    [
+     -62.5,
+     47.8
+    ],
+    [
+     -18.5,
+     47.8
+    ],
+    [
+     -18.5,
+     66.4
+    ],
+    [
+     -62.5,
+     66.4
+    ]
+   ],
+   "top": 13
+  },
+  {
+   "ring": [
+    [
+     -62.5,
+     32
+    ],
+    [
+     -50.6,
+     32
+    ],
+    [
+     -50.6,
+     47.8
+    ],
+    [
+     -62.5,
+     47.8
+    ]
+   ],
+   "top": 13
+  },
+  {
+   "ring": [
+    [
+     -26.8,
+     36.4
+    ],
+    [
+     -18.5,
+     36.4
+    ],
+    [
+     -18.5,
+     47.8
+    ],
+    [
+     -26.8,
+     47.8
+    ]
+   ],
+   "top": 12
+  },
+  {
+   "ring": [
+    [
+     -50.6,
+     43.4
+    ],
+    [
+     -26.8,
+     43.4
+    ],
+    [
+     -26.8,
+     47.8
+    ],
+    [
+     -50.6,
+     47.8
+    ]
+   ],
+   "top": 5
+  }
+ ]
+}

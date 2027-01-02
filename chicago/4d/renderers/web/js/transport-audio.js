@@ -16,6 +16,22 @@ const finite = Number.isFinite;
 const point = p => p && [p.x, p.y, p.z].every(finite);
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 
+/** T-4956: a team going by. Inside `near_m` it swells, up to 1 + `swell` times at the visitor; its top
+ *  goes with distance; the fall is slower than the rise, so a team that has passed trails away. `lead_s`
+ *  is how far ahead of the last reading the panner is aimed, so it moves evenly between readings. */
+export const PASSING = Object.freeze({ near_m: 14, swell: .45, close_m: 24, excerpt_s: 11, handover_s: .55,
+  rise_s: .12, fall_s: .32, turn_s: .22, lead_s: .345 });
+export const swellAt = d => { const t = clamp(1 - d / PASSING.near_m, 0, 1); return 1 + PASSING.swell * t * t * (3 - 2 * t); };
+export const airHz = d => 18000 * (4200 / 18000) ** clamp((d - 8) / 40, 0, 1);
+/** T-4956: the one wheel recording by the street it rolls on: the top it keeps, the boom of hollow
+ *  planks under it (dB at 210 Hz), and its level. A filter on a recording, not a recording of each. */
+export const WHEELS = Object.freeze({
+  earth: { hz: 4200, boom: 0, gain: 1 }, mud: { hz: 2400, boom: 0, gain: .8 }, grass: { hz: 2200, boom: 0, gain: .75 },
+  snow: { hz: 1500, boom: 0, gain: .55 }, plank: { hz: 8000, boom: 5, gain: 1 }, stone: { hz: 16000, boom: 0, gain: 1 },
+  asphalt: { hz: 9000, boom: 0, gain: 1 }, woodblock: { hz: 4800, boom: 2, gain: 1 },
+});
+export const wheelsOn = road => (road ? (road.surface === 'stone' && WHEELS[road.paving]) || WHEELS[road.surface] || null : null);
+
 /** Only catalogued, dated, visible moving assemblies qualify. Selection is by
  * distance to each actual source, including vertical distance when flying. */
 export function transportCandidates(catalog, env, year) {
@@ -37,11 +53,12 @@ export function transportCandidates(catalog, env, year) {
     for (const actor of env.transport) {
       const anchor = actor.anchors?.[p.anchor];
       if (actor.scene !== String(year) || actor.moving !== true || !finite(actor.speed) || actor.speed <= 0
-        || !binding.actor_ids.includes(actor.id) || !point(anchor)) continue;
+        || !(binding.actor_ids.includes(actor.id) || (actor.kind && binding.actor_kinds?.includes(actor.kind))) || !point(anchor)) continue;
       const distance = Math.hypot(anchor.x - eye.x, anchor.y - eye.y, anchor.z - eye.z);
       if (distance >= p.max_distance_m) continue;
       candidates.push({ key: `${actor.id}:${asset.id}`, actor: actor.id, asset, anchor, distance,
-        gain: level * (1 - distance / p.max_distance_m) ** TEAM_FALLOFF * clamp(actor.speed / 1.3, 0, 1) });
+        lowpassHz: airHz(distance), wheels: p.anchor === 'wagon',
+        gain: level * clamp(actor.level ?? 1, 0, 1) * (1 - distance / p.max_distance_m) ** TEAM_FALLOFF * swellAt(distance) * clamp(actor.speed / 1.3, 0, 1) });
     }
   }
   candidates.sort((a, b) => a.distance - b.distance || a.key.localeCompare(b.key));
@@ -63,7 +80,7 @@ export function createTransportAudio({ ctx, output, catalog, environment, decode
   let targets = new Map();
   let hoofAsset = null, hoofBuffers = [], contactSerial = 0, peakDecodedBytes = 0;
   const contacts = createHoofContactEvents();
-  const buffers = new Map(), voices = new Map(), due = new Map(), failed = new Set(), errors = new Set();
+  const buffers = new Map(), voices = new Map(), due = new Map(), tracks = new Map(), failed = new Set(), errors = new Set();
   const bufferBytes = b => b.length * b.numberOfChannels * 4;
   const contactBytes = () => hoofBuffers.reduce((n, b) => n + bufferBytes(b), 0);
   const bytes = () => [...buffers.values()].reduce((n, b) => n + bufferBytes(b), contactBytes());
@@ -75,7 +92,7 @@ export function createTransportAudio({ ctx, output, catalog, environment, decode
   const jitter = (a, b) => a + clamp(random(), 0, 1) * (b - a);
   function release(key, v) {
     v.source.onended = null;
-    v.source.disconnect(); v.filter?.disconnect(); v.envelope.disconnect(); v.gain.disconnect(); v.pan.disconnect();
+    v.source.disconnect(); v.filter?.disconnect(); v.boom?.disconnect(); v.envelope.disconnect(); v.gain.disconnect(); v.pan.disconnect();
     if (voices.get(key) === v) voices.delete(key);
   }
   function stop(key, immediate = false) {
@@ -91,19 +108,40 @@ export function createTransportAudio({ ctx, output, catalog, environment, decode
   function reset() {
     generation++; active = false; controller?.abort(); controller = null;
     reflections?.clear(); reflections = null;
-    targets.clear(); buffers.clear(); due.clear(); failed.clear();
+    targets.clear(); buffers.clear(); due.clear(); tracks.clear(); failed.clear();
     contacts.reset(); hoofBuffers = []; hoofAsset = null; peakDecodedBytes = 0;
     for (const key of voices.keys()) stop(key, true);
     // A decode cannot be cancelled: keep loading reserved until finally.
   }
-  function apply(key, candidate) {
+  /** T-4956: how fast a source is going, from its last reading; a jump is a team put elsewhere. */
+  function track(candidate, t) {
+    const { x, y, z } = candidate.anchor, was = tracks.get(candidate.key), dt = was ? (t - was.t) / 1000 : 0;
+    if (dt > 0 && dt < 1) {
+      const k = Math.hypot(x - was.x, y - was.y, z - was.z) / dt < 20 ? 1 / dt : 0;
+      was.vx = (x - was.x) * k; was.vy = (y - was.y) * k; was.vz = (z - was.z) * k;
+    } else if (was && dt !== 0) was.vx = was.vy = was.vz = 0;
+    const now_ = was ?? { vx: 0, vy: 0, vz: 0 };
+    if (!was || dt !== 0) { now_.x = x; now_.y = y; now_.z = z; now_.t = t; }
+    tracks.set(candidate.key, now_); candidate.going = now_;
+  }
+  /** T-4956: the wheels' street, and the air between, on a mechanical voice. */
+  function road(candidate, env) {
+    if (!candidate.wheels || typeof env.roadAt !== 'function') return;
+    const on = wheelsOn(env.roadAt(candidate.anchor.x, -candidate.anchor.z));
+    if (on) { candidate.gain *= on.gain; candidate.boom = on.boom; candidate.lowpassHz = Math.min(candidate.lowpassHz, on.hz); }
+  }
+  function apply(key, candidate, quick = false) {
     const v = voices.get(key); if (!v || v.stopping) return;
     // T-4037: through the walls between the listener and the team.
     const heard = walls ? wallsHeard(walls, candidate.anchor) : null;
-    v.gain.gain.setTargetAtTime(candidate.gain * duck * (heard?.gain ?? 1), ctx.currentTime, .08);
-    if (heard && v.filter) v.filter.frequency.setTargetAtTime(Math.min(candidate.lowpassHz ?? 20000, heard.hz), ctx.currentTime, .1);
+    const level = candidate.gain * duck * (heard?.gain ?? 1), hoof = v.kind === 'hoof';
+    v.gain.gain.setTargetAtTime(level, ctx.currentTime, quick || hoof ? .08 : level < v.level ? PASSING.fall_s : PASSING.rise_s);
+    v.level = level; if (!hoof) v.candidate = candidate;
+    if (v.filter && (heard || !hoof)) v.filter.frequency.setTargetAtTime(Math.min(candidate.lowpassHz ?? 20000, heard?.hz ?? Infinity), ctx.currentTime, .1);
+    v.boom?.gain.setTargetAtTime(candidate.boom ?? 0, ctx.currentTime, .15);
+    const go = hoof ? null : candidate.going, moving = go && (go.vx || go.vy || go.vz);
     for (const axis of ['x', 'y', 'z'])
-      v.pan[`position${axis.toUpperCase()}`].setTargetAtTime(candidate.anchor[axis], ctx.currentTime, .1);
+      v.pan[`position${axis.toUpperCase()}`].setTargetAtTime(candidate.anchor[axis] + (moving ? go[`v${axis}`] * PASSING.lead_s : 0), ctx.currentTime, moving ? PASSING.turn_s : .1);
   }
   function start(candidate, buffer) {
     const hoof = candidate.kind === 'hoof', kind = hoof ? 'hoof' : 'mechanical';
@@ -112,13 +150,18 @@ export function createTransportAudio({ ctx, output, catalog, environment, decode
     const source = ctx.createBufferSource(), envelope = ctx.createGain(), gain = ctx.createGain(), pan = ctx.createPanner();
     // T-4037: every voice gets a low-pass where there are walls to hear it through.
     const heard = walls ? wallsHeard(walls, candidate.anchor) : null;
-    const filter = hoof || heard ? ctx.createBiquadFilter() : null;
+    const filter = hoof || heard || ctx.createBiquadFilter ? ctx.createBiquadFilter() : null;
+    const boom = filter && candidate.boom !== undefined ? ctx.createBiquadFilter() : null;
     source.buffer = buffer; source.loop = false; gain.gain.value = candidate.gain * duck * (heard?.gain ?? 1);
     pan.panningModel = 'HRTF'; pan.rolloffFactor = 0;
     for (const axis of ['x', 'y', 'z']) pan[`position${axis.toUpperCase()}`].value = candidate.anchor[axis];
     if (filter) {
       filter.type = 'lowpass'; filter.frequency.value = Math.min(candidate.lowpassHz ?? 20000, heard?.hz ?? Infinity); filter.Q.value = Math.SQRT1_2;
-      source.connect(filter); filter.connect(envelope);
+      source.connect(filter);
+      if (boom) {
+        boom.type = 'peaking'; boom.frequency.value = 210; boom.Q.value = .8; boom.gain.value = candidate.boom;
+        filter.connect(boom); boom.connect(envelope);
+      } else filter.connect(envelope);
     } else source.connect(envelope);
     envelope.connect(gain); gain.connect(pan); pan.connect(output);
     // T-4689. Send only transport, post-filter, to the same effects bus.
@@ -129,21 +172,29 @@ export function createTransportAudio({ ctx, output, catalog, environment, decode
       }
       if (reflections) pan.connect(reflections.input);
     }
-    const t = ctx.currentTime, duration = hoof ? buffer.duration : Math.min(buffer.duration, jitter(4, 6));
-    const offset = hoof ? 0 : jitter(0, Math.max(0, buffer.duration - duration));
+    const t = ctx.currentTime, go = candidate.going,
+      // T-4956: a team about to go by is heard through on one excerpt, with no gap as it passes.
+      close = !hoof && candidate.distance < PASSING.close_m && !!go && Math.hypot(go.vx, go.vz) > .2,
+      // and only from the part of its recording that holds its level: the wagon's runs off down its hill
+      // after five seconds, and an excerpt from there was a team gone quiet beside the visitor.
+      steady = hoof ? null : candidate.asset.scene_placement?.steady_s,
+      first = steady?.[0] ?? 0, span = Math.min(buffer.duration, steady?.[1] ?? Infinity) - first,
+      duration = hoof ? buffer.duration : Math.min(span, close ? (span < PASSING.excerpt_s ? span * jitter(.78, 1) : PASSING.excerpt_s) : jitter(4, 6));
+    const offset = hoof ? 0 : first + jitter(0, Math.max(0, span - duration));
     if (hoof) {
       source.playbackRate.value = 1; envelope.gain.setValueAtTime(1, t);
     } else {
       envelope.gain.setValueAtTime(0, t);
-      envelope.gain.linearRampToValueAtTime(1, t + .15);
+      envelope.gain.linearRampToValueAtTime(1, t + (close ? .3 : .15));
       envelope.gain.setValueAtTime(1, t + duration - .3);
       envelope.gain.linearRampToValueAtTime(0, t + duration);
     }
-    const v = { source, filter, envelope, gain, pan, kind, actor: candidate.actor,
-      epoch: candidate.epoch, candidate, asset: candidate.asset.id, stopping: false };
-    voices.set(candidate.key, v); source.onended = () => release(candidate.key, v);
+    const v = { source, filter, boom, envelope, gain, pan, kind, actor: candidate.actor,
+      epoch: candidate.epoch, candidate, asset: candidate.asset.id, stopping: false, base: candidate.key, close, ends: t + duration,
+      level: candidate.gain * duck * (heard?.gain ?? 1) };
+    voices.set(candidate.key, v); source.onended = () => release(v.key ?? candidate.key, v);
     source.start(t, offset, duration);
-    if (!hoof) due.set(candidate.key, now() + 1000 * (duration + jitter(.25, 1)));
+    if (!hoof) due.set(candidate.key, now() + 1000 * (duration + (close ? 0 : jitter(.25, 1))));
   }
   async function load(candidate) {
     const hoof = candidate.kind === 'hoof';
@@ -220,7 +271,7 @@ export function createTransportAudio({ ctx, output, catalog, environment, decode
         const profile = hoofSurfaceProfile(snow);
         const foot = WALK_V2_CONTACTS.contacts.findIndex(c => c.foot === event.foot);
         const variant = Math.abs(event.cycle + foot + (event.horse === 'left' ? 1 : 0)) % hoofBuffers.length;
-        start({ ...candidate, ...profile, gain: candidate.gain * profile.gain, anchor: event.position,
+        start({ ...candidate, ...profile, gain: candidate.gain * profile.gain * swellAt(candidate.distance), anchor: event.position,
           key: `hoof:${event.actor}:${event.horse}:${event.foot}:${++contactSerial}` }, hoofBuffers[variant]);
       }
       // Existing mechanics get both buffers first; one shared decode remains the
@@ -240,14 +291,24 @@ export function createTransportAudio({ ctx, output, catalog, environment, decode
       const currentCatalog = catalog();
       hoofAsset = hoofRecording(currentCatalog, year);
       targets = new Map(transportCandidates(currentCatalog, env, year).map(c => [c.key, c]));
+      for (const c of targets.values()) { track(c, t); road(c, env); }
+      for (const key of tracks.keys()) if (!targets.has(key)) tracks.delete(key);
       const liveHoofs = hoofAsset ? hoofCandidates(hoofAsset, env, year) : [];
       for (const [key, v] of voices) {
         if (v.kind === 'hoof') { if (!liveHoofs.some(c => c.actor === v.actor && c.epoch === v.epoch)) stop(key, true); }
-        else if (!targets.has(key)) stop(key);
+        else if (!targets.has(v.base)) stop(key);
+        else if (key !== v.base) apply(key, targets.get(v.base));
       }
       for (const key of due.keys()) if (!targets.has(key)) due.delete(key);
       for (const [key, candidate] of targets) {
-        if (voices.has(key)) { apply(key, candidate); continue; }
+        const v = voices.get(key);
+        if (v) {
+          apply(key, candidate);
+          // T-4956: while it is close, the next excerpt comes in under the end of this one.
+          if (!v.close || v.stopping || candidate.distance >= PASSING.close_m || v.ends - ctx.currentTime > PASSING.handover_s
+            || voices.has(key + '~') || countVoices('mechanical') >= TRANSPORT_AUDIO_LIMITS.voices || !buffers.has(candidate.asset.id)) continue;
+          voices.delete(key); v.key = key + '~'; voices.set(v.key, v); due.delete(key);
+        }
         if (failed.has(candidate.asset.id) || (due.get(key) ?? 0) > t) continue;
         const buffer = buffers.get(candidate.asset.id);
         if (buffer) start(candidate, buffer);
@@ -256,9 +317,10 @@ export function createTransportAudio({ ctx, output, catalog, environment, decode
     },
     reset,
     setDuck(value) {
-      duck = clamp(value, 0, 1); for (const [key, c] of targets) apply(key, c);
-      for (const [key, v] of voices) if (v.kind === 'hoof') apply(key, v.candidate);
+      duck = clamp(value, 0, 1); for (const [key, v] of voices) apply(key, v.kind === 'hoof' ? v.candidate : targets.get(v.base) ?? v.candidate, true);
     },
+    /** T-4956: whether a team is close enough to be heard going by. */
+    get passing() { for (const v of voices.values()) if (v.kind === 'mechanical' && v.candidate.distance < PASSING.close_m) return true; return false; },
     get state() { return { active, ...(echo ? { roomImpulseBytes: reflections?.bytes ?? 0 } : {}), voices: [...voices.keys()], decodedBytes: bytes(), loading: loading ? 1 : 0,
       decodedByteLimit: byteLimit(), voiceLimit: voiceLimit(), peakDecodedBytes,
       contactDecodedBytes: contactBytes(), contactVoices: countVoices('hoof'), contactTracker: contacts.state,

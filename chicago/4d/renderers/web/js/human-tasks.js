@@ -965,7 +965,18 @@ export function playStyle(own, { skirt = false } = {}) {
   return { kind: p < 0.58 ? 'knuckle' : 'kneel', side };
 }
 /** 0 sat back and watching, 1 leant in over the ring for the shot: in by 0.42, out from 0.62. */
-const playLean = (u) => smooth((u - 0.26) / 0.16) * (1 - smooth((u - 0.62) / 0.18));
+export const playLean = (u) => smooth((u - 0.26) / 0.16) * (1 - smooth((u - 0.62) / 0.18));
+/**
+ * T-4742: whose shot it is. Those at one ring of marbles go round it, each TURN_S after the one before, so
+ * one leans in while the rest sit back and watch: how far into their shot player `i` of `n` is (0: watching)
+ * at `t` seconds of the ring's clock. Before, each shot on a beat of their own, two and three at a time.
+ */
+export const TURN_S = 2.6;
+export function playTurn(t, i, n) {
+  const cycle = TASKS.play.cycle, round = Math.max(cycle, n * TURN_S);
+  const into = (((t - (i * round) / Math.max(1, n)) % round) + round) % round;
+  return into < cycle ? into / cycle : 0;
+}
 /** The pose of a player at the ring, `u` into their turn. */
 function playBody(u, d, own, style) {
   const k = d.thigh / DIMS.thigh;

@@ -1,0 +1,88 @@
+{
+  "id": "1893_north_side",
+  "title": "The Criminal Court, North Side, 1893",
+  "target_date": "1893-07-01",
+  "terrain_epoch": "e1893_north_side",
+  "released": false,
+  "lighting": {
+    "local_time": "10:30"
+  },
+  "layers": [
+    "terrain",
+    "water",
+    "context",
+    "street_trees"
+  ],
+  "structure_ids": [],
+  "spawn": {
+    "local_e": 711.52,
+    "local_n": 355.82,
+    "yaw_deg": 292.1
+  },
+  "roam_starts": {
+    "default": "criminal_court",
+    "ids": [
+      "criminal_court",
+      "county_jail",
+      "clark_street_north"
+    ]
+  },
+  "anchors": [
+    {
+      "id": "criminal_court",
+      "label": "The Criminal Court at Dearborn and Michigan streets",
+      "short": "Criminal Court",
+      "local_e": 711.52,
+      "local_n": 355.82,
+      "yaw_deg": 292.1,
+      "pitch_deg": 17
+    },
+    {
+      "id": "criminal_court_door",
+      "label": "The door of the Criminal Court",
+      "short": "The court door",
+      "local_e": 655.52,
+      "local_n": 354.99,
+      "yaw_deg": 346.3,
+      "pitch_deg": 12
+    },
+    {
+      "id": "county_jail",
+      "label": "The County Jail on Dearborn Avenue",
+      "short": "County Jail",
+      "local_e": 703.83,
+      "local_n": 442.94,
+      "yaw_deg": 221.8,
+      "pitch_deg": 5
+    },
+    {
+      "id": "jail_cell_house",
+      "label": "The barred windows of the cell house",
+      "short": "Cell house",
+      "local_e": 659.82,
+      "local_n": 460.64,
+      "yaw_deg": 224.1,
+      "pitch_deg": 7
+    },
+    {
+      "id": "clark_street_north",
+      "label": "Clark Street at Michigan Street, looking north",
+      "short": "Clark Street",
+      "local_e": 564.53,
+      "local_n": 353.36,
+      "yaw_deg": 6.8,
+      "pitch_deg": 4
+    },
+    {
+      "id": "north_side_from_above",
+      "label": "The court and the jail from above",
+      "short": "From above",
+      "local_e": 753.84,
+      "local_n": 283.5,
+      "yaw_deg": 318.0,
+      "pitch_deg": -24,
+      "altitude_m": 62
+    }
+  ],
+  "note": "Dearborn Avenue at Michigan Street, now Hubbard, on 1 July 1893. The new Criminal Court follows a drawing printed in March 1893. The shops and houses round it stand on the outlines of maps of 1886 and 1906."
+}

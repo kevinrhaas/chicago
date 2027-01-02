@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import * as THREE from 'three';
-import { createWetCarriage } from './wet-carriage-1904.js';
 import { createTownTransport } from './town-transport.js';
 import { supportsTownTransport, routeFor, routeDistanceNear } from './transport-loop.js';
 import { createTransportClearance, giveRoomStand } from './transport-clearance.js';
@@ -566,13 +565,11 @@ export async function mountTownTransport({ sceneId, dataBase, people, getPeople 
     },
   });
   const dispose = town.dispose, update = town.update;
-  const wetStreet = sceneId === '1904' ? createWetCarriage({group, heightAt, coarse}) : null;
   registerCalls();
   Object.assign(town, { group, ride,
     refreshInteractions() { registration?.refresh(); },
     update(dt, cameraPosition, options) {
       update(dt, cameraPosition, options);
-      wetStreet?.update(dt, cameraPosition, town.actors, options);
       try { afterUpdate(Number.isFinite(dt) ? dt : 0, cameraPosition); } catch (error) { problems.push(`town transport on call: ${error.message}`); }
     },
     dispose() {
@@ -580,7 +577,6 @@ export async function mountTownTransport({ sceneId, dataBase, people, getPeople 
       for (const thing of callThings.splice(0)) interactions.remove?.(thing.id);
       if (blockerBound) { try { blockerBound.setBlocker(null); } catch { /* gone with its house */ } blockerBound = null; }
       for (const row of onCall) if (row.stand_in_for) parked?.setStandIn?.(row.stand_in_for, true);
-      wetStreet?.dispose();
       dispose(); group.removeFromParent();
     },
   });

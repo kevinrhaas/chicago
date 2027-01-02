@@ -12,13 +12,13 @@
  */
 import { mat, M, FAMILY as F } from '../city-kit-1893.js';
 
-const BRICK = mat('#845347', F.pressed), SIDE = mat('#80574a', F.pressed), COMMON = M.commonBrick, TRIM = mat('#c3b89f', F.carved), TRIM_DARK = mat('#9f957e', F.carved), FOOT = mat('#a39a86', F.rock), FOOT_SET = ['#a89f8b', '#b2a995', '#9d947f', '#aaa18c'].map((c) => mat(c, F.rock));
+const BRICK = mat('#845347', F.pressed), SIDE = mat('#946e5f', F.pressed), COMMON = M.commonBrick, TRIM = mat('#c3b89f', F.carved), TRIM_DARK = mat('#9f957e', F.carved), FOOT = mat('#a39a86', F.rock), FOOT_SET = ['#a89f8b', '#b2a995', '#9d947f', '#aaa18c'].map((c) => mat(c, F.rock));
 const SASH = mat('#d2c9b2', F.signpaint), DOOR = mat('#4a3424', F.signpaint), IRON = M.iron, BARS = mat('#3a3a3b', F.iron), TAR = M.gravel, PAVE = mat('#85796a', F.ground);
 
-const R = { w: -12.8, s: 24.85, n: 66.4, base: 2.15, belt: 7.1, eave: 12.1, top: 13.45 };   // the residence
+const R = { w: -12.8, s: 24.85, n: 66.4, base: 2.15, foot: 1.6, belt: 6.75, eave: 12.05, top: 13.3 };   // the residence
 const J = { w: -62.5, e: -18.5, n: 66.4, s: 47.8, eave: 13.0, top: 13.7 };                    // the north ward
 const WW = { e: -50.6, s: 32.0 }, EW = { w: -26.8, s: 36.4, eave: 12.2 };                     // the wings into the yard
-const BAYS = [[R.s, 31.3, 0.42], [31.3, 42.85, 0], [42.85, 48.4, 0.42], [48.4, 59.95, 0], [59.95, R.n, 0.42]];
+const BAYS = [[R.s, 32.35, 0.42], [32.35, 41.45, 0], [41.45, 49.8, 0.42], [49.8, 58.9, 0], [58.9, R.n, 0.42]];
 
 const DOOR_V = 45.625, FLIGHT = 3.4;
 export const DECKS = [
@@ -44,14 +44,16 @@ export function draw(kit) {
     }
     W.moulding(s0, s1, [[top, out], [top + 0.06, out + 0.06], [top + 0.2, out + 0.06], [top + 0.3, 0.03]], TRIM);
   };
+  const base = (W, L, gaps) => { foot(W, 0, L, R.foot, gaps); let a = 0; for (const [p, q] of [...(gaps ?? []), [L, L]]) { if (p > a) { W.box(a, p, R.foot + 0.1, R.base + 0.1, 0, 0.07, TRIM); W.moulding(a, p, [[R.base + 0.1, 0.07], [R.base + 0.16, 0.14], [R.base + 0.32, 0.14], [R.base + 0.38, 0]], TRIM); } a = q; } };
+  const belt = (W, L) => W.moulding(0, L, [[R.belt - 0.06, 0], [R.belt, 0.1], [R.belt + 0.2, 0.1], [R.belt + 0.26, 0.05], [R.belt + 0.48, 0.05], [R.belt + 0.54, 0.14], [R.belt + 0.64, 0]], TRIM, { caps: false });
   const quoins = (W, s, dir, y0, y1, z = 0) => kit.fine(() => { for (let y = y0, k = 0; y < y1 - 0.3; y += 0.46, k++) { const w = k % 2 ? 0.42 : 0.66; W.box(Math.min(s, s + dir * w), Math.max(s, s + dir * w), y, y + 0.42, z, z + 0.05, TRIM); } });
   /** A round-headed light with its stone hood, keystone, legs and sill. */
-  const light1 = (s, y, h, w = 1.2) => ({ s, w, y, h, head: 'round', reveal: 0.24, jamb: BRICK, sash: { frame: SASH }, hood: { m: TRIM, w: 0.24, out: 0.1, key: 0.26, legs: 0.3 }, sill: { m: TRIM, h: 0.18, out: 0.12 } });
-  const urn = (e, n, y) => kit.lathe(e, n, [[0.2, y], [0.2, y + 0.12], [0.08, y + 0.22], [0.1, y + 0.3], [0.3, y + 0.5], [0.32, y + 0.64], [0.14, y + 0.78], [0.06, y + 0.95], [0, y + 1.0]], TRIM, light ? 6 : 12);
+  const light1 = (s, y, h, w = 1.2) => ({ s, w, y, h, head: 'round', reveal: 0.13, jamb: TRIM, sash: { frame: SASH }, hood: { m: TRIM, w: 0.26, out: 0.1, key: 0.3, legs: 1.5 }, sill: { m: TRIM, h: 0.18, out: 0.12 } });
+  const urn = (e, n, y) => kit.lathe(e, n, [[0.24, y], [0.24, y + 0.1], [0.08, y + 0.2], [0.08, y + 0.34], [0.34, y + 0.5], [0.52, y + 0.66], [0.5, y + 0.72], [0.2, y + 0.82], [0.07, y + 1.0], [0, y + 1.06]], TRIM, light ? 6 : 12);
   const cornice = (W, s0, s1) => {
     W.rect(s0, s1, R.eave - 0.95, R.eave - 0.45, 0.04, TRIM);
-    kit.fine(() => { const n = Math.round((s1 - s0) / 0.55), p = (s1 - s0) / n; for (let i = 0; i < n; i++) W.box(s0 + (i + 0.25) * p, s0 + (i + 0.72) * p, R.eave - 0.45, R.eave - 0.18, 0, 0.42, TRIM); });
-    W.moulding(s0, s1, [[R.eave - 0.5, 0.04], [R.eave - 0.44, 0.12], [R.eave - 0.18, 0.5], [R.eave, 0.62], [R.eave + 0.05, 0.1]], TRIM);
+    kit.fine(() => { const n = Math.round((s1 - s0) / 0.55), p = (s1 - s0) / n; for (let i = 0; i < n; i++) W.box(s0 + (i + 0.25) * p, s0 + (i + 0.72) * p, R.eave - 0.45, R.eave - 0.18, 0, 0.34, TRIM); });
+    W.moulding(s0, s1, [[R.eave - 0.5, 0.04], [R.eave - 0.44, 0.12], [R.eave - 0.18, 0.4], [R.eave, 0.48], [R.eave + 0.05, 0.1]], TRIM);
   };
   const balustrade = (W, s0, s1, { solid = false } = {}) => {
     const y0 = R.eave + 0.05, y1 = R.top;
@@ -63,23 +65,24 @@ export function draw(kit) {
     for (let i = 0; i < n; i++) { const [e, v] = W.point(s0 + 0.6 + (i + 0.5) * p, 0, -0.18); kit.lathe(e, v, [[0.05, y0 + 0.2], [0.1, y0 + 0.42], [0.05, y0 + 0.75], [0.07, y1 - 0.2]], TRIM, 5); }
   };
   const doorway = (W, s, w = 1.55) => {
-    for (const d of [-1, 1]) W.box(s + d * (w / 2 + 0.22) - 0.2, s + d * (w / 2 + 0.22) + 0.2, R.base, R.base + 3.55, 0, 0.3, TRIM);
-    W.moulding(s - w / 2 - 0.62, s + w / 2 + 0.62, [[R.base + 3.55, 0.05], [R.base + 3.7, 0.34], [R.base + 3.9, 0.46], [R.base + 3.96, 0.05]], TRIM);
-    const a = s - w / 2 - 0.62, b = s + w / 2 + 0.62, y = R.base + 3.94; W.poly([[a, y, 0.3], [b, y, 0.3], [s, y + 0.72, 0.3]], TRIM); W.poly([[b, y, 0.4], [b, y, 0], [s, y + 0.8, 0], [s, y + 0.8, 0.4]], TRIM); W.poly([[s, y + 0.8, 0.4], [s, y + 0.8, 0], [a, y, 0], [a, y, 0.4]], TRIM);
+    for (const d of [-1, 1]) { W.box(s + d * (w / 2 + 0.16) - 0.14, s + d * (w / 2 + 0.16) + 0.14, R.base, R.base + 3.55, 0, 0.16, TRIM); W.box(s + d * (w / 2 + 0.16) - 0.16, s + d * (w / 2 + 0.16) + 0.16, R.base + 2.9, R.base + 3.55, 0, 0.34, TRIM); };
+    W.moulding(s - w / 2 - 0.48, s + w / 2 + 0.48, [[R.base + 3.55, 0.05], [R.base + 3.7, 0.34], [R.base + 3.9, 0.46], [R.base + 3.96, 0.05]], TRIM);
+    const a = s - w / 2 - 0.48, b = s + w / 2 + 0.48, y = R.base + 3.94; W.poly([[a, y, 0.3], [b, y, 0.3], [s, y + 0.72, 0.3]], TRIM); W.poly([[b, y, 0.4], [b, y, 0], [s, y + 0.8, 0], [s, y + 0.8, 0.4]], TRIM); W.poly([[s, y + 0.8, 0.4], [s, y + 0.8, 0], [a, y, 0], [a, y, 0.4]], TRIM);
   };
 
   // ---- the residence: five bays on Dearborn Avenue, three of them standing forward ----
   for (const [v0, v1, z] of BAYS) {
-    const W = kit.wall(z ? [[0, v0], [z, v0], [z, v1], [0, v1]] : [[0, v0], [0, v1]]), L = W.length, a = z, b = L - z, c = L / 2, mid = v0 === 42.85, end = z && !mid;
-    const at = mid ? [-1.75, 0, 1.75] : end ? [-1.25, 1.25] : [-4.2, -1.4, 1.4, 4.2], ops = [];
-    for (const d of at) { ops.push(light1(c + d, 8.0, 2.85, mid && !d ? 1.35 : 1.2)); if (!(mid && !d)) ops.push(light1(c + d, 2.95, 2.95, mid ? 1.0 : 1.2)); }
+    const W = kit.wall(z ? [[0, v0], [z, v0], [z, v1], [0, v1]] : [[0, v0], [0, v1]]), L = W.length, a = z, b = L - z, c = L / 2, mid = v0 === 41.45, end = z && !mid;
+    const at = mid ? [-2.05, 0, 2.05] : end ? [-1.25, 1.25] : [-3.15, -1.05, 1.05, 3.15], ops = [];
+    for (const d of at) { ops.push(light1(c + d, 7.45, mid && !d ? 2.85 : 2.5, mid && !d ? 1.5 : z ? mid ? 0.9 : 1.1 : 1.0)); if (!(mid && !d)) ops.push(light1(c + d, 2.62, 3.1, mid ? 0.85 : z ? 1.1 : 1.0)); }
     if (mid) ops.push({ s: c, w: 1.55, y: R.base, h: 3.5, head: 'round', reveal: 0.34, jamb: TRIM, sash: { type: 'door', frame: DOOR, lights: [1, 1], transom: 0.02, solid: 0.55 } });
     W.skin({ y0: 0, y1: R.eave }, BRICK, ops);
-    foot(W, 0, L, R.base, mid ? [[c - 1.2, c + 1.2]] : []); W.moulding(0, L, [[R.belt, 0], [R.belt + 0.06, 0.1], [R.belt + 0.3, 0.14], [R.belt + 0.38, 0]], TRIM, { caps: false });
-    if (z) { quoins(W, a, 1, R.base + 0.35, R.eave - 1, 0); quoins(W, b, -1, R.base + 0.35, R.eave - 1, 0); }
+    base(W, L, mid ? [[c - 1.2, c + 1.2]] : []); belt(W, L);
+    if (end) { quoins(W, a, 1, R.base + 0.4, R.eave - 1, 0); quoins(W, b, -1, R.base + 0.4, R.eave - 1, 0); }
+    if (mid) for (const s of [a + 0.3, b - 0.3]) for (const [p, q] of [[R.base + 0.4, R.belt - 0.06], [R.belt + 0.64, R.eave - 0.95]]) { W.box(s - 0.24, s + 0.24, p, q, 0, 0.1, TRIM); W.box(s - 0.3, s + 0.3, q - 0.24, q, 0, 0.17, TRIM); }
     cornice(W, 0, L);
     if (mid) {
-      doorway(W, c); const y = R.eave + 0.04, h = 1.55; W.poly([[a - 0.5, y, 0], [b + 0.5, y, 0], [c, y + h, 0]], TRIM_DARK);
+      doorway(W, c); const y = R.eave + 0.04, h = 1.7; W.poly([[a - 0.5, y, 0], [b + 0.5, y, 0], [c, y + h, 0]], TRIM_DARK);
       for (const [p, q] of [[[a - 0.6, y], [c, y + h]], [[c, y + h], [b + 0.6, y]]]) { W.poly([[p[0], p[1], 0.42], [q[0], q[1], 0.42], [q[0], q[1] + 0.34, 0.42], [p[0], p[1] + 0.34, 0.42]], TRIM); W.poly([[p[0], p[1] + 0.34, 0.42], [q[0], q[1] + 0.34, 0.42], [q[0], q[1] + 0.34, -0.5], [p[0], p[1] + 0.34, -0.5]], TRIM); W.poly([[q[0], q[1], 0.42], [p[0], p[1], 0.42], [p[0], p[1], 0], [q[0], q[1], 0]], TRIM_DARK); W.poly([[q[0], q[1] + 0.34, -0.5], [p[0], p[1] + 0.34, -0.5], [p[0], p[1], -0.5], [q[0], q[1], -0.5]], TRIM_DARK); }
       const [e, n] = W.point(c, 0, 0); kit.lathe(e, n, [[0.34, y + h + 0.3], [0.3, y + h + 0.5], [0.45, y + h + 0.8], [0.4, y + h + 1.1], [0.16, y + h + 1.45], [0, y + h + 1.5]], TRIM, light ? 6 : 10);
     } else balustrade(W, a, b, { solid: !end });
@@ -89,10 +92,10 @@ export function draw(kit) {
   {
     // the south end, with its own door, where the yard's drive goes in beside the court
     const S = kit.wall([[R.w, R.s], [0, R.s]]), L = S.length;
-    S.skin({ y0: 0, y1: R.eave }, BRICK, [...[6.4, 10.2].map((s) => light1(s, 8.0, 2.85)), light1(10.2, 2.95, 2.95), light1(2.6, 2.95, 2.95), { s: 6.4, w: 1.55, y: R.base, h: 3.5, head: 'round', reveal: 0.34, jamb: TRIM, sash: { type: 'door', frame: DOOR, transom: 0.02, solid: 0.6 } }]);
-    foot(S, 0, L, R.base, [[5.3, 7.5]]); S.moulding(0, L, [[R.belt, 0], [R.belt + 0.06, 0.1], [R.belt + 0.3, 0.14], [R.belt + 0.38, 0]], TRIM); quoins(S, L, -1, R.base + 0.35, R.eave - 1); doorway(S, 6.4); cornice(S, 0, L); balustrade(S, 0, L);
-    const N = kit.wall([[0, R.n], [R.w, R.n]]); N.skin({ y0: 0, y1: R.eave }, BRICK, [2.6, 6.4, 10.2].flatMap((s) => [light1(s, 8.0, 2.85), light1(s, 2.95, 2.95)]));
-    foot(N, 0, L, R.base); N.moulding(0, L, [[R.belt, 0], [R.belt + 0.06, 0.1], [R.belt + 0.3, 0.14], [R.belt + 0.38, 0]], TRIM); quoins(N, 0, 1, R.base + 0.35, R.eave - 1); cornice(N, 0, L); balustrade(N, 0, L);
+    S.skin({ y0: 0, y1: R.eave }, BRICK, [...[6.4, 10.2].map((s) => light1(s, 7.45, 2.6, 1.35)), light1(10.2, 2.62, 3.15, 1.35), light1(2.6, 2.62, 3.15, 1.35), { s: 6.4, w: 1.55, y: R.base, h: 3.5, head: 'round', reveal: 0.34, jamb: TRIM, sash: { type: 'door', frame: DOOR, transom: 0.02, solid: 0.6 } }]);
+    base(S, L, [[5.3, 7.5]]); belt(S, L); quoins(S, L, -1, R.base + 0.35, R.eave - 1); doorway(S, 6.4); cornice(S, 0, L); balustrade(S, 0, L);
+    const N = kit.wall([[0, R.n], [R.w, R.n]]); N.skin({ y0: 0, y1: R.eave }, BRICK, [2.6, 6.4, 10.2].flatMap((s) => [light1(s, 7.45, 2.6, 1.35), light1(s, 2.62, 3.15, 1.35)]));
+    base(N, L); belt(N, L); quoins(N, 0, 1, R.base + 0.35, R.eave - 1); cornice(N, 0, L); balustrade(N, 0, L);
     const B = kit.wall([[R.w, R.n], [R.w, R.s]]), ops = []; for (let i = 0; i < 10; i++) for (const y of [2.95, 8.0]) ops.push({ s: 2.3 + i * 4.1, w: 1.15, y, h: 2.5, head: 'seg', sash: { frame: SASH }, sill: { m: TRIM } });
     B.skin({ y0: 0, y1: R.top }, COMMON, ops); B.box(0, B.length, R.top - 0.12, R.top, -0.3, 0.06, TRIM);
   }
@@ -105,7 +108,9 @@ export function draw(kit) {
     const u = 1.98, rail = (p, q) => { kit.bar([u, p[0], p[1] + 0.95], [u, q[0], q[1] + 0.95], 0.1, TRIM); const n = Math.max(4, Math.round(Math.abs(q[0] - p[0]) / 0.3)); for (let i = 0; i <= n; i++) { const v = p[0] + (q[0] - p[0]) * i / n, y = p[1] + (q[1] - p[1]) * i / n; kit.bar([u, v, y], [u, v, y + 0.92], 0.055, TRIM); } };
     rail([DOOR_V - 1.2, R.base], [DOOR_V + 1.2, R.base]); for (const d of [-1, 1]) { rail([DOOR_V + d * 1.2, R.base], [DOOR_V + d * (1.2 + FLIGHT), 0.1]); kit.box(u, DOOR_V + d * 1.2, 0.34, 0.34, R.base, R.base + 1.15, TRIM); kit.box(u, DOOR_V + d * (1.3 + FLIGHT), 0.36, 0.36, 0, 1.2, TRIM); }
   });
-  for (let i = 0, k = light ? 4 : 10; i < k; i++) kit.box(R.w + 6.4, R.s - (1.95 - i * 1.3 / k) / 2, 1.9, 1.95 - i * 1.3 / k, R.base * i / k, R.base * (i + 1) / k, TRIM);
+  kit.box(R.w + 6.4, R.s - 0.75, 2.2, 1.5, R.base - 0.25, R.base, TRIM); for (const u of [-7.35, -5.45]) kit.box(u, R.s - 1.35, 0.26, 0.26, 0, R.base - 0.25, TRIM);
+  for (let i = 0, k = light ? 5 : 11; i < k; i++) { const q = FLIGHT * (k - i) / k; kit.box(-5.3 + q / 2, R.s - 0.75, q, 1.4, R.base * i / (k + 1), R.base * (i + 1) / (k + 1), TRIM); }
+  kit.fine(() => { const v = R.s - 1.42; kit.bar([-7.45, v, R.base + 0.95], [-5.3, v, R.base + 0.95], 0.1, TRIM); kit.bar([-5.3, v, R.base + 0.95], [-5.3 + FLIGHT, v, 1.05], 0.1, TRIM); for (let i = 0; i <= 18; i++) { const u = -7.45 + i * (2.15 + FLIGHT) / 18, y = u < -5.3 ? R.base : R.base * (1 - (u + 5.3) / FLIGHT); kit.bar([u, v, y], [u, v, y + 0.92], 0.05, TRIM); } });
 
   // ---- the cell houses: brick, stone-trimmed, lit by tall barred windows far above the ground ----
   const barred = (W, s, y, h, w = 1.52) => {
@@ -139,6 +144,6 @@ export function draw(kit) {
   kit.flat([[J.w, 22.9], [0, 22.9], [0, R.s], [R.w, R.s], [R.w, J.n], [J.e, J.n], [J.e, EW.s], [EW.w, EW.s], [EW.w, J.s - 4.4], [WW.e, J.s - 4.4], [WW.e, WW.s], [J.w, WW.s]], 0.04, PAVE);
   { const A = kit.wall([[J.w, WW.s], [J.w, 22.9]]), g = A.length; A.box(0, 2.4, 0, 4.57, -0.4, 0, COMMON); A.box(6.9, g, 0, 4.57, -0.4, 0, COMMON); A.box(2.4, 6.9, 4.0, 4.57, -0.4, 0, COMMON); A.box(2.4, 6.9, 0.1, 3.9, -0.3, -0.18, DOOR); A.box(0, g, 4.57, 4.75, -0.5, 0.1, TRIM); }
   for (const path of [[[J.e, J.n - 0.6], [R.w, J.n - 0.6]]].map((p) => [p[1], p[0]])) { const A = kit.wall(path), g = A.length; A.box(0, 0.5, 0, 4.4, -0.4, 0, SIDE); A.box(g - 0.5, g, 0, 4.4, -0.4, 0, SIDE); A.box(0.5, g - 0.5, 0.1, 3.8, -0.26, -0.16, BARS); A.box(0, g, 4.0, 4.5, -0.45, 0.05, TRIM); }
-  { const A = kit.wall([[-0.2, 22.9], [-0.2, R.s]]); A.box(0, A.length, 0.05, 2.9, -0.1, 0, BARS); }
+  { const A = kit.wall([[-0.2, 22.9], [-0.2, R.s]]); for (const y of [0.2, 1.5, 2.6]) A.box(0, A.length, y, y + 0.06, -0.05, 0, BARS); for (let i = 0, n = light ? 6 : 14; i <= n; i++) A.box(i * A.length / n - 0.015, i * A.length / n + 0.015, 0.06, 2.85, -0.04, -0.01, BARS); }
   kit.box(-10.2, (22.9 + R.s) / 2, 2.3, R.s - 22.9 + 0.1, 7.5, 10.4, mat('#5f625f', F.iron), { bottom: IRON });
 }

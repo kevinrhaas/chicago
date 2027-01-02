@@ -1503,6 +1503,7 @@ export class HumanActor {
       opts.site = site;
       // T-4667: a game operator can invite a player on cue.
       if (s.kind === 'usher' && site.gesture) opts.u = site.gesture(s.t);
+      if (s.kind === 'play' && site.turn) opts.u = site.turn();   // T-4742: their turn at the ring (human-days.js)
       if (T && !T.haul && site.pair && Number.isFinite(this.taskBeat)) opts.u = (this.taskBeat / T.cycle + taskOwn(site.pair).off) % 1;
     }
     const pose = T ? taskPose(s.kind, s.t, s.own, this.life?.dims ?? undefined, { ...opts, skirt: !!this.dressed }) : null;

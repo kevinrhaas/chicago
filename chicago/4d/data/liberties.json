@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 2033,
+  "count": 2041,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -116676,6 +116676,295 @@
         {
           "label": "How to resolve",
           "text": "A view from the alley or from the south, or the architects' drawings, would settle the hidden sides."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-02."
+        }
+      ],
+      "work_refs": [
+        "T-4958"
+      ]
+    },
+    {
+      "id": "L-steps-and-passing-4956",
+      "title": "Your own footsteps, and teams heard going by",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-02",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Sound the visitor's own steps, and the two nearest walkers', by the ground covered and what is underfoot, and let a team's wheels and hoofs move across, swell and trail off as it passes."
+        },
+        {
+          "label": "Evidence",
+          "text": "None of the town's own sound survives. Seven modern CC0 recordings of one person walking, with their licences in the catalog model."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Modern recordings stand for period shoes and ground: wet grass for prairie and lawn, concrete for stone, brick and asphalt. Stride, levels, and when snow or mud is heard are our choices. One wagon recording, filtered, stands for wheels on every street; its harness and wheels also stand for 1871's horse cars and carriages."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Recordings of period shoes and iron tyres on plank, wood block, macadam and stone."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-02."
+        }
+      ],
+      "work_refs": [
+        "T-4956"
+      ]
+    },
+    {
+      "id": "L-street-dust-4957",
+      "title": "Street dust, puddle spray and 1904's haze",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-02",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Raise low dust behind hooves and wheels on dry earth, throw drops from drawn puddles, and lay a thin coal haze along Prairie Avenue in 1904."
+        },
+        {
+          "label": "Evidence",
+          "text": "Dust rises only where the scene already draws earth, macadam or cinders, and spray only from the puddles of “The weather: Auto's rain, snow, wind and cloud, from the record or the climate”. No source measures either."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The amount, height, colour and life of the dust, the size of the splashes, where water stands on 1933's asphalt, and the density and colour of 1904's haze."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Dated photographs of teams on each street in dry and wet weather, and of Prairie Avenue looking down its length about 1904."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-02."
+        }
+      ],
+      "work_refs": [
+        "T-4957"
+      ]
+    },
+    {
+      "id": "L-street-neighbours-4740",
+      "title": "Who looks like whom on a walk, and how parties and queues keep apart",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-02",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Amends “1871's Sunday afternoon crowd on the downtown walks”, “1933 visitors on the shared people”, “piece of work queues and waiting parties at the 23rd Street entrance, and a quicker stream” and “People at work do the work their day names, with its tools”. Dress dealt to unnamed people is dealt so that neighbours differ. Recorded people keep their own look."
+        },
+        {
+          "label": "Evidence",
+          "text": "The dress itself stays as those entries record it. No source says who walked beside whom."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Which townsperson's dress an unnamed 1871 passer-by wears, which outfit a 1933 visitor wears, the spacing of parties, the order of turns at marbles and the pace of the piece of work queue."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Street photographs close enough to read the dress of a whole passing crowd."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-02."
+        }
+      ],
+      "work_refs": [
+        "T-4740",
+        "T-4742"
+      ]
+    },
+    {
+      "id": "L-rider-mount-4737",
+      "title": "Riders getting on and off their horses",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-02",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Draw the whole move for the visitor's rider and, now and then, for a rider in town."
+        },
+        {
+          "label": "Evidence",
+          "text": "How any rider here got up and down is not recorded. The move follows ordinary horsemanship."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The move (near side, left foot in the stirrup, right leg over), its timing, the town riders' stops and how a skirt lies astride. Side-saddle riders are drawn stepping up unaided; a block or a helper's hand was usual."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A period riding manual for each year's saddle and habit."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-02."
+        }
+      ],
+      "work_refs": [
+        "T-4735",
+        "T-4737"
+      ]
+    },
+    {
+      "id": "L-brougham-inside-4736",
+      "title": "The Glessner brougham seen from its seat",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-02",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Adds to “A ride in the Glessner brougham: Charles Nelson on the box, Mr. Glessner inside, a round of the block and home to the coach house”. Close the cab's corners, show its drab brown lining and make its glass clear, the back windows kept as glass (the owner, 2027-01-01)."
+        },
+        {
+          "label": "Evidence",
+          "text": "The coach's outside is as “A ride in the Glessner brougham: Charles Nelson on the box, Mr. Glessner inside, a round of the block and home to the coach house” records. No view of its inside is known."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The window frames, quarter linings and seat board that close the cab, what its glass mirrors, and the light the lining takes from the seat."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A photograph of the inside of this brougham or of another by its maker."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-02."
+        }
+      ],
+      "work_refs": [
+        "T-4736"
+      ]
+    },
+    {
+      "id": "L-1893-north-side-4958",
+      "title": "The ground, streets, shops and people round the Criminal Court",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [
+        {
+          "domain": "terrain",
+          "epoch": "e1893_north_side",
+          "claim": "graded_ground"
+        },
+        {
+          "domain": "terrain",
+          "epoch": "e1893_north_side",
+          "claim": "lake_surface"
+        }
+      ],
+      "recorded": "2027-01-02",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Open the blocks from LaSalle to State and from Kinzie to Indiana Street, now Grand Avenue, on one flat grade of 4.4 m above the working zero, with the carriageways 0.15 m under the walks. Stand a plain building on every outline of the maps, and carry houses on past them to the north, east and west."
+        },
+        {
+          "label": "Evidence",
+          "text": "Robinson's atlas of 1886 gives the outlines and materials of all six blocks. The insurance map of 1906 gives storeys too for the three between Clark and Dearborn. The streets follow the Census Bureau's present lines at the widths the maps print. The ground is the mean of two readings of the 3D Elevation Program."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "That the ground of 1893 lay where today's does. Storeys west of Clark and east of Dearborn: two to four for shops, two or three for houses, one or two for stables. Lots open in 1886 are left open, though some were built on by 1893. Between Clark and Dearborn the buildings of 1906 stand for those of 1893, but not the theatre and hotel at Clark and Kinzie, nor the printing house on Dearborn. Every front, window, colour, lamp, fence, walk and roadway. Wagons, buggies, their rounds and the people on the walks. The cable cars of Clark Street, the tunnel under LaSalle Street, the railroad in Kinzie Street and the river to the south are left out."
+        },
+        {
+          "label": "Covers",
+          "text": "`terrain.e1893_north_side.graded_ground`, `terrain.e1893_north_side.lake_surface`."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Read the insurance maps and the street railway plans of 1891 to 1894 for these blocks."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-02."
+        }
+      ],
+      "work_refs": [
+        "T-4958"
+      ]
+    },
+    {
+      "id": "L-1893-criminal-court-4958",
+      "title": "The Criminal Court House",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-02",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Draw the court house finished, as The Inland Architect printed it in March 1893, 41 m to its parapet."
+        },
+        {
+          "label": "Evidence",
+          "text": "That drawing, the National Register nomination for size and stone, and the insurance map of 1906 for the plan. The drawing is compared with the model in the research notes on photo match. Its camera, solved from the plan, puts the parapet at 135 feet. A present photograph, solved apart, agrees within half a metre. The map of 1906 says 100 feet, and 110 for the middle; the drawing and the photograph are followed."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The side on the alley, drawn like the Dearborn end, and the yard side in plain brick. The shades of the blue and buff stone, known from words only. The doors, the carving in the corners of the arch and along the bands, and the lettering of the cornerstone. That every window and finial of the drawing was built."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A photograph of the 1890s from Dearborn and Kinzie, or the architect's sheets."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-02."
+        }
+      ],
+      "work_refs": [
+        "T-4958"
+      ]
+    },
+    {
+      "id": "L-1893-county-jail-4958",
+      "title": "The Cook County Jail",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-02",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Draw the outside of the jail behind the court: the residence building on Dearborn Avenue, the cell houses on Illinois Street and the yard. Show no cells and no gallows."
+        },
+        {
+          "label": "Evidence",
+          "text": "The Land Owner's plate of December 1872 and the drawing of March 1893 for the Dearborn front, the maps of 1886 and 1906 for the outlines, and the Chicago Tribune of 16 February 1874 for sizes and materials."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The whole outside of the cell houses, which no picture shows: seven tall barred windows on Illinois Street, their sills 25 feet up as the newspaper says, with brick piers between. The widths of the bays on Dearborn, shared out from the plate over the 137 feet of the map. The drawing of 1893 spreads the residence building wider than the map allows; the map is followed. The floors of the yard wings, the guard room, its stair, the gates, skylights and chimneys. The iron bridge and the alley wall are on the map of 1906 and are carried back. The shades of brick and stone."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A photograph from Illinois Street before 1900."
         },
         {
           "label": "Recorded",

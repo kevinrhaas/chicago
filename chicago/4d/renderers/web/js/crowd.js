@@ -1136,7 +1136,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       // T-4320: slowed and turned by those it looks ahead at (human-spacing.js anticipate).
       yields: true, paceK: 1, strideK: 1, steer: 0,
       // T-4322: one of a party: their companions are not strangers to step round (human-spacing.js).
-      party: p.party?.id ?? null };
+      party: p.party?.id ?? null, partyApart: p.party?.apart ?? 0 };
   }
   /**
    * T-4322: walker `p` is where their whole figure has walked to. Left where the figure was made,
@@ -1156,7 +1156,14 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     p.walker = null;
     if (walkers.shown(w)) p.reveal = null;
     // T-4185: one standing is drawn here again where they stand (the figure never moved).
-    if (w.standing) { p.snap = true; walkers.give(w); return; }
+    if (w.standing) {
+      p.snap = true;
+      // (T-4742: but one on their way to a new place walks on there from where they have got to.)
+      const a = w.actor;
+      if (a && !a.disposed && a.path && !a.path.arrived && !p.lead && !p.going) { p.e = a.e; p.n = a.n; setLead(p, [{ e: a.e, n: a.n }]); }
+      walkers.give(w);
+      return;
+    }
     if (!w.gone && w.actor && !w.actor.disposed && p.route) {
       const len = p.cum[p.cum.length - 1];
       p.s = walkers.arrived(w) ? Math.max(0, len - (p.returnPath || p.open?.[1] ? 0.05 : p.housed ? WALKER_DOOR_M : WALKER_END_M)) : Math.min(len, walkers.progress(w));
@@ -1783,7 +1790,9 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           const was = p.from ? { e: p.e, n: p.n } : null;
           p.from = from; p.e = from.e; p.n = from.n; p.heading = heading; p.rest = heading; p.y = null; p.yWay = null; p.len = null; p.leadCum = null;
           // (T-4321: one coming back out through their doorway keeps that way, and walks on from it.)
-          if (was && !cut && p.v > 0 && !p.leadDoor && Math.hypot(was.e - v.e, was.n - v.n) < reach - EDGE_M) setLead(p, [was]);
+          // T-4742: one drawn as a whole figure walks there as it is (it jumped, and was made again).
+          if (was && !cut && p.walker?.standing && p.fixedY == null && p.floorY == null && walkers.stepOn(p.walker, from, heading)) { /* on their way */ }
+          else if (was && !cut && p.v > 0 && !p.leadDoor && Math.hypot(was.e - v.e, was.n - v.n) < reach - EDGE_M) setLead(p, [was]);
         }
         if (fresh) arrive(p, o, v, reach, cut);
         const to = o.activity === 'walk' && o.to ? { e: o.to.e + de, n: o.to.n + dn } : null;
@@ -1886,6 +1895,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         const s = p.walker && !p.walker.standing && p.walker.actor && !p.walker.gone ? walkers.progress(p.walker) : p.s;
         const lf = p.returnPath ? -Infinity : p.cum[Math.min(2, p.cum.length - 1)], lt = p.returnPath ? Infinity : p.cum[Math.max(0, p.cum.length - 3)];
         w = Math.min(w, formationWeight(s - lf, lt - s));
+        // T-4740: and through a pinch in the walk one behind another (town-crowd-1871.js postSteps).
+        if (p.party.pinch) for (const [a, b] of p.party.pinch) w = Math.min(w, formationWeight(Math.max(a - s, s - b), Infinity));
         ref += len;
         const r = rows[n++] ??= {};
         r.p = p;
@@ -2742,7 +2753,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
               // has seen where they stand, so beside the visitor they stand clear (human-spacing.js).
               w.actor.cameUnseen = !(p.wm > 0 || p.wf > 0);
               // T-4322: one of a party walks as one of it (human-spacing.js `together`).
-              w.actor.party = p.party?.id ?? null;
+              w.actor.party = p.party?.id ?? null; w.actor.partyApart = p.party?.apart ?? 0;
               p.walker = w;
               if (p.alike) (worn.get(p.alike) ?? worn.set(p.alike, []).get(p.alike)).push(p);
               if (p.route) stats.walkers = (stats.walkers ?? 0) + 1;

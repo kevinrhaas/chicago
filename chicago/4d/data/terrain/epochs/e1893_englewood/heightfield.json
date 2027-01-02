@@ -28,7 +28,7 @@
   "preserve_relief": true,
   "bounded_walk": true,
   "mesh_max_interpolation_error_m": 0.01875,
-  "inputs_sha256": "bd198802b992812b0064814259b4feef6564cb32f984e8a6ed0cca83557b5247",
+  "inputs_sha256": "2026dbb3e584f7756cf098a152597fb2c575cfc970bcc36d39cf1c25c233fadc",
   "controls": [
     {
       "id": "holmes_corner",

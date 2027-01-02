@@ -42,6 +42,26 @@ Rain was silent and storms had no lightning (PR 2711, T-4035, left them). Now an
 
 The owner could barely hear the teams roll past. Hoofbeats played only in 1812, the 1904 brougham had no wheel sound, the 1835 and 1904 teams were silent outside summer, and every team was set low (harness 0.15, wheels 0.22, hoofs 0.24) and faded as (1 − d/max)², so a team ten metres off was near a robin's level. Now: hoof contacts (`horse-walking`, timed by each horse's own gait) sound for the 1835 Western Hotel wagon team and the 1904 Prairie Avenue brougham pair as well as the two 1812 teams; harness, wheels and hoofs are bound at each scene's four seasonal viewing dates; levels are 0.3 at the team (wheels 0.18 for the light 1904 brougham on paving, a per-binding gain that can only lower the placement's); reach is 48 m (hoofs 40 m) and the fade is (1 − d/max)^1.5 (`TEAM_FALLOFF`). A team passing five metres off is about 0.2–0.3, clearly over the birds (about 0.05–0.12) and the 1904 wind (at most 0.019); across a 20 m street it is still about 0.1, and beyond its reach it is gone. Any year with an approved hoof recording takes the 1812 six-voice / 10 MiB transport budget (peak 8,824,988 decoded bytes). No new recording or upload: the same three R2 files. The dirt hoof and downhill-wagon recordings on 1904 asphalt and brick are declared proxies. Liberty L-team-sounds-3587.
 
+### Your own steps, and a team going by — T-4956 (2027-01-02)
+
+**Steps.** `renderers/web/js/footsteps.js` adds up the ground the walker has really covered and plays one footfall every `strideOf(v) = 0.30 + 0.31v` metres (0.73 m at a stroll, 1.69 m at the default walk), so there is no timer and no step without movement. Silent when riding, driving, sailing, carried, flying, held, standing, or put somewhere (a move faster than 15 m/s is an arrival). `renderers/web/js/underfoot.js` says what is underfoot, asked once a step: the room or tunnel, the deck (`walker.deckAt`), 1871's floors and street rows, 1904's street grid, the fairs' paved walks and mapped streets, the worn ground, the plant zone; then snow (drawn cover times what that ground keeps, over 0.3) and rain (earth over 0.35 wet is mud). Recordings are catalogue rows with `scene_placement.mode: "footstep"`, a `surface`, and `takes` `[start s, length s, gain]`: single footfalls found by level in the delivery, each brought to one A-weighted level. No cut plays twice within three steps; pace ±5 %, level ±1.5 dB, tone ±12 %.
+
+| Surface | Recording (all CC0, Freesound HQ previews) |
+|---|---|
+| earth | `step-earth` (aglinder 264469), `dirt-footstep` (Yoyodaman234 223153) |
+| grass | `step-grass` (Guy_Personface 880335): wet grass, its top taken down when dry |
+| plank | `step-plank` (Fission9 521589) |
+| boards (indoors) | `step-boards` (alec_mackay 463668) |
+| stone, brick, asphalt, concrete | `step-stone` (Yuval 205748); 1871's wood block is the same, duller |
+| snow | `step-snow` (mshahen 559459) |
+| mud, marsh | `step-mud` (Vrymaa 770097) |
+
+They play on the Effects bus at 0.36, ducked to 0.3 of that under speech. The two nearest people walking within 11 m are heard the same way, in their place, through the walls, on their own gait. Bounds: one fetch at a time, four surfaces' cuts held (4 MiB), six voices, nothing fetched until Effects is up. Rendered offline through these modules (40 steps a second of simulation, no listener's judgement): a stroll is −50 to −54 dB LAeq, 14 to 18 dB over the 1835 wind and some 24 dB under a wagon passing at 4 m.
+
+**Teams.** `transport-audio.js` now aims each panner ahead by the team's own speed, so it moves evenly from side to side between its four readings a second; inside 14 m it swells (to 1.45×) and after it has passed it falls more slowly than it rose, its top going with distance; within 24 m the next excerpt comes in under the last, so no gap falls as it goes by. `wood-wagon` plays only its first five seconds (`steady_s`): the recorded wagon runs off down a hill after that, and excerpts from there were a team gone silent alongside. The wheels are filtered by the street under them (`WHEELS`): earth, mud, grass, snow, planks (a 210 Hz boom), stone, asphalt, wood block. All four 1904 broughams have hoofs (one had). 1871's horse cars, omnibuses, hacks and carriages, drawn but silent, take the harness, and those on tyres the wheels (`actor_kinds` on the 1871 bindings); their hoofs are not timed. 1893 downtown draws no horse teams. 1933's motor traffic is still silent: no hosted recording fits.
+
+**Walls.** Every placed source asks `wallsHeard`. The fairs' crowd and group-footsteps beds did not, and are now muffled indoors like the other beds. Liberty L-steps-and-passing-4956; test `tools/test_footsteps.mjs`.
+
 ### Wind follows the trees — T-3586 (2026-11-13)
 
 The leaf-rustle loop's gain is now `windGain(...) × windGustGain(gustAtScene(listener))` (`renderers/web/js/wind-gust.js`): the same gust rhythm that scales every tree, vine and plant's sway in its vertex shader. A gust front crosses the town from the south-west at 7 m/s; the sound runs 0.3× the old level in a lull to 1.6× at a gust's top, averaging about 0.69× (under the 2026-11-11 town mix). All years; winter still has no leaf rustle. Liberty L-wind-gusts-3586; test `tools/test_wind_gust.mjs`.

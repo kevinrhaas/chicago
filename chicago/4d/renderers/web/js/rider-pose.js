@@ -133,8 +133,25 @@ export function createRiderPose(scene, root) {
     }
     return soles;
   };
+  // T-4735, T-4737: the standing foot in the figure's own frame (forward +z, left +x): its ankle to
+  // the ball, and the ankle to the sole under the ball, so a foot can be asked for by where its sole bears.
+  const own = v => { const l = local(v); return new THREE.Vector3(l.dot(leftLocal), l.y, l.dot(fwdLocal)); };
+  const rootAt = root.getWorldPosition(new THREE.Vector3()), rest = { at: {} };
+  for (const n of ['pelvis', 'foot_l', 'foot_r', 'hand_l', 'hand_r', 'ball_l', 'ball_r', 'head']) if (bones[n]) rest.at[n] = own(wp(bones[n]).sub(rootAt));
+  for (const s of ['l', 'r']) {
+    const a = rest.at[`foot_${s}`], b = rest.at[`ball_${s}`] ?? a.clone().add(new THREE.Vector3(0, -.04, .14));
+    rest[s] = { toe: b.clone().sub(a), sole: new THREE.Vector3(b.x, 0, b.z).sub(a) };
+  }
   const pose = {
-    bones, legLength, pelvisHeight, soleBelowBall,
+    bones, legLength, pelvisHeight, soleBelowBall, rest,
+    /** T-4735: how far foot `s` is pitched toe up of flat as now posed (radians), and the way it points round `frame`'s up (0 ahead, + to its +x). */
+    footTurn(s, frame) {
+      const ball = bones[`ball_${s}`];
+      if (!ball) return { pitch: 0, yaw: 0 };
+      const d = wp(ball).sub(wp(bones[`foot_${s}`])).applyQuaternion(frame.getWorldQuaternion(new THREE.Quaternion()).invert());
+      const flat = rest[s].toe;
+      return { pitch: Math.atan2(d.y, Math.hypot(d.x, d.z)) - Math.atan2(flat.y, Math.hypot(flat.x, flat.z)), yaw: Math.atan2(d.x, d.z) };
+    },
     /**
      * T-4311: where foot `s` ('l', 'r') bears on a tread under the ball of its foot, as now posed:
      * the point in `frame`'s local space (the horse root) at the sole under the ball (where it
@@ -161,6 +178,34 @@ export function createRiderPose(scene, root) {
       let low = Infinity;
       for (const q of pts) if (Math.abs(q.x - xc) <= ha && Math.abs(q.z - B.z) <= hb) low = Math.min(low, q.y);
       return Number.isFinite(low) ? new THREE.Vector3(xc, low, B.z) : B;
+    },
+    /** T-4737: the sole under the ball of foot `s` as now posed, in `frame`'s space (it rides the ball; no single vertex moves it). */
+    soleAt(s, frame, out = new THREE.Vector3()) {
+      const S = solesOf(), ball = bones[`ball_${s}`];
+      if (!S.under[s] || !ball) return null;
+      return frame.worldToLocal(ball.localToWorld(out.copy(S.under[s])));
+    },
+    /** T-4737: bind the rein grip now (in the standing pose every frame starts from), not at the first rein held. */
+    bindGrip() { if (grip !== undefined) return; for (const [b, k] of base) b.quaternion.copy(k); root.updateMatrixWorld(true); gripOf(); },
+    /** T-4737: turn hand `s`, where the arm put it, so that its fingers lie along `along` and its palm faces `toward` (world), by `w` (0..1); each finger joint then bent `curl` radians round what it holds. */
+    palm(s, along, toward, w = 1, curl = 0) {
+      const ax = grip?.hands?.[s]?.ax, hand = bones[`hand_${s}`];
+      if (!ax || !(w > 0)) return;
+      const a = along.clone().normalize(), n = toward.clone().addScaledVector(a, -toward.dot(a)).normalize();
+      const want = new THREE.Matrix4().makeBasis(a, n, new THREE.Vector3().crossVectors(a, n))
+        .multiply(new THREE.Matrix4().makeBasis(ax.along, ax.palm, new THREE.Vector3().crossVectors(ax.along, ax.palm)).transpose());
+      hand.parent.getWorldQuaternion(_p);
+      hand.quaternion.slerp(_p.invert().multiply(_q.setFromRotationMatrix(want)), w);
+      hand.updateMatrixWorld(true);
+      if (!curl) return;
+      const axis = a.cross(n);
+      for (const f of ['index', 'middle', 'ring', 'pinky']) for (const k of ['01', '02', '03']) {
+        const b = bones[`${f}_${k}_${s}`];
+        if (!b) continue;
+        b.parent.getWorldQuaternion(_p);
+        b.quaternion.premultiply(_p.clone().invert().multiply(_q.setFromAxisAngle(axis, curl * w)).multiply(_p));
+        b.updateMatrixWorld(true);
+      }
     },
     /** The bound rein grip (rein-grip.js), once a pose has asked for `reins`; else null. */
     get grip() { return grip ?? null; },
@@ -239,7 +284,7 @@ export function createRiderPose(scene, root) {
         if (ball) {
           const toe = leg?.toe;
           const want = toe ? forward.clone().multiplyScalar(toe[0]).addScaledVector(side, toe[1]).addScaledVector(up, toe[2]).normalize()
-            : forward.clone().addScaledVector(side, sign * .25).addScaledVector(up, .12).normalize();
+            : forward.clone().addScaledVector(side, sign * TOE_OUT).addScaledVector(up, TOE_UP).normalize();
           turnToward(foot, wp(ball).sub(wp(foot)), want);
         }
         // Elbow back at the side and a little out; the hand to the rein.
@@ -257,6 +302,13 @@ export function createRiderPose(scene, root) {
   return pose;
 }
 
+/**
+ * T-4735: a rider's foot in the iron, as the way from his ankle to the ball of his foot (ahead 1):
+ * a little out, and the heel about ten degrees under the toe. (The ankle joint stands 4 cm over
+ * the ball in a flat foot; at the .12 this was, the heel hung 23 degrees down and the shoe lay
+ * across the tread rather than on it.)
+ */
+export const TOE_OUT = .25, TOE_UP = -.09;
 /** T-4311: how far about the ball the forefoot's sole is read for the plane a tread meets (rider-pose soleOn). */
 const SOLE_REACH_M = 0.08, SOLE_CLEAR_M = 0.01;
 /** T-4311: the tread's top over the fit's iron point (`iron`) as it was drawn before irons hung from the foot. */
@@ -318,7 +370,9 @@ export function saddleTargets(tack, fit, { lean = fit.lean_walk_rad ?? .08, rise
           : iron(side).add(new THREE.Vector3(0, FIT_TREAD_M, 0));
       };
       // T-4307: letting go, the reins on their way from the hands to the neck (saddlery.js).
-      return { feet: { 1: tread(1, 'l'), [-1]: tread(-1, 'r') }, hands: { 1: left, [-1]: right },
+      // T-4735: a broad wooden tread lies along the sole (saddlery.js turns it with `turns`).
+      const turns = pose.footTurn ? { 1: pose.footTurn('l', root), [-1]: pose.footTurn('r', root) } : null;
+      return { feet: { 1: tread(1, 'l'), [-1]: tread(-1, 'r') }, turns, hands: { 1: left, [-1]: right },
         grips: { 1: l, [-1]: transfer === 1 ? l : r }, drop: pose.reinDrop ?? 0 };
     },
   };

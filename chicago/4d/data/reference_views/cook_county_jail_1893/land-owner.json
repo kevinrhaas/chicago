@@ -1,0 +1,34 @@
+{
+ "structure_id": "cook_county_jail_1893",
+ "module": "county-jail",
+ "source_id": "land_owner_1872_criminal_court",
+ "photo": "land-owner.jpg",
+ "sun_uvy": [
+  -0.6,
+  -0.9,
+  0.75
+ ],
+ "solve": "The three corners of the residence building on its 137 by 42 foot plan and its base, belt, cornice and balustrade lines; verticals kept upright. The plate’s own perspective is uneven: its north bays are drawn wider than its south bays, and the model shares the front out evenly.",
+ "credit": "The Land Owner, Chicago, December 1872 (right part of the plate)",
+ "image_px": [
+  1420,
+  1120
+ ],
+ "principal_px": [
+  -500.0,
+  791.3
+ ],
+ "focal_px": 4757.2,
+ "eye": [
+  31.86,
+  -42.31,
+  3.26
+ ],
+ "yaw_deg": 322.491,
+ "fit": {
+  "points": 22,
+  "mean_px": 4.0,
+  "worst_px": 50.0
+ },
+ "others": []
+}

@@ -1,0 +1,84 @@
+{
+ "id": "criminal_court_1893",
+ "module": "criminal-court",
+ "scene": "1893_north_side",
+ "label": "Criminal Court House",
+ "note": "Otto H. Matz built this court house in 1892 and 1893 on the site of the one where the Haymarket trial was held in 1886. Patrick Prendergast was tried for the murder of Mayor Carter Harrison in Chicago in December 1893. The building still stands, at Dearborn and Hubbard streets.",
+ "confidence": "documented",
+ "source_ids": [
+  "inland_architect_1893_criminal_court",
+  "nrhp_cook_county_criminal_court_nomination",
+  "sanborn_1906_criminal_court",
+  "chicago_tribune_1893_12_prendergast_trial"
+ ],
+ "corner": "north-west corner of Dearborn Avenue and Michigan Street",
+ "address": "Michigan Street at Dearborn Avenue (54 West Hubbard Street today)",
+ "stand": {
+  "u": 28.5,
+  "v": -19.2,
+  "look": [
+   -22,
+   2,
+   18
+  ],
+  "label": "across Dearborn and Michigan streets, on the line of the drawing of 1893"
+ },
+ "liberties": [
+  "The height, 135 feet to the parapet, is worked out from the drawing of 1893. The insurance map of 1906 gives 100.",
+  "The yard and alley sides, which no period picture shows: the alley side follows the fronts, the yard side is plain brick.",
+  "The colours: blue stone below and buff above come from words of 1893; the shades are chosen.",
+  "The doors, the carving round the arch and the lettering on the cornerstone are simplified.",
+  "The flag on the staff."
+ ],
+ "documented": "The two street fronts follow an architect’s drawing printed in March 1893. The plan is that of the insurance map of 1906.",
+ "pictures": {
+  "inland-architect": {
+   "caption": "The new Criminal Court, as the Inland Architect printed it in March 1893. The drawing leaves out the buildings across the street.",
+   "date": "1893-03"
+  }
+ },
+ "parts": [
+  {
+   "ring": [
+    [
+     -62.5,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     22.9
+    ],
+    [
+     -62.5,
+     22.9
+    ]
+   ],
+   "top": 41
+  },
+  {
+   "ring": [
+    [
+     -37.1,
+     -0.9
+    ],
+    [
+     -26.6,
+     -0.9
+    ],
+    [
+     -26.6,
+     0
+    ],
+    [
+     -37.1,
+     0
+    ]
+   ],
+   "top": 46
+  }
+ ]
+}

@@ -55,7 +55,7 @@ const row = JSON.parse(fs.readFileSync(new URL('data/transport/driven/loops.json
   .find(r => r.id === 'prairie_driven_brougham_glessner_1904');
 let failures = 0;
 const ok = (cond, msg) => { console.log(`${cond ? 'PASS' : 'FAIL'} ${msg}`); if (!cond) failures++; };
-// clear glass is off by default (cab-door.js clear_glass); this check turns it on to test the drawing
+// clear glass is how the coach is drawn (cab-door.js clear_glass; on since T-4736)
 const S = cabInsideSpec({ ...row.cab_inside, clear_glass: true });
 const out = [];
 
@@ -145,14 +145,13 @@ for (const file of [row.vehicle_file, row.vehicle_file_light].filter(Boolean)) {
     `${tag}: dispose puts the ${mats.length} glass materials back as they were (colour, opacity, normal blending)`);
 }
 console.log(out.join('\n'));
-// and as the coach is drawn today: clear glass off by default (cab-door.js clear_glass, set back after
-// the round's batch pictures), so the glass is dev's
+// and with clear_glass off in the row: the glass is left as plainTransmissiveGlass drew it
 for (const file of [row.vehicle_file, row.vehicle_file_light].filter(Boolean)) {
   const tag = file.split('/').pop();
   const c = await coach(file, { plain: true });
-  ok(cabInsideSpec(row.cab_inside).clear_glass === false && c.inside.clear_glass === 0
+  ok(cabInsideSpec(row.cab_inside).clear_glass === true && c.inside.clear_glass === 0
     && [...c.before].every(m => m.blending === THREE.NormalBlending && m.color.equals(c.dev.get(m.name)?.colour ?? m.color)),
-    `${tag}: by default the cab glass is left as dev draws it (clear glass off)`);
+    `${tag}: on by default; turned off, the cab glass is left as it was`);
   c.inside.dispose();
 }
 

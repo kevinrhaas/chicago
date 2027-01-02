@@ -178,6 +178,8 @@ async function stagePage(asset, instance, year, tag) {
   const ready = await page.evaluate(() => Promise.race([window.__stage.ready.then((r) => r, (e) => ({ error: String(e?.message ?? e) })),
     new Promise((r) => setTimeout(() => r({ error: 'the stage did not come ready in 10 minutes' }), 600_000))]));
   if (ready.error) throw Error(`stage ${asset}: ${ready.error}`);
+  // T-4799: say what really drew it (a Mac run was recorded as the software renderer).
+  record.renderer = await page.evaluate(() => { const gl = window.__stage.renderer.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info'); return `Chromium, ${gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)}`; }).catch(() => record.renderer);
   // The review's own lights and helpers, added to the page's stage (nothing on disk changes).
   await page.evaluate(() => {
     const S = window.__stage, T = S.THREE;

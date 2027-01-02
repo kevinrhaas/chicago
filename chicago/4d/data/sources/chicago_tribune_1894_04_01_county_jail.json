@@ -1,0 +1,24 @@
+{
+ "id": "chicago_tribune_1894_04_01_county_jail",
+ "type": "illustration",
+ "citation": "[Sketches inside the Cook County Jail.] Chicago Tribune, 1 April 1894. Reproduced by Chicagology.",
+ "author": "unsigned staff artist",
+ "date": "1894-04-01",
+ "describes_date": "1894",
+ "repository": "Chicagology (reproduction)",
+ "url": "https://chicagology.com/rebuilding/rebuilding033/",
+ "access_notes": "Read on 2027-01-02 from the reproduction on the Chicagology page.",
+ "locator": "The plate of sketches on the page.",
+ "rights_status": "public_domain",
+ "rights_note": "Printed in the United States in 1894.",
+ "note": "Corridors, cells and barred windows drawn from inside. No room of the jail is built here; the plate is used only for the bars of the windows.",
+ "what_it_supplies": [
+  "the bars of the windows"
+ ],
+ "what_it_does_not_supply": [
+  "the outside"
+ ],
+ "tier": 2,
+ "asset_use": "cross_check",
+ "verified": true
+}

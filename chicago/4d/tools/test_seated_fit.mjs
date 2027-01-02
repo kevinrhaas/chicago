@@ -56,8 +56,9 @@ const hooks = registerHooks({ resolve: (s, c, next) => s === 'three' ? { url: ve
 const THREE = await import(vendor + 'three.module.js');
 const { clone } = await import(vendor + 'addons/utils/SkeletonUtils.js');
 const { fitTack } = await import('../renderers/web/js/saddlery.js');
+const { REIN_GRIP } = await import('../renderers/web/js/rein-grip.js');
 const { createRiderPose, saddleTargets } = await import('../renderers/web/js/rider-pose.js');
-const { drapes, drapePoint, pressPoint, pressZone, HABIT, habitCloth, habitRest, habitSheet, habitVertex, legBalls } = await import('../renderers/web/js/rider-drape.js');
+const { drapes, drapePoint, pressPoint, pressZone, HABIT, habitCloth, habitRest, headBalls, habitSheet, habitVertex, legBalls } = await import('../renderers/web/js/rider-drape.js');
 const { garmentKind } = await import('../renderers/web/js/human-skirt.js');
 const { createHorseGait, clipFromJson } = await import('../renderers/web/js/horse-rig.js');
 const riding = await import('../renderers/web/js/riding.js');
@@ -73,6 +74,8 @@ const SEAT_MM = 15, FOOT_MM = 15, DRAWN_LEG_PX = 10, ARCH_MM = 5;
 /** T-4311, Kevin 2026-12-26 ("riders should not sink into saddles"): the drawn seat (its flesh and
  * cloth pressed onto the leather, rider-drape.js seatPoint) no deeper in the leather than SINK_MM,
  * a cushion's give, and on it: its lowest point no more than CONTACT_MM over it at a stand. */
+/** T-4735: a finger's skin this near the rein holds it. */
+const GRIP_MM = 6;
 const SINK_MM = 10, CONTACT_MM = 15;
 const config = json('data/transport/riding/saddle_horses.json');
 const loops = json('data/transport/driven/loops.json');
@@ -135,6 +138,10 @@ const assetsOf = y => [...new Set(STAGE_YEARS.includes(y) ? [...(config.rider.al
 const seatings = [];
 for (const y of [...YEARS, ...STAGE_YEARS]) {
   for (const a of assetsOf(y)) seatings.push({ y, tk: null, asset: a, side: false });
+  // T-4735: the year's own pad saddles (the camps' horses and the Native riders' rounds): each
+  // rider who rides on one there, and the year's visitor, who may mount a camp's horse.
+  for (const tk of new Set([...(config.rows ?? []), ...(config.riders ?? [])].filter(r => r.scene === y && r.tack).map(r => r.tack)))
+    for (const a of assetsOf(y)) seatings.push({ y, tk, asset: a, side: false });
   const sk = config.side_saddle?.tack?.[y];
   if (sk) for (const a of womenOf(y).filter(a => assetsOf(y).includes(a))) seatings.push({ y, tk: sk, asset: a, side: true });
 }
@@ -229,7 +236,7 @@ function drawnHabit({ meshes, asset, pose, bones, root, actorRoot, tack, S, H })
   for (const m of meshes) { const kind = garmentKind(m, asset).kind; const rest = habitCloth(m, kind) && habitRest(m); if (rest) habitOf.set(m, { rest, lift: /garment_outer|apron/.test(matName(m)) || kind === 'ride' ? H.lift_m : 0 }); }
   const habitL = Math.max(.3, ...[...habitOf.values()].map(h => h.rest.below));
   const hips = pose.bones.thigh_l.getWorldPosition(new THREE.Vector3()).add(pose.bones.thigh_r.getWorldPosition(new THREE.Vector3())).multiplyScalar(.5).applyMatrix4(toEnv);
-  const sheet = habitSheet(legBalls(pose.bones, toEnv), hips, H);
+  const sheet = habitSheet(legBalls(pose.bones, toEnv).concat(headBalls(tack)), hips, H);
   const tris = [], p = new THREE.Vector3(), r = new THREE.Vector3();
   for (const m of meshes) {
     if (/^(eyes|hair|headwear|accessory)/.test(matName(m))) continue;
@@ -240,7 +247,7 @@ function drawnHabit({ meshes, asset, pose, bones, root, actorRoot, tack, S, H })
       m.getVertexPosition(i, p).applyMatrix4(m.matrixWorld).applyMatrix4(back);
       const qq = p.clone().sub(axis);
       if (hb) habitVertex(sheet, r.fromBufferAttribute(pos, i).applyMatrix4(hb.rest.matrix), qq, habitL, hb.lift, H);
-      if (draped) drapePoint(qq, env, { seatHalfDeg: S.seat_half_angle_deg, over: hb ? zone : null, seat: zone.seat }); else pressPoint(qq, env, zone);
+      if (draped) drapePoint(qq, env, { seatHalfDeg: S.seat_half_angle_deg, over: zone, seat: zone.seat }); else pressPoint(qq, env, zone);
       P.push(qq);
       leg.push(!!legsRest && r.fromBufferAttribute(pos, i).applyMatrix4(legsRest.matrix).y < -.15);
     }
@@ -272,6 +279,44 @@ function drawnHabit({ meshes, asset, pose, bones, root, actorRoot, tack, S, H })
 const HABIT_BEFORE = Object.freeze({ ...HABIT, above_m: 0 }), TICKET_CASE = 'flynn_mary_1835_dress_study';
 
 const near = horseGltf;
+/**
+ * T-4735: how each hand holds its rein, on the skin. The rein's line in the fist is the grip's
+ * own (rein-grip.js path: over the index, out of the channel, the socket in the palm), carried on
+ * through the palm by the same slant. Returns, for each finger and the thumb, the nearest of its
+ * last two bones' skin to the rein's outside (metres; under 0, pressed into it).
+ */
+const FINGERS = ['index', 'middle', 'ring', 'pinky'], _rp = new THREE.Vector3();
+function handParts(meshes) {
+  const out = {};
+  for (const m of meshes) {
+    if (/^(eyes|hair|headwear|teeth|accessory)/.test(matName(m))) continue;
+    dominant(m).forEach((b, i) => {
+      const k = /^(index|middle|ring|pinky|thumb)_0[23]_([lr])$/.exec(b);
+      if (k) ((out[k[2]] ??= {})[k[1]] ??= []).push([m, i]);
+    });
+  }
+  return out;
+}
+function heldRein(pose, hands, s) {
+  const [exit, out, socket] = pose.grip.path(s), far = socket.clone().addScaledVector(socket.clone().sub(out).normalize(), .05);
+  const line = [exit, out, socket, far], seg = new THREE.Line3(), on = new THREE.Vector3(), gap = {};
+  for (const f of [...FINGERS, 'thumb']) {
+    let d = Infinity;
+    for (const x of hands[s]?.[f] ?? []) {
+      skinnedAt(x, _rp);
+      for (let i = 0; i + 1 < line.length; i++) d = Math.min(d, _rp.distanceTo(seg.set(line[i], line[i + 1]).closestPointToPoint(_rp, true, on)));
+    }
+    gap[f] = d - REIN_GRIP.rein;
+  }
+  return gap;
+}
+/** The reins as drawn: each one's last ring of points (its end in the fist), root frame. */
+const reinEnds = tack => tack.parts.free.children.filter(c => c.name === 'tack:rein').map(m => {
+  const P = m.geometry.attributes.position, n = Math.min(4, P.count), c = new THREE.Vector3(), q = new THREE.Vector3();
+  for (let i = P.count - n; i < P.count; i++) c.add(q.fromBufferAttribute(P, i));
+  return c.multiplyScalar(1 / n).applyMatrix4(m.matrixWorld);
+});
+
 const riderStats = { seat: [], foot: [], frames: 0, offTread: 0, seatMissing: 0 };
 const glbs = new Map();
 const body = async (asset, lod) => { const k = `${asset}.lod${lod}`; if (!glbs.has(k)) glbs.set(k, await parse(`assets/humans/web/${k}.glb`)); return glbs.get(k); };
@@ -294,6 +339,7 @@ for (const s of todo) for (const lod of lods) {
   const meshes = []; fig.traverse(n => { if (n.isSkinnedMesh) meshes.push(n); });
   const { seat, sole, footAll } = parts(meshes, s.asset);
   ok(seat.length > 200 && sole.l.length > 10 && sole.r.length > 10, `${s.asset} lod${lod}: its seat and soles found (${seat.length}, ${sole.l.length}, ${sole.r.length})`);
+  const hands = handParts(meshes);
   const gait = createHorseGait(root, { walk: clips.walk, walkCycle_m: spec.stride_m, trot: clips.trot, trotCycle_m: spec.trot_stride_m,
     canter: clips.canter, canterCycle_m: spec.canter_stride_m, gallop: clips.gallop, gallopCycle_m: spec.gallop_stride_m, rest: true });
   const fit = riding.fitFor(config.fit, s.asset, s.side ? 'side' : 'astride');
@@ -334,6 +380,15 @@ for (const s of todo) for (const lod of lods) {
     if (process.env.SEATED_FIT_DEBUG && phase === 'walk' && at === '0/12' && lowAt) {
       const j = n => mm(surf.gap(pose.bones[n].getWorldPosition(new THREE.Vector3())) ?? NaN);
       console.log(`    ${s.asset} lod${lod}: lowest ${lowAt[2]} (${lowAt[0].name}) ${mm(low)} mm at u ${lowUV.u.toFixed(2)}, phi ${lowUV.phi.toFixed(0)} deg; joints over the leather: pelvis ${j('pelvis')}, hips ${j('thigh_l')} / ${j('thigh_r')} mm`);
+    }
+    // T-4735: the hands closed on the reins, once they have taken them up.
+    if (hold === 1) {
+      const ends = reinEnds(tack);
+      for (const h of ['l', 'r']) {
+        const g = heldRein(pose, hands, h), R = row.rein ??= { fingers: [], thumb: [], end: 0 };
+        R.fingers.push(...FINGERS.map(f => g[f]).sort((a, b) => a - b).slice(0, 3)); R.thumb.push(g.thumb);
+        R.end = Math.max(R.end, Math.min(...ends.map(e => e.distanceTo(pose.grip.socket(h)))));
+      }
     }
     if (!Number.isFinite(low)) { row.missing++; return; }
     row.seat.push(low); (row.by[phase] ??= []).push(low); (row.hipsBy[phase] ??= []).push(hips); row.hips.push(hips);
@@ -402,6 +457,7 @@ for (const s of todo) for (const lod of lods) {
   if (process.env.SEATED_FIT_DEBUG) console.log('    hips by phase', label, Object.entries(row.hipsBy).map(([k, a]) => `${k} ${mm(Math.min(...a))}..${mm(Math.max(...a))}`).join(', '));
   if (process.env.SEATED_FIT_DEBUG) console.log('    by phase', label, Object.entries(row.by).map(([k, a]) => `${k} ${mm(Math.min(...a))}..${mm(Math.max(...a))}`).join(', '));
   if (process.env.SEATED_FIT_DEBUG) console.log('    feet by phase', Object.entries(row.footBy).map(([k, a]) => `${k} ${mm(Math.min(...a))}..${mm(Math.max(...a))}`).join(', '));
+  report.push(`    hands: three fingers' skin ${mm(Math.min(...row.rein.fingers))} to ${mm(Math.max(...row.rein.fingers))} mm off the rein, the thumb ${mm(Math.min(...row.rein.thumb))} to ${mm(Math.max(...row.rein.thumb))}; the rein ends ${mm(row.rein.end)} mm from the palm's grip`);
   riderStats.seat.push(...row.seat); (riderStats.seatDrawn ??= []).push(...row.seatDrawn); riderStats.spread = Math.max(riderStats.spread ?? 0, row.spread); riderStats.foot.push(...F); riderStats.offTread += row.off; riderStats.seatMissing += row.missing;
   riderStats.frames += row.seat.length + row.missing;
   riderStats.seatMove = Math.max(riderStats.seatMove ?? 0, seatMove); riderStats.footMove = Math.max(riderStats.footMove ?? 0, footMove);
@@ -417,6 +473,9 @@ for (const s of todo) for (const lod of lods) {
     // T-4311: each foot rests on its tread: its lowest sole point over it no deeper than a cushion's give, never off it.
     ok(Math.min(...F) >= -SINK_MM * MM && Math.max(...F) <= CONTACT_MM * MM, `${label}: the lowest sole point on its tread's top, ${SINK_MM} mm under to ${CONTACT_MM} mm over (${mm(Math.min(...F))} to ${mm(Math.max(...F))})`);
     ok(row.arch === undefined || row.arch <= ARCH_MM * MM, `${label}: the iron's arch over the foot, no more than ${ARCH_MM} mm into it (${mm(row.arch ?? 0)})`);
+    // T-4735: three fingers closed on each rein and the thumb over it, the rein ending in the palm.
+    ok(Math.max(...row.rein.fingers) <= GRIP_MM * MM && Math.min(...row.rein.fingers) >= -GRIP_MM * MM && Math.max(...row.rein.thumb) <= GRIP_MM * MM && row.rein.end <= .002,
+      `${label}: both hands closed on the reins at every pace (fingers ${mm(Math.max(...row.rein.fingers))}, thumb ${mm(Math.max(...row.rein.thumb))} mm off; the rein's end ${mm(row.rein.end)} mm from the grip)`);
     if (s.side) {
       ok(row.drawnFigure > 20000 && row.drawn.leg <= DRAWN_LEG_PX, `${label}: aside, drawn from five sides twice a stride at each pace, her bare legs do not show through the habit (${row.drawn.leg} px at most, ${row.drawn.where})`);
       // The ticket's own find: Mary Flynn's 1835 habit at the far level showed 52 px of leg at

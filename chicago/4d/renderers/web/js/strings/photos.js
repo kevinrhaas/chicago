@@ -23,6 +23,7 @@ export default register('photos', {
   "archive.englewood": "1893 · Englewood",
   "archive.ashland": "1893 · Ashland Boulevard",
   "archive.yards": "1893 · Union Stock Yards",
+  "archive.north": "1893 · North Side",
   "archive.show": "Show records",
   "archive.all": "All records",
   "archive.images": "Images in the app",

@@ -1,0 +1,74 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- T-4736. The Glessners' brougham alone, in the town's own 1904 sky and light, seen from the
+     visitor's seat in the cab and from the walk. Serve chicago/4d over HTTP and open
+     tools/cab_inside_study.html?glass=row|off|on&lod=near|mid&heading=180&time=10:30&date=1904-07-01&w=640&h=480
+     window.__cab.shot(view) draws one picture; window.__cab.strip(list, cols, title) a sheet. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>The brougham from inside</title>
+    <script type="importmap">{ "imports": { "three": "../renderers/web/vendor/three-0.185.1/three.module.js", "three/addons/": "../renderers/web/vendor/three-0.185.1/addons/" } }</script>
+    <style>body { margin: 0; background: #22282b; }</style>
+  </head>
+  <body>
+    <script type="module">
+      import * as THREE from 'three';
+      import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+      import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+      import { createWorld } from '../renderers/web/js/world.js';
+      import { plainTransmissiveGlass } from '../renderers/web/js/glass.js';
+      import { createCabDoor, showCabInside } from '../renderers/web/js/cab-door.js';
+      import { lightFigure } from '../renderers/web/js/figure-light.js';
+      import { applyCoachwork } from '../renderers/web/js/coachwork.js';
+      const q = new URLSearchParams(location.search), json = async p => (await fetch('../data/' + p)).json();
+      const W = +(q.get('w') ?? 640), H = +(q.get('h') ?? 480), lod = q.get('lod') ?? 'near', problems = [];
+      const api = (window.__cab = { problems });
+      api.ready = (async () => {
+        const row = (await json('transport/driven/loops.json')).rows.find(r => r.id === 'prairie_driven_brougham_glessner_1904');
+        const sceneJson = await json('scenes/1904.json');
+        if (q.get('time')) sceneJson.lighting.local_time = q.get('time');
+        if (q.get('date')) sceneJson.target_date = q.get('date');
+        const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+        renderer.setSize(W, H); document.body.append(renderer.domElement);
+        const scene = new THREE.Scene(); api.THREE = THREE; api.scene = scene;
+        const world = (api.world = createWorld({ renderer, scene, sceneJson, datum: await json('datum.json'), problems, dataBase: new URL('../data/', location.href) }));
+        // The avenue: a road, two walks, and plain house fronts of brick, stone and grey, 16 m off.
+        const put = (w, h, d, x, y, z, c) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: c, roughness: .95 })); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; street.add(m); };
+        const street = new THREE.Group(); scene.add(street);
+        put(400, .2, 400, 0, -.1, 0, 0x8a8672);
+        put(11, .02, 300, 0, .01, 0, 0x8c8476);
+        const fronts = [0x7a3f30, 0xa39a88, 0x6f6a63, 0x8a5a40, 0x9c8f78];
+        for (let i = -9; i <= 9; i++) for (const s of [1, -1]) { const f = fronts[((i * 2 + (s > 0 ? 1 : 0)) % 5 + 5) % 5]; put(10, 9 + (i & 1) * 2, 11, s * 24, 5, i * 15, f);
+          for (let k = -1; k <= 1; k++) for (const y of [2.4, 5.8]) put(.1, 1.9, 1.1, s * 18.96, y, i * 15 + k * 3.2, 0x1c2022); }
+        const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('../renderers/web/' + (lod === 'mid' ? row.vehicle_file_light : row.vehicle_file)).catch(e => { problems.push(String(e)); throw e; });
+        const car = (api.car = gltf.scene); plainTransmissiveGlass(car);
+        api.door = createCabDoor(car, row.cab_door);
+        applyCoachwork(car, row.vehicle_finish, { wheelRadii_m: row.wheel_radii_m, weatherClearcoat: lod !== 'mid' });
+        const spec = { ...row.cab_inside }; if (q.get('glass') === 'on') spec.clear_glass = true; if (q.get('glass') === 'off') spec.clear_glass = false;
+        car.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+        api.inside = showCabInside(car, spec);
+        lightFigure(car);
+        const turn = new THREE.Group(); turn.rotation.y = Math.PI - (+(q.get('heading') ?? 180)) * Math.PI / 180; turn.add(car); turn.add(street); scene.add(turn);
+        world.setShadowRig?.(60);
+        const camera = (api.camera = new THREE.PerspectiveCamera(+(q.get('fov') ?? 70), W / H, .05, 90000)); turn.add(camera);
+        const [sx, sy, sz] = row.cab_seat_local_m, eye = [sx, sy + row.cab_eye_m, sz];
+        // from, toward (in the coach's own frame: +x its left, the street side; +z ahead), lens.
+        const V = (api.views = {
+          ahead: [eye, [0, 1.5, 3]], left: [eye, [3, 1.55, .1]], right: [eye, [-3, 1.5, .3]],
+          leftback: [eye, [1.2, 1.7, -1.3]], rightback: [eye, [-1, 1.7, -1.5]], back: [eye, [.1, 1.5, -3]], up: [eye, [.4, 2.6, .2]], down: [eye, [.1, .7, .1]],
+          street: [[2.5, 1.75, -.9], [0, 1.6, -.5], 40], walk: [[-2.5, 1.75, -.9], [0, 1.6, -.5], 40], slant: [[2.2, 1.7, 2.2], [0, 1.6, -.5], 40], slantwalk: [[-2.2, 1.9, -3], [0, 1.6, -.5], 40],
+          ...(api.views ?? {}) });
+        api.shot = view => { const [from, to, fov] = Array.isArray(view) ? view : V[view]; camera.fov = fov ?? +(q.get('fov') ?? 70); camera.updateProjectionMatrix(); camera.position.set(...from);
+          turn.updateMatrixWorld(true); camera.lookAt(turn.localToWorld(new THREE.Vector3(...to))); camera.updateMatrixWorld(true);
+          world.follow(turn.position);
+          renderer.render(scene, camera); const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(renderer.domElement, 0, 0); return c; };
+        api.strip = (shots, cols, title) => { const rows = Math.ceil(shots.length / cols), c = document.createElement('canvas'), g = c.getContext('2d'); c.width = cols * W; c.height = rows * H + 30;
+          g.fillStyle = '#22282b'; g.fillRect(0, 0, c.width, c.height); g.font = '18px Arial'; g.fillStyle = '#fff'; g.fillText(title, 10, 21);
+          shots.forEach(([name, s], i) => { const x = (i % cols) * W, y = 30 + Math.floor(i / cols) * H; g.drawImage(s, x, y); g.fillStyle = '#22282bcc'; g.fillRect(x, y, 200, 22); g.fillStyle = '#fff'; g.font = '14px Arial'; g.fillText(name, x + 6, y + 16); });
+          return c.toDataURL('image/jpeg', .9); };
+        api.shot('ahead'); api.shot('ahead');
+      })().catch(e => { problems.push(String(e?.stack ?? e)); api.failed = true; });
+    </script>
+  </body>
+</html>

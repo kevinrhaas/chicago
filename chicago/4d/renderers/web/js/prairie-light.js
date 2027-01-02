@@ -18,6 +18,7 @@ const scenes = Object.freeze({
   '1893_englewood': true,
   '1893_ashland': true,
   '1893_stock_yards': true,
+  '1893_north_side': true,
   '1904': true,
   '1933': true,
 });

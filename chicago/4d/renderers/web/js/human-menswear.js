@@ -618,6 +618,7 @@ function planeCut(geometry, f) {
   return g;
 }
 export function cutSackSkirts(root) {
+  coverLegs(root);
   const skirts = [], made = [];
   root?.traverse?.((o) => { if (o.isSkinnedMesh && SACK.skirts.test(o.name ?? '') && o.geometry?.index && !Array.isArray(o.material)) skirts.push(o); });
   for (const sk of skirts) {
@@ -637,6 +638,37 @@ export function cutSackSkirts(root) {
     made.push(m.name);
   }
   return made;
+}
+/**
+ * The skin of a man's legs under his long trousers is not drawn on the two far levels (T-4740). The
+ * suit's trousers there are 394 triangles over a body of 3,210, so in a stride the thigh came
+ * through the cloth, and a sack coat (cutSackSkirts) is too short to hide it: seen on a visitor to
+ * the 1893 Stock Yards. Triangles held wholly by the hips, thighs and calves go; the ankle inside
+ * the trouser's mouth and every vertex stay. Returns the triangles left out.
+ */
+export const LEG_SKIN = Object.freeze({ body: /_body_0_lod[23]$/, trousers: /_straight_trousers_lod[23]$/, bones: /^(pelvis|thigh|calf)/, ankle_m: 0.1 });
+export function coverLegs(root) {
+  let body = null, trousers = false;
+  root?.traverse?.((o) => { if (o.isSkinnedMesh) { if (LEG_SKIN.body.test(o.name)) body = o; else if (LEG_SKIN.trousers.test(o.name)) trousers = true; } });
+  const g = body?.geometry, idx = g?.index;
+  if (!trousers || !idx || !plainAttribute(idx)) return 0;
+  const { position, skinIndex, skinWeight } = g.attributes, leg = body.skeleton.bones.map((b) => LEG_SKIN.bones.test(b.name));
+  let floor = Infinity;
+  for (let i = 0; i < position.count; i++) floor = Math.min(floor, position.getY(i));
+  const under = (i) => {
+    if (position.getY(i) < floor + LEG_SKIN.ankle_m) return false;
+    let w = 0;
+    for (let k = 0; k < 4; k++) if (leg[skinIndex.getComponent(i, k)]) w += skinWeight.getComponent(i, k);
+    return w > 0.5;
+  };
+  const keep = [];
+  for (let t = 0; t < idx.count; t += 3) {
+    const tri = [idx.getX(t), idx.getX(t + 1), idx.getX(t + 2)];
+    if (!tri.every(under)) keep.push(...tri);
+  }
+  const gone = (idx.count - keep.length) / 3;
+  if (gone) g.setIndex(new idx.constructor(new idx.array.constructor(keep), 1));
+  return gone;
 }
 /** A figure whose dress sets the frock coat's skirts aside wears the sack coat's (cutSackSkirts). */
 export function wearCut(root, dress) {

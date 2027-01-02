@@ -1,0 +1,220 @@
+{
+  "epoch": "e1893_north_side",
+  "describes": "1893-07-01",
+  "generator": "generators/district_1893_emit.py",
+  "liberty": "L-1893-north-side-4958",
+  "scope": "The blocks between Clark and State streets from Kinzie to Indiana (now Grand), with the block west of Clark.",
+  "critical_caveat": "The ground is reconstructed as one flat grade. The registration is good to about 2 m.",
+  "vertical": {
+    "datum": "July regional mean stage from Milwaukee gage 7058, transformed near downtown with NOAA VDatum. The project interprets its 580 ft working zero as NAVD88.",
+    "exaggeration_note": "One metre of modeled relief equals one metre in the scene."
+  },
+  "registration": {
+    "local_e": 682.8,
+    "local_n": 374.7,
+    "deg": 0.65,
+    "accuracy_m": 3.0,
+    "sources": [
+      "census_tiger_1893_districts_2027",
+      "robinson_1886_criminal_court",
+      "sanborn_1906_criminal_court"
+    ],
+    "note": "The origin is the lot corner north-west of Dearborn and Michigan (now Hubbard) streets, the corner of the Criminal Court House. Both maps print the widths of the streets, so the corner is set from their present centrelines and turned with them (0.65 degrees)."
+  },
+  "grid": {
+    "e_min_m": 453.0,
+    "e_max_m": 828.0,
+    "n_min_m": 254.0,
+    "n_max_m": 559.0,
+    "cell_m": 1.0,
+    "note": "The walkable box. Its outer apron supplies horizon scenery."
+  },
+  "reconstruction": {
+    "water_surface_m": 0.192,
+    "scale_m": 0.01,
+    "grade_m": 4.4
+  },
+  "lake_surface": {
+    "label": "July 1893 water stage",
+    "confidence": "reconstructed",
+    "sources": [
+      "noaa_milwaukee_igld85_historical_levels",
+      "noaa_vdatum_downtown_1893"
+    ],
+    "note": "The stage of the downtown scene, carried here so the heights of the two scenes share one zero. The river lies south of the district and is not drawn."
+  },
+  "graded_ground": {
+    "label": "The blocks round Dearborn and Michigan streets",
+    "confidence": "reconstructed",
+    "sources": [
+      "usgs_3dep_1m_dem"
+    ],
+    "note": "One grade, the mean of two present street readings by the 3D Elevation Program (4.2 and 4.6 m above the working zero). The carriageways lie 0.15 m under the walks. No survey of 1893 was read."
+  },
+  "cuts": [
+    {
+      "name": "North Clark Street",
+      "ring": [
+        [
+          -119.55,
+          -130
+        ],
+        [
+          -102.95,
+          -130
+        ],
+        [
+          -102.95,
+          195
+        ],
+        [
+          -119.55,
+          195
+        ]
+      ],
+      "drop_m": 0.15
+    },
+    {
+      "name": "North Dearborn Avenue",
+      "ring": [
+        [
+          3.889999999999999,
+          -130
+        ],
+        [
+          20.490000000000002,
+          -130
+        ],
+        [
+          20.490000000000002,
+          195
+        ],
+        [
+          3.889999999999999,
+          195
+        ]
+      ],
+      "drop_m": 0.15
+    },
+    {
+      "name": "Kinzie Street",
+      "ring": [
+        [
+          -240,
+          -109.46
+        ],
+        [
+          156,
+          -109.46
+        ],
+        [
+          156,
+          -92.86
+        ],
+        [
+          -240,
+          -92.86
+        ]
+      ],
+      "drop_m": 0.15
+    },
+    {
+      "name": "Michigan Street",
+      "ring": [
+        [
+          -240,
+          -18.78
+        ],
+        [
+          156,
+          -18.78
+        ],
+        [
+          156,
+          -3.7799999999999994
+        ],
+        [
+          -240,
+          -3.7799999999999994
+        ]
+      ],
+      "drop_m": 0.15
+    },
+    {
+      "name": "Illinois Street",
+      "ring": [
+        [
+          -240,
+          70.19
+        ],
+        [
+          156,
+          70.19
+        ],
+        [
+          156,
+          85.19
+        ],
+        [
+          -240,
+          85.19
+        ]
+      ],
+      "drop_m": 0.15
+    },
+    {
+      "name": "Indiana Street",
+      "ring": [
+        [
+          -240,
+          159.18
+        ],
+        [
+          156,
+          159.18
+        ],
+        [
+          156,
+          174.18
+        ],
+        [
+          -240,
+          174.18
+        ]
+      ],
+      "drop_m": 0.15
+    }
+  ],
+  "controls": [
+    {
+      "id": "court_corner",
+      "local_e": 685.02,
+      "local_n": 372.73,
+      "surface": "dry"
+    },
+    {
+      "id": "dearborn_michigan",
+      "local_e": 695.12,
+      "local_n": 363.56,
+      "surface": "dry"
+    },
+    {
+      "id": "illinois_dearborn",
+      "local_e": 694.11,
+      "local_n": 452.52,
+      "surface": "dry"
+    },
+    {
+      "id": "clark_michigan",
+      "local_e": 571.69,
+      "local_n": 362.16,
+      "surface": "dry"
+    },
+    {
+      "id": "jail_yard",
+      "local_e": 652.46,
+      "local_n": 404.36,
+      "surface": "dry"
+    }
+  ]
+}
