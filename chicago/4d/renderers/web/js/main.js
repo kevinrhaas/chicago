@@ -13967,7 +13967,8 @@ async function boot() {
       // T-2646: `renderer.render(scene3d, camera)`, and — only while a grade is
       // ghosted with the Confidence view on — that grade drawn see-through, last,
       // in a pass of its own (confidence.js § render).
-      api.interiorEntry?.beforeRender?.();   // T-4070: inside, the street only through the openings
+      // XR supplies its own eye cameras during render. Keep the room-wide selection there.
+      api.interiorEntry?.beforeRender?.(renderer.xr.isPresenting ? null : camera);
       // Kevin 2026-12-11 (a State Street horse car's conductor, his shirt through his coat every
       // second frame on Balanced): a frame that skips the sun's shadow map still poses every body
       // for the view (skins-current.js).

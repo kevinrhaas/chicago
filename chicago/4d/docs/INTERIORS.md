@@ -1769,11 +1769,41 @@ these ceilings fit under it or they say by how much they do not.
 | tier | one building | shared kit | draws inside | triangles inside |
 |---|---|---|---|---|
 | phone (light) | 25 MiB | 40 MiB | 60 | 150,000 |
-| Chromebook, shared | 25 MiB | 40 MiB | 60 | 300,000 |
-| desktop | 25 MiB | 80 MiB | 60 | 500,000 |
+| Chromebook, shared | 25 MiB | 40 MiB | 100 | 300,000 |
+| desktop | 25 MiB | 80 MiB | 160 | 500,000 |
 
 Two buildings are held at once (interior-entry.js `HELD`: the one walked and the next), and the
 kit is resident before a door opens, so outside = street + 2 x building + kit.
+
+**Detailed 1871 landmark furniture (T-4912).** A room can include hundreds of chairs.
+A turn at the dress circle changes the rows in sight even when the visitor stays put.
+After the portal walk, `furniture-view.mjs` tests the bounds of each fitted piece
+against the camera. Both held buildings share the allowance. People share the draw allowance.
+The shell, lamps, contact patches and other visible meshes in the room group take their
+share of the triangle budget first. Each in-frame
+piece gets at least its coarsest mesh. Apparent size and the cost of each finer mesh
+then decide which pieces get more detail. A small preference for the previous level
+keeps similar pieces steady during slow turns. A split between levels needs a spare draw.
+If the coarsest meshes alone cost too much,
+the room keeps all visible pieces.
+
+The original room matrices and colours still determine placement, seating and inspection.
+Each level uses the same textured material, including its lighting and tint mask.
+Light keeps its procedural models. XR and other views without a single perspective
+camera use the original room packs. If the optional detail file is missing or a model
+has changed, that model keeps its original geometry.
+
+Rebuild `interiors/furniture/landmark-detail.bin` after changing a generated model.
+The builder reads the original GLBs and checks their recorded media hashes. It stores
+indices into those models, with UV references for triangles crossing a texture seam.
+The browser expands only levels it draws. The builder uses the offline copy of
+meshoptimizer 1.2.0 in `tools/vendor`. From `chicago/4d`, run
+
+```sh
+node tools/build_landmark_detail.mjs
+node tools/build_landmark_detail.mjs --check
+node --test --test-name-pattern=T-4912 tools/test_interiors_models.mjs tools/test_interiors_landmark.mjs
+```
 
 **Modelled** (Node, `tools/test_interiors_ceilings.mjs`, every kit's largest building installed
 and lit by the page's own module): the slice building holds 5.2 MiB empty, 3.4 of it the walk
