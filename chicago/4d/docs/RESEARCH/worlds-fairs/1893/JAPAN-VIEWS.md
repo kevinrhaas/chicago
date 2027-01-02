@@ -32,3 +32,7 @@ The building stands where the three plates put it. Plates 54, 55 and 57 were fit
 ## The tea garden
 
 The [Japanese tea garden](https://www.gutenberg.org/files/22847/22847-h/images/049.jpg) lay across the water. Plate 49 shows the two-storey house with its gable to the lagoon, so the open front in [plate 50](https://www.gutenberg.org/files/22847/22847-h/images/050.jpg) looked north over the garden. The camera is solved on the lanterns, house, pavilion and landing together with the two domes behind, and stood on the west bank. The model follows that arrangement with a shingled water pavilion, a hall roofed in split canes, a tiled house, a boarded lean-to, a striped canopy, stone lanterns and a fence of separate canes. The metal crane, and the hooped bed edging in the plates are not modelled. The water pavilion stands on posts in the lagoon, with the landing stage beside it, as plate 49 shows; the garden was moved to the bank for that. Dimensions are estimates scaled from the plate.
+
+### The garden ground
+
+Plate 49 also gives the ground between the buildings: pale winding paths, a planted mound with a stone lantern, clipped shrubs and a few slender trees before the awning. The model follows those lines from the solved camera. Where a path runs out of the picture, its course is an estimate. The kinds of shrub and the faded colours of the curtains are estimates too.

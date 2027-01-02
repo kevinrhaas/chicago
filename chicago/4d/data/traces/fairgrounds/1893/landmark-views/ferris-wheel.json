@@ -547,7 +547,7 @@
    "status": "within tolerance"
   },
   {
-   "what": "Kilauea's three flag poles, the shed at the right edge of plate 105, and the city blocks beyond the fence in plate 91",
+   "what": "Kilauea's three flag poles, and the city blocks beyond the fence in plate 91",
    "status": "open"
   },
   {
@@ -572,11 +572,31 @@
   },
   {
    "what": "Ribs that fan out at the haunches of the arched girders",
-   "status": "open"
+   "status": "fixed"
   },
   {
    "what": "The side of Pele turned away from the camera",
    "status": "not shown"
+  },
+  {
+   "what": "Arched girders of the towers as dark as the legs; the street photograph shows pale plates with dark stiffeners",
+   "status": "fixed"
+  },
+  {
+   "what": "Plate 105: solid round crowns hid the figure of Pele; the plate shows thin open trees",
+   "status": "fixed"
+  },
+  {
+   "what": "Plate 91: the café’s end had plain boards and small windows; the plate shows open storeys, awnings and a railed deck along the eaves",
+   "status": "fixed"
+  },
+  {
+   "what": "Plate 105: the dark steep-roofed shed at the right edge. The Chinese theatre of the plan fills that line of sight from the camera on, so the shed has no settled place",
+   "status": "open"
+  },
+  {
+   "what": "Plate 91: low roofs beside the umbrella roof, and a gabled building with towers at the left edge",
+   "status": "open"
   }
  ]
 }

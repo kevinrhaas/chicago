@@ -17,3 +17,7 @@ Both guides place aid near Machinery Hall and on the Midway. Handy locates the f
 [Flinn, Official Guide, printed p. 165](https://archive.org/details/officialguidetow00flin/page/n170/mode/1up) lists a third station at the southeast lagoon. That position differs from the landing at Transportation. The sources leave open whether the southeast post was a separate installation, a boat stop or a plan that changed. A dated station return or a medical plan identifying the third post could resolve the discrepancy. The reconstruction keeps that location open.
 
 Run `node tools/test_fair_routes_1893.mjs` to check the three Inspect records and the distinction from unrelated hospital exhibits and the guard station in both detail settings.
+
+## The Army hospital and the fire station in plate 54
+
+[Official Views, plate 54](https://www.gutenberg.org/files/22847/22847-h/images/054.jpg) shows a white two-storey building and low hipped pavilions before the west portal of Manufactures. The fire station and the Army hospital of the printed plan fall exactly on them when drawn from that camera. Their visible sides follow the plate. Their other sides, doors and colours are estimates.

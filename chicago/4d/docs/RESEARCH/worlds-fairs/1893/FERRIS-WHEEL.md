@@ -58,3 +58,5 @@ node tools/test_fair_districts.mjs
 ```
 
 The wheel check covers both detail levels. It samples each six-car stop, moving cabin clearances and the opening of the second circuit. It walks the twelve stair flights, the two promenade branches, three underpasses and upper street. It checks the aerial camera at desktop and narrow portrait aspect ratios.
+
+The [street photograph](https://chicagology.com/wp-content/themes/revolution-20/columbian2/ferriswheelgroundview.jpg) shows the arched girders at the foot of each tower with pale plates, dark stiffeners and a fan of long petals at each end. Plate 91 shows the end of the Vienna Café with two open storeys, awnings and a railed deck along the eaves. The model repeats that end on the side no photograph shows.
