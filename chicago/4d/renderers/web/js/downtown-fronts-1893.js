@@ -5,6 +5,17 @@
 import * as THREE from 'three';
 import { archedEntry, pedimentRise, shopHeight, shopDoor, shopWindow, upperFront } from './downtown-elevations-1893.js';
 import { lettering } from './fair-signs-1893.js';
+import { drawMonadnock, MONADNOCK_TOP } from './monadnock-1893.js';
+import { drawMasonicTemple, MASONIC_ROOF } from './masonic-temple-1893.js';
+import { drawPalmerHouse, PALMER_ROOF } from './palmer-house-1893.js';
+
+// Drawn each in its own module from contemporary photographs. `top` is the measured height that
+// the map and the collision index use, in place of the record's estimate.
+export const LANDMARKS_1893={
+  downtown_1893_monadnock:{draw:drawMonadnock,top:MONADNOCK_TOP},
+  downtown_1893_masonic:{draw:drawMasonicTemple,top:MASONIC_ROOF},
+  downtown_1893_palmer:{draw:drawPalmerHouse,top:PALMER_ROOF},
+};
 
 const colors = {
   monadnock:'#744533', brick:'#9a6045', cyclorama:'#b87951', stone:'#c2ab89', steel:'#ab8972', mansard:'#b68869',
@@ -449,7 +460,16 @@ function roundRoof(vertex,[e,n],rows,segments) {
 
 export function createDowntownFronts(fronts, ground, confidence, detail) {
   const adjacent=detail==='light'?null:serviceWalls(fronts);
-  return createFrontTiles(fronts, ground, confidence, detail, 'downtown', (record,base,light,vertex,lid)=>{
+  const own=[];
+  const result=createFrontTiles(fronts, ground, confidence, detail, 'downtown', (record,base,light,vertex,lid)=>{
+    const landmark=LANDMARKS_1893[record.id];
+    if(landmark) {
+      const lift=Math.max(...record.pts.map(p=>ground(...p))), kit=landmark.draw(record,base,{light,lift});
+      for(const piece of kit.build('context:downtown-1893:'+record.id.slice(14),{confidence,detail})) {
+        own.push({piece,pick:()=>record});
+      }
+      return landmark.top;
+    }
     const {pts,e,n,height_m:height}=record;
     const style=record.style;
     const rise=roofRise(record);
@@ -534,6 +554,8 @@ export function createDowntownFronts(fronts, ground, confidence, detail) {
     }
     return top;
   });
+  result.pieces.push(...own);
+  return result;
 }
 
 // The southward extension uses the same opening atlas, triangle picking,

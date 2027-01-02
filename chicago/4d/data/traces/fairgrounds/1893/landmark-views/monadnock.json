@@ -1,0 +1,179 @@
+{
+ "record_id": "downtown_1893_monadnock",
+ "scene": "1893_downtown",
+ "frame": "Scene metres, east / north / up; the eye's height includes the 4.1 m ground level of the downtown scene.",
+ "views": [
+  {
+   "id": "north_half_from_dearborn_and_jackson",
+   "source_url": "https://archive.org/details/cu31924015817970",
+   "credit": "George A. Fuller Co., Fireproof building construction: prominent buildings (1910), page image n132",
+   "date": "published 1910",
+   "photo_sha256": "d0952b5ca1aeecb75477a2b9febdb51b171814a18c5740a920644d954efd66d3",
+   "original_sha256": "a52c2fc4e5ddea9cd09f9b2bbb0238a30721bdc4afacc8098b7762bda2be0b1d",
+   "crop": "1800x2750+500+600, then 1577x2580+50+0",
+   "camera": {
+    "image_px": [
+     1577,
+     2580
+    ],
+    "principal_px": [
+     802.38,
+     1232.91
+    ],
+    "focal_px": 1797.8,
+    "eye_en": [
+     726.739,
+     -919.498,
+     36.57
+    ],
+    "basis_right_up_forward": [
+     [
+      -0.8776012,
+      0.478619,
+      0.0272012
+     ],
+     [
+      0.0326793,
+      0.0031192,
+      0.999461
+     ],
+     [
+      -0.4782762,
+      -0.8780171,
+      0.0183783
+     ]
+    ],
+    "near_m": 28
+   },
+   "solve": "Fitted to the plot corner, window jambs, heads and sills on the Dearborn and Jackson fronts, with the floor heights left free.",
+   "points_used": 86,
+   "residual_px": {
+    "median": 3.2,
+    "max": 10.7
+   },
+   "differences": [
+    {
+     "what": "The wall is plain brown brick, battered at the foot, with a curved flare at the parapet and rounded corners. The earlier model was a straight block.",
+     "status": "fixed"
+    },
+    {
+     "what": "Jackson front: two columns of projecting bays from the third to the fifteenth floor between single windows, with a row of small windows at the top.",
+     "status": "fixed"
+    },
+    {
+     "what": "Dearborn front: alternating bays and paired windows through both north sections.",
+     "status": "fixed"
+    },
+    {
+     "what": "The windows reflect pale sky in the print and show deeper glass in the scene.",
+     "status": "within tolerance"
+    },
+    {
+     "what": "Motor cars, lamps and rails on Dearborn belong to about 1910. The scene keeps its 1893 street.",
+     "status": "not shown"
+    },
+    {
+     "what": "Pavement lies against the walls in the photograph. The scene still has grass between the carriageway and the building.",
+     "status": "open"
+    }
+   ]
+  },
+  {
+   "id": "south_half_from_van_buren_and_dearborn",
+   "source_url": "https://archive.org/details/sim_architectural-record_july-september-1895_5_1",
+   "credit": "New Addition to Monadnock Building, Chicago, The Architectural Record 5, no. 1, page 76",
+   "date": "July to September 1895",
+   "photo_sha256": "5c81c5e3aaea43948322c578d56955c6c980e9bbcbb99d8691b025492464a45d",
+   "original_sha256": "386caacd511aa58eaea7658f7bcfc4c2154a4c278cfc5daaa2f940d1d2072f7d",
+   "crop": "1950x2800+500+550, then 1850x2740+100+60",
+   "camera": {
+    "image_px": [
+     1850,
+     2740
+    ],
+    "principal_px": [
+     947.91,
+     1610.07
+    ],
+    "focal_px": 2484.98,
+    "pixel_aspect": 1.0633,
+    "eye_en": [
+     729.261,
+     -1144.768,
+     33.184
+    ],
+    "basis_right_up_forward": [
+     [
+      0.9253761,
+      0.3790473,
+      0.0014897
+     ],
+     [
+      0.0052172,
+      -0.0166662,
+      0.9998475
+     ],
+     [
+      -0.3790143,
+      0.9252272,
+      0.0174
+     ]
+    ],
+    "near_m": 28
+   },
+   "solve": "Fitted to a building of 122 m north to south. The registered plot is shorter, so the eye stands 5.3 m farther north to frame the model. The print is stretched by 1.0633.",
+   "points_used": 24,
+   "residual_px": {
+    "median": 1.8,
+    "max": 15.8
+   },
+   "differences": [
+    {
+     "what": "South half: two-storey stone base with an arched entrance on Van Buren, brick shaft with wide bays, arcaded top storeys and a heavy bracketed cornice.",
+     "status": "fixed"
+    },
+    {
+     "what": "The cornice of the south half stands above the plain parapet of the north half.",
+     "status": "fixed"
+    },
+    {
+     "what": "Shop awnings are drawn on some of the same openings; the exact ones let down in the picture are not copied.",
+     "status": "within tolerance"
+    },
+    {
+     "what": "The plot is 4.4 to 5.3 m short of the 400 ft block, so the south half is compressed to 0.915 of its length along Dearborn. Its bay count is kept.",
+     "status": "open"
+    },
+    {
+     "what": "The pavement and the cable cars on Dearborn are absent in front of the building.",
+     "status": "open"
+    }
+   ]
+  }
+ ],
+ "measured": {
+  "north_parapet_m": 65.8,
+  "south_cornice_m": 67.0,
+  "catalogue_height_m": 54.864
+ },
+ "supporting_sources": [
+  {
+   "what": "Plans of the north and south halves",
+   "source_url": "https://archive.org/details/cu31924015817970",
+   "page": "n131"
+  },
+  {
+   "what": "Height of 215 ft, wall construction, architects and dates of both halves",
+   "source_url": "https://tile.loc.gov/storage-services/master/pnp/habshaer/il/il0000/il0049/data/il0049data.pdf",
+   "credit": "Historic American Buildings Survey IL-1027"
+  },
+  {
+   "what": "Street view a few years later",
+   "source_url": "https://archive.org/details/unrivaledchicago01rand",
+   "page": "14",
+   "photo_sha256": "49f33d6da240dc5d36740871cfe928cad7e4329a1fbe9aceb519766eaf8a5c0a"
+  }
+ ],
+ "unresolved": "The 1893 guide describes the whole building from Jackson to Van Buren with tenants. Later histories date the south half to 1893. No source opened here gives the day the south half was finished, so its complete state on 1 July 1893 is inferred.",
+ "not_shown": "The west fronts on Federal Street are mirrored from Dearborn. Brick and terracotta colours come from written descriptions and the surviving building."
+}
