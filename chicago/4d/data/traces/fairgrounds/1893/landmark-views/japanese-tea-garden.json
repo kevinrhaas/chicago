@@ -1,0 +1,61 @@
+{
+ "place": "Japanese tea garden",
+ "record": "japanese_tea_house",
+ "method": "No camera is solved. Plates 49 and 50 were compared with drawings of the model from matching sides; counts and proportions are read from the plates.",
+ "views": [
+  {
+   "id": "official-views-49",
+   "title": "View of Japanese Tea Garden, from Lagoon",
+   "year": "1893",
+   "date": "1893",
+   "source_url": "https://www.gutenberg.org/files/22847/22847-h/images/049.jpg",
+   "credit": "C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian Exposition, 1893, plate 49",
+   "photo_sha256": "66b71e66fc4ef014003fa7ba737fc2263d364baf6bb1e285668081d5c2bfea07",
+   "camera": "not solved"
+  },
+  {
+   "id": "official-views-50",
+   "title": "The Japanese Tea Garden",
+   "year": "1893",
+   "date": "1893",
+   "source_url": "https://www.gutenberg.org/files/22847/22847-h/images/050.jpg",
+   "credit": "C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian Exposition, 1893, plate 50",
+   "photo_sha256": "b27f3b5683a106154210fdb3a394bfca74e3647de1d7b4bc654f85bd65a4b7b7",
+   "camera": "not solved"
+  }
+ ],
+ "differences": [
+  {
+   "what": "House turned the wrong way; plate 49 shows its gable to the water, so its open front looks north",
+   "status": "fixed"
+  },
+  {
+   "what": "Smooth roofs; the plates show round tiles, split canes, lapped shingles, and ridges, hips and verges with end pieces",
+   "status": "fixed"
+  },
+  {
+   "what": "Solid fence along the whole shore; the plate shows separate canes at the right and two low hurdles by the landing",
+   "status": "fixed"
+  },
+  {
+   "what": "Missing lean-to, striped canopy and curtains, thatched shelter, notice board, benches and the third lantern",
+   "status": "fixed"
+  },
+  {
+   "what": "Projecting hipped bay at the left end of the long hall",
+   "status": "open"
+  },
+  {
+   "what": "Metal crane, hooped bed edging, garden beds, paths and young trees",
+   "status": "open"
+  },
+  {
+   "what": "Landing stage in the water, outside the registered rectangle",
+   "status": "open"
+  },
+  {
+   "what": "Back of every building; all colours",
+   "status": "not shown"
+  }
+ ]
+}

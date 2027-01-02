@@ -64,7 +64,7 @@ function thicket(x,z,h,i,light,tri) {
     tri(v,u,[x,h-.1,z],j%2?'#3b5430':'#334b30');
     tri(u,v,[x*.8+.5*r*cos(i),foot-.07,z*.8+.5*r*sin(i)],'#2b402a');
   }
-  const count=light?12:90;
+  const count=light?12:60;
   for(let j=0;j<count;j++) {
     const t=(j+.5)/count, a=j*gold+i*1.7, k=sin(j*12.9+i*78.2);
     const c=cos(a), s=sin(a), y=foot+.07+(h-.03-foot)*t;
@@ -72,7 +72,7 @@ function thicket(x,z,h,i,light,tri) {
     const d=r*(1+.2*k)*Math.sqrt(Math.max(.02,1-((t-.36)/.68)**2));
     const pull=.84+.16*Math.min(1,t/.5);
     const at=(out,side,up)=>[x*pull+(d+out)*c-side*s,y+up,z*pull+(d+out)*s+side*c];
-    const length=(light?.22:.102)*(1+.24*k), width=(light?.066:.023)*(1-.2*k);
+    const length=(light?.22:.118)*(1+.24*k), width=(light?.066:.027)*(1-.2*k);
     const sweep=.6*sin(j*7.3+i), up=t>.72&&j%3?.8:-.55;
     const tint=t>.42+.3*k?leaves:shade;
     tri([...at(-.03,-width,0),-1,0],[...at(-.03,width,.02*k),1,0],

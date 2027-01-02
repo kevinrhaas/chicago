@@ -464,14 +464,14 @@ export function fairFlowers(kind,tint,light,close) {
     // Across the lagoon the same bush is a fine-grained mound (plate 57).
     // Cover the clumps with short leaves instead of a few large ones.
     if (!close&&!hedge) {
-      const count=light?138:520;
+      const count=light?100:260;
       for(let i=0;i<count;i++) {
         seed=Math.imul(i+1,0x9e3779b1)>>>0;
         const a=i*2.39996, t=(i+.5)/count, k=rand()*2-1;
         const r=(.515+.09*bank(a)+.055*k)*Math.sqrt(Math.max(.02,1-((t-.3)/.72)**2));
         const y=.09+(.9+.04*bank(a))*t, c=cos(a), s=sin(a);
         const p=(out,side,up)=>[.05*t+(r+out)*c-side*s,Math.max(.018,y+up),(r+out)*s+side*c];
-        const len=(light?.2:.135)*(1+.25*k), width=len*.29;
+        const len=(light?.22:.17)*(1+.25*k), width=len*.29;
         const lean=(rand()-.5)*1.3, up=rand()<.3+.4*t?.7:-.55;
         const color=pick(rand()<.15+.72*t?sunlit:shaded), shade=.66+.5*t;
         tri([...p(-.02,-width,0),-1,0],[...p(-.02,width,.02*k),1,0],
