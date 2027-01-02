@@ -66,19 +66,21 @@ return float4(n, (0.84 + (0.062 * sin(x * 94.248) + 0.22 * keel + 0.18 * fold) *
 # And no plant stands where the visitor does: the web deals none whose clump overlaps a walking body (flora.js, `crowdsTheWalker`). `Clear` is that
 # distance and `Top` the height of the eye over its root from which it is seen all the same, in metres, each mesh's own (plants_year.js, `clears`).
 # A tuft goes grain by grain over its last `Over` metres before `Ends`, where the web's middle cards go on alone.
+CARD = """
+float x = 0.5 + (UV.x * 2 - 0.5) / max(0.001, 1 - UV.y), thin = min(0.16, 0.35 * fwidth(x)), edge = 1;
+float own = frac(sin(dot(floor(O.xy * 0.64), float2(12.9898, 78.233))) * 43758.5453);
+for (int i = 0; i < 3; i++) {
+    float turn = frac(own * 3.71 + i * 0.38), t = UV.y / (i == 1 ? 1.0 : 0.71 + 0.23 * turn);
+    float centre = (i + 0.5) / 3 + 0.11 * sin(t * 3.14159 + i * 2.1 + turn * 2) * t * t;
+    float halfWidth = 0.13 * pow(max(0, 1 - t), 0.55) * smoothstep(0, 0.08, t);
+    if (t <= 1) edge = min(edge, abs(x - centre) - max(halfWidth, thin));
+}
+"""
 CUTS = """
 float cut = 0.5;
 float2 wide = fwidth(UV);
 if (Kind > 2.5 && UV.x < 0.5) {
-    float x = 0.5 + (UV.x * 2 - 0.5) / max(0.001, 1 - UV.y), thin = min(0.16, 0.35 * fwidth(x)), edge = 1;
-    float own = frac(sin(dot(floor(O.xy * 0.64), float2(12.9898, 78.233))) * 43758.5453);
-    for (int i = 0; i < 3; i++) {
-        float turn = frac(own * 3.71 + i * 0.38), t = UV.y / (i == 1 ? 1.0 : 0.71 + 0.23 * turn);
-        float centre = (i + 0.5) / 3 + 0.11 * sin(t * 3.14159 + i * 2.1 + turn * 2) * t * t;
-        float halfWidth = 0.13 * pow(max(0, 1 - t), 0.55) * smoothstep(0, 0.08, t);
-        if (t <= 1) edge = min(edge, abs(x - centre) - max(halfWidth, thin));
-    }
-    if (edge > 0) return 0;
+CARD    if (edge > 0) return 0;
     cut = -1;
 } else if (Kind > 1.5 && Kind < 2.5) {
     float2 a = ddx(UV) * float2(2, 8), b = ddy(UV) * float2(2, 8);
@@ -88,7 +90,10 @@ float far = length((Cam - O).xy) / 100;
 if (Clear > 0 && far < Clear && Cam.z - O.z < Top * 100) return 0;
 if (Over > 0 && saturate((Ends - far) / Over) <= frac(52.9829189 * frac(dot(Parameters.SvPosition.xy + 5.588238 * View.StateFrameIndexMod8, float2(0.06711056, 0.00583715))))) return 0;
 return Shows < cut ? 0 : 1;
-"""
+""".replace('CARD', CARD)
+# And its shade: paler into the blade from its edge. Not from the picture either, which holds no shade where a blade is wider than it was drawn.
+# What its corners were lifted by for the picture's sake (flora_corridor.js, FLORET_GAIN) is taken off here as well.
+SHADED = 'if (Kind < 2.5 || UV.x >= 0.5) return Skin;\n' + CARD + 'return (0.84 + 0.16 * smoothstep(0, 0.08, -edge)) / 1.25;'
 CUT_KIND = {'sward': 1.0, 'leaf': 2.0, 'mask': 3.0}
 OWN = ('Clear', 'Top', 'Ends', 'Over')      # a shape's own numbers, in the order its component holds them
 
@@ -129,8 +134,6 @@ def sward():
     M_Year_Leaves has for the second (light from behind, daylight handed on inside a crown) go, or it would count twice."""
     m = fresh(f'{ROOT}/surfaces/M_Year_Leaves', 'M_Year_Sward')
     m.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_DEFAULT_LIT)
-    kept = MEL.get_material_property_input_node(m, P.MP_BASE_COLOR)      # colour x what a leaf keeps of it
-    whole = MEL.get_inputs_for_material_expression(m, kept)[0]
     # The web's blades are a Lambert surface, which its sky (an environment map) never reaches: the sun, and the light through a blade, are all
     # they have. So no sky on them here either, neither dull nor as a shine, or the field turns olive and grey.
     for what in (P.MP_AMBIENT_OCCLUSION, P.MP_SPECULAR):
@@ -149,6 +152,21 @@ def sward():
             errors.append(f'M_Year_Sward: {a.get_name()} did not join {into}')
     place, where = node('TextureCoordinate', 1000), node('TruncateLWC', 1100)
     join(node('WorldPosition', 1100, world_position_shader_offset=unreal.WorldPositionIncludedOffsets.WPT_CAMERA_RELATIVE), '', where, '')
+    root, eye, foot = (node('TransformPosition', 1200, transform_source_type=unreal.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_INSTANCE, transform_type=unreal.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_WORLD),
+                       node('TruncateLWC', 1250), node('TruncateLWC', 1300))
+    join(node('Constant3Vector', 1200, constant=unreal.LinearColor(0, 0, 0, 1)), '', root, '')
+    join(root, '', foot, '')
+    join(node('CameraPositionWS', 1250), '', eye, '')
+    kind = node('ScalarParameter', 960, parameter_name='Kind', default_value=0.0)
+    skin = node('TextureSampleParameter2D', 300, parameter_name='BaseColorTexture', texture=MEL.get_material_default_texture_parameter_value(m, 'BaseColorTexture'))
+    shade = node('Custom', 350, code=SHADED, output_type=unreal.CustomMaterialOutputType.CMOT_FLOAT3)
+    takes = {'Kind': (kind, ''), 'UV': (place, ''), 'O': (foot, ''), 'Skin': (skin, 'RGB')}
+    wants = [unreal.CustomInput() for _ in takes]
+    for pin, k in zip(wants, takes):
+        pin.set_editor_property('input_name', k)
+    shade.set_editor_property('inputs', wants)
+    for k, (a, out) in takes.items():
+        join(a, out, shade, k)
     stems = node('TextureSampleParameter2D', 1150, parameter_name='NormalTexture', texture=MEL.get_material_default_texture_parameter_value(m, 'NormalTexture'), sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL)
     roll = node('Custom', 1000, code=ROLL, output_type=unreal.CustomMaterialOutputType.CMOT_FLOAT4)
     takes = {'N': node('VertexNormalWS', 1050), 'Side': node('TwoSidedSign', 1060), 'UV': place, 'W': where, 'Rolls': node('ScalarParameter', 1070, parameter_name='Rolls', default_value=0.0),
@@ -159,21 +177,23 @@ def sward():
     roll.set_editor_property('inputs', wants)
     for k, a in takes.items():
         join(a, 'RGB' if a is stems else '', roll, k)
+    shown = node('Multiply', 150)      # a plant's own colour under what its surface shows there
     turned, ribs, ribbed = node('ComponentMask', 1000, r=True, g=True, b=True, a=False), node('ComponentMask', 1030, r=False, g=False, b=False, a=True), node('Multiply', 50)
     join(roll, '', turned, '')
     join(roll, '', ribs, '')
     m.set_editor_property('tangent_space_normal', False)
     MEL.connect_material_property(turned, '', P.MP_NORMAL)
-    join(whole, '', ribbed, 'A')
+    join(shown, '', ribbed, 'A')
     join(ribs, '', ribbed, 'B')
     MEL.connect_material_property(ribbed, '', P.MP_BASE_COLOR)
     corner, own, sky = node('VertexColor', 100), node('Multiply', 200), node('SkyLightEnvMapSample', 400)
     join(corner, '', own, 'A')
     join(node('PerInstanceCustomData3Vector', 250, data_index=0, const_default_value=unreal.LinearColor(1, 1, 1, 1)), '', own, 'B')
+    join(own, '', shown, 'A')
+    join(shade, '', shown, 'B')
     join(node('Constant3Vector', 450, constant=unreal.LinearColor(0, 0, 1, 1)), '', sky, 'Direction')
     join(node('Constant', 500, r=1.0), '', sky, 'Roughness')
-    skin = node('TextureSampleParameter2D', 300, parameter_name='BaseColorTexture', texture=MEL.get_material_default_texture_parameter_value(m, 'BaseColorTexture'))
-    feeds = {'Own': (own, ''), 'Shows': (corner, 'A'), 'Skin': (skin, 'RGB'), 'Sky': (sky, ''), 'Sun': (node('AtmosphericLightColor', 600), ''),
+    feeds = {'Own': (own, ''), 'Shows': (corner, 'A'), 'Skin': (shade, ''), 'Sky': (sky, ''), 'Sun': (node('AtmosphericLightColor', 600), ''),
              'L': (node('AtmosphericLightVector', 650), ''), 'V': (node('CameraVectorWS', 700), ''), 'N': (node('PixelNormalWS', 750), ''), 'Between': (node('ScalarParameter', 850, parameter_name='Between', default_value=0.0), ''), 'Ribs': (ribs, '')}
     glow = node('Custom', 800, code=GLOW.replace('GLOW_MOST', str(float(GLOW_MOST))), output_type=unreal.CustomMaterialOutputType.CMOT_FLOAT3)
     pins = []
@@ -184,12 +204,7 @@ def sward():
     for k, (n, out) in feeds.items():
         join(n, out, glow, k)
     MEL.connect_material_property(glow, '', P.MP_EMISSIVE_COLOR)
-    root, eye, foot = (node('TransformPosition', 1200, transform_source_type=unreal.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_INSTANCE, transform_type=unreal.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_WORLD),
-                       node('TruncateLWC', 1250), node('TruncateLWC', 1300))
-    join(node('Constant3Vector', 1200, constant=unreal.LinearColor(0, 0, 0, 1)), '', root, '')
-    join(root, '', foot, '')
-    join(node('CameraPositionWS', 1250), '', eye, '')
-    cuts = {'UV': place, 'Shows': MEL.get_material_property_input_node(m, P.MP_OPACITY_MASK), 'Kind': node('ScalarParameter', 960, parameter_name='Kind', default_value=0.0), 'O': foot, 'Cam': eye,
+    cuts = {'UV': place, 'Shows': MEL.get_material_property_input_node(m, P.MP_OPACITY_MASK), 'Kind': kind, 'O': foot, 'Cam': eye,
             **{k: node('ScalarParameter', 1350 + 50 * i, parameter_name=k, default_value=0.0, use_custom_primitive_data=True, primitive_data_index=i) for i, k in enumerate(OWN)}}
     cut, pins = node('Custom', 950, code=CUTS, output_type=unreal.CustomMaterialOutputType.CMOT_FLOAT1), []
     for k in cuts:

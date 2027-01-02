@@ -1514,7 +1514,7 @@ class TownTurf(unittest.TestCase):
         """Its three blades are never thinner than a share of a pixel. Cut from a picture of them, a field of cards is thin spikes on bare ground."""
         web = (ground_grain.WEB / 'flora.js').read_text()
         ours = (Path(ground_grain.__file__).parent / 'import_plants.py').read_text()
-        card = ours.split('if (Kind > 2.5 && UV.x < 0.5) {')[1].split('} else if')[0]
+        card = ours.split('\nCARD = ')[1].split('\nCUT_KIND')[0]
         for line, own in (
                 ('} else if (vChiBotany.z > 3.5 && vChiBotany.z < 4.5) {', 'for (int i = 0; i < 3; i++) {'),
                 ('vChiDither = fract(sin(dot(floor(chiInst.xz * 64.0), vec2(12.9898, 78.233))) * 43758.5453);', 'frac(sin(dot(floor(O.xy * 0.64), float2(12.9898, 78.233))) * 43758.5453)'),
@@ -1525,11 +1525,14 @@ class TownTurf(unittest.TestCase):
                 ('+ .11 * sin(t * 3.14159 + j * 2.1 + turn*2.) * t * t;', '(i + 0.5) / 3 + 0.11 * sin(t * 3.14159 + i * 2.1 + turn * 2) * t * t;'),
                 ('float halfWidth = 0.13 * pow(max(0.0, 1.0 - t), 0.55)', 'halfWidth = 0.13 * pow(max(0, 1 - t), 0.55) * smoothstep(0, 0.08, t);'),
                 ('float edge = abs(bladeX - centre) - max(halfWidth, chiPixel);', 'abs(x - centre) - max(halfWidth, thin)'),
-                ('if (chiBladeEdge > 0.0) discard;', 'if (edge > 0) return 0;')):
+                ('if (chiBladeEdge > 0.0) discard;', 'if (edge > 0) return 0;'),
+                ('chiLeafSurface *= 0.84 + 0.16 * smoothstep(0.0, 0.08, -chiBladeEdge);', '(0.84 + 0.16 * smoothstep(0, 0.08, -edge)) / 1.25')):
             self.assertEqual(web.count(line), 1, f'flora.js says it otherwise now: {line}')
             self.assertIn(own, card)
         self.assertRegex(ours, r"CUT_KIND = \{[^}]*'mask': 3\.0")
-        self.assertIn("return ['mask', (u, v) => [u / 2, v]", (Path(ground_grain.__file__).parent / 'flora_corridor.js').read_text())      # a card's half of the picture
+        surfaces = (Path(ground_grain.__file__).parent / 'flora_corridor.js').read_text()
+        self.assertIn("return ['mask', (u, v) => [u / 2, v], [FLORET_GAIN, FLORET_GAIN, FLORET_GAIN]]", surfaces)      # a card's half of the picture, and its lift
+        self.assertIn('FLORET_GAIN = 1.25;', surfaces)
 
 
 class YearApp(unittest.TestCase):
