@@ -214,9 +214,10 @@ PARITY.md asks T-1475 to list these. None exists natively; the native views are 
 | Sources, grades, liberties, exclusions and uncertain cases | Guide › About this destination; a building's Sources tab | `evidence.js`, `liberties.js`, `inspect-sources.js` |
 | Ground, plants and animals | Guide › About this destination | `evidence.js`, `plants.js`, `fauna.js` |
 
-PARITY.md and README.md still say no human figures are authorized. `AGENTS.md` records
-the owner lifting that on 2026-10-16 for the portable-human path. This inventory changes
-neither page's rule; settle it before a native slice draws people.
+Human figures may be drawn, through the portable-human files alone: the owner lifted the earlier
+rule on 2026-10-16 (`AGENTS.md`, [PARITY.md](PARITY.md)). The native app of 1835 draws the people who are
+out of doors along Lake Street ([TILES.md](TILES.md), "The people in the engine"); none of the views
+above opens from them yet.
 
 ## What the T-1475 slice should prove
 
