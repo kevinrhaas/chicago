@@ -6298,6 +6298,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_brougham_cab_from_seat.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_brougham_cab_glass.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7031,6 +7035,10 @@
       "wrote_ignored": []
     },
     "tools/test_flowerbed_soil.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_footsteps.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8758,6 +8766,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_people_together.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_people_ultra_budget.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -9111,6 +9123,10 @@
       "wrote_ignored": []
     },
     "tools/test_restamp_inputs.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_rider_mount.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -9491,6 +9507,10 @@
       "wrote_ignored": []
     },
     "tools/test_street_admissions_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_street_alike.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
