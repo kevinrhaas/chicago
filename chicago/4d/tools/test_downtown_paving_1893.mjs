@@ -41,16 +41,27 @@ for (const detail of ['full', 'light']) {
     const l = Math.hypot(u - e, v - n), t = [(u - e) / l, (v - n) / l];
     for (let s = 14.3; s < l - 14; s += 6.1373) for (const d of [-9.17, -7.31, -6.77, -3.13, 2.71, 6.83, 7.57, 9.03]) {
       const p = [e + s * t[0] + d * t[1], n + s * t[1] - d * t[0]], street = count(roads, p), stone = count(walks, p) + onLine(p);
-      tried++; if (street + stone || indoors(p)) paved++; if (street + stone > 1) twice++;
+      tried++; if (street + stone || indoors(p)) paved++; else if (process.env.SHOW) console.log(batch.id, p.map(Math.round), d); if (street + stone > 1) twice++;
       assert.ok(Math.abs(d) > 6 ? !street : street, 'the curb stands six metres out at ' + p);
     }
   }
   assert.equal(paved, tried); assert.ok(twice / tried < .002, 'laid twice at ' + twice);
   // The ground a pace before the middle of each street front is stone, and beside it there is no lawn.
+  // A face on the edge of the district looks at no mapped street; the map ends there.
+  const rows = doc.batches.filter(b => laid.batches.has(b.id)).flatMap(b => b.rows);
+  const faces = (p, [x, y]) => rows.some(([e, n, u, v]) => {
+    const l = Math.hypot(u - e, v - n), t = [(u - e) / l, (v - n) / l], den = x * t[1] - y * t[0]; if (Math.abs(den) < .5) return false;
+    const far = ((e - p[0]) * t[1] - (n - p[1]) * t[0]) / den, along = (p[0] + x * far - e) * t[0] + (p[1] + y * far - n) * t[1];
+    return far > 0 && far < 16 && along > -46 && along < l + 46;
+  });
+  let seen = 0;
   for (const f of doc.downtown_fronts) for (const k of f.faces ?? []) {
     const a = f.pts[k], b = f.pts[(k + 1) % 4], l = Math.hypot(b[0] - a[0], b[1] - a[1]), p = [(a[0] + b[0]) / 2 + (b[1] - a[1]) / l * .5, (a[1] + b[1]) / 2 - (b[0] - a[0]) / l * .5];
+    if (!faces(p, [(b[1] - a[1]) / l, -(b[0] - a[0]) / l])) continue;
+    seen++;
     assert.ok(count(walks, p) || count(yards, p) || onLine(p) || count(roads, p), 'grass before ' + f.id);
   }
+  assert.ok(seen > 150, 'street fronts checked: ' + seen);
   for (const p of laid.lamps) assert.equal(count(roads, p), 0, 'a lamp stands in the road');
   assert.ok(laid.triangles < (detail === 'full' ? 60000 : 20000));
   console.log('Downtown paving', detail, Math.round(laid.triangles), 'triangles,', laid.decks.length, 'walks,', laid.lamps.length, 'lamps');

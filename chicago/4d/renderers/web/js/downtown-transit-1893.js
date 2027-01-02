@@ -414,6 +414,14 @@ function tracks(g,s,ground,out,full) {
   }
 }
 
+/** The rails and flags lie a few centimetres over the paved street. Draw them in front of it from
+ *  far off too, where the depth buffer cannot tell the two apart. */
+function overPaving(material) {
+  material.polygonOffset=true;
+  material.polygonOffsetFactor=material.polygonOffsetUnits=-4;
+  return material;
+}
+
 export function createDowntownTransit(transit,ground,confidence,detail,streets=[]) {
   const out={pieces:[],footprints:[],decks:[],buildings:0,transit:transit ?? []};
   const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.82,side:THREE.DoubleSide});
@@ -433,7 +441,7 @@ export function createDowntownTransit(transit,ground,confidence,detail,streets=[
     // bridge and market keep their own materials.
     const paved=site.kind==='cable' && site.walks!==false;
     const piece=paved
-      ? new THREE.Mesh(projectWalk(g.geometry()),streetMaterial ??= easeShade(walkMaterial(detail,confidence,THREE.DoubleSide)))
+      ? new THREE.Mesh(projectWalk(g.geometry()),streetMaterial ??= overPaving(easeShade(walkMaterial(detail,confidence,THREE.DoubleSide))))
       : new THREE.Mesh(g.geometry(),material);
     piece.name=site.id;
     piece.castShadow=piece.receiveShadow=true;

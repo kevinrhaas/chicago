@@ -232,7 +232,7 @@ export function layDowntown(doc, ground, confidence, detail) {
       return seen.length ? Math.max(...seen) + .06 : null;
     });
     // A corner takes the line of the nearest front, and an open lot the usual building line.
-    const line = (j) => { for (let k = 0; k < 4; k++) for (const i of [j - k, j + k]) if (reach[i] != null) return reach[i]; return WALL; };
+    const line = (j) => { for (let k = 0; k < 4; k++) for (const i of [j - k, j + k]) if (reach[i] != null) return k ? Math.max(WALL, reach[i]) : reach[i]; return WALL; };
     for (let j = 0; j < count; j++) {
       const outer = Math.max(line(j), CURB + 1.5), piece = strip(r, s(j), s(j + 1), d * CURB, d * outer);
       const frame = (e, n) => [(e - r.a[0]) * r.t[0] + (n - r.a[1]) * r.t[1], d * ((e - r.a[0]) * r.t[1] - (n - r.a[1]) * r.t[0]) - CURB + .001];
