@@ -94,7 +94,7 @@ export function scrollwork(kit, W, s0, s1, y, h, m, back) {
 }
 
 /** A plate-glass shop window with a stall riser, a display floor and a dark shop behind. */
-export function shopWindow(kit, W, s0, s1, { y0 = 0, sill = 0.68, top = 4.4, transom = 1.25, lights = [1], frame = C.ironWork, riser = frame, sillPaint = frame, z = -0.1, depth = 1.5, goods = null, blind = 0 } = {}) {
+export function shopWindow(kit, W, s0, s1, { y0 = 0, sill = 0.68, top = 4.4, transom = 1.25, lights = [1], frame = C.ironWork, riser = frame, sillPaint = frame, z = -0.1, depth = 1.5, cheeks = [true, true], goods = null, blind = 0 } = {}) {
   W.rect(s0, s1, y0, sill, z + 0.02, riser);
   kit.fine(() => W.box(s0 + 0.1, s1 - 0.1, y0 + 0.14, sill - 0.12, z + 0.02, z + 0.05, riser));
   W.box(s0, s1, sill - 0.05, sill + 0.03, z, z + 0.14, sillPaint);
@@ -102,8 +102,9 @@ export function shopWindow(kit, W, s0, s1, { y0 = 0, sill = 0.68, top = 4.4, tra
   const b = z - depth, t = top + 0.05;
   W.poly([[s0, sill, b], [s1, sill, b], [s1, sill, z - 0.04], [s0, sill, z - 0.04]], C.floor);
   W.rect(s0, s1, sill, t, b, C.inside);
-  W.poly([[s0, sill, z - 0.04], [s0, sill, b], [s0, t, b], [s0, t, z - 0.04]], C.inside);
-  W.poly([[s1, sill, b], [s1, sill, z - 0.04], [s1, t, z - 0.04], [s1, t, b]], C.inside);
+  // a cheek beside an entry may be left out: the entry's splay closes that side
+  if (cheeks[0]) W.poly([[s0, sill, z - 0.04], [s0, sill, b], [s0, t, b], [s0, t, z - 0.04]], C.inside);
+  if (cheeks[1]) W.poly([[s1, sill, b], [s1, sill, z - 0.04], [s1, t, z - 0.04], [s1, t, b]], C.inside);
   W.poly([[s0, t, b], [s1, t, b], [s1, t, z - 0.02], [s0, t, z - 0.02]], C.inside);
   if (blind) W.rect(s0 + 0.06, s1 - 0.06, top - blind, top, z - 0.12, C.paper);
   if (goods) kit.fine(() => goods(W, s0 + 0.15, s1 - 0.15, sill, z - 0.25));

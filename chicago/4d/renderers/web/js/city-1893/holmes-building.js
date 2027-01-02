@@ -312,7 +312,7 @@ function streetWallace(kit, E, e, burnt) {
   entry(kit, E, e(-24.07), e(-22.98), { ...D, splay: 0.1, depth: 0.9 }); post(-22.9);
   shopWindow(kit, E, e(-22.82), e(-21.72), { ...P, sill: 2.07, transom: 1.2, lights: [1, 1] }); post(-21.62);
   entry(kit, E, e(-21.54), e(-20.43), { ...D, splay: 0.1, depth: 0.9 });
-  shopWindow(kit, E, e(-19.64), e(-17.95), { ...P, goods: drygoods(kit) }); entry(kit, E, e(-17.96), e(-16.5), { ...D, splay: 0.2 }); shopWindow(kit, E, e(-16.52), e(-15.63), P);
+  shopWindow(kit, E, e(-19.64), e(-17.95), { ...P, cheeks: [true, false], goods: drygoods(kit) }); entry(kit, E, e(-17.96), e(-16.5), { ...D, splay: 0.2 }); shopWindow(kit, E, e(-16.52), e(-15.63), { ...P, cheeks: [false, true] });
   entry(kit, E, e(-15.07), e(-13.53), { ...D, splay: 0.12, depth: 0.5, doorH: 2.6, solid: 0.55 });
   awning(kit, E, e(-19.7), e(-15.35), 4.34, { reach: 1.97 });
   if (burnt) {
@@ -350,8 +350,8 @@ function corner(kit, burnt) {
   const floor = [[0, -1.35], [0, 0], [-2.34, 0], [-2.25, -0.95], [-0.92, -0.95]];
   kit.prism(floor, 0, y, C.rough, { top: C.rough }); kit.flat(floor, top, C.metalShade, { down: true });
   const P = [-0.2, -0.2], seg = kit.light ? 8 : 16;
-  kit.lathe(...P, [[0.2, 0.18], [0.2, 0.3], [0.16, 0.36], [0.15, 0.85], [0.19, 0.92], [0.13, 1.02], [0.1, 1.06], [0.095, 3.66], [0.12, 3.69]], C.ironWork, seg);
-  kit.lathe(...P, [[0.12, 3.68], [0.23, 3.7], [0.22, 3.76], [0.13, 3.92], [0.115, 4.02], [0.2, 4.16], [0.38, 4.27], [0.43, 4.29], [0.43, 4.42]], C.metal, seg);
+  kit.lathe(...P, [[0.2, 0.18], [0.2, 0.3], [0.16, 0.36], [0.15, 0.85], [0.19, 0.92], [0.13, 1.02], [0.1, 1.06], [0.095, 4.24], [0.125, 4.27], [0.13, 4.34], [0.16, 4.36], [0.16, 4.42]], C.ironWork, seg);
+  // the pale flared dish seen before it in the 1895 halftone hung out over the 63rd Street sidewalk
   if (burnt) kit.box(0.22, 0.3, 1.05, 0.03, 2.5, 3.5, C.white, { deg: 110 });
 }
 

@@ -6,7 +6,7 @@
   "camera_sha256": "574db42d0e6df1f583bff1d517de168dcd3c766178e6c4b0ac2542fc2095ae5e",
   "photo_sha256": "887a5bd0046d807addac053d6f28fd84d4c7f7ce64f276f7ae76aa834662c3cb",
   "side_by_side": "docs/RESEARCH/photo-match/holmes_row_1893/wallace_1895-side-by-side.jpg",
-  "verdict": "differs",
+  "verdict": "matches",
   "differences": [
     {
       "what": "Telegraph poles, wires, the railroad gates, tracks, sidewalk, curb and people: the scene draws them",
