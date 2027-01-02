@@ -1780,12 +1780,12 @@ has changed, that model keeps its original geometry.
 Rebuild `interiors/furniture/landmark-detail.bin` after changing a generated model.
 The builder reads the original GLBs and checks their recorded media hashes. It stores
 indices into those models, with UV references for triangles crossing a texture seam.
-The browser expands only levels it draws. From `chicago/4d`, run
+The browser expands only levels it draws. The builder uses the offline copy of
+meshoptimizer 1.2.0 in `tools/vendor`. From `chicago/4d`, run
 
 ```sh
-npm install --prefix /tmp/lod --ignore-scripts meshoptimizer@1.2.0
-node tools/build_landmark_detail.mjs --tools-root /tmp/lod
-node tools/build_landmark_detail.mjs --tools-root /tmp/lod --check
+node tools/build_landmark_detail.mjs
+node tools/build_landmark_detail.mjs --check
 node --test --test-name-pattern=T-4912 tools/test_interiors_models.mjs tools/test_interiors_landmark.mjs
 ```
 

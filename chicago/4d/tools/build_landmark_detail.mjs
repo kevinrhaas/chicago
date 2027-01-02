@@ -1,20 +1,14 @@
 // T-4912. Offline detail levels for the 1871 landmark kit. No runtime
 // dependency on the simplifier. From chicago/4d:
-//   npm install --prefix /tmp/lod --ignore-scripts meshoptimizer@1.2.0
-//   node tools/build_landmark_detail.mjs --tools-root /tmp/lod [--check]
+//   node tools/build_landmark_detail.mjs [--check]
 // Each source's provenance, dates and credits remain in models.json.
 // The output contains no new textures, vertices or material definitions.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
-import { createRequire } from 'node:module';
-import { resolve } from 'node:path';
+import { MeshoptSimplifier as simplify } from './vendor/meshoptimizer-1.2.0/meshopt_simplifier.mjs';
 import { parseLandmarkDetail } from '../interiors/lib/landmark-detail.mjs';
 
-const arg = process.argv.indexOf('--tools-root');
-const require = createRequire(arg < 0 ? import.meta.url : resolve(process.argv[arg + 1], 'loader.js'));
-const { MeshoptSimplifier: simplify } = require('meshoptimizer');
-assert.equal(JSON.parse(fs.readFileSync(resolve(require.resolve('meshoptimizer'), '../package.json'))).version, '1.2.0');
 await simplify.ready;
 
 const folder = new URL('../interiors/furniture/', import.meta.url);
