@@ -665,6 +665,19 @@ class Parts {
     for (const y of hoops) turned([[at(y - band / 2) + .007, y - band / 2], [at(y + band / 2) + .007, y + band / 2]], COL.iron);
     return this;
   }
+  /** T-4927. An open pipe `len` long from (x, y, z) towards -z, its bore running `deep` back from
+   *  the mouth to a dark stop. */
+  spout(x, y, z, r, bore, len, deep, seg) {
+    for (const [profile, col] of [
+      [[[r, 0], [r, len]], COL.iron], [[[r, len], [bore, len]], COL.iron],
+      [[[bore, len], [bore, len - deep]], COL.black], [[[bore, len - deep], [0, len - deep]], COL.black],
+    ]) {
+      const g = new THREE.LatheGeometry(profile.map(([a, b]) => new THREE.Vector2(a, b)), seg);
+      g.rotateX(-Math.PI / 2).translate(x, y, z);
+      this.paint(g, col); this.list.push(g);
+    }
+    return this;
+  }
   /** A panel bent round `path` ([z, y] points, its outer side on the left as it runs), `w` wide in
    *  x and `t` thick, lit as a curve: a sheet, or `closed` a body with flat sides. */
   bent(path, w, t, col, { closed = false } = {}) {
@@ -873,7 +886,13 @@ function itemModels(round = ROUND.fine) {
   // Pump: a wooden pump stock on a plank platform, iron spout and handle. The stock is a bored
   // log and the spout a pipe: round on Full and Balanced (the sweep's second round, 2026-12-24).
   p = new Parts(); p.box(0, .04, 0, .9, .08, .9, COL.boardDark);
-  if (round.pump) p.cyl(0, .7, 0, .1, 1.3, COL.board, { seg: round.pump }).cyl(0, .95, -.18, .03, .25, COL.iron, { rx: Math.PI / 2, seg: 8 });
+  if (round.pump) {
+    p.cyl(0, .7, 0, .1, 1.3, COL.board, { seg: round.pump });
+    // T-4927. Up close the spout is open at its mouth, and the lever turns on a pin through an
+    // iron cheek on the stock (reconstructed fittings; the lever and the spout are where they were).
+    if (round.head) p.spout(0, .95, -.055, .03, .022, .25, .14, 12).box(.095, 1.27, 0, .03, .18, .07, COL.iron).cyl(.1, 1.32, 0, .016, .12, COL.iron, { rz: Math.PI / 2, seg: 8 });
+    else p.cyl(0, .95, -.18, .03, .25, COL.iron, { rx: Math.PI / 2, seg: 8 });
+  }
   else p.box(0, .7, 0, .2, 1.3, .2, COL.board).box(0, .95, -.18, .06, .06, .25, COL.iron);
   p.box(.12, 1.32, 0, .04, .04, .55, COL.iron, { rx: .5 }).box(0, .1, -.38, .35, .12, .25, COL.boardDark);
   m[K.pump] = p.geometry();
