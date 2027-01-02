@@ -33,6 +33,13 @@ export function bowstring(span, half = span / 2) {
   return { rise, panels, half, at: (t) => FOOT + (rise - FOOT) * Math.max(0, 1 - (t / half) ** 2), slope: (t) => -2 * (rise - FOOT) * t / half ** 2 };
 }
 
+// T-4943. The moving deck has 10 cm clearance at its ends. Keep the lamps at
+// bridge_dress's full-span positions so they stay over the same posts as it turns.
+export function bridgeLampPositions(r) {
+  const t = r.span / 2 - 0.6, o = r.W / 2 - 0.35;
+  return [[-t, -o], [-t, o], [t, -o], [t, o]];
+}
+
 /**
  * The curved members of bridge `r` in its own frame [t along the deck from the pivot, o across, y]:
  * `put(kind, P, N)` is handed each face's corners (3 or 4) and their normals, `kind` 'timber' or 'iron'.
@@ -63,7 +70,7 @@ export function bridgeCurves(r, put, { sub, rod, post, caps = false, half = r.sp
       for (let k = 1; k < b.panels; k++) { const t = -half + (2 * half * k) / b.panels; turned(put, t, o, r.y + 0.2, r.y + b.at(t), rod); }
     }
   }
-  for (const e of [-1, 1]) for (const s of [-1, 1]) turned(put, e * (half - 0.6), s * (r.W / 2 - 0.35), r.y, r.y + POST_H, post);
+  for (const [t, o] of bridgeLampPositions(r)) turned(put, t, o, r.y, r.y + POST_H, post);
 }
 /** An upright round bar; at four sides it stands on the emitter's own box corners, lit round. */
 function turned(put, t, o, y0, y1, sides) {

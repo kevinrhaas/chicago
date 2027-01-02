@@ -498,10 +498,8 @@ export function createFleet({
     for (const m of meshes.values()) if (m) m.used = 0;
     let drawn = 0, sailing = 0, nearN = 0, culled = 0;
     const cullFar = tier === 'light';
-    if (cullFar) {
-      camera.updateMatrixWorld();
-      frustum.setFromProjectionMatrix(viewProj.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
-    }
+    camera.updateMatrixWorld();
+    frustum.setFromProjectionMatrix(viewProj.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     const put = (s, v, z) => {
       if (!s || s.used >= s.cap) return false;
       const i = s.used++;
@@ -570,9 +568,11 @@ export function createFleet({
     const sig = (list) => list.map((v) => `${v.id}:${v.key}:${v.rigCut = rigCut(v)}`).join(',');
     const sk = sig(stillNow);
     if (sk !== still.key) { still.key = sk; writeLines(still, stillNow, false); }
+    else rockLines(still);
     const fineNow = stillNow.filter((v) => v.near);
     const fk = sig(fineNow);
     if (fk !== fine.key) { fine.key = fk; writeLines(fine, fineNow, true); }
+    else rockLines(fine);
     const movers = vessels.filter((v) => (v.rec.route || helm.isAway(v)) && lit(v));
     lineIn -= dt;
     const mk = sig(movers) + movers.map((v) => (v.near ? 1 : 0)).join('');
@@ -593,6 +593,24 @@ export function createFleet({
   }
 
   const tmp = new THREE.Vector3();
+  // T-4941. A moored hull still rolls and heaves. Retain the packed
+  // segments' offsets in the local template so only their positions need
+  // updating between changes of membership, sail or fire cut.
+  function rockLines(set) {
+    if (!set.obj.visible) return;
+    const attr = set.geo.attributes.position;
+    attr.clearUpdateRanges();
+    for (const { v, t, start, end } of set.spans) {
+      if (!frustum.intersectsSphere(hullSphere.set(pos.setFromMatrixPosition(v.matrix), v.L + 10))) continue;
+      for (let o = start; o < end; o += 6) {
+        const src = set.offsets[o / 6];
+        tmp.fromArray(t.pos, src).applyMatrix4(v.matrix).toArray(attr.array, o);
+        tmp.fromArray(t.pos, src + 3).applyMatrix4(v.matrix).toArray(attr.array, o + 3);
+      }
+      attr.addUpdateRange(start, end - start);
+    }
+    if (attr.updateRanges.length) attr.needsUpdate = true;
+  }
   const TOW_RGB = [0.055, 0.045, 0.035];
   /**
    * Write `list`'s lines into `set`: `wantFine` true = only the small stuff, false = all but it,
@@ -612,6 +630,7 @@ export function createFleet({
     count += tows.length * 6;
     if (count > set.cap) {
       set.cap = Math.ceil(count * 1.3 / 6) * 6;
+      if (set !== moving) set.offsets = new Uint32Array(set.cap / 6);
       for (const name of ['position', 'color', 'aRope']) {
         set.geo.setAttribute(name, new THREE.BufferAttribute(new Float32Array(set.cap), 3).setUsage(THREE.DynamicDrawUsage));
       }
@@ -619,11 +638,15 @@ export function createFleet({
     const P = set.geo.getAttribute('position')?.array;
     if (!P) { set.obj.visible = false; return; }
     const Cc = set.geo.getAttribute('color').array, R = set.geo.getAttribute('aRope').array;
+    set.geo.attributes.position.clearUpdateRanges();
+    if (set.offsets) set.spans = [];
     let o = 0;
     for (const [v, t] of parts) {
+      const start = o;
       for (let i = 0; i < t.pos.length; i += 6) {
         if (!keepLine(v, t.rope[i + 1])) continue;
         if (Math.max(t.pos[i + 1], t.pos[i + 4]) > (v.rigCut ?? WHOLE_M)) continue;   // burnt away with her masts
+        if (set.offsets) set.offsets[o / 6] = i;
         for (let j = i; j < i + 6; j += 3) {
           tmp.set(t.pos[j], t.pos[j + 1], t.pos[j + 2]).applyMatrix4(v.matrix);
           P[o] = tmp.x; P[o + 1] = tmp.y; P[o + 2] = tmp.z;
@@ -632,6 +655,7 @@ export function createFleet({
           o += 3;
         }
       }
+      if (set.offsets && o > start) set.spans.push({ v, t, start, end: o });
     }
     // The tow line, tug's bitts to the schooner's bow.
     for (const v of tows) {

@@ -111,6 +111,9 @@ export function patchRiverWater(material, { windFrom = 225, clouds = true, dayli
   let lastPlan = null, found = false;
   // The clouds in the river's ripples: eight more texture taps a pixel, left to the tiers above light.
   const uRivCloud = { value: clouds ? 1 : 0 };
+  // T-4942. The expensive flow and glint passes follow the requested tier
+  // immediately. Ease only the reflected cloud colour and transmittance.
+  let cloudTarget = uRivCloud.value;
   // The waves run downwind: from the bearing the wind blows FROM, toward its opposite.
   const toB = ((windFrom + 180) % 360) * Math.PI / 180;
   // world x is east, world z is south
@@ -168,7 +171,7 @@ export function patchRiverWater(material, { windFrom = 225, clouds = true, dayli
 `;
     if (early) {
       shader.uniforms.uRivGlintOn = { get value() {
-        return uRivCloud.value && !confidence?.enabled ? 1 : 0;
+        return cloudTarget && !confidence?.enabled ? 1 : 0;
       } };
       shader.fragmentShader = 'uniform float uRivGlintOn;\n' + shader.fragmentShader.replace(anchor, /* glsl */`
     ${anchor}
@@ -260,7 +263,8 @@ vec2 chiRivWave(vec2 p, float lambda, float a, float ang, float px) {
       vec3 chiRivRd = reflect(-chiRivV, chiRivN);
       float chiRivUp = chiRivRd.y;
       chiRivRd.y = max(chiRivRd.y, 0.004);
-      vec4 chiRivCl = uRivCloud > 0.5 ? chiCloudRefl(normalize(chiRivRd)) : vec4(0.0, 0.0, 0.0, 1.0);
+      vec4 chiRivCl = vec4(0.0, 0.0, 0.0, 1.0);
+      if (uRivCloud > 0.0) chiRivCl = mix(chiRivCl, chiCloudRefl(normalize(chiRivRd)), uRivCloud);
       vec3 chiRivSky = uSky * chiRivCl.a + chiRivCl.rgb * (uCloudGain * 0.6);
       chiRivSky = mix(uSky, chiRivSky, clamp(0.5 * uCloudReflK, 0.0, 1.0));
       // the haze is a colour for distance, not the sky's light: by night the river gives back little
@@ -288,10 +292,16 @@ vec2 chiRivWave(vec2 p, float lambda, float a, float ang, float px) {
   const handle = {
     uniform: uRivT,
     /** The clouds in the ripples on (the tiers above light) or off. */
-    setClouds(on) { uRivCloud.value = on ? 1 : 0; },
+    setClouds(on) { cloudTarget = on ? 1 : 0; },
     /** Move the waves on by dt seconds (kept small, so the float stays exact over a long visit). */
     update(dt) {
-      if (Number.isFinite(dt) && dt > 0) uRivT.value = (uRivT.value + Math.min(dt, 0.25)) % 3600;
+      if (Number.isFinite(dt) && dt > 0) {
+        const step = Math.min(dt, 0.25);
+        uRivT.value = (uRivT.value + step) % 3600;
+        const delta = cloudTarget - uRivCloud.value;
+        const amount = step / 1.2;
+        uRivCloud.value = Math.abs(delta) <= amount + 1e-9 ? cloudTarget : uRivCloud.value + Math.sign(delta) * amount;
+      }
       if (!flow) return;
       const plan = city?.()?.doc;
       if (plan !== lastPlan) {
@@ -300,7 +310,7 @@ vec2 chiRivWave(vec2 p, float lambda, float a, float ang, float px) {
         found = !!centre;
         if (found) pivot.value.copy(centre);
       }
-      strength.value = found && uRivCloud.value && !confidence?.enabled ? 1 : 0;
+      strength.value = found && cloudTarget && !confidence?.enabled ? 1 : 0;
     },
   };
   material.userData.chiRiver = handle;
