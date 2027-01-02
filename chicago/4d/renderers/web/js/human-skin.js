@@ -1084,6 +1084,7 @@ uniform vec3 chiEyeFwd;
 uniform vec4 chiEyeLid;   // upper edge, lower edge, upper shade, lower shade
 uniform vec2 chiEyeCorner; // corner shade, softness
 uniform vec3 chiEyeTear;   // tear line's strength, its width, the lids' arch
+uniform float chiEyeDome;
 varying vec3 vChiEyeN;
 `;
 const EYE_LIDS = `
@@ -1099,8 +1100,11 @@ const EYE_LIDS = `
     float occ = clamp( 1.0 - lid - chiEyeCorner.x * ( 1.0 - smoothstep( 0.2, 0.8, ahead ) ), 0.0, 1.0 );
     reflectedLight.directDiffuse *= occ;
     reflectedLight.indirectDiffuse *= occ;
-    reflectedLight.directSpecular *= occ * occ;
-    reflectedLight.indirectSpecular *= mix( occ, 1.0, 0.45 );
+    // EXPERIMENT (T-4725 r15 upper bound, not for merge): the cornea's reflections undimmed by the lids.
+    if ( chiEyeDome > 0.99 ) {
+      reflectedLight.directSpecular *= occ * occ;
+      reflectedLight.indirectSpecular *= mix( occ, 1.0, 0.45 );
+    }
     // The tear line: the film of tears stands in a meniscus along the lower lid's margin and
     // mirrors the sky as a thin bright line. Its light is the sky's the eye already receives.
     // T-4846: keep the fitted crest still as the film narrows below two
@@ -1169,7 +1173,7 @@ function shadeEyeLids(material, mesh, root, cornea) {
 // picture run took each material's environment gain, 1.2-2.1, and a turned iris went grey under
 // it), the sky reached over `edge` of the reflected ray's height, so the upper cornea holds it and
 // the horizon's mix does not wash a turned eye. With an environment, unchanged.
-export const EYE_HEMI = Object.freeze({ gain: 1, edge: Object.freeze([0.05, 0.35]) });
+export const EYE_HEMI = Object.freeze({ gain: 1, edge: Object.freeze([-0.02, 0.04]) });
 const EYE_HEMI_DECLARE = 'uniform float chiEyeHemi;\n';
 const EYE_HEMI_SKY = `
 #if defined( RE_IndirectSpecular ) && ! defined( USE_ENVMAP ) && ( NUM_HEMI_LIGHTS > 0 )
