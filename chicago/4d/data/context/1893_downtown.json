@@ -3072,10 +3072,10 @@
       "rotation_deg": -0.614,
       "width": 14.2,
       "depth": 26.25,
-      "base": 1.8,
+      "base": 2.38,
       "storeys": [
-        5.4,
-        5.0
+        4.8,
+        4.2
       ],
       "roof": "mansard",
       "rise": 2.8,
@@ -3085,31 +3085,8 @@
         7.5,
         11.1
       ],
-      "projections": [
-        {
-          "kind": "projection",
-          "points": [
-            [
-              0.6,
-              0
-            ],
-            [
-              0.6,
-              0.8
-            ],
-            [
-              5.6,
-              0.8
-            ],
-            [
-              5.6,
-              0
-            ]
-          ],
-          "sill": 0
-        }
-      ],
-      "stone": "sandstone_fawn",
+      "projections": [],
+      "stone": "limestone_bedford",
       "round_heads": false,
       "gable": 0,
       "wall": "brick_with_stone_front"
