@@ -2,7 +2,7 @@
  "structure_id": "transit_house_1893",
  "view": "hotel_northeast",
  "model": "renderers/web/js/city-1893/stock-yards-hotel.js",
- "model_sha256": "27c60609f0f533beaea5c5c3ade7024d71524f48db13a33ce6ca25a9fffbc491",
+ "model_sha256": "e7a5010593c53a0299645ee62440fc783a7fb42bdbf6f469e9a580b4fca90b4e",
  "camera_sha256": "f3c526912d7581565f75806aae91b72bf9cf6df574e679cb9e09a186160608c9",
  "photo_sha256": "28eb03a3b59d1ab6eea7f049ca85df8c9b25790c81c460c419de5b308425dc55",
  "side_by_side": "docs/RESEARCH/photo-match/transit_house_1893/hotel_northeast-side-by-side.jpg",
@@ -10,6 +10,10 @@
  "differences": [
   {
    "what": "Cornice, gables, basement, window heads, cupola curb, band and sign recut as in the south-east view",
+   "status": "fixed"
+  },
+  {
+   "what": "Cornice brackets, dark panels, dome flare and collar as in the south-east view",
    "status": "fixed"
   },
   {

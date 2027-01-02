@@ -2,16 +2,12 @@
  "structure_id": "transit_house_1893",
  "view": "hotel_southeast",
  "model": "renderers/web/js/city-1893/stock-yards-hotel.js",
- "model_sha256": "27c60609f0f533beaea5c5c3ade7024d71524f48db13a33ce6ca25a9fffbc491",
+ "model_sha256": "e7a5010593c53a0299645ee62440fc783a7fb42bdbf6f469e9a580b4fca90b4e",
  "camera_sha256": "6980af764d45b71f4386b92908a1b50dd7101f34ff4e21daf532b279ac9e9b78",
  "photo_sha256": "a12fbff64d835f809694537016e48938fe0451b4b83d79792ce889e7559ae50a",
  "side_by_side": "docs/RESEARCH/photo-match/transit_house_1893/hotel_southeast-side-by-side.jpg",
  "verdict": "differs",
  "differences": [
-  {
-   "what": "Cornice: tall boarded frieze with a pale moulding at its foot and small paired brackets under the eave; smooth raked soffits on the gables, eave turned at their feet",
-   "status": "fixed"
-  },
   {
    "what": "Basement in brick under the stone band, with pale lintels; window heads keep a keystone only",
    "status": "fixed"
@@ -26,6 +22,18 @@
   },
   {
    "what": "Front steps are one flight; loose roof edges closed",
+   "status": "fixed"
+  },
+  {
+   "what": "Cornice: a dark frieze over one pale moulding, five evenly spaced pairs of plain scrolled brackets on each east wing with small pale end blocks, one dark panel between pairs",
+   "status": "fixed"
+  },
+  {
+   "what": "Cupola: the dome sweeps out to the eave in one dark curve, with a collar under the spire",
+   "status": "fixed"
+  },
+  {
+   "what": "TRANSIT HOUSE letters a fifth smaller and lower, clear of the window sills",
    "status": "fixed"
   },
   {

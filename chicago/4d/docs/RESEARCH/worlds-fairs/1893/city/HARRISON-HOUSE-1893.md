@@ -35,6 +35,8 @@ down to where the artist put it. Neither picture shows the roof itself: it is ke
 
 ## Not settled by any picture
 
+- How deep the flank windows sit. The drawing shows both lights of each pair from far round the corner, so their
+  sashes are set 2 cm behind the wall face and the lights are 0.62 m wide.
 - The rear wall, the rear wing beyond the strip beside the side porch, and the coach house.
 - The date of the photograph. The horse block carries the name C. H. Harrison, so it shows the house in his time.
 - The slope of the main roof, hidden in both pictures.

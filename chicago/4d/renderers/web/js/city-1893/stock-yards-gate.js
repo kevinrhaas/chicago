@@ -11,30 +11,52 @@
 import { mat, M, FAMILY as F, offsetRing } from '../city-kit-1893.js';
 
 const G = 0.12, H = (h) => h + G;                     // the survey's heights, from the street of 1893
-const ROCK = [mat('#beb39a', F.rock), mat('#b0a58c', F.rock), mat('#c8bda3', F.rock), mat('#a2977f', F.rock), mat('#b7ab91', F.rock)];
-const BED = mat('#867b66', F.rock), COVE = mat('#7b705c', F.carved), SMOOTH = mat('#c0b59b', F.carved), BAND = mat('#aa9f86', F.carved);
+const ROCK = ['#cabfa7', '#c0b59c', '#d1c7af', '#b8ad94', '#c5baa1'].map((c) => mat(c, F.rock));
+const SOOTY = ['#8a816d', '#7f7764', '#918873', '#787060', '#857c69'].map((c) => mat(c, F.rock));
+const BED = mat('#786e5b', F.carved), COVE = mat('#7b705c', F.carved), SMOOTH = mat('#c0b59b', F.carved), BAND = mat('#aa9f86', F.carved);
 const METAL = mat('#5b5955', F.signpaint), TIN = mat('#75736d', F.signpaint), SEAM = mat('#33322f', F.signpaint), SOOT = mat('#4a443b', F.carved), TURRET = mat('#b7ab91', F.rock), IRON = mat('#25231f', F.iron), SLATE = mat('#4b4a4c', F.stone);
 const DARKWORK = mat('#544b3b', F.carved), LEAFWORK = mat('#675c48', F.carved), SASH = mat('#3b3129', F.signpaint), DOOR = mat('#33261c', F.signpaint), LEAF = [mat('#33422a', F.cloth), mat('#3d4d30', F.cloth), mat('#2a3723', F.cloth)];
 const hash = (i) => { const x = Math.sin(i * 127.1 + 3.7) * 43758.5453; return x - Math.floor(x); };
 
-/** Rock-faced courses over part of a wall, as shallow blocks with open joints. `gaps(y)` lists the [s0, s1] runs to leave bare at that height. */
-export function rock(kit, W, s0, s1, y0, y1, gaps = () => [], { course = .23, long = .5, seed = 1, out = .05 } = {}) {
+/** One rock-faced block: its face swells from the top edge to a broken lower edge that throws a shadow on the course below. */
+function block(W, a, b, y0, y1, out, g, m) {
+  const t0 = out * (.18 + .3 * g(0)), t1 = out * (.18 + .3 * g(1)), b0 = out * (.55 + .45 * g(2)), b1 = out * (.55 + .45 * g(3)), d = (y1 - y0) * .16, l = y0 + d * g(6), r = y0 + d * g(7);
+  if (b - a > .34) { // a long one breaks forward somewhere near its middle
+    const c = a + (b - a) * (.35 + .3 * g(8)), p = out * (.7 + .3 * g(5)), q = y0 + d * g(4), t = out * (.3 + .3 * g(9));
+    W.poly([[a, l, b0], [c, q, p], [c, y1, t], [a, y1, t0]], m); W.poly([[c, q, p], [b, r, b1], [b, y1, t1], [c, y1, t]], m); W.poly([[a, l, 0], [c, q, 0], [c, q, p], [a, l, b0]], m); W.poly([[c, q, 0], [b, r, 0], [b, r, b1], [c, q, p]], m);
+  } else { W.poly([[a, l, b0], [b, r, b1], [b, y1, t1], [a, y1, t0]], m); W.poly([[a, l, 0], [b, r, 0], [b, r, b1], [a, l, b0]], m); }
+  W.poly([[a, l, 0], [a, l, b0], [a, y1, t0]], m); W.poly([[b, r, b1], [b, r, 0], [b, y1, t1]], m);
+}
+
+/** Rock-faced courses over part of a wall, as uneven blocks with open joints. `gaps(y)` lists the [s0, s1] runs to leave bare at that height. */
+export function rock(kit, W, s0, s1, y0, y1, gaps = () => [], { course = .28, long = .52, seed = 1, out = .12, over = null, sooty = 99 } = {}) {
   if (kit.light) return;
   const rows = Math.max(1, Math.round((y1 - y0) / course)), lines = [y0];
   for (let r = 1; r < rows; r++) lines.push(y0 + (y1 - y0) * (r + (hash(seed + r * 7.7) - .5) * .62) / rows);
   lines.push(y1);
   for (let r = 0; r < rows; r++) {
     const a = lines[r], b = lines[r + 1], j = .007, cut = [...gaps(a + .02), ...gaps(b - .02), ...gaps((a + b) / 2)].sort((p, q) => p[0] - q[0]);
+    const TONE = b > sooty ? SOOTY : ROCK; // the rain never washes the stones under the ledge
     let runs = [[s0, s1]];
     for (const [c, d] of cut) runs = runs.flatMap(([p, q]) => (d <= p || c >= q ? [[p, q]] : [[p, c], [d, q]].filter(([m, n]) => n - m > .05)));
+    // blocks cut to the curve where a course meets the back of an arch
+    if (over) for (const [c, d] of cut.reduce((u, [p, q]) => { const t = u.at(-1); if (t && p <= t[1]) t[1] = Math.max(t[1], q); else u.push([p, q]); return u; }, []).map(([p, q]) => [Math.max(s0, p), Math.min(s1, q)]).filter(([p, q]) => q > p)) {
+      const n = Math.ceil((d - c) / .36);
+      for (let i = 0; i < n; i++) {
+        const x0 = c + (d - c) * i / n + j, x1 = c + (d - c) * (i + 1) / n - j, l0 = Math.min(b - .015, Math.max(a + j, over(x0))), l1 = Math.min(b - .015, Math.max(a + j, over(x1)));
+        if (b - Math.min(l0, l1) < .05) continue;
+        const g = (k) => hash(seed + r * 11.3 + i * 3.7 + k), z0 = out * (.5 + .4 * g(0)), z1 = out * (.5 + .4 * g(1));
+        W.poly([[x0, l0, z0], [x1, l1, z1], [x1, b - j, out * .35], [x0, b - j, out * .35]], TONE[Math.floor(g(2) * 5)]);
+      }
+    }
     runs.forEach(([p, q], k) => {
       const n = Math.max(1, Math.round((q - p) / (long * (.75 + .5 * hash(seed + r * 3.3))))), cuts = [p];
       for (let i = 1; i < n; i++) cuts.push(p + (q - p) * (i + (hash(seed + r * 31 + i * 7 + k * 13) - .5) * .75) / n);
       cuts.push(q);
       for (let i = 0; i < n; i++) {
-        const g = (c) => hash(seed + r * 17.3 + i * 5.1 + k * 2.9 + c * 1.37), m = ROCK[Math.floor(g(9) * 5)];
+        const g = (c) => hash(seed + r * 17.3 + i * 5.1 + k * 2.9 + c * 1.37), m = TONE[Math.floor(g(9) * 5)];
         // now and then a tall block gives way to two thin ones
-        if (b - a > .24 && g(4) < .22) { const h = a + (b - a) * (.4 + .2 * g(5)); W.box(cuts[i] + j, cuts[i + 1] - j, a + j, h - j, 0, out * (.5 + .5 * g(0)), m); W.box(cuts[i] + j, cuts[i + 1] - j, h + j, b - j, 0, out * (.5 + .5 * g(1)), ROCK[Math.floor(g(2) * 5)]); } else W.box(cuts[i] + j, cuts[i + 1] - j, a + j, b - j, 0, out * (.5 + .5 * g(0)), m);
+        if (b - a > .3 && g(4) < .3) { const h = a + (b - a) * (.4 + .2 * g(5)); block(W, cuts[i] + j, cuts[i + 1] - j, a + j, h - j, out * .8, g, m); block(W, cuts[i] + j, cuts[i + 1] - j, h + j, b - j, out * .8, (c) => g(c + 20), TONE[Math.floor(g(2) * 5)]); } else block(W, cuts[i] + j, cuts[i + 1] - j, a + j, b - j, out, g, m);
       }
     });
   }
@@ -59,6 +81,18 @@ function halfAt(c, y, r, w, q) {
   if (q <= y) return c;
   const R = (c * c + r * r) / (2 * r), cy = y + r - R, e = R + w, d = e * e - (q - cy) * (q - cy);
   return d > 0 ? Math.sqrt(d) : 0;
+}
+
+/** Half the width a whole arch takes at height q, its moulded ring and the ring's slanting ends included. */
+function ringAt(a, q) {
+  const R = (a.c * a.c + a.r * a.r) / (2 * a.r);
+  return Math.min(halfAt(a.c, a.y, a.r, a.w, q), a.c + Math.max(0, q - a.y) * a.c / (R - a.r));
+}
+
+/** The height of a moulded arch's back, `x` from its middle; far below it beyond the arch's foot. */
+function backAt(a, x) {
+  const R = (a.c * a.c + a.r * a.r) / (2 * a.r), e = R + a.w + .02;
+  return Math.abs(x) > e * a.c / R ? -9 : a.y + a.r - R + Math.sqrt(e * e - x * x);
 }
 
 /** Four sloping faces between two rings with the same corners. */
@@ -136,11 +170,11 @@ function gate(kit) {
     const c = [S(T0), S(T1)].sort((a, b) => a - b), top = H(6.9);
     W.skin({ ring: [[0, LOW], [L, LOW], [L, H(4.3)], [c[1], H(4.3)], [c[1], top], [c[0], top], [c[0], H(4.3)], [0, H(4.3)]] }, BED, ops);
     // the mouldings cover the stones' ends, so only the openings themselves are left out
-    const gap = (q) => arches.map((a) => [a, halfAt(a.c, a.y, a.r, 0, q)]).filter(([a, h]) => q < a.y + a.r && h).map(([a, h]) => [S(a.v) - h - .03, S(a.v) + h + .03]);
-    const feet = [[MAIN.c, NORTH.v - NORTH.c], [-(4.675 - .925), -MAIN.c]].map(([p, q]) => [S(p), S(q)].sort((m, n) => m - n)).map(([p, q]) => [p - .06, q + .06]), o = { seed: east ? 3 : 91 };
+    const gap = (q) => arches.map((a) => [a, ringAt(a, q)]).filter(([a, h]) => h).map(([a, h]) => [S(a.v) - h - .03, S(a.v) + h + .03]);
+    const feet = [[MAIN.c, NORTH.v - NORTH.c], [-(4.675 - .925), -MAIN.c]].map(([p, q]) => [S(p), S(q)].sort((m, n) => m - n)).map(([p, q]) => [p - .06, q + .06]), over = (x) => Math.max(...arches.map((a) => backAt(a, x - S(a.v)))), o = { seed: east ? 3 : 91, over, sooty: H(3.1) };
     rock(kit, W, 0, L, H(.52), H(3.27), gap, o); rock(kit, W, 0, L, LOW, H(.52), () => [...gap(.3), ...feet], { seed: 5 });
-    rock(kit, W, c[0], c[1], H(4.34), H(6.06), gap, { seed: east ? 41 : 57, long: .6 });
-    rock(kit, W, c[0], c[1], H(6.32), H(6.6), () => [], { seed: east ? 7 : 19, long: .7, course: .28, out: .03 });
+    rock(kit, W, c[0], c[1], H(4.34), H(6.06), gap, { seed: east ? 41 : 57, long: .6, over });
+    rock(kit, W, c[0], c[1], H(6.32), H(6.6), () => [], { seed: east ? 7 : 19, long: .7, course: .28, out: .07 });
     // arch mouldings: a roll at the soffit, the flat lettered face, a deep hollow in shadow, and the hood
     for (const a of arches) {
       const w = a.w, big = a === arches[0], face = big ? .5 : .25;
@@ -157,7 +191,7 @@ function gate(kit) {
     W.moulding(c[0], c[1], [[H(6.05), 0], [H(6.08), .07], [H(6.13), .07], [H(6.16), .12], [H(6.25), .12], [H(6.29), 0]], SMOOTH);
     const t = (v, h, z) => [S(0) + (east ? v : -v), H(h), z], face = (p) => W.poly(east ? p : p.slice().reverse(), SMOOTH);
     W.face([[S(0) - 2.1, H(6.05)], [S(0) + 2.1, H(6.05)], [S(0), H(8.14)]], .06, BED);
-    rock(kit, W, S(0) - 2, S(0) + 2, H(6.3), H(8.0), (q) => { const w = Math.max(0, 8.06 + G - q - .2); return [[S(0) - 3, S(0) - w], [S(0) + w, S(0) + 3]]; }, { seed: 77, course: .24, long: .42, out: .1 });
+    rock(kit, W, S(0) - 2, S(0) + 2, H(6.3), H(8.0), (q) => { const w = Math.max(0, 8.06 + G - q - .2); return [[S(0) - 3, S(0) - w], [S(0) + w, S(0) + 3]]; }, { seed: 77, course: .24, long: .42, out: .12 });
     for (const d of [-1, 1]) {
       // the rakes: a broad band with a moulded outer edge, down to a carved boss
       const run = (a, b, z0, z1, m) => {
@@ -178,8 +212,10 @@ function gate(kit) {
   for (const [v0, v1] of [[MAIN.c, NORTH.v - NORTH.c], [-(4.675 - .925), -MAIN.c]]) { kit.prism(box4(WEST - .06, v0 - .05, .06, v1 + .05), LOW, H(.14), BAND); kit.prism(box4(WEST - .05, v0 - .03, .05, v1 + .03), H(.14), H(.46), SMOOTH); kit.slope(box4(WEST - .05, v0 - .03, .05, v1 + .03), H(.46), H(.52), .05, SMOOTH); }
   for (const ring of [[[0, MAIN.c], [0, N_END], [WEST, N_END], [WEST, MAIN.c]], [[WEST, -MAIN.c], [WEST, S_END], [0, S_END], [0, -MAIN.c]]]) {
     const W = kit.wall(ring), L = W.length, e = 1.15;
-    W.moulding(0, L, [[H(3.26), 0], [H(3.29), .1], [H(3.36), .15], [H(3.44), .14], [H(3.51), .05], [H(3.52), .02], [H(4.14), .03]], SMOOTH);
-    W.moulding(e, L - e, [[H(4.12), .03], [H(4.15), .1], [H(4.24), .1], [H(4.27), .15], [H(4.35), .15], [H(4.36), 0]], SMOOTH, { caps: false });
+    W.moulding(0, L, [[H(3.44), .03], [H(3.54), .03], [H(4.14), .03]], SMOOTH);
+    // the string: a thin ledge far out from the wall, a dark hollow under it. It returns only a little round the gate's end
+    ring.slice(1).forEach((b, i) => { const a = ring[i], face = a[0] === b[0], out = face ? .4 : .1, x = face ? .06 : 0, d = Math.sign(b[1] - a[1]); const V = face ? kit.wall([[a[0], a[1] - (Math.abs(a[1]) > 6 ? d * x : 0)], [b[0], b[1] + (Math.abs(b[1]) > 6 ? d * x : 0)]]) : kit.wall([a, b]); V.moulding(0, V.length, [[H(3.25), 0], [H(3.27), .03], [H(3.43), .05], [H(3.45), out - .03]], DARKWORK); V.moulding(0, V.length, [[H(3.45), out - .03], [H(3.46), out], [H(3.52), out], [H(3.56), .03]], SMOOTH); });
+    W.moulding(e, L - e, [[H(4.1), .03], [H(4.14), .1], [H(4.2), .13], [H(4.25), .22], [H(4.34), .24], [H(4.36), 0]], SMOOTH, { caps: false });
   }
   const C = kit.wall([[0, T0], [0, T1], [WEST, T1], [WEST, T0]], { closed: true });
   C.skin({ s0: T1 - T0, s1: T1 - T0 + 1.5, y0: H(4.3), y1: H(6.9) }, BAND); C.skin({ s0: 2 * (T1 - T0) + 1.5, s1: C.length, y0: H(4.3), y1: H(6.9) }, BAND);
@@ -259,7 +295,7 @@ function station(kit) {
     const W = kit.wall(path), L = W.length;
     W.skin({ y0: LOW, y1: y.eave }, BED, ops);
     const gap = (q) => ops.filter((o) => q > o.y - .05 && q < o.y + o.h + .02).map((o) => [o.s - o.w / 2 - .07, o.s + o.w / 2 + .07]);
-    rock(kit, W, 0, L, Y.plinth, y.belt - .02, gap, { seed }); rock(kit, W, 0, L, LOW + .1, H(.28), () => [], { seed: seed + 9, long: .9, course: .3 });
+    rock(kit, W, 0, L, Y.plinth, y.belt - .02, gap, { seed, sooty: y.belt - .2 }); rock(kit, W, 0, L, LOW + .1, H(.28), () => [], { seed: seed + 9, long: .9, course: .3 });
     for (const o of ops) { const t = Math.min(y.belt, o.y + o.h + .02); W.box(o.s - o.w / 2 - .07, o.s - o.w / 2, Y.plinth, t, 0, .03, SMOOTH); W.box(o.s + o.w / 2, o.s + o.w / 2 + .07, Y.plinth, t, 0, .03, SMOOTH); }
     W.moulding(0, L, [[H(.28), 0], [H(.28), .09], [H(.38), .09], [H(.43), 0]], SMOOTH);
     return W;
@@ -268,20 +304,20 @@ function station(kit) {
   const corner = [[UE, V1], [uN, N]], K = kit.wall(corner), L = K.length, GV = -6.05;
   // the entrance: an opening as wide as the oriel over it, with a rough pier on its north side
   K.skin({ y0: LOW, y1: Y.eave }, BED, [{ s: .06 + 1.56 / 2, w: 1.56, y: .02, h: H(2.95) - .02, reveal: 1.25, jamb: mat('#3a342a', F.rock), sash: { type: 'board', frame: DOOR } }]);
-  rock(kit, K, 1.66, L, .03, H(2.5), () => [], { seed: 171, long: .34, course: .25, out: .07 });
+  rock(kit, K, 1.66, L, .03, H(2.5), () => [], { seed: 171, long: .34, course: .25, out: .1 });
   K.box(.02, 1.72, LOW, .03, 0, .45, BAND);
   const J = kit.wall([[uN, N], [.02, GV]]); J.skin({ y0: LOW, y1: Y.eave }, BED); rock(kit, J, .02, J.length, LOW, Y.belt - .02, () => [], { seed: 181 });
   wall([[uN, N], [UW, N]], Y, [], 111);
   const Wt = wall([[UW, N], [UW, V0 + .55]], Y, [win(1.6), win(4), win(6.3)], 121), sR = wall([[UW, V0 + .55], [LW, V0 + .55]], Y, [], 131), sE = wall([[LS, V0], [UE, V0]], Y, [], 141);
   const LE = wall([[LS, V2], [LS, V0]], low, [win(-16.87 - V2, 1.05)], 151), LSo = wall([[LW, V2], [LS, V2]], low, [win(1.95, 1)], 161), LWe = wall([[LW, V0 + .55], [LW, V2]], low, [win(2, 1)], 171);
-  for (const [W, y] of [[E, Y], [K, Y], [J, Y], [Wt, Y], [sR, Y], [sE, Y], [LE, low], [LSo, low], [LWe, low]]) {
+  for (const [W, y] of [[E, Y], [J, Y], [Wt, Y], [sR, Y], [sE, Y], [LE, low], [LSo, low], [LWe, low]]) {
     const l = W.length, a = y.belt, b = y.band, c = y.eave;
-    W.moulding(0, l, [[a - .03, 0], [a, .08], [a + .05, .1], [a + .08, .05], [b, .05]], SMOOTH, { caps: false });
-    W.moulding(0, l, [[b - .02, .05], [b + .04, .12], [b + .12, .14], [b + .2, .14], [b + .24, .22], [c, .24], [c + .01, 0]], GUTTER, { caps: false });
+    W.moulding(0, l, [[a - .12, 0], [a - .08, .07], [a - .02, .12], [a + .01, .25], [a + .05, .31], [b, .31]], SMOOTH, { caps: false });
+    W.moulding(0, l, [[b, .31], [b + .03, .24], [b + .14, .24], [b + .22, .33], [c, .35], [c + .01, 0]], GUTTER, { caps: false });
   }
   const main = [[UE, V0], [UE, V1], [uN, N], [UW, N], [UW, V0]], lower = [[LS, V2], [LS, V0 + .1], [LW, V0 + .1], [LW, V2]];
   for (const [ring, y] of [[main, Y], [lower, low]]) {
-    const r = kit.slope(offsetRing(ring, .2), y.eave, y.top, 1.05, SLATE), q = offsetRing(r, .05);
+    const r = kit.slope(offsetRing(ring, .33), y.eave, y.top, 1.18, SLATE), q = offsetRing(r, .05);
     kit.prism(q, y.top - .05, y.top + .07, METAL, { bottom: METAL }); kit.flat(offsetRing(r, -.2), y.top + .09, M.gravel);
   }
   // its roof comes down from the oriel and runs against the gate's south roof
