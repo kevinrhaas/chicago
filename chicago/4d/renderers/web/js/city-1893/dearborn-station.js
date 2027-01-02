@@ -25,13 +25,13 @@ const C = Object.freeze({
   brick: mat('#955a4c', F.brick), band: mat('#7a473a', F.brick), smooth: mat('#8d5447', F.carved), jamb: mat('#63392e', F.carved),
   terra: mat('#96604f', F.carved), terraDk: mat('#734537', F.carved),
   granite: mat('#8c7368', F.carved), graniteLt: mat('#998073', F.carved), graniteDk: mat('#7b645a', F.carved), ashlar: mat('#8c7368', F.stone),
-  slate: mat('#7d8280', F.stone), slateLt: mat('#8a8f8c', F.stone), ridge: mat('#7a4a3d', F.carved),
+  slate: mat('#7d8280', F.stone), slateLt: mat('#8a8f8c', F.stone), slateMid: mat('#838986', F.stone), ridge: mat('#7a4a3d', F.carved),
   frame: mat('#3d2b22', F.signpaint), door: mat('#4a3021', F.signpaint), iron: mat('#4b4640', F.iron),
   tin: mat('#a5a89f', F.iron), gutter: mat('#5d5a53', F.iron), pipe: mat('#6b4337', F.iron),
   dial: mat('#c6c1b2', F.signpaint), deep: mat('#4a2a22', F.carved), pane: mat('#232322', F.signpaint), shade: mat('#1d1815', F.signpaint), ink: mat('#26231f', F.signpaint), numeral: mat('#5b554a', F.signpaint), stucco: mat('#8d8578', F.carved),
   timber: mat('#6d5b48', F.wood), sheet: mat('#94968f', F.iron), shedRoof: mat('#5d5f5d', F.carved),
-  paving: mat('#8a8175', F.ground), rail: mat('#5a524b', F.iron), plank: mat('#8b7860', F.wood), common: mat('#b98d77', F.brick), commonDk: mat('#8f6a59', F.brick), sooty: mat('#705648', F.brick),
-  louvre: mat('#4f4e4a', F.signpaint), slat: mat('#827f77', F.signpaint), soffit: mat('#2a241e', F.signpaint),
+  paving: mat('#8a8175', F.ground), rail: mat('#5a524b', F.iron), plank: mat('#8b7860', F.wood), common: mat('#b98d77', F.brick), commonDk: mat('#8f6a59', F.brick),
+  louvre: mat('#4f4e4a', F.signpaint), slat: mat('#827f77', F.signpaint), soffit: mat('#8a7963', F.wood),
 });
 
 // Levels, metres over the Polk Street walk.
@@ -64,8 +64,33 @@ export const PARTS = partsFor();
 /* ---------------------------------------------------------------- helpers */
 
 function sheetOf(kit, poly, m) { for (let i = 1; i < poly.length - 1; i++) kit.tri(poly[0], poly[i], poly[i + 1], m); }
-/** A slate slope, one even grey: the glass negative shows square slates of a single tone. */
-const slates = (kit, poly) => sheetOf(kit, poly, C.slate);
+/** Keep the part of a planar polygon between two heights. */
+function between(poly, y0, y1) {
+  let q = poly;
+  for (const [edge, sign] of [[y0, 1], [y1, -1]]) {
+    const out = [];
+    q.forEach((a, i) => {
+      const b = q[(i + 1) % q.length], da = (a[2] - edge) * sign, db = (b[2] - edge) * sign;
+      if (da >= -1e-7) out.push(a);
+      if ((da > 1e-7 && db < -1e-7) || (da < -1e-7 && db > 1e-7)) { const t = da / (da - db); out.push([0, 1, 2].map((k) => a[k] + (b[k] - a[k]) * t)); }
+    });
+    q = out; if (q.length < 3) return null;
+  }
+  return q;
+}
+/**
+ * Mid-heights of the paler slate courses. East pavilion: read on the c. 1885 photograph, and Harper's
+ * agrees to 0.2 m. West pavilion and middle roof: Harper's Weekly. The undated glass negative shows
+ * them no more, so they are drawn faint, as after eight years of soot (the strength is reconstructed).
+ */
+const BANDS = { east: [17.4, 19.45, 21.7, 23.95], west: [17.3, 19.1, 20.85], low: [11.95, 13.85, 15.7, 17.6, 19.3] };
+/** A slate slope, with its paler courses where `bands` puts them, soft at both edges. */
+function slates(kit, poly, bands = []) {
+  const edge = kit.light ? 0 : 0.17, core = kit.light ? 0.34 : 0.24; let y = -1e3;
+  const strip = (to, m) => { const q = between(poly, y, to); if (q) sheetOf(kit, q, m); y = to; };
+  for (const c of bands) { strip(c - core - edge, C.slate); if (edge) strip(c - core, C.slateMid); strip(c + core, C.slateLt); if (edge) strip(c + core + edge, C.slateMid); }
+  strip(1e3, C.slate);
+}
 /** Terracotta ridge or hip: a roll with knobs at every joint. */
 function crest(kit, a, b, { pitch = 0.5, r = 0.1, knob = 0.14, rise = 0.15, m = C.ridge } = {}) {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), up = (p, h) => [p[0], p[1], p[2] + h];
@@ -320,9 +345,9 @@ function downpipe(kit, W, s, y0, y1, z = 0.2) {
   kit.fine(() => { for (let y = y0 + 1; y < y1 - 1; y += 2.1) W.box(s - 0.13, s + 0.13, y, y + 0.07, 0, z + 0.09, C.pipe); });
 }
 /** Four slopes over a rectangle with a ridge running north, hips crested. */
-function hipRoof(kit, [u0, v0, u1, v1], ridgeU, rN, rS, y0, y1) {
+function hipRoof(kit, [u0, v0, u1, v1], ridgeU, rN, rS, y0, y1, bands) {
   const a = [u0, v0, y0], b = [u1, v0, y0], c = [u1, v1, y0], d = [u0, v1, y0], n = [ridgeU, rN, y1], s = [ridgeU, rS, y1];
-  slates(kit, [b, c, n, s]); slates(kit, [c, d, n]); slates(kit, [d, a, s, n]); slates(kit, [a, b, s]);
+  for (const q of [[b, c, n, s], [c, d, n], [d, a, s, n], [a, b, s]]) slates(kit, q, bands);
   for (const [p, q] of [[c, n], [d, n], [a, s], [b, s]]) crest(kit, p, q, { pitch: 0.46 });
   ridgeTiles(kit, s, n);
   finial(kit, ridgeU, rN, y1 + 0.1); finial(kit, ridgeU, rS, y1 + 0.1);
@@ -378,7 +403,7 @@ function eastPavilion(kit) {
   const sw = [1.6, 3.9].map((d) => arcadeWin(nEnd - BACK + d)); brickwork(kit, W, nEnd - BACK, L, 0, 14.75, sw, { stripe: [9.9, 14.1] });
   str2(kit, W, 0, nEnd); pavilionTrim(kit, W, 0, L);
   downpipe(kit, W, e(-14.15), 0, 14.65);
-  hipRoof(kit, [E0 - Y.over, EB - Y.over, E1 + Y.over, Y.over], 24.66, -7.3, -12.7, Y.eave, 26.1);
+  hipRoof(kit, [E0 - Y.over, EB - Y.over, E1 + Y.over, Y.over], 24.66, -7.3, -12.7, Y.eave, 26.1, BANDS.east);
   const slope = (26.1 - Y.eave) / (E1 + Y.over - 24.66);
   dormer(kit, 24.66, 0.22, 180, 15.62, 3.1); // north
   for (const v of [-4.9, -12.25]) dormer(kit, E1 + 0.22, v, 90, 15.62, 3.15);
@@ -399,7 +424,7 @@ function westPavilion(kit) {
   dressThird(kit, W, 0, s1, []); dressGround(kit, W, s1 + MID, s1, []);
   str2(kit, W, s1 + MID, s3); pavilionTrim(kit, W, 0, L);
   downpipe(kit, W, s1 - 2.5, 10.9, 14.6);
-  hipRoof(kit, [W1 - Y.over, WB - Y.over, W0 + Y.over, Y.over], -28.08, -4.4, -10.4, Y.eave, 23.2);
+  hipRoof(kit, [W1 - Y.over, WB - Y.over, W0 + Y.over, Y.over], -28.08, -4.4, -10.4, Y.eave, 23.2, BANDS.west);
   const slope = (23.2 - Y.eave) / (Y.over + 4.4); ventilator(kit, -27.3, Y.over - (17.7 - Y.eave) / slope, 180, 17.7, slope, 1.7);
   // chimney standing in the angle of the middle roof
   const oct = (r) => Array.from({ length: 8 }, (_, i) => [-22.95 + r * Math.cos(Math.PI * (i + 0.5) / 4), -4.35 + r * Math.sin(Math.PI * (i + 0.5) / 4)]);
@@ -428,8 +453,8 @@ function middle(kit) {
   brickwork(kit, S, 0, S.length, 0, 10.4, sops, { stripe: [6.9, 9.9] }); dressSecond(kit, S, sops); rangeCornice(kit, S, 0, S.length);
   // roof
   const e0 = -26.2, e1 = 20.1, f = MID + 0.1, g = BACK - 0.1, r = -7.7, y = Y.midEave - 0.02, top = 20;
-  slates(kit, [[e1, f, y], [e0, f, y], [e0, r, top], [e1, r, top]]);
-  slates(kit, [[e0, g, y], [e1, g, y], [e1, r, top], [e0, r, top]]);
+  slates(kit, [[e1, f, y], [e0, f, y], [e0, r, top], [e1, r, top]], BANDS.low);
+  slates(kit, [[e0, g, y], [e1, g, y], [e1, r, top], [e0, r, top]], BANDS.low);
   ridgeTiles(kit, [e0, r, top], [e1, r, top]);
   const k = (top - y) / (f - r);
   for (const u of [12.75, 4.1, -11.3, -19.05]) dormer(kit, u, MID + 0.28, 180, 10.95, 2.95);
@@ -687,8 +712,8 @@ function eastWing(kit) {
   W.box(P(-38.4) - 0.6, P(-38.4) + 0.6, 0, 0.15, -0.3, 0.35, C.graniteLt);
   downpipe(kit, W, at[4] + 0.16, 0, 10.3);
   const y = Y.midEave - 0.02, top = 20, o = -0.08, ap = [24.45, -37.4, top], nn = [24.45, -15, top], E = inn + o, Ew = w - o, X = out + o, Sv = s - o, J = jog + o;
-  slates(kit, [[E, J, y], [E, -15, y], nn, ap]); slates(kit, [[X, Sv, y], [X, J, y], ap]); slates(kit, [[X, J, y], [E, J, y], ap]);
-  slates(kit, [[Ew, Sv, y], [X, Sv, y], ap]); slates(kit, [[Ew, -15, y], [Ew, Sv, y], ap, nn]);
+  slates(kit, [[E, J, y], [E, -15, y], nn, ap], BANDS.low); slates(kit, [[X, Sv, y], [X, J, y], ap], BANDS.low); slates(kit, [[X, J, y], [E, J, y], ap], BANDS.low);
+  slates(kit, [[Ew, Sv, y], [X, Sv, y], ap], BANDS.low); slates(kit, [[Ew, -15, y], [Ew, Sv, y], ap, nn], BANDS.low);
   for (const q of [[X, Sv, y], [X, J, y], [Ew, Sv, y]]) crest(kit, q, ap, { pitch: 0.5 });
   ridgeTiles(kit, ap, [24.45, -17, top]); finial(kit, ap[0], ap[1], top + 0.1);
   dormer(kit, inn + 0.22, -28.1, 90, 10.95, 3.15);
@@ -715,7 +740,7 @@ function baggage(kit) {
   for (let v = -45; !kit.light && v > m + 3; v -= 7.6) back.push({ plain: true, s: n - v, w: 2.6, y: 0.9, h: 2.6, head: 'seg', reveal: 0.3, sash: { type: 'door', frame: C.door, lights: [1, 1], solid: 0.8 } }, { plain: true, s: n - v + 3.8, w: 1.0, y: 1.9, h: 1.7, head: 'seg', reveal: 0.25, sash }, { plain: true, s: n - v, w: 1.0, y: 7.4, h: 1.5, reveal: 0.2, sash }, { plain: true, s: n - v + 3.8, w: 1.0, y: 7.4, h: 1.5, reveal: 0.2, sash });
   const a1 = at[2] - 0.001;
   skin(kit, W, { y0: 6.06, y1: top - 0.1 }, C.common, [...back.filter((q) => q.y > 6), ...ops]);
-  skin(kit, W, { s1: a1, y1: 6.06 }, C.common, back.filter((q) => q.y < 6)); skin(kit, W, { s0: a1, y1: 6.06 }, C.sooty, under); // blackened under the awning
+  skin(kit, W, { s1: a1, y1: 6.06 }, C.common, back.filter((q) => q.y < 6)); skin(kit, W, { s0: a1, y1: 6.06 }, C.common, under);
   W.box(at[2], W.length, 8.85, 8.92, 0, 0.03, C.commonDk); // string over the heads
   for (const o of ops.filter((p) => p.w > 1)) W.box(o.s - 1.05, o.s + 1.05, 8.83, 9.0, 0, 0.1, C.common);
   kit.fine(() => { for (let y = 9.42; y < 9.95; y += 0.16) W.box(at[2], W.length, y, y + 0.05, 0, 0.025, C.commonDk); });
@@ -730,10 +755,15 @@ function baggage(kit) {
   }
   // plain shed awning over the wagons: sheet iron above, dark boards under, its ends closed
   const o = 34.5, y0 = 6.1, y1 = 4.85, k = (y0 - y1) / (o - e), v0 = n - 0.55, v1 = s + 1, eave = y1 - 0.13;
-  for (const [a, b, u] of [[v0, m, e], [m, v1, e - 0.3]]) {
+  for (const [a, b, u] of [[v0, m, e - 0.16], [m, v1, e - 0.46]]) { // let into the wall
     const yw = y1 + k * (o - u); kit.quad([o, b, y1], [o, a, y1], [u, a, yw], [u, b, yw], C.tin); kit.quad([o, a, y1 - 0.07], [o, b, y1 - 0.07], [u, b, yw - 0.07], [u, a, yw - 0.07], C.soffit);
   }
   kit.box(o, (v0 + v1) / 2, 0.1, v0 - v1, eave, y1 + 0.02, C.tin);
+  kit.fine(() => { // rafters under the boards, and the two purlins they bear on
+    for (let i = 1, c = Math.round((v0 - v1) / 1.15); i < c; i++) { const v = v0 + (v1 - v0) * i / c, u = v < m ? e - 0.3 : e; kit.bar([o - 0.06, v, y1 - 0.13], [u - 0.1, v, y1 + k * (o - u + 0.1) - 0.13], 0.055, C.timber, 4); }
+    for (const [p, q, u] of [[v0, m, e], [m, v1, e - 0.3]]) kit.box(u + 0.06, (p + q) / 2, 0.14, p - q - 0.04, y1 + k * (o - u) - 0.42, y1 + k * (o - u) - 0.09, C.timber); // plate on the wall
+    for (const u of [o - 0.12, (o + e) / 2]) kit.bar([u, v0 - 0.02, y1 + k * (o - u) - 0.24], [u, v1 + 0.02, y1 + k * (o - u) - 0.24], 0.06, C.timber, 4);
+  });
   for (const [v, j, u] of [[v0, 1, e], [v1, -1, e - 0.3]]) {
     const q = [[o, v, eave], [u, v, eave], [u, v, y1 + k * (o - u) - 0.02], [o, v, y1 - 0.02]]; sheetOf(kit, j > 0 ? q : q.reverse(), C.soffit);
     kit.bar([o, v + j * 0.03, y1 - 0.05], [u, v + j * 0.03, y1 + k * (o - u) - 0.05], 0.06, C.timber, 4); kit.bar([o, v + j * 0.03, eave], [u, v + j * 0.03, eave], 0.05, C.timber, 4);

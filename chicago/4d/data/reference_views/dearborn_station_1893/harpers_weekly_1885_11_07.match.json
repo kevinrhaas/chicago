@@ -2,7 +2,7 @@
   "structure_id": "dearborn_station_1893",
   "view": "harpers_weekly_1885_11_07",
   "model": "renderers/web/js/city-1893/dearborn-station.js",
-  "model_sha256": "99c08fedfbc9aebe4ee9266ef3d64dfdb5a8e728672c3310d29dec0f89a6a9f0",
+  "model_sha256": "f36c58dc154360463e328341b741f85c26c08b2cf751940d0832eb6f9c5f2292",
   "camera_sha256": "fa2c67a88685b5eb56cbbfe9e2a14ed015d2d6a1f5a88a89aabba175aa0c7791",
   "photo_sha256": "df96a4e39eae6057a053232d3f40828413a50e879b7bb7ec5d22f08c41a6308c",
   "side_by_side": ".landmark-review/dearborn_station_1893/harpers_weekly_1885_11_07-side-by-side.jpg",
@@ -29,8 +29,8 @@
       "status": "within tolerance"
     },
     {
-      "what": "The engraver bands the slates; an even roof is built, as the glass negative shows it",
-      "status": "within tolerance"
+      "what": "Paler bands across the slates of the pavilions and the middle roof: drawn where this engraving puts them, softer than engraved",
+      "status": "fixed"
     },
     {
       "what": "The ventilator on the east wing's south hip and the one high on the east pavilion are in the glass negative and not in the engraving; both are built",
