@@ -255,20 +255,23 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab,ro
       }
     }
     f.post(x,z,y+1.9*s,top,.075,.05,metal,light?3:5);
-    if(light) {
-      const cloth=[[x-.8,top-1.3,z-.1],[x,top-6.4,z-.4],[x+.8,top-1.3,z-.1]];
-      f.face(banner,...cloth); f.face(banner,...cloth.slice().reverse());
-      return;
-    }
-    turned(f,x,z,[[top-.02,0],[top+.11,.14,'#b79a55'],[top+.25,0]].map(v=>[v[0],v[1],'#b79a55']),5);
-    // A long banner hung from a short yard, its tail cut in a swallow's fork.
-    const yard=top-1.35, w=.86, long=5.6, rows=3;
-        f.band(x-w-.1,x+w+.1,z-.17,z-.09,yard,yard+.07,metal);
-    for(let j=0;j<rows;j++) for(const d of sides) {
-      const at=(k,t)=>[x+d*k*w*(1-.22*t),yard-long*t*(k||t<.99?1:.72),z-.13-.3*sin(2.4*t+x)*t];
-      const a=at(0,j/rows),b=at(1,j/rows),c=at(1,(j+1)/rows),e=at(0,(j+1)/rows);
-      const pts=d>0?[e,c,b,a]:[c,e,a,b];
-      f.face(banner,...pts); f.face(banner,...pts.slice().reverse());
+    // Loose dark swallow-tails on the staffs (plate 5), some hanging and some blown out. Others
+    // are bare, as most are on plates 1, 3 and 21. Which staff flew one is a guess.
+    const day=Math.abs(Math.sin(x*12.9898+z*4.137)*43758.5)%1, bare=day>.66;
+    if(!light) turned(f,x,z,[[top-.02,0],[top+.11,.14,'#b79a55'],[top+.25,0]].map(v=>[v[0],v[1],'#b79a55']),5);
+    if(bare) return;
+    const fall=1.42-day*2.1, long=4.3+day*1.4, rows=light?1:6, way=x<0?1:.92;
+    const at=(k,t)=>{
+      // The cloth leaves the staff, then sags; its two tails part after the middle.
+      const s=long*t*(k||t<.99?1:.7), a=fall*Math.min(1,.45+.75*t), wide=(.62-.3*t)*(light?1.25:1);
+      return [x+.05+way*s*Math.cos(a)-k*wide*Math.sin(a),top-.85-s*Math.sin(a)-k*wide*Math.cos(a),
+        z-.1+.34*Math.sin(5.2*t+6*day)*t+.1*k*Math.sin(7*t)];
+    };
+    for(let j=0;j<rows;j++) {
+      const t=j/rows,u=(j+1)/rows;
+      for(const q of light ? [[at(1,t),at(-1,t),at(0,u)]] : [[at(-1,t),at(0,t),at(0,u),at(-1,u)],[at(0,t),at(1,t),at(1,u),at(0,u)]]) {
+        f.face(banner,...q); f.face(banner,...q.slice().reverse());
+      }
     }
   }
 
