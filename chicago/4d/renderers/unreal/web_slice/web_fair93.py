@@ -384,7 +384,7 @@ def anchored(node, join):
     return here, plain
 
 
-def finished(r, kind, node, join, custom, colour, seen, strip, coat):
+def finished(r, kind, node, join, custom, colour, corner, seen, strip, coat):
     """The surface over the piece's own colour: the colour, then how it lies, how rough and how much of a metal it is; each but the first (expression, its output)."""
     import unreal
     here, rel = anchored(node, join)
@@ -409,7 +409,7 @@ def finished(r, kind, node, join, custom, colour, seen, strip, coat):
     sets = [node('TextureCoordinate', -1700, 11300 + 90 * i, coordinate_index=i) for i in range(4)]
     more = custom('return float4(X.xy, Y.xy);', -1500, 11500, 'CMOT_FLOAT4', X=(sets[2], ''), Y=(sets[3], ''))
     picture = [node('TextureObject', -1500, 11700 + 150 * i, texture=t, sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR) for i, t in enumerate((strip, coat))]
-    pins = {'Colour': (colour, ''), 'Corner': (custom('return float4(C.rgb, A);', -1500, 10900, 'CMOT_FLOAT4', C=(node('VertexColor', -1700, 10900), ''), A=(node('VertexColor', -1700, 10950), 'A')), ''),
+    pins = {'Colour': (colour, ''), 'Corner': (custom('return float4(C.rgb, A);', -1500, 10900, 'CMOT_FLOAT4', C=(corner, ''), A=(node('VertexColor', -1700, 10950), 'A')), ''),
             'Seen': (seen, 'RGB'), 'UV': (sets[0], ''), 'Told': (sets[1], ''), 'More': (more, ''), 'Rel': (rel, ''), 'Near': (near, ''), 'N': (n, ''), 'Side': (node('TwoSidedSign', -1700, 10450), ''),
             'Inst': (inst, ''), 'Size': (custom('return float3(length(X), length(Y), length(Z));', -1500, 10800, 'CMOT_FLOAT3', **{k: (a, '') for k, a in zip('XYZ', axes)}), ''),
             'Placed': (node('ScalarParameter', -1700, 11250, parameter_name='Placed', default_value=0.0), ''), 'Framed': (framed, ''),

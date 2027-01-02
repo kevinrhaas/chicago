@@ -258,6 +258,16 @@ ok('it says what was never drawn', Object.keys(omitted).some((k) => /shut.*not d
   const m = weatherCity(Object.assign(plain(), { name: 'fronts_brick', vertexColors: true }), { atlas: false, family: 'brick', match: kit.brick.match }), g = new THREE.PlaneGeometry(1, 1); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(12).fill(3), 3)); readDraw(new THREE.Mesh(g, m), at, m, { notes });
   ok('a wall brighter than that is counted, a wall with no match in its shader stops the export, and the parts of a front have neither', notes.coloursClamped === 4 && throws(() => overOf(Object.assign(plain(), { name: 'fronts_stone' })), /match/) && overOf({ name: 'fronts_parts' }) === null);
 }
+/* any other corner brighter than 1 */
+{
+  const { readDraw, brightOnes, timesOf } = await import('./tile_capture.js'), at = new THREE.Matrix4(), g = new THREE.BufferGeometry(), notes = {};
+  const c = [[1.56, 1.2, 0.03], [0.9, 1.1, 0.4], [1, 1, 1], [0.021, 0.013, 0.008], [0.5, 0.4, 1], [1, 0.3, 0.2]], m = Object.assign(plain(), { vertexColors: true }), mat = { id: 'bark_0123456789ab', json: { name: 'bark_0123456789ab', doubleSided: true } };
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(c.flatMap((_, i) => [i, i % 2, i * i])), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(c.flat()), 3)); g.setAttribute('aFairFamily', new THREE.BufferAttribute(new Uint8Array([7, 7, 7, 9, 9, 9]), 1));
+  const d = readDraw(new THREE.Mesh(g, m), at, m, { notes }), parts = brightOnes(mat, d), back = parts.flatMap((p) => [0, 1, 2].map((i) => [0, 1, 2].map((k) => Math.round(p.d.C[i * 4 + k] / 257) / 255 * (p.mat.times ?? 1)))), want = [...c.slice(3), ...c.slice(0, 3)];
+  ok('a corner above 1 keeps its colour: its face goes to a surface that counts it more than once, the dark one beside it keeps its own', parts.length === 2 && parts[0].mat === mat && parts[1].mat.times === 2 && back.every((v, i) => v.every((x, k) => Math.abs(x - want[i][k]) <= (i < 3 ? 0.5 : 1) / 255 + 1e-6)) && !notes.coloursClamped, JSON.stringify(back));
+  ok('that surface has a name of its own and the rest of the first, and the fourth number stays', parts[1].mat.id === 'bark_012345678010' && parts[1].mat.json.name === parts[1].mat.id && parts[1].mat.json.doubleSided && mat.json.name === mat.id && parts[0].d.C[3] === 9 * 257 && parts[1].d.C[3] === 7 * 257 && parts.every((p) => p.d.times === undefined && p.d.coded));
+  ok('a shape with no such corner stays as it was, and one above 4 is counted', timesOf(1) === 1 && timesOf(1.05) === 1 && timesOf(1.06) === 1.25 && timesOf(9) === 4 && brightOnes(mat, { C: d.C, I: d.I })[0].mat === mat && (g.attributes.color.setX(0, 5), readDraw(new THREE.Mesh(g, m), at, m, { notes }), notes.coloursClamped === 1));
+}
 /* what the web's shaders change is carried, or named as missing */
 {
   const { judge, table } = await import('./web_shaders.mjs'), rules = { 'halls.js': [{ name: '^hall', as: 'Hall1933' }], 'soot.js': [{ gap: 'no soot' }], 'night.js': [{ gone: 'by day' }], 'both.js': [{ name: '^hall', as: 'Front1933' }] };

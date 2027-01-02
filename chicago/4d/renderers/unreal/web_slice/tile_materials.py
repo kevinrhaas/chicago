@@ -227,6 +227,14 @@ def paved(r, node, join, custom, picture, uv):
     return {'dust': dust, 'grit': grit, 'change': (change, ''), 'tread': (tread, '')}
 
 
+def corner_colour(node, join, y):
+    """A corner's own colour. What the web lays on above 1 comes at a fraction of it, and its material says how many times it counts (`corner_times`, tile_capture.js brightOnes)."""
+    e = node('Multiply', -820, y)
+    join(node('VertexColor', -1000, y), '', e, 'A')
+    join(node('ScalarParameter', -1000, y + 80, parameter_name='CornerTimes', default_value=1.0), '', e, 'B')
+    return e
+
+
 def photographed(r, node, join, custom, colour):
     """The web's photographs over a corner's own colour (web_photos.py): colour, bent normal, what is kept of a frayed edge, how wet; each but the first (expression, its output)."""
     here, plain = node('WorldPosition', -1700, 8000), node('TruncateLWC', -1500, 8000)
@@ -234,7 +242,7 @@ def photographed(r, node, join, custom, colour):
     join(here, '', plain, '')
     layer = custom('return round(UV.x);', -1100, 8300, 'CMOT_FLOAT1', UV=(node('TextureCoordinate', -1500, 8300, coordinate_index=1), ''))
     said = {k: (node('ScalarParameter', -1500, 8400 + 90 * i, parameter_name='Photo' + k, default_value=1.0), '') for i, k in enumerate(('Scale', 'Soot', 'Bump', *(['Edge'] if r['of_ground'] == 'edges' else [])))}
-    corner = custom('return float4(C.rgb, A);', -1100, 8700, 'CMOT_FLOAT4', C=(node('VertexColor', -1500, 8700), ''), A=(node('VertexColor', -1500, 8800), 'A'))
+    corner = custom('return float4(C.rgb, A);', -1100, 8700, 'CMOT_FLOAT4', C=(corner_colour(node, join, 8600), ''), A=(node('VertexColor', -1500, 8800), 'A'))
     strip = node('TextureObject', -1500, 8900, texture=r['asset'], sampler_type=S.SAMPLERTYPE_LINEAR_COLOR)
     e = custom(web_photos.code(r, r['of_ground'] if r['of_ground'] == 'edges' else r['muddy'] if r['of_ground'] else None), -700, 8000, 'CMOT_FLOAT3', Colour=(colour, ''), Vertex=(corner, ''), Layer=(layer, ''),
                P=(plain, ''), N=(node('VertexNormalWS', -1100, 8100), ''), Near=(near, ''), Strip=(strip, ''), **said)
@@ -376,7 +384,7 @@ def make(name, blend, two_sided, water=False, leaves=False, matt=False, street=N
     placed = {}      # where on its picture each texture parameter is read
     factor = node('VectorParameter', -950, 260, parameter_name='BaseColorFactor', default_value=unreal.LinearColor(1, 1, 1, 1))
     tint = node('PerInstanceCustomData3Vector', -950, -300, data_index=0, const_default_value=unreal.LinearColor(1, 1, 1, 1))
-    own = times(node('VertexColor', -950, -180), '', tint, '', -650, -200)
+    own = times(corner_colour(node, join, -180), '', tint, '', -650, -200)
     if water:
         colour, lie, rough, spec, *metal = watered(water, node, join, custom, factor, picture('NormalTexture', FLAT, S.SAMPLERTYPE_NORMAL, 950))
         m.set_editor_property('tangent_space_normal', False)
@@ -397,7 +405,7 @@ def make(name, blend, two_sided, water=False, leaves=False, matt=False, street=N
         if photo:
             colour, bent, keep, wet = photographed(photo, node, join, custom, colour)
         if fair93:
-            colour, bent, rough93, metal93 = web_fair93.finished(FAIR93, fair93, node, join, custom, colour, base, FAIR93['strip'], FAIR93['cast'])
+            colour, bent, rough93, metal93 = web_fair93.finished(FAIR93, fair93, node, join, custom, colour, corner_colour(node, join, 10900), base, FAIR93['strip'], FAIR93['cast'])
         if street:
             worked = paved(street, node, join, custom, picture, placed['BaseColorTexture'])
             colour = times(colour, '', *worked['change'], -300, 0)
@@ -661,6 +669,8 @@ for unit in JOB['dress']:
                 MEL.set_material_instance_scalar_parameter_value(mi, k, v)
             for k, v in said['vectors'].items():
                 MEL.set_material_instance_vector_parameter_value(mi, k, unreal.LinearColor(*v))
+        if kind == 'materials' and PAVINGS.get(name, {}).get('corner_times'):
+            MEL.set_material_instance_scalar_parameter_value(mi, 'CornerTimes', float(PAVINGS[name]['corner_times']))
         if kind == 'materials' and PAVINGS.get(name, {}).get('over'):
             MEL.set_material_instance_vector_parameter_value(mi, 'CornerOver', unreal.LinearColor(*PAVINGS[name]['over']['match'], PAVINGS[name]['over']['lift']))
         if kind_two[0] in ('Photo', 'PhotoGround', 'PhotoEdge'):

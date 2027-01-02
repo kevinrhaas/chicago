@@ -257,6 +257,23 @@ export function tintOf([r, g, b], { match, lift }) {
   return { bytes: [...t.map((v) => Math.floor(Math.min(1, Math.max(0, v)) * 255 + 0.5)), up.reduce((s, k, i) => s + Math.min(5, k) * 6 ** i, 0)], lost: Math.max(...up) > 5 };
 }
 
+/** Any other corner colour above 1: the bark of a shade tree (to 2.1), a pale front of a fair (to 1.56). A shape that has one is read at a fraction of its colours, `times` under them.
+ *  Where it is filed, its faces that need it go to a surface of their own, the same but for how many times its corner colour counts; the rest have their colours back and keep the surface, so the dark ones lose nothing of their 8 bits.
+ *  A twentieth too much is let go: the trunks of most trees have no more, and nobody sees it. */
+const TIMES = [1.25, 2, 4], SEEN = 1.05;
+export const timesOf = (top) => (top <= SEEN ? 1 : TIMES.find((k) => top <= k * 1.0001) ?? TIMES.at(-1));
+const many = new Map();
+export function brightOnes(mat, d) {
+  if (!d?.times || !d.C) return [{ mat, d }];
+  const { times, ...rest } = d, bright = [], dim = []; for (let t = 0; t < d.I.length / 3; t++) ([0, 1, 2].some((c) => [0, 1, 2].some((k) => d.C[d.I[t * 3 + c] * 4 + k] * times > 65535 * SEEN)) ? bright : dim).push(t);
+  const out = []; if (dim.length) { const q = { ...subset(rest, dim), ...(d.coded ? { coded: true } : {}) }; for (let i = 0; i < q.C.length; i++) if (i % 4 < 3) q.C[i] = Math.min(65535, Math.round(q.C[i] * times)); out.push({ mat, d: q }); }
+  if (bright.length) {      // the last three of a name's twelve letters say how many eighths
+    const id = mat.id.slice(0, -3) + (times * 8).toString(16).padStart(3, '0'); if (!many.has(id)) many.set(id, { ...mat, id, json: { ...mat.json, name: id }, of: mat.id, times });
+    out.push({ mat: many.get(id), d: bright.length === d.I.length / 3 ? rest : { ...subset(rest, bright), ...(d.coded ? { coded: true } : {}) } });
+  }
+  return out;
+}
+
 /** How far two readings of an unchanged picture may be apart, in 255ths a channel. The graphics card
  *  does not repeat its last bit: in three exports of the same 1835, up to 3,334 of a picture's
  *  1,048,576 pixels were off by one and none by two (docs/unreal/TILES.md). */
@@ -337,23 +354,24 @@ export function readDraw(mesh, M, material, { range = null, group = null, tint =
   if (uv1?.of) { const f = g.attributes[uv1.of], k = uv1.times; uv1 = false; photo = new Float32Array(n * 2); if (f) for (let i = 0; i < n; i++) { photo[i * 2] = f.getX(order[i]) * k; if (f.itemSize > 1) photo[i * 2 + 1] = f.getY(order[i]) * k; } }
   // The fourth number of a corner's colour is how much of a see-through surface is there: the soft edge of a strip on the ground.
   const ca = material.vertexColors ? g.attributes.color : null, alpha = ca?.itemSize === 4 && (material.transparent || FRAYS.test(material.name || ''));
-  let C = null; const over = ca ? overOf(material) : null;
+  let C = null, times = 1; const over = ca ? overOf(material) : null;
   const face = g.attributes.aFairFamily;   // the World's Fair's kind of surface, a byte a vertex (tile_capture_fairs.js)
   if (ca || tint || face) {
     C = new Uint16Array(n * 4);
+    if (ca && !over) { const top = [0, 0, 0]; for (let i = 0; i < n; i++) { const v = order[i]; top[0] = Math.max(top[0], ca.getX(v)); top[1] = Math.max(top[1], ca.getY(v)); top[2] = Math.max(top[2], ca.getZ(v)); } times = timesOf(Math.max(...top.map((v, k) => v * (tint?.[k] ?? 1)))); }
     for (let i = 0; i < n; i++) {
       const r = (ca ? ca.getX(order[i]) : 1) * (tint?.[0] ?? 1), gg = (ca ? ca.getY(order[i]) : 1) * (tint?.[1] ?? 1), b = (ca ? ca.getZ(order[i]) : 1) * (tint?.[2] ?? 1);
       if (over) { const { bytes, lost } = tintOf([r, gg, b], over); if (notes && lost) notes.coloursClamped = (notes.coloursClamped || 0) + 1; bytes.forEach((v, k) => { C[i * 4 + k] = v * 257; }); continue; }
-      if (notes && (r > 1.0001 || gg > 1.0001 || b > 1.0001)) notes.coloursClamped = (notes.coloursClamped || 0) + 1;
-      C[i * 4] = u16(r); C[i * 4 + 1] = u16(gg); C[i * 4 + 2] = u16(b); C[i * 4 + 3] = face ? face.getX(order[i]) * 257 : alpha ? u16(ca.getW(order[i])) : 65535;
+      const top = Math.max(r, gg, b); if (notes && top > 1.0001) { const e = (notes.coloursAbove ??= {})[material.name || material.type] ??= { corners: 0, most: 0 }; e.corners++; e.most = Math.max(e.most, Math.round(top * 1000) / 1000); if (top > times * SEEN) notes.coloursClamped = (notes.coloursClamped || 0) + 1; }
+      C[i * 4] = u16(r / times); C[i * 4 + 1] = u16(gg / times); C[i * 4 + 2] = u16(b / times); C[i * 4 + 3] = face ? face.getX(order[i]) * 257 : alpha ? u16(ca.getW(order[i])) : 65535;
     }
   }
   if (front) {   // a stand-in house's painted wall (paintedFronts): the numbers its shader reads at a corner, as they are before the house is sized
     const at = new Float32Array(n * 2), wall = new Float32Array(n * 2), f = g.attributes.aFacade;
     order.forEach((q, i) => { const x = Math.abs(na.getX(q)) > 0.5; at.set([x ? pos.getZ(q) : pos.getX(q), pos.getY(q)], i * 2); wall.set([x ? 1 : 0, f.getX(q)], i * 2); });
-    return { P, N, UV: at, UV1: wall, C, I };
+    return { P, N, UV: at, UV1: wall, C, I, ...(times > 1 ? { times } : {}) };
   }
-  const d = { P, N, UV: pair(g.attributes.uv) ?? (photo || (uv1 && g.attributes.uv1) ? new Float32Array(n * 2) : null), UV1: photo ?? (uv1 ? pair(g.attributes.uv1) : null), C, I, ...(face ? { coded: true } : {}), ...(face && g.attributes.uv2 ? { UV2: pair(g.attributes.uv2), UV3: pair(g.attributes.uv3) } : {}) };
+  const d = { P, N, UV: pair(g.attributes.uv) ?? (photo || (uv1 && g.attributes.uv1) ? new Float32Array(n * 2) : null), UV1: photo ?? (uv1 ? pair(g.attributes.uv1) : null), C, I, ...(times > 1 ? { times } : {}), ...(face ? { coded: true } : {}), ...(face && g.attributes.uv2 ? { UV2: pair(g.attributes.uv2), UV3: pair(g.attributes.uv3) } : {}) };
   return g.userData?.corners ? g.userData.corners(g, d, order, M, !mesh.isMesh) : d;   // tile_capture_1893.js
 }
 
@@ -415,7 +433,7 @@ export function laidOn(d, grounds, near_by = () => true, { least = 0.002, near =
       stats.raised++; out.I.push(...[0, 1, 2].map((k) => put(T[k][0], T[k][1] + lack, T[k][2], [+(k === 0), +(k === 1), +(k === 2)], t)));
     }
   }
-  const made = { UV: null, UV1: null, C: null, I: Uint32Array.from(out.I), P: Float32Array.from(out.P), stats }; for (const k of keys) made[k] = new d[k].constructor(out[k]);
+  const made = { UV: null, UV1: null, C: null, I: Uint32Array.from(out.I), P: Float32Array.from(out.P), stats, ...(d.times ? { times: d.times } : {}) }; for (const k of keys) made[k] = new d[k].constructor(out[k]);
   return made;
 }
 
@@ -424,7 +442,7 @@ function subset(d, tris) {
   const map = new Int32Array(d.P.length / 3).fill(-1); let used = 0; const I = new Uint32Array(tris.length * 3);
   for (let k = 0; k < tris.length; k++) for (let c = 0; c < 3; c++) { const q = d.I[tris[k] * 3 + c]; if (map[q] < 0) map[q] = used++; I[k * 3 + c] = map[q]; }
   const take = (a, s, T) => { if (!a) return null; const o = new T(used * s); for (let q = 0; q < map.length; q++) if (map[q] >= 0) for (let c = 0; c < s; c++) o[map[q] * s + c] = a[q * s + c]; return o; };
-  return { P: take(d.P, 3, Float32Array), N: take(d.N, 3, Float32Array), UV: take(d.UV, 2, Float32Array), UV1: take(d.UV1, 2, Float32Array), C: take(d.C, 4, Uint16Array), I, ...(d.UV2 ? { UV2: take(d.UV2, 2, Float32Array), UV3: take(d.UV3, 2, Float32Array) } : {}) };
+  return { P: take(d.P, 3, Float32Array), N: take(d.N, 3, Float32Array), UV: take(d.UV, 2, Float32Array), UV1: take(d.UV1, 2, Float32Array), C: take(d.C, 4, Uint16Array), I, ...(d.times ? { times: d.times } : {}), ...(d.UV2 ? { UV2: take(d.UV2, 2, Float32Array), UV3: take(d.UV3, 2, Float32Array) } : {}) };
 }
 
 /** Cut a triangle soup's big triangles along the tile lines, so a lake is not one tile's. */
@@ -520,7 +538,7 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
     return [...(full.length ? [{ mat, d: subset(d, full) }] : []), { mat: await port(src, true, null, true), d: subset(d, thin) }];
   }
   function file(layer, mat, d) {
-    if (!d) return;
+    if (!d) return; if (d.times && d.C) { for (const q of brightOnes(mat, d)) file(layer, q.mat, q.d); return; }
     count(layer, 'triangles', d.I.length / 3); let given = 0;
     const give = (k, part) => {
       given += part.I.length / 3;
@@ -590,7 +608,7 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
   }
   async function prototype(kind, levels, gone = null, solid = false) {
     for (const l of levels) lookFolded(kind, l.parts.map((p) => p.d));
-    levels = levels.map((l) => ({ ...l, parts: l.parts.map((p) => ({ ...p, d: settled(kind, p.mat, p.d) })) }));
+    levels = levels.map((l) => ({ ...l, parts: l.parts.flatMap((p) => brightOnes(p.mat, p.d).map((q) => ({ ...p, mat: q.mat, d: settled(kind, q.mat, q.d) }))) }));
     const bits = [];
     for (const l of levels) for (const p of l.parts) bits.push(p.mat.id, p.d.P, p.d.N, p.d.UV ?? '', p.d.C ?? '', p.d.I);
     const id = `${slug(kind)}_${(await sha(JSON.stringify([levels.map((l) => l.distance_m), gone, ...(solid ? ['solid'] : [])]), ...bits)).slice(0, 12)}`;
@@ -898,12 +916,13 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
       const at = new Map(); for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, M); const k = keyAt(M.elements[12], M.elements[14]); if (!at.has(k)) at.set(k, []); at.get(k).push(i); }
       for (const list of at.values()) {
         const d = { P: new Float32Array(list.length * n * 3), N: new Float32Array(list.length * n * 3), UV: new Float32Array(list.length * n * 2), UV1: null, C: new Uint16Array(list.length * n * 4), I: new Uint32Array(list.length * plain.I.length) };
+        const most = [0, 1, 2].map((k) => { let v = plain.C ? 0 : 1; if (plain.C) for (let j = k; j < plain.C.length; j += 4) v = Math.max(v, plain.C[j] / 65535 * (plain.times ?? 1)); return v; }), times = timesOf(Math.max(...list.map((i) => { o.getColorAt(i, c); return Math.max(c.r * most[0], c.g * most[1], c.b * most[2]); }))); if (times > 1) d.times = times;
         list.forEach((i, q) => {
           o.getMatrixAt(i, M); nm.getNormalMatrix(M); o.getColorAt(i, c); const b = q * n, tint = [c.r, c.g, c.b], ru = rep.getX(i), rv = rep.getY(i);
           for (let j = 0; j < n; j++) {
             v.fromArray(plain.P, j * 3).applyMatrix4(M).toArray(d.P, (b + j) * 3); v.fromArray(plain.N, j * 3).applyMatrix3(nm).normalize().toArray(d.N, (b + j) * 3);
             d.UV[(b + j) * 2] = plain.UV[j * 2] * ru; d.UV[(b + j) * 2 + 1] = plain.UV[j * 2 + 1] * rv;
-            for (let k = 0; k < 3; k++) d.C[(b + j) * 4 + k] = u16(tint[k] * (plain.C ? plain.C[j * 4 + k] / 65535 : 1)); d.C[(b + j) * 4 + 3] = 65535;
+            for (let k = 0; k < 3; k++) d.C[(b + j) * 4 + k] = u16(tint[k] * (plain.C ? plain.C[j * 4 + k] / 65535 * (plain.times ?? 1) : 1) / times); d.C[(b + j) * 4 + 3] = 65535;
           }
           for (let j = 0; j < plain.I.length; j++) d.I[q * plain.I.length + j] = plain.I[j] + b;
         });
@@ -1279,7 +1298,7 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
   }
   for (const [id, m] of [...materials].sort((p, q) => (p[0] < q[0] ? -1 : 1))) {
     await put(`materials/${id}.glb`, await materialFile(m));
-    out.materials[id] = { vertex_colours: m.vertexColours, textures: m.textures.length, ...(m.fades ? { soft_edges: true } : {}), ...(m.over ? { over: m.over } : {}), ...(m.photo ? { photo: m.photo, numbers: "TEXCOORD_1.x the photograph's layer, -1 for none" } : {}), ...(m.second ? { second: m.second.of, numbers: `TEXCOORD_1 ${m.second.of}, times ${m.second.times}` } : {}), ...notes.fair?.recipes[id] };
+    out.materials[id] = { vertex_colours: m.vertexColours, textures: m.textures.length, ...(m.fades ? { soft_edges: true } : {}), ...(m.over ? { over: m.over } : {}), ...(m.times ? { corner_times: m.times } : {}), ...(m.photo ? { photo: m.photo, numbers: "TEXCOORD_1.x the photograph's layer, -1 for none" } : {}), ...(m.second ? { second: m.second.of, numbers: `TEXCOORD_1 ${m.second.of}, times ${m.second.times}` } : {}), ...notes.fair?.recipes[m.of ?? id] };
   }
   if (notes.ground && !notes.ground.points && (!ONLY_LAYERS || ONLY_LAYERS.includes('terrain'))) throw new Error('the check of the ground found no ground in any tile');
   if (notes.ground?.twice) throw new Error(`the ground is drawn at two heights at ${notes.ground.twice} of ${notes.ground.points} places in ${notes.ground.tiles} tiles, up to ${notes.ground.widest_m} m apart at e ${notes.ground.at[0]}, n ${notes.ground.at[1]}: it would stand above what the web lays on it`);

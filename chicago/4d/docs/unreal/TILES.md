@@ -206,6 +206,12 @@ the code that draws a layer is the code that exports it, and nothing is placed h
 - **`unsupported`** lists what the web draws and this does not carry: shader patches, hidden
   and stand-in meshes, lines, and the layers left out. An export is refused when the page
   draws a layer that is neither carried nor on that list.
+- **Colours above 1.** The web lays some corner colours on brighter than 1, and a glTF's end there: blossom and bark (to 3.1), garden leaves (to 2.6), the
+  pale paint of both fairs (to 1.56). Such faces go to a surface of their own, the same but for how many times its corner colour counts
+  (1.25, 2 or 4: `corner_times` in the manifest, `CornerTimes` in Unreal); the other faces of the shape keep theirs, so a dark colour
+  loses nothing of its 8 bits. Up to 1.05 is let go: most trunks have no more. What it shows is the blossom of front-yard shrubs (cut to half
+  its light in 1904), hedge shoots and potted flowers in 1933, garden leaves in 1812. `notes.coloursAbove` counts the corners by surface over the whole town that was read, and
+  `notes.coloursClamped` what even 4 does not hold (nothing in the exports made so far). 1871's shop fronts have a way of their own (`over`).
 
 ## The fair scenes
 
