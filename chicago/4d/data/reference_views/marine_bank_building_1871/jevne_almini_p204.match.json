@@ -2,7 +2,7 @@
   "structure_id": "marine_bank_building_1871",
   "view": "jevne_almini_p204",
   "glb": "assets/gltf/marine_bank_building_1871__bank_1858_1871.glb",
-  "glb_sha256": "168c48f0f3fe764b6ac2546de4ec692e2e5e259e4a6e4f29cde8218ae7acc623",
+  "glb_sha256": "c883416d93b9adc8a5e659ef193c507f79940bbd85e90a1e83c726fbc91107de",
   "camera_sha256": "263d01df2d8809faa2f624274e392b9a90e8272989b2fe6f8876f6b253207dfb",
   "photo_sha256": "d0af2a58f92f7d317b99bec119e073ffa628b664fd8cfb8d7e3d7bbcf0bfbb2f",
   "side_by_side": "docs/RESEARCH/photo-match/marine_bank_building_1871/jevne_almini_p204-side-by-side.jpg",
@@ -33,5 +33,5 @@
       "status": "not shown"
     }
   ],
-  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} \u2014 open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
 }

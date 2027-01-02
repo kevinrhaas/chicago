@@ -2,7 +2,7 @@
   "structure_id": "adams_house_1871",
   "view": "andreas_p504",
   "glb": "assets/gltf/adams_house_1871__hotel_1858_1871.glb",
-  "glb_sha256": "4b514840d54c8a68069b347247fe83592b82b7a76f843b6a8c619ee3f9665902",
+  "glb_sha256": "ecc785b04bf8b3fd248039ac4d5785b5a5da4d5af279cf7fd39db7f73a18c7ae",
   "camera_sha256": "e413267c787c1047bb3b87fbfbded758927b21d3a0a3d6595b16a42affc40865",
   "photo_sha256": "88611fd3708a2ab360802f467e75f15522bb97cdaecbe10649315a138f497fbc",
   "side_by_side": "docs/RESEARCH/photo-match/adams_house_1871/andreas_p504-side-by-side.jpg",
@@ -17,7 +17,7 @@
       "status": "fixed"
     },
     {
-      "what": "The GENERAL RAIL ROAD TICKET OFFICE is lettered on the striped awning in the engraving; the model letters it on a board over the corner's shop windows and leaves the awnings plain.",
+      "what": "The GENERAL RAIL ROAD TICKET OFFICE is lettered on the striped awning in the engraving; the model letters it on a board over the corner's shop windows and leaves the striped awnings unlettered.",
       "status": "within tolerance"
     },
     {

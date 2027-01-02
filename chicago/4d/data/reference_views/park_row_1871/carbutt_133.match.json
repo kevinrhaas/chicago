@@ -2,7 +2,7 @@
   "structure_id": "park_row_1871",
   "view": "carbutt_133",
   "glb": "assets/gltf/park_row_1871__row_1866_1871.glb",
-  "glb_sha256": "395a4ec403027b8b6fe973df85f764f7e037fd6505e5d598b480f990bbf2b101",
+  "glb_sha256": "ef96e2e327cc83d95ca9c9b3f476ef6ec57bd785819aacf5583732240f31d434",
   "camera_sha256": "7fdf430ba95427cbe76e3056f50a776a409f551e064fb71cd467045cf36886eb",
   "photo_sha256": "e4b00065739456aaeedfc89b89c2664027db5b65ed568992f1cd541f8eda5a99",
   "side_by_side": "docs/RESEARCH/photo-match/park_row_1871/carbutt_133-side-by-side.jpg",
@@ -41,5 +41,5 @@
       "status": "not shown"
     }
   ],
-  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} \u2014 open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
 }

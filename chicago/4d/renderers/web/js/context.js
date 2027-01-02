@@ -1016,6 +1016,13 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
         footprints.push({id:'fingerpost:'+i,top:ground(e,n)+2.13,
           pts:[[e-r,n-r],[e+r,n-r],[e+r,n+r],[e-r,n+r]]});
       }
+      // T-4959: a bed in the paving for each tree and shrub that stands on it
+      const {createPlantingBeds1933}=await import('./planting-beds-1933.js');
+      for (const mesh of createPlantingBeds1933(quayRows,out.doc.fair_walks ?? [],ground,confidence,detail).meshes) {
+        out.group.add(mesh);
+        meshes.push(mesh);
+        out.census.triangles += mesh.geometry.index.count / 3;
+      }
       updateDirections=camera=>updateFairDirections(posts,camera);
       const {fairSearchlights,fairSpray,nightSurfaces}=await import('./fair-lighting-1933.js');
       const exhibits=(out.doc.fair_districts??[]).flatMap(d=>d.buildings);
