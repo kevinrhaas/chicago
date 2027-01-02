@@ -95,7 +95,9 @@ for(const tier of ['full','light']) {
   // on past the mosque, out by the south-east gate, and back again.
   const walker=createWalker({terrain,decks:layer.decks,camera});
   walker.setContextFootprints(()=>layer.footprints);
-  const path=[...route.slice(0,-1),[3300,-11040],[3340,-11040],[3347,-11053],[3351,-11069],[3351.3,-11074]];
+  // T-4953: the view down the street puts the north houses nearer, so the way passes between them
+  // and the mosque's corner at 11,041.9 m.
+  const path=[...route.slice(0,-1),[3300,-11041.5],[3312,-11041.9],[3324,-11041.9],[3340,-11040],[3347,-11053],[3349.2,-11066],[3349.2,-11074]];
   walker.teleport({local_e:path[0][0],local_n:path[0][1]});
   const s=walker.state;
   for(const [e,n] of [...path.slice(1),...path.slice(0,-1).reverse()]) {

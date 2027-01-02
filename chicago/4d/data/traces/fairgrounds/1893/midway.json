@@ -753,7 +753,7 @@
     {
       "id": "midway_18",
       "label": "Street in Cairo",
-      "note": "The outlines follow the coloured ground plan of the Midway: a temple facing west, a long north row, a wedge of houses on the other side of a bent street, the mosque near the east end and stables along the east side. Official Views plate 103 agrees with that plan. House divisions, courts and the west gate are estimates.",
+      "note": "The outlines follow the coloured ground plan of the Midway: a temple facing west, a long north row, a wedge of houses on the other side of a bent street, the mosque near the east end and stables along the east side. Official Views plate 103 agrees with that plan. Of the last four outlines, three are the dark house between that wedge and the mosque, which the plan draws, and two groups of houses that come forward from the north row into the street: their place is measured on the view down the street in Picturesque Chicago, and their height agrees with the skyline in plate 103. A short wall with notices closes part of the south-east gate, as plate 103 shows. House divisions, courts and the west gate are estimates.",
       "source_ids": [
         "union_news_jackson_park_1893",
         "flinn_1893_official_guide",
@@ -1093,6 +1093,174 @@
             [
               2822,
               246
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              3313.758,
+              -11044.176
+            ],
+            [
+              3305.811,
+              -11044.189
+            ],
+            [
+              3307.507,
+              -11050.897
+            ],
+            [
+              3313.762,
+              -11050.897
+            ]
+          ],
+          "height_m": 12.4,
+          "style": "flat",
+          "wall": "#e5c390",
+          "roof": "#a85c46",
+          "plan_pixels": [
+            [
+              3102.0,
+              315.9
+            ],
+            [
+              3069.6,
+              315.7
+            ],
+            [
+              3076.3,
+              343.1
+            ],
+            [
+              3101.8,
+              343.3
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              3294.093,
+              -11038.689
+            ],
+            [
+              3311.948,
+              -11038.549
+            ],
+            [
+              3311.947,
+              -11035.189
+            ],
+            [
+              3294.09,
+              -11035.206
+            ]
+          ],
+          "height_m": 12.4,
+          "style": "flat",
+          "wall": "#e5c390",
+          "roof": "#a85c46",
+          "plan_pixels": [
+            [
+              3022.0,
+              292.9
+            ],
+            [
+              3094.8,
+              292.9
+            ],
+            [
+              3094.9,
+              279.2
+            ],
+            [
+              3022.1,
+              278.7
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              3350.311,
+              -11070.111
+            ],
+            [
+              3354.432,
+              -11070.128
+            ],
+            [
+              3354.304,
+              -11069.393
+            ],
+            [
+              3350.306,
+              -11069.4
+            ]
+          ],
+          "height_m": 6.5,
+          "style": "flat",
+          "wall": "#e5c390",
+          "roof": "#a85c46",
+          "plan_pixels": [
+            [
+              3250.2,
+              422.8
+            ],
+            [
+              3267.0,
+              423.0
+            ],
+            [
+              3266.5,
+              420.0
+            ],
+            [
+              3250.2,
+              419.9
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              3311.839,
+              -11040.193
+            ],
+            [
+              3322.851,
+              -11040.107
+            ],
+            [
+              3322.861,
+              -11035.201
+            ],
+            [
+              3311.848,
+              -11035.189
+            ]
+          ],
+          "height_m": 13.2,
+          "style": "flat",
+          "wall": "#e5c390",
+          "roof": "#a85c46",
+          "plan_pixels": [
+            [
+              3094.3,
+              299.6
+            ],
+            [
+              3139.2,
+              299.6
+            ],
+            [
+              3139.4,
+              279.6
+            ],
+            [
+              3094.5,
+              279.2
             ]
           ]
         }
