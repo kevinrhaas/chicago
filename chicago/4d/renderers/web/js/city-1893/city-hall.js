@@ -233,6 +233,7 @@ function half(kit, st, { statues, balusters }) {
   portals(kit, st, ends);
   for (const X of ends) balustrade(kit, st, X.W, X.mid - END.pi, X.mid + END.pi, Y.c1, Y.ped, END.z - 0.45);
   for (const [a, b] of [[-PORT[0], -3.72], [-2, 2], [3.72, PORT[0]]]) balustrade(kit, st, F, A.mid + a, A.mid + b, Y.c1, Y.ped, ZP - 0.45);
+  for (const k of [-1, 1]) balconyEnd(kit, st, F, A.mid + k * PORT[1], k);
 
   attic(kit, st, { A, ends, statues, main });
   court(kit, st, statues);
@@ -577,6 +578,14 @@ function balustrade(kit, st, W, s0, s1, y0, y1, z) {
   const a = y0 + 0.3, h = y1 - 0.26 - a;
   if (kit.light) return;
   row(W, s0, s1, 0.42, (s) => { const [e, n] = W.point(s, 0, z); kit.lathe(e, n, [[0.08, a], [0.13, a + h * 0.35], [0.06, a + h * 0.8]], st.trim, 5); });
+}
+/** The short end of a street portico's balcony: curb and rail run through from pedestal to pedestal, with balusters between (1884, 1898, 1889, 1892). */
+function balconyEnd(kit, st, F, s, k) {
+  const ends = [F.point(s, 0, ZP - 1.48).slice(0, 2), F.point(s, 0, -1.07).slice(0, 2)], J = kit.wall(k > 0 ? ends : ends.reverse()), L = J.length, m = st.trim;
+  if (kit.light) { J.moulding(0, L, [[13.72, 0.16], [Y.ped, 0.18], [Y.ped, -0.4]], m, { caps: false }); J.rect(0, L, Y.c1, 12.82, 0.05, m); return; }
+  J.moulding(0, L, [[Y.c1, 0.05], [12.72, 0.05], [12.82, -0.06], [12.82, -0.4], [Y.c1, -0.4]], m, { caps: false });
+  J.moulding(0, L, [[13.72, -0.4], [13.72, -0.06], [13.8, 0.02], [13.9, 0.08], [13.94, 0.18], [Y.ped - 0.05, 0.22], [Y.ped, 0.16], [Y.ped, -0.4], [13.72, -0.4]], m, { caps: false });
+  row(J, 0.04, L - 0.04, 0.33, (q) => { const [e, n] = J.point(q, 0, -0.22); kit.lathe(e, n, [[0.1, 12.82], [0.06, 12.92], [0.125, 13.14], [0.06, 13.5], [0.1, 13.72]], m, 6); });
 }
 /** One long pedestal under both columns of a Clark Street bay, two baluster panels at its full height between them (1884, 1898). */
 function pedestal(kit, st, W, a, b, z, zb) {

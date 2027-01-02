@@ -2,11 +2,11 @@
   "structure_id": "city_hall_county_building_1893",
   "view": "randolph_from_lasalle_1890s",
   "model": "renderers/web/js/city-1893/city-hall.js",
-  "model_sha256": "58d27cd692bea9e15876205291cc627b5709e3d7461777e5eefd84766b23fa66",
+  "model_sha256": "d1f5648efc136db872cfbc69132e2478ba27067ff96fa6f2082f8d070fe40edc",
   "camera_sha256": "659b69bcf69a8023a6ac2a0e3288c49d81d7b8cd8090235dcd929ed9f4ab2b74",
   "photo_sha256": "d6169ed19efa45e25646dbf232998cd8801d130a87d0f5efa988c7252542f537",
   "side_by_side": "docs/RESEARCH/photo-match/city_hall_county_building_1893/randolph_from_lasalle_1890s-side-by-side.jpg",
-  "verdict": "differs",
+  "verdict": "matches",
   "differences": [
     {
       "what": "People, carriages, cable cars, lamps, poles, wires, pavement and neighbours: the scene draws them",

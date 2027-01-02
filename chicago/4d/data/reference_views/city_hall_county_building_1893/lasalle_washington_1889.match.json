@@ -2,7 +2,7 @@
   "structure_id": "city_hall_county_building_1893",
   "view": "lasalle_washington_1889",
   "model": "renderers/web/js/city-1893/city-hall.js",
-  "model_sha256": "58d27cd692bea9e15876205291cc627b5709e3d7461777e5eefd84766b23fa66",
+  "model_sha256": "d1f5648efc136db872cfbc69132e2478ba27067ff96fa6f2082f8d070fe40edc",
   "camera_sha256": "489b9f01342b868aa602338acb399d32b447722b511aaaf360139b12194e4c8a",
   "photo_sha256": "9767432e6f458515728b0d674f2594cbfd0a71067f2098bc6afddeeee007ad84",
   "side_by_side": "docs/RESEARCH/photo-match/city_hall_county_building_1893/lasalle_washington_1889-side-by-side.jpg",
@@ -11,6 +11,10 @@
     {
       "what": "People, carriages, cable cars, lamps, poles, wires, pavement and neighbours: the scene draws them",
       "status": "not shown"
+    },
+    {
+      "what": "The two short ends of each street portico's balcony were open. Each now has its rail, curb and five balusters, running level from the corner pedestal to the pedestal by the wall",
+      "status": "fixed"
     },
     {
       "what": "The attic centre over each street end is narrower: the tips of its pediment stand 7.15 m from the middle at 36.0 m, with two pilasters each side at 4.0 and 5.85 m",

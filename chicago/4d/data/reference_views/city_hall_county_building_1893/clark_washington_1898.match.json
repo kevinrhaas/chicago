@@ -2,7 +2,7 @@
   "structure_id": "city_hall_county_building_1893",
   "view": "clark_washington_1898",
   "model": "renderers/web/js/city-1893/city-hall.js",
-  "model_sha256": "58d27cd692bea9e15876205291cc627b5709e3d7461777e5eefd84766b23fa66",
+  "model_sha256": "d1f5648efc136db872cfbc69132e2478ba27067ff96fa6f2082f8d070fe40edc",
   "camera_sha256": "15ec73dc6938f0869ae064144df5186888b22304557e68232b6dc958b2f50a1e",
   "photo_sha256": "b3daa6f79c9f84b6672ba6571677ff34085b146f97108ea370e21620226f2be8",
   "side_by_side": "docs/RESEARCH/photo-match/city_hall_county_building_1893/clark_washington_1898-side-by-side.jpg",
@@ -11,6 +11,10 @@
     {
       "what": "People, carriages, cable cars, lamps, poles, wires, pavement and neighbours: the scene draws them",
       "status": "not shown"
+    },
+    {
+      "what": "The two short ends of each street portico's balcony were open. Each now has its rail, curb and five balusters, running level from the corner pedestal to the pedestal by the wall",
+      "status": "fixed"
     },
     {
       "what": "The attic centre over each street end is narrower: the tips of its pediment stand 7.15 m from the middle at 36.0 m, with two pilasters each side at 4.0 and 5.85 m",
