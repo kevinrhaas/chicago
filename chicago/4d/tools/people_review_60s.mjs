@@ -36,7 +36,7 @@ function inside1871() {
   placeTown1871(inside, { doc: ctx, containsBuilding: (e, n, pad = 0.25) => (cells.get(`${Math.floor(e / CELL)},${Math.floor(n / CELL)}`) ?? []).some((r) => inRec(r, e, n, pad)), floorHeight: () => null }, { ringed: (home) => tasks.householdGame(home) === 'kneel' });
   return (town71 = inside);
 }
-const insideOf = (year) => (year === '1871' ? inside1871() : readJson(`data/humans/inside_${year}.json`));
+export const insideOf = (year) => (year === '1871' ? inside1871() : readJson(`data/humans/inside_${year}.json`));
 
 /** A day layer over `year`'s town with stand-in figures; `tick` runs it. */
 export function dayOf(year, { date, hour, at }) {

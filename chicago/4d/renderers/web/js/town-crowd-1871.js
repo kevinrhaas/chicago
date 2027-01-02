@@ -522,7 +522,51 @@ export function createTownCrowd({ streets = [], hour = () => null, date = () => 
     return null;
   }
   const whoAt = (r, salt) => wearers[Math.floor(r(salt) * wearers.length)];
-  const DEAL_CELL_M = 40;
+  const DEAL_CELL_M = 40, RESIDENT_M = 8;   // (RESIDENT_M: a townsperson's place is this much of the walk to each side)
+  // Who is on a side of a street: by 40 m of it, by form and by how light the top is (two alike are never
+  // more than one shade apart), so a draw is held against the few it could be taken for.
+  const FORMS = ['trousers', 'skirts', 'boy', 'girl', 'small'], SHADE = 20;
+  const binOf = (q, g, shade) => (q + 64) * 64 + Math.max(0, FORMS.indexOf(g.form)) * 8 + shade;
+  const shadeOf = (g) => Math.max(0, Math.min(5, Math.floor(g.top[0] / SHADE)));
+  function put(side, a, b, g) {
+    const c0 = Math.floor(a / DEAL_CELL_M), row = { a, b, c0, g }, l = shadeOf(g);
+    for (let q = c0; q <= Math.floor(b / DEAL_CELL_M); q++) { const k = binOf(q, g, l), at = side.get(k); if (at) at.push(row); else side.set(k, [row]); }
+  }
+  /** How far of a to b anyone `g` would be taken for shares (m, summed; no further than `least`). */
+  function doubles(side, a, b, g, least) {
+    let cost = 0;
+    const c0 = Math.floor(a / DEAL_CELL_M), l = shadeOf(g);
+    for (let q = c0; q <= Math.floor(b / DEAL_CELL_M); q++) for (let s = Math.max(0, l - 1); s <= Math.min(5, l + 1); s++) for (const o of side.get(binOf(q, g, s)) ?? []) {
+      // (Each once: in the first cell both are in.)
+      const shared = Math.min(b, o.b) - Math.max(a, o.a);
+      if (Math.max(c0, o.c0) !== q || shared < ALIKE_SHARE_M || !alike(o.g, g)) continue;
+      if ((cost += shared) >= least) return cost;
+    }
+    return cost;
+  }
+  // The townspeople's own places out of doors (their door, their corner, their beat: human-days.js), for
+  // theirs is a look nobody passing there is to be dealt: { w, e, n }.
+  let places = null;
+  function residentsOn(c, sides) {
+    places ??= wearers.flatMap((w) => Object.entries(w.points ?? {}).filter(([k, q]) => !k.endsWith('_in') && Number.isFinite(q?.[0])).map(([, q]) => ({ w, e: q[0], n: q[1] })));
+    const reach = c.width / 2 + (c.walk || 0) + 2, es = c.pts.map((q) => q[0]), ns = c.pts.map((q) => q[1]);
+    const box = [Math.min(...es) - reach, Math.max(...es) + reach, Math.min(...ns) - reach, Math.max(...ns) + reach], of = new Map();
+    for (const q of places) {
+      if (q.e < box[0] || q.e > box[1] || q.n < box[2] || q.n > box[3]) continue;
+      for (let i = 1; i < c.pts.length; i++) {
+        const [ae, an] = c.pts[i - 1], [be, bn] = c.pts[i], L = c.cum[i] - c.cum[i - 1];
+        const ue = (be - ae) / L, un = (bn - an) / L, t = (q.e - ae) * ue + (q.n - an) * un, off = (q.e - ae) * un - (q.n - an) * ue;
+        if (!(L > 0) || t < 0 || t > L || Math.abs(off) > reach) continue;
+        const k = off > 0 ? 0 : 1, at = c.cum[i - 1] + t, x = of.get(q.w) ?? of.set(q.w, [null, null]).get(q.w);
+        if (x[k]) { x[k][0] = Math.min(x[k][0], at); x[k][1] = Math.max(x[k][1], at); } else x[k] = [at, at];
+        break;
+      }
+    }
+    for (const [w, x] of of) x.forEach((ab, k) => {
+      if (!ab) return;
+      put(sides[k], ab[0] - RESIDENT_M, ab[1] + RESIDENT_M, glanceFor(w));
+    });
+  }
   /** The dresses of everyone on street `c` of rank under `upto`, by `i * 4096 + k`. */
   function dealOf(c, sunday, upto) {
     let of = deals.get(c);
@@ -543,6 +587,7 @@ export function createTownCrowd({ streets = [], hour = () => null, date = () => 
       }
       list.sort((a, b) => a.rank - b.rank);
       deal = { list, done: 0, who: new Map(), sides: [new Map(), new Map()] };
+      residentsOn(c, deal.sides);
       if (sunday) of.s = deal; else of.w = deal;
     }
     while (deal.done < deal.list.length && deal.list[deal.done].rank < upto) {
@@ -552,12 +597,7 @@ export function createTownCrowd({ streets = [], hour = () => null, date = () => 
       if (!span) continue;
       const kind = sunday && r(SALT.kind) < SUNDAY_STROLL ? 'stroll' : 'errand', size = sizeOf(r, sunday, kind);
       // Those already dealt on this side of the street whose way shares ALIKE_SHARE_M or more of theirs.
-      const side = deal.sides[span.way > 0 ? 0 : 1], a = Math.min(s0, span.s1), b = Math.max(s0, span.s1), near = [];
-      const c0 = Math.floor(a / DEAL_CELL_M), c1 = Math.floor(b / DEAL_CELL_M);
-      for (let q = c0; q <= c1; q++) for (const o of side.get(q) ?? []) {
-        // (Each once: in the first cell both are in.)
-        if (Math.max(c0, o.c0) === q && Math.min(b, o.b) - Math.max(a, o.a) >= ALIKE_SHARE_M) near.push(o);
-      }
+      const side = deal.sides[span.way > 0 ? 0 : 1], a = Math.min(s0, span.s1), b = Math.max(s0, span.s1);
       const whos = [], gs = [];
       for (let j = 0; j < size; j++) {
         let best = null, least = Infinity;
@@ -566,15 +606,14 @@ export function createTownCrowd({ streets = [], hour = () => null, date = () => 
           const w = whoAt(r, j ? SALT.member + j + 8 * t : t ? SALT.who + 1000 * t : SALT.who), g = glanceFor(w);
           let cost = 0;
           for (let m = 0; m < j; m++) if (whos[m].asset_id === w.asset_id || alike(gs[m], g)) cost += 1e4;
-          for (const o of near) { if (cost >= least) break; for (const x of o.gs) if (alike(x, g)) { cost += Math.min(b, o.b) - Math.max(a, o.a); break; } }
+          if (cost < least) cost += doubles(side, a, b, g, least - cost);
           if (cost < least) { least = cost; best = [w, g]; }
           if (!cost) break;
         }
         whos.push(best[0]); gs.push(best[1]);
       }
       deal.who.set(i * 4096 + k, whos);
-      const row = { a, b, c0, gs };
-      for (let q = c0; q <= c1; q++) { const l = side.get(q); if (l) l.push(row); else side.set(q, [row]); }
+      for (const g of gs) put(side, a, b, g);
     }
     return deal.who;
   }

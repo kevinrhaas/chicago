@@ -48,6 +48,18 @@ console.log(`1871, Monday 12:30, State and Lake, 75 s each: alike pairs of diffe
 ok(sum.was.listed === sum.now.listed, `the same number of people (${sum.was.listed}, ${sum.now.listed})`);
 ok(sum.now.alikePairS < sum.was.alikePairS / 4, 'look-alikes near each other under a quarter of what they were');
 ok(sum.now.partyTouchS < sum.now.partyS * 0.01, 'a party walks clear of its own sleeves and skirts');
+// 3b. Sunday 1 October, with the townspeople of State Street out at their doors, corners and errands in the
+// dress of their records: nobody passing is dealt one of theirs.
+{
+  const { dayOf, insideOf } = await import('./people_review_60s.mjs');
+  const o = { hour: 15.5, date: '1871-10-01' }, out = {};
+  for (const which of ['was', 'now']) {
+    const r = passBy({ source: townOf({ ...o, persons: which === 'now', people: insideOf('1871').people }), at: STANDS.state, seconds: 60, ...o, town: dayOf('1871', { ...o, at: STANDS.state }).layer });
+    out[which] = [...r.near].filter(([k, x]) => x.twin && k.split('|').some((q) => !q.startsWith('town:')) && k.includes('town:')).reduce((a, [, x]) => a + x.s, 0);
+  }
+  console.log(`1871, Sunday 1 October 15:30, State Street, 60 s: townspeople with a double passing within 4 m, ${out.was} pair-seconds before, ${out.now} after`);
+  ok(out.was > 10 && out.now < out.was / 4, 'the townspeople keep their look and nobody near them has it');
+}
 // 4. The same people in the same dress at another hour, and the walk as it was without the table.
 {
   const rows = (o) => new Map(townOf(o).outdoors(STANDS.state, 250, 4000).map((r) => [r.person, r]));

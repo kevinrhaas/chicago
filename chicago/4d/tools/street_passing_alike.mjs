@@ -117,12 +117,13 @@ export function actorOf(instance, made) {
 export const partyOf = (key) => String(key).replace(/~\d+$/, '');
 
 /** Walk `source` past `at` for `seconds`; what was seen within `radius` m of the visitor. */
-export function passBy({ source, at, seconds = 120, radius = 30, fps = 20, scene = '1871', date = '1871-10-08', hour = 16, look = (o) => glanceOfRow(o), partyKey = (k, o) => o?.party?.id ?? partyOf(k), each = null, reciprocal = null }) {
+export function passBy({ source, at, seconds = 120, radius = 30, fps = 20, scene = '1871', date = '1871-10-08', hour = 16, look = (o) => glanceOfRow(o), partyKey = (k, o) => o?.party?.id ?? partyOf(k), each = null, reciprocal = null, town = null }) {
+  const rows = new Map();
   const made = [];
   const humans = { actors: [], shown: true, assets: { acquire() { return new Promise(() => {}); }, release() {} }, createActor: (i) => actorOf(i, made) };
-  const days = { outdoors: () => [], get when() { return { date, hour }; }, get handedBack() { return 0; } };
+  // `town` (people_review_60s.mjs dayOf): its residents out too, in their own dress.
+  const days = { outdoors: (v, within, limit) => { const r = town ? town.outdoors(v, Math.min(within, 90), limit) : []; for (const o of r) rows.set(String(o.person), o); return r; }, get when() { return { date, hour }; }, get handedBack() { return 0; } };
   const layer = crowdMod.createCrowd({ humans, days, tier: 'full', scene, heightAt: () => 0 });
-  const rows = new Map();
   layer.addSource({ outdoors: (v, within, limit) => { const r = source.outdoors(v, Math.min(within, 90), limit); for (const o of r) rows.set(o.person, o); return r; } });
   const camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 2000);
   camera.position.set(at.e, 1.6, -at.n); camera.lookAt(at.e, 1.6, -at.n - 30); camera.updateMatrixWorld();
