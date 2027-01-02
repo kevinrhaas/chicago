@@ -16,7 +16,7 @@ const sash = { frame: SASH };
 const round = (s, w, y, top, o = {}) => ({ s, w, y, h: top - y, head: 'round', reveal: .17, sill: { m: SILL, h: .12, out: .07, over: .08 }, steps: 6, sash, ...o });
 
 /** A wall with its openings; from afar (light) the openings are flat panes on it. */
-function skin(kit, W, region, m, ops = []) {
+export function skin(kit, W, region, m, ops = []) {
   if (!kit.light) return W.skin(region, m, ops);
   W.skin(region, m);
   for (const o of ops) if (o.h * o.w > .8) W.rect(o.s - o.w / 2, o.s + o.w / 2, Math.max(.05, o.y), o.y + o.h - (o.head === 'round' ? o.w * .12 : 0), .03, o.sash?.type === 'door' ? M.dark : M.glass);
