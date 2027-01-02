@@ -1,7 +1,7 @@
 {
-  "title": "Reach the second garret room in 1871",
+  "title": "Reach garrets and upper shop floors in 1871",
   "kind": "fix",
   "items": [
-    "Shop doors can open beside the stairwell, and stairs in narrow houses can bring you up on the side with the door."
+    "Climb past the stairwell to the second garret room, turn on the landings in tall shops and walk through furnished halls to the yard."
   ]
 }

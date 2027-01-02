@@ -730,6 +730,20 @@ requires a full landing clear of any lower well. The flight and both rooms stay
 in place. The test walks one shop and six houses with no furniture and with each
 furniture layout, including the return journey.
 
+**Turning at both ends (T-4950).** In a tall shop the first flight can fill so much
+of the hall that the return flights leave no landing to cross. For four storeys or more
+the planner first tries the existing legal tread and rise choices with 0.25 m at each
+end, one 5 cm walk cell beyond the 20 cm wall clearance. If no legal flight fits this way,
+it still tries the original space. The five- and six-storey regression plans now keep
+a step clear at both ends of the first stair. An internal doorway beside a stair can
+move or disappear when the stair moves. The rooms still open into one another.
+
+**Keeping the street and yard connected (T-4950).** In a generated 1871 building with
+multiple entrances, furniture and dressing checks start from a single entrance when it
+reaches every other entrance before placement. Starting from both sides let a hall chair
+divide a house in two. The existing checks now catch the break and remove the blocking
+piece. Where entrances serve separate parts of a building, the checks start from all of them.
+
 ## Furnishing a plan (T-4073)
 
 `interiors/lib/furnish.mjs` fills a generated plan's `slots[]` from the room library's
