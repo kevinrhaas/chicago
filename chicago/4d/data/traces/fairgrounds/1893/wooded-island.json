@@ -63,7 +63,7 @@
     },
     {
       "note": "Plate 43. Keep a low break between the thickets on the west bank. Two fan-shaped openings follow the west garden walk, with younger trees toward their edges.",
-      "outline": [[4482, -11407], [4478, -11401], [4480, -11397], [4455, -11379], [4455, -11414]],
+      "outline": [[4482, -11407.8], [4478, -11401], [4480, -11397], [4455, -11379], [4455, -11414.8]],
       "caps": {
         "willow": [0.84, 1.62],
         "rush": [0.68, 1.05],
@@ -114,6 +114,12 @@
       "outline": [[4532.5, -10979.5], [4532.5, -10993], [4523, -11005], [4506.5, -11005], [4511.5, -10994.5]],
       "caps": {},
       "clear": ["willow", "shrub"]
+    },
+    {
+      "note": "Plate 54. Young trees stand thick along the west bank before the hall, their tops near the eaves of the end pavilions. Each stem is set on a crown in the plate. Which were trees and which tall shrubs is ours.",
+      "outline": [[4445, -11150.5], [4463.5, -11150.5], [4463.5, -11165], [4456, -11201], [4445, -11201]],
+      "caps": {},
+      "trees": [[4460.6, -11152.4, 10.8], [4457.0, -11154.6, 5.6], [4461.4, -11157.7, 11.3], [4456.8, -11159.7, 10.4], [4461.2, -11162.9, 5.3], [4456.2, -11166.5, 6.0], [4452.6, -11168.4, 11.1], [4450.0, -11175.2, 5.4], [4452.2, -11178.6, 10.6], [4454.4, -11182.2, 11.4], [4449.9, -11183.7, 6.0], [4450.7, -11188.7, 5.8], [4452.9, -11192.7, 11.1], [4449.0, -11193.9, 5.9], [4450.6, -11198.2, 11.2], [4447.6, -11199.9, 11.7]]
     },
     {
       "note": "Plate 49. The camera stood on the west bank with open water before it. Nothing tall grows on the bank in that line.",

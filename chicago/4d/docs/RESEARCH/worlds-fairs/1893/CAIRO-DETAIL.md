@@ -21,7 +21,9 @@ The cameras, the plan and the differences are in `data/traces/fairgrounds/1893/l
 * **Minaret** (`cairo-minaret-1893.js`). Every level and width is read off [Official Views plate 103](https://www.gutenberg.org/files/22847/22847-h/images/103.jpg) at one scale. It has a banded square base cut back to eight sides, an arched storey with balconies, two galleries on stalactite tiers, a drum of carved stars, an open lantern of eight columns and a pear-shaped crown. The scale keeps it inside its registered height; the true height is not known.
 * **House fronts** (`cairo-fronts-1893.js`). The [view down the street](https://chicagology.com/wp-content/themes/revolution-20/columbian2/picturesquechicagostreetofcairo.jpg) gives the kinds of house: pale storeys carried out on dark timber, plain piers, tiled hoods with pierced edging on struts, tall lattice windows, deep screened bays and plank shutters folded back by the doors. Numbers 50 and 51 stay as the parade slide shows them. Which house stands where is made up, and so are the goods and colours.
 * **Paving.** The same view shows small blocks in broken courses right up to the walls.
-* **The plan follows the coloured map.** The [coloured plan of 1893](https://chicagology.com/wp-content/themes/revolution-20/columbian2/streetsofcairo1893map.jpg) and [plate 103](https://www.gutenberg.org/files/22847/22847-h/images/103.jpg) agree: one wedge-shaped plot, a bent street, the temple facing west, the mosque near the east end and a striped tent before the south-east gate. The model moved to that plan. House divisions, the courts and the west gate are estimates. The view down the street fits the new plan loosely: the dark timber house on the right stood taller and nearer than ours.
+* **The plan follows the coloured map.** The [coloured plan of 1893](https://chicagology.com/wp-content/themes/revolution-20/columbian2/streetsofcairo1893map.jpg) and [plate 103](https://www.gutenberg.org/files/22847/22847-h/images/103.jpg) agree: one wedge-shaped plot, a bent street, the temple facing west, the mosque near the east end and a striped tent before the south-east gate. The model moved to that plan. House divisions, the courts and the west gate are estimates. The view down the street is solved on that plan. It shows the dark timber house on the right at the corner between the wedge and the mosque. It also puts the fronts of the near north houses 1.5 to 3.5 m south of the small plan's line, which the skyline of plate 103 supports.
+* **North houses** (`cairo-north-1893.js`). Four houses are drawn one by one from the two photographs: a jettied house with a big bay and plank shutters, a pale house behind it, a narrow plain one, and the corner house with stepped corbels and a canopy on struts. Their depth, colours, hidden sides and goods are made up.
+* **The east gate.** Plate 103 shows a wall with a board of photographs and the words CATALOGUE NUMBER 18, with a tree and a lamp post before it. The height and thickness of the wall and the pictures on the board are estimates.
 
 ## Checks
 
@@ -29,5 +31,5 @@ Run `node tools/test_cairo_detail_1893.mjs`. Both tiers keep every vertex inside
 
 | Site geometry | Before | After |
 | --- | ---: | ---: |
-| Full triangles | 34,354 | 86,489 |
-| Light triangles | 11,388 | 17,243 |
+| Full triangles | 34,354 | 105,728 |
+| Light triangles | 11,388 | 18,720 |

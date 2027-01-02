@@ -1,7 +1,7 @@
 {
  "place": "Street in Cairo",
  "record": "midway_18",
- "method": "Plate 103 is fitted to the minaret, the roof steps and the tent, on the outlines of the coloured plan. The view down the street is placed by hand on the same plan: the mosque door, the arcade at the end and the dark timber house fall in place, and the near houses only roughly.",
+ "method": "Plate 103 is fitted to the minaret, the roof steps and the tent, on the outlines of the coloured plan. The view down the street is solved on the same plan: the corner of the dark timber house, the jamb of the mosque's corner arch, the arcade that closes the street, the end of the north row, and the vanishing line of the fronts.",
  "views": [
   {
    "id": "official-views-103",
@@ -42,7 +42,7 @@
      0
     ]
    ],
-   "note": "Clip everything nearer than 24 m when drawing this view."
+   "note": "Clip everything nearer than 30 m when drawing this view."
   },
   {
    "id": "picturesque-chicago-street",
@@ -56,19 +56,23 @@
     2576,
     3225
    ],
-   "camera": "placed by hand",
+   "camera": "solved on the plan",
    "note": "Used for shapes, counts and where light and dark fall. Its colours were added to the print and are not evidence.",
    "camera_image_px": [
     1100,
     1377
    ],
-   "focal_px": 1600,
-   "eye_en": [
-    3273,
-    -11041,
-    4.3
+   "principal_px": [
+    550,
+    618
    ],
-   "yaw_deg": 87.5,
+   "focal_px": 2026,
+   "eye_en": [
+    3280.2,
+    -11046.4,
+    4.74
+   ],
+   "yaw_deg": 76.6,
    "pitch_deg": 0,
    "roll_deg": 0
   }
@@ -76,7 +80,7 @@
  "plan": {
   "source_url": "https://chicagology.com/wp-content/themes/revolution-20/columbian2/streetsofcairo1893map.jpg",
   "sha256": "a0350116d561e2d33b1a5dbd3fb640f09d51f916a8b2abbe569868e28eb47e55",
-  "finding": "The coloured plan shows one wedge-shaped concession: a long north row, a south block with the mosque near its east end, a street bending between them with gates at the south-west and south-east, and stables along the east side. Plate 103 agrees. The model now follows these outlines; the temple faces west."
+  "finding": "The coloured plan shows one wedge-shaped concession: a long north row, a south block with the mosque near its east end, a street bending between them with gates at the south-west and south-east, and stables along the east side. Plate 103 agrees. The model now follows these outlines; the temple faces west. The view down the street and the skyline of plate 103 together put the fronts of the near north houses 1.5 to 3.5 m south of this small plan's line. The plan still fixes the wedge, the mosque corner, the dark house between them, the building at the end and the general line of the north row."
  },
  "differences": [
   {
@@ -117,14 +121,42 @@
   },
   {
    "what": "Dark timber house at the right of the street view stood taller and nearer, and hid the minaret",
-   "status": "open"
+   "status": "fixed"
   },
   {
    "what": "Stars and bands on the minaret drum are cut deeper in the plate",
    "status": "open"
   },
   {
-   "what": "Front of the Temple of Luxor against its own photograph: the picture could not be fetched",
+   "what": "Front of the Temple of Luxor against its own photograph: the picture could not be fetched on any try",
+   "status": "open"
+  },
+  {
+   "what": "Street too straight and broad: the near north houses now stand forward with a jettied bay, and the dark corner house closes the right side",
+   "status": "fixed"
+  },
+  {
+   "what": "Four north houses drawn alike; each now has its own storeys, bays, shutters, lattice and canopy",
+   "status": "fixed"
+  },
+  {
+   "what": "Gate at the east end drawn as a gap; plate 103 shows a wall with a board of photographs and CATALOGUE NUMBER 18, a tree and a lamp post before it",
+   "status": "fixed"
+  },
+  {
+   "what": "Marquee drawn with a flat top; plate 103 shows a ridge, an open south end and a dark underside",
+   "status": "fixed"
+  },
+  {
+   "what": "Lecture hall at the left of plate 103 drawn pale with garlands; the plate shows dark lapped boards, sash windows in casings and a trader's stall",
+   "status": "fixed"
+  },
+  {
+   "what": "The lamp post before the gate is the fair's own lantern pattern, a little plainer than the one in plate 103",
+   "status": "within tolerance"
+  },
+  {
+   "what": "A sliver of the German Village tower shows above the dark corner house in the street view. Plate 98 shows that the tower stood there",
    "status": "open"
   }
  ]

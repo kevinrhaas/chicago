@@ -424,7 +424,7 @@
      -0.0776962
     ]
    ],
-   "wheel_phase_rad": -0.01115,
+   "wheel_phase_rad": 0.02332,
    "note": "Refitted on the wheel, the Vienna Cafe, the white building and the Kilauea drum together."
   },
   {
@@ -507,7 +507,7 @@
    "status": "fixed"
   },
   {
-   "what": "The south-east exit stair shows beside the leg in the model and not in the street photograph",
+   "what": "A little of the south-east exit stair shows beside the leg in the model and not in the street photograph",
    "status": "open"
   },
   {
@@ -549,6 +549,34 @@
   {
    "what": "Kilauea's three flag poles, the shed at the right edge of plate 105, and the city blocks beyond the fence in plate 91",
    "status": "open"
+  },
+  {
+   "what": "Trees behind the wheel and in the back lots stood where plates 91 and 105 show open sky",
+   "status": "fixed"
+  },
+  {
+   "what": "Pele drawn as a smooth figure in front of the drum; she is now carved into the rough rock, with the trees of plate 105 before her",
+   "status": "fixed"
+  },
+  {
+   "what": "Striped tent and a low pale building with dark roofs and a small pale dome beside the wheel in the street photograph",
+   "status": "fixed"
+  },
+  {
+   "what": "A board ending in DINNER CO in the street photograph",
+   "status": "open"
+  },
+  {
+   "what": "Plate 105 puts the corner of Old Vienna about 6 m north of the printed plan",
+   "status": "open"
+  },
+  {
+   "what": "Ribs that fan out at the haunches of the arched girders",
+   "status": "open"
+  },
+  {
+   "what": "The side of Pele turned away from the camera",
+   "status": "not shown"
   }
  ]
 }

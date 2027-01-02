@@ -22,7 +22,7 @@ At the left edge of the same photograph, the curved sign has fragments ending in
 
 ## Moved to the plates (T-4953)
 
-Plate 105's camera, solved on the wheel, stood inside the old Kilauea plot. The drum now stands north-west of it, with the figure of Pele on lava rock against its south side and no second drum. The Vienna Café fits plates 91 and 105 together: a gable with turned-out eaves over a dark central entrance, short stairs and corner roof lanterns. Plate 105 alone wants a front 38 m wide and plate 91 wants less, so the model takes 33 m. The white balustraded building beside the café, the shingled umbrella roof, the chimney and the covered timber trestle of the Ice Railway are read from plate 91. Kilauea's three flag poles are not modelled.
+Plate 105's camera, solved on the wheel, stood inside the old Kilauea plot. The drum now stands north-west of it, with the figure of Pele against its south side and no second drum. She is carved half out of rough lava rock, and the trees of plate 105 stand in front of her. The side turned away from the camera is made up. The Vienna Café fits plates 91 and 105 together: a gable with turned-out eaves over a dark central entrance, short stairs and corner roof lanterns. Plate 105 alone wants a front 38 m wide and plate 91 wants less, so the model takes 33 m. The white balustraded building beside the café, the shingled umbrella roof, the chimney and the covered timber trestle of the Ice Railway are read from plate 91. Kilauea's three flag poles are not modelled.
 
 ## Repeating the comparison
 
