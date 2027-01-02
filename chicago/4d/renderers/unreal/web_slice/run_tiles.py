@@ -174,8 +174,9 @@ def water_rule(year) -> str:
 
 
 def far_layer(m: dict) -> dict | None:
-    """What the web lays over this year's ground with the distance. An export from before January 2027 has it in its pictures of the ground, where it lies at the visitor's feet too."""
-    if 'far_layer' not in m and (m.get('plants') or {}).get('sward'):
+    """What the web lays over this year's ground with the distance. An export from before January 2027 has it in its pictures of the ground, where it lies at the visitor's feet too, and names no layer; a later one always names it, if only as none.
+    Only years with packed ground plants can have it (flora.js, handFarSwardToGround)."""
+    if 'far_layer' not in m and m.get('plants'):
         raise tb.Refused('the pictures of this ground have the far prairie in them: export the year again')
     return m.get('far_layer')
 

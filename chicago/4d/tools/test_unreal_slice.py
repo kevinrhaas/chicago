@@ -1476,6 +1476,9 @@ class TownTurf(unittest.TestCase):
         self.assertEqual(run_tiles.far_layer({'far_layer': {'w': 1}, 'plants': {'sward': {}}}), {'w': 1})
         with self.assertRaises(run_tiles.tb.Refused):
             run_tiles.far_layer({'plants': {'sward': {'file': 'sward/far.bin'}}})
+        with self.assertRaises(run_tiles.tb.Refused):      # a tile in the town has no far clumps, and its ground was painted all the same
+            run_tiles.far_layer({'plants': {'tiles': {'e0_n-1': {}}}})
+        self.assertIsNone(run_tiles.far_layer({'far_layer': None, 'plants': {'tiles': {'e0_n-1': {}}}}))
 
     def test_the_grass_is_lit_as_the_web_lights_it(self):
         """Every number of the grass's light against the line of flora.js it comes from: a change there must be carried, not pass unseen."""
