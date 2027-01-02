@@ -479,6 +479,8 @@ mirrored or turned by one degree is refused, and so is one that holds no light.
   anew after 160 m, half a minute of 1812's wind. Without that they stretch, and in some minutes one stands before the sun; two copies faded into each
   other show every cloud double. The mirrored clouds would stand still all the same.
   They are also the clouds as seen from the start: the web marches them again where the visitor goes, and 230 m away one high up in 1835 stood some five degrees off.
+- **Not carried: a planet by day.** The web shows Venus in 1812's afternoon, a white dot of a few pixels 27 degrees up in the west (`night-sky.js`). The
+  picture is the sky's shader alone, and the layer of stars is left out of every export.
 - **Measured** in 1812 at 3840x2160 (M5 Max, editor binary, three runs each way by turns): 10.2 ms of the graphics chip with the web's sky, 10.05 with the engine's
   picture, and runs of the same build 0.4 apart, so no cost can be seen. Mean colour of the sky in 22 views of 1812, 1835 and 1933: within 13 levels of 255, most within 6; the share of cloud in 1812 within 0.02.
 
@@ -492,8 +494,8 @@ engine's live clouds are still in it, switched off (`Year_Clouds`).
 Not measured, or not checked:
 
 - The engine's own clouds, which still make the sky light, have a cover and density set by eye. A `clear` sky was never drawn.
-- What a leaf keeps and passes on, and what reeds and grass hand to their inside, is tuned at four views.
-  What a leaf passes on was not set anew when the crown light came.
+- What a leaf keeps and passes on, and what reeds and grass hand to their inside, was tuned at four views, before the crown light and
+  the web's sky came. Neither changed those numbers.
 
 Light comes through leaves, reeds and grass (`slice_rules.is_leaf`), yellower where the leaf is
 green; a petal passes on its own colour. Under a closed sky the inside of a stand of reeds
@@ -509,6 +511,7 @@ tip (`leaf-soft.js`); `M_Year_Leaves_Crown` wears both. The branch's reach is me
 size and before the wind. The web multiplies its sun and its sky apart. Here what a leaf sends back and lets through is multiplied by the
 beam's numbers, Lumen's sky with it, and the light the web gives a leaf whatever its shadow (0.22 of its colour, more on the sunward side and
 around a gap) glows by itself, as a share of Unreal's day round the crown: 1/(the web's sun x 0.40) of it for one unit of the web's light.
+That day is the sun and the sky light, which keeps its strength under the web's sky (above), so the one does not move the other.
 An estimated 0.61 stood for those terms before; only a near tree on one sheet keeps that, 0.60 with its leaf's share (`web_leaves.sky_share`),
 because the web gives it no crown light either. Street trees wear the crown light at every distance; past 44 m the web draws
 them as a picture with a shade of its own, which has none. The sunlit leaves of 1904's rows are a fifth to a half brighter than the web's there. A change in the web's lines stops the import, another number comes along by itself.
@@ -516,6 +519,11 @@ them as a picture with a shade of its own, which has none. The sunlit leaves of 
 Left out: the pigment the sky's light takes up in a shaded spray (a material here does not know its shadow), the lobes and the warm core
 of the light through a leaf (Unreal has its own, set by eye), the halo round a leaf before the sun, a card that thins out when seen from its
 edge (its shadow would thin with it), and the ridges of a leaf within 18 m.
+
+Under the web's own sky, in small exports of 1812 (nine tiles) and 1904 (eight), colour as red/green/blue (0 to 255), web then Unreal: the sunlit fifth of
+the leaves 92/117/23 and 107/127/34 with the sun behind, 63/90/31 and 68/92/34 toward it, 54/85/26 and 68/96/19 in a street of 1904; the
+shaded fifth 7/32/6 and 14/27/4, 5/28/7 and 7/20/5, 6/28/6 and 7/20/3. The sky changed nothing of the street's shade: the front of a house under the trees of 1904 had
+18/17/9 before and has 17/17/6, where the web has 47/47/46 (the known fault at the end).
 
 **Far trees change their detail where the web's do.** A wood 170 to 225 m away stood less than half as bright as on the web. It still
 wore the cards of the middle distance, whose leaves face every way, where the web has its tufts, which face outward. The engine
