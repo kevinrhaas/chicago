@@ -48,7 +48,7 @@ TRADE = ('63rd Street', 'Cottage Grove Avenue', 'Stony Island Avenue', 'Midway')
 
 # Official Views plate 91 looks north-east from a roof on 60th Street over the back of the
 # Ice Railway to the Ferris Wheel. Nothing but low shrubs stands in front of it (T-4953).
-PLATE_91 = Polygon([(3033, -11226), (3080, -11160), (3250, -11158)])
+PLATE_91 = Polygon([(3033, -11226), (3080, -11160), (3250, -11158), (3165, -11196)])
 
 
 def rectangle(e, n, w, d, bearing):

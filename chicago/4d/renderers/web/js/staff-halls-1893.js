@@ -10,7 +10,7 @@
 // Only buildings whose facing this project has a source for are listed: the great halls of the
 // Court, which the guide describes as one staff group, and the Stock Pavilion, white in the
 // Field Museum's print (SOUTH-ELEVATIONS.md). The two annexes behind Machinery and
-// Agriculture, the state houses and the Midway, where no source gives the facing or timber,
+// Agriculture, the state houses and the rest of the Midway, where no source gives the facing or timber,
 // brick and stone were real, are left to the colour rules.
 export const STAFF_HALLS_1893 = new Set([
   'manufactures_liberal_arts',
@@ -22,6 +22,10 @@ export const STAFF_HALLS_1893 = new Set([
   'exposition_music_hall',
   'exposition_casino',
   'stock_pavilion',
+  // T-4953. Midway fronts that a photograph shows in smooth plaster: the Street in Cairo and its
+  // neighbour the Persian building (plates 103 and 91 and the 1893 street photograph), the Kilauea
+  // drum and the Fire and Guard Station (plate 105).
+  'midway_18', 'midway_39', 'midway_10', 'midway_17',
 ]);
 
 /** The byte a staff hall's otherwise untagged vertex carries in `aFairObject`. Its low three
@@ -31,7 +35,7 @@ export const STAFF_TAG = 64;
 /** The same coat without the cast joints near the ground. Official Views 3 and 5 show the piers and
  *  pedestals of Manufactures smooth from the foot up. */
 export const SMOOTH_TAG = 128;
-export const SMOOTH_HALLS_1893 = new Set(['manufactures_liberal_arts']);
+export const SMOOTH_HALLS_1893 = new Set(['manufactures_liberal_arts', 'midway_18', 'midway_39', 'midway_10', 'midway_17']);
 
 /** Tag the triangles of `runs` ([first, end) in triangles, and the tag if not STAFF_TAG) in a per-vertex byte array, leaving
  *  every vertex that already carries a finish (glass, metal, wood, skylight) alone. */

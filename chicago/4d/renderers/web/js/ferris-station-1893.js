@@ -13,6 +13,7 @@ export function ferrisStation({access,e,n,base,box,beam,face,turned,light,levels
   const pt=(x,z)=>[e+x,n-z];
   const rect=(x,z,w,d)=>[pt(x-w/2,z-d/2),pt(x+w/2,z-d/2),pt(x+w/2,z+d/2),pt(x-w/2,z+d/2)];
   let serial=0;
+  const PLAIN=0xe0dccf; // whitewashed boards and canvas: fair-materials-1893.js lays no panel joints on this tint
   function barrier(x,z,w,d,h,part=0) {
     const id=part ? 'ferris_wheel:'+part : 'ferris_wheel:rail:'+(++serial);
     const fp=part && footprints.find(p=>p.id===id);
@@ -77,7 +78,7 @@ export function ferrisStation({access,e,n,base,box,beam,face,turned,light,levels
       const w=[4.87,2.59,3.44][j], z=5.155;
       const id='ferris_wheel:platform:'+s+':'+t+':'+j;
       const count=Math.ceil(top/.171), rise=top/count;
-      const landing=7.94, depth=[.385,.38,.36][j];
+      const landing=7.94, depth=(s>0 ? [.34,.29,.255] : [.385,.38,.36])[j];  // the street photograph shows sky where a longer south flight would stand
       const runs=Array.from({length:count},(_,k)=>depth+(j>0 && k===Math.floor(count/2) ? .72 : 0));
       const length=runs.reduce((a,b)=>a+b,0);
       // A solid line of deck polygons, exactly matching the tread noses.
@@ -229,18 +230,18 @@ export function ferrisStation({access,e,n,base,box,beam,face,turned,light,levels
   // with a row of lamps, and the painted hoarding. The photograph shows one unbroken wall with a single
   // narrow picket gate beside the hoarding. All six exit stairs come down behind it. Words the crowd or
   // the picture's edge cut off are completed from the parts that show.
-  const z=24.4, pale=0xc9c0ab, gate=[-2.2,-.7];
+  const z=24.4, pale=PLAIN, gate=[-2.2,-.7];
   function fence(x0,x1,z,sign) {
     const mid=(x0+x1)/2, w=x1-x0;
     barrier(mid,z,w,.16,2.55);
     box(mid,1.24,z,w,2.42,.05,pale);
     box(mid,2.5,z,w+.04,.13,.2,rail);
-    box(mid,1.2,z+sign*.035,w,.05,.03,0xa79e8a);
+    box(mid,1.2,z+sign*.035,w,.05,.03,0xb3ab99);
     for (const y of [.5,2]) box(mid,y,z-sign*.06,w,.11,.07,rail);
     const posts=Math.max(1,Math.round(w/2.4));
     for (let i=0;i<=posts;i++) box(x0+w*i/posts,1.25,z-sign*.08,.1,2.5,.1,rail);
     if (light) return;
-    for (let x=x0+.16;x<x1;x+=.16) { const q=z+sign*.029, p=[[x-.006*sign,.05,q],[x+.006*sign,.05,q],[x+.006*sign,2.43,q],[x-.006*sign,2.43,q]]; face(0xaaa08b,...p); }
+    for (let x=x0+.16;x<x1;x+=.16) { const q=z+sign*.029, p=[[x-.006*sign,.05,q],[x+.006*sign,.05,q],[x+.006*sign,2.43,q],[x-.006*sign,2.43,q]]; face(0xbfb8a8,...p); }
     for (let x=x0+.5;x<x1;x+=1.5) { box(x,2.62,z,.035,.12,.035,steel); box(x,2.73,z,.075,.1,.075,ivory); }
   }
   function hoarding(mid,z,sign,width) {
@@ -264,6 +265,38 @@ export function ferrisStation({access,e,n,base,box,beam,face,turned,light,levels
     for (const q of gate) box(q,1.34,z,.16,2.68,.2,rail);
   }
   hoarding(-5.75,z,1,5.75);
+  // Two long boards stand along the cap by the lamp, one lettered and one too pale to read. The
+  // lettered one is cut by the lamp post; its last word is completed from the parts that show.
+  box(11.1,2.83,z-.06,2.2,.5,.04,PLAIN); box(14.3,2.83,z-.06,4.1,.5,.04,PLAIN);
+  title(1,'PARISIAN CONFECTIONS',11.1,2.72,z-.035,2.05,.24,navy,'sans');
+  // Behind the boards, a gabled tent: broad stripes on its near slope at the north end, plain canvas
+  // beyond, a white front with a dark opening, and a dark gable toward the street. The camera sets it
+  // three metres farther east, where the last stair comes down; its back is ours.
+  {
+    const l=11.95, r=14.55, mid=(l+r)/2, n=12.3, f=19.5, eave=3.7, top=5.1, out=.22, stripe=0x77736a, black=0x2c2a27;
+    barrier(mid,(n+f)/2,r-l,f-n,eave);
+    box(mid,.06,(n+f)/2,r-l,.12,f-n,board);
+    const both=(tint,...q)=>{ face(tint,...q); face(tint,...q.reverse()); };
+    const wall=(tint,a,b,c,d)=>face(tint,a,b,c,d);
+    const bays=light?8:16, step=(f-n)/bays;
+    for (let i=0;i<bays;i++) {
+      const a=n+i*step, b=a+step, k=Math.floor((a-n+.01)/.9), tint=a<n+4.4&&k%2 ? stripe : PLAIN, droop=.05*Math.sin(Math.PI*(i+.5)/bays);
+      both(tint,[l-out,eave-.1-droop,a],[l-out,eave-.1-droop,b],[mid,top,b],[mid,top,a]);
+      both(k%2&&a<n+4.4 ? stripe : PLAIN,[mid,top,a],[mid,top,b],[r+out,eave-.1,b],[r+out,eave-.1,a]);
+      both(tint,[l-out,eave-.38-droop,a],[l-out,eave-.38-droop,b],[l-out,eave-.1-droop,b],[l-out,eave-.1-droop,a]);
+    }
+    // the front toward the fork: canvas walls either side of a counter
+    for (const [a,b] of [[n,n+1.5],[n+3.1,f]]) wall(PLAIN,[l,.1,a],[l,.1,b],[l,eave,b],[l,eave,a]);
+    wall(PLAIN,[l,.1,n+1.5],[l,.1,n+3.1],[l,1,n+3.1],[l,1,n+1.5]);
+    wall(black,[l+.5,1,n+1.4],[l+.5,1,n+3.2],[l+.5,eave,n+3.2],[l+.5,eave,n+1.4]);
+    box(l-.1,1.03,n+2.3,.5,.06,1.7,rail);
+    wall(black,[l-.02,1.5,n+.45],[l-.02,1.5,n+.95],[l-.02,2.7,n+.95],[l-.02,2.7,n+.45]);
+    for (const q of [n+.06,n+1.5,n+3.1,f-.06]) box(l+.02,eave/2,q,.1,eave,.1,rail);
+    // ends and back
+    wall(black,[l,.1,f],[r,.1,f],[r,eave,f],[l,eave,f]); face(black,[l,eave,f],[r,eave,f],[mid,top-.04,f]);
+    wall(PLAIN,[r,.1,n],[l,.1,n],[l,eave,n],[r,eave,n]); face(PLAIN,[r,eave,n],[l,eave,n],[mid,top-.04,n]);
+    wall(PLAIN,[r,.1,f],[r,.1,n],[r,eave,n],[r,eave,f]);
+  }
   // the same board repeated by the ticket side, beyond the last stair
   fence(18.2,22.6,-21,-1);
   hoarding(20.4,-21,-1,4.25);

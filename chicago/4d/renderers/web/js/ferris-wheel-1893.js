@@ -139,13 +139,15 @@ export function createCustom(building, ground, confidence, detail, access={}) {
   function face(tint,a,b,c,d) {
     const k=positions.length/3;
     rgb.setHex(tint);
-    const nz=Math.sign((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]));
-    for (const p of [a,b,c,d]) {
+    const u=b.map((v,i)=>v-a[i]), w=c.map((v,i)=>v-a[i]);
+    const out=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]], size=Math.hypot(...out)||1;
+    for (const p of d?[a,b,c,d]:[a,b,c]) {
       positions.push(...p);
-      normals.push(0,0,nz);
+      normals.push(out[0]/size,out[1]/size,out[2]/size);
       colors.push(rgb.r,rgb.g,rgb.b);
     }
-    indices.push(k,k+1,k+2,k,k+2,k+3);
+    indices.push(k,k+1,k+2);
+    if (d) indices.push(k,k+2,k+3);
   }
   // A turned fitting about a vertical line: [height, radius] from the bottom up.
   function turned(x,z,rings,sides,tint) {

@@ -701,7 +701,8 @@ export async function createStreetTrees({
           const kinds = [];
           let slot0 = 0;
           for (const g of poolK ? outerKinds : []) {
-            const kSpec = habit(outerSpec(g.id, wantMode, date), wantMode, wantDetail);
+            const own = outerSpec(g.id, wantMode, date);
+            const kSpec = habit(jackson ? jackson.deeper(own) : own, wantMode, wantDetail); // dark against the sky in plates 91 and 105
             const k = Math.max(8, Math.round(poolK * g.rows.length / outer.length));
             for (let i = 0; i < k; i++) grown.add(kSpec, 1e5 + (slot0 + i) * 7, 0, 1e5, 1, { pool: true });
             kinds.push({ g, spec: kSpec, start: slot0, k });
