@@ -16,7 +16,7 @@
  * Files go back over POST /__tiles/put/<name>; the node side decides what to write.
  */
 import * as THREE from 'three';
-import { stepOf, nearNought, oneCorner, strayed, toHorizon } from '/__tiles/texture_positions.js';
+import { stepOf, nearNought, oneCorner, strayed, toHorizon, colourUnderCut } from '/__tiles/texture_positions.js';
 import { triangleCounter, buildingsDrawn, notDrawnBecause, modelTriangles, whyLess, whyHidden, burntBlocks, boxesLayer, stepsLayer, walkLayer, levelsLayer, coloursLayer, edgesLayer, housesLayer } from '/__tiles/web_drawing.js';
 import { ruinsLayer, chars, cutBox, charBaker, evenLight } from '/__tiles/still_layers.js';
 
@@ -144,11 +144,11 @@ export function writeGlb({ meshes = [], materials = [], textures = [], extras = 
 
 function materialPort(renderer, notes) {
   const readQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
-    uniforms: { map: { value: null }, srgb: { value: 0 } },
+    uniforms: { map: { value: null }, srgb: { value: 0 }, lod: { value: 0 } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
-    fragmentShader: `uniform sampler2D map; uniform float srgb; varying vec2 vUv;
+    fragmentShader: `uniform sampler2D map; uniform float srgb, lod; varying vec2 vUv;
       vec3 enc(vec3 c){ return mix(c * 12.92, 1.055 * pow(c, vec3(1.0/2.4)) - 0.055, step(0.0031308, c)); }
-      void main(){ vec4 c = textureLod(map, vUv, 0.0); gl_FragColor = vec4(srgb > 0.5 ? enc(c.rgb) : c.rgb, c.a); }`,
+      void main(){ vec4 c = textureLod(map, vUv, lod); gl_FragColor = vec4(srgb > 0.5 ? enc(c.rgb) : c.rgb, c.a); }`,
     depthTest: false, depthWrite: false, toneMapped: false, blending: THREE.NoBlending }));
   readQuad.frustumCulled = false;
   const readScene = new THREE.Scene(); readScene.add(readQuad);
@@ -164,11 +164,19 @@ function materialPort(renderer, notes) {
     let out = null;
     if (w0 && h0 && !t.isDataArrayTexture && !t.isData3DTexture && !t.isCubeTexture && !t.isCompressedArrayTexture) {
       const pot = (v) => Math.min(2048, 2 ** Math.round(Math.log2(Math.max(1, v))));
-      const w = pot(w0), h = pot(h0), rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.UnsignedByteType, depthBuffer: false });
+      const w = pot(w0), h = pot(h0);
       readQuad.material.uniforms.map.value = t; readQuad.material.uniforms.srgb.value = linear || t.colorSpace === THREE.SRGBColorSpace ? 1 : 0;
-      const prev = renderer.getRenderTarget();
-      renderer.setRenderTarget(rt); renderer.render(readScene, readCam); renderer.setRenderTarget(prev);
-      const px = new Uint8Array(w * h * 4); renderer.readRenderTargetPixels(rt, 0, 0, w, h, px); rt.dispose();
+      const at = (lod, w, h) => {
+        const rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.UnsignedByteType, depthBuffer: false }), prev = renderer.getRenderTarget(); readQuad.material.uniforms.lod.value = lod;
+        renderer.setRenderTarget(rt); renderer.render(readScene, readCam); renderer.setRenderTarget(prev);
+        const px = new Uint8Array(w * h * 4); renderer.readRenderTargetPixels(rt, 0, 0, w, h, px); rt.dispose(); return px;
+      };
+      let px = at(0, w, h);
+      // Its maker's own smaller copies, each read at its own size, where the picture has parts that do not show.
+      if (t.mipmaps?.length > 1 && px.some((v, i) => i % 4 === 3 && v === 0)) {
+        const mips = []; for (let k = 1; k < t.mipmaps.length; k++) { const mw = Math.max(1, w0 >> k), mh = Math.max(1, h0 >> k); mips.push({ w: mw, h: mh, px: at(k, mw, mh) }); }
+        const was = px; px = colourUnderCut(px, w, h, mips); if (px !== was) (notes.colourUnderCut ??= new Set()).add(t.name || `${w0}x${h0}`);
+      }
       let opaque = true; for (let i = 3; i < px.length; i += 4) if (px[i] !== 255) { opaque = false; break; }
       out = { w, h, px, opaque, hash: await sha(`${w}x${h}`, px) };
     } else notes.texturesDropped = (notes.texturesDropped || 0) + 1;
@@ -1416,7 +1424,7 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
   if (unsettled.size) throw new Error(`a picture's positions lie too far from nought for Unreal's 16 bits, and it does not repeat by a whole number: ${[...unsettled].map(([k, n]) => `${k}: ${n} triangles`).sort().join('; ')}`);
   mark('library');
   const crowns = await import('/renderers/web/js/tree-instances.js').then((x) => x.liveCrowns?.().length).catch(() => null);
-  notes.liveCrowns = crowns; notes.shaderPatched = [...notes.shaderPatched].sort(); notes.linearColours = [...(notes.linearColours ?? [])].sort(); notes.layersSkipped.sort(); notes.baked = bake.count; notes.ms = marks; notes.rounded = rounded;
+  notes.liveCrowns = crowns; notes.shaderPatched = [...notes.shaderPatched].sort(); notes.linearColours = [...(notes.linearColours ?? [])].sort(); if (notes.colourUnderCut) notes.colourUnderCut = [...notes.colourUnderCut].sort(); notes.layersSkipped.sort(); notes.baked = bake.count; notes.ms = marks; notes.rounded = rounded;
   out.layers = [...seen].sort();
   // Toward the sun, and named places with the height the web stands a visitor at.
   out.sun = a.world?.direction?.toArray?.().map(r5) ?? null;

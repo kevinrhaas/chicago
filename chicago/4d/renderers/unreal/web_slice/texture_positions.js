@@ -99,3 +99,18 @@ export function oneCorner(attributes, i, j) {
   }
   return true;
 }
+
+/** A cut-out picture whose maker brought smaller copies of it along, in which a colour does not fade into the black of what is cut away. Unreal makes
+ *  its own copies from the whole picture alone, by plain averaging. So each pixel of it that does not show at all (alpha 0) takes the colour of the finest copy
+ *  that has something to show at that place. Nothing else changes: no alpha, and no pixel that shows. `mips`: [{ w, h, px }], finest first. */
+export function colourUnderCut(px, w, h, mips) {
+  let out = px;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const at = (y * w + x) * 4; if (px[at + 3]) continue;
+    for (const m of mips) {
+      const from = (Math.min(m.h - 1, Math.floor((y + 0.5) / h * m.h)) * m.w + Math.min(m.w - 1, Math.floor((x + 0.5) / w * m.w))) * 4; if (!m.px[from + 3]) continue;
+      if (out === px) out = px.slice(); for (let c = 0; c < 3; c++) out[at + c] = m.px[from + c]; break;
+    }
+  }
+  return out;
+}

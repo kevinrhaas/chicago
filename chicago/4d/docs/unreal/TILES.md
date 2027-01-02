@@ -202,6 +202,10 @@ the code that draws a layer is the code that exports it, and nothing is placed h
 - **Pictures keep every colour.** A browser's canvas multiplies a colour by its alpha and loses it where that is near nought. The pavings
   of 1893 keep their dust in alpha and are not see-through, and came out with black, red and yellow specks. A picture that a canvas would
   change is written by the exporter itself (`exactPng`); all others keep the bytes they had.
+- **Cut-out pictures with smaller copies of their own** (garden leaves, thickets, tree leaves). In the web's hand-made mips a colour does not fade into the
+  black of what is cut away, and only the whole picture is exported. So there each pixel with alpha 0 takes the colour of the finest mip that shows
+  something at that place (`texture_positions.js`, `colourUnderCut`); no other pixel changes. Without it garden leaves came out 12% too dark at mip 6 and thickets 17%.
+  `notes.colourUnderCut` names the pictures.
 - **The weeds by the rails.** 1904's tufts (`railway-tufts`, 202,160) are crossed cards whose normal points up on both faces, so the
   web lights them as it lights the ground they stand on, and it draws no shadow of them. Here they had worn the leaf surface,
   whose normal turns with the face that is seen: most of them stood nearly black. They have a surface of their own,
