@@ -128,7 +128,9 @@ const ACTORS = Object.freeze({
     'sabine_wagon_north_water_1835',
     'jones_wagon_north_side_1835',
   ]),
-  1904: new Set(['prairie_driven_brougham_loop_1904']),
+  // T-4956: and the other three broughams, whose wheels were heard and not their hoofs.
+  1904: new Set(['prairie_driven_brougham_loop_1904', 'prairie_driven_brougham_north_loop_1904',
+    'prairie_driven_brougham_south_loop_1904', 'prairie_driven_brougham_glessner_1904']),
   // T-3865: the 1871 city's thirteen driven teams (data/transport/driven/loops.json).
   1871: new Set(['express_wagon_state_madison_1871', 'milk_wagon_court_house_1871', 'express_wagon_clark_dearborn_1871',
     'hotel_baggage_wagon_wells_1871', 'grocer_wagon_lake_street_1871', 'brewery_wagon_canal_1871', 'milk_wagon_west_madison_1871',

@@ -10,7 +10,7 @@ export function mayStartEarly({ nav = globalThis.navigator, transfer = false } =
   return !!transfer;
 }
 export function createSound({ audio = () => null, unlock = null, early = false,
-  settings = () => null, scene = () => '', environment = () => ({}), workEnvironment = () => ({}), journey = null,
+  settings = () => null, scene = () => '', environment = () => ({}), workEnvironment = () => ({}), people = () => null, journey = null,
   jaunt = () => null, closingLeft = () => null, roam = () => null,
   // T-4037: the walls between the listener and the town's sounds (sound-walls.js), a getter.
   walls = null,
@@ -38,7 +38,7 @@ export function createSound({ audio = () => null, unlock = null, early = false,
       master = ctx.createGain(); effects = ctx.createGain(); bed = ctx.createGain(); music = ctx.createGain(); speech = ctx.createGain();
       master.gain.value = 0; music.gain.value = 0;
       master.connect(ctx.destination); effects.connect(master); bed.connect(master); music.connect(master); speech.connect(master);
-      recorded = recordings({ ctx, ambience: bed, effects, music, environment, workEnvironment, ...(walls ? { walls } : {}) });
+      recorded = recordings({ ctx, ambience: bed, effects, music, environment, workEnvironment, people, ...(walls ? { walls } : {}) });
       ctx.addEventListener?.('statechange', sync);
     }
     // T-3922: a tap's resume settles after the tap, so inside it the context counts as running:
@@ -86,6 +86,10 @@ export function createSound({ audio = () => null, unlock = null, early = false,
   return { sync, apply: sync, setting: key => { if (key == null || /^sound/.test(key)) sync(); },
     transportFrame({ active: visible = true } = {}) {
       recorded?.transportFrame?.({ active: visible && effectsFrameActive() });
+    },
+    /** T-4956: the visitor's own steps (footsteps.js). */
+    stepFrame(footing, dt, camera) {
+      recorded?.stepFrame?.(!!footing && effectsFrameActive(), footing ?? null, dt, camera);
     },
     workFrame({ active: visible = true } = {}) {
       recorded?.workFrame?.({ active: visible && effectsFrameActive() });

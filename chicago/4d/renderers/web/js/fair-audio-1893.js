@@ -288,7 +288,7 @@ export function createFairAudio({ ctx, output, catalog, environment, decodeAudio
     return { source, gain, filter, pan };
   }
   function ease(v, target) {
-    const heard = walls && target.at ? wallsHeard(walls, target.at) : null;
+    const heard = walls ? wallsHeard(walls, target.at ?? null) : null;
     v.gain.gain.setTargetAtTime(target.gain * duck * (heard?.gain ?? 1), ctx.currentTime, .5);
     const top = Math.min(finite(target.lowpassHz) ? target.lowpassHz : 18000, heard?.hz ?? Infinity);
     v.filter.frequency.setTargetAtTime(top, ctx.currentTime, .5);

@@ -21,7 +21,7 @@ const FAR_MINOR_M=900;
 const FAR_HOUSE_M=1500;
 /** The detail ring's radius at Light, metres (see the rings' load below). */
 const LIGHT_RING_M = 60;
-import { dressStreetSurfaces, STREET_DECAL_ORDER, snowKind } from './street-surfaces-1871.js';
+import { dressStreetSurfaces, STREET_DECAL_ORDER, snowKind, STONE_FLAG_FRONTAGES } from './street-surfaces-1871.js';
 /** The viaduct draws after every street decal (their orders run to 10.33), so none shows through its deck. */
 const VIADUCT_ORDER=10.5;
 /** T-4154: the infrastructure's plank floors (quays, bridge decks, tenders' floors) are drawn from
@@ -1041,6 +1041,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   // Build once, after raised walks, steps and the viaduct have supplied their floors.
   const floors=createContextFloorIndex([...(doc.walk_surfaces ?? []),...(surfacing.floors ?? []),...(viaductBuilt?.floors ?? []),...aprons]);
   out.floorHeight=floors.heightAt;
+  out.flagFrontages=STONE_FLAG_FRONTAGES;   // T-4956: which of those walks are stone, for the sound of a step
   out.census.floorCells=floors.cells;
   // T-3843: the street meshes are merged city-wide, one per surface and layer, so every view
   // drew every street of the city (some 315,000 triangles on the light tier at each stop),

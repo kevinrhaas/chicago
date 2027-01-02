@@ -770,6 +770,17 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
     state,
     /** The walk surface (decks included) — exposed for the route planner. */
     surfaceAt,
+    /** T-4956: the deck underfoot at (e, n), for the sound of a step: the top one at the height `y`
+     *  the visitor stands at, or with no height the top one that nothing walks beneath. */
+    deckAt(e, n, y = null) {
+      let best = null, top = -Infinity;
+      for (const d of decksNear(e, n)) {
+        if (d.wall || (y === null && d.allowUnder) || !inside(e, n, d.pts)) continue;
+        const h = deckHeightAt(d, e, n);
+        if (Number.isFinite(h) && h > top && (y === null || Math.abs(h - y) < .2)) { best = d; top = h; }
+      }
+      return best;
+    },
     /** T-3553: who is solid — `(e, n, y0, y1) => [{ e, n, r }]`, or null for nobody. */
     /** Spatially indexed context buildings, queried only around the current step. */
     setContextFootprints(fn) { contextFootprints = typeof fn === 'function' ? fn : null; },

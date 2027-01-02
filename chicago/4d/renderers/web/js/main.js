@@ -2027,7 +2027,9 @@ const loadSound = (early = false) => (api.soundReady ??= import('./sound.js')
       flora: api.flora, faunaZones: api.fauna?.records, time: api.timeOfDay?.current,
       // T-3585: 1904's nature sounds perch in the parkway elms the scene draws.
       streetTrees: api.streetTrees?.records,
-      transport: api.townTransport?.audioSources ?? [],
+      // T-4956: the teams, 1871's horse cars and carriages, and what the wheels are on.
+      transport: api.carSources ? [...(api.townTransport?.audioSources ?? []), ...api.carSources()] : api.townTransport?.audioSources ?? [],
+      roadAt: api.footing ? (e, n) => api.footing.road(e, n) : null,
       sunElevation: api.world?.sun?.elevationDeg,
       // T-3865: 1871's fire, crowd and bell (city-audio.js), read only by that layer.
       groundAt: (e, n) => api.terrain?.surfaceHeight?.(e, n),
@@ -2055,6 +2057,7 @@ const loadSound = (early = false) => (api.soundReady ??= import('./sound.js')
       get crowd() { return api.camera?.position ? fairCrowdHeard(api.camera.position).people : 0; },
       get room() { return api.interiorEntry?.room ?? null; } }),
     walls: () => api.soundWalls ?? null, // T-4037: heard through the walls between
+    people: () => api.humans?.actors, // T-4956: whose steps are heard near
     workEnvironment: () => {
       const time = api.timeOfDay?.current, [h, m] = String(time?.hhmm ?? '').split(':').map(Number);
       return { scene: YEAR, date: time?.date, hour: Number.isFinite(h) ? h + (m || 0) / 60 : null,
@@ -13608,6 +13611,14 @@ async function boot() {
   // the helm, a saddle): the frame governor then keeps every frame's shadow fresh, because the
   // horses, the teamster and the wagon beside the eye move with it (frame-governor.js).
   let visitorCarried = false;
+  // T-4956: what is underfoot, for the sound of the visitor's steps (underfoot.js, footsteps.js).
+  void Promise.all([import('./underfoot.js'), import('./rain-wet.js')]).then(([{ createUnderfoot, createFooting, createCarSources }, { WET_UNIFORMS }]) => {
+    const underfoot = createUnderfoot({ year: YEAR, deckAt: walker.deckAt, context: () => api.contextCity, grid: streetGrid.grid, surfaces: streetGrid.surfaces,
+      worn: swardBlocked, zoneAt: (e, n) => api.flora?.zoneAt?.(e, n), room: () => api.interiorEntry?.room, place: () => api.soundWalls?.state?.place,
+      snow: () => seasonUniforms.uChiSnow.value, wet: () => WET_UNIFORMS.chiWetP.value.x });
+    api.footing = createFooting({ underfoot, walker, riding: () => travel.state.phase !== 'idle' && ['wagon', 'horse'].includes(travel.state.mode) });
+    if (YEAR === '1871') api.carSources = createCarSources({ rail: () => api.horseRailway, eye: () => api.camera?.position });
+  }).catch((error) => { problems.push(`footing: ${error.message}`); });
   let pendingPreset = null;
   function tick(floraBudget = FLORA_SLICE_MS, force = false) {
     // Keep visual simulation stable, but do not make a visitor crawl in direct
@@ -13885,6 +13896,7 @@ async function boot() {
     // Contacts follow the loaded horses' accepted gait advance in this frame.
     // Held/hidden frames clear the baseline rather than replaying missed steps.
     api.sound?.transportFrame({ active: !visualHeld && visualDt > 0 });
+    api.sound?.stepFrame?.(visualHeld ? null : api.footing?.read(visitorCarried), elapsed, camera); // T-4956
     // T-3673: where you stand, against the places' footprints, about once a second.
     if ((metFoundAt += elapsed) >= 1) { metFoundAt = 0; try { api.metFound?.tick(); } catch { /* a count never stops the town */ } }
     // T-3445: the first time the key offers something, once per device, what it is.
