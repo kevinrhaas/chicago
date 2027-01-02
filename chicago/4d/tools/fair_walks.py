@@ -453,6 +453,8 @@ def compile_walks(year, context, water, neighborhood=(), sidewalks=(), earth=(),
     # close by a building later (Hollywood's, beside the Pabst Casino) does not turn that
     # building's door away from the walk it already served.
     aloof = []
+    # T-4953: a walk marked "edging": false has plain gravel margins (Ho-o-den, plate 55).
+    plain = []
     for district in DIRECTORIES[year]:
         survey = read(sources / (district + '-walks.json'))
         if not survey['features'] or not survey['notes']:
@@ -483,6 +485,8 @@ def compile_walks(year, context, water, neighborhood=(), sidewalks=(), earth=(),
             if year == '1893':
                 kind = (surface(district) or SURFACES_1893)[kind]
             layers[kind].append(band)
+            if f.get('edging') is False:
+                plain.append(band)
             if f.get('door_walks') is False:
                 aloof.append(band)
             if 'bend_radius_m' in f:
@@ -548,7 +552,10 @@ def compile_walks(year, context, water, neighborhood=(), sidewalks=(), earth=(),
     # A fair with no such pool keeps its walks exactly as they were compiled before.
     inner = (whole if pool.is_empty else whole.union(pool)).buffer(-.42, join_style='mitre', mitre_limit=2)
     finishes = {'edging': whole.difference(inner)}
-    finishes.update({k: v.intersection(inner) for k, v in plans.items()})
+    if plain:
+        finishes['edging'] = set_precision(finishes['edging'].difference(unary_union(plain).buffer(.03)), .01)
+    border = finishes['edging']
+    finishes.update({k: v.intersection(inner) if not plain else v.difference(border) for k, v in plans.items()})
     if year == '1933':
         # The pageant railway has its own bed, ties and rails. Cut the
         # finished paving after edging so there is no brick stripe in

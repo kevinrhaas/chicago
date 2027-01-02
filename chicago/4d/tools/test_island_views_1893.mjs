@@ -67,17 +67,18 @@ for(const detail of ['full','light']) {
       const [c,d,a,b]=site.parts[3].pts;
       const w=length(a,b),h=length(a,d);
       const face=(x,z)=>a.map((v,j)=>(v+(.5+x/w)*(b[j]-v))*(1-z/h)+(d[j]+(.5+x/w)*(c[j]-d[j]))*z/h);
-      const step=(w-3.34)/6;
-      for(let i=0;i<6;i++) {
-        const x=step*(i-2.5);
+      // T-4953: plate 55 shows five two-metre bays. Their posts stand 2.12 m inside the eave.
+      const step=(w-4.24)/5;
+      for(let i=0;i<5;i++) {
+        const x=step*(i-2);
         // Looking up from the veranda, the eave returns to the
         // beam before the flared roof rises above the screen.
         ray.set(point(face(x,.57),2.1),new THREE.Vector3(0,1,0));
         const [soffit]=ray.intersectObject(piece);
         assert.ok(soffit && soffit.point.y>4.26 && soffit.point.y<4.48,'detached eave');
         const blank=i===2||i===3;
-        near(depth(face,x,2),blank?1.646:1.577,'south screen');
-        near(depth(face,x,.968),blank?1.634:1.546,'screen track');
+        near(depth(face,x,2),blank?2.096:2.027,'south screen');
+        near(depth(face,x,.968),blank?2.084:1.996,'screen track');
       }
       // The planting is behind the surveyed edge and below the deck.
       for(const i of [2,8,10,16,23]) {

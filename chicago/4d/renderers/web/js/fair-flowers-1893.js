@@ -464,14 +464,29 @@ export function fairFlowers(kind,tint,light,close) {
     // Across the lagoon the same bush is a fine-grained mound (plate 57).
     // Cover the clumps with short leaves instead of a few large ones.
     if (!close&&!hedge) {
-      const count=light?100:260;
+      // Full detail cuts whole twigs from cards (see fair-plant-season.js).
+      if (!light) {
+        for(let i=0;i<46;i++) {
+          const a=i*2.39996, t=(i+.5)/46, k=sin(i*12.9898), c=cos(a), s=sin(a);
+          const r=(.5+.09*bank(a))*Math.sqrt(Math.max(.04,1-((t-.28)/.76)**2));
+          const lift=t>.72?.9:t>.35?.4+.3*k:-.15+.2*k, g=Math.hypot(1,lift), m=.5*sin(a*3);
+          const e=[c/g,lift/g,s/g], b=[-s*cos(m)-c*sin(m)*e[1],sin(m)/g,c*cos(m)-s*sin(m)*e[1]];
+          const len=.34*(1+.18*k), o=[.05*t+.6*r*c,Math.max(.03,.05+.85*t),.6*r*s];
+          const p=(w,v)=>[...o.map((q,n)=>q+e[n]*len*v+b[n]*len*.6*w),w,20+v];
+          const color=(t>.4+.3*k?sunlit:shaded)[i%3], shade=.66+.5*t;
+          tri(p(-1,0),p(1,0),p(1,1),color,.66*shade,.66*shade,1.1*shade);
+          tri(p(-1,0),p(1,1),p(-1,1),color,.66*shade,1.1*shade,1.1*shade);
+        }
+        return;
+      }
+      const count=100;
       for(let i=0;i<count;i++) {
         seed=Math.imul(i+1,0x9e3779b1)>>>0;
         const a=i*2.39996, t=(i+.5)/count, k=rand()*2-1;
         const r=(.515+.09*bank(a)+.055*k)*Math.sqrt(Math.max(.02,1-((t-.3)/.72)**2));
         const y=.09+(.9+.04*bank(a))*t, c=cos(a), s=sin(a);
         const p=(out,side,up)=>[.05*t+(r+out)*c-side*s,Math.max(.018,y+up),(r+out)*s+side*c];
-        const len=(light?.22:.17)*(1+.25*k), width=len*.29;
+        const len=.22*(1+.25*k), width=len*.29;
         const lean=(rand()-.5)*1.3, up=rand()<.3+.4*t?.7:-.55;
         const color=pick(rand()<.15+.72*t?sunlit:shaded), shade=.66+.5*t;
         tri([...p(-.02,-width,0),-1,0],[...p(-.02,width,.02*k),1,0],

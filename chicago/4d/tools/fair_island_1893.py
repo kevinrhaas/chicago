@@ -403,6 +403,8 @@ def island_borders(rows):
             if west <= e <= east and south <= n <= north and patch.covers(Point(e, n)):
                 if kind == 'deciduous' and 'trees' in group:
                     continue
+                if kind in group.get('clear', ()):
+                    continue
                 if kind in group['caps']:
                     # Retain shorter plants. Stagger the tops of taller
                     # clumps with the existing seeded variation in yaw.
@@ -410,7 +412,7 @@ def island_borders(rows):
                     row[3] = min(h, round(lo+(hi-lo)*(.5+.5*sin(yaw*tau/360)), 2))
             keep.append(row)
         rows[:] = keep
-        for kind, sites in [('deciduous', 'trees'), ('shrub', 'shrubs')]:
+        for kind, sites in [('deciduous', 'trees'), ('shrub', 'shrubs'), ('willow', 'willows')]:
             for e, n, h in group.get(sites, []):
                 rows.append([kind, e, n, h, round(137.5*(e+n)) % 360, None, 0, 0])
 
@@ -430,6 +432,8 @@ def island_thickets(context, water, planted):
     groups = [Polygon(g['outline']) for g in read(TRACES / 'wooded-island.json')['borders']
               if g['caps'].get('willow', [9, 9])[1] < 1.8]
     low = unary_union(groups).buffer(3)
+    limits = [(Polygon(g['outline']), g['bank_m']) for g in read(TRACES / 'wooded-island.json')['borders']
+              if 'bank_m' in g]
     furniture = [outline(k, e, n, h, y, w, d).buffer(.4) for k, e, n, h, y, _, w, d in planted
                  if k not in ('deciduous', 'shrub', 'willow', 'rush', 'elm', 'poplar')
                  and island.contains(Point(e, n))]
@@ -452,6 +456,9 @@ def island_thickets(context, water, planted):
         # Keep the recorded view lines open over a low fringe.
         if kind == 'willow' and views.distance(root) < h:
             h = .9+.35*rng.random()
+        # A photograph that shows a wall or a walk behind the bank limits the thicket there.
+        if kind == 'willow':
+            h = min([h, *(top*(.8+.2*rng.random()) for patch, top in limits if patch.contains(root))])
         h = round(h, 2)
         if clear.distance(root) < 1.18*h+.32:
             return
