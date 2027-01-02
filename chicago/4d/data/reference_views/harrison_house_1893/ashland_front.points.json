@@ -1,0 +1,218 @@
+{
+ "image_px": [
+  1600,
+  934
+ ],
+ "points": [
+  {
+   "name": "door centre line, second-floor sill",
+   "uvy": [
+    -10.0,
+    -25.1,
+    6.1
+   ],
+   "px": [
+    792.8,
+    572.5
+   ]
+  },
+  {
+   "name": "south window pair, sill",
+   "uvy": [
+    -10.0,
+    -29.490000000000002,
+    6.1
+   ],
+   "px": [
+    648.3,
+    577.1
+   ]
+  },
+  {
+   "name": "south window pair, head",
+   "uvy": [
+    -10.0,
+    -29.490000000000002,
+    8.6
+   ],
+   "px": [
+    648.3,
+    484.0
+   ]
+  },
+  {
+   "name": "middle window pair, head",
+   "uvy": [
+    -10.0,
+    -25.1,
+    8.6
+   ],
+   "px": [
+    792.8,
+    490.1
+   ]
+  },
+  {
+   "name": "north triple window centre, sill",
+   "uvy": [
+    -9.9,
+    -20.71,
+    1.38
+   ],
+   "px": [
+    932.7,
+    732.2
+   ]
+  },
+  {
+   "name": "south-east corner, water table",
+   "uvy": [
+    -10.0,
+    -32.35,
+    0.95
+   ],
+   "px": [
+    545.6,
+    751.1
+   ]
+  },
+  {
+   "name": "north-east corner of the front wall",
+   "uvy": [
+    -10.0,
+    -17.85,
+    6.0
+   ],
+   "px": [
+    1013.2,
+    583.0
+   ]
+  },
+  {
+   "name": "porch pedestal, south outer, foot",
+   "uvy": [
+    -8.05,
+    -27.080000000000002,
+    1.13
+   ],
+   "px": [
+    747.8,
+    744.0
+   ]
+  },
+  {
+   "name": "porch pedestal, north outer, foot",
+   "uvy": [
+    -8.05,
+    -23.12,
+    1.13
+   ],
+   "px": [
+    879.6,
+    743.1
+   ]
+  },
+  {
+   "name": "belvedere eave, south-east tip",
+   "uvy": [
+    -14.450000000000001,
+    -27.650000000000002,
+    15.6
+   ],
+   "px": [
+    674.0,
+    289.8
+   ]
+  },
+  {
+   "name": "belvedere eave, north-east tip",
+   "uvy": [
+    -14.450000000000001,
+    -22.55,
+    15.6
+   ],
+   "px": [
+    824.0,
+    304.2
+   ]
+  },
+  {
+   "name": "belvedere roof apex, finial foot",
+   "uvy": [
+    -17.0,
+    -25.1,
+    16.5
+   ],
+   "px": [
+    732.2,
+    289.0
+   ]
+  },
+  {
+   "name": "main eave top over south window",
+   "uvy": [
+    -8.95,
+    -30.490000000000002,
+    11.15
+   ],
+   "px": [
+    619.3,
+    383.4
+   ]
+  },
+  {
+   "name": "fence curb at its south end",
+   "uvy": [
+    0,
+    -43.3,
+    0.2
+   ],
+   "px": [
+    23.6,
+    824.0
+   ]
+  },
+  {
+   "name": "fence gate post, south, foot",
+   "uvy": [
+    0,
+    -23.35,
+    0.2
+   ],
+   "px": [
+    999.3,
+    798.7
+   ]
+  },
+  {
+   "name": "fence gate post, north, foot",
+   "uvy": [
+    0,
+    -21.0,
+    0.2
+   ],
+   "px": [
+    1092.8,
+    796.2
+   ]
+  }
+ ],
+ "free": [
+  "focal",
+  "rise",
+  "roll"
+ ],
+ "start": {
+  "eye": [
+   28,
+   -36,
+   2.3
+  ],
+  "look": [
+   -10,
+   -25,
+   4
+  ],
+  "focal_px": 1350
+ }
+}

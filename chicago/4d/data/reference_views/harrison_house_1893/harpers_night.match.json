@@ -1,0 +1,28 @@
+{
+ "structure_id": "harrison_house_1893",
+ "view": "harpers_night",
+ "model": "renderers/web/js/city-1893/harrison-house.js",
+ "model_sha256": "09a189e95d663413233dae63110bc608621937120d92e68f815fa769e885c2f6",
+ "camera_sha256": "e3ab7f11b63acf94877731f131da46c53752c80918e9dc37b39c1e04234921ab",
+ "photo_sha256": "ae5976f336881077e88ac2475f62e3549b9f3d80d50e2f47f86cc7719a9d8526",
+ "side_by_side": "docs/RESEARCH/photo-match/harrison_house_1893/harpers_night-side-by-side.jpg",
+ "verdict": "differs",
+ "differences": [
+  {
+   "what": "A drawing: the artist set the belvedere about 2 m lower and a quarter smaller than the photograph makes it; the photograph is followed",
+   "status": "within tolerance"
+  },
+  {
+   "what": "Night, the crowd, the carriage and the bare trees",
+   "status": "not shown"
+  },
+  {
+   "what": "The drawing leaves out the fence and gate, which the photograph has",
+   "status": "not shown"
+  },
+  {
+   "what": "The porch steps are drawn narrower and hidden by the crowd",
+   "status": "within tolerance"
+  }
+ ]
+}
