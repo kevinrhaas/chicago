@@ -1,0 +1,11 @@
+{
+  "structure_id": "rookery_1893",
+  "view": "lasalle_entrance_1888",
+  "model": "renderers/web/js/city-1893/rookery.js",
+  "model_sha256": "842b098a19ed3b90ea2c54c958dba42b3ddae5be8b20839f70d7573053d6b366",
+  "camera_sha256": "03014a36d4013e572d6a81e5c99cfb2415c630b1d7ef48c9f938212efe0c8850",
+  "photo_sha256": "bc86211eaea8e6d0c94d94604a9816a1ee096dfef0ee32978df9e0f72ea01bef",
+  "side_by_side": "docs/RESEARCH/photo-match/rookery_1893/lasalle_entrance_1888-side-by-side.jpg",
+  "verdict": "unreviewed",
+  "differences": []
+}

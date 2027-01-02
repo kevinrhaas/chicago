@@ -1,0 +1,11 @@
+{
+  "structure_id": "rookery_1893",
+  "view": "adams_entrance_1888",
+  "model": "renderers/web/js/city-1893/rookery.js",
+  "model_sha256": "f0acd7308da2afa04f7d45909326aba7dfa42609868806c669b626c51c245a4f",
+  "camera_sha256": "062957fe1e46c8712243dcd740bc982b85d78b1fa5649137592dd01aa48346ce",
+  "photo_sha256": "7f4eee3114459b5143765019d20262be848f046a63cc57c7ae31b143e73e0950",
+  "side_by_side": "docs/RESEARCH/photo-match/rookery_1893/adams_entrance_1888-side-by-side.jpg",
+  "verdict": "unreviewed",
+  "differences": []
+}

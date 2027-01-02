@@ -1,0 +1,11 @@
+{
+  "structure_id": "rookery_1893",
+  "view": "nw_1893",
+  "model": "renderers/web/js/city-1893/rookery.js",
+  "model_sha256": "83c94dd02f66565408f22021a3b245054cc7628e8408ad0e2a236694b263db9f",
+  "camera_sha256": "dfa33f5604f7fbbb2d26f63a8420b9b554bb44ad0cf5ae496d8dad999a334fab",
+  "photo_sha256": "336f044e3a2089f4afe2d7a7eec6ee578f9eea6ec485bdbc257a27793b8c66dd",
+  "side_by_side": "docs/RESEARCH/photo-match/rookery_1893/nw_1893-side-by-side.jpg",
+  "verdict": "unreviewed",
+  "differences": []
+}
