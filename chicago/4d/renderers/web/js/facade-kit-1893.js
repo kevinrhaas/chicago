@@ -5,7 +5,9 @@
 // as seen from the street, y is up from the ground datum, d is out toward the street.
 import * as THREE from 'three';
 import { PHOTO_LAYER, patchPhotoSurface } from './photo-surfaces-1871.js';
-import { resolveBases } from './scene-loader.js';
+
+// The published folder of photographed surfaces is only known in a page. Offline checks draw without it.
+const loader = typeof window === 'undefined' ? null : await import('./scene-loader.js').catch(() => null);
 
 const NONE=-1, DRESSED=-2;
 const rgb=new Map();
@@ -356,7 +358,7 @@ export function createFacadeKit({light=false,lift=0}={}){
 
   function build(name,{confidence=null,detail='full'}={}){
     let base=null;
-    try{base=resolveBases().assetBase;}catch{base=null;}
+    try{base=loader?.resolveBases().assetBase??null;}catch{base=null;}
     const masonry=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9});
     patchPhotoSurface(masonry,{assetBase:base,bump:!light&&detail!=='light',soot:true});
     patchDressed(masonry);patchShade(masonry);
