@@ -251,10 +251,10 @@ float4 cast(Texture2D S, SamplerState SS, float2 uv) {{ return S.SampleGrad(SS, 
 
 
 def head_of(r):
-    """The photographs' functions for the struct, and what a struct may not hold, for the body: its tables and its two running numbers."""
+    """The photographs' functions for the struct, and what a struct may not hold, for the body: its tables and its running numbers."""
     what, text_ = 'fair-photo-1893.js: its helpers', r['photo_head']
     tables = re.findall(r'^const float \w+\[\d+\] = [^\n]*;$', text_, re.M)
-    runs = ['float fairPhotoHeight = 0.5;', 'float fairPhotoRelief = 0.0;', 'float fairTrod = 0.0;']
+    runs = ['float fairPhotoHeight = 0.5;', 'vec2 fairRockDh = vec2(0.0);', 'float fairRockOn = 0.0;', 'float fairPhotoRelief = 0.0;', 'float fairTrod = 0.0;']
     for x in (*tables, *runs):
         text_ = once(text_, x, '', what)
     if len(tables) != 5:
