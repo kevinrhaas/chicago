@@ -20,7 +20,7 @@ assert(wheelInPool(-4,-21,1)); assert(!wheelInPool(-4,-21,0)); assert(!wheelInPo
   const road = { path_local_enu_m:[[0,0],[200,0]], track_width_m:10, surface:'graded_earth' };
   const early = createStreetEarth({ streets:[road, { ...road, path_local_enu_m:[[0,50],[200,50]], surface:'unworn_prairie' }],
     yards:{ treatmentAt:(e,n) => n < -90 ? 'dooryard_garden' : n < -60 ? 'trodden_earth' : null, trailCover:(e,n) => n > 90 ? .8 : 0 }, decked:e => e > 150,
-    walks:() => [{ kind:'board_crossing', centreline_local_enu_m:[[70,-5],[70,5]], width_m:1.5 }, { kind:'walk', centreline_local_enu_m:[[0,0],[30,0]] }] });
+    boards:i => i === 1 ? [{ a:[70,-5], b:[70,5], width_m:1.5 }] : null });
   assert(early(70.5,2).dust === 0 && !early(70.5,2).pool && early(70.5,2).film && early(71.5,2).dust === 1, 'the boards of a street crossing');
   assert(early(20,0).dust === 1 && early(20,0).pool);
   assert(early(20,20).dust === 0 && !early(20,20).film, 'grass');

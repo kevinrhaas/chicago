@@ -58,11 +58,11 @@ const inside = (ring, e, n) => {
  * @param {() => object[]} [o.cityRows] city-context.js streetRows (1871)
  * @param {object} [o.grid] @param {object} [o.surfaces] street-grid.js (1904)
  * @param {(e:number, n:number) => boolean} [o.decked] a bridge, a plank floor or a tunnel there
- * @param {(box:{e0:number,e1:number,n0:number,n1:number}) => object[]} [o.walks] the walks laid
- *   in a box: of these the board crossings over the roadway (frontage.js, city-context.js)
+ * @param {(i:number, j:number) => {a,b,width_m}[]|null} [o.boards] the board crossings over the
+ *   roadway that touch the 64 m square (i, j); null until they are in (city-context.js crossingsIn)
  * @returns {(e:number, n:number) => {dust:number, pool:boolean, film:boolean}} the same object each call
  */
-export function createStreetEarth({ streets = [], yards = null, cityRows = null, grid = null, surfaces = null, decked = () => false, walks = null } = {}) {
+export function createStreetEarth({ streets = [], yards = null, cityRows = null, grid = null, surfaces = null, decked = () => false, boards = null } = {}) {
   const out = { dust:0, pool:false, film:false };
   const lines = [];
   for (const s of streets) {
@@ -84,14 +84,14 @@ export function createStreetEarth({ streets = [], yards = null, cityRows = null,
     const i = Math.floor(e/SQUARE), j = Math.floor(n/SQUARE), key = (i+32768)*65536 + j+32768;
     let list = squares.get(key);
     if (!list) {
+      if (!(list = boards(i, j))) return false;
       if (squares.size >= 24) squares.clear();
-      list = walks({ e0:i*SQUARE, e1:(i+1)*SQUARE, n0:j*SQUARE, n1:(j+1)*SQUARE }).filter(w => w.kind === 'board_crossing');
       squares.set(key, list);
     }
-    for (const w of list) {
-      const [a, b] = w.centreline_local_enu_m, de = b[0]-a[0], dn = b[1]-a[1], len = Math.hypot(de, dn) || 1;
+    for (const { a, b, width_m } of list) {
+      const de = b[0]-a[0], dn = b[1]-a[1], len = Math.hypot(de, dn) || 1;
       const u = ((e-a[0])*de + (n-a[1])*dn)/len, v = ((e-a[0])*dn - (n-a[1])*de)/len;
-      if (u > 0 && u < len && Math.abs(v) < (w.width_m ?? 1.22)/2) return true;
+      if (u > 0 && u < len && Math.abs(v) < (width_m ?? 1.22)/2) return true;
     }
     return false;
   };
@@ -125,7 +125,7 @@ export function createStreetEarth({ streets = [], yards = null, cityRows = null,
       out.film = true; out.pool ||= !w.alley;
       out.dust = Math.max(out.dust, DUST_1904[w.m] ?? 0);
     }
-    if (walks && (out.dust > 0 || out.pool) && onBoards(e, n)) { out.dust = 0; out.pool = false; }
+    if (boards && (out.dust > 0 || out.pool) && onBoards(e, n)) { out.dust = 0; out.pool = false; }
     return out;
   };
 }

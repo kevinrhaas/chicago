@@ -1261,7 +1261,23 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     routeWalks = new Float64Array(kept.length*ROUTE_WALK);
     kept.forEach((w,i) => routeWalks.set([w.a[0],w.a[1],w.b[0],w.b[1],w.width_m,w.kind==='crossing' ? 1 : 0],i*ROUTE_WALK));
     doc.walk_surfaces = [];
+    // T-4957: the crossings by the 64 m squares they touch, for the dust off the streets (street-earth.js).
+    crossingsIn = new Map();
+    kept.forEach((w,i) => {
+      if (w.kind!=='crossing') return;
+      const q = (v) => Math.floor(v/64);
+      for (let x=q(Math.min(w.a[0],w.b[0])-2);x<=q(Math.max(w.a[0],w.b[0])+2);x++) for (let y=q(Math.min(w.a[1],w.b[1])-2);y<=q(Math.max(w.a[1],w.b[1])+2);y++) {
+        const k = `${x},${y}`, list = crossingsIn.get(k);
+        if (list) list.push(i); else crossingsIn.set(k,[i]);
+      }
+    });
   };
+  let crossingsIn = null;
+  /** The board crossings touching the 64 m square whose corner is (x, y) squares out; null until packed. */
+  out.crossingsIn = (x,y) => crossingsIn && (crossingsIn.get(`${x},${y}`) ?? []).map(i => {
+    const [ae,an,be,bn,width_m] = routeWalks.subarray(i*ROUTE_WALK,(i+1)*ROUTE_WALK);
+    return { a:[ae,an], b:[be,bn], width_m };
+  });
   out.routeFeatures = (box) => {
     const hit = (e0,e1,n0,n1) => e1>=box.e0 && e0<=box.e1 && n1>=box.n0 && n0<=box.n1;
     const seen = new Set(), footprints = [];

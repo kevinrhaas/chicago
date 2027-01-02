@@ -11,6 +11,8 @@ import * as THREE from 'three';
 
 /** Dry pulverised earth, paler than the road it came off (linear reflectance). */
 export const DUST_ALBEDO = Object.freeze([.43, .355, .27]);
+/** And off 1871's yellow clay (street-surfaces-1871.js). */
+export const CLAY_ALBEDO = Object.freeze([.5, .345, .205]);
 export const DUST = Object.freeze({
   full:{ cap:112, reach_m:44, movers:4 }, coarse:{ cap:28, reach_m:16, movers:1 },
   /** metres of road between two puffs from a tyre */
@@ -23,7 +25,7 @@ export const DUST = Object.freeze({
 export const TOUCH_M = 1.1;
 const ease = (a, b, x) => { const t = Math.min(1, Math.max(0, (x-a)/(b-a))); return t*t*(3-2*t); };
 /** How much a pace raises: a little at a walk, all of it from a good trot. */
-export const paceLift = v => .66 + .34*ease(1.2, 3.2, v);
+export const paceLift = v => .66 + .22*ease(1.2, 3.2, v);
 /** Dry enough to rise: none while the ground is wet, snowed on or still drying. */
 export const dryness = ({ wet = 0, puddles = 0, snow = 0, rain = 0 }) =>
   rain > 0 || puddles > .001 ? 0 : (1 - ease(.01, .09, wet)) * (1 - ease(.02, .2, snow));
@@ -130,7 +132,7 @@ function batch(cap) {
  * @param {(x:number, z:number) => number} [o.sunAt] the sun's share there, 0 in a building's shade
  * @param {(x:number, z:number, out:object) => void} [o.air] the wind over the road (m/s, scene x and z)
  */
-export function createStreetDust({ group, heightAt, earth, coarse = false, sunAt = () => 1, air = null }) {
+export function createStreetDust({ group, heightAt, earth, coarse = false, sunAt = () => 1, air = null, albedo = DUST_ALBEDO }) {
   const size = coarse ? DUST.coarse : DUST.full;
   const ends = new Float64Array(size.cap), rolled = new Map();
   const wind = { x:0, z:0 };
@@ -199,7 +201,7 @@ export function createStreetDust({ group, heightAt, earth, coarse = false, sunAt
       if (light?.light) {
         const { color, intensity } = light.light, fill = light.fill, e = light.fillK ?? 1;
         u.uSunWay.value.copy(light.light.position).sub(light.light.target.position).normalize();
-        const [r, g, b] = DUST_ALBEDO, k = intensity/Math.PI, sky = e/Math.PI;
+        const [r, g, b] = albedo, k = intensity/Math.PI, sky = e/Math.PI;
         u.uSun.value.r = r*color.r*k; u.uSun.value.g = g*color.g*k; u.uSun.value.b = b*color.b*k;
         u.uSky.value.r = r*(fill?.[0] ?? 1)*sky; u.uSky.value.g = g*(fill?.[1] ?? 1)*sky; u.uSky.value.b = b*(fill?.[2] ?? 1)*sky;
       }

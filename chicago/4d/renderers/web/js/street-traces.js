@@ -5,7 +5,7 @@
 // pooled draw, made the first time it is needed and idle the rest.
 import { createStreetContacts } from './street-contacts.js';
 import { createStreetEarth } from './street-earth.js';
-import { createStreetDust } from './street-dust.js';
+import { CLAY_ALBEDO, createStreetDust } from './street-dust.js';
 import { createWetCarriage } from './wet-carriage-1904.js';
 import { clothWindAt, townWindScene } from './wind-gust.js';
 
@@ -14,12 +14,21 @@ const NEAR_GROUND = .24;
 
 /**
  * The sun's share at a point among the town's buildings, 0 or 1 (`near(e, n)` lists their
- * footprints). Read only when a puff rises. The step is half a narrow alley.
+ * footprints). Read only when a puff rises, and once for each patch of road the size of a horse
+ * until the sun has moved. The step is half a narrow alley.
  */
 export function sunAmong(near, sun) {
+  const known = new Map(), at = { x:0, y:0, z:0 };
   return (x, z) => {
     const s = sun();
     if (!near || !(s?.y > .02)) return 1;
+    if (known.size > 64 || s.x*at.x + s.y*at.y + s.z*at.z < .9999) { known.clear(); at.x = s.x; at.y = s.y; at.z = s.z; }
+    const key = (Math.floor(x/1.5)+65536)*262144 + Math.floor(z/1.5)+65536;
+    let lit = known.get(key);
+    if (lit === undefined) known.set(key, lit = reaches(x, z, s));
+    return lit;
+  };
+  function reaches(x, z, s) {
     const flat = Math.hypot(s.x, s.z), climb = s.y / Math.max(flat, 1e-3), ue = s.x / flat, un = -s.z / flat;
     for (let d = 1.5; d <= 48 && d*climb < 30; d += 2.5) {
       const e = x + ue*d, n = -z + un*d;
@@ -30,7 +39,7 @@ export function sunAmong(near, sun) {
       }
     }
     return 1;
-  };
+  }
 }
 
 const CORNERS = [[-1,-1], [1,-1], [-1,1], [1,1]];
@@ -88,7 +97,7 @@ export function createStreetTraces({ year, scene, heightAt, ground, movers, worl
     way.x = (p.x-t.x)/l; way.y = (p.y-t.y)/l; way.z = (p.z-t.z)/l; return way; };
   const air = (x, z, out) => { const v = NEAR_GROUND*clothWindAt(x, z); out.x = v*townWindScene.x; out.z = v*townWindScene.y; };
   // Light draws no dust. Its teams still throw the little water they did.
-  const dust = tier === 'light' ? null : createStreetDust({ group:scene, heightAt, earth, coarse, air, sunAt:sunAmong(buildings, sun) });
+  const dust = tier === 'light' ? null : createStreetDust({ albedo:String(year) === '1871' ? CLAY_ALBEDO : undefined, group:scene, heightAt, earth, coarse, air, sunAt:sunAmong(buildings, sun) });
   const spray = createWetCarriage({ group:scene, heightAt, earth, coarse, hoofSpray:String(year) !== '1904' });
   let raising = false, wetting = false, was = '';
   const contacts = createStreetContacts({ cap:coarse ? 2 : 4,

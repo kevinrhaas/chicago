@@ -6432,11 +6432,12 @@ async function boot() {
   api.streetTraces = null;
   if (streetGrid.grid || !YEAR.startsWith('1893')) import('./street-traces.js').then(({ createStreetTraces, streetMovers }) => {
     const ground = (e, n) => streetGrid.carriagewayHeight?.(e, n) ?? profiledGroundHeight(terrain, decks, e, n);
+    const boards = (api.frontage?.walks ?? []).filter((w) => w.kind === 'board_crossing').map((w) => ({ a: w.centreline_local_enu_m[0], b: w.centreline_local_enu_m[1], width_m: w.width_m }));
     api.streetTraces = createStreetTraces({ year: YEAR, scene: scene3d, world, tier: detailLevel, coarse: lowMem || detailLevel === 'light',
       heightAt: (e, n) => api.roadHeight1871?.(e, n) ?? ground(e, n),
       ground: { streets: loaded.index?.streets ?? [], yards: api.yards, grid: streetGrid.grid, surfaces: streetGrid.surfaces,
         cityRows: YEAR === '1871' ? () => api.contextCity?.streetRows?.() : null,
-        walks: YEAR === '1871' ? (box) => api.contextCity?.routeFeatures?.(box).walks ?? [] : () => api.frontage?.walks ?? [],
+        boards: YEAR === '1871' ? (i, j) => api.contextCity?.crossingsIn?.(i, j) ?? null : () => boards,
         // Off the earth: a bridge's planks, the river tunnels' floor.
         decked: (e, n) => (YEAR === '1871' ? api.contextCity?.viaductHeight?.(e, n) != null || api.bridgeHeight1871?.(e, n) != null
           : decks.length > 0 && ground(e, n) > terrain.surfaceHeight(e, n) + .12) },
