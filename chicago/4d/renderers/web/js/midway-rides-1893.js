@@ -18,6 +18,7 @@
 import * as THREE from 'three';
 import { TOP_SCALE, brakes } from './drive-speed.js';
 import { lettering } from './fair-signs-1893.js';
+import { ICE_STACK, iceCover, icePlant, iceStation } from './ice-railway-works-1893.js';
 
 // T-4576: these pieces are timber, and the fair's photographed surfaces are chosen here by
 // colour alone (fair-photo-1893.js, a district batch has no family): the first tints, redder
@@ -215,17 +216,18 @@ const FROST=['#dbe8ee','#e6f0f3','#d2e2e9','#e0ecf0','#eaf2f4'];
 
 // ---------------------------------------------------------------- Ice Railway
 // The loop behind St. Peter's model: two straights and two turns, run
-// counter-clockwise seen from above. T-4953: Official Views plate 91 shows its
-// west half from above. One hump stands on the north straight, its top about
-// eleven metres up by that plate's fitted camera (the handbook says 25 ft), and
-// from there the trough runs high round the west end and falls slowly east along
-// the south side. So the trains are hauled up from a platform at the east end,
-// where the coloured ground plan puts the ride's larger building.
-const ICE={W:[3124,-11176.5],E:[3234,-11176.5],r:7,gauge:1.13,
-  station:.9,high:10.6,low:.6,haulFrom:24,crest:54,front:23,sled:2.4,gap:.3,sleds:4,
+// counter-clockwise seen from above. Official Views plate 91 shows its west half from
+// above, and its solved camera lays it out: the south straight's canvas edge, the west turn
+// and the hump's two slopes fall on a loop sixteen metres across whose crest stands nine
+// metres up (the handbook says 25 ft), at the middle of the north straight. From there the
+// trough runs high round the west end and falls slowly east along the south side. So the
+// trains are hauled up from a platform at the east end, where the coloured ground plan puts
+// the ride's larger building and the plate shows the edge of a pavilion.
+const ICE={W:[3124.4,-11175.4],E:[3234,-11175.4],r:8,gauge:1.13,
+  station:.9,high:8.95,low:.6,haulFrom:21,crest:47,front:20,sled:2.4,gap:.3,sleds:4,
   haul_m_s:2.2,friction:.032,brake_m_s2:2.6,dwell_s:20};
 // Heights of the ice along the loop, [metres from the east end of the north straight, height].
-const RISE=[[0,.9],[24,.9],[30,2.3],[48,9.2],[54,10.6],[60,9.9],[72,7.9],[80,7.3],[110,6.9],[121,6.7],[132,6.5],[165,5.9],[185,4.4],[205,2.6],[228,1],[242,.6],[253,.75],[264,.9]];
+const RISE=[[0,.9],[21,.9],[24.5,1.9],[31.3,4.7],[39.8,7.8],[47,8.95],[51,8.35],[56,7.15],[62.5,6],[70,5.4],[85,5.15],[110,4.95],[135,4.75],[165,4.55],[178,4.2],[200,2.9],[224,1.2],[245,.6],[258,.75],[269.5,.9]];
 // A smooth curve through them that never overshoots (Fritsch and Carlson's monotone cubic).
 const riseAt=(()=>{
   const n=RISE.length, d=RISE.slice(1).map(([x,y],i)=>(y-RISE[i][1])/(x-RISE[i][0]));
@@ -330,18 +332,19 @@ export function iceRailway(record,datum,api) {
     k.vertex(ul,yp-.15,timber);k.vertex(vl,yq-.15,timber);k.vertex(vr,yq-.15,timber);
     k.vertex(ul,yp-.15,timber);k.vertex(vr,yq-.15,timber);k.vertex(ur,yp-.15,timber);
   }
-  // Trestle bents: two posts and a cap under the trough every 3 m.
+  // Trestle bents: two posts and a cap under the trough every eight feet, as plate 91 spaces them.
   // T-4576: a tall bent is framed in squared timber: eight-inch posts under a cap, sway braces
   // crossed from foot to head, and a girt along each side to the next bent, where two bare
   // sticks carried a paper-thin cap and one flat brace.
   let last=null;
-  for(let s=0;s<loop;s+=light?6:3){
+  const bent=loop/Math.round(loop/2.45);
+  for(let s=0;s<loop-.01;s+=light?bent*3:bent){
     iceAt(s,p);
     const top=base(p.e,p.n)+p.h-.15, tall=p.h>1.6 && !light;
-    const feet=[-.7,.7].map(l=>side(p,l));
+    const feet=[-1.06,1.06].map(l=>side(p,l));
     for(const [e,n] of feet)k.block(e,n,tall?.1:.08,tall?.1:.08,base(e,n),tall?top-.2:top,post,p.t);
     if(!tall){last=null;continue;}
-    const a=side(p,-.86),b=side(p,.86);
+    const a=side(p,-1.1),b=side(p,1.1);
     k.timber([...a,top-.1],[...b,top-.1],.2,timber);
     const [[e1,n1],[e2,n2]]=feet;
     k.timber([e1,n1,base(e1,n1)+.25],[e2,n2,top-.45],.1,post);
@@ -359,32 +362,31 @@ export function iceRailway(record,datum,api) {
     iceAt(s,p);iceAt(Math.min(ICE.crest,s+2),q);
     k.timber([p.e,p.n,base(p.e,p.n)+p.h+.03],[q.e,q.n,base(q.e,q.n)+q.h+.03],.035,'#3b3936');
   }
-  // The platform at the north straight's east end, its roof and its counter; a ramp
-  // up from the Midway across the lawn east of St. Peter's.
-  const nTrack=ICE.W[1]+ICE.r, y0=base(3214,-11167);
-  const pf=[[3204,-11166],[3204,nTrack+.75],[3224,nTrack+.75],[3224,-11166]];
+  // The platform at the north straight's east end: an open boarding deck, and over its east
+  // half the pavilion whose roof and railing stand at plate 91's right edge. A ramp comes up
+  // from the Midway across the lawn east of St. Peter's.
+  const nTrack=ICE.W[1]+ICE.r, y0=base(3222,-11162), nFront=-11161.2;
+  const pf=[[3208,nFront],[3208,nTrack+.75],[3238.9,nTrack+.75],[3238.9,-11158.3],[3224.1,-11158.3],[3224.1,nFront]];
   const deckY=y0+1.2;
-  k.flat(pf,deckY,DECK);
-  for(let i=0;i<4;i++)k.wall(pf[i],pf[(i+1)%4],y0,deckY,board);
-  const bays=[3204.3,3209,3214,3219,3223.7], rows=[-11166.25,nTrack-1.2];
-  for(const e of bays)for(const n of rows)k.block(e,n,.09,.09,n<nTrack?y0:deckY,deckY+3.4,post);
-  const roofN=(rows[0]+rows[1])/2, roofHalf=(rows[0]-rows[1])/2+.4;
-  k.canopy(3214,roofN,10.4,roofHalf,deckY+3.3,deckY+4.6,roof,TRIM,'#d8ccb2',light);
+  k.flat(pf.slice(0,2).concat([[3224.1,nTrack+.75],[3224.1,nFront]]),deckY,DECK);
+  k.flat(pf.slice(2,5).concat([[3224.1,nTrack+.75]]),deckY,DECK);
+  for(let i=0;i<pf.length;i++)k.wall(pf[i],pf[(i+1)%pf.length],y0,deckY,board);
+  iceStation({k,light,y0,deckY,nTrack});
   if(!light){
-    // T-4576: the roof sits on a plate along each row of posts and a tie across each pair.
-    for(const n of rows)k.timber([bays[0]-.2,n,deckY+3.42],[bays[4]+.2,n,deckY+3.42],.16,timber);
-    for(const e of bays)k.timber([e,rows[0],deckY+3.42],[e,rows[1],deckY+3.42],.13,timber);
+    k.block(3229.5,-11159.9,2.6,.35,deckY,deckY+1.05,'#6e5f50');
+    k.flat([[3232.3,-11159.4],[3226.7,-11159.4],[3226.7,-11160.4],[3232.3,-11160.4]],deckY+1.07,'#e3dccb');
+    // a rail along the open deck's front, either side of the ramp
+    for(const [a,b] of [[3208.1,3208.5],[3213.5,3224]]) {
+      for(let e=a;e<b+.01;e+=Math.max(.4,(b-a)/5))k.block(Math.min(e,b),nFront-.08,.05,.05,deckY,deckY+1,post);
+      k.timber([a,nFront-.08,deckY+1],[b,nFront-.08,deckY+1],.08,timber);
+    }
   }
-  if(!light){
-    k.block(3221.4,-11166.9,1.4,.35,deckY,deckY+1.05,'#6e5f50');
-    k.flat([[3222.9,-11166.4],[3222.9,-11167.4],[3219.9,-11167.4],[3219.9,-11166.4]],deckY+1.07,'#e3dccb');
-  }
-  const ramp=[[3208.5,-11158],[3208.5,-11166],[3213.5,-11166],[3213.5,-11158]];
-  const rampY=n=>y0+1.2*Math.max(0,Math.min(1,(-11158-n)/8));
-  k.vertex(ramp[0],rampY(-11158),DECK);k.vertex(ramp[1],rampY(-11166),DECK);k.vertex(ramp[2],rampY(-11166),DECK);
-  k.vertex(ramp[0],rampY(-11158),DECK);k.vertex(ramp[2],rampY(-11166),DECK);k.vertex(ramp[3],rampY(-11158),DECK);
+  const ramp=[[3208.5,nFront+8],[3208.5,nFront],[3213.5,nFront],[3213.5,nFront+8]];
+  const rampY=n=>y0+1.2*Math.max(0,Math.min(1,(nFront+8-n)/8));
+  k.vertex(ramp[0],rampY(nFront+8),DECK);k.vertex(ramp[1],rampY(nFront),DECK);k.vertex(ramp[2],rampY(nFront),DECK);
+  k.vertex(ramp[0],rampY(nFront+8),DECK);k.vertex(ramp[2],rampY(nFront),DECK);k.vertex(ramp[3],rampY(nFront+8),DECK);
   for(const e of [3213.5,3208.5]){
-    const a=[e,-11158],b=[e,-11166];
+    const a=[e,nFront+8],b=[e,nFront];
     k.vertex(a,y0,board);k.vertex(b,y0,board);k.vertex(b,deckY,board);
     k.vertex(a,y0,board);k.vertex(b,deckY,board);k.vertex(b,y0,board);
     k.vertex(a,y0+.9,timber);k.vertex(b,deckY+.9,timber);k.vertex(b,deckY+.98,timber);
@@ -393,22 +395,23 @@ export function iceRailway(record,datum,api) {
     k.vertex(a,y0+.9,timber);k.vertex(a,y0+.98,timber);k.vertex(b,deckY+.98,timber);
   }
   // The gate at the ramp's foot, with its name board.
-  for(const e of [3213.7,3208.3])k.block(e,-11157.8,.12,.12,y0,y0+4.2,'#efe6d2');
-  k.wall([3213.9,-11157.8],[3208.1,-11157.8],y0+3.3,y0+4.1,'#25466b');
-  nameBoard(k,'ICE RAILWAY',3211,-11157.8,y0+3.5,4.7,.4,-1,TRIM);
+  for(const e of [3213.7,3208.3])k.block(e,nFront+8.2,.12,.12,y0,y0+4.2,'#efe6d2');
+  k.wall([3213.9,nFront+8.2],[3208.1,nFront+8.2],y0+3.3,y0+4.1,'#25466b');
+  nameBoard(k,'ICE RAILWAY',3211,nFront+8.2,y0+3.5,4.7,.4,-1,TRIM);
   // T-4618: the board read blank from the platform side. It carries the name on both faces.
-  nameBoard(k,'ICE RAILWAY',3211,-11157.8,y0+3.5,4.7,.4,1,TRIM);
-  // T-4953: the ice plant inside the west end of the loop (plate 91): a framed block under a
-  // pierced rail, a long shingled shed against it and a tall iron stack at its corner.
-  icePlant(k,base,light);
+  nameBoard(k,'ICE RAILWAY',3211,nFront+8.2,y0+3.5,4.7,.4,1,TRIM);
+  // The power house inside the west end of the loop, its stack and its company's banner, and
+  // the canvas over the track from the platform's west end round to the foot of the south side.
+  const plant=icePlant({k,builder,base,light});
+  const cover=iceCover({k,builder,at:iceAt,base,light,run,arc,loop,from:19.6,to:236});
   // A board fence round the tract's other three sides.
-  const fence=[[3115.5,-11164.5],[3115.5,-11186.2],[3242.8,-11186.2],[3242.8,-11164.5]];
+  const fence=[[3113.9,-11163],[3113.9,-11186.2],[3243.2,-11186.2],[3243.2,-11163]];
   for(let i=0;i<3;i++)k.fence(fence[i],fence[i+1],2.1,FENCE,RAIL,light);
   if(decks){
     decks.push({id:record.id+':ice-railway:platform',kind:'step',noFall:true,pts:pf,y:deckY});
     decks.push({id:record.id+':ice-railway:ramp',kind:'step',noFall:true,pts:ramp,y:deckY-.6,heightAt:(e,n)=>rampY(n)});
   }
-  const {service,meshes}=iceTrains(record,base,light,{e:3211,n:-11167.6,y:deckY});
+  const {service,meshes}=iceTrains(record,base,light,{e:3212,n:-11165.6,y:deckY});
   // T-4619: wet ice takes the sky; the snow on the boards does not.
   const iceFloor=new THREE.Mesh(sheet.done(),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.2,metalness:0}));
   iceFloor.name='context:fair:ice-railway:ice-floor';
@@ -420,61 +423,15 @@ export function iceRailway(record,datum,api) {
     snowBank.receiveShadow=true;
     meshes.push(snowBank);
   }
+  for(const [g,name] of [[cover,'canvas'],[plant.banner,'banner']]){
+    const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.94,metalness:0}));
+    m.name='context:fair:ice-railway:'+name;
+    m.castShadow=m.receiveShadow=true;
+    meshes.push(m);
+  }
+  service.smokeStack=ICE_STACK;
   addService(service,meshes);
   return {service,meshes};
-}
-
-function icePlant(k,base,light) {
-  const y=base(3134,-11176.5), frame='#a38d6e', plank='#786754', roof='#7a6a4b', slat='#857560', dark='#2f2b28';
-  const W=3125.4,E=3134.6,S=-11181,N=-11172, top=8.2;
-  const ring=[[W,S],[E,S],[E,N],[W,N]];
-  for(let i=0;i<4;i++) k.wall(ring[i],ring[(i+1)%4],y,y+top,plank);
-  k.flat(ring,y+top,'#8b8678');
-  const outs=[[0,-1],[1,0],[0,1],[-1,0]];
-  for(let i=0;i<4;i++) {
-    if(i===1)continue;                                   // the shed stands against this side
-    const a=ring[i],b=ring[(i+1)%4],len=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/len,(b[1]-a[1])/len],o=outs[i];
-    const at=(x,h,d=0)=>[a[0]+u[0]*x+o[0]*d,a[1]+u[1]*x+o[1]*d,y+h];
-    const bar=(x0,h0,x1,h1,w=.16,d=.05)=>k.timber(at(x0,h0,d),at(x1,h1,d),w,frame);
-    const pane=(x0,x1,h0,h1,t,d)=>k.quad3([at(x0,h0,d),at(x1,h0,d),at(x1,h1,d),at(x0,h1,d)],[o[0],o[1],0],t);
-    const bays=5, w=len/bays;
-    for(const h of [.15,3.1,6.2,top-.05]) bar(0,h,len,h,.2);
-    for(let j=0;j<=bays;j++) bar(j*w,0,j*w,top+(light?0:.95));
-    if(light)continue;
-    for(let j=0;j<bays;j++) {
-      const x0=j*w,x1=x0+w;
-      bar(x0,6.25,x1,top-.1,.12);bar(x1,6.25,x0,top-.1,.12);              // the crossed panels
-      for(const h of [.35,3.35]) {
-        const p=x0+.45,q=x1-.45,t=h+2.35;
-        pane(p,q,h+.3,t,dark,.02);
-        for(const x of [p,q]) bar(x,h+.3,x,t,.1);
-        for(const g of [h+.3,t]) bar(p,g,q,g,.1);
-        if(i===0) for(let g=h+.45;g<t-.1;g+=.19) k.quad3([at(p,g,.1),at(q,g,.1),at(q,g+.14,.03),at(p,g+.14,.03)],[o[0],o[1],.3],slat);
-        else { bar((p+q)/2,h+.3,(p+q)/2,t,.06); bar(p,h+1.35,q,h+1.35,.06); }
-      }
-    }
-    bar(0,top+.5,len,top+.5,.1);
-    for(let x=.35;x<len;x+=.35) k.quad3([at(x-.1,top+.05,0),at(x+.1,top+.05,0),at(x,top+.62,0)],[o[0],o[1],0],frame);
-  }
-  // the louvred hut on its roof, and the shed with its ridge running east
-  k.shed(3130,-11175.6,1.5,1.1,y+top,y+top+1.3,y+top+2.1,slat,roof,frame,true);
-  const e0=E,e1=3147,n0=-11181.3,n1=-11171.3,mid=-11173.8,ridge=10.1,se=4.4,ne=8.4;
-  const walls=[[e0,n0+.5],[e1,n0+.5],[e1,n1-.3],[e0,n1-.3]];
-  for(let i=0;i<4;i++) k.wall(walls[i],walls[(i+1)%4],y,y+(i===2?ne:se),plank);
-  for(const e of [e0,e1]) for(const o of [-1,1]) {
-    k.quad3([[e,n0+.5,y+se],[e,n1-.3,y+se],[e,n1-.3,y+ne],[e,mid,y+ridge-.1]],[o,0,0],plank);
-    if(!light) for(let h=ne-.6;h<ridge-.9;h+=.22) k.quad3([[e+o*.06,mid-.8,y+h],[e+o*.06,mid+.8,y+h],[e+o*.02,mid+.8,y+h+.16],[e+o*.02,mid-.8,y+h+.16]],[o,0,.3],slat);
-  }
-  const rows=light?1:14, x0=e0-.4,x1=e1+.5;
-  const slopeOf=(n,h,N2,h2,up)=>{for(let i=0;i<rows;i++){
-    const t=i/rows,v=(i+1)/rows,c=light?0:.03,L=(a,b,q)=>a+(b-a)*q, tint=i%3===1?'#6f6049':roof;
-    k.quad3([[x0,L(n,N2,t),y+L(h,h2,t)+c],[x1,L(n,N2,t),y+L(h,h2,t)+c],[x1,L(n,N2,v),y+L(h,h2,v)],[x0,L(n,N2,v),y+L(h,h2,v)]],up,tint);
-    if(!light) k.quad3([[x0,L(n,N2,t),y+L(h,h2,t)-.02],[x1,L(n,N2,t),y+L(h,h2,t)-.02],[x1,L(n,N2,t),y+L(h,h2,t)+c],[x0,L(n,N2,t),y+L(h,h2,t)+c]],[0,up[1],0],dark);
-  } k.quad3([[x0,n,y+h-.05],[x1,n,y+h-.05],[x1,N2,y+h2-.05],[x0,N2,y+h2-.05]],[-up[0],-up[1],-up[2]],dark);};
-  slopeOf(n0,se-.1,mid,ridge,[0,-.5,1]);
-  slopeOf(n1,ne-.1,mid,ridge,[0,.5,1]);
-  for(const x of [x0,x1]) { k.timber([x,n0,y+se-.1],[x,mid,y+ridge],.16,frame); k.timber([x,n1,y+ne-.1],[x,mid,y+ridge],.16,frame); }
-  k.stack(3123.6,-11173.4,.72,y,y+13.2,FLUE,light);
 }
 
 function iceTrains(record,base,light,at) {

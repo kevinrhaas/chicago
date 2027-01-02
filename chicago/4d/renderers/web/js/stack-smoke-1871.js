@@ -57,12 +57,12 @@ export const puffsOf = (rate, tier) => Math.max(MIN_PUFFS, Math.round((PUFFS[tie
  * Where puff j of stack `s` (index i) is at clock t: { x, y, z, size, alpha, shade } in the scene's
  * frame (x east, y up, z south), over the stack's top at height `top` (m, world). `f` is its age 0..1.
  */
-export function puffAt(s, i, j, n, t, top) {
+export function puffAt(s, i, j, n, t, top, windTo = WIND_TO_DEG) {
   const rate = Math.min(1, Math.max(0.05, s.rate ?? 0.5));
   const life = LIFE_S * (0.55 + 0.45 * rate);
   const f = frac(t / life + (j + jitter(i, j, 0)) / n);
   const age = f * life;
-  const w = THREE.MathUtils.degToRad(WIND_TO_DEG + (jitter(i, j, 1) - 0.5) * 16);
+  const w = THREE.MathUtils.degToRad(windTo + (jitter(i, j, 1) - 0.5) * 16);
   // the smoke leaves the mouth going up and is bent over by the wind as it slows
   const rise = RISE_MPS * (0.7 + 0.5 * rate) * life * (1 - Math.pow(1 - f, 1.8)) / 1.8;
   const drift = WIND_MPS * age * (0.35 + 0.65 * f);
@@ -84,7 +84,7 @@ export function puffAt(s, i, j, n, t, top) {
  * data/landmarks/1871.json lists them); `groundAt(e, n)` the ground's height under one.
  */
 export function createStackSmoke1871({ stacks = () => [], groundAt = () => 0, detail = () => 'full', hidden = () => false,
-  document: dom = globalThis.document } = {}) {
+  dark = null, pale = null, windTo = WIND_TO_DEG, document: dom = globalThis.document } = {}) {
   const group = new THREE.Group(); group.name = 'stack-smoke-1871';
   const texture = (() => {
     if (!dom) return null;
@@ -114,7 +114,7 @@ export function createStackSmoke1871({ stacks = () => [], groundAt = () => 0, de
   mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
   group.add(mesh);
 
-  const DARK = new THREE.Color(0.075, 0.07, 0.065), PALE = new THREE.Color(0.25, 0.235, 0.215), colour = new THREE.Color();
+  const DARK = new THREE.Color(...(dark ?? [0.075, 0.07, 0.065])), PALE = new THREE.Color(...(pale ?? [0.25, 0.235, 0.215])), colour = new THREE.Color();
   const M = new THREE.Matrix4(), P = new THREE.Vector3(), S = new THREE.Vector3();
   const tops = new Map();        // stack id -> the world height of its top (its ground is read once)
   let clock = 0, drawn = 0, near = 0;
@@ -139,7 +139,7 @@ export function createStackSmoke1871({ stacks = () => [], groundAt = () => 0, de
         if (top === undefined) { top = (groundAt(s.e, s.n) ?? 0) + s.top_m; tops.set(s.id, top); }
         const n = puffsOf(s.rate ?? 0.5, tier);
         for (let j = 0; j < n && k < CAP; j += 1) {
-          const q = puffAt(s, i, j, n, clock, top);
+          const q = puffAt(s, i, j, n, clock, top, windTo);
           P.set(q.x, q.y, q.z); S.set(q.size, q.size, q.size);
           // T-4913. Light can leave several metres between puffs. Let the youngest
           // billow at the mouth until its successor starts to show, then ease it
