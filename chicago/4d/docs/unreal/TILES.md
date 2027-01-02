@@ -793,11 +793,17 @@ same without it.
 out to 88 m and one to 9.5 m out to 175 m (`TUNE.far.bands` in `flora.js`). They come with the packed plants: each has a ring of its
 own, the metres to which and from which it shows, read from the page and held against the web's numbers, and each is seen by three
 eyes or more, which must agree that it is there. In Unreal a clump turns its face to the visitor and comes and goes over 8 m, as on
-the web (`M_Year_Sward_Far`, made by `import_plants.py`). The ground there wears the blades once more, eleven times as large, which
-a flat view draws out into long streaks (`FAR_SWARD_FRAGMENT` in `terrain.js`, laid by `ground_grain.py`); where, the web's own map
-says, which the packing brings along (`sward/far.bin`). Left out: the flower heads on the clumps, a pixel or two wide, and the
-weaker streaks at the very edge of the water. Still different: the last strip of grass before the horizon is about a sixth darker than
+the web (`M_Year_Sward_Far`, made by `import_plants.py`). Left out: the flower heads on the clumps, a pixel or two wide. Still different: the last strip of grass before the horizon is about a sixth darker than
 the grass before it, on the web a twenty-fifth; it is not a shadow, and its cause is not known.
+
+**The ground's own far prairie** (`FAR_SWARD_FRAGMENT` in `terrain.js`). From 7.6 m on, and wholly from 31, the web lays the communities'
+colours over its ground, with the prairie's patches and the blades once more, eleven times as large, which a flat view draws out into
+long streaks. At the visitor's feet there is none of it. A tile's picture is taken from 40 m up, where all of it lies, so until January
+2027 a sand ridge was green underfoot. The exporter now takes the picture without the layer, and a second one, `<tile>_far`, half as
+fine, of how much of each spot the layer covers at its fullest: paths and wet ground are told apart there. The web's map of colours
+(`sward/ground.bin`), its distances, its gain and the ground's own colour stand in the manifest as `far_layer`; `ground_grain.py` has the
+formula and stops if one of its lines in `terrain.js` has moved. In the GLB the second picture hangs in the slot for occlusion at
+strength 0, so that another viewer shows nothing of it. An export with the layer in its pictures is refused: export that year again.
 
 Not carried, besides the list above: which bare ground in the 1835 town is worn turf and which is road, so all of it has the road's
 grit; the prairie's gold and green runners.

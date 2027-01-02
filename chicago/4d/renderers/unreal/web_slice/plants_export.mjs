@@ -46,7 +46,6 @@ export function packer({ here, out, manifest, minutes, only = null }) {
       const keep = async () => { const now = await page.evaluate(() => window.__plants.told()); if (now.shapes.length !== shapes?.shapes.length) writeWhole(shapesFile, JSON.stringify(shapes = now)); };
       // Shapes from a quarter of the tiles, spread over the year; a plant of a kind they never met gets shapes when its tile is packed.
       if (!shapes) { const some = tiles.length < 9 ? tiles : tiles.filter(([i, j]) => (((i + 2 * j) % 4) + 4) % 4 === 0), t = Date.now(), got = await page.evaluate((s) => window.__plants.sample(s), some); await keep(); say(`${shapes.shapes.length} shared shapes from ${some.length} tiles, ${got.proved} plants held against the page's own drawing (${got.at_an_edge} differ at an edge of the ground, ${got.drawn_otherwise} elsewhere), ${Math.round((Date.now() - t) / 1000)} s`); }
-      if (!fs.existsSync(path.join(dir, 'sward.json'))) writeWhole(path.join(dir, 'sward.json'), JSON.stringify(await page.evaluate(() => window.__plants.sward())));
       for (const [i, j] of left()) {
         if (Date.now() > until) break;
         const t = Date.now(), r = await page.evaluate(([x, y]) => window.__plants.pack(x, y), [i, j]); await keep();
@@ -67,7 +66,7 @@ export function join(here, out, payloadDigest) {
   if (missing) return { joined: false, why: `${missing} tiles are not packed yet` };
   const sum = (k) => Object.values(tiles).reduce((n, t) => n + t[k], 0), proved = sum('proved'), odd = sum('drawn_otherwise'), edge = sum('at_an_edge');
   if (odd > Math.max(5, 0.01 * proved)) return { joined: false, why: `the page draws ${odd} of the ${proved} plants compared otherwise than it deals them` };
-  const sward = readJson(path.join(dir, 'sward.json')), used = shapes.filter((s) => count[s.id]), mats = new Set(used.flatMap((s) => s.materials)), names = [...Object.keys(tiles).map((k) => `plants/${k}.bin`), ...used.map((s) => `prototypes/${s.id}.glb`), ...[...mats].map((x) => `materials/${x}.glb`), ...(sward ? [sward.file] : [])];
+  const used = shapes.filter((s) => count[s.id]), mats = new Set(used.flatMap((s) => s.materials)), names = [...Object.keys(tiles).map((k) => `plants/${k}.bin`), ...used.map((s) => `prototypes/${s.id}.glb`), ...[...mats].map((x) => `materials/${x}.glb`)];
   const files = new Map(m.files.filter((f) => !m.plants || !m.plants.files.includes(f.path)).map((f) => [f.path, f])), own = []; let wrote = 0;
   for (const name of names) {
     if (files.has(name)) continue;   // a material the year already has
@@ -82,7 +81,7 @@ export function join(here, out, payloadDigest) {
   Object.assign(m.totals, { prototypes: Object.keys(m.prototypes).length, materials: Object.keys(m.materials).length, bytes: m.files.reduce((n, f) => n + f.bytes, 0) });
   // What a corner's full alpha says of the light it sends on: flora_corridor.js `glows`, read from the file the stamp names.
   const glow_most = Number(/^export const GLOW_MOST = ([\d.]+);/m.exec(fs.readFileSync(path.join(here, 'flora_corridor.js'), 'utf8'))[1]);
-  m.plants = { stamp, glow_most, sward, files: own.sort(), materials: mine, shapes: used.map((s) => ({ id: s.id, set: s.set, kin: s.kin, gone_m: s.gone_m, clear_m: s.clear_m, fades_m: s.fades_m, ends_m: s.ends_m, size: sizes[s.id].map((x) => Math.round(x / count[s.id] * 1000) / 1000) })).sort((a, b) => (a.id < b.id ? -1 : 1)), tiles };
+  m.plants = { stamp, glow_most, files: own.sort(), materials: mine, shapes: used.map((s) => ({ id: s.id, set: s.set, kin: s.kin, gone_m: s.gone_m, clear_m: s.clear_m, fades_m: s.fades_m, ends_m: s.ends_m, size: sizes[s.id].map((x) => Math.round(x / count[s.id] * 1000) / 1000) })).sort((a, b) => (a.id < b.id ? -1 : 1)), tiles };
   writeWhole(file, JSON.stringify(m, null, 1) + '\n');
   return { joined: true, tiles: Object.keys(tiles).length, plants: Object.values(count).reduce((x, y) => x + y, 0), shapes: used.length, compared: proved, drawn_otherwise: odd, at_an_edge: edge, bytes: Object.values(tiles).reduce((n, t) => n + t.bytes, 0), wrote, payload_digest: m.payload_digest };
 }

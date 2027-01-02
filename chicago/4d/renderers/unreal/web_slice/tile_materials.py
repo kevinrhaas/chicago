@@ -65,7 +65,7 @@ DITHER = '/Engine/Functions/Engine_MaterialFunctions02/Utility/DitherTemporalAA'
 P, S, B = unreal.MaterialProperty, unreal.MaterialSamplerType, unreal.BlendMode
 
 
-def grained(tiles, node, join, custom, colour):
+def grained(tiles, node, join, custom, colour, share=None):
     """The ground's colour under the web's grit, or its blades where the ground is green, and its relief in the world's frame (ground_grain.py)."""
     here, plain = node('WorldPosition', -1700, 4000), node('TruncateLWC', -1500, 4000)
     join(here, '', plain, '')
@@ -93,18 +93,22 @@ def grained(tiles, node, join, custom, colour):
                        P=(plain, ''), T=(tile, 'RGB'))
         seen.update(Turf=(tile, 'RGB'), Town=(here_, ''))
         town, slope = 'K = lerp(K, Blade, Town * Green);\n', 'XY = lerp(XY, Turf.gb * 2 - 1, Town * Green);\n'
-    if far := tiles.get('far'):      # the blades once more, large, where the near grasses end (ground_grain.py)
+    last = 'return C * K;'
+    if far := tiles.get('far'):      # the web's far prairie, which comes over the ground with the distance (ground_grain.py)
+        two, three = 'CMOT_FLOAT2', lambda v: f"float3({', '.join(f'{x:.6f}' for x in v)})"
         near = node('WorldPosition', -1700, 5000, world_position_shader_offset=unreal.WorldPositionIncludedOffsets.WPT_CAMERA_RELATIVE)
-        on = custom(f"float4 Box = float4({', '.join(str(v) for v in far['box'])});\n" + ground_grain.FAR_AT, -1300, 5000, 'CMOT_FLOAT2', P=(plain, ''))
-        at = custom(f"float Metres = {far['grain_m']};\n" + ground_grain.FAR_BLADES_AT, -1300, 5200, 'CMOT_FLOAT2', P=(plain, ''))
-        share = node('TextureSample', -1100, 5000, texture=far['asset'], sampler_type=S.SAMPLERTYPE_LINEAR_COLOR, mip_value_mode=unreal.TextureMipValueMode.TMVM_MIP_LEVEL, const_mip_value=0)
-        large = node('TextureSample', -1100, 5200, texture=b['asset'], sampler_type=S.SAMPLERTYPE_LINEAR_COLOR)
-        join(on, '', share, 'UVs')
-        join(at, '', large, 'UVs')
-        seen.update(Far=(custom(f"float Start = {far['start_m']}, Full = {far['full_m']};\n" + ground_grain.FAR_HERE, -900, 5000, 'CMOT_FLOAT1', At=(on, ''), M=(share, 'R'), Near=(near, '')), ''),
-                    Streaks=(custom(f"float Mean = {b['mean']}, Streak = {far['streak']};\n" + ground_grain.FAR_SHOWN, -900, 5200, 'CMOT_FLOAT1', Blades=(large, 'RGB'), Near=(near, '')), ''))
-        town += 'K = lerp(K, Streaks, Far * Green);\n'
-    shown = custom(f"float3 K = lerp(lerp(1, Grit.r / {g['mean']}, {g['tone']}), lerp(1, Grass.r / {b['mean']}, {b['tone']}), Green);\n{town}return C * K;", -700, 4000, 'CMOT_FLOAT3',
+        p, read = far['patches'], {}
+        for i, (k, code, asset, more) in enumerate((('Map', f"float4 Box = float4({', '.join(str(v) for v in far['box'])});\n" + ground_grain.FAR_AT, far['asset'], dict(mip_value_mode=unreal.TextureMipValueMode.TMVM_MIP_LEVEL, const_mip_value=0)),
+                                                    ('Blades', f"float Metres = {far['grain_m']};\n" + ground_grain.FAR_BLADES_AT, b['asset'], {}),
+                                                    ('Patch', f"float Metres = {p['metres']};\n" + ground_grain.FAR_PATCH_AT, p['asset'], {}), ('Fine', f"float Metres = {p['metres']};\n" + ground_grain.FAR_FINE_AT, p['asset'], {}))):
+            e = node('TextureSample', -1100, 5000 + 200 * i, texture=asset, sampler_type=S.SAMPLERTYPE_LINEAR_COLOR, **more)
+            join(custom(code, -1300, 5000 + 200 * i, two, P=(plain, '')), '', e, 'UVs')
+            read[k] = (e, 'RGBA')
+        seen.update(Far=(custom(f"float Start = {far['start_m']}, Full = {far['full_m']};\n" + ground_grain.FAR_HERE, -900, 5000, 'CMOT_FLOAT1', Share=(share, 'R'), Near=(near, '')), ''),
+                    Away=(custom(f"float Mean = {b['mean']}, Streak = {far['streak']}, Most = {p['gain']}; float4 Mid = float4({', '.join(str(v) for v in p['mean'])}); float3 Gain = {three(far['gain'])}, Own = {three(far['tint'])};\n" + ground_grain.FAR_SHOWN,
+                                 -900, 5200, 'CMOT_FLOAT3', Near=(near, ''), **read), ''))
+        last = 'return lerp(C * K, Away, Far);'
+    shown = custom(f"float3 K = lerp(lerp(1, Grit.r / {g['mean']}, {g['tone']}), lerp(1, Grass.r / {b['mean']}, {b['tone']}), Green);\n{town}{last}", -700, 4000, 'CMOT_FLOAT3',
                    C=(colour, ''), Green=(green, ''), **seen, **({'Blade': (blade, '')} if turf else {}))
     lie = custom(f"float2 XY = lerp((Grit.gb * 2 - 1) * {g['relief']}, (Grass.gb * 2 - 1) * {b['relief']}, Green);\n{slope}"
                  'float3 E = normalize(float3(1, 0, 0) - N * N.x), No = normalize(float3(0, -1, 0) + N * N.y);\nreturn normalize(E * XY.x + No * XY.y + N * Side);',
@@ -478,7 +482,9 @@ def make(name, blend, two_sided, water=False, leaves=False, matt=False, street=N
             MEL.connect_material_property(rough[0], 'R', P.MP_AMBIENT_OCCLUSION)      # a joint sees less of the sky: under a dull one that is what draws it
             MEL.connect_material_property(colour, '', P.MP_BASE_COLOR)
         if ground:
-            colour, lie = grained(ground, node, join, custom, colour)
+            # How much of each spot the far prairie covers, beside the tile's own picture: nothing where a tile has none.
+            covers = picture('OcclusionTexture', ground['far']['none']['asset'], S.SAMPLERTYPE_LINEAR_COLOR, 1150) if ground.get('far') else None
+            colour, lie = grained(ground, node, join, custom, colour, covers)
             MEL.connect_material_property(colour, '', P.MP_BASE_COLOR)
         if blend != B.BLEND_OPAQUE:
             # A street's fourth channel is its dust, never an opacity.
@@ -574,6 +580,9 @@ for k_, t_ in GRAIN.items():
     t_['asset'] = tile_picture(f'T_Ground_{k_}', t_['file'])
     if 'mask' in t_:
         t_['mask']['asset'] = tile_picture(f'T_Ground_{k_}_mask', t_['mask']['file'])
+    for w_ in ('patches', 'none'):      # the far prairie's
+        if w_ in t_:
+            t_[w_]['asset'] = tile_picture(f'T_Ground_{k_}_{w_}', t_[w_]['file'])
 if GRAIN:
     for k_, b_ in (('Ground', B.BLEND_OPAQUE), ('GroundMask', B.BLEND_MASKED)):
         for ds_ in (False, True):
@@ -642,7 +651,7 @@ def save(objects):
     return sorted(packages)
 
 
-result['packages'] = save([*(t['asset'] for t in GRAIN.values()), *(t['mask']['asset'] for t in GRAIN.values() if 'mask' in t), *(t for r in RELIEF.values() for t in r['assets'].values()), *([PHOTO['asset']] if PHOTO else []), *([FAIR93['strip'], FAIR93['cast']] if FAIR93 else []), *FAIR_SEEN.values(), *PATCHED.values(), *([BASIN['asset']] if BASIN else []), *KINDS.values()])
+result['packages'] = save([*(t['asset'] for t in GRAIN.values()), *(t[k]['asset'] for t in GRAIN.values() for k in ('mask', 'patches', 'none') if k in t), *(t for r in RELIEF.values() for t in r['assets'].values()), *([PHOTO['asset']] if PHOTO else []), *([FAIR93['strip'], FAIR93['cast']] if FAIR93 else []), *FAIR_SEEN.values(), *PATCHED.values(), *([BASIN['asset']] if BASIN else []), *KINDS.values()])
 for unit in JOB['dress']:
     kind, name = unit.split('/', 1)
     done = []
