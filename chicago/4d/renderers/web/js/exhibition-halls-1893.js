@@ -9,7 +9,7 @@ import { drawMusicHall } from './music-hall-1893.js';
 import { drawMerchantTailors } from './merchant-tailors-1893.js';
 import { irishMidway } from './irish-midway-1893.js';
 import { bazaarsMidway } from './bazaars-midway-1893.js';
-import { showsMidway } from './shows-midway-1893.js';
+import { showsMidway, hallStall } from './shows-midway-1893.js';
 import { turkishMidway } from './turkish-midway-1893.js';
 import { villageMidway } from './village-midway-1893.js';
 import { stateHousesOne } from './state-houses-one-1893.js';
@@ -69,7 +69,7 @@ import { drawTransportAnnex } from './transport-annex-1893.js';
 export { tagFairCloth } from './fair-wind-1893.js';
 
 // Parts of a hall that stand out from its surveyed outline at the ground.
-export const outworks = new Map([['manufactures_liberal_arts', manufacturesPedestals], ['machinery_hall', machineryPorch]]);
+export const outworks = new Map([['manufactures_liberal_arts', manufacturesPedestals], ['machinery_hall', machineryPorch], ['midway_38', hallStall]]);
 export const halls = new Map([
   ['manufactures_liberal_arts', drawManufactures],
   ['electricity_building', drawElectricity],

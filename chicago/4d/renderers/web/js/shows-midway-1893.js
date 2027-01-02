@@ -441,13 +441,19 @@ function hall(record,datum,bottom,args) {
       }
       box(wood,l+.2,r-.2,Y(2.14),Y(2.17),-.2,-.05);
     }
-    args.walkEdges?.(record.parts[0],[xy(l,0),xy(l,f),xy(r,f),xy(r,0)]);
   }
   if(!light)for(let x=-w+1.4;x<w;x+=1.42)box(seam,x,x+.044,9.7,9.74,.47,D-.27);
   box(seam,-8,-3.5,9.7,10,5.5,8.4,'#6c8080');
   for(let j=1;j<=2;j++)box(base,-8+j*1.5,-7.95+j*1.5,10,10.06,5.49,8.41);
   for(let j=0;j<3;j++)sash(j*5.8-6.6,j*5.8-5,3.01,6.37,-.06,false,2);
   for(const x of [-w+.4,0,w-.4])flag(x,x>0?.45:.85,9.65,x===0?14.7:13.4,x===0?green:x>0?'#33363d':'#7b2f3a',x>0?1:3,x>0?-2.52:2.52);
+}
+
+/** The ground the trader's stall before the lecture hall takes up, for the walker. */
+export function hallStall(record) {
+  const [a,b]=record.parts[0].pts, l=Math.hypot(b[0]-a[0],b[1]-a[1]), e=(b[0]-a[0])/l, n=(b[1]-a[1])/l;
+  const at=(x,z)=>[a[0]+e*x-n*z,a[1]+n*x+e*z];
+  return [[at(l-3.95,-1.8),at(l-.03,-1.8),at(l-.03,0),at(l-3.95,0)]];
 }
 
 export const showsMidway=[['midway_26',arena],['midway_38',hall]];
