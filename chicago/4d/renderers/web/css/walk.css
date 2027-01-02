@@ -3217,6 +3217,11 @@ html[data-skin="brass"] .arrival-year.is-arrived .arrival-digit, html[data-skin=
 }
 .tale-key[hidden] { display: none; }
 .tale-key:disabled { opacity: .55; cursor: default; }
+.tale-listen { border-color: var(--accent); color: var(--accent); }
+.tale-voice-status { flex-basis: 100%; color: var(--ink-dim); font: 500 13px/1.35 var(--font-body, system-ui, sans-serif); }
+.tale-voice-status:empty { display: none; }
+.tale-card:has(.tale-listen) { overflow-y: auto; overscroll-behavior: contain; }
+.tale-card:has(.tale-listen) .tale-body { min-height: min(16dvh, 6em); }
 .tale-find:not(:disabled) { border-color: var(--accent); color: var(--accent); }
 .tale-why { display: block; color: var(--ink-faint); font-weight: 400; font-size: 11px; }
 /* T-3553: Ask a question rides the same card; who they are, then their five questions. */

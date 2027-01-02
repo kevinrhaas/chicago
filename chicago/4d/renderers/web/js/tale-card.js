@@ -12,6 +12,90 @@ import { iconSvg } from './menu-icons.js';
 import { readingTabs, forgetAge } from './reading-level.js';
 import { openerOf, giveBack, focusHeading } from './card-a11y.js';
 import { foldAndMove } from './card-move.js';
+import { checkSavedVoices, naturalVoiceEnabled, useNaturalVoice, clearNaturalReplay } from './encounter-reader.js';
+
+// The same button owns setup and playback. Only an explicit, labelled tap can
+// download speech files. Closing the card also cancels work before the first word.
+function storyReader({ doc, make, keys, said, soundOn, enable, prime, stop }) {
+  const status = make('span', 'tale-voice-status');
+  status.id = 'tale-voice-status';
+  status.setAttribute('role', 'status');
+  const listen = make('button', 'tale-key tale-listen');
+  listen.type = 'button';
+  listen.setAttribute('aria-describedby', status.id);
+  keys.append(status, listen);
+  let active, setup, current;
+  const paint = (label, text = '') => {
+    listen.textContent = label;
+    status.textContent = text;
+  };
+  function cancel() {
+    const previous = active;
+    active = setup = null;
+    if (previous) {
+      previous.abort();
+      stop();
+    }
+    paint(soundOn() ? 'Listen' : 'Enable sound & listen');
+  }
+  async function read(manual) {
+    const choice = manual && setup;
+    cancel();
+    if (!current || doc.hidden || (!manual && !soundOn())) return;
+    const job = active = new AbortController();
+    const { signal } = job;
+    const finish = (label, text) => {
+      if (signal.aborted) return;
+      active = null;
+      job.abort();
+      paint(label, text);
+    };
+    doc.addEventListener?.('visibilitychange', () => { if (doc.hidden && !signal.aborted) cancel(); }, { signal });
+    paint('Cancel', 'Preparing voice…');
+    try {
+      if (!soundOn()) await enable();
+      if (signal.aborted) return;
+      if (!soundOn()) return finish('Enable sound & listen');
+      prime();
+      if (choice) {
+        await choice.engine.prepareNeural({ signal, allowDownload: choice.download,
+          status(text) { if (!signal.aborted) status.textContent = text; } });
+        if (signal.aborted || !soundOn()) return finish('Enable sound & listen');
+        useNaturalVoice(true);
+      } else if (naturalVoiceEnabled()) await checkSavedVoices();
+      if (signal.aborted) return;
+      const { personId, texts, life } = current;
+      const accepted = await said(personId, texts, {
+        readFull: true, biography: life,
+        onStart() { if (!signal.aborted) paint('Stop voice'); },
+        onEnd({ reason }) {
+          if (!soundOn()) finish('Enable sound & listen');
+          else if (reason === 'ended') finish('Hear again');
+          else if (reason === 'stopped') finish('Listen');
+          else finish('Try voice again', 'The reading was interrupted.');
+        },
+      });
+      if (accepted || signal.aborted) return;
+      if (!soundOn()) return finish('Enable sound & listen');
+      const engine = await import('./encounter-neural.js');
+      const mode = await engine.neuralOption();
+      if (signal.aborted) return;
+      if (mode === 'unavailable') return finish('Try voice again', 'Natural voices need a supported browser and a secure connection.');
+      const download = mode === 'download';
+      if (!download && naturalVoiceEnabled()) return finish('Try voice again', 'The reading could not start.');
+      setup = { engine, download };
+      finish(download ? 'Download · ' + engine.downloadMB + ' MB' : 'Use saved voices',
+        'Natural voices replace the recorded cast for stories and Talk in every year.');
+    } catch {
+      finish('Try voice again', 'Couldn’t start the voice. Check your connection or storage.');
+    }
+  }
+  listen.addEventListener('click', () => { if (active) cancel(); else void read(true); });
+  return {
+    show(personId, texts, life) { current = { personId, texts, life }; void read(false); },
+    close() { current = null; cancel(); clearNaturalReplay(); },
+  };
+}
 
 /**
  * @param {object} o
@@ -22,11 +106,12 @@ import { foldAndMove } from './card-move.js';
  * @param {() => void} [o.another]                      ask the same teller for another story
  * @param {() => void} [o.closed]                       told once the card is put away
  * @param {boolean} [o.readFull]  read the displayed text even for lives without recorded segments
- * @param {(personId: string, texts: string[], options: object) => void} [o.said]   the telling's paragraphs as
+ * @param {object} [o.reader]   controls for waking and stopping the scene's speech
+ * @param {(personId: string, texts: string[], options: object) => Promise<boolean>} [o.said]   the telling's paragraphs as
  *        shown, to be said aloud where they are recorded (T-3553, street-talk.js speak)
  */
 export function createTaleCard({ doc = globalThis.document, parent = null, canFind = () => true,
-  find = () => {}, another = () => {}, closed = () => {}, said = () => {}, readFull = false } = {}) {
+  find = () => {}, another = () => {}, closed = () => {}, said = () => {}, readFull = false, reader = null } = {}) {
   const make = (tag, cls, text) => { const n = doc.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const card = make('section', 'tale-card');
   card.hidden = true;
@@ -50,6 +135,7 @@ export function createTaleCard({ doc = globalThis.document, parent = null, canFi
   const body = make('div', 'tale-body');
   const note = make('p', 'tale-note');
   const keys = make('div', 'tale-keys');
+  const reading = readFull && reader ? storyReader({ doc, make, keys, said, ...reader }) : null;
   const findKey = make('button', 'tale-key tale-find');
   findKey.type = 'button';
   const againKey = make('button', 'tale-key tale-again');
@@ -68,7 +154,8 @@ export function createTaleCard({ doc = globalThis.document, parent = null, canFi
     const texts = paragraphs.map(n => n.textContent);
     if (previous.length === texts.length && texts.every((t, i) => t === previous[i])) return;
     previous = texts;
-    said(showing.personId, texts, { readFull: true });
+    if (reading) reading.show(showing.personId, texts, showing.life);
+    else said(showing.personId, texts, { readFull: true });
   }
   const changes = readFull && globalThis.MutationObserver ? new MutationObserver(readShown) : null;
   let opener = null;
@@ -79,6 +166,7 @@ export function createTaleCard({ doc = globalThis.document, parent = null, canFi
     card.hidden = true;
     const was = showing;
     showing = null;
+    reading?.close();
     changes?.disconnect();
     paragraphs = []; previous = [];
     closed(was);
@@ -155,7 +243,7 @@ export function createTaleCard({ doc = globalThis.document, parent = null, canFi
         for (const p of told) changes?.observe(p, { characterData: true, childList: true, subtree: true });
         readShown();
       } else {
-        // Other scenes voice only the recorded segments of a composed life.
+        // Callers without a full reader can still request the recorded segments.
         said(personId, Array.isArray(tale.say) ? tale.say : told.map(n => n.textContent));
       }
       return card;

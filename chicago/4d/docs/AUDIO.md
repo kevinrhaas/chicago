@@ -274,17 +274,11 @@ Glessner household keeps its own voices). The voicer voices each line once, afte
 in voices.json `street:<voice>` (stock ElevenLabs voices by id), keyed by the words and the
 voice (`streetKey`). Liberty: L-street-talk-3812.
 
-**Stories in 1904 (15 December 2026).** Both story choices use the paragraphs
-visible on the card. Changing reading age restarts the story when its words
-change. A complete set of recordings in one of the teller’s voices takes
-priority. Otherwise an installed English voice can read the whole story
-locally, including a life composed from the household record. The reader
-uses no paid recording service. With no local English voice, the card
-remains readable. This applies only to requested stories in 1904.
+**Interactive speech (T-4939).** Talk resolves an original recording by the speaker’s primary street key and text hash. A matching answer needs one ElevenLabs voice ID throughout. The first audible line establishes the recorded performer for that person in this scene. A missed download before the first word can use a complete game recording. After playback begins, a missing line leaves a caption and an explicit choice where another performance exists.
 
-Device speech runs outside the spatial audio graph. Each paragraph starts
-at the current Master and Narration levels. Mute, hiding the page, another
-story or closing the card cancels the reading.
+The recording workflow in `.github/workflows/chicago-4d-narration.yml` runs `tools/narrate_jaunts.mjs` with the cast in `data/narration/voices.json`. The GitHub Actions job reads the ElevenLabs key, renders changed scripts, uploads audio before the index and verifies the media host. Playback uses the published index and audio files. No key goes to the player.
+
+[Natural voices](PEOPLE-ENCOUNTERS.md#speech-in-the-browser) replace the recorded cast for player requests. Biography cards in all four resident scenes use the same voice as Talk and Free chat. A partial recording cannot replace the beginning of a biography. The browser reads all displayed paragraphs through the game’s audio bus once the visitor enables local voices. Muting, hiding the page, closing the card or changing the reading cancels the current performance. Tours and ambient conversations keep their separate playback paths.
 
 **Conversations (2026-11-28).** The owner: *"I want to overhear their conversations ... it should
 use the same distance algorithm for close up far away"*. The unprompted remarks and greetings

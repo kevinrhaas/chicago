@@ -239,6 +239,107 @@ const doc = { body: new Node('body'), createElement: (t) => new Node(t), listene
   ok(result.life && result.tale.text[0].includes('Ireland'), 'May tells her own story');
   assert.deepEqual(heard[0].texts, result.tale.text);
   ok(heard[0].options.readFull && heard[0].id === row.id, 'read May’s full life in 1904');
+
+  // The Nearby biography uses Talk's casting. A muted visit must wait for a
+  // gesture, and a stale player callback must never take over the controls.
+  const tick = () => new Promise(resolve => setImmediate(resolve));
+  const may = { personId: row.id, name: row.name, actor: { personId: row.id } };
+  const cast = { age: model.age, sex: 'f', child: false, toddler: false };
+  let sound = false, enables = 0, stops = 0, primed = 0, accepted = true, holdCast = false, releaseCast;
+  const calls = [];
+  const voice = {
+    speak(id, texts, options) { calls.push({ id, texts, options }); return accepted; },
+    stop() { stops++; },
+    primeReply() { primed++; },
+  };
+  const reader = createTaleTeller({ interactions: createInteractions(), scene: '1904', doc, storage: null,
+    fetchJson: async () => libs['1904'], record: () => model, date: () => '1904-07-01',
+    voice: () => voice, soundOn: () => sound, enable: async () => { enables++; sound = true; },
+    async cast(thing, record, lib) {
+      assert.equal(thing, may);
+      assert.equal(record, model);
+      assert.equal(lib, libs['1904']);
+      if (holdCast) await new Promise(resolve => { releaseCast = resolve; });
+      return cast;
+    },
+  });
+  const { card } = reader;
+  const key = card.el.find('tale-listen'), status = card.el.find('tale-voice-status');
+  await reader.life(may);
+  ok(!calls.length && !enables && !primed && key.textContent === 'Enable sound & listen', 'muted biography waits for a tap');
+  ok(status.attrs.role === 'status' && key.attrs['aria-describedby'] === status.id, 'the setup message belongs to Listen');
+  key.click();
+  await tick();
+  ok(calls.length === 1 && enables === 1 && primed === 1, 'one tap enables sound and starts one reading');
+  const first = calls[0].options;
+  assert.deepEqual(calls[0].texts, result.tale.text);
+  ok(calls[0].id === row.id && first.actor === may.actor && first.biography && first.readFull
+    && Object.entries(cast).every(([k, v]) => first[k] === v), 'the visible paragraphs use the same actor and age hints as Talk');
+  first.onStart();
+  assert.equal(key.textContent, 'Stop voice');
+  const before = stops;
+  key.click();
+  first.onEnd({ reason: 'ended' });
+  ok(stops > before && key.textContent === 'Listen', 'stop cancels the reading and ignores a late end');
+  key.click();
+  await tick();
+  calls.at(-1).options.onEnd({ reason: 'error' });
+  assert.equal(key.textContent, 'Try voice again');
+  key.click();
+  await tick();
+  const retry = calls.at(-1);
+  assert.deepEqual(retry.texts, result.tale.text);
+  retry.options.onStart();
+  retry.options.onEnd({ reason: 'ended' });
+  ok(calls.length === 3 && key.textContent === 'Hear again', 'a failed reading can be retried to completion');
+
+  holdCast = true;
+  const late = reader.life(may);
+  await tick();
+  assert.equal(typeof releaseCast, 'function');
+  holdCast = false;
+  await reader.tell(may);
+  const replacement = calls.at(-1);
+  replacement.options.onStart();
+  releaseCast();
+  await late;
+  ok(!card.showing.life && !replacement.options.biography && calls.at(-1) === replacement, 'a new story supersedes a pending biography');
+  card.close();
+  replacement.options.onEnd({ reason: 'ended' });
+  ok(!card.open && key.textContent !== 'Hear again', 'closing cancels a reading before its completion callback');
+
+  // Intercept the first file request. No network or model is needed to test
+  // the consent and cancellation paths.
+  const requests = [];
+  const globals = {
+    Worker: class {}, isSecureContext: true,
+    fetch(_url, { signal }) {
+      requests.push(signal);
+      return new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason)));
+    },
+  };
+  const saved = Object.getOwnPropertyDescriptors(globalThis);
+  try {
+    Object.assign(globalThis, globals);
+    await import('../renderers/web/js/encounter-neural.js');
+    accepted = false;
+    await reader.life(may);
+    await tick();
+    ok(!requests.length && /Download.*120 MB/.test(key.textContent), 'missing audio offers a download without fetching it');
+    key.click();
+    await tick();
+    ok(requests.length === 1 && !requests[0].aborted, 'only the download button starts the request');
+    const count = calls.length;
+    card.close();
+    await tick();
+    ok(requests[0].aborted && calls.length === count, 'closing aborts setup without a late replay');
+  } finally {
+    card.close();
+    for (const k of Object.keys(globals)) {
+      if (saved[k]) Object.defineProperty(globalThis, k, saved[k]);
+      else delete globalThis[k];
+    }
+  }
 }
 
 // ── Ask a question: the questions, the five, the personas ─────────────────────────────

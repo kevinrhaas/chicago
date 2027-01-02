@@ -1,3 +1,7 @@
+## Conversation recordings (T-4939)
+
+Audit missing lines against the primary cast before commissioning more recordings. Listen to long biographies on physical phones and test interrupted downloads. Track recorded coverage separately from browser speech. The original cast can perform only its existing lines in the static walk.
+
 ## Overheard voices (T-4805, T-4806)
 
 Keep the six ambient lines separate from named narration. Review future additions on their scene line, a common neutral line and a level-matched existing script. Check the voice in the local wind mix before choosing it.

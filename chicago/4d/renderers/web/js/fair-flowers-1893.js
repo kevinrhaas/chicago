@@ -424,12 +424,13 @@ export function fairFlowers(kind,tint,light,close) {
       const t=i*turn/sides+a, k=q*(.86+.18*rand());
       return [x+k*rx*cos(t),h*(y+.114*rand()*y),z+k*rz*sin(t)];
     });
-    const low=ring(bed?.64:.245,0), mid=ring(bed?1:.89,.38), top=ring(bed?.83:.74,.743);
+    const low=bed?null:ring(.245,0), mid=ring(bed?1:.89,.38), top=ring(bed?.83:.74,.743);
     for(let i=0;i<sides;i++) {
       const j=(i+1)%sides;
-      if (bed) part=0; // fixed lower skirt below the shoots
-      quad(low[i],mid[i],mid[j],low[j],col,.144,.43,.34,.144);
-      part=1;
+      // Bed foliage tapers to a buried root and dies back with the shoots.
+      // Trade the lower ring of each clump for the continuous soil below.
+      if (bed) tri([x,0,z],mid[i],mid[j],col,.144,.43,.34);
+      else quad(low[i],mid[i],mid[j],low[j],col,.144,.43,.34,.144);
       quad(mid[i],top[i],top[j],mid[j],col,.43,.67,.76,.34);
       tri(top[i],top[j],[x,h,z],col,.67,.76,.81);
     }
@@ -527,6 +528,26 @@ export function fairFlowers(kind,tint,light,close) {
   }
 
   function bedding() {
+    // One low earthen crown on both tiers. Return its edges into the turf
+    // and vary the surface without consuming the flower placement stream.
+    // Even the tallest bed (.71 m, set 12 mm down) must stay below the
+    // furnishing's contact shade at 101 mm or it cuts patches out of it.
+    part=0;
+    const xs=[-.5,-.47,-.35,-.23,-.11,0,.11,.23,.35,.47,.5];
+    const rows=[-.5,-.42,0,.42,.5].map((z,j)=>xs.map((x,i)=>{
+      const edge=Math.abs(x)===.5 || Math.abs(z)===.5;
+      if(edge) return [W*x,0,D*z];
+      const y=.051+.018*cos(i*4+j*7)+.018*(1-2*Math.abs(z));
+      return [W*x+.057*sin(13*j+5*i),y,D*z+.034*cos(i*8+j*3)];
+    }));
+    const shade=p=>.34+10*p[1]+.09*sin(9*p[0]+16*p[2]);
+    for(let j=1;j<rows.length;j++) for(let i=1;i<xs.length;i++) {
+      const a=rows[j-1][i-1], b=rows[j][i-1], c=rows[j][i], d=rows[j-1][i];
+      // At all four corners split from the outer corner to the high point.
+      if (!a[1] && !c[1]) quad(b,c,d,a,0x66442d,shade(b),shade(c),shade(d),shade(a));
+      else quad(a,b,c,d,0x66442d,shade(a),shade(b),shade(c),shade(d));
+    }
+    part=1;
     const n=close?9:6, m=close?3:2;
     for(let i=0;i<n;i++) for(let j=0;j<m;j++) {
       const x=(i-(n-1)*.5)*5.68/n, z=(j-(m-1)*.5)*2.2/m;
