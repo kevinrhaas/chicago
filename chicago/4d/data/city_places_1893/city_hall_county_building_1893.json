@@ -301,5 +301,13 @@
     "The Washington Street porch of the County half is drawn whole, as in 1884. By 1898 its entablature had been cut back in the middle; when is not known.",
     "The Randolph Street ends, where the one picture is too small for detail, repeat the Washington Street ends."
   ],
-  "scene_supplies": "A wide stone sidewalk to the curb on all four sides. The LaSalle and Clark Street steps come about 5.2 m out from the street face (to u -1.3 and u 99.2) and stand on it. Ranks of waiting carriages along LaSalle and Washington, street lamps, the gap between the halves open to Washington and Randolph as a paved alley about 11.8 m wide."
+  "scene_supplies": "A wide stone sidewalk to the curb on all four sides. The LaSalle and Clark Street steps come about 5.2 m out from the street face (to u -1.3 and u 99.2) and stand on it. Ranks of waiting carriages along LaSalle and Washington, street lamps, the gap between the halves open to Washington and Randolph as a paved alley about 11.8 m wide.",
+  "documented": "The fronts on Clark, Washington and LaSalle Streets follow photographs of about 1884 to 1898. The Randolph Street end follows one small picture.",
+  "pictures": {
+    "lasalle_washington_1892": {"caption": "City Hall from above LaSalle and Washington Streets, about 1892. The closest picture in time to July 1893."},
+    "lasalle_washington_1889": {"caption": "City Hall from LaSalle and Washington Streets, 1889. The printed caption names the wrong corner."},
+    "clark_washington_1898": {"caption": "The County Building from Clark and Washington Streets, 1898, its limestone blackened by soot."},
+    "clark_washington_1884": {"caption": "The County Building from the same corner soon after it opened, about 1884."},
+    "randolph_from_lasalle_1890s": {"caption": "Randolph Street east of LaSalle in the 1890s, with cable trains. The page names no corner, so the place is our reading.", "date": "1890s", "years": [1890, 1899]}
+  }
 }
