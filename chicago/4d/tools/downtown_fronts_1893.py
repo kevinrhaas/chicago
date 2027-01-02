@@ -16,6 +16,7 @@ PHONE = 'chicago_telephone_1892_downtown'
 EVIDENCE = {
     'blue_book': BLUE_BOOK, 'telephone': PHONE,
     'hill': 'hill_1892_chicago_hotels', 'flinn': 'flinn_chicago_1893_city',
+    'lakeside': 'lakeside_1892_downtown',
     'industrial': 'industrial_chicago_1891_rebuilding',
     'pictorial': 'rand_mcnally_pictorial_1893_commercial_streets',
     'marquis': 'marquis_business_directory_1886_87_downtown',
@@ -35,6 +36,18 @@ EVIDENCE = {
     'sanborn': 'sanborn_1906_chicago_v1s_downtown',
 }
 FT = .3048
+
+# Consecutive selections within one shell. The side order follows pts
+# (south, east, north, west). Only these shared edges omit the setback.
+PARTITIONS = {
+    'beach': {1: 'front_2_0_n_1_1'},
+    'front_2_0_n_1_1': {3: 'beach'},
+    'mccormick_lake': {2: 'front_2_0_e_6_1'},
+    'front_2_0_e_6_1': {0: 'mccormick_lake'},
+    'front_2_3_s_2_1': {1: 'front_2_3_s_3_1'},
+    'front_2_3_s_3_1': {3: 'front_2_3_s_2_1', 1: 'front_2_3_e_7_0'},
+    'front_2_3_e_7_0': {3: 'front_2_3_s_3_1'},
+}
 
 
 def _read(name):
@@ -56,6 +69,10 @@ def _lots(row, width, depth):
         w = .39*width
     if key == 'central_music':
         d = depth*125/385
+    # Section 5, block 7. The rest of the McCormick wall is the
+    # independently selectable no. 63, on lot 18 north of lots 19–22.
+    if key == 'mccormick_lake':
+        d = .30*depth
     if key in ('palmer', 'leader'):
         d *= depth/(415*FT)
     # Fit the three adjoining hotels along the lake. Keep the Leiter
@@ -161,9 +178,13 @@ def compile_fronts(streets, land_box, water, road_bands):
             # their window rows on both streets. Blank party walls face in.
             west, east, north, south = a < .01, c > width-.01, b < .01, d > depth-.01
             faces = [i for i, on_street in enumerate([south, east, north, west]) if on_street]
-            a, b, c, d = a+.11, b+.11, c-.11, d-.11
+            shared = PARTITIONS.get(key, {})
+            s, e, n, w = (0 if i in shared else .11 for i in range(4))
+            a, b, c, d = a+w, b+n, c-e, d-s
             rect = box(a,b,c,d)
             for other, lot in parcels:
+                if other in shared.values() and lot.touches(rect):
+                    continue
                 if lot.intersects(rect):
                     raise ValueError(f'{key} overlaps {other}')
             parcels.append((key, rect))
@@ -177,6 +198,9 @@ def compile_fronts(streets, land_box, water, road_bands):
                             e=round(poly.centroid.x,3), n=round(poly.centroid.y,3),
                             pts=pts, faces=faces, stories=story, height_m=round(height,3), style=style))
 
+            if shared:
+                out[-1]['partitions'] = sorted(shared)
+
         for row in records:
             floors = int(row['stories'])
             height = float(row['height_ft'])*FT if row['height_ft'] else 4.5+3.65*(floors-1)
@@ -186,6 +210,8 @@ def compile_fronts(streets, land_box, water, road_bands):
                 extra.append(BLUE_BOOK)
             if row['key'] in {'adams_express','standard_oil'}:
                 extra.append(PHONE)
+            if row['key'] == 'mccormick_lake':
+                extra.extend([PHONE, EVIDENCE['industrial'], EVIDENCE['lakeside']])
             add(row['key'], _lots(row,width,depth), row['label'], floors, height, row['style'],
                 row['reading']+' The footprint and detailing are approximate.', row['pages'], True, extra)
 
@@ -199,6 +225,10 @@ def compile_fronts(streets, land_box, water, road_bands):
         for edge in 'WENS':
             vertical = edge in 'WE'
             side = 22 if vertical else 20
+            # Keep the split addresses on the same rear wall as the
+            # corner. Trim the initial strip too, so no other lot masks it.
+            if (col, band, edge) == (2, 3, 'S'):
+                side = .12*depth  # Six-storey lot 7, Madison and Michigan
             span = depth if vertical else width
 
             def strip(start, stop):
@@ -253,6 +283,13 @@ def compile_fronts(streets, land_box, water, road_bands):
                         if entry.get(evidence):
                             lines.append(entry[evidence]+'.')
                             sources.append(source)
+                    if key in ('beach', 'front_2_0_n_1_1'):
+                        sources.extend(['tribune_1872_wabash_water', 'lakeside_1875_wholesale_grocers'])
+                        lines.append('The Tribune reported a change of frontage to Wabash on March 10, 1872. '
+                                     'The 1875 directory places two grocers in the same range (p. 1200).')
+                    if key == 'beach':
+                        sources.extend([EVIDENCE['industrial'], EVIDENCE['lakeside']])
+                        lines.append('Industrial Chicago p. 127 describes a four-storey brick building on lots 1–3, returning to 45 South Water. See Lakeside 1892, leaves 86 and 885.')
                     if key == 'rose':
                         sources.append(EVIDENCE['authentic_1893'])
                         lines.append('The guide gives seven storeys and 65 feet at the corner. The Authentic Guide places Rawson at 70–74 Dearborn.')
@@ -269,7 +306,25 @@ def compile_fronts(streets, land_box, water, road_bands):
                     feet = {'rose': 65, 'front_-1_2_e_1_0': 65, 'pettibone': 140, 'front_0_6_n_4_1': 60, 'stevens': 75}.get(key)
                     height = feet*FT if feet else stories*3.73+1
                     bounds = strip(lo, hi)
-                    if key in ('rose', 'front_-1_2_e_1_0'):
+                    if key == 'front_2_0_e_6_1':
+                        # Continue the Lake Street corner up Michigan to 63.
+                        corner = next(r for r in records if r['key'] == 'mccormick_lake')
+                        x, end, _, _ = _lots(corner, width, depth)
+                        bounds = (x, lo, width, end)
+                        height = float(corner['height_ft'])*FT
+                    elif key == 'beach':
+                        # First two lots on Wabash. No. 45 extends the
+                        # warehouse across the third on South Water.
+                        bounds = (0, lo, .12*width, hi)
+                    elif key == 'front_2_0_n_1_1':
+                        bounds = (.12*width, 0, hi, .47*depth)
+                    elif key == 'front_2_3_e_7_0':
+                        # Leave the numbered doors west of the corner,
+                        # including no. 5 a fifth of the way along lot 7.
+                        bounds = (.94*width, lo, width, hi)
+                    elif key == 'front_1_7_s_1_1':
+                        bounds = (lo, depth-58*FT, hi, depth)
+                    elif key in ('rose', 'front_-1_2_e_1_0'):
                         # The short side is on Randolph. Keep both addresses
                         # on the same narrow lot instead of a full 22 m strip.
                         bounds = (width-20.1*FT, lo, width, hi)

@@ -9109,6 +9109,1413 @@
         "carlson_greeley_1891_prairie_environs",
         "sanborn_1911_chicago_v3_sheet_35"
       ]
+    },
+    {
+      "id": "house_1601_prairie",
+      "name": "1601 Prairie Avenue",
+      "phase": "reconstructed_1893",
+      "asset": "gltf/house_1601_prairie__as_mapped_1904.glb",
+      "scene": "1893_downtown",
+      "target_date": "1893-07-01",
+      "model_reuse": {
+        "scene": "1904",
+        "phase": "as_mapped_1904",
+        "address": "1601"
+      },
+      "archetype": "k16_timber",
+      "placement": {
+        "local_e": 1426.915,
+        "local_n": -2938.895,
+        "rotation_deg": 179.601,
+        "vertical_anchor": "terrain",
+        "walk_surface_m": null
+      },
+      "footprint": {
+        "polygon": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            15.5,
+            0.0
+          ],
+          [
+            15.5,
+            5.5
+          ],
+          [
+            0.0,
+            5.5
+          ]
+        ],
+        "confidence": "reconstructed",
+        "sources": [
+          "greeley_carlson_1891_92_volume_1",
+          "blue_book_1892_downtown_addresses",
+          "blue_book_1893_downtown_addresses",
+          "blue_book_1894_downtown_addresses",
+          "flinn_chicago_1893_city",
+          "sanborn_1911_chicago_v3_sheet_20"
+        ],
+        "additional_polygons": [
+          {
+            "id": "wing",
+            "polygon": [
+              [
+                5.25,
+                -1.5
+              ],
+              [
+                12.5,
+                -1.5
+              ],
+              [
+                12.5,
+                0.0
+              ],
+              [
+                5.25,
+                0.0
+              ]
+            ],
+            "confidence": "reconstructed",
+            "sources": [
+              "greeley_carlson_1891_92_volume_1",
+              "blue_book_1892_downtown_addresses",
+              "blue_book_1893_downtown_addresses",
+              "blue_book_1894_downtown_addresses",
+              "flinn_chicago_1893_city",
+              "sanborn_1911_chicago_v3_sheet_20"
+            ],
+            "note": "Solid part of the reconstructed estate outside its main outline."
+          }
+        ]
+      },
+      "grade": {
+        "value": "reconstructed",
+        "why": "Period evidence places the frontage. The 1904 exterior estimates its appearance in 1893."
+      },
+      "history": "The 1892–94 Blue Books and Flinn's fair-year club list give 1601 Prairie. The early atlas does not separate a house at the station corner. The narrow frame house on the later sheet estimates the building and its setback.",
+      "attributes": {},
+      "residents": [],
+      "citation_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "blue_book_1892_downtown_addresses",
+        "blue_book_1893_downtown_addresses",
+        "blue_book_1894_downtown_addresses",
+        "flinn_chicago_1893_city",
+        "sanborn_1911_chicago_v3_sheet_20"
+      ]
+    },
+    {
+      "id": "house_209_e16th",
+      "name": "209–217 East 16th",
+      "phase": "reconstructed_1893",
+      "asset": "gltf/house_209_e16th__draft_1904.glb",
+      "scene": "1893_downtown",
+      "target_date": "1893-07-01",
+      "model_reuse": {
+        "scene": "1904",
+        "phase": "draft_1904",
+        "address": "209–217 East 16th"
+      },
+      "archetype": "prairie_draft",
+      "placement": {
+        "local_e": 1320.97,
+        "local_n": -2965.653,
+        "rotation_deg": -90.718,
+        "vertical_anchor": "terrain",
+        "walk_surface_m": null,
+        "position_note": "Set the row 2.90 m south. The reconstructed flight extended across the public walk at the later survey line. The lowest tread now clears the walk by about half a metre."
+      },
+      "footprint": {
+        "polygon": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            9.5,
+            0.0
+          ],
+          [
+            9.5,
+            5.5
+          ],
+          [
+            0.0,
+            5.5
+          ]
+        ],
+        "confidence": "reconstructed",
+        "sources": [
+          "greeley_carlson_1891_92_volume_1",
+          "sanborn_1911_chicago_v3_sheet_20"
+        ],
+        "additional_polygons": [
+          {
+            "id": "r2",
+            "polygon": [
+              [
+                0.25,
+                5.375
+              ],
+              [
+                9.5,
+                5.375
+              ],
+              [
+                9.5,
+                10.125
+              ],
+              [
+                0.25,
+                10.125
+              ]
+            ],
+            "confidence": "reconstructed",
+            "sources": [
+              "greeley_carlson_1891_92_volume_1",
+              "sanborn_1911_chicago_v3_sheet_20"
+            ],
+            "note": "Solid part of the reconstructed estate outside its main outline."
+          },
+          {
+            "id": "r3",
+            "polygon": [
+              [
+                0.0,
+                15.125
+              ],
+              [
+                9.0,
+                15.125
+              ],
+              [
+                9.0,
+                20.375
+              ],
+              [
+                0.0,
+                20.375
+              ]
+            ],
+            "confidence": "reconstructed",
+            "sources": [
+              "greeley_carlson_1891_92_volume_1",
+              "sanborn_1911_chicago_v3_sheet_20"
+            ],
+            "note": "Solid part of the reconstructed estate outside its main outline."
+          },
+          {
+            "id": "r4",
+            "polygon": [
+              [
+                0.5,
+                10.125
+              ],
+              [
+                9.5,
+                10.125
+              ],
+              [
+                9.5,
+                15.125
+              ],
+              [
+                0.5,
+                15.125
+              ]
+            ],
+            "confidence": "reconstructed",
+            "sources": [
+              "greeley_carlson_1891_92_volume_1",
+              "sanborn_1911_chicago_v3_sheet_20"
+            ],
+            "note": "Solid part of the reconstructed estate outside its main outline."
+          },
+          {
+            "id": "r5",
+            "polygon": [
+              [
+                0.5,
+                -4.875
+              ],
+              [
+                9.5,
+                -4.875
+              ],
+              [
+                9.5,
+                -0.125
+              ],
+              [
+                0.5,
+                -0.125
+              ]
+            ],
+            "confidence": "reconstructed",
+            "sources": [
+              "greeley_carlson_1891_92_volume_1",
+              "sanborn_1911_chicago_v3_sheet_20"
+            ],
+            "note": "Solid part of the reconstructed estate outside its main outline."
+          }
+        ]
+      },
+      "grade": {
+        "value": "reconstructed",
+        "why": "Period evidence places the frontage. The 1904 exterior estimates its appearance in 1893."
+      },
+      "history": "The early atlas shows a long three-storey masonry block on Sixteenth east of Indiana. This is the eastern return beyond the separate corner model. Five divisions and street numbers follow the later sheet.",
+      "attributes": {},
+      "residents": [],
+      "citation_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_20"
+      ]
+    },
+    {
+      "id": "house_213_e18th",
+      "name": "213–217 East 18th",
+      "phase": "reconstructed_1893",
+      "asset": "gltf/house_213_e18th__draft_1904.glb",
+      "scene": "1893_downtown",
+      "target_date": "1893-07-01",
+      "model_reuse": {
+        "scene": "1904",
+        "phase": "draft_1904",
+        "address": "213–217 East 18th"
+      },
+      "archetype": "prairie_draft",
+      "placement": {
+        "local_e": 1316.905,
+        "local_n": -3238.122,
+        "rotation_deg": -90.804,
+        "vertical_anchor": "terrain",
+        "walk_surface_m": null,
+        "position_note": "Set the row 1.45 m south. The reconstructed flight extended across the public walk at the later survey line. The lowest tread now clears the walk by about half a metre."
+      },
+      "footprint": {
+        "polygon": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            17.0,
+            0.0
+          ],
+          [
+            17.0,
+            5.5
+          ],
+          [
+            0.0,
+            5.5
+          ]
+        ],
+        "confidence": "reconstructed",
+        "sources": [
+          "greeley_carlson_1891_92_volume_1",
+          "sanborn_1911_chicago_v3_sheet_27"
+        ],
+        "additional_polygons": [
+          {
+            "id": "r2",
+            "polygon": [
+              [
+                0.0,
+                5.0
+              ],
+              [
+                9.25,
+                5.0
+              ],
+              [
+                9.25,
+                6.25
+              ],
+              [
+                0.0,
+                6.25
+              ]
+            ],
+            "confidence": "reconstructed",
+            "sources": [
+              "greeley_carlson_1891_92_volume_1",
+              "sanborn_1911_chicago_v3_sheet_27"
+            ],
+            "note": "Solid part of the reconstructed estate outside its main outline."
+          },
+          {
+            "id": "r3",
+            "polygon": [
+              [
+                13.0,
+                5.0
+              ],
+              [
+                17.5,
+                5.0
+              ],
+              [
+                17.5,
+                6.25
+              ],
+              [
+                13.0,
+                6.25
+              ]
+            ],
+            "confidence": "reconstructed",
+            "sources": [
+              "greeley_carlson_1891_92_volume_1",
+              "sanborn_1911_chicago_v3_sheet_27"
+            ],
+            "note": "Solid part of the reconstructed estate outside its main outline."
+          },
+          {
+            "id": "r4",
+            "polygon": [
+              [
+                4.0,
+                -6.25
+              ],
+              [
+                17.25,
+                -6.25
+              ],
+              [
+                17.25,
+                -1.5
+              ],
+              [
+                4.0,
+                -1.5
+              ]
+            ],
+            "confidence": "reconstructed",
+            "sources": [
+              "greeley_carlson_1891_92_volume_1",
+              "sanborn_1911_chicago_v3_sheet_27"
+            ],
+            "note": "Solid part of the reconstructed estate outside its main outline."
+          },
+          {
+            "id": "r5",
+            "polygon": [
+              [
+                4.0,
+                -13.5
+              ],
+              [
+                17.25,
+                -13.5
+              ],
+              [
+                17.25,
+                -7.75
+              ],
+              [
+                4.0,
+                -7.75
+              ]
+            ],
+            "confidence": "reconstructed",
+            "sources": [
+              "greeley_carlson_1891_92_volume_1",
+              "sanborn_1911_chicago_v3_sheet_27"
+            ],
+            "note": "Solid part of the reconstructed estate outside its main outline."
+          },
+          {
+            "id": "r6",
+            "polygon": [
+              [
+                -3.0,
+                0.0
+              ],
+              [
+                -0.25,
+                0.0
+              ],
+              [
+                -0.25,
+                6.0
+              ],
+              [
+                -3.0,
+                6.0
+              ]
+            ],
+            "confidence": "reconstructed",
+            "sources": [
+              "greeley_carlson_1891_92_volume_1",
+              "sanborn_1911_chicago_v3_sheet_27"
+            ],
+            "note": "Solid part of the reconstructed estate outside its main outline."
+          }
+        ]
+      },
+      "grade": {
+        "value": "reconstructed",
+        "why": "Period evidence places the frontage. The 1904 exterior estimates its appearance in 1893."
+      },
+      "history": "The early atlas marks three-storey frontage on lots 5–7 south of Eighteenth, east of the Indiana corner houses. The later plan supplies the three ranges, their rear wings and approximate numbering.",
+      "attributes": {},
+      "residents": [],
+      "citation_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_27"
+      ]
+    },
+    {
+      "id": "house_1819_indiana",
+      "name": "1819 Indiana",
+      "phase": "reconstructed_1893",
+      "asset": "gltf/house_1819_indiana__draft_1904.glb",
+      "scene": "1893_downtown",
+      "target_date": "1893-07-01",
+      "model_reuse": {
+        "scene": "1904",
+        "phase": "draft_1904",
+        "address": "1819 Indiana"
+      },
+      "archetype": "prairie_draft",
+      "placement": {
+        "local_e": 1307.789,
+        "local_n": -3272.206,
+        "rotation_deg": 179.4,
+        "vertical_anchor": "terrain",
+        "walk_surface_m": null
+      },
+      "footprint": {
+        "polygon": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            24.5,
+            0.0
+          ],
+          [
+            24.5,
+            7.75
+          ],
+          [
+            0.0,
+            7.75
+          ]
+        ],
+        "confidence": "reconstructed",
+        "sources": [
+          "greeley_carlson_1891_92_volume_1",
+          "blue_book_1892_downtown_addresses",
+          "blue_book_1893_downtown_addresses",
+          "blue_book_1894_downtown_addresses",
+          "sanborn_1911_chicago_v3_sheet_27"
+        ]
+      },
+      "grade": {
+        "value": "reconstructed",
+        "why": "Period evidence places the frontage. The 1904 exterior estimates its appearance in 1893."
+      },
+      "history": "The Blue Books list 1819 in 1892, 1893 and 1894 in a gap on the earlier atlas between 1817 and 1825. The masonry frontage, height and depth follow the later house.",
+      "attributes": {},
+      "residents": [],
+      "citation_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "blue_book_1892_downtown_addresses",
+        "blue_book_1893_downtown_addresses",
+        "blue_book_1894_downtown_addresses",
+        "sanborn_1911_chicago_v3_sheet_27"
+      ]
+    },
+    {
+      "id": "house_1821_indiana",
+      "name": "1821 Indiana",
+      "phase": "reconstructed_1893",
+      "asset": "gltf/house_1821_indiana__draft_1904.glb",
+      "scene": "1893_downtown",
+      "target_date": "1893-07-01",
+      "model_reuse": {
+        "scene": "1904",
+        "phase": "draft_1904",
+        "address": "1821 Indiana"
+      },
+      "archetype": "prairie_draft",
+      "placement": {
+        "local_e": 1310.394,
+        "local_n": -3281.682,
+        "rotation_deg": 179.395,
+        "vertical_anchor": "terrain",
+        "walk_surface_m": null
+      },
+      "footprint": {
+        "polygon": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            25.25,
+            0.0
+          ],
+          [
+            25.25,
+            9.0
+          ],
+          [
+            0.0,
+            9.0
+          ]
+        ],
+        "confidence": "reconstructed",
+        "sources": [
+          "greeley_carlson_1891_92_volume_1",
+          "blue_book_1893_downtown_addresses",
+          "blue_book_1894_downtown_addresses",
+          "sanborn_1911_chicago_v3_sheet_27"
+        ],
+        "additional_polygons": [
+          {
+            "id": "r2",
+            "polygon": [
+              [
+                25.25,
+                1.75
+              ],
+              [
+                27.5,
+                1.75
+              ],
+              [
+                27.5,
+                7.5
+              ],
+              [
+                25.25,
+                7.5
+              ]
+            ],
+            "confidence": "reconstructed",
+            "sources": [
+              "greeley_carlson_1891_92_volume_1",
+              "blue_book_1893_downtown_addresses",
+              "blue_book_1894_downtown_addresses",
+              "sanborn_1911_chicago_v3_sheet_27"
+            ],
+            "note": "Solid part of the reconstructed estate outside its main outline."
+          }
+        ]
+      },
+      "grade": {
+        "value": "reconstructed",
+        "why": "Period evidence places the frontage. The 1904 exterior estimates its appearance in 1893."
+      },
+      "history": "The 1893 and 1894 Blue Books list 1821 beside 1819 where the earlier atlas shows a gap. The later house supplies an approximate bay, porch and roofline.",
+      "attributes": {},
+      "residents": [],
+      "citation_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "blue_book_1893_downtown_addresses",
+        "blue_book_1894_downtown_addresses",
+        "sanborn_1911_chicago_v3_sheet_27"
+      ]
+    },
+    {
+      "id": "doane_house_1827_prairie_coach_house",
+      "name": "1827 Prairie Avenue stable",
+      "phase": "reconstructed_1893",
+      "asset": "gltf/doane_house_1827_prairie_coach_house__draft_1904.glb",
+      "scene": "1893_downtown",
+      "target_date": "1893-07-01",
+      "model_reuse": {
+        "scene": "1904",
+        "phase": "draft_1904",
+        "address": "1827 Prairie Avenue stable"
+      },
+      "archetype": "prairie_draft",
+      "placement": {
+        "local_e": 1463.386,
+        "local_n": -3306.343,
+        "rotation_deg": 179.449,
+        "vertical_anchor": "terrain",
+        "walk_surface_m": null
+      },
+      "footprint": {
+        "polygon": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            6.75,
+            0.0
+          ],
+          [
+            6.75,
+            13.5
+          ],
+          [
+            0.0,
+            13.5
+          ]
+        ],
+        "confidence": "reconstructed",
+        "sources": [
+          "greeley_carlson_1891_92_volume_1",
+          "chicagology_1827_doane_exterior",
+          "sanborn_1911_chicago_v3_sheet_28"
+        ],
+        "additional_polygons": [
+          {
+            "id": "r2",
+            "polygon": [
+              [
+                2.75,
+                -5.75
+              ],
+              [
+                6.75,
+                -5.75
+              ],
+              [
+                6.75,
+                0.0
+              ],
+              [
+                2.75,
+                0.0
+              ]
+            ],
+            "confidence": "reconstructed",
+            "sources": [
+              "greeley_carlson_1891_92_volume_1",
+              "chicagology_1827_doane_exterior",
+              "sanborn_1911_chicago_v3_sheet_28"
+            ],
+            "note": "Solid part of the reconstructed estate outside its main outline."
+          },
+          {
+            "id": "r3",
+            "polygon": [
+              [
+                -3.25,
+                7.0
+              ],
+              [
+                0.0,
+                7.0
+              ],
+              [
+                0.0,
+                14.0
+              ],
+              [
+                -3.25,
+                14.0
+              ]
+            ],
+            "confidence": "reconstructed",
+            "sources": [
+              "greeley_carlson_1891_92_volume_1",
+              "chicagology_1827_doane_exterior",
+              "sanborn_1911_chicago_v3_sheet_28"
+            ],
+            "note": "Solid part of the reconstructed estate outside its main outline."
+          }
+        ]
+      },
+      "grade": {
+        "value": "reconstructed",
+        "why": "Period evidence places the frontage. The 1904 exterior estimates its appearance in 1893."
+      },
+      "history": "The atlas marks a two-storey stable behind the Doane house at the bend in Calumet. The view down the drive shows the carriage opening below a loft window. The later survey estimates the side wings.",
+      "attributes": {},
+      "residents": [],
+      "citation_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "chicagology_1827_doane_exterior",
+        "sanborn_1911_chicago_v3_sheet_28"
+      ]
+    },
+    {
+      "id": "house_1836_calumet_coach_house",
+      "name": "1836 Calumet Avenue stable",
+      "phase": "reconstructed_1893",
+      "asset": "gltf/house_1836_calumet_coach_house__draft_1904.glb",
+      "scene": "1893_downtown",
+      "target_date": "1893-07-01",
+      "model_reuse": {
+        "scene": "1904",
+        "phase": "draft_1904",
+        "address": "1836 Calumet Avenue stable"
+      },
+      "archetype": "prairie_draft",
+      "placement": {
+        "local_e": 1475.121,
+        "local_n": -3329.545,
+        "rotation_deg": -0.556,
+        "vertical_anchor": "terrain",
+        "walk_surface_m": null,
+        "position_note": "Set the east bank building 0.27 m east to leave a quarter metre between its west wall and the reconstructed service lane."
+      },
+      "footprint": {
+        "polygon": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            8.25,
+            0.0
+          ],
+          [
+            8.25,
+            14.0
+          ],
+          [
+            0.0,
+            14.0
+          ]
+        ],
+        "confidence": "reconstructed",
+        "sources": [
+          "greeley_carlson_1891_92_volume_1",
+          "sanborn_1911_chicago_v3_sheet_28"
+        ],
+        "additional_polygons": [
+          {
+            "id": "r2",
+            "polygon": [
+              [
+                -1.25,
+                0.25
+              ],
+              [
+                0.0,
+                0.25
+              ],
+              [
+                0.0,
+                6.5
+              ],
+              [
+                -1.25,
+                6.5
+              ]
+            ],
+            "confidence": "reconstructed",
+            "sources": [
+              "greeley_carlson_1891_92_volume_1",
+              "sanborn_1911_chicago_v3_sheet_28"
+            ],
+            "note": "Solid part of the reconstructed estate outside its main outline."
+          },
+          {
+            "id": "r3",
+            "polygon": [
+              [
+                -1.25,
+                7.5
+              ],
+              [
+                0.0,
+                7.5
+              ],
+              [
+                0.0,
+                12.25
+              ],
+              [
+                -1.25,
+                12.25
+              ]
+            ],
+            "confidence": "reconstructed",
+            "sources": [
+              "greeley_carlson_1891_92_volume_1",
+              "sanborn_1911_chicago_v3_sheet_28"
+            ],
+            "note": "Solid part of the reconstructed estate outside its main outline."
+          }
+        ]
+      },
+      "grade": {
+        "value": "reconstructed",
+        "why": "Period evidence places the frontage. The 1904 exterior estimates its appearance in 1893."
+      },
+      "history": "A crossed two-storey masonry building stands at the north end of the part of lot J opposite the Doane stable on the early atlas. Wings, height and association with the Calumet house follow the later map.",
+      "attributes": {},
+      "residents": [],
+      "citation_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_28"
+      ]
+    },
+    {
+      "id": "shed_1834_1900_prairie",
+      "name": "1834–1900 Prairie Avenue shed",
+      "phase": "reconstructed_1893",
+      "asset": "gltf/shed_1834_1900_prairie__as_standing_1904.glb",
+      "scene": "1893_downtown",
+      "target_date": "1893-07-01",
+      "model_reuse": {
+        "scene": "1904",
+        "phase": "as_standing_1904",
+        "address": "1834–1900 Prairie Avenue shed"
+      },
+      "archetype": "k16_timber",
+      "placement": {
+        "local_e": 1339.606,
+        "local_n": -3339.075,
+        "rotation_deg": -0.616,
+        "vertical_anchor": "terrain",
+        "walk_surface_m": null,
+        "position_note": "Set the east bank building 0.34 m east to leave a quarter metre between its west wall and the reconstructed service lane."
+      },
+      "footprint": {
+        "polygon": [
+          [
+            0.0,
+            -1.95
+          ],
+          [
+            9.201,
+            -1.95
+          ],
+          [
+            9.201,
+            1.95
+          ],
+          [
+            0.0,
+            1.95
+          ]
+        ],
+        "confidence": "reconstructed",
+        "sources": [
+          "greeley_carlson_1891_92_volume_1",
+          "sanborn_1911_chicago_v3_sheet_28"
+        ]
+      },
+      "grade": {
+        "value": "reconstructed",
+        "why": "Period evidence places the frontage. The 1904 exterior estimates its appearance in 1893."
+      },
+      "history": "The early atlas marks a single-storey frame rectangle behind lot 20 on the east bank of the Indiana–Prairie alley. The later timber shed estimates the open sides and roof.",
+      "attributes": {},
+      "residents": [],
+      "citation_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_28"
+      ]
+    },
+    {
+      "id": "house_1901_indiana",
+      "name": "1907 Indiana",
+      "phase": "reconstructed_1893",
+      "asset": "gltf/house_1901_indiana__draft_1904.glb",
+      "scene": "1893_downtown",
+      "target_date": "1893-07-01",
+      "model_reuse": {
+        "scene": "1904",
+        "phase": "draft_1904",
+        "address": "1907 Indiana"
+      },
+      "archetype": "prairie_draft",
+      "placement": {
+        "local_e": 1295.122,
+        "local_n": -3370.421,
+        "rotation_deg": 179.399,
+        "vertical_anchor": "terrain",
+        "walk_surface_m": null
+      },
+      "footprint": {
+        "polygon": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            10.25,
+            0.0
+          ],
+          [
+            10.25,
+            5.75
+          ],
+          [
+            0.0,
+            5.75
+          ]
+        ],
+        "confidence": "reconstructed",
+        "sources": [
+          "greeley_carlson_1891_92_volume_1",
+          "blue_book_1892_downtown_addresses",
+          "blue_book_1893_downtown_addresses",
+          "sanborn_1911_chicago_v3_sheet_27"
+        ],
+        "additional_polygons": [
+          {
+            "id": "r2",
+            "polygon": [
+              [
+                -4.0,
+                -3.25
+              ],
+              [
+                -0.25,
+                -3.25
+              ],
+              [
+                -0.25,
+                1.0
+              ],
+              [
+                -4.0,
+                1.0
+              ]
+            ],
+            "confidence": "reconstructed",
+            "sources": [
+              "greeley_carlson_1891_92_volume_1",
+              "blue_book_1892_downtown_addresses",
+              "blue_book_1893_downtown_addresses",
+              "sanborn_1911_chicago_v3_sheet_27"
+            ],
+            "note": "Solid part of the reconstructed estate outside its main outline."
+          }
+        ]
+      },
+      "grade": {
+        "value": "reconstructed",
+        "why": "Period evidence places the frontage. The 1904 exterior estimates its appearance in 1893."
+      },
+      "history": "The early atlas numbers the north half of the masonry pair 1907. The 1892 and 1893 Blue Books also give 1907. Only the shape of the later draft labelled 1901 is borrowed here. The directory lists a separate 1901.",
+      "attributes": {},
+      "residents": [],
+      "citation_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "blue_book_1892_downtown_addresses",
+        "blue_book_1893_downtown_addresses",
+        "sanborn_1911_chicago_v3_sheet_27"
+      ]
+    },
+    {
+      "id": "house_1909_indiana",
+      "name": "1909 Indiana",
+      "phase": "reconstructed_1893",
+      "asset": "gltf/house_1909_indiana__draft_1904.glb",
+      "scene": "1893_downtown",
+      "target_date": "1893-07-01",
+      "model_reuse": {
+        "scene": "1904",
+        "phase": "draft_1904",
+        "address": "1909 Indiana"
+      },
+      "archetype": "prairie_draft",
+      "placement": {
+        "local_e": 1295.206,
+        "local_n": -3377.906,
+        "rotation_deg": 179.399,
+        "vertical_anchor": "terrain",
+        "walk_surface_m": null
+      },
+      "footprint": {
+        "polygon": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            11.0,
+            0.0
+          ],
+          [
+            11.0,
+            5.5
+          ],
+          [
+            0.0,
+            5.5
+          ]
+        ],
+        "confidence": "reconstructed",
+        "sources": [
+          "greeley_carlson_1891_92_volume_1",
+          "blue_book_1892_downtown_addresses",
+          "sanborn_1911_chicago_v3_sheet_27"
+        ],
+        "additional_polygons": [
+          {
+            "id": "r2",
+            "polygon": [
+              [
+                -6.0,
+                4.625
+              ],
+              [
+                -0.25,
+                4.625
+              ],
+              [
+                -0.25,
+                7.375
+              ],
+              [
+                -6.0,
+                7.375
+              ]
+            ],
+            "confidence": "reconstructed",
+            "sources": [
+              "greeley_carlson_1891_92_volume_1",
+              "blue_book_1892_downtown_addresses",
+              "sanborn_1911_chicago_v3_sheet_27"
+            ],
+            "note": "Solid part of the reconstructed estate outside its main outline."
+          }
+        ]
+      },
+      "grade": {
+        "value": "reconstructed",
+        "why": "Period evidence places the frontage. The 1904 exterior estimates its appearance in 1893."
+      },
+      "history": "The early atlas shows the south member of a paired masonry frontage beside 1907 and the 1892 Blue Book lists 1909. The rear projection and porch are estimated from the later plan.",
+      "attributes": {},
+      "residents": [],
+      "citation_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "blue_book_1892_downtown_addresses",
+        "sanborn_1911_chicago_v3_sheet_27"
+      ]
+    },
+    {
+      "id": "house_1931_indiana_rear_dwelling",
+      "name": "1931–1933 Indiana rear building",
+      "phase": "reconstructed_1893",
+      "asset": "gltf/house_1931_indiana_rear_dwelling__draft_1904.glb",
+      "scene": "1893_downtown",
+      "target_date": "1893-07-01",
+      "model_reuse": {
+        "scene": "1904",
+        "phase": "draft_1904",
+        "address": "1931–1933 Indiana rear building"
+      },
+      "archetype": "prairie_draft",
+      "placement": {
+        "local_e": 1331.185,
+        "local_n": -3443.757,
+        "rotation_deg": 179.388,
+        "vertical_anchor": "terrain",
+        "walk_surface_m": null
+      },
+      "footprint": {
+        "polygon": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            13.0,
+            0.0
+          ],
+          [
+            13.0,
+            7.75
+          ],
+          [
+            0.0,
+            7.75
+          ]
+        ],
+        "confidence": "reconstructed",
+        "sources": [
+          "greeley_carlson_1891_92_volume_1",
+          "sanborn_1911_chicago_v3_sheet_27"
+        ]
+      },
+      "grade": {
+        "value": "reconstructed",
+        "why": "Period evidence places the frontage. The 1904 exterior estimates its appearance in 1893."
+      },
+      "history": "Two adjoining masonry ranges appear behind the last Indiana houses before Twentieth on the early atlas. A single later building approximates their combined mass. The earlier use is uncertain.",
+      "attributes": {},
+      "residents": [],
+      "citation_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_27"
+      ]
+    },
+    {
+      "id": "first_presbyterian_church_2029_indiana_dwelling",
+      "name": "2029 Indiana church outbuilding",
+      "phase": "reconstructed_1893",
+      "asset": "gltf/first_presbyterian_church_2029_indiana_dwelling__draft_1904.glb",
+      "scene": "1893_downtown",
+      "target_date": "1893-07-01",
+      "model_reuse": {
+        "scene": "1904",
+        "phase": "draft_1904",
+        "address": "2029 Indiana church outbuilding"
+      },
+      "archetype": "prairie_draft",
+      "placement": {
+        "local_e": 1333.656,
+        "local_n": -3584.335,
+        "rotation_deg": 179.247,
+        "vertical_anchor": "terrain",
+        "walk_surface_m": null
+      },
+      "footprint": {
+        "polygon": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            5.0,
+            0.0
+          ],
+          [
+            5.0,
+            10.5
+          ],
+          [
+            0.0,
+            10.5
+          ]
+        ],
+        "confidence": "reconstructed",
+        "sources": [
+          "greeley_carlson_1891_92_volume_1",
+          "sanborn_1911_chicago_v3_sheet_35"
+        ],
+        "additional_polygons": [
+          {
+            "id": "r2",
+            "polygon": [
+              [
+                -0.5,
+                -3.5
+              ],
+              [
+                3.0,
+                -3.5
+              ],
+              [
+                3.0,
+                0.0
+              ],
+              [
+                -0.5,
+                0.0
+              ]
+            ],
+            "confidence": "reconstructed",
+            "sources": [
+              "greeley_carlson_1891_92_volume_1",
+              "sanborn_1911_chicago_v3_sheet_35"
+            ],
+            "note": "Solid part of the reconstructed estate outside its main outline."
+          }
+        ]
+      },
+      "grade": {
+        "value": "reconstructed",
+        "why": "Period evidence places the frontage. The 1904 exterior estimates its appearance in 1893."
+      },
+      "history": "The early atlas shows a masonry return behind First Presbyterian Church near Twenty-first. The later low L-shaped draft estimates the footprint. Its height and use in the fair year are uncertain.",
+      "attributes": {},
+      "residents": [],
+      "citation_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_35"
+      ]
+    },
+    {
+      "id": "livery_2129_indiana",
+      "name": "2129–2131 Indiana livery",
+      "phase": "reconstructed_1893",
+      "asset": "gltf/livery_2129_indiana__draft_1904.glb",
+      "scene": "1893_downtown",
+      "target_date": "1893-07-01",
+      "model_reuse": {
+        "scene": "1904",
+        "phase": "draft_1904",
+        "address": "2129–2131 Indiana livery"
+      },
+      "archetype": "prairie_draft",
+      "placement": {
+        "local_e": 1326.169,
+        "local_n": -3703.027,
+        "rotation_deg": 179.121,
+        "vertical_anchor": "terrain",
+        "walk_surface_m": null
+      },
+      "footprint": {
+        "polygon": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            34.75,
+            0.0
+          ],
+          [
+            34.75,
+            12.75
+          ],
+          [
+            0.0,
+            12.75
+          ]
+        ],
+        "confidence": "reconstructed",
+        "sources": [
+          "greeley_carlson_1891_92_volume_1",
+          "marquis_business_directory_1886_87_downtown",
+          "chicago_telephone_1892_downtown",
+          "sanborn_1911_chicago_v3_sheet_35"
+        ],
+        "additional_polygons": [
+          {
+            "id": "r2",
+            "polygon": [
+              [
+                34.75,
+                3.75
+              ],
+              [
+                43.25,
+                3.75
+              ],
+              [
+                43.25,
+                14.0
+              ],
+              [
+                34.75,
+                14.0
+              ]
+            ],
+            "confidence": "reconstructed",
+            "sources": [
+              "greeley_carlson_1891_92_volume_1",
+              "marquis_business_directory_1886_87_downtown",
+              "chicago_telephone_1892_downtown",
+              "sanborn_1911_chicago_v3_sheet_35"
+            ],
+            "note": "Solid part of the reconstructed estate outside its main outline."
+          },
+          {
+            "id": "r3",
+            "polygon": [
+              [
+                -6.25,
+                -0.5
+              ],
+              [
+                0.0,
+                -0.5
+              ],
+              [
+                0.0,
+                7.0
+              ],
+              [
+                -6.25,
+                7.0
+              ]
+            ],
+            "confidence": "reconstructed",
+            "sources": [
+              "greeley_carlson_1891_92_volume_1",
+              "marquis_business_directory_1886_87_downtown",
+              "chicago_telephone_1892_downtown",
+              "sanborn_1911_chicago_v3_sheet_35"
+            ],
+            "note": "Solid part of the reconstructed estate outside its main outline."
+          }
+        ]
+      },
+      "grade": {
+        "value": "reconstructed",
+        "why": "Period evidence places the frontage. The 1904 exterior estimates its appearance in 1893."
+      },
+      "history": "The early atlas marks a crossed three-storey range on lot 12. The 1886–87 business directory and 1892 telephone directory place a livery here. The long rear wings follow the later survey.",
+      "attributes": {},
+      "residents": [],
+      "citation_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "marquis_business_directory_1886_87_downtown",
+        "chicago_telephone_1892_downtown",
+        "sanborn_1911_chicago_v3_sheet_35"
+      ]
+    },
+    {
+      "id": "tucker_smith_house_2140_prairie_coach_house",
+      "name": "2140 Prairie Avenue stable",
+      "phase": "reconstructed_1893",
+      "asset": "gltf/tucker_smith_house_2140_prairie_coach_house__as_standing_1904.glb",
+      "scene": "1893_downtown",
+      "target_date": "1893-07-01",
+      "model_reuse": {
+        "scene": "1904",
+        "phase": "as_standing_1904",
+        "address": "2140 Prairie Avenue stable"
+      },
+      "archetype": "k12_coach_house",
+      "placement": {
+        "local_e": 1355.849,
+        "local_n": -3733.078,
+        "rotation_deg": -0.751,
+        "vertical_anchor": "terrain",
+        "walk_surface_m": null
+      },
+      "footprint": {
+        "polygon": [
+          [
+            0.0,
+            -9.265
+          ],
+          [
+            10.15,
+            -9.265
+          ],
+          [
+            10.15,
+            9.265
+          ],
+          [
+            0.0,
+            9.265
+          ]
+        ],
+        "confidence": "reconstructed",
+        "sources": [
+          "greeley_carlson_1891_92_volume_1",
+          "sanborn_1911_chicago_v3_sheet_35"
+        ]
+      },
+      "grade": {
+        "value": "reconstructed",
+        "why": "Period evidence places the frontage. The 1904 exterior estimates its appearance in 1893."
+      },
+      "history": "The early atlas marks a detached two-storey stable set inside lots 8 and 9 behind the Tucker house. The more distant structures on the alley are separate. Roof and openings are estimated from the later model.",
+      "attributes": {},
+      "residents": [],
+      "citation_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_35"
+      ]
     }
   ],
   "model_sources": {
@@ -9446,6 +10853,36 @@
       "source_id": "aic_quarter_century_1898_tucker_residence",
       "citation": "'Residence erected for Wm. F. Tucker, Prairie Avenue and Twenty-second Street.' Halftone plate in A Quarter Century of Chicago Architecture (Chicago, 1898), p. 13; photograph undated. Art Institute of Chicago, Ryerson and Burnham Libraries, 720.973 I290cv.",
       "url": "https://artic.contentdm.oclc.org/digital/collection/mqc/id/16039"
+    },
+    "blue_book_1892_downtown_addresses": {
+      "source_id": "blue_book_1892_downtown_addresses",
+      "citation": "The Chicago Blue Book of Selected Names of Chicago and Suburban Towns, for the year ending 1892. Chicago, 1892. Commercial entries.",
+      "url": "https://archive.org/details/chicagobluebooko1892chic"
+    },
+    "blue_book_1893_downtown_addresses": {
+      "source_id": "blue_book_1893_downtown_addresses",
+      "citation": "The Chicago Blue Book of Selected Names of Chicago and Suburban Towns, for the year ending 1893. Chicago, 1893. Commercial and residential entries.",
+      "url": "https://archive.org/details/chicagobluebooko1893chic"
+    },
+    "blue_book_1894_downtown_addresses": {
+      "source_id": "blue_book_1894_downtown_addresses",
+      "citation": "The Chicago Blue Book of Selected Names of Chicago and Suburban Towns, for the year ending 1894. Chicago, 1894. Commercial entries.",
+      "url": "https://archive.org/details/chicagobluebooko1894chic"
+    },
+    "flinn_chicago_1893_city": {
+      "source_id": "flinn_chicago_1893_city",
+      "citation": "John J. Flinn, Chicago, the Marvelous City of the West. A History, an Encyclopedia, and a Guide. Chicago, Flinn & Sheppard, [1893].",
+      "url": "https://archive.org/details/chicagomarvelous00flin"
+    },
+    "marquis_business_directory_1886_87_downtown": {
+      "source_id": "marquis_business_directory_1886_87_downtown",
+      "citation": "A. N. Marquis & Co.’s Handy Business Directory of Chicago, 1886–7. Chicago, 1886.",
+      "url": "https://archive.org/details/anmarquiscoshand00marq"
+    },
+    "chicago_telephone_1892_downtown": {
+      "source_id": "chicago_telephone_1892_downtown",
+      "citation": "Chicago Telephone Directory, February 1, 1892. Chicago, 1892.",
+      "url": "https://archive.org/details/chicagotelephone1892chic"
     }
   },
   "excluded_by_date": [],

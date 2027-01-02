@@ -1,3 +1,7 @@
+## Conversation recordings (T-4939)
+
+Audit missing lines against the primary cast before commissioning more recordings. Listen to long biographies on physical phones and test interrupted downloads. Track recorded coverage separately from browser speech. The original cast can perform only its existing lines in the static walk.
+
 ## Overheard voices (T-4805, T-4806)
 
 Keep the six ambient lines separate from named narration. Review future additions on their scene line, a common neutral line and a level-matched existing script. Check the voice in the local wind mix before choosing it.
@@ -65,6 +69,10 @@ Measure the first walk separately from a return along the same route. Check near
 ## Walking in company at the fairs (T-4721)
 
 Compare party sizes and gaps on the two Midways with dated views. Keep the visible sample separate from the historical attendance tables. Watch a whole turn on a narrow passage before widening a party there.
+
+## Photographic comparisons and approaches at the 1933 fair (T-4884, T-4885, T-4886, T-4894)
+
+Check the 27 remaining bare shoreline stretches against period views, starting with Administration, Shedd and the Dairy Building. Verify the western streetcar connection at 23rd Street and the South Entrance position separately. A dated photograph or lease plan could identify the two probable poultry houses and settle their dimensions. See the [paired views](RESEARCH/worlds-fairs/1933/FOREGROUNDS.md) and [poultry lot research](RESEARCH/worlds-fairs/1933/POULTRY.md).
 
 ## Admission and boarding at the 1933 fair (T-4755)
 

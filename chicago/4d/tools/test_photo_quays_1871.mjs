@@ -100,3 +100,41 @@ test('Braces land above a sloping bank and stay off a bank up to the deck', () =
   assert(Math.min(...low) < 1 && Math.min(...raised) > 1.4);
   assert.equal(braces(q.y).length, 0);
 });
+
+test('Both stays and the winch meet the cross sill on every derrick', () => {
+  const { props } = read('1871/river_front_1871.json');
+  assert(props.derricks.length > 0);
+  for (const detail of ['light','balanced','full']) for (const d of props.derricks) {
+    const front = buildRiverFront({ detail, props: { derricks: [d] } });
+    const a = d.heading_deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+    // Measure across, up and aft in the derrick's own frame.
+    const p = front.meshes[0].geometry.attributes.position;
+    const points = Array.from({length:p.count}, (_,i) => {
+      const x = p.getX(i) - d.e, z = p.getZ(i) + d.n;
+      return { x: c*x+s*z, y: p.getY(i)-d.y, z: c*z-s*x };
+    });
+    const bounds = (part, axis) => {
+      assert(part.length, 'member is present');
+      const values = part.map(v => v[axis]);
+      return [Math.min(...values), Math.max(...values)];
+    };
+    const sill = points.filter(v => Math.abs(v.x)>2 && v.y<.4);
+    const [lo,hi] = bounds(sill,'z'), [base,seat] = bounds(sill,'y');
+    assert(Math.abs(base)<.001);
+    const seated = v => v.y>=base-.001 && v.y<=seat+.001 && v.z>=lo && v.z<=hi;
+    for (const sign of [-1,1]) {
+      const feet = points.filter(v => sign*v.x>1 && sign*v.x<1.9 && v.y<.4);
+      assert(feet.length && feet.every(seated), 'diagonal buried in the sill');
+      const winch = points.filter(v => sign*v.x>0 && v.z>.4 && v.z<1 && v.y>.25 && v.y<1);
+      if (detail === 'light') {
+        assert(winch.some(seated), 'upright drum on sill');
+      } else {
+        const cheeks = winch.filter(v => Math.abs(Math.abs(v.z-.7)-.17)<.001);
+        assert(cheeks.some(seated), 'cheek on sill');
+        const drum = winch.filter(v => Math.abs(Math.hypot(v.y-.72,v.z-.7)-.22)<.001);
+        const [inner,outer] = bounds(cheeks,'x');
+        assert(drum.some(v => v.x>=inner && v.x<=outer), 'drum reaches the cheek');
+      }
+    }
+  }
+});

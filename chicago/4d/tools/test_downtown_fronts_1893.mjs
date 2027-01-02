@@ -24,7 +24,7 @@ assert.deepEqual([...new Set(surveyed.map(r=>r.profile))].sort(),
   ['arcade','hotel','loft','office','produce','shop','works']);
 assert.ok(fronts.every(r=>!r.label.endsWith('commercial frontage')));
 assert.ok(surveyed.every(r=>r.confidence==='conjectural' && r.faces.length && r.note.includes('Atlas section')));
-assert.equal(surveyed.filter(r=>r.source_ids.includes('industrial_chicago_1891_rebuilding')).length,46);
+assert.equal(surveyed.filter(r=>r.source_ids.includes('industrial_chicago_1891_rebuilding')).length,48);
 // Each of the 93 second readings must carry its own sheet reference.
 // A later replacement only belongs in the note, never in the July scene.
 const reviewed=surveyed.filter(r=>r.source_ids.includes('sanborn_1906_chicago_v1s_downtown'));
@@ -39,10 +39,37 @@ assert.equal(byId('front_0_6_e_3_0').label,'220 State · Quincy corner');
 assert.ok(!fronts.some(r=>r.label.includes('Fisher Building')));
 assert.equal(byId('front_0_7_w_5_1').stories,1);
 assert.deepEqual(['front_2_5_e_0_0','front_2_5_n_2_1'].map(key=>byId(key).stories),[2,2]);
-for(const label of ['53 Van Buren','63 Michigan · north of McCormick','45 South Water','5 Madison']) {
-  const row=reviewed.find(r=>r.label===label);
-  assert.ok(row.source_ids.some(s=>s.startsWith('robinson_chicago_1886_')),label);
+for(const [key,address,evidence] of [
+  ['front_1_7_s_1_1','53 Van Buren',/Margaret Veall/],
+  ['front_2_0_e_6_1','63 Michigan',/Tolman/],
+  ['front_2_0_n_1_1','45 South Water',/Knight/],
+  ['front_2_3_s_3_1','5 Madison',/John Hoyle, bicycle repairer/]
+]) {
+  const row=byId(key);
+  assert.ok(reviewed.includes(row) && row.label.includes(address),address);
+  assert.match(row.note,evidence);
+  assert.ok(row.source_ids.includes('lakeside_1892_downtown'));
+  assert.ok(row.source_ids.some(s=>s.startsWith('robinson_chicago_1886_')),address);
 }
+// Separate selections on one building must meet along the entire shared
+// edge without losing a street face or doubling an interior wall.
+for(const [left,i,right,j] of [
+  ['beach',1,'front_2_0_n_1_1',3],
+  ['mccormick_lake',2,'front_2_0_e_6_1',0],
+  ['front_2_3_s_2_1',1,'front_2_3_s_3_1',3],
+  ['front_2_3_s_3_1',1,'front_2_3_e_7_0',3]
+]) {
+  const a=byId(left),b=byId(right);
+  for(const field of ['height_m','style','stories'])assert.equal(a[field],b[field],left);
+  assert.deepEqual(a.pts[i],b.pts[(j+1)%4]);
+  assert.deepEqual(a.pts[(i+1)%4],b.pts[j]);
+  for(const [row,index] of [[a,i],[b,j]])assert.ok(row.partitions.includes(index)&&!row.faces.includes(index));
+}
+assert.equal(byId('front_1_7_s_1_1').profile,'hotel');
+assert.equal(byId('front_1_7_s_4_1').stories,1);
+assert.equal(byId('front_2_3_e_6_0').stories,2);
+assert.equal(byId('front_2_3_e_7_0').stories,6);
+assert.ok(!fronts.some(r=>r.label.includes('American Copper')));
 const fisk=reviewed.filter(r=>r.label.startsWith('D. B. Fisk'));
 assert.equal(fisk.length,5);
 assert.ok(fisk.every(r=>r.stories===5 && r.style==='stone'));
@@ -166,6 +193,9 @@ for(const detail of ['full','light']) {
     assert.equal(tile.pick(hit.faceIndex).id,record.id);
     assert.ok(Math.abs(hit.point.y-record.height_m-3)<.01,record.label);
   }
+  const corner=byId('mccormick_lake'),[sw,se,,nw]=corner.pts;
+  const [mx,my]=sw.map((v,k)=>v+.40*(se[k]-v)+.68*(nw[k]-v));
+  assert.ok(Math.abs(pick(mx,my).point.y-3-corner.height_m-.88)<.01);
   // Approach along an outward normal. The position of a shop display
   // and the back of a recessed entrance must still pick their own lot.
   function frontage(key,side,t,h) {
@@ -186,6 +216,9 @@ for(const detail of ['full','light']) {
     assert.ok(frontage(key,side,.5,h-.1)>.55);
   }
   if(detail==='full') {
+    const shop='front_2_3_s_3_1';
+    const rim=frontage(shop,0,1/6+.51/edge(byId(shop),0),1.92);
+    assert.ok(Math.abs(rim-.316)<.001,'wheel rim on Hoyle’s glass');
     // Full detail has projecting cases on both cross streets and avenues.
     for(const [key,side] of [['chapin',0],['gunther',1],['spiegel',3],['bidwell',3],['thurber',3]]) {
       assert.ok(frontage(key,side,1/6,1.1)>.3,key);

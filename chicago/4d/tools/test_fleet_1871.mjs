@@ -660,6 +660,41 @@ layer.dispose();
 // template and of being drawn at all changes a little per step, never at a stroke; the near
 // template never holds more than its cap; and every drawn hull with masts has her lines.
 const { createFleet } = await import('../renderers/web/js/fleet.js');
+// T-4941. Watch the Green Bay's mast tips and shrouds with a fixed
+// visitor. Each endpoint stays fixed in the ship's own frame as she rolls.
+for (const detail of ['full', 'light']) {
+  const green = doc.vessels.find(v => v.name === 'Green Bay');
+  const fleet = createFleet({ doc: { ...doc, vessels: [green] }, detail, terrain, hour: () => 16 },
+    { group: new THREE.Group(), census: { refused: 0 }, things: [] });
+  const eye = new THREE.PerspectiveCamera(60, 16 / 9, .1, 8000);
+  eye.position.set(green.e - 5, 3, -green.n + 10);
+  eye.lookAt(green.e, 29, -green.n);
+  fleet.update(.01, eye);
+  const hull = fleet.vessels[0];
+  const inverse = hull.matrix.clone().invert();
+  const lines = ['fleet-rigging', 'fleet-rigging-fine'].map(name => {
+    const g = fleet.group.getObjectByName(name).geometry;
+    const attr = g.attributes.position;
+    const local = Array.from({ length: g.drawRange.count }, (_, i) =>
+      new THREE.Vector3().fromBufferAttribute(attr, i).applyMatrix4(inverse));
+    ok(local.length > 0, detail + ' exercises ' + name);
+    return { g, attr, local, colorVersion: g.attributes.color.version };
+  });
+  const a = new THREE.Vector3(), b = new THREE.Vector3();
+  let gap = 0;
+  for (let frame = 0; frame < 60; frame++) {
+    fleet.update(.1, eye);
+    for (const { g, attr, local, colorVersion } of lines) {
+      assert.equal(g.attributes.position, attr);
+      assert.equal(g.attributes.color.version, colorVersion, 'steady membership does not re-upload colours');
+      for (let i = 0; i < local.length; i++) {
+        gap = Math.max(gap, a.fromBufferAttribute(attr, i).distanceTo(b.copy(local[i]).applyMatrix4(hull.matrix)));
+      }
+    }
+  }
+  ok(gap < .001, detail + ' rigging separates from its hull by ' + gap + ' m');
+  fleet.dispose();
+}
 h = 16; sea = 'summer';
 for (const detail of ['full', 'balanced', 'light']) {
   const probs = [];

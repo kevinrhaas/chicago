@@ -614,6 +614,62 @@ class TownTurf(unittest.TestCase):
         self.assertTrue(ground_grain.turf_files(1835))
         self.assertEqual(ground_grain.turf_files(1904), [])
 
+    def test_the_far_prairie_takes_its_streaks_from_the_web(self):
+        """The large blades past the near grasses: by the web's own map, and refused when the map or the web's lines are not what they were."""
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            sward = {'file': 'far.bin', 'w': 2, 'h': 1, 'box': [0, 0, 32, 16], 'start_m': 7.6, 'full_m': 31, 'streak': 0.7, 'grain_m': 18}
+            (d / 'far.bin').write_bytes(bytes((0, 200)))
+            got = ground_grain.far(d, sward, d)
+            self.assertEqual((got['grain_m'], Path(got['file']).read_bytes()[:4]), (18, b'\x89PNG'))
+            for wrong in (b'\0\0', b'\1'):
+                (d / 'far.bin').write_bytes(wrong)
+                with self.assertRaises(ValueError):
+                    ground_grain.far(d, sward, d)
+            (d / 'far.bin').write_bytes(bytes((0, 200)))
+            (d / 'terrain.js').write_text((ground_grain.WEB / 'terrain.js').read_text().replace('smoothstep(0.12, 0.34,', 'smoothstep(0.12, 0.35,'))
+            with self.assertRaises(ValueError):
+                ground_grain.far(d, sward, d, web=d)
+
+    def test_the_grass_is_lit_as_the_web_lights_it(self):
+        """Every number of the grass's light against the line of flora.js it comes from: a change there must be carried, not pass unseen."""
+        web = (ground_grain.WEB / 'flora.js').read_text()
+        slice_ = Path(ground_grain.__file__).parent
+        ours = {n: (slice_ / n).read_text() for n in ('import_plants.py', 'flora_corridor.js')}
+        pairs = (   # the web's line, our file, our line
+            ('const cardMat = plantMaterial({ uniforms, billboard: true, membrane: 0.30 });', 'flora_corridor.js', 'export const CARD_MEMBRANE = 0.3;'),
+            ('const mat = new THREE.MeshLambertMaterial({', 'import_plants.py', 'for what in (P.MP_AMBIENT_OCCLUSION, P.MP_SPECULAR):'),
+            ('transmit: 0.74,', 'import_plants.py', '0.74 * max(-nl, 0)'), ('scatter: 0.34,', 'import_plants.py', '0.34 * max(nl, 0)'), ('skyTransmit: 0.05,', 'import_plants.py', 'PI * Sky * 0.05 * filtered'),
+            ('tint: [0.66, 1.0, 0.42],', 'import_plants.py', 'float3(0.66, 1.0, 0.42)'),
+            ('chiExtra += vec3(.073,.054,.035)*uChiSky*chiHue*min(.47,vChiLit);', 'import_plants.py', 'float3(0.073, 0.054, 0.035) * PI * Sky * hue * min(0.47, Shows * Between)'),
+            ('if (vChiBotany.z > 3.05 && vChiBotany.z < 3.5) chiOpen *= .68;', 'flora_corridor.js', 'z > 3.05 && z < 3.5 ? 0.68 : 1'),
+            ('chiRoundedN.xz += lean*(stem.b-.5)*.90;', 'import_plants.py', 'float2(n.y, -n.x) * Stem.x * 0.5 * 0.90'),
+            ('chiRoundedN = normalize(chiRoundedN + across*(vChiBotany.x-.5)*(.32+.5*fold)*chiResolvable);', 'import_plants.py', 'across * (x - 0.5) * (0.32 + 0.5 * fold) * seen'),
+            ('chiLeafSurface *= .84 + (.062*chiRidges+.22*keel+.18*fold)*chiResolvable;', 'import_plants.py', '(0.84 + (0.062 * sin(x * 94.248) + 0.22 * keel + 0.18 * fold) * seen) / 0.922'))
+        for line, name, own in pairs:
+            self.assertEqual(web.count(line), 1, f'flora.js says it otherwise now: {line}')
+            self.assertIn(own, ours[name])
+        self.assertNotIn('GLOW_SHARE', ours['import_plants.py'])      # no share set by eye
+
+    def test_a_blade_is_cut_out_where_the_web_cuts_it(self):
+        """A lower cut makes every blade of a tuft wider and its tip longer, and a plant on the visitor's own feet fills the picture."""
+        web = (ground_grain.WEB / 'flora.js').read_text()
+        slice_ = Path(ground_grain.__file__).parent
+        ours = {n: (slice_ / n).read_text() for n in ('import_plants.py', 'plants_year.js')}
+        for line, name, own in (
+                ('float distant = smoothstep(.012,.12,max(fwidth(uv.x),fwidth(uv.y)));', 'import_plants.py', 'smoothstep(0.012, 0.12, max(wide.x, wide.y))'),
+                ('if (stem.a < mix(.46,.25,distant)) discard;', 'import_plants.py', 'cut = lerp(0.46, 0.25,'),
+                ('float chiClip = mix(abs(vChiFamily - 5.0) < 0.1 ? 0.15 : 0.35,', 'import_plants.py', 'cut = lerp(floor(UV.y * 8) == 2 ? 0.15 : 0.35,'),
+                ('0.08, smoothstep(0.04, 0.25, chiFootprint));', 'import_plants.py', '0.08, smoothstep(0.04, 0.25, max(length(a), length(b))))'),
+                ('if (eyeAboveRoot > sp.height[1] * 1.25 + WALKER_RADIUS_M) return false;', 'plants_year.js', 'sp.height[1] * 1.25 + WALKER_M'),
+                ('const WALKER_RADIUS_M = 0.34;', 'plants_year.js', 'const WALKER_M = 0.34;'),
+                ('return sp.width ? mid(sp.width) * 0.5 : Math.min(0.35, mid(sp.height) * 0.16);', 'plants_year.js', 'sp.width ? mid(sp.width) * 0.5 : Math.min(0.35, mid(sp.height) * 0.16)')):
+            self.assertEqual(web.count(line), 1, f'flora.js says it otherwise now: {line}')
+            self.assertIn(own, ours[name])
+        surfaces = (slice_ / 'flora_corridor.js').read_text()
+        for kind, cut in (('leaf', '0.35'), ('sward', '0.46'), ('mask', '0.5')):      # what the export says of the same three
+            self.assertRegex(surfaces, rf"{kind}: await mk\('flora_{kind}'.*?, {cut}[,)]")
+
 
 class YearApp(unittest.TestCase):
     """build_year_app.py takes a year only as the importer left it."""

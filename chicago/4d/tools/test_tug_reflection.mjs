@@ -59,4 +59,40 @@ for (const detail of ['full', 'light']) {
   layer.dispose();
   assert.equal(disposed, 2);
 }
+// T-4940: change detail at a fixed viewpoint. A fading hull must not
+// leave a missing wake, even when interrupted or asked for Light twice.
+{
+  const layer = createWakes({ routeAt: (_, s) => ({ e: 0, n: s }) });
+  const camera = { position: new THREE.Vector3(1900, 3, 0) };
+  const tug = { kind: 'tug', L: 24, s: 0, present: true, rec: { route: 'river', speed_m_s: 3.2 },
+    pose: { e: 0, n: 0, bearing: 0 } };
+  const track = layer.mesh.geometry.attributes.aTrack;
+  function opacity(dt) {
+    layer.update(dt, camera, [tug], () => true);
+    return layer.mesh.visible ? track.getW(0) : 0;
+  }
+  assert.equal(opacity(0), 1);
+  layer.setDetail('light');
+  assert.equal(opacity(0), 1, 'tier switch does not erase the first frame');
+  const mid = opacity(.6);
+  assert(mid > 0 && mid < 1);
+  layer.setDetail('balanced');
+  assert.equal(opacity(0), mid, 'an interrupted fade continues where it left off');
+  assert(opacity(.2) > mid);
+  assert.equal(opacity(1), 1);
+  layer.setDetail('light');
+  for (let i = 0; i < 72; i++) {
+    layer.setDetail('light');
+    const prev = opacity(0), next = opacity(1 / 60);
+    assert(prev >= next && prev - next < .06, 'bounded fade on repeated Light requests');
+  }
+  assert(Math.abs(opacity(0) - 2 / 27) < .0001);
+  camera.position.x = 2000;
+  assert.equal(opacity(0), 0);
+  layer.setDetail('full');
+  assert.equal(opacity(0), 0);
+  assert.equal(opacity(1.2), 1);
+  assert.equal(layer.mesh.geometry.attributes.aTrack, track);
+  layer.dispose();
+}
 console.log('OK: tug and propeller ribbons, stopped and distant hulls, shader and disposal at both details');

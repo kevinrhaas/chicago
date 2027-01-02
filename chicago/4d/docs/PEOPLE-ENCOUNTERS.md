@@ -41,7 +41,7 @@ The browser can reuse these files through Cache Storage on the same origin. **Mo
 
 The game keeps up to two pairs of free-form turns in memory for this visit. It supplies the year, local context and selected details about the speaker. The model has no tools or access to inventory, journal, waypoints or job controls. Only written interactions can grant credit or issue orders. Generated lines are labelled in the panel. They can contain errors and must not be used as historical evidence.
 
-The first screened sentence goes directly to the device's local English reader. This is separate from matching a recorded line. The voice can differ from the recordings, and performance varies by browser. When speech is unavailable the game keeps the text. **Stop voice**, another question or leaving the conversation interrupts playback. The optional VoxCPM renderer below is for authored material and never receives free-form turns.
+For spoken Free chat use **More requests → Natural voices** in Talk. The game sends the first screened sentence to the local speech worker and prepares the next while the first plays. A slow device can pause between sentences. **Stop voice**, a new question or leaving the conversation interrupts playback. The VoxCPM option below handles only scripted material.
 
 ## How to extend a conversation
 
@@ -81,7 +81,20 @@ bash tools/publish.sh
 python3 tools/serve_encounters.py --port 4836
 ```
 
-Open [the local walk](http://127.0.0.1:4836/walk/?year=1835). Exact available recordings take priority. The static walk includes 1,004 performances across six original synthetic voices. Ten of them cover the afternoon meeting above from Fullerton’s introduction to the offer to carry goods. That exchange can play entirely in the browser with the game’s sound enabled. A different hour, route or conversation history can change a reply. A speaker has a stable casting and small pitch and pace variation. Other lines can use the optional local reader or a local English device voice. Captions remain when playback fails. A device voice may approximate the intended delivery. The browser does not capture a microphone.
+Open [the local walk](http://127.0.0.1:4836/walk/?year=1835) and turn on sound. Talk offers two ways to listen.
+
+- **Recordings only** starts with the original ElevenLabs cast when a matching performance exists. Talk checks the speaker, voice ID and words for the entire reply. For a simple introduction, it can choose an original greeting appropriate for that hour and show its actual words. The speaker’s name stays in the heading. A prepared game recording can start a conversation if the original is missing. Talk remembers the performer when you come back during the same scene. If the other cast has a reply, you can choose to switch. Otherwise the caption remains and **Get natural voices** offers a complete reading.
+- **More requests → Natural voices → Download · 120 MB** selects one browser voice per person across written dialogue, Free chat, replay, greetings, questions and stories in every year. It replaces the recorded cast. The six shared profiles have a stable pitch and pace adjustment per person. Two lighter profiles represent young speakers. This mode cannot generate the original ElevenLabs performances. No interactive reply uses the operating system reader. On some devices the first sentence can take several seconds. If playback fails, choose **Try voice again**.
+
+**Nearby → Tell me your story** uses the paragraphs on the card. With sound off, choose **Enable sound & listen**. Where recordings are incomplete, the card offers the same natural voices download or **Use saved voices**. This changes the voice setting for Talk too. The card reads from the beginning, including a missing introduction. **Stop voice** cancels an active reading. **Hear again** restarts it. This separate card is available in 1812, 1835, 1871 and 1904. The fair and downtown roles use Talk.
+
+The game pack contains 1,062 performances of 254 lines. The original media archive is separate. Tours and ambient conversations retain their recorded performances.
+
+The browser may save the downloaded models on this origin. **Recordings only** switches back without deleting them. **Remove voices** clears the voice files separately from Free chat and dictation. The last four spoken pieces can be replayed from memory during a conversation. Closing it clears those pieces. The game never uploads dialogue for speech generation.
+
+The voice worker loads verified files only after consent. It uses the [Kokoro v1 ONNX model](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/tree/1939ad2a8e416c0acfeecc08a694d14ef25f2231) (Apache 2.0) with Transformers.js 3.8.1 and its WebAssembly runtime. [Phonemizer.js](https://github.com/xenova/phonemizer.js) 1.2.1 with eSpeak NG supplies pronunciation. The six presets are af_heart, af_bella, am_fenrir, am_michael, af_sarah and am_puck. See the [upstream model credits](https://huggingface.co/hexgrad/Kokoro-82M#creative-commons-attribution) for Koniwa tnc (CC BY 3.0) and SIWIS (CC BY 4.0).
+
+Nelson’s introductory recording reads 1848 as “eighteen forty-eight” and his home address uses “eighteen hundred”. His return as a visitor follows the household tour reconstruction. The Glessner household record dates his employment through 1902. The conversation keeps the 1904 date and the original degree of uncertainty about his birth.
 
 The optional reader uses [VoxCPM](https://github.com/OpenBMB/VoxCPM), local weights, the six separately saved synthetic signatures and Node for estimated phoneme timing. No reference from a real speaker is needed. Use the Python environment containing voxcpm, numpy and soundfile.
 
@@ -100,7 +113,7 @@ python3 tools/render_encounter_voices.py --check --output "$TAKES"
 
 ## Keeping common replies recorded
 
-Each of the seven districts uses the same voice library. The two 1893 districts share a year and have different story records. The opening varies with the hour, person and events. The first conversation, later visits, speaking modes, moods, clues, handovers, witnesses, returns and common fair exchanges are exercised against the authored scripts. Names, household details, directions and long or infrequent replies can still require the installed reader. The pack downloads its index on demand and plays individual recordings as needed.
+Each of the seven districts uses the same voice library. The two 1893 districts share a year and have different story records. The opening varies with the hour, person and events. The first conversation, later visits, speaking modes, moods, clues, handovers, witnesses, returns and common fair exchanges are exercised against the authored scripts. Names, household details, directions and infrequent replies may need Natural voices. The pack downloads its index on demand and plays individual recordings as needed.
 
 Run `node tools/encounter_coverage.mjs --complete` with the source data present. It checks 8,676 teller records, 64 additional cards for children under five, two further street entries and 224 sampled roles and passersby. A case is one person or example in one scene. This is a check of the exercised paths, not every possible activity or choice of words. First meetings are tested at three hours and with an unknown hour. The coverage tool also checks the 1871 fire.
 
@@ -124,6 +137,9 @@ node tools/test_encounter_dialogue.mjs --cards
 node tools/test_encounter_journal.mjs
 node tools/test_human_performance.mjs
 node tools/test_encounter_voices.mjs
+node tools/test_encounter_neural.mjs
+node tools/test_encounter_voice_settings.mjs
+node tools/test_encounter_walk.mjs --prairie
 python3 tools/render_encounter_voices.py --check --output renderers/web/encounter-voices
 node tools/test_encounter_voice_browser.mjs
 node tools/test_encounter_walk.mjs --static
@@ -143,6 +159,6 @@ node tools/test_encounter_keep_talking.mjs
 
 For a real download and a second, cached visit in a temporary browser profile, run `node tools/test_encounter_free_walk.mjs --download`. The normal gate exercises the model and speech adapters with isolated test doubles, without fetching weights.
 
-The spoken walk simulates local recognition on desktop and phone layouts. To check actual audio processing in Chromium, run `node tools/test_encounter_voice_walk.mjs --download` on a Mac with Playwright, say and ffmpeg. It downloads both models in a temporary profile, switches offline and feeds synthesized questions through the capture pipeline without opening a physical microphone.
+The spoken walk simulates local recognition on desktop and phone layouts. To check actual audio processing in Chromium, run `node tools/test_encounter_voice_walk.mjs --download` on a Mac with Playwright, say and ffmpeg. It downloads the speech, recognition and chat models in a temporary profile, switches offline and feeds synthesized questions through the capture pipeline without opening a physical microphone.
 
 Add `--keep` to the download test for five microphone sessions. The last one ends the exchange by voice. Use `--clue` in place of `--keep` to hear why the object matters, then ask an unrelated open question before the automatic stop. The separate Keep talking walk uses simulated native recognition and actual recordings to check interruption, stale callbacks, natural endings and loss of focus on desktop and phone layouts.

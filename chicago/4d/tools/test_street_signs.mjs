@@ -27,7 +27,9 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s, 
   return next(s, c);
 }`)}`, import.meta.url);
 
-const { signBandGeometry, drawSignAtlas } = await import('../renderers/web/js/street-furniture.js');
+const { PerspectiveCamera } = await import('three');
+const { CHAR_MIN } = await import('../renderers/web/js/fire-ground.js');
+const { signBandGeometry, drawSignAtlas, createStreetFurniture } = await import('../renderers/web/js/street-furniture.js');
 const read = (p) => JSON.parse(fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'));
 let n = 0;
 const ok = (cond, msg) => { assert.ok(cond, msg); n += 1; };
@@ -84,7 +86,7 @@ const calls = [];
 const fakeDocument = {
   createElement: () => ({
     width: 0, height: 0,
-    getContext: () => new Proxy({}, {
+    getContext: () => new Proxy({ createRadialGradient: () => ({ addColorStop() {} }) }, {
       get: (t, k) => (k === 'measureText' ? (s) => ({ width: s.length * 20 }) : (k in t ? t[k] : (...args) => calls.push([k, ...args]))),
       set: (t, k, v) => { t[k] = v; return true; },
     }),
@@ -94,4 +96,35 @@ const labels = read('data/street_furniture/1871.signs.json').labels;
 const atlas = drawSignAtlas(labels, [192, 36], fakeDocument);
 ok(atlas.canvas.width === 768 && atlas.rows === Math.ceil(labels.length / 4) && atlas.canvas.height === 36 * atlas.rows, 'the atlas is a cell a name, four across');
 ok(calls.filter((c) => c[0] === 'fillText').length === labels.length, 'every name is painted once');
+// T-4930: let the fire reach just one of two signed lamps at State and Washington.
+const doc = read('data/street_furniture/1871.json'), signs = read('data/street_furniture/1871.signs.json');
+const items = doc.items.filter(it => it.kind === 'gas_lamp' && it.streets?.includes('State Street')
+  && it.streets.includes('Washington Street') && signs.rows.some(row => row[0] === it.id)).slice(0, 2);
+const oldFetch = globalThis.fetch, oldDocument = globalThis.document;
+globalThis.document = fakeDocument;
+globalThis.fetch = async url => Response.json(url.pathname.endsWith('.signs.json') ? signs : { ...doc, items });
+try {
+  const layer = await createStreetFurniture({
+    sceneId: '1871', dataBase: new URL('../data/', import.meta.url), terrain: { surfaceHeight: () => 0 },
+  });
+  const camera = new PerspectiveCamera();
+  camera.position.set(items[0].e, 4, -items[0].n);
+  layer.settle(camera);
+  const glass = layer.group.getObjectByName('street-furniture-lamp-glass-near');
+  const bands = layer.group.getObjectByName('street-furniture-street-names');
+  const catchMinute = (e, n) => e === items[0].e && n === items[0].n ? 0 : null;
+  for (const detail of ['full', 'light']) {
+    layer.setDetail(detail);
+    for (const [minute, count] of [[CHAR_MIN, 2], [CHAR_MIN + 1, 1], [60, 1], [-1, 2]]) {
+      layer.setFire({ minute, catchMinute });
+      ok(glass.count === count && bands.count === count && layer.stats.signsDrawn === count,
+        `${detail} minute ${minute}: only intact lanterns carry their street names`);
+      if (count === 1) assert.deepEqual(bands.instanceMatrix.array.slice(0, 16), glass.instanceMatrix.array.slice(0, 16));
+    }
+  }
+  layer.dispose();
+} finally {
+  globalThis.fetch = oldFetch;
+  globalThis.document = oldDocument;
+}
 console.log(`OK street signs: ${n} checks (T-3906)`);

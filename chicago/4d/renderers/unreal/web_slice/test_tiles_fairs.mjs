@@ -190,7 +190,7 @@ ok('it says what was never drawn', Object.keys(omitted).some((k) => /shut.*not d
   ok('a web file nobody spoke of is unknown', /new\.js changes wall_2 \(7 m2\)/.test(judge({ wall_2: { files: ['new.js'], m2: 7 } }, rules).unknown.join()));
   ok('and so is a material its row leaves out', judge({ wall_2: { files: ['halls.js'], m2: 7 } }, rules).unknown.length === 1);
   { const said = judge({ water_surface_1: { files: ['terrain.js'], m2: 5 }, 'baked from above: terrain': { files: ['terrain.js'], m2: 9 }, 'baked from above: streets': { files: ['new.js'], m2: 3 } }, table());
-    ok('a ground baked from above is asked too, and its far prairie is a gap', Object.values(said.gaps['terrain.js']).join() === '9' && said.claims.water_surface_1 === 'Water' && said.unknown.length === 1, said); }
+    ok('a ground baked from above is asked too, and its far prairie is carried', !said.gaps['terrain.js'] && said.files['terrain.js'].carried.m2 === 9 && said.claims.water_surface_1 === 'Water' && said.unknown.length === 1, said); }
   ok('nor can one material be promised two surfaces', /promised two/.test(judge({ hall_1: { files: ['halls.js', 'both.js'], m2: 1 } }, rules).unknown.join()));
   const rows = Object.entries(table()).flatMap(([f, r]) => r.map((x) => [f, x])), odd = rows.filter(([, x]) => ['as', 'by', 'gone', 'gap'].filter((k) => x[k]).length !== 1 || Object.keys(x).some((k) => !['name', 'as', 'by', 'gone', 'gap'].includes(k)));
   ok('every row of the table says one thing', rows.length > 0 && !odd.length, JSON.stringify(odd.slice(0, 3)));

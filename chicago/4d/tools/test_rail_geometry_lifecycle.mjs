@@ -267,10 +267,15 @@ function fullCapacityBounds(f) {
  const f=staticMatrixPair(release);fullCapacityBounds(f);checks+=11;
  const frustum=new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().makeOrthographic(190,210,10,-10,-10,10));
  for(const m of[f.near,f.far])m.getMatrixAt=()=>{throw Error('CPU matrix read after upload release');};
+ // T-4738: a ray cast over the whole layer (as a probe over the town's scene does) crosses the
+ // released meshes' spheres: it must neither read a matrix nor throw, and meets nothing.
+ {const ray=new THREE.Raycaster(new THREE.Vector3(.2,.3,-5),new THREE.Vector3(0,0,1));let hits;assert.doesNotThrow(()=>{hits=ray.intersectObject(f.group,true);});assert.equal(hits.length,0);checks+=2;}
  for(const count of[0,1,3,2,0,3]){f.near.count=f.far.count=count;assert.doesNotThrow(()=>frustum.intersectsObject(f.near));assert.doesNotThrow(()=>release.releaseAfterUpload(f.group));checks+=2;}
  let disposed=0;f.near.addEventListener('dispose',()=>disposed++);f.far.addEventListener('dispose',()=>disposed++);f.near.dispose();f.far.dispose();assert.equal(disposed,2);checks++;
  for(const opts of[{dynamic:true},{unmarked:true},{layer:'flora'}]){const g=staticMatrixPair(release,opts);assert(g.matrix.array,'Dynamic/unmarked shared/nonrail data must remain');checks++;}
  const kept=staticMatrixPair(await matrixReleaseModule(releaseSource,true));assert(kept.matrix.array);checks++;
+ {const unguarded=staticMatrixPair(await matrixReleaseModule(releaseSource.replace('      for (const mesh of meshes) mesh.raycast = releasedMatrixRaycast;\n','')));
+  assert.throws(()=>new THREE.Raycaster(new THREE.Vector3(.2,.3,-5),new THREE.Vector3(0,0,1)).intersectObject(unguarded.group,true),/null/,'Without the guard three reads the released matrix (T-4738)');checks++;}
  const broken=releaseSource.replace('mesh.count = this.count; mesh.boundingBox = null;','mesh.count = count; mesh.boundingBox = null;');assert.notEqual(broken,releaseSource);
  const brokenRelease=await matrixReleaseModule(broken);
  assert.throws(()=>fullCapacityBounds(staticMatrixPair(brokenRelease)),/Full-capacity/);checks++;

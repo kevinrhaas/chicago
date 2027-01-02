@@ -1,5 +1,7 @@
 # The 1933 fair against its photographs, ranked (T-4454, T-4654)
 
+The table records the December survey. See [the follow-up views](FOREGROUNDS.md) for the January changes to the July 1933 scene and the remaining uncertainties.
+
 This page closes the photographic audit of the July 1, 1933 scene. It takes the audit's seven priorities in order and sets the walk beside a dated source for each site: where the camera stands, what still differs, and what to check next. **Repaired** means the difference the December audit named is gone. **Open** means it is still there and can be fixed in the model. **Missing** means a source shows it and the walk does not have it. **No evidence** means the model cannot be judged until a source turns up. Nothing here was built by this audit.
 
 The views were taken on December 26, 2026 in Full detail at 15:40, and at 21:45 for the evening. Positions are metres east and north, bearing clockwise from north, pitch positive up, and the vertical field of view. "Matched" means the camera is the estimated photographic position in [photos.json](../../../../data/traces/fairgrounds/1933/photos.json). "Stand" is an ordinary place to stop and look. The ten elevated or composite pictures have no recoverable eye position; their ground stands are in [PHOTO-WALKS.md](PHOTO-WALKS.md) (T-4645 to T-4653).

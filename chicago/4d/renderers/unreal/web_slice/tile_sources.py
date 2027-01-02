@@ -572,7 +572,8 @@ def stretched(root, m):
 
 
 def lies_folded(root, m):
-    """Surfaces and shared shapes of which more than half the triangles have no area: only the web's shader opens those. {name: (without area, all)}"""
+    """Surfaces and shared shapes of which more than half the triangles have no area: only the web's shader opens those. {name: (without area, all)}
+    Left out of a shape's count are the triangles the export calls `closed`: no shader can open them (texture_positions.js, oneCorner)."""
     n, dead = collections.Counter(), collections.Counter()
     for key in m['tiles']:
         for _, mat, t in parts(root, key, lambda layer, mat: True):
@@ -580,8 +581,9 @@ def lies_folded(root, m):
             dead[mat] += flat(t)
     for k in m['prototypes']:
         t = shape(os.path.join(root, 'prototypes', k + '.glb'))
-        n[k], dead[k] = len(t), flat(t)
-    return {k: (dead[k], n[k]) for k in n if dead[k] * 2 > n[k]}
+        shut = m['prototypes'][k]['levels'][0].get('closed', 0)
+        n[k], dead[k] = len(t) - shut, flat(t) - shut
+    return {k: (dead[k], n[k]) for k in n if dead[k] * 2 > n[k] or n[k] == 0}
 
 
 def fronts(root, m):
@@ -642,14 +644,14 @@ def packed_plants(root, m):
             n = struct.unpack_from('<I', b, at)[0]
             names.append((b[at + 4:at + 4 + n].decode(), struct.unpack_from('<I', b, at + 4 + n + 20)[0]))
             at += 4 + n + 24
-        whole = magic == 0x4C504843 and version == 1 and f'e{east // 200}_n{north // 200}' == key and side * cell == 200
+        whole = magic == 0x4C504843 and version == 2 and f'e{east // 200}_n{north // 200}' == key and side * cell == 200
         for i in range(bands * side * side):
             where, size, plants = struct.unpack_from('<III', b, at + 12 * i)
             if not plants:
                 continue
             runs = struct.unpack_from('<I', b, where + 4)[0]
             listed = [struct.unpack_from('<HH', b, where + 8 + 4 * r) for r in range(runs)]
-            whole = whole and sum(n for _, n in listed) == plants and 8 + 4 * runs + sum(n * (15 if names[s][1] else 12) for s, n in listed) == size
+            whole = whole and sum(n for _, n in listed) == plants and 8 + 4 * runs + sum(n * ((15 if names[s][1] & 1 else 12) + (names[s][1] & 2)) for s, n in listed) == size
             for s, n in listed:
                 got[kind.get(names[s][0], 'a shape the manifest does not name')] += n
         held += got

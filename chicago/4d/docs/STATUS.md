@@ -10,9 +10,18 @@ These are controlled WebGL studies. Whole-scene frame time and on-device appeara
 
 Talk now opens a live exchange in all seven scenes. The Pack keeps clues, witnesses and returns by district. The Sauganash Hotel example exercises directions to the Forks, a folded-paper puzzle and a request to carry goods. [Street conversations](PEOPLE-ENCOUNTERS.md) describes the library, the optional local speech service and the tests.
 
+T-4939 restores complete original recordings in Talk and adds playback controls to biography cards. A simulated browser reader covered 8,279 personal biographies and 397 town stories in the four resident scenes on their starting dates. The test compared text, voice profiles and playback rates. Chromium also played sample biographies in all four years. Free chat needs the optional browser cast for speech. Live generation in the original ElevenLabs voices remains unavailable.
+
 Local Chromium on a Mac completed the 1835 exchange and accepted the job at 1280 and 390 px. The smaller run emulated touch. All 1,004 clips played with measurable audio and mouth animation at both widths. The static survey exercises 8,966 speaker cases across the seven scenes. A separate test assigns a playback path to 8,678 speaker rows, including 349 without a street mapping. These are assignments to shared voices. The tests do not establish the historical sound or identity of any speaker.
 
-Verification still needed includes physical phones, the production media origin, language and cultural review, sustained crowd performance and every individual transition between work and conversation. The dialogue is scripted. Typed questions use local rules and the game records. See L-people-encounters for the reconstruction limits.
+Verification still needed includes physical phones, the production media origin, language and cultural review, sustained crowd performance and every individual transition between work and conversation. Written exchanges use local rules and the game records. Optional Free chat can generate dialogue on the device. See L-people-encounters for the reconstruction limits.
+
+## Smoke at the rim and wheel travel on bends (T-4913, T-4914)
+
+- On Light the 1871 mill smoke now forms at the mouth of the chimney before it drifts. In a test of two stacks from three directions, 260 of 441 original views had more than two pixels of sky between the rim and smoke. None did after the change. The billboards occupy 3.46% more total area in a ten-stack Light study, with the same draw and instance counts. Upper puffs can still separate. Balanced and Full are unchanged. Smoke shape and timing remain estimates under L-1871-landmarks-4629.
+- Wheels now follow the straight and curved parts of a single step separately. At the first bend in the 1904 brougham route, a 50 ms step crossed 3 cm of straight road and 3.5 cm of curve. The right front wheel's road travel error dropped from 1.36 mm to below 0.001 mm. In 156,600 ordinary steps on 29 routes, 150 steps changed wheel rotation. Vehicle position, timing and steering stayed identical. Routes without known segments keep their previous calculation.
+
+The comparisons isolate each motion. Device performance and whole-scene appearance remain unverified. [Visual comparisons and test details](https://github.com/kevinrhaas/chicago-evidence/tree/8bcfc91548f1976321bdbc54bce9040f0fedcbd0/evidence/chimneys-and-corners-4913-2027-01-01).
 
 ## Overheard voices (T-4805, T-4806)
 
@@ -117,6 +126,10 @@ On weak desktop profiles without multisampling, the reduced-resolution sharpenin
 In 1893 and 1933, the renderer samples about half the visitors while keeping the staff roster. In 1893 the day and hour still set the relative attendance indoors and out. In 1933, the complete promenade survey remains available for clearance checks. The display samples standing groups together, staggers parties around the circuits and keeps the narrowest turns on their surveyed lines. Visitors share a pace with their companions and keep individual strides.
 
 The party assignments and bends are illustrative. Individual visitors can still travel alone. Queues, ride passengers, workers and special demonstrations retain their own arrangements. The visible numbers cannot be read as attendance estimates. A reduction in listed people measures work avoided in the crowd layer. Frame time also depends on the device and the scenery.
+
+## Photographic comparisons and approaches at the 1933 fair (T-4884, T-4885, T-4886, T-4894)
+
+Five repeat photographs now show the Italian pavilion, Adler steps, Sears, Buick lettering and the display locomotives with clearer foregrounds. Shedd, Havoline, Sinclair and the Miniature Tavern have new detail. Visitors follow the sidewalks on the 23rd Street viaduct. The paved approach reaches the Byrd gangway. Two probable poultry houses stand beside the railway exhibition. The aerial dates to 1933–34 and their identification remains uncertain. See the [paired views](RESEARCH/worlds-fairs/1933/FOREGROUNDS.md) and [poultry lot research](RESEARCH/worlds-fairs/1933/POULTRY.md).
 
 ## Admission and boarding at the 1933 fair (T-4755)
 

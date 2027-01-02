@@ -168,7 +168,7 @@ function inPoly([x, z], poly) {
   return c;
 }
 
-function setup({ record, sidecar, plan, startX = 0, start = null, prepare }) {
+function setup({ record, sidecar, plan, startX = 0, start = null, prepare, generated, drawsInside }) {
   const { id } = record;
   const frame = door.contextFrame(record);
   const camera = new THREE.PerspectiveCamera(70, 390 / 780, 0.1, 3000);
@@ -187,7 +187,7 @@ function setup({ record, sidecar, plan, startX = 0, start = null, prepare }) {
   const lamps = read('interiors/light/lamps.json');
   const world = { interiorDaylight: () => ({ key: [3, 3, 3], keyDir: [0.4, 0.6, -0.7],
     fillUp: [0.8, 0.9, 1.1], ground: [0.3, 0.28, 0.25], exposure: 1, sunK: 1, nightK: 0 }) };
-  const entry = createInteriorEntry({ THREE, world, scene: new THREE.Scene(), walker, interactions, prepare, problems,
+  const entry = createInteriorEntry({ THREE, world, scene: new THREE.Scene(), walker, interactions, prepare, problems, generated, drawsInside,
     landmarks: [{ id, record, plan }], shellCut: (cuts) => shells.push(cuts), groundCut: (cuts) => grounds.push(cuts),
     libs: { door, job, batched, kit: { templates: [] }, library, cells, kits, furniture, light, lit, daylight, lampDraw, lamps } });
   entry.scan();
@@ -303,19 +303,26 @@ function checkHotelContacts(x, plan) {
   view.show(x.view.rooms);
 }
 
-function checkDraw(x, camera, eye) {
-  let tris = 0, submitted = 0;
+function drawCost(x, camera) {
+  let tris = 0, submitted = 0, other = 0;
   x.group.traverseVisible((o) => {
     if (o.isBatchedMesh) {
       o.onBeforeRender(null, null, camera, o.geometry, o.material);
       submitted += o._multiDrawCount;
       for (let j = 0; j < o._multiDrawCount; j++) tris += o._multiDrawCounts[j] / 3;
     } else if (o.geometry) {
+      other++;
       tris += (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3 * (o.count ?? 1);
     }
   });
   assert.equal(batched.showRooms(x.batches, x.view.rooms), submitted);
-  assert.ok(submitted > 0 && tris <= BUDGET.triangles, `${tris} triangles at [${eye}]`);
+  assert.ok(submitted > 0);
+  return { tris, draws: submitted + other };
+}
+
+function checkDraw(x, camera, eye) {
+  const { tris } = drawCost(x, camera);
+  assert.ok(tris <= BUDGET.triangles, `${tris} triangles at [${eye}]`);
   return tris;
 }
 
@@ -345,6 +352,16 @@ test("walk from Washington Street through Crosby's door, reach both circles, and
   assert.deepEqual(fittings.missing, []);
   const { kind, room } = fittings.instances;
   const inRoom = (key, rid) => kind.filter((k, i) => k === key && plan.rooms[room[i]].id === rid).length;
+  // No sampler or peg may show through an authored gallery picture.
+  const pack = x.res.inspect;
+  const hangings = new Set(['sampler', 'coat_on_peg', 'framed_print', 'looking_glass']);
+  let hung = 0;
+  for (let i = 0; i < pack.n; i++) {
+    if (plan.rooms[pack.room[i]]?.id !== 'art_gallery' || !hangings.has(pack.names[pack.piece[i]])) continue;
+    assert.ok(pack.box[9 * i + 2] < -26.9, 'extra hangings stay on the window wall');
+    hung++;
+  }
+  assert.ok(hung, 'the window wall still has space for hangings');
   assert.equal(inRoom('parlor_chair', 'parquet'), 350);
   for (const rid of ['parquet_circle', 'dress_circle', 'family_circle']) assert.ok(inRoom('settee', rid), rid);
   assert.ok(!kind.includes('pew') && !kind.includes('stage_platform'));
@@ -757,6 +774,100 @@ for (const [name, face] of [['Palmer', 'E'], ['Sherman', 'E'], ['Tremont', 'W']]
   });
 }
 
+test('T-4912: Sherman House keeps visible chairs and tables within the Full draw and triangle ceilings', async (t) => {
+  const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+  const loader = new GLTFLoader(), base = new URL('../interiors/furniture/generated/', import.meta.url);
+  // Node has no image decoder. Leave every binary offset, vertex and transform
+  // intact and have Three load the actual meshes with plain materials.
+  const generated = { base, load(url) {
+    const bytes = fs.readFileSync(new URL(url));
+    const end = 20 + bytes.readUInt32LE(12), doc = JSON.parse(bytes.subarray(20, end));
+    delete doc.images;
+    delete doc.textures;
+    doc.materials = doc.materials.map(() => ({}));
+    bytes.fill(32, 20, end);
+    bytes.write(JSON.stringify(doc), 20);
+    return loader.parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length), '');
+  } };
+  t.mock.method(globalThis, 'fetch', async url => new Response(fs.readFileSync(url)));
+  const full = read('tools/memory_ceilings.json').interiors.tiers.desktop;
+  const id = 'sherman_house_1871', hotel = landmarks.find(l => l.id === id);
+  const plan = read(`interiors/landmarks/${hotel.plan}`), sidecar = read(`data/sidecars/1871/${id}.json`);
+  const record = landmarkRecord({ ...hotel, sidecar, inset_m: hotel.wall_m, baseY: 1.25 });
+  const { entry, camera, walker, problems } = setup({ record, sidecar, plan, generated, drawsInside: full.draws_inside });
+  t.after(() => entry.dispose());
+  await entry.pending;
+  assert.deepEqual(problems, []);
+  const x = entry.entries.get(id), { bake } = x.res;
+  // Look down the long aisle from a walkable cell at the end of the dining room.
+  const px = -15.8, pz = 15.8, floor = plan.levels[plan.rooms.find(r => r.id === 'dining_room').level].floor_m;
+  assert.ok(standAt(bake, cellOf(bake, px, pz), floor)?.walk);
+  const [e, n] = door.toWorld(x.frame, px, pz), [le, ln] = door.toWorld(x.frame, px + 1, pz);
+  const groundY = x.frame.y + floor, eyeY = groundY + 1.68;
+  Object.assign(walker.state, { e, n, groundY, eyeY });
+  camera.aspect = 1280 / 800;
+  camera.updateProjectionMatrix();
+  camera.position.set(e, eyeY, -n);
+  camera.lookAt(le, eyeY - 0.1, -ln);
+  camera.updateMatrixWorld();
+  checkLighting(x, entry, plan);
+  entry.update(dt);
+  assert.deepEqual(problems, []);
+  x.group.updateMatrixWorld();
+  assert.deepEqual(x.furniture.dropped, []);
+  const before = drawCost(x, camera);
+  assert.ok(before.tris > full.triangles_inside);
+
+  // Record the actual room placements before selection. Match each onscreen
+  // centre to a submitted matrix, independent of the selector's level counts.
+  const shown = new Map(), expected = [], nearest = new Map();
+  function visit(add) {
+    x.group.traverseVisible(m => {
+      const u = m.userData.furniture;
+      if (!u?.generated) return;
+      for (let i = 0; i < m.count; i++) {
+        const matrix = new THREE.Matrix4();
+        m.getMatrixAt(i, matrix);
+        add(m, matrix, [u.draw, ...matrix.elements].join(','));
+      }
+    });
+  }
+  visit((m, matrix, key) => {
+    const point = m.geometry.boundingBox.getCenter(new THREE.Vector3()).applyMatrix4(matrix).applyMatrix4(x.group.matrixWorld);
+    const distance = point.distanceTo(camera.position);
+    point.project(camera);
+    if (Math.max(Math.abs(point.x), Math.abs(point.y), Math.abs(point.z)) > 1) return;
+    const kind = x.res.furniture.instances.kind[m.userData.furniture.d.instances[0]];
+    expected.push({ kind, key });
+    if (distance < (nearest.get(kind)?.distance ?? Infinity)) nearest.set(kind, { key, distance, geometry: m.geometry });
+  });
+  assert.ok(expected.filter(o => o.kind === 'chair').length >= 150);
+  assert.ok(expected.filter(o => o.kind === 'dining_table').length >= 20);
+  entry.beforeRender(camera);
+  const { draws, tris } = drawCost(x, camera);
+  visit((m, matrix, key) => shown.set(key, m.geometry));
+  entry.afterRender();
+  for (const { kind, key } of expected) assert.ok(shown.has(key), `missing ${kind} at ${key}`);
+  for (const kind of ['chair', 'dining_table']) {
+    const { key, geometry } = nearest.get(kind);
+    assert.ok(shown.get(key) === geometry, `nearest ${kind} keeps the full mesh`);
+  }
+  assert.ok(draws <= full.draws_inside && entry.census.drawnMax <= full.draws_inside, `${draws} draws`);
+  assert.ok(tris <= full.triangles_inside, `${tris} triangles`);
+  // The room can be released independently. The last controller owns the
+  // shared geometry and must release even a previously hidden detail level.
+  const reduced = [...shown.values()].find(g => g.name.includes(':detail:'));
+  assert.ok(reduced);
+  let released = 0;
+  reduced.addEventListener('dispose', () => released++);
+  entry.beforeRender();
+  assert.equal(drawCost(x, camera).tris, before.tris);
+  entry.afterRender();
+  entry.dispose();
+  assert.equal(released, 1);
+  t.diagnostic(`Sherman House Full: ${expected.length} onscreen centres, ${draws} draws, ${before.tris} to ${tris} triangles`);
+});
+
 test('fitted hotel carpet follows each parlor on its own floor', async () => {
   const { assembleInterior, finishesOf } = await import('../interiors/lib/assemble.mjs');
   const plan = read('interiors/landmarks/palmer_house_1871.plan.json');
@@ -922,3 +1033,22 @@ for (const [name, id, hall, must, corner = false] of [
     assert.deepEqual(problems, []);
   });
 }
+
+test('T-4895: the inner and outer walls of each table glass meet along its entire lip', () => {
+  const glass = servedTable(90, 1, false).filter(f => f.finish === FINISH.glass);
+  const feet = glass.filter(f => f.pts.length === 6);
+  assert.equal(feet.length, 6);
+  const bowls = glass.filter(f => f.pts.length === 3);
+  assert.equal(bowls.length, 18 * feet.length);
+  const edges = new Map();
+  for (const f of bowls) {
+    const top = f.pts.filter(p => Math.abs(p[1] - (feet[0].pts[0][1] + 0.139)) < 1e-6);
+    if (top.length !== 2) continue;
+    const key = top.map(p => p.join(',')).sort().join('|');
+    const sides = edges.get(key) ?? [];
+    sides.push(f.normal[1] > 0 ? 'inside' : 'outside');
+    edges.set(key, sides);
+  }
+  assert.equal(edges.size, 7 * feet.length);
+  for (const pair of edges.values()) assert.deepEqual(pair.sort(), ['inside', 'outside']);
+});

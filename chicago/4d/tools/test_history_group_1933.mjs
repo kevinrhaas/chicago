@@ -106,5 +106,11 @@ for (const tier of ['light','full']) {
     const q=[rock.p[3*i],-rock.p[3*i+2]];
     assert(parts.some(p=>inside(q,p)||near(q,p)),`rock outside its outline at ${q.map(v=>v.toFixed(2))}, ${(rock.p[3*i+1]-DATUM).toFixed(2)} up`);
   }
+  // T-4884. A ray above the recess at the right of the entrance
+  // placard catches the projecting lip in both levels of detail.
+  const sin=(x,z)=>[1961.2-.8*x+.6*z,-3616.2+.6*x+.8*z];
+  const profile=Array.from({length:9},(_,i)=>range(rock,sin(.5,4),1.12+.05*i,sin(.5,0)));
+  assert(profile.every(Number.isFinite) && Math.max(...profile)-Math.min(...profile)>.2,
+    'Sinclair entrance ledge stands proud of its shadow');
   console.log(tier,Object.entries(made).map(([k,g])=>k+' '+g.p.length/9).join(', '),'round rock',(turned/corners).toFixed(2));
 }

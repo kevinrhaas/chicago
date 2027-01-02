@@ -758,12 +758,36 @@ export async function edges1933(ground,confidence,detail) {
     // of the opening to the viaduct's foot.
     const mid=[(ae+be)/2,(an+bn)/2],run=axis.map((p,i)=>i).filter(i=>axis[i][1]<mid[1]+30&&axis[i][1]>-3902);
     const off=(i,d)=>side(i,d/half);
-    const court=[...run.map(i=>off(i,half+.6)),...run.slice().reverse().map(i=>off(i,half+30))];
-    const courtMesh=surface('gate-23rd-forecourt',drape(court,ground,.05),5,0x9e998e,confidence);
-    applySurface1933(courtMesh.material,{layer:GRAVEL,light,wear:true,strength:.85,crack:0,oil:.12,seam:0});
-    pieces.push({mesh:courtMesh,record:record('gate_23rd_forecourt_1933','23rd Street entrance forecourt',
-      'Where the 23rd Street viaduct came down beside the Inner Drive, opposite the gate. The surface, extent, booths and lamps are reconstructed.',[sanborn,guide])});
-    textures.push(texture(courtMesh,'pbr/roadway/macadam_limestone',0xd4cfc4));
+    // T-4886. At the east landing the forecourt used to continue under
+    // the ramp but leave the foot of both walks in grass. Follow its
+    // north parapet to the end and round the return to the south walk.
+    const west=run.slice().reverse().map(i=>off(i,half+30));
+    const j=west.findIndex(([,n])=>n>=-3902.8);
+    const [x,y]=west[j-1], [xx,yy]=west[j];
+    const corner=x+(xx-x)*(-3902.8-y)/(yy-y);
+    const court=[...run.map(i=>off(i,half+.6)),
+      [1985,-3904.2],[1983.4,-3904.9],[1982.2,-3906.1],[1981.5,-3907.6],
+      [1981.3,-3909],[1981.3,-3912.8],[1981,-3914.33],[1980.13,-3915.63],
+      [1978.83,-3916.5],[1977.3,-3916.8],[1975,-3916.8],[1975,-3902.8],
+      [corner,-3902.8],...west.slice(j)];
+    // The west landing joins the stairs in surroundings-1933.js to the
+    // polygonal turning apron of cermak-transfer-1933.js, rim stations
+    // 6–8. Separate bounds keep the west walk local to the transfer stop.
+    const rim=t=>[1648+Math.cos(t*Math.PI/20)*29.6,-3900-Math.sin(t*Math.PI/20)*29.6*.613];
+    const transfer=[rim(6),[1669.7,-3914.1],[1671.6,-3913.65],[1673.2,-3913],
+      [1680.8,-3909.05],[1682.4,-3908.45],[1684.32,-3908.2],[1684.32,-3911.4],
+      [1682.9,-3911.62],[1681.9,-3912],[1675.1,-3915.8],[1673,-3916.65],
+      [1670,-3917.1],[1660,-3917.96],rim(8),rim(7)];
+    const forecourt=record('gate_23rd_forecourt_1933','23rd Street entrance forecourt',
+      'The viaduct led to the entrance by the Inner Drive. The forecourt, booths, lamps and gravel at both ends of the crossing are reconstructed.',[sanborn,guide,kaufmann]);
+    const link=record('gate_23rd_transfer_1933','23rd Street transfer walk',
+      'The free transfer for elevated riders stopped at the west end of the 23rd Street bridge. The connecting path, its width and its gravel finish are estimates.',['crt_worlds_fair_service_1933',guide]);
+    for(const [name,outline,site] of [['forecourt',court,forecourt],['transfer',transfer,link]]) {
+      const mesh=surface('gate-23rd-'+name,drape(outline,ground,.05),5,0x9e998e,confidence);
+      applySurface1933(mesh.material,{layer:GRAVEL,light,wear:true,strength:.85,crack:0,oil:.12,seam:0});
+      pieces.push({mesh,record:site});
+      textures.push(texture(mesh,'pbr/roadway/macadam_limestone',0xd4cfc4));
+    }
     const k0=run[Math.floor(run.length*.45)],dir=(()=>{ const a=axis[k0-1],b=axis[k0+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]); return [(b[0]-a[0])/l,(b[1]-a[1])/l]; })();
     const P=(s,d)=>{ const [e,n]=off(k0,d); return [e+dir[0]*s,n+dir[1]*s]; };
     const near=half;

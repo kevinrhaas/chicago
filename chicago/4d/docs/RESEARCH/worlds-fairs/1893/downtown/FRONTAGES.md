@@ -26,6 +26,8 @@ This evidence supports the scene year. It does not establish that every tenant w
 
 ## Atlas and directories
 
+[Four address studies](FOUR-ADDRESSES.md) trace the shops and shared warehouse walls.
+
 The [second reading](SECOND-READING.md) compares the remaining 93 sections with historical directories, photographs and 21 Sanborn sheets. It explains which addresses are still uncertain and why The Fair also has a sign on its lower State Street frontage.
 
 Of 470 fronts, 69 come from the guide register. Another 212 have names in the [secondary register](directory.csv). These include buildings labeled on the atlas and individual businesses tied to historic street numbers. The [street survey](survey.csv) covers 189 more. The review of the former 190 found one surplus volume in the alley east of the Venetian. At Adams the corner building at 200 Wabash and the taller Stevens Art Building now stand separately. Hotel Cortland is on Adams, east of both. The total remains 470.
@@ -34,7 +36,7 @@ Read the [north cross streets](NORTH-CROSS-STREETS.md) and [Madison through Van 
 
 The survey key records the west street index, north cross street index, block edge, lot division and free interval, counted from zero. The special west strip uses −1. The compiler checks every surveyed row against the intervals left after the registered corners and other fronts have been placed. A frontage can be part of a larger establishment. For example, four divisions show Central House at 250–258 State, and the overlapping listings at 230 State leave the hotel's name unsettled.
 
-Twelve fascias carry names from period listings. Their lettering, location and wording are reconstructions. The seven elevation types approximate the differences between produce dealers, workshops, lofts, offices, shops, arcaded fronts and hotels. The profile is an architectural interpretation, even when a directory identifies an upstairs business. Width, floor count and the street edge control window ranks, doors, canopies and loading ledges. At 37 South Water and on Jackson the one-storey fronts keep their display windows below the roof.
+Fourteen fascias carry names or trades from period listings. Their lettering, location and wording are reconstructions. The seven elevation types approximate the differences between produce dealers, workshops, lofts, offices, shops, arcaded fronts and hotels. The profile is an architectural interpretation, even when a directory identifies an upstairs business. Width, floor count and the street edge control window ranks, doors, canopies and loading ledges. At 37 South Water and on Jackson the one-storey fronts keep their display windows below the roof.
 
 The reconstruction uses the following independent controls.
 

@@ -15,8 +15,10 @@ fail() { echo "$*" >&2; exit 1; }
 prepare=yes
 if [[ $# == 1 && $1 == --no-library ]]; then
     prepare=no
+elif [[ $# == 1 && $1 == --all-deliveries ]]; then
+    prepare=all
 elif [[ $# != 0 ]]; then
-    fail 'Usage: bash tools/setup_encounter_voice.sh [--no-library]'
+    fail 'Usage: bash tools/setup_encounter_voice.sh [--no-library | --all-deliveries]'
 fi
 case "$(uname -s)-$(uname -m)" in
     Darwin-arm64)
@@ -96,10 +98,14 @@ PY
 
 server=("$py" -B "$tools/encounter_server.py" --voice "$voice")
 if [[ -f "$tools/cast.json" ]]; then server+=(--cast "$tools/cast.json"); fi
-if [[ "$prepare" == yes ]]; then
+if [[ "$prepare" != no ]]; then
     server+=(--library "$home/reviewed-speech.bank")
     echo 'Preparing local voices. Only the reviewed lines are saved. Later runs reuse unchanged audio.'
-    "${server[@]}" --prepare
+    if [[ "$prepare" == all ]]; then
+        "${server[@]}" --prepare --all-deliveries
+    else
+        "${server[@]}" --prepare
+    fi
 fi
 
 echo 'In one terminal, start the local language model and wait for it to load.'

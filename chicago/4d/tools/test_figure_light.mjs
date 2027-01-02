@@ -157,6 +157,18 @@ const ok = (cond, msg) => { assert.ok(cond, msg); checks++; };
   ok(L(47, -30) > 0.03 && L(47, -30) > L(52, -30) && L(52, -30) > L(60, -30), 'a lit house lights the street before it, falling off');
   ok(L(-60, 0) > 0.1 && L(0, 80) > 0.1, 'the lantern and the street lamp light their ground');
   ok(L(-200, 200) === 0, 'and nothing far from any light');
+  // T-4929: a gas lamp the fire reaches loses its halo, including at a stationary
+  // camera. The list of lamp sites never changes. A lantern nearby stays lit.
+  const gas = lamps.gasSource = { positions: new Float32Array([0, -1e5, 80]), revision: 1 };
+  figure.update(1 / 60, camera);
+  ok(L(0, 80) === 0 && L(-60, 0) > 0.1 && figure.stats.lamps === 1, 'the extinguished gas lamp no longer lights figures');
+  const darkBakes = figure.stats.bakes;
+  figure.update(1 / 60, camera);
+  ok(figure.stats.bakes === darkBakes, 'an unchanged lamp state reuses the map');
+  gas.positions[1] = 6;
+  gas.revision++;
+  figure.update(1 / 60, camera);
+  ok(L(0, 80) > 0.1 && figure.stats.lamps === 2, 'rewinding the fire restores the gas light');
   // An hour when no house is lit: the house goes dark, the lamps stay.
   share.v = 0; figure.update(1 / 60, camera);
   ok(L(47, -30) === 0 && L(-60, 0) > 0.1, 'the house dark when its windows are');

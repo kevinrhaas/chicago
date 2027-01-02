@@ -16,7 +16,7 @@
  * Files go back over POST /__tiles/put/<name>; the node side decides what to write.
  */
 import * as THREE from 'three';
-import { stepOf, nearNought, strayed, toHorizon } from '/__tiles/texture_positions.js';
+import { stepOf, nearNought, oneCorner, strayed, toHorizon } from '/__tiles/texture_positions.js';
 import { triangleCounter, buildingsDrawn, notDrawnBecause, modelTriangles, whyLess, whyHidden, burntBlocks, boxesLayer, stepsLayer, walkLayer, levelsLayer, coloursLayer, edgesLayer, housesLayer } from '/__tiles/web_drawing.js';
 import { ruinsLayer, chars, cutBox, charBaker, evenLight } from '/__tiles/still_layers.js';
 
@@ -322,7 +322,7 @@ export function readDraw(mesh, M, material, { range = null, group = null, tint =
     order.forEach((q, i) => { const x = Math.abs(na.getX(q)) > 0.5; at.set([x ? pos.getZ(q) : pos.getX(q), pos.getY(q)], i * 2); wall.set([x ? 1 : 0, f.getX(q)], i * 2); });
     return { P, N, UV: at, UV1: wall, C, I };
   }
-  return { P, N, UV: pair(g.attributes.uv) ?? (photo && new Float32Array(n * 2)), UV1: photo ?? (uv1 ? pair(g.attributes.uv1) : null), C, I, ...(face ? { coded: true } : {}), ...(face && g.attributes.uv2 ? { UV2: pair(g.attributes.uv2), UV3: pair(g.attributes.uv3) } : {}) };
+  return { P, N, UV: pair(g.attributes.uv) ?? (photo && new Float32Array(n * 2)), UV1: photo ?? (uv1 ? pair(g.attributes.uv1) : null), C, I, web: { attributes: g.attributes, order }, ...(face ? { coded: true } : {}), ...(face && g.attributes.uv2 ? { UV2: pair(g.attributes.uv2), UV3: pair(g.attributes.uv3) } : {}) };
 }
 
 /**
@@ -546,19 +546,22 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
   }, unsettled = new Map();
   const ident = new THREE.Matrix4();
   /** levels: [{ distance_m, parts: [{ mat, d }] }]: one mesh per detail level, one slot per material. */
-  /** Triangle counts agree when a shader opens a shape that the page holds folded flat, and an engine then draws none of it. */
+  /** Triangle counts agree when a shader opens a shape that the page holds folded flat, and an engine then draws none of it. A triangle no shader can
+   *  open (oneCorner) says nothing of that and is left out of the count; told only where the web's own corners are at hand. Returns how many those are. */
   const folded = new Map();
   function lookFolded(name, parts) {
-    let all = 0, flat = 0;
-    for (const { I, P: p } of parts) for (let t = 0; t < I.length; t += 3) {
+    let all = 0, flat = 0, closed = 0;
+    for (const { I, P: p, web } of parts) for (let t = 0; t < I.length; t += 3) {
       all++; const [a, b, c] = [I[t] * 3, I[t + 1] * 3, I[t + 2] * 3], u = [p[b] - p[a], p[b + 1] - p[a + 1], p[b + 2] - p[a + 2]], v = [p[c] - p[a], p[c + 1] - p[a + 1], p[c + 2] - p[a + 2]];
-      const l = Math.max(Math.hypot(...u), Math.hypot(...v)) ** 2; if (Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) <= 1e-7 * l) flat++;
+      const l = Math.max(Math.hypot(...u), Math.hypot(...v)) ** 2; if (Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) <= 1e-7 * l) {
+        flat++; if (web && [[0, 1], [1, 2], [2, 0]].some(([i, j]) => oneCorner(web.attributes, web.order[I[t + i]], web.order[I[t + j]]))) closed++;
+      }
     }
-    if (flat * 2 > all) folded.set(name.trim(), `${flat} of ${all}`);
+    if ((flat - closed) * 2 > all - closed || (all && closed === all)) folded.set(name.trim(), `${flat} of ${all}`);
+    return closed;
   }
   async function prototype(kind, levels, gone = null, solid = false) {
-    for (const l of levels) lookFolded(kind, l.parts.map((p) => p.d));
-    levels = levels.map((l) => ({ ...l, parts: l.parts.map((p) => ({ ...p, d: settled(kind, p.mat, p.d) })) }));
+    levels = levels.map((l) => ({ ...l, closed: lookFolded(kind, l.parts.map((p) => p.d)), parts: l.parts.map((p) => ({ ...p, d: settled(kind, p.mat, p.d) })) }));
     const bits = [];
     for (const l of levels) for (const p of l.parts) bits.push(p.mat.id, p.d.P, p.d.N, p.d.UV ?? '', p.d.C ?? '', p.d.I);
     const id = `${slug(kind)}_${(await sha(JSON.stringify([levels.map((l) => l.distance_m), gone, ...(solid ? ['solid'] : [])]), ...bits)).slice(0, 12)}`;
@@ -1243,7 +1246,7 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
   for (const p of [...prototypes.values()].filter((q) => q.count).sort((x, y) => (x.id < y.id ? -1 : 1))) {
     const mats = [...new Set(p.levels.flatMap((l) => l.parts.map((q) => q.mat.id)))].sort(); for (const l of p.levels) for (const q of l.parts) { materials.set(q.mat.id, q.mat); cover(q.mat.id, q.mat.patched, l === p.levels[0] ? (sized.get(p.id) ?? 0) * sizeOf(q.d) : 0); }
     await put(`prototypes/${p.id}.glb`, writeGlb({ meshes: p.levels.map((l, i) => ({ name: `${p.id}_L${i}`, primitives: l.parts.map((q) => ({ ...q.d, material: mats.indexOf(q.mat.id) })) })), materials: mats.map((name) => ({ name })) }));
-    out.prototypes[p.id] = { kind: p.kind, instances: p.count, gone_beyond_m: p.gone, ...(/^flora |railway-tufts/.test(p.kind) ? { casts_shadow: false } : {}), ...(p.solid ? { solid: true } : {}), materials: mats, levels: p.levels.map((l) => ({ distance_m: l.distance_m, triangles: l.parts.reduce((n, q) => n + q.d.I.length / 3, 0) })) };
+    out.prototypes[p.id] = { kind: p.kind, instances: p.count, gone_beyond_m: p.gone, ...(/^flora |railway-tufts/.test(p.kind) ? { casts_shadow: false } : {}), ...(p.solid ? { solid: true } : {}), materials: mats, levels: p.levels.map((l) => ({ distance_m: l.distance_m, triangles: l.parts.reduce((n, q) => n + q.d.I.length / 3, 0), ...(l.closed ? { closed: l.closed } : {}) })) };
   }
   for (const [id, m] of [...materials].sort((p, q) => (p[0] < q[0] ? -1 : 1))) {
     await put(`materials/${id}.glb`, await materialFile(m));

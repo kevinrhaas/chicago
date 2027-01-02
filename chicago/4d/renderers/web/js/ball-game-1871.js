@@ -41,6 +41,7 @@ const PITCH_RELEASE = 0.85, SWING_HIT = 0.6, THROW_RELEASE = 0.55, CATCH_REACH =
 const RISE_S = 0.75;
 /** How near the visitor must be (m, from home plate) for the game to be played for them. */
 export const PLAY_M = 650;
+export const BALL_RADIUS_M = 0.037;
 /** The nine positions, where each stands in the field (m: x down the first-base line, y down
  *  the third-base line, from home): reconstructed, the infield close to its bags as in 1871. */
 export const FIELD = Object.freeze({
@@ -147,7 +148,17 @@ export function ballAt(plan, clock) {
     const s = (clock - f.t0) / Math.max(1e-6, f.t1 - f.t0);
     const e = f.a[0] + (f.b[0] - f.a[0]) * s, n = f.a[1] + (f.b[1] - f.a[1]) * s;
     let h = f.a[2] + (f.b[2] - f.a[2]) * s + f.up * 4 * s * (1 - s);
-    if (f.ground) h = Math.max(0.04, f.a[2] * (1 - s) * (1 - s) + 0.45 * Math.abs(Math.sin(Math.PI * 3 * s)) * (1 - s));
+    if (f.ground) {
+      // T-4934: three arcs through the two audible contacts. Interpolate
+      // between the prescribed heights and add the fall under gravity.
+      const [first, second] = f.bounces;
+      const start = clock < first ? f.t0 : clock < second ? first : second;
+      const end = clock < first ? first : clock < second ? second : f.t1;
+      const from = clock < first ? f.a[2] : BALL_RADIUS_M;
+      const to = clock < second ? BALL_RADIUS_M : f.b[2];
+      h = from + (to - from) * (clock - start) / (end - start)
+        + 0.5 * 9.81 * (clock - start) * (end - clock);
+    }
     return { e, n, h };
   }
   return null;
@@ -284,9 +295,16 @@ function script(doc, D, wears, game = null) {
   }
   /** The ball from `a` to `b` (scene e, n), at heights, over `dur` s, rising `up` m in the middle. */
   const fly = (t0, a, ha, b, hb, dur, up = 0, ground = false) => {
-    flights.push({ t0: r2(t0), t1: r2(t0 + dur), a: [r2(a[0]), r2(a[1]), ha], b: [r2(b[0]), r2(b[1]), hb], up, ...(ground ? { ground: true } : {}) });
-    // a ground ball skips (ballAt: down at a third and two thirds of the way), heard each time
-    if (ground) for (const k of [1, 2]) sound(t0 + (dur * k) / 3, 'bounce', [a[0] + ((b[0] - a[0]) * k) / 3, a[1] + ((b[1] - a[1]) * k) / 3], 0.05);
+    const flight = { t0: r2(t0), t1: r2(t0 + dur), a: [r2(a[0]), r2(a[1]), ha], b: [r2(b[0]), r2(b[1]), hb], up };
+    if (ground) {
+      flight.ground = true;
+      flight.bounces = [1, 2].map(k => r2(t0 + dur * k / 3));
+      for (const t of flight.bounces) {
+        const s = (t - flight.t0) / (flight.t1 - flight.t0);
+        sound(t, 'bounce', [0, 1].map(i => flight.a[i] + s * (flight.b[i] - flight.a[i])), BALL_RADIUS_M);
+      }
+    }
+    flights.push(flight);
     return t0 + dur;
   };
   /** `from` throws to `to` at `t`: the throw, the flight, the catch; returns when it is caught. */

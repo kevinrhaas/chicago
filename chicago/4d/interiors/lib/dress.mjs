@@ -33,7 +33,7 @@ import { bakeWalk, reach, CLEAR_M } from './walk.mjs';
 import { PORTALS } from './plan.mjs';
 import { wallFaceInset } from './assemble.mjs';
 import { signedArea, onSegment, strictlyInside, interiorPoint } from './geometry.mjs';
-import { holdFurniture, slotCells, doorKeep } from './furnish.mjs';
+import { holdFurniture, slotCells, doorKeep, furnishingWalk } from './furnish.mjs';
 import { hashSeed, rng } from './generate.mjs';
 
 export const DRESS = 'dress/1';
@@ -105,7 +105,7 @@ export function dressPlan(plan, opts) {
   const bases = kit.bases ?? {};
   const bake = opts.bake ?? bakeWalk(plan, { template: opts.template ?? null, templateOf: opts.templateOf });
   const held = holdFurniture(bake, plan);
-  const base = reach(held);
+  const { base, doors } = furnishingWalk(plan, held);
   const N = bake.columns * bake.rows;
   const layers = bake.layers, layerIx = new Map(layers.map((L, i) => [L.key, i]));
   const heldKind = held.layers.map((L) => L.kind);
@@ -185,6 +185,10 @@ export function dressPlan(plan, opts) {
       const a = r.polygon[i], b = r.polygon[(i + 1) % m];
       const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
       if (len < 0.4) continue;
+      // T-4895. Crosby’s art hangs in two tiers on the side and back
+      // walls. Only the window wall faces into the gallery toward +z.
+      if (plan.building === 'crosbys_opera_house_1871' && r.id === 'art_gallery'
+          && inward(r, a, b)[1] < 0.99) continue;
       const u = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
       let free = [[gap, len - gap]];
       for (const p of portals) {
@@ -634,7 +638,7 @@ export function dressPlan(plan, opts) {
     for (const q of cells) if (work[f._li][q] === WALK) work[f._li][q] = BLOCK;
   }
   function walks() {
-    const view = { ...bake, layers: layers.map((L, i) => ({ ...L, kind: work[i] })) };
+    const view = { ...bake, doors, layers: layers.map((L, i) => ({ ...L, kind: work[i] })) };
     const now = reach(view);
     for (const id of base.rooms) if (!now.rooms.has(id)) return false;
     for (const id of base.flights) if (!now.flights.has(id)) return false;

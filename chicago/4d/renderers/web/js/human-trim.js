@@ -706,6 +706,65 @@ function evenShoulders(coat, J) {
   return active.length;
 }
 
+/** T-4732 (People H24 follow-up: John's pinstripes jog at the lapel notch, materials/wool-r13-lapel):
+ * a frock coat's chest panel carried on the collarbone, not the upper arm, in front, beside the
+ * neck. The new lapels take the coat's skin rows (cutLapels), all but their rolled edge, which is
+ * held on the chest; where the coat under the notch still carried 10 to 15% of the upper arm, the
+ * lapel's face beside that edge moved some 20 mm as the arm came down from the bind pose and the
+ * edge did not, and every stripe on it broke into a Z at the notch. As a lady's jacket's front is
+ * (fitJacketFront, T-4379): the arm's share moved to the collarbone of its side, all of it within
+ * span[0] of half the shoulders' span and none past span[1], from `drop[0]` below the neck joint
+ * (none) to `drop[1]` (all), and from `front[0]` in front of the neck joint (none) to `front[1]`
+ * (all), so the tops of the shoulders keep the arm. The span's fade is wide (round 14's picture run 2,
+ * 53165810502, materials/wool-r14-lapel: at .46 to .84 the stripes bent in chevrons on the chest
+ * where the held panel met the shoulder; at .3 to 1.1 the worst strain there is under the coat's own
+ * before the hold). The waistcoat under such a coat is held the
+ * same way (`under`), or it came out through the coat and lapel beside the notch (round 14's picture
+ * run 1, 53149012361, materials/wool-r14-lapel-yawm16, with the coat alone held); and once they are
+ * cut, the lapels, the collar leaves kept from the export and the silk facings over the coat, which
+ * carried a quarter of the upper arm and slid 24 mm over it, keep no more of the arm than the coat
+ * under them (`ref`). (With the front starting behind the neck joint, the shirt's cut edges at the
+ * waistcoat's shoulders came off it in a reach; test_human_neckwear_motion's seated-edge bound.) */
+export const CHEST_HELD = Object.freeze({ coat: /frock_coat_body(_lod\d+)?$/, under: /_(waistcoat|vest)[a-z0-9_]*?(_lod\d+)?$/, span: [0.3, 1.1], drop: [0.2, 0.1], front: [0.01, 0.05] });
+/** `ref` (a held coat's surfaceOf): a piece laid over that coat keeps no more of the upper arm than
+ * the coat under it has kept, so the two move as one (the lapels and facings, from the export's own
+ * weights, over the coat's held rows); without it, the arm's share goes by the panel's fade alone. */
+function holdChest(coat, J, ref = null, below = Infinity) {
+  const C = CHEST_HELD, neck = J.neck_01, ul = J.upperarm_l, ur = J.upperarm_r;
+  if (!neck || !ul || !ur) return 0;
+  const half = Math.abs(ul[0] - ur[0]) / 2, bones = coat.skeleton.bones, P = bindPositions(coat);
+  const cl = { l: bones.findIndex((b) => b.name === 'clavicle_l'), r: bones.findIndex((b) => b.name === 'clavicle_r') };
+  const { skinIndex: si, skinWeight: sw } = coat.geometry.attributes;
+  if (!(half > 0) || cl.l < 0 || cl.r < 0 || !si || !sw) return 0;
+  const S = THREE.MathUtils.smoothstep, bytes = sw.normalized && sw.array.constructor === Uint8Array;
+  let moved = 0;
+  for (let i = 0; i < P.length / 3; i++) {
+    const x = P[i * 3], span = Math.abs(x) / half;
+    const k = (1 - S(span, C.span[0], C.span[1])) * S(P[i * 3 + 1] - neck[1], -C.drop[0], -C.drop[1]) * S(P[i * 3 + 2] - neck[2], C.front[0], C.front[1]);
+    if (!(k > 0) || P[i * 3 + 1] - neck[1] > below || (ref && !ref.at([P[i * 3], P[i * 3 + 1], P[i * 3 + 2]]))) continue;
+    let f = k;
+    if (ref) {
+      let own = 0, under = 0; const RI = [], RW = [];
+      for (let j = 0; j < 4; j++) if (/^upperarm_/.test(bones[si.getComponent(i, j)]?.name ?? '')) own += sw.getComponent(i, j);
+      ref.skinAt([P[i * 3], P[i * 3 + 1], P[i * 3 + 2]], RI, RW);
+      const total = RW.reduce((a, b) => a + b, 0) || 1;
+      for (let j = 0; j < 4; j++) if (/^upperarm_/.test(bones[RI[j]]?.name ?? '')) under += RW[j] / total;
+      f = own > under ? 1 - under / own : 0;
+    }
+    const row = new Map(); let arm = 0;
+    for (let j = 0; j < 4; j++) { const w = sw.getComponent(i, j); if (!(w > 0)) continue; const b = si.getComponent(i, j);
+      if (/^upperarm_/.test(bones[b]?.name ?? '')) { arm += w * f; row.set(b, (row.get(b) ?? 0) + w * (1 - f)); } else row.set(b, (row.get(b) ?? 0) + w); }
+    if (!(arm > 0)) continue;
+    const c = x >= 0 ? cl.l : cl.r; row.set(c, (row.get(c) ?? 0) + arm);
+    let q = [...row].filter(([, w]) => w > 0).sort((a, b) => b[1] - a[1]).slice(0, 4); const sum = q.reduce((a, [, w]) => a + w, 0) || 1; q = q.map(([b, w]) => [b, w / sum]);
+    if (bytes) { const ints = q.map(([, w]) => Math.floor(w * 255)); let rest = 255 - ints.reduce((a, b) => a + b, 0); for (let j = 0; rest > 0; j = (j + 1) % ints.length, rest--) ints[j]++; q = q.map(([b], j) => [b, ints[j] / 255]); }
+    for (let j = 0; j < 4; j++) { const e = q[j]; si.setComponent(i, j, e ? e[0] : 0); sw.setComponent(i, j, e ? e[1] : 0); }
+    moved++;
+  }
+  if (moved) { si.needsUpdate = true; sw.needsUpdate = true; }
+  return moved;
+}
+
 // T-4393. Folding this jacket down from its T pose doubles the cloth
 // back on itself in front of each sleeve. Ease that panel before the
 // underarm tuck, leaving the cut edges, lapels and bone weights alone.
@@ -1967,72 +2026,269 @@ function easeVestHem(vest, open) {
   writeBack(W, graphNormals(W.P, W.tris, W.G));
 }
 
-// T-4542. Several work shirts show through the waistcoat at the top of the
-// chest. Some levels have no shoulder faces there at all. Cut a panel in
-// the waistcoat's own cloth over each shoulder, from chest to back. Like
-// the lapels, these are reconstructed proportions, not measured tailoring.
-// The 1850s blacksmith in LOC 2008680496 shows the uninterrupted shoulder,
-// the V of shirt at the throat and a full sleeve outside the armhole.
+// T-4542. The four working waistcoats cut anew. As exported their faces stop below the shoulder
+// (the far levels have none there at all) and every edge runs face by face, and a panel laid over
+// the gap read as an epaulette. So the old cloth is only measured here, and one new cloth is cut
+// over it: two fronts and a back, in one piece over both shoulders, its rows and columns laid out
+// from its own edges, so the neck, the fronts, the hem and the armholes are smooth curves at
+// every level. Cut after waistcoats of the 1830s and 1840s (V&A O13513, LACMA M.2007.211.1066,
+// the Met 24.160.3): the shoulder runs from the side of the neck to the joint of the arm and no
+// further, and the armhole is an oval from there down the front of the arm and under it.
+// Proportions are reconstructed, as fractions of the shoulder joint's distance from the spine.
+// `tip`, the end of the shoulder seam, looks short: the bodies are bound with the arms straight
+// out, and as they hang the cloth there comes out over the joint.
 const WORK_VEST = /^(settler_1812|mahoney_patrick_1835|bardwell_otis_1835|anonymous_working_driver_1904)_waistcoat_(brown|open|0)_lod([0-3])$/;
-export function fitWaistcoatShoulders(vest, shirt) {
+export const VEST_CUT = Object.freeze({
+  neck: 0.41, tip: 0.625, front: 0.79, back: 0.80,         // across: neck side, shoulder's end, armhole's front and back
+  notch: 0.060, pit: 0.114, throat: 0.20, nape: 0.003,       // down from the joint: armhole's widest, its bottom, the V; nape below the neck
+  cell: [0.0105, 0.023, 0.034, 0.052],                       // size of a face, by level
+  ease: [0.005, 0.012], brace: [0.0085, 0.0097, 0.011, 0.0185], edge: 0.0035, lip: [0.003, 0.003, 0.005], turn: 0.02,
+});
+/** A front edge's distance from the centre line: `h` up from the hem, `t` 0 to 1 from the throat to the neck. */
+const VEST_FRONT = Object.freeze({
+  0: (h, t, neck) => neck * Math.max(0, t),
+  brown: (h, t, neck) => 0.016 + 0.008 * Math.min(1, h / 0.25) + (neck - 0.024) * Math.max(0, t) + 0.020 * (1 - smooth01(h / 0.05)),
+  open: (h, t, neck) => 0.112 + (neck - 0.112) * smooth01((t - 0.15) / 0.85) + 0.014 * (1 - smooth01(h / 0.06)),
+});
+export function cutWaistcoat(vest, shirt, braces = null) { const g = cutWaistcoatSteps(vest, shirt, braces); for (;;) { const n = g.next(); if (n.done) return n.value; } }
+/** The same a short step at a time (human-build-steps.js). Nothing of `vest` changes before the last. */
+export function* cutWaistcoatSteps(vest, shirt, braces = null) {
   const match = WORK_VEST.exec(vest.name);
-  if (!match || !shirt || vest.geometry.userData.shoulderPanels) return null;
-  const J = bindJoints(shirt);
-  if (!J.clavicle_l || !J.upperarm_l || !J.upperarm_r) return null;
-  const lod = Number(match[3]), open = match[2] === 'open';
-  // Patrick's full sleeve gathers tightly as he raises an arm. Span
-  // those gathers with wider faces and leave his neckerchief room to turn.
-  const rows = (open ? [16, 14, 12, 10] : [24, 20, 14, 10])[lod];
-  const cols = open ? 3 : [6, 5, 4, 3][lod];
-  const closed = match[2] === '0';
-  const S = surfaceOf(shirt), P = [], UV = [], SI = [], SW = [], index = [];
-  const bones = shirt.skeleton.bones.map(b => vest.skeleton.bones.findIndex(v => v.name === b.name));
-  for (const side of [-1, 1]) {
-    const arm = side > 0 ? J.upperarm_l : J.upperarm_r;
-    const span = Math.abs(arm[0]), y = arm[1] - (closed ? 0.225 : 0.142), z = arm[2] - 0.016;
-    const first = P.length / 3;
-    for (let r = 0; r <= rows; r++) {
-      // Fan the rays out from inside the rib cage to follow the linen
-      // right over the shoulder. Leave room around the collar at the crest.
-      const angle = Math.PI * r / rows, up = Math.sin(angle), front = Math.cos(angle);
-      // Shape the open fronts across the top of the braces. Keep
-      // their lower ends clear of the shirt between the braces.
-      const openFront = open && front > 0;
-      // Carry the closed V below the old rounded notch. A wider armhole
-      // facing bridges the gathered linen at the underarm.
-      const neck = front < 0 || closed ? 0 : openFront ? 0.106 : 0.026;
-      const curve = Math.sin(2 * angle) ** 2;
-      const inside = neck + (span * (open ? 0.54 : 0.46) - neck) * up - (openFront ? 0.041 : 0.012) * curve;
-      const outside = span * (0.78 + 0.08 * up - 0.045 * curve);
+  if (!match || !shirt || vest.geometry.userData.vestCut) return null;
+  const J = bindJoints(shirt), C = VEST_CUT;
+  if (!J.neck_01 || !J.upperarm_l || !J.upperarm_r) return null;
+  const bones = shirt.skeleton.bones.map((b) => vest.skeleton.bones.findIndex((v) => v.name === b.name));
+  const lod = Number(match[3]), style = match[2], closed = style === '0', cell = C.cell[lod], strap = C.brace[lod];
+  const span = (J.upperarm_l[0] - J.upperarm_r[0]) / 2, jy = (J.upperarm_l[1] + J.upperarm_r[1]) / 2, z0 = (J.upperarm_l[2] + J.upperarm_r[2]) / 2 - 0.016;
+  const notch = jy - C.notch, throat = jy - C.throat, xNeck = C.neck * span;
+  const Ss = surfaceOf(shirt); yield;
+  const Sv = surfaceOf(vest); yield;
+  const Wb = braces ? weldMeshes([braces], 'surface') : null, overBraces = Wb ? triangleGrid(Wb.P, Wb.tris, 0.03) : null;
+  const HALF = Math.PI / 2, FAR = 0.38;
+
+  // The old hem, by angle about the spine, faired.
+  const SECT = 48, hem = new Float64Array(SECT).fill(Infinity), sector = (th) => ((Math.round(th / (2 * Math.PI) * SECT) % SECT) + SECT) % SECT;
+  for (let i = 0; i < Sv.W.P.length; i += 3) { const k = sector(Math.atan2(Sv.W.P[i], Sv.W.P[i + 2] - z0)); hem[k] = Math.min(hem[k], Sv.W.P[i + 1]); }
+  const low = hem.reduce((m, y) => Math.min(m, y), Infinity);
+  for (let k = 0; k < SECT; k++) if (!(hem[k] < low + 0.03)) hem[k] = NaN;
+  const known = [...hem].filter(Number.isFinite), meanHem = known.reduce((a, y) => a + y, 0) / known.length;
+  for (let k = 0; k < SECT; k++) if (!Number.isFinite(hem[k])) hem[k] = meanHem;
+  for (let it = 0; it < 12; it++) { const q = Float64Array.from(hem); for (let k = 0; k < SECT; k++) hem[k] = 0.5 * q[k] + 0.25 * (q[(k + 1) % SECT] + q[(k + SECT - 1) % SECT]); }
+  const hemAt = (th) => { const u = ((th / (2 * Math.PI) * SECT) % SECT + SECT) % SECT, k = Math.floor(u), f = u - k; return hem[k] * (1 - f) + hem[(k + 1) % SECT] * f; };
+
+  // Where a ray out of the chest meets the shirt, and how far over it the old cloth and the braces lie.
+  // Over the shoulder: in from outside, in the plane at x, `phi` from straight ahead up and over to straight back.
+  const over = (x, phi) => {
+    const u = Math.sin(phi), f = Math.cos(phi), o = [x, notch + u * FAR, z0 + f * FAR], d = [0, -u, -f];
+    let h = Ss.hit(o, d, FAR); for (const dx of [0.004, -0.004, 0.012, -0.012, 0.022, 0.034, 0.048].map((q) => (x < 0 ? -q : q))) { if (h) break; h = Ss.hit([x + dx, o[1], o[2]], d, FAR); if (h) h[0] = x; }
+    if (!h) return null;
+    const far = (p) => (p[1] - notch) * u + (p[2] - z0) * f, v = Sv.hit(o, d, FAR), b = overBraces ? FAR - overBraces(...o, ...d, FAR) : -Infinity;
+    return { o: [x, notch, z0], d: [0, u, f], r: far(h), v: v ? far(v) - far(h) : NaN, b: b - far(h) };
+  };
+  // Round the body: level, out from the axis, at the angle `th` from straight ahead.
+  const round = (y, th) => {
+    const o = [0, y, z0], d = [Math.sin(th), 0, Math.cos(th)], far = (p) => Math.hypot(p[0], p[2] - z0);
+    const hit = (S) => { for (const up of [0, 0.01, 0.025]) for (const t of [0, 0.02, -0.02, 0.06, -0.06]) { const h = S.hit([0, y + up, z0], [Math.sin(th + t), 0, Math.cos(th + t)], FAR); if (h) return h; } return null; };
+    const h = hit(Ss), v = hit(Sv), b = overBraces ? overBraces(...o, ...d, FAR) : Infinity;
+    if (!h && !v) return null;
+    const r = h ? far(h) : far(v) - C.ease[0];
+    return { o, d, r, v: v ? far(v) - r : NaN, b: Number.isFinite(b) ? b - r : -Infinity };
+  };
+  const pointOf = (q, off = 0) => q.d.map((d, k) => q.o[k] + d * (q.r + off));
+  const top = over(xNeck, HALF); if (!top) return null;
+  const crest = pointOf(top)[1];
+  const edgeX = (y) => VEST_FRONT[style](y - low, (y - throat) / (crest - throat), xNeck);
+  // The back of the neck: where the centre of the back stands `nape` under the neck's joint.
+  let nape = 0; for (let k = 1; k < 90 && !nape; k++) { const phi = HALF + k * Math.PI / 180, q = over(0, phi); if (q && pointOf(q)[1] < J.neck_01[1] - C.nape) nape = phi; }
+  if (!nape) return null;
+
+  const count = (m) => Math.max(2, Math.round(m / cell)), n = count(0.125), m = count(0.30), Rf = count(0.18), Rn = count(0.11), Rb = count(0.15), R = Rf + Rn + Rb;
+  const B1 = count(throat - meanHem), B = B1 + count(notch - throat), cols = 2 * n + m;
+  const ids = new Map(), rays = [], index = [], edge = [];   // `edge`: 1 at a cut edge
+  const put = (key, q, e = 0) => { let i = ids.get(key); if (i === undefined) { i = rays.length; ids.set(key, i); rays.push(q); edge.push(e); } return i; };
+  for (const s of [-1, 1]) {
+    const shoulder = [];
+    for (let r = 0; r <= R; r++) {
+      if (r % 8 === 0) yield;
+      // The row's ends: on the front edge, the neck or the middle of the back, and on the armhole.
+      let xi, pi; const po = r <= Rf ? HALF * r / Rf : HALF + HALF * (r - Rf) / (Rn + Rb);
+      if (r < Rf) { pi = po; xi = edgeX(notch); for (let k = 0; k < 4; k++) { const q = over(s * xi, pi); if (!q) return null; xi = edgeX(pointOf(q)[1]); } }
+      else if (r <= Rf + Rn) { const u = HALF * (r - Rf) / Rn; xi = xNeck * Math.cos(u); pi = HALF + (nape - HALF) * Math.sin(u); }
+      else { xi = 0; pi = nape + (Math.PI - nape) * (r - Rf - Rn) / Rb; }
+      if (xi < 1e-9) xi = 0;
+      const up = Math.sin(po) ** 2, xo = span * (r < Rf ? C.front + (C.tip - C.front) * up : C.back + (C.tip - C.back) * up), row = [];
+      for (let c = 0; c <= n; c++) {
+        const t = c / n, x = xi + (xo - xi) * t, q = over(s * x, pi + (po - pi) * t); if (!q) return null;
+        row.push(put(x === 0 ? `m,s${r}` : `${s},s${r},${c}`, q, c === n || (c === 0 && r < Rf + Rn + 1)));
+      }
+      shoulder.push(row);
+    }
+    // Round the body, hem to armhole.
+    const angle = (i) => { const p = pointOf(rays[i]); return Math.atan2(Math.abs(p[0]), p[2] - z0); };
+    const front = shoulder[0].map(angle), back = shoulder[R].map(angle), body = [];
+    let last0 = 0;   // (from the last one's angle: the columns of a row ask at almost one height)
+    const oval = (t) => 0.5 - 0.5 * Math.cos(Math.PI * t);   // (even steps round the oval, where it turns down as where it is flat)
+    const inner = (y) => { const x = edgeX(y); let th = last0; if (x <= 0) return 0; for (let k = 0; k < (last0 ? 1 : 4); k++) { const q = round(y, s * th); if (!q) return th; th = Math.atan2(x, pointOf(q)[2] - z0); } return (last0 = th); };
+    for (let b = 0; b < B; b++) {
+      if (b % 8 === 0) yield;
+      const row = [];
       for (let c = 0; c <= cols; c++) {
-        const x = side * (inside + (outside - inside) * c / cols);
-        // A ray can fall into a seam at a simplified level. Sample
-        // alongside it without stepping onto a different sleeve.
-        const sample = dx => S.hit([x + dx, y + up * 0.38, z + front * 0.38], [0, -up, -front], 0.38);
-        const hit = sample(0) ?? sample(0.004) ?? sample(-0.004) ?? sample(0.012) ?? sample(-0.012);
-        if (!hit) return null;
-        // Turn the ends under the existing fronts and back. At the top
-        // keep the new cloth above both the shirt and any braces.
-        const lift = (closed ? 0.006 : 0.002) + (closed ? 0.007 : 0.011) * Math.min(1, up * 1.65)
-          - 0.005 * (c / cols) ** 4 * up ** 6;
-        P.push(x, hit[1] + up * lift, hit[2] + front * lift);
-        S.skinAt(hit, SI, SW);
-        UV.push(c / cols, r / rows);
-        if (!r || !c) continue;
-        const i = first + r * (cols + 1) + c, a = i - cols - 2, b = a + 1;
-        if (side > 0) index.push(a, b, i, a, i, i - 1);
-        else index.push(a, i, b, a, i - 1, i);
+        const even = (c - n) / m, mid = even > 0 && even < 1, side = mid ? even + (oval(even) - even) * (b / B) ** 2 : even;
+        // (the front columns fan out from the front edge)
+        const base = c <= n ? front[c] : mid ? front[n] + (back[n] - front[n]) * side : back[cols - c];
+        const high = mid ? notch - (C.pit - C.notch) * Math.sqrt(1 - (2 * side - 1) ** 2) : notch;
+        const yOf = (th) => { const lo = hemAt(s * th) + (closed ? 0 : 0.012 * (1 - smooth01(c * 0.125 / n / 0.03))); return b <= B1 ? lo + (throat - lo) * b / B1 : throat + (high - throat) * (b - B1) / (B - B1); };
+        let th = base, y = yOf(th);
+        if (c < n) { const t0 = inner(y); th = t0 + (front[n] - t0) * (base - front[0]) / (front[n] - front[0]); y = yOf(th); }
+        const q = round(y, s * th); if (!q) return null;
+        const middle = c === cols || (c === 0 && closed && b <= B1);
+        row.push(put(middle ? `m,b${b},${c}` : `${s},b${b},${c}`, q, b === 0 || (c === 0 && !(closed && b < B1))));
+      }
+      body.push(row);
+    }
+    // The armhole's bottom, between the two ends of the shoulder's strip.
+    const last = [...shoulder[0]];
+    for (let c = 1; c < m; c++) { const t = oval(c / m), th = front[n] + (back[n] - front[n]) * t, q = round(notch - (C.pit - C.notch) * Math.sqrt(1 - (2 * t - 1) ** 2), s * th); if (!q) return null; last.push(put(`${s},a${c}`, q, 1)); }
+    for (let c = 0; c <= n; c++) last.push(shoulder[R][n - c]);
+    body.push(last);
+    // Faces wind outward on both sides; each quad is split along its shorter diagonal below.
+    const quads = (rows) => { for (let r = 1; r < rows.length; r++) for (let c = 1; c < rows[r].length; c++) { const q = [rows[r - 1][c - 1], rows[r - 1][c], rows[r][c], rows[r][c - 1]]; index.push(s > 0 ? q : q.reverse()); } };
+    quads(body); quads(shoulder);
+  }
+
+  // How far over the shirt the new cloth lies: as the old did, carried on over the shoulder where
+  // the old had none, over the braces, and down close to the linen at its cut edges.
+  yield;
+  const V = rays.length, near = Array.from({ length: V }, () => new Set());
+  for (const q of index) for (let k = 0; k < 4; k++) { near[q[k]].add(q[(k + 1) % 4]); near[q[(k + 1) % 4]].add(q[k]); }
+  const P = new Float64Array(V * 3), nb = near.map((x) => [...x]), off = new Float64Array(V), held = new Uint8Array(V);
+  for (let i = 0; i < V; i++) { const v = rays[i].v; held[i] = v > 0 && v < 0.035 && !edge[i] && !nb[i].some((j) => edge[j]) ? 1 : 0; off[i] = held[i] ? v : C.ease[0]; }
+  for (let it = 0; it < 30; it++) for (let i = 0; i < V; i++) { if (held[i]) continue; let a = 0; for (const j of nb[i]) a += off[j]; off[i] = a / nb[i].length; }
+  const lane = (x) => smooth01((Math.abs(x) - 0.04) / 0.02) * smooth01((0.130 - Math.abs(x)) / 0.02);
+  const bends = (y) => smooth01((y - jy - 0.02) / 0.03);   // (the cloth there turns most as the arms come down: more room)
+  const gapOf = (i) => { const g = (edge[i] ? 0.003 : 0.004) + (edge[i] ? 0.001 : 0.0055) * bends(P[i * 3 + 1]); return overBraces ? g + (strap + 0.0045 * bends(P[i * 3 + 1]) - g) * lane(P[i * 3]) : g; };
+  const linen = Ss.W, linenN = graphNormals(linen.P, linen.tris, linen.G), faces = Array.from({ length: V }, () => []);
+  for (let i = 0; i < V; i++) P.set(pointOf(rays[i]), i * 3);
+  for (let i = 0; i < V; i++) {
+    const y = pointOf(rays[i])[1], high = smooth01((y - throat) / 0.12);
+    const o = Math.max(C.ease[0], off[i] * (1 - high) + Math.min(C.ease[1], off[i]) * high);
+    P.set(pointOf(rays[i], Math.max(gapOf(i), edge[i] && y > throat ? Math.min(o, C.edge) : o)), i * 3);
+  }
+  yield;
+  // Faired: cloth spans the linen's gathers. The cut edges run along their own line only.
+  const tris = [], flat = (a, b) => (P[a * 3] - P[b * 3]) ** 2 + (P[a * 3 + 1] - P[b * 3 + 1]) ** 2 + (P[a * 3 + 2] - P[b * 3 + 2]) ** 2;
+  for (const [a, b, c, d] of index) if (flat(a, c) <= flat(b, d)) tris.push(a, b, c, a, c, d); else tris.push(a, b, d, b, c, d);
+  const seen = new Map(), line = Array.from({ length: V }, () => []);
+  for (let t = 0; t < tris.length; t += 3) for (let k = 0; k < 3; k++) { const a = tris[t + k], b = tris[t + (k + 1) % 3], key = a < b ? a * V + b : b * V + a; seen.set(key, seen.has(key) ? null : [a, b]); }
+  const rim = [...seen.values()].filter(Boolean); for (const [a, b] of rim) { line[a].push(b); line[b].push(a); }
+  const corner = line.map((l, i) => { if (l.length !== 2) return l.length > 0; const a = [0, 1, 2].map((k) => P[l[0] * 3 + k] - P[i * 3 + k]), b = [0, 1, 2].map((k) => P[l[1] * 3 + k] - P[i * 3 + k]); return (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / (Math.hypot(...a) * Math.hypot(...b)) > -0.6; });
+  const fair = (pairs, all = true) => {
+    const at = [], from = [0], to = [];
+    for (let i = 0; i < V; i++) { const l = line[i].length ? line[i] : nb[i]; if (corner[i] || !(all || line[i].length)) continue; at.push(i); to.push(...l); from.push(to.length); }
+    const A = Int32Array.from(at), F = Int32Array.from(from), L = Int32Array.from(to), Q = new Float64Array(A.length * 3);
+    for (let it = 0; it < pairs * 2; it++) {
+      const w = it % 2 ? MU : LAMBDA;
+      for (let a = 0; a < A.length; a++) {
+        let x = 0, y = 0, z = 0; for (let e = F[a]; e < F[a + 1]; e++) { const j = L[e] * 3; x += P[j]; y += P[j + 1]; z += P[j + 2]; }
+        const m = 1 / (F[a + 1] - F[a]), i = A[a] * 3; Q[a * 3] = w * (x * m - P[i]); Q[a * 3 + 1] = w * (y * m - P[i + 1]); Q[a * 3 + 2] = w * (z * m - P[i + 2]);
+      }
+      for (let a = 0; a < A.length; a++) for (let k = 0; k < 3; k++) P[A[a] * 3 + k] += Q[a * 3 + k];
+    }
+  };
+  for (let t = 0; t < tris.length; t += 3) for (let k = 0; k < 3; k++) faces[tris[t + k]].push(t);
+  const clear = (deep) => {
+    const N = graphNormals(P, tris, V), lift = new Float64Array(V), up = 0.03;
+    for (let i = 0; i < V; i++) {
+      const gap = gapOf(i), nx = N[i * 3], ny = N[i * 3 + 1], nz = N[i * 3 + 2], h = Ss.hit([P[i * 3] + nx * up, P[i * 3 + 1] + ny * up, P[i * 3 + 2] + nz * up], [-nx, -ny, -nz], up + gap);
+      if (h) lift[i] = gap - ((P[i * 3] - h[0]) * nx + (P[i * 3 + 1] - h[1]) * ny + (P[i * 3 + 2] - h[2]) * nz);
+    }
+    // (over the breeches' band too, where the old cloth cleared it)
+    for (let i = 0; i < V; i++) {
+      if (P[i * 3 + 1] > low + 0.12) continue;
+      const a = Math.atan2(P[i * 3], P[i * 3 + 2] - z0), d = [Math.sin(a), 0, Math.cos(a)], h = Sv.hit([0, P[i * 3 + 1], z0], d, FAR);
+      if (h) lift[i] = Math.max(lift[i], Math.hypot(h[0], h[2] - z0) - Math.hypot(P[i * 3], P[i * 3 + 2] - z0) - 0.002);
+    }
+    // And the linen's own points, where a face of the new cloth cuts across the round of the shoulder.
+    if (deep) {
+      const cast = triangleGrid(P, tris, 0.03), nearest = pointGrid(P, Math.max(0.01, cell / 2)), A = [0, 0, 0], e = (i, j) => [0, 1, 2].map((k) => P[j * 3 + k] - P[i * 3 + k]);
+      for (let g = 0; g < linen.P.length; g += 3) {
+        if (linen.P[g + 1] < low || Math.abs(linen.P[g]) > span) continue;
+        for (let k = 0; k < 3; k++) A[k] = linen.P[g + k] - linenN[g + k] * 0.012;
+        const h = cast(A[0], A[1], A[2], linenN[g], linenN[g + 1], linenN[g + 2], 0.022); if (!Number.isFinite(h)) continue;
+        const need = 0.003 + 0.006 * bends(linen.P[g + 1]) + (overBraces ? (strap - 0.005) * lane(linen.P[g]) : 0) - (h - 0.012); if (need <= 0) continue;
+        for (let k = 0; k < 3; k++) A[k] += linenN[g + k] * h;
+        const at = nearest(A[0], A[1], A[2]); if (at < 0) continue;
+        // (the face it is under, by its corners' shares)
+        let best = null, out = Infinity;
+        for (const t of faces[at]) {
+          const [a, b, c] = [tris[t], tris[t + 1], tris[t + 2]], u = e(a, b), w = e(a, c), p = [0, 1, 2].map((k) => A[k] - P[a * 3 + k]), n = cross(u, w), nn = n[0] * n[0] + n[1] * n[1] + n[2] * n[2] || 1e-12, dot = (q) => (q[0] * n[0] + q[1] * n[1] + q[2] * n[2]) / nn;
+          const y = dot(cross(p, w)), z = dot(cross(u, p)), worst = -Math.min(0, y, z, 1 - y - z);
+          if (worst < out) { out = worst; best = [[a, 1 - y - z], [b, y], [c, z]]; }
+        }
+        const share = best.reduce((m, [, w]) => m + Math.max(0, w) ** 2, 0) || 1;
+        for (const [i, w] of best) lift[i] = Math.max(lift[i], need * Math.max(0, w) / share);
       }
     }
+    for (let it = 0; it < 4; it++) { const q = Float64Array.from(lift, (x) => Math.max(0, x)); for (let i = 0; i < V; i++) { let a = 0; for (const j of nb[i]) a += q[j]; lift[i] = Math.max(q[i], 0.9 * a / nb[i].length); } }
+    for (let i = 0; i < V; i++) if (lift[i] > 0) for (let k = 0; k < 3; k++) P[i * 3 + k] += N[i * 3 + k] * lift[i];
+  };
+  const passes = [14, 6, 3, 1][lod];
+  for (let k = 0; k < 3; k++) { yield; fair(passes); fair(2 * passes, false); yield; clear(k > 0); }
+  yield; clear(true); yield;
+
+  // It moves as the shirt does over the shoulder and as the old waistcoat did below, evened.
+  // (`shared`: from where to where the one passes into the other; human-drape.js bindLayers.)
+  const shared = [jy - 0.28, jy - 0.20], size = vest.skeleton.bones.length, used = new Map(), rows = [];
+  for (let i = 0; i < V; i++) {
+    const p = [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]], t = smooth01((p[1] - shared[0]) / (shared[1] - shared[0])), row = new Map();
+    for (const [S, w, map] of [[Ss, t, bones], [Sv, 1 - t, null]]) { if (!(w > 0)) continue; const I = [], Wt = []; S.skinAt(p, I, Wt); const sum = Wt.reduce((a, x) => a + x, 0) || 1; for (let k = 0; k < 4; k++) { if (!(Wt[k] > 0)) continue; const b = map ? map[I[k]] : I[k]; if (!(b >= 0 && b < size)) return null; if (!used.has(b)) used.set(b, used.size); row.set(b, (row.get(b) ?? 0) + w * Wt[k] / sum); } }
+    rows.push(row);
   }
-  for (let i = 0; i < SI.length; i++) {
-    SI[i] = bones[SI[i]];
-    if (!(SI[i] >= 0)) return null;
+  yield;
+  const K = used.size, names = [...used.keys()]; let D = new Float64Array(V * K);
+  rows.forEach((row, i) => { for (const [b, w] of row) D[i * K + used.get(b)] = w; });
+  for (let it = 0; it < (overBraces ? 0 : [2, 1, 0, 0][lod]); it++) { const Q = new Float64Array(V * K); for (let i = 0; i < V; i++) for (let b = 0; b < K; b++) { let a = 0; for (const j of nb[i]) a += D[j * K + b]; Q[i * K + b] = 0.5 * (D[i * K + b] + a / nb[i].length); } D = Q; }
+
+  // Along the cut edges the shares are evened, braces or not (not at level 2, where the neckerchief is laid on it as it is): read off the linen point
+  // by point they jumped at the shoulder's tip, and the edge there stood in steps as the arms came down.
+  const along = line.flatMap((l, i) => (l.length === 2 && P[i * 3 + 1] > throat ? [i] : []));
+  for (let it = 0; it < [6, 3, 0, 1][lod]; it++) { const Q = D.slice(); for (const i of along) for (let b = 0; b < K; b++) D[i * K + b] = 0.5 * Q[i * K + b] + 0.25 * (Q[line[i][0] * K + b] + Q[line[i][1] * K + b]); }
+
+  yield;
+  // The cut edges turned in to the linen: the cloth has a thickness, and no light shows under it. (Not at level 3, seen from 25 m and more: the
+  // turned strip is shorter there than the faces beside it, and came through them.)
+  const N = graphNormals(P, tris, V), pos = Array.from(P), nrm = Array.from(N), from = Array.from({ length: V }, (_, i) => i), idx = [...tris];
+  if (lod < 3) {
+    const turned = new Map(), out = new Map();
+    const edges = lod < 2 ? rim : rim.filter(([a, b]) => Math.abs(P[a * 3] + P[b * 3]) > (C.neck + C.tip) * span);   // (level 2: the armholes' only, at the neck it stood up over the neckerchief)
+    for (const [a, b] of edges) { const e = unit([0, 1, 2].map((k) => P[b * 3 + k] - P[a * 3 + k])); for (const i of [a, b]) { const o = cross(e, [N[i * 3], N[i * 3 + 1], N[i * 3 + 2]]), s = out.get(i) ?? [0, 0, 0]; out.set(i, s.map((x, k) => x + o[k])); } }
+    // (from the chest up the turning reaches the linen: at the shoulder's tip, where the cloth lies highest, a dark gap showed under it from behind)
+    const depth = (i) => {
+      if (P[i * 3 + 1] < notch || Math.abs(P[i * 3]) < 0.6 * span) return C.lip[lod];   // (at the neck, and over a strap, it stops short)
+      const n = [N[i * 3], N[i * 3 + 1], N[i * 3 + 2]], h = Ss.hit([P[i * 3], P[i * 3 + 1], P[i * 3 + 2]], n.map((x) => -x), C.turn);
+      return h ? Math.max(C.lip[lod], 0.0005 + (P[i * 3] - h[0]) * n[0] + (P[i * 3 + 1] - h[1]) * n[1] + (P[i * 3 + 2] - h[2]) * n[2]) : C.lip[lod];
+    };
+    for (const [i, o] of out) { const u = unit(o), n0 = pos.length / 3; turned.set(i, n0); for (const deep of [0, depth(i) * (closed ? smooth01((P[i * 3 + 1] - throat) / 0.05 + (Math.abs(P[i * 3]) > 0.06 ? 1 : 0)) : 1)]) { for (let k = 0; k < 3; k++) { pos.push(P[i * 3 + k] - N[i * 3 + k] * deep - (deep ? u[k] * 0.001 : 0)); nrm.push(N[i * 3 + k] + 0.4 * u[k]); } from.push(i); } }
+    for (const [a, b] of edges) { const p = turned.get(a), q = turned.get(b); idx.push(q, p, p + 1, q, p + 1, q + 1); }
   }
-  const panels = { from: vest.geometry.attributes.position.count, rows, cols };
-  appendGeometry(vest, { P, N: graphNormals(P, index, P.length / 3), UV, SI, SW, index });
-  vest.geometry.userData.shoulderPanels = panels;
-  return panels;
+  yield;
+  const geo = vest.geometry, total = from.length, si = geo.attributes.skinIndex, sw = geo.attributes.skinWeight, full = sw.normalized ? (sw.array.BYTES_PER_ELEMENT === 2 ? 65535 : 255) : 0;
+  const SI = new (si.array.constructor)(total * 4), SW = new (full ? sw.array.constructor : Float32Array)(total * 4), pa = new Float32Array(total * 3), na = new Float32Array(total * 3), uv = new Float32Array(total * 2);
+  const Binv = vest.bindMatrix.clone().invert(), nBack = new THREE.Matrix3().getNormalMatrix(Binv), v = new THREE.Vector3();
+  for (let i = 0; i < total; i++) {
+    v.fromArray(pos, i * 3).applyMatrix4(Binv).toArray(pa, i * 3); v.fromArray(nrm, i * 3).applyMatrix3(nBack).normalize().toArray(na, i * 3);
+    uv[i * 2] = 0.5 + Math.atan2(pos[i * 3], pos[i * 3 + 2] - z0) / (2 * Math.PI); uv[i * 2 + 1] = pos[i * 3 + 1];
+    const g = from[i] * K, heavy = names.map((b, k) => [b, D[g + k]]).filter((e) => e[1] > 1e-4).sort((a, b) => b[1] - a[1]).slice(0, 4), sum = heavy.reduce((a, e) => a + e[1], 0);
+    let rest = full; heavy.forEach(([b, w], k) => { SI[i * 4 + k] = b; SW[i * 4 + k] = full ? Math.round(w / sum * full) : w / sum; rest -= SW[i * 4 + k]; }); if (full) SW[i * 4] += rest;
+  }
+  const cut = new THREE.BufferGeometry();
+  cut.setAttribute('position', new THREE.BufferAttribute(pa, 3)); cut.setAttribute('normal', new THREE.BufferAttribute(na, 3)); cut.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  cut.setAttribute('skinIndex', new THREE.BufferAttribute(SI, 4)); cut.setAttribute('skinWeight', new THREE.BufferAttribute(SW, 4, sw.normalized));
+  cut.setIndex(new THREE.BufferAttribute(total > 65535 ? Uint32Array.from(idx) : Uint16Array.from(idx), 1));
+  cut.name = geo.name; cut.userData = { ...geo.userData, vestCut: { points: V, triangles: tris.length / 3, throat, shared, collar: closed ? [jy + 0.03, C.neck * span] : null } };
+  cut.computeBoundingBox(); cut.computeBoundingSphere();
+  vest.geometry = cut; geo.dispose();
+  return cut.userData.vestCut;
 }
 
 /** A waistcoat's edges as exported saw in and out in teeth a face wide (the export left out the
@@ -2050,8 +2306,9 @@ function fairEdges(mesh, iters) {
 }
 
 /** Refine a body's trims at the near level. Returns { refined: [{ mesh, from, to }] }, stored on
- * root.userData.chicagoTrim. */
-export function* refineTrimsSteps(root) {
+ * root.userData.chicagoTrim. `opts.chestHeld: false` leaves the chest panel as it was (T-4732's
+ * test measures the notch before and after; the page never passes it). */
+export function* refineTrimsSteps(root, opts = {}) {
   const list = [], report = { refined: [], rebuilt: [] };
   const skinned = []; root.updateMatrixWorld(true);
   root.traverse((o) => { if (o.isSkinnedMesh && o.geometry?.index && o.geometry.attributes.skinWeight) skinned.push(o); });
@@ -2111,10 +2368,15 @@ export function* refineTrimsSteps(root) {
       if (cut) (report.cut ??= []).push({ mesh: piece.name, triangles: cut });
     }
   }
-  root.traverse((o) => { if (o.isSkinnedMesh && o.geometry?.index && o.geometry.attributes.skinWeight && REFINE.test(o.name) && REFINE_LODS.test(o.name) && !Object.keys(o.geometry.morphAttributes ?? {}).length && !o.geometry.userData?.chicagoRebuilt) list.push(o); });
+  root.traverse((o) => { if (o.isSkinnedMesh && o.geometry?.index && o.geometry.attributes.skinWeight && REFINE.test(o.name) && !WORK_VEST.test(o.name) && REFINE_LODS.test(o.name) && !Object.keys(o.geometry.morphAttributes ?? {}).length && !o.geometry.userData?.chicagoRebuilt) list.push(o); });
   for (const mesh of list) { yield; const r = subdivide(mesh); report.refined.push({ mesh: mesh.name, ...r }); }
   // Shoulders evened in every coat, every level (before anything takes the coat's rows).
   if (body) { const J = bindJoints(body); for (const coat of skinned.filter((m) => SHOULDERED.test(m.name))) { yield; const n = evenShoulders(coat, J); if (n) (report.shouldered ??= []).push({ mesh: coat.name, points: n }); } }
+  // T-4732: a frock coat's chest panel on the collarbone, before its new lapels take its rows.
+  if (body && opts?.chestHeld !== false && skinned.some((m) => CHEST_HELD.coat.test(m.name))) {
+    const J = bindJoints(body);
+    for (const m of skinned.filter((m) => m !== body && (CHEST_HELD.coat.test(m.name) || CHEST_HELD.under.test(m.name)))) { yield; const n = holdChest(m, J); if (n) (report.chestHeld ??= []).push({ mesh: m.name, points: n }); }
+  }
   // A four-in-hand knot at the throat, every level (before the lapels are faced in its silk).
   for (const silk of skinned.filter((m) => KNOT.piece.test(m.name))) {
     yield;
@@ -2132,9 +2394,19 @@ export function* refineTrimsSteps(root) {
     yield;
     const r = buildBackCollar(lapels, coat, shirt, lod, tops.get(lapels)); if (r) (report.collared ??= []).push({ mesh: lapels.name, ...r });
   }
+  // T-4732: and the lapels, the collar leaves and their silk facings (in the tie's mesh) over it, once
+  // cut: the leaves kept from the export still carried the upper arm, and slid over the held coat.
+  if (body && opts?.chestHeld !== false && skinned.some((m) => CHEST_HELD.coat.test(m.name))) {
+    const J = bindJoints(body);
+    for (const m of skinned.filter((m) => LAPEL.piece.test(m.name) || LAPEL.silk.test(m.name))) {
+      const lod = (/_lod(\d+)$/.exec(m.name) ?? [0, 0])[1], coat = skinned.find((c) => CHEST_HELD.coat.test(c.name) && (/_lod(\d+)$/.exec(c.name) ?? [0, 0])[1] == lod);
+      if (!coat) continue;
+      yield; const n = holdChest(m, J, surfaceOf(coat)); if (n) (report.chestHeld ??= []).push({ mesh: m.name, points: n });
+    }
+  }
   for (const coat of skinned.filter((m) => SHOULDERED.test(m.name))) { yield; const k = fairNeck(coat); if (k) (report.necklines ??= []).push({ mesh: coat.name, points: k }); }
   // A waistcoat's open edges (neck, front, armholes) faired along their line, every level.
-  for (const wc of skinned.filter((m) => WAISTCOAT_EDGES.test(m.name))) { yield; const k = fairEdges(wc, WAISTCOAT_EDGE_ITERS); if (k) (report.waistcoatEdges ??= []).push({ mesh: wc.name, points: k }); }
+  for (const wc of skinned.filter((m) => WAISTCOAT_EDGES.test(m.name) && !WORK_VEST.test(m.name))) { yield; const k = fairEdges(wc, WAISTCOAT_EDGE_ITERS); if (k) (report.waistcoatEdges ??= []).push({ mesh: wc.name, points: k }); }
   // A four-in-hand goes down under the waistcoat (round 11), every level.
   for (const tie of skinned.filter((m) => TIE_UNDER.tie.test(m.name))) {
     const lod = (/_lod(\d+)$/.exec(tie.name) ?? [0, 0])[1], wc = skinned.find((m) => TIE_UNDER.waistcoat.test(m.name) && (/_lod(\d+)$/.exec(m.name) ?? [0, 0])[1] == lod);
@@ -2159,16 +2431,16 @@ export function* refineTrimsSteps(root) {
       m.name === match[1] + '_shirt_0_lod' + match[3]);
     easeVestHem(vest, match[2] !== '0');
     yield;
+    const lod = Number(match[3]), cut = yield* cutWaistcoatSteps(vest, shirt, skinned.find((m) => m.name === match[1] + '_braces_lod' + match[3]));
+    if (cut) (report.waistcoatCut ??= []).push({ mesh: vest.name, ...cut });
     // Cloth-covered buttons on the two closed fronts, from the waist to
-    // just below the V. Count and spacing are reconstructed. Attach to
-    // the original vest before adding the overlapping shoulder panels.
-    const lod = Number(match[3]);
-    if (match[2] === '0' && lod < 2) {
-      const r = buildFrontButtons(vest, null, vest, lod, 0.37, { ...FRONT_BUTTONS, count: 5, radius: 0.009, dome: 0.006 });
-      if (r) (report.buttoned ??= []).push({ mesh: vest.name, ...r });
+    // just below the V. Count and spacing are reconstructed.
+    if (cut && match[2] === '0' && lod < 2) {
+      yield;
+      const from = vest.geometry.attributes.position.count;
+      const r = buildFrontButtons(vest, null, vest, lod, cut.throat - 0.018, { ...FRONT_BUTTONS, count: 5, radius: 0.009, dome: 0.006 });
+      if (r) { vest.geometry.userData.sewn = { from, each: r.points / r.buttons }; (report.buttoned ??= []).push({ mesh: vest.name, ...r }); }
     }
-    const panels = fitWaistcoatShoulders(vest, shirt);
-    if (panels) (report.shoulders ??= []).push({ mesh: vest.name, ...panels });
   }
   // A livery coat's collar hooks faired out and its V filled with a shirt front, every level.
   if (body) for (const coat of skinned.filter((m) => LIVERY.coat.test(m.name))) {
