@@ -503,21 +503,6 @@
       ]
     },
     {
-      "name": "Ice Railway entrance",
-      "kind": "path",
-      "width_m": 5,
-      "line": [
-        [
-          3211,
-          -11141.5
-        ],
-        [
-          3211,
-          -11157.6
-        ]
-      ]
-    },
-    {
       "name": "Algeria and Tunis court",
       "kind": "court",
       "polygon": [
@@ -631,7 +616,7 @@
         ],
         [
           3290,
-          -11035.8
+          -11036.3
         ]
       ],
       "width_m": 4,
@@ -3795,6 +3780,21 @@
         [
           4960.2,
           -12278.95
+        ]
+      ]
+    },
+    {
+      "name": "Ice Railway entrance",
+      "kind": "path",
+      "width_m": 5,
+      "line": [
+        [
+          3211,
+          -11141.5
+        ],
+        [
+          3211,
+          -11157.6
         ]
       ]
     }

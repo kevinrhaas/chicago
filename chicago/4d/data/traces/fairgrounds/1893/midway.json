@@ -7,7 +7,8 @@
     "flinn_1893_official_guide",
     "tribune_ferris_wheel_1893",
     "higinbotham_1898_fair_report",
-    "official_views_columbian_1893"
+    "official_views_columbian_1893",
+    "chicagology_midway_ground_plan_1893"
   ],
   "buildings": [
     {
@@ -2885,32 +2886,33 @@
     {
       "id": "midway_19",
       "label": "Moorish Palace",
-      "note": "The palace housed a museum, theaters and a restaurant. The 1893 plan locates the concession. Building shapes, heights and colors within the lot are approximate.",
+      "note": "The palace housed a museum, theaters and a restaurant. Two plates, one from the wheel and one from the south-west, fix the minarets, the dome and the length of the street front. The hidden sides and the colors are reconstructed.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "official_views_columbian_1893"
       ],
       "parts": [
         {
           "pts": [
             [
-              3248.133,
-              -11159.588
+              3248.1,
+              -11160.1
             ],
             [
-              3352.955,
-              -11158.869
+              3319.0,
+              -11159.614
             ],
             [
-              3352.837,
-              -11131.694
+              3319.0,
+              -11127.414
             ],
             [
-              3248.016,
-              -11132.412
+              3248.1,
+              -11127.9
             ]
           ],
-          "height_m": 12,
+          "height_m": 29.2,
           "style": "hall",
           "wall": "#e5c390",
           "roof": "#a85c46",
@@ -2936,23 +2938,23 @@
         {
           "pts": [
             [
-              3248.228,
-              -11181.446
+              3248.1,
+              -11181.6
             ],
             [
-              3308.381,
-              -11181.034
+              3308.3,
+              -11181.187
             ],
             [
-              3308.289,
-              -11159.766
+              3308.3,
+              -11159.687
             ],
             [
-              3248.136,
-              -11160.178
+              3248.1,
+              -11160.1
             ]
           ],
-          "height_m": 9,
+          "height_m": 15.05,
           "style": "flat",
           "wall": "#e5c390",
           "roof": "#a85c46",
@@ -2978,23 +2980,23 @@
         {
           "pts": [
             [
-              3278.49,
-              -11155.244
+              3277.1,
+              -11141.701
             ],
             [
-              3295.166,
-              -11155.13
+              3291.5,
+              -11141.602
             ],
             [
-              3295.097,
-              -11139.179
+              3291.5,
+              -11128.202
             ],
             [
-              3278.421,
-              -11139.293
+              3277.1,
+              -11128.301
             ]
           ],
-          "height_m": 20,
+          "height_m": 39.2,
           "style": "dome",
           "wall": "#eedfc4",
           "roof": "#527d6e",
@@ -3016,7 +3018,42 @@
               1549
             ]
           ],
-          "base_m": 12
+          "base_m": 14.15
+        }
+      ]
+    },
+    {
+      "id": "dutch_restaurant_1893",
+      "label": "Dutch Restaurant",
+      "note": "A plan of the Midway prints the name on the lot between the Moorish Palace and the Woodlawn Avenue crossing. A photograph from the wheel shows one low roof there, close beside the crossing. Its height, door and colors are reconstructed.",
+      "source_ids": [
+        "chicagology_midway_ground_plan_1893",
+        "official_views_columbian_1893"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              3352.0,
+              -11154.5
+            ],
+            [
+              3361.0,
+              -11154.5
+            ],
+            [
+              3361.0,
+              -11131.5
+            ],
+            [
+              3352.0,
+              -11131.5
+            ]
+          ],
+          "height_m": 6.2,
+          "style": "gable",
+          "wall": "#8a5f4c",
+          "roof": "#4c4641"
         }
       ]
     },

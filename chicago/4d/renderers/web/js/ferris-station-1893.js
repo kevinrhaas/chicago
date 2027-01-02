@@ -208,7 +208,7 @@ export function ferrisStation({access,e,n,base,box,beam,face,turned,light,levels
     rod(m-1.2,0,q-.06,m-1.2,4.3,q-.06,.06,rail);
     box(m,3.57,q,2.68,1.44,.06,navy);
     const sign=(text,dx,y,w,h)=>title(1,text,m+dx,y,q+.04,w,h,ivory,'sans');
-    sign('CLOSETS',0,3.98,3.9*k,.74*k); sign('AND',.1,3.62,.95*k,.28*k); sign('WASH ROOMS',0,3.14,4.2*k,.62*k);
+    sign('CLOSETS',0,3.77,3.9*k,.74*k); sign('AND',.1,3.47,.95*k,.28*k); sign('WASH ROOMS',0,2.97,4.2*k,.62*k);
   }
   // The street photograph sets a tall ornamental lamp behind the fence: a fluted iron post, a leafy
   // collar, a clear pear-shaped globe in its frame and a pale crown.

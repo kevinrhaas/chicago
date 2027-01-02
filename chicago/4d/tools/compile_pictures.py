@@ -699,6 +699,7 @@ def add_exposition(doc, images, sources, *, root=ROOT):
               "official_directory_columbian_1893": "Handy, Official Directory (1893)",
               "official_views_columbian_1893": "Official Views (1893), with Andrews (1905)",
               "tribune_ferris_wheel_1893": "Chicago Tribune (1893)",
+              "chicagology_midway_ground_plan_1893": "Ground Plan of Midway Plaisance (1893)",
               "barrett_1894_electricity": "Barrett, Electricity at the Columbian Exposition (1894)",
               "rand_mcnally_1893_exposition_handbook": "Rand, McNally Handbook of the Exposition (1893)"}
     doc["exhibitSources"] = {k: {"title": title, "url": sources[k]["url"]} for k, title in titles.items()}
