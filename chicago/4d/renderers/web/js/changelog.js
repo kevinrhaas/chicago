@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4484, ts: '2027-01-02T04:04:32.065Z', date: 'Jan 1, 2027, 10:04 PM CT', title: 'Pinstripes meet cleanly at the lapel and shoulder', kind: 'fix',
+    items: [
+      'On W. W. Kimball\'s pinstripe coat in 1904, the stripes no longer jog where the lapel meets the collar.',
+      'Sleeve seams on striped coats now sit at the shoulder, where a tailored sleeve is set in.',
+    ] },
   { v: 4483, ts: '2027-01-02T02:49:13.910Z', date: 'Jan 1, 2027, 8:49 PM CT', title: 'Along the Chicago River in 1871', kind: 'fix',
     items: [
       'Ship wakes fade smoothly when you change detail.',
