@@ -55300,6 +55300,15 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **Ticket:** T-4915, T-4916, T-4917.
 **Recorded:** 2027-01-01.
 
+### L-small-supports-4926 — What the small things rest on
+
+**Decision:** Lay two timber skids under each cordwood stack in 1812 and 1835. Give the 1871 hand pump an open spout and a lever that turns on a pin. Close the arm of the 1904 clothes posts from below. Stand the posts of the two 1893 gate tents under their canvas. Carry the 1933 stall awnings on iron struts and close the stalls below the counter.
+**Evidence:** The stacks, pumps, posts, tents and stalls keep the places and sizes in their own records. The gate tents follow the same picture as before, and the corner stand of 1933 follows NBY 417520.
+**What is reconstructed:** No picture shows these fittings closely. The skids, the pin and its iron cheek, the struts, the two roof braces and the boarding below the counter are ordinary work of each period, sized to fit what was already drawn.
+**How to resolve:** Compare close photographs of a stacked woodpile, a yard pump, and the fair stands with the fittings shown here.
+**Ticket:** T-4926, T-4927, T-4928.
+**Recorded:** 2027-01-02.
+
 ### L-1893-downtown-four-4919 — Van Buren, Madison and the two warehouse corners
 
 **Decision:** Show furnished rooms at 53 Van Buren and bicycle repairs at 5 Madison. Join 45 South Water to the 2–12 Wabash warehouse and 63 Michigan to McCormick’s building on Lake. Keep each address selectable.

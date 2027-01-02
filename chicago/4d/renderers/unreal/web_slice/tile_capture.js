@@ -1363,7 +1363,9 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
         const old = again.has(k) && await sameButRounded(img, `/__tiles/stored/tiles/${k}/ground.glb`, `${own[i].name}_t0`);
         if (old) { img.px = old.px; if (old.off) rounded[`${k} ${role}`] = old.off; }
         // Not the material's own name: Unreal keeps one name for one asset and would rename it.
-        ownTex.push({ name: `${own[i].name}_t0`, png: await encodePng(img), wrapS: 33071, wrapT: 33071 });
+        own[i].t = ownTex.push({ name: `${own[i].name}_t0`, png: await encodePng(img), wrapS: 33071, wrapT: 33071 }) - 1;
+        if (img.share && again.has(k)) { const old = await sameButRounded(img.share, `/__tiles/stored/tiles/${k}/ground.glb`, `${own[i].name}_far`); if (old) { img.share.px = old.px; if (old.off) rounded[`${k} ${role} far`] = old.off; } }
+        if (img.share) own[i].far = ownTex.push({ name: `${own[i].name}_far`, png: await encodePng(img.share), wrapS: 33071, wrapT: 33071 }) - 1;
       }
       g.own = i;
       const s = rect.span * (1 + 2 * MARGIN), x0 = rect.x - ox - s / 2, z1 = rect.z - oz + s / 2;
@@ -1397,7 +1399,7 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
       // Shared materials are named here and defined once in materials/<id>.glb.
       await put(`tiles/${k}/tile.glb`, writeGlb({ meshes, materials: matNames.map((name) => ({ name })) }));
     }
-    if (own.length) await put(`tiles/${k}/ground.glb`, writeGlb({ meshes: [], ...swatches(own.map((m, i) => ({ name: m.name, pbrMetallicRoughness: { baseColorTexture: { index: i }, metallicFactor: 0, roughnessFactor: 1 }, alphaMode: 'MASK', alphaCutoff: 0.5, doubleSided: true }))), textures: ownTex }));
+    if (own.length) await put(`tiles/${k}/ground.glb`, writeGlb({ meshes: [], ...swatches(own.map((m) => ({ name: m.name, pbrMetallicRoughness: { baseColorTexture: { index: m.t }, metallicFactor: 0, roughnessFactor: 1 }, ...(m.far == null ? {} : { occlusionTexture: { index: m.far, strength: 0 } }), alphaMode: 'MASK', alphaCutoff: 0.5, doubleSided: true }))), textures: ownTex }));
     if (t.instances.size || t.structures.length) {
       const inst = [...t.instances.values()].sort((p, q) => (p.layer + p.prototype < q.layer + q.prototype ? -1 : 1));
       for (const i of inst) { i.rows.sort((p, q) => { for (let c = 0; c < p.length; c++) if (p[c] !== q[c]) return p[c] - q[c]; return 0; }); rec.instances[i.layer] = (rec.instances[i.layer] || 0) + i.rows.length; const some = stretches.get(i.prototype) ?? []; for (const r of i.rows) if (some.length < 200) some.push([r[7], r[8], r[9]]); stretches.set(i.prototype, some); sized.set(i.prototype, (sized.get(i.prototype) ?? 0) + i.rows.reduce((m, r) => m + Math.abs(r[7] * r[8] * r[9]) ** (2 / 3), 0)); }
@@ -1407,6 +1409,8 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
     if (notes.fair?.liberties[k]) rec.liberties = notes.fair.liberties[k];
     out.tiles[k] = rec; tiles.delete(k);
   }
+  if (bake.far?.tint) { const { px, record } = await farRecord(materialsOf.read, bake.far); await put(record.file, px); out.far_layer = record; }
+  else if (bake.far?.covers) throw new Error('the web lays its far prairie here, and no tile shows the colour of the ground it is laid by');
   mark('tiles');
   for (const p of [...prototypes.values()].filter((q) => q.count).sort((x, y) => (x.id < y.id ? -1 : 1))) {
     const mats = [...new Set(p.levels.flatMap((l) => l.parts.map((q) => q.mat.id)))].sort(); for (const l of p.levels) for (const q of l.parts) { materials.set(q.mat.id, q.mat); cover(q.mat.id, q.mat.patched, l === p.levels[0] ? (sized.get(p.id) ?? 0) * sizeOf(q.d) : 0); }
@@ -1454,6 +1458,19 @@ function joinParts(list) {
   return out;
 }
 
+/** The web's layer of the far prairie: its uniforms, which all its grounds share, or null in a year that lays none (flora.js, handFarSwardToGround). */
+function farLayer(terrain, renderer) {
+  const held = new Set(); terrain.traverse((o) => { for (const m of [].concat(o.material ?? [])) { const u = m && renderer.properties.get(m).uniforms; if (u?.uFarSwRamp) held.add(u); } });
+  if (!held.size) throw new Error('terrain.js: no ground carries uFarSwRamp, so the far prairie cannot be told from the ground');
+  const [u, ...rest] = held; if (rest.some((v) => v.uFarSwRamp.value !== u.uFarSwRamp.value || v.uFarSwGain.value !== u.uFarSwGain.value)) throw new Error('terrain.js: its grounds no longer share one far prairie');
+  return u.uFarSwRamp.value.x < 1e6 ? { u } : null;
+}
+/** What the importer lays it by: the web's map, as the graphics card holds it, and the web's numbers. */
+async function farRecord(read, { u, tint }) {
+  const { w, h, px } = await read(u.uFarSwMap.value), b = u.uFarSwBox.value, r = u.uFarSwRamp.value;
+  return { px, record: { file: 'sward/ground.bin', w, h, box: [b.x, b.y, 1 / b.z, 1 / b.w], start_m: r.x, full_m: r.y, streak: r.z, grain_m: r.w, gain: u.uFarSwGain.value.toArray(), tint } };
+}
+
 /** What the ground's shader draws, seen from straight above, over the light a white ground
  *  receives, so the sun is not baked in (export_web_slice.mjs has the long account). */
 function groundBaker({ a, scene, renderer, N, sabotage }) {
@@ -1476,7 +1493,26 @@ function groundBaker({ a, scene, renderer, N, sabotage }) {
     const draw = () => { renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, cam); return read(); };
     // The test's own fault: a layer that never reaches the picture.
     for (const c of scene.children) if (sabotage && c.name === sabotage) hide(c);
+    // The far prairie (terrain.js, FAR_SWARD_FRAGMENT) comes over the ground with the distance from the visitor, and this eye stands 40 m up: the
+    // picture is taken without it, and how much of each spot it would cover at its fullest is a picture of its own. Drawn black, it leaves 1 - share.
+    if (fn.far === undefined) { draw(); fn.far = farLayer(terrain, renderer); }
+    const ramp = fn.far?.u.uFarSwRamp.value, gain = fn.far?.u.uFarSwGain.value, was = fn.far && [ramp.clone(), gain.clone()];
+    const laid = (on, k) => { ramp.set(on ? -2 : 1e6, on ? -1 : 2e6, was[0].z, was[0].w); gain.setScalar(k); }; if (fn.far) laid(false, 1);
     const colour = draw(), changes = {};
+    let share = null, tint = null;
+    if (fn.far) {
+      laid(true, 0); const black = draw(), n = N >> 1, px = new Uint8Array(n * n * 4).fill(255); let some = false;
+      const of = (i) => { const a = colour[i * 4] + colour[i * 4 + 1] + colour[i * 4 + 2], b = black[i * 4] + black[i * 4 + 1] + black[i * 4 + 2]; return a > 1e-5 ? Math.min(1, Math.max(0, 1 - b / a)) : 0; };
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = 2 * (y * N + x), v = Math.round(255 * (of(2 * y * N + 2 * x) + of(2 * y * N + 2 * x + 1) + of((2 * y + 1) * N + 2 * x) + of((2 * y + 1) * N + 2 * x + 1)) / 4), o = (y * n + x) * 4; px[o] = px[o + 1] = px[o + 2] = v; some ||= v > 0; }
+      if (some) fn.far.covers = true;
+      if (some && !fn.far.tint) {   // the colour is the ground's, however little of this tile the layer covers: for these draws it lies everywhere, with no town's turf and no street over it
+        const map = fn.far.u.uFarSwMap, its = map.value, turf = fn.far.u.uTurfBox?.value, box = turf?.clone(), over = scene.children.filter((c) => c !== terrain && c.visible && !c.isLight), full = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+        full.needsUpdate = true; map.value = full; turf?.set(0, 0, 0, 0); for (const c of over) c.visible = false;
+        laid(false, 1); tint = { bare: draw() }; laid(true, 0); tint.black = draw(); laid(true, 1e6); tint.white = draw();
+        map.value = its; turf?.copy(box); for (const c of over) c.visible = true; full.dispose();
+      }
+      share = some ? { w: n, h: n, px, opaque: true } : null; ramp.copy(was[0]); gain.copy(was[1]); laid(false, 1);
+    }
     // Is each layer really in the picture? Draw it again without that layer: something must change.
     for (const layer of drapes ?? []) {
       const out = scene.children.filter((c) => c.name === layer && c.visible); for (const c of out) c.visible = false;
@@ -1487,6 +1523,11 @@ function groundBaker({ a, scene, renderer, N, sabotage }) {
     for (const c of scene.children) if (show.has(c)) { if (c !== terrain) hide(c); else c.traverse((o) => { if (o.isMesh && !/water/i.test(o.name || '')) { swapped.push([o, o.material]); o.material = white; } }); }
     const light = draw();
     for (const [o, m] of swapped) o.material = m;
+    if (fn.far) { ramp.copy(was[0]); gain.copy(was[1]); }
+    if (tint) {   // the ground's own colour, which the web multiplies the layer by: one for the whole year, or this cannot be laid by one material
+      const all = [[], [], []]; for (let i = 0; i < N * N; i += 7) { const a = tint.bare[i * 4] + tint.bare[i * 4 + 1] + tint.bare[i * 4 + 2], b = tint.black[i * 4] + tint.black[i * 4 + 1] + tint.black[i * 4 + 2], w = a > 1e-5 ? 1 - b / a : 0; if (w > 0.3) for (let k = 0; k < 3; k++) all[k].push((tint.white[i * 4 + k] - tint.black[i * 4 + k]) / w / Math.max(1e-4, light[i * 4 + k])); }
+      if (all[0].length > 500) { for (const v of all) v.sort((p, q) => p - q); const at = (v, q) => v[Math.floor(q * (v.length - 1))]; if (all.some((v) => at(v, 0.95) - at(v, 0.05) > 0.04)) throw new Error(`the ground under the far prairie has no one colour: ${all.map((v) => [at(v, 0.05), at(v, 0.95)].map((x) => x.toFixed(3)).join(' to '))}`); fn.far.tint = all.map((v) => Math.round(at(v, 0.5) * 1000) / 1000); }
+    }
     relight();
     renderer.setRenderTarget(prev); renderer.setClearColor(pc, pa); for (const o of hidden) o.visible = true; scene.fog = fog; scene.background = bg;
     const px = new Uint8Array(N * N * 4); let opaque = true;
@@ -1495,7 +1536,7 @@ function groundBaker({ a, scene, renderer, N, sabotage }) {
       px[i * 4 + 3] = colour[i * 4 + 3] > 0.5 ? 255 : 0; if (!px[i * 4 + 3]) { opaque = false; px[i * 4] = px[i * 4 + 1] = px[i * 4 + 2] = 0; }
     }
     fn.count++;
-    return { w: N, h: N, px, opaque, hash: await sha(px), changes };
+    return { w: N, h: N, px, opaque, hash: await sha(px), changes, share };
   };
   fn.count = 0;
   return fn;
