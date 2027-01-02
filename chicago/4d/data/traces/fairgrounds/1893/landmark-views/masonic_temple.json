@@ -44,7 +44,14 @@
       -0.0135187
      ]
     ],
-    "near_m": 50
+    "near_m": 3
+   },
+   "hidden_from_view": {
+    "records": [
+     "downtown_1893_kranz",
+     "downtown_1893_bay_state"
+    ],
+    "why": "The photographer stood over the roofs of these two lots, so their models would fill the picture."
    },
    "solve": "Fitted to the plot corner, the verticals of both street fronts, sills and arch crowns. The print is stretched by 1.104.",
    "points_used": 46,
@@ -66,7 +73,23 @@
      "status": "fixed"
     },
     {
-     "what": "The gable windows in the photograph are a little taller and sit closer to the carved edge.",
+     "what": "The gables are dark glass and ornament behind a light frame, with a round window under the point and six tall windows below.",
+     "status": "fixed"
+    },
+    {
+     "what": "Rows of dark headers pattern the brick from the top arches to the cornice.",
+     "status": "fixed"
+    },
+    {
+     "what": "A round shaft climbs the street corner from the sidewalk to a broad iron cup.",
+     "status": "fixed"
+    },
+    {
+     "what": "The Central Music Hall on the right and the painted end wall on the left are drawn from this photograph. Only the legible words are lettered; the name M. Shields comes from the 1892 directory.",
+     "status": "fixed"
+    },
+    {
+     "what": "The hall stands 3 to 4 m south of its plot line, and the painted wall about 23 m north of its own. Both plots are unchanged.",
      "status": "open"
     },
     {
@@ -74,7 +97,7 @@
      "status": "open"
     },
     {
-     "what": "Carriages and the crowd are not copied. Grass stands along the Randolph side where the photograph has pavement.",
+     "what": "Carriages and the crowd are not copied. State Street has one cable track here and Randolph has none, as in the scene record; the photograph shows more.",
      "status": "open"
     }
    ]

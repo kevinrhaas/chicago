@@ -43,7 +43,13 @@
       0.0183783
      ]
     ],
-    "near_m": 28
+    "near_m": 3
+   },
+   "hidden_from_view": {
+    "records": [
+     "downtown_1893_great_northern"
+    ],
+    "why": "The eye stands at an upper window of this building."
    },
    "solve": "Fitted to the plot corner, window jambs, heads and sills on the Dearborn and Jackson fronts, with the floor heights left free.",
    "points_used": 86,
@@ -73,7 +79,15 @@
      "status": "not shown"
     },
     {
-     "what": "Pavement lies against the walls in the photograph. The scene still has grass between the carriageway and the building.",
+     "what": "Stone sidewalks run to the walls and the roadway is paved.",
+     "status": "fixed"
+    },
+    {
+     "what": "The turreted building beyond the west side is missing, and grass shows there: the mapped streets end at Dearborn.",
+     "status": "open"
+    },
+    {
+     "what": "Car tracks on Dearborn: the scene has no record of that line, so none are drawn.",
      "status": "open"
     }
    ]
@@ -119,7 +133,7 @@
       0.0174
      ]
     ],
-    "near_m": 28
+    "near_m": 2
    },
    "solve": "Fitted to a building of 122 m north to south. The registered plot is shorter, so the eye stands 5.3 m farther north to frame the model. The print is stretched by 1.0633.",
    "points_used": 24,
@@ -130,6 +144,10 @@
    "differences": [
     {
      "what": "South half: two-storey stone base with an arched entrance on Van Buren, brick shaft with wide bays, arcaded top storeys and a heavy bracketed cornice.",
+     "status": "fixed"
+    },
+    {
+     "what": "Twelve brick storeys on the south front, not thirteen, a recessed column of flat windows beside every second bay, and two arched entrances side by side on Dearborn.",
      "status": "fixed"
     },
     {
@@ -145,7 +163,11 @@
      "status": "open"
     },
     {
-     "what": "The pavement and the cable cars on Dearborn are absent in front of the building.",
+     "what": "The sidewalk runs from the curb to the building.",
+     "status": "fixed"
+    },
+    {
+     "what": "Cable cars and their tracks on Dearborn, and the gabled row and tall block west of the building, are not drawn. The mapped streets and lots end at Dearborn.",
      "status": "open"
     }
    ]

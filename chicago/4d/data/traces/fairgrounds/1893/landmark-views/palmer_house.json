@@ -42,7 +42,22 @@
       0.2569146
      ]
     ],
-    "near_m": 24
+    "near_m": 1
+   },
+   "hidden_from_view": {
+    "records": [
+     "downtown_1893_front_0_4_e_7_0",
+     "downtown_1893_front_0_4_e_8_0",
+     "downtown_1893_front_0_4_e_9_0",
+     "downtown_1893_front_0_4_e_10_0",
+     "downtown_1893_front_0_4_e_11_0",
+     "downtown_1893_demuth",
+     "downtown_1893_berry",
+     "downtown_1893_lyon_healy",
+     "downtown_1893_dental",
+     "downtown_1893_frank"
+    ],
+    "why": "The solved eye stands at the building line of these west-side fronts, so their ledges would hang across the sky."
    },
    "solve": "Fitted jointly with the other Palmer House view to the State and Monroe wall planes, with the floor lines and bay positions shared between them.",
    "points_used": 47,
@@ -68,12 +83,28 @@
      "status": "fixed"
     },
     {
-     "what": "Shop signs and window posters are not copied, except for blank boards and awnings.",
+     "what": "Awnings, tipped sign boards and the two sale bills at the corner. The names on the boards cannot be read safely, so the boards are blank.",
+     "status": "fixed"
+    },
+    {
+     "what": "Two seated figures rest on the scrolls over the entrance. Their pose and size follow the photograph; the modelling is estimated.",
+     "status": "within tolerance"
+    },
+    {
+     "what": "Chimneys are broad pale ranks of flues with pots, placed from both photographs.",
+     "status": "fixed"
+    },
+    {
+     "what": "The Leader, the next store south, has its arched top floor, carved bands and roof sign.",
+     "status": "fixed"
+    },
+    {
+     "what": "A narrow dark house stands between the hotel and the Leader. The plots leave no room for it.",
      "status": "open"
     },
     {
-     "what": "Carved leaves on capitals and window heads are simplified.",
-     "status": "open"
+     "what": "Capitals have two ranks of leaves and the windows have eared frames and bracketed heads; the finer carving is simplified.",
+     "status": "within tolerance"
     }
    ]
   },
@@ -116,7 +147,13 @@
       0.0355072
      ]
     ],
-    "near_m": 8
+    "near_m": 1
+   },
+   "hidden_from_view": {
+    "records": [
+     "downtown_1893_lyon_healy"
+    ],
+    "why": "The solved eye stands inside this lot."
    },
    "solve": "Fitted jointly with the other Palmer House view to the State and Monroe wall planes, with the floor lines and bay positions shared between them.",
    "points_used": 45,
@@ -134,8 +171,8 @@
      "status": "fixed"
     },
     {
-     "what": "Half figures carry the tower cornice. They are smooth turned forms with lifted arms, less detailed than the carving.",
-     "status": "open"
+     "what": "Draped half figures two floors high carry the tower cornice with lifted arms. Faces and drapery are estimated.",
+     "status": "within tolerance"
     },
     {
      "what": "Long scrolls divide the arched windows under the State pediment.",
