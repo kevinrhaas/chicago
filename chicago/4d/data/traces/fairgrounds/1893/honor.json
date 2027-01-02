@@ -3136,7 +3136,7 @@
     {
       "id": "cold_storage_house",
       "label": "Cold Storage House",
-      "note": "The ice plant supplied the cafés and restaurants. The guide describes an observatory on its roof. The tower profile is inferred.",
+      "note": "The ice plant supplied the cafés and restaurants. Photographs taken while it stood give its walls, corner cupolas and central tower. The east portal follows a published drawing.",
       "parts": [
         {
           "pts": [
@@ -3157,7 +3157,7 @@
               -12055.328
             ]
           ],
-          "height_m": 20.1,
+          "height_m": 19.4,
           "style": "flat",
           "pixels": [
             [
@@ -3183,23 +3183,23 @@
         {
           "pts": [
             [
-              4240.433,
-              -12093.649
+              4238.499,
+              -12094.957
             ],
             [
-              4240.573,
-              -12106.763
+              4238.616,
+              -12105.536
             ],
             [
-              4253.258,
-              -12106.499
+              4249.193,
+              -12105.316
             ],
             [
-              4253.118,
-              -12093.385
+              4249.077,
+              -12094.736
             ]
           ],
-          "height_m": 46,
+          "height_m": 69,
           "style": "tower",
           "pixels": [
             [
@@ -3221,7 +3221,7 @@
           ],
           "wall": "#f3e9ce",
           "roof": "#7b806c",
-          "base_m": 19.9
+          "base_m": 19.2
         }
       ]
     },
