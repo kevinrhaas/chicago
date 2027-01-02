@@ -26,7 +26,7 @@
  * INFERRED: where the span stands (over the scene's Illinois Central tracks, about u 155), and
  * the headroom of about 5.4 m over the rails that sets the deck's height.
  * RECONSTRUCTED, for no source gives them: every figure in metres, the number of stairs beyond the
- * three the picture shows, colours, which flags flew, sign wording, and the whole pier east of
+ * three the picture shows, the boards laid from the avenue to the ramp, colours, which flags flew, sign wording, and the whole pier east of
  * the span: its length, its slope down to the boats, its piles, shed and booths.
  *
  * DECKS are what a visitor walks on, RAILS and PARTS what stops one. All rings are [u, v]; all
@@ -57,6 +57,7 @@ const TOE = 36, CREST = 123.5, SPAN = [128, 184], TOP = 6.2, HALF = 7, NORTH = 9
 const LEDGE = 0.4;                                                       // the deck runs on past its rails
 const TRUSS_V = [-4.9, 1.95];                                            // the two truss planes; a footway passes south of them
 const LAND = { u0: 184, u1: 196, v0: -7, v1: 2.3 };                      // landing past the span
+const APPROACH = { u0: -6.5, u1: TOE, v0: -4, v1: 6, top: 0.06 };        // boards over the grass from the avenue
 const WALKWAY = { u0: 121, u1: 149.2, v0: -22, v1: -18, top: 0.18 };     // boards at the west stair feet
 const PLATFORM = { u0: 136, u1: 149.2, v0: -66, v1: -22, top: 0.18 };  // and on along the rails, behind the shed
 const HEAD = { u0: 163, u1: 204, v0: -30, v1: 3, top: 0 };               // the pier's landward part
@@ -109,6 +110,7 @@ export const DECKS = [
     id: f.id, ring: box4(f.u0, f.u1, f.v1, f.v0), top: TOP, kind: 'step', ...walk,
     heightAt: (u, v) => (f.steps.find((s) => v >= s.v0) ?? f.steps[f.steps.length - 1]).y,
   })),
+  { id: 'approach', ring: box4(APPROACH.u0, APPROACH.u1, APPROACH.v0, APPROACH.v1), top: APPROACH.top, kind: 'step' },
   { id: 'walkway', ring: box4(WALKWAY.u0, WALKWAY.u1, WALKWAY.v0, WALKWAY.v1), top: WALKWAY.top, kind: 'step' },
   { id: 'platform', ring: box4(PLATFORM.u0, PLATFORM.u1, PLATFORM.v0, PLATFORM.v1), top: PLATFORM.top, kind: 'step' },
   { id: 'pier_head', ring: box4(HEAD.u0, HEAD.u1, HEAD.v0, HEAD.v1), top: HEAD.top, kind: 'wharf', noFall: true },
@@ -424,6 +426,7 @@ function kiosk(kit, { u, v, size, y, dark }) {
 }
 function drawStation(kit) {
   // boards at the foot of the west stairs, edged pale
+  const a = APPROACH; planks(kit, a.u0, a.u1, a.v0, a.v1, () => a.top, 0.3, 0.5);
   const w = WALKWAY; planks(kit, w.u0, w.u1, w.v0, w.v1, () => w.top, 0.3, 0.5);
   const t = PLATFORM; planks(kit, t.u0, t.u1, t.v0, t.v1, () => t.top, 0.3, 0.5);
   // the long low shed beside the tracks. To the park it is an open front: posts under a low

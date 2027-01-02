@@ -275,6 +275,32 @@
       "local_n": -11975.4,
       "yaw_deg": 228,
       "pitch_deg": 14
+    },
+    {
+      "id": "grand_basin_head",
+      "label": "Head of the Grand Basin, beside the Columbian Fountain",
+      "short": "Head of the basin",
+      "local_e": 4824.3,
+      "local_n": -11951.4,
+      "yaw_deg": 67
+    },
+    {
+      "id": "grand_basin_east_end",
+      "label": "Court of Honor from the foot of the Grand Basin",
+      "short": "Court of Honor",
+      "local_e": 5221.3,
+      "local_n": -11874.6,
+      "yaw_deg": 250,
+      "pitch_deg": 4
+    },
+    {
+      "id": "jackson_park_pier",
+      "label": "The great pier, looking back at the park",
+      "short": "Pier, looking back",
+      "local_e": 5350.4,
+      "local_n": -11861.6,
+      "yaw_deg": 262,
+      "pitch_deg": 5
     }
   ],
   "note": "Walk the fairgrounds, the Midway and the surrounding streets. Open the ground evidence for the map registration, working lake stage and reconstructed grades."

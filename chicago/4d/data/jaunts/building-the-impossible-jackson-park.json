@@ -30,7 +30,7 @@
       "id": "the-shore",
       "destination": {
         "kind": "anchor",
-        "id": "great_landing_pier_approach"
+        "id": "jackson_park_pier"
       },
       "text": "10 January 1891. The sky is low and the lake is white with foam. The architects get down from their carriages in their city coats and look at the place. Robert Peabody of Boston climbs up on a pier and calls down to Burnham. 'Do you mean to say that you really propose opening a Fair here by '93?' 'Yes, we intend to.' 'It can't be done.' 'That point is settled,' says Burnham. It was not settled at all. The landscape man, Frederick Law Olmsted, had chosen this shore only because the better one in the north had no railroad. But he had seen something in it. Put the buildings on the ridges. Dig out the marsh, and let the lake in.",
       "evidence": [
@@ -50,7 +50,7 @@
       "id": "the-dredge",
       "destination": {
         "kind": "anchor",
-        "id": "grand_basin_west_bank"
+        "id": "grand_basin_head"
       },
       "text": "The water in front of you was dug by hand, mule and steam. Work began that February with fifty Italian labourers and shovels. Soon there were six hundred men, and six dredges that ate their way in from the lake, floating in the channels they had just made. One of them met its match here. A terrier decided that it was an enemy. He spent a whole day at war with it, barking at every bucket of clay, chasing each one up the heap to bite its iron bottom, then driving it back into the water. He was sure he had won, until the next one came up. Burnham's men must have known just how he felt.",
       "evidence": [
@@ -116,7 +116,7 @@
       "id": "the-white",
       "destination": {
         "kind": "anchor",
-        "id": "jaunt_peristyle_water_gate_bank"
+        "id": "grand_basin_east_end"
       },
       "text": "Look back along the water at the whole court together. Every cornice meets the next at the same height. Every wall is the same colour. That colour was an act of impatience. The man in charge of decoration was working out a scheme of ivory. Burnham was racing the clock, the architects were in town, and somebody said, 'Let us make it all perfectly white.' Burnham ordered it while the man was away. He came back furious, and resigned. His replacement put together a whitewash gang with hoses that blew paint onto the walls by the acre. Underneath it was mostly plaster, made to last a season. People called it the White City.",
       "evidence": [

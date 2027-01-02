@@ -50,7 +50,7 @@
       "id": "chicago-day",
       "destination": {
         "kind": "anchor",
-        "id": "grand_basin_west_bank"
+        "id": "grand_basin_head"
       },
       "text": "Monday, 9 October, twenty-two years to the day since the Great Fire. Schools and factories are shut. Chicago has been told to come and see its own fair, and it has come: 716,881 paid, more than three quarters of a million in all. From the Administration Building to the Peristyle there is no ground to be seen, only hats. In some of the halls, the people inside cannot move, and the guards have to turn the doors into exits. At noon, they stop to listen to the Liberty Bell. Tonight there will be floats and fireworks. It is twice the biggest day any fair has ever had, and the guards find almost nothing to do. Today, too, the fair pays off the last of its debts.",
       "evidence": [
@@ -110,7 +110,7 @@
       "id": "the-dark",
       "destination": {
         "kind": "anchor",
-        "id": "grand_basin_west_bank"
+        "id": "grand_basin_head"
       },
       "text": "Wednesday, 1 November. For the first time since it opened, the Court of Honor has no lights. A few lamps are left for the guards. All day there has been hammering. Men laid railroad tracks across the plaza to carry the crates away, and bargain hunters went out through the gates with their arms full. In three weeks a reporter will stand here and write, 'Jackson Park is today the wreck of a dream.' He will see the flowerpots torn from the walls, bonfires burning on the lake shore, the gondolas huddled under a bridge, and the Liberty Bell with its tongue tied. Out on the Midway the great wheel is still turning, with oil stoves in its cars, for the few people who come.",
       "evidence": [
