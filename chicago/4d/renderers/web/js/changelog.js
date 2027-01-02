@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4481, ts: '2027-01-02T02:21:43.694Z', date: 'Jan 1, 2027, 8:21 PM CT', title: 'Talk brings back familiar voices', kind: 'fix',
+    items: [
+      'Hear original greetings and answers when a recording is available.',
+      'Listen to a whole biography, stop it or hear it again.',
+      'Choose Natural voices to keep one speaker through stories, questions and Free chat.',
+    ] },
   { v: 4480, ts: '2027-01-02T01:37:24.898Z', date: 'Jan 1, 2027, 7:37 PM CT', title: 'Working waistcoats fit the shoulder like real ones', kind: 'fix',
     items: [
       'The cloth runs unbroken from chest to back, ends at the shoulder joint, and has smooth, rounded armholes.',
