@@ -785,7 +785,9 @@ blades to 22.9 m and the web's three-bladed form from there. `import_plants.py` 
 but the sun and the sky light it by the normal it had before, leaning south, as on the web; only what shines through goes by the turned
 face. The far clumps had both turned until January 2027, and stood too dark wherever the visitor looked towards the sun. Until January 2027 the
 tufts went on to 62 m as upright cards that did not turn, and no card stood among them. Left out: the first band of far clumps, one to
-11.6 m2 from 16 to 62 m, which no few eyes see whole.
+11.6 m2 from 16 to 62 m, which no few eyes see whole. The ground plants are left out of Lumen's scene, where
+they were photographed as sources of bounce light; with the cards that had cost 0.7 to 1.0 GB and slow frames, and the pictures are the
+same without it.
 
 **The far prairie** of 1812 and 1835. Past the middle cards (62 m) the web stands a wide clump here and there, one to a cell of 2.3 m
 out to 88 m and one to 9.5 m out to 175 m (`TUNE.far.bands` in `flora.js`). They come with the packed plants: each has a ring of its
