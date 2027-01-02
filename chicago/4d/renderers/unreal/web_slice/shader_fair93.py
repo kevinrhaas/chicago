@@ -3,8 +3,7 @@
 shader_cases.mjs gives small pieces of the fair, each corner as the web's shaders read it and as the export writes it.
 Here the web's text runs at the three corners and then at a pixel between them, and the HLSL runs at the same pixel
 with what Unreal feeds it there (web_fair93.py, `finished`). Both sides put the photographs on a hall, as
-fair-photo-1893.js means to; the live page does not today (docs/unreal/TILES.md). What is not held here: the nodes that feed it in the
-engine, the real pictures (a smooth one stands in), and the eight or sixteen bits a number has on its way.
+fair-photo-1893.js does. What is not held here: the nodes that feed it in the engine, the real pictures (a smooth one stands in), and the eight or sixteen bits a number has on its way.
 """
 import json
 import subprocess
@@ -12,7 +11,7 @@ from pathlib import Path
 
 import web_fair93 as fair
 import web_photos
-from shader_run import WORKS, Cloth, Eye, Matrix, V, blend, compiled, each, length, product, quad, three
+from shader_run_1893 import WORKS, Cloth, Eye, Matrix, V, blend, compiled, each, length, product, quad, three
 
 SIZES = {'vFairFace': 4, 'vFairFinish': 4, 'vFairStaffHall': 1, 'vFairFamily': 1, 'vFairP': 3, 'vFairPN': 3, 'vFairWN': 3, 'vFairPane': 4}
 TYPE = {1: 'float', 3: 'vec3', 4: 'vec4'}

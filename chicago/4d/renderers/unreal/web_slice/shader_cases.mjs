@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** Small pieces of the 1893 fair for shader_run.py: what the web's own shaders read at each corner, and what the export
+/** Small pieces of the 1893 fair for shader_run_1893.py: what the web's own shaders read at each corner, and what the export
  *  writes for the same corner. Every one goes through the web's finishFairSurfaces and the export's own readDraw.
  *  Prints { name: { coat, record, matrix, scale, corners: [{ web, tile }, ...] } } on one line, a triangle each. */
 import path from 'node:path';

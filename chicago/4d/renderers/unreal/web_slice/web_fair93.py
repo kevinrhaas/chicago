@@ -8,7 +8,7 @@ benches: staff with its courses, sash, doors, flutes, gilt. fair-walks.js lays t
 None of it is written again here: the web's text is read and turned from GLSL into HLSL (web_fronts.py), and a part
 that is no longer where it was stops the import. The coat's picture is made by the web's own function, run by node.
 
-The halls wear coat and photograph, whether the export found both on them or the coat alone.
+The halls wear coat and photograph, as on the web, and so they do from an export whose page had put the coat alone on them.
 
 What it is fed with (tile_capture_1893.js): a photographed piece's family as the colour's fourth channel times 255,
 its windows and the way its boards lie in the second to fourth coordinates; a coat's kind in the second, and where on a crystal strip a corner lies in the second and fourth. An export

@@ -5,6 +5,9 @@ spot of a surface and compares what they come to. This is as much of the two lan
 numbers, vectors, small matrices, if, for and functions. Every number carries how it changes one pixel to the right and one pixel
 up, so a derivative is known; the HLSL side's `ddy` is the change one pixel DOWN, as in the engine. A picture is a smooth
 function of its name and place.
+
+One of three that do this, each for the texts of its own year: shader_run_1871.py, and shader_run_1893.py beside the surfaces
+in renderers/unreal/web_slice. Those two run three neighbouring pixels and take the difference.
 """
 import math
 import re

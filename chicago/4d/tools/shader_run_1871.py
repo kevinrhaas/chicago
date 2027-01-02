@@ -5,6 +5,9 @@ HLSL, a name that was never declared or a three-number colour put where two belo
 
 A derivative needs neighbours. Three points are run, a pixel, the one to its right and the one above it, again and again
 until what each derivative sees no longer changes; HLSL counts its rows downward, so its `ddy` has the other sign.
+
+One of three that do this, each for the texts of its own year: this one for 1871 and 1904, shader_run_1933.py, and
+shader_run_1893.py beside the surfaces in renderers/unreal/web_slice.
 """
 import importlib
 import json

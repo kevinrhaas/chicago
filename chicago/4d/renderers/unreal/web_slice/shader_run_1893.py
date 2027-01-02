@@ -5,6 +5,9 @@ centimetres, the remainder of a number under nought. So test_unreal_slice.py giv
 compares what comes out. Each text becomes Python functions, and three neighbouring pixels run together, because a
 derivative is the difference between them. It knows the part of the two languages that the fair's surfaces use; a
 word it does not know stops it. It says nothing about speed or about what a compiler thinks of the text.
+
+One of three that do this, each for the texts of its own year: tools/shader_run_1871.py also runs the graph of nodes round
+a text, and tools/shader_run_1933.py carries every number's slope along with it instead of running three pixels.
 """
 import math
 import re

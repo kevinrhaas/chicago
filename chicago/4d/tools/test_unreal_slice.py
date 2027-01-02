@@ -21,8 +21,8 @@ import ground_grain  # noqa: E402
 import run_tiles  # noqa: E402
 import shader_basin  # noqa: E402
 import shader_fair93  # noqa: E402
-import shader_run  # noqa: E402
 import shader_run_1871  # noqa: E402
+import shader_run_1893  # noqa: E402
 import sky_picture  # noqa: E402
 import slice_rules as rules  # noqa: E402
 import web_basin  # noqa: E402
@@ -38,7 +38,7 @@ import web_leaves  # noqa: E402
 import web_light  # noqa: E402
 import web_water  # noqa: E402
 import web_relief  # noqa: E402
-import shader_sums as sums  # noqa: E402
+import shader_run_1933 as sums  # noqa: E402
 
 try:
     import numpy as np
@@ -836,7 +836,7 @@ class Fair1893(unittest.TestCase):
         for name, case in cases.items():
             for w in ((0.313, 0.427, 0.26), (0.553, 0.157, 0.29), (0.117, 0.241, 0.642)):
                 web, here = pixels.both(case, w, 0.3 if 'sash' in name else 1.0)
-                self.assertLess(shader_run.unlike(web, here), 0.001, f'{name}: {web} on the web, {here} here')
+                self.assertLess(shader_run_1893.unlike(web, here), 0.001, f'{name}: {web} on the web, {here} here')
                 metal.add(here[3] > 0.2)
         self.assertEqual(metal, {True, False})      # the gilt of the halls is among them
         self.assertEqual({c['coat'] for c in cases.values()}, {None, *(f'FAIR_{k.upper()}' for k in web_fair93.COATS)})
@@ -850,7 +850,7 @@ class Fair1893(unittest.TestCase):
                     web, here = pixels.both(cases[name], ((i + 0.13) / 9.4, (k + 0.07) / 9.4, 1 - (i + k + 0.2) / 9.4))      # clear of the joints, where a rounding decides
                     self.assertEqual(here[3], 0.0, name)
                     self.assertLess(here[2], 0.3, name)      # smooth as glass: wood has 0.69, gilt 0.46
-                    self.assertLess(shader_run.unlike(web, here), 0.001, name)
+                    self.assertLess(shader_run_1893.unlike(web, here), 0.001, name)
         with self.assertRaises(ValueError):      # an export with the packed number
             web_fair93.numbers_of('fair_coat_hall_0123', {'corners': 'uv1 [aFairObject, aFairCloth.w * 255]'})
 
@@ -935,10 +935,10 @@ class Basins1893(unittest.TestCase):
         for i in range(36):
             high, turn = (0.16, 0.3, 0.6, 0.95)[i % 4], i * 1.1
             flat = math.sqrt(1 - high * high)
-            v = shader_run.V((flat * math.cos(turn), high, flat * math.sin(turn)))
+            v = shader_run_1893.V((flat * math.cos(turn), high, flat * math.sin(turn)))
             (ray, _), (_, lie, _, _) = water.both((4800 + 7.3 * i, 0.19, 11900 + 3.1 * i), v, (15.0, 60.0, 150.0)[i % 3], (0.1 * math.sin(i), 0.1 * math.cos(i)), 1.7 * i)
-            sees = shader_run.WORKS['reflect'](shader_run.V(-x for x in v.v), lie)
-            still = shader_run.V((-v.v[0], v.v[1], -v.v[2]))
+            sees = shader_run_1893.WORKS['reflect'](shader_run_1893.V(-x for x in v.v), lie)
+            still = shader_run_1893.V((-v.v[0], v.v[1], -v.v[2]))
             self.assertLess(math.dist(ray.v, sees.v), 0.004 + 0.25 * math.dist(ray.v, still.v), (i, high))
             furthest = max(furthest, math.dist(ray.v, still.v))
         self.assertGreater(furthest, 0.05)
@@ -1055,7 +1055,7 @@ class Fair1933(unittest.TestCase):
         self.assertEqual(rules.broken_promises(kept), [])
         self.assertEqual(len(rules.broken_promises({**kept, 'materials': {'fair_finish33_1': {}}})), 1)
 
-    # Both texts worked out for one spot (shader_sums.py): a body that leans, turned and stretched, seen from an eye that is turned too.
+    # Both texts worked out for one spot (shader_run_1933.py): a body that leans, turned and stretched, seen from an eye that is turned too.
     def spot(self, normal=(0.2, 0.3, 0.93), stretch=(2.0, 3.0, 1.5), at=(0.31, -0.22, 0.41), turn=0.6, lies=(1990.0, 2.0, 5260.0), colour=(0.8, 0.7, 0.6)):
         D, vec3, unit = sums.D, sums.made(3), sums.WORDS['normalize']
         n = unit(vec3(*normal))
