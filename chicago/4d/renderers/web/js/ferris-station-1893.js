@@ -4,10 +4,11 @@
 // estimates. See docs/RESEARCH/worlds-fairs/1893/FERRIS-WHEEL.md.
 import { Vector3 } from 'three';
 import { lettering } from './fair-signs-1893.js';
+import { TOWER } from './ferris-steel-1893.js';
 
 export function ferrisStation({access,e,n,base,box,beam,face,light,levels,gateLeaf}) {
-  const steel=0x454141, brass=0xb68b46, rail=0x583828, board=0x9a6b47;
-  const ivory=0xf3e6c8, trim=0xb49c73, green=0x526758, navy=0x263031;
+  const steel=0x454141, brass=0x8d7b57, rail=0x564a3f, board=0x8f7b64;
+  const ivory=0xe9dfc6, trim=0xa3957a, green=0x5d675c, navy=0x263031;
   const {footprints=[],decks=[]}=access;
   const pt=(x,z)=>[e+x,n-z];
   const rect=(x,z,w,d)=>[pt(x-w/2,z-d/2),pt(x+w/2,z-d/2),pt(x+w/2,z+d/2),pt(x-w/2,z+d/2)];
@@ -26,7 +27,7 @@ export function ferrisStation({access,e,n,base,box,beam,face,light,levels,gateLe
       const count=Math.max(1,Math.round(d/.23));
       for (let k=0;k<count;k++) {
         const p=z-d/2+(k+.5)*d/count;
-        box(x,h-.009,p,w-.05,.026,d/count-.009,k%3 ? 0xb1855a : 0xb78a62);
+        box(x,h-.009,p,w-.05,.026,d/count-.009,k%3 ? 0x978369 : 0x9f8b71);
       }
     }
     decks.push({id,pts:rect(x,z,w,d),y:base+h,kind:'stairs',noFall:true});
@@ -40,18 +41,23 @@ export function ferrisStation({access,e,n,base,box,beam,face,light,levels,gateLe
     },text,0,y,z,width,height,color,font);
   }
 
-  // The survey rectangles include the space between tower legs. Keep
-  // the registered part IDs on solid shoes and free the two passages.
-  for (const s of [-1,1]) for (const x of [-7.62,7.62]) {
-    for (const z of [5.25,17.442]) {
-      const part=x<0 && z>17 ? (s>0 ? 1 : 2) : 0;
-      barrier(x,s*z,1.54,1.54,1.11,part);
-      box(x,1.072,s*z,1.24,.137,1.24,steel);
-      if (!light) for (const a of [-.48,.48]) for (const b of [-.48,.48]) {
-        box(x+a,1.197,s*z+b,.108,.122,.108,brass);
-      }
+  // The registered part IDs stay on the outer shoes of each tower; the passage between its legs is free.
+  for (const s of [-1,1]) for (const t of [-1,1]) {
+    for (const z of [TOWER.near,TOWER.farBase]) {
+      const x=t*TOWER.halfBase, near=z===TOWER.near, d=near ? .66 : 1.5;
+      barrier(x,s*z,near ? .9 : 1.3,d,near ? 2.4 : 5.2,!near && t<0 ? (s>0 ? 1 : 2) : 0);
+      box(x,.13,s*z,near ? 1.1 : 1.5,.3,d,steel);
+      if (!light) for (const a of [-.55,.55]) for (const b of near ? [0] : [-.5,.5]) box(x+a*(near ? .8 : 1),.31,s*z+b,.1,.1,.1,steel);
     }
-    barrier(x*.939,s*11.3,.92,10.89,5.2);
+    // a plain picket rail closes the two side arches beside the stairs
+    const x=t*TOWER.halfBase, from=5.7, to=19.6, mid=(from+to)/2;
+    barrier(x,s*mid,.16,to-from,1.15);
+    for (const y of [.32,1.02]) box(x,y,s*mid,.055,.09,to-from,board);
+    const count=light ? 7 : 64;
+    for (let i=0;i<=count;i++) {
+      const post=light || i%8===0;
+      box(x,post ? .6 : .62,s*(from+(to-from)*i/count),post ? .11 : .026,post ? 1.2 : .86,post ? .11 : .07,post ? rail : board);
+    }
   }
   // Low central enclosure stays below the lowest point of a passing car.
   barrier(0,0,36,10.42,1.42,3);
@@ -122,69 +128,6 @@ export function ferrisStation({access,e,n,base,box,beam,face,light,levels,gateLe
       }
     }
     floor("ferris_wheel:porch:"+s,0,s*15.41,10.3,5.7,.092);
-    // Partition the arched galleries away from the sloping tower legs.
-    for (const x of [-5.25,5.25]) barrier(x,s*11.4,.29,12,3.28);
-
-    // Ground view. The middle of the apron is a broad unbroken light.
-    // Ribs splay outwards above the barrel vault. The narrower fans
-    // either side close down to the piers instead of crossing the aisle.
-    const fascia=(t,top)=>{
-      const u=4.91*t;
-      const x=top ? 6.34*t : u;
-      const y=top ? 7.38-1.72*Math.abs(t) : 4.11+1.72*Math.sqrt(1-(u/5.25)**2);
-      return [x,y,s*17.65];
-    };
-    const apron=(color,a,b,c,d)=>s>0 ? face(color,a,b,c,d) : face(color,b,a,d,c);
-    for(const side of [-1,1]) {
-      const cuts=[0,.155,.366,.578,.79,1].map(t=>t*side);
-      for(let i=0;i<cuts.length-1;i++) {
-        const l=Math.min(cuts[i],cuts[i+1]), r=Math.max(cuts[i],cuts[i+1]);
-        const a=fascia(l,false),b=fascia(r,false),c=fascia(r,true),d=fascia(l,true);
-        apron(i%2 ? 0x9da88f : 0xb4bda9,a,b,c,d);
-        rod(...a,...b,.097,steel);
-        rod(...c,...d,.105,steel);
-        const foot=fascia(cuts[i+1],false), head=fascia(cuts[i+1],true);
-        rod(...foot,...head,.079,steel);
-        if(!light) {
-          for(const [x,y] of [foot,head]) box(x,y,s*17.702,.121,.095,.057,brass);
-          const [x,y]=head;
-          rod(x,y,s*17.65,x*.78,4.11+1.92*Math.sqrt(1-(x*.78/5.25)**2),s*16.25,.071,steel);
-        }
-      }
-      const a=fascia(side,false), b=fascia(side,true);
-      const toe=[side*5.25,3.13,s*17.65];
-      const pier=[side*5.09,3.13,s*17.65];
-      if(side>0) apron(green,pier,toe,b,a);
-      else apron(green,toe,pier,a,b);
-      for(let i=0;i<=4;i++) {
-        const x=a[0]+(b[0]-a[0])*i/4, y=a[1]+(b[1]-a[1])*i/4;
-        rod(side*(5.09+.04*i),3.13,s*17.715,x,y,s*17.715,.065,steel);
-      }
-      // Tie the sign to the vault, clear of the railings below.
-      rod(side*3.07,5.1,s*17.69,side*3.07,5.62,s*17.69,.087,steel);
-    }
-    // The photograph resolves a small oval, but no text inside it.
-    const oval=(angle,r)=>[.287*r*Math.cos(angle),6.56+.146*r*Math.sin(angle),s*17.668];
-    for(let i=0;i<12;i++) {
-      const a=i*Math.PI/6,b=(i+1)*Math.PI/6;
-      apron(brass,oval(a,.72),oval(a,1),oval(b,1),oval(b,.72));
-    }
-    box(0,6.56,s*17.671,.33,.136,.014,green);
-    // Pale horizontal lining on the flanks of the two entrance aisles.
-    if (!light) for (const t of [-1,1]) {
-      for (const z of [6.7,10.4,14.3]) {
-        const x=t*5.14;
-        box(x,1.687,s*z,.043,2.33,3.21,ivory);
-        box(x-t*.029,1.686,s*z,.03,2.218,3.12,0x667d70);
-        for (let i=0;i<10;i++) box(x-t*.052,.718+.211*i,s*z,.015,.018,3.078,green);
-      }
-    }
-    // The dark slab-serif inscription is legible in the ground view.
-    // Move it from the temporary screen onto a framed admission board.
-    box(0,4.57,s*17.645,9.49,1.066,.19,ivory);
-    for (const y of [4.028,5.112]) box(0,y,s*17.695,9.71,.109,.237,green);
-    for (const x of [-4.73,4.73]) box(x,4.57,s*17.69,.115,1.12,.236,green);
-    title(s,'FERRIS WHEEL',0,4.208,17.756,8.503,.718,0x322928);
     for (const t of [-1,1]) {
       const x=t*4.76;
       // Flanking gatehouses leave a central aisle and both lines open.
@@ -258,9 +201,45 @@ export function ferrisStation({access,e,n,base,box,beam,face,light,levels,gateLe
     rod(p,3.11,12.21,p,2.662,13.37,.362,color);
     box(p,2.412,13.42,.365,.267,.082,color);
   }
-  box(x,4.184,12.083,4.265,1.959,.151,navy);
-  for (const y of [3.22,5.155]) box(x,y,12.106,4.373,.091,.196,trim);
-  title(1,'CLOSETS',x,4.424,12.177,3.429,.569,ivory,'sans');
-  title(1,'AND',x,4.079,12.177,1.05,.242,ivory,'sans');
-  title(1,'WASH ROOMS',x,3.397,12.177,3.829,.486,ivory,'sans');
+  for (const t of [-1,1]) box(x+t*1.9,3.9,12.083,.12,2.6,.12,rail);
+  box(x,5.05,12.083,4.6,2.5,.151,navy);
+  title(1,'CLOSETS',x,5.3,12.177,3.9,.74,ivory,'sans');
+  title(1,'AND',x,4.82,12.177,.95,.28,ivory,'sans');
+  title(1,'WASH ROOMS',x,4.02,12.177,4.2,.62,ivory,'sans');
+
+  // The street fence on the south side, where riders came out: pale upright boards under a dark cap
+  // with a row of lamps, and the painted hoarding. The photograph shows one opening; the model leaves a gate in line with
+  // each of its six exit stairs. Words the crowd or the picture's edge cut off are completed from the
+  // parts that show.
+  const z=24.4, pale=0xc9c0ab, gates=levels.flatMap(l=>[-l.x,l.x]).sort((a,b)=>a-b), ends=[-22,...gates.flatMap(g=>[g-.85,g+.85]),21.2];
+  function fence(x0,x1,z,sign) {
+    const mid=(x0+x1)/2, w=x1-x0;
+    barrier(mid,z,w,.16,2.55);
+    box(mid,1.24,z,w,2.42,.05,pale);
+    box(mid,2.5,z,w+.04,.13,.2,rail);
+    box(mid,1.2,z+sign*.035,w,.05,.03,0xa79e8a);
+    for (const y of [.5,2]) box(mid,y,z-sign*.06,w,.11,.07,rail);
+    const posts=Math.max(1,Math.round(w/2.4));
+    for (let i=0;i<=posts;i++) box(x0+w*i/posts,1.25,z-sign*.08,.1,2.5,.1,rail);
+    if (light) return;
+    for (let x=x0+.16;x<x1;x+=.16) { const q=z+sign*.029, p=[[x-.006*sign,.05,q],[x+.006*sign,.05,q],[x+.006*sign,2.43,q],[x-.006*sign,2.43,q]]; face(0xaaa08b,...p); }
+    for (let x=x0+.5;x<x1;x+=1.5) { box(x,2.62,z,.035,.12,.035,steel); box(x,2.73,z,.075,.1,.075,ivory); }
+  }
+  function hoarding(mid,z,sign,width) {
+    box(mid,1.83,z+sign*.05,width,1.16,.03,ivory);
+    const at=z+sign*.075, line=(text,y,w,h,font)=>lettering((tint,...quad)=>{
+      const pts=quad.map(([u,g,v])=>[mid+sign*u,g,sign*v]);
+      const [a,b,c]=pts;
+      if (sign*((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]))<0) pts.reverse();
+      face(tint,...pts);
+    },text,0,y,Math.abs(at),w,h,0x322928,font);
+    line('FERRIS WHEEL',1.8,width-.35,.54,'block');
+    line('HEIGHT 264 FEET. 36 CARS SEATING CAPACITY',1.56,width-.35,.15,'sans');
+    line('TWO 1000 HORSE POWER REVERSIBLE ENGINES',1.32,width-.35,.15,'sans');
+  }
+  for (let i=0;i<ends.length;i+=2) fence(ends[i],ends[i+1],z,1);
+  hoarding((ends[4]+ends[5])/2,z,1,Math.abs(ends[4]-ends[5])-.25);
+  // the same board repeated by the ticket side, beyond the last stair
+  fence(18.2,22.6,-21,-1);
+  hoarding(20.4,-21,-1,4.25);
 }

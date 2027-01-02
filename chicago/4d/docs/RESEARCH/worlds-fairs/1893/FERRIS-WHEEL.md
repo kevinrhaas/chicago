@@ -2,7 +2,7 @@
 
 ## Finding the two views
 
-The first stop on the fair jaunt remains on the Midway, east of the wheel. **Full Ferris Wheel** in Go to uses the existing aerial view from the south. It stands 68 m above ground at east 3,198 m and north −11,209 m, bearing 2.5°, looking down 14°. This is a composed viewpoint for seeing the entire mechanism. The original ground station for comparing the canopy is at east 3,198.02 m and north −11,139.84 m, bearing 8°.
+The first stop on the fair jaunt remains on the Midway, east of the wheel. **Full Ferris Wheel** in Go to uses the existing aerial view from the south. It stands 68 m above ground at east 3,198 m and north −11,209 m, bearing 2.5°, looking down 14°. This is a composed viewpoint for seeing the entire mechanism. The ground station for the street view is at east 3,198.02 m and north −11,139.84 m, bearing 8°.
 
 Walk north from the south branch of the Midway to see the exit flights. Follow the other branch to the price boards and admission gates. The visitor can climb all twelve flights and return. The gates open for a ticketed rider. The underground engine remains inaccessible.
 
@@ -25,7 +25,17 @@ The [June 18 Tribune account](https://chicagology.com/columbiaexpo/fair007/) giv
 * The report describes a buried engine beneath the eastern half and paired nine-foot sprockets sixteen feet apart. The visible housing, louvers and connecting chain covers are reconstructed. The two pairs of sprockets turn against the rim. The cars translate around their axles while staying vertical. Rods, hatches, mullions and roof details use the ground and coloured views.
 * The Tribune anticipated twenty minutes per revolution. [Higinbotham’s 1898 report, pp. 88–89](https://archive.org/details/reportofpresiden00worluoft/page/88/mode/1up) records about 25 minutes for both turns. As explained in [the Midway notes](MIDWAY.md#the-wheel-and-its-two-approaches), the model follows that duration and the two-circuit pattern described in Chicagology’s introduction. The first turn takes fifteen minutes with six twenty-second stops, then the second runs continuously for ten minutes. The split, direction and four-second speed transitions are estimates. The wheel and sprockets pause together after dark, during animation holds and when reduced motion is enabled.
 
-The [street photograph](https://chicagology.com/wp-content/themes/revolution-20/columbian2/ferriswheelgroundview.jpg) shows the radiating metal arch ribs, glazed cars, striped awning, the words **FERRIS WHEEL** on a temporary screen and the dark three-line **CLOSETS / AND / WASH ROOMS** board. The model moves the wheel lettering above the open entrances and places the board over a reconstructed service stand. The [hand-coloured view](https://chicagology.com/wp-content/themes/revolution-20/columbian/picturesquechicagoferriswheel.jpg) guides the warm car trim, double bearing flags and muted green canopy. The price board uses the reported admission. Sign positions, colour, type and relief are interpretations.
+The [street photograph](https://chicagology.com/wp-content/themes/revolution-20/columbian2/ferriswheelgroundview.jpg) shows glazed cars, the words **FERRIS WHEEL** on a board fence and the dark three-line **CLOSETS / AND / WASH ROOMS** board. The [hand-coloured view](https://chicagology.com/wp-content/themes/revolution-20/columbian/picturesquechicagoferriswheel.jpg) guides the warm car trim and the flags. The price board uses the reported admission.
+
+## Matched to the photographs (T-4953)
+
+Three cameras are solved on the wheel: the street photograph, [Official Views plate 91](https://www.gutenberg.org/files/22847/22847-h/images/091.jpg) from the south-west and [plate 105](https://www.gutenberg.org/files/22847/22847-h/images/105.jpg) from the west. The cameras, points and differences are in `data/traces/fairgrounds/1893/landmark-views/ferris-wheel.json`. `ferris-steel-1893.js` draws what they show.
+
+* Each tower stands 40 feet along the wheel and 50 feet across it, as the Tribune says. Its wheel side is upright. The west and east faces of the legs are plate and the other two are laced. Arched plate girders join the feet.
+* The outer crown is a box 25½ inches wide and 19 deep. It runs straight from one car to the next and bends at each bearing. The cogs run down the inner half of its outer face, so they do not show from outside.
+* Paired rods run from each joint to its own hub and a lighter rod crosses to the other. A small ring ties them where they cross.
+* The cars have a low band of boards, tall clear lights and a darker upper sash. No view shows a canopy over the station, so the vault is gone.
+* Still made up: the gates in the south fence, the second fence board on the north side, the stairs, and the words the photograph cuts off (HEIGHT, CAPACITY, TWO and ENGINES).
 
 ## Beneath Woodlawn Avenue
 

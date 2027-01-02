@@ -57,6 +57,7 @@ import { reducedMotion } from './motion.js';
 import { peristyleLampLines } from './peristyle-frame-1893.js';
 import { administrationLampLines } from './administration-building-1893.js';
 import { FERRIS_FRAME, ferrisPost } from './ferris-wheel-1893.js';
+import { GIRDER, TOWER } from './ferris-steel-1893.js';
 
 /**
  * T-4441: the lamps inside the halls, seen through their windows and glass roofs after dark. Barrett
@@ -461,7 +462,7 @@ export function ferrisWheelLamps(detail = 'full') {
   });
   // Set at 45 degrees on the faces of the trusses, a hand's breadth outside them.
   for (const sign of [-1, 1]) {
-    const z = sign * (side + 0.22);
+    const z = sign * (side + 0.36);
     add(wheel, 'outer', ring(rim - 0.35, 360, z));
     add(wheel, 'inner', ring(inside, 200, z));
     // Six arms joining the circles: 210 lamps over the twelve (17 or 18 each).
@@ -478,7 +479,7 @@ export function ferrisWheelLamps(detail = 'full') {
       const a0 = j * Math.PI / 6, a1 = (j + 1) * Math.PI / 6, r0 = j % 2 ? 4.2 : 8.4, r1 = j % 2 ? 8.4 : 4.2;
       for (let i = 0; i < 6; i++) {
         const f = i / 6, a = a0 + (a1 - a0) * f, r = r0 + (r1 - r0) * f;
-        star.push([Math.sin(a) * r, Math.cos(a) * r, z + sign * 0.3]);
+        star.push([Math.sin(a) * r, Math.cos(a) * r, z + sign * 0.2]);
       }
     }
     add(wheel, 'star', star);
@@ -499,11 +500,12 @@ export function ferrisWheelLamps(detail = 'full') {
     for (const xSide of [-1, 1]) for (const outer of [0, 1]) {
       add(station, 'pillars', line(ferrisPost(sign, xSide, outer, 0.01), ferrisPost(sign, xSide, outer, 0.985)).map((p) => out(p, sign)));
     }
-    const arch = 1 / 7;
-    for (const outer of [0, 1]) for (const dy of [-0.25, 0.25]) {
-      add(station, 'arches', line(ferrisPost(sign, -1, outer, arch), ferrisPost(sign, 1, outer, arch)).map((p) => [p[0], p[1] + dy, p[2] + sign * 0.35]));
+    // along the arch and along the pitched top of each base girder, on both faces
+    for (const outer of [0, 1]) for (const edge of [(u) => GIRDER.arch(u) + 0.25, (u) => GIRDER.top(u) - 0.2]) {
+      const k = 24, at = (i) => { const u = (i / k * 2 - 1) * 0.93, y = edge(u), p = ferrisPost(sign, 1, outer, y / (140 * 0.3048)); return [p[0] * u, y, p[2] + sign * 0.35]; };
+      add(station, 'arches', Array.from({ length: k + 1 }, (_, i) => at(i)));
     }
-    for (const t of [0.3, 0.52, 0.74]) for (const outer of [0, 1]) {
+    for (const t of TOWER.rings) for (const outer of [0, 1]) {
       add(station, 'braces', line(ferrisPost(sign, -1, outer, t), ferrisPost(sign, 1, outer, t)).map((p) => out(p, sign)));
     }
   }

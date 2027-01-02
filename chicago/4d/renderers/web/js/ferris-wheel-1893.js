@@ -8,6 +8,7 @@ import { flagPanels } from './roof-cloth-1893.js';
 import { reducedMotion } from './motion.js';
 import { ferrisStation } from './ferris-station-1893.js';
 import { tagFairCloth } from './fair-wind-1893.js';
+import { steelwork, towerPost, TOWER } from './ferris-steel-1893.js';
 
 const foot = 0.3048;
 const rim = 125 * foot;
@@ -15,12 +16,14 @@ const inside = rim - 40 * foot;
 const axle = 140 * foot;
 const cars = 36;
 const step = 2 * Math.PI / cars;
-const iron = 0x424346;
-const dark = 0x303239;
-const edge = 0x635950;
+const iron = 0x4e5456;
+const dark = 0x33373a;
+const edge = 0x5d6363;
 const ocher = 0xc68d4a;
 const trim = 0xf6ddad;
-const glass = 0x374756;
+// The towers stood in a lighter grey than the wheel (the street view's sunlit plates).
+const steel = 0x7d8583;
+const shade = 0x5b6262;
 const side = 15 * foot;
 
 /** The wheel's frame for whatever hangs on it (T-4428: its lamps, fair-lighting-1893.js): metres, the
@@ -29,9 +32,7 @@ export const FERRIS_FRAME = Object.freeze({ foot, rim, inside, axle, side, cars 
 /** A point up one of a tower's four stanchions, in the station's frame: `sign` the tower (z side),
  *  `xSide` -1/1 west/east leg, `outer` 0/1 inner/outer leg, `t` 0 at the shoe to 1 at the bearing. */
 export function ferrisPost(sign, xSide, outer, t) {
-  const half = 25 * foot + (3 * foot - 25 * foot) * t;
-  const spread = 40 * foot + (6 * foot - 40 * foot) * t;
-  return [xSide * half, axle * t, sign * (5.25 + outer * spread)];
+  return towerPost(sign, xSide, outer, t);
 }
 
 // Higinbotham p. 88 gives about 25 minutes for the complete ride.
@@ -111,19 +112,14 @@ export function createCustom(building, ground, confidence, detail, access={}) {
     turn.setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2);
     stamp(drum, tint, 0, axle, z, diameter, depth, diameter, turn);
   }
-  function point(angle, r, z) {
-    return new THREE.Vector3(Math.sin(angle) * r, axle + Math.cos(angle) * r, z);
-  }
 
-  // The ground photograph and the colored Picturesque view show an
-  // arched passage under the tower and flags above the axle bearings.
-  // Span, panel divisions, cloth and matching treatment on the opposite
-  // side are reconstructed. Stay within the existing tower footprints.
-  function towerTrim(sign) {
-    const z = sign * 6.35;
-    box(0, axle + 1.95, z, 0.12, 5.9, 0.12, 0xddd1af);
-    box(0, axle + 4.98, z, 0.19, 0.19, 0.19, ocher);
-    // Each bearing carries a striped standard with a dark canton.
+  // A striped standard leans out from each bearing (plates 91 and 105).
+  function standard(sign) {
+    const z = sign * (TOWER.near + TOWER.farTop) / 2, h = 7.4, lean = 0.36 * sign;
+    const base = new THREE.Vector3(0, axle + 0.6, z), head = new THREE.Vector3(0, axle + 0.6 + h, z + lean * h);
+    beam(base, head, 0.11, 0xddd1af);
+    box(head.x, head.y + 0.05, head.z, 0.2, 0.2, 0.2, ocher);
+    const roof = head.y - 0.12;
     flagPanels((tint, ...points) => {
       const start = positions.length / 3;
       const [a,b,c] = points.map(p => p.xyz);
@@ -131,40 +127,13 @@ export function createCustom(building, ground, confidence, detail, access={}) {
       rgb.setHex(tint);
       for (const {xyz,wind} of points) {
         cloth[positions.length / 3] = wind;
-        positions.push(...xyz);
+        positions.push(xyz[0], xyz[1], xyz[2] - lean * (roof - xyz[1]));
         normals.push(0, 0, nz);
         colors.push(rgb.r, rgb.g, rgb.b);
       }
       indices.push(start, start+1, start+2, start, start+2, start+3);
-    }, [0,z], [-4.8,z], axle + 4.7, 13*.194, light,
+    }, [0,head.z], [-3.7,head.z], roof, 13*.15, light,
     {colors:[0xa33835, 0xf6edda], bands:13, canton:0x354970});
-    const cover = 0x66817a;
-    const steps = light ? 8 : 14;
-    for (const direction of [-1, 1]) {
-      const x = direction * 5.25;
-      for (const d of [5.67, 11.2, 16.65]) {
-        box(x, 2.06, sign * d, 0.22, 4.12, 0.22, dark);
-      }
-      box(x, 4.11, sign * 11.4, 0.34, 0.36, 12, edge);
-      box(x, 1.59, sign * 11.4, 0.2, 3.18, 12, cover);
-      box(x, 3.19, sign * 11.4, 0.29, 0.09, 12, trim);
-    }
-    const arc = i => {
-      const t = (i / steps - 0.5) * Math.PI;
-      return new THREE.Vector3(5.25 * Math.sin(t), 4.11 + 1.92 * Math.cos(t), 11.4 * sign);
-    };
-    for (let i = 0; i < steps; i++) {
-      const a = arc(i), b = arc(i + 1);
-      turn.setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.atan2(b.y - a.y, b.x - a.x));
-      stamp(unitBox, cover, (a.x + b.x) / 2, (a.y + b.y) / 2, a.z,
-        a.distanceTo(b) + 0.05, 0.14, 12, turn);
-      stamp(unitBox, 0xb4bda9, (a.x + b.x) / 2, (a.y + b.y) / 2, 17.46 * sign,
-        a.distanceTo(b) + 0.08, 0.56, 0.16, turn);
-      if (!light) {
-        beam(a.setZ(17.56 * sign), b.setZ(17.56 * sign), 0.08, edge);
-        stamp(unitBox, dark, a.x, a.y, 17.57 * sign, 0.08, 0.62, 0.09, turn);
-      }
-    }
   }
 
   function face(tint,a,b,c,d) {
@@ -187,104 +156,19 @@ export function createCustom(building, ground, confidence, detail, access={}) {
     leaves.push({index,sign,side,x,z,first,end:positions.length/3});
   }
   ferrisStation({access,e,n,base,box,beam,face,light,levels:platformLevels,gateLeaf});
-  hub(0, 32 * foot / 12, 45 * foot, dark);
+  const works = steelwork({ positions, normals, colors, indices, rgb, light });
+  // The forged axle: 32 inches through and 45 feet long.
+  hub(0, 32 * foot / 12, 45 * foot, edge);
   for (const sign of [-1, 1]) {
-    towerTrim(sign);
-    hub(sign * side, 16 * foot, 0.68, iron);
-    hub(sign * (side + 0.41), 12 * foot, 0.18, edge);
-    hub(sign * 6.25, 10 * foot, 0.42, iron);
-
-    function post(xSide, outer, t) {
-      return new THREE.Vector3(...ferrisPost(sign, xSide, outer, t));
-    }
-    for (const x of [-1, 1]) {
-      for (const outer of [0, 1]) {
-        const footPoint = post(x, outer, 0);
-        box(footPoint.x, 0.5, footPoint.z, 1.54, 1.22, 1.54, 0x8f8778);
-        if (light || !outer) {
-          beam(footPoint, post(x, outer, 1), 0.65, iron);
-        } else {
-          // Open lattice on the two outer legs in the street photograph.
-          // Keep the shoes and bearings fixed. Station visitors see daylight
-          // between the paired chords and alternating web members.
-          const at=(t,flange)=>{
-            const v=post(x,outer,t);
-            v.x+=flange*.267;
-            return v;
-          };
-          for (const flange of [-1,1]) beam(at(0,flange),at(1,flange),.172,iron);
-          const divisions=56;
-          for (let j=0;j<divisions;j++) {
-            const side=j%2?1:-1;
-            beam(at(j/divisions,side),at((j+1)/divisions,-side),.096,edge);
-          }
-        }
-      }
-    }
-    const bays = light ? 4 : 7;
-    for (let k = 0; k < bays; k++) {
-      const bottom = k / bays, top = (k + 1) / bays;
-      for (const inner of [0, 1]) {
-        beam(post(-1, inner, top), post(1, inner, top), 0.31, edge);
-        // Keep the boarding entrance and canopy clear of cross braces.
-        if (k === 0) continue;
-        beam(post(-1, inner, bottom), post(1, inner, top), 0.19, dark);
-        if (!light) beam(post(1, inner, bottom), post(-1, inner, top), 0.19, dark);
-      }
-      for (const x of [-1, 1]) {
-        beam(post(x, 0, top), post(x, 1, top), 0.31, edge);
-        beam(post(x, 0, bottom), post(x, 1, top), 0.2, dark);
-        if (!light) beam(post(x, 1, bottom), post(x, 0, top), 0.2, dark);
-      }
-    }
-    box(0, axle, sign * 6.16, 2.44, 1.16, 1.83, dark);
+    standard(sign);
+    works.tower(sign, { steel, shade, dark });
   }
 
   // Keep fixed steelwork and the two bearing flags separate from the
   // rotating wheel. The cars share one geometry and translate without
   // inheriting the rotation of their supporting rods.
   const station = batch('ferris-wheel-1893',1,true);
-  for (let i=0; i<cars; i++) {
-    const angle=(i+.5)*step, next=angle+step;
-    for (const z of [-side,side]) {
-      const outer=point(angle,rim,z);
-      const inner=point(angle,inside,z);
-      if (light) {
-        // T-4576: the two rims are circles, not 36-sided polygons: each panel's chord is bent
-        // in two here and in four on Full (a 144-gon, the kink under 3 degrees).
-        const mid=angle+step/2;
-        beam(outer,point(mid,rim,z),.51,edge);
-        beam(point(mid,rim,z),point(next,rim,z),.51,edge);
-        beam(inner,point(mid,inside,z),.35,iron);
-        beam(point(mid,inside,z),point(next,inside,z),.35,iron);
-      } else {
-        // Open web and twin flanges of the two circular trusses.
-        for (const [radius,depth] of [[rim,.55],[inside,.35]]) {
-          for (const s of [-1,1]) {
-            const r=radius+s*depth/2;
-            for (let j=0;j<4;j++) beam(point(angle+step*j/4,r,z),point(angle+step*(j+1)/4,r,z),.128,edge);
-          }
-          const count=radius===rim ? 12 : 8;
-          for (let j=0; j<count; j++) {
-            const d=j%2===0 ? depth/2 : -depth/2;
-            beam(point(angle+step*j/count,radius+d,z),
-              point(angle+step*(j+1)/count,radius-d,z),.069,iron);
-          }
-        }
-      }
-      beam(inner,outer,.25);
-      beam(inner,point(next,rim,z),.17);
-      if (!light) beam(outer,point(next,inside,z),.096,edge);
-      // Paired 2½-inch suspension rods, fanning out at the inner crown.
-      for (const s of [-1,1]) beam(point(angle,2.2,z),point(angle+s*step*.5,inside,z),light?.09:.064,dark);
-      if (!light) {
-        for (const joint of [inner,outer]) box(joint.x,joint.y,z,.54,.55,.31,edge);
-      }
-    }
-    beam(point(angle,rim,-side),point(angle,rim,side),.19);
-    beam(point(angle,inside,-side),point(angle,inside,side),.21);
-    if (!light) beam(point(angle,inside,-side),point(next,inside,side),.14);
-  }
+  works.wheel({ rim, inside, side, axle, cars, iron, bright: edge, dark });
   const wheel=batch('ferris-wheel-1893:rim');
   wheel.geometry.translate(0,-axle,0);
   wheel.position.y+=axle;
@@ -292,61 +176,74 @@ export function createCustom(building, ground, confidence, detail, access={}) {
   // Nine by thirteen by twenty-seven feet. Five broad lights along each
   // side. Both ends have a centre door, glazed transom and brass pull.
   const w=13*foot, d=27*foot, h=cabinHeight;
-  const cream=0xf3dfb0, walnut=0x764932;
-  // At street distance one opaque mass stands in for the glazing. In
-  // the occupied car the actual lights and both doorways must be clear.
+  const cream=0xeddcb2, walnut=0x764932;
+  // Read from plates 91 and 105 and the near view of a car at its platform: a low band of boards, tall
+  // lights with a darker upper sash, clear glass seen right through, a shallow curved roof and a
+  // dark iron floor frame showing below the boards.
+  const body=0xdcc48c, roofing=0x62564a, sash=0x7b796d, frame=0x57534c;
+  const sill=-h+.47, eave=-.42, head=eave-.1, rail=-1.06;
+  const both=(tint,a,b,c,d)=>{ works.quad(tint,...[a,b,c,d].map(p=>new THREE.Vector3(...p))); works.quad(tint,...[d,c,b,a].map(p=>new THREE.Vector3(...p))); };
   function carriage(passenger) {
-    if (passenger) {
-      // Timber boards, dadoes, sills, cornice and the end door frames.
-      // Finishes and plank widths are estimates. Leave a clear aisle.
-      for (let i=0;i<20;i++) box((i-9.5)*w/20,-h-.027,0,w/20-.004,.054,d,i%3 ? 0x95603e : 0x865535);
-      for (const sign of [-1,1]) {
-        box(sign*(w/2-.05),-h+.41,0,.1,.82,d,ocher);
-        box(sign*(w/2-.04),-1.92,0,.21,.072,d,walnut);
-        box(sign*(w/2-.04),-.356,0,.19,.075,d,walnut);
-        for (const t of [-1,1]) {
-          box(t*(w/4+.26),-h+.41,sign*d/2,w/2-.52,.82,.1,ocher);
-          box(t*(w/4+.26),-1.92,sign*d/2,w/2-.52,.075,.18,walnut);
-        }
-        box(0,-.39,sign*d/2,1.14,.14,.106,cream);
-      }
-      // T-4619: the Tribune's "forty revolving chairs, made of wire and screwed to the floor"
-      // (ferris-cabin-1893.js has their places). Each is a plate, a post, a round seat and a
-      // hooped wire back.
-      for (const c of cabinChairs()) chair(c.x,c.z,c.yaw);
-    } else {
-      box(0,-h+.41,0,w,.82,d,ocher);
-      box(0,-1.085,0,w-.092,1.71,d-.092,glass);
+    // Timber boards in the car the visitor rides. Finishes and plank widths are estimates.
+    if (passenger) for (let i=0;i<20;i++) box((i-9.5)*w/20,-h-.027,0,w/20-.004,.054,d,i%3 ? 0x95603e : 0x865535);
+    else box(0,-h-.027,0,w,.054,d,0x6b4b36);
+    // the floor frame: a deep channel round the edge and bearers across
+    for (const s of [-1,1]) {
+      box(s*(w/2-.03),-h-.17,0,.1,.24,d+.1,frame);
+      box(0,-h-.17,s*(d/2-.02),w-.16,.24,.1,frame);
+      if (!light) box(s*.72,-h-.15,0,.12,.19,d-.14,frame);
     }
-    box(0,-.163,0,w+.135,.246,d+.19,0x9a5237);
-    box(0,-.285,0,w+.15,.087,d+.20,cream);
-    box(0,-h+(passenger ? -.1 : .046),0,w+.125,.108,d+.155,dark);
+    if (!light) for (const z of [-2.6,0,2.6]) box(0,-h-.13,z,w-.16,.15,.12,frame);
+    // the roof: a low segment across the car, closed at the ends, with a light fascia at the eaves
+    const half=w/2+.13, long=d/2+.14, n=light ? 4 : 8, arc=i=>{const t=i/n*2-1; return [t*half,eave+.02+.56*(1-Math.abs(t)**2.3)];};
+    for (let i=0;i<n;i++) {
+      const [x0,y0]=arc(i), [x1,y1]=arc(i+1);
+      works.quad(roofing,...[[x0,y0,long],[x1,y1,long],[x1,y1,-long],[x0,y0,-long]].map(p=>new THREE.Vector3(...p)));
+      works.quad(0xc9b58a,...[[x0,y0-.03,-long],[x1,y1-.03,-long],[x1,y1-.03,long],[x0,y0-.03,long]].map(p=>new THREE.Vector3(...p)));
+      for (const s of [-1,1]) both(0x6e6250,[x0,eave,s*(d/2+.02)],[x1,eave,s*(d/2+.02)],[x1,y1,s*(d/2+.02)],[x0,y0,s*(d/2+.02)]);
+    }
     for (const s of [-1,1]) {
       const end=s*d/2;
-      if (!passenger) box(0,-1.875,end,w,.095,.118,cream);
-      box(s*w/2,-1.875,0,.118,.095,d,cream);
-      for (let j=0; j<=5; j++) {
+      box(s*(w/2+.07),eave-.03,0,.1,.1,d+.3,cream);
+      box(0,eave-.03,s*(d/2+.08),w+.04,.1,.1,cream);
+      if (!light) box(s*(w/2-.03),head,0,.1,.12,d,cream);
+      if (!light) box(0,head,s*(d/2-.03),w,.12,.1,cream);
+      // the boarded band under the lights, with its sill
+      box(s*(w/2-.03),(sill-h)/2,0,.09,sill+h,d,body);
+      if (!light) box(s*(w/2-.01),sill,0,.17,.06,d+.06,cream);
+      if (!light) box(s*(w/2-.03),rail,0,.05,.045,d,cream);
+      for (const t of [-1,1]) {
+        const x=t*(w/4+.28), wide=w/2-.56;
+        box(x,(sill-h)/2,end-s*.03,wide,sill+h,.09,body);
+        if (!light) box(x,sill,end-s*.01,wide,.06,.17,cream);
+        if (!light) box(x,rail,end-s*.03,wide,.045,.05,cream);
+        box(t*.57,(eave-h)/2,end-s*.02,.11,eave+h,.13,cream);
+      }
+      for (let j=0;j<=5;j++) {
         const z=(j/5-.5)*(d-.12);
-        box(s*(w/2-.04),-1.097,z,.141,1.61,.115,cream);
-        if (j<5 && !light) {
-          box(s*(w/2+.008),-2.285,z+(d-.12)/10,.033,.447,1.374,walnut);
-          box(s*(w/2+.03),-2.285,z+(d-.12)/10,.027,.38,1.31,0xd6a254);
+        box(s*(w/2-.04),(eave+sill)/2,z,.13,eave-sill,j%5 ? .1 : .15,cream);
+      }
+      if (!passenger) {
+        // obscured upper sashes, and the iron guards over the lower lights
+        const x=s*(w/2-.045), wide=(d-.12)/5;
+        both(sash,[x,rail,-d/2+.1],[x,rail,d/2-.1],[x,head-.05,d/2-.1],[x,head-.05,-d/2+.1]);
+        for (const t of [-1,1]) both(sash,[t*.63,rail,end-s*.045],[t*(w/2-.1),rail,end-s*.045],[t*(w/2-.1),head-.05,end-s*.045],[t*.63,head-.05,end-s*.045]);
+        if (!light) for (let j=0;j<5;j++) for (let k=1;k<5;k++) {
+          const z=(j-2+(k/5-.5))*wide;
+          both(frame,[x,sill,z-.011],[x,sill,z+.011],[x,rail,z+.011],[x,rail,z-.011]);
         }
-      }
-      if (passenger) {
-        if (s>0) door(end);
-      } else {
-        box(0,-1.47,end,1.038,2.31,.106,walnut);
-        box(0,-1.095,end+s*.067,.854,1.25,.051,glass);
-        box(0,-2.164,end+s*.067,.854,.609,.051,0xb17c42);
-      }
-      for (const t of [-1,1]) box(t*.569,-1.49,end,.109,2.357,.156,cream);
-      if (!light) {
-        if (!passenger) box(.373,-1.75,end+s*.125,.044,.341,.055,0xeac275);
-        box(s*(w/2+.012),-.63,0,.076,.053,d,trim);
-        if (!passenger) box(0,-.63,end+s*.076,w,.053,.038,trim);
-        for (const t of [-1,1]) box(t*1.21,-1.214,end,.052,1.31,.089,trim);
-        for (const t of [-1,1]) box(t*.941,-h-.064,s*1.91,.13,.148,4.02,iron);
+        door(end);
+      } else if (s>0) door(end);
+    }
+    // T-4619: the Tribune's "forty revolving chairs, made of wire and screwed to the floor"
+    // (ferris-cabin-1893.js has their places). Each is a plate, a post, a round seat and a
+    // hooped wire back; in the other cars a seat and a back are enough to read through the lights.
+    for (const c of cabinChairs()) {
+      if (passenger) chair(c.x,c.z,c.yaw);
+      else if (!light) {
+        const r=.17, S=Math.sin(c.yaw), C=Math.cos(c.yaw), p=(a,b,q)=>[c.x+a*C+q*S,-h+b,c.z-a*S+q*C];
+        works.quad(0x4c4034,...[p(-r,.45,r),p(r,.45,r),p(r,.45,-r),p(-r,.45,-r)].map(q=>new THREE.Vector3(...q)));
+        both(0x2f3033,p(-r,.45,-r),p(r,.45,-r),p(r,.84,-r),p(-r,.84,-r));
       }
     }
   }
@@ -369,11 +266,13 @@ export function createCustom(building, ground, confidence, detail, access={}) {
     }
   }
   function door(end) {
-    box(0,-h+.44,end,1.03,.88,.106,walnut);
-    box(0,-h+.44,end,.84,.67,.124,0xb17c42);
+    const s=Math.sign(end), z=end-s*.02;
+    box(0,-h+.44,z,1.03,.88,.08,body);
+    if (!light) box(0,-h+.44,z,.78,.6,.1,cream);
+    if (!light) box(0,eave-.2,z,1.03,.1,.08,cream);
     for (const sign of [-1,1]) {
-      box(sign*.48,-1.15,end,.08,1.43,.102,walnut);
-      box(.38,-1.81,end+sign*.079,.044,.32,.048,0xeac275);
+      box(sign*.47,(eave-h+.8)/2,z,.09,eave+h-.84,.08,cream);
+      if (!light) box(.38,-1.75,z+sign*.07,.044,.32,.048,0x9a7b45);
     }
   }
   carriage(false);
