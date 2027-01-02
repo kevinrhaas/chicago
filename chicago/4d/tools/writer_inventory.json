@@ -2893,6 +2893,12 @@
       "measured": "2026-12-25",
       "finding": "Reproduces: a bare run rewrote data/street_trees/1893.json with the same md5 (8742cd7e) and changed no other file; a perturbed output (y_m set to 1.73) failed --check, and the bare write repaired it byte for byte (T-4620).",
       "placed": "Reads data/context/1893.json (the neighbourhood, its outskirts, the fair's walks, furnishings and districts), renderers/web/js/edges-1893-data.js and the existing data/street_trees/1893.json head, so it must follow build_fair_context_1893.py and edges_1893.py; its slot in the manifest order is not yet measured."
+    },
+    "test_downtown_west_1893.py": {
+      "placement": "not_a_writer",
+      "write_mode": null,
+      "measured": "2027-01-02",
+      "finding": "Run bare or with --check it is the same test: it reads the 1893 downtown context, its plan readings and place records, runs derive_west.py --check, and writes nothing (git status --porcelain identical before and after). It declares no write mode (T-4936)."
     }
   }
 }
