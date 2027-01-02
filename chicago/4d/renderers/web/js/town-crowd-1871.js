@@ -41,6 +41,7 @@
 import { streetChains, alongChain, stretch, withEnds, toPath, seeded, hash01, ENDS_M } from './fire-crowd.js';
 import { layWay, REACH_M, SET_BACK_M, DOOR_FADE_M } from './street-doors-1871.js';
 import { partyFormation, PARTY } from './group-pace.js';
+import { glanceOf, alike } from './crowd-glance.js';
 
 /** The business district (local east/north metres): Market Street to Michigan Avenue, the river to Van Buren. */
 export const DOWNTOWN = Object.freeze({ e0: 60, e1: 1140, n0: -1110, n1: 10, fringe_m: 80 });
@@ -96,6 +97,15 @@ export const PARTY_SIZES = Object.freeze({
   church: Object.freeze([[1, 0.5], [2, 0.3], [3, 0.12], [4, 0.08]]),
   errand: Object.freeze([[1, 0.78], [2, 0.16], [3, 0.05], [4, 0.01]]),
 });
+/**
+ * T-4740: draws again for anyone a glance would take for somebody else on the same walk. The
+ * people of different parties on one side of a street are on it together for as much of their way as
+ * their stretches share (ALIKE_SHARE_M or more), and pass and overtake one another there, so each is
+ * dealt another townsperson's dress while it is alike to one of theirs (crowd-glance.js), up to
+ * ALIKE_REDRAW times, and then takes the draw that shares the least way with its double.
+ */
+export const ALIKE_REDRAW = 24;
+export const ALIKE_SHARE_M = 12;
 const meanOf = (t) => t.reduce((m, [n, w]) => m + n * w, 0);
 /** How many a party has on average, a Sunday and any other day (every party drawn counts as this many people). */
 export const PARTY_MEAN = Object.freeze({
@@ -262,11 +272,24 @@ export function laneOpen(p, q, grid) {
  */
 export function aroundPosts(lane, grid, lo = -Infinity, hi = Infinity) {
   if (!grid?.count || !Array.isArray(lane) || lane.length < 2) return lane;
+  return stepLane(lane, postSteps(lane, grid, lo, hi), 0);
+}
+
+const lengthsOf = (lane) => {
   const cum = [0];
   for (let i = 1; i < lane.length; i++) cum.push(cum[i - 1] + Math.hypot(lane[i][0] - lane[i - 1][0], lane[i][1] - lane[i - 1][1]));
-  const total = cum.at(-1);
-  if (!(total > 0)) return lane;
-  const need = [], seen = new Set(), C = grid.cell, pad = POST_CLEAR_M + 0.6;
+  return cum;
+};
+/**
+ * The steps aside a lane takes round the posts on it: [{ s0, s1, d }] (m along it, m to its right).
+ * `half` (T-4740): half the width of those walking it abreast: they pass a post on one side of it
+ * together, as far off it as one alone; where the walk has no room for that, the step is a `pinch`,
+ * which they go through one behind another, on the line one alone would take. Pure.
+ */
+export function postSteps(lane, grid, lo = -Infinity, hi = Infinity, half = 0) {
+  const cum = lengthsOf(lane);
+  if (!grid?.count || !(cum.at(-1) > 0)) return [];
+  const need = [], seen = new Set(), C = grid.cell, pad = POST_CLEAR_M + 0.6 + half;
   for (let i = 1; i < lane.length; i++) {
     const [ae, an] = lane[i - 1], [be, bn] = lane[i], L = cum[i] - cum[i - 1];
     if (!(L > 0)) continue;
@@ -278,31 +301,47 @@ export function aroundPosts(lane, grid, lo = -Infinity, hi = Infinity) {
           const t = (p.e - ae) * ue + (p.n - an) * un;
           if (t < -0.01 || t > L + 0.01) continue;
           const q = (p.e - ae) * un - (p.n - an) * ue;          // the post's offset to the lane's right
-          const reach = POST_CLEAR_M + p.r;
+          const reach = POST_CLEAR_M + p.r + half;
           if (Math.abs(q) >= reach) continue;
           seen.add(p);
           // Away from the post; the other side if the walk has no room there; else as far as it has.
           const away = q > 0 ? q - reach : q + reach, past = q > 0 ? q + reach : q - reach;
           const d = away >= lo && away <= hi ? away : past >= lo && past <= hi ? past : Math.max(lo, Math.min(hi, away));
-          need.push({ s: cum[i - 1] + t, d });
+          need.push({ s: cum[i - 1] + t, d, q, reach });
         }
       }
     }
   }
-  if (!need.length) return lane;
+  if (!need.length) return [];
   need.sort((a, b) => a.s - b.s);
   const groups = [];
   for (const x of need) {
     const g = groups.at(-1);
-    if (g && x.s - g.s1 <= POST_JOIN_M) { g.s1 = x.s; if (Math.abs(x.d) > Math.abs(g.d)) g.d = x.d; }
-    else groups.push({ s0: x.s, s1: x.s, d: x.d });
+    if (g && x.s - g.s1 <= POST_JOIN_M) { g.s1 = x.s; if (Math.abs(x.d) > Math.abs(g.d)) g.d = x.d; g.of.push(x); }
+    else groups.push({ s0: x.s, s1: x.s, d: x.d, of: [x] });
   }
+  if (half > 0) {
+    let alone = null;
+    for (const g of groups) {
+      if (g.of.every((x) => Math.abs(x.q - g.d) >= x.reach - 1e-6)) continue;
+      alone ??= postSteps(lane, grid, lo - half, hi + half);
+      g.pinch = true; g.d = 0;
+      for (const o of alone) if (o.s1 >= g.s0 - POST_JOIN_M && o.s0 <= g.s1 + POST_JOIN_M && Math.abs(o.d) > Math.abs(g.d)) g.d = o.d;
+    }
+  }
+  return groups;
+}
+/** `lane` stepped aside by `groups` (postSteps), for one walking `across` m to the right of the line they were found on. Pure. */
+export function stepLane(lane, groups, across = 0) {
+  if (!groups.length) return lane;
+  const cum = lengthsOf(lane), total = cum.at(-1);
   const f = (s) => {
     let v = 0;
     for (const g of groups) {
+      const d = g.pinch ? g.d - across : g.d;
       const a1 = g.s0 - POST_HOLD_M, b1 = g.s1 + POST_HOLD_M;
       const k = s >= a1 && s <= b1 ? 1 : s < a1 ? 1 - (a1 - s) / POST_RAMP_M : 1 - (s - b1) / POST_RAMP_M;
-      if (k > 0 && Math.abs(g.d * k) > Math.abs(v)) v = g.d * k;
+      if (k > 0 && Math.abs(d * k) > Math.abs(v)) v = d * k;
     }
     return v;
   };
@@ -361,9 +400,11 @@ export function districtShare(e, n, box = DOWNTOWN) {
  * (RAIL_SHORT_M) and goes in at the building there, so nobody walks a street across a railway;
  * `doors` the buildings' doors along the streets (street-doors-1871.js createStreetDoors; without it a
  * stretch ends inside the building line, whatever stands there). `parties: false` sends everyone out
- * alone, as before T-4322 (the measurements' before).
+ * alone, as before T-4322 (the measurements' before). `dresses()` the person table's rows by id
+ * (null until it is here): with it no two on one walk are dealt dresses a glance takes for one
+ * (`dealOf`, T-4740).
  */
-export function createTownCrowd({ streets = [], hour = () => null, date = () => null, people = [], tier = () => 'full', off = () => false, rail = null, posts = null, windows = null, doors = null, parties = true } = {}) {
+export function createTownCrowd({ streets = [], hour = () => null, date = () => null, people = [], tier = () => 'full', off = () => false, rail = null, posts = null, windows = null, doors = null, parties = true, dresses = null } = {}) {
   const chains = streetChains(streets);
   // Disconnected pieces of one street share `paths` keys. Always visit those
   // pieces in source order, even when only one of them could reach the cut.
@@ -458,6 +499,86 @@ export function createTownCrowd({ streets = [], hour = () => null, date = () => 
   const stats = { chains: chains.length, read: 0, people: 0, ms: 0 };
   let memo = null;
 
+  // T-4740. WHO EACH ONE ON A WALK IS DRESSED AS. Dealt a street at a time, in the order they come
+  // out as the hour fills (`rank`: who is out at a quieter hour is out at every busier one), so each
+  // has the same dress at every hour, from wherever the street is read.
+  const deals = new Map();           // chain -> { s, w }: a Sunday's and a weekday's ({ list, done, who, sides })
+  const glances = new Map();         // asset|person -> glance
+  let dealtFrom = null;
+  const glanceFor = (w) => {
+    const k = `${w.asset_id}|${w.person}`;
+    let g = glances.get(k);
+    if (!g) glances.set(k, g = glanceOf(w.asset_id, dealtFrom?.[w.person]?.dress ?? null));
+    return g;
+  };
+  const sizeOf = (r, sunday, kind) => (!parties ? 1 : partySize(r(SALT.party), PARTY_SIZES[kind === 'stroll' ? 'stroll' : sunday ? 'church' : 'errand']));
+  /** Where a stretch runs: { s1, way } from s0 (null where the street is too short). */
+  function spanOf(c, s0, r) {
+    const len = PATH_M[0] + (PATH_M[1] - PATH_M[0]) * r(SALT.len), dir = r(SALT.way) < 0.5 ? 1 : -1;
+    for (const way of [dir, -dir]) {
+      const s1 = Math.max(0, Math.min(c.len, s0 + way * len));
+      if (Math.abs(s1 - s0) >= 40) return { s1, way };
+    }
+    return null;
+  }
+  const whoAt = (r, salt) => wearers[Math.floor(r(salt) * wearers.length)];
+  const DEAL_CELL_M = 40;
+  /** The dresses of everyone on street `c` of rank under `upto`, by `i * 4096 + k`. */
+  function dealOf(c, sunday, upto) {
+    let of = deals.get(c);
+    if (!of) deals.set(c, of = {});
+    let deal = sunday ? of.s : of.w;
+    const mean = !parties ? 1 : sunday ? PARTY_MEAN.sunday : PARTY_MEAN.weekday;
+    if (!deal) {
+      const list = [], most = Math.max(...(sunday ? SUNDAY : WEEKDAY).map((x) => x[1])) / DENSITY_MAX / mean;
+      for (let i = 1; i < c.pts.length; i++) {
+        const segLen = c.cum[i] - c.cum[i - 1], n = Math.floor(segLen * DENSITY_MAX);
+        for (let k = 0; k < n; k++) {
+          const keep = seeded(c.cid, i, k, SALT.keep);
+          if (keep >= most) continue;
+          const s0 = c.cum[i - 1] + segLen * seeded(c.cid, i, k, SALT.s);
+          const [pe, pn] = alongChain(c, s0), rank = keep / districtShare(pe, pn);
+          if (rank < most) list.push({ i, k, s0, rank });
+        }
+      }
+      list.sort((a, b) => a.rank - b.rank);
+      deal = { list, done: 0, who: new Map(), sides: [new Map(), new Map()] };
+      if (sunday) of.s = deal; else of.w = deal;
+    }
+    while (deal.done < deal.list.length && deal.list[deal.done].rank < upto) {
+      const { i, k, s0 } = deal.list[deal.done++];
+      const r = (salt) => seeded(c.cid, i, k, salt);
+      const span = spanOf(c, s0, r);
+      if (!span) continue;
+      const kind = sunday && r(SALT.kind) < SUNDAY_STROLL ? 'stroll' : 'errand', size = sizeOf(r, sunday, kind);
+      // Those already dealt on this side of the street whose way shares ALIKE_SHARE_M or more of theirs.
+      const side = deal.sides[span.way > 0 ? 0 : 1], a = Math.min(s0, span.s1), b = Math.max(s0, span.s1), near = [];
+      const c0 = Math.floor(a / DEAL_CELL_M), c1 = Math.floor(b / DEAL_CELL_M);
+      for (let q = c0; q <= c1; q++) for (const o of side.get(q) ?? []) {
+        // (Each once: in the first cell both are in.)
+        if (Math.max(c0, o.c0) === q && Math.min(b, o.b) - Math.max(a, o.a) >= ALIKE_SHARE_M) near.push(o);
+      }
+      const whos = [], gs = [];
+      for (let j = 0; j < size; j++) {
+        let best = null, least = Infinity;
+        for (let t = 0; t <= ALIKE_REDRAW; t++) {
+          // (The first draw, and a party member's first draws, are the ones they had before.)
+          const w = whoAt(r, j ? SALT.member + j + 8 * t : t ? SALT.who + 1000 * t : SALT.who), g = glanceFor(w);
+          let cost = 0;
+          for (let m = 0; m < j; m++) if (whos[m].asset_id === w.asset_id || alike(gs[m], g)) cost += 1e4;
+          for (const o of near) { if (cost >= least) break; for (const x of o.gs) if (alike(x, g)) { cost += Math.min(b, o.b) - Math.max(a, o.a); break; } }
+          if (cost < least) { least = cost; best = [w, g]; }
+          if (!cost) break;
+        }
+        whos.push(best[0]); gs.push(best[1]);
+      }
+      deal.who.set(i * 4096 + k, whos);
+      const row = { a, b, c0, gs };
+      for (let q = c0; q <= c1; q++) { const l = side.get(q); if (l) l.push(row); else side.set(q, [row]); }
+    }
+    return deal.who;
+  }
+
   const pool = new Map();            // section -> its people laid for `poolFor` ({ row, lane, box })
   let poolFor = null;
   /** This section's people out at `minute` of a Sunday or another day, at this detail: each on their stretch. */
@@ -466,6 +587,7 @@ export function createTownCrowd({ streets = [], hour = () => null, date = () => 
     const share = TIER_SHARE[tier()] ?? TIER_SHARE.full;
     const base = densityAt(minute / 60, sunday);
     const top = (base * share) / DENSITY_MAX;     // the most kept anywhere (down town)
+    const dealt = dealtFrom ? dealOf(c, sunday, top / (!parties ? 1 : sunday ? PARTY_MEAN.sunday : PARTY_MEAN.weekday)) : null;
     for (let i = first; i <= last; i++) {
       const segLen = c.cum[i] - c.cum[i - 1];
       const n = Math.floor(segLen * DENSITY_MAX);
@@ -479,18 +601,17 @@ export function createTownCrowd({ streets = [], hour = () => null, date = () => 
         const [pe, pn] = alongChain(c, s0);
         // Kept at the density here (seeded, so a quieter hour keeps a subset of a busier one's people).
         if (keep >= (base * districtShare(pe, pn) * share) / DENSITY_MAX / mean) continue;
-        const len = PATH_M[0] + (PATH_M[1] - PATH_M[0]) * r(SALT.len);
-        const dir = r(SALT.way) < 0.5 ? 1 : -1;
-        const who = wearers[Math.floor(r(SALT.who) * wearers.length)];
+        const span = spanOf(c, s0, r);
+        if (!span) continue;
         const kind = sunday && r(SALT.kind) < SUNDAY_STROLL ? 'stroll' : 'errand';
         // T-4322: alone, or two to four together (PARTY_SIZES), each in their own dress.
-        const size = !parties ? 1 : partySize(r(SALT.party), PARTY_SIZES[kind === 'stroll' ? 'stroll' : sunday ? 'church' : 'errand']);
-        const whos = [who];
+        const size = sizeOf(r, sunday, kind);
         // T-4322 (People H37, round 12: the review saw a party on State Street of near-identical
         // walkers in the same sweaters and trousers): those walking together are not dressed alike.
         // Each further member is drawn again (up to PARTY_REDRAW times) while their body is one
-        // another of the party already wears.
-        for (let j = 1; j < size; j++) {
+        // another of the party already wears. T-4740: nor like anyone else on the same walk (`dealOf`).
+        const given = dealt?.get(i * 4096 + k), whos = given ?? [whoAt(r, SALT.who)];
+        for (let j = 1; !given && j < size; j++) {
           let w = null;
           for (let k = 0; k <= PARTY_REDRAW; k++) {
             w = wearers[Math.floor(r(SALT.member + j + 8 * k) * wearers.length)];
@@ -510,9 +631,7 @@ export function createTownCrowd({ streets = [], hour = () => null, date = () => 
         const side = form ? inner + form.width / 2 + lane * Math.max(0, outer - inner - form.width)
           : c.width / 2 + Math.max(0.3, Math.min(c.walk - 0.3, 0.35 + lane * (c.walk - 0.7)));
         const sides = form ? form.slots.map((sl) => side + sl.across) : [side];
-        let way = dir;
-        let s1 = Math.max(0, Math.min(c.len, s0 + way * len));
-        if (Math.abs(s1 - s0) < 40) { way = -dir; s1 = Math.max(0, Math.min(c.len, s0 + way * len)); if (Math.abs(s1 - s0) < 40) continue; }
+        let { s1, way } = span;
         // Short of a railway across the street (T-4141): never into a train's clearance.
         if (railAlong(c, s0)) continue;
         for (let x = RAIL_STEP_M; x <= Math.abs(s1 - s0) + RAIL_STEP_M; x += RAIL_STEP_M) {
@@ -524,7 +643,11 @@ export function createTownCrowd({ streets = [], hour = () => null, date = () => 
         let held = paths.get(key);
         if (!held || held.sig !== sig) {
           // Round what stands on the walk (Kevin 2026-12-14): never off it, a body's half-width in.
-          const walkAt = (at) => (a, b) => aroundPosts(stretch(c, a, b, at), grid, inner - at, outer - at);
+          // T-4740: and a party round it together, on one side, or one behind another where the walk
+          // has no room for them abreast there (each on their own line, two abreast met at a post's side).
+          const half = form ? form.width / 2 : 0, steps = new Map();
+          const stepsOf = (a, b) => { const k = `${a}|${b}`; if (!steps.has(k)) steps.set(k, grid ? postSteps(stretch(c, a, b, side), grid, inner - side + half, outer - side - half, half) : []); return steps.get(k); };
+          const walkAt = (at) => (a, b) => stepLane(stretch(c, a, b, at), stepsOf(a, b), at - side);
           const walkOf = walkAt(sides[0]);
           // T-4322: the rest of a party on their own lanes between the same ends ([path, lane] each,
           // or null where theirs is not clear of the railway).
@@ -550,6 +673,18 @@ export function createTownCrowd({ streets = [], hour = () => null, date = () => 
             if (held.clear) rest = sides.slice(1).map((at) => { const l = walkAt(at)(start, end); return laneClear(l) ? { lane: l, path: withEnds(c, start, end, l) } : null; });
           }
           held.rest = rest;
+          // T-4740: where along the way a party goes through a pinch in single file (crowd.js).
+          held.pinch = null;
+          if (form && held.clear) {
+            const pinch = [];
+            for (const [k, gs] of steps) for (const g of gs) if (g.pinch) {
+              const [a, b] = k.split('|').map(Number), ln = walkOf(a, b), i = held.path.indexOf(ln[0]) < 0 ? held.path.findIndex((q) => q[0] === ln[0][0] && q[1] === ln[0][1]) : held.path.indexOf(ln[0]);
+              if (i < 0) continue;
+              const from = lengthsOf(held.path.slice(0, i + 1)).at(-1);
+              pinch.push([from + g.s0 - POST_HOLD_M, from + g.s1 + POST_HOLD_M]);
+            }
+            if (pinch.length) held.pinch = pinch;
+          }
         }
         if (!held.clear) continue;
         const walking = [{ j: 0, lane: held.lane, path: held.path }];
@@ -566,7 +701,7 @@ export function createTownCrowd({ streets = [], hour = () => null, date = () => 
           let member = null, at = null;
           if (party) {
             const slot = form.slots[m.j];
-            member = { id: party, n: walking.length, order, across: slot.across, behind: slot.behind, file: order * PARTY.file_m };
+            member = { id: party, n: walking.length, order, across: slot.across, behind: slot.behind, file: order * PARTY.file_m, apart: PARTY.apart_m, ...(held.pinch ? { pinch: held.pinch } : {}) };
             let total = 0;
             for (let q = 1; q < m.path.length; q++) total += Math.hypot(m.path[q][0] - m.path[q - 1][0], m.path[q][1] - m.path[q - 1][1]);
             at = total > 0 ? ((phase - slot.behind / total) % 1 + 1) % 1 : phase;
@@ -593,12 +728,13 @@ export function createTownCrowd({ streets = [], hour = () => null, date = () => 
     // The minute the crowd is read at (a quarter hour's step: the hour stands still while the
     // visitor looks about, and a jump of it is a cut for the walkers, crowd.js ROUTE_CUT_MIN).
     const minute = Math.round((h * 60) / 15) * 15;
-    const memoKey = `${sunday ? 's' : 'w'}|${minute}|${Math.round(v.e / MEMO_M)}|${Math.round(v.n / MEMO_M)}|${within}|${limit}|${tier()}`;
+    if (!dealtFrom) dealtFrom = dresses?.() ?? null;
+    const memoKey = `${dealtFrom ? 1 : 0}${sunday ? 's' : 'w'}|${minute}|${Math.round(v.e / MEMO_M)}|${Math.round(v.n / MEMO_M)}|${within}|${limit}|${tier()}`;
     if (memo && memo.key === memoKey) return memo.out;
     const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
     // Each section's people for this day, quarter hour and detail are laid once (`pool`), and a read
     // only measures them from the eye: walking about, a read is a few milliseconds.
-    const poolKey = `${sunday ? 's' : 'w'}|${minute}|${tier()}`;
+    const poolKey = `${sunday ? 's' : 'w'}|${minute}|${tier()}|${dealtFrom ? 1 : 0}`;
     if (poolKey !== poolFor) { pool.clear(); poolFor = poolKey; if (paths.size > PATHS_KEPT) paths.clear(); }
     // T-4360: a busy block often fills the limit well inside the horizon.
     // Lay only streets that can reach the current radius. Widen until we

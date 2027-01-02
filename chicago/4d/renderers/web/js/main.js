@@ -6156,6 +6156,8 @@ async function boot() {
       // day, most of them down town, each out of a door and in at another (town-crowd-1871.js). The
       // street is the fire night's crowd's while a fire time is set, and the days after's after it.
       let townCrowd = null, townCrowdFurniture = false;
+      let townDresses = null;   // T-4740: the person table's dresses, so no two near on a walk are dealt one look
+      api.humans?.assets?.variation?.().then((v) => { townDresses = v?.persons ?? null; }, () => {});
       // Kevin, 2026-12-14 (the trailer's man walking through McVicker's colonnade): what stands on
       // the walks, the landmarks' porch columns and the street furniture, for the lanes to step round.
       const walkPosts = () => {
@@ -6174,7 +6176,7 @@ async function boot() {
               people: inside?.people ?? [], tier: () => api.crowd?.tier ?? detailLevel,
               off: () => { const m = fireState.engine?.minute; return (m !== null && m !== undefined) || !!api.postFire?.crowd; },
               rail: api.trains1871 ? (e, n, pad = 0) => api.trains1871.trackNear(e, n, RAIL_CLEAR_M + pad) : null,
-              posts: walkPosts(), windows: contextCity.shopWindows, doors: streetDoors });
+              posts: walkPosts(), windows: contextCity.shopWindows, doors: streetDoors, dresses: () => townDresses });
           }
           return townCrowd.outdoors(v, within, limit);
         },

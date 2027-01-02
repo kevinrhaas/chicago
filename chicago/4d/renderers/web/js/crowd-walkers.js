@@ -121,6 +121,8 @@ export function figureRecord(p, heightScale = p?.look?.scale) {
     ? { looks: { ...(own ?? {}), ...(Number.isFinite(heightScale) ? { height_scale: heightScale } : {}) } } : null;
 }
 
+/** T-4742: one standing walks to a place no further than this that is theirs now (m), a step or two at STEP_UP_M_S, further at STEP_OFF_M_S. */
+const STEP_ON_M = 8, STEP_UP_M_S = 0.8, STEP_OFF_M_S = 1.15;
 /**
  * @param {object} o
  * @param {object} o.humans        the people layer (createActor)
@@ -289,6 +291,21 @@ export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'f
       if (w.load) wantProps();
       held.set(p.key, w);
       return w;
+    },
+    /**
+     * T-4742: one standing whose place has moved a few steps (up the line at the 1933 gate, away from its
+     * window once served) walks there on their own feet, and stands turned as it stands. False where they
+     * cannot: further than STEP_ON_M, at a task, or gone.
+     */
+    stepOn(w, to, heading) {
+      const a = w?.actor;
+      if (!w?.standing || w.gone || !a || a.disposed || a.task) return false;
+      const d = Math.hypot(to.e - a.e, to.n - a.n);
+      if (d > STEP_ON_M) return false;
+      if (d < 0.05) a.turnTo?.(heading);
+      else if (!a.walkPath([{ e: a.e, n: a.n }, { e: to.e, n: to.n }], { endHeading: heading, speed: d < 1.6 ? STEP_UP_M_S : STEP_OFF_M_S })) return false;
+      w.at = { e: to.e, n: to.n };
+      return true;
     },
     /** Their figure drawn now (its body made and shown). */
     shown(w) { return !!w && !w.gone && !!w.actor?.body && w.actor.root?.visible !== false; },
