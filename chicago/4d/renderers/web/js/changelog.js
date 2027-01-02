@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4479, ts: '2027-01-02T00:38:29.862Z', date: 'Jan 1, 2027, 6:38 PM CT', title: 'Ridden horses stand on the road in every year', kind: 'fix',
+    items: [
+      'A saddle horse\'s hooves now meet the ground at a walk, a trot and a stand.',
+      'The 1904 groom and coachman keep to the carriageway instead of cutting across the parkway.',
+    ] },
   { v: 4478, ts: '2027-01-02T00:28:54.097Z', date: 'Jan 1, 2027, 6:28 PM CT', title: 'Bicycle repairs on Madison and homes near Prairie Avenue', kind: 'improvement',
     items: [
       'Find the repair shop by its spoked wheel. Select the furnished rooms on Van Buren or follow two warehouse fronts around their corners.',
