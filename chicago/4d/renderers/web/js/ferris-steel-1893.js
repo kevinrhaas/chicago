@@ -118,8 +118,8 @@ export function steelwork({ positions, normals, colors, indices, rgb, light }) {
       bar(tint, a.clone().add(o), b.clone().add(o), f.U, f.W, 0.09, 0.09);
     }
     for (const s of [-1, 1]) {
-      lace(tint, a, b, f.U.clone().multiplyScalar(w / 2 - 0.09), n, 0.05, f.W.clone().multiplyScalar(s * (d / 2 - 0.02)));
-      lace(tint, a, b, f.W.clone().multiplyScalar(d / 2 - 0.09), n, 0.05, f.U.clone().multiplyScalar(s * (w / 2 - 0.02)));
+      lace(tint, a, b, f.U.clone().multiplyScalar(w / 2 - 0.09), n, 0.062, f.W.clone().multiplyScalar(s * (d / 2 - 0.02)));
+      lace(tint, a, b, f.W.clone().multiplyScalar(d / 2 - 0.09), n, 0.062, f.U.clone().multiplyScalar(s * (w / 2 - 0.02)));
     }
   }
   const X = v(1, 0, 0), Y = v(0, 1, 0), Z = v(0, 0, 1);
@@ -200,10 +200,10 @@ export function steelwork({ positions, normals, colors, indices, rgb, light }) {
         }
         // paired 2 1/2 inch rods, one to each flange of this face's own hub
         for (const t of [-1, 1]) {
-          rod(at(a, inside - 0.2, z + t * 0.17), at(a, 1.42, z + t * 0.27), light ? 0.085 : 0.06, iron, [0.24 + 0.16 * ((i * 7 + t) % 5) / 4, 0.56 + 0.2 * ((i * 3 + t + 1) % 4) / 3]);
+          rod(at(a, inside - 0.2, z + t * 0.17), at(a, 1.42, z + t * 0.27), light ? 0.085 : 0.048, iron, [0.24 + 0.16 * ((i * 7 + t) % 5) / 4, 0.56 + 0.2 * ((i * 3 + t + 1) % 4) / 3]);
         }
         // a rod to the other hub: the two sets cross in the middle plane, at the small ring
-        rod(at(a, inside - 0.2, z - s * 0.14), at(a, 1.35, far + s * 0.42), light ? 0.07 : 0.046, iron, [0.3 + 0.35 * ((i * 5) % 7) / 6]);
+        rod(at(a, inside - 0.2, z - s * 0.14), at(a, 1.35, far + s * 0.42), light ? 0.07 : 0.036, iron, [0.3 + 0.35 * ((i * 5) % 7) / 6]);
         if (!light) {
           // panel rods in the plane of the face
           rod(at(a, portal, z), at(b, inside + 0.2, z), 0.028, iron);
@@ -273,17 +273,17 @@ export function steelwork({ positions, normals, colors, indices, rgb, light }) {
     const T = TOWER, P = (xs, outer, t) => v(...towerPost(sign, xs, outer, t)), top = T.top / T.axle;
     for (const xs of [-1, 1]) for (const outer of [0, 1]) {
       // the plates face along the wheel, solid in plate 105 from the west; the other two sides are laced
-      laced(P(xs, outer, 0.016), P(xs, outer, top), X, 0.68, outer ? 0.66 : 0.56, steel, { pitch: 0.62, bars: 0.09, plate: 0.06, tone: shade });
+      laced(P(xs, outer, 0.016), P(xs, outer, top), X, 0.68, outer ? 0.66 : 0.56, steel, { pitch: 0.46, bars: 0.085, plate: 0.06, tone: steel });
     }
     const sides = [[[-1, 0], [1, 0]], [[-1, 1], [1, 1]], [[-1, 0], [-1, 1]], [[1, 0], [1, 1]]];
     for (const t of T.rings) for (const [a, b] of sides) {
-      boxLattice(P(...a, t), P(...b, t), Y, 0.62, 0.42, shade);
+      boxLattice(P(...a, t), P(...b, t), Y, 0.5, 0.36, shade, 0.4);
     }
     const levels = [0.165, ...T.rings, top - 0.01];
     for (let i = 0; i + 1 < levels.length; i++) for (const [a, b] of sides) {
       if (light && i % 2) continue;
-      rod(P(...a, levels[i]), P(...b, levels[i + 1]), 0.052, dark, [0.45]);
-      rod(P(...b, levels[i]), P(...a, levels[i + 1]), 0.052, dark, [0.45]);
+      rod(P(...a, levels[i]), P(...b, levels[i + 1]), light ? 0.052 : 0.03, dark, [0.45]);
+      rod(P(...b, levels[i]), P(...a, levels[i + 1]), light ? 0.052 : 0.03, dark, [0.45]);
     }
     for (const [a, b] of sides) girder(P(...a, 0), P(...a, 0.2), P(...b, 0), P(...b, 0.2), sign, { steel, shade, dark }, a[1] || b[1]);
     // The bearing: base plate, pedestal and the cap with its ribs.
@@ -345,6 +345,14 @@ export function steelwork({ positions, normals, colors, indices, rgb, light }) {
         bar(shade, a, b, f.U, f.W, 0.09, last ? 0.26 : 0.1);
         // the riveted leg of the angle beside it
         const d = f.W.clone().multiplyScalar(0.13);
+        // and its row of rivets, doubled on the last stiffener
+        for (const row of s > 0 && fans ? (last ? [0.19, 0.26] : [0.15]) : []) {
+          const m = Math.round(a.distanceTo(b) / 0.17), g = 0.03;
+          for (let j = 1; j < m; j++) {
+            const c = a.clone().lerp(b, j / m).addScaledVector(f.W, row).addScaledVector(out, 0.012), q = [c.clone().addScaledVector(f.W, -g), c.clone().addScaledVector(f.L, -g), c.clone().addScaledVector(f.W, g), c.clone().addScaledVector(f.L, g)];
+            face(dark, q, s);
+          }
+        }
         bar(steel, a.clone().add(d).addScaledVector(out, -s * 0.02), b.clone().add(d).addScaledVector(out, -s * 0.02), f.U, f.W, 0.035, 0.12);
       }
       // The fan at each foot: long petals rising from the shoe to the last stiffener.
@@ -354,15 +362,15 @@ export function steelwork({ positions, normals, colors, indices, rgb, light }) {
         for (let j = 0; j < fan.length; j++) {
           const [fs, fy] = fan[j], m = 5, pts = [];
           for (let i = 0; i <= 2 * m; i++) {
-            const q = i / m, u = q <= 1 ? q : 2 - q, w = (q <= 1 ? 1 : -1) * 0.16 * Math.sin(Math.PI * Math.min(1, u * 0.93)) * u ** 0.6;
+            const q = i / m, u = q <= 1 ? q : 2 - q, w = (q <= 1 ? 1 : -1) * 0.21 * Math.sin(Math.PI * Math.min(1, u * 0.93)) * u ** 0.6;
             const y = root[1] + (fy - root[1]) * u, x = Math.abs(root[0]) + (fs - Math.abs(root[0])) * u;
             pts.push(at(e * Math.max(x + w / 5.6, archAt(y) + 0.012), y, s * (h + 0.03)));
           }
-          for (let i = 0; i < pts.length - 1; i++) if (pts[i].distanceTo(pts[i + 1]) > 0.02) beam(pts[i], pts[i + 1], 0.045, shade);
+          for (let i = 0; i < pts.length - 1; i++) if (pts[i].distanceTo(pts[i + 1]) > 0.02) beam(pts[i], pts[i + 1], 0.07, dark);
         }
       }
     };
-    plates(1);
+    plates(1); if (fans) plates(-1);
     // the small oval plate in the middle panel
     const c = at(0, 6.15, h + 0.02), m = 14;
     for (let i = 0; i < m; i++) {

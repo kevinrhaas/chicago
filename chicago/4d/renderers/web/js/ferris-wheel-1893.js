@@ -147,6 +147,25 @@ export function createCustom(building, ground, confidence, detail, access={}) {
     }
     indices.push(k,k+1,k+2,k,k+2,k+3);
   }
+  // A turned fitting about a vertical line: [height, radius] from the bottom up.
+  function turned(x,z,rings,sides,tint) {
+    rgb.setHex(tint);
+    for (let j=1;j<rings.length;j++) {
+      const [h0,r0]=rings[j-1],[h1,r1]=rings[j], dh=h1-h0, dr=r1-r0, l=Math.hypot(dh,dr);
+      if (!l) continue;
+      const k=positions.length/3;
+      for (let i=0;i<=sides;i++) {
+        const t=i%sides*2*Math.PI/sides, a=Math.sin(t), b=Math.cos(t);
+        for (const [h,r] of [[h0,r0],[h1,r1]]) {
+          positions.push(x+a*r,h,z+b*r); normals.push(a*dh/l,-dr/l,b*dh/l); colors.push(rgb.r,rgb.g,rgb.b);
+        }
+        if (i===sides) continue;
+        const q=k+2*i;
+        if (r0) indices.push(q,q+2,q+3);
+        if (r1) indices.push(q,q+3,q+1);
+      }
+    }
+  }
   // Keep both leaves in the stationary batch. Record the hinge and
   // vertex span while stamping so we can swing just the selected gate.
   const leaves=[];
@@ -155,7 +174,7 @@ export function createCustom(building, ground, confidence, detail, access={}) {
     draw();
     leaves.push({index,sign,side,x,z,first,end:positions.length/3});
   }
-  ferrisStation({access,e,n,base,box,beam,face,light,levels:platformLevels,gateLeaf});
+  ferrisStation({access,e,n,base,box,beam,face,turned,light,levels:platformLevels,gateLeaf});
   const works = steelwork({ positions, normals, colors, indices, rgb, light });
   // The forged axle: 32 inches through and 45 feet long.
   hub(0, 32 * foot / 12, 45 * foot, edge);
