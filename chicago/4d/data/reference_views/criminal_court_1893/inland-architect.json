@@ -1,0 +1,41 @@
+{
+ "structure_id": "criminal_court_1893",
+ "module": "criminal-court",
+ "source_id": "inland_architect_1893_criminal_court",
+ "photo": "inland-architect.jpg",
+ "sun_uvy": [
+  -0.55,
+  -0.75,
+  0.7
+ ],
+ "solve": "The three street corners of the 205 by 75 foot plan and four level lines; verticals kept upright. Every window is then read back through the camera.",
+ "credit": "The Inland Architect, March 1893; Otto H. Matz, architect",
+ "image_px": [
+  2022,
+  1470
+ ],
+ "principal_px": [
+  765.86,
+  1315.11
+ ],
+ "focal_px": 3198.02,
+ "eye": [
+  50.51,
+  -114.951,
+  1.643
+ ],
+ "yaw_deg": 323.7067,
+ "fit": {
+  "points": 15,
+  "mean_px": 2.2,
+  "worst_px": 9.0
+ },
+ "others": [
+  {
+   "module": "county-jail",
+   "e": 0,
+   "n": 0,
+   "deg": 0
+  }
+ ]
+}

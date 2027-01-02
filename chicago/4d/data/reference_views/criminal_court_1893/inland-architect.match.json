@@ -1,0 +1,11 @@
+{
+  "structure_id": "criminal_court_1893",
+  "view": "inland-architect",
+  "model": "renderers/web/js/city-1893/criminal-court.js",
+  "model_sha256": "60d843f7b35385ea9192024d76059df6deeb7d4cc163cc82ac72e80cd4530fab",
+  "camera_sha256": "813fa4f955ca8f204601128edc587fd5daf7cfb06fa85d9942b86c6b1a33e58d",
+  "photo_sha256": "42d5a4088dd921716dbf792cc554a969cb8ed098a3f82e5fdb208c4de42b057b",
+  "side_by_side": "../../../../../tmp/cc/inland-architect-side-by-side.jpg",
+  "verdict": "unreviewed",
+  "differences": []
+}
