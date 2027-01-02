@@ -14264,9 +14264,10 @@
     {
       "id": "fire_guard",
       "label": "Fire and Guard Station by the Government Building",
-      "note": "Union News mark a. The height, finishes and roof shape are approximate.",
+      "note": "Union News mark a. Official Views plate 54 shows its west corner over the Wooded Island: two storeys, engine doors, grouped round-headed windows and a balustrade. Its solved camera gives the height. The other sides, the doors and the colours are made up.",
       "source_ids": [
-        "union_news_jackson_park_1893"
+        "union_news_jackson_park_1893",
+        "official_views_columbian_1893"
       ],
       "parts": [
         {
@@ -14306,7 +14307,7 @@
               -11326.668
             ]
           ],
-          "height_m": 7,
+          "height_m": 12,
           "style": "gable",
           "wall": "#e7d5b5",
           "roof": "#505b6a"
@@ -14988,9 +14989,10 @@
     {
       "id": "army_hospital",
       "label": "Army Hospital",
-      "note": "Union News mark o. The height, finishes and roof shape are approximate.",
+      "note": "Union News mark o. Official Views plate 54 shows a two-storey block under a hipped roof and a low wing with a veranda. Its solved camera gives the heights. The other sides and the colours are made up.",
       "source_ids": [
-        "union_news_jackson_park_1893"
+        "union_news_jackson_park_1893",
+        "official_views_columbian_1893"
       ],
       "parts": [
         {
@@ -15062,7 +15064,7 @@
               -11299.932
             ]
           ],
-          "height_m": 7,
+          "height_m": 13,
           "style": "hall",
           "wall": "#ede6d3",
           "roof": "#537167"
