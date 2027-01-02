@@ -6424,6 +6424,22 @@ async function boot() {
     ...(api.contextCity?.cityTraffic?.bodies?.() ?? []),   // T-4404: 1933's cars and streetcars
     // T-4415: and the 1893 rolling chairs with their attendants
     ...(api.contextCity?.rollingChairs?.bodies?.() ?? [])] });
+  // T-4957: dust off the dry earth streets behind the teams and riders, and spray where anything
+  // that rolls or trots meets a drawn puddle, in every year (street-traces.js).
+  api.streetTraces = null;
+  if (streetGrid.grid || !YEAR.startsWith('1893')) import('./street-traces.js').then(({ createStreetTraces, streetMovers }) => {
+    const ground = (e, n) => streetGrid.carriagewayHeight?.(e, n) ?? profiledGroundHeight(terrain, decks, e, n);
+    api.streetTraces = createStreetTraces({ year: YEAR, scene: scene3d, world, tier: detailLevel, coarse: lowMem || detailLevel === 'light',
+      heightAt: (e, n) => api.roadHeight1871?.(e, n) ?? ground(e, n),
+      ground: { streets: loaded.index?.streets ?? [], yards: api.yards, grid: streetGrid.grid, surfaces: streetGrid.surfaces,
+        cityRows: YEAR === '1871' ? () => api.contextCity?.streetRows?.() : null,
+        // Off the earth: a bridge's planks, the river tunnels' floor.
+        decked: (e, n) => (YEAR === '1871' ? api.contextCity?.viaductHeight?.(e, n) != null || api.bridgeHeight1871?.(e, n) != null
+          : decks.length > 0 && ground(e, n) > terrain.surfaceHeight(e, n) + .12) },
+      buildings: (e, n) => api.contextCity?.footprintsNear?.(e, n) ?? [],
+      movers: streetMovers({ teams: () => api.townTransport?.actors, hauled: () => api.horseRailway, riding: () => api.riding,
+        cars: () => api.contextCity?.cityTraffic?.vehicles }) });
+  }).catch((error) => { problems.push(`street traces: ${error.message}`); });
   // T-4404: and the cars and streetcars stop for the people (and the visitor) in their way.
   api.contextCity?.cityTraffic?.setBlockers?.(cityTrafficBlockers);
   const keepOffWay = (e, n) => !!api.trains1871?.trainAt?.(e, n, TRAIN_KEEP_OFF_M) || api.teamBodies.at(e, n);
@@ -13833,6 +13849,11 @@ async function boot() {
     api.townTransport?.refreshInteractions();
     // T-3806: the horse cars on their runs (their own clock, the scene's hour).
     api.horseRailway?.update(visualDt, camera.position, { paused: animationHold || gateOpen || document.hidden });
+    // T-4957: after the last of them has moved (the 1933 cars moved with their city, above).
+    if (api.streetTraces && api.weather) api.streetTraces.update(visualDt, camera.position, { wet: api.weather.wetness.wet,
+      puddles: api.weather.wetness.puddles, rain: api.weather.current.falling ? api.weather.current.intensity : 0,
+      snow: seasonUniforms.uChiSnow.value, paused: animationHold || gateOpen || document.hidden, reducedMotion: transportReducedMotion.matches,
+      hidden: confidence.hidden.reconstructed || !shownLayers.vehicles });
     // T-3945: the 1871 trains on their timetable (their own clock from the scene's hour).
     // T-3945 ride: the train the visitor drives, and the car they stand by, before the trains move;
     // after, the eye on its seat or on its way aboard or off.
