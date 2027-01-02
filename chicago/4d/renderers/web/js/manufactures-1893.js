@@ -961,7 +961,7 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab,ro
     round(()=>{for(let i=0;i<rim.length;i++) for(let j=0;j<steps;j++) {
       const a=rim[i],b=rim[(i+1)%rim.length],t=j/steps,u=(j+1)/steps;
       const v=(p,k)=>{const [x,z,y]=sky(p,k);return pt(x,z,y);};
-      const tone=j===steps-1?'#92938b':j%2?'#7e827d':'#868983';
+      const tone=j===steps-1?'#a39d90':j%2?'#8e897e':'#979286';
       if(j===steps-1) inside(tone,v(a,t),v(b,t),v(b,1)); else inside(tone,v(a,t),v(b,t),v(b,u),v(a,u));
     }},50);
   }

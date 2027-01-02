@@ -258,7 +258,8 @@ const colour = /* glsl */`
         bool hallWall = abs(normalize(vFairWN).y) <= 0.22;
         fairK *= (1.0 - vFairFinish.y) * (1.0 - vFairFinish.z) * (1.0 - vFairFinish.w);
         // T-4615: a staff hall's wall is plaster whatever its tone (staff-halls-1893.js).
-        if (fairK < 0.05 || (hallWall && hallLum > 0.3 && hallSat < 0.35) || (hallWall && vFairStaffHall > 0.5)) fairLayer = -1;
+        // So are its soffits and vaults, which look down.
+        if (fairK < 0.05 || (hallWall && hallLum > 0.3 && hallSat < 0.35) || (vFairStaffHall > 0.5 && normalize(vFairWN).y <= 0.22)) fairLayer = -1;
         // a pale hall roof is painted tin, not shingle; a green one (no foliage under this
         // coat) is painted or weathered metal too
         else if (fairLayer == ${L.shingle} && hallLum > 0.3) fairLayer = ${L.metal};
