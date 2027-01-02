@@ -60,6 +60,10 @@ The crops below use pixels measured from the upper left of the unscaled scans. C
 - **Electricity.** In the 4535 × 3625 scan of [plate 28](https://www.gutenberg.org/files/22847/22847-h/images/028.jpg), take a 386 × 503 crop at (2580, 1510). The right jamb light has a sill at about row 402, a short divided sash near row 370 and a segmental hood above the brackets. The [oblique entrance photograph](<https://commons.wikimedia.org/wiki/File:Electricity_Building_%283409425521%29.jpg>) shows the openings behind the arch. The tilt of the sash, its repetition on the opposite side and the 0.93 m lower and 0.46 m upper recesses around the niche are inferred.
 - **Manufactures.** In the 4575 × 3595 scan of [plate 5](https://www.gutenberg.org/files/22847/22847-h/images/005.jpg), a 631 × 680 crop at (1850, 1190) shows a diagonal pattern beneath the inner round lights. [Plate 3](https://www.gutenberg.org/files/22847/22847-h/images/003.jpg) shows a similar band above the west doors and panels receding into the vault. The lattice spacing, two rows of coffers on the corner returns, three at the main entrance and the 0.13 m coffer depth are estimates. Light shades the panel faces and simplifies the rail. Full models the continuous bevels and open lattice.
 
+## Corrections from plates 15, 23, 24, 25, 33 and 115 (January 2027)
+
+Machinery's ribbed vault now shows beside its corner domes, with a pale upper roof, winged figures on the gables and a dark loggia behind the columns. Agriculture's north portico stands 2.5 m forward of its wings, inside the surveyed footprint, and its roof groups are as tall as the attic. The globes over its corners stay: Jackson's north-west corner view and plate 18 both show them. Administration's court and canal entrances are dark, as in plates 23 and 25, and the north one is pale, as in plate 33. Depths and the figures' modelling are estimates.
+
 ## Repeat the checks
 
 Run `node tools/test_honor_views_1893.mjs` to check the entrance sections, gallery rail, glazing and coffer depths in Full and Light.

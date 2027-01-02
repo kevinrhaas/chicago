@@ -215,15 +215,17 @@ export function drawMachinery(record, datum, bottom, pen) {
     // Cut the arch through to a dark inner door. The outer fillet and
     // soffit follow the same curve. The raised gallery sits on its crown.
     panel(l,r,t,base,6.49,dark);
-    panel(l,r,t,6.49,17.6,corner?'#ded2bb':'#cfc4ae');
+    panel(l,r,t,6.49,17.6,corner?'#ded2bb':'#5b5348');
     for (let i=0;i<n;i++) {
       const x=l+(i+.5)*bay, w=corner?(i===1?1.95:1.64):bay*.36, spring=corner?3.54:3.82;
       glass(x-w,x+w,t-.036,.04,4.72,true,'#82654a');
       if (corner) galleryBay(x,t,i===1);
-      else glass(x-.99,x+.99,t-.04,7.01,12.64,false,'#847e6f');
+      else glass(x-.99,x+.99,t-.04,7.01,12.64,false,'#45413a');
+      // Plate 24: the loggia is in deep shade, and only a pilaster behind each column shows.
+      if (!corner && !light && i) panel(x-bay/2-.34,x-bay/2+.34,t-.1,6.55,16.53,'#978c7a');
       if (!light && !corner) {
-        glass(x-1,x+1,t-.04,13.02,15.38,false,'#736c60');
-        panel(x-1.13,x+1.13,t-.08,15.37,15.57,stone);
+        glass(x-1,x+1,t-.04,13.02,15.38,false,'#45413a');
+        panel(x-1.13,x+1.13,t-.08,15.37,15.57,'#978c7a');
       }
       for (const s of signs) {
         const edge=x+s*w, end=x+s*bay/2;
@@ -401,7 +403,7 @@ export function drawMachinery(record, datum, bottom, pen) {
       const [u,v]=pt(i+.5,2.81);
       profile(u,v,5,[[48.17,.3],[48.97,.38,trim],[50.24,.042,stone]]);
     }
-    statue(x,z,56.05,3.95,north);
+    statue(x,z,56.05,3.95,true);
   }
 
   // Stroke lettering follows the flat east lintel and the curved northern one.
@@ -705,7 +707,10 @@ export function drawMachinery(record, datum, bottom, pen) {
 
   // The three arched train-house roofs run east–west. The end screens
   // stand behind the court galleries, with a raised roof monitor above.
-  function vault(x,w) {
+  // Plate 24: the curved vault shows for ten bays beside each corner dome, ribbed with standing
+  // seams, before the pitched roof begins behind a gable with a winged figure on its peak.
+  const NAVE=34, sheets=['#b4b6ab','#a9aca1'], tin='#dcdcd0';
+  function vault(x,w,seams) {
     const start=12.5,end=W-5;
     const n=light?10:18;
     block(x-w,x+w,start,end,18.28,18.67,metal);
@@ -715,7 +720,7 @@ export function drawMachinery(record, datum, bottom, pen) {
     }
     for(let i=0;i<n;i++) {
       const p=arch(i,start), q=arch(i+1,start);
-      face(i%2?roof:metal,p,arch(i,end),arch(i+1,end),q);
+      face(sheets[i%2],p,arch(i,end),arch(i+1,end),q);
       face('#aab4ae',[x,start,18.67],p,q);
       face(metal,[x,end,18.67],arch(i+1,end),arch(i,end));
       face(stone,arch(i,start-.095,.87),arch(i,start-.095,1.01),
@@ -742,7 +747,15 @@ export function drawMachinery(record, datum, bottom, pen) {
     // vault, leaving its ends exposed on both sides of the crossing.
     lift=TALLER.roof;
     const half=w*.939, eave=half-2.06, ridge=30.97;
-    for (const [a,b] of [[23,W/2-32],[W/2+32,W-23]]) {
+    if (seams && !light) {
+      lift=null;
+      for (const [f,t] of [[start,NAVE],[W-NAVE,end]]) for (let z=f+.8;z<t;z+=1.3) for (let i=0;i<n;i++) {
+        const p=arch(i,z-.05,1.006),q=arch(i+1,z-.05,1.006);
+        face(rib,p,arch(i,z+.05,1.006),arch(i+1,z+.05,1.006),q);
+      }
+      lift=TALLER.roof;
+    }
+    for (const [a,b] of [[NAVE,W/2-32],[W/2+32,W-NAVE]]) {
       for(const s of signs) {
         const front=s===1?a:b, rear=s===1?b:a;
         function course(u,h,v,k,color) {
@@ -762,7 +775,7 @@ export function drawMachinery(record, datum, bottom, pen) {
         }
         course(half+.31,23.85,eave,24.96,metal);
         course(eave,24.96,eave,25.72,zinc);
-        course(eave+.2,25.65,0,ridge,'#929580');
+        course(eave+.2,25.65,0,ridge,tin);
         course(.17,ridge-.08,.17,ridge+.21,rib);
         for(let j=0;j<=12;j++) {
           const z=a+j*(b-a)/12,u=x+s*(eave+.24);
@@ -779,6 +792,7 @@ export function drawMachinery(record, datum, bottom, pen) {
         face(zinc,[x-r,f,23.85],[x+r,f,23.85],[x+u,f,24.96],[x-u,f,24.96]);
         panel(x-u,x+u,f,24.96,25.72,trim);
         face(ivory,[x-u,f,25.72],[x+u,f,25.72],[x,f,ridge]);
+        if (Math.abs(f-W/2)>40) statue(x,f+(f===a?.7:-.7),ridge+.1,4.2,true);
       }
     }
     // The crossing below each louvred lantern has a wide, canted
@@ -843,5 +857,5 @@ export function drawMachinery(record, datum, bottom, pen) {
   side=1;arcade(1.3,18.7,3,1.16,true);
   side=2;arcade(W-18.7,W-1.3,3,1.16,true);
   side=3;
-  for(const center of [D/2-42.9,D/2,D/2+42.9]) vault(center,20.71);
+  for(const center of [D/2-42.9,D/2,D/2+42.9]) vault(center,20.71,center!==D/2);
 }

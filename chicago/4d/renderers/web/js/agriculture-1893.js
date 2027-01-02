@@ -167,7 +167,9 @@ export function drawAgriculture(record, datum, bottom, { light, strip, vertex, s
     for(const s of [-1,1]) tube([at(.765,s*.142),at(.61,s*.172,-.03),at(.47,s*.15,-.085)],
       [.042*h,.035*h,.03*h],wall,6);
   }
-  function group(x,y,z,h) {
+  // Plates 15 and 115: two great beasts with their driver on every pier, as tall as the attic behind them,
+  // the team rearing on one pier and standing on the next.
+  function group(x,y,z,h,rear=0) {
     // Relief groups above the paired piers. Keep a break in the silhouette
     // below each of the two animal bodies.
     figure(x,y,z,h);
@@ -175,9 +177,9 @@ export function drawAgriculture(record, datum, bottom, { light, strip, vertex, s
     // head toward the corner, and four round legs.
     const n=light?5:8;
     for(const s of [-1,1]) {
-      const u=x+s*h*.47, w=.22*h, at=(dx,t,dz=0)=>[u+s*dx*w,y+t*h,z+dz*w];
+      const u=x+s*h*.47, w=.26*h, at=(dx,t,dz=0)=>[u+s*dx*w,y+(t+rear*.19*(dx+.9)*(t>.3?1:.55+.45*Math.sign(-dx)))*h,z+dz*w-.1*h*rear*(dx+1)];
       tube([at(-1.02,.44),at(-.8,.43),at(-.2,.41),at(.45,.42),at(.86,.45)],
-        [.07*h,.13*h,.145*h,.15*h,.1*h],wall,n);
+        [.08*h,.15*h,.16*h,.17*h,.12*h],wall,n);
       tube([at(.7,.47),at(.98,.6),at(1.16,.71)],[.105*h,.075*h,.055*h],wall,n);
       tube([at(1.08,.73),at(1.34,.665),at(1.56,.6)],[.06*h,.052*h,.034*h],wall,n);
       for(const j of [-1,1])for(const k of light?[0]:[-1,1])
@@ -253,6 +255,7 @@ export function drawAgriculture(record, datum, bottom, { light, strip, vertex, s
       }
     }
   }
+  let piers=0;
   function pier(l,r,rich) {
     const x=(l+r)/2;
     box(l,r,1.71,5.02,base,18.18,wall);
@@ -264,7 +267,7 @@ export function drawAgriculture(record, datum, bottom, { light, strip, vertex, s
       else panel(u-.62,u+.62,1.14,.35,15.62,stone);
     }
     if(rich) {
-      group(x,19.86,2.1,4.43);
+      group(x,19.86,2.1,5.5,piers++%2);
       if(!light) {
         garland(l,r,15.34,1.38,3);
         panel(x-1.74,x+1.74,1.6,10.07,13.55,shadow);
@@ -420,13 +423,19 @@ export function drawAgriculture(record, datum, bottom, { light, strip, vertex, s
         }
       }
     }
-    // The four shafts stand in front of the deeply shaded entrance screen.
+    // The four shafts stand in front of the deeply shaded entrance screen. Plates 15 and 115 show the
+    // north portico well out from the wings; it stands forward to the surveyed line, with a pier at each side.
+    const P=main?2.5:0;
+    if (main) {
+      box(x-width,x+width,-.9-P,1.9,base,.3,stone);
+      for (const s of [-1,1]) column(x+s*span,1.7,.36,15.6,.72,false);
+    }
     for(const s of [-1,-.37,.37,1]) {
-      column(x+s*span,1.54,.36,15.6,.762,true);
+      column(x+s*span,1.54-P,.36,15.6,.762,true);
       if(main) {
         const t=x+s*span;
-        box(t-.95,t+.95,.38,1.16,18.13,19.44,stone);
-        figure(t,19.44,.68,3.82);
+        box(t-.95,t+.95,.38-P,1.16-P,18.13,19.44,stone);
+        figure(t,19.44,.68-P,3.82);
       }
     }
     if(main) northScreens(x,span);
@@ -444,9 +453,9 @@ export function drawAgriculture(record, datum, bottom, { light, strip, vertex, s
         panel(u-r,u+r,6.58,3.45,3.77,stone);
       }
     }
-    box(x-width,x+width,.33,2.34,15.59,18.13,wall,true);
-    panel(x-width,x+width,.21,16.51,17.62,shadow);
-    if(!light) garland(x-width,x+width,17.33,.18,13);
+    box(x-width,x+width,.33-P,2.34,15.59,18.13,wall,true);
+    panel(x-width,x+width,.21-P,16.51,17.62,shadow);
+    if(!light) garland(x-width,x+width,17.33,.18-P,13);
     if(main || !light) {
       const rad=span*.372;
       const segments=light?8:14;
@@ -460,22 +469,23 @@ export function drawAgriculture(record, datum, bottom, { light, strip, vertex, s
         panel(x+d-.045,x+d+.045,6.3,9.12,9.12+Math.sqrt(rad*rad-d*d),shadow);
       }
     }
-    panel(x-width,x+width,.17,17.64,18.1,edge);
+    panel(x-width,x+width,.17-P,17.64,18.1,edge);
     const n=light?14:27;
     for(let j=0;j<n;j++) {
       const u=x-width+(j+.5)*2*width/n;
-      panel(u-.17,u+.17,.09,17.35,17.74,wall);
+      panel(u-.17,u+.17,.09-P,17.35,17.74,wall);
     }
     if(main) {
-      box(x-width,x+width,.97,3.33,18.13,low,wall);
+      box(x-width,x+width,.97-P,3.33,18.13,low,wall);
       for(const s of [-1,0,1]) {
         const u=x+6.83*s;
-        panel(u-2.37,u+2.37,.88,20.12,22.87,stone);
-        panel(u-2.19,u+2.19,.78,20.33,22.64,wall);
+        panel(u-2.37,u+2.37,.88-P,20.12,22.87,stone);
+        panel(u-2.19,u+2.19,.78-P,20.33,22.64,wall);
       }
-      figure(x,high,.92,3.14);
+      figure(x,high,.92-P,3.14);
     }
-    gable(x,low,width,high-low,.47,true,!main);
+    if (main) box(x-width,x+width,.3-P,3.3,low-.28,low+.03,stone,true);      // the floor the pediment stands on
+    gable(x,low,width,high-low,.47-P,true,!main);
   }
 
   // Jackson's front elevation shows 3 triplets per wing, tall paired
