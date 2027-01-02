@@ -405,9 +405,16 @@ function buildBackCollar(lapels, body, shirt, lod, tops = null) {
  * its middle stands over it (`lift` less `sink`, 0.5 mm): seen edge-on it is a low ridge on the
  * cloth, not a strip off it (tools/test_human_h22_round12.mjs: John's outer edge points more than
  * 0.5 mm off his posed coat, 437 of 568 before, 103 after). Its two faces turn no more sharply than
- * a walk's armpit allows (tools/test_human_drape.mjs, the coachman's folds). */
+ * a walk's armpit allows (tools/test_human_drape.mjs, the coachman's folds).
+ * People H22 round 15 (T-4727; the round 14 review, john-turn-f05 and -f06: black slits along the top
+ * of the shoulder seam): the groove narrowed to its tip over `taper` 2 rows at an open end, but its two
+ * faces kept their full turn to the last row, so each end was a short, steep notch facing away from
+ * the light. It now narrows over 4 rows and the faces' turn fades with it (as the square of the
+ * groove's width there), so an end lies shaded as the cloth: John's end-row points standing over the
+ * cloth with their shading more than 12 degrees off it, 69 before, 25 after
+ * (tools/test_human_h22_round15.mjs, Node only). */
 export const SEAMED = /(frock_coat_body|coat_body|tailcoat_body)_lod0$/;
-export const SEAM = Object.freeze({ half: 0.0016, lift: 0.0009, sink: 0.0004, tilt: 0.45, step: 0.008, gap: 0.03, edge: -0.0005, taper: 2, tip: 0.15 });
+export const SEAM = Object.freeze({ half: 0.0016, lift: 0.0009, sink: 0.0004, tilt: 0.45, step: 0.008, gap: 0.03, edge: -0.0005, taper: 4, tip: 0.15 });
 /* People H22 round 13 (the round 12 review, john-turn-f05/f06: the shoulder still "torn"): drawn on
  * the build server, the shoulder seam ran on over the armhole onto the sleeve head, so the two crossed
  * in an X on top of the shoulder, and each open seam stopped in a square end whose groove showed as a
@@ -494,10 +501,12 @@ function groove(S, pts, A, closed = false) {
   for (let i = 0; i < m; i++) {
     const p = pts[i], a = pts[closed ? (i - 1 + m) % m : Math.max(0, i - 1)], b = pts[closed ? (i + 1) % m : Math.min(m - 1, i + 1)], here = S.at(p);
     const n = here ? here.n : [0, 0, 1], t = unit([b[0] - a[0], b[1] - a[1], b[2] - a[2]]), sv = unit(cross(n, t));
-    const nl = unit([n[0] - C.tilt * sv[0], n[1] - C.tilt * sv[1], n[2] - C.tilt * sv[2]]), nr = unit([n[0] + C.tilt * sv[0], n[1] + C.tilt * sv[1], n[2] + C.tilt * sv[2]]);
+    const e = closed ? 1 : C.tip + (1 - C.tip) * smooth01(Math.min(i, m - 1 - i) / C.taper);
+    // (round 15) the faces' turn fades out with the groove toward an open end, so the end lies shaded as the cloth
+    const tl = C.tilt * (closed ? 1 : ((e - C.tip) / (1 - C.tip)) ** 2);
+    const nl = unit([n[0] - tl * sv[0], n[1] - tl * sv[1], n[2] - tl * sv[2]]), nr = unit([n[0] + tl * sv[0], n[1] + tl * sv[1], n[2] + tl * sv[2]]);
     // Four points a row: outer left, inner left, inner right, outer right (inner pair shares a place).
     const lift = (k) => [p[0] + n[0] * k, p[1] + n[1] * k, p[2] + n[2] * k];
-    const e = closed ? 1 : C.tip + (1 - C.tip) * smooth01(Math.min(i, m - 1 - i) / C.taper);
     const ol = lift(C.edge), mid = lift(C.edge + (C.lift - C.sink - C.edge) * e), or = lift(C.edge);
     const sk = [], sw = []; S.skinAt(p, sk, sw);
     for (const [q, nn, off] of [[ol, nl, C.half * e], [mid, nl, 0], [mid, nr, 0], [or, nr, -C.half * e]]) {
@@ -1658,46 +1667,78 @@ export const RUFFLE = Object.freeze({ piece: /apron_strap_frills(_lod\d+)?$/, st
  * width there), not over half of the narrower strip: a steeper ease folded the strip along itself
  * on a raised arm (59 new creases at the near level against the bound of 40; 25 with the ease kept).
  * The weights are as round 11 left them (round 12's outer-edge weights folded it on a reach). */
-/** An apron strap and its frill held off the arm over the top of the shoulder (T-4728). The figures are bound with the arms
- *  out from the sides; over the top of the shoulder the bodice, the strap sewn on it and the frill gathered along the strap all
- *  carry about half the upper arm (0.55 at the near level), so with the arms down at her sides that cloth swings out and up
- *  round the shoulder joint, the strap furthest, standing a centimetre over the bodice: the 3.5 cm strap, the same width the
- *  whole way over the shoulder as it is bound, came out 9.3 cm wide on the top of the shoulder, its outer edge 157 mm from her
- *  middle (the shoulder joint is at 159 mm) and the frill's at 166 mm, a corner out over the sleeve head from the front
- *  (collars/mary-apron-bib-front and -three-quarter, rounds 9 to 14; laying the strap lower and drawing its edge in, round
- *  14, brought the frill 4 mm in). Over the top of the shoulder (angle about its middle within `full` degrees of straight up,
- *  easing out by `none`) `share` of each point's upper-arm weight above `keep` goes to its collarbone, so the strap and frill
- *  stay along the shoulder's line as the arm comes down. Not within `clear` of a collar the strap crosses (`over`): the strap
- *  is one face across, and a point held beside a collar drew its face down through it on a raised arm (share 0.55: 21% of
- *  the strap over her collar came through on a reach up, against the bound of 5%, tools/test_human_neckwear_motion.mjs).
- *  The frill takes the same after it is gathered, so it stays on the strap's edge. */
-export const STRAP_HOLD = Object.freeze({ share: 0.45, full: 15, none: 40, keep: 0.15, over: /collar(_lod\d+)?$/, clear: [0.01, 0.03] });
-function holdOffArm(mesh, yc, over = []) {
-  const C = STRAP_HOLD, geo = mesh.geometry, si = geo.attributes.skinIndex, sw = geo.attributes.skinWeight, bones = mesh.skeleton?.bones ?? [];
-  if (!si || !sw || !bones.length) return 0;
-  const at = new Map(bones.map((b, i) => [b.name, i])), P = bindPositions(mesh), c0 = Math.cos(C.none * Math.PI / 180), c1 = Math.cos(C.full * Math.PI / 180);
-  const O = over.map((m) => bindPositions(m));
-  const free = (i) => { let best = Infinity; const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2]; for (const Q of O) for (let j = 0; j < Q.length; j += 3) { const dx = Q[j] - x; if (dx * dx > best) continue; const d = dx * dx + (Q[j + 1] - y) ** 2 + (Q[j + 2] - z) ** 2; if (d < best) best = d; } return smooth01((Math.sqrt(best) - C.clear[0]) / (C.clear[1] - C.clear[0])); };
-  let n = 0;
-  for (let i = 0; i < si.count; i++) {
-    const a = Math.atan2(P[i * 3 + 2], P[i * 3 + 1] - yc); let up = smooth01((Math.cos(a) - c0) / (c1 - c0)); if (!(up > 0)) continue;
-    if (O.length) { up *= free(i); if (!(up > 0)) continue; }
-    const s = P[i * 3] > 0 ? 'l' : 'r', arm = at.get(`upperarm_${s}`), cl = at.get(`clavicle_${s}`); if (arm === undefined || cl === undefined) continue;
-    const w = [0, 1, 2, 3].map((k) => sw.getComponent(i, k)), b = [0, 1, 2, 3].map((k) => si.getComponent(i, k)), ka = b.indexOf(arm); if (ka < 0 || !(w[ka] > 0)) continue;
-    const take = Math.max(0, w[ka] - C.keep) * C.share * up; if (!(take > 1e-4)) continue; w[ka] -= take;
-    // (no collarbone among its four: the least of the others gives its place, its weight to the largest left)
-    let kc = b.indexOf(cl); if (kc < 0 || !(w[kc] > 0)) {
-      kc = -1; for (let k = 0; k < 4; k++) if (k !== ka && (kc < 0 || w[k] < w[kc])) kc = k;
-      if (w[kc] > 0) { let kb = -1; for (let k = 0; k < 4; k++) if (k !== kc && (kb < 0 || w[k] > w[kb])) kb = k; w[kb] += w[kc]; }
-      b[kc] = cl; w[kc] = 0;
+/* People H22 round 15 (T-4728; the round 14 review, mary-apron-bib-front and -three-quarter: the
+ * frill's corners still sit past the shoulder onto the sleeve). The strap is an even 4 cm wide in its
+ * bind pose, but over the top of the shoulder its outer half is weighted to the upper arm as much as
+ * the bodice under it, so when the arm comes down that half swings out and up with the sleeve: posed,
+ * the strap is 9.5 cm across there and its outer edge stands 157 mm from her middle, level with the
+ * shoulder joint, with the frill gathered along that edge past it (166 mm). Round 14 moved weight off
+ * the arm instead; the bodice still swung out under the strap and the frill, and came through the
+ * frill (346 points at the near level; the ragged edge in review run 53286679359). So the strap is
+ * narrowed where it crosses the shoulder, in the bind pose: each point, by its share of the way across
+ * the strap (measured from its inner edge in slices of `bin` round the shoulder), moves in along the
+ * bodice by `narrow` of that, fully where the cloth faces within `full` degrees of straight up and not
+ * at all past `none`, at its own height over the bodice, and takes the bodice's weights where it now
+ * lies. Its outer edge then lies where the bodice swings less, the frill is gathered along that edge
+ * as before (its weights read from the same bodice), and the strap runs down the chest and back at
+ * its full width. At the levels in `clearAt` (the nearest, whose rebuilt collar lies close over the
+ * strap at the neck) a point within `clear` of the collar is left where it was: narrowed there the
+ * strap came through the collar on a turn, a breath and a reach (up to 22% of its points against the
+ * bound of 5%, tools/test_human_neckwear_motion.mjs); the coarser levels keep the whole narrowing
+ * and pass without it. */
+export const STRAP_NARROW = Object.freeze({ narrow: 0.55, full: 15, none: 40, bin: 2.5 * Math.PI / 180, over: /collar(_lod\d+)?$/, clear: [0.01, 0.03], clearAt: [0] });
+function narrowStrap(strap, under, yc, over = []) {
+  const C = STRAP_NARROW, W = weldMeshes([strap]), G = W.G, P0 = Float64Array.from(W.P), S = surfaceOf(under);
+  // a collar over the strap: the strap is left as it was within `clear` of it
+  const O = over.map((m) => bindPositions(m)), free = (p) => { let best = Infinity; for (const Q of O) for (let j = 0; j < Q.length; j += 3) { const d = (Q[j] - p[0]) ** 2 + (Q[j + 1] - p[1]) ** 2 + (Q[j + 2] - p[2]) ** 2; if (d < best) best = d; } return smooth01((Math.sqrt(best) - C.clear[0]) / (C.clear[1] - C.clear[0])); };
+  const geo = strap.geometry, si = geo.attributes.skinIndex, sw = geo.attributes.skinWeight, nrm = geo.attributes.normal, bytes = sw.normalized && sw.array.constructor === Uint8Array, c0 = Math.cos(C.none * Math.PI / 180), c1 = Math.cos(C.full * Math.PI / 180);
+  const toW = new THREE.Matrix3().getNormalMatrix(strap.bindMatrix), toBind = new THREE.Matrix3().getNormalMatrix(strap.bindMatrix.clone().invert()), turn = new THREE.Quaternion(), v = new THREE.Vector3();
+  const out = [];
+  for (const side of [1, -1]) {
+    const mine = []; for (let g = 0; g < G; g++) if (side * P0[g * 3] > 0) mine.push(g);
+    if (mine.length < 8) continue;
+    const ang = new Map(); let b0 = Infinity, b1 = -Infinity;
+    for (const g of mine) { const a = Math.atan2(P0[g * 3 + 2], P0[g * 3 + 1] - yc); ang.set(g, a); b0 = Math.min(b0, Math.floor(a / C.bin)); b1 = Math.max(b1, Math.floor(a / C.bin)); }
+    const nb = b1 - b0 + 1, lo = new Float64Array(nb).fill(Infinity), hi = new Float64Array(nb).fill(-Infinity);
+    for (const g of mine) { const b = Math.floor(ang.get(g) / C.bin) - b0, x = side * P0[g * 3]; lo[b] = Math.min(lo[b], x); hi[b] = Math.max(hi[b], x); }
+    // bins with no band across them (a lone point, or none) take their neighbours' edges
+    const ok = [...lo.keys()].filter((b) => hi[b] - lo[b] > 0.004); if (ok.length < 4) continue;
+    const fill = (A) => { const B = Float64Array.from(A); for (let b = 0; b < nb; b++) if (!ok.includes(b)) { let p = -1, q = -1; for (const k of ok) { if (k < b) p = k; else if (q < 0) q = k; } B[b] = p < 0 ? A[q] : q < 0 ? A[p] : A[p] + (A[q] - A[p]) * (b - p) / (q - p); } return B; };
+    const L = fill(lo), H = fill(hi);
+    const at = (A, a) => { const f = a / C.bin - b0 - 0.5, b = Math.max(0, Math.min(nb - 1, Math.floor(f))), c = Math.min(nb - 1, b + 1), t = Math.max(0, Math.min(1, f - b)); return A[b] + (A[c] - A[b]) * t; };
+    let n = 0, most = 0;
+    for (const g of mine) {
+      const a = ang.get(g), up = smooth01((Math.cos(a) - c0) / (c1 - c0)); if (!(up > 0)) continue;
+      const l = at(L, a), h = at(H, a); if (!(h - l > 0.004)) continue;
+      const x = side * P0[g * 3], f = Math.max(0, Math.min(1, (x - l) / (h - l))), dx = f * (h - l) * C.narrow * up * (O.length ? free([P0[g * 3], P0[g * 3 + 1], P0[g * 3 + 2]]) : 1); if (!(dx > 1e-5)) continue;
+      const p = [P0[g * 3], P0[g * 3 + 1], P0[g * 3 + 2]], q = [p[0] - side * dx, p[1], p[2]];
+      // its height over the bodice kept (along the bodice's normal under where it was, laid again where it goes), and the
+      // bodice's weights where it now lies
+      const a0 = S.at(p), a1 = S.at(q); let foot = null;
+      if (a0 && a1) {
+        const m0 = a0.n, m1 = a1.n, h0 = S.hit([p[0] + m0[0] * 0.04, p[1] + m0[1] * 0.04, p[2] + m0[2] * 0.04], [-m0[0], -m0[1], -m0[2]], 0.08), h1 = S.hit([q[0] + m1[0] * 0.04, q[1] + m1[1] * 0.04, q[2] + m1[2] * 0.04], [-m1[0], -m1[1], -m1[2]], 0.08);
+        if (h0 && h1) { const off = (p[0] - h0[0]) * m0[0] + (p[1] - h0[1]) * m0[1] + (p[2] - h0[2]) * m0[2]; for (let k = 0; k < 3; k++) q[k] = h1[k] + m1[k] * off; foot = h1; }
+      }
+      for (let k = 0; k < 3; k++) W.P[g * 3 + k] = q[k];
+      if (foot) {
+        const I = [], Wt = []; S.skinAt(foot, I, Wt); const t = Wt.reduce((x, y) => x + y, 0) || 1;
+        let w = Wt.map((x) => x / t);
+        if (bytes) { const ints = w.map((x) => Math.floor(x * 255)); let rest = 255 - ints.reduce((a, b) => a + b, 0); for (let j = 0; rest > 0; j = (j + 1) % 4, rest--) ints[j]++; w = ints.map((x) => x / 255); }
+        // the normal turned as the bodice's turns from where the point was to where it lies
+        turn.setFromUnitVectors(new THREE.Vector3(...a0.n).normalize(), new THREE.Vector3(...a1.n).normalize());
+        for (const [, i] of W.members[g]) {
+          for (let k = 0; k < 4; k++) { si.setComponent(i, k, I[k] ?? 0); sw.setComponent(i, k, w[k] ?? 0); }
+          if (nrm) { v.fromBufferAttribute(nrm, i).applyMatrix3(toW).applyQuaternion(turn).applyMatrix3(toBind).normalize(); nrm.setXYZ(i, v.x, v.y, v.z); }
+        }
+      }
+      n++; most = Math.max(most, dx);
     }
-    w[kc] += take;
-    if (sw.normalized && sw.array.constructor === Uint8Array) { const t = w.reduce((x, y) => x + y, 0) || 1; const q = w.map((x) => Math.round(x / t * 255)); q[q.indexOf(Math.max(...q))] += 255 - q.reduce((x, y) => x + y, 0); for (let k = 0; k < 4; k++) { si.setComponent(i, k, b[k]); sw.setComponent(i, k, q[k] / 255); } }
-    else { const t = w.reduce((x, y) => x + y, 0) || 1; for (let k = 0; k < 4; k++) { si.setComponent(i, k, b[k]); sw.setComponent(i, k, w[k] / t); } }
-    n++;
+    if (n) out.push({ side: side > 0 ? 'left' : 'right', points: n, in: +most.toFixed(4) });
   }
-  si.needsUpdate = true; sw.needsUpdate = true;
-  return n;
+  if (!out.length) return null;
+  writeBack(W, null);
+  si.needsUpdate = true; sw.needsUpdate = true; if (nrm) nrm.needsUpdate = true;
+  return out;
 }
 /** Even a gathered strip's skin weights along it (points base.., K + 1 columns of `cols` rows,
  * columns `step` metres apart): Gaussian over `sigma` metres within each row, the top four kept. */
@@ -2515,15 +2556,15 @@ export function* refineTrimsSteps(root, opts = {}) {
     yield;
     const r = buildSeams(coat, body); if (r) (report.seamed ??= []).push({ mesh: coat.name, ...r });
   }
-  // An apron strap held off the arm over the top of the shoulder (T-4728), before a frill is gathered along it.
+  // An apron strap narrowed over the top of the shoulder (T-4728), before a frill is gathered along it.
   if (body) { const yc = bindJoints(body).clavicle_l?.[1] - 0.23 || 1.2;
     for (const strap of skinned.filter((m) => RUFFLE.strap.test(m.name))) {
       const lod = (/_lod(\d+)$/.exec(strap.name) ?? [0, 0])[1], under = skinned.find((m) => RUFFLE.on.test(m.name) && (/_lod(\d+)$/.exec(m.name) ?? [0, 0])[1] == lod);
       if (!under) continue;
       yield;
-      const k = holdOffArm(strap, yc, skinned.filter((m) => STRAP_HOLD.over.test(m.name) && (/_lod(\d+)$/.exec(m.name) ?? [0, 0])[1] == lod)); if (k) (report.strapHeld ??= []).push({ mesh: strap.name, points: k });
+      const k = narrowStrap(strap, under, yc, STRAP_NARROW.clearAt.includes(+lod) ? skinned.filter((m) => STRAP_NARROW.over.test(m.name) && (/_lod(\d+)$/.exec(m.name) ?? [0, 0])[1] == lod) : []); if (k) (report.strapNarrowed ??= []).push({ mesh: strap.name, sides: k });
     } }
-  for (const r of ruffles) { yield; const k = buildRuffles(r.frills, r.strap, r.under, r.lod, r.yc, r.cleared); if (k) { (report.ruffled ??= []).push({ mesh: r.frills.name, ...k }); holdOffArm(r.frills, r.yc, skinned.filter((m) => STRAP_HOLD.over.test(m.name) && (/_lod(\d+)$/.exec(m.name) ?? [0, 0])[1] == r.lod)); } }
+  for (const r of ruffles) { yield; const k = buildRuffles(r.frills, r.strap, r.under, r.lod, r.yc, r.cleared); if (k) (report.ruffled ??= []).push({ mesh: r.frills.name, ...k }); }
   // Pressed pieces bound to the coat under them, every level.
   for (const pr of PRESSED) for (const piece of skinned.filter((m) => pr.piece.test(m.name) && !tailor.some((t) => t.lapels === m))) {
     const lod = (/_lod(\d+)$/.exec(piece.name) ?? [0, 0])[1], sfx = (m) => (/_lod(\d+)$/.exec(m.name) ?? [0, 0])[1] == lod;
