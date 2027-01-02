@@ -8,6 +8,7 @@
  * from either side behind slanted white parapets; lower wings; an eight-sided lantern tower at the
  * corner. Plate 91 shows the long roof, the corner towers and the small end gable from the
  * south-west. Heights are the mean of the two fitted cameras, which differ by about a metre.
+ * Plate 91 also gives the awnings and the railed deck of the end it sees; the other end repeats them.
  * The east side, the rooms, the tread sizes and every colour are ours.
  */
 import { facadeKit } from './facade-frame-1893.js';
@@ -113,16 +114,30 @@ export function viennaCafe(record, datum, bottom, api) {
   block(-ends, ends, back, depth - .3, floor, eave - .1, BOARD, false);
   for (const s of sides) { // and the body below it, down to the ground at the ends and the rear
     const x = s * (h - .25), [p, q] = [[x, gallery + 1.6], [x, depth - .3]].map(([a, z]) => xy(a, z)), g = kit.frame(...(s > 0 ? [p, q] : [q, p])), n = 5, w = g.len / n;
+    // Plate 91 looks at this end: two open storeys in deep shade, a railed front above, an awning
+    // over every bay, and a narrow railed deck along the eaves before the small gable.
     for (let k = 0; k < n; k++) {
-      const c = (k + .5) * w;
-      g.wall(k * w, (k + 1) * w, low, floor, BOARD, 0, { x: c, w: .68, y0: 1, y1: 3.4, fill: 'glass', rec: .16, jamb: CREAM });
-      g.wall(k * w, (k + 1) * w, floor, eave, BOARD, 0, { x: c, w: .68, y0: 6.1, y1: 8.5, fill: 'glass', rec: .16, jamb: CREAM });
-      if (!light) for (const y of [1, 6.1]) { g.block(c - .8, c + .8, 0, .09, y - .12, y, CREAM, true); g.block(c - .8, c + .8, 0, .09, y + 2.4, y + 2.54, CREAM, true); for (const t of [-.8, .68]) g.block(c + t, c + t + .12, 0, .05, y, y + 2.4, CREAM); }
+      const c = (k + .5) * w, half = w / 2 - .17;
+      g.wall(k * w, (k + 1) * w, low, floor, BOARD, 0, { x: c, w: half, y0: .9, y1: 4.1, fill: SHADE, rec: 1.1 });
+      g.wall(k * w, (k + 1) * w, floor, eave, BOARD, 0, { x: c, w: half, y0: floor + .95, y1: 9.35, fill: SHADE, rec: 1.1 });
+      g.block(c - half - .05, c + half + .05, 0, .12, floor + .83, floor + .95, TIMBER, true);
+      g.block(c - half - .05, c + half + .05, 0, .12, .78, .9, TIMBER, true);
       g.block(k * w - .09, k * w + .09, 0, .08, low, eave, TIMBER);
+      for (const [y, d, o] of [[4.55, 1.2, 1], [9.75, 1.55, 1.35]]) {
+        const m = light ? 1 : Math.round(w / .34), u = (w - .16) / m;
+        for (let q = 0; q < m; q++) {
+          const l = k * w + .08 + q * u, r = l + u, t = light ? LINEN : q % 2 ? '#c9b48d' : CREAM;
+          g.face(t, [l, y - d, o], [r, y - d, o], [r, y, .02], [l, y, .02]); g.face(t, [r, y - d - .01, o], [l, y - d - .01, o], [l, y - .01, .02], [r, y - .01, .02]);
+          if (light) g.panel(l, r, y - d - .22, y - d, t, o); else g.face(t, [l, y - d - .14, o], [l + .25 * u, y - d - .26, o], [l + .75 * u, y - d - .26, o], [r, y - d - .14, o], [r, y - d, o], [l, y - d, o]);
+        }
+      }
     }
+    g.block(0, g.len, 0, 1.15, eave - .62, eave - .44, TIMBER, true);
+    for (const y of light ? [eave + .5] : [eave - .05, eave + .22, eave + .5]) g.block(0, g.len, 1.04, 1.1, y, y + .06, TIMBER, true);
+    for (let k = 0, m = light ? n : n * 2; k <= m; k++) { const x = Math.min(g.len - .05, Math.max(.05, k * g.len / m)); g.block(x - .05, x + .05, 1.02, 1.12, eave - .44, eave + .62, TIMBER); }
     for (const y of [.7, floor, eave - .5]) g.block(0, g.len, 0, .1, y - .16, y, TIMBER, true);
     const side = span(s * ends, x); // the returns between the gallery's end and the end wall
-    block(...side, back, depth - .3, floor, eave - .1, BOARD, false); f.up(h + side[0], h + side[1], floor, -depth + .3, -gallery - 1.6, TIMBER);
+    block(...span(s * ends, x - s * 1.12), back, depth - .3, floor, eave - .1, SHADE, false); f.up(h + side[0], h + side[1], floor, -depth + .3, -gallery - 1.6, TIMBER);
   }
   { // the rear
     const g = kit.frame(xy(h - .25, depth - .3), xy(-h + .25, depth - .3)), n = 12, w = g.len / n;
