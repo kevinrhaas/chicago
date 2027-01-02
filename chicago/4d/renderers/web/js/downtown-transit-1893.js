@@ -2,6 +2,7 @@
 // Rand McNally (1893), pp. 44–45, 107, 158–159. Positions are in local EN metres.
 import * as THREE from 'three';
 import { walkMaterial, projectWalk } from './prairie-walks-1893.js';
+import { easeShade } from './shade-1893.js';
 import { lettering } from './fair-signs-1893.js';
 import { sculpture } from './basin-mesh.js';
 import { cableRuns } from './cable-run-1893.js';
@@ -432,7 +433,7 @@ export function createDowntownTransit(transit,ground,confidence,detail,streets=[
     // bridge and market keep their own materials.
     const paved=site.kind==='cable' && site.walks!==false;
     const piece=paved
-      ? new THREE.Mesh(projectWalk(g.geometry()),streetMaterial ??= walkMaterial(detail,confidence,THREE.DoubleSide))
+      ? new THREE.Mesh(projectWalk(g.geometry()),streetMaterial ??= easeShade(walkMaterial(detail,confidence,THREE.DoubleSide)))
       : new THREE.Mesh(g.geometry(),material);
     piece.name=site.id;
     piece.castShadow=piece.receiveShadow=true;

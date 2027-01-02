@@ -1412,12 +1412,20 @@ async function fairNeighborhood(out, terrain, confidence, detail) {
   const streetMaterials = new Map();
   const retain=doc.fair_landmark?.id==='hall_of_science_1933'
     ? (await import('./south-access-1933.js')).gradeStreet : null;
+  // Downtown is paved from wall to wall in its own module; the map still reads the rows below.
+  const laid = doc.downtown_fronts ? (await import('./downtown-paving-1893.js')).layDowntown(doc, ground, confidence, detail) : null;
+  if (laid) {
+    group.add(...laid.meshes);
+    meshes.push(...laid.meshes);
+    (out.decks ??= []).push(...laid.decks);
+    census.triangles += laid.triangles ?? 0;
+  }
   for (const source of doc.batches) {
     const batch=retain && source.id==='streets' ?
       {...source,rows:source.rows.filter(row=>retain(row,at))} : source;
     // The railway has its own sleepers. Keep the older route for the map
     // without drawing an opaque marking over the centre tracks.
-    if ((batch.map_street || !doc.fair_rail) && !(doc.rail_yards && batch.id === 'illinois_central')) {
+    if (!laid?.batches.has(batch.id) && (batch.map_street || !doc.fair_rail) && !(doc.rail_yards && batch.id === 'illinois_central')) {
       const geo = streetGeometry(batch.rows, at, batch.width_m, ground, { pieceM: 12.5, liftM: batch.lift_m, curbs: batch.curbs_cm });
       let material = streetMaterials.get(batch.color);
       if (!material) {
