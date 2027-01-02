@@ -1,0 +1,45 @@
+{
+  "structure_id": "womans_temple_1893",
+  "module": "womans-temple",
+  "source_id": "postcard_womans_temple_c1907",
+  "photo": "postcard-c1907.jpg",
+  "sky": "overcast",
+  "solve": "Plan and heights as for the Rand McNally view; the points run along both street fronts, with the three Monroe Street arches and gable stars.",
+  "credit": "coloured postcard, \"Woman's Temple, Chicago, Ill.\", about 1907, publisher not read",
+  "image_px": [
+    1068,
+    1600
+  ],
+  "principal_px": [
+    570.2,
+    905.82
+  ],
+  "focal_px": 1037.87,
+  "eye": [
+    26.018,
+    37.114,
+    17.394
+  ],
+  "basis_right_up_forward": [
+    [
+      -0.769758,
+      0.638256,
+      0.010081
+    ],
+    [
+      0.019057,
+      0.007192,
+      0.999793
+    ],
+    [
+      -0.638051,
+      -0.76979,
+      0.0177
+    ]
+  ],
+  "fit": {
+    "points": 23,
+    "mean_px": 7.3,
+    "worst_px": 19.8
+  }
+}

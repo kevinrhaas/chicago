@@ -1,0 +1,45 @@
+{
+  "structure_id": "womans_temple_1893",
+  "module": "womans-temple",
+  "source_id": "inland_architect_winslow_plate_womans_temple",
+  "photo": "main-entrance-c1892.jpg",
+  "credit": "photographer not named; plate of the Winslow Brothers Company's ironwork, \"The Temple. Main Entrance\"",
+  "sky": "overcast",
+  "solve": "Solved together with the other photograph of the entrance (inland-architect-entrance-1892): the coping, belt and court wall stand where the whole-building views and the July 1891 plan put them, and the porch's own pilasters, roundels, string and arch were found from the two pictures at once.",
+  "image_px": [
+    1600,
+    1174
+  ],
+  "principal_px": [
+    625.52,
+    941.67
+  ],
+  "focal_px": 1644.84,
+  "eye": [
+    19.679,
+    -22.085,
+    1.615
+  ],
+  "basis_right_up_forward": [
+    [
+      -0.336877,
+      0.941549,
+      0.000431
+    ],
+    [
+      0.003827,
+      0.000912,
+      0.999992
+    ],
+    [
+      -0.941541,
+      -0.336876,
+      0.00391
+    ]
+  ],
+  "fit": {
+    "points": 24,
+    "mean_px": 7.1,
+    "worst_px": 18.8
+  }
+}

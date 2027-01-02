@@ -1,0 +1,49 @@
+{
+  "structure_id": "womans_temple_1893",
+  "module": "womans-temple",
+  "source_id": "nelson_chicago_1906_womans_temple",
+  "photo": "nelson-1906-southeast.jpg",
+  "sun_uvy": [
+    -0.25,
+    -0.6,
+    0.75
+  ],
+  "solve": "The same plan and heights as the 1893 view, solved with it: the south front's string courses, arch crowns and cornice, and the southeast corner from belt to coping.",
+  "credit": "L. H. Nelson Company, \"Chicago\", 1906, page 14",
+  "image_px": [
+    1092,
+    1600
+  ],
+  "principal_px": [
+    672.1,
+    888.68
+  ],
+  "focal_px": 1391.66,
+  "eye": [
+    24.911,
+    -98.611,
+    19.135
+  ],
+  "basis_right_up_forward": [
+    [
+      0.900013,
+      0.435254,
+      -0.023022
+    ],
+    [
+      0.042528,
+      -0.035126,
+      0.998478
+    ],
+    [
+      -0.433783,
+      0.899622,
+      0.050124
+    ]
+  ],
+  "fit": {
+    "points": 16,
+    "mean_px": 3.1,
+    "worst_px": 10.8
+  }
+}

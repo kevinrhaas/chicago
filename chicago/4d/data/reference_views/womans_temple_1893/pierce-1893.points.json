@@ -1,0 +1,334 @@
+{
+ "image_px": [
+  962,
+  1600
+ ],
+ "points": [
+  {
+   "name": "ground at u 0.45 v 0.45",
+   "uvy": [
+    0.45,
+    0.45,
+    0.0
+   ],
+   "px": [
+    644.5,
+    1499.7
+   ]
+  },
+  {
+   "name": "belt course at u 0.1 v 0.1",
+   "uvy": [
+    0.12,
+    0.12,
+    4.59
+   ],
+   "px": [
+    644.0,
+    1388.7
+   ]
+  },
+  {
+   "name": "granite coping at u 0.1 v 0.1",
+   "uvy": [
+    0.2,
+    0.2,
+    10.31
+   ],
+   "px": [
+    642.9,
+    1244.0
+   ]
+  },
+  {
+   "name": "string course over the third floor at u 0 v -12.43",
+   "uvy": [
+    0.12,
+    -12.43,
+    18.18
+   ],
+   "px": [
+    429.5,
+    1070.8
+   ]
+  },
+  {
+   "name": "string course under the ninth floor at u 0 v -12.43",
+   "uvy": [
+    0.15,
+    -12.43,
+    37.62
+   ],
+   "px": [
+    429.5,
+    675.6
+   ]
+  },
+  {
+   "name": "string course under the ninth floor at u 0 v -5.1",
+   "uvy": [
+    0.15,
+    -5.1,
+    37.62
+   ],
+   "px": [
+    544.8,
+    620.9
+   ],
+   "weight": 0.5
+  },
+  {
+   "name": "eaves cornice at u 0 v -12.43",
+   "uvy": [
+    0.35,
+    -12.43,
+    42.42
+   ],
+   "px": [
+    432.2,
+    575.3
+   ]
+  },
+  {
+   "name": "eaves cornice at u 0 v -5.1",
+   "uvy": [
+    0.35,
+    -5.1,
+    42.42
+   ],
+   "px": [
+    541.0,
+    507.8
+   ],
+   "weight": 0.5
+  },
+  {
+   "name": "granite coping at u 0 v -12.43",
+   "uvy": [
+    0.2,
+    -12.43,
+    10.31
+   ],
+   "px": [
+    429.5,
+    1228.4
+   ]
+  },
+  {
+   "name": "granite coping at u 0 v -5.1",
+   "uvy": [
+    0.2,
+    -5.1,
+    10.31
+   ],
+   "px": [
+    545.8,
+    1238.6
+   ],
+   "weight": 0.5
+  },
+  {
+   "name": "granite coping at u 0 v -49.9",
+   "uvy": [
+    0.2,
+    -49.9,
+    10.31
+   ],
+   "px": [
+    83.6,
+    1200.0
+   ]
+  },
+  {
+   "name": "granite coping at u 0 v -42.6",
+   "uvy": [
+    0.2,
+    -42.6,
+    10.31
+   ],
+   "px": [
+    128.7,
+    1204.3
+   ]
+  },
+  {
+   "name": "string course over the third floor at u 0 v -49.9",
+   "uvy": [
+    0.12,
+    -49.9,
+    18.18
+   ],
+   "px": [
+    84.2,
+    1101.3
+   ]
+  },
+  {
+   "name": "string course over the third floor at u 0 v -42.6",
+   "uvy": [
+    0.12,
+    -42.6,
+    18.18
+   ],
+   "px": [
+    129.8,
+    1097.6
+   ]
+  },
+  {
+   "name": "string course under the ninth floor at u 0 v -49.9",
+   "uvy": [
+    0.15,
+    -49.9,
+    37.62
+   ],
+   "px": [
+    85.3,
+    846.1
+   ]
+  },
+  {
+   "name": "string course under the ninth floor at u 0 v -42.6",
+   "uvy": [
+    0.15,
+    -42.6,
+    37.62
+   ],
+   "px": [
+    129.8,
+    827.3
+   ]
+  },
+  {
+   "name": "eaves cornice at u 0 v -49.9",
+   "uvy": [
+    0.35,
+    -49.9,
+    42.42
+   ],
+   "px": [
+    83.6,
+    793.6
+   ]
+  },
+  {
+   "name": "eaves cornice at u 0 v -42.6",
+   "uvy": [
+    0.35,
+    -42.6,
+    42.42
+   ],
+   "px": [
+    128.7,
+    757.6
+   ]
+  },
+  {
+   "name": "crown of the arch at u 0 v -8.65",
+   "uvy": [
+    0.0,
+    -8.65,
+    37.05
+   ],
+   "px": [
+    494.9,
+    658.4
+   ]
+  },
+  {
+   "name": "crown of the arch at u 0 v -46.3",
+   "uvy": [
+    0.0,
+    -46.3,
+    37.05
+   ],
+   "px": [
+    109.4,
+    850.4
+   ]
+  },
+  {
+   "name": "crown of the arch at u -9 v -33.2",
+   "uvy": [
+    -9.0,
+    -33.2,
+    37.05
+   ],
+   "px": [
+    320.1,
+    839.1
+   ]
+  },
+  {
+   "name": "granite coping at u -4.82 v 0",
+   "uvy": [
+    -4.82,
+    0.2,
+    10.31
+   ],
+   "px": [
+    700.3,
+    1238.1
+   ],
+   "weight": 0.5
+  },
+  {
+   "name": "star of the first Monroe Street gable",
+   "uvy": [
+    -8.33,
+    0.0,
+    52.1
+   ],
+   "px": [
+    731.4,
+    360.9
+   ],
+   "weight": 0.5
+  },
+  {
+   "name": "star of the second Monroe Street gable",
+   "uvy": [
+    -14.57,
+    0.0,
+    52.1
+   ],
+   "px": [
+    786.6,
+    438.1
+   ],
+   "weight": 0.5
+  },
+  {
+   "name": "star of the third Monroe Street gable",
+   "uvy": [
+    -20.76,
+    0.0,
+    52.1
+   ],
+   "px": [
+    833.8,
+    498.7
+   ],
+   "weight": 0.5
+  }
+ ],
+ "free": [
+  "focal",
+  "rise",
+  "shift",
+  "roll"
+ ],
+ "start": {
+  "eye": [
+   30,
+   19,
+   10
+  ],
+  "look": [
+   -5,
+   -12,
+   22
+  ],
+  "focal_px": 911.5281501340482
+ }
+}

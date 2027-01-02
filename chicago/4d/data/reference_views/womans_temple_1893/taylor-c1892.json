@@ -1,0 +1,49 @@
+{
+  "structure_id": "womans_temple_1893",
+  "module": "womans-temple",
+  "source_id": "taylor_womans_temple_c1892",
+  "photo": "taylor-c1892.jpg",
+  "sun_uvy": [
+    0.66,
+    -0.24,
+    0.71
+  ],
+  "solve": "The same negative, by its carriages and signs, as the retouched Rand McNally plate of 1893, solved on its own points: the corner, the string courses and cornice at the turrets of both wings, arch crowns and gable stars.",
+  "credit": "J. W. Taylor, \"Chicago, Woman's Temple\", signed in the negative; not dated",
+  "image_px": [
+    968,
+    1200
+  ],
+  "principal_px": [
+    465.39,
+    827.59
+  ],
+  "focal_px": 815.54,
+  "eye": [
+    34.043,
+    17.983,
+    12.833
+  ],
+  "basis_right_up_forward": [
+    [
+      -0.652608,
+      0.757679,
+      0.005063
+    ],
+    [
+      -0.005529,
+      -0.011444,
+      0.999919
+    ],
+    [
+      -0.757676,
+      -0.652527,
+      -0.011657
+    ]
+  ],
+  "fit": {
+    "points": 24,
+    "mean_px": 5.1,
+    "worst_px": 17.5
+  }
+}

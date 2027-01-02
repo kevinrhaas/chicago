@@ -1,0 +1,49 @@
+{
+  "structure_id": "womans_temple_1893",
+  "module": "womans-temple",
+  "source_id": "pierce_photographic_history_1893_womans_temple",
+  "photo": "pierce-1893.jpg",
+  "sun_uvy": [
+    0.66,
+    -0.1,
+    0.75
+  ],
+  "solve": "Plan and heights as for the Rand McNally view; the points are the corner, the string courses and cornice at the turrets of both wings, arch crowns and the gable stars.",
+  "credit": "photographer not named; \"The Temple\", plate in Photographic History of the World's Fair and Sketch of the City of Chicago, 1893, leaf 72",
+  "image_px": [
+    962,
+    1600
+  ],
+  "principal_px": [
+    504.87,
+    1172.13
+  ],
+  "focal_px": 874.78,
+  "eye": [
+    30.925,
+    18.627,
+    13.478
+  ],
+  "basis_right_up_forward": [
+    [
+      -0.64481,
+      0.764312,
+      0.006895
+    ],
+    [
+      -0.00197,
+      -0.010682,
+      0.999941
+    ],
+    [
+      -0.764341,
+      -0.644758,
+      -0.008394
+    ]
+  ],
+  "fit": {
+    "points": 25,
+    "mean_px": 4.1,
+    "worst_px": 12.5
+  }
+}

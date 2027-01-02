@@ -1,0 +1,26 @@
+{
+ "id": "inland_architect_winslow_plate_womans_temple",
+ "type": "photograph",
+ "citation": "Two plates of the Winslow Brothers Company's ironwork: 'The Temple, Chicago. Burnham & Root, Architects' and 'The Temple. Main Entrance'.",
+ "author": "Winslow Brothers Company; photographer not named",
+ "date": "undated on the plates; Chicagology files them under August 1890, but they show the finished building of 1892 or later",
+ "describes_date": "c. 1892",
+ "repository": "Chicagology, 'Woman's Temple'",
+ "url": "https://chicagology.com/goldenage/goldenage100/",
+ "locator": "The exterior plate and the entrance plate, with a detail of the doors lettered 184 and MONTREAL.",
+ "tier": 1,
+ "rights_status": "check_required",
+ "rights_note": "A secondary web reproduction that names no photographer or date, so its rights are not settled here. Only forms, counts, places and proportions are read from it; no asset is taken from the image.",
+ "asset_use": "cross_check",
+ "verified": true,
+ "access_notes": "Read 2027-01-02.",
+ "note": "The date given on the page is earlier than the building the plates show; the contract for it was let in July 1890.",
+ "what_it_supplies": [
+  "both street fronts, storey by storey, the corner turret, gables, dormers and roofs",
+  "the main entrance: arch, soffit, spandrels, pedestals, iron screen, doors and balustrade"
+ ],
+ "what_it_does_not_supply": [
+  "colour",
+  "a date"
+ ]
+}

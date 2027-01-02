@@ -1,0 +1,315 @@
+{
+ "image_px": [
+  1249,
+  1600
+ ],
+ "points": [
+  {
+   "name": "ground at u 0.45 v 0.45",
+   "uvy": [
+    0.45,
+    0.45,
+    0.0
+   ],
+   "px": [
+    828.9,
+    1468.5
+   ]
+  },
+  {
+   "name": "belt course at u 0.1 v 0.1",
+   "uvy": [
+    0.12,
+    0.12,
+    4.59
+   ],
+   "px": [
+    827.9,
+    1333.0
+   ]
+  },
+  {
+   "name": "granite coping at u 0.1 v 0.1",
+   "uvy": [
+    0.2,
+    0.2,
+    10.31
+   ],
+   "px": [
+    828.9,
+    1169.5
+   ]
+  },
+  {
+   "name": "string course over the third floor at u 0 v -12.43",
+   "uvy": [
+    0.12,
+    -12.43,
+    18.18
+   ],
+   "px": [
+    581.2,
+    968.5
+   ]
+  },
+  {
+   "name": "string course over the third floor at u -4.82 v 0",
+   "uvy": [
+    -4.82,
+    0.12,
+    18.18
+   ],
+   "px": [
+    901.0,
+    957.4
+   ]
+  },
+  {
+   "name": "string course over the third floor at u -23.7 v 0",
+   "uvy": [
+    -23.7,
+    0.12,
+    18.18
+   ],
+   "px": [
+    1079.7,
+    986.3
+   ]
+  },
+  {
+   "name": "string course under the ninth floor at u 0 v -12.43",
+   "uvy": [
+    0.15,
+    -12.43,
+    37.62
+   ],
+   "px": [
+    583.8,
+    515.7
+   ]
+  },
+  {
+   "name": "string course under the ninth floor at u -4.82 v 0",
+   "uvy": [
+    -4.82,
+    0.15,
+    37.62
+   ],
+   "px": [
+    902.5,
+    458.9
+   ]
+  },
+  {
+   "name": "string course under the ninth floor at u -23.7 v 0",
+   "uvy": [
+    -23.7,
+    0.15,
+    37.62
+   ],
+   "px": [
+    1078.7,
+    619.3
+   ]
+  },
+  {
+   "name": "eaves cornice at u 0 v -12.43",
+   "uvy": [
+    0.35,
+    -12.43,
+    42.42
+   ],
+   "px": [
+    587.3,
+    405.1
+   ]
+  },
+  {
+   "name": "eaves cornice at u -4.82 v 0",
+   "uvy": [
+    -4.82,
+    0.35,
+    42.42
+   ],
+   "px": [
+    904.6,
+    337.1
+   ]
+  },
+  {
+   "name": "eaves cornice at u -23.7 v 0",
+   "uvy": [
+    -23.7,
+    0.35,
+    42.42
+   ],
+   "px": [
+    1079.2,
+    520.8
+   ]
+  },
+  {
+   "name": "granite coping at u 0 v -12.43",
+   "uvy": [
+    0.2,
+    -12.43,
+    10.31
+   ],
+   "px": [
+    581.2,
+    1154.3
+   ]
+  },
+  {
+   "name": "granite coping at u -4.82 v 0",
+   "uvy": [
+    -4.82,
+    0.2,
+    10.31
+   ],
+   "px": [
+    900.0,
+    1161.9
+   ]
+  },
+  {
+   "name": "granite coping at u -23.7 v 0",
+   "uvy": [
+    -23.7,
+    0.2,
+    10.31
+   ],
+   "px": [
+    1072.6,
+    1138.6
+   ]
+  },
+  {
+   "name": "granite coping at u 0 v -49.9",
+   "uvy": [
+    0.2,
+    -49.9,
+    10.31
+   ],
+   "px": [
+    185.3,
+    1120.3
+   ]
+  },
+  {
+   "name": "granite coping at u 0 v -42.6",
+   "uvy": [
+    0.2,
+    -42.6,
+    10.31
+   ],
+   "px": [
+    236.0,
+    1125.9
+   ]
+  },
+  {
+   "name": "string course under the ninth floor at u 0 v -49.9",
+   "uvy": [
+    0.15,
+    -49.9,
+    37.62
+   ],
+   "px": [
+    194.4,
+    717.8
+   ]
+  },
+  {
+   "name": "string course under the ninth floor at u 0 v -42.6",
+   "uvy": [
+    0.15,
+    -42.6,
+    37.62
+   ],
+   "px": [
+    240.1,
+    693.4
+   ]
+  },
+  {
+   "name": "eaves cornice at u 0 v -49.9",
+   "uvy": [
+    0.35,
+    -49.9,
+    42.42
+   ],
+   "px": [
+    188.8,
+    647.7
+   ]
+  },
+  {
+   "name": "eaves cornice at u 0 v -42.6",
+   "uvy": [
+    0.35,
+    -42.6,
+    42.42
+   ],
+   "px": [
+    239.6,
+    609.6
+   ]
+  },
+  {
+   "name": "crown of the arch at u 0 v -8.65",
+   "uvy": [
+    0.0,
+    -8.65,
+    37.05
+   ],
+   "px": [
+    650.8,
+    499.0
+   ]
+  },
+  {
+   "name": "crown of the arch at u 0 v -46.3",
+   "uvy": [
+    0.0,
+    -46.3,
+    37.05
+   ],
+   "px": [
+    214.7,
+    712.7
+   ]
+  },
+  {
+   "name": "crown of the arch at u -9 v -33.2",
+   "uvy": [
+    -9.0,
+    -33.2,
+    37.05
+   ],
+   "px": [
+    450.3,
+    700.0
+   ]
+  }
+ ],
+ "free": [
+  "focal",
+  "rise",
+  "shift",
+  "roll"
+ ],
+ "start": {
+  "eye": [
+   32,
+   20,
+   13.5
+  ],
+  "look": [
+   -5,
+   -12,
+   22
+  ],
+  "focal_px": 1045.1776649746191
+ }
+}
