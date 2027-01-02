@@ -87,8 +87,19 @@ def grained(tiles, node, join, custom, colour):
                        P=(plain, ''), T=(tile, 'RGB'))
         seen.update(Turf=(tile, 'RGB'), Town=(here_, ''))
         town, slope = 'K = lerp(K, Blade, Town * Green);\n', 'XY = lerp(XY, Turf.gb * 2 - 1, Town * Green);\n'
+    if far := tiles.get('far'):      # the blades once more, large, where the near grasses end (ground_grain.py)
+        near = node('WorldPosition', -1700, 5000, world_position_shader_offset=unreal.WorldPositionIncludedOffsets.WPT_CAMERA_RELATIVE)
+        on = custom(f"float4 Box = float4({', '.join(str(v) for v in far['box'])});\n" + ground_grain.FAR_AT, -1300, 5000, 'CMOT_FLOAT2', P=(plain, ''))
+        at = custom(f"float Metres = {far['grain_m']};\n" + ground_grain.FAR_BLADES_AT, -1300, 5200, 'CMOT_FLOAT2', P=(plain, ''))
+        share = node('TextureSample', -1100, 5000, texture=far['asset'], sampler_type=S.SAMPLERTYPE_LINEAR_COLOR, mip_value_mode=unreal.TextureMipValueMode.TMVM_MIP_LEVEL, const_mip_value=0)
+        large = node('TextureSample', -1100, 5200, texture=b['asset'], sampler_type=S.SAMPLERTYPE_LINEAR_COLOR)
+        join(on, '', share, 'UVs')
+        join(at, '', large, 'UVs')
+        seen.update(Far=(custom(f"float Start = {far['start_m']}, Full = {far['full_m']};\n" + ground_grain.FAR_HERE, -900, 5000, 'CMOT_FLOAT1', At=(on, ''), M=(share, 'R'), Near=(near, '')), ''),
+                    Streaks=(custom(f"float Mean = {b['mean']}, Streak = {far['streak']};\n" + ground_grain.FAR_SHOWN, -900, 5200, 'CMOT_FLOAT1', Blades=(large, 'RGB'), Near=(near, '')), ''))
+        town += 'K = lerp(K, Streaks, Far * Green);\n'
     shown = custom(f"float3 K = lerp(lerp(1, Grit.r / {g['mean']}, {g['tone']}), lerp(1, Grass.r / {b['mean']}, {b['tone']}), Green);\n{town}return C * K;", -700, 4000, 'CMOT_FLOAT3',
-                   C=(colour, ''), Green=(green, ''), **seen, **({'Blade': (blade, '')} if town else {}))
+                   C=(colour, ''), Green=(green, ''), **seen, **({'Blade': (blade, '')} if turf else {}))
     lie = custom(f"float2 XY = lerp((Grit.gb * 2 - 1) * {g['relief']}, (Grass.gb * 2 - 1) * {b['relief']}, Green);\n{slope}"
                  'float3 E = normalize(float3(1, 0, 0) - N * N.x), No = normalize(float3(0, -1, 0) + N * N.y);\nreturn normalize(E * XY.x + No * XY.y + N * Side);',
                  -700, 4200, 'CMOT_FLOAT3', N=(node('VertexNormalWS', -900, 4300), ''), Side=(node('TwoSidedSign', -900, 4400), ''), Green=(green, ''), **seen)

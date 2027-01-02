@@ -37,7 +37,7 @@ import { packer, join as joinPlants } from './plants_export.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const args = Object.fromEntries(process.argv.slice(2).reduce((a, v, i, all) => {
-  if (v.startsWith('--')) a.push([v.slice(2), all[i + 1] && !all[i + 1].startsWith('--') ? all[i + 1] : 'true']);
+  if (/^--[\w-]+=/.test(v)) a.push([v.slice(2, v.indexOf('=')), v.slice(v.indexOf('=') + 1)]); else if (v.startsWith('--')) a.push([v.slice(2), all[i + 1] && !all[i + 1].startsWith('--') ? all[i + 1] : 'true']);
   return a;
 }, []));
 export const SCHEMA = 'chicago4d-tiles/1';
@@ -102,7 +102,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
 const read = new Set(), absent = new Set(), got = new Map(), coming = new Map();
 // Every file goes to a staging folder beside the export first: a failed run changes nothing.
 const STAGE = `${OUT}.staging-${process.pid}`;
-const safe = /^((tiles\/(e-?\d+_n-?\d+|outer)|prototypes|materials)\/[A-Za-z0-9_-]+\.(glb|json)|plants\/e-?\d+_n-?\d+\.bin)$/;
+const safe = /^((tiles\/(e-?\d+_n-?\d+|outer)|prototypes|materials)\/[A-Za-z0-9_-]+\.(glb|json)|plants\/e-?\d+_n-?\d+\.bin|sward\/far\.bin)$/;
 const plants = args.plants && packer({ here: HERE, out: OUT, manifest: prev, minutes: Number(args.plants) || 5, only: prev.partial ? new Set(Object.keys(prev.tiles)) : null });
 if (plants && !plants.left().length) { const done = joinPlants(HERE, OUT, payloadDigest); console.log(JSON.stringify({ year: YEAR, plants: done, seconds: secs() })); process.exit(done.joined ? 0 : 1); }
 let victim = null, opened = 0, planted = null;

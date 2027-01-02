@@ -191,6 +191,8 @@ def wanted_units(m: dict, importer: str, options: dict, surfaces: bool) -> dict[
     units.update({u: tb.digest_of([d, soft]) for u, d in units.items() if u.startswith('masters/')})
     if surfaces:
         grain = grain_rule(m['scene']['id'])
+        if sward := (m.get('plants') or {}).get('sward'):
+            grain = tb.digest_of([grain, sward, next(f['sha256'] for f in m['files'] if f['path'] == sward['file'])])
         kinds = {u: [slice_rules.year_surface(u[10:], w, m['materials'].get(u[10:]))[0] for w in ('Opaque', '_Mask')] for u in units if u.startswith('materials/')}      # tile_materials.py goes by the same rule
         rules = {k: rule() for k, rule in (('FairStreet', paving_rule), *((k, fronts_rule) for k in slice_rules.FRONTS.values()), *((k, lambda k=k: south_rule(k)) for k in slice_rules.SOUTH.values()), ('Photo', photos_rule), ('PhotoGround', photos_rule), ('Crown', leaves_rule), ('Water', lambda: water_rule(m['scene']['id']))) if any(k in v for v in kinds.values())}
         if slice_rules.numbered(m['materials']):
@@ -329,7 +331,7 @@ def dress(a, m: dict, plan: dict, res: dict, staging: Path, job: dict, job_dir: 
     if not units and not new:
         return
     out = job_dir / 'surfaces.json'
-    grain = ground_grain.write(job_dir / 'grain', year=m['scene']['id'])
+    grain = ground_grain.write(job_dir / 'grain', year=m['scene']['id'], sward=(m.get('plants') or {}).get('sward'), export=a.export.resolve())
     (job_dir / 'job2.json').write_text(json.dumps({**job, 'ground_grain': grain, 'relief_sheets': web_relief.sheets(), 'relief_worn': relief_of(m, units), 'dress': sorted(units), 'surfaces_result': str(out)}, indent=1))
     code = commandlet(a, staging, 'tile_materials.py', job_dir / 'job2.json', log.with_name(log.stem + '.surfaces.log'))
     if not out.is_file():

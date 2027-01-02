@@ -1160,9 +1160,13 @@ export async function createTownAnimals1871({ dataBase = null, doc = null, terra
       const kind = A.body;
       const c = counts[kind];
       let fNear = wNear * vis, fFar = (1 - wNear) * outer * vis;
-      // over a level's cap, the farther ones go to the other level or out (the nearest win)
-      if (fNear > 0 && c.near >= capOf(kind, 'near')) { fFar = Math.max(fFar, fNear); fNear = 0; }
-      if (fFar > 0 && c.far >= capOf(kind, 'far')) fFar = 0;
+      // T-4948: near and far cover disjoint dither samples. Transfer a capped
+      // body's share to its partner, without extending the near range.
+      if (fNear > 0 && c.near >= capOf(kind, 'near')) { fFar += fNear; fNear = 0; }
+      if (fFar > 0 && c.far >= capOf(kind, 'far')) {
+        if (fNear > 0) fNear += fFar;
+        fFar = 0;
+      }
       if (fNear <= 0 && fFar <= 0) continue;
       // the ground under it, again when it has moved
       if (A.y === null || Math.hypot(A.e - A.yAt[0], A.n - A.yAt[1]) > .3) { A.y = ground(A.e, A.n); A.yAt = [A.e, A.n]; }
@@ -1184,7 +1188,7 @@ export async function createTownAnimals1871({ dataBase = null, doc = null, terra
         const lying = A.mode === MODE.lie ? 1.15 : 1;
         m4.compose(p3.set(A.e, A.y + .02, -A.n), q, s3.set(W * sc * 1.5 * lying, 1, L * sc * .95));
         shadows.setMatrixAt(sh, m4);
-        shadowFade.setX(sh, Math.max(fNear, fFar));
+        shadowFade.setX(sh, fNear + fFar);
         sh++;
       }
     }

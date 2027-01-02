@@ -283,6 +283,38 @@ function shelter(part,datum,api,west,adjacent) {
 
 // The three engines differ most at the nose. Model the visible features
 // of the named pair in the close view. The south freight engine is generic.
+// T-4885. A bar in a plane parallel to the rails. Keep thickness at both
+// ends so a main rod or the pilot rail reads even from in front of the train.
+function bar({quad},u,t,z,x,h,half,depth,tint) {
+  const f=half/Math.hypot(h-z,x-t), a=(h-z)*f, b=(t-x)*f;
+  const profile=[[t+a,z+b],[x+a,h+b],[x-a,h-b],[t-a,z-b]];
+  const left=profile.map(([x,y])=>[x,u-depth,y]), right=profile.map(([x,y])=>[x,u+depth,y]);
+  quad(...left,tint);
+  quad(...right,tint,true);
+  for(let i=0;i<4;i++){
+    const j=(i+1)%4;
+    quad(left[i],right[i],right[j],left[j],tint);
+  }
+}
+
+// Newberry 2768 and 2851. On the Scot the bell sits low, in front of
+// the sloping plate. On No. 3000 it hangs over the smokebox. Flare, yoke
+// and finish are estimates from the silhouettes.
+function engineBell({quad,box,cylinder,light},t,z,foot) {
+  const sides=light?8:12;
+  const section=(i,r,h)=>[t+r*Math.cos(tau*i/sides),r*Math.sin(tau*i/sides),z+h];
+  for(let i=0;i<sides;i++){
+    const lip=section(i,.18,0),next=section(i+1,.18,0);
+    quad(lip,next,section(i+1,.118,.083),section(i,.118,.083),brass);
+    quad(section(i,.118,.083),section(i+1,.118,.083),
+      section(i+1,.092,.268),section(i,.092,.268),brass);
+  }
+  cylinder(2,z-.014,z+.012,t,0,.187,brass,sides,iron);
+  cylinder(2,z+.26,z+.335,t,0,.093,brass,sides);
+  for(const u of [-.214,.214])box(t-.028,t+.028,u-.02,u+.02,foot,z+.337,iron);
+  box(t-.032,t+.032,-.238,.238,z+.306,z+.35,iron);
+}
+
 function engine(axis,type,word,light) {
   const {xy,box,cylinder,quad}=axis;
   const british=type==='scot', freight=type==='freight';
@@ -384,6 +416,19 @@ function engine(axis,type,word,light) {
         cylinder(0,1.774,1.847,piston,1.704,.063,iron,8);
       }
     }
+    if (!freight) {
+      // Keep a cylinder at the forward end of the piston rod in Light too.
+      if(light) {
+        const piston=s*(hw-.24);
+        cylinder(0,1.88,2.55,piston,1.04,.35,iron,8,steel);
+        if(!british)cylinder(0,1.84,3.02,piston,1.704,.27,iron,8,nickel);
+      }
+      // The small paired lights sit on brackets outside the smokebox ring.
+      const marker=s*(r*.84), level=center+r*.77;
+      box(nose-.11,nose+.08,marker-.048,marker+.048,level-.21,level,iron);
+      cylinder(0,nose-.197,nose+.05,marker,level,.078,iron,8);
+      cylinder(0,nose-.206,nose-.194,marker,level,.046,steel,8,ivory);
+    }
     if (british) {
       box(nose-.14,nose+2.65,u-.03,u+.03,1.63,3.13,iron);
       if (!light) {
@@ -395,14 +440,34 @@ function engine(axis,type,word,light) {
       cylinder(0,.01,.53,s*.87,1.12,.077,iron,8);
       cylinder(0,0,.098,s*.87,1.12,.201,steel,steps);
     } else {
-      // Stanchions running down to the wide slatted pilot.
-      const a=s*1.19,b=s*1.32;
-      quad([.34,a,.86],[.34,b,.86],[1.9,b,3.59],[1.9,a,3.59],steel,s>0);
-      if (!light) {
-        for (let i=0;i<7;i++) {
+      if (freight) {
+        const a=s*1.19,b=s*1.32;
+        quad([.34,a,.86],[.34,b,.86],[1.9,b,3.59],[1.9,a,3.59],steel,s>0);
+        if (!light) for (let i=0;i<7;i++) {
           const t=.41+i*.128,z=.89+i*.225;
           box(t,t+.085,s*1.16-.16,s*1.16+.16,z,z+.041,steel);
         }
+      } else {
+        // NBY 2768: open stair, pipe handrail with two bends and
+        // the return along the lower edge of the running board.
+        const u=1.34*s;
+        for(const y of [u,u-.30*s])bar(axis,y,.42,1.13,1.58,2.46,.029,.022,iron);
+        for(let i=1;i<=4;i++){
+          const t=.42+i*.29,h=1.13+i*.3325;
+          box(t-.118,t+.06,s*1.19-.168,s*1.19+.168,h-.038,h,steel);
+        }
+        box(1.56,1.62,u-.021,u+.021,2.42,3.21,iron);
+        box(.40,.44,u-.021,u+.021,1.16,1.99,iron);
+        bar(axis,u,.42,1.98,1.59,3.19,.02,.021,iron);
+        bar(axis,u,1.59,2.46,3.14,1.97,.034,.034,iron);
+        if(!light){
+          bar(axis,u,1.59,3.19,2.91,2.63,.021,.021,iron);
+          box(2.89,2.93,u-.022,u+.022,1.96,2.65,iron);
+          for (const x of [4.74,7.18,9.62,12.06])
+            box(x-.055,x+.055,Math.min(u,s*1.16),Math.max(u,s*1.16),1.32,1.92,iron);
+        }
+      }
+      if (!light) {
         cylinder(0,.27,1.68,s*1.02,.86,.195,iron,10,steel);
         for (const z of [1.37,1.49,1.61]) cylinder(0,2.36,11.9,s*1.19,z,.039,steel,6);
         box(1.14,1.24,s*1.1-.052,s*1.1+.052,1.31,3.09,iron);
@@ -414,9 +479,13 @@ function engine(axis,type,word,light) {
     box(nose-.17,nose-.12,-.61,.61,2.5,2.68,iron);
     letter('THE ROYAL SCOT',-.56,2.542,.091,.177);
     for (const h of [2.24,2.84]) box(nose-.167,nose-.13,.09,.76,h,h+.045,steel);
+    engineBell(axis,.401,1.43,1.31);
+    box(.52,.83,-.245,.245,3.41,3.56,iron);
     if (!light) {
-      cylinder(0,.38,.74,0,1.4,.16,steel,12);
-      cylinder(2,1.36,1.77,.47,0,.095,iron,10);
+      for (const s of [-1,1]) {
+        bar(axis,s*.63,.42,1.3,.97,1.88,.027,.021,steel);
+        cylinder(0,.28,.5,s*1.1,1.406,.07,iron,8,steel);
+      }
       box(.03,.47,-.08,.08,.83,1.03,steel);
       for (const s of [-1,1]) box(.31,.61,s*1.08-.035,s*1.08+.035,1.25,1.7,iron);
     }
@@ -449,8 +518,7 @@ function engine(axis,type,word,light) {
       box(nose-.24,nose-.23,-.31,.31,1.94,2.39,'#343b3a');
       letter('BURLINGTON',-.28,2.2,.063,.245);
       letter('ROUTE',-.184,2.058,.08,.245);
-      cylinder(2,4.08,4.35,nose+.11,0,.134,brass,10);
-      cylinder(2,4.04,4.12,nose+.11,0,.184,brass,10);
+      engineBell(axis,nose+.14,4.082,3.91);
     }
   }
   const lamp=british?3.61:3.01;
@@ -467,6 +535,12 @@ function engine(axis,type,word,light) {
     for (const s of [-1,1]) {
       const u=.75*s,z=railTop+r;
       cylinder(1,u-.092,u+.092,z,t,r,steel,drive?steps:light?10:16,wheelIron);
+      if (drive && !freight) {
+        // NBY 2768 catches a bright steel tyre around each dark wheel.
+        const rim=(i,d)=>[t+d*Math.cos(i*tau/steps),u+s*.102,z+d*Math.sin(i*tau/steps)];
+        for(let i=0;i<steps;i++)
+          quad(rim(i,r),rim(i+1,r),rim(i+1,r-.048),rim(i,r-.048),nickel,s>0);
+      }
       if (!light && drive) {
         for (let j=0;j<9;j++) {
           const angle=j*Math.PI/9;
@@ -482,6 +556,29 @@ function engine(axis,type,word,light) {
   for (const t of [2.35,3.66]) wheels(t,.51);
   if (!british) for (const t of [13.27,14.74]) wheels(t,.59);
   for (const s of [-1,1]) {
+    if(!freight) {
+      // Offset crank pins, one-quarter turn apart. The main rod connects
+      // the crosshead to the middle driver outside the coupled wheels.
+      // The exact resting angles on July 1 are unknown.
+      const dx=s>0 ? .21 : -.29, z=railTop+radius-(s>0 ? .29 : .21);
+      const pin=(x,u,r,color)=>cylinder(1,Math.min(s*.82,s*u),Math.max(s*.82,s*u),z,x,r,color,light?8:12,steel);
+      for(const t of drivers)pin(t+dx,1.101,.134,iron);
+      box(drivers[0]+dx,drivers[2]+dx,s*1.01-.054,s*1.01+.054,z-.053,z+.053,steel);
+      const cross=british?3.83:4.34,u=s*1.17;
+      box(2.41,cross,u-.046,u+.046,.99,1.09,steel);
+      box(cross-.19,cross+.18,u-.09,u+.09,.91,1.17,iron);
+      bar(axis,u,cross,1.04,drivers[1]+dx,z,.073,.05,nickel);
+      pin(drivers[1]+dx,1.254,.109,steel);
+      if(!light) {
+        cylinder(1,u-.11,u+.11,1.04,cross,.081,steel,10,nickel);
+        const boss=drivers[1]+dx;
+        cylinder(1,u-.071,u+.071,z,boss,.161,iron,12,steel);
+        bar(axis,s*1.26,drivers[1]+dx,z,drivers[1]-.08,1.3,.043,.033,steel);
+        bar(axis,s*1.3,cross-.26,1.52,drivers[1]-.08,1.3,.03,.03,steel);
+        bar(axis,s*1.3,cross,1.04,cross-.26,1.52,.031,.03,iron);
+      }
+      continue;
+    }
     for (const t of drivers) cylinder(1,s*.84-.24,s*.84+.24,.95,t,.099,steel,8);
     box(drivers[0],drivers.at(-1),s*1.03-.055,s*1.03+.055,.89,1.01,steel);
     box(2.21,drivers[1],s*1.17-.05,s*1.17+.05,1.02,1.125,nickel);

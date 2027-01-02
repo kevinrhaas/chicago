@@ -42,7 +42,7 @@
    },
    {
     "name": "^baked from above: terrain",
-    "gap": "the coarse grain of the far prairie, long streaks at a flat angle; its colour is in the ground's picture"
+    "by": "its colour is in the ground's picture, and ground_grain.py lays the far prairie's long streaks by the web's own map, which comes with the year's packed plants"
    }
   ],
   "batch-instance.js": [
@@ -548,6 +548,11 @@
   "early-architecture.js": [
    {
     "gap": "shade behind the panes and worn edges, grooves and nail heads on the early towns' windows and doors, within 24 m"
+   }
+  ],
+  "wharves.js": [
+   {
+    "gap": "boards, grain, cut ends and the damp line at the water on the wharves' timber"
    }
   ]
  }

@@ -1357,10 +1357,11 @@
       "travel_rail_exhibit_1933",
       "travel_and_transport",
       "south_entrance",
-      "general_motors"
+      "general_motors",
+      "national_poultry_council_1933"
     ],
     "kind": "PHOTO",
-    "caption": "Two long platform roofs lead toward the round Travel and Transport Building. Tracks converge beyond the platforms. The Sky Ride towers and downtown skyline mark the far end of the fair. The catalogue dates this view to 1933–34.",
+    "caption": "Two long platform roofs lead toward the round Travel and Transport Building. Two pale sheds in the lower left may belong to the National Poultry Council. Tracks converge beyond the platforms. The Sky Ride towers and downtown skyline mark the far end of the fair. The catalogue dates this view to 1933–34.",
     "title": "Rail exhibits and the South Entrance from the air",
     "credit": "Chicago Aerial Survey Co., Newberry Library, CB&Q A-5-3, Record Group A-5, Box 88, Folder 4013, NBY 2791, via Wikimedia Commons.",
     "catalog_url": "https://commons.wikimedia.org/wiki/File:Aerial_View_of_the_Century_of_Progress_International_Exposition,_Chicago_(NBY_2791).jpg",
@@ -1398,6 +1399,12 @@
         "n": -5414.0,
         "yaw": 55.0,
         "pitch": 10.0
+      },
+      "national_poultry_council_1933": {
+        "e": 2688.0,
+        "n": -6103.0,
+        "yaw": 308.9,
+        "pitch": 0
       }
     }
   },
