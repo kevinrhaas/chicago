@@ -276,6 +276,7 @@ import { createFrameGovernor, GOVERNOR } from './frame-governor.js';
 import { createDetailStager, poseEveryAt } from './detail-stager.js';
 import { keepSkinsCurrent } from './skins-current.js';
 import { createSharpen, sharpenWanted } from './sharpen.js';
+import { farHouses } from './far-houses-1893.js';
 import { streetLightingFor, lightContext, indirectMask } from './prairie-light.js';
 import { resolveStreetRealism } from './street-realism.js';
 import { createUltra, ultraEligible, resolveUltra, ultraWanted, ULTRA } from './ultra.js';
@@ -3203,7 +3204,9 @@ async function boot() {
     onProgress: (done, total) => bootController.progress('buildings', done, total),
   });
   problems.push(...buildings.problems);
-  scene3d.add(buildings.group);
+  // T-4935: the 1893 Prairie Avenue houses are left out of a street view 1.5 km off.
+  const prairieFar = isPrairie1893 ? farHouses() : null;
+  if (prairieFar) { scene3d.add(prairieFar.home); prairieFar.home.add(buildings.group); prairieFar.measure(); } else scene3d.add(buildings.group);
   // T-2598: before anything is uploaded, each house picture farther than its tier's
   // reach from where the visitor will arrive is swapped for its stand-in, so it never
   // goes up at all; the walk brings it in when it comes near (texture-residency.js).
@@ -5093,8 +5096,7 @@ async function boot() {
           next.registry.set(id, original);
         }
         buildings = next.buildings;
-        scene3d.add(buildings.group);
-        scene3d.remove(previous.group);
+        if (prairieFar) { prairieFar.home.add(buildings.group); prairieFar.home.remove(previous.group); prairieFar.measure(); } else { scene3d.add(buildings.group); scene3d.remove(previous.group); }
         api.buildings = buildings;
         api.roll = buildings.roll;
         // T-3442: the door's leaf is the new house's (the old one's goes with it).
@@ -13801,6 +13803,7 @@ async function boot() {
     // what the furniture's reach hides is a function of where the eye ended up
     // this frame (T-0150).
     updateFurnitureReach();
+    prairieFar?.update(camera.position);
     // The same moment, for the same reason, one layer further down: what the
     // ground's reach holds back is a function of where the eye ended up this
     // frame (T-1154).
