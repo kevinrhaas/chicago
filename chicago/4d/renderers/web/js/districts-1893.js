@@ -28,3 +28,10 @@ export const is1893 = (id) => Object.hasOwn(SCENES_1893, String(id));
 export const isDistrict1893 = (id) => DISTRICTS_1893.includes(String(id));
 export const isCity1893 = (id) => CITY_1893.includes(String(id));
 export const districtName1893 = (id) => SCENES_1893[String(id)]?.name ?? null;
+
+/** What a scene is called on a card's top line: "Englewood · 1893", or the plain year. */
+const TITLES = Object.freeze({
+  '1893_downtown': 'Downtown · 1893', '1893_englewood': 'Englewood · 1893',
+  '1893_ashland': 'Ashland Boulevard · 1893', '1893_stock_yards': 'Union Stock Yards · 1893',
+});
+export const sceneTitle = (id) => TITLES[String(id)] ?? String(id);

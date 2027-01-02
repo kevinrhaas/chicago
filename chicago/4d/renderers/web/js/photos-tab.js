@@ -186,9 +186,9 @@ export function storeUrl(doc, file) {
   const base = doc?.image_store?.base_url;
   if (!file) return null;
   // Local scans travel with the scene in source and in the published walk.
-  if (/^(1812|1835|1871)-plates\//.test(file)) {
+  if (/^(1812|1835|1871|1893_[a-z_]+)-plates\//.test(file)) {
     if (!file.startsWith(doc.scene + '-plates/') ||
-        !/^(?:(?:1812|1835)-plates\/[a-z0-9_-]+\.svg|(?:1835|1871)-plates\/[a-z0-9_-]+\.jpg)$/.test(file)) return null;
+        !/^(?:(?:1812|1835)-plates\/[a-z0-9_-]+\.svg|(?:1835|1871|1893_[a-z_]+)-plates\/[a-z0-9_-]+\.jpg)$/.test(file)) return null;
     const prefix = import.meta.url.includes('/renderers/web/js/') ? '../../../' : '../../';
     return new URL(prefix + 'data/pictures/' + file, import.meta.url).href;
   }

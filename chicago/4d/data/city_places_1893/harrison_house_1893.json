@@ -423,5 +423,10 @@
   "The fence on Jackson repeats the one on Ashland; the board fences at the alley are chosen.",
   "The chimneys follow the drawing; the photograph hides both behind leaves.",
   "The walks away from the gate beyond what the photograph shows."
- ]
+ ],
+ "documented": "The front, porch, belvedere, fence and horse block follow a photograph. The north side follows a drawing printed in 1893.",
+ "pictures": {
+  "ashland_front": {"caption": "The mayor's house from across Ashland Boulevard. The photograph is undated.", "date": "undated"},
+  "harpers_night": {"caption": "The crowd before the house on the night of 28 October 1893, drawn for Harper's Weekly. This happened after the day you are visiting."}
+ }
 }

@@ -53,8 +53,12 @@
   "That the building on the corner in 1895 is the one Holton used ten years before.",
   "The whole shop front under the awning, the corner window and the sign boards.",
   "The Wallace Street side, the back, the roof and the chimneys. The sloping band at the top is drawn as sheet metal; the photograph shows only its tone.",
-  "No sign: the store's keeper in July 1893 is not recorded. The module can letter it as Holton's for 1886 (state drugstore_1886) and as the WEISZ BAZAAR of August 1895 (state aug_1895).",
+  "No sign: the store's keeper in July 1893 is not recorded.",
   "The last three letters of BAZAAR are read with confidence, the first three are not.",
   "The goods in the windows, and every colour."
- ]
+ ],
+ "documented": "The upper front follows part of a photograph of August 1895. The outline follows an insurance map of 1895.",
+ "pictures": {
+  "wallace_far_1895": {"caption": "The store beyond the Holmes building, enlarged from the edge of a photograph of about August 1895, when it was a bazaar."}
+ }
 }

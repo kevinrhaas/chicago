@@ -30,5 +30,11 @@
   "The colours of stone, slate and ironwork, chosen to give the photographs' greys.",
   "The carved panel under the oriel: the 1891 picture shows marks, not their pattern.",
   "The vine on the north end is drawn from the 1891 picture's dark edge; its kind is a guess."
- ]
+ ],
+ "documented": "The stone follows a modern survey of the gate, which still stands. The grille, turrets and police station follow photographs, one of them printed in 1891.",
+ "pictures": {
+  "gate_1891": {"caption": "The gate and its police station, printed in 1891."},
+  "gate_cattle": {"caption": "Cattle at the gate. The photograph is undated.", "date": "undated"},
+  "habs_il_1219a_union_stock_gate": {"caption": "Measured drawings of the gate, made in 2004."}
+ }
 }

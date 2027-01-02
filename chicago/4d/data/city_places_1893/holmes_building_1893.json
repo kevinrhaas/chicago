@@ -90,5 +90,13 @@
   "All colours: the photographs give greys. Red brick, paler where the photographs show it paler, cream metal, brown shop fronts and pale stone are chosen.",
   "The west and south walls' windows, the roof, its skylight and one chimney: no picture shows them.",
   "Goods in the windows."
- ]
+ ],
+ "documented": "The outside. Its bays, windows, corner entrance and shop fronts follow two photographs of August 1895, and its outline an insurance map of 1895.",
+ "disputed": {"title": "Stories about the inside", "text": "The tale of a maze of murder rooms, trap doors and gas chambers comes from the newspapers of summer 1895. Later writers doubt most of it. They describe shops, rented flats and a third floor that never opened as a hotel. We draw no rooms.", "source_ids": ["wikipedia_h_h_holmes"]},
+ "pictures": {
+  "corner_1895": {"caption": "The building from the crossing of 63rd and Wallace, about August 1895. A fire has taken the cornice and the metal of the top storey."},
+  "wallace_1895": {"caption": "The Wallace Street side with a crowd at the alley, about August 1895, after the fire."},
+  "drloihjournal_holmes_wallace_photo_1895": {"caption": "The same Wallace Street picture in another print, which shows more of 63rd Street."},
+  "chicago_tribune_holmes_building_1930s_photos": {"caption": "The building in the 1930s, after its repair and before it was pulled down. Our cornice follows these pictures."}
+ }
 }

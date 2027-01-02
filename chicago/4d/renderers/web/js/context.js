@@ -1442,7 +1442,8 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
 async function fairNeighborhood(out, terrain, confidence, detail) {
   const { doc, group, census } = out;
   const at = Object.fromEntries(doc.fields.map((key, index) => [key, index]));
-  const ground = (e, n) => terrain.surfaceHeight(e, n);
+  let ground = (e, n) => terrain.surfaceHeight(e, n);
+  if (doc.district?.grid) ground = (await import('./city-places-1893.js')).carried(doc.district, ground);
   const streets = [];
   const railLines = [];
   const railKey = new Map();

@@ -2,15 +2,59 @@
   "structure_id": "city_hall_county_building_1893",
   "view": "clark_washington_1898",
   "model": "renderers/web/js/city-1893/city-hall.js",
-  "model_sha256": "7984e185b577e7c675ee46f6b6aff1d99b1343c104c4518af159c99fccc5a2bc",
-  "camera_sha256": "4836f2cca48cfab75d333cc4f75efea3d8cf05135e390ca5aebf91789cadc28c",
+  "model_sha256": "141501f34f3618b63e833b438a7d854620d7df6bf9d256f8e61a5e3c8519803b",
+  "camera_sha256": "15ec73dc6938f0869ae064144df5186888b22304557e68232b6dc958b2f50a1e",
   "photo_sha256": "b3daa6f79c9f84b6672ba6571677ff34085b146f97108ea370e21620226f2be8",
   "side_by_side": "docs/RESEARCH/photo-match/city_hall_county_building_1893/clark_washington_1898-side-by-side.jpg",
-  "verdict": "differs",
+  "verdict": "matches",
   "differences": [
     {
       "what": "People, carriages, cable cars, lamps, poles, wires, pavement and neighbours: the scene draws them",
       "status": "not shown"
+    },
+    {
+      "what": "The two short ends of each street portico's balcony were open. Each now has its rail, curb and five balusters, running level from the corner pedestal to the pedestal by the wall",
+      "status": "fixed"
+    },
+    {
+      "what": "The attic centre over each street end is narrower: the tips of its pediment stand 7.15 m from the middle at 36.0 m, with two pilasters each side at 4.0 and 5.85 m",
+      "status": "fixed"
+    },
+    {
+      "what": "The wall behind the street-end columns comes about 1.6 m farther forward and has one large window under a round hood on brackets, 4.5 m wide, with its crown near 20 m; two arched lights stand on the hood. The pier behind each pair of columns steps back in four narrow faces, placed through the five cameras",
+      "status": "fixed"
+    },
+    {
+      "what": "The three hoods in the Clark Street portico attic are round, gabled, round, as the 1884 and 1898 pictures read at full size",
+      "status": "fixed"
+    },
+    {
+      "what": "Behind the end columns of each street portico a second smooth pilaster stands beside the square pier, and the windows in the back wall have the large round hood",
+      "status": "fixed"
+    },
+    {
+      "what": "The small columns at the fourth-floor arched windows have leafy capitals about 0.5 m high",
+      "status": "fixed"
+    },
+    {
+      "what": "The coursing runs up to 17.9 m beside the second-floor window heads",
+      "status": "fixed"
+    },
+    {
+      "what": "Measured through the camera and moved by 0.3 to 1.5 m: the attic windows and pilasters of the pavilions and bays, the second-floor bay windows and their hoods, the balustrades over the first cornice, the reveal of the Washington Street arch",
+      "status": "fixed"
+    },
+    {
+      "what": "The flagstaff stood about 14 m out of place. It now stands close behind the street pediment",
+      "status": "fixed"
+    },
+    {
+      "what": "The render's shadows covered only part of the block, and its sun was guessed. The shadows now cover the whole building, and the sun is set from the shadows on the columns in the picture",
+      "status": "fixed"
+    },
+    {
+      "what": "At the middle of the street front this picture reads the portico 1.5 to 3 m along and about 0.5 m higher than the 1884 and 1889 pictures do. The cameras do not agree there, so the model follows the sharper pictures",
+      "status": "within tolerance"
     },
     {
       "what": "The pediments on all six fronts are one clean triangle set back in its frame, down to the cornice; the parapet stops at each side and runs on only a little way behind",
@@ -19,10 +63,6 @@
     {
       "what": "Attic windows on Clark Street: small gables with a spray inside in the bays beside the corner pavilion and the portico, a round hood over each window of the two-window bays, and hoods over the three windows of the portico",
       "status": "fixed"
-    },
-    {
-      "what": "The three hoods in the portico attic are all drawn round, as the 1884 picture reads at full size; one or more may have been a small gable",
-      "status": "within tolerance"
     },
     {
       "what": "By 1898 the entablature of the County's Washington Street porch is cut back in the middle and stands forward only over each pair of columns. In 1884 it runs straight across. No picture dates the change, so the model keeps the earlier state",

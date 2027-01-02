@@ -11549,6 +11549,7 @@ step "The grain and weathering follow each upright of both Fort Dearborn stockad
 step "Pickets meet their rails in 1871 and handrails follow the 1904 rear steps (T-4869)" node tools/test_city_rail_joinery.mjs
 step "Fence rails at the 1893 fair and stair rails at the 1933 footbridge meet their supports (T-4870)" node tools/test_fair_edge_rails.mjs
 step "1893 city places: decks and rails turn with their building and carry a walker (T-4954)" node tools/test_city_places_decks_1893.mjs
+step "1893 downtown: the Prairie Avenue houses leave a street view 1.5 km off and stay in one from the air (T-4935)" node tools/test_far_houses_1893.mjs
 
 # T-4719 (the owner, on an iPad, 1933 dev, 2026-12-27: "a second walk surface shows through the paving as
 # we walk", on Leif Eriksen Drive by Chrysler Motors and at the Burlington locomotive). Two flat layers a

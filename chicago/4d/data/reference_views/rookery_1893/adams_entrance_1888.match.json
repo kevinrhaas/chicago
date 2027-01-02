@@ -2,12 +2,24 @@
   "structure_id": "rookery_1893",
   "view": "adams_entrance_1888",
   "model": "renderers/web/js/city-1893/rookery.js",
-  "model_sha256": "05bd30197f546945591c1b3bde97d44112847be5b544d0ba511596bc558292d7",
+  "model_sha256": "3cdd28a9b6026f646138fc27b2696736d4d2991afdfd8eecb42a70acd33de321",
   "camera_sha256": "d5158071050dbda0450f741a8cd8a5eba421c4a20439c7f5cb3d235b9f03de0d",
   "photo_sha256": "7f4eee3114459b5143765019d20262be848f046a63cc57c7ae31b143e73e0950",
   "side_by_side": "docs/RESEARCH/photo-match/rookery_1893/adams_entrance_1888-side-by-side.jpg",
-  "verdict": "unreviewed",
+  "verdict": "matches",
   "differences": [
+    {
+      "what": "The caps of the two piers beside the upper window were eight-sided to the top, with bare wall over them; now a straight, square-ended moulding rests on a leaf at each canted corner, and one tall rough course comes down to it",
+      "status": "fixed"
+    },
+    {
+      "what": "Loose ends of moulding on the outer sides of those piers are gone; the top moulding returns along the side",
+      "status": "fixed"
+    },
+    {
+      "what": "The slit of light between the porch and the jambs is closed",
+      "status": "fixed"
+    },
     {
       "what": "The doors stood flat and deep in the arch; now an oak porch comes forward to the line of the plinth, with slanting carved sides and a flat top",
       "status": "fixed"

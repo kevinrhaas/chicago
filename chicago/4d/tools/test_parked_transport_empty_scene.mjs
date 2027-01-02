@@ -139,6 +139,7 @@ console.log(`parked transport empty scenes: ${checks} checks pass — 1812, 1880
 {
   const { readFileSync } = await import('node:fs');
   const { supportsTownTransport } = await import('../renderers/web/js/transport-scenes.js');
+  const { isCity1893 } = await import('../renderers/web/js/districts-1893.js');
   const legacy = await import('../renderers/web/js/transport-loop.js');
   assert.equal(legacy.supportsTownTransport, supportsTownTransport, 'old export is the same tiny guard');
   // T-3497: 1812 has its fort wagons.
@@ -160,7 +161,7 @@ console.log(`parked transport empty scenes: ${checks} checks pass — 1812, 1880
   const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
   const boot = new AsyncFunction('YEAR', 'api', 'bases', 'people', 'peopleDirectory', 'confidence', 'streetGrid',
     'profiledGroundHeight', 'terrain', 'decks', 'footprints', 'walker', 'interactions', 'detailLevel', 'lowMem',
-    'problems', 'scene3d', 'supportsTownTransport', 'importTown', 'draws', 'prepareSceneDirectoryPerson', 'importGround', 'paceGpu', 'prepareFigure',
+    'problems', 'scene3d', 'supportsTownTransport', 'importTown', 'draws', 'prepareSceneDirectoryPerson', 'importGround', 'paceGpu', 'prepareFigure', 'isCity1893', 'daysScene', 'contextCity',
     block.replace("import('./town-transport-scene.js')", 'importTown()').replace("import('./transport-ground.js')", 'importGround()'));
   const previousFetch = globalThis.fetch;
   let configFetches = 0;
@@ -187,7 +188,9 @@ console.log(`parked transport empty scenes: ${checks} checks pass — 1812, 1880
           draws, prepareSceneDirectoryPerson,
           // T-3497: 1812's wheels and hooves read the same ground through its smoothing; T-3558: 1835's too.
           async () => ({ createSmoothedGround: ({ sample, grid }) => { assert.equal(grid, terrain.grid); return (e, n) => ['smooth', ...sample(e, n)]; } }),
-          paceGpu, prepareFigure);
+          paceGpu, prepareFigure,
+          // T-4935: the block's other half is the 1893 districts' own traffic; none of these years is one.
+          isCity1893, year, null);
         const supported = supportsTownTransport(year);
         assert.equal(imports, supported ? 1 : 0);
         assert.equal(configFetches, 0, 'no imported/fetched town configuration on unsupported boot');

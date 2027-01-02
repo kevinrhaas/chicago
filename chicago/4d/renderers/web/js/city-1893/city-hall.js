@@ -15,7 +15,7 @@ const COURT_X = -16.4, COURT_V = 46.2; // the plain wall of the court, and where
 const HC = 19.55, DS = 53.27, VM = 56.9;
 const PIER = { c: [47.86, 50.81], p: [36.73, 39.74] };        // the two piers of a street-front pavilion
 const BAY = [18.4, 28.21], TOWER = 11.3, PORT = [6.57, 10.24], CORNER = 51.65, ZB = -1.6, ZW = -2.1, ZE = -2, ZR = -3.2, ZP = 2.12;
-const END = { o: 17.31, i: 14.19, so: 8.32, si: 6.59, pi: 2.84, z: 2.64 };
+const END = { o: 17.31, i: 14.19, so: 8.32, si: 6.59, pi: 3.2, z: 2.64, wall: -0.05 };
 // Heights: belt, impost, first cornice, pedestal cap, capital top, second cornice, attic cornice, parapet.
 const Y = { base: 1.47, belt: 4.81, imp: 10.5, c1: 12.26, ped: 14.2, cap: 25.03, c2: 27.55, a0: 33.6, c3: 35.35, par: 37.1 };
 
@@ -174,7 +174,7 @@ function half(kit, st, { statues, balusters }) {
   bay(A, PIER.p[1] - 0.05, PIER.c[0] + 0.3, ZW, 3, 2.75);
   plain(A, PIER.c[0], CORNER, ZB - 0.2);
   bay(A, BAY[1] - 0.05, PIER.p[0], ZR, 3, 2.7, { curved: true });
-  bay(A, BAY[0], BAY[1], -2.9, 2, 3.3, { pediments: true, deep: true });
+  bay(A, BAY[0], BAY[1], -2.9, 2, 3.45, { pediments: true, deep: true });
   for (const k of [-1, 1]) { // under it a third pier between the windows, and a ledge forward over all three (1892, 1898)
     const [a, b] = [A.mid + Math.min(k * BAY[0], k * BAY[1]), A.mid + Math.max(k * BAY[0], k * BAY[1])], c = (a + b) / 2;
     if (light) F.box(c - 0.55, c + 0.55, 0, 4.4, -2.95, -1.84, st.low); else courses(kit, low, pierWall(kit, F, c - 0.58, c + 0.58, -1.84, -2.95), { base: true });
@@ -183,9 +183,10 @@ function half(kit, st, { statues, balusters }) {
   bay(A, TOWER - 0.05, BAY[0], ZR, 2, 2.65, {});
   bay(A, -TOWER, TOWER, -2, 3, 4.85, { centre: true, portico: true });
   for (const X of ends) {
-    bay(X, END.so, END.i + 0.3, ZW, 2, 2.65, { pediments: true, shift: -0.15 });
+    bay(X, END.so, END.i + 0.3, ZW, 2, 3, { pediments: true, shift: -0.25 });
     plain(X, END.i, HC + ZB, -1.82);
-    bay(X, -END.so, END.so, -1.62, 3, 2.3, { centre: true, loggia: true });
+    X.W.rect(X.mid - END.so, X.mid + END.so, 0, Y.c2, -1.62, st.wall);
+    grand(kit, st, X.W, [X.mid], X.mid - 2.78, X.mid + 2.78, END.wall);
   }
   // the sides of the breaks
   const jog = (X, s, z0, z1, y0 = 0, y1 = Y.c2) => { for (const k of [-1, 1]) X.W.poly([[X.mid + k * s, y0, z0], [X.mid + k * s, y0, z1], [X.mid + k * s, y1, z1], [X.mid + k * s, y1, z0]], st.wall); };
@@ -203,16 +204,18 @@ function half(kit, st, { statues, balusters }) {
     if (!statues) order(kit, st, O, ...at(A, ...PIER.c), 0, ZW - 0.05, pair2(k, PIER.c[1] - PIER.c[0]));
     order(kit, st, Q, ...at(A, ...PORT), 1.5, 0, [0.95, 2.72], { smooth: true, free: true });
     order(kit, st, Q, ...at(A, 2.0, 3.72), 1.5, 0, [0.86], { smooth: true, free: true });
-    order(kit, st, F, ...at(A, 9.1, PORT[1]), -1.05, -2, [], { smooth: true, square: true });
+    order(kit, st, F, ...at(A, 9.1, PORT[1]), -1.05, -2, [], { smooth: true, square: true }); squarePier(kit, st, F, ...at(A, 7.25, 8.4), -1.35, -2, GRANITE2);
     for (const [a, b] of [[BAY[0], BAY[0] + 1.25], [BAY[1] - 1.25, BAY[1]]]) order(kit, st, F, ...at(A, a, b), -1.84, ZR, [], statues ? { engaged: true } : { square: true });
     for (const X of ends) {
       order(kit, st, X.W, ...at(X, END.i, END.o), 0, ZW - 0.05, pair2(k, END.o - END.i), { reach: 0.4 });
       order(kit, st, X.W, ...at(X, END.si, END.so), 0, ZW - 0.05, [0.9]);
-      order(kit, st, X.W, ...at(X, END.pi, END.si), END.z, -1.62, [0.95, 2.72], { smooth: true, side: true });
-      if (balusters) { const [a, b] = at(X, END.so, END.i); balustrade(kit, st, X.W, a, b, Y.c1, 13.4, -0.45); }
+      order(kit, st, X.W, ...at(X, END.pi, END.si), END.z, -1.62, (k > 0 ? [3.83, 5.6] : [5.6, 3.83]).map((a) => (k > 0 ? a - END.pi : END.si - a)), { smooth: true });
+      squarePier(kit, st, X.W, ...at(X, 2.75, 3.75), 0.85, END.wall - 0.05, GRANITE2); for (const [a, b, z] of [[3.7, 4.4, -0.05], [4.35, 5.32, -0.7], [5.3, 5.98, -1]].slice(kit.light ? 1 : 0)) squarePier(kit, st, X.W, ...at(X, a, b), z, z - 1.25, GRANITE2); // the sides step in toward the window wall, and out toward the street
+      
+      if (balusters) { const [a, b] = at(X, END.so, END.i); balustrade(kit, st, X.W, a, b, Y.c1, 13.95, -0.45); }
       const [a, b] = at(X, END.so, END.i); rail(kit, X.W, a, b, 0.05);
     }
-    if (balusters) { const [a, b] = at(A, PIER.p[1], PIER.c[0]); balustrade(kit, st, F, a, b, Y.c1, 13.4, -0.45); }
+    if (balusters) { const [a, b] = at(A, PIER.p[1], PIER.c[0]); balustrade(kit, st, F, a, b, Y.c1, 13.95, -0.45); }
     { const [a, b] = at(A, PIER.p[1], PIER.c[0]); rail(kit, F, a, b, 0.05); }
     // quoined corner of the pavilion, and the quoined tower beside the portico
     const t = pierWall(kit, F, ...at(A, 10.35, TOWER), -1.9, ZR);
@@ -230,6 +233,7 @@ function half(kit, st, { statues, balusters }) {
   portals(kit, st, ends);
   for (const X of ends) balustrade(kit, st, X.W, X.mid - END.pi, X.mid + END.pi, Y.c1, Y.ped, END.z - 0.45);
   for (const [a, b] of [[-PORT[0], -3.72], [-2, 2], [3.72, PORT[0]]]) balustrade(kit, st, F, A.mid + a, A.mid + b, Y.c1, Y.ped, ZP - 0.45);
+  for (const k of [-1, 1]) balconyEnd(kit, st, F, A.mid + k * PORT[1], k);
 
   attic(kit, st, { A, ends, statues, main });
   court(kit, st, statues);
@@ -347,7 +351,7 @@ function quoins(kit, st, P, y0, y1, { z = 0.1, h = 0.92, mid = null } = {}) {
  * free columns, a square granite pier, or (the County's street pavilions) a column three-quarters
  * out of a granite pier.
  */
-function order(kit, st, W, s0, s1, z, zb, cols, { smooth = false, square = false, engaged = false, side = false, lower = true, reach = 0, free = false } = {}) {
+function order(kit, st, W, s0, s1, z, zb, cols, { smooth = false, square = false, engaged = false, lower = true, reach = 0, free = false } = {}) {
   const P = pierWall(kit, W, s0, s1, z, zb, free), L = P.length, mid = (s0 + s1) / 2, low = { ...st, trim: st.lowTrim };
   if (kit.light) {
     W.box(s0 - 0.05, s1 + 0.05, 0, Y.base, zb, z + 0.09, st.low); W.box(s0, s1, Y.base, Y.imp, zb, z, smooth ? st.smooth : st.low); W.box(s0 - 0.1, s1 + 0.1, 4.4, Y.belt, zb, z + 0.15, st.trim);
@@ -364,10 +368,9 @@ function order(kit, st, W, s0, s1, z, zb, cols, { smooth = false, square = false
   if (engaged) { squarePier(kit, st, W, s0 + 0.06, s1 - 0.06, z - 1.0, zb, GRANITE2); column(kit, W, mid, z - 0.68, 0.53, st); return; }
   for (const c of cols) column(kit, W, s0 + c, z - 0.66, 0.5, st);
   // the piers answering them on the wall behind
-  if (smooth && !side) return;
-  const f = side ? 0.3 : z - 1.3, out = s0 + s1 > W.length ? 1 : -1;
-  if (side) for (const c of [0.5, 1.55]) { const m = mid + out * (0.5 * (s1 - s0) - c); squarePier(kit, st, W, m - 0.43, m + 0.43, f, -1.62, GRANITE2); }
-  else squarePier(kit, st, W, s0 + 0.2 - (out < 0 ? reach : 0), s1 - 0.2 + (out > 0 ? reach : 0), f, zb, GRANITE2);
+  if (smooth) return;
+  const f = z - 1.3, out = s0 + s1 > W.length ? 1 : -1;
+  squarePier(kit, st, W, s0 + 0.2 - (out < 0 ? reach : 0), s1 - 0.2 + (out > 0 ? reach : 0), f, zb, GRANITE2);
 }
 const offsetOpen = (P, by) => P.at.map((s) => P.point(s, 0, by).slice(0, 2));
 /** The bracket course over a pier: broad flat blocks side by side with thin joints, leaning out under the cornice. */
@@ -423,11 +426,11 @@ function column(kit, W, s, z, r, st) {
   });
 }
 /** One bay's wall on all four storeys under the attic, with the windows each storey has. */
-function windows(kit, st, W, s0, s1, z, at, { shift = 0, portico = false, loggia = false, pediments = false, curved = false, deep = false } = {}) {
+function windows(kit, st, W, s0, s1, z, at, { shift = 0, portico = false, pediments = false, curved = false, deep = false } = {}) {
   const c = (s0 + s1) / 2, mid = W === undefined ? 0 : c, sign = mid > W.length / 2 ? 1 : -1;
   const xs = at.map((s) => s + shift * sign), skin = (y0, y1, m, o) => pane(kit, W, { s0, s1, y0, y1 }, m, o, z);
   const sash = { frame: SASH };
-  if (!portico && !loggia) {
+  if (!portico) {
     skin(0, Y.belt, deep ? st.dark : st.low, xs.map((s) => ({ s, w: 1.5, y: 1.55, h: 2.55, reveal: 0.62, sash })));
     W.box(s0, s1, 0, 1.1, z, z + 0.08, st.wall);
     if (!deep) W.moulding(s0, s1, [[4.35, z], [4.45, z + 0.1], [4.72, z + 0.18], [Y.belt, z + 0.12], [Y.belt + 0.06, z]], st.trim, { caps: false });
@@ -438,12 +441,13 @@ function windows(kit, st, W, s0, s1, z, at, { shift = 0, portico = false, loggia
     kit.fine(() => { const e = [s0, ...[...xs].sort((a, b) => a - b).flatMap((s) => [s - 0.8, s + 0.8]), s1]; for (let i = 0; i < e.length; i += 2) W.rect(e[i], e[i + 1], 9.99, 10.5, z + 0.03, st.pale[1]); });
     kit.fine(() => jambs(W, xs, s0, s1, 0.76, 1.5, 4.3, z, { ...st, wall: st.low }, [], 0.56));
     kit.fine(() => jambs(W, xs, s0, s1, 0.76, 5.1, 10.0, z, { ...st, wall: st.low }, [], 0.54));
-  } else if (portico) {
+  } else {
     skin(0, Y.c1, st.wall, xs.map((s) => ({ s, w: 2.5, y: 3.02, h: 6.4, head: 'round', reveal: 0.7, sash: { type: 'door', frame: M_OAK, solid: 0.3, lights: [1, 1] }, hood: { m: st.trim, w: 0.42, out: 0.12, key: 0.45 } })));
     kit.fine(() => porticoWall(W, xs, s0, s1, z, st));
-  } else skin(0, Y.c1, st.wall, []);
+  }
   // the two storeys within the order
   W.box(s0, s1, Y.c1, 12.75, z, z + 0.12, st.trim);
+  if (portico) return grand(kit, st, W, xs, s0, s1, z);
   skin(Y.c1, 20.35, st.wall, xs.map((s) => ({ s, w: 1.5, y: 13.0, h: 4.12, reveal: 0.6, sash })));
   skin(20.35, Y.c2, st.wall, xs.map((s) => ({ s, w: 1.3, y: 20.62, h: 3.66, head: 'round', reveal: 0.6, sash, hood: { m: st.trim, w: 0.3, out: 0.1, key: 0.24 } })));
   W.moulding(s0, s1, [[19.85, z], [19.95, z + 0.06], [20.02, z + 0.24], [20.25, z + 0.32], [20.35, z + 0.32], [20.38, z]], st.trim, { caps: false });
@@ -451,15 +455,16 @@ function windows(kit, st, W, s0, s1, z, at, { shift = 0, portico = false, loggia
   // Counted on the 1889 and 1898 plates: a pediment on the middle window of a pavilion, a curved one
   // on the middle of the three in the recess and on the outer of the two, plain heads on the rest.
   const mid3 = xs.indexOf([...xs].sort((a, b) => a - b)[1]), far = xs.reduce((m, s, i) => (Math.abs(s - W.length / 2) > Math.abs(xs[m] - W.length / 2) ? i : m), 0), near = xs.reduce((m, s, i) => (Math.abs(s - W.length / 2) < Math.abs(xs[m] - W.length / 2) ? i : m), 0);
-  const hoods = xs.map((_, i) => (portico || loggia || pediments ? 'tri' : xs.length === 2 ? (i === far ? 'round' : null) : i === mid3 ? (curved ? 'round' : 'tri') : st.cable && !curved && i === near ? 'round' : null));
+  const hoods = xs.map((_, i) => (pediments ? 'tri' : xs.length === 2 ? (i === far ? 'round' : null) : i === mid3 ? (curved ? 'round' : 'tri') : st.cable && !curved && i === near ? 'round' : null));
   xs.forEach((s, i) => {
     W.moulding(s - 1.02, s + 1.02, [[17.52, z], [17.86, z + 0.05], [17.96, z + 0.24], [18.14, z + 0.3], [18.3, z + 0.3], [18.32, z]], st.trim);
-    if (hoods[i] === 'round') arcHood(kit, W, s, 1.24, 18.3, 0.66, z, 0.34, st.trim); else if (hoods[i]) gableHood(W, s, 1.3, 18.3, 19.1, z, 0.36, st.trim);
+    if (hoods[i] === 'round') arcHood(kit, W, s, 1.24, 18.3, 0.66, z, 0.55, st.trim); else if (hoods[i]) gableHood(W, s, 1.3, 18.3, 19.1, z, deep ? 0.72 : 0.56, st.trim);
+    if (hoods[i]) W.box(s - 1.24, s + 1.24, 18.18, 18.3, z, z + (deep ? 0.7 : 0.54), st.trim);
     kit.fine(() => {
       for (const k of [-1, 1]) {
         const p = s + k * 0.86; W.box(p - 0.11, p + 0.11, 12.95, 17.5, z, z + 0.1, st.trim);
         
-        const [e, n] = W.point(s + k * 0.82, 0, z + 0.1); kit.lathe(e, n, [[0.17, 20.55], [0.13, 20.68], [0.12, 22.9], [0.21, 23.38]], st.trim, 7); W.box(s + k * 0.82 - 0.22, s + k * 0.82 + 0.22, 23.38, 23.5, z, z + 0.32, st.trim);
+        colonnette(kit, st, W, s + k * 0.84, z + 0.12, 0.14, 20.4, 22.98, 0.52);
       }
       // a carved panel over the head, and under a pediment a leafy bracket at each side
       W.box(s - 0.97, s + 0.97, 17.12, 17.18, z, z + 0.14, st.trim); W.rect(s - 0.95, s + 0.95, 17.18, 17.9, z + 0.05, st.wall);
@@ -480,7 +485,42 @@ function windows(kit, st, W, s0, s1, z, at, { shift = 0, portico = false, loggia
       if (i) { const q = s - g; W.box(q - 0.13, q + 0.13, 18.95, 19.84, z, z + 0.16, st.trim); W.rect(q - 0.065, q + 0.065, 19.56, 19.7, z + 0.165, st.dark); }
     });
   });
-  kit.fine(() => { jambs(W, xs, s0, s1, 0.98, 12.9, 17.1, z, st, [], 0.53); jambs(W, xs, s0, s1, 1.06, 20.55, 24.4, z, st, [], 0.45); });
+  kit.fine(() => { jambs(W, xs, s0, s1, 0.98, 12.9, 17.94, z, st, [], 0.53); jambs(W, xs, s0, s1, 1.06, 20.55, 24.4, z, st, [], 0.45); });
+}
+/**
+ * The great window over an entrance (Taylor 1884, Martin 1898): a wide light between two narrow ones,
+ * an entablature broken over the jambs, two scrolled brackets, one large round hood, and a pair of arched
+ * windows whose colonnettes stand on the hood. `cs` are the centres.
+ */
+function grand(kit, st, W, cs, s0, s1, z) {
+  const { light } = kit, m = st.trim, sash = { frame: SASH }, each = (f) => cs.flatMap(f);
+  pane(kit, W, { s0, s1, y0: Y.c1, y1: 19.6 }, st.wall, each((c) => [{ s: c, w: 1.5, y: 13.0, h: 4.85, reveal: 0.5, sash }, ...(light ? [] : [-1, 1].map((k) => ({ s: c + k * 1.47, w: 0.36, y: 13.6, h: 3.05, reveal: 0.3, sash: { ...sash, panes: '1' } })))]), z);
+  pane(kit, W, { s0, s1, y0: 19.6, y1: Y.c2 }, st.wall, each((c) => [-1, 1].map((k) => ({ s: c + k * 0.98, w: 1.1, y: 20.05, h: 3.5, head: 'round', reveal: 0.5, sash, hood: { m, w: 0.24, out: 0.1, key: 0.2 } }))), z);
+  for (const c of cs) arcHood(kit, W, c, 2.25, 19.1, 0.95, z, 0.6, m);
+  kit.fine(() => {
+    jambs(W, cs, s0, s1, 1.72, 12.9, 17.9, z, st, [], 0.53); jambs(W, cs, s0, s1, 1.98, 20.3, 26.0, z, st, [], 0.45);
+    for (const c of cs) {
+      arcHood(kit, W, c, 1.9, 19.1, 0.78, z, 0.46, m);
+      W.rect(c - 2.15, c + 2.15, 18.28, 18.95, z + 0.02, st.soot);
+      W.moulding(c - 2.2, c + 2.2, [[18.93, z], [18.95, z + 0.46], [19.02, z + 0.5], [19.12, z + 0.6], [19.14, z]], m);
+      W.moulding(c - 0.8, c + 0.8, [[17.9, z], [17.96, z + 0.08], [18.06, z + 0.16], [18.26, z + 0.2], [18.28, z]], m);
+      for (const k of [-1, 1]) {
+        const at = (a, b) => [c + Math.min(k * a, k * b), c + Math.max(k * a, k * b)];
+        W.moulding(...at(0.78, 2.3), [[17.9, z], [17.96, z + 0.14], [18.06, z + 0.26], [18.2, z + 0.34], [18.27, z + 0.34], [18.28, z]], m);
+        W.moulding(...at(1.45, 1.95), [[18.27, z], [18.3, z + 0.2], [18.45, z + 0.26], [18.7, z + 0.42], [18.94, z + 0.52], [18.95, z]], m);
+        W.box(...at(0.8, 1.24), 12.95, 17.46, z, z + 0.12, m); W.box(...at(0.76, 1.28), 17.46, 17.62, z, z + 0.18, m); W.box(...at(1.2, 1.74), 16.68, 16.8, z, z + 0.1, m);
+      }
+      for (const [q, r] of [[0, 0.24], [-1.72, 0.2], [1.72, 0.2]]) colonnette(kit, st, W, c + q, z + 0.16, r, 20.05, 22.88, 0.72);
+    }
+  });
+}
+/** A slender shaft with a leafy capital `h` high, before the jamb of an arched window. */
+function colonnette(kit, st, W, s, z, r, y0, y1, h) {
+  const [e, n] = W.point(s, 0, z); kit.lathe(e, n, [[r * 1.35, y0], [r * 1.35, y0 + 0.08], [r, y0 + 0.16], [r * 0.9, y1]], st.trim, 7);
+  const c = h / 0.5, P = (a, q, y) => W.point(s + q * Math.sin(a), y, z + q * Math.cos(a)), ub = st.fig.bell;
+  for (let i = 0; i < 4; i++) { const a = -Math.PI / 2 + i * Math.PI / 4, b = a + Math.PI / 4; kit.figured([P(a, r * 1.05, y1), P(b, r * 1.05, y1), P(b, r * 1.75, y1 + h * 0.84), P(a, r * 1.75, y1 + h * 0.84)], ub); }
+  for (const a of [-0.9, 0, 0.9]) { const C = Math.cos(a), S = Math.sin(a); frond(kit, (u, v, o) => W.point(s + S * (r * 1.3 + o) + C * u, y1 + h * 0.3 + v, z + C * (r * 1.3 + o) - S * u), 0.2 * c ** 0.5, 0.22 * c, 0.12 * c ** 0.5, st.trim); }
+  W.box(s - r * 1.9, s + r * 1.9, y1 + h * 0.84, y1 + h, z - 0.2, z + r * 1.9, st.trim);
 }
 /** The wall behind the street portico, which no picture shows: coursed stone, with a base, jambs and an impost to each arched door. */
 function porticoWall(W, xs, s0, s1, z, st) {
@@ -537,7 +577,15 @@ function balustrade(kit, st, W, s0, s1, y0, y1, z) {
   W.box(s0, s1, y0, y0 + 0.3, z - 0.14, z + 0.14, st.trim, { back: true }); W.box(s0, s1, y1 - 0.26, y1, z - 0.18, z + 0.18, st.trim, { back: true });
   const a = y0 + 0.3, h = y1 - 0.26 - a;
   if (kit.light) return;
-  row(W, s0, s1, 0.42, (s) => { const [e, n] = W.point(s, 0, z); kit.lathe(e, n, [[0.08, a], [0.13, a + h * 0.35], [0.06, a + h * 0.8]], st.trim, 5); });
+  row(W, s0, s1, 0.42, (s) => { const [e, n] = W.point(s, 0, z); kit.lathe(e, n, [[0.08, a], [0.13, a + h * 0.35], [0.06, a + h * 0.8], [0.09, a + h]], st.trim, 5); });
+}
+/** The short end of a street portico's balcony: curb and rail run through from pedestal to pedestal, with balusters between (1884, 1898, 1889, 1892). */
+function balconyEnd(kit, st, F, s, k) {
+  const ends = [F.point(s, 0, ZP - 1.48).slice(0, 2), F.point(s, 0, -1.07).slice(0, 2)], J = kit.wall(k > 0 ? ends : ends.reverse()), L = J.length, m = st.trim;
+  if (kit.light) { J.moulding(0, L, [[13.72, 0.16], [Y.ped, 0.18], [Y.ped, -0.4]], m, { caps: false }); J.rect(0, L, Y.c1, 12.82, 0.05, m); return; }
+  J.moulding(0, L, [[Y.c1, 0.05], [12.72, 0.05], [12.82, -0.06], [12.82, -0.4], [Y.c1, -0.4]], m, { caps: false });
+  J.moulding(0, L, [[13.72, -0.4], [13.72, -0.06], [13.8, 0.02], [13.9, 0.08], [13.94, 0.18], [Y.ped - 0.05, 0.22], [Y.ped, 0.16], [Y.ped, -0.4], [13.72, -0.4]], m, { caps: false });
+  row(J, 0.04, L - 0.04, 0.33, (q) => { const [e, n] = J.point(q, 0, -0.22); kit.lathe(e, n, [[0.1, 12.82], [0.06, 12.92], [0.125, 13.14], [0.06, 13.5], [0.1, 13.72]], m, 6); });
 }
 /** One long pedestal under both columns of a Clark Street bay, two baluster panels at its full height between them (1884, 1898). */
 function pedestal(kit, st, W, a, b, z, zb) {
@@ -578,8 +626,8 @@ function steps(kit, st, W, s) {
  */
 function portals(kit, st, ends) {
   for (const { W, mid } of ends) {
-    const z = 0.9, hw = END.pi, r = 1.5, spring = 7.75;
-    W.skin({ s0: mid - hw, s1: mid + hw, y0: 0, y1: Y.imp }, st.wall, [{ s: mid, w: 2 * r, y: 0.02, h: spring + r, head: 'round', reveal: 1.6, sash: { type: 'none' }, jamb: st.dark, hood: { m: st.trim, w: 0.34, out: 0.3 } }], { z });
+    const z = 0.9, hw = END.pi, r = 1.5, spring = 7.75, deep = 0.8;
+    W.skin({ s0: mid - hw, s1: mid + hw, y0: 0, y1: Y.imp }, st.wall, [{ s: mid, w: 2 * r, y: 0.02, h: spring + r, head: 'round', reveal: deep, sash: { type: 'none' }, jamb: st.dark, hood: { m: st.trim, w: 0.34, out: 0.3 } }], { z });
     kit.fine(() => { for (const [q, w, out] of [[0.34, 0.2, 0.2], [0.54, 0.24, 0.1]]) arch(W, mid, spring, r + q, w, z, out, st.lowTrim); });
     // the keystone: a scrolled bracket, a broad leaf down its face
     const key = [[spring + r - 0.12, z + 0.1], [spring + r - 0.1, z + 0.4], [spring + r, z + 0.5], [spring + r + 0.12, z + 0.5], [spring + r + 0.2, z + 0.45], [spring + r + 0.94, z + 0.6], [spring + r + 0.98, z + 0.72], [Y.imp - 0.02, z + 0.76], [Y.imp, z + 0.84], [Y.imp + 0.15, z + 0.84], [Y.imp + 0.15, z]];
@@ -593,15 +641,15 @@ function portals(kit, st, ends) {
     for (const k of [-1, 1]) {
       if (kit.light) { const c = mid + k * (r + 0.6); W.box(c - 0.62, c + 0.62, 0, spring, z, z + 0.4, st.lowTrim); continue; }
       // one path round the jamb: its outer side, its face, and in through the arch to the doors
-      const q = [[r + 1.12, z], [r + 1.12, z + 0.3], [r - 0.03, z + 0.3], [r - 0.03, z - 1.58]].map(([a, d]) => W.point(mid + k * a, 0, d).slice(0, 2)), J = kit.wall(k > 0 ? q.reverse() : q), JL = J.length, m = st.lowTrim;
+      const q = [[r + 1.12, z], [r + 1.12, z + 0.3], [r - 0.03, z + 0.3], [r - 0.03, z - deep + 0.02]].map(([a, d]) => W.point(mid + k * a, 0, d).slice(0, 2)), J = kit.wall(k > 0 ? q.reverse() : q), JL = J.length, m = st.lowTrim;
       const [f0, f1] = faces(J).find(([a, b]) => Math.abs(b - a - 1.15) < 0.01);
       J.moulding(0, JL, [[0, 0.16], [0.75, 0.16], [0.8, 0.1]], m, { caps: false }); J.rect(0, JL, 0.8, 2.55, 0.1, st.smooth); J.moulding(0, JL, [[2.55, 0.1], [2.65, 0.18], [2.8, 0.18], [2.95, 0.05], [2.96, 0]], st.trim, { caps: false });
       J.rect(0, JL, 2.96, 6.6, 0, m); J.rect(f0 + 0.14, f1 - 0.14, 3.1, 6.5, 0.006, st.joint); J.figure(f0 + 0.2, f1 - 0.2, 3.16, 6.44, 0.012, st.fig.jamb);
       J.moulding(0, JL, [[6.6, 0], [6.7, 0.1], [6.92, 0.12], [6.95, 0.03], [7.25, 0.03], [7.35, 0.14], [7.6, 0.26], [spring, 0.26], [spring + 0.01, -0.3]], st.trim, { caps: false });
     }
-    const zi = z - 1.6, n = 9, j = kit.light ? 3 : 1;
+    const zi = z - deep, n = 9, j = kit.light ? 3 : 1;
     W.skin({ s0: mid - r - 0.3, s1: mid + r + 0.3, y0: 0, y1: Y.imp - 0.3 }, st.soot, [{ s: mid, w: 2.6, y: 1.6, h: 7.4, head: 'round', reveal: 0.12, sash: { type: 'door', frame: M_OAK, solid: 0.3, lights: [1, 1] } }], { z: zi });
-    for (let i = 0; i < n; i += j) W.box(mid - r, mid + r, 0, (i + j) * 1.6 / n, zi, z - 0.2 - i * 0.15, st.smooth);
+    for (let i = 0; i < n; i += j) W.box(mid - r, mid + r, 0, (i + j) * 1.6 / n, zi, z + 0.72 - i * 0.15, st.smooth);
   }
 }
 /** A ring of an arch, from its spring. */
@@ -614,11 +662,11 @@ const ROOF = Y.c3 + 0.02;
 /* ---- the attic: pilasters, windows, the pediments, the parapet and the roof ---- */
 function attic(kit, st, { A, ends, statues, main }) {
   const { light } = kit;
-  const B = -0.35, front = [[-1.2, 9.6], [-2, 9.6], [-2, 12.1], [ZR, 12.1], [ZR, 19.3], [-2.3, 19.3], [-2.3, 27.2], [ZR, 27.2], [ZR, PIER.p[0]], [ZB, PIER.p[0]]];
+  const B = -0.35, front = [[-1.2, 9.2], [-2, 9.2], [-2, 11.3], [ZR, 11.3], [ZR, 19.3], [-2.3, 19.3], [-2.3, 28.1], [ZR, 28.1], [ZR, PIER.p[0]], [ZB, PIER.p[0]]];
   // On Clark Street the cornice breaks forward over each standing figure; on LaSalle it runs plain.
   if (statues) front.push([ZB, 37.1], [B, 37.1], [B, 39.5], [ZB, 39.5], [ZB, 47.95], [B, 47.95], [B, 50.6], [ZB, 50.6]);
   front.push([ZB, CORNER]);
-  const ring = outline(front, [[0.45, 7.6], [-0.7, 7.6], [-0.7, 9], [-1.62, 9]]);
+  const ring = outline(front, [[0.5, 6.4], [0.2, 6.4], [0.2, 6.95], [-1.62, 6.95]]);
   const R = kit.wall(ring), L = R.length, { W: F, mid } = A;
   const floor = Y.c2 + 0.05, top = Y.a0;
   const win = (s) => ({ s, w: 1.55, y: 28.45, h: 3.85, reveal: 0.5, sash: { frame: SASH } });
@@ -629,7 +677,7 @@ function attic(kit, st, { A, ends, statues, main }) {
     xs.forEach((s, i) => {
       kit.fine(() => { for (const k of [-1, 1]) W.box(s + k * 0.88 - 0.1, s + k * 0.88 + 0.1, 28.4, 32.34, z, z + 0.08, st.trim); });
       if (!light) W.box(s - 0.98, s + 0.98, 32.34, 32.72, z, z + 0.07, st.trim);
-if (o.hood && (o.each || i === (xs.length - 1) / 2)) kit.fine(() => atticHood(kit, st, W, s, z, o.hood, o.hw));
+if (o.hood && (o.each || i === (xs.length - 1) / 2)) kit.fine(() => atticHood(kit, st, W, s, z, Array.isArray(o.hood) ? o.hood[i] : o.hood, o.hw));
     });
   };
   const pair = (W, s0, s1, z, zb) => { if (light) return W.box(s0, s1, top, 34.62, zb, z + 0.05, st.trim); W.box(s0, s1, top, 34.14, zb, z + 0.06, st.trim); W.box(s0 + 0.03, s1 - 0.03, 34.14, 34.62, zb, z + 0.03, st.wall); };
@@ -649,34 +697,34 @@ if (o.hood && (o.each || i === (xs.length - 1) / 2)) kit.fine(() => atticHood(ki
   const jog = (W, s, z0, z1) => W.poly([[s, floor, z0], [s, floor, z1], [s, top, z1], [s, top, z0]], st.wall);
   for (const k of [-1, 1]) {
     const at = (c, a, b) => [c + Math.min(k * a, k * b), c + Math.max(k * a, k * b)], o = (a) => mid + k * a;
-    wall(F, ...at(mid, PIER.p[0], CORNER), ZB, [41.15, 43.9, 46.7].map(o), { hood: statues ? 'round' : 'shelf', hw: 1.5 });
-    wall(F, ...at(mid, 27.2, PIER.p[0]), ZR, [29.6, 32.3, 35].map(o), { hood: statues ? 'gable' : 'shelf' });
-    wall(F, ...at(mid, 19.3, 27.2), -2.6, [21.75, 24.75].map(o), { hood: statues ? 'round' : 'shelf', each: true, hw: 1.26 });
-    wall(F, ...at(mid, 12.1, 19.3), ZR, [13.0, 15.55, 18.1].map(o), { hood: statues ? 'gable' : 'shelf', hw: 1.3 });
-    F.rect(...at(mid, 9.6, 12.1), floor, top + 0.1, -2, st.wall); quoins(kit, st, pierWall(kit, F, ...at(mid, 10.3, 12.1), -2, ZR), floor, top);
-    for (const [a, z0, z1] of [[12.1, ZR, -2], [19.3, ZR, -2.6], [27.2, ZR, -2.6], [PIER.p[0], ZR, ZB], [9.6, -2, -1.2]]) jog(F, o(a), z0, z1);
-    for (const a of [19.95, 26.55]) pil(F, o(a), 1.25, -2.3, -2.6);
-    for (const a of [37.6, 39.0, 48.7, 50.1]) pil(F, o(a), 0.95, statues ? -0.75 : ZB + 0.38, ZB);
+    wall(F, ...at(mid, PIER.p[0], CORNER), ZB, [41.75, 44.5, 47.25].map(o), { hood: statues ? 'round' : 'shelf', hw: 1.5 });
+    wall(F, ...at(mid, 28.1, PIER.p[0]), ZR, [29.6, 32.3, 35].map(o), { hood: statues ? 'gable' : 'shelf' });
+    wall(F, ...at(mid, 19.3, 28.1), -2.6, [21.95, 25.25].map(o), { hood: statues ? 'round' : 'shelf', each: true, hw: 1.26 });
+    wall(F, ...at(mid, 11.3, 19.3), ZR, [13.0, 15.55, 18.1].map(o), { hood: statues ? 'gable' : 'shelf', hw: 1.3 });
+    F.rect(...at(mid, 9.2, 11.3), floor, top + 0.1, -2, st.wall); quoins(kit, st, pierWall(kit, F, ...at(mid, 10.1, 11.3), -2, ZR), floor, top);
+    for (const [a, z0, z1] of [[11.3, ZR, -2], [19.3, ZR, -2.6], [28.1, ZR, -2.6], [PIER.p[0], ZR, ZB], [9.2, -2, -1.2]]) jog(F, o(a), z0, z1);
+    for (const a of [19.95, 27.45]) pil(F, o(a), 1.25, -2.3, -2.6);
+    for (const a of statues ? [37.6, 39.0, 48.7, 50.1] : [38.2, 39.6, 49.05, 50.45]) pil(F, o(a), 0.95, statues ? -0.75 : ZB + 0.38, ZB);
     for (const a of statues ? [38.3, 49.28] : [38.25, 49.35]) group(kit, st, F, o(a), ZB, statues ? 'figure' : 'group', k);
     { const P = pierWall(kit, F, ...at(mid, PIER.p[0] - 0.14, PIER.p[0] + 0.12), ZB + 0.1, ZR); if (light) P.rect(0, P.length, floor, top, 0, st.wall); else quoins(kit, st, P, floor, top, { h: 1.02 }); }
     if (!statues) { // the same pilasters and group on the pier that turns onto the court
-      const O = kit.wall([[-HC, 60], [-HC, -60]]); for (const a of [48.7, 50.1]) pil(O, o(a), 0.95, ZB + 0.38, ZB); pair(O, ...at(mid, 48.15, 50.65), ZB + 0.38, ZB); group(kit, st, O, o(49.35), ZB, 'group', k);
+      const O = kit.wall([[-HC, 60], [-HC, -60]]); for (const a of [49.05, 50.45]) pil(O, o(a), 0.95, ZB + 0.38, ZB); pair(O, ...at(mid, 48.5, 51.0), ZB + 0.38, ZB); group(kit, st, O, o(49.35), ZB, 'group', k);
     }
-    if (!statues) for (const [a, b] of [[37.05, 39.55], [48.15, 50.65]]) pair(F, ...at(mid, a, b), ZB + 0.38, ZB);
+    if (!statues) for (const [a, b] of [[37.65, 40.15], [48.5, 51.0]]) pair(F, ...at(mid, a, b), ZB + 0.38, ZB);
     for (const X of ends) {
       const e = (a) => X.mid + k * a;
-      wall(X.W, ...at(X.mid, 7.6, HC + ZB), -1.62, [10.4, 13].map(e));
-      jog(X.W, e(7.6), -1.62, 0);
-      for (const a of [14.9, 16.4]) pil(X.W, e(a), 0.95, -1.24, -1.62);
-      pil(X.W, e(8.3), 1.0, -0.72, -1.62);
-      for (const a of [7.0, 5.5]) pil(X.W, e(a), 0.95, 0.42, 0);
-      pil(X.W, e(3.9), 0.8, 0.42, 0);
-      pair(X.W, ...at(X.mid, 14.35, 16.95), -1.24, -1.62); group(kit, st, X.W, e(15.75), -1.62, 'group', k); group(kit, st, X.W, e(8.25), -0.45, 'group', k, 0.8);
+      wall(X.W, ...at(X.mid, 6.95, HC + ZB), -1.62, [10.4, 13.5].map(e));
+      { const p = [0.1, -1.62].map((d) => X.W.point(e(6.9), 0, d).slice(0, 2)), J = kit.wall(k > 0 ? p : p.reverse()); J.rect(0, J.length, floor, top, 0, st.wall); kit.fine(() => jambs(J, [], 0, J.length, 0, 28.2, top, 0, st)); }
+      for (const a of [15.25, 16.65]) pil(X.W, e(a), 0.95, -1.24, -1.62);
+      pil(X.W, e(8.1), 1.0, -1.2, -1.62); pair(X.W, ...at(X.mid, 7.5, 8.7), -1.2, -1.62);
+      for (const a of [5.85, 4.0]) pil(X.W, e(a), 1.0, 0.47, 0);
+      pil(X.W, e(6.62), 0.64, 0.17, -0.6); // the corner steps back once, with a narrow pilaster in the step
+      pair(X.W, ...at(X.mid, 14.7, 17.2), -1.24, -1.62); group(kit, st, X.W, e(15.75), -1.62, 'group', k); group(kit, st, X.W, e(8.25), -0.45, 'group', k, 0.8);
     }
-    pil(F, o(2.35), 0.8, -1.45, -1.8); pil(F, o(6.9), 0.8, -1.45, -1.8); pil(F, o(8.9), 1.1, -1.25, -1.8);
+    pil(F, o(2.35), 0.8, -1.45, -1.8); pil(F, o(6.9), 0.8, -1.45, -1.8); pil(F, o(8.65), 1.1, -1.25, -1.8);
   }
-  wall(F, mid - 9.6, mid + 9.6, -1.8, [-4.6, 0, 4.6].map((a) => mid + a), statues ? { hood: 'round', each: true } : {});
-  for (const { W, mid: c } of ends) wall(W, c - 7.6, c + 7.6, 0, [-2.4, 0, 2.4].map((a) => c + a), { hood: 'shelf', hw: 1.3 });
+  wall(F, mid - 9.2, mid + 9.2, -1.8, [-4.6, 0, 4.6].map((a) => mid + a), { hood: statues ? ['round', 'gable', 'round'] : 'shelf', each: true, hw: statues ? 1.4 : 1.84 });
+  for (const { W, mid: c } of ends) wall(W, c - 6.95, c + 6.95, 0, [-2.4, 0, 2.4].map((a) => c + a), { hood: 'shelf', hw: 1.3 });
   // balustrades on the porticoes' cornices
   for (const [W, c, hw, z, zb] of [[F, mid, PORT[1], ZP, -2], ...ends.map(({ W, mid: c }) => [W, c, END.si, END.z, 0])]) {
     const g = 0.55, B = kit.wall([[c - hw - g, zb], [c - hw - g, z + g], [c + hw + g, z + g], [c + hw + g, zb]].map(([s, d]) => W.point(s, 0, d).slice(0, 2))), side = B.at[1];
@@ -697,7 +745,7 @@ if (o.hood && (o.each || i === (xs.length - 1) / 2)) kit.fine(() => atticHood(ki
   bare.forEach((f, i) => { if (f) return; const last = runs[runs.length - 1]; if (last && last[1] === R.at[i]) last[1] = R.at[i + 1]; else runs.push([R.at[i], R.at[i + 1]]); });
   for (const [a, b] of runs) R.moulding(a, b, [[Y.c3 + 0.06, 0.02], [35.75, 0.06], [35.8, -0.06], [36.72, -0.06], [36.8, 0.08], [Y.par, 0.12], [Y.par, -0.45]], st.trim);
   const tail = (W, s0, s1, z) => { if (light) return W.box(s0, s1, ROOF, Y.par, z - 0.45, z + 0.05, st.trim); W.moulding(s0, s1, [[35.41, z + 0.02], [35.75, z + 0.06], [35.8, z - 0.06], [36.72, z - 0.06], [36.8, z + 0.08], [Y.par, z + 0.12], [Y.par, z - 0.45], [ROOF, z - 0.45]], st.trim); };
-  for (const [W, c, a, z] of [[F, mid, 9.6, -2], ...ends.map(({ W, mid: c }) => [W, c, 7.6, -0.7])]) for (const k of [-1, 1]) { const p = k * (a > 8 ? a - 1.2 : a - 2.4), q = k * (a + 0.1); tail(W, c + Math.min(p, q), c + Math.max(p, q), z); }
+  for (const [W, c, a, z] of [[F, mid, 9.2, -2], ...ends.map(({ W, mid: c }) => [W, c, 6.4, 0.2])]) for (const k of [-1, 1]) { const p = k * (a > 8 ? a - 1.2 : a - 2.4), q = k * (a + 0.1); tail(W, c + Math.min(p, q), c + Math.max(p, q), z); }
   // carved foliage along the parapet, between small square posts
   kit.fine(() => {
     for (const [a, b] of runs) R.rect(a, b, 35.9, 36.6, -0.05, st.dark);
@@ -712,39 +760,45 @@ if (o.hood && (o.each || i === (xs.length - 1) / 2)) kit.fine(() => atticHood(ki
     if (i >= ring.length - 1) kit.quad([...all[i], Y.par], [...all[j], Y.par], [...b, Y.par], [...a, Y.par], st.trim);
   });
   // pediments
-  pediment(kit, st, F, mid, 9.6, -1.2); for (const { W, mid: c } of ends) pediment(kit, st, W, c, 7.6, 0.45);
+  pediment(kit, st, F, mid, 9.7, -1.2, 39.45); for (const { W, mid: c } of ends) pediment(kit, st, W, c, 7.15, 0.5, 38.5);
   // hipped skylights and the vent stacks of the 1906 sheet, the flagstaff behind the street pediment
   if (!statues) { // the open lantern that stands over the Washington Street end in the 1889 plate
-    const [x, v] = [6.5, 50.1], q = [[x - 1.3, v - 1.3], [x + 1.3, v - 1.3], [x + 1.3, v + 1.3], [x - 1.3, v + 1.3]];
-    for (const [a, b] of q) kit.box(a, b, 0.14, 0.14, ROOF, 38.1, IRON); kit.pyramid(offsetRing(q, 0.3), 38.1, 39.25, LEAD); kit.flat(offsetRing(q, 0.3), 38.1, LEAD, { down: true });
+    const [x, v] = [1.8, 47.3], q = [[x - 1, v - 1], [x + 1, v - 1], [x + 1, v + 1], [x - 1, v + 1]];
+    for (const [a, b] of q) kit.box(a, b, 0.14, 0.14, ROOF, 41.0, IRON); kit.pyramid(offsetRing(q, 0.25), 41.0, 41.5, LEAD); kit.flat(offsetRing(q, 0.25), 41.0, LEAD, { down: true });
   }
   if (!light) for (const [x, v] of [[0.4, -40.5], [0.4, 38], [9, 22.5]]) {
     const r = [[x - 2.2, v - 2.5], [x + 2.2, v - 2.5], [x + 2.2, v + 2.5], [x - 2.2, v + 2.5]];
     for (const [a, b] of r) kit.box(a, b, 0.16, 0.16, ROOF, 38, IRON); kit.pyramid(offsetRing(r, 0.3), 38, 39.4, LEAD);
   }
   for (const [x, v] of [[11.5, -47], [11.5, 47], [-6, -12], [-6, 12]]) kit.box(x, v, 1.6, 2.6, ROOF, 38.3, COURT, { top: DARK });
-  kit.bar([10, 0, ROOF], [10, 0, 58], 0.13, mat('#d6d2c8', FAMILY.signpaint), 6);
+  const staff = statues ? HC - 2 : HC - 4; kit.bar([staff, 0, ROOF], [staff, 0, 58], 0.13, mat('#d6d2c8', FAMILY.signpaint), 6);
 }
 /** What stands over an attic window: a round hood or a small gable, each with a spray in it, or a deep flat shelf; all on scrolled brackets. */
 function atticHood(kit, st, W, s, z, kind, hw = 1.4) {
   const m = st.trim, y = 32.96;
   if (kind === 'round') { arcHood(kit, W, s, hw, y, 0.66, z, 0.46, m); arcHood(kit, W, s, hw * 0.84, y, 0.54, z, 0.36, m); W.box(s - hw, s + hw, y - 0.1, y, z, z + 0.46, m); }
   else if (kind === 'gable') { gableHood(W, s, hw, y, 33.74, z, 0.46, m); W.box(s - hw - 0.05, s + hw + 0.05, y - 0.1, y, z, z + 0.46, m); }
-  else { W.rect(s - 0.86, s + 0.86, 32.5, y, z + 0.25, st.soot); W.poly([[s - hw, y - 0.004, z], [s + hw, y - 0.004, z], [s + hw, y - 0.004, z + 0.66], [s - hw, y - 0.004, z + 0.66]], st.black); W.moulding(s - hw, s + hw, [[y, z], [y, z + 0.66], [33.12, z + 0.7], [33.18, z + 0.84], [33.42, z + 0.9], [33.48, z]], GRANITE2); }
+  else { W.rect(s - Math.max(0.86, hw - 0.4), s + Math.max(0.86, hw - 0.4), 32.5, y, z + 0.25, st.soot); W.poly([[s - hw, y - 0.004, z], [s + hw, y - 0.004, z], [s + hw, y - 0.004, z + 0.66], [s - hw, y - 0.004, z + 0.66]], st.black); W.moulding(s - hw, s + hw, [[y, z], [y, z + 0.66], [33.12, z + 0.7], [33.18, z + 0.84], [33.42, z + 0.9], [33.48, z]], GRANITE2); }
   if (kind !== 'shelf') W.figure(s - 0.5, s + 0.5, y + 0.02, y + 0.34, z + (kind === 'round' ? 0.11 : 0.125), st.fig.spray);
   for (const k of [-1, 1]) { const c = s + k * Math.min(1.14, hw - 0.17); W.moulding(c - 0.14, c + 0.14, [[31.55, z], [31.85, z + 0.13], [32.0, z + 0.17], [32.15, z + 0.14], [32.4, z + 0.18], [32.62, z + 0.36], [32.8, z + 0.44], [y, z + 0.44], [y, z]], m); }
 }
-function pediment(kit, st, W, c, hw, z) {
-  const { light } = kit, y0 = Y.c3 + 0.02, rise = hw * 0.405, out = 0.68, apex = y0 + rise, back = z - 9;
-  const sunk = z - 0.3; W.poly([[c - hw, y0, sunk], [c + hw, y0, sunk], [c, apex - 0.35, sunk]], st.trim); // the field lies well back in its frame
-  W.poly([[c - hw - 0.4, Y.c3 + 0.07, z + 0.1], [c + hw + 0.4, Y.c3 + 0.07, z + 0.1], [c + hw + 0.4, Y.c3 + 0.07, sunk], [c - hw - 0.4, Y.c3 + 0.07, sunk]], st.trim);
+/**
+ * A pediment, measured on four plates: its raking cornice keeps its full depth to the very tip, so the
+ * crown moulding ends 0.6 m above the level cornice. `hw` is half the width over the tips, `apex` the top.
+ */
+function pediment(kit, st, W, c, hw, z, apex) {
+  const { light } = kit, y0 = Y.c3 + 0.06, eave = 36.0, g = (apex - eave) / hw, sunk = z - 0.3, back = z - 9;
+  W.poly([[c - hw + 0.6, y0, sunk], [c + hw - 0.6, y0, sunk], [c, apex - 1.3, sunk]], st.trim); // the field lies well back in its frame
+  W.poly([[c - hw, y0, z + 0.68], [c + hw, y0, z + 0.68], [c + hw, y0, sunk], [c - hw, y0, sunk]], st.trim);
   for (const k of [-1, 1]) {
-    const e = c + k * (hw + out), P = (t, d, zz) => [e + (c - e) * t, y0 + (rise + 0.28) * t - d, zz];
-    const strip = (d0, z0, d1, z1) => W.poly([P(0.0 + d0 * 0.0, d0 * 0, z0), P(1, d0, z0), P(1, d1, z1), [e - k * d1 * 2.45, y0, z1]].map((p, i) => (i === 0 ? [e - k * d0 * 2.45, y0, z0] : p)), st.trim);
-    strip(0, z + out, 0.32, z + out * 0.86); strip(0.32, z + out * 0.86, 0.36, z + 0.34); strip(0.36, z + 0.34, 0.78, z + 0.22); strip(0.78, z + 0.22, 0.82, sunk);
-    if (!light) for (const [d0, d1, m] of [[0.98, 1.05, st.soot], [1.2, 1.25, st.dark]]) W.poly([P((d0 - 0.28) / rise, d0 - 0.28, sunk + 0.01), P(1, d0, sunk + 0.01), P(1, d1, sunk + 0.01), P((d1 - 0.28) / rise, d1 - 0.28, sunk + 0.01)], m);
-    W.poly([[e, y0, z + out], [c, apex + 0.28, z + out], [c, apex + 0.28, back], [e, y0, back]], st.dark);
-    W.poly([[e, y0 - 0.02, back], [c, y0 - 0.02, back], [c, apex + 0.28, back]], st.wall);
+    const e = c + k * hw, foot = (d, zz) => (eave - d >= y0 ? [e, eave - d, zz] : [e - k * (d - eave + y0) / g, y0, zz]);
+    const strip = (d0, z0, d1, z1, m = st.trim) => { const f = [foot(d0, z0), [c, apex - d0, z0], [c, apex - d1, z1], foot(d1, z1)]; W.poly(f, m); };
+    strip(0, z + 0.86, 0.1, z + 0.85); strip(0.1, z + 0.85, 0.5, z + 0.7, light ? st.trim : st.wall); if (!light) strip(0.5, z + 0.7, 0.56, z + 0.68);
+    strip(0.56, z + 0.68, 0.98, z + 0.66); if (!light) strip(0.98, z + 0.66, 1.0, z + 0.3, st.soot); strip(1.0, z + 0.3, 1.24, z + 0.22, st.wall); strip(1.24, z + 0.22, 1.3, sunk, st.soot);
+    if (!light) { strip(0.72, z + 0.685, 0.76, z + 0.685, st.joint); strip(1.52, sunk + 0.01, 1.58, sunk + 0.01, st.dark); }
+    const side = [[e, y0, z + 0.68], [e, eave - 0.5, z + 0.7], [e, eave - 0.1, z + 0.85], [e, eave, z + 0.86], [e, eave, back], [e, y0, back]]; W.poly(k > 0 ? side : side.reverse(), st.trim);
+    const roof = [[e, eave, z + 0.86], [e, eave, back], [c, apex, back], [c, apex, z + 0.86]]; W.poly(k > 0 ? roof : roof.reverse(), st.dark);
+    const rear = [[e, y0 - 0.02, back], [c, y0 - 0.02, back], [c, apex, back], [e, eave, back]]; W.poly(rear, st.wall);
   }
 }
 /**

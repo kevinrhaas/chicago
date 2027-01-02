@@ -4,9 +4,9 @@
   "source_id": "select_chicago_1889_court_house_plate",
   "photo": "lasalle_washington_1889.jpg",
   "sun_uvy": [
-    -0.5,
-    -0.9,
-    1
+    -0.8,
+    -0.6,
+    0.7
   ],
   "image_px": [
     1600,
@@ -44,5 +44,9 @@
     "mean_px": 3.0,
     "worst_px": 8.3
   },
-  "solve": "One joint fit of six photographs (these five and a 1908 wrecking view) gave the heights, the depths of the piers and every camera together. The block is 321.2 by 373.4 ft between the lot lines on the 1886 atlas and the 1906 insurance sheet. This camera was then solved alone on 29 points. Mean miss 3.0 px, 0.19% of the width; worst 8.3 px. The plate is captioned as another corner."
+  "solve": "One joint fit of six photographs (these five and a 1908 wrecking view) gave the heights, the depths of the piers and every camera together. The block is 321.2 by 373.4 ft between the lot lines on the 1886 atlas and the 1906 insurance sheet. This camera was then solved alone on 29 points. Mean miss 3.0 px, 0.19% of the width; worst 8.3 px. The plate is captioned as another corner.",
+  "aim": [
+    49,
+    57
+  ]
 }

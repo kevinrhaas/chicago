@@ -290,6 +290,9 @@ function libertyRow(lib) {
   return `<li><details class="src-lib"><summary><span class="src-label">${escapeHtml(title)}</span></summary>${body}</details></li>`;
 }
 
+/** A liberty an 1893 district's place record states in one plain line (inspect/<scene>.json `places`). */
+const takenRow = (text) => `<li class="src-taken">${escapeHtml(text)}</li>`;
+
 function questionRow(u) {
   const q = clean(String(u?.question ?? ''));
   const change = clean(String(u?.consequence ?? ''));
@@ -308,12 +311,13 @@ function questionRow(u) {
  * @param {object|null} o.summary     its compiled summary record, or null
  * @param {object|null} o.docSources  inspect/<scene>.json's `sources`, by id
  * @param {object[]|null} o.liberties this building's liberties; null when the list did not load
+ * @param {string[]} o.taken          the liberties a place record states itself, one plain line each
  * @param {object[]|null} o.questions this building's open questions; null when not loaded
  * @param {string|null} o.dossier     the research dossier's address, or null when none is written
  * @param {object|null} o.sourceDates inspect/<scene>.json's `source_dates`: each source's own date
  * @param {number|string|null} o.sceneYear the scene's year, which "from the time" is held to
  */
-export function detailsPaneHtml({ sidecar = null, summary = null, docSources = null, liberties = null, questions = null,
+export function detailsPaneHtml({ sidecar = null, summary = null, docSources = null, liberties = null, taken = [], questions = null,
   dossier = null, sourceDates = null, sceneYear = null } = {}) {
   const facts = buildingFacts(sidecar, summary);
   const n = factCounts(facts);
@@ -343,11 +347,12 @@ export function detailsPaneHtml({ sidecar = null, summary = null, docSources = n
   const libs = Array.isArray(liberties) ? liberties : null;
   const libTerm = gradeTermOf('Liberties');
   const libSec = `<section class="src-liberties">
-    <h3 class="insp-h">${escapeHtml(libTerm.label)}${libs?.length ? ` <span class="src-count">${libs.length}</span>` : ''}</h3>
+    <h3 class="insp-h">${escapeHtml(libTerm.label)}${libs?.length || taken.length ? ` <span class="src-count">${(libs?.length ?? 0) + taken.length}</span>` : ''}</h3>
     <p class="nav-sub src-gloss">${escapeHtml(libTerm.meaning)}</p>
+    ${taken.length ? `<ul class="src-facts">${taken.map(takenRow).join('')}</ul>` : ''}
     ${libs === null ? `<p class="nav-sub">${escapeHtml(s('liberties.unread'))}</p>`
     : libs.length ? `<ul class="src-facts">${libs.map(libertyRow).join('')}</ul>`
-      : `<p class="nav-sub">${escapeHtml(s('liberties.none'))}</p>`}
+      : taken.length ? '' : `<p class="nav-sub">${escapeHtml(s('liberties.none'))}</p>`}
   </section>`;
 
   // An open question is shown only where there is one; silence claims nothing (popup.js
