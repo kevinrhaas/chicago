@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 4492, ts: '2027-01-02T05:35:25.199Z', date: 'Jan 1, 2027, 11:35 PM CT', title: 'The maid\'s apron straps are back as they were', kind: 'fix',
+    items: [
+      'The last change to her straps drew a darker seam line, so it is out until it looks right.',
+    ] },
   { v: 4491, ts: '2027-01-02T04:55:49.396Z', date: 'Jan 1, 2027, 10:55 PM CT', title: 'Reach garrets and upper shop floors in 1871', kind: 'fix',
     items: [
       'Climb past the stairwell to the second garret room, turn on the landings in tall shops and walk through furnished halls to the yard.',

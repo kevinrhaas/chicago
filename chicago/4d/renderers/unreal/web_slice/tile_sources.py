@@ -263,7 +263,8 @@ def furniture(c):
                 why=lambda i: "burnt in Saturday night's fire" if fire(i['e'], i['n']) else None)
     if c.has(f'street_furniture/{c.year}.signs.json'):
         at = {i['id']: i for i in d['items']}
-        c.stand('street-furniture', 'street names on corner lamps', [at[r[0]] for r in c.doc(f'street_furniture/{c.year}.signs.json')['rows']], .5, kind='^$')
+        c.stand('street-furniture', 'street names on corner lamps', [at[r[0]] for r in c.doc(f'street_furniture/{c.year}.signs.json')['rows']], .5, kind='^$',
+                why=lambda i: "its lamp's glass broke in Saturday night's fire" if fire(i['e'], i['n']) else None)
     c.named('street-furniture', 'wires', len(d['wires']), 'lines one pixel wide, which a mesh cannot carry')
 
 
@@ -572,7 +573,8 @@ def stretched(root, m):
 
 
 def lies_folded(root, m):
-    """Surfaces and shared shapes of which more than half the triangles have no area: only the web's shader opens those. {name: (without area, all)}"""
+    """Surfaces and shared shapes of which more than half the triangles have no area: only the web's shader opens those. {name: (without area, all)}
+    Left out of a shape's count are the triangles the export calls `closed`: no shader can open them (texture_positions.js, oneCorner)."""
     n, dead = collections.Counter(), collections.Counter()
     for key in m['tiles']:
         for _, mat, t in parts(root, key, lambda layer, mat: True):
@@ -580,8 +582,9 @@ def lies_folded(root, m):
             dead[mat] += flat(t)
     for k in m['prototypes']:
         t = shape(os.path.join(root, 'prototypes', k + '.glb'))
-        n[k], dead[k] = len(t), flat(t)
-    return {k: (dead[k], n[k]) for k in n if dead[k] * 2 > n[k]}
+        shut = m['prototypes'][k]['levels'][0].get('closed', 0)
+        n[k], dead[k] = len(t) - shut, flat(t) - shut
+    return {k: (dead[k], n[k]) for k in n if dead[k] * 2 > n[k] or n[k] == 0}
 
 
 def fronts(root, m):

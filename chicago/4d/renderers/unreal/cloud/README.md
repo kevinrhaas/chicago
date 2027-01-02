@@ -3,8 +3,9 @@
 `build_native.py` does on Linux and Windows what `../build_mac.py` does on a Mac. The workflow
 `chicago-4d-unreal-build.yml` runs it on a Google machine that exists only for the build.
 The Linux build first passed on 2026-12-28 (`../receipts/linux-cf9adb319.json`): about 40 minutes and
-15 cents, with Pixel Streaming in the package. The Windows build has not run; its machine passed a
-rehearsal without the engine (`{"action": "windows", "rehearse": true}`, a few cents).
+15 cents, with Pixel Streaming in the package.
+The Windows build first passed on 2027-01-02 (`../receipts/windows-04f707745.json`): about two hours and
+a half in all, most of it compiling Unreal from source, and $3.15 with the tries that found what was missing.
 
 1. The owner starts Epic's ready-made Linux engine 5.8.2 download at unrealengine.com/linux with his
    own Epic sign-in, copies the download's link, and gives it to `copy_from_link.sh` in Google Cloud
@@ -15,6 +16,9 @@ rehearsal without the engine (`{"action": "windows", "rehearse": true}`, a few c
 2. On a branch, commit `request.json` here with `{"action": "linux"}` or
    `{"action": "windows"}` and push. `{"action": "check"}`
    costs nothing and prints the project's processor limits and any machine still running.
+   If a Windows build fails after the engine started compiling, the workflow keeps one copy of the
+   machine's disk, and `{"action": "windows", "resume": true}` starts from it. The next Windows build
+   that passes deletes the copy.
 3. The package, its checksum, `build-receipt.json` and the logs land in
    `gs://chicago-stream-unreal/builds/`. Delete `request.json` before the branch merges.
 

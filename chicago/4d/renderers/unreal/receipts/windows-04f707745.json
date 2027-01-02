@@ -1,0 +1,56 @@
+{
+  "source_commit": "04f707745f4799316334f73ae59bbb967028802b",
+  "platform": "Win64",
+  "engine": "5.8.2",
+  "configuration": "Development",
+  "pixel_streaming": null,
+  "binary_sha256": "4f9b886b1f23aca06648eb6e92c75cf90203b43197284c0e4a8f770f95d76aab",
+  "scene_verification": {
+    "imported_mesh_actors": 766,
+    "solid_and_water_collision_profiles": "pass",
+    "native_body_free_pawn": "pass",
+    "player_start_count": 1,
+    "upright_structure_rotations": "pass",
+    "ground_triangles": 1303760,
+    "deck_points_that_hold": {
+      "dearborn_street_drawbridge": 20,
+      "lasalle_slough_crossing": 25,
+      "north_branch_bridge": 25,
+      "north_pier": 10,
+      "north_water_slough_crossing": 22,
+      "slough_log_bridge": 25,
+      "south_branch_raft_bridge": 25,
+      "south_pier": 25
+    },
+    "ground_contact": {
+      "structures": 756,
+      "known_faults_shared_with_web": 8,
+      "worst_uphill_bedding_m": 1.4006065744784992
+    },
+    "garden_fence": [
+      {
+        "id": "fort_dearborn_garrison_garden",
+        "yaw_deg": 53.000000000000014,
+        "world_height_cm": 113.53333568572998
+      }
+    ],
+    "source_commit": "04f707745f4799316334f73ae59bbb967028802b",
+    "play_test": "Required separately"
+  },
+  "walk_test": "PASS",
+  "walk_test_mode": "no graphics card (-nullrhi); drawing is not checked",
+  "minutes": {
+    "ShaderCompileWorker": 1.3,
+    "UnrealPak": 0.1,
+    "editor-build": 0.7,
+    "import": 8.6,
+    "verify": 0.4,
+    "package": 45.4,
+    "walk": 0.5
+  },
+  "imported": 766,
+  "skipped": 1,
+  "package": "gs://chicago-stream-unreal/builds/unreal-windows-53227476044-1/Chicago1835-Windows.zip (private)",
+  "machine": "c3d-standard-16 Spot, us-central1-a",
+  "engine_compile": "84 minutes together with the import and scene check, on an earlier machine whose disk this build started from"
+}

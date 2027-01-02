@@ -9,6 +9,7 @@ fail. Needs a browser and the editor (-nullrhi).
 """
 import argparse
 import json
+import math
 import os
 import shutil
 import struct
@@ -64,10 +65,26 @@ wp.load_actors([d.guid for d in wp.get_actor_descs()])
 found = [x for x in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors() if 'ChicagoPlants' in [str(t) for t in x.tags]]
 json.dump([{str(c.component_tags[0])[6:]: [c.static_mesh.get_num_triangles(0), c.get_editor_property('instance_end_cull_distance'), c.cast_shadow, c.get_editor_property('num_custom_data_floats'), str(c.get_collision_profile_name()), sorted({c.get_material(i).get_editor_property('parent').get_name() for i in range(c.get_num_materials())})]
             for c in x.get_components_by_class(unreal.InstancedStaticMeshComponent)} for x in found], open(os.environ['OUT'], 'w'))
+def levels(c):
+    b, mesh = c.static_mesh.get_bounds(), c.static_mesh
+    return {'levels': mesh.get_num_lods(), 'later': c.get_editor_property('instance_lod_distance_scale'), 'radius': b.sphere_radius, 'box': [b.box_extent.x, b.box_extent.y, b.box_extent.z],
+            'clear': list(c.get_editor_property('custom_primitive_data').get_editor_property('data'))}
+json.dump([{str(c.component_tags[0])[6:]: levels(c) for c in x.get_components_by_class(unreal.InstancedStaticMeshComponent)} for x in found], open(os.environ['OUT'] + '.levels', 'w'))
 """)
     subprocess.run([*a.wrap, str(a.engine / 'Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor'), str(next(PROJ.glob('*.uproject'))),
                     '-run=pythonscript', f'-script={f}', '-unattended', '-nullrhi', '-nosplash', '-nosound', rt.QUIET], env=dict(os.environ, OUT=str(out)), stdout=open(W / 'look.log', 'w'), stderr=subprocess.STDOUT)
     return json.loads(out.read_text()) if out.is_file() else None
+
+
+def off(size):
+    """How far from the web's metres the level of a middling plant changes, at most, as a share, by what `held` read last. The engine takes the plant's own
+    size for it (NaniteCullingCommon.ush, ScreenSize: the length of the mesh's half box times the plant's scale) and the importer the mesh's sphere."""
+    out = 0
+    for s, v in json.loads((W / 'look.json.levels').read_text())[0].items():
+        wide, high = size[s]
+        if v['levels'] > 1:
+            out = max(out, abs(v['later'] * math.hypot(v['box'][0] * wide, v['box'][1] * wide, v['box'][2] * high) / v['radius'] - 1))
+    return out
 
 
 code, said = export('--plants', '5')
@@ -103,6 +120,11 @@ r, err = bring()
 check('a first import brings the plants in', r and r['imported_units']['plants'] == 1 and tb.sha256(PLANTS / f'{KEY}.bin') == before[f'plants/{KEY}.bin'], err.strip()[-300:])
 look, want = held(), {s['id']: [m['prototypes'][s['id']]['levels'][0]['triangles'], int(s['gone_m'] * 100), False, *((5, 'NoCollision', ['M_Year_Sward_Far']) if s['set'] == 'flora-far' else (3, 'NoCollision', ['M_Year_Sward']))] for s in m['plants']['shapes']}
 check('the level holds every shape once, and it draws as far, casts no shadow and stops nobody', look == [want], f'{len(want)} shapes' if look == [want] else f"{len(look or [])} holders; {[(k, v, want.get(k)) for k, v in (look or [{}])[0].items() if v != want.get(k)][:3]}")
+size = {s['id']: s['size'] for s in m['plants']['shapes']}
+check("a plant changes its level where the web changes it, however small it stands", off(size) < 0.002, f'{off(size) * 100:.2f}% off at most; a plant stands at {min(x for v in size.values() for x in v)} of its mesh and more')
+clear = {s['id']: s.get('clear_m') or [] for s in m['plants']['shapes']}
+told = {k: v['clear'] for k, v in json.loads((W / 'look.json.levels').read_text())[0].items()}
+check('each shape knows how close a visitor comes before it goes', set(told) == set(clear) and any(clear.values()) and all(len(told[k]) == len(v) and all(abs(x - y) < 1e-5 for x, y in zip(told[k], v)) for k, v in clear.items()), f'{sum(map(bool, clear.values()))} of {len(clear)}')
 state = rt.tree(PROJ, '1835')
 r, err = bring()
 check('the same import again does nothing', r and r.get('unchanged') and rt.tree(PROJ, '1835') == state, err.strip()[-160:])
@@ -114,10 +136,13 @@ check('a packed file that went missing comes back, and nothing else is imported'
 shutil.copytree(EXP, W / 'dull')
 dull = json.loads((W / 'dull/MANIFEST.json').read_text())
 del dull['plants']['glow_most']
+for s in dull['plants']['shapes']:
+    del s['size']
 plainly = lambda look: len(look) == 1 and {k: v[:-1] for k, v in look[0].items()} == {k: v[:-1] for k, v in want.items()} and all(v[-1] and 'M_Year_Sward' not in v[-1] for v in look[0].values())
 (W / 'dull/MANIFEST.json').write_text(json.dumps(dull))
 r, err = bring(W / 'dull')
 check('plants whose corners say nothing of light keep the leaves of the year, and only they are imported', r and r['import'] == 1 and plainly(held()), err.strip()[-160:] or str(r and r['import']))
+check('told nothing of their size, they change far too early, and that is seen', off(size) > 0.2, f'{off(size) * 100:.0f}% off at most')
 r, err = bring(W / 'bare')
 check('an export without plants is refused by a level that has them', r is None and 'has none: pack them' in err and held(), err.strip()[-160:])
 r, err = bring(W / 'bare', '--drop-plants')

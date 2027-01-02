@@ -62,8 +62,8 @@ export function join(here, out, payloadDigest) {
   const dir = folder(out), file = path.join(out, 'MANIFEST.json'), m = readJson(file), stamp = m && stampOf(here, m);
   if (!fs.existsSync(dir)) return null;
   if (readJson(path.join(dir, 'stamp.json'))?.digest !== stamp.digest) return { joined: false, why: 'the web or the packing has changed since they were packed: run --plants again' };
-  const { shapes, materials } = readJson(path.join(dir, 'shapes.json')) ?? { shapes: [] }, tiles = {}, count = {}, { i0, i1, j0, j1 } = m.grid; let missing = 0;
-  for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const key = `e${i}_n${j}`, t = readJson(path.join(dir, 'tiles', `${key}.json`)); if (!t) { if (!m.partial || m.tiles[key]) missing++; } else if (t.plants) { const { standing, ...rest } = t; tiles[key] = rest; for (const [k, n] of Object.entries(standing)) count[k] = (count[k] ?? 0) + n; } }
+  const { shapes, materials } = readJson(path.join(dir, 'shapes.json')) ?? { shapes: [] }, tiles = {}, count = {}, sizes = {}, { i0, i1, j0, j1 } = m.grid; let missing = 0;
+  for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const key = `e${i}_n${j}`, t = readJson(path.join(dir, 'tiles', `${key}.json`)); if (!t) { if (!m.partial || m.tiles[key]) missing++; } else if (t.plants) { const { standing, sizes: own, ...rest } = t; tiles[key] = rest; for (const [k, n] of Object.entries(standing)) { count[k] = (count[k] ?? 0) + n; sizes[k] = own[k].map((x, c) => x + (sizes[k]?.[c] ?? 0)); } } }
   if (missing) return { joined: false, why: `${missing} tiles are not packed yet` };
   const sum = (k) => Object.values(tiles).reduce((n, t) => n + t[k], 0), proved = sum('proved'), odd = sum('drawn_otherwise'), edge = sum('at_an_edge');
   if (odd > Math.max(5, 0.01 * proved)) return { joined: false, why: `the page draws ${odd} of the ${proved} plants compared otherwise than it deals them` };
@@ -82,7 +82,7 @@ export function join(here, out, payloadDigest) {
   Object.assign(m.totals, { prototypes: Object.keys(m.prototypes).length, materials: Object.keys(m.materials).length, bytes: m.files.reduce((n, f) => n + f.bytes, 0) });
   // What a corner's full alpha says of the light it sends on: flora_corridor.js `glows`, read from the file the stamp names.
   const glow_most = Number(/^export const GLOW_MOST = ([\d.]+);/m.exec(fs.readFileSync(path.join(here, 'flora_corridor.js'), 'utf8'))[1]);
-  m.plants = { stamp, glow_most, sward, files: own.sort(), materials: mine, shapes: used.map((s) => ({ id: s.id, set: s.set, kin: s.kin, gone_m: s.gone_m })).sort((a, b) => (a.id < b.id ? -1 : 1)), tiles };
+  m.plants = { stamp, glow_most, sward, files: own.sort(), materials: mine, shapes: used.map((s) => ({ id: s.id, set: s.set, kin: s.kin, gone_m: s.gone_m, clear_m: s.clear_m, size: sizes[s.id].map((x) => Math.round(x / count[s.id] * 1000) / 1000) })).sort((a, b) => (a.id < b.id ? -1 : 1)), tiles };
   writeWhole(file, JSON.stringify(m, null, 1) + '\n');
   return { joined: true, tiles: Object.keys(tiles).length, plants: Object.values(count).reduce((x, y) => x + y, 0), shapes: used.length, compared: proved, drawn_otherwise: odd, at_an_edge: edge, bytes: Object.values(tiles).reduce((n, t) => n + t.bytes, 0), wrote, payload_digest: m.payload_digest };
 }

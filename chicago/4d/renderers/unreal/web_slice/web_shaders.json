@@ -45,6 +45,11 @@
     "by": "its colour is in the ground's picture, and ground_grain.py lays the far prairie's long streaks by the web's own map, which comes with the year's packed plants"
    }
   ],
+  "plant-ground.js": [
+   {
+    "gap": "bare earth, roots and fallen leaves at the foot of every tree and garden plant, within 15 m of the eye"
+   }
+  ],
   "batch-instance.js": [
    {
     "by": "one draw for many trees; the export places each tree"
@@ -169,17 +174,48 @@
   ],
   "ground-materials-1933.js": [
    {
-    "gap": "cement, asphalt and gravel of 1933: joints, patches, cracks, oil and the grain of ten made pictures"
+    "name": "^fair_fence33_",
+    "as": "Fence1933"
+   },
+   {
+    "name": "^fair_steps33_",
+    "as": "Steps1933"
+   },
+   {
+    "name": "^fair_lawn33_",
+    "as": "Lawn1933"
+   },
+   {
+    "name": "^fair_yard33_",
+    "as": "Yard1933"
+   },
+   {
+    "name": "^fair_walk33_",
+    "as": "Walk1933"
+   },
+   {
+    "name": "^fair_surface33_",
+    "as": "Surface1933"
    }
   ],
   "fair-materials-1933.js": [
    {
-    "gap": "finishes of the fair's buildings, viaduct and bridges: board joints, paint, stone and metal, window bars and door handles"
+    "name": "^fair_finish33_",
+    "as": "Finish1933"
    }
   ],
   "fair-walks.js": [
    {
-    "gap": "1893's brick edging and 1933's walks and roads: tread, dust and wheel marks, the tooled edge of a joint, and the grit in the paving"
+    "name": "^fair_street_worn_",
+    "as": "FairStreetWorn"
+   },
+   {
+    "name": "^fair_street_",
+    "as": "FairStreet"
+   },
+   {
+    "name": "^fair_walk33_",
+    "as": "Walk1933"
    }
   ],
   "fair-lighting-1933.js": [
@@ -223,8 +259,8 @@
   ],
   "edges-1933.js": [
    {
-    "name": "^fair_surface33_2ac3",
-    "gap": "sheets of the steel fence, their seams and streaks"
+    "name": "^fair_fence33_",
+    "as": "Fence1933"
    },
    {
     "by": "a parked car's paint, put on by the export"
@@ -252,10 +288,15 @@
   ],
   "showrooms-1933.js": [
    {
-    "gap": "panes that turn whiter where one looks along them"
+    "name": "^showroom_glass_1933",
+    "as": "Pane1933"
    }
   ],
   "fair-paving-1893.js": [
+   {
+    "name": "^fair_street_worn_",
+    "as": "FairStreetWorn"
+   },
    {
     "name": "^fair_street_",
     "as": "FairStreet"
@@ -263,10 +304,42 @@
   ],
   "fair-photo-1893.js": [
    {
+    "name": "^fair_photo_",
+    "as": "Photo1893"
+   },
+   {
+    "name": "^fair_coat(_photo)?_hall_",
+    "as": "Hall1893"
+   },
+   {
     "gap": "photographs on the fair's stone, brick, boards and roofs, and the grooves between them"
    }
   ],
   "fair-materials-1893.js": [
+   {
+    "name": "^fair_coat(_photo)?_hall_",
+    "as": "Hall1893"
+   },
+   {
+    "name": "^fair_coat(_photo)?_admin_",
+    "as": "Admin1893"
+   },
+   {
+    "name": "^fair_coat(_photo)?_stone_",
+    "as": "Stone1893"
+   },
+   {
+    "name": "^fair_coat(_photo)?_ride_",
+    "as": "Ride1893"
+   },
+   {
+    "name": "^fair_coat(_photo)?_shops_",
+    "as": "Shops1893"
+   },
+   {
+    "name": "^fair_coat(_photo)?_furniture_",
+    "as": "Furniture1893"
+   },
    {
     "gap": "staff, the fair's plaster coat: mottle, streaks and mouldings"
    }
@@ -278,7 +351,8 @@
   ],
   "fair-water-1893.js": [
    {
-    "gap": "the basins' own colour and ripple"
+    "name": "^water_surface",
+    "as": "Water"
    }
   ],
   "fair-wind-1893.js": [
@@ -288,10 +362,14 @@
   ],
   "round-normals-1893.js": [
    {
-    "gap": "columns, domes and urns lit round instead of face by face"
+    "by": "the corner's normal: the export writes the round one where the web lights by it"
    }
   ],
   "west-grounds-1893.js": [
+   {
+    "name": "^fair_photo_",
+    "as": "Photo1893"
+   },
    {
     "gap": "paving of the Midway's west end"
    }
@@ -308,11 +386,11 @@
    },
    {
     "name": "^context_landmarks_",
-    "as": "Photo"
+    "as": "Landmark"
    },
    {
     "name": "^context_ground_edges",
-    "gap": "photographs on the blended strips between two grounds"
+    "as": "PhotoEdge"
    }
   ],
   "landmarks.js": [
@@ -322,21 +400,49 @@
    },
    {
     "name": "^context_landmarks_",
-    "as": "Photo"
+    "as": "Landmark"
    },
    {
     "name": "^context_ground_edges",
-    "gap": "photographs on the blended strips between two grounds"
+    "as": "PhotoEdge"
    }
   ],
   "weathering.js": [
    {
-    "gap": "soot, rain streaks and rust on the great works and sheds"
+    "name": "^context_landmarks_",
+    "as": "Landmark"
+   },
+   {
+    "name": "^context_1871_dock_heaps_",
+    "as": "Heap1871"
+   },
+   {
+    "name": "^(context_1871_(river_goods|docks)|landmark_dress_goods)_",
+    "as": "Goods"
+   },
+   {
+    "name": "^rail_swing_piers_1871_",
+    "as": "Bridge1871"
+   },
+   {
+    "name": "^swing_span_1871_",
+    "gone": "the span of an open bridge: every bridge stands shut in the exported town"
+   },
+   {
+    "gap": "road dust, rust and faded paint on the horse cars and the trains"
    }
   ],
   "heap-surfaces-1871.js": [
    {
-    "gap": "single lumps and grains on heaps of coal, ore, sand and stone, and the courses of stacked timber"
+    "name": "^context_landmarks_",
+    "as": "Landmark"
+   },
+   {
+    "name": "^context_1871_dock_heaps_",
+    "as": "Heap1871"
+   },
+   {
+    "gap": "single lumps on the burning coal heaps of the ruins"
    }
   ],
   "railway.js": [
@@ -374,8 +480,12 @@
   ],
   "street-grid.js": [
    {
-    "name": "^street_grid_carriageway_(sheet_asphalt|macadam)",
-    "gap": "the tracks of wheels on asphalt and macadam"
+    "name": "^street_grid_carriageway_sheet_asphalt_[0-9a-f]{12}$",
+    "as": "Asphalt1904"
+   },
+   {
+    "name": "^street_grid_carriageway_macadam_[0-9a-f]{12}$",
+    "as": "Macadam1904"
    },
    {
     "gone": "snow and dry grass; the strips that fade into each other are named among what is left out"
@@ -414,27 +524,123 @@
   ],
   "lagoon-1871.js": [
    {
-    "gap": "the lagoon's own silt brown, its shoals and its ragged shore"
+    "name": "^water_surface_",
+    "as": "Water"
    }
   ],
   "ponds-1871.js": [
    {
-    "gap": "the ponds' sky, ripple and gusts"
+    "name": "^park_water_1871_",
+    "as": "Pond1871"
    }
   ],
   "city-weather-1871.js": [
    {
-    "gap": "soot, rain streaks and mud on the town's walls"
+    "name": "^city_context_1871_atlas_",
+    "as": "City1871"
+   },
+   {
+    "name": "^fronts_brick_",
+    "as": "Front1871Brick"
+   },
+   {
+    "name": "^fronts_stone_",
+    "as": "Front1871Stone"
+   },
+   {
+    "name": "^fronts_clapboard_",
+    "as": "Front1871Clapboard"
+   },
+   {
+    "name": "^fronts_painted_",
+    "as": "Front1871Painted"
+   },
+   {
+    "name": "^fronts_parts_",
+    "as": "Parts1871"
+   },
+   {
+    "gap": "soot, rain streaks and mud on walls that have no surface of their own here"
    }
   ],
   "structure-wear-1871.js": [
    {
-    "gap": "soot, greying wood and dirt at the foot of the named buildings and works"
+    "name": "^building models",
+    "by": "the surface Works1871, on every wall of a model that is neither glass nor bright metal"
+   },
+   {
+    "name": "^context_landmarks_",
+    "by": "Unreal's own light comes back from the street"
+   },
+   {
+    "gap": "soot, greying wood and dirt at the foot of a building that is no model"
+   }
+  ],
+  "street-trees.js": [
+   {
+    "name": "^tree_box",
+    "as": "TreeBox1871"
    }
   ],
   "street-surfaces-1871.js": [
    {
-    "gap": "mud, dung and grime on the streets, walks and yards"
+    "name": "^1871_woodblock_[0-9a-f]{12}$",
+    "as": "Street1871Woodblock"
+   },
+   {
+    "name": "^1871_setts_[0-9a-f]{12}$",
+    "as": "Street1871Setts"
+   },
+   {
+    "name": "^1871_dirt_[0-9a-f]{12}$",
+    "as": "Street1871Dirt"
+   },
+   {
+    "name": "^1871_plank_[0-9a-f]{12}$",
+    "as": "Street1871Plank"
+   },
+   {
+    "name": "^1871_kerb_[0-9a-f]{12}$",
+    "as": "Street1871Kerb"
+   },
+   {
+    "name": "^1871_flags_[0-9a-f]{12}$",
+    "as": "Street1871Flags"
+   },
+   {
+    "name": "^1871_kerbstone_[0-9a-f]{12}$",
+    "as": "Street1871Kerbstone"
+   },
+   {
+    "name": "^1871_kerb_raised_[0-9a-f]{12}$",
+    "as": "Street1871KerbRaised"
+   },
+   {
+    "name": "^1871_plank_raised_[0-9a-f]{12}$",
+    "as": "Street1871PlankRaised"
+   },
+   {
+    "name": "^1871_flags_raised_[0-9a-f]{12}$",
+    "as": "Street1871FlagsRaised"
+   },
+   {
+    "name": "^1871_gutter_[0-9a-f]{12}$",
+    "as": "Street1871Gutter"
+   },
+   {
+    "name": "^1871_worn_holes_[0-9a-f]{12}$",
+    "as": "Street1871WornHoles"
+   },
+   {
+    "name": "^1871_samuels_[0-9a-f]{12}$",
+    "as": "Street1871Samuels"
+   },
+   {
+    "name": "^1871_yard_[0-9a-f]{12}$",
+    "as": "Street1871Yard"
+   },
+   {
+    "gap": "mud, dung and grime on a paving that has no surface of its own here"
    }
   ],
   "river-front-1871.js": [
@@ -537,7 +743,8 @@
   ],
   "alley-finish-1904.js": [
    {
-    "gap": "brick courses, glass and sash with depth, straps and a stained foot on 1904's coach houses and stables, within 26 m"
+    "name": "^building models",
+    "by": "the surfaces Alley1904Brick, Alley1904Rubbed and Alley1904Timber on walls and boards; the sash, panes and straps stay plain"
    }
   ],
   "glasshouse-finish.js": [
@@ -548,6 +755,11 @@
   "early-architecture.js": [
    {
     "gap": "shade behind the panes and worn edges, grooves and nail heads on the early towns' windows and doors, within 24 m"
+   }
+  ],
+  "wharves.js": [
+   {
+    "gap": "boards, grain, cut ends and the damp line at the water on the wharves' timber"
    }
   ]
  }

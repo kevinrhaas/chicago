@@ -4,6 +4,9 @@ checks it without an engine; materials.py, import_masters.py and dress_slice.py 
 """
 import math
 
+import web_fair33
+import web_fair93
+import web_patches
 import web_south
 
 # --- Surfaces -----------------------------------------------------------------
@@ -161,14 +164,18 @@ def year_surface(name, was, record=None):
     """Which surface of tile_materials.py an imported material wears: (kind, two sided). `was` is Interchange's parent,
     `record` what the export says of the material."""
     two = was.endswith('_DS')
+    if (kind := web_patches.worn(name, record)) and '_Blend' not in was:      # the town and the streets of 1871 and the great works, web_patches.py
+        return kind, two
     if (record or {}).get('photo') and '_Blend' not in was:      # the web lays photographs over it, web_photos.py
-        return ('PhotoGround' if name.startswith('context_ground') else 'Photo'), two
+        return ('PhotoEdge' if record['photo'].get('edge') else 'PhotoGround' if name.startswith('context_ground') else 'Photo'), two
     if name.startswith('water_surface'):
         return 'Water', True
     if name.endswith('_baked_from_above') and '_Blend' not in was and not name.startswith('burnt_'):      # a tile's own ground, ground_grain.py
         return 'GroundMask' if '_Mask' in was else 'Ground', two
     if '_softedge_' in name:      # where a strip runs out: its corners carry how much of it is left (tile_capture.js)
         return 'SoftEdge', two
+    if (fair := web_fair33.kind_of(name, record)) and '_Mask' not in was:      # 1933's grounds, walks, finishes, fence and show windows, some of them see-through
+        return fair, two
     if '_Mask' in was:
         if name.startswith('timber_'):      # trees: crowns by themselves, or trunk, twigs and leaves on one sheet (tree-surface.js)
             return 'Crown' if is_leaf(name) else 'Tree', True
@@ -179,13 +186,17 @@ def year_surface(name, was, record=None):
     if '_Blend' in was:
         return 'Blend', two
     for start, kind in {**FRONTS, **SOUTH}.items():
-        if name.startswith(start):
+        if name.startswith(start) and kind not in web_south.LOTS:
             return kind, two
+    if fair := web_fair93.surface_of(name):      # the 1893 fair's photographs and coats, web_fair93.py
+        return fair, two
     if name.startswith('fair_street_'):      # the 1893 fair's pavings, web_paving.py
-        return 'FairStreet', two
+        return ('FairStreetWorn' if name.startswith('fair_street_worn_') else 'FairStreet'), two      # trodden ground is cut away toward its rim
     # Seed heads, stalks and flower eyes: the web draws them without gloss (flora.js, Lambert). With
     # the usual gloss a dull sky lay as a grey film on a cattail's dark brown.
-    return ('Matt' if name.replace('-', '_').startswith('flora_solid') else 'Opaque'), two
+    if name.replace('-', '_').startswith('flora_solid'):
+        return 'Matt', two
+    return ('Stretched' if (record or {}).get('stretched') else 'Opaque'), two      # set down drawn out, so its light is set right (web_fair33.STRETCHED)
 
 
 # What light passed through a leaf keeps of the leaf's colour: greener leaves send on a yellower light.
@@ -246,6 +257,11 @@ SKIES = {
 # calls a sky clear up to about 20. One number does for every sun height: against the clear-sky
 # curve in `daylight` the engine is short by nearly the same factor from 15 to 70 degrees.
 SKY_LIGHT = 1.3
+
+# How rough a surface may be and still get mirrored rays of its own, by year; the engine's 0.4 elsewhere. The glass of the
+# 1893 halls has the web's 0.25: a door that fills a screen of 3840 by 2160 took some 2 ms of rays, and without them no
+# picture looks different. The basins have 0.07. Above it the light that reaches the place still serves for its mirror.
+MIRRORS_UNTIL = {'1893': 0.2}
 
 
 def sky_of(scene):

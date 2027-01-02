@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // T-3910: a repeating picture's positions near nought look the same and keep every triangle in its place.
-import { stepOf, nearNought, strayed, toHorizon } from './texture_positions.js';
+import { stepOf, nearNought, oneCorner, strayed, toHorizon } from './texture_positions.js';
 let bad = 0; const check = (what, ok) => { console.log(`${ok ? 'ok  ' : 'FAIL'}  ${what}`); if (!ok) bad++; };
 const R = 10497, M = 33648, CLAMP = 33071;
 check('a plain repeat moves by one', stepOf([{ scale: 1, wrap: R }]).step === 1);
@@ -40,4 +40,10 @@ check('the way to the horizon closes round the sheet, faces up and leaves the sh
 check('it keeps the height of the rim it starts from', Math.max(...hills.h.P.filter((_, i) => i % 3 === 1)) === 2 && Math.min(...hills.h.P.filter((_, i) => i % 3 === 1)) === 0);
 check('a level sheet goes on from its four corners', lake.over === 0 && near(lake.area, whole) && lake.h.I.length < hills.h.I.length);
 check('ground under water at the rim is not carried', shore.over === 0 && shore.area < whole * 0.9 && Math.min(...shore.h.P.filter((_, i) => i % 3 === 1)) === -3);
+// Two rings of a garden's ridge lie in one another; a cornice's do too, and its shader is told by aCorn which of them goes out.
+const list = (...rows) => ({ itemSize: rows[0].length, getComponent: (i, k) => rows[i][k] });
+const ridge = { position: list([1, 0, 0], [1, 0, 0]), normal: list([1, 0, 0], [1, 0, 0]), color: list([.2, .1, 0], [.3, .2, .1]), aGardenWind: list([0], [0]) };
+check('two corners alike in all but their colour are one, and no shader parts them', oneCorner(ridge, 0, 1));
+check('a number of its own is enough to part them', !oneCorner({ ...ridge, aCorn: list([0, 0], [0, 1]) }, 0, 1) && !oneCorner({ ...ridge, aGardenWind: list([0], [1]) }, 0, 1));
+check('corners in two places are two', !oneCorner({ ...ridge, position: list([1, 0, 0], [1, 0.001, 0]) }, 0, 1));
 process.exit(bad ? 1 : 0);

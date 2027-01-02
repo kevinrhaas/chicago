@@ -86,3 +86,16 @@ export function toHorizon(d, far = 200_000) {
   if (!I.length) throw new Error('a sheet without a rim: nothing to carry to the horizon');
   return { UV: null, UV1: null, C: null, ...Object.fromEntries(keys.map((k) => [k, new d[k].constructor(out[k])])), I: Uint32Array.from(I) };
 }
+
+/**
+ * Whether two corners of a mesh stand in one place and bring a shader the same numbers, so that it has to leave them there: a triangle
+ * that has two such corners shows nothing, whatever its shader does (the flat half of a garden's ridge of earth). A colour moves nothing.
+ */
+export function oneCorner(attributes, i, j) {
+  if (i === j) return true;
+  for (const [name, a] of Object.entries(attributes)) {
+    if (name === 'color') continue;
+    for (let k = 0; k < a.itemSize; k++) { const x = a.getComponent(i, k), y = a.getComponent(j, k); if (!(Math.abs(x - y) <= 1e-6 * Math.max(1, Math.abs(x)))) return false; }
+  }
+  return true;
+}

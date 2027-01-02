@@ -41,6 +41,7 @@ def read(source=SOURCE):
         rf"roughnessFactor \+ ({NUM})\*dust \+ ({NUM})\*grit\$\{{tread\?' - ({NUM})\*fairTrod':''\}}, ({NUM}), ({NUM})\)"))))
     share = one('how much tread a place shows', rf'trodShare = \(w\) => Math\.min\(1, Math\.max\(0, \(w - ({NUM})\) / ({NUM})\)\)')
     r['trod'] = [(b, min(1.0, max(0.0, (w - float(share[0])) / float(share[1])))) for b, w in r['trod']]
+    r['rim'] = [float(v) for v in one('how trodden ground runs out', rf'if \(vFairEdge < ({NUM}) \+ ({NUM})\*dust \+ ({NUM})\*grit\) discard;')]
     # The rest is taken over word for word, so its words are held to the web's.
     r['library'] = one('the noises', r'export const treadLibrary = `\n(.*?)`;')
     r['tread'] = one('the tread and the stones', r"\n( *float fairDrift = .*?)\n *\}`\}")
@@ -107,6 +108,11 @@ def code(r):
     return (f'struct FFair {{\n{lib}\n}}; FFair F;\nfloat fairTrod = 0.0;\nfloat3 colour = {r["colour"]["lift"]} + Dust * '
             f'float3({", ".join(map(str, r["colour"]["dust"]))}) + Grit * {r["colour"]["grit"]};\n'
             f'{planked(r)}if (StoneM > 0.0) {{\nfloat fairBusy = 0.0;\n{zones}\n{body}\n}}\n}}\nreturn float4(colour, fairTrod);')
+
+
+def rim_code(r):
+    """Trodden ground ends in rags: nought where the web leaves a place out. Edge: 0 at the rim and 1 within, TEXCOORD_1.x (tile_capture.js, `second`)."""
+    return 'return Edge < {} + {} * Dust + {} * Grit ? 0.0 : 1.0;'.format(*r['rim'])
 
 
 def rough_code(r):

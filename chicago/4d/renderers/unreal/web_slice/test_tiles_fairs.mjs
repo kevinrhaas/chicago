@@ -5,7 +5,7 @@ import { registerHooks } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), WEB = path.join(HERE, '../../web');
-registerHooks({ resolve: (s, c, next) => (s === 'three' ? { url: pathToFileURL(path.join(WEB, 'vendor/three-0.185.1/three.module.js')).href, shortCircuit: true } : next(s, c)) });
+registerHooks({ resolve: (s, c, next) => (/^\/(__tiles|renderers)\//.test(s) ? { url: pathToFileURL(path.join(...(s[1] === '_' ? [HERE, s.slice(9)] : [HERE, '../../..', s]))).href, shortCircuit: true } : s.startsWith('three/addons/') ? { url: pathToFileURL(path.join(WEB, 'vendor/three-0.185.1', s.slice(6))).href, shortCircuit: true } : s === 'three' ? { url: pathToFileURL(path.join(WEB, 'vendor/three-0.185.1/three.module.js')).href, shortCircuit: true } : next(s, c)) });
 const THREE = await import('three'), F = await import('./tile_capture_fairs.js'), { nearRange } = await import(pathToFileURL(path.join(WEB, 'js/reach-1933.js')).href);
 const bad = [], ok = (name, yes, more = '') => { console.log(`${yes ? 'ok   ' : 'FAIL '} ${name}${more !== '' ? `  (${more})` : ''}`); if (!yes) bad.push(name); };
 const throws = (f, re) => { try { f(); return false; } catch (e) { return re.test(e.message); } };
@@ -49,8 +49,56 @@ ok('a walk with neither number gets no second UV', (() => { const g = new THREE.
 ok('a second UV of its own under such a surface stops it', throws(() => { const g = new THREE.PlaneGeometry(1, 1); g.setAttribute('uv1', g.attributes.uv); F.faceKinds(g, coded.record); }, /no place/));
 ok('a surface with no recipe is plain', F.recipeOf(plain()).name === 'fair_plain');
 
+/* 1933's finishes, fence and rails: the web's own shapes, and the numbers the import reads */
+const { applyFairFinish } = await import(pathToFileURL(path.join(WEB, 'js/fair-materials-1933.js')).href), { fair33Numbers, second33, unpaired } = await import('./tile_capture_fair33.js');
+const clad = (m = plain(), g = new THREE.BoxGeometry(4, 6, 3).toNonIndexed()) => { m.vertexColors = true; g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(0.5), 3)); g.translate(0, 3, 0); applyFairFinish(g, m, 'electrical_building'); return { g, r: F.recipeOf(m, 'context:fair:hall') }; };
+const wall33 = clad(), sheet33 = clad(Object.assign(plain(), { map: new THREE.Texture() })), before33 = sheet33.g.attributes.uv; for (const w of [wall33, sheet33]) { F.faceKinds(w.g, w.r.record); F.faceKinds(w.g, w.r.record); }
+const backs = ({ g }, at) => { const A = g.attributes; for (let i = 0; i < A.position.count; i++) { const [f, c, t] = unpaired(A[at].getX(i), A[at].getY(i)); if (f !== A.aFairFinish.getX(i) || c !== A.aFairFrame.getX(i) || t !== A.aFairFrame.getY(i) || A.aFairFamily.getX(i) !== A.aFairFinish.getY(i)) return false; } return true; };
+const half = (a) => [...a.array].every((v) => Number.isInteger(v) && v >= -2047 && v <= 2048);
+ok("1933's finish: four bytes a corner come back whole, in numbers of sixteen bits", backs(wall33, 'uv') && backs(sheet33, 'uv1') && half(wall33.g.attributes.uv) && half(sheet33.g.attributes.uv1));
+ok('its windows keep their own coordinates, and only there is there a second pair', sheet33.g.attributes.uv === before33 && sheet33.r.record.sheet === true && second33(sheet33.r.record) && !wall33.g.attributes.uv1 && !second33(wall33.r.record));
+ok('the height over the ground runs up the wall', Math.max(...wall33.g.attributes.aFairFamily.array) === 24 && Math.min(...wall33.g.attributes.aFairFamily.array) === 0);
+ok('a finish without its numbers stops the export', throws(() => F.faceKinds(new THREE.BoxGeometry(1, 1, 1).toNonIndexed(), structuredClone(wall33.r.record)), /no aFairFinish/));
+ok('and a face of two finishes', throws(() => { const w = clad(); w.g.attributes.aFairFinish.setX(1, 99); F.faceKinds(w.g, w.r.record); }, /two finishes/));
+const fence = F.recipeOf(keyed('x|fair-fence-4624|surface-1933-2:LAYER 6 STRENGTH 0.8000'), 'context:fair:fence'), fenceG = new THREE.PlaneGeometry(1, 1); fenceG.setAttribute('aSheet', new THREE.BufferAttribute(new Float32Array([0, 2, 1, 7.5, 2, 1, 0, 0, 1, 7.5, 0, 0]), 3)); F.faceKinds(fenceG, fence.record);
+ok('the steel fence goes by its own name, with its sheets', /^fair_fence33_surface33_/.test(fence.name) && [...fenceG.attributes.uv.array].join() === '0,2,7.5,2,0,0,7.5,0' && fenceG.attributes.uv1.getY(2) === 1 && fenceG.attributes.uv1.getY(3) === 0 && second33(fence.record), fence.name);
+const rails = F.recipeOf(over({ project: 'uv', codes: true })), railG = new THREE.PlaneGeometry(1, 1).toNonIndexed(), along = Float32Array.from({ length: 12 }, (_, i) => (i % 2 ? 1.5 : 5700 + i)); railG.setAttribute('uv', new THREE.BufferAttribute(along.slice(), 2)); railG.setAttribute('aSurface33', new THREE.BufferAttribute(new Float32Array(6).fill(4), 1)); F.faceKinds(railG, rails.record);
+ok('a track 5.7 km along is kept near nought, and how far it is goes with it', rails.record.surface.uv === true && [0, 1, 2, 3, 4, 5].every((i) => Math.abs(railG.attributes.uv.getX(i)) < 16 && railG.attributes.uv.getX(i) + 8 * railG.attributes.uv1.getX(i) === along[i * 2] && railG.attributes.uv1.getY(i) === 4));
+ok('the drive by the lake goes by its own name', F.recipeOf(keyed('x|1933-paving-3:road'), 'context:fair:leif_eriksen').record.paving === 'drive');
+
 const hallG = new THREE.BoxGeometry(1, 1, 1); hallG.setAttribute('aFairObject', new THREE.BufferAttribute(new Uint8Array(24).fill(29), 1)); F.faceKinds(hallG, hall.record);
-ok('its two bytes a face are kept apart, and 0 where the web has none', hallG.attributes.uv1.getX(3) === 29 && hallG.attributes.uv1.getY(3) === 0 && hallG.attributes.aFairFamily.getX(0) === 0);
+ok('a pane of a crystal roof brings its kind, and each corner its place on the pane beside it (T-4675)', hallG.attributes.uv1.getX(3) === 5 && hallG.attributes.uv1.getY(3) === -1 && hallG.attributes.aFairFamily.getX(0) === 0);
+
+/* the finishes of 1893 (tile_capture_1893.js) */
+const C = await import('./tile_capture_1893.js');
+const corners93 = (g, M = new THREE.Matrix4(), many = false) => { const n = g.attributes.position.count, order = [...Array(n).keys()]; return g.userData.corners(g, { I: new Uint32Array(g.index.array) }, order, M, many); };
+const photo = F.recipeOf(keyed('x|fair-photo-1893-3:1')), paneG = new THREE.PlaneGeometry(0.8, 1.2); paneG.translate(3.1, 2.05, 0);
+paneG.setAttribute('aFairPane', new THREE.BufferAttribute(new Int16Array([-400, 600, -800, 1200, 400, 600, -800, 1200, -400, -600, -800, 1200, 400, -600, -800, 1200]), 4)); F.faceKinds(paneG, photo.record);
+const pane = corners93(paneG);
+ok("a window brings its size, its blind's sign and the place on it", pane.UV1[0] === Math.fround(-0.8) && pane.UV1[1] === Math.fround(1.2) && pane.UV2[0] === Math.fround(-0.4) && pane.UV2[7] === Math.fround(-0.6) && /TEXCOORD_3/.test(photo.record.corners));
+ok('and one number of its own at all four corners', [0, 1, 2, 3].every((i) => pane.UV3[i * 2] === 25 && pane.UV3[i * 2 + 1] === 16), [...pane.UV3].join());
+const boxG = new THREE.BoxGeometry(1, 1, 1); F.faceKinds(boxG, photo.record);
+ok('every corner brings the way its face looks in its own axes', (() => { const { UV2, UV3 } = corners93(boxG, new THREE.Matrix4().makeRotationY(0.5)), q = boxG.attributes.normal; return [...Array(q.count).keys()].every((i) => UV2[i * 2] === q.getX(i) && UV2[i * 2 + 1] === q.getZ(i) && UV3[i * 2] === q.getY(i)); })());
+ok('a piece without windows brings how far it is turned, and no more', Math.abs(corners93(boxG, new THREE.Matrix4().makeRotationY(0.5)).UV1[1] - 0.5) < 1e-6 && corners93(boxG).UV1[1] === 0 && !corners93(boxG).UV1.some((v, i) => i % 2 === 0 && v));
+ok('one that is set down many times says so', corners93(boxG, undefined, true).UV1[1] === C.MANY);
+const stone = F.recipeOf(keyed('x|fair-finish-1893-4:FAIR_STONE')), pavedG = new THREE.PlaneGeometry(1, 1); pavedG.setAttribute('uv', new THREE.BufferAttribute(new Float32Array([0.3, 0.4, 17.123, 1030.377, 0, 0, 0, 0]), 2)); F.faceKinds(pavedG, stone.record);
+const laid = corners93(pavedG);
+ok('the paving of the Peristyle lies to the millimetre', pavedG.attributes.uv1.getX(1) === 2 && pavedG.attributes.uv1.getX(0) === 0 && Math.abs(laid.UV2[2] + laid.UV3[2] - 17.123) < 1e-4 && Math.abs(laid.UV2[3] + laid.UV3[3] - 30.377) < 1e-4 && laid.UV2[2] * 4 % 1 === 0 && laid.UV[3] === 0);
+const clothG = new THREE.BoxGeometry(1, 1, 1), cloth = new Float32Array(96); cloth[3] = 2; clothG.setAttribute('aFairCloth', new THREE.BufferAttribute(cloth, 4)); F.faceKinds(clothG, F.recipeOf(keyed('x|fair-finish-1893-4:FAIR_ADMIN')).record);
+ok('a banner is told from the plaster', clothG.attributes.uv1.getY(0) === 1 && clothG.attributes.uv1.getY(1) === 0);
+const standing = new THREE.Mesh(clothG, plain()), moved = new THREE.Mesh(clothG, plain()); moved.position.set(4, 0, 7); moved.updateMatrixWorld();
+ok('a coat on a piece with a place of its own brings that place', C.coatRecord({ coat: 'FAIR_ADMIN' }, standing, plain()).frame === undefined && C.coatRecord({ coat: 'FAIR_ADMIN' }, moved, plain()).frame[14] === 7 && C.coatRecord({ coat: 'FAIR_FURNITURE' }, inst('b', clothG), plain()).frame === 'many');
+const { finishFairSurfaces } = await import(pathToFileURL(path.join(WEB, 'js/fair-materials-1893.js')).href), glassG = new THREE.BufferGeometry();
+glassG.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, 9, 0, 6, 9, 0, 6, 13, -3, 0, 9, 0, 6, 13, -3, 0, 13, -3]), 3)); glassG.computeVertexNormals(); const glassC = new THREE.Color(0x9db4ac);
+glassG.setAttribute('color', new THREE.BufferAttribute(new Float32Array(Array(6).fill(glassC.toArray()).flat()), 3)); glassG.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(12).fill(0.9), 2));
+const glassM = named(new THREE.Mesh(glassG, Object.assign(plain(), { map: new THREE.Texture() })), 'context:fair:district:x'); finishFairSurfaces([glassM], null); const packedKinds = new Set(glassG.attributes.aFairObject.array);
+F.faceKinds(glassG, hall.record); const kindsOf = glassG.attributes.uv1, glassOn = glassG.userData.corners(glassG, { I: new Uint32Array([0, 1, 2, 3, 4, 5]) }, [0, 1, 2, 3, 4, 5], new THREE.Matrix4(), false);
+ok('the two triangles the web makes of a pane keep one kind, and their corners are its four', packedKinds.size === 4 && [0, 1, 2, 3, 4, 5].every((i) => kindsOf.getX(i) === 5) && [0, 1, 2, 3, 4, 5].map((i) => `${glassOn.UV3[i * 2 + 1]}${-kindsOf.getY(i)}`).join() === '00,10,11,00,11,01', [...kindsOf.array, ...glassOn.UV3].join());
+const { finishPhotoSurfaces1893 } = await import(pathToFileURL(path.join(WEB, 'js/fair-photo-1893.js')).href), fairG = new THREE.Group(); fairG.add(glassM); finishPhotoSurfaces1893(fairG);
+const today = F.recipeOf(glassM.material, glassM.name), worn = glassM.material.userData.fairPhoto1893 === true;
+ok("a hall's name says whether the page's photographs are on it, and it keeps its coat either way (T-4675)", today.record.coat === 'FAIR_HALL' && /^fair_coat(_photo)?_hall/.test(today.name) && /^fair_coat_photo_/.test(today.name) === worn, `${today.name}: today the page puts ${worn ? 'them on' : 'none on'}`);
+ok('a hall without its picture of openings stops the export', throws(() => C.coatRecord({ coat: 'FAIR_HALL' }, standing, plain()), /picture of openings/));
+ok('the joints of a walk are told', F.recipeOf(keyed('over:shader=>{\n    if (plank) {|fair-joints'), 'context:fair:walk:edging').record.joints === true && !street.record.joints);
 
 /* what only a shader opens */
 const openG = new THREE.PlaneGeometry(2, 1, 4, 2), shut = openG.clone(); for (let i = 0; i < shut.attributes.position.count; i++) shut.attributes.position.setX(i, 0);
@@ -182,6 +230,132 @@ ok('it says what was never drawn', Object.keys(omitted).some((k) => /shut.*not d
   ok('steps are written out where they stand, with the metres up the flight', W.position.count === 72 && Math.max(...[...W.uv.array].filter((_, i) => i % 2 === 0)).toFixed(2) === '1.20' && w.boundingBox.min.x === 8.5 && w.boundingBox.max.x === 41 && W.color.getX(3) === 0.5, JSON.stringify(w.boundingBox));
 }
 
+/* the numbers of a corner that only a shader reads */
+{
+  const { secondOf, readDraw } = await import('./tile_capture.js'), { patchHeapSurface, HEAP } = await import(pathToFileURL(path.join(WEB, 'js/heap-surfaces-1871.js')).href), at = new THREE.Matrix4();
+  const coal = patchHeapSurface(plain()), road = keyed('chicago4d-street-grid-mapped-wear'), g = new THREE.PlaneGeometry(1, 1), lane = new THREE.PlaneGeometry(1, 1);
+  g.setAttribute('aHeap', new THREE.BufferAttribute(new Float32Array([HEAP.coal, 0, HEAP.coal, .5, HEAP.spill, .25, HEAP.spill, 1]), 2)); lane.setAttribute('roadMM', new THREE.BufferAttribute(new Int16Array([-4000, 4000, -1500, 1500]), 1));
+  const heaped = [...readDraw(new THREE.Mesh(g, coal), at, coal, { uv1: secondOf(coal) }).UV1].join(); ok("a heap's kind and the end of its spill travel as the second pair", heaped === '1,0,2,0.25,1,0.5,2,1', heaped);
+  ok('so does the place across a roadway, in metres', Math.max(...readDraw(new THREE.Mesh(lane, road), at, road, { uv1: secondOf(road) }).UV1) === 4);
+  ok('a photographed landmark has its heaps in the photograph\'s number, and plain ground has none', secondOf(keyed('chicago4d-photo-3951-runs:1:1:1|chicago4d-heap-4136:timber1:1:1:0')) === null && secondOf(keyed('chicago4d-street-grid-mapped')) === null && secondOf(plain()) === null);
+}
+/* a shop front's colour: brighter than 1, and the seed of its house */
+{
+  const { overOf, readDraw } = await import('./tile_capture.js'), js = (f) => import(pathToFileURL(path.join(WEB, `js/${f}.js`)).href), { weatherCity } = await js('city-weather-1871'), { facadeTint } = await js('city-fronts');
+  const kit = (await import(pathToFileURL(path.join(WEB, '../../data/context/1871/kit.json')).href, { with: { type: 'json' } })).default.fronts.materials, at = new THREE.Matrix4(), notes = {}; let seeds = 0, off = 0, houses = 0;
+  for (const [family, facade] of [['brick', 'brick'], ['stone', 'stone'], ['painted', 'painted'], ['clapboard', 'frame']]) {
+    const m = weatherCity(Object.assign(plain(), { name: `fronts_${family}`, vertexColors: true }), { atlas: false, family, match: kit[family].match }), over = overOf(m), c = [];
+    for (let tone = 0; tone < 12; tone++) for (let k = 0; k < 25; k++) { const t = facadeTint(facade, tone, k / 24); for (let q = 0; q < 3; q++) c.push(...t.map((v, i) => v * kit[family].match[i])); }
+    const g = new THREE.BufferGeometry(), n = c.length / 3, colour = new Float32Array(c); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(c.map((_, i) => i % 7)), 3)); g.setAttribute('color', new THREE.BufferAttribute(colour, 3));
+    const C = readDraw(new THREE.Mesh(g, m), at, m, { notes }).C;
+    for (let i = 0; i < n; i++) { houses++; for (let k = 0; k < 3; k++) {
+      const byte = Math.round(C[i * 4 + k] / 257), lift = Math.floor(Math.round(C[i * 4 + 3] / 257) / 6 ** k) % 6 * over.lift, was = colour[i * 3 + k], match = over.match[k];
+      if (Math.floor(Math.min(1, was / match) * 255 + 0.5) !== byte) seeds++; off = Math.max(off, Math.abs((byte / 255 + lift) * match / was - 1));
+    } }
+  }
+  ok("a shop front keeps the bytes its house's age and paint are drawn from, in the 8 bits Unreal keeps", houses === 3600 && seeds === 0, `${seeds} of ${houses}`);
+  ok('and its colour, above 1 too, to one part in eighty', off < 1 / 80 && !notes.coloursClamped, off.toFixed(4));
+  const m = weatherCity(Object.assign(plain(), { name: 'fronts_brick', vertexColors: true }), { atlas: false, family: 'brick', match: kit.brick.match }), g = new THREE.PlaneGeometry(1, 1); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(12).fill(3), 3)); readDraw(new THREE.Mesh(g, m), at, m, { notes });
+  ok('a wall brighter than that is counted, a wall with no match in its shader stops the export, and the parts of a front have neither', notes.coloursClamped === 4 && throws(() => overOf(Object.assign(plain(), { name: 'fronts_stone' })), /match/) && overOf({ name: 'fronts_parts' }) === null);
+}
+/* any other corner brighter than 1 */
+{
+  const { readDraw, brightOnes, timesOf } = await import('./tile_capture.js'), at = new THREE.Matrix4(), g = new THREE.BufferGeometry(), notes = {};
+  const c = [[1.56, 1.2, 0.03], [0.9, 1.1, 0.4], [1, 1, 1], [0.021, 0.013, 0.008], [0.5, 0.4, 1], [1, 0.3, 0.2]], m = Object.assign(plain(), { vertexColors: true }), mat = { id: 'bark_0123456789ab', json: { name: 'bark_0123456789ab', doubleSided: true } };
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(c.flatMap((_, i) => [i, i % 2, i * i])), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(c.flat()), 3)); g.setAttribute('aFairFamily', new THREE.BufferAttribute(new Uint8Array([7, 7, 7, 9, 9, 9]), 1));
+  const d = readDraw(new THREE.Mesh(g, m), at, m, { notes }), parts = brightOnes(mat, d), back = parts.flatMap((p) => [0, 1, 2].map((i) => [0, 1, 2].map((k) => Math.round(p.d.C[i * 4 + k] / 257) / 255 * (p.mat.times ?? 1)))), want = [...c.slice(3), ...c.slice(0, 3)];
+  ok('a corner above 1 keeps its colour: its face goes to a surface that counts it more than once, the dark one beside it keeps its own', parts.length === 2 && parts[0].mat === mat && parts[1].mat.times === 2 && back.every((v, i) => v.every((x, k) => Math.abs(x - want[i][k]) <= (i < 3 ? 0.5 : 1) / 255 + 1e-6)) && !notes.coloursClamped, JSON.stringify(back));
+  ok('that surface has a name of its own and the rest of the first, and the fourth number stays', parts[1].mat.id === 'bark_012345678010' && parts[1].mat.json.name === parts[1].mat.id && parts[1].mat.json.doubleSided && mat.json.name === mat.id && parts[0].d.C[3] === 9 * 257 && parts[1].d.C[3] === 7 * 257 && parts.every((p) => p.d.times === undefined && p.d.coded));
+  ok('a shape with no such corner stays as it was, and one above 4 is counted', timesOf(1) === 1 && timesOf(1.05) === 1 && timesOf(1.06) === 1.25 && timesOf(9) === 4 && brightOnes(mat, { C: d.C, I: d.I })[0].mat === mat && (g.attributes.color.setX(0, 5), readDraw(new THREE.Mesh(g, m), at, m, { notes }), notes.coloursClamped === 1));
+}
+/* a piece stretched where it is set down */
+{
+  const { leanOf, readDraw } = await import('./tile_capture.js'), read = (g) => readDraw(new THREE.Mesh(g, plain()), new THREE.Matrix4(), plain()), slopes = new THREE.BufferGeometry();
+  slopes.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-0.5, 0, 0.5, 0, 1, 0.5, 0, 1, -0.5, 0, 1, 0.5, 0.5, 0, 0.5, 0.5, 0, -0.5]), 3)); slopes.computeVertexNormals(); const roof = [read(slopes)], box = [read(new THREE.BoxGeometry(1, 1, 1))];
+  const want = Math.atan2(2, 1) - Math.atan2(2 / 8, 1), got = leanOf(roof, [[8, 1, 12]]);
+  ok('a gable drawn out to a low roof is found by how far its light would lie wrong', Math.abs(got - want * 180 / Math.PI) < 0.01, got.toFixed(2));
+  ok('one only made larger is not, nor a box however it is drawn out', leanOf(roof, [[3, 3, 3]]) === 0 && leanOf(box, [[9, 1, 4]]) < 1e-4 && leanOf(roof, []) === 0);
+}
+/* a roof wound inside out */
+{
+  const { insideOut, withTurned, readDraw } = await import('./tile_capture.js'), at = new THREE.Matrix4(), read = (g) => readDraw(new THREE.Mesh(g, plain()), at, plain());
+  const turned = (g) => { const i = g.index.array; for (let t = 0; t < i.length; t += 3) [i[t + 1], i[t + 2]] = [i[t + 2], i[t + 1]]; const n = g.attributes.normal.array; for (let k = 0; k < n.length; k++) n[k] = -n[k]; return g; };
+  const roof = () => new THREE.ConeGeometry(8, 3, 4, 1, true).translate(0, 6, 0), walls = read(new THREE.BoxGeometry(8, 4, 8).translate(0, 2, 0)), ground = read(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2)), good = read(roof()), bad = read(turned(roof()));
+  const count = (...l) => insideOut(l.map((d) => ({ d, both: false, ground: d === ground }))).map((f) => f.length), faces = good.I.length / 3;
+  ok('the slopes of a roof that looks down under the open sky are found, every one', count(walls, bad, ground).join() === `0,${faces},0`, count(walls, bad, ground).join());
+  ok('a roof that looks up, a closed body and its underside over the air are left one-sided', count(walls, good, ground).join() === '0,0,0' && count(read(new THREE.BoxGeometry(4, 1, 4).translate(0, 9, 0))).join() === '0');
+  ok('so is a ceiling with a roof over it, and what is drawn from both sides already', count(bad, read(roof().translate(0, 0.3, 0)))[0] === 0 && insideOut([{ d: bad, both: true }])[0].length === 0);
+  const both = withTurned(bad, insideOut([{ d: bad }])[0]), half = bad.I.length, up = (t) => { const [a, b, c] = [0, 1, 2].map((k) => new THREE.Vector3().fromArray(both.P, both.I[t + k] * 3)); return b.sub(a).cross(c.sub(a)).y > 0 && both.N[both.I[t] * 3 + 1] > 0; };
+  ok('they are laid on once more, turned: the web\'s own faces first, then the ones seen from above', both.I.length === 2 * half && [...Array(half / 3).keys()].every((t) => !up(t * 3) && up(half + t * 3)));
+}
+/* what the exporter does with those corners, step by step */
+{
+  const src = (await import('node:fs')).readFileSync(path.join(HERE, 'tile_capture.js'), 'utf8'), X = await import('./tile_capture.js'), at = new THREE.Matrix4();
+  // A step of capture() that needs no page is cut out of the file and run as it stands: what it calls, and in what order, is what is tested.
+  const step = (head, given) => { const from = src.indexOf(head); if (from < 0 || src.indexOf(head, from + 1) >= 0) throw new Error(`tile_capture.js has "${head}" ${from < 0 ? 'no' : 'more than one'} time`);
+    let depth = 0, i = src.indexOf(') {', from) + 2; do { depth += { '{': 1, '}': -1 }[src[i]] ?? 0; i++; } while (depth); return new Function(...Object.keys(given), `return (${src.slice(from, i)});`)(...Object.values(given)); };
+  const js = (f) => import(pathToFileURL(path.join(WEB, `js/${f}.js`)).href), { weatherCity } = await js('city-weather-1871'), { facadeTint } = await js('city-fronts'), kit = (await import(pathToFileURL(path.join(WEB, '../../data/context/1871/kit.json')).href, { with: { type: 'json' } })).default.fronts.materials;
+  const softened = [], partsOf = step('async function partsOf(', { runsOut: X.runsOut, notes: {}, slug: X.slug, subset: () => 'thin', port: async (m) => { softened.push(m.name); return { id: `${m.name}_softedge` }; } });
+  const split = {}; for (const [family, facade] of [['brick', 'brick'], ['stone', 'stone'], ['painted', 'painted'], ['clapboard', 'frame']]) {
+    const m = weatherCity(Object.assign(plain(), { name: `fronts_${family}`, vertexColors: true }), { atlas: false, family, match: kit[family].match }), c = [], g = new THREE.BufferGeometry();
+    for (let tone = 0; tone < 12; tone++) for (let k = 0; k < 25; k++) { const t = facadeTint(facade, tone, k / 24); for (let q = 0; q < 3; q++) c.push(...t.map((v, i) => v * kit[family].match[i])); }
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(c.map((_, i) => i % 7)), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(c), 3));
+    const mat = { id: m.name, json: {}, over: X.overOf(m) }, d = X.readDraw(new THREE.Mesh(g, m), at, m), got = await partsOf('context:1871', m, mat, d); split[family] = got.length === 1 && got[0].mat === mat && got[0].d === d && [...d.C].filter((_, i) => i % 4 === 3).every((v) => v < 65200);
+  }
+  ok("a shop front of 1871 stays one surface: its fourth number is the light above 1, not how much of it is there", Object.values(split).every(Boolean) && !softened.length, `${JSON.stringify(split)} ${softened}`);
+  const strip = Object.assign(plain(), { name: 'verge', vertexColors: true, transparent: true }), sg = new THREE.PlaneGeometry(4, 2, 4, 1), a = new Float32Array(sg.attributes.position.count * 4).fill(1); for (let i = 0; i < a.length / 4; i++) if (Math.abs(sg.attributes.position.getX(i)) > 1.9) a[i * 4 + 3] = 0;
+  sg.setAttribute('color', new THREE.BufferAttribute(a, 4)); const sd = X.readDraw(new THREE.Mesh(sg, strip), at, strip), cut = X.runsOut(strip, { json: {} }, sd);
+  ok('a strip that runs out still gives its last faces a soft edge', cut.thin.length === 4 && cut.full.length === 4 && (await partsOf('railway', strip, { id: 'verge', json: {} }, sd)).map((p) => p.mat.id).join() === 'verge,verge_softedge');
+  ok('and so does nothing whose fourth number is another thing', [[{ coded: true }, {}], [{}, { over: {} }], [{}, { json: { alphaMode: 'BLEND' } }]].every(([d, m]) => !X.runsOut(strip, { json: {}, ...m }, { ...sd, ...d }).thin.length));
+
+  // brighter than 1: on its way into a tile, and into a shared shape
+  const pale = Object.assign(plain(), { vertexColors: true }), pg = new THREE.PlaneGeometry(1, 1), mat = { id: 'bloom_0123456789ab', json: { name: 'bloom_0123456789ab' } }; pg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(12).fill(1.9), 3));
+  const filed = new Map(), file = step('function file(', { brightOnes: X.brightOnes, count: () => {}, wanted: () => true, originOf: () => [0, 0], tileOf: () => ({ draws: filed }), keyAt: () => 'e0_n0', cutToGrid: null, subset: null, clipBig: null, T: 200, only: true, rowOf: null });
+  file('back-yards', mat, X.readDraw(new THREE.Mesh(pg, pale), at, pale)); const into = [...filed.values()];
+  ok('a draw brighter than 1 is filed under a surface that counts it twice', into.length === 1 && into[0].mat.times === 2 && into[0].parts.every((p) => p.times === undefined && p.C[0] === Math.round(1.9 / 2 * 65535)), into.map((q) => q.mat.id).join());
+  const shapes = new Map(), prototype = step('async function prototype(', { brightOnes: X.brightOnes, lookFolded: () => {}, settled: (k, m, d) => d, slug: X.slug, sha: X.sha, prototypes: shapes });
+  await prototype('back-yards peony', [{ distance_m: 0, parts: [{ mat, d: X.readDraw(new THREE.Mesh(pg, pale), at, pale) }] }]); const shape = [...shapes.values()][0].levels[0].parts;
+  ok('and so is a shape that is set down many times', shape.length === 1 && shape[0].mat.times === 2 && shape[0].d.times === undefined, shape.map((q) => q.mat.id).join());
+
+  // set down drawn out, and wound inside out
+  const gable = new THREE.BufferGeometry(); gable.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-0.5, 0, 0.5, 0, 1, 0.5, 0, 1, -0.5, 0, 1, 0.5, 0.5, 0, 0.5, 0.5, 0, -0.5]), 3)); gable.computeVertexNormals(); const roof = [X.readDraw(new THREE.Mesh(gable, plain()), at, plain())];
+  ok('a gable drawn out to a low roof has its light set right, one a little lower than it is wide has not', X.leans(roof, [[8, 1, 12]]) && !X.leans(roof, [[1.2, 1, 1.2]]) && /if \(leans\(p\.levels\[0\]\.parts/.test(src));
+  const flip = (g) => { const i = g.index.array; for (let t = 0; t < i.length; t += 3) [i[t + 1], i[t + 2]] = [i[t + 2], i[t + 1]]; for (let k = 0, n = g.attributes.normal.array; k < n.length; k++) n[k] = -n[k]; return g; }, cone = () => X.readDraw(new THREE.Mesh(flip(new THREE.ConeGeometry(8, 3, 4, 1, true).translate(0, 6, 0)), plain()), at, plain());
+  const heard = [], draws = [{ layer: 'context', mat: { id: 'roof', json: {} }, parts: [cone()] }, { layer: 'context', mat: { id: 'hall', json: {} }, parts: [{ ...cone(), UV2: new Float32Array(2) }] }], was = draws.map((g) => g.parts[0]); draws[1].parts[0].P = draws[1].parts[0].P.map((v, i) => (i % 3 ? v : v + 100));
+  X.roofsTurned(draws, () => false, (g, kept, faces) => heard.push(`${g.mat.id} ${kept} ${faces}`));
+  ok('the slopes of an inside-out roof are written both ways round, but for a shape whose corners look their own way, and both are counted', draws[0].parts[0].I.length === 2 * was[0].I.length && draws[1].parts[0] === was[1] && heard.join('; ') === 'roof turned 4; hall left_as_the_web_has_them 4', heard.join('; '));
+  ok('every tile within the grid is asked for them', src.split("if (k !== 'outer') roofsTurned([...t.draws.values()]").length === 2);
+
+  // the names on the corner lamps
+  const { createConfidenceView } = await js('confidence'), sign = plain(); sign.customProgramCacheKey = () => 'street-names|16.0|73.0'; const bare = X.sheetOfNames(sign); createConfidenceView({}).patch(sign);
+  ok('the sheet of street names is read from the key, whatever confidence.js writes before it', bare.join() === '16,73' && X.sheetOfNames(sign).join() === '16,73' && /over:/.test(sign.customProgramCacheKey()), sign.customProgramCacheKey());
+  ok('a key that does not say it stops the export', throws(() => X.sheetOfNames(keyed('street-names|x|y')), /sheet of street names/) && throws(() => X.sheetOfNames(keyed('chicago4d-confidence')), /sheet of street names/));
+  const lamps = [[0, 0], [30, 0], [60, 0]].map(([e, n], i) => ({ id: `lamp.${i}`, e, n })), fire = (e) => e > 50;
+  ok('a name on a lamp whose glass broke in the fire is counted as left out, any other that is missing stops the export', X.namesBurnt('street-furniture', lamps, [[0, 0], [30, 0]], 3, fire) === 1 && X.namesBurnt('street-furniture', lamps, lamps.map((l) => [l.e, l.n]), 3, fire) === 0
+    && throws(() => X.namesBurnt('street-furniture', lamps, [[0, 0], [60, 0]], 3, fire), /2 of 3 street names.*lamp\.1/) && throws(() => X.namesBurnt('street-furniture', lamps, [[0, 0], [30, 0]], 4, fire), /street names/));
+
+  // one sheet on another
+  const lay = (name, order = 0, mat = '') => X.laidOver({ name, renderOrder: order, userData: {} }, { name: mat });
+  ok('the terrace round the Grand Basin lies a little over the lawn it runs out in, less than a walk does, and what stands on it is not moved', lay('context:fair:basin:quay') > 0.001 && lay('context:fair:basin:quay') < 0.01 && lay('context:fair:walk:3') === 0 && lay('context:fair:basin:quay-lamp') === 0 && lay('', 0.2, 'context-grounds') === 0.0015);
+
+  // what stands at the foot of a tree is named, not called a far shape
+  ok('the earth at the foot of near plants is left out by what it is', /bare earth/.test(X.leftByName('timber-root-shade')) && /far stand-in/.test(X.leftByName('railway-ties-far-3')) && X.leftByName('context:fair:walk:worn') === null);
+}
+/* a picture whose fourth channel is no opacity */
+{
+  const { encodePng, losesColour } = await import('./tile_capture.js'), { inflateSync } = await import('node:zlib'), w = 5, h = 4, px = Uint8Array.from({ length: w * h * 4 }, (_, i) => (i * 73 + (i >> 3) * 29) & 255); px[3] = 0; px[7] = 1; px[11] = 255;
+  const read = (b) => { const dv = new DataView(b.buffer, b.byteOffset), out = new Uint8Array(w * h * 4); let at = 8, idat = [], ends = false; while (at < b.length) { const n = dv.getUint32(at), name = String.fromCharCode(...b.subarray(at + 4, at + 8)); if (name === 'IDAT') idat.push(...b.subarray(at + 8, at + 8 + n)); if (name === 'IEND') ends = at + 12 + n === b.length; at += 12 + n; }
+    const raw = inflateSync(Uint8Array.from(idat)), n = w * 4; for (let y = 0; y < h; y++) for (let i = 0; i < n; i++) out[y * n + i] = raw[y * (n + 1) + 1 + i] + (raw[y * (n + 1)] === 2 ? (y ? out[(y - 1) * n + i] : 0) : i > 3 ? out[y * n + i - 4] : 0); return ends && out; };
+  ok('every colour of it comes back as it was, under a fourth number of nought too', read(await encodePng({ w, h, px, opaque: false })).join() === px.join());
+  ok('a picture that a canvas keeps whole goes the old way', losesColour(px) && !losesColour(px.map((v, i) => (i % 4 === 3 ? 255 : v))) && !losesColour(px.map((v, i) => (i % 8 < 4 ? 0 : i % 4 === 3 ? 255 : v))));
+}
+/* trodden ground that runs out into the grass */
+{
+  const { finish1893 } = await import(pathToFileURL(path.join(WEB, 'js/fair-paving-1893.js')).href), { secondOf, readDraw } = await import('./tile_capture.js'), worn = plain(), path93 = plain(); finish1893('worn', false, worn); finish1893('path', false, path93); const g = new THREE.PlaneGeometry(1, 1);
+  g.setAttribute('fairEdge', new THREE.BufferAttribute(new Float32Array([0, 1, 1, 0]), 1)); const second = secondOf(worn), d = readDraw(new THREE.Mesh(g, worn), new THREE.Matrix4(), worn, { uv1: second });
+  ok('it has a surface of its own, and its corners say how near the rim they are', F.recipeOf(worn, 'context:fair:walk:3').name === 'fair_street_worn' && second?.of === 'fairEdge' && [...d.UV1].filter((_, i) => i % 2 === 0).sort().join() === '0,0,1,1');
+  ok('another paving has neither', F.recipeOf(path93, 'context:fair:walk:3').name === 'fair_street' && secondOf(path93) === null);
+}
 /* what the web's shaders change is carried, or named as missing */
 {
   const { judge, table } = await import('./web_shaders.mjs'), rules = { 'halls.js': [{ name: '^hall', as: 'Hall1933' }], 'soot.js': [{ gap: 'no soot' }], 'night.js': [{ gone: 'by day' }], 'both.js': [{ name: '^hall', as: 'Front1933' }] };

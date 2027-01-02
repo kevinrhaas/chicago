@@ -33,6 +33,7 @@ import unreal
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import tile_frame  # noqa: E402
+import tiles_bundle as tb  # noqa: E402
 os.environ['CHICAGO_SOURCE'] = str(Path(__file__).resolve().parents[3])   # import_masters reads its helpers beside itself
 import import_masters  # noqa: E402
 
@@ -370,7 +371,7 @@ for u in tiles:
         a = tag(stand(mesh, origin), u, f"{key}__{row['name']}", row['layer'], always=outer)
         water = row['material'].startswith('water_surface')
         a.static_mesh_component.set_collision_profile_name('BlockAll' if row['layer'] in WALKABLE and not water else 'NoCollision')
-        if water or row['material'].endswith('_baked_from_above'):   # as on the web: a road lies a few centimetres over the ground, and its edge would draw a black line there
+        if tb.lies_flat(row['material']):   # as on the web: a road lies a few centimetres over the ground, and its edge would draw a black line there
             a.static_mesh_component.set_editor_property('cast_shadow', False)
         if row['layer'] == 'horizon':   # 200 km of ground and lake: to look at, and nothing else is reckoned from it
             for k, v in {'affect_dynamic_indirect_lighting': False, 'affect_distance_field_lighting': False, 'visible_in_ray_tracing': False}.items():

@@ -21,6 +21,7 @@ import unreal
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import slice_rules as rules  # noqa: E402
+import tiles_bundle as tb  # noqa: E402
 
 EXPORT = Path(os.environ['TILES_EXPORT'])
 M = json.loads((EXPORT / 'MANIFEST.json').read_text())
@@ -96,7 +97,7 @@ for a in everyone:
         else:
             s = slot(tags[4])
             s['mesh_actors'] += 1
-            if any(m.material_interface and ('_baked_from_above' in m.material_interface.get_name() or 'water_surface' in m.material_interface.get_name()) for m in mesh.get_editor_property('static_materials')):
+            if any(m.material_interface and tb.lies_flat(m.material_interface.get_name()) for m in mesh.get_editor_property('static_materials')):
                 laid['actors'] += 1
                 laid['casting_shadow'] += bool(c.get_editor_property('cast_shadow'))
             s['triangles'] += tris
