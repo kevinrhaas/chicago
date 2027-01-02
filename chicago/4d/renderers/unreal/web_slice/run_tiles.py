@@ -572,7 +572,9 @@ def update(a) -> dict:
         raise Kept(f"{len(lost)} surface(s) the web draws in its shader would come in plain: {'; '.join(lost[:4])}")
     year = m['scene']['id']
     life, folder = None, a.life.resolve() if a.life else export
-    if a.life or (export / 'LIFE.json').is_file():
+    if a.life and a.drop_life:
+        raise Kept('--life brings people and --drop-life takes them out: say one of the two')
+    if not a.drop_life and (a.life or (export / 'LIFE.json').is_file()):
         try:
             life = {**life_bundle.verify(folder, year, source), 'folder': folder}
             life_bundle.of_town(life, m)      # verify looks for a town only in the people's own folder, and --life may name another
@@ -699,7 +701,7 @@ def main() -> int:
     p.add_argument('--allow-partial', action='store_true')
     p.add_argument('--drop-plants', action='store_true', help='take the ground plants out of a level that has them, when the export has none')
     p.add_argument('--life', type=Path, help="the people's export (life_export.mjs), when it is not in the same folder as the town's")
-    p.add_argument('--drop-life', action='store_true', help='take the people out of a level that has them')
+    p.add_argument('--drop-life', action='store_true', help='take the people out of a level that has them, and leave alone any that lie beside the tiles')
     p.add_argument('--rollback', action='store_true')
     p.add_argument('--loading-range', type=float, default=1200, help='metres round the visitor kept loaded')
     p.add_argument('--game-mode', help="a class path for the level's game mode, e.g. the native walker's")
