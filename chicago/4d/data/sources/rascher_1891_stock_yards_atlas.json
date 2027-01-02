@@ -1,0 +1,28 @@
+{
+ "id": "rascher_1891_stock_yards_atlas",
+ "type": "map",
+ "citation": "Atlas of the Chicago Packing Houses and Union Stock Yards. Chicago, Rascher Insurance Map Publishing Company, August 1891. Fifty feet to the inch.",
+ "author": "Rascher Insurance Map Publishing Company (Charles Rascher, manager)",
+ "date": "1891-08",
+ "describes_date": "1891",
+ "repository": "University of Illinois Urbana-Champaign, Map Library, Digital Collections",
+ "url": "https://digital.library.illinois.edu/items/9086b5d0-bcd4-013a-c42a-02d0d7bfd6e4-e",
+ "locator": "Sheets 1 and 2 (index map), 3 and 4 (bird's-eye view), 18 to 29 (the yards), 34 to 39 (drawings of the packing houses with fire reports).",
+ "access_notes": "Sheets 1 to 4 and 18 to 29 read at about 3400 x 4000 px and sheets 34, 36 and 39 at about 2170 x 2600 px on 2027-01-02. The yard sheets were joined at eight pixels to the metre.",
+ "note": "An insurance survey made two years before the scene, sheet by sheet, with every pen fence, shed, drive, scale house and track.",
+ "what_it_supplies": [
+  "the whole ground plan: pens, lanes, roofed pens, elevated drives, sheep houses, water works, tracks",
+  "materials, storeys and some heights, the water tower (brick, 100 feet high) among them",
+  "names of the stables, offices, markets and packing firms",
+  "the outlines, storeys and stacks of the packing houses"
+ ],
+ "what_it_does_not_supply": [
+  "elevations of the yard buildings",
+  "changes between August 1891 and July 1893"
+ ],
+ "rights_status": "public_domain",
+ "rights_note": "Published in the United States before 1931.",
+ "tier": 1,
+ "asset_use": "geometry",
+ "verified": true
+}

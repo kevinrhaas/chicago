@@ -3,6 +3,7 @@
  "module": "stock-yards-hotel",
  "source_id": "postcard_transit_house_southeast",
  "photo": "hotel_southeast.jpg",
+ "solve": "Corners, eaves, gables and windows of the south and east fronts on the atlas plan. Mean error about 5 px. A tinted, retouched card.",
  "image_px": [
   1600,
   1011
@@ -47,5 +48,19 @@
  "aim": [
   180,
   -70
+ ],
+ "others": [
+  {
+   "module": "stock-yards-town",
+   "e": 0,
+   "n": 0,
+   "deg": 0
+  },
+  {
+   "module": "stock-yards",
+   "e": 0,
+   "n": 0,
+   "deg": 0
+  }
  ]
 }

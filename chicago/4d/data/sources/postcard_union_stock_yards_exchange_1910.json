@@ -1,0 +1,26 @@
+{
+ "id": "postcard_union_stock_yards_exchange_1910",
+ "type": "photograph",
+ "citation": "'Union Stock Yards, Exchange Bldgs. and Cattle pens, Chicago'. Tinted postcard, 1910 (written on the card).",
+ "author": "unknown publisher",
+ "date": "1910 (written on the card)",
+ "describes_date": "1910 (written on the card)",
+ "repository": "chicagopc.info (collector's scan)",
+ "url": "https://chicagopc.info/wp-content/uploads/2026/04/union-stock-yards-exchange-bldg-pens.jpg",
+ "locator": "The whole card, 809 x 523 px.",
+ "rights_status": "public_domain",
+ "rights_note": "A commercial postcard of a style and date before 1931. The collector's page gives no publisher.",
+ "access_notes": "Read on 2027-01-02.",
+ "note": "From the pens south-east of the Exchange Building, with the water tower and a stack behind. The east pavilion had been lengthened and an annex added.",
+ "what_it_supplies": [
+  "the rear gable of the east pavilion",
+  "the head of the water tower: an overhanging belfry under a tall cone",
+  "the name Clay, Robinson & Co."
+ ],
+ "what_it_does_not_supply": [
+  "the building as it stood in 1893"
+ ],
+ "tier": 1,
+ "asset_use": "cross_check",
+ "verified": true
+}

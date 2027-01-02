@@ -1,0 +1,27 @@
+{
+ "id": "flinn_marvelous_city_1893_stock_yards",
+ "type": "photograph",
+ "citation": "'Union Stock Yards, Looking toward the Exchange'. Plate by the Vandercook Company in John J. Flinn, Chicago, the Marvelous City of the West. Second edition. Chicago, Standard Guide Company, 1893.",
+ "author": "Vandercook Company, Chicago (engravers); photographer not named",
+ "date": "1893",
+ "describes_date": "about 1892 to 1893",
+ "repository": "University of Illinois Urbana-Champaign Digital Collections",
+ "url": "https://digital.library.illinois.edu/items/ef2cccb0-1a05-0134-1d6d-0050569601ca-0",
+ "locator": "The whole plate.",
+ "access_notes": "Read on 2027-01-02.",
+ "note": "From a raised place north of Exchange Avenue looking south-west: two rows of cattle pens, a lane and its gates, and the whole front of the Exchange Building.",
+ "what_it_supplies": [
+  "the Exchange Building's front through a solved camera (data/reference_views/stock_yards_exchange_1893/exchange_1893.json)",
+  "the height and make of the pen fences, the places of eight fences and two gates",
+  "the sign of Clay, Robinson & Co."
+ ],
+ "what_it_does_not_supply": [
+  "colour",
+  "the rear of the Exchange"
+ ],
+ "rights_status": "public_domain",
+ "rights_note": "Published in the United States before 1931.",
+ "tier": 1,
+ "asset_use": "cross_check",
+ "verified": true
+}

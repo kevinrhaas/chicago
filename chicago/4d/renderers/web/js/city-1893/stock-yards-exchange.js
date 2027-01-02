@@ -23,7 +23,7 @@ export function skin(kit, W, region, m, ops = []) {
 }
 
 /** A pavilion 17.3 m wide: two storeys, a third in the roof, and a stepped gable with its stack at each end. */
-function pavilion(kit, c, v0, v1, lean, { bays, inner = bays, sign = null, board = null, stack = 1.2, rear = { half: 1.2, shift: 0, top: 16.2 } } = {}) {
+function pavilion(kit, c, v0, v1, lean, { bays, inner = bays, single = null, sign = null, board = null, stack = 1.2, rear = { half: 1.2, shift: 0, top: 16.2 } } = {}) {
   const hw = 8.65, EAVE_Y = 9.15, step = (hw - 1.2) / 8, tops = [10.25, 11.05, 11.8, 12.52, 13.24, 14, 14.78, 15.55], deep = Math.abs(v1 - v0);
   for (const north of [true, false]) {
     const v = north ? v0 : v1, W = kit.wall(north ? [[c + hw, v], [c - hw, v]] : [[c - hw, v], [c + hw, v]]);
@@ -55,11 +55,12 @@ function pavilion(kit, c, v0, v1, lean, { bays, inner = bays, sign = null, board
       if (side === lean && i === 1) ops.push({ s: S(v), w: 1.75, y: .02, h: 3.2, head: 'round', reveal: .4, steps: 8, sash: { type: 'door', frame: DARK, lights: [1, 1], transom: .9 } });
       else ops.push({ s: S(v), w: 2.85, y: i === 2 && side === lean ? .9 : .87, h: i === 2 && side === lean ? 1.9 : 2.95, head: i === 2 && side === lean ? 'flat' : 'seg', rise: .4, reveal: .25, steps: 8, sill: { m: SILL, h: .16, out: .08, over: .06 }, sash: { type: 'sash', frame: DARK, lights: [1, 1], transom: .9, bar: .12 } });
     });
+    if (single && side > 0) { ops.push(round(S(single), 1.3, 5.32, 8.08), { s: S(single), w: 1.3, y: .9, h: 2.9, head: 'seg', rise: .2, reveal: .2, steps: 6, sill: { m: SILL, h: .16, out: .08, over: .06 }, sash }); }
     skin(kit, W, { y0: 0, y1: EAVE_Y - .35 }, BRICK, ops);
     W.box(0, L, 0, .5, 0, .07, BASE);
     W.cornice(0, L, EAVE_Y - .5, { h: .5, out: .5, m: EAVE });
     for (const o of ops) if (o.head === 'seg') W.hood(o, { m: BRICK, w: .32, out: .03 });
-    if (sign && side > 0) { W.sign({ text: sign, s: L - 2.6, y: 4.92, w: 5, h: .6, z: .12, thick: .09, bg: '#2c2622', color: '#b9ab86', border: '#8d8064' }); for (const i of [0, 2]) { const s = S(bays[i]); W.awning(s - 1.6, s + 1.6, 7.3, { reach: 1.3, drop: 1, stripes: ['#c9c2af', '#c0b8a4'] }); } }
+    if (sign && side > 0) { W.sign({ text: sign, s: L - 3.6, y: 4.92, w: 7.1, h: .6, z: .12, thick: .09, bg: '#2c2622', color: '#b9ab86', border: '#8d8064' }); W.sign({ text: 'LIVE STOCK COMMISSION', s: S(bays[2]) + .3, y: 4.92, w: 6.5, h: .6, z: .12, thick: .09, bg: '#2c2622', color: '#b9ab86', border: '#8d8064' }); for (const i of [0, 2]) { const s = S(bays[i]); W.awning(s - 1.6, s + 1.6, 7.3, { reach: 1.3, drop: 1, stripes: ['#c9c2af', '#c0b8a4'] }); } }
     // the roof slope and its three hooded dormers
     const e = .32, r0 = EAVE_Y - .05, RIDGE = 15.1, k = (RIDGE - r0) / (hw + e), x = (y) => side * (hw + e - (y - r0) / k), g = [[c + side * (hw + e), side > 0 ? v1 + .36 : v0 - .36, r0], [c + side * (hw + e), side > 0 ? v0 - .36 : v1 + .36, r0], [c, side > 0 ? v0 - .36 : v1 + .36, RIDGE], [c, side > 0 ? v1 + .36 : v0 - .36, RIDGE]];
     kit.quad(...g, SLATE);
@@ -150,7 +151,7 @@ function flag(kit) {
 }
 
 export function draw(kit) {
-  pavilion(kit, -122.45, -6, -23.6, -1, { bays: [-9.8, -14.7, -19.8], inner: [-8.5, -12.7, -16.9, -21], sign: 'CLAY, ROBINSON & CO.', board: ['LIVE STOCK COMMISSION'] });
+  pavilion(kit, -122.45, -6, -25, -1, { bays: [-8.9, -14.35, -19.8], single: -23.75, inner: [-8.5, -12.7, -16.9, -21], sign: 'CLAY, ROBINSON & CO.', board: ['LIVE STOCK COMMISSION'] });
   pavilion(kit, -198.35, -6, -22.1, 1, { bays: [-9.5, -14.9, -19.9], stack: .9, rear: { half: .85, shift: .8, top: 16.1 } });
   main(kit); flag(kit);
   // the wings behind

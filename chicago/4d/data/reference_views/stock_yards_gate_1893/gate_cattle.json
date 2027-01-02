@@ -3,6 +3,7 @@
  "module": "stock-yards-gate",
  "source_id": "chicagology_union_stock_gate_photo",
  "photo": "gate_cattle.jpg",
+ "solve": "Points of the gate from the survey drawing and of the station from the other photograph. Mean error 3.7 px, worst 12.1 px.",
  "image_px": [
   1600,
   617
@@ -47,5 +48,31 @@
  "aim": [
   0,
   -4
+ ],
+ "others": [
+  {
+   "module": "stock-yards-exchange",
+   "e": 0,
+   "n": 0,
+   "deg": 0
+  },
+  {
+   "module": "stock-yards",
+   "e": 0,
+   "n": 0,
+   "deg": 0
+  },
+  {
+   "module": "stock-yards-town",
+   "e": 0,
+   "n": 0,
+   "deg": 0
+  },
+  {
+   "module": "stock-yards-packing",
+   "e": 0,
+   "n": 0,
+   "deg": 0
+  }
  ]
 }

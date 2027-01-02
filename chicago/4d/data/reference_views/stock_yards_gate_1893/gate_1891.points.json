@@ -291,6 +291,136 @@
     393.8,
     699.2
    ]
+  },
+  {
+   "name": "Exchange window head -19.8",
+   "uvy": [
+    -113.7,
+    -19.8,
+    8.08
+   ],
+   "px": [
+    1039,
+    758.5
+   ],
+   "weight": 0.5
+  },
+  {
+   "name": "Exchange lower window foot -19.8",
+   "uvy": [
+    -113.7,
+    -19.8,
+    0.95
+   ],
+   "px": [
+    1039,
+    843
+   ],
+   "weight": 0.5
+  },
+  {
+   "name": "Exchange dormer sill -19.8",
+   "uvy": [
+    -114.25,
+    -19.8,
+    9.75
+   ],
+   "px": [
+    1043.4,
+    738.6
+   ],
+   "weight": 0.5
+  },
+  {
+   "name": "Exchange window head -14.35",
+   "uvy": [
+    -113.7,
+    -14.35,
+    8.08
+   ],
+   "px": [
+    1111,
+    758.5
+   ],
+   "weight": 0.5
+  },
+  {
+   "name": "Exchange lower window foot -14.35",
+   "uvy": [
+    -113.7,
+    -14.35,
+    0.95
+   ],
+   "px": [
+    1111,
+    843
+   ],
+   "weight": 0.5
+  },
+  {
+   "name": "Exchange dormer sill -14.35",
+   "uvy": [
+    -114.25,
+    -14.35,
+    9.75
+   ],
+   "px": [
+    1115.7,
+    738.6
+   ],
+   "weight": 0.5
+  },
+  {
+   "name": "Exchange window head -8.9",
+   "uvy": [
+    -113.7,
+    -8.9,
+    8.08
+   ],
+   "px": [
+    1183,
+    758.5
+   ],
+   "weight": 0.5
+  },
+  {
+   "name": "Exchange lower window foot -8.9",
+   "uvy": [
+    -113.7,
+    -8.9,
+    0.95
+   ],
+   "px": [
+    1183,
+    843
+   ],
+   "weight": 0.5
+  },
+  {
+   "name": "Exchange dormer sill -8.9",
+   "uvy": [
+    -114.25,
+    -8.9,
+    9.75
+   ],
+   "px": [
+    1186.8,
+    738.6
+   ],
+   "weight": 0.5
+  },
+  {
+   "name": "Exchange single window head",
+   "uvy": [
+    -113.7,
+    -23.75,
+    8.08
+   ],
+   "px": [
+    988,
+    758.5
+   ],
+   "weight": 0.5
   }
  ],
  "free": [

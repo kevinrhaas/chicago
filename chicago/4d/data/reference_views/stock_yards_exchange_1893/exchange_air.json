@@ -3,6 +3,7 @@
  "module": "stock-yards-exchange",
  "source_id": "postcard_exchange_building_stock_yards",
  "photo": "exchange_air.jpg",
+ "solve": "Corners, eaves and chimneys of the two pavilions. The card was printed 1.15 times too tall; the picture is stored at 1600 x 882 to undo it. Mean error 4.9 px, worst 13.6 px.",
  "image_px": [
   1600,
   882
@@ -47,5 +48,19 @@
  "aim": [
   -160,
   -20
+ ],
+ "others": [
+  {
+   "module": "stock-yards",
+   "e": 0,
+   "n": 0,
+   "deg": 0
+  },
+  {
+   "module": "stock-yards-packing",
+   "e": 0,
+   "n": 0,
+   "deg": 0
+  }
  ]
 }

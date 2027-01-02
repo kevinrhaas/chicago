@@ -3,6 +3,7 @@
  "module": "stock-yards-exchange",
  "source_id": "flinn_marvelous_city_1893_stock_yards",
  "photo": "exchange_1893.jpg",
+ "solve": "Seventeen points: corners, eaves and chimneys of the two gabled pavilions and the front between them, set by the plan in the 1891 atlas. Mean error 3.8 px, worst 9.6 px. The fences were not used; they fall within about half a metre of the atlas lines.",
  "image_px": [
   1600,
   1133
@@ -47,5 +48,19 @@
  "aim": [
   -150,
   -20
+ ],
+ "others": [
+  {
+   "module": "stock-yards",
+   "e": 0,
+   "n": 0,
+   "deg": 0
+  },
+  {
+   "module": "stock-yards-packing",
+   "e": 0,
+   "n": 0,
+   "deg": 0
+  }
  ]
 }

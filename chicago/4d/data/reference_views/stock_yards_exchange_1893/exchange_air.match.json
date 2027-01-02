@@ -1,11 +1,24 @@
 {
-  "structure_id": "stock_yards_exchange_1893",
-  "view": "exchange_air",
-  "model": "renderers/web/js/city-1893/stock-yards-exchange.js",
-  "model_sha256": "c14114c74825fdfe41d99ca56ecfe17bc93d6d17a9561d2bef610408ddca9c91",
-  "camera_sha256": "75224fef1948c25942261c80d0c3816749ddd3c9885f067155b7e60dfd606b2b",
-  "photo_sha256": "fd8ee16a00b1440b5b60c4f8deb23522b463f86f079ebb5324f79e053e479bd0",
-  "side_by_side": "docs/RESEARCH/photo-match/stock_yards_exchange_1893/exchange_air-side-by-side.jpg",
-  "verdict": "unreviewed",
-  "differences": []
+ "structure_id": "stock_yards_exchange_1893",
+ "view": "exchange_air",
+ "model": "renderers/web/js/city-1893/stock-yards-exchange.js",
+ "model_sha256": "8748c87007ed81c3a3fe92ad68f7b6b3e9187c7ebe6e79ab18cb8345225e6a95",
+ "camera_sha256": "0153acf94430662cb6dee39ada49dfc3fae39d0a11d870546e33a8fe8a0c8ee3",
+ "photo_sha256": "fd8ee16a00b1440b5b60c4f8deb23522b463f86f079ebb5324f79e053e479bd0",
+ "side_by_side": "docs/RESEARCH/photo-match/stock_yards_exchange_1893/exchange_air-side-by-side.jpg",
+ "verdict": "differs",
+ "differences": [
+  {
+   "what": "The middle had been raised to three storeys and annexes built at both ends by the time of the card; the 1893 photograph is followed",
+   "status": "not shown"
+  },
+  {
+   "what": "The long shed and covered walk in the foreground are later than 1891",
+   "status": "not shown"
+  },
+  {
+   "what": "The card hides the join of pavilion and main roof behind tinting",
+   "status": "within tolerance"
+  }
+ ]
 }
