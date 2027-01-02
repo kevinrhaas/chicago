@@ -243,7 +243,7 @@ function awning703(kit, N, n, burnt) {
   // a gathered end: folds that run down from the bar and are caught in at the foot
   const curtain = (s, o, widths, striped) => {
     const folds = kit.light ? 2 : 7, rows = widths.length - 1, top = striped ? 3.8 : 4.06, foot = striped ? 2.3 : 2.12;
-    const P = (f, r) => { const y = top - (top - foot) * r / rows, w = widths[r]; return [s + o * w * f / folds, y - (striped ? (0.08 + 0.1 * r / rows) * Math.max(0, f - 2) / (folds - 2) : 0.05 * f / folds) * (r ? 1 : 0), z + 0.02 + (f % 2 ? 0.07 : 0) * (1 - 0.5 * r / rows)]; };
+    const P = (f, r) => { const y = top - (top - foot) * r / rows, w = widths[r]; return [s + o * w * f / folds, y - (striped ? (0.08 + 0.1 * r / rows) * Math.max(0, f - 2) / Math.max(1, folds - 2) : 0.05 * f / folds) * (r ? 1 : 0), z + 0.02 + (f % 2 ? 0.07 : 0) * (1 - 0.5 * r / rows)]; };
     for (let f = 0; f < folds; f++) for (let r = 0; r < rows; r++) {
       const cut = striped && f > 1 && !kit.light ? 3 : 1;
       for (let c = 0; c < cut; c++) {   // stripes run across the folds and droop toward the middle

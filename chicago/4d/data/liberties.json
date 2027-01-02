@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 2011,
+  "count": 2023,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -115858,6 +115858,449 @@
       ],
       "work_refs": [
         "T-4936"
+      ]
+    },
+    {
+      "id": "L-1893-districts-ground-4935",
+      "title": "The flat ground of Englewood, Ashland Boulevard and the stock yards",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [
+        {
+          "domain": "terrain",
+          "epoch": "e1893_ashland",
+          "claim": "graded_ground"
+        },
+        {
+          "domain": "terrain",
+          "epoch": "e1893_ashland",
+          "claim": "lake_surface"
+        },
+        {
+          "domain": "terrain",
+          "epoch": "e1893_englewood",
+          "claim": "graded_ground"
+        },
+        {
+          "domain": "terrain",
+          "epoch": "e1893_englewood",
+          "claim": "lake_surface"
+        },
+        {
+          "domain": "terrain",
+          "epoch": "e1893_stock_yards",
+          "claim": "graded_ground"
+        },
+        {
+          "domain": "terrain",
+          "epoch": "e1893_stock_yards",
+          "claim": "lake_surface"
+        }
+      ],
+      "recorded": "2027-01-02",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Give each of the three districts one flat grade: 5.0 m at 63rd and Wallace, 3.9 m at Ashland and Jackson and 3.6 m at the stock yards gate, above the working zero. Cut the carriageways and the tracks 0.15 to 0.3 m under the walks."
+        },
+        {
+          "label": "Evidence",
+          "text": "The elevation readings of the US Geological Survey’s 3D Elevation Program at the crossings, which differ by less than 0.7 m inside each district. The street lines are the Census Bureau’s, which the 63rd, Lowe, Parnell, Ashland and Jackson centrelines of the period plans fit within 4 m, and the outline of the stock yards gate, which still stands."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "That the ground of 1893 lay where today’s does. The depth of the carriageways is read from the height of a curb in photographs of 1895 and applied to every street. North of 63rd Street the walk lies 0.43 m lower, as the photographs of 1895 show at the corner, and the whole block north of it is lowered with it. The lake stage is carried from the downtown scene; no open water lies in these districts."
+        },
+        {
+          "label": "Covers",
+          "text": "`terrain.e1893_englewood.graded_ground`, `terrain.e1893_englewood.lake_surface`, `terrain.e1893_ashland.graded_ground`, `terrain.e1893_ashland.lake_surface`, `terrain.e1893_stock_yards.graded_ground`, `terrain.e1893_stock_yards.lake_surface`."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Read the city’s street grade ordinances of the 1880s for these crossings."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-02."
+        }
+      ],
+      "work_refs": [
+        "T-4935"
+      ]
+    },
+    {
+      "id": "L-1893-districts-fabric-4935",
+      "title": "The streets, houses, people and animals round the modelled buildings",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-02",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Stand a plain building on every outline of the period plans that no modelled building replaces: 484 outlines in Englewood and 119 on Ashland Boulevard. Carry the houses on past the plans in the usual lots, so the streets do not end in a field."
+        },
+        {
+          "label": "Evidence",
+          "text": "Englewood’s outlines, storeys and walls are those of the Sanborn sheets of 1895. Ashland’s are those of 1917, kept where the atlas of 1886, a view of 1898 or the form of the house allows 1893. The yards’ tracks, poles and crossing gates follow photographs of 1893 and 1895."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every front, door, window, roof slope, cornice, porch rail, chimney and colour of these buildings. Widths of walks and carriageways, plank walks on Halsted Street and at the tracks, fences, lumber piles, trees, lamps past the one in the photograph, and poles past those in the photographs. The row of shops on the east side of Halsted Street and all houses beyond the plans, whose streets follow today’s lines. Some buildings drawn in 1895 may not have stood in July 1893. The people on the walks wear the fair visitors’ clothes; their number and ways are chosen. Where each animal stands in the pens, and its coat, are chosen. Wagons, streetcars and trains are left out."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Read building permits and the 1892 atlas for the lots, and photographs of 63rd Street and Ashland Boulevard for the fronts."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-02."
+        }
+      ],
+      "work_refs": [
+        "T-4935"
+      ]
+    },
+    {
+      "id": "L-1893-holmes-building-4935",
+      "title": "H. H. Holmes’s building at 63rd and Wallace",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-02",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Show the outside of the three-storey block as it stood before the fire of August 1895. Show no rooms: the stories of a maze inside come from the newspapers of 1895 and are disputed."
+        },
+        {
+          "label": "Evidence",
+          "text": "701-703 W. 63rd Street (601-603 in the numbering some accounts use). The pictures and plans are named in the holmes building 1893 data and compared with the model in the research notes on photo match."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The cornice, the friezes and the metal of the top storey: gone in the photographs of 1895, drawn from photographs of the 1930s. Their foot meets the brick where it stops in 1895, but they may be a repair made after the fire. The name on the corner frieze is unknown and the frieze is left blank. E. H. ROBINSON, DRUGGIST is lettered on the corner windows as it was in August 1895. Geyer’s book puts Robinson there in the summer of 1893; the lettering is carried back from that. JEWELRY on the awning is also carried back from 1895. Holmes opened a jewelry counter in this store in 1890. RESTAURANT on the windows of 703: the Tribune reported a large restaurant on the ground floor in March 1893. Which shop it had, its sign and the half curtains in its windows are guesses. The signs of the Wallace Street shops in 1895 (garbage and ash boxes, carpet renovators) are left off; nobody recorded their tenants for July 1893. All colours: the photographs give greys. Red brick, cream metal, brown shop fronts and pale stone are chosen. The west and south walls’ windows, the roof, its skylight and one chimney: no picture shows them. Goods in the windows."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Find a photograph taken before the fire, the building permit, or a directory of the 1893 shops."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-02."
+        }
+      ],
+      "work_refs": [
+        "T-4935"
+      ]
+    },
+    {
+      "id": "L-1893-holmes-row-4935",
+      "title": "The shops beside the Holmes building",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-02",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Show the one-storey frame shops of 705 to 715 West 63rd Street and the two brick flats on Wallace Street behind."
+        },
+        {
+          "label": "Evidence",
+          "text": "705-715 W. 63rd Street and 6310-6312 Wallace Street. The pictures and plans are named in the holmes row 1893 data and compared with the model in the research notes on photo match."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "GREGSON on the board of 705 is carried back from 1895; who kept the shop in July 1893 is not recorded. The rest of the name on the board is hidden by poles and is left off. The saloon signs on the brick row (B. M. Gookin, Val. Blatz table beers) are of August 1895 and are left off in 1893. The fronts, heights and colours of 707 to 715: the insurance sheet gives one storey, frame, and a store in each. The backs, the roofs, the galleries’ railings and stairs, and the chimneys. The two-storey galleries themselves are on the insurance sheet. All colours and the goods in the windows."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Find a street view along 63rd or a directory of the shopkeepers for 1893."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-02."
+        }
+      ],
+      "work_refs": [
+        "T-4935"
+      ]
+    },
+    {
+      "id": "L-1893-holton-drugstore-4935",
+      "title": "Dr. Holton’s old drugstore",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-02",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Show the two-storey frame store on the north-west corner as the drugstore writers place there, and say on its card that the corner is not proved."
+        },
+        {
+          "label": "Evidence",
+          "text": "700 W. 63rd Street, with 6254 Wallace Street behind. The pictures and plans are named in the holton drugstore 1893 data and compared with the model in the research notes on photo match."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The corner. Modern accounts say the north-west one; the 1885 directory, as quoted, says only 63rd at Wallace. That the building on the corner in 1895 is the one Holton used ten years before. The whole shop front under the awning, the corner window and the sign boards. The Wallace Street side, the back, the roof and the chimneys. No sign: the store’s keeper in July 1893 is not recorded. The drawing can letter it as Holton’s for 1886 (state drugstore 1886) and as the WEISZ BAZAAR of August 1895 (state aug 1895). The last three letters of BAZAAR are read with confidence, the first three are not. The goods in the windows, and every colour."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Find the lot in a deed, a directory with a house number or a map of the 1880s."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-02."
+        }
+      ],
+      "work_refs": [
+        "T-4935"
+      ]
+    },
+    {
+      "id": "L-1893-harrison-house-4935",
+      "title": "Mayor Carter Harrison’s house",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-02",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Show the house, its belvedere, porches, fence and grounds at 231 Ashland Boulevard."
+        },
+        {
+          "label": "Evidence",
+          "text": "231 Ashland Boulevard (old numbering). The pictures and plans are named in the harrison house 1893 data and compared with the model in the research notes on photo match."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The slope of the main roof, which both pictures hide behind the eave. The rear wall, the rear wing and its windows: the photograph shows only a strip of the wing beside the side porch. The coach house on the alley: a house of this size kept horses and no map found shows its stable; place, size and brick are chosen from the stables of the neighbouring lots on the 1917 insurance sheet. The depth of the house (14 m): from the proportions of the Inter Ocean plan and the two window pairs on the north side in Harper’s Weekly. The side porch’s depth, and the south wall behind the trees. The colours: cream painted brick, drab trim and grey stone, chosen to give the photograph’s greys. The fence on Jackson repeats the one on Ashland; the board fences at the alley are chosen. The chimneys follow the drawing; the photograph hides both behind leaves. The walks away from the gate beyond what the photograph shows."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Find a view from Jackson Boulevard or the alley, or an atlas plate of the 1890s."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-02."
+        }
+      ],
+      "work_refs": [
+        "T-4935"
+      ]
+    },
+    {
+      "id": "L-1893-stock-yards-gate-4935",
+      "title": "The Union Stock Gate",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-02",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Show the limestone gate with its iron grille, turrets and the police station on its south end."
+        },
+        {
+          "label": "Evidence",
+          "text": "Exchange Avenue at the east line of the yards. The pictures and plans are named in the stock yards gate 1893 data and compared with the model in the research notes on photo match."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The backs of the police station, hidden in both photographs. The colours of stone, slate and ironwork, chosen to give the photographs’ greys. The carved panel under the oriel: the 1891 picture shows marks, not their pattern. The vine on the north end is drawn from the 1891 picture’s dark edge; its kind is a guess."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Find a view from inside the yards taken before the station came down."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-02."
+        }
+      ],
+      "work_refs": [
+        "T-4935"
+      ]
+    },
+    {
+      "id": "L-1893-stock-yards-exchange-4935",
+      "title": "The Exchange Building at the stock yards",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-02",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Show the brick Exchange with its stepped gables and rear wings."
+        },
+        {
+          "label": "Evidence",
+          "text": "Exchange Avenue, Union Stock Yards. The pictures and plans are named in the stock yards exchange 1893 data and compared with the model in the research notes on photo match."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The rear wings: storeys and outlines from the atlas; windows, eaves and chimneys chosen. The words LIVE STOCK COMMISSION on two boards: the photographs show boards with lettering too small to read. The colours of brick, slate and trim. The flag’s lie on its pole."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Find photographs of the rear or the firm names on the boards."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-02."
+        }
+      ],
+      "work_refs": [
+        "T-4935"
+      ]
+    },
+    {
+      "id": "L-1893-stock-yards-pens-4935",
+      "title": "The pens of the Union Stock Yards",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-02",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Show the pens, lanes, sheds, elevated drives and water tower where the atlas of 1891 puts them, with cattle and hogs in about two thirds of the pens. The cattle and pigs wear the bodies made for the 1871 town. The sheep pens stand empty because no sheep has been modelled."
+        },
+        {
+          "label": "Evidence",
+          "text": "Union Stock Yards, Town of Lake. The pictures and plans are named in the union stock yards 1893 data."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Which fences had gates, apart from those in the 1893 photograph. How many animals stood in each pen: chosen so that about two thirds of the pens are in use. Hogs in the roofed pens and sheep in the open ones by the sheep houses: the atlas marks the fences and roofs, not the stock. The covered drives: lines and roofs from the atlas, framing from cards of about 1905 to 1910. The water tower: place, breadth and height from the atlas, head and bands from cards; the stack beside it stood by 1891 and its height is a guess. The sheep houses, scale houses, offices and sheds: outlines and storeys from the atlas, walls and windows chosen. The loading chutes: one to each shipping pen, in a common form. Weathered grey-brown for all boards."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Find a yard plan of 1893 or a day’s receipts by division, and model a sheep."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-02."
+        }
+      ],
+      "work_refs": [
+        "T-4935"
+      ]
+    },
+    {
+      "id": "L-1893-stock-yards-town-4935",
+      "title": "Exchange Avenue and the sales stables",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-02",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Show the offices and sales stables inside and outside the gate at the atlas’s outlines."
+        },
+        {
+          "label": "Evidence",
+          "text": "Exchange Avenue and Dexter Park Avenue. The pictures and plans are named in the stock yards town 1893 data."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "All openings, cornices, doors and colours. The wording of the signs: the names are the atlas’s, the boards are not recorded."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Find photographs of Dexter Park Avenue before 1900."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-02."
+        }
+      ],
+      "work_refs": [
+        "T-4935"
+      ]
+    },
+    {
+      "id": "L-1893-transit-house-4935",
+      "title": "The Transit House",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-02",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Show the brick hotel on Halsted Street with its porch and cupola."
+        },
+        {
+          "label": "Evidence",
+          "text": "Halsted Street at the Union Stock Yards. The pictures and plans are named in the transit house 1893 data and compared with the model in the research notes on photo match."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The north and west sides, the dining room, laundry and kitchens: outlines and storeys from the atlas, openings chosen. The ridge chimneys follow the lithograph of 1866 and one of the two cards; the other card was retouched and has none. The colours: the cards are tinted by hand."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Find a view from the north or the west."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-02."
+        }
+      ],
+      "work_refs": [
+        "T-4935"
+      ]
+    },
+    {
+      "id": "L-1893-packing-houses-4935",
+      "title": "The packing houses",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-02",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Show the packing plants west of the pens as plain brick and frame blocks at the atlas’s outlines and storeys."
+        },
+        {
+          "label": "Evidence",
+          "text": "Packers Avenue, Town of Lake. The pictures and plans are named in the stock yards packing 1893 data."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Windows, doors, roof houses and colours of every building. Small sheds, tanks, chutes and bridges between the plants are left out. Stack heights are judged from the atlas’s drawings."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Find dated views of the Armour and Swift plants."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-02."
+        }
+      ],
+      "work_refs": [
+        "T-4935"
       ]
     },
     {
