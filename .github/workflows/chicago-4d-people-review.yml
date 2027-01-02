@@ -40,7 +40,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     env:
-      GROUPS: ${{ github.event.inputs.groups || '' }}
+      GROUPS: 'eyes'
     steps:
       - uses: actions/checkout@v4
 
