@@ -11,14 +11,36 @@
    "source_url": "https://www.gutenberg.org/files/22847/22847-h/images/091.jpg",
    "credit": "C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian Exposition, 1893, plate 91",
    "photo_sha256": "bd8ede81fcbed740996c22f6f0c00ab6e23c147b0974b01d72c426557576cd1d",
-   "image_px": [4546, 3614],
-   "principal_px": [2320.28, 2632.26],
+   "image_px": [
+    4546,
+    3614
+   ],
+   "principal_px": [
+    2320.28,
+    2632.26
+   ],
    "focal_px": 6645.98,
-   "eye_en": [3032.869, -11225.796, 22.054],
+   "eye_en": [
+    3032.869,
+    -11225.796,
+    22.054
+   ],
    "basis_right_up_forward": [
-    [0.5750686, -0.8179255, 0.0171442],
-    [0.022727, 0.0369198, 0.9990598],
-    [0.8177894, 0.5741383, -0.0398204]
+    [
+     0.5750686,
+     -0.8179255,
+     0.0171442
+    ],
+    [
+     0.022727,
+     0.0369198,
+     0.9990598
+    ],
+    [
+     0.8177894,
+     0.5741383,
+     -0.0398204
+    ]
    ],
    "wheel_phase_rad": -0.00069,
    "points": [
@@ -26,91 +48,136 @@
      "car_joint": -4,
      "crown": "inner",
      "face": "south",
-     "px": [2257, 865]
+     "px": [
+      2257,
+      865
+     ]
     },
     {
      "car_joint": -5,
      "crown": "inner",
      "face": "south",
-     "px": [2192, 960]
+     "px": [
+      2192,
+      960
+     ]
     },
     {
      "car_joint": -6,
      "crown": "inner",
      "face": "south",
-     "px": [2135, 1070]
+     "px": [
+      2135,
+      1070
+     ]
     },
     {
      "car_joint": -7,
      "crown": "inner",
      "face": "south",
-     "px": [2092, 1215]
+     "px": [
+      2092,
+      1215
+     ]
     },
     {
      "car_joint": -8,
      "crown": "inner",
      "face": "south",
-     "px": [2065, 1370]
+     "px": [
+      2065,
+      1370
+     ]
     },
     {
      "car_joint": -9,
      "crown": "inner",
      "face": "south",
-     "px": [2055, 1540]
+     "px": [
+      2055,
+      1540
+     ]
     },
     {
      "car_joint": -10,
      "crown": "inner",
      "face": "south",
-     "px": [2055, 1710]
+     "px": [
+      2055,
+      1710
+     ]
     },
     {
      "car_joint": -11,
      "crown": "inner",
      "face": "south",
-     "px": [2075, 1865]
+     "px": [
+      2075,
+      1865
+     ]
     },
     {
      "car_joint": -12,
      "crown": "inner",
      "face": "south",
-     "px": [2120, 2020]
+     "px": [
+      2120,
+      2020
+     ]
     },
     {
      "car_joint": -13,
      "crown": "inner",
      "face": "south",
-     "px": [2172, 2155]
+     "px": [
+      2172,
+      2155
+     ]
     },
     {
      "car_joint": -14,
      "crown": "inner",
      "face": "south",
-     "px": [2235, 2290]
+     "px": [
+      2235,
+      2290
+     ]
     },
     {
      "car_joint": 8,
      "crown": "inner",
      "face": "north",
-     "px": [2752, 1582]
+     "px": [
+      2752,
+      1582
+     ]
     },
     {
      "car_joint": 9,
      "crown": "inner",
      "face": "north",
-     "px": [2756, 1720]
+     "px": [
+      2756,
+      1720
+     ]
     },
     {
      "car_joint": 10,
      "crown": "inner",
      "face": "north",
-     "px": [2754, 1854]
+     "px": [
+      2754,
+      1854
+     ]
     },
     {
      "car_joint": 11,
      "crown": "inner",
      "face": "north",
-     "px": [2742, 1976]
+     "px": [
+      2742,
+      1976
+     ]
     }
    ],
    "residual_px": {
@@ -126,14 +193,36 @@
    "source_url": "https://chicagology.com/wp-content/themes/revolution-20/columbian2/ferriswheelgroundview.jpg",
    "credit": "Chicagology, photographer not named",
    "photo_sha256": "0791ce24cba46b0e02b30579fb0a7012f6cbeb327ad4d3d8e09c7f8ab1912f9e",
-   "image_px": [1383, 1932],
-   "principal_px": [790.86, 1165.45],
+   "image_px": [
+    1383,
+    1932
+   ],
+   "principal_px": [
+    790.86,
+    1165.45
+   ],
    "focal_px": 2479.01,
-   "eye_en": [3182.77, -11159.747, 3.978],
+   "eye_en": [
+    3182.77,
+    -11159.747,
+    3.978
+   ],
    "basis_right_up_forward": [
-    [0.7143451, -0.6994966, 0.020389],
-    [-0.1165495, -0.0901937, 0.989081],
-    [0.6900198, 0.7089215, 0.1459554]
+    [
+     0.7143451,
+     -0.6994966,
+     0.020389
+    ],
+    [
+     -0.1165495,
+     -0.0901937,
+     0.989081
+    ],
+    [
+     0.6900198,
+     0.7089215,
+     0.1459554
+    ]
    ],
    "wheel_phase_rad": -0.22794,
    "points": [
@@ -141,103 +230,154 @@
      "car_joint": 11,
      "crown": "inner",
      "face": "south",
-     "px": [868, 168]
+     "px": [
+      868,
+      168
+     ]
     },
     {
      "car_joint": 12,
      "crown": "inner",
      "face": "south",
-     "px": [838, 300]
+     "px": [
+      838,
+      300
+     ]
     },
     {
      "car_joint": 13,
      "crown": "inner",
      "face": "south",
-     "px": [795, 428]
+     "px": [
+      795,
+      428
+     ]
     },
     {
      "car_joint": 14,
      "crown": "inner",
      "face": "south",
-     "px": [727, 545]
+     "px": [
+      727,
+      545
+     ]
     },
     {
      "car_joint": 15,
      "crown": "inner",
      "face": "south",
-     "px": [630, 630]
+     "px": [
+      630,
+      630
+     ]
     },
     {
      "car_joint": 16,
      "crown": "inner",
      "face": "south",
-     "px": [508, 710]
+     "px": [
+      508,
+      710
+     ]
     },
     {
      "car_joint": 11,
      "crown": "outer",
      "face": "south",
-     "px": [1137, 350]
+     "px": [
+      1137,
+      350
+     ]
     },
     {
      "car_joint": 12,
      "crown": "outer",
      "face": "south",
-     "px": [1112, 547]
+     "px": [
+      1112,
+      547
+     ]
     },
     {
      "car_joint": 13,
      "crown": "outer",
      "face": "south",
-     "px": [1060, 725]
+     "px": [
+      1060,
+      725
+     ]
     },
     {
      "car_joint": 14,
      "crown": "outer",
      "face": "south",
-     "px": [965, 895]
+     "px": [
+      965,
+      895
+     ]
     },
     {
      "car_joint": 15,
      "crown": "outer",
      "face": "south",
-     "px": [862, 1050]
+     "px": [
+      862,
+      1050
+     ]
     },
     {
      "car_joint": 16,
      "crown": "outer",
      "face": "south",
-     "px": [705, 1180]
+     "px": [
+      705,
+      1180
+     ]
     },
     {
      "car_joint": 10,
      "crown": "inner",
      "face": "north",
-     "px": [657, 138]
+     "px": [
+      657,
+      138
+     ]
     },
     {
      "car_joint": 11,
      "crown": "inner",
      "face": "north",
-     "px": [650, 276]
+     "px": [
+      650,
+      276
+     ]
     },
     {
      "car_joint": 12,
      "crown": "inner",
      "face": "north",
-     "px": [622, 402]
+     "px": [
+      622,
+      402
+     ]
     },
     {
      "car_joint": 13,
      "crown": "inner",
      "face": "north",
-     "px": [575, 525]
+     "px": [
+      575,
+      525
+     ]
     },
     {
      "car_joint": 14,
      "crown": "inner",
      "face": "north",
-     "px": [505, 625]
+     "px": [
+      505,
+      625
+     ]
     }
    ],
    "residual_px": {
@@ -253,86 +393,80 @@
    "source_url": "https://www.gutenberg.org/files/22847/22847-h/images/105.jpg",
    "credit": "C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian Exposition, 1893, plate 105",
    "photo_sha256": "0a43bc5f259090abb0c8f3b305970ee0f3b0accbadad724e60c2603a674a1d66",
-   "image_px": [4568, 3631],
-   "principal_px": [1953.09, 3395.12],
-   "focal_px": 7305.5,
-   "eye_en": [2976.512, -11086.446, 5.032],
+   "image_px": [
+    4568,
+    3631
+   ],
+   "principal_px": [
+    1973.47,
+    3463.06
+   ],
+   "focal_px": 7999.98,
+   "eye_en": [
+    2958.667,
+    -11084.415,
+    9.765
+   ],
    "basis_right_up_forward": [
-    [-0.0831493, -0.9965335, -0.0026839],
-    [0.0572441, -0.0074651, 0.9983323],
-    [0.9948916, -0.082857, -0.0576664]
+    [
+     -0.0889996,
+     -0.996031,
+     0.0011569
+    ],
+    [
+     0.0774905,
+     -0.0057662,
+     0.9969764
+    ],
+    [
+     0.9930127,
+     -0.0888202,
+     -0.0776962
+    ]
    ],
    "wheel_phase_rad": -0.01115,
-   "points": [
-    {
-     "car_from_top": 0,
-     "px": [
-      [2091, 529],
-      [2385, 533]
-     ]
-    },
-    {
-     "car_from_top": 1,
-     "px": [
-      [2108, 650],
-      [2410, 655]
-     ]
-    },
-    {
-     "car_from_top": 2,
-     "px": [
-      [2120, 827],
-      [2430, 831]
-     ]
-    },
-    {
-     "car_from_top": 3,
-     "px": [
-      [2131, 1030],
-      [2448, 1037]
-     ]
-    },
-    {
-     "car_from_top": 4,
-     "px": [
-      [2141, 1270],
-      [2457, 1280]
-     ]
-    },
-    {
-     "car_from_top": 5,
-     "px": [
-      [2140, 1540],
-      [2460, 1538]
-     ]
-    },
-    {
-     "car_from_top": 6,
-     "px": [
-      [2135, 1810],
-      [2457, 1805]
-     ]
-    },
-    {
-     "car_from_top": 7,
-     "px": [
-      [2128, 2072],
-      [2448, 2072]
-     ]
-    },
-    {
-     "hub": "north",
-     "px": [1979, 1690]
-    },
-    {
-     "hub": "south",
-     "px": [2275, 1688]
-    }
+   "note": "Refitted on the wheel, the Vienna Cafe, the white building and the Kilauea drum together."
+  },
+  {
+   "id": "official-views-98",
+   "title": "The Midway, from Ferris Wheel, looking east",
+   "year": "1893",
+   "date": "1893",
+   "source_url": "https://www.gutenberg.org/files/22847/22847-h/images/098.jpg",
+   "credit": "C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian Exposition, 1893, plate 98",
+   "photo_sha256": "f60c1aa8ebcb59b7867c67443e5091f7bc1e0082db565cf290905b5a2dcad351",
+   "image_px": [
+    2282,
+    1810
    ],
-   "residual_px": {
-    "median": 4.2,
-    "max": 12.3
-   }
+   "principal_px": [
+    1141,
+    905
+   ],
+   "focal_px": 2018.3975294572235,
+   "eye_en": [
+    3240.09210935483,
+    -11113.159020337614,
+    45.91050621167617
+   ],
+   "basis_right_up_forward": [
+    [
+     -0.0517384,
+     -0.9986576,
+     0.002496
+    ],
+    [
+     0.2603473,
+     -0.0110751,
+     0.9654515
+    ],
+    [
+     0.9641278,
+     -0.0506007,
+     -0.2605708
+    ]
+   ],
+   "note": "Taken from the easternmost car of the wheel. Fitted to the Illinois and Government domes, Fisheries, the Swiss panorama, the lake horizon and the viaduct. Clip everything nearer than 6 m when drawing this view."
   }
  ],
  "differences": [
@@ -369,8 +503,8 @@
    "status": "fixed"
   },
   {
-   "what": "The street photograph shows an unbroken board fence by the south-east leg; the model opens it for the exit stairs the visitor walks down",
-   "status": "open"
+   "what": "The board fence along the street was broken by gaps; the street photograph shows one unbroken wall. One gate is kept where riders go in",
+   "status": "fixed"
   },
   {
    "what": "The south-east exit stair shows beside the leg in the model and not in the street photograph",
@@ -387,6 +521,34 @@
   {
    "what": "Colours of the steel, cars and roofs",
    "status": "not shown"
+  },
+  {
+   "what": "Cars drawn pale cream; plates 91 and 105 show them nearly as dark as the rim, with near-black undersides",
+   "status": "fixed"
+  },
+  {
+   "what": "White posts through the CLOSETS AND WASH ROOMS sign, and a plain dark lamp for the tall pale one with a glass lantern",
+   "status": "fixed"
+  },
+  {
+   "what": "Kilauea drawn as two pale stone drums, one of them round the camera of plate 105; the plate shows one dark drum at its left edge with a large figure against it",
+   "status": "fixed"
+  },
+  {
+   "what": "White balustraded building beside the café, umbrella roof, chimney and timber railway trestle of plate 91",
+   "status": "fixed"
+  },
+  {
+   "what": "Moorish Palace with a low dome, plain walls and the wrong lot; plates 91 and 98 give its dome, towers, painted walls and place",
+   "status": "fixed"
+  },
+  {
+   "what": "Vienna Café front about 33 m wide where plate 105 alone reads 38 m; plate 91 allows less",
+   "status": "within tolerance"
+  },
+  {
+   "what": "Kilauea's three flag poles, the shed at the right edge of plate 105, and the city blocks beyond the fence in plate 91",
+   "status": "open"
   }
  ]
 }

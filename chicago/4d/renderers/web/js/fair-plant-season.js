@@ -150,7 +150,7 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
           *(1.-.68*bud)*(1.-.61*seed);
       }
       // Blade coordinates start at the petiole, including palmate leaves.
-      if (fairUv.y>=0.) {
+      if (fairUv.y>=0. && fairUv.y<9.) {
         float blade = fairUv.y>1.5 ? length(fairUv-vec2(0.,3.)) : fairUv.y;
         float wilt = max(fairHeat,.73*fairFall);
         float edge = fairUv.y>1.5 ? 0. : abs(fairUv.x);
@@ -197,6 +197,21 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
       if (shedding>.0 && p.y>mix(1.06,.0,shedding)+.09*sin(17.*p.x)*shedding) discard;
     } else if (fairUv.y < -1.5) {
       if (shedding>.1) discard;
+    } else if (fairUv.y>9.) {
+      // A leafy spray on one card (T-4953): some sixty small leaves, staggered in rows
+      // and leaning out from the twig. Past a pixel they close up, so a far bank keeps
+      // its ragged edge without sparkling.
+      vec2 p=fairUv-vec2(0.,20.);
+      vec2 cell=vec2(p.x*6.5+.5*mod(floor(p.y*10.),2.),p.y*10.), d=fract(cell)-.5;
+      float pick=fract(sin(dot(floor(cell),vec2(12.99,78.23)))*437.585);
+      d+=.3*vec2(pick-.5,fract(pick*7.3)-.5);
+      float turn=(p.x<0. ? .75 : -.75)+(pick-.5)*1.5, far=smoothstep(.1,.55,10.*max(fwidth(p.x),fwidth(p.y)));
+      d=mat2(cos(turn),sin(turn),-sin(turn),cos(turn))*d;
+      // broad low down and ragged at the rim, with finer breaks than one card's outline
+      vec2 tuft=floor(vec2(p.x*3.3+.5*mod(floor(p.y*4.3),2.),p.y*4.3));
+      float gap=fract(sin(dot(tuft,vec2(41.3,17.9)))*271.83);
+      float spray=1.05*pow(max(0.,sin(3.1416*(.16+.82*p.y))),.55)-abs(p.x)-.3*pick-.42*gap*smoothstep(.15,.8,abs(p.x)+.5*p.y);
+      if (spray<0. || length(d/vec2(.3,.66))>1.+.7*far && abs(p.x)>.03) discard;
     } else if (fairUv.y>1.5) {
       vec2 p=fairUv-vec2(0.,3.);
       float a=atan(p.y,p.x+.00001);
@@ -281,6 +296,12 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
       }
       float worn=smoothstep(.71,.97,p.y+.062*sin(9.*p.x));
       diffuseColor.rgb*=mix(vec3(1.),vec3(.92,.63,.42),worn*min(1.,fairPetal.y));
+    } else if (fairUv.y>9.) {
+      vec2 p=fairUv-vec2(0.,20.);
+      vec2 cell=vec2(p.x*6.5+.5*mod(floor(p.y*10.),2.),p.y*10.);
+      float pick=fract(sin(dot(floor(cell),vec2(12.99,78.23)))*437.585);
+      float fine=1.-smoothstep(.1,.5,10.*fwidth(p.y));
+      diffuseColor.rgb*=.66+.24*p.y+.16*abs(p.x)+mix(.1,.34*pick,fine);
     } else if (fairUv.y>1.5) {
       vec2 p = fairUv-vec2(0.,3.);
       float r=length(p), angle=atan(p.y,p.x);
@@ -358,7 +379,8 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
       normal=normalize(normal+tangent*fold*(1.-smoothstep(.05,.22,fwidth(u))));
       roughnessFactor=.63-.17*fairRain.x;
     }
-    if (fairUv.y>=.0) {
+    if (fairUv.y>9.) normal=normalize(normalize(vNormal)*faceDirection+mat3(viewMatrix)*vec3(0.,.85,0.));
+    else if (fairUv.y>=.0) {
       vec3 outward=normalize(vNormal)*faceDirection;
       vec3 sky=mat3(viewMatrix)*vec3(0.,1.,0.);
       // Give broad blades a slightly raised midrib and side veins.

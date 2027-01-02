@@ -75,7 +75,9 @@ for(const [id,draw] of showsMidway) {
         assert.ok(scroll>2.5&&scroll<2.56,'attic scroll projects from pediment');
       }
     }
-    assert.ok(Math.max(...hits[0])>datum+9,id+' roof');
+    // T-4953: plate 103 puts the hall's cornice at about 7 m, not the 9.7 m first guessed.
+    const roof=Math.max(...hits[0])-datum;
+    assert.ok(arena?roof>9:roof>6.5&&roof<7.5,id+' roof '+roof);
     assert.equal(decks.length,arena?0:7);
     decks.forEach((deck,j)=>{
       const tread=hits[j+1];

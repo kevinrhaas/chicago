@@ -58,9 +58,9 @@ function shop(record,datum,bottom,{light,vertex,strip,slab},north) {
     put(t,a,u,0);put(t,point(r,b),v,0);put(t,c,v,1);
     put(t,a,u,0);put(t,c,v,1);put(t,point(l,h),u,1);
   }
-  function flag(x,z,y,h,t,n=1) {
+  function flag(x,z,y,h,t,n=1,out=2.52) {
     turn(x,z,light?4:7,[[y,.065],[h,.035,ink],[h+.12,.08,brass],[h+.22,.02,brass]],brass);
-    roofFlag(vertex,xy(x,z),xy(x+2.52,z+.34),datum+h-.13,1.33,light,
+    roofFlag(vertex,xy(x,z),xy(x+out,z+.34),datum+h-.13,1.33,light,
       {colors:[t,pale,t],bands:n,vertical:n>1});
   }
   function post(x,z,b,h,r) {
@@ -284,13 +284,22 @@ function arena(record,datum,bottom,args) {
 
 // Muybridge's Zoopraxographical Hall. The view east from the wheel
 // shows the flat roof, boarded west return, poles and recessed portico.
+// T-4953: the ground plan gives 21 m by 17, not the 49 m once traced, and
+// Official Views plate 103 shows its dark boarded east side without a
+// window, under a low dentilled cornice about 7 m up. The front keeps the
+// parts of the published view, closed up to that width and height.
+const settle=y=>y<1.12?y:y<9.7?1.12+(y-1.12)*.675:6.912+(y-9.7)*1.534;
 function hall(record,datum,bottom,args) {
-  const {light,w,D,low,xy,face,panel,box,sash,flag,post}=shop(record,datum,bottom,args,false);
-  const warm='#d9c09b',gray='#857964',rose='#bc7657',green='#46615b';
-  const sill=1.12, opening=10,back=3.72;
-  box(warm,-w,w,low,8.24,back,D);
+  const level=y=>datum+settle(y-datum);
+  const {light,w,D,low,xy,face,panel,box,sash,flag,post}=shop(record,datum,bottom,{...args,
+    vertex:(p,y,...rest)=>args.vertex(p,level(y),...rest),
+    strip:(a,b,y,h,...rest)=>args.strip(a,b,level(y),level(h),...rest),
+    slab:(q,h,...rest)=>args.slab(q,level(h),...rest)},false);
+  const warm='#d9c09b',board='#8b7e6d',lap='#6f6455',cornice='#6a5e50',gray='#857964',rose='#bc7657',green='#46615b';
+  const sill=1.12, opening=5.2,back=3.72;
+  box(board,-w,w,low,8.24,back,D);
   box(shade,-w,w,low,sill,0,back);
-  box(wall,-w,w,8.24,9.52,0,D,roof);
+  box(cornice,-w,w,8.24,9.52,0,D,roof);
   // Recessed landing, checker-glazed doors, transom and jambs.
   box(base,-2.69,2.69,sill,6.83,back-.28,back+.02,cream);
   panel(dark,-2.45,2.45,sill,6.61,back-.31);
@@ -300,7 +309,7 @@ function hall(record,datum,bottom,args) {
   }
   if(!light)for(let j=0;j<11;j++) {
     const v=sill+.63*j;
-    for(const s of signs)panel(shade,2.74*s-(s<0?7.26:0),2.74*s+(s>0?7.26:0),v,v+.036,back-.035);
+    for(const s of signs)panel(shade,s<0?-opening:2.74,s<0?-2.74:opening,v,v+.036,back-.035);
   }
   // Keep the centre of the bay open to the doors. Seven nosings carry
   // real deck surfaces while the two side bays have closed stone rails.
@@ -313,18 +322,16 @@ function hall(record,datum,bottom,args) {
   }
   args.stair?.(xy,flight);
   for(const s of signs) {
-    const l=s<0?-w:opening,r=s<0?-opening:w, c=s*16.68;
-    box(wall,l,r,low,8.24,0,back);
+    const l=s<0?-w:opening,r=s<0?-opening:w, c=s*(opening+w)/2;
+    box(board,l,r,low,8.24,0,back);
     box(base,l,r,low,.22,-.11,.22);
     box(warm,l,r,.22,1.34,-.04,.12);
     box(cream,l-.1,r+.1,1.34,1.52,-.19,.22);
     box(cream,l-.06,r+.06,7.61,7.79,-.15,.12);
-    // Scored ashlar joints on the two flanks. Break around the windows.
-    for(let j=0;j<9;j++) {
-      const y=1.53+j*.676;
-      panel(shade,l,r,y,y+.029,-.025);
-      if(!light)for(let u=l+1.02+j%2;u<r-.02;u+=2.03)
-        panel(shade,u,u+.031,y+.032,y+.677,-.019);
+    // Boarded like the returns. Break the courses around the windows.
+    for(let j=0;j<(light?9:19);j++) {
+      const y=1.6+j*(light?.7:.335);
+      panel(lap,l,r,y,y+.045,-.02);
     }
     function lightFrame(x) {
       box(base,x-1.47,x+1.47,2.05,6.93,-.18,.02);
@@ -339,9 +346,9 @@ function hall(record,datum,bottom,args) {
       box(pale,x-1.83,x+1.83,7.12,7.29,-.46,.02);
     }
     lightFrame(c);
-    // The wheel photograph shows pedimented windows on clapboard.
-    for(let j=0;j<5;j++) {
-      const a=2.26+j*4.12;
+    // The wheel photograph shows pedimented windows on the west clapboard.
+    if(s<0)for(let j=0;j<3;j++) {
+      const a=2.3+j*4;
       sash(a-.8,a+.8,2.25,6.33,-.11,false,s);
       if(light)continue;
       const p=(x,y)=>[s*(w+.17),y,s>0?x:D-x];
@@ -351,14 +358,14 @@ function hall(record,datum,bottom,args) {
     }
     if(!light)for(let j=0;j<21;j++) {
       const y=1.35+.32*j;
-      face(base,[s*(w+.028),y,s<0?D:0],[s*(w+.028),y,s<0?0:D],
+      face(lap,[s*(w+.028),y,s<0?D:0],[s*(w+.028),y,s<0?0:D],
         [s*(w+.028),y+.028,s<0?0:D],[s*(w+.028),y+.028,s<0?D:0]);
     }
-    const a=s<0?-10:flight.right,b=s<0?flight.left:10;
+    const a=s<0?-opening:flight.right,b=s<0?flight.left:opening;
     box(warm,a,b,.61,2.13,-.13,.87);
     box(pale,a,b,2.11,2.25,-.21,1);
     // Each fluted shaft stands on its own rectangular pedestal.
-    for(const u of [3.7*s,9.3*s]) {
+    for(const u of [4.05*s]) {
       box(cream,u-.715,u+.715,low,2.14,-.22,1.21);
       box(shade,u-.76,u+.76,1.91,2.07,-.29,1.29);
       box(pale,u-.8,u+.8,2.07,2.21,-.34,1.36);
@@ -370,7 +377,7 @@ function hall(record,datum,bottom,args) {
       }
     }
     if(!light) {
-      for(const u of [3.7*s,9.3*s]) {
+      for(const u of [4.05*s]) {
         panel(shade,u-.52,u+.52,.22,1.76,-.23);
         panel(wall,u-.46,u+.46,.29,1.7,-.25);
         for(const side of signs) {
@@ -385,7 +392,7 @@ function hall(record,datum,bottom,args) {
       }
     }
     // The outer frieze has repeating festoons in the published view.
-    for(let j=0,n=light?5:8;j<n;j++) {
+    for(let j=0,n=light?3:5;j<n;j++) {
       const left=l+(r-l)*j/n,right=l+(r-l)*(j+1)/n;
       const p=(a,d)=>[left+(right-left)*a,8.88-.51*sin(a*Math.PI)+d,-.19];
       for(let k=0;k<6;k++)
@@ -393,22 +400,21 @@ function hall(record,datum,bottom,args) {
       if(!light)face(pale,p(.38,.04),p(.5,-.235),p(.62,.04),p(.5,.29));
     }
   }
-  box(shade,-10.27,10.27,8.13,9.36,-.35,.25);
-  panel(cream,-10.1,10.1,8.26,9.27,-.37);
-  lettering(face,'ZOOPRAXOGRAPHICAL HALL.',0,8.47,-.406,17.7,.62,ink,'roman');
+  box(shade,-opening-.1,opening+.1,8.13,9.36,-.35,.25);
+  panel(cream,-opening,opening,8.26,9.27,-.37);
+  lettering(face,'ZOOPRAXOGRAPHICAL HALL.',0,8.47,-.406,9.7,.62,ink,'roman');
   box(pale,-w-.37,w+.37,9.32,9.54,-.51,D+.37,roof);
   box(shade,-w-.2,w+.2,9.54,9.7,-.31,D+.2,gray);
-  for(const y of [9.67,10.29]) {
-    const t=y<10?cream:pale,h=y<10?10.29:10.42;
-    box(t,-w,w,y,h,-.12,.46);
-    box(t,-w,w,y,h,D-.27,D);
-    for(const s of signs)box(t,s*(w-.18)-.14,s*(w-.18)+.14,y,h,.46,D-.27);
+  // Dentils under the cornice, along the front and the east return.
+  if(!light) {
+    for(let x=-w+.12;x<w-.2;x+=.44)panel(cream,x,x+.2,8.98,9.26,-.2);
+    for(let z=.12;z<D-.2;z+=.44)face(cream,[w+.02,8.98,z],[w+.02,8.98,z+.2],[w+.02,9.26,z+.2],[w+.02,9.26,z]);
   }
   if(!light)for(let x=-w+1.4;x<w;x+=1.42)box(seam,x,x+.044,9.7,9.74,.47,D-.27);
-  box(seam,-19,-13,9.73,10.25,4.5,7.85,'#6c8080');
-  for(let j=1;j<=3;j++)box(base,-19+j*1.5,-18.95+j*1.5,10.25,10.32,4.49,7.86);
-  for(let j=0;j<8;j++)sash(j*5.83-21.2,j*5.83-19.6,3.01,6.37,-.06,false,2);
-  for(const x of [-17,0,17])flag(x,.85,9.65,x===0?14.7:14.21,x===0?green:rose,3);
+  box(seam,-8,-3.5,9.7,10,5.5,8.4,'#6c8080');
+  for(let j=1;j<=2;j++)box(base,-8+j*1.5,-7.95+j*1.5,10,10.06,5.49,8.41);
+  for(let j=0;j<3;j++)sash(j*5.8-6.6,j*5.8-5,3.01,6.37,-.06,false,2);
+  for(const x of [-w+.4,0,w-.4])flag(x,x>0?.45:.85,9.65,x===0?14.7:13.4,x===0?green:'#7b2f3a',3,x>0?-2.52:2.52);
 }
 
 export const showsMidway=[['midway_26',arena],['midway_38',hall]];

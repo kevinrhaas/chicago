@@ -22,8 +22,8 @@ const edge = 0x5d6363;
 const ocher = 0xc68d4a;
 const trim = 0xf6ddad;
 // The towers stood in a lighter grey than the wheel (the street view's sunlit plates).
-const steel = 0x7d8583;
-const shade = 0x5b6262;
+const steel = 0x636a69;
+const shade = 0x474d4d;
 const side = 15 * foot;
 
 /** The wheel's frame for whatever hangs on it (T-4428: its lamps, fair-lighting-1893.js): metres, the
@@ -147,6 +147,25 @@ export function createCustom(building, ground, confidence, detail, access={}) {
     }
     indices.push(k,k+1,k+2,k,k+2,k+3);
   }
+  // A turned fitting about a vertical line: [height, radius] from the bottom up.
+  function turned(x,z,rings,sides,tint) {
+    rgb.setHex(tint);
+    for (let j=1;j<rings.length;j++) {
+      const [h0,r0]=rings[j-1],[h1,r1]=rings[j], dh=h1-h0, dr=r1-r0, l=Math.hypot(dh,dr);
+      if (!l) continue;
+      const k=positions.length/3;
+      for (let i=0;i<=sides;i++) {
+        const t=i%sides*2*Math.PI/sides, a=Math.sin(t), b=Math.cos(t);
+        for (const [h,r] of [[h0,r0],[h1,r1]]) {
+          positions.push(x+a*r,h,z+b*r); normals.push(a*dh/l,-dr/l,b*dh/l); colors.push(rgb.r,rgb.g,rgb.b);
+        }
+        if (i===sides) continue;
+        const q=k+2*i;
+        if (r0) indices.push(q,q+2,q+3);
+        if (r1) indices.push(q,q+3,q+1);
+      }
+    }
+  }
   // Keep both leaves in the stationary batch. Record the hinge and
   // vertex span while stamping so we can swing just the selected gate.
   const leaves=[];
@@ -155,7 +174,7 @@ export function createCustom(building, ground, confidence, detail, access={}) {
     draw();
     leaves.push({index,sign,side,x,z,first,end:positions.length/3});
   }
-  ferrisStation({access,e,n,base,box,beam,face,light,levels:platformLevels,gateLeaf});
+  ferrisStation({access,e,n,base,box,beam,face,turned,light,levels:platformLevels,gateLeaf});
   const works = steelwork({ positions, normals, colors, indices, rgb, light });
   // The forged axle: 32 inches through and 45 feet long.
   hub(0, 32 * foot / 12, 45 * foot, edge);
@@ -176,17 +195,19 @@ export function createCustom(building, ground, confidence, detail, access={}) {
   // Nine by thirteen by twenty-seven feet. Five broad lights along each
   // side. Both ends have a centre door, glazed transom and brass pull.
   const w=13*foot, d=27*foot, h=cabinHeight;
-  const cream=0xeddcb2, walnut=0x764932;
+  const cream=0xaca28b, walnut=0x764932;
   // Read from plates 91 and 105 and the near view of a car at its platform: a low band of boards, tall
   // lights with a darker upper sash, clear glass seen right through, a shallow curved roof and a
   // dark iron floor frame showing below the boards.
-  const body=0xdcc48c, roofing=0x62564a, sash=0x7b796d, frame=0x57534c;
+  // T-4953: beside the white halls of plate 91 the cars read nearly as dark as the rim, and from below
+  // (the street view) their floors are close to black.
+  const body=0x8f8671, roofing=0x4a4540, sash=0x5a5a53, frame=0x292827;
   const sill=-h+.47, eave=-.42, head=eave-.1, rail=-1.06;
   const both=(tint,a,b,c,d)=>{ works.quad(tint,...[a,b,c,d].map(p=>new THREE.Vector3(...p))); works.quad(tint,...[d,c,b,a].map(p=>new THREE.Vector3(...p))); };
   function carriage(passenger) {
     // Timber boards in the car the visitor rides. Finishes and plank widths are estimates.
     if (passenger) for (let i=0;i<20;i++) box((i-9.5)*w/20,-h-.027,0,w/20-.004,.054,d,i%3 ? 0x95603e : 0x865535);
-    else box(0,-h-.027,0,w,.054,d,0x6b4b36);
+    else box(0,-h-.027,0,w,.054,d,0x2e2a27);
     // the floor frame: a deep channel round the edge and bearers across
     for (const s of [-1,1]) {
       box(s*(w/2-.03),-h-.17,0,.1,.24,d+.1,frame);
@@ -199,8 +220,8 @@ export function createCustom(building, ground, confidence, detail, access={}) {
     for (let i=0;i<n;i++) {
       const [x0,y0]=arc(i), [x1,y1]=arc(i+1);
       works.quad(roofing,...[[x0,y0,long],[x1,y1,long],[x1,y1,-long],[x0,y0,-long]].map(p=>new THREE.Vector3(...p)));
-      works.quad(0xc9b58a,...[[x0,y0-.03,-long],[x1,y1-.03,-long],[x1,y1-.03,long],[x0,y0-.03,long]].map(p=>new THREE.Vector3(...p)));
-      for (const s of [-1,1]) both(0x6e6250,[x0,eave,s*(d/2+.02)],[x1,eave,s*(d/2+.02)],[x1,y1,s*(d/2+.02)],[x0,y0,s*(d/2+.02)]);
+      works.quad(0x8d8168,...[[x0,y0-.03,-long],[x1,y1-.03,-long],[x1,y1-.03,long],[x0,y0-.03,long]].map(p=>new THREE.Vector3(...p)));
+      for (const s of [-1,1]) both(0x5a5348,[x0,eave,s*(d/2+.02)],[x1,eave,s*(d/2+.02)],[x1,y1,s*(d/2+.02)],[x0,y0,s*(d/2+.02)]);
     }
     for (const s of [-1,1]) {
       const end=s*d/2;

@@ -6,7 +6,7 @@ import { drawMidwayBooth, midwayGate } from './midway-booths-1893.js';
 import { bandstand1893, bandstandWalk } from './bandstand-1893.js';
 import { drawPalm1893 } from './palm-1893.js';
 import { islandFurniture, drawIslandFurniture } from './island-furniture-1893.js';
-import { rushes, willows } from './island-planting-1893.js';
+import { mound, rushes, thicketFull, willows } from './island-planting-1893.js';
 import * as THREE from 'three';
 import {fairLight,fairLampGlow,stepFountain} from './fair-lighting-1933.js';
 import { planted as planted1893, fairFlowers } from './fair-flowers-1893.js';
@@ -255,7 +255,7 @@ function lawnFurniture(kind,{accent,light,box,pole,taper,tri,quad,ring,lunch}) {
 
 // The models face local -Z. Heights are fractions of the surveyed height.
 // Scale across the front and along the sides independently for beds and rails.
-function model(kind, tint, light, {historic, serving=false, close=true, tagFairCloth, flying, tubHeight, esplanade=false, avenue=false, aspect=1, gate, island, lunch, fine=false}) {
+function model(kind, tint, light, {historic, serving=false, close=true, tagFairCloth, flying, tubHeight, esplanade=false, avenue=false, aspect=1, gate, island, lunch, fine=false, tall=false, far=false}) {
   const cloth=historic&&tagFairCloth&&banners.has(kind)?[]:null;
   let part=0, root=0;
   const tags=[], leafUv=[];
@@ -361,7 +361,9 @@ function model(kind, tint, light, {historic, serving=false, close=true, tagFairC
     }
   }
 
-  if (esplanade && kind==='standard') {
+  if (island) {
+    drawIslandFurniture(island,light,{box,taper,quad});
+  } else if (esplanade && kind==='standard') {
     adlerLamp({pole,taper,light});
   } else if (esplanade && kind==='pool') {
     adlerBasin({box,quad,light});
@@ -530,8 +532,6 @@ function model(kind, tint, light, {historic, serving=false, close=true, tagFairC
         }
       }
     }
-  } else if (island) {
-    drawIslandFurniture(kind,light,{box,taper,quad});
   } else if (kind==='bench') {
     // T-4768. Reconstructed splayed iron frames. The 1933 Guide, p.145,
     // describes coloured benches (see fair-sitters-1933). Teal follows the Lido palette.
@@ -789,10 +789,13 @@ function model(kind, tint, light, {historic, serving=false, close=true, tagFairC
       box(.48*i,.77,0,.04,.23,1,lightStone);
       box(0,.77,.48*i,.92,.23,.04,lightStone);
     }
+  } else if (far) {
+    part=1;
+    mound(tall,{tri});
   } else if (historic && shoreline.has(kind)) {
     part=1;
-    const draw=kind==='rush'?rushes:willows;
-    draw(light,close,{tri,quad,taper});
+    if(kind==='willow'&&!light) thicketFull(close,tall,{tri,taper});
+    else (kind==='rush'?rushes:willows)(light,close,{tri,quad,taper});
   } else if (historic && kind==='palm') {
     drawPalm1893(light,close,{tri,quad,taper,fronds(){part=1; root=.239;}});
   } else if (kind==='palm') {
@@ -1049,10 +1052,11 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
       (kind==='pool'||kind==='standard');
     const avenue=year==='1933'&&kind==='standard'&&e>1956&&e<1984&&n<-2340&&n>-2850;
     const gate=historic && kind==='kiosk' ? midwayGate(e,n) : null;
-    const island=historic && islandFurniture(kind,e,n);
+    const island=historic && islandFurniture(kind,e,n,h);
     const lunch=year==='1933' && kind==='table' ? picnicLunch.get(e+','+n) : null;
-    const key=island?'island:'+kind:avenue?'avenue':esplanade ? 'adler:'+kind : bed?kind:kind+':'+(tint??'')+':'+aspect+(gate??'')+(lunch?':lunch'+lunch:'');
-    if (!groups.has(key)) groups.set(key,{ kind, tint, aspect, esplanade, avenue, gate, island, lunch, instances:[] });
+    const tall=historic && !light && kind==='willow' && h>2.5;
+    const key=island?'island:'+island:avenue?'avenue':esplanade ? 'adler:'+kind : bed?kind:kind+':'+(tint??'')+':'+aspect+(gate??'')+(lunch?':lunch'+lunch:'')+(tall?':tall':'');
+    if (!groups.has(key)) groups.set(key,{ kind, tall, tint, aspect, esplanade, avenue, gate, island, lunch, instances:[] });
     let floor=y-.012;
     if (kind==='lido_floor' || kind==='lido_wall') floor=y;
     if (kind==='lido') {
@@ -1132,25 +1136,28 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
       footprints.push({id:'furnishing:'+i,pts,top:y+h});
     }
   }
-  for(const {kind,tint,aspect,esplanade,avenue,gate,island,lunch,instances} of groups.values()) {
+  for(const {kind,tall,tint,aspect,esplanade,avenue,gate,island,lunch,instances} of groups.values()) {
     const fronds=kind==='palm'||shoreline.has(kind);
     if (historic && (planted1893.has(kind)||fronds)) {
       const threshold=kind==='palm'?(light?32:55):kind==='flowerbed'?(light?13:18):(light?19:26);
-      for (const near of [false,true]) {
-        const {body,petals}=fronds?{body:model(kind,tint,light,{historic,close:near})}:fairFlowers(kind,tint,light,near);
+      // In Full the shrubs and willows past eighty metres take a third, much lighter form (T-4953).
+      const beyond=!light&&(kind==='shrub'||kind==='willow')?80:Infinity;
+      for (const near of beyond<Infinity?[false,true,null]:[false,true]) {
+        const {body,petals}=near===null?{body:model(kind,tint,light,{historic,tall,far:true})}:fronds?{body:model(kind,tint,light,{historic,close:near,tall})}:fairFlowers(kind,tint,light,near);
         const add=(geometry,name,colored)=>{
           const mesh=new THREE.InstancedMesh(geometry,foliage,instances.length);
-          mesh.name=name+(near?':near':'');
+          mesh.name=name+(near?':near':near===null?':far':'');
           mesh.receiveShadow=true;
-          mesh.castShadow=near&&!light&&kind!=='flowerbed';
+          mesh.castShadow=near===true&&!light&&kind!=='flowerbed';
           if (mesh.castShadow) plantShadows(mesh);
           for (const [i,t] of instances.entries()) {
             mesh.setMatrixAt(i,t.xform);
             if (colored) mesh.setColorAt(i,t.petals);
           }
           mesh.computeBoundingSphere();
-          if (near) { mesh.count=0; mesh.visible=false; }
-          pieces.push({mesh,instances,threshold,near,colored});
+          if (near!==false) { mesh.count=0; mesh.visible=false; }
+          const from=near===null?beyond:near?0:threshold, to=near===null?Infinity:near?threshold:beyond;
+          pieces.push({mesh,instances,from,to,colored});
         };
         add(body,'context:fair:furnishing:'+kind,false);
         if (petals) add(petals,'context:fair:petals',true);
@@ -1195,12 +1202,12 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
     if((lastE-e)**2+(lastN-n)**2<36) return;
     lastE=e; lastN=n;
     if (flying) flags.cull(e,n);
-    for(const {mesh,instances,threshold,near,colored,split,distant} of pieces) {
+    for(const {mesh,instances,from=0,to=Infinity,colored,split,distant} of pieces) {
       let count=0;
       for(const t of instances) {
         const d2=(t.e-e)**2+(t.n-n)**2;
         if (t.range ? !t.range.visible : d2>=t.reach**2) continue;
-        if (threshold && near!==(d2<threshold**2)) continue;
+        if (d2<from**2 || d2>=to**2) continue;
         if (split && (d2 >= t.closeM**2) !== distant) continue;
         if (colored) mesh.setColorAt(count,t.petals);
         mesh.setMatrixAt(count++,t.xform);

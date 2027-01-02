@@ -444,6 +444,20 @@ export function fairFlowers(kind,tint,light,close) {
   function bank(a) {
     return .54*cos(3*a+.32)+.29*sin(5*a)+.17*cos(a);
   }
+  // Whole twigs cut from cards over the mound of a shrub, full to the ground and ragged at the tip.
+  function twigs(count,length,spread,sunlit,shaded) {
+    for(let i=0;i<count;i++) {
+      const a=i*2.39996, t=(i+.5)/count, k=sin(i*12.9898), c=cos(a), s=sin(a);
+      const r=(.5+.09*bank(a))*spread*Math.sqrt(Math.max(.04,1-((t-.28)/.76)**2));
+      const lift=t>.72?.9:t>.35?.4+.3*k:-.15+.2*k, g=Math.hypot(1,lift), m=.5*sin(a*3);
+      const e=[c/g,lift/g,s/g], b=[-s*cos(m)-c*sin(m)*e[1],sin(m)/g,c*cos(m)-s*sin(m)*e[1]];
+      const len=length*(1+.18*k), o=[.05*t+.6*r*c,Math.max(.03,.05+.85*t),.6*r*s];
+      const p=(w,v)=>{ const q=o.map((z,n)=>z+e[n]*len*v+b[n]*len*.6*w); q[1]=Math.max(.012,q[1]); return [...q,w,20+v]; };
+      const color=(t>.4+.3*k?sunlit:shaded)[i%3], shade=.66+.5*t;
+      tri(p(-1,0),p(1,0),p(1,1),color,.66*shade,.66*shade,1.1*shade);
+      tri(p(-1,0),p(1,1),p(-1,1),color,.66*shade,1.1*shade,1.1*shade);
+    }
+  }
   function bushes() {
     const n=hedge?9:6, knots=[];
     for(let i=0;i<n;i++) {
@@ -458,20 +472,26 @@ export function fairFlowers(kind,tint,light,close) {
       core(.09,0,.43,.373,.8,0,0x3d6128);
       knots.push([.09,.881,0]);
     }
-    const shoots=close?(hedge?(light?358:558):(light?181:306)):14;
+    // Near at hand in Full, real shoots stand out of a body of card-cut twigs.
+    const shoots=close?(hedge?(light?358:558):(light?181:78)):14;
     const shaded=[0x274932,0x36542a,0x3b5e37];
     const sunlit=[0x577b38,0x6c883d,0x819445,0x597d45];
     // Across the lagoon the same bush is a fine-grained mound (plate 57).
     // Cover the clumps with short leaves instead of a few large ones.
     if (!close&&!hedge) {
-      const count=light?100:260;
+      // Full detail cuts whole twigs from cards (see fair-plant-season.js).
+      if (!light) {
+        twigs(46,.34,1,sunlit,shaded);
+        return;
+      }
+      const count=100;
       for(let i=0;i<count;i++) {
         seed=Math.imul(i+1,0x9e3779b1)>>>0;
         const a=i*2.39996, t=(i+.5)/count, k=rand()*2-1;
         const r=(.515+.09*bank(a)+.055*k)*Math.sqrt(Math.max(.02,1-((t-.3)/.72)**2));
         const y=.09+(.9+.04*bank(a))*t, c=cos(a), s=sin(a);
         const p=(out,side,up)=>[.05*t+(r+out)*c-side*s,Math.max(.018,y+up),(r+out)*s+side*c];
-        const len=(light?.22:.17)*(1+.25*k), width=len*.29;
+        const len=.22*(1+.25*k), width=len*.29;
         const lean=(rand()-.5)*1.3, up=rand()<.3+.4*t?.7:-.55;
         const color=pick(rand()<.15+.72*t?sunlit:shaded), shade=.66+.5*t;
         tri([...p(-.02,-width,0),-1,0],[...p(-.02,width,.02*k),1,0],
@@ -479,6 +499,7 @@ export function fairFlowers(kind,tint,light,close) {
       }
       return;
     }
+    if (close&&!hedge&&!light) twigs(150,.285,1.4,sunlit,shaded);
     for (let i=0;i<shoots;i++) {
       // Preserve the same leading stems across distance and detail
       // changes. Distribute later stems around and between them.

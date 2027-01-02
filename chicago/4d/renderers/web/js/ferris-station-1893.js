@@ -6,7 +6,7 @@ import { Vector3 } from 'three';
 import { lettering } from './fair-signs-1893.js';
 import { TOWER } from './ferris-steel-1893.js';
 
-export function ferrisStation({access,e,n,base,box,beam,face,light,levels,gateLeaf}) {
+export function ferrisStation({access,e,n,base,box,beam,face,turned,light,levels,gateLeaf}) {
   const steel=0x454141, brass=0x8d7b57, rail=0x564a3f, board=0x8f7b64;
   const ivory=0xe9dfc6, trim=0xa3957a, green=0x5d675c, navy=0x263031;
   const {footprints=[],decks=[]}=access;
@@ -201,17 +201,35 @@ export function ferrisStation({access,e,n,base,box,beam,face,light,levels,gateLe
     rod(p,3.11,12.21,p,2.662,13.37,.362,color);
     box(p,2.412,13.42,.365,.267,.082,color);
   }
-  for (const t of [-1,1]) box(x+t*1.9,3.9,12.083,.12,2.6,.12,rail);
-  box(x,5.05,12.083,4.6,2.5,.151,navy);
-  title(1,'CLOSETS',x,5.3,12.177,3.9,.74,ivory,'sans');
-  title(1,'AND',x,4.82,12.177,.95,.28,ivory,'sans');
-  title(1,'WASH ROOMS',x,4.02,12.177,4.2,.62,ivory,'sans');
+  // The dark board stands on a slim pole just outside the fence, and reads over its cap. The plate fixes its
+  // width (2.7 m) and height against the fence.
+  {
+    const q=24.62, m=7.45, k=.58;
+    rod(m-1.2,0,q-.06,m-1.2,4.3,q-.06,.06,rail);
+    box(m,3.57,q,2.68,1.44,.06,navy);
+    const sign=(text,dx,y,w,h)=>title(1,text,m+dx,y,q+.04,w,h,ivory,'sans');
+    sign('CLOSETS',0,3.77,3.9*k,.74*k); sign('AND',.1,3.47,.95*k,.28*k); sign('WASH ROOMS',0,2.97,4.2*k,.62*k);
+  }
+  // The street photograph sets a tall ornamental lamp behind the fence: a fluted iron post, a leafy
+  // collar, a clear pear-shaped globe in its frame and a pale crown.
+  {
+    const lx=10.5, lz=23.5, sides=light?8:14;
+    const turn=(rings,tint)=>turned(lx,lz,rings,sides,tint);
+    const iron=0x8b9188, pearl=0xf3efdf;
+    turn([[0,.34],[.18,.34],[.24,.27],[.95,.24],[1.02,.29],[1.12,.29],[1.2,.17],[1.5,.13],[6.02,.1]],iron);
+    turn([[6.02,.1],[6.06,.19],[6.12,.19],[6.16,.11],[6.24,.11],[6.28,.17],[6.34,.17],[6.4,.11],[6.52,.13],[6.62,.25],[6.74,.2],[6.84,.27],[6.92,.17],[6.95,0]],iron);
+    turn([[6.94,.07],[7.05,.15],[7.3,.25],[7.5,.27],[7.72,.22],[7.95,.13],[8.16,.11],[8.16,0]],pearl);
+    for(let i=0;i<4;i++){ const a=(i+.5)*Math.PI/2, c=Math.sin(a), d=Math.cos(a);
+      for(const [h0,r0,h1,r1] of [[6.86,.24,7.35,.34],[7.35,.34,7.9,.31],[7.9,.31,8.32,.24]]) rod(lx+c*r0,h0,lz+d*r0,lx+c*r1,h1,lz+d*r1,.032,iron); }
+    turn([[8.28,0],[8.28,.27],[8.34,.38],[8.48,.38],[8.52,.33],[8.66,.35],[8.78,.45],[8.86,.45],[8.9,.36],[8.98,.2],[9.06,.05],[9.1,0]],ivory);
+    barrier(lx,lz,.7,.7,1.1);
+  }
 
   // The street fence on the south side, where riders came out: pale upright boards under a dark cap
-  // with a row of lamps, and the painted hoarding. The photograph shows one opening; the model leaves a gate in line with
-  // each of its six exit stairs. Words the crowd or the picture's edge cut off are completed from the
-  // parts that show.
-  const z=24.4, pale=0xc9c0ab, gates=levels.flatMap(l=>[-l.x,l.x]).sort((a,b)=>a-b), ends=[-22,...gates.flatMap(g=>[g-.85,g+.85]),21.2];
+  // with a row of lamps, and the painted hoarding. The photograph shows one unbroken wall with a single
+  // narrow picket gate beside the hoarding. All six exit stairs come down behind it. Words the crowd or
+  // the picture's edge cut off are completed from the parts that show.
+  const z=24.4, pale=0xc9c0ab, gate=[-2.2,-.7];
   function fence(x0,x1,z,sign) {
     const mid=(x0+x1)/2, w=x1-x0;
     barrier(mid,z,w,.16,2.55);
@@ -237,8 +255,15 @@ export function ferrisStation({access,e,n,base,box,beam,face,light,levels,gateLe
     line('HEIGHT 264 FEET. 36 CARS SEATING CAPACITY',1.56,width-.35,.15,'sans');
     line('TWO 1000 HORSE POWER REVERSIBLE ENGINES',1.32,width-.35,.15,'sans');
   }
-  for (let i=0;i<ends.length;i+=2) fence(ends[i],ends[i+1],z,1);
-  hoarding((ends[4]+ends[5])/2,z,1,Math.abs(ends[4]-ends[5])-.25);
+  fence(-22,gate[0],z,1); fence(gate[1],21.2,z,1);
+  // the gate stands open, its leaf of white pickets folded back inside the fence
+  {
+    const hx=gate[1]-.06, leaf=1.32, t=1.25, dx=-Math.cos(t), dz=-Math.sin(t);
+    for (const h of [.35,1.75]) rod(hx,h,z-.14,hx+dx*leaf,h,z-.14+dz*leaf,.07,ivory);
+    for (let i=0;i<=(light?4:11);i++) { const u=leaf*i/(light?4:11); rod(hx+dx*u,.12,z-.14+dz*u,hx+dx*u,2.1,z-.14+dz*u,.055,ivory); }
+    for (const q of gate) box(q,1.34,z,.16,2.68,.2,rail);
+  }
+  hoarding(-5.75,z,1,5.75);
   // the same board repeated by the ticket side, beyond the last stair
   fence(18.2,22.6,-21,-1);
   hoarding(20.4,-21,-1,4.25);

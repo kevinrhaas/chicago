@@ -7,7 +7,8 @@
     "flinn_1893_official_guide",
     "tribune_ferris_wheel_1893",
     "higinbotham_1898_fair_report",
-    "official_views_columbian_1893"
+    "official_views_columbian_1893",
+    "chicagology_midway_ground_plan_1893"
   ],
   "buildings": [
     {
@@ -395,193 +396,110 @@
     {
       "id": "midway_10",
       "label": "Panorama of the Volcano of Kilauea",
-      "note": "The polygonal drum and volcanic entrance follow the guide and plate 105. The model keeps the smaller traced diameter. Lettering, figure, roof and colors are approximate.",
+      "note": "The polygonal drum follows the guide and plate 105, where it reaches about 22 m. Plate 105 shows a low plaster base with windows and a garlanded band, and the large figure of Pele on lava rock against its south side. The ground plan has no second drum. The drum stands about 2 m north of its first plot, where plate 105 puts its edge. Lettering, figure, roof and colors are approximate.",
       "source_ids": [
         "union_news_jackson_park_1893",
         "flinn_1893_official_guide",
         "official_views_columbian_1893",
-        "week_at_fair_1893"
+        "week_at_fair_1893",
+        "chicagology_midway_ground_plan_1893"
       ],
       "parts": [
         {
           "pts": [
             [
-              3085.692,
-              -11057.903
+              3084.468,
+              -11055.777
             ],
             [
-              3084.304,
-              -11051.131
+              3083.08,
+              -11049.005
             ],
             [
-              3080.402,
-              -11045.409
+              3079.178,
+              -11043.283
             ],
             [
-              3074.591,
-              -11041.603
+              3073.367,
+              -11039.477
             ],
             [
-              3067.748,
-              -11040.303
+              3066.524,
+              -11038.177
             ],
             [
-              3060.916,
-              -11041.696
+              3059.692,
+              -11039.57
             ],
             [
-              3055.138,
-              -11045.582
+              3053.914,
+              -11043.456
             ],
             [
-              3051.286,
-              -11051.357
+              3050.062,
+              -11049.231
             ],
             [
-              3049.957,
-              -11058.148
+              3048.733,
+              -11056.022
             ],
             [
-              3051.344,
-              -11064.921
+              3050.12,
+              -11062.795
             ],
             [
-              3055.246,
-              -11070.642
+              3054.022,
+              -11068.516
             ],
             [
-              3061.058,
-              -11074.449
+              3059.834,
+              -11072.323
             ],
             [
-              3067.901,
-              -11075.749
+              3066.677,
+              -11073.623
             ],
             [
-              3074.732,
-              -11074.355
+              3073.508,
+              -11072.229
             ],
             [
-              3080.511,
-              -11070.469
+              3079.287,
+              -11068.343
             ],
             [
-              3084.363,
-              -11064.695
+              3083.139,
+              -11062.569
             ]
           ],
-          "height_m": 18,
+          "height_m": 22.3,
           "style": "rotunda",
           "wall": "#eedfc4",
-          "roof": "#527d6e",
-          "pixels": [
-            [
-              1199.0,
-              1409.0
-            ],
-            [
-              1196.72,
-              1397.52
-            ],
-            [
-              1190.21,
-              1387.79
-            ],
-            [
-              1180.48,
-              1381.28
-            ],
-            [
-              1169.0,
-              1379.0
-            ],
-            [
-              1157.52,
-              1381.28
-            ],
-            [
-              1147.79,
-              1387.79
-            ],
-            [
-              1141.28,
-              1397.52
-            ],
-            [
-              1139.0,
-              1409.0
-            ],
-            [
-              1141.28,
-              1420.48
-            ],
-            [
-              1147.79,
-              1430.21
-            ],
-            [
-              1157.52,
-              1436.72
-            ],
-            [
-              1169.0,
-              1439.0
-            ],
-            [
-              1180.48,
-              1436.72
-            ],
-            [
-              1190.21,
-              1430.21
-            ],
-            [
-              1196.72,
-              1420.48
-            ]
-          ]
+          "roof": "#527d6e"
         },
         {
           "pts": [
             [
-              3053.088,
-              -11093.574
+              3055.1,
+              -11078.3
             ],
             [
-              3085.249,
-              -11093.354
+              3077.1,
+              -11078.3
             ],
             [
-              3085.186,
-              -11078.584
+              3077.1,
+              -11073.9
             ],
             [
-              3053.024,
-              -11078.805
+              3055.1,
+              -11073.9
             ]
           ],
-          "height_m": 16.764,
+          "height_m": 18.4,
           "style": "pavilion",
           "wall": "#eedfc4",
-          "roof": "#527d6e",
-          "pixels": [
-            [
-              1144,
-              1469
-            ],
-            [
-              1198,
-              1469
-            ],
-            [
-              1198,
-              1444
-            ],
-            [
-              1144,
-              1444
-            ]
-          ]
+          "roof": "#527d6e"
         }
       ]
     },
@@ -779,53 +697,54 @@
     {
       "id": "midway_41",
       "label": "Vienna Café",
-      "note": "Two stairways lead to the Vienna Café gallery. The gable lettering follows plate 105 and the corner towers follow the handbook engraving. The stair dimensions, rear walls and colors are estimates.",
+      "note": "Official Views plates 105 and 91 show a broad front gable, an upper gallery behind awnings, short flights on either side of a dark portal and eight-sided corner towers. The outline is centred on the coloured ground plan and widened to the two photographs. Stair dimensions, the rear and the colors are estimates.",
       "source_ids": [
         "union_news_jackson_park_1893",
         "flinn_1893_official_guide",
         "official_views_columbian_1893",
-        "week_at_fair_1893"
+        "week_at_fair_1893",
+        "chicagology_midway_ground_plan_1893"
       ],
       "parts": [
         {
           "pts": [
             [
-              3133.512,
-              -11097.749
+              3129,
+              -11096.1
             ],
             [
-              3133.632,
-              -11125.515
+              3129,
+              -11129.1
             ],
             [
-              3148.521,
-              -11125.413
+              3146.5,
+              -11129.1
             ],
             [
-              3148.401,
-              -11097.647
+              3146.5,
+              -11096.1
             ]
           ],
-          "height_m": 14.2,
+          "height_m": 19.6,
           "style": "pavilion",
           "wall": "#bf905f",
           "roof": "#754f3c",
-          "pixels": [
+          "plan_pixels": [
             [
-              1279,
-              1477
+              2347,
+              522
             ],
             [
-              1279,
-              1524
+              2346,
+              656
             ],
             [
-              1304,
-              1524
+              2417,
+              657
             ],
             [
-              1304,
-              1477
+              2418,
+              522
             ]
           ]
         }
@@ -834,177 +753,346 @@
     {
       "id": "midway_18",
       "label": "Street in Cairo",
-      "note": "The temple front with paired obelisks faces the wheel. The minaret and street shops follow period photographs. Their relative positions and depth are estimates.",
+      "note": "The outlines follow the coloured ground plan of the Midway: a temple facing west, a long north row, a wedge of houses on the other side of a bent street, the mosque near the east end and stables along the east side. Official Views plate 103 agrees with that plan. House divisions, courts and the west gate are estimates.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "chicagology_midway_ground_plan_1893"
       ],
       "parts": [
         {
           "pts": [
             [
-              3189.851,
-              -11041.829
+              3266.601,
+              -11035.985
             ],
             [
-              3356.613,
-              -11040.687
+              3362.989,
+              -11035.231
             ],
             [
-              3356.554,
-              -11027.099
+              3362.91,
+              -11025.176
             ],
             [
-              3189.792,
-              -11028.242
+              3266.522,
+              -11025.929
             ]
           ],
           "height_m": 14.58,
           "style": "flat",
           "wall": "#e5c390",
           "roof": "#a85c46",
-          "pixels": [
+          "plan_pixels": [
             [
-              1374,
-              1383
+              2910,
+              281
             ],
             [
-              1654,
-              1383
+              3303,
+              281
             ],
             [
-              1654,
-              1360
+              3303,
+              240
             ],
             [
-              1374,
-              1360
+              2910,
+              240
             ]
           ]
         },
         {
           "pts": [
             [
-              3189.953,
-              -11065.46
+              3232.688,
+              -11027.665
             ],
             [
-              3231.644,
-              -11065.174
+              3232.904,
+              -11055.38
             ],
             [
-              3231.544,
-              -11042.134
+              3244.922,
+              -11055.286
             ],
             [
-              3189.854,
-              -11042.42
+              3244.705,
+              -11027.571
             ]
           ],
           "height_m": 16.93,
           "style": "flat",
           "wall": "#e5c390",
           "roof": "#a85c46",
-          "pixels": [
+          "plan_pixels": [
             [
-              1374,
-              1423
+              2772,
+              246
             ],
             [
-              1444,
-              1423
+              2772,
+              359
             ],
             [
-              1444,
-              1384
+              2821,
+              359
             ],
             [
-              1374,
-              1384
+              2821,
+              246
             ]
           ]
         },
         {
           "pts": [
             [
-              3242.886,
-              -11047.965
+              3313.755,
+              -11043.71
             ],
             [
-              3242.96,
-              -11065.097
+              3313.964,
+              -11070.444
             ],
             [
-              3256.062,
-              -11065.007
+              3333.585,
+              -11070.291
             ],
             [
-              3255.988,
-              -11047.875
+              3333.376,
+              -11043.557
             ]
           ],
           "height_m": 29.65,
           "style": "tower",
           "wall": "#e5c390",
           "roof": "#a85c46",
-          "pixels": [
+          "plan_pixels": [
             [
-              1463,
-              1394
+              3102,
+              314
             ],
             [
-              1463,
-              1423
+              3102,
+              423
             ],
             [
-              1485,
-              1423
+              3182,
+              423
             ],
             [
-              1485,
-              1394
+              3182,
+              314
             ]
           ]
         },
         {
           "pts": [
             [
-              3286.437,
-              -11064.799
+              3256.572,
+              -11070.893
             ],
             [
-              3356.715,
-              -11064.318
+              3312.492,
+              -11070.455
             ],
             [
-              3356.641,
-              -11047.185
+              3306.167,
+              -11045.732
             ],
             [
-              3286.363,
-              -11047.667
+              3256.494,
+              -11060.837
             ]
           ],
-          "height_m": 10.83,
+          "height_m": 12.4,
           "style": "flat",
           "wall": "#e5c390",
           "roof": "#a85c46",
-          "pixels": [
+          "plan_pixels": [
             [
-              1536,
-              1423
+              2868,
+              423
             ],
             [
-              1654,
-              1423
+              3096,
+              423
             ],
             [
-              1654,
-              1394
+              3071,
+              322
             ],
             [
-              1536,
-              1394
+              2868,
+              382
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              3266.959,
+              -11050.453
+            ],
+            [
+              3279.203,
+              -11047.905
+            ],
+            [
+              3279.167,
+              -11043.245
+            ],
+            [
+              3266.904,
+              -11043.341
+            ]
+          ],
+          "height_m": 9.4,
+          "style": "flat",
+          "wall": "#e5c390",
+          "roof": "#a85c46",
+          "plan_pixels": [
+            [
+              2911,
+              340
+            ],
+            [
+              2961,
+              330
+            ],
+            [
+              2961,
+              311
+            ],
+            [
+              2911,
+              311
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              3333.585,
+              -11070.291
+            ],
+            [
+              3348.055,
+              -11070.177
+            ],
+            [
+              3343.999,
+              -11053.285
+            ],
+            [
+              3333.452,
+              -11053.367
+            ]
+          ],
+          "height_m": 9.6,
+          "style": "flat",
+          "wall": "#e5c390",
+          "roof": "#a85c46",
+          "plan_pixels": [
+            [
+              3182,
+              423
+            ],
+            [
+              3241,
+              423
+            ],
+            [
+              3225,
+              354
+            ],
+            [
+              3182,
+              354
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              3354.432,
+              -11070.128
+            ],
+            [
+              3363.261,
+              -11070.059
+            ],
+            [
+              3362.995,
+              -11035.967
+            ],
+            [
+              3346.317,
+              -11036.097
+            ]
+          ],
+          "height_m": 10,
+          "style": "flat",
+          "wall": "#e5c390",
+          "roof": "#a85c46",
+          "plan_pixels": [
+            [
+              3267,
+              423
+            ],
+            [
+              3303,
+              423
+            ],
+            [
+              3303,
+              284
+            ],
+            [
+              3235,
+              284
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              3245.118,
+              -11048.907
+            ],
+            [
+              3266.455,
+              -11048.74
+            ],
+            [
+              3266.289,
+              -11027.402
+            ],
+            [
+              3244.951,
+              -11027.569
+            ]
+          ],
+          "height_m": 7.4,
+          "style": "flat",
+          "wall": "#e5c390",
+          "roof": "#a85c46",
+          "plan_pixels": [
+            [
+              2822,
+              333
+            ],
+            [
+              2909,
+              333
+            ],
+            [
+              2909,
+              246
+            ],
+            [
+              2822,
+              246
             ]
           ]
         }
@@ -1066,51 +1154,52 @@
     {
       "id": "midway_38",
       "label": "Zoopraxiscope lecture hall",
-      "note": "Eadweard Muybridge illustrated animal locomotion here. A view from the Ferris Wheel shows a recessed portico and a flat roof. The colors, entrance steps and side walls are estimates.",
+      "note": "Eadweard Muybridge illustrated animal locomotion here. A view from the Ferris Wheel shows a recessed portico and a flat roof. The ground plan gives its size, and plate 103 shows its boarded east side and low cornice. The colors, entrance steps and west side are estimates.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "chicagology_midway_ground_plan_1893"
       ],
       "parts": [
         {
           "pts": [
             [
-              3309.813,
-              -11098.905
+              3311.419,
+              -11090.086
             ],
             [
-              3358.65,
-              -11098.57
+              3332.512,
+              -11089.921
             ],
             [
-              3358.558,
-              -11077.302
+              3332.408,
+              -11076.677
             ],
             [
-              3309.72,
-              -11077.637
+              3311.316,
+              -11076.842
             ]
           ],
           "height_m": 14.92,
           "style": "gable",
           "wall": "#bf905f",
           "roof": "#754f3c",
-          "pixels": [
+          "plan_pixels": [
             [
-              1575,
-              1481
+              3091,
+              503
             ],
             [
-              1657,
-              1481
+              3177,
+              503
             ],
             [
-              1657,
-              1445
+              3177,
+              449
             ],
             [
-              1575,
-              1445
+              3091,
+              449
             ]
           ]
         }
@@ -2552,51 +2641,53 @@
     {
       "id": "midway_17",
       "label": "Fire and Guard Station",
-      "note": "The 1893 plan locates the concession. Building shapes, heights and colors within the lot are approximate.",
+      "note": "Official Views plates 91 and 105 show a white two-storey building with a bracketed cornice and a balustrade. The outline follows the coloured ground plan. The east side, the interior and the colors are estimates.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "chicagology_midway_ground_plan_1893",
+        "official_views_columbian_1893"
       ],
       "parts": [
         {
           "pts": [
             [
-              3092.041,
-              -11148.841
+              3089.6,
+              -11149.2
             ],
             [
-              3111.1,
-              -11148.711
+              3114.6,
+              -11149.2
             ],
             [
-              3111.02,
-              -11130.397
+              3114.6,
+              -11127.6
             ],
             [
-              3091.962,
-              -11130.527
+              3089.6,
+              -11127.6
             ]
           ],
-          "height_m": 9,
+          "height_m": 14.6,
           "style": "gable",
-          "wall": "#b0654c",
-          "roof": "#564e4d",
-          "pixels": [
+          "wall": "#efe7d5",
+          "roof": "#8b8678",
+          "plan_pixels": [
             [
-              1209,
-              1563
+              2189,
+              738
             ],
             [
-              1241,
-              1563
+              2292,
+              739
             ],
             [
-              1241,
-              1532
+              2293,
+              660
             ],
             [
-              1209,
-              1532
+              2189,
+              659
             ]
           ]
         }
@@ -2605,51 +2696,133 @@
     {
       "id": "midway_13",
       "label": "French Cider Press",
-      "note": "The 1893 plan locates the concession. Building shapes, heights and colors within the lot are approximate.",
+      "note": "The coloured ground plan gives an oval. Official Views plate 91 shows its great shingled roof, with an eave that lifts over the openings. The press, the counter, the sign and the colors are estimates.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "chicagology_midway_ground_plan_1893",
+        "official_views_columbian_1893"
       ],
       "parts": [
         {
           "pts": [
             [
-              3123.655,
-              -11159.849
+              3135.8,
+              -11151.4
             ],
             [
-              3137.354,
-              -11159.756
+              3135.575,
+              -11149.109
             ],
             [
-              3137.307,
-              -11149.122
+              3134.916,
+              -11146.975
             ],
             [
-              3123.609,
-              -11149.216
+              3133.867,
+              -11145.142
+            ],
+            [
+              3132.5,
+              -11143.736
+            ],
+            [
+              3130.908,
+              -11142.852
+            ],
+            [
+              3129.2,
+              -11142.55
+            ],
+            [
+              3127.492,
+              -11142.852
+            ],
+            [
+              3125.9,
+              -11143.736
+            ],
+            [
+              3124.533,
+              -11145.142
+            ],
+            [
+              3123.484,
+              -11146.975
+            ],
+            [
+              3122.825,
+              -11149.109
+            ],
+            [
+              3122.6,
+              -11151.4
+            ],
+            [
+              3122.825,
+              -11153.691
+            ],
+            [
+              3123.484,
+              -11155.825
+            ],
+            [
+              3124.533,
+              -11157.658
+            ],
+            [
+              3125.9,
+              -11159.064
+            ],
+            [
+              3127.492,
+              -11159.948
+            ],
+            [
+              3129.2,
+              -11160.25
+            ],
+            [
+              3130.908,
+              -11159.948
+            ],
+            [
+              3132.5,
+              -11159.064
+            ],
+            [
+              3133.867,
+              -11157.658
+            ],
+            [
+              3134.916,
+              -11155.825
+            ],
+            [
+              3135.575,
+              -11153.691
             ]
           ],
-          "height_m": 6,
+          "height_m": 8,
           "style": "pavilion",
           "wall": "#bf905f",
           "roof": "#754f3c",
-          "pixels": [
+          "plan_pixels": [
             [
-              1262,
-              1582
+              2327,
+              720
             ],
             [
-              1285,
-              1582
+              2381,
+              720
             ],
             [
-              1285,
-              1564
+              2381,
+              792
             ],
             [
-              1262,
-              1564
+              2327,
+              792
             ]
           ]
         }
@@ -2658,51 +2831,53 @@
     {
       "id": "midway_35",
       "label": "St. Peter’s model",
-      "note": "This attraction displayed a miniature of the church in Rome. The 1893 plan locates the concession. Building shapes, heights and colors within the lot are approximate.",
+      "note": "This building displayed a miniature of the church in Rome. It follows the coloured ground plan and Official Views plate 91, which shows its white pilasters, cornice and balustrade. The plan marks lawn east of it. The entrance, the interior and the colors are estimates.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "chicagology_midway_ground_plan_1893",
+        "official_views_columbian_1893"
       ],
       "parts": [
         {
           "pts": [
             [
-              3159.39,
-              -11159.605
+              3141.2,
+              -11160.7
             ],
             [
-              3227.881,
-              -11159.135
+              3159.6,
+              -11160.7
             ],
             [
-              3227.833,
-              -11147.911
+              3159.6,
+              -11145.2
             ],
             [
-              3159.341,
-              -11148.38
+              3141.2,
+              -11145.2
             ]
           ],
-          "height_m": 7,
+          "height_m": 9.25,
           "style": "gable",
-          "wall": "#e2d7c8",
-          "roof": "#4b7182",
-          "pixels": [
+          "wall": "#efe7d5",
+          "roof": "#8b8678",
+          "plan_pixels": [
             [
-              1322,
-              1582
+              2395,
+              786
             ],
             [
-              1437,
-              1582
+              2470,
+              786
             ],
             [
-              1437,
-              1563
+              2470,
+              732
             ],
             [
-              1322,
-              1563
+              2395,
+              732
             ]
           ]
         }
@@ -2711,32 +2886,33 @@
     {
       "id": "midway_19",
       "label": "Moorish Palace",
-      "note": "The palace housed a museum, theaters and a restaurant. The 1893 plan locates the concession. Building shapes, heights and colors within the lot are approximate.",
+      "note": "The palace housed a museum, theaters and a restaurant. Two plates, one from the wheel and one from the south-west, fix the minarets, the dome and the length of the street front. The hidden sides and the colors are reconstructed.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "official_views_columbian_1893"
       ],
       "parts": [
         {
           "pts": [
             [
-              3248.133,
-              -11159.588
+              3248.1,
+              -11160.1
             ],
             [
-              3352.955,
-              -11158.869
+              3319.0,
+              -11159.614
             ],
             [
-              3352.837,
-              -11131.694
+              3319.0,
+              -11127.414
             ],
             [
-              3248.016,
-              -11132.412
+              3248.1,
+              -11127.9
             ]
           ],
-          "height_m": 12,
+          "height_m": 29.2,
           "style": "hall",
           "wall": "#e5c390",
           "roof": "#a85c46",
@@ -2762,23 +2938,23 @@
         {
           "pts": [
             [
-              3248.228,
-              -11181.446
+              3248.1,
+              -11181.6
             ],
             [
-              3308.381,
-              -11181.034
+              3308.3,
+              -11181.187
             ],
             [
-              3308.289,
-              -11159.766
+              3308.3,
+              -11159.687
             ],
             [
-              3248.136,
-              -11160.178
+              3248.1,
+              -11160.1
             ]
           ],
-          "height_m": 9,
+          "height_m": 15.05,
           "style": "flat",
           "wall": "#e5c390",
           "roof": "#a85c46",
@@ -2804,23 +2980,23 @@
         {
           "pts": [
             [
-              3278.49,
-              -11155.244
+              3277.1,
+              -11141.701
             ],
             [
-              3295.166,
-              -11155.13
+              3291.5,
+              -11141.602
             ],
             [
-              3295.097,
-              -11139.179
+              3291.5,
+              -11128.202
             ],
             [
-              3278.421,
-              -11139.293
+              3277.1,
+              -11128.301
             ]
           ],
-          "height_m": 20,
+          "height_m": 39.2,
           "style": "dome",
           "wall": "#eedfc4",
           "roof": "#527d6e",
@@ -2842,7 +3018,42 @@
               1549
             ]
           ],
-          "base_m": 12
+          "base_m": 14.15
+        }
+      ]
+    },
+    {
+      "id": "dutch_restaurant_1893",
+      "label": "Dutch Restaurant",
+      "note": "A plan of the Midway prints the name on the lot between the Moorish Palace and the Woodlawn Avenue crossing. A photograph from the wheel shows one low roof there, close beside the crossing. Its height, door and colors are reconstructed.",
+      "source_ids": [
+        "chicagology_midway_ground_plan_1893",
+        "official_views_columbian_1893"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              3352.0,
+              -11154.5
+            ],
+            [
+              3361.0,
+              -11154.5
+            ],
+            [
+              3361.0,
+              -11131.5
+            ],
+            [
+              3352.0,
+              -11131.5
+            ]
+          ],
+          "height_m": 6.2,
+          "style": "gable",
+          "wall": "#8a5f4c",
+          "roof": "#4c4641"
         }
       ]
     },

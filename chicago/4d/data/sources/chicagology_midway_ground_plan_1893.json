@@ -1,0 +1,26 @@
+{
+  "id": "chicagology_midway_ground_plan_1893",
+  "type": "map",
+  "citation": "Coloured ground plan of the Midway Plaisance, 1893, with the concessions named. Reproduced by Chicagology.",
+  "author": "Unidentified",
+  "date": "1893",
+  "describes_date": "1893",
+  "repository": "Chicagology",
+  "url": "https://chicagology.com/wp-content/themes/revolution-20/columbian2/streetsofcairo1893map.jpg",
+  "locator": "The whole strip, 6055 × 1303 pixels. The Street in Cairo is at x 2790–3305, y 240–425. The Zoopraxographical Hall is at x 3090–3180, y 450–515. The Kilauea panorama is centred on x 2090, y 370.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "A plan printed in 1893. Used for measurement only. No scan is packaged with the model.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Image opened and measured. SHA-256 a0350116d561e2d33b1a5dbd3fb640f09d51f916a8b2abbe569868e28eb47e55. The reproduction does not name the sheet it was cut from.",
+  "what_it_supplies": [
+    "The outline of the Street in Cairo: a west temple, a north row, a bent street, a wedge of houses, the mosque near the east end and stables along the east side.",
+    "The size of the Zoopraxographical Hall and the drum of the Kilauea panorama, with no second drum beside it.",
+    "A scale: fitted to four buildings already placed from another map, it agrees with them within 6.5 m, and its outlines of the Ferris Wheel, the Vienna Café and the Fire and Guard Station fall within 5 m of the model."
+  ],
+  "what_it_does_not_supply": [
+    "Heights, materials or the use of the rooms it divides.",
+    "Proof that every outline was built as drawn."
+  ]
+}

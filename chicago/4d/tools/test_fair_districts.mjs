@@ -1112,7 +1112,7 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
       // Pick the towers and roofs on the actual shared district tiles.
       for (const [id,e,n] of [
         ['midway_8',2973,-11093], ['midway_7',3023.6,-11139],
-        ['midway_18',3206,-11057], ['midway_21',3455.31,-11084],
+        ['midway_18',3323,-11057], ['midway_21',3455.31,-11084],
         ['midway_24',3693.2,-11078.2], ['midway_29',3873,-11060],
         ['stock_pavilion',5051,-12279], ['dairy_1893',5469,-12313],
         ['anthropology',5521,-12411],

@@ -10,7 +10,7 @@ from shapely.ops import unary_union
 def service_verges():
     # Keep a metre of turf for the service pails in fair-verges-1893.js.
     # The route audit checks their centres and rotated corners in both tiers.
-    for e, n in ((3266.43, -11047.55),  # Street in Cairo
+    for e, n in ((3236.5, -11066.0),  # Street in Cairo
                  (3429.33, -11055.30),  # German Village
                  (3704.39, -11058.30),  # Javanese Village
                  (4073.64, -11161.49)):  # Irish Industries passage kiosk

@@ -33,7 +33,7 @@ const {illinois, marine_cafe, fisheries, ho_o_den, rose_garden, camp_north, camp
   federal_west, federal_east} = link;
 const route = [
   ...path('Illinois east walk'), illinois.a, illinois.b,
-  ...path('Tea house walk').slice(1,-1), [4516,-11025], [4510,-11027.6],
+  ...path('Tea house walk').slice(0,-1), [4516,-11025], [4510,-11027.6],
   marine_cafe.b, marine_cafe.a, [4465,-11009.3], marine_cafe.a, marine_cafe.b,
   [4518.4,-11029.3], [4522.86,-11027.5], [4518.4,-11029.3], [4517.4,-11033.92],
   ...path('West Fisheries approach').slice(2,9),
@@ -43,10 +43,10 @@ const route = [
   [4682,-11146], [4693,-11140], federal_east.b, federal_east.a,
   [4666,-11065], [4626,-11080], [4611,-11091], [4609,-11092], [4608,-11095], [4602,-11106], [4585,-11114],
   [4569,-11112], [4563,-11105], fisheries.b, fisheries.a,
-  ...path('Ho-o-den east path').filter(([,n]) => n > -11178),
-  ...path('Ho-o-den east stair'), [4490.10,-11178.55], [4499.04,-11178.49],
-  ...path('Ho-o-den east path').filter(([,n]) => n < -11178 && n > -11218),
-  [4505.69,-11218.91], [4485.45,-11220.23], ho_o_den.b, ho_o_den.a,
+  ...path('Ho-o-den east path').filter(([,n]) => n > -11174),
+  ...path('Ho-o-den east stair'), [4486.96,-11176.31], [4496.31,-11174.12],
+  ...path('Ho-o-den east path').filter(([,n]) => n < -11180 && n > -11240),
+  ...path('Wooded Island west landing').slice(1).reverse(), ho_o_den.b, ho_o_den.a,
   [4389.56,-11220.89], ho_o_den.a, ho_o_den.b,
   ...path('Island west garden walk').filter(([e]) => e > 4455),
   rose_garden.b, rose_garden.a, [4390.95,-11542.27], rose_garden.a, rose_garden.b,
@@ -103,7 +103,7 @@ for (const detail of ['full','light']) {
       }
       metres+=before-distance();
     }
-    if (e===4490.10 || e===4522.86) assert.ok(foot.groundY>(e===4490.10 ? 2.55 : 2.1),'missed stair at '+foot.e+', Y '+foot.groundY);
+    if (e===4486.96 || e===4522.86) assert.ok(foot.groundY>(e===4486.96 ? 2.55 : 2.1),'missed stair at '+foot.e+', Y '+foot.groundY);
   }
   assert.equal(wetCrossings.size,9);
   city.dispose();

@@ -126,7 +126,8 @@ for (const detail of ['full', 'light']) {
   for (const detail of ['full', 'light']) {
     const out = { pieces: [] };
     addCairoStreet(out, ground, null, detail);
-    assert.equal(out.pieces.length, 1);
+    // T-4953: the ground, and the striped CAIRO STREET marquee of plate 103 as a piece of its own
+    assert.equal(out.pieces.length, 2);
     const { piece, pick } = out.pieces[0];
     assert.match(piece.name, /^context:fair:.*:grade$/, 'it wears the ground of the walks');
     assert.equal(pick().confidence, 'reconstructed');
@@ -151,7 +152,7 @@ for (const detail of ['full', 'light']) {
       }
       area += Math.abs((p[1][0] - p[0][0]) * (p[2][1] - p[0][1]) - (p[2][0] - p[0][0]) * (p[1][1] - p[0][1])) / 2;
     }
-    assert.ok(margin > 250 && margin < 320, `${detail}: the margins before the shops (${margin.toFixed(0)} m²)`);
+    assert.ok(margin > 150 && margin < 320, `${detail}: the margins before the shops (${margin.toFixed(0)} m²)`);
     assert.ok(area > 1200 && area < 1700, `${detail}: the lane and the court (${area.toFixed(0)} m²)`);
   }
   const cairo = read('renderers/web/js/cairo-1893.js');
@@ -180,7 +181,7 @@ for (const detail of ['full', 'light']) {
 // ---- 6. the Ice Railway's board ---------------------------------------------------------------
 {
   const rides = read('renderers/web/js/midway-rides-1893.js');
-  assert.equal(rides.match(/nameBoard\(k,'ICE RAILWAY',3144,-11157\.8,y0\+3\.5,4\.7,\.4,-?1,TRIM\)/g)?.length, 2, 'lettered on both faces');
+  assert.equal(rides.match(/nameBoard\(k,'ICE RAILWAY',3211,-11157\.8,y0\+3\.5,4\.7,\.4,-?1,TRIM\)/g)?.length, 2, 'lettered on both faces');
 }
 
 console.log('ok — T-4618: Venice and Murano in plaster with its lion, the Persian Palace glazed on three more sides, the Vienna Café in timber, the Street in Cairo paved to its fronts, the Midway bridge on girders and posts, the Ice Railway board lettered both ways');

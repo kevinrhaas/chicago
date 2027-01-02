@@ -4,7 +4,7 @@
 // also in Shepp p. 243. See 1893/JAPAN-VIEWS.md for proportions and limits.
 // Each of the six registered quads bounds one roof, including its overhang.
 export function drawJapan(record, datum, bottom, { light, strip, vertex, stair:flight }) {
-  const cedar='#774b35', dark='#3c2820', beam='#523125', oak='#b18a64';
+  const cedar='#5d4a3d', dark='#352a25', beam='#46372e', oak='#a58a6c';
   const paper='#eddfc5', cream='#fff1ce', screen='#5f554a', deep='#261f1e';
   const ash='#a59b88', cap='#827361', trim='#c9b681', edge='#343c3c';
   const {abs,hypot}=Math;
@@ -40,7 +40,7 @@ export function drawJapan(record, datum, bottom, { light, strip, vertex, stair:f
         : (u,y,v)=>[side*u,y,-side*v];
     }
     const H=index===2 ? 7.5 : part.height_m;
-    const eave=link ? 3.24 : core ? 4.68 : index===2 ? 4.21 : 4.52;
+    const eave=link ? 2.75 : core ? 4.68 : index===2 ? 4.21 : 4.52;
     const lift=link?0:core ? .42:end ? .2:.36;
     // Plate 54: the layered ridge stands about .6 m above the sheets.
     const top=H-(link ? .12:end ? .5:.46);
@@ -51,12 +51,12 @@ export function drawJapan(record, datum, bottom, { light, strip, vertex, stair:f
     // the sheets folding smoothly over the hips. The halls carry ribs.
     const hip=link?0:core ? .32:end ? .25:.36;
     const verge=end ? copper:cap, turn=end ? copper:edge;
-    const gable=core ? .8 : .9;
+    const gable=core ? .71 : .89;
     // The diagonal ends of the lower
     // hips follow a steeper curve than the middle of the eave.
     function extent(t,s) {
       if(link) return w;
-      const limit=end?(s>0 ? .5:.68):gable;
+      const limit=end?(s>0 ? .6:.855):gable;
       return w*(1-(1-limit)*Math.min(1,t/hip));
     }
     function rise(t,s) {
@@ -111,7 +111,7 @@ export function drawJapan(record, datum, bottom, { light, strip, vertex, stair:f
     // stair. Its shoulders span about 320/765 of the eave in Shepp.
     // Run the two cheeks back into the taller roof at the valley.
     if(core) {
-      const at=frame(-1,false), span=w*.418, front=d0*.72;
+      const at=frame(-1,false), span=w*.418, front=d0*.6;
       const height=u=>5.57+3.19*(1-abs(u)/span)**1.2;
       const steps=light?4:9;
       for(let i=-steps;i<steps;i++) {
@@ -129,6 +129,19 @@ export function drawJapan(record, datum, bottom, { light, strip, vertex, stair:f
           face(copper,band(l,h,.26),band(r,h,.26),band(r,h+.053,.26),band(l,h+.053,.26));
           face(fold,band(l,h,.24),band(r,h,.24),band(r,h,.26),band(l,h,.26));
         }
+      }
+      // Plate 55 sees this roof from the south-east. Seams climb both cheeks
+      // and a stout rib with shaded sides stands just behind the verge.
+      const crease=(l,r,d,half,lift)=>{
+        const q=(u,e,h)=>at(u,height(u)+h,front+e);
+        face(copper,q(l,d+half,lift),q(r,d+half,lift),q(r,d-half,lift),q(l,d-half,lift));
+        face(edge,q(l,d+half,-.02),q(r,d+half,-.02),q(r,d+half,lift),q(l,d+half,lift));
+        face(edge,q(r,d-half,-.02),q(l,d-half,-.02),q(l,d-half,lift),q(r,d-half,lift));
+      };
+      for(let i=-steps;i<steps;i++) {
+        const l=i*span/steps,r=(i+1)*span/steps;
+        crease(l,r,-.42,.13,.19);
+        if(!light) for(let d=-.82;d>.5-front;d-=.35) crease(l,r,d,.034,.036);
       }
       if(!light) for(let j=-17;j<=17;j++) {
         const u=j*span/19;
@@ -356,14 +369,14 @@ export function drawJapan(record, datum, bottom, { light, strip, vertex, stair:f
       if(!light) block(x,z,.14,.14,base,.195,ash);
       block(x,z,.078,.078,light?base:.19,link?eave-.1:.74,dark);
       if(link&&!light) {
-        block(x,z,.114,.114,2.78,3.08,cedar);
-        block(x,z,.154,.19,3.055,3.142,beam);
+        block(x,z,.114,.114,eave-.46,eave-.16,cedar);
+        block(x,z,.154,.19,eave-.185,eave-.098,beam);
       }
     }
     if(link) {
       for(const s of [-1,1]) {
         const z=s*(D-.11);
-        block(0,z,W,.068,2.96,3.18,beam);
+        block(0,z,W,.068,eave-.28,eave-.06,beam);
         if(!light) {
           // Exposed rafter ends under the dark fascia of the passage.
           const count=Math.round(2*W/.38);
@@ -388,9 +401,9 @@ export function drawJapan(record, datum, bottom, { light, strip, vertex, stair:f
       const panel=(l,r,v,y,h,color)=>face(color,at(l,y,v),at(r,y,v),at(r,h,v),at(l,h,v));
       // Plates 54 and 55: the wing eaves reach about one and a quarter
       // bays past the screens.
-      const inset=end ? 1.3:.88;
+      const inset=end ? 1.75:.88;
       const wall=reach-(core&&!across&&side<0 ? 1.11 : inset),width=half-inset;
-      const bays=end&&!across ? 6 : Math.max(2,Math.round(2*width/1.7));
+      const bays=end&&!across ? 5 : Math.max(2,Math.round(2*width/1.97));
       const step=2*width/bays;
       const stair=core&&!across&&side<0;
       const narrow=across&&!end, joined=end&&!across&&side===(index===0?1:-1);

@@ -7444,47 +7444,30 @@
     {
       "id": "foreign_japan",
       "label": "Japan’s Ho-o-den",
-      "note": "Union News keyed this site Q. Three halls stand at the north end of Wooded Island. Look for the gable over the east entrance and the covered links to the side halls. Okakura describes copper roofing and unpainted wood. Roof pitch and color are estimates.",
+      "note": "Union News keyed this site Q. Three halls stand at the north end of Wooded Island. Look for the gable over the east entrance and the covered links to the side halls. Okakura describes copper roofing and unpainted wood. Official Views plates 54, 55 and 57, solved together, turn the building about thirteen degrees from the survey's grid and set its roofs. Its bays come out at two metres, close to one Kyoto ken. The colors are estimates.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "official_views_columbian_1893"
       ],
       "parts": [
         {
-          "pixels": [
-            [
-              3557,
-              1584
-            ],
-            [
-              3539,
-              1584
-            ],
-            [
-              3539,
-              1597
-            ],
-            [
-              3557,
-              1597
-            ]
-          ],
           "pts": [
             [
-              4490.509,
-              -11151.667
+              4480.755,
+              -11148.23
             ],
             [
-              4479.788,
-              -11151.741
+              4468.555,
+              -11151.087
             ],
             [
-              4479.822,
-              -11159.421
+              4470.775,
+              -11160.57
             ],
             [
-              4490.542,
-              -11159.347
+              4482.975,
+              -11157.714
             ]
           ],
           "height_m": 8,
@@ -7493,40 +7476,22 @@
           "roof": "#505b6a"
         },
         {
-          "pixels": [
-            [
-              3558,
-              1640
-            ],
-            [
-              3558,
-              1619
-            ],
-            [
-              3540,
-              1619
-            ],
-            [
-              3540,
-              1640
-            ]
-          ],
           "pts": [
             [
-              4491.247,
-              -11184.746
+              4489.647,
+              -11183.399
             ],
             [
-              4491.194,
-              -11172.34
+              4486.218,
+              -11168.755
             ],
             [
-              4480.473,
-              -11172.414
+              4472.002,
+              -11172.084
             ],
             [
-              4480.527,
-              -11184.82
+              4475.431,
+              -11186.728
             ]
           ],
           "height_m": 10,
@@ -7535,40 +7500,22 @@
           "roof": "#505b6a"
         },
         {
-          "pixels": [
-            [
-              3554,
-              1649
-            ],
-            [
-              3554,
-              1614
-            ],
-            [
-              3544,
-              1614
-            ],
-            [
-              3544,
-              1649
-            ]
-          ],
           "pts": [
             [
-              4488.888,
-              -11190.08
+              4487.316,
+              -11188.094
             ],
             [
-              4488.799,
-              -11169.403
+              4482.332,
+              -11166.81
             ],
             [
-              4482.843,
-              -11169.443
+              4474.027,
+              -11168.754
             ],
             [
-              4482.932,
-              -11190.12
+              4479.01,
+              -11190.039
             ]
           ],
           "height_m": 8,
@@ -7577,40 +7524,22 @@
           "roof": "#505b6a"
         },
         {
-          "pixels": [
-            [
-              3557,
-              1668
-            ],
-            [
-              3538,
-              1668
-            ],
-            [
-              3538,
-              1680
-            ],
-            [
-              3557,
-              1680
-            ]
-          ],
           "pts": [
             [
-              4490.723,
-              -11201.292
+              4491.321,
+              -11196.164
             ],
             [
-              4479.407,
-              -11201.37
+              4478.118,
+              -11199.255
             ],
             [
-              4479.438,
-              -11208.459
+              4480.457,
+              -11209.245
             ],
             [
-              4490.754,
-              -11208.381
+              4493.66,
+              -11206.153
             ]
           ],
           "height_m": 8,
@@ -7619,40 +7548,22 @@
           "roof": "#505b6a"
         },
         {
-          "pixels": [
-            [
-              3550,
-              1614
-            ],
-            [
-              3550,
-              1597
-            ],
-            [
-              3546,
-              1597
-            ],
-            [
-              3546,
-              1614
-            ]
-          ],
           "pts": [
             [
-              4486.416,
-              -11169.419
+              4479.937,
+              -11167.371
             ],
             [
-              4486.373,
-              -11159.376
+              4477.951,
+              -11158.89
             ],
             [
-              4483.991,
-              -11159.392
+              4474.446,
+              -11159.711
             ],
             [
-              4484.034,
-              -11169.435
+              4476.432,
+              -11168.191
             ]
           ],
           "height_m": 4,
@@ -7661,40 +7572,22 @@
           "roof": "#505b6a"
         },
         {
-          "pixels": [
-            [
-              3550,
-              1668
-            ],
-            [
-              3550,
-              1649
-            ],
-            [
-              3546,
-              1649
-            ],
-            [
-              3546,
-              1668
-            ]
-          ],
           "pts": [
             [
-              4486.554,
-              -11201.321
+              4486.92,
+              -11197.194
             ],
             [
-              4486.506,
-              -11190.096
+              4484.92,
+              -11188.655
             ],
             [
-              4484.124,
-              -11190.112
+              4481.415,
+              -11189.476
             ],
             [
-              4484.172,
-              -11201.337
+              4483.415,
+              -11198.015
             ]
           ],
           "height_m": 4,
@@ -13445,52 +13338,62 @@
     {
       "id": "japanese_tea_house",
       "label": "Japanese Tea House",
-      "note": "Union News mark q. The height, finishes and roof shape are approximate.",
+      "note": "Union News mark q, moved west to the bank. Official Views plate 49 shows the garden reaching the lagoon, with the tea pavilion standing in it on posts. The heights, finishes and depths are approximate.",
       "source_ids": [
-        "union_news_jackson_park_1893"
+        "union_news_jackson_park_1893",
+        "official_views_columbian_1893"
       ],
       "parts": [
         {
-          "pixels": [
-            [
-              3695,
-              1317
-            ],
-            [
-              3695,
-              1268
-            ],
-            [
-              3657,
-              1268
-            ],
-            [
-              3657,
-              1317
-            ]
-          ],
           "pts": [
             [
-              4572.016,
-              -10993.369
+              4531.2,
+              -10991
             ],
             [
-              4571.89,
-              -10964.421
+              4548.6,
+              -10991
             ],
             [
-              4549.259,
-              -10964.576
+              4548.6,
+              -10960.5
             ],
             [
-              4549.384,
-              -10993.524
+              4531.2,
+              -10960.5
             ]
           ],
           "height_m": 8,
           "style": "pavilion",
           "wall": "#936343",
-          "roof": "#505b6a"
+          "roof": "#505b6a",
+          "moved": "Official Views plate 49 shows the garden's buildings along the edge of the lagoon. Their places come from a camera fitted to the Brazil, Sweden and Turkey buildings behind them, then shifted about 11 m west so that the bank in the photograph meets the bank in this map."
+        },
+        {
+          "pts": [
+            [
+              4518.957,
+              -10969.495
+            ],
+            [
+              4527.114,
+              -10973.299
+            ],
+            [
+              4529.987,
+              -10967.136
+            ],
+            [
+              4521.831,
+              -10963.332
+            ]
+          ],
+          "base_m": 0.15,
+          "height_m": 5,
+          "style": "pavilion",
+          "wall": "#936343",
+          "roof": "#505b6a",
+          "note": "The open tea pavilion on posts over the lagoon, its name board toward the water (plate 49)."
         }
       ]
     },

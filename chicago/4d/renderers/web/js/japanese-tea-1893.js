@@ -32,20 +32,26 @@
 import { facadeKit } from './facade-frame-1893.js';
 import { lettering } from './fair-signs-1893.js';
 
-// Plan in metres from the garden's north-west corner: x south along the water side, y east
-// from it. [x0, x1, y0, y1].
+// Plan in metres from the garden's north-west corner on the bank: x south along the water side,
+// y east from it. [x0, x1, y0, y1]. The pavilion over the lagoon is placed by its own recorded part,
+// its eaves `over` inside that outline.
 export const TEA = Object.freeze({
-  water: { at: [1.3, 9.3, 1.3, 7.7], deck: .9, eave: 3.5, rise: 1.6, over: .9 },
-  hall: { at: [7.2, 19.2, 14.6, 20.8], deck: .3, eave: 3.1, rise: 1.9, over: .8 },
-  house: { at: [20.6, 26.4, 5.2, 14], deck: .5, pent: 3, eave: 4.85, rise: 2.5, over: 1 },
-  lean: [26.45, 28.4, 7, 10.6],
-  canopy: [15, 19, 4.6, 8.8],
-  shelter: [11.4, 14, 5.2], notice: [10.6, 10.8],
-  lanterns: [[15.6, 10.6], [18.4, 12.4], [19.6, 3.2]],
-  benches: [[13.4, 11.4, .3], [17.2, 10.2, 1.2]],
-  // low lattice hurdles either side of the landing, then canes along the shore and round the back
-  hurdles: [[[11.2, .6], [13.2, .6]], [[15.4, .6], [17.4, .6]]],
-  fence: [[20.6, .6], [28.5, .6], [28.5, 22], [.5, 22], [.5, 9.6]],
+  water: { deck: .15, eave: 2.95, rise: 1.75, over: .9, inset: 1.1, bed: -2.9 },
+  hall: { at: [6.4, 17.6, 7, 13.4], deck: .3, eave: 3.3, rise: 2.1, over: .8 },
+  wing: { at: [6.4, 11.4, 4.8, 9.4], deck: .3, eave: 3.3, rise: 1.72, over: .75 },
+  house: { at: [20.5, 26.3, 5, 13.8], deck: .5, pent: 2.75, eave: 4.35, rise: 1.85, over: 1 },
+  lean: [26.35, 29.3, 5.8, 9.6],
+  canopy: [17.6, 25.4, .7, 3.9],
+  shelter: [9.8, 12.8, 2], notice: [7.2, 2],
+  lanterns: [[13.9, 3.2], [26.3, 1.1], [18.7, 13.2]],
+  benches: [[14.9, 1.5, .3], [16.2, 5.6, 1.2]],
+  // the landing stage, [x, y] from the bank out over the water, and its width
+  stage: { from: [14.8, .6], to: [16.2, -6.6], width: 1.7, deck: -1.25 },
+  // low lattice hurdles either side of the landing, then canes round the garden
+  hurdles: [[[11.6, .3], [13.8, .3]], [[16, .3], [18.3, .3]]],
+  fence: [[30.2, .6], [30.3, 17], [.4, 17], [.4, 1]],
+  // and the fence that runs down the bank into the lagoon: [x, y, top]
+  runs: [[30.2, .6, 1.25], [27.9, -1.5, 1], [25.6, -3.6, .45], [23.5, -5.5, -.2], [22, -6.9, -.35]],
 });
 
 const WOOD = '#8a745a', PLANK = '#a38d6e', DARK = '#3d342b', VOID = '#241f1b', PAPER = '#e8e0cb', SHINGLE = '#99917e';
@@ -59,7 +65,12 @@ export function teaPlan(record) {
   const W = (x, y) => [e0 + y, n1 - x];
   /** A plan rectangle's corners counter-clockwise, its first side the one toward the water. */
   const ring = ([x0, x1, y0, y1]) => [W(x0, y0), W(x1, y0), W(x1, y1), W(x0, y1)];
-  return { W, ring };
+  // The pavilion's posts: the recorded outline drawn in by its eaves.
+  const [a, b, c, d] = record.parts[1].pts, k = TEA.water.inset;
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]), D = Math.hypot(d[0] - a[0], d[1] - a[1]);
+  const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], v = [(d[0] - a[0]) / D, (d[1] - a[1]) / D];
+  const at = (x, y) => [a[0] + u[0] * x + v[0] * y, a[1] + u[1] * x + v[1] * y];
+  return { W, ring, water: [at(k, k), at(L - k, k), at(L - k, D - k), at(k, D - k)] };
 }
 
 export function drawTeaGarden(record, datum, bottom, api) {
@@ -173,11 +184,18 @@ export function drawTeaGarden(record, datum, bottom, api) {
 
   // ---- the pavilion at the water (plate 49, left) ----
   {
-    const T = TEA.water, sides = kit.frames(plan.ring(T.at)), front = sides[0];
+    const T = TEA.water, sides = kit.frames(plan.water), front = sides[0];
     const depth = sides[1].len, head = T.eave - .25, half = depth / 2 + T.over;
-    deck(plan.ring(T.at), sides, T.deck);
+    // The floor stands clear of the lagoon on its posts, braced at the corners.
+    slab(plan.water, Y(T.deck), WOOD);
+    front.down(0, front.len, T.deck - .16, -depth, 0, DARK);
     sides.forEach((f, i) => {
-      posts(f, T.deck, T.eave, i % 2 ? 3.2 : 4);
+      f.panel(0, f.len, T.deck - .16, T.deck, WOOD);
+      posts(f, T.bed, T.eave, i % 2 ? 2.4 : 3.4);
+      if (!light) for (const [x, q] of [[.1, 1], [f.len - .1, -1]]) for (const o of [-.1, -.04]) {
+        const p = [[x, T.deck - 1.15, o], [x + .1, T.deck - 1.25, o], [x + q * 1.05 + .05, T.deck - .16, o], [x + q * 1.05 - .05, T.deck - .16, o]];
+        f.face(WOOD, ...(o < -.05 ? p : p.slice())); f.face(WOOD, ...p.slice().reverse());
+      }
       f.box(0, f.len, -.14, 0, head, T.eave, WOOD);
       rails(f, T.deck);
       const S = slope(f, { ...T, half }, i % 2 === 0);
@@ -186,16 +204,25 @@ export function drawTeaGarden(record, datum, bottom, api) {
     });
     bar(front, [half - T.over - .1, T.eave + T.rise - .03, -depth / 2], [front.len - half + T.over + .1, T.eave + T.rise - .03, -depth / 2], .09, .1, '#504a3f', SHINGLE);
     soffit(front, front.len, depth, T.over, T.eave - .05);
-    for (const f of [sides[3], front, sides[1]]) awning(f, head, .7, 1.05);
+    for (const f of [sides[3], front]) awning(f, head, .62, 1.05);
     // The name on a dark board hung between the posts under the floor, toward the water.
-    front.block(.1, front.len - .1, 0, .05, -.02, T.deck - .04, BOARD, true);
-    lettering((c, ...ps) => front.face(c, ...ps), 'JAPANESE TEA HOUSE.', front.len / 2, .17, .06,
-      front.len - .8, .58, LETTER, light ? 'sans' : 'block');
+    front.block(.05, front.len - .05, 0, .05, T.deck - .96, T.deck - .06, BOARD, true);
+    lettering((c, ...ps) => front.face(c, ...ps), 'JAPANESE TEA HOUSE.', front.len / 2, T.deck - .78, .06,
+      front.len - .5, .58, LETTER, light ? 'sans' : 'block');
+    // A plank ramp from the far corner to the bank.
+    const back = sides[2];
+    back.up(.1, 1.3, T.deck, 0, 3.2, PLANK); back.down(.1, 1.3, T.deck - .1, 0, 3.2, DARK);
+    back.panel(.1, 1.3, T.deck - .1, T.deck, WOOD, 3.2);
+    for (const [x, q] of [[.1, 1], [1.3, -1]]) {
+      const p = [[x, T.deck - .1, 0], [x, T.deck - .1, 3.2], [x, T.deck, 3.2], [x, T.deck, 0]];
+      back.face(WOOD, ...(q > 0 ? p : p.reverse()));
+    }
   }
 
   // ---- the long open hall behind (plate 49, middle; the guide's green bamboo roof) ----
   {
-    const T = TEA.hall, sides = kit.frames(plan.ring(T.at)), front = sides[0];
+    for (const T of [TEA.wing, TEA.hall]) {
+    const sides = kit.frames(plan.ring(T.at)), front = sides[0], wing = T === TEA.wing;
     const depth = sides[1].len, head = T.eave - .22, half = depth / 2 + T.over;
     deck(plan.ring(T.at), sides, T.deck);
     sides.forEach((f, i) => {
@@ -209,12 +236,13 @@ export function drawTeaGarden(record, datum, bottom, api) {
     bar(front, [half - T.over - .2, T.eave + T.rise - .02, -depth / 2], [front.len - half + T.over + .2, T.eave + T.rise - .02, -depth / 2], .11, .14, CANE2, CANE);
     soffit(front, front.len, depth, T.over, T.eave - .03);
     // closed at the back with split bamboo, a pale paling behind the tables
+    if (wing) { curtain(front, .15, front.len - .15, T.deck + .5, head, .03); continue; }
     sides[2].panel(0, sides[2].len, T.deck, head, TIE, -.07);
     sides[2].panel(sides[2].len, 0, T.deck, head, DARK, -.1);
     if (!light) for (let i = 0, n = Math.round(sides[2].len / .3); i < n; i++) sides[2].panel(sides[2].len - i * .3 - .05, sides[2].len - i * .3 - .2, 1, 1.9, CREAM, -.11);
-    // striped curtains: one let down across the first bay, one drawn back farther along
-    curtain(front, .1, 3.9, T.deck + .35, head, .03);
-    curtain(front, 7.6, 8.9, T.deck + 1.1, head, .03);
+    // a second striped curtain drawn back farther along
+    curtain(front, 9.6, 10.9, T.deck + 1.1, head, .03);
+    }
   }
 
   // ---- the two-storey house: its gable to the water, its open front to the north ----
@@ -315,22 +343,19 @@ export function drawTeaGarden(record, datum, bottom, api) {
     if (!light) for (let k = 0; k <= 8; k++) f.box(c - .5 + k * .125 - .015, c - .5 + k * .125 + .015, .01, .035, 1.45, 2.1, WOOD);
   }
 
-  // ---- the striped canopy on poles before the house ----
+  // ---- the long canopy on poles before the house: a shelf of bark courses, striped cloth at its edge ----
   {
-    const sides = kit.frames(plan.ring(TEA.canopy)), f = sides[0], depth = sides[1].len;
-    for (const x of [.06, f.len / 2, f.len - .06]) for (const d of [-.06, -depth + .06]) kit.turned(f.P(x, d), [[foot, .045], [2.75, .04]], light ? 4 : 6, WOOD);
-    const n = Math.round(f.len / (light ? 1 : .2)), m = light ? 1 : 3;
-    for (let i = 0; i < n; i++) {
-      const a = i * f.len / n, b = (i + 1) * f.len / n, tint = i % 2 ? RED : CREAM;
-      // the cloth sags between its poles
-      for (let k = 0; k < m; k++) {
-        const u = k / m, v = (k + 1) / m, y = (t) => 2.72 - .3 * Math.sin(Math.PI * t) * (light ? 0 : .5);
-        const q = [[a, y(u), -depth * u], [b, y(u), -depth * u], [b, y(v), -depth * v], [a, y(v), -depth * v]];
-        f.face(tint, ...q);
-        if (!light) f.face(tint, ...q.map(([x, h, d]) => [x, h - .012, d]).reverse());
-      }
-      f.face(tint, [a, 2.5, .01], [b, 2.5, .01], [b, 2.72, .01], [a, 2.72, .01]);
+    const sides = kit.frames(plan.ring(TEA.canopy)), f = sides[0], depth = sides[1].len, hi = 2.95, lo = 2.5;
+    for (const x of [.06, f.len * .34, f.len * .67, f.len - .06]) kit.turned(f.P(x, -.06), [[foot, .05], [lo, .045]], light ? 4 : 6, WOOD);
+    const m = light ? 1 : 6, y = (t) => lo + (hi - lo) * t;
+    for (let k = 0; k < m; k++) {
+      const a = k / m, b = (k + 1) / m, up = light ? 0 : .028;
+      f.face(SHINGLE, [0, y(a) + up, -depth * a], [f.len, y(a) + up, -depth * a], [f.len, y(b), -depth * b], [0, y(b), -depth * b]);
+      if (!light) f.face('#504a3f', [0, y(a) - .03, -depth * a], [f.len, y(a) - .03, -depth * a], [f.len, y(a) + up, -depth * a], [0, y(a) + up, -depth * a]);
     }
+    f.face(DARK, [0, hi - .04, -depth], [f.len, hi - .04, -depth], [f.len, lo - .04, 0], [0, lo - .04, 0]);
+    awning(f, lo + .02, .28, .75);
+    awning(sides[3], lo + .02, .28, .6);
   }
 
   // ---- small things on the grass ----
@@ -374,4 +399,16 @@ export function drawTeaGarden(record, datum, bottom, api) {
   // ---- bamboo: the hurdles by the landing, then canes along the shore and round the back ----
   for (const [a, b] of TEA.hurdles) canes(kit.frame(plan.W(...a), plan.W(...b)), foot, .95, .24);
   for (let i = 1; i < TEA.fence.length; i++) canes(kit.frame(plan.W(...TEA.fence[i - 1]), plan.W(...TEA.fence[i])), foot, 1.3, .2);
+  for (let i = 1; i < TEA.runs.length; i++) {
+    const [x0, y0, top] = TEA.runs[i - 1], [x1, y1] = TEA.runs[i];
+    canes(kit.frame(plan.W(x0, y0), plan.W(x1, y1)), top - 1.9, top, .2);
+  }
+
+  // ---- the landing stage: a low floor of planks on short posts ----
+  {
+    const { from, to, width, deck: h } = TEA.stage, f = kit.frame(plan.W(...from), plan.W(...to)), n = light ? 1 : Math.round(f.len / .28);
+    for (let i = 0; i < n; i++) f.box(i * f.len / n, (i + 1) * f.len / n - (light ? 0 : .02), -width, 0, h - .07, h, i % 5 === 2 ? WOOD : PLANK);
+    for (const d of [-width + .12, -.2]) f.box(0, f.len, d, d + .1, h - .22, h - .07, DARK);
+    for (let x = .9; x < f.len; x += 2.2) for (const d of [-width, .02]) f.box(x, x + .12, d, d + .1, TEA.water.bed, h + .12, WOOD);
+  }
 }

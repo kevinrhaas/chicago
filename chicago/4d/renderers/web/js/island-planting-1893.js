@@ -5,6 +5,9 @@ const turn=2*PI;
 const gold=PI*(3-Math.sqrt(5));
 const reeds=['#809144','#617836','#94a54d','#638337','#b1ac5b'];
 const leaves=['#7c9a59','#9caf75','#719359','#75906d','#a9ba84'];
+// Plate 57's banks are dark and even in tone, so the cut sprays stay in a narrow range.
+const sunlit=['#68814a','#748c55','#5f7a45','#6c7f50','#7c905a'];
+const shaded=['#4c6739','#56703f','#4a6337','#5c7647','#527040'];
 const shade=['#445e34','#53703f','#5e8144','#3b5b38','#6e8845'];
 
 // Unequal clumps of upright and bowed blades. Darker, tightly packed
@@ -77,6 +80,61 @@ function thicket(x,z,h,i,light,tri) {
     const tint=t>.42+.3*k?leaves:shade;
     tri([...at(-.03,-width,0),-1,0],[...at(-.03,width,.02*k),1,0],
       [...at(length*.5,sweep*length,up*length),0,1],tint[(i+j)%5]);
+  }
+}
+
+// Full detail (T-4953). Official Views plates 54 and 57 show fine-leaved
+// thickets, closed from the rushes to their tips. Each card is a whole twig of
+// some sixty leaves cut in the planting shader, so a bank four metres high keeps
+// leaves of a hand's length at a quarter of the triangles of single blades.
+function twig(tri,[x,y,z],[ax,ay,az],[bx,by,bz],length,half,tint) {
+  const p=(w,v)=>[x+ax*length*v+bx*half*w,y+ay*length*v+by*half*w,z+az*length*v+bz*half*w,w,20+v];
+  tri(p(-1,0),p(1,0),p(1,1),tint); tri(p(-1,0),p(1,1),p(-1,1),tint);
+}
+export function thicketFull(close,tall,{tri,taper}) {
+  const n=close?(tall?11:8):(tall?9:7), cards=close?(tall?17:10):(tall?9:6);
+  for(let i=0;i<n;i++) {
+    const a=i*gold+.4, r=(tall?.62:.58)*Math.sqrt((i+.3)/n), c=cos(a), s=sin(a);
+    const h=(.97-.5*r*r)*(1+.07*sin(i*4.7)), x=.1+r*c, z=r*s, R=(tall?.2:.25)+.03*cos(i*5);
+    if(close) taper(.09*c,.09*s,-.1,h,.016,.016,.3,'#635738',3,x-.09*c,z-.09*s,false);
+    // a dark heart, so no daylight shows between the twigs
+    const ring=(j,k,y)=>{ const b=i+turn*(j%5)/5; return [x*(.72+.28*k)+R*k*cos(b),h*y+.03*sin(5*b+i),z*(.72+.28*k)+R*k*sin(b)]; };
+    for(let j=0;j<5;j++) {
+      const u=ring(j,.66,.32),v=ring(j+1,.66,.32),p=ring(j,.45,.68),q=ring(j+1,.45,.68);
+      tri(u,p,q,'#3c5533'); tri(u,q,v,'#3a5232'); tri(p,[x,h*.8,z],q,'#425c38');
+      if(close||j%2) tri(v,[x*.55,-.04,z*.55],u,'#2f4530');
+    }
+    for(let j=0;j<cards;j++) {
+      const t=(j+.5)/cards, b=j*gold+i*1.9, k=sin(j*12.9+i*78.2), C=cos(b), S=sin(b);
+      const d=R*(1.05+.2*k)*Math.sqrt(Math.max(.05,1-((t-.3)/.76)**2)), pull=.74+.26*Math.min(1,t/.45);
+      // The sprays face outward round the clump. The tips stand up, and low ones hang over the rushes.
+      const rise=t>.3?1:-.8, out=t>.3?.3+.35*(1-t):.55, lean=.5*k, g=Math.hypot(out,rise,lean);
+      const e=[(out*C-lean*S)/g,rise/g,(out*S+lean*C)/g], m=.45*sin(b*3+i);
+      // across the spray: the tangent, turned a little so neighbours do not line up
+      const q=[-S*cos(m)+C*sin(m),0,C*cos(m)+S*sin(m)], w=q[0]*e[0]+q[2]*e[2], v=[q[0]-w*e[0],-w*e[1],q[2]-w*e[2]], n1=Math.hypot(...v)||1;
+      const size=(tall?.27:.37)*(close?1:1.3)*(1+.2*k);
+      twig(tri,[x*pull+d*.8*C,Math.max(.03,h*(.02+.8*t)-(rise>0?0:-.12)),z*pull+d*.8*S],e,v.map(o=>o/n1),size,size*.62,
+        (t>.62+.3*k?sunlit:shaded)[(i*3+j)%5]);
+    }
+  }
+}
+
+// Past eighty metres a shrub or a thicket is some twenty pixels tall: a few lumps,
+// each a dark heart under eight large twigs, in the same place and height as the nearer models.
+export function mound(tall,{tri}) {
+  const n=tall?9:6;
+  for(let i=0;i<n;i++) {
+    const a=i*gold+.4, r=(tall?.62:.5)*Math.sqrt((i+.3)/n), c=cos(a), s=sin(a);
+    const h=(.97-.55*r*r)*(1+.07*sin(i*4.7)), x=(tall?.1:.04)+r*c, z=r*s, R=.28+.03*cos(i*5);
+    for(let j=0;j<4;j++) {
+      const at=k=>{ const b=i+turn*(k%4)/4; return [x+R*.95*cos(b),h*.4,z+R*.95*sin(b)]; }, u=at(j), v=at(j+1);
+      tri(u,[x,h*.84,z],v,'#3c5533'); tri(v,[x*.7,-.03,z*.7],u,'#2f4530');
+    }
+    for(let j=0;j<8;j++) {
+      const t=(j+.5)/8, b=j*gold+i*1.9, k=sin(j*12.9+i*78.2), C=cos(b), S=sin(b), d=R*Math.sqrt(Math.max(.05,1-((t-.3)/.76)**2));
+      const out=.3+.35*(1-t), g=Math.hypot(out,1), size=.38*(1+.2*k);
+      twig(tri,[x+d*.75*C,Math.max(0,h*(.02+.72*t)),z+d*.75*S],[out*C/g,1/g,out*S/g],[-S,0,C],size,size*.72,(t>.55+.3*k?sunlit:shaded)[(i*3+j)%5]);
+    }
   }
 }
 

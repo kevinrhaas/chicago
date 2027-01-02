@@ -29,10 +29,15 @@ const corners={
   agriculture_hall:[4841,3182],illinois_building:[3502,1139],
   agriculture_fire_guard:[4814,2997],la_rabida_convent:[4995,3023],
   wooded_island_booth:[3554,1530],australian_squatters_hut:[3704,2456],
-  foreign_japan:[3557,1584],
 };
+// T-4953: plates 54, 55 and 57 turn Ho-o-den thirteen degrees from the survey's grid, so no
+// corner can sit on the survey's own. Its south pavilion keeps the surveyed centre.
+{
+  const pts=sites.find(b=>b.id==='foreign_japan').parts[3].pts, mean=k=>pts.reduce((s,p)=>s+p[k]/4,0);
+  assert.ok(Math.hypot(mean(0)-4485.1,mean(1)+11204.9)<3,'foreign_japan clipped or moved');
+}
 let samples=0;
-for(const id of [...Object.keys(corners),'peristyle']) {
+for(const id of [...Object.keys(corners),'foreign_japan','peristyle']) {
   const site=sites.find(b=>b.id===id);
   assert.ok(site,id);
   if(corners[id]) {

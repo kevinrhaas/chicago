@@ -61,7 +61,9 @@ for (const {a,b,width,id} of islandCrossings) {
 for (const [kind,e,n,h] of rows) {
   assert.ok(field.sample(e,n)>field.meta.water_surface_m,kind+' in lagoon');
   // Lamp bases have a radius of .043 times the pole height.
-  const radius = kind==='deciduous' ? .75 : kind==='flowerbed' ? 1.05 : kind==='globe' ? .22 : h;
+  // Plate 55 sets the chain posts on the walk's edge and the benches just inside it, backs to the grass.
+  const radius = kind==='deciduous' ? .75 : kind==='flowerbed' ? 1.05 : kind==='globe' ? .22 : kind==='rope' ? .06 : kind==='bench' ? -.6
+    : kind==='willow' ? h*.4 : kind==='kiosk' ? h*.4 : h;
   for (const {line,width_m,name} of corridors) {
     for (let i=1;i<line.length;i++) {
       const [x,z]=line[i-1], dx=line[i][0]-x, dz=line[i][1]-z;
@@ -75,7 +77,9 @@ for (const detail of ['full','light']) {
   const garden = furnishFair(fringe,field.sample,null,detail,'1893');
   assert.equal(garden.footprints.length+garden.decks.length,0);
   const meshes=garden.meshes.filter(m=>m.name.startsWith('context:fair:furnishing:'));
-  assert.equal(meshes.length,4,'two species in two instanced tiers');
+  // Full draws the tall waterside willows of plates 54 and 57 as their own thicket.
+  // In Full, willows past eighty metres take a lighter third form.
+  assert.equal(meshes.length,detail==='full'?8:4,'each fringe plant in its instanced tiers');
   for (const m of meshes) {
     const {position,normal,fairPlant,gardenLeaf}=m.geometry.attributes;
     for (const attr of [position,normal,fairPlant,gardenLeaf]) {
@@ -159,11 +163,12 @@ const terrace=[
 ];
 const views=[
   [[4482,-11407],terrace], [[4480,-11397],terrace],
-  [[4499.04,-11178.49],[[4490,-11178.5,2], [4490,-11178.5,7], [4486,-11165,2.4], [4486,-11196,2.4]]],
-  [[4501.98,-11208.35],[[4490,-11205,2], [4490,-11205,6.5], [4486,-11195,2.4]]],
-  [[4485.09,-11216.42],[[4481,-11208,2], [4485,-11208,2], [4489,-11208,2]]],
+  // T-4953: three stands round Ho-o-den, turned with the building to agree with plates 54, 55 and 57.
+  [[4496.7,-11174.03],[[4487.64,-11176.15,2], [4487.64,-11176.15,7], [4478.92,-11163.46,2.4], [4485.76,-11192.67,2.4]]],
+  [[4500.2,-11209],[[4491.82,-11201,2], [4491.82,-11201,6.5], [4485.76,-11192.67,2.4]]],
+  [[4484.2,-11224.6],[[4483.86,-11207.8,2], [4486.97,-11207.07,2], [4490.19,-11206.32,2]]],
 ];
-for(const [e,n] of [[4485.09,-11216.42],[4501.98,-11208.35],[4499.04,-11178.49]]) {
+for(const [e,n] of [[4484.2,-11224.6],[4500.2,-11209],[4496.7,-11174.03]]) {
   assert.ok(rows.every(([k,x,y])=>k!=='deciduous'||Math.hypot(e-x,n-y)>3),'trunk at pavilion stop');
 }
 const frame=rows.filter(([,e,n])=>e<4520 && (n>-11230 && n<-11140 || n>-11435 && n<-11365));
@@ -197,10 +202,10 @@ for(const detail of ['full','light']) {
     const proxy=new Mesh(m.geometry,m.material);
     return (x,y)=>new Raycaster(new Vector3(x,y,1),new Vector3(0,0,-1)).intersectObject(proxy).length>0;
   };
-  const bench=shape('bench',3), chain=shape('rope',2);
+  const bench=shape('bench',2), chain=shape('rope',5);
   assert.ok(bench(.35,.64) && !bench(.35,.77) && bench(.35,.86));
   assert.ok(bench(0,.4) && !bench(.4,.4));
   assert.ok(chain(0,.82) && chain(.245,.65) && !chain(.245,.86));
-  console.log(detail,views.reduce((n,[,targets])=>n+targets.length,0),'clear views, three open-frame seats, two hanging barriers');
+  console.log(detail,views.reduce((n,[,targets])=>n+targets.length,0),'clear views, two open-frame seats, five hanging chains');
   trees.dispose();
 }

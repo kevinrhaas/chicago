@@ -69,7 +69,7 @@ const districts = {
     ['electricity_building',4747.95,-11935.44,337.8,14],
     ['manufactures_liberal_arts',4773.52,-11625.27,66.95,38],
     ['fisheries',4640.88,-10978.39,157.75,13],
-    ['foreign_japan',4485.09,-11216.42,0,8],
+    ['foreign_japan',4484.2,-11224.6,10,8],
     ['marine_cafe',4538.73,-11040.39,337.8,10],
     ['midway_30',4108.92,-11069.7,0,10],
     ['midway_11',2862.64,-11125.4,180,12],
@@ -133,8 +133,8 @@ const frontages = {
   '1893': [
     ['fisheries',4675,-11069,350.3,15,'south'],
     ['fisheries',4570.07,-11044.33,107,10,'arcade'],
-    ['foreign_japan',4499.04,-11178.49,270,19,'east'],
-    ['foreign_japan',4501.98,-11208.35,286,15,'wing'],
+    ['foreign_japan',4496.7,-11174.03,257,19,'east'],
+    ['foreign_japan',4500.2,-11209,312,15,'wing'],
     ['illinois_building',4388.6,-11004,0,19,'south'],
     ['illinois_building',4469.08,-10922.47,302.2,28,'east']
   ],

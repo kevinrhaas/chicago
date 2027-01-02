@@ -455,73 +455,85 @@ export function drawGovernment(record, datum, bottom, { light, strip, vertex, sl
     eagle(f,0,19.81,.77);
   }
 
-  // At the original survey height the lantern is 55 px low in Werner’s
-  // view. Keeping the western wall and camera fixed puts its foot and tip
-  // near 50.8 and 61.2 m. See ELEVATIONS.md for the two control points.
+  // The drum, dome and lantern follow Official Views plate 54, taken from the Woman's
+  // Building roof and solved against this hall, Manufactures and the shore (T-4953). One pixel of
+  // the scan is 53 mm at the dome. Werner's oblique view, used before, sets the same profile about
+  // 7 m lower at the tip; its camera was never solved.
   function rotunda() {
-    const plan=drum.pts.map(local), count=plan.length;
-    const scaled=k=>plan.map(([x,z])=>[x*k,z*k]);
-    walls(plan,drum.base_m,31.109,stone);
-    // Round-headed lights around the drum, below the projecting cornice.
-    for(let i=0;i<count;i++) {
-      const [x,z]=plan[i], [a,b]=plan[(i+1)%count];
-      const len=Math.hypot(a-x,b-z);
-      const f=front(x,z,(a-x)/len,(b-z)/len);
-      f.relief(-.27,.28,-.46,.24,15.482,30.435,rim);
+    const plan=drum.pts.map(local), R=Math.min(...plan.map((q,i)=>{ const r=plan[(i+1)%plan.length]; return Math.hypot((q[0]+r[0])/2,(q[1]+r[1])/2); }));
+    // Sixteen bays. In plate 54 a rib stands 2 degrees left of the line to the camera.
+    const count=16, facing=local([4325.93,-11143.49]), turn=Math.atan2(facing[1],facing[0])-.038;
+    const radial=(r,k,n=count)=>{ const a=turn+2*pi*k/n; return [r*Math.cos(a),r*Math.sin(a)]; };
+    const circle=(r,n=count)=>Array.from({length:n},(_,k)=>radial(r,k,n));
+    const C=Math.cos(pi/count), shell=17.45, walls1=(r,y,h,c,cap)=>walls(circle(r),y,h,c,cap);
+    walls1(18.2,drum.base_m,23.9,stone); walls1(18.35,23.9,24.5,rim,ivory);
+    walls1(17.75,24.4,33.3,stone);
+    for(let k=0;k<count;k++) {
+      const [x,z]=radial(17.75,k),[a,b]=radial(17.75,k+1), len=Math.hypot(a-x,b-z), f=front(x,z,(a-x)/len,(b-z)/len);
+      // Paired round-headed lights between coupled half columns, and an open view through them.
       for(const s of signs) {
-        const center=len/2+s*1.19;
-        f.glazed(center-.92,center+.92,-.075,16.557,26.686);
-        f.arch(center,-.08,26.673,.92,pane,rim,.18,light?4:8);
-        f.panel(center-.93,center+.93,-.1,25.157,25.501,ivory);
+        const u=len/2+s*1.22;
+        f.glazed(u-.98,u+.98,-.07,24.95,29.9); f.arch(u,-.08,29.9,.98,pane,rim,.2,light?4:8);
+        f.panel(u-1.02,u+1.02,-.1,29.55,29.85,ivory);
+        if(!light) f.relief(len/2+s*2.5-.17,len/2+s*2.5+.17,-.16,.02,24.5,31.3,ivory,false);
       }
-      if(!light) {
-        f.panel(.39,len-.39,-.18,28.919,29.429,shade);
-        f.relief(-.39,.39,-.61,.3,28.271,29.346,ivory);
+      if(!light) { f.relief(len/2-.17,len/2+.17,-.16,.02,24.5,31.3,ivory,false); f.panel(.5,len-.5,-.05,31.95,32.5,shade); }
+      f.relief(-.5,.5,-.42,.25,24.5,32.1,ivory,false); f.relief(-.66,.66,-.62,.3,31.5,32.6,rim);
+      // The pedestal on each joint carries the rib over the pale blocking course.
+      f.relief(-.55,.55,-.34,.5,33.9,35.7,ivory); if(!light) f.relief(-.66,.66,-.44,.4,35.3,35.75,rim);
+    }
+    walls1(18.15,32.5,33.1,rim); walls1(18.5,33.1,33.65,ivory,ivory); walls1(17.6,33.6,35.5,ivory,rim);
+    // Smooth dark shell to a belt of round windows, then a paler cap between two mouldings.
+    const low=smoothProfile([[35.5,17.45],[38.2,17.2],[41.4,16.4],[44.5,15.15]],light?1:3);
+    const mid=[[44.5,15.15],[47.6,13.3]], up=smoothProfile([[47.6,13.3],[50.2,10.55],[52.6,7.1],[54.6,3.95]],light?1:3);
+    const tone=new Map([[low,drum.roof],[mid,drum.roof],[up,roof]]);
+    for(const course of [low,mid,up]) for(let j=1;j<course.length;j++) {
+      const [y,r]=course[j-1],[h,t]=course[j], n=light?count:count*2;
+      const A=circle(r/Math.cos(pi/n),n),B=circle(t/Math.cos(pi/n),n); band(A,B,y,h,tone.get(course));
+      for(let k=0;k<count;k++) {
+        const g=turn+2*pi*k/count, c=Math.cos(g), q=Math.sin(g), w=.19;
+        const P=(u,v,d)=>[(u/Math.cos(pi/n)+d)*c-v*q,0,(u/Math.cos(pi/n)+d)*q+v*c], at3=(u,v,d,Y)=>{ const o=P(u,v,d); o[1]=Y; return o; };
+        face(ivory,at3(t,w,.14,h),at3(t,-w,.14,h),at3(r,-w,.14,y),at3(r,w,.14,y));
+        if(!light) { face(shade,at3(t,w,-.02,h),at3(t,w,.14,h),at3(r,w,.14,y),at3(r,w,-.02,y)); face(shade,at3(t,-w,.14,h),at3(t,-w,-.02,h),at3(r,-w,-.02,y),at3(r,-w,.14,y)); }
       }
     }
-    walls(scaled(1.042),29.966,31.0,rim,ivory);
-    const cap=50.8;
-    // T-4576. Six straight courses broke the outline at every measured point (23 degrees at
-    // two of them). Curve the shell through the same points, three courses (Light two) to a span,
-    // above the upright copper band; the ribs follow. (Curved in metres on the 18.4 m radius.)
-    const profile=[[30.972,1],...smoothProfile([[33.054,.995],[40.701,.909],[44.639,.812],[47.864,.622],
-      [50.341,.402],[cap,.235]].map(([y,k])=>[y,k*18.4]),light?2:3).map(([y,r])=>[y,r/18.4])];
-    for(let j=1;j<profile.length;j++) {
-      const [y,r]=profile[j-1], [h,t]=profile[j];
-      band(scaled(r),scaled(t),y,h,j===1?copper:drum.roof);
-      for(const [x,z] of plan) {
-        const rib=(u,w,k)=>[x*(k+.005)-z*u,w,z*(k+.005)+x*u];
-        face(rim,rib(-.011,y,r),rib(.011,y,r),rib(.011,h,t),rib(-.011,h,t));
+    for(const [y,r] of [[44.35,15.36],[47.5,13.5]]) { walls1(r/C,y,y+.28,rim,light?undefined:ivory); }
+    // Round windows in scrolled frames, one to a bay.
+    for(let k=0;k<count;k++) {
+      const g=turn+2*pi*(k+.5)/count, f=front(15.55*Math.cos(g),15.55*Math.sin(g),-Math.sin(g),Math.cos(g));
+      const hood=light?6:12, r=1.42, y=46.1, back=2.6;
+      const p=(a,R,d)=>f.p(R*Math.cos(a),y+R*Math.sin(a),d);
+      for(let i=0;i<hood;i++) {
+        const a=pi*i/hood,b=pi*(i+1)/hood;
+        face(stone,p(a,r,0),p(a,r,back),p(b,r,back),p(b,r,0));
+        face(rim,p(b,1.02,-.02),p(a,1.02,-.02),p(a,r,0),p(b,r,0));
       }
+      f.panel(-r,r,0,44.65,y,stone);
+      for(const q of signs) { const e=[f.p(q*r,44.65,0),f.p(q*r,44.65,back),f.p(q*r,y,back),f.p(q*r,y,0)]; face(stone,...(q>0?e:e.reverse())); }
+      f.bullseye(0,y,-.07,.92);
+      if(!light) { f.box(-.28,.28,-.1,.5,y+r-.05,y+r+.5,ivory); for(const q of signs) f.box(q*1.62-.3,q*1.62+.3,-.02,.9,44.65,45.35,ivory); }
     }
-    // Gabled round vents span the joints between the ribs.
-    for(let i=0;i<count;i++) {
-      const [x,z]=plan[i], [a,b]=plan[(i+1)%count];
-      const len=Math.hypot(a-x,b-z);
-      const f=front((x+a)*.456,(z+b)*.456,(a-x)/len,(b-z)/len);
-      f.box(-1.69,1.69,-.12,2.45,40.628,43.503,stone);
-      f.bullseye(0,42.332,-.23,.88);
-      if (!light) f.panel(-1.92,1.92,-.26,40.483,40.906,rim);
-      face(warm,f.p(-1.94,43.467,-.18),f.p(1.94,43.467,-.18),f.p(0,45.376,-.18));
-      if(!light) {
-        const ridge=f.p(0,45.376,-.18), back=f.p(0,45.376,2.66);
-        for(const s of signs) {
-          const edge=f.p(1.94*s,43.467,-.18), rear=f.p(1.94*s,43.467,2.66);
-          if(s>0) face(rim,ridge,edge,rear,back); else face(rim,back,rear,edge,ridge);
-        }
-      }
+    // The lantern: a corbelled gallery with a rail, a ring of columns and a small ribbed dome.
+    const turnTo=(rows,n)=>{ for(let j=1;j<rows.length;j++) { const [y,r,c]=rows[j-1],[h,t]=rows[j]; if(h-y<.005) continue; band(circle(r,n),circle(t,n),y,h,c); } };
+    const n=light?8:16;
+    turnTo([[54.4,4.15,rim],[55.0,4.0,shade],[55.5,3.85,rim],[56.3,4.45,ivory],[56.7,4.5,ivory]],n);
+    slab(circle(4.5,n).map(q=>at(...q)),datum+56.7,ivory);
+    turnTo([[57.55,4.42,shade],[57.7,4.42,shade]],n); turnTo([[57.7,4.34,shade],[57.55,4.34,shade]].reverse(),n);
+    if(!light) for(let k=0;k<n*2;k++) { const [x,z]=radial(4.38,k,n*2); mast(x,z,.035,56.7,57.6,shade,4); }
+    turnTo([[56.7,3.1,shade],[58.3,3.0,rim],[58.7,2.95,rim]],n); slab(circle(2.95,n).map(q=>at(...q)),datum+58.7,ivory);
+    walls(circle(1.95,n),58.7,62.3,pane);
+    for(let k=0;k<(light?8:12);k++) { const m=light?8:12, [x,z]=radial(2.55,k+.5,m); mast(x,z,.25,58.7,62.3,ivory,light?4:7); }
+    turnTo([[62.25,2.75,rim],[62.9,2.8,ivory],[63.3,3.1,ivory],[63.6,3.1,ivory]],n);
+    slab(circle(3.1,n).map(q=>at(...q)),datum+63.6,ivory);
+    turnTo([[63.6,2.62,ivory],[64.9,2.55,ivory]],n);
+    const crown=smoothProfile([[64.9,2.5],[66.2,2.32],[67.5,1.65],[68.4,.42]],light?1:2).map(([y,r])=>[y,r,roof]);
+    turnTo(crown,n);
+    if(!light) for(let j=1;j<crown.length;j++) for(let k=0;k<8;k++) {
+      const [y,r]=crown[j-1],[h,t]=crown[j], g=turn+2*pi*k/8,c=Math.cos(g),q=Math.sin(g);
+      const P=(R,v,Y)=>[(R+.06)*c-v*q,Y,(R+.06)*q+v*c]; face(ivory,P(t,.08,h),P(t,-.08,h),P(r,-.08,y),P(r,.08,y));
     }
-    // A narrow colonnaded lantern crowns the dome.
-    const upper=lantern.pts.map(local), n=upper.length, top=61.2;
-    walls(scaled(.244),cap-.32,cap+.61,shade,ivory);
-    walls(ring(0,0,2.29,2.29,n),cap+.52,top-2.78,pane);
-    for(const [x,z] of upper) mast(x*.87,z*.87,.216,cap+.54,top-2.81,ivory,light?4:6);
-    walls(upper,top-3.03,top-2.47,rim,ivory);
-    const lower=ring(0,0,2.81,2.81,n), high=ring(0,0,1.98,1.98,n);
-    band(lower,high,top-2.44,top-1.12,copper);
-    peak(high.map(u=>at(...u)),datum+top-1.12,at(0,0),datum+top-.21,roof);
-    mast(0,0,.17,top-.39,top,gold);
-    flag(0,0,top-.05,7.05);
+    turnTo([[68.35,.42,gold],[69.3,.2,gold],[69.5,.2,gold],[69.75,.5,gold],[70.05,.58,gold],[70.35,.5,gold],[70.6,.1,gold]],light?6:10);
+    flag(0,0,70.5,10.4);
   }
 
   // The north and south entrances have arcaded connectors under small

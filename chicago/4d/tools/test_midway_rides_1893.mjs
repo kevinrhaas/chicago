@@ -78,7 +78,7 @@ for(const [name,{fn,id,box}] of Object.entries(rides)) {
   const boards=[...tints].filter(([tint])=>reads(tint)==='boards').reduce((sum,[,k])=>sum+k,0);
   assert.ok(boards>full.v.length*.5,`${name}: most of the ride reads as sawn boards (${boards} of ${full.v.length})`);
   // The stacks are round flues: a ring of at least eight (Light) or twelve (Full) corners at the mouth.
-  const [fe,fnn,fr]=name==='ice' ? [3212,-11176.5,.34*1.08] : [2922.5+16,-11062+12,.29*1.08];
+  const [fe,fnn,fr]=name==='ice' ? [3123.6,-11173.4,.72*1.08] : [2922.5+16,-11062+12,.29*1.08];
   for(const [tier,least] of [[full,12],[light,8]]){
     const top=Math.max(...tier.v.filter(([e,n])=>Math.hypot(e-fe,n-fnn)<fr+.01).map(q=>q[2]));
     const mouth=new Set(tier.v.filter(([e,n,y])=>y===top && Math.abs(Math.hypot(e-fe,n-fnn)-fr)<1e-6)

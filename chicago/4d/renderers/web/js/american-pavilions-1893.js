@@ -970,27 +970,29 @@ function drawBrazil(...args) {
   }
 
   // Recessed drum with standing seams along the upper dome.
-  const drum=oval(centre,5.47,5.47,light?12:20);
+const pale='#e7e4da';
+    const drum=oval(centre,5.47,5.47,light?12:20);
   loft(drum,[1,12.75],[1,16.55,white],[1.03,16.72,shade],[1.03,16.99,white],
-    [.95,19.01,lead],[.75,20.93,lead],[.44,22.18,lead],[.22,22.52,lead],
-    [.23,22.8,stone],[.16,23,white],[.14,23.55,stone],[.05,23.96,brass]);
+    // Official Views plate 49: a smooth pale dome with a flared lip, a ringed collar and an urn.
+    [.95,19.01,pale],[.79,20.6,pale],[.5,21.72,pale],[.53,21.82,white],[.34,22.2,pale],
+    [.31,22.42,pale],[.33,22.56,white],[.19,22.9,pale],[.13,23.15,white],[.19,23.62,pale],[.2,23.78,white],[.05,23.96,white]);
   for(let k=0;k<drum.length;k++) {
     const {w,panel,face}=frame(k,drum);
     panel(-w*.38,w*.38,-.04,15.05,16.17,shade);
     if(!light) panel(-w*.33,w*.33,-.063,15.16,16.08,stone);
-    const arc=[[1.03,16.99],[.95,19.01],[.75,20.93],[.44,22.18],[.22,22.52]];
+    const arc=[[1.03,16.99],[.95,19.01],[.79,20.6],[.5,21.72]];
     const rib=(i,s)=>[s*.044,arc[i][1],(1-arc[i][0])*5.47*Math.cos(pi/drum.length)-.043];
-    for(let j=0;j<4;j++) face(iron,rib(j,-1),rib(j,1),rib(j+1,1),rib(j+1,-1));
+    for(let j=0;j<3;j++) face(shade,rib(j,-1),rib(j,1),rib(j+1,1),rib(j+1,-1));
     // Four raised oval surrounds between the ribs, each sloping with
     // the first two courses of the dome. Keep their faces above the lead.
     if(k%(drum.length/4)===0) {
       const at=(j,r,d)=>{
         const y=19.04+r*.81*Math.sin(pi*j/8);
-        const z=(y<19.01?.08*(y-16.99)/2.02-.03:.05+.2*(y-19.01)/1.92);
+        const z=(y<19.01?.08*(y-16.99)/2.02-.03:.05+.16*(y-19.01)/1.59);
         return [r*.578*Math.cos(pi*j/8),y,5.47*Math.cos(pi/drum.length)*z-d];
       };
       for(let j=0;j<16;j++) {
-        face(iron,at(j,0,.13),at(j,1,.13),at(j+1,1,.13));
+        face(stone,at(j,0,.13),at(j,1,.13),at(j+1,1,.13));
         face(white,at(j,1,.13),at(j,1.23,.26),at(j+1,1.23,.26),at(j+1,1,.13));
         face(stone,at(j,1.23,.26),at(j,1.23,0),at(j+1,1.23,0),at(j+1,1.23,.26));
       }
@@ -1041,10 +1043,10 @@ function drawBrazil(...args) {
     // heights, over the eight-sided cornice the posts carry.
     const leads=[[1,18.38],[.82,19.16],[.49,19.77],[.16,19.94]];
     if(light) loft(top,[1.11,17.86],[1.16,18.23,stone],[1,18.38,white],
-      ...leads.slice(1).map(([k,y])=>[k,y,lead]));
+      ...leads.slice(1).map(([k,y])=>[k,y,pale]));
     else {
       loft(top,[1.11,17.86],[1.16,18.23,stone],[1,18.38,white]);
-      loft(oval(p,1.47,1.47,16),leads[0],...sprung(leads,3,()=>lead));
+      loft(oval(p,1.47,1.47,16),leads[0],...sprung(leads,3,()=>pale));
     }
     finial(p,19.94,.22);
     flag(p,20.42,1.41,['#315940'],{tip:0});

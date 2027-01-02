@@ -7,7 +7,7 @@ The fair represents July 1. A photograph of the exposition can establish a shape
 | Fisheries | 4586.28 | −11050.61 | 68° | Look level from above the west gallery at the drum |
 | Illinois | 4388.86 | −10989.68 | 0° | Look up 22° from the south walk |
 | Café de la Marine | 4537.75 | −11048.43 | 347° | Look up 12° from the water side toward the braces |
-| Hō-ō-den | 4501.98 | −11208.35 | 286° | Look down 4° on the east path |
+| Hō-ō-den | 4500.20 | −11209.00 | 314° | Look down 4° on the east path |
 | Rose beds | 4556.80 | −11503.89 | 90° | Look down 21° toward the red flowers |
 | Court of Honor | 4978.46 | −12017.95 | 156° | Look along the row of tubs |
 
@@ -34,6 +34,12 @@ In both tiers look for the paired lights, flaring capitals and small eyes below 
 [Official Views 55](https://www.gutenberg.org/files/22847/22847-h/images/055.jpg) shows low, uneven borders following the walks at the Ho-o-den. [Plate 57](https://www.gutenberg.org/files/22847/22847-h/images/057.jpg) shows the island’s layered planting at lagoon scale. [Flinn, pp. 81–82](https://archive.org/details/officialguidetow00flin/page/81/mode/2up) includes tea roses in July’s program. The double petals take inspiration from that program. The photos cannot resolve individual plants in the Rose Garden on July 1. Cultivars, spacing, heights, opening stages and colors remain estimates.
 
 All 81 mapped beds retain their footprints and existing tints. Irregular groups of taller and lower blooms share the same first 40 stem tips across distances. Of the 119 Full and 65 Light nearby flowers, 46 and 23 respectively have a cupped inner whorl. Lower shoots continue to support the veined leaves after the blossoms disappear. No material or batch changes.
+
+No photograph of the Rose Garden itself was found, so its beds stay as they were.
+
+## The east loop
+
+[Official Views 56](https://www.gutenberg.org/files/22847/22847-h/images/056.jpg) looks south-east from the island to the west front of the Manufactures Building. A low chain on dark posts runs along the far edge of a gravel walk. Behind it lie a mown strip, waist-high shrubs, a strip of lagoon and a low bank. A few young trees close the sides. The camera is solved on 22 banners and the middle entrance of that front, and it stands beside the island's east walk. The model follows the plate there: about 4 m between posts 0.63 m high, no tall trees across the view. Which shrubs and trees stood there is made up.
 
 ## Court of Honor palms
 

@@ -1,7 +1,7 @@
 {
  "place": "Ho-o-den and the Wooded Island shore",
  "record": "foreign_japan",
- "method": "Plate 54 is solved on the ridges, eaves and wall corners with the building free to turn. Plates 55 and 57 are placed by hand near a partial fit, close enough to read the outline of roofs, screens and planting but not to measure.",
+ "method": "Plates 54, 55 and 57 are fitted together on the building, with the Government and Horticultural buildings behind it as fixed marks, and the building free to move, turn and stretch. Plate 56 is solved on 22 banners and the middle entrance of the Manufactures front, on the line of cameras that fit, where the east walk of the island passes.",
  "views": [
   {
    "id": "official-views-54",
@@ -11,19 +11,37 @@
    "source_url": "https://www.gutenberg.org/files/22847/22847-h/images/054.jpg",
    "credit": "C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian Exposition, 1893, plate 54",
    "photo_sha256": "40a6f4741c51ba39a1121a3ace3450cbb2339d7ab9de1495c6436bbc609dd681",
-   "image_px": [4546, 3596],
-   "principal_px": [2273.0, 1798.0],
-   "focal_px": 11004.6,
-   "eye_en": [4271.818, -11139.645, 17.839],
-   "basis_right_up_forward": [
-    [-0.2018229, -0.9793769, 0.0094069],
-    [0.0241779, 0.0046196, 0.999697],
-    [0.9791236, -0.2019892, -0.0227469]
+   "image_px": [
+    4546,
+    3596
    ],
-   "points": 14,
-   "residual_px": {
-    "median": 18
-   },
+   "principal_px": [
+    2273.0,
+    1542.869
+   ],
+   "focal_px": 7700.647,
+   "eye_en": [
+    4325.934,
+    -11143.489,
+    18.241
+   ],
+   "basis_right_up_forward": [
+    [
+     -0.2359574,
+     -0.9717634,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     0.9717634,
+     -0.2359574,
+     0.0
+    ]
+   ],
    "note": "Taken from the roof garden of the Woman's Building. Clip everything nearer than 60 m when drawing this view."
   },
   {
@@ -34,19 +52,37 @@
    "source_url": "https://www.gutenberg.org/files/22847/22847-h/images/055.jpg",
    "credit": "C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian Exposition, 1893, plate 55",
    "photo_sha256": "b48be0f8769e589001acac3053f211e16df1986aaea2f80c4f71174c6c8e7726",
-   "image_px": [4596, 3618],
-   "principal_px": [2298.0, 1809.0],
-   "focal_px": 6000,
-   "eye_en": [4496.206, -11233.666, 4.334],
-   "basis_right_up_forward": [
-    [0.945276, 0.3262713, -0.00066],
-    [0.0134898, -0.0370616, 0.9992219],
-    [-0.3259929, 0.9445494, 0.0394348]
+   "image_px": [
+    4596,
+    3618
    ],
-   "points": 9,
-   "residual_px": {
-    "note": "approximate; roof line within about 100 px, ground line not fitted"
-   }
+   "principal_px": [
+    2298.0,
+    1809.0
+   ],
+   "focal_px": 9899.9,
+   "eye_en": [
+    4528.007,
+    -11259.628,
+    2.928
+   ],
+   "basis_right_up_forward": [
+    [
+     0.8206947,
+     0.5713653,
+     0.0013831
+    ],
+    [
+     0.0203045,
+     -0.0315838,
+     0.9992948
+    ],
+    [
+     -0.5710061,
+     0.8200879,
+     0.0375219
+    ]
+   ]
   },
   {
    "id": "official-views-57",
@@ -56,23 +92,81 @@
    "source_url": "https://www.gutenberg.org/files/22847/22847-h/images/057.jpg",
    "credit": "C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian Exposition, 1893, plate 57",
    "photo_sha256": "685bf89ca99d234dc39b6bc1af36365b33496c2dee56fd82aacd1b19318be751",
-   "image_px": [4596, 3618],
-   "principal_px": [2298.0, 1809.0],
-   "focal_px": 8198.9,
-   "eye_en": [4560.0, -11116.0, 5.04],
-   "basis_right_up_forward": [
-    [-0.7867489, 0.6172731, 0.0],
-    [0.006249, 0.0079647, 0.9999488],
-    [-0.6172415, -0.7867086, 0.0101235]
+   "image_px": [
+    4587,
+    3632
    ],
-   "points": 9,
-   "residual_px": {
-    "note": "approximate; within about 180 px"
-   }
+   "principal_px": [
+    2293.5,
+    1816.0
+   ],
+   "focal_px": 7425.9,
+   "eye_en": [
+    4561.45,
+    -11109.413,
+    3.857
+   ],
+   "basis_right_up_forward": [
+    [
+     -0.7967724,
+     0.6042765,
+     -0.0019079
+    ],
+    [
+     0.0083701,
+     0.0141934,
+     0.9998642
+    ],
+    [
+     -0.6042216,
+     -0.7966483,
+     0.0163668
+    ]
+   ]
+  },
+  {
+   "id": "official-views-56",
+   "title": "Liberal Arts Building from Wooded Island",
+   "year": "1893",
+   "date": "1893",
+   "source_url": "https://www.gutenberg.org/files/22847/22847-h/images/056.jpg",
+   "credit": "C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian Exposition, 1893, plate 56",
+   "photo_sha256": "58312be9412b92e7616cd192f3b844639ee9c2aa354cb0e27c9c331126a4f930",
+   "image_px": [
+    4623,
+    3628
+   ],
+   "principal_px": [
+    2311.5,
+    2072
+   ],
+   "focal_px": 8372,
+   "eye_en": [
+    4541,
+    -11332,
+    3.35
+   ],
+   "basis_right_up_forward": [
+    [
+     -0.7284905,
+     -0.6850559,
+     0
+    ],
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     0.6850559,
+     -0.7284905,
+     0
+    ]
+   ]
   }
  ],
  "plan": {
-  "finding": "Plates 54 and 55 both show a larger building than the six registered quadrilaterals allow. In plate 54 the hall eave, the hall bays and the end pavilion fronts come out 1.2 to 1.3 times too short while the heights agree, and the whole building sits about 21 degrees counter-clockwise of its registered axis. The plot was not moved."
+  "finding": "The building now stands where the three plates put it: turned about 13 degrees counter-clockwise of the plot traced from the printed plan, with a longer hall and end pavilions. The walks, lamps, seats and planting round it moved with it."
  },
  "differences": [
   {
@@ -113,7 +207,7 @@
   },
   {
    "what": "Size and heading of the building",
-   "status": "open"
+   "status": "fixed"
   },
   {
    "what": "Trees on the island have bare trunks where the plates show branches lower down",
@@ -133,6 +227,34 @@
   },
   {
    "what": "East front behind the large tree, species of the planting",
+   "status": "not shown"
+  },
+  {
+   "what": "Three benches, a low chain, bare poles, two ornate lamps and strings of small cup lamps on the south side (plate 55)",
+   "status": "fixed"
+  },
+  {
+   "what": "Government Building dome behind it too wide, with a stubby lantern and gabled dormers (plate 54)",
+   "status": "fixed"
+  },
+  {
+   "what": "A chained walk, low shrubs and an open view to the Manufactures Building on the east loop (plate 56)",
+   "status": "fixed"
+  },
+  {
+   "what": "Two kiosks stand where plates 54 and 55 show peaked tents",
+   "status": "open"
+  },
+  {
+   "what": "Covered launch and railed landing at the right of plate 57: the sight line meets no registered shore within 12 m, so no place is settled",
+   "status": "open"
+  },
+  {
+   "what": "The Horticultural dome stands about 6 m lower than in plate 57",
+   "status": "open"
+  },
+  {
+   "what": "The Rose Garden: no photograph found",
    "status": "not shown"
   }
  ]

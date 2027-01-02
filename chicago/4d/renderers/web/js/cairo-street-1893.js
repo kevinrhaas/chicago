@@ -15,24 +15,35 @@
  * than the next. The blocks are drawn as a repeating tile; their size is read beside the people.
  */
 import * as THREE from 'three';
+import { lettering } from './fair-signs-1893.js';
 
-// [west, east, south, north], metres: the lane between the two rows, and the court round the
-// mosque. The registered outlines (data/context/1893.json, midway_18) bound each strip.
+// Four-sided stretches of ground, each from its south-west corner round by the east, metres: the
+// street as the coloured ground plan of 1893 bends it between the registered outlines
+// (data/context/1893.json, midway_18), from the west gate to the south-east one.
 export const CAIRO_STREET = Object.freeze({
   // Above the fair's own walks (WALK_LIFT .082), whose gravel and brick edging cross the lane:
   // the photograph shows one pavement from wall to wall.
   lift: .125, cell: 4, tint: '#d3b795',
   strips: Object.freeze([
-    // a little under the low steps of both rows, so no lawn shows along the walls
-    [3286.4, 3356.6, -11047.7, -11040.9],
-    [3231.6, 3286.4, -11048, -11041.2],
-    [3231.6, 3242.9, -11065.2, -11048],
-    [3256.1, 3286.4, -11065.2, -11048],
+    // the west gate and the narrow way in between the temple and the wedge
+    [[3245.9, -11070.9], [3256.5, -11070.85], [3256.5, -11060.9], [3245.9, -11060.9]],
+    [[3245.9, -11060.9], [3256.5, -11060.9], [3256.5, -11055.27], [3245.4, -11055.35]],
+    [[3245.4, -11055.3], [3256.5, -11055.3], [3256.5, -11049.1], [3245.4, -11049.1]],
+    [[3256.5, -11060.85], [3266.9, -11057.7], [3266.9, -11049.1], [3256.5, -11049.1]],
+    [[3266.9, -11057.7], [3279.2, -11053.9], [3279.2, -11047.95], [3267, -11050.5]],
+    // the street widening as it turns east, and the lane north of the shops
+    [[3279.2, -11053.9], [3306.1, -11045.75], [3306.1, -11043.45], [3279.2, -11043.3]],
+    [[3266.9, -11043.3], [3313.8, -11043.65], [3313.8, -11035.65], [3266.7, -11036]],
+    // past the mosque, then south beside the stables to the other gate
+    [[3313.8, -11043.65], [3348, -11043.4], [3346.2, -11035.4], [3313.8, -11035.65]],
+    [[3333.5, -11053.3], [3350.3, -11053.2], [3348, -11043.4], [3333.5, -11043.5]],
+    [[3348.1, -11070.1], [3354.35, -11070.1], [3350.35, -11053.2], [3344.05, -11053.2]],
+    [[3312.5, -11070.35], [3313.9, -11070.35], [3313.8, -11043.6], [3306.15, -11043.4]],
   ]),
   /** The paved margin before each row's shops, on the row's own low step: [from, to] along its wall, `deep` metres in. */
   margins: Object.freeze([
-    { from: [3232, -11041.53], to: [3356.6, -11040.67], deep: 1.5, lift: .128 },
-    { from: [3356.6, -11047.2], to: [3286.4, -11047.68], deep: 1.42, lift: .128 },
+    { from: [3266.7, -11035.98], to: [3346.2, -11035.37], deep: 1.5, lift: .128 },
+    { from: [3306.1, -11045.76], to: [3256.6, -11060.81], deep: 1.42, lift: .128 },
   ]),
 });
 
@@ -61,9 +72,13 @@ function pavingTile() {
 export function addCairoStreet(out, ground, confidence, detail) {
   const { lift, tint, strips } = CAIRO_STREET, cell = CAIRO_STREET.cell * (detail === 'light' ? 2 : 1);
   const positions = [], colors = [], uvs = [], c = new THREE.Color(tint);
-  for (const [w, e, s, n] of strips) {
-    const nx = Math.max(1, Math.round((e - w) / cell)), ny = Math.max(1, Math.round((n - s) / cell));
-    const at = (i, j) => { const x = w + (e - w) * i / nx, y = s + (n - s) * j / ny; return [x, ground(x, y) + lift, -y]; };
+  for (const [a, b, d, f] of strips) {
+    const span = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1]);
+    const nx = Math.max(1, Math.round(Math.max(span(a, b), span(f, d)) / cell)), ny = Math.max(1, Math.round(Math.max(span(a, f), span(b, d)) / cell));
+    const at = (i, j) => {
+      const u = i / nx, v = j / ny, [x, y] = [0, 1].map((k) => (a[k] * (1 - u) + b[k] * u) * (1 - v) + (f[k] * (1 - u) + d[k] * u) * v);
+      return [x, ground(x, y) + lift, -y];
+    };
     for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
       for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) {
         const p = at(i + u, j + v);
@@ -95,8 +110,69 @@ export function addCairoStreet(out, ground, confidence, detail) {
   const piece = new THREE.Mesh(geo, material);
   piece.name = 'context:fair:cairo-street-1893:grade';
   piece.receiveShadow = true;
-  const record = { id: 'cairo_street_1893', label: 'Street in Cairo', e: 3264, n: -11045, confidence: 'reconstructed',
+  const record = { id: 'cairo_street_1893', label: 'Street in Cairo', e: 3300, n: -11041, confidence: 'reconstructed',
     source_ids: ['union_news_jackson_park_1893'],
-    note: 'The street between the Cairo house fronts was paved with small blocks, as a view of its procession shows. Their colour is a guess. The extent follows the registered outlines of the four buildings.' };
+    note: 'The street between the Cairo house fronts was paved with small blocks, as a view of its procession shows. Their colour is a guess. The extent follows the ground plan of 1893.' };
   out.pieces.push({ piece, pick: () => record });
+  out.pieces.push({ piece: marquee(ground, confidence, detail), pick: () => record });
+}
+
+/**
+ * The striped canopy before the south-east gate (T-4953). Official Views plate 103 shows a hipped
+ * awning on thin poles, its valance cut in tabs, and a banner lettered CAIRO STREET on a mast
+ * with a crescent. Place and size come from that plate's camera. Its colours are ours.
+ */
+export const CAIRO_MARQUEE = Object.freeze({ west: 3341.2, east: 3347.3, south: -11085, north: -11071.6, eave: 2.18, ridge: 3.4, hip: 3.1 });
+function marquee(ground, confidence, detail) {
+  const M = CAIRO_MARQUEE, light = detail === 'light', position = [], colour = [], mid = (M.west + M.east) / 2;
+  const base = Math.max(...[M.west, M.east].flatMap((e) => [M.south, M.north].map((n) => ground(e, n))));
+  const tint = (c) => new THREE.Color(c), red = tint('#8f4a3d'), cream = tint('#efe6d0'), ink = tint('#2b2523'), iron = tint('#3a332e');
+  const put = (c, ...p) => { for (const i of p.length === 4 ? [0, 1, 2, 0, 2, 3] : [0, 1, 2]) { const [e, n, y] = p[i]; position.push(e, base + y, -n); colour.push(c.r, c.g, c.b); } };
+  const both = (c, ...p) => { put(c, ...p); put(c, ...p.slice().reverse()); };
+  const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  const sw = [M.west, M.south, M.eave], se = [M.east, M.south, M.eave], ne = [M.east, M.north, M.eave], nw = [M.west, M.north, M.eave];
+  const s = [mid, M.south + M.hip, M.ridge], n = [mid, M.north, M.ridge];
+  // cloth in stripes down each slope, sagging a little between its supports
+  const slope = (a, b, d, e, count) => {
+    const rows = light ? 1 : 4, sag = (t) => -0.13 * Math.sin(Math.PI * t);
+    for (let i = 0; i < count; i++) for (let j = 0; j < rows; j++) {
+      const at = (u, v) => { const p = mix(mix(a, b, u), mix(e, d, u), v); return [p[0], p[1], p[2] + sag(v)]; };
+      const q = [at(i / count, j / rows), at((i + 1) / count, j / rows), at((i + 1) / count, (j + 1) / rows), at(i / count, (j + 1) / rows)];
+      both(i % 2 ? red : cream, ...(e === d && j === rows - 1 ? q.slice(0, 3) : q));
+    }
+  };
+  const k = light ? 1 : 2;
+  slope(sw, se, s, s, 11 * k); slope(se, ne, n, s, 21 * k); slope(nw, sw, s, n, 21 * k);
+  both(cream, nw, ne, n);
+  // the valance: a band, then tabs of cloth
+  for (const [a, b, c] of [[sw, se, 22], [se, ne, 44], [nw, sw, 44]]) {
+    const count = light ? c / 2 : c, drop = (p, d) => [p[0], p[1], p[2] - d];
+    both(cream, drop(a, 0.14), drop(b, 0.14), b, a);
+    for (let i = 0; i < count; i++) { const l = mix(a, b, (i + 0.08) / count), r = mix(a, b, (i + 0.92) / count); both(i % 2 ? red : cream, drop(l, 0.32), drop(r, 0.32), drop(r, 0.14), drop(l, 0.14)); }
+  }
+  const pole = (e, m, y0, y1, r, c = iron) => { const q = light ? 5 : 9; for (let i = 0; i < q; i++) { const p = (j, y) => [e + r * Math.cos(j * 2 * Math.PI / q), m + r * Math.sin(j * 2 * Math.PI / q), y]; put(c, p(i, y0), p(i + 1, y0), p(i + 1, y1), p(i, y1)); } };
+  for (const e of [M.west + 0.05, M.east - 0.05]) for (const m of [M.south + 0.05, -11080.5, -11076, M.north + 0.15]) pole(e, m, -0.3, M.eave, 0.035);
+  const mast = [M.east - 3, M.south + 1.5];
+  pole(...mast, -0.3, 5.0, 0.03);
+  // the crescent on the mast
+  for (let i = 0, q = light ? 8 : 18; i < q; i++) {
+    const p = (j, r, w) => { const a = Math.PI * (1.08 + 0.84 * j / q); return [mast[0] + r * Math.cos(a), mast[1] - 0.01, 5.2 + r * Math.sin(a) * w]; };
+    both(iron, p(i, 0.2, 1), p(i + 1, 0.2, 1), p(i + 1, 0.19, 0.72), p(i, 0.19, 0.72));
+  }
+  // the banner, hung slack between the mast and a shorter pole
+  pole(mast[0] + 1.95, mast[1], -0.3, 4.2, 0.022);
+  const w = 1.85, rows = light ? 4 : 12, cloth = (u, v, o = 0) => [mast[0] + 0.05 + u, mast[1] - 0.02 - o, 3.52 + v + 0.1 * (2 * u / w - 1) ** 2 - 0.13 * u / w];
+  for (let i = 0; i < rows; i++) both(ink, cloth(w * i / rows, 0), cloth(w * (i + 1) / rows, 0), cloth(w * (i + 1) / rows, 0.72), cloth(w * i / rows, 0.72));
+  lettering((c, ...p) => put(cream, ...p.map(([x, y, z]) => cloth(x, y, 0.012 - z))), 'CAIRO STREET', w / 2, 0.16, 0, 1.68, 0.4, '#efe6d0', 'roman');
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(colour, 3));
+  geo.setAttribute('_confidence', new THREE.BufferAttribute(new Float32Array(position.length / 3).fill(.5), 1));
+  geo.computeVertexNormals();
+  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 });
+  confidence?.patch(material);
+  const mesh = new THREE.Mesh(geo, material);
+  mesh.name = 'context:fair:cairo-street-1893:marquee';
+  mesh.castShadow = mesh.receiveShadow = true;
+  return mesh;
 }

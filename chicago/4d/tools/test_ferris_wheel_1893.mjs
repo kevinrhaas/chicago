@@ -140,7 +140,7 @@ for (const detail of ['full','light']) {
   // Verify access from the Midway on both sides. The guards stop the
   // walker before the moving machinery. Turn around without teleporting.
   for (const side of [-1,1]) for (const sign of [-1,1]) for (const [i,level] of platformLevels.entries()) {
-    const x=e+sign*level.x, z=side>0?28.8:31.95;
+    const x=e+sign*level.x, z=side>0?22.6:31.95; // the south stairs come down behind the street fence
     walker.teleport({local_e:x,local_n:-south-side*z,yaw_deg:side>0?0:180});
     const offset=()=>-side*(foot.n+south);
     let climbed=0;
@@ -164,6 +164,22 @@ for (const detail of ['full','light']) {
       assert.ok(offset()-previous>.02,'blocked descent');
     }
     close(foot.groundY,base,'return to promenade');
+  }
+  // The street photograph shows one unbroken fence with a single narrow gate. Every exit stair reaches
+  // it behind the fence, the gate lets a visitor through, and the wall stops one anywhere else.
+  {
+    const go=(x,z,yaw,until,why)=>{
+      walker.teleport({local_e:e+x,local_n:-south-z,yaw_deg:yaw});
+      for (let step=0;step<1200 && !until();step++) { const a=foot.e,b=foot.n; walker.update(.04,move); assert.ok(Math.hypot(foot.e-a,foot.n-b)>.02,'blocked '+why+' at '+[foot.e-e,-south-foot.n]); }
+      assert.ok(until(),why);
+    };
+    for (const sign of [-1,1]) go(sign*17.6-1.45*(sign>0?1:0),22.3,sign>0?270:90,()=>sign*(foot.e-e+1.45)<.05,'walk behind the fence');
+    go(-1.45,22.3,180,()=>-south-foot.n>28.5,'street gate');
+    for (const x of [-16,-9,-4,3,9,16]) {
+      walker.teleport({local_e:e+x,local_n:-south-28,yaw_deg:0});
+      for (let step=0;step<120;step++) walker.update(.04,move);
+      assert.ok(-south-foot.n>24.4,'through the fence at '+x);
+    }
   }
   // The existing avenue and both halves of the fork stay clear.
   const fork=JSON.parse(await readFile(new URL('traces/fairgrounds/1893/midway-fork.json',dataBase)));

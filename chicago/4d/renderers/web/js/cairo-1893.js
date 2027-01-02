@@ -2,10 +2,12 @@
 import { lettering } from './fair-signs-1893.js';
 import { drawMinaret } from './cairo-minaret-1893.js';
 import { createFronts } from './cairo-fronts-1893.js';
+import { drawCairoSouth, SOUTH } from './cairo-south-1893.js';
 
-// Street in Cairo. The temple occupies the west end, the mosque stands to
-// the left of the exhibit walk and the two-storey kiosk faces down it.
-// Orient the local front to each lane, following all four registered corners.
+// Street in Cairo, on the outlines of the coloured ground plan of 1893. The temple
+// closes the west end and faces west. A long row stands to the north of a bent street
+// and a wedge of houses to the south of it, with the mosque near the east end and the
+// stables beyond (T-4953). Orient the local front to each lane.
 export function drawCairo(record,datum,bottom,{light,strip,vertex,stair}) {
   const {sin,cos,PI,hypot}=Math;
   const ivory='#f5e5c6', stucco='#e8d0ae', sand='#cba884', red='#984e37';
@@ -14,7 +16,7 @@ export function drawCairo(record,datum,bottom,{light,strip,vertex,stair}) {
   const base=bottom-datum;
   let xy,width,depth;
   function orient(part,side=0) {
-    const hull=record.parts[part].pts;
+    const hull=Array.isArray(part)?part:record.parts[part].pts;
     const [p,q,r,s]=hull.map((_,i)=>hull[(i+side)%4]);
     width=hypot(q[0]-p[0],q[1]-p[1]);
     depth=hypot(s[0]-p[0],s[1]-p[1]);
@@ -446,7 +448,7 @@ export function drawCairo(record,datum,bottom,{light,strip,vertex,stair}) {
     const start=s>0?8.45:-e,end=s>0?e:-8.45;
     box(start,end,4.26,depth-.24,.1,s>0?6.77:5.36,stucco,roof);
     box(start,end,.32,4.4,.1,2.66,sand);
-    for (let i=0;i<4;i++) screen(start+1.71+i*2.85,4.211,3.72,4.94,.51);
+    for (let i=0;i<2;i++) screen(start+1.4+i*2.65,4.211,3.72,4.94,.51);
     const edge=s*8.39;
     box(edge-.72,edge+.72,.079,1.78,.1,5.9,stucco);
     box(edge-.87,edge+.87,.005,1.86,5.87,6.09,sand);
@@ -813,7 +815,7 @@ export function drawCairo(record,datum,bottom,{light,strip,vertex,stair}) {
     if (!light) for(const u of [1.563,2.326]) for(const y of [1.967,2.596]) disc(u,2.509,y,.009,sand);
   }
   // Looking down from the Wheel, the west gate is hyphenated.
-  lettering(face,'CAIRO-STREET',14.729,5.51,4.207,7.435,.726,dark);
+  lettering(face,'CAIRO-STREET',11.16,5.51,4.207,5.1,.52,dark);
   // Frontal and side plates give the spelling of the faded heading.
   // Keep the washed-out lines blank between the legible bands.
   box(1.887,2.995,2.599,2.689,2.951,4.187,umber);
@@ -922,61 +924,20 @@ export function drawCairo(record,datum,bottom,{light,strip,vertex,stair}) {
   }
   // Three balcony levels with a pierced lantern. The crown ring and beads
   // continue above the crop in Official Views 103 (see LOC 2014645371).
-  orient(2,1);
-  plinth();
-  // The paired lights turn the corner above the nearly blank forecourt
-  // wall. Keep the arches shadowed. Plate 103 shows their round vents.
-  const edge=width/2-.08;
-  box(-6,6,2.2,depth-.56,.1,5.05,stucco);
-  box(-edge,edge,2.2,depth-.08,4.78,8.63,stucco,roof);
-  box(-6.49,6.49,6.19,depth-.14,8.62,11.19,ivory,roof);
-  box(-6.5,6.5,2.11,2.29,.1,4.83,stucco);
-  box(-6.48,6.48,2.09,depth-.064,8.51,8.62,sand,stone);
-  box(.69,6.44,2.189,2.23,4.95,8.51,stucco);
-  box(.6,6.52,2.056,2.21,8.49,8.64,sand,stone);
-  function pair(x,f) {
-    for (const s of [-1,1]) {
-      const u=x+s*.346;
-      arch(u,f,6.01,7.14,.28,.42,sand);
-      if (!light) {
-        const z=Math.max(.008,f-.075);
-        strip(xy(u-.28,z),xy(u-.28,f),datum+6.01,datum+7.14,stone);
-        strip(xy(u+.28,f),xy(u+.28,z),datum+6.01,datum+7.14,umber);
-        panel(u-.29,u+.29,z+.005,5.96,6.03,ivory);
-        for (const y of [6.22,6.52,6.82,7.12]) panel(u-.28,u+.28,f-.009,y,y+.026,umber);
-        panel(u-.017,u+.017,f-.016,6.01,7.5,umber);
-      }
-    }
-    if (!light) disc(x,f,7.89,.344,sand,14);
-    disc(x,f-.012,7.89,.289,dark,light?8:14);
+  // The side toward the Midway follows plate 103 (cairo-south-1893.js).
+  xy=(x,z)=>[SOUTH.origin[0]+x,SOUTH.origin[1]+z];
+  drawCairoSouth({face:solid,box,lathe,lettering,light});
+  {
+    // The tower was scaled with the camera too high. Against the people's
+    // heads it is one part in sixteen larger, its crown where it was.
+    const [mx,mz]=SOUTH.minaret,k=1.064,top=29.15;
+    const Y=y=>top-(top-y)*k,X=x=>mx+(x-mx)*k,Z=q=>mz+(q-mz)*k;
+    const at=([x,y,q])=>[X(x),Y(y),Z(q)];
+    drawMinaret({light,mx,mz,
+      face:(c,...p)=>solid(c,...p.map(at)),
+      box:(a,b,f,t,y,h,...c)=>box(X(a),X(b),Z(f),Z(t),Y(y),Y(h),...c),
+      lathe:(x,q,rows,...r)=>lathe(X(x),Z(q),rows.map(([y,d,...c])=>[Y(y),d*k,...c]),...r)});
   }
-  pair(-4.16,2.17);
-  for (const x of [1.9,3.4,4.9]) pair(x,2.166);
-  box(-5.41,-.15,1.87,5.64,8.53,9.67,umber,wood);
-  box(-5.53,-.03,1.74,5.7,9.59,9.72,wood,roof);
-  lathe(-2.25,3.75,[[9.63,1.32],[10.41,1.32,wood],[10.49,1.51,umber],[10.61,0,roof]],8);
-  for (let j=0;j<8;j++) {
-    const p=t=>xy(-2.25+1.346*sin(t*PI/4),3.75-1.346*cos(t*PI/4));
-    strip(p(j+.075),p(j+.925),datum+9.8,datum+10.35,dark);
-  }
-  // The toothed parapet turns the corner in plate 103.
-  for (const side of [false,true]) for (let j=0;j<(side?17:12);j++) {
-    const p=(dx,y,z)=>side?[6.512+z,y,6.49+.44*j+dx]:[1.16+.44*j+dx,y,6.138-z];
-    const l=p(-.168,11.15,0),r=p(.168,11.15,0),tip=p(0,11.61,0);
-    face(sand,l,r,tip);
-    face(stucco,r,l,tip);
-    if (light) continue;
-    for(const s of [-1,1]) {
-      const a=p(.034*s,11.22,.008),b=p(.193*s,11.37,.008),c=p(.11*s,11.428,.008);
-      face(sand,a,b,c);
-      face(sand,c,b,a);
-    }
-    face(umber,p(0,11.21,.016),p(.05,11.32,.016),p(0,11.386,.016),p(-.05,11.32,.016));
-  }
-  box(.8,6.53,6.09,6.31,11.09,11.17,stone);
-  box(6.37,6.536,6.3,14.03,11.08,11.175,stone);
-  const mx=-1.55,mz=10.64;
-  drawMinaret({face:solid,box,lathe,light,mx,mz});
   // Neither portal covers the path. The flanking signs and sloping canvas
   // stop at the edges of the surveyed solids.
   function awning(a,b,f,t,y,tint) {
@@ -992,6 +953,8 @@ export function drawCairo(record,datum,bottom,{light,strip,vertex,stair}) {
   // LOC 2014645371: dark, heavy capitals with square feet, to the
   // right under the grilled opening. The entrance wall opposite has
   // the contrasting Roman letters shown in Official Views 103.
+  // It stands at the west gate, beside the opening to the street.
+  orient([[3259.4,-11070.84],[3272.5,-11070.74],[3272.5,-11067.9],[3259.4,-11068]]);
   box(-6.31,6.31,1.34,2.34,.1,5.11,stucco);
   box(-6.39,6.39,1.24,2.4,5.09,5.17,stone,sand);
   box(-6.35,6.35,1.27,2.4,.1,.24,sand);
@@ -1263,50 +1226,44 @@ export function drawCairo(record,datum,bottom,{light,strip,vertex,stair}) {
       for(const u of [x-r+.058,x+r-.058]) panel(u-.038,u+.038,z-.039,.16,h,wood);
     }
   }
-  for (const side of [0,2]) {
-    orient(2,side);
-    const s=side===2?1:-1;
-    let left=-width/2+(s>0?2.11:.056);
-    for (let j=0;j<4;j++) {
-      const x=s*.87+(j-1.5)*3.48;
-      panel(left,x-.94,.064,.1,4.83,stucco);
-      arcade(x,.94,3.07,1.12);
-      left=x+.94;
-    }
-    panel(left,width/2-(s<0?2.11:.056),.064,.1,4.83,stucco);
-    panel(-width/2+(s>0?2.11:.056),width/2-(s<0?2.11:.056),.04,4.72,4.91,sand);
-    for (const x of [-4.19,1.13]) pair(x*s,.045);
-    disc(-1.45*s,.042,6.73,.26,dark);
-  }
-  orient(2,3);
+  const fronts=createFronts({face:solid,box,panel,light,stall});
+  // The mosque's street side: three doors under lattices, and round the
+  // corner the tall dark door that closes the view down the street.
+  const [b0,b1,,,high]=SOUTH.body, E=x=>SOUTH.origin[0]+x, back=-11046.15;
+  orient([[E(b1),back],[E(b0),back],[E(b0),back-.56],[E(b1),back-.56]]);
   for (let j=-1;j<=1;j++) {
     const x=j*3.76;
     arcade(x,1.16,3.15,1.23);
-    const a=j===-1?-width/2+.056:x-1.88;
-    panel(a,x-1.16,.064,.1,4.83,stucco);
-    panel(x+1.16,j===1?width/2-.056:x+1.88,.064,.1,4.83,stucco);
-    screen(x,.045,5.66,7.49,.5);
+    panel(j===-1?-width/2:x-1.88,x-1.16,.064,.1,4.83,stucco);
+    panel(x+1.16,j===1?width/2:x+1.88,.064,.1,4.83,stucco);
+    screen(x,.02,5.9,7.7,.5);
   }
-  const fronts=createFronts({face:solid,box,panel,light,stall});
+  box(-width/2,width/2,.064,depth,4.83,high,stucco,roof);
+  fronts.hood(1.2,width/2+.2,.064,6.7,1.9,.6,.4,light?2:4);
+  orient([[E(b0),back],[E(b0),-11054],[E(b0)+1,-11054],[E(b0)+1,back]]);
+  panel(-width/2,-width/2+.56,0,.1,high,stucco);
+  arch(-1.9,-.03,.12,4.1,1.75,2.1,sand);
+  fronts.hood(-width/2-1.7,.5,-.02,6.7,1.6,.6,.4,light?2:4);
   // North row. The central kiosk stands opposite the promenade entrance.
   orient(0);
   plinth();
-  const cuts=[-width/2,-59,-41,-28,-17,-7,6,19,28,42,55,68,width/2];
-  const heights=[7.5,8.52,7.79,10.16,10.48,10.81,9.17,8.57,10.72,8.19,8.77,7.65];
+  // Twelve houses of uneven width and height. The plan divides the row much
+  // as finely; the fronts step in and out as the view down the street shows.
+  const cuts=[-width/2,-40,-31.6,-22.8,-16.6,-8.8,-1.6,7.2,14,25.3,38,width/2];
+  const heights=[7.9,9.2,9.9,8.6,11,9.4,8.2,10.2,8.9,10.81,10.48];
+  const steps=[1.66,2.1,1.58,1.9,1.7,1.58,2.3,1.7,1.58,1.7,1.6];
   for (let j=0;j<heights.length;j++) {
-    const a=cuts[j],b=cuts[j+1],h=heights[j],f=1.58+.12*(j%3);
+    const a=cuts[j],b=cuts[j+1],h=heights[j],f=steps[j];
     box(a,b,f,depth-.06,.1,h,[stucco,ivory,sand][j%3],roof);
     box(a,b,f-.18,depth-.11,h-.07,h+.16,sand,stone);
-    if (j===5||j===4) continue;
+    if (j>8) continue;
     // T-4953: the houses follow the view down the street (cairo-fronts-1893.js).
-    if (j===2) { fronts.jetty(a,b,f,h,1); continue; }
-    if (j===3) { fronts.pier(a+.1,a+3.1,f,h,0); fronts.jetty(a+3.1,b,f,h,2); continue; }
-    if (j===6) { fronts.kiosk(a,b,f,h,0); continue; }
-    if (j===7) { fronts.jetty(a,b,f,h,0,[a+(b-a)/4,a+(b-a)*3/4]); continue; }
-    if (j===8) { fronts.pier(a+.1,a+3.3,f,h,1); fronts.kiosk(a+3.3,b,f,h,2); continue; }
-    if (j===9) { fronts.jetty(a,b,f,h,2); continue; }
-    if (j===10) { fronts.kiosk(a,b,f,h,1); continue; }
-    if (j===11) { fronts.pier(a+.1,a+3.1,f,h,2); fronts.jetty(a+3.1,b-.1,f,h,0); continue; }
+    if (j===0||j===2||j===6) { fronts.jetty(a,b,f,h,1); continue; }
+    if (j===3) { fronts.jetty(a,b,f,h,0,[a+(b-a)/4,a+(b-a)*3/4]); continue; }
+    if (j===4) { fronts.pier(a+.1,a+3.0,f,h,0); fronts.kiosk(a+3.0,b,f,h-1.2,2); continue; }
+    if (j===5||j===8) { fronts.kiosk(a,b,f,h,j%2); continue; }
+    if (j===7) { fronts.pier(b-3.1,b-.1,f,h,1); fronts.jetty(a,b-3.1,f,h-.9,2); continue; }
+    if (j===1) { fronts.kiosk(a,b,f,h,2); continue; }
     const bays=Math.floor((b-a)/3.38);
     for (let i=0;i<bays;i++) {
       const x=a+(b-a)*(i+.5)/bays;
@@ -1316,21 +1273,19 @@ export function drawCairo(record,datum,bottom,{light,strip,vertex,stair}) {
     }
   }
   for (let i=0;i<3;i++) {
-    const x=-15.18+i*3.26;
+    const x=39.9+i*3.26;
     arch(x,1.62,.2,4.1,1.05,1.93,ivory,true);
     for (const d of [-.46,.46]) arch(x+d,1.62,7,8.31,.348,.53,ivory);
     disc(x,1.621,9.48,.33,dark);
   }
   for (let j=0;j<12;j++) {
-    const x=-16.59+j*.816;
-    face(stucco,[x-.3,10.63,1.57],[x+.3,10.63,1.57],[x,11.21,1.57]);
+    const x=38.7+j*.816;
+    face(stucco,[x-.3,10.63,1.58],[x+.3,10.63,1.58],[x,11.21,1.58]);
     if (!light) box(x-.16,x+.16,1.59,1.9,10.62,10.94,stucco);
   }
-  lathe(-12.06,6.15,swell([[10.55,2.39],[11.36,2.39,stucco],[11.48,2.49,stone],
-    [12.53,2.21,ivory],[13.42,1.41,ivory],[13.98,.092,stucco],[14.58,0,gilt]],2,5));
   // School pavilion: striped double archivolt, five openings above a
   // corbelled sill and two broad, separate hoods.
-  const k=-1.86;
+  const k=31.7;
   box(k-2.56,k+2.56,.68,2,.1,6.26,stucco);
   arch(k,.63,1.16,3.01,1.15,1.19,ivory,true);
   for (let j=0;j<11;j++) panel(k-1.095,k+1.095,.59,1.32+j*.183,1.362+j*.183,wood);
@@ -1375,79 +1330,85 @@ export function drawCairo(record,datum,bottom,{light,strip,vertex,stair}) {
   for (let i=-1;i<=1;i++) arch(k+i*1.52,1.74,8.96,9.29,.537,.53,ivory);
   // Back wall facing 59th Street. Keep it much plainer than the stalls.
   orient(0,2);
-  for (let j=-21;j<=21;j++) {
+  for (let j=-12;j<=12;j++) {
     const x=j*3.84;
     screen(x,.02,4.42,5.94,.46);
     if (j%6===0) panel(x-.68,x+.68,.013,.12,2.51,wood);
   }
-  // East wing. Plain punched plaster walls toward the fair, a second row
-  // of mashrabiya and awnings facing the lane behind.
-  orient(3);
-  plinth();
+  // The wedge of houses south of the street. Its front runs from the corner
+  // by the mosque down to the west gate, one dark tall house at the corner.
+  const [NE,NW]=[record.parts[3].pts[2],record.parts[3].pts[3]];
+  const run=hypot(NW[0]-NE[0],NW[1]-NE[1]),ux=(NW[0]-NE[0])/run,un=(NW[1]-NE[1])/run;
+  const inner=([e,n],d)=>[e-un*d,n+ux*d];
+  orient([NE,NW,inner(NW,7),inner(NE,7)]);
+  box(-width/2+.1,width/2-.1,.02,1.6,base,.12,sand);
   const half=width/2;
-  const ends=[-half+1.62,-half+11.88,-13.46,-5.14,7.07,14.86,25.89,half];
-  const roofs=[10.32,9.71,8.83,10.12,8.57,9.12,8.32];
-  for (let i=0;i<roofs.length;i++) {
-    const a=ends[i],b=ends[i+1],h=roofs[i],z=i%2?2.07:1.62;
-    box(a,b,z,depth-1.5,.1,h,i%3?stucco:ivory,roof);
-    box(a,b,z-.085,depth-1.45,h-.03,h+.13,sand);
-    const n=Math.floor((b-a)/3.57);
-    for (let j=0;j<n;j++) {
-      const x=a+(b-a)*(j+.5)/n;
-      for (const d of [-.519,.519]) screen(x+d,z-.036,h-2.99,h-1.38,.386,stone);
-      if (i>0) {
-        if (j%3===1) panel(x-.6,x+.6,z-.05,.12,2.54,wood);
-        else screen(x,z-.052,1.87,3.42,.46);
-      }
-    }
-  }
-  for (let i=0;i<12;i++) {
-    const x=-half+2.04+i*.85;
-    box(x-.23,x+.23,1.58,1.96,10.42,10.83,ivory);
-  }
-  lettering(face,'CAIRO',-half+6.118,5.43,1.566,4.925,.903,dark,'roman');
-  panel(-half+3.85,-half+8.29,1.56,.12,4.53,umber);
-  panel(-half+4.24,-half+7.88,1.53,.12,4.17,dark);
-  if (!light) for (let j=0;j<12;j++) {
-    const x=-half+3.97+j*.365;
-    panel(x-.071,x+.071,1.51,2.99,4.18,wood);
-  }
-  awning(-half+1.63,-half+10.2,.041,1.67,3.36,red);
-  for (const x of [-half+1.83,-half+9.96]) box(x-.062,x+.062,.054,.18,.1,3.43,wood);
-  box(-half+12,-half+13.88,.23,1.84,.12,2.88,ochre);
-  for (let j=0;j<7;j++) panel(-half+12,-half+13.88,.18,.32+j*.35,.47+j*.35,ivory);
-  panel(-half+12.4,-half+13.46,.14,1.18,2.02,umber);
-  // At the bend the traveler passes the tall paired openings on one
-  // side and sees projecting wood screens on both sides of the street.
-  orient(3,3);
-  for (const x of [-4.73,-.02,4.69]) {
-    arch(x,1.57,.14,4.32,1.51,1.93,ivory,true);
-    for (const s of [-1,1]) {
-      const u=x+s*1.62;
-      box(u-.15,u+.15,1.34,1.65,.12,4.45,sand);
-      box(u-.26,u+.26,1.21,1.68,4.31,4.52,ivory);
-    }
-    screen(x,1.534,7.48,9,.53);
-  }
-  orient(3,2);
-  // Roof height over a stretch of the south row, which the other front of this wing sets.
-  const over=(a,b)=>Math.min(...roofs.filter((_,i)=>ends[i]< -a-.3&&ends[i+1]> -b+.3));
-  const south=(kind,a,b,k)=>fronts[kind](a,b,1.5,over(a,b),k);
-  south('jetty',-34.9,-25.9,1);
-  south('pier',-25.8,-22.6,0);
-  south('kiosk',-22.6,-9.9,2);
-  south('jetty',-9.9,-.2,0);
-  south('pier',-.1,3.1,1);
-  south('great',3.1,21.7,0);
+  const south=[[-half+.6,-15.2,11.3,'great'],[-15.2,-12.1,9.9,'pier'],[-12.1,-3.4,9.1,'kiosk'],[-3.4,3.2,8.2,'jetty'],
+    [3.2,15,8.9,null],[15,19.4,7.7,'jetty'],[19.4,half-.1,8.5,'jetty']];
+  south.forEach(([a,b,h,kind],k)=>{
+    const f=[1.5,1.6,1.5,2,1.5,1.8,1.5][k];
+    box(a,b,f,depth-.1,.1,h,k===0?'#8d6e5b':k%2?ivory:stucco,roof);
+    box(a,b,f-.12,depth-.06,h-.03,h+.13,k===0?umber:sand,stone);
+    if (kind) fronts[kind](a,b,f,h,k);
+  });
   // Numbers 50 and 51 of the parade slide, and the narrower bay beyond them.
-  for (let i=16;i<19;i++) shop(-33.21+i*3.55,1.5,i,8.35,i===16?50:i===17?51:null);
+  for (let i=16;i<19;i++) shop(5.1+(i-16)*3.9,1.5,i,8.6,i===16?50:i===17?51:null);
+  // Plain backs round the inner court, then the blank wall on the Midway.
+  orient([[3272.6,-11070.76],[3312.2,-11070.45],[3312.2,-11062],[3272.6,-11062.3]]);
+  box(-width/2,width/2-.1,.03,.42,.1,3.8,'#efe7d5',sand);
+  for (const [a,b,f,h] of [[-4.5,4.6,1.1,6.4],[4.6,11.3,.43,7.6],[11.3,17.3,1.5,6.9]]) {
+    box(a,b,f,7.4,.1,h,f<.5?'#e6d8bd':'#efe7d5',roof);
+    box(a-.05,b+.05,f-.07,7.45,h,h+.12,sand,stone);
+    for (let x=a+1.3;x<b-.6;x+=2.35) fronts.grille(x,f-.005,.6,h-2,h-1);
+  }
+  // The little row of shops between the temple and the street.
+  const shops=record.parts[4].pts;
+  orient(4);
+  box(-width/2+.05,width/2-.05,1.5,4.3,.1,8.6,ivory,roof);
+  box(-width/2+.05,width/2-.05,1.38,4.35,8.57,8.73,sand,stone);
+  fronts.jetty(-width/2+.1,-.4,1.5,8.6,0); fronts.kiosk(-.4,width/2-.1,1.5,8.6,1);
+  orient([shops[2],shops[3],[shops[3][0],shops[3][1]-1.4],[shops[2][0],shops[2][1]-1.4]]);
+  box(-width/2+.02,width/2-.02,.01,.55,0,.125,'#d3b795','#d3b795');     // the paving runs up to these fronts
+  box(-width/2+.05,width/2-.05,.5,1.3,.1,8.3,ivory,roof);
+  for (const x of [-4,0,4]) { fronts.door(x,.49,1.25,2.5,x/4+2); fronts.grille(x,.49,.9,4.6,6.6); }
+  // East side: the long pale building that closes the street, its arcade
+  // behind a balustrade under a tiled hood, and the plain stables beyond it.
+  const [,,,nw]=record.parts[6].pts,sw=record.parts[6].pts[0];
+  const stretch=hypot(sw[0]-nw[0],sw[1]-nw[1]),px=(sw[0]-nw[0])/stretch,pn=(sw[1]-nw[1])/stretch;
+  const deep=([e,n],d)=>[e-pn*d,n+px*d];
+  orient([nw,sw,deep(sw,8),deep(nw,8)]);
+  const near=-width/2+2.2;
+  box(near,width/2-.1,1.5,7.9,.1,9.3,'#efe7d5',roof);
+  box(near-.05,width/2-.05,1.42,7.95,9.3,9.45,sand,stone);
+  for (const x of [-12.6,-9.4,-1.2,3.4,8.1,12.7]) fronts.grille(x,1.49,.62,6.9,8);
+  {
+    const f=.95;
+    box(near,-5.6,f,1.6,.1,4.2,'#b98a72','#b98a72');
+    for (const x of [-13.5,-10.9,-8.3]) {
+      fronts.arched(x,f-.01,1.7,.9,2.3,dark,ivory);
+      if (!light) for (const s of [-1,1]) box(x+s*1.3-.13,x+s*1.3+.13,f-.12,f,.12,3.5,ivory);
+    }
+    panel(near,-5.6,f-.012,3.62,3.8,umber);
+    box(near,-5.6,.3,.42,.95,1.05,ivory);
+    for (let i=0,n=light?9:34;i<n;i++) { const x=near+.1+(-5.8-near)*i/(n-1); box(x-.05,x+.05,.31,.41,.12,.95,ivory); }
+    fronts.hood(near,-5.4,1.49,4.35,1.4,.55,.34,light?2:5);
+    for (const x of [-2.4,1,4.4,7.8,11.2,14.6]) { fronts.door(x,1.49,1.9,2.9,Math.round(x+3),false); }
+  }
+  // Roofs behind the stables reach the fence by the railway.
+  orient(6,1);
+  box(-6,width/2-.1,.15,5,.1,5.2,stucco,roof);
   // The return walls of the west court and the small temple furnishings.
   orient(1,1);
-  for (let i=0;i<5;i++) {
-    const x=-5.4+i*3.7;
+  for (let i=0;i<2;i++) {
+    const x=.2+i*3.7;
     panel(x-.92,x+.92,0,.68,2.74,umber);
     screen(x,0,3.88,5.77,.69,wood);
   }
+  // The theater hall behind the front, plain plaster with high lattices.
+  orient(7);
+  box(-width/2+.1,width/2-.1,.1,depth-.1,.1,6.9,'#efe7d5',roof);
+  box(-width/2+.05,width/2-.05,.04,depth-.04,6.9,7.05,sand,stone);
+  for (let i=0;i<5;i++) fronts.grille(-8.4+i*4.2,.09,.8,4.1,5.5);
   orient(1);
   box(5.7,7.88,3.61,5.05,.12,1.87,wood);
   panel(5.83,7.73,3.57,.73,1.81,roof);

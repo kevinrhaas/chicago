@@ -143,7 +143,12 @@ export function facadeKit({ strip, vertex, light }, datum) {
     };
     for (let j = 1; j < rows.length; j++) {
       const [h0, r0] = rows[j - 1], [h1, r1] = rows[j];
-      for (let i = 0; i < sides; i++) strip(at(r0, i), at(r0, i + 1), Y(h0), Y(h1), tint, at(r1, i + 1), at(r1, i));
+      for (let i = 0; i < sides; i++) {
+        if (r0 > 1e-6 && r1 > 1e-6) { strip(at(r0, i), at(r0, i + 1), Y(h0), Y(h1), tint, at(r1, i + 1), at(r1, i)); continue; }
+        // a row that closes on the axis is a fan, not a strip with a collapsed edge
+        if (r0 > 1e-6) { vertex(at(r0, i), Y(h0), tint); vertex(at(r0, i + 1), Y(h0), tint); vertex(c, Y(h1), tint); }
+        else if (r1 > 1e-6) { vertex(c, Y(h0), tint); vertex(at(r1, i + 1), Y(h1), tint); vertex(at(r1, i), Y(h1), tint); }
+      }
     }
   }
 

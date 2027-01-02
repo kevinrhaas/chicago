@@ -20,6 +20,10 @@ At the left edge of the same photograph, the curved sign has fragments ending in
 
 [A Week at the Fair, p. 233](https://archive.org/download/weekatfairillust00unse/page/233.jpg) shows Ellen Rankin Copp’s figure of Pele with raised hands and describes a wooden sculpture finished in staff above the portal. The model uses 55 feet (16.764 m) as the height to the upper silhouette. This interpretation of the datum, the hair and drapery, the volcanic rock, central doorway, fan of stones and plaster colors are estimates. The partly obscured relief visible from the west is unresolved. The polygonal drum is about 35.7 m across in the trace against 140 ft (42.67 m) in the book. Retain the trace and approximately 18 m height until a plan reconciles the drum and entrance. No change to the walks, trees or booths is implied.
 
+## Moved to the plates (T-4953)
+
+Plate 105's camera, solved on the wheel, stood inside the old Kilauea plot. The drum now stands north-west of it, with the figure of Pele on lava rock against its south side and no second drum. The Vienna Café fits plates 91 and 105 together: a gable with turned-out eaves over a dark central entrance, short stairs and corner roof lanterns. Plate 105 alone wants a front 38 m wide and plate 91 wants less, so the model takes 33 m. The white balustraded building beside the café, the shingled umbrella roof, the chimney and the covered timber trestle of the Ice Railway are read from plate 91. Kilauea's three flag poles are not modelled.
+
 ## Repeating the comparison
 
 - Look east from E 3018, N −11105.5 toward the axle to inspect the three silhouettes together. For the café frontage stand at E 3077, N −11111.6, looking east. Compare Kilauea from E 3030, N −11115, facing about 56°. These are inspection views. The exact historic camera is uncertain.

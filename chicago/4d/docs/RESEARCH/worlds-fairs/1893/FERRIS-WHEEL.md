@@ -35,7 +35,8 @@ Three cameras are solved on the wheel: the street photograph, [Official Views pl
 * The outer crown is a box 25½ inches wide and 19 deep. It runs straight from one car to the next and bends at each bearing. The cogs run down the inner half of its outer face, so they do not show from outside.
 * Paired rods run from each joint to its own hub and a lighter rod crosses to the other. A small ring ties them where they cross.
 * The cars have a low band of boards, tall clear lights and a darker upper sash. No view shows a canopy over the station, so the vault is gone.
-* Still made up: the gates in the south fence, the second fence board on the north side, the stairs, and the words the photograph cuts off (HEIGHT, CAPACITY, TWO and ENGINES).
+* The street photograph shows one unbroken board fence along the street, a tall pale lamp with a glass lantern, and a CLOSETS AND WASH ROOMS sign. The model has one gate in the fence, where riders go in.
+* Still made up: that gate, the lamp's ornament, the second fence board on the north side, the stairs, and the words the photograph cuts off (HEIGHT, CAPACITY, TWO and ENGINES).
 
 ## Beneath Woodlawn Avenue
 

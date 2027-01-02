@@ -98,7 +98,7 @@
     {
       "title": "The Japanese Ho-o-den, Official Views of the World’s Columbian Exposition, plate 55",
       "url": "https://www.gutenberg.org/files/22847/22847-h/images/055.jpg",
-      "reading": "Three slatted benches face the walk by the entrance. A low barrier hangs between posts and narrow dark lamps stand by a clipped border. Spacing, path alignment and the plantings are estimates."
+      "reading": "Three slatted benches stand along the near side of the walk, and a low chain hangs between dark posts behind them. Strings of small cup lamps cross the planting between pale poles. Two ornate lamps, two bare poles and a peaked tent stand near the south pavilion. Their places are solved from the photograph and the building's outline. The number and colors of the cup lamps are estimates."
     },
     {
       "title": "Café de la Marine, Official Views of the World’s Columbian Exposition, plate 52",
@@ -119,6 +119,11 @@
       "title": "Choral Hall, Official Views of the World’s Columbian Exposition, plate 42",
       "url": "https://www.gutenberg.org/files/22847/22847-h/images/042.jpg",
       "reading": "Tall lamps flank the central stairs. Shorter lamps stand farther out. Positions and heights are estimated against the mapped portico."
+    },
+    {
+      "title": "Liberal Arts Building from Wooded Island, Official Views of the World’s Columbian Exposition, plate 56",
+      "url": "https://www.gutenberg.org/files/22847/22847-h/images/056.jpg",
+      "reading": "A low chain on dark posts runs along the far edge of a gravel walk, with a mown strip and then waist-high shrubs close behind it. The posts stand about four metres apart and 0.63 m high, scaled from eye height, as at Ho-o-den in plate 55."
     }
   ],
   "notes": [
@@ -2561,16 +2566,40 @@
     },
     {
       "kind": "deciduous",
-      "e": 4540.62,
-      "n": -10972.16,
-      "height": 7.4,
+      "e": 4534.6,
+      "n": -10957.6,
+      "height": 10.5,
       "yaw": 331,
       "ref": 10
     },
     {
       "kind": "deciduous",
+      "e": 4523.6,
+      "n": -10954.6,
+      "height": 10.2,
+      "yaw": 40,
+      "ref": 10
+    },
+    {
+      "kind": "deciduous",
+      "e": 4528.7,
+      "n": -10956.6,
+      "height": 11.4,
+      "yaw": 200,
+      "ref": 10
+    },
+    {
+      "kind": "deciduous",
+      "e": 4559,
+      "n": -10962.5,
+      "height": 8.4,
+      "yaw": 77,
+      "ref": 10
+    },
+    {
+      "kind": "deciduous",
       "e": 4534.76,
-      "n": -10992.11,
+      "n": -10995.11,
       "height": 8.6,
       "yaw": 219,
       "ref": 10
@@ -3139,16 +3168,16 @@
     },
     {
       "kind": "deciduous",
-      "e": 4469.94,
-      "n": -11153.25,
+      "e": 4461.8,
+      "n": -11155.2,
       "height": 8.5,
       "yaw": 90,
       "ref": 5
     },
     {
       "kind": "deciduous",
-      "e": 4490.96,
-      "n": -11138.3,
+      "e": 4488,
+      "n": -11139,
       "height": 7.3,
       "yaw": 353,
       "ref": 5
@@ -3227,8 +3256,8 @@
     },
     {
       "kind": "shrub",
-      "e": 4468.46,
-      "n": -11150.05,
+      "e": 4460.5,
+      "n": -11151.9,
       "height": 1.9,
       "yaw": 214,
       "ref": 6
@@ -3267,7 +3296,7 @@
     },
     {
       "kind": "shrub",
-      "e": 4467.35,
+      "e": 4461.5,
       "n": -11166.6,
       "height": 2.5,
       "yaw": 344,
@@ -5921,62 +5950,62 @@
     },
     {
       "kind": "bench",
-      "e": 4502.47,
-      "n": -11187.1,
+      "e": 4511.1,
+      "n": -11241.2,
       "height": 1.03,
-      "yaw": 277,
+      "yaw": 268,
       "ref": 19
     },
     {
       "kind": "bench",
-      "e": 4503.25,
-      "n": -11193.7,
+      "e": 4506.9,
+      "n": -11226.6,
       "height": 1.03,
-      "yaw": 277,
+      "yaw": 285,
       "ref": 19
     },
     {
       "kind": "bench",
-      "e": 4504.32,
-      "n": -11201.5,
+      "e": 4504.7,
+      "n": -11218.8,
       "height": 1.03,
-      "yaw": 277,
+      "yaw": 283,
       "ref": 19
     },
     {
       "kind": "globe",
-      "e": 4495,
-      "n": -11184,
+      "e": 4499.3,
+      "n": -11221.8,
       "height": 3.47,
       "yaw": 0,
       "ref": 19
     },
     {
       "kind": "globe",
-      "e": 4497.8,
-      "n": -11205.4,
+      "e": 4502.7,
+      "n": -11204.9,
       "height": 3.47,
       "yaw": 0,
       "ref": 19
     },
     {
       "kind": "hedge",
-      "e": 4495,
-      "n": -11188.12,
+      "e": 4492.9,
+      "n": -11189.2,
       "height": 0.72,
-      "yaw": 83,
+      "yaw": 88,
       "ref": 19,
-      "width": 6.7,
+      "width": 5.6,
       "depth": 1.12
     },
     {
       "kind": "hedge",
-      "e": 4495.95,
-      "n": -11197.32,
+      "e": 4494.35,
+      "n": -11198.9,
       "height": 0.72,
-      "yaw": 83,
+      "yaw": 79,
       "ref": 19,
-      "width": 10.5,
+      "width": 6.5,
       "depth": 1.12
     },
     {
@@ -5991,23 +6020,183 @@
     },
     {
       "kind": "rope",
-      "e": 4502.82,
-      "n": -11190.4,
+      "e": 4513.55,
+      "n": -11245.75,
       "height": 0.63,
-      "yaw": 83,
+      "yaw": 72.6,
       "ref": 19,
-      "width": 4,
+      "width": 3.67,
       "depth": 0.085
     },
     {
       "kind": "rope",
-      "e": 4503.76,
-      "n": -11197.6,
+      "e": 4512.45,
+      "n": -11242.25,
       "height": 0.63,
-      "yaw": 83,
+      "yaw": 72.6,
       "ref": 19,
-      "width": 4,
+      "width": 3.67,
       "depth": 0.085
+    },
+    {
+      "kind": "rope",
+      "e": 4511.25,
+      "n": -11238.75,
+      "height": 0.63,
+      "yaw": 69.6,
+      "ref": 19,
+      "width": 3.73,
+      "depth": 0.085
+    },
+    {
+      "kind": "rope",
+      "e": 4509.95,
+      "n": -11235.25,
+      "height": 0.63,
+      "yaw": 69.6,
+      "ref": 19,
+      "width": 3.73,
+      "depth": 0.085
+    },
+    {
+      "kind": "rope",
+      "e": 4508.73,
+      "n": -11231.75,
+      "height": 0.63,
+      "yaw": 71.8,
+      "ref": 19,
+      "width": 3.68,
+      "depth": 0.085
+    },
+    {
+      "kind": "rope",
+      "e": 4507.57,
+      "n": -11228.25,
+      "height": 0.63,
+      "yaw": 71.8,
+      "ref": 19,
+      "width": 3.68,
+      "depth": 0.085
+    },
+    {
+      "kind": "rope",
+      "e": 4506.5,
+      "n": -11224.62,
+      "height": 0.63,
+      "yaw": 75.1,
+      "ref": 19,
+      "width": 3.88,
+      "depth": 0.085
+    },
+    {
+      "kind": "rope",
+      "e": 4505.5,
+      "n": -11220.88,
+      "height": 0.63,
+      "yaw": 75.1,
+      "ref": 19,
+      "width": 3.88,
+      "depth": 0.085
+    },
+    {
+      "kind": "rope",
+      "e": 4504.57,
+      "n": -11217.0,
+      "height": 0.63,
+      "yaw": 78.0,
+      "ref": 19,
+      "width": 4.09,
+      "depth": 0.085
+    },
+    {
+      "kind": "rope",
+      "e": 4503.73,
+      "n": -11213.0,
+      "height": 0.63,
+      "yaw": 78.0,
+      "ref": 19,
+      "width": 4.09,
+      "depth": 0.085
+    },
+    {
+      "kind": "rope",
+      "e": 4497.45,
+      "n": -11219.2,
+      "height": 2.8,
+      "yaw": 79.4,
+      "ref": 19,
+      "width": 8.14,
+      "depth": 0.14
+    },
+    {
+      "kind": "rope",
+      "e": 4495.15,
+      "n": -11213.2,
+      "height": 2.8,
+      "yaw": 52.2,
+      "ref": 19,
+      "width": 5.06,
+      "depth": 0.14
+    },
+    {
+      "kind": "rope",
+      "e": 4494.25,
+      "n": -11221.1,
+      "height": 2.8,
+      "yaw": 28.0,
+      "ref": 19,
+      "width": 8.95,
+      "depth": 0.14
+    },
+    {
+      "kind": "rope",
+      "e": 4486.95,
+      "n": -11216.3,
+      "height": 2.8,
+      "yaw": 38.9,
+      "ref": 19,
+      "width": 8.61,
+      "depth": 0.14
+    },
+    {
+      "kind": "rope",
+      "e": 4491.95,
+      "n": -11215.1,
+      "height": 2.8,
+      "yaw": 112.9,
+      "ref": 19,
+      "width": 8.47,
+      "depth": 0.14
+    },
+    {
+      "kind": "rope",
+      "e": 4510.3,
+      "n": -11235.4,
+      "height": 6.3,
+      "yaw": 0,
+      "ref": 19,
+      "width": 0.16,
+      "depth": 0.16
+    },
+    {
+      "kind": "rope",
+      "e": 4503.05,
+      "n": -11209,
+      "height": 6.9,
+      "yaw": 0,
+      "ref": 19,
+      "width": 0.16,
+      "depth": 0.16
+    },
+    {
+      "kind": "rope",
+      "e": 4490.5,
+      "n": -11144.3,
+      "height": 19.5,
+      "yaw": 0,
+      "ref": 19,
+      "width": 0.16,
+      "depth": 0.16
     },
     {
       "kind": "lantern",
@@ -6700,6 +6889,74 @@
       "width": 8.86,
       "depth": 3.4,
       "color": "#ebe3c5"
+    },
+    {
+      "kind": "kiosk",
+      "yaw": 20,
+      "ref": 19,
+      "e": 4465,
+      "n": -11199.2,
+      "height": 5.2,
+      "color": "#f4ead2"
+    },
+    {
+      "kind": "kiosk",
+      "yaw": 20,
+      "ref": 19,
+      "e": 4465.4,
+      "n": -11142.6,
+      "height": 4.6,
+      "color": "#f4ead2"
+    },
+    {
+      "kind": "rope",
+      "e": 4549.48,
+      "n": -11338.32,
+      "height": 0.63,
+      "yaw": 78.2,
+      "ref": 24,
+      "width": 7.6,
+      "depth": 0.085
+    },
+    {
+      "kind": "rope",
+      "e": 4551.04,
+      "n": -11345.76,
+      "height": 0.63,
+      "yaw": 78.2,
+      "ref": 24,
+      "width": 7.6,
+      "depth": 0.085
+    },
+    {
+      "kind": "rope",
+      "e": 4552.6,
+      "n": -11353.2,
+      "height": 0.63,
+      "yaw": 78.2,
+      "ref": 24,
+      "width": 7.6,
+      "depth": 0.085
+    },
+    {
+      "kind": "rope",
+      "e": 4554.13,
+      "n": -11360.64,
+      "height": 0.63,
+      "yaw": 78.5,
+      "ref": 24,
+      "width": 7.6,
+      "depth": 0.085
+    },
+    {
+      "kind": "rope",
+      "e": 4555.43,
+      "n": -11368.12,
+      "height": 0.63,
+      "yaw": 81.8,
+      "ref": 24,
+      "width": 7.6,
+      "depth": 0.085
     }
   ],
   "views": [

@@ -70,11 +70,11 @@ for(const detail of ['full','light']) {
     if(site===panorama) {
       // The two Kilauea panels face different parts of the approach.
       const ink=new T.Color('#44302b'), tint=piece.geometry.attributes.color;
-      for(const [e,n] of [[3077.5,-11072.23],[3082.25,-11067.46]]) {
+      for(const [e,n] of [[3076.23,-11069.1],[3080.95,-11064.3]]) {
         let strokes=0;
         for(let j=0;j<position.count;j++) {
           if(Math.hypot(position.getX(j)-e,position.getZ(j)+n)<3 &&
-             position.getY(j)>datum(site)+7 && Math.abs(tint.getX(j)-ink.r)<1e-4) strokes++;
+             position.getY(j)>datum(site)+9 && Math.abs(tint.getX(j)-ink.r)<1e-4) strokes++;
         }
         assert.ok(strokes>200,'missing Kilauea sign on facet at '+e);
       }
@@ -82,7 +82,7 @@ for(const detail of ['full','light']) {
     const maxY=site.parts.map(()=>0);
     for(let i=0;i<position.count;i++) {
       assert.ok(Math.hypot(normal.getX(i),normal.getY(i),normal.getZ(i))>.99,site.id+' collapsed face '+i/3);
-      if(aFairCloth.getW(i)) continue;
+      if(aFairCloth?.getW(i)) continue; // Kilauea flies no flag from its base (plate 105)
       const x=position.getX(i),y=-position.getZ(i);
       const index=site.parts.findIndex(({pts})=>pts.every(([e,n],j)=>{
         const [u,v]=pts[(j+1)%pts.length];
@@ -92,10 +92,11 @@ for(const detail of ['full','light']) {
       maxY[index]=Math.max(maxY[index],position.getY(i)-datum(site));
     }
     if(site===cafe) {
-      for(const x of [-11.6,11.6]) {
-        const [e,n]=local(x,4.97);
-        const [hit]=new T.Raycaster(new T.Vector3(e,datum(site)+16,-n),down).intersectObject(piece);
-        assert.ok(hit.point.y-datum(site)>12,'corner lantern');
+      // T-4953: plate 105 sets the lantern towers at the ends of a front about 33 m long
+      for(const x of [-13.35,13.35]) {
+        const [e,n]=local(x,5.67);
+        const [hit]=new T.Raycaster(new T.Vector3(e,datum(site)+20,-n),down).intersectObject(piece);
+        assert.ok(hit.point.y-datum(site)>14,'corner lantern '+(hit.point.y-datum(site)));
       }
     }
     for(const [i,h] of maxY.entries()) assert.ok(Math.abs(h-site.parts[i].height_m)<.01,site.id+' height '+h);
@@ -130,8 +131,8 @@ for(const detail of ['full','light']) {
   // descend the other side without teleporting between the risers.
   for(const dir of [-1,1]) {
     const levels=walk([local(10*dir,-1),local(10*dir,2.2),local(0,2.2),
-      local(0,4.5),local(5*dir,4.5),local(0,4.5),local(0,2.2),local(-10*dir,2.2),local(-10*dir,-1)]);
-    for(let i=1;i<=24;i++) assert.ok(levels.has((datum(cafe)+i*.16).toFixed(3)),'missed tread '+i);
+      local(0,4.5),local(8*dir,4.5),local(0,4.5),local(0,2.2),local(-10*dir,2.2),local(-10*dir,-1)]);
+    for(let i=1;i<=28;i++) assert.ok(levels.has((datum(cafe)+i*.18).toFixed(3)),'missed tread '+i);
   }
   for(const line of routes) {
     walk(line); walk([...line].reverse());
