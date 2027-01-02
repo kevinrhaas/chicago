@@ -2,10 +2,27 @@
   "structure_id": "rookery_1893",
   "view": "nw_1893",
   "model": "renderers/web/js/city-1893/rookery.js",
-  "model_sha256": "83c94dd02f66565408f22021a3b245054cc7628e8408ad0e2a236694b263db9f",
-  "camera_sha256": "dfa33f5604f7fbbb2d26f63a8420b9b554bb44ad0cf5ae496d8dad999a334fab",
+  "model_sha256": "2396282eb622e5cc62a9e030c7a4693a78bd156dbd31c537eefa868d1d1ba22f",
+  "camera_sha256": "43578ffd74a0aca664347a1a3475bd1781d4450370630f186f6643d43acc3e8d",
   "photo_sha256": "336f044e3a2089f4afe2d7a7eec6ee578f9eea6ec485bdbc257a27793b8c66dd",
   "side_by_side": "docs/RESEARCH/photo-match/rookery_1893/nw_1893-side-by-side.jpg",
   "verdict": "unreviewed",
-  "differences": []
+  "differences": [
+    {
+      "what": "Carving is built from simple scrolls, studs and leaves, not the exact ornament",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Blinds, open sashes and what stands behind the glass differ from window to window",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The corner terra cotta bands look smoother and paler in the retouched print",
+      "status": "within tolerance"
+    },
+    {
+      "what": "People, streetcar, carriages, paving and neighbours",
+      "status": "not shown"
+    }
+  ]
 }

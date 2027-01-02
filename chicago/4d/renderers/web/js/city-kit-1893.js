@@ -107,7 +107,7 @@ class Buffer {
 
 export function cityKit({ detail = 'full', name = 'building' } = {}) {
   const light = detail === 'light';
-  const solid = new Buffer(), plate = new Buffer(), signs = new Buffer();
+  const solid = new Buffer(), plate = new Buffer(), daylit = new Buffer(), signs = new Buffer();
   const colours = new Map();
   const stack = [];
   let frame = null;
@@ -133,6 +133,8 @@ export function cityKit({ detail = 'full', name = 'building' } = {}) {
   /** Triangles and quads in [e, n, y], wound counter-clockwise seen from outside. */
   kit.tri = (a, b, c, m) => { push(solid, a, m); push(solid, b, m); push(solid, c, m); };
   kit.quad = (a, b, c, d, m) => { kit.tri(a, b, c, m); kit.tri(a, c, d, m); };
+  /** Figured roof glass through 3 or more points in any plane: daylight comes through it, no shadow. */
+  kit.pane = (pts, m = M.glass) => { for (let i = 1; i < pts.length - 1; i++) for (const q of [pts[0], pts[i], pts[i + 1]]) push(daylit, q, m); };
   const fan = (pts, m, flip) => { for (let i = 1; i < pts.length - 1; i++) flip ? kit.tri(pts[0], pts[i + 1], pts[i], m) : kit.tri(pts[0], pts[i], pts[i + 1], m); };
   function triangles(ring, holes = []) {
     const V = (r) => r.map(([x, y]) => new THREE.Vector2(x, y));
@@ -495,6 +497,12 @@ export function cityKit({ detail = 'full', name = 'building' } = {}) {
     };
     add('solid', solid, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, side: THREE.DoubleSide }));
     add('plate', plate, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide }));
+    if (daylit.p.length) { // both faces take the light that falls on the top one
+      const glass = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide });
+      glass.onBeforeCompile = (shader) => { shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_begin>', 'normal = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);\n#include <lights_fragment_begin>'); };
+      glass.customProgramCacheKey = () => 'daylit-roof-glass';
+      add('daylit', daylit, glass);
+    }
     if (canvas && signs.p.length) {
       // keep only the rows used
       let high = 64; while (high < Math.min(SIZE, cy + row)) high *= 2;

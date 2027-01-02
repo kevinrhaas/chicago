@@ -1,0 +1,28 @@
+{
+  "structure_id": "rookery_1893",
+  "view": "court_east_1888",
+  "model": "renderers/web/js/city-1893/rookery.js",
+  "model_sha256": "2396282eb622e5cc62a9e030c7a4693a78bd156dbd31c537eefa868d1d1ba22f",
+  "camera_sha256": "39c2ccebf42e57fd26912f099137ca1e2c4967b0021a5490902cdadfa0534910",
+  "photo_sha256": "8e3023b6a5ddee689562353b550c6da5ca0092c307a2c1542ccc3b90a166ae5f",
+  "side_by_side": "docs/RESEARCH/photo-match/rookery_1893/court_east_1888-side-by-side.jpg",
+  "verdict": "unreviewed",
+  "differences": [
+    {
+      "what": "The figured glass of the roof is drawn as plain squares",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Foliage in the girders, frieze and balustrades is simplified",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The print is darker under the gallery and the floor mosaic pattern is not drawn",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Furniture and signs behind the shop glass",
+      "status": "not shown"
+    }
+  ]
+}

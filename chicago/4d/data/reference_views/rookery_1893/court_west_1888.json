@@ -1,0 +1,45 @@
+{
+  "image_px": [
+    1600,
+    1208
+  ],
+  "principal_px": [
+    800,
+    771.7
+  ],
+  "focal_px": 999.7,
+  "eye": [
+    32.493,
+    -18.204,
+    1.801
+  ],
+  "basis_right_up_forward": [
+    [
+      -0.598954,
+      0.798649,
+      0.058431
+    ],
+    [
+      0.073203,
+      -0.018054,
+      0.997154
+    ],
+    [
+      -0.79743,
+      -0.601527,
+      0.04765
+    ]
+  ],
+  "fit": {
+    "points": 9,
+    "mean_px": 6.7,
+    "worst_px": 16.6
+  },
+  "structure_id": "rookery_1893",
+  "module": "rookery",
+  "photo": "court_west_1888.jpg",
+  "sky": "overcast",
+  "source_id": "inland_architect_1888_07_rookery_plates",
+  "credit": "photographer not named; photogravure, Inland Architect and News Record, volume XI, number 8, July 1888",
+  "solve": "Solved together with court_east_1888 from the same rings, bosses and lamps of the 1967 plan and section. Mean miss 6.7 px, worst 16.6 px."
+}

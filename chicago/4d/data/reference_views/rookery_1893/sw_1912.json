@@ -38,5 +38,8 @@
   "structure_id": "rookery_1893",
   "module": "rookery",
   "photo": "sw_1912.jpg",
-  "sky": "overcast"
+  "sky": "overcast",
+  "source_id": "rookery_photograph_c1912",
+  "credit": "photographer not named; picture dated about 1912 on the Chicagology page",
+  "solve": "Scale from the lot and the survey of 1967 (HABS IL-1030): 53.9 m on LaSalle Street and 50.9 m on Adams. The heights of the strings, cornices and turret tips were found from the 1888-1912 views together. The lens was shifted, so the picture centre was solved too. Mean miss 3.6 px, worst 11.9 px."
 }

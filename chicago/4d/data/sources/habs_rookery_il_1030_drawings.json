@@ -1,0 +1,27 @@
+{
+ "id": "habs_rookery_il_1030_drawings",
+ "type": "illustration",
+ "citation": "Historic American Buildings Survey. Rookery Building, 209 South LaSalle Street, Chicago, Cook County, Illinois. HABS IL-1030, measured drawings, 8 sheets.",
+ "author": "Historic American Buildings Survey",
+ "date": "1967",
+ "describes_date": "1967 (built 1886-88; lobby and court altered 1905-07 and later)",
+ "repository": "Library of Congress, Prints and Photographs Division, item il0038",
+ "url": "https://www.loc.gov/item/il0038/",
+ "locator": "Sheets 1-8, read from the scans at tile.loc.gov/storage-services/master/pnp/habshaer/il/il0000/il0038/sheet/00001a.tif to 00008a.tif: plans, a section through the court and details.",
+ "tier": 4,
+ "rights_status": "no_known_restrictions",
+ "rights_note": "Work of the United States Government.",
+ "asset_use": "geometry",
+ "verified": true,
+ "access_notes": "Read 2027-01-02.",
+ "note": "A survey of the building after Wright's and later alterations. It fixes the plan, the roof frame of the court, the column places and the storey heights. Its marble and gilt surfaces are not of 1893 and are not used.",
+ "what_it_supplies": [
+  "plan of the street floor and court, with column centres",
+  "height and plan of the roof girders over the court",
+  "storey heights"
+ ],
+ "what_it_does_not_supply": [
+  "the vestibule and lift hall as first built",
+  "the iron balustrades and lamps taken out in 1905-07"
+ ]
+}

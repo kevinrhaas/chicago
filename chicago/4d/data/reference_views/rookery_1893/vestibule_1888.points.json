@@ -1,0 +1,121 @@
+{
+ "image_px": [
+  1600,
+  1236
+ ],
+ "free": [
+  "focal",
+  "rise"
+ ],
+ "start": {
+  "eye": [
+   4.352,
+   -32.267,
+   3.118
+  ],
+  "look": [
+   7.839,
+   -27.388,
+   2.915
+  ],
+  "focal_px": 907
+ },
+ "points": [
+  {
+   "name": "first lift pier, base corner",
+   "uvy": [
+    9.4,
+    -24.65,
+    0.0
+   ],
+   "px": [
+    770,
+    1006
+   ]
+  },
+  {
+   "name": "left jamb, foot",
+   "uvy": [
+    7.76,
+    -24.333,
+    0.0
+   ],
+   "px": [
+    603,
+    1030
+   ]
+  },
+  {
+   "name": "opening, left head",
+   "uvy": [
+    7.76,
+    -24.333,
+    2.888
+   ],
+   "px": [
+    608,
+    728
+   ]
+  },
+  {
+   "name": "opening, right head",
+   "uvy": [
+    7.76,
+    -30.067,
+    2.888
+   ],
+   "px": [
+    1160,
+    752
+   ]
+  },
+  {
+   "name": "bridge rail, north corner",
+   "uvy": [
+    7.76,
+    -23.825,
+    4.57
+   ],
+   "px": [
+    575,
+    548
+   ]
+  },
+  {
+   "name": "bridge rail, south corner",
+   "uvy": [
+    7.76,
+    -30.575,
+    4.57
+   ],
+   "px": [
+    1290,
+    300
+   ]
+  },
+  {
+   "name": "north stair post, top",
+   "uvy": [
+    5.859,
+    -22.616,
+    2.756
+   ],
+   "px": [
+    345,
+    735
+   ]
+  },
+  {
+   "name": "south stair post, top",
+   "uvy": [
+    5.859,
+    -31.784,
+    2.756
+   ],
+   "px": [
+    1470,
+    955
+   ]
+  }
+ ]
+}

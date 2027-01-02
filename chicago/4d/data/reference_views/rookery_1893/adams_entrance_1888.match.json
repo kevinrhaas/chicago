@@ -2,10 +2,31 @@
   "structure_id": "rookery_1893",
   "view": "adams_entrance_1888",
   "model": "renderers/web/js/city-1893/rookery.js",
-  "model_sha256": "f0acd7308da2afa04f7d45909326aba7dfa42609868806c669b626c51c245a4f",
-  "camera_sha256": "062957fe1e46c8712243dcd740bc982b85d78b1fa5649137592dd01aa48346ce",
+  "model_sha256": "2396282eb622e5cc62a9e030c7a4693a78bd156dbd31c537eefa868d1d1ba22f",
+  "camera_sha256": "d5158071050dbda0450f741a8cd8a5eba421c4a20439c7f5cb3d235b9f03de0d",
   "photo_sha256": "7f4eee3114459b5143765019d20262be848f046a63cc57c7ae31b143e73e0950",
   "side_by_side": "docs/RESEARCH/photo-match/rookery_1893/adams_entrance_1888-side-by-side.jpg",
   "verdict": "unreviewed",
-  "differences": []
+  "differences": [
+    {
+      "what": "The carved discs of the arch and the eyes of the cornice are simplified",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The rough faces of single stones are invented; the courses follow the plate",
+      "status": "within tolerance"
+    },
+    {
+      "what": "One pair of doors stands open here to let visitors in",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The plate has much harder light",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Blinds, open sashes and what stands behind the glass differ from window to window",
+      "status": "within tolerance"
+    }
+  ]
 }

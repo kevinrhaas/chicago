@@ -1,0 +1,30 @@
+{
+ "id": "inland_architect_1888_07_rookery_plates",
+ "type": "photograph",
+ "citation": "Six photogravure plates of the Rookery, Chicago, Burnham & Root, architects. The Inland Architect and News Record, volume XI, number 8, July 1888: the LaSalle Street entrance, the Adams Street entrance, the centre of the LaSalle front, the vestibule, and the court looking east and west.",
+ "author": "The Inland Architect and News Record; photographers not named",
+ "date": "1888-07",
+ "describes_date": "1888",
+ "repository": "Internet Archive, scan of the volume",
+ "url": "https://archive.org/details/sim_inland-architect-and-news-record_1888-07_11_8",
+ "locator": "Scan leaves 18 (vestibule), 20 (court, east), 22 (LaSalle Street entrance), 24 (court, west), 26 (centre of the LaSalle front) and 28 (Adams Street entrance).",
+ "tier": 1,
+ "rights_status": "public_domain",
+ "rights_note": "Published in the United States in 1888. The reference copies are reduced copies of the plates; no texture is taken from them.",
+ "asset_use": "geometry",
+ "verified": true,
+ "access_notes": "Read 2027-01-02.",
+ "note": "The printed captions of leaves 22 and 28 are swapped: the plate printed as Adams Street shows the LaSalle entrance, with its three pairs of doors and pierced haunches, and the other way about. The 1891-1912 street views settle which is which. The vestibule plate is very dark at the edges.",
+ "what_it_supplies": [
+  "the carving, courses and doors of both entrances",
+  "the gable, mast and turrets of the LaSalle centre",
+  "the iron and glass court, its stairs, lamps and gallery as first built",
+  "the LaSalle Street vestibule before it was rebuilt",
+  "the lettering BANK, AGRICULTURAL INS. CO. and NORTH WESTERN on the glass"
+ ],
+ "what_it_does_not_supply": [
+  "colour",
+  "the walls of the light court above the glass roof",
+  "the Adams Street hall"
+ ]
+}
