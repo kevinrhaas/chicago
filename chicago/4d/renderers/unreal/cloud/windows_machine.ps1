@@ -99,12 +99,13 @@ if ($rehearsal) {
   gcloud storage cp "$work\build-receipt.json" "$out/build-receipt.json" 2>&1 | Out-Null
   Finish 'done'
 }
-
-Say 'fetching the engine libraries'
+}
 Set-Location $engine
+# Every platform's files: Unreal's packaging tool compiles its iPhone part too. What is here is not fetched again.
+Say 'fetching the engine libraries'
 & "$engine\Engine\Binaries\DotNET\GitDependencies\win-x64\GitDependencies.exe" --force --threads=16 `
-  --exclude=Mac --exclude=Linux --exclude=LinuxArm64 --exclude=Android --exclude=IOS --exclude=TVOS `
-  2>&1 | Select-Object -Last 20 | Out-File -Append -Encoding ascii $log; Must 'fetching the engine libraries'
+  2>&1 | Select-Object -Last 3 | Out-File -Append -Encoding ascii $log; Must 'fetching the engine libraries'
+if (-not $resume) {
 # The two installers Epic's own Setup.bat runs.
 $redist = "$engine\Engine\Extras\Redist\en-us"
 $vc = Start-Process "$redist\vc_redist.x64.exe" -ArgumentList '/quiet', '/norestart' -Wait -PassThru
@@ -113,7 +114,6 @@ Note "runtime installers ended with $($vc.ExitCode) and $($gi.ExitCode)"
 Remove-Item "$work\engine.zip"
 New-Item "$work\engine-ready" | Out-Null
 }
-Set-Location $engine
 
 Say 'building'
 # Copies what is known so far each minute, so a machine Google takes back still leaves its logs.
