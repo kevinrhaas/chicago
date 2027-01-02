@@ -1,4 +1,27 @@
 export const CHANGELOG = [ // newest first
+  { v: 4491, ts: '2027-01-02T04:55:49.396Z', date: 'Jan 1, 2027, 10:55 PM CT', title: 'Reach garrets and upper shop floors in 1871', kind: 'fix',
+    items: [
+      'Climb past the stairwell to the second garret room, turn on the landings in tall shops and walk through furnished halls to the yard.',
+    ] },
+  { v: 4490, ts: '2027-01-02T04:55:49.396Z', date: 'Jan 1, 2027, 10:55 PM CT', title: 'Lighter views across the opera house and hotel tables', kind: 'improvement',
+    items: [
+      'In 1871, nearby chairs keep their fine carving while distant rows use simpler shapes with the same fabrics and wood grain.',
+    ] },
+  { v: 4489, ts: '2027-01-02T04:55:49.396Z', date: 'Jan 1, 2027, 10:55 PM CT', title: 'Seated skirts drape over narrow seats; blankets cover sleeves', kind: 'fix',
+    items: [
+      'On a narrow seat, a close-cut skirt now lies out over it and falls at its sides and corners as well as its back.',
+      'The Potawatomi woman\'s sleeve no longer cuts through her blanket when she clasps her hands.',
+    ] },
+  { v: 4488, ts: '2027-01-02T04:55:49.396Z', date: 'Jan 1, 2027, 10:55 PM CT', title: 'Coat armpits and apron straps sit smoother on people', kind: 'fix',
+    items: [
+      'The front of a coat\'s armhole no longer shows a light nick as people walk and turn.',
+      'A maid\'s apron strap lies on her shoulder instead of standing up past it from the front.',
+    ] },
+  { v: 4487, ts: '2027-01-02T04:55:49.396Z', date: 'Jan 1, 2027, 10:55 PM CT', title: 'Eyes stay open when people glance at the ground', kind: 'fix',
+    items: [
+      'People glance at the ground a few metres ahead, not at their feet, so the whole pupil and most of the iris stay in view.',
+      'Their heads tip no further than before.',
+    ] },
   { v: 4486, ts: '2027-01-02T04:24:13.515Z', date: 'Jan 1, 2027, 10:24 PM CT', title: 'Street and yard details in 1871', kind: 'fix',
     items: [
       'Garden bench backs now have supports.',
