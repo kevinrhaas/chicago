@@ -450,16 +450,35 @@ export function fairFlowers(kind,tint,light,close) {
       const a=i*2.4;
       const x=hedge?(i-4)*.56:.199*cos(a), z=hedge?.033*sin(a):.182*sin(a);
       const h=hedge?.865+.025*cos(7*i):.555+.126*rand()+.116*bank(a);
-      core(x,z,hedge?.50:.41,hedge?.495:.406,h,a,pick(greens));
+      // The thicket's own leaves, not its dark heart, make the outline.
+      core(x,z,hedge?.50:.37,hedge?.495:.366,hedge?h:h*.9,a,pick(greens));
       knots.push([x,h,z]);
     }
     if (!hedge) {
-      core(.09,0,.476,.413,.881,0,0x3d6128);
+      core(.09,0,.43,.373,.8,0,0x3d6128);
       knots.push([.09,.881,0]);
     }
     const shoots=close?(hedge?(light?358:558):(light?181:306)):14;
     const shaded=[0x274932,0x36542a,0x3b5e37];
     const sunlit=[0x577b38,0x6c883d,0x819445,0x597d45];
+    // Across the lagoon the same bush is a fine-grained mound (plate 57).
+    // Cover the clumps with short leaves instead of a few large ones.
+    if (!close&&!hedge) {
+      const count=light?138:520;
+      for(let i=0;i<count;i++) {
+        seed=Math.imul(i+1,0x9e3779b1)>>>0;
+        const a=i*2.39996, t=(i+.5)/count, k=rand()*2-1;
+        const r=(.515+.09*bank(a)+.055*k)*Math.sqrt(Math.max(.02,1-((t-.3)/.72)**2));
+        const y=.09+(.9+.04*bank(a))*t, c=cos(a), s=sin(a);
+        const p=(out,side,up)=>[.05*t+(r+out)*c-side*s,Math.max(.018,y+up),(r+out)*s+side*c];
+        const len=(light?.2:.135)*(1+.25*k), width=len*.29;
+        const lean=(rand()-.5)*1.3, up=rand()<.3+.4*t?.7:-.55;
+        const color=pick(rand()<.15+.72*t?sunlit:shaded), shade=.66+.5*t;
+        tri([...p(-.02,-width,0),-1,0],[...p(-.02,width,.02*k),1,0],
+          [...p(len*.55,lean*len,up*len),0,1],color,.62*shade,.7*shade,1.16*shade);
+      }
+      return;
+    }
     for (let i=0;i<shoots;i++) {
       // Preserve the same leading stems across distance and detail
       // changes. Distribute later stems around and between them.

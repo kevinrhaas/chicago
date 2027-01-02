@@ -36,7 +36,8 @@ for(const light of [true,false]) {
   const near=fairFlowers('shrub',null,light,true).body;
   const far=fairFlowers('shrub',null,light,false).body;
   assert.ok(silhouette(near,light?2709:5683)>.70);
-  silhouette(far,315);
+  // Full covers the far mound with short leaves (plate 57). Light keeps its budget.
+  silhouette(far,light?315:700);
   // The seven rooted clumps keep their shape as the
   // camera approaches, even though the close tier folds extra blades.
   const clumpVertices=7*5*5*3;

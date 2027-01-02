@@ -5,7 +5,7 @@
 // Each of the six registered quads bounds one roof, including its overhang.
 export function drawJapan(record, datum, bottom, { light, strip, vertex, stair:flight }) {
   const cedar='#774b35', dark='#3c2820', beam='#523125', oak='#b18a64';
-  const paper='#eddfc5', cream='#fff1ce', screen='#756d5f', deep='#261f1e';
+  const paper='#eddfc5', cream='#fff1ce', screen='#5f554a', deep='#261f1e';
   const ash='#a59b88', cap='#827361', trim='#c9b681', edge='#343c3c';
   const {abs,hypot}=Math;
   record.parts.forEach((part,index)=>{
@@ -41,12 +41,16 @@ export function drawJapan(record, datum, bottom, { light, strip, vertex, stair:f
     }
     const H=index===2 ? 7.5 : part.height_m;
     const eave=link ? 3.24 : core ? 4.68 : index===2 ? 4.21 : 4.52;
-    const lift=link?0:core ? .42:.44;
-    const top=H-(link ? .12:end ? .27:.21);
+    const lift=link?0:core ? .42:end ? .2:.36;
+    // Plate 54: the layered ridge stands about .6 m above the sheets.
+    const top=H-(link ? .12:end ? .5:.46);
     // Okakura p. 40 specifies sheet copper throughout. These swatches
     // use the fair's metal finish. The folds vary between the roofs.
-    const copper='#b2b5a9', fold='#514334';
-    const hip=link?0:core ? .32:.43;
+    const copper='#b2b5a9', fold='#514334', seamTone='#8f9184';
+    // The end gables span three quarters of the eave in plate 54, with
+    // the sheets folding smoothly over the hips. The halls carry ribs.
+    const hip=link?0:core ? .32:end ? .25:.36;
+    const verge=end ? copper:cap, turn=end ? copper:edge;
     const gable=core ? .8 : .9;
     // The diagonal ends of the lower
     // hips follow a steeper curve than the middle of the eave.
@@ -56,7 +60,8 @@ export function drawJapan(record, datum, bottom, { light, strip, vertex, stair:f
       return w*(1-(1-limit)*Math.min(1,t/hip));
     }
     function rise(t,s) {
-      return eave+(top-eave)*(.31*t+.69*t*t)+lift*s**4*(1-t)**4;
+      const k=link ? .31:end ? .8:.5;
+      return eave+(top-eave)*(k*t+(1-k)*t*t)+lift*s**4*(1-t)**4;
     }
     function roof(s,t,k) {
       return [s*extent(t,Math.sign(s)),rise(t,s),k*d0*(t-1)];
@@ -82,14 +87,14 @@ export function drawJapan(record, datum, bottom, { light, strip, vertex, stair:f
       face(oak,point(left,0),point(right,0),point(right,-.155),point(left,-.155));
     }
     // Low, scalloped fittings cap the three east ridge ends in Arnold.
-    function ridgeEnd(at,y,v) {
+    function ridgeEnd(at,y,v,g=1) {
       const outline=[[-.19,-.13],[.19,-.13],[.224,.034],[.136,.065],
         [.064,.16],[-.064,.16],[-.136,.065],[-.224,.034]];
-      const point=([u,h],d)=>at(u,y+h,v+d);
-      const center=at(0,y,v+.068);
+      const point=([u,h],d)=>at(u*g,y+h*g,v+d);
+      const center=at(0,y,v+.068*g);
       for(let i=0;i<outline.length;i++) {
         const a=outline[i],b=outline[(i+1)%outline.length];
-        face(cap,point(a,0),point(b,0),center);
+        face(g>1?edge:cap,point(a,0),point(b,0),center);
         face(fold,point(a,-.12),point(b,-.12),point(b,0),point(a,0));
         face(edge,point(b,-.12),point(a,-.12),at(0,y,v-.12));
       }
@@ -177,6 +182,9 @@ export function drawJapan(record, datum, bottom, { light, strip, vertex, stair:f
         face(dark,below(p,.175),below(b,.175),below(a,.175),below(q,.175));
         face(beam,at(l*u,h-.15,X-.09),at(r*u,h-.15,X-.09),at(r*u,h+.032,X-.09),at(l*u,h+.032,X-.09));
       }
+      // Every gable but the two pale-edged east ones is in deep shadow.
+      const set=end&&s>0 ? .06:.27;
+      if(set>.1) face(copper,at(-u,h-.02,X+.01),at(u,h-.02,X+.01),at(u,h+.03,X-set),at(-u,h+.03,X-set));
       for(const k of [-1,1]) {
         for(let j=1;j<rings.length;j++) {
           const t=rings[j-1],v=rings[j];
@@ -185,34 +193,35 @@ export function drawJapan(record, datum, bottom, { light, strip, vertex, stair:f
           const into=(p,r)=>[p[0]-s*r,p[1],p[2]];
           const a=below(p,-.078),b=below(q,-.078);
           if(k===s) {
-            face(cap,a,b,into(b,.14),into(a,.14));
-            face(edge,below(p,.13),below(q,.13),b,a);
+            face(verge,a,b,into(b,.14),into(a,.14));
+            face(turn,below(p,.13),below(q,.13),b,a);
           } else {
-            face(cap,b,a,into(a,.14),into(b,.14));
-            face(edge,below(q,.13),below(p,.13),a,b);
+            face(verge,b,a,into(a,.14),into(b,.14));
+            face(turn,below(q,.13),below(p,.13),a,b);
           }
           // Close the hip on the roof-facing side as well.
           if(t<hip) {
             const [l,r]=k===s?[a,b]:[b,a];
-            face(edge,into(l,.14),into(r,.14),into(below(r,.17),.14),into(below(l,.17),.14));
+            face(turn,into(l,.14),into(r,.14),into(below(r,.17),.14),into(below(l,.17),.14));
             if(!t) {
               const [u,v]=k===s?[into(a,.14),a]:[a,into(a,.14)];
-              face(cap,below(u,.17),below(v,.17),v,u);
+              face(verge,below(u,.17),below(v,.17),v,u);
             }
             continue;
           }
           const l=Math.min(p[2]*s,q[2]*s),r=Math.max(p[2]*s,q[2]*s);
           const height=x=>rise(1-abs(x)/d0,1);
-          face(beam,at(l,h-.02,X-.06),at(r,h-.02,X-.06),at(r,height(r),X-.06),at(l,height(l),X-.06));
-          face(dark,at(l,height(l)-.13,X),at(l,height(l)-.13,X-.17),at(r,height(r)-.13,X-.17),at(r,height(r)-.13,X));
-          face(trim,at(l,height(l)-.198,X-.025),at(r,height(r)-.198,X-.025),at(r,height(r)-.133,X-.025),at(l,height(l)-.133,X-.025));
+          face(set>.1?deep:beam,at(l,h-.02,X-set),at(r,h-.02,X-set),at(r,height(r),X-set),at(l,height(l),X-set));
+          face(dark,at(l,height(l)-.13,X),at(l,height(l)-.13,X-set-.11),at(r,height(r)-.13,X-set-.11),at(r,height(r)-.13,X));
+          face(end&&s>0 ? trim:beam,at(l,height(l)-.198,X-.025),at(r,height(r)-.198,X-.025),at(r,height(r)-.133,X-.025),at(l,height(l)-.133,X-.025));
         }
       }
       if(!light) for(let j=-9;j<=9;j++) {
         const x=u*j/10,y=rise(1-abs(x)/d0,1)-.115;
-        if(y>h+.04) face(cedar,at(x-.032,h+.04,X-.037),at(x+.032,h+.04,X-.037),at(x+.032,y,X-.037),at(x-.032,y,X-.037));
+        if(y>h+.04) face(set>.1?dark:cedar,at(x-.032,h+.04,X-set+.023),at(x+.032,h+.04,X-set+.023),at(x+.032,y,X-set+.023),at(x-.032,y,X-set+.023));
       }
-      if(end&&s>0) pendant(at,top-.94,X+.058,.42);
+      if(end&&s>0) pendant(at,top-.71,X+.058,.42);
+      if(end&&s<0&&!light) pendant(at,top-.62,X+.03,.33);
       // Plate 54 shows a pair of substantial ribs on each pitch,
       // just inside the gable verges. Keep their sides in shadow.
       if(!end) for(const k of [-1,1]) {
@@ -228,15 +237,77 @@ export function drawJapan(record, datum, bottom, { light, strip, vertex, stair:f
           }
           if(t===hip) face(edge,rib(t,-.135,-.05),rib(t,.135,-.05),rib(t,.135,.197),rib(t,-.135,.197));
         }
+        // A second rib runs down each hip and stops short of the corner.
+        const run=t=>{
+          const [x,y,z]=roof(k,t,s), q=roof(k,t+.01,s), g=hypot(x-q[0],z-q[2]);
+          const a=(z-q[2])/g*.115, b=(q[0]-x)/g*.115;
+          return [-1,1].map(e=>h=>[x+e*a,y+h,z+e*b]);
+        };
+        const flip=k*s>0;
+        const quad=(c,...v)=>face(c,...(flip?v:v.reverse()));
+        for(let j=1;j<rings.length&&rings[j]<=hip;j++) {
+          const [a,b]=run(Math.max(.05,rings[j-1])), [p,q]=run(rings[j]);
+          quad(copper,a(.17),b(.17),q(.17),p(.17));
+          quad(fold,p(-.1),a(-.1),a(.17),p(.17));
+          quad(fold,b(-.1),q(-.1),q(.17),b(.17));
+          if(j===1) quad(edge,a(-.1),b(-.1),b(.17),a(.17));
+        }
+        // Rolls cross the verge outside the rib, about .27 m apart.
+        if(!light) {
+          const count=Math.round(hypot(d0*(1-hip),top-eave)/.27);
+          for(let i=0;i<count;i++) {
+            const roll=(f,r,y)=>{
+              const t=hip+(1-hip)*(i+.5+f)/count*.96;
+              const x=k*(extent(1,k)+.035-r);
+              return [x,rise(t,1)+y,s*d0*(t-1)];
+            };
+            const arc=[[-.32,-.03],[-.2,.075],[.2,.075],[.32,-.03]];
+            for(let j=1;j<4;j++) {
+              const [f,y]=arc[j-1],[g,z]=arc[j];
+              quad(copper,roll(f,0,y),roll(f,.27,y),roll(g,.27,z),roll(g,0,z));
+            }
+            quad(fold,...arc.map(([f,y])=>roll(f,0,y)));
+          }
+        }
+      }
+      // Fine horizontal laps cross the smooth sheets of the end roofs.
+      // Follow the drawn facets so that each lip lies just clear of them.
+      if(end&&!light) for(let j=1;j<20;j++) {
+        const on=(l,t,h)=>{
+          const i=Math.max(1,rings.findIndex(r=>r>=t)), a=rings[i-1], b=rings[i], f=(t-a)/(b-a);
+          const p=roof(l,a,s), q=roof(l,b,s);
+          return p.map((v,k)=>v+(q[k]-v)*f+(k===1?h:0));
+        };
+        const t=j/20.3;
+        for(let i=-n;i<n;i++) {
+          const l=i*s/n, r=(i+1)*s/n;
+          face(seamTone,on(l,t,.006),on(r,t,.006),on(r,t+.006,.022),on(l,t+.006,.022));
+        }
+      }
+      // The short aprons under the hall gables carry the same folds.
+      if(!end&&!light) for(let j=-Math.floor(d0/.35);j<=d0/.35;j++) {
+        const q=j*.35, far=Math.min(hip,1-(abs(q)+.16)/d0);
+        if(far<.04) continue;
+        const on=(dx,t,h)=>{ const l=(q+dx)/(d0*(1-t)); return at(q+dx,rise(t,Math.min(1,abs(l)))+h,extent(t,s)); };
+        const mid=Math.min(far,hip*.5), stops=far>mid ? [0,mid,far]:[0,far];
+        for(let i=1;i<stops.length;i++) {
+          const a=stops[i-1],b=stops[i];
+          face(fold,on(-.036,a,.036),on(.036,a,.036),on(.036,b,.036),on(-.036,b,.036));
+          for(const e of [-1,1]) {
+            const [t,v]=e<0?[b,a]:[a,b];
+            face(cap,on(e*.036,t,-.03),on(e*.036,v,-.03),on(e*.036,v,.036),on(e*.036,t,.036));
+          }
+        }
       }
       // Roughly 25 fine standing seams between the ribs. Stop at the
       // hips rather than spreading the seams as the eave widens.
       if(!end) {
-        const pitch=(extent(1,1)-.425)/13;
+        const pitch=(extent(1,1)-.425)/(core?13:Math.round((extent(1,1)-.425)/.35));
         const last=Math.floor((w-.17)/pitch);
         for(let i=-last;i<=last;i++) {
-          if(abs(i)===13) continue;
           const x=i*pitch;
+          // Leave room for the rib, and skip sheets under the taller hall.
+          if(abs(abs(x)-extent(1,1)+.425)<.2||(!core&&abs(x)<3.4)) continue;
           for(let j=1;j<rings.length;j++) {
             const t=rings[j-1],u=rings[j];
             const e=extent(t,Math.sign(x)),f=extent(u,Math.sign(x));
@@ -248,20 +319,23 @@ export function drawJapan(record, datum, bottom, { light, strip, vertex, stair:f
             }
             const v=abs(x)+.14>f ? t+(u-t)*(e-abs(x)-.14)/(e-f) : u;
             const g=extent(v,Math.sign(x));
-            const a=x-.029*s,b=x+.029*s;
+            const a=x-.036*s,b=x+.036*s;
             standingSeam(seam(a,t,e),seam(b,t,e),seam(b,v,g),seam(a,v,g),!t);
           }
         }
       }
     }
     const L=extent(1,-1),R=extent(1,1);
-    block((R-L)/2,0,(R+L)/2,link ? .09:.132,top-.12,H-.028,cap,edge);
-    if(!link) {
-      // Thin pale lip above a dark shadow line along each ridge.
-      block((R-L)/2,0,(R+L)/2+.056,.186,H-.09,H-.022,fold,copper);
-      block(-L+.05,0,.124,.174,top-.16,H,edge,cap);
-      if(end) ridgeEnd(frame(1,true),H-.16,R+.135);
-      else block(R-.05,0,.124,.174,top-.16,H,edge,cap);
+    if(link) block((R-L)/2,0,(R+L)/2,.09,top-.12,H-.028,cap,edge);
+    else {
+      // Dark courses between a pale lip and a wider pale coping, closed
+      // by a scalloped fitting at each gable (plates 54 and 55).
+      const mid=(R-L)/2, half=(R+L)/2, lip=top+.16;
+      block(mid,0,half,.15,top-.16,lip,edge);
+      block(mid,0,half+.03,.2,lip,lip+.055,cap,copper);
+      block(mid,0,half,.13,lip+.055,H-.09,edge);
+      block(mid,0,half+.07,.2,H-.09,H-.02,edge,copper);
+      for(const s of [-1,1]) ridgeEnd(frame(s,true),H-.17,(s>0?R:L)+.17,end?1.15:1.5);
     }
 
     // Stone pads, suspended wood floors and open-sided covered walks.
@@ -312,7 +386,10 @@ export function drawJapan(record, datum, bottom, { light, strip, vertex, stair:f
         side*(across?v:u),side*(across?u:-v),across?t:r,across?r:t,y,h,color,top
       );
       const panel=(l,r,v,y,h,color)=>face(color,at(l,y,v),at(r,y,v),at(r,h,v),at(l,h,v));
-      const wall=reach-(core&&!across&&side<0 ? 1.11 : .88),width=half-.88;
+      // Plates 54 and 55: the wing eaves reach about one and a quarter
+      // bays past the screens.
+      const inset=end ? 1.3:.88;
+      const wall=reach-(core&&!across&&side<0 ? 1.11 : inset),width=half-inset;
       const bays=end&&!across ? 6 : Math.max(2,Math.round(2*width/1.7));
       const step=2*width/bays;
       const stair=core&&!across&&side<0;
@@ -489,8 +566,11 @@ export function drawJapan(record, datum, bottom, { light, strip, vertex, stair:f
           for(const y of [level+.08,head-.022]) post(mid,wall+.058,(r-l)*.5,.054,y-.045,y+.045,cedar,oak);
           continue;
         }
-        const blank=index===0&&across&&side<0;
-        const lattice=!blank&&(across||i===0||i===bays-1||(end&&(i===1||i===4)));
+        // Plate 54: dark screens fill the north pavilion's west side and
+        // pale panels its north side. The far bays on the south wing's
+        // west side are pale too.
+        const plain=(index===0&&!across&&side<0)||(index===3&&across&&side<0&&i!==bays-1&&i);
+        const lattice=!plain&&(across||i===0||i===bays-1||(end&&(i===1||i===4)));
         panel(l,r,wall+.024,level+.1,head,lattice&&!south?screen:paper);
         panel(l,r,wall+.036,level+.04,level+.121,cedar);
         if(end&&across&&side>0) {
@@ -507,7 +587,7 @@ export function drawJapan(record, datum, bottom, { light, strip, vertex, stair:f
           if(index===0) for(const k of [-1,1]) {
             post(mid+k*.117,wall+.072,.047,.029,1.91,2.055,edge,cap);
           }
-        } else if(lattice && south) {
+        } else if(lattice && (south||!light)) {
           // Dark lattice over pale panels. The central two bays stay
           // blank. Light detail keeps fewer, wider openings.
           const nx=light?8:14, ny=light?12:24;
@@ -525,20 +605,8 @@ export function drawJapan(record, datum, bottom, { light, strip, vertex, stair:f
           post((l+r)/2,wall+.062,(r-l)/2,.062,level+.04,start,cedar);
           post((l+r)/2,wall+.062,(r-l)/2,.062,head-.02,head+.085,beam);
         } else if(lattice) {
-          const mid=(l+r)/2;
-          panel(mid-.034,mid+.034,wall+.04,level+.1,head,dark);
-          if(light) {
-            panel(l,r,wall+.06,1.9,1.963,beam);
-          } else {
-            for(let j=1;j<8;j++) {
-              const y=level+.1+(head-level-.1)*j/8;
-              panel(l,r,wall+.042,y-.012,y+.012,cream);
-            }
-            for(let j=1;j<8;j+=2) {
-              const u=l+(r-l)*j/8;
-              panel(u-.011,u+.011,wall+.055,level+.115,head,paper);
-            }
-          }
+          panel((l+r)/2-.034,(l+r)/2+.034,wall+.04,level+.1,head,dark);
+          panel(l,r,wall+.06,1.9,1.963,beam);
         }
       }
       if(!light) {
@@ -546,7 +614,7 @@ export function drawJapan(record, datum, bottom, { light, strip, vertex, stair:f
         for(let i=-count;i<=count;i++) {
           const x=i/count;
           const y=eave-.253+lift*(x*half/(half+.37))**4;
-          panel(x*half-.059,x*half+.059,reach+.292,y,y+.091,oak);
+          panel(x*half-.059,x*half+.059,reach+.292,y,y+.091,cream);
           panel(x*half-.067,x*half+.067,reach+.28,y-.015,y+.126,dark);
         }
       }

@@ -19,7 +19,9 @@ import * as THREE from 'three';
 // [west, east, south, north], metres: the lane between the two rows, and the court round the
 // mosque. The registered outlines (data/context/1893.json, midway_18) bound each strip.
 export const CAIRO_STREET = Object.freeze({
-  lift: .06, cell: 4, tint: '#d3b795',
+  // Above the fair's own walks (WALK_LIFT .082), whose gravel and brick edging cross the lane:
+  // the photograph shows one pavement from wall to wall.
+  lift: .125, cell: 4, tint: '#d3b795',
   strips: Object.freeze([
     // a little under the low steps of both rows, so no lawn shows along the walls
     [3286.4, 3356.6, -11047.7, -11040.9],
@@ -88,7 +90,7 @@ export function addCairoStreet(out, ground, confidence, detail) {
   geo.computeVertexNormals();
   // The depth bias of the street ribbons and board walks: it lies on the lawn without flicker.
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, map: pavingTile(), roughness: .96,
-    polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+    polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -4 });
   confidence?.patch(material);
   const piece = new THREE.Mesh(geo, material);
   piece.name = 'context:fair:cairo-street-1893:grade';

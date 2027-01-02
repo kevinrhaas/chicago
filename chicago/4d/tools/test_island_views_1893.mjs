@@ -67,7 +67,7 @@ for(const detail of ['full','light']) {
       const [c,d,a,b]=site.parts[3].pts;
       const w=length(a,b),h=length(a,d);
       const face=(x,z)=>a.map((v,j)=>(v+(.5+x/w)*(b[j]-v))*(1-z/h)+(d[j]+(.5+x/w)*(c[j]-d[j]))*z/h);
-      const step=(w-2.5)/6;
+      const step=(w-3.34)/6;
       for(let i=0;i<6;i++) {
         const x=step*(i-2.5);
         // Looking up from the veranda, the eave returns to the
@@ -76,8 +76,8 @@ for(const detail of ['full','light']) {
         const [soffit]=ray.intersectObject(piece);
         assert.ok(soffit && soffit.point.y>4.26 && soffit.point.y<4.48,'detached eave');
         const blank=i===2||i===3;
-        near(depth(face,x,2),blank?1.226:1.157,'south screen');
-        near(depth(face,x,.968),blank?1.214:1.126,'screen track');
+        near(depth(face,x,2),blank?1.646:1.577,'south screen');
+        near(depth(face,x,.968),blank?1.634:1.546,'screen track');
       }
       // The planting is behind the surveyed edge and below the deck.
       for(const i of [2,8,10,16,23]) {
