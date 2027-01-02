@@ -1,0 +1,18 @@
+{
+  "source_url": "https://freesound.org/people/mshahen/sounds/559459/",
+  "creator": "mshahen",
+  "description": "Footsteps in hard crunchy snow.",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2027-01-02",
+  "source_page_sha256": "c973caa20499babce2e1c9810e70d3108297376fdf99bef3a897199301e05207",
+  "download_url": "https://cdn.freesound.org/previews/559/559459_2679905-hq.mp3",
+  "file_sha256": "6c67054087a1df37edf9690ccb9713775cf09cbc281ab3bb1a4a4a057816242b",
+  "file_bytes": 1684080,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "48000",
+    "channels": 2,
+    "bits_per_sample": 0
+  }
+}

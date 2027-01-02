@@ -2448,6 +2448,10 @@ const WOOD_CELL_M = 0.85;
 /** How far the top of a rick may step between columns, below and above its height. */
 const RICK_RAGGED_M = [0.12, 0.04];
 const STAKE_M = 0.07;
+/** T-4926. The two skids: their width, how far in from the long faces, and from the ends. */
+const SKID_W_M = 0.11;
+const SKID_INSET_M = 0.14;
+const SKID_END_M = 0.01;
 const SKID_M = 0.1;
 const LOG_SIDES = 7;
 const BLOCK_SIDES = 7;
@@ -2962,13 +2966,12 @@ function pushRound(buf, c, axis, len, r, sides, level, rng, endRect, capLow = tr
  * worked off; the long faces carry the stick ends, the top and the ends the
  * sticks' sides; two skids under it and a stake at each corner of each end.
  */
-function pushRick(buf, x, z, base, wx, wz, L, D, H, level, rng, wood) {
+function pushRick(buf, x, z, base, wx, wz, L, D, H, level, rng, wood, foot = base) {
   const vx = -wz;
   const vz = wx;
   const P = (al, ac, yy) => [x + wx * al + vx * ac, yy, z + wz * al + vz * ac];
   const tint = buf.tint;
-  // The bottom course stands a hand off the ground — on the skids a rick is built on,
-  // which are under the wood and are not drawn.
+  // The bottom course stands a hand off the ground, on the two skids drawn last of all.
   const y0 = base + SKID_M;
   const body = Math.max(0.25, H - SKID_M);
   const cols = Math.max(1, Math.ceil(L / WOOD_CELL_M));
@@ -3070,6 +3073,16 @@ function pushRick(buf, x, z, base, wx, wz, L, D, H, level, rng, wood) {
     woodBox(buf, x + wx * al, tops[i] + 0.05, z + wz * al, ux, uz,
       Math.min(D, 0.61) / 2, 0.06, 0.05, level, null, true);
   }
+  // T-4926: the skids, along the rick and so across its sticks, from just under the lowest
+  // ground beneath them (`foot`) to the bottom course. Last, so the draws of `rng` that
+  // place the sticks are the ones they were. Their tops are under the wood.
+  buf.tint = buf.bark;
+  if (wood?.pbr) buf.boxCells = { long: wood.bark, end: wood.round, rng };
+  for (const ac of [D / 2 - SKID_INSET_M, SKID_INSET_M - D / 2]) {
+    const lo = foot - 0.02;
+    woodBox(buf, x + vx * ac, (lo + y0) / 2, z + vz * ac, wx, wz,
+      L / 2 - SKID_END_M, SKID_W_M / 2, (y0 - lo) / 2, level, null, true);
+  }
   buf.boxCells = keepCells;
   buf.tint = tint;
 }
@@ -3107,7 +3120,13 @@ function buildWood(buf, item, form, terrain, level, problems, who) {
     const base = groundUnder(terrain, [EN(-L / 2, -D / 2), EN(L / 2, -D / 2),
       EN(L / 2, D / 2), EN(-L / 2, D / 2)]);
     if (base === null) return none();
-    pushRick(buf, x, z, base, wx, wz, L, D, item.height_m ?? 1, level, rng, wood);
+    // the ground all along the skids, which can dip below the four corners
+    const under = [];
+    for (let i = 0; i <= 4; i += 1) {
+      for (const s of [-1, 1]) under.push(EN((i / 4 - 0.5) * L, s * (D / 2 - SKID_INSET_M)));
+    }
+    const foot = Math.min(base, groundUnder(terrain, under) ?? base);
+    pushRick(buf, x, z, base, wx, wz, L, D, item.height_m ?? 1, level, rng, wood, foot);
     return true;
   }
 

@@ -57,12 +57,13 @@ def main():
         raise ValueError('Water boundary must follow the registered bank')
 
     field = read(EPOCH / 'heightfield.json')
-    if (field['box_local_enu_m'] != {'e': [650, 2206], 'n': [-4148, 344]} or
+    if (field['box_local_enu_m'] != {'e': [198, 2206], 'n': [-4148, 344]} or
             (field['cols'], field['rows'], field['cell_m'], field['offset'], field['scale'])
-            != (390, 1124, 4, 0.192, 0.01)):
+            != (503, 1124, 4, 0.192, 0.01)):
         raise ValueError('Downtown sampling grid or vertical datum changed')
     data = (EPOCH / 'heightfield.bin').read_bytes()
-    original = data[-390 * 412 * 2:]
+    # T-4936 added 113 columns west of E 650. The first field begins after them in each row.
+    original = b''.join(data[(row * 503 + 113) * 2:(row + 1) * 503 * 2] for row in range(1124 - 412, 1124))
     if sha256(original).hexdigest() != '98087ce63da656b38394fd22c6942cc56688cbbc389fbd2219337ca9644b099c':
         raise ValueError('The extension changed the original 160,680 downtown heights')
 

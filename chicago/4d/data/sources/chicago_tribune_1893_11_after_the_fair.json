@@ -1,0 +1,23 @@
+{
+  "id": "chicago_tribune_1893_11_after_the_fair",
+  "type": "newspaper",
+  "citation": "Reports on Jackson Park after the fair closed. Chicago Tribune, 2, 16 and 20 November 1893. Transcribed by Chicagology, \"Farewell to the Fair\".",
+  "author": "Chicago Tribune",
+  "date": "1893-11-20",
+  "describes_date": "November 1893",
+  "repository": "Chicagology (transcription)",
+  "url": "https://chicagology.com/columbiaexpo/fair100/",
+  "locator": "The items dated November 2, November 16 and November 20, 1893.",
+  "access_notes": "Read in transcription on 2027-01-02.",
+  "what_it_supplies": [
+    "how the grounds and halls looked in the three weeks after closing"
+  ],
+  "what_it_does_not_supply": [
+    "pictures of the grounds on those days"
+  ],
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published in the United States before 1931. Facts and short quotations only.",
+  "asset_use": "text_only",
+  "verified": true
+}

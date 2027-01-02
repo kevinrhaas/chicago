@@ -1,0 +1,18 @@
+{
+  "source_url": "https://freesound.org/people/Yuval/sounds/205748/",
+  "creator": "Yuval",
+  "description": "Leather shoes on a concrete floor.",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2027-01-02",
+  "source_page_sha256": "467fde2746a42b8bebdc58899de60483c81a81ca5754ff6f964a32b15281631e",
+  "download_url": "https://cdn.freesound.org/previews/205/205748_770707-hq.mp3",
+  "file_sha256": "0b3d6ac2aa9eafdef74a981e6ea4b65b399af426722a4a55c83263c281ef35ef",
+  "file_bytes": 853800,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "48000",
+    "channels": 2,
+    "bits_per_sample": 0
+  }
+}

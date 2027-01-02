@@ -1,0 +1,40 @@
+{
+ "id": "stock_yards_gate_1893",
+ "module": "stock-yards-gate",
+ "scene": "1893_stock_yards",
+ "label": "Union Stock Gate",
+ "note": "The limestone gate of the Union Stock Yard, named for the company chartered in 1865. Cattle, buyers and crowds of fair visitors passed under it. The stone is drawn to a modern survey of the gate that still stands; the iron grille, the turrets and the police station on the south end follow photographs. The carved head of a steer looks out over the arch.",
+ "confidence": "documented",
+ "source_ids": [
+  "chicago_of_today_1891_stock_yards_gate",
+  "chicagology_union_stock_gate_photo",
+  "habs_il_1219a_union_stock_gate",
+  "rascher_1891_stock_yards_atlas"
+ ],
+ "corner": "Exchange Avenue, one block west of Halsted Street; the origin is the middle of the main arch on the line of the gate's east face; u east, v north, for all six records of the yards",
+ "address": "Exchange Avenue at the east line of the yards",
+ "gate_open": true,
+ "parts": [
+  {"ring": [[-1.55, -6.9], [0.06, -6.9], [0.06, -5.6], [-1.55, -5.6]], "top": 4.6, "label": "south end"},
+  {"ring": [[-1.55, -3.75], [0.06, -3.75], [0.06, -2.47], [-1.55, -2.47]], "top": 9.6, "label": "pier"},
+  {"ring": [[-1.55, 2.47], [0.06, 2.47], [0.06, 3.67], [-1.55, 3.67]], "top": 9.6, "label": "pier"},
+  {"ring": [[-0.9, 3.67], [-0.6, 3.67], [-0.6, 6.17], [-0.9, 6.17]], "top": 2.3, "label": "closed north gate"},
+  {"ring": [[-1.55, 6.17], [0.06, 6.17], [0.06, 8.2], [-1.55, 8.2]], "top": 4.6, "label": "north end"},
+  {"ring": [[-0.05, 7.55], [0.1, 7.55], [0.1, 10.6], [-0.05, 10.6]], "top": 2.2, "label": "iron fence"},
+  {"ring": [[-3.3, -15.05], [2.28, -15.05], [2.28, -8.78], [1.1, -7.06], [0.02, -6.05], [-1.55, -6.05], [-1.55, -7.06], [-3.3, -7.06]], "top": 6.9, "label": "police station"},
+  {"ring": [[-2.3, -18.5], [1.8, -18.5], [1.8, -15.05], [-2.3, -15.05]], "top": 4.9, "label": "police station, low wing"}
+ ],
+ "stand": {"u": 20, "v": 4, "look": [0, 0, 4.5], "label": "on the crossing in front of the gate"},
+ "liberties": [
+  "The backs of the police station, hidden in both photographs.",
+  "The colours of stone, slate and ironwork, chosen to give the photographs' greys.",
+  "The carved panel under the oriel: the 1891 picture shows marks, not their pattern.",
+  "The vine on the north end is drawn from the 1891 picture's dark edge; its kind is a guess."
+ ],
+ "documented": "The stone follows a modern survey of the gate, which still stands. The grille, turrets and police station follow photographs, one of them printed in 1891.",
+ "pictures": {
+  "gate_1891": {"caption": "The gate and its police station, printed in 1891."},
+  "gate_cattle": {"caption": "Cattle at the gate. The photograph is undated.", "date": "undated"},
+  "habs_il_1219a_union_stock_gate": {"caption": "Measured drawings of the gate, made in 2004."}
+ }
+}

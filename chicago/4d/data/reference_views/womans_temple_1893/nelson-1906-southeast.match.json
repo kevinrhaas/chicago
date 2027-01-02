@@ -1,0 +1,96 @@
+{
+ "structure_id": "womans_temple_1893",
+ "view": "nelson-1906-southeast",
+ "model": "renderers/web/js/city-1893/womans-temple.js",
+ "model_sha256": "9a1b1f42f357d7d942a8fc166e730baf1bb103fab40f9bca631871d13af86d17",
+ "camera_sha256": "660d4219ceed0dbc425d3c726e22b109858cf3ce5893cbd38e1d348ad6f88f65",
+ "photo_sha256": "a22bc0c00d02ee05723be4a55ad8898c0263b3435e17f3433af329d509e05100",
+ "side_by_side": "docs/RESEARCH/photo-match/womans_temple_1893/nelson-1906-southeast-side-by-side.jpg",
+ "verdict": "matches",
+ "differences": [
+  {
+   "what": "The turret cones are full and nearly straight sided from the collar to a short flare at the eave, and their finials stand higher",
+   "status": "fixed"
+  },
+  {
+   "what": "The walk round each wing ridge lies lower and wider, with its rail on brackets clear of the edge; the ridge is half a metre lower",
+   "status": "fixed"
+  },
+  {
+   "what": "The eyebrow dormers have shorter windows and taller, more pointed hoods",
+   "status": "fixed"
+  },
+  {
+   "what": "The roof tops are placed between the views: the north-east photographs put the ridge up to 0.5 m lower and the south-east one up to 0.5 m higher, which is the spread of the camera fits there",
+   "status": "within tolerance"
+  },
+  {
+   "what": "The eave runs as one overhanging line between the gables and sweeps out into each turret roof",
+   "status": "fixed"
+  },
+  {
+   "what": "The attic dormers have broad flared hoods",
+   "status": "fixed"
+  },
+  {
+   "what": "First-floor arches are smooth curves, with moulding, reveal and glass on the same points",
+   "status": "fixed"
+  },
+  {
+   "what": "First-floor arches lie flat in the wall, with fine radial joints only round the crown",
+   "status": "fixed"
+  },
+  {
+   "what": "Close to, the rough stone breaks in irregular facets with no stepped patches",
+   "status": "fixed"
+  },
+  {
+   "what": "Tenth-floor windows run evenly round every turret at full height, sills on the belt, in jointed brick",
+   "status": "fixed"
+  },
+  {
+   "what": "A pale band with a light rail lies under the ridge crest",
+   "status": "fixed"
+  },
+  {
+   "what": "The smooth battered stones of the ground-floor piers are the brightest stone",
+   "status": "fixed"
+  },
+  {
+   "what": "Rock-faced courses: blocks stand out 5 to 12 cm with broken lower edges, so the shadow lies under each course",
+   "status": "fixed"
+  },
+  {
+   "what": "The rings under the turrets are sooty on their undersides",
+   "status": "fixed"
+  },
+  {
+   "what": "The stone below the ground-floor windows is pale",
+   "status": "fixed"
+  },
+  {
+   "what": "The carving follows the size, place and density of the original, not its exact leaves",
+   "status": "within tolerance"
+  },
+  {
+   "what": "Blinds, open sashes and the tint of the glass differ from window to window",
+   "status": "within tolerance"
+  },
+  {
+   "what": "The gable crosses are slightly thinner than the pictures show",
+   "status": "within tolerance"
+  },
+  {
+   "what": "People, carriages, lamps and the neighbouring buildings",
+   "status": "not shown"
+  },
+  {
+   "what": "The low building south of the alley hides the first two storeys of the south wall, and is not drawn",
+   "status": "not shown"
+  },
+  {
+   "what": "The low brick range on the alley is drawn from the map; its wall and roof are hidden in the photograph. Its west end is now closed",
+   "status": "not shown"
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+{
+  "source_url": "https://freesound.org/people/aglinder/sounds/264469/",
+  "creator": "aglinder",
+  "description": "\"Walking and running on dirt/gravel.\"",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2027-01-02",
+  "source_page_sha256": "a826eef6478b991d1b4cbed1b8049082c9364690d6f75a07ff27f42e1cd2bade",
+  "download_url": "https://cdn.freesound.org/previews/264/264469_1042839-hq.mp3",
+  "file_sha256": "3fff403aa63a5b50f5d0143afaa74e231b5c946adfb861318737ddd518f464ea",
+  "file_bytes": 683424,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "48000",
+    "channels": 2,
+    "bits_per_sample": 0
+  }
+}

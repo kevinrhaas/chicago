@@ -35,7 +35,7 @@ import { hairRoomSteps } from './human-hair-room.js';
 import { surfaceGrid } from './human-variation.js';
 import { SLICE } from './human-build-steps.js';
 import { dressScalpCoverage } from './human-scalp-coverage.js';
-import { strandEdgeMode, applyFilteredStrandEdge } from './human-strand-edge.js';
+import { strandEdgeMode, applyFilteredStrandEdge, keepCanvasOpaque } from './human-strand-edge.js';
 import { FACIAL_BIND, weightsAt, deltaAt, skinLookup, facialBox, clearOfSkin, jawShare } from './human-facial-bind.js';
 
 /** How much hair a near level grows. */
@@ -1110,6 +1110,7 @@ function strandMaterial(colour, personKey, dynamic = false, rootShade = .5) {
     // without temporal accumulation turned quiet updos into noisy stippled hair;
     // with MSAA off the original deterministic cutoff remains the cheap fallback.
     roughness: .62, metalness: 0, side: THREE.DoubleSide, alphaTest: .5, alphaToCoverage: true });
+  keepCanvasOpaque(m);
   const G = STRAND_GLSL;
   const uniforms = {
     chiSkinRest: { value: new THREE.Matrix4() },

@@ -1,0 +1,64 @@
+{
+  "structure_id": "rookery_1893",
+  "view": "vestibule_1888",
+  "model": "renderers/web/js/city-1893/rookery.js",
+  "model_sha256": "3cdd28a9b6026f646138fc27b2696736d4d2991afdfd8eecb42a70acd33de321",
+  "camera_sha256": "6770d3f3665c7e2330447776859d6b5b8a7a8bc1418441f5286018c265e48259",
+  "photo_sha256": "7ee07113e39df67ef60481cc403eb33ed3fccbe9319b0776b0ccce4db633b3ee",
+  "side_by_side": "docs/RESEARCH/photo-match/rookery_1893/vestibule_1888-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "A hairline gap across the arch to the street doors is closed",
+      "status": "fixed"
+    },
+    {
+      "what": "A square post stood behind the corner of the balustrade; now the slab itself turns the corner, solid and mitred",
+      "status": "fixed"
+    },
+    {
+      "what": "Two surfaces beside the great arch no longer flicker",
+      "status": "fixed"
+    },
+    {
+      "what": "The balustrade was a thin lattice; now a slab 21 cm thick with two rows of small square holes under a deep rail",
+      "status": "fixed"
+    },
+    {
+      "what": "The windows had stripes; now gathered curtains below the sash rail",
+      "status": "fixed"
+    },
+    {
+      "what": "The gilt borders keep one scale everywhere; the strip at the right stands clear of the arch and the one at the left is parted from the corner field",
+      "status": "fixed"
+    },
+    {
+      "what": "Side-arch ceilings are marble and the slit beside the first lift is closed",
+      "status": "fixed"
+    },
+    {
+      "what": "The beams of the lift hall, the way under the bridge and the court end run on in the same lines",
+      "status": "fixed"
+    },
+    {
+      "what": "The glass over the street doors is dark from outside and bright from within, in a full half-round frame; the door lights show inside too",
+      "status": "fixed"
+    },
+    {
+      "what": "The great arch stands about 0.2 m short of the plate at its right side",
+      "status": "within tolerance"
+    },
+    {
+      "what": "A pale handrail beside the round post at the lower right is not drawn; where it leads is not clear",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The print is far darker at the left wall, floor and lift hall",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The ceiling lamp is a plain drum; the plate shows a pierced one",
+      "status": "within tolerance"
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+ "id": "womans_temple_1893",
+ "module": "womans-temple",
+ "scene": "1893_downtown",
+ "label": "Woman's Temple",
+ "note": "Burnham & Root designed this tower of offices for the Woman's Christian Temperance Union, whose members moved in on 28 April 1892. Two wings face LaSalle Street across an open court; four banks rented the lower floors, and Willard Hall held temperance meetings at the back. The outside follows seven photographs and plates and the architects' plans of 1891. The back wall and the hall behind the glass doors are guesses. A thin spire with an angel was drawn for the roof but never built, and the building was pulled down in 1926.",
+ "confidence": "documented",
+ "source_ids": [
+  "rand_mcnally_pictorial_chicago_1893_womans_temple",
+  "taylor_womans_temple_c1892",
+  "nelson_chicago_1906_womans_temple",
+  "inland_architect_winslow_plate_womans_temple",
+  "inland_architect_v19_n5_temple_entrance",
+  "pierce_photographic_history_1893_womans_temple",
+  "postcard_womans_temple_c1907",
+  "art_institute_womans_temple_plans_1891",
+  "sanborn_1906_chicago_v1s_downtown",
+  "chicagology_goldenage_100"
+ ],
+ "corner": "south-west corner of LaSalle and Monroe streets; the origin is the lot corner at the crossing, the building's north-east corner",
+ "address": "184 LaSalle Street (1893 numbering)",
+ "parts": [
+  {
+   "ring": [
+    [
+     -29.44,
+     -54.98
+    ],
+    [
+     0,
+     -54.98
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     -29.44,
+     0
+    ]
+   ],
+   "top": 44.5,
+   "label": "building"
+  },
+  {
+   "ring": [
+    [
+     -29.44,
+     -58.03
+    ],
+    [
+     -4.7,
+     -58.03
+    ],
+    [
+     -4.7,
+     -54.98
+    ],
+    [
+     -29.44,
+     -54.98
+    ]
+   ],
+   "top": 6.7,
+   "label": "low range on the alley"
+  }
+ ],
+ "scene_supplies": "Sidewalk, curb, streets and lamps. The low range reaches v -58.03; the alley runs south of it. The photographs show a lamp post with a letter box near the crossing, a hydrant on the LaSalle walk, and a walk about 0.27 m higher at the porch than at the corner. The building's sills are set for a level walk at 0.",
+ "stand": {
+  "u": 22,
+  "v": 14,
+  "look": [
+   -6,
+   -14,
+   18
+  ],
+  "label": "across the crossing, near where the photographers stood"
+ },
+ "liberties": [
+  "Brick, terra cotta, granite and slate colours: a book of 1893 gives gray granite with a dash of pink and brick and terra cotta of a darker pink; the exact shades are chosen.",
+  "The carving is built from curled heads and leaves of the right size and spacing; the photographs do not settle each leaf.",
+  "The west wall and the back of the court: no picture shows them. Plain brick with windows placed from the plans of 1891.",
+  "The hall behind the glass doors: its depth is from the plan; its marble and ceiling are guesses.",
+  "The iron doors and screen follow one plate; their colour is a guess.",
+  "The smoke stack behind the middle roof: its place is from the 1891 plans, its height is a guess.",
+  "The bank sign's small last line is read as CAPITAL TWO MILLIONS; no picture shows it sharply.",
+  "The tablets on the entrance pedestals carry lettering in the plate that cannot be read; they are left blank."
+ ],
+ "documented": "The outside follows seven photographs and plates, and the architects' plans of 1891.",
+ "pictures": {
+  "rand-mcnally-1893": {"caption": "Woman's Temple from LaSalle and Monroe Streets, printed in 1893."},
+  "pierce-1893": {"caption": "Woman's Temple, printed in 1893."},
+  "taylor-c1892": {"caption": "Woman's Temple about 1892.", "date": "about 1892", "years": [1892, 1892]},
+  "winslow-plate-c1892": {"caption": "Woman's Temple, an undated plate of 1892 or a little later.", "date": "1892 or later", "years": [1892, null]},
+  "main-entrance-c1892": {"caption": "The arched entrance on LaSalle Street.", "date": "undated", "years": null},
+  "inland-architect-entrance-1892": {"caption": "The arched entrance on LaSalle Street, printed in 1892.", "date": "1892"},
+  "nelson-1906-southeast": {"caption": "Woman's Temple from the south-east, printed in 1906."},
+  "postcard-c1907": {"caption": "Woman's Temple, a hand-tinted postcard of about 1907.", "date": "about 1907"},
+  "art_institute_womans_temple_plans_1891": {"caption": "The architects' floor plans of July 1891."}
+ }
+}

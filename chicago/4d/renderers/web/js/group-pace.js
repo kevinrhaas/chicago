@@ -119,6 +119,7 @@ export function pathSpeedFor(speed, paceK, P = GROUP_PACE) {
  */
 export const PARTY = Object.freeze({
   across_m: 0.78,     // centre to centre, abreast (human-spacing.js MIN_M 0.62, PASS_M 0.74, and a little)
+  apart_m: 0.72,      // the nearest two abreast come, stepping aside for someone (a skirt's and a sleeve's width)
   rank_m: 1.15,       // one rank behind the next, centre to centre
   file_m: 0.85,       // apart in single file, through a doorway
   most_abreast: 3,    // more than three abreast fill a city walk

@@ -16,6 +16,7 @@ import { extraClass } from './stand-ins.js';
 import { iconSvg } from './menu-icons.js';
 import { loadPilot, localLab, playTurn } from './conversation-stream.js';
 import { giveBack } from './card-a11y.js';
+import { sceneTitle } from './districts-1893.js';
 
 const style = new URL('../css/encounter.css', import.meta.url);
 function sheet(doc) {
@@ -273,7 +274,7 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
   title.id = 'encounter-name';
   const header = make('header', 'ec-header');
   const line = make('div', 'ec-id');
-  const year = scene.id === '1893_downtown' ? 'Downtown · 1893' : scene.id;
+  const year = sceneTitle(scene.id);
   line.append(make('div', 'ec-era', year + '  /  Reconstructed conversation'), title);
   const closeKey = button('ec-close', '×', () => close());
   closeKey.setAttribute('aria-label', 'Leave conversation');

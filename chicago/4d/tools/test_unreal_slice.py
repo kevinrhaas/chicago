@@ -1447,22 +1447,38 @@ class TownTurf(unittest.TestCase):
         self.assertTrue(ground_grain.turf_files(1835))
         self.assertEqual(ground_grain.turf_files(1904), [])
 
-    def test_the_far_prairie_takes_its_streaks_from_the_web(self):
-        """The large blades past the near grasses: by the web's own map, and refused when the map or the web's lines are not what they were."""
+    def test_the_far_prairie_takes_its_colours_from_the_web(self):
+        """What the web lays over the ground with the distance: by its own map, numbers and patches, and refused when the map or the web's lines are not what they were."""
         with tempfile.TemporaryDirectory() as d:
             d = Path(d)
-            sward = {'file': 'far.bin', 'w': 2, 'h': 1, 'box': [0, 0, 32, 16], 'start_m': 7.6, 'full_m': 31, 'streak': 0.7, 'grain_m': 18}
-            (d / 'far.bin').write_bytes(bytes((0, 200)))
+            sward = {'file': 'ground.bin', 'w': 2, 'h': 1, 'box': [0, 0, 32, 16], 'start_m': 7.6, 'full_m': 31, 'streak': 0.7, 'grain_m': 18, 'gain': [0.82, 0.88, 0.64], 'tint': [1, 1, 1]}
+            good = bytes((0, 0, 0, 0, 120, 140, 90, 200))
+            (d / 'ground.bin').write_bytes(good)
             got = ground_grain.far(d, sward, d)
-            self.assertEqual((got['grain_m'], Path(got['file']).read_bytes()[:4]), (18, b'\x89PNG'))
-            for wrong in (b'\0\0', b'\1'):
-                (d / 'far.bin').write_bytes(wrong)
+            self.assertEqual((got['grain_m'], *(Path(x['file']).read_bytes()[:4] for x in (got, got['patches'], got['none']))), (18, *[b'\x89PNG'] * 3))
+            self.assertEqual(got['patches']['metres'], int(re.search(r'MACRO_M = (\d+)', (ground_grain.WEB / 'prairie-macro.js').read_text())[1]))
+            for wrong in (bytes((9, 9, 9, 0)) * 2, good[:4]):
+                (d / 'ground.bin').write_bytes(wrong)
                 with self.assertRaises(ValueError):
                     ground_grain.far(d, sward, d)
-            (d / 'far.bin').write_bytes(bytes((0, 200)))
-            (d / 'terrain.js').write_text((ground_grain.WEB / 'terrain.js').read_text().replace('smoothstep(0.12, 0.34,', 'smoothstep(0.12, 0.35,'))
-            with self.assertRaises(ValueError):
-                ground_grain.far(d, sward, d, web=d)
+            (d / 'ground.bin').write_bytes(good)
+            web = (ground_grain.WEB / 'terrain.js').read_text()
+            for was, now in (('smoothstep(0.12, 0.34,', 'smoothstep(0.12, 0.35,'), ('vec3(0.07, 0.035, -0.13) * chiMacro.a)', 'vec3(0.07, 0.035, -0.12) * chiMacro.a)')):
+                self.assertIn(was, web)
+                (d / 'terrain.js').write_text(web.replace(was, now))
+                with self.assertRaises(ValueError):
+                    ground_grain.far(d, sward, d, web=d)
+
+    def test_an_export_with_the_far_prairie_in_its_pictures_is_refused(self):
+        """Such a year shows the far prairie's green at the visitor's feet: it is exported again, not imported as it is."""
+        import run_tiles
+        self.assertIsNone(run_tiles.far_layer({}))
+        self.assertEqual(run_tiles.far_layer({'far_layer': {'w': 1}, 'plants': {'sward': {}}}), {'w': 1})
+        with self.assertRaises(run_tiles.tb.Refused):
+            run_tiles.far_layer({'plants': {'sward': {'file': 'sward/far.bin'}}})
+        with self.assertRaises(run_tiles.tb.Refused):      # a tile in the town has no far clumps, and its ground was painted all the same
+            run_tiles.far_layer({'plants': {'tiles': {'e0_n-1': {}}}})
+        self.assertIsNone(run_tiles.far_layer({'far_layer': None, 'plants': {'tiles': {'e0_n-1': {}}}}))
 
     def test_the_grass_is_lit_as_the_web_lights_it(self):
         """Every number of the grass's light against the line of flora.js it comes from: a change there must be carried, not pass unseen."""
@@ -1483,6 +1499,13 @@ class TownTurf(unittest.TestCase):
             self.assertEqual(web.count(line), 1, f'flora.js says it otherwise now: {line}')
             self.assertIn(own, ours[name])
         self.assertNotIn('GLOW_SHARE', ours['import_plants.py'])      # no share set by eye
+        # A card (kind 4) turns its face in <begin_vertex>, when three.js has its normal, and is not among the kinds whose normal is set again.
+        for line in ("if ((vChiBotany.z > .5 && vChiBotany.z < 3.5) || (vChiBotany.z > 4.5 && vChiBotany.z < 5.5)) {\n  normal =", 'objectNormal.xz = vec2(objectNormal.x * chiF.y + objectNormal.z * chiF.x,'):
+            self.assertEqual(web.count(line), 1, f'flora.js says it otherwise now: {line}')
+        self.assertLess(web.index(".replace('#include <begin_vertex>'"), web.index('objectNormal.xz = vec2(objectNormal.x * chiF.y'))
+        turned = ours['import_plants.py'].split('def far_sward')[1].split('\ndef ')[0]
+        self.assertRegex(turned, r"custom\(FAR_LIES,.*P\.MP_NORMAL\)")
+        self.assertRegex(turned, r"custom\(FAR_FACES,.*MP_EMISSIVE_COLOR\), 'N'\)")
 
     def test_a_blade_is_cut_out_where_the_web_cuts_it(self):
         """A lower cut makes every blade of a tuft wider and its tip longer, and a plant on the visitor's own feet fills the picture."""
@@ -1502,6 +1525,35 @@ class TownTurf(unittest.TestCase):
         surfaces = (slice_ / 'flora_corridor.js').read_text()
         for kind, cut in (('leaf', '0.35'), ('sward', '0.46'), ('mask', '0.5')):      # what the export says of the same three
             self.assertRegex(surfaces, rf"{kind}: await mk\('flora_{kind}'.*?, {cut}[,)]")
+
+    def test_a_card_is_cut_by_the_webs_own_sum(self):
+        """Its three blades are never thinner than a share of a pixel. Cut from a picture of them, a field of cards is thin spikes on bare ground."""
+        web = (ground_grain.WEB / 'flora.js').read_text()
+        ours = (Path(ground_grain.__file__).parent / 'import_plants.py').read_text()
+        card = ours.split('\nCARD = ')[1].split('\nCUT_KIND')[0]
+        for line, own in (
+                ('} else if (vChiBotany.z > 3.5 && vChiBotany.z < 4.5) {', 'for (int i = 0; i < 3; i++) {'),
+                ('vChiDither = fract(sin(dot(floor(chiInst.xz * 64.0), vec2(12.9898, 78.233))) * 43758.5453);', 'frac(sin(dot(floor(O.xy * 0.64), float2(12.9898, 78.233))) * 43758.5453)'),
+                ('float bladeX = .5+(vChiBotany.x-.5)/max(.001,1.-vChiBotany.y);', 'x = 0.5 + (UV.x * 2 - 0.5) / max(0.001, 1 - UV.y)'),
+                ('float chiPixel = min(0.16, 0.35 * fwidth(bladeX));', 'thin = min(0.16, 0.35 * fwidth(x))'),
+                ('float turn = fract(vChiDither*3.71+j*.38);', 'turn = frac(own * 3.71 + i * 0.38)'),
+                ('float top = i == 1 ? 1.0 : .71+.23*turn;', 't = UV.y / (i == 1 ? 1.0 : 0.71 + 0.23 * turn)'),
+                ('+ .11 * sin(t * 3.14159 + j * 2.1 + turn*2.) * t * t;', '(i + 0.5) / 3 + 0.11 * sin(t * 3.14159 + i * 2.1 + turn * 2) * t * t;'),
+                ('float halfWidth = 0.13 * pow(max(0.0, 1.0 - t), 0.55)', 'halfWidth = 0.13 * pow(max(0, 1 - t), 0.55) * smoothstep(0, 0.08, t);'),
+                ('float edge = abs(bladeX - centre) - max(halfWidth, chiPixel);', 'abs(x - centre) - max(halfWidth, thin)'),
+                ('if (chiBladeEdge > 0.0) discard;', 'if (edge > 0) return 0;'),
+                ('chiLeafSurface *= 0.84 + 0.16 * smoothstep(0.0, 0.08, -chiBladeEdge);', '(0.84 + 0.16 * smoothstep(0, 0.08, -edge)) / 1.25')):
+            self.assertEqual(web.count(line), 1, f'flora.js says it otherwise now: {line}')
+            self.assertIn(own, card)
+        self.assertRegex(ours, r"CUT_KIND = \{[^}]*'mask': 3\.0")
+
+    def test_a_ground_plant_is_no_lamp_and_no_wall_to_lumen(self):
+        """Each plant that is large enough takes a picture in Lumen's store, and the web's plants neither throw light nor keep it off."""
+        ours = (Path(ground_grain.__file__).parent / 'import_plants.py').read_text().split("for s in JOB['plant_shapes']:")[1]
+        self.assertRegex(ours, r"for what in \('affect_dynamic_indirect_lighting', 'affect_distance_field_lighting'\):\n +comp\.set_editor_property\(what, False\)")
+        surfaces = (Path(ground_grain.__file__).parent / 'flora_corridor.js').read_text()
+        self.assertIn("return ['mask', (u, v) => [u / 2, v], [FLORET_GAIN, FLORET_GAIN, FLORET_GAIN]]", surfaces)      # a card's half of the picture, and its lift
+        self.assertIn('FLORET_GAIN = 1.25;', surfaces)
 
 
 class YearApp(unittest.TestCase):

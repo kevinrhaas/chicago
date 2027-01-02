@@ -1,0 +1,25 @@
+{
+ "id": "chicagology_union_stock_gate_photo",
+ "type": "photograph",
+ "citation": "[Union Stock Gate with cattle and a wagon.] Undated photograph, reproduced by Chicagology, 'Union Stock Yards'.",
+ "author": "unknown photographer",
+ "date": "undated",
+ "describes_date": "later than the 1891 picture: the grille is plainer and an elevated structure crosses the yard behind",
+ "repository": "Chicagology (secondary reproduction)",
+ "url": "https://chicagology.com/wp-content/themes/revolution-20/chicagoimages/unionstockgate.jpg",
+ "locator": "The whole picture; printed on https://chicagology.com/prefire/prefire084/",
+ "rights_status": "check_required",
+ "rights_note": "A secondary web reproduction with no rights statement. Forms, counts and proportions are read from it; no texture or traced mesh is taken from it.",
+ "access_notes": "Read on 2027-01-02.",
+ "what_it_supplies": [
+  "the middle roof, its seams and its flat crest",
+  "a second camera, which fixes the police station's depth"
+ ],
+ "what_it_does_not_supply": [
+  "a date",
+  "the gate as it stood in 1893: the finial on the gable, the lamp bracket, the plain grille and the picket gate came later"
+ ],
+ "tier": 1,
+ "asset_use": "cross_check",
+ "verified": true
+}

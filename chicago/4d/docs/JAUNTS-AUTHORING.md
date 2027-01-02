@@ -59,7 +59,7 @@ hyphens or underscores, beginning with a letter or digit.
 | stop `links` | Optional `{kind,id,label}` card links. Kinds: structure, person, business, source, topic. Topic IDs resolve against existing Evidence topics. |
 | stop `next` | Unconditional continuation/skip. A choice without `next` inherits it; no implicit array-order jump. |
 | `legs` | Optional by-index `{note?,story?,mode?}` between-stop notes; no mandatory dwell or effect. `mode` (T-3355) is how that leg travels while the visitor is on the jaunt's default mode, and must be one of `allowed_modes`: a ride of more than about 20 seconds goes `instantly`, and the place keeps its full stop. A mode the visitor picks, and Straight there, still win; going back over the leg uses its mode too. |
-| `endings` | Unique `{id,text,read_s,completion_eligible,when?,default?}` records. At most one default, with no condition. |
+| `endings` | Unique `{id,text,read_s,completion_eligible,when?,default?,then?}` records. At most one default, with no condition. `then` is `{scene,jaunt,label}`, for a story told in two places: Outing complete offers that jaunt first and opens its scene with it (`?year=<scene>&jaunt=<id>`). |
 | `keepsake` | `{family,id,title,text}` fictional memento, not a historical artifact. |
 | `secondary_family` | At most one optional family besides the primary. |
 | `evidence` | Claim records described below; IDs unique in the jaunt. |

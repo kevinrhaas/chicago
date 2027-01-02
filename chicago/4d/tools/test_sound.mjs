@@ -341,6 +341,8 @@ const flush = async () => { for(let i=0;i<12;i++) await Promise.resolve(); };
     'train-intramural-1893','train-steam-1893','train-cable-1893',
     // T-4441: the Moving Sidewalk while it runs.
     'sidewalk-1893',
+    // T-4956: one person's steps on each ground (footsteps.js).
+    'dirt-footstep','step-earth','step-grass','step-plank','step-boards','step-stone','step-snow','step-mud',
     'overheard-fort-boatman','overheard-tavern-keeper','overheard-newspaper-vendor',
     'overheard-exposition-guide','overheard-prairie-driver','overheard-fair-demonstrator'].sort());
   for (const asset of candidates) {
@@ -377,6 +379,11 @@ const flush = async () => { for(let i=0;i<12;i++) await Promise.resolve(); };
       // T-4161: the weather's sounds (recorded-audio.js), heard in any year only while weather.js has it rain or storm.
       assert.deepEqual(asset.approved_eras, ['1812','1835','1871','1904']); assert.equal(p.scene, 'any');
       assert(asset.duration_s <= 24, `${asset.id}: within the loop and one-shot budgets`);
+    } else if (p?.mode === 'footstep') {
+      // T-4956: steps in every year, cut to single footfalls inside the recording, each at its own level.
+      assert.deepEqual(asset.approved_eras, ['1812','1835','1871','1893','1904','1933']); assert.deepEqual(p.scenes, asset.approved_eras);
+      assert(asset.duration_s <= 15 && !asset.loop && ['earth','grass','plank','boards','stone','snow','mud'].includes(p.surface));
+      assert(p.takes.length > 0 && p.takes.every(([at, len, gain]) => at >= 0 && len >= .1 && len <= .7 && at + len <= asset.duration_s + .03 && gain > 0 && gain < 30), `${asset.id}: takes inside the recording`);
     } else if (p?.mode === 'overheard') {
       assert.deepEqual(asset.approved_eras, [p.scene]);
       assert(asset.duration_s <= 5 && !asset.loop && asset.delivery.bytes < 96000);

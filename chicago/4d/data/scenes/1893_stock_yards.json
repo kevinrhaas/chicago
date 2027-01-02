@@ -1,0 +1,99 @@
+{
+  "id": "1893_stock_yards",
+  "title": "Union Stock Yards, 1893",
+  "target_date": "1893-07-01",
+  "terrain_epoch": "e1893_stock_yards",
+  "released": false,
+  "lighting": {
+    "local_time": "10:30"
+  },
+  "layers": [
+    "terrain",
+    "water",
+    "context",
+    "street_trees"
+  ],
+  "structure_ids": [],
+  "spawn": {
+    "local_e": -910.54,
+    "local_n": -7550.54,
+    "yaw_deg": 258.1
+  },
+  "roam_starts": {
+    "default": "stock_yards_gate",
+    "ids": [
+      "stock_yards_gate",
+      "stock_yards_exchange",
+      "packing_houses",
+      "transit_house"
+    ]
+  },
+  "anchors": [
+    {
+      "id": "stock_yards_gate",
+      "label": "The gate of the Union Stock Yards",
+      "short": "The gate",
+      "local_e": -910.54,
+      "local_n": -7550.54,
+      "yaw_deg": 258.1,
+      "pitch_deg": 8
+    },
+    {
+      "id": "stock_yards_exchange",
+      "label": "The Exchange Building",
+      "short": "The Exchange",
+      "local_e": -1042.18,
+      "local_n": -7537.92,
+      "yaw_deg": 221.2,
+      "pitch_deg": 5
+    },
+    {
+      "id": "stock_yards_pens",
+      "label": "Over the cattle pens",
+      "short": "The pens",
+      "local_e": -1070.17,
+      "local_n": -7492.21,
+      "yaw_deg": 215,
+      "pitch_deg": -9,
+      "altitude_m": 7
+    },
+    {
+      "id": "exchange_avenue",
+      "label": "Exchange Avenue, looking to the gate",
+      "short": "Exchange Avenue",
+      "local_e": -812.5,
+      "local_n": -7554.51,
+      "yaw_deg": 271.6,
+      "pitch_deg": 2
+    },
+    {
+      "id": "transit_house",
+      "label": "The Transit House on Halsted Street",
+      "short": "Transit House",
+      "local_e": -707.51,
+      "local_n": -7648.42,
+      "yaw_deg": 305.4,
+      "pitch_deg": 10
+    },
+    {
+      "id": "packing_houses",
+      "label": "The packing houses from Centre Avenue",
+      "short": "Packing houses",
+      "local_e": -1478.44,
+      "local_n": -7563.49,
+      "yaw_deg": 237.6,
+      "pitch_deg": 5
+    },
+    {
+      "id": "stock_yards_from_above",
+      "label": "The Union Stock Yards from above",
+      "short": "From above",
+      "local_e": -859.14,
+      "local_n": -7684.01,
+      "yaw_deg": 304.7,
+      "pitch_deg": -16,
+      "altitude_m": 85
+    }
+  ],
+  "note": "The Union Stock Yards on 1 July 1893, one of the sights fair visitors went to see. The plan follows an insurance atlas of August 1891; the gate, the Exchange and the hotel follow photographs and drawings."
+}

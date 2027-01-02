@@ -1,0 +1,64 @@
+{
+ "id": "holton_drugstore_1893",
+ "module": "holton-drugstore",
+ "scene": "1893_englewood",
+ "label": "Dr. Holton's old drugstore",
+ "note": "In the mid-1880s Dr. Elizabeth S. Holton kept a drugstore at this crossing. H. H. Holmes worked in it, bought it, and then built his own block across the street. Later stories say he killed the Holtons, but both outlived him by many years. Writers place the store on this corner, though no record found proves it. The upper front follows a distant view of 1895, when the shop was a bazaar; the shop front is a guess, and who kept the store in July 1893 is not known.",
+ "confidence": "inferred",
+ "source_ids": [
+  "sanborn_1895_englewood_volume15",
+  "drloihjournal_holmes_wallace_photo_1895",
+  "selzer_truth_about_dr_holton",
+  "holmes_own_story_1895",
+  "wikipedia_h_h_holmes"
+ ],
+ "corner": "north-west corner of 63rd and Wallace streets; the origin is its own lot corner at the intersection, 20.12 m north and 1.7 m west of the Holmes building's",
+ "address": "700 W. 63rd Street, with 6254 Wallace Street behind",
+ "parts": [
+  {
+   "ring": [
+    [
+     -7.25,
+     1.5
+    ],
+    [
+     -1.45,
+     1.5
+    ],
+    [
+     -1.45,
+     16.4
+    ],
+    [
+     -7.25,
+     16.4
+    ]
+   ],
+   "top": 8.2,
+   "label": "store"
+  }
+ ],
+ "stand": {
+  "u": 7,
+  "v": -9,
+  "look": [
+   -4,
+   6,
+   3.6
+  ],
+  "label": "the middle of the crossing, facing the corner"
+ },
+ "liberties": [
+  "The corner. Modern accounts say the north-west one; the 1885 directory, as quoted, says only 63rd at Wallace.",
+  "That the building on the corner in 1895 is the one Holton used ten years before.",
+  "The whole shop front under the awning, the corner window and the sign boards.",
+  "The Wallace Street side, the back, the roof and the chimneys. The sloping band at the top is drawn as sheet metal; the photograph shows only its tone.",
+  "No sign: the store's keeper in July 1893 is not recorded.",
+  "The last three letters of BAZAAR are read with confidence, the first three are not.",
+  "The goods in the windows, and every colour."
+ ],
+ "documented": "The upper front follows part of a photograph of August 1895. The outline follows an insurance map of 1895.",
+ "pictures": {
+  "wallace_far_1895": {"caption": "The store beyond the Holmes building, enlarged from the edge of a photograph of about August 1895, when it was a bazaar."}
+ }
+}

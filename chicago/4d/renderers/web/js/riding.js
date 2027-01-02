@@ -41,6 +41,7 @@ import { attachHorseLods, createHorseGait, loadGaitClip } from './horse-rig.js';
 import { fitTack } from './saddlery.js';
 import { createRiderPose, saddleTargets } from './rider-pose.js';
 import { letGo, REIN_LET_GO } from './rein-grip.js';
+import { createMountMove, MOUNT_S, MOUNT_STAND } from './rider-mount.js';
 import { drapeRider, pressZone } from './rider-drape.js';
 import { garmentKind } from './human-skirt.js';
 import { routeFor } from './transport-loop.js';
@@ -80,6 +81,19 @@ const riderPrintRow = { envelope_local_xz_m: RIDER_ENVELOPE, root_ahead_of_rear_
 // lets him, else left, and back to his line once it has gone by; the team waits for him.
 // GIVE_WAY_M clears the widest team (1.95 m half width, loops.json) by its OBSTACLE_M .6 m.
 export const GIVE_WAY_M = 3.4, GIVE_WAY_M_S = .9, GIVE_WAY_LOOK_M = 1.2, GIVE_WAY_BACK_S = 2;
+/**
+ * T-4737: the town's riders get down now and then, where a visitor may see it. About every
+ * STOP_EVERY_M of his round (each his own places, `stopAhead`), if the road is clear, a walking
+ * rider pulls to the side, stands his horse, gets down, sees to it for STOP_S and gets up again.
+ * With the visitor further off than STOP_NEAR_M he rides on.
+ */
+export const STOP_EVERY_M = 240, STOP_NEAR_M = 42, STOP_S = [7, 14], STOP_LOOK_M = 1.5;
+/** How far into the getting up a rider stands by his horse: the reins in his hand on its neck. */
+const STAND_T = .12;
+/** A rider and his horse with the rider on the ground at its near side. */
+const DOWN_ENVELOPE = [-.5, -1.2, 1.1, 1.75];
+/** How far on to the rider's next stopping place from `distance` on his round (`seed` 0..1 his own). */
+export const stopAhead = (distance, seed, every = STOP_EVERY_M) => { const d = (seed * every - distance) % every; return d < 0 ? d + every : d; };
 /** A footprint moved by (de, dn). */
 export const shiftPrint = (p, de, dn) => (!de && !dn ? p : { corners: p.corners.map(([e, n]) => [e + de, n + dn]),
   w: p.w + de, e: p.e + de, s: p.s + dn, n: p.n + dn });
@@ -547,6 +561,8 @@ export function saddleTail(root, id) {
   };
 }
 
+/** T-4737: nearer the figure's head than this the eye is in it: the visitor's figure is not drawn. */
+const HIDE_HEAD_M = .85;
 /** T-4307: how long a seated rider's hands take to close on the reins (seconds). */
 export const REIN_PICKUP_S = 0.35;
 const CARRY_SIDE = new THREE.Vector3();
@@ -631,6 +647,7 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
 
   function release(b) {
     if (!b) return;
+    b.climb = null;
     b.rider?.drape?.dispose(); b.rider?.actor?.dispose(); b.rider?.actor?.root.removeFromParent();
     b.tack?.dispose(); b.coat?.dispose?.(); b.lods?.dispose(); b.gait?.dispose();
     if (b.root) { const skeletons = new Set(); b.root.traverse(n => { if (n.isSkinnedMesh) skeletons.add(n.skeleton); });
@@ -706,7 +723,8 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
       const drape = drapeRider({ meshes, kindOf: m => garmentKind(m, asset).kind, tack: b.tack,
         seatHalfDeg: b.tack.spec.saddle.seat_half_angle_deg, press: pressZone(b.tack.spec.saddle),
         // Aside, her skirt is laid over both legs and down the near side (the habit).
-        habit: seat === 'side' ? { bones: pose.bones } : null });
+        // Astride (1812), a woman's skirt over both (T-4737).
+        habit: seat === 'side' || (own && me?.record?.(sceneId)?.sex === 'female') ? { bones: pose.bones, astride: seat !== 'side' } : null });
       b.rider = { actor, pose, drape, fit: fitFor(config.fit, asset, seat), seat };
       return b.rider;
     } catch (error) { actor.dispose(); actor.root.removeFromParent(); throw error; }
@@ -718,7 +736,7 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
     const route = routeFor(row.route);
     return { row, index, route, distance: wrapOn(route, row.initial_distance_m ?? 0), speed: 0, gear: 0, held: null, out: true,
       pose: { e: 0, n: 0, bearing: 0, y: 0 }, built: null, building: null, cancel: false, failed: false,
-      aside: 0, asideWant: 0, clearFor: 0, crab: 0 };
+      aside: 0, asideWant: 0, clearFor: 0, crab: 0, seed: riderRand(hashOf(`${row.id}:stop`))(), stop: null };
   });
   // His place on his round, `aside` metres right of it, turned a little toward a sidestep (`crab`).
   const onRound = r => {
@@ -764,8 +782,44 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
   }
   function stopRider(r) {
     r.gear = 0;
+    if (r.stop) { r.stop = null; r.asideWant = 0; }
     if (r.building) r.cancel = true;
     if (r.built) { release(r.built); r.built = null; }
+  }
+  /**
+   * T-4737: one frame of a rider's stop on his round (STOP_EVERY_M): `stop.leg` 'aside' he pulls to
+   * the side and halts, 'down' he gets down, 'by' he stands at his horse, a hand on its neck, 'up' he
+   * gets up; then back to his line. A visitor who asks him for a gait, or a team close by, has him up
+   * at once. Returns true while he is to stand.
+   */
+  function stopping(r, { near, clear }, dt) {
+    const b = r.built, S = r.stop;
+    if (!S) {
+      if (stopAhead(r.distance, r.seed) > STOP_LOOK_M) { r.tried = false; return false; }
+      if (r.tried || !near || !clear || r.gear > 0 || r.held || r.asideWant || reducedMotion?.()) return false;
+      r.tried = true; // once a place, whatever comes of it
+      const side = asideRoom(r);
+      if (!side) return false;
+      r.asideWant = side; r.stop = { leg: 'aside', for: 0 };
+      return false;
+    }
+    S.for += dt;
+    if (S.leg === 'aside') {
+      if (Math.abs(r.asideWant - r.aside) > .02 && S.for < 12) return false;
+      r.asideWant = r.aside;
+      if (r.speed > .02) return true;
+      if (r.gear > 0 || !nearSide(r.pose) || !startClimb(r, 'off')) { r.stop = null; r.asideWant = 0; return false; }
+      S.leg = 'down';
+    } else if (S.leg === 'down') {
+      if (b.climb.t <= 0) { S.leg = 'by'; S.for = 0; b.climb.hold = true; S.stay = STOP_S[0] + (STOP_S[1] - STOP_S[0]) * r.lifeRand(); }
+    } else if (S.leg === 'by') {
+      // A moment standing, then the hand to the horse's neck, and now and then a pat of it.
+      const at = clamp((S.for - .8) / 1.6, 0, 1), pat = Math.max(0, Math.sin((S.for - 2.4) * 1.3)) * Math.sin((S.for - 2.4) * 7) ** 2;
+      b.climb.t = STAND_T * (at - (at >= 1 ? .16 * pat : 0));
+      if (S.for > S.stay || r.gear > 0 || (!clear && S.for > 2.4)) { S.leg = 'up'; startClimb(r, 'on'); }
+    } else if (!b.climb) { r.stop = null; r.asideWant = 0; r.clearFor = 0; return false; }
+    if (b.climb) { b.climb.rate = r.gear > 0 ? 1.5 : 1; climbStep(r, dt); }
+    return true;
   }
   const square = (e, n, h) => ({ corners: [[e - h, n - h], [e + h, n - h], [e + h, n + h], [e - h, n + h]], w: e - h, e: e + h, s: n - h, n: n + h });
   const nearPrint = (p, e, n, r = 24) => p.w - r < e && e < p.e + r && p.s - r < n && n < p.n + r;
@@ -784,6 +838,32 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
   // up over its back into the saddle; getting down, the same the other way (board-way.js).
   const boardWay = createBoardWay({ reducedMotion: () => !!reducedMotion?.() });
   let stepOn = false, stepping = null, seatEyeUp = null;
+  // T-4737: the visitor's own figure getting up (`boarding`: { h, leg: 'to' the eye walks to the near
+  // side, 'back' it draws out behind the horse while the figure gets up }) and getting down (`alighting`:
+  // { h, eye, to, leg: 'watch' | 'in' }, the eye held behind, then in to where the figure stands).
+  let boarding = null, alighting = null, hurry = false;
+  const EYE_OUT = { walk_m_s: 3, climb_m_s: 2, min_s: .8, max_s: 2, bob_m: 0, stride_m: 1, look_down_deg: 0, turn_deg_s: 200 };
+  const eyeWay = createBoardWay({ reducedMotion: () => !!reducedMotion?.(), pace: EYE_OUT });
+  /** The spot at the near side where a rider stands to get up or down, or null where nobody can. */
+  function nearSide(p) {
+    const at = horseLocal(p.e, p.n, p.bearing, MOUNT_STAND.out + .05, .15);
+    try { return standable(at.e, at.n) ? at : null; } catch { return null; }
+  }
+  /** The eye on its way round the horse keeps the horse (and the rider on it) in view: `q`'s bearing turned to it by `w` (0..1). */
+  function watch(q, p, w = 1) {
+    if (q && Number.isFinite(q.bearing)) q.bearing = (q.bearing + turn(q.bearing, bearingTo(q.e, q.n, p.e, p.n)) * clamp(w, 0, 1) + 360) % 360;
+    return q;
+  }
+  /** The visitor's figure, down, is taken away (or whatever cut the way down short). */
+  function endAlight() {
+    const a = alighting;
+    if (!a) return;
+    alighting = null; eyeWay.cancel();
+    const b = a.h.built, r = b?.rider;
+    endClimb(a.h);
+    if (r) { r.pose.release(); r.drape?.dispose(); r.actor.dispose(); r.actor.root.removeFromParent(); b.rider = null; }
+    b?.tail?.reset(); b?.tack.update(null);
+  }
 
   function place(h, dt = 0) {
     const b = h.built;
@@ -793,6 +873,34 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
       else (b.tail ??= saddleTail(b.root, h.row.id))?.advance(b.gait, dt);
     }
     placeSaddleHorse(b.root, h.pose, R.footprint_m, ground);
+  }
+
+  // ---- T-4737: up into the saddle and down from it (rider-mount.js), the horse standing still
+  /** Start rider `h.built.rider` getting `dir` 'on' or 'off' his horse. `hold`: wait at the start (the eye on its way). False: no move (reduced motion). */
+  function startClimb(h, dir, { hold = false, s = MOUNT_S[dir] } = {}) {
+    const b = h.built, r = b?.rider;
+    if (!r || reducedMotion?.()) return false;
+    if (b.climb) { b.climb.dir = dir; b.climb.hold = hold; b.climb.s = s; return true; }
+    // Seated once first: where each foot bears on its iron is read there (rider-pose.js rootFrame).
+    const t = saddleTargets(b.tack, r.fit ?? fit);
+    r.actor.root.rotation.set(0, 0, 0);
+    r.pose.apply({ ...t.world(b.root), ...bodyPose(r.fit ?? fit), reins: 1 }); t.rootFrame(b.root, r.pose);
+    b.climb = { dir, t: dir === 'on' ? 0 : 1, s, hold, rate: 1, move: createMountMove({ pose: r.pose, tack: b.tack, root: b.root, actorRoot: r.actor.root, aside: r.seat === 'side' }) };
+    return true;
+  }
+  /** One frame of it; true once it is done (up: he rides; down: he stands by the horse, still drawn). */
+  function climbStep(h, dt) {
+    const c = h.built?.climb;
+    if (!c) return true;
+    if (!c.hold) c.t = clamp(c.t + (c.dir === 'on' ? 1 : -1) * dt * c.rate / c.s, 0, 1);
+    if (c.dir === 'on' && c.t >= 1) { endClimb(h); return true; }
+    return c.dir === 'off' && c.t <= 0;
+  }
+  function endClimb(h) {
+    const b = h.built, r = b?.rider;
+    if (!b?.climb) return;
+    b.climb = null;
+    if (r) { r.actor.root.rotation.set(0, 0, 0); r.reins = 1; r.letGo = 0; }
   }
 
   function poseRider(h) {
@@ -818,6 +926,12 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
       targets.hands.r.addScaledVector(targets.up, .66 * h.salute)
         .addScaledVector(targets.forward, -.24 * h.salute);
     }
+    if (b.climb) {
+      const c = b.climb, did = c.move.place(c.t, { ...targets, look: L?.look ?? 0, sway: L?.sway ?? 0, nod: L?.nod ?? 0, ...bodyPose(f) });
+      b.tack.update(c.move.tackFrame(c.t, t.rootFrame(b.root, r.pose, did.transfer)));
+      dressRider(h, dt, c.move.laid(c.t), c.move.cloth(c.t));
+      return;
+    }
     r.reins = reducedMotion?.() ? 1 : Math.min(1, (r.reins ?? 0) + dt / REIN_PICKUP_S);
     // T-4307: asked to get down (unseat), the hands first open and the reins go onto the neck
     // (rein-grip.js letGo); not asked again, they take them up again.
@@ -825,10 +939,15 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
     const lg = letGo(r.letGo);
     r.pose.apply({ ...targets, look: L?.look ?? 0, sway: L?.sway ?? 0, nod: L?.nod ?? 0, ...bodyPose(f), reins: r.reins * lg.hold, transfer, drop: lg.drop, lift: lg.lift });
     b.tack.update(t.rootFrame(b.root, r.pose, transfer));
+    dressRider(h, dt);
+  }
+  /** His cloth, once he is posed: its own motion, then laid on the horse. */
+  function dressRider(h, dt, laid = 1, climb = null) {
+    const r = h.built.rider;
     // The saddle envelope is applied in the shader after cloth and skinning.
     if (!reducedMotion?.()) r.actor.moveGarments?.(dt, h === riding ? 0 : h.clothDistance ?? Infinity, true);
     else r.actor.releaseGarments?.();
-    if (r.drape) { r.actor.root.updateMatrixWorld(true); r.drape.update(); }
+    if (r.drape) { r.actor.root.updateMatrixWorld(true); r.drape.update(laid, climb); }
   }
 
   const ride = {
@@ -846,7 +965,7 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
      */
     obstacles() {
       const out = [];
-      const print = (e, n, bearing) => footprintOfPose({ e, n, yaw: horseYaw(bearing) }, RIDER_ENVELOPE, 0);
+      const print = (e, n, bearing, down = false) => footprintOfPose({ e, n, yaw: horseYaw(bearing) }, down ? DOWN_ENVELOPE : RIDER_ENVELOPE, 0);
       for (const h of horses) {
         if (h.away) continue;
         if (h === riding) { out.push({ id: `saddle-horse:${h.row.id}`, word: 'someone in the way', print: print(h.pose.e, h.pose.n, h.pose.bearing) }); continue; }
@@ -855,16 +974,16 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
         if (h.printKey !== key) { h.print = print(h.pose.e, h.pose.n, h.pose.bearing); h.printKey = key; }
         out.push({ id: `saddle-horse:${h.row.id}`, word: 'a horse', print: h.print });
       }
-      for (const r of riders) if (r.built) out.push({ id: `rider:${r.row.id}`, word: 'a rider', print: print(r.pose.e, r.pose.n, r.pose.bearing) });
+      for (const r of riders) if (r.built) out.push({ id: `rider:${r.row.id}`, word: 'a rider', print: print(r.pose.e, r.pose.n, r.pose.bearing, !!r.built.climb) });
       for (const h of staged) if (h.placed && h.built?.root?.visible !== false) out.push({ id: h.row.id, word: 'a horse', print: print(h.pose.e, h.pose.n, h.pose.bearing) });
       return out;
     },
     /** T-4109: the saddle horses, riders and stage horses as bodies for the people on foot to keep out of (team-bodies.js). */
     bodies() {
       const out = [];
-      const body = (id, p) => ({ id, e: p.e, n: p.n, yaw: horseYaw(p.bearing), env: RIDER_ENVELOPE });
+      const body = (id, p, down = false) => ({ id, e: p.e, n: p.n, yaw: horseYaw(p.bearing), env: down ? DOWN_ENVELOPE : RIDER_ENVELOPE });
       for (const h of horses) if (!h.away) out.push(body(`saddle-horse:${h.row.id}`, h.pose));
-      for (const r of riders) if (r.built) out.push(body(`rider:${r.row.id}`, r.pose));
+      for (const r of riders) if (r.built) out.push(body(`rider:${r.row.id}`, r.pose, !!r.built.climb));
       for (const h of staged) if (h.placed && h.built?.root?.visible !== false) out.push(body(`stage-horse:${h.row.id}`, h.pose));
       return out;
     },
@@ -906,12 +1025,16 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
     /** Up into the saddle. False if already riding, or the horse is not drawn yet. */
     async mount(h) {
       if (riding || !h?.built) return false;
+      endAlight();
       riding = h; h.speed = 0; blocked = null; lastBearing = null; eyeSmooth = null;
       cmd = { forward: 0, turn: 0, gear: 0 }; urged = { gear: 0 };
       cam.reset();
       stepOn = boardWay.moves; stepping = null; landing = null; boardWay.cancel();
+      // T-4737: seen from behind, the visitor's own figure gets up (`hold`), where there is room at the horse's near side.
+      boarding = stepOn && cam.view === 'chase' && humans()?.createActor && nearSide(h.pose) ? { h, leg: 'to', at: clock() } : null;
       onMount(h, true);
-      try { await seatRider(h, { own: true }); } catch (error) { problems.push(`riding: ${error.message}`); }
+      try { await seatRider(h, { own: true }); } catch (error) { problems.push(`riding: ${error.message}`); if (boarding?.h === h) boarding.failed = true; }
+      if (riding === h && boarding?.h === h && !boarding.failed) startClimb(h, 'on', { hold: boarding.leg === 'to' });
       if (riding === h) poseRider(h);
       return true;
     },
@@ -920,22 +1043,33 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
     async reseat() {
       const h = riding, r = h?.built?.rider;
       if (!h || !r) return false;
+      endClimb(h); boarding = null;
       r.pose.release(); r.drape?.dispose(); r.actor.dispose(); r.actor.root.removeFromParent(); h.built.rider = null;
       try { await seatRider(h, { own: true }); } catch (error) { problems.push(`riding: ${error.message}`); }
       if (riding === h) poseRider(h);
       return true;
     },
 
+    /** A capture's: straight up into the saddle, the way up skipped. */
+    skipMove() { if (!riding) return; stepOn = false; boarding = null; boardWay.cancel(); eyeWay.cancel(); endClimb(riding); poseRider(riding); },
+
     /** T-4118: the next view (V, the bar's view key, a pad's Y); null unless riding. */
     cycleView() { return riding && !boardWay.active ? cam.cycle() : null; },
     /** T-3553: true while the eye swings up into the saddle or gets down. */
-    get stepping() { return !!(stepOn || stepping || boardWay.active); },
+    get stepping() { return !!(stepOn || stepping || boardWay.active || alighting || riding?.built?.climb); },
     /** The next view, said (Interact's Change the view). */
     toggleView() { if (ride.cycleView()) say(SADDLE_VIEW_WORDS[cam.view]); return cam.view; },
 
     /** Before the walk: the movement keys are the reins while mounted. */
     drive(intent) {
+      if (alighting && intent) {
+        // A key pressed while getting down hurries it; the feet are the visitor's own once down.
+        hurry = Math.abs(intent.forward ?? 0) + Math.abs(intent.strafe ?? 0) > .15;
+        intent.forward = 0; intent.strafe = 0; intent.sprint = false;
+        return true;
+      }
       if (!riding || !intent) return false;
+      hurry = Math.abs(intent.forward ?? 0) + Math.abs(intent.strafe ?? 0) > .15;
       const f = clamp(intent.forward ?? 0, -1, 1), s = clamp(intent.strafe ?? 0, -1, 1);
       const was = urged.gear;
       // Shift, or the stick pushed out past three quarters (controls/touch.js), urges. A key's
@@ -962,7 +1096,7 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
       let drawn = 0;
       for (const [h, d] of order) {
         // A camp's horse is there only on its camp's days (the camp itself is drawn only then).
-        const want = h === riding || (!h.away && d < LOAD_M && drawn < cap);
+        const want = h === riding || h === alighting?.h || (!h.away && d < LOAD_M && drawn < cap);
         if (want) drawn++;
         if (want && !h.built && !h.building && !held) {
           h.building = build(h).then(b => { h.built = b; place(h); b.tack.update(null); }).catch(error => { problems.push(`riding: ${error.message}`); })
@@ -976,7 +1110,11 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
       for (const h of horses) {
         const b = h.built;
         if (!b) continue;
-        if (h === riding) {
+        // T-4737: on the way up or down the horse stands; a key pressed hurries the rider.
+        if (b.climb) {
+          b.climb.rate = hurry ? 3 : 1;
+          h.speed = 0; b.gait.advance(0, 0, dt); place(h, dt); climbStep(h, dt); poseRider(h);
+        } else if (h === riding) {
           const next = rein({ speed: h.speed, bearing: h.pose.bearing }, cmd, dt, R);
           const step = next.speed * dt;
           // half a metre at a time past a gallop, so nothing is ridden through; and brushing a wall or the
@@ -1055,16 +1193,18 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
         if (nearTeams.length && teamMeets({ route: r.route, distance: r.distance, pace: paceOf(r), teams: nearTeams })) {
           r.clearFor = 0;
           if (!r.asideWant) r.asideWant = asideRoom(r);
-        } else if (r.asideWant && (r.clearFor += dt) > GIVE_WAY_BACK_S) r.asideWant = 0;
+        } else if (r.asideWant && !r.stop && (r.clearFor += dt) > GIVE_WAY_BACK_S) r.asideWant = 0;
+        // T-4737: and now and then he gets down.
+        const stands = stopping(r, { near: at && Math.hypot(at.e - r.pose.e, at.n - r.pose.n) < STOP_NEAR_M, clear: !nearTeams.length }, dt);
         const lateral = clamp(r.asideWant - r.aside, -GIVE_WAY_M_S * dt, GIVE_WAY_M_S * dt);
         // While he steps aside for a team he keeps a slow walk on (barely on, the team close in
         // front of him), unless the visitor or a rider holds him.
         const stepping = Math.abs(lateral) > 1e-4;
-        const want = r.held && !(stepping && r.held === 'a team') ? 0
+        const want = stands ? 0 : r.held && !(stepping && r.held === 'a team') ? 0
           : stepping ? Math.min(paceOf(r), r.held ? .3 : GIVE_WAY_M_S) : paceOf(r);
         const a = want > r.speed ? R.accel_m_s2 : R.brake_m_s2 * 1.5;
         r.speed = Math.max(0, r.speed + clamp(want - r.speed, -a * dt, a * dt));
-        if (r.speed < .02 && r.held && !stepping) r.speed = 0;
+        if (r.speed < .02 && (r.held || stands) && !stepping) r.speed = 0;
         const step = r.speed * dt;
         r.distance = wrapOn(r.route, r.distance + step);
         r.aside += lateral;
@@ -1084,6 +1224,26 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
       if (!s) return false;
       const eyeH = WALK?.eyeHeight ?? 1.6;
       const floorAt = (e, n) => walker.surfaceAt?.(e, n) ?? ground(e, n);
+      if (alighting && !riding) {
+        // T-4737: the eye stays behind the horse while the figure gets down, then goes in to it.
+        const a = alighting, b = a.h.built, c = b?.climb, put = a.put;
+        // Flown or sent somewhere else meanwhile: nothing holds them here.
+        if (!c || !b.rider || s.flying || Math.hypot(s.e - put.e, s.n - put.n) > 1) { endAlight(); landing = null; return false; }
+        if (a.leg === 'watch' && c.t * c.s / c.rate < .7) {
+          a.leg = 'in';
+          const g = floorAt(a.to.e, a.to.n);
+          eyeWay.begin({ dir: 'off', from: eyeOf(walker), follow: false, eyeH, ground: floorAt,
+            nodes: [{ e: a.to.e, n: a.to.n, y: (Number.isFinite(g) ? g : a.h.pose.y) + eyeH, bearing: bearingTo(a.to.e, a.to.n, a.h.pose.e, a.h.pose.n) }] });
+        }
+        const q = a.leg === 'in' ? watch(eyeWay.place(null, null), a.h.pose) : put;
+        if (a.leg === 'in' && (!q || q.done)) { if (q) eyeTo(walker, q, eyeH); endAlight(); }
+        else {
+          eyeTo(walker, q, eyeH); a.put = q;
+          const head = b.rider.pose.bones.head.getWorldPosition(new THREE.Vector3());
+          b.rider.actor.root.visible = Math.hypot(head.x - q.e, head.y - q.y, head.z + q.n) > HIDE_HEAD_M;
+          return true;
+        }
+      }
       if (stepping && !riding) {
         // T-3553: down from the saddle: over the back, a foot in the iron, down beside the horse.
         const st = stepping;
@@ -1120,6 +1280,39 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
       seatEyeUp = eyeSmooth - p.y;
       // T-3553: mounting, the eye walks to the near side and swings up into the saddle first; the
       // view the ride starts with (from behind) glides on from the saddle once the eye is there.
+      if (boarding?.h === h && !boarding.failed) {
+        // T-4737: to the horse's near side on foot; then, as the figure gets up, out behind the horse.
+        const fr = { e: p.e, n: p.n, y: p.y, bearing: p.bearing };
+        if (stepOn) {
+          stepOn = false;
+          const from = eyeOf(walker);
+          if (from) boardWay.begin({ dir: 'on', from, frame: fr, endBearing: p.bearing + 75, eyeH, ground: floorAt,
+            nodes: [{ r: -MOUNT_STAND.out, f: b.tack.seat().z + MOUNT_STAND.ahead, ground: true }] });
+        }
+        const to = behindEye(p, p.bearing, { camera: R.camera, standable, ground });
+        if (boarding.leg === 'to') {
+          const q = boardWay.place(fr, null);
+          if (q) { eyeTo(walker, q, eyeH); boarding.put = q; }
+          if (b.rider) b.rider.actor.root.visible = false;
+          if (q && !q.done) return true;
+          // (the figure still on its way: wait a little for it, then ride on without the move)
+          if (!b.climb && clock() - boarding.at < 4) { if (boarding.put) eyeTo(walker, boarding.put, eyeH); return true; }
+          boarding.leg = 'back'; boarding.at = clock();
+          eyeWay.begin({ dir: 'on', from: eyeOf(walker), frame: fr, endBearing: p.bearing, endPitch: to.pitch, eyeH, ground: floorAt,
+            nodes: [{ r: -1.5, f: -1.6, eye: eyeH + .15 }, { ...toFrame(fr, to.e, to.n), eye: to.y - p.y }] });
+        }
+        // (the figure's foot goes up to the iron as the eye comes round to see it)
+        const since = clock() - boarding.at, q = watch(eyeWay.place(fr, null), p, since / .5);
+        if (b.climb && since > .8) b.climb.hold = false;
+        if (q) {
+          eyeTo(walker, q, eyeH);
+          if (b.rider) { const head = b.rider.pose.bones.head.getWorldPosition(new THREE.Vector3()); b.rider.actor.root.visible = Math.hypot(head.x - q.e, head.y - q.y, head.z + q.n) > HIDE_HEAD_M; }
+          if (q.done) { boarding = null; cam.arrive({ e: q.e, n: q.n, y: q.y }); lastBearing = p.bearing; s.pitch = to.pitch; }
+          return true;
+        }
+        if (b.climb) b.climb.hold = false;
+        boarding = null;
+      }
       if (stepOn) {
         stepOn = false;
         const from = eyeOf(walker), fr = { e: p.e, n: p.n, y: p.y, bearing: p.bearing };
@@ -1157,8 +1350,13 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
     /** Get down on the near side (or the nearest standable ground). Returns the words said. */
     leave({ land = true } = {}) {
       if (!riding) return null;
-      const h = riding;
-      if (land) {
+      const h = riding, near = land && boardWay.moves && cam.view !== 'helm' && !boarding && h.built?.rider && lastBearing !== null ? nearSide(h.pose) : null;
+      if (near) {
+        // T-4737: seen from behind or above, the visitor's own figure gets down at the near side.
+        endAlight();
+        alighting = { h, to: near, leg: 'watch', put: null };
+        landing = { ...near, bearing: bearingTo(near.e, near.n, h.pose.e, h.pose.n) };
+      } else if (land) {
         const to = dismountSpot(h.pose, standable) ?? { e: h.pose.e, n: h.pose.n };
         const far = Math.hypot(to.e - h.pose.e, to.n - h.pose.n) > 12;
         // (none in all the town: where the horse itself stands)
@@ -1169,6 +1367,15 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
       }
       stepOn = false; boardWay.cancel();
       riding = null; h.speed = 0; blocked = null; lastBearing = null; cmd = { forward: 0, turn: 0, gear: 0 }; urged = { gear: 0 };
+      boarding = null; eyeWay.cancel();
+      const eye = alighting ? visitor?.() : null;
+      if (eye && startClimb(h, 'off')) {
+        alighting.put = { e: eye.e, n: eye.n, y: eye.eyeY, bearing: (360 - eye.yaw / DEG % 360) % 360, pitch: eye.pitch ?? 0 };
+        cam.reset(); onMount(h, false);
+        say('Down from the saddle');
+        return 'Down from the saddle';
+      }
+      alighting = null; endClimb(h);
       cam.reset();
       const r = h.built?.rider;
       if (r) { r.pose.release(); r.drape?.dispose(); r.actor.dispose(); r.actor.root.removeFromParent(); h.built.rider = null; }
@@ -1264,6 +1471,7 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
 
     dispose() {
       if (riding) ride.leave({ land: false });
+      endAlight();
       for (const h of horses) { release(h.built); h.built = null; }
       for (const r of riders) stopRider(r);
       group.removeFromParent();
@@ -1285,13 +1493,13 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
             return null;
           },
           // T-3553: the step lasts while the eye swings up into the saddle (at once under reduced motion)
-          steps: [{ label: 'Foot in the stirrup', run: t => { if (t === 0) void ride.mount(h); }, until: () => !ride.stepping, timeout: 6 }],
+          steps: [{ label: 'Foot in the stirrup', run: t => { if (t === 0) void ride.mount(h); }, until: () => !ride.stepping, timeout: 10 }],
         }],
         riding: [
           { id: 'view', label: 'Change the view', said: () => SADDLE_VIEW_WORDS[cam.view],
             refuse: () => (riding === h ? null : 'Not riding'), steps: [{ label: 'View', seconds: 0, run: t => { if (t >= 1) ride.toggleView(); } }] },
           { id: 'dismount', label: 'Get down', said: '',
-            refuse: () => (riding === h ? null : 'Not riding'), steps: [{ label: 'Getting down', run: t => { if (t === 0) ride.leave(); }, until: () => !ride.stepping, timeout: 6 }] },
+            refuse: () => (riding === h ? null : 'Not riding'), steps: [{ label: 'Getting down', run: t => { if (t === 0) ride.leave(); }, until: () => !ride.stepping, timeout: 10 }] },
         ],
       },
     };

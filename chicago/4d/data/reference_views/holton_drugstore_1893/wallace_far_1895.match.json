@@ -1,0 +1,52 @@
+{
+  "structure_id": "holton_drugstore_1893",
+  "view": "wallace_far_1895",
+  "model": "renderers/web/js/city-1893/holton-drugstore.js",
+  "model_sha256": "8cc711436e57d2c3b1b121b5759f460147fa881e7bae0bd4cbd6f2af80bc0840",
+  "camera_sha256": "dd0cd26959b420d68f79536d193b528e6976d9817186cc50d415cc8406abffb7",
+  "photo_sha256": "165b7a24784e1e1b36a92c4285460fc9d1acdfef5dd7513f42ce2addaa45d0cc",
+  "side_by_side": "docs/RESEARCH/photo-match/holton_drugstore_1893/wallace_far_1895-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "Telegraph poles, wires, the railroad gates, tracks, sidewalk, curb and people: the scene draws them",
+      "status": "not shown"
+    },
+    {
+      "what": "The pale flared dish at the corner entrance: sight lines from both 1895 cameras put it at about e 0.3, n 1.0, 4.2 m up, over the 63rd Street sidewalk and 1.2 m clear of the column. It is street furniture, not part of the building, and is not drawn",
+      "status": "not shown"
+    },
+    {
+      "what": "Mansard band: plain sheet metal in an even mid-grey, with no joints",
+      "status": "fixed"
+    },
+    {
+      "what": "The WEISZ awning is plain canvas, without blotches",
+      "status": "fixed"
+    },
+    {
+      "what": "The picture is a small part of a print enlarged five times, so nothing finer than about 4 cm can be judged",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Second-storey windows stand about 0.1 m from the photograph, less than the two camera fits disagree by",
+      "status": "within tolerance"
+    },
+    {
+      "what": "WEISZ BAZAAR: WEISZ and the last two letters are read; the letters behind the pole are ours. The lettering is on a board above the awning, where the photograph may have it on the cloth",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Curtains tied back in the photograph's windows; the render has blinds",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The Holmes awning at the left is striped more strongly than the photograph, and its valance lettering is clearer",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The shop front below the awning: people and poles hide it, and what is drawn is a guess",
+      "status": "not shown"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "chicago_street_railway_ordinance_map_1897",
+  "type": "map",
+  "citation": "Maps of Chicago street railway lines, with notes of the ordinances each line was built under. Chicago, 1897.",
+  "author": "Not read on the title page; catalogued under Lund",
+  "date": "1897",
+  "describes_date": "1897",
+  "repository": "Internet Archive, item mapsofchicagostr00lund",
+  "url": "https://archive.org/details/mapsofchicagostr00lund",
+  "locator": "Chicago City Railway, 63rd Street: electric power, passed 21 March 1892; overhead trolley on 'Sixty-third street to west terminus of tracks. Passed February 23, 1893.'",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published in the United States before 1931.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read in the archive's text, 2 January 2027.",
+  "what_it_supplies": ["the council's leave for electric cars and an overhead wire along the whole of the 63rd Street tracks before July 1893"],
+  "what_it_does_not_supply": ["when the cars began to run"]
+}

@@ -28,8 +28,9 @@
  *     aimed 0.2 m under it, 40 degree lens) and walk eyes, how many reach points over Mr.
  *     Glessner's head, shoulders and chest at his seat passing only glass, +x and -x apart;
  *   - behind him: over the near quarter in each review frame (every 8th px), how many panes of glass three
- *     draws on each line (a quarter's pane is drawn from its outer face only now) and the white veil
- *     they lay (1 - (1 - opacity)^panes), and what the line meets first inside: the cab's
+ *     draws on each line with both faces of a quarter's pane and with its outer face only, and the veil
+ *     they lay (1 - (1 - opacity)^panes). Round 10 drew the outer face alone, for the veil was white;
+ *     clear glass (T-4736) only dims, and both faces are drawn again. And what the line meets first inside: the cab's
  *     lining, its seat, other body, or the street out of the far window.
  *
  * Node evidence: geometry, materials and ray casts only. No GPU, no device, no picture.
@@ -153,8 +154,8 @@ for (const file of [row.vehicle_file, row.vehicle_file_light].filter(Boolean)) {
   const quarters = c.solids.filter(o => /^surface_vehicle_body/.test(o.name) && !Array.isArray(o.material) && /cabin_glass/.test(o.material.name)
     && (o.geometry.computeBoundingBox(), o.geometry.boundingBox.max.z < -.4));
   const q = quarters[0]?.material;
-  ok(c.inside.glazed >= 1 && q && /:quarter$/.test(q.name) && q.side === THREE.FrontSide && q.transparent && q.depthWrite === false,
-    `${tag}: the quarters take their own cabin glass ${q?.name}, drawn from outside only (blended, opacity ${q?.opacity}, no depth write)`);
+  ok(c.inside.glazed >= 1 && q && /:quarter$/.test(q.name) && q.side === THREE.DoubleSide && q.userData.cabGlass && q.transparent && q.depthWrite === false,
+    `${tag}: the quarters take their own cabin glass ${q?.name}, clear and drawn from both faces (T-4736; dims ${q?.opacity.toFixed(2)}, no depth write)`);
   const door7 = c.solids.find(o => o.name === 'surface_vehicle_body_7')?.material;
   ok(door7 && door7 !== q && door7.side === THREE.DoubleSide, `${tag}: the door lights keep their own glass, both faces (${door7?.name})`);
   // Each side apart: the street side is the cut door's (-x), the kerb side the passenger's (+x).
@@ -167,10 +168,11 @@ for (const file of [row.vehicle_file, row.vehicle_file_light].filter(Boolean)) {
     const b = behind(c, side, q);
     q.side = THREE.FrontSide; q.needsUpdate = true;
     const a = behind(c, side, q);
+    q.side = THREE.DoubleSide; q.needsUpdate = true;
     const name = side > 0 ? 'kerb side' : 'street side';
     ok(b.lines > 300 && a.lines === b.lines, `${tag}: ${name}: ${a.lines} lines enter by the near quarter's glass`);
     ok(b.twoPanes > b.lines * .3 && a.twoPanes <= b.twoPanes * .35 && a.veil < b.veil,
-      `${tag}: ${name}: lines through two drawn panes ${b.twoPanes} -> ${a.twoPanes} (those left go out by the far door light); mean white veil ${(b.veil / b.lines).toFixed(3)} -> ${(a.veil / a.lines).toFixed(3)}`);
+      `${tag}: ${name}: lines through two drawn panes ${b.twoPanes} -> ${a.twoPanes} (those left go out by the far door light); mean dimming ${(b.veil / b.lines).toFixed(3)} -> ${(a.veil / a.lines).toFixed(3)}`);
     ok(a.lining + a.seat + a.body + a.street === a.lines && a.lining > 0,
       `${tag}: ${name}: met first behind the glass: lining ${a.lining}, seat ${a.seat}, other body ${a.body}, the street out of the far window ${a.street}`);
     result[name] = { b, a };

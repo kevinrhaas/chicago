@@ -1,0 +1,48 @@
+{
+ "structure_id": "stock_yards_exchange_1893",
+ "view": "exchange_1893",
+ "model": "renderers/web/js/city-1893/stock-yards-exchange.js",
+ "model_sha256": "c578e4182a49a5bf7886e29f155858cedac541cb37399b2cda72d0b38752f14d",
+ "camera_sha256": "5180ff4d0862fbd76701ec53a094c9362f10224f132631772682cb9ce21f48bd",
+ "photo_sha256": "7b96d91b9a431a18622a8cc3a4e084c76b1b1e1cbc14b18f68b881dc49e74168",
+ "side_by_side": "docs/RESEARCH/photo-match/stock_yards_exchange_1893/exchange_1893-side-by-side.jpg",
+ "verdict": "matches",
+ "differences": [
+  {
+   "what": "Roofs closed at the eaves",
+   "status": "fixed"
+  },
+  {
+   "what": "Arched heads glazed, with bars that fan out from the spring; ground-floor windows are two plain panes under a transom",
+   "status": "fixed"
+  },
+  {
+   "what": "Dormer fronts rise from the eave; board over the west pavilion's door; one sign from the corner along the east front; doors with solid lower panels",
+   "status": "fixed"
+  },
+  {
+   "what": "Pen fences: broad, close, worn boards on posts, of uneven tone, over trampled ground",
+   "status": "fixed"
+  },
+  {
+   "what": "West pavilion, ground floor: square heads, two lights under a transom with thin pale bars, a pale lintel on the court window",
+   "status": "fixed"
+  },
+  {
+   "what": "East pavilion, ground floor: mullions and transoms thin and pale",
+   "status": "fixed"
+  },
+  {
+   "what": "Cattle, riders, telegraph poles and the trees in the forecourt",
+   "status": "not shown"
+  },
+  {
+   "what": "The small gates and posts at the very front overlap a little differently",
+   "status": "within tolerance"
+  },
+  {
+   "what": "The second signboard cannot be read",
+   "status": "within tolerance"
+  }
+ ]
+}

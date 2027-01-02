@@ -406,6 +406,8 @@ step "An 1871 room's own sound by its kind: a clock in a house's rooms and an of
   node tools/test_room_tone.mjs
 step "The town heard through walls: indoors, a stockade, a tunnel or a cab muffles the street, an open door toward it lets it in, walking out eases it back, a building between dulls a source, a few line tests a tick (T-4037)" \
   node --test tools/test_sound_walls.mjs
+step "Your own steps fall by ground covered and sound like what is underfoot; a team is heard through as it goes by (T-4956)" \
+  node tools/test_footsteps.mjs
 step "1812 nature follows actual seasonal habitats with sparse wildlife and cold-season silence (T-3551)" \
   node tools/test_habitat_audio_1812.mjs
 step "1904 nature sounds perch in the parkway elms by season: robins, afternoon cicadas, dusk crickets, silent winter (T-3585)" \
@@ -995,6 +997,8 @@ step "The 1812 crossing boats are what their layer writes: on dry banks, afloat 
 step "Every 1812 boat builds, rests bow up the bank, and carries a visitor across and back with no jump, and the wharf's deck sits on its crib (T-3510)" \
   node tools/test_crossings.mjs
 step "The fort wharf boards close underneath and South Water timber meets the water (T-4915)" node tools/test_river_timber.mjs
+step "The 1812 and 1835 cordwood stands on skids, the 1871 pump and the 1904 clothes post are fitted, and the 1893 gate tents and 1933 fair stalls rest on their supports (T-4926, T-4927, T-4928)" \
+  node tools/test_fitted_supports.mjs
 step "The vessels' rows are what their layer writes: the 1835 schooners of the Marine Journal and the 1812 boats, berthed in their own water clear of piers and the draw, the harbour loop sailable (T-3612)" \
   python3 tools/lay_vessels.py --check
 step "Every vessel kind builds and rigs, the boom clears the helmsman, the helm's rule stops a schooner at a pier, the draw and the bank, crews' vessels sail by day, rest at night and lie up in winter, and the visitor takes the helm and goes ashore (T-3612)" \
@@ -1126,6 +1130,10 @@ step "Nobody walks through a horse: walkers wait for a team going by at walk, tr
   node tools/test_team_bodies.mjs
 step "People see each other, the visitor and the horse teams coming and turn or slow before they meet: 100 seeded crossings at the garrison door (1812, 1835), a busy 1871 street and Prairie Avenue (1904) against the real spacing pass, with no overlaps, stand-offs or sideways skating (T-4320)" \
   node tools/test_people_anticipation.mjs
+step "Neighbours on a walk do not look alike, and nobody is hidden for it (T-4740)" \
+  node tools/test_street_alike.mjs
+step "Parties keep clear of themselves, children take turns at marbles, the 1933 queue walks up (T-4740, T-4742)" \
+  node tools/test_people_together.mjs
 step "People step up a kerb and off it over a pace, never turn more than a step's worth in one frame however long the frame, stand on the ground after a walk out of a door, and slide along a wall when pressed against it (T-3553)" \
   node tools/test_human_kerbs.mjs
 step "The visitor on foot never walks into a person: held off every drawn figure, sliding round them, never tunnelling at a sprint on a slow device, a wall winning over a person, and passers-by stepping round the visitor (T-3553)" \
@@ -1255,6 +1263,8 @@ step "The driven horse's mid and far levels ride its own bones through the trot,
   node tools/test_horse_rig.mjs
 step "Ride a horse: each year's saddle horse, its tack on the coat, the rider seated at walk and trot without going into the horse, the reins, holds and getting down (T-3560)" \
   node tools/test_riding.mjs
+step "Riders get on and off: foot in the stirrup, hands on saddle and reins, nobody through the horse, the horse still (T-4737)" \
+  node tools/test_rider_mount.mjs
 step "The visitor's own person: every choice one the renderer draws and a body the saddle seats, kept per year and sex, the chosen face drawn, kept with the account (T-3644)" \
   node tools/test_visitor_person.mjs
 # The gate's runners have no browser: the creator's walk-through (the You tab opens it full
@@ -1369,6 +1379,8 @@ step "Ask the Glessner coachman for a ride: in beside Mr. Glessner, round the bl
   node tools/test_glessner_ride.mjs
 step "The Glessner brougham's rear quarters are glazed so Mr. Glessner is seen, its cab lined inside, its waist rail no bright seam (T-4311)" \
   node tools/test_brougham_cab_glass.mjs
+step "The brougham from its seat: no sight line out past the corners, and panes that mirror the dark cab inside (T-4736)" \
+  node tools/test_brougham_cab_from_seat.mjs
 step "The Glessner brougham stays while the visitor looks in at Mr. Glessner, seen from both sides; its quarters one pane from outside (T-4311)" \
   node tools/test_brougham_passenger_sides.mjs
 step "Climb up and get down are drawn: the year's figure walks over, climbs by the hub and the rail and sits, its holds on the real vehicles, both sides, the eye watching (T-3560)" \
@@ -5464,6 +5476,10 @@ step "July 1893 downtown ground rederives from dated readings" \
   python3 generators/downtown_1893_emit.py --check
 step "July 1893 downtown context rederives from dated readings" \
   python3 tools/build_fair_context_1893_downtown.py --check
+step "July 1893 Englewood, Ashland Boulevard and stock yards ground rederives from its specs (T-4935)" \
+  python3 generators/district_1893_emit.py --check
+step "July 1893 Englewood, Ashland Boulevard and stock yards contexts rederive from the plans (T-4935)" \
+  python3 tools/build_district_contexts_1893.py --check
 
 # T-3686. The 1871 streetscape (owner, 2026-11-21): the lamps, telegraph poles and wires and
 # hitching posts on the walks, and the street trees on the house streets, are laid from the
@@ -5484,6 +5500,8 @@ step "Chicago streets from Congress to Prairie meet the earlier street network a
   python3 tools/test_prairie_streets_1893.py
 step "South cross streets join Congress and Sixteenth without entering Prairie lots (T-4279)" \
   python3 tools/test_south_streets_1893.py
+step "July 1893 blocks west of Dearborn stand clear of the streets, the river and the matched buildings (T-4936)" \
+  python3 tools/test_downtown_west_1893.py
 step "South State, Wabash and Michigan retain historical addresses, dated footprints and openings (T-4279)" \
   python3 tools/test_south_fronts_1893.py
 step "Southern downtown elevations keep their profiles and inspection targets in both detail settings (T-4279)" \
@@ -11540,6 +11558,8 @@ step "Bench frames and lamps fit both fairs on Full and Light (T-4768)" node too
 step "The grain and weathering follow each upright of both Fort Dearborn stockades (T-4868)" node tools/test_stockade_timber.mjs
 step "Pickets meet their rails in 1871 and handrails follow the 1904 rear steps (T-4869)" node tools/test_city_rail_joinery.mjs
 step "Fence rails at the 1893 fair and stair rails at the 1933 footbridge meet their supports (T-4870)" node tools/test_fair_edge_rails.mjs
+step "1893 city places: decks and rails turn with their building and carry a walker (T-4954)" node tools/test_city_places_decks_1893.mjs
+step "1893 downtown: the Prairie Avenue houses leave a street view 1.5 km off and stay in one from the air (T-4935)" node tools/test_far_houses_1893.mjs
 
 # T-4719 (the owner, on an iPad, 1933 dev, 2026-12-27: "a second walk surface shows through the paving as
 # we walk", on Leif Eriksen Drive by Chrysler Motors and at the Burlington locomotive). Two flat layers a
@@ -11644,3 +11664,5 @@ exit $CHECK_FAILED
 # --part k/N slots.
 step "1871 walk ends that ran past a block are spread before its corner, not piled at it (T-4322)" \
   node tools/test_group_keep_behind.mjs
+step "1893 west downtown, Englewood, Ashland Boulevard and the stock yards stand on their surveyed lots and build in both details (T-4935, T-4936)" \
+  sh -c 'python3 tools/test_downtown_west_1893.py --check && node tools/test_downtown_west_1893.mjs && python3 tools/build_district_contexts_1893.py --check'

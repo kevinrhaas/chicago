@@ -1,0 +1,52 @@
+{
+  "structure_id": "rookery_1893",
+  "view": "sw_1891",
+  "model": "renderers/web/js/city-1893/rookery.js",
+  "model_sha256": "3cdd28a9b6026f646138fc27b2696736d4d2991afdfd8eecb42a70acd33de321",
+  "camera_sha256": "9f741a907a47f0873a96956f50ed50756f4d86b7eea1cdce59a8a7fea2f6a490",
+  "photo_sha256": "f0c558370813509c0acb893e7b4e4ae092f1222ad6daf410ef2972133e04e0ab",
+  "side_by_side": "docs/RESEARCH/photo-match/rookery_1893/sw_1891-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The hollows under the caps of the parapet crest were nearly black against the sky; now they are the colour of the wall",
+      "status": "fixed"
+    },
+    {
+      "what": "The bosses at the ends of the tie rods beside the bowed bay were too small; now about 0.55 m across on a thicker rod",
+      "status": "fixed"
+    },
+    {
+      "what": "A dressed band ran over the columns; now one rough course of full-width stones goes down to the capitals and on round the corner piers",
+      "status": "fixed"
+    },
+    {
+      "what": "The bays had no heads; now a pale pierced ledge runs over each, with the column capitals between",
+      "status": "fixed"
+    },
+    {
+      "what": "The bowed bay on LaSalle Street had no shafts; now a ringed shaft runs up each edge, with the tie-rod bosses outside it",
+      "status": "fixed"
+    },
+    {
+      "what": "The four arches of the bay at the fourth storey now stand under a raised hood, with a dark space over it",
+      "status": "fixed"
+    },
+    {
+      "what": "Arched heads were bare glass; now a heavy rail over the springing and a thin bar in the light above",
+      "status": "fixed"
+    },
+    {
+      "what": "Blinds, open sashes and what stands behind the glass differ from window to window",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The print has no colour and is much more contrasty, with Quincy Street nearly white; the brown follows the Tribune of 1888",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Hoardings, awnings let down on LaSalle Street, signs and neighbouring buildings",
+      "status": "not shown"
+    }
+  ]
+}

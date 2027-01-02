@@ -1,0 +1,116 @@
+{
+ "id": "montauk_block_1893",
+ "module": "montauk-block",
+ "scene": "1893_downtown",
+ "label": "Montauk Block",
+ "note": "Burnham & Root designed this ten-storey block of offices for Peter and Shepherd Brooks, and it was finished in the autumn of 1882. The Tribune wrote that its dark-red brick made it look like one enormous brick set on end. The architects had their offices here while they built the Rookery, and A. T. Andreas ran his History of Chicago from the seventh floor. The front and west wall follow a photograph; the back wall is from a redrawn plan. The building was pulled down in 1902 for the First National Bank.",
+ "confidence": "documented",
+ "source_ids": [
+  "taylor_montauk_block_c1882",
+  "andreas_1886_v3_montauk_block_plate",
+  "robinson_chicago_1886_commercial_blocks",
+  "rand_mcnally_1893_downtown_views",
+  "professor_montauk_plan_redrawn",
+  "chicagology_goldenage_012"
+ ],
+ "corner": "north side of Monroe Street between Dearborn and Clark. The origin is the building's south-west corner on the Monroe Street lot line. It lies 63.62 m (208.73 ft) west of the Dearborn Street lot corner: 95.73 ft of First National Bank, a 24 ft open passage and the building's own 89 ft, all printed in Robinson's atlas of 1886. The south-east corner lies 36.49 m (119.73 ft) west of it. West of the origin are lots of 22.69 ft and 90.45 ft to Clark Street.",
+ "address": "111 to 117 Monroe Street (1893 numbering)",
+ "parts": [
+  {
+   "ring": [
+    [
+     0,
+     0
+    ],
+    [
+     6.4,
+     0
+    ],
+    [
+     6.4,
+     -0.42
+    ],
+    [
+     17.5,
+     -0.42
+    ],
+    [
+     17.5,
+     0
+    ],
+    [
+     27.13,
+     0
+    ],
+    [
+     27.13,
+     20.66
+    ],
+    [
+     13.48,
+     20.66
+    ],
+    [
+     13.48,
+     19.16
+    ],
+    [
+     0,
+     19.16
+    ]
+   ],
+   "top": 42.45,
+   "label": "building"
+  },
+  {
+   "ring": [
+    [
+     28.43,
+     3.9
+    ],
+    [
+     34.42,
+     3.9
+    ],
+    [
+     34.42,
+     20.66
+    ],
+    [
+     28.43,
+     20.66
+    ]
+   ],
+   "top": 0.96,
+   "label": "steps and landing in the passage",
+   "solid": false
+  }
+ ],
+ "scene_supplies": "West: a house on the 22.69 ft lot, four storeys with its cornice about 21 m up, hides the lower west wall; beyond it a three-storey brick row with shop awnings. East: the First National Bank, six storeys on a pale rusticated base, cornice about 33 m, begins across the 24 ft passage at u 34.45. The steps in the passage are drawn here. North: the 1886 atlas shows a court and then the building of the next lot behind this one.",
+ "stand": {
+  "u": 16,
+  "v": -15,
+  "look": [
+   11.5,
+   0,
+   9
+  ],
+  "label": "across Monroe Street from the door"
+ },
+ "liberties": [
+  "The brick's exact shade: the Tribune of 1882 says dark red without a shade of variation; the colour and the soot are chosen.",
+  "The moulded ornament is simple scrolls, leaves and rosettes in the places the engraving shows.",
+  "The back wall: no picture shows it. Plain brick with windows placed from a modern redrawing of the plan whose source is not given.",
+  "The steps in the east passage are from the engraving, with their rise cut to about 1 m. That they stand 1.3 m clear of the wall is a reading of it: the doorway and windows beside them reach the pavement.",
+  "The roof: the skylight and tank house are in the 1882 report and a small view of 1893; their sizes are guesses.",
+  "The doors, the stair behind the arch and the lower west wall behind the next house are guesses.",
+  "The awnings, fire ladder and HARTFORD lettering are in a photograph labelled 1882; that they still hung in July 1893 is assumed.",
+  "The faint strokes on the west wall left of the flue mark where older words have worn away. They cannot be read."
+ ],
+ "documented": "The Monroe Street front and the west wall follow a photograph of the 1880s. The east wall follows an engraving printed in 1886.",
+ "pictures": {
+  "taylor-c1882": {"caption": "The Montauk Block from a high window across Monroe Street. The page that prints it dates it 1882.", "date": "1882"},
+  "andreas-engraving": {"caption": "The Montauk Block from the south-east, an engraving printed in 1886. The artist made the two lowest storeys too tall."},
+  "professor_montauk_plan_redrawn": {"caption": "A floor plan of the block, redrawn in our own time. It does not say what it was drawn from."}
+ }
+}

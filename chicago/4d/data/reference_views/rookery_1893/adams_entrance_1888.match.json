@@ -1,0 +1,84 @@
+{
+  "structure_id": "rookery_1893",
+  "view": "adams_entrance_1888",
+  "model": "renderers/web/js/city-1893/rookery.js",
+  "model_sha256": "3cdd28a9b6026f646138fc27b2696736d4d2991afdfd8eecb42a70acd33de321",
+  "camera_sha256": "d5158071050dbda0450f741a8cd8a5eba421c4a20439c7f5cb3d235b9f03de0d",
+  "photo_sha256": "7f4eee3114459b5143765019d20262be848f046a63cc57c7ae31b143e73e0950",
+  "side_by_side": "docs/RESEARCH/photo-match/rookery_1893/adams_entrance_1888-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The caps of the two piers beside the upper window were eight-sided to the top, with bare wall over them; now a straight, square-ended moulding rests on a leaf at each canted corner, and one tall rough course comes down to it",
+      "status": "fixed"
+    },
+    {
+      "what": "Loose ends of moulding on the outer sides of those piers are gone; the top moulding returns along the side",
+      "status": "fixed"
+    },
+    {
+      "what": "The slit of light between the porch and the jambs is closed",
+      "status": "fixed"
+    },
+    {
+      "what": "The doors stood flat and deep in the arch; now an oak porch comes forward to the line of the plinth, with slanting carved sides and a flat top",
+      "status": "fixed"
+    },
+    {
+      "what": "A dressed band ran over the columns; now one rough course of full-width stones goes down to the capitals and on round the corner piers",
+      "status": "fixed"
+    },
+    {
+      "what": "The iron grille before the glass is lost in shadow in the plate; its spokes and scrolls are kept general",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Light showed through a slit on each side of the entrance block; its returns now close against the wall behind",
+      "status": "fixed"
+    },
+    {
+      "what": "One disc stands below the springing, as in the plate, and the leaf cap has moved up under it",
+      "status": "fixed"
+    },
+    {
+      "what": "A carved leaf cushion on a block stands on each side of the window over the entrance, with a smooth shaft before the carved band",
+      "status": "fixed"
+    },
+    {
+      "what": "The plate cuts off the smooth strip above each cushion; here it runs to the head of the window",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The stones were flat and streaky, with stray seams and loose shards; now each is one split face of chips that stands out 6 to 13 cm unevenly, with one tight joint and a shaded foot",
+      "status": "fixed"
+    },
+    {
+      "what": "The flanking shafts stopped under leaf capitals; now they run up, jointed and unbroken, to the eight-sided caps",
+      "status": "fixed"
+    },
+    {
+      "what": "The plinth was rock-faced; now smooth and moulded",
+      "status": "fixed"
+    },
+    {
+      "what": "The small stones at the back of the arch discs, and the two rough stones below the springing on each side, are added",
+      "status": "fixed"
+    },
+    {
+      "what": "Single leaves of the capitals, and the break of single stones, are not traced one by one",
+      "status": "within tolerance"
+    },
+    {
+      "what": "One pair of doors stands open here to let visitors in",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The plate has much harder light, and shows the sky reflected in the low windows",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Blinds, open sashes and what stands behind the glass differ from window to window",
+      "status": "within tolerance"
+    }
+  ]
+}

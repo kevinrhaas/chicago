@@ -1,0 +1,36 @@
+{
+  "structure_id": "rookery_1893",
+  "view": "nw_1893",
+  "model": "renderers/web/js/city-1893/rookery.js",
+  "model_sha256": "3cdd28a9b6026f646138fc27b2696736d4d2991afdfd8eecb42a70acd33de321",
+  "camera_sha256": "43578ffd74a0aca664347a1a3475bd1781d4450370630f186f6643d43acc3e8d",
+  "photo_sha256": "336f044e3a2089f4afe2d7a7eec6ee578f9eea6ec485bdbc257a27793b8c66dd",
+  "side_by_side": "docs/RESEARCH/photo-match/rookery_1893/nw_1893-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The caps of the corner piers were two plain bands; now a smooth band, a double bead, a rough course and a straight top moulding that reaches over a curled leaf toward the first bay",
+      "status": "fixed"
+    },
+    {
+      "what": "A dressed band ran over the columns; now one rough course of full-width stones goes down to the capitals and on round the corner piers",
+      "status": "fixed"
+    },
+    {
+      "what": "Arched heads, the crest of the parapet and the stones of the entrances were redrawn after this view was last judged",
+      "status": "fixed"
+    },
+    {
+      "what": "Blinds, open sashes and what stands behind the glass differ from window to window",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The corner terra cotta bands look smoother and paler in the retouched print",
+      "status": "within tolerance"
+    },
+    {
+      "what": "People, streetcar, carriages, paving and neighbours",
+      "status": "not shown"
+    }
+  ]
+}

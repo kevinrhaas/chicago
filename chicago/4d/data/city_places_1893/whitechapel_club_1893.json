@@ -1,0 +1,467 @@
+{
+  "id": "whitechapel_club_1893",
+  "module": "whitechapel-club",
+  "scene": "1893_downtown",
+  "label": "The Whitechapel Club",
+  "note": "Chicago newspapermen founded this club in 1889 and named it after the London murders. From March 1892 it rented this small brick house at 173 Calhoun Place, an alley behind the Herald. The oak door, the stained-glass raven on a pen and the coffin-shaped table were written about, but no picture of the alley front has been found, so its look is reconstructed. The club kept human skulls and Native belongings as decoration, among them the skull of a Hunkpapa Lakota woman; they are told of here and not shown.",
+  "confidence": "reconstructed",
+  "source_ids": [
+    "voa_whitechapel_club_members_photo",
+    "fort_wayne_sentinel_1890_04_12_whitechapel_club",
+    "williamson_1929_whitechapel_club",
+    "whitechapel_club_letter_1892_01_08",
+    "dennis_1936_whitechapel_nights",
+    "lorenz_whitechapel_club_article",
+    "sanborn_1906_chicago_v1s_downtown",
+    "robinson_chicago_1886_commercial_blocks"
+  ],
+  "corner": "The origin is the building's east side wall, its corner nearest LaSalle, carried out to the south line of the alley (Calhoun Place). u is east and v is north, out into the alley. From the north-west lot corner of LaSalle and Madison the origin lies 43.3 m (142 ft) west and 54.65 m (179.3 ft) north. The wall itself stands 1.68 m (5.5 ft) south of the alley line.",
+  "address": "173 Calhoun Place, the alley between Washington and Madison west of LaSalle",
+  "parts": [
+    {
+      "ring": [
+        [
+          -5.45,
+          -18.23
+        ],
+        [
+          -5.145,
+          -18.23
+        ],
+        [
+          -5.145,
+          -1.68
+        ],
+        [
+          -5.45,
+          -1.68
+        ]
+      ],
+      "top": 8.53,
+      "label": "west wall"
+    },
+    {
+      "ring": [
+        [
+          -0.305,
+          -18.23
+        ],
+        [
+          0,
+          -18.23
+        ],
+        [
+          0,
+          -1.68
+        ],
+        [
+          -0.305,
+          -1.68
+        ]
+      ],
+      "top": 8.53,
+      "label": "east wall"
+    },
+    {
+      "ring": [
+        [
+          -5.45,
+          -18.23
+        ],
+        [
+          0,
+          -18.23
+        ],
+        [
+          0,
+          -17.925
+        ],
+        [
+          -5.45,
+          -17.925
+        ]
+      ],
+      "top": 8.53,
+      "label": "back wall"
+    },
+    {
+      "ring": [
+        [
+          -5.45,
+          -1.985
+        ],
+        [
+          -1.58,
+          -1.985
+        ],
+        [
+          -1.58,
+          -1.68
+        ],
+        [
+          -5.45,
+          -1.68
+        ]
+      ],
+      "top": 8.53,
+      "label": "alley front, west of the door"
+    },
+    {
+      "ring": [
+        [
+          -0.46,
+          -1.985
+        ],
+        [
+          0,
+          -1.985
+        ],
+        [
+          0,
+          -1.68
+        ],
+        [
+          -0.46,
+          -1.68
+        ]
+      ],
+      "top": 8.53,
+      "label": "alley front, east of the door"
+    },
+    {
+      "ring": [
+        [
+          -2.025,
+          -2.885
+        ],
+        [
+          -1.905,
+          -2.885
+        ],
+        [
+          -1.905,
+          -2.01
+        ],
+        [
+          -2.025,
+          -2.01
+        ]
+      ],
+      "top": 3.8,
+      "label": "partition between hall and buffet"
+    },
+    {
+      "ring": [
+        [
+          -2.025,
+          -5.46
+        ],
+        [
+          -1.905,
+          -5.46
+        ],
+        [
+          -1.905,
+          -3.835
+        ],
+        [
+          -2.025,
+          -3.835
+        ]
+      ],
+      "top": 3.8,
+      "label": "partition between hall and buffet"
+    },
+    {
+      "ring": [
+        [
+          -5.105,
+          -5.58
+        ],
+        [
+          -1.205,
+          -5.58
+        ],
+        [
+          -1.205,
+          -5.46
+        ],
+        [
+          -5.105,
+          -5.46
+        ]
+      ],
+      "top": 3.8,
+      "label": "partition before the sitting room"
+    },
+    {
+      "ring": [
+        [
+          -0.345,
+          -5.58
+        ],
+        [
+          -0.305,
+          -5.58
+        ],
+        [
+          -0.305,
+          -5.46
+        ],
+        [
+          -0.345,
+          -5.46
+        ]
+      ],
+      "top": 3.8,
+      "label": "partition before the sitting room"
+    },
+    {
+      "ring": [
+        [
+          -5.105,
+          -9.77
+        ],
+        [
+          -2.245,
+          -9.77
+        ],
+        [
+          -2.245,
+          -9.65
+        ],
+        [
+          -5.105,
+          -9.65
+        ]
+      ],
+      "top": 3.8,
+      "label": "passage wall"
+    },
+    {
+      "ring": [
+        [
+          -2.365,
+          -9.825
+        ],
+        [
+          -2.245,
+          -9.825
+        ],
+        [
+          -2.245,
+          -9.65
+        ],
+        [
+          -2.365,
+          -9.65
+        ]
+      ],
+      "top": 3.8,
+      "label": "passage wall"
+    },
+    {
+      "ring": [
+        [
+          -2.365,
+          -11.75
+        ],
+        [
+          -2.245,
+          -11.75
+        ],
+        [
+          -2.245,
+          -10.775
+        ],
+        [
+          -2.365,
+          -10.775
+        ]
+      ],
+      "top": 3.8,
+      "label": "passage wall"
+    },
+    {
+      "ring": [
+        [
+          -5.105,
+          -11.87
+        ],
+        [
+          -4.455,
+          -11.87
+        ],
+        [
+          -4.455,
+          -11.75
+        ],
+        [
+          -5.105,
+          -11.75
+        ]
+      ],
+      "top": 3.8,
+      "label": "wall before the back room"
+    },
+    {
+      "ring": [
+        [
+          -3.155,
+          -11.87
+        ],
+        [
+          -0.305,
+          -11.87
+        ],
+        [
+          -0.305,
+          -11.75
+        ],
+        [
+          -3.155,
+          -11.75
+        ]
+      ],
+      "top": 3.8,
+      "label": "wall before the back room"
+    },
+    {
+      "ring": [
+        [
+          -1.855,
+          -11.75
+        ],
+        [
+          -0.365,
+          -11.75
+        ],
+        [
+          -0.365,
+          -11.395
+        ],
+        [
+          -1.855,
+          -11.395
+        ]
+      ],
+      "top": 3.8,
+      "label": "chimney breast"
+    },
+    {
+      "ring": [
+        [
+          -3.695,
+          -7.589
+        ],
+        [
+          -1.735,
+          -7.589
+        ],
+        [
+          -1.735,
+          -6.715
+        ],
+        [
+          -3.695,
+          -6.715
+        ]
+      ],
+      "top": 1.06,
+      "label": "long table"
+    },
+    {
+      "ring": [
+        [
+          -1.735,
+          -10.893
+        ],
+        [
+          -1.005,
+          -10.893
+        ],
+        [
+          -1.005,
+          -6.715
+        ],
+        [
+          -1.735,
+          -6.715
+        ]
+      ],
+      "top": 1.06,
+      "label": "long table"
+    },
+    {
+      "ring": [
+        [
+          -2.885,
+          -15.95
+        ],
+        [
+          -1.925,
+          -15.95
+        ],
+        [
+          -1.925,
+          -13.35
+        ],
+        [
+          -2.885,
+          -13.35
+        ]
+      ],
+      "top": 1.06,
+      "label": "coffin-shaped table"
+    },
+    {
+      "ring": [
+        [
+          -5.005,
+          -4.86
+        ],
+        [
+          -2.805,
+          -4.86
+        ],
+        [
+          -2.805,
+          -4.3
+        ],
+        [
+          -5.005,
+          -4.3
+        ]
+      ],
+      "top": 1.36,
+      "label": "bar counter"
+    }
+  ],
+  "stand": {
+    "u": -2.5,
+    "v": 3.0,
+    "look": [
+      -1.0,
+      -1.7,
+      1.8
+    ],
+    "label": "in the alley, facing the oak door"
+  },
+  "liberties": [
+    "The alley front. Its width, height, setback and two windows a floor come from the 1906 insurance map, drawn fourteen years after the club came. The place of the door, the window heads, the brick colour and the cornice are chosen.",
+    "The iron straps and studs on the door. An account gives wrought iron to the club's first door, at Koster's; the oak door of this house is described without them.",
+    "The lamp beside the door and the painted number 173. The address is in the club's own letter; neither fitting is described.",
+    "The drawing of the raven and the pen. Only the subject of the glass was written down.",
+    "The sitting room has the tables, windows and wall trophies of the one photograph, which shows the first clubroom behind Koster's saloon. What came to this house and where it hung is not recorded in detail.",
+    "The fireplace comes from a sketch of the first rooms, made in 1890.",
+    "The library was on the second floor. Its shingled walls and the coffin-shaped table are drawn in the back room on the ground floor, so that a visitor can reach them without stairs. The upper floor is not built inside.",
+    "Sizes and colours of the rooms, the buffet's fittings and the passage between them. The red and black of the buffet were written down.",
+    "Left out on purpose: skulls, skeletons, nooses, the horned mask of the 1890 sketch, and the Native belongings that hung in the library."
+  ],
+  "scene_supplies": "The alley, 18 ft (5.5 m) wide, paved from its north line to the foot of the wall at v -1.68, with the 1.68 m strip before the front open. On the west, flush or nearly so, the four-storey rear of the Daily News building; on the east, across a gap of about 0.45 m, a three-storey building; across the alley the back of the Herald building, 154-158 Washington. Inside floor is 0.3 m above the alley. The front faces north and is in shade most of the day; the rooms need some interior fill light, since they have no lamps that cast light.",
+ "documented": "Writers described the oak door, the stained-glass raven and the coffin-shaped table. A photograph and a sketch show the club's first rooms, not this house.",
+ "pictures": {
+  "clubroom_1890s": {"caption": "Members in the club's first room, behind a saloon, before March 1892. Grey patches cover human remains. The page it came from shows them.", "date": "1889 to 1892", "years": [1889, 1892]},
+  "corner_1890_sketch": {"caption": "A corner of the club's first room, sketched for a newspaper in 1890. Grey patches cover human remains. The page it came from shows them."}
+ }
+}

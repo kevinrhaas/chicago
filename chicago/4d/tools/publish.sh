@@ -439,6 +439,9 @@ mkdir -p "$SITE/data/pictures"
 cp -f data/pictures/*.json "$SITE/data/pictures/"
 cp -a data/pictures/1871-plates "$SITE/data/pictures/"
 cp -a data/pictures/1812-plates data/pictures/1835-plates "$SITE/data/pictures/"
+# The 1893 districts' places carry their pictures with the scene (compile_pictures.py add_city_places).
+rm -rf "$SITE"/data/pictures/1893_*-plates
+cp -a data/pictures/1893_*-plates "$SITE/data/pictures/"
 # The building summaries the Inspect app reads (T-2635): one file per scene, compiled from
 # the authored data/summaries/ records by the same gate check.sh runs, so a record the gate
 # refuses stops the publish rather than reaching a visitor. DERIVED HERE, not committed
@@ -1074,7 +1077,7 @@ python3 - "$SITE/data/street/"*.json "$SITE/data/humans" "$SITE/data/sidecars" "
   "$SITE/interiors/landmarks" "$SITE/interiors/library" "$SITE/interiors/furniture" "$SITE/interiors/shells" \
   "$SITE/data/flora" "$SITE/data/yard/town_woodpiles.json" "$SITE/data/yard/town_trade_goods.json" \
   "$SITE/data/enclosures/"*.json "$SITE/data/gardens" "$SITE/data/reconstruction/"*.json \
-  "$SITE/data/context/1893_downtown.json" "$SITE/data/context/1933.json" <<'COMPACT_PEOPLE'
+  "$SITE"/data/context/1893_*.json "$SITE/data/context/1933.json" <<'COMPACT_PEOPLE'
 import json, sys
 from pathlib import Path
 for source in map(Path, sys.argv[1:]):

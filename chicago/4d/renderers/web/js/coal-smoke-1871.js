@@ -124,5 +124,17 @@ export function smokeLook({ k = 0, cover = 0, altitude = 0 } = {}) {
   };
 }
 
+/**
+ * T-4957: Prairie Avenue's air in 1904, a mile and a half south of the same smoke and beside the
+ * Illinois Central's yards. One even thin haze (there is no soot field), so the far elms of the
+ * avenue pale behind the near ones; the sun, the shadows and the rooms keep their light. A
+ * reconstruction like the rest. It lies no higher than the houses, so a flight sees over it.
+ */
+const AVENUE_LAYER_M = 40;
+export function avenueLook({ altitude = 0 } = {}) {
+  const lift = AVENUE_LAYER_M / Math.max(AVENUE_LAYER_M, Number(altitude) || 0);
+  return { k: 1, density: 0.0017 * lift, tint: [1.04, 0.97, 0.88], tintK: 0.5 * lift, veil: 0.14 * lift, band: 0.05 * lift, sun: 1, fill: 1, shadow: 1 };
+}
+
 /** Two exp2 media together: one of density sqrt(a^2 + b^2). */
 export const combinedDensity = (air, smoke) => (smoke > 0 ? Math.hypot(air, smoke) : air);

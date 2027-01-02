@@ -1,4 +1,55 @@
 export const CHANGELOG = [ // newest first
+  { v: 4501, ts: '2027-01-02T14:29:14.507Z', date: 'Jan 2, 2027, 8:29 AM CT', title: 'Dust behind the teams, splashes from the puddles', kind: 'feature',
+    items: [
+      'Horses and wagons raise low dust on dry earth streets.',
+      'Teams, riders and 1933 cars splash through puddles.',
+      'Prairie Avenue\'s far elms fade into a thin haze in 1904.',
+    ] },
+  { v: 4500, ts: '2027-01-02T14:29:14.507Z', date: 'Jan 2, 2027, 8:29 AM CT', title: 'Hear your own footsteps, and carriages going by', kind: 'feature',
+    items: [
+      'Your steps sound like the ground: earth, grass, planks, stone, snow or mud.',
+      'Wagons and carriages pass from side to side, and their wheels change with the street.',
+      '1871\'s horse cars and carriages, and every 1904 brougham, can be heard.',
+    ] },
+  { v: 4499, ts: '2027-01-02T14:29:14.507Z', date: 'Jan 2, 2027, 8:29 AM CT', title: 'No pale dots in hair', kind: 'fix',
+    items: [
+      'Brows, sideburns and loose strands no longer show pale dots at their edges.',
+    ] },
+  { v: 4498, ts: '2027-01-02T14:29:14.507Z', date: 'Jan 2, 2027, 8:29 AM CT', title: 'Fewer look-alikes on the street', kind: 'improvement',
+    items: [
+      '1871 passers-by and 1933 fair visitors now differ from their neighbours.',
+      'Families and couples walk side by side without bumping, and distant men\'s trousers stay whole.',
+      'Children take turns at marbles, and the 1933 ticket queue walks forward.',
+    ] },
+  { v: 4497, ts: '2027-01-02T14:29:14.507Z', date: 'Jan 2, 2027, 8:29 AM CT', title: 'Riders get on and off their horses', kind: 'feature',
+    items: [
+      'Your rider mounts and dismounts, and town riders sometimes stop and get down.',
+      'Riders sit closer, with feet in the stirrups and skirts over the legs.',
+      'The Glessner brougham has clear windows, closed corners and a brown buttoned lining.',
+    ] },
+  { v: 4496, ts: '2027-01-02T14:18:14.483Z', date: 'Jan 2, 2027, 8:18 AM CT', title: 'Cars, trains and old photographs in the new 1893 districts', kind: 'feature',
+    items: [
+      'The Rookery, the Woman\'s Temple, City Hall and Holmes\'s building follow their photographs more closely.',
+      'Electric cars, trains, wagons and carriages now run in the new districts.',
+      'Each building\'s card shows its old photographs, what is known and what we chose.',
+    ] },
+  { v: 4495, ts: '2027-01-02T13:26:33.601Z', date: 'Jan 2, 2027, 7:26 AM CT', title: 'Woodpiles, pumps and fair booths rest on proper supports', kind: 'fix',
+    items: [
+      'Cordwood in the 1812 and 1835 yards sits on timber skids.',
+      'The 1871 yard pumps have an open spout and a hinged handle, and 1904 clothes posts are finished underneath.',
+      'Tents at the 1893 Midway gate and awnings at the 1933 fair stalls have posts and struts that reach them.',
+    ] },
+  { v: 4494, ts: '2027-01-02T11:26:44.503Z', date: 'Jan 2, 2027, 5:26 AM CT', title: 'Three 1893 jaunts: Holmes, the builders, the last days', kind: 'feature',
+    items: [
+      'The Devil in the White City walks Holmes\'s corner in Englewood.',
+      'Building the Impossible and The Last Days of the Fair each cross from one part of the city to another.',
+      'All three are marked for mature visitors.',
+    ] },
+  { v: 4493, ts: '2027-01-02T11:26:44.503Z', date: 'Jan 2, 2027, 5:26 AM CT', title: 'Four places from The Devil in the White City', kind: 'feature',
+    items: [
+      'Downtown in 1893 gains the World\'s Congress building, Dearborn Station and the Van Buren Street viaduct to the fair trains.',
+      'Burnham\'s Service Building in Jackson Park now follows its two photographs, courtyard and all.',
+    ] },
   { v: 4492, ts: '2027-01-02T05:35:25.199Z', date: 'Jan 1, 2027, 11:35 PM CT', title: 'The maid\'s apron straps are back as they were', kind: 'fix',
     items: [
       'The last change to her straps drew a darker seam line, so it is out until it looks right.',

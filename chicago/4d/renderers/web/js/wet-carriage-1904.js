@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // T-4841. A narrow tyre throws water sideways and back. An iron shoe
 // displaces the film on a wet street, leaving a short-lived dark print.
+// T-4957: first drawn for the 1904 carriage, now for every team, rider and car,
+// wherever its year draws puddles. street-contacts.js says where they touch.
 // Sizes, speeds and lifetimes are estimates (L-weather-auto-4035).
 import * as THREE from 'three';
-import { createHoofContactEvents } from './hoof-contact-events.js';
-import { WALK_TOP_M_S } from './horse-rig.js';
 import { WET_UNIFORMS } from './rain-wet.js';
 import { onDaylight } from './time-of-day.js';
+import { TOUCH_M } from './street-dust.js';
 
 // Match the two broad hollows of rain-wet.js. Sample only inside the pool
 // (the fine bank noise can shift the edge by at most .0495). Round as in
@@ -24,12 +25,13 @@ function noise(x, z) {
   const lerp = THREE.MathUtils.lerp;
   return lerp(lerp(hash(i,j), hash(i+1,j), u), lerp(hash(i,j+1), hash(i+1,j+1), u), v);
 }
-export function wheelInPool(x, z, water) {
+export function wheelInPool(x, z, water, level = .945) {
   return water > .001 && .62 * noise(x*.26, z*.26) + .38 * noise(x*.77 + 7.3, z*.77 + 7.3)
-    > .945 - .27 * water;
+    > level - .27 * water;
 }
+// Any water at all, the pool's shallow edge included (rain-wet.js starts it here).
+const SHALLOW = .86;
 
-const WHEELS = ['rear_left', 'rear_right', 'front_left', 'front_right'];
 const gravity = 9.81;
 function batch(capacity) {
   // One draw shared by all nearby teams. The droplet quads face the eye.
@@ -40,6 +42,7 @@ function batch(capacity) {
     new THREE.InstancedBufferAttribute(new Float32Array(4 * capacity),4).setUsage(THREE.DynamicDrawUsage));
   const mesh = new THREE.Mesh(geo, new THREE.ShaderMaterial({
     transparent:true, depthWrite:false, side:THREE.DoubleSide, forceSinglePass:true,
+    polygonOffset:true, polygonOffsetFactor:-10, polygonOffsetUnits:-40, // over the roads' own (streets.js)
     uniforms:{ light:{value:1} },
     vertexShader:`
       attribute vec4 centre, shape;
@@ -74,36 +77,44 @@ function batch(capacity) {
         #include <colorspace_fragment>
       }`,
   }));
-  mesh.name = 'wet-carriage-1904';
+  mesh.name = 'wet-carriage';
   mesh.frustumCulled = false;
+  mesh.renderOrder = 41; // over the roads laid as decals (1871), and the dust
   return mesh;
 }
 
-export function createWetCarriage({group, heightAt, coarse = false}) {
+/**
+ * @param {object} o
+ * @param {(e:number, n:number) => {pool:boolean, film:boolean}} [o.earth] street-earth.js:
+ *   whether puddles are drawn there, and whether a wet shoe marks it
+ * @param {boolean} [o.hoofSpray] a hoof in a pool throws water, and leaves no mark on it
+ */
+const EVERYWHERE = Object.freeze({ pool:true, film:true });
+export function createWetCarriage({group, heightAt, earth = () => EVERYWHERE, hoofSpray = true, coarse = false}) {
   const wet = WET_UNIFORMS.chiWetP.value;
-  const contacts = createHoofContactEvents(), hub = new THREE.Vector3();
-  const tracks = new Map(), radius = coarse ? 11 : 18;
+  const radius = coarse ? 11 : 18;
   const drops = coarse ? 48 : 112, prints = coarse ? 22 : 44;
   const slots = Array.from({length:drops + prints}, () => ({end:0}));
   let time = 0, nextDrop = 0, nextPrint = 0, mesh, unsubscribe, active = false, disposed = false;
   let seed = 4840;
   function random() { seed = (Math.imul(1664525,seed)+1013904223) >>> 0; return seed / 4294967296; }
   function reset() {
-    active = false; tracks.clear(); contacts.reset();
+    active = false;
     for (const p of slots) p.end = 0;
     if (mesh) { mesh.visible = false; mesh.geometry.instanceCount = 0; }
   }
-  function splash(h, angle, speed, side) {
-    if (!wheelInPool(h.x,h.z,wet.y)) return;
-    const y = heightAt(h.x, -h.z);
-    if (!Number.isFinite(y)) return;
-    const c = Math.cos(angle), s = Math.sin(angle), pace = Math.min(1.75,speed);
-    for (let i = 0; i < (coarse ? 3 : 5); i++) {
-      const across = side * (.24 + random() * .63) * pace, back = random() * pace * .57;
+  function splash(m, x0, z0, from, angle, speed, side, count, top = 1.75, fine = 1) {
+    // The 1933 cars keep to carriageways that all hold water, and know their height.
+    if (!wheelInPool(x0,z0,wet.y) || !(m.car || earth(x0,-z0).pool)) return;
+    const y = m.y ?? heightAt(x0, -z0);
+    if (!(Math.abs(from - y) < TOUCH_M)) return;
+    const c = Math.cos(angle), s = Math.sin(angle), pace = Math.min(top,speed);
+    for (let i = 0; i < count; i++) {
+      const across = (side || (i%2 ? -1 : 1)) * (.24 + random() * .63) * pace, back = random() * pace * .57;
       const rise = (.47 + .68 * random()) * pace;
       const p = slots[nextDrop++ % drops];
-      p.t = time; p.end = time + 2*rise/gravity; p.r = .013 + .027*random();
-      p.x = h.x; p.z = h.z; p.y = y + .012;
+      p.t = time; p.end = time + 2*rise/gravity; p.r = (.013 + .027*random()) * fine;
+      p.x = x0; p.z = z0; p.y = y + .012;
       p.dx = across*c - back*s; p.dz = -across*s - back*c; p.dy = rise;
     }
   }
@@ -124,7 +135,7 @@ export function createWetCarriage({group, heightAt, coarse = false}) {
       const fade = (1-THREE.MathUtils.smoothstep(distance,radius*.7,radius))
         * THREE.MathUtils.smoothstep(p.end-time,0,mark ? 1.1 : .060);
       const {centre,shape} = mesh.geometry.attributes;
-      centre.setXYZW(n,x,y,z,fade * (mark ? -.79*wet.x : .85*wet.y));
+      centre.setXYZW(n,x,y,z,fade * (mark ? -p.ink*wet.x : .85*wet.y));
       if (mark) shape.setXYZW(n,.155,.18,p.c,p.s);
       else shape.setXYZW(n,p.r,p.r*(1+.57*Math.abs(p.dy-gravity*t)),0,0);
       n++;
@@ -137,60 +148,38 @@ export function createWetCarriage({group, heightAt, coarse = false}) {
     }
   }
   return {
-    update(dt, camera, actors, options = {}) {
-      if (disposed) return;
-      if (wet.x <= .01 || options.hidden || options.reducedMotion || !actors.length) {
+    reach_m: radius + 5,
+    /** Once a frame, before the contacts. False while nothing could splash or mark. */
+    begin(dt, options = {}) {
+      if (disposed) return false;
+      if (wet.x <= .01 || options.hidden || options.reducedMotion) {
         if (active) reset();
-        return;
+        return false;
       }
-      if (options.paused || options.motionFrame === false || !(dt > 0)) return;
-      if (dt > .125) { reset(); return; }
+      if (options.paused || !(dt > 0)) return false;
+      if (dt > .125) { reset(); return false; }
       active = true; time += dt;
-      const moving = [];
-      for (const actor of actors) {
-        const root = actor.assembly?.root;
-        if (!actor.visible || !root?.visible || root.position.distanceTo(camera) > radius+5) continue;
-        const state = actor.audioState;
-        if (!state?.moving) continue;
-        const team = state.anchors?.hoof;
-        if (!team?.horses?.length) continue;
-        let track = tracks.get(actor);
-        if (!track || track.epoch !== team.epoch) {
-          const hubs = WHEELS.map(key => root.getObjectByName('vehicle_wheel_'+key));
-          if (hubs.some(w => !w)) continue;
-          track = { epoch:team.epoch, hubs, prior:hubs.map(w => w.getWorldPosition(new THREE.Vector3())) };
-          tracks.set(actor, track);
-        }
-        track.seen = time;
-        // The measured contact phases apply only to the forward walk.
-        if (!actor.reversing && state.speed <= WALK_TOP_M_S)
-          moving.push({id:actor.id, eligible:true, ...team, yaw:root.rotation.y});
-        for (let i = 0; i < 4; i++) {
-          track.hubs[i].getWorldPosition(hub);
-          const d = track.prior[i].distanceTo(hub);
-          if (d < .085) continue;
-          track.prior[i].copy(hub);
-          if (d < .55) {
-            const sign = actor.reversing ? -1 : 1;
-            splash(hub, root.rotation.y + (actor.reversing ? Math.PI : 0), state.speed, sign * (i%2 ? -1 : 1));
-          }
-        }
-      }
-      for (const [actor,track] of tracks) if (track.seen !== time) tracks.delete(actor);
-      // Use the same clip-bound crossing phases and world-space hoof bones as
-      // the recorded steps, even if the visitor has muted their sound.
-      for (const event of contacts.sync({enabled:true,scope:'1904',nowMs:time*1000,actors:moving})) {
-        const {x,z} = event.position, y = heightAt(x,-z);
-        if (!Number.isFinite(y)) continue;
-        const yaw = moving.find(m => m.id === event.actor).yaw;
-        const p = slots[drops + nextPrint++ % prints];
-        p.t = time; p.end = time + 2.1; p.x = x; p.z = z; p.y = y + .006;
-        p.c = Math.cos(yaw); p.s = Math.sin(yaw);
-      }
-      draw(camera);
+      return true;
     },
+    wheel(m, x, z, yaw, speed, side, step, from) {
+      // A rubber tyre at a car's pace throws a higher, wider sheet.
+      if (!m.rails) splash(m, x, z, from, yaw, speed, side, coarse ? 3 : 5, m.car ? 2.6 : 1.75);
+    },
+    hoof(m, x, z, yaw, speed, from) {
+      const at = earth(x,-z);
+      if (!at.film) return;
+      const y = heightAt(x,-z);
+      if (!(Math.abs(from - y) < TOUCH_M)) return;
+      // A hoof leaves its mark on the wet road, and throws water where it stands.
+      if (hoofSpray && at.pool && wheelInPool(x,z,wet.y,SHALLOW)) { splash(m, x, z, from, yaw, .7 + .3*speed, 0, coarse ? 4 : 9, 1.75, .7); return; }
+      const p = slots[drops + nextPrint++ % prints];
+      p.t = time; p.end = time + 2.1; p.x = x; p.z = z; p.y = y + .006; p.r = 0;
+      p.c = Math.cos(yaw); p.s = Math.sin(yaw);
+      p.ink = at.pool && hoofSpray ? .42 : .79; // earth is already dark when wet
+    },
+    finish(camera) { if (active && !disposed) draw(camera); },
     dispose() {
-      disposed = true; reset(); unsubscribe?.(); contacts.dispose();
+      disposed = true; reset(); unsubscribe?.();
       if (mesh) { mesh.removeFromParent(); mesh.material.dispose(); mesh.geometry.dispose(); }
     },
   };

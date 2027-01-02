@@ -13,6 +13,7 @@ import {gameStations1933,gameOperatorGesture1933,gameOperatorsOpen1933} from './
 import {fairVendors1933} from './fair-vendors-1933.js';
 import {gateArrivals1933,gateQueues1933,queuePlace1933} from './gate-arrivals-1933.js'; // T-4442: at the 23rd Street fence gate; T-4575: its ticket queues (T-4322: moving)
 import {fairLines1933} from './fair-lines-1933.js';
+import {lab,gapE,ALIKE_BODY_E} from './crowd-glance.js';
 
 const radians=Math.PI/180;
 const retainDistance=195;
@@ -293,14 +294,76 @@ function watchClock(){
   let t0=null;
   return ()=>{const s=(globalThis.performance?.now?.()??Date.now())/1000;t0??=s;return s-t0;};
 }
+// T-4740: what a glance takes in of one in the study's dress: a woman's or a child's frock, a man's
+// coat or shirt, his trousers and his hat. A small number each, and for each the numbers of those
+// it would be taken for (crowd-glance.js `alike`, near colours as one).
+const glances=new Map(),glanceParts=[],likes=[];
+const toneOf=new Map();
+function tone(hex){
+  let c=toneOf.get(hex);
+  if(!c){const k=new T.Color(hex);toneOf.set(hex,c=lab([k.r,k.g,k.b]));}
+  return c;
+}
+function glance1933(look){
+  const frock=look.sex==='f'||look.child, top=frock||look.jacket?look.cloth:look.shirt;
+  const kind=frock?look.sex+(look.child?'c':''):look.cap, low=frock?look.cloth:look.trousers;
+  const key=`${kind}|${top}|${low}`;
+  let k=glances.get(key);
+  if(k===undefined){
+    glances.set(key,k=glances.size);
+    const mine=glanceParts[k]={kind,top:tone(top),low:tone(low)};
+    likes[k]=[k];
+    for(let o=0;o<k;o++){
+      const q=glanceParts[o];
+      if(q.kind===kind&&gapE(q.top,mine.top)<ALIKE_BODY_E&&gapE(q.low,mine.low)<ALIKE_BODY_E){likes[k].push(o);likes[o].push(k);}
+    }
+  }
+  return k;
+}
+/**
+ * T-4740: each one's seed for the clothing study. Theirs is their id's, as before, but a visitor whose
+ * dress a glance would take for somebody's near them (standing in reach, or on the same stretch of
+ * walk) is dealt again, up to REDEAL times, and then keeps the draw with the fewest doubles. Staff
+ * keep their uniforms. Nobody is moved or left out. In the records' order, so always the same.
+ */
+export const REDEAL=12, NEAR_CELL_M=5, WALK_CELL_M=8;
+export function dealSeeds1933(records){
+  // How many of a glance are about a cell, in a small table thrown away after (a clash only costs a redraw).
+  const here=new Uint8Array(1<<20), slot=(c,g)=>(Math.imul(c,0x9e3779b1)^Math.imul(g+1,0x85ebca6b))>>>12;
+  const at=(e,n)=>(Math.round(e/NEAR_CELL_M)+8192)*16384+Math.round(n/NEAR_CELL_M)+8192;
+  const cells=[];
+  return records.map(r=>{
+    cells.length=0;
+    if(r.path?.length>1){
+      let last=-1;
+      for(let i=1;i<r.path.length;i++){
+        const [a,b]=r.path[i-1],[c,d]=r.path[i],k=Math.max(1,Math.ceil(Math.hypot(c-a,d-b)/WALK_CELL_M));
+        for(let j=0;j<k;j++){const q=at(a+(c-a)*j/k,b+(d-b)*j/k);if(q!==last)cells.push(last=q);}
+      }
+    }else for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)cells.push(at(r.e+i*NEAR_CELL_M,r.n+j*NEAR_CELL_M));
+    let best=0,least=Infinity,mine=0;
+    for(let t=0;t<=(r.role==='visitor'?REDEAL:0);t++){
+      const seed=t?hash(r.id+'~'+t):hash(r.id),g=glance1933(studyLook(r,seed));
+      let n=0;
+      for(const like of likes[g]){for(let q=0;q<cells.length;q++)n+=here[slot(cells[q],like)];if(n>=least)break;}
+      if(n<least){least=n;best=seed;mine=g;}
+      if(!n)break;
+    }
+    // (One standing is in their own cell; those round them look into it.)
+    if(r.path?.length>1)for(const c of cells)here[slot(c,mine)]++;
+    else here[slot(cells[4],mine)]++;
+    return best;
+  });
+}
 export function createFairPeople1933(hour,records,ground=null,{now=watchClock(),games=null}={}){
   // The South Side and explicitly supplied casts have their own numbers.
   const fair=records===undefined;
   if(fair)records=fairOutings1933([...fairStrollers1933(),...fairExtras1933(),...fairUshers1933,...fairVendors1933,...gateArrivals1933(),...gateQueues1933(),...fairLines1933()]);
   if(games)records=records.concat(operators(games,ground));
   const selling=new Map(records.filter(r=>r.action==='sell'&&r.role==='vendor').map(r=>[r.id,r]));
-  const people=records.map(r=>{
-    const seed=hash(r.id);
+  const seeds=dealSeeds1933(records);
+  const people=records.map((r,i)=>{
+    const seed=seeds[i];
     const look1933=studyLook(r,seed);
     const [asset_id,dress]=outfit1933(r,seed,look1933);
     const row={person:'fair1933-'+r.id,asset_id,role:r.role,site:r.site,far:true,

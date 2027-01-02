@@ -1,0 +1,68 @@
+{
+ "structure_id": "stock_yards_gate_1893",
+ "view": "gate_1891",
+ "model": "renderers/web/js/city-1893/stock-yards-gate.js",
+ "model_sha256": "0c1b9baa07edcd112e5d233ff6af568795bbfa12c48a6a3c40a30496d5294ff2",
+ "camera_sha256": "b00b58c6312d268f7790ee0d45763cb7591f75652d5e14a71a453da7b84473fc",
+ "photo_sha256": "045dd2b424c4f8c07a8413138981964517a59168b58e6cf62929f104385d506f",
+ "side_by_side": "docs/RESEARCH/photo-match/stock_yards_gate_1893/gate_1891-side-by-side.jpg",
+ "verdict": "matches",
+ "differences": [
+  {
+   "what": "Arches: each now has an inner roll, a set-back lettered face, a dark hollow and a projecting hood",
+   "status": "fixed"
+  },
+  {
+   "what": "Gable panel: wide dark carved panel that follows the gable, with a horned steer in strong relief",
+   "status": "fixed"
+  },
+  {
+   "what": "Metal roofs: plain sheets with single seams",
+   "status": "fixed"
+  },
+  {
+   "what": "Oriel: dark panel directly over an entrance as wide as the oriel, rough pier beside it",
+   "status": "fixed"
+  },
+  {
+   "what": "Roof beside the oriel now meets the gate's roof",
+   "status": "fixed"
+  },
+  {
+   "what": "Turret shafts: rough stone without rings",
+   "status": "fixed"
+  },
+  {
+   "what": "Rock-faced walls: every block now stands 5 to 12 cm off the wall with a tilted, broken face and a ragged lower edge, in paler stone; blocks are cut to the curve over the arches",
+   "status": "fixed"
+  },
+  {
+   "what": "Belt courses: thin ledges 0.3 to 0.4 m out with a hollow under them and sooty stones below, so the dark band under each has the photograph's depth",
+   "status": "fixed"
+  },
+  {
+   "what": "Sun raised to match the depth of the shadows under the ledges and the arch hoods",
+   "status": "fixed"
+  },
+  {
+   "what": "The eave moulding no longer runs through the oriel's side wall",
+   "status": "fixed"
+  },
+  {
+   "what": "The middle roof is printed almost white in the half-tone and only its foot can be seen; the later photograph gives its shape",
+   "status": "not shown"
+  },
+  {
+   "what": "People, a hand truck, telegraph poles and trees",
+   "status": "not shown"
+  },
+  {
+   "what": "The grille's scrolls and the wall's broken stone faces differ piece by piece",
+   "status": "within tolerance"
+  },
+  {
+   "what": "The carved marks on the oriel panel cannot be read",
+   "status": "within tolerance"
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "chicagology_county_building_1898_martin_photo",
+  "type": "photograph",
+  "citation": "[Cook County Building from Clark and Washington streets.] Halftone after a photograph credited to J. F. Martin, 1898. Reproduced by Chicagology, \"City Hall VI\".",
+  "author": "J. F. Martin",
+  "date": "1898",
+  "describes_date": "1898, five years after the scene",
+  "repository": "Chicagology (secondary reproduction)",
+  "url": "https://chicagology.com/goldenage/goldenage126/",
+  "locator": "The picture captioned 1898, J. F. Martin; file courthousecityhall1898jfmartin.jpg.",
+  "rights_status": "check_required",
+  "rights_note": "A secondary web reproduction with no rights statement. Forms, counts, places and proportions are read from it; no texture or traced mesh is taken from it.",
+  "access_notes": "Read at full size on 2027-01-02.",
+  "note": "The Clark Street front and the Washington Street end of the County half, with the City half beyond the court, in sun from the south-east.",
+  "what_it_supplies": [
+    "the whole of the Clark Street front and the Washington end through the solved camera",
+    "the count and places of columns, windows, sculpture, steps and balustrades",
+    "how dark the limestone had grown beside the polished granite"
+  ],
+  "what_it_does_not_supply": [
+    "colour",
+    "the City half's own street fronts",
+    "the awning, stand and kiosk as they were in 1893"
+  ],
+  "tier": 1,
+  "asset_use": "cross_check",
+  "verified": true
+}

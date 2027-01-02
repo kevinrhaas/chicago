@@ -1,0 +1,52 @@
+{
+  "structure_id": "rookery_1893",
+  "view": "court_west_1888",
+  "model": "renderers/web/js/city-1893/rookery.js",
+  "model_sha256": "3cdd28a9b6026f646138fc27b2696736d4d2991afdfd8eecb42a70acd33de321",
+  "camera_sha256": "79bcf9e5a6c51c548d022b51667280e849338c0c912eace98c3e5dadc1577d69",
+  "photo_sha256": "65e07c1f5d1c39cffb8e4a6aff0d4e04c088e56083947bf5607eaf3185490b48",
+  "side_by_side": "docs/RESEARCH/photo-match/rookery_1893/court_west_1888-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The shop fronts along the south side were missing; they are back",
+      "status": "fixed"
+    },
+    {
+      "what": "A second, higher ring of bulbs leans out from the stem of each lamp",
+      "status": "fixed"
+    },
+    {
+      "what": "The roof leading was coarse, dark and skewed in the side panels; now small pale squares set square to each panel and to its bars",
+      "status": "fixed"
+    },
+    {
+      "what": "The lamps had tall white spikes; now short bulbs on curved arms round the rim, with scrolls above",
+      "status": "fixed"
+    },
+    {
+      "what": "Stair side, newels, columns and frieze shared one scroll; now a large scroll below the stair, a beaded band along it, plain ringed columns and a reeded frieze",
+      "status": "fixed"
+    },
+    {
+      "what": "The ribs of the crown were straight solid bars; now pierced, and arched down to their feet",
+      "status": "fixed"
+    },
+    {
+      "what": "The rings of the girders are larger and closer",
+      "status": "fixed"
+    },
+    {
+      "what": "The inside of the oriel stair, above the double stair, is placed by eye",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The lettering above BANK is cut off in the print; its last word is read as SAVINGS and the line over it left out",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The print is far more contrasty",
+      "status": "within tolerance"
+    }
+  ]
+}

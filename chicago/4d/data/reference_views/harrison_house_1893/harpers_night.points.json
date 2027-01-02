@@ -1,0 +1,244 @@
+{
+ "image_px": [
+  1118,
+  855
+ ],
+ "points": [
+  {
+   "name": "south front corner, foot of the frieze",
+   "uvy": [
+    -10,
+    -32.35,
+    9.5
+   ],
+   "px": [
+    350,
+    230
+   ]
+  },
+  {
+   "name": "north front corner, foot of the frieze",
+   "uvy": [
+    -10,
+    -17.85,
+    9.5
+   ],
+   "px": [
+    885,
+    206
+   ]
+  },
+  {
+   "name": "south pair sill, south end",
+   "uvy": [
+    -10,
+    -30.58,
+    5.9
+   ],
+   "px": [
+    406,
+    350
+   ]
+  },
+  {
+   "name": "south pair sill, north end",
+   "uvy": [
+    -10,
+    -28.4,
+    5.9
+   ],
+   "px": [
+    472.8,
+    350
+   ]
+  },
+  {
+   "name": "north pair sill, south end",
+   "uvy": [
+    -10,
+    -21.8,
+    5.9
+   ],
+   "px": [
+    730,
+    342
+   ]
+  },
+  {
+   "name": "north pair sill, north end",
+   "uvy": [
+    -10,
+    -19.62,
+    5.9
+   ],
+   "px": [
+    807,
+    342
+   ]
+  },
+  {
+   "name": "balustrade rail, south corner",
+   "uvy": [
+    -7.96,
+    -27.09,
+    5.9
+   ],
+   "px": [
+    491,
+    343
+   ]
+  },
+  {
+   "name": "balustrade rail, north corner",
+   "uvy": [
+    -7.96,
+    -23.110000000000003,
+    5.9
+   ],
+   "px": [
+    667,
+    339
+   ]
+  },
+  {
+   "name": "south hood, south end",
+   "uvy": [
+    -9.5,
+    -30.96,
+    5.16
+   ],
+   "px": [
+    380,
+    384
+   ]
+  },
+  {
+   "name": "north hood, north end",
+   "uvy": [
+    -9.5,
+    -19.06,
+    5.16
+   ],
+   "px": [
+    834,
+    373
+   ]
+  },
+  {
+   "name": "belvedere eave, south-east corner",
+   "uvy": [
+    -14.45,
+    -27.65,
+    15.55
+   ],
+   "px": [
+    565,
+    119
+   ],
+   "weight": 0.5
+  },
+  {
+   "name": "belvedere eave, north-east corner",
+   "uvy": [
+    -14.45,
+    -22.55,
+    15.55
+   ],
+   "px": [
+    695,
+    104
+   ],
+   "weight": 0.5
+  },
+  {
+   "name": "porch deck, south corner",
+   "uvy": [
+    -7.7,
+    -27.38,
+    1.14
+   ],
+   "px": [
+    479,
+    518
+   ]
+  },
+  {
+   "name": "porch deck, north corner",
+   "uvy": [
+    -7.7,
+    -22.82,
+    1.14
+   ],
+   "px": [
+    674,
+    519
+   ]
+  },
+  {
+   "name": "main eave, south-east corner",
+   "uvy": [
+    -8.9,
+    -33.45,
+    11.17
+   ],
+   "px": [
+    303,
+    182
+   ]
+  },
+  {
+   "name": "main eave, north-east corner",
+   "uvy": [
+    -8.9,
+    -16.75,
+    11.17
+   ],
+   "px": [
+    916,
+    138
+   ]
+  },
+  {
+   "name": "north flank, front pair sill",
+   "uvy": [
+    -13.5,
+    -17.85,
+    5.95
+   ],
+   "px": [
+    924,
+    340
+   ]
+  },
+  {
+   "name": "north flank, rear pair sill",
+   "uvy": [
+    -20.4,
+    -17.85,
+    5.95
+   ],
+   "px": [
+    972,
+    340
+   ]
+  }
+ ],
+ "free": [
+  "focal",
+  "rise",
+  "shift"
+ ],
+ "start": {
+  "eye": [
+   22,
+   -15,
+   4
+  ],
+  "look": [
+   -10,
+   -25,
+   7
+  ],
+  "focal_px": 1100
+ }
+}

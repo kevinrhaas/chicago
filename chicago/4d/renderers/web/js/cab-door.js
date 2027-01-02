@@ -351,7 +351,7 @@ export function createCabDoor(vehicle, spec) {
  */
 export function showCabInside(scene, inside = null, match = /^surface_vehicle_body/) {
   if (inside instanceof RegExp) { match = inside; inside = null; }
-  const restore = new Map(), geometries = [], materialsBack = [], made = [], linings = [], glassBack = [];
+  const restore = new Map(), geometries = [], materialsBack = [], made = [], linings = [], glassBack = [], facesBack = [], closed = [];
   const done = new Set(), unmarked = [];
   let glazed = 0, opened = 0;
   const meshes = [];
@@ -386,13 +386,18 @@ export function showCabInside(scene, inside = null, match = /^surface_vehicle_bo
       if (glass) { materialsBack.push([q, q.material]); q.material = glass; glazed++; }
     }
     // T-4311 round 12: the cab's glass drawn clear (cabGlassClear), so the lining behind it is seen.
-    // Off by default (`clear_glass`): the round's batch pictures (people review run 52173947603)
-    // drew the clear glass with an orange band of reflection over the street-side lights and a
-    // white rim round the seat's back that the old veil had hidden, and the grey behind Mr.
-    // Glessner (a house front through the far window) was unchanged, so it waits for a picture.
-    if (S.clear_glass) for (const m of new Set(meshes.map(o => o.material).filter(m => m.transparent && /glass/.test(m.name)))) {
-      glassBack.push([m, clearGlassState(m)]);
-      cabGlassClear(m, S.glass_transmission);
+    // It waited, off, for T-4736: the round's batch pictures (people review run 52173947603) drew
+    // it with an orange band of reflection over the street-side lights (cabGlassMirror says why),
+    // and a white rim round the seat's back (round 13, below).
+    if (S.clear_glass) {
+      for (const m of new Set(meshes.map(o => o.material).filter(m => m.transparent && /glass/.test(m.name)))) {
+        glassBack.push([m, clearGlassState(m)]);
+        cabGlassClear(m, S.glass_transmission);
+        cabGlassMirror(m, S);
+      }
+      // Clear, the far quarter's pane lays no veil behind him: both its faces are drawn again.
+      if (glass) glass.side = THREE.DoubleSide;
+      for (const m of meshes) if (m.material.userData.cabGlass && markGlassFaces(m, toVehicle, S)) facesBack.push(m.geometry);
     }
     // T-4311 round 13: the seat's upholstery is the cab's inside too, seen only through its glass.
     // Once round 12 took the two linings out of the use outline (use-outline.js outlineMeshes draws a
@@ -485,6 +490,7 @@ export function showCabInside(scene, inside = null, match = /^surface_vehicle_bo
       done.add(mesh.material);
     }
   }
+  if (inside) closed.push(...closeCab(scene, meshes, cabInsideSpec(inside), linings[0]?.material?.[0] ?? null));
   for (const node of meshes) {
     const m = node.material;
     if (done.has(m) || restore.has(m) || m.transparent || m.visible === false || m.side === THREE.DoubleSide) continue;
@@ -493,23 +499,110 @@ export function showCabInside(scene, inside = null, match = /^surface_vehicle_bo
     m.side = THREE.DoubleSide; m.needsUpdate = true;
   }
   return {
-    materials: restore.size + done.size, linings: linings.length, glazed, clear_glass: glassBack.length, opened_m2: opened,
+    materials: restore.size + done.size, linings: linings.length, glazed, clear_glass: glassBack.length, closed: closed.map(m => m.name), opened_m2: opened,
     unoutlined: unmarked.map(m => m.name),
     dispose() {
       for (const m of unmarked.splice(0)) delete m.userData.noUseOutline;
       for (const [m, side] of restore) { m.side = side; m.needsUpdate = true; }
       restore.clear();
       for (const liner of linings.splice(0)) liner.removeFromParent();
+      for (const m of closed.splice(0)) { m.removeFromParent(); m.geometry.dispose(); }
       for (const [mesh, original, exterior, lining] of geometries.splice(0)) {
         if (mesh.geometry === exterior) mesh.geometry = original;
         exterior.dispose(); lining.dispose();
       }
       for (const [m, state] of glassBack.splice(0)) restoreGlassState(m, state);
+      for (const g of facesBack.splice(0)) g.deleteAttribute('cabGlassOut');
       for (const [mesh, material] of materialsBack.splice(0)) mesh.material = material;
       for (const m of made.splice(0)) m.dispose();
       done.clear();
     },
   };
+}
+
+/**
+ * T-4736: what the model leaves open, closed. From the seat the street showed past the cab's own
+ * edges: down behind the cushion at both back corners (the seat has no board under it), at the
+ * quarters' edges (the inner wall and the pane stand 30 mm apart with nothing between), under and
+ * ahead of the door lights and over the front light (the panes stand in the air, up to 90 mm
+ * from the waist). Each is closed by the plain piece a coach has there:
+ *
+ *  - `sash`: a flat timber frame round each door light and the front light, from just inside the
+ *    pane's edge out to the waist and the corner post; the door leaf's own travels with it;
+ *  - `reveal`: a cloth strip round each quarter from the inner wall out to the pane;
+ *  - the seat's board, inside the cushion's own thickness, its front down to the floor, and the
+ *    floor's edge there.
+ *
+ * Read from the coach's own panes, in the vehicle's frame, both sides wound (no new shader);
+ * about 400 triangles in three meshes. Reconstructed (L-glessner-ride-3557).
+ */
+function closeCab(scene, meshes, S, cloth) {
+  scene.updateMatrixWorld(true);
+  const toVehicle = new THREE.Matrix4().copy(scene.matrixWorld).invert(), v = new THREE.Vector3();
+  const timber = meshes.find(m => new RegExp(S.sash_of).test(m.material.name))?.material ?? null;
+  const out = [], sashes = new Map(), closings = new Map();   // the mesh each hangs on -> its corners, vehicle frame
+  const quad = (to, on, a, b, c, d) => { if (!to.has(on)) to.set(on, []); to.get(on).push(a, b, c, a, c, d, a, c, b, a, d, c); };
+  const ring = (to, on, inner, outer) => inner.forEach((p, i) => { const j = (i + 1) % inner.length; quad(to, on, p, inner[j], outer[j], outer[i]); });
+  const points = new Map(meshes.filter(m => /glass/.test(m.material.name)).map(m => {
+    const P = m.geometry.getAttribute('position'), M = new THREE.Matrix4().multiplyMatrices(toVehicle, m.matrixWorld), list = [];
+    for (const i of new Set(m.geometry.index?.array ?? Array.from({ length: P.count }, (_, k) => k))) list.push(v.fromBufferAttribute(P, i).applyMatrix4(M).toArray());
+    return [m, list];
+  }));
+  const isQuarter = m => /:quarter$/.test(m.material.name);
+  const B = S.sash_m;
+  if (timber && B) {
+    const panes = [...points].filter(([m]) => /cabin_glass/.test(m.material.name) && !isQuarter(m));
+    // A light's frame: the pane's outline drawn in a little, out to the waist, the post and the head.
+    const frame = (pick, at, far) => {
+      const seen = panes.map(([m, list]) => [m, list.filter(pick)]).filter(([, l]) => l.length > 2);
+      if (!seen.length) return;
+      const hull = convexHull2(seen.flatMap(([, l]) => l.map(at.flat)));
+      const mid = hull.reduce((c, p) => [c[0] + p[0] / hull.length, c[1] + p[1] / hull.length], [0, 0]);
+      const low = Math.min(...hull.map(p => p[0])), owner = seen.find(([, l]) => l.some(p => p[1] < low + 1e-3))[0];
+      const inner = hull.map(p => { const d = Math.hypot(p[0] - mid[0], p[1] - mid[1]) || 1; return p.map((x, k) => x - (x - mid[k]) / d * B.lap); });
+      const lo = Math.min(...hull.map(p => p[1])), hi = Math.max(...hull.map(p => p[1]));
+      const outer = hull.map(p => [p[0] < mid[0] ? S.sill_y_m - B.under : p[0] + B.head,
+        p[1] < lo + .01 ? far[0] : p[1] > hi - .01 ? far[1] : p[1]]);
+      ring(sashes, owner, inner.map(at.solid), outer.map(at.solid));
+    };
+    for (const s of [1, -1]) frame(p => p[0] * s > B.side_x, { flat: p => [p[1], p[2]], solid: p => [s * B.side_x, p[0], p[1]] }, B.side_z);
+    frame(p => p[2] > B.front_z && Math.abs(p[0]) < B.side_x, { flat: p => [p[1], p[0]], solid: p => [p[1], p[0], B.front_z] }, B.front_x);
+  }
+  if (cloth) {
+    const body = meshes.find(m => /lacquer/.test(m.material.name) && !/:door/.test(m.name)) ?? meshes[0];
+    for (const [m, list] of points) if (isQuarter(m)) for (const s of [1, -1]) {
+      const hull = convexHull2(list.filter(p => p[0] * s > 0).map(p => [Math.max(p[1], S.sill_y_m - .001), p[2]]));
+      if (hull.length > 2) ring(closings, body, hull.map(p => [s * (S.wall_x_m[0] + .003), ...p]), hull.map(p => [s * S.glazing_x_m, ...p]));
+    }
+    // The seat's pieces are drawn from the cab only: under the coach it is as the model has it.
+    // Its foot is timber, as the floor is: a corner of it shows in the notch under the door.
+    const foot = [...sashes.keys()].find(m => !/:door/.test(m.name));
+    const inward = (to, on, a, b, c, d) => {
+      const n = new THREE.Vector3(...b).sub(v.fromArray(a)).cross(new THREE.Vector3(...c).sub(v)), seat = new THREE.Vector3(0, S.axis_y_m, 0).sub(v);
+      if (!to.has(on)) to.set(on, []);
+      to.get(on).push(...(n.dot(seat) > 0 ? [a, b, c, a, c, d] : [a, c, b, a, d, c]));
+    };
+    if (S.seat_board_m) {
+      const [x, y, z0, z1] = S.seat_board_m, [fx, fy, fz, my] = S.seat_front_m;
+      inward(closings, body, [-x, y, z0], [x, y, z0], [x, y, z1], [-x, y, z1]);
+      inward(closings, body, [-x, y, z1], [x, y, z1], [x, my, z1], [-x, my, z1]);
+      inward(closings, body, [-x, my, z1], [x, my, z1], [fx, fy, z1], [-fx, fy, z1]);
+      const low = foot ? [sashes, foot] : [closings, body];
+      inward(...low, [-fx, fy, z1], [fx, fy, z1], [fx, fy, fz], [-fx, fy, fz]);
+      for (const s of [1, -1]) inward(...low, [s * fx, fy, z1], [s * fx, fy, fz], [s * fx, my, fz], [s * fx, my, z1]);
+    }
+  }
+  const build = (parent, corners, material, name) => {
+    const M = new THREE.Matrix4().multiplyMatrices(toVehicle, parent.matrixWorld).invert();
+    const g = new THREE.BufferGeometry(), arr = new Float32Array(corners.length * 3);
+    corners.forEach((p, i) => v.fromArray(p).applyMatrix4(M).toArray(arr, i * 3));
+    g.setAttribute('position', new THREE.BufferAttribute(arr, 3)); g.computeVertexNormals();
+    const mesh = new THREE.Mesh(g, material); mesh.name = `${parent.name}:${name}`; mesh.castShadow = false; mesh.receiveShadow = true;
+    mesh.userData.noUseOutline = true; parent.add(mesh); out.push(mesh);
+  };
+  for (const [on, corners] of sashes) build(on, corners, timber, 'sash');
+  for (const [on, corners] of closings) build(on, corners, cloth, 'closing');
+  return out;
 }
 
 /**
@@ -541,15 +634,87 @@ export function cabGlassClear(material, transmission = 0.92) {
   material.needsUpdate = true;
   return material;
 }
+/**
+ * T-4736: what the cab's glass mirrors. The orange band over the street-side lights was the
+ * environment's own ground. Every material in the town mirrors one picture, the clear sky over a
+ * bare sunlit plain (world.js bakeEnvironment, GROUND_REFLECTANCE), which has a hard level edge at
+ * the horizon and nothing standing on it. Clear glass adds its reflection at full strength, so
+ * each pane showed that plain as an orange band up to eye height and blue sky above it: from the
+ * seat too, where a pane has only the dark cab behind the viewer to mirror.
+ *
+ *  - a face that looks into the cab (from the seat, or a far pane seen through a near one)
+ *    mirrors the cab: the light that comes from all round on its lining (`glass_inside`);
+ *  - a face that looks out mirrors the sky above the house fronts across the avenue, and below
+ *    `glass_street_y` (the reflected line's rise: its sine) the fronts and the road, a plain
+ *    grey share of the same light (`glass_street`), one fading into the other.
+ *
+ * No texture and no second program for the two: the face's side is a vertex mark
+ * (markGlassFaces). `cabGlassSees` is the same rule on the CPU, for a test. Reconstructed.
+ */
+export function cabGlassSees(S, outward, rise) {
+  if (!outward) return { cab: 1, street: 0, sky: 0 };
+  const [lo, hi] = S.glass_street_y, t = Math.min(1, Math.max(0, (rise - lo) / (hi - lo))), sky = t * t * (3 - 2 * t);
+  return { cab: 0, street: 1 - sky, sky };
+}
+const GLASS_MIRROR_KEY = 'chicago-cab-glass-v1';
+const GLASS_MIRROR = `
+  #if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )
+  {
+    float cabOut = gl_FrontFacing ? vCabGlassOut : - vCabGlassOut;
+    vec3 cabRound = getIBLIrradiance( geometryNormal ) * RECIPROCAL_PI;
+    float cabGrey = dot( cabRound, vec3( 0.2126, 0.7152, 0.0722 ) );
+    float cabRise = inverseTransformDirection( reflect( - geometryViewDir, geometryNormal ), viewMatrix ).y;
+    radiance = cabOut < 0.0 ? cabGrey * cabGlassInside
+      : mix( cabGrey * cabGlassStreet, radiance, smoothstep( cabGlassRise.x, cabGlassRise.y, cabRise ) );
+    if ( cabOut < 0.0 ) iblIrradiance *= cabGlassInside;
+  }
+  #endif`;
+function cabGlassMirror(material, S) {
+  const uniforms = {
+    cabGlassInside: { value: new THREE.Vector3(...S.lining_rgb).multiplyScalar(S.glass_inside) },
+    cabGlassStreet: { value: new THREE.Vector3(...S.glass_street) },
+    cabGlassRise: { value: new THREE.Vector2(...S.glass_street_y) },
+  };
+  material.onBeforeCompile = (shader) => {
+    if (!shader.fragmentShader.includes('#include <lights_fragment_maps>') || !shader.vertexShader.includes('#include <begin_vertex>')) return;
+    Object.assign(shader.uniforms, uniforms);
+    shader.vertexShader = 'attribute float cabGlassOut;\nvarying float vCabGlassOut;\n'
+      + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vCabGlassOut = cabGlassOut;');
+    shader.fragmentShader = 'varying float vCabGlassOut;\nuniform vec3 cabGlassInside;\nuniform vec3 cabGlassStreet;\nuniform vec2 cabGlassRise;\n'
+      + shader.fragmentShader.replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>${GLASS_MIRROR}`);
+  };
+  material.customProgramCacheKey = () => GLASS_MIRROR_KEY;
+  material.userData.cabGlass = uniforms;
+  return material;
+}
+/** Mark each corner of a pane +1 where its face (as wound) looks out of the cab, -1 where it looks in. */
+function markGlassFaces(mesh, toVehicle, S) {
+  const g = mesh.geometry, P = g.getAttribute('position');
+  if (!P || g.getAttribute('cabGlassOut')) return false;
+  const M = new THREE.Matrix4().multiplyMatrices(toVehicle, mesh.matrixWorld), flip = M.determinant() < 0 ? -1 : 1;
+  const v = [0, 1, 2].map(() => new THREE.Vector3()), n = new THREE.Vector3(), c = new THREE.Vector3();
+  const sum = new Float32Array(P.count), count = g.index ? g.index.count : P.count;
+  for (let t = 0; t < count; t += 3) {
+    const at = [0, 1, 2].map(k => g.index ? g.index.getX(t + k) : t + k);
+    at.forEach((i, k) => v[k].fromBufferAttribute(P, i).applyMatrix4(M));
+    c.copy(v[0]).add(v[1]).add(v[2]).divideScalar(3);
+    n.subVectors(v[1], v[0]).cross(v[2].sub(v[0])).multiplyScalar(flip);
+    const out = n.x * c.x + n.y * (c.y - S.axis_y_m) + n.z * (c.z - Math.min(Math.max(c.z, S.axis_z_m[0]), S.axis_z_m[1]));
+    for (const i of at) sum[i] += out;
+  }
+  g.setAttribute('cabGlassOut', new THREE.BufferAttribute(Int8Array.from(sum, x => x < 0 ? -1 : 1), 1));
+  return true;
+}
 const GLASS_KEYS = ['opacity', 'transparent', 'depthWrite', 'blending', 'blendEquation', 'blendSrc', 'blendDst', 'blendSrcAlpha', 'blendDstAlpha'];
 function clearGlassState(m) {
-  const state = { color: m.color.clone() };
+  const state = { color: m.color.clone(), compile: m.onBeforeCompile, key: m.customProgramCacheKey };
   for (const k of GLASS_KEYS) state[k] = m[k];
   return state;
 }
 function restoreGlassState(m, state) {
   m.color.copy(state.color);
   for (const k of GLASS_KEYS) m[k] = state[k];
+  m.onBeforeCompile = state.compile; m.customProgramCacheKey = state.key; delete m.userData.cabGlass;
   m.needsUpdate = true;
 }
 
@@ -557,14 +722,17 @@ function restoreGlassState(m, state) {
 export function cabInsideSpec(spec) {
   const S = { lining_rgb: [0.13, 0.105, 0.075], roughness: 0.92, name: 'unattested_drab_cloth_lining_reconstruction',
     quarter_of: 'quarter_surface', wall_x_m: [0.565, 0.598], sill_clear_m: 0.0015, sill_band_m: 0.003, bevel_deg: 95,
-    tuft_m: [0.1, 0.12], tuft_depth: 0.38, tuft_crease: 0.22, tuft_button: 0.35, enclosed: 0.45, glass_transmission: 0.92, clear_glass: false, no_outline_of: 'upholstery|leather', ...spec };
+    tuft_m: [0.1, 0.12], tuft_depth: 0.38, tuft_crease: 0.22, tuft_button: 0.35, enclosed: 0.45, seat_light: 1.6, glass_transmission: 0.92, clear_glass: true, sash_of: 'coach_timber', sash_m: { side_x: 0.5935, side_z: [-0.452, 0.256], front_z: 0.2455, front_x: [-0.598, 0.598], lap: 0.006, under: 0.012, head: 0.03 },
+    seat_board_m: [0.537, 1.062, -1.047, -0.537], seat_front_m: [0.497, 0.735, -0.44, 0.84], glass_inside: 0.45, glass_street: [0.6, 0.59, 0.56], glass_street_y: [-0.04, 0.24], no_outline_of: 'upholstery|leather', ...spec };
   const finite = (...v) => v.every(Number.isFinite);
   if (!finite(S.glazing_x_m, S.sill_y_m, S.bevel_deg, S.roughness) || !(S.glazing_x_m > 0)
     || !Array.isArray(S.lining_rgb) || S.lining_rgb.length !== 3 || !S.lining_rgb.every(n => n >= 0 && n <= 1)
     || !Array.isArray(S.axis_z_m) || !finite(...S.axis_z_m, S.axis_y_m) || !Array.isArray(S.box_y_m) || !Array.isArray(S.box_z_m)
     || !Array.isArray(S.tuft_m) || S.tuft_m.length !== 2 || !S.tuft_m.every(n => n > 0)
     || ![S.tuft_depth, S.tuft_crease, S.tuft_button, S.enclosed].every(n => Number.isFinite(n) && n >= 0 && n <= 1)
-    || !(S.wall_x_m[1] < S.glazing_x_m)) throw Error('cab inside: glazing_x_m, sill_y_m, axis and box, a lining colour and a wall band inside the glazing are required');
+    || !(S.seat_light > 0) || !(S.glass_inside >= 0) || !Array.isArray(S.glass_street) || S.glass_street.length !== 3 || !S.glass_street.every(n => n >= 0 && n <= 1)
+    || !Array.isArray(S.glass_street_y) || !(S.glass_street_y[1] > S.glass_street_y[0])
+    || !(S.wall_x_m[1] < S.glazing_x_m)) throw Error('cab inside: glazing_x_m, sill_y_m, axis and box, a lining colour, a wall band inside the glazing and the light and glass numbers are required');
   return S;
 }
 
@@ -612,13 +780,13 @@ export function liningShade(p, n, S) {
   const button = Math.exp(-((d / 0.07) ** 2));
   return (1 - S.tuft_depth * (1 - pad)) * (1 - S.tuft_crease * crease) * (1 - S.tuft_button * button);
 }
-const LINING_KEY = 'chicago-cab-lining-v1';
+const LINING_KEY = 'chicago-cab-lining-v2';
 const LINING_VERTEX = `
   vCabLiningP = ( cabLiningFrame * vec4( transformed, 1.0 ) ).xyz;
   vCabLiningN = mat3( cabLiningFrame ) * objectNormal;`;
 const LINING_DECLARE = `
 uniform vec4 cabLiningTuft;   // across, up (m), depth, crease
-uniform vec2 cabLiningMore;   // button, enclosed
+uniform vec3 cabLiningMore;   // button, enclosed, from the seat
 varying vec3 vCabLiningP;
 varying vec3 vCabLiningN;
 `;
@@ -636,15 +804,22 @@ const LINING_COLOR = `
       diffuseColor.rgb *= ( 1.0 - cabLiningTuft.z * ( 1.0 - cpad ) ) * ( 1.0 - cabLiningTuft.w * ccrease ) * ( 1.0 - cabLiningMore.x * cbutton );
     }
   }`;
+// T-4736: from the seat the eye is used to the shade in there, and the cloth is seen in its own
+// brown (`seat_light`); from the street the cab is the dark place it was (`enclosed`). By the
+// viewer's distance from the cloth, so neither look steps in: inside the cab it is under 1.4 m.
+// The light from all round has come in by every window and off every wall by then, so it is laid on
+// without the colour of the one quarter of the sky a wall happens to face, which drew it blue-grey.
 const LINING_LIGHT = `
-  reflectedLight.indirectDiffuse *= cabLiningMore.y;
-  reflectedLight.indirectSpecular *= cabLiningMore.y;`;
+  float cabLiningFill = mix( cabLiningMore.z, cabLiningMore.y, smoothstep( 1.4, 2.4, length( vViewPosition ) ) );
+  vec3 cabLiningOwn = max( diffuseColor.rgb, vec3( 1e-4 ) );
+  reflectedLight.indirectDiffuse = cabLiningOwn * dot( reflectedLight.indirectDiffuse / cabLiningOwn, vec3( 0.2126, 0.7152, 0.0722 ) ) * cabLiningFill;
+  reflectedLight.indirectSpecular *= cabLiningFill;`;
 /** The lining's cloth (see liningShade) on its material; `frame`: the liner's own frame to the vehicle's. */
 function liningCloth(material, S, frame) {
   const uniforms = {
     cabLiningFrame: { value: frame.clone() },
     cabLiningTuft: { value: new THREE.Vector4(S.tuft_m[0], S.tuft_m[1], S.tuft_depth, S.tuft_crease) },
-    cabLiningMore: { value: new THREE.Vector2(S.tuft_button, S.enclosed) },
+    cabLiningMore: { value: new THREE.Vector3(S.tuft_button, S.enclosed, S.seat_light) },
   };
   material.onBeforeCompile = (shader) => {
     if (!['#include <color_fragment>', '#include <lights_fragment_end>'].every(a => shader.fragmentShader.includes(a))

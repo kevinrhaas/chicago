@@ -1,0 +1,52 @@
+{
+  "structure_id": "city_hall_county_building_1893",
+  "module": "city-hall",
+  "source_id": "chicago_indelible_1892_city_hall_plate",
+  "photo": "lasalle_washington_1892.jpg",
+  "sun_uvy": [
+    -0.6,
+    -0.9,
+    1
+  ],
+  "image_px": [
+    1600,
+    1113
+  ],
+  "principal_px": [
+    769.34,
+    537.81
+  ],
+  "focal_px": 1214.32,
+  "eye": [
+    -25.9,
+    -26.659,
+    19.593
+  ],
+  "basis_right_up_forward": [
+    [
+      0.731778,
+      -0.681509,
+      0.006815
+    ],
+    [
+      -0.001257,
+      0.00865,
+      0.999962
+    ],
+    [
+      0.681542,
+      0.731758,
+      -0.005473
+    ]
+  ],
+  "fit": {
+    "points": 24,
+    "mean_px": 3.1,
+    "worst_px": 15.5
+  },
+  "solve": "One joint fit of six photographs (these five and a 1908 wrecking view) gave the heights, the depths of the piers and every camera together. The block is 321.2 by 373.4 ft between the lot lines on the 1886 atlas and the 1906 insurance sheet. This camera was then solved alone on 24 points. Mean miss 3.1 px, 0.19% of the width; worst 15.5 px.",
+  "aim": [
+    49,
+    57
+  ]
+}

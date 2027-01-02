@@ -54,6 +54,21 @@ then gives each solitary walker half the missing clearance as a velocity
 constraint. Up to four imminent encounters add a bounded penalty to the
 current heading and pace choices. The existing collision, team, sill and
 party logic stays in place. This approximation does not guarantee separation.
+
+T-4742 keeps the shared step to open ground: nobody on a door sill in sight, no
+wall within 4.5 m, nobody standing within 1.5 m. Played over 4,000 crossings
+(800 at doors and in streets, 3,200 on an open fair court), off and on:
+
+| | 30 Hz off | 30 Hz on | 60 Hz off | 60 Hz on |
+|---|---|---|---|---|
+| bodies overlapping | 13 | 12 | 12 | 11 |
+| stand-offs | 51 | 56 | 64 | 59 |
+| skating feet | 50 | 40 | 56 | 42 |
+| mean nearest pair, court (m) | 0.677 | 0.685 | 0.678 | 0.688 |
+
+Stand-offs at 30 Hz are not better, so it stays off by default and in 1893 only.
+Three of the added ones were followed: a walker reaching a finishing spot where
+two others already stand.
 No external code, clips, trained model, recordings or additional images
 enter the town in any of these trials.
 

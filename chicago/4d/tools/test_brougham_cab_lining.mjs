@@ -163,7 +163,7 @@ for (const file of [row.vehicle_file, row.vehicle_file_light].filter(Boolean)) {
   const shader = { uniforms: {}, vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: THREE.ShaderLib.standard.fragmentShader };
   mats[0].onBeforeCompile(shader, null);
   ok(liners.length >= 2 && mats.every(m => m.userData.cabLining && m.customProgramCacheKey() === mats[0].customProgramCacheKey())
-    && /cabLiningTuft/.test(shader.fragmentShader) && /indirectDiffuse \*= cabLiningMore\.y/.test(shader.fragmentShader),
+    && /cabLiningTuft/.test(shader.fragmentShader) && /cabLiningFill = mix\( cabLiningMore\.z, cabLiningMore\.y,/.test(shader.fragmentShader) && /reflectedLight\.indirectDiffuse = .* \* cabLiningFill;/.test(shader.fragmentShader),
   `${tag}: ${liners.length} liners, ${mats.length} lining materials under one program key, drawing the buttoned cloth and the enclosed light`);
   const result = {};
   for (const side of [1, -1]) {

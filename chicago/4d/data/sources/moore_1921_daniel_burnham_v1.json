@@ -1,0 +1,24 @@
+{
+  "id": "moore_1921_daniel_burnham_v1",
+  "type": "book",
+  "citation": "Charles Moore, Daniel H. Burnham, Architect, Planner of Cities. Volume I. Boston and New York, Houghton Mifflin Company, 1921.",
+  "author": "Charles Moore",
+  "date": "1921",
+  "describes_date": "1846-1895",
+  "repository": "Internet Archive, item danielhburnhamar01moor",
+  "url": "https://archive.org/details/danielhburnhamar01moor",
+  "locator": "Printed pp. 33-34 (the site), 40-51 (the architects, Root's death, the February meeting, the colour).",
+  "what_it_supplies": [
+    "Burnham's own recollections of the architects' meetings of January and February 1891",
+    "his account of Root's last days and words"
+  ],
+  "what_it_does_not_supply": [
+    "a record made at the time: Burnham told these stories years later"
+  ],
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published in the United States before 1931. Facts and short quotations only.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2027-01-02."
+}

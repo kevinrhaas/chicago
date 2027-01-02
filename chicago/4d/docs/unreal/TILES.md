@@ -57,7 +57,7 @@ the code that draws a layer is the code that exports it, and nothing is placed h
 - **A year's ground plants** (T-4699) are packed beside a finished export and joined to it:
   `--plants 5` packs for five minutes, says how many tiles are left (exit 3), and the next run goes
   on; the one that finishes writes `plants/<tile>.bin` and the shared shapes. A plant is about 13
-  bytes: a place, a turn, a size, a tint and the number of its shape; a far clump has two more, its ring. Nothing is placed or chosen
+  bytes: a place, a turn, a size, a tint and the number of its shape; a card that turns to the visitor has two more, its ring. Nothing is placed or chosen
   here. The grasses, sedges and reeds are the web's own deal (`nearField.deal`), asked square after
   square; flowers, rosettes, shrubs and their heads are read from what the page draws, from above,
   since round a visitor on the ground it leaves out the plants that would touch him.
@@ -74,8 +74,11 @@ the code that draws a layer is the code that exports it, and nothing is placed h
   A plant changes its level at the web's metres, however small it stands. The engine goes by the plant's own size, and most
   stand at a quarter to half of their shared mesh, so each shape brings the mean `size` of its plants, and the importer puts
   the levels further out by it (`instance_lod_distance_scale`). Without that a tuft's nearest level ended at 2 m instead of
-  6.7, and the card for 31 m and more stood from 8 to 12: dark posts on open sand. A single plant is still up to a fifth off.
+  6.7, and a card then meant for 31 m and more stood from 8 to 12: dark posts on open sand. A single plant is still up to a fifth off.
   A plant nearer than `clear_m` to a walking visitor is not drawn, as on the web (`crowdsTheWalker`).
+  A card's three blades are worked out in the surface with `flora.js`'s own sum (`import_plants.py`, `CARD`), its shade with them: the web keeps
+  each blade at least about a third of a pixel to either side of its middle, so that a field of cards stays closed afar. Cut from a picture of the
+  three blades, the same cards were thin spikes on bare ground, and half as bright as they should be, for that picture was black where it is cut away.
 - **The ground's pictures** are drawn once each, from a page opened with `warm=0`: otherwise
   the web leaves a mesh out of a draw while its program is built for a new kind of target
   (`program-warm.js`). Each draped layer is then drawn again without that layer. An empty
@@ -199,6 +202,10 @@ the code that draws a layer is the code that exports it, and nothing is placed h
 - **Pictures keep every colour.** A browser's canvas multiplies a colour by its alpha and loses it where that is near nought. The pavings
   of 1893 keep their dust in alpha and are not see-through, and came out with black, red and yellow specks. A picture that a canvas would
   change is written by the exporter itself (`exactPng`); all others keep the bytes they had.
+- **Cut-out pictures with smaller copies of their own** (garden leaves, thickets, tree leaves). In the web's hand-made mips a colour does not fade into the
+  black of what is cut away, and only the whole picture is exported. So there each pixel with alpha 0 takes the colour of the finest mip that shows
+  something at that place (`texture_positions.js`, `colourUnderCut`); no other pixel changes. Without it garden leaves came out 12% too dark at mip 6 and thickets 17%.
+  `notes.colourUnderCut` names the pictures.
 - **The weeds by the rails.** 1904's tufts (`railway-tufts`, 202,160) are crossed cards whose normal points up on both faces, so the
   web lights them as it lights the ground they stand on, and it draws no shadow of them. Here they had worn the leaf surface,
   whose normal turns with the face that is seen: most of them stood nearly black. They have a surface of their own,
@@ -769,15 +776,34 @@ Known fault: the shade under close rows of trees is too dark, 1904's Glessner bl
 approved slice. Lumen's simplified shape of a crown lets too little of the sky's light through. Leaving the trees out of those
 shapes makes the same walls four to seven times brighter than the web's, so they stay in.
 
-**The far prairie** of 1812 and 1835. Past the near grasses (62 m) the web stands a wide clump here and there, one to a cell of 2.3 m
+**The middle cards** (`flora-mid`). Among its tufts the web stands a lattice of cards that turn their face to the visitor, four to a
+cell of 1.55 m; the tufts end at 31 m, going over their last 9, and the cards go on alone to about 62, going over their last 20. The
+packing reads these distances out of `flora.js` (`midRings` in `plants_pack.js`; a text that says them otherwise stops the export),
+takes the cards from the page and holds each tuft's and card's ring against them. Each card shows from the visitor on: the web holds
+back those nearer than 4.5 to 7.5 m, by a rank of each card's own, and ours stand there too, among the tufts. A card has its full
+blades to 22.9 m and the web's three-bladed form from there. `import_plants.py` gives them `M_Year_Sward_Mid`. It turns its face,
+but the sun and the sky light it by the normal it had before, leaning south, as on the web; only what shines through goes by the turned
+face. The far clumps had both turned until January 2027, and stood too dark wherever the visitor looked towards the sun. Until January 2027 the
+tufts went on to 62 m as upright cards that did not turn, and no card stood among them. Left out: the first band of far clumps, one to
+11.6 m2 from 16 to 62 m, which no few eyes see whole. The ground plants are left out of Lumen's scene, where
+they were photographed as sources of bounce light; with the cards that had cost 0.7 to 1.0 GB and slow frames, and the pictures are the
+same without it.
+
+**The far prairie** of 1812 and 1835. Past the middle cards (62 m) the web stands a wide clump here and there, one to a cell of 2.3 m
 out to 88 m and one to 9.5 m out to 175 m (`TUNE.far.bands` in `flora.js`). They come with the packed plants: each has a ring of its
 own, the metres to which and from which it shows, read from the page and held against the web's numbers, and each is seen by three
 eyes or more, which must agree that it is there. In Unreal a clump turns its face to the visitor and comes and goes over 8 m, as on
-the web (`M_Year_Sward_Far`, made by `import_plants.py`). The ground there wears the blades once more, eleven times as large, which
-a flat view draws out into long streaks (`FAR_SWARD_FRAGMENT` in `terrain.js`, laid by `ground_grain.py`); where, the web's own map
-says, which the packing brings along (`sward/far.bin`). Left out: the flower heads on the clumps, a pixel or two wide, and the
-weaker streaks at the very edge of the water. Still different: the last strip of grass before the horizon is about a sixth darker than
+the web (`M_Year_Sward_Far`, made by `import_plants.py`). Left out: the flower heads on the clumps, a pixel or two wide. Still different: the last strip of grass before the horizon is about a sixth darker than
 the grass before it, on the web a twenty-fifth; it is not a shadow, and its cause is not known.
+
+**The ground's own far prairie** (`FAR_SWARD_FRAGMENT` in `terrain.js`). From 7.6 m on, and wholly from 31, the web lays the communities'
+colours over its ground, with the prairie's patches and the blades once more, eleven times as large, which a flat view draws out into
+long streaks. At the visitor's feet there is none of it. A tile's picture is taken from 40 m up, where all of it lies, so until January
+2027 a sand ridge was green underfoot. The exporter now takes the picture without the layer, and a second one, `<tile>_far`, half as
+fine, of how much of each spot the layer covers at its fullest: paths and wet ground are told apart there. The web's map of colours
+(`sward/ground.bin`), its distances, its gain and the ground's own colour stand in the manifest as `far_layer`; `ground_grain.py` has the
+formula and stops if one of its lines in `terrain.js` has moved. In the GLB the second picture hangs in the slot for occlusion at
+strength 0, so that another viewer shows nothing of it. An export with the layer in its pictures is refused: export that year again.
 
 Not carried, besides the list above: which bare ground in the 1835 town is worn turf and which is road, so all of it has the road's
 grit; the prairie's gold and green runners.

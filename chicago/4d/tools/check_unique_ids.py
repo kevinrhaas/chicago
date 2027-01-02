@@ -114,6 +114,12 @@ IDENTICAL_ONLY = [("tools/research_spend_baseline.json", "raised"),
 # leaves the same key elsewhere held, and an entry whose key has left its file is
 # reported so it is deleted rather than left to excuse a later list.
 MULTISETS: dict[tuple[str, str], str] = {
+    ("data/sidecars/1835/sources/index.json", "citation"):
+        "one source's citation, parallel to columns.source_id: two records of one book read alike (T-4954)",
+    ("data/sidecars/1835/sources/index.json", "type"):
+        "one source's type, parallel to columns.source_id: sources share a type (T-4954)",
+    ("data/sidecars/1835/sources/index.json", "use"):
+        "one source's use, parallel to columns.source_id: sources share a use (T-4954)",
     ("data/narration/street/1812.json", "m"):
         "one stand-in's voice, parallel to data/tales/1812.json stand_ins.m: stand-ins share a voice (T-3553)",
     ("data/narration/street/1812.json", "f"):
@@ -472,6 +478,12 @@ MULTISETS: dict[tuple[str, str], str] = {
         "one element per principal roof, by the slot it stands in",
     ("tools/forb_clamp_baseline.json", "_"):
         "prose, one element per line, with blank lines between paragraphs",
+    ("data/context/1893_englewood.json", "consist"):
+        "one vehicle of a train, in order from the head: a train has several coaches or box cars (T-4935)",
+    ("data/context/1893_englewood.json", "roads"):
+        "one car in turn on the line, giving its company's route: two cars in three are the same company's (T-4935)",
+    ("data/context/1893_stock_yards.json", "consist"):
+        "one vehicle of a train, in order from the head: a stock train has several stock cars (T-4935)",
 }
 
 

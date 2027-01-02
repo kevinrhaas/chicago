@@ -8,6 +8,7 @@ what must change the plants alone, and what must be refused. Each check has one 
 fail. Needs a browser and the editor (-nullrhi).
 """
 import argparse
+import collections
 import json
 import math
 import os
@@ -118,13 +119,16 @@ r, err = bring(W / 'one-less')
 check('an export with another packed file than it names is refused', r is None and 'not the bytes' in err and not (PROJ / 'ChicagoTiles/1835.json').exists(), err.strip()[-160:])
 r, err = bring()
 check('a first import brings the plants in', r and r['imported_units']['plants'] == 1 and tb.sha256(PLANTS / f'{KEY}.bin') == before[f'plants/{KEY}.bin'], err.strip()[-300:])
-look, want = held(), {s['id']: [m['prototypes'][s['id']]['levels'][0]['triangles'], int(s['gone_m'] * 100), False, *((5, 'NoCollision', ['M_Year_Sward_Far']) if s['set'] == 'flora-far' else (3, 'NoCollision', ['M_Year_Sward']))] for s in m['plants']['shapes']}
+look, want = held(), {s['id']: [m['prototypes'][s['id']]['levels'][0]['triangles'], int(s['gone_m'] * 100), False, *((5, 'NoCollision', ['M_Year_Sward_Far']) if s.get('fades_m') else (3, 'NoCollision', ['M_Year_Sward']))] for s in m['plants']['shapes']}
 check('the level holds every shape once, and it draws as far, casts no shadow and stops nobody', look == [want], f'{len(want)} shapes' if look == [want] else f"{len(look or [])} holders; {[(k, v, want.get(k)) for k, v in (look or [{}])[0].items() if v != want.get(k)][:3]}")
 size = {s['id']: s['size'] for s in m['plants']['shapes']}
 check("a plant changes its level where the web changes it, however small it stands", off(size) < 0.002, f'{off(size) * 100:.2f}% off at most; a plant stands at {min(x for v in size.values() for x in v)} of its mesh and more')
-clear = {s['id']: s.get('clear_m') or [] for s in m['plants']['shapes']}
+clear = {s['id']: [*(s.get('clear_m') or (0, 0)), *(s.get('ends_m') or (0, 0))] for s in m['plants']['shapes']}
 told = {k: v['clear'] for k, v in json.loads((W / 'look.json.levels').read_text())[0].items()}
-check('each shape knows how close a visitor comes before it goes', set(told) == set(clear) and any(clear.values()) and all(len(told[k]) == len(v) and all(abs(x - y) < 1e-5 for x, y in zip(told[k], v)) for k, v in clear.items()), f'{sum(map(bool, clear.values()))} of {len(clear)}')
+check('each shape knows how close a visitor comes before it goes, and a tuft where it ends', set(told) == set(clear) and all(any(any(v[i:i + 2]) for v in clear.values()) for i in (0, 2)) and all(len(told[k]) == len(v) and all(abs(x - y) < 1e-5 for x, y in zip(told[k], v)) for k, v in clear.items()), f'{sum(any(v[:2]) for v in clear.values())} and {sum(any(v[2:]) for v in clear.values())} of {len(clear)}')
+kinds = collections.Counter(s['set'] for s in m['plants']['shapes'])
+mid = sum(t['plants'].get('flora-mid|', 0) for t in m['plants']['tiles'].values())
+check("the web's middle cards stand among its tufts", kinds['flora-mid'] >= 1 and mid > 2000, f'{mid} cards of {kinds["flora-mid"]} shapes')
 state = rt.tree(PROJ, '1835')
 r, err = bring()
 check('the same import again does nothing', r and r.get('unchanged') and rt.tree(PROJ, '1835') == state, err.strip()[-160:])
@@ -133,6 +137,22 @@ mine.write_text('mine')
 (PLANTS / f'{KEY}.bin').unlink()
 r, err = bring()
 check('a packed file that went missing comes back, and nothing else is imported', r and r['import'] == 1 and tb.sha256(PLANTS / f'{KEY}.bin') == before[f'plants/{KEY}.bin'] and held() == [want], err.strip()[-160:] or str(r and r['import']))
+def far_apart(root, m, key):
+    """The far prairie beside the ground and not in it: what the export says of it, and how many of the tile's own grounds bring their share of it."""
+    b = (root / f'tiles/{key}/ground.glb').read_bytes()
+    grounds = json.loads(b[20:20 + struct.unpack_from('<I', b, 12)[0]])['materials']
+    far = m.get('far_layer') or {}
+    return 0 < far.get('start_m', 0) < far.get('full_m', 0) and far['file'] in {f['path'] for f in m['files']}, sum(g.get('occlusionTexture', {}).get('strength') == 0 for g in grounds)
+
+
+told, shares = far_apart(EXP, m, KEY)
+check("the ground comes without the web's far prairie, which lies beside it with its distances", told and shares >= 1, f"from {m['far_layer']['start_m']} m, whole at {m['far_layer']['full_m']} m, {shares} grounds" if told else 'not told')
+near = json.loads((EXP / 'MANIFEST.json').read_text())
+del near['far_layer']
+shutil.copytree(EXP, W / 'painted-far')
+(W / 'painted-far/MANIFEST.json').write_text(json.dumps(near))
+r, err = bring(W / 'painted-far')
+check('an export with the far prairie painted into its ground is refused', r is None and 'export the year again' in err, err.strip()[-160:])
 shutil.copytree(EXP, W / 'dull')
 dull = json.loads((W / 'dull/MANIFEST.json').read_text())
 del dull['plants']['glow_most']

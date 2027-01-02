@@ -1,0 +1,23 @@
+{
+ "id": "rand_mcnally_1898_ashland_view",
+ "type": "illustration",
+ "citation": "Rand, McNally & Co.'s Bird's-Eye Views and Guide to Chicago. Chicago, Rand, McNally & Co., 1898, page 223: Ashland Boulevard.",
+ "author": "Rand, McNally & Co.",
+ "date": "1898",
+ "describes_date": "1898",
+ "repository": "Newberry Library, map4C G4104 .C6A 1898 .R3",
+ "url": "https://collections.newberry.org/archive/-2KXJ8ZSM4TKYR.html",
+ "locator": "Page 223, Ashland Boulevard looking north-east from Van Buren Street.",
+ "rights_status": "public_domain",
+ "rights_note": "Published in the United States before 1931.",
+ "access_notes": "Read from the Newberry digital collection on 2027-01-02.",
+ "what_it_supplies": [
+  "the houses on the east side of Ashland in order, with their numbers: 206, 210, Jackson, 222, 224, 226, 230, 234, 238, 242, 244, 248"
+ ],
+ "what_it_does_not_supply": [
+  "the west side of the street"
+ ],
+ "tier": 1,
+ "asset_use": "cross_check",
+ "verified": true
+}

@@ -1,0 +1,27 @@
+{
+ "id": "chicago_architectural_photographing_rookery_1891",
+ "type": "photograph",
+ "citation": "'The Rookery, 209 S. LaSalle, 1891.' Photograph of the LaSalle and Quincy fronts from the south-west.",
+ "author": "Chicago Architectural Photographing Company (stamped on the print)",
+ "date": "1891 (caption of the reproduction)",
+ "describes_date": "c. 1891",
+ "repository": "Chicagology, Golden Age page 103 (reproduction)",
+ "url": "https://chicagology.com/goldenage/goldenage103/",
+ "locator": "rookery1891.jpg, 845 x 675 px.",
+ "tier": 2,
+ "rights_status": "check_required",
+ "rights_note": "The print is of the 1890s; the page states no licence for its reproduction. Read for forms and proportions.",
+ "asset_use": "cross_check",
+ "verified": true,
+ "access_notes": "Read 2027-01-02.",
+ "note": "The best view of the whole LaSalle front. Quincy Street is seen at a sharp angle, and its sashes show right to the far end, so they stand almost flush with the brick.",
+ "what_it_supplies": [
+  "every bay, arch and window of the LaSalle front",
+  "the iron front on Quincy Street with its awnings rolled up",
+  "the corner lamps"
+ ],
+ "what_it_does_not_supply": [
+  "the foot of the building, hidden by hoardings",
+  "colour"
+ ]
+}

@@ -168,4 +168,13 @@ for (const t of model.totals(rows)) console.log(`  resolved strands, ${t.mapping
 const again = model.measureCase(model.caseFor('portrait', '4K', 25), 'dither');
 const first = rows.find(r => r.framing === 'portrait' && r.resolution === '4K' && r.angle === 25 && r.mapping === 'dither');
 assert.deepEqual(again, first, 'the model is deterministic');
+// T-4799: strands cut by coverage must not leave holes in the canvas the page shows through.
+{
+  const T = await import('three'), m = edge.keepCanvasOpaque(new T.MeshStandardMaterial({ alphaToCoverage: true }));
+  assert.deepEqual([m.transparent, m.blending, m.blendEquation, m.blendSrc, m.blendDst, m.blendEquationAlpha], [false, T.CustomBlending, T.AddEquation, T.OneFactor, T.ZeroFactor, T.MaxEquation],
+    'the colour is written as an opaque one, the stored alpha only ever rises');
+  const near = await fs.readFile(new URL('renderers/web/js/human-closeup.js', here), 'utf8');
+  for (const [name, src] of [['human-hair.js', hairSrc], ['human-closeup.js', near]])
+    assert.equal((src.match(/alphaToCoverage(: true| = )/g) ?? []).length, (src.match(/keepCanvasOpaque\(m\)/g) ?? []).length, `${name}: every strand drawn by coverage keeps the canvas opaque`);
+}
 console.log('test_human_strand_edge: ok');

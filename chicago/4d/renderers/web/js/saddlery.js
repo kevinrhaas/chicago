@@ -29,7 +29,7 @@ const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t
  * tread, a bar `tread_m` thick across them.
  */
 export const IRON = (() => {
-  const ring_m = .065, arc = Math.PI * 1.15, tilt = (arc - Math.PI) / 2;
+  const ring_m = .069, arc = Math.PI * 1.15, tilt = (arc - Math.PI) / 2;
   return Object.freeze({ ring_m, tube_m: .007, arc, tilt, ends_y: -ring_m * Math.sin(tilt), tread_m: .008, tread_w_m: .11, tread_d_m: .05 });
 })();
 /**
@@ -338,6 +338,7 @@ export function fitTack(root, spec, { body = 'Material_HorseMain4k00.png' } = {}
   // root on the seat's front, bowed through `bow_m` to `tip_m` (offsets from the root, metres in
   // the root frame; +x the near side). The fixed head the right leg hooks over; the leaping head,
   // where there is one, curving down over the left thigh.
+  const headBalls = [];
   for (const H of S.heads ?? []) {
     const root0 = env.at(zc + len * H.at, H.phi_deg, seatLift(H.at, H.phi_deg) + H.radius_m * .6);
     const mid = root0.clone().add(new THREE.Vector3(...H.bow_m)), tip = root0.clone().add(new THREE.Vector3(...H.tip_m));
@@ -350,6 +351,8 @@ export function fitTack(root, spec, { body = 'Material_HorseMain4k00.png' } = {}
     head.computeVertexNormals();
     const m = new THREE.Mesh(head, mats.seat); m.name = `tack:head:${H.id}`;
     onBody.add(m);
+    // T-4735: where the head stands, as balls, for the habit that falls over it (rider-drape.js).
+    for (let i = 2; i < pts.length; i += 2) headBalls.push({ p: pts[i].clone(), r: H.radius_m });
   }
   const F = S.flap;
   for (const sideSign of [1, -1]) {
@@ -459,7 +462,7 @@ export function fitTack(root, spec, { body = 'Material_HorseMain4k00.png' } = {}
   const api = {
     group, parts: { onBody, onHead, free }, envelope: env, head: hen, spec,
     /** The trunk bone, and where it stood in the root's frame when the tack was fitted (the envelope's pose). */
-    bodyBone: bones.horse_body, bodyRest,
+    bodyBone: bones.horse_body, bodyRest, heads: headBalls,
     /** The middle of the seat, in the horse root's frame, as the trunk now rides. */
     seat: () => seatAt(),
     stirrupBar: side => barAt[side](),
@@ -480,16 +483,27 @@ export function fitTack(root, spec, { body = 'Material_HorseMain4k00.png' } = {}
         // T-4311: ridden, `foot` is where the sole bears (rider-pose.js rootFrame): the tread's top
         // there and the iron turned square across the foot, its arch over the instep; empty, the
         // iron hangs from the leather's end as it falls, turned along the horse.
-        const wood = spec.stirrup === 'wood';
-        const ironAt = rider ? foot.clone().add(new THREE.Vector3(0, wood ? -.025 : -.015, 0)) : clear(foot, .03);
+        const wood = spec.stirrup === 'wood', turn = rider?.turns?.[l.side];
+        // T-4735: the wooden tread lies along the sole of the foot on it, its top at the foot.
+        const pitch = wood && turn ? turn.pitch : 0, yaw = wood && turn ? turn.yaw : 0;
+        const ironAt = rider ? foot.clone().add(new THREE.Vector3(Math.sin(yaw) * Math.sin(pitch), -Math.cos(pitch), Math.cos(yaw) * Math.sin(pitch)).multiplyScalar(wood ? .025 : .015)) : clear(foot, .03);
         const centre = rider ? foot.clone().add(new THREE.Vector3(0, -IRON.tread_m / 2 - IRON.ends_y, 0)) : ironAt.clone().add(new THREE.Vector3(0, .06 - IRON.ring_m, 0));
+        let turned = wood ? yaw + Math.PI / 2 : rider ? rider.ironYaw?.[l.side] ?? 0 : Math.PI / 2, tip = wood ? -pitch : 0;
+        // T-4737: a rider on his way up or down: the iron hangs as it falls (1) till his foot is in it (0).
+        const hung = rider ? clamp01(rider.hung?.[l.side] ?? 0) : 0;
+        if (hung > 0) {
+          const fall = clear(api.hanging(l.side), .03);
+          ironAt.lerp(fall, hung); centre.lerp(fall.clone().add(new THREE.Vector3(0, .06 - IRON.ring_m, 0)), hung);
+          // (an iron is the same turned half about: the shorter way round)
+          const d = turned - Math.PI / 2; turned -= (d - Math.PI * Math.round(d / Math.PI)) * hung + Math.PI * Math.round(d / Math.PI); tip *= 1 - hung;
+        }
         const end = wood ? ironAt.clone().add(new THREE.Vector3(0, .06, 0)) : centre.clone().add(new THREE.Vector3(0, IRON.ring_m, 0)), way = [top];
-        if (!rider) clear(end, .016);
+        if (!rider || hung > 0) clear(end, .016);
         for (let i = 1; i < 8; i++) way.push(clear(top.clone().lerp(end, i / 8), .016));
         way.push(end);
         tubeThrough(way, .006, l.mesh.geometry, 4);
-        if (wood) { l.iron.position.copy(ironAt); l.iron.rotation.set(0, Math.PI / 2, 0); }
-        else { l.iron.position.copy(centre); l.iron.rotation.set(0, rider ? 0 : Math.PI / 2, -IRON.tilt); }
+        if (wood) { l.iron.position.copy(ironAt); l.iron.rotation.set(0, turned, tip, 'YXZ'); }
+        else { l.iron.position.copy(centre); l.iron.rotation.set(0, turned, -IRON.tilt, 'YXZ'); }
       }
       for (const r of lines.rein) {
         const from = bitAt[r.side]();

@@ -1,0 +1,20 @@
+{
+  "id": "sanborn_1895_englewood_volume15",
+  "type": "map",
+  "citation": "Insurance Maps of Chicago, Illinois, volume 15. New York, Sanborn-Perris Map Company, 1895. Sheets 46, 47, 64, 65 and 66.",
+  "author": "Sanborn-Perris Map Company",
+  "date": "1895",
+  "describes_date": "1895",
+  "repository": "Library of Congress, Geography and Map Division, Sanborn Maps Collection",
+  "url": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd410m:g4104m:g4104cm:g01790189515:01790_15_1895-0065/full/3200,/0/default.jpg",
+  "locator": "Resource g01790189515, images 01790_15_1895-0046, -0047, -0064, -0065 and -0066 (image number equals the printed sheet number). Sheet 65, block 1: 701-703 W. 63rd and 6300-6312 Wallace.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published in the United States before 1931.",
+  "asset_use": "geometry",
+  "verified": true,
+  "access_notes": "Read at 4000 px wide (13.67 px per metre, from the sheet's printed scale bar). A copy of sheet 65 with an arrow added is on chicagology.com/notorious-chicago/mudgett/.",
+  "note": "701-703 W. 63rd: a three-storey brick store building 45 ft wide on 63rd and 101 ft deep to a 14 ft alley; walls 16, 12 and 12 inches; a round bay at the corner, two bays on 63rd and three on Wallace, all marked T.C.; store divisions at 6300, 6304, 6306 and 6308; a third storey carried over the alley on a wall marked '1st only'. West of it six one-storey frame stores (705-715); south of the alley a two-storey brick double store (6310-6312). North-west corner of 63rd and Wallace: three two-storey frame stores (700-704). Four main tracks run in Wallace Street, whose west side is marked private.",
+  "what_it_supplies": ["the footprint, storeys, material and bays of the Holmes building in 1895", "its neighbours on 63rd and Wallace", "the building on the north-west corner, 700 W. 63rd", "the blocks, streets, alleys, tracks and station round 63rd and Wallace"],
+  "what_it_does_not_supply": ["the state of July 1893", "heights in feet", "elevations, signs, tenants or colours"]
+}

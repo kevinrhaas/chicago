@@ -1,0 +1,205 @@
+{
+ "image_px": [
+  440,
+  682
+ ],
+ "free": [
+  "focal",
+  "rise"
+ ],
+ "start": {
+  "eye": [
+   -40,
+   35,
+   25
+  ],
+  "look": [
+   5,
+   -5,
+   25
+  ],
+  "focal_px": 450
+ },
+ "points": [
+  {
+   "name": "NW arris, granite cornice",
+   "uvy": [
+    -0.15,
+    0.15,
+    9.1
+   ],
+   "px": [
+    196.5,
+    474
+   ]
+  },
+  {
+   "name": "NW arris, string 5th",
+   "uvy": [
+    -0.15,
+    0.15,
+    17.45
+   ],
+   "px": [
+    196.5,
+    385
+   ]
+  },
+  {
+   "name": "NW arris, string 8th",
+   "uvy": [
+    -0.15,
+    0.15,
+    29.25
+   ],
+   "px": [
+    196.5,
+    259
+   ]
+  },
+  {
+   "name": "NW turret tip",
+   "uvy": [
+    0.52,
+    -0.52,
+    51.6
+   ],
+   "px": [
+    199,
+    19.5
+   ]
+  },
+  {
+   "name": "NE corner, granite cornice",
+   "uvy": [
+    50.9,
+    0.1,
+    9.1
+   ],
+   "px": [
+    22,
+    423.5
+   ]
+  },
+  {
+   "name": "NE corner, string 8th",
+   "uvy": [
+    50.9,
+    0.1,
+    29.25
+   ],
+   "px": [
+    23.5,
+    320
+   ]
+  },
+  {
+   "name": "SW corner, granite cornice",
+   "uvy": [
+    -0.1,
+    -53.9,
+    9.1
+   ],
+   "px": [
+    420,
+    428
+   ]
+  },
+  {
+   "name": "SW corner, string 8th",
+   "uvy": [
+    -0.1,
+    -53.9,
+    29.25
+   ],
+   "px": [
+    420,
+    324.5
+   ]
+  },
+  {
+   "name": "NE turret tip",
+   "uvy": [
+    50.4,
+    -0.52,
+    51.6
+   ],
+   "px": [
+    26,
+    206.5
+   ]
+  },
+  {
+   "name": "SW turret tip",
+   "uvy": [
+    0.52,
+    -53.4,
+    51.6
+   ],
+   "px": [
+    416,
+    205
+   ]
+  },
+  {
+   "name": "pavilion turret N tip",
+   "uvy": [
+    -0.05,
+    -21.15,
+    54.9
+   ],
+   "px": [
+    325.3,
+    99
+   ]
+  },
+  {
+   "name": "pavilion turret S tip",
+   "uvy": [
+    -0.05,
+    -32.75,
+    54.9
+   ],
+   "px": [
+    367.3,
+    139
+   ]
+  },
+  {
+   "name": "arch crown LaSalle 1",
+   "uvy": [
+    0,
+    -3.9,
+    39.72
+   ],
+   "px": [
+    225.6,
+    160.3
+   ]
+  },
+  {
+   "name": "arch crown Adams 1",
+   "uvy": [
+    3.9,
+    0,
+    39.72
+   ],
+   "px": [
+    176.5,
+    161
+   ]
+  },
+  {
+   "name": "arch crown Adams triple W",
+   "uvy": [
+    14.65,
+    0.05,
+    39.72
+   ],
+   "px": [
+    121.5,
+    201
+   ]
+  }
+ ]
+}

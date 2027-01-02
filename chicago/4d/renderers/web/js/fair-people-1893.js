@@ -272,6 +272,8 @@ const aprons = [
   ['reynolds_mary_1904_maid','buckingham_e_c1900_anna_anderson']
 ];
 const children = [['child_boy_1904','field_henry'],['child_girl_1904','glessner_elizabeth']];
+/** The same clothes on the walks of the city's 1893 districts (city-people-1893.js). */
+export const CITY_DRESS = Object.freeze({ outing, worker, children });
 
 // T-4352. Sight lines from the Wheel passages and open Basin terraces.
 // Centres from ferris_wheel and fair_basin in data/context/1893.json.

@@ -144,7 +144,7 @@ export const GATE_BOOTHS_1933={west:[1974.18,-3845.25],east:[1978.2,-3862.8]};
 /** T-4322: seconds at the window, in turn (each booth starts at its own place in the list). */
 export const SERVE_S=Object.freeze([18,24,15,27,20,22,16,25]);
 /** T-4322: one stepping up waits STEP_S.first_s, and each further back STEP_S.each_s more. */
-export const STEP_S=Object.freeze({first_s:.6,each_s:.55});
+export const STEP_S=Object.freeze({first_s:1.4,each_s:.55});
 /** T-4322: the one served is at `leave` for leave_s, then gone; the one coming is at `come` for
  *  come_s, then at `near`, and takes the tail once the one there has stepped up (tail_s after). */
 export const QUEUE_MOVES=Object.freeze({leave_s:5,come_s:2.5,tail_s:2.2,min_tail_s:5.5});

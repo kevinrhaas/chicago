@@ -1,0 +1,102 @@
+{
+ "id": "holmes_building_1893",
+ "module": "holmes-building",
+ "scene": "1893_englewood",
+ "label": "H. H. Holmes's building",
+ "note": "H. H. Holmes put up this block of shops and flats in 1887 and added a third storey in 1892, telling creditors it would be a hotel for the fair; it seems never to have opened as one. Its outside follows two photographs taken after a fire in August 1895; the cornice and top storey are restored from later pictures. The stories of a maze of murder rooms inside come from the newspapers of 1895 and are disputed, so no rooms are shown. Holmes was hanged in 1896 for one murder, that of his partner Benjamin Pitezel in Philadelphia, and is thought to have killed several more people.",
+ "confidence": "documented",
+ "source_ids": [
+  "chicagology_holmes_castle_corner_photo_1895",
+  "chicagology_holmes_castle_wallace_photo_1895",
+  "sanborn_1895_englewood_volume15",
+  "chicago_tribune_1893_03_31_holmes_hotel",
+  "geyer_holmes_pitezel_case_1896",
+  "holmes_own_story_1895",
+  "chicago_tribune_holmes_building_1930s_photos",
+  "drloihjournal_holmes_wallace_photo_1895",
+  "wikipedia_h_h_holmes"
+ ],
+ "corner": "south-west corner of 63rd and Wallace streets; the origin is the lot corner at the intersection",
+ "address": "701-703 W. 63rd Street (601-603 in the numbering some accounts use)",
+ "parts": [
+  {
+   "ring": [
+    [
+     -13.76,
+     -30.75
+    ],
+    [
+     0,
+     -30.75
+    ],
+    [
+     0,
+     -1.4
+    ],
+    [
+     -2.4,
+     0
+    ],
+    [
+     -13.76,
+     0
+    ]
+   ],
+   "top": 12.8,
+   "label": "building"
+  },
+  {
+   "ring": [
+    [
+     -8.65,
+     -35
+    ],
+    [
+     0,
+     -35
+    ],
+    [
+     0,
+     -30.75
+    ],
+    [
+     -8.65,
+     -30.75
+    ]
+   ],
+   "top": 12.8,
+   "label": "storeys over the alley",
+   "solid": false
+  }
+ ],
+ "scene_supplies": "Heights are from the sidewalk, which both photographs put about 0.3 m above the street. Telegraph poles stood near (3.8, 7.9), (-0.4, 10.0), (-2.6, 4.9) and (2.5, -29); railroad gates near (2.2, 6.8) and (1.2, 17.7); four tracks at u 6.2, 10.3, 14.8 and 18.8. The passage at v -35 to -30.75 is an alley one can walk through.",
+ "stand": {
+  "u": 13,
+  "v": 15,
+  "look": [
+   -3,
+   -4,
+   5.6
+  ],
+  "label": "across the crossing, near where the photographer of 1895 stood"
+ },
+ "liberties": [
+  "The cornice, the friezes and the metal of the top storey: gone in the photographs of 1895, drawn from photographs of the 1930s. Their foot meets the brick where it stops in 1895, but they may be a repair made after the fire.",
+  "The name on the corner frieze is unknown and the frieze is left blank.",
+  "E. H. ROBINSON, DRUGGIST is lettered on the corner windows as it was in August 1895. Geyer's book puts Robinson there in the summer of 1893; the lettering is carried back from that.",
+  "JEWELRY on the awning is also carried back from 1895. Holmes opened a jewelry counter in this store in 1890.",
+  "RESTAURANT on the windows of 703: the Tribune reported a large restaurant on the ground floor in March 1893. Which shop it had, its sign and the half curtains in its windows are guesses.",
+  "The signs of the Wallace Street shops in 1895 (garbage and ash boxes, carpet renovators) are left off; nobody recorded their tenants for July 1893.",
+  "All colours: the photographs give greys. Red brick, paler where the photographs show it paler, cream metal, brown shop fronts and pale stone are chosen.",
+  "The west and south walls' windows, the roof, its skylight and one chimney: no picture shows them.",
+  "Goods in the windows."
+ ],
+ "documented": "The outside. Its bays, windows, corner entrance and shop fronts follow two photographs of August 1895, and its outline an insurance map of 1895.",
+ "disputed": {"title": "Stories about the inside", "text": "The tale of a maze of murder rooms, trap doors and gas chambers comes from the newspapers of summer 1895. Later writers doubt most of it. They describe shops, rented flats and a third floor that never opened as a hotel. We draw no rooms.", "source_ids": ["wikipedia_h_h_holmes"]},
+ "pictures": {
+  "corner_1895": {"caption": "The building from the crossing of 63rd and Wallace, about August 1895. A fire has taken the cornice and the metal of the top storey."},
+  "wallace_1895": {"caption": "The Wallace Street side with a crowd at the alley, about August 1895, after the fire."},
+  "drloihjournal_holmes_wallace_photo_1895": {"caption": "The same Wallace Street picture in another print, which shows more of 63rd Street."},
+  "chicago_tribune_holmes_building_1930s_photos": {"caption": "The building in the 1930s, after its repair and before it was pulled down. Our cornice follows these pictures."}
+ }
+}

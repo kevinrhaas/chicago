@@ -1,0 +1,46 @@
+{
+ "id": "stock_yards_exchange_1893",
+ "module": "stock-yards-exchange",
+ "scene": "1893_stock_yards",
+ "label": "Exchange Building",
+ "note": "The business house of the yards: bank, telegraph, dining room and the offices of the commission men who sold other people's cattle. The front follows a photograph printed in 1893, and the plan follows the insurance atlas of August 1891. The board of Clay, Robinson & Co. hung on the corner. The rear wings are known only from the plan.",
+ "confidence": "documented",
+ "source_ids": [
+  "flinn_marvelous_city_1893_stock_yards",
+  "chicago_of_today_1891_stock_yards_gate",
+  "rascher_1891_stock_yards_atlas",
+  "postcard_exchange_building_stock_yards",
+  "postcard_union_stock_yards_exchange_1910"
+ ],
+ "corner": "south side of Exchange Avenue, west of the gate; the origin is the middle of the main arch on the line of the gate's east face; u east, v north, for all six records of the yards",
+ "address": "Exchange Avenue, Union Stock Yards",
+ "parts": [
+  {"ring": [[-131.1, -25], [-113.8, -25], [-113.8, -6], [-131.1, -6]], "top": 17, "label": "east pavilion"},
+  {"ring": [[-207, -22.1], [-189.7, -22.1], [-189.7, -6], [-207, -6]], "top": 17, "label": "west pavilion"},
+  {"ring": [[-200.5, -45.6], [-126.7, -45.6], [-126.7, -27.25], [-200.5, -27.25]], "top": 13, "label": "main block"},
+  {"ring": [[-126.7, -47], [-118.7, -47], [-118.7, -25], [-126.7, -25]], "top": 8, "label": "east end"},
+  {"ring": [[-200.5, -94.5], [-184.4, -94.5], [-184.4, -45.6], [-200.5, -45.6]], "top": 12, "label": "west wing"},
+  {"ring": [[-171.25, -85.1], [-156.1, -85.1], [-156.1, -50.7], [-171.25, -50.7]], "top": 12, "label": "middle wing"},
+  {"ring": [[-165.6, -50.7], [-160.6, -50.7], [-160.6, -45.6], [-165.6, -45.6]], "top": 7.4, "label": "link"},
+  {"ring": [[-138.4, -94.6], [-123.4, -94.6], [-123.4, -52.25], [-138.4, -52.25]], "top": 10.6, "label": "dining room wing"},
+  {"ring": [[-123.3, -68.8], [-118.7, -68.8], [-118.7, -45.7], [-123.3, -45.7]], "top": 4, "label": "kitchens"},
+  {"ring": [[-123.3, -94.6], [-118.7, -94.6], [-118.7, -85.9], [-123.3, -85.9]], "top": 4, "label": "kitchens"},
+  {"ring": [[-166.9, -94.5], [-153.8, -94.5], [-153.8, -88.5], [-166.9, -88.5]], "top": 3.6, "label": "outhouse"},
+  {"ring": [[-147.6, -57.9], [-138.5, -57.9], [-138.5, -45.7], [-147.6, -45.7]], "top": 3.5, "label": "barber shop"},
+  {"ring": [[-138.5, -52.3], [-126.2, -52.3], [-126.2, -45.7], [-138.5, -45.7]], "top": 3.3, "label": "passage"}
+ ],
+ "stand": {"u": -111.5, "v": 18, "look": [-150, -25, 7], "label": "in the lane between the pens"},
+ "liberties": [
+  "The rear wings: storeys and outlines from the atlas; windows, eaves and chimneys chosen.",
+  "The words LIVE STOCK COMMISSION on two boards: the photographs show boards with lettering too small to read.",
+  "The colours of brick, slate and trim.",
+  "The flag's lie on its pole."
+ ],
+ "documented": "The front follows a photograph printed in 1893. The plan follows an insurance atlas of August 1891.",
+ "pictures": {
+  "exchange_1893": {"caption": "The Exchange Building beyond the cattle pens, printed in 1893."},
+  "exchange_air": {"caption": "The Exchange Building from above, a hand-tinted postcard of about 1910.", "date": "about 1910"},
+  "stock_yards_gate_1893/gate_1891": {"caption": "The gate on Exchange Avenue, the way in from Halsted Street, printed in 1891."},
+  "postcard_union_stock_yards_exchange_1910": {"caption": "The Exchange Building and the pens, a postcard of about 1910."}
+ }
+}

@@ -1,0 +1,52 @@
+{
+  "structure_id": "city_hall_county_building_1893",
+  "module": "city-hall",
+  "source_id": "chicagology_county_building_1884_taylor_photo",
+  "photo": "clark_washington_1884.jpg",
+  "sun_uvy": [
+    0.95,
+    -0.3,
+    0.8
+  ],
+  "image_px": [
+    1600,
+    1243
+  ],
+  "principal_px": [
+    865.66,
+    746.72
+  ],
+  "focal_px": 988.89,
+  "eye": [
+    119.185,
+    -24.322,
+    3.375
+  ],
+  "basis_right_up_forward": [
+    [
+      0.773113,
+      0.634089,
+      -0.015092
+    ],
+    [
+      0.049956,
+      -0.037154,
+      0.99806
+    ],
+    [
+      -0.632298,
+      0.772367,
+      0.060401
+    ]
+  ],
+  "fit": {
+    "points": 16,
+    "mean_px": 3.1,
+    "worst_px": 10.4
+  },
+  "solve": "One joint fit of six photographs (these five and a 1908 wrecking view) gave the heights, the depths of the piers and every camera together. The block is 321.2 by 373.4 ft between the lot lines on the 1886 atlas and the 1906 insurance sheet. This camera was then solved alone on 16 points. Mean miss 3.1 px, 0.19% of the width; worst 10.4 px.",
+  "aim": [
+    49,
+    57
+  ]
+}

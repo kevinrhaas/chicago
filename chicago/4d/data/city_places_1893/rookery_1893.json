@@ -1,0 +1,573 @@
+{
+ "id": "rookery_1893",
+ "module": "rookery",
+ "scene": "1893_downtown",
+ "label": "The Rookery",
+ "note": "Burnham & Root built these offices in 1886-88 and had their own offices here. The middle doors on LaSalle Street stand open: walk through the marble vestibule, past the lifts, into the court under its roof of iron and glass. The stairs, lamps and balustrades follow three photographs of 1888. Frank Lloyd Wright covered much of this ironwork in white marble and gold in 1905-07, so that lobby is not shown.",
+ "confidence": "documented",
+ "source_ids": [
+  "inland_architect_1888_07_rookery_plates",
+  "chicago_architectural_photographing_rookery_1891",
+  "chicagology_goldenage_103",
+  "rookery_photograph_c1912",
+  "habs_rookery_il_1030_drawings"
+ ],
+ "corner": "south-east corner of LaSalle and Adams streets; the origin is the lot corner at the crossing, the building's north-west corner",
+ "address": "LaSalle Street, south-east corner of Adams (217 LaSalle in the 1904 directory; 209 South LaSalle Street after the renumbering)",
+ "parts": [
+  {
+   "ring": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     -24.05
+    ],
+    [
+     1.75,
+     -24.05
+    ],
+    [
+     1.75,
+     -24.3
+    ],
+    [
+     9.4,
+     -24.3
+    ],
+    [
+     9.4,
+     -24.65
+    ],
+    [
+     15.05,
+     -24.65
+    ],
+    [
+     15.05,
+     -22.25
+    ],
+    [
+     18.05,
+     -22.25
+    ],
+    [
+     18.05,
+     -19.35
+    ],
+    [
+     19.75,
+     -17.65
+    ],
+    [
+     28.4,
+     -17.65
+    ],
+    [
+     28.4,
+     -5.2
+    ],
+    [
+     33.9,
+     -5.2
+    ],
+    [
+     33.9,
+     -1.8
+    ],
+    [
+     34.03,
+     -1.8
+    ],
+    [
+     34.03,
+     0
+    ]
+   ],
+   "top": 47,
+   "label": "building, north-west part"
+  },
+  {
+   "ring": [
+    [
+     38.07,
+     0
+    ],
+    [
+     38.07,
+     -1.8
+    ],
+    [
+     39.3,
+     -1.8
+    ],
+    [
+     39.3,
+     -5.2
+    ],
+    [
+     41.2,
+     -5.2
+    ],
+    [
+     41.2,
+     -9.5
+    ],
+    [
+     30.7,
+     -9.5
+    ],
+    [
+     30.7,
+     -17.65
+    ],
+    [
+     33.65,
+     -17.65
+    ],
+    [
+     33.65,
+     -36.45
+    ],
+    [
+     19.75,
+     -36.45
+    ],
+    [
+     18.05,
+     -34.75
+    ],
+    [
+     18.05,
+     -31.85
+    ],
+    [
+     15.05,
+     -31.85
+    ],
+    [
+     15.05,
+     -29.75
+    ],
+    [
+     9.4,
+     -29.75
+    ],
+    [
+     9.4,
+     -30.1
+    ],
+    [
+     1.75,
+     -30.1
+    ],
+    [
+     1.75,
+     -29.85
+    ],
+    [
+     0,
+     -29.85
+    ],
+    [
+     0,
+     -53.9
+    ],
+    [
+     50.9,
+     -53.9
+    ],
+    [
+     50.9,
+     0
+    ]
+   ],
+   "top": 47,
+   "label": "building, south and east part"
+  },
+  {
+   "ring": [
+    [
+     -0.2,
+     -24.0
+    ],
+    [
+     -0.34,
+     -24.05
+    ],
+    [
+     -0.96,
+     -24.6
+    ],
+    [
+     -0.96,
+     -26.2
+    ],
+    [
+     -0.05,
+     -26.2
+    ],
+    [
+     -0.05,
+     -26.12
+    ],
+    [
+     -0.7,
+     -26.12
+    ],
+    [
+     -0.7,
+     -24.7
+    ],
+    [
+     -0.1,
+     -24.12
+    ]
+   ],
+   "top": 2.9,
+   "label": "oak porch on LaSalle Street, north doors"
+  },
+  {
+   "ring": [
+    [
+     -0.1,
+     -29.78
+    ],
+    [
+     -0.7,
+     -29.2
+    ],
+    [
+     -0.7,
+     -27.78
+    ],
+    [
+     -0.05,
+     -27.78
+    ],
+    [
+     -0.05,
+     -27.7
+    ],
+    [
+     -0.96,
+     -27.7
+    ],
+    [
+     -0.96,
+     -29.3
+    ],
+    [
+     -0.34,
+     -29.85
+    ],
+    [
+     -0.2,
+     -29.9
+    ]
+   ],
+   "top": 2.9,
+   "label": "oak porch on LaSalle Street, south doors"
+  },
+  {
+   "ring": [
+    [
+     38.0,
+     0.1
+    ],
+    [
+     37.45,
+     0.5
+    ],
+    [
+     36.08,
+     0.5
+    ],
+    [
+     36.08,
+     -0.1
+    ],
+    [
+     36.0,
+     -0.1
+    ],
+    [
+     36.0,
+     0.76
+    ],
+    [
+     37.53,
+     0.76
+    ],
+    [
+     38.07,
+     0.3
+    ],
+    [
+     38.12,
+     0.15
+    ]
+   ],
+   "top": 2.3,
+   "label": "oak porch on Adams Street, east doors"
+  },
+  {
+   "ring": [
+    [
+     33.98,
+     0.15
+    ],
+    [
+     34.03,
+     0.3
+    ],
+    [
+     34.57,
+     0.76
+    ],
+    [
+     34.68,
+     0.76
+    ],
+    [
+     34.68,
+     -0.1
+    ],
+    [
+     34.6,
+     -0.1
+    ],
+    [
+     34.6,
+     0.5
+    ],
+    [
+     34.1,
+     0.1
+    ]
+   ],
+   "top": 2.3,
+   "label": "oak porch on Adams Street, west side"
+  },
+  {
+   "ring": [
+    [
+     27.4,
+     -28.8
+    ],
+    [
+     33.65,
+     -28.8
+    ],
+    [
+     33.65,
+     -25.3
+    ],
+    [
+     27.4,
+     -25.3
+    ]
+   ],
+   "top": 3.5,
+   "label": "grand stair"
+  },
+  {
+   "ring": [
+    [
+     25.75,
+     -29.8
+    ],
+    [
+     27.4,
+     -29.8
+    ],
+    [
+     27.4,
+     -24.3
+    ],
+    [
+     25.75,
+     -24.3
+    ]
+   ],
+   "top": 1,
+   "label": "foot of the grand stair"
+  },
+  {
+   "ring": [
+    [
+     17.7,
+     -24.83
+    ],
+    [
+     18.3,
+     -24.83
+    ],
+    [
+     18.3,
+     -24.23
+    ],
+    [
+     17.7,
+     -24.23
+    ]
+   ],
+   "top": 3.2,
+   "label": "column under the gallery"
+  },
+  {
+   "ring": [
+    [
+     17.7,
+     -29.87
+    ],
+    [
+     18.3,
+     -29.87
+    ],
+    [
+     18.3,
+     -29.27
+    ],
+    [
+     17.7,
+     -29.27
+    ]
+   ],
+   "top": 3.2,
+   "label": "column under the gallery"
+  },
+  {
+   "ring": [
+    [
+     15.7,
+     -24.72
+    ],
+    [
+     16.3,
+     -24.72
+    ],
+    [
+     16.3,
+     -24.12
+    ],
+    [
+     15.7,
+     -24.12
+    ]
+   ],
+   "top": 3.2,
+   "label": "column under the gallery"
+  },
+  {
+   "ring": [
+    [
+     15.7,
+     -29.98
+    ],
+    [
+     16.3,
+     -29.98
+    ],
+    [
+     16.3,
+     -29.38
+    ],
+    [
+     15.7,
+     -29.38
+    ]
+   ],
+   "top": 3.2,
+   "label": "column under the gallery"
+  },
+  {
+   "ring": [
+    [
+     17.8,
+     -20.92
+    ],
+    [
+     18.4,
+     -20.92
+    ],
+    [
+     18.4,
+     -20.32
+    ],
+    [
+     17.8,
+     -20.32
+    ]
+   ],
+   "top": 3.2,
+   "label": "column under the gallery"
+  },
+  {
+   "ring": [
+    [
+     17.8,
+     -33.78
+    ],
+    [
+     18.4,
+     -33.78
+    ],
+    [
+     18.4,
+     -33.18
+    ],
+    [
+     17.8,
+     -33.18
+    ]
+   ],
+   "top": 3.2,
+   "label": "column under the gallery"
+  }
+ ],
+ "scene_supplies": "Sidewalks, curbs, streets and gas lamps. The two lamps on iron brackets at the LaSalle corners belong to the building. Floors inside are level with the walk. Quincy Street runs along v -53.9 and the alley called Rookery Place along u 50.9. The ways open to a visitor are the middle doors on LaSalle Street and the west pair on Adams.",
+ "stand": {
+  "u": -24,
+  "v": 20,
+  "look": [
+   10,
+   -14,
+   18
+  ],
+  "label": "across the crossing of LaSalle and Adams"
+ },
+ "liberties": [
+  "Colours: the Tribune of 1888 gives dark brown brick, brown terra cotta and white marble with gold; the exact shades are chosen.",
+  "The carving, ironwork and mosaic follow the plates of 1888 in kind, scale and place; single leaves and scrolls repeat, and are not traced one by one.",
+  "Rookery Place, on the east: no picture shows it. It repeats the Quincy Street front, with its one arch on the seventh storey put at the Adams Street end.",
+  "The walls of the light court above the glass: their windows follow the survey of 1967 and the white glazed brick is the usual account; a report of the design in 1886 says buff.",
+  "The Adams Street hall and the west side of the LaSalle vestibule: the plan is known, their finish is matched to the east side.",
+  "The leads of the roof glass keep the small squares of the plate; the diagonal lines inside them stand for a figure the plate does not resolve.",
+  "The veins and joints of the marble, and the grain of the mosaic floors, are made up.",
+  "The lettering above BANK in the court is cut off in the plate at '-VINGS'; SAVINGS is a reading, and the line over it is left out.",
+  "The smooth strips above the carved cushions beside the window over the Adams Street door run to the head of that window; the plate of 1888 cuts them off.",
+  "The iron grille of spokes and scrolls before the arched glass over the street doors: the plate of 1888 shows parts of it, so its plan is general. The glass over the LaSalle doors is set where the view of about 1912 puts it.",
+  "Stones on the sides of the corner piers and of the LaSalle Street entrance: only their courses are seen; each course is one stone here.",
+  "The beasts at the ends of the LaSalle cornice are blurred in the plate of 1888; only their outline and pose follow it.",
+  "The split faces of the granite are made up, stone by stone; courses, arch stones and smooth parts follow the plates.",
+  "The passage at the south-east corner of the court is dark in the plate; its two piers and the low block follow it, its walls and ceiling are plain guesses.",
+  "Rooms behind the shop and office windows are guesses.",
+  "The flagpole's height above its cap is estimated from the photographs."
+ ],
+ "documented": "The fronts on LaSalle, Adams and Quincy Streets follow photographs of 1888 to about 1912. The entrances, the vestibule and the glass-roofed court follow plates printed in 1888.",
+ "pictures": {
+  "lasalle_entrance_1888": {"caption": "The LaSalle Street entrance, printed in 1888 under the name of the other door."},
+  "lasalle_gable_1888": {"caption": "The top of the LaSalle Street front, printed in 1888."},
+  "nw_1893": {"caption": "The Rookery from LaSalle and Adams Streets. The page that prints it dates it 1893.", "date": "1893", "years": [1893, 1893]},
+  "sw_1891": {"caption": "The whole LaSalle Street front, 1891.", "date": "1891"},
+  "adams_entrance_1888": {"caption": "The Adams Street entrance, printed in 1888 under the name of the other door."},
+  "vestibule_1888": {"caption": "The LaSalle Street vestibule as first built, printed in 1888."},
+  "court_east_1888": {"caption": "The glass-roofed court as first built, looking east, printed in 1888."},
+  "court_west_1888": {"caption": "The glass-roofed court as first built, looking west, printed in 1888."},
+  "sw_1912": {"caption": "The Rookery from LaSalle and Quincy Streets, about 1912.", "date": "about 1912"},
+  "habs_rookery_il_1030_drawings": {"caption": "Measured drawings of the Rookery, made in 1967 after later changes inside."}
+ }
+}

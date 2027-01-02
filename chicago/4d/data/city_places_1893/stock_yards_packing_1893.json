@@ -1,0 +1,27 @@
+{
+ "id": "stock_yards_packing_1893",
+ "module": "stock-yards-packing",
+ "scene": "1893_stock_yards",
+ "label": "Packing houses",
+ "note": "West of the pens stood the plants of Armour, Swift, Nelson Morris and a dozen other firms, where the stock was killed, dressed, cured and canned. They are drawn simply, as the brick skyline seen from the yards. Their outlines follow the index map of the 1891 insurance atlas, and their storeys and smoke stacks follow the drawings in the same atlas.",
+ "confidence": "reconstructed",
+ "source_ids": [
+  "rascher_1891_stock_yards_atlas"
+ ],
+ "corner": "west of Centre Avenue, from Thirty-ninth to Forty-seventh streets; the origin is the middle of the main arch on the line of the gate's east face; u east, v north, for all six records of the yards",
+ "address": "Packers Avenue, Town of Lake",
+ "parts": [
+  {"ring": [[-600, -137], [-579, -137], [-579, -6], [-600, -6]], "top": 19, "label": "Swift warehouses 7 and 9"},
+  {"ring": [[-600, -190], [-575, -190], [-575, -147], [-600, -147]], "top": 16, "label": "Armour warehouse P"},
+  {"ring": [[-601, -232], [-577, -232], [-577, -192], [-601, -192]], "top": 20, "label": "Armour packing house"},
+  {"ring": [[-599, -355], [-581, -355], [-581, -282], [-599, -282]], "top": 20, "label": "packing house"}
+ ],
+ "stand": {"u": -548, "v": -3, "look": [-640, -60, 12], "label": "on Exchange Avenue at Centre Avenue"},
+ "scene_supplies": "Smoke over the stacks. The firms west of u -601 are for the distance and are not in `parts`.",
+ "liberties": [
+  "Windows, doors, roof houses and colours of every building.",
+  "Small sheds, tanks, chutes and bridges between the plants are left out.",
+  "Stack heights are judged from the atlas's drawings."
+ ],
+ "documented": "The outlines, storeys and smoke stacks follow an insurance atlas of August 1891. We have no photograph of the plants."
+}

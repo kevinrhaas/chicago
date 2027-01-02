@@ -55300,6 +55300,15 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **Ticket:** T-4915, T-4916, T-4917.
 **Recorded:** 2027-01-01.
 
+### L-small-supports-4926 — What the small things rest on
+
+**Decision:** Lay two timber skids under each cordwood stack in 1812 and 1835. Give the 1871 hand pump an open spout and a lever that turns on a pin. Close the arm of the 1904 clothes posts from below. Stand the posts of the two 1893 gate tents under their canvas. Carry the 1933 stall awnings on iron struts and close the stalls below the counter.
+**Evidence:** The stacks, pumps, posts, tents and stalls keep the places and sizes in their own records. The gate tents follow the same picture as before, and the corner stand of 1933 follows NBY 417520.
+**What is reconstructed:** No picture shows these fittings closely. The skids, the pin and its iron cheek, the struts, the two roof braces and the boarding below the counter are ordinary work of each period, sized to fit what was already drawn.
+**How to resolve:** Compare close photographs of a stacked woodpile, a yard pump, and the fair stands with the fittings shown here.
+**Ticket:** T-4926, T-4927, T-4928.
+**Recorded:** 2027-01-02.
+
 ### L-1893-downtown-four-4919 — Van Buren, Madison and the two warehouse corners
 
 **Decision:** Show furnished rooms at 53 Van Buren and bicycle repairs at 5 Madison. Join 45 South Water to the 2–12 Wabash warehouse and 63 Michigan to McCormick’s building on Lake. Keep each address selectable.
@@ -55317,3 +55326,283 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **How to resolve:** Check permits, early insurance maps and dated street photographs for the three directory sites, the return frontages and the precise height of the church outbuilding.
 **Ticket:** T-4920.
 **Recorded:** 2027-01-01.
+
+### L-1893-downtown-west-4936 — LaSalle Street and the blocks west of Dearborn
+
+**Decision:** Carry the downtown scene west to Franklin Street with its river, streets, alleys, walks and building fronts.
+**Evidence:** The streets are the surveyed centre lines of the 1871 plan, moved to the 1893 lines at Dearborn. Rand McNally's guide of 1893 gives the place, size and height of 74 buildings. [Readings and fit](RESEARCH/worlds-fairs/1893/downtown/WEST.md).
+**What is reconstructed:** Ground heights west of State, the river banks west of Clark, the width of the carriageways, walks, alleys and curbs, the gas lamps, chimneys and skylights. The 535 fronts between the named buildings are conjectural. Named buildings have standard window patterns, and their signs carry a name without evidence of its lettering. Courts, bays and turrets are left out at the Tacoma, the Insurance Exchange, the Royal Insurance and the Grand Pacific. The Board of Trade's tower follows its printed height only.
+**How to resolve:** Read street grades, lots and storeys from the Greeley–Carlson plates west of Dearborn, and compare street photographs of 1892 and 1893.
+**Ticket:** T-4936.
+**Recorded:** 2027-01-02.
+
+### L-1893-downtown-rookery-4936 — The Rookery in 1893
+
+**Decision:** Show the Rookery at LaSalle and Adams with its light court open to visitors.
+**Evidence:** LaSalle Street, south-east corner of Adams (217 LaSalle in the 1904 directory; 209 South LaSalle Street after the renumbering). The pictures and plans are named in `data/city_places_1893/rookery_1893.json` and compared with the model in `docs/RESEARCH/photo-match/rookery_1893`.
+**What is reconstructed:** Colours: the Tribune of 1888 gives dark brown brick, brown terra cotta and white marble with gold; the exact shades are chosen. The carving, ironwork and mosaic follow the plates of 1888 in kind, scale and place; single leaves and scrolls repeat, and are not traced one by one. Rookery Place, on the east: no picture shows it. It repeats the Quincy Street front, with its one arch on the seventh storey put at the Adams Street end. The walls of the light court above the glass: their windows follow the survey of 1967 and the white glazed brick is the usual account; a report of the design in 1886 says buff. The Adams Street hall and the west side of the LaSalle vestibule: the plan is known, their finish is matched to the east side. The leads of the roof glass keep the small squares of the plate; the diagonal lines inside them stand for a figure the plate does not resolve. The veins and joints of the marble, and the grain of the mosaic floors, are made up. The lettering above BANK in the court is cut off in the plate at '-VINGS'; SAVINGS is a reading, and the line over it is left out. The beasts at the ends of the LaSalle cornice are blurred in the plate of 1888; only their outline and pose follow it. The split faces of the granite are made up, stone by stone; courses, arch stones and smooth parts follow the plates. The passage at the south-east corner of the court is dark in the plate; its two piers and the low block follow it, its walls and ceiling are plain guesses. Rooms behind the shop and office windows are guesses. The flagpole's height above its cap is estimated from the photographs.
+**How to resolve:** Compare the original drawings and the finishes uncovered in later restorations.
+**Ticket:** T-4936.
+**Recorded:** 2027-01-02.
+
+### L-1893-downtown-montauk-4936 — The Montauk Block in 1893
+
+**Decision:** Show the Montauk Block on Monroe Street as the pictures of the 1880s have it.
+**Evidence:** 111 to 117 Monroe Street (1893 numbering). The pictures and plans are named in `data/city_places_1893/montauk_block_1893.json` and compared with the model in `docs/RESEARCH/photo-match/montauk_block_1893`.
+**What is reconstructed:** The brick's exact shade: the Tribune of 1882 says dark red without a shade of variation; the colour and the soot are chosen. The moulded ornament is simple scrolls, leaves and rosettes in the places the engraving shows. The back wall: no picture shows it. Plain brick with windows placed from a modern redrawing of the plan whose source is not given. The steps in the east passage are from the engraving, with their rise cut to about 1 m. That they stand 1.3 m clear of the wall is a reading of it: the doorway and windows beside them reach the pavement. The roof: the skylight and tank house are in the 1882 report and a small view of 1893; their sizes are guesses. The doors, the stair behind the arch and the lower west wall behind the next house are guesses. The awnings, fire ladder and HARTFORD lettering are in a photograph labelled 1882; that they still hung in July 1893 is assumed. The faint strokes on the west wall left of the flue mark where older words have worn away. They cannot be read.
+**How to resolve:** Find a photograph of the rear, the roof and the west wall, and a plan with a stated source.
+**Ticket:** T-4937.
+**Recorded:** 2027-01-02.
+
+### L-1893-downtown-womans-temple-4936 — The Woman’s Temple in 1893
+
+**Decision:** Show the Woman’s Temple at LaSalle and Monroe.
+**Evidence:** 184 LaSalle Street (1893 numbering). The pictures and plans are named in `data/city_places_1893/womans_temple_1893.json` and compared with the model in `docs/RESEARCH/photo-match/womans_temple_1893`.
+**What is reconstructed:** Brick, terra cotta, granite and slate colours: a book of 1893 gives gray granite with a dash of pink and brick and terra cotta of a darker pink; the exact shades are chosen. The carving is built from curled heads and leaves of the right size and spacing; the photographs do not settle each leaf. The west wall and the back of the court: no picture shows them. Plain brick with windows placed from the plans of 1891. The hall behind the glass doors: its depth is from the plan; its marble and ceiling are guesses. The iron doors and screen follow one plate; their colour is a guess. The smoke stack behind the middle roof: its place is from the 1891 plans, its height is a guess. The bank sign's small last line is read as CAPITAL TWO MILLIONS; no picture shows it sharply. The tablets on the entrance pedestals carry lettering in the plate that cannot be read; they are left blank.
+**How to resolve:** Compare photographs of the west side and the court, and samples of its brick and terra cotta.
+**Ticket:** T-4938.
+**Recorded:** 2027-01-02.
+
+### L-1893-downtown-city-hall-4936 — City Hall and the County Building in 1893
+
+**Decision:** Show both halves of the building between LaSalle, Clark, Washington and Randolph.
+**Evidence:** City Hall: LaSalle Street side. County Building: Clark Street side. The pictures and plans are named in `data/city_places_1893/city_hall_county_building_1893.json` and compared with the model in `docs/RESEARCH/photo-match/city_hall_county_building_1893`.
+**What is reconstructed:** The walls and windows facing the court, the rotunda's elevation and the roofs behind the parapets: only the outline of the rotunda is on a map. The carving. Capitals, vines, panels and brackets follow the photographs in size, place and depth; the single leaves are drawn to a pattern, and the lowest relief is painted on the stone instead of cut. Left out on purpose: the draped women on the Clark Street piers, whose pedestals stand bare, and the animals in the low groups, where only the carved scroll is drawn. The warm grey of the two stones and the depth of the soot: the guide book of 1893 says which was paler and how black it had turned, and no colour picture exists. The doors and steps inside the arches, and the back wall of each portico. The court wall of City Hall behind its corner pier. The pictures of 1884 and 1898 show the pier turning onto the court at Washington Street and plain wall behind it, without detail. The Randolph Street corner is drawn the same way, and no picture shows it. The Randolph Street ends, where the one picture is too small for detail, repeat the Washington Street ends.
+**How to resolve:** Compare construction drawings and photographs of the court, the roofs and the Randolph Street side.
+**Ticket:** T-4936.
+**Recorded:** 2027-01-02.
+
+### L-1893-downtown-whitechapel-4936 — The Whitechapel Club in 1893
+
+**Decision:** Show the club’s house on Calhoun Place with its bar and ground floor rooms.
+**Evidence:** 173 Calhoun Place, the alley between Washington and Madison west of LaSalle. The pictures and plans are named in `data/city_places_1893/whitechapel_club_1893.json` and compared with the model in `docs/RESEARCH/photo-match/whitechapel_club_1893`.
+**What is reconstructed:** The alley front. Its width, height, setback and two windows a floor come from the 1906 insurance map, drawn fourteen years after the club came. The place of the door, the window heads, the brick colour and the cornice are chosen. The iron straps and studs on the door. An account gives wrought iron to the club's first door, at Koster's; the oak door of this house is described without them. The lamp beside the door and the painted number 173. The address is in the club's own letter; neither fitting is described. The drawing of the raven and the pen. Only the subject of the glass was written down. The sitting room has the tables, windows and wall trophies of the one photograph, which shows the first clubroom behind Koster's saloon. What came to this house and where it hung is not recorded in detail. The fireplace comes from a sketch of the first rooms, made in 1890. The library was on the second floor. Its shingled walls and the coffin-shaped table are drawn in the back room on the ground floor, so that a visitor can reach them without stairs. The upper floor is not built inside. Sizes and colours of the rooms, the buffet's fittings and the passage between them. The red and black of the buffet were written down. Left out on purpose: skulls, skeletons, nooses, the horned mask of the 1890 sketch, and the Native belongings that hung in the library.
+**How to resolve:** Look for a picture of the alley front or the rooms of 1892 to 1894.
+**Ticket:** T-4936.
+**Recorded:** 2027-01-02.
+
+### L-1893-districts-ground-4935 — The flat ground of Englewood, Ashland Boulevard and the stock yards
+
+**Decision:** Give each of the three districts one flat grade: 5.0 m at 63rd and Wallace, 3.9 m at Ashland and Jackson and 3.6 m at the stock yards gate, above the working zero. Cut the carriageways and the tracks 0.15 to 0.3 m under the walks.
+**Evidence:** The elevation readings of the US Geological Survey’s 3D Elevation Program at the crossings, which differ by less than 0.7 m inside each district. The street lines are the Census Bureau’s, which the 63rd, Lowe, Parnell, Ashland and Jackson centrelines of the period plans fit within 4 m, and the outline of the stock yards gate, which still stands.
+**What is reconstructed:** That the ground of 1893 lay where today’s does. The depth of the carriageways is read from the height of a curb in photographs of 1895 and applied to every street. North of 63rd Street the walk lies 0.43 m lower, as the photographs of 1895 show at the corner, and the whole block north of it is lowered with it. The lake stage is carried from the downtown scene; no open water lies in these districts.
+**Covers:** `terrain.e1893_englewood.graded_ground`, `terrain.e1893_englewood.lake_surface`, `terrain.e1893_ashland.graded_ground`, `terrain.e1893_ashland.lake_surface`, `terrain.e1893_stock_yards.graded_ground`, `terrain.e1893_stock_yards.lake_surface`.
+**How to resolve:** Read the city’s street grade ordinances of the 1880s for these crossings.
+**Ticket:** T-4935.
+**Recorded:** 2027-01-02.
+
+### L-1893-districts-fabric-4935 — The streets, houses, people and animals round the modelled buildings
+
+**Decision:** Stand a plain building on every outline of the period plans that no modelled building replaces: 484 outlines in Englewood and 119 on Ashland Boulevard. Carry the houses on past the plans in the usual lots, so the streets do not end in a field.
+**Evidence:** Englewood’s outlines, storeys and walls are those of the Sanborn sheets of 1895. Ashland’s are those of 1917, kept where the atlas of 1886, a view of 1898 or the form of the house allows 1893. The yards’ tracks, poles and crossing gates follow photographs of 1893 and 1895.
+**What is reconstructed:** Every front, door, window, roof slope, cornice, porch rail, chimney and colour of these buildings. Widths of walks and carriageways, plank walks on Halsted Street and at the tracks, fences, lumber piles, trees, lamps past the one in the photograph, and poles past those in the photographs. The row of shops on the east side of Halsted Street and all houses beyond the plans, whose streets follow today’s lines. Some buildings drawn in 1895 may not have stood in July 1893. The people on the walks wear the fair visitors’ clothes; their number and ways are chosen. Where each animal stands in the pens, and its coat, are chosen. Wagons, streetcars and trains are left out.
+**How to resolve:** Read building permits and the 1892 atlas for the lots, and photographs of 63rd Street and Ashland Boulevard for the fronts.
+**Ticket:** T-4935.
+**Recorded:** 2027-01-02.
+
+### L-1893-holmes-building-4935 — H. H. Holmes’s building at 63rd and Wallace
+
+**Decision:** Show the outside of the three-storey block as it stood before the fire of August 1895. Show no rooms: the stories of a maze inside come from the newspapers of 1895 and are disputed.
+**Evidence:** 701-703 W. 63rd Street (601-603 in the numbering some accounts use). The pictures and plans are named in `data/city_places_1893/holmes_building_1893.json` and compared with the model in `docs/RESEARCH/photo-match/holmes_building_1893`.
+**What is reconstructed:** The cornice, the friezes and the metal of the top storey: gone in the photographs of 1895, drawn from photographs of the 1930s. Their foot meets the brick where it stops in 1895, but they may be a repair made after the fire. The name on the corner frieze is unknown and the frieze is left blank. E. H. ROBINSON, DRUGGIST is lettered on the corner windows as it was in August 1895. Geyer’s book puts Robinson there in the summer of 1893; the lettering is carried back from that. JEWELRY on the awning is also carried back from 1895. Holmes opened a jewelry counter in this store in 1890. RESTAURANT on the windows of 703: the Tribune reported a large restaurant on the ground floor in March 1893. Which shop it had, its sign and the half curtains in its windows are guesses. The signs of the Wallace Street shops in 1895 (garbage and ash boxes, carpet renovators) are left off; nobody recorded their tenants for July 1893. All colours: the photographs give greys. Red brick, cream metal, brown shop fronts and pale stone are chosen. The west and south walls’ windows, the roof, its skylight and one chimney: no picture shows them. Goods in the windows.
+**How to resolve:** Find a photograph taken before the fire, the building permit, or a directory of the 1893 shops.
+**Ticket:** T-4935.
+**Recorded:** 2027-01-02.
+
+### L-1893-holmes-row-4935 — The shops beside the Holmes building
+
+**Decision:** Show the one-storey frame shops of 705 to 715 West 63rd Street and the two brick flats on Wallace Street behind.
+**Evidence:** 705-715 W. 63rd Street and 6310-6312 Wallace Street. The pictures and plans are named in `data/city_places_1893/holmes_row_1893.json` and compared with the model in `docs/RESEARCH/photo-match/holmes_row_1893`.
+**What is reconstructed:** GREGSON on the board of 705 is carried back from 1895; who kept the shop in July 1893 is not recorded. The rest of the name on the board is hidden by poles and is left off. The saloon signs on the brick row (B. M. Gookin, Val. Blatz table beers) are of August 1895 and are left off in 1893. The fronts, heights and colours of 707 to 715: the insurance sheet gives one storey, frame, and a store in each. The backs, the roofs, the galleries’ railings and stairs, and the chimneys. The two-storey galleries themselves are on the insurance sheet. All colours and the goods in the windows.
+**How to resolve:** Find a street view along 63rd or a directory of the shopkeepers for 1893.
+**Ticket:** T-4935.
+**Recorded:** 2027-01-02.
+
+### L-1893-holton-drugstore-4935 — Dr. Holton’s old drugstore
+
+**Decision:** Show the two-storey frame store on the north-west corner as the drugstore writers place there, and say on its card that the corner is not proved.
+**Evidence:** 700 W. 63rd Street, with 6254 Wallace Street behind. The pictures and plans are named in `data/city_places_1893/holton_drugstore_1893.json` and compared with the model in `docs/RESEARCH/photo-match/holton_drugstore_1893`.
+**What is reconstructed:** The corner. Modern accounts say the north-west one; the 1885 directory, as quoted, says only 63rd at Wallace. That the building on the corner in 1895 is the one Holton used ten years before. The whole shop front under the awning, the corner window and the sign boards. The Wallace Street side, the back, the roof and the chimneys. No sign: the store’s keeper in July 1893 is not recorded. The drawing can letter it as Holton’s for 1886 (state drugstore_1886) and as the WEISZ BAZAAR of August 1895 (state aug_1895). The last three letters of BAZAAR are read with confidence, the first three are not. The goods in the windows, and every colour.
+**How to resolve:** Find the lot in a deed, a directory with a house number or a map of the 1880s.
+**Ticket:** T-4935.
+**Recorded:** 2027-01-02.
+
+### L-1893-harrison-house-4935 — Mayor Carter Harrison’s house
+
+**Decision:** Show the house, its belvedere, porches, fence and grounds at 231 Ashland Boulevard.
+**Evidence:** 231 Ashland Boulevard (old numbering). The pictures and plans are named in `data/city_places_1893/harrison_house_1893.json` and compared with the model in `docs/RESEARCH/photo-match/harrison_house_1893`.
+**What is reconstructed:** The slope of the main roof, which both pictures hide behind the eave. The rear wall, the rear wing and its windows: the photograph shows only a strip of the wing beside the side porch. The coach house on the alley: a house of this size kept horses and no map found shows its stable; place, size and brick are chosen from the stables of the neighbouring lots on the 1917 insurance sheet. The depth of the house (14 m): from the proportions of the Inter Ocean plan and the two window pairs on the north side in Harper’s Weekly. The side porch’s depth, and the south wall behind the trees. The colours: cream painted brick, drab trim and grey stone, chosen to give the photograph’s greys. The fence on Jackson repeats the one on Ashland; the board fences at the alley are chosen. The chimneys follow the drawing; the photograph hides both behind leaves. The walks away from the gate beyond what the photograph shows.
+**How to resolve:** Find a view from Jackson Boulevard or the alley, or an atlas plate of the 1890s.
+**Ticket:** T-4935.
+**Recorded:** 2027-01-02.
+
+### L-1893-stock-yards-gate-4935 — The Union Stock Gate
+
+**Decision:** Show the limestone gate with its iron grille, turrets and the police station on its south end.
+**Evidence:** Exchange Avenue at the east line of the yards. The pictures and plans are named in `data/city_places_1893/stock_yards_gate_1893.json` and compared with the model in `docs/RESEARCH/photo-match/stock_yards_gate_1893`.
+**What is reconstructed:** The backs of the police station, hidden in both photographs. The colours of stone, slate and ironwork, chosen to give the photographs’ greys. The carved panel under the oriel: the 1891 picture shows marks, not their pattern. The vine on the north end is drawn from the 1891 picture’s dark edge; its kind is a guess.
+**How to resolve:** Find a view from inside the yards taken before the station came down.
+**Ticket:** T-4935.
+**Recorded:** 2027-01-02.
+
+### L-1893-stock-yards-exchange-4935 — The Exchange Building at the stock yards
+
+**Decision:** Show the brick Exchange with its stepped gables and rear wings.
+**Evidence:** Exchange Avenue, Union Stock Yards. The pictures and plans are named in `data/city_places_1893/stock_yards_exchange_1893.json` and compared with the model in `docs/RESEARCH/photo-match/stock_yards_exchange_1893`.
+**What is reconstructed:** The rear wings: storeys and outlines from the atlas; windows, eaves and chimneys chosen. The words LIVE STOCK COMMISSION on two boards: the photographs show boards with lettering too small to read. The colours of brick, slate and trim. The flag’s lie on its pole.
+**How to resolve:** Find photographs of the rear or the firm names on the boards.
+**Ticket:** T-4935.
+**Recorded:** 2027-01-02.
+
+### L-1893-stock-yards-pens-4935 — The pens of the Union Stock Yards
+
+**Decision:** Show the pens, lanes, sheds, elevated drives and water tower where the atlas of 1891 puts them, with cattle and hogs in about two thirds of the pens. The cattle and pigs wear the bodies made for the 1871 town. The sheep pens stand empty because no sheep has been modelled.
+**Evidence:** Union Stock Yards, Town of Lake. The pictures and plans are named in `data/city_places_1893/union_stock_yards_1893.json`.
+**What is reconstructed:** Which fences had gates, apart from those in the 1893 photograph. How many animals stood in each pen: chosen so that about two thirds of the pens are in use. Hogs in the roofed pens and sheep in the open ones by the sheep houses: the atlas marks the fences and roofs, not the stock. The covered drives: lines and roofs from the atlas, framing from cards of about 1905 to 1910. The water tower: place, breadth and height from the atlas, head and bands from cards; the stack beside it stood by 1891 and its height is a guess. The sheep houses, scale houses, offices and sheds: outlines and storeys from the atlas, walls and windows chosen. The loading chutes: one to each shipping pen, in a common form. Weathered grey-brown for all boards.
+**How to resolve:** Find a yard plan of 1893 or a day’s receipts by division, and model a sheep.
+**Ticket:** T-4935.
+**Recorded:** 2027-01-02.
+
+### L-1893-stock-yards-town-4935 — Exchange Avenue and the sales stables
+
+**Decision:** Show the offices and sales stables inside and outside the gate at the atlas’s outlines.
+**Evidence:** Exchange Avenue and Dexter Park Avenue. The pictures and plans are named in `data/city_places_1893/stock_yards_town_1893.json`.
+**What is reconstructed:** All openings, cornices, doors and colours. The wording of the signs: the names are the atlas’s, the boards are not recorded.
+**How to resolve:** Find photographs of Dexter Park Avenue before 1900.
+**Ticket:** T-4935.
+**Recorded:** 2027-01-02.
+
+### L-1893-transit-house-4935 — The Transit House
+
+**Decision:** Show the brick hotel on Halsted Street with its porch and cupola.
+**Evidence:** Halsted Street at the Union Stock Yards. The pictures and plans are named in `data/city_places_1893/transit_house_1893.json` and compared with the model in `docs/RESEARCH/photo-match/transit_house_1893`.
+**What is reconstructed:** The north and west sides, the dining room, laundry and kitchens: outlines and storeys from the atlas, openings chosen. The ridge chimneys follow the lithograph of 1866 and one of the two cards; the other card was retouched and has none. The colours: the cards are tinted by hand.
+**How to resolve:** Find a view from the north or the west.
+**Ticket:** T-4935.
+**Recorded:** 2027-01-02.
+
+### L-1893-packing-houses-4935 — The packing houses
+
+**Decision:** Show the packing plants west of the pens as plain brick and frame blocks at the atlas’s outlines and storeys.
+**Evidence:** Packers Avenue, Town of Lake. The pictures and plans are named in `data/city_places_1893/stock_yards_packing_1893.json`.
+**What is reconstructed:** Windows, doors, roof houses and colours of every building. Small sheds, tanks, chutes and bridges between the plants are left out. Stack heights are judged from the atlas’s drawings.
+**How to resolve:** Find dated views of the Armour and Swift plants.
+**Ticket:** T-4935.
+**Recorded:** 2027-01-02.
+
+### L-1893-district-transport-4935 — The street cars, wagons, carriages and trains of Englewood, Ashland Boulevard and the stock yards
+
+**Decision:** Run the Chicago City Railway's electric cars on 63rd Street, each a closed motor car with a closed trailer, on two tracks under a bare overhead wire. Run delivery wagons, buggies and a farm wagon on 63rd Street and the side streets, and passenger and freight trains on the tracks in Wallace Street, whose gates come down before each one. Run private carriages and buggies on Ashland Boulevard, with no street cars. Run drovers' and packers' wagons and buggies through the stock yards gate, and draw a cattle train along the shipping pens. This takes the place of the sentence in `L-1893-districts-fabric-4935` that left wagons, street cars and trains out.
+**Evidence:** The Street Railway Review, volume 3 (`street_railway_review_1893`). Its August number has electric cars on 61st and 63rd Streets hauling trailers. Page 671 is a photograph of motor car No. 367 on the 63rd Street line, 9 October 1893. Pages 685 to 688, with readings of 31 July 1893, put eight motor cars and eight trailers on a stretch of line at 63rd Street and Sherman Avenue, now Lowe, one block west of Wallace. The council passed the overhead wire for 63rd Street "to west terminus of tracks" on 23 February 1893 (`chicago_street_railway_ordinance_map_1897`). The insurance sheets of 1895 draw the tracks in Wallace Street, the platform and the street car tracks, and the photographs of 1895 show the gates. The atlas of 1891 draws the tracks by the shipping pens. No source read puts a street railway on Ashland Boulevard.
+**What is reconstructed:** That the electric cars had replaced horse cars west of Wentworth Avenue by 1 July 1893: the sources put them there by 31 July and give no first day. That the trailers were closed: open ones may have run in summer. The cars' lengths, colours, stops and times; only No. 367 has a number, because no other is known. The poles and their spacing. The names, colours and make-up of the trains, how often they ran and where they stopped: no timetable was read. The engines and coaches are those made for the city of 1871, so they are older in form than most of 1893. The shape, paint and number of every wagon and carriage, and the rounds they drive. None carries a name, because no owner is known. Halsted Street's cars at the yards are left out. So is the livestock in the cattle cars. The men on the wagons, cars and engines are anonymous and wear clothes made for the fair's visitors and the town of 1904.
+**How to resolve:** Read the Chicago City Railway's reports and the Englewood newspapers of spring 1893 for the day the electric cars began, a railroad guide of July 1893 for the trains, and the yard company's reports for its engines.
+**Ticket:** T-4935.
+**Recorded:** 2027-01-02.
+
+### L-1893-jaunt-devil-white-city — Where the Englewood story is told
+
+**Decision:** Tell the Holmes story at eight places round 63rd and Wallace. The street corner, the shop windows and the stair door are chosen because each faces what its part of the story describes. Nobody takes the part of Holmes or of anyone who died.
+**Evidence:** The events follow the Chicago Tribune of 31 March 1893, Detective Geyer's book of 1896, the New York Times of 8 May 1896 and Holmes's own book where he is quoted as a liar. Each claim names its source in the jaunt.
+**What is reconstructed:** The standing places and the order of the walk. The rooms upstairs and the cellar are told and never shown, because the newspaper plans of them disagree and were drawn to sell papers.
+**How to resolve:** A police or court plan of the second floor made in July 1895 would let the rooms be drawn.
+**Ticket:** T-4955.
+**Recorded:** 2027-01-02.
+
+### L-1893-jaunt-building-the-impossible — Where the story of the builders is told
+
+**Decision:** Tell Burnham and Root's story in two parts, downtown and in Jackson Park. The meetings of 1891 are told at the buildings where they took place, which stand as they were in 1893. Burnham's log headquarters is told from the Wooded Island, where nothing of it is drawn, and his later office from the corner of the Service Building.
+**Evidence:** Charles Moore's life of Burnham, Harriet Monroe's life of Root, Rossiter Johnson's history and the President's report. Each claim names its source in the jaunt.
+**What is reconstructed:** The standing places. The Shanty was gone by the summer of 1892 and no plan gives its position, so none is claimed.
+**How to resolve:** A dated plan or photograph of the working yards of 1891 would place the headquarters.
+**Ticket:** T-4955.
+**Recorded:** 2027-01-02.
+
+### L-1893-jaunt-last-days — Where the last days of the fair are told
+
+**Decision:** Tell the Cold Storage fire, Chicago Day and the closing in the park, and the murder of Mayor Harrison at his own gate on Ashland Boulevard. The fire and the shooting are told at the places where they happened. The buildings stand unburnt and the house is quiet.
+**Evidence:** Rossiter Johnson's history, the New York Times of 29 October 1893 and the Chicago Tribune of 1893 and 1894. Each claim names its source in the jaunt.
+**What is reconstructed:** The standing places, the weather and the hour of stops whose sources give only a day.
+**How to resolve:** The coroner's record would settle where in the Harrison hall each man stood.
+**Ticket:** T-4955.
+**Recorded:** 2027-01-02.
+
+### L-1893-van-buren-viaduct-4954 — The way over the tracks to the fair trains
+
+**Decision:** Draw a plank ramp, a span over the Illinois Central tracks, stairs to the platforms and a pier with sheds at the foot of Van Buren Street.
+**Evidence:** One photograph held by the Wisconsin Historical Society, WHi-80820, looked at on its own page and not copied. Johnson records the viaduct, the pier and its sheds. The President's report counts the trains.
+**What is reconstructed:** Every size, the slope of the ramp, the spacing of the stairs, the whole pier and the place of the long building with its row of posts. Colours, sign wording and the choice of flags are estimates.
+**How to resolve:** The Illinois Central's own drawings or a second photograph from the lake would give the span and the pier.
+**Ticket:** T-4954.
+**Recorded:** 2027-01-02.
+
+### L-1893-art-institute-4954 — The World's Congress building and its two halls
+
+**Decision:** Draw the building on Michigan Avenue as it stood in the summer of 1893, without the bronze lions of 1894, with the temporary halls of Columbus and Washington behind it.
+**Evidence:** The photograph of 1893 in Johnson's fourth volume, the plans in the Inland Architect of December 1893 and the Art Institute's own account of its early years.
+**What is reconstructed:** The shade of the stone, the door leaves and what shows through the glass. The carved panels follow the Parthenon frieze they copy, with simpler figures. The north side repeats the south. No picture shows the court walls or the outside of the two halls. The frieze carries no names because the picture is too small to read.
+**How to resolve:** A larger print of 1893 would give the names, and a view from the tracks would give the halls.
+**Ticket:** T-4954.
+**Recorded:** 2027-01-02.
+
+### L-1893-dearborn-station-4954 — The clock tower at the foot of Dearborn Street
+
+**Decision:** Draw Dearborn Station with the steep roofs and tower top it lost after the fire of 1922, and its long shed behind.
+**Evidence:** Two views of 1885, a Library of Congress negative made between 1910 and 1920 and used for the shape of the 1885 building only, Rand McNally's guide of 1893 and the federal survey of the train shed.
+**What is reconstructed:** Parts of the west side on Custom House Place, every south wall, the tracks and the platforms. The shed takes its section from a survey made after it was altered and its 600 ft length from the guide. The shades come from two hand tinted views.
+**How to resolve:** A view from the south or the railroad's drawings would settle the back of the station.
+**Ticket:** T-4954.
+**Recorded:** 2027-01-02.
+
+### L-1893-service-building-4954 — Burnham's office building in the park
+
+**Decision:** Draw the Service Building from its two photographs, with the court and its steps, and carry the photographed rhythm round the sides nobody photographed.
+**Evidence:** Rossiter Johnson's first volume, the plates at pages 368 and 376. Both cameras were solved against the traced outline.
+**What is reconstructed:** The far half of the east front, the west and north fronts, most of the court, the width of the carriage entrance, the hue of the paint, and the second wire and the posts that hold the arc lamp.
+**How to resolve:** Another view of the yard or the working drawings would give the west and north fronts.
+**Ticket:** T-4954.
+**Recorded:** 2027-01-02.
+
+### L-steps-and-passing-4956 — Your own footsteps, and teams heard going by
+
+**Decision:** Sound the visitor's own steps, and the two nearest walkers', by the ground covered and what is underfoot, and let a team's wheels and hoofs move across, swell and trail off as it passes.
+**Evidence:** None of the town's own sound survives. Seven modern CC0 recordings of one person walking, with their licences in `assets/audio/catalog.json`.
+**What is reconstructed:** Modern recordings stand for period shoes and ground: wet grass for prairie and lawn, concrete for stone, brick and asphalt. Stride, levels, and when snow or mud is heard are our choices. One wagon recording, filtered, stands for wheels on every street; its harness and wheels also stand for 1871's horse cars and carriages.
+**How to resolve:** Recordings of period shoes and iron tyres on plank, wood block, macadam and stone.
+**Ticket:** T-4956.
+**Recorded:** 2027-01-02.
+
+### L-street-dust-4957 — Street dust, puddle spray and 1904's haze
+
+**Decision:** Raise low dust behind hooves and wheels on dry earth, throw drops from drawn puddles, and lay a thin coal haze along Prairie Avenue in 1904.
+**Evidence:** Dust rises only where the scene already draws earth, macadam or cinders, and spray only from the puddles of L-weather-auto-4035. No source measures either.
+**What is reconstructed:** The amount, height, colour and life of the dust, the size of the splashes, where water stands on 1933's asphalt, and the density and colour of 1904's haze.
+**How to resolve:** Dated photographs of teams on each street in dry and wet weather, and of Prairie Avenue looking down its length about 1904.
+**Ticket:** T-4957.
+**Recorded:** 2027-01-02.
+
+### L-street-neighbours-4740 — Who looks like whom on a walk, and how parties and queues keep apart
+
+**Decision:** Amends L-1871-street-crowd-4141, L-1933-fair-people-dress, L-1933-gate-queues-4575 and L-human-tasks-3553. Dress dealt to unnamed people is dealt so that neighbours differ. Recorded people keep their own look.
+**Evidence:** The dress itself stays as those entries record it. No source says who walked beside whom.
+**What is reconstructed:** Which townsperson's dress an unnamed 1871 passer-by wears, which outfit a 1933 visitor wears, the spacing of parties, the order of turns at marbles and the pace of the ticket queue.
+**How to resolve:** Street photographs close enough to read the dress of a whole passing crowd.
+**Ticket:** T-4740, T-4742.
+**Recorded:** 2027-01-02.
+
+### L-rider-mount-4737 — Riders getting on and off their horses
+
+**Decision:** Draw the whole move for the visitor's rider and, now and then, for a rider in town.
+**Evidence:** How any rider here got up and down is not recorded. The move follows ordinary horsemanship.
+**What is reconstructed:** The move (near side, left foot in the stirrup, right leg over), its timing, the town riders' stops and how a skirt lies astride. Side-saddle riders are drawn stepping up unaided; a block or a helper's hand was usual.
+**How to resolve:** A period riding manual for each year's saddle and habit.
+**Ticket:** T-4735, T-4737.
+**Recorded:** 2027-01-02.
+
+### L-brougham-inside-4736 — The Glessner brougham seen from its seat
+
+**Decision:** Adds to L-glessner-ride-3557. Close the cab's corners, show its drab brown lining and make its glass clear, the back windows kept as glass (the owner, 2027-01-01).
+**Evidence:** The coach's outside is as L-glessner-ride-3557 records. No view of its inside is known.
+**What is reconstructed:** The window frames, quarter linings and seat board that close the cab, what its glass mirrors, and the light the lining takes from the seat.
+**How to resolve:** A photograph of the inside of this brougham or of another by its maker.
+**Ticket:** T-4736.
+**Recorded:** 2027-01-02.

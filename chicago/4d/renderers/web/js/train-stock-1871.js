@@ -322,7 +322,7 @@ export function wheelsetGeometry({ fine = false } = {}) {
 }
 
 /** A link-and-pin drawhead at the end s (+1 front, -1 back) of a car whose end is ze; `link` adds the link. */
-function drawhead(B, s, ze, y = 0.98, link = true) {
+export function drawhead(B, s, ze, y = 0.98, link = true) {
   B.box(-0.13, y - 0.1, ze - s * 0.32, 0.13, y + 0.1, ze - s * 0.02, P.iron);
   B.box(-0.09, y - 0.07, ze - s * 0.02 - 0.0, 0.09, y + 0.07, ze + s * 0.04, P.iron);
   B.cyl('y', 0, ze - s * 0.12, y + 0.1, y + 0.2, 0.025, 0.025, P.iron, 5);       // the pin
@@ -772,7 +772,7 @@ export function tenderGeometry({ fuel = 'wood', brakeSides = 12, round = 0 } = {
 // ---- the cars --------------------------------------------------------------------------------
 
 /** Queen posts and truss rods under a car body whose sills are at y and end at ±zb. */
-function underframe(B, zb, y = 1.02) {
+export function underframe(B, zb, y = 1.02) {
   const zq = zb * 0.36, yq = y - 0.46;
   for (const s of [-1, 1]) {
     const x = s * 0.6;
@@ -1023,7 +1023,7 @@ export function flatGeometry(load = null, { round = 0 } = {}) {
 // Past MID_M a car is these: its body, roof and ends, the windows or door as flat faces, its trucks with their
 // wheels cast in (a car this far off shows no turn of a wheel), a few hundred triangles; the yards hold hundreds.
 
-function midTrucks(B, zt, wb) {
+export function midTrucks(B, zt, wb) {
   for (const z of [zt, -zt]) {
     for (const s of [-1, 1]) {
       const lo = Math.min(s * (GAUGE_HALF + 0.12), s * (GAUGE_HALF + 0.19)), hi = Math.max(s * (GAUGE_HALF + 0.12), s * (GAUGE_HALF + 0.19));
