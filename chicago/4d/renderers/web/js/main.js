@@ -6285,7 +6285,7 @@ async function boot() {
         // Kevin 2026-12-07: a greeting the visitor asked for is answered beside an open card.
         busy: (kind) => !!api.narration?.voice?.() || (kind !== 'tell' && kind !== 'greet' && (!!conversation || !!api.tales?.card?.open || !!api.tales?.askCard?.open))
           || (daysScene === '1812' && api.jaunts?.state?.jaunt?.id?.startsWith('battle-of-fort-dearborn'))
-          || (daysScene === '1871' && !(conversation && kind === 'tell') && (Number.isFinite(fireState.engine?.minute) || !!api.postFire?.active)),
+          || (daysScene === '1871' && !((conversation || api.tales?.card?.open) && kind === 'tell') && (Number.isFinite(fireState.engine?.minute) || !!api.postFire?.active)),
         host: (id) => !!api.jauntHosts?.active?.includes?.(id),
         onCaption: ({ actor, text }) => hud.say(`${actor?.person?.name ?? 'Someone'}: “${text}”`, 4200) });
     }).catch(() => { api.streetTalk = null; });
@@ -11207,6 +11207,25 @@ async function boot() {
   // stories, questions and cards (tale-teller.js and four more modules), loads the first time a
   // visitor asks: the 1835 first visit never did, and paid for all five at boot.
   let talesLoad = null;
+  async function enablePersonSpeech() {
+    gesture.unlockAudio();
+    for (const key of [MUTE_KEYS.all, MUTE_KEYS.narration]) if (isMuted(soundNow().current, key)) flipSoundKey(key);
+    (await loadSound())?.sync();
+    await api.streetTalkReady;
+  }
+  async function personSpeechProfile(thing, model, lib) {
+    const { speakerContext } = await import('./encounter.js');
+    const { sex, age, child, toddler } = speakerContext({ thing, model, lib, scene: YEAR,
+      routine: residentRoster?.get(thing.personId ?? thing.actor?.personId)?.routine, date: world.sunDate ?? loaded.scene.target_date });
+    return { sex, age, child, toddler };
+  }
+  function greetPerson(thing) {
+    const id = thing.personId ?? thing.actor?.personId;
+    api.streetTalk?.greet(id, thing.actor ?? null, async () => {
+      const [lib, model] = await Promise.all([conversationLibrary(), id && conversationModel(id)]);
+      return personSpeechProfile(thing, model, lib);
+    });
+  }
   api.loadTales = () => talesLoad ??= import('./tale-teller.js').then(({ createTaleTeller }) => (api.tales = createTaleTeller({
     interactions: {}, // main.js extends the Interact engine itself, below
     scene: YEAR, base: new URL('tales/', resolveBases().dataBase).href,
@@ -11215,6 +11234,9 @@ async function boot() {
     find: (id) => { void findSceneDirectoryPerson(id); },
     // T-3929: Ask your own question answers from the person's record, the card's own model.
     record: (id) => personRecordModel(id),
+    soundOn: () => !!api.sound?.speech?.audible,
+    enable: enablePersonSpeech,
+    cast: personSpeechProfile,
     // T-3553: told aloud in their street voice, where the words are recorded (1904, 1871).
     voice: () => api.streetTalk ?? null }))).catch((error) => { talesLoad = null; throw error; });
   if (residentStories) interactions.extend?.((thing, actions) => withStory(thing, actions,
@@ -11236,7 +11258,7 @@ async function boot() {
   // T-3812: someone greeted answers aloud, where their scene has street talk (1904). After the
   // story's extension, so Tell me a story's own wave (Greet's first beat) stays silent.
   interactions.extend?.((thing, actions) => (thing?.kind !== 'person' || !Array.isArray(actions) ? actions : actions.map((a) => (a.id !== 'greet' ? a : {
-    ...a, steps: (a.steps ?? []).map((st, i) => (i ? st : { ...st, run(t) { st.run?.(t); if (t === 0) api.streetTalk?.greet(thing.personId ?? thing.actor?.personId, thing.actor ?? null); } })) }))));
+    ...a, steps: (a.steps ?? []).map((st, i) => (i ? st : { ...st, run(t) { st.run?.(t); if (t === 0) greetPerson(thing); } })) }))));
   function inReach(thing) {
     const { e, n, flying } = walker.state;
     if (flying) return false;
@@ -11606,11 +11628,7 @@ async function boot() {
         reachable: () => canConverse(thing), onClose: finish,
         soundOn: () => !!api.sound?.speech?.audible,
         volume: () => api.sound?.speech?.volume ?? 1,
-        enable: async () => {
-          gesture.unlockAudio();
-          for (const key of [MUTE_KEYS.all, MUTE_KEYS.narration]) if (isMuted(soundNow().current, key)) flipSoundKey(key);
-          (await loadSound())?.sync();
-        },
+        enable: enablePersonSpeech,
         guide: dest => guideMe.start(dest),
         canFind: id => !!placedInTown(id),
         find: id => { void findSceneDirectoryPerson(id); },

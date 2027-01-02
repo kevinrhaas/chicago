@@ -61,6 +61,7 @@ dialog.encounter[open] { display: flex; flex-direction: column; }
 .ec-history summary { padding: 10px 0; cursor: pointer; }
 .ec-history .ec-past { border-left: 2px solid var(--edge); padding-left: 10px; overflow-wrap: anywhere; }
 .encounter .ec-you { font-weight: 600; margin: 3px 0 -5px; overflow-wrap: anywhere; }
+.encounter .ec-alternate { color: var(--ec-brass); font-size: .90em; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .ec-notice { font-size: .9em; color: var(--ec-brass); }
 .encounter .ev-progress + p { color: var(--ink-dim); margin: 4px 0 8px; }
 .ec-others { font-size: .95em; }

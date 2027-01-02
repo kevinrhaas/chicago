@@ -10,9 +10,11 @@ These are controlled WebGL studies. Whole-scene frame time and on-device appeara
 
 Talk now opens a live exchange in all seven scenes. The Pack keeps clues, witnesses and returns by district. The Sauganash Hotel example exercises directions to the Forks, a folded-paper puzzle and a request to carry goods. [Street conversations](PEOPLE-ENCOUNTERS.md) describes the library, the optional local speech service and the tests.
 
+T-4939 restores complete original recordings in Talk and adds playback controls to biography cards. A simulated browser reader covered 8,279 personal biographies and 397 town stories in the four resident scenes on their starting dates. The test compared text, voice profiles and playback rates. Chromium also played sample biographies in all four years. Free chat needs the optional browser cast for speech. Live generation in the original ElevenLabs voices remains unavailable.
+
 Local Chromium on a Mac completed the 1835 exchange and accepted the job at 1280 and 390 px. The smaller run emulated touch. All 1,004 clips played with measurable audio and mouth animation at both widths. The static survey exercises 8,966 speaker cases across the seven scenes. A separate test assigns a playback path to 8,678 speaker rows, including 349 without a street mapping. These are assignments to shared voices. The tests do not establish the historical sound or identity of any speaker.
 
-Verification still needed includes physical phones, the production media origin, language and cultural review, sustained crowd performance and every individual transition between work and conversation. The dialogue is scripted. Typed questions use local rules and the game records. See L-people-encounters for the reconstruction limits.
+Verification still needed includes physical phones, the production media origin, language and cultural review, sustained crowd performance and every individual transition between work and conversation. Written exchanges use local rules and the game records. Optional Free chat can generate dialogue on the device. See L-people-encounters for the reconstruction limits.
 
 ## Smoke at the rim and wheel travel on bends (T-4913, T-4914)
 

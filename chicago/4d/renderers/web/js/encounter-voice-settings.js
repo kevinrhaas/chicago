@@ -73,14 +73,14 @@ export function voiceSettings({ make, button, body, answer, audio, interrupt, re
           if (valid()) message('Voices off. Check this browser’s site data to clear saved files.');
         }
       }
-      let text = 'Each person keeps the same voice for stories and Free chat. Speech stays on this device.';
+      let text = 'Use one browser voice for all their replies, including Free chat. It replaces the recorded performer. Speech stays on this device.';
       const choices = [];
       if (mode === 'unavailable') text = 'Natural voices need a supported browser and a secure connection.';
       else if (downloading) {
         text += ' The browser can save the files.';
         choices.push(button('ec-get-voice', 'Download · ' + engine.downloadMB + ' MB', enable));
       } else if (on) {
-        text = 'Natural voices are on for all conversations. You can switch back to recordings and captions.';
+        text = 'Natural voices are on. Switch back to hear original recordings where available. Other replies have captions.';
         choices.push(button('ec-get-voice', 'Replay', enable));
       } else choices.push(button('ec-get-voice', 'Use saved voices', enable));
       if (on) choices.push(button('ec-recordings', 'Recordings only', () => disable(false)));

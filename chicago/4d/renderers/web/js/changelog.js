@@ -1,4 +1,20 @@
 export const CHANGELOG = [ // newest first
+  { v: 4481, ts: '2027-01-02T02:21:43.694Z', date: 'Jan 1, 2027, 8:21 PM CT', title: 'Talk brings back familiar voices', kind: 'fix',
+    items: [
+      'Hear original greetings and answers when a recording is available.',
+      'Listen to a whole biography, stop it or hear it again.',
+      'Choose Natural voices to keep one speaker through stories, questions and Free chat.',
+    ] },
+  { v: 4480, ts: '2027-01-02T01:37:24.898Z', date: 'Jan 1, 2027, 7:37 PM CT', title: 'Working waistcoats fit the shoulder like real ones', kind: 'fix',
+    items: [
+      'The cloth runs unbroken from chest to back, ends at the shoulder joint, and has smooth, rounded armholes.',
+      'The shirt shows smooth in the armhole, and a check runs evenly down the sleeve.',
+    ] },
+  { v: 4479, ts: '2027-01-02T00:38:29.862Z', date: 'Jan 1, 2027, 6:38 PM CT', title: 'Ridden horses stand on the road in every year', kind: 'fix',
+    items: [
+      'A saddle horse\'s hooves now meet the ground at a walk, a trot and a stand.',
+      'The 1904 groom and coachman keep to the carriageway instead of cutting across the parkway.',
+    ] },
   { v: 4478, ts: '2027-01-02T00:28:54.097Z', date: 'Jan 1, 2027, 6:28 PM CT', title: 'Bicycle repairs on Madison and homes near Prairie Avenue', kind: 'improvement',
     items: [
       'Find the repair shop by its spoked wheel. Select the furnished rooms on Van Buren or follow two warehouse fronts around their corners.',

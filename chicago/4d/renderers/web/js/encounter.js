@@ -78,11 +78,23 @@ export async function nearbyWitnesses({ scene, contacts, lib, date, fire, loadMo
   return found;
 }
 
+// Keep the choice while the scene is loaded, even if the crowd layer
+// replaces the drawn actor. Never retain an actor or a conversation here.
+const performers = new WeakMap();
+function recordingFor(speech, personId) {
+  if (!speech) return {};
+  if (!performers.has(speech)) performers.set(speech, new Map());
+  const cast = performers.get(speech);
+  if (!cast.has(personId)) cast.set(personId, {});
+  return cast.get(personId);
+}
+
 // The mouth driver for a spoken line is the audio clock. A silent reading has
 // its own score. Neither a late clip nor a cancellation may restart an old reply.
-export function turnPlayer(actor, speech, who, reducedMotion, visitor, meter) {
+export function turnPlayer(actor, speech, who, reducedMotion, visitor, meter, display = {}) {
   const performance = beginPerformance(actor, { reducedMotion, visitor });
   let version = 0, streamed = null;
+  const recording = display.recording ?? {};
   function stop() {
     version++;
     streamed?.abort(); streamed = null;
@@ -130,8 +142,11 @@ export function turnPlayer(actor, speech, who, reducedMotion, visitor, meter) {
         if (streamed === controller) streamed = null;
       }
     },
-    async play(turn, status) {
+    async play(turn, status, switchTo) {
       stop();
+      display.alternative?.(null);
+      // An interrupted or failed switch must leave the previous choice intact.
+      const visit = switchTo ? { source: switchTo } : recording;
       const ticket = version;
       const current = () => ticket === version;
       const { delivery, emotion } = turn;
@@ -149,11 +164,21 @@ export function turnPlayer(actor, speech, who, reducedMotion, visitor, meter) {
           await checkSavedVoices();
           if (!current()) return;
         }
+        const opening = turn.intent === 'greet' && turn.state?.visits > 0 && !turn.state.clue && !turn.state.collected
+          && !who.fire && !turn.young && !who.errand?.complete && !who.errand?.witness;
         const accepted = await speech.speak(who.personId, turn.lines, {
+          visit, opening,
+          onAlternative(source) { if (current()) display.alternative?.(source); },
           actor, sex: who.sex, age: who.age, child: who.child, toddler: who.toddler, delivery, emotion, readFull: true, conversation: true,
-          onStart({ text, duration }) {
+          onStart({ text, duration, source }) {
             if (!current()) return;
             started = true;
+            if (switchTo && source !== 'synthesis') Object.assign(recording, visit);
+            if (opening && source === 'recording' && text && text !== turn.text) {
+              turn.text = text;
+              turn.lines = [text];
+              display.greeting?.(text);
+            }
             performance.speak({ ...turn, text: text || turn.text, duration, voiced: true });
             status('speaking');
           },
@@ -226,7 +251,23 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
     amplitude = value;
     bars.style.transform = 'scaleY(' + (.24 + value * .095) + ')';
   }
-  const player = turnPlayer(actor, speech, who, reducedMotion, where(), meter);
+  const alternate = button('ec-alternate', '', () => {
+    if (closed || !current || !reachable() || !soundOn() || naturalVoiceEnabled()) return;
+    audio.focus({ preventScroll: true });
+    chat.stop();
+    void player.play(current, paintSound, alternate.dataset.source);
+  });
+  alternate.hidden = true;
+  const player = turnPlayer(actor, speech, who, reducedMotion, where(), meter, {
+    recording: recordingFor(speech, personId),
+    greeting(text) { answer.replaceChildren(make('p', '', text)); },
+    alternative(source) {
+      alternate.hidden = !source;
+      if (!source) return;
+      alternate.dataset.source = source;
+      alternate.textContent = source === 'original' ? 'Switch to original voice' : 'Original unavailable · Switch to game recording';
+    },
+  });
   card.setAttribute('aria-labelledby', 'encounter-name');
   const title = make('h2', '', name);
   title.id = 'encounter-name';
@@ -282,7 +323,7 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
   more.setAttribute('aria-controls', actions.id);
   more.setAttribute('aria-expanded', 'false');
   controls.append(audio, more);
-  body.append(history, question, answer, notice, options, actions);
+  body.append(history, question, answer, alternate, notice, options, actions);
   const form = make('form', 'ec-form');
   const input = make('input', '');
   input.type = 'text';
@@ -471,6 +512,7 @@ export function openEncounter({ doc = document, thing, scene, model, lib, date, 
       history.open = false;
     }
     current = turn;
+    alternate.hidden = true;
     proposal = turn.order;
     actions.hidden = true;
     more.setAttribute('aria-expanded', 'false');
