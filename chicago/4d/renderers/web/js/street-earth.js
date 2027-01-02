@@ -71,6 +71,10 @@ export function createStreetEarth({ streets = [], yards = null, cityRows = null,
   }
   const town = lines.length ? roadIndex(lines) : null;
   let city = null;
+  // Both filed while the year loads, not at a team's first step; asked again if they are not in yet.
+  const fileCity = () => { const rows = cityRows?.(); if (rows?.length) city = roadIndex(rows.map(r => ({ a:r.a, b:r.b, half:r.width_m/2, surface:r.surface }))); };
+  fileCity();
+  boards?.(0, 0);
   const ways = [];
   for (const c of grid?.carriageways ?? []) ways.push({ rings:c.quads_local_m ?? [], m:surfaces?.carriageways?.[c.id]?.material });
   for (const a of grid?.alleys ?? []) ways.push({ rings:a.quads_local_m ?? [], m:surfaces?.alleys?.[a.id]?.material, alley:true });
@@ -111,11 +115,8 @@ export function createStreetEarth({ streets = [], yards = null, cityRows = null,
     }
     town?.(e, n, onTown);
     if (cityRows) {
-      if (!city) {
-        const rows = cityRows();
-        if (!rows?.length) return out;
-        city = roadIndex(rows.map(r => ({ a:r.a, b:r.b, half:r.width_m/2, surface:r.surface })));
-      }
+      if (!city) fileCity();
+      if (!city) return out;
       city(e, n, onCity);
       // The laid paving is drawn over the earth where two roadways cross.
       if (paved) { out.dust = 0; out.pool = false; }
