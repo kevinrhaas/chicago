@@ -53,6 +53,24 @@ for (const tier of ['full','light']) {
     assert.ok(roof(.72)>3.1 && roof(.72)<roof(.45) && roof(.45)>4.9,'Shedd roof pitch');
   });
 
+  // In the 1933 aerial, four dark bars cross the pitch of the translucent
+  // lantern. Check that the glass neither reflects like the clear windows
+  // nor covers the joints. The other museum windows keep their own finishes.
+  const courses=new Map();
+  for(const mesh of meshes){
+    const {position,color,aFairFinish}=mesh.geometry.attributes;
+    for(let i=0;i<position.count;i+=3){
+      if(aFairFinish.getX(i)!==6+16*15)continue;
+      const y=position.getY(i)-cornice;
+      assert.ok(y>=2.49 && y<=7.39,'diffusing pane outside Shedd skylight');
+      assert.ok(Math.max(color.getX(i),color.getY(i),color.getZ(i))<.08,'dark glass under the trident');
+      const row=Math.floor((y-2.49)/(4.88/5));
+      courses.set(row,(courses.get(row)??0)+1);
+    }
+  }
+  assert.equal(courses.size,5,'five courses of glass above the drum');
+  for(const count of courses.values())assert.equal(count,8*(tier==='full'?16:4)*2);
+
   const steps=decks.filter(d=>d.kind==='step');
   assert.equal(steps.length,89);
   const forecourt=steps.filter(d=>d.id.startsWith(shedd.id+':forecourt:'));

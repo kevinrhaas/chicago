@@ -426,7 +426,7 @@ function porthole(ctx,face,x) {
     api.vertex(face.xy(x+r*Math.cos(t),d),datum+center+r*Math.sin(t),color);
   }
   for (let i=0;i<n;i++) {
-    const pane=i>n/2?'#172733':'#293c47';
+    const pane=i>=n/2?'#172733':'#293c47';
     point(0,0,.021,pane);point(i,.275,.021,pane);point(i+1,.275,.021,pane);
     const ring=(r,d,a,b,tint)=>{
       point(i,r,d,tint);point(i+1,r,d,tint);point(i+1,a,b,tint);
@@ -470,10 +470,13 @@ function hull(ctx,wing) {
     strip(l,r,datum+h-.54,datum+h-.075,shade);
     strip(l,r,datum+h-.075,datum+h,slate);
     const bays=Math.max(1,Math.round((to-from)/.97)),span=(to-from)/bays;
+    // R-9339 shows thin dark uprights and a bright strip of glazing
+    // below the shadow of the projecting cap. Follow the bend as well
+    // as the straight sides with the same reflective fair glass.
     for(let j=0;j<bays;j++) {
       const x=from+j*span;
-      f.panel(x+.035,x+span-.035,h-.498,h-.11,j%3?'#56606a':'#444d53',.016);
-      if (!light) f.panel(x+.01,x+.036,h-.51,h-.09,'#938572',.027);
+      f.panel(x+.035,x+span-.035,h-.498,h-.252,j%3?'#617c83':'#54646b',.016);
+      if (!light) f.panel(x+.01,x+.036,h-.51,h-.09,'#373e40',.042);
     }
     if(!light && (i===4||i===8)) {
       f.ledge(from,to,h-.54,h-.515,joint,.061);
@@ -711,19 +714,24 @@ function italy(ctx) {
   // seen on the thin side and its two columns from across the avenue.
   const base=hi+.51, roof=top-2.37;
   const tipL=xy(-1.01,2.49), tipR=xy(1.01,2.49);
-  const westFace=frame(tipL,tipR);
-  for (const f of [frame(a,tipL),westFace,frame(tipR,b)]) {
-    const west=f===westFace;
+  // Guide p. 93 and R-9339. The outer column on the north return
+  // catches the sky, the southern return is dark, and the narrow west
+  // glazing reads lightest of all. Tints inferred from the two prints.
+  const bright=['#c1d7ca','#d5ded0'], sky=['#86adbc','#a3cdd0'];
+  const shadeGlass=['#26405a','#39474b'];
+  for (const [f,panes] of [
+    [frame(a,tipL),[shadeGlass,sky]],
+    [frame(tipL,tipR),[bright,bright]],
+    [frame(tipR,b),[['#364c56','#435966'],shadeGlass]],
+  ]) {
     f.panel(0,f.w,base,roof,dark,0);
     for (let j=0;j<4;j++) {
       const y=base+j*(roof-base)/4;
       for (let k=0;k<2;k++) {
         const x=k*f.w/2+.055;
-        // Each of the four main lights has a fine horizontal
-        // transom. Only the narrow west face is bright in R-9339.
         const u=(k+1)*f.w/2-.055, mid=y+(roof-base)/8;
-        f.panel(x,u,y+.078,mid-.024,west?'#91a6ad':'#53616c',.025);
-        f.panel(x,u,mid+.024,y+(roof-base)/4-.078,west?'#acbcc1':'#647482',.025);
+        f.panel(x,u,y+.078,mid-.024,panes[k][0],.025);
+        f.panel(x,u,mid+.024,y+(roof-base)/4-.078,panes[k][1],.025);
         if (!light) f.ledge(x,u,mid-.024,mid+.024,'#353d48',.061);
       }
     }

@@ -1,4 +1,19 @@
 export const CHANGELOG = [ // newest first
+  { v: 4486, ts: '2027-01-02T04:24:13.515Z', date: 'Jan 1, 2027, 10:24 PM CT', title: 'Street and yard details in 1871', kind: 'fix',
+    items: [
+      'Garden bench backs now have supports.',
+      'Pigpen roofs fit their walls and troughs sit on the ground.',
+      'Crate boards meet without flickering at the corners.',
+      'Animals and their shadows stay solid as you approach.',
+      'Omnibus baggage rails and springs now meet the coach.',
+    ] },
+  { v: 4485, ts: '2027-01-02T04:24:13.515Z', date: 'Jan 1, 2027, 10:24 PM CT', title: 'See the 1933 fair from historic viewpoints', kind: 'feature',
+    items: [
+      'Spot Shedd’s dark skylight, Havoline’s stepped crown and the ledges under Sinclair’s dinosaurs.',
+      'Look for clearer signs, the Tavern café and locomotive bells.',
+      'Cross the 23rd Street viaduct, approach the pay phones or walk to Byrd’s ship.',
+      'Compare two probable poultry houses with the Newberry aerial.',
+    ] },
   { v: 4484, ts: '2027-01-02T04:04:32.065Z', date: 'Jan 1, 2027, 10:04 PM CT', title: 'Pinstripes meet cleanly at the lapel and shoulder', kind: 'fix',
     items: [
       'On W. W. Kimball\'s pinstripe coat in 1904, the stripes no longer jog where the lapel meets the collar.',
