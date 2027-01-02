@@ -6,6 +6,7 @@ import math
 
 import web_fair33
 import web_fair93
+import web_patches
 import web_south
 
 # --- Surfaces -----------------------------------------------------------------
@@ -163,8 +164,10 @@ def year_surface(name, was, record=None):
     """Which surface of tile_materials.py an imported material wears: (kind, two sided). `was` is Interchange's parent,
     `record` what the export says of the material."""
     two = was.endswith('_DS')
+    if (kind := web_patches.worn(name, record)) and '_Blend' not in was:      # the town and the streets of 1871 and the great works, web_patches.py
+        return kind, two
     if (record or {}).get('photo') and '_Blend' not in was:      # the web lays photographs over it, web_photos.py
-        return ('PhotoGround' if name.startswith('context_ground') else 'Photo'), two
+        return ('PhotoEdge' if record['photo'].get('edge') else 'PhotoGround' if name.startswith('context_ground') else 'Photo'), two
     if name.startswith('water_surface'):
         return 'Water', True
     if name.endswith('_baked_from_above') and '_Blend' not in was and not name.startswith('burnt_'):      # a tile's own ground, ground_grain.py

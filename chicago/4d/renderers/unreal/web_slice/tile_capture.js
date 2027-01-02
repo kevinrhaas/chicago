@@ -207,9 +207,9 @@ function materialPort(renderer, notes) {
     if (m.side !== THREE.FrontSide) json.doubleSided = true;
     const label = slug(forceName ?? m.name ?? m.type) + (fades ? '_softedge' : '');
     if (m.map && m.map.colorSpace !== THREE.SRGBColorSpace) (notes.linearColours ??= new Set()).add(label);
-    const photo = photoOf(m);
-    const id = `${label}_${(await sha(JSON.stringify([label, json, !!vertexColours, ...(photo ? [photo] : [])]), ...textures.map((t) => `${t.hash}${t.wrapS}${t.wrapT}`))).slice(0, 12)}`;
-    const out = byId.get(id) ?? { id, json: { name: id, ...json }, textures, vertexColours: !!vertexColours, fades, photo,
+    const photo = photoOf(m), second = secondOf(m), over = vertexColours ? overOf(m) : null;
+    const id = `${label}_${(await sha(JSON.stringify([label, json, !!vertexColours, ...(photo ? [photo] : []), ...(second ? [second] : []), ...(over ? [over] : [])]), ...textures.map((t) => `${t.hash}${t.wrapS}${t.wrapT}`))).slice(0, 12)}`;
+    const out = byId.get(id) ?? { id, json: { name: id, ...json }, textures, vertexColours: !!vertexColours, fades, photo, second, over,
       channels: new Set([m.map, m.roughnessMap, m.normalMap, m.aoMap].filter(Boolean).map((t) => t.channel ?? 0)) };
     for (const f of patchedBy) (out.patched ??= new Set()).add(f);
     byId.set(id, out); byUuid.set(key, out);
@@ -226,7 +226,35 @@ export function photoOf(m) {
   if (!Object.hasOwn(m, 'customProgramCacheKey')) return null;
   const k = String(m.customProgramCacheKey()), at = k.indexOf('chicago4d-photo-3951'); if (at < 0) return null;
   const got = /^[^:|]*:([\d.]+):([01]):([01])(?=\||$)/.exec(k.slice(at)); if (!got) throw new Error(`${m.name || m.type}: the photographs' key reads ${k.slice(at, at + 60)}`);
-  return { scale: Number(got[1]), bump: got[2] === '1', soot: got[3] === '1' };
+  const edge = /:edges-([\d.]+)/.exec(k);      // a strip blended over two grounds, and how strongly (landmarks.js)
+  return { scale: Number(got[1]), bump: got[2] === '1', soot: got[3] === '1', ...(edge ? { edge: Number(edge[1]) } : {}) };
+}
+/** Another number, or two, that a surface's shader reads at a corner and that has no name in a glTF: the program's key, the attribute, and its
+ *  unit. A heap's kind and how far its spill has run out (heap-surfaces-1871.js); where a place lies across a roadway (street-grid.js, in millimetres); how deep a pond is (ponds-1871.js). */
+const SECONDS = [[/chicago4d-heap-4136/, 'aHeap', 1], [/chicago4d-street-grid-\w+-wear/, 'roadMM', 0.001], [/pond-1871/, 'aPhoto', 1]];
+export function secondOf(m) {
+  if (!Object.hasOwn(m, 'customProgramCacheKey') || photoOf(m)) return null;      // a photographed landmark says its heaps in the photograph's number
+  const k = String(m.customProgramCacheKey()), s = SECONDS.find(([word]) => word.test(k)); return s ? { of: s[1], times: s[2] } : null;
+}
+
+/** A wall of 1871's shop fronts is laid on with its house's tint times its family's match, up to 2.6 (city-fronts.js), and its shader divides the match
+ *  back out: the tint's bytes are the seed of the house's age, paint and runs (city-weather-1871.js, cwSeed). A glTF's corner colour ends at 1, and Unreal
+ *  keeps 8 bits of it. So the tint itself is written, a byte a channel as the web rounds it, and what a pale house has above 1 in steps of `lift` in the
+ *  fourth number, which such a wall does not use: red's steps + 6 green's + 36 blue's. The record says so and tile_patches.py puts it together again. */
+const FRONTS = /^fronts_(brick|stone|clapboard|painted)$/, LIFT = 1 / 45, matches = new WeakMap();
+export function overOf(m) {
+  if (!FRONTS.test(m?.name || '')) return null;
+  if (!matches.has(m)) {      // the match stands nowhere on the material but in what it hands its shader
+    const shader = { uniforms: {}, vertexShader: '#include <common>\n#include <project_vertex>', fragmentShader: '#include <common>\n#include <color_fragment>' };
+    m.onBeforeCompile(shader, null); const v = shader.uniforms.uCwMatch?.value; if (!v?.toArray) throw new Error(`${m.name}: its shader no longer says the match of its bricks (uCwMatch, city-weather-1871.js)`);
+    matches.set(m, { match: v.toArray(), lift: LIFT });
+  }
+  return matches.get(m);
+}
+/** A corner's colour as such a wall has it: [red, green, blue, steps] in 255ths, and whether it was brighter than that can say. */
+export function tintOf([r, g, b], { match, lift }) {
+  const t = [r / match[0], g / match[1], b / match[2]], up = t.map((v) => Math.round(Math.max(0, v - 1) / lift));
+  return { bytes: [...t.map((v) => Math.floor(Math.min(1, Math.max(0, v)) * 255 + 0.5)), up.reduce((s, k, i) => s + Math.min(5, k) * 6 ** i, 0)], lost: Math.max(...up) > 5 };
 }
 
 /** How far two readings of an unchanged picture may be apart, in 255ths a channel. The graphics card
@@ -306,14 +334,16 @@ export function readDraw(mesh, M, material, { range = null, group = null, tint =
   // A photographed surface: which photograph a corner wears. A file cannot have a second set without a first (the engine counts the sets and takes
   // them from the first on), so that is nought where there is none; a coded ground of 1933 too.
   if (uv1 === 'photo') { const f = g.attributes.aPhoto; uv1 = false; photo = new Float32Array(n * 2); for (let i = 0; i < n; i++) photo[i * 2] = f ? f.getX(order[i]) : -1; }
+  if (uv1?.of) { const f = g.attributes[uv1.of], k = uv1.times; uv1 = false; photo = new Float32Array(n * 2); if (f) for (let i = 0; i < n; i++) { photo[i * 2] = f.getX(order[i]) * k; if (f.itemSize > 1) photo[i * 2 + 1] = f.getY(order[i]) * k; } }
   // The fourth number of a corner's colour is how much of a see-through surface is there: the soft edge of a strip on the ground.
   const ca = material.vertexColors ? g.attributes.color : null, alpha = ca?.itemSize === 4 && (material.transparent || FRAYS.test(material.name || ''));
-  let C = null;
+  let C = null; const over = ca ? overOf(material) : null;
   const face = g.attributes.aFairFamily;   // the World's Fair's kind of surface, a byte a vertex (tile_capture_fairs.js)
   if (ca || tint || face) {
     C = new Uint16Array(n * 4);
     for (let i = 0; i < n; i++) {
       const r = (ca ? ca.getX(order[i]) : 1) * (tint?.[0] ?? 1), gg = (ca ? ca.getY(order[i]) : 1) * (tint?.[1] ?? 1), b = (ca ? ca.getZ(order[i]) : 1) * (tint?.[2] ?? 1);
+      if (over) { const { bytes, lost } = tintOf([r, gg, b], over); if (notes && lost) notes.coloursClamped = (notes.coloursClamped || 0) + 1; bytes.forEach((v, k) => { C[i * 4 + k] = v * 257; }); continue; }
       if (notes && (r > 1.0001 || gg > 1.0001 || b > 1.0001)) notes.coloursClamped = (notes.coloursClamped || 0) + 1;
       C[i * 4] = u16(r); C[i * 4 + 1] = u16(gg); C[i * 4 + 2] = u16(b); C[i * 4 + 3] = face ? face.getX(order[i]) * 257 : alpha ? u16(ca.getW(order[i])) : 65535;
     }
@@ -765,7 +795,7 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
   }
 
   /* -- one top-level layer -- */
-  const uvNeeds = (mat) => { if (mat.photo && mat.channels.has(1)) throw new Error(`${mat.id} has a second set of picture positions: its photographs' number has no place`); return mat.photo ? 'photo' : mat.channels.has(1); };
+  const uvNeeds = (mat) => { if ((mat.photo || mat.second) && mat.channels.has(1)) throw new Error(`${mat.id} has a second set of picture positions: its ${mat.photo ? "photographs' number" : mat.second.of} has no place`); return mat.photo ? 'photo' : mat.second ? mat.second : mat.channels.has(1); };
   /**
    * Layers that choose each part by the visitor's distance, and make some only when he comes near:
    * the eye is stood beside every part in turn and the web's own update asked what it draws there.
@@ -1249,7 +1279,7 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
   }
   for (const [id, m] of [...materials].sort((p, q) => (p[0] < q[0] ? -1 : 1))) {
     await put(`materials/${id}.glb`, await materialFile(m));
-    out.materials[id] = { vertex_colours: m.vertexColours, textures: m.textures.length, ...(m.fades ? { soft_edges: true } : {}), ...(m.photo ? { photo: m.photo, numbers: "TEXCOORD_1.x the photograph's layer, -1 for none" } : {}), ...notes.fair?.recipes[id] };
+    out.materials[id] = { vertex_colours: m.vertexColours, textures: m.textures.length, ...(m.fades ? { soft_edges: true } : {}), ...(m.over ? { over: m.over } : {}), ...(m.photo ? { photo: m.photo, numbers: "TEXCOORD_1.x the photograph's layer, -1 for none" } : {}), ...(m.second ? { second: m.second.of, numbers: `TEXCOORD_1 ${m.second.of}, times ${m.second.times}` } : {}), ...notes.fair?.recipes[id] };
   }
   if (notes.ground && !notes.ground.points && (!ONLY_LAYERS || ONLY_LAYERS.includes('terrain'))) throw new Error('the check of the ground found no ground in any tile');
   if (notes.ground?.twice) throw new Error(`the ground is drawn at two heights at ${notes.ground.twice} of ${notes.ground.points} places in ${notes.ground.tiles} tiles, up to ${notes.ground.widest_m} m apart at e ${notes.ground.at[0]}, n ${notes.ground.at[1]}: it would stand above what the web lays on it`);

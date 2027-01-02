@@ -567,8 +567,26 @@ import, and a number that has moved stops the import.
 - **Photographed surfaces** (`web_photos.py`; `photo-surfaces-1871.js` and `groundMaterial` in `landmarks.js`: the stand-in grounds of
   1871 and 1904, 1871's landmarks): brick, boards, dirt, cinders and the rest, and in 1871 the mud, coal and shore stones of the yards.
   `TEXCOORD_1.x` is a corner's photograph: -1 is none, 16 to 31 a heap (`heap-surfaces-1871.js`), 32 more the shore's stones on top
-  of it, 64 more a beach. The material's record has `scale`, `bump` and `soot`. Heaps keep their plain colour, and the blended strips
-  between two grounds (`context_ground_edges`) are not drawn this way yet.
+  of it, 64 more a beach. The material's record has `scale`, `bump` and `soot`; a strip blended over two grounds (`context_ground_edges`)
+  also `edge`, its strength. Its shader says how much of it is there, and that is drawn as a grain (`PhotoEdge`).
+- **The town of 1871 and the works of 1904** (`web_patches.mjs`, `web_patches.py`, `tile_patches.py`): soot by the district's smoke, rain
+  streaks under sills, washed brick and mud splashed up the walls (`city-weather-1871.js`); mud, dung, wheel lines and grime on thirteen
+  pavings and the back lots (`street-surfaces-1871.js`); smoke, greying and dirt on the named buildings (`structure-wear-1871.js`); rust
+  and streaks on landmarks, goods and the piers of the railways' bridges (`weathering.js`); lumps of coal and the boards of a pile (`heap-surfaces-1871.js`);
+  the ponds (`ponds-1871.js`); 1904's wheel tracks (`street-grid.js`) and the brick and boards of its coach houses (`alley-finish-1904.js`).
+  Their shader texts are put together from parts as the page runs, so they are not cut out of the files: node runs the web's own function on
+  an empty material and keeps the text, every number and every picture it would have sent to the GPU. Which wear a wall, a landmark, a heap or a pier gets is read where the web
+  makes it, and so are the rows of houses the soot and the back lots are drawn from. `tools/shader_run_1871.py` runs both texts at the same places in the unit tests and holds colour, relief and roughness against each other. That text is turned into Unreal's
+  language, and a word, a function, a number or a picture the translation does not know stops the import. By day, on a dry day: no snow, no
+  fire, no lamps, nobody indoors. Which material wears which surface is in `web_patches.NAMED` and `FINISH`. A heap's kind, the place across
+  a roadway and a pond's depth travel as `TEXCOORD_1`; the material's record names it (`second`), and a mesh without it keeps its plain surface.
+  The walls of the shop fronts are laid on with colours up to 2.6, and a file's corner colour ends at 1 (Unreal keeps 8 bits of it). The export writes the house's
+  own tint, whose bytes are the seed of its age and paint, puts what is above 1 into the fourth number, and says the family's colour (`over`), which the material lays on.
+  An export without it shows those fronts too dark (brick at about a half).
+  Cost, on a small piece of Clark Street at 1920x1080 (editor binary, M5 Max, other jobs running): the GPU took 6.6 to 6.7 ms with these
+  surfaces and 6.5 to 6.8 ms with plain ones, two runs of each. Standing close to a wall, where its photograph is read up to three times, was not timed.
+- **The lagoon in Lake Park** (`web_lagoon.mjs`, `web_lagoon.py`), laid over 1871's water: silt brown, the shelf, the wandering shore and the
+  wind. The web's function finds the shore in the year's own heightfield.
 - **The river and the lake** (`web_water.py`): colour, waves and wind patches come from `terrain.js` and 1871's `river-water-1871.js`,
   its brown river with the plume in the harbour included. Unreal mirrors the real bank and sky, as strongly as the web's formula
   gives its picture of the sky; a wave too small for a pixel makes the water rougher.
@@ -596,27 +614,22 @@ over two ramps every street's. Models of buildings count with all their triangle
 
 | Missing | Web file | Area, m2 |
 |---|---|---|
-| the lagoon's own silt brown, its shoals and its ragged shore | `lagoon-1871.js` | 1871: 2614 M |
 | the coarse grain of the far prairie, long streaks at a flat angle; its colour is in the ground's picture | `terrain.js` | 1812: 85 M; 1835: 79 M; 1871: 2594 M; 1893: 92 M; 1904: 103 M; 1933: 371 M; 1893 downtown: 220 M |
 | the opening in the street over the tunnels' ramps, and the lamplight inside | `tunnels-1871.js` | 1871: 80 M |
-| soot, rain streaks and mud on the town's walls | `city-weather-1871.js` | 1871: 52 M |
-| mud, dung and grime on the streets, walks and yards | `street-surfaces-1871.js` | 1871: 22 M |
 | relief of the bark within arm's reach | `bark-detail.js` | 1812: 610,000; 1835: 367,000; 1871: 4.7 M; 1893: 863,000; 1904: 225,000; 1933: 50,000; 1893 downtown: 13,000 |
-| soot, greying wood and dirt at the foot of the named buildings and works | `structure-wear-1871.js` | 1871: 4.1 M |
-| soot, rain streaks and rust on the great works and sheds | `weathering.js` | 1871: 2.0 M; 1904: 2.0 M |
-| single lumps and grains on heaps of coal, ore, sand and stone, and the courses of stacked timber | `heap-surfaces-1871.js` | 1871: 1.9 M; 1904: 2.0 M |
 | single bricks swapped and tinted, so that the brick sheet does not repeat | `brick-bond.js` | 1812: 288; 1835: 1,000; 1871: 593,000; 1904: 59,000; 1933: 1,000; 1893 downtown: 48,000 |
 | wheel cuts in a dirt street and their banks, finer than the ground's picture; the street itself is in it, and ground_grain.py lays the grit | `streets.js` | 1835: 235,000 |
 | leaves in the mass of a hedge, and its sprays in the wind | `hedges-1933.js` | 1933: 203,000 |
-| photographs on the blended strips between two grounds | `landmarks.js`, `photo-surfaces-1871.js` | 1871: 150,000 |
 | the bulge of a hedge, up to 10 cm | `lots-1871.js` | 1871: 97,000 |
+| mud, dung and grime on the ground the fire of the evening before cleared, and on a paving without a surface of its own | `street-surfaces-1871.js` | 1871: 84,000 |
+| road dust, rust and faded paint on the horse cars and the trains | `weathering.js` | 1871: 6,000 |
+| depth in the sash and panes, and the bolts of the straps, on 1904's coach houses and stables, within 26 m | `alley-finish-1904.js` | 1904: part of 44,000 |
+| rooms behind the windows of the town's fronts, which are pictures made only when the web is published | `city-weather-1871.js` | 1871: not measured |
+| walls of tanks, stacks and gas holders lit as curves instead of side by side | `landmarks.js` | 1871, 1904: not measured |
 | boards, hoops and sacks drawn on the goods along the river | `river-front-1871.js` | 1871: 61,000 |
 | the pressed lines of cart trails and footpaths, finer than the ground's picture; the yards are in it, and ground_grain.py lays the grit | `yards.js` | 1812: 60,000; 1835: 61,000 |
-| brick courses, glass and sash with depth, straps and a stained foot on 1904's coach houses and stables, within 26 m | `alley-finish-1904.js` | 1904: 44,000 |
 | paint, wood and metal of the trains' cars | `train-stock-1871.js` | 1893: 40,000 |
 | light through petals, the vines on a house and the mass of a hedge | `leaf-light.js` | 1904: 13; 1933: 40,000 |
-| the tracks of wheels on asphalt and macadam | `street-grid.js` | 1904: 36,000 |
-| the ponds' sky, ripple and gusts | `ponds-1871.js` | 1871: 30,000 |
 | shade behind the panes and worn edges, grooves and nail heads on the early towns' windows and doors, within 24 m | `early-architecture.js` | 1812: 146; 1835: 18,000 |
 | grain of the planks and lit cabins of the vessels | `vessel-model.js` | 1812: 136; 1835: 4,000; 1893: 1,000 |
 | boards of the few houses that come from the web's drawing instead of their model | `wall-relief.js` | 1812: 3,000; 1835: 2,000 |
@@ -640,8 +653,18 @@ And what the table promises and Unreal draws:
 | `Surface1933` | 1933: 3.4 M |
 | `Walk1933` | 1933: 2.3 M |
 | `Finish1933` | 1933: 1.7 M |
+| `City1871`, the four `Front1871…` and `Parts1871` | 1871: 52 M |
+| the thirteen `Street1871…` and `Street1871Yard` | 1871: 22 M |
 | `PhotoGround` | 1871: 4.2 M; 1904: 4.2 M |
-| `Photo` | 1871: 1.8 M; 1904: 2.0 M |
+| `Works1871`, on the building models | 1871: 2.2 M |
+| `PhotoEdge` | 1871: 150,000 |
+| `Goods` | 1871: 145,000; 1904: under 100 |
+| `Heap1871` | 1871: 104,000 |
+| `Alley1904Brick`, `Alley1904Rubbed` and `Alley1904Timber`, on the building models | 1904: part of 44,000 |
+| `Asphalt1904`, `Macadam1904` | 1904: 19,000 and 17,000 |
+| `Pond1871` | 1871: 30,000 |
+| `Bridge1871` | 1871: 2,500 |
+| `Landmark` | 1871: 1.9 M; 1904: 2.0 M |
 | `FairStreet` | 1893: 796,000; 1893 downtown: 340,000 |
 | `Tree` | 1812: 524,000; 1835: 672,000 |
 | `Lawn1933` | 1933: 239,000 |

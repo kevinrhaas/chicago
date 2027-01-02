@@ -6,14 +6,16 @@ the lake's long swells, are read from those files and turned into HLSL word by w
 
 What differs, because Unreal mirrors the real bank and sky and the web only a sky colour: the share the web's formula
 gives to its mirror picture is what the surface reflects here, set through the specular value; and waves too small for
-a pixel make the surface rougher by the slope they had, where the web takes a middle colour. The waters of 1893's fair have more: web_basin.py.
-Not carried: the park's lagoon and the ponds of 1871, the Moon, the current round the piers (PIER_FLOW). The web's moving
-sunlight (riverGlint) needs nothing here: Unreal lights the same waves already.
+a pixel make the surface rougher by the slope they had, where the web takes a middle colour. The basins of 1893's fair have
+more (web_basin.py), the park's lagoon of 1871 is laid over the lake (web_lagoon.py), and the ponds of 1871 are a surface of
+their own (web_patches.py). Not carried: the waters of 1933's fair, the Moon, the current round the piers (PIER_FLOW). The web's
+moving sunlight (riverGlint) needs nothing here: Unreal lights the same waves already.
 """
 import json
 import re
 
 import web_basin
+import web_lagoon
 from web_fronts import WEB, hlsl
 from web_photos import NUM, one, spelled
 from web_south import once
@@ -33,14 +35,15 @@ def between(text, start, end, what):
     return start + text.split(start)[1].split(end)[0]
 
 
-def read(river, sources=(LAKE, RIVER, WIND), basin=None):
-    """The web's shader texts; `river` adds 1871's, `basin` (web_basin.read and depth) the 1893 fair's."""
+def read(river, sources=(LAKE, RIVER, WIND), lagoon=None, basin=None):
+    """The web's shader texts; `river` adds 1871's, `lagoon` (web_lagoon.py `read`, which needs node) the basin in Lake Park,
+    `basin` (web_basin.read and depth) the waters of the 1893 fair."""
     lake, brown = (p.read_text() for p in sources[:2])
     water = between(lake, 'function waterMaterial() {', '\n}\n', 'terrain.js: the water')
     r = {'swells': between(water, 'vec2 chiSw = ', 'float chiRip = ', 'terrain.js: the swells'),
          'waves': between(water, 'vec2 chiWv = ', 'chiWv += ', 'terrain.js: the long waves'),
          'mirror': [float(v) for v in one(water, rf'chiF = pow\(1\.0 - clamp\(dot\(chiV, vec3\(0\.0, 1\.0, 0\.0\)\), 0\.0, 1\.0\), ({NUM})\);.*?clamp\(chiF, 0\.0, ({NUM})\)', 'terrain.js: the share of sky')],
-         'river': None, 'basin': basin}
+         'river': None, 'lagoon': lagoon, 'basin': basin}
     if basin:      # what is mirrored leans by a tenth of the small ripple, and far out by none: whole, it throws the picture of a palace up into the sky
         line = one(water, r'(chiWv \+= [^;]*;)', 'terrain.js: the ripple in the mirror')
         r['ripple'] = once(line, 'inverseTransformDirection(normal, viewMatrix).xz', 'normalize(vec3(Fine.x, 1.0, Fine.y)).xz', 'terrain.js: the ripple in the mirror')
@@ -115,6 +118,10 @@ tilt = mix(tilt, facet.xz * {CALM}, chiRivM);
 keen = mix(keen, Rough, chiRivM);
 unseen = mix(unseen, gust * gust * ({spread}) + {(1 - CALM) ** 2} * dot(facet.xz, facet.xz), chiRivM);
 }}'''
+    if r['lagoon']:
+        tools, basin = web_lagoon.code(r['lagoon'])
+        more += tools
+        river += basin.replace('CALM', str(CALM)).replace('CHOP', str((1 - CALM) ** 2))
     lost = f'float lost(float w, float px) {{ float k = 1 - smoothstep(w * {r["fade"][0]}, w * {r["fade"][1]}, px); return 1 - k * k; }}' if r['river'] else ''
     power, most = r['mirror']
     basin = r.get('basin')

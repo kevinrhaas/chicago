@@ -5,7 +5,7 @@ import { registerHooks } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), WEB = path.join(HERE, '../../web');
-registerHooks({ resolve: (s, c, next) => (s === 'three' ? { url: pathToFileURL(path.join(WEB, 'vendor/three-0.185.1/three.module.js')).href, shortCircuit: true } : next(s, c)) });
+registerHooks({ resolve: (s, c, next) => (/^\/(__tiles|renderers)\//.test(s) ? { url: pathToFileURL(path.join(...(s[1] === '_' ? [HERE, s.slice(9)] : [HERE, '../../..', s]))).href, shortCircuit: true } : s.startsWith('three/addons/') ? { url: pathToFileURL(path.join(WEB, 'vendor/three-0.185.1', s.slice(6))).href, shortCircuit: true } : s === 'three' ? { url: pathToFileURL(path.join(WEB, 'vendor/three-0.185.1/three.module.js')).href, shortCircuit: true } : next(s, c)) });
 const THREE = await import('three'), F = await import('./tile_capture_fairs.js'), { nearRange } = await import(pathToFileURL(path.join(WEB, 'js/reach-1933.js')).href);
 const bad = [], ok = (name, yes, more = '') => { console.log(`${yes ? 'ok   ' : 'FAIL '} ${name}${more !== '' ? `  (${more})` : ''}`); if (!yes) bad.push(name); };
 const throws = (f, re) => { try { f(); return false; } catch (e) { return re.test(e.message); } };
@@ -230,6 +230,34 @@ ok('it says what was never drawn', Object.keys(omitted).some((k) => /shut.*not d
   ok('steps are written out where they stand, with the metres up the flight', W.position.count === 72 && Math.max(...[...W.uv.array].filter((_, i) => i % 2 === 0)).toFixed(2) === '1.20' && w.boundingBox.min.x === 8.5 && w.boundingBox.max.x === 41 && W.color.getX(3) === 0.5, JSON.stringify(w.boundingBox));
 }
 
+/* the numbers of a corner that only a shader reads */
+{
+  const { secondOf, readDraw } = await import('./tile_capture.js'), { patchHeapSurface, HEAP } = await import(pathToFileURL(path.join(WEB, 'js/heap-surfaces-1871.js')).href), at = new THREE.Matrix4();
+  const coal = patchHeapSurface(plain()), road = keyed('chicago4d-street-grid-mapped-wear'), g = new THREE.PlaneGeometry(1, 1), lane = new THREE.PlaneGeometry(1, 1);
+  g.setAttribute('aHeap', new THREE.BufferAttribute(new Float32Array([HEAP.coal, 0, HEAP.coal, .5, HEAP.spill, .25, HEAP.spill, 1]), 2)); lane.setAttribute('roadMM', new THREE.BufferAttribute(new Int16Array([-4000, 4000, -1500, 1500]), 1));
+  const heaped = [...readDraw(new THREE.Mesh(g, coal), at, coal, { uv1: secondOf(coal) }).UV1].join(); ok("a heap's kind and the end of its spill travel as the second pair", heaped === '1,0,2,0.25,1,0.5,2,1', heaped);
+  ok('so does the place across a roadway, in metres', Math.max(...readDraw(new THREE.Mesh(lane, road), at, road, { uv1: secondOf(road) }).UV1) === 4);
+  ok('a photographed landmark has its heaps in the photograph\'s number, and plain ground has none', secondOf(keyed('chicago4d-photo-3951-runs:1:1:1|chicago4d-heap-4136:timber1:1:1:0')) === null && secondOf(keyed('chicago4d-street-grid-mapped')) === null && secondOf(plain()) === null);
+}
+/* a shop front's colour: brighter than 1, and the seed of its house */
+{
+  const { overOf, readDraw } = await import('./tile_capture.js'), js = (f) => import(pathToFileURL(path.join(WEB, `js/${f}.js`)).href), { weatherCity } = await js('city-weather-1871'), { facadeTint } = await js('city-fronts');
+  const kit = (await import(pathToFileURL(path.join(WEB, '../../data/context/1871/kit.json')).href, { with: { type: 'json' } })).default.fronts.materials, at = new THREE.Matrix4(), notes = {}; let seeds = 0, off = 0, houses = 0;
+  for (const [family, facade] of [['brick', 'brick'], ['stone', 'stone'], ['painted', 'painted'], ['clapboard', 'frame']]) {
+    const m = weatherCity(Object.assign(plain(), { name: `fronts_${family}`, vertexColors: true }), { atlas: false, family, match: kit[family].match }), over = overOf(m), c = [];
+    for (let tone = 0; tone < 12; tone++) for (let k = 0; k < 25; k++) { const t = facadeTint(facade, tone, k / 24); for (let q = 0; q < 3; q++) c.push(...t.map((v, i) => v * kit[family].match[i])); }
+    const g = new THREE.BufferGeometry(), n = c.length / 3, colour = new Float32Array(c); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(c.map((_, i) => i % 7)), 3)); g.setAttribute('color', new THREE.BufferAttribute(colour, 3));
+    const C = readDraw(new THREE.Mesh(g, m), at, m, { notes }).C;
+    for (let i = 0; i < n; i++) { houses++; for (let k = 0; k < 3; k++) {
+      const byte = Math.round(C[i * 4 + k] / 257), lift = Math.floor(Math.round(C[i * 4 + 3] / 257) / 6 ** k) % 6 * over.lift, was = colour[i * 3 + k], match = over.match[k];
+      if (Math.floor(Math.min(1, was / match) * 255 + 0.5) !== byte) seeds++; off = Math.max(off, Math.abs((byte / 255 + lift) * match / was - 1));
+    } }
+  }
+  ok("a shop front keeps the bytes its house's age and paint are drawn from, in the 8 bits Unreal keeps", houses === 3600 && seeds === 0, `${seeds} of ${houses}`);
+  ok('and its colour, above 1 too, to one part in eighty', off < 1 / 80 && !notes.coloursClamped, off.toFixed(4));
+  const m = weatherCity(Object.assign(plain(), { name: 'fronts_brick', vertexColors: true }), { atlas: false, family: 'brick', match: kit.brick.match }), g = new THREE.PlaneGeometry(1, 1); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(12).fill(3), 3)); readDraw(new THREE.Mesh(g, m), at, m, { notes });
+  ok('a wall brighter than that is counted, a wall with no match in its shader stops the export, and the parts of a front have neither', notes.coloursClamped === 4 && throws(() => overOf(Object.assign(plain(), { name: 'fronts_stone' })), /match/) && overOf({ name: 'fronts_parts' }) === null);
+}
 /* what the web's shaders change is carried, or named as missing */
 {
   const { judge, table } = await import('./web_shaders.mjs'), rules = { 'halls.js': [{ name: '^hall', as: 'Hall1933' }], 'soot.js': [{ gap: 'no soot' }], 'night.js': [{ gone: 'by day' }], 'both.js': [{ name: '^hall', as: 'Front1933' }] };
