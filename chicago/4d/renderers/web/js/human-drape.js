@@ -1037,18 +1037,11 @@ export function* bindLayersSteps(root) {
         for (const h of W.nb[g]) { const e = d + Math.hypot(W.P[g * 3] - W.P[h * 3], W.P[g * 3 + 1] - W.P[h * 3 + 1], W.P[g * 3 + 2] - W.P[h * 3 + 2]); if (e < dist[h]) { dist[h] = e; src[h] = src[g]; push(h, e); } }
       }
     } else for (const g of seeds) src[g] = g;
-    // At the shoulder the shirt is already weighted to the braces
-    // (layover's pressUnder). Binding it a second time to the edge of
-    // the open waistcoat pulls the sleeve through the strap as arms fall.
-    let shoulder = null;
-    if (/_shirt_full_sleeves_lod[01]$/.test(mesh.name) && root.userData.chicagoLayover?.braces?.length) {
-      const braces = skinned.find((m) => m.name === mesh.name.replace('_shirt_full_sleeves_lod', '_braces_lod'));
-      if (braces) {
-        const P = info.get(braces).P;
-        shoulder = -Infinity;
-        for (let i = 1; i < P.length; i += 3) shoulder = Math.max(shoulder, P[i]);
-      }
-    }
+    // A working waistcoat cut over this shirt (human-trim.js cutWaistcoat) took the shirt's own
+    // weights from the chest up, and the braces between them have them too. Binding the shirt to it
+    // there again, to its nearest point, would pull the linen out through both as the arms come down.
+    // (A shirt's collar standing in a buttoned one's neck still goes with it, and keeps its ease.)
+    const cuts = covers.map(({ c }) => c.geometry.userData.vestCut);
     const own = info.get(mesh), si = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.skinWeight, names = [...boneIds.keys()];
     const local = new Map(mesh.skeleton.bones.map((b, i) => [b.name, i]));
     const full = sw.normalized ? 255 : 1;   // Uint8 normalized: quantised to whole steps summing to 255
@@ -1056,8 +1049,12 @@ export function* bindLayersSteps(root) {
     for (let g = 0; g < W.G; g++) {
       const s = src[g]; if (s < 0) continue;
       let t = skin ? 1 : 1 - smoothstep(D[g] / BAND_M);
-      if (shoulder !== null && /_waistcoat_open_lod/.test(fromCover[s].c.name))
-        t *= smoothstep((shoulder - W.P[g * 3 + 1]) / BAND_M - 1);
+      const cut = cuts[covers.indexOf(fromCover[s])];
+      if (cut) {
+        const y = W.P[g * 3 + 1], [low, high] = cut.shared, neck = cut.collar;
+        const collar = neck ? smoothstep((y - neck[0]) / 0.03) * smoothstep((neck[1] + 0.01 - Math.abs(W.P[g * 3])) / 0.015) : 0;
+        t *= 1 - smoothstep((y - low) / (high - low)) * (1 - collar);
+      }
       if (t <= 0) continue;
       const cv = fromCover[s], j = from[s];
       points++;
