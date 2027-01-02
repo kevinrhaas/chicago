@@ -47,7 +47,7 @@ const plan = generated?.plan;
 const planDigest = plan && crypto.createHash('sha256').update(JSON.stringify(plan)).digest('hex');
 
 const rights = read('data/source.schema.json').properties.rights_status.enum;
-const indexed = new Set(read('data/sidecars/1835/sources/index.json').sources.map((s) => s.source_id));
+const indexed = new Set(read('data/sidecars/1835/sources/index.json').columns.source_id);
 const sources = new Map();
 for (const r of references.references) {
   const rel = `data/sources/${r.source_id}.json`;

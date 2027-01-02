@@ -228,6 +228,15 @@
       "local_n": -462.7,
       "yaw_deg": 162,
       "pitch_deg": 1
+    },
+    {
+      "id": "rookery_light_court",
+      "label": "The light court of the Rookery",
+      "short": "Rookery light court",
+      "local_e": 499.21,
+      "local_n": -850.31,
+      "yaw_deg": 95.9,
+      "pitch_deg": 16
     }
   ],
   "note": "Downtown and Prairie Avenue on July 1, 1893. The Congress waypoint is at street grade. The two Prairie Avenue stops face west. The alley stop looks north.",

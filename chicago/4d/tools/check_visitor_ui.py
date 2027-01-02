@@ -316,8 +316,8 @@ def record_strings(liberties=None, sidecars=None, with_overlay=True):
         # citation, limits, the names of what it supplied, and where in it each use was read.
         doc = json.loads(path.read_text(encoding="utf-8"))
         if path.name == "index.json":
-            for row in doc.get("sources") or []:
-                yield f"sources/index.json {row.get('source_id')}", str(row.get("citation", ""))
+            for sid, citation in zip(doc["columns"]["source_id"], doc["columns"]["citation"]):
+                yield f"sources/index.json {sid}", str(citation)
             continue
         if path.name == "uses.json":
             continue

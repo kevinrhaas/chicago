@@ -55479,6 +55479,7 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **What is reconstructed:** Windows, doors, roof houses and colours of every building. Small sheds, tanks, chutes and bridges between the plants are left out. Stack heights are judged from the atlas’s drawings.
 **How to resolve:** Find dated views of the Armour and Swift plants.
 **Ticket:** T-4935.
+**Recorded:** 2027-01-02.
 
 ### L-1893-jaunt-devil-white-city — Where the Englewood story is told
 

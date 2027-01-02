@@ -113,6 +113,11 @@ function counts(row) {
 function urlLink(url,label) {
   try { const u = new URL(url); if (!['https:','http:'].includes(u.protocol)) return '';return `<a href="${esc(u.href)}" target="_blank" rel="noopener noreferrer">${label}</a>`; } catch { return ''; }
 }
+/** The catalog file keeps one list per field (tools/compile_source_use.py); these are its rows. */
+export function catalogRows(data) {
+  const c=data?.columns;if(!Array.isArray(c?.source_id))throw Error('Invalid catalog');
+  return c.source_id.map((_,i)=>Object.fromEntries(Object.keys(c).filter(k=>k!=='has_archive_link' || c[k][i]).map(k=>[k,c[k][i]])));
+}
 export async function mountSources({root, dataBase, scene='1835', onTitle, onBack, onOpen, canOpen=()=>undefined, fetcher=fetch}) {
   const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('../css/sources.css',import.meta.url);document.head.append(css);
   const scroll=root.closest('.panel-scroll') || root.parentElement;
@@ -125,7 +130,7 @@ export async function mountSources({root, dataBase, scene='1835', onTitle, onBac
     const [res,map]=await Promise.all([fetcher(new URL('sidecars/1835/sources/index.json',dataBase)),
       own ? fetcher(new URL(`sidecars/${encodeURIComponent(scene)}/sources/uses.json`,dataBase)) : null]);
     if(!res.ok || (map && !map.ok))throw Error(`HTTP ${res.ok ? map.status : res.status}`);
-    const data=await res.json();if(!Array.isArray(data.sources))throw Error('Invalid catalog');rows=sceneRows(data.sources,map && await map.json());
+    const list=catalogRows(await res.json());rows=sceneRows(list,map && await map.json());
     root.dataset.count=String(rows.length);root.removeAttribute('aria-busy');renderList();
   } catch {
     // Keep the tile unknown: failed transport is not a source count of zero.

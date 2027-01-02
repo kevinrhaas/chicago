@@ -30,7 +30,7 @@ export const INTERIOR_SOURCES = [
 ];
 
 const rights = read('data/source.schema.json').properties.rights_status.enum;
-const indexed = new Set(read('data/sidecars/1835/sources/index.json').sources.map((s) => s.source_id));
+const indexed = new Set(read('data/sidecars/1835/sources/index.json').columns.source_id);
 
 test('every interior source resolves, in data/sources and in the compiled index, with a rights status', () => {
   for (const id of INTERIOR_SOURCES) {

@@ -116316,7 +116316,7 @@
       "section": "per_subject",
       "subjects": [],
       "covers": [],
-      "recorded": null,
+      "recorded": "2027-01-02",
       "revised": null,
       "fields": [
         {
@@ -116334,6 +116334,10 @@
         {
           "label": "How to resolve",
           "text": "Find dated views of the Armour and Swift plants."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-02."
         }
       ],
       "work_refs": [

@@ -92,6 +92,42 @@
       "yaw_deg": 221.4,
       "pitch_deg": -23,
       "altitude_m": 62
+    },
+    {
+      "id": "holmes_63rd_street_front",
+      "label": "Shop windows of the Holmes building on 63rd Street",
+      "short": "Shop windows",
+      "local_e": -268.21,
+      "local_n": -11868.82,
+      "yaw_deg": 171.0,
+      "pitch_deg": 7
+    },
+    {
+      "id": "holmes_wallace_side",
+      "label": "The stair door on Wallace Street",
+      "short": "Wallace Street side",
+      "local_e": -247.92,
+      "local_n": -11897.44,
+      "yaw_deg": 298.4,
+      "pitch_deg": 9
+    },
+    {
+      "id": "holmes_drugstore_door",
+      "label": "The corner drugstore door",
+      "short": "Corner drugstore",
+      "local_e": -253.98,
+      "local_n": -11870.82,
+      "yaw_deg": 222.0,
+      "pitch_deg": 8
+    },
+    {
+      "id": "holmes_across_wallace",
+      "label": "The Holmes building from across Wallace Street",
+      "short": "Across Wallace Street",
+      "local_e": -245.67,
+      "local_n": -11908.01,
+      "yaw_deg": 325.1,
+      "pitch_deg": 9
     }
   ],
   "note": "The crossing of 63rd and Wallace streets on 1 July 1893. H. H. Holmes’s block, the row beside it and the drugstore corner follow photographs; the blocks about them follow the insurance map of 1895. The railroad still crossed 63rd Street at grade."

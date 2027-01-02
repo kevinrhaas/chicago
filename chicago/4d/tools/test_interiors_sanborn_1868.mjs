@@ -26,6 +26,6 @@ test('the 1868-9 Sanborn atlas has a record with sheets, coverage and rights', (
 });
 
 test('it resolves in the compiled source index', () => {
-  const ids = new Set(read('data/sidecars/1835/sources/index.json').sources.map((x) => x.source_id));
+  const ids = new Set(read('data/sidecars/1835/sources/index.json').columns.source_id);
   assert.ok(ids.has(ID));
 });

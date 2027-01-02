@@ -18,7 +18,8 @@ def validate(root=ROOT, document=None):
     assert len({e['id'] for e in entries}) == len(entries), 'duplicate ID'
     assert len({e['text'] for e in entries}) == len(entries), 'duplicate text'
     assert len(json.dumps(doc, ensure_ascii=False, separators=(',', ':')).encode()) <= 60000, '60 KB budget'
-    sources = {s['source_id']: s for s in json.loads((data / 'sidecars/1835/sources/index.json').read_text())['sources']}
+    catalog = json.loads((data / 'sidecars/1835/sources/index.json').read_text())['columns']
+    sources = {sid: {'use': use} for sid, use in zip(catalog['source_id'], catalog['use'])}
     structure_ids = {s['id'] for s in json.loads((data / 'sidecars/1835/index.json').read_text())['structures']}
     phases, kinds = Counter(e['phase'] for e in entries), Counter(e['kind'] for e in entries)
     assert all(phases[p] >= n for p, n in MINIMUM.items()), f'phase minimums: {phases}'
