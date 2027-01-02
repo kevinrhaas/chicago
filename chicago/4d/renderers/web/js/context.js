@@ -1334,17 +1334,20 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
   }
   // T-4450 (the owner, 2026-12-20: "anything that is solid color those things don't seem very
   // real"): every 1893 piece still in flat colour takes a photographed surface (fair-photo-1893.js).
-  if (historic) {
+  // T-4958: so do the city's own buildings, in every 1893 scene. Their windows are one flat pane
+  // in the sash's paint until this shader draws the glass, the bars and the room in them.
+  const cityPieces = { traverse: (visit) => out.group.traverse((m) => { if (m.name?.startsWith('context:fair:city:')) visit(m); }) };
+  if (historic || out.doc.city_places?.length) {
     const [{ finishPhotoSurfaces1893 }, { resolveBases }] = await Promise.all([
       import('./fair-photo-1893.js'), import('./scene-loader.js')]);
     let assetBase = null;
     try { assetBase = resolveBases().assetBase; } catch { assetBase = null; }
-    out.photoSurfaces1893 = finishPhotoSurfaces1893(out.group, { assetBase, detail });
+    out.photoSurfaces1893 = finishPhotoSurfaces1893(historic ? out.group : cityPieces, { assetBase, detail });
     // T-4452 (the owner, 2026-12-20: "anything that's supposed to be rounded and is faceted
     // blocky"): round pieces shade round (round-normals-1893.js).
     const { smoothRoundPieces1893 } = await import('./round-normals-1893.js');
     const t0 = performance.now();
-    out.roundNormals1893 = await smoothRoundPieces1893(out.group);
+    out.roundNormals1893 = await smoothRoundPieces1893(historic ? out.group : cityPieces);
     out.roundNormals1893.ms = Math.round(performance.now() - t0);
   }
   if (!footprints.length) return;
