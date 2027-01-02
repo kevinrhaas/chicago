@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 2032,
+  "count": 2037,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -116650,6 +116650,178 @@
       ],
       "work_refs": [
         "T-4954"
+      ]
+    },
+    {
+      "id": "L-steps-and-passing-4956",
+      "title": "Your own footsteps, and teams heard going by",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-02",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Sound the visitor's own steps, and the two nearest walkers', by the ground covered and what is underfoot, and let a team's wheels and hoofs move across, swell and trail off as it passes."
+        },
+        {
+          "label": "Evidence",
+          "text": "None of the town's own sound survives. Seven modern CC0 recordings of one person walking, with their licences in the catalog model."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Modern recordings stand for period shoes and ground: wet grass for prairie and lawn, concrete for stone, brick and asphalt. Stride, levels, and when snow or mud is heard are our choices. One wagon recording, filtered, stands for wheels on every street; its harness and wheels also stand for 1871's horse cars and carriages."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Recordings of period shoes and iron tyres on plank, wood block, macadam and stone."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-02."
+        }
+      ],
+      "work_refs": [
+        "T-4956"
+      ]
+    },
+    {
+      "id": "L-street-dust-4957",
+      "title": "Street dust, puddle spray and 1904's haze",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-02",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Raise low dust behind hooves and wheels on dry earth, throw drops from drawn puddles, and lay a thin coal haze along Prairie Avenue in 1904."
+        },
+        {
+          "label": "Evidence",
+          "text": "Dust rises only where the scene already draws earth, macadam or cinders, and spray only from the puddles of “The weather: Auto's rain, snow, wind and cloud, from the record or the climate”. No source measures either."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The amount, height, colour and life of the dust, the size of the splashes, where water stands on 1933's asphalt, and the density and colour of 1904's haze."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Dated photographs of teams on each street in dry and wet weather, and of Prairie Avenue looking down its length about 1904."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-02."
+        }
+      ],
+      "work_refs": [
+        "T-4957"
+      ]
+    },
+    {
+      "id": "L-street-neighbours-4740",
+      "title": "Who looks like whom on a walk, and how parties and queues keep apart",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-02",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Amends “1871's Sunday afternoon crowd on the downtown walks”, “1933 visitors on the shared people”, “piece of work queues and waiting parties at the 23rd Street entrance, and a quicker stream” and “People at work do the work their day names, with its tools”. Dress dealt to unnamed people is dealt so that neighbours differ. Recorded people keep their own look."
+        },
+        {
+          "label": "Evidence",
+          "text": "The dress itself stays as those entries record it. No source says who walked beside whom."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Which townsperson's dress an unnamed 1871 passer-by wears, which outfit a 1933 visitor wears, the spacing of parties, the order of turns at marbles and the pace of the piece of work queue."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Street photographs close enough to read the dress of a whole passing crowd."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-02."
+        }
+      ],
+      "work_refs": [
+        "T-4740",
+        "T-4742"
+      ]
+    },
+    {
+      "id": "L-rider-mount-4737",
+      "title": "Riders getting on and off their horses",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-02",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Draw the whole move for the visitor's rider and, now and then, for a rider in town."
+        },
+        {
+          "label": "Evidence",
+          "text": "How any rider here got up and down is not recorded. The move follows ordinary horsemanship."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The move (near side, left foot in the stirrup, right leg over), its timing, the town riders' stops and how a skirt lies astride. Side-saddle riders are drawn stepping up unaided; a block or a helper's hand was usual."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A period riding manual for each year's saddle and habit."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-02."
+        }
+      ],
+      "work_refs": [
+        "T-4735",
+        "T-4737"
+      ]
+    },
+    {
+      "id": "L-brougham-inside-4736",
+      "title": "The Glessner brougham seen from its seat",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-02",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Adds to “A ride in the Glessner brougham: Charles Nelson on the box, Mr. Glessner inside, a round of the block and home to the coach house”. Close the cab's corners, show its drab brown lining and make its glass clear, the back windows kept as glass (the owner, 2027-01-01)."
+        },
+        {
+          "label": "Evidence",
+          "text": "The coach's outside is as “A ride in the Glessner brougham: Charles Nelson on the box, Mr. Glessner inside, a round of the block and home to the coach house” records. No view of its inside is known."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The window frames, quarter linings and seat board that close the cab, what its glass mirrors, and the light the lining takes from the seat."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A photograph of the inside of this brougham or of another by its maker."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-02."
+        }
+      ],
+      "work_refs": [
+        "T-4736"
       ]
     },
     {

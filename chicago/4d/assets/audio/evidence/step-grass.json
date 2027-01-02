@@ -1,0 +1,18 @@
+{
+  "source_url": "https://freesound.org/people/Guy_Personface/sounds/880335/",
+  "creator": "Guy_Personface",
+  "description": "32-bit recording of heavy footsteps on wet grass, various paces.",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2027-01-02",
+  "source_page_sha256": "f9baf6f4613e5743b0195dbdc605d3ddfeebda940bba9c7bd4621684e313141e",
+  "download_url": "https://cdn.freesound.org/previews/880/880335_2825355-hq.mp3",
+  "file_sha256": "fdf9a0de282d17179c0b0f78c7df8ac53082d365fcbf8050c929e8540a1b108a",
+  "file_bytes": 995424,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "48000",
+    "channels": 1,
+    "bits_per_sample": 0
+  }
+}

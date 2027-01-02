@@ -1,0 +1,18 @@
+{
+  "source_url": "https://freesound.org/people/alec_mackay/sounds/463668/",
+  "creator": "alec_mackay",
+  "description": "Boots on wood planks.",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2027-01-02",
+  "source_page_sha256": "eebe12dda5466bd5f19af375eb71a910a071bcbfdcf6358736da77936227ea95",
+  "download_url": "https://cdn.freesound.org/previews/463/463668_6551032-hq.mp3",
+  "file_sha256": "3e37b1f876e36ce41c300d074812d63715dca96458db30eaaaa772118a729cd7",
+  "file_bytes": 3049151,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "44100",
+    "channels": 1,
+    "bits_per_sample": 0
+  }
+}

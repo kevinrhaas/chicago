@@ -21,7 +21,7 @@ const FAR_MINOR_M=900;
 const FAR_HOUSE_M=1500;
 /** The detail ring's radius at Light, metres (see the rings' load below). */
 const LIGHT_RING_M = 60;
-import { dressStreetSurfaces, STREET_DECAL_ORDER, snowKind } from './street-surfaces-1871.js';
+import { dressStreetSurfaces, STREET_DECAL_ORDER, snowKind, STONE_FLAG_FRONTAGES } from './street-surfaces-1871.js';
 /** The viaduct draws after every street decal (their orders run to 10.33), so none shows through its deck. */
 const VIADUCT_ORDER=10.5;
 /** T-4154: the infrastructure's plank floors (quays, bridge decks, tenders' floors) are drawn from
@@ -1041,6 +1041,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   // Build once, after raised walks, steps and the viaduct have supplied their floors.
   const floors=createContextFloorIndex([...(doc.walk_surfaces ?? []),...(surfacing.floors ?? []),...(viaductBuilt?.floors ?? []),...aprons]);
   out.floorHeight=floors.heightAt;
+  out.flagFrontages=STONE_FLAG_FRONTAGES;   // T-4956: which of those walks are stone, for the sound of a step
   out.census.floorCells=floors.cells;
   // T-3843: the street meshes are merged city-wide, one per surface and layer, so every view
   // drew every street of the city (some 315,000 triangles on the light tier at each stop),
@@ -1260,6 +1261,33 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     routeWalks = new Float64Array(kept.length*ROUTE_WALK);
     kept.forEach((w,i) => routeWalks.set([w.a[0],w.a[1],w.b[0],w.b[1],w.width_m,w.kind==='crossing' ? 1 : 0],i*ROUTE_WALK));
     doc.walk_surfaces = [];
+  };
+  /**
+   * T-4957: the board crossings touching the 64 m square (x, y), each { a, b, width_m }, for the
+   * dust off the streets (street-earth.js). Filed once, on the first ask, as plain numbers.
+   */
+  let crossingSquares = null, crossingRows = null;
+  out.crossingsIn = (x,y) => {
+    if (!crossingSquares) {
+      crossingSquares = new Map();
+      const rows = [];
+      const q = (v) => Math.floor(v/64);
+      const file = (ae,an,be,bn,width_m) => {
+        const row = rows.length/5;
+        rows.push(ae,an,be,bn,width_m);
+        for (let i=q(Math.min(ae,be)-2);i<=q(Math.max(ae,be)+2);i++) for (let j=q(Math.min(an,bn)-2);j<=q(Math.max(an,bn)+2);j++) {
+          const k = (i+32768)*65536+j+32768, list = crossingSquares.get(k);
+          if (list) list.push(row); else crossingSquares.set(k,[row]);
+        }
+      };
+      for (const w of doc.walk_surfaces ?? []) if (w.kind==='crossing' && Array.isArray(w.a) && Array.isArray(w.b)) file(w.a[0],w.a[1],w.b[0],w.b[1],w.width_m);
+      if (routeWalks) for (let i=0;i<routeWalks.length;i+=ROUTE_WALK) if (routeWalks[i+5]===1) file(...routeWalks.subarray(i,i+5));
+      crossingRows = Float32Array.from(rows);
+    }
+    return (crossingSquares.get((x+32768)*65536+y+32768) ?? []).map(i => {
+      const [ae,an,be,bn,width_m] = crossingRows.subarray(i*5,i*5+5);
+      return { a:[ae,an], b:[be,bn], width_m };
+    });
   };
   out.routeFeatures = (box) => {
     const hit = (e0,e1,n0,n1) => e1>=box.e0 && e0<=box.e1 && n1>=box.n0 && n0<=box.n1;

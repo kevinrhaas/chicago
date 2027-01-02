@@ -11,6 +11,7 @@ import {admissionLanes1933} from './gate-arrivals-1933.js';
 import {EDGES} from './edges-1933-data.js';
 import {nearRange} from './reach-1933.js';
 import {drive as publicDrive,stations,band,spaced,lineDist,skirtOf,lampsAtDusk} from './lake-shore-drive-1933.js';
+import {puddleGround} from './rain-wet.js';
 import {applySurface1933,surfaceCodes,CAR_TRIM,ASPHALT,CONCRETE,GRAVEL,ENAMEL} from './ground-materials-1933.js';
 
 const sanborn='sanborn_1933_century_progress', guide='century_of_progress_1933_official_guide',
@@ -580,7 +581,7 @@ export async function edges1933(ground,confidence,detail) {
     'The public road past the fair. The fence kept motorists off Leif Eriksen Drive, and the 1933 road map and the July 1933 harbor chart both draw a road outside it, from Grant Park and Soldier Field along the Illinois Central to join Leif Eriksen Drive just south of the South Entrance. The April 1933 plan names it Inner Drive as far as about 27th Street and marks the parking entrances off it. That through traffic went this way is read from the maps; no text found says so. Its single carriageway, width, paving, walk and lamps are estimates.',
     [sanborn,chart,roadMap,guide,tribune,centennial]);
   const drive=surface('inner-drive',road,4,0x5f5c58,confidence,walkBias);
-  applySurface1933(drive.material,{layer:ASPHALT,light,wear:true,relief:1.1});
+  applySurface1933(puddleGround(drive.material),{layer:ASPHALT,light,wear:true,relief:1.1});
   pieces.push({mesh:drive,record:driveRecord});
   textures.push(texture(drive,'pbr/roadway/sheet_asphalt',0xb3ada4));
   {

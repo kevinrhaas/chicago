@@ -1,0 +1,18 @@
+{
+  "source_url": "https://freesound.org/people/Fission9/sounds/521589/",
+  "creator": "Fission9",
+  "description": "Six light steps in hiking boots on a wooden plank; Zoom H4n.",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2027-01-02",
+  "source_page_sha256": "bc0552073c2cbf73c7846d9b6d4839259c8e2d94e7c902c601705417256dafa0",
+  "download_url": "https://cdn.freesound.org/previews/521/521589_9395330-hq.mp3",
+  "file_sha256": "f85c345b33d91da886f6c118d1c0c080c39b074c0ac053bcce58f46a6e407e86",
+  "file_bytes": 39312,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "48000",
+    "channels": 1,
+    "bits_per_sample": 0
+  }
+}

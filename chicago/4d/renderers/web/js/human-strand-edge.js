@@ -20,6 +20,8 @@
  *
  * No temporal history is kept: a frame never reads the previous one, so it cannot double an image.
  */
+import * as THREE from 'three';
+
 export const STRAND_EDGE_MODES = Object.freeze(['sharpened', 'filtered']);
 export const STRAND_EDGE_KEY = 'strand-edge-h39-v1';
 
@@ -116,4 +118,20 @@ export function applyFilteredStrandEdge(material) {
   material.userData.chiStrandEdge = uniform;
   material.needsUpdate = true;
   return uniform;
+}
+
+/**
+ * T-4799: hair cut by coverage leaves the picture opaque. With alphaToCoverage a strand's alpha says
+ * how many of a pixel's samples it covers, and the renderer also stored that alpha in the canvas, so
+ * the page behind the canvas showed through at every strand's edge: the pale dots along John's
+ * sideburn, in the brows and at strand ends. The colour is written as before and the stored alpha is
+ * the greater of the two, so an opaque canvas stays opaque and a clear atlas still gets the strand.
+ * Returns the material.
+ */
+export function keepCanvasOpaque(material) {
+  material.blending = THREE.CustomBlending;
+  material.blendEquation = THREE.AddEquation;
+  material.blendSrc = THREE.OneFactor; material.blendDst = THREE.ZeroFactor;
+  material.blendEquationAlpha = THREE.MaxEquation;
+  return material;
 }

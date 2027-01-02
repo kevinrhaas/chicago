@@ -8,6 +8,7 @@ import { walkBias, streetBias } from './paving-depth-1933.js';
  * docs/RESEARCH/worlds-fairs/1933/EDGES.md ("Central Station and the
  * viaducts", "Grant Park"). Every piece is a reconstruction. */
 import * as THREE from 'three';
+import {puddleGround} from './rain-wet.js';
 import {applySurface1933,surfaceCodes,ASPHALT,CONCRETE,GRAVEL,METAL} from './ground-materials-1933.js';
 import {FarSwap} from './reach-1933.js';
 import {drive,stations,band,spaced,lineDist,lampsAtDusk} from './lake-shore-drive-1933.js';
@@ -822,7 +823,7 @@ function parkDrives(field,confidence,light) {
   // T-4451: asphalt carriageways, cement walks and kerbs, gravel paths, cinders and rails.
   const drives=surfaceCodes(K.geometry(),new Map([[asphalt,ASPHALT],[walk,CONCRETE],[curb,CONCRETE],
     [gravel,GRAVEL],[cinder,GRAVEL],[steelRail,METAL]]),CONCRETE);
-  const mesh=new THREE.Mesh(drives,applySurface1933(material(confidence,{roughness:.95,...walkBias}),
+  const mesh=new THREE.Mesh(drives,applySurface1933(puddleGround(material(confidence,{roughness:.95,...walkBias})),
     {codes:true,layer:CONCRETE,light,wear:true,crack:.4,oil:.15,seam:.3}));
   mesh.name='context:fair:surroundings:grant-park-drives';
   mesh.receiveShadow=true;

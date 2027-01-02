@@ -49,6 +49,7 @@
 import * as THREE from 'three';
 import { restMatrix, headFrame, lidEdges, chainPatch } from './human-skin.js';
 import { SLICE } from './human-build-steps.js';
+import { keepCanvasOpaque } from './human-strand-edge.js';
 
 export const CLOSEUP_MODES = Object.freeze(['today', 'h08']);
 export const CLOSEUP_KEY = 'closeup-h08-v1';
@@ -489,6 +490,7 @@ function wearEdge(mesh, R) {
   // coverage ramp at its cutout leaves partially transparent samples against bare skin
   // on MSAA canvases. Keep the strand mask and cutout, and multisample the cards as usual.
   m.alphaToCoverage = !mesh.userData.chiCapSolid;
+  if (m.alphaToCoverage) keepCanvasOpaque(m);
   chainPatch(m, `${CLOSEUP_KEY}-edge`, {
     chiH08Rest: { value: R.clone() },
     chiH08Strand: { value: new THREE.Vector2(E.across_per_m, E.along_per_m) },

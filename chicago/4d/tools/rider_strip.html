@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Rider strip</title><link rel="icon" href="data:,">
+<!-- T-4735, T-4737: a test page, served from chicago/4d and never published. One rider on one
+     saddle horse, both drawn by riding.js itself (mountRiding, the town's people layer), on a
+     grey ground with a 10 cm grid, seen side on at saddle height by an orthographic camera that
+     keeps to the horse. The clock is the script's own (performance.now is replaced), so a strip
+     is the same on every run. tools/rider_strip_shots.mjs draws the strips.
+       ?year=1835&asset=settler_1812&sex=male&row=<a saddle_horses.json row id>&lod=1&stage=1
+     window.__rider = { ready, step(s), ride, horse, view(name), snap(), go(gear), clock } -->
+<style>html,body{margin:0;background:#aeb2b3}canvas{display:block}</style>
+<script type="importmap">{"imports":{
+  "three":"../renderers/web/vendor/three-0.185.1/three.module.js",
+  "three/addons/":"../renderers/web/vendor/three-0.185.1/addons/"}}</script>
+</head><body><script type="module">
+let now = 1000; performance.now = () => now;
+const THREE = await import('three');
+const { createHumanLayer } = await import('../renderers/web/js/humans.js');
+const { mountRiding } = await import('../renderers/web/js/riding.js');
+const q = new URLSearchParams(location.search), year = q.get('year') ?? '1835', asset = q.get('asset') ?? 'settler_1812';
+const W = +(q.get('w') ?? 420), H = +(q.get('h') ?? 520);
+const api = window.__rider = {};
+api.ready = (async () => {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  renderer.setSize(W, H); renderer.toneMapping = THREE.ACESFilmicToneMapping; document.body.append(renderer.domElement);
+  const scene = new THREE.Scene(); scene.background = new THREE.Color('#aeb2b3');
+  scene.add(new THREE.HemisphereLight(0xf4f2ee, 0x6a665e, 1.9));
+  const sun = new THREE.DirectionalLight(0xfff3e0, 2.6); scene.add(sun, sun.target);
+  const c = document.createElement('canvas'); c.width = c.height = 500; const g = c.getContext('2d');
+  g.fillStyle = '#8e8f8c'; g.fillRect(0, 0, 500, 500); g.fillStyle = '#a6a7a3';
+  for (let i = 0; i < 10; i++) { g.fillRect(i * 50, 0, i ? 2 : 6, 500); g.fillRect(0, i * 50, 500, i ? 2 : 6); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(200, 200); t.colorSpace = THREE.SRGBColorSpace;
+  scene.add(new THREE.Mesh(new THREE.PlaneGeometry(200, 200).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: t })));
+  const layer = createHumanLayer({ assetBase: new URL('../assets/', location.href), heightAt: () => 0, tier: 'full', sceneId: year });
+  scene.add(layer.group);
+  const problems = api.problems = [], actions = {};
+  const cfg = await (await fetch('../data/transport/riding/saddle_horses.json')).json();
+  const row = cfg.rows.find(r => r.id === q.get('row')) ?? cfg.rows.find(r => r.scene === year) ?? { at: [0, 0], bearing_deg: 90 };
+  const walker = { state: { e: row.at[0] - 1, n: row.at[1] + 1.2, eyeY: 1.6, groundY: 0, yaw: 0, pitch: 0, flying: false }, get bearingDeg() { return -this.state.yaw * 180 / Math.PI; }, apply() {}, teleport(p) { Object.assign(this.state, { e: p.local_e, n: p.local_n, yaw: -(p.yaw_deg ?? 0) * Math.PI / 180, eyeY: 1.6 }); } };
+  const me = { asset: () => asset, record: () => ({ sex: q.get('sex') ?? 'male' }), catalog: { liberty: 'L-test' } };
+  const ride = api.ride = await mountRiding({ sceneId: year, dataBase: new URL('../data/', location.href), moduleBase: new URL('../renderers/web/', location.href),
+    standable: () => true, ground: () => 0, visitor: () => walker.state, humans: () => layer, self: () => me, problems, coarse: q.get('lod') === '2',
+    date: () => row.dates?.from ?? null, hour: () => q.get('hour') ? +q.get('hour') : 2, interactions: { add() {} } });
+  scene.add(ride.group); api.walker = walker; api.THREE = THREE; api.scene = scene; api.layer = layer;
+  const wait = async f => { for (let i = 0; i < 600 && !f(); i++) { ride.update(0, null); await new Promise(r => setTimeout(r, 20)); } if (!f()) throw Error('timed out: ' + problems.join('; ')); };
+  if (q.get('stage')) {
+    const h = api.horse = await ride.stageHorse({ id: 'strip', tack: q.get('tack') || null });
+    const actor = layer.createActor({ id: 'strip-rider', contract_version: 1, display: 'shown', scene: year, appearance: { asset_id: asset }, placement: { local_e: 0, local_n: 0, heading_deg: 180, anchor: 'terrain' },
+      behaviour: { state: 'standing' }, animation: { clip: 'idle', loop: true, phase: 0 }, lod: { policy: 'fixed', fixed: +(q.get('lod') ?? 1) }, interaction: { opens: 'none', selectable: false }, provenance: { grade: 'reconstructed', basis: 'test' } }, { identity: { kind: 'anonymous' } });
+    await actor.setLod(+(q.get('lod') ?? 1)); api.actor = actor; api.at = { e: 0, n: 0, bearing: 90 }; api.speed = 0; api.root = h.root; h.move({ ...api.at });
+  } else {
+    const h = api.horse = ride.horses.find(x => x.row.id === row.id) ?? ride.horses[0];
+    await wait(() => h.built); api.root = h.built.root;
+    if (!q.get('unmounted')) { await ride.mount(h); await wait(() => h.built.rider); ride.skipMove?.(); }
+  }
+  api.gear = -1; api.turn = 0;
+  const WALK = { eyeHeight: 1.6 };
+  api.step = (s, n = Math.max(1, Math.round(s * 60))) => { for (let i = 0; i < n; i++) { const dt = s / n; now += dt * 1000;
+    if (q.get('stage')) { api.at.e += api.speed * dt; api.horse.move({ ...api.at, speed: api.speed }, dt); api.onStep?.(dt); }
+    else { ride.drive({ forward: api.gear >= 0 ? 1 : 0, strafe: 0, sprint: false }); ride.update(dt, camera.position); api.held = ride.hold(walker, WALK); } } };
+  const camera = api.camera = new THREE.OrthographicCamera(-1, 1, 1, -1, .01, 60), persp = new THREE.PerspectiveCamera(60, W / H, .05, 200);
+  const VIEWS = { near: [1, .02, 0], off: [-1, .02, 0], front: [.25, .1, 1], back: [0, .12, -1], three: [.75, .25, .75], rear: [.6, .2, -.8], above: [.5, 1, 0] };
+  let view = VIEWS.near, aim = [0, 1.15, .15], tall = 2.5;
+  api.view = (name, o = {}) => { view = VIEWS[name] ?? name; aim = o.aim ?? [0, 1.15, .15]; tall = o.tall ?? 2.5; };
+  api.snap = (eye = false) => {
+    const r = api.root; r.updateMatrixWorld(true);
+    const at = r.localToWorld(new THREE.Vector3(...aim)), d = new THREE.Vector3(...view).normalize().transformDirection(r.matrixWorld);
+    camera.left = -tall * W / H / 2; camera.right = -camera.left; camera.top = tall / 2; camera.bottom = -tall / 2; camera.updateProjectionMatrix();
+    camera.position.copy(at).addScaledVector(d, 12); camera.lookAt(at);
+    sun.position.copy(at).add(new THREE.Vector3(2, 6, 3).transformDirection(r.matrixWorld).multiplyScalar(6)).add(new THREE.Vector3().copy(d).multiplyScalar(4)); sun.target.position.copy(at); sun.target.updateMatrixWorld();
+    const fig = api.horse.built?.rider?.actor?.root; if (fig && !eye) fig.visible = true;
+    if (eye) { const s = walker.state; persp.position.set(s.e, s.eyeY, -s.n); persp.rotation.set(s.pitch, s.yaw, 0, 'YXZ'); persp.updateMatrixWorld(); renderer.render(scene, persp); }
+    else renderer.render(scene, camera);
+    return renderer.domElement;
+  };
+  api.strip = (frames, cols, label) => { // frames: [{ canvas ImageBitmap-like, text }]
+    const sheet = document.createElement('canvas'), rows = Math.ceil(frames.length / cols); sheet.width = cols * W; sheet.height = rows * H + 30; const x = sheet.getContext('2d');
+    x.fillStyle = '#23282b'; x.fillRect(0, 0, sheet.width, 30); x.fillStyle = '#fff'; x.font = '18px sans-serif'; x.fillText(label, 10, 21);
+    frames.forEach((f, i) => { const px = (i % cols) * W, py = 30 + Math.floor(i / cols) * H; x.drawImage(f.canvas, px, py); x.fillStyle = '#000a'; x.fillRect(px, py, 120, 22); x.fillStyle = '#fff'; x.font = '14px sans-serif'; x.fillText(f.text, px + 6, py + 16); });
+    return sheet.toDataURL('image/jpeg', .88);
+  };
+  api.keep = (text, eye) => { const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(api.snap(eye), 0, 0); return { canvas: c, text }; };
+  return true;
+})();
+api.ready.catch(e => { api.error = String(e?.stack ?? e); });
+</script></body></html>

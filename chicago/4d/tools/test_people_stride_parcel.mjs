@@ -38,6 +38,8 @@
 // And a newsboy set to run (2.6 m/s) still runs (a foot lifted more than RUN_MIN_M): the cap is on the push.
 //
 //   node tools/test_people_stride_parcel.mjs [--json FILE]
+//   node tools/test_people_stride_parcel.mjs --seconds 60   T-4742: the same shoves over and over for a minute's walk,
+//       the eye 6 m behind, and how far each thing ever is from the joint of the hand that has it
 //
 // Node only: CPU poses, nothing drawn by a GPU; no browser, device or person has looked at it
 // (PEOPLE-REALISM.md). What put the newsboy of f02 in the picture is not reproduced (the town's day,
@@ -49,6 +51,7 @@ import { geometryOnly, gltfLoader } from './horse_walk_v2.mjs';
 
 const args = process.argv.slice(2);
 const jsonOut = args.includes('--json') ? args[args.indexOf('--json') + 1] : null;
+const SECONDS = args.includes('--seconds') ? +args[args.indexOf('--seconds') + 1] : 12, LONG = SECONDS > 12;
 const root = new URL('../', import.meta.url);
 const js = new URL('renderers/web/js/', root);
 const three = new URL('renderers/web/vendor/three-0.185.1/', root);
@@ -138,20 +141,23 @@ async function shoved({ asset, task }) {
   const f = await figure(asset), { a } = f;
   a.setTask(task); a.setState('working');
   for (let i = 0; i < HZ; i++) await f.frame();
-  a.walkPath([{ e: 0, n: 0 }, { e: 0, n: 20 }], { speed: 1.3 });
+  a.walkPath([{ e: 0, n: 0 }, { e: 0, n: LONG ? 1.3 * SECONDS + 5 : 20 }], { speed: 1.3 });
   a.setState('walking');
   // Spacing's windows: [first frame, frames, kind, m/s east (+) or west (-) | degrees, let go at once].
   // A push (apart from someone, out of the visitor's way, giving way: steps aside summed) moves them
   // sideways as they walk on; a steer (anticipate: a way round someone coming) turns them toward
   // it and slows their walk to its share along the way (paceK = cos), as human-spacing.js does.
   const windows = [[20, 12, 'push', 2.4], [60, 16, 'steer', 60], [100, 12, 'push', 3.0], [140, 16, 'steer', -60, true], [180, 12, 'push', -1.8]];
-  let hi = 0, carry = 0, carryAt = null, frames = 0;
+  let hi = 0, carry = 0, carryAt = null, frames = 0, near = Infinity, far = 0;
   const steerMost = SP.STEER_RATE_DEG_S * DT;
-  for (let i = 0; i < 12 * HZ && !a.path?.arrived; i++) {
+  for (let t = 0; t < SECONDS * HZ && !a.path?.arrived; t++) {
+    const i = LONG ? t % 210 : t;
+    if (LONG) f.camAt(0, a.n - 6);
     await f.frame();
     frames++;
     if (a.state === 'walking') hi = Math.max(hi, ...f.feet());
     const held = f.inHand();
+    for (const v of Object.values(held)) { near = Math.min(near, v.length()); far = Math.max(far, v.length()); }
     // human-spacing.js, after the figures.
     const w = windows.find(([at, n]) => i >= at && i < at + n);
     const ease = (now, want, most) => now + Math.max(-most, Math.min(most, want - now));
@@ -169,11 +175,11 @@ async function shoved({ asset, task }) {
     for (const side of Object.keys(held)) {
       if (!after[side]) continue;
       const d = held[side].distanceTo(after[side]);
-      if (d > carry) { carry = d; carryAt = { frame: i, side }; }
+      if (d > carry) { carry = d; carryAt = { frame: t, side }; }
     }
   }
   f.layer.dispose?.();
-  return { hi: +hi.toFixed(3), carry: +carry.toFixed(3), carryAt, frames };
+  return { hi: +hi.toFixed(3), carry: +carry.toFixed(3), carryAt, frames, hand_m: [+near.toFixed(3), +far.toFixed(3)] };
 }
 
 async function swapped({ asset, task }) {
@@ -212,7 +218,7 @@ for (const w of WALKERS) {
   const A = await shoved(w), B = await swapped(w);
   rows.push({ ...w, shoved: A, swapped: B });
   console.log(`${w.asset.padEnd(32)} ${w.task.padEnd(7)} shoved: foot lifted up to ${A.hi.toFixed(3)} m, thing off its hand ${A.carry.toFixed(3)} m` +
-    `${A.carryAt ? ` (frame ${A.carryAt.frame}, ${A.carryAt.side})` : ''}; swapped as the walk starts (LOD ${B.lods.join('>')}): lower foot up to ${B.lo.toFixed(3)} m`);
+    `${A.carryAt ? ` (frame ${A.carryAt.frame}, ${A.carryAt.side})` : ''}${LONG ? `, ${A.hand_m.join('-')} m from the hand's joint for ${(A.frames / HZ).toFixed(0)} s` : ''}; swapped as the walk starts (LOD ${B.lods.join('>')}): lower foot up to ${B.lo.toFixed(3)} m`);
   if (!(A.hi <= SWING_MAX_M)) fails.push(`${w.asset}: shoved, a foot ${A.hi} m up (a run's stride), over ${SWING_MAX_M}`);
   if (!(A.carry <= CARRY_MAX_M)) fails.push(`${w.asset}: shoved, the ${w.task} thing ${A.carry} m off its hand, over ${CARRY_MAX_M}`);
   if (!(B.lo <= STANCE_MAX_M)) fails.push(`${w.asset}: swapped as the walk starts, both feet ${B.lo} m up, over ${STANCE_MAX_M}`);

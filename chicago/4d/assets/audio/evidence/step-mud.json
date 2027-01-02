@@ -1,0 +1,18 @@
+{
+  "source_url": "https://freesound.org/people/Vrymaa/sounds/770097/",
+  "creator": "Vrymaa",
+  "description": "Wet shoes on muddy, swampy ground; walking and running.",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2027-01-02",
+  "source_page_sha256": "bc66afde31a4217e4a2a1a96a688b2610e6adaa2f85c3f993f05fe5367233785",
+  "download_url": "https://cdn.freesound.org/previews/770/770097_13973196-hq.mp3",
+  "file_sha256": "aac4ad0972cf2e627be7ed5bdc3131817c33f747a30f2ea4bb22be3c069aecd3",
+  "file_bytes": 710496,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "48000",
+    "channels": 1,
+    "bits_per_sample": 0
+  }
+}

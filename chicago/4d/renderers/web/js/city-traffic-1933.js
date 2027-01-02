@@ -1402,7 +1402,7 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
     if (!clearAt(p.e, p.n, kind === 'streetcar' ? 18 : kind === 'bus' ? 13 : 9)) return null;
     placed.push([p.e, p.n]);
     const k = KINDS[kind];
-    const v = { kind, loop, s, speed: 0, wait: 0, granted: null, pass: -1, e: p.e, n: p.n, u: p.u, v: p.v,
+    const v = { drawn: { e: p.e, n: p.n, u: p.u, v: p.v }, kind, loop, s, speed: 0, wait: 0, granted: null, pass: -1, e: p.e, n: p.n, u: p.u, v: p.v,
       length: k.length, half: k.half, cruise: k.speed * (0.9 + 0.2 * random()), moving: true, holds: new Set(), ...extra };
     v.id = `${kind}:${vehicles.length}`;
     vehicles.push(v);
@@ -1451,7 +1451,7 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
       const q = at(p.line, s), d = side * KERB_CAR;
       const kind = random() < 0.12 ? 'truck' : random() < 0.3 ? 'coupe' : 'sedan';
       // Parked with the traffic: facing the way that side's lane runs.
-      vehicles.push({ id: `parked:${vehicles.length}`, kind, parked: true, moving: false, e: q.e + d * q.v, n: q.n - d * q.u,
+      vehicles.push({ drawn: {}, id: `parked:${vehicles.length}`, kind, parked: true, moving: false, e: q.e + d * q.v, n: q.n - d * q.u,
         u: side > 0 ? q.u : -q.u, v: side > 0 ? q.v : -q.v, length: KINDS[kind].length, half: KINDS[kind].half, street: p.name,
         paint: kind === 'truck' ? TRUCK_PAINTS[Math.floor(random() * TRUCK_PAINTS.length)] : PAINTS[Math.floor(random() * PAINTS.length)] });
       s += KINDS[kind].length;
@@ -2014,7 +2014,7 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
   function place(v, e, n, u, w) {
     const d = hyp(e - eye.x, n + eye.z);
     const lod = d < near + (v.lod === 'near' ? 6 : 0) ? 'near' : 'far';
-    v.lod = lod;
+    v.lod = lod; v.drawn.e = e; v.drawn.n = n; v.drawn.u = u; v.drawn.v = w;
     // T-4609: past this a car is a pixel tall: not drawn (the whole city's were, from anywhere).
     if (d > (BIG.has(v.kind) ? 2 * away : away)) return lod;
     const mesh = meshes[v.kind][lod], i = mesh.count++;

@@ -5,6 +5,7 @@ import { finish1893 } from './fair-paving-1893.js';
 import { closeWalkEdge } from './fair-curbs.js';
 import * as THREE from 'three';
 import {nearRange} from './reach-1933.js';
+import { puddleGround } from './rain-wet.js';
 import { applySurface1933, ASPHALT, CONCRETE, GRAVEL, CLAY } from './ground-materials-1933.js';
 
 const palette = {
@@ -431,6 +432,7 @@ export async function finish1933Paving(meshes,detail) {
     const finish=name.split(':').at(-1);
     const kind=/streets$|leif_eriksen$/.test(name)?ASPHALT:finish==='sidewalks'||name.endsWith('sidewalks')?CONCRETE
       :finish==='edging'?CLAY:finish==='path'||finish==='worn'?GRAVEL:CONCRETE;
+    if(kind===ASPHALT) puddleGround(m);   // the 1933 carriageways hold standing water in the rain (rain-wet.js)
     applySurface1933(m,{layer:kind,light,wear:kind===ASPHALT||kind===CONCRETE,
       strength:kind===ASPHALT?1:.85,relief:kind===ASPHALT?1.1:.8,rough:.6,
       crack:kind===ASPHALT?.5:.32,oil:kind===ASPHALT?.22:.1,seam:kind===ASPHALT?.38:.2});

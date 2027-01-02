@@ -2030,7 +2030,9 @@ const loadSound = (early = false) => (api.soundReady ??= import('./sound.js')
       flora: api.flora, faunaZones: api.fauna?.records, time: api.timeOfDay?.current,
       // T-3585: 1904's nature sounds perch in the parkway elms the scene draws.
       streetTrees: api.streetTrees?.records,
-      transport: api.townTransport?.audioSources ?? [],
+      // T-4956: the teams, 1871's horse cars and carriages, and what the wheels are on.
+      transport: api.carSources ? [...(api.townTransport?.audioSources ?? []), ...api.carSources()] : api.townTransport?.audioSources ?? [],
+      roadAt: api.footing ? (e, n) => api.footing.road(e, n) : null,
       sunElevation: api.world?.sun?.elevationDeg,
       // T-3865: 1871's fire, crowd and bell (city-audio.js), read only by that layer.
       groundAt: (e, n) => api.terrain?.surfaceHeight?.(e, n),
@@ -2058,6 +2060,7 @@ const loadSound = (early = false) => (api.soundReady ??= import('./sound.js')
       get crowd() { return api.camera?.position ? fairCrowdHeard(api.camera.position).people : 0; },
       get room() { return api.interiorEntry?.room ?? null; } }),
     walls: () => api.soundWalls ?? null, // T-4037: heard through the walls between
+    people: () => api.humans?.actors, // T-4956: whose steps are heard near
     workEnvironment: () => {
       const time = api.timeOfDay?.current, [h, m] = String(time?.hhmm ?? '').split(':').map(Number);
       return { scene: YEAR, date: time?.date, hour: Number.isFinite(h) ? h + (m || 0) / 60 : null,
@@ -6157,6 +6160,8 @@ async function boot() {
       // day, most of them down town, each out of a door and in at another (town-crowd-1871.js). The
       // street is the fire night's crowd's while a fire time is set, and the days after's after it.
       let townCrowd = null, townCrowdFurniture = false;
+      let townDresses = null;   // T-4740: the person table's dresses, so no two near on a walk are dealt one look
+      api.humans?.assets?.variation?.().then((v) => { townDresses = v?.persons ?? null; }, () => {});
       // Kevin, 2026-12-14 (the trailer's man walking through McVicker's colonnade): what stands on
       // the walks, the landmarks' porch columns and the street furniture, for the lanes to step round.
       const walkPosts = () => {
@@ -6175,7 +6180,7 @@ async function boot() {
               people: inside?.people ?? [], tier: () => api.crowd?.tier ?? detailLevel,
               off: () => { const m = fireState.engine?.minute; return (m !== null && m !== undefined) || !!api.postFire?.crowd; },
               rail: api.trains1871 ? (e, n, pad = 0) => api.trains1871.trackNear(e, n, RAIL_CLEAR_M + pad) : null,
-              posts: walkPosts(), windows: contextCity.shopWindows, doors: streetDoors });
+              posts: walkPosts(), windows: contextCity.shopWindows, doors: streetDoors, dresses: () => townDresses });
           }
           return townCrowd.outdoors(v, within, limit);
         },
@@ -6437,6 +6442,24 @@ async function boot() {
     ...(api.contextCity?.cityTraffic?.bodies?.() ?? []),   // T-4404: 1933's cars and streetcars
     // T-4415: and the 1893 rolling chairs with their attendants
     ...(api.contextCity?.rollingChairs?.bodies?.() ?? [])] });
+  // T-4957: dust off the dry earth streets behind the teams and riders, and spray where anything
+  // that rolls or trots meets a drawn puddle, in every year (street-traces.js).
+  api.streetTraces = null;
+  if (streetGrid.grid || !YEAR.startsWith('1893')) import('./street-traces.js').then(({ createStreetTraces, streetMovers }) => {
+    const ground = (e, n) => streetGrid.carriagewayHeight?.(e, n) ?? profiledGroundHeight(terrain, decks, e, n);
+    const boards = (api.frontage?.walks ?? []).filter((w) => w.kind === 'board_crossing').map((w) => ({ a: w.centreline_local_enu_m[0], b: w.centreline_local_enu_m[1], width_m: w.width_m }));
+    api.streetTraces = createStreetTraces({ year: YEAR, scene: scene3d, world, tier: detailLevel, coarse: lowMem || detailLevel === 'light',
+      heightAt: (e, n) => api.roadHeight1871?.(e, n) ?? ground(e, n),
+      ground: { streets: loaded.index?.streets ?? [], yards: api.yards, grid: streetGrid.grid, surfaces: streetGrid.surfaces,
+        cityRows: YEAR === '1871' ? () => api.contextCity?.streetRows?.() : null,
+        boards: YEAR === '1871' ? (i, j) => api.contextCity?.crossingsIn?.(i, j) ?? null : () => boards,
+        // Off the earth: a bridge's planks, the river tunnels' floor.
+        decked: (e, n) => (YEAR === '1871' ? api.contextCity?.viaductHeight?.(e, n) != null || api.bridgeHeight1871?.(e, n) != null
+          : decks.length > 0 && ground(e, n) > terrain.surfaceHeight(e, n) + .12) },
+      buildings: (e, n) => api.contextCity?.footprintsNear?.(e, n) ?? [],
+      movers: streetMovers({ teams: () => api.townTransport?.actors, hauled: () => api.horseRailway, riding: () => api.riding,
+        cars: () => api.contextCity?.cityTraffic?.vehicles }) });
+  }).catch((error) => { problems.push(`street traces: ${error.message}`); });
   // T-4404: and the cars and streetcars stop for the people (and the visitor) in their way.
   api.contextCity?.cityTraffic?.setBlockers?.(cityTrafficBlockers);
   const keepOffWay = (e, n) => !!api.trains1871?.trainAt?.(e, n, TRAIN_KEEP_OFF_M) || api.teamBodies.at(e, n);
@@ -7154,6 +7177,15 @@ async function boot() {
     if (k === null) return;   // the city has not laid its soot field yet
     const altitude = walker.state.flying ? Math.round((walker.state.altitude || 0) / 25) * 25 : 0;
     world.setCoalSmoke?.(m.smokeLook({ k, cover: world.clouds?.look?.cover ?? 0, altitude }));
+  };
+  // T-4957: and 1904's own thin haze over Prairie Avenue, written only when the eye's height changes.
+  let avenueAir = null, avenueAt = null;
+  if (YEAR === '1904') import('./coal-smoke-1871.js').then((m) => { avenueAir = m.avenueLook; }, (error) => problems.push(`avenue haze: ${error.message}`));
+  const updateAvenueAir = () => {
+    const altitude = walker.state.flying ? Math.round((walker.state.altitude || 0) / 25) * 25 : 0;
+    if (!avenueAir || altitude === avenueAt) return;
+    avenueAt = altitude;
+    world.setCoalSmoke?.(avenueAir({ altitude }));
   };
 
   // Carry an arrival choice even when browser storage is unavailable.
@@ -13618,6 +13650,14 @@ async function boot() {
   // the helm, a saddle): the frame governor then keeps every frame's shadow fresh, because the
   // horses, the teamster and the wagon beside the eye move with it (frame-governor.js).
   let visitorCarried = false;
+  // T-4956: what is underfoot, for the sound of the visitor's steps (underfoot.js, footsteps.js).
+  void Promise.all([import('./underfoot.js'), import('./rain-wet.js')]).then(([{ createUnderfoot, createFooting, createCarSources }, { WET_UNIFORMS }]) => {
+    const underfoot = createUnderfoot({ year: YEAR, deckAt: walker.deckAt, context: () => api.contextCity, grid: streetGrid.grid, surfaces: streetGrid.surfaces,
+      worn: swardBlocked, zoneAt: (e, n) => api.flora?.zoneAt?.(e, n), room: () => api.interiorEntry?.room, place: () => api.soundWalls?.state?.place,
+      snow: () => seasonUniforms.uChiSnow.value, wet: () => WET_UNIFORMS.chiWetP.value.x });
+    api.footing = createFooting({ underfoot, walker, riding: () => travel.state.phase !== 'idle' && ['wagon', 'horse'].includes(travel.state.mode) });
+    if (YEAR === '1871') api.carSources = createCarSources({ rail: () => api.horseRailway, eye: () => api.camera?.position });
+  }).catch((error) => { problems.push(`footing: ${error.message}`); });
   let pendingPreset = null;
   function tick(floraBudget = FLORA_SLICE_MS, force = false) {
     // Keep visual simulation stable, but do not make a visitor crawl in direct
@@ -13771,6 +13811,7 @@ async function boot() {
     // function of the bearing the eye ended up facing this frame. `aim` reports
     // whether it actually moved, so the two surfaces that copy the haze are
     // only rewritten on the frames the view crossed one of the ring's bearings.
+    updateAvenueAir();   // T-4957: before aim, like the next
     updateCoalSmoke();   // T-4180: before aim, which writes the smoke's colour into the haze
     if (world.aim(camera)) terrain.setHaze(scene3d.fog?.color);
     // The 2026-12-05 playtest (1812 at 469 ft, "the edge of the world is a flat grey slab"): the haze grows with height.
@@ -13860,6 +13901,11 @@ async function boot() {
     api.townTransport?.refreshInteractions();
     // T-3806: the horse cars on their runs (their own clock, the scene's hour).
     api.horseRailway?.update(visualDt, camera.position, { paused: animationHold || gateOpen || document.hidden });
+    // T-4957: after the last of them has moved (the 1933 cars moved with their city, above).
+    if (api.streetTraces && api.weather) api.streetTraces.update(visualDt, camera.position, { wet: api.weather.wetness.wet,
+      puddles: api.weather.wetness.puddles, rain: api.weather.current.falling ? api.weather.current.intensity : 0,
+      snow: seasonUniforms.uChiSnow.value, paused: animationHold || gateOpen || document.hidden, reducedMotion: transportReducedMotion.matches,
+      hidden: confidence.hidden.reconstructed || !shownLayers.vehicles });
     // T-3945: the 1871 trains on their timetable (their own clock from the scene's hour).
     // T-3945 ride: the train the visitor drives, and the car they stand by, before the trains move;
     // after, the eye on its seat or on its way aboard or off.
@@ -13891,6 +13937,7 @@ async function boot() {
     // Contacts follow the loaded horses' accepted gait advance in this frame.
     // Held/hidden frames clear the baseline rather than replaying missed steps.
     api.sound?.transportFrame({ active: !visualHeld && visualDt > 0 });
+    api.sound?.stepFrame?.(visualHeld ? null : api.footing?.read(visitorCarried), elapsed, camera); // T-4956
     // T-3673: where you stand, against the places' footprints, about once a second.
     if ((metFoundAt += elapsed) >= 1) { metFoundAt = 0; try { api.metFound?.tick(); } catch { /* a count never stops the town */ } }
     // T-3445: the first time the key offers something, once per device, what it is.

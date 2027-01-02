@@ -40,6 +40,9 @@
 //   node tools/test_people_anticipation.mjs --from <n> --report   100 other crossings (seeds 1000+n..),
 //                                                           not gated: how the gate's own 100 hold up
 //                                                           beyond the crossings the code was tuned on
+//   ... --reciprocal   with each walker taking half of a shared turn (T-4698; not gated)
+//   ... --hz 60        at another frame rate (not gated)
+//   ... --fair         open paving at a fair, walkers from every side (fairCourt), instead of the three
 import fs from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
@@ -75,7 +78,8 @@ const PATH_TURN_DEG_S = 220, PATH_STAND_TURN_DEG = 75, KEEP_OFF_AHEAD_M = 0.6, T
   }
 }
 
-export const DT = 1 / 30;
+const RECIPROCAL = argv.includes('--reciprocal'), FAIR = argv.includes('--fair');
+export const DT = 1 / (+(opt('--hz') ?? 30));
 export const OVERLAP_M = 0.05, OVERLAP_S = 0.2;
 export const STANDOFF_S = 5, STANDOFF_M = 0.5;
 export const SKATE_DEG = 25, SKATE_M_S = 0.3, SKATE_S = 0.2;
@@ -283,13 +287,33 @@ function prairie1904(seed) {
   return { label: 'Prairie Ave 1904', scene: '1904', figures, teams, visitor, blockedAt, duration: 30 };
 }
 
+/** T-4740: a fair's open paving (1893, 1933), 24 m across, walkers from every side, some standing about. */
+function fairCourt(seed) {
+  const rng = rngOf(seed), figures = [], taken = [];
+  const walks = 10 + Math.floor(rng() * 8);
+  for (let i = 0; i < walks; i++) {
+    const from = rng() * 2 * Math.PI, to = from + Math.PI + (rng() - 0.5) * 1.6, r = 13;
+    figures.push(walkerOf(`walk${i}`, [{ e: Math.sin(from) * r, n: Math.cos(from) * r }, { e: Math.sin(to) * r, n: Math.cos(to) * r }], 0.85 + rng() * 0.5, rng() * 12));
+  }
+  const standers = 2 + Math.floor(rng() * 4);
+  for (let i = 0; i < standers; i++) {
+    const p = placeClear(rng, taken, () => ({ e: (rng() - 0.5) * 16, n: (rng() - 0.5) * 16 }));
+    if (p) figures.push(figure(`stand${i}`, p.e, p.n, { heading: rng() * 360 }));
+  }
+  let visitor = null;
+  const vr = rng();
+  if (vr < 0.5) visitor = { e: 0, n: -12, walkTo: { e: 0, n: 12 } };
+  else if (vr < 0.8) { const p = placeClear(rng, taken, () => ({ e: (rng() - 0.5) * 10, n: (rng() - 0.5) * 10 }), 0.9); if (p) visitor = { e: p.e, n: p.n, walkTo: null }; }
+  return { label: 'fair court', scene: '1893', figures, teams: [], visitor, blockedAt: () => false, duration: 32 };
+}
+
 /** One crossing, played frame by frame; returns its events and tallies. */
 export function playCrossing(fx, { trace = false } = {}) {
   const { figures, teams, visitor, blockedAt } = fx;
   const tb = createTeamBodies({ sources: () => teams.map((t) => ({ id: t.id, e: t.e, n: t.n, yaw: t.yaw, env: t.env })) });
   const keepOff = { step: (e, n, fe, fn) => tb.stepInto(e, n, fe, fn) };
   const vis = visitor ? { ...visitor, bearing: visitor.walkTo ? bearing(visitor.walkTo.e - visitor.e, visitor.walkTo.n - visitor.n) : 0, pressing: false } : null;
-  const spacing = createHumanSpacing({ humans: { actors: figures, shown: true }, teams: tb, blockedAt,
+  const spacing = createHumanSpacing({ humans: { actors: figures, shown: true }, teams: tb, blockedAt, reciprocal: RECIPROCAL ? () => true : null,
     visitor: () => (vis ? { e: vis.e, n: vis.n } : { e: figures[0].e, n: figures[0].n }),
     body: () => (vis ? { e: vis.e, n: vis.n, pressing: vis.pressing, bearing: vis.bearing } : null) });
   const events = [];
@@ -411,7 +435,7 @@ function aheadOf(t, p) {
 }
 
 export const FIXTURES = [garrisonDoor, street1871, prairie1904];
-export function crossing(i) { return FIXTURES[i % 3](1000 + i); }
+export function crossing(i) { return FAIR ? fairCourt(1000 + i) : FIXTURES[i % 3](1000 + i); }
 
 if (opt('--trace') != null) {
   // One crossing, every figure every half second: where it is, its step aside, pace and turn.
@@ -465,7 +489,7 @@ const summary = `${results.length} crossings, ${results.reduce((s, r) => s + r.p
 // Keep the same thresholds and require zero events. The next 300 crossings
 // (--from 100, 200, 300) remain diagnostic. Replay #142 separately for T-4845.
 const CEILING = { overlap: 0, standoff: 0, skate: 0, crossings: 0 };
-if (!argv.includes('--report') && !opt('--json') && FROM === 0) {
+if (!argv.includes('--report') && !opt('--json') && FROM === 0 && !RECIPROCAL && !FAIR && !opt('--hz')) {
   const first = bad[0] ? ` (first: #${bad[0].i} ${bad[0].label} ${bad[0].events[0].kind} ${bad[0].events[0].key} ${bad[0].events[0].what}); run with --report` : '';
   for (const k of kinds) assert.ok(tally[k] <= CEILING[k], `${summary}: ${k} over its ceiling ${CEILING[k]}${first}`);
   assert.ok(bad.length <= CEILING.crossings, `${summary}: crossings with an event over ${CEILING.crossings}${first}`);

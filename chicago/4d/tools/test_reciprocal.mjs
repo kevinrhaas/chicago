@@ -16,7 +16,7 @@ assert.equal(sharedClearance(1.2, 3, a, b), null, 'already clear');
 assert.equal(sharedClearance(0, 3, a, a), null, 'same pace');
 assert.equal(sharedClearance(0, 6, a, b), null, 'beyond horizon');
 
-function run(enabled, count, fps, phase, party = null) {
+function run(enabled, count, fps, phase, party = null, blockedAt = null) {
   const dt = 1 / fps, speed = 1.3;
   const actors = Array.from({ length:count }, (_, i) => {
     const angle = i * Math.PI * 2 / count, distance = 4 + phase * i;
@@ -25,7 +25,7 @@ function run(enabled, count, fps, phase, party = null) {
       heading:360 * i / count, yields:true, paceK:1, walkSpeed:speed, party,
       e:-fe * distance, n:-fn * distance, fe, fn, sign:0, wait:0 };
   });
-  const pass = createHumanSpacing({ humans:{ actors }, reciprocal:enabled == null ? null : () => enabled });
+  const pass = createHumanSpacing({ humans:{ actors }, reciprocal:enabled == null ? null : () => enabled, blockedAt });
   let closest = Infinity, shares = 0, freezes = 0, flips = 0, frames = 0;
   for (; frames < fps * 12; frames++) {
     for (const w of actors) {
@@ -51,6 +51,12 @@ function run(enabled, count, fps, phase, party = null) {
 }
 assert.deepEqual(run(null,3,30,0),run(false,3,30,0));
 assert.equal(run(true,2,30,0,'family').shares,0);
+// T-4742. On open ground only: between house fronts the original avoidance, step for step.
+const front = (e, n) => Math.abs(e) > 1.4 && Math.abs(n) > 1.4;
+const byWall = run(true,4,30,0.15,null,front);
+assert.equal(byWall.shares,0);
+assert.deepEqual(byWall,run(false,4,30,0.15,null,front));
+assert.ok(run(true,4,30,0.15,null,(e, n) => e > 30).shares > 0);
 let improved = 0, oldFlips = 0, newFlips = 0;
 for (const fps of [30,60]) for (const n of [3,4]) for (const phase of [0,0.15]) {
   const before = run(false,n,fps,phase), after = run(true,n,fps,phase);

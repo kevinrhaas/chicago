@@ -1711,6 +1711,16 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
     }
   }
 
+  /** T-4742: whose turn it is at each ring, on this layer's clock: { turn() } for one of two or more, else null. */
+  const rings = new Map();
+  function turnAt(entry) {
+    const key = entry?.play_ring?.join(), turn = tasks?.playTurn;
+    if (!key || !turn) return null;
+    if (!rings.size) for (const x of insideOnly) if (x.play_ring) { const k = x.play_ring.join(); (rings.get(k) ?? rings.set(k, []).get(k)).push(x.person); }
+    const at = rings.get(key) ?? [], i = at.indexOf(entry.person);
+    return at.length > 1 && i >= 0 ? { turn: () => turn(clock, i, at.length) } : null;
+  }
+
   /** T-3553: each figure is told the work its job is for, and none when it is at anything else
    *  (a talk, a call to the door, a jaunt, a walk home). */
   function syncTasks() {
@@ -1722,7 +1732,11 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       // Re-fitted to the hour every six minutes of the town's clock (taskNow, human-tasks.js).
       if (raw && (p.taskFit?.raw !== raw || p.taskFit.tenth !== tenth)) p.taskFit = { raw, tenth, kind: taskNow(raw, { ...p.taskWho, hour: h }) };
       const want = raw ? p.taskFit.kind : null;
-      if ((p.actor.task ?? null) !== want) p.actor.setTask?.(want);
+      if ((p.actor.task ?? null) !== want) {
+        // T-4742: one of several at a ring of marbles shoots in turn (human-tasks.js playTurn).
+        if (want === 'play') p.actor.taskSite = turnAt(p.entry); else if (p.actor.taskSite?.turn) p.actor.taskSite = null;
+        p.actor.setTask?.(want);
+      }
     }
   }
 

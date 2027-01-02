@@ -168,7 +168,9 @@ test('renderer snow amount changes recorded gain and lowpass, not cadence, pitch
   assert.equal(snow.surface, 'snow-damped-dirt-recording-proxy');
   const s = setup(); s.env.season = 'winter'; s.env.time.date = dates.winter; s.env.snowCover = 1;
   await prime(s); s.move(.22); s.frame(32);
-  assert.ok(s.ctx.filters.every(f => f.type === 'lowpass' && f.frequency.value === 900));
+  // T-4956: the harness and wheels have a low-pass of their own, for the air between; the hoofs' is the snow's.
+  assert.ok(s.engine.state.contacts.length > 0 && s.engine.state.contacts.every(c => c.lowpassHz === 900));
+  assert.equal(s.ctx.filters.filter(f => f.type === 'lowpass' && f.frequency.value === 900).length, s.engine.state.contacts.length);
   assert.ok(s.engine.state.contacts.every(c => c.snowCover === 1 && c.surface === snow.surface));
   assert.ok(s.ctx.sources.filter(n => n.buffer.duration < 1).every(n => n.playbackRate.value === 1));
   s.engine.dispose();

@@ -1,0 +1,121 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Dust behind a team</title>
+<style>body{background:#1e292e;color:#faf7ef;font:16px system-ui}a{color:#9cdbef;margin-right:1em}canvas{display:block;max-width:100%;height:auto!important;margin:1rem 0}</style>
+<script type="importmap">{"imports":{"three":"../renderers/web/vendor/three-0.185.1/three.module.js","three/addons/":"../renderers/web/vendor/three-0.185.1/addons/"}}</script>
+<h1>Dust behind a team</h1>
+<p>Isolated test layout. The town's own horses, gaits, wagon, road shader, dust and puddle spray, on a straight earth road under a test sky.</p>
+<nav><a href="?dust=0">Without</a><a href="?">Walk</a><a href="?speed=3">Trot</a><a href="?wet&speed=3">Wet</a><a href="?phone">Phone</a></nav>
+<canvas></canvas>
+<pre></pre>
+<script type="module">
+import * as T from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { clone } from 'three/addons/utils/SkeletonUtils.js';
+import { gritTilePixels, GRIT_TILE_M, GRIT_TILE_PX } from '../renderers/web/js/ground-strip-mask.js';
+import { installRainWet, createWetness, puddleGround } from '../renderers/web/js/rain-wet.js';
+import { clipFromJson, createHorseGait } from '../renderers/web/js/horse-rig.js';
+import { createStreetContacts } from '../renderers/web/js/street-contacts.js';
+import { createStreetDust } from '../renderers/web/js/street-dust.js';
+import { createWetCarriage } from '../renderers/web/js/wet-carriage-1904.js';
+
+const opt = new URLSearchParams(location.search), num = (k, d) => opt.has(k) && Number.isFinite(+opt.get(k)) ? +opt.get(k) : d;
+const coarse = opt.has('phone'), wet = opt.has('wet'), W = coarse ? 390 : 1280, H = coarse ? 780 : 800;
+const renderer = new T.WebGLRenderer({ canvas:document.querySelector('canvas'), preserveDrawingBuffer:true, antialias:true });
+renderer.setSize(W, H);
+renderer.toneMapping = T.NeutralToneMapping;
+renderer.toneMappingExposure = num('exposure', .95);
+renderer.shadowMap.enabled = true;
+installRainWet([]);
+const weather = createWetness();
+weather.set({ wet:wet?1:0, puddles:wet?1:0, rain:0, snap:true }); weather.update(0);
+const scene = new T.Scene(), camera = new T.PerspectiveCamera(coarse ? 62 : 50, W/H, .05, 900);
+// A clear July sky in numbers, no capture and no photograph.
+const fill = [1.04, 1.46, 1.95], dome = new T.Scene(), sky = new T.SphereGeometry(30,48,48), v = sky.attributes.position, rgb = [];
+const low = num('sun', 52)*Math.PI/180, az = num('az', 200)*Math.PI/180;
+for (let i = 0; i < v.count; i++) {
+  const h = v.getY(i)/30, c = new T.Color(.30,.26,.20).lerp(new T.Color(.62,.72,.80), T.MathUtils.smoothstep(h,-.04,.03));
+  c.lerp(new T.Color(.17,.33,.68), T.MathUtils.smoothstep(h,.02,.8));
+  rgb.push(c.r,c.g,c.b);
+}
+sky.setAttribute('color', new T.Float32BufferAttribute(rgb,3));
+const skyMesh = new T.Mesh(sky, new T.MeshBasicMaterial({side:T.BackSide,vertexColors:true,fog:false,depthWrite:false}));
+dome.add(skyMesh);
+const pmrem = new T.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(dome,0,.1,60,{size:128}).texture;
+pmrem.dispose();
+const far = skyMesh.clone(); far.scale.setScalar(20); far.renderOrder = -10; scene.add(far);
+scene.fog = new T.FogExp2(new T.Color(.62,.72,.80), .00089);
+const sun = new T.DirectionalLight(0xfff2dc, 3);
+sun.position.set(Math.sin(az)*Math.cos(low), Math.sin(low), -Math.cos(az)*Math.cos(low)).multiplyScalar(60);
+sun.castShadow = true; sun.shadow.mapSize.setScalar(2048); sun.shadow.normalBias = .03;
+Object.assign(sun.shadow.camera, { left:-14, right:14, top:14, bottom:-14, near:1, far:140 });
+scene.add(sun, sun.target);
+const px = gritTilePixels(), size = GRIT_TILE_PX, cv = document.createElement('canvas');
+cv.width = cv.height = size; cv.getContext('2d').putImageData(new ImageData(px,size,size),0,0);
+const grit = new T.CanvasTexture(cv); grit.wrapS = grit.wrapT = T.RepeatWrapping; grit.anisotropy = 4;
+const road = new T.MeshStandardMaterial(); puddleGround(road);
+const source = await (await fetch('../renderers/web/js/streets.js')).text();
+const part = name => source.split('const '+name+' = /* glsl */`')[1].split('`;')[0], glsl = name => part(name).replace('${EARTH_RELIEF}', () => part('EARTH_RELIEF'));
+road.onBeforeCompile = s => {
+  Object.assign(s.uniforms, { uGrit:{value:grit}, uGritM:{value:GRIT_TILE_M},
+    uGritMean:{value:px.filter((_,i)=>i%4===0).reduce((a,b)=>a+b,0)/size/size/255},
+    uDirtLane:{value:new T.Color(0x8e8068)}, uDirtRest:{value:new T.Color(0x716551)},
+    uSod:{value:new T.Color(0x625c44)}, uMud:{value:new T.Color(0x40362c)} });
+  s.vertexShader = 'varying vec4 vRoad,vRoadEnds; varying vec2 vRoadUv; varying vec3 vRoadWorld;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+    vRoad=vec4(10.,.7,.9,.37);vRoadEnds=vec4(0.);vRoadWorld=position;vRoadUv=vec2(.5+.1*position.x,position.z+80.);`);
+  s.fragmentShader = glsl('ROAD_HEAD')+s.fragmentShader.replace('#include <map_fragment>',glsl('ROAD_FRAGMENT'))
+    .replace('#include <roughnessmap_fragment>','float roughnessFactor=chiRough;').replace('#include <normal_fragment_maps>',glsl('ROAD_NORMAL'));
+};
+const ground = new T.Mesh(new T.PlaneGeometry(300,700).rotateX(-Math.PI/2), road); ground.receiveShadow = true; scene.add(ground);
+// The team: the delivered horse twice, its walk and trot, and the 1812 and 1835 farm wagon.
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), base = '../renderers/web/transport/', json = async p => (await fetch(base+p)).json();
+const [horse, wagon, walk, trot] = await Promise.all([loader.loadAsync(base+'driven/horse-current26-inplace-full.glb'),
+  loader.loadAsync(base+'farm-box-master/farm-box-near.glb'), json('driven/horse-walk-v2.json'), json('driven/horse-trot-v1.json')]);
+function team(id, x, z, dir, speed) {
+  const root = clone(wagon.scene); root.rotation.y = dir > 0 ? 0 : Math.PI; root.position.set(x, 0, z);
+  const gaits = [-.65,.65].map((side, i) => { const h = clone(horse.scene); h.position.set(side, 0, 3.4987); root.add(h);
+    return createHorseGait(h, { walk:clipFromJson(walk), walkCycle_m:walk.cycle_m, trot:clipFromJson(trot), trotCycle_m:trot.cycle_m, gait_m:.37*i }); });
+  root.traverse(n => { if (n.isMesh) { n.castShadow = n.receiveShadow = true; n.frustumCulled = false; } });
+  const wheels = ['rear_left','rear_right','front_left','front_right'].map(k => root.getObjectByName('vehicle_wheel_'+k));
+  scene.add(root);
+  return { id, root, step(dt) { const d = speed*dt; root.position.z += dir*d; for (const g of gaits) g.advance(d, speed, dt);
+    wheels.forEach((w, i) => { w.rotation.x += d/(i < 2 ? .685 : .535); }); root.updateMatrixWorld(true); } };
+}
+const pace = num('speed', 1.3), teams = [team('a', 0, num('from', -9), 1, pace)];
+if (opt.has('two')) teams.push(team('b', -3.4, 26, -1, pace));
+const clock = { t:0 }, wind = { mps:num('wind', 3.5), from:num('windfrom', 235) };
+const air = (x, z, out) => { const a = (wind.from+180)*Math.PI/180; out.x = .22*wind.mps*Math.sin(a); out.z = -.22*wind.mps*Math.cos(a); };
+const dust = opt.get('dust') === '0' ? null : createStreetDust({ group:scene, heightAt:() => 0, earth:() => ({ dust:1 }), coarse, air });
+const spray = opt.get('dust') === '0' ? null : createWetCarriage({ group:scene, heightAt:() => 0, earth:() => ({ pool:true, film:true }), coarse });
+const contacts = createStreetContacts({
+  hoof(...a) { dust?.hoof(...a); spray?.hoof?.(...a); }, wheel(...a) { dust?.wheel(...a); spray?.wheel?.(...a); } });
+let cpu = 0, frames = 0;
+window.drive = (seconds, fps = 30) => {
+  for (let k = 0; k < Math.round(seconds*fps); k++) {
+    const dt = 1/fps; clock.t += dt;
+    for (const t of teams) t.step(dt);
+    const t0 = performance.now();
+    dust?.begin(dt, { wet:weather.wet, puddles:weather.puddles, snow:0, rain:0 });
+    spray?.begin?.(dt, camera.position);
+    contacts.sync(dt, camera.position, teams, 44);
+    dust?.finish({ light:sun, fill, fillK:1 });
+    spray?.finish?.(camera.position);
+    cpu += performance.now()-t0; frames++;
+  }
+  return clock.t;
+};
+window.view = (x = 4.6, y = 1.6, z = -2, tx = 0, ty = .7, tz = 2.5) => { camera.position.set(x,y,z); camera.lookAt(tx,ty,tz); camera.updateMatrixWorld(); };
+window.draw = () => {
+  const { x, z } = teams[0].root.position;
+  sun.target.position.set(x, 0, z+1); sun.position.sub(sun.userData.at ?? new T.Vector3()).add(sun.target.position); sun.userData.at = sun.target.position.clone();
+  sun.target.updateMatrixWorld(); far.position.copy(camera.position);
+  renderer.info.reset(); renderer.render(scene, camera);
+  const { calls, triangles } = renderer.info.render;
+  return { calls, triangles, cpuMs:+(cpu/Math.max(1,frames)).toFixed(3), dust:dust?.stats, live:dust?.active, z };
+};
+window.study = { T, scene, camera, renderer, teams, dust, spray };
+view(); drive(num('t', 5)); window.ready = draw();
+document.querySelector('pre').textContent = JSON.stringify(window.ready);
+</script>

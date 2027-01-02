@@ -4,6 +4,7 @@ import { roomToneFor, monthOf } from './room-tone.js';
 import { createStudioScore } from './studio-score.js';
 import { createHabitatAudio } from './habitat-audio.js';
 import { createTransportAudio } from './transport-audio.js';
+import { createFootsteps } from './footsteps.js';
 import { createOverheard } from './overheard.js';
 import { createWorkAudio } from './work-audio.js';
 import { createCityAudio } from './city-audio.js';
@@ -192,7 +193,7 @@ export const MUSIC_FADE = Object.freeze({ out_s: 3, in_s: 3 });
 export const ROOM_TONE = /^room-/;
 export const ROOM_TONE_BYTES = 4 * 1024 * 1024;
 
-export function createRecordedAudio({ ctx, ambience, effects, music, environment = () => ({}), workEnvironment = () => ({}),
+export function createRecordedAudio({ ctx, ambience, effects, music, environment = () => ({}), workEnvironment = () => ({}), people = () => null,
   // T-4037: the walls between the listener and each sound (sound-walls.js), or a getter of them.
   walls = null,
   fetcher = globalThis.fetch?.bind(globalThis), media = () => new Audio(),
@@ -233,6 +234,10 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
     fetcher, base, now, decodeAudio: decode, onError: message => report(message) });
   const work = createWorkAudio({ ctx, output: effects, catalog: () => catalog, walls,
     fetcher, base, decodeAudio: decode, onError: message => report(message) });
+  // T-4956: the visitor's own steps and the two nearest people's, by what is underfoot.
+  const steps = createFootsteps({ ctx, output: effects, catalog: () => catalog, walls, people,
+    fetcher, base, decodeAudio: decode, onError: message => report(message) });
+  let footing = null, listenerAt = 0;
   // T-3865: 1871's fire, crowd and Court House bell, on the ambience bus.
   const city = createCityAudio({ ctx, output: ambience, catalog: () => catalog, environment, walls,
     fetcher, base, decodeAudio: decode, onError: message => report(message) });
@@ -240,9 +245,9 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
   const fair = createFairAudio({ ctx, output: ambience, catalog: () => catalog, environment, walls,
     fetcher, base, decodeAudio: decode, onError: message => report(message) });
   function report(message) { if (message) errors.add(message); onStatus(state()); }
-  function state() { return { year, studioScore: studio.state ?? null, voices: [...voices.keys(), ...habitat.state.voices, ...transport.state.voices, ...work.state.voices, ...overheard.state.voices, ...city.state.voices, ...fair.state.voices], decodedBytes: [...buffers.values()].reduce((n, b) => n + b.length * b.numberOfChannels * 4, 0) + habitat.state.decodedBytes + transport.state.decodedBytes + work.state.decodedBytes + overheard.state.decodedBytes + city.state.decodedBytes + fair.state.decodedBytes
+  function state() { return { year, studioScore: studio.state ?? null, voices: [...voices.keys(), ...habitat.state.voices, ...transport.state.voices, ...work.state.voices, ...overheard.state.voices, ...city.state.voices, ...fair.state.voices], steps: steps.state, decodedBytes: [...buffers.values()].reduce((n, b) => n + b.length * b.numberOfChannels * 4, 0) + habitat.state.decodedBytes + transport.state.decodedBytes + work.state.decodedBytes + overheard.state.decodedBytes + city.state.decodedBytes + fair.state.decodedBytes + steps.state.decodedBytes
       + [...claps.values()].reduce((n, b) => n + b.length * 4, 0), claps: [...claps.keys()],
-    track: track?.title ?? null, playing: !!player && !player.paused, blocked, score: current?.kind === 'cue' ? current.asset.id : null, statement: statement?.asset.id ?? null, statementSounding: !!statement?.source, statementUnder: !!statement?.under, errors: [...errors], loading: loads.size + (pending ? 1 : 0) + habitat.state.loading + transport.state.loading + work.state.loading + overheard.state.loading + city.state.loading + fair.state.loading, habitat: habitat.state, transport: transport.state, work: work.state, overheard: overheard.state, city: city.state, fair: fair.state, walls: wallsOf()?.state ?? null,
+    track: track?.title ?? null, playing: !!player && !player.paused, blocked, score: current?.kind === 'cue' ? current.asset.id : null, statement: statement?.asset.id ?? null, statementSounding: !!statement?.source, statementUnder: !!statement?.under, errors: [...errors], loading: loads.size + (pending ? 1 : 0) + habitat.state.loading + transport.state.loading + work.state.loading + overheard.state.loading + city.state.loading + fair.state.loading + steps.state.loading, habitat: habitat.state, transport: transport.state, work: work.state, overheard: overheard.state, city: city.state, fair: fair.state, walls: wallsOf()?.state ?? null,
     // T-4037: the beds' levels and tops as they stand now (the walls ease them).
     beds: Object.fromEntries([...voices].map(([k, v]) => [k, { gain: +(v.gain.gain.value ?? 0).toFixed(3), hz: v.filter ? Math.round(v.filter.frequency.value) : null }])) }; }
   function wallsOf() { try { return typeof walls === 'function' ? walls() : walls; } catch { return null; } }
@@ -326,7 +331,7 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
   }
   function reset() {
     studio.reset(); studioPlaying = false; lastEye = null; movingUntil = 0;
-    habitat.reset(); transport.reset(); work.reset(); overheard.reset(); city.reset(); fair.reset();
+    habitat.reset(); transport.reset(); work.reset(); overheard.reset(); city.reset(); fair.reset(); steps.reset();
     generation++; controller?.abort(); controller = null; pending = null;
     loads.clear(); targets.clear(); failed.clear(); buffers.clear(); claps.clear(); clapLoads.clear();
     decoder = null;
@@ -581,26 +586,25 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
     }
     studioPlaying = !!playing;
   }
+  function placeListener(camera) {
+    const eye = camera.position, q = camera.quaternion;
+    if (!q || !ctx.listener.positionX) return;
+    // Camera looks along local -Z, up local +Y; Three and Web Audio both use Y-up.
+    const l = ctx.listener, t = ctx.currentTime;
+    l.positionX.setTargetAtTime(eye.x, t, .05); l.positionY.setTargetAtTime(eye.y, t, .05); l.positionZ.setTargetAtTime(eye.z, t, .05);
+    l.forwardX.setTargetAtTime(-2*(q.x*q.z+q.w*q.y), t, .05); l.forwardY.setTargetAtTime(-2*(q.y*q.z-q.w*q.x), t, .05); l.forwardZ.setTargetAtTime(-(1-2*(q.x*q.x+q.y*q.y)), t, .05);
+    l.upX.setTargetAtTime(2*(q.x*q.y-q.w*q.z), t, .05); l.upY.setTargetAtTime(1-2*(q.x*q.x+q.z*q.z), t, .05); l.upZ.setTargetAtTime(2*(q.y*q.z+q.w*q.x), t, .05);
+  }
   function update() {
     if (disposed || (!enabled && !musicOn && !effectsOn)) {
-      habitat.sync({ enabled: false, year, duck }); transport.sync({ enabled: false, year, duck }); city.sync({ enabled: false, year, duck }); fair.sync({ enabled: false, year, duck }); return;
+      habitat.sync({ enabled: false, year, duck }); transport.sync({ enabled: false, year, duck }); city.sync({ enabled: false, year, duck }); fair.sync({ enabled: false, year, duck }); steps.sync({ enabled: false, year }); return;
     }
     const env = environment() ?? {}, camera = env.camera;
     // T-4037: where the listener is (indoors, in a stockade, a tunnel, a cab), four times a second.
     if ((enabled || effectsOn) && camera) { try { wallsOf()?.tick?.(camera.position); } catch { /* heard as out of doors */ } }
     if (!catalog) { void readCatalog(); return; }
     if ((enabled || effectsOn) && camera) {
-      const eye = camera.position, q = camera.quaternion;
-      if (q && ctx.listener.positionX) {
-        // Camera looks along local -Z, up local +Y; Three and Web Audio both use Y-up.
-        const forward = [-2*(q.x*q.z+q.w*q.y), -2*(q.y*q.z-q.w*q.x), -(1-2*(q.x*q.x+q.y*q.y))];
-        const up = [2*(q.x*q.y-q.w*q.z), 1-2*(q.x*q.x+q.z*q.z), 2*(q.y*q.z+q.w*q.x)];
-        for (const [i, axis] of ['X','Y','Z'].entries()) {
-          ctx.listener[`position${axis}`].setTargetAtTime(eye[axis.toLowerCase()], ctx.currentTime, .05);
-          ctx.listener[`forward${axis}`].setTargetAtTime(forward[i], ctx.currentTime, .05);
-          ctx.listener[`up${axis}`].setTargetAtTime(up[i], ctx.currentTime, .05);
-        }
-      }
+      placeListener(camera);
     }
     // Music can respond to the shoreline even with the ambience slider down.
     const wet = enabled || musicOn ? nearbyWater(env.terrain, camera?.position) : null;
@@ -639,6 +643,8 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
       || (current?.kind === 'cue' && player?.paused === false && !blocked && !musicFailed));
     fair.sync({ enabled, year, duck, scorePlaying });
     transport.sync({ enabled: effectsOn, year, duck });
+    steps.sync({ enabled: effectsOn, year });
+    if (effectsOn && footing) steps.ready(footing);
     overheard.sync(effectsOn && duck === 1 && !jaunt && (!roam || roam.kind === 'city'), year, env);
     playMusic();
   }
@@ -668,15 +674,23 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
     transportFrame({ active = true } = {}) {
       transport.frame?.({ enabled: active && effectsOn && !disposed, year });
     },
+    /** T-4956: once a drawn frame, where the visitor stands (main.js footing); null while held. */
+    stepFrame(active, at, dt, camera) {
+      const heard = active && effectsOn && !disposed;
+      footing = heard ? at : null;
+      steps.frame(footing, dt);
+      // A team or a passer-by goes by smoothly only if the listener turns and walks smoothly too.
+      if (heard && camera && ctx.currentTime - listenerAt > .06 && transport.passing) { listenerAt = ctx.currentTime; placeListener(camera); }
+    },
     workFrame({ active = true } = {}) {
       if (!active || !effectsOn || disposed) { work.frame({ enabled: false }); return; }
       work.frame({ ...workEnvironment(), enabled: true });
     },
     // Future narration can duck both buses without coupling to a voice provider.
-    setSpeechActive(on) { if (on) overheard.reset(); duck = on ? .3 : 1; habitat.setDuck(duck); transport.setDuck(duck); work.setDuck(duck); city.setDuck(duck); fair.setDuck(duck); fade(music.gain, musicLevel ** 2 * .5 * duck); for (const id of voices.keys()) applyVoice(id); },
+    setSpeechActive(on) { if (on) overheard.reset(); duck = on ? .3 : 1; habitat.setDuck(duck); transport.setDuck(duck); work.setDuck(duck); city.setDuck(duck); fair.setDuck(duck); steps.setDuck(duck); fade(music.gain, musicLevel ** 2 * .5 * duck); for (const id of voices.keys()) applyVoice(id); },
     /** T-3922: inside a tap, music a refused play left waiting starts again. */
     unblock() { if (!blocked || disposed) return; blocked = false; steer(); },
     get state() { return state(); },
-    dispose() { disposed = true; enabled = false; musicOn = false; effectsOn = false; reset(); studio.dispose(); habitat.dispose(); transport.dispose(); work.dispose(); city.dispose(); fair.dispose(); },
+    dispose() { disposed = true; enabled = false; musicOn = false; effectsOn = false; reset(); studio.dispose(); habitat.dispose(); transport.dispose(); work.dispose(); city.dispose(); fair.dispose(); steps.dispose(); },
   };
 }

@@ -137,6 +137,14 @@ const ROOM_COST = 5;
 const GOING_BY_K = 0.6, CALM_K = 0.25;
 export const LOOK_M = 7;
 export const PASS_M = MIN_M + 0.12;
+/**
+ * T-4742: shared clearance is for open ground. Measured over 1,600 crossings at doors and on walks by the
+ * house fronts it changed who stood waiting and who did not, no better and no worse; over as many on an
+ * open court it kept people further apart and off their heels. So it is asked only of one with no building
+ * within OPEN_M, nobody in a doorway in sight and nobody standing within STILL_M (the half of a step asked
+ * of them may be where that one stands). Looked at again every OPEN_S.
+ */
+const OPEN_M = [1.5, 3, 4.5], STILL_M = 1.5, OPEN_S = 0.5;
 export const STEER_MAX_DEG = 90;
 export const STEER_RATE_DEG_S = 120;
 export const PACE_RATE_S = 1.6;
@@ -460,8 +468,10 @@ export function createHumanSpacing({ humans, reciprocal = null, visitor = () => 
         const pb = where(b);
         let de = pa.e - pb.e, dn = pa.n - pb.n;
         let d = Math.hypot(de, dn);
-        if (d >= MIN_M) continue;
-        pairs++;
+        // T-4740: two of a party walking abreast keep the width of their clothes (`partyApart`, town-crowd-1871.js).
+        const least = a.partyApart > MIN_M && together(a, b) && walking(a) && walking(b) ? a.partyApart : MIN_M;
+        if (d >= least) continue;
+        if (d < MIN_M) pairs++;
         if (d < 1e-4) { const t = hashAngle(`${a.id}|${b.id}`); de = Math.sin(t); dn = Math.cos(t); d = 0; }
         else { de /= d; dn /= d; }
         const fa = fixed(a), fb = fixed(b);
@@ -469,7 +479,7 @@ export function createHumanSpacing({ humans, reciprocal = null, visitor = () => 
         const wa = fa ? 0 : walking(a) ? WALKER_SHARE : 1 - WALKER_SHARE;
         const wb = fb ? 0 : walking(b) ? WALKER_SHARE : 1 - WALKER_SHARE;
         const sa = wa / (wa + wb), sb = wb / (wa + wb);
-        const over = MIN_M - d + 0.005;
+        const over = least - d + 0.005;
         if (sa) { const q = push.get(a) ?? { e: 0, n: 0 }; q.e += de * over * sa; q.n += dn * over * sa; push.set(a, q); }
         if (sb) { const q = push.get(b) ?? { e: 0, n: 0 }; q.e -= de * over * sb; q.n -= dn * over * sb; push.set(b, q); }
       }
@@ -654,6 +664,14 @@ export function createHumanSpacing({ humans, reciprocal = null, visitor = () => 
   // the shared turn can arrive too late. Use the original choices until
   // a full response interval has elapsed at a finer cadence.
   let recover = 0;
+  /** T-4742: no building within OPEN_M of one (`m`, their own record, at `p`). */
+  function openGround(m, p, dt) {
+    if (!blockedAt) return true;
+    if ((m.openT = (m.openT ?? 0) - dt) > 0) return m.open;
+    m.openT = OPEN_S;
+    for (const r of OPEN_M) for (let k = 0; k < 8; k++) if (blockedAt(p.e + Math.sin(k * Math.PI / 4) * r, p.n + Math.cos(k * Math.PI / 4) * r)) return (m.open = false);
+    return (m.open = true);
+  }
   // One curve at a time, consumed before the next candidate overwrites it.
   const at = new Float64Array(LOOK_AT_S.length * 2);
   function anticipate(list, dt, vis) {
@@ -682,7 +700,7 @@ export function createHumanSpacing({ humans, reciprocal = null, visitor = () => 
       const others = [];
       // Preserve party, staged, door and team rules. Only solitaries on foot participate.
       const planes = share && !onSill && !a.staged && !a.waitingFor && a.party == null ? [] : null;
-      let mate = null;
+      let mate = null, still = false;
       for (let i = -reach; i <= reach; i++) for (let j = -reach; j <= reach; j++) {
         for (const b of grid.get(cellKey(ce + i, cn + j)) ?? []) {
           if (b === a) continue;
@@ -695,6 +713,7 @@ export function createHumanSpacing({ humans, reciprocal = null, visitor = () => 
             if (!mate || d < mate.d) mate = { d, e: pb.e + (mb?.we ?? 0) * 0.5, n: pb.n + (mb?.wn ?? 0) * 0.5 };
             continue;
           }
+          if (planes && (b.standY != null || (d < STILL_M && !walking(b)))) still = true;
           // One in a doorway (on its sill) goes on through it: those walking about it give way, and
           // anyone further off is passed once out of it (on the sill there is no room to turn); one
           // coming the other way through the same doorway is seen sooner, to wait for.
@@ -767,7 +786,7 @@ export function createHumanSpacing({ humans, reciprocal = null, visitor = () => 
       const aim = round ? lat0 + round.e * re + round.n * rn : door ? 0 : null;
       const crossing = nearTeam && !a.waitingFor && off < PASS_M && !onSill && !a.staged &&
         !round && !door && !baseBlocked && a.party == null && approachingLane(teams, pa, fe, fn, v0, left);
-      const sharing = planes?.length && !nearTeam && !door && !baseBlocked && left > 2;
+      const sharing = planes?.length && !still && !nearTeam && !door && !baseBlocked && left > 2 && openGround(m, pa, dt);
       if (sharing) {
         if (planes.length > 4) { planes.sort((a, b) => a.t - b.t); planes.length = 4; }
         stats.reciprocal += planes.length;
