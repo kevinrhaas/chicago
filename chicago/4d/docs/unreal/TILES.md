@@ -468,7 +468,7 @@ finished export, or in a folder of their own; the town is not read again. So far
 - **Unchanged sources write nothing**, as for the tiles; `--check` says what is stale, and a forced second export is the
   same to the byte. Refused in plain words: a missing, cut
   short, changed or unlisted file, a record that lacks something or holds nonsense, people who stand in one another, people of another year or beside the
-  town of another, other records than the town's, another kind of export, a source that has changed since.
+  town of another, other records than the town's (`run_tiles.py` compares them also when the people lie in a folder of their own), another kind of export, a source that has changed since.
 
 ## The people in the engine
 
@@ -491,6 +491,8 @@ python3 test_life_import.py --engine <UE> --source <chicago/4d> --project <dir> 
 `life/year`, the actor that holds them with the packed list. A dress's stamp is what it is joined from, so after a new export only the dresses that
 were cut anew are joined and imported, and the same export again starts no editor. A year without a life export has the stamps
 it had before, and builds as it did. A run that brings no people is refused while the level has them, unless it says `--drop-life`.
+`--drop-life` takes them out and does not look at people beside the tiles. So it also brings a town whose people are out of date; they have to be exported and brought again afterwards.
+The dresses are joined before the editor starts, and one that cannot be joined (more than nine garments, or a movement missing) is refused then, before the town is imported.
 The editor stops at random while it imports meshes with bones; it is started again, up to eight times, and goes on after the last finished dress.
 
 **Whose garment a corner is** stands in the joined mesh's second picture coordinate (`join_people.py`): u = (number + 0.5) / 16, 0 for
@@ -509,7 +511,7 @@ along every edge of the outer piece a strip of 3 cm of the inner one stays and i
 own normal, and at the farther levels the thighs stand out through the trousers: skin with half of all directions round it filled by one garment goes too. An apron or a pinafore hangs on the weights of the
 cloth right under it. All ten dresses together have 4% fewer faces by it at the first level, 3% more at the second and 15% more at the third. `test_join_people.py` moves each dress and measures what still comes out,
 and how much skin shows between knee and hip from twelve sides: 12 square centimetres in the worst picture is the limit of both, and `--uncut` shows that they fail without the cut. The first looks at cloth and skin
-of the trunk and legs, not at arms, collars, hats or shoes.
+of the trunk and legs, not at arms, collars, hats or shoes, and from straight in front and behind only: from the side more is left of a pinafore ("Not the web's yet").
 A pinafore can no longer be taken off somebody by hiding it: there is no frock behind it.
 
 **In the app** (`ChicagoLife.cpp`) each dress has six components of its own, one for each level of detail with shadows and one without, outside every level that streams. Each draws its one level,
@@ -549,7 +551,7 @@ under it. The skin surface adds what is missing from the level's own sky light, 
 | a resting walker close up | 0.88 as sharp as with the clock held; 0.72 before they were sent once more |
 | a shoe that is down | at most 1.9 cm in a whole stride, 1.35 cm more than in the file |
 | drawn in one level of detail | all 35 people seen of 38 tried close up; in the app before this, none of the same 35 |
-| cloth torn open, or skin between knee and hip, walking or talking | at most 11.9 and 1.1 square centimetres in the worst picture; before, 417 and 75 |
+| cloth torn open, seen from straight in front or behind, or skin between knee and hip from any side, walking or talking | at most 11.9 and 1.1 square centimetres in the worst picture; before, 417 and 75. A pinafore seen from the side: 27 |
 | own colours, read off pictures without light | 35 of 36 people match their own best; the last stands behind a fence |
 | cost along `lake_street`, with six components to a dress | 0.5 to 0.9 ms of graphics time in 14 at 3840x2160 and 0.06 to 0.17 ms of the game thread, by the middle picture of each run; four runs each way, in neighbouring pairs 0.60, 0.48, 0.86 and 0.83 ms. Other jobs ran on the Mac meanwhile: the four runs without people lay between 13.4 and 13.8 ms, and the slowest pictures say nothing. With two components, on 1 January, it was 0.7 to 1.1 ms on a quieter Mac. At 1600x900 the app keeps to 120 pictures a second, the chip idles and the cost does not show |
 
@@ -558,7 +560,7 @@ their middle over a gap between two boards, which bear both shoes. `milow_john` 
 or something solid that rises 46 to 59 cm.
 
 **With the ground plants and the brown ground** of the same day's town no app was packaged. The same people, to the byte, were imported with a new export of the 18 tiles and 1,012,478 plants, and looked at
-uncooked at the four places and at people in reeds, turf and yards: they stand on the same ground as before, among the tufts and cards, and nobody is doubled. What people cost beside the plants was not measured.
+uncooked at the four places and at people in reeds, turf and yards: they stand on the same ground as before, among the tufts and cards, and nobody is doubled. Feet on turf or bare ground are to be seen in four of those pictures; reeds and a board fence hide them in others. What people cost beside the plants was not measured.
 
 **To see a farther level close up** set `chicago.People.Level1M 0.1` and `chicago.People.Level2M` to 99999 for the second or 0.1 for the third. The engine's `r.ForceLOD` does not reach these components.
 
@@ -570,8 +572,10 @@ runs. What makes them is not known.
 and are not drawn. Cloth is plain: no weave, pattern, fold or braces as on the web's nearest figures. Work is shown as standing. What a haul
 has in hand, and whoever is on or with a wagon, are not there. Nobody looks at the visitor or steps aside. `not_worn` is exported and not read: four girls wear a pinafore and five women in the
 dress of `flynn_mary` an apron that they have put off on the web. The shoe of `child_boy` comes out through the back of his trouser leg in part of the stride, a few centimetres near by and a patch at the
-farthest level, and so does the heel of `flynn_mary` through her frock at the farthest. Specks of the frock, 1 to 3 cm, still show by the side fold of a pinafore in part of the stride, a patch of the collar on the neck of
-`peck_philip`, and a thin gap may show over the apron's band of the working women.
+farthest level, and so does the heel of `flynn_mary` through her frock at the farthest. In part of the stride the frock still shows by the side fold of a pinafore: from straight in front as specks of 1 to 3 cm,
+from the side as a dark slit. In a picture of `rc_wilcox_martha_2` from 4.5 m it is some 15 cm long and 25 square centimetres; measured every 15 degrees round that dress it is at most 22, 27 and 8 at the three levels.
+Of four other dresses measured so none has over 15. A patch of the collar shows on the neck of `peck_philip`. The working women's bodice and apron have a few dark specks of about 1 cm along the
+apron's band, to be seen from about 2 m, and the band stands clear of the body at the back.
 The web has the frock through the pinafore and the shirt through the seat of `settler` (a gash some 10 cm wide, at its levels 1, 2 and 3) as well; here they are mended.
 
 **What the web's own places and ways do, and was left.** `milow_john` stands in a fence and `rc_abrams_john_wife` touches a woodpile. Eleven walkers pass through something solid in part of their
