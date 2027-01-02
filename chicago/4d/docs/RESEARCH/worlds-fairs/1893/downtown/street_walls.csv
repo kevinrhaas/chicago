@@ -14,11 +14,11 @@ State,Washington,5,14,36:0 44:5:judson 59:6:wilson 72:6 89:6:mandel 100:5:stein,
 State,Madison,9,2,54:0 63:6:meriden 72:5:rawson 80:5:freund 85:5:gloves 90:5:alaska 100:0,25:4:st_mary 46:4:optical 63:4:schomacher 73:5:clock_wabash 82:4:wright 100:0,18:0 25:4:stanton 34:5:haskell 44:4:gross 100:4:st_mary_madison,23:0 44:6 55:0 100:0
 State,Monroe,9,3,,22:7:ely 31:7:mooney 42:7 54:7:errico 62:5 71:2 81:4:picture 91:5:nelson 100:0,,29:0 43:0 57:4 68:4 79:5 100:0
 State,Adams,9,6,20:4 26:4 33:4 40:5:john_berry 49:5:hildreth 60:4 66:4:shoninger 72:4:wilmarth 78:4:reeves 86:4:root 100:2:bodemann,20:0 33:2 42:6:holbrook 63:0 68:2 82:0 92:4:saddle 100:4:steger,40:4 49:0 100:0,23:4 42:4 50:0 66:4:national_library 81:4 100:4
-State,Jackson,9,7,12:0 21:6:thayer 31:6:spiegel 42:6:new_haven 54:6:storey 66:5 76:4:keuffel 86:4:wilkinson 100:4,11:6:chickering 54:0 66:5:sewing 77:4:peck 88:4:laird 100:2:knapp,40:0 46:0 65:6 82:6 100:6,15:4 27:4 38:4 46:0 54:2 77:2 100:2
-Wabash,South Water,5,7,47:4:beach 54:0 100:0,14:0 23:4:quan 31:4 38:4:sherman 46:5 62:5 70:5 79:5 100:0,15:4 23:4 32:4:mauran 40:4 51:4:dennehy 61:1 70:4:udell,40:0 64:5:hsb_block 69:0 84:5:stamping 100:0
+State,Jackson,9,7,12:0 21:6:thayer 31:6:spiegel 42:6:new_haven 54:6:storey 66:5 76:4:keuffel 86:4:wilkinson 100:4,11:6:chickering 54:0 66:5:sewing 77:4:peck 88:4:laird 100:2:knapp,40:0 46:0 65:6 82:6 100:6,15:4 25:4 38:4 46:0 54:1 77:2 100:2
+Wabash,South Water,5,7,47:4:beach 54:0 100:0,14:0 23:4:quan 31:4 38:4:sherman 46:5 62:5 70:5 79:5 100:0,12:4 18:4 28:4:mauran 39:4 51:4:dennehy 61:1 70:4:udell,40:0 64:5:hsb_block 69:0 84:5:stamping 100:0
 Wabash,Lake,5,10,27:5:doggett 46:5 53:0 74:5:halls_safe 100:0,23:0 28:5 34:5 40:5 46:4 52:4:coble 58:4:morrill 64:4 70:4 76:5 100:0,19:5 28:5:dietz 35:5 42:5:raynolds 50:5:woodrough 56:5 63:5:wilkins 66:0 76:5:morton 88:5 100:5:mcneil,25:0 42:5 52:5:gould 68:5 75:0 100:0
 Wabash,Randolph,5,12,14:0 25:5:blakely 37:5:lord 50:5 62:5:risser 73:6:thompson 100:5:taylor,,,
-Wabash,Washington,5,15,31:0 40:5:crandall 48:5 54:5:sears 64:5 74:5 84:5 100:5:slack,13:4 24:4 31:0 45:6 57:6 72:6 84:5 100:5,39:0 49:0 60:6 69:6 80:4 90:4 100:4,42:5 49:0 75:6 100:6
+Wabash,Washington,5,15,31:0 40:5:crandall 48:5 54:5:sears 64:5 74:5 84:5 100:5:slack,13:4 24:4 31:0 45:6 57:6 72:6 88:2 100:6,39:0 49:0 60:6 69:6 80:4 90:4 100:4,42:5 49:0 84:6 100:6
 Wabash,Madison,9,1,24:0 32:5:cobb 42:4:waterbury 61:5:parlor 81:5:curtains 100:5:carpets,20:8:bank_note 27:4 33:0 65:0 85:0 91:1 100:0,29:0 38:4 47:2:jordan 54:0 65:4 100:6,45:5 52:0 100:0
 Wabash,Monroe,9,4,38:0 51:5:lyon_potter 61:4:mueller 71:4:rintelman 82:4 100:0,22:2 37:3 49:3 58:4:heroy 67:4 76:4 84:6:ritchie 100:0,42:0 51:0 100:2,39:0 51:0 69:4 100:0
 Wabash,Adams,9,5,21:0 30:2:thurber 42:2:oriental 53:3 69:4:wirts 78:5:fireplace 100:6:wellington,28:0 38:3:winship 69:2:stables 81:2 90:2 100:7:argyle,12:4:wabash_200 22:7:stevens 47:4 50:0 100:0,41:6 49:0 100:7

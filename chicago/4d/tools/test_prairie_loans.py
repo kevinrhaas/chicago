@@ -82,6 +82,9 @@ def check_yards(context, field, water, road, walks, plans):
         # The Calumet bend begins inside the block.
         if block != 'prairie_calumet_18_20':
             assert LineString([nw, ne]).distance(walks) < .4, block
+    for block, sid in (("prairie_calumet_18_20", "house_1836_calumet_coach_house"),
+                       ("indiana_prairie_18_20", "shed_1834_1900_prairie")):
+        assert .24 < plans[sid].distance(lanes[block]) < .26, sid
     occupied = unary_union([*plans.values(), *[Polygon(h['pts']) for key in
                             ('prairie_houses', 'south_fronts', 'downtown_fronts') for h in context[key]]])
     checked = {}
@@ -119,7 +122,7 @@ def main():
     index = read(f"sidecars/{SCENE}/index.json")
     loans = index["context_models"]
     dated = [read(row["sidecar"]) for row in index["structures"]]
-    assert len(loans) == 147
+    assert len(loans) == 161
     assert len(dated) == 4 and {sc["id"] for sc in dated} == set(read(f"scenes/{SCENE}.json")["structure_ids"])
     assert index["scene"] == context["id"] == SCENE
     assert index["target_date"] == context["date"] == "1893-07-01"
@@ -133,6 +136,15 @@ def main():
     fronts = unary_union([Polygon(h["pts"]) for h in context["downtown_fronts"]])
     plans, bodies, replacements = {}, {}, {}
     by_address = {r["model_reuse"]["address"]: r["id"] for r in loans}
+    # The yard may be on either side of its street. Compare each back
+    # building to the corresponding frontage, with its own offset direction.
+    yards = {
+        "doane_house_1827_prairie_coach_house": ("doane_house_1827_prairie", 1),
+        "house_1836_calumet_coach_house": ("house_1836_calumet", -1),
+        "house_1931_indiana_rear_dwelling": ("house_1931_indiana", 1),
+        "first_presbyterian_church_2029_indiana_dwelling": ("first_presbyterian_church_2029_indiana", 1),
+        "tucker_smith_house_2140_prairie_coach_house": ("tucker_smith_house_2140_prairie", -1),
+    }
     for sc in loans + dated:
         key, loc = sc["id"], sc["placement"]
         assert sc["scene"] == SCENE and sc["target_date"] == index["target_date"], key
@@ -144,6 +156,7 @@ def main():
             check_rail(sc, source, walks)
             address, _, suffix = sc["model_reuse"]["address"].partition(" ")
             avenue = {"": "prairie", "Indiana": "indiana", "Calumet": "calumet",
+                      "East 16th": "e16th", "East 18th": "e18th", "Indiana livery": "indiana",
                       "East 20th": "e20th", "East 22nd": "e22nd",
                       "Prairie Avenue conservatory": "prairie"}.get(suffix)
             replacements[key] = key
@@ -160,6 +173,14 @@ def main():
         assert p.disjoint(fronts) and p.disjoint(road) and p.disjoint(walks), key
         if avenue:
             assert p.distance(roads["prairie_" + avenue]) < 22, f"{key}: off its street"
+        elif key in yards:
+            host, direction = yards[key]
+            front = plans[host]
+            assert 20 < direction * (p.centroid.x - front.centroid.x) < 35, key
+            assert abs(p.centroid.y - front.centroid.y) < 8 and p.distance(front) < 17, key
+        elif key == "shed_1834_1900_prairie":
+            south, north = (plans[by_address[n]].centroid for n in ("1900", "1834"))
+            assert south.y < p.centroid.y < north.y and 25 < north.x - p.centroid.x < 35, key
         elif suffix.startswith("Calumet Avenue "):
             # The glazed ranges follow the garden bend, well back from the street.
             assert address == "1800" and p.bounds[3] < roads["prairie_e18th"].bounds[1], key
