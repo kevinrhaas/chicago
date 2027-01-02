@@ -1,7 +1,7 @@
 {
  "place": "Japanese tea garden",
  "record": "japanese_tea_house",
- "method": "Plate 49's camera is placed on the Brazil and Swedish buildings behind the garden and the shore. Plate 50 was compared by eye.",
+ "method": "Plate 49's camera is solved on the garden's two stone lanterns, the house gable, the water pavilion, the fence and the landing stage, with the Brazil and Swedish domes behind them and the line of the shore. Plate 50 was compared by eye.",
  "views": [
   {
    "id": "official-views-49",
@@ -17,18 +17,18 @@
    ],
    "principal_px": [
     650,
-    509
+    506.6
    ],
-   "focal_px": 1835,
+   "focal_px": 2269,
    "eye_en": [
-    4486,
-    -11004,
-    5.5
+    4466.53,
+    -11008.2,
+    6.66
    ],
    "basis_right_up_forward": [
     [
-     0.5,
-     -0.8660254,
+     0.455378,
+     -0.890298,
      0
     ],
     [
@@ -37,12 +37,13 @@
      1
     ],
     [
-     0.8660254,
-     0.5,
+     0.890298,
+     0.455378,
      0
     ]
    ],
-   "image_px_note": "Measured on a reduced copy of the scan."
+   "image_px_note": "Measured on a reduced copy of the scan.",
+   "note": "Clip everything nearer than 34.5 m when drawing this view: the camera stood on the west bank, over the plants at its edge."
   },
   {
    "id": "official-views-50",
@@ -95,6 +96,26 @@
   {
    "what": "Brazil's dome and cupolas dark; the plate shows them white, with a ringed collar and urn",
    "status": "fixed"
+  },
+  {
+   "what": "Camera placed too near with too short a lens, so the garden looked small and the domes low",
+   "status": "fixed"
+  },
+  {
+   "what": "Tall plants on the near bank hid the lagoon",
+   "status": "fixed"
+  },
+  {
+   "what": "One broad round crown closes the view behind the house at the right of plate 49; three trees now make it",
+   "status": "fixed"
+  },
+  {
+   "what": "The great crown at the right of plate 49 is rounder and lower than ours",
+   "status": "open"
+  },
+  {
+   "what": "The Swedish tower is red in the model; the plate shows only its tone",
+   "status": "open"
   }
  ]
 }

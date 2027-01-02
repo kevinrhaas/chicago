@@ -5,8 +5,8 @@
  * Official Views of the World's Columbian Exposition, plate 91 (from the south-west, above the roofs)
  * and plate 105 (from the west) show them:
  *
- *   - the Fire and Guard Station: a white two-storey block under a bracketed cornice and a balustrade
- *     with urns. Groups of three arched lights over tall engine doors and little gabled porches on the
+ *   - the Fire and Guard Station: a white two-storey block under a bracketed cornice and a balustrade,
+ *     plain on three sides with a ball at the corners, and tall turned finials with poles on the Midway. Groups of three arched lights over tall engine doors and little gabled porches on the
  *     Midway; single arched windows over a rusticated storey on the west; eight arched windows south;
  *   - the building for the model of St. Peter's: one white storey in Corinthian pilasters, with a
  *     cornice, a balustrade and low hipped roofs behind it;
@@ -21,8 +21,8 @@ import { lettering } from './fair-signs-1893.js';
 
 const WHITE = '#efe7d5', PALE = '#e6d8bd', SHADE = '#cdb08a', DARK = '#3a3430', ROOF = '#7f7a70', TAR = '#8b8678';
 
-/** Cornice, modillions and a balustrade with pedestals and urns round a ring of frames. */
-function crown(kit, f, { y, top, out = .55, step = 3.2, urns = true, light }) {
+/** Cornice, modillions and a balustrade with pedestals round a ring of frames. */
+function crown(kit, f, { y, top, out = .55, step = 3.2, ball = false, tall = false, light }) {
   const brackets = Math.round(f.len / .62);
   f.block(-.12, f.len + .12, 0, .12, y - .95, y - .72, WHITE, true);
   if (!light) for (let i = 0; i <= brackets; i++) { const x = i * f.len / brackets; f.block(x - .09, x + .09, .1, out * .85, y - .42, y - .2, SHADE, true); }
@@ -35,7 +35,9 @@ function crown(kit, f, { y, top, out = .55, step = 3.2, urns = true, light }) {
     const x = i * f.len / n, next = (i + 1) * f.len / n;
     f.box(x - .22, x + .22, -.37, .07, y, top, WHITE);
     f.box(x - .28, x + .28, -.43, .13, top - .1, top + .02, WHITE);
-    if (urns) kit.turned(f.P(x, -.15), light ? [[top, .12], [top + .45, .3], [top + 1.1, 0]] : [[top, .16], [top + .12, .1], [top + .34, .3], [top + .5, .32], [top + .58, .2], [top + .72, .26], [top + .84, .07], [top + 1, .1], [top + 1.1, 0]], light ? 4 : 10, WHITE);
+    if (tall && i % 2) {
+      kit.turned(f.P(x, -.15), light ? [[top, .34], [top + .9, .3], [top + 1.5, .05], [top + 5, .03]] : [[top, .3], [top + .1, .46], [top + .28, .46], [top + .36, .26], [top + .62, .2], [top + .7, .4], [top + .86, .42], [top + .94, .22], [top + 1.1, .18], [top + 1.3, .3], [top + 1.48, .24], [top + 1.62, .07], [top + 5, .035], [top + 5.1, 0]], light ? 5 : 12, WHITE);
+    } else if (ball && !i) kit.turned(f.P(x, -.15), [[top, .1], [top + .08, .2], [top + .26, .32], [top + .46, .32], [top + .62, .18], [top + .68, 0]], light ? 6 : 12, WHITE);
     if (light) { for (let k = 1; k < 5; k++) { const c = x + .22 + (next - x - .44) * k / 5; f.panel(c - .07, c + .07, y + .28, rail - .1, WHITE, -.15); f.panel(c + .07, c - .07, y + .28, rail - .1, WHITE, -.16); } continue; }
     const m = Math.round((next - x - .44) / .31), h = rail - .1 - y - .28;
     for (let k = 0; k < m; k++) {
@@ -112,7 +114,7 @@ function fireStation(record, datum, bottom, api) {
       }
     }
     if (!light) for (let k = 0, n = Math.round(L / 2.9); k <= n; k++) kit.turned(f.P(.3 + k * (L - .6) / n, .05), [[9.62, 0], [9.62, .2], [9.72, .2], [9.72, 0]], 8, PALE);
-    crown(kit, f, { y: eaves, top, light });
+    crown(kit, f, { y: eaves, top, ball: true, tall: i === 2, light });
   });
   // hatches over the stalls
   const f = sides[0];
@@ -144,7 +146,7 @@ function stPeters(record, datum, bottom, api) {
       }
     }
     f.block(-.14, L + .14, 0, .14, 6.86, 7.25, WHITE, true);
-    crown(kit, f, { y: eaves, top, out: .5, step: 3.5, urns: false, light });
+    crown(kit, f, { y: eaves, top, out: .5, step: 3.5, light });
   });
   const f = sides[0], D = sides[1].len;
   f.cap(3, f.len - 3, -D + 3, -3.4, eaves, top, ROOF, f.len - 10);

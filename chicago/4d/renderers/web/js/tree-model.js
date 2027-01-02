@@ -2043,6 +2043,22 @@ function crownCap(buf, sk, centre, k, tile, shade, rnd) {
   }
 }
 
+/** T-4953: `count` sprays through the outer half of a crown (see grownTemplate), spaced by the
+ *  golden angle. Lower and inner ones are darker, as the underside of a closed head is. */
+function crownFill(buf, sk, centre, count, leafScale, tile, shade, rnd) {
+  const half = sk.crownH * .5, size = Math.min(sk.R, half) * .74 * leafScale;
+  const turn = rnd() * Math.PI * 2;
+  for (let i = 0; i < count; i++) {
+    const v = .92 - 1.7 * (i + .5) / count, a = turn + i * 2.399963, k = .5 + .32 * Math.sqrt(rnd());
+    const y = sk.baseY + half * (1 + v * (.62 + .3 * k));
+    const r = Math.max(.35 * sk.R * Math.sqrt(1 - v * v), Math.min(sk.R, sk.envR([centre[0], y, centre[2]])) * k);
+    const out = norm([Math.cos(a) * Math.sqrt(1 - v * v), v, Math.sin(a) * Math.sqrt(1 - v * v)]);
+    const at = [centre[0] + Math.cos(a) * r, y, centre[2] + Math.sin(a) * r];
+    const { colour, flex } = shade(at);
+    card(buf, at, norm(add([0, .7, 0], mul(out, .6))), size * (.85 + .3 * rnd()), tile, mul(colour, .84 + .16 * v), out, flex, rnd, out);
+  }
+}
+
 /** One foliage card: a quad of the species' spray, turned the way the twig
  *  carries it. Its normal is bent toward the crown's outside, so a crown shades
  *  as a volume (lit cap, darker interior) while each card keeps its own cut-out
@@ -3521,6 +3537,14 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
   if (spec.crownCap > 0 && broadleaf && (lod === 'far' || lod === 'distant') && !wintry && leafCover > 0 && leaves.count > 4) {
     crownCap(leaves, sk, centre, spec.crownCap * leafScale * Math.sqrt(Math.min(1, leafCover)), clumpTile, shade,
       mulberry32(seed ^ 0x4613));
+  }
+  // `spec.crownFill` closes a small crown from the side. A tree planted for the 1893 fair stands
+  // five to nine metres high, so the sprays of the 20 m tree it is scaled from hang apart on bare
+  // limbs where the plates show one round head of leaf. More sprays of the same leaf go round the
+  // crown inside its own outline, the same ones near and far, so nothing changes as the eye comes up.
+  if (spec.crownFill > 0 && broadleaf && !wintry && leafCover > 0 && leaves.count > 4) {
+    crownFill(leaves, sk, centre, Math.round(spec.crownFill * (lod === 'distant' ? .3 : 1) * Math.min(1, leafCover)),
+      leafScale * (lod === 'distant' ? 1.7 : 1), clumpTile, shade, mulberry32(seed ^ 0x4953));
   }
   // A bare template (a dead tree, a winter crown) still hands the leaf batch
   // one triangle, of no area, at its foot: a batch entry of no vertices is one

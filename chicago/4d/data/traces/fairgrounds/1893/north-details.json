@@ -124,6 +124,11 @@
       "title": "Liberal Arts Building from Wooded Island, Official Views of the World’s Columbian Exposition, plate 56",
       "url": "https://www.gutenberg.org/files/22847/22847-h/images/056.jpg",
       "reading": "A low chain on dark posts runs along the far edge of a gravel walk, with a mown strip and then waist-high shrubs close behind it. The posts stand about four metres apart and 0.63 m high, scaled from eye height, as at Ho-o-den in plate 55."
+    },
+    {
+      "title": "View of Japanese Tea Garden, from Lagoon, Official Views of the World’s Columbian Exposition, plate 49",
+      "url": "https://www.gutenberg.org/files/22847/22847-h/images/049.jpg",
+      "reading": "Tall dense trees stand behind the pavilion at the left. One broad round crown closes the view behind the house at the right and hides what lies beyond it."
     }
   ],
   "notes": [
@@ -2598,11 +2603,11 @@
     },
     {
       "kind": "deciduous",
-      "e": 4534.76,
-      "n": -10995.11,
-      "height": 8.6,
+      "e": 4558.2,
+      "n": -10984.6,
+      "height": 12.6,
       "yaw": 219,
-      "ref": 10
+      "ref": 25
     },
     {
       "kind": "lantern",
@@ -6957,6 +6962,22 @@
       "ref": 24,
       "width": 7.6,
       "depth": 0.085
+    },
+    {
+      "kind": "deciduous",
+      "e": 4557.6,
+      "n": -10978.4,
+      "height": 11.6,
+      "yaw": 64,
+      "ref": 25
+    },
+    {
+      "kind": "deciduous",
+      "e": 4559.2,
+      "n": -10991.3,
+      "height": 11.9,
+      "yaw": 151,
+      "ref": 25
     }
   ],
   "views": [

@@ -43,15 +43,15 @@ export const TEA = Object.freeze({
   lean: [26.35, 29.3, 5.8, 9.6],
   canopy: [17.6, 25.4, .7, 3.9],
   shelter: [9.8, 12.8, 2], notice: [7.2, 2],
-  lanterns: [[13.9, 3.2], [26.3, 1.1], [18.7, 13.2]],
+  lanterns: [[13.9, 3.2], [23.4, .5], [18.7, 13.2]],
   benches: [[14.9, 1.5, .3], [16.2, 5.6, 1.2]],
   // the landing stage, [x, y] from the bank out over the water, and its width
-  stage: { from: [14.8, .6], to: [16.2, -6.6], width: 1.7, deck: -1.25 },
+  stage: { from: [12.8, .6], to: [14.2, -6.9], width: 1.7, deck: -1.25 },
   // low lattice hurdles either side of the landing, then canes round the garden
-  hurdles: [[[11.6, .3], [13.8, .3]], [[16, .3], [18.3, .3]]],
+  hurdles: [[[9.6, .3], [11.8, .3]], [[14, .3], [16.3, .3]]],
   fence: [[30.2, .6], [30.3, 17], [.4, 17], [.4, 1]],
   // and the fence that runs down the bank into the lagoon: [x, y, top]
-  runs: [[30.2, .6, 1.25], [27.9, -1.5, 1], [25.6, -3.6, .45], [23.5, -5.5, -.2], [22, -6.9, -.35]],
+  runs: [[30.2, .6, 1.25], [29.5, -3.2, .95], [28.5, -6.8, .35], [27.3, -10, -.45], [26.6, -11.8, -.7]],
 });
 
 const WOOD = '#8a745a', PLANK = '#a38d6e', DARK = '#3d342b', VOID = '#241f1b', PAPER = '#e8e0cb', SHINGLE = '#99917e';

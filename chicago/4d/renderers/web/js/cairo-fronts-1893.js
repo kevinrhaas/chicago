@@ -209,17 +209,17 @@ export function createFronts({ face, box, panel, light, stall }) {
     // The corner house at the right of the view: one tall dark building in timbered storeys under a deep eave.
     great(x0, x1, f, h, k) {
       const w = x1 - x0, e = h - 0.95, n = light ? 2 : 3, cols = [0, 0.3, 0.64, 1].map((t) => x0 + 0.1 + (w - 0.2) * t);
-      for (const [a, b, c] of [[0.12, 3.3, '#7d5b49'], [3.3, 3.62, C.timber], [3.62, 6.05, '#9a7762'], [6.05, 6.4, C.timber], [6.4, h - 0.05, '#7a5b4b']]) panel(x0, x1, f - 0.004, a, b, c);
+      for (const [a, b, c] of [[0.12, 4.6, '#7d5b49'], [4.6, 4.95, C.timber], [4.95, 6.05, '#9a7f6d'], [6.05, 6.4, C.timber], [6.4, h - 0.05, '#7a5b4b']]) panel(x0, x1, f - 0.004, a, b, c);
       for (const x of cols) box(x - 0.1, x + 0.1, f - 0.1, f, 6.4, e, C.timber);
       for (let i = 0; i < 3; i++) {
         const a = cols[i], b = cols[i + 1];
         for (let j = 1; j < n; j++) box(a + (b - a) * j / n - 0.06, a + (b - a) * j / n + 0.06, f - 0.07, f, 6.4, e, C.timber);
       }
       box(x0, x1, f - 0.14, f, 6.05, 6.4, C.timber, C.oak);
-      box(x0, x1, f - 0.12, f, 3.3, 3.62, C.timber, C.oak);
+      box(x0, x1, f - 0.12, f, 4.6, 4.95, C.timber, C.oak);
       hood(x0 - 0.05, x1 + 0.05, f, e, 1.46, 0.7, 0.5, light ? 2 : 6);
-      grille(x0 + w * 0.17, f, 0.8, 7.2, e - 1.3, C.oak); grille(x0 + w * 0.8, f, 1.3, 4.25, 5.6, C.oak);
-      arched(x0 + w * 0.47, f, 2.3, 0.12, 2.0, C.void, C.stone);
+      grille(x0 + w * 0.17, f, 0.8, 7.2, e - 1.3, C.oak); grille(x0 + w * 0.8, f, 0.8, 7.2, e - 1.3, C.oak);
+      arched(x0 + w * 0.47, f, 2.3, 0.12, 2.5, C.void, C.stone);
       door(x0 + w * 0.17, f, 1.3, 2.5, k); door(x0 + w * 0.8, f, 1.5, 2.5, k + 1);
       stallGoods(x0 + w * 0.47, f, k);
     },
@@ -242,5 +242,5 @@ export function createFronts({ face, box, panel, light, stall }) {
     for (let i = 0; i < 8; i++) { const u = x - 0.78 + 0.2 * i, r = 0.05 + 0.015 * ((i + k) % 3); box(u, u + 2 * r, f - 0.42, f - 0.42 + 2 * r, 0.72, 0.84 + 0.05 * ((i * 3 + k) % 3), CLOTH[(i + k) % 6]); }
     for (let i = 0; i < 6; i++) { const u = x - 0.74 + 0.26 * i; box(u, u + 0.15, f - 0.19, f - 0.06, 1.02, 1.16 + 0.07 * ((i + k) % 3), ['#b58a4b', '#9c6b3a', '#c8a667'][(i + k) % 3]); }
   }
-  return { ...house, hood, bay, grille, door, arched, plane, rect, rib };
+  return { ...house, hood, bay, grille, door, arched, plane, rect, rib, lattice, fringe, timber };
 }

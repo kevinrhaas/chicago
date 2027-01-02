@@ -2691,15 +2691,15 @@
       "kind": "deciduous",
       "e": 3079,
       "n": -11093.3,
-      "height": 19,
+      "height": 20.4,
       "yaw": 0,
       "ref": 9
     },
     {
       "kind": "deciduous",
-      "e": 3081.9,
-      "n": -11079.4,
-      "height": 16.6,
+      "e": 3076.6,
+      "n": -11087.2,
+      "height": 16.3,
       "yaw": 0,
       "ref": 9
     },
@@ -5264,6 +5264,63 @@
       "yaw": 180,
       "ref": 8,
       "color": "#ad9060"
+    },
+    {
+      "kind": "deciduous",
+      "e": 3047.9,
+      "n": -11079.8,
+      "height": 14.6,
+      "yaw": 35,
+      "ref": 9
+    },
+    {
+      "kind": "deciduous",
+      "e": 3056.2,
+      "n": -11081.5,
+      "height": 10.4,
+      "yaw": 120,
+      "ref": 9
+    },
+    {
+      "kind": "deciduous",
+      "e": 3047.4,
+      "n": -11077.3,
+      "height": 5.2,
+      "yaw": 250,
+      "ref": 9
+    },
+    {
+      "kind": "deciduous",
+      "e": 3051.3,
+      "n": -11078.6,
+      "height": 6,
+      "yaw": 20,
+      "ref": 9
+    },
+    {
+      "kind": "deciduous",
+      "e": 3053.1,
+      "n": -11080.6,
+      "height": 5.6,
+      "yaw": 70,
+      "ref": 9
+    },
+    {
+      "kind": "deciduous",
+      "e": 3058.9,
+      "n": -11082.7,
+      "height": 6.2,
+      "yaw": 170,
+      "ref": 9
+    },
+    {
+      "kind": "lantern",
+      "e": 3337.6,
+      "n": -11090.8,
+      "height": 6.1,
+      "yaw": 0,
+      "ref": 24,
+      "color": "#32403d"
     }
   ],
   "views": [

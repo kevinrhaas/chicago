@@ -122,7 +122,8 @@
      -0.7966483,
      0.0163668
     ]
-   ]
+   ],
+   "note": "Clip everything nearer than 20 m when drawing this view."
   },
   {
    "id": "official-views-56",
@@ -256,6 +257,30 @@
   {
    "what": "The Rose Garden: no photograph found",
    "status": "not shown"
+  },
+  {
+   "what": "Plate 54: young trees on the west bank before the hall, tops near the eaves; sixteen set one by one on crowns in the plate",
+   "status": "fixed"
+  },
+  {
+   "what": "Plate 55: forked tree at the left, the round dark tree before the hall, and open lawn between them",
+   "status": "fixed"
+  },
+  {
+   "what": "Plate 56: the walk is open to the sky, with the round dark tree at the right",
+   "status": "fixed"
+  },
+  {
+   "what": "Plate 57: the trees at the right edge step up away from the pavilion, and the willow before them was moved",
+   "status": "fixed"
+  },
+  {
+   "what": "Plate 57: the shore runs straighter than in the plate; the printed plan fixes it",
+   "status": "within tolerance"
+  },
+  {
+   "what": "Plate 54: one willow on the near bank still rises at the lower right of the picture",
+   "status": "open"
   }
  ]
 }

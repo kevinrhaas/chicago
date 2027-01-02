@@ -32,18 +32,27 @@ export const CAIRO_STREET = Object.freeze({
     [[3256.5, -11060.85], [3266.9, -11057.7], [3266.9, -11049.1], [3256.5, -11049.1]],
     [[3266.9, -11057.7], [3279.2, -11053.9], [3279.2, -11047.95], [3267, -11050.5]],
     // the street widening as it turns east, and the lane north of the shops
-    [[3279.2, -11053.9], [3306.1, -11045.75], [3306.1, -11043.45], [3279.2, -11043.3]],
-    [[3266.9, -11043.3], [3313.8, -11043.65], [3313.8, -11035.65], [3266.7, -11036]],
+    [[3279.2, -11053.9], [3306.5, -11045.75], [3306.5, -11043.45], [3279.2, -11043.3]],
+    [[3266.9, -11043.3], [3294.1, -11043.5], [3294.1, -11035.8], [3266.7, -11036]],
+    [[3294.1, -11043.5], [3311.9, -11043.64], [3311.9, -11038.4], [3294.1, -11038.55]],
+    [[3311.9, -11043.64], [3322.85, -11043.72], [3322.85, -11039.95], [3311.9, -11040.05]],
     // past the mosque, then south beside the stables to the other gate
-    [[3313.8, -11043.65], [3348, -11043.4], [3346.2, -11035.4], [3313.8, -11035.65]],
+    [[3322.85, -11043.72], [3348, -11043.4], [3346.2, -11035.4], [3322.85, -11035.56]],
     [[3333.5, -11053.3], [3350.3, -11053.2], [3348, -11043.4], [3333.5, -11043.5]],
     [[3348.1, -11070.1], [3354.35, -11070.1], [3350.35, -11053.2], [3344.05, -11053.2]],
-    [[3312.5, -11070.35], [3313.9, -11070.35], [3313.8, -11043.6], [3306.15, -11043.4]],
+    // the passage between the wedge and the mosque, closed on the street by the dark corner house
+    [[3312.5, -11070.35], [3313.9, -11070.35], [3313.8, -11050.9], [3307.6, -11050.9]],
+    [[3306, -11044.4], [3313.8, -11044.4], [3313.8, -11043.6], [3306, -11043.4]],
   ]),
   /** The paved margin before each row's shops, on the row's own low step: [from, to] along its wall, `deep` metres in. */
   margins: Object.freeze([
-    { from: [3266.7, -11035.98], to: [3346.2, -11035.37], deep: 1.5, lift: .128 },
+    { from: [3266.7, -11035.98], to: [3294.1, -11035.78], deep: 1.5, lift: .128 },
+    { from: [3322.9, -11035.56], to: [3346.2, -11035.37], deep: 1.5, lift: .128 },
+    { from: [3294.15, -11038.685], to: [3311.9, -11038.545], deep: 1.7, lift: .128 },
+    { from: [3311.9, -11040.185], to: [3322.8, -11040.105], deep: 2.2, lift: .128 },
     { from: [3306.1, -11045.76], to: [3256.6, -11060.81], deep: 1.42, lift: .128 },
+    { from: [3313.7, -11044.2], to: [3306.55, -11044.2], deep: 2.6, lift: .128 },
+    { from: [3333.3, -11043.575], to: [3313.8, -11043.72], deep: 4.7, lift: .128 },
   ]),
 });
 
@@ -118,34 +127,34 @@ export function addCairoStreet(out, ground, confidence, detail) {
 }
 
 /**
- * The striped canopy before the south-east gate (T-4953). Official Views plate 103 shows a hipped
- * awning on thin poles, its valance cut in tabs, and a banner lettered CAIRO STREET on a mast
+ * The striped canopy before the south-east gate (T-4953). Official Views plate 103 shows a ridged
+ * awning on thin poles, open at its south end so that the dark underside shows, widening to the gate, its valance cut in tabs, and a banner lettered CAIRO STREET on a mast
  * with a crescent. Place and size come from that plate's camera. Its colours are ours.
  */
-export const CAIRO_MARQUEE = Object.freeze({ west: 3341.2, east: 3347.3, south: -11085, north: -11071.6, eave: 2.18, ridge: 3.4, hip: 3.1 });
+export const CAIRO_MARQUEE = Object.freeze({ west: 3341.2, east: 3347.3, eastN: 3349.5, south: -11085, north: -11071.6, eave: 2.18, ridge: 3.45 });
 function marquee(ground, confidence, detail) {
-  const M = CAIRO_MARQUEE, light = detail === 'light', position = [], colour = [], mid = (M.west + M.east) / 2;
+  const M = CAIRO_MARQUEE, light = detail === 'light', position = [], colour = [], mid = (M.west + M.east) / 2, midN = (M.west + M.eastN) / 2;
   const base = Math.max(...[M.west, M.east].flatMap((e) => [M.south, M.north].map((n) => ground(e, n))));
   const tint = (c) => new THREE.Color(c), red = tint('#8f4a3d'), cream = tint('#efe6d0'), ink = tint('#2b2523'), iron = tint('#3a332e');
   const put = (c, ...p) => { for (const i of p.length === 4 ? [0, 1, 2, 0, 2, 3] : [0, 1, 2]) { const [e, n, y] = p[i]; position.push(e, base + y, -n); colour.push(c.r, c.g, c.b); } };
   const both = (c, ...p) => { put(c, ...p); put(c, ...p.slice().reverse()); };
   const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
-  const sw = [M.west, M.south, M.eave], se = [M.east, M.south, M.eave], ne = [M.east, M.north, M.eave], nw = [M.west, M.north, M.eave];
-  const s = [mid, M.south + M.hip, M.ridge], n = [mid, M.north, M.ridge];
+  const sw = [M.west, M.south, M.eave], se = [M.east, M.south, M.eave], ne = [M.eastN, M.north, M.eave], nw = [M.west, M.north, M.eave];
+  const s = [mid, M.south, M.ridge], n = [midN, M.north, M.ridge], under = tint('#4b403b'), under2 = tint('#625349');
   // cloth in stripes down each slope, sagging a little between its supports
   const slope = (a, b, d, e, count) => {
     const rows = light ? 1 : 4, sag = (t) => -0.13 * Math.sin(Math.PI * t);
     for (let i = 0; i < count; i++) for (let j = 0; j < rows; j++) {
       const at = (u, v) => { const p = mix(mix(a, b, u), mix(e, d, u), v); return [p[0], p[1], p[2] + sag(v)]; };
       const q = [at(i / count, j / rows), at((i + 1) / count, j / rows), at((i + 1) / count, (j + 1) / rows), at(i / count, (j + 1) / rows)];
-      both(i % 2 ? red : cream, ...(e === d && j === rows - 1 ? q.slice(0, 3) : q));
+      put(i % 3 === 1 ? red : cream, ...q); put(i % 2 ? under : under2, ...q.slice().reverse());
     }
   };
   const k = light ? 1 : 2;
-  slope(sw, se, s, s, 11 * k); slope(se, ne, n, s, 21 * k); slope(nw, sw, s, n, 21 * k);
+  slope(se, ne, n, s, 30 * k); slope(nw, sw, s, n, 30 * k);
   both(cream, nw, ne, n);
   // the valance: a band, then tabs of cloth
-  for (const [a, b, c] of [[sw, se, 22], [se, ne, 44], [nw, sw, 44]]) {
+  for (const [a, b, c] of [[sw, se, 22], [se, ne, 44], [nw, sw, 44], [s, se, 15], [sw, s, 15]]) {
     const count = light ? c / 2 : c, drop = (p, d) => [p[0], p[1], p[2] - d];
     both(cream, drop(a, 0.14), drop(b, 0.14), b, a);
     for (let i = 0; i < count; i++) { const l = mix(a, b, (i + 0.08) / count), r = mix(a, b, (i + 0.92) / count); both(i % 2 ? red : cream, drop(l, 0.32), drop(r, 0.32), drop(r, 0.14), drop(l, 0.14)); }

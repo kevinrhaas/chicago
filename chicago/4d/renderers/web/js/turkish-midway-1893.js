@@ -133,6 +133,8 @@ function kit(record,datum,bottom,api,index,turn) {
 // Underwood & Underwood. The two striped shafts stand on square piers
 // flanking the painted lion-and-sun board. The central roof is set back.
 function persia(rec,datum,bottom,api) {
+  // The 1893 photograph by the wheel's street fence shows smooth pale walls, dark roofs and a pale dome.
+  const ivory='#dcd5c6', buff='#cfc6b4', lead='#514a43', shell='#d9d4c8';
   const {D,W,light,face,panel,box,wall,hip,bar,eye,opening,spin,dome,mast,text,gate}=kit(rec,datum,bottom,api,0,0);
   const l=8,r=16,c=12;
   gate(9.91,14.09,3);
@@ -206,7 +208,7 @@ function persia(rec,datum,bottom,api) {
   hip(l-.09,r+.09,.74,D,10.91,12.36,lead);
   rose(c,9.28,.769,1.21);
   spin(c,6.74,dome([[11.11,2.44],[12.34,2.44],[12.49,2.15],[12.94,2.44],[13.52,2.49],
-    [14.23,2.17],[15.01,1.24],[15.67,.34],[16.01,0,gold]],3,7),teal);
+    [14.23,2.17],[15.01,1.24],[15.67,.34],[16.01,0,gold]],3,7),shell);
   panel(9.81,14.19,.739,3.7,7.44,chalk);
   text('PERSIAN PALACE',12,6.56,.697,4.26,.485,black,'roman');
   // Stylised relief, following the silhouette in the stereograph.

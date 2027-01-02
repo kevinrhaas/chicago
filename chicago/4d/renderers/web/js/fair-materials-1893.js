@@ -177,6 +177,7 @@ const project=/* glsl */`
     // Local metres on the rotating batches keep the grain attached as
     // the cars move. The viaduct alone uses Chicago coordinates.
     if(p.x>1000.) p.xz-=vec2(3371.,11109.);
+    pale*=step(.004,length(color-vec3(.7454,.7157,.6240))); // whitewashed boards and canvas (ferris-station-1893.js)
     glass=1.-step(.003,length(color-vec3(.0382,.0630,.0931)));
     wood=float(color.r>.074 && color.r>color.g*1.27 && color.g>color.b*1.33);
     gold=1.-step(.007,length(color-vec3(.4678,.2582,.0612)));

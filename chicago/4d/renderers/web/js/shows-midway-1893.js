@@ -9,7 +9,7 @@ const base='#aa9376', brick='#994639', ink='#372f2a', dark='#232522';
 const roof='#727473', copper='#647675', seam='#535550', brass='#c99c50';
 const cos=Math.cos, sin=Math.sin, tau=2*Math.PI, signs=[-1,1];
 
-function shop(record,datum,bottom,{light,vertex,strip,slab},north) {
+function shop(record,datum,bottom,{light,vertex,strip,slab,under=shade},north) {
   const p=record.parts[0].pts;
   const [a,b,c,d]=north?[p[2],p[3],p[0],p[1]]:p;
   const length=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
@@ -31,7 +31,7 @@ function shop(record,datum,bottom,{light,vertex,strip,slab},north) {
     const q=[xy(l,f),xy(r,f),xy(r,k),xy(l,k)];
     for(let i=0;i<4;i++)strip(q[i],q[(i+1)%4],datum+b,datum+h,t);
     if(cap)slab(q,datum+h,cap);
-    if(b>0)face(shade,[l,b,f],[l,b,k],[r,b,k],[r,b,f]);
+    if(b>0)face(under,[l,b,f],[l,b,k],[r,b,k],[r,b,f]);
   }
   function turn(x,z,n,courses,cap) {
     const ring=r=>Array.from({length:n},(_,i)=>{
@@ -63,11 +63,11 @@ function shop(record,datum,bottom,{light,vertex,strip,slab},north) {
     roofFlag(vertex,xy(x,z),xy(x+out,z+.34),datum+h-.13,1.33,light,
       {colors:[t,pale,t],bands:n,vertical:n>1});
   }
-  function post(x,z,b,h,r) {
+  function post(x,z,b,h,r,[under,shaft,top,cap]=[shade,cream,pale,wall]) {
     const n=light?6:12;
-    turn(x,z,n,[[b,r*1.35],[b+.11,r*1.35,shade],[b+.19,r,cream],
-      [h-.36,.82*r,cream],[h-.23,r,shade],[h-.11,r*1.34,pale],[h,r*1.34,wall]]);
-    box(pale,x-r*1.38,x+r*1.38,h-.1,h+.03,z-r*1.38,z+r*1.38);
+    turn(x,z,n,[[b,r*1.35],[b+.11,r*1.35,under],[b+.19,r,shaft],
+      [h-.36,.82*r,shaft],[h-.23,r,under],[h-.11,r*1.34,top],[h,r*1.34,cap]]);
+    box(top,x-r*1.38,x+r*1.38,h-.1,h+.03,z-r*1.38,z+r*1.38);
   }
   return {light,w,D,low,xy,face,panel,box,turn,sash,flag,post};
 }
@@ -291,15 +291,20 @@ function arena(record,datum,bottom,args) {
 const settle=y=>y<1.12?y:y<9.7?1.12+(y-1.12)*.675:6.912+(y-9.7)*1.534;
 function hall(record,datum,bottom,args) {
   const level=y=>datum+settle(y-datum);
-  const {light,w,D,low,xy,face,panel,box,sash,flag,post}=shop(record,datum,bottom,{...args,
+  const {light,w,D,low,xy,face,panel,box,turn,sash,flag,post}=shop(record,datum,bottom,{...args,under:'#3a332c',
     vertex:(p,y,...rest)=>args.vertex(p,level(y),...rest),
     strip:(a,b,y,h,...rest)=>args.strip(a,b,level(y),level(h),...rest),
     slab:(q,h,...rest)=>args.slab(q,level(h),...rest)},false);
-  const warm='#d9c09b',board='#8b7e6d',lap='#6f6455',cornice='#6a5e50',gray='#857964',rose='#bc7657',green='#46615b';
-  const sill=1.12, opening=5.2,back=3.72;
+  // T-4953: Official Views plate 103 sees the south-east corner close to and plate 98 the whole from
+  // above: lapped boards and dark painted mouldings from the ground to the parapet, no stone and no
+  // garlands. The bays are under three metres wide, each with one sash window in a wooden casing.
+  const board='#8b7e6d',lap='#6f6455',cornice='#4b433a',gray='#857964',green='#46615b',warm='#82766a';
+  const pale='#786c5e',cream='#6a5f53',shade='#544b41',base='#463e36',plate='#97876c';
+  const Y=h=>h<1.12?h:1.12+(h-1.12)/.675;                  // true metres, before the storeys are lowered
+  const sill=1.12, opening=w-2.9,back=3.72;
   box(board,-w,w,low,8.24,back,D);
   box(shade,-w,w,low,sill,0,back);
-  box(cornice,-w,w,8.24,9.52,0,D,roof);
+  box(board,-w,w,8.24,9.66,0,D,roof);
   // Recessed landing, checker-glazed doors, transom and jambs.
   box(base,-2.69,2.69,sill,6.83,back-.28,back+.02,cream);
   panel(dark,-2.45,2.45,sill,6.61,back-.31);
@@ -325,27 +330,32 @@ function hall(record,datum,bottom,args) {
     const l=s<0?-w:opening,r=s<0?-opening:w, c=s*(opening+w)/2;
     box(board,l,r,low,8.24,0,back);
     box(base,l,r,low,.22,-.11,.22);
-    box(warm,l,r,.22,1.34,-.04,.12);
-    box(cream,l-.1,r+.1,1.34,1.52,-.19,.22);
-    box(cream,l-.06,r+.06,7.61,7.79,-.15,.12);
-    // Boarded like the returns. Break the courses around the windows.
-    for(let j=0;j<(light?9:19);j++) {
-      const y=1.6+j*(light?.7:.335);
-      panel(lap,l,r,y,y+.045,-.02);
+    box(board,l,r,.22,Y(1.3),-.03,.1);
+    box(pale,l-.02,r+.05,Y(1.3),Y(1.37),-.09,.1);
+    for(let j=0;j<(light?6:17);j++) {
+      const y=Y(1.5)+j*(light?.68:.24);
+      panel(lap,l,r,y,y+.03,-.02);
     }
-    function lightFrame(x) {
-      box(base,x-1.47,x+1.47,2.05,6.93,-.18,.02);
-      panel(dark,x-1.33,x+1.33,2.18,6.89,-.2);
-      for(const u of [-1.23,.06])sash(x+u,x+u+1.17,2.32,6.64,-.224);
-      for(const a of [x-1.37,x+1.37]) {
-        box(pale,a-.097,a+.097,2.12,6.95,-.306,-.13);
-        box(shade,a-.16,a+.16,1.73,1.99,-.29,.01);
+    box(pale,s>0?w:-w-.06,s>0?w+.06:-w,Y(1.3),Y(1.37),-.09,D);
+    // Darker boards at the corners and over the window, a pale panel, and the sash in its casing.
+    const at=w-1.44, L=s>0?at:-at;
+    for(const u of [l+.02,r-.2])panel(shade,u,u+.18,Y(1.4),Y(5),-.03);
+    panel(shade,l,r,Y(4.06),Y(4.2),-.032); panel(shade,l,r,Y(4.9),Y(5.02),-.032);
+    panel(plate,l+.2,r-.2,Y(4.2),Y(4.9),-.03);
+    if(!light)for(let j=1;j<4;j++)panel(gray,l+.2,r-.2,Y(4.2+.175*j),Y(4.2+.175*j)+.03,-.034);
+    for(const u of [L-.6,L+.46])box(pale,u,u+.14,Y(1.95),Y(3.72),-.11,.02);
+    box(pale,L-.62,L+.62,Y(3.72),Y(3.95),-.12,.02);
+    box(shade,L-.68,L+.68,Y(3.95),Y(4.05),-.19,.02);
+    box(pale,L-.68,L+.68,Y(1.87),Y(1.95),-.17,.02);
+    panel(dark,L-.46,L+.46,Y(1.95),Y(3.72),-.035);
+    for(const u of [L-.4,L+.03])for(const [y0,y1,t] of [[2,2.8,'#4c4f4a'],[2.88,3.64,'#b9b3a4']])
+      panel(t,u,u+.37,Y(y0),Y(y1),-.045);
+    if(!light) {
+      for(let j=0;j<24;j++) {                                 // the oval on the frieze
+        const e=(k,q)=>[L+q*.17*cos(k*tau/24),Y(5.62+q*.085*sin(k*tau/24)),-.02];
+        face(base,e(j,1),e(j,.72),e(j+1,.72),e(j+1,1));
       }
-      box(cream,x-1.69,x+1.69,1.98,2.18,-.43,.02);
-      box(cream,x-1.62,x+1.62,6.81,7.12,-.34,.02);
-      box(pale,x-1.83,x+1.83,7.12,7.29,-.46,.02);
     }
-    lightFrame(c);
     // The wheel photograph shows pedimented windows on the west clapboard.
     if(s<0)for(let j=0;j<3;j++) {
       const a=2.3+j*4;
@@ -365,11 +375,11 @@ function hall(record,datum,bottom,args) {
     box(warm,a,b,.61,2.13,-.13,.87);
     box(pale,a,b,2.11,2.25,-.21,1);
     // Each fluted shaft stands on its own rectangular pedestal.
-    for(const u of [4.05*s]) {
+    for(const u of [5.25*s]) {
       box(cream,u-.715,u+.715,low,2.14,-.22,1.21);
       box(shade,u-.76,u+.76,1.91,2.07,-.29,1.29);
       box(pale,u-.8,u+.8,2.07,2.21,-.34,1.36);
-      post(u,.51,2.21,8.27,.46);
+      post(u,.51,2.21,8.27,.46,[shade,'#8f8370',pale,cream]);
       if(!light)for(let j=0;j<7;j++) {
         const a=-Math.PI+.44+j*.38;
         const p=(r,y,t)=>[u+cos(a+t)*r,y,.51+sin(a+t)*r];
@@ -377,7 +387,7 @@ function hall(record,datum,bottom,args) {
       }
     }
     if(!light) {
-      for(const u of [4.05*s]) {
+      for(const u of [5.25*s]) {
         panel(shade,u-.52,u+.52,.22,1.76,-.23);
         panel(wall,u-.46,u+.46,.29,1.7,-.25);
         for(const side of signs) {
@@ -391,30 +401,59 @@ function hall(record,datum,bottom,args) {
         panel(pale,u-.09,u+.09,1.09,1.75,-.18);
       }
     }
-    // The outer frieze has repeating festoons in the published view.
-    for(let j=0,n=light?3:5;j<n;j++) {
-      const left=l+(r-l)*j/n,right=l+(r-l)*(j+1)/n;
-      const p=(a,d)=>[left+(right-left)*a,8.88-.51*sin(a*Math.PI)+d,-.19];
-      for(let k=0;k<6;k++)
-        face(base,p(k/6,0),p((k+1)/6,0),p((k+1)/6,.117),p(k/6,.117));
-      if(!light)face(pale,p(.38,.04),p(.5,-.235),p(.62,.04),p(.5,.29));
-    }
   }
   box(shade,-opening-.1,opening+.1,8.13,9.36,-.35,.25);
-  panel(cream,-opening,opening,8.26,9.27,-.37);
-  lettering(face,'ZOOPRAXOGRAPHICAL HALL.',0,8.47,-.406,9.7,.62,ink,'roman');
-  box(pale,-w-.37,w+.37,9.32,9.54,-.51,D+.37,roof);
-  box(shade,-w-.2,w+.2,9.54,9.7,-.31,D+.2,gray);
-  // Dentils under the cornice, along the front and the east return.
+  panel(plate,-opening,opening,Y(5.5),Y(5.95),-.37);
+  lettering(face,'ZOOPRAXOGRAPHICAL HALL.',0,8.47,-.406,9.7,.6,ink,'roman');
+  // The parapet stands over a bold cornice; two strings run round below it.
+  for(const [y0,y1,d,t] of [[5.02,5.1,.08,shade],[5.36,5.44,.12,pale],[6.02,6.2,.06,base],[6.2,6.34,.2,base],[6.34,6.45,.34,cornice],[6.84,6.91,.07,pale]])
+    box(t,-w-d,w+d,Y(y0),y1>6.9?9.7:Y(y1),-d,D+d,y1>6.9?gray:t);
   if(!light) {
-    for(let x=-w+.12;x<w-.2;x+=.44)panel(cream,x,x+.2,8.98,9.26,-.2);
-    for(let z=.12;z<D-.2;z+=.44)face(cream,[w+.02,8.98,z],[w+.02,8.98,z+.2],[w+.02,9.26,z+.2],[w+.02,9.26,z]);
+    const y0=Y(6.03),y1=Y(6.19);
+    for(let x=-w+.06;x<w-.1;x+=.19)box(cream,x,x+.1,y0,y1,-.13,-.06);
+    for(let z=.06;z<D-.1;z+=.19)for(const q of signs)
+      box(cream,q>0?w+.06:-w-.13,q>0?w+.13:-w-.06,y0,y1,z,z+.1);
+    for(let j=0;j<11;j++)for(const q of signs) {                // the boards of the returns, on the frieze too
+      const y=Y(4.95)+j*.25; if(y>Y(6)&&y<Y(6.45)||y>9.5)continue;
+      face(lap,[q*(w+.012),y,q<0?D:0],[q*(w+.012),y,q<0?0:D],[q*(w+.012),y+.028,q<0?0:D],[q*(w+.012),y+.028,q<0?D:0]);
+    }
+  }
+  // A trader's stall against the east bay: a sloping roof on posts, a boarded counter, goods hung behind.
+  {
+    const l=w-3.95,r=w-.03,f=-1.8,hi=Y(2.62),lo=Y(2.28),top=Y(1.07),t='#d4c298',wood='#4f4439';
+    face(t,[l,lo,f-.1],[r+.06,lo,f-.1],[r+.06,hi,-.04],[l,hi,-.04]);
+    face(wood,[r+.06,lo-.03,f-.1],[l,lo-.03,f-.1],[l,hi-.03,-.04],[r+.06,hi-.03,-.04]);
+    for(const q of [l,r+.06]){const e=[[q,lo-.16,f-.1],[q,lo,f-.1],[q,hi,-.04],[q,hi-.16,-.04]];face(pale,...(q>l?[e[0],e[3],e[2],e[1]]:e));}
+    box(pale,l,r+.06,lo-.16,lo,f-.12,f-.06);
+    for(const x of [l+.08,(l+r)/2,r-.08]) { box(pale,x-.05,x+.05,low,lo-.1,f,f+.1); if(x!==(l+r)/2)box(pale,x-.05,x+.05,low,hi-.1,-.15,-.05); }
+    box(wood,l+.1,r-.1,low,top,f+.1,f+.16); box(wood,r-.16,r-.1,low,top,f+.16,-.15); box(wood,l+.1,l+.16,low,top,f+.16,-.15);
+    box(gray,l+.05,r-.05,top,top+.07,f+.02,f+.75);
+    panel('#2b2622',l+.16,r-.16,.1,Y(2.5),-.045);
+    // the strip of awning let down in front
+    face(t,[l,Y(2.02),f-.62],[r,Y(2.02),f-.62],[r,lo-.05,f-.1],[l,lo-.05,f-.1]);
+    face('#a79d8b',[r,Y(2.02),f-.62],[l,Y(2.02),f-.62],[l,lo-.06,f-.1],[r,lo-.06,f-.1]);
+    if(!light) {
+      const cloth=['#7a5a48','#8d8271','#5f5a4c','#a08a5e','#6b4a46'];
+      for(let i=0;i<13;i++) {
+        const x=l+.3+i*.27,y=Y(2.12+.06*(i%3)),h=.34+.17*(i*3%4);
+        box(cloth[i%5],x,x+.15+.03*(i%2),y-h,y,-.16,-.1);
+        turn(x+.07,f+.3+.14*(i%3),8,[[top+.07,.07],[top+.16,.085+.01*(i%2),cloth[(i+2)%5]],[top+.24+.1*(i%3),.035,cloth[(i+2)%5]]],cloth[i%5]);
+      }
+      box(wood,l+.2,r-.2,Y(2.14),Y(2.17),-.2,-.05);
+    }
   }
   if(!light)for(let x=-w+1.4;x<w;x+=1.42)box(seam,x,x+.044,9.7,9.74,.47,D-.27);
   box(seam,-8,-3.5,9.7,10,5.5,8.4,'#6c8080');
   for(let j=1;j<=2;j++)box(base,-8+j*1.5,-7.95+j*1.5,10,10.06,5.49,8.41);
   for(let j=0;j<3;j++)sash(j*5.8-6.6,j*5.8-5,3.01,6.37,-.06,false,2);
-  for(const x of [-w+.4,0,w-.4])flag(x,x>0?.45:.85,9.65,x===0?14.7:13.4,x===0?green:'#7b2f3a',3,x>0?-2.52:2.52);
+  for(const x of [-w+.4,0,w-.4])flag(x,x>0?.45:.85,9.65,x===0?14.7:13.4,x===0?green:x>0?'#33363d':'#7b2f3a',x>0?1:3,x>0?-2.52:2.52);
+}
+
+/** The ground the trader's stall before the lecture hall takes up, for the walker. */
+export function hallStall(record) {
+  const [a,b]=record.parts[0].pts, l=Math.hypot(b[0]-a[0],b[1]-a[1]), e=(b[0]-a[0])/l, n=(b[1]-a[1])/l;
+  const at=(x,z)=>[a[0]+e*x-n*z,a[1]+n*x+e*z];
+  return [[at(l-3.95,-1.8),at(l-.03,-1.8),at(l-.03,0),at(l-3.95,0)]];
 }
 
 export const showsMidway=[['midway_26',arena],['midway_38',hall]];
