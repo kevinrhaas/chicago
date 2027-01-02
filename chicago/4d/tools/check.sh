@@ -11563,6 +11563,17 @@ step "Corn stalks and vegetable rows keep their solid parts on approach (T-4896)
 step "Street tree soil respects the 1871 boxes and 1904 planting space (T-4897)" node tools/test_tree_planting.mjs
 step "Both fair flowerbeds keep solid soil through seasonal and detail changes (T-4898)" node tools/test_flowerbed_soil.mjs
 
+# T-4732 (People H24 follow-up), round 14: round 13's review still saw John's pinstripes jog into a
+# Z at the lapel notch (materials/wool-r13-lapel) and the new sleeve seam a little low. The lapels
+# took the coat's pull of the upper arm and slid past their roll line when the arms came down;
+# the frock coat's chest panel, the waistcoat under it and the lapels over it are now carried on the
+# collarbone (human-trim.js holdChest), and the
+# seam's plane leans in over the arm's line to the shoulder point (fabric.js LAY.lean). Node only
+# (John's coat dressed by the page's passes, bind to idle pose), about 5 s. Not a visual review.
+# Added at the end to keep earlier steps in their --part k/N slots.
+step "John's lapels move with the chest (no shear at the notch) and the sleeve seam crosses the shoulder point (T-4732)" \
+  node tools/test_fabric_t4732_notch_seam.mjs
+
 # T-4729 (People H22 follow-up, round 14): the 1812 private's crossbelts stood about 7 mm off his
 # coat, ragged over the shoulder where the red collar came through, and ended in a band cut square
 # at the coat's hem. human-fair.js now reads a carried piece's height the right way round for the
@@ -11572,6 +11583,7 @@ step "Both fair flowerbeds keep solid soil through seasonal and detail changes (
 # at the end to keep earlier steps in their --part k/N slots.
 step "The 1812 private's crossbelts lie on his coat (median 4.5 mm), smooth over the shoulder, and end in tongues, not square cuts, at the waist and back (T-4729)" \
   node tools/test_human_h22_belts.mjs
+
 
 # T-4739 (People H26 follow-up, round 14): the 1904 ridden horse floated above the road, and the
 # 1812 and 1835 ones stood a hoof up or in. The saddle horse now stands on its own drawn hoof soles
