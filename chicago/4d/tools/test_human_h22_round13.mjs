@@ -169,7 +169,11 @@ const boneAt = (scene, name) => { let b = null; scene.traverse((o) => { if (o.is
 const FACING = Object.freeze({ p50: 11.5, p95: 23 });   // degrees, the facing's top third, worst pose, LOD0 and LOD1 (before: 21.1 and 30.5)
 const THROUGH = Object.freeze({ points: [0, 2], mm: 1 }); // coat points in front of the facing, any pose, by level
 const SEAMS = Object.freeze({ onArm: 2, endWidth: 0.35 }); // ray seam rows on the arm's side (the row at the armhole may be; before 14 of 165); an open seam's end row against its widest (before 1)
-const FRILL = Object.freeze({ reach: [12, 13], edge: [4, 4.5] }); // mm past the strap over the shoulder; outer edge off the bodice there (p50), LOD0 and LOD1
+// (round 15, T-4728: the strap itself is narrowed over the shoulder, its outer edge 35 mm further in (157 to 122 mm from her
+// middle), and the frill gathered along it comes in 26 mm (166 to 140 mm), so it reaches further past the narrower strap than
+// it did past the wide one; what the review asks, the frill's own reach over the shoulder, is bounded in
+// tools/test_human_h22_round15.mjs. Was reach [12, 13].)
+const FRILL = Object.freeze({ reach: [19, 21], edge: [4, 4.5] }); // mm past the strap over the shoulder; outer edge off the bodice there (p50), LOD0 and LOD1
 // ---- measures ---------------------------------------------------------------------------------
 const T = await js('human-trim.js');
 const mm = (v) => +(v * 1000).toFixed(1);
