@@ -9,7 +9,7 @@ import { tagFairCloth } from './fair-wind-1893.js';
 export function epworthHotel(site,ground,material,light,corners) {
   const {e,n,w,d}=site;
   const g=sculpture(), staff='#e5dbc6', band='#c1a984', trim='#f5e9d1', tile='#5a5049';
-  const roof=14.78;
+  const roof=18.28;   // five storeys: the May print draws four, plates 91 and 98 show five
   const box=(x,y,z,a,b,c,tint)=>g.box([x,y,z],[a,b,c],tint);
   const hw=w/2, hd=d/2;
   const corner=9.6, center=15.8;
@@ -78,6 +78,19 @@ export function epworthHotel(site,ground,material,light,corners) {
     pavilion(s*(hw-corner/2),0,corner,center);
   }
 
+  // The great hipped roof on a pale drum behind the fronts, with its ridge cresting and two tall
+  // pipes, stands over the middle of the house in both plates. What it covered is not known.
+  {
+    const x=5,z=-2,a=9,b=11,y=roof+3.6,h=y+5.2,r=3;
+    box(x,roof+1.7,z,2*a,3.5,2*b,staff);
+    box(x,y-.18,z,2*a+.7,.34,2*b+.7,trim);
+    if(!light)for(let j=-3;j<=3;j++)for(const s of [-1,1])box(x+s*a,roof+1.9,z+j*2.9,.12,1.5,1.1,'#394652');
+    const p=[[-1,1],[1,1],[1,-1],[-1,-1]].map(([u,v])=>[x+u*(a+.45),y,z+v*(b+.45)]), q=[[x,h,z+r],[x,h,z-r]];
+    g.tri(p[0],p[1],q[0],tile);g.quad(p[1],p[2],q[1],q[0],tile);g.tri(p[2],p[3],q[1],tile);g.quad(p[3],p[0],q[0],q[1],tile);
+    box(x,h+.16,z,.9,.5,2*r+.6,trim);
+    for(const t of [-1,1])g.rod([x+t*12.4,roof-.1,z-4],[x+t*12.4,roof+8.4,z-4],.42,.42,'#8b8177',8);
+  }
+
   function face(angle,length,depth,show) {
     const c=Math.cos(angle), s=Math.sin(angle);
     const p=(x,y,z)=>[c*x+s*(z+depth),y,-s*x+c*(z+depth)];
@@ -93,7 +106,7 @@ export function epworthHotel(site,ground,material,light,corners) {
       [length-corner/2,corner,0,ends],[-(outer+core)/2,outer-core,-.8,wing],[(outer+core)/2,outer-core,-.8,wing]]) {
       const bays=spacing.length;
       const portal=show && (x===0 || (z<0 && length===hw));
-      const top=z===0?15.42:14.76;
+      const top=z===0?18.92:18.26;
       block(x,top-.37,z+.047,w,.48,.3,band);
       block(x,top-.63,z+.11,w,.1,.36,trim);
       if(!light && show) for(let j=0;j<bays*2;j++) {
@@ -107,7 +120,7 @@ export function epworthHotel(site,ground,material,light,corners) {
           g.oval(p(t,top-1.16,z+.09),[.22,.22,.22],trim,7,4);
         }
       }
-      for(let k=0;k<4;k++) {
+      for(let k=0;k<5;k++) {
         const y=k*3.5;
         block(x,y+.23,z+.058,w,.22,.22,band);
         for(let j=0;j<bays;j++){

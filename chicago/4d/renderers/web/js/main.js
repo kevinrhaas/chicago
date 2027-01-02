@@ -6667,9 +6667,9 @@ async function boot() {
   if (String(YEAR) === '1893') {
     Promise.all([import('./stack-smoke-1871.js'), import('./ice-railway-works-1893.js')]).then(([{ createStackSmoke1871 }, { ICE_STACK }]) => {
       const smoke = createStackSmoke1871({
-        stacks: () => [{ id: 'ice_railway_power_house', e: ICE_STACK.e, n: ICE_STACK.n, top_m: ICE_STACK.top, w_m: ICE_STACK.r * 2, rate: 0.3 }],
+        stacks: () => [{ id: 'ice_railway_power_house', e: ICE_STACK.e, n: ICE_STACK.n, top_m: ICE_STACK.top, w_m: ICE_STACK.r * 2, rate: 0.7 }],
         groundAt: (e, n) => terrain.surfaceHeight(e, n), detail: () => detailLevel,
-        hidden: () => confidence.hidden.reconstructed, dark: [0.42, 0.42, 0.41], pale: [0.72, 0.72, 0.7], windTo: 145,
+        hidden: () => confidence.hidden.reconstructed, dark: [0.62, 0.62, 0.6], pale: [0.82, 0.82, 0.8], windTo: 145,
       });
       api.stackSmoke1871 = smoke; scene3d.add(smoke.group);
     }).catch((error) => { problems.push(`stack smoke: ${error.message}`); });

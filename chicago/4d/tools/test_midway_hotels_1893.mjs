@@ -98,7 +98,7 @@ function singleRoof(mesh,e,n,h) {
 for(const light of [false,true]) {
   const {piece:{mesh}}=epworthHotel(epworth,field.sample,modelMaterial,light,corners);
   mesh.updateMatrixWorld();
-  for(const x of [-29,-13,5,24]) singleRoof(mesh,epworth.e+x,epworth.n+2,14.845);
+  for(const x of [-29,-13,5,24]) singleRoof(mesh,epworth.e+x,epworth.n+2,18.345);
 }
 
 assert.equal(inn.w,300*.3048);

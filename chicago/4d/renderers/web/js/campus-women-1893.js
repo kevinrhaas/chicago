@@ -12,7 +12,7 @@
  * to be done inside on a summer day is not shown. The sides, the back and the neighbours' places
  * along the avenue are not in the plate and are estimates.
  */
-const STONE = '#b3a68e', PALE = '#d8cdb5', SLATE = '#5d5b58', GLASS = '#33444a', DARK = '#39352f';
+const STONE = '#aaa18f', PALE = '#d8cdb5', SLATE = '#5d5b58', GLASS = '#33444a', DARK = '#39352f';
 export const FOSTER = { e: 3210.7, n: -10983, w: 19.4, d: 20 };
 export const WOMENS_HALLS = [
   ['kelly', 'Kelly Hall', 3213.6, -10951], ['beecher', 'Beecher Hall', 3213.6, -10891],
@@ -22,12 +22,14 @@ export const WOMENS_HALLS = [
 export function fosterHall(g, light) {
   const a = FOSTER.w / 2, b = FOSTER.d / 2, eave = 20.7, apex = 31.4;
   const box = (x, y, z, w, h, d, c) => g.box([x, y, z], [w, h, d], c);
-  box(0, eave / 2, 0, 2 * a, eave, 2 * b, STONE);
-  box(0, .75, 0, 2 * a + .4, 1.5, 2 * b + .4, '#8f8573');
-  for (const [x0, z0, x1, z1] of [[-a, b, a, b], [a, b, a, -b], [a, -b, -a, -b], [-a, -b, -a, b]])
-    g.tri([x0 * 1.03, eave, z0 * 1.03], [x1 * 1.03, eave, z1 * 1.03], [0, apex, 0], SLATE);
-  for (const y of [15.95, 17.55, eave - .1]) box(0, y, 0, 2 * a + .3, .24, 2 * b + .3, PALE);
-  g.rod([0, apex - .2, 0], [0, apex + .8, 0], .12, .04, DARK, 5);
+  // the east wall stands in from the corner turret
+  const east = 8.7, wide = a + east, cx = (east - a) / 2;
+  box(cx, eave / 2, 0, wide, eave, 2 * b, STONE);
+  box(cx, .75, 0, wide + .4, 1.5, 2 * b + .4, '#8f8573');
+  for (const [x0, z0, x1, z1] of [[-a, b, east, b], [east, b, east, -b], [east, -b, -a, -b], [-a, -b, -a, b]])
+    g.tri([x0 * 1.03, eave, z0 * 1.02], [x1 * 1.03, eave, z1 * 1.02], [-.3, apex, 0], SLATE);
+  for (const y of [15.95, 17.55, eave - .1]) box(cx, y, 0, wide + .3, .24, 2 * b + .3, PALE);
+  g.rod([-.3, apex - .2, 0], [-.3, apex + .6, 0], .12, .04, DARK, 5);
 
   const rows = [[2.6, 4.8], [6.2, 8.4], [9.8, 12], [13.35, 15.7], [17.9, 20.2]];
   // one mullioned window on a face: c the middle, u along the wall, o out of it
@@ -69,15 +71,15 @@ export function fosterHall(g, light) {
     for (const y of [15.95, 17.55, eave - .1]) { band(r + .13, y - .12, r + .13, y + .12, PALE); band(r + .13, y + .12, r, y + .14, PALE); }
     for (let i = 0; i < 8; i++) {
       const t = i * Math.PI / 4, o = [Math.sin(t), Math.cos(t)], u = [Math.cos(t), -Math.sin(t)], c = [x + o[0] * r, z + o[1] * r];
-      if (c[0] < a + .05 && c[0] > -a - .05 && c[1] < b + .05) continue;
+      if (c[0] < east + .05 && c[0] > -a - .05 && c[1] < b + .05) continue;
       for (const [l, h] of rows) light4(c, u, o, l, h, r > 2 ? 1.05 : .55, l > 17);
     }
   }
   // the other three sides, in the same rows
   for (const [l, h] of rows) {
-    for (const z of [2.2, -1, -4.4, -7.8]) { light4([a, z], E, [1, 0], l, h, 1.1); light4([-a, z], W, [-1, 0], l, h, 1.1); }
+    for (const z of [2.2, -1, -4.4, -7.8]) { light4([east, z], E, [1, 0], l, h, 1.1); light4([-a, z], W, [-1, 0], l, h, 1.1); }
     for (const x of [-7.4, -4.4, -1.5, 1.5, 4.4, 7.4]) light4([x, -b], N, [0, -1], l, h, 1.1);
   }
-  box(a + .3, 1.7, -2.7, .7, 3.4, 2.6, PALE); box(a + .67, 1.5, -2.7, .06, 2.8, 1.5, DARK);
+  box(east + .3, 1.7, -2.7, .7, 3.4, 2.6, PALE); box(east + .67, 1.5, -2.7, .06, 2.8, 1.5, DARK);
   for (const [x, z] of [[-4.4, -7.4], [5.6, -7.4]]) { box(x, 24, z, 1.5, 6.6, 1, STONE); box(x, 27.4, z, 1.75, .3, 1.25, PALE); }
 }

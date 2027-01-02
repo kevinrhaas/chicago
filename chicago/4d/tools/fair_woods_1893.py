@@ -51,6 +51,12 @@ TRADE = ('63rd Street', 'Cottage Grove Avenue', 'Stony Island Avenue', 'Midway')
 PLATE_91 = Polygon([(3033, -11226), (3080, -11160), (3250, -11158), (3165, -11196)])
 
 
+# The same plate sees Hotel Epworth's west front over the trees between it and the wheel. Their
+# tops reach about 13 m there, so that ground is planted with young trees (T-4953).
+PLATE_91_HOTEL = Polygon([(3240, -11071), (3513, -10912), (3576, -10905), (3576, -10999), (3289, -11101)])
+MATURE = (.64, .88)      # of a full-grown elm: plate 91's canopy stands about 18 to 23 m tall
+
+
 def rectangle(e, n, w, d, bearing):
     return rotate(box(e-w/2, n-d/2, e+w/2, n+d/2), -bearing)
 
@@ -135,6 +141,8 @@ def compile_woods(doc):
             return False
         planted.setdefault((int(e//12), int(n//12)), []).append((e, n))
         variant = r.randrange(VARIANTS)
+        if PLATE_91_HOTEL.contains(Point(e, n)):
+            young, scale = True, min(scale, .5)
         rows.extend([round(e*100), round(n*100), species*SPECIES_CODE + (YARD_CODE if yard else 0) + variant,
                      round(scale*100) * (-1 if young else 1)])
         return True
@@ -159,7 +167,7 @@ def compile_woods(doc):
         pick = r.random()
         species = 0 if pick < (.5 if old else .34) else 1 if pick < (.8 if old else .64) else 2
         young = r.random() > (.72 if old else .5)
-        scale = r.uniform(.5, .68) if young else r.uniform(.72, 1.06)
+        scale = r.uniform(.5, .68) if young else r.uniform(*MATURE)
         return species, young, scale
 
     # 1. A file behind the walk on each side of every house street.
