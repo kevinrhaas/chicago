@@ -44,5 +44,9 @@
     "mean_px": 3.1,
     "worst_px": 15.5
   },
-  "solve": "One joint fit of six photographs (these five and a 1908 wrecking view) gave the heights, the depths of the piers and every camera together. The block is 321.2 by 373.4 ft between the lot lines on the 1886 atlas and the 1906 insurance sheet. This camera was then solved alone on 24 points. Mean miss 3.1 px, 0.19% of the width; worst 15.5 px."
+  "solve": "One joint fit of six photographs (these five and a 1908 wrecking view) gave the heights, the depths of the piers and every camera together. The block is 321.2 by 373.4 ft between the lot lines on the 1886 atlas and the 1906 insurance sheet. This camera was then solved alone on 24 points. Mean miss 3.1 px, 0.19% of the width; worst 15.5 px.",
+  "aim": [
+    49,
+    57
+  ]
 }

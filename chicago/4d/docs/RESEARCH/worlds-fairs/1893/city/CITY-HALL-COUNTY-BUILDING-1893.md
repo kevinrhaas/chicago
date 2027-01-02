@@ -33,17 +33,38 @@ Each half is 106.5 m long and 39.1 m deep. They stand 11.8 m apart, joined by th
 - **Stone.** The County is paler, with rope and guilloche bands in its lower storeys. The City is plainer. In both, tone changes from block to block and the friezes are darkest.
 - **Middle piers.** The LaSalle Street bays have square granite piers. The Clark Street bays have round columns, three quarters clear of a pier; the 1884 and 1898 pictures show curved neck rings and bases there.
 - **Bottom storey of the bays.** A third, lower pier stands between the windows under a ledge that comes forward over all three (1892, 1898).
-- **Attic.** The City pilasters are finely reeded (1889) and the County ones smooth (1884, 1898). Over the attic windows Clark Street has small gables and round hoods (1884, 1898); LaSalle Street has deep flat shelves on brackets (1889, 1892).
+- **Attic.** The City pilasters are finely reeded (1889) and the County ones smooth (1884, 1898). Over the attic windows Clark Street has small gables and round hoods (1884, 1898); LaSalle Street has deep flat shelves on brackets (1889, 1892). The three hoods in the Clark Street portico attic are round, gabled, round.
+- **Street ends.** Behind the columns of each Washington Street porch the wall comes forward and carries one large window under a round hood on brackets, with two arched lights standing on the hood (1884, 1889, 1892, 1898). The pier behind each pair of columns steps back in narrow faces.
 - **Sculpture.** In the pictures draped women stand on the Clark Street piers, and low groups of an animal against a scroll stand everywhere else. The women and the animals are not modelled: the pedestals are bare and only the scrolls are drawn.
 - **Balustrades.** The Clark Street windows have turned balusters over the first cornice. LaSalle Street has solid panels. Under the two columns of each Clark Street bay one long pedestal runs through, with two baluster panels (1884, 1898).
-- **Roof.** A glazed lantern stands on the City half.
+- **Roof.** An open lantern stands on the City half near Washington Street (1889, 1892). Each half has a flagstaff close behind its street pediment.
 - **Court.** The County side has a pale, unfinished joint beside the court, as if more was to be built. The corner pier's rusticated courses run round to its edge (1889, 1892). The City side is finished: its corner pier turns onto the court with a second pair of columns (1884, 1898), and plain wall starts behind it. On Randolph Street a dark panel closes the joint up to about 26.5 m, with a ragged, sky-bright patch above it; whether that is open sky or pale infill is not clear. The Randolph Street corner of the City half is drawn the same way without a picture.
+
+## Measured through the cameras
+
+Each picture was straightened onto the plane of a front and read against a metre grid, and the model's render from the same camera was read the same way. Places are metres from the middle of the front; heights are above the walk. Where pictures gave different values, the model takes the one that most of them support.
+
+| Part | Read from the pictures | Model |
+|---|---|---|
+| Street-end pediment: tips, apex | 7.2 m out at 36.0; apex 38.5 | 7.15 at 36.0; 38.5 |
+| Street-end attic pilasters | 4.0 and 5.8 | 4.0 and 5.85 |
+| Street-end attic corner | about 6.7 | 6.4, and 6.95 set back |
+| Large round hood behind the porch | 4 to 4.5 wide, crown near 20 | 4.5 wide, crown 20.05 |
+| Stepped pier behind the porch columns | faces end at 3.75, 4.4, 5.3 and 6.0 | 3.75, 4.4, 5.32, 5.98 |
+| Street portico pediment: tips, apex | 9.7 to 9.9; 39.4 | 9.7; 39.45 |
+| Portico attic pilasters | 8.6 at the ends | 8.65 |
+| Coursing beside the second-floor heads | up to 17.9 | 17.94 |
+| Capitals at the fourth-floor arches | about 0.5 high | 0.5 |
+| Top of the lantern | 41.7 (1889); about 0.7 lower (1892) | 41.5 |
+| Flagstaffs: behind the front, top | 2 m (County), 4 m (City); 58 | 2, 4; 58 |
+
+The 1898 and 1892 pictures put the middle of the street fronts 1.5 to 3 m along, and about 0.5 m higher, than the 1884 and 1889 pictures do. The cameras disagree there, and no single position satisfies all four. The stepped pier is the least certain part: its faces can slide about 0.5 m along the lines of sight, and the Randolph Street picture was used to choose between the possible places.
 
 ## What no picture settles
 
 - The walls facing the court, the rotunda above its plan, and the roofs behind the parapets.
 - What the low sculpture groups were. Only the scroll, with a carved vine, is drawn.
-- The doors and steps inside the arches, and the back walls of the porticoes. The coursing, jambs and imposts drawn there are a choice.
+- The doors and steps inside the arches, and the back walls of the porticoes. The coursing, jambs and imposts drawn there are a choice. Upstairs only part of the end window behind each portico shows; the model repeats the street-end window there.
 - How far the LaSalle Street steps came out: the 1889 and 1892 plates disagree by 1 to 2 m.
 - When the County's Washington Street porch was altered. In 1884 its entablature runs straight across; in 1898 it is cut back in the middle and stands forward only over each pair of columns. The model keeps the 1884 state.
 - Where the attic pilasters stood at the middle of Clark Street: the 1884 and 1898 pictures disagree by up to 1.5 m.
