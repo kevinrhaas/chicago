@@ -237,6 +237,15 @@
       "local_n": -850.31,
       "yaw_deg": 95.9,
       "pitch_deg": 16
+    },
+    {
+      "id": "lexington_hotel",
+      "label": "Lexington Hotel at Michigan Avenue and 22nd Street",
+      "short": "Lexington Hotel",
+      "local_e": 1136.58,
+      "local_n": -3769.99,
+      "yaw_deg": 42.6,
+      "pitch_deg": 19
     }
   ],
   "note": "Downtown and Prairie Avenue on July 1, 1893. The Congress waypoint is at street grade. The two Prairie Avenue stops face west. The alley stop looks north.",

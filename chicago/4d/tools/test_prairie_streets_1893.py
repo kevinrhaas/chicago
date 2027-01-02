@@ -30,7 +30,13 @@ def main():
     # test_downtown_west_1893.py and counted from their own batches here.
     added = [b for b in context['batches'] if b['id'].startswith('downtown_west_')]
     lasalle = len(list(compare_streets({'batches': added}, contexts)))
-    assert lasalle > 0 and len(segments) == 96 + 41 + 4 + lasalle
+    # T-4958: Michigan Avenue from Sixteenth down to the Lexington Hotel, and the streets that cross it.
+    avenue = list(compare_streets({'batches': [b for b in context['batches'] if b['id'] == 'lexington_michigan']}, contexts))
+    across = list(compare_streets({'batches': [b for b in context['batches'] if b['id'] == 'lexington_crossings']}, contexts))
+    assert len(avenue) == 5 and len(across) == 8
+    assert max(x for r in avenue[:-1] for x in r['start_middle_end_offsets_m']['1871']['core_platted']) < 1
+    assert max(x for r in across for x in r['start_middle_end_offsets_m']['1871']['core_platted']) < 6.1
+    assert lasalle > 0 and len(segments) == 96 + 41 + 4 + lasalle + 13
     returns = list(compare_streets({'batches':[west]}, contexts))
     assert len(returns) == 4
     junctions = {tuple(row[2:4]) for batch in batches for row in batch['rows']

@@ -1,0 +1,40 @@
+{
+ "structure_id": "lexington_hotel_1893",
+ "view": "about-1905",
+ "model": "renderers/web/js/city-1893/lexington-hotel.js",
+ "model_sha256": "ec8fe3c77cba643c7a78f2fc2017f503d9fbc2fd74df919a1c5d34e62a57af30",
+ "camera_sha256": "7abc7768c5cfb62f2d64a9dec9316ca454178c4863749670f33266902e219c68",
+ "photo_sha256": "7972eea3e04943f8aacd95c99f8f238118514773f45579c19d51791c400d6c88",
+ "side_by_side": "docs/RESEARCH/photo-match/lexington_hotel_1893/about-1905-side-by-side.jpg",
+ "verdict": "matches",
+ "differences": [
+  {
+   "what": "The belt over the seventh floor and the top cornice stood out too far; drawn in to the photographs’ depth",
+   "status": "fixed"
+  },
+  {
+   "what": "Windows lay too deep in the wall and the bays’ windows were too narrow; both read again through the camera",
+   "status": "fixed"
+  },
+  {
+   "what": "The brick was too orange and the loggia and porch too light; now brown brick with darker terra cotta",
+   "status": "fixed"
+  },
+  {
+   "what": "Floors, window beats, bays, round corners, loggia, entrance and shop fronts counted and placed from both photographs",
+   "status": "fixed"
+  },
+  {
+   "what": "Awnings on the round corner and some upper windows belong to the later photograph",
+   "status": "not shown"
+  },
+  {
+   "what": "The cloth hood over the shop door on Michigan Avenue",
+   "status": "not shown"
+  },
+  {
+   "what": "The street car, carriages, lamps and the houses past the hotel: the scene draws the street",
+   "status": "not shown"
+  }
+ ]
+}

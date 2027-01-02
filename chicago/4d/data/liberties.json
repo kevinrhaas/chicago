@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 2041,
+  "count": 2042,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -116965,6 +116965,40 @@
         {
           "label": "How to resolve",
           "text": "A photograph from Illinois Street before 1900."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-02."
+        }
+      ],
+      "work_refs": [
+        "T-4958"
+      ]
+    },
+    {
+      "id": "L-1893-lexington-hotel-4958",
+      "title": "The Lexington Hotel and Michigan Avenue from Sixteenth to Twenty-second",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-02",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Draw the hotel of 1892 at the north-east corner of Michigan Avenue and Twenty-second Street, and carry the avenue down to it from Sixteenth, with its walks, trees, lamps and houses."
+        },
+        {
+          "label": "Evidence",
+          "text": "Two photographs, of about 1895 and about 1905, solved together on the plan of the insurance map of 1911, show both fronts. The model is compared with them in the research notes on photo match. They put the cornice at 131 feet, where the map says 140. The Chicago Tribune of 24 April 1891 gives the brown brick and terra cotta. The same map gives the lots, storeys and materials from Twenty-second to Twentieth."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The alley side and the north side of the hotel. The shades of its brick and terra cotta. The pattern inside the carved friezes. The corner's place on the ground: half of each street's width from centrelines carried on from Sixteenth Street and Indiana Avenue. Which buildings of 1911 stood in 1893: dwellings, stables and small stores are kept, garages and car shops are left out, and plain houses fill eight of their lots. Every house north of Twentieth, and along the east side from Twenty-first, is a guess, as are the streets and houses drawn toward Wabash Avenue and south of Twenty-second. Every front but the hotel's. The cable cars on Twenty-second Street are left out."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Read the insurance maps of 1891 to 1895 for Michigan Avenue below Sixteenth, and find a picture of the hotel dated 1892 or 1893."
         },
         {
           "label": "Recorded",

@@ -434,8 +434,9 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       out.census.triangles += piece.geometry.attributes.position.count / 3;
     }
     out.census.buildings += fabric.buildings;
-    out.census.trees = fabric.stems.length;
-    out.treeStems = () => fabric.stems;
+    const stems = [...(out.treeStems?.() ?? []), ...fabric.stems];
+    out.census.trees = stems.length;
+    out.treeStems = () => stems;
     footprints.push(...fabric.footprints);
     (out.decks ??= []).push(...fabric.decks);
     for (const place of (out.doc.city_places ?? []).filter((p) => p.pens?.length)) {

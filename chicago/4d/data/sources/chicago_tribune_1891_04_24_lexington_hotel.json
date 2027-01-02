@@ -1,0 +1,27 @@
+{
+ "id": "chicago_tribune_1891_04_24_lexington_hotel",
+ "type": "newspaper",
+ "citation": "'Plan for a New Chicago Hotel.' Chicago Tribune, 24 April 1891. Transcribed by Chicagology.",
+ "author": "unsigned",
+ "date": "1891-04-24",
+ "describes_date": "1891",
+ "repository": "Chicagology (reproduction)",
+ "url": "https://chicagology.com/goldenage/goldenage162/",
+ "access_notes": "Read on 2027-01-02 from the Chicagology page.",
+ "locator": "The article as transcribed on the page.",
+ "rights_status": "public_domain",
+ "rights_note": "Printed in the United States in 1891.",
+ "note": "The plan before building: 370 rooms, ten storeys, brown brick and terra cotta, 125 feet on Michigan Avenue and 161 on Twenty-second Street, by the architect Clinton J. Warren. A balcony looks over the boulevard, and nine stores front on Twenty-second.",
+ "what_it_supplies": [
+  "size on the ground",
+  "the brown brick and terra cotta",
+  "the architect",
+  "the shops and the balcony"
+ ],
+ "what_it_does_not_supply": [
+  "what changed while building"
+ ],
+ "tier": 1,
+ "asset_use": "text_only",
+ "verified": true
+}

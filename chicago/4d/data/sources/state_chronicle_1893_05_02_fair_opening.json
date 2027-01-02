@@ -1,0 +1,25 @@
+{
+ "id": "state_chronicle_1893_05_02_fair_opening",
+ "type": "newspaper",
+ "citation": "[Opening of the World's Columbian Exposition.] The State Chronicle (Raleigh, North Carolina), 2 May 1893, p. 1.",
+ "author": "unsigned dispatch",
+ "date": "1893-05-02",
+ "describes_date": "1893-05-01",
+ "repository": "DigitalNC Newspapers",
+ "url": "https://newspapers.digitalnc.org/lccn/sn92072978/1893-05-02/ed-1/seq-1/",
+ "locator": "Page 1, the machine-read text of the page.",
+ "rights_status": "public_domain",
+ "rights_note": "Printed in the United States in 1893.",
+ "access_notes": "The machine-read text was read on 2027-01-02; the page image was not seen.",
+ "note": "Says the people who were to go with the President to Jackson Park gathered at his quarters at the Lexington on the morning of 1 May 1893, and that the procession of carriages formed there.",
+ "what_it_supplies": [
+  "the President’s quarters on opening day",
+  "where the procession formed"
+ ],
+ "what_it_does_not_supply": [
+  "the look of the hotel"
+ ],
+ "tier": 2,
+ "asset_use": "text_only",
+ "verified": true
+}

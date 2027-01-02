@@ -59,7 +59,7 @@ for (const detail of ['full','light']) {
   } finally {globalThis.fetch = originalFetch;}
   const walker = createWalker({camera:new THREE.PerspectiveCamera(),terrain,decks:city.decks,spawn:scene.spawn});
   walker.setContextFootprints((e,n)=>city.footprintsNear(e,n));
-  const sidewalks = city.decks.filter(d=>d.id?.includes(':walk:') && !d.id.includes(':return:'));
+  const sidewalks = city.decks.filter(d=>d.id?.includes(':walk:') && !d.id.startsWith('michigan_22nd') && !d.id.includes(':return:'));
   const returns = city.decks.filter(d=>d.id?.includes('prairie_indiana:walk:') && d.id.includes(':return:'));
   assert.equal(sidewalks.length,62);
   assert.equal(returns.length,8);

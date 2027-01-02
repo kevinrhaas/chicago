@@ -55643,3 +55643,12 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **How to resolve:** A photograph from Illinois Street before 1900.
 **Ticket:** T-4958.
 **Recorded:** 2027-01-02.
+
+### L-1893-lexington-hotel-4958 — The Lexington Hotel and Michigan Avenue from Sixteenth to Twenty-second
+
+**Decision:** Draw the hotel of 1892 at the north-east corner of Michigan Avenue and Twenty-second Street, and carry the avenue down to it from Sixteenth, with its walks, trees, lamps and houses.
+**Evidence:** Two photographs, of about 1895 and about 1905, solved together on the plan of the insurance map of 1911, show both fronts. The model is compared with them in `docs/RESEARCH/photo-match/lexington_hotel_1893`. They put the cornice at 131 feet, where the map says 140. The Chicago Tribune of 24 April 1891 gives the brown brick and terra cotta. The same map gives the lots, storeys and materials from Twenty-second to Twentieth.
+**What is reconstructed:** The alley side and the north side of the hotel. The shades of its brick and terra cotta. The pattern inside the carved friezes. The corner's place on the ground: half of each street's width from centrelines carried on from Sixteenth Street and Indiana Avenue. Which buildings of 1911 stood in 1893: dwellings, stables and small stores are kept, garages and car shops are left out, and plain houses fill eight of their lots. Every house north of Twentieth, and along the east side from Twenty-first, is a guess, as are the streets and houses drawn toward Wabash Avenue and south of Twenty-second. Every front but the hotel's. The cable cars on Twenty-second Street are left out.
+**How to resolve:** Read the insurance maps of 1891 to 1895 for Michigan Avenue below Sixteenth, and find a picture of the hotel dated 1892 or 1893.
+**Ticket:** T-4958.
+**Recorded:** 2027-01-02.
