@@ -122,6 +122,12 @@ export function draw(kit) {
     }
     boss(w, s, y, r * 0.3, z + r * 0.08, m);
   };
+  /** A curved leaf, ridged down its middle: root at (s, y), `a` its heading, bending by `bend`. */
+  const leaf = (w, s, y, len, a, z, m, bend = 0.9) => {
+    const mid = [s + len * 0.5 * Math.cos(a), y + len * 0.5 * Math.sin(a)], b = a + bend, tip = [mid[0] + len * 0.55 * Math.cos(b), mid[1] + len * 0.55 * Math.sin(b)];
+    const c = a + bend / 2, q = len * 0.3, l = [mid[0] - q * Math.sin(c), mid[1] + q * Math.cos(c), z], rr = [mid[0] + q * Math.sin(c), mid[1] - q * Math.cos(c), z], top = [...mid, z + len * 0.22];
+    w.poly([[s, y, z], rr, top], m); w.poly([rr, [...tip, z + len * 0.05], top], m); w.poly([[...tip, z + len * 0.05], l, top], m); w.poly([l, [s, y, z], top], m);
+  };
   /** The frieze's leafwork over an area, kept out of `taken(s, y)`. */
   const friezeWork = light ? null : carving.frieze(), friezeAt = friezeWork && kit.figure(friezeWork.w, friezeWork.h, friezeWork.paint(carving.TERRA), { res: friezeWork.res });
   const foliage = (w, s0, s1, y0, y1, taken = () => false) => kit.fine(() => lay(kit, friezeWork, friezeAt, (x, y, z) => w.point(x, y, 0.014 + z), { x0: s0, x1: s1, y0, y1, step: 0.15, keep: (x, y) => !taken(x, y) }));
@@ -409,12 +415,12 @@ export function draw(kit) {
   });
 
   /* ------------------------------------------------------------------ granite: the two lower storeys */
-  base(kit, { orders, ringOf, boss, scroll, lunette, turned });
+  base(kit, { orders, ringOf, boss, scroll, leaf, lunette, turned });
   rear(kit);
 }
 
 /** Ground and first floors in rock-faced granite, the entrance, the balustraded terrace. */
-function base(kit, { orders, ringOf, boss, scroll, lunette, turned }) {
+function base(kit, { orders, ringOf, boss, scroll, leaf, lunette, turned }) {
   const { light } = kit, granite = light ? rocks[0] : beds;
   const IN = -17.41, sashes = { frame: sash, lights: [1] };
   // north half: terrace wall, wing front, Monroe front. Mirrored for the south.
