@@ -2,7 +2,7 @@
   "structure_id": "city_hall_county_building_1893",
   "view": "lasalle_washington_1889",
   "model": "renderers/web/js/city-1893/city-hall.js",
-  "model_sha256": "2b547f7f2e3e4ac644780964deca10c21d9bbc233077f28bb4ceae76aa70dcd1",
+  "model_sha256": "7984e185b577e7c675ee46f6b6aff1d99b1343c104c4518af159c99fccc5a2bc",
   "camera_sha256": "db14e2a7325cb68e654d4eace756d8ff5adb92455b59eb7709a7d0f235c8801b",
   "photo_sha256": "9767432e6f458515728b0d674f2594cbfd0a71067f2098bc6afddeeee007ad84",
   "side_by_side": "docs/RESEARCH/photo-match/city_hall_county_building_1893/lasalle_washington_1889-side-by-side.jpg",
@@ -11,6 +11,18 @@
     {
       "what": "People, carriages, cable cars, lamps, poles, wires, pavement and neighbours: the scene draws them",
       "status": "not shown"
+    },
+    {
+      "what": "The pediments on all six fronts are one clean triangle set back in its frame, down to the cornice; the parapet stops at each side and runs on only a little way behind",
+      "status": "fixed"
+    },
+    {
+      "what": "Attic windows on LaSalle Street: a deep flat shelf on scrolled brackets, dark beneath, over the middle window of each three and over each window of the two-window bays",
+      "status": "fixed"
+    },
+    {
+      "what": "The pale strip on the County's court side is about 2.8 m wide at the fourth floor and a little less near the basement",
+      "status": "fixed"
     },
     {
       "what": "The bracket course under the pedestals: broad flat blocks side by side with thin joints, in the pale tone of the stone. The frieze between the piers comes as far forward, in plain blocks on the City half and a carved vine on the County half",

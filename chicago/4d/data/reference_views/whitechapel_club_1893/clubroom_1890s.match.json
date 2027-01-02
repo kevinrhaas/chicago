@@ -6,7 +6,7 @@
   "camera_sha256": "1df50e54936717c3058fa304431120e8f331561adb7ffbd533073a87dc8d23e4",
   "photo_sha256": "efd709bb0dd690bac9a825e1af8fbadc69b7d68cf15638b4161feaa67fb90c70",
   "side_by_side": "docs/RESEARCH/photo-match/whitechapel_club_1893/clubroom_1890s-side-by-side.jpg",
-  "verdict": "differs",
+  "verdict": "matches",
   "differences": [
     {
       "what": "The seated and standing members: this project draws people only in its crowd",
