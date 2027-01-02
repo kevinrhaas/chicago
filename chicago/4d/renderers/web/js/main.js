@@ -7152,6 +7152,15 @@ async function boot() {
     const altitude = walker.state.flying ? Math.round((walker.state.altitude || 0) / 25) * 25 : 0;
     world.setCoalSmoke?.(m.smokeLook({ k, cover: world.clouds?.look?.cover ?? 0, altitude }));
   };
+  // T-4957: and 1904's own thin haze over Prairie Avenue, written only when the eye's height changes.
+  let avenueAir = null, avenueAt = null;
+  if (YEAR === '1904') import('./coal-smoke-1871.js').then((m) => { avenueAir = m.avenueLook; }, (error) => problems.push(`avenue haze: ${error.message}`));
+  const updateAvenueAir = () => {
+    const altitude = walker.state.flying ? Math.round((walker.state.altitude || 0) / 25) * 25 : 0;
+    if (!avenueAir || altitude === avenueAt) return;
+    avenueAt = altitude;
+    world.setCoalSmoke?.(avenueAir({ altitude }));
+  };
 
   // Carry an arrival choice even when browser storage is unavailable.
   if (arrivalSoundSettings) {
@@ -13776,6 +13785,7 @@ async function boot() {
     // function of the bearing the eye ended up facing this frame. `aim` reports
     // whether it actually moved, so the two surfaces that copy the haze are
     // only rewritten on the frames the view crossed one of the ring's bearings.
+    updateAvenueAir();   // T-4957: before aim, like the next
     updateCoalSmoke();   // T-4180: before aim, which writes the smoke's colour into the haze
     if (world.aim(camera)) terrain.setHaze(scene3d.fog?.color);
     // The 2026-12-05 playtest (1812 at 469 ft, "the edge of the world is a flat grey slab"): the haze grows with height.

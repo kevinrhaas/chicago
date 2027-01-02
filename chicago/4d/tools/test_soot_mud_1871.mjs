@@ -205,6 +205,13 @@ test('no smoke is every identity; more smoke is thicker, greyer, dimmer and soft
   assert.equal(C.combinedDensity(air, 0), air);
 });
 
+test("T-4957: 1904's avenue haze parts far elms from near ones and leaves the sun and the near street alone", () => {
+  const air = 0.00089, at = (m, look = C.avenueLook()) => hazed(C.combinedDensity(air, look.density), m);
+  assert.ok(at(30) < 0.01 && at(300) > 0.2 && at(400) > 0.35 && at(400) < 0.55, `400 m hazed ${at(400).toFixed(2)}`);
+  assert.deepEqual([C.avenueLook().sun, C.avenueLook().fill, C.avenueLook().shadow], [1, 1, 1]);
+  assert.ok(C.avenueLook({ altitude: 400 }).density < 0.11 * C.avenueLook().density, 'the flight over the town stays clear');
+});
+
 test('the smoke round the eye is heaviest over the business district, from the soot field', () => {
   const state = { field: { value: null }, box: { value: { x: 0, y: 0, z: 0, w: 0 } } };
   assert.equal(C.smokeAt(state, 0, 0), null, 'no field, no smoke');
