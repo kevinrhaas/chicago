@@ -235,8 +235,8 @@ export const habitCloth = (mesh, kind) => !!mesh?.isSkinnedMesh && HABIT_KINDS.h
 
 /**
  * A garment's standing frame: bind-space position -> metres from the figure's hips, x to her
- * left, y up, z ahead. Returns { matrix, below } (`below`: how far its lowest point hangs under
- * the hips), or null on a mesh without the legs' bones.
+ * left, y up, z ahead. Returns { matrix, below, face } (`below`: how far its lowest point hangs under
+ * the hips; `face`: -1 where its normals point in toward her), or null on a mesh without the legs' bones.
  */
 export function habitRest(mesh) {
   const sk = mesh?.skeleton;
@@ -251,11 +251,22 @@ export function habitRest(mesh) {
   const left = new THREE.Vector3().crossVectors(up, fwd).normalize();
   const matrix = new THREE.Matrix4().makeBasis(left, up, fwd).transpose()
     .multiply(new THREE.Matrix4().makeTranslation(-O.x, -O.y, -O.z)).multiply(mesh.bindMatrix);
-  const pos = mesh.geometry.attributes.position, v = new THREE.Vector3();
-  let below = 0;
-  for (let i = 0; i < pos.count; i++) below = Math.max(below, -v.fromBufferAttribute(pos, i).applyMatrix4(matrix).y);
-  return { matrix, below };
+  const pos = mesh.geometry.attributes.position, nor = mesh.geometry.attributes.normal, v = new THREE.Vector3(), w = new THREE.Vector3();
+  let below = 0, out = 0;
+  for (let i = 0; i < pos.count; i++) {
+    below = Math.max(below, -v.fromBufferAttribute(pos, i).applyMatrix4(matrix).y);
+    if (nor) { w.fromBufferAttribute(nor, i).transformDirection(matrix); out += Math.sign(w.x * v.x + w.z * v.z); }
+  }
+  return { matrix, below, face: out < 0 ? -1 : 1 };
 }
+
+/**
+ * T-4735: a side saddle's heads (saddlery.js `heads`, balls in the root's rest frame) as the sheet
+ * takes them: the leaping head over the left thigh came out through the cloth. The cloth lies
+ * HEAD_CLEAR_M over the leather, and that far round it too (`wide`: the sheet has only so many ways).
+ */
+const HEAD_CLEAR_M = 0.06;
+export const headBalls = (tack, H = HABIT) => (tack?.heads ?? []).map(({ p, r }) => ({ p: p.clone().sub(tack.envelope.origin), r: r + HEAD_CLEAR_M - H.margin_m, wide: r + HEAD_CLEAR_M }));
 
 /**
  * The legs as balls along their bones, in the envelope's frame (`toEnv`: world -> that frame):
@@ -283,17 +294,17 @@ export function legBalls(bones, toEnv) {
 export function habitSheet(balls, hips, H = HABIT, out = new Float32Array(H.cols * H.rows * 2 * 4)) {
   const { cols, rows, margin_m: margin, waist_m: waist } = H;
   let low = Infinity;
-  for (const b of balls) low = Math.min(low, b.p.y - b.r);
+  for (const b of balls) low = Math.min(low, b.p.y - Math.max(0, b.r));
   const yHem = Math.min(hips.y - 0.3, low - H.below_foot_m);
   const slack = Math.PI / cols;
   for (let j = 0; j < cols; j++) {
     const th = (j / cols) * Math.PI * 2, sx = Math.sin(th), sz = Math.cos(th);
     const pts = [];
     let yStart = hips.y;
-    for (const { p, r } of balls) {
+    for (const { p, r, wide = r } of balls) {
       const dx = p.x - hips.x, dz = p.z - hips.z, d = Math.hypot(dx, dz);
       let D = Math.abs(Math.atan2(dx, dz) - th) % (Math.PI * 2); if (D > Math.PI) D = Math.PI * 2 - D;
-      const sub = d > r ? Math.asin(r / d) : Math.PI / 2;
+      const sub = d > wide ? Math.asin(wide / d) : Math.PI / 2;
       if (D > sub + slack) continue;
       const rho = d * Math.cos(Math.min(D, Math.PI / 2)), rr = r + margin;
       for (let k = 0; k < 8; k++) {
@@ -435,6 +446,7 @@ uniform mat4 habitRest;
 uniform vec4 habitK; // the longest hanging cloth's depth, this cloth's lift, cols, rows
 uniform vec4 habitB; // the blend's depth; T-4311: the ease's start over the hips (depth), the rise for all of it
 uniform sampler2D habitG;
+uniform vec2 habitN; // T-4735: 1, or -1 where the cloth is modelled inside out; T-4737: how far it is laid on the sheet (1 seated)
 vec3 habitTex(int i, int j) { return texelFetch(habitG, ivec2(i, j), 0).xyz; }
 `;
 const GLSL_HABIT = /* glsl */`
@@ -454,7 +466,13 @@ const GLSL_HABIT = /* glsl */`
     vec3 hn = mix(mix(habitTex(i0, j0 + nr), habitTex(i1, j0 + nr), fx), mix(habitTex(i0, j1 + nr), habitTex(i1, j1 + nr), fx), fy);
     hp += normalize(hn + vec3(0.0, 1e-6, 0.0)) * habitK.y;
     vec3 dq = (drapeIn * vec4(transformed, 1.0)).xyz;
-    dq = mix(dq, hp, drapeSmooth(hfrom, habitB.x, ht));
+    float hw = drapeSmooth(hfrom, habitB.x, ht) * habitN.y;
+    dq = mix(dq, hp, hw);
+    #ifndef FLAT_SHADED
+    // T-4735: lit as it lies. Its own normals were the standing skirt's carried by two legs that
+    // now point different ways, and broke into dark patches where the cloth goes from one to the other.
+    vNormal = normalize(mix(vNormal, normalize(normalMatrix * mat3(drapeOut) * (hn + vec3(0.0, 1e-6, 0.0)) * habitN.x), hw));
+    #endif
     transformed = (drapeOut * vec4(dq, 1.0)).xyz;
   }
 }
@@ -545,6 +563,7 @@ export function drapeRider({ meshes, kindOf = null, tack, seatHalfDeg = 45, pres
   const sheet = habitOf.size ? new Float32Array(HABIT.cols * HABIT.rows * 2 * 4) : null;
   const sheetTex = sheet ? new THREE.DataTexture(sheet, HABIT.cols, HABIT.rows * 2, THREE.RGBAFormat, THREE.FloatType) : null;
   if (sheetTex) { sheetTex.magFilter = sheetTex.minFilter = THREE.NearestFilter; sheetTex.generateMipmaps = false; }
+  const heads = headBalls(tack);
   const items = [];
   for (const mesh of meshes) {
     const draped = drapes(mesh, kindOf?.(mesh) ?? null);
@@ -553,7 +572,7 @@ export function drapeRider({ meshes, kindOf = null, tack, seatHalfDeg = 45, pres
     // The habit's cloth lies over the saddle cloth (the press zone's lift) where there is one.
     const body = draped ? (H ? GLSL_HABIT + (Z ? GLSL_BODY_OVER : GLSL_BODY) : GLSL_BODY) : GLSL_PRESS;
     const habitU = H ? { habitRest: { value: H.rest.matrix }, habitK: { value: new THREE.Vector4(habitL, H.layer * HABIT.lift_m, HABIT.cols, HABIT.rows) },
-      habitB: { value: new THREE.Vector4(HABIT.blend, HABIT.above_m / habitL, HABIT.rise_m, 0) }, habitG: { value: sheetTex } } : null;
+      habitB: { value: new THREE.Vector4(HABIT.blend, HABIT.above_m / habitL, HABIT.rise_m, 0) }, habitG: { value: sheetTex }, habitN: { value: new THREE.Vector2(H.rest.face, 1) } } : null;
     const uIn = { value: new THREE.Matrix4() }, uOut = { value: new THREE.Matrix4() };
     const was = mesh.material;
     // T-4311 (round 11): the copy's program is the material's as it stands now (confidence.js
@@ -586,7 +605,7 @@ export function drapeRider({ meshes, kindOf = null, tack, seatHalfDeg = 45, pres
         const B = habit.bones;
         B.thigh_l.getWorldPosition(hips).applyMatrix4(restNow);
         B.thigh_r.getWorldPosition(hipR).applyMatrix4(restNow);
-        habitSheet(legBalls(B, restNow), hips.add(hipR).multiplyScalar(0.5), HABIT, sheet);
+        habitSheet(legBalls(B, restNow).concat(heads), hips.add(hipR).multiplyScalar(0.5), HABIT, sheet);
         sheetTex.needsUpdate = true;
       }
     },

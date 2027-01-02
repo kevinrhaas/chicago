@@ -31,7 +31,7 @@ const THREE = await import(vendor + 'three.module.js');
 const { clone } = await import(vendor + 'addons/utils/SkeletonUtils.js');
 const { fitTack } = await import('../renderers/web/js/saddlery.js');
 const { createRiderPose, saddleTargets } = await import('../renderers/web/js/rider-pose.js');
-const { drapes, drapePoint, pressPoint, pressZone, pressLift, HABIT, habitCloth, habitRest, habitSheet, habitVertex, legBalls } = await import('../renderers/web/js/rider-drape.js');
+const { drapes, drapePoint, pressPoint, pressZone, pressLift, HABIT, habitCloth, habitRest, headBalls, habitSheet, habitVertex, legBalls } = await import('../renderers/web/js/rider-drape.js');
 const { garmentKind } = await import('../renderers/web/js/human-skirt.js');
 const { createHorseGait, clipFromJson } = await import('../renderers/web/js/horse-rig.js');
 const riding = await import('../renderers/web/js/riding.js');
@@ -297,7 +297,7 @@ for (const y of [...YEARS, ...STAGE_YEARS]) for (const tk of tacksOf(y)) {
       let sheet = null, hips = null;
       if (side) {
         hips = pose.bones.thigh_l.getWorldPosition(new THREE.Vector3()).add(pose.bones.thigh_r.getWorldPosition(new THREE.Vector3())).multiplyScalar(.5).applyMatrix4(toEnv);
-        sheet = habitSheet(legBalls(pose.bones, toEnv), hips);
+        sheet = habitSheet(legBalls(pose.bones, toEnv).concat(headBalls(tack)), hips);
       }
       const rest = new THREE.Vector3();
       // Kevin, 2026-11-19: "you can see her leg through the riding habit". Every point of her
