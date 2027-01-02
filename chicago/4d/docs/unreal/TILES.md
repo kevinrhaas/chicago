@@ -517,10 +517,10 @@ under it. The skin surface adds what is missing from the level's own sky light, 
 | | |
 |---|---|
 | place, at eight held clocks and while flying 830 m | at most 3.2 cm from `people.json`, 0.04 degrees |
-| doubled or missing | nobody, in 2,461 pictures of the flight |
+| doubled or missing | nobody, in 2,476 pictures of the flight |
 | nearest two who stand | over 0.6 m; 33 pairs were nearer before, counting who stood in a walker's way; 30 people were moved for it by at most 0.8 m |
 | what plays | the movement, and the moment in it within 3 ms, read back from the engine and not worked out again |
-| drawn smeared at rest | 208 of 158,019 pictures of a walker at rest: one each when somebody 70 m off or farther stops, told one picture late, under a third of a pixel |
+| drawn smeared at rest | 121 of 158,549 pictures of a walker at rest (208 in another run): one each when somebody 70 m off or farther stops, told one picture late, under a third of a pixel |
 | a resting walker close up | 0.88 as sharp as with the clock held; 0.72 before they were sent once more |
 | a shoe that is down | at most 1.9 cm in a whole stride, 1.35 cm more than in the file |
 | own colours, read off pictures without light | 35 of 36 people match their own best; the last stands behind a fence |
