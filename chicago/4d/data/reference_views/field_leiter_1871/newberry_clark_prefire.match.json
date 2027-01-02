@@ -2,7 +2,7 @@
   "structure_id": "field_leiter_1871",
   "view": "newberry_clark_prefire",
   "glb": "assets/gltf/field_leiter_1871__store_1868_1871.glb",
-  "glb_sha256": "c2f8bb23a5505bc709153d5197a7b7284f8391c3fe20b2623276b14d79976cd9",
+  "glb_sha256": "5a8e11a54aba4e7abfdb7270edd97744f8b5ef6acd78e7d0966fb40152ffa63e",
   "camera_sha256": "98d80b5ac735928610c4698172e71cb8dfccfdcc1b9f7132860510ce27a8aa80",
   "photo_sha256": "d129ed27e82dbe5e367303c0a309174ed43e69a7a6a17e7e4737fb91dc934af0",
   "side_by_side": "docs/RESEARCH/photo-match/field_leiter_1871/newberry_clark_prefire-side-by-side.jpg",
@@ -54,6 +54,10 @@
     },
     {
       "what": "At the north pavilion two tall lights rise between round openings. Round openings also flank the corner dormer. The three intermediate dormers clear the balustrade. (T-4473)",
+      "status": "fixed"
+    },
+    {
+      "what": "The awnings are striped duck with scalloped valances on iron arms, seen from above and from the walk beneath (T-4959)",
       "status": "fixed"
     }
   ],

@@ -2,7 +2,7 @@
   "structure_id": "honore_block_1871",
   "view": "andreas_p564",
   "glb": "assets/gltf/honore_block_1871__block_1871.glb",
-  "glb_sha256": "d85231973d508a1ed20c3c83a6329a1a1c3130a9da2d6f9dac32d21e96d72629",
+  "glb_sha256": "f29f1240cc5250ba1ff87dc6abe7b4f19192515fff7d8b31bd2498fe9c870b15",
   "camera_sha256": "c08ade67ae666a2e6d82a1172448f94bbe6c4b73d4e74a116790887fe144d039",
   "photo_sha256": "2ae79fc94205b0b6bcab2a5afd84318c9457db359d9d1e85768e12f6f17da8a1",
   "side_by_side": "docs/RESEARCH/photo-match/honore_block_1871/andreas_p564-side-by-side.jpg",
@@ -35,6 +35,10 @@
     {
       "what": "The sign on the corner, the lamp post, the cart and the awnings' exact places belong to the street, not to this building.",
       "status": "not shown"
+    },
+    {
+      "what": "The awnings are striped duck with scalloped valances on iron arms, seen from above and from the walk beneath (T-4959)",
+      "status": "fixed"
     }
   ],
   "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."

@@ -179,6 +179,9 @@ MATERIALS = {
     "door_boards": ("cc0", "boards_weathered", (0.86, 0.8, 0.72), 0.86, "glazing", {"px": WOOD_PX}),
     "wood_weathered": (None, None, (0.19, 0.165, 0.14), 0.9, "trim", {}),
     "wood_whitewash": (None, None, (0.62, 0.6, 0.54), 0.84, "trim", {}),
+    # the dark stripe of a shop awning's duck (`awning`). The photographs are brown prints, so
+    # the stripes are seen and their colour is ours (L-awning-porch-4959)
+    "awning_stripe": (None, None, (0.34, 0.20, 0.15), 0.95, "roof", {}),
 }
 ROLE_OF = {k: v[4] for k, v in MATERIALS.items()}
 WALL_MAT = {"marble": "marble_wall", "lockport_marble": "marble_wall", "limestone": "stone_wall",
@@ -1000,6 +1003,50 @@ def _face_wall(block, fk):
     return WALL_MAT[own or block.get("wall", "limestone")]
 
 
+def awning(m: Mesh, fr: Frame, s, w, ztop, conf):
+    """A shop awning let down over one bay: striped duck hung from a rail on the wall to a
+    front rail out over the walk, sagging between them, with a scalloped valance, and the iron
+    arms that hold the front rail off the wall. The cloth has an underside of its own, so it
+    does not vanish over a visitor on the walk. Carbutt's Sherman House (No. 52), Clark's
+    Field & Leiter and the Adams House engraving show striped awnings of this kind; the
+    stripe's width, the sag and the scallop are ours (L-awning-porch-4959)."""
+    out = 1.75
+    drop = max(0.9, min(1.55, ztop - 3.1))   # its front rail stays over a tall man's hat
+    val, scallop, thick = 0.2, 0.12, 0.012
+    n = max(3, int(w / 0.3) | 1)             # an odd count, so both ends are the same stripe
+    cuts = (0.0, 1.0) if _LIGHT else (0.0, 0.35, 0.7, 1.0)
+
+    def at(u):   # (d, z) on the cloth, u from the wall to the front rail
+        return 0.05 + (out - 0.05) * u, ztop - drop * u - 0.07 * 4 * u * (1 - u)
+
+    a = s - w / 2
+    zr = ztop - drop
+    for i in range(n):
+        s0, s1 = a + w * i / n, a + w * (i + 1) / n
+        mat = "awning_stripe" if i % 2 == 0 else "awning"
+        for u0, u1 in zip(cuts, cuts[1:]):
+            (d0, z0), (d1, z1) = at(u0), at(u1)
+            m.quad(mat, fr.p(s0, z0, d0), fr.p(s1, z0, d0), fr.p(s1, z1, d1), fr.p(s0, z1, d1), conf, (0, 0, 1))
+            m.quad(mat, fr.p(s0, z0 - thick, d0), fr.p(s1, z0 - thick, d0), fr.p(s1, z1 - thick, d1),
+                   fr.p(s0, z1 - thick, d1), conf, (0, 0, -1))
+        # the valance: a straight hem on the phone's twin, one round tab to a stripe on the full
+        zv, sm = zr - val, (s0 + s1) / 2
+        h = (s1 - s0) / 2
+        foot = [(s0, zv - scallop / 2), (s1, zv - scallop / 2)] if _LIGHT else \
+            [(s0, zv), (sm - h * 0.6, zv - scallop * 0.8), (sm, zv - scallop), (sm + h * 0.6, zv - scallop * 0.8), (s1, zv)]
+        ring = foot + [(s1, zr), (s0, zr)]
+        m.face(mat, [fr.p(q, z, out) for q, z in ring], conf, fr.out)
+        m.face(mat, [fr.p(q, z, out - thick) for q, z in ring], conf, _mul(fr.out, -1))
+    if _LIGHT:
+        return
+    fr.fbox(m, "iron", a, a + w, zr - 0.035, zr - thick, out - 0.05, out - thick, conf)   # the front rail
+    for e in (a + 0.03, a + w - 0.03):       # and an arm at either end, hinged low on the wall
+        r, low = 0.014, zr - 0.3
+        m.box("iron", [fr.p(e - r, low - r, 0.03), fr.p(e + r, low - r, 0.03), fr.p(e + r, zr - 0.05 - r, out - 0.03),
+                       fr.p(e - r, zr - 0.05 - r, out - 0.03), fr.p(e - r, low + r, 0.03), fr.p(e + r, low + r, 0.03),
+                       fr.p(e + r, zr - 0.05 + r, out - 0.03), fr.p(e - r, zr - 0.05 + r, out - 0.03)], conf)
+
+
 def block_faces(m: Mesh, block, conf):
     """Walls, openings, belts, quoins of one block. Returns its wall head z."""
     zs_block = storey_z(block)
@@ -1092,12 +1139,7 @@ def block_faces(m: Mesh, block, conf):
                 for i, s in enumerate(bays):
                     if aw != "all" and i not in aw:
                         continue
-                    w = (spec or {}).get("w", 1.2) + 0.4
-                    ztop = zb - 0.35
-                    m.quad("awning", fr.p(s - w / 2, ztop, 0.05), fr.p(s + w / 2, ztop, 0.05),
-                           fr.p(s + w / 2, ztop - 0.9, 1.7), fr.p(s - w / 2, ztop - 0.9, 1.7), conf, (0, 0, 1))
-                    m.quad("awning", fr.p(s - w / 2, ztop - 0.9, 1.7), fr.p(s + w / 2, ztop - 0.9, 1.7),
-                           fr.p(s + w / 2, ztop - 1.15, 1.7), fr.p(s - w / 2, ztop - 1.15, 1.7), conf, fr.out)
+                    awning(m, fr, s, (spec or {}).get("w", 1.2) + 0.4, zb - 0.35, conf)
         # pilaster strips (rusticated where the block's base is), full height
         if isinstance(f, dict):
             for pl in f.get("pilasters") or []:
@@ -1870,13 +1912,45 @@ def porch(m, blocks, p, conf, towers=()):
     # a column's shaft: sixteen-sided and shaded round, fewer on the phone's twin (the 1871
     # smoothing sweep; it stood eight-sided and flat, a prism at the door a visitor walks to)
     cs = 12 if _LIGHT else 16   # (twelve on the phone's twin since the sweep's round 3)
+    # a porch of columns under a deep slab carries a moulded beam, not a plain block: at the
+    # Sherman House the block's shaded face was the wall's own colour, and its four columns
+    # seemed to hold up nothing (L-awning-porch-4959)
+    beam = bool(n) and p.get("slab", 0.8) >= 0.4 and not p.get("arcade_rise")
     for i in range(n):
         s = s0 + 0.1 + cr + (s1 - s0 - 0.2 - 2 * cr) * i / max(1, n - 1)
         ring = [fr.p(s + cr * math.cos(2 * math.pi * k / cs), z0, dep - 0.1 - cr + cr * math.sin(2 * math.pi * k / cs))[:2]
                 for k in range(cs)]
         with m.round_about(*fr.p(s, z0, dep - 0.1 - cr)[:2]):
             m.prism(p.get("shaft", p.get("material", "stone_trim")), ring, z0, z0 + h, conf, top=False)
-        if p.get("capitals"):   # a square plinth and a capital's abacus, a column's two ends
+        if beam:
+            # a column's two ends, turned: a plinth and the round base on it, and under the beam
+            # a neck ring, a cushion that swells out of the shaft, and a square abacus
+            mat = p.get("material", "stone_trim")
+            dc = dep - 0.1 - cr
+
+            def turned(stages):
+                for (ra, za), (rb, zb) in zip(stages, stages[1:]):
+                    lo, hi = ([fr.p(s + r * math.cos(2 * math.pi * k / cs), z, dc + r * math.sin(2 * math.pi * k / cs))
+                               for k in range(cs)] for r, z in ((ra, za), (rb, zb)))
+                    cx, cy, _ = fr.p(s, 0.0, dc)
+                    for k in range(cs):
+                        j = (k + 1) % cs
+                        mid = ((lo[k][0] + lo[j][0]) / 2 - cx, (lo[k][1] + lo[j][1]) / 2 - cy, (ra - rb) / max(zb - za, 1e-3) * cr)
+                        m.quad(mat, lo[k], lo[j], hi[j], hi[k], conf, mid)
+
+            u, top = min(1.0, cr / 0.42), z0 + h
+            fr.fbox(m, mat, s - cr * 1.3, s + cr * 1.3, z0, z0 + 0.2 * u, dc - cr * 1.3, dc + cr * 1.3, conf, skip=("bottom",))
+            fr.fbox(m, mat, s - cr * 1.28, s + cr * 1.28, top - 0.15 * u, top, dc - cr * 1.28, dc + cr * 1.28, conf, skip=("top",))
+            with m.round_about(*fr.p(s, z0, dc)[:2]):
+                if _LIGHT:
+                    turned([(1.24 * cr, z0 + 0.2 * u), (1.24 * cr, z0 + 0.34 * u), (cr, z0 + 0.42 * u)])
+                    turned([(cr, top - 0.36 * u), (1.2 * cr, top - 0.15 * u)])
+                else:
+                    turned([(1.2 * cr, z0 + 0.2 * u), (1.28 * cr, z0 + 0.25 * u), (1.28 * cr, z0 + 0.31 * u),
+                            (1.17 * cr, z0 + 0.37 * u), (1.1 * cr, z0 + 0.39 * u), (1.1 * cr, z0 + 0.43 * u), (cr, z0 + 0.47 * u)])
+                    turned([(cr, top - 0.56 * u), (1.07 * cr, top - 0.54 * u), (1.07 * cr, top - 0.5 * u), (cr, top - 0.48 * u)])
+                    turned([(cr, top - 0.36 * u), (1.1 * cr, top - 0.3 * u), (1.2 * cr, top - 0.22 * u), (1.24 * cr, top - 0.15 * u)])
+        elif p.get("capitals"):   # a square plinth and a capital's abacus, a column's two ends
             dc = dep - 0.1 - cr
             for za, zb, k in ((z0, z0 + 0.45, 1.3), (z0 + h - 0.55, z0 + h, 1.4)):
                 fr.fbox(m, p.get("material", "stone_trim"), s - cr * k, s + cr * k, za, zb, dc - cr * k, dc + cr * k, conf)
@@ -1911,7 +1985,22 @@ def porch(m, blocks, p, conf, towers=()):
                         spring + peak - 0.08, spring + rise, dep - 2 * cr, dep, conf)
         h += rise
     slab = p.get("slab", 0.8)
-    if slab:  # a porch under a separate arched hood needs no horizontal slab
+    if beam:
+        # the beam over the columns' faces, in from the slab's edge: an architrave in two
+        # bands, a plain frieze, and a cornice stepping out over them to the slab's own edge
+        # and a hand past it, its soffit throwing the shade that parts it from the wall
+        mat, za = p.get("material", "stone_trim"), z0 + h
+        k = min(1.0, slab / 0.85)
+        course = [(0.0, 0.16, 0.13), (0.16, 0.36, 0.10), (0.36, 0.40, 0.05), (0.40, 0.70, 0.12),
+                  (0.70, 0.78, 0.04), (0.78, 0.94, -0.10 * k), (0.94, 1.0, -0.15 * k)]
+        if _LIGHT:
+            course = [(0.0, 0.36, 0.10), (0.36, 0.70, 0.12), (0.70, 1.0, -0.12 * k)]
+        under = -1.0
+        for a, b, i in course:   # a band shows its underside where it stands out past the one below
+            fr.fbox(m, mat, s0 + i, s1 - i, za + slab * a, za + slab * b, 0.0, dep - i, conf,
+                    skip=(2,) if i < under or a == 0.0 else (2, "bottom"))
+            under = i
+    elif slab:  # a porch under a separate arched hood needs no horizontal slab
         fr.fbox(m, p.get("material", "stone_trim"), s0, s1, z0 + h, z0 + h + slab, 0.0, dep, conf)
     bal = p.get("balcony")
     if bal:

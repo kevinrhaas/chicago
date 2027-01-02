@@ -8330,6 +8330,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_landmark_awnings_1871.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_landmark_bare_walls.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8947,6 +8951,10 @@
       "wrote_ignored": []
     },
     "tools/test_planted_standing_horse_contract.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_planting_beds_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

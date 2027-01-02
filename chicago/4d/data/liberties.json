@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 2037,
+  "count": 2038,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -115627,6 +115627,40 @@
         "T-4915",
         "T-4916",
         "T-4917"
+      ]
+    },
+    {
+      "id": "L-awning-porch-4959",
+      "title": "Striped awnings, moulded porches and the 1933 planting beds",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2027-01-02",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Hang the awnings of the baked 1871 landmarks as striped canvas with a sag, a scalloped valance, an iron front rail and two arms. Turn the bases and capitals of their porch columns and mould the beam over them. Give each 1933 fair tree and shrub that stands on paving a low brick-edged bed of soil and ground cover."
+        },
+        {
+          "label": "Evidence",
+          "text": "Carbutt’s stereo No. 52 of the Sherman House and Clark’s view of Field & Leiter show awnings of this kind, and the engraving of the Adams House stripes one. Each awning, porch and column keeps the place, count and size in its building’s record. The 1933 trees and shrubs keep their recorded places."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The stripe’s colour and width, the sag, the scallop and the ironwork. The mouldings follow ordinary classical proportions, not a measured drawing. No picture on file shows the 1933 beds. Their size, the brick coping, which repeats the walks’ own edging, and the ground cover are ours."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Read the awnings and porch mouldings from a large scan of the prefire stereographs. Compare close photographs of the fair’s courts, above all the Avenue of Flags and the Adler esplanade."
+        },
+        {
+          "label": "Recorded",
+          "text": "2027-01-02."
+        }
+      ],
+      "work_refs": [
+        "T-4959"
       ]
     },
     {

@@ -55300,6 +55300,15 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **Ticket:** T-4915, T-4916, T-4917.
 **Recorded:** 2027-01-01.
 
+### L-awning-porch-4959 — Striped awnings, moulded porches and the 1933 planting beds
+
+**Decision:** Hang the awnings of the baked 1871 landmarks as striped canvas with a sag, a scalloped valance, an iron front rail and two arms. Turn the bases and capitals of their porch columns and mould the beam over them. Give each 1933 fair tree and shrub that stands on paving a low brick-edged bed of soil and ground cover.
+**Evidence:** Carbutt’s stereo No. 52 of the Sherman House and Clark’s view of Field & Leiter show awnings of this kind, and the engraving of the Adams House stripes one. Each awning, porch and column keeps the place, count and size in its building’s record. The 1933 trees and shrubs keep their recorded places.
+**What is reconstructed:** The stripe’s colour and width, the sag, the scallop and the ironwork. The mouldings follow ordinary classical proportions, not a measured drawing. No picture on file shows the 1933 beds. Their size, the brick coping, which repeats the walks’ own edging, and the ground cover are ours.
+**How to resolve:** Read the awnings and porch mouldings from a large scan of the prefire stereographs. Compare close photographs of the fair’s courts, above all the Avenue of Flags and the Adler esplanade.
+**Ticket:** T-4959.
+**Recorded:** 2027-01-02.
+
 ### L-small-supports-4926 — What the small things rest on
 
 **Decision:** Lay two timber skids under each cordwood stack in 1812 and 1835. Give the 1871 hand pump an open spout and a lever that turns on a pin. Close the arm of the 1904 clothes posts from below. Stand the posts of the two 1893 gate tents under their canvas. Carry the 1933 stall awnings on iron struts and close the stalls below the counter.

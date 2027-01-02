@@ -2,7 +2,7 @@
   "structure_id": "sherman_house_1871",
   "view": "loc_1s12371",
   "glb": "assets/gltf/sherman_house_1871__sherman_1861_1871.glb",
-  "glb_sha256": "38fefc5cede4d03bcf11f43de38662252383b06663eca1dbdaf8156cbbdc469b",
+  "glb_sha256": "3132b0a00a1f36cec6f08931a4cc6b12ecec53fab7ea686ce7b8a7913ca884f4",
   "camera_sha256": "4ec642c4e3270ff7d95d5369867b8f1336c45bda07eb0539e331f294cc9890dd",
   "photo_sha256": "f2896201165ff9c92a8386805bd7ed8ba22893600a47b13fe3fa6a1219ee0ed6",
   "side_by_side": "docs/RESEARCH/photo-match/sherman_house_1871/loc_1s12371-side-by-side.jpg",
@@ -25,11 +25,11 @@
       "status": "fixed"
     },
     {
-      "what": "The Clark Street portico: its columns now stand heavier, on plinths under capitals, carrying a deeper entablature and an open railed balcony",
+      "what": "The Clark Street portico: its columns now stand heavier, on plinths under capitals, carrying a deeper entablature and an open railed balcony; the capitals are turned and the entablature moulded (T-4959)",
       "status": "fixed"
     },
     {
-      "what": "Awnings, signs, telegraph poles and carriages",
+      "what": "Signs, telegraph poles and carriages",
       "status": "not shown"
     },
     {
@@ -43,6 +43,10 @@
     {
       "what": "The statue standing on the belvedere over the corner is not modelled",
       "status": "within tolerance"
+    },
+    {
+      "what": "The awnings are striped duck with scalloped valances on iron arms, seen from above and from the walk beneath (T-4959)",
+      "status": "fixed"
     }
   ],
   "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."

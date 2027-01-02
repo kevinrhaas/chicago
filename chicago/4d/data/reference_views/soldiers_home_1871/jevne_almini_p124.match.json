@@ -2,7 +2,7 @@
   "structure_id": "soldiers_home_1871",
   "view": "jevne_almini_p124",
   "glb": "assets/gltf/soldiers_home_1871__home_1866_1885.glb",
-  "glb_sha256": "7264b873ab0deb59ab6fce5c1ce3b5ae720ea32c8290d495b6f354e0c2cc4aee",
+  "glb_sha256": "305081d532b4173e74d1824d26e92b76fbe65e4113d8a76b7f5eebaf8cb5d34f",
   "camera_sha256": "170b240fde8e0832bb78706e178c847c5742209881bef537beb7061eff1f977d",
   "photo_sha256": "32456b1a46c59e0c0cf262c39d395409c81572ae290f5ab742a645e5a735bc79",
   "side_by_side": "docs/RESEARCH/photo-match/soldiers_home_1871/jevne_almini_p124-side-by-side.jpg",
@@ -41,5 +41,5 @@
       "status": "not shown"
     }
   ],
-  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} \u2014 open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
 }

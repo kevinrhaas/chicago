@@ -999,6 +999,8 @@ step "Every 1812 boat builds, rests bow up the bank, and carries a visitor acros
 step "The fort wharf boards close underneath and South Water timber meets the water (T-4915)" node tools/test_river_timber.mjs
 step "The 1812 and 1835 cordwood stands on skids, the 1871 pump and the 1904 clothes post are fitted, and the 1893 gate tents and 1933 fair stalls rest on their supports (T-4926, T-4927, T-4928)" \
   node tools/test_fitted_supports.mjs
+step "Every 1933 fair tree and shrub that stands on paving grows from a planting bed, clear of the buildings, on both twins (T-4959)" \
+  node tools/test_planting_beds_1933.mjs
 step "The vessels' rows are what their layer writes: the 1835 schooners of the Marine Journal and the 1812 boats, berthed in their own water clear of piers and the draw, the harbour loop sailable (T-3612)" \
   python3 tools/lay_vessels.py --check
 step "Every vessel kind builds and rigs, the boom clears the helmsman, the helm's rule stops a schooner at a pier, the draw and the bank, crews' vessels sail by day, rest at night and lie up in winter, and the visitor takes the helm and goes ashore (T-3612)" \
@@ -8209,6 +8211,10 @@ step "the baked 1871 landmarks: portal arches fine on both twins, the depot's sh
   python3 tools/test_landmark_rounds_1871.py
 selftest "the baked rounds' check fires on old heads, slab ends in the roof, outlined panels and hipped mounds" \
   python3 tools/test_landmark_rounds_1871.py --self-test
+step "the baked 1871 landmarks' awnings are striped and seen from the walk beneath, their porch columns have bases and capitals under a moulded beam (T-4959)" \
+  python3 tools/test_landmark_awnings_1871.py
+selftest "the awnings' check fires on one-sided cloth, one colour, a low hem and a plain block on bare shafts" \
+  python3 tools/test_landmark_awnings_1871.py --self-test
 # Round 3 (2026-12-24): what no eye can see is not drawn (the backs of the openings' flat pieces,
 # faces inside another solid), a far cell leaves off what is under a third of a pixel, and that pays
 # for the water tanks' conical roofs and round spouts and the coal yards' mounded heaps.
