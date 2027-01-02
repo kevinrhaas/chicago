@@ -9,12 +9,10 @@
  *    a right angle), its shading normal off its own posed surface (p95) and the shading's turn along an
  *    edge (p95), over the idle and walk clips and the arms swung, on every sleeved coat we have
  *    (human-pits.js PIT.rings and soften, poseNormals and the ease of the outer sleeve);
- *  - Mary Reynolds' apron strap and its frill standing out past her shoulder (mary-apron-bib-front,
- *    -three-quarter): how far the strap stands off her bodice where it goes over the top of the
- *    shoulder (human-trim.js STRAP_LAY: laid, face and underside together), how much of the strap and
- *    frill a z-buffer of the review frame draws over the line of her shoulders and collar from the
- *    front, how far out the frill reaches and its outer edge off the bodice (round 13's measures), and
- *    the strap's corners shaded against their own face (vertexNormals).
+ *  - Mary Reynolds' apron strap and its frill standing out past her shoulder (T-4728): measured and
+ *    printed only, not gated. Round 14's strap change (#3560, human-trim.js STRAP_LAY) was taken back
+ *    out of dev: in the pictures the frill's outline stayed within 1 to 3 px and the near strap's seam
+ *    line came out longer and darker. It is kept on branch claude/people-t4727-t4728-r14.
  * `--js <dir>` runs the same measures on another copy of renderers/web/js (the before numbers).
  * Node evidence only (bind-pose geometry and the idle and walk clips' frames, turned and swinging; the
  * z-buffer draws which piece is where, no light or shadow); no GPU render.
@@ -178,16 +176,6 @@ const boneAt = (scene, name) => { let b = null; scene.traverse((o) => { if (o.is
 // 14's first three pictures) 7-19 folds, 13-22 off but still turning 65-86 along an edge: a dark pocket with a lit edge in
 // john-turn-f01..f04. Evened three times (PIT.soften): 34.7-39.4 off and 39.8-43 turning at LOD0, 40.7-48.2 and 41.1-47.4 at LOD1.
 const PIT = Object.freeze({ folds: 20, shadeP95: [40, 50], jumpP95: [45, 50] });
-const STRAP = Object.freeze({ p90: [9.8, 10.8] }); // mm the strap stands off the bodice over the shoulder (p90), LOD0 and LOD1 (before 11.7 and 12.4, after 9.2 and 10.2)
-// The frill: how far out it reaches from the middle over the shoulder (mm; before 166.3 and 167.3, after 166.4 and 167.1: held),
-// and round 13's bound on its outer edge off the bodice.
-const FRILL = Object.freeze({ out: [167, 168], edge: [4, 4.5] });
-// From the front (the review frame, 960 by 600 px): the strap and frill drawn above the line of her shoulders and collar, both
-// sides (px; dev 1282 and 959 at LOD0 and LOD1, the strap standing 12 mm over the top of the shoulder; after, laid, 1019 and 835).
-const PAST = [1080, 900];
-// The strap's corners whose shading normal turns against the face it belongs to (dev 75 and 23; the strap's normals summed
-// over its welded corners, round 14's second and third pictures' dark line beside the frill: 242 and 132; after 57 and 31).
-const AGAINST = [90, 35];
 // ---- measures ---------------------------------------------------------------------------------
 /** A z-buffer of which mesh is drawn at each pixel (posed), through a camera at `eye` aimed at `aim` (34 degree lens, 960 by
  *  600, drawn at twice that); the pixels of meshes matching `piece` where the figure drawn without them shows background,
@@ -303,7 +291,7 @@ for (const [asset, coatName] of COATS) for (const lod of [0, 1]) {
   check(worstShade <= PIT.shadeP95[lod], `${asset} LOD${lod}: the pit's shading is ${worstShade.toFixed(1)} degrees off its posed surface (p95) in its worst pose (${PIT.shadeP95[lod]})`);
 }
 
-// Mary: her strap over the top of the shoulder, off the bodice, and the frill beside it, at rest.
+// Mary (T-4728, still open; printed, not gated): her strap over the top of the shoulder, off the bodice, and the frill beside it, at rest.
 const T = await js('human-trim.js');
 for (const lod of [0, 1]) {
   const asset = 'reynolds_mary_1904_maid', g = dress(await load(asset, lod), asset), fig = figure(g), by = {}; fig.meshes.forEach((m) => { by[pieceOf(m, asset)] ??= m; });
@@ -329,13 +317,8 @@ for (const lod of [0, 1]) {
   // double-sided strap).
   const against = cornersAgainst(strap);
   out[`mary LOD${lod}`] = { strapOffBodiceP50Mm: s50, strapOffBodiceP90Mm: s90, strapPoints: sOff.length, strapOutMm: sOut, frillReachPastStrapMm: reach, frillOutMm: out1, frillEdgeOffBodiceP50Mm: e50, pastShoulderLinePx: past, strapCornersAgainstFace: against };
-  check(past.left + past.right <= PAST[lod], `Mary LOD${lod}: from the front her strap and frill stand over her shoulders' line by ${past.left + past.right} px of the review frame (${PAST[lod]})`);
-  check(against <= AGAINST[lod], `Mary LOD${lod}: ${against} of her strap's corners are shaded against their own face (${AGAINST[lod]})`);
-  check(s90 <= STRAP.p90[lod], `Mary LOD${lod}: her strap stands ${s90} mm (p90) off her bodice over the shoulder (${STRAP.p90[lod]})`);
-  check(out1 <= FRILL.out[lod], `Mary LOD${lod}: the frill reaches ${out1} mm out from her middle over the shoulder (${FRILL.out[lod]})`);
-  check(e50 <= FRILL.edge[lod], `Mary LOD${lod}: the frill's outer edge over the shoulder stands ${e50} mm off the bodice (p50; ${FRILL.edge[lod]})`);
 }
 
 for (const [k, v] of Object.entries(out)) console.log(`${k}: ${JSON.stringify(v)}`);
 if (fails.length) { for (const f of fails) console.error(`FAIL ${f}`); process.exit(1); }
-console.log(`People H22 round 14: no fold and no false shading in the pit of any coat's arm; Mary's apron strap and frill on her shoulder${jsAt ? ' (measured on --js, not gated)' : ''} (Node only).`);
+console.log(`People H22 round 14: no fold and no false shading in the pit of any coat's arm${jsAt ? ' (measured on --js, not gated)' : ''} (Node only).`);
